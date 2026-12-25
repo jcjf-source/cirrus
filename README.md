@@ -46,7 +46,8 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/campaign.js` | Realm targets, where the airship can go, charting stars |
 | `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the cape, the swords |
 | `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
-| `js/props.js`, `js/airship.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
+| `js/halcyon.js` | The first realm, the Halcyon Terraces: marble floors, balustrades, gates, fires, fountains, side gardens |
+| `js/props.js`, `js/galleon.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
 | `js/foes.js`, `js/foeparts.js`, `js/beasts.js`, `js/bossmodel.js` | The creatures of light and their leader |
 | `js/fx.js`, `js/fxkit.js` | Particles, stone, shattering, attack warnings; the shared effect shaders and their batches |
 | `js/fxskills.js` | How each skill, blow and reward looks |
@@ -60,7 +61,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/icons.js` | Painted SVG art: skills, items by slot and base, omens, islands, the logo |
 | `js/gfx.js` | Shared rendering helpers |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
-| `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs` |
+| `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs` and `sculpt.mjs` are shared by the others |
 
 After adding or removing a file in `js/`, run `node tools/preload.mjs`: it lists every module in `index.html`, so they load side by side.
 

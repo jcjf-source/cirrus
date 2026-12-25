@@ -77,6 +77,8 @@ const HART = [
   [19, -0.21, 0.9, -0.5],
   [20, -0.2, 0.6, -0.85],
   [0, 0, 1.5, -0.86], // 22 tail
+  [7, 0.72, 3.1, 0.72], // 23, 24 what hangs from the antlers
+  [7, -0.72, 3.1, 0.72],
 ];
 // legs are solved in the side plane. angle of a bone pointing from a to b, measured from straight down
 const lean = (y, z) => atan2(-z, -y);
@@ -240,6 +242,16 @@ export function hartModel(k) {
     B[7].rotation.y = look * 0.4;
     B[7].rotation.z = wrong(4) * 0.55 + sin(t * 31) * 0.02 * w;
 
+    // bells and chains hang straight down, more or less, however the head is held
+    let tip = cz;
+    for (let i = 3; i < 8; i++) tip += B[i].rotation.x;
+    for (let i = 0; i < 2; i++)
+      B[23 + i].rotation.set(
+        clamp(-tip * 0.9 - acc * 0.012, -1.5, 1.5) + sin(t * 2.1 + i) * 0.05 + sin(a * 2 - 1 + i) * 0.14 * go,
+        0,
+        sin(t * 1.7 + i * 2) * 0.06 - B[7].rotation.z * 0.8,
+      );
+
     // the face parts as it gathers itself, and the seams burn
     const open = smooth(0.45, 0.9, M.atk) * 0.4;
     B[8].rotation.y = open;
@@ -251,39 +263,50 @@ export function hartModel(k) {
 /* ---------- Candlemother ---------- */
 const CANDLE = [
   [-1, 0, 0, 0], // 0 skirts
-  [0, 0, 1.1, -0.2], // 1 train
+  [0, 0, 1.1, -0.15], // 1 train
   [0, 0, 1.5, 0], // 2 waist
   [2, 0, 1.78, 0], // 3 chest
   [3, 0, 2.12, 0.02], // 4 head
-  [3, 0.2, 1.98, 0], // 5, 6 right arm; 7, 8 left arm
-  [5, 0.42, 1.64, 0.12],
-  [3, -0.2, 1.98, 0],
-  [7, -0.42, 1.64, 0.12],
-  [3, 0, 2.3, -0.12], // 9, 10 veil
-  [9, 0, 1.6, -0.3],
-  [3, 0.15, 1.8, 0.4], // 11 the child
-  [4, 0, 2.9, 0], // 12 crown flames, and every other one of them
-  [4, 0, 2.36, 0.19], // 13 mouth
-  [4, 0, 2.9, 0], // 14
+  [3, 0.26, 1.94, 0], // 5, 6 the arm with the staff; 7, 8 the open hand
+  [5, 0.44, 1.62, 0.08],
+  [3, -0.26, 1.94, 0],
+  [7, -0.44, 1.62, 0.08],
+  [3, 0, 1.95, -0.12], // 9, 10 cloak
+  [9, 0, 1.25, -0.3],
+  [6, 0.52, 1.74, 0.42], // 11 the staff, held here
+  [4, 0, 3.05, -0.12], // 12 flames on the wheel
+  [11, 0.52, 2.8, 0.42], // 13 flames on the staff
+  [3, 0, 2.2, 0.05], // 14 flames on her shoulders
 ];
 const Q = (a, b) => new T.Quaternion().setFromUnitVectors(new T.Vector3(...a).normalize(), new T.Vector3(...b).normalize());
-const REST = new T.Quaternion();
-const ARMS = [1, -1].map((s) => {
-  const up = Q([s * 0.22, -0.34, 0.12], [s * 0.95, 0.5, 0.2]);
-  return [
-    up,
-    up
-      .clone()
-      .invert()
-      .multiply(Q([s * -0.42, -0.03, 0.38], [s * 0.42, 0.95, 0.22])),
-  ];
+const REST = new T.Quaternion(),
+  _q = new T.Quaternion(),
+  _tilt = new T.Quaternion(),
+  _e = new T.Euler();
+// upper arm and forearm once raised: the staff goes up over her head, the other hand comes up empty beside it
+const ARMS = [
+  [
+    [0.18, -0.32, 0.08],
+    [0.4, 0.24, 0.3],
+    [0.08, 0.12, 0.32],
+    [0.02, 0.9, 0.16],
+  ],
+  [
+    [-0.18, -0.32, 0.08],
+    [-0.9, 0.12, 0.3],
+    [-0.2, -0.3, 0.18],
+    [-0.3, 0.8, 0.45],
+  ],
+].map(([u0, u1, f0, f1]) => {
+  const up = Q(u0, u1);
+  return [up, up.clone().invert().multiply(Q(f0, f1))];
 });
 
 export function candleModel(k) {
   const { M, glow } = k,
     { root } = M,
-    B = rig(k, 'candle', CANDLE, 3.5);
-  M.h = 3.2;
+    B = rig(k, 'candle', CANDLE, 3.6);
+  M.h = 3.3;
   let lag = 0,
     turn = 0,
     yaw,
@@ -297,14 +320,15 @@ export function candleModel(k) {
     cast = dt ? damp(cast, M.atk, 16, dt) : M.atk;
     const lift = smooth(0.08, 0.72, cast),
       breath = sin(t * 1.5),
-      rock = sin(t * 1.1) * (1 - lift);
-    B[0].position.y = 0.03 + sin(t * 1.5 - 0.5) * 0.02 + lift * 0.12;
-    B[0].rotation.set(lag * 0.09, 0, rock * 0.025);
-    B[1].rotation.set(0.05 * breath + lag * 0.2 + lift * 0.08, -turn * 0.1, sin(t * 1.3) * 0.05 - turn * 0.07);
-    B[2].rotation.set(0.05 + lag * 0.06 - lift * 0.16, 0, rock * 0.05);
-    B[3].rotation.set(breath * 0.02 - lift * 0.1, rock * 0.07, rock * 0.03);
-    // head bowed to the child until she sings
-    B[4].rotation.set(0.24 - lift * 0.42 + lag * 0.05, 0.12 * (1 - lift) + turn * 0.04, -0.13 * (1 - lift) + rock * 0.05);
+      sway = sin(t * 1.1) * (1 - lift);
+    // she hangs a hand's breadth off the floor, and rises to cast
+    B[0].position.y = 0.08 + sin(t * 1.5 - 0.5) * 0.045 + lift * 0.2;
+    B[0].rotation.set(lag * 0.13, 0, sway * 0.03);
+    B[1].rotation.set(0.05 * breath + lag * 0.24 + lift * 0.1, -turn * 0.1, sin(t * 1.3) * 0.05 - turn * 0.07);
+    B[2].rotation.set(0.04 + lag * 0.05 - lift * 0.14, 0, sway * 0.04);
+    B[3].rotation.set(breath * 0.02 - lift * 0.1, sway * 0.06, sway * 0.03);
+    // the face is bent down and a little aside, listening, until she lifts it to the light
+    B[4].rotation.set(0.14 - lift * 0.34 + lag * 0.05, sin(t * 0.6) * 0.16 * (1 - lift) + turn * 0.04, -0.1 * (1 - lift) + sway * 0.05);
     const shiver = lift * sin(t * 23) * 0.02;
     for (let i = 0; i < 2; i++) {
       const s = i ? -1 : 1;
@@ -312,21 +336,21 @@ export function candleModel(k) {
       B[6 + i * 2].quaternion.slerpQuaternions(REST, ARMS[i][1], lift);
       B[5 + i * 2].rotation.z += s * (shiver + breath * 0.015);
     }
-    B[9].rotation.set(0.05 * breath + lag * 0.16 + lift * 0.12, -turn * 0.06, sin(t * 1.3 + 0.6) * 0.03 - turn * 0.04);
-    B[10].rotation.set(0.08 * sin(t * 1.5 - 1) + lag * 0.3 + lift * 0.3, -turn * 0.08, sin(t * 1.3 - 0.5) * 0.07 - turn * 0.1);
-    // the child climbs out of her arms and grows
-    const b = B[11],
-      f = sin(t * 11) * 0.05 + sin(t * 17.3) * 0.04;
-    b.position.set(lerp(0.15, 0.14, lift), lerp(0.02, 1.2, lift) + breath * 0.01, lerp(0.4, 0.42, lift));
-    b.scale.set(1 + lift * 0.35 - f * 0.4, 1 + lift * 0.7 + f + 0.05 * breath, 1 + lift * 0.35 - f * 0.4);
-    b.rotation.z = sin(t * 2.7) * 0.08;
-    for (let i = 0; i < 2; i++) {
-      const q = B[12 + i * 2],
-        n = sin(t * (9 + i * 2.6) + i * 2) * 0.09 + breath * (i ? -0.1 : 0.1);
-      q.scale.y = 1 + n + lift * 0.55;
-      q.rotation.set(-lag * 0.05, 0, sin(t * 3.1 + i) * 0.012 - turn * 0.012);
-    }
-    B[13].scale.set(0.5 + lift, 0.12 + lift * (1 + sin(t * 27) * 0.12), 1);
-    glow.color.setScalar(GLOW * (0.85 + 0.06 * breath + lift * 0.45));
+    B[7].rotation.x -= sin(t * 0.8) * 0.09 * (1 - lift);
+    // whatever the arm does the staff stays nearly upright: undo every joint above it, then lean it
+    _q.identity();
+    for (const i of [0, 2, 3, 5, 6]) _q.multiply(B[i].quaternion);
+    _tilt.setFromEuler(_e.set(lag * 0.16 + lift * 0.16 + breath * 0.012, 0, -0.05 + sway * 0.04 + lift * 0.1));
+    B[11].quaternion.copy(_q.invert().multiply(_tilt));
+    B[9].rotation.set(0.04 * breath + lag * 0.2 + lift * 0.16, -turn * 0.06, sin(t * 1.3 + 0.6) * 0.03 - turn * 0.04);
+    B[10].rotation.set(0.08 * sin(t * 1.5 - 1) + lag * 0.34 + lift * 0.34, -turn * 0.08, sin(t * 1.3 - 0.5) * 0.07 - turn * 0.1);
+    // the flames lean behind her, and stand up tall for the cast
+    [12, 13, 14].forEach((b, i) => {
+      const q = B[b],
+        w = i === 1 ? 0.42 : 0.12;
+      q.scale.set(1, 1 + sin(t * (9 + i * 2.6) + i * 2) * 0.04 + lift * w, 1);
+      q.rotation.set(-lag * 0.04, 0, sin(t * 3.1 + i) * 0.01 - turn * 0.012);
+    });
+    glow.color.setScalar(GLOW * (0.85 + 0.06 * breath + 0.05 * sin(t * 13) + lift * 0.45));
   };
 }
