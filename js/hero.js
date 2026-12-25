@@ -17,7 +17,7 @@ export const RIM_K = 0.2; // a wide, faint sheen where hammered iron turns away
    rs how far the sword is carried at px py pz instead of swung, hx hz weight shifted sideways and forwards, sd lean to the side */
 const PK = ['a', 'p', 'r', 'tw', 'ln', 'cr', 'lh', 'rc', 'rs', 'px', 'py', 'pz', 'hx', 'hz', 'sd'];
 // at rest the sword lies across his right shoulder and points up behind his head
-const REST = { a: -3.93, p: 0.6, r: 1.2, tw: -0.12, ln: 0.0, cr: 0.02, lh: 0, rc: 0.24, rs: 1, px: -0.47, py: 0.57, pz: 0.2, hx: 0, hz: 0, sd: 0 };
+const REST = { a: -3.35, p: 0.75, r: 1.2, tw: -0.12, ln: 0.0, cr: -0.01, lh: 0, rc: 0.24, rs: 1, px: -0.39, py: 0.47, pz: 0.3, hx: 0, hz: 0, sd: 0 };
 const RUN = {
   a: -2.72,
   p: -0.1,
@@ -181,7 +181,11 @@ const M = new T.Matrix4(),
   q1 = new T.Quaternion(),
   q2 = new T.Quaternion(),
   POLE_R = V(-0.8, -0.62, -0.35),
-  POLE_L = V(0.8, -0.62, -0.35);
+  POLE_L = V(0.8, -0.62, -0.35),
+  // when he is not fighting the elbows point down and back, close to the ribs
+  TUCK_R = V(-0.22, -0.8, -0.7),
+  TUCK_L = V(0.1, -0.5, -1),
+  POLE = V();
 // a rotation whose Y is y and whose Z is as near z as it can be
 const frame = (q, y, z) => {
   X.crossVectors(y, z).normalize();
@@ -266,7 +270,7 @@ export class Hero {
     this.skins = { far, body: skin(mat, 2), glow: skin(this.gems, 2) };
     far.userData.sil = 1;
 
-    this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 1.6, wide: 0.7, flare: 0.8, torn: 1 });
+    this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 1.6, wide: 0.54, flare: 0.86, torn: 1 });
     this.wear({});
     this.root.scale.setScalar(SCALE);
     this.sword = new T.Group();
@@ -557,11 +561,15 @@ export class Hero {
       lerp(0.36 + sp * P.rc * 0.8, P.py + this.breath, P.rs),
       lerp(ca * P.rc * cp + 0.1, P.pz - swing * 0.07 * spd, P.rs),
     );
-    this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE_R);
+    this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE.lerpVectors(TUCK_R, POLE_R, this.wide));
     // the free hand pumps against the leading leg
     const pump = -swing * spd;
-    H.set(0.46 - Math.max(0, pump) * 0.16, -0.03 + spd * 0.15 + pump * 0.13 + this.breath, 0.1 + pump * 0.33 - this.wide * 0.1);
-    this.arm('L', G.copy(this.sword.position).addScaledVector(Y, -0.5), G2.copy(H), P.lh, POLE_L);
+    H.set(
+      0.365 + this.wide * 0.03 - Math.max(0, pump) * 0.1,
+      lerp(-0.185, -0.03, this.wide) + spd * 0.2 + pump * 0.13 + this.breath,
+      0.05 + spd * 0.05 + pump * 0.33 - this.wide * 0.05,
+    );
+    this.arm('L', G.copy(this.sword.position).addScaledVector(Y, -0.5), G2.copy(H), P.lh, POLE.lerpVectors(TUCK_L, POLE_L, Math.max(this.wide, P.lh)));
 
     // feet
     const lead = !this.clip ? 1 : (LEAD[this.cname] ?? 1),
@@ -594,7 +602,7 @@ export class Hero {
         pitch = lerp(0.75 + 0.55 * Math.sin(Math.PI * Math.min(1, q * 1.6)), -0.3, smooth(0.25, 0.95, q));
       }
       // how he stands: lead foot forward, rear heel lifting as his weight goes through
-      const w = 0.15 + this.wide * 0.1 * (1 - spd * 0.5),
+      const w = 0.215 + this.wide * 0.035 * (1 - spd * 0.5),
         sz = sd * (0.085 + this.wide * 0.2) * this.st,
         heel = front ? 0 : clamp(s.hz.x * 3.2, 0, 0.55) * this.wide,
         gait = spd;
@@ -674,6 +682,9 @@ export class Cape {
     this.wide = wide;
     this.flare = flare;
     this.back = torn ? -0.195 : -0.2; // the hero's hangs from under a mantle
+    this.off = torn ? 0 : 0.03;
+    this.top = torn ? 0.55 : 0.575;
+    this.sag = torn ? 0.36 : 0.2; // and slopes away under his shoulder plates
     g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage));
     for (let j = 0; j < H; j++)
       for (let i = 0; i < W; i++) {
@@ -720,7 +731,7 @@ export class Cape {
     for (let i = 0; i < W; i++) {
       const u = U[i] - 0.5;
       // gathered in soft pleats across the shoulders
-      a.set(0.03 + u * this.wide, 0.575 - u * u * 0.2, this.back + u * u * 0.22 - 0.012 * Math.cos(U[i] * 25)).applyMatrix4(torso.matrixWorld);
+      a.set(this.off + u * this.wide, this.top - u * u * this.sag, this.back + u * u * 0.22 - 0.012 * Math.cos(U[i] * 25)).applyMatrix4(torso.matrixWorld);
       pin[i * 3] = a.x;
       pin[i * 3 + 1] = a.y;
       pin[i * 3 + 2] = a.z;
