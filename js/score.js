@@ -1,22 +1,12 @@
 // The music. One theme, written in the 12/8 of Korean folk drumming, carries the whole game:
 // the islands play it in gutgeori (slow, swaying), a fight doubles the time into jajinmori on the same beat,
 // the Kindly Light answers with a lullaby in the limping ten of eotmori, and once she breaks, both tunes meet.
+// The other bosses have pieces of their own in bossmusic.js; players.js is how every line and chord is played.
 import { ac, G, note, drum, duck } from './synth.js';
+import { tune, find, sing, chord, bass, at, r, jig } from './players.js';
+import { PIECES } from './bossmusic.js';
 
 /* ---------- the tunes: note:length in eighths, | between bars, - is silence ---------- */
-const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const tune = (s) =>
-  s.split('|').map((bar) => {
-    let p = 0;
-    const L = [];
-    for (const q of bar.trim().split(/\s+/)) {
-      const [n, l] = q.split(':'),
-        m = n === '-' ? 0 : STEP[n[0]] + (n.includes('#') ? 1 : n.includes('b') ? -1 : 0) + 12 * (+n.at(-1) + 1);
-      if (m) L.push({ p, m, l: +l });
-      p += +l;
-    }
-    return L;
-  });
 const T = {
   theme: tune(
     'A4:3 D5:4 E5:2 F#5:3 | E5:2 D5:1 B4:9 | B4:3 D5:4 E5:2 A5:3 | F#5:2 E5:10 | A5:3 B5:2 A5:1 F#5:3 E5:2 D5:1 | E5:3 F#5:2 E5:1 B4:6 | A4:3 D5:2 E5:1 F#5:4 E5:2 | D5:12',
@@ -110,13 +100,6 @@ const ISLE = [
     ['hero', 8, 1],
     ['drums', 4],
   ];
-const count = (F) => F.reduce((a, s) => a + s[1], 0);
-function find(F, bar) {
-  let b = bar % count(F),
-    i = 0;
-  while (b >= F[i][1]) b -= F[i++][1];
-  return { name: F[i][0], full: F[i][2], b, len: F[i][1], turn: (bar / count(F)) | 0 };
-}
 // each sky has its own key, pace and soloists
 const PALS = {
   dawn: { key: 0, pace: 1, lead: ['flute', 'fiddle'], bird: 1 },
@@ -141,55 +124,38 @@ const S = {
   puff: 0,
   bird: 4,
   stale: false,
+  boss: 'aurelienne',
+  tide: 0,
+  tideTo: 0,
+  told: false,
+  crest: false,
 };
-export const key = () => (S.song === 'rush' ? 2 : S.song === 'boss' ? 0 : S.pal.key);
+const HERS = 'aurelienne',
+  // the piece being played, if it is one of those in bossmusic.js
+  piece = () => PIECES[S.song.split(':')[0]],
+  second = () => (S.song.endsWith(':2') ? 1 : 0);
+export const key = () => (S.song === 'rush' ? 2 : S.song === 'boss' ? 0 : piece() ? piece().home[second()] : S.pal.key);
 export const isBoss = () => S.mood === 2;
+export const who = () => S.boss;
+// 0 islands, 1 a fight, 2 a boss, 3 the title.
+// o.pal: the sky. o.boss: whose theme. o.phase: 2 for its second form.
+// o.tide, 0 to 1: how high a wave of enemies stands. It stays as set until changed, or until the fight is over; let it fall to 0 and it breaks
 export function setMood(m, o) {
   if (o?.pal) {
     S.pal = PALS[o.pal] || PALS.dawn;
     S.stale = true;
   }
-  if (m === 2) S.phase = o?.phase || (S.mood === 2 ? S.phase : 1);
+  if (m === 2) {
+    if (o?.boss || S.mood !== 2) S.boss = Object.hasOwn(PIECES, o?.boss) ? o.boss : HERS;
+    S.phase = o?.phase || (S.mood === 2 && !o?.boss ? S.phase : 1);
+    S.tideTo = S.tide = 0;
+    S.crest = false;
+  } else if (o?.tide >= 0) {
+    S.tideTo = Math.min(1, o.tide);
+    S.told = true;
+  }
   S.mood = m;
 }
-const r = Math.random,
-  jig = () => (r() - 0.5) * 0.014;
-
-/* ---------- players ---------- */
-// a line for a solo instrument: long notes tremble, repeated and rising ones slide in from below
-function sing(inst, e, t, step, v, k = 0, g = G.isle, prev) {
-  const d = e.l * step,
-    long = d > 0.6;
-  if (inst === 'silk') {
-    note('silk', e.m + k, t + jig(), Math.min(2.4, Math.max(0.9, d * 1.3)), v * 3.1, {
-      g,
-      rel: 0.25,
-      from: e.p === 0 || r() < 0.2 ? -1.1 : 0,
-      deep: long ? 0.42 : 0.1,
-    });
-    if (long) note('silk', e.m + k - 12, t + 0.03, 1.6, v * 1.3, { g, rel: 0.3 });
-    return;
-  }
-  const bow = inst === 'fiddle';
-  note(inst, e.m + k, t + jig(), d * 0.96, v * (bow ? 1 : 1.3), {
-    g,
-    far: true,
-    a: bow ? 0.06 : 0.045,
-    rel: long ? 0.12 : 0.05,
-    swell: long ? 1.35 : 1,
-    from: prev ? Math.max(-3, Math.min(3, prev.m - e.m)) * (bow ? 0.9 : 0.45) : -0.7,
-    deep: long ? (bow ? 0.38 : 0.24) : 0.07,
-  });
-}
-function chord(ch, t, d, v, k, { g = G.isle, inst = 'str', a = 0.6, top = 4 } = {}) {
-  for (let i = 1; i <= top; i++) note(inst, ch[i] + k, t, d, v, { g, far: true, a, rel: 0.35, pan: (i - 2.5) * 0.36, swell: 1.25 });
-}
-const bass = (ch, t, d, v, k, g = G.isle) => {
-  note('str', ch[0] + k, t, d, v, { g, a: 0.25, rel: 0.25 });
-  note('str', ch[0] + 12 + k, t, d, v * 0.55, { g, a: 0.35, rel: 0.25 });
-};
-const at = (T1, b, p) => T1[b % T1.length].find((e) => e.p === p);
-
 // slow swaying time: deong, gideok, kung, and the stick's quiet roll
 function gutgeori(i, t, v) {
   const g = G.isle;
@@ -288,12 +254,15 @@ function isle(F, t, step) {
     const c = (name === 'again' || full) && !hot && at(T.under, b, p);
     if (c) sing(full ? 'choir' : 'fiddle', c, t, u || step * 2, 0.09, k);
   }
+  if (S.tide > 0.02 && S.heat > 0.02) tide(i, t, step, ch, k, i % 2 ? null : at(T[name], b, i / 2), step * 2);
   if (S.heat > 0.02) {
     const q = i % 12,
       h = S.bar * 2 + (i > 11 ? 1 : 0),
       n = RUN[(h >> 1) % 3][q];
     jajinmori(q, t, 0.62, h);
-    if (n) note('silk', ch[n] + k + (h % 4 === 3 && q > 8 ? 12 : 0), t, 1.1, q % 3 ? 0.36 : 0.52, { g: G.fight, rel: 0.12, pan: -0.3 });
+    // a high tide drowns the zither
+    if (n && (S.tide < 0.5 || q % 3 === 0))
+      note('silk', ch[n] + k + (h % 4 === 3 && q > 8 ? 12 : 0), t, 1.1, q % 3 ? 0.36 : 0.52, { g: G.fight, rel: 0.12, pan: -0.3 });
     // low bows, biting on the beat
     if (![1, 4, 7].includes(q)) {
       const m = ch[0] + k + (q === 5 || q === 11 ? 19 : 12);
@@ -303,6 +272,43 @@ function isle(F, t, step) {
     if (i === 0) chord(ch, t, bar * 0.96, 0.11, k, { g: G.fight, inst: b % 4 < 2 ? 'str' : 'choir', a: 0.05 });
     if (i === 0 && b % 4 === 0) drum('brass', t, 0.09, { g: G.fight, far: true });
   }
+}
+
+/* ---------- the tide: hundreds at once ---------- */
+// lies on top of the fight music, twelve quick steps to a bar like it, and thickens as the wave rises
+function tide(i, t, step, ch, k, e, u) {
+  const g = G.fight,
+    v = S.tide,
+    q = i % 12;
+  if (q === 0 || q === 6 || (v > 0.6 && (q === 3 || q === 9))) drum('daegu', t, (q % 6 ? 0.34 : 0.6) * (0.4 + 0.6 * v), { g });
+  if ('x.xx.xx.xx.x'[q] === 'x') drum('taikoHi', t, (q % 3 ? 0.3 : 0.44) * v, { g, pan: q % 2 ? 0.4 : -0.4 });
+  if (v > 0.75) drum('chae', t + step / 2, 0.16 * v, { g, pan: 0.3 });
+  if (i === 0 || i === 12) {
+    // a breath of voices to every bar, each drawn deeper than the last
+    chord(ch, t, step * 11.5, 0.2 * v, k, { g, inst: v > 0.5 && i ? 'kids' : 'choir', a: 0.35, top: v > 0.5 ? 4 : 3, swell: 2.2 });
+    if (v > 0.8 && i) drum('riser', t, 0.05, { g });
+  }
+  if (e && v > 0.35) sing('horn', e, t, u, 0.36 * v, k - (e.m > 74 ? 12 : 0), g);
+}
+// and when it breaks, the sky opens over one long D
+function breaks(t) {
+  const g = G.sting,
+    k = S.pal.key;
+  drum('daegu', t, 0.9, { g, far: true });
+  drum('gong', t, 0.3, { g, far: true });
+  drum('brass', t, 0.2, { g, far: true });
+  let pv = null;
+  for (const [m, s, d] of [
+    [69, 0, 0.4],
+    [74, 0.42, 0.5],
+    [76, 0.94, 0.26],
+    [78, 1.22, 1.7],
+  ]) {
+    sing('horn', { m, l: 1, p: 1 }, t + s, d, 0.36, k, g, pv);
+    sing('fiddle', { m, l: 1, p: 1 }, t + s, d, 0.22, k + 12, g, pv);
+    pv = { m };
+  }
+  chord(C.D, t, 2.9, 0.15, k, { g, inst: 'choir', a: 0.05 });
 }
 
 // ten steps, felt as 3+2+3+2, or the same music straightened out to 3+3+3+3
@@ -397,16 +403,18 @@ function outdoors(t) {
 }
 
 /* ---------- the conductor ---------- */
+const isBossSong = (s) => s && s !== 'isle' && s !== 'title' && s !== 'rest';
 function enter(song, t) {
-  const from = S.song;
+  const from = S.song,
+    ours = isBossSong(song);
   S.song = song;
   S.bar = S.tick = 0;
   if (song === 'rest') return;
-  if (!(from === 'boss' && song === 'rush')) {
+  if (!(ours && isBossSong(from))) {
     G.isle.fade(song === 'isle' || song === 'title' ? 1 : 0, t, 0.15);
-    G.boss.fade(song === 'boss' || song === 'rush' ? 1 : 0, t, 0.12);
+    G.boss.fade(ours ? 1 : 0, t, 0.12);
   }
-  if (song === 'boss' || song === 'rush') {
+  if (ours) {
     G.fight.fade(0, t, 0.1);
     S.heat = 0;
   }
@@ -414,9 +422,18 @@ function enter(song, t) {
 export function score(until) {
   while (S.next < until) {
     const t = S.next,
-      beat = S.tick % 3 === 0,
-      want = S.mood === 2 ? (S.phase === 2 ? 'rush' : 'boss') : S.mood === 3 ? 'title' : 'isle',
-      wasBoss = S.song === 'boss' || S.song === 'rush';
+      beat = S.tick % (piece()?.steps === 16 ? 4 : 3) === 0,
+      want =
+        S.mood === 2
+          ? S.boss === HERS
+            ? S.phase === 2
+              ? 'rush'
+              : 'boss'
+            : S.boss + ':' + (S.phase === 2 ? 2 : 1)
+          : S.mood === 3
+            ? 'title'
+            : 'isle',
+      wasBoss = isBossSong(S.song);
     outdoors(t);
     if (S.stale && S.song !== 'rest') {
       S.stale = false;
@@ -432,10 +449,29 @@ export function score(until) {
       } else enter(want, t);
     }
     const isleLike = S.song === 'isle' || S.song === 'title',
-      step = S.song === 'boss' ? 0.182 : S.song === 'rush' ? 0.146 : (60 / 116 / 3 / S.pal.pace) * (S.song === 'title' ? 1.12 : 1);
-    if (S.mood === 1) S.calm = t + 3;
+      own = piece(),
+      ph = second(),
+      step = own
+        ? own.pace[ph]
+        : S.song === 'boss'
+          ? 0.182
+          : S.song === 'rush'
+            ? 0.146
+            : (60 / 116 / 3 / S.pal.pace) * (S.song === 'title' ? 1.12 : 1);
+    if (S.mood === 1 || S.told) S.calm = t + 3;
+    S.told = false;
+    if (t > S.calm) S.tideTo = 0;
     if (isleLike && beat) {
-      const to = S.mood === 1 || (S.heat > 0 && t < S.calm) ? 1 : 0,
+      S.tide += Math.max(-0.4, Math.min(0.12, S.tideTo - S.tide));
+      if (S.tide > 0.5) S.crest = true;
+      else if (S.crest && S.tideTo < 0.12) {
+        S.crest = false;
+        S.tide = 0;
+        breaks(t);
+      }
+    }
+    if (isleLike && beat) {
+      const to = S.mood === 1 || S.tideTo > 0 || (S.heat > 0 && t < S.calm) ? 1 : 0,
         was = S.heat;
       S.heat = Math.max(0, Math.min(1, S.heat + (to ? 0.5 : -0.17)));
       if (S.heat !== was) G.fight.fade(S.heat, t, to ? 0.06 : 0.3);
@@ -447,18 +483,42 @@ export function score(until) {
     if (isleLike) isle(S.song === 'title' ? TITLE : ISLE, t, step);
     else if (S.song === 'boss') boss(BOSS, t, step, false);
     else if (S.song === 'rush') boss(RUSH, t, step, true);
+    else if (own) {
+      const f = find(own.form[ph], S.bar);
+      own.play(Object.assign(f, { t, step, i: S.tick, bar: step * own.steps, k: own.key[ph], rush: ph === 1 }));
+    }
+    const beats = own ? own.beat : isleLike ? 6 : S.song === 'boss' ? 5 : 3;
+    if (S.song !== 'rest' && S.tick % beats === 0) mark(t, step * beats, S.tick / beats);
     S.next += step;
-    if (++S.tick >= (isleLike ? 24 : S.song === 'boss' ? 10 : 12)) {
+    if (++S.tick >= (own ? own.steps : isleLike ? 24 : S.song === 'boss' ? 10 : 12)) {
       S.tick = 0;
       S.bar++;
     }
   }
 }
+// the last few beats written down, so the game can ask where in the beat the listener is now
+const BEATS = Array.from({ length: 4 }, () => ({ t: -9, len: 1, n: 0 })),
+  NOW = { bpm: 0, phase: 0, beat: 0 };
+let wrote = 0;
+function mark(t, len, n) {
+  Object.assign(BEATS[wrote++ % 4], { t, len, n });
+}
+// { bpm, phase: 0..1 through the beat, beat: which one in the bar, from 0 }, or null when no music can be heard. One object, reused
+export function beatAt(t) {
+  let q = null;
+  for (const b of BEATS) if (b.t <= t && (!q || b.t > q.t)) q = b;
+  if (!q || t > q.t + q.len * 1.5) return null;
+  NOW.bpm = 60 / q.len;
+  NOW.phase = Math.min(0.9999, (t - q.t) / q.len);
+  NOW.beat = q.n;
+  return NOW;
+}
 // after a stall, carry on from now instead of rushing to catch up
 export const resume = (t) => {
   if (S.next < t) S.next = t + 0.06;
 };
-export function seek(m, heat = 0, bar = 0) {
+export function seek(m, heat = 0, bar = 0, o = {}) {
+  for (const b of BEATS) b.t = -9;
   Object.assign(S, {
     mood: Math.min(m, 2),
     phase: m === 4 ? 2 : 1,
@@ -470,9 +530,14 @@ export function seek(m, heat = 0, bar = 0) {
     calm: heat ? 1e9 : 0,
     rest: 0,
     stale: false,
+    boss: o.boss || HERS,
+    tide: o.tide || 0,
+    tideTo: o.tide || 0,
+    told: false,
+    crest: false,
   });
   if (m === 3) S.mood = 3;
-  enter(m === 3 ? 'title' : m === 4 ? 'rush' : m === 2 ? 'boss' : 'isle', 0);
+  enter(m === 3 ? 'title' : o.boss ? o.boss + (m === 4 ? ':2' : ':1') : m === 4 ? 'rush' : m === 2 ? 'boss' : 'isle', 0);
   S.bar = bar;
   G.fight.fade(S.heat, 0, 0.001);
 }
