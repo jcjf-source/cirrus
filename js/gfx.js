@@ -397,18 +397,21 @@ export function mirror(r, { top = 0x262b3a, low = 0xe2c184, ground = 0x6b5a4c, s
 // Real armour, for the hero alone. `mark` says where: x y a place in the engravings, z how much of it is metal (half: mail).
 const PLATE = {
     vs: 'attribute vec3 mark; varying vec3 vMark; varying vec3 vBind;\n',
-    fs: 'varying vec3 vMark; varying vec3 vBind; uniform sampler2D uCut; uniform vec3 uTrim; uniform vec3 uVein;\n',
+    fs: 'varying vec3 vMark; varying vec3 vBind; uniform sampler2D uCut; uniform vec3 uTrim; uniform vec3 uVein; uniform float uHone;\n',
     // bronze laid into the plate, a dark line round it, and rings where there is mail
     paint: `#include <color_fragment>
       float plate=smoothstep(.62,.9,vMark.z), mail=smoothstep(.3,.45,vMark.z)*(1.-plate); vec3 cut=texture2D(uCut,vMark.xy).rgb;
-      diffuseColor.rgb*=1.-.8*cut.g; diffuseColor.rgb=mix(diffuseColor.rgb,uTrim,smoothstep(.3,.7,cut.r));
+      // anything as warm as bronze is bronze: the inlay, and every edge cast in it
+      float br=plate*max(smoothstep(.3,.7,cut.r),smoothstep(.42,.6,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.001)));
+      diffuseColor.rgb*=1.-cut.g; diffuseColor.rgb=mix(diffuseColor.rgb,uTrim,smoothstep(.3,.7,cut.r));
       { vec2 q=vec2(vBind.x+vBind.z,vBind.y)*150.; float f=smoothstep(1.4,.35,max(fwidth(q.x),fwidth(q.y)));
         diffuseColor.rgb*=mix(1.,.55+.9*smoothstep(-.2,.7,sin(q.x+3.14159*step(0.,sin(q.y*.5)))*sin(q.y)),mail*f); }`,
     // soot-blackened iron, hammered: the bronze is smoother than the plate, the mail rougher
-    metal: `#include <metalnessmap_fragment>
-      { float br=smoothstep(.3,.7,cut.r)*plate; metalnessFactor=max(metalnessFactor*(1.-plate),plate*.88+mail*.6);
-        roughnessFactor=mix(roughnessFactor,mix(.46,.34,br)+.22*gP+.2*(1.-gA.b),max(plate,mail*.8));
-        diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*1.5+vec3(.085,.082,.084),diffuseColor.rgb*1.35,br),plate+mail*.6); gH*=1.-.7*plate; }`,
+    metal: `vec3 raw=diffuseColor.rgb; vec2 rawH=gH;
+#include <metalnessmap_fragment>
+      { diffuseColor.rgb=raw; gH=rawH; metalnessFactor=plate*mix(.85,.82,br)+mail*.6; // cloth and leather do not shine
+        roughnessFactor=mix(max(roughnessFactor,.86),mix(uHone,.36,br)+.14*gP+.12*(1.-gA.b),max(plate,mail*.8));
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*1.7+vec3(.095,.093,.102),diffuseColor.rgb*2.,br),plate+mail*.6); gH*=1.-.7*plate; }`,
   };
 // With a faint sheen at grazing angles and a hit-flash uniform, for anything that fights. armour: { cut, trim, vein } turns on the plate above.
 export function charMat(rim = 0xffffff, strength = 0.5, armour = null) {
@@ -418,7 +421,7 @@ export function charMat(rim = 0xffffff, strength = 0.5, armour = null) {
     uFlashC: { value: new T.Color(0xffffff) },
     uRim: { value: new T.Color(rim).multiplyScalar(strength) },
   });
-  if (armour) Object.assign(u, { uCut: { value: armour.cut }, uTrim: { value: new T.Color(armour.trim) }, uVein: { value: new T.Color(armour.vein) } });
+  if (armour) Object.assign(u, { uCut: { value: armour.cut }, uTrim: { value: new T.Color(armour.trim) }, uVein: { value: new T.Color(armour.vein) }, uHone: { value: armour.hone ?? 0.45 } });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     if (armour) {
@@ -429,8 +432,8 @@ export function charMat(rim = 0xffffff, strength = 0.5, armour = null) {
       'uniform float uFlash; uniform vec3 uFlashC; uniform vec3 uRim;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `${armour ? 'outgoingLight+=uVein*cut.b;' : '{ vec3 pc=diffuseColor.rgb; float pl=dot(pc,vec3(.3,.59,.11)); outgoingLight+=pc*.16*smoothstep(.35,.7,pl)*smoothstep(.45,.2,(pc.r-pc.b)/max(pc.r,.001)); } // porcelain lets a little light through'}
-       { float rm=1.-saturate(dot(normal,normalize(vViewPosition))); outgoingLight+=uRim*rm*rm*rm*(.5+.5*smoothstep(-.35,.45,normal.y)); }
+        `${armour ? 'float seen=(1.-cut.g)*smoothstep(0.,.0008,vColor.r+vColor.g+vColor.b); outgoingLight=outgoingLight*seen+uVein*cut.b;' : '{ vec3 pc=diffuseColor.rgb; float pl=dot(pc,vec3(.3,.59,.11)); outgoingLight+=pc*.16*smoothstep(.35,.7,pl)*smoothstep(.45,.2,(pc.r-pc.b)/max(pc.r,.001)); } // porcelain lets a little light through'}
+       { float rm=1.-saturate(dot(normal,normalize(vViewPosition))); outgoingLight+=uRim*${armour ? 'seen*' : ''}rm*rm*rm*(.5+.5*smoothstep(-.35,.45,normal.y)); }
        outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`,
       );
   };

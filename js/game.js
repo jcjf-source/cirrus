@@ -1146,15 +1146,15 @@ class Core {
     const r = this.r,
       S = (this.set ??= (() => {
         const s = new T.Scene(),
-          a = new T.HemisphereLight(0xe6e2e0, 0x4a4038, 0.8),
-          b = new T.DirectionalLight(0xfff2e0, 2.1),
-          k = new T.DirectionalLight(0xff9a70, 1.2);
+          a = new T.HemisphereLight(0xdcdde8, 0x3a3634, 0.4),
+          b = new T.DirectionalLight(0xf8f0ec, 1.2),
+          k = new T.DirectionalLight(0xe2b8a0, 0.65);
         b.position.set(-3, 5, 4);
         k.position.set(4, 2, -4);
         s.add(a, b, k);
         s.fog = new T.Fog(0x1c1238, 0, 900);
         s.environment = mirror(r).texture;
-        s.environmentIntensity = 0.55;
+        s.environmentIntensity = 0.45;
         return s;
       })()),
       dpr = Math.min(2, (innerWidth * this.pr) / w, (innerHeight * this.pr) / h),
@@ -1247,13 +1247,21 @@ class Core {
     return (C[key] ??= this.studio(128, 128, (S, cam) => {
       const g = swordGeo(look, it.rarity),
         o = new T.Group();
-      o.add(new T.Mesh(g.s, this.hero.mat), new T.Mesh(g.g, glowMat(1.2)));
+      o.add(new T.Mesh(g.s, this.hero.bladeMat), new T.Mesh(g.g, glowMat(1.2)));
       o.rotation.set(0, 0.25, -0.78);
-      o.position.set(-0.5, -0.52, 0);
+      // broader than life, and in a stronger light, or a slender blade is only a line at this size
+      o.scale.set(1.75, 1, 1.6);
+      o.position.set(-0.56, -0.58, 0);
       S.add(o);
+      S.children.forEach((l) => l.isLight && (l.intensity *= 3));
+      S.environmentIntensity *= 2;
       cam.position.set(0, 0, 4.6);
       cam.lookAt(0, 0, 0);
-      return () => o.removeFromParent();
+      return () => {
+        o.removeFromParent();
+        S.children.forEach((l) => l.isLight && (l.intensity /= 3));
+        S.environmentIntensity /= 2;
+      };
     }).toDataURL());
   }
   resize() {
