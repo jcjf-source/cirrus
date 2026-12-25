@@ -1,5 +1,5 @@
 // What falls, what you wear, and the forge.
-import { T, Geo, TAU, lerp, rand, pick, ico } from './gfx.js';
+import { T, Geo, TAU, lerp, rand, pick, ico, pbr } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 
@@ -88,7 +88,7 @@ export const Loot = (Base) =>
         const c = D.colorOf(it),
           m = new T.Mesh(
             this.lg.gem,
-            new T.MeshToonMaterial({ color: c, emissive: c, emissiveIntensity: 0.35, gradientMap: this.world.mat.gradientMap }),
+            pbr({ color: c, emissive: c, emissiveIntensity: 0.35, roughness: 0.3, vertexColors: false }, 'soft'),
           );
         m.scale.set(0.8, 1.2, 0.8).multiplyScalar(1 + r * 0.12);
         m.castShadow = true;

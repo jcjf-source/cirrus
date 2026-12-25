@@ -1,7 +1,10 @@
-// The camera's film: HDR scene, bloom, shockwave distortion, tone curve and colour grade.
+// The camera's film: HDR scene, bloom, shockwave distortion, ACES tone curve and a clean grade: ivory lights, misty slate shadows that never close up to black.
 import { T, clamp } from './gfx.js';
 const VS = 'varying vec2 v; void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 const mat = (fs, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
+
+// slate in the shadows, warm ivory in the lights, corners a little darker. A sky may ask for something else
+const GRADE = { low: [0.96, 0.98, 1.04], high: [1.03, 1.0, 0.925], vig: [0.58, 0.58, 0.62], sat: 0.88, expo: 0.88, con: 1.14 };
 
 export class Post {
   constructor(r) {
@@ -31,14 +34,19 @@ export class Post {
     );
     const w = () => new T.Vector4(0, 0, 0, 0);
     this.fin = mat(
-      `varying vec2 v; uniform sampler2D t,b,oc; uniform vec3 om; uniform float glow,asp,kick,time,dark,wash; uniform vec4 w[3]; uniform vec3 tint,high,vig; uniform float sat;
-      vec3 film(vec3 x){ return mix(x,.72+.28*(1.-exp((.72-x)/.36)),step(.72,x)); }
+      `varying vec2 v; uniform sampler2D t,b,oc; uniform vec3 om; uniform float glow,asp,kick,time,dark,wash; uniform vec4 w[3]; uniform vec3 low,high,vig; uniform float sat,expo,con;
+      // ACES Filmic, Stephen Hill's fit
+      vec3 film(vec3 x){ x=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*x*(expo/.6); x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);
+        return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*x,0.,1.); }
       void main(){ vec2 u=v; for(int i=0;i<3;i++){ if(w[i].w>0.){ vec2 d=(v-w[i].xy)*vec2(asp,1.); float l=length(d), e=(l-w[i].z)/.055; u-=normalize(d+1e-5)*exp(-e*e)*w[i].w*(e<0.?-1.:1.)*.5; } }
         vec2 q=v-.5; vec3 c; if(kick>.05){ vec2 o=q*kick*.009; c=vec3(texture2D(t,u-o).r,texture2D(t,u).g,texture2D(t,u+o).b); } else c=texture2D(t,u).rgb;
-        if(om.z>0.){ float o=0.; for(int i=0;i<4;i++) o+=texture2D(oc,u+vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*om.xy).r; o*=.25; c*=mix(vec3(1.),mix(vec3(.2,.21,.27),vec3(1.),o),om.z); }
-        vec3 h=texture2D(b,u).rgb*glow; c+=h/(1.+dot(h,vec3(.3))); /* a crowd of lights must not add up to white */ c=film(max(c,0.)); c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
-        float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,sat); c=mix(c,c*c*(3.-2.*c),.24); c+=tint*(1.-l)*(1.-l)*.16; c*=mix(vec3(.985,.985,1.02),high,l);
-        float r=dot(q*vec2(min(asp,1.25),1.),q*vec2(min(asp,1.25),1.)); c*=mix(vec3(1.),vig,smoothstep(.13,.62,r)*(.8+dark)); c=mix(c,vec3(dot(c,vec3(.33))),dark*.55); c=mix(c,vec3(1.,.97,.88),wash);
+        if(om.z>0.){ float o=0.; for(int i=0;i<4;i++) o+=texture2D(oc,u+vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*om.xy).r; o*=.25; c*=mix(vec3(1.),mix(vec3(.32,.33,.41),vec3(1.),o),om.z); }
+        vec3 h=texture2D(b,u).rgb*glow; h=mix(h,dot(h,vec3(.3,.59,.11))*vec3(1.25,.98,.6),.35); /* light spills out warm */ c+=h/(1.+dot(h,vec3(.3))); /* a crowd of lights must not add up to white */ c=film(max(c,0.)); c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
+        float l=dot(c,vec3(.3,.59,.11)), hue=max(c.r,max(c.g,c.b)); hue=(hue-min(c.r,min(c.g,c.b)))/max(hue,.001);
+        // the world is muted; what is painted in one pure colour is a sign of something, and stays as loud as it was
+        c=mix(vec3(l),c,mix(sat,1.06,smoothstep(.68,.84,hue)*smoothstep(.25,.5,l+hue*.2)));
+        c=max((c-.42)*con+.42,c*.8); /* the darkest dark is still air */ c+=vec3(.024,.026,.035)*pow(1.-clamp(dot(c,vec3(.3,.59,.11)),0.,1.),5.); l=clamp(dot(c,vec3(.3,.59,.11)),0.,1.); c*=mix(low,high,smoothstep(.08,.72,l));
+        float r=dot(q*vec2(min(asp,1.25),1.),q*vec2(min(asp,1.25),1.)); c*=mix(vec3(1.),vig,smoothstep(.07,.56,r)*(.85+dark*.8)); c=mix(c,vec3(dot(c,vec3(.33))),dark*.55); c=mix(c,vec3(1.,.97,.88),wash);
         c+=(fract(sin(dot(gl_FragCoord.xy+time,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; gl_FragColor=vec4(c,1.); }`,
       {
         t: { value: null },
@@ -52,10 +60,12 @@ export class Post {
         dark: { value: 0 },
         wash: { value: 0 },
         w: { value: [w(), w(), w()] },
-        tint: { value: new T.Color(0.32, 0.16, 0.62) },
-        high: { value: new T.Color(1.02, 1.005, 0.975) },
-        vig: { value: new T.Color(0.6, 0.54, 0.78) },
-        sat: { value: 1.12 },
+        low: { value: new T.Color(...GRADE.low) },
+        high: { value: new T.Color(...GRADE.high) },
+        vig: { value: new T.Color(...GRADE.vig) },
+        sat: { value: GRADE.sat },
+        expo: { value: GRADE.expo },
+        con: { value: GRADE.con },
       },
     );
     // where things meet, less of the sky gets in: half-size, from the depth of the picture alone
@@ -72,12 +82,11 @@ export class Post {
     this.black = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     this.black.needsUpdate = true;
   }
-  // each sky has its own shadow and highlight tint, and may have its own corners and strength of colour
-  grade(g) {
-    this.fin.uniforms.vig.value.setRGB(...(g.vig || [0.6, 0.54, 0.78]));
-    this.fin.uniforms.sat.value = g.sat ?? 1.12;
-    this.fin.uniforms.tint.value.setRGB(...g.low);
-    this.fin.uniforms.high.value.setRGB(...g.high);
+  // each sky may have its own tint in the shadows and the lights, its own corners, exposure, contrast and strength of colour
+  grade(g = {}) {
+    const u = this.fin.uniforms;
+    for (const k of ['low', 'high', 'vig']) u[k].value.setRGB(...(g[k] || GRADE[k]));
+    for (const k of ['sat', 'expo', 'con']) u[k].value = g[k] ?? GRADE[k];
     if (this.ao !== (this.ao = g.ao || 0) && this.rt && this.tier === 2) this.size(this.rt.width, this.rt.height);
   }
   size(w, h, tier = this.tier) {

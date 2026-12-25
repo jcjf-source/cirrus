@@ -1,5 +1,5 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
-import { T, glowMat, toon, TAU, clamp, lerp, damp, angDiff, rand, pick, ico, setRamp } from './gfx.js';
+import { T, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick, ico } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero } from './hero.js';
 import { swordGeo } from './sword.js';
@@ -7,6 +7,8 @@ import { foeModel, shatterGeo } from './foes.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
 import { Post } from './post.js';
+import { FireLight } from './firelight.js';
+import { Eclipse } from './eclipse.js';
 import { Combat } from './combat.js';
 import { Loot } from './loot.js';
 import { Ai } from './ai.js';
@@ -61,7 +63,7 @@ class Core {
     this.ui = null;
     const r = (this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }));
     r.shadowMap.enabled = true;
-    r.shadowMap.type = T.PCFShadowMap;
+    r.shadowMap.type = T.PCFSoftShadowMap;
     this.maxPR = Math.min(devicePixelRatio || 1, 2);
     this.pr = Math.min(this.maxPR, input.touch ? 1.6 : 2);
     this.post = new Post(r);
@@ -86,15 +88,18 @@ class Core {
     this.hemi = new T.HemisphereLight(0xffffff, 0xffffff, 1.3);
     this.sun = new T.DirectionalLight(0xffffff, 2.45);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.setScalar(this.quality ? 1536 : 1024);
+    this.sun.shadow.mapSize.setScalar([1024, 1536, 2048][this.quality]);
     const c = this.sun.shadow.camera;
     c.left = c.bottom = -19;
     c.right = c.top = 19;
     c.near = 1;
     c.far = 90;
-    this.sun.shadow.bias = -0.0006;
-    this.sun.shadow.normalBias = 0.04;
+    // the sun stands low, so its shadows need a little more room before they start
+    this.sun.shadow.radius = 3.4;
+    this.sun.shadow.bias = -0.0008;
+    this.sun.shadow.normalBias = 0.055;
     this.scene.add(this.hemi, this.sun, this.sun.target);
+    this.lamps = new FireLight(this.scene, input.touch ? 3 : 5);
     this.fx = new FX(this.scene);
     this.swarm = new Swarm(this.scene);
     this.hero = new Hero(this.scene);
@@ -108,57 +113,15 @@ class Core {
       b.count = 0;
       this.scene.add(b);
     }
-    const ar = new T.Shape();
-    ar.moveTo(0, 0.55);
-    ar.lineTo(0.42, -0.2);
-    ar.lineTo(0, 0.02);
-    ar.lineTo(-0.42, -0.2);
-    this.arrow = new T.Mesh(
-      new T.ShapeGeometry(ar).rotateX(Math.PI / 2),
-      new T.MeshBasicMaterial({ color: 0x5c1d6e, side: T.DoubleSide, transparent: true, opacity: 0.85 }),
-    );
-    this.scene.add(this.arrow);
-    {
-      // a ring of moonlight under your own feet, to find them by
-      const P = [],
-        C = [],
-        R = [
-          [0, 0.34],
-          [0.72, 0.1],
-          [0.8, 0.1],
-          [0.84, 0.95],
-          [0.92, 0.95],
-          [0.98, 0],
-        ];
-      for (let i = 0; i < 40; i++)
-        for (let j = 1; j < R.length; j++)
-          for (const [k, n] of [
-            [j - 1, 0],
-            [j, 0],
-            [j, 1],
-            [j - 1, 0],
-            [j, 1],
-            [j - 1, 1],
-          ]) {
-            const a = ((i + n) / 40) * TAU;
-            P.push(Math.sin(a) * R[k][0], 0, Math.cos(a) * R[k][0]);
-            C.push(1, 0.93, 0.84, R[k][1]);
-          }
-      const g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-      g.setAttribute('color', new T.Float32BufferAttribute(C, 4));
-      this.underRing = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
-      this.underRing.visible = false;
-      this.scene.add(this.underRing);
-    }
+    this.eclipse = new Eclipse(this.scene);
     {
       const c = document.createElement('canvas');
       c.width = c.height = 64;
       const x = c.getContext('2d'),
         g = x.createRadialGradient(32, 32, 2, 32, 32, 32);
-      g.addColorStop(0, 'rgba(20,6,48,.62)');
-      g.addColorStop(0.5, 'rgba(20,6,48,.36)');
-      g.addColorStop(1, 'rgba(20,6,48,0)');
+      g.addColorStop(0, 'rgba(8,6,14,.78)');
+      g.addColorStop(0.5, 'rgba(8,6,14,.46)');
+      g.addColorStop(1, 'rgba(8,6,14,0)');
       x.fillStyle = g;
       x.fillRect(0, 0, 64, 64);
       this.blob = new T.InstancedMesh(
@@ -307,7 +270,10 @@ class Core {
       c.updateProjectionMatrix();
     }
     this.post.grade(pal.grade);
-    setRamp(pal.ramp);
+    setShade(pal.away);
+    this.env?.dispose();
+    this.env = mirror(this.r, { top: pal.sky[0], low: pal.sky[1], ground: pal.rock[1], sun: pal.sun, dir: pal.light.dir });
+    this.scene.environment = this.env.texture;
     document.body.dataset.pal = s.pal; // the title's ink turns pale at dusk
     this.seen = {};
     this.boss = null;
@@ -438,8 +404,10 @@ class Core {
       f.beamMat(DANGER), // walls of light
       new T.MeshBasicMaterial(),
       new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false }),
-      toon(),
-      new T.MeshToonMaterial({ gradientMap: toon().gradientMap }),
+      pbr(),
+      pbr({}, 'metal'),
+      pbr({ vertexColors: false }),
+      pbr({ vertexColors: false }, 'soft'),
     ].map((m) => new T.Mesh(g, m));
     for (const m of plain) m.castShadow = true;
     const many = [new T.MeshBasicMaterial(), new T.MeshBasicMaterial({ side: T.DoubleSide }), new T.MeshBasicMaterial({ vertexColors: true })].map(
@@ -905,15 +873,8 @@ class Core {
     this.nums = this.nums.filter((n) => n.t < 0.85);
     const p = this.p,
       g = this.guide();
-    this.arrow.visible = !!g && !p.dead;
-    this.underRing.visible = !p.dead && !this.cine;
-    this.underRing.position.set(p.x, 0.07, p.z);
-    if (g) {
-      const a = (this.wayTo = this.around(g, dt)),
-        r = 1.9 + Math.sin(this.time * 5) * 0.12;
-      this.arrow.position.set(p.x + Math.sin(a) * r, 0.09, p.z + Math.cos(a) * r);
-      this.arrow.rotation.y = a;
-    }
+    if (g) this.wayTo = this.around(g, dt);
+    this.eclipse.update(!p.dead && !this.cine, p.x, p.z, g ? this.wayTo : null, this.time, real);
     this.shakeV = Math.max(0, this.shakeV - real * 2.4);
     {
       const d = Math.min(0.03, real),
@@ -1018,9 +979,11 @@ class Core {
       this.sun.target.position.set(this.look.x, 0, this.look.z - (V ? 5 : 2));
     }
     this.sun.target.updateMatrixWorld();
+    const lt = this.time - (this.lampT ?? this.time);
+    this.lampT = this.time;
+    this.lamps.update(this.world.lamps, this.mode === 'title' ? c.position.x + 4 : this.look.x, this.mode === 'title' ? c.position.z - 16 : this.look.z - 3, this.time, clamp(lt, 0, 0.1));
     const u = this.world.petal;
     u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5, this.mode === 'title' ? c.position.z - 14 : this.look.z);
-    this.hero.halo.visible = this.mode === 'play' && !this.cine;
     this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = this.mode === 'play' && !this.cine;
     if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift, this.p.z); // nothing is seen through in a film
     this.blobs();
@@ -1183,13 +1146,15 @@ class Core {
     const r = this.r,
       S = (this.set ??= (() => {
         const s = new T.Scene(),
-          a = new T.HemisphereLight(0xf4eee6, 0x6b5a4c, 1.7),
-          b = new T.DirectionalLight(0xffffff, 2.8),
-          k = new T.DirectionalLight(0xff9a70, 1.6);
+          a = new T.HemisphereLight(0xe6e2e0, 0x4a4038, 0.8),
+          b = new T.DirectionalLight(0xfff2e0, 2.1),
+          k = new T.DirectionalLight(0xff9a70, 1.2);
         b.position.set(-3, 5, 4);
         k.position.set(4, 2, -4);
         s.add(a, b, k);
         s.fog = new T.Fog(0x1c1238, 0, 900);
+        s.environment = mirror(r).texture;
+        s.environmentIntensity = 0.55;
         return s;
       })()),
       dpr = Math.min(2, (innerWidth * this.pr) / w, (innerHeight * this.pr) / h),
@@ -1252,7 +1217,7 @@ class Core {
       q.spin = q.lift = q.tumble = 0;
       for (let i = 0; i < 50; i++) q.update(0.03, 1.2 + i * 0.01, 0);
       S.add(q.root, k);
-      q.sil.visible = q.halo.visible = false;
+      q.sil.visible = false;
       cam.position.set(0, 1.55, 6.4);
       cam.lookAt(-0.12, 1.32, 0);
       if (w > h) {

@@ -1,5 +1,5 @@
 // What stands on the islands: plazas, gates, trees, bridges.
-import { T, toon, Geo, TAU, rng, lerp, sph, ico, cyl, cone, box, tor } from './gfx.js';
+import { T, pbr, Geo, TAU, rng, lerp, sph, ico, cyl, cone, box, tor } from './gfx.js';
 import {
   Kit,
   C,
@@ -35,7 +35,7 @@ import {
 // Inlaid stone. There are only three designs, so each is painted once and kept: a fresh canvas for every plaza
 // used to leave some twenty megabytes behind on each island.
 const floors = {};
-function floorMat(kind, gradientMap) {
+function floorMat(kind) {
   if (floors[kind]) return floors[kind];
   const S = 1024,
     c = document.createElement('canvas'),
@@ -215,7 +215,7 @@ function floorMat(kind, gradientMap) {
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 4;
-  return (floors[kind] = new T.MeshToonMaterial({ map: t, transparent: true, gradientMap, depthWrite: false }));
+  return (floors[kind] = pbr({ map: t, transparent: true, depthWrite: false, vertexColors: false }));
 }
 
 /* ---------- on the islands ---------- */
@@ -224,7 +224,7 @@ export const Scenery = (Base) =>
     floor(p, R) {
       const kind = p.boss ? 'boss' : p.kind === 'dock' ? 'dock' : 'ruins',
         rad = p.r * { boss: 0.97, dock: 0.66, ruins: 0.74 }[kind],
-        m = new T.Mesh(new T.CircleGeometry(rad, 64).rotateX(-Math.PI / 2), floorMat(kind, this.mat.gradientMap));
+        m = new T.Mesh(new T.CircleGeometry(rad, 64).rotateX(-Math.PI / 2), floorMat(kind));
       m.position.set(p.x, 0.025, p.z);
       if (kind === 'ruins') m.rotation.y = R(TAU); // so that no two look alike
       m.receiveShadow = true;
@@ -827,7 +827,7 @@ export const Scenery = (Base) =>
       petal.add(ico(0.05, 0), 0xffc44a, { p: [0, 0.37, 0] }).add(cyl(0.012, 0.016, 0.34, 3, true), 0x3d9c80, { p: [0, 0.17, 0] });
       const push = (this.push = hero), // where the player stands: grass bends from it, and tall things fade in front of it
         mk = () => {
-          const m = toon();
+          const m = pbr({}, 'soft');
           m.onBeforeCompile = (s) => {
             s.uniforms.w = wind;
             s.uniforms.pu = push;

@@ -1,8 +1,8 @@
 // Dealing and taking damage, the player, and every skill.
-import { T, glowMat, toon, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
+import { T, glowMat, pbr, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { DANGER, SPARK, FLAME, PUFF } from './fx.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
-import { RIM } from './hero.js';
+import { RIM, RIM_K } from './hero.js';
 import { sfx, setMood, step } from './audio.js';
 import * as D from './data.js';
 
@@ -863,7 +863,7 @@ export const Combat = (Base) =>
     skySword(x, z, size, r, mult, fall) {
       const g = new T.Group();
       for (const c of this.hero.sword.children) {
-        const m = new T.Mesh(c.geometry, c.material.type === 'MeshBasicMaterial' ? glowMat(1.15) : toon());
+        const m = new T.Mesh(c.geometry, c.material.type === 'MeshBasicMaterial' ? glowMat(1.15) : pbr({}, 'metal'));
         g.add(m);
       }
       g.rotation.set(Math.PI, rand(TAU), 0.12);
@@ -1021,22 +1021,22 @@ export const Combat = (Base) =>
         this.fx.mote(p.x + rand(-0.6, 0.6), rand(0, 1), p.z + rand(-0.6, 0.6), {
           vy: rand(1.5, 3),
           c: VIOLET,
-          s: rand(0.4, 0.75),
+          s: rand(0.3, 0.55),
           l: 0.45,
           k: FLAME,
         });
       h.mat.userData.u.uFlash.value = Math.max(0, h.mat.userData.u.uFlash.value - dt * 5);
-      h.mat.userData.u.uRim.value.set(p.roar > 0 ? 0xff5a6e : RIM).multiplyScalar(p.roar > 0 ? 0.95 : 0.32);
+      h.mat.userData.u.uRim.value.set(p.roar > 0 ? 0xff5a6e : RIM).multiplyScalar(p.roar > 0 ? 0.95 : RIM_K);
       // a sword worth naming smokes, black, with a thread of its own fire in it
-      if (h.smoke && this.quality && Math.random() < dt * (p.act ? 26 : 9)) {
+      if (h.smoke && this.quality && Math.random() < dt * (p.act ? 30 : 15)) {
         const k = rand(0.35, 1),
-          q = Math.random() < 0.25;
+          q = Math.random() < 0.18;
         this.fx.mote(lerp(h.b.x, h.t.x, k), lerp(h.b.y, h.t.y, k), lerp(h.b.z, h.t.z, k), {
           vy: rand(0.3, 0.9),
           c: q ? h.edge : INK,
-          s: q ? 0.2 : rand(0.3, 0.55),
-          l: rand(0.35, 0.7),
-          al: q ? 1 : 0.55,
+          s: q ? 0.13 : rand(0.35, 0.7),
+          l: q ? 0.4 : rand(0.5, 1),
+          al: q ? 0.8 : 0.42,
           k: q ? SPARK : PUFF,
           drag: 1.5,
         });

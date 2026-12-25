@@ -821,15 +821,15 @@ export const BossFight = (Base) =>
         this.slow = 1;
         this.freeze = 0.1;
         this.fx.shatter('boss', M.root, 0, 0, 1.7);
-        this.fx.sparks(e.x, 2.5, e.z, 60, [0xffc45a, 0xfff0c0, 0xc7a2ff], 22);
+        this.fx.sparks(e.x, 2.5, e.z, 60, [0xffc45a, 0xfff0c0, 0xb0406f], 22);
         this.fx.crack(e.x, e.z, 6, 9);
         this.post.wave(e.x, 2, e.z, 2.4, this.cam);
         this.post.wash = 0.5;
         this.post.kick = 1;
         this.shake(1.1);
         this.buzz(120);
-        this.fx.beam(e.x, e.z, 3, 0x7a4dff, 1.4, 26);
-        this.fx.ring(e.x, e.z, 14, 0x7a4dff, 1);
+        this.fx.beam(e.x, e.z, 3, 0x6b2468, 1.4, 26);
+        this.fx.ring(e.x, e.z, 14, 0x6b2468, 1);
         this.snow(e.x, 3, e.z, 40, 9);
         this.bossSpoils(e);
       });

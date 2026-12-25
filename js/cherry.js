@@ -1,6 +1,6 @@
 // Cherry trees in flower: hundreds of small painted sprigs on sculpted boughs, ragged at the edge, with sky showing through.
 // Hedges, cypresses and flower beds get their leaves from the same sheet.
-import { T, toon, TAU, rng, clamp } from './gfx.js';
+import { T, pbr, TAU, rng, clamp } from './gfx.js';
 import { place, seeThrough } from './props.js';
 import { unpack } from './mesh.js';
 import M from './mesh/cherry.js';
@@ -98,7 +98,7 @@ function sprigs() {
 let mat = null;
 export function bloomMat() {
   if (mat) return mat;
-  mat = toon({ map: sprigs(), alphaTest: 0.42, shadowSide: T.DoubleSide });
+  mat = pbr({ map: sprigs(), alphaTest: 0.42, shadowSide: T.DoubleSide }, 'soft');
   mat.onBeforeCompile = (s) => {
     seeThrough(s);
     // from further off petals melt into the clear between them; this gives them back what they lost
@@ -113,10 +113,10 @@ export function bloomMat() {
 
 /* ---------- the crown ---------- */
 const EYE = new T.Vector3(0, 0.66, 0.75); // the camera always hangs in the south, so that is where the sprigs are turned
-const DEEP = new T.Color(0xa0566c),
-  MID = new T.Color(0xeea2b4),
-  PALE = new T.Color(0xffd3d9),
-  LIT = new T.Color(0xfff4ef);
+const DEEP = new T.Color(0x4a2f37),
+  MID = new T.Color(0x8c626a),
+  PALE = new T.Color(0xb58288), // antique rose
+  LIT = new T.Color(0xd2b0aa);
 // one sprig: a square at v that looks along n, but is lit as if it looked along `light`
 const _a = new T.Vector3(),
   _b = new T.Vector3();

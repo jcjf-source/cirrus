@@ -1,6 +1,6 @@
 // Florimond, the Well Fed. The first Dawnhart, as large as a house, with an orchard for antlers.
 // First his body: one skeleton that walks, gallops, rears and bows. Then the fight. Shapes come from tools/boss_stag.mjs.
-import { T, TAU, GLOW, clamp, lerp, damp, angDiff, rand, pick, toon } from './gfx.js';
+import { T, TAU, GLOW, clamp, lerp, damp, angDiff, rand, pick, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { DANGER } from './fx.js';
 import { sfx, setMood } from './audio.js';
@@ -43,9 +43,9 @@ function join(list) {
     g.setAttribute(n, new T.BufferAttribute(n === 'skinIndex' ? Uint16Array.from(A) : A, k));
   }
   let b = 0;
-  for (const [q, flip, from = 0, to = Infinity] of list) {
+  for (const [q, flip] of list) {
     const I = q.index.array;
-    for (let i = from * 3; i < min(I.length, to * 3); i += 3) idx.push(b + I[i], b + I[i + (flip ? 2 : 1)], b + I[i + (flip ? 1 : 2)]);
+    for (let i = 0; i < I.length; i += 3) idx.push(b + I[i], b + I[i + (flip ? 2 : 1)], b + I[i + (flip ? 1 : 2)]);
     b += q.attributes.position.count;
   }
   g.setIndex(idx);
@@ -114,16 +114,10 @@ function parts() {
   if (shapes) return shapes;
   const [skin, ant, bloom, glow, fire] = ['skin', 'ant', 'bloom', 'glow', 'fire'].map((k) => unpack(SHAPES[k])),
     fl = flowers(),
-    both = (q, to) => [
-      [q, 0, 0, to],
-      [q, 1, 0, to],
-    ];
+    both = (q) => [[q], [q, 1]];
   return (shapes = {
     skin: join([[skin], ...both(ant)]),
-    // the outline skips small things that lie inside the silhouette
-    skinLine: join([[skin, 0, 0, RIG.line.skin], ...both(ant)]),
     bloom: join([...both(bloom), ...both(fl)]),
-    bloomLine: join(both(bloom, RIG.line.bloom)),
     glow: join(both(glow)),
     fire: join(both(fire)),
   });
@@ -267,12 +261,9 @@ export function stagModel({ M, body, add, lit }) {
     u = M.mat.userData.u;
   u.uBurn = { value: 0 };
   u.uCrack = { value: 0 };
-  // borrow the outline and glow materials foes.js made, so it can dispose of them
-  const probe = add(new T.BufferGeometry()),
-    ink = probe.children[0].material,
-    spark = lit(new T.BufferGeometry()),
+  // borrow the glow material foes.js made, so it can dispose of it
+  const spark = lit(new T.BufferGeometry()),
     glow = spark.material;
-  probe.removeFromParent();
   spark.removeFromParent();
   patch(M.mat, '', u, {
     head: NOISE,
@@ -284,10 +275,9 @@ export function stagModel({ M, body, add, lit }) {
         float rv=smoothstep(0.,.5,uCrack*3.6-length((vB-vec3(0.,1.35,.4))*vec3(1.,1.,.8)))*(1.-mo)*step(vB.y,2.62), w=.013+.03*rv, m=min(a,b);
         outgoingLight=mix(outgoingLight,vec3(2.1,.62,.1),(1.-smoothstep(w*.4,w,m))*rv); } }`,
   });
-  patch(ink, 'ink', {});
   patch(glow, 'glow', {});
   const petal = patch(
-      toon({ side: T.DoubleSide }),
+      pbr({ side: T.DoubleSide }, 'soft'),
       'bloom',
       { uBurn: u.uBurn, uFlash: u.uFlash, uFlashC: u.uFlashC },
       {
@@ -295,16 +285,6 @@ export function stagModel({ M, body, add, lit }) {
         frag: `{ float n=ash(vB*2.3)*.75+.25*fract(sin(dot(floor(vB*22.),vec3(12.9,78.2,37.7)))*43758.5), e=n-uBurn*1.12; if(e<0.) discard;
         outgoingLight=mix(outgoingLight,vec3(.16,.03,.05),smoothstep(.22,.08,e)*step(.001,uBurn)); outgoingLight=mix(outgoingLight,vec3(2.6,.9,.16),smoothstep(.09,.02,e)*step(.001,uBurn));
         outgoingLight=mix(outgoingLight,uFlashC,uFlash*.6); }`,
-      },
-    ),
-    petalInk = patch(
-      new T.MeshBasicMaterial({ color: 0x7a2748, side: T.BackSide }),
-      'bloomink',
-      { uBurn: u.uBurn },
-      {
-        vert: ' transformed+=normalize(normal)*.016;',
-        head: NOISE,
-        frag: 'if(ash(vB*2.3)*.75+.1<uBurn*1.3) discard;',
       },
     );
 
@@ -330,10 +310,8 @@ export function stagModel({ M, body, add, lit }) {
     },
     skin = mesh(G.skin, M.mat),
     bloom = mesh(G.bloom, petal),
-    bloomLine = mesh(G.bloomLine, petalInk),
     lamps = mesh(G.glow, glow),
     fire = mesh(G.fire, glow);
-  mesh(G.skinLine, ink);
   skin.castShadow = bloom.castShadow = true;
   fire.visible = false;
 
@@ -379,7 +357,6 @@ export function stagModel({ M, body, add, lit }) {
   M.drop = () => {
     skel.dispose();
     petal.dispose();
-    petalInk.dispose();
   };
 
   M.update = (t, dt, mv) => {
@@ -552,7 +529,7 @@ export function stagModel({ M, body, add, lit }) {
     crack = damp(crack, M.crack, 3, dt);
     u.uBurn.value = burn;
     u.uCrack.value = crack;
-    bloom.visible = bloomLine.visible = burn < 0.99;
+    bloom.visible = burn < 0.99;
     fire.visible = grow > 0.02;
     glow.color.setScalar(GLOW * (0.8 + 0.08 * breath + M.hot * 0.6 + grow * 0.12 * sin(t * 11)));
   };
@@ -591,7 +568,7 @@ class Twos extends T.InstancedMesh {
     g.setAttribute('n2', h.attributes.normal);
     const mixAt = new T.InstancedBufferAttribute(new Float32Array(n), 1);
     g.setAttribute('ik', mixAt);
-    const m = o.glow ? new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false }) : toon({ side: T.DoubleSide });
+    const m = o.glow ? new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false }) : pbr({ side: T.DoubleSide }, 'soft');
     if (o.glow) m.color.setScalar(o.glow);
     m.onBeforeCompile = (s) => {
       s.vertexShader =
@@ -624,11 +601,10 @@ const O = new T.Object3D(),
     for (const [x, y] of [[0.17, -0.12], [0.24, 0.12], [0.13, 0.36], [0, 0.24], [-0.13, 0.36], [-0.24, 0.12], [-0.17, -0.12]]) s.lineTo(x, y); // prettier-ignore
     return new T.ShapeGeometry(s).rotateX(-PI / 2);
   })(),
-  FRUIT = new T.IcosahedronGeometry(0.62, 1),
-  SEED = new T.IcosahedronGeometry(0.7, 1);
-PETAL.userData.keep = FRUIT.userData.keep = SEED.userData.keep = 1;
+  FRUIT = new T.IcosahedronGeometry(0.66, 2);
+PETAL.userData.keep = FRUIT.userData.keep = 1;
 {
-  // round and ripe, lighter underneath, outlined by a larger dark twin inside out
+  // round and ripe, lighter underneath
   const P = FRUIT.attributes.position,
     c = new Float32Array(P.count * 3),
     [a, b, q] = [new T.Color(0xff5f4a), new T.Color(0xffd25e), new T.Color()];
@@ -1035,13 +1011,11 @@ const MOVES = {
       ripe = 3.6;
     pose('shake');
     at(T0 + 0.5, () => pose('rest'));
-    const mat = new T.MeshBasicMaterial({ vertexColors: true }),
-      m = new T.InstancedMesh(FRUIT, mat, n),
-      rim = new T.InstancedMesh(SEED, new T.MeshBasicMaterial({ color: 0x8a1f38, side: T.BackSide }), n);
+    const mat = pbr({ roughness: 0.4 }, 'soft'),
+      m = new T.InstancedMesh(FRUIT, mat, n);
     mat.color.setScalar(1.25);
-    m.frustumCulled = rim.frustumCulled = false;
+    m.frustumCulled = false;
     m.castShadow = true;
-    m.add(rim);
     at(T0, () => {
       sfx('bolt');
       const [cx, cz] = front(e, 2.4);
@@ -1090,7 +1064,7 @@ const MOVES = {
     };
     let t = 0;
     const it = g.fx.add(m, (T0 + n * 0.09 + fall + ripe + 1.2) * q, () => {
-      m.count = rim.count = n;
+      m.count = n;
       for (let i = 0; i < n; i++) {
         const f = L[i];
         O.rotation.set(0, i, 0);
@@ -1112,9 +1086,8 @@ const MOVES = {
         }
         O.updateMatrix();
         m.setMatrixAt(i, O.matrix);
-        rim.setMatrixAt(i, O.matrix);
       }
-      m.instanceMatrix.needsUpdate = rim.instanceMatrix.needsUpdate = true;
+      m.instanceMatrix.needsUpdate = true;
     });
     e.marks.push(it);
     g.tasks.push((s) => {
@@ -1689,14 +1662,14 @@ export function stagDie(g, e) {
     g.slow = 1;
     g.freeze = 0.1;
     fx.shatter('boss:stag', M.root, 0, 0, 1.7);
-    fx.sparks(cx, 2.5, cz, 60, [0xffc45a, 0xfff0c0, 0xc7a2ff], 22);
+    fx.sparks(cx, 2.5, cz, 60, [0xffc45a, 0xfff0c0, 0xb0406f], 22);
     fx.crack(cx, cz, 3.4, 9);
     g.post.wave(cx, 2, cz, 2.4, g.cam);
     g.post.wash = 0.5;
     g.post.kick = 1;
     g.shake(1.1);
     g.buzz(120);
-    fx.ring(cx, cz, 14, 0x7a4dff, 1);
+    fx.ring(cx, cz, 14, 0x6b2468, 1);
     petalsDown(g, cx, cz);
     fawn(g, cx, cz, s);
     M.root.visible = false;
@@ -1760,14 +1733,14 @@ function fawn(g, x, z, s) {
   });
 }
 
-// what turns up in the middle of the fight: the two-shaped flowers, and the dark rim round fruit
+// what turns up in the middle of the fight: the two-shaped flowers, and the fruit
 let early;
 export function stagWarm() {
   if (!early) {
     const a = new Twos('bud', 'open', 1),
-      rim = new T.InstancedMesh(SEED, new T.MeshBasicMaterial({ side: T.BackSide }), 1);
-    a.castShadow = true;
-    early = [a, new Twos('reach', 'tuck', 1, { glow: 1.15 }), rim];
+      fruit = new T.InstancedMesh(FRUIT, pbr({}, 'soft'), 1);
+    a.castShadow = fruit.castShadow = true;
+    early = [a, new Twos('reach', 'tuck', 1, { glow: 1.15 }), fruit];
   }
   return early;
 }

@@ -98,12 +98,7 @@ const V = () => new T.Vector3(),
   m4 = new T.Matrix4();
 
 export function dragonModel({ M, body, add, lit }) {
-  const geo = unpack(boss.body),
-    probe = add(geo),
-    ink = probe.children[0].material,
-    u = hide(M.mat);
-  body.remove(probe);
-  ink.color.set(0x3a2a3c);
+  const u = hide(M.mat);
   /* ---------- bones: all of them loose in the world, placed by hand ---------- */
   const rest = [];
   for (let i = 0; i < SPINE; i++) rest.push([0, 0, -i * STEP]);
@@ -122,14 +117,11 @@ export function dragonModel({ M, body, add, lit }) {
       bones,
       rest.map(([x, y, z]) => new T.Matrix4().makeTranslation(-x, -y, -z)),
     ),
-    skin = new T.SkinnedMesh(geo, M.mat),
-    line = new T.SkinnedMesh(geo, ink);
+    skin = new T.SkinnedMesh(unpack(boss.body), M.mat);
   if (bones.length !== BONES) throw new Error('dragon bones');
-  for (const m of [skin, line]) {
-    m.frustumCulled = false;
-    body.add(m);
-    m.bind(skel, new T.Matrix4());
-  }
+  skin.frustumCulled = false;
+  body.add(skin);
+  skin.bind(skel, new T.Matrix4());
   skin.castShadow = true;
   body.matrixAutoUpdate = false;
 

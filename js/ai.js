@@ -279,7 +279,7 @@ export const Ai = (Base) =>
         const u = e.m.mat.userData.u,
           cue = e.st === 'wind' && e.w < 0.2 && e.kind !== 'boss';
         e.flash = Math.max(0, e.flash - world * 7);
-        // the last beat before a blow lands glows coral: that is when to dodge
+        // the last beat before a blow lands glows crimson: that is when to dodge
         if (cue !== e.cue) {
           e.cue = cue;
           u.uFlashC.value.set(cue ? DANGER : 0xffffff);
@@ -349,7 +349,7 @@ export const Ai = (Base) =>
             this.fx.mote(e.x + rand(-0.5, 0.5), rand(0.4, Math.min(3, e.m.h)), e.z + rand(-0.5, 0.5), { c: 0xffb43a, vy: 2.4, s: 0.3, l: 0.7 });
           if ((e.beat = (e.beat || 0) - dt) < 0) {
             e.beat = 0.55;
-            this.fx.ring(e.x, e.z, 1.9, 0xc7a2ff, 0.5);
+            this.fx.ring(e.x, e.z, 1.9, 0xb0406f, 0.5);
           }
         } else if (e.stun > 0) {
           e.stun -= dt;

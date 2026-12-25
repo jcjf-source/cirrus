@@ -68,7 +68,7 @@ const LESSONS = [
     on: '.t-dodge',
     when: (g) => g.fighting() && (g.p.hp < g.st.life * 0.9 || g.s.kills > 9),
     done: (g) => g.p.act?.id === 'dodge',
-    say: ['Coral red means move. This rolls you clear', 'Coral red means move. Space rolls you clear'],
+    say: ['Crimson means move. This rolls you clear', 'Crimson means move. Space rolls you clear'],
   },
   {
     id: 'skill',
@@ -110,11 +110,11 @@ const star8 = Array.from(
 
 /* ---------- lettering for the fight: every digit is painted once, then stamped ---------- */
 const HAND = {
-  '': { size: 25, fill: ['#ffffff', '#ffffff', '#cdbcff'], line: '#2a1458', w: 3.6 },
-  crit: { size: 40, fill: ['#ffffff', '#f0d2ff', '#b56aff'], line: '#260a56', w: 5 },
-  hurt: { size: 30, fill: ['#ffffff', '#fff4ee', '#ffd2c4'], line: '#8a0a2c', w: 5 },
-  heal: { size: 21, fill: ['#f2fff8', '#7bf0b6'], line: '#0c4a3a', w: 3.6 },
-  dot: { size: 18, fill: ['#fbf3ff', '#cfaeff'], line: '#34146e', w: 3.2 },
+  '': { size: 26, fill: ['#fbf4e2', '#efe4c8', '#cfbf98'], line: '#16110c', w: 2.6 },
+  crit: { size: 41, fill: ['#fff0c0', '#eec056', '#b57a24'], line: '#1c1006', w: 3.2 },
+  hurt: { size: 31, fill: ['#ffb9a8', '#e2595a', '#b02c36'], line: '#1a0507', w: 2.8 },
+  heal: { size: 21, fill: ['#e6f0dc', '#93b98e'], line: '#10190f', w: 2.6 },
+  dot: { size: 18, fill: ['#e6dcd2', '#ad8a9c'], line: '#170f15', w: 2.4 },
 };
 const SERIF = "'Gowun Batang',Georgia,serif",
   SANS = "'Gowun Dodum',sans-serif";
@@ -129,7 +129,7 @@ class Lettering {
     const c = document.createElement('canvas'),
       x = c.getContext('2d'),
       s = h.size * this.d,
-      pad = h.w * this.d,
+      pad = (h.w + 3) * this.d, // room for the shadow that falls under it
       font = `700 ${s}px ${SERIF}`;
     x.font = font;
     const ws = parts.map((t) => x.measureText(t).width),
@@ -145,8 +145,13 @@ class Lettering {
     parts.forEach((t, i) => {
       const y = pad + s * 0.88;
       x.strokeStyle = h.line;
-      x.lineWidth = pad * 1.05;
+      x.lineWidth = h.w * this.d;
+      x.shadowColor = 'rgba(4,3,6,.92)';
+      x.shadowOffsetX = 1.1 * this.d;
+      x.shadowOffsetY = 1.9 * this.d;
+      x.shadowBlur = 0.9 * this.d;
       x.strokeText(t, at + pad, y);
+      x.shadowColor = 'transparent';
       x.fillStyle = g;
       x.fillText(t, at + pad, y);
       map[t] = [at, ws[i] + pad * 2, ws[i]];
@@ -218,7 +223,7 @@ export class UI {
       b.innerHTML = `<span class="art">${skillArt(id)}</span><i></i><b></b>${id === 'attack' ? '' : `<em class="${id === 'flask' ? 'n' : 'key'}">${k?.key || KEYS[id]}</em>`}`;
       if (id === 'attack')
         b.innerHTML +=
-          '<svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.500"/><circle class="v" cx="50" cy="50" r="46.500" pathLength="100"/></svg>';
+          '<svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4H96V96H4V4Z"/><path class="v" d="M50 4H96V96H4V4Z" pathLength="100"/></svg>';
       const [x, y, s] = TOUCH[id];
       b.style.cssText = `--x:${x};--y:${y};--s:${s}`;
       box.append(b);
@@ -804,11 +809,11 @@ export class UI {
         // how close it is to breaking open, and how long it stays so
         if (e.guard) {
           const open = e.broke > 0;
-          this.meter(x, y + h + 2, w * 0.8, 4, open ? e.broke / 3.6 : e.pz / e.guard, open ? '#ffe45c' : '#b98cff', open ? '#fff' : '#e6d8ff');
+          this.meter(x, y + h + 2, w * 0.8, 4, open ? e.broke / 3.6 : e.pz / e.guard, open ? '#ffe45c' : '#d0c19f', open ? '#fff' : '#e7e0cf');
           if (open) L.stamp(c, 'Broken', 'dot', x, y + h + 17, 1 + Math.max(0, Math.sin(this.g.rt * 14)) * 0.1);
         }
       }
-      this.meter(x, y, w, h, e.hp / e.max, e.elite ? '#ff9a3d' : '#f0506f', e.elite ? '#ffd9a0' : '#ff9fb2', e.elite);
+      this.meter(x, y, w, h, e.hp / e.max, e.elite ? '#c98a34' : '#b8323f', e.elite ? '#ffd9a0' : '#e08a88', e.elite);
       if (e.shield > 0) {
         c.fillStyle = '#ffe9a0';
         c.fillRect(x - w / 2, y - 4, w * clamp(e.shield / (e.max * 0.35), 0, 1), 2);
@@ -823,7 +828,7 @@ export class UI {
       const x = clamp(this.px, 76, W - 76),
         y = clamp(this.py, 150, H * 0.62);
       this.inked = true;
-      this.meter(x, y, 120, 8, A.hp / A.max, low ? '#ff5c78' : '#9a6bff', low ? '#ffc2cc' : '#e0ccff', true);
+      this.meter(x, y, 120, 8, A.hp / A.max, low ? '#ff5c78' : '#b29d70', low ? '#ffc2cc' : '#e4dbc7', true);
       this.tag(A, 'Keep it dark', '#ffe3b0', x, y - 14, 1);
       L.stamp(c, String(Math.ceil(A.left)), 'heal', x, y + 24, 1.15);
     }
@@ -853,7 +858,7 @@ export class UI {
   meter(x, y, w, h, v, col, hi, gilt) {
     const c = this.cx,
       l = x - w / 2;
-    c.fillStyle = gilt ? '#e9bd6c' : '#120825c0';
+    c.fillStyle = gilt ? '#e9bd6c' : '#0f0e13c0';
     c.beginPath();
     c.moveTo(l - 5, y + h / 2);
     c.lineTo(l, y - 1.5);
@@ -863,7 +868,7 @@ export class UI {
     c.lineTo(l, y + h + 1.5);
     c.fill();
     if (gilt) {
-      c.fillStyle = '#160a30';
+      c.fillStyle = '#141318';
       c.fillRect(l, y - 0.5, w, h + 1);
     }
     c.fillStyle = col;
@@ -874,7 +879,7 @@ export class UI {
   burst(x, y, r, a) {
     const c = this.cx;
     c.globalAlpha = a;
-    c.fillStyle = '#fff3b8';
+    c.fillStyle = '#f0cc7a';
     c.beginPath();
     for (let i = 0; i < 16; i++) {
       const t = (i * Math.PI) / 8 + 0.2,
@@ -905,7 +910,7 @@ export class UI {
         [0.84, 'e0'],
         [1, '00'],
       ])
-        plate.addColorStop(o, '#150a30' + a);
+        plate.addColorStop(o, '#141318' + a);
       q.fillStyle = plate;
       q.fillRect(0, 0, w, h);
       if (rank > 1) {
@@ -1350,7 +1355,7 @@ export class UI {
     for (let i = 0; i < 150; i++) {
       const x = ((i * 61.803) % 170) - 35,
         y = ((i * 97.37) % 190) - 45;
-      sky += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.13 + (i % 5) * 0.06)}" fill="${i % 7 ? '#cdbcff' : '#ffe6b0'}" opacity="${0.25 + (i % 6) * 0.1}" ${i % 9 ? '' : `class="tw" style="animation-delay:${-(i % 11) * 0.6}s"`}/>`;
+      sky += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.13 + (i % 5) * 0.06)}" fill="${i % 7 ? '#dfd5bd' : '#ffe6b0'}" opacity="${0.25 + (i % 6) * 0.1}" ${i % 9 ? '' : `class="tw" style="animation-delay:${-(i % 11) * 0.6}s"`}/>`;
     }
     // an astrolabe behind the constellation: rings, spokes and a graded rim
     for (const [r, o] of [
@@ -1362,7 +1367,7 @@ export class UI {
     sky += `<circle cx="${R.x}" cy="${R.y}" r="56" fill="none" stroke="#e9bd6c" stroke-opacity=".3" stroke-width="1.600" stroke-dasharray=".2 1.755"/><circle cx="${R.x}" cy="${R.y}" r="57.500" fill="none" stroke="#e9bd6c" stroke-opacity=".3" stroke-width=".25"/>`;
     for (let i = 0; i < 12; i++) {
       const a = (i * Math.PI) / 6;
-      sky += `<line x1="${f(R.x + Math.sin(a) * 14)}" y1="${f(R.y + Math.cos(a) * 14)}" x2="${f(R.x + Math.sin(a) * 56)}" y2="${f(R.y + Math.cos(a) * 56)}" stroke="#b9a5ff" stroke-opacity=".12" stroke-width=".2"/>`;
+      sky += `<line x1="${f(R.x + Math.sin(a) * 14)}" y1="${f(R.y + Math.cos(a) * 14)}" x2="${f(R.x + Math.sin(a) * 56)}" y2="${f(R.y + Math.cos(a) * 56)}" stroke="#d8cbaf" stroke-opacity=".12" stroke-width=".2"/>`;
     }
     for (const [k, q] of D.STAR_LINKS) {
       const n = T0[k],
@@ -1420,7 +1425,7 @@ export class UI {
         `</g>`;
     }
     this.lit = null;
-    box.innerHTML = `<defs><radialGradient id="gOn"><stop stop-color="#ffe9b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient><radialGradient id="gOk"><stop stop-color="#ff9dbb" stop-opacity=".7"/><stop offset="1" stop-color="#ff6f9c" stop-opacity="0"/></radialGradient><radialGradient id="neb"><stop stop-color="#6a3fd0" stop-opacity=".55"/><stop offset="1" stop-color="#6a3fd0" stop-opacity="0"/></radialGradient><radialGradient id="neb2"><stop stop-color="#c03f8a" stop-opacity=".32"/><stop offset="1" stop-color="#c03f8a" stop-opacity="0"/></radialGradient></defs><ellipse cx="${R.x}" cy="${R.y - 6}" rx="62" ry="46" fill="url(#neb)"/><ellipse cx="22" cy="76" rx="46" ry="26" fill="url(#neb2)"/><ellipse cx="82" cy="20" rx="42" ry="28" fill="url(#neb2)"/>${sky}<g class="links">${lines}</g>${nodes}`;
+    box.innerHTML = `<defs><radialGradient id="gOn"><stop stop-color="#ffe9b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient><radialGradient id="gOk"><stop stop-color="#d8644a" stop-opacity=".7"/><stop offset="1" stop-color="#a83020" stop-opacity="0"/></radialGradient><radialGradient id="neb"><stop stop-color="#8d784c" stop-opacity=".55"/><stop offset="1" stop-color="#8d784c" stop-opacity="0"/></radialGradient><radialGradient id="neb2"><stop stop-color="#857147" stop-opacity=".32"/><stop offset="1" stop-color="#857147" stop-opacity="0"/></radialGradient></defs><ellipse cx="${R.x}" cy="${R.y - 6}" rx="62" ry="46" fill="url(#neb)"/><ellipse cx="22" cy="76" rx="46" ry="26" fill="url(#neb2)"/><ellipse cx="82" cy="20" rx="42" ry="28" fill="url(#neb2)"/>${sky}<g class="links">${lines}</g>${nodes}`;
     const aim = () => {
       const w = W / u / V.k,
         h = H / u / V.k,
@@ -1579,7 +1584,7 @@ export class UI {
             ['Whirlwind', 'Hold to keep spinning'],
             ['Duskwater', 'The red flask. Kills refill it'],
             ['Umbra', 'The ring around the sword. Swings fill it, skills spend it'],
-            ['Coral red', 'Always means move'],
+            ['Crimson', 'Always means move'],
           ]
         : [
             ['W A S D', 'Move'],
@@ -1589,7 +1594,7 @@ export class UI {
             ['Umbra', 'Swings gather it. Skills spend it'],
             ['V', 'Drink Duskwater. Kills refill it'],
             ['I T K', 'Gear, stars, skills'],
-            ['Coral red', 'Always means move'],
+            ['Crimson', 'Always means move'],
           ]
       )
         .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)

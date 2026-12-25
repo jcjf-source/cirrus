@@ -1,11 +1,12 @@
 // The sky, the floating islands, and where feet may go.
-import { T, glowMat, toon, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
+import { T, glowMat, pbr, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
 import { PALETTES, ISLES } from './data.js';
 import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
 import { skyDome, cloudSea, cumulus, storm, SEA } from './sky.js';
 import { Scenery, chestMesh, pagoda } from './scenery.js';
 import { Halcyon, folly } from './halcyon.js';
 import { galleon } from './galleon.js';
+import { pools } from './firelight.js';
 
 /* ---------- layout ---------- */
 export function layout(seed, first, turn = 0) {
@@ -57,6 +58,30 @@ export function layout(seed, first, turn = 0) {
   return { P, B, seed, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
 }
 
+// Over a storm the air is full of things that burned: gold dust hanging in the light, flakes of ash with an ember still in them, and now and then a petal
+const ashMat = (uniforms) =>
+  new T.ShaderMaterial({
+    uniforms,
+    side: T.DoubleSide,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `attribute vec4 sd; uniform float t; uniform vec3 c; varying vec2 u; varying float kind,glow,s0;
+    void main(){ u=uv*2.-1.; kind=sd.w<.52?0.:sd.w<.88?1.:2.; s0=sd.x*30.; float q=fract(sd.w*37.);
+      vec3 B=vec3(40.,14.,36.), go=kind<.5?vec3(.35,.1,.12):kind<1.5?vec3(.9,.28,.3):vec3(1.,-.5,.35); vec3 s=sd.xyz*B+go*t*(.6+q); s.x+=sin(t*.5+sd.z*40.)*.9; s.y+=sin(t*.37+sd.x*50.)*.5;
+      vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.; vec3 e=smoothstep(B*.5,B*.4,abs(w-c)); float in_=e.x*e.z*smoothstep(-1.,.6,w.y)*smoothstep(13.,9.,w.y);
+      float a=t*(.7+q)+s0; vec3 p; vec4 v;
+      if(kind<.5){ v=viewMatrix*vec4(w,1.); v.xy+=position.xy*(.03+.045*q)*in_; glow=(.45+.55*sin(t*(.8+q)+s0))*in_; }
+      else { p=position*(kind<1.5?vec3(.07+.07*q,.05+.04*q,0.):vec3(.085,.06,0.))*in_; p.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.yz; p.xy=mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7))*p.xy; v=viewMatrix*vec4(w+p,1.); glow=smoothstep(.55,1.,sin(t*(.9+q*1.4)+s0*3.)); }
+      gl_Position=projectionMatrix*v; }`,
+    fragmentShader: `varying vec2 u; varying float kind,glow,s0; uniform vec3 a,b; void main(){ float r=length(u); vec4 o;
+      if(kind<.5){ float k=smoothstep(1.,.1,r); o=vec4(vec3(1.7,1.02,.38)*k,k*glow*.85); }
+      else if(kind<1.5){ float edge=.62+.3*sin(atan(u.y,u.x)*3.+s0); if(r>edge) discard; o=vec4(mix(vec3(.02,.018,.02),vec3(2.2,.62,.1),glow*smoothstep(edge,.0,r)),.92); }
+      else { if(r>1.) discard; o=vec4(mix(a,b,fract(s0)),.95); }
+      gl_FragColor=o;
+      #include <colorspace_fragment>
+    }`,
+  });
+
 // Built at once, or, with slowly, by whoever walks through `work` a piece at a time. show() puts it into the scene.
 class Ground {
   constructor(scene, lay, palName, rich = true, slowly = false) {
@@ -69,11 +94,12 @@ class Ground {
     this.anim = [];
     this.R = rng(lay.seed + 7);
     this.lock = null;
-    this.mat = toon();
+    this.mat = pbr({}, 'metal');
     this.glow = glowMat(1.55);
     this.ground = landMat(this.pal);
     this.tone = [new T.Color(this.pal.grass[0]), new T.Color(this.pal.grass[1])];
     this.time = { value: 0 };
+    this.lamps = []; // whatever burns: [x, y, z, strength, height of the floor]
     this.aoP = [];
     this.aoC = [];
     this.work = this.raise();
@@ -93,6 +119,7 @@ class Ground {
     this.contact();
     this.air();
     this.fires?.();
+    if (this.lamps.length) this.g.add(pools(this.lamps, this.time));
     yield;
     this.ship = galleon(this.glow);
     this.g.add(this.ship);
@@ -378,9 +405,9 @@ class Ground {
   air() {
     const R = this.R,
       pal = this.pal,
-      N = this.rich ? (pal.style ? 230 : 150) : 70,
+      N = this.rich ? (pal.style ? 260 : 150) : pal.style ? 120 : 70,
       g = new T.InstancedBufferGeometry(),
-      q = pal.style ? new T.PlaneGeometry(0.08, 0.055) : new T.PlaneGeometry(0.17, 0.11);
+      q = pal.style ? new T.PlaneGeometry(1, 1) : new T.PlaneGeometry(0.17, 0.11);
     g.index = q.index;
     g.setAttribute('position', q.attributes.position);
     const sd = new Float32Array(N * 4);
@@ -395,7 +422,7 @@ class Ground {
     });
     const m = new T.Mesh(
       g,
-      new T.ShaderMaterial({
+      pal.style ? ashMat(u) : new T.ShaderMaterial({
         uniforms: u,
         side: T.DoubleSide,
         vertexShader: `attribute vec4 sd; uniform float t; uniform vec3 c; varying float k; void main(){ vec3 B=vec3(40.,15.,36.); vec3 s=sd.xyz*B+vec3(t*(1.6+sd.w),-t*(.55+sd.w*.5),t*(.5+sd.w*.4)); s.x+=sin(t*.9+sd.w*40.)*.8; vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.5; float a=t*(1.5+sd.w*2.)+sd.x*30.; vec3 p=position; p.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.yz; p.xy=mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7))*p.xy; k=sd.w; vec3 e=smoothstep(B*.5,B*.42,abs(w-c)); gl_Position=projectionMatrix*viewMatrix*vec4(w+p*min(e.x,e.z)*(1.+sd.z*.7)*smoothstep(3.,9.,distance(w,cameraPosition)),1.);}`,
@@ -423,8 +450,8 @@ class Ground {
           z = p.z + Math.cos(a) * d,
           w = R(0.8, 2),
           h = 15,
-          sx = -h * 0.53,
-          sz = h * 0.28,
+          sx = pal.style ? (pal.light.dir[0] / pal.light.dir[1]) * h : -h * 0.53,
+          sz = pal.style ? (pal.light.dir[2] / pal.light.dir[1]) * h : h * 0.28,
           al = R(0.1, 0.2) * (pal.orb.moon ? 0.7 : 1);
         P.push(x - w, 0, z, x + w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w * 0.7 + sx, h, z + sz);
         for (const [q, e] of [
@@ -535,7 +562,7 @@ class Ground {
         for (let f = 0; f < (pal.style ? 7 : 1); f++) {
           const w = pal.style ? h * R(0.34, 0.56) : h,
             u = pal.style ? h * 0.75 : 0;
-          S.add(ico(1, 1), pal.style ? (near ? [0x2f421d, 0x8a9a4c] : [0xb9778a, 0xf6cdd2]) : pal.leaf, {
+          S.add(ico(1, 1), pal.style ? (near ? [0x1c2418, 0x4a5236] : [0x57343e, 0x96646e]) : pal.leaf, {
             p: [x + Math.sin(a) * d + (u && R(-u, u)), y + h * 0.7 + (u && R(0, u)), z + Math.cos(a) * d + (u && R(-u, u))],
             s: [w, w * 0.8, w],
           });
