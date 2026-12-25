@@ -48,6 +48,7 @@ export function foeModel(kind) {
 /* ---------- shattering: the same model, cut into thick pieces that remember where they belonged ---------- */
 const broken = {};
 export function shatterGeo(kind) {
+  if (kind === 'boss:aurelienne') kind = 'boss'; // she was here first
   if (broken[kind]) return broken[kind];
   const m = foeModel(kind);
   m.update(0, 0, 0);
