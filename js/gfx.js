@@ -1,0 +1,108 @@
+// Shared rendering helpers: seeded random, noise, a geometry merger and the toon materials.
+import * as T from './three.js';
+export { T };
+export const TAU = Math.PI * 2;
+export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+export const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+export const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+export const pick = a => a[Math.floor(Math.random() * a.length)];
+
+export function rng(seed) {
+  let s = seed >>> 0 || 1;
+  const f = (a = 1, b) => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    const v = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    return b === undefined ? v * a : a + v * (b - a);
+  };
+  f.pick = arr => arr[Math.floor(f() * arr.length)];
+  return f;
+}
+const hash = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+export function noise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi;
+  const a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+  return lerp(lerp(hash(xi, yi), hash(xi + 1, yi), a), lerp(hash(xi, yi + 1), hash(xi + 1, yi + 1), a), b);
+}
+
+// Collects many simple shapes into one vertex-coloured mesh, so a whole character or island is a single draw.
+export class Geo {
+  constructor() { this.pos = []; this.nor = []; this.col = []; }
+  // color: a hex, or [bottom, top] for a vertical gradient
+  add(g, color, o = {}) {
+    const { p = [0, 0, 0], r = [0, 0, 0], s = 1, flat = false, jitter = 0 } = o;
+    g = g.index ? g.toNonIndexed() : g.clone();
+    if (flat) g.computeVertexNormals();
+    const P0 = g.attributes.position; let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < P0.count; i++) { const y = P0.getY(i); if (y < lo) lo = y; if (y > hi) hi = y; }
+    const c0 = new T.Color(Array.isArray(color) ? color[0] : color), c1 = new T.Color(Array.isArray(color) ? color[1] : color), c = new T.Color();
+    for (let i = 0; i < P0.count; i++) {
+      c.copy(c0).lerp(c1, hi > lo ? (P0.getY(i) - lo) / (hi - lo) : 0);
+      const j = jitter ? 1 + (hash(Math.floor(i / 3), p[0] + p[2]) - .5) * jitter : 1;
+      this.col.push(c.r * j, c.g * j, c.b * j);
+    }
+    const S = Array.isArray(s) ? s : [s, s, s];
+    g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...p), new T.Quaternion().setFromEuler(new T.Euler(...r)), new T.Vector3(...S)));
+    const P = g.attributes.position.array, N = g.attributes.normal.array;
+    for (let i = 0; i < P.length; i++) { this.pos.push(P[i]); this.nor.push(N[i]); }
+    g.dispose(); return this;
+  }
+  merge(o, m) { // append another Geo through a matrix
+    const v = new T.Vector3(), n3 = new T.Matrix3().getNormalMatrix(m);
+    for (let i = 0; i < o.pos.length; i += 3) {
+      v.set(o.pos[i], o.pos[i + 1], o.pos[i + 2]).applyMatrix4(m); this.pos.push(v.x, v.y, v.z);
+      v.set(o.nor[i], o.nor[i + 1], o.nor[i + 2]).applyMatrix3(n3).normalize(); this.nor.push(v.x, v.y, v.z);
+    }
+    for (const c of o.col) this.col.push(c);
+    return this;
+  }
+  build() {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
+    return g;
+  }
+}
+export const at = (x, y, z, ry = 0, s = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0, ry, 0)), new T.Vector3(s, s, s));
+
+export const sph = (r = 1, d = 12) => new T.SphereGeometry(r, d, Math.max(6, d * .7 | 0));
+export const ico = (r = 1, d = 1) => new T.IcosahedronGeometry(r, d);
+export const cyl = (a, b, h, n = 10, open = false) => new T.CylinderGeometry(a, b, h, n, 1, open);
+export const cone = (r, h, n = 8) => new T.ConeGeometry(r, h, n);
+export const box = (x, y, z) => new T.BoxGeometry(x, y, z);
+export const tor = (r, t, n = 24, a = TAU) => new T.TorusGeometry(r, t, 6, n, a);
+
+const ramp = new T.DataTexture(new Uint8Array([112, 176, 236, 255]), 4, 1, T.RedFormat);
+ramp.minFilter = ramp.magFilter = T.NearestFilter; ramp.needsUpdate = true;
+
+export const toon = (o = {}) => new T.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, ...o });
+
+// Toon with a rim light and a hit-flash uniform, for anything that fights.
+export function charMat(rim = 0xffffff, strength = .5) {
+  const m = toon(); m.side = T.DoubleSide;
+  const u = m.userData.u = { uFlash: { value: 0 }, uFlashC: { value: new T.Color(0xffffff) }, uRim: { value: new T.Color(rim).multiplyScalar(strength) } };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u);
+    s.fragmentShader = 'uniform float uFlash; uniform vec3 uFlashC; uniform vec3 uRim;\n' + s.fragmentShader.replace('#include <opaque_fragment>',
+      `float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6); outgoingLight+=uRim*smoothstep(.25,.6,rm);
+       outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'char';
+  return m;
+}
+export function outlineMat(color, w = .025) {
+  const m = new T.MeshBasicMaterial({ color, side: T.BackSide });
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position+normalize(normal)*${w.toFixed(4)};`); };
+  m.customProgramCacheKey = () => 'ol' + w;
+  return m;
+}
+export function part(geo, mat, ol) {
+  const m = new T.Mesh(geo, mat); m.castShadow = true;
+  if (ol) m.add(new T.Mesh(geo, ol));
+  return m;
+}
+export function disposeTree(o) { o.traverse(m => { if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); }); o.removeFromParent(); }
