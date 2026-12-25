@@ -5,9 +5,10 @@ import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, s
 import { cherryTree, elderBloom, bloomMat, hedgeLeaves, cypressLeaves, bedLeaves } from './cherry.js';
 import { Land, TURF, ROCK, cliff, hangings, landMat, paving as crazy } from './land.js';
 import { crate, heap, paving, southward } from './scenery.js';
+import { arena, brokenRail, onTiers, reach, BASE } from './citadel.js';
 
 /* ---------- colours ---------- */
-const H = {
+export const H = {
   marble: [0x6c6a68, 0xd4cfc6],
   pale: [0x87837d, 0xdfdad1],
   stone: [0x3d3c40, 0x9d988f],
@@ -41,7 +42,7 @@ const dressed = (work) => toned(ivory, H, work);
 
 /* ---------- the floor ---------- */
 // how gold sits in stone: [share of the width, how much wider, colour], from the outside in
-const HOLLOW = [
+export const HOLLOW = [
     [1, 17, 'rgba(70,56,44,.07)'],
     [1, 11, 'rgba(66,52,40,.1)'],
     [1, 6, 'rgba(62,46,32,.16)'],
@@ -454,7 +455,8 @@ export function pier(S, x, z, y, ry, top = 'ball') {
   );
 }
 // a wall face from one corner to the next, with a cornice above, a plinth below, and blind arches where they will be seen
-function masonry(S, a, b, y1, y0, arches) {
+// grand: one tall arch to a stretch, under a gilded frieze
+export function masonry(S, a, b, y1, y0, arches, grand) {
   const dx = b[0] - a[0],
     dz = b[1] - a[1],
     L = Math.hypot(dx, dz),
@@ -467,10 +469,11 @@ function masonry(S, a, b, y1, y0, arches) {
     .add(box(L + 0.05, 0.1, 0.2), H.marble, { p: [0, h - 0.36, 0] })
     .add(box(L + 0.1, 0.3, 0.34), H.stone, { p: [0, 0.15, 0] });
   if (arches && h > 1.6) {
-    const n = Math.max(1, Math.round(L / 1.7)),
+    const n = Math.max(1, Math.round(L / (grand ? 3.4 : 1.7))),
       w = L / n,
       r = w * 0.31,
-      top = h - 0.62 - r;
+      top = h - (grand ? 1.5 : 0.62) - r;
+    if (grand) frieze(K, L, h - 0.78, 0.04);
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) * w - L / 2,
         s = new T.Shape();
@@ -487,6 +490,19 @@ function masonry(S, a, b, y1, y0, arches) {
   }
   S.put(K, m);
 }
+// a dark band with gold running along it, w long, its middle at y, on a wall that faces z
+function frieze(K, w, y, z) {
+  K.add(box(w, 0.5, 0.1), H.stone, { p: [0, y, z], tex: ['vein', w / 7] });
+  for (const s of [-1, 1]) K.add(box(w + 0.02, 0.055, 0.16), H.gold, { p: [0, y + s * 0.25, z] });
+  const n = Math.max(1, Math.round(w / 0.62));
+  for (let i = 0; i < n; i++) {
+    const x = ((i + 0.5) / n - 0.5) * w;
+    K.add(tor(0.13, 0.03, 9, Math.PI * 1.5), H.gold, { p: [x, y, z + 0.06], r: [0, 0, i % 2 ? 0.4 : Math.PI + 0.4] }).add(box(0.09, 0.09, 0.05), H.gold, {
+      p: [x + w / n / 2, y, z + 0.06],
+      r: [0, 0, Math.PI / 4],
+    });
+  }
+}
 // a smooth shaft with a gilded crown
 export function pillar(K, x, z, h, r = 0.3, y = 0) {
   K.add(box(r * 3, 0.22, r * 3), H.stone, { p: [x, y + 0.11, z] })
@@ -497,7 +513,7 @@ export function pillar(K, x, z, h, r = 0.3, y = 0) {
     .add(box(r * 3.1, 0.14, r * 3.1), H.pale, { p: [x, y + h - 0.07, z] });
 }
 // one bay of an arcade, w wide, standing across x. broken: how much of it is still up, 0 to 1
-function archBay(K, w, h, { d = 0.7, broken = 1, R } = {}) {
+export function archBay(K, w, h, { d = 0.7, broken = 1, frieze: gilt = false } = {}) {
   const r = w * 0.31,
     y = h * 0.56,
     s = new T.Shape(),
@@ -537,6 +553,11 @@ function archBay(K, w, h, { d = 0.7, broken = 1, R } = {}) {
     pillar(K, q * (r + 0.5), d / 2 + 0.16, y + 0.1, 0.13);
   }
   if (broken < 1) return;
+  if (gilt) for (const s of [0, Math.PI]) {
+    const B = new Kit();
+    frieze(B, w, h - 0.5, d / 2 + 0.03);
+    K.put(B, place(0, 0, 0, s));
+  }
   K.add(tor(r + 0.08, 0.09, 12, Math.PI), H.pale, { p: [0, y, d / 2] })
     .add(tor(r + 0.2, 0.035, 12, Math.PI), H.gold, { p: [0, y, d / 2 + 0.03] })
     .add(box(0.3, 0.5, d + 0.3), H.pale, { p: [0, y + r + 0.16, 0] })
@@ -607,7 +628,7 @@ export function lampPost(S, G, x, z, ry, s = 1) {
     m,
   );
 }
-function brazier(S, x, y, z, s = 1) {
+export function brazier(S, x, y, z, s = 1) {
   S.put(
     once('brazier', (K) => {
       K.add(cyl(0.5, 0.2, 0.42, 12, true), IRON, { p: [0, 1.0, 0], s: [1, 1, 1] })
@@ -633,7 +654,7 @@ function brazier(S, x, y, z, s = 1) {
     place(x, y, z, 0, s),
   );
 }
-function chain(S, a, b, sag, r = 0.12) {
+export function chain(S, a, b, sag, r = 0.12) {
   const A = new T.Vector3(...a),
     B = new T.Vector3(...b),
     M = A.clone().lerp(B, 0.5);
@@ -991,7 +1012,7 @@ export const Halcyon = (Base) =>
       return w;
     }
     island(p, idx) {
-      return this.pal.style ? this.terrace(p, idx) : super.island(p, idx);
+      return this.pal.style || p.boss ? this.terrace(p, idx) : super.island(p, idx);
     }
     // where a side garden can go without touching a bridge, another island or the ship
     openAir(p, a) {
@@ -1048,7 +1069,8 @@ export const Halcyon = (Base) =>
             const m = (b.a0 + b.a1) / 2;
             return Math.abs(Math.atan2(Math.sin(a - m), Math.cos(a - m))) <= (b.a1 - b.a0) / 2 + 0.02;
           }),
-        edge = (a) => (bayAt(a) ? R0 + DEEP + 0.35 : rad(a) + 0.3) + (noise(Math.cos(a) * 2.6 + ns, Math.sin(a) * 2.6) - 0.35) * 0.5;
+        foot = p.boss ? BASE : FOOT,
+        edge = (a) => (p.boss && onTiers(a) ? reach : bayAt(a) ? R0 + DEEP + 0.35 : rad(a) + 0.3) + (noise(Math.cos(a) * 2.6 + ns, Math.sin(a) * 2.6) - 0.35) * 0.5;
 
       this.bloom = new Kit(); // the blossom of this island
       const L = new Land(),
@@ -1082,20 +1104,20 @@ export const Halcyon = (Base) =>
           L.grid(pos, col, kk, ind);
         };
       if (!paved) grid([0.02, 0.2, 0.4, 0.6, 0.8, 0.995].map((q) => (a) => rad(a) * q), 0, 1);
-      grid([(a) => rad(a) * 0.93, edge], FOOT + 0.3, 0.72);
-      const { on } = cliff(L, { edge, ns, depth: 0.7 + p.r / 32, seg: 96, at: [0, FOOT + 0.55, 0], grass: moss, r0: low, r1: top });
+      grid([(a) => rad(a) * 0.93, edge], foot + 0.3, 0.72);
+      const { on } = cliff(L, { edge, ns, depth: 0.7 + p.r / 32, seg: 96, at: [0, foot + 0.55, 0], grass: moss, r0: low, r1: top });
       p.shelves = [];
       hangings(
         L,
         R,
-        (a) => (bayAt(a) ? R0 + DEEP + 0.1 : rad(a) + 0.12),
+        (a) => (p.boss && onTiers(a) ? reach - 0.1 : bayAt(a) ? R0 + DEEP + 0.1 : rad(a) + 0.12),
         (a, y) => {
-          const q = on(a, Math.min(-0.3, y - FOOT - 0.55));
+          const q = on(a, Math.min(-0.3, y - foot - 0.55));
           return [q[0], y, q[2]];
         },
         pal,
         p.r / 15,
-        FOOT,
+        foot,
       );
       // stone broken off and still hanging about
       for (let i = 0; i < 12; i++) {
@@ -1164,10 +1186,10 @@ export const Halcyon = (Base) =>
         inBay = (e) => p.bays.some((b) => b.run.includes(e)),
         north = (e) => Math.cos(e.mid) < -0.5;
       // dirt gathers and light fails at the foot of the rail
-      const S0 = this.pal.shade,
+      const S0 = this.pal.shade || [0.1, 0.09, 0.13],
         foot = 1.7 / Math.hypot(V[0].x, V[0].z);
       for (const e of E) {
-        if (e.way) continue;
+        if (e.way || (p.boss && onTiers(e.mid))) continue;
         const u = [e.A, e.B].map((v) => [p.x + v.x, p.z + v.z]),
           v = [e.A, e.B].map((q) => [p.x + q.x * (1 - foot), p.z + q.z * (1 - foot)]);
         for (const [q, a] of [[u[0], 0.86], [v[1], 0], [u[1], 0.86], [u[0], 0.86], [v[0], 0], [v[1], 0]]) {
@@ -1188,7 +1210,9 @@ export const Halcyon = (Base) =>
           kind = e.way?.kind,
           a = [A.x, A.z],
           b = [B.x, B.z];
-        masonry(S, a, b, 0, inBay(e) ? LOW : FOOT, !inBay(e) && kind !== 'bastion' && Math.cos(e.mid) > -0.35);
+        if (p.boss && onTiers(e.mid)) return;
+        if (p.boss) masonry(S, a, b, 0, BASE, true, true);
+        else masonry(S, a, b, 0, inBay(e) ? LOW : FOOT, !inBay(e) && kind !== 'bastion' && Math.cos(e.mid) > -0.35);
         if (!e.way) {
           const pre = E[(i + E.length - 1) % E.length];
           if (p.kind === 'ruins' && north(e)) {
@@ -1196,7 +1220,8 @@ export const Halcyon = (Base) =>
               K = new Kit();
             archBay(K, L + 0.06, 5.2, { broken: R() < 0.72 ? 1 : R(0.3, 0.9), R });
             S.put(K, place((A.x + B.x) / 2, 0, (A.z + B.z) / 2, flat(B.x - A.x, B.z - A.z) + Math.PI));
-          } else {
+          } else if (p.boss) brokenRail(S, R, e, i);
+          else {
             balustrade(S, A.x, A.z, B.x, B.z);
             if (!pre.way || pre.way.kind === 'berth') pier(S, A.x, A.z, 0, A.a, tops[i % 2]);
           }
@@ -1338,7 +1363,7 @@ export const Halcyon = (Base) =>
       grass(((a1 - a0) * (p.r + 1.8) * DEEP) * (this.rich ? 6 : 4));
     }
     dress(p, idx, edge, roads) {
-      if (!this.pal.style) return super.dress(p, idx, edge, roads);
+      if (!p.out) return super.dress(p, idx, edge, roads);
       const R = this.R,
         { S, G, F } = this.furnish,
         pal = this.pal,
@@ -1728,25 +1753,12 @@ export const Halcyon = (Base) =>
 
     /* ---------- the cathedral that let the sky in ---------- */
     terrace_sanctum(p, o) {
-      const { S, G, R } = o;
-      this.medal(p, p.r * 0.86, 'sun');
-      this.sanctum(p, o);
-      const D = p.r + 1.0;
-      for (const s of [-1, 1]) {
-        const a = Math.PI + s * 0.52,
-          x = Math.sin(a) * (D - 0.2),
-          z = Math.cos(a) * (D - 0.2);
-        brazier(S, x, 0, z, 1.2);
-        this.fire(p.x + x, 1.45, p.z + z, 1.7);
-      }
-      for (const r of [p.r * 0.93, p.r * 0.97]) S.add(paving(r - 0.05, r + 0.05, 72), 0xd09c3e, { p: [0, 0.035, 0] });
-      void G;
-      void R;
+      arena(this, p, o);
     }
 
     /* ---------- between the islands ---------- */
     bridge(b) {
-      if (!this.pal.style) return super.bridge(b);
+      if (!this.pal.style && !this.lay.P[b.b].boss) return super.bridge(b);
       const A = this.lay.P[b.a],
         B = this.lay.P[b.b],
         a = Math.atan2(B.x - A.x, B.z - A.z),
