@@ -1673,7 +1673,7 @@ function bind(g, e) {
 function start(g, B) {
   const e = g.bossEnter(B, 5.1, B.x, B.z),
     M = e.m,
-    q = g.cam.aspect < 1 ? 1.32 : 1;
+    q = g.cam.aspect < 1 ? 1.32 : 1.4;
   e.fix = true;
   e.era = 0;
   e.ringR = e.ringTo = B.r;
@@ -1780,7 +1780,7 @@ function think(g, e, dt, d, ang, go) {
 /* ---------- the dark underneath ---------- */
 function remember(g, e) {
   const M = e.m,
-    q = g.cam.aspect < 1 ? 1.32 : 1;
+    q = g.cam.aspect < 1 ? 1.32 : 1.65;
   drop(g, e);
   e.phase = 2;
   e.immune = e.fix = true;
@@ -1852,7 +1852,7 @@ function remember(g, e) {
 function die(g, e) {
   const M = e.m,
     END = 3.35, // on the slowed clock, so twice that
-    q = g.cam.aspect < 1 ? 1.3 : 1;
+    q = g.cam.aspect < 1 ? 1.3 : 1.25;
   drop(g, e);
   g.bossFell(e);
   g.slow = 0.5;
@@ -1965,7 +1965,7 @@ function left(g, x, z, f) {
 export const duel = {
   name: 'Sorrel, the First to Kneel',
   title: 'the First to Kneel',
-  hp: 4900,
+  hp: 5300,
   spd: 3.7,
   r: 1.05,
   dmg: 21,
