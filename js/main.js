@@ -1,0 +1,15 @@
+import { Game } from './game.js';
+import { UI, makeInput } from './ui.js';
+import { start as audioStart, pause } from './audio.js';
+const $ = s => document.querySelector(s), input = makeInput();
+let game, ui;
+try { game = new Game($('#view'), input); } catch (e) { $('#load').textContent = 'This browser could not start 3D graphics. Try another browser or turn on hardware acceleration.'; throw e; }
+ui = new UI(game, input); game.stats(); game.build(); game.warm(); game.hero.face = .9; { const s = game.world.shipAt; game.hero.root.position.set(s[0] - 5.4, .1, s[2] + 2.6); }
+const saved = game.s.kills > 0; $('#load').hidden = true; $('#play').hidden = false; if (saved) { $('#play').textContent = `Continue at level ${game.s.lvl}`; $('#again').hidden = false; }
+const play = () => { audioStart(); $('#title').hidden = true; $('#hud').hidden = false; game.begin(); };
+$('#play').onclick = play; $('#again').onclick = () => { game.wipe(); play(); };
+let last = performance.now();
+function frame(now) { if (window.__hold) return; requestAnimationFrame(frame); const ms = now - last; last = now; ui.pointer(); game.step(Math.min(.034, ms / 1000)); game.view(); ui.draw(); ui.hud(); if (ms < 250) game.tune(ms); }
+requestAnimationFrame(frame);
+document.addEventListener('visibilitychange', () => { pause(document.hidden); if (document.hidden && game.p) { game.save(); if (game.mode === 'play' && !game.paused && !game.p.dead) ui.open('menu'); } last = performance.now(); });
+window.cirrus = { game, ui, input };

@@ -1,0 +1,61 @@
+:root{color-scheme:dark;--ink:#f7f0ff;--soft:#c9bce6;--panel:#2a1c4d;--well:#1c1238;--lift:#3f2d6e;--rose:#ff9dbb;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#8fc3f2;color:var(--ink);font:16px/1.45 'Gowun Dodum',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+h1,h2,h3,#lvl,#boss span{font-family:'Gowun Batang',Georgia,serif;font-weight:700;margin:0;line-height:1.1}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#over{pointer-events:none}
+button{font:inherit;color:inherit;border:0;background:var(--lift);border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}button:disabled{opacity:.42;cursor:default}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#hurt,#flash{position:fixed;inset:0;pointer-events:none;opacity:0}#hurt{box-shadow:inset 0 0 90px 24px #ff2b4a;transition:opacity .35s}#flash{background:#fff7dc;transition:opacity .7s}
+#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+
+#vitals{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));display:flex;align-items:center;width:min(300px,56vw)}
+#lvl{flex:none;width:52px;height:52px;padding:0;border-radius:50%;background:var(--panel);box-shadow:0 0 0 2px #cbb3ff,0 4px 14px #1c123855;font-size:22px;z-index:1}#lvl.pts{animation:glow 1.3s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 4px var(--rose),0 0 22px var(--rose)}}
+#bars{flex:1;margin-left:-8px;display:grid;gap:3px}
+.bar{position:relative;height:9px;background:#1c1238cc;border-radius:0 6px 6px 0;overflow:hidden}.bar i{position:absolute;inset:0;transform-origin:0 0;background:#9a6bff}.bar.hp{height:21px}.bar.hp i{background:#e8486c}.bar.hp b{position:absolute;inset:0;padding-left:16px;font:13px/21px 'Gowun Dodum',sans-serif}.bar.um i{background:#a884ff}.bar.xp{height:4px}.bar.xp i{background:#ffe08a}
+#tabs{position:absolute;right:calc(10px + var(--sr));top:calc(10px + var(--st));display:flex;gap:6px}#tabs button{position:relative;width:44px;height:44px;padding:9px;background:#2a1c4de0;border-radius:50%}#tabs button.dot::after{content:'';position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:var(--rose)}
+@media(max-width:520px){#vitals{width:calc(100vw - 24px - var(--sl) - var(--sr))}#tabs{top:calc(72px + var(--st))}}
+#boss{position:absolute;left:50%;top:calc(16px + var(--st));transform:translateX(-50%);width:min(560px,42vw);text-align:center}#boss span{color:#3a1840;font-size:19px;text-shadow:0 0 8px #fff,0 0 3px #fff}#boss .bar{height:14px;border-radius:7px;margin-top:5px;box-shadow:0 0 0 2px #ffe3a0}#boss .bar i{background:#ffb03a}
+@media(max-width:900px){#boss{width:min(440px,calc(100vw - 32px));top:calc(124px + var(--st))}}
+@media(max-height:520px){#boss{top:calc(62px + var(--st));width:44vw}#boss span{font-size:15px}}
+
+#skills{position:absolute;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);display:flex;gap:8px;align-items:center}
+#skills button{position:relative;width:60px;height:60px;padding:13px;border-radius:50%;background:var(--panel);box-shadow:0 0 0 2px #8d74e6,0 4px 14px #1c123855;overflow:visible;touch-action:none}
+#skills button::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#120a28d9 calc(var(--cd,0)*1turn),transparent 0)}
+#skills button.dry{color:#8c7fb0}#skills button.lock{color:#ffffff40;box-shadow:0 0 0 2px #ffffff30}#skills button.on,#skills button:active{background:#6a45c8}#skills button.no{animation:no .25s}@keyframes no{33%{margin-left:-5px;margin-right:5px}66%{margin-left:5px;margin-right:-5px}}
+#skills em{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--ink);color:#2a1c4d;font:13px/22px 'Gowun Dodum',sans-serif;text-align:center}#skills em:empty{display:none}
+body.touch #skills{left:auto;right:calc(var(--sr) + 0px);bottom:calc(var(--sb) + 6px);width:0;height:0;transform:none;display:block}
+body.touch #skills button{position:absolute;right:calc(var(--x)*1px);bottom:calc(var(--y)*1px);width:calc(var(--s)*1px);height:calc(var(--s)*1px);transform:translate(50%,50%);padding:calc(var(--s)*.22px)}
+body.touch #skills em.key{display:none}body.touch #skills em{right:0}body:not(.touch) #skills .t-attack{display:none}
+#stick{position:absolute;width:124px;height:124px;margin:-62px;border-radius:50%;background:#2a1c4d38;box-shadow:inset 0 0 0 2px #ffffff90}#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff;opacity:.85}
+#sail{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:var(--ink);color:#2a1c4d;font-size:18px;padding:12px 26px;box-shadow:0 6px 24px #1c123866}
+#got{position:absolute;left:calc(14px + var(--sl));top:calc(130px + var(--st));display:grid;gap:4px;justify-items:start}#got div{background:#1c1238c9;border-radius:9px;padding:4px 11px;font-size:14px;animation:got 2.6s forwards}@keyframes got{0%{opacity:0;transform:translateX(-20px)}8%,75%{opacity:1;transform:none}100%{opacity:0}}
+@media(max-height:520px){#got{top:calc(78px + var(--st))}}
+
+#banner,#say,#toast{position:fixed;left:0;right:0;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;padding:0 24px}
+#banner{top:calc(74px + var(--st))}#banner h2{font-size:clamp(26px,4vw,36px);color:#2a1546;text-shadow:0 0 18px #fff,0 0 6px #fff}#banner p{max-width:30em;margin:10px auto 0;color:#fff;background:#2a1c4dd9;border-radius:12px;padding:7px 16px;width:fit-content}
+#say{top:calc(84px + var(--st))}@media(max-width:900px){#banner{top:calc(132px + var(--st))}#say{top:calc(180px + var(--st))}}@media(max-height:520px){#banner,#say{top:calc(104px + var(--st))}}#say span,#toast span{display:inline-block;background:#2a1c4de6;border-radius:12px;padding:8px 18px;max-width:32em}#say span{background:#fff8e6ee;color:#5a2030;font-family:'Gowun Batang',Georgia,serif;font-size:18px}#toast{top:33%}
+.show{opacity:1!important}
+
+section{position:fixed;inset:0;display:flex;flex-direction:column;z-index:5}
+#title{justify-content:space-between;padding:calc(26px + var(--st)) 24px calc(30px + var(--sb));pointer-events:none}#title button{pointer-events:auto}#title h1{font-size:clamp(66px,15vw,132px);color:#2a1546;letter-spacing:-.02em;line-height:.95}#title .top p{margin:8px 0 0;max-width:23em;font-size:18px;color:#2a1546}#title .go{display:grid;gap:10px;justify-items:start}#title .go p{margin:0;background:var(--panel);padding:8px 16px;border-radius:12px}
+@media(max-height:520px){#title h1{font-size:58px}#title .top p{font-size:15px;max-width:17em}}
+#play,#rise{background:var(--panel);font-size:20px;padding:14px 38px;box-shadow:0 8px 26px #1c123855}.quiet{background:#2a1c4db8}
+#dead{align-items:center;justify-content:center;text-align:center;gap:10px;background:#fff3dcc9;color:#3a1840;padding:24px}#dead h2{font-size:clamp(34px,7vw,56px)}#dead p{margin:0 0 14px}#dead button{color:var(--ink)}
+
+#panel,#voyage{background:var(--panel);padding:calc(12px + var(--st)) calc(16px + var(--sr)) calc(12px + var(--sb)) calc(16px + var(--sl))}
+#panel header{display:flex;justify-content:space-between;gap:8px;padding-bottom:10px;max-width:1080px;width:100%;margin:auto;flex:none}#ptabs{display:flex;gap:4px}#ptabs button{background:none;padding:8px 12px;color:var(--soft)}#ptabs button.on{background:var(--lift);color:var(--ink)}#close{padding:8px 14px}@media(max-width:400px){#ptabs button{padding:8px 9px;font-size:15px}#close{padding:8px 10px;font-size:15px}}
+#pbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;width:100%;max-width:1080px;margin:0 auto;user-select:none}
+.gear{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}@media(max-width:760px){.gear{grid-template-columns:minmax(0,1fr);gap:12px}}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.sum div{font-size:13px;color:var(--soft)}.sum b{display:block;font:700 22px/1.2 'Gowun Batang',Georgia,serif;color:var(--ink)}
+.slots,.bag{display:grid;gap:7px}.slots{grid-template-columns:repeat(7,minmax(0,1fr))}.bag{grid-template-columns:repeat(6,minmax(0,1fr))}
+.cell{position:relative;aspect-ratio:1;min-height:0;padding:15%;background:var(--well);border-radius:10px;color:var(--c,#6d5c98);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c,#6d5c98) 55%,transparent)}.cell.sel{box-shadow:inset 0 0 0 3px #fff}.cell svg{width:100%;height:100%}.cell.up::after{content:'';position:absolute;right:5px;top:5px;border:6px solid transparent;border-top:0;border-bottom:9px solid #5df0a8}.cell.fresh::before{content:'';position:absolute;left:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--rose)}.cell:disabled{opacity:1}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 8px;color:var(--soft);font-size:15px}.cap button{min-height:44px;padding:6px 14px;color:var(--ink);font-size:15px}
+.card{background:var(--well);border-radius:14px;padding:14px 16px}.card h3{font-size:21px;color:var(--c)}.card .sub{color:var(--soft);font-size:14px;margin:3px 0 8px}.card ul{list-style:none;margin:0;padding:0}.card li{padding:2px 0}.card .myth{color:#2ff0b8;margin:6px 0}.card .vs{margin:10px 0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 16px}.good{color:#6ff3b2}.bad{color:#ff9aa8}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts .main{background:var(--ink);color:#2a1c4d}
+.sky{position:relative;background:var(--well);border-radius:14px;overflow:hidden}.sky svg{width:100%;height:auto;max-height:62vh;stroke:none}.sky text{font:3.3px 'Gowun Dodum',sans-serif;fill:#c9bce6;text-anchor:middle}.sky g{cursor:pointer}
+.arts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.art{background:var(--well);border-radius:14px;padding:14px}.art>div:first-child{display:flex;gap:12px;align-items:center}.art svg{width:34px;height:34px;flex:none;color:#cbb3ff}.art h3{font-size:19px}.art p{margin:8px 0;font-size:15px;color:var(--soft)}.art small{font-size:13px;color:var(--soft)}.mods{display:grid;gap:6px}.mods button{text-align:left;padding:9px 12px;line-height:1.35;font-size:15px}.mods button span{display:block;color:var(--soft);font-size:14px}.mods button.on{background:var(--ink);color:#2a1c4d}.mods button.on span{color:#5b4a86}.art.off{opacity:.55}
+.menu{display:grid;gap:12px;max-width:560px}.menu dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}.menu dt{color:var(--rose)}.menu dd{margin:0}.menu .row{display:flex;flex-wrap:wrap;gap:8px}
+#voyage{align-items:center;justify-content:safe center;text-align:center;gap:8px;overflow-y:auto;touch-action:pan-y}#voyage h2{font-size:clamp(30px,6vw,46px)}#voyage>p{margin:0 0 10px;color:var(--soft)}#isles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:900px}#isles button{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;border-radius:16px;padding:0;overflow:hidden;background:var(--well)}#isles i{display:block;height:90px;width:100%;flex:none}#isles div{padding:12px 16px 16px}#isles h3{font-size:21px}#isles span{display:block;font-size:15px;color:var(--soft);margin-top:4px}#isles .loot{color:#ffe08a}@media(max-width:700px){#voyage{justify-content:flex-start}#isles{grid-template-columns:1fr}#isles button{display:grid;grid-template-columns:76px 1fr}#isles i{height:100%;width:auto}}
+@media(max-height:480px){#isles i{height:34px}}
+@media(prefers-reduced-motion:reduce){#lvl.pts,#got div{animation-duration:0s}#lvl.pts{box-shadow:0 0 0 4px var(--rose)}#got div{animation:none}}
