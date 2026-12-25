@@ -31,12 +31,12 @@ export class Post {
     );
     const w = () => new T.Vector4(0, 0, 0, 0);
     this.fin = mat(
-      `varying vec2 v; uniform sampler2D t,b; uniform float glow,asp,kick,time,dark,wash; uniform vec4 w[3]; uniform vec3 tint;
+      `varying vec2 v; uniform sampler2D t,b; uniform float glow,asp,kick,time,dark,wash; uniform vec4 w[3]; uniform vec3 tint,high;
       vec3 film(vec3 x){ return mix(x,.72+.28*(1.-exp((.72-x)/.36)),step(.72,x)); }
       void main(){ vec2 u=v; for(int i=0;i<3;i++){ if(w[i].w>0.){ vec2 d=(v-w[i].xy)*vec2(asp,1.); float l=length(d), e=(l-w[i].z)/.055; u-=normalize(d+1e-5)*exp(-e*e)*w[i].w*(e<0.?-1.:1.)*.5; } }
         vec2 q=v-.5; vec3 c; if(kick>.01){ vec2 o=q*kick*.022; c=vec3(texture2D(t,u-o).r,texture2D(t,u).g,texture2D(t,u+o).b); } else c=texture2D(t,u).rgb;
         c+=texture2D(b,u).rgb*glow; c=film(max(c,0.)); c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
-        float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.12); c=mix(c,c*c*(3.-2.*c),.24); c+=tint*(1.-l)*(1.-l)*.16; c*=mix(vec3(.985,.985,1.02),vec3(1.02,1.005,.975),l);
+        float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.12); c=mix(c,c*c*(3.-2.*c),.24); c+=tint*(1.-l)*(1.-l)*.16; c*=mix(vec3(.985,.985,1.02),high,l);
         float r=dot(q*vec2(min(asp,1.25),1.),q*vec2(min(asp,1.25),1.)); c*=mix(vec3(1.),vec3(.60,.54,.78),smoothstep(.13,.62,r)*(.8+dark)); c=mix(c,vec3(dot(c,vec3(.33))),dark*.55); c=mix(c,vec3(1.,.97,.88),wash);
         c+=(fract(sin(dot(gl_FragCoord.xy+time,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; gl_FragColor=vec4(c,1.); }`,
       {
@@ -50,10 +50,16 @@ export class Post {
         wash: { value: 0 },
         w: { value: [w(), w(), w()] },
         tint: { value: new T.Color(0.32, 0.16, 0.62) },
+        high: { value: new T.Color(1.02, 1.005, 0.975) },
       },
     );
     this.black = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     this.black.needsUpdate = true;
+  }
+  // each sky has its own shadow and highlight tint
+  grade(g) {
+    this.fin.uniforms.tint.value.setRGB(...g.low);
+    this.fin.uniforms.high.value.setRGB(...g.high);
   }
   size(w, h, tier = this.tier) {
     this.tier = tier;
