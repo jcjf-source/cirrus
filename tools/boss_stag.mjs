@@ -1,4 +1,4 @@
-// Florimond, the Well Fed: the first Dawnhart, as large as a house. Written in the same units as the common hart in tools/beasts.mjs;
+// Florimond, the Well Fed: the first Dawnhart, as large as a house. Written in the same units as the common hart in tools/hart.mjs;
 // js/boss_stag.js poses him and draws him two and a quarter times that size.
 import fs from 'fs';
 import { sculpt, build, sphere, ell, cap, box, field } from './sculpt.mjs';

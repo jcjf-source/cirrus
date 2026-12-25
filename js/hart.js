@@ -1,7 +1,7 @@
-// The Dawnhart and the Candlemother: skeletons and movement. Their shapes are sculpted in tools/beasts.mjs.
-import { T, TAU, GLOW, clamp, damp, lerp } from './gfx.js';
+// The Dawnhart: its skeleton, and how it moves. Its shape is made in tools/hart.mjs.
+import { T, TAU, GLOW, CASTER, clamp, damp, lerp } from './gfx.js';
 import { unpack } from './mesh.js';
-import SHAPES from './mesh/beasts.js';
+import shape from './mesh/hart.js';
 
 const { sin, cos, atan2, acos, hypot, max, abs, PI } = Math;
 const smooth = (a, b, v) => {
@@ -9,9 +9,9 @@ const smooth = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 
-/* ---------- one skeleton, two draws: body, and whatever burns ---------- */
+/* ---------- one skeleton, two draws, body and whatever burns, and a plain figure for the shadow ---------- */
 // bones: [parent, x, y, z] as sculpted
-function rig({ M, body, mat, glow }, key, bones, height) {
+function rig({ M, body, mat, glow }, bones, height) {
   const B = bones.map(() => new T.Bone());
   bones.forEach(([p, x, y, z], i) => {
     const q = p < 0 ? [0, 0, 0, 0] : bones[p];
@@ -31,10 +31,12 @@ function rig({ M, body, mat, glow }, key, bones, height) {
       s.boundingSphere = reach;
       parent.add(s);
       return s;
-    },
-    skin = mesh(unpack(SHAPES[key]), mat, body);
-  skin.castShadow = true;
-  mesh(unpack(SHAPES[key + 'Glow']), glow, body);
+    };
+  mesh(unpack(shape.main), mat, body);
+  mesh(unpack(shape.glow), glow, body);
+  const low = mesh(unpack(shape.low), mat, body);
+  low.castShadow = true;
+  low.layers.set(CASTER);
   M.drop = () => sk.dispose();
   return B;
 }
@@ -111,7 +113,7 @@ const WALK = [0.25, 0.75, 0.5, 0], // right fore, left fore, right hind, left hi
 export function hartModel(k) {
   const { M, glow } = k,
     { root } = M,
-    B = rig(k, 'hart', HART, 3.9),
+    B = rig(k, HART, 3.9),
     pel = B[0];
   M.h = 3;
   let ph = 0,
@@ -244,100 +246,5 @@ export function hartModel(k) {
     B[8].rotation.y = open;
     B[9].rotation.y = -open;
     glow.color.setScalar(GLOW * (0.72 + 0.1 * breath + M.atk * 0.65));
-  };
-}
-
-/* ---------- Candlemother ---------- */
-const CANDLE = [
-  [-1, 0, 0, 0], // 0 skirts
-  [0, 0, 1.1, -0.15], // 1 train
-  [0, 0, 1.5, 0], // 2 waist
-  [2, 0, 1.78, 0], // 3 chest
-  [3, 0, 2.12, 0.02], // 4 head
-  [3, 0.26, 1.94, 0], // 5, 6 the arm with the staff; 7, 8 the open hand
-  [5, 0.44, 1.62, 0.08],
-  [3, -0.26, 1.94, 0],
-  [7, -0.44, 1.62, 0.08],
-  [3, 0, 1.95, -0.12], // 9, 10 cloak
-  [9, 0, 1.25, -0.3],
-  [6, 0.52, 1.74, 0.42], // 11 the staff, held here
-  [4, 0, 3.05, -0.12], // 12 flames on the wheel
-  [11, 0.52, 2.8, 0.42], // 13 flames on the staff
-  [3, 0, 2.2, 0.05], // 14 flames on her shoulders
-];
-const Q = (a, b) => new T.Quaternion().setFromUnitVectors(new T.Vector3(...a).normalize(), new T.Vector3(...b).normalize());
-const REST = new T.Quaternion(),
-  _q = new T.Quaternion(),
-  _tilt = new T.Quaternion(),
-  _e = new T.Euler();
-// upper arm and forearm once raised: the staff goes up over her head, the other hand comes up empty beside it
-const ARMS = [
-  [
-    [0.18, -0.32, 0.08],
-    [0.4, 0.24, 0.3],
-    [0.08, 0.12, 0.32],
-    [0.02, 0.9, 0.16],
-  ],
-  [
-    [-0.18, -0.32, 0.08],
-    [-0.9, 0.12, 0.3],
-    [-0.2, -0.3, 0.18],
-    [-0.3, 0.8, 0.45],
-  ],
-].map(([u0, u1, f0, f1]) => {
-  const up = Q(u0, u1);
-  return [up, up.clone().invert().multiply(Q(f0, f1))];
-});
-
-export function candleModel(k) {
-  const { M, glow } = k,
-    { root } = M,
-    B = rig(k, 'candle', CANDLE, 3.6);
-  M.h = 3.3;
-  let lag = 0,
-    turn = 0,
-    yaw,
-    cast = 0;
-  M.update = (t, dt, mv) => {
-    // cloth and wax arrive a little after she does
-    const dy = yaw === undefined || !dt ? 0 : clamp(atan2(sin(root.rotation.y - yaw), cos(root.rotation.y - yaw)) / dt, -4, 4);
-    yaw = root.rotation.y;
-    turn = damp(turn, dy, 4, dt);
-    lag = damp(lag, mv, 3, dt);
-    cast = dt ? damp(cast, M.atk, 16, dt) : M.atk;
-    const lift = smooth(0.08, 0.72, cast),
-      breath = sin(t * 1.5),
-      sway = sin(t * 1.1) * (1 - lift);
-    // she hangs a hand's breadth off the floor, and rises to cast
-    B[0].position.y = 0.08 + sin(t * 1.5 - 0.5) * 0.045 + lift * 0.2;
-    B[0].rotation.set(lag * 0.13, 0, sway * 0.03);
-    B[1].rotation.set(0.05 * breath + lag * 0.24 + lift * 0.1, -turn * 0.1, sin(t * 1.3) * 0.05 - turn * 0.07);
-    B[2].rotation.set(0.04 + lag * 0.05 - lift * 0.14, 0, sway * 0.04);
-    B[3].rotation.set(breath * 0.02 - lift * 0.1, sway * 0.06, sway * 0.03);
-    // the face is bent down and a little aside, listening, until she lifts it to the light
-    B[4].rotation.set(0.14 - lift * 0.34 + lag * 0.05, sin(t * 0.6) * 0.16 * (1 - lift) + turn * 0.04, -0.1 * (1 - lift) + sway * 0.05);
-    const shiver = lift * sin(t * 23) * 0.02;
-    for (let i = 0; i < 2; i++) {
-      const s = i ? -1 : 1;
-      B[5 + i * 2].quaternion.slerpQuaternions(REST, ARMS[i][0], lift);
-      B[6 + i * 2].quaternion.slerpQuaternions(REST, ARMS[i][1], lift);
-      B[5 + i * 2].rotation.z += s * (shiver + breath * 0.015);
-    }
-    B[7].rotation.x -= sin(t * 0.8) * 0.09 * (1 - lift);
-    // whatever the arm does the staff stays nearly upright: undo every joint above it, then lean it
-    _q.identity();
-    for (const i of [0, 2, 3, 5, 6]) _q.multiply(B[i].quaternion);
-    _tilt.setFromEuler(_e.set(lag * 0.16 + lift * 0.16 + breath * 0.012, 0, -0.05 + sway * 0.04 + lift * 0.1));
-    B[11].quaternion.copy(_q.invert().multiply(_tilt));
-    B[9].rotation.set(0.04 * breath + lag * 0.2 + lift * 0.16, -turn * 0.06, sin(t * 1.3 + 0.6) * 0.03 - turn * 0.04);
-    B[10].rotation.set(0.08 * sin(t * 1.5 - 1) + lag * 0.34 + lift * 0.34, -turn * 0.08, sin(t * 1.3 - 0.5) * 0.07 - turn * 0.1);
-    // the flames lean behind her, and stand up tall for the cast
-    [12, 13, 14].forEach((b, i) => {
-      const q = B[b],
-        w = i === 1 ? 0.42 : 0.12;
-      q.scale.set(1, 1 + sin(t * (9 + i * 2.6) + i * 2) * 0.04 + lift * w, 1);
-      q.rotation.set(-lag * 0.04, 0, sin(t * 3.1 + i) * 0.01 - turn * 0.012);
-    });
-    glow.color.setScalar(GLOW * (0.85 + 0.06 * breath + 0.05 * sin(t * 13) + lift * 0.45));
   };
 }

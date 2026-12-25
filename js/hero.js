@@ -4,10 +4,10 @@ import { EDGE, FLAME, swordGeo } from './sword.js';
 import { unpack } from './mesh.js';
 import { filigree } from './filigree.js';
 import { BONES, FRAMES, SIZE } from './herorig.js';
+import { Feet, Limbs, V, glide, smooth, spring } from './limbs.js';
 import mesh from './mesh/hero.js';
 
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
-  SCALE = 1.16;
+const SCALE = 1.16;
 // the light along his edges: moonlight, warm where the crowd is with him
 export const RIM = 0xffeed2; // warm ivory
 export const RIM_K = 0.2; // a wide, faint sheen where hammered iron turns away
@@ -155,57 +155,36 @@ const dress = (look, key) => {
   return out;
 };
 
-/* ---------- small maths, all in place ---------- */
-const spring = (s, target, k, c, dt) => {
-  s.v = (s.v + k * (target - s.x) * dt) / (1 + c * dt + k * dt * dt);
-  s.x += s.v * dt;
-  return s.x;
-};
-const smooth = (a, b, v) => {
-  const t = clamp((v - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
-};
 const M = new T.Matrix4(),
   X = V(),
   Y = V(),
   Z = V(),
-  D = V(),
-  E = V(),
-  Q = V(),
-  Wr = V(),
-  S = V(),
   G = V(),
   G2 = V(),
   H = V(),
-  U = V(),
-  q1 = new T.Quaternion(),
-  q2 = new T.Quaternion(),
   POLE_R = V(-0.8, -0.62, -0.35),
   POLE_L = V(0.8, -0.62, -0.35),
   // when he is not fighting the elbows point down and back, close to the ribs
   TUCK_R = V(-0.22, -0.8, -0.7),
   TUCK_L = V(0.1, -0.5, -1),
   POLE = V();
-// a rotation whose Y is y and whose Z is as near z as it can be
-const frame = (q, y, z) => {
-  X.crossVectors(y, z).normalize();
-  Z.crossVectors(X, y);
-  return q.setFromRotationMatrix(M.makeBasis(X, y, Z));
-};
-// two bones from S towards W: leaves the elbow in E, the bend direction in Q, and W where the limb really ends
-function bend(a, b, pole) {
-  D.subVectors(Wr, S);
-  const L = clamp(D.length(), 0.08, a + b - 0.003);
-  D.normalize();
-  const x = (a * a - b * b + L * L) / (2 * L),
-    h = Math.sqrt(Math.max(0, a * a - x * x));
-  Q.copy(pole).addScaledVector(D, -pole.dot(D)).normalize();
-  E.copy(S).addScaledVector(D, x).addScaledVector(Q, h);
-  Wr.copy(S).addScaledVector(D, L);
-}
+// Every clip is one unbroken curve through its poses. How fast a channel passes through each: not at all where it turns back,
+// otherwise as fast as the slower side of it allows without overshooting.
+for (const c of Object.values(CLIPS))
+  c.forEach((q, i) => {
+    q.m = {};
+    const A = c[i - 1],
+      B = c[i + 1];
+    for (const k of PK) {
+      const s0 = A ? (q[k] - A[k]) / (q.t - A.t) : 0,
+        s1 = B ? (B[k] - q[k]) / (B.t - q.t) : 0;
+      q.m[k] = A && B && s0 * s1 > 0 ? Math.sign(s0) * Math.min(2.6 * Math.abs(s0), 2.6 * Math.abs(s1), (Math.abs(s0) + Math.abs(s1)) * 0.7) : 0;
+    }
+  });
 
-export class Hero {
+export class Hero extends Limbs {
   constructor(scene) {
+    super();
     this.root = new T.Group();
     this.body = new T.Group();
     this.root.add(this.body);
@@ -226,37 +205,8 @@ export class Hero {
     this.bladeSil = silhouette();
     this.gems = glowMat(1.5);
 
-    // the skeleton
-    const J = (this.j = {}),
-      list = FRAMES.map((f, i) => {
-        const b = new T.Bone();
-        b.name = Object.keys(BONES)[i];
-        J[b.name] = b;
-        return b;
-      }),
-      inv = FRAMES.map((f) =>
-        new T.Matrix4()
-          .makeBasis(V(...f.x), V(...f.y), V(...f.z))
-          .setPosition(...f.o)
-          .invert(),
-      );
-    this.hips = J.hips;
-    this.torso = J.torso;
-    this.head = J.head;
-    this.torso.position.y = SIZE.waist;
-    this.head.position.y = SIZE.neck;
-    this.hips.add(J.torso, J.front, J.back);
-    J.front.position.set(0, -0.02, 0.15);
-    J.back.position.set(0, -0.02, -0.14);
-    this.torso.add(J.head, J.shR, J.uaR, J.laR, J.haR, J.shL, J.uaL, J.laL, J.haL);
-    this.body.add(J.hips, J.thR, J.snR, J.ftR, J.thL, J.snL, J.ftL, J.skR, J.skL);
-    this.rest = {
-      R: frame(new T.Quaternion(), V(...FRAMES[BONES.uaR].y), V(...FRAMES[BONES.uaR].z)),
-      L: frame(new T.Quaternion(), V(...FRAMES[BONES.uaL].y), V(...FRAMES[BONES.uaL].z)),
-    };
-
     // drawn after the world, with a flat silhouette wherever something hides it. The plain figure also casts the shadow.
-    const sk = new T.Skeleton(list, inv),
+    const sk = this.bones(this.body, BONES, FRAMES),
       skin = (m, order) => {
         const s = new T.SkinnedMesh(new T.BufferGeometry(), m);
         s.bind(sk, new T.Matrix4());
@@ -277,7 +227,15 @@ export class Hero {
     this.torso.add(this.sword);
     this.setSword(0, 0);
     this.pose = { ...REST };
-    this.from = { ...REST };
+    this.from = { ...REST, m: {} };
+    // the same pose on springs, for whenever no clip is playing
+    this.loose = Object.fromEntries(PK.map((k) => [k, { x: REST[k], v: 0 }]));
+    this.feet = new Feet();
+    this.home = [
+      [0.2, 0],
+      [-0.2, 0],
+    ];
+    this.yaw = { x: 0, v: 0 }; // which way he is seen to face, a breath behind `face`
     this.clip = null;
     this.ct = 0;
     this.cd = 1;
@@ -286,12 +244,12 @@ export class Hero {
     this.spin = 0;
     this.lift = 0;
     this.tumble = 0;
+    this.over = { x: 0, v: 0 }; // how far over he really is: a roll cut short is still rolled to its end
     this.b = V();
     this.t = V();
     this.wide = 0;
-    this.st = 1;
-    this.sv = 0;
     this.go = 0;
+    this.vx = this.vz = 0;
     this.lastFace = 0;
     this.lastA = REST.a;
     this.px = this.pz = 0;
@@ -356,10 +314,15 @@ export class Hero {
     this.cname = name;
     this.ct = 0;
     this.cd = dur;
-    Object.assign(F, this.pose);
+    for (const k of PK) F[k] = this.pose[k];
     F.t = 0;
-    // wind up by the shorter way round
+    // wind up by the shorter way round, starting at whatever speed everything already has
     F.a = c[0].a + angDiff(c[0].a, F.a);
+    const span = Math.min(dur, 1);
+    for (const k of PK) {
+      const most = 2 * Math.abs(c[0][k] - F[k]) + 0.12;
+      F.m[k] = clamp(this.loose[k].v * span * c[0].t, -most, most) / c[0].t;
+    }
   }
   stop() {
     this.clip = null;
@@ -393,71 +356,11 @@ export class Hero {
       }
       A = c;
     }
-    const u = B.t > A.t ? clamp((f - A.t) / (B.t - A.t), 0, 1) : 1,
-      e = A === this.from ? 1 - (1 - u) ** 2.4 : B === this.clip[1] && this.clip.length > 2 ? u * u * u * 0.6 + u * u * 0.4 : 1 - (1 - u) ** 3;
-    return lerp(A[k], B[k], e);
-  }
-  arm(n, grip, free, on, pole) {
-    // reach for the hilt (grip, along Y) with weight `on`, or hang loose at `free`
-    const J = this.j,
-      side = n === 'R' ? SIZE.shR : SIZE.shL,
-      q0 = this.rest[n];
-    H.lerpVectors(free, grip, on);
-    S.set(...side);
-    // the collarbone gives a little towards the reach
-    U.subVectors(H, S);
-    S.addScaledVector(U, 0.09);
-    S.y += 0.05 * smooth(-0.25, 0.45, U.y) + this.breath * 0.6;
-    Wr.copy(H);
-    bend(SIZE.arm, SIZE.fore + SIZE.palm * 0.6, pole);
-    // the fist turns around the hilt until the wrist is straight
-    U.subVectors(H, E).normalize();
-    G2.copy(U)
-      .addScaledVector(Y, -U.dot(Y) * on)
-      .normalize();
-    Wr.copy(H).addScaledVector(G2, -SIZE.palm);
-    bend(SIZE.arm, SIZE.fore, pole);
-    U.subVectors(S, E).normalize();
-    frame(J['ua' + n].quaternion, U, Q.negate());
-    J['ua' + n].position.copy(S);
-    J['sh' + n].position.copy(S);
-    J['sh' + n].quaternion.copy(q0).slerp(J['ua' + n].quaternion, 0.42);
-    U.subVectors(E, Wr).normalize();
-    frame(J['la' + n].quaternion, U, Q);
-    J['la' + n].position.copy(E);
-    // hand: thumb to the blade when it grips, thumb to the elbow's fold when it hangs
-    const h = J['ha' + n];
-    U.negate(); // along the forearm
-    D.copy(Q).addScaledVector(U, -Q.dot(U)).normalize();
-    frame(q1, D, U);
-    if (on > 0) {
-      frame(q2, Y, G2);
-      q1.slerp(q2, on);
-    }
-    h.quaternion.copy(q1);
-    h.position.copy(Wr).addScaledVector(U.set(0, 0, 1).applyQuaternion(q1), SIZE.palm);
-  }
-  leg(n, s, foot, pitch, turn) {
-    const J = this.j;
-    S.set(s * SIZE.hipX, -0.05, 0)
-      .applyQuaternion(this.hips.quaternion)
-      .add(this.hips.position);
-    Wr.copy(foot);
-    G2.set(s * 0.14 + turn, 0, 1);
-    bend(SIZE.thigh, SIZE.shin, G2);
-    const th = J['th' + n];
-    U.subVectors(S, E).normalize();
-    th.position.copy(S);
-    frame(th.quaternion, U, Q);
-    const phi = Math.atan2(E.z - S.z, S.y - E.y);
-    J['sk' + n].position.copy(S);
-    J['sk' + n].quaternion.copy(this.hips.quaternion).slerp(th.quaternion, 0.72);
-    U.subVectors(E, Wr).normalize();
-    J['sn' + n].position.copy(E);
-    frame(J['sn' + n].quaternion, U, Q);
-    J['ft' + n].position.copy(Wr);
-    J['ft' + n].rotation.set(pitch, s * 0.16 + turn, 0, 'YXZ');
-    return phi;
+    if (B.t <= A.t || f >= B.t) return B[k];
+    const w = B.t - A.t,
+      u = (f - A.t) / w,
+      v = 1 - u;
+    return (1 + 2 * u) * v * v * A[k] + u * v * v * w * A.m[k] + u * u * (3 - 2 * u) * B[k] - u * u * v * w * B.m[k];
   }
   update(dt, t, spd, run) {
     // spd 0..1; run = local move direction {x,z}
@@ -465,28 +368,51 @@ export class Hero {
       s = this.s,
       f = this.clip ? clamp((this.ct + dt) / Math.min(this.cd, 1), 0, 1) : 0; // the whirl is held for as long as he likes
     let ahead;
+    const L = this.loose;
     if (this.clip) {
       this.ct += dt;
-      for (const k of PK) P[k] = this.key(k, f);
+      for (const k of PK) {
+        P[k] = this.key(k, f);
+        if (dt > 1e-4) L[k].v = clamp((P[k] - L[k].x) / dt, -60, 60);
+        L[k].x = P[k];
+      }
       ahead = this.key('tw', Math.min(1, f + 0.09)); // the hips lead
       if (this.ct > this.cd) this.clip = null;
     } else {
-      const want = lerp(REST.a, RUN.a, spd);
-      P.a = want + angDiff(want, P.a);
-      for (const k of PK) P[k] = damp(P[k], lerp(REST[k], RUN[k], spd), k === 'cr' || k === 'ln' ? 12 : 9, dt);
-      // bring the blade home over the top rather than through his own knees
-      if (Math.abs(P.a - want) > 0.8) P.p = damp(P.p, 1.25, 9, dt);
+      const want = lerp(REST.a, RUN.a, spd),
+        off = angDiff(L.a.x, want),
+        over = smooth(0.5, 1.5, Math.abs(off)); // bring the blade home over the top rather than through his own knees
+      for (const k of PK) {
+        const to = k === 'a' ? L.a.x + off : lerp(REST[k], RUN[k], spd);
+        P[k] = glide(L[k], k === 'p' ? lerp(to, 1.25, over) : to, k === 'cr' || k === 'ln' ? 12 : k === 'a' ? 10 : 11, dt);
+      }
       ahead = P.tw;
     }
+    const O = this.over;
+    if (this.tumble) {
+      if (dt > 1e-4) O.v = clamp((this.tumble - O.x) / dt, 0, 30);
+      O.x = this.tumble;
+    } else if (O.x > 0 && (glide(O, TAU, 24, dt), O.x > TAU - 0.03)) O.x = O.v = 0;
+    const over = O.x;
     const act = this.clip ? 1 : 0,
       idle = (1 - spd) * (1 - this.wide);
-    this.wide = damp(this.wide, act, 12, dt);
-    this.root.rotation.y = this.face + this.spin;
+    this.wide = glide((this.s.wide ??= { x: 0, v: 0 }), act, act ? 22 : 12, dt);
 
     // the gait is timed by the ground really covered, so planted feet stay planted
     const X0 = this.root.position.x - this.px,
       Z0 = this.root.position.z - this.pz,
-      v = dt > 1e-4 ? Math.min(9, Math.hypot(X0, Z0) / dt / SCALE) : this.go;
+      size = this.root.scale.x,
+      jump = Math.hypot(X0, Z0) > 1.5,
+      v = jump ? 0 : dt > 1e-4 ? Math.min(9, Math.hypot(X0, Z0) / dt / SCALE) : this.go;
+    // he is turned at once, and seen to turn
+    if (jump) this.yaw.x = this.face;
+    this.yaw.x = this.face + angDiff(this.face, this.yaw.x);
+    glide(this.yaw, this.face, act ? 42 : 30, dt);
+    this.root.rotation.y = this.yaw.x + this.spin;
+    if (dt > 1e-4) {
+      this.vx = jump ? 0 : damp(this.vx, X0 / dt, 24, dt);
+      this.vz = jump ? 0 : damp(this.vz, Z0 / dt, 24, dt);
+    }
     this.px = this.root.position.x;
     this.pz = this.root.position.z;
     this.go = damp(this.go, v, 12, dt);
@@ -494,7 +420,6 @@ export class Hero {
     this.ph = (this.ph + dt * rate) % TAU;
     const c = this.ph / TAU,
       STANCE = 0.36,
-      half = clamp((this.go * STANCE * (TAU / Math.max(rate, 5))) / 2, 0.1, 0.6),
       beat = Math.cos(TAU * (c - 0.18)), // +1 as he stands on the left foot
       two = Math.cos(TAU * 2 * (c - 0.18)),
       swing = Math.cos(TAU * c); // +1 with the left foot forward
@@ -503,9 +428,9 @@ export class Hero {
     this.breath = br * 0.012 * (1 - spd * 0.6);
 
     // turning at a run banks him into the corner
-    const turn = dt > 1e-4 ? clamp(angDiff(this.lastFace, this.face) / dt, -9, 9) : 0,
+    const turn = dt > 1e-4 ? clamp(angDiff(this.lastFace, this.yaw.x) / dt, -9, 9) : 0,
       whip = dt > 1e-4 ? clamp((P.a - this.lastA) / dt, -30, 30) : 0;
-    this.lastFace = this.face;
+    this.lastFace = this.yaw.x;
     this.lastA = P.a;
     const k = act ? 900 : 190,
       cc = act ? 44 : 15;
@@ -519,13 +444,15 @@ export class Hero {
     spring(s.drag, act ? clamp(whip * 0.012, -0.24, 0.24) : 0, 260, 20, dt); // the sword's weight pulls the shoulders after it
     spring(s.hx, P.hx + slow * 0.03 * idle + beat * 0.03 * spd, 420, 34, dt);
     spring(s.hz, P.hz, 420, 34, dt);
-    spring(s.hip, SIZE.hip - P.cr - spd * 0.045 - this.wide * 0.05 + br * 0.006 * idle, act ? 700 : 240, act ? 46 : 19, dt);
+    // low enough for both feet to reach the ground they stand on
+    const reach = Math.sqrt(Math.max(0.25, 0.945 ** 2 - this.feet.need ** 2)) + SIZE.ankle + 0.05 + spd * 0.05;
+    spring(s.hip, Math.min(SIZE.hip - P.cr - spd * 0.045 - this.wide * 0.05, reach) + br * 0.006 * idle, act ? 700 : 240, act ? 46 : 19, dt);
     const hy = clamp(s.hip.x, 0.3, SIZE.hip + 0.08) - two * 0.04 * spd,
       hipYaw = ahead * 0.42 - swing * 0.24 * spd + slow * 0.05 * idle;
     this.hips.position.set(s.hx.x, hy, s.hz.x);
     this.hips.rotation.set(s.lean.x * 0.22 + s.push.x * 0.3, hipYaw, beat * 0.075 * spd - slow * 0.035 * idle + s.side.x * 0.3, 'YXZ');
-    this.body.position.set(0, this.lift + 0.62 - 0.62 * Math.cos(this.tumble), -0.62 * Math.sin(this.tumble));
-    this.body.rotation.x = this.tumble;
+    this.body.position.set(0, this.lift + 0.62 - 0.62 * Math.cos(over), -0.62 * Math.sin(over));
+    this.body.rotation.x = over;
     const chest = s.yaw.x + s.drag.x + swing * 0.2 * spd;
     this.torso.rotation.set(
       s.lean.x * 0.82 + s.push.x + br * 0.014 * idle + two * 0.03 * spd,
@@ -561,7 +488,12 @@ export class Hero {
       lerp(0.36 + sp * P.rc * 0.8, P.py + this.breath, P.rs),
       lerp(ca * P.rc * cp + 0.1, P.pz - swing * 0.07 * spd, P.rs),
     );
-    this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE.lerpVectors(TUCK_R, POLE_R, this.wide));
+    // never further from his shoulder than his arm is long
+    H.copy(this.sword.position).addScaledVector(Y, -0.12).sub(this.sh.R);
+    const far = H.length(),
+      most = (SIZE.arm + SIZE.fore + SIZE.palm * 0.6);
+    if (far > most) this.sword.position.addScaledVector(H, most / far - 1);
+    this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE.lerpVectors(TUCK_R, POLE_R, this.wide), Y);
     // the free hand pumps against the leading leg
     const pump = -swing * spd;
     H.set(
@@ -569,54 +501,49 @@ export class Hero {
       lerp(-0.185, -0.03, this.wide) + spd * 0.2 + pump * 0.13 + this.breath,
       0.05 + spd * 0.05 + pump * 0.33 - this.wide * 0.05,
     );
-    this.arm('L', G.copy(this.sword.position).addScaledVector(Y, -0.5), G2.copy(H), P.lh, POLE.lerpVectors(TUCK_L, POLE_L, Math.max(this.wide, P.lh)));
+    this.arm('L', G.copy(this.sword.position).addScaledVector(Y, -0.5), G2.copy(H), P.lh, POLE.lerpVectors(TUCK_L, POLE_L, Math.max(this.wide, P.lh)), Y);
 
-    // feet
+    // Feet: planted in the world, and lifted by his stride, by a new stance, or because he has turned too far over them. In the air
+    // or spinning they go with him.
     const lead = !this.clip ? 1 : (LEAD[this.cname] ?? 1),
-      was = this.st,
-      rx = run?.x || 0,
-      rz = run?.z ?? 1,
-      air = clamp(this.lift, 0, 1);
-    this.st = damp(this.st, lead, 15, dt);
-    this.sv = damp(this.sv, dt > 1e-4 ? Math.min(1, Math.abs(this.st - was) / dt / 12) : 0, 25, dt);
-    const step = act && this.cname === 'spin' ? 0.13 * (1 - spd) : 0; // he walks the whirl around
+      air = clamp(this.lift, 0, 1),
+      whirl = act && this.cname === 'spin',
+      loose = this.lift > 0.02 || over > 0.02 || whirl,
+      gait = act ? 0 : spd,
+      w = lerp(0.215 + this.wide * 0.035, 0.1, gait);
+    for (let i = 0; i < 2; i++) {
+      const sd = i ? -1 : 1;
+      this.home[i][0] = sd * w;
+      this.home[i][1] = lerp(sd * (0.085 + this.wide * 0.2) * lead, 0, gait);
+    }
+    const F = this.feet.update(
+      {
+        dt,
+        x: this.root.position.x,
+        z: this.root.position.z,
+        yaw: this.yaw.x + this.spin,
+        k: size,
+        vx: this.vx,
+        vz: this.vz,
+        c,
+        stance: STANCE,
+        period: TAU / Math.max(rate, 5),
+        go: gait,
+        lift: 0.36,
+        loose,
+        quick: act,
+        slack: act ? 0.1 : 0.07,
+      },
+      this.home,
+    );
+    const step = whirl ? 0.13 * (1 - spd) : 0; // he walks the whirl around
     let fore = 0,
       aft = 0;
     for (let i = 0; i < 2; i++) {
       const sd = i ? -1 : 1,
-        u = (c + i * 0.5) % 1,
-        front = sd * this.st > 0;
-      let z,
-        y = 0,
-        pitch;
-      if (u < STANCE) {
-        const q = u / STANCE;
-        z = half * (1 - 2 * q);
-        pitch = q < 0.25 ? -0.3 * (1 - q * 4) : 0.75 * smooth(0.55, 1, q);
-        y = 0.13 * Math.max(0, Math.sin(pitch));
-      } else {
-        const q = (u - STANCE) / (1 - STANCE),
-          e = q * q * (3 - 2 * q);
-        z = -half + 2 * half * e + 0.1 * Math.sin(Math.PI * q) * q;
-        y = 0.36 * Math.sin(Math.PI * q ** 0.75) * (1 - q * 0.25) + 0.088 * (1 - q) ** 3;
-        pitch = lerp(0.75 + 0.55 * Math.sin(Math.PI * Math.min(1, q * 1.6)), -0.3, smooth(0.25, 0.95, q));
-      }
-      // how he stands: lead foot forward, rear heel lifting as his weight goes through
-      const w = 0.215 + this.wide * 0.035 * (1 - spd * 0.5),
-        sz = sd * (0.085 + this.wide * 0.2) * this.st,
-        heel = front ? 0 : clamp(s.hz.x * 3.2, 0, 0.55) * this.wide,
-        gait = spd;
-      H.set(
-        lerp(sd * w, sd * 0.1, gait) + rx * z * gait,
-        SIZE.ankle +
-          y * gait +
-          (sd * lead > 0 ? this.sv * 0.2 : 0) +
-          step * Math.max(0, sd * Math.sin(this.spin)) +
-          Math.sin(heel) * 0.13 +
-          air * 0.26 * (i ? 0.4 : 1.6),
-        lerp(sz, rz * z, gait),
-      );
-      const phi = this.leg(i ? 'R' : 'L', sd, H, pitch * gait * rz + heel + air * 0.7, 0);
+        f = F[i];
+      H.set(f.lx, SIZE.ankle + f.y + step * Math.max(0, sd * Math.sin(this.spin)) + air * 0.26 * (i ? 0.4 : 1.6), f.lz);
+      const phi = this.leg(i ? 'R' : 'L', sd, H, f.pitch + air * 0.7, 0);
       fore = Math.max(fore, phi);
       aft = Math.max(aft, -phi);
     }
@@ -673,7 +600,6 @@ export class Cape {
     this.p = new Float32Array(n * 3);
     this.v = new Float32Array(n * 3);
     this.o = new Float32Array(n * 3);
-    this.acc = 0;
     this.t = 0;
     const g = (this.g = new T.BufferGeometry()),
       col = [],
@@ -747,16 +673,17 @@ export class Cape {
           v[k] = v[k + 1] = v[k + 2] = 0;
         }
     }
-    this.acc = Math.min(0.05, this.acc + dt);
-    const h = 1 / 100,
+    // the same number of equal steps to every frame of a kind, or it trembles
+    const N = Math.max(1, Math.round(Math.min(0.05, dt) * 110)),
+      h = Math.max(1e-4, Math.min(0.05, dt) / N),
+      drag = 0.976 ** (h * 100),
       f = root.rotation.y,
       bx = -Math.sin(f),
       bz = -Math.cos(f),
       X = root.position.x,
       Z = root.position.z,
       y0 = root.position.y;
-    while (this.acc >= h) {
-      this.acc -= h;
+    for (let n = dt > 1e-4 ? N : 0; n--; ) {
       this.t += h;
       o.set(p);
       const t = this.t;
@@ -766,10 +693,9 @@ export class Cape {
         v[k] += (bx * (1.6 + wind * 0.8) + w * 2.2 + 1.2) * h;
         v[k + 1] += (wind - 18 + w) * h;
         v[k + 2] += (bz * (1.6 + wind * 0.8) + w * 1.4) * h;
-        const d = 0.976;
-        v[k] *= d;
-        v[k + 1] *= d;
-        v[k + 2] *= d;
+        v[k] *= drag;
+        v[k + 1] *= drag;
+        v[k + 2] *= drag;
         p[k] += v[k] * h;
         p[k + 1] += v[k + 1] * h;
         p[k + 2] += v[k + 2] * h;
