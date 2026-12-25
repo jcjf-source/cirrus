@@ -4,17 +4,15 @@ import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 
-// "swarm" is a cloud of half-grown wisps. how: rise (over the rim), drop (from the sky), beam, vault (a leap from below)
+// "swarm" is a few half-grown wisps at the head of two or three dozen of the horde (tide.js), "crowd" that many asleep on their feet,
+// and { tide: 1 } is everybody at once. how: rise (over the rim), drop (from the sky), beam, vault (a leap from below)
 const FIRST = {
   meadow: {
     stand: [
       { wisp: 4, votary: 1 },
       { votary: 2, choir: 1 },
     ],
-    waves: [
-      { how: 'rise', swarm: 13 },
-      { how: 'drop', votary: 2, choir: 1 },
-    ],
+    waves: [{ how: 'rise', swarm: 11 }, { tide: 1 }],
   },
   ruins: {
     stand: [{ votary: 3, choir: 1 }],
@@ -24,7 +22,7 @@ const FIRST = {
     ],
   },
   grove: {
-    stand: [{ hart: 1, wisp: 4 }],
+    stand: [{ hart: 1, crowd: 26 }],
     waves: [
       { how: 'rise', swarm: 12, choir: 3 },
       { how: 'vault', hart: 2, votary: 1 },
@@ -40,7 +38,7 @@ const WAVES = [
   { how: 'vault', hart: 1, votary: 2, choir: 2 },
   { how: 'rise', swarm: 9, votary: 2 },
 ];
-const HEAD = { swarm: 0.18, wisp: 0.4 }; // how much of a handful each one is
+const HEAD = { horde: 0.09, swarm: 0.18, wisp: 0.4 }; // how much of a handful each one is
 const ALTAR = 28; // seconds
 
 export const Encounters = (Base) =>
@@ -86,11 +84,17 @@ export const Encounters = (Base) =>
           this.muster(w, i, p.x + (ux / d) * p.r * f - (uz / d) * side, p.z + (uz / d) * p.r * f + (ux / d) * side);
         });
         this.enc[i] = { waves: plan.waves.slice(), t: 0 };
+        // now and then a congregation is already there, asleep on its feet
+        if (!S && p.kind !== 'vault' && Math.random() < 0.45)
+          this.muster({ crowd: 20 + Math.min(20, t * 3) }, i, p.x + (ux / d) * p.r * 0.3, p.z + (uz / d) * p.r * 0.3);
       });
       // something else going on: seldom on the island where you land
       const spots = [...land].sort(() => Math.random() - 0.5),
-        walk = S ? 2 : Math.random() < 0.75 ? spots[0] : 0,
+        // the sea comes in on most islands, once, and where nothing else is going on
+        sea = !S && Math.random() < 0.85 ? spots[2] || spots[0] : 0,
+        walk = S ? 2 : Math.random() < 0.75 && spots[0] !== sea ? spots[0] : 0,
         altar = S ? 3 : Math.random() < 0.75 ? spots[1] : 0;
+      if (sea) this.enc[sea].waves = [this.enc[sea].waves[0], { tide: 1 }];
       if (walk) this.parade = { i: walk, t: 1.6, on: false, lost: 0 };
       if (altar) this.raiseAltar(altar, lay);
     }
@@ -105,11 +109,25 @@ export const Encounters = (Base) =>
         pack = o.pack ?? i + '-' + this.packN++,
         out = [];
       let lead = w.lead || this.omen('elite') || (!this.s.first && !o.pack && !w.swarm && Math.random() < 0.26);
+      const crew = (n) => Math.round(n * mul * ([0.6, 1, 1.15][this.quality] ?? 1));
+      if (w.crowd)
+        out.push(...this.flock(Math.random() < 0.7 ? 'pilgrim' : 'hound', crew(w.crowd), x, z, { plat: o.plat ?? i, home: i, pack, how: 'idle' }));
+      if (w.swarm) {
+        const [a, b] = ['hound', 'pilgrim', 'fledge'].sort(() => Math.random() - 0.5);
+        for (const [k, n] of [
+          [a, 1.7],
+          [b, 0.8],
+        ])
+          for (const e of this.flock(k, crew(w.swarm * n), x, z, { plat: o.plat ?? i, home: i, pack, how: 'rim', over: 1.4, r: 4.5 })) {
+            if (o.prey && Math.random() < 0.72) e.prey = o.prey;
+            out.push(e);
+          }
+      }
       for (const k of ['votary', 'hart', 'choir', 'candle', 'wisp', 'swarm']) {
         if (!w[k]) continue;
-        const weak = k === 'swarm';
-        let n = Math.max(1, Math.round(w[k] * (k === 'candle' ? 1 : mul) * (weak && !this.quality ? 0.65 : 1)));
-        if (w.how) n = Math.min(n, Math.max(1, 45 - this.foes.length + this.asleep()));
+        const weak = k === 'swarm'; // wisps lead the rest of a swarm in
+        let n = Math.max(1, Math.round(w[k] * (weak ? 0.3 : 1) * (k === 'candle' ? 1 : mul) * (weak && !this.quality ? 0.65 : 1)));
+        if (w.how) n = Math.min(n, Math.max(1, 45 - this.folk() + this.asleep()));
         for (let j = 0; j < n; j++) {
           const el = lead && !weak && k !== 'wisp' && k !== 'candle';
           if (el) lead = false;
@@ -147,7 +165,7 @@ export const Encounters = (Base) =>
       return out;
     }
     asleep() {
-      return this.foes.reduce((n, e) => n + (e.st === 'idle' ? 1 : 0), 0);
+      return this.foes.reduce((n, e) => n + (e.st === 'idle' && !e.horde ? 1 : 0), 0);
     }
     updateEncounter(dt) {
       this.loud = 0; // hits with full fireworks this frame
@@ -157,15 +175,20 @@ export const Encounters = (Base) =>
       if (p.dead || this.boss) return;
       const here = this.world.platformAt(p.x, p.z),
         E = this.enc[here];
+      if (this.tide) return;
       if (!E || !E.waves.length) return;
       let left = 0;
-      for (const e of this.foes) if (e.plat === here) left += e.weak ? HEAD.swarm : HEAD[e.kind] || 1;
+      for (const e of this.foes) if (e.plat === here) left += e.horde ? HEAD.horde : e.weak ? HEAD.swarm : HEAD[e.kind] || 1;
       if (left > 3.05) {
         E.t = 0.45;
         return;
       }
       E.t -= dt;
       if (E.t > 0) return;
+      if (E.waves[0].tide) {
+        E.waves.shift();
+        return this.startTide(here);
+      }
       const w = E.waves.shift(),
         P = this.world.lay.P[here],
         // they come from the open side, but never from under your thumbs
@@ -179,7 +202,7 @@ export const Encounters = (Base) =>
         this.muster(half, here, p.x + Math.sin(a) * d, p.z + Math.cos(a) * d, { pack });
         this.muster(rest, here, p.x + Math.sin(a + side) * d, p.z + Math.cos(a + side) * d, { pack });
         sfx('choir');
-        this.after(1.5, () => this.tip('swarm', 'A cloud of young wisps. Whirl through them'));
+        this.after(1.5, () => this.tip('swarm', 'They come in crowds. Whirl through them'));
       } else {
         this.muster(w, here, p.x + Math.sin(a) * d, p.z + Math.cos(a) * d);
         sfx('warn');
@@ -358,7 +381,7 @@ export const Encounters = (Base) =>
         this.fx.mote(A.x + rand(-0.6, 0.6), 1.2, A.z + rand(-0.6, 0.6), { c: pick([0x4a1c9a, 0xc7a2ff]), vy: 2.6, s: 0.35, l: 0.8 });
       if (A.left <= 0) return this.altarDone(true);
       A.next -= dt;
-      const mine = this.foes.reduce((n, e) => n + (e.plat === -6 ? (e.weak ? 0.3 : 1) : 0), 0);
+      const mine = this.foes.reduce((n, e) => n + (e.plat === -6 && !e.dead ? (e.horde ? 0.15 : e.weak ? 0.3 : 1) : 0), 0);
       if ((A.next <= 0 && mine < 9) || (A.next < 3 && mine < 1 && A.n)) {
         A.next = 6.2;
         const w = [

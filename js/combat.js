@@ -30,6 +30,12 @@ export const Combat = (Base) =>
         e.hp -= d - a;
       } else e.hp -= d;
       e.flash = 1;
+      if (e.horde) {
+        this.num(e, d, crit ? 'crit' : o.dot ? 'dot' : '');
+        this.alert(e);
+        this.strew(e, d, crit, mult, o);
+        return d;
+      }
       const over = -e.hp / e.max; // how far past dead, for the messier ends
       this.num(e, d, crit ? 'crit' : o.dot ? 'dot' : '');
       this.alert(e);
@@ -150,7 +156,7 @@ export const Combat = (Base) =>
     alert(e) {
       if (e.st !== 'idle' && e.st !== 'march') return;
       if (e.st === 'march') sfx('choir');
-      else sfx('alert_' + e.kind, 1, this.pan(e.x));
+      else sfx(e.horde ? 'alert_wisp' : 'alert_' + e.kind, 1, this.pan(e.x));
       for (const f of this.foes)
         if (f.pack === e.pack && (f.st === 'idle' || f.st === 'march')) {
           f.st = 'chase';
@@ -223,6 +229,7 @@ export const Combat = (Base) =>
         s = this.s,
         w = e.kind === 'boss';
       if (w) return this.bossDie(e);
+      if (e.horde) return this.reap(e, over, 0);
       s.kills++;
       sfx('shatter_' + (e.elite ? 'elite' : e.kind), 1, this.pan(e.x));
       p.streak = p.streakT > 0 ? p.streak + 1 : 1;
@@ -322,7 +329,7 @@ export const Combat = (Base) =>
           this.cancel(f);
           this.num(f, 'Snuffed', 'dot');
         }
-        if (Math.hypot(f.x - x, f.z - z) > (lead ? 14 : 6)) continue;
+        if (Math.hypot(f.x - x, f.z - z) > (lead ? (f.horde ? 8 : 14) : 6)) continue;
         if (lead) {
           f.fear = rand(1.1, 1.7);
           this.cancel(f);
@@ -906,8 +913,8 @@ export const Combat = (Base) =>
     chain(f, md) {
       const p = this.p,
         round = md === 'round',
-        R = (round ? 7 : 9.5) * (1 + this.st.area * 0.5),
-        got = [];
+        R = (round ? 7 : 9.5) * (1 + this.st.area * 0.5);
+      let got = [];
       sfx('chain');
       this.near(p.x, p.z, R, (e) => {
         if (round || Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 0.62 || Math.hypot(e.x - p.x, e.z - p.z) < 1.6) got.push(e);
@@ -915,6 +922,7 @@ export const Combat = (Base) =>
       if (round) {
         this.fx.chainSweep(p.x, p.z, f, R);
       }
+      if (got.length > 14) got = got.sort((a, b) => !!a.horde - !!b.horde || a.pd - b.pd).slice(0, 14);
       if (!got.length && !round) this.fx.chainTo(p, p.x + Math.sin(f) * R, p.z + Math.cos(f) * R);
       got.forEach((e, i) => {
         this.fx.chainTo(p, e.x, e.z, e, got.length);
@@ -1177,7 +1185,7 @@ export const Combat = (Base) =>
       if (p.act?.id !== 'leap' && p.act?.id !== 'arrive') w.clampPos(p, 0.5);
       if (p.act?.id !== 'leap' && p.act?.id !== 'dodge')
         for (const e of this.foes) {
-          if (e.dead || e.kind === 'wisp' || e.y > 0.8 || e.enter) continue;
+          if (e.dead || e.horde || e.kind === 'wisp' || e.y > 0.8 || e.enter) continue;
           const dx = p.x - e.x,
             dz = p.z - e.z,
             d = Math.hypot(dx, dz),

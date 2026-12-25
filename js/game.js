@@ -13,13 +13,13 @@ import { Ai } from './ai.js';
 import { BossFight } from './bossfight.js';
 import { Encounters } from './encounter.js';
 import { Swarm } from './swarm.js';
+import { Tide } from './tide.js';
 import { Campaign } from './campaign.js';
 import { Powers } from './powers.js';
 import { BOSSES } from './bosses.js';
 import * as D from './data.js';
 
-const SAVE = 'cirrus.save.v1',
-  O = new T.Object3D();
+const SAVE = 'cirrus.save.v1';
 const fresh = () => ({
   v: 1,
   lvl: 1,
@@ -124,7 +124,7 @@ class Core {
       this.blob = new T.InstancedMesh(
         new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
         new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }),
-        90,
+        420,
       );
       this.blob.frustumCulled = false;
       this.scene.add(this.blob);
@@ -291,6 +291,7 @@ class Core {
       this.keepWarm.push(m.root);
     }
     for (const [, im] of this.swarm.parts) im.count = 1;
+    this.horde.warm(true);
     this.r.compile(this.scene, this.cam);
     for (const m of this.keepWarm) m.removeFromParent();
     f.items = [];
@@ -300,6 +301,7 @@ class Core {
     this.keepWarm.push(sh.mesh);
     sh.mesh.removeFromParent();
     f.items = [];
+    this.horde.warm(false);
     this.r.setRenderTarget(null);
   }
   begin() {
@@ -675,7 +677,7 @@ class Core {
       cz = 0,
       n = 0;
     for (const e of this.foes) {
-      if (!this.active(e) || !e.m.root.visible) continue;
+      if (!this.active(e) || !(e.horde ? !e.enter : e.m.root.visible)) continue;
       const dx = e.x - p.x,
         dz = e.z - p.z,
         d = dx * dx + dz * dz;
@@ -693,7 +695,7 @@ class Core {
     }
     this.leadX = damp(this.leadX || 0, p.mx * 0.2 + cx, 2.2, real);
     this.leadZ = damp(this.leadZ || 0, p.mz * 0.2 + cz, 2.2, real);
-    this.crowd = damp(this.crowd || 0, this.boss ? 0 : clamp((n - 4) * 0.011, 0, 0.17), 0.9, real);
+    this.crowd = damp(this.crowd || 0, this.boss ? 0 : clamp((n - 4) * 0.011, 0, 0.17) + clamp((n - 24) * 0.003, 0, 0.17), 0.9, real);
     this.close = damp(this.close || 0, this.closeT > 0 ? 0.24 : 0, this.closeT > 0 ? 11 : 3.2, real);
     this.closeT = (this.closeT || 0) - real;
     this.look.x += (p.x + this.leadX - this.look.x) * k;
@@ -756,21 +758,27 @@ class Core {
     if (this.p) this.world.push.value.set(this.p.x, 0, this.p.z);
     this.blobs();
     this.swarm.draw(this.foes);
+    this.drawHorde();
     this.post.render(this.scene, c, this.time);
   }
   blobs() {
     let i = 0;
     const put = (x, z, r) => {
-      if (i < 90) {
-        O.position.set(x, 0.045, z);
-        O.rotation.set(0, 0, 0);
-        O.scale.set(r, 1, r);
-        O.updateMatrix();
-        this.blob.setMatrixAt(i++, O.matrix);
-      }
+      if (i >= 420) return;
+      const a = this.blob.instanceMatrix.array,
+        o = i++ * 16;
+      a.fill(0, o, o + 16);
+      a[o] = a[o + 10] = r;
+      a[o + 5] = a[o + 15] = 1;
+      a[o + 12] = x;
+      a[o + 13] = 0.045;
+      a[o + 14] = z;
     };
     const h = this.hero;
     put(h.root.position.x, h.root.position.z, 0.95 - h.lift * 0.12);
+    for (const e of this.foes)
+      if (e.horde && !e.dead && !e.enter && Math.abs(e.x - this.look.x) < 18 && Math.abs(e.z - this.look.z + 4) < 24)
+        put(e.x, e.z, e.r * (e.kind === 'fledge' ? 1.2 : 1.7 - Math.min(0.8, e.y * 0.2)));
     for (const e of this.foes) if (e.m.root.visible && !e.dead && !(e.y < -0.2)) put(e.x, e.z, e.r * (1.75 - Math.min(1, (e.y || 0) * 0.08)));
     this.blob.count = i;
     this.blob.instanceMatrix.needsUpdate = true;
@@ -943,4 +951,4 @@ class Core {
   }
 }
 
-export class Game extends Powers(Campaign(Encounters(BossFight(Ai(Loot(Combat(Core))))))) {}
+export class Game extends Powers(Campaign(Tide(Encounters(BossFight(Ai(Loot(Combat(Core)))))))) {}
