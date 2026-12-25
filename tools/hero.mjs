@@ -3,7 +3,8 @@
 //   node tools/hero.mjs                 everything, on as many threads as the machine can spare
 //   node tools/hero.mjs helm1 chest1    only these; the rest stays as it is in js/mesh/hero.js
 import { ell, tor, cyl, field, place } from './sculpt.mjs';
-import { SIDES, WOOL, Y, cut, domeD, gauntlets, greaves, grow, headPart, metal, mix, only, plate, step, strand, tri, visorHelm } from './armour.mjs';
+import { SIDES, WOOL, Y, cut, domeD, grow, headPart, metal, mix, only, step, strand, tri } from './armour.mjs';
+import { closeHelm, gauntlets, greaves, suit } from './knight.mjs';
 import { many } from './many.mjs';
 const { max, abs, hypot, sin, cos, atan2, PI } = Math;
 
@@ -18,23 +19,19 @@ const NIGHT = {
   cloth: { color: [0x100d17, 0x2d2638] },
 };
 
-const row = (n, l) => Array.from({ length: n }, (_, i) => [mix(-0.22, 1.72, i / (n - 1)), l * (1 - 0.42 * (i / (n - 1)) ** 1.5 - 0.22 * (i ? 0 : 1))]);
-const helm0 = () => ({ main: visorHelm(PIT, { tall: 0.25, crown: row(5, 0.088) }) });
-const helm1 = () => ({
-  main: visorHelm(DUSK, {
-    crown: row(7, 0.125),
-    sides: [
-      [
-        [0.075, 0.265, -0.0],
-        [0.115, 0.355, -0.03],
-      ],
-      [
-        [0.112, 0.215, -0.02],
-        [0.182, 0.272, -0.055],
-      ],
-    ],
-  }),
+const ring = (k) => ({
+  spire: 0.062 * k,
+  crest: [
+    [0.5, 0.05 * k],
+    [1.05, 0.046 * k],
+  ],
+  side: [
+    [0.52, 0.045 * k],
+    [1.0, 0.045 * k],
+  ],
 });
+const helm0 = () => ({ main: closeHelm(PIT, ring(0.62)) }),
+  helm1 = () => ({ main: closeHelm(DUSK, ring(1)) });
 function helm2() {
   const S = NIGHT;
   const tine = (a, h, r = 0.02) => {
@@ -51,7 +48,7 @@ function helm2() {
     );
   };
   const main = [
-    ...visorHelm(S, { tall: 0.8, crown: row(5, 0.13).slice(1) }),
+    ...closeHelm(S, { ...ring(1.5), side: [] }),
     headPart([cut(grow(domeD, 0.012), (x, y, z) => max(abs(y - 0.212 - z * 0.05) - 0.015, z - 0.05), S.trim, [0.18, 0.24])], 130, 0.0075, { wear: 0.4 }),
     // the crown: the brow's spire in the middle, and tines round the rest of the head
     headPart(
@@ -74,11 +71,11 @@ function helm2() {
   return { main, glow: [headPart([field(flare, [0.0, 0.5], { color: [0xff9a2c, 0xffd98a] })], 300, 0.007, { ao: 0, span: 0.55 })] };
 }
 
-const chest0 = () => ({ main: plate(PIT, 0.72) }),
-  chest1 = () => ({ main: plate(DUSK, 1) });
+const chest0 = () => ({ main: suit(PIT, { spike: 0.7 }) }),
+  chest1 = () => ({ main: suit(DUSK) });
 function chest2() {
   const S = NIGHT,
-    main = plate(S, 1.22),
+    main = suit(S, { spike: 1.3 }),
     F = { o: [0, Y + 0.375, 0.184], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
   main.push(
     { cell: 0.006, tris: 90, span: 0.12, center: F.o, skin: only('torso'), line: false, prims: place(F, [tor(0.043, 0.0095, { r: [PI / 2, 0, 0], ...S.trim })]) },

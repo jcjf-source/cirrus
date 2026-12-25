@@ -2,7 +2,7 @@
 import { T, glowMat, charMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
 import { EDGE, FLAME, swordGeo } from './sword.js';
 import { unpack } from './mesh.js';
-import { filigree } from './filigree.js';
+import { engraving } from './filigree.js';
 import { BONES, FRAMES, SIZE } from './herorig.js';
 import { Feet, Limbs, V, glide, row, smooth, spring } from './limbs.js';
 import { ELBOW, RUN as GAIT, STEP, TURN } from './moves.js';
@@ -123,9 +123,9 @@ const LEAD = { swing1: -1, swing2: 1.7, slam: 1.7, throw: -1.2, night: 0.4 };
 // What he wears comes in four pieces, each a sculpture of its own; put on together they are one body, drawn at once.
 const SLOTS = ['helm', 'chest', 'gloves', 'boots'],
   LOOKS = [
-    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x1c1b20, light: 0x3e3b44, trim: 0x302d35 } },
-    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x1c1b20, light: 0x3e3b44, trim: 0x302d35 } },
-    { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x17131f, light: 0x40364f, trim: 0x8f7040 } },
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
+    { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x2c2638, light: 0x55496a, trim: 0x8f7040 } },
   ];
 // a look with nothing that glows still needs a mesh to draw: one triangle without size
 const NOTHING = new T.BufferGeometry();
@@ -203,8 +203,8 @@ export class Hero extends Limbs {
     this.body = new T.Group();
     this.root.add(this.body);
     scene.add(this.root);
-    const cut = filigree(),
-      mat = (this.mat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0 })),
+    const cut = engraving(),
+      mat = (this.mat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0, mail: 330 })),
       // the sword has its own material, so nothing switches between skinned and plain shaders; it flashes and glows with the body
       blade = (this.bladeMat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0, hone: 0.34 })),
       silhouette = () => {
@@ -234,7 +234,7 @@ export class Hero extends Limbs {
     this.skins = { far, body: skin(mat, 2), glow: skin(this.gems, 2) };
     far.userData.sil = 1;
 
-    this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 1.6, wide: 0.54, flare: 0.86, torn: 1 });
+    this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 0.88, wide: 0.42, flare: 0.44, torn: 1 });
     this.wear({});
     this.root.scale.setScalar(SCALE);
     this.sword = new T.Group();
@@ -545,8 +545,8 @@ export class Hero extends Limbs {
     // the free hand pumps against the leading leg
     const pump = -swing * spd;
     H.set(
-      0.365 + this.wide * 0.03 - Math.max(0, pump) * 0.1,
-      lerp(-0.185, -0.03, this.wide) + spd * 0.2 + pump * 0.13 + this.breath,
+      0.385 + this.wide * 0.01 - Math.max(0, pump) * 0.1,
+      lerp(-0.212, -0.03, this.wide) + spd * 0.2 + pump * 0.13 + this.breath,
       0.05 + spd * 0.05 + pump * 0.33 - this.wide * 0.05,
     );
     this.arm('L', G.copy(this.sword.position).addScaledVector(Y, lerp(-0.5, mo.lo, g)), G2.copy(H), P.lh, POLE.lerpVectors(TUCK_L, POLE_L, Math.max(this.wide, P.lh)).lerp(RUN_L, g), Y);
@@ -609,7 +609,8 @@ export class Hero extends Limbs {
 }
 
 /* ---------- a cape that is actually cloth ---------- */
-// Old wool: the hem is torn into tongues, the sides are frayed, and here and there the light comes through.
+// Old wool: the hem is torn into tongues, longest in the middle and at the corners, the sides are frayed, there are rents in it, and
+// the mud never came out.
 function rags(m) {
   const was = m.onBeforeCompile;
   m.onBeforeCompile = (s) => {
@@ -622,15 +623,17 @@ function rags(m) {
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `{ float u=vW.x, v=vW.y, w=u+.012*sin(v*31.)+.006*sin(v*83.);
-          float hem=.965-.17*hs(floor(w*7.))*step(.25,hs(floor(w*7.)+3.))-.2*tear(w*7.)-.07*tear(w*23.+4.);
+          float c=abs(u-.5)*2., hem=1.-.2*smoothstep(.0,.45,c)+.17*smoothstep(.55,1.,c)-.17*tear(w*6.)-.075*tear(w*17.+4.)-.03*tear(w*41.);
           if(v>hem) discard;
           if(min(u,1.-u)<.02*v*(tear(v*17.+u*2.)*1.4+.1)) discard;
-          vec2 g=vec2(u*9.,v*10.), c=floor(g), p=fract(g)-.5; float h=hs(c.x*7.+c.y*13.);
-          if(c.y>5.&&h>.8&&length(p*vec2(1.9,1.)+.12*sin(p.yx*9.))<.2+.16*(h-.8)*5.) discard; }
+          vec2 g=vec2(u*8.,v*6.5), k=floor(g), p=fract(g)-.5; float h=hs(k.x*7.+k.y*13.);
+          if(k.y>3.&&h>.7&&length(p*vec2(3.4,1.05)+.13*sin(p.yx*11.))<.2+.16*(h-.7)*3.) discard; }
         #include <color_fragment>
         { float t=sin(vW.x*420.)*sin(vW.y*520.); diffuseColor.rgb*=.94+.1*t*smoothstep(1.2,.3,fwidth(vW.x)*420.);
           diffuseColor.rgb*=.86+.2*sin(vW.x*9.+vW.y*5.)*sin(vW.y*13.+2.);
-          diffuseColor.rgb*=.82+.34*pow(.5+.5*sin(vW.x*37.+1.6*sin(vW.x*11.)+.7*sin(vW.y*3.)),1.5)*smoothstep(-.1,.4,vW.y); }`,
+          float x=vW.x-.5, swag=smoothstep(.42,.05,vW.y);
+          diffuseColor.rgb*=.7+.5*mix(pow(.5+.5*sin(vW.x*37.+1.6*sin(vW.x*11.)+.7*sin(vW.y*3.)),1.5),.5+.5*sin((vW.y+x*x*1.5)*42.+sin(x*7.)),swag*.8);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.118,.08)*(.95+.1*t),.62*smoothstep(.55,1.02,vW.y+.13*sin(vW.x*13.)*sin(vW.y*17.+vW.x*5.))); }`,
       )
       // near-black wool must not be taken for near-black steel
       .replace('#include <metalnessmap_fragment>', 'vec3 wool=diffuseColor.rgb;\n#include <metalnessmap_fragment>\ndiffuseColor.rgb=wool; metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.92);');
@@ -657,10 +660,13 @@ export class Cape {
       weave = [];
     this.wide = wide;
     this.flare = flare;
-    this.back = torn ? -0.195 : -0.2; // the hero's hangs from under a mantle
+    this.back = torn ? -0.182 : -0.2; // his top edge is tucked in under the collar
     this.off = torn ? 0 : 0.03;
-    this.top = torn ? 0.55 : 0.575;
-    this.sag = torn ? 0.36 : 0.2; // and slopes away under his shoulder plates
+    this.top = torn ? 0.578 : 0.575;
+    this.heavy = torn ? 27 : 18; // old wool trails down his back at a run, silk streams
+    this.lift = torn ? 0.25 : 1;
+    this.spread = torn ? 10 : 0; // how hard it is drawn out towards its corners
+    this.sag = torn ? -0.24 : 0.2; // his is slung between the shoulder plates and dips in the middle
     g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage));
     for (let j = 0; j < H; j++)
       for (let i = 0; i < W; i++) {
@@ -747,9 +753,10 @@ export class Cape {
       for (let k = W * 3, i = W; k < p.length; k += 3, i++) {
         const j = (i / W) | 0,
           w = Math.sin(t * 3.1 + i * 0.7) * 0.5 + Math.sin(t * 7.3 + j) * 0.5;
-        v[k] += (bx * (1.6 + wind * 0.8) + w * 2.2 + 1.2) * h;
-        v[k + 1] += (wind - 18 + w) * h;
-        v[k + 2] += (bz * (1.6 + wind * 0.8) + w * 1.4) * h;
+        const out = this.spread * (U[i % W] - 0.5) * 2 * (1 - 0.5 * R[j]);
+        v[k] += (bx * (1.6 + wind * 0.8 * this.lift) + w * 2.2 + 1.2 - bz * out) * h;
+        v[k + 1] += (wind * this.lift - this.heavy + w) * h;
+        v[k + 2] += (bz * (1.6 + wind * 0.8 * this.lift) + w * 1.4 + bx * out) * h;
         v[k] *= drag;
         v[k + 1] *= drag;
         v[k + 2] *= drag;
