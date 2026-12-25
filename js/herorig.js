@@ -20,14 +20,13 @@ export const SIZE = {
   hipX: 0.118,
   ankle: 0.085,
 };
-const flat = (o) => ({ o, x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }),
+export const flat = (o) => ({ o, x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }),
   add = (a, d, k) => a.map((v, i) => v + d[i] * k);
 
 // an arm hangs along its own -Y and folds towards its own +Z
-function arm(s) {
-  const q = s < 0 ? SIZE.shR : SIZE.shL,
-    o = [q[0], SIZE.hip + SIZE.waist + q[1], q[2]],
-    d = [s * sin(0.45), -cos(0.45), 0],
+export function arm(s, q = s < 0 ? SIZE.shR : SIZE.shL, out = 0.45) {
+  const o = [q[0], SIZE.hip + SIZE.waist + q[1], q[2]],
+    d = [s * sin(out), -cos(out), 0],
     y = d.map((v) => -v),
     want = [-s * 0.5, 0.1, 0.85],
     k = want[0] * y[0] + want[1] * y[1] + want[2] * y[2],

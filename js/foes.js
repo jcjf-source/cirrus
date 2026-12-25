@@ -1,17 +1,23 @@
 // The creatures of light: porcelain, gold leaf, something burning inside.
-import { T, glowMat, charMat, part } from './gfx.js';
-import { wispModel, choirModel, votaryModel } from './foeparts.js';
+import { T, CASTER, glowMat, charMat, part } from './gfx.js';
+import { wispModel } from './wisp.js';
 import { BOSSES } from './bosses.js';
-import { hartModel, candleModel } from './beasts.js';
+import { hartModel } from './hart.js';
 import { stillModel, KINDS } from './horde.js';
+import { HOSTS, hostLook, hostModel } from './host.js';
+import { filigree, mended } from './filigree.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   _p = V();
 
+// engraved metal, for those with any on them
+const LOOKS = { wisp: { trim: 0xd09a48, vein: 0, hone: 0.42 }, hart: { trim: 0xc0923e, vein: 0xc87c20, hone: 0.42 } };
 // a boss is 'boss:' and its name in bosses.js
 export function foeModel(kind) {
   const who = kind.startsWith('boss') ? kind.slice(5) || 'aurelienne' : null;
-  const mat = charMat(0xffd9a0, 0.3),
+  const tall = HOSTS.includes(kind),
+    look = tall ? hostLook(kind) : LOOKS[kind],
+    mat = look ? charMat(0xffe6c0, 0.22, { cut: kind === 'hart' ? mended() : filigree(), ...look }) : charMat(0xffd9a0, 0.3),
     glow = glowMat(),
     root = new T.Group(),
     body = new T.Group();
@@ -27,12 +33,14 @@ export function foeModel(kind) {
       return m;
     };
   root.rotation.order = 'YXZ';
+  // three.js works out where every bone is even of what is hidden, and most of a realm's creatures are far away
+  root.updateMatrixWorld = function (force) {
+    if (this.visible) T.Group.prototype.updateMatrixWorld.call(this, force);
+  };
   const M = { root, body, mat, kind, atk: 0, h: 1.6 };
   if (kind === 'wisp') wispModel(M, mat, glow);
-  else if (kind === 'choir') choirModel(M, mat, glow);
-  else if (kind === 'votary') votaryModel(M, mat, glow);
+  else if (tall) hostModel(M, mat, glow);
   else if (kind === 'hart') hartModel({ M, body, mat, glow });
-  else if (kind === 'candle') candleModel({ M, body, mat, glow });
   else if (KINDS.includes(kind)) stillModel(M, mat, glow);
   else BOSSES[who].model({ M, body, add, lit });
   M.free = () => {
@@ -62,7 +70,7 @@ export function shatterGeo(kind) {
     n3 = new T.Matrix3(),
     white = new T.Color(1, 1, 1);
   m.root.traverse((o) => {
-    if (!o.isMesh || !o.visible || o.material.side === T.BackSide || o.material.blending === T.AdditiveBlending) return;
+    if (!o.isMesh || !o.visible || o.layers.mask === 1 << CASTER || o.material.side === T.BackSide || o.material.blending === T.AdditiveBlending) return;
     const g = posed?.get(o) || o.geometry,
       { position, normal, color } = g.attributes,
       k = o.material.isMeshBasicMaterial ? 2 : 1,
@@ -100,7 +108,7 @@ export function shatterGeo(kind) {
     sum[i + 1] = sum[i] + v.cross(q).length();
   }
   // seeds: spread over the surface by area, each the loneliest of a few tries, so pieces come out even and chunky
-  const n = { wisp: 9, boss: 60, hart: 28, hound: 9, pilgrim: 8, fledge: 7 }[kind.split(':')[0]] || 20,
+  const n = { wisp: 9, boss: 60, hart: 28, sentinel: 32, solarius: 34, weaver: 24, choir: 18, candle: 28, hound: 9, pilgrim: 8, fledge: 7 }[kind.split(':')[0]] || 20,
     S = [],
     far = (i, s) => (cen[s * 3] - cen[i * 3]) ** 2 + (cen[s * 3 + 1] - cen[i * 3 + 1]) ** 2 + (cen[s * 3 + 2] - cen[i * 3 + 2]) ** 2;
   while (S.length < n) {

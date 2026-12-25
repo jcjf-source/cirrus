@@ -1,6 +1,7 @@
 // The sky, the floating islands, and where feet may go.
 import { T, glowMat, pbr, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
 import { PALETTES, ISLES } from './data.js';
+import { thrift } from './thrift.js';
 import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
 import { skyDome, cloudSea, cumulus, storm, SEA } from './sky.js';
 import { Scenery, chestMesh, pagoda } from './scenery.js';
@@ -121,6 +122,7 @@ class Ground {
     this.fires?.();
     if (this.lamps.length) this.g.add(pools(this.lamps, this.time));
     yield;
+    yield* thrift(this.g);
     this.ship = galleon(this.glow);
     this.g.add(this.ship);
     this.dockShip();
@@ -622,7 +624,7 @@ class Ground {
 }
 
 export class World extends Halcyon(Scenery(Ground)) {
-  // One lawn to an island, so those out of view cost nothing. Flowers are few enough to share a single draw.
+  // One lawn and one lot of flowers to an island, so those out of view cost nothing.
   *foliage() {
     const R = this.R,
       tuft = tuftGeo(),
@@ -633,8 +635,33 @@ export class World extends Halcyon(Scenery(Ground)) {
       S = new T.Vector3(),
       c = new T.Color(),
       push = (this.push = { value: new T.Vector3(0, 0, 99) }),
-      grass = plantMat(push, '.55', !!this.pal.style),
-      blooms = [];
+      grass = plantMat(push, '.55', !!this.pal.style);
+    const flowers = flowerGeo(),
+      petals = plantMat(push, '.1');
+    // a bed belongs to the island it lies on
+    const beds = this.lay.P.map(() => []);
+    for (const b of this.beds || []) {
+      let k = 0,
+        best = Infinity;
+      this.lay.P.forEach((p, i) => {
+        const d = Math.hypot(p.x - b[0], p.z - b[1]) - p.r;
+        if (d < best) [best, k] = [d, i];
+      });
+      beds[k].push(b);
+    }
+    const bloom = (L) => {
+      if (!L.length) return;
+      const fl = new T.InstancedMesh(flowers, petals, L.length);
+      L.forEach(([x, z, h, y], i) => {
+        const s = R(0.75, 1.3) * (this.pal.style ? 0.5 : 1);
+        M.compose(v.set(x, y, z), q.setFromEuler(e.set(0, R(-0.7, 0.7), 0)), S.set(s, s * R(0.8, 1.1), s));
+        fl.setMatrixAt(i, M);
+        fl.setColorAt(i, c.set(h).multiplyScalar(R(0.88, 1.05)));
+      });
+      fl.receiveShadow = true;
+      fl.computeBoundingSphere();
+      this.g.add(fl);
+    };
     this.lawns = [];
     const lawns = this.lay.P.map((p, i) => ({
       p,
@@ -651,6 +678,7 @@ export class World extends Halcyon(Scenery(Ground)) {
     };
     for (const l of lawns) {
       const { p, ns } = l,
+        blooms = beds[l.i],
         area = p.paved ? 0 : Math.PI * (p.r * p.r - l.plaza * l.plaza),
         fine = this.pal.style, // kept short, and off the marble
         mown = fine ? 0.36 : 1,
@@ -720,17 +748,7 @@ export class World extends Halcyon(Scenery(Ground)) {
         }
       }
     }
-    blooms.push(...(this.beds || []));
-    const fl = new T.InstancedMesh(flowerGeo(), plantMat(push, '.1'), blooms.length);
-    blooms.forEach(([x, z, h, y], i) => {
-      const s = R(0.75, 1.3) * (this.pal.style ? 0.5 : 1);
-      M.compose(v.set(x, y, z), q.setFromEuler(e.set(0, R(-0.7, 0.7), 0)), S.set(s, s * R(0.8, 1.1), s));
-      fl.setMatrixAt(i, M);
-      fl.setColorAt(i, c.set(h).multiplyScalar(R(0.88, 1.05)));
-    });
-    fl.receiveShadow = true;
-    fl.frustumCulled = false;
-    this.g.add(fl);
+    for (const L of beds) bloom(L);
   }
 }
 export { chestMesh };

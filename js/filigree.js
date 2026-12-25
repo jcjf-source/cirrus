@@ -6,7 +6,9 @@ import { T, TAU, rng } from './gfx.js';
 const N = 512,
   { sin, cos, PI } = Math;
 
-export function filigree() {
+let made;
+export const filigree = () => (made ??= draw());
+function draw() {
   const cv = document.createElement('canvas');
   cv.width = cv.height = N;
   const g = cv.getContext('2d');
@@ -179,6 +181,62 @@ export function filigree() {
     };
   for (let i = 0; i < 5; i++) crack(0.5, 0.55, (i / 5) * TAU + 0.3, 12, 2.4);
 
+  const t = new T.CanvasTexture(cv);
+  t.anisotropy = 4;
+  return t;
+}
+
+// For porcelain that broke all over and was mended: a web of gold lines in the upper half, a few of them still alight, and the leaf
+// from above where it always was
+let web;
+export const mended = () => (web ??= craze());
+function craze() {
+  const cv = document.createElement('canvas'),
+    H = N / 2;
+  cv.width = cv.height = N;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, N, N);
+  g.drawImage(filigree().image, H, H, H / 2, H / 2, H, H, H / 2, H / 2);
+  const img = g.createImageData(N, H),
+    R = rng(11),
+    S = 11, // cells across
+    K = Array.from({ length: S * (S + 2) }, () => [R(), R(), R()]),
+    at = (x, y) => K[((x + S) % S) + ((y + S) % S) * S],
+    // a kink every so often, so that no line is ruled
+    kink = (x, y) => sin(x * 2.9 + sin(y * 3.7) * 1.3) * 0.09 + sin(x * 9.1 + y * 7.3) * 0.035;
+  for (let j = 0; j < H; j++)
+    for (let i = 0; i < N; i++) {
+      const u = (i / N) * S,
+        v = (j / N) * S,
+        x = u + kink(u, v),
+        y = v + kink(v + 5, u),
+        X = Math.floor(x),
+        Y = Math.floor(y);
+      let a = 9,
+        b = 9,
+        ka = 0,
+        kb = 0;
+      for (let q = -1; q < 2; q++)
+        for (let p = -1; p < 2; p++) {
+          const c = at(X + p, Y + q),
+            d = Math.hypot(X + p + c[0] - x, Y + q + c[1] - y);
+          if (d < a) [a, b, ka, kb] = [d, a, c[2], ka];
+          else if (d < b) [b, kb] = [d, c[2]];
+        }
+      // which two pieces meet here decides how wide the join is, whether it shows, and whether it burns
+      const h = ((ka + kb) * 7.31) % 1,
+        lit = h > 0.8 ? 1 : 0,
+        w = h < 0.24 ? 0 : 0.014 + 0.03 * h,
+        e = b - a,
+        k = w ? Math.max(0, Math.min(1, (w + 0.02 - e) / 0.025)) : 0,
+        o = (i + j * N) * 4;
+      img.data[o] = k * 255 * (lit ? 0.6 : 0.9);
+      img.data[o + 1] = w ? Math.max(0, 1 - e / (w + 0.09)) * (1 - k) * 90 : 0;
+      img.data[o + 2] = lit * k * 255;
+      img.data[o + 3] = 255;
+    }
+  g.putImageData(img, 0, 0);
   const t = new T.CanvasTexture(cv);
   t.anisotropy = 4;
   return t;

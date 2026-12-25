@@ -1,5 +1,5 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
-import { T, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick, ico } from './gfx.js';
+import { T, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero } from './hero.js';
 import { swordGeo } from './sword.js';
@@ -8,6 +8,7 @@ import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
 import { Post } from './post.js';
 import { FireLight } from './firelight.js';
+import { Bolts } from './bolts.js';
 import { Eclipse } from './eclipse.js';
 import { Combat } from './combat.js';
 import { Loot } from './loot.js';
@@ -98,21 +99,15 @@ class Core {
     this.sun.shadow.radius = 3.4;
     this.sun.shadow.bias = -0.0008;
     this.sun.shadow.normalBias = 0.055;
+    castApart(this.scene, this.sun);
     this.scene.add(this.hemi, this.sun, this.sun.target);
     this.lamps = new FireLight(this.scene, input.touch ? 3 : 5);
     this.fx = new FX(this.scene);
     this.swarm = new Swarm(this.scene);
     this.hero = new Hero(this.scene);
     this.trail = new Trail(this.scene);
-    const bg = ico(1, 2);
     this.bolts = [];
-    this.boltA = new T.InstancedMesh(bg, new T.MeshBasicMaterial({ color: DANGER }), 220);
-    this.boltB = new T.InstancedMesh(bg, new T.MeshBasicMaterial({ color: 0xfff2dc }), 220);
-    for (const b of [this.boltA, this.boltB]) {
-      b.frustumCulled = false;
-      b.count = 0;
-      this.scene.add(b);
-    }
+    this.shots = new Bolts(this.scene);
     this.eclipse = new Eclipse(this.scene);
     {
       const c = document.createElement('canvas');
@@ -368,7 +363,7 @@ class Core {
       size: elite ? 1.32 : 1,
       kb: 0, // time since a blow of yours sent it flying
       pz: 0, // built up stagger
-      guard: elite ? 11 : { wisp: 0.1, choir: 1.7, votary: 3.4, candle: 3, hart: 5 }[kind] || 0,
+      guard: elite ? 11 : { wisp: 0.1, choir: 1.7, votary: 3.4, candle: 3, weaver: 2.6, hart: 5, sentinel: 7, solarius: 9 }[kind] || 0,
       broke: 0, // an elite split open, waiting to be finished
       fear: 0,
       emp: 0,

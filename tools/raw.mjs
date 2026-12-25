@@ -36,10 +36,15 @@ export const chain = (bones, t) => {
       ];
 };
 
+// a place in the leafy quarter of the engravings, u and v 0..1
+export const engraved = (u, v) => [0.5 + 0.25 * max(0.01, min(0.99, u)), 0.25 + 0.25 * max(0.01, min(0.99, v))];
+
 export class Raw {
   constructor(line = true) {
     this.line = line;
-    this.mesh = { p: [], n: [], c: [], j: [], w: [], i: [] };
+    this.mesh = { p: [], n: [], c: [], m: [], j: [], w: [], i: [] };
+    this.metal = 0; // 1 for whatever is laid out next to shine like metal
+    this.cut = [0, 0]; // where in the engravings (js/filigree.js) the next vertex lies
   }
   v(p, n, c, bone = 0) {
     const m = this.mesh,
@@ -47,6 +52,7 @@ export class Raw {
     m.p.push(...p);
     m.n.push(...unit(n));
     m.c.push(...rgb(c).map((q) => max(0, min(1, q))));
+    m.m.push(...this.cut, this.metal);
     for (let a = 0; a < 4; a++) {
       m.j.push(b[a]?.[0] ?? 0);
       m.w.push(b[a]?.[1] ?? 0);
@@ -63,7 +69,7 @@ export class Raw {
     i.push(a, ...(s >= 0 ? [b, c] : [c, b]));
   }
   // A thin leaf: P(u, v) with u 0..1 from root to tip and v -1..1 across. The front faces dP/dv x dP/du, or away from it with flip.
-  leaf({ n = 5, m = 2, back = 2, P, th = 0.02, gap = 0.008, front, rear = front, bone = 0, flip = 1 }) {
+  leaf({ n = 5, m = 2, back = 2, P, th = 0.02, gap = 0.008, front, rear = front, bone = 0, flip = 1, cut }) {
     const E = 1e-3,
       N = (u, v) => {
         const uu = min(0.96, max(0.04, u)),
@@ -86,6 +92,7 @@ export class Raw {
           let q = nn.map((k) => k * side);
           if (abs(v) === 1) q = add(q, dv, 0.85 * v);
           if (i === n) q = add(q, du, 1);
+          if (cut && side > 0) this.cut = cut(u, v);
           g.push(this.v(p, q, col(u, v), typeof bone === 'function' ? bone(u, v) : bone));
         }
       for (let i = 0; i < n; i++)
@@ -95,6 +102,7 @@ export class Raw {
           this.t(g[a], g[a + 1], g[b + 1]);
           this.t(g[a], g[b + 1], g[b]);
         }
+      this.cut = [0, 0];
     }
     return this;
   }
@@ -241,6 +249,43 @@ export class Raw {
     }
     return this;
   }
+  // the same ring turned on a lathe: smooth all the way round, engraved on its faces. reps: how often the pattern runs round
+  hoop(F, r0, r1, h, n, col, bone = 0, { from = 0, to = TAU, reps = 0, bevel = 0.18 } = {}) {
+    const b = (r1 - r0) * bevel,
+      // [r, height, which way it faces: out, up]
+      S = [
+        [[r0, h - b * 0.6], [r0 + b, h], [-0.7, 0.7]],
+        [[r0 + b, h], [r1 - b, h], [0, 1]],
+        [[r1 - b, h], [r1, h - b * 0.6], [0.7, 0.7]],
+        [[r1, h - b * 0.6], [r1, -h + b * 0.6], [1, 0]],
+        [[r1, -h + b * 0.6], [r1 - b, -h], [0.7, -0.7]],
+        [[r1 - b, -h], [r0 + b, -h], [0, -1]],
+        [[r0 + b, -h], [r0, -h + b * 0.6], [-0.7, -0.7]],
+        [[r0, -h + b * 0.6], [r0, h - b * 0.6], [-1, 0]],
+      ].filter((_, i) => bevel || i % 2);
+    S.forEach(([A, B, [no, nu]]) => {
+      const g = [],
+        face = no === 0;
+      for (let i = 0; i <= n; i++) {
+        const a = from + ((to - from) * i) / n,
+          out = unit(sub(F(a, r1, 0), F(a, r0, 0))),
+          up = unit(sub(F(a, r0, 1), F(a, r0, 0))),
+          N = add(out.map((v) => v * no), up, nu),
+          w = reps ? abs((((i / n) * reps) % 1) * 2 - 1) : 0;
+        [A, B].forEach(([r, y], k) => {
+          if (reps && face) this.cut = engraved(w, k);
+          g.push(this.v(F(a, r, y), N, col(i / n, face ? 1 : 0, k), typeof bone === 'function' ? bone(i / n) : bone));
+        });
+      }
+      this.cut = [0, 0];
+      for (let i = 0; i < n; i++) {
+        const q = i * 2;
+        this.t(g[q], g[q + 1], g[q + 3]);
+        this.t(g[q], g[q + 3], g[q + 2]);
+      }
+    });
+    return this;
+  }
   // a box in a frame: middle o, half-sizes along three axes
   block(o, X, Y, Z, c0, c1 = c0, bone = 0) {
     for (const [A, B, C] of [
@@ -296,7 +341,8 @@ export class Raw {
         this.leaf({
           n: r.seg ?? 3,
           m: 2,
-          back: 1,
+          back: r.back ?? 1,
+          cut: r.cut && ((u, v) => r.cut(u, v, i)),
           th: 0.014,
           flip,
           P: (u, v) => {
