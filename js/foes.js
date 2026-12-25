@@ -3,9 +3,10 @@ import { T, glowMat, charMat, outlineMat, part, Geo, sph, cyl, cone, tor } from 
 import { PORC, GOLD, face, memo } from './foeparts.js';
 import { wispModel, choirModel, votaryModel } from './foeparts.js';
 import { bossModel } from './bossmodel.js';
+import { hartModel, candleModel } from './beasts.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
-  DOWN = V(0, -1, 0);
+  _p = V();
 
 export function foeModel(kind) {
   const mat = charMat(0xffe2a8, 0.45),
@@ -29,116 +30,21 @@ export function foeModel(kind) {
   if (kind === 'wisp') wispModel(M, mat, ol, glow);
   else if (kind === 'choir') choirModel(M, mat, ol, glow);
   else if (kind === 'votary') votaryModel(M, mat, ol, glow);
-  else if (kind === 'hart') {
-    const g = memo(kind, () => {
-      const b = new Geo(),
-        leg = new Geo(),
-        l = new Geo(),
-        h = new Geo();
-      b.add(sph(0.45, 14), PORC, { p: [0, 1.2, 0], s: [0.82, 0.88, 1.75] })
-        .add(sph(0.42, 12), [0xffe9d2, 0xffffff], { p: [0, 1.32, 0.55], s: [0.85, 1.05, 0.9] })
-        .add(sph(0.2, 8), 0xffffff, { p: [0, 1.4, -0.8], s: [0.7, 1.2, 0.9] });
-      for (let i = 0; i < 4; i++) b.add(tor(0.4, 0.02, 20), GOLD, { p: [0, 1.22, -0.42 + i * 0.25], s: [0.86, 0.95, 1] });
-      b.add(cyl(0.17, 0.3, 0.85, 10), PORC, { p: [0, 1.75, 0.85], r: [0.55, 0, 0] });
-      h.add(sph(0.2, 12), PORC, { p: [0, 0, 0.06], s: [0.8, 0.9, 1.25] }).add(cyl(0.08, 0.13, 0.32, 8), PORC, {
-        p: [0, -0.06, 0.32],
-        r: [1.4, 0, 0],
-      });
-      for (const s of [-1, 1]) {
-        h.add(cone(0.06, 0.26, 5), PORC, { p: [s * 0.22, 0.1, -0.05], r: [0, 0, -s * 1.2] }).add(sph(0.035, 6), 0xd8313e, {
-          p: [s * 0.145, 0.04, 0.17],
-        });
-        const an = (x0, y0, x1, y1, z0, z1, r) => {
-          const A = V(x0 * s, y0, z0),
-            B = V(x1 * s, y1, z1),
-            d = B.clone().sub(A),
-            e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize())),
-            c = A.add(B).multiplyScalar(0.5);
-          h.add(cyl(r * 0.6, r, d.length() * 1.06, 6), GOLD, { p: [c.x, c.y, c.z], r: [e.x, e.y, e.z] });
-        };
-        an(0.08, 0.12, 0.3, 0.5, 0, -0.12, 0.04);
-        an(0.3, 0.5, 0.42, 0.95, -0.12, -0.05, 0.035);
-        an(0.42, 0.95, 0.3, 1.25, -0.05, 0.1, 0.028);
-        an(0.3, 0.5, 0.12, 0.82, -0.12, 0.05, 0.026);
-        an(0.38, 0.75, 0.68, 1.02, -0.08, -0.02, 0.026);
-        an(0.41, 0.92, 0.66, 1.3, -0.05, -0.1, 0.022);
-        l.add(sph(0.05, 6), 0xffd35c, { p: [s * 0.3, 1.27, 0.1] })
-          .add(sph(0.045, 6), 0xffd35c, { p: [s * 0.68, 1.04, -0.02] })
-          .add(sph(0.045, 6), 0xffd35c, { p: [s * 0.66, 1.32, -0.1] });
-      }
-      l.add(tor(0.55, 0.025, 28), 0xffc53d, { p: [0, 0.75, -0.25], r: [0.25, 0, 0] });
-      leg.add(cyl(0.09, 0.055, 0.85, 7), PORC, { p: [0, -0.42, 0] }).add(cyl(0.05, 0.07, 0.16, 7), GOLD, { p: [0, -0.88, 0] });
-      return { b, leg, h, l };
-    });
-    add(g.b);
-    const h = new T.Group();
-    h.position.set(0, 2.12, 1.08);
-    body.add(h);
-    add(g.h, h);
-    lit(g.l, h);
-    const L = [
-      [-0.22, 0.55],
-      [0.22, 0.55],
-      [-0.22, -0.55],
-      [0.22, -0.55],
-    ].map(([x, z]) => {
-      const q = add(g.leg);
-      q.position.set(x, 0.97, z);
-      return q;
-    });
-    M.h = 3;
-    let ph = 0;
-    M.update = (t, dt, mv) => {
-      ph += dt * (4 + mv * 8);
-      L.forEach((q, i) => {
-        q.rotation.x = Math.sin(ph + (i % 3 ? Math.PI : 0)) * 0.55 * mv;
-      });
-      body.position.y = Math.abs(Math.sin(ph)) * 0.12 * mv;
-      h.rotation.x = 0.1 + M.atk * 0.95 + Math.sin(t * 1.4) * 0.06;
-      body.rotation.x = M.atk * 0.1;
-    };
-  } else if (kind === 'candle') {
-    const g = memo(kind, () => {
-      const b = new Geo(),
-        l = new Geo();
-      b.add(cone(0.66, 1.9, 14), [0xf0a7b4, 0xfff0ea], { p: [0, 0.98, 0] }).add(sph(0.3, 12), [0xf7d3cf, 0xffffff], {
-        p: [0, 1.85, 0],
-        s: [1.1, 0.75, 0.85],
-      });
-      face(b, 2.22, 0.06, 1.15);
-      b.add(cone(0.36, 0.95, 12, true), [0xffffff, 0xffe3dc], { p: [0, 2.28, -0.1] });
-      for (let i = -2; i < 3; i++) {
-        const x = i * 0.24,
-          y = 2.86 - Math.abs(i) * 0.1;
-        b.add(cyl(0.05, 0.06, 0.26, 8), [0xffe9d8, 0xffffff], { p: [x, y, -0.05] }).add(cyl(0.085, 0.05, 0.06, 8), GOLD, { p: [x, y - 0.15, -0.05] });
-        l.add(cone(0.05, 0.19, 6), 0xff9b2e, { p: [x, y + 0.23, -0.05] }).add(sph(0.045, 6), 0xfff0b0, { p: [x, y + 0.16, -0.05] });
-      }
-      b.add(tor(0.5, 0.03, 20, Math.PI), GOLD, { p: [0, 2.72, -0.05], r: [0, 0, Math.PI], s: [1, 0.5, 1] });
-      for (const s of [-1, 1]) b.add(cyl(0.07, 0.12, 0.7, 8), [0xf7c5c5, 0xffffff], { p: [s * 0.36, 1.62, 0.25], r: [-1.1, 0, -s * 0.35] });
-      b.add(sph(0.13, 10), GOLD, { p: [0, 1.5, 0.56] });
-      l.add(sph(0.14, 10), 0xffc24a, { p: [0, 1.64, 0.58] });
-      return { b, l };
-    });
-    add(g.b);
-    const f = lit(g.l);
-    M.h = 3.2;
-    M.update = (t, dt, mv) => {
-      body.position.y = 0.1 + Math.sin(t * 1.7) * 0.05;
-      body.rotation.x = mv * 0.1 - M.atk * 0.2;
-      f.scale.y = 1 + Math.sin(t * 17) * 0.012;
-    };
-  } else bossModel({ M, body, add, lit });
+  else if (kind === 'hart') hartModel({ M, body, mat, ol, glow });
+  else if (kind === 'candle') candleModel({ M, body, mat, ol, glow });
+  else bossModel({ M, body, add, lit });
   M.free = () => {
     root.removeFromParent();
     mat.dispose();
     ol.dispose();
     glow.dispose();
+    M.drop?.(); // bones
     if (kind === 'boss') root.traverse((m) => m.geometry && m.geometry.dispose());
   };
   return M;
 }
 
-/* ---------- shattering: the same model, cut into pieces that remember where they belonged ---------- */
+/* ---------- shattering: the same model, cut into thick pieces that remember where they belonged ---------- */
 const broken = {};
 export function shatterGeo(kind) {
   if (broken[kind]) return broken[kind];
@@ -149,64 +55,161 @@ export function shatterGeo(kind) {
     N = [],
     C = [],
     v = V(),
-    n3 = new T.Matrix3();
+    q = V(),
+    n3 = new T.Matrix3(),
+    white = new T.Color(1, 1, 1);
   m.root.traverse((o) => {
-    if (!o.isMesh || o.material.side === T.BackSide || !o.visible) return;
-    const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).attributes,
-      k = o.material.isMeshBasicMaterial ? 2 : 1;
+    if (!o.isMesh || !o.visible || o.material.side === T.BackSide || o.material.blending === T.AdditiveBlending) return;
+    const g = o.geometry,
+      { position, normal, color } = g.attributes,
+      k = o.material.isMeshBasicMaterial ? 2 : 1,
+      tint = color ? white : o.material.color || white,
+      n = g.index ? g.index.count : position.count,
+      // a mirrored part has its triangles inside out
+      turn = o.matrixWorld.determinant() < 0 ? [0, 1, -1] : [0, 0, 0];
     n3.getNormalMatrix(o.matrixWorld);
-    for (let i = 0; i < g.position.count; i++) {
-      v.fromBufferAttribute(g.position, i).applyMatrix4(o.matrixWorld);
+    for (let j = 0; j < n; j++) {
+      const w = j + turn[j % 3],
+        i = g.index ? g.index.getX(w) : w;
+      if (o.isSkinnedMesh) {
+        // bend the normal with the bones: move the point and a point just above it
+        o.getVertexPosition(i, v);
+        q.fromBufferAttribute(normal, i).multiplyScalar(0.01).add(_p.fromBufferAttribute(position, i));
+        o.applyBoneTransform(i, q).sub(v).applyMatrix3(n3).normalize();
+      } else {
+        v.fromBufferAttribute(position, i);
+        q.fromBufferAttribute(normal, i).applyMatrix3(n3).normalize();
+      }
+      v.applyMatrix4(o.matrixWorld);
       P.push(v.x, v.y, v.z);
-      v.fromBufferAttribute(g.normal, i).applyMatrix3(n3).normalize();
-      N.push(v.x, v.y, v.z);
-      C.push(g.color.getX(i) * k, g.color.getY(i) * k, g.color.getZ(i) * k);
+      N.push(q.x, q.y, q.z);
+      C.push((color ? color.getX(i) : tint.r) * k, (color ? color.getY(i) : tint.g) * k, (color ? color.getZ(i) : tint.b) * k);
     }
   });
   const tri = P.length / 9,
-    cen = (i) => [0, 1, 2].map((a) => (P[i * 9 + a] + P[i * 9 + 3 + a] + P[i * 9 + 6 + a]) / 3),
-    n = { wisp: 7, boss: 60 }[kind] || 22,
-    S = [];
-  for (let i = 0; i < n; i++) S.push(cen((Math.random() * tri) | 0));
-  const own = [],
-    sum = S.map(() => [0, 0, 0, 0]);
+    cen = new Float32Array(tri * 3),
+    sum = new Float32Array(tri + 1);
   for (let i = 0; i < tri; i++) {
-    const c = cen(i);
-    let b = 0,
-      bd = 1e9;
-    S.forEach((s, j) => {
-      const d = (s[0] - c[0]) ** 2 + (s[1] - c[1]) ** 2 + (s[2] - c[2]) ** 2;
+    const o = i * 9;
+    for (let a = 0; a < 3; a++) cen[i * 3 + a] = (P[o + a] + P[o + 3 + a] + P[o + 6 + a]) / 3;
+    v.set(P[o + 3] - P[o], P[o + 4] - P[o + 1], P[o + 5] - P[o + 2]);
+    q.set(P[o + 6] - P[o], P[o + 7] - P[o + 1], P[o + 8] - P[o + 2]);
+    sum[i + 1] = sum[i] + v.cross(q).length();
+  }
+  // seeds: spread over the surface by area, each the loneliest of a few tries, so pieces come out even and chunky
+  const n = { wisp: 7, boss: 60, hart: 28 }[kind] || 20,
+    S = [],
+    far = (i, s) => (cen[s * 3] - cen[i * 3]) ** 2 + (cen[s * 3 + 1] - cen[i * 3 + 1]) ** 2 + (cen[s * 3 + 2] - cen[i * 3 + 2]) ** 2;
+  while (S.length < n) {
+    let best = 0,
+      bd = -1;
+    for (let k = 0; k < 5; k++) {
+      const r = Math.random() * sum[tri];
+      let lo = 0,
+        hi = tri - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (sum[mid + 1] < r) lo = mid + 1;
+        else hi = mid;
+      }
+      let d = 1e9;
+      for (const s of S) d = Math.min(d, far(lo, s));
+      if (d > bd) {
+        bd = d;
+        best = lo;
+      }
+    }
+    S.push(best);
+  }
+  const own = new Uint8Array(tri),
+    mid = S.map(() => [0, 0, 0, 0]);
+  for (let i = 0; i < tri; i++) {
+    let bd = 1e9;
+    for (let j = 0; j < n; j++) {
+      const d = far(i, S[j]);
       if (d < bd) {
         bd = d;
-        b = j;
+        own[i] = j;
       }
-    });
-    own.push(b);
-    const q = sum[b];
-    q[0] += c[0];
-    q[1] += c[1];
-    q[2] += c[2];
-    q[3]++;
+    }
+    const c = mid[own[i]];
+    for (let a = 0; a < 3; a++) c[a] += cen[i * 3 + a];
+    c[3]++;
+  }
+  for (const c of mid) for (let a = 0; a < 3; a++) c[a] /= c[3] || 1;
+  // the broken edge of a piece: every side it does not share with itself is given depth, still hot from inside
+  const ids = new Map(),
+    id = new Uint32Array(tri * 3),
+    edges = new Map(),
+    pair = (a, b, s) => (a < b ? a * 65536 + b : b * 65536 + a) * 64 + s;
+  for (let i = 0; i < tri * 3; i++) {
+    const k = `${Math.round(P[i * 3] * 500)},${Math.round(P[i * 3 + 1] * 500)},${Math.round(P[i * 3 + 2] * 500)}`;
+    let u = ids.get(k);
+    if (u === undefined) ids.set(k, (u = ids.size));
+    id[i] = u;
+  }
+  for (let i = 0; i < tri * 3; i++) {
+    const k = pair(id[i], id[i % 3 === 2 ? i - 2 : i + 1], own[(i / 3) | 0]);
+    edges.set(k, (edges.get(k) || 0) + 1);
+  }
+  const O = [];
+  for (let i = 0; i < tri; i++) O.push(own[i], own[i], own[i]);
+  const fine = kind === 'boss' ? 0.012 : 0.0009,
+    deep = kind === 'boss' ? 0.2 : kind === 'wisp' ? 0.07 : 0.1,
+    HOT_IN = [1.15, 0.42, 0.16],
+    HOT_OUT = [0.98, 0.72, 0.5],
+    a = V(),
+    b = V(),
+    c = V(),
+    d = V(),
+    f = V(),
+    inward = (out, i, s) => {
+      const m = mid[s];
+      return out
+        .set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])
+        .addScaledVector(_p.set(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]), -deep)
+        .lerp(_p.set(m[0], m[1], m[2]), 0.12);
+    };
+  for (let i = 0; i < tri * 3; i++) {
+    const s = own[(i / 3) | 0],
+      j = i % 3 === 2 ? i - 2 : i + 1;
+    if (edges.get(pair(id[i], id[j], s)) !== 1 || id[i] === id[j]) continue;
+    a.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+    b.set(P[j * 3], P[j * 3 + 1], P[j * 3 + 2]);
+    if (a.distanceToSquared(b) < fine) continue; // too short to see
+    inward(c, i, s);
+    inward(d, j, s);
+    f.subVectors(c, a).cross(_p.subVectors(b, a)).normalize();
+    for (const [w, hot] of [
+      [a, 0],
+      [c, 1],
+      [b, 0],
+      [b, 0],
+      [c, 1],
+      [d, 1],
+    ]) {
+      P.push(w.x, w.y, w.z);
+      N.push(f.x, f.y, f.z);
+      C.push(...(hot ? HOT_IN : HOT_OUT));
+      O.push(s);
+    }
   }
   const R = S.map(() => [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random()]),
     ctr = [],
     rnd = [];
-  for (let i = 0; i < tri; i++) {
-    const q = sum[own[i]];
-    for (let k = 0; k < 3; k++) {
-      ctr.push(q[0] / q[3], q[1] / q[3], q[2] / q[3]);
-      rnd.push(...R[own[i]]);
-    }
+  for (const s of O) {
+    ctr.push(mid[s][0], mid[s][1], mid[s][2]);
+    rnd.push(R[s][0], R[s][1], R[s][2], R[s][3]);
   }
   const g = new T.BufferGeometry();
-  for (const [k, a, s] of [
+  for (const [k, l, s] of [
     ['position', P, 3],
     ['normal', N, 3],
     ['color', C, 3],
     ['ctr', ctr, 3],
     ['rnd', rnd, 4],
   ])
-    g.setAttribute(k, new T.Float32BufferAttribute(a, s));
+    g.setAttribute(k, new T.Float32BufferAttribute(l, s));
   g.userData.keep = 1;
   m.free();
   return (broken[kind] = g);

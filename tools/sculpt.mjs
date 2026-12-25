@@ -22,6 +22,7 @@
 // A part can also be { mesh: { p, n, c, j, w, i } }: a surface you built yourself (thin things like feathers and cloth), added as it is.
 //   line: false   leave this part out of the outline (parts are reordered; the packed model gets `line`, how many indices to outline)
 //   keep(p, n)    drop surface you will never see, before simplifying: return false for it
+// A part may also be { raw: mesh }, a finished mesh in the shape build() returns, for tubes and sheets made by hand.
 // Options on every part: cell (sampling step), tris (budget after simplifying), ao (0..1), seam (width of colour blending)
 import fs from 'fs';
 import path from 'path';
@@ -345,7 +346,7 @@ export function build(parts) {
   const order = [...parts.filter((q) => q.line !== false), ...parts.filter((q) => q.line === false)];
   order.forEach((part, i) => {
     if (part.line === false) M.line ??= M.i.length;
-    const m = part.mesh ?? meshPart(part, all),
+    const m = part.mesh ?? part.raw ?? meshPart(part, all),
       base = M.p.length / 3;
     if (!m.i.length) console.warn(`part ${i} is empty: raise span, or lower cell`);
     for (const k of ['p', 'n', 'c', 'j', 'w']) for (const v of m[k]) M[k].push(v);
@@ -389,6 +390,7 @@ export function sculpt(name, models, { skinned = false } = {}) {
   for (const [k, parts] of Object.entries(models)) {
     const M = build(parts);
     out[k] = pack(M, skinned);
+    if (parts.edge) out[k].edge = parts.edge; // only this many triangles, from the first, get an outline
     console.log(`${name}.${k}: ${M.p.length / 3} vertices, ${M.i.length / 3} triangles`);
   }
   const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '../js/mesh', name + '.js');
