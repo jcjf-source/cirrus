@@ -169,9 +169,16 @@ export const MYTHICS = [
     base: 2,
     w: 0.45,
     name: 'Guest of Honour',
-    text: 'Each kill gives you 4% more damage, up to 100%. Being struck loses all of it.',
+    text: 'Each kill gives you 4% more damage, up to 100%. The small ones give 1%. Being struck loses all of it.',
   },
-  { id: 'crown', slot: 'helm', base: 0, w: 0.12, name: 'Crown of the Unlit', text: 'Each kill takes one second off Nightfall’s cooldown.' },
+  {
+    id: 'crown',
+    slot: 'helm',
+    base: 0,
+    w: 0.12,
+    name: 'Crown of the Unlit',
+    text: 'Each kill takes one second off Nightfall’s cooldown. The small ones count for a quarter.',
+  },
   {
     id: 'soloist',
     slot: 'helm',
@@ -324,7 +331,7 @@ export const SETS = [
     ],
     rows: [
       { n: 2, text: 'You run at full speed while spinning. +25% Whirlwind damage', st: { s_whirl: 0.25 } },
-      { n: 3, text: 'Whirlwind swats bolts out of the air, and kills while spinning give 10 Umbra' },
+      { n: 3, text: 'Whirlwind swats bolts out of the air, and kills while spinning give 10 Umbra, or 1.5 for the small ones' },
     ],
   },
   {

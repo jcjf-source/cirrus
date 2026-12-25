@@ -132,8 +132,10 @@ export const Combat = (Base) =>
     // a line of advice, once in a lifetime
     tip(id, text) {
       const t = (this.s.tips ??= {});
-      if (t[id]) return;
+      // one thing at a time: what is passed over now is said the next time it happens
+      if (t[id] || this.time - (this.tipT ?? -9) < 6 || (id === 'gleam' && this.s.lvl < 3)) return;
       t[id] = 1;
+      this.tipT = this.time;
       this.ui.toast(text, 3200);
     }
     heal(v, quiet) {
@@ -296,7 +298,7 @@ export const Combat = (Base) =>
       if (!this.foes.some((f) => f.plat === e.plat) && !this.cleared[e.plat] && this.world.lay.P[e.plat] && !this.pending(e.plat)) {
         this.cleared[e.plat] = 1;
         if (this.world.lay.P[e.plat].kind !== 'dock') {
-          this.ui.toast('The light here is out');
+          if (!(this.time - this.ebbT < 5)) this.ui.toast('The light here is out');
           p.flasks = Math.min(3, p.flasks + 1);
         }
       }
@@ -1236,8 +1238,11 @@ export const Combat = (Base) =>
       this.trail.update(dt, !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t, h.root.position);
       if (p.moving > 0.5 && Math.random() < dt * 9)
         this.fx.mote(p.x + rand(-0.2, 0.2), 0.1, p.z + rand(-0.2, 0.2), { vy: 0.6, c: 0xffffff, s: 0.35, l: 0.4 });
-      if (a?.id !== 'arrive' && !(p.act?.id === 'arrive')) this.enter(w.platformAt(p.x, p.z) || (this.seen[0] ? 0 : -1));
-      const B = w.lay.P[this.bossAt];
+      const B = w.lay.P[this.bossAt],
+        on = w.platformAt(p.x, p.z);
+      if (a?.id !== 'arrive' && !(p.act?.id === 'arrive'))
+        // the words over the gate are for the bridge: once inside, there is no time to read
+        this.enter(on < 0 && Math.hypot(p.x - B.x, p.z - B.z) < B.r + 8 ? this.bossAt : on || (this.seen[0] ? 0 : -1));
       if (!this.boss && !this.bossDead && Math.hypot(p.x - B.x, p.z - B.z) < B.r - 3) this.bossStart(B);
       if (
         this.chest &&
