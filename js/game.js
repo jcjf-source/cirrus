@@ -280,6 +280,8 @@ class Core {
     this.waits?.free();
     this.waits = foeModel(who);
     shatterGeo(who);
+    // and what only this fight will bring out: warm(g) in bosses.js may return meshes with its other materials
+    this.extras = BOSSES[this.bossWho()].warm?.(this) || [];
   }
   omen(id) {
     return this.s.omens.includes(id);
@@ -390,7 +392,7 @@ class Core {
       shown = [],
       small = (this.stamp ??= new T.WebGLRenderTarget(4, 4)),
       on = r.getRenderTarget();
-    const guests = [...(this.keepWarm || []), this.waits?.root].filter((o) => o && !o.parent);
+    const guests = [...(this.keepWarm || []), ...(this.extras || []), this.waits?.root].filter((o) => o && !o.parent);
     for (const o of guests) set.add(o);
     S.add(set);
     if (slowly) {
