@@ -1,5 +1,5 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
-import { T, glowMat, TAU, clamp, lerp, damp, rand, pick, ico } from './gfx.js';
+import { T, glowMat, TAU, clamp, lerp, damp, angDiff, rand, pick, ico } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero } from './hero.js';
 import { swordGeo } from './sword.js';
@@ -11,6 +11,8 @@ import { Combat } from './combat.js';
 import { Loot } from './loot.js';
 import { Ai } from './ai.js';
 import { BossFight } from './bossfight.js';
+import { Encounters } from './encounter.js';
+import { Swarm } from './swarm.js';
 import * as D from './data.js';
 
 const SAVE = 'cirrus.save.v1',
@@ -33,6 +35,7 @@ const fresh = () => ({
   kills: 0,
   first: true,
   clears: 0,
+  tips: {}, // advice already given
 });
 
 class Core {
@@ -75,6 +78,7 @@ class Core {
     this.sun.shadow.normalBias = 0.04;
     this.scene.add(this.hemi, this.sun, this.sun.target);
     this.fx = new FX(this.scene);
+    this.swarm = new Swarm(this.scene);
     this.hero = new Hero(this.scene);
     this.trail = new Trail(this.scene);
     const bg = ico(1, 2);
@@ -108,7 +112,7 @@ class Core {
       this.blob = new T.InstancedMesh(
         new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
         new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }),
-        70,
+        90,
       );
       this.blob.frustumCulled = false;
       this.scene.add(this.blob);
@@ -120,6 +124,7 @@ class Core {
     this.slow = 1;
     this.nums = [];
     this.foes = [];
+    this.fallers = []; // knocked off the edge, on their way down
     this.loot = [];
     this.tasks = [];
     this.p = null;
@@ -157,7 +162,9 @@ class Core {
     this.fx.clear();
     for (const e of this.foes) e.m.free();
     for (const l of this.loot) l.g.removeFromParent();
+    for (const f of this.fallers) f.e.m.free();
     this.foes = [];
+    this.fallers = [];
     this.loot = [];
     this.bolts = [];
     this.tasks = [];
@@ -192,118 +199,11 @@ class Core {
   omen(id) {
     return this.s.omens.includes(id);
   }
-  populate(lay) {
-    const mul = this.omen('horde') ? 1.4 : 1,
-      S = this.s.first;
-    const packs = {
-      meadow: [
-        [
-          ['wisp', 4],
-          ['votary', 1],
-        ],
-        [
-          ['votary', 3],
-          ['choir', 2],
-        ],
-      ],
-      ruins: [
-        [
-          ['votary', 3],
-          ['choir', 2],
-        ],
-        [['wisp', 6]],
-        [
-          ['votary', 2],
-          ['choir', 2],
-          ['candle', 1],
-        ],
-      ],
-      grove: [
-        [
-          ['hart', 1],
-          ['wisp', 5],
-        ],
-        [
-          ['votary', 4],
-          ['choir', 1],
-        ],
-        [
-          ['hart', 1],
-          ['choir', 3],
-          ['candle', 1],
-        ],
-      ],
-      vault: [
-        [
-          ['votary', 3],
-          ['candle', 1],
-        ],
-      ],
-    };
-    const pool = [
-      [
-        ['wisp', 6],
-        ['choir', 1],
-      ],
-      [
-        ['votary', 4],
-        ['candle', 1],
-      ],
-      [
-        ['hart', 2],
-        ['choir', 1],
-      ],
-      [
-        ['choir', 4],
-        ['candle', 1],
-      ],
-      [
-        ['votary', 2],
-        ['hart', 1],
-        ['wisp', 3],
-      ],
-      [
-        ['choir', 3],
-        ['wisp', 4],
-      ],
-    ];
-    lay.P.forEach((p, i) => {
-      if (p.kind === 'dock') {
-        if (S) for (let k = 0; k < 3; k++) this.spawn('wisp', p.x + rand(-3, 3), p.z - 4.5 + rand(-1, 1), i, 'd');
-        return;
-      }
-      if (p.boss) {
-        this.bossAt = i;
-        return;
-      }
-      const list = S || p.kind === 'vault' ? packs[p.kind] : [pick(pool), pick(pool), pick(pool), ...(this.s.tier > 2 ? [pick(pool)] : [])],
-        b = lay.B.find((q) => q.b === i),
-        from = lay.P[b.a],
-        ux = p.x - from.x,
-        uz = p.z - from.z,
-        d = Math.hypot(ux, uz);
-      list.forEach((pk, n) => {
-        const f = p.kind === 'vault' ? 0.1 : lerp(-0.12, 0.58, list.length > 1 ? n / (list.length - 1) : 0.5),
-          side = (n % 2 ? 1 : -1) * p.r * 0.22,
-          cx = p.x + (ux / d) * p.r * f - (uz / d) * side,
-          cz = p.z + (uz / d) * p.r * f + (ux / d) * side;
-        let lead = p.kind === 'vault' || (S && p.kind === 'grove' && n === 2) || this.omen('elite') || (!S && Math.random() < 0.3);
-        for (const [k, c] of pk)
-          for (let j = 0; j < Math.max(1, Math.round(c * (k === 'candle' ? 1 : mul))); j++) {
-            const el = lead && k !== 'wisp' && k !== 'candle';
-            if (el) lead = false;
-            const a = rand(TAU),
-              q = rand(0.5, 3.4);
-            this.spawn(k, cx + Math.sin(a) * q, cz + Math.cos(a) * q, i, i + '-' + n, el);
-          }
-      });
-    });
-  }
   spawn(kind, x, z, plat, pack, elite, alert) {
     const d = D.FOES[kind],
-      m = foeModel(kind),
+      m = kind === 'wisp' && !elite ? this.swarm.model() : foeModel(kind),
       t = this.s.tier,
-      hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1) * (elite ? 4.2 : 1),
+      hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1) * (elite ? 4.8 : 1),
       o = { x, z };
     this.world.clampPos(o, d.r);
     m.root.position.set(o.x, 0, o.z);
@@ -338,7 +238,14 @@ class Core {
       name: elite ? pick(D.ELITE_NAMES) + ', ' + d.name : d.name,
       dmg: d.dmg * D.scaleDmg(t) * (this.omen('glare') ? 1.25 : 1) * (elite ? 1.25 : 1),
       ph: rand(9),
-      sp: (this.omen('swift') ? 1.2 : 1) * (elite && 0 ? 1 : 1),
+      sp: this.omen('swift') ? 1.2 : 1,
+      size: elite ? 1.32 : 1,
+      kb: 0, // time since a blow of yours sent it flying
+      pz: 0, // built up stagger
+      guard: elite ? 11 : { wisp: 0.1, choir: 1.7, votary: 3.4, candle: 3, hart: 5 }[kind] || 0,
+      broke: 0, // an elite split open, waiting to be finished
+      fear: 0,
+      emp: 0,
     };
     if (e.elite?.id === 'quick') e.sp *= 1.35;
     if (alert) {
@@ -362,6 +269,7 @@ class Core {
       this.scene.add(m.root);
       this.keepWarm.push(m.root);
     }
+    for (const [, im] of this.swarm.parts) im.count = 1;
     this.r.compile(this.scene, this.cam);
     for (const m of this.keepWarm) m.removeFromParent();
     f.items = [];
@@ -399,6 +307,11 @@ class Core {
       bufT: 0,
       moving: 0,
       hold: 0,
+      mx: 0,
+      mz: 0,
+      streak: 0,
+      streakT: 0,
+      tapT: 0,
     };
     this.hero.face = -Math.PI / 2;
     this.hero.spin = 0;
@@ -407,7 +320,7 @@ class Core {
     this.hero.stop();
     this.mode = 'play';
     this.slow = 1;
-    this.bullet = 0;
+    this.bullet = this.focus = 0;
     this.refreshSword();
     setMood(0);
     this.save();
@@ -493,15 +406,20 @@ class Core {
     this.nums.push({ x: e.x + rand(-0.4, 0.4), y: (e.m ? Math.min(e.m.h, 3.4) : 2) + 0.2, z: e.z, txt, kind, t: 0 });
     if (this.nums.length > 60) this.nums.shift();
   }
+  // awake and dangerous, as opposed to grazing or walking in procession
+  active(e) {
+    return !e.dead && e.st !== 'idle' && e.st !== 'march';
+  }
+  fighting() {
+    return !!this.boss || this.foes.some((e) => this.active(e));
+  }
+  // The foe you most likely mean: the stick speaks first, then distance. Null when you are clearly pointing elsewhere.
   target(range = 9) {
     const p = this.p,
-      i = this.in;
-    let fx = i.mx,
-      fz = i.my;
-    if (Math.hypot(fx, fz) < 0.2) {
-      fx = Math.sin(this.hero.face);
-      fz = Math.cos(this.hero.face);
-    }
+      i = this.in,
+      stick = Math.hypot(i.mx, i.my) > 0.25,
+      f = stick ? Math.atan2(i.mx, i.my) : this.hero.face,
+      w = stick ? 2.6 : 1.1;
     let b = null,
       bs = Infinity;
     for (const e of this.foes) {
@@ -510,7 +428,13 @@ class Core {
         dz = e.z - p.z,
         d = Math.hypot(dx, dz) - e.r;
       if (d > range) continue;
-      const s = d - ((dx * fx + dz * fz) / (d + e.r + 0.01)) * 1.8 - (this.boss === e ? -0.5 : 0);
+      const a = Math.abs(angDiff(f, Math.atan2(dx, dz)));
+      if (stick && a > 1.75 && d > 2.4) continue;
+      let s = d + a * w * Math.min(1, (d + 1) / 2.5);
+      if (e === p.tgt) s -= 0.5;
+      if (e.broke > 0) s -= 2.5;
+      else if (e.kind === 'candle' || e === this.boss) s -= 0.6;
+      if (e.st === 'march') s += 3;
       if (s < bs) {
         bs = s;
         b = e;
@@ -522,7 +446,7 @@ class Core {
     const p = this.p,
       i = this.in;
     if (!i.touch && i.ground) return Math.atan2(i.ground.x - p.x, i.ground.z - p.z);
-    const t = this.target();
+    const t = (p.tgt = this.target());
     if (t) return Math.atan2(t.x - p.x, t.z - p.z);
     return Math.hypot(i.mx, i.my) > 0.2 ? Math.atan2(i.mx, i.my) : this.hero.face;
   }
@@ -540,6 +464,7 @@ class Core {
   finish(e) {
     this.bullet = e.elite ? 0.5 : 0.34;
     this.punch(1.1);
+    if (e.elite) this.closeT = 0.55;
     this.post.kick = 0.7;
     this.shake(0.4);
     this.buzz(18);
@@ -577,9 +502,11 @@ class Core {
       w = this.world,
       L = w.lay;
     if (this.bossDead) return this.atShip ? null : { x: w.shipAt[0], z: w.shipAt[2] };
-    if (this.boss || this.foes.some((e) => !e.dead && e.st !== 'idle')) return null;
+    if (this.fighting()) return null;
     let here = w.platformAt(p.x, p.z);
-    let goal = L.P.findIndex((q, i) => i && q.kind !== 'vault' && !q.boss && !this.cleared[i] && this.foes.some((e) => e.plat === i));
+    let goal = L.P.findIndex(
+      (q, i) => i && q.kind !== 'vault' && !q.boss && !this.cleared[i] && (this.pending(i) || this.foes.some((e) => e.plat === i)),
+    );
     if (goal < 0) goal = this.bossAt;
     if (here < 0) {
       let b = 1e9;
@@ -641,6 +568,14 @@ class Core {
       this.bullet -= real;
       dt *= 0.28;
     }
+    let pdt = dt;
+    if (this.focus > 0) {
+      // a perfect dodge: the world wades, you do not
+      this.focus -= real;
+      const k = Math.min(1, this.focus / 0.16);
+      dt *= lerp(1, 0.2, k);
+      pdt *= lerp(1, 0.72, k);
+    }
     this.time += dt;
     this.rt = (this.rt || 0) + real;
     this.stT = (this.stT || 0) + real;
@@ -655,9 +590,10 @@ class Core {
         this.ui.cine(false);
       }
     }
-    this.updatePlayer(dt);
+    this.updatePlayer(pdt);
+    this.updateEncounter(dt);
     this.updateFoes(dt);
-    if (!this.boss) setMood(this.foes.some((e) => !e.dead && e.st !== 'idle') ? 1 : 0);
+    if (!this.boss) setMood(this.fighting() ? 1 : 0);
     {
       const f = this.p.hp / this.st.life,
         low = f < 0.32 && !this.p.dead;
@@ -697,13 +633,36 @@ class Core {
       }
       this.kickX = damp(this.kickX || 0, 0, 11, real);
       this.kickZ = damp(this.kickZ || 0, 0, 11, real);
-      this.calm = damp(this.calm ?? 1, this.boss || this.foes.some((e) => !e.dead && e.st !== 'idle') ? 1 : 0.86, 1.6, real);
+      this.calm = damp(this.calm ?? 1, this.fighting() ? 1 : 0.86, 1.6, real);
     }
     const port = clamp(1.2 - this.cam.aspect, 0, 0.7),
       k = 1 - Math.exp(-7 * real),
       lz = port * 2.6 + (this.boss ? -1.2 : 0);
-    this.look.x += (p.x + this.in.mx * 1 - this.look.x) * k;
-    this.look.z += (p.z + this.in.my * 1 + lz - this.look.z) * k;
+    // look a little ahead of your feet, and a little towards the crowd
+    let cx = 0,
+      cz = 0,
+      n = 0;
+    for (const e of this.foes) {
+      if (!this.active(e) || !e.m.root.visible) continue;
+      const dx = e.x - p.x,
+        dz = e.z - p.z,
+        d = dx * dx + dz * dz;
+      if (d > 196) continue;
+      cx += dx;
+      cz += dz;
+      n++;
+    }
+    if (n) {
+      cx = clamp((cx / n) * 0.22, -1.5, 1.5);
+      cz = clamp((cz / n) * 0.22, -1.8, 1.8);
+    }
+    this.leadX = damp(this.leadX || 0, p.mx * 0.2 + cx, 2.2, real);
+    this.leadZ = damp(this.leadZ || 0, p.mz * 0.2 + cz, 2.2, real);
+    this.crowd = damp(this.crowd || 0, this.boss ? 0 : clamp((n - 4) * 0.011, 0, 0.17), 0.9, real);
+    this.close = damp(this.close || 0, this.closeT > 0 ? 0.24 : 0, this.closeT > 0 ? 11 : 3.2, real);
+    this.closeT = (this.closeT || 0) - real;
+    this.look.x += (p.x + this.leadX - this.look.x) * k;
+    this.look.z += (p.z + this.leadZ + lz - this.look.z) * k;
   }
   view() {
     const c = this.cam,
@@ -731,7 +690,7 @@ class Core {
         sx = (Math.sin(T1 * 1.1) + Math.sin(T1 * 2.3 + 1)) * 0.5 * q + (this.kickX || 0),
         sy = (Math.sin(T1 * 1.4 + 2) + Math.sin(T1 * 2.7)) * 0.5 * q,
         sz = this.kickZ || 0,
-        D = this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1);
+        D = this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0)) * (1 - (this.close || 0));
       c.position.set(this.look.x + sx, Math.sin(pitch) * D + sy, this.look.z + Math.cos(pitch) * D + sz);
       c.lookAt(this.look.x + sx * 0.75, 0.8, this.look.z + sz * 0.75);
       c.rotateZ(Math.sin(T1 * 0.9) * q * 0.035);
@@ -759,12 +718,13 @@ class Core {
     u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5, this.mode === 'title' ? c.position.z - 14 : this.look.z);
     if (this.p) this.world.push.value.set(this.p.x, 0, this.p.z);
     this.blobs();
+    this.swarm.draw(this.foes);
     this.post.render(this.scene, c, this.time);
   }
   blobs() {
     let i = 0;
     const put = (x, z, r) => {
-      if (i < 70) {
+      if (i < 90) {
         O.position.set(x, 0.045, z);
         O.rotation.set(0, 0, 0);
         O.scale.set(r, 1, r);
@@ -774,7 +734,7 @@ class Core {
     };
     const h = this.hero;
     put(h.root.position.x, h.root.position.z, 0.95 - h.lift * 0.12);
-    for (const e of this.foes) if (e.m.root.visible && !e.dead) put(e.x, e.z, e.r * 1.75);
+    for (const e of this.foes) if (e.m.root.visible && !e.dead && !(e.y < -0.2)) put(e.x, e.z, e.r * (1.75 - Math.min(1, (e.y || 0) * 0.08)));
     this.blob.count = i;
     this.blob.instanceMatrix.needsUpdate = true;
   }
@@ -913,4 +873,4 @@ class Core {
   }
 }
 
-export class Game extends BossFight(Ai(Loot(Combat(Core)))) {}
+export class Game extends Encounters(BossFight(Ai(Loot(Combat(Core))))) {}
