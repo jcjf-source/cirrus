@@ -119,6 +119,39 @@ class Core {
     );
     this.scene.add(this.arrow);
     {
+      // a ring of moonlight under your own feet, to find them by
+      const P = [],
+        C = [],
+        R = [
+          [0, 0.34],
+          [0.72, 0.1],
+          [0.8, 0.1],
+          [0.84, 0.95],
+          [0.92, 0.95],
+          [0.98, 0],
+        ];
+      for (let i = 0; i < 40; i++)
+        for (let j = 1; j < R.length; j++)
+          for (const [k, n] of [
+            [j - 1, 0],
+            [j, 0],
+            [j, 1],
+            [j - 1, 0],
+            [j, 1],
+            [j - 1, 1],
+          ]) {
+            const a = ((i + n) / 40) * TAU;
+            P.push(Math.sin(a) * R[k][0], 0, Math.cos(a) * R[k][0]);
+            C.push(0.9, 0.84, 1, R[k][1]);
+          }
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+      g.setAttribute('color', new T.Float32BufferAttribute(C, 4));
+      this.underRing = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+      this.underRing.visible = false;
+      this.scene.add(this.underRing);
+    }
+    {
       const c = document.createElement('canvas');
       c.width = c.height = 64;
       const x = c.getContext('2d'),
@@ -859,6 +892,8 @@ class Core {
     const p = this.p,
       g = this.guide();
     this.arrow.visible = !!g && !p.dead;
+    this.underRing.visible = !p.dead && !this.cine;
+    this.underRing.position.set(p.x, 0.07, p.z);
     if (g) {
       const a = (this.wayTo = this.around(g, dt)),
         r = 1.9 + Math.sin(this.time * 5) * 0.12;
@@ -905,7 +940,7 @@ class Core {
     }
     this.leadX = damp(this.leadX || 0, p.mx * 0.2 + cx, 2.2, real);
     this.leadZ = damp(this.leadZ || 0, p.mz * 0.2 + cz, 2.2, real);
-    this.crowd = damp(this.crowd || 0, this.boss ? 0 : clamp((n - 4) * 0.011, 0, 0.17) + clamp((n - 24) * 0.003, 0, 0.17), 0.9, real);
+    this.crowd = damp(this.crowd || 0, b ? clamp((Math.hypot((b.x - p.x) * (0.6 + port), b.z - p.z) - 7) * 0.03 * Math.max(port, 0.5), 0, 0.2) + (b.m.tall || 0) * port * 0.06 : clamp((n - 4) * 0.011, 0, 0.17) + clamp((n - 24) * 0.003, 0, 0.17), 0.9, real);
     this.close = damp(this.close || 0, this.closeT > 0 ? 0.24 : 0, this.closeT > 0 ? 11 : 3.2, real);
     this.closeT = (this.closeT || 0) - real;
     this.look.x += (p.x + this.leadX - this.look.x) * k;
@@ -915,7 +950,7 @@ class Core {
     const c = this.cam,
       asp = c.aspect;
     if (this.mode === 'title') {
-      // the gladiator near, the airship whole behind him; tall screens look up to leave the logo its sky
+      // the gladiator near, the airship behind; tall screens look up to leave the logo its sky
       const t = this.time * 0.3,
         s = this.world.shipAt,
         x = s[0] - 13.7,
@@ -923,10 +958,11 @@ class Core {
         tall = clamp((1.2 - asp) / 0.6, 0, 1);
       this.settle ??= matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
       const q = this.settle * Math.exp(-this.time * 0.85);
-      c.fov = clamp((Math.atan((0.36 + (1 - tall) * 0.1) / asp) * 360) / Math.PI, 44, 76);
+      c.fov = clamp((Math.atan((0.38 + (1 - tall) * 0.08) / asp) * 360) / Math.PI, 44, 79);
       c.updateProjectionMatrix();
-      c.position.set(x + Math.sin(t) * 0.9 - q * 3, 1.9 + Math.sin(t * 0.7) * 0.15 + q * 2, z + 18.5 + q * 5);
-      c.lookAt(x + lerp(8, 12.4, tall), lerp(5, 7.7, tall) + q * 6, z);
+      // tall screens step up close behind the gladiator's shoulder
+      c.position.set(x + tall * 1.7 + Math.sin(t) * lerp(0.9, 0.35, tall) - q * 3, 1.9 + Math.sin(t * 0.7) * 0.15 + q * 2, z + lerp(18.5, 14.6, tall) + q * 5);
+      c.lookAt(x + lerp(8, 11.9, tall), lerp(5, 6.35, tall) + q * 6, z);
       this.sun.position.set(s[0] - 4 + this.sunAt[0], this.sunAt[1], s[2] + this.sunAt[2]);
       this.sun.target.position.set(s[0] - 4, 0, s[2]);
     } else {
@@ -958,7 +994,7 @@ class Core {
         this._t.set(fx, 0.8, fz).lerp(this._d.set(a[3], a[4], a[5]), w);
         c.up.set(0, 1, 0);
         c.lookAt(this._t);
-        c.fov = lerp(c.fov, c.aspect < 1 ? 64 : 40, w);
+        c.fov = lerp(c.fov, c.aspect < 1 ? 64 : 47, w);
         c.updateProjectionMatrix();
       }
       this.sun.position.set(this.look.x + this.sunAt[0], this.sunAt[1], this.look.z - 2 + this.sunAt[2]);
@@ -967,6 +1003,8 @@ class Core {
     this.sun.target.updateMatrixWorld();
     const u = this.world.petal;
     u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5, this.mode === 'title' ? c.position.z - 14 : this.look.z);
+    this.hero.halo.visible = this.mode === 'play' && !this.cine;
+    this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = !this.cine;
     if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift, this.p.z); // nothing is seen through in a film
     this.blobs();
     this.swarm.draw(this.foes);
@@ -1197,7 +1235,7 @@ class Core {
       q.spin = q.lift = q.tumble = 0;
       for (let i = 0; i < 50; i++) q.update(0.03, 1.2 + i * 0.01, 0);
       S.add(q.root, k);
-      q.sil.visible = false;
+      q.sil.visible = q.halo.visible = false;
       cam.position.set(0, 1.55, 6.4);
       cam.lookAt(-0.12, 1.32, 0);
       if (w > h) {

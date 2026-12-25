@@ -284,7 +284,7 @@ export const Ai = (Base) =>
           e.cue = cue;
           u.uFlashC.value.set(cue ? DANGER : 0xffffff);
         }
-        u.uFlash.value = Math.max(e.flash * 0.75, cue ? 0.55 : e.broke > 0 ? 0.2 + 0.15 * Math.sin(this.time * 14) : 0);
+        u.uFlash.value = Math.max(e.flash * (e.kind === 'boss' ? 0.3 : 0.6), cue ? 0.55 : e.broke > 0 ? 0.2 + 0.15 * Math.sin(this.time * 14) : 0);
         const blessed = e.emp > 0;
         if (blessed !== !!e.wasBlessed) {
           e.wasBlessed = blessed;

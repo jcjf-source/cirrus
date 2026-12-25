@@ -84,7 +84,7 @@ export const Combat = (Base) =>
           );
         }
         this.shake(crit ? 0.3 : 0.14);
-        if (crit) this.post.kick = Math.max(this.post.kick, 0.5);
+        if (crit) this.post.kick = Math.max(this.post.kick, big ? 0.4 : 0.25);
         if (s.loh) this.heal(s.loh, 1);
         if (p.roar > 0 && this.s.mods.roar === 'blood') this.heal(d * 0.06 + 2, 1);
       }
@@ -374,7 +374,7 @@ export const Combat = (Base) =>
       p.hp -= d;
       this.num({ x: p.x, z: p.z }, '-' + d, 'hurt');
       this.hero.mat.userData.u.uFlashC.value.set(DANGER);
-      this.hero.mat.userData.u.uFlash.value = 0.8;
+      this.hero.mat.userData.u.uFlash.value = 0.6;
       p.inv = Math.max(p.inv, 0.28);
       if (src && src.x !== undefined) {
         const dx = p.x - src.x,
