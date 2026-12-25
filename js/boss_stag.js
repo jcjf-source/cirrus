@@ -1757,3 +1757,15 @@ function fawn(g, x, z, s) {
       g.fx.mote(x + sin(away) * r, 0.7 + air, z + cos(away) * r, { c: pick([0xffe2b0, 0xffffff]), vy: 0.8, s: 0.28, l: 0.7 });
   });
 }
+
+// what turns up in the middle of the fight: the two-shaped flowers, and the dark rim round fruit
+let early;
+export function stagWarm() {
+  if (!early) {
+    const a = new Twos('bud', 'open', 1),
+      rim = new T.InstancedMesh(SEED, new T.MeshBasicMaterial({ side: T.BackSide }), 1);
+    a.castShadow = true;
+    early = [a, new Twos('reach', 'tuck', 1, { glow: 1.15 }), rim];
+  }
+  return early;
+}

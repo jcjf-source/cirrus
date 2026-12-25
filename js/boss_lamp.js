@@ -1737,3 +1737,17 @@ export function lampDie(g, e) {
 }
 // for the workshop: play one move now
 export const force = (g, e, name) => MOVES[name](g, e, tools(g, e));
+
+// your shadow, before it stands up: his own bones in one flat colour
+let early;
+export function lampWarm(g) {
+  if (early) return early;
+  let src = null;
+  g.hero.root.traverse((o) => {
+    if (!src && o.isSkinnedMesh && o.castShadow) src = o;
+  });
+  const m = new T.SkinnedMesh(src.geometry, new T.MeshBasicMaterial());
+  m.bindMode = T.DetachedBindMode;
+  m.bind(src.skeleton, new T.Matrix4());
+  return (early = [m]);
+}
