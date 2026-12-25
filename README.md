@@ -52,6 +52,8 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |
 | `js/score.js` | The music: tunes, chords, drum patterns, and how they follow the fight |
 | `js/bake.js`, `js/synth.js` | Rendering the instruments and impacts in a worker; mixing, echo and limiter |
+| `js/icons.js` | Painted SVG art: skills, items by slot and base, omens, islands, the logo |
+| `js/audio.js` | Synthesised sound, and music that follows the fight |
 | `js/gfx.js` | Shared rendering helpers |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs` |

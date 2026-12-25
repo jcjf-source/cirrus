@@ -19,58 +19,75 @@
 
     <div id="hud" hidden>
       <div id="vitals">
-        <button id="lvl" aria-label="Open talents">1</button>
+        <button id="lvl" data-open="stars" aria-label="Level and star chart">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <circle cx="30" cy="30" r="26" />
+            <circle class="v" cx="30" cy="30" r="26" pathLength="100" />
+          </svg>
+          <b>1</b><em></em>
+        </button>
         <div id="bars">
-          <div class="bar hp"><i class="lag"></i><i class="v"></i><b></b></div>
-          <div class="bar um"><i class="v"></i></div>
-          <div class="bar xp"><i class="v"></i></div>
+          <div class="bar hp">
+            <div><i class="lag"></i><i class="v"></i></div>
+            <b></b>
+          </div>
+          <div class="bar um">
+            <div><i class="v"></i></div>
+          </div>
         </div>
       </div>
       <nav id="tabs">
-        <button data-open="gear" aria-label="Gear"></button><button data-open="stars" aria-label="Talents"></button
-        ><button data-open="arts" aria-label="Skills"></button><button data-open="menu" aria-label="Menu"></button>
+        <button data-open="gear" aria-label="Gear"></button><button data-open="arts" aria-label="Skills"></button
+        ><button data-open="menu" aria-label="Menu"></button>
       </nav>
       <div id="boss" hidden>
         <span></span>
-        <div class="bar"><i class="lag"></i><i class="v"></i></div>
+        <div class="bar">
+          <div><i class="lag"></i><i class="v"></i></div>
+        </div>
+        <em></em>
       </div>
+      <div id="got"></div>
+      <div id="streak"><b>0</b><span>put out</span></div>
       <div id="stick" hidden><i></i></div>
       <div id="skills"></div>
-      <button id="sail" hidden>Board the airship</button>
-      <div id="got"></div>
+      <button id="sail" class="main" hidden>Board the airship</button>
     </div>
-    <div id="banner">
+    <div id="banner" role="status">
       <h2></h2>
       <p></p>
     </div>
-    <div id="say"></div>
-    <div id="toast"></div>
+    <div id="say" role="status"></div>
+    <div id="toast" role="status"></div>
 
     <section id="title">
       <div class="top">
-        <h1>Cirrus</h1>
-        <p>The light was never kind. You are what lives in its shadow, and you have brought a very large sword.</p>
+        <h1 id="logo" aria-label="Cirrus"></h1>
+        <p>The light was never kind. You live in its shadow, and you have brought a very large sword.</p>
       </div>
       <div class="go">
         <p id="load">Raising the islands</p>
-        <button id="play" hidden>Set sail</button><button id="again" class="quiet" hidden>Start over</button>
+        <button id="play" class="main" hidden>Set sail</button><button id="again" class="quiet" hidden>Start over</button>
       </div>
     </section>
     <section id="dead" hidden>
+      <i class="orb"></i>
       <h2>The light found you</h2>
       <p>Shadows do not stay down.</p>
-      <button id="rise">Rise again</button>
+      <button id="rise" class="main">Rise again</button>
     </section>
-    <section id="panel" hidden>
+    <section id="panel" role="dialog" aria-labelledby="pname" hidden>
       <header>
-        <div id="ptabs"></div>
-        <button id="close" aria-label="Close">Close</button>
+        <h2 id="pname"></h2>
+        <div id="purse" aria-label="Dusk shards"></div>
+        <button id="close" aria-label="Close"></button>
       </header>
       <div id="pbody"></div>
+      <nav id="ptabs"></nav>
     </section>
-    <section id="voyage" hidden>
+    <section id="voyage" role="dialog" aria-label="Choose an island" hidden>
       <h2>Where to next?</h2>
-      <p>Every island is stronger than the last. Harder skies hide better loot.</p>
+      <p></p>
       <div id="isles"></div>
       <button id="stay" class="quiet">Not yet</button>
     </section>

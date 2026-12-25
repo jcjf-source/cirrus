@@ -14,6 +14,7 @@ ui = new UI(game, input);
 game.stats();
 game.build();
 game.warm();
+document.body.classList.add('up');
 game.hero.face = 0.9;
 {
   const s = game.world.shipAt;
@@ -23,7 +24,7 @@ const saved = game.s.kills > 0;
 $('#load').hidden = true;
 $('#play').hidden = false;
 if (saved) {
-  $('#play').textContent = `Continue at level ${game.s.lvl}`;
+  $('#play').innerHTML = `Continue <small>Level ${game.s.lvl}, ${game.s.isle || 'the first island'}</small>`;
   $('#again').hidden = false;
 }
 const play = () => {
@@ -33,7 +34,13 @@ const play = () => {
   game.begin();
 };
 $('#play').onclick = play;
-$('#again').onclick = () => {
+$('#again').onclick = (e) => {
+  // a save is worth a second tap
+  if (!e.target.dataset.sure) {
+    e.target.dataset.sure = 1;
+    e.target.textContent = 'Tap again to erase your progress';
+    return;
+  }
   game.wipe();
   play();
 };
@@ -45,10 +52,12 @@ function frame(now) {
   last = now;
   ui.pointer();
   game.step(Math.max(0, Math.min(0.034, ms / 1000)));
-  game.view();
+  // nothing shows behind a full menu, so let the phone cool down
+  const covered = ui.covered;
+  if (!covered) game.view();
   ui.draw();
   ui.hud();
-  if (ms < 250) game.tune(ms);
+  if (ms < 250 && !covered) game.tune(ms);
 }
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => {

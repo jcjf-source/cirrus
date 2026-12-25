@@ -412,7 +412,15 @@ class Core {
     for (const e of [...this.foes]) if (!e.dead && Math.hypot(e.x - x, e.z - z) < r + e.r) f(e);
   }
   num(e, txt, kind) {
-    this.nums.push({ x: e.x + rand(-0.4, 0.4), y: (e.m ? Math.min(e.m.h, 3.4) : 2) + 0.2, z: e.z, txt, kind, t: 0 });
+    // rapid ticks on one target add up in a single number
+    if (typeof txt === 'number')
+      for (const n of this.nums)
+        if (n.e === e && n.kind === kind && n.t < 0.3 && this.rt - n.at < (kind === 'crit' ? 0.12 : 0.7)) {
+          n.txt += txt;
+          n.t = Math.min(n.t, 0.05);
+          return;
+        }
+    this.nums.push({ x: e.x + rand(-0.4, 0.4), y: (e.m ? Math.min(e.m.h, 3.4) : 2) + 0.2, z: e.z, txt, kind, t: 0, e, at: this.rt });
     if (this.nums.length > 60) this.nums.shift();
   }
   // awake and dangerous, as opposed to grazing or walking in procession
@@ -683,13 +691,15 @@ class Core {
     if (this.mode === 'title') {
       const t = this.time * 0.045,
         s = this.world.shipAt;
+      this.settle ??= matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
       const tall = asp < 0.9,
-        R = tall ? 25 : 19;
+        q = this.settle * Math.exp(-this.time * 0.85),
+        R = (tall ? 25 : 19) + q * 9;
       c.fov = tall ? 50 : 40;
       c.updateProjectionMatrix();
       c.position.set(s[0] - 6 + Math.sin(-0.62 + Math.sin(t) * 0.22) * R, 3.6, s[2] + Math.cos(-0.62 + Math.sin(t) * 0.22) * R);
-      c.lookAt(s[0] - 4.2, tall ? 5.6 : 4.6, s[2] - 1);
       this.sun.position.set(s[0] - 4 + this.sunAt[0], this.sunAt[1], s[2] + this.sunAt[2]);
+      c.lookAt(s[0] - 4.2, (tall ? 5.6 : 4.6) + q * 9, s[2] - 1);
       this.sun.target.position.set(s[0] - 4, 0, s[2]);
     } else {
       const port = clamp(1.2 - asp, 0, 0.7),
@@ -794,7 +804,7 @@ class Core {
     this.resize();
   }
   studio(w, h, place) {
-    // draws a small set on a plain ground and hands back a picture of it
+    // draws a small set and hands back a cut-out of it, smoothed over four passes
     const r = this.r,
       S = (this.set ??= (() => {
         const s = new T.Scene(),
@@ -811,23 +821,49 @@ class Core {
       W = Math.round(w * dpr),
       H = Math.round(h * dpr),
       cam = new T.PerspectiveCamera(30, w / h, 0.1, 100);
-    S.background = new T.Color(0x1c1238);
     const back = place(S, cam),
-      sh = r.shadowMap.enabled;
+      u = this.hero.mat.userData.u,
+      was = u.uFlash.value;
+    u.uFlash.value = 0; // or a portrait taken after a blow comes out red
     r.shadowMap.autoUpdate = false;
     r.setRenderTarget(null);
     r.setViewport(0, 0, W / this.pr, H / this.pr);
     r.setScissor(0, 0, W / this.pr, H / this.pr);
     r.setScissorTest(true);
-    r.render(S, cam);
+    // once over black and once over white: the difference is how solid each pixel is
+    const pics = [0, 0xffffff].map((ground) => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      S.background = new T.Color(ground);
+      [
+        [-0.25, -0.1],
+        [0.1, -0.25],
+        [0.25, 0.1],
+        [-0.1, 0.25],
+      ].forEach(([dx, dy], i) => {
+        cam.setViewOffset(W, H, dx * 1.6, dy * 1.6, W, H);
+        r.render(S, cam);
+        x.globalAlpha = 1 / (i + 1);
+        x.drawImage(r.domElement, 0, r.domElement.height - H, W, H, 0, 0, W, H);
+      });
+      return { c, x, im: x.getImageData(0, 0, W, H) };
+    });
     r.setScissorTest(false);
     r.setViewport(0, 0, innerWidth, innerHeight);
     r.shadowMap.autoUpdate = true;
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    c.getContext('2d').drawImage(r.domElement, 0, r.domElement.height - H, W, H, 0, 0, W, H);
+    const [{ c, x, im }, white] = pics,
+      a = im.data,
+      b = white.im.data;
+    for (let i = 0; i < a.length; i += 4) {
+      const k = 255 - Math.min(255, Math.max(0, b[i + 1] - a[i + 1]));
+      if (k > 0) for (let j = 0; j < 3; j++) a[i + j] = Math.min(255, (a[i + j] * 255) / k);
+      a[i + 3] = k;
+    }
+    x.putImageData(im, 0, 0);
     back();
+    u.uFlash.value = was;
     return c;
   }
   heroShot(w, h) {
@@ -867,7 +903,7 @@ class Core {
   swordShot(it) {
     const key = it.base + '_' + it.rarity,
       C = (this.thumbs ??= {});
-    return (C[key] ??= this.studio(96, 96, (S, cam) => {
+    return (C[key] ??= this.studio(128, 128, (S, cam) => {
       const g = swordGeo(it.base, it.rarity),
         o = new T.Group();
       o.add(new T.Mesh(g.s, this.hero.mat), new T.Mesh(g.g, glowMat(1.2)));
