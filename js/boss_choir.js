@@ -77,7 +77,7 @@ function bodyMat() {
 }
 
 const TINT = [
-  [0.55, 1.3, 1.1],
+  [0.6, 1.6, 1.3],
   [1.08, 0.7, 0.66],
   [1.15, 0.95, 0.46],
 ];
@@ -1577,14 +1577,14 @@ const MOVES = {
       w = 2.5,
       n = 9,
       T0 = 2 * b,
-      S = [[0, -11], [5.8, -8.6], [-5.8, -8.6]]; // prettier-ignore
+      S = [[0, -8.6], [5.6, -6.6], [-5.6, -6.6]]; // prettier-ignore
     e.fix = true;
     e.face = 0;
     pose('hush');
     sfx('choir');
     if (!e.canon) g.ui.say('From the top. One after another, please.');
     e.canon = 1;
-    glide(g, e, c, B.x, B.z - 11, 1.1);
+    glide(g, e, c, B.x, B.z - 8.6, 1.1);
     const F = S.map(([x, z], i) => ({ form: 'voice', i, x: B.x + x, y: 0, z: B.z + z, yaw: 0, fire: 0, len: 20 })),
       stand = (i, o) => (M.station[i] = { x: B.x + S[i][0], y: 3 + (i ? 0 : 0.5), z: B.z + S[i][1], pitch: -0.4, yaw: F[i].yaw, jaw: 0, k: 6, ...o });
     M.flock.form(F, { k: 70, wob: 0.6, spread: 0.6 });
@@ -1622,7 +1622,7 @@ const MOVES = {
             g.fx.add(core, 0.3, (u) => {
               core.position.set(f.x, 1.1, f.z);
               core.rotation.y = a;
-              core.scale.set(1.1 * (1 - u * u), 0.8 * (1 - u * u), len);
+              core.scale.set(0.75 * (1 - u * u), 0.6 * (1 - u * u), len);
             }),
           );
           g.fx.ring(f.x, f.z, 3, VOICES[i], 0.4);
@@ -1895,7 +1895,7 @@ function die(g, e) {
 export const choir = {
   name: 'Evensong, the Voice of All',
   title: 'the Voice of All',
-  hp: 5200,
+  hp: 5600,
   spd: 3,
   r: 1.7,
   dmg: 24,
