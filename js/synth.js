@@ -59,13 +59,22 @@ const gain = (v, to) => {
 };
 // near and far are the same place at two distances: far sends more of itself into the sky
 export class Group {
-  constructor(v, near = 0.16, far = 0.5, out = musOut) {
+  constructor(v, near = 0.16, far = 0.5, out = musOut, thin = 0) {
     this.v = v;
     this.out = gain(v, out);
     this.wet = gain(v, hall);
-    this.near = gain(1, this.out);
+    let dry = this.out;
+    if (thin) {
+      // a phone speaker spends its strength on lows nobody hears; hold them back and the tune stands up
+      dry = ac.createBiquadFilter();
+      dry.type = 'lowshelf';
+      dry.frequency.value = 230;
+      dry.gain.value = -thin;
+      dry.connect(this.out);
+    }
+    this.near = gain(1, dry);
     this.near.connect(gain(near, this.wet));
-    this.far = gain(1, this.out);
+    this.far = gain(1, dry);
     this.far.connect(gain(far, this.wet));
     // instruments sit in fixed seats, so a note does not need a panner of its own
     if (ac.createStereoPanner)
@@ -94,7 +103,7 @@ export class Group {
 export const G = {};
 export function boot(ctx, on) {
   ac = ctx;
-  voices.length = 0;
+  voices.length = band.length = 0;
   if (ctx.startRendering) bakeHere(false);
   // a fast compressor holds the peaks, then a curve that cannot pass 0.97 catches what slips through
   const cp = ac.createDynamicsCompressor(),
@@ -117,7 +126,7 @@ export function boot(ctx, on) {
   trim.connect(sh);
   sh.connect(ac.destination);
 
-  const ir = ac.createBuffer(2, (ac.sampleRate * 2.6) | 0, ac.sampleRate),
+  const ir = ac.createBuffer(2, (ac.sampleRate * 1.8) | 0, ac.sampleRate),
     cv = ac.createConvolver();
   sky(ac.sampleRate).forEach((d, i) => ir.copyToChannel(d, i));
   cv.normalize = false;
@@ -133,11 +142,11 @@ export function boot(ctx, on) {
   veil.Q.value = 0.4;
   veil.connect(duckG);
   musOut = gain(0.64, veil);
-  G.fx = new Group(1, 0.1, 0.42, sfxOut);
+  G.fx = new Group(1, 0.1, 0.42, sfxOut, 3.5);
   G.amb = new Group(1, 0, 0.5);
   G.isle = new Group(1.3);
-  G.fight = new Group(0.8);
-  G.boss = new Group(0.85);
+  G.fight = new Group(0.9, 0.16, 0.5, musOut, 7);
+  G.boss = new Group(0.95, 0.16, 0.5, musOut, 7);
   G.sting = new Group(1, 0.2, 0.6, limiterIn);
   G.fight.out.gain.value = G.fight.wet.gain.value = 0;
 }
@@ -161,7 +170,7 @@ export function dull(hz, hold, back = 0.4) {
 }
 
 /* ---------- voices ---------- */
-function start(b, { t, v, rate = 1, pan = 0, g = G.fx, far, curve, dur, a = 0.004, rel = 0.05, swell = 1, offset = 0 }) {
+function start(b, { t, v, rate = 1, pan = 0, g = G.fx, far, curve, dur, a = 0.004, rel = 0.05, swell = 1, offset = 0 }, list) {
   t = Math.max(0, t);
   const s = ac.createBufferSource(),
     e = ac.createGain(),
@@ -190,8 +199,16 @@ function start(b, { t, v, rate = 1, pan = 0, g = G.fx, far, curve, dur, a = 0.00
   s.start(t, b.loop ? Math.random() * b.a.duration : offset);
   if (dur) s.stop(end);
   s.onended = () => n.disconnect();
-  return { s, e, end };
+  if (!list) return { s, e, end };
+  const x = { s, e, end, t, v, g };
+  list.push(x);
+  return x;
 }
+// fade to nothing from wherever a sound has got to
+const hush = (g, t, tc) => {
+  g.cancelAndHoldAtTime ? g.cancelAndHoldAtTime(t) : g.cancelScheduledValues(t);
+  g.setTargetAtTime(0, t, tc);
+};
 // an effect. Returns a way to cut it short. When the desk is full the least important, oldest sound makes room.
 const NOTHING = () => {};
 export function play(name, o = {}) {
@@ -203,8 +220,7 @@ export function play(name, o = {}) {
   for (let i = 0; i < voices.length; i++) if (voices[i].end > now) voices[free++] = voices[i];
   voices.length = free;
   const cut = (x, tc) => {
-    x.e.gain.cancelScheduledValues(ac.currentTime);
-    x.e.gain.setTargetAtTime(0, ac.currentTime, tc);
+    hush(x.e.gain, ac.currentTime, tc);
     x.s.stop(ac.currentTime + tc * 6);
     x.end = 0;
   };
@@ -221,7 +237,45 @@ export function play(name, o = {}) {
 }
 
 /* ---------- instruments ---------- */
-const BASES = { silk: [50, 62, 74], str: [43, 55, 67], choir: [50, 62, 74], flute: [74, 85], fiddle: [62, 74], bell: [86] },
+// the band has a fixed number of chairs too. When all are taken the quietest player gives way
+const band = [];
+export const SEATS = 44;
+export const _seats = { peak: 0, lost: 0 };
+function room(t, v, g) {
+  const now = ac.currentTime;
+  let n = 0,
+    busy = 0,
+    w = null;
+  for (let i = 0; i < band.length; i++) {
+    const x = band[i];
+    if (x.end <= now || x.end < t - 4) continue;
+    band[n++] = x;
+    if (x.end <= t || x.t > t + 0.05) continue;
+    busy++;
+    if (x.g !== G.sting && x.g !== G.amb && (!w || x.v < w.v)) w = x;
+  }
+  band.length = n;
+  if (busy >= SEATS) {
+    _seats.lost++;
+    if (!w || (g !== G.sting && w.v > v)) return false;
+    hush(w.e.gain, t, 0.02);
+    w.s.stop(t + 0.12);
+    w.end = t;
+  } else _seats.peak = Math.max(_seats.peak, busy + 1);
+  return true;
+}
+const BASES = {
+    silk: [50, 62, 74],
+    str: [43, 55, 67],
+    choir: [50, 62, 74],
+    flute: [74, 85],
+    fiddle: [62, 74],
+    bell: [86],
+    horn: [45, 57, 69],
+    reed: [74, 86],
+    kids: [70, 81],
+    glass: [81],
+  },
   hz = (m) => 440 * 2 ** ((m - 69) / 12);
 // how a note moves in pitch. Plucked strings are pressed after the pluck (nonghyeon); breath and bow slide in, then tremble
 function shape(kind, dur, from, deep) {
@@ -258,6 +312,10 @@ export function note(inst, m, t, dur, v, o = {}) {
     curve = shape(inst === 'silk' ? 'pluck' : 'sung', dur, o.from || 0, o.deep || 0);
     for (let i = 0; i < curve.length; i++) curve[i] *= r;
   }
-  start(b, { t, v, rate: r, dur, ...o, curve });
+  if (room(t, v, o.g)) start(b, { t, v, rate: r, dur, ...o, curve }, band);
 }
-export const drum = (name, t, v, o = {}) => store[name] && v > 0.01 && start(store[name], { t, v, rate: 0.97 + Math.random() * 0.06, ...o });
+export const drum = (name, t, v, o = {}) => {
+  const b = store[name];
+  if (!b || !(v > 0.01) || !room(t, v * 1.6, o.g)) return;
+  return start(b, { t, v, rate: 0.97 + Math.random() * 0.06, ...o }, band);
+};

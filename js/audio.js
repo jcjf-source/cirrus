@@ -1,7 +1,7 @@
 // Sound, as the rest of the game sees it. Everything is synthesised, so there is nothing to download.
 // js/bake.js renders the raw sounds, js/synth.js plays and mixes them, js/score.js is the music; the effects are below.
 import { ac, G, boot as openDesk, prepare, play, note, volume, duck, dull } from './synth.js';
-import { score, seek, setMood, resume, key, isBoss, levelUp, farewell, victory } from './score.js';
+import { score, seek, setMood, resume, key, isBoss, who, beatAt, levelUp, farewell, victory } from './score.js';
 
 export { setMood, score };
 let on = true;
@@ -33,6 +33,9 @@ export function start() {
   };
   run();
 }
+// where in the beat the listener is now: { bpm, phase 0..1, beat in the bar }, or null when nothing can be heard. Reused, so do not keep it.
+// The time sound takes to leave a phone is allowed for
+export const beat = () => (ac && on && ac.state === 'running' ? beatAt(ac.currentTime - (ac.outputLatency || ac.baseLatency || 0)) : null);
 if (typeof document !== 'undefined') {
   prepare();
   // browsers only allow sound after a real touch or key, and phones count the release, not the press
@@ -48,6 +51,9 @@ const r = Math.random,
   semi = (n) => 2 ** (n / 12),
   // a chime in the key of whatever is playing; 0 is D
   chime = (n, v, t = 0, o) => s('bell', v, { t, rate: semi(n + key()), far: true, ...o });
+const TELL = { stag: 'warn_hart', lamp: 'warn_candle', choir: 'warn_choir', duel: 'warn_votary' },
+  VOICE = { stag: 0.72, lamp: 1.18, choir: 1.55, duel: 0.8, dragon: 0.56 },
+  MARKS = [10, 25, 50, 100, 200];
 const FX = {
   /* the sword */
   swing: (k) => s('swing' + ((k % 3) | 0), 0.34, { rate: jit(0.05), p: 2 }),
@@ -120,7 +126,7 @@ const FX = {
   victory,
   ready: () => chime(0, 0.1, 0, { far: false }),
   /* the creatures of light. A tell is stretched so its glint always lands a fifth to a third of a second before the blow */
-  warn: (a) => s(isBoss() ? 'warn_boss' : 'warn_votary', 0.75, { rate: tell(a), p: 4 }),
+  warn: (a) => s(isBoss() ? TELL[who()] || 'warn_boss' : 'warn_votary', 0.75, { rate: tell(a), p: 4 }),
   alert: () => s('voice_wisp', 0.2, { rate: jit(), far: true }),
   shatter: () => s('shat1', 0.6, { rate: jit(0.1), p: 2 }),
   shatter_wisp: () => s('shat0', 0.6, { rate: jit(0.12) }),
@@ -149,10 +155,104 @@ const FX = {
     );
     duck(0.6, 1.2, 0.5);
   },
-  say: () => s(any('voice_boss', 2), 0.42, { rate: semi(key()) * jit(0.03), far: true, p: 5 }),
+  say: () => s(any('voice_boss', 2), 0.42, { rate: (VOICE[isBoss() && who()] || semi(key())) * jit(0.03), far: true, p: 5 }),
+  /* the bosses */
+  hoof: (v) => {
+    s('hoof', 1.1 * v, { rate: 0.86 * jit(), far: true, p: 3 });
+    s('land', 0.25 * v, { rate: 1.3 * jit(), p: 2 });
+  },
+  stampede: () => {
+    duck(0.5, 1.8, 0.6);
+    return s('stampede', 0.95, { rate: jit(0.03), far: true, p: 5 });
+  },
+  lampout: () => {
+    duck(0.35, 0.5, 0.5);
+    s('lampout', 0.7, { rate: jit(0.05), far: true, p: 4 });
+  },
+  lampon: () => s('lampon', 0.6, { rate: jit(0.05), far: true, p: 3 }),
+  wax: (v) => s('wax', 0.75 * v, { rate: jit(0.14), p: 2 }),
+  clang: (v) => {
+    s(any('clang', 2), 1.15 * v, { rate: jit(0.06), far: true, p: 4 });
+    s('crack', 0.35 * v, { rate: jit(0.1) });
+    duck(0.55, 0.06, 0.2);
+  },
+  parry: () => {
+    s('parry', 1.05, { rate: jit(0.03), far: true, p: 5 });
+    chime(12, 0.12, 0.03);
+    duck(0.25, 0.25, 0.35);
+  },
+  sheath: () => s('sheath', 0.7, { far: true, p: 4 }),
+  roar_dragon: () => {
+    duck(0.18, 1.3, 0.5);
+    return s('roar_dragon', 0.46, { rate: jit(0.03), far: true, p: 6 });
+  },
+  breath: () => {
+    duck(0.5, 1.6, 0.6);
+    return s('breath', 0.75, { rate: jit(0.04), far: true, p: 5 });
+  },
+  coil: () => s('coil', 0.6, { rate: jit(0.08), far: true, p: 3 }),
+  // every mouth at once, on the chord of the moment
+  chorus_hit: (v) => {
+    const t = ac.currentTime,
+      k = key();
+    [62, 65, 69, 74, 77].forEach((m, i) =>
+      note(i > 2 ? 'kids' : 'choir', m + k, t, 0.42, 0.34 * v, {
+        g: G.sting,
+        far: true,
+        a: 0.015,
+        rel: 0.16,
+        swell: 0.6,
+        pan: (i - 2) * 0.3,
+        from: 0.6,
+      }),
+    );
+    s('clap', 0.5 * v, { far: true, p: 3 });
+    s('stomp', 0.7 * v, { p: 4 });
+    duck(0.45, 0.15, 0.3);
+  },
+  /* the tide */
+  tide: () => {
+    // a conch, from somewhere under the island
+    const t = ac.currentTime,
+      k = key(),
+      g = G.sting;
+    duck(0.3, 2.2, 0.8);
+    s('daegu', 0.7, { far: true, p: 5 });
+    s('daegu', 0.45, { t: 0.5, rate: 0.95, far: true, p: 5 });
+    [57, 62, 69, 62.12].forEach((m, i) =>
+      note('horn', m + k, t + i * 0.03, 2.5, [0.34, 0.26, 0.3, 0.2][i], {
+        g,
+        far: true,
+        a: 0.5,
+        rel: 0.4,
+        swell: 1.7,
+        from: -3,
+        deep: 0.12,
+        pan: (i - 1.5) * 0.4,
+      }),
+    );
+    note('horn', 74 + k, t + 1.5, 1.3, 0.3, { g, far: true, a: 0.1, rel: 0.4, swell: 1.6, from: -7 });
+  },
+  tide_break: () => {
+    duck(0.3, 0.6, 0.5);
+    s('cascade1', 0.8, { far: true, p: 5 });
+    s('daegu', 0.9, { far: true, p: 5 });
+    [-12, -5, 0, 4, 7, 12].forEach((n, i) => chime(n, 0.14, 0.12 + i * 0.07, { p: 3 }));
+  },
+  // a streak of kills climbs the scale the island is in. a: how many so far
+  streak: (n) => {
+    if (n < 4) return;
+    const q = Math.min(14, Math.floor(4.2 * Math.log2(n / 3)));
+    chime([0, 2, 4, 7, 9][q % 5] + 12 * ((q / 5) | 0) - 12, 0.07 + q * 0.005, 0, { p: 0 });
+    if (!MARKS.includes(n)) return;
+    const j = MARKS.indexOf(n);
+    for (let i = 0; i <= 2 + j; i++) chime([0, 4, 7, 12, 14, 16, 19][i], 0.1 + j * 0.015, 0.05 + i * 0.045, { p: 3 });
+    note('silk', 62 + key(), ac.currentTime, 1.4, 0.3 + j * 0.05, { g: G.sting, from: -2 });
+  },
   /* spoils */
   coin: () => s('coin', 0.3, { rate: semi([0, 2, 4, 7, 9][(r() * 5) | 0] + key()) }),
   loot: (rank) => {
+    rank = Math.max(0, Math.min(3, rank | 0));
     const V = [0.16, 0.19, 0.24, 0.3][rank];
     [[-12], [-12, -5], [-12, -8, -5, 0], [-12, -10, -8, -5, -3, 0, 2, 4, 7, 12]][rank].forEach((n, i) =>
       chime(n, V, i * (rank > 2 ? 0.055 : 0.08), { p: 2 + rank }),
@@ -204,19 +304,71 @@ const GAP = {
     hurt: 0.1,
     boom: 0.07,
     big: 0.12,
+    hoof: 0.05,
+    clang: 0.06,
+    chorus: 0.1,
+    wax: 0.06,
+    stampede: 0.5,
+    breath: 0.3,
+    roar: 0.2,
+    tide: 1,
+    streak: 0.05,
     say: 2,
     ready: 0.1,
   },
   last = {};
-// play an effect by name. a: strength, swing number, rarity or wind-up seconds; p: left to right, -1..1. Returns a way to stop it
+/* ---------- crowds ---------- */
+// the first few of a burst are heard one by one; past that they become a single sound that is made of many
+const crowd = (few, sound, gap) => ({ n: 0, t: -9, next: 0, few, sound, gap }),
+  MANY = {
+    shatter: crowd(3, (n) => s(n > 9 ? 'cascade1' : 'cascade0', Math.min(0.95, 0.36 + n * 0.05), { rate: jit(0.08), far: true, p: 4 }), 0.42),
+    hit: crowd(4, (n) => s('mow', Math.min(0.9, 0.4 + n * 0.04), { rate: jit(0.1), p: 3 }), 0.16),
+  };
+// true when the crowd has taken this one
+function crowded(c, t) {
+  c.n = c.n * Math.exp((c.t - t) * 6) + 1;
+  c.t = t;
+  if (c.n <= c.few) return false;
+  if (t >= c.next) {
+    c.next = t + c.gap;
+    c.sound(c.n);
+  }
+  return true;
+}
+let streak = 0,
+  fell = -9,
+  rung = -9;
+function kill(t) {
+  streak = t - fell < 1.05 ? streak + 1 : 1;
+  fell = t;
+  if (t - rung < 0.085 && !MARKS.includes(streak)) return;
+  rung = t;
+  FX.streak(streak);
+}
+export const _crowd = () => {
+  for (const c of [MANY.shatter, MANY.hit]) Object.assign(c, { n: 0, t: -9, next: 0 });
+  streak = 0;
+};
+const has = (n) => Object.hasOwn(FX, n) && FX[n];
+// play an effect by name. a: strength, swing number, rarity or wind-up seconds; p: left to right, -1..1. Returns a way to stop it.
+// A name nobody has written a sound for is silence, not an error
 export function sfx(n, a = 1, p = 0) {
   if (!ac || !on || ac.state !== 'running') return;
+  n = String(n);
   const t = ac.currentTime,
-    kin = n.split('_')[0];
-  if (t - (last[n] ?? -1) < (GAP[kin] || 0.02)) return;
+    kin = n.split('_')[0],
+    f = has(n) || has(kin);
+  if (!f) return;
+  if (!Number.isFinite(a)) a = 1;
+  pan = Number.isFinite(p) ? Math.max(-1, Math.min(1, p)) : 0;
+  if (kin === 'shatter' && n !== 'shatter') {
+    kill(t);
+    if (n !== 'shatter_elite' && crowded(MANY.shatter, t)) return;
+  }
+  if (n === 'hit' && crowded(MANY.hit, t)) return;
+  if (t - (last[n] ?? -1) < (GAP[n] || GAP[kin] || 0.02)) return;
   last[n] = t;
-  pan = p;
-  return (FX[n] || FX[kin])?.(a);
+  return f(a);
 }
 // a footfall. kind: 'grass', 'stone' or 'wood'; v: how hard, 0..1
 export function step(kind = 'grass', v = 1, p = 0) {
@@ -231,3 +383,4 @@ export const _test = (n, t, a = 1) => {
   FX[n](a);
 };
 export const _seek = seek;
+export { _seats } from './synth.js';

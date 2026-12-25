@@ -237,6 +237,33 @@ const fiddle = (m) =>
     shape: (n, f) => n ** -0.55 * (0.25 + bump(f, 720, 260) + 1.15 * bump(f, 1500, 380) + 0.7 * bump(f, 2900, 600) + 0.2 * bump(f, 4600, 900)),
     hush: (f) => 0.0045 * bump(f, 2600, 1700),
   });
+// a natural horn: round at the bottom, a brazen edge on top
+const horn = (m) =>
+  choirOf(m, {
+    ch: 1,
+    cents: 4,
+    shape: (n, f) => n ** -0.3 * (0.35 * bump(f, 330, 180) + 1.1 * bump(f, 720, 380) + 0.75 * bump(f, 1350, 520) + 0.24 * bump(f, 2700, 900)),
+    hush: (f) => 0.002 * bump(f, 1500, 1200),
+  });
+// the shawm of the royal procession: all edge, and glad of it
+const reed = (m) =>
+  choirOf(m, {
+    ch: 1,
+    cents: 3,
+    shape: (n, f) =>
+      n ** -0.2 * (n % 2 ? 1 : 0.8) * (0.3 + 1.1 * bump(f, 1250, 420) + 0.7 * bump(f, 2900, 700) + 0.16 * bump(f, 4700, 900)) * Math.exp(-f / 9000),
+    hush: (f) => 0.003 * bump(f, 3000, 1800),
+  });
+// children, a good many of them
+const kids = (m) =>
+  choirOf(m, {
+    cents: 30,
+    shape: (n, f) => n ** -0.3 * (1.2 * bump(f, 930, 260) + 0.7 * bump(f, 1500, 280) + 0.24 * bump(f, 3500, 480) + (n === 1 ? 0.75 : 0.03)),
+    hush: (f) => 0.005 * bump(f, 3400, 1500),
+  });
+// a wet finger on the rim of a glass
+const glass = (m) =>
+  choirOf(m, { ch: 1, cents: 1.4, shape: (n) => [0, 1, 0.1, 0.16, 0.03, 0.05][n] || 0, hush: (f) => 0.0025 * bump(f, hz(m) * 1.5, 500) });
 // a silk string: noise going round a loop, plucked near the bridge, with the knock of the wooden body
 function silk(m) {
   const d = make(2.6),
@@ -925,7 +952,226 @@ const R = {
       [0.38, 0.42, 2500, 1900],
     ]),
   ),
+  // the bosses' instruments
+  horn57: () => horn(57),
+  kids70: () => kids(70),
+  kids81: () => kids(81),
+  horn69: () => horn(69),
+  horn45: () => horn(45),
+  reed74: () => reed(74),
+  reed86: () => reed(86),
+  glass81: () => glass(81),
+  tick: one(0.12, (d) => {
+    ring(d, 2350, [
+      [1, 1, 0.07],
+      [1.51, 0.7, 0.05],
+      [2.2, 0.3, 0.03],
+    ]);
+    air(d, { f: 5200, to: 3800, len: 0.01, v: 0.7 });
+  }),
+  tock: one(0.2, (d) => {
+    ring(d, 840, [
+      [1, 1, 0.13],
+      [1.62, 0.5, 0.08],
+      [2.9, 0.4, 0.04],
+    ]);
+    air(d, { f: 2600, to: 1500, len: 0.015, v: 0.7 });
+  }),
+  // a few hundred small hands
+  clap: wide(0.36, (d) => {
+    for (let i = 0; i < 15; i++) air(d, { t: 0.034 * rnd() ** 1.5, f: rr(1100, 2100), to: rr(900, 1500), len: rr(0.05, 0.13), v: rr(0.4, 1), q: 2 });
+    air(d, { t: 0.02, f: 1700, to: 1000, len: 0.3, v: 0.3, q: 1 });
+  }),
+  // and as many feet
+  stomp: wide(
+    0.5,
+    (d) => {
+      for (let i = 0; i < 6; i++) drop(d, { t: 0.022 * rnd(), f: rr(260, 380), to: rr(95, 130), len: 0.24, v: 0.4, drive: 2 });
+      air(d, { f: 1500, to: 420, len: 0.16, v: 1.5, q: 0.8 });
+      ring(d, 392, SKIN, { v: 0.25 });
+    },
+    { drive: 1.6, thin: 0.6 },
+  ),
+  // the great drum, taller than whoever strikes it
+  daegu: wide(
+    1.8,
+    (d) => {
+      drop(d, { f: 190, to: 68, len: 1.1, v: 1, drive: 3.6, k: 16 });
+      drop(d, { f: 520, to: 230, len: 0.4, v: 0.7, drive: 2 });
+      ring(
+        d,
+        147,
+        SKIN.map(([r, a, s]) => [r, a, s * 2.4]),
+        { v: 0.8 },
+      );
+      air(d, { f: 2100, to: 500, len: 0.16, v: 1.5, q: 0.6 });
+      air(d, { f: 700, to: 260, len: 0.7, v: 0.8, q: 0.8 });
+    },
+    { drive: 2, thin: 0.85 },
+  ),
+  hoof: one(
+    0.34,
+    (d) => {
+      drop(d, { f: 520, to: 190, len: 0.17, v: 0.9, drive: 2 });
+      air(d, { f: 1700, to: 620, len: 0.11, v: 1.7, q: 0.8 });
+      ring(
+        d,
+        690,
+        [
+          [1, 0.6, 0.07],
+          [1.7, 0.4, 0.05],
+        ],
+        { t: 0.004 },
+      );
+      air(d, { t: 0.05, f: 2200, to: 1200, len: 0.16, v: 0.22, q: 1 });
+    },
+    { drive: 1.5, thin: 0.6 },
+  ),
+  // the crowd's effects: one sound that is many
+  cascade0: wide(1.3, shatter(54, 1, 1200, 3900, 0.7), { drive: 1.4 }),
+  cascade1: wide(1.6, shatter(70, 1.25, 900, 3500, 0.9), { drive: 1.5 }),
+  mow: wide(
+    0.6,
+    (d) => {
+      for (let i = 0; i < 9; i++) {
+        const t = 0.2 * (i / 9) ** 1.2 + rnd() * 0.012,
+          v = 1 - i * 0.07;
+        drop(d, { t, f: rr(260, 420), to: 110, len: 0.12, v: 0.5 * v, drive: 1.6 });
+        air(d, { t, f: rr(1200, 3000), to: rr(500, 1100), len: rr(0.05, 0.14), v: 1.1 * v, q: 0.8 });
+        chip(d, t, 0.22);
+      }
+    },
+    { drive: 2, thin: 0.5 },
+  ),
+  // the bosses' effects
+  stampede: wide(
+    2.8,
+    (d) => {
+      for (let t = 0; t < 2.5; t += rr(0.035, 0.075)) {
+        const v = Math.sin((Math.PI * (t + 0.25)) / 2.9) ** 1.5 * rr(0.5, 1);
+        drop(d, { t, f: rr(280, 440), to: rr(95, 140), len: 0.15, v: 0.7 * v, drive: 1.8 });
+        air(d, { t, f: rr(900, 2000), to: 480, len: rr(0.05, 0.11), v: 1.1 * v, q: 0.9 });
+      }
+      air(d, { f: 420, to: 700, len: 2.7, v: 0.35, q: 0.7, peak: 0.5 });
+    },
+    { drive: 1.8, thin: 0.62 },
+  ),
+  // a flame pinched between two fingers, and what it was keeping away
+  lampout: wide(1.3, (d) => {
+    air(d, { f: 5200, to: 700, len: 0.34, v: 1.1, q: 0.8 });
+    drop(d, { f: 1480, to: 410, len: 0.5, v: 0.5, k: 4 });
+    ring(d, 1244, BELL, { v: 0.28 });
+    throat(d, {
+      t: 0.12,
+      len: 1.1,
+      pitch: (x) => 156 - 40 * x,
+      forms: [
+        [400, 1, 3, 260],
+        [950, 0.6, 5, 600],
+      ],
+      breath: 0.5,
+      v: 0.6,
+      env: hump(0.3),
+    });
+  }),
+  lampon: wide(1.1, (d) => {
+    for (let i = 0; i < 5; i++) air(d, { t: i * 0.022, f: rr(3500, 6000), len: 0.02, v: 0.7, q: 1.2 });
+    air(d, { t: 0.09, f: 700, to: 2600, len: 0.5, v: 0.8, q: 1, peak: 0.3 });
+    for (const f of [659, 988, 1318]) throat(d, { t: 0.1, len: 0.9, pitch: () => f, forms: [[f, 1, 6]], breath: 0.1, v: 0.4, env: hump(0.25) });
+    ring(d, 1318, BELL, { t: 0.12, v: 0.4 });
+  }),
+  wax: one(0.7, (d) => {
+    air(d, { f: 1100, to: 320, len: 0.3, v: 1.5, q: 3 });
+    drop(d, { f: 420, to: 140, len: 0.2, v: 0.7, drive: 1.5 });
+    for (let i = 0; i < 9; i++) {
+      const f = rr(320, 760);
+      drop(d, { t: 0.05 + rnd() * 0.45, f, to: f * 2.2, len: rr(0.04, 0.09), v: rr(0.25, 0.6), a: 0.006, k: 3 });
+    }
+  }),
+  clang0: one(1.1, (d) => blades(d, 523, 1.07)),
+  clang1: one(1.1, (d) => blades(d, 587, 0.94)),
+  parry: wide(1.4, (d) => {
+    blades(d, 784, 1.5);
+    air(d, { t: 0.02, f: 2400, to: 7200, len: 0.4, v: 0.5, q: 3, peak: 0.6 });
+    ring(d, 1568, BELL, { t: 0.02, v: 0.5 });
+  }),
+  sheath: one(0.9, (d) => {
+    air(d, { f: 1900, to: 6400, len: 0.42, v: 1, q: 4, peak: 0.85 });
+    air(d, { f: 900, to: 1700, len: 0.4, v: 0.5, q: 3, peak: 0.8 });
+    drop(d, { t: 0.4, f: 420, to: 210, len: 0.09, v: 0.7 });
+    ring(
+      d,
+      1180,
+      STEEL.map(([r, a, s]) => [r, a, s * 0.4]),
+      { t: 0.4, v: 0.5 },
+    );
+  }),
+  roar_dragon: wide(
+    2.6,
+    (d) => {
+      const env = (x) => Math.min(1, x / 0.12) * (1 - x) ** 0.8;
+      for (const [f, v] of [
+        [58, 1],
+        [87, 0.8],
+        [123, 0.7],
+        [233, 0.4],
+      ])
+        throat(d, {
+          len: 2.5,
+          pitch: (x) => f * (0.9 + 0.55 * Math.sin(Math.min(1, x * 2.4) * 1.57) - 0.7 * x) + rr(-5, 5),
+          forms: [
+            [360, 1, 2, 520],
+            [820, 1.2, 3, 1150],
+            [1900, 0.7, 3, 1300],
+          ],
+          breath: 0.5,
+          rough: 0.65,
+          v,
+          env,
+        });
+      // under the voice, metal: it has swallowed something round
+      ring(d, 220, STEEL, { t: 0.15, v: 0.5 });
+    },
+    { drive: 3, thin: 0.6 },
+  ),
+  breath: wide(
+    2.4,
+    (d) => {
+      air(d, { f: 700, to: 1500, len: 2.4, v: 1, q: 0.6, peak: 0.2 });
+      air(d, { f: 2600, to: 1200, len: 2.2, v: 0.6, q: 0.7, peak: 0.12 });
+      rubble(d, 0.1, 2.1, 46, 0.9);
+    },
+    { drive: 1.8, thin: 0.4 },
+  ),
+  // a great length of scales going past
+  coil: wide(1.6, (d) => {
+    for (let i = 0; i < 44; i++) {
+      const x = i / 44,
+        t = 1.4 * x ** 0.8;
+      air(d, { t, f: 1300 + 1500 * Math.sin(Math.PI * x), to: 900, len: 0.045, v: 0.4 + Math.sin(Math.PI * x), q: 3 });
+    }
+    air(d, { f: 380, to: 620, len: 1.5, v: 0.6, q: 1.2, peak: 0.5 });
+    throat(d, {
+      len: 1.5,
+      pitch: (x) => 70 + 30 * Math.sin(x * 3),
+      forms: [
+        [330, 1, 3, 480],
+        [900, 0.5, 4],
+      ],
+      breath: 0.3,
+      rough: 0.5,
+      v: 0.35,
+      env: hump(0.5),
+    });
+  }),
 };
+function blades(d, f, k) {
+  air(d, { f: 5600, to: 2400, len: 0.05, v: 1.3, q: 0.6 });
+  ring(d, f, STEEL, { v: 0.5 });
+  ring(d, f * k * 1.41, STEEL, { t: 0.012, v: 0.35 });
+  drop(d, { f: 480, to: 200, len: 0.1, v: 0.7 });
+  for (let i = 0; i < 5; i++) chip(d, 0.02 + rnd() * 0.14, 0.12, 3000, 5200);
+}
 function swish(d, len, f, to, peak) {
   air(d, { f, to, len, v: 1, q: 1.5, peak });
   air(d, { t: 0.02, f: f * 4, to: to * 2.6, len: len * 0.8, v: 0.3, q: 0.8, peak });
@@ -1003,7 +1249,7 @@ export function bake(name) {
 // open air: no walls close by, so a gap first, then a thin wide wash that loses its brightness with distance, and two far cliffs answering
 export function sky(sr) {
   seed = 99;
-  const L = (sr * 2.6) | 0,
+  const L = (sr * 1.8) | 0,
     pre = (sr * 0.035) | 0,
     out = [];
   for (let c = 0; c < 2; c++) {
