@@ -54,11 +54,14 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |
 | `js/score.js` | The music: tunes, chords, drum patterns, and how they follow the fight |
 | `js/bake.js`, `js/synth.js` | Rendering the instruments and impacts in a worker; mixing, echo and limiter |
+| `js/veil.js` | The curtain of cloud while an island is made |
 | `js/icons.js` | Painted SVG art: skills, items by slot and base, omens, islands, the logo |
 | `js/gfx.js` | Shared rendering helpers |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs` |
 
-The game lowers its resolution, then its effects, when a device struggles. Menu, Picture sets this by hand.
+After adding or removing a file in `js/`, run `node tools/preload.mjs`: it lists every module in `index.html`, so they load side by side.
+
+The game lowers its resolution, then its effects, then the size of the crowd, when a device struggles, and climbs back when it recovers. Menu, Picture sets this by hand.
 
 Progress is saved in the browser's local storage.
