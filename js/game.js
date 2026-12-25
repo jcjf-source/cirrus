@@ -508,7 +508,7 @@ class Core {
     if (i < 0 || this.seen[i]) return;
     this.seen[i] = 1;
     const p = this.world.lay.P[i],
-      L = D.LINES[p.kind];
+      L = (p.boss && BOSSES[this.bossWho()].lines) || D.LINES[p.kind];
     if (i) this.check = this.entry(i);
     if (this.s.first) this.ui.banner(...L);
     else if (i === 0)

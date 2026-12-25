@@ -109,7 +109,7 @@ export const Encounters = (Base) =>
         pack = o.pack ?? i + '-' + this.packN++,
         out = [];
       let lead = w.lead || this.omen('elite') || (!this.s.first && !o.pack && !w.swarm && Math.random() < 0.26);
-      const crew = (n) => Math.round(n * mul * ([0.6, 1, 1.15][this.quality] ?? 1));
+      const crew = (n) => Math.round(n * mul * (1 - 0.2 * (this.thin || 0)) * (this.quality > 1 ? 1.15 : 1));
       if (w.crowd)
         out.push(...this.flock(Math.random() < 0.7 ? 'pilgrim' : 'hound', crew(w.crowd), x, z, { plat: o.plat ?? i, home: i, pack, how: 'idle' }));
       if (w.swarm) {
