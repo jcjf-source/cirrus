@@ -44,7 +44,7 @@ export const CLIPS = { // times are fractions of the action
 export class Hero {
   constructor(scene) {
     this.root = new T.Group(); this.body = new T.Group(); this.root.add(this.body); scene.add(this.root);
-    const mat = this.mat = charMat(0xb9a2ff, .55), ol = outlineMat(0x0d0820, .02), sil = this.sil = new T.MeshBasicMaterial({ color: 0x6a45e0, depthFunc: T.GreaterDepth, depthWrite: false }), mk = g => this.front(part(g.build(), mat, ol));
+    const mat = this.mat = charMat(0xb9a2ff, .55), ol = outlineMat(0x0d0820, .02), sil = this.sil = new T.MeshBasicMaterial({ color: 0x6a45e0, depthFunc: T.GreaterDepth, depthWrite: false }), _ = sil.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'if(vFP.y<.55) discard;'); }, mk = g => this.front(part(g.build(), mat, ol));
     const skin = [0xe9b79c, 0xffdcc4], iron = [0x1f1840, 0x4b3f86], cloth = [0x3a1840, 0x7a2f66], gold = [0xb98a42, 0xffe0a0], hair = [0xb9b3e6, 0xffffff];
     // hips and skirt plates
     const H = new Geo(); H.add(cyl(.17, .2, .2, 10), 0x2a1f4a, { p: [0, 0, 0] }).add(tor(.185, .035, 16), gold, { p: [0, .08, 0], r: [Math.PI / 2, 0, 0] }).add(ico(.075, 0), 0xb98cff, { p: [0, .07, .19] });
@@ -61,7 +61,7 @@ export class Hero {
     F.add(tor(.155, .018, 20), gold, { p: [0, .19, 0], r: [1.45, 0, 0] }); for (const s of [-1, 1]) F.add(cone(.03, .24, 6), [0x2c2350, 0x8d74e6], { p: [s * .15, .29, .02], r: [-.3, 0, -s * .45] }).add(sph(.022, 6), 0x7a3cff, { p: [s * .052, .1, .15] });
     this.head = new T.Group(); this.head.position.y = .7; this.torso.add(this.head); this.head.add(mk(F));
     // ponytail and cape are short chains that lag behind
-    this.tail = this.chain(this.head, [0, .2, -.16], 5, .19, i => new Geo().add(sph(.075 - i * .009, 8), hair, { p: [0, -.09, 0], s: [1, 1.7, 1] }), mk);
+    this.tail = this.chain(this.head, [0, .2, -.16], 7, .125, i => new Geo().add(sph(.082 - i * .008, 8), hair, { p: [0, -.09, 0], s: [1, 1.7, 1] }), mk);
     this.cape = new Cape(scene, charMat(0xb9a2ff, .35)); this.root.scale.setScalar(1.16);
     // limbs
     const limb = (a, b) => { const x = mk(a), y = mk(b); return [x, y]; };
@@ -102,10 +102,11 @@ export class Hero {
     this.sword.position.set(sa * P.rc * cp - rest * .2, .36 + sp * P.rc * .8 - rest * .24, ca * P.rc * cp + .1 + rest * .4);
     const hR = this.sword.position.clone().addScaledVector(Y, -.12), hL2 = this.sword.position.clone().addScaledVector(Y, -.5), sw = Math.sin(this.ph) * .38 * spd, hL = V(.36, .08 + Math.abs(sw) * .25, .1 + sw).lerp(hL2, P.lh);
     Hero.aim(...this.armR, .3, .33, V(-.27, .5, 0), hR, V(-.8, -.6, -.4)); Hero.aim(...this.armL, .3, .33, V(.29, .5, 0), hL, V(.8, -.6, -.4));
-    // feet
+    // feet: each swing steps through onto the other leg
+    const lead = !this.clip ? 1 : { swing1: -1, swing2: 1.7, slam: 1.7, throw: -1.2, night: .4 }[this.cname] ?? 1; this.st = this.st ?? 1; const was = this.st; this.st = damp(this.st, lead, 15, dt); this.sv = damp(this.sv || 0, dt > 1e-4 ? Math.min(1, Math.abs(this.st - was) / dt / 12) : 0, 25, dt);
     const rx = run?.x || 0, rz = run?.z ?? 1; for (const [L, s] of [[this.legL, 1], [this.legR, -1]]) {
       const ph = this.ph + (s > 0 ? 0 : Math.PI), st = Math.sin(ph) * .5 * spd, up = Math.max(0, Math.cos(ph)) * .3 * spd, w = .12 + this.wide * .1 * (1 - spd * .5), air = clamp(this.lift, 0, 1);
-      const foot = V(s * w + rx * st, .5 - .0 + up + .0, rz * st + s * (.07 + this.wide * .14) * (1 - spd)); foot.y = .06 + up + air * .25 * (s > 0 ? 1.5 : .4); Hero.aim(...L, .46, .47, V(s * .1, hy - .05, 0), foot, V(s * .15, 0, 1));
+      const foot = V(s * w + rx * st, .5 - .0 + up + .0, rz * st + s * (.07 + this.wide * .2) * this.st * (1 - spd)); foot.y = .06 + up + (s * lead > 0 ? this.sv * .2 : 0) + air * .25 * (s > 0 ? 1.5 : .4); Hero.aim(...L, .46, .47, V(s * .1, hy - .05, 0), foot, V(s * .15, 0, 1));
     }
     
     this.tail.forEach((g, i) => { g.rotation.x = damp(g.rotation.x, i ? spd * .12 + Math.sin(t * 6 - i) * .06 * (1 + spd) : .35 + spd * .9 - P.ln * .4, 8, dt); g.rotation.z = Math.sin(t * 3.2 - i * .8) * .08; });
@@ -187,7 +188,7 @@ export class Cape {
         for (let i = 0; i < W * 3; i++) p[i] = pin[i];
         const tie = (A, B, L, sA) => { const dx = p[B] - p[A], dy = p[B + 1] - p[A + 1], dz = p[B + 2] - p[A + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-4, e = (d - L) / d; const wa = sA ? 0 : .5, wb = sA ? 1 : .5; p[A] += dx * e * wa; p[A + 1] += dy * e * wa; p[A + 2] += dz * e * wa; p[B] -= dx * e * wb; p[B + 1] -= dy * e * wb; p[B + 2] -= dz * e * wb; };
         for (let j = 0; j < H; j++) { const wd = (.5 + j * .058) * s / (W - 1); for (let i = 0; i < W; i++) { const k = (j * W + i) * 3; if (j) tie(k - W * 3, k, len, j === 1); if (j && i) tie(k - 3, k, wd); } }
-        for (let k = W * 3; k < p.length; k += 3) { const dx = p[k] - X, dz = p[k + 2] - Z, d = Math.hypot(dx, dz), y = p[k + 1] - y0, r = (y > 1.5 ? .12 : y > .5 ? .25 : .19) * s; if (d < r && y < 1.75 * s) { const l = d || 1; p[k] = X + dx / l * r; p[k + 2] = Z + dz / l * r; } if (p[k + 1] < .05) p[k + 1] = .05; }
+        for (let k = W * 3; k < p.length; k += 3) { const dx = p[k] - X, dz = p[k + 2] - Z, d = Math.hypot(dx, dz), y = p[k + 1] - y0, r = (y > 1.5 ? .12 : y > .5 ? .25 : .19) * s; if (d < r && y < 1.75 * s) { const l = d || 1; p[k] = X + dx / l * r; p[k + 2] = Z + dz / l * r; } if (p[k + 1] < .05) p[k + 1] = .05; const fw = -(dx * bx + dz * bz) + .12 * s; if (fw > 0) { p[k] += bx * fw * .3; p[k + 2] += bz * fw * .3; } }
       }
       for (let k = 0; k < p.length; k++) { v[k] = (p[k] - o[k]) / h; if (v[k] > 26) v[k] = 26; else if (v[k] < -26) v[k] = -26; }
     }

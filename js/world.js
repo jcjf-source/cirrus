@@ -91,7 +91,7 @@ export class World {
       m.rotation.x = -Math.PI / 2; m.position.set((B.x0 + B.x1) / 2, y, (B.z0 + B.z1) / 2); m.renderOrder = -5; this.g.add(m);
       this.anim.push(time => { t.offset.x = time * v; });
     }
-    const n = 150, im = new T.InstancedMesh(ico(1, 2), new T.MeshToonMaterial({ color: 0xffffff, emissive: this.pal.sky[1], emissiveIntensity: .22, gradientMap: this.mat.gradientMap }), n), M = new T.Matrix4();
+    const n = 150, im = new T.InstancedMesh(ico(1, this.rich ? 2 : 1), new T.MeshToonMaterial({ color: 0xffffff, emissive: this.pal.sky[1], emissiveIntensity: .22, gradientMap: this.mat.gradientMap }), n), M = new T.Matrix4();
     let i = 0; const cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2;
     while (i < n) {
       const a = R(TAU), d = R(35, 125), X = cx + Math.sin(a) * d, Z = cz + Math.cos(a) * d * 1.25, y = R(-24, -9), s = R(3, 7);

@@ -72,3 +72,4 @@ body.cine #banner{opacity:0!important}
 .menu #pic{align-items:center}.menu #pic span{color:var(--rose);margin-right:6px}.menu button.on{background:var(--ink);color:#2a1c4d}
 @media(prefers-reduced-motion:reduce){#skills button.rdy::after{animation:none}}
 #skills button:has(b:not(:empty)) svg{opacity:.22}
+@media(max-width:520px){#got{top:calc(236px + var(--st))}}
