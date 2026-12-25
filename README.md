@@ -64,6 +64,8 @@ Then open http://localhost:8000. An internet connection is needed, because three
 
 After adding or removing a file in `js/`, run `node tools/preload.mjs`: it lists every module in `index.html`, so they load side by side.
 
-The game lowers its resolution, then its effects, then the size of the crowd, when a device struggles, and climbs back when it recovers. Menu, Picture sets this by hand.
+The game lowers its resolution, then its effects, then the size of the crowd, when a device struggles, and climbs back when it recovers. Menu, Picture sets this by hand. Where it settled is kept in `cirrus.pace` in local storage, and the next visit starts there.
+
+A boss is fetched only when its island is next, by `loadBoss` in `js/bosses.js`; after that, everything about it is synchronous. `window.cirrus` appears once all of them are in.
 
 Progress is saved in the browser's local storage.

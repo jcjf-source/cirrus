@@ -1045,7 +1045,7 @@ class Core {
     try {
       const [pr, q] = JSON.parse(localStorage.getItem('cirrus.pace')) || [];
       // a little better than it ended last time: that may have been a hot day
-      if (pr > 0.6 && pr <= 2 && (q === 0 || q === 1 || q === 2)) return [Math.min(pr * 1.1, this.pr), Math.min(q, this.quality)];
+      if (pr > 0.6 && pr <= 2 && (q === 0 || q === 1 || q === 2)) return [Math.min(Math.max(1, pr * 1.1), this.pr), Math.min(q, this.quality)];
     } catch {
       /* never been here */
     }
