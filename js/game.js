@@ -1,9 +1,10 @@
 // The rules: movement, combat, enemies, the boss, loot and travel. Rendering lives in the other modules.
-import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, toon, box, Geo, ico, tor, cone } from './gfx.js';
+import { T, glowMat, TAU, clamp, lerp, damp, angDiff, rand, pick, toon, box, Geo, ico, tor, cone } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero, foeModel } from './models.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood } from './audio.js';
+import { Post } from './post.js';
 import * as D from './data.js';
 
 const SAVE = 'cirrus.save.v1', O = new T.Object3D();
@@ -12,13 +13,14 @@ const fresh = () => ({ v: 1, lvl: 1, xp: 0, pts: 1, shards: 0, gear: { sword: D.
 export class Game {
   constructor(canvas, input) {
     this.in = input; this.ui = null;
-    const r = this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; this.maxPR = Math.min(devicePixelRatio || 1, 2); this.pr = Math.min(this.maxPR, input.touch ? 1.6 : 2);
-    this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(42, 1, .5, 420); this.look = new T.Vector3(); this.shakeV = 0;
-    this.hemi = new T.HemisphereLight(0xffffff, 0xffffff, 1.75); this.sun = new T.DirectionalLight(0xffffff, 2.5); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1536, 1536); const c = this.sun.shadow.camera; c.left = c.bottom = -19; c.right = c.top = 19; c.near = 1; c.far = 90; this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .04; this.scene.add(this.hemi, this.sun, this.sun.target);
+    this.post = new Post(r); this.quality = input.touch ? 1 : 2; this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(42, 1, .5, 420); this.look = new T.Vector3(); this.shakeV = 0;
+    this.hemi = new T.HemisphereLight(0xffffff, 0xffffff, 1.3); this.sun = new T.DirectionalLight(0xffffff, 2.45); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1536, 1536); const c = this.sun.shadow.camera; c.left = c.bottom = -19; c.right = c.top = 19; c.near = 1; c.far = 90; this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .04; this.scene.add(this.hemi, this.sun, this.sun.target);
     this.fx = new FX(this.scene); this.hero = new Hero(this.scene); this.trail = new Trail(this.scene);
     const bg = ico(1, 2); this.bolts = []; this.boltA = new T.InstancedMesh(bg, new T.MeshBasicMaterial({ color: DANGER }), 220); this.boltB = new T.InstancedMesh(bg, new T.MeshBasicMaterial({ color: 0xfff2dc }), 220); for (const b of [this.boltA, this.boltB]) { b.frustumCulled = false; this.scene.add(b); }
     const ar = new T.Shape(); ar.moveTo(0, .55); ar.lineTo(.42, -.2); ar.lineTo(0, .02); ar.lineTo(-.42, -.2); this.arrow = new T.Mesh(new T.ShapeGeometry(ar).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: 0x4a2ba8, side: T.DoubleSide, transparent: true, opacity: .85 })); this.scene.add(this.arrow);
+    { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(20,6,48,.62)'); g.addColorStop(.5, 'rgba(20,6,48,.36)'); g.addColorStop(1, 'rgba(20,6,48,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); this.blob = new T.InstancedMesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }), 70); this.blob.frustumCulled = false; this.scene.add(this.blob); }
     this.mode = 'title'; this.paused = false; this.time = 0; this.freeze = 0; this.slow = 1; this.nums = []; this.foes = []; this.loot = []; this.tasks = []; this.p = null;
     this.s = this.load() || fresh(); this.resize();
   }
@@ -30,7 +32,7 @@ export class Game {
   /* ---------- islands ---------- */
   build() {
     const s = this.s; this.fx.clear(); for (const e of this.foes) e.m.free(); for (const l of this.loot) l.g.removeFromParent(); this.foes = []; this.loot = []; this.bolts = []; this.tasks = []; this.world?.dispose();
-    const lay = layout(s.seed, s.first); s.isle = lay.name; const w = this.world = new World(this.scene, lay, s.pal), pal = D.PALETTES[s.pal];
+    const lay = layout(s.seed, s.first); s.isle = lay.name; const w = this.world = new World(this.scene, lay, s.pal, !this.in.touch), pal = D.PALETTES[s.pal];
     this.hemi.color.set(pal.hemi[0]); this.hemi.groundColor.set(pal.hemi[1]); this.sun.color.set(pal.sun); this.seen = {}; this.boss = null; this.bossDead = false; this.cleared = {}; this.check = { x: 0, z: 0 };
     this.populate(lay); const v = lay.P.findIndex(p => p.kind === 'vault'); this.chest = null;
     if (v > 0) { const p = lay.P[v], g = chestMesh(w.mat), x = p.x + Math.sin(p.a) * 4.5, z = p.z - Math.cos(p.a) * 4.5; g.position.set(x, 0, z); g.rotation.y = Math.atan2(p.x - x, p.z - z); w.g.add(g); w.solids.push({ x, z, r: .9 }); this.chest = { x, z, g, v, open: false }; }
@@ -148,7 +150,7 @@ export class Game {
     }
   }
   skySword(x, z, size, r, mult, fall) {
-    const g = new T.Group(); for (const c of this.hero.sword.children) { const m = new T.Mesh(c.geometry, c.material.type === 'MeshBasicMaterial' ? new T.MeshBasicMaterial({ vertexColors: true }) : toon()); g.add(m); } g.rotation.set(Math.PI, rand(TAU), .12); g.scale.setScalar(size);
+    const g = new T.Group(); for (const c of this.hero.sword.children) { const m = new T.Mesh(c.geometry, c.material.type === 'MeshBasicMaterial' ? glowMat() : toon()); g.add(m); } g.rotation.set(Math.PI, rand(TAU), .12); g.scale.setScalar(size);
     const dur = fall + .75; let done = false; this.fx.add(g, dur, t => { const s = t * dur, k = clamp(s / fall, 0, 1); g.position.set(x, 2 * size + (1 - k ** 3) * 38 - .3 * size - Math.max(0, s - fall - .45) * size * 5, z); if (k >= 1 && !done) { done = true; const big = size > 4; this.boom(x, z, r, mult, { src: 'night', knock: big ? 12 : 5, stun: big ? 1 : .3 }); if (big) { this.shake(1.1); this.freeze = .1; sfx('big'); this.fx.ring(x, z, r * 1.5, 0xc7a2ff, .7); this.fx.beam(x, z, r * .5, 0x4a1c9a, .5, 18); this.fx.shards(x, .5, z, 26, [0x2c2350, 0x7a5fd0, 0xb8a4f0], 12); } } });
   }
   fissure(f, mult, x = this.p.x, z = this.p.z) { const sx = Math.sin(f), sz = Math.cos(f), L = 10 * (1 + this.st.area), hit = new Set(); let d = .8, n = 0; sfx('boom'); this.shake(.38); this.tasks.push(dt => { d += 30 * dt; while (n < d) { const X = x + sx * n, Z = z + sz * n; if (n > .8) { this.fx.spike(X + rand(-.4, .4), Z + rand(-.4, .4), lerp(.8, 1.35, n / L)); this.fx.spike(X + rand(-.8, .8), Z + rand(-.8, .8), .55); if (Math.random() < .5) this.fx.burst(X, .4, Z, 2, [0x9a6bff, 0x2a0f66], 4); } n += .48; } this.near(x + sx * d, z + sz * d, 1.35 * (1 + this.st.area), e => { if (!hit.has(e)) { hit.add(e); this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 5 }); } }); return d < L; }); }
@@ -292,6 +294,7 @@ export class Game {
 
   /* ---------- frame ---------- */
   step(dt) {
+    if (!this.paused) this.post.tick(dt);
     if (this.mode === 'title') { this.time += dt; this.world.update(this.time, dt, this.cam); this.hero.update(dt, this.time, 0); this.fx.update(dt); return; }
     if (this.paused) return; const real = dt; if (this.freeze > 0) { this.freeze -= dt; dt *= .04; } dt *= this.slow; this.time += dt; this.stT = (this.stT || 0) + real; if (this.stT > 12) { this.stT = 0; this.save(); }
     this.updatePlayer(dt); this.updateFoes(dt); this.updateBolts(dt); const T0 = this.tasks; this.tasks = []; const keep = T0.filter(f => f(dt) !== false); this.tasks = this.wipeTasks ? [] : [...keep, ...this.tasks]; this.updateLoot(dt); this.fx.update(dt); this.world.update(this.time, dt, this.cam); for (const n of this.nums) n.t += real; this.nums = this.nums.filter(n => n.t < .85);
@@ -301,10 +304,11 @@ export class Game {
   view() {
     const c = this.cam, asp = c.aspect; if (this.mode === 'title') { const t = this.time * .045, s = this.world.shipAt; const tall = asp < .9, R = tall ? 25 : 19; c.fov = tall ? 50 : 40; c.updateProjectionMatrix(); c.position.set(s[0] - 6 + Math.sin(-.62 + Math.sin(t) * .22) * R, 3.6, s[2] + Math.cos(-.62 + Math.sin(t) * .22) * R); c.lookAt(s[0] - 4.2, tall ? 5.6 : 4.6, s[2] - 1); this.sun.position.set(s[0] - 22, 30, s[2] + 8); this.sun.target.position.set(s[0] - 4, 0, s[2]); }
     else { const port = clamp(1.2 - asp, 0, .7), D0 = (15.8 + port * 10.5) * (this.boss ? 1.14 : 1), pitch = .9; c.fov = 42 + port * 9; this.camD = lerp(this.camD || D0, D0, .05); c.updateProjectionMatrix(); const q = this.shakeV ** 2 * .75, sx = rand(-1, 1) * q, sy = rand(-1, 1) * q; c.position.set(this.look.x + sx, Math.sin(pitch) * this.camD + sy, this.look.z + Math.cos(pitch) * this.camD); c.lookAt(this.look.x + sx * .6, .8, this.look.z); this.sun.position.set(this.look.x - 17, 32, this.look.z + 9); this.sun.target.position.set(this.look.x, 0, this.look.z - 2); }
-    this.sun.target.updateMatrixWorld(); this.r.render(this.scene, c);
+    this.sun.target.updateMatrixWorld(); const u = this.world.petal; u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5, this.mode === 'title' ? c.position.z - 14 : this.look.z); if (this.p) this.world.push.value.set(this.p.x, 0, this.p.z); this.blobs(); this.post.render(this.scene, c, this.time);
   }
+  blobs() { let i = 0; const put = (x, z, r) => { if (i < 70) { O.position.set(x, .045, z); O.rotation.set(0, 0, 0); O.scale.set(r, 1, r); O.updateMatrix(); this.blob.setMatrixAt(i++, O.matrix); } }; const h = this.hero; put(h.root.position.x, h.root.position.z, .95 - h.lift * .12); for (const e of this.foes) if (e.m.root.visible && !e.dead) put(e.x, e.z, e.r * 1.75); this.blob.count = i; this.blob.instanceMatrix.needsUpdate = true; }
   tune(ms) { // drop resolution when frames run long, raise it again when there is room
     this.avg = lerp(this.avg || 16, Math.min(80, ms), .04); this.tq = (this.tq || 0) + 1; if (this.tq < 70) return; if (this.avg > 23 && this.pr > .75) { this.pr = Math.max(.75, this.pr * .85); this.tq = 0; this.resize(); } else if (this.avg < 15 && this.pr < this.maxPR && !this.in.touch) { this.pr = Math.min(this.maxPR, this.pr * 1.1); this.tq = 0; this.resize(); } if (this.avg > 30 && this.pr <= .8 && this.sun.shadow.mapSize.x > 800) { this.sun.shadow.mapSize.set(768, 768); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
   }
-  resize() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fx.pts.material.uniforms.h.value = h * this.pr * 1.05; }
+  resize() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.post.size(Math.round(w * this.pr), Math.round(h * this.pr), this.quality); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fx.pts.material.uniforms.h.value = h * this.pr * 1.05; }
 }

@@ -1,5 +1,5 @@
 // The gladiator (inverse-kinematic limbs driven by the sword) and the creatures of light.
-import { T, Geo, TAU, clamp, lerp, damp, charMat, outlineMat, part, sph, ico, cyl, cone, box, tor } from './gfx.js';
+import { T, Geo, TAU, clamp, lerp, damp, charMat, glowMat, outlineMat, part, sph, ico, cyl, cone, box, tor } from './gfx.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), DOWN = V(0, -1, 0);
 
 /* ---------- greatsword: blade along +Y, edge along X ---------- */
@@ -77,7 +77,7 @@ export class Hero {
     m.renderOrder = 2; m.children.forEach(c => { c.renderOrder = 2; }); const s = new T.Mesh(m.geometry, this.sil); s.renderOrder = 1; m.add(s); return m;
   }
   chain(parent, p, n, len, f, mk) { const out = []; let cur = parent; for (let i = 0; i < n; i++) { const g = new T.Group(); g.position.set(...(i ? [0, -len, 0] : p)); g.add(mk(f(i))); cur.add(g); out.push(g); cur = g; } return out; }
-  setSword(base, rarity) { const g = swordGeo(base, rarity); this.sword.clear(); this.sword.add(this.front(part(g.s, this.mat, null))); const e = new T.Mesh(g.g, new T.MeshBasicMaterial({ vertexColors: true })); e.renderOrder = 2; this.sword.add(e); this.edge = EDGE[rarity]; }
+  setSword(base, rarity) { const g = swordGeo(base, rarity); this.sword.clear(); this.sword.add(this.front(part(g.s, this.mat, null))); const e = new T.Mesh(g.g, glowMat()); e.renderOrder = 2; this.sword.add(e); this.edge = EDGE[rarity]; }
   play(name, dur) { this.clip = CLIPS[name]; this.cname = name; this.ct = 0; this.cd = dur; this.from = { ...this.pose, t: 0 }; }
   stop() { this.clip = null; }
   static aim(A, B, a, b, S, H, pole) { // two-bone reach from S to H
@@ -120,7 +120,7 @@ const feather = (g, s, n, len, col = PORC) => { for (let i = 0; i < n; i++) { co
 const face = (g, y, z, s, gold = 1) => { g.add(sph(.2 * s, 14), PORC, { p: [0, y, z], s: [.88, 1.12, .8] }); for (const q of [-1, 1]) { g.add(box(.075 * s, .014 * s, .03 * s), 0x5a2a20, { p: [q * .075 * s, y + .01 * s, z + .15 * s], r: [0, q * .35, q * -.15] }); if (gold) g.add(box(.012 * s, .12 * s, .02 * s), 0xe9a93a, { p: [q * .085 * s, y - .06 * s, z + .148 * s], r: [0, q * .4, 0] }); } g.add(box(.05 * s, .014 * s, .03 * s), 0xd8576a, { p: [0, y - .115 * s, z + .15 * s] }); return g; };
 
 export function foeModel(kind) {
-  const mat = charMat(0xffe2a8, .45), ol = outlineMat(0x7a3d22, kind === 'boss' ? .022 : .026), glow = new T.MeshBasicMaterial({ vertexColors: true }), root = new T.Group(), body = new T.Group(); root.add(body);
+  const mat = charMat(0xffe2a8, .45), ol = outlineMat(0x7a3d22, kind === 'boss' ? .022 : .026), glow = glowMat(), root = new T.Group(), body = new T.Group(); root.add(body);
   const add = (g, parent = body, o = ol) => { const m = part(g, mat, o); parent.add(m); return m; }, lit = (g, parent = body) => { const m = new T.Mesh(g, glow); parent.add(m); return m; };
   const M = { root, body, mat, kind, atk: 0, h: 1.6 };
   if (kind === 'wisp') {

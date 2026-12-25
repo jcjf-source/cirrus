@@ -1,0 +1,45 @@
+// The camera's film: HDR scene, bloom, shockwave distortion, tone curve and colour grade.
+import { T, clamp } from './gfx.js';
+const VS = 'varying vec2 v; void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
+const mat = (fs, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
+
+export class Post {
+  constructor(r) {
+    this.r = r; this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.tri = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))); this.tri.frustumCulled = false; this.sc = new T.Scene(); this.sc.add(this.tri);
+    this.hdr = r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float'); this.tier = 2; this.waves = []; this.kick = 0; this.wash = 0; this.dark = 0;
+    this.pre = mat(`varying vec2 v; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.); vec3 s=min(texture2D(t,v+o*px).rgb,vec3(6.)); c+=s*smoothstep(1.3,2.4,max(s.r,max(s.g,s.b))); } gl_FragColor=vec4(c*.25,1.); }`, { t: { value: null }, px: { value: new T.Vector2() } });
+    this.dn = mat(`varying vec2 v; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=texture2D(t,v).rgb*4.; c+=texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+vec2(px.x,-px.y)).rgb+texture2D(t,v+vec2(-px.x,px.y)).rgb; gl_FragColor=vec4(c/8.,1.); }`, { t: { value: null }, px: { value: new T.Vector2() } });
+    this.up = mat(`varying vec2 v; uniform sampler2D t,b; uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.); c+=texture2D(t,v+o*px).rgb; } gl_FragColor=vec4(c*.25*.95+texture2D(b,v).rgb,1.); }`, { t: { value: null }, b: { value: null }, px: { value: new T.Vector2() } });
+    const w = () => new T.Vector4(0, 0, 0, 0);
+    this.fin = mat(`varying vec2 v; uniform sampler2D t,b; uniform float glow,asp,kick,time,dark,wash; uniform vec4 w[3]; uniform vec3 tint;
+      vec3 film(vec3 x){ return mix(x,.72+.28*(1.-exp((.72-x)/.36)),step(.72,x)); }
+      void main(){ vec2 u=v; for(int i=0;i<3;i++){ if(w[i].w>0.){ vec2 d=(v-w[i].xy)*vec2(asp,1.); float l=length(d), e=(l-w[i].z)/.055; u-=normalize(d+1e-5)*exp(-e*e)*w[i].w*(e<0.?-1.:1.)*.5; } }
+        vec2 q=v-.5; vec3 c; if(kick>.01){ vec2 o=q*kick*.022; c=vec3(texture2D(t,u-o).r,texture2D(t,u).g,texture2D(t,u+o).b); } else c=texture2D(t,u).rgb;
+        c+=texture2D(b,u).rgb*glow; c=film(max(c,0.)); c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
+        float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.12); c=mix(c,c*c*(3.-2.*c),.24); c+=tint*(1.-l)*(1.-l)*.16; c*=mix(vec3(.985,.985,1.02),vec3(1.02,1.005,.975),l);
+        float r=dot(q*vec2(min(asp,1.25),1.),q*vec2(min(asp,1.25),1.)); c*=mix(vec3(1.),vec3(.60,.54,.78),smoothstep(.13,.62,r)*(.8+dark)); c=mix(c,vec3(dot(c,vec3(.33))),dark*.55); c=mix(c,vec3(1.,.97,.88),wash);
+        c+=(fract(sin(dot(gl_FragCoord.xy+time,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; gl_FragColor=vec4(c,1.); }`,
+      { t: { value: null }, b: { value: null }, glow: { value: .55 }, asp: { value: 1 }, kick: { value: 0 }, time: { value: 0 }, dark: { value: 0 }, wash: { value: 0 }, w: { value: [w(), w(), w()] }, tint: { value: new T.Color(.32, .16, .62) } });
+    this.black = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true;
+  }
+  size(w, h, tier = this.tier) {
+    this.tier = tier; for (const q of [this.rt, ...(this.m || [])]) q?.dispose(); const type = this.hdr ? T.HalfFloatType : T.UnsignedByteType;
+    this.rt = new T.WebGLRenderTarget(w, h, { type, samples: tier === 2 ? 4 : tier === 1 ? 2 : 0 }); this.m = []; this.bloom = tier > 0 && this.hdr;
+    if (this.bloom) { let x = w >> 2, y = h >> 2; for (let i = 0; i < 5 && Math.min(x, y) > 6; i++, x >>= 1, y >>= 1) this.m.push(new T.WebGLRenderTarget(x, y, { type, depthBuffer: false })); }
+  }
+  pass(m, out) { this.tri.material = m; this.r.setRenderTarget(out); this.r.render(this.sc, this.cam); }
+  // a ripple through the picture, starting at a point in the world
+  wave(x, y, z, power, cam) { if (this.tier < 1) return; const p = new T.Vector3(x, y, z).project(cam); if (Math.abs(p.x) > 1.4 || Math.abs(p.y) > 1.4) return; this.waves.push({ x: p.x / 2 + .5, y: p.y / 2 + .5, p: power, t: 0 }); if (this.waves.length > 3) this.waves.shift(); }
+  tick(dt) { for (const w of this.waves) w.t += dt; this.waves = this.waves.filter(w => w.t < .5); this.kick = Math.max(0, this.kick - dt * 4.5); this.wash = Math.max(0, this.wash - dt * 1.8); }
+  render(scene, cam, time) {
+    const r = this.r, a = r.autoClear; r.setRenderTarget(this.rt); r.render(scene, cam); r.autoClear = false; const m = this.m;
+    if (this.bloom && m.length > 1) {
+      this.pre.uniforms.t.value = this.rt.texture; this.pre.uniforms.px.value.set(1 / this.rt.width, 1 / this.rt.height); this.pass(this.pre, m[0]);
+      for (let i = 1; i < m.length; i++) { this.dn.uniforms.t.value = m[i - 1].texture; this.dn.uniforms.px.value.set(1 / m[i - 1].width, 1 / m[i - 1].height); this.pass(this.dn, m[i]); }
+      if (!this.m2) this.m2 = []; for (let i = m.length - 2; i >= 0; i--) { const k = this.m2[i] ||= new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, depthBuffer: false }); if (k.width !== m[i].width || k.height !== m[i].height) k.setSize(m[i].width, m[i].height); const src = i === m.length - 2 ? m[i + 1] : this.m2[i + 1]; this.up.uniforms.t.value = src.texture; this.up.uniforms.b.value = m[i].texture; this.up.uniforms.px.value.set(.75 / src.width, .75 / src.height); this.pass(this.up, k); }
+    }
+    const u = this.fin.uniforms; u.t.value = this.rt.texture; u.b.value = this.bloom && this.m2 ? this.m2[0].texture : this.black; u.asp.value = cam.aspect; u.time.value = time % 10; u.kick.value = this.kick; u.wash.value = this.wash; u.dark.value = clamp(this.dark, 0, 1);
+    for (let i = 0; i < 3; i++) { const w = this.waves[i], q = u.w.value[i]; if (w) { const k = w.t / .5; q.set(w.x, w.y, .03 + k * .55, w.p * (1 - k) ** 2 * .05); } else q.w = 0; }
+    this.pass(this.fin, null); r.autoClear = a;
+  }
+}
