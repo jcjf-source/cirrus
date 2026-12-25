@@ -12,10 +12,46 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
    a yaw, p pitch, r roll of blade, tw twist, ln lean, cr crouch, lh left hand on hilt, rc reach,
    rs how far the sword is carried at px py pz instead of swung, hx hz weight shifted sideways and forwards, sd lean to the side */
 const PK = ['a', 'p', 'r', 'tw', 'ln', 'cr', 'lh', 'rc', 'rs', 'px', 'py', 'pz', 'hx', 'hz', 'sd'];
-const REST = { a: -2.56, p: 0.72, r: 0.32, tw: -0.1, ln: 0.0, cr: 0.02, lh: 0, rc: 0.24, rs: 1, px: -0.25, py: 0.17, pz: 0.33, hx: 0, hz: 0, sd: 0 };
-const RUN = { a: -2.72, p: -0.1, r: 1.2, tw: -0.16, ln: 0.36, cr: 0.05, lh: 0, rc: 0.3, rs: 1, px: -0.42, py: 0.0, pz: -0.08, hx: 0, hz: 0.03, sd: 0 };
+const REST = { a: -2.56, p: 0.72, r: 0.32, tw: -0.1, ln: 0.0, cr: 0.02, lh: 0, rc: 0.24, rs: 1, px: -0.31, py: 0.15, pz: 0.36, hx: 0, hz: 0, sd: 0 };
+const RUN = {
+  a: -2.72,
+  p: -0.1,
+  r: 1.2,
+  tw: -0.16,
+  ln: 0.36,
+  cr: 0.05,
+  lh: 0,
+  rc: 0.3,
+  rs: 1,
+  px: -0.42,
+  py: 0.0,
+  pz: -0.08,
+  hx: 0,
+  hz: 0.03,
+  sd: 0,
+};
 const LOW = { rs: 1, px: -0.36, py: 0.05, pz: 0.12 };
-const K = (t, a, p, r, tw, ln, cr, rc = 0.48, lh = 1, o) => ({ t, a, p, r, tw, ln, cr, rc, lh, rs: 0, px: -0.25, py: 0.17, pz: 0.33, hx: 0, hz: 0, sd: 0, ...o });
+const UP = { rs: 1, px: -0.36, py: 1.0, pz: 0.1, hz: 0.04, sd: -0.08 },
+  HIGH = { rs: 1, px: -0.04, py: 1.06, pz: 0.16, hz: 0.03 };
+const K = (t, a, p, r, tw, ln, cr, rc = 0.48, lh = 1, o) => ({
+  t,
+  a,
+  p,
+  r,
+  tw,
+  ln,
+  cr,
+  rc,
+  lh,
+  rs: 0,
+  px: -0.25,
+  py: 0.17,
+  pz: 0.33,
+  hx: 0,
+  hz: 0,
+  sd: 0,
+  ...o,
+});
 export const CLIPS = {
   // times are fractions of the action
   swing0: [
@@ -51,10 +87,14 @@ export const CLIPS = {
   ],
   roar: [
     K(0.25, -0.5, -0.6, 1.5, -0.3, 0.45, 0.32, 0.4),
-    K(0.5, -0.7, 1.45, 1.5, 0.1, -0.34, -0.05, 0.62, 0, { hz: 0.04 }),
-    K(0.85, -0.7, 1.45, 1.5, 0.1, -0.3, -0.05, 0.62, 0, { hz: 0.04 }),
+    K(0.5, -0.9, 1.3, 1.5, 0.25, -0.34, -0.04, 0.62, 0, UP),
+    K(0.85, -0.9, 1.34, 1.5, 0.22, -0.3, -0.04, 0.62, 0, UP),
   ],
-  night: [K(0.3, 0, -0.8, 1.57, 0, 0.4, 0.28, 0.35), K(0.55, 0, 1.5, 1.57, 0, -0.24, -0.05, 0.75), K(0.9, 0, 1.5, 1.57, 0, -0.2, -0.05, 0.75)],
+  night: [
+    K(0.3, 0, -0.8, 1.57, 0, 0.4, 0.28, 0.35),
+    K(0.55, 0, 1.62, 1.57, 0, -0.24, -0.05, 0.75, 1, HIGH),
+    K(0.9, 0, 1.58, 1.57, 0, -0.2, -0.05, 0.75, 1, HIGH),
+  ],
   spin: [K(0.2, -1.45, 0.0, 0, -0.35, 0.18, 0.2, 0.58, 1, { sd: -0.12 }), K(1, -1.45, 0, 0, -0.35, 0.18, 0.2, 0.58, 1, { sd: -0.12 })],
   roll: [
     K(0.2, -2.4, 0.1, 1.3, 0, 0.9, 0.45, 0.25, 0, LOW),
@@ -139,7 +179,12 @@ export class Hero {
         J[b.name] = b;
         return b;
       }),
-      inv = FRAMES.map((f) => new T.Matrix4().makeBasis(V(...f.x), V(...f.y), V(...f.z)).setPosition(...f.o).invert());
+      inv = FRAMES.map((f) =>
+        new T.Matrix4()
+          .makeBasis(V(...f.x), V(...f.y), V(...f.z))
+          .setPosition(...f.o)
+          .invert(),
+      );
     this.hips = J.hips;
     this.torso = J.torso;
     this.head = J.head;
@@ -153,7 +198,10 @@ export class Hero {
     this.tail = [];
     for (let i = 0; i < TAIL.n; i++) this.tail.push(J['t' + i]);
     this.root.add(...this.tail);
-    this.rest = { R: frame(new T.Quaternion(), V(...FRAMES[BONES.uaR].y), V(...FRAMES[BONES.uaR].z)), L: frame(new T.Quaternion(), V(...FRAMES[BONES.uaL].y), V(...FRAMES[BONES.uaL].z)) };
+    this.rest = {
+      R: frame(new T.Quaternion(), V(...FRAMES[BONES.uaR].y), V(...FRAMES[BONES.uaR].z)),
+      L: frame(new T.Quaternion(), V(...FRAMES[BONES.uaL].y), V(...FRAMES[BONES.uaL].z)),
+    };
 
     // drawn after the world, with a flat silhouette wherever something hides it. The plain figure also casts the shadow.
     const sk = new T.Skeleton(list, inv),
@@ -174,7 +222,7 @@ export class Hero {
     far.userData.sil = 1;
     far.castShadow = true;
     skin(body, mat, 2);
-    skin(line, outlineMat(0x0d0820, 0.013), 2);
+    skin(line, outlineMat(0x0d0820, 0.011), 2);
     skin(unpack(mesh.glow), this.gems, 2);
 
     this.cape = new Cape(scene, charMat(0xb9a2ff, 0.35));
@@ -203,7 +251,22 @@ export class Hero {
     this.lastA = REST.a;
     this.px = this.pz = 0;
     const s = (x = 0) => ({ x, v: 0 });
-    this.s = { yaw: s(), lean: s(), roll: s(), hip: s(SIZE.hip), hx: s(), hz: s(), head: s(), nod: s(), push: s(), side: s(), front: s(), back: s(), paul: s(), drag: s() };
+    this.s = {
+      yaw: s(),
+      lean: s(),
+      roll: s(),
+      hip: s(SIZE.hip),
+      hx: s(),
+      hz: s(),
+      head: s(),
+      nod: s(),
+      push: s(),
+      side: s(),
+      front: s(),
+      back: s(),
+      paul: s(),
+      drag: s(),
+    };
   }
   setSword(base, rarity) {
     const g = swordGeo(base, rarity);
@@ -332,7 +395,7 @@ export class Hero {
     // spd 0..1; run = local move direction {x,z}
     const P = this.pose,
       s = this.s,
-      f = this.clip ? clamp((this.ct + dt) / this.cd, 0, 1) : 0;
+      f = this.clip ? clamp((this.ct + dt) / Math.min(this.cd, 1), 0, 1) : 0; // the whirl is held for as long as he likes
     let ahead;
     if (this.clip) {
       this.ct += dt;
@@ -405,7 +468,12 @@ export class Hero {
     // the head keeps looking where he is going, a moment late
     const look = idle * (0.3 * smooth(0.35, 0.9, Math.sin(t * 0.41)) - 0.24 * smooth(0.45, 0.95, Math.sin(t * 0.29 + 2)));
     spring(s.head, -chest * 0.8 + look, 150, 21, dt);
-    this.head.rotation.set(-s.lean.x * 0.72 + s.nod.x - s.push.x * 0.4 - two * 0.02 * spd - br * 0.01 * idle, s.head.x, -(s.roll.x + s.side.x) * 0.6, 'YXZ');
+    this.head.rotation.set(
+      -s.lean.x * 0.72 + s.nod.x - s.push.x * 0.4 - two * 0.02 * spd - br * 0.01 * idle,
+      s.head.x,
+      -(s.roll.x + s.side.x) * 0.6,
+      'YXZ',
+    );
 
     // blade frame
     const ya = P.a,
@@ -439,6 +507,7 @@ export class Hero {
       air = clamp(this.lift, 0, 1);
     this.st = damp(this.st, lead, 15, dt);
     this.sv = damp(this.sv, dt > 1e-4 ? Math.min(1, Math.abs(this.st - was) / dt / 12) : 0, 25, dt);
+    const step = act && this.cname === 'spin' ? 0.13 * (1 - spd) : 0; // he walks the whirl around
     let fore = 0,
       aft = 0;
     for (let i = 0; i < 2; i++) {
@@ -467,7 +536,12 @@ export class Hero {
         gait = spd;
       H.set(
         lerp(sd * w, sd * 0.075, gait) + rx * z * gait,
-        SIZE.ankle + y * gait + (sd * lead > 0 ? this.sv * 0.2 : 0) + Math.sin(heel) * 0.13 + air * 0.26 * (i ? 0.4 : 1.6),
+        SIZE.ankle +
+          y * gait +
+          (sd * lead > 0 ? this.sv * 0.2 : 0) +
+          step * Math.max(0, sd * Math.sin(this.spin)) +
+          Math.sin(heel) * 0.13 +
+          air * 0.26 * (i ? 0.4 : 1.6),
         lerp(sz, rz * z, gait),
       );
       const phi = this.leg(i ? 'R' : 'L', sd, H, pitch * gait * rz + heel + air * 0.7, 0);
@@ -518,9 +592,9 @@ class Tail {
         const q = p[i],
           e = o[i],
           w = Math.sin(t * 5.3 - i * 0.9) * (0.6 + spd * 3),
-          vx = (q.x - e.x) * 0.955,
-          vy = (q.y - e.y) * 0.955,
-          vz = (q.z - e.z) * 0.955;
+          vx = (q.x - e.x) * 0.935,
+          vy = (q.y - e.y) * 0.935,
+          vz = (q.z - e.z) * 0.935;
         e.copy(q);
         q.x += vx + (bx * (1.2 + spd * 13) - bz * w) * h * h;
         q.y += vy + (-14 + spd * 5 * Math.sin(t * 11 - i)) * h * h;
@@ -548,6 +622,7 @@ class Tail {
           // stay off his back
           if (Math.abs(tumble) < 0.1) {
             const b = (q.x - a.x) * bx + (q.z - a.z) * bz - (i === 1 ? 0.03 : 0.045);
+            if (q.y > a.y + 0.04 * i) q.y = a.y + 0.04 * i;
             if (b < 0) {
               q.x -= bx * b;
               q.z -= bz * b;
@@ -662,10 +737,10 @@ export class Cape {
       for (let k = W * 3, i = W; k < p.length; k += 3, i++) {
         const j = (i / W) | 0,
           w = Math.sin(t * 3.1 + i * 0.7) * 0.5 + Math.sin(t * 7.3 + j) * 0.5;
-        v[k] += (bx * (1.6 + wind) + w * 2.2 + 1.2) * h;
-        v[k + 1] += (-13 + w) * h;
-        v[k + 2] += (bz * (1.6 + wind) + w * 1.4) * h;
-        const d = 0.982;
+        v[k] += (bx * (1.6 + wind * 0.8) + w * 2.2 + 1.2) * h;
+        v[k + 1] += (wind - 18 + w) * h;
+        v[k + 2] += (bz * (1.6 + wind * 0.8) + w * 1.4) * h;
+        const d = 0.976;
         v[k] *= d;
         v[k + 1] *= d;
         v[k + 2] *= d;
@@ -711,10 +786,13 @@ export class Cape {
             p[k + 2] = Z + (dz / l) * r;
           }
           if (p[k + 1] < 0.05) p[k + 1] = 0.05;
+          // it may billow, but never folds up over his head
+          const roof = pin[1] + 0.3 * s * R[(k / 3 / W) | 0];
+          if (p[k + 1] > roof) p[k + 1] = roof;
           const fw = -(dx * bx + dz * bz) + (y > 1.1 * s ? 0.17 : 0.14) * s;
           if (fw > 0) {
-            p[k] += bx * fw * 0.3;
-            p[k + 2] += bz * fw * 0.3;
+            p[k] += bx * fw * 0.6;
+            p[k + 2] += bz * fw * 0.6;
           }
         }
       }

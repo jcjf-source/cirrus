@@ -6,7 +6,20 @@ const unit = (v) => {
 };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
-export const SIZE = { hip: 0.98, waist: 0.08, neck: 0.69, shR: [-0.295, 0.5, -0.01], shL: [0.3, 0.5, -0.01], arm: 0.3, fore: 0.28, palm: 0.082, thigh: 0.45, shin: 0.45, hipX: 0.105, ankle: 0.085 };
+export const SIZE = {
+  hip: 0.98,
+  waist: 0.08,
+  neck: 0.69,
+  shR: [-0.295, 0.5, -0.01],
+  shL: [0.3, 0.5, -0.01],
+  arm: 0.3,
+  fore: 0.28,
+  palm: 0.082,
+  thigh: 0.45,
+  shin: 0.45,
+  hipX: 0.105,
+  ankle: 0.085,
+};
 const flat = (o) => ({ o, x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }),
   add = (a, d, k) => a.map((v, i) => v + d[i] * k);
 

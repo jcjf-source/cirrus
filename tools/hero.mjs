@@ -13,12 +13,12 @@ const two = (a, b, t) => ({ [B[a]]: 1 - t, [B[b]]: t });
 
 // colours: [dark, light], from bottom to top
 const SKIN = [0xe8ad8c, 0xffd9bd],
-  IRON = [0x2a2160, 0x6353b8],
-  IRON2 = [0x3a2f7c, 0x8576dc],
+  IRON = [0x33297a, 0x7a68d0],
+  IRON2 = [0x4a3e9a, 0xa294f2],
   DARK = [0x1b1438, 0x362a66],
   GOLD = [0xc98a35, 0xffe39a],
   WINE = [0x5a1640, 0xa8386c],
-  CLOTH = [0x2a1b48, 0x4d3a78],
+  CLOTH = [0x33235a, 0x5e4a92],
   HAIR = [0xa9a6e0, 0xffffff],
   LEATHER = [0x3b1f38, 0x6e3c50];
 
@@ -51,7 +51,10 @@ const strand = (P, R, o = {}) => {
     o,
   );
 };
-const taper = (r, tip = 0.004, belly = 0.35) => (t) => mix(tip, r, t < belly ? 0.72 + 0.28 * sin(((t / belly) * PI) / 2) : cos((((t - belly) / (1 - belly)) * PI) / 2) ** 0.8);
+const taper =
+  (r, tip = 0.004, belly = 0.35) =>
+  (t) =>
+    mix(tip, r, t < belly ? 0.72 + 0.28 * sin(((t / belly) * PI) / 2) : cos((((t - belly) / (1 - belly)) * PI) / 2) ** 0.8);
 // a curved plate wrapped around the hips: a0 its bearing, w its half width, from y1 down to y0
 const wrap = ({ a0, w, y1, y0, r1, r0, th = 0.013, point = 0.3, squash = 0.86, tip = 0.35 }, o) =>
   field(
@@ -99,25 +102,31 @@ const face = [
 ];
 const faceD = solid(face);
 // eyes: painted patches that follow the face
-const onFace = (outline, by, o) => cut((x, y, z) => abs(faceD(x, y, z) - by) - 0.0022, (x, y, z) => max(outline(abs(x), y), 0.03 - z), o, [0.09, 0.14]);
+const onFace = (outline, by, o) =>
+  cut(
+    (x, y, z) => abs(faceD(x, y, z) - by) - 0.0022,
+    (x, y, z) => max(outline(abs(x), y), 0.03 - z),
+    o,
+    [0.09, 0.14],
+  );
 const eyeShape = (x, y) => {
   // an almond with a lifted outer corner
-  const u = (x - 0.0415) / 0.0245,
-    m = 0.1125 + 0.0035 * u,
-    up = 0.0145 * (1 - abs(u) ** 2.4),
-    dn = 0.0105 * (1 - abs(u) ** 2);
-  return max(y - m - up, m - dn - y, (abs(u) - 1) * 0.0245);
+  const u = (x - 0.043) / 0.027,
+    m = 0.1115 + 0.004 * u,
+    up = 0.0172 * (1 - abs(u) ** 2.4),
+    dn = 0.012 * (1 - abs(u) ** 2);
+  return max(y - m - up, m - dn - y, (abs(u) - 1) * 0.027);
 };
-const iris = (x, y) => hypot(x - 0.0405, (y - 0.114) * 0.9);
+const iris = (x, y) => hypot(x - 0.0415, (y - 0.114) * 0.86);
 const eyes = onFace(eyeShape, 0.0015, { color: [0xffffff, 0xd9d3f5] });
-const irisP = onFace((x, y) => max(iris(x, y) - 0.0112, eyeShape(x, y) + 0.0005), 0.004, { color: [0xb06cff, 0x4a16b8] });
-const pupil = onFace((x, y) => max(iris(x, y) - 0.0048, eyeShape(x, y)), 0.0055, { color: 0x120630 });
+const irisP = onFace((x, y) => max(iris(x, y) - 0.0134, eyeShape(x, y) + 0.0005), 0.004, { color: [0xb06cff, 0x4a16b8] });
+const pupil = onFace((x, y) => max(iris(x, y) - 0.0056, eyeShape(x, y)), 0.0055, { color: 0x120630 });
 const lash = onFace(
   (x, y) => {
-    const u = (x - 0.043) / 0.03,
-      m = 0.1125 + 0.0035 * u + 0.0155 * (1 - min(1, abs(u)) ** 2.4),
-      w = 0.0022 + 0.0024 * clamp((u + 1) / 2);
-    return max(abs(y - m - 0.0012) - w, (abs(u) - 1) * 0.03);
+    const u = (x - 0.0445) / 0.032,
+      m = 0.1115 + 0.004 * u + 0.018 * (1 - min(1, abs(u)) ** 2.4),
+      w = 0.0024 + 0.0028 * clamp((u + 1) / 2);
+    return max(abs(y - m - 0.0012) - w, (abs(u) - 1) * 0.032);
   },
   0.0055,
   { color: 0x1c0f38 },
@@ -125,7 +134,7 @@ const lash = onFace(
 const brow = onFace(
   (x, y) => {
     const u = clamp((x - 0.012) / 0.066),
-      m = 0.1385 + 0.0185 * u - 0.017 * u ** 3;
+      m = 0.1425 + 0.0185 * u - 0.017 * u ** 3;
     return max(abs(y - m) - mix(0.0052, 0.0016, u ** 1.5), 0.012 - x, x - 0.078);
   },
   0.004,
@@ -141,33 +150,146 @@ const skull = ell(0.118, 0.128, 0.135, { p: [0, 0.165, -0.032] }),
   };
 const streak = (x, y, z) => 0.0045 * sin(atan2(x, y - 0.1) * 17 + z * 12) * step(0.12, 0.2, y);
 const lock = (P, r, tip) => strand(P, taper(r, tip), { color: HAIR, k: 0.006 });
-const both = (P, r, j = 0) => [lock(P, r), lock(P.map(([x, y, z]) => [-x * (1 - j), y + j * 0.12, z - j * 0.03]), r * (1 - j * 0.5))];
+const both = (P, r, j = 0) => [
+  lock(P, r),
+  lock(
+    P.map(([x, y, z]) => [-x * (1 - j), y + j * 0.12, z - j * 0.03]),
+    r * (1 - j * 0.5),
+  ),
+];
 const hair = [
   cut(skull.dist, hairline, { color: HAIR, disp: streak }, [0.02, 0.29]),
   // swept fringe, parted on his right
-  lock([[-0.03, 0.27, 0.06], [0.06, 0.29, 0.17], [0.092, 0.135, 0.115]], 0.032),
-  lock([[-0.035, 0.27, 0.06], [0.01, 0.28, 0.175], [0.04, 0.155, 0.142]], 0.026),
-  lock([[-0.04, 0.27, 0.06], [-0.085, 0.275, 0.15], [-0.088, 0.135, 0.112]], 0.029),
-  lock([[-0.03, 0.27, 0.07], [-0.03, 0.265, 0.17], [-0.018, 0.165, 0.147]], 0.016),
+  lock(
+    [
+      [-0.03, 0.27, 0.06],
+      [0.06, 0.29, 0.17],
+      [0.092, 0.135, 0.115],
+    ],
+    0.032,
+  ),
+  lock(
+    [
+      [-0.035, 0.27, 0.06],
+      [0.01, 0.28, 0.175],
+      [0.04, 0.155, 0.142],
+    ],
+    0.026,
+  ),
+  lock(
+    [
+      [-0.04, 0.27, 0.06],
+      [-0.085, 0.275, 0.15],
+      [-0.088, 0.135, 0.112],
+    ],
+    0.029,
+  ),
+  lock(
+    [
+      [-0.03, 0.27, 0.07],
+      [-0.03, 0.265, 0.17],
+      [-0.018, 0.165, 0.147],
+    ],
+    0.016,
+  ),
   // long side strands
-  ...both([[0.095, 0.2, 0.06], [0.135, 0.1, 0.085], [0.094, -0.035, 0.09]], 0.026, 0.08),
-  ...both([[0.1, 0.17, 0.02], [0.15, 0.07, 0.03], [0.118, -0.06, 0.03]], 0.03, 0.05),
+  ...both(
+    [
+      [0.095, 0.2, 0.06],
+      [0.135, 0.1, 0.085],
+      [0.094, -0.035, 0.09],
+    ],
+    0.026,
+    0.08,
+  ),
+  ...both(
+    [
+      [0.1, 0.17, 0.02],
+      [0.15, 0.07, 0.03],
+      [0.118, -0.06, 0.03],
+    ],
+    0.03,
+    0.05,
+  ),
   // swept back crown, layered from the parting to the tie
-  lock([[-0.02, 0.275, 0.055], [0.01, 0.37, -0.05], [0.015, 0.27, -0.215]], 0.036),
-  ...both([[0.035, 0.27, 0.045], [0.1, 0.355, -0.06], [0.085, 0.235, -0.22]], 0.036, 0.04),
-  ...both([[0.08, 0.235, 0.03], [0.158, 0.285, -0.075], [0.135, 0.175, -0.215]], 0.034, 0.05),
-  ...both([[0.095, 0.17, -0.01], [0.155, 0.17, -0.09], [0.12, 0.08, -0.19]], 0.032, 0.05),
-  ...both([[0.075, 0.09, -0.08], [0.115, 0.03, -0.12], [0.07, -0.065, -0.125]], 0.034, 0.06),
+  lock(
+    [
+      [-0.02, 0.275, 0.055],
+      [0.01, 0.37, -0.05],
+      [0.015, 0.27, -0.215],
+    ],
+    0.036,
+  ),
+  ...both(
+    [
+      [0.035, 0.27, 0.045],
+      [0.1, 0.355, -0.06],
+      [0.085, 0.235, -0.22],
+    ],
+    0.036,
+    0.04,
+  ),
+  ...both(
+    [
+      [0.08, 0.235, 0.03],
+      [0.158, 0.285, -0.075],
+      [0.135, 0.175, -0.215],
+    ],
+    0.034,
+    0.05,
+  ),
+  ...both(
+    [
+      [0.095, 0.17, -0.01],
+      [0.155, 0.17, -0.09],
+      [0.12, 0.08, -0.19],
+    ],
+    0.032,
+    0.05,
+  ),
+  ...both(
+    [
+      [0.075, 0.09, -0.08],
+      [0.115, 0.03, -0.12],
+      [0.07, -0.065, -0.125],
+    ],
+    0.034,
+    0.06,
+  ),
   ell(0.055, 0.05, 0.055, { p: [0, 0.21, -0.145], color: HAIR, k: 0.03 }),
 ];
 const T0 = [0, TAIL.at[1], TAIL.at[2]];
 const tail = [
-  strand([[0, T0[1] + 0.0, T0[2] - 0.0], [0, T0[1] - 0.35, T0[2] - 0.05], [0, T0[1] - TAIL.n * TAIL.len - 0.04, T0[2]]], (t) => 0.034 + 0.044 * sin(min(1, t * 1.7) * PI * 0.62) - 0.068 * t ** 1.9, {
-    color: [0x9d97dc, 0xffffff],
-    disp: (x, y, z) => 0.008 * sin(atan2(x, z + 0.17) * 5 + y * 9),
-  }),
-  strand([[0.02, T0[1] - 0.05, T0[2]], [0.115, T0[1] - 0.3, T0[2] - 0.02], [0.085, T0[1] - 0.6, T0[2] - 0.02]], taper(0.034), { color: HAIR, k: 0.012 }),
-  strand([[-0.02, T0[1] - 0.05, T0[2]], [-0.12, T0[1] - 0.26, T0[2] - 0.02], [-0.09, T0[1] - 0.5, T0[2]]], taper(0.032), { color: HAIR, k: 0.012 }),
+  strand(
+    [
+      [0, T0[1] + 0.0, T0[2] - 0.0],
+      [0, T0[1] - 0.35, T0[2] - 0.05],
+      [0, T0[1] - TAIL.n * TAIL.len - 0.04, T0[2]],
+    ],
+    (t) => 0.034 + 0.044 * sin(min(1, t * 1.7) * PI * 0.62) - 0.068 * t ** 1.9,
+    {
+      color: [0x9d97dc, 0xffffff],
+      disp: (x, y, z) => 0.008 * sin(atan2(x, z + 0.17) * 5 + y * 9),
+    },
+  ),
+  strand(
+    [
+      [0.02, T0[1] - 0.05, T0[2]],
+      [0.115, T0[1] - 0.3, T0[2] - 0.02],
+      [0.085, T0[1] - 0.6, T0[2] - 0.02],
+    ],
+    taper(0.034),
+    { color: HAIR, k: 0.012 },
+  ),
+  strand(
+    [
+      [-0.02, T0[1] - 0.05, T0[2]],
+      [-0.12, T0[1] - 0.26, T0[2] - 0.02],
+      [-0.09, T0[1] - 0.5, T0[2]],
+    ],
+    taper(0.032),
+    { color: HAIR, k: 0.012 },
+  ),
 ];
 const tailSkin = (x, y) => {
   const u = clamp((HY + TAIL.at[1] - y) / TAIL.len - 0.5, 0, TAIL.n - 1),
@@ -175,9 +297,25 @@ const tailSkin = (x, y) => {
   return two('t' + i, 't' + (i + 1), u - i);
 };
 const crown = [
-  cut(grow(skull.dist, 0.017), (x, y, z) => abs(y - 0.19 - z * 0.12 - 0.022 * exp(-((x / 0.03) ** 2)) * step(0, 0.05, z)) - 0.0085 - 0.012 * exp(-((x / 0.022) ** 2)) * step(0, 0.05, z), { color: GOLD }, [0.16, 0.23]),
+  cut(
+    grow(skull.dist, 0.017),
+    (x, y, z) =>
+      abs(y - 0.19 - z * 0.12 - 0.022 * exp(-((x / 0.03) ** 2)) * step(0, 0.05, z)) - 0.0085 - 0.012 * exp(-((x / 0.022) ** 2)) * step(0, 0.05, z),
+    { color: GOLD },
+    [0.16, 0.23],
+  ),
 ];
-const horns = [-1, 1].map((s) => strand([[s * 0.108, 0.2, 0.01], [s * 0.2, 0.26, 0.0], [s * 0.175, 0.4, -0.1]], (t) => mix(0.023, 0.003, t ** 0.8), { color: [0x3a2f7c, 0xa996ff] }));
+const horns = [-1, 1].map((s) =>
+  strand(
+    [
+      [s * 0.108, 0.2, 0.01],
+      [s * 0.2, 0.26, 0.0],
+      [s * 0.175, 0.4, -0.1],
+    ],
+    (t) => mix(0.023, 0.003, t ** 0.8),
+    { color: [0x3a2f7c, 0xa996ff] },
+  ),
+);
 
 /* ---------- torso ---------- */
 const Y = FRAMES[B.torso].o[1];
@@ -209,13 +347,23 @@ const spine = (x, y, z) => {
 const line = (x, y) => 0.075 + 0.16 * step(0.46, 0.1, y) * 1.0 - 0.16 * step(0.3, 0.52, y) - x;
 const cuirassEdge = (x, y, z) => max(z > 0 ? line(x, y) : -0.03 - x, 0.13 - y + 0.05 * x, y - 0.565 + abs(x) * 0.12);
 const cuirass = [
-  cut(grow(bodyD, 0.02), cuirassEdge, { color: IRON, disp: (x, y, z) => -0.006 * exp(-(((y - 0.3 - x * 0.35) / 0.008) ** 2)) - 0.006 * exp(-(((y - 0.215 - x * 0.35) / 0.008) ** 2)) }, [0.12, 0.56]),
+  cut(
+    grow(bodyD, 0.02),
+    cuirassEdge,
+    { color: IRON, disp: (x, y, z) => -0.006 * exp(-(((y - 0.3 - x * 0.35) / 0.008) ** 2)) - 0.006 * exp(-(((y - 0.215 - x * 0.35) / 0.008) ** 2)) },
+    [0.12, 0.56],
+  ),
 ];
 const trim = [cut(grow(bodyD, 0.029), (x, y, z) => abs(cuirassEdge(x, y, z) + 0.01) - 0.0125, { color: GOLD }, [0.1, 0.56])];
 // harness from the armoured shoulder to the bare hip, with a broad buckle
 const strap = (x, y) => abs((y - 0.35) * 0.78 - (x - 0.0) * 0.72 + 0.0) - 0.028;
 const harness = [
-  cut(grow(bodyD, 0.0135), (x, y, z) => max(z > -0.02 ? strap(x, y) : abs(y - 0.2 - (-x - 0.13) * 0.0 - 0.1 * step(-0.2, 0.2, x)) - 0.028, x - 0.1, 0.02 - y), { color: LEATHER }, [0.05, 0.6]),
+  cut(
+    grow(bodyD, 0.0135),
+    (x, y, z) => max(z > -0.02 ? strap(x, y) : abs(y - 0.2 - (-x - 0.13) * 0.0 - 0.1 * step(-0.2, 0.2, x)) - 0.028, x - 0.1, 0.02 - y),
+    { color: LEATHER },
+    [0.05, 0.6],
+  ),
 ];
 const collar = [
   field(
@@ -287,7 +435,18 @@ const armR = [
       cyl(0.049, 0.067, 0.15, 0.008, { p: [0.002, -W + 0.075, 0.002], color: LEATHER, disp: (x, y, z) => 0.0045 * sin(y * 130 + x * 40) }),
     ]),
   },
-  { cell: 0.0075, tris: 84, line: false, span: 0.2, center: mid(-1, 0.4), skin: armSkin(-1), prims: place(armF(-1), [tor(0.067, 0.0095, { p: [0.002, -W + 0.15, 0.002], color: GOLD }), tor(0.051, 0.0085, { p: [0.002, -W + 0.004, 0.002], color: GOLD })]) },
+  {
+    cell: 0.0075,
+    tris: 84,
+    line: false,
+    span: 0.2,
+    center: mid(-1, 0.4),
+    skin: armSkin(-1),
+    prims: place(armF(-1), [
+      tor(0.067, 0.0095, { p: [0.002, -W + 0.15, 0.002], color: GOLD }),
+      tor(0.051, 0.0085, { p: [0.002, -W + 0.004, 0.002], color: GOLD }),
+    ]),
+  },
 ];
 function mid(s, l) {
   const F = armF(s);
@@ -305,11 +464,26 @@ const armL = [
     center: mid(1, 0.44),
     skin: armSkin(1),
     prims: place(armF(1), [
-      cyl(0.053, 0.076, 0.21, 0.006, { p: [0, -W + 0.1, 0], color: IRON, disp: (x, y, z) => gaunt(x, y, z) - 0.006 * exp(-((x / 0.007) ** 2)) * step(0, -0.02, z) }),
+      cyl(0.053, 0.076, 0.21, 0.006, {
+        p: [0, -W + 0.1, 0],
+        color: IRON,
+        disp: (x, y, z) => gaunt(x, y, z) - 0.006 * exp(-((x / 0.007) ** 2)) * step(0, -0.02, z),
+      }),
       cap([0, -A - 0.07, -0.055], [0, -A + 0.06, -0.125], 0.03, 0.004, { color: [0x8576dc, 0x3a2f7c], k: 0.02 }), // elbow fin
     ]),
   },
-  { cell: 0.0075, tris: 84, line: false, span: 0.2, center: mid(1, 0.45), skin: armSkin(1), prims: place(armF(1), [tor(0.077, 0.012, { p: [0, -W + 0.208, -0.003], color: GOLD }), tor(0.057, 0.0115, { p: [0, -W + 0.004, -0.004], color: GOLD })]) },
+  {
+    cell: 0.0075,
+    tris: 84,
+    line: false,
+    span: 0.2,
+    center: mid(1, 0.45),
+    skin: armSkin(1),
+    prims: place(armF(1), [
+      tor(0.077, 0.012, { p: [0, -W + 0.208, -0.003], color: GOLD }),
+      tor(0.057, 0.0115, { p: [0, -W + 0.004, -0.004], color: GOLD }),
+    ]),
+  },
 ];
 
 /* ---------- the pauldron: layered plates that ride the left shoulder ---------- */
@@ -327,11 +501,16 @@ const lames = [
   { a: -0.2, b: 0.105, col: IRON },
 ];
 const lipAt = (q, z) => q.b + 0.035 * exp(-((z / 0.05) ** 2)) - 0.25 * z * z;
-const radiusAt = (q, x, z) => shell(x) + 0.032 * step(q.b - 0.12, q.b + 0.03, x) + (q.a < 0 ? 0 : -0.004) + 0.012 * exp(-((z / 0.014) ** 2)) * (x > 0 ? 1 : 0);
+const radiusAt = (q, x, z) =>
+  shell(x) + 0.032 * step(q.b - 0.12, q.b + 0.03, x) + (q.a < 0 ? 0 : -0.004) + 0.012 * exp(-((z / 0.014) ** 2)) * (x > 0 ? 1 : 0);
 const open = (x, y) => -y - 0.085 - 0.3 * max(0, x); // leave the armpit free
-const plates = lames.map((q) => field((x, y, z) => max((hypot(y, z) - radiusAt(q, x, z)) * 0.85, x - lipAt(q, z), q.a - x, open(x, y)), [-0.04, 0.2], { color: q.col }));
+const plates = lames.map((q) =>
+  field((x, y, z) => max((hypot(y, z) - radiusAt(q, x, z)) * 0.85, x - lipAt(q, z), q.a - x, open(x, y)), [-0.04, 0.2], { color: q.col }),
+);
 const rims = lames.map((q) =>
-  field((x, y, z) => max(abs(hypot(y, z) - radiusAt(q, x, z)) * 0.85 - 0.0105, abs(x - lipAt(q, z)) - 0.0125, open(x, y) - 0.004), [-0.05, 0.2], { color: GOLD }),
+  field((x, y, z) => max(abs(hypot(y, z) - radiusAt(q, x, z)) * 0.85 - 0.0105, abs(x - lipAt(q, z)) - 0.0125, open(x, y) - 0.004), [-0.05, 0.2], {
+    color: GOLD,
+  }),
 );
 const crest = [
   // a swept fin of three blades along the top
@@ -353,7 +532,7 @@ const pelvis = [
 ];
 const thighs = [
   cap([0.1, -0.06, 0], [SIZE.hipX, -0.05 - SIZE.thigh, 0], 0.108, 0.066, { color: CLOTH, mirror: true }),
-  ell(0.075, 0.17, 0.07, { p: [0.112, -0.2, 0.038], color: CLOTH, k: 0.04, mirror: true }),
+  ell(0.08, 0.17, 0.078, { p: [0.112, -0.2, 0.038], color: CLOTH, k: 0.04, mirror: true }),
   ell(0.07, 0.15, 0.06, { p: [0.105, -0.24, -0.04], color: CLOTH, k: 0.04, mirror: true }),
 ];
 const legSkin = (x, y) => {
@@ -401,8 +580,8 @@ const legs = [-1, 1].flatMap((s) => {
     inFoot = (p) => place({ o: F, x: [s, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, p),
     skin = (x, y) => two('sn' + n, 'ft' + n, step(F[1] + 0.055, F[1] - 0.015, y)),
     shin = [
-      cap([0, -0.06, 0.0], [0, -0.42, -0.012], 0.062, 0.046, { color: IRON }),
-      ell(0.066, 0.12, 0.062, { p: [0, -0.13, -0.03], color: IRON, k: 0.03 }), // calf
+      cap([0, -0.06, 0.0], [0, -0.42, -0.012], 0.068, 0.05, { color: IRON }),
+      ell(0.074, 0.125, 0.068, { p: [0, -0.13, -0.03], color: IRON, k: 0.03 }), // calf
       cap([0, -0.05, 0.05], [0, -0.38, 0.034], 0.02, 0.014, { color: IRON2, k: 0.045 }), // ridge
     ],
     shinD = solid(shin);
@@ -439,10 +618,10 @@ const legs = [-1, 1].flatMap((s) => {
       center: [F[0], F[1], 0.05],
       skin,
       prims: inFoot([
-        cap([0, 0.05, -0.012], [0, -0.03, -0.008], 0.052, 0.047, { color: DARK }),
-        cap([0, -0.035, -0.02], [0.004, -0.052, 0.13], 0.046, 0.034, { color: DARK, k: 0.03 }),
-        ell(0.047, 0.034, 0.075, { p: [0.004, -0.05, 0.12], color: IRON, k: 0.02 }),
-        cap([0.002, -0.05, 0.16], [0, -0.03, 0.215], 0.022, 0.006, { color: IRON2, k: 0.018 }),
+        cap([0, 0.05, -0.012], [0, -0.03, -0.008], 0.058, 0.052, { color: DARK }),
+        cap([0, -0.035, -0.025], [0.004, -0.05, 0.145], 0.052, 0.042, { color: DARK, k: 0.03 }),
+        ell(0.055, 0.04, 0.085, { p: [0.004, -0.048, 0.13], color: IRON, k: 0.02 }),
+        cap([0.002, -0.048, 0.175], [0, -0.025, 0.24], 0.026, 0.006, { color: IRON2, k: 0.018 }),
         field((x, y) => y + 0.084, [0, 1], { sub: true }),
       ]),
     },
@@ -454,13 +633,27 @@ const HC = [0, HY + 0.15, 0],
   TC = [0, Y + 0.32, 0],
   LC = [0, HP - 0.12, 0];
 const headSkin = only('head');
+// a drawn face wants big calm planes of light, so it is lit almost as if it were an egg
+const soft = (x, y, z, n) => {
+  const m = [x / 0.1, ((y - HY - 0.1) / 0.16) * 0.5, z / 0.115],
+    l = hypot(...m) || 1,
+    k = 0.8 * step(-0.03, 0.05, z);
+  return n.map((v, i) => mix(v, m[i] / l, k));
+};
 const parts = [
-  { cell: 0.0075, tris: 450, span: 0.2, center: HC, prims: inHead(face), skin: headSkin, ao: 0.6 },
+  { cell: 0.0075, tris: 450, span: 0.2, center: HC, prims: inHead(face), skin: headSkin, ao: 0.5, normal: soft },
   { cell: 0.0085, tris: 800, span: 0.3, center: HC, prims: inHead(hair), skin: headSkin, ao: 0.9 },
   { cell: 0.012, tris: 210, span: 0.5, center: [0, HY - 0.15, -0.15], prims: place(at([0, HY, 0]), tail), skin: tailSkin },
   { cell: 0.0055, tris: 80, line: false, span: 0.2, center: HC, prims: inHead(crown), skin: headSkin },
   { cell: 0.0075, tris: 70, span: 0.45, center: HC, prims: inHead(horns), skin: headSkin },
-  { cell: 0.0095, tris: 760, span: 0.62, center: [-0.12, TC[1], 0], prims: [...inTorso(body), ...place(armF(-1), armMeat(SKIN)).map((q, i) => (i ? q : { ...q, k: 0.05 }))], skin: skinned },
+  {
+    cell: 0.0095,
+    tris: 760,
+    span: 0.62,
+    center: [-0.12, TC[1], 0],
+    prims: [...inTorso(body), ...place(armF(-1), armMeat(SKIN)).map((q, i) => (i ? q : { ...q, k: 0.05 }))],
+    skin: skinned,
+  },
   { cell: 0.0085, tris: 210, span: 0.4, center: TC, prims: inTorso(cuirass), skin: spine },
   { cell: 0.007, tris: 130, line: false, span: 0.4, center: TC, prims: inTorso(trim), skin: spine },
   { cell: 0.0065, tris: 70, line: false, span: 0.4, center: TC, prims: inTorso(harness), skin: spine },
@@ -468,9 +661,24 @@ const parts = [
   ...armR,
   ...armL,
   ...plates.map((p, i) => ({ cell: 0.01, tris: [80, 90, 130][i], span: 0.35, center: PF.o, prims: inPaul([p]), skin: () => lameSkin[i] })),
-  ...rims.map((p, i) => ({ cell: 0.0075, tris: [70, 76, 84][i], line: false, span: 0.35, center: PF.o, prims: inPaul([p]), skin: () => lameSkin[i] })),
+  ...rims.map((p, i) => ({
+    cell: 0.0075,
+    tris: [70, 76, 84][i],
+    line: false,
+    span: 0.35,
+    center: PF.o,
+    prims: inPaul([p]),
+    skin: () => lameSkin[i],
+  })),
   { cell: 0.0085, tris: 110, span: 0.55, center: PF.o, prims: inPaul(crest), skin: pSkin },
-  { cell: 0.012, tris: 230, span: 0.5, center: [0, HP - 0.25, 0], prims: inHips([...pelvis, ...thighs.map((q) => ({ ...q, k: q.k || 0.03 }))]), skin: legSkin },
+  {
+    cell: 0.012,
+    tris: 230,
+    span: 0.5,
+    center: [0, HP - 0.25, 0],
+    prims: inHips([...pelvis, ...thighs.map((q) => ({ ...q, k: q.k || 0.03 }))]),
+    skin: legSkin,
+  },
   { cell: 0.0085, tris: 70, span: 0.24, center: [0, HP, 0], prims: inHips(belt), skin: only('hips') },
   { cell: 0.0065, tris: 90, span: 0.24, center: [0, HP, 0.1], prims: inHips(buckle), skin: only('hips') },
   ...[-1, 1].flatMap((s) => {
@@ -498,7 +706,15 @@ const faceParts = [
 // what burns: irises, the belt stone, an inlay down the pauldron
 const glow = [
   { ...paint, cell: 0.002, tris: 56, prims: inHead([irisP]), line: undefined },
-  { cell: 0.007, tris: 60, span: 0.08, center: [0, HP + 0.03, 0.15], ao: 0, prims: inHips([ell(0.034, 0.031, 0.022, { p: [0, 0.03, 0.156], color: 0xffffff })]), skin: only('hips') },
+  {
+    cell: 0.007,
+    tris: 60,
+    span: 0.08,
+    center: [0, HP + 0.03, 0.15],
+    ao: 0,
+    prims: inHips([ell(0.034, 0.031, 0.022, { p: [0, 0.03, 0.156], color: [0x7a3cff, 0xd9b8ff] })]),
+    skin: only('hips'),
+  },
   {
     cell: 0.0065,
     tris: 110,
@@ -507,16 +723,31 @@ const glow = [
     ao: 0,
     skin: pSkin,
     prims: inPaul([
-field((x, y, z) => max(abs(hypot(y, z) - shell(x) - 0.004) - 0.005, abs(abs(z) - 0.065 - 0.012 * sin(x * 45)) - 0.0065, 0.02 - y, -0.13 - x, x - 0.07), [0, 1], { color: 0xffffff }),
+      field(
+        (x, y, z) =>
+          max(abs(hypot(y, z) - shell(x) - 0.004) - 0.005, abs(abs(z) - 0.065 - 0.012 * sin(x * 45)) - 0.0065, 0.02 - y, -0.13 - x, x - 0.07),
+        [0, 1],
+        { color: 0xa678ff },
+      ),
     ]),
   },
-  { cell: 0.007, tris: 40, span: 0.07, center: [0, HY + 0.22, 0.12], ao: 0, skin: headSkin, prims: inHead([ell(0.0095, 0.0145, 0.01, { p: [0, 0.226, 0.116], color: 0xffffff })]) },
+  {
+    cell: 0.007,
+    tris: 40,
+    span: 0.07,
+    center: [0, HY + 0.22, 0.12],
+    ao: 0,
+    skin: headSkin,
+    prims: inHead([ell(0.0095, 0.0145, 0.01, { p: [0, 0.226, 0.116], color: 0xb48cff })]),
+  },
 ];
 // one plain figure for the shadow and for the shape seen through walls
 const G = (q) => q.prims,
-  noGold = parts.filter((p) => p.line !== false && p.tris > 49);
+  noGold = parts.filter((p) => p.line !== false && p.tris > 49 && p.skin !== tailSkin),
+  rope = parts.find((p) => p.skin === tailSkin);
 const low = [
-  { cell: 0.02, tris: 760, span: 1.25, center: [0, 1.1, 0], ao: 0, slack: 0.05, prims: noGold.flatMap(G).filter((q) => !q.sub), skin: null },
+  { cell: 0.02, tris: 720, span: 1.25, center: [0, 1.1, 0], ao: 0, slack: 0.05, prims: noGold.flatMap(G).filter((q) => !q.sub), skin: null },
+  { ...rope, cell: 0.02, tris: 60, ao: 0 },
 ];
 low[0].skin = (() => {
   // follow whichever part is closest
@@ -526,7 +757,7 @@ low[0].skin = (() => {
       s;
     for (const q of L) {
       const d = abs(q.d(x, y, z));
-      if (d < b) (b = d), (s = q.s);
+      if (d < b) ((b = d), (s = q.s));
     }
     return s(x, y, z);
   };
