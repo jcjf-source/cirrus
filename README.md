@@ -53,6 +53,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/ui.js` | HUD, menus, input |
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |
 | `js/score.js` | The music: tunes, chords, drum patterns, and how they follow the fight |
+| `js/bossmusic.js`, `js/players.js` | A theme for each of the other bosses; how a line or a chord is played |
 | `js/bake.js`, `js/synth.js` | Rendering the instruments and impacts in a worker; mixing, echo and limiter |
 | `js/icons.js` | Painted SVG art: skills, items by slot and base, omens, islands, the logo |
 | `js/gfx.js` | Shared rendering helpers |
