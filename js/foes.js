@@ -102,7 +102,7 @@ export function shatterGeo(kind) {
     sum[i + 1] = sum[i] + v.cross(q).length();
   }
   // seeds: spread over the surface by area, each the loneliest of a few tries, so pieces come out even and chunky
-  const n = { wisp: 7, boss: 60, hart: 28, hound: 9, pilgrim: 8, fledge: 7 }[kind] || 20,
+  const n = { wisp: 7, boss: 60, hart: 28, hound: 9, pilgrim: 8, fledge: 7 }[kind.split(':')[0]] || 20,
     S = [],
     far = (i, s) => (cen[s * 3] - cen[i * 3]) ** 2 + (cen[s * 3 + 1] - cen[i * 3 + 1]) ** 2 + (cen[s * 3 + 2] - cen[i * 3 + 2]) ** 2;
   while (S.length < n) {

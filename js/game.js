@@ -861,7 +861,7 @@ class Core {
       this.sun.target.position.set(s[0] - 4, 0, s[2]);
     } else {
       const port = clamp(1.2 - asp, 0, 0.7),
-        D0 = (15.8 + port * 10.5) * (this.boss ? 1.14 : 1),
+        D0 = (15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : 1),
         pitch = 0.9;
       c.fov = 42 + port * 9;
       this.camD = lerp(this.camD || D0, D0, 0.05);
