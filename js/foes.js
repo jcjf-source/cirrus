@@ -50,6 +50,7 @@ export function shatterGeo(kind) {
   if (broken[kind]) return broken[kind];
   const m = foeModel(kind);
   m.update(0, 0, 0);
+  const posed = m.bake?.(); // a skinned model hands over its own frozen shape
   m.root.updateMatrixWorld(true);
   const P = [],
     N = [],
@@ -60,7 +61,7 @@ export function shatterGeo(kind) {
     white = new T.Color(1, 1, 1);
   m.root.traverse((o) => {
     if (!o.isMesh || !o.visible || o.material.side === T.BackSide || o.material.blending === T.AdditiveBlending) return;
-    const g = o.geometry,
+    const g = posed?.get(o) || o.geometry,
       { position, normal, color } = g.attributes,
       k = o.material.isMeshBasicMaterial ? 2 : 1,
       tint = color ? white : o.material.color || white,
@@ -71,7 +72,7 @@ export function shatterGeo(kind) {
     for (let j = 0; j < n; j++) {
       const w = j + turn[j % 3],
         i = g.index ? g.index.getX(w) : w;
-      if (o.isSkinnedMesh) {
+      if (o.isSkinnedMesh && !posed?.has(o)) {
         // bend the normal with the bones: move the point and a point just above it
         o.getVertexPosition(i, v);
         q.fromBufferAttribute(normal, i).multiplyScalar(0.01).add(_p.fromBufferAttribute(position, i));

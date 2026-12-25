@@ -388,7 +388,7 @@ export function sculpt(name, models, { skinned = false } = {}) {
   const t = Date.now(),
     out = {};
   for (const [k, parts] of Object.entries(models)) {
-    const M = build(parts);
+    const M = Array.isArray(parts) ? build(parts) : parts; // or a mesh you built yourself
     out[k] = pack(M, skinned);
     if (parts.edge) out[k].edge = parts.edge; // only this many triangles, from the first, get an outline
     console.log(`${name}.${k}: ${M.p.length / 3} vertices, ${M.i.length / 3} triangles`);
