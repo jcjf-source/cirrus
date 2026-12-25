@@ -613,7 +613,8 @@ export function bossModel({ M, body, add, lit }) {
     halos.position.set(0, 0.52 - f * f * 4.4, -0.3 - f * 0.7);
     halos.rotation.set(-f * 1.45 - head.rotation.x * 0.7, 0, 0);
     halos.scale.setScalar(damp(halos.scale.x, hs, 8, dt));
-    sun.rotation.z = wheel.rotation.z = t * 0.12;
+    sun.rotation.z = t * 0.12;
+    wheel.rotation.z = Math.sin(t * 0.35) * 0.1; // it sways: turned right round, its hoops would cross her face
     ring.rotation.z = -t * 0.55;
     beads.rotation.z = t * 0.1;
     ring.scale.setScalar(1 + (cur[AT.halo] - 1) * 0.5);

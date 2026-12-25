@@ -610,7 +610,7 @@ function wheel() {
   R.hoop(F, 0.9, 0.935, 0.02, 36, col, 0, { bevel: 0 });
   R.hoop(F, 0.58, 0.65, 0.022, 32, col, 0, { reps: 14, bevel: 0 });
   R.hoop(F, 0.28, 0.32, 0.018, 20, col, 0, { bevel: 0 });
-  for (const [rx, ry, r] of [[1.12, 0.35, 1.02], [1.12, -0.42, 0.96], [0.1, 0.72, 0.86]]) R.hoop(turn(rx, ry), r - 0.028, r + 0.028, 0.016, 40, col, 0, { bevel: 0 });
+  for (const [rx, ry, r] of [[1.12, 0.35, 1.02], [1.12, -0.42, 0.96], [0.1, 0.42, 0.86]]) R.hoop(turn(rx, ry), r - 0.028, r + 0.028, 0.016, 40, col, 0, { bevel: 0 });
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * TAU,
       side = sub(F(a + 0.1, 1, 0), F(a, 1, 0));
@@ -680,7 +680,7 @@ const LAY = {
   front: (m) => lay(m, 'front', { lo: 0.05, hi: 0.3 }),
   back: (m) => bare(m),
   hip: (m) => lay(m, 'front', { both: true, lo: 0.0, hi: 0.18 }),
-  cap: (m) => lay(m, 'front', { both: true, lo: 0.0, hi: 0.2, where: (x, y) => 1 - smooth(3.86, 3.93, y) * (1 - smooth(0.47, 0.5, abs(x))) }),
+  cap: (m) => lay(m, 'front', { both: true, lo: 0.22, hi: 0.5, where: (x, y) => 1 - smooth(3.86, 3.93, y) * (1 - smooth(0.47, 0.5, abs(x))) }),
   leg: (m) => {
     lay(m, 'front', { mirror: true, lo: 0.25, hi: 0.55, where: (x, y) => smooth(1.29, 1.33, y) * (1 - smooth(2.14, 2.2, y)) });
     for (let i = 0, v = 0; i < m.p.length; i += 3, v += 4)
