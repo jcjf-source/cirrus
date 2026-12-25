@@ -372,15 +372,27 @@ function lamps() {
       .add(sph(0.09, 6), 0xffc23a, { p: [x, y, z + 0.045 * s], s: [s, s, s * 0.5] })
       .add(sph(0.07, 5), 0x1c0208, { p: [x, y, z + 0.07 * s], s: [s * 0.4, s * 1.2, s * 0.5] });
   const rim = (r, w, n) => new T.TorusGeometry(r, w, 3, n);
-  sun.add(rim(1.02, 0.05, 40), 0xc06a12).add(rim(0.9, 0.018, 28), 0xf0b860);
+  sun.add(rim(1.03, 0.016, 40), 0xffb030).add(rim(0.55, 0.012, 28), 0xffb030);
+  for (let i = 0; i < 12; i++) {
+    const a = ((i + 0.5) / 12) * TAU;
+    sun.add(cone(0.028, 0.34, 3), [0xe08a1c, 0xffe3a0], { p: [Math.sin(a) * 1.33, Math.cos(a) * 1.33, 0], r: [0, 0, -a], s: [1, 1, 0.5] });
+  }
+  // the wheel itself: beaten gold, spoked, with two more hoops standing through it like an astrolabe
+  const G = [0x8a5c1c, 0xf2c468],
+    wheel = new Geo().add(rim(1.1, 0.045, 40), G).add(rim(0.95, 0.028, 36), G).add(rim(0.62, 0.036, 30), G).add(rim(0.3, 0.024, 18), G);
+  wheel.add(new T.TorusGeometry(0.98, 0.026, 3, 36), G, { r: [0.46, 0.1, 0] }).add(new T.TorusGeometry(0.86, 0.024, 3, 34), G, { r: [-0.08, 0.5, 0] });
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * TAU,
-      L = i % 6 === 0 ? 0.85 : i % 2 ? 0.26 : 0.48;
-    sun.add(cone(i % 2 ? 0.045 : 0.07, L, 3), [0xc06a12, 0xffdf9a], {
-      p: [Math.sin(a) * (1.06 + L / 2), Math.cos(a) * (1.06 + L / 2), 0],
-      r: [0, 0, -a],
-      s: [1, 1, 0.5],
-    });
+      at = (r, z = 0) => [Math.sin(a) * r, Math.cos(a) * r, z];
+    if (i % 2 === 0) wheel.add(box(0.026, 0.8, 0.026), G, { p: at(0.7), r: [0, 0, -a] });
+    else wheel.add(sph(0.034, 5), G, { p: at(1.025) });
+    if (i % 6 === 0) wheel.add(cone(0.075, i ? 0.55 : 0.95, 4), G, { p: at(i ? 1.4 : 1.6), r: [0, 0, -a], s: [1, 1, 0.5] });
+    else if (i % 3 === 0)
+      wheel
+        .add(sph(0.095, 8), G, { p: at(1.2) })
+        .add(new T.TorusGeometry(0.15, 0.022, 3, 14), G, { p: at(1.2) })
+        .add(cone(0.05, 0.4, 4), G, { p: at(1.52), r: [0, 0, -a], s: [1, 1, 0.5] });
+    else if (i % 2 === 0) wheel.add(cone(0.05, 0.24, 4), G, { p: at(1.24), r: [0, 0, -a], s: [1, 1, 0.5] });
   }
   ring.add(rim(0.7, 0.02, 28), 0xd99a44);
   for (let i = 0; i < 12; i++) {
@@ -394,7 +406,7 @@ function lamps() {
     beads.add(cone(0.07, 0.26, 3), 0xe8a03a, { p: [Math.sin(a) * 1.5, Math.cos(a) * 1.5, 0], r: [0, 0, -a], s: [1, 1, 0.4] });
     beads.add(cone(0.07, 0.2, 3), 0xe8a03a, { p: [Math.sin(a) * 1.36, Math.cos(a) * 1.36, 0], r: [0, 0, Math.PI - a], s: [1, 1, 0.4] });
   }
-  return { eye, pupil, inner, sun, ring, beads };
+  return { eye, pupil, inner, sun, ring, beads, wheel };
 }
 
 const X = new T.Vector3(),
@@ -448,7 +460,8 @@ export function bossModel({ M, body, add, lit }) {
   halos.position.set(0, 0.62, -0.5);
   const sun = lamp('sun', halos, 0, 0, 0),
     ring = lamp('ring', halos, 0, 0, 0.06),
-    beads = lamp('beads', halos, 0, 0, -0.08);
+    beads = lamp('beads', halos, 0, 0, -0.08),
+    wheel = add(L.wheel.build(), halos);
   eye.visible = inner.visible = false;
 
   const cur = POSE.rest[0].v.slice();
@@ -580,7 +593,7 @@ export function bossModel({ M, body, add, lit }) {
     halos.position.set(0, 0.62 - f * f * 4.6, -0.5 - f * 0.5);
     halos.rotation.set(-f * 1.45 - head.rotation.x * 0.7, 0, 0);
     halos.scale.setScalar(damp(halos.scale.x, hs, 8, dt));
-    sun.rotation.z = t * 0.25;
+    sun.rotation.z = wheel.rotation.z = t * 0.12;
     ring.rotation.z = -t * 0.55;
     beads.rotation.z = t * 0.1;
     ring.scale.setScalar(1 + (hs - 1) * 0.5);

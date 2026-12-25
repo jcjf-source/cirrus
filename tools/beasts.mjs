@@ -1,5 +1,7 @@
 // The two big common enemies: the Dawnhart and the Candlemother. Writes js/mesh/beasts.js, posed and animated by js/beasts.js.
-import { sculpt, build, ell, cap, box, field, poly } from './sculpt.mjs';
+// They follow concept-art/mobs/mob_04 and mob_05.
+import { sculpt, build, ell, cap, box, tor, sphere, eval1 } from './sculpt.mjs';
+import { Raw, chain, TAU } from './raw.mjs';
 
 const { sin, cos, PI, hypot, max, min, abs, sqrt, atan2, exp } = Math;
 const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -154,6 +156,16 @@ const sheet = (f, nu, nv, col, bones, outward) => {
     }
   return M;
 };
+// a sheet whose columns stand where they are told, so that a gold border can have a hard edge
+const trimmed = (f, us, nv, col, bones, outward) => {
+  const n = us.length - 1,
+    w = (u) => {
+      const i = min(n - 1, max(0, Math.floor(u * n)));
+      return us[i] + (us[i + 1] - us[i]) * (u * n - i);
+    };
+  return sheet((u, v) => f(w(u), v), n, nv, (u, v, p) => col(w(u), v, p), (u, v, p) => bones(w(u), v, p), outward);
+};
+const border = (b, n) => [0, b, b + 0.002, ...Array.from({ length: n }, (_, i) => b + 0.002 + ((1 - 2 * b - 0.004) * (i + 1)) / (n + 1)), 1 - b - 0.002, 1 - b, 1];
 const flame = (p, h, r, bone, n = 4, c = [0xff8a1e, 0xffe9a0]) =>
   tube(
     [add(p, [0, -h * 0.18, 0]), add(p, [0, h * 0.16, 0]), add(p, [h * 0.05, h * 0.5, 0]), add(p, [-h * 0.03, h, 0])],
@@ -240,10 +252,37 @@ const crack = (M, way, w, step = 0.1, jag = 0.035, color = [0xf08a1c, 0xe8600c])
 
 /* ---------- Dawnhart ---------- */
 // bones, matching HART in js/beasts.js
-const B = { pel: 0, mid: 1, chest: 2, n1: 3, n2: 4, n3: 5, n4: 6, head: 7, fr: 8, fl: 9, F: [10, 13], H: [16, 19], tail: 22 };
-const PORC = [0xe6d6ee, 0xffffff],
-  WHITE = 0xffffff,
-  GOLD = [0xb8741c, 0xffd873];
+const B = { pel: 0, mid: 1, chest: 2, n1: 3, n2: 4, n3: 5, n4: 6, head: 7, fr: 8, fl: 9, F: [10, 13], H: [16, 19], tail: 22, hang: [23, 24] };
+const PORC = [0xcbc3b8, 0xfffcf6],
+  WHITE = 0xfffdf8,
+  GOLD = [0x8a5c1c, 0xf2c468],
+  IRON = [0x15110e, 0x463d35];
+// a black plate with an engraved face: f(u, v) => point, u across and v along, with a gold wire round the two long edges
+const plate = (f, nu, nv, bone, outward, scrolls = [], wire = 0.014) => {
+  const bones = [[bone, 1]],
+    edge = (v) => Array.from({ length: nu + 1 }, (_, i) => f(i / nu, v)),
+    out = (p, k) => add(p, unit(outward(p)), k);
+  return [
+    sheet(f, nu, nv, (u, v) => mix(...IRON.map(rgb), 0.25 + 0.5 * abs(sin(u * 23 + v * 5)) * abs(cos(v * 9))), () => bones, outward),
+    ...[0, 1].map((v) => tube(edge(v).map((p) => out(p, 0.004)), Array(nu + 1).fill(wire), 3, GOLD, bone)),
+    // scrolls: [u, v, size in u, size in v, turn]
+    ...scrolls.map(([u, v, su, sv, k = 1]) =>
+      tube(
+        Array.from({ length: 11 }, (_, i) => {
+          const a = i * 0.62,
+            r = 1 - i / 12;
+          return out(f(u + k * cos(a) * su * r, v + sin(a) * sv * r), 0.007);
+        }),
+        Array.from({ length: 11 }, (_, i) => 0.0095 * (1 - i / 16)),
+        3,
+        [0xe0a63e, 0xf2c468],
+        bone,
+      ),
+    ),
+  ];
+};
+const bell = (R, p, k, bone) =>
+  R.tube([[0, 0.03], [0, 0], [0, -0.05], [0, -0.085], [0, -0.1]].map(([x, y]) => add(p, [x, y * k, 0])), [0.008, 0.024, 0.034, 0.042, 0.056].map((r) => r * k), 7, (u) => mix(rgb(GOLD[1]), rgb(GOLD[0]), u * 0.7), bone);
 
 function hart() {
   const leg = (base, i) => [base[0] + i, base[1] + i],
@@ -263,21 +302,21 @@ function hart() {
       ell(0.12, 0.17, 0.32, { p: [0, 1.6, 0.26], color: WHITE, bone: B.chest, k: 0.16 }),
       ell(0.17, 0.3, 0.2, { p: [0, 1.32, 0.62], color: PORC, bone: B.chest, k: 0.14, disp: fur }),
       // tail, held up
-      cap([0, 1.5, -0.86], [0, 1.66, -1.06], 0.075, 0.035, { color: WHITE, bone: B.tail, k: 0.07 }),
+      cap([0, 1.5, -0.86], [0, 1.52, -1.02], 0.075, 0.05, { color: WHITE, bone: B.tail, k: 0.07 }),
       // shoulders and haunches
       ell(0.13, 0.33, 0.22, { p: [0.2, 1.28, 0.42], r: [0.25, 0, 0.1], color: PORC, bone: leg(B.F, 0), mirror: true, k: 0.1 }),
       ell(0.155, 0.38, 0.29, { p: [0.19, 1.22, -0.58], r: [-0.3, 0, 0.1], color: PORC, bone: leg(B.H, 0), mirror: true, k: 0.1 }),
       // forelegs
-      cap([0.21, 1.1, 0.4], [0.2, 0.6, 0.44], 0.115, 0.062, { color: [0xffffff, 0xf3e6f2], bone: leg(B.F, 0), mirror: true, k: 0.08 }),
-      ell(0.068, 0.085, 0.075, { p: [0.2, 0.58, 0.455], color: 0xffe9c2, bone: leg(B.F, 1), mirror: true, k: 0.04 }),
-      cap([0.2, 0.56, 0.44], [0.2, 0.19, 0.43], 0.05, 0.042, { color: [0xf3e6f2, 0xffd99a], bone: leg(B.F, 1), mirror: true, k: 0.04 }),
-      ell(0.056, 0.06, 0.066, { p: [0.2, 0.18, 0.425], color: 0xffc766, bone: leg(B.F, 2), mirror: true, k: 0.03 }),
+      cap([0.21, 1.1, 0.4], [0.2, 0.6, 0.44], 0.115, 0.062, { color: [0xffffff, 0xeee6da], bone: leg(B.F, 0), mirror: true, k: 0.08 }),
+      ell(0.068, 0.085, 0.075, { p: [0.2, 0.58, 0.455], color: 0xf2e2c4, bone: leg(B.F, 1), mirror: true, k: 0.04 }),
+      cap([0.2, 0.56, 0.44], [0.2, 0.19, 0.43], 0.05, 0.042, { color: [0xeee6da, 0xecd2a0], bone: leg(B.F, 1), mirror: true, k: 0.04 }),
+      ell(0.056, 0.06, 0.066, { p: [0.2, 0.18, 0.425], color: 0xe8c078, bone: leg(B.F, 2), mirror: true, k: 0.03 }),
       // hind legs: stifle forward, hock back
-      cap([0.21, 1.08, -0.5], [0.21, 0.86, -0.5], 0.18, 0.12, { color: [0xffffff, 0xf6ecf6], bone: leg(B.H, 0), mirror: true, k: 0.08 }),
-      cap([0.21, 0.9, -0.5], [0.2, 0.6, -0.84], 0.115, 0.056, { color: [0xf6ecf6, 0xf3e6f2], bone: leg(B.H, 1), mirror: true, k: 0.07 }),
-      ell(0.058, 0.09, 0.07, { p: [0.2, 0.6, -0.86], r: [0.3, 0, 0], color: 0xffe9c2, bone: leg(B.H, 2), mirror: true, k: 0.04 }),
-      cap([0.2, 0.58, -0.85], [0.2, 0.19, -0.77], 0.052, 0.042, { color: [0xf3e6f2, 0xffd99a], bone: leg(B.H, 2), mirror: true, k: 0.04 }),
-      ell(0.056, 0.06, 0.066, { p: [0.2, 0.17, -0.765], color: 0xffc766, bone: leg(B.H, 2), mirror: true, k: 0.03 }),
+      cap([0.21, 1.08, -0.5], [0.21, 0.86, -0.5], 0.18, 0.12, { color: [0xffffff, 0xf4eee4], bone: leg(B.H, 0), mirror: true, k: 0.08 }),
+      cap([0.21, 0.9, -0.5], [0.2, 0.6, -0.84], 0.115, 0.056, { color: [0xf4eee4, 0xeee6da], bone: leg(B.H, 1), mirror: true, k: 0.07 }),
+      ell(0.058, 0.09, 0.07, { p: [0.2, 0.6, -0.86], r: [0.3, 0, 0], color: 0xf2e2c4, bone: leg(B.H, 2), mirror: true, k: 0.04 }),
+      cap([0.2, 0.58, -0.85], [0.2, 0.19, -0.77], 0.052, 0.042, { color: [0xeee6da, 0xecd2a0], bone: leg(B.H, 2), mirror: true, k: 0.04 }),
+      ell(0.056, 0.06, 0.066, { p: [0.2, 0.17, -0.765], color: 0xe8c078, bone: leg(B.H, 2), mirror: true, k: 0.03 }),
     ],
   };
   // cloven gold hooves
@@ -290,13 +329,13 @@ function hart() {
         ],
         [0.04, 0.056],
         5,
-        [0x8a4a12, 0xffcf5e].reverse(),
+        [0x5a4a3c, 0x0d0a09],
         bone,
         { squash: [0.72, 1.25] },
       ),
     );
   const hooves = [1, -1].flatMap((s, i) => [...hoof(s * 0.2, 0.43, B.F[i] + 2), ...hoof(s * 0.2, -0.765, B.H[i] + 2)]);
-  // the neck: a stack of porcelain cuffs, one or two more than a stag should have
+  // the neck: one long muscle, plated down the back
   const N = [
       [0, 1.42, 0.52],
       [0, 1.72, 0.74],
@@ -305,26 +344,47 @@ function hart() {
       [0, 2.58, 1.03],
     ],
     NR = [0.27, 0.205, 0.165, 0.138, 0.12];
-  const neck = [0, 1, 2, 3].map((i) => {
-    const a = N[i],
-      b = N[i + 1],
-      m = (t) => add(a, sub(b, a), t);
-    return tube(
-      [m(-0.12), m(0.04), m(0.45), m(0.93), m(0.97)],
-      [NR[i] * 0.72, NR[i] * 1.0, NR[i] * 0.93, NR[i + 1] * 1.13, NR[i + 1] * 0.7],
-      9,
-      [0xe2d0ea, 0xffffff],
-      B.n1 + i,
-      { squash: [0.86, 1.1] },
-    );
-  });
-  const collars = [1, 2, 3].map((i) => {
-    const a = N[i],
-      d = unit(sub(N[i + 1], N[i - 1]));
-    return tube([add(a, d, -0.035), add(a, d, 0.035)], [NR[i] * 1.0, NR[i] * 0.98], 9, 0xff8a24, B.n1 + i, { squash: [0.86, 1.1] });
+  const along = (t) => {
+      const i = min(3, max(0, Math.floor(t)));
+      return add(N[i], sub(N[i + 1], N[i]), t - i);
+    },
+    thick = (t) => {
+      const i = min(3, max(0, Math.floor(t)));
+      return NR[i] + (NR[i + 1] - NR[i]) * (t - i);
+    },
+    NT = [-0.35, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4.05];
+  const neck = tube(
+    NT.map(along),
+    NT.map((t) => thick(max(0, t)) * (t < 0 ? 0.9 : 1)),
+    10,
+    PORC,
+    (u) => {
+      const t = NT[Math.round(u * (NT.length - 1))];
+      return chain([B.chest, B.n1, B.n1 + 1, B.n1 + 2, B.n1 + 3, B.head], max(0, t + 0.6));
+    },
+    { squash: [0.86, 1.1] },
+  );
+  const crest = [0, 1, 2, 3].flatMap((i) => {
+    // each plate wraps the back of its own joint and overlaps the next; its corners come to points
+    const T = unit(sub(N[i + 1], N[i])),
+      back = cross(T, [1, 0, 0]),
+      f = (u, v) => {
+        const s = u * 2 - 1,
+          a = s * 1.5,
+          t = i + 0.02 + (v * 0.98 + 0.1) * (1 - 0.35 * abs(s)) + 0.1 * abs(s),
+          r = thick(t) + 0.035 + 0.03 * (1 - v),
+          c = along(t),
+          b = back[2] > 0 ? back.map((q) => -q) : back;
+        return add([c[0] + sin(a) * r * 0.9, c[1], c[2]], b, cos(a) * r * 1.12);
+      },
+      top = f(0.5, 0.75),
+      k = 1 - i * 0.12,
+      R = new Raw();
+    R.ray(add(top, [0, -0.05, 0.03]), add(top, [0, 0.13 * k, -0.27 * k]), 0.05, 0.035, [1, 0, 0], IRON[1], 0xffd27a, B.n1 + i, 0.3);
+    return [...plate(f, 8, 2, B.n1 + i, (p) => sub(p, along(i + 0.5)), i < 2 ? [[0.2, 0.5, 0.09, 0.3], [0.8, 0.5, 0.09, 0.3, -1]] : [], 0.011), R.mesh];
   });
   // a ruff of porcelain leaves where the neck meets the chest
-  const ruff = [0, 1, 2].flatMap((row) =>
+  const ruff = [0, 1].flatMap((row) =>
     [...Array(8 - row)].map((_, i, all) => {
       const a = ((i + 0.5) / all.length - 0.5) * (3.9 - row * 0.5),
         c = add(N[0], sub(N[1], N[0]), 0.75 - row * 0.42),
@@ -339,7 +399,7 @@ function hart() {
               [B.n1, 0.6],
               [B.chest, 0.4],
             ],
-        [w, p, g] = [0xffffff, 0xd9c6e6, 0xf2b64a].map(rgb),
+        [w, p, g] = [0xfffdf8, 0xbfb09a, 0xe9dcc4].map(rgb),
         top = vert(L, at(R * 0.86, 0.1), nn, p, bone),
         l = vert(L, add(at(R * 1.06, -0.05), side), unit(add(nn, side, 6)), w, bone),
         r = vert(L, add(at(R * 1.06, -0.05), side, -1), unit(add(nn, side, -6)), w, bone),
@@ -356,132 +416,241 @@ function hart() {
   const HP = [0, 2.62, 1.06],
     skull = (o) => [
       ell(0.125, 0.135, 0.17, { p: [0, 2.62, 1.1], color: PORC }),
-      cap([0, 2.63, 1.18], [0, 2.47, 1.56], 0.098, 0.052, { color: [0xffffff, 0xfff0e2], k: 0.09 }),
-      ell(0.05, 0.04, 0.05, { p: [0, 2.46, 1.59], color: 0xe9a24c, k: 0.03 }),
-      cap([0, 2.53, 1.15], [0, 2.42, 1.48], 0.075, 0.032, { color: 0xeadcf0, k: 0.05 }),
+      cap([0, 2.63, 1.18], [0, 2.47, 1.56], 0.098, 0.052, { color: [0xfffdf8, 0xf0e8dc], k: 0.09 }),
+      ell(0.05, 0.04, 0.05, { p: [0, 2.46, 1.59], color: 0x2a211d, k: 0.03 }),
+      cap([0, 2.53, 1.15], [0, 2.42, 1.48], 0.075, 0.032, { color: 0xd9cfc2, k: 0.05 }),
       // brow, cheek, closed lid
       ell(0.035, 0.03, 0.08, { p: [0.095, 2.69, 1.2], r: [0.4, 0.2, 0], color: WHITE, k: 0.04 }),
-      ell(0.03, 0.045, 0.06, { p: [0.115, 2.615, 1.22], r: [0.4, 0.25, 0], color: 0x9b3b2a, sub: true, k: 0.02 }),
+      ell(0.03, 0.045, 0.06, { p: [0.115, 2.615, 1.22], r: [0.4, 0.25, 0], color: 0x4a2f22, sub: true, k: 0.02 }),
       // ear
-      ell(0.03, 0.17, 0.085, { p: [0.235, 2.7, 0.98], r: [-0.35, 0.5, -1.05], color: [0xffffff, 0xffd9a8], k: 0.03 }),
+      ell(0.03, 0.17, 0.085, { p: [0.235, 2.7, 0.98], r: [-0.35, 0.5, -1.05], color: [0xfffdf8, 0xb98a72], k: 0.03 }),
       box(0.6, 1.4, 1.4, 0, { p: [-0.302, 2.6, 1.2], sub: true }),
     ],
     half = build([{ cell: 0.0125, tris: 175, span: 0.6, center: [0, 2.6, 1.2], ao: 0.7, prims: skull() }]);
   half.j = half.j.map((_, i) => (i % 4 ? 0 : B.fr));
   half.w = half.w.map((_, i) => (i % 4 ? 0 : 1));
   const head = [half, flip(half, (b) => (b === B.fr ? B.fl : b))];
-  // antlers: a main beam that sweeps out, back and up again, with tines that keep dividing
+  // antlers: a heavy beam that runs out level and then climbs, with tines that keep dividing
   const beam = [
-      [0.06, 2.7, 1.04],
-      [0.2, 2.87, 0.9],
-      [0.46, 3.02, 0.74],
-      [0.74, 3.2, 0.7],
-      [0.93, 3.48, 0.8],
-      [0.96, 3.78, 0.98],
+      [0.07, 2.7, 1.04],
+      [0.22, 2.84, 0.94],
+      [0.52, 2.93, 0.82],
+      [0.84, 3.06, 0.74],
+      [1.06, 3.32, 0.74],
+      [1.12, 3.66, 0.86],
+      [1.02, 3.96, 1.0],
     ],
     tine = [
       // [from, mid, tip, radius]
-      [[0.13, 2.78, 0.97], [0.2, 2.86, 1.22], [0.25, 3.08, 1.4], 0.036],
-      [[0.44, 3.01, 0.75], [0.42, 3.24, 0.84], [0.36, 3.52, 0.98], 0.036],
-      [[0.64, 3.12, 0.71], [0.84, 3.14, 0.5], [1.06, 3.3, 0.36], 0.034],
-      [[0.78, 3.24, 0.71], [0.7, 3.5, 0.62], [0.68, 3.8, 0.56], 0.034],
-      [[0.93, 3.48, 0.8], [1.1, 3.62, 0.76], [1.27, 3.84, 0.8], 0.03],
-    ];
+      [[0.14, 2.79, 0.98], [0.2, 2.95, 1.2], [0.2, 3.22, 1.3], 0.042],
+      [[0.38, 2.9, 0.87], [0.42, 3.1, 0.98], [0.35, 3.44, 1.02], 0.044],
+      [[0.66, 3.0, 0.78], [0.68, 3.32, 0.74], [0.57, 3.74, 0.76], 0.046],
+      [[0.88, 3.1, 0.74], [1.14, 3.12, 0.56], [1.34, 3.36, 0.46], 0.038],
+      [[1.06, 3.32, 0.74], [1.28, 3.42, 0.8], [1.46, 3.74, 0.84], 0.036],
+      [[1.1, 3.5, 0.8], [0.95, 3.74, 0.7], [0.9, 4.02, 0.64], 0.034],
+    ],
+    onBeam = (t) => {
+      const i = min(5, Math.floor(t));
+      return add(beam[i], sub(beam[i + 1], beam[i]), t - i);
+    };
   const antler = merge(
-      tube(beam, [0.062, 0.055, 0.048, 0.042, 0.033, 0], 5, GOLD, B.head),
-      ...tine.map(([a, b, c, r]) => tube([a, b, c], [r, r * 0.75, 0], 4, [0xd9952f, 0xffe59a], B.head)),
+      tube(beam, [0.078, 0.068, 0.062, 0.058, 0.048, 0.034, 0], 6, [0x6a431a, 0xffd98a], B.head),
+      ...tine.map(([a, b, c, r]) => tube([a, b, c], [r, r * 0.75, 0], 5, [0x9a6a24, 0xffe59a], B.head)),
     ),
     antlers = [antler, flip(antler)];
-  const M = merge(build([body]), hooves, neck, ruff, head, antlers);
 
+  // chains: swagged from tine to tine, and hung with bells and little suns that swing on their own
+  const swag = new Raw(),
+    LK = [0xa87a30, 0xf0c878];
+  for (const s of [1, -1]) {
+    const X = (p) => [p[0] * s, p[1], p[2]],
+      hb = B.hang[s > 0 ? 0 : 1];
+    for (const [a, b, d] of [
+      [1.3, 2.5, 0.2],
+      [2.5, 3.6, 0.24],
+    ])
+      swag.links(X(onBeam(a)), X(onBeam(b)), d, 0.017, ...LK, B.head, 0.062);
+    swag.links(X(tine[3][1]), X(tine[4][1]), 0.2, 0.017, ...LK, B.head, 0.062);
+    for (const [p, l, what] of [
+      [onBeam(1.9), 0.42, 'sun'],
+      [onBeam(3.1), 0.3, 'bell'],
+      [tine[4][1], 0.34, 'bell'],
+      [tine[3][1], 0.46, 'sun'],
+    ]) {
+      const e = add(X(p), [0, -l, 0]);
+      swag.links(X(p), e, 0, 0.015, ...LK, hb, 0.055);
+      if (what === 'bell') bell(swag, add(e, [0, -0.03, 0]), 1.35, hb);
+      else {
+        const c = add(e, [0, -0.09, 0]);
+        swag.tube(
+          Array.from({ length: 12 }, (_, i) => add(c, [sin((i / 12) * TAU) * 0.085, cos((i / 12) * TAU) * 0.085, 0])),
+          0.013,
+          3,
+          () => rgb(0xe8b860),
+          hb,
+          true,
+        );
+        for (const [x, y] of [[1, 0], [-1, 0], [0, -1]])
+          swag.ray(add(c, [x * 0.07, y * 0.07, 0]), add(c, [x * 0.16, y * (y ? 0.22 : 0), 0]), 0.02, 0.012, [y, x, 0], ...GOLD, hb, 0.3);
+      }
+    }
+  }
+
+  // barding, laid on the finished body: cast a line out from the spine at height 1.3 and stand off the skin a little
+  const D = (x, y, z) => eval1(body.prims, x, y, z),
+    march = (o, d, lift) => {
+      let r = 0.8;
+      for (let i = 0; i < 90; i++) {
+        const k = D(...add(o, d, r));
+        if (k < 0.001) break;
+        r -= k * 0.7;
+      }
+      return add(o, d, r + lift);
+    },
+    skin = (z, a, lift = 0.03) => march([0, 1.3, z], [sin(a), cos(a), 0], lift),
+    spine = (p) => [p[0], p[1] - 1.3, 0],
+    // half as long at the sides as on the back, ending in a point, with a barb on the way down
+    saddle = (z0, z1, A, slant = 0) => (u, v) => {
+      const s = u * 2 - 1,
+        e = abs(s),
+        w = (1 - e ** 3) * (1 - 0.25 * e) + 0.3 * max(0, 1 - abs(e - 0.72) * 7),
+        m = (z0 + z1) / 2 + slant * e;
+      return skin(m + (v - 0.5) * (z1 - z0) * w, s * A, 0.03 + 0.02 * (1 - v));
+    };
+  const scrolls = [[0.26, 0.5, 0.055, 0.26], [0.74, 0.5, 0.055, 0.26, -1], [0.4, 0.5, 0.05, 0.28, -1], [0.6, 0.5, 0.05, 0.28]];
+  const barding = [
+    ...plate(saddle(0.6, 0.16, 1.75, 0.02), 14, 3, B.chest, spine, scrolls),
+    ...plate(saddle(0.16, -0.24, 1.7, 0.02), 14, 3, B.mid, spine, scrolls),
+    ...plate(saddle(-0.42, -0.86, 1.3, -0.02), 12, 3, B.pel, spine, scrolls),
+    // breast band, dipping to a point over the heart
+    ...plate(
+      (u, v) => {
+        const s = u * 2 - 1,
+          y = 1.24 - 0.2 * max(0, 1 - abs(s) * 2.6) * v + 0.1 * abs(s) + (0.5 - v) * 0.17;
+        return march([0, y, 0.3], [sin(s * 1.75), 0, cos(s * 1.75)], 0.035);
+      },
+      14,
+      2,
+      B.chest,
+      (p) => [p[0], 0, p[2] - 0.3],
+      [[0.36, 0.5, 0.05, 0.3], [0.64, 0.5, 0.05, 0.3, -1]],
+    ),
+  ];
+  const kit = new Raw();
+  // spikes along the back
+  for (const [z, l, w, b] of [
+    [0.3, 0.26, 0.07, B.chest],
+    [-0.04, 0.17, 0.06, B.mid],
+    [-0.54, 0.24, 0.065, B.pel],
+    [-0.72, 0.2, 0.055, B.pel],
+  ])
+    for (const a of l > 0.18 ? [0, 0.62, -0.62] : [0]) {
+      const p = skin(z, a, 0.02),
+        k = a ? 0.7 : 1;
+      kit.ray(p, add(p, [sin(a) * l * 0.7 * k, cos(a) * l * k, -l * 0.62 * k]), w, w * 0.6, [0, 0, 1], IRON[1], 0xffd27a, b, 0.22);
+    }
+  const by = (z) => (z > 0.14 ? B.chest : z > -0.34 ? B.mid : B.pel);
+  for (const s of [1, -1]) {
+    // chains slung along the flank, one below the other
+    for (const [z0, a0, z1, a1, d] of [
+      [0.36, 1.5, 0.0, 1.45, 0.3],
+      [0.36, 1.5, 0.0, 1.45, 0.52],
+      [-0.06, 1.45, -0.6, 1.25, 0.3],
+      [-0.06, 1.45, -0.6, 1.25, 0.55],
+    ]) {
+      const P = Array.from({ length: 9 }, (_, i) => {
+        const t = i / 8;
+        return skin(z0 + (z1 - z0) * t, s * (a0 + (a1 - a0) * t + d * 4 * t * (1 - t)), 0.03);
+      });
+      for (let i = 0; i < 8; i++) kit.links(P[i], P[i + 1], 0, 0.016, ...LK, by((P[i][2] + P[i + 1][2]) / 2), 0.06);
+    }
+    // a strap of lames down each side, ending in a tassel; a drop from the shoulder and the hip
+    for (let i = 0; i < 4; i++) {
+      const p = skin(-0.04, s * (1.7 + i * 0.12), 0.045);
+      kit.ray(add(p, [0, 0.07, 0]), add(p, [0, -0.1, 0]), 0.075 - i * 0.008, 0.02, [0, 0, 1], IRON[1], GOLD[1], B.mid, 0.4);
+    }
+    for (const [z, a, b] of [
+      [0.4, 1.62, B.chest],
+      [-0.64, 1.28, B.pel],
+    ]) {
+      const p = skin(z, s * a, 0.06),
+        e = add(p, [s * 0.02, -0.17, 0]);
+      kit.links(p, e, 0, 0.017, ...LK, b, 0.06);
+      kit.ray(e, add(e, [0, -0.2, 0]), 0.05, 0.04, [0, 0, 1], IRON[1], GOLD[1], b, 0.35);
+    }
+    // the throat chain, and the tail
+    kit.links([s * 0.21, 2.02, 0.86], [0, 1.78, 1.03], 0.03, 0.017, ...LK, B.n1 + 1, 0.06);
+  }
+  kit.ray([0, 1.8, 1.03], [0, 1.6, 1.0], 0.07, 0.02, [1, 0, 0], ...GOLD, B.n1 + 1, 0.4);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * TAU;
+    kit.ray([sin(a) * 0.03, 1.54 + cos(a) * 0.03, -0.98], [sin(a) * 0.11, 1.32 + cos(a) * 0.09 + (i % 2) * 0.05, -1.24 - (i % 3) * 0.05], 0.05, 0.03, [1, 0, 0], WHITE, 0xd8c8b0, B.tail, 0.4);
+  }
+  const edge = merge(build([body]), hooves, neck, crest, ruff, head, antlers, barding);
+  const M = merge(edge, kit.mesh, swag.mesh);
+
+  // what burns: the ends of the tines, small halos, the fetlocks, and every crack
+  const halo = (c, r, tx, tz) =>
+    ring(r, 0.011, 16, 3, 0xffc04a, B.head, (p) => {
+      const y = p[1] * cos(tx) - p[2] * sin(tx),
+        z = p[1] * sin(tx) + p[2] * cos(tx);
+      return [c[0] + p[0] * cos(tz) - y * sin(tz), c[1] + p[0] * sin(tz) + y * cos(tz), c[2] + z];
+    });
   const lights = merge(
-    tine.map((t) => flame(add(t[2], [0, 0.03, 0]), 0.23, 0.062, B.head)),
-    flame([0.96, 3.8, 0.98], 0.28, 0.07, B.head),
+    [...tine, [0, beam[5], beam[6], 0.036]].map(([, b, c, r]) =>
+      tube([add(b, sub(c, b), 0.42), add(b, sub(c, b), 0.7), add(c, sub(c, b), 0.05)], [0, r * 0.62, 0], 4, [0xf09a2c, 0xffeeb0], B.head),
+    ),
+    halo([0.2, 3.1, 1.26], 0.13, 0.35, 0.2),
+    halo([1.0, 3.88, 0.98], 0.17, 0.3, -0.35),
+    halo([1.4, 3.62, 0.83], 0.1, -0.3, 0.4),
   );
-  const tilt = (p) => {
-    const a = 0.32,
-      b = -0.16,
-      y = p[1] * cos(a) - p[2] * sin(a),
-      z = p[1] * sin(a) + p[2] * cos(a);
-    return [p[0] * cos(b) - y * sin(b), 3.2 + p[0] * sin(b) + y * cos(b), 0.72 + z];
-  };
   const S = build([body]),
-    cracks = [];
+    cracks = [],
+    MEND = [0xffc65a, 0xf0901c];
   for (const s of [1, -1]) {
     const f = (a) => a.map((q) => [q[0] * s, q[1], q[2]]);
-    cracks.push(
-      crack(
-        S,
-        f([
-          [0.02, 1.75, 0.34],
-          [0.3, 1.5, 0.28],
-          [0.32, 1.25, 0.1],
-          [0.3, 1.1, -0.1],
-        ]),
-        0.075,
-      ),
-      crack(
-        S,
-        f([
-          [0.3, 1.46, 0.28],
-          [0.36, 1.32, 0.46],
-          [0.34, 1.05, 0.42],
-          [0.3, 0.75, 0.46],
-        ]),
-        0.055,
-      ),
-      crack(
-        S,
-        f([
-          [0.03, 1.65, -0.5],
-          [0.3, 1.42, -0.62],
-          [0.38, 1.12, -0.52],
-          [0.34, 0.9, -0.62],
-          [0.27, 0.66, -0.84],
-        ]),
-        0.07,
-      ),
-      crack(
-        S,
-        f([
-          [0.27, 1.45, -0.6],
-          [0.3, 1.4, -0.36],
-          [0.3, 1.2, -0.24],
-        ]),
-        0.075,
-      ),
-    );
+    for (const [w, ...way] of [
+      [0.05, [0.3, 1.36, 0.2], [0.33, 1.2, 0.1], [0.3, 1.02, -0.1]],
+      [0.045, [0.33, 1.2, 0.1], [0.32, 1.14, 0.28], [0.34, 1.0, 0.42], [0.3, 0.75, 0.46]],
+      [0.04, [0.34, 1.32, 0.46], [0.36, 1.16, 0.5], [0.3, 1.0, 0.5]],
+      [0.05, [0.34, 1.34, -0.42], [0.38, 1.16, -0.52], [0.34, 0.95, -0.6], [0.27, 0.68, -0.84]],
+      [0.045, [0.38, 1.16, -0.52], [0.32, 1.12, -0.34], [0.3, 0.98, -0.2]],
+      [0.035, [0.37, 1.2, -0.62], [0.33, 1.28, -0.78], [0.2, 1.36, -0.92]],
+      [0.03, [0.26, 0.6, 0.47], [0.25, 0.4, 0.46], [0.25, 0.22, 0.46]],
+      [0.03, [0.26, 0.56, -0.86], [0.25, 0.4, -0.8], [0.25, 0.22, -0.76]],
+    ])
+      cracks.push(crack(S, f(way), w, 0.09, 0.03, MEND));
   }
+  // the worst of them, down the throat and over the heart
   cracks.push(
-    crack(
-      S,
-      [
-        [0, 1.72, 0.34],
-        [0, 1.68, 0.1],
-        [0, 1.66, -0.2],
-        [0, 1.68, -0.5],
-        [0, 1.62, -0.8],
-      ],
-      0.075,
-      0.13,
-      0.03,
+    crack(neck, [[0.02, 2.2, 1.1], [-0.03, 2.0, 1.06], [0.04, 1.8, 0.96]], 0.045, 0.08, 0.025, MEND),
+    crack(S, [[0.06, 1.12, 0.82], [0.02, 1.0, 0.76], [0.1, 0.92, 0.66], [0.04, 0.84, 0.5]], 0.09, 0.07, 0.03, [0xffe08a, 0xf0901c]),
+  );
+  const brow = merge(
+      crack(half, [[-0.004 + 0.02, 2.75, 1.14], [0.05, 2.69, 1.24], [0.03, 2.62, 1.34]], 0.018, 0.05, 0.01, MEND),
+      crack(half, [[0.05, 2.69, 1.24], [0.1, 2.68, 1.2]], 0.014, 0.04, 0.006, MEND),
+      crack(half, [[0.11, 2.58, 1.2], [0.09, 2.52, 1.3], [0.06, 2.5, 1.42]], 0.015, 0.05, 0.01, MEND),
     ),
-  );
-  const eye = tube(
-    [
-      [0.105, 2.655, 1.16],
-      [0.106, 2.625, 1.23],
-      [0.085, 2.585, 1.3],
-    ],
-    [0, 0.026, 0],
-    4,
-    0xff5a1e,
-    B.fr,
-  );
+    eye = tube(
+      [
+        [0.1, 2.665, 1.15],
+        [0.108, 2.63, 1.22],
+        [0.088, 2.59, 1.29],
+      ],
+      [0, 0.032, 0],
+      5,
+      0xfff2c8,
+      B.fr,
+    ),
+    fr2fl = (b) => (b === B.fr ? B.fl : b);
+  const fetlock = (x, z, b) => [
+    flame([x, 0.2, z - 0.07], 0.26, 0.055, b, 4, [0xf08a1c, 0xffd070]),
+    flame([x + 0.05, 0.14, z - 0.02], 0.17, 0.035, b, 4, [0xf08a1c, 0xffd070]),
+    flame([x - 0.05, 0.14, z - 0.03], 0.19, 0.035, b, 4, [0xf08a1c, 0xffd070]),
+  ];
   const L = merge(
     lights,
     flip(lights),
-    ring(0.6, 0.026, 26, 3, 0xffb52e, B.head, tilt),
     // what is behind the face
     tube(
       [
@@ -496,329 +665,376 @@ function hart() {
       B.head,
     ),
     eye,
-    flip(eye, (b) => (b === B.fr ? B.fl : b)),
-    collars,
+    flip(eye, fr2fl),
+    brow,
+    flip(brow, fr2fl),
+    [1, -1].flatMap((s, i) => [...fetlock(s * 0.2, 0.41, B.F[i] + 2), ...fetlock(s * 0.2, -0.78, B.H[i] + 2)]),
     cracks,
   );
-  return { hart: [{ raw: M }], hartGlow: [{ raw: L }] };
+  return { hart: Object.assign([{ raw: M }], { edge: edge.i.length / 3 }), hartGlow: [{ raw: L }] };
 }
 
-/* ---------- Candlemother ---------- */
-const C = {
-  base: 0,
-  train: 1,
-  waist: 2,
-  chest: 3,
-  head: 4,
-  ar: 5,
-  fr: 6,
-  al: 7,
-  fl: 8,
-  veil: 9,
-  veil2: 10,
-  child: 11,
-  flames: 12,
-  mouth: 13,
-  flames2: 14,
-};
-const WAX = [0xe98b86, 0xfff0df];
+/* ---------- Candlemother: robes with somebody in them, under a great deal of wax ---------- */
+// bones, matching CANDLE in js/beasts.js; her left hand (+x) has the staff
+const C = { skirts: 0, train: 1, waist: 2, chest: 3, head: 4, ar: 5, fr: 6, al: 7, fl: 8, cloak: 9, hem: 10, staff: 11, halo: 12, lit: 13, wax: 14 };
+const CLOTH = [0x7d694c, 0xd9c9aa],
+  WAX = [0xe2cda6, 0xfffaf0];
 
 function candle() {
-  // skirts: poured wax in two pours. The upper one ends in long runs, the lower one pools on the floor
-  const trail = (a, y) => (cos(a) < 0 ? 1 - 0.34 * smooth(0.9, 0, y) * cos(a) : 1),
-    under = (a, y) =>
-      (0.3 +
-        0.2 * smooth(1.05, 0.3, y) +
-        0.27 * smooth(0.34, 0.02, y) ** 1.6 +
-        0.04 * smooth(0.9, 0.2, y) * sin(a * 8 + 0.6) +
-        0.07 * smooth(0.12, 0, y) * sin(a * 5 + 1)) *
-      trail(a, y),
-    skirtBones = (y, z) => {
-      const w = smooth(1.2, 0.1, y) * smooth(0.25, -0.45, z),
-        u = smooth(1.05, 1.5, y);
+  const R = new Raw(), // drawn with an outline
+    F = new Raw(), // too fine for one
+    fires = [];
+  const rag = (a, n) => 0.6 * abs(sin(a * n * 0.5 + 0.4)) ** 2 + 0.4 * abs(sin(a * n + 1)),
+    // a candle standing at p: wax, runs down its side, and a flame for the glowing mesh
+    taper = (p, h, r, bone, fire, k = 1) => {
+      R.tube([add(p, [0, -0.04, 0]), p, add(p, [0, h, 0]), add(p, [0, h + 0.004, 0])], [r * 1.5, r * 1.12, r, 0.001], 6, (u) => mix(rgb(WAX[0]), rgb(WAX[1]), 0.35 + u), bone);
+      for (let i = 0; i < 2; i++) {
+        const a = i * 2.6 + p[0] * 9;
+        R.ray(add(p, [sin(a) * r, h * 0.85, cos(a) * r]), add(p, [sin(a) * r * 1.35, -0.09 - 0.05 * i, cos(a) * r * 1.35]), r * 0.42, r * 0.3, [cos(a), 0, -sin(a)], WAX[1], WAX[0], bone, 0.7);
+      }
+      fires.push(flame(add(p, [0, h + 0.045 * k, 0]), 0.17 * k, 0.04 * k, fire, 5, [0xff8a1e, 0xfff0b8]));
+    };
+
+  // the gown: narrow at the belt, dragged back as she drifts, torn at the foot, which touches nothing
+  const gown = (t, a, k = 1) => {
+      const foot = 0.1 + 0.4 * rag(a, 7) + 0.12 * max(0, cos(a)),
+        y = 1.56 + (foot - 1.56) * t,
+        r = (0.17 + 0.13 * smooth(0, 0.3, t) + 0.2 * t ** 1.4 + 0.035 * t * sin(a * 9 + 0.6)) * k;
+      return [sin(a) * r * 1.04, y, cos(a) * r * (cos(a) < 0 ? 1 + 0.35 * t : 0.95) - 0.12 * t * t];
+    },
+    skirtBones = (t, a) => {
+      const w = smooth(0.2, 1, t) * (0.45 - 0.45 * cos(a)),
+        u = smooth(0.25, 0, t);
       return [
-        [C.base, (1 - w) * (1 - u)],
+        [C.skirts, (1 - w) * (1 - u)],
         [C.train, w * (1 - u)],
         [C.waist, u],
-      ].sort((a, b) => b[1] - a[1]);
+      ].sort((x, y) => y[1] - x[1]);
+    };
+  R.drape({
+    seg: 40,
+    rows: [0, 0.12, 0.35, 0.6, 0.82, 1],
+    inside: 0x1c130d,
+    P: gown,
+    col: (t, a) => {
+      const f = 0.5 + 0.5 * sin(a * 9 + 0.6);
+      return mix(mix(rgb(CLOTH[0]), rgb(CLOTH[1]), 0.35 + 0.65 * f), rgb(0x4a3420), smooth(0.6, 1, t) * 0.8);
     },
-    lower = sheet(
-      (u, v) => {
-        const a = PI + u * 2 * PI,
-          y = 1.2 * (1 - max(0, v) ** 0.8);
-        return [sin(a) * under(a, y), y, cos(a) * under(a, y)];
-      },
-      24,
-      4,
-      (u, v) => {
-        const f = 0.5 + 0.5 * sin((PI + u * 2 * PI) * 8 + 0.6);
-        return mix(mix(rgb(0x9c4a5a), rgb(0xd9707a), smooth(0, 0.55, v)), rgb(0xffd2bd), smooth(0.5, 1, v) * 0.75 + f * 0.25 * smooth(0.3, 0.8, v));
-      },
-      (u, v, q) => skirtBones(q[1], q[2]),
-      (q) => [q[0], 0.1, q[2]],
-    );
-  const RUNS = 13,
-    drop = [...Array(RUNS)].map((_, i) => [0.62, 0.28, 0.5, 0.18, 0.56, 0.36, 0.7, 0.24, 0.48, 0.14, 0.6, 0.32, 0.42][i]),
-    runTip = (i) => {
-      const a = PI + ((i + 0.5) / RUNS) * 2 * PI,
-        y = 0.84 - drop[i];
-      return { a, y, R: under(a, y) + 0.055 * trail(a, y) };
-    },
-    upper = sheet(
-      (u, v) => {
-        // two columns to a run: one down its spine, one in the valley between
-        const q = u * RUNS,
-          i = min(RUNS - 1, max(0, Math.floor(q))),
-          k = (0.5 - 0.5 * cos((q - i) * 2 * PI)) ** 1.0,
-          a = PI + u * 2 * PI,
-          end = 0.9 - k * (drop[i] + 0.06),
-          y = 1.6 + (end - 1.6) * v,
-          hip = 0.185 + 0.05 * smooth(1.55, 1.4, y) + 0.17 * smooth(1.45, 1.0, y),
-          R = max(hip, y < 1 ? under(a, y) + 0.05 : 0) * (y > 1 ? trail(a, y) : 1) + 0.035 * (k - 0.3) * smooth(0.15, 0.6, v);
-        return [sin(a) * R, y, cos(a) * R];
-      },
-      RUNS * 2,
-      4,
-      (u, v) => {
-        const q = u * RUNS,
-          k = 0.5 - 0.5 * cos((q % 1) * 2 * PI);
-        return mix(mix(rgb(0xffffff), rgb(0xf0b9bd), (1 - k) * smooth(0.1, 0.7, v)), rgb(0xff9a5c), smooth(0.72, 1, v) * k * 0.9);
-      },
-      (u, v, q) => skirtBones(q[1], q[2]),
-      (q) => [q[0], 0.1, q[2]],
-    );
-  const kids = [
-    [0.44, 0.4, 0.13, 0.22],
-    [-0.5, 0.52, 0.115, -0.3],
-    [-0.05, 0.24, 0.12, 0.12],
-  ];
-  const kidAt = ([a, y, r]) => [sin(a) * (under(a, y) + r * 0.15), y, cos(a) * (under(a, y) + r * 0.15)];
-  const HEAD = 2.46;
-  const parts = build([
-    // bodice, shoulders and a neck slightly too long
-    {
-      cell: 0.02,
-      tris: 120,
-      span: 0.8,
-      center: [0, 1.9, 0],
-      ao: 0.5,
-      soft: 0.06,
-      prims: [
-        cap([0, 1.5, 0], [0, 1.72, 0.01], 0.175, 0.165, { color: [0xffd9c8, 0xfff4ea], bone: C.waist }),
-        ell(0.2, 0.17, 0.155, { p: [0, 1.84, 0.02], color: [0xfff0e2, 0xffffff], bone: C.chest, k: 0.08 }),
-        ell(0.27, 0.085, 0.12, { p: [0, 1.97, -0.01], color: WHITE, bone: C.chest, k: 0.08 }),
-        cap([0, 2.0, 0], [0, 2.3, 0.03], 0.07, 0.06, { color: [0xffffff, 0xf2dcea], bone: C.head, k: 0.06 }),
-      ],
-    },
-    // the face: a perfect mask that has started to run
-    {
-      cell: 0.0125,
-      tris: 210,
-      span: 0.6,
-      center: [0, HEAD - 0.06, 0.08],
-      ao: 0.45,
-      seam: 0.006,
-      prims: [
-        ell(0.2, 0.255, 0.18, { p: [0, HEAD, 0.06], color: [0xf6e0ea, 0xffffff], bone: C.head }),
-        ell(0.13, 0.12, 0.08, { p: [0, HEAD - 0.12, 0.15], color: WHITE, bone: C.head, k: 0.08 }),
-        ell(0.028, 0.08, 0.045, { p: [0, HEAD - 0.02, 0.235], r: [-0.15, 0, 0], color: WHITE, bone: C.head, k: 0.04 }),
-        ell(0.062, 0.032, 0.05, { p: [0.082, HEAD + 0.03, 0.235], r: [0, 0.4, -0.2], bone: C.head, sub: true, mirror: true, k: 0.02 }),
-        // wax tears, and a chin that has let go
-        cap([0.1, HEAD - 0.01, 0.215], [0.105, HEAD - 0.34, 0.17], 0.017, 0.032, { color: [0xffb08a, 0xe0603f], bone: C.head, k: 0.012 }),
-        cap([-0.1, HEAD - 0.01, 0.215], [-0.095, HEAD - 0.23, 0.2], 0.017, 0.028, { color: [0xffb08a, 0xe0603f], bone: C.head, k: 0.012 }),
-        cap([0.02, HEAD - 0.22, 0.15], [0.03, HEAD - 0.4, 0.17], 0.055, 0.022, { color: [0xfdeaf0, 0xf6b9a4], bone: C.head, k: 0.06 }),
-        ell(0.042, 0.02, 0.03, { p: [0, HEAD - 0.135, 0.235], color: 0xc22f35, bone: C.head, k: 0.006 }),
-      ],
-    },
-    // what she carries: swaddling, with no face in it
-    {
-      cell: 0.016,
-      tris: 70,
-      span: 0.5,
-      center: [0, 1.7, 0.38],
-      ao: 0.5,
-      prims: [
-        cap([-0.22, 1.62, 0.37], [0.13, 1.73, 0.39], 0.075, 0.13, {
-          color: [0xffffff, 0xfff3dc],
-          bone: C.child,
-          disp: (x, y, z) => 0.014 * sin((x + y * 0.8) * 38),
-        }),
-        ell(0.1, 0.06, 0.1, { p: [0.16, 1.83, 0.4], sub: true, k: 0.02 }),
-      ],
-    },
-    // small sleepers, sunk in the wax
-    ...kids.map((k) => {
-      const p = kidAt(k),
-        [a, , r, tilt] = k,
-        o = { r: [-0.25, a, tilt], bone: C.base },
-        lid = (s) =>
-          ell(r * 0.27, r * 0.1, r * 0.3, {
-            ...o,
-            p: add(p, [sin(a) * r * 0.6 + s * cos(a) * r * 0.36, r * (0.12 + s * tilt * 0.36), cos(a) * r * 0.6 - s * sin(a) * r * 0.36]),
-            color: 0x7a2b28,
-            k: 0.003,
-          });
-      return {
-        cell: 0.011,
-        tris: 46,
-        span: 0.3,
-        center: p,
-        ao: 0.15,
-        seam: 0.004,
-        prims: [ell(r * 0.88, r * 1.12, r * 0.75, { ...o, p, color: [0xffe0d2, 0xffffff] }), lid(1), lid(-1)],
-      };
-    }),
-  ]);
-  // arms in wide sleeves, folded round the child
-  const arm = merge(
-      tube(
-        [
-          [0.2, 1.99, 0],
-          [0.31, 1.88, 0.03],
-          [0.41, 1.64, 0.12],
-        ],
-        [0.07, 0.092, 0.085],
-        7,
-        [0xffffff, 0xffe9dc],
-        C.ar,
-      ),
-      tube(
-        [
-          [0.425, 1.67, 0.08],
-          [0.4, 1.62, 0.2],
-          [0.24, 1.6, 0.4],
-          [0.2, 1.605, 0.42],
-        ],
-        [0.05, 0.1, 0.135, 0.05],
-        7,
-        [0xffe9dc, 0xffb9a6],
-        C.fr,
-        { squash: [0.75, 1.15] },
-      ),
-      tube(
-        [
-          [0.24, 1.61, 0.4],
-          [0.14, 1.6, 0.48],
-          [0.0, 1.605, 0.5],
-        ],
-        [0.042, 0.05, 0],
-        5,
-        [0xffffff, 0xfff0e6],
-        C.fr,
-        { squash: [0.6, 1.2] },
-      ),
-      tube(
-        [
-          [0.33, 1.56, 0.29],
-          [0.33, 1.3, 0.3],
-          [0.33, 1.22, 0.3],
-        ],
-        [0.05, 0.03, 0],
-        4,
-        [0xffc4b0, 0xf28d7c],
-        C.fr,
-      ),
-    ),
-    arms = [arm, flip(arm, (b) => (b === C.ar ? C.al : b === C.fr ? C.fl : b))];
-  // the veil: over the crown of the head, open at the face, falling to the back of the knees
-  const vf = (u, v) => {
+    bone: skirtBones,
+  });
+  // the cloak: hangs from the shoulders, open in front, lined with dark
+  const HALF = 2.35,
+    cloak = (u, v0) => {
+      const v = max(0, v0);
       const s = u * 2 - 1,
-        half = 1.98 - 0.25 * smooth(0.25, 1, v),
-        a = PI + s * half,
-        fall = smooth(0.12, 1, v),
-        top = sin(min(1, v / 0.22) * PI * 0.5),
-        R = 0.02 + 0.235 * top + 0.13 * smooth(0.25, 0.5, v) + 0.24 * fall * fall,
-        fold = 1 + (0.035 + 0.1 * fall) * sin(a * 9) * smooth(0.15, 0.4, v),
-        y =
-          2.79 -
-          0.2 * (1 - cos(min(1, v / 0.22) * PI * 0.5)) -
-          max(0, v - 0.2) * 2.3 +
-          0.55 * (1 - cos(s * 1.45)) * smooth(0.3, 1, v) +
-          0.05 * fall * sin(a * 9 + 1.5);
-      return [sin(a) * R * fold * (1 + 0.25 * smooth(0.25, 0.5, v) * (1 - fall)), y, cos(a) * R * fold * 0.95 + 0.02 - 0.12 * fall];
+        a = PI + s * (HALF - 0.12 * v),
+        r = 0.23 + 0.12 * smooth(0, 0.25, v) + 0.36 * v ** 1.5 + 0.035 * v * sin(a * 8),
+        y = 1.98 - 1.36 * v - 0.26 * v * (1 - abs(s)) + (v > 0.97 ? 0.42 * rag(a, 9) - 0.2 : 0);
+      return [sin(a) * r * 1.2, y, cos(a) * r * (cos(a) < 0 ? 1.05 : 0.8) - 0.04 - 0.16 * v * v];
     },
-    veil = sheet(
-      vf,
-      16,
+    cloakBones = (u, v) => chain([C.chest, C.cloak, C.hem], v * 2.1),
+    out = (p) => [p[0], 0.1, p[2] + 0.05],
+    robe = trimmed(
+      cloak,
+      border(0.035, 27),
       6,
       (u, v) => {
-        const f = 0.5 + 0.5 * sin((PI + (u * 2 - 1) * 1.9) * 9);
-        return mix(
-          mix(rgb(0xffffff), rgb(0xf3c6d4), v * 0.6 + (1 - f) * 0.4),
-          rgb(0xffc24a),
-          v > 0.99 || ((u < 0.01 || u > 0.99) && v > 0.1) ? 0.75 : 0,
-        );
+        const e = min(u, 1 - u),
+          f = 0.5 + 0.5 * sin((PI + (u * 2 - 1) * HALF) * 8);
+        return e < 0.036 && v < 0.98 ? rgb(0xe0ac4a) : mix(mix(rgb(0x8f7a59), rgb(0xd6c5a4), f), rgb(0x4a3420), smooth(0.55, 1, v) * 0.75);
       },
+      cloakBones,
+      out,
+    ),
+    lining = sheet(
       (u, v) => {
-        const a = smooth(0.18, 0.5, v),
-          b = smooth(0.5, 1, v);
-        return [
-          [C.head, 1 - a],
-          [C.veil, a * (1 - b)],
-          [C.veil2, a * b],
-        ].sort((x, y) => y[1] - x[1]);
+        const p = cloak(u, v);
+        return [p[0] * 0.95, p[1] + 0.01, p[2] * 0.95 - 0.003];
       },
-      (p) => [p[0], 0.15 + max(0, p[1] - 2.5) * 4, p[2] + 0.05],
+      14,
+      4,
+      () => rgb(0x2a1c13),
+      cloakBones,
+      (p) => out(p).map((q) => -q),
     );
-  // the crown: candles standing in their own run-off, tallest at the back so the face stays clear
-  const tip = (q) => [q[0], q[1] + (q[2] - 0.05) * -0.28, q[2]],
-    wicks = [...Array(7)].map((_, i) => {
-      const a = (i / 7) * 2 * PI,
-        R = 0.27,
-        h = [0.1, 0.22, 0.32, 0.44, 0.38, 0.27, 0.19][i];
-      return { p: tip([sin(a) * R, 2.68, cos(a) * R * 0.92]), h, a };
+  // two long stoles in front, gold down both sides, fringed
+  for (const s of [1, -1]) {
+    R.leaf({
+      n: 8,
+      m: 4,
+      back: 1,
+      th: 0,
+      flip: -1,
+      P: (u, v) => {
+        const g = gown(max(0, (1.56 - (1.9 - 1.24 * u)) / 1.43), 0.45);
+        return [s * (0.115 + 0.13 * u ** 1.3) + v * (0.052 + 0.012 * u), 1.9 - 1.24 * u, max(0.17 + 0.05 * u, g[2] + 0.035) + 0.03 * smooth(0, 0.2, u) - 0.012 * v * v];
+      },
+      front: (u, v) => (abs(v) > 0.4 ? mix(rgb(GOLD[0]), rgb(GOLD[1]), 0.6 + 0.4 * abs(v)) : mix(rgb(0xc89c4c), rgb(CLOTH[1]), 0.5 + 0.5 * sin(u * 24))),
+      rear: () => rgb(CLOTH[0]),
+      bone: (u) => chain([C.chest, C.waist, C.skirts], u * 3),
     });
-  const crown = wicks.map(({ p, h, a }) => {
-    const out = [sin(a) * 0.09, 0, cos(a) * 0.09];
-    return tube(
-      [add(p, [0, -0.13, 0]), add(p, [0, 0.03, 0]), add(add(p, out), [0, h - 0.01, 0]), add(add(p, out), [0, h, 0])],
-      [0, 0.066, 0.047, 0],
-      5,
-      [0xffa88e, 0xffffff],
-      C.head,
-    );
+    for (let i = 0; i < 5; i++) {
+      const x = s * 0.245 + (i - 2) * 0.026,
+        z = gown(0.63, 0.45)[2] + 0.055;
+      R.ray([x, 0.67, z], [x + (i - 2) * 0.008, 0.53 - 0.03 * (i % 2), z + 0.01], 0.012, 0.008, [1, 0, 0], ...GOLD, C.skirts, 0.3);
+    }
+  }
+  // the panel between them
+  R.leaf({
+    n: 6,
+    m: 4,
+    back: 0,
+    th: 0,
+    flip: -1,
+    P: (u, v) => {
+      const y = 1.48 - 1.0 * u;
+      return [v * (0.06 + 0.05 * u), y, gown((1.56 - y) / 1.4, 0)[2] + 0.022];
+    },
+    front: (u, v) => (abs(v) > 0.8 || u > 0.95 ? rgb(GOLD[1]) : mix(rgb(CLOTH[1]), rgb(0xcbb288), u)),
+    bone: (u) => chain([C.waist, C.skirts], u * 2.5),
   });
-  const band = ring(0.27, 0.036, 12, 3, 0xe2a035, C.head, (p) => add(tip([p[0], p[1] + 2.67, p[2] * 0.92]), [0, 0, 0]));
-  const edge = merge(lower, upper, veil, arms, crown);
-  const M = merge(edge, parts, band);
-  const L = merge(
-    wicks.map(({ p, h, a }, i) => flame(add(p, [sin(a) * 0.09, h + 0.05, cos(a) * 0.09]), 0.25, 0.06, i % 2 ? C.flames2 : C.flames)),
-    // the child
-    flame([0.17, 1.84, 0.42], 0.36, 0.125, C.child, 6, [0xff7a1c, 0xfff0b0]),
-    // ember light in the eye hollows, and a mouth that only opens to sing
-    [1, -1].map((s) =>
-      tube(
-        [
-          [s * 0.035, HEAD + 0.02, 0.212],
-          [s * 0.082, HEAD + 0.025, 0.212],
-          [s * 0.13, HEAD + 0.045, 0.175],
-        ],
-        [0, 0.017, 0],
-        4,
-        0xff5a1e,
-        C.head,
-      ),
-    ),
-    tube(
-      [
-        [0, 2.42, 0.19],
-        [0, 2.34, 0.235],
-        [0, 2.22, 0.21],
+
+  // hood: comes forward over the brow, and is tucked into the cape
+  const hood = (u, v0) => {
+      const v = max(0, v0);
+      const s = u * 2 - 1,
+        half = 2.28 + 0.2 * v,
+        a = PI + s * half,
+        r = 0.02 + 0.24 * sin(min(1, v / 0.42) * PI * 0.5) + 0.07 * smooth(0.6, 1, v),
+        brim = abs(s) ** 6 * (1 - 0.6 * v);
+      return [sin(a) * r * (1 - 0.06 * brim), 2.84 - 0.9 * v ** 1.35 + 0.05 * brim, cos(a) * r * 1.12 + 0.03 + 0.09 * brim * smooth(0, 0.3, v)];
+    },
+    cowl = trimmed(
+      hood,
+      border(0.055, 13),
+      7,
+      (u, v) => (min(u, 1 - u) < 0.056 && v > 0.05 ? rgb(0xe0ac4a) : mix(rgb(0x98835f), rgb(CLOTH[1]), 0.5 + 0.5 * sin(u * 26 + v * 3))),
+      (u, v) => [
+        [C.head, 1 - smooth(0.6, 1, v)],
+        [C.chest, smooth(0.6, 1, v)],
       ],
-      [0, 0.05, 0],
-      5,
-      [0xffd36a, 0xff5a1e],
-      C.mouth,
+      (p) => [p[0], p[1] - 2.45, p[2]],
     ),
-    // the runs are still molten at the ends
-    [0, 1, 2, 4, 5, 6, 7, 8, 10, 11, 12].map((i) => {
-      const { a, y, R } = runTip(i),
-        q = [sin(a) * R, y, cos(a) * R],
-        w = skirtBones(y, q[2]);
-      return tube([add(q, [0, 0.1, 0]), q, add(q, [0, -0.05, 0])], [0, 0.034, 0], 4, [0xffb25a, 0xff6a24], () => w);
-    }),
-  );
-  return { candle: Object.assign([{ raw: M }], { edge: edge.i.length / 3 }), candleGlow: [{ raw: L }] };
+    inner = sheet(
+      (u, v) => {
+        const p = hood(u, v);
+        return [p[0] * 0.93, p[1] - 0.015, p[2] * 0.93];
+      },
+      10,
+      4,
+      () => rgb(0x3a2a1c),
+      (u, v) => [
+        [C.head, 1 - smooth(0.6, 1, v)],
+        [C.chest, smooth(0.6, 1, v)],
+      ],
+      (p) => [-p[0], 2.45 - p[1], -p[2]],
+    );
+  // cape over the shoulders, with a gold hem
+  R.drape({
+    seg: 30,
+    rows: [0, 0.4, 0.8, 0.81, 1],
+    P: (t, a) => {
+      const r = 0.15 + 0.24 * t ** 0.7;
+      return [sin(a) * r * 1.16, 2.06 - 0.36 * t - 0.05 * t * abs(sin(a)), cos(a) * r * 0.82 - 0.01];
+    },
+    col: (t, a) => (t > 0.805 ? rgb(0xe0ac4a) : mix(rgb(0x9c8763), rgb(CLOTH[1]), 0.5 + 0.5 * sin(a * 8))),
+    bone: C.chest,
+  });
+
+  const HEAD = 2.44,
+    face = [
+      ell(0.135, 0.19, 0.13, { p: [0, HEAD, 0.075], color: PORC, bone: C.head }),
+      ell(0.08, 0.1, 0.08, { p: [0, HEAD - 0.11, 0.1], color: PORC, bone: C.head, k: 0.07 }),
+      cap([0, HEAD + 0.03, 0.195], [0, HEAD - 0.045, 0.22], 0.012, 0.018, { color: PORC, bone: C.head, k: 0.025 }),
+      ell(0.03, 0.011, 0.02, { p: [0, HEAD - 0.105, 0.185], color: 0xa8766a, bone: C.head, k: 0.006 }),
+    ],
+    blind = [
+      ell(0.147, 0.055, 0.146, { p: [0, HEAD + 0.035, 0.078], color: [0x8a5a18, 0xd9a03c], bone: C.head, disp: (x, y) => 0.005 * sin(y * 150 + x * 12) }),
+    ];
+  const drips = [];
+  for (const s of [1, -1])
+    [
+      [0.17, 0.16, 0.2],
+      [0.24, 0.13, 0.34],
+      [0.31, 0.1, 0.24],
+      [0.38, 0.03, 0.32],
+      [0.36, -0.08, 0.2],
+    ].forEach(([x, z, l]) =>
+      drips.push(
+        cap([s * x * 0.82, 2.04 - x * 0.1, z * 0.6], [s * x * 1.03, 1.99 - x * 0.35, z * 1.12], 0.045, 0.04, { color: WAX, bone: C.chest, k: 0.05 }),
+        cap([s * x * 1.03, 1.99 - x * 0.35, z * 1.25], [s * x * 1.08, 1.96 - x * 0.35 - l, z * 1.5], 0.024, 0.03, { color: WAX.toReversed(), bone: C.chest, k: 0.03 }),
+      ),
+    );
+  // arms: a wide sleeve, then black plate to the finger ends
+  const SH = 0.26,
+    EL = [0.44, 1.62, 0.08],
+    HL = [0.52, 1.74, 0.4], // the hand on the staff
+    HR = [-0.64, 1.32, 0.26]; // the open one
+  const sleeve = (s, hand, up, lo) => {
+    const el = [s * EL[0], EL[1], EL[2]],
+      m = add(el, sub(hand, el), 0.5);
+    R.tube([[s * SH, 1.94, 0], [s * 0.36, 1.8, 0.03], el], [0.1, 0.115, 0.125], 8, (u) => mix(rgb(CLOTH[1]), rgb(0xcbb796), u), up);
+    R.tube([add(el, sub(el, m), 0.3), add(el, [0, -0.03, 0]), add(m, [0, -0.09, 0])], [0.06, 0.13, 0.17], 9, (u) => mix(rgb(0xd8c8a8), rgb(u > 0.9 ? 0xe0ac4a : CLOTH[1]), u), lo);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU,
+        d = [sin(a) * 0.12, -0.12 - 0.03 * cos(a), cos(a) * 0.12];
+      R.ray(add(m, d), add(m, [d[0] * 0.9, d[1] - 0.17 - 0.12 * (i % 2), d[2] * 0.9]), 0.05, 0.014, [cos(a), 0, -sin(a)], CLOTH[1], i % 2 ? WAX[1] : 0x6a5236, lo, 0.2);
+    }
+  };
+  sleeve(1, HL, C.ar, C.fr);
+  sleeve(-1, HR, C.al, C.fl);
+  const plateOf = (el, h, b) => [
+      cap(add(el, sub(h, el), 0.42), add(el, sub(h, el), 0.86), 0.066, 0.046, { color: IRON, bone: b }),
+      cap(add(el, sub(h, el), 0.5), add(el, sub(h, el), 0.52), 0.074, 0.074, { color: GOLD, bone: b }),
+      cap(add(el, sub(h, el), 0.82), add(el, sub(h, el), 0.84), 0.056, 0.056, { color: GOLD, bone: b }),
+    ],
+    knuck = (list, b, r = 0.017) => list.flatMap((P) => P.slice(1).map((q, i) => cap(P[i], q, r * (1 - i * 0.18), r * (0.82 - i * 0.25), { color: IRON, bone: b, k: 0.004 }))),
+    gaunt = [
+      ...plateOf(EL, HL, C.fr),
+      ell(0.045, 0.06, 0.045, { p: add(HL, [0.03, 0, -0.01]), color: IRON, bone: C.fr, k: 0.02 }),
+      ...knuck([0, 1, 2, 3].map((i) => [[0.05, 0.05 - i * 0.032, 0.02], [0.03, 0.05 - i * 0.032, 0.06], [-0.035, 0.048 - i * 0.032, 0.05]].map((q) => add(HL, q))), C.fr),
+      ...plateOf([-EL[0], EL[1], EL[2]], HR, C.fl),
+      ell(0.045, 0.035, 0.06, { p: HR, r: [0.5, 0, 0], color: IRON, bone: C.fl, k: 0.02 }),
+      ...knuck([-1.5, -0.5, 0.5, 1.5].map((i) => [[i * 0.024, -0.01, 0.05], [i * 0.034, -0.02, 0.12], [i * 0.036, -0.1, 0.165]].map((q) => add(HR, q))), C.fl),
+      ...knuck([[[0.04, 0, 0], [0.085, -0.02, 0.05], [0.075, -0.07, 0.09]].map((q) => add(HR, q))], C.fl),
+    ];
+  const parts = build([
+    {
+      cell: 0.016,
+      tris: 110,
+      span: 0.6,
+      center: [0, 1.75, 0],
+      ao: 0.5,
+      prims: [
+        cap([0, 1.5, 0], [0, 1.78, 0.01], 0.165, 0.175, { color: CLOTH, bone: C.waist }),
+        cap([0, 2.0, 0.02], [0, 2.26, 0.05], 0.11, 0.085, { color: CLOTH, bone: C.head, k: 0.05, disp: (x, y, z) => 0.008 * sin(y * 95 + x * 22) }),
+      ],
+    },
+    { cell: 0.0085, tris: 190, span: 0.4, center: [0, HEAD, 0.08], ao: 0.3, prims: face },
+    { cell: 0.009, tris: 80, span: 0.4, center: [0, HEAD + 0.03, 0.08], ao: 0.2, prims: blind },
+    { cell: 0.013, tris: 380, span: 1, center: [0, 1.9, 0.05], ao: 0.35, prims: drips },
+    { cell: 0.0085, tris: 420, span: 1.5, center: [0, 1.5, 0.25], ao: 0.4, prims: gaunt },
+  ]);
+  // where the porcelain has gone
+  const lines = new Raw(false);
+  for (const way of [
+    [[-0.1, -0.02], [-0.06, -0.06], [-0.075, -0.1], [-0.04, -0.15]],
+    [[0.09, -0.03], [0.06, -0.07], [0.07, -0.12]],
+    [[0.02, 0.16], [0.04, 0.12], [0.02, 0.085]],
+  ])
+    lines.paint(face, way.map(([x, y], i) => [x, HEAD + y, i % 3 ? 0.005 : 0.002]), 0x3a2a20, C.head);
+
+  // collar, brooches, belt
+  const loop = (c, rx, rz, w, col, bone, n = 18, k = 4) =>
+    R.tube(Array.from({ length: n }, (_, i) => add(c, [sin((i / n) * TAU) * rx, 0, cos((i / n) * TAU) * rz])), w, k, (u) => rgb(col[Math.round(u * n) % 2]), bone, true);
+  loop([0, 2.03, 0.02], 0.155, 0.14, 0.04, [0xe6b85a, 0xc08c34], C.chest);
+  loop([0, 1.49, 0], 0.19, 0.18, 0.032, [0x3a2616, 0x8a5c1c], C.waist);
+  for (const s of [1, -1]) R.tube([[s * 0.15, 1.96, 0.17], [s * 0.15, 1.96, 0.2]], [0.045, 0.03], 7, () => rgb(GOLD[1]), C.chest);
+  R.block([0, 1.49, 0.195], [0.045, 0, 0], [0, 0.045, 0], [0, 0, 0.012], ...GOLD, C.waist);
+  // rosary and cross
+  const beads = (pts, w, bone, col = GOLD) => pts.slice(1).forEach((q, i) => F.links(pts[i], q, 0, w, ...col, bone, w * 2.6));
+  beads([[0.12, 1.96, 0.2], [0.07, 1.82, 0.225], [0, 1.74, 0.235], [-0.07, 1.82, 0.225], [-0.12, 1.96, 0.2]], 0.014, C.chest);
+  R.block([0, 1.655, 0.245], [0.013, 0, 0], [0, 0.075, 0], [0, 0, 0.009], ...GOLD, C.chest);
+  R.block([0, 1.675, 0.247], [0.045, 0, 0], [0, 0.013, 0], [0, 0, 0.009], ...GOLD, C.chest);
+  // black chain crossed at the hips, with what she has collected
+  const hip = (a, y) => add(gown((1.56 - y) / 1.4, a), [sin(a) * 0.03, 0, cos(a) * 0.035]),
+    BLACK = [0x14110f, 0x5a5048];
+  for (const s of [1, -1]) {
+    const P = Array.from({ length: 9 }, (_, i) => hip(s * (-1.5 + (i / 8) * 3), 1.42 - 0.2 * sin((i / 8) * PI * 0.9) - 0.03 * i * 0.5));
+    P.slice(1).forEach((q, i) => F.links(P[i], q, 0, 0.02, ...BLACK, C.skirts, 0.062));
+  }
+  const drop = (a, l, what) => {
+    const p = hip(a, 1.24),
+      q = add(hip(a, 1.24 - l), [0, 0, 0.012]);
+    F.links(p, q, 0, 0.018, ...(what === 'coin' ? GOLD : BLACK), C.skirts, 0.058);
+    if (what === 'bell') bell(R, add(q, [0, -0.02, 0]), 1.2, C.skirts);
+    else if (what === 'lamp') {
+      R.tube([[0.05, 0], [0.065, -0.04], [0.065, -0.15], [0.03, -0.2]].map(([, y]) => add(q, [0, y, 0.03])), [0.02, 0.062, 0.062, 0.02], 6, (u) => mix(rgb(IRON[1]), rgb(IRON[0]), u), C.skirts);
+      fires.push(tube([add(q, [0, -0.05, 0.075]), add(q, [0, -0.1, 0.085]), add(q, [0, -0.14, 0.075])], [0, 0.03, 0], 4, 0xffb850, C.skirts));
+    } else R.tube([add(q, [0, -0.04, 0]), add(q, [0, -0.04, 0.02])], [0.045, 0.03], 8, () => rgb(GOLD[1]), C.skirts);
+  };
+  drop(-0.95, 0.12, 'lamp');
+  drop(0.12, 0.3, 'coin');
+  drop(0.8, 0.2, 'bell');
+  for (const [s, h, b] of [
+    [1, HL, C.fr],
+    [-1, HR, C.fl],
+  ]) {
+    const p = add(add([s * EL[0], EL[1], EL[2]], h, 0), [s * 0.03, -0.24, 0.06]);
+    F.links(p, add(p, [0, -0.3, 0]), 0, 0.018, ...BLACK, b, 0.06);
+    bell(F, add(p, [0, -0.32, 0]), 1.2, b);
+  }
+  // black chain over each shoulder
+  for (const s of [1, -1]) F.links([s * 0.17, 1.9, 0.24], [s * 0.47, 1.78, 0.02], 0.02, 0.019, ...BLACK, C.chest, 0.062);
+
+  // the wheel behind her head, and its candles
+  const hub = [0, HEAD + 0.16, -0.12],
+    W = (a, r, h) => add(hub, [sin(a) * r, cos(a) * r, h]);
+  R.band(W, 0.36, 0.385, 0.014, 24, (i) => mix(rgb(GOLD[0]), rgb(GOLD[1]), i % 2 ? 0.8 : 0.3), C.head);
+  R.band(W, 0.42, 0.45, 0.018, 24, (i) => mix(rgb(GOLD[0]), rgb(GOLD[1]), i % 2 ? 0.4 : 0.9), C.head);
+  for (let i = 0; i < 24; i++) F.ray(W((i / 24) * TAU, 0.38, 0), W(((i + 0.7) / 24) * TAU, 0.425, 0), 0.012, 0.01, [0, 0, 1], ...GOLD, C.head, 0.5);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU,
+      l = i % 2 ? 0.58 : i ? 0.66 : 0.82;
+    R.ray(W(a, 0.24, 0), W(a, l, 0), 0.034, 0.018, [cos(a), -sin(a), 0], IRON[1], 0xffe08a, C.head, 0.6);
+    if (i % 2 === 0) for (const s of [1, -1]) R.ray(W(a, 0.46, 0), W(a + s * 0.17, 0.56, 0), 0.02, 0.012, [cos(a), -sin(a), 0], ...GOLD, C.head, 0.4);
+  }
+  for (const [a, h] of [
+    [0.42, 0.14],
+    [-0.42, 0.15],
+    [-0.24, 0.08],
+    [1.2, 0.13],
+    [-1.2, 0.13],
+  ])
+    taper(W(a, 0.46, 0.0), h, 0.032, C.head, C.halo, 0.95);
+  // more, stood in the wax on her shoulders and the hem of the cloak
+  for (const [x, y, z, h, k] of [
+    [0.22, 2.06, 0.08, 0.17, 1],
+    [0.31, 2.02, 0.02, 0.23, 1.1],
+    [0.38, 1.97, 0.09, 0.11, 0.85],
+    [-0.21, 2.06, 0.1, 0.12, 0.9],
+    [-0.3, 2.03, 0.0, 0.26, 1.1],
+    [-0.38, 1.97, 0.07, 0.17, 1],
+  ])
+    taper([x, y, z], h, 0.034, C.chest, C.wax, k);
+  for (const s of [1, -1]) {
+    const p = cloak(0.5 + s * 0.3, 0.8);
+    for (const [d, h] of [
+      [0, 0.13],
+      [0.09, 0.07],
+    ]) {
+      const q = add(p, [s * 0.02, 0.0, d]);
+      const n = fires.length;
+      taper(q, h, 0.036, C.hem, C.hem, 0.95);
+      fires.length = n + 1;
+    }
+  }
+
+  // the staff
+  const X = HL[0],
+    Z = HL[2] + 0.02,
+    at = (y, x = 0, z = 0) => [X + x, y, Z + z],
+    knop = (y, k = 1) =>
+      R.tube([0, 0.03, 0.06, 0.09, 0.12].map((d) => at(y + d * k)), [0.026, 0.05, 0.034, 0.05, 0.026].map((r) => r * k), 7, (u) => mix(rgb(GOLD[0]), rgb(GOLD[1]), u % 0.5 ? 0.95 : 0.5), C.staff);
+  R.tube([at(0.3), at(1.4), at(2.42)], 0.024, 6, (u, q) => mix(rgb(0x5a3c18), rgb(0xd8a850), 0.35 + 0.5 * q[1]), C.staff);
+  R.ray(at(0.36), at(0.04), 0.045, 0.045, [1, 0, 0], ...GOLD, C.staff, 0.3);
+  for (const [y, k] of [[0.42, 1], [0.7, 0.8], [1.18, 1], [1.95, 0.9], [2.24, 1.25], [2.52, 1.3]]) knop(y, k);
+  R.tube([at(2.36), at(2.72)], 0.035, 6, () => rgb(GOLD[1]), C.staff);
+  taper(at(2.72), 0.24, 0.045, C.staff, C.lit, 1.35);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU + PI / 2,
+      r = i % 3 ? 0.24 : 0.32,
+      d = (k, y) => at(y, sin(a) * r * k, cos(a) * r * k),
+      y = i % 3 ? 2.6 : 2.52;
+    R.tube([d(0, 2.42), d(0.35, 2.32), d(0.75, 2.34), d(1, y - 0.08), d(1, y)], [0.022, 0.024, 0.022, 0.018, 0.016], 5, (u) => mix(rgb(GOLD[0]), rgb(GOLD[1]), 0.4 + u * 0.5), C.staff);
+    R.tube([d(1, y - 0.02), d(1, y + 0.02), d(1, y + 0.025)], [0.025, 0.058, 0.03], 7, () => rgb(GOLD[1]), C.staff);
+    taper(d(1, y + 0.03), 0.15 + 0.03 * (i % 2), 0.032, C.staff, C.lit, 1.05);
+    F.ray(d(1, y), d(1.03, y - 0.2 - 0.06 * (i % 2)), 0.02, 0.014, [1, 0, 0], WAX[1], WAX[0], C.staff, 0.25);
+  }
+
+  const edge = merge(R.mesh, robe, cowl),
+    M = merge(edge, parts, lines.mesh, lining, inner, F.mesh);
+  return { candle: Object.assign([{ raw: M }], { edge: edge.i.length / 3 }), candleGlow: [{ raw: merge(fires) }] };
 }
 
 sculpt('beasts', { ...hart(), ...candle() }, { skinned: true });

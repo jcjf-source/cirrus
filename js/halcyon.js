@@ -1,0 +1,1778 @@
+// The Halcyon Terraces: ivory marble mended with gold, balustrades, sunken gardens, iron and fire over a storm.
+// Worlds whose palette carries a style are raised by this builder; where feet may go is the same as anywhere else.
+import { T, toon, GLEAM, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
+import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, statue, blossom, elder, shrub, canopy, candles, fallen } from './props.js';
+import { Land, TURF, ROCK, cliff, hangings, landMat, paving as crazy } from './land.js';
+import { crate, heap, paving, southward } from './scenery.js';
+
+/* ---------- colours ---------- */
+const H = {
+  marble: [0xcac3b6, 0xf2ede3],
+  pale: [0xddd6ca, 0xf9f5ed],
+  stone: [0x9b9387, 0xd2cabd],
+  gold: [0x94641f, 0xe8b655],
+  red: [0x1c1612, 0x40352c],
+  teal: [0x6a4a20, 0xb98a3c],
+  roof: [0x2c2b30, 0x5c5a62],
+  night: [0x15110f, 0x352d28],
+  wood: [0x3a2416, 0x7c5636],
+  trim: [0x241610, 0x5a3d28],
+  glass: [0xc8842c, 0x7d2f24, 0xe0b45a, 0x4a4f5c],
+  banner: [0x120e0c, 0x4a3a22],
+  names: 'vein',
+  deep: 0xa88088,
+  bough: 'bough',
+};
+const IRON = [0x14110f, 0x3a322c],
+  HEDGE = [0x2c451f, 0x7f9a44],
+  CYPRESS = [0x24401f, 0x66863c],
+  WATER = 0x35545c,
+  FLAME = [0xff9a3c, 0xffe9a8];
+// old sculptures were painted lavender; pale stone turns ivory and dark bark turns brown, anything truly coloured is left alone
+const DARK = new T.Color(0x23170f),
+  LIGHT = new T.Color(0xf6eee0),
+  _q = new T.Color();
+const ivory = (c) => {
+  const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+  if (c.b > c.g * 1.02) c.copy(DARK).lerp(_q.copy(LIGHT), Math.min(1, l * 1.12));
+};
+const dressed = (work) => toned(ivory, H, work);
+
+/* ---------- the floor ---------- */
+// One painting of laid marble, 14 m across, that tiles: flags, veins, wear, and long cracks filled with gold.
+const TILE = 14;
+let flags;
+function flagMat(small) {
+  if (flags) return flags;
+  const S = small ? 1024 : 2048,
+    k = S / 2048,
+    c = document.createElement('canvas'),
+    x = c.getContext('2d'),
+    R = rng(404),
+    N = 14,
+    q = 2048 / N;
+  c.width = c.height = S;
+  x.scale(k, k);
+  // anything drawn through here comes back in on the other side
+  const wrap = (f) => {
+    for (const a of [-2048, 0, 2048])
+      for (const b of [-2048, 0, 2048]) {
+        x.save();
+        x.translate(a, b);
+        f();
+        x.restore();
+      }
+  };
+  x.fillStyle = '#a39a8b';
+  x.fillRect(0, 0, 2048, 2048);
+  const used = new Set();
+  for (let j = 0; j < N; j++)
+    for (let i = 0; i < N; i++) {
+      if (used.has(i + j * N)) continue;
+      const u = R(),
+        w = u < 0.2 && i < N - 1 && !used.has(i + 1 + j * N) ? 2 : 1,
+        h = w === 1 && u > 0.84 && j < N - 1 ? 2 : 1;
+      for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) used.add(i + a + (j + b) * N);
+      const v = R(-9, 7),
+        X = i * q + 2.5,
+        Y = j * q + 2.5,
+        W = w * q - 5,
+        Q = h * q - 5;
+      x.save();
+      x.beginPath();
+      x.rect(X, Y, W, Q);
+      x.clip();
+      x.fillStyle = `rgb(${238 + v},${234 + v},${225 + v * 1.1})`;
+      x.fillRect(X, Y, W, Q);
+      // clouds in the stone, then hairline veins, all leaning one way within a flag
+      const lean = R(3);
+      for (let n = 0; n < 7; n++) {
+        x.fillStyle = n % 2 ? `rgba(255,252,244,${R(0.1, 0.3)})` : `rgba(150,136,114,${R(0.03, 0.1)})`;
+        x.beginPath();
+        x.ellipse(X + R(W), Y + R(Q), R(30, 100), R(12, 40), lean + R(-0.3, 0.3), 0, TAU);
+        x.fill();
+      }
+      for (let n = 0; n < 3; n++) {
+        let a = X + R(W),
+          b = Y + R(Q),
+          d = lean + R(-0.4, 0.4);
+        x.strokeStyle = `rgba(128,116,104,${R(0.12, 0.34)})`;
+        x.lineWidth = R(0.8, 2.2);
+        x.beginPath();
+        x.moveTo(a, b);
+        for (let m = 0; m < 8; m++) x.lineTo((a += Math.cos((d += R(-0.4, 0.4))) * 26), (b += Math.sin(d) * 26));
+        x.stroke();
+      }
+      x.fillStyle = 'rgba(255,253,246,.55)';
+      x.fillRect(X, Y, W, 3);
+      x.fillRect(X, Y, 3, Q);
+      x.fillStyle = 'rgba(96,80,58,.28)';
+      x.fillRect(X, Y + Q - 4, W, 4);
+      x.fillRect(X + W - 4, Y, 4, Q);
+      x.restore();
+    }
+  // dirt walked into the joints
+  for (let i = 0; i < 46; i++) {
+    const X = R(2048),
+      Y = R(2048),
+      r = R(40, 170),
+      a = R(0.03, 0.085);
+    wrap(() => {
+      const g = x.createRadialGradient(X, Y, 0, X, Y, r);
+      g.addColorStop(0, `rgba(104,84,54,${a})`);
+      g.addColorStop(1, 'rgba(104,84,54,0)');
+      x.fillStyle = g;
+      x.fillRect(X - r, Y - r, r * 2, r * 2);
+    });
+  }
+  // the breaks. Each forks, and every one of them has been filled with gold
+  const crack = (X, Y, d, n, w, out) => {
+    const P = [[X, Y]];
+    for (let i = 0; i < n; i++) {
+      d += (i % 2 ? 1 : -1) * R(0.05, 0.75);
+      const l = R(30, 95);
+      P.push([(X += Math.cos(d) * l), (Y += Math.sin(d) * l)]);
+      if (w > 4.5 && i > 1 && R() < 0.16) crack(X, Y, d + (R() < 0.5 ? 1 : -1) * R(0.7, 1.3), 2 + R(3), w * 0.6, out);
+    }
+    out.push([P, w]);
+  };
+  const all = [];
+  for (let i = 0; i < 8; i++) crack(R(2048), R(2048), R(TAU), 6 + R(8), R(4.6, 8), all);
+  wrap(() => {
+    x.lineCap = x.lineJoin = 'round';
+    for (const [grow, col] of [
+      [5, 'rgba(84,60,28,.6)'],
+      [0, '#c98f34'],
+      [-3, '#ffdf94'],
+    ])
+      for (const [P, w] of all) {
+        if (w + grow < 0.6) continue;
+        x.strokeStyle = col;
+        x.lineWidth = w + grow;
+        x.beginPath();
+        P.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p)));
+        x.stroke();
+      }
+  });
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace;
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.anisotropy = 8;
+  flags = toon({ map: t });
+  flags.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', GLEAM + '\n#include <opaque_fragment>');
+  };
+  flags.customProgramCacheKey = () => 'flags';
+  return flags;
+}
+// Flat stone to walk on, painted by where it lies. shapes are lists of [x, z] going round; turn and slip keep neighbours from matching
+class Floor {
+  constructor(turn, slip) {
+    this.p = [];
+    this.uv = [];
+    this.c = [];
+    this.i = [];
+    this.cs = Math.cos(turn) / TILE;
+    this.sn = Math.sin(turn) / TILE;
+    this.o = slip;
+  }
+  point(x, y, z, k = 1) {
+    this.p.push(x, y, z);
+    this.uv.push(x * this.cs + z * this.sn + this.o, z * this.cs - x * this.sn + this.o * 1.7);
+    this.c.push(k, k, k * 0.985);
+    return this.p.length / 3 - 1;
+  }
+  fan(P, y = 0.02, k = 1) {
+    let mx = 0,
+      mz = 0;
+    for (const p of P) {
+      mx += p[0] / P.length;
+      mz += p[1] / P.length;
+    }
+    const m = this.point(mx, y, mz, k),
+      ids = P.map((p) => this.point(p[0], y, p[1], k));
+    ids.forEach((a, i) => {
+      const b = ids[(i + 1) % ids.length],
+        A = P[i],
+        B = P[(i + 1) % P.length],
+        up = (A[1] - mz) * (B[0] - mx) - (A[0] - mx) * (B[1] - mz) > 0;
+      this.i.push(m, up ? a : b, up ? b : a);
+    });
+    return this;
+  }
+  mesh(mat) {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(this.p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    g.setIndex(this.i);
+    const m = new T.Mesh(g, mat);
+    m.receiveShadow = true;
+    return m;
+  }
+}
+// Gold laid into a plaza: a ring with scrollwork at its quarters, or for the cathedral a sun
+const inlays = {};
+function inlayMat(kind) {
+  if (inlays[kind]) return inlays[kind];
+  const S = 1024,
+    c = document.createElement('canvas'),
+    x = c.getContext('2d'),
+    U = 500;
+  c.width = c.height = S;
+  x.translate(S / 2, S / 2);
+  x.lineCap = x.lineJoin = 'round';
+  // every line three times: the cut, the gold, the light on it
+  const gild = (f, w) => {
+    for (const [g, col, dx] of [
+      [4, 'rgba(92,64,28,.7)', 0],
+      [0, '#c48c36', 0],
+      [-w * 0.55, '#ffe19a', -0.6],
+    ]) {
+      x.save();
+      x.translate(dx, dx);
+      x.strokeStyle = col;
+      x.lineWidth = Math.max(0.8, w + g);
+      x.beginPath();
+      f();
+      x.stroke();
+      x.restore();
+    }
+  };
+  const ring = (r, w) => gild(() => x.arc(0, 0, r * U, 0, TAU), w),
+    turn = (n, off, f) => {
+      for (let i = 0; i < n; i++) {
+        x.save();
+        x.rotate(((i + off) / n) * TAU);
+        f(i);
+        x.restore();
+      }
+    },
+    // a curl that starts at a, b and winds up
+    curl = (a, b, r, dir, from, len) => {
+      for (let i = 0; i <= 18; i++) {
+        const t = i / 18,
+          q = r * (1 - t * 0.82),
+          e = from + dir * t * len,
+          X = a + Math.cos(e) * q,
+          Y = b + Math.sin(e) * q;
+        i ? x.lineTo(X, Y) : x.moveTo(X, Y);
+      }
+    },
+    leafy = (y, s) => {
+      for (const d of [-1, 1]) {
+        gild(() => curl(d * 26 * s, y, 24 * s, d, d > 0 ? Math.PI : 0, 7.5), 4 * s);
+        gild(() => curl(d * 66 * s, y + 13 * s, 17 * s, -d, d > 0 ? Math.PI : 0, 7), 3.4 * s);
+        gild(() => {
+          x.moveTo(0, y - 40 * s);
+          x.quadraticCurveTo(d * 20 * s, y - 18 * s, d * 6 * s, y + 6 * s);
+          x.moveTo(d * 4 * s, y + 12 * s);
+          x.quadraticCurveTo(d * 60 * s, y + 40 * s, d * 104 * s, y + 20 * s);
+        }, 3.6 * s);
+      }
+    };
+  if (kind === 'sun') {
+    ring(0.985, 9);
+    ring(0.95, 3);
+    ring(0.7, 8);
+    ring(0.665, 3);
+    turn(12, 0, () => leafy(-0.82 * U, 0.72));
+    turn(48, 0.5, () =>
+      gild(() => {
+        x.moveTo(0, -0.968 * U);
+        x.arc(0, -0.968 * U, 1, 0, TAU);
+      }, 5),
+    );
+    // rays, long and short, round a shut eye
+    turn(24, 0, (i) =>
+      gild(
+        () => {
+          const r = (i % 2 ? 0.5 : 0.63) * U;
+          x.moveTo(-9, -0.27 * U);
+          x.quadraticCurveTo(i % 2 ? 12 : -4, -r * 0.7, 0, -r);
+          x.quadraticCurveTo(i % 2 ? -12 : 14, -r * 0.7, 9, -0.27 * U);
+        },
+        i % 2 ? 2.6 : 4,
+      ),
+    );
+    ring(0.245, 8);
+    ring(0.205, 3);
+    gild(() => x.arc(0, -26, 74, Math.PI * 0.16, Math.PI * 0.84), 7);
+    for (let i = -2; i <= 2; i++)
+      gild(() => {
+        const a = Math.PI / 2 + i * 0.36;
+        x.moveTo(Math.cos(a) * 80, -26 + Math.sin(a) * 80);
+        x.lineTo(Math.cos(a) * 104, -26 + Math.sin(a) * 104);
+      }, 4);
+  } else {
+    ring(0.76, 10);
+    ring(0.7, 4);
+    turn(64, 0, () =>
+      gild(() => {
+        x.moveTo(-10, -0.744 * U);
+        x.quadraticCurveTo(0, -0.712 * U, 10, -0.744 * U);
+      }, 2.2),
+    );
+    turn(4, 0.5, () => leafy(-0.86 * U, 1));
+    turn(4, 0, () => leafy(-0.84 * U, 0.72));
+    turn(4, 0.5, () => {
+      x.scale(1, -1);
+      leafy(0.6 * U, 0.6);
+    });
+  }
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 8;
+  const m = toon({ map: t, transparent: true, depthWrite: false, vertexColors: false });
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', GLEAM + '\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'inlay';
+  return (inlays[kind] = m);
+}
+
+/* ---------- walls, rails, stairs ---------- */
+const BAL = [
+    [0.09, 0],
+    [0.055, 0.07],
+    [0.105, 0.19],
+    [0.09, 0.31],
+    [0.045, 0.46],
+    [0.085, 0.57],
+  ],
+  kept = {};
+const once = (k, f) => (kept[k] ||= (() => {
+  const K = new Kit();
+  f(K);
+  return K;
+})());
+const baluster = () => once('bal', (K) => K.add(lathe(BAL, 7), [0xb9ad98, 0xf6eedf]));
+const flat = (dx, dz) => Math.atan2(-dz, dx);
+// a run of balusters under a rail, from one point to another
+export function balustrade(S, x0, z0, x1, z1, y = 0) {
+  const dx = x1 - x0,
+    dz = z1 - z0,
+    L = Math.hypot(dx, dz),
+    ry = flat(dx, dz),
+    mx = (x0 + x1) / 2,
+    mz = (z0 + z1) / 2,
+    n = Math.max(1, Math.round((L - 0.5) / 0.4)),
+    o = (Y) => ({ p: [mx, y + Y, mz], r: [0, ry, 0], tex: ['vein', L / 7] });
+  S.add(box(L, 0.18, 0.4), H.marble, o(0.09))
+    .add(box(L, 0.07, 0.28), H.marble, o(0.78))
+    .add(box(L, 0.1, 0.42), H.pale, o(0.86));
+  for (let i = 0; i < n; i++) {
+    const t = (0.25 + ((i + 0.5) / n) * (L - 0.5)) / L;
+    S.put(baluster(), place(x0 + dx * t, y + 0.18, z0 + dz * t));
+  }
+}
+const URN = [
+  [0.07, 0],
+  [0.05, 0.08],
+  [0.17, 0.2],
+  [0.19, 0.34],
+  [0.12, 0.42],
+  [0.15, 0.46],
+  [0.05, 0.56],
+  [0.04, 0.64],
+  [0, 0.7],
+];
+const piers = {
+  ball: (K) => K.add(cyl(0.08, 0.13, 0.1, 8), H.pale, { p: [0, 1.17, 0] }).add(sph(0.17, 9), H.pale, { p: [0, 1.36, 0] }),
+  urn: (K) => K.add(lathe(URN, 9), H.pale, { p: [0, 1.12, 0] }),
+  flame: (K) =>
+    K.add(cyl(0.15, 0.2, 0.1, 8), H.gold, { p: [0, 1.17, 0] })
+      .add(sph(0.19, 8), H.gold, { p: [0, 1.38, 0], s: [1, 1.15, 1] })
+      .add(cone(0.14, 0.42, 6), H.gold, { p: [0, 1.7, 0] }),
+  bare: () => {},
+};
+export function pier(S, x, z, y, ry, top = 'ball') {
+  S.put(
+    once('pier' + top, (K) => {
+      K.add(box(0.66, 0.2, 0.66), H.stone, { p: [0, 0.1, 0] })
+        .add(box(0.5, 0.82, 0.5), H.marble, { p: [0, 0.6, 0], tex: ['vein', 0.1] })
+        .add(box(0.66, 0.12, 0.66), H.pale, { p: [0, 1.06, 0] });
+      piers[top](K);
+    }),
+    place(x, y, z, ry),
+  );
+}
+// a wall face from one corner to the next, with a cornice above, a plinth below, and blind arches where they will be seen
+function masonry(S, a, b, y1, y0, arches) {
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1],
+    L = Math.hypot(dx, dz),
+    h = y1 - y0,
+    ry = flat(dx, dz),
+    m = place((a[0] + b[0]) / 2, y0, (a[1] + b[1]) / 2, ry),
+    K = new Kit();
+  K.add(new T.PlaneGeometry(L, h).translate(0, h / 2, 0), [0x8a8276, 0xdbd4c7], { tex: ['ashlar', Math.max(0.2, L / 7)] })
+    .add(box(L + 0.1, 0.16, 0.3), H.pale, { p: [0, h - 0.12, 0], tex: ['vein', L / 7] })
+    .add(box(L + 0.05, 0.1, 0.2), H.marble, { p: [0, h - 0.36, 0] })
+    .add(box(L + 0.1, 0.3, 0.34), H.stone, { p: [0, 0.15, 0] });
+  if (arches && h > 1.6) {
+    const n = Math.max(1, Math.round(L / 1.7)),
+      w = L / n,
+      r = w * 0.31,
+      top = h - 0.62 - r;
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * w - L / 2,
+        s = new T.Shape();
+      s.moveTo(-r, 0.3);
+      s.lineTo(r, 0.3);
+      s.lineTo(r, top);
+      s.absarc(0, top, r, 0, Math.PI);
+      s.lineTo(-r, 0.3);
+      K.add(new T.ShapeGeometry(s, 6), [0x4f463b, 0x8a7e6c], { p: [x, 0, 0.03] })
+        .add(tor(r + 0.05, 0.06, 9, Math.PI), H.pale, { p: [x, top, 0.04] })
+        .add(box(0.16, 0.24, 0.14), H.pale, { p: [x, top + r + 0.06, 0.06] });
+      for (const q of [-1, 1]) K.add(box(0.12, top - 0.3, 0.1), H.marble, { p: [x + q * (r + 0.05), 0.3 + (top - 0.3) / 2, 0.04] });
+    }
+  }
+  S.put(K, m);
+}
+// a smooth shaft with a gilded crown
+export function pillar(K, x, z, h, r = 0.3, y = 0) {
+  K.add(box(r * 3, 0.22, r * 3), H.stone, { p: [x, y + 0.11, z] })
+    .add(cyl(r * 1.15, r * 1.4, 0.16, 12), H.pale, { p: [x, y + 0.3, z] })
+    .add(cyl(r * 0.88, r, h - 0.95, 12, true), H.marble, { p: [x, y + 0.38 + (h - 0.95) / 2, z], tex: ['vein', 0.35] })
+    .add(tor(r * 0.92, 0.035, 12), H.gold, { p: [x, y + h - 0.55, z], r: [Math.PI / 2, 0, 0] })
+    .add(cyl(r * 1.45, r * 0.9, 0.4, 8), H.gold, { p: [x, y + h - 0.34, z] })
+    .add(box(r * 3.1, 0.14, r * 3.1), H.pale, { p: [x, y + h - 0.07, z] });
+}
+// one bay of an arcade, w wide, standing across x. broken: how much of it is still up, 0 to 1
+function archBay(K, w, h, { d = 0.7, broken = 1, R } = {}) {
+  const r = w * 0.31,
+    y = h * 0.56,
+    s = new T.Shape(),
+    o = new T.Path(),
+    X = w / 2;
+  s.moveTo(-X, 0);
+  s.lineTo(X, 0);
+  if (broken < 1) {
+    s.lineTo(X, h);
+    s.lineTo(X * 0.55, h * 0.97);
+    s.lineTo(X * 0.3, h * 0.88);
+    s.lineTo(r * 0.4, y + r * 0.9);
+    s.lineTo(r, y);
+    s.lineTo(r, 0.01);
+    s.lineTo(-r, 0.01);
+    s.lineTo(-r, y * 0.7 * broken + 0.6);
+    s.lineTo(-X * 0.8, y * 0.62 * broken + 0.5);
+    s.lineTo(-X, y * 0.8 * broken + 0.5);
+  } else {
+    s.lineTo(X, h);
+    s.lineTo(-X, h);
+    o.moveTo(-r, 0.01);
+    o.lineTo(-r, y);
+    o.absarc(0, y, r, Math.PI, 0, true);
+    o.lineTo(r, 0.01);
+    o.lineTo(-r, 0.01);
+    s.holes.push(o);
+  }
+  const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 9 }).translate(0, 0, -d / 2),
+    P = g.attributes.position,
+    U = g.attributes.uv;
+  for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + P.getZ(i)) / 7, P.getY(i) / h);
+  K.add(g, H.marble, { tex: ['vein', 1] });
+  for (const q of [-1, 1]) {
+    if (broken < 1 && q < 0) continue;
+    pillar(K, q * (r + 0.16), d / 2 + 0.16, y + 0.1, 0.13);
+    pillar(K, q * (r + 0.5), d / 2 + 0.16, y + 0.1, 0.13);
+  }
+  if (broken < 1) return;
+  K.add(tor(r + 0.08, 0.09, 12, Math.PI), H.pale, { p: [0, y, d / 2] })
+    .add(tor(r + 0.2, 0.035, 12, Math.PI), H.gold, { p: [0, y, d / 2 + 0.03] })
+    .add(box(0.3, 0.5, d + 0.3), H.pale, { p: [0, y + r + 0.16, 0] })
+    .add(box(w + 0.1, 0.2, d + 0.3), H.pale, { p: [0, h, 0], tex: ['vein', 0.4] })
+    .add(box(w, 0.07, d + 0.14), H.gold, { p: [0, h - 0.17, 0] })
+    .add(box(w + 0.1, 0.14, d + 0.5), H.pale, { p: [0, h + 0.17, 0] });
+}
+
+/* ---------- iron and fire ---------- */
+const bent = (K, pts, r, col = IRON, n = 8) =>
+  K.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n, r, 5), col);
+export function lampPost(S, G, x, z, ry, s = 1) {
+  const m = place(x, 0, z, ry, s);
+  S.put(
+    once('lamp', (K) => {
+      K.add(box(0.5, 0.14, 0.5), H.pale, { p: [0, 0.07, 0] })
+        .add(
+          lathe(
+            [
+              [0.2, 0],
+              [0.19, 0.1],
+              [0.09, 0.22],
+              [0.11, 0.5],
+              [0.06, 0.62],
+              [0.045, 1.9],
+              [0.08, 1.98],
+              [0.04, 2.08],
+              [0.04, 2.5],
+            ],
+            8,
+          ),
+          IRON,
+          { p: [0, 0.14, 0] },
+        );
+      for (const q of [-1, 1])
+        bent(
+          K,
+          [
+            [0, 1.95, 0],
+            [q * 0.28, 1.82, 0],
+            [q * 0.48, 1.98, 0],
+            [q * 0.46, 2.2, 0],
+          ],
+          0.026,
+        );
+      for (const [X, Y] of [
+        [-0.46, 2.2],
+        [0.46, 2.2],
+        [0, 2.62],
+      ]) {
+        K.add(cyl(0.11, 0.05, 0.07, 4), IRON, { p: [X, Y + 0.03, 0], r: [0, Math.PI / 4, 0] })
+          .add(cone(0.2, 0.18, 4), IRON, { p: [X, Y + 0.45, 0], r: [0, Math.PI / 4, 0] })
+          .add(sph(0.035, 5), H.gold, { p: [X, Y + 0.57, 0] });
+        for (let i = 0; i < 4; i++) K.add(box(0.022, 0.32, 0.022), IRON, { p: [X + (i & 1 ? 0.11 : -0.11), Y + 0.21, i & 2 ? 0.11 : -0.11] });
+      }
+    }),
+    m,
+  );
+  G.put(
+    once('lampLight', (K) => {
+      for (const [X, Y] of [
+        [-0.46, 2.2],
+        [0.46, 2.2],
+        [0, 2.62],
+      ])
+        K.add(cyl(0.13, 0.08, 0.28, 4, true), [0xff9d3e, 0xffd98c], { p: [X, Y + 0.21, 0], r: [0, Math.PI / 4, 0] });
+    }),
+    m,
+  );
+}
+function brazier(S, x, y, z, s = 1) {
+  S.put(
+    once('brazier', (K) => {
+      K.add(cyl(0.5, 0.2, 0.42, 12, true), IRON, { p: [0, 1.0, 0], s: [1, 1, 1] })
+        .add(new T.CircleGeometry(0.46, 12).rotateX(-Math.PI / 2), 0xff7a26, { p: [0, 1.12, 0] })
+        .add(tor(0.62, 0.035, 18), IRON, { p: [0, 1.38, 0], r: [Math.PI / 2, 0, 0] })
+        .add(tor(0.52, 0.045, 16), H.gold, { p: [0, 1.17, 0], r: [Math.PI / 2, 0, 0] })
+        .add(sph(0.16, 8), IRON, { p: [0, 0.76, 0] })
+        .add(tor(0.34, 0.03, 12), IRON, { p: [0, 0.34, 0], r: [Math.PI / 2, 0, 0] });
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * TAU;
+        K.add(box(0.045, 0.42, 0.045), IRON, { p: [Math.sin(a) * 0.59, 1.3, Math.cos(a) * 0.59], r: [Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25] }).add(
+          cone(0.05, 0.16, 4),
+          IRON,
+          { p: [Math.sin(a) * 0.65, 1.58, Math.cos(a) * 0.65] },
+        );
+      }
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * TAU + 0.4,
+          f = (d, Y) => [Math.sin(a) * d, Y, Math.cos(a) * d];
+        bent(K, [f(0.3, 0.92), f(0.12, 0.66), f(0.4, 0.3), f(0.52, 0.04), f(0.66, 0.1)], 0.045, IRON, 9);
+      }
+    }),
+    place(x, y, z, 0, s),
+  );
+}
+function chain(S, a, b, sag, r = 0.12) {
+  const A = new T.Vector3(...a),
+    B = new T.Vector3(...b),
+    M = A.clone().lerp(B, 0.5);
+  M.y -= sag;
+  const c = new T.QuadraticBezierCurve3(A, M, B),
+    n = Math.round(c.getLength() / (r * 1.75)),
+    q = new T.Quaternion(),
+    m = new T.Matrix4(),
+    link = once('link', (K) => K.add(new T.TorusGeometry(1, 0.27, 4, 8), IRON, { s: [0.72, 1.12, 1] }));
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n;
+    q.setFromUnitVectors(new T.Vector3(0, 1, 0), c.getTangentAt(t));
+    if (i % 2) q.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2));
+    S.put(link, m.compose(c.getPointAt(t), q, new T.Vector3(r, r, r)));
+  }
+}
+function anchor(S, x, y, z, ry, s = 1, lean = 0.35) {
+  S.put(
+    once('anchor', (K) => {
+      K.add(cyl(0.08, 0.13, 2.1, 7), IRON, { p: [0, 1.25, 0] })
+        .add(tor(0.2, 0.055, 12), IRON, { p: [0, 2.46, 0] })
+        .add(cyl(0.06, 0.06, 1.1, 6), IRON, { p: [0, 2.08, 0], r: [Math.PI / 2, 0, 0] });
+      bent(
+        K,
+        [
+          [-0.82, 0.86, 0],
+          [-0.6, 0.36, 0],
+          [0, 0.16, 0],
+          [0.6, 0.36, 0],
+          [0.82, 0.86, 0],
+        ],
+        0.11,
+        IRON,
+        12,
+      );
+      for (const q of [-1, 1]) {
+        K.add(cone(0.24, 0.5, 4), IRON, { p: [q * 0.84, 0.98, 0], r: [0, 0, q * 0.25], s: [1, 1, 0.5] });
+        K.add(sph(0.09, 6), IRON, { p: [0, 2.08, q * 0.55] });
+      }
+    }),
+    place(x, y, z, ry, s, lean, 0),
+  );
+}
+const bollard = (S, x, y, z) =>
+  S.put(
+    once('bollard', (K) =>
+      K.add(cyl(0.36, 0.42, 0.14, 8), IRON, { p: [0, 0.07, 0] })
+        .add(cyl(0.2, 0.26, 0.6, 8), IRON, { p: [0, 0.42, 0] })
+        .add(cyl(0.32, 0.24, 0.16, 8), IRON, { p: [0, 0.78, 0] })
+        .add(tor(0.25, 0.03, 10), H.gold, { p: [0, 0.64, 0], r: [Math.PI / 2, 0, 0] }),
+    ),
+    place(x, y, z),
+  );
+
+/* ---------- gates ---------- */
+const GW = 2.35;
+// stone piers with a fire of gold on top, an iron arch between, both leaves standing open
+function ironGate(S, G, tall = 0) {
+  for (const s of [-1, 1]) {
+    const h = 3.0 + tall;
+    S.add(box(0.94, 0.4, 0.94), H.stone, { p: [s * GW, 0.2, 0], tex: ['ashlar', 0.14] })
+      .add(box(0.72, h, 0.72), H.marble, { p: [s * GW, 0.4 + h / 2, 0], tex: ['vein', 0.2] })
+      .add(box(0.4, h - 0.9, 0.78), H.gold, { p: [s * GW, 0.4 + h / 2, 0] })
+      .add(box(0.32, h - 0.98, 0.8), H.pale, { p: [s * GW, 0.4 + h / 2, 0], tex: ['vein', 0.1] })
+      .add(box(0.98, 0.16, 0.98), H.pale, { p: [s * GW, h + 0.45, 0] })
+      .add(box(0.82, 0.08, 0.82), H.gold, { p: [s * GW, h + 0.56, 0] })
+      .add(box(0.7, 0.16, 0.7), H.pale, { p: [s * GW, h + 0.67, 0] })
+      .add(lathe(URN, 9), H.gold, { p: [s * GW, h + 0.74, 0], s: 1.05 })
+      .add(cone(0.15, 0.5, 6), H.gold, { p: [s * GW, h + 1.6, 0] });
+    // the open leaf, folded back along the way out
+    const L = new Kit(),
+      w = 1.7;
+    for (let i = 0; i <= 7; i++) {
+      const x = 0.08 + (i / 7) * w,
+        t = 2.1 + tall * 0.5 + Math.sin((i / 7) * Math.PI * 0.5) * 0.45;
+      L.add(box(0.045, t, 0.045), IRON, { p: [x, t / 2 + 0.08, 0] }).add(cone(0.05, 0.18, 4), IRON, { p: [x, t + 0.16, 0] });
+    }
+    for (const y of [0.24, 1.0, 1.95]) L.add(box(w + 0.1, 0.06, 0.06), IRON, { p: [w / 2 + 0.08, y, 0] });
+    for (let i = 0; i < 3; i++) L.add(tor(0.17, 0.025, 10), IRON, { p: [0.4 + i * 0.5, 1.22, 0] });
+    S.put(L, place(s * (GW - 0.36), 0, 0.1, s > 0 ? -Math.PI / 2 - 0.12 : -Math.PI / 2 + 0.12));
+  }
+  const y = 2.75 + tall,
+    r = GW - 0.36;
+  for (const [k, w] of [
+    [1, 0.05],
+    [0.8, 0.032],
+  ])
+    bent(
+      S,
+      Array.from({ length: 9 }, (_, i) => {
+        const a = Math.PI - (i / 8) * Math.PI;
+        return [Math.cos(a) * r * (0.12 + 0.88 * (k + 0.2 * (1 - Math.sin(a)) * (1 - k) * 5)), y + Math.sin(a) * 1.05 * k, 0];
+      }),
+      w,
+      IRON,
+      16,
+    );
+  for (let i = 1; i < 8; i++) {
+    const a = Math.PI - (i / 8) * Math.PI,
+      X = Math.cos(a) * r,
+      Y = y + Math.sin(a) * 1.05;
+    S.add(tor(0.1, 0.02, 8), i % 2 ? IRON : H.gold, { p: [X * 0.9, Y - 0.12 * Math.sin(a), 0] }).add(cone(0.045, 0.3, 4), IRON, {
+      p: [X * 1.04, Y + 0.18, 0],
+      r: [0, 0, -Math.cos(a) * 0.6],
+    });
+  }
+  S.add(tor(0.26, 0.04, 14), H.gold, { p: [0, y + 1.38, 0] })
+    .add(sph(0.12, 8), H.gold, { p: [0, y + 1.38, 0] })
+    .add(cone(0.08, 0.55, 5), H.gold, { p: [0, y + 1.92, 0] });
+}
+// for the way to the cathedral: the same gate, taller, under a marble arch
+function triumph(S, G) {
+  for (const s of [-1, 1]) {
+    S.add(box(1.5, 0.5, 1.5), H.stone, { p: [s * 2.75, 0.25, 0], tex: ['ashlar', 0.2] }).add(box(1.1, 4.3, 1.1), H.marble, {
+      p: [s * 2.75, 2.6, 0],
+      tex: ['vein', 0.3],
+    });
+    for (const q of [-1, 1]) pillar(S, s * 2.35, q * 0.72, 4.4, 0.17, 0.4);
+    pillar(S, s * 3.15, 0.72, 4.4, 0.17, 0.4);
+    S.add(box(1.7, 0.3, 1.9), H.pale, { p: [s * 2.75, 4.95, 0] });
+    S.add(lathe(URN, 9), H.gold, { p: [s * 3.05, 6.7, 0], s: 1.3 });
+  }
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const a = ((i + 0.5) / n) * Math.PI;
+    S.add(box(0.72, 0.68, 1.1), i % 2 ? H.pale : H.marble, { p: [Math.cos(a) * 2.35, 4.75 + Math.sin(a) * 1.25, 0], r: [0, 0, a], tex: ['vein', 0.1] });
+  }
+  S.add(box(7.0, 0.42, 1.5), H.pale, { p: [0, 6.45, 0], tex: ['vein', 1] })
+    .add(box(6.8, 0.1, 1.42), H.gold, { p: [0, 6.2, 0] })
+    .add(box(3.4, 0.7, 1.1), H.marble, { p: [0, 7.0, 0], tex: ['vein', 0.5] })
+    .add(tor(0.62, 0.07, 22), H.gold, { p: [0, 7.9, 0] });
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * TAU;
+    S.add(cone(0.06, i % 2 ? 0.4 : 0.75, 4), H.gold, { p: [Math.sin(a) * (i % 2 ? 0.82 : 0.98), 7.9 + Math.cos(a) * (i % 2 ? 0.82 : 0.98), 0], r: [0, 0, -a] });
+  }
+  G.add(sph(0.3, 10), FLAME, { p: [0, 7.9, 0] });
+  for (const s of [-1, 1]) {
+    chain(S, [s * 1.4, 5.2, 0], [s * 1.4, 4.0, 0], 0, 0.07);
+    S.add(cone(0.24, 0.2, 6), H.gold, { p: [s * 1.4, 3.95, 0] }).add(cyl(0.14, 0.2, 0.08, 6), H.gold, { p: [s * 1.4, 3.42, 0] });
+    G.add(cyl(0.19, 0.15, 0.4, 6), FLAME, { p: [s * 1.4, 3.66, 0] });
+  }
+}
+
+/* ---------- the garden ---------- */
+export function cypress(S, R, x, y, z, h = 2.6) {
+  canopy(
+    S,
+    R,
+    [
+      [0, 0.72, 0, 0.92],
+      [0, 1.4, 0, 0.72],
+      [0, 2.0, 0, 0.46],
+      [0, 2.45, 0, 0.24],
+    ],
+    place(x, y, z, R(TAU), [h * 0.17, h * 0.38, h * 0.17]),
+    CYPRESS,
+    { flakes: 5, sway: 0.05 },
+  );
+}
+// a clipped hedge between two points
+export function hedge(S, R, x0, z0, x1, z1, y = 0, h = 0.62, w = 0.62) {
+  const L = Math.hypot(x1 - x0, z1 - z0),
+    g = new T.BoxGeometry(L, h, w, Math.max(2, Math.round(L * 2.5)), 2, 2),
+    P = g.attributes.position,
+    k = R(50);
+  for (let i = 0; i < P.count; i++) {
+    const X = P.getX(i),
+      Y = P.getY(i),
+      Z = P.getZ(i),
+      n = noise(X * 2.3 + k, Z * 2.3 + Y * 3) - 0.5,
+      top = Y > 0 ? 0.88 : 1;
+    P.setXYZ(i, X + n * 0.1, Y + (Y > 0 ? n * 0.16 : 0), Z * top * (1 + n * 0.3));
+  }
+  g.computeVertexNormals();
+  S.add(g, HEDGE, { p: [(x0 + x1) / 2, y + h / 2, (z0 + z1) / 2], r: [0, flat(x1 - x0, z1 - z0), 0], tex: ['bough', L / 3], sway: 0.01 });
+}
+function fountain(S, G, x, y, z, s = 1, tiers = 2) {
+  const m = place(x, y, z, 0, s);
+  S.put(
+    once('fountain' + tiers, (K) => {
+      if (tiers > 1)
+        K.add(cyl(1.75, 1.85, 0.18, 16), H.stone, { p: [0, 0.09, 0] })
+          .add(
+            lathe(
+              [
+                [1.5, 0],
+                [1.42, 0.3],
+                [1.6, 0.5],
+                [1.56, 0.6],
+                [1.36, 0.6],
+                [1.34, 0.3],
+              ],
+              18,
+            ),
+            H.marble,
+            { p: [0, 0.16, 0], tex: ['vein', 1.5] },
+          )
+          .add(
+            lathe(
+              [
+                [0.42, 0],
+                [0.2, 0.3],
+                [0.26, 0.6],
+                [0.16, 0.95],
+              ],
+              10,
+            ),
+            H.marble,
+            { p: [0, 0.3, 0] },
+          );
+      const Y = tiers > 1 ? 1.15 : 0.62;
+      if (tiers < 2)
+        K.add(cyl(0.4, 0.46, 0.14, 10), H.stone, { p: [0, 0.07, 0] }).add(
+          lathe(
+            [
+              [0.26, 0],
+              [0.13, 0.16],
+              [0.18, 0.34],
+              [0.1, 0.52],
+            ],
+            9,
+          ),
+          H.marble,
+          { p: [0, 0.12, 0] },
+        );
+      K.add(
+        lathe(
+          [
+            [0.12, 0],
+            [0.5, 0.12],
+            [0.72, 0.3],
+            [0.68, 0.34],
+            [0.58, 0.26],
+          ],
+          14,
+        ),
+        H.pale,
+        { p: [0, Y, 0] },
+      )
+        .add(
+          lathe(
+            [
+              [0.14, 0],
+              [0.07, 0.2],
+              [0.12, 0.38],
+              [0.3, 0.5],
+              [0.26, 0.54],
+              [0.05, 0.5],
+              [0.08, 0.66],
+              [0, 0.8],
+            ],
+            9,
+          ),
+          H.pale,
+          { p: [0, Y + 0.2, 0] },
+        );
+    }),
+    m,
+  );
+  G.put(
+    once('water' + tiers, (K) => {
+      const Y = tiers > 1 ? 1.15 : 0.62;
+      if (tiers > 1) K.add(new T.RingGeometry(0.2, 1.36, 18).rotateX(-Math.PI / 2), WATER, { p: [0, 0.66, 0] });
+      K.add(new T.RingGeometry(0.1, 0.6, 14).rotateX(-Math.PI / 2), 0x4a6c72, { p: [0, Y + 0.28, 0] });
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * TAU;
+        if (tiers > 1) K.add(cyl(0.012, 0.03, 0.78, 3, true), 0x7d9698, { p: [Math.sin(a) * 0.76, Y - 0.1, Math.cos(a) * 0.76] });
+        K.add(cyl(0.008, 0.018, 0.4, 3, true), 0x93a8a8, { p: [Math.sin(a + 0.4) * 0.32, Y + 0.48, Math.cos(a + 0.4) * 0.32] });
+      }
+    }),
+    m,
+  );
+}
+function seat(S, x, y, z, ry) {
+  S.put(
+    once('seat', (K) => {
+      K.add(box(1.7, 0.12, 0.56), H.pale, { p: [0, 0.46, 0], tex: ['vein', 0.3] });
+      for (const s of [-1, 1])
+        K.add(box(0.2, 0.4, 0.46), H.marble, { p: [s * 0.62, 0.2, 0] }).add(box(0.3, 0.08, 0.54), H.stone, { p: [s * 0.62, 0.04, 0] });
+    }),
+    place(x, y, z, ry),
+  );
+}
+// a robed saint on a plinth
+function saintly(S, x, y, z, ry, s = 1) {
+  const K = new Kit();
+  K.add(box(1.3, 0.24, 1.3), H.stone, { p: [0, 0.12, 0] })
+    .add(box(1.0, 0.9, 1.0), H.marble, { p: [0, 0.68, 0], tex: ['vein', 0.2] })
+    .add(box(0.7, 0.55, 1.04), H.gold, { p: [0, 0.68, 0] })
+    .add(box(0.62, 0.47, 1.06), H.pale, { p: [0, 0.68, 0] })
+    .add(box(1.2, 0.14, 1.2), H.pale, { p: [0, 1.18, 0] })
+    .put(model('saint'), place(0, 1.24, 0));
+  K.add(tor(0.34, 0.03, 18), H.gold, { p: [0, 3.3, -0.24] });
+  S.put(K, place(x, y, z, ry, s));
+}
+const fallenPetals = (S, R, x, y, z, r, n = 34) => {
+  for (let i = 0; i < n; i++) {
+    const a = R(TAU),
+      d = Math.sqrt(R()) * r;
+    S.add(new T.CircleGeometry(R(0.05, 0.1), 4).rotateX(-Math.PI / 2 + R(-0.2, 0.2)), i % 3 ? 0xf6b3c6 : 0xe58aa6, {
+      p: [x + Math.sin(a) * d, y + 0.045, z + Math.cos(a) * d],
+      r: [0, R(3), 0],
+    });
+  }
+};
+
+/* ---------- the shape of a terrace ---------- */
+const turnTo = (a) => ((a % TAU) + TAU) % TAU;
+// Straight runs between corners, fitted round the circle people walk in. ways: [{ a, h, ... }], openings left in it
+function outline(R0, ways) {
+  const W = ways.map((w) => ({ ...w, a: turnTo(w.a), d: Math.asin(Math.min(0.9, w.h / R0)) })).sort((a, b) => a.a - b.a),
+    Rc = R0 * 1.013,
+    V = [],
+    E = [];
+  const corner = (a) => V.push({ a, x: Math.sin(a) * Rc, z: Math.cos(a) * Rc }) - 1;
+  W.forEach((w, i) => {
+    const o = W[(i + 1) % W.length],
+      a0 = w.a + w.d,
+      a1 = o.a - o.d + (i === W.length - 1 ? TAU : 0),
+      n = Math.max(1, Math.round(((a1 - a0) * R0) / 3.3));
+    E.push({ way: w, a0: w.a - w.d, a1: a0 });
+    for (let k = 0; k < n; k++) E.push({ a0: lerp(a0, a1, k / n), a1: lerp(a0, a1, (k + 1) / n) });
+  });
+  E.forEach((e) => (e.i = corner(e.a0)));
+  E.forEach((e, i) => {
+    e.A = V[e.i];
+    e.B = V[E[(i + 1) % E.length].i];
+    e.mid = (e.a0 + e.a1) / 2;
+    e.half = (e.a1 - e.a0) / 2;
+  });
+  const rad = (a) => {
+    for (const e of E) {
+      const d = Math.atan2(Math.sin(a - e.mid), Math.cos(a - e.mid));
+      if (Math.abs(d) <= e.half + 1e-4) return (Rc * Math.cos(e.half)) / Math.cos(d);
+    }
+    return Rc;
+  };
+  return { V, E, rad, Rc };
+}
+const LOW = -1.25, // how far the side gardens lie below the terrace
+  FOOT = -2.75, // where the masonry gives way to rock
+  DEEP = 2.9; // how far a side garden reaches out
+
+export const Halcyon = (Base) =>
+  class extends Base {
+    path(roads, x, z, wob = 0) {
+      if (!this.pal.style) return super.path(roads, x, z, wob);
+      let w = Math.hypot(x, z) < 3.9 ? 1 : 0;
+      for (const d of roads) {
+        const t = x * d[0] + z * d[1];
+        if (t > 0 && Math.abs(x * d[1] - z * d[0]) < 2.25) w = 1;
+      }
+      return w;
+    }
+    island(p, idx) {
+      return this.pal.style ? this.terrace(p, idx) : super.island(p, idx);
+    }
+    // where a side garden can go without touching a bridge, another island or the ship
+    openAir(p, a) {
+      const d = p.r + DEEP + 0.6,
+        x = p.x + Math.sin(a) * d,
+        z = p.z + Math.cos(a) * d,
+        dock = this.lay.P[0],
+        boss = this.lay.P.find((q) => q.boss);
+      for (const q of [dock, boss]) if (Math.abs(x - (q.x + q.r + 5.2)) < 4.6 && Math.abs(z - q.z - 1) < 9) return false;
+      return this.lay.P.every((q) => q === p || Math.hypot(q.x - x, q.z - z) > q.r + 3.2);
+    }
+    *terrace(p, idx) {
+      const R = this.R,
+        pal = this.pal,
+        ns = idx * 17.3,
+        roads = this.roadsOf(idx),
+        R0 = p.r + (p.boss ? 1.9 : 0.35),
+        paved = (p.paved = p.boss || p.kind === 'dock' || p.kind === 'ruins' || p.kind === 'vault'),
+        links = this.lay.B.filter((b) => b.a === idx || b.b === idx),
+        ways = links.map((b, i) => ({ kind: b.a === idx ? 'gate' : 'way', to: this.lay.P[b.a === idx ? b.b : b.a], a: Math.atan2(roads[i][0], roads[i][1]), h: GW }));
+      if (p.kind === 'dock') ways.push({ kind: 'quay', a: Math.PI / 2, h: 3.45 });
+      if (p.boss) ways.push({ kind: 'berth', a: Math.PI / 2, h: 1.6 });
+      const clear = (a, room) => ways.every((w) => Math.cos(a - w.a) < Math.cos(Math.asin(Math.min(0.9, w.h / R0)) + room));
+      // bastions with a fire on each, as near as they can be to where a painter would want them
+      p.bast = [];
+      const want = { dock: [Math.PI + 0.8, Math.PI - 0.62], ruins: [Math.PI + 1.25, Math.PI - 1.25], vault: [], meadow: [], grove: [], sanctum: [] }[p.kind] || [];
+      for (const w of p.boss ? [] : want)
+        for (let k = 0; k < 26; k++) {
+          const a = w + Math.ceil(k / 2) * 0.09 * (k % 2 ? 1 : -1);
+          if (!clear(a, 2.3 / R0) || !this.openAir(p, a)) continue;
+          ways.push({ kind: 'bastion', a, h: 1.95 });
+          p.bast.push(a);
+          break;
+        }
+      const out = (p.out = outline(R0, ways)),
+        { E, rad } = out,
+        N = E.length;
+      // side gardens hang on runs of two or three edges
+      const bays = (p.bays = []);
+      if (!p.boss)
+        for (let i = 0; i < N && bays.length < 5; i++) {
+          const run = [];
+          while (run.length < 3 && run.length + i < N) {
+            const e = E[i + run.length];
+            if (e.way || !this.openAir(p, e.mid) || !this.openAir(p, e.a0) || !this.openAir(p, e.a1)) break;
+            run.push(e);
+          }
+          if (run.length < 2) continue;
+          i += run.length; // always one plain run of rail between two gardens
+          bays.push({ run, a0: run[0].a0, a1: run[run.length - 1].a1, r: R0 + DEEP });
+        }
+      const bayAt = (a) =>
+          bays.find((b) => {
+            const m = (b.a0 + b.a1) / 2;
+            return Math.abs(Math.atan2(Math.sin(a - m), Math.cos(a - m))) <= (b.a1 - b.a0) / 2 + 0.02;
+          }),
+        edge = (a) => (bayAt(a) ? R0 + DEEP + 0.35 : rad(a) + 0.3) + (noise(Math.cos(a) * 2.6 + ns, Math.sin(a) * 2.6) - 0.35) * 0.5;
+
+      const L = new Land(),
+        c = new T.Color(),
+        moss = this.tone[0].clone().lerp(this.tone[1], 0.35),
+        top = new T.Color(pal.rock[1]),
+        low = new T.Color(pal.rock[0]),
+        grid = (rows, y, k) => {
+          // rings of turf between rows of [radius(angle)]
+          const seg = 96,
+            pos = [],
+            col = [],
+            kk = [],
+            ind = [];
+          rows.forEach((f, j) => {
+            for (let i = 0; i <= seg; i++) {
+              const a = (i / seg) * TAU,
+                r = f(a),
+                x = Math.sin(a) * r,
+                z = Math.cos(a) * r;
+              pos.push(x, y, z);
+              this.turf(c, x + p.x, z + p.z).multiplyScalar(k);
+              col.push(c.r, c.g, c.b);
+              kk.push(0, TURF, 0);
+              if (j && i < seg) {
+                const u = (j - 1) * (seg + 1) + i;
+                ind.push(u, u + seg + 1, u + 1, u + 1, u + seg + 1, u + seg + 2);
+              }
+            }
+          });
+          L.grid(pos, col, kk, ind);
+        };
+      if (!paved) grid([0.02, 0.2, 0.4, 0.6, 0.8, 0.995].map((q) => (a) => rad(a) * q), 0, 1);
+      grid([(a) => rad(a) * 0.93, edge], FOOT + 0.3, 0.72);
+      const { on } = cliff(L, { edge, ns, depth: 0.7 + p.r / 32, seg: 96, at: [0, FOOT + 0.55, 0], grass: moss, r0: low, r1: top });
+      p.shelves = [];
+      hangings(
+        L,
+        R,
+        (a) => (bayAt(a) ? R0 + DEEP + 0.1 : rad(a) + 0.12),
+        (a, y) => {
+          const q = on(a, Math.min(-0.3, y - FOOT - 0.55));
+          return [q[0], y, q[2]];
+        },
+        pal,
+        p.r / 15,
+        FOOT,
+      );
+      // stone broken off and still hanging about
+      for (let i = 0; i < 12; i++) {
+        const a = R() < 0.6 ? R(-1.6, 1.6) : R(TAU),
+          d = edge(a) * R(0.8, 1.25);
+        L.boulder(Math.sin(a) * d, d > R0 + 2 ? R(-9, -4.5) : R(-15, -11), Math.cos(a) * d, R(0.3, 1.1), R, top, low, i % 3 ? moss : top);
+      }
+      yield;
+
+      const F = new Floor(roads[0] ? Math.atan2(roads[0][0], roads[0][1]) : 0, idx * 0.37),
+        S = new Kit(),
+        G = new Kit();
+      p.lawns = [];
+      this.beds ||= [];
+      dressed(() => {
+        if (paved) F.fan(out.V.map((v) => [v.x, v.z]));
+        else this.avenues(p, F, S, roads, R0);
+        this.edging(p, S, G, idx);
+        for (const b of bays) this.garden(p, b, L, S, G);
+      });
+      yield;
+      // what stands inside, with the same helpers the other islands use
+      this.furnish = { S, G, F };
+      this.dress(p, idx, edge, roads);
+      this.furnish = null;
+
+      const m = new T.Mesh(L.build(), this.ground);
+      m.position.set(p.x, 0, p.z);
+      m.receiveShadow = true;
+      m.renderOrder = 3;
+      const f = F.mesh(flagMat(!this.rich));
+      f.position.set(p.x, 0, p.z);
+      f.renderOrder = 2;
+      this.g.add(m, f);
+      yield;
+    }
+    // marble ways across the grass, edged in gold, meeting in a round
+    avenues(p, F, S, roads, R0) {
+      const r = 3.7,
+        w = 1.95;
+      F.fan(
+        Array.from({ length: 28 }, (_, i) => [Math.sin((i / 28) * TAU) * r, Math.cos((i / 28) * TAU) * r]),
+        0.03,
+      );
+      for (const [dx, dz] of roads) {
+        const at = (t, s) => [dx * t + dz * s, dz * t - dx * s],
+          ry = Math.atan2(dx, dz);
+        F.fan([at(1, -w), at(1, w), at(R0 + 0.1, w), at(R0 + 0.1, -w)], 0.024);
+        for (const s of [-1, 1]) {
+          const t0 = Math.sqrt(r * r - w * w),
+            l = R0 - t0;
+          S.add(box(0.2, 0.1, l), H.pale, { p: [...at(t0 + l / 2, s * (w + 0.06))].toSpliced(1, 0, 0.02), r: [0, ry, 0], tex: ['vein', 1] }).add(
+            box(0.07, 0.03, l),
+            H.gold,
+            { p: [...at(t0 + l / 2, s * (w - 0.3))].toSpliced(1, 0, 0.022), r: [0, ry, 0] },
+          );
+        }
+      }
+      S.add(paving(r - 0.42, r - 0.34, 40), 0xd79f42, { p: [0, 0.04, 0] });
+    }
+    // everything that runs round the rim: walls below, rails above, and what fills each opening
+    edging(p, S, G, idx) {
+      const { E, V } = p.out,
+        R = this.R,
+        tops = ['ball', 'urn'],
+        inBay = (e) => p.bays.some((b) => b.run.includes(e)),
+        north = (e) => Math.cos(e.mid) < -0.5;
+      E.forEach((e, i) => {
+        const { A, B } = e,
+          kind = e.way?.kind,
+          a = [A.x, A.z],
+          b = [B.x, B.z];
+        masonry(S, a, b, 0, inBay(e) ? LOW : FOOT, !inBay(e) && kind !== 'bastion' && Math.cos(e.mid) > -0.35);
+        if (!e.way) {
+          const pre = E[(i + E.length - 1) % E.length];
+          if (p.kind === 'ruins' && north(e)) {
+            const L = Math.hypot(B.x - A.x, B.z - A.z),
+              K = new Kit();
+            archBay(K, L + 0.06, 5.2, { broken: R() < 0.72 ? 1 : R(0.3, 0.9), R });
+            S.put(K, place((A.x + B.x) / 2, 0, (A.z + B.z) / 2, flat(B.x - A.x, B.z - A.z) + Math.PI));
+          } else {
+            balustrade(S, A.x, A.z, B.x, B.z);
+            if (!pre.way || pre.way.kind === 'berth') pier(S, A.x, A.z, 0, A.a, tops[i % 2]);
+          }
+        }
+        if (kind === 'way' || kind === 'berth')
+          for (const [v, s] of [
+            [A, -1],
+            [B, 1],
+          ]) {
+            void s;
+            pier(S, v.x, v.z, 0, e.way.a, 'flame');
+          }
+        if (kind === 'gate') {
+          const d = p.r + 0.3,
+            m = place(Math.sin(e.way.a) * d, 0, Math.cos(e.way.a) * d, e.way.a),
+            g = new Kit(),
+            l = new Kit();
+          (e.way.to.boss ? triumph : ironGate)(g, l, e.way.to.kind === 'vault' ? -0.4 : 0);
+          S.put(g, m);
+          G.put(l, m);
+        }
+      });
+      void V;
+      for (const a of p.bast) this.bastion(p, S, a);
+    }
+    // a round tower that carries a fire above the rim
+    bastion(p, S, a) {
+      const d = p.r + 0.75,
+        r = 2.05,
+        x = Math.sin(a) * d,
+        z = Math.cos(a) * d,
+        h = -FOOT + 0.2;
+      S.add(cyl(r + 0.06, r + 0.2, h, 20, true), [0x8a8276, 0xdbd4c7], { p: [x, -h / 2, z], tex: ['ashlar', 2] })
+        .add(cyl(r + 0.2, r + 0.12, 0.2, 20, true), H.pale, { p: [x, -0.1, z] })
+        .add(cyl(r + 0.3, r + 0.3, 0.3, 20, true), H.stone, { p: [x, -h + 0.15, z] });
+      for (let i = 0; i < 3; i++)
+        S.add(cyl(r + 0.02 - i * 0.3, r + 0.02 - i * 0.3, 0.16, 28), i % 2 ? H.marble : H.pale, { p: [x, 0.08 + i * 0.16, z], tex: ['vein', 1.4] });
+      S.add(paving(r - 0.92, r - 0.85, 28), 0xd79f42, { p: [x, 0.49, z] });
+      brazier(S, x, 0.48, z, 1.15);
+      this.fire(p.x + x, 1.85, p.z + z, 1.5);
+      // its own rail, round the outer side
+      const n = 6,
+        q = (i) => {
+          const b = a + lerp(-1.75, 1.75, i / n);
+          return [x + Math.sin(b) * (r - 0.05), z + Math.cos(b) * (r - 0.05)];
+        };
+      for (let i = 0; i < n; i++) balustrade(S, ...q(i), ...q(i + 1), 0.02);
+      for (const i of [0, 2, 4, 6]) pier(S, ...q(i), 0, a, i % 6 ? 'bare' : 'ball');
+    }
+    fire(x, y, z, s) {
+      (this.flames ||= []).push([x, y, z, s]);
+    }
+    // a lawn a few steps down, outside the rail: nobody walks there, which is why it is still so pretty
+    garden(p, b, L, S, G) {
+      const R = this.R,
+        { a0, a1, run } = b,
+        n = run.length,
+        rc = b.r / Math.cos((a1 - a0) / n / 2),
+        at = (a, r) => [Math.sin(a) * r, Math.cos(a) * r],
+        O = Array.from({ length: n + 1 }, (_, i) => at(lerp(a0, a1, i / n), rc)),
+        I = [run[0].A, ...run.map((e) => e.B)].map((v) => [v.x, v.z]),
+        pos = [],
+        col = [],
+        k = [],
+        ind = [],
+        c = new T.Color(),
+        W = 5;
+      for (let i = 0; i <= n; i++)
+        for (let j = 0; j <= W; j++) {
+          const x = lerp(I[i][0], O[i][0], j / W),
+            z = lerp(I[i][1], O[i][1], j / W);
+          pos.push(x, LOW, z);
+          this.turf(c, x + p.x, z + p.z);
+          col.push(c.r, c.g, c.b);
+          k.push(0, TURF, 0);
+          if (i < n && j < W) {
+            const q = i * (W + 1) + j;
+            ind.push(q, q + 1, q + W + 1, q + 1, q + W + 2, q + W + 1);
+          }
+        }
+      L.grid(pos, col, k, ind);
+      const south = Math.cos((a0 + a1) / 2),
+        ring = [I[0], ...O, I[n]];
+      for (let i = 0; i < ring.length - 1; i++) {
+        const u = ring[i],
+          v = ring[i + 1];
+        masonry(S, u, v, LOW, FOOT - 0.1, false);
+        balustrade(S, ...u, ...v, LOW);
+        if (i) pier(S, ...u, LOW, lerp(a0, a1, (i - 1) / n), i % 2 ? 'ball' : 'urn');
+      }
+      // u runs along the garden from 0 to 1, v from the wall to the outer rail
+      const spot = (u, v) => at(lerp(a0, a1, u), lerp(p.r + 0.6, b.r, v)),
+        grass = (area) => {
+          for (let i = 0; i < area; i++) {
+            const [x, z] = spot(R(0.03, 0.97), R(0.02, 0.96));
+            p.lawns.push([x, LOW, z]);
+          }
+        },
+        bed = (u0, u1, v0, v1, hues, m) => {
+          for (let i = 0; i < m; i++) {
+            const [x, z] = spot(R(u0, u1), R(v0, v1));
+            this.beds.push([p.x + x, p.z + z, R.pick(hues), LOW]);
+          }
+        },
+        side = (u0, u1, v) => hedge(S, R, ...spot(u0, v), ...spot(u1, v), LOW);
+      const hues = [pick3(this.pal), [0xffffff, 0xf4e2ea, 0xf0c94e], [0xd84c72, 0xf7a9bd, 0xffffff]][Math.floor(R(3))],
+        kind = south > 0.45 ? 'fountain' : R() < 0.5 ? 'tree' : 'saint',
+        tree = (u, v, s) => {
+          const [x, z] = spot(u, v),
+            K = new Kit();
+          blossom(K, R, 0, 0, this.pal.leaf, s);
+          S.put(K, place(x, LOW, z));
+          fallenPetals(S, R, x, LOW, z, 1.9);
+        };
+      for (let i = 0; i < n; i++) side((i + 0.04) / n, (i + 0.96) / n, 0.16);
+      if (kind === 'fountain') {
+        const [x, z] = spot(0.5, 0.58);
+        fountain(S, G, x, LOW, z, 0.72, 2);
+        tree(R() < 0.5 ? 0.12 : 0.88, 0.62, 0.85);
+        bed(0.22, 0.38, 0.35, 0.85, hues, 26);
+        bed(0.62, 0.78, 0.35, 0.85, hues, 26);
+      } else if (kind === 'tree') {
+        tree(0.5, 0.6, 1.05);
+        for (const u of [0.1, 0.9]) {
+          const [x, z] = spot(u, 0.55);
+          cypress(S, R, x, LOW, z, 2.9);
+        }
+        const [x, z] = spot(0.27, 0.6);
+        seat(S, x, LOW, z, lerp(a0, a1, 0.27));
+        bed(0.62, 0.8, 0.35, 0.85, hues, 30);
+      } else {
+        const [x, z] = spot(0.5, 0.62);
+        saintly(S, x, LOW, z, (a0 + a1) / 2 + Math.PI, 0.9);
+        bed(0.34, 0.66, 0.4, 0.92, hues, 40);
+        tree(0.14, 0.6, 0.9);
+        const q = spot(0.86, 0.55);
+        cypress(S, R, q[0], LOW, q[1], 3.1);
+      }
+      grass(((a1 - a0) * (p.r + 1.8) * DEEP) * (this.rich ? 6 : 4));
+    }
+    dress(p, idx, edge, roads) {
+      if (!this.pal.style) return super.dress(p, idx, edge, roads);
+      const R = this.R,
+        { S, G, F } = this.furnish,
+        pal = this.pal,
+        solid = (x, z, r, shade = r * 1.5 + 0.5) => {
+          this.solids.push({ x: p.x + x, z: p.z + z, r });
+          if (shade) this.ao(p.x + x, p.z + z, shade, 0.42);
+        },
+        spots = [],
+        busy = p.bast.map((a) => [Math.sin(a) * p.r, Math.cos(a) * p.r, 3.4]);
+      spots.push(...busy);
+      if (!idx)
+        this.anim.push((t) => {
+          wind.value = t;
+          if (this.push) hero.value.copy(this.push.value);
+        });
+      const free = (rmin, rmax, gap, rw = 3) => {
+          for (let k = 0; k < 40; k++) {
+            const a = R(TAU),
+              d = R(rmin, rmax),
+              x = Math.sin(a) * d,
+              z = Math.cos(a) * d;
+            if (this.onRoad(roads, x, z, rw) || spots.some((s) => Math.hypot(s[0] - x, s[1] - z) < Math.max(gap, s[2] || 0))) continue;
+            spots.push([x, z]);
+            return [x, z];
+          }
+          return null;
+        },
+        niche = (want, room) => {
+          for (let k = 0; k < 40; k++) {
+            const a = want + Math.ceil(k / 2) * 0.12 * (k % 2 ? 1 : -1);
+            if (roads.every((d) => Math.cos(a - Math.atan2(d[0], d[1])) < Math.cos(room)) && p.bast.every((b) => Math.cos(a - b) < Math.cos(room * 0.8)))
+              return a;
+          }
+          return want;
+        },
+        claim = (a, d, r) => {
+          const q = [Math.sin(a) * d, Math.cos(a) * d];
+          spots.push([q[0], q[1], r]);
+          return q;
+        };
+      const o = { S, G, R, F, pal, solid, free, niche, claim, roads, spots };
+      for (const a of p.bast) solid(Math.sin(a) * (p.r + 0.75), Math.cos(a) * (p.r + 0.75), 2.1, 3.1);
+      dressed(() => {
+        this['terrace_' + (p.boss ? 'sanctum' : p.kind)](p, o);
+        // lamps just inside the rail
+        for (let i = 0; i < (p.boss ? 0 : p.kind === 'vault' ? 2 : 5); i++) {
+          const q = free(p.r - 0.62, p.r - 0.5, 5, 2.7);
+          if (!q) continue;
+          lampPost(S, G, q[0], q[1], Math.atan2(q[0], q[1]), R(1.1, 1.2));
+          solid(q[0], q[1], 0.2, 0.9);
+        }
+      });
+      const m = new T.Mesh(S.build(), propMat());
+      m.position.set(p.x, 0, p.z);
+      m.castShadow = m.receiveShadow = true;
+      this.g.add(m);
+      if (G.n) {
+        const n = new T.Mesh(G.build(), this.glow);
+        n.position.copy(m.position);
+        this.g.add(n);
+      }
+    }
+    medal(p, r, kind, turn = 0) {
+      const m = new T.Mesh(new T.CircleGeometry(r, 48).rotateX(-Math.PI / 2), inlayMat(kind));
+      m.position.set(p.x, 0.032, p.z);
+      m.rotation.y = turn;
+      m.receiveShadow = true;
+      m.renderOrder = -1;
+      this.g.add(m);
+    }
+    kerb(S, x, z, r, col = H.pale) {
+      S.add(new T.TorusGeometry(r, 0.16, 5, 26), col, { p: [x, 0.08, z], r: [Math.PI / 2, 0, 0] });
+    }
+    planted(p, x, z, r, n, hues) {
+      for (let i = 0; i < n; i++) {
+        const a = this.R(TAU),
+          d = Math.sqrt(this.R()) * r;
+        this.beds.push([p.x + x + Math.sin(a) * d, p.z + z + Math.cos(a) * d, this.R.pick(hues), 0]);
+      }
+    }
+    benches(p, n, { S, R, solid, free }, r0 = 0.6) {
+      for (let i = 0; i < n; i++) {
+        const q = free(p.r * r0, p.r - 1.3, 4);
+        if (!q) continue;
+        const b = Math.atan2(-q[0], -q[1]);
+        seat(S, q[0], 0, q[1], b);
+        for (const s of [-0.5, 0.5]) solid(q[0] + Math.cos(b) * s, q[1] - Math.sin(b) * s, 0.4, 0.9);
+      }
+    }
+    cherries(p, n, { S, R, pal, solid, free }, r0 = 0.5) {
+      for (let i = 0; i < n; i++) {
+        const q = free(p.r * r0, p.r - 0.9, 4.2),
+          s = R(0.95, 1.25);
+        if (!q) continue;
+        blossom(S, R, q[0], q[1], pal.leaf, s);
+        fallenPetals(S, R, q[0], 0, q[1], 2.3 * s, 44);
+        solid(q[0], q[1], 0.45, 1.7 * s);
+        if (!p.paved) continue;
+        this.kerb(S, q[0], q[1], 0.95);
+        S.add(new T.CircleGeometry(0.95, 18).rotateX(-Math.PI / 2), 0x57702f, { p: [q[0], 0.06, q[1]] });
+        this.planted(p, q[0], q[1], 0.8, 16, pick3(pal));
+      }
+    }
+
+    /* ---------- the Halcyon Steps: where the ship ties up ---------- */
+    terrace_dock(p, o) {
+      const { S, R, solid, free, spots, F } = o,
+        X = p.r + 3.25,
+        y = 0.44;
+      this.medal(p, 5.4, 'ring', 0.4);
+      // a half-round of steps, and the quay on top of it
+      const step = (r, h, col) =>
+        S.add(new T.CylinderGeometry(r, r, h, 26, 1, false, Math.PI, Math.PI), col, { p: [X, h / 2, 0], tex: ['vein', 1.6] });
+      for (let i = 0; i < 4; i++) step(3.5 - i * 0.36, 0.11 * (i + 1), i % 2 ? H.marble : H.pale);
+      F.fan([...Array.from({ length: 15 }, (_, i) => [X - Math.sin((i / 14) * Math.PI) * 2.38, Math.cos((i / 14) * Math.PI) * 2.38])], y + 0.012);
+      const h = -FOOT + 0.3;
+      S.add(new T.CylinderGeometry(3.52, 3.6, h, 26, 1, true, Math.PI, Math.PI), [0x8a8276, 0xdbd4c7], { p: [X, -h / 2, 0], tex: ['ashlar', 1.6] }).add(
+        box(0.3, h + y, 7.1),
+        H.marble,
+        { p: [X, (y - h) / 2, 0], tex: ['ashlar', 1] },
+      );
+      for (const z of [-1.75, 1.95]) {
+        bollard(S, X - 0.65, y, z);
+        chain(S, [X - 0.65, y + 0.5, z], [X + 0.85, 1.5, z * 1.55 + 0.6], 0.55, 0.1);
+        for (let i = 0; i < 2; i++) S.add(tor(0.34 - i * 0.04, 0.05, 12), IRON, { p: [X - 1.25, y + 0.06 + i * 0.09, z * 1.02], r: [Math.PI / 2, 0, 0] });
+      }
+      // up to the deck
+      const g = new Kit(),
+        n = 7;
+      for (let i = 0; i < n; i++) g.add(box(0.34, 0.09, 1.15), H.wood, { p: [i * 0.23, 0.1 + i * 0.235, 0], tex: ['plank', 0.2] });
+      for (const s of [-1, 1]) {
+        g.add(rail([[-0.1, -0.06, s * 0.6], [1.6, 1.62, s * 0.6]], 0.1, 0.2), H.wood).add(rail([[-0.1, 0.8, s * 0.6], [1.6, 2.45, s * 0.6]], 0.08, 0.08), H.wood);
+        for (const t of [0, 0.5, 1]) g.add(box(0.08, 0.9, 0.08), H.wood, { p: [-0.05 + t * 1.6, 0.4 + t * 1.65, s * 0.6] });
+      }
+      S.put(g, place(X - 0.95, y, 0.1));
+      // two anchors dropped where they were dropped, chains and all
+      for (const [a, s] of [
+        [0.94, 1],
+        [2.24, -1],
+      ]) {
+        const d = p.r - 0.75,
+          x = Math.sin(a) * d,
+          z = Math.cos(a) * d;
+        if (this.onRoad(o.roads, x, z, 3)) continue;
+        anchor(S, x, 0, z, a + s * 0.5, 0.92, 0.2);
+        chain(S, [x + 0.1, 2.25, z + 0.3], [X + 1.15, 1.75, s * 4.6 + 1], 0.9, 0.11);
+        solid(x, z, 0.55);
+        spots.push([x, z, 2.6]);
+      }
+      spots.push([p.r - 0.4, 0, 4.2]);
+      for (let i = 0; i < 3; i++) {
+        const q = free(5.6, p.r - 1, 3.2);
+        if (!q) continue;
+        const k = new Kit();
+        crate(k, 0, 0, 0, 0.85);
+        if (i < 2) crate(k, 0.08, 0.85, 0.04, 0.55, 0.5);
+        for (const [e, u] of [
+          [0.51, 0.23],
+          [0.17, 0.27],
+        ])
+          k.add(cyl(e > 0.3 ? 0.27 : 0.23 + 0.04 * (u > 0.25), u, 0.34, 9), H.wood, { p: [0.75, e, 0.35], tex: ['plank', 1] });
+        k.add(cyl(0.285, 0.285, 0.06, 9, true), IRON, { p: [0.75, 0.34, 0.35] });
+        S.put(k, place(q[0], 0, q[1], R(TAU)));
+        solid(q[0], q[1], 0.75);
+      }
+      this.benches(p, 1, o, 0.7);
+      this.cherries(p, 1, o, 0.7);
+    }
+
+    /* ---------- the Petting Lawn: the hart they came to touch ---------- */
+    terrace_meadow(p, o) {
+      const { S, G, R, solid, free, niche, claim, pal } = o,
+        a = niche(Math.PI - 0.6, 0.55),
+        [x, z] = claim(a, p.r - 1.9, 5),
+        face = southward(a, 0.6),
+        K = new Kit();
+      this.medal(p, 3.2, 'ring');
+      K.add(box(3.2, 0.24, 4.8), H.stone, { p: [0, 0.12, 0], tex: ['vein', 0.6] })
+        .add(box(2.5, 0.8, 4.0), H.marble, { p: [0, 0.62, 0], tex: ['vein', 0.6] })
+        .add(box(1.7, 0.5, 4.06), H.gold, { p: [0, 0.62, 0] })
+        .add(box(1.6, 0.4, 4.1), H.pale, { p: [0, 0.62, 0] })
+        .add(box(2.8, 0.16, 4.3), H.pale, { p: [0, 1.06, 0], tex: ['vein', 0.6] });
+      statue(K, 'hart', place(0, 1.12, -0.2, 0, 1.5));
+      // the shoes, in pairs, smallest first
+      for (let i = 0; i < 9; i++)
+        for (const s of [-1, 1])
+          K.add(sph(0.1, 6), [0x7a4a2c, 0x5a2a24, 0x3c4452, 0xc9a24a][i % 4], {
+            p: [(i - 4) * 0.33 + s * 0.075, 0.29, 2.28 + (i % 2) * 0.04],
+            s: [0.62, 0.6, 1.25].map((v) => v * (0.75 + i * 0.05)),
+          });
+      S.put(K, place(x, 0, z, face));
+      G.add(tor(0.5, 0.035, 22), 0xffcf74, { p: [x + Math.sin(face) * 0.85, 3.7, z + Math.cos(face) * 0.85], r: [0.2, face, 0] });
+      for (const d of [-1, -0.05, 0.9]) solid(x + Math.sin(face) * d, z + Math.cos(face) * d, 1.45);
+      const w = free(p.r * 0.52, p.r - 2.4, 5, 4.4);
+      if (w) {
+        fountain(S, G, w[0], 0, w[1], 0.95, 2);
+        solid(w[0], w[1], 1.7, 2.6);
+      }
+      this.cherries(p, 4, o);
+      this.benches(p, 2, o);
+      this.stepping(p, o);
+      this.flowerbeds(p, 3, o);
+      void R;
+      void pal;
+    }
+    // a walk of odd stones round the lawn
+    stepping(p, { S, R, roads }) {
+      const L = new Land(),
+        r = p.r * 0.7,
+        base = new T.Color(0xc9bda6),
+        t = new T.Color();
+      crazy(
+        L,
+        R,
+        p.r,
+        (x, z) => {
+          const l = Math.hypot(x, z) + (noise(x * 0.3 + 5, z * 0.3) - 0.5) * 2.2;
+          return this.onRoad(roads, x, z, 2.7) ? 0 : 1 - Math.abs(l - r) * 1.1;
+        },
+        (c, x, z) => c.copy(base).lerp(this.turf(t, x + p.x, z + p.z), 0.12 + noise(x, z) * 0.2),
+        0.05,
+      );
+      const m = new T.Mesh(L.build(), this.ground);
+      m.position.set(p.x, 0, p.z);
+      m.receiveShadow = true;
+      m.renderOrder = 2;
+      this.g.add(m);
+      void S;
+    }
+    flowerbeds(p, n, { S, R, free, pal }) {
+      for (let i = 0; i < n; i++) {
+        const q = free(p.r * 0.45, p.r - 1.6, 3.4);
+        if (!q) continue;
+        this.planted(p, q[0], q[1], R(0.7, 1.1), 34, i % 2 ? pick3(pal) : [0xffffff, 0xd84c72, 0xf0c94e]);
+      }
+      void S;
+    }
+
+    /* ---------- the Hall of Thank-Yous: an arena under an arcade ---------- */
+    terrace_ruins(p, o) {
+      const { S, G, R, solid, free, niche, claim } = o,
+        a = niche(Math.PI + 0.62, 0.6),
+        [x, z] = claim(a, p.r - 2.1, 5.2);
+      this.medal(p, p.r * 0.7, 'ring', R(TAU));
+      statue(S, 'face', new T.Matrix4().multiplyMatrices(place(x, 1.15, z, southward(a, 0.35)), place(0, 0, 0, 0, 2.15, -0.42, 0.38)));
+      solid(x, z, 2.15, 3.4);
+      candles(S, G, x + Math.sin(a + Math.PI) * 2.7, z + Math.cos(a + Math.PI) * 2.7, 9, R);
+      for (let i = 0; i < 4; i++) {
+        const q = free(p.r * 0.5, p.r - 1.8, 3.8);
+        if (!q) continue;
+        if (i % 2) {
+          fallen(S, q[0], q[1], R(TAU), 1.05);
+          solid(q[0], q[1], 0.7);
+        } else {
+          S.add(box(1.2, 0.3, 1.2), H.stone, { p: [q[0], 0.15, q[1]] })
+            .add(cyl(0.42, 0.48, 1.3, 14, true), H.marble, { p: [q[0], 0.95, q[1]], tex: ['vein', 0.5] })
+            .put(model('drum'), place(q[0], 1.55, q[1], i * 7, 0.95));
+          solid(q[0], q[1], 0.62);
+        }
+      }
+      const q = free(p.r * 0.62, p.r - 1.5, 4);
+      if (q) {
+        saintly(S, q[0], 0, q[1], Math.atan2(-q[0], -q[1]));
+        solid(q[0], q[1], 0.95);
+      }
+      this.benches(p, 2, o, 0.7);
+      this.cherries(p, 2, o, 0.72);
+    }
+
+    /* ---------- the Quiet Orchard: the oldest tree, and what it was fed ---------- */
+    terrace_grove(p, o) {
+      const { S, G, R, solid, free, niche, claim, pal } = o,
+        a = niche(Math.PI - 0.55, 0.55),
+        [x, z] = claim(a, p.r - 1.9, 5.6),
+        K = new Kit(),
+        g = new Kit();
+      this.medal(p, 3.2, 'ring', 0.4);
+      elder(K, g, R, 0, 0, 0, 1.12, pal.leaf);
+      S.put(K, place(x, 0, z, a + Math.PI));
+      G.put(g, place(x, 0, z, a + Math.PI));
+      fallenPetals(S, R, x, 0, z, 4.2, 120);
+      this.kerb(S, x, z, 1.7);
+      this.planted(p, x, z, 1.5, 40, pick3(pal));
+      solid(x, z, 1.75, 4.6);
+      candles(S, G, x - Math.sin(a) * 2.2, z - Math.cos(a) * 2.2, 8, R);
+      this.cherries(p, 6, o);
+      const q = free(p.r * 0.6, p.r - 1.6, 3.6);
+      if (q) {
+        saintly(S, q[0], 0, q[1], Math.atan2(-q[0], -q[1]), 0.9);
+        solid(q[0], q[1], 0.85);
+      }
+      const w = free(p.r * 0.5, p.r - 2, 3.6);
+      if (w) {
+        fountain(S, G, w[0], 0, w[1], 1.15, 1);
+        solid(w[0], w[1], 0.8);
+      }
+      this.benches(p, 2, o);
+      this.stepping(p, o);
+      this.flowerbeds(p, 4, o);
+    }
+
+    /* ---------- the vault: a rotunda that is not even locked ---------- */
+    terrace_vault(p, o) {
+      const { S, G, R, solid, niche, claim, roads } = o,
+        a = niche(Math.PI, 0.6),
+        [x, z] = claim(a, p.r - 0.7, 3),
+        K = new Kit(),
+        g = new Kit(),
+        r = 1.75;
+      this.medal(p, 4.6, 'ring', 0.2);
+      for (let i = 0; i < 3; i++) K.add(cyl(2.4 - i * 0.22, 2.4 - i * 0.22, 0.16, 24), i % 2 ? H.marble : H.pale, { p: [0, 0.08 + i * 0.16, 0], tex: ['vein', 1.4] });
+      for (let i = 0; i < 8; i++) {
+        const b = ((i + 0.5) / 8) * TAU;
+        pillar(K, Math.sin(b) * r, Math.cos(b) * r, 3.0, 0.15, 0.44);
+      }
+      K.add(cyl(2.08, 2.08, 0.34, 24, true), H.marble, { p: [0, 3.6, 0], tex: ['vein', 1.4] })
+        .add(cyl(2.12, 2.12, 0.08, 24, true), H.gold, { p: [0, 3.5, 0] })
+        .add(cyl(2.24, 2.12, 0.14, 24), H.pale, { p: [0, 3.84, 0] })
+        .add(new T.SphereGeometry(1.95, 24, 7, 0, TAU, 0, Math.PI / 2), H.roof, { p: [0, 3.9, 0], s: [1, 0.86, 1] });
+      for (let i = 0; i < 8; i++) {
+        const b = (i / 8) * TAU;
+        K.add(new T.TorusGeometry(1.97, 0.05, 4, 10, Math.PI / 2), H.gold, { p: [0, 3.9, 0], r: [0, b, 0], s: [1, 0.86, 1] });
+      }
+      K.add(lathe(URN, 8), H.gold, { p: [0, 5.5, 0], s: 1.1 });
+      g.add(sph(0.26, 8), FLAME, { p: [0, 3.0, 0] });
+      heap(K, R, 0, 0.5, 0.1, 1.15);
+      heap(K, R, -1.9, 0.0, 2.1, 0.5);
+      heap(K, R, 1.95, 0.0, 2.05, 0.44);
+      S.put(K, place(x, 0, z, a + Math.PI));
+      G.put(g, place(x, 0, z, a + Math.PI));
+      solid(x, z, 2.35, 3.2);
+      for (const s of [-1, 1]) {
+        const b = a + s * 0.72,
+          q = claim(b, p.r - 1.3, 2.4);
+        if (this.onRoad(roads, q[0], q[1], 2.4)) continue;
+        const k = new Kit();
+        k.add(box(1.3, 0.24, 1.3), H.stone, { p: [0, 0.12, 0] })
+          .add(cyl(0.55, 0.62, 0.7, 12), H.marble, { p: [0, 0.56, 0], tex: ['vein', 0.5] })
+          .add(cyl(0.7, 0.6, 0.12, 12), H.gold, { p: [0, 0.96, 0] });
+        statue(k, 'haetae', place(0, 1.0, 0, 0, [s * 0.95, 0.95, 0.95]));
+        S.put(k, place(q[0], 0, q[1], b + Math.PI + s * 0.35));
+        solid(q[0], q[1], 0.85);
+        solid(Math.sin(a + s * 0.46) * (p.r - 0.8), Math.cos(a + s * 0.46) * (p.r - 0.8), 0.6, 0);
+      }
+      for (const s of [-1, 1]) {
+        const b = a + Math.PI + s * 0.95,
+          q = [Math.sin(b) * (p.r - 0.75), Math.cos(b) * (p.r - 0.75)];
+        if (this.onRoad(roads, q[0], q[1], 2.6)) continue;
+        brazier(S, q[0], 0, q[1], 0.85);
+        this.fire(p.x + q[0], 1.0, p.z + q[1], 1.05);
+        solid(q[0], q[1], 0.6);
+        o.spots.push([...q, 3]);
+      }
+    }
+
+    /* ---------- the cathedral that let the sky in ---------- */
+    terrace_sanctum(p, o) {
+      const { S, G, R } = o;
+      this.medal(p, p.r * 0.86, 'sun');
+      this.sanctum(p, o);
+      const D = p.r + 1.0;
+      for (const s of [-1, 1]) {
+        const a = Math.PI + s * 0.52,
+          x = Math.sin(a) * (D - 0.2),
+          z = Math.cos(a) * (D - 0.2);
+        brazier(S, x, 0, z, 1.2);
+        this.fire(p.x + x, 1.45, p.z + z, 1.7);
+      }
+      for (const r of [p.r * 0.93, p.r * 0.97]) S.add(paving(r - 0.05, r + 0.05, 72), 0xd79f42, { p: [0, 0.035, 0] });
+      void G;
+      void R;
+    }
+
+    /* ---------- between the islands ---------- */
+    bridge(b) {
+      if (!this.pal.style) return super.bridge(b);
+      const A = this.lay.P[b.a],
+        B = this.lay.P[b.b],
+        a = Math.atan2(B.x - A.x, B.z - A.z),
+        D = Math.hypot(B.x - A.x, B.z - A.z),
+        s0 = A.r + 0.15,
+        s1 = D - B.r - (B.boss ? 1.7 : 0.15),
+        L = s1 - s0,
+        mid = (s0 + s1) / 2,
+        w = b.w + 0.28,
+        S = new Kit(),
+        G = new Kit(),
+        F = new Floor(0, b.b * 0.21);
+      dressed(() => {
+        F.fan([[-w, s0 - 0.1], [w, s0 - 0.1], [w, s1 + 0.1], [-w, s1 + 0.1]], 0.015, 0.99);
+        for (const s of [-1, 1]) {
+          // rail in stretches, with a pier between; the first pier stands clear of the gate
+          const n = Math.max(1, Math.round((L - 1) / 2.8));
+          for (let i = 0; i < n; i++) {
+            const z0 = lerp(s0 + 0.5, s1 - 0.3, i / n),
+              z1 = lerp(s0 + 0.5, s1 - 0.3, (i + 1) / n);
+            balustrade(S, s * w, z0, s * w, z1);
+            if (i) pier(S, s * w, z0, 0, 0, B.boss ? 'flame' : 'ball');
+          }
+          S.add(box(0.08, 0.02, L), H.gold, { p: [s * (w - 0.42), 0.02, mid] }).add(box(0.04, 0.02, L), H.gold, { p: [s * (w - 0.56), 0.02, mid] });
+          // the span: a low arch cut from one slab of wall
+          const sh = new T.Shape(),
+            f = -1.9;
+          sh.moveTo(-L / 2 - 0.5, 0.02);
+          sh.lineTo(-L / 2 - 0.5, f - 0.7);
+          sh.lineTo(-L / 2 + 0.1, f - 0.7);
+          sh.quadraticCurveTo(-L / 2 + 0.6, -0.55, 0, -0.5);
+          sh.quadraticCurveTo(L / 2 - 0.6, -0.55, L / 2 - 0.1, f - 0.7);
+          sh.lineTo(L / 2 + 0.5, f - 0.7);
+          sh.lineTo(L / 2 + 0.5, 0.02);
+          const g = new T.ShapeGeometry(sh, 10),
+            P = g.attributes.position,
+            U = g.attributes.uv;
+          for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / 7, (P.getY(i) - f + 0.7) / (0.72 - f));
+          S.add(g, [0x8a8276, 0xdbd4c7], { p: [s * (w + 0.2), 0, mid], r: [0, (s * Math.PI) / 2, 0], tex: ['ashlar', 1], two: true })
+            .add(box(0.24, 0.16, L), H.pale, { p: [s * (w + 0.24), -0.1, mid] })
+            .add(box(0.3, 0.62, 0.42), H.pale, { p: [s * (w + 0.22), -0.4, mid] });
+        }
+        S.add(sheet(1, 8, (u, v) => {
+          const t = v * 2 - 1;
+          return [(0.5 - u) * 2 * w, -0.5 - t ** 6 * 1.6, mid + (t * L) / 2];
+        }), [0x5a5044, 0x8d8270], { two: true });
+        if (B.boss)
+          for (const s of [-1, 1])
+            for (let i = 0; i < 3; i++) candles(S, G, s * (w - 0.42), lerp(s0 + 1.4, s1 - 1, i / 2), 4, this.R);
+      });
+      const f = F.mesh(flagMat(!this.rich)),
+        m = new T.Mesh(S.build(), propMat()),
+        out = [f, m];
+      if (G.n) out.push(new T.Mesh(G.build(), this.glow));
+      f.renderOrder = 2;
+      for (const q of out) {
+        q.position.set(A.x, 0, A.z);
+        q.rotation.y = a;
+        this.g.add(q);
+      }
+      m.receiveShadow = m.castShadow = true;
+    }
+
+    /* ---------- fire ---------- */
+    fires() {
+      const Q = this.flames;
+      if (!Q?.length) return;
+      const g = new T.InstancedBufferGeometry(),
+        q = new T.PlaneGeometry(1, 1.6).translate(0, 0.62, 0);
+      g.index = q.index;
+      g.setAttribute('position', q.attributes.position);
+      g.setAttribute('uv', q.attributes.uv);
+      g.setAttribute('at', new T.InstancedBufferAttribute(new Float32Array(Q.flat()), 4));
+      g.instanceCount = Q.length;
+      const m = new T.Mesh(
+        g,
+        new T.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: T.CustomBlending,
+          blendSrc: T.OneFactor,
+          blendDst: T.OneMinusSrcAlphaFactor,
+          uniforms: { t: this.time },
+          vertexShader: `attribute vec4 at; varying vec2 u; varying float s; void main(){ u=uv; s=at.x*3.1+at.z; vec4 p=viewMatrix*vec4(at.xyz,1.); vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); up=normalize(vec3(up.xy,up.z*.35)); p.xyz+=vec3(1.,0.,0.)*position.x*at.w+up*position.y*at.w+vec3(0.,0.,.35); gl_Position=projectionMatrix*p; }`,
+          fragmentShader: `varying vec2 u; varying float s; uniform float t;
+          float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+          float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+          void main(){
+            float T=t*1.9+s; vec2 q=vec2(u.x*2.-1.,u.y);
+            q.x+=(n(vec2(q.y*3.-T*1.3,s))-.5)*.7*q.y; float w=n(vec2(q.x*3.2+s,q.y*3.2-T*2.))*.62+n(vec2(q.x*7.,q.y*6.5-T*3.4+s))*.38;
+            // three flat tongues of colour, the way fire is painted
+            float f=(1.-abs(q.x)*(1.25+q.y*1.5))*smoothstep(0.,.1,q.y)-q.y*.92+(w-.42)*.95*(.25+q.y);
+            float a=smoothstep(.02,.07,f), b=smoothstep(.2,.26,f), d=smoothstep(.42,.5,f);
+            vec3 c=mix(vec3(1.5,.34,.05),vec3(2.1,.95,.22),b); c=mix(c,vec3(2.4,1.9,.95),d);
+            // sparks
+            vec2 e=vec2(u.x*7.,u.y*9.-t*2.6-s); vec2 id=floor(e); float k=h(id+s); vec2 o=fract(e)-.5-.3*vec2(sin(k*50.+t*2.),cos(k*31.)); float sp=smoothstep(.13,.04,length(o))*step(.86,k)*smoothstep(1.,.5,u.y)*smoothstep(1.,.55,abs(u.x*2.-1.));
+            float A=a*.92; gl_FragColor=vec4(c*A+vec3(2.4,1.2,.35)*sp*(1.-A),A);
+            #include <colorspace_fragment>
+          }`,
+        }),
+      );
+      m.frustumCulled = false;
+      m.renderOrder = 8;
+      this.g.add(m);
+    }
+  };
+const pick3 = (pal) => [pal.leaf[1], pal.leaf[0], 0xffffff];
+
+/* ---------- far away ---------- */
+// what is left of a tower or a cloister on a rock nobody goes to; plain Geo, stands about 9 high
+export function folly(S, R) {
+  const st = [0x8d826f, 0xe6dcc8],
+    tall = R() < 0.6,
+    arch = (x, z, w, h, ry) => {
+      const c = Math.cos(ry),
+        s = Math.sin(ry);
+      for (const q of [-1, 1]) S.add(box(w * 0.2, h, 0.7), st, { p: [x + (c * q * w) / 2, h / 2, z - (s * q * w) / 2], r: [0, ry, 0] });
+      S.add(new T.TorusGeometry(w * 0.5, w * 0.11, 4, 8, Math.PI), 0xddd2bc, { p: [x, h, z], r: [0, ry, 0], s: [1, 1.15, 2.2] });
+    };
+  S.add(box(6.4, 0.5, 5.4), 0xcfc4b0, { p: [0, 0.1, 0] });
+  if (tall) {
+    for (let j = 0; j < 2; j++) {
+      const y = j * 4.1,
+        w = 3.4 - j * 0.3;
+      for (const a of [-1, 1])
+        for (const b of [-1, 1]) S.add(box(0.8, j && a > 0 && b > 0 ? 1.8 : 3.7, 0.8), st, { p: [(a * w) / 2, y + (j && a > 0 && b > 0 ? 0.9 : 1.85), (b * w) / 2] });
+      for (const b of [-1, 1])
+        if (!j || b < 0) S.add(new T.TorusGeometry(w * 0.36, 0.34, 4, 8, Math.PI), 0xddd2bc, { p: [0, y + 2.4, (b * w) / 2], s: [1, 1.2, 1.6] });
+      if (!j) S.add(box(w + 1.3, 0.4, w + 1.3), 0xf0e7d5, { p: [0, y + 3.9, 0] });
+    }
+    S.add(box(2.6, 0.5, 0.9), 0xf0e7d5, { p: [-0.6, 7.9, -1.6], r: [0, 0, 0.06] });
+    arch(-4.6, 0.6, 2.4, 2.4, 0.4);
+  } else {
+    for (let i = 0; i < 3; i++) arch((i - 1) * 3, 0, 2.5, 3.6 - (i % 2) * 0.3, 0);
+    S.add(box(6.4, 0.6, 0.9), 0xf0e7d5, { p: [-1.4, 5.4, 0], r: [0, 0, -0.02] });
+    S.add(box(0.9, 7.4, 0.9), st, { p: [4.6, 3.7, 0.2], r: [0, 0, 0.03] });
+  }
+  for (let i = 0; i < 5; i++) S.add(box(R(0.5, 1.2), R(0.4, 0.9), R(0.5, 1.1)), 0xd9ceb8, { p: [R(-3.6, 3.6), 0.4, R(1.6, 3)], r: [R(0.4), R(3), R(0.4)] });
+}
