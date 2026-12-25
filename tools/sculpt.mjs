@@ -19,6 +19,10 @@
 //   normal (x, y, z, n) => a softer normal, for faces,
 //   skin (x, y, z) => { bone: weight } instead of the per-shape bones, line: false to leave the part out of the outline
 // place(frame, prims) moves shapes into a frame { o, x, y, z }; solid(prims) is their combined distance function.
+// A part can also be { mesh: { p, n, c, j, w, i } }: a surface you built yourself (thin things like feathers and cloth), added as it is.
+//   line: false   leave this part out of the outline (parts are reordered; the packed model gets `line`, how many indices to outline)
+//   keep(p, n)    drop surface you will never see, before simplifying: return false for it
+// Options on every part: cell (sampling step), tris (budget after simplifying), ao (0..1), seam (width of colour blending)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -156,7 +160,7 @@ const melt = (a, b, k) => {
   const h = max(k - abs(a - b), 0) / k;
   return min(a, b) - (h * h * k) / 4;
 };
-function eval1(P, x, y, z) {
+export function eval1(P, x, y, z) {
   let d = 1e3;
   for (const q of P) {
     const e = q.dist(x, y, z);
@@ -249,7 +253,7 @@ function meshPart(part, all) {
   function vert2(i, j, k) {
     return [i, j, k];
   }
-  const I = new Uint32Array(idx.map((q) => vert(...q)));
+  let I = new Uint32Array(idx.map((q) => vert(...q)));
   const grad = (x, y, z, e = c * 0.5) => {
     const a = F(x + e, y, z) - F(x - e, y, z),
       b = F(x, y + e, z) - F(x, y - e, z),
@@ -266,6 +270,10 @@ function meshPart(part, all) {
     for (let a = 0; a < 3; a++) V[i + a] -= g[a] * d * 0.9;
     g = grad(V[i], V[i + 1], V[i + 2]);
     N0.set(g, i);
+  }
+  if (part.keep) {
+    const ok = (v) => part.keep([V[v * 3], V[v * 3 + 1], V[v * 3 + 2]], [N0[v * 3], N0[v * 3 + 1], N0[v * 3 + 2]]);
+    I = I.filter((_, i) => ok(I[i - (i % 3)]) || ok(I[i - (i % 3) + 1]) || ok(I[i - (i % 3) + 2]));
   }
   let J = I;
   if (I.length / 3 > tris) J = MeshoptSimplifier.simplifyWithAttributes(I, V, 3, N0, 3, [0.35, 0.35, 0.35], null, tris * 3, 0.2, [])[0];
@@ -330,15 +338,14 @@ function meshPart(part, all) {
 export function build(parts) {
   const all = (x, y, z) => {
     let d = 1e3;
-    for (const p of parts) if (!p.ghost) d = min(d, eval1(p.prims, x, y, z));
+    for (const p of parts) if (!p.ghost && p.prims) d = min(d, eval1(p.prims, x, y, z));
     return d;
   };
   const M = { p: [], n: [], c: [], j: [], w: [], i: [] };
-  // parts without an outline go last, so the outline can draw a prefix of the same index
-  const order = [...parts.filter((p) => p.line !== false), ...parts.filter((p) => p.line === false)];
+  const order = [...parts.filter((q) => q.line !== false), ...parts.filter((q) => q.line === false)];
   order.forEach((part, i) => {
     if (part.line === false) M.line ??= M.i.length;
-    const m = meshPart(part, all),
+    const m = part.mesh ?? meshPart(part, all),
       base = M.p.length / 3;
     if (!m.i.length) console.warn(`part ${i} is empty: raise span, or lower cell`);
     for (const k of ['p', 'n', 'c', 'j', 'w']) for (const v of m[k]) M[k].push(v);
