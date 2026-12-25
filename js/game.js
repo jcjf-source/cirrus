@@ -740,6 +740,13 @@ class Core {
         const side = k % 2 ? -(this.bend || 1) : this.bend || 1,
           b = f + side * Math.ceil(k / 2) * 0.05;
         if (!clear(b)) continue;
+        // nor round by way of the abyss
+        if (k) {
+          const q = { x: p.x + Math.sin(b) * 1.5, z: p.z + Math.cos(b) * 1.5 },
+            { x, z } = q;
+          this.world.clampPos(q, 0.5);
+          if (Math.hypot(q.x - x, q.z - z) > 0.3) continue;
+        }
         if (k) this.bend = side;
         a = b;
         break;
