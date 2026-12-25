@@ -513,6 +513,10 @@ section {
   font-size: 18px;
   color: #2a1546;
 }
+[data-pal='dusk'] #title h1,
+[data-pal='dusk'] #title .top p {
+  color: #f4e8ff;
+}
 #title .go {
   display: grid;
   gap: 10px;

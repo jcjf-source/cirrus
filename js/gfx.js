@@ -135,9 +135,33 @@ export const cone = (r, h, n = 8) => new T.ConeGeometry(r, h, n);
 export const box = (x, y, z) => new T.BoxGeometry(x, y, z);
 export const tor = (r, t, n = 24, a = TAU) => new T.TorusGeometry(r, t, 6, n, a);
 
-const ramp = new T.DataTexture(new Uint8Array([112, 176, 236, 255]), 4, 1, T.RedFormat);
-ramp.minFilter = ramp.magFilter = T.NearestFilter;
-ramp.needsUpdate = true;
+// The toon ramp: cool shade, a warm blush where the light turns away, then two soft steps up to full sun.
+const ramp = (() => {
+  const n = 64,
+    d = new Uint8Array(n * 4),
+    st = [
+      [0, 0.38, 0.4, 0.52],
+      [0.4, 0.4, 0.42, 0.55],
+      [0.47, 0.72, 0.58, 0.62],
+      [0.6, 0.78, 0.68, 0.7],
+      [0.68, 0.95, 0.92, 0.9],
+      [0.82, 0.97, 0.95, 0.93],
+      [0.9, 1, 1, 1],
+      [1.01, 1, 1, 1],
+    ];
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1),
+      k = st.findIndex((q) => q[0] > u),
+      a = st[k - 1],
+      b = st[k];
+    for (let c = 0; c < 4; c++) d[i * 4 + c] = c < 3 ? 255 * lerp(a[c + 1], b[c + 1], (u - a[0]) / (b[0] - a[0])) : 255;
+  }
+  const t = new T.DataTexture(d, n, 1);
+  t.minFilter = t.magFilter = T.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+})();
+K.gradientmap_pars_fragment = K.gradientmap_pars_fragment.replace('vec3( texture2D( gradientMap, coord ).r )', 'texture2D( gradientMap, coord ).rgb');
 
 export const toon = (o = {}) => new T.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, ...o });
 
