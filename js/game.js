@@ -669,7 +669,7 @@ class Core {
     const port = clamp(1.2 - this.cam.aspect, 0, 0.7),
       k = 1 - Math.exp(-7 * real),
       b = this.boss, // keep both of them in the frame, her below the bar with her name
-      lz = port * 2.6 + (b ? clamp((b.z - p.z) * 0.42, -4, 3.5) - (1.4 + port * 2) * clamp(0.6 - (b.z - p.z) / 8, 0, 1) : 0);
+      lz = port * 2.6 + (b ? clamp((b.z - p.z) * 0.42, -4, 3.5) - (1.4 + port * 2 + (b.m.tall || 0)) * clamp(0.6 - (b.z - p.z) / 8, 0, 1) : 0);
     // look a little ahead of your feet, and a little towards the crowd
     let cx = 0,
       cz = 0,

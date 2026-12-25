@@ -4,7 +4,18 @@
 //   model({ M, body, add, lit })   builds the body (see bossmodel.js)
 //   start(g, B), think(g, e, dt, d, ang, go), die(g, e)   the fight. g is the game
 import { bossModel } from './bossmodel.js';
+import { lampModel, lampStart, lampThink, lampDie } from './boss_lamp.js';
 
 export const BOSSES = {
   aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light', model: bossModel },
+  lamp: {
+    name: 'Ignace, the Lamplighter',
+    title: 'the Lamplighter',
+    hp: 4900,
+    guise: ['Tending', 'Open', 'Guttering'],
+    model: lampModel,
+    start: lampStart,
+    think: lampThink,
+    die: lampDie,
+  },
 };
