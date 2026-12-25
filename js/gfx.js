@@ -200,6 +200,27 @@ export function outlineMat(color, w = 0.025) {
   m.customProgramCacheKey = () => 'ol' + w;
   return m;
 }
+// Three.js draws every shadow with one material and looks its program up again whenever a plain mesh follows an instanced
+// or a skinned one. A material for each sort keeps that, and the garbage it makes, out of the frame.
+{
+  const d = () => new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }),
+    many = d(),
+    tinted = d(),
+    boned = d();
+  for (const [C, get] of [
+    [T.InstancedMesh, (m) => (m.instanceColor ? tinted : many)],
+    [T.SkinnedMesh, () => boned],
+  ])
+    Object.defineProperty(C.prototype, 'customDepthMaterial', {
+      configurable: true,
+      get() {
+        return get(this);
+      },
+      set(value) {
+        Object.defineProperty(this, 'customDepthMaterial', { value, writable: true, configurable: true });
+      },
+    });
+}
 export function part(geo, mat, ol) {
   const m = new T.Mesh(geo, mat);
   m.castShadow = true;
@@ -209,6 +230,7 @@ export function part(geo, mat, ol) {
 export function disposeTree(o) {
   o.traverse((m) => {
     if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose();
+    if (m.isInstancedMesh) m.dispose(); // its matrices are buffers of their own
   });
   o.removeFromParent();
 }

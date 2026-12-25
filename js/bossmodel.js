@@ -587,6 +587,7 @@ export function bossModel({ M, body, add, lit }) {
     beads.scale.setScalar(lerp(0.88, 1.12, ember) + (hs - 1) * 0.4);
   };
   // the shape that shatters: the same body, frozen as she was at the end
+  M.drop = () => skel.dispose();
   M.bake = () => {
     M.broken = 1;
     M.crack = M.fall = 1;

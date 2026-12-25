@@ -1,5 +1,5 @@
 // What stands on the islands: plazas, gates, trees, bridges, the airship.
-import { T, toon, Geo, TAU, lerp, sph, ico, cyl, cone, box, tor } from './gfx.js';
+import { T, toon, Geo, TAU, rng, lerp, sph, ico, cyl, cone, box, tor } from './gfx.js';
 import {
   Kit,
   C,
@@ -32,194 +32,202 @@ import {
 } from './props.js';
 export { airship } from './airship.js';
 
+/* ---------- plazas ---------- */
+// Inlaid stone. There are only three designs, so each is painted once and kept: a fresh canvas for every plaza
+// used to leave some twenty megabytes behind on each island.
+const floors = {};
+function floorMat(kind, gradientMap) {
+  if (floors[kind]) return floors[kind];
+  const S = 1024,
+    c = document.createElement('canvas'),
+    x = c.getContext('2d'),
+    H = S / 2,
+    boss = kind === 'boss',
+    ruin = kind === 'ruins',
+    R = rng(31),
+    bands = boss ? 9 : 5;
+  c.width = c.height = S;
+  x.translate(H, H);
+  const tones = boss ? ['#d9d0ee', '#e6dff5', '#cdc3e6', '#f0eafa'] : ['#b9aede', '#c8bee8', '#ab9ed6', '#d3caee'],
+    disc = (r, col) => {
+      x.beginPath();
+      x.arc(0, 0, r * H, 0, TAU);
+      x.fillStyle = col;
+      x.fill();
+    },
+    ring = (r, w, col) => {
+      x.beginPath();
+      x.arc(0, 0, r * H, 0, TAU);
+      x.lineWidth = w;
+      x.strokeStyle = col;
+      x.stroke();
+    },
+    inlay = (r, w) => {
+      ring(r, w + 5, '#7d6cb4');
+      ring(r, w, '#d9a552');
+      ring(r - w / 5 / H, w * 0.4, '#ffe9b0');
+    },
+    // a pointed petal or ray from r0 to r1, folded down the middle so it catches light on one side
+    blade = (n, off, r0, r1, w, light, dark) => {
+      for (let i = 0; i < n; i++) {
+        x.save();
+        x.rotate(((i + off) / n) * TAU);
+        for (const s of [-1, 1]) {
+          x.beginPath();
+          x.moveTo(0, -r0 * H);
+          x.quadraticCurveTo(s * w, -lerp(r0, r1, 0.4) * H, 0, -r1 * H);
+          x.closePath();
+          x.fillStyle = s < 0 ? light : dark;
+          x.fill();
+        }
+        x.restore();
+      }
+    };
+  if (boss) disc(0.99, '#9f91cc');
+  for (let b = bands - 1; b >= 0; b--) {
+    const r0 = (b / bands) * H,
+      r1 = ((b + 1) / bands) * H,
+      n = b ? 6 + b * 6 : 1;
+    for (let i = 0; i < n; i++) {
+      if (!boss && b >= bands - 2 && R() < (b === bands - 1 ? 0.5 : 0.16)) continue;
+      const a0 = ((i + (b % 2) * 0.5) / n) * TAU,
+        a1 = a0 + TAU / n,
+        slab = (inset) => {
+          x.beginPath();
+          x.arc(0, 0, r1 - 2 - inset, a0 + (2.5 + inset) / r1, a1 - (2.5 + inset) / r1);
+          x.arc(0, 0, r0 + 2 + inset, a1 - (2.5 + inset) / (r0 + 6), a0 + (2.5 + inset) / (r0 + 6), true);
+          x.closePath();
+        };
+      slab(0);
+      x.fillStyle = '#8579b8';
+      x.fill();
+      x.save();
+      x.translate(0, -2);
+      x.fillStyle = R.pick(tones);
+      x.fill();
+      slab(5);
+      x.strokeStyle = 'rgba(255,255,255,.4)';
+      x.lineWidth = 3;
+      x.stroke();
+      // wear: a cloudier patch, and now and then a crack
+      x.clip();
+      const am = (a0 + a1) / 2 + R(-0.1, 0.1),
+        rm = lerp(r0, r1, R(0.2, 0.8));
+      x.beginPath();
+      x.ellipse(Math.cos(am) * rm, Math.sin(am) * rm, R(14, 46), R(10, 30), R(3), 0, TAU);
+      x.fillStyle = R() < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(110,90,170,.14)';
+      x.fill();
+      if (b && R() < (ruin ? 0.4 : 0.14)) {
+        let X = Math.cos(am) * r0,
+          Y = Math.sin(am) * r0;
+        x.beginPath();
+        x.moveTo(X, Y);
+        for (let k = 1; k <= 5; k++) {
+          const q = r0 + ((r1 - r0) * k) / 5,
+            e = am + R(-0.05, 0.05);
+          x.lineTo((X = Math.cos(e) * q), (Y = Math.sin(e) * q));
+        }
+        x.strokeStyle = 'rgba(84,66,140,.75)';
+        x.lineWidth = 2.5;
+        x.stroke();
+      }
+      x.restore();
+    }
+  }
+  if (boss) {
+    // a rose window laid flat, to be stood on
+    inlay(0.965, 14);
+    disc(0.6, '#cabfe6');
+    blade(24, 0, 0.18, 0.585, 34, '#f7c0cc', '#e597ab');
+    blade(12, 0.5, 0.17, 0.56, 46, '#fff0c4', '#e9bd66');
+    blade(12, 0, 0.16, 0.43, 40, '#c5b6f0', '#9c88d8');
+    disc(0.6, 'rgba(232,224,248,.4)'); // washed back, so warnings on the floor stay the loudest thing on it
+    inlay(0.6, 13);
+    for (let i = 0; i < 24; i++) {
+      x.save();
+      x.rotate(((i + 0.5) / 24) * TAU);
+      x.translate(0, -0.715 * H);
+      x.beginPath();
+      x.arc(0, 0, 17, 0, TAU);
+      x.fillStyle = '#d9a552';
+      x.fill();
+      x.beginPath();
+      x.arc(0, 0, 12, 0, TAU);
+      x.fillStyle = i % 2 ? '#f2a3b4' : '#a9d8f2';
+      x.fill();
+      x.restore();
+    }
+    inlay(0.83, 7);
+    disc(0.185, '#d9a552');
+    disc(0.17, '#fff3cf');
+    blade(16, 0, 0.03, 0.16, 12, '#ffe09a', '#f0bd62');
+    disc(0.05, '#fffaf0');
+  } else if (ruin) {
+    // the names go round and round
+    ring(0.5, 40, '#efe9fb');
+    x.fillStyle = '#7d6cb0';
+    for (let i = 0; i < 132; i++) {
+      x.save();
+      x.rotate((i / 132) * TAU);
+      x.translate(0, -0.5 * H);
+      x.fillRect(-4, -14, 7, 2.5);
+      x.fillRect(i % 2 ? -4 : 1, -14, 2.5, 11);
+      x.fillRect(5, -15, 2.5, 14);
+      x.fillRect(-4, 3, 10, 2.5);
+      x.fillRect(-4, 3, 2.5, 10);
+      x.fillRect(4, 3, 2.5, 10);
+      x.restore();
+    }
+    ring(0.54, 4, '#8f7fc8');
+    ring(0.46, 4, '#8f7fc8');
+    blade(8, 0.5, 0.09, 0.32, 30, '#b9a9ec', '#9382cf');
+    blade(8, 0, 0.09, 0.42, 34, '#ded2ff', '#7f6dc6');
+    disc(0.1, '#7f6dc6');
+    disc(0.085, '#f2ecff');
+  } else {
+    // the moon in all its moods, round a compass that points at the ship
+    inlay(0.62, 7);
+    for (let i = 0; i < 8; i++) {
+      x.save();
+      x.rotate((i / 8) * TAU);
+      x.translate(0, -0.52 * H);
+      x.beginPath();
+      x.arc(0, 0, 25, 0, TAU);
+      x.fillStyle = '#4b3a94';
+      x.fill();
+      x.beginPath();
+      x.arc(0, 0, 19, 0, TAU);
+      x.fillStyle = '#fff1c8';
+      x.fill();
+      if (i) {
+        x.beginPath();
+        x.arc((i - 4) * 9.5 + (i === 4 ? 0 : Math.sign(i - 4) * 3), 0, 20, 0, TAU);
+        x.fillStyle = '#4b3a94';
+        x.fill();
+      }
+      x.restore();
+    }
+    blade(8, 0.5, 0.09, 0.27, 26, '#b9a9ec', '#9382cf');
+    blade(4, 0, 0.09, 0.4, 38, '#8f7be0', '#5b46b4');
+    blade(1, 0.25, 0.09, 0.43, 38, '#ffe9b0', '#d9a552');
+    disc(0.1, '#d9a552');
+    disc(0.085, '#f2ecff');
+  }
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 4;
+  return (floors[kind] = new T.MeshToonMaterial({ map: t, transparent: true, gradientMap, depthWrite: false }));
+}
+
 /* ---------- on the islands ---------- */
 export const Scenery = (Base) =>
   class extends Base {
     floor(p, R) {
-      // inlaid stone, painted once per plaza
-      const S = 1024,
-        c = document.createElement('canvas'),
-        x = c.getContext('2d'),
-        H = S / 2,
-        boss = p.boss,
-        ruin = p.kind === 'ruins',
-        rad = boss ? p.r * 0.97 : p.kind === 'dock' ? p.r * 0.66 : p.r * 0.74,
-        bands = boss ? 9 : 5;
-      c.width = c.height = S;
-      x.translate(H, H);
-      const tones = boss ? ['#d9d0ee', '#e6dff5', '#cdc3e6', '#f0eafa'] : ['#b9aede', '#c8bee8', '#ab9ed6', '#d3caee'],
-        disc = (r, col) => {
-          x.beginPath();
-          x.arc(0, 0, r * H, 0, TAU);
-          x.fillStyle = col;
-          x.fill();
-        },
-        ring = (r, w, col) => {
-          x.beginPath();
-          x.arc(0, 0, r * H, 0, TAU);
-          x.lineWidth = w;
-          x.strokeStyle = col;
-          x.stroke();
-        },
-        inlay = (r, w) => {
-          ring(r, w + 5, '#7d6cb4');
-          ring(r, w, '#d9a552');
-          ring(r - w / 5 / H, w * 0.4, '#ffe9b0');
-        },
-        // a pointed petal or ray from r0 to r1, folded down the middle so it catches light on one side
-        blade = (n, off, r0, r1, w, light, dark) => {
-          for (let i = 0; i < n; i++) {
-            x.save();
-            x.rotate(((i + off) / n) * TAU);
-            for (const s of [-1, 1]) {
-              x.beginPath();
-              x.moveTo(0, -r0 * H);
-              x.quadraticCurveTo(s * w, -lerp(r0, r1, 0.4) * H, 0, -r1 * H);
-              x.closePath();
-              x.fillStyle = s < 0 ? light : dark;
-              x.fill();
-            }
-            x.restore();
-          }
-        };
-      if (boss) disc(0.99, '#9f91cc');
-      for (let b = bands - 1; b >= 0; b--) {
-        const r0 = (b / bands) * H,
-          r1 = ((b + 1) / bands) * H,
-          n = b ? 6 + b * 6 : 1;
-        for (let i = 0; i < n; i++) {
-          if (!boss && b >= bands - 2 && R() < (b === bands - 1 ? 0.5 : 0.16)) continue;
-          const a0 = ((i + (b % 2) * 0.5) / n) * TAU,
-            a1 = a0 + TAU / n,
-            slab = (inset) => {
-              x.beginPath();
-              x.arc(0, 0, r1 - 2 - inset, a0 + (2.5 + inset) / r1, a1 - (2.5 + inset) / r1);
-              x.arc(0, 0, r0 + 2 + inset, a1 - (2.5 + inset) / (r0 + 6), a0 + (2.5 + inset) / (r0 + 6), true);
-              x.closePath();
-            };
-          slab(0);
-          x.fillStyle = '#8579b8';
-          x.fill();
-          x.save();
-          x.translate(0, -2);
-          x.fillStyle = R.pick(tones);
-          x.fill();
-          slab(5);
-          x.strokeStyle = 'rgba(255,255,255,.4)';
-          x.lineWidth = 3;
-          x.stroke();
-          // wear: a cloudier patch, and now and then a crack
-          x.clip();
-          const am = (a0 + a1) / 2 + R(-0.1, 0.1),
-            rm = lerp(r0, r1, R(0.2, 0.8));
-          x.beginPath();
-          x.ellipse(Math.cos(am) * rm, Math.sin(am) * rm, R(14, 46), R(10, 30), R(3), 0, TAU);
-          x.fillStyle = R() < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(110,90,170,.14)';
-          x.fill();
-          if (b && R() < (ruin ? 0.4 : 0.14)) {
-            let X = Math.cos(am) * r0,
-              Y = Math.sin(am) * r0;
-            x.beginPath();
-            x.moveTo(X, Y);
-            for (let k = 1; k <= 5; k++) {
-              const q = r0 + ((r1 - r0) * k) / 5,
-                e = am + R(-0.05, 0.05);
-              x.lineTo((X = Math.cos(e) * q), (Y = Math.sin(e) * q));
-            }
-            x.strokeStyle = 'rgba(84,66,140,.75)';
-            x.lineWidth = 2.5;
-            x.stroke();
-          }
-          x.restore();
-        }
-      }
-      if (boss) {
-        // a rose window laid flat, to be stood on
-        inlay(0.965, 14);
-        disc(0.6, '#cabfe6');
-        blade(24, 0, 0.18, 0.585, 34, '#f7c0cc', '#e597ab');
-        blade(12, 0.5, 0.17, 0.56, 46, '#fff0c4', '#e9bd66');
-        blade(12, 0, 0.16, 0.43, 40, '#c5b6f0', '#9c88d8');
-        disc(0.6, 'rgba(232,224,248,.4)'); // washed back, so warnings on the floor stay the loudest thing on it
-        inlay(0.6, 13);
-        for (let i = 0; i < 24; i++) {
-          x.save();
-          x.rotate(((i + 0.5) / 24) * TAU);
-          x.translate(0, -0.715 * H);
-          x.beginPath();
-          x.arc(0, 0, 17, 0, TAU);
-          x.fillStyle = '#d9a552';
-          x.fill();
-          x.beginPath();
-          x.arc(0, 0, 12, 0, TAU);
-          x.fillStyle = i % 2 ? '#f2a3b4' : '#a9d8f2';
-          x.fill();
-          x.restore();
-        }
-        inlay(0.83, 7);
-        disc(0.185, '#d9a552');
-        disc(0.17, '#fff3cf');
-        blade(16, 0, 0.03, 0.16, 12, '#ffe09a', '#f0bd62');
-        disc(0.05, '#fffaf0');
-      } else if (ruin) {
-        // the names go round and round
-        ring(0.5, 40, '#efe9fb');
-        x.fillStyle = '#7d6cb0';
-        for (let i = 0; i < 132; i++) {
-          x.save();
-          x.rotate((i / 132) * TAU);
-          x.translate(0, -0.5 * H);
-          x.fillRect(-4, -14, 7, 2.5);
-          x.fillRect(i % 2 ? -4 : 1, -14, 2.5, 11);
-          x.fillRect(5, -15, 2.5, 14);
-          x.fillRect(-4, 3, 10, 2.5);
-          x.fillRect(-4, 3, 2.5, 10);
-          x.fillRect(4, 3, 2.5, 10);
-          x.restore();
-        }
-        ring(0.54, 4, '#8f7fc8');
-        ring(0.46, 4, '#8f7fc8');
-        blade(8, 0.5, 0.09, 0.32, 30, '#b9a9ec', '#9382cf');
-        blade(8, 0, 0.09, 0.42, 34, '#ded2ff', '#7f6dc6');
-        disc(0.1, '#7f6dc6');
-        disc(0.085, '#f2ecff');
-      } else {
-        // the moon in all its moods, round a compass that points at the ship
-        inlay(0.62, 7);
-        for (let i = 0; i < 8; i++) {
-          x.save();
-          x.rotate((i / 8) * TAU);
-          x.translate(0, -0.52 * H);
-          x.beginPath();
-          x.arc(0, 0, 25, 0, TAU);
-          x.fillStyle = '#4b3a94';
-          x.fill();
-          x.beginPath();
-          x.arc(0, 0, 19, 0, TAU);
-          x.fillStyle = '#fff1c8';
-          x.fill();
-          if (i) {
-            x.beginPath();
-            x.arc((i - 4) * 9.5 + (i === 4 ? 0 : Math.sign(i - 4) * 3), 0, 20, 0, TAU);
-            x.fillStyle = '#4b3a94';
-            x.fill();
-          }
-          x.restore();
-        }
-        blade(8, 0.5, 0.09, 0.27, 26, '#b9a9ec', '#9382cf');
-        blade(4, 0, 0.09, 0.4, 38, '#8f7be0', '#5b46b4');
-        blade(1, 0.25, 0.09, 0.43, 38, '#ffe9b0', '#d9a552');
-        disc(0.1, '#d9a552');
-        disc(0.085, '#f2ecff');
-      }
-      const t = new T.CanvasTexture(c);
-      t.colorSpace = T.SRGBColorSpace;
-      t.anisotropy = 4;
-      const m = new T.Mesh(
-        new T.CircleGeometry(rad, 64).rotateX(-Math.PI / 2),
-        new T.MeshToonMaterial({ map: t, transparent: true, gradientMap: this.mat.gradientMap, depthWrite: false }),
-      );
+      const kind = p.boss ? 'boss' : p.kind === 'dock' ? 'dock' : 'ruins',
+        rad = p.r * { boss: 0.97, dock: 0.66, ruins: 0.74 }[kind],
+        m = new T.Mesh(new T.CircleGeometry(rad, 64).rotateX(-Math.PI / 2), floorMat(kind, this.mat.gradientMap));
       m.position.set(p.x, 0.025, p.z);
+      if (kind === 'ruins') m.rotation.y = R(TAU); // so that no two look alike
       m.receiveShadow = true;
       m.renderOrder = -1;
       this.g.add(m);

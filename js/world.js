@@ -47,14 +47,14 @@ export function layout(seed, first) {
   return { P, B, seed, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
 }
 
+// Built at once, or, with slowly, by whoever walks through `work` a piece at a time. show() puts it into the scene.
 class Ground {
-  constructor(scene, lay, palName, rich = true) {
+  constructor(scene, lay, palName, rich = true, slowly = false) {
     this.rich = rich;
     this.scene = scene;
     this.lay = lay;
     this.pal = PALETTES[palName];
     this.g = new T.Group();
-    scene.add(this.g);
     this.solids = [];
     this.anim = [];
     this.R = rng(lay.seed + 7);
@@ -66,17 +66,30 @@ class Ground {
     this.time = { value: 0 };
     this.aoP = [];
     this.aoC = [];
+    this.work = this.raise();
+    if (!slowly) while (!this.work.next().done);
+  }
+  *raise() {
+    const { P, B } = this.lay;
     this.sky();
     this.clouds();
-    lay.P.forEach((p, i) => this.island(p, i));
-    lay.B.forEach((b) => this.bridge(b));
+    yield;
+    for (let i = 0; i < P.length; i++) yield* this.island(P[i], i);
+    for (const b of B) this.bridge(b);
+    yield;
     this.distant();
-    this.foliage();
+    yield;
+    yield* this.foliage();
     this.contact();
     this.air();
+    yield;
     this.ship = airship(this.mat, this.glow);
     this.g.add(this.ship);
     this.dockShip();
+  }
+  show() {
+    this.scene.fog = this.fog;
+    this.scene.add(this.g);
   }
   dispose() {
     disposeTree(this.g);
@@ -109,15 +122,17 @@ class Ground {
         bx = o.x,
         bz = o.z,
         ok = false;
-      for (const p of L.P) {
+      for (let i = 0; i < L.P.length; i++) {
+        const p = L.P[i];
         const dx = o.x - p.x,
           dz = o.z - p.z,
-          d = Math.hypot(dx, dz),
-          m = p.r - pad;
-        if (d <= m) {
+          m = p.r - pad,
+          d2 = dx * dx + dz * dz;
+        if (m > 0 && d2 <= m * m) {
           ok = true;
           break;
         }
+        const d = Math.sqrt(d2);
         if (d - m < bd) {
           bd = d - m;
           bx = p.x + (dx / d) * m;
@@ -125,7 +140,8 @@ class Ground {
         }
       }
       if (!ok)
-        for (const b of L.B) {
+        for (let i = 0; i < L.B.length; i++) {
+          const b = L.B[i];
           const A = L.P[b.a],
             C = L.P[b.b],
             ex = C.x - A.x,
@@ -135,7 +151,7 @@ class Ground {
             qz = A.z + ez * t,
             dx = o.x - qx,
             dz = o.z - qz,
-            d = Math.hypot(dx, dz),
+            d = Math.sqrt(dx * dx + dz * dz),
             m = b.w - pad * 0.8;
           if (d <= m) {
             ok = true;
@@ -152,9 +168,11 @@ class Ground {
         o.z = bz;
       }
     }
-    if (solids)
-      for (const s of this.solids) {
-        const dx = o.x - s.x,
+    const near = solids && this.rocksBy(o.x, o.z, pad);
+    if (near)
+      for (let i = 0; i < near.length; i++) {
+        const s = near[i],
+          dx = o.x - s.x,
           dz = o.z - s.z,
           m = s.r + pad * 0.8,
           d2 = dx * dx + dz * dz;
@@ -166,13 +184,42 @@ class Ground {
       }
     return o;
   }
+  // the solids that could touch a body of this size here; undefined when there are none. Sorted into squares of six,
+  // and sorted again when one is added or taken away
+  rocksBy(x, z, pad) {
+    const L = this.solids;
+    if (pad > 2) return L;
+    if (this.rockN !== L.length || this.rockL !== L[L.length - 1]) {
+      this.rockN = L.length;
+      this.rockL = L[L.length - 1];
+      this.rocks = new Map();
+      for (const s of L) {
+        const m = s.r + 2; // widest body, and a little for being pushed by its neighbour
+        for (let i = Math.floor((s.x - m) / 6); i <= Math.floor((s.x + m) / 6); i++)
+          for (let j = Math.floor((s.z - m) / 6); j <= Math.floor((s.z + m) / 6); j++) {
+            const k = i * 1000 + j,
+              c = this.rocks.get(k);
+            if (c) c.push(s);
+            else this.rocks.set(k, [s]);
+          }
+      }
+    }
+    return this.rocks.get(Math.floor(x / 6) * 1000 + Math.floor(z / 6));
+  }
   platformAt(x, z) {
-    return this.lay.P.findIndex((p) => Math.hypot(x - p.x, z - p.z) < p.r);
+    const P = this.lay.P;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i],
+        dx = x - p.x,
+        dz = z - p.z;
+      if (dx * dx + dz * dz < p.r * p.r) return i;
+    }
+    return -1;
   }
 
   /* ---------- sky ---------- */
   sky() {
-    this.scene.fog = new T.Fog(this.pal.fog, 48, 215);
+    this.fog = new T.Fog(this.pal.fog, 48, 215);
     this.g.add(skyDome(this.pal, this.time));
   }
   clouds() {
@@ -214,7 +261,7 @@ class Ground {
     }
     return w;
   }
-  island(p, idx) {
+  *island(p, idx) {
     const R = this.R,
       pal = this.pal,
       seg = 72,
@@ -289,8 +336,10 @@ class Ground {
     m.position.set(p.x, 0, p.z);
     m.receiveShadow = true;
     this.g.add(m);
+    yield;
     if (marble) this.floor(p, R);
     this.dress(p, idx, edge, roads);
+    yield;
   }
   /* ---------- contact shade and air ---------- */
   ao(x, z, r, a = 0.5) {
@@ -494,7 +543,7 @@ class Ground {
       const d = Math.hypot(cam.position.x - l.p.x, cam.position.z - 14 - l.p.z) - l.p.r;
       l.m.count = Math.round(l.n * clamp(1.15 - d / 32, 0.3, 1));
     }
-    this.scene.fog.near = t % 1000;
+    this.fog.near = t % 1000;
     const s = this.ship,
       a = this.shipAt;
     if (a) {
@@ -510,7 +559,7 @@ class Ground {
 
 export class World extends Scenery(Ground) {
   // One lawn to an island, so those out of view cost nothing. Flowers are few enough to share a single draw.
-  foliage() {
+  *foliage() {
     const R = this.R,
       tuft = tuftGeo(),
       M = new T.Matrix4(),
@@ -579,6 +628,7 @@ export class World extends Scenery(Ground) {
       l.m = m;
       this.lawns.push(l);
       this.g.add(m);
+      yield;
       // flowers come up in drifts of one colour
       const hues = [this.pal.leaf[1], 0xffffff, this.pal.leaf[0], 0xffd873];
       for (let i = 0, f = Math.round(area / 14); i < f; i++) {
