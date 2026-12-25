@@ -44,7 +44,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/sky.js` | The sky, sun and moon, the sea of cloud, the storm under the Halcyon Terraces |
 | `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
 | `js/campaign.js` | Realm targets, where the airship can go, charting stars |
-| `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the cape, the swords. Each worn piece has three looks (pit gladiator, champion, sovereign); `heroLook` in `js/items.js` picks one from the item |
+| `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the cape, the swords. He is never seen: every helm is shut and no look shows skin. Each worn piece has three looks (plain pit iron, the engraved Duskborn champion, the eclipse sovereign); `heroLook` in `js/items.js` picks one from the item |
 | `js/filigree.js` | The scrollwork, grooves and glowing cracks engraved in his armour, drawn into one texture |
 | `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
 | `js/halcyon.js` | The first realm, the Halcyon Terraces: marble floors, balustrades, gates, fires, fountains, side gardens |
