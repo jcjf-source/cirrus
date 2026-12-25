@@ -1,12 +1,12 @@
 // The kit of parts every place is built from: a mesh builder, one painted atlas, one material, and the props themselves.
-import { T, toon, TAU, lerp, clamp, rng, sph, ico, cyl, cone, box, tor } from './gfx.js';
+import { T, toon, GLEAM, TAU, lerp, clamp, rng, sph, ico, cyl, cone, box, tor } from './gfx.js';
 import { unpack } from './mesh.js';
 import M from './mesh/places.js';
 import { TREES } from './mesh/placetrees.js';
 
 /* ---------- painted atlas ---------- */
-// Bands across a 1024 x 1280 sheet. Each repeats sideways, so a beam of any length can wear one. [top, bottom] in pixels.
-const SHEET = 1280;
+// Bands across a 1024 x 1940 sheet. Each repeats sideways, so a beam of any length can wear one. [top, bottom] in pixels.
+const SHEET = 1940;
 const BAND = {
   plain: [4, 36],
   worn: [48, 172],
@@ -19,6 +19,9 @@ const BAND = {
   lac: [862, 938],
   text: [950, 1020],
   leaf: [1036, 1268],
+  vein: [1280, 1444],
+  ashlar: [1456, 1684],
+  bough: [1696, 1928],
 };
 let atlas = null;
 function paint() {
@@ -232,10 +235,10 @@ function paint() {
         x.stroke();
       }
   });
-  band('leaf', (H) => {
+  // the same petals over a violet shade and over a plain one
+  const petals = (ground, tone) => (H) => {
     // thousands of petals, dark ones first, so a round puff reads as a branch in flower
-    fill('#b9a6c8', 0, -5, S, H + 10);
-    const tone = ['#a58fc0', '#c3aed0', '#e4d4e4', '#ffffff', '#ffffff'];
+    fill(ground, 0, -5, S, H + 10);
     for (let i = 0; i < 1500; i++) {
       const k = Math.min(4, (i / 300) | 0),
         q = R(9, 17) * (k > 3 ? 0.75 : 1),
@@ -247,6 +250,89 @@ function paint() {
         x.ellipse(X, y, q, q * 0.55, a, 0, TAU);
         x.fill();
       });
+    }
+  };
+  band('leaf', petals('#b9a6c8', ['#a58fc0', '#c3aed0', '#e4d4e4', '#ffffff', '#ffffff']));
+  band('bough', petals('#cfc0bf', ['#c2b1b0', '#d8cac8', '#eae0dd', '#ffffff', '#fffaf4']));
+  band('vein', (H) => {
+    // ivory marble: clouds, grey veins, and the breaks mended with gold
+    fill('#f3ece0', 0, -5, S, H + 10);
+    for (let i = 0; i < 90; i++) {
+      const q = R(20, 70),
+        y = R(-10, H + 10),
+        l = R(0.03, 0.09),
+        a = R(3);
+      wrap(R(S), q, (X) => {
+        x.fillStyle = i % 3 ? `rgba(150,138,120,${l})` : `rgba(255,253,246,${l * 3})`;
+        x.beginPath();
+        x.ellipse(X, y, q, q * 0.35, a, 0, TAU);
+        x.fill();
+      });
+    }
+    const wander = (n, step, w, col, X0, Y0, dir) => {
+      let X = X0,
+        Y = Y0;
+      x.strokeStyle = col;
+      x.lineWidth = w;
+      x.lineJoin = 'round';
+      x.beginPath();
+      x.moveTo(X, Y);
+      const seedled = [];
+      for (let k = 0; k < n; k++) {
+        dir += R(-0.75, 0.75);
+        x.lineTo((X += Math.cos(dir) * step), (Y += Math.sin(dir) * step));
+        seedled.push([X, Y, dir]);
+      }
+      x.stroke();
+      return seedled;
+    };
+    for (let i = 0; i < 26; i++) wander(9, 13, R(0.7, 1.8), 'rgba(120,110,104,.3)', R(S), R(H), R(TAU));
+    for (let i = 0; i < 7; i++) {
+      const X = 70 + i * 140 + R(-30, 30),
+        Y = R(H * 0.1, H * 0.6),
+        d = R(0.4, 2.6),
+        n = 7;
+      // the same walk twice: a brown bed, then the gold in it
+      const pts = [[X, Y]];
+      let a = d;
+      for (let k = 0; k < n; k++) {
+        a += R(-0.8, 0.8);
+        const p = pts[pts.length - 1];
+        pts.push([p[0] + Math.cos(a) * 17, p[1] + Math.sin(a) * 14]);
+      }
+      for (const [w, col] of [
+        [5, 'rgba(92,62,24,.75)'],
+        [2.6, '#e2ab48'],
+        [1, '#ffe7a6'],
+      ]) {
+        x.strokeStyle = col;
+        x.lineWidth = w;
+        x.beginPath();
+        pts.forEach((p, k) => (k ? x.lineTo(...p) : x.moveTo(...p)));
+        x.stroke();
+      }
+    }
+  });
+  band('ashlar', (H) => {
+    // dressed blocks, each cut a little differently, weather running down them
+    fill('#7d7264', 0, -5, S, H + 10);
+    const n = 8;
+    for (let j = 0; j < 4; j++) {
+      const h = H / 4;
+      for (let i = 0; i < n; i++) {
+        const w = S / n,
+          v = 205 + R(38);
+        wrap((i + (j % 2) * 0.5) * w, w, (X) => {
+          fill(`rgb(${v},${v - 7},${v - 20})`, X + 2, j * h + 2, w - 4, h - 4);
+          fill('rgba(255,250,236,.5)', X + 2, j * h + 2, w - 4, 3);
+          fill('rgba(70,56,40,.22)', X + 2, j * h + h - 6, w - 4, 4);
+        });
+      }
+    }
+    for (let i = 0; i < 90; i++) {
+      const w = R(5, 26),
+        l = R(0.03, 0.12);
+      wrap(R(S), w, (X) => fill(i % 3 ? `rgba(74,62,46,${l * 0.6})` : `rgba(255,248,230,${l * 1.6})`, X, R(-10, H * 0.7), w, R(H * 0.15, H * 0.6)));
     }
   });
   const t = new T.CanvasTexture(c);
@@ -286,12 +372,28 @@ export function propMat() {
         '#include <clipping_planes_fragment>',
         `#include <clipping_planes_fragment>
       if(vTall>0.&&vViewPosition.z<-vHp.z-.9){ float k=smoothstep(2.2,1.3,length((vHp.xy/vHp.z-vViewPosition.xy/vViewPosition.z)*vHp.z))*vTall*.88; if(k>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }`,
-      );
+      ).replace('#include <opaque_fragment>', GLEAM + '\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'prop';
   return mat;
 }
 /* ---------- the builder ---------- */
+// Sculptures carry the lavender they were first painted with. While a tone is set, (colour) => void repaints whatever is put.
+let tone = null,
+  bough = 'leaf';
+export const toned = (f, C2, work) => {
+  const was = { ...C };
+  tone = f;
+  bough = C2.bough || 'leaf';
+  Object.assign(C, C2);
+  try {
+    return work();
+  } finally {
+    tone = null;
+    bough = 'leaf';
+    Object.assign(C, was);
+  }
+};
 const m4 = new T.Matrix4(),
   n3 = new T.Matrix3(),
   v3 = new T.Vector3(),
@@ -398,13 +500,16 @@ export class Kit {
         c1.setRGB(C[j], C[j + 1], C[j + 2]);
         f(v3, y, c1);
         this.col.push(c1.r, c1.g, c1.b);
+      } else if (tone && !kit && !leafy) {
+        tone(c1.setRGB(C[j] * r, C[j + 1] * g, C[j + 2] * b));
+        this.col.push(c1.r, c1.g, c1.b);
       } else this.col.push(C[j] * r, C[j + 1] * g, C[j + 2] * b);
       if (kit) this.uv.push(o.uv[i * 2], o.uv[i * 2 + 1]);
       else if (leafy) {
         // painted straight down the line of sight, since the camera only ever looks from the south
         this.uv.push(
           v5.x * 0.094 + m.elements[12] * 0.37,
-          1 - lerp(BAND.leaf[1], BAND.leaf[0], clamp((v5.y * 0.62 - v5.z * 0.78) * 0.42 + 0.5, 0, 1)) / SHEET,
+          1 - lerp(BAND[bough][1], BAND[bough][0], clamp((v5.y * 0.62 - v5.z * 0.78) * 0.42 + 0.5, 0, 1)) / SHEET,
         );
       } else this.uv.push(0.5, white);
       this.sw.push(sway || (kit ? o.sw[i] : 0));
@@ -432,7 +537,7 @@ export class Kit {
     return g;
   }
 }
-const model = (k) => unpack(M[k]);
+export const model = (k) => unpack(M[k]);
 
 /* ---------- colours ---------- */
 export const C = {
@@ -445,12 +550,17 @@ export const C = {
   roof: [0x4a3c94, 0x7e6cd2],
   night: [0x2a2058, 0x4b3c92],
   wood: [0x5a3f6e, 0x9a78a6],
+  trim: [0x7a5a8c, 0xb794bc],
+  glass: [0xe8506f, 0xe89a30, 0x4a8fe0, 0x8a5ce0],
+  banner: [0xc23a5c, 0xf08a96],
+  names: 'text', // the paint on a plinth
+  deep: 0x8a6cc4, // what the shaded side of a leaf leans towards
 };
 const RIBBON = [0xe2506a, 0xf2b23e, 0xfff4df, 0x3fae9a, 0x4a6fd0];
 
 /* ---------- parts of buildings ---------- */
 // a surface from (u, v) in 0..1, with u repeated for the paint
-function sheet(nu, nv, f) {
+export function sheet(nu, nv, f) {
   const g = new T.PlaneGeometry(1, 1, nu, nv),
     P = g.attributes.position;
   for (let i = 0; i < P.count; i++) {
@@ -461,7 +571,7 @@ function sheet(nu, nv, f) {
   return g;
 }
 // a square-sectioned rail through a list of points
-function rail(pts, w, h) {
+export function rail(pts, w, h) {
   const g = new T.BufferGeometry(),
     P = [],
     I = [],
@@ -641,7 +751,7 @@ const LANTERN = [
   [0.2, 0.2],
   [0.13, 0.32],
 ];
-const lathe = (pts, n = 8) =>
+export const lathe = (pts, n = 8) =>
   new T.LatheGeometry(
     pts.map((q) => new T.Vector2(...q)),
     n,
@@ -838,7 +948,7 @@ export function well(K, G, x, z, ry) {
 /* ---------- statues ---------- */
 export function plinth(K, w, h, d) {
   K.add(box(w * 1.16, h * 0.3, d * 1.16), C.stone, { p: [0, h * 0.15 - 0.03, 0] })
-    .add(box(w, h * 0.55, d), C.pale, { p: [0, h * 0.5, 0], tex: ['text', w / 2.6] })
+    .add(box(w, h * 0.55, d), C.pale, { p: [0, h * 0.5, 0], tex: [C.names, w / 2.6] })
     .add(box(w * 1.1, h * 0.2, d * 1.1), C.marble, { p: [0, h * 0.88, 0] });
 }
 export function saint(K, G, x, z, ry, s = 1) {
@@ -861,7 +971,7 @@ export function angel(K, G, x, y, z, ry, s = 1) {
   const L = new Kit(),
     g = new Kit();
   L.add(box(1.7, 0.3, 1.7), C.stone, { p: [0, 0.1, 0] })
-    .add(cyl(0.66, 0.78, 1.5, 8), C.pale, { p: [0, 1.0, 0], tex: ['text', 1.5] })
+    .add(cyl(0.66, 0.78, 1.5, 8), C.pale, { p: [0, 1.0, 0], tex: [C.names, 1.5] })
     .add(cyl(0.9, 0.7, 0.24, 8), C.gold, { p: [0, 1.82, 0] })
     .put(model('angel'), place(0, 1.9, 0));
   g.add(tor(0.52, 0.04, 26), 0xffd884, { p: [0, 4.1, -0.4] });
@@ -877,7 +987,7 @@ const up = new T.Vector3(-0.42, 0.86, 0.3).normalize();
 export function canopy(K, R, crown, m, leaf, { flakes = 14, sway = 0.12 } = {}) {
   const lo = new T.Color(leaf[0]),
     hi = new T.Color(leaf[1]),
-    deep = lo.clone().multiply(new T.Color(0x8a6cc4)),
+    deep = lo.clone().multiply(new T.Color(C.deep)),
     glow = hi.clone().lerp(new T.Color(0xffffff), 0.55),
     mid = [0, 1, 2].map((a) => crown.reduce((s, q) => s + q[a], 0) / crown.length),
     span = Math.max(...crown.map((q) => Math.hypot(q[0] - mid[0], q[1] - mid[1], q[2] - mid[2]) + q[3])),

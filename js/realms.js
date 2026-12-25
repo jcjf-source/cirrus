@@ -9,7 +9,7 @@ export const REALMS = [
     to: 2,
     story: 'The outermost islands, kept pretty for visitors. The lamps are new. The scorch marks under them are not.',
     end: 'The Shelf is dark. Further up, someone has already lit another.',
-    pals: ['dawn', 'noon'],
+    pals: ['halcyon'],
     omens: ['horde', 'swift', 'dry'],
     goal: { kind: 'clears', n: 3, text: 'Put out 3 islands' },
     packs: [{ wisp: 6, choir: 1 }, { votary: 4 }, { hart: 1, wisp: 4 }, { choir: 3, wisp: 3 }, { votary: 2, choir: 2 }, { votary: 3, candle: 1 }],

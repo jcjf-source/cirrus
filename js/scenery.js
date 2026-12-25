@@ -1,4 +1,4 @@
-// What stands on the islands: plazas, gates, trees, bridges, the airship.
+// What stands on the islands: plazas, gates, trees, bridges.
 import { T, toon, Geo, TAU, rng, lerp, sph, ico, cyl, cone, box, tor } from './gfx.js';
 import {
   Kit,
@@ -30,7 +30,6 @@ import {
   elder,
   shrub,
 } from './props.js';
-export { airship } from './airship.js';
 
 /* ---------- plazas ---------- */
 // Inlaid stone. There are only three designs, so each is painted once and kept: a fresh canvas for every plaza
@@ -423,7 +422,7 @@ export const Scenery = (Base) =>
         L = new Kit(),
         l = new Kit();
       L.add(box(3.0, 0.34, 4.6), C.stone, { p: [0, 0.12, 0], tex: ['block', 1] })
-        .add(box(2.5, 0.75, 4.0), C.pale, { p: [0, 0.6, 0], tex: ['text', 1] })
+        .add(box(2.5, 0.75, 4.0), C.pale, { p: [0, 0.6, 0], tex: [C.names, 1] })
         .add(box(2.7, 0.16, 4.2), C.marble, { p: [0, 1.03, 0] });
       statue(L, 'hart', place(0, 1.08, -0.2, 0, 1.5));
       l.add(tor(0.5, 0.035, 22), 0xffd884, { p: [0, 3.65, 0.85], r: [0.2, 0, 0] });
@@ -506,7 +505,7 @@ export const Scenery = (Base) =>
             mz = (Z + prev[1]) / 2,
             w = Math.hypot(X - prev[0], Z - prev[1]),
             r = Math.atan2(X - prev[0], Z - prev[1]) - Math.PI / 2;
-          S.add(box(w + 0.7, 0.42, 0.62), C.marble, { p: [mx, top + 0.19, mz], r: [0, r, 0], tex: ['text', w / 4] }).add(
+          S.add(box(w + 0.7, 0.42, 0.62), C.marble, { p: [mx, top + 0.19, mz], r: [0, r, 0], tex: [C.names, w / 4] }).add(
             box(w + 0.8, 0.13, 0.86),
             C.pale,
             { p: [mx, top + 0.46, mz], r: [0, r, 0] },
@@ -595,7 +594,7 @@ export const Scenery = (Base) =>
           q = claim(b, p.r - 1.35, 2.4),
           g = new Kit();
         if (this.onRoad(roads, q[0], q[1], 2.4)) continue;
-        g.add(box(1.25, 0.5, 1.5), C.pale, { p: [0, 0.22, 0], tex: ['text', 0.5] }).add(box(1.4, 0.14, 1.65), C.gold, { p: [0, 0.52, 0] });
+        g.add(box(1.25, 0.5, 1.5), C.pale, { p: [0, 0.22, 0], tex: [C.names, 0.5] }).add(box(1.4, 0.14, 1.65), C.gold, { p: [0, 0.52, 0] });
         statue(g, 'haetae', place(0, 0.58, 0, 0, [s * 1.12, 1.12, 1.12]));
         S.put(g, place(q[0], 0, q[1], b + Math.PI + s * 0.35));
         solid(q[0], q[1], 0.95);
@@ -647,7 +646,7 @@ export const Scenery = (Base) =>
             b = new T.PlaneGeometry(1.05, 3.6, 2, 6).translate(0, -1.8, 0),
             P = b.attributes.position;
           for (let j = 0; j < P.count; j++) if (P.getY(j) < -3.5 && Math.abs(P.getX(j)) < 0.1) P.setY(j, -4.1);
-          g.add(b, [0xc23a5c, 0xf08a96], { two: true, sway: (t) => (1 - t) * 0.5 });
+          g.add(b, C.banner, { two: true, sway: (t) => (1 - t) * 0.5 });
           g.add(new T.CircleGeometry(0.3, 12), 0xffd98a, { p: [0, -1.2, 0.03], sway: 0.33 });
           for (let j = 0; j < 8; j++)
             g.add(new T.CircleGeometry(0.07, 3), 0xffd98a, {
@@ -896,7 +895,7 @@ export const Scenery = (Base) =>
   };
 
 // which way a landmark at rim angle a should look: k of the way from straight at the camera to straight at the plaza
-const southward = (a, k) => k * Math.atan2(-Math.sin(a), -Math.cos(a));
+export const southward = (a, k) => k * Math.atan2(-Math.sin(a), -Math.cos(a));
 
 /* ---------- gates: posts stand at x = +-2.35, whatever the style ---------- */
 function plaque(S, y, z, w = 1.3) {
@@ -990,15 +989,15 @@ function archGate(S, G, R) {
 }
 
 /* ---------- small things ---------- */
-function crate(S, x, y, z, s, ry = 0) {
+export function crate(S, x, y, z, s, ry = 0) {
   const g = new Kit();
   g.add(box(0.94, 0.94, 0.94), C.wood, { p: [0, 0.47, 0], tex: ['plank', 0.3] });
-  for (const a of [-1, 1]) for (const b of [-1, 1]) g.add(box(0.12, 1, 0.12), [0x7a5a8c, 0xb794bc], { p: [a * 0.45, 0.5, b * 0.45] });
-  for (const Y of [0.06, 0.94]) g.add(box(1.02, 0.12, 1.02), [0x7a5a8c, 0xb794bc], { p: [0, Y, 0] });
+  for (const a of [-1, 1]) for (const b of [-1, 1]) g.add(box(0.12, 1, 0.12), C.trim, { p: [a * 0.45, 0.5, b * 0.45] });
+  for (const Y of [0.06, 0.94]) g.add(box(1.02, 0.12, 1.02), C.trim, { p: [0, Y, 0] });
   g.add(box(0.3, 0.32, 0.04), C.gold, { p: [0, 0.52, 0.48] });
   S.put(g, place(x, y, z, ry, s));
 }
-function heap(S, R, x, y, z, s) {
+export function heap(S, R, x, y, z, s) {
   S.add(new T.ConeGeometry(s, s * 0.62, 11, 2), [0xc07f2c, 0xffd878], { p: [x, y + s * 0.3, z] });
   for (let i = 0; i < 16; i++) {
     const a = R(TAU),
@@ -1014,12 +1013,12 @@ function heap(S, R, x, y, z, s) {
       r: [i, i, 0],
     });
 }
-function roseWindow(S, G, m) {
+export function roseWindow(S, G, m) {
   const W = new Kit(),
     L = new Kit(),
     Y = 6.2,
     ring = (r, w, col, n) => W.add(new T.TorusGeometry(r, w, 5, n), col, { p: [0, Y, 0] }),
-    glass = [0xe8506f, 0xe89a30, 0x4a8fe0, 0x8a5ce0];
+    glass = C.glass;
   W.add(box(9.4, 1.4, 1.5), C.pale, { p: [0, 0.4, 0], tex: ['block', 2.4] })
     .add(box(9.8, 0.24, 1.8), C.gold, { p: [0, 1.2, 0] })
     .add(cyl(2.6, 0.7, 3, 8, true), [0x6f669c, 0xc9c0e4], { p: [0, -1.7, 0] });
@@ -1066,7 +1065,7 @@ function roseWindow(S, G, m) {
 }
 
 // a flat ring with its paint running round it
-function paving(r0, r1, n) {
+export function paving(r0, r1, n) {
   const g = new T.PlaneGeometry(1, 1, n, 1),
     P = g.attributes.position;
   for (let i = 0; i < P.count; i++) {

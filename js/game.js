@@ -1,5 +1,5 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
-import { T, glowMat, toon, TAU, clamp, lerp, damp, angDiff, rand, pick, ico } from './gfx.js';
+import { T, glowMat, toon, TAU, clamp, lerp, damp, angDiff, rand, pick, ico, setRamp } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero } from './hero.js';
 import { swordGeo } from './sword.js';
@@ -33,7 +33,7 @@ const fresh = () => ({
   mods: {},
   tier: 0,
   seed: 11,
-  pal: 'dawn',
+  pal: 'halcyon',
   omens: [],
   isle: '',
   kills: 0,
@@ -194,6 +194,8 @@ class Core {
         if (s[k] === undefined || (f[k] !== null && (s[k] === null || typeof s[k] !== typeof f[k] || Array.isArray(s[k]) !== Array.isArray(f[k]))))
           s[k] = f[k];
       if (!D.PALETTES[s.pal]) s.pal = f.pal;
+      // the first realm was once painted in two other skies
+      if ((s.first || s.realm === D.REALMS[0].id || s.realm === null) && ['dawn', 'noon'].includes(s.pal) && s.tier <= D.REALMS[0].to) s.pal = 'halcyon';
       if (!BOSSES[s.boss]) s.boss = f.boss;
       s.omens = s.omens.filter((o) => D.OMENS.some((q) => q.id === o));
       // so must a thing in the bag that nobody can read
@@ -296,6 +298,7 @@ class Core {
     this.sun.intensity = pal.light.sun;
     this.sunAt = pal.light.dir;
     this.post.grade(pal.grade);
+    setRamp(pal.ramp);
     document.body.dataset.pal = s.pal; // the title's ink turns pale at dusk
     this.seen = {};
     this.boss = null;

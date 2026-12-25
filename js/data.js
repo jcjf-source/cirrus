@@ -124,7 +124,36 @@ export const ELITE_NAMES = ['Mercy', 'Grace', 'Patience', 'Comfort', 'Clemency',
 // sky: zenith, horizon, and the band between. cloud: lit tops, shaded sides, the deep between them.
 // light: where the key light stands relative to the player, its strength, the strength of the sky fill.
 // orb: where the sun (or moon) hangs, and its size. grade: shadow tint and highlight tint of the whole picture.
+// style: which builder raises the islands (none is the old silk-and-lacquer one). ramp: its own light-to-shade steps.
 export const PALETTES = {
+  halcyon: {
+    style: 'halcyon',
+    sky: [0x222c36, 0xe6cf98, 0x66717c],
+    fog: 0x9c9a90,
+    sea: 0x46535f,
+    cloud: [0xf2e0b4, 0x77808a, 0x27323d],
+    grass: [0x46572c, 0x8b9850],
+    path: 0xcdb890,
+    leaf: [0xd9648c, 0xffc9d8],
+    rock: [0x3f2f25, 0x927a60],
+    crystal: 0xe0b050,
+    sun: 0xfff0d6,
+    hemi: [0xd8e0ee, 0xa09484],
+    light: { dir: [-19, 30, 10], sun: 2.45, sky: 1.15 },
+    orb: { dir: [0.36, 0.2, -0.91], size: 0.05 },
+    grade: { low: [0.2, 0.16, 0.16], high: [1.02, 1.0, 0.965], vig: [0.5, 0.49, 0.54], sat: 1.04 },
+    ramp: [
+      [0, 0.4, 0.41, 0.46],
+      [0.4, 0.42, 0.43, 0.48],
+      [0.47, 0.64, 0.6, 0.59],
+      [0.6, 0.72, 0.68, 0.65],
+      [0.68, 0.94, 0.92, 0.88],
+      [0.82, 0.97, 0.95, 0.92],
+      [0.9, 1, 1, 1],
+      [1.01, 1, 1, 1],
+    ],
+    shade: [0.07, 0.05, 0.05],
+  },
   dawn: {
     sky: [0x2f78dc, 0xffcfc6, 0x8fb4f4],
     fog: 0xe0d2f4,

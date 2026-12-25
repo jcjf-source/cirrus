@@ -225,7 +225,8 @@ export function cliff(L, { edge, ns, depth, seg, skip = 1, at = [0, 0, 0], scale
   return { on, shelves };
 }
 
-export function hangings(L, R, edge, onCliff, pal, busy = 1) {
+// foot: where the living rock begins, when there is masonry above it
+export function hangings(L, R, edge, onCliff, pal, busy = 1, foot = 0) {
   const g0 = new T.Color(pal.grass[0]),
     g1 = new T.Color(pal.grass[1]),
     bloom = new T.Color(pal.leaf[1]),
@@ -274,7 +275,7 @@ export function hangings(L, R, edge, onCliff, pal, busy = 1) {
     let b = a;
     for (let i = 0; i <= 5; i++) {
       const t = i / 5,
-        y = -0.55 - t * len,
+        y = foot - 0.55 - t * len,
         p = onCliff(b, y),
         out = 1 + (0.05 + 0.12 * Math.sin(t * 3.1)) / Math.hypot(p[0], p[2] || 1);
       pts.push([p[0] * out, y, p[2] * out, 0.17 * (1 - t * 0.85)]);
@@ -283,7 +284,7 @@ export function hangings(L, R, edge, onCliff, pal, busy = 1) {
     L.tube(pts, 4, bark, pale, PLAIN);
   }
   // crystal seams
-  for (let q = 0; q < 3 * busy; q++) {
+  for (let q = 0; q < (foot ? 0 : 3 * busy); q++) {
     const a = R() < 0.75 ? R(-1.3, 1.3) : R(TAU),
       y0 = -R(2.6, 6.5);
     for (let i = 0; i < 5; i++) {

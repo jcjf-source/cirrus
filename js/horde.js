@@ -70,8 +70,8 @@ function mats(kind) {
         .replace(
           '#include <beginnormal_vertex>',
           `vec3 objectNormal=normal, hp=position; horde(hp,objectNormal);
-          vColor.rgb*=mix(vec3(.5,.36,.62),vec3(1.),smoothstep(${kind === 'fledge' ? '-.25,.1' : '-.05,.85'},position.y));
-          vColor.rgb*=mix(vec3(.93,.86,.92),vec3(1.06,1.03,.96),iC.w); vH=vec3(max(0.,iC.x),max(0.,-iC.x),step(6.5,aB.x));`,
+          vColor.rgb*=mix(vec3(.62,.52,.44),vec3(1.),smoothstep(${kind === 'fledge' ? '-.25,.1' : '-.05,.85'},position.y));
+          vColor.rgb*=mix(vec3(.94,.9,.85),vec3(1.05,1.02,.97),iC.w); vH=vec3(max(0.,iC.x),max(0.,-iC.x),step(6.5,aB.x));`,
         )
         .replace('#include <begin_vertex>', 'vec3 transformed=hp;');
     s.fragmentShader =
@@ -84,11 +84,11 @@ function mats(kind) {
       );
   };
   m.customProgramCacheKey = () => 'horde' + kind;
-  const o = outlineMat(0x7a3d22, 0.026);
+  const o = outlineMat(0x2a1a10, 0.018);
   o.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\n' + pose(kind))
-      .replace('#include <begin_vertex>', 'vec3 hn=normal, transformed=position; horde(transformed,hn); transformed+=normalize(hn)*.026;');
+      .replace('#include <begin_vertex>', 'vec3 hn=normal, transformed=position; horde(transformed,hn); transformed+=normalize(hn)*.018;');
   };
   o.customProgramCacheKey = () => 'hordeline' + kind;
   return [m, o];
