@@ -8,7 +8,7 @@ import { Halcyon, folly } from './halcyon.js';
 import { galleon } from './galleon.js';
 
 /* ---------- layout ---------- */
-export function layout(seed, first) {
+export function layout(seed, first, turn = 0) {
   const R = rng(seed),
     P = [{ x: 0, z: 0, r: 8.5, kind: 'dock', a: 0 }],
     B = [];
@@ -46,6 +46,14 @@ export function layout(seed, first) {
     P.push({ x: best.x, z: best.z, r: best.r, kind: 'vault', a: best.a });
     B.push({ a: best.i, b: P.length - 1, w: 1.5 });
   }
+  // the whole chain swings round the dock; what faces the camera on each island goes on facing it
+  if (turn)
+    for (const p of P) {
+      const { x, z } = p;
+      p.x = x * Math.cos(turn) - z * Math.sin(turn);
+      p.z = x * Math.sin(turn) + z * Math.cos(turn);
+      p.a += turn;
+    }
   return { P, B, seed, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
 }
 
@@ -222,7 +230,7 @@ class Ground {
 
   /* ---------- sky ---------- */
   sky() {
-    this.fog = new T.Fog(this.pal.fog, 48, 215);
+    this.fog = new T.Fog(this.pal.fog, 48, this.pal.style ? 215.5 : 215); // the half: see cloudShade
     this.g.add(skyDome(this.pal, this.time));
   }
   clouds() {
@@ -368,9 +376,9 @@ class Ground {
   air() {
     const R = this.R,
       pal = this.pal,
-      N = this.rich ? 150 : 70,
+      N = this.rich ? (pal.style ? 230 : 150) : 70,
       g = new T.InstancedBufferGeometry(),
-      q = new T.PlaneGeometry(0.17, 0.11);
+      q = pal.style ? new T.PlaneGeometry(0.1, 0.07) : new T.PlaneGeometry(0.17, 0.11);
     g.index = q.index;
     g.setAttribute('position', q.attributes.position);
     const sd = new Float32Array(N * 4);
@@ -511,7 +519,15 @@ class Ground {
         const a = R(TAU),
           d = R(0.45, 0.8) * s,
           h = s * R(0.13, 0.24);
-        S.add(ico(1, 1), pal.leaf, { p: [x + Math.sin(a) * d, y + h * 0.7, z + Math.cos(a) * d], s: [h, h * 0.85, h] });
+        // a tree this far away is a handful of tufts
+        for (let f = 0; f < (pal.style ? 7 : 1); f++) {
+          const w = pal.style ? h * R(0.34, 0.56) : h,
+            u = pal.style ? h * 0.75 : 0;
+          S.add(ico(1, 1), pal.style ? [0xb9778a, 0xf6cdd2] : pal.leaf, {
+            p: [x + Math.sin(a) * d + (u && R(-u, u)), y + h * 0.7 + (u && R(0, u)), z + Math.cos(a) * d + (u && R(-u, u))],
+            s: [w, w * 0.8, w],
+          });
+        }
       }
       if (tall) {
         const q = new Geo();

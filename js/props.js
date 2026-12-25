@@ -351,31 +351,36 @@ export function propMat() {
   if (mat) return mat;
   mat = toon({ map: paint() });
   mat.onBeforeCompile = (s) => {
-    s.uniforms.w = wind;
-    s.uniforms.hp = hero;
-    s.vertexShader =
-      'attribute float sway; uniform float w; uniform vec3 hp; varying vec3 vHp; varying float vTall;\n' +
-      s.vertexShader
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-        if(sway>0.){ vec3 o=(modelMatrix*vec4(position,1.)).xyz; float a=o.x*.5+o.z*.35; transformed.x+=(sin(w*1.7+a)+.4*sin(w*4.1+a*3.+o.y*2.))*.28*sway; transformed.z+=cos(w*1.3+a+o.y)*.2*sway; }`,
-        )
-        .replace(
-          '#include <fog_vertex>',
-          `#include <fog_vertex>
-        vHp=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz; vTall=smoothstep(.55,1.15,(modelMatrix*vec4(transformed,1.)).y);`,
-        );
-    s.fragmentShader =
-      'varying vec3 vHp; varying float vTall;\n' +
-      s.fragmentShader.replace(
-        '#include <clipping_planes_fragment>',
-        `#include <clipping_planes_fragment>
-      if(vTall>0.&&vViewPosition.z<-vHp.z-.9){ float k=smoothstep(2.2,1.3,length((vHp.xy/vHp.z-vViewPosition.xy/vViewPosition.z)*vHp.z))*vTall*.88; if(k>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }`,
-      ).replace('#include <opaque_fragment>', GLEAM + '\n#include <opaque_fragment>');
+    seeThrough(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', GLEAM + '\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'prop';
   return mat;
+}
+// the wind in it, and the hole in it where the hero stands behind
+export function seeThrough(s) {
+  s.uniforms.w = wind;
+  s.uniforms.hp = hero;
+  s.vertexShader =
+    'attribute float sway; uniform float w; uniform vec3 hp; varying vec3 vHp; varying float vTall;\n' +
+    s.vertexShader
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+      if(sway>0.){ vec3 o=(modelMatrix*vec4(position,1.)).xyz; float a=o.x*.5+o.z*.35; transformed.x+=(sin(w*1.7+a)+.4*sin(w*4.1+a*3.+o.y*2.))*.28*sway; transformed.z+=cos(w*1.3+a+o.y)*.2*sway; }`,
+      )
+      .replace(
+        '#include <fog_vertex>',
+        `#include <fog_vertex>
+      vHp=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz; vTall=smoothstep(.55,1.15,(modelMatrix*vec4(transformed,1.)).y);`,
+      );
+  s.fragmentShader =
+    'varying vec3 vHp; varying float vTall;\n' +
+    s.fragmentShader.replace(
+      '#include <clipping_planes_fragment>',
+      `#include <clipping_planes_fragment>
+    if(vTall>0.&&vViewPosition.z<-vHp.z-.9){ float k=smoothstep(2.2,1.3,length((vHp.xy/vHp.z-vViewPosition.xy/vViewPosition.z)*vHp.z))*vTall*.88; if(k>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }`,
+    );
 }
 /* ---------- the builder ---------- */
 // Sculptures carry the lavender they were first painted with. While a tone is set, (colour) => void repaints whatever is put.
@@ -1028,7 +1033,7 @@ export function blossom(K, R, x, z, leaf, s) {
 export function elder(K, G, R, x, z, ry, s, leaf) {
   const m = place(x, 0, z, ry, s);
   K.put(model('elder'), m);
-  canopy(K, R, TREES.elder.crown, m, leaf, { flakes: 16, sway: 0.16 });
+  if (leaf) canopy(K, R, TREES.elder.crown, m, leaf, { flakes: 16, sway: 0.16 });
   const g = new Kit(),
     L = new Kit();
   g.add(sph(0.24, 8), 0xffb765, { p: [0.1, 1.05, 0.42], s: [0.8, 1.4, 0.5] });
