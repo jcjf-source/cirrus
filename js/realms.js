@@ -99,7 +99,7 @@ export const OMENS = [
   { id: 'tough', name: 'Thick Gilding', text: 'Enemies have 35% more life', loot: 1.3 },
   { id: 'elite', name: 'Procession', text: 'Every pack is led by a champion', loot: 1.5 },
   { id: 'glare', name: 'Glare', text: 'Enemies hit 25% harder', loot: 1.4 },
-  { id: 'mend', name: 'Long Candles', text: 'All but the Kindly Light mend 2% of their life every second', loot: 1.3 },
+  { id: 'mend', name: 'Long Candles', text: 'All but the island’s ruler mend 2% of their life every second', loot: 1.3 },
   { id: 'splinter', name: 'Shrapnel Saints', text: 'The slain throw sparks where they fall', loot: 1.35 },
   { id: 'verse', name: 'Second Verse', text: 'One in four of the slain rises again at half life', loot: 1.35 },
   { id: 'ash', name: 'Falling Candles', text: 'Now and then, light falls where you stand', loot: 1.4 },

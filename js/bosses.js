@@ -31,7 +31,7 @@ export const BOSSES = {
   lamp: {
     name: 'Ignace, the Lamplighter',
     title: 'the Lamplighter',
-    lines: ['The Lamplighter', 'One flame for every soul that was saved. It has counted them. It has counted you.'],
+    lines: ['The Lamplighter', 'It has counted every flame twice. There is one more lamp than there are flames.'],
     guise: ['Tending', 'Open', 'Guttering'],
     hp: 4900,
     model: lampModel,
@@ -44,7 +44,7 @@ export const BOSSES = {
   dragon: {
     name: 'Haemuri, the Almost Dragon',
     title: 'the Almost Dragon',
-    lines: ['The Almost Dragon', 'A thousand years of patience, and then it saw how easily the sun would fit.'],
+    lines: ['The Almost Dragon', 'A thousand years of patience, and then he saw how easily the sun would fit.'],
     guise: ['Serpent', 'Almost'],
     hp: 4400,
     model: dragonModel,
