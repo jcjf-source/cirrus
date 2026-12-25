@@ -278,7 +278,7 @@ export function propMat() {
         .replace(
           '#include <fog_vertex>',
           `#include <fog_vertex>
-        vHp=(viewMatrix*vec4(hp.x,1.05,hp.z,1.)).xyz; vTall=smoothstep(.55,1.15,(modelMatrix*vec4(transformed,1.)).y);`,
+        vHp=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz; vTall=smoothstep(.55,1.15,(modelMatrix*vec4(transformed,1.)).y);`,
         );
     s.fragmentShader =
       'varying vec3 vHp; varying float vTall;\n' +
