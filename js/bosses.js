@@ -39,4 +39,9 @@ import { choir } from './boss_choir.js';
 export const BOSSES = {
   aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light', model: bossModel },
   choir,
+import { duel } from './boss_duel.js';
+
+export const BOSSES = {
+  aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light', model: bossModel },
+  duel,
 };
