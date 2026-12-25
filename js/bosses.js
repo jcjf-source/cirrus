@@ -1,10 +1,23 @@
 // Everyone who rules an island. A boss with no start, think or die of its own uses the saint's, in bossfight.js.
 //   name, title   for the bar and the voyage chart
-//   hp, spd, r, dmg, xp   replace the values of D.FOES.boss where given
+//   hp, spd, r, dmg, xp   replace the values of D.FOES.boss where given; zoom draws the camera back for the big ones
 //   model({ M, body, add, lit })   builds the body (see bossmodel.js)
 //   start(g, B), think(g, e, dt, d, ang, go), die(g, e)   the fight. g is the game
 import { bossModel } from './bossmodel.js';
+import { stagModel, stagStart, stagThink, stagDie } from './boss_stag.js';
 
 export const BOSSES = {
   aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light', model: bossModel },
+  stag: {
+    name: 'Florimond, the Well Fed',
+    title: 'the Well Fed',
+    r: 2.3,
+    spd: 3.2,
+    zoom: 1.12,
+    hp: 4400,
+    model: stagModel,
+    start: stagStart,
+    think: stagThink,
+    die: stagDie,
+  },
 };

@@ -214,6 +214,7 @@ export const Combat = (Base) =>
     }
     slay(e, over = 0) {
       e.dead = true;
+      if (e.snap) return e.snap(e); // a thing in a boss fight, not a creature
       this.cancel(e);
       if (e.beam) {
         e.beam.removeFromParent();
