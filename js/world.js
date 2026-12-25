@@ -431,6 +431,8 @@ class Ground {
     this.falls = [];
     for (const [x, y, z, s] of spots) {
       if (put.length > 10) break;
+      // nothing drifts between the opening view and the dock
+      if (y > -10 && z > ahead.z - 6 && z < ahead.z + 60 && Math.abs(x - ahead.x) < 45) continue;
       if (this.lay.P.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s + 11) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < 20)) continue;
       const i = put.push([x, z]),
         ns = i * 9.1,

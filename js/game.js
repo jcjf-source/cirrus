@@ -99,6 +99,7 @@ class Core {
     this.boltB = new T.InstancedMesh(bg, new T.MeshBasicMaterial({ color: 0xfff2dc }), 220);
     for (const b of [this.boltA, this.boltB]) {
       b.frustumCulled = false;
+      b.count = 0;
       this.scene.add(b);
     }
     const ar = new T.Shape();
@@ -703,17 +704,19 @@ class Core {
     const c = this.cam,
       asp = c.aspect;
     if (this.mode === 'title') {
-      const t = this.time * 0.045,
-        s = this.world.shipAt;
+      // the gladiator near, the airship whole behind him; tall screens look up to leave the logo its sky
+      const t = this.time * 0.3,
+        s = this.world.shipAt,
+        x = s[0] - 13.7,
+        z = s[2] - 1.5,
+        tall = clamp((1.2 - asp) / 0.6, 0, 1);
       this.settle ??= matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
-      const tall = asp < 0.9,
-        q = this.settle * Math.exp(-this.time * 0.85),
-        R = (tall ? 25 : 19) + q * 9;
-      c.fov = tall ? 50 : 40;
+      const q = this.settle * Math.exp(-this.time * 0.85);
+      c.fov = clamp((Math.atan((0.36 + (1 - tall) * 0.1) / asp) * 360) / Math.PI, 44, 76);
       c.updateProjectionMatrix();
-      c.position.set(s[0] - 6 + Math.sin(-0.62 + Math.sin(t) * 0.22) * R, 3.6, s[2] + Math.cos(-0.62 + Math.sin(t) * 0.22) * R);
+      c.position.set(x + Math.sin(t) * 0.9 - q * 3, 1.9 + Math.sin(t * 0.7) * 0.15 + q * 2, z + 18.5 + q * 5);
+      c.lookAt(x + lerp(8, 12.4, tall), lerp(5, 7.7, tall) + q * 6, z);
       this.sun.position.set(s[0] - 4 + this.sunAt[0], this.sunAt[1], s[2] + this.sunAt[2]);
-      c.lookAt(s[0] - 4.2, (tall ? 5.6 : 4.6) + q * 9, s[2] - 1);
       this.sun.target.position.set(s[0] - 4, 0, s[2]);
     } else {
       const port = clamp(1.2 - asp, 0, 0.7),

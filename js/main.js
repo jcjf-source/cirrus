@@ -15,10 +15,12 @@ game.stats();
 game.build();
 game.warm();
 document.body.classList.add('up');
-game.hero.face = 0.9;
 {
-  const s = game.world.shipAt;
-  game.hero.root.position.set(s[0] - 5.4, 0.1, s[2] + 2.6);
+  // the title pose: at the edge of the lawn, looking at the ship, clear of any crates
+  const at = [5, 6.8];
+  for (let k = 0; k < 8 && game.world.solids.some((s) => Math.hypot(s.x - at[0], s.z - at[1]) < s.r + 0.9); k++) at[0] -= 0.4;
+  game.hero.face = 1.5;
+  game.hero.root.position.set(at[0], 0.1, at[1]);
 }
 const saved = game.s.kills > 0;
 $('#load').hidden = true;
