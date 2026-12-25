@@ -35,7 +35,7 @@ let last = performance.now(),
       game.resize();
       await game.prime(true);
       lost = false;
-      game.paused = was;
+      game.paused = was && (ui.covered || game.leaving); // a voyage may have ended meanwhile
       last = performance.now();
       veil(false);
     } catch {

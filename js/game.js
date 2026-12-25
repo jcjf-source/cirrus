@@ -162,6 +162,16 @@ class Core {
       if (!D.PALETTES[s.pal]) s.pal = f.pal;
       if (!BOSSES[s.boss]) s.boss = f.boss;
       s.omens = s.omens.filter((o) => D.OMENS.some((q) => q.id === o));
+      // so must a thing in the bag that nobody can read
+      const ok = (it) => {
+        try {
+          return D.itemLines(it) && !!D.baseName(it);
+        } catch {
+          return false;
+        }
+      };
+      s.bag = s.bag.filter(ok);
+      for (const k in s.gear) if (s.gear[k] && !ok(s.gear[k])) s.gear[k] = f.gear[k];
       return s;
     } catch {
       return null;
