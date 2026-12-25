@@ -31,9 +31,12 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/game.js` | Combat, enemy behaviour, the boss, loot, travel, saving |
 | `js/world.js` | Island generation, props, the airship, where you can walk |
 | `js/models.js` | The gladiator, swords, animation poses, enemy models |
-| `js/fx.js` | Particles, attack warnings, slashes |
+| `js/fx.js` | Particles, sparks, shattering, attack warnings, slashes |
+| `js/post.js` | Bloom, colour grade, shockwaves |
 | `js/ui.js` | HUD, menus, input |
-| `js/audio.js` | Synthesised sound and music |
+| `js/audio.js` | Synthesised sound, and music that follows the fight |
 | `js/gfx.js` | Shared rendering helpers |
+
+The game lowers its resolution, then its effects, when a device struggles. Menu, Picture sets this by hand.
 
 Progress is saved in the browser's local storage.

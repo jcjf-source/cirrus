@@ -240,7 +240,7 @@ export class Game {
   }
   updateFoes(dt) {
     const p = this.p, w = this.world; for (const e of [...this.foes]) {
-      if (e.dead) continue; const dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz) || .01, vis = d < 40 || e.kind === 'boss'; e.m.root.visible = vis; if (!vis) continue;
+      if (e.dead) continue; const dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz) || .01, vis = d < (this.in.touch ? 26 : 34) || e.kind === 'boss'; e.m.root.visible = vis; if (!vis) continue;
       e.flash = Math.max(0, e.flash - dt * 7); e.m.mat.userData.u.uFlash.value = e.flash * .75; e.vuln -= dt; if (e.bleed > 0) { const q = Math.floor(e.bleed * 2); e.bleed -= dt; if (Math.floor(e.bleed * 2) < q) { this.hit(e, .375, { dot: 1 }); if (e.dead) continue; } }
       if (e.born > 0) { e.born -= dt; e.m.root.scale.setScalar(clamp(1 - e.born * 2, .05, 1) * (e.elite ? 1.32 : 1)); }
       e.vx = damp(e.vx, 0, 8, dt); e.vz = damp(e.vz, 0, 8, dt); e.x += e.vx * dt; e.z += e.vz * dt; let mv = 0, turn = 7; const ang = Math.atan2(dx, dz), sp = e.d.spd * e.sp, go = (a, v) => { e.x += Math.sin(a) * v * dt; e.z += Math.cos(a) * v * dt; mv = Math.min(1, v / e.d.spd); }; e.t -= dt; e.cd -= dt * e.sp;
