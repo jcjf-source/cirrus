@@ -155,7 +155,7 @@ export const Loot = (Base) =>
       this.s.shards -= c;
       it.temper = (it.temper || 0) + 1;
       this.stats();
-      sfx('crit');
+      sfx('forge');
       this.save();
       return true;
     }

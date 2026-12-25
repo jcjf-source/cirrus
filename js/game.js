@@ -409,7 +409,7 @@ class Core {
     this.slow = 1;
     this.bullet = 0;
     this.refreshSword();
-    setMood(0);
+    setMood(0, { pal: this.s.pal });
     this.save();
     const w = this.world.shipAt,
       x0 = w[0] - 1.1,
