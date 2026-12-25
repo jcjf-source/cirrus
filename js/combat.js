@@ -7,7 +7,7 @@ import { sfx, setMood, step } from './audio.js';
 import * as D from './data.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
-const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, hart: 1.35, boss: 1.6 };
+const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, sentinel: 1.5, solarius: 1.5, boss: 1.6 };
 const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No railing'];
 
 export const Combat = (Base) =>
@@ -1091,7 +1091,7 @@ export const Combat = (Base) =>
           const v = 13.5 * (1 - f * 0.55);
           p.x += Math.sin(a.a) * v * dt;
           p.z += Math.cos(a.a) * v * dt;
-          h.tumble = f * TAU;
+          h.tumble = lerp(f, f * f * (3 - 2 * f), 0.7) * TAU; // tucks in, and unfolds again
           if (Math.random() < 0.6) this.fx.mote(p.x, rand(0.2, 1), p.z, { c: INK, s: 0.8, l: 0.35, k: PUFF });
         } else if (a.id === 'leap') {
           mv = 0;

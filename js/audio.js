@@ -137,6 +137,12 @@ const FX = {
     s('shat2', 0.62, { rate: 0.88 * jit(), far: true, p: 3 });
     chime(-23, 0.12);
   },
+  shatter_weaver: () => s('shat1', 0.7, { rate: 0.94 * jit(), p: 2 }),
+  shatter_sentinel: () => s('shat3', 0.85, { rate: 0.86 * jit(), far: true, p: 3 }),
+  shatter_solarius: () => {
+    s('shat3', 0.85, { rate: 0.95 * jit(), far: true, p: 3 });
+    chime(-12, 0.14, 0.05);
+  },
   shatter_elite: () => {
     s('shat3', 0.95, { rate: 0.8 * jit(), far: true, p: 5 });
     s('shat1', 0.5, { t: 0.09, rate: 0.9 });
@@ -288,6 +294,15 @@ const FX = {
 for (const k of ['wisp', 'choir', 'votary', 'hart', 'candle']) {
   FX['warn_' + k] = (a) => s('warn_' + k, { wisp: 0.6, choir: 0.6, votary: 0.7, hart: 0.75, candle: 0.55 }[k], { rate: tell(a), p: 4 });
   FX['alert_' + k] = () => s('voice_' + k, k === 'hart' ? 0.13 : 0.2, { rate: jit(0.08), far: true, p: 2 });
+}
+// the tall ones borrow a voice, and speak lower
+for (const [k, like, v, r] of [
+  ['weaver', 'choir', 0.55, 0.8],
+  ['sentinel', 'hart', 0.75, 0.72],
+  ['solarius', 'votary', 0.8, 0.78],
+]) {
+  FX['warn_' + k] = (a) => s('warn_' + like, v, { rate: tell(a), p: 4 });
+  FX['alert_' + k] = () => s('voice_' + like, 0.2, { rate: r * jit(0.05), far: true, p: 2 });
 }
 // tells are baked to strike at one second, so the wind-up time in seconds sets the speed. 1 is also the default
 const tell = (a) => 1 / Math.max(0.4, Math.min(1.6, a));

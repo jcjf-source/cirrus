@@ -45,12 +45,16 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
 | `js/campaign.js` | Realm targets, where the airship can go, charting stars |
 | `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the cape, the swords. He is never seen: every helm is shut and no look shows skin. Each worn piece has three looks (plain pit iron, the engraved Duskborn champion, the eclipse sovereign); `heroLook` in `js/items.js` picks one from the item |
-| `js/filigree.js` | The scrollwork, grooves and glowing cracks engraved in his armour, drawn into one texture |
+| `js/filigree.js` | The scrollwork, grooves and glowing cracks engraved in armour, his and theirs, and the mended cracks in the Dawnhart, drawn into two textures |
 | `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
 | `js/halcyon.js` | The first realm, the Halcyon Terraces: marble floors, balustrades, gates, fires, fountains, side gardens |
 | `js/cherry.js` | Its cherry trees: painted sprigs of blossom hung on sculpted boughs; the leaves of its hedges, cypresses and beds |
 | `js/props.js`, `js/galleon.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
-| `js/foes.js`, `js/foeparts.js`, `js/beasts.js`, `js/bossmodel.js` | The creatures of light and their leader |
+| `js/foes.js`, `js/bossmodel.js` | The creatures of light, how they shatter, and their leader |
+| `js/host.js`, `js/hostrig.js`, `js/limbs.js` | Those with hands (Choirling, Gilded Votary, Candlemother, Weeping Sentinel, Halo Weaver, Solarius Champion): one skeleton and one way of moving; springs, feet that stay where they are put, and arms that reach are shared with the gladiator |
+| `js/wisp.js`, `js/swarm.js`, `js/hart.js` | The Lumen Wisp and how a crowd of them is drawn; the Dawnhart |
+| `js/bolts.js` | What the foes throw |
+| `js/thrift.js` | Gives large scenery plainer figures to cast its shadows |
 | `js/fx.js`, `js/fxkit.js` | Particles, stone, shattering, attack warnings; the shared effect shaders and their batches |
 | `js/fxskills.js` | How each skill, blow and reward looks |
 | `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves |
@@ -66,7 +70,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `art/ui/` | Skill icons, rarity frames, the boss bar and the sun round the level, cut from `concept-art/ui/` by `tools/uikit.py` (needs Python with Pillow) |
 | `js/gfx.js` | Shared rendering helpers and the one physically based material: stone grain, gold and iron, soft shadows, the sky metal mirrors |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
-| `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs` and `sculpt.mjs` are shared by the others |
+| `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs`, `sculpt.mjs`, `armour.mjs` and `many.mjs` are shared by the others. `hero.mjs` and `host.mjs` hold many pieces: name some after the command to remake only those |
 
 After adding or removing a file in `js/`, run `node tools/preload.mjs`: it lists every module in `index.html`, so they load side by side.
 

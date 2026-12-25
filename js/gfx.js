@@ -432,7 +432,7 @@ export function charMat(rim = 0xffffff, strength = 0.5, armour = null) {
       'uniform float uFlash; uniform vec3 uFlashC; uniform vec3 uRim;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `${armour ? 'float seen=(1.-cut.g)*smoothstep(0.,.0008,vColor.r+vColor.g+vColor.b); outgoingLight=outgoingLight*seen+uVein*cut.b;' : '{ vec3 pc=diffuseColor.rgb; float pl=dot(pc,vec3(.3,.59,.11)); outgoingLight+=pc*.16*smoothstep(.35,.7,pl)*smoothstep(.45,.2,(pc.r-pc.b)/max(pc.r,.001)); } // porcelain lets a little light through'}
+        `${armour ? 'float seen=(1.-cut.g)*smoothstep(0.,.0008,vColor.r+vColor.g+vColor.b); outgoingLight=outgoingLight*seen+uVein*cut.b; { vec3 pc=diffuseColor.rgb; outgoingLight+=pc*.16*smoothstep(.35,.7,dot(pc,vec3(.3,.59,.11)))*(1.-metalnessFactor)*(1.-plate); }' : '{ vec3 pc=diffuseColor.rgb; float pl=dot(pc,vec3(.3,.59,.11)); outgoingLight+=pc*.16*smoothstep(.35,.7,pl)*smoothstep(.45,.2,(pc.r-pc.b)/max(pc.r,.001)); } // porcelain lets a little light through'}
        { float rm=1.-saturate(dot(normal,normalize(vViewPosition))); outgoingLight+=uRim*${armour ? 'seen*' : ''}rm*rm*rm*(.5+.5*smoothstep(-.35,.45,normal.y)); }
        outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`,
       );
@@ -465,6 +465,19 @@ export const glowMat = (k = GLOW) => {
         Object.defineProperty(this, 'customDepthMaterial', { value, writable: true, configurable: true });
       },
     });
+}
+// Layer 1 is for the sun alone: plain figures that cast the shadows of finer ones and are never seen themselves.
+export const CASTER = 1;
+export function castApart(scene, sun) {
+  let cam;
+  const sh = sun.shadow,
+    was = sh.updateMatrices;
+  scene.onBeforeRender = (r, s, c) => (cam = c).layers.disable(CASTER);
+  // three.js has listed what it will draw by the time it asks for this, and asks the camera again who casts
+  sh.updateMatrices = function (l, ...o) {
+    cam?.layers.enable(CASTER);
+    was.call(this, l, ...o);
+  };
 }
 export function part(geo, mat) {
   const m = new T.Mesh(geo, mat);

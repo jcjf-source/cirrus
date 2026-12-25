@@ -4,8 +4,7 @@ import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 
-const O = new T.Object3D(),
-  SPACE = { wisp: 1.4, choir: 1.9 }; // these like room between them
+const SPACE = { wisp: 1.4, choir: 1.9, weaver: 1.9 }; // these like room between them
 
 export const Ai = (Base) =>
   class extends Base {
@@ -15,7 +14,6 @@ export const Ai = (Base) =>
     }
     updateBolts(dt) {
       const p = this.p;
-      let i = 0;
       for (const b of this.bolts) {
         b.l -= dt;
         if (b.curl) {
@@ -40,23 +38,9 @@ export const Ai = (Base) =>
           this.scar(b.prey, b.dmg);
           b.l = 0;
         }
-        if (b.l > 0) {
-          O.position.set(b.x, y, b.z);
-          O.rotation.set(0, 0, 0);
-          O.scale.setScalar(b.r * (1.15 + Math.sin(this.time * 20 + i) * 0.1));
-          O.updateMatrix();
-          this.boltA.setMatrixAt(i, O.matrix);
-          O.position.y += b.r * 0.55;
-          O.position.z += b.r * 0.45;
-          O.scale.setScalar(b.r * 0.6);
-          O.updateMatrix();
-          this.boltB.setMatrixAt(i, O.matrix);
-          i++;
-        }
       }
       this.bolts = this.bolts.filter((b) => b.l > 0);
-      this.boltA.count = this.boltB.count = i;
-      this.boltA.instanceMatrix.needsUpdate = this.boltB.instanceMatrix.needsUpdate = true;
+      this.shots.draw(this.bolts, 1, this.time);
     }
     /* ---------- the crowd as a whole ---------- */
     // Turns are taken: each kind of attack has a few tokens, held from the wind-up to the end of the blow.
@@ -91,7 +75,7 @@ export const Ai = (Base) =>
         e.rank = null;
         if (e.kind === 'votary' && !e.elite && !e.prey && !(e.stun > 0)) k.spears.push(e);
         else if (e.kind === 'choir') k.choir.push(e);
-        else if (e.kind === 'votary') ring.push(e);
+        else if (e.kind === 'votary' || e.kind === 'sentinel' || e.kind === 'solarius') ring.push(e);
       }
       for (const [id, k] of packs) {
         k.x /= k.all.length;
@@ -141,6 +125,7 @@ export const Ai = (Base) =>
             if (e.dead || e.stun > 0 || e.st !== 'chase') return;
             e.job = 'melee';
             e.thrust = true;
+            e.m.move = 'thrust';
             e.face = e.pa + Math.PI;
             this.wind(e, 0.82, 'cone', { r: 4.7, half: 0.3, yaw: e.face });
           }),
@@ -596,6 +581,7 @@ export const Ai = (Base) =>
           const strike = () => {
             e.face = ang;
             e.thrust = false;
+            e.m.move = 'blow';
             this.wind(e, 0.74, 'cone', { r: 3.7 * S, half: 0.62, yaw: ang });
           };
           e.set = false;
@@ -645,6 +631,46 @@ export const Ai = (Base) =>
           this.land(e, e.thrust ? 0.65 : 0.8);
           e.cd = rand(0.8, 1.5);
         }
+      } else if (e.kind === 'sentinel' || e.kind === 'solarius') {
+        this.heavy(e, dt, d, ang, go, sp, S);
+      } else if (e.kind === 'weaver') {
+        if (e.st === 'chase') {
+          const side = (Math.PI / 2) * (e.ph > 4.5 ? 1 : -1);
+          if (d > 9) go(ang, sp);
+          else if (d < 5.4) go(ang + Math.PI + side * 0.3, sp);
+          else go(ang + side, sp * 0.4);
+          if (e.cd <= 0 && d < 11.5 && this.may(e, 'shot', 0.4)) {
+            e.m.move = e.m.move === 'blow' ? 'halo' : 'blow';
+            this.wind(e, e.m.move === 'halo' ? 1 : 0.8);
+            if (e.m.move === 'halo') {
+              // rings of light on the ground, one where you are and the rest where you would run
+              const a = Math.atan2(p.vx, p.vz) || ang;
+              for (let i = 0; i < (e.elite ? 4 : 3); i++) {
+                const r = i ? 2.5 : 0,
+                  b = a + (i - 1) * 2.1,
+                  x = p.x + Math.sin(b) * r,
+                  z = p.z + Math.cos(b) * r,
+                  t = e.w0 + i * 0.16;
+                this.fx.decal('circle', x, z, { r: 1.5, dur: t });
+                this.after(t, () => {
+                  if (e.dead || e.stun > 0 || e.fear > 0) return;
+                  this.fx.beam(x, z, 0.9, 0xffb868, 0.3);
+                  this.fx.burst(x, 0.4, z, 7, [DANGER, 0xffe0a0], 5);
+                  this.blow(null, (q, w) => Math.hypot(q - x, w - z) < 1.6, e.dmg * 1.25);
+                });
+              }
+            }
+          }
+        } else if (e.w <= 0) {
+          if (e.m.move === 'blow') {
+            // one from each hand; they swing out wide and meet where you stand
+            for (const k of e.elite ? [-1.1, -0.75, -0.4, 0.4, 0.75, 1.1] : [-0.95, -0.45, 0.45, 0.95])
+              this.shoot(e.x, e.z, ang + k, 6.4, e.dmg, 0.3, { curl: (2 * k * 6.4) / Math.max(4, d), l: 3.4 });
+            sfx('bolt');
+          }
+          this.land(e, 0.6);
+          e.cd = rand(2.4, 3.3);
+        } else e.face += angDiff(e.face, ang) * dt * 6;
       } else if (e.kind === 'hart') {
         if (e.st === 'chase') {
           if (d > 8.5) go(ang, sp);
@@ -737,6 +763,118 @@ export const Ai = (Base) =>
           this.land(e, 0.6);
           e.cd = 4.2;
         }
+      }
+    }
+    // The Sentinel and the Champion: slow, and worth getting out of the way of.
+    heavy(e, dt, d, ang, go, sp, S) {
+      const p = this.p,
+        sol = e.kind === 'solarius',
+        // a blow that lands on a spot rather than sweeping round
+        slam = (t) => {
+          const o = sol ? 2.7 : 2.9;
+          e.face = ang;
+          e.m.move = 'slam';
+          this.wind(e, t);
+          e.sx = e.x + Math.sin(ang) * o * S;
+          e.sz = e.z + Math.cos(ang) * o * S;
+          e.tele = this.fx.decal('circle', e.sx, e.sz, { r: (sol ? 2.3 : 2.8) * S, dur: e.w });
+        },
+        sweep = (t) => {
+          e.face = ang;
+          e.m.move = 'blow';
+          this.wind(e, t, 'cone', { r: (sol ? 4.4 : 4.8) * S, half: 0.85, yaw: ang });
+        };
+      if (e.st === 'chase') {
+        const near = 3.3 * S;
+        if (e.cd <= 0 && sol && d > 5 && d < 11 && (e.turns || 0) % 2 === 0 && this.may(e, 'rush', 0.5)) {
+          e.turns = (e.turns || 0) + 1;
+          e.face = ang;
+          e.m.move = 'charge';
+          this.wind(e, 0.95, 'line', { len: 9.5, w: 1.7 * S, yaw: ang });
+        } else if (e.cd <= 0 && d < near && this.may(e, 'melee')) {
+          const n = (e.turns = (e.turns || 0) + 1);
+          e.combo = sol ? 1 : 0;
+          if (sol || n % 2) sweep(sol ? 0.82 : 1.05);
+          else slam(1.15);
+        } else {
+          // closes in when it is his turn, and circles at a distance when it is not
+          const turn = e.cd <= 0 && this.tok.melee > 0,
+            R = turn ? 2.4 * S : 4.6,
+            a = turn ? e.pa : (e.slot ?? e.pa),
+            X = p.x + Math.sin(a) * R - e.x,
+            Z = p.z + Math.cos(a) * R - e.z,
+            q = Math.hypot(X, Z);
+          if (q > 0.3) {
+            let g = Math.atan2(X, Z);
+            if (d < 3.6 && Math.abs(angDiff(g, ang)) < 0.9) g = ang + (angDiff(ang, g) > 0 ? 1.2 : -1.2);
+            go(g, sp * Math.min(1, 0.35 + q * 0.4) * (d > 7 ? 1.3 : 1));
+          }
+        }
+      } else if (e.st === 'charge') {
+        const v = 19 * dt,
+          R = e.r + 0.9;
+        e.run += v;
+        e.x += Math.sin(e.face) * v;
+        e.z += Math.cos(e.face) * v;
+        this.fx.mote(e.x, 0.3, e.z, { c: 0xffe2b0, s: 0.7, l: 0.4, vy: 1 });
+        if (!e.hitP && this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg)) {
+          e.hitP = true;
+          p.vx += Math.sin(e.face) * 9;
+          p.vz += Math.cos(e.face) * 9;
+        }
+        if (e.run > 9) {
+          this.land(e, 0.9);
+          e.cd = rand(1.4, 2.2);
+        }
+      } else if (e.w <= 0) {
+        const f = e.face;
+        if (e.m.move === 'charge') {
+          this.fx.kill(e.tele);
+          e.tele = null;
+          e.st = 'charge';
+          e.run = 0;
+          e.hitP = false;
+          e.m.atk = 1;
+          sfx('heavy');
+          return;
+        }
+        if (e.m.move === 'slam') {
+          const x = e.sx,
+            z = e.sz,
+            R = (sol ? 2.5 : 3) * S;
+          if (this.blow(e, (a, b) => Math.hypot(a - x, b - z) < R, e.dmg * 1.15)) {
+            p.vx += Math.sin(f) * 7;
+            p.vz += Math.cos(f) * 7;
+          }
+          this.fx.ring(x, z, R, 0xffd9a0, 0.4);
+          this.fx.dust(x, z, 12, 1.6);
+          this.fx.burst(x, 0.3, z, 12, [0xfff0d0, 0xd9c6a4], 6);
+          this.shake(0.35);
+          sfx('boom', 0.6, this.pan(x));
+        } else {
+          const R = (sol ? 4.7 : 5.1) * S,
+            x0 = e.x,
+            z0 = e.z;
+          if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R && Math.abs(angDiff(f, Math.atan2(x - x0, z - z0))) < 0.92, e.dmg)) {
+            p.vx += Math.sin(f) * 7;
+            p.vz += Math.cos(f) * 7;
+          }
+          this.fx.slash(e.x, 1.3, e.z, f, R, 1.7, 1, { c: 0xff6a5a, c2: 0xffe0a0, dur: 0.24 });
+          sfx('heavy');
+          e.vx += Math.sin(f) * 4;
+          e.vz += Math.cos(f) * 4;
+        }
+        e.m.atk = 1;
+        this.fx.kill(e.tele);
+        e.tele = null;
+        if (e.combo > 0 && d < 6.5) {
+          // the Champion follows through
+          e.combo--;
+          slam(0.78);
+          return;
+        }
+        this.land(e, sol ? 0.95 : 1.15);
+        e.cd = rand(1.2, 2);
       }
     }
     // light running from a Candlemother to whoever she is feeding
