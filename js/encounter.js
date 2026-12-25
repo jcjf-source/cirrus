@@ -1,5 +1,5 @@
 // Who is waiting on each island, what comes after them, and two things that may be going on when you arrive.
-import { T, Geo, TAU, lerp, clamp, rand, pick, cone, cyl, box, ico, tor, glowMat, toon, angDiff } from './gfx.js';
+import { T, Geo, TAU, lerp, clamp, rand, pick, cone, cyl, box, ico, tor, glowMat, pbr, angDiff } from './gfx.js';
 import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
@@ -317,7 +317,7 @@ export const Encounters = (Base) =>
       const S = new Geo(),
         G = new Geo(),
         g = new T.Group();
-      const stone = [0x1c1238, 0x4b3f86],
+      const stone = [0x141217, 0x4a434a],
         gold = [0xb98a42, 0xffe0a0];
       S.add(cyl(1.05, 1.25, 0.26, 8), stone, { p: [0, 0.13, 0], flat: true })
         .add(cyl(0.72, 0.95, 0.24, 8), stone, { p: [0, 0.38, 0], flat: true })
@@ -331,18 +331,18 @@ export const Encounters = (Base) =>
           flat: true,
         })
           .add(cone(0.05, 0.34, 5), gold, { p: [Math.sin(a) * 0.45, 1.95, Math.cos(a) * 0.45], r: [-Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32] })
-          .add(box(0.3, 0.5, 0.06), [0x3a1840, 0x7a2f66], {
+          .add(box(0.3, 0.5, 0.06), [0x2a0d18, 0x7a2434], {
             p: [Math.sin(a + 0.785) * 0.84, 0.36, Math.cos(a + 0.785) * 0.84],
             r: [0, a + 0.785, 0],
           });
       }
-      G.add(ico(0.42, 0), [0x4a1c9a, 0xc7a2ff], { s: [0.8, 1.5, 0.8], flat: true });
-      const m = new T.Mesh(S.build(), toon());
+      G.add(ico(0.42, 0), [0x3a0f3c, 0xd8452c], { s: [0.8, 1.5, 0.8], flat: true });
+      const m = new T.Mesh(S.build(), pbr({}, 'metal'));
       m.castShadow = m.receiveShadow = true;
       const gem = new T.Mesh(G.build(), glowMat(1.2));
       gem.position.y = 1.55;
-      const ray = new T.Mesh(new T.CylinderGeometry(0.32, 0.5, 9, 10, 1, true), this.fx.beamMat(0x7a4dff, 0.4));
-      ray.position.y = 4.8;
+      const ray = new T.Mesh(new T.CylinderGeometry(0.75, 0.42, 7, 14, 1, true), this.fx.smokeMat(0.85));
+      ray.position.y = 4.6;
       g.add(m, gem, ray);
       g.position.set(x, 0, z);
       w.g.add(g);
@@ -358,11 +358,12 @@ export const Encounters = (Base) =>
       A.gem.position.y = 1.55 + Math.sin(this.time * 2) * 0.08;
       A.gem.scale.setScalar(A.done === 'lost' ? 0.001 : (A.on ? 0.5 + 0.6 * (A.hp / A.max) : 1) * (1 + A.pulse * 0.25));
       A.ray.visible = !A.done;
+      A.ray.material.uniforms.t.value = this.time * (A.on ? 0.7 : 0.35);
       if (A.done) return;
       if (!A.on) {
         if (d < 7) this.tip('altar', 'An altar of the old dark. Stand by it to wake it');
         A.wake = d < 2.7 && !p.dead && !this.fighting() ? A.wake + dt : 0;
-        if (A.wake > 0 && Math.random() < dt * 30) this.fx.mote(A.x + rand(-1, 1), 0.2, A.z + rand(-1, 1), { c: 0x9a6bff, vy: 3, s: 0.3 });
+        if (A.wake > 0 && Math.random() < dt * 30) this.fx.mote(A.x + rand(-1, 1), 0.2, A.z + rand(-1, 1), { c: 0xd8452c, vy: 3, s: 0.3 });
         if (A.wake < 0.8) return;
         A.on = true;
         A.left = ALTAR;
@@ -370,8 +371,8 @@ export const Encounters = (Base) =>
         A.next = 1.2;
         A.max = A.hp = 240 * D.scaleDmg(this.s.tier);
         this.ui.banner('Keep It Dark', 'Guard the altar until the light gives up. It will not give up quietly.');
-        this.fx.ring(A.x, A.z, 9, 0x7a4dff, 0.8);
-        this.fx.beam(A.x, A.z, 1.4, 0x7a4dff, 1);
+        this.fx.ring(A.x, A.z, 9, 0x6b2468, 0.8);
+        this.fx.beam(A.x, A.z, 1.4, 0x6b2468, 1);
         this.post.wave(A.x, 1, A.z, 1.4, this.cam);
         this.shake(0.5);
         sfx('roar');
@@ -379,7 +380,7 @@ export const Encounters = (Base) =>
       }
       A.left -= dt;
       if (Math.random() < dt * 14)
-        this.fx.mote(A.x + rand(-0.6, 0.6), 1.2, A.z + rand(-0.6, 0.6), { c: pick([0x4a1c9a, 0xc7a2ff]), vy: 2.6, s: 0.35, l: 0.8 });
+        this.fx.mote(A.x + rand(-0.6, 0.6), 1.2, A.z + rand(-0.6, 0.6), { c: pick([0x6b2468, 0xd8452c]), vy: 2.6, s: 0.35, l: 0.8 });
       if (A.left <= 0) return this.altarDone(true);
       A.next -= dt;
       const mine = this.foes.reduce((n, e) => n + (e.plat === -6 && !e.dead ? (e.horde ? 0.15 : e.weak ? 0.3 : 1) : 0), 0);
@@ -402,7 +403,7 @@ export const Encounters = (Base) =>
       A.hp -= dmg;
       A.pulse = 1;
       this.fx.burst(A.x, 1.5, A.z, 6, [DANGER, 0xffffff], 5);
-      this.fx.shards(A.x, 1.4, A.z, 3, [0x4b3f86, 0x9a6bff], 5);
+      this.fx.shards(A.x, 1.4, A.z, 3, [0x4a434a, 0xb0406f], 5);
       sfx('hit', 0.6, this.pan(A.x));
       if (A.hp <= 0) this.altarDone(false);
     }
@@ -413,7 +414,7 @@ export const Encounters = (Base) =>
       A.done = won ? 'kept' : 'lost';
       if (!won) {
         this.ui.toast('The altar has gone bright. Pity', 2800);
-        this.fx.shards(A.x, 1.5, A.z, 20, [0x4b3f86, 0x9a6bff, 0xffffff], 9);
+        this.fx.shards(A.x, 1.5, A.z, 20, [0x4a434a, 0xb0406f, 0xffffff], 9);
         this.fx.beam(A.x, A.z, 1.2, 0xffe7a8, 0.8);
         sfx('shatter');
         return;
@@ -423,7 +424,7 @@ export const Encounters = (Base) =>
       this.heal(this.st.life * 0.5);
       p.um = 100;
       this.boom(A.x, A.z, 9, 3, { knock: 15 });
-      this.fx.beam(A.x, A.z, 2.2, 0x7a4dff, 1.2, 22);
+      this.fx.beam(A.x, A.z, 2.2, 0x6b2468, 1.2, 22);
       this.shake(0.9);
       sfx('big');
       for (let k = 0; k < 3; k++)

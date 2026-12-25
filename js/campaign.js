@@ -37,7 +37,7 @@ export const Campaign = (Base) =>
       this.after(mid ? 1.4 : 2.2, () => {
         const p = this.p;
         sfx('level');
-        this.fx.beam(p.x, p.z, 1.4, 0x7a4dff, 1.2, 22);
+        this.fx.beam(p.x, p.z, 1.4, 0x6b2468, 1.2, 22);
         this.toss(this.make(3), p.x, p.z);
         this.coins(p.x, p.z, 16);
       });

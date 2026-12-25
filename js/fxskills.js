@@ -49,7 +49,7 @@ export const Skills = (Base) =>
         this.flash(BRILLIANT, x, y, z, rand(-0.35, 0.35), s * 1.15, s * 1.15, 0.2, 0x3a1500, GOLD);
         this.flash(CUT, x, y, z, rot, s * 1.9, s * 0.16, 0.17, INK, 0xffe2a0);
         this.sparks(x, y, z, 12, [GOLD, 0xffffff, edge], 17, dx, dz, 1.3);
-        this.shards(x, y, z, 5, [0xffffff, 0xffd98a, 0x2c2350], 4, dx * 4, dz * 4);
+        this.shards(x, y, z, 5, [0xffffff, 0xffd98a, 0x2a1420], 4, dx * 4, dz * 4);
       } else {
         this.flash(CUT, x, y, z, rot, s * 1.35, s * 0.14, 0.13, INK, edge);
         this.sparks(x, y, z, 5, [edge, 0xffffff], 12, dx, dz);
@@ -59,7 +59,7 @@ export const Skills = (Base) =>
     // the killing blow: a black moon opens and shuts where they stood, and the light leaves
     slain(x, y, z, dx, dz, elite) {
       const s = elite ? 1.15 : 0.66;
-      this.flash(DEATH, x, y, z, rand(-0.4, 0.4), s, s, elite ? 0.36 : 0.28, 0x0b0420, elite ? GOLD : LILAC);
+      this.flash(DEATH, x, y, z, rand(-0.4, 0.4), s, s, elite ? 0.36 : 0.28, INK, elite ? GOLD : LILAC);
       this.sparks(x, y, z, elite ? 22 : 8, [GOLD, 0xfff0c0, LILAC], 13, dx * 0.4, dz * 0.4, 1.2);
       this.shards(x, y, z, elite ? 7 : 3, [0xffffff, 0xffe9d8, 0xffd070], 6, dx * 5, dz * 5);
       for (let i = 0; i < (elite ? 9 : 3); i++)
@@ -253,7 +253,7 @@ export const Skills = (Base) =>
         S = this.sweeps,
         k = 0.8 + 0.2 * out3(a);
       this.marks.add(POOL, x, 0.052, z, -w.ang * 0.5, r * 0.8 * k, r * 0.8 * k, this.now * 3, 0, 0, INK, 0.42 * a, 0x5c1d6e);
-      S.add(VORTEX, x, 0, z, 0, 0, TAU, r * 0.62, r * 1.06 * k, 0.12, 0.42, h - 0.12, 1, 0xd9cfc9, 0.6 * a, 0xffffff, 0.3);
+      S.add(VORTEX, x, 0, z, 0, 0, TAU, r * 0.62, r * 1.06 * k, 0.12, 0.42, h - 0.12, 1, 0x1d161c, 0.55 * a, EMBER, 0.3);
       S.add(VORTEX, x, 0, z, 0, 0.05, TAU, r * 0.24, r * k, 0.8, 1.05, h, 1, INK, a, w.edge, 0.1);
       if (this.q) S.add(VORTEX, x, 0, z, 0, -0.07, TAU, r * 0.5, r * 0.8 * k, 1.5, 2.15, h - 0.3, 1, INK, 0.8 * a, VIOLET, 0.6);
       if (w.on && Math.random() < dt * 34) {
@@ -266,10 +266,10 @@ export const Skills = (Base) =>
           vz: -s * 7 + c,
           vy: rand(1, 3),
           k: PUFF,
-          c: 0xe4dad2,
-          s: rand(0.45, 0.85),
+          c: Math.random() < 0.6 ? INK : 0xb8aea6,
+          s: rand(0.8, 1.4),
           l: 0.45,
-          al: 0.8,
+          al: 0.4,
         });
         if (Math.random() < 0.4) this.mote(x + s * d, 1, z + c * d, { vx: c * 9, vz: -s * 9, vy: rand(0, 2), k: SPARK, c: w.edge, s: 0.35, l: 0.3 });
       }
@@ -562,7 +562,7 @@ export const Skills = (Base) =>
             );
         }
         const k = Math.sin(Math.PI * Math.min(1, t * 1.5 + 0.08));
-        if (k > 0) this.sweeps.add(SHAFT, x, 0, z, 0, 0, TAU, 1.15 * k, 0.8 * k, 0, 9, t, 1, VIOLET, 0.6 * k, 0xfff0d0, s);
+        if (k > 0) this.sweeps.add(SHAFT, x, 0, z, 0, 0, TAU, 1.15 * k, 0.8 * k, 0, 9, t, 1, 0xa8742a, 0.6 * k, 0xfff0d0, s);
         if (t < 0.6 && Math.random() < 0.7) {
           const a = rand(TAU);
           this.mote(x + Math.sin(a) * 1.4, 0.2, z + Math.cos(a) * 1.4, {

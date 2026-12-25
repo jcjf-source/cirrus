@@ -9,20 +9,9 @@ const smooth = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 
-/* ---------- one skeleton, three draws: body, outline, and whatever burns ---------- */
+/* ---------- one skeleton, two draws: body, and whatever burns ---------- */
 // bones: [parent, x, y, z] as sculpted
-const outlines = {};
-function outlineGeo(key, g) {
-  // the outline leaves out small parts that sit inside the silhouette anyway: same vertices, shorter index
-  return (outlines[key] ??= (() => {
-    const o = new T.BufferGeometry();
-    for (const k in g.attributes) o.setAttribute(k, g.attributes[k]);
-    o.setIndex(new T.BufferAttribute(g.index.array.slice(0, (SHAPES[key].edge ?? Infinity) * 3), 1));
-    o.userData.keep = 1;
-    return o;
-  })());
-}
-function rig({ M, body, mat, ol, glow }, key, bones, height) {
+function rig({ M, body, mat, glow }, key, bones, height) {
   const B = bones.map(() => new T.Bone());
   bones.forEach(([p, x, y, z], i) => {
     const q = p < 0 ? [0, 0, 0, 0] : bones[p];
@@ -43,10 +32,8 @@ function rig({ M, body, mat, ol, glow }, key, bones, height) {
       parent.add(s);
       return s;
     },
-    geo = unpack(SHAPES[key]),
-    skin = mesh(geo, mat, body);
+    skin = mesh(unpack(SHAPES[key]), mat, body);
   skin.castShadow = true;
-  mesh(outlineGeo(key, geo), ol, skin);
   mesh(unpack(SHAPES[key + 'Glow']), glow, body);
   M.drop = () => sk.dispose();
   return B;

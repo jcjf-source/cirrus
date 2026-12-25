@@ -1,5 +1,5 @@
 // The creatures of light: porcelain, gold leaf, something burning inside.
-import { T, glowMat, charMat, outlineMat, part } from './gfx.js';
+import { T, glowMat, charMat, part } from './gfx.js';
 import { wispModel, choirModel, votaryModel } from './foeparts.js';
 import { BOSSES } from './bosses.js';
 import { hartModel, candleModel } from './beasts.js';
@@ -11,14 +11,13 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
 // a boss is 'boss:' and its name in bosses.js
 export function foeModel(kind) {
   const who = kind.startsWith('boss') ? kind.slice(5) || 'aurelienne' : null;
-  const mat = charMat(0xffe2a8, 0.45),
-    ol = outlineMat(0x2a1a10, kind.startsWith('boss') ? 0.018 : 0.014),
+  const mat = charMat(0xffd9a0, 0.3),
     glow = glowMat(),
     root = new T.Group(),
     body = new T.Group();
   root.add(body);
-  const add = (g, parent = body, o = ol) => {
-      const m = part(g, mat, o);
+  const add = (g, parent = body) => {
+      const m = part(g, mat);
       parent.add(m);
       return m;
     },
@@ -29,17 +28,16 @@ export function foeModel(kind) {
     };
   root.rotation.order = 'YXZ';
   const M = { root, body, mat, kind, atk: 0, h: 1.6 };
-  if (kind === 'wisp') wispModel(M, mat, ol, glow);
-  else if (kind === 'choir') choirModel(M, mat, ol, glow);
-  else if (kind === 'votary') votaryModel(M, mat, ol, glow);
-  else if (kind === 'hart') hartModel({ M, body, mat, ol, glow });
-  else if (kind === 'candle') candleModel({ M, body, mat, ol, glow });
-  else if (KINDS.includes(kind)) stillModel(M, mat, ol, glow);
+  if (kind === 'wisp') wispModel(M, mat, glow);
+  else if (kind === 'choir') choirModel(M, mat, glow);
+  else if (kind === 'votary') votaryModel(M, mat, glow);
+  else if (kind === 'hart') hartModel({ M, body, mat, glow });
+  else if (kind === 'candle') candleModel({ M, body, mat, glow });
+  else if (KINDS.includes(kind)) stillModel(M, mat, glow);
   else BOSSES[who].model({ M, body, add, lit });
   M.free = () => {
     root.removeFromParent();
     mat.dispose();
-    ol.dispose();
     glow.dispose();
     M.drop?.(); // bones
     if (kind.startsWith('boss')) root.traverse((m) => m.geometry && !m.geometry.userData.keep && m.geometry.dispose());

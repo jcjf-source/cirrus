@@ -155,7 +155,7 @@ export function cloudSea(pal, time, isles) {
           float H=v.r*.5+a.r*.36+b.r*.2; vec2 s2=(v.gb*2.-1.)*.9+(a.gb*2.-1.)*.8+(b.gb*2.-1.)*.4; float l=dot(s2,vec2(-.78,.62));
           float open=smoothstep(.35,1.05,dot(V.xz,vec2(.62,-.5))*1.1+.42*sin(p.x*.021+t*.02+sin(p.y*.017)*1.6)*sin(p.y*.019-1.)+.36);
           vec3 c=mix(deep*.75,shade*.8,smoothstep(.36,.82,H)); c=mix(c,mix(shade,lit*.9,open),smoothstep(-.1,.9,l)*(.2+.5*open));
-          c=mix(c*.55,c,dk); c=mix(c,mix(shade,hor,.6),smoothstep(90.,330.,D)*.95); gl_FragColor=vec4(c,1.);
+          c=mix(c*.72,c,dk); c=mix(c,mix(shade,hor,.6),smoothstep(90.,330.,D)*.95); gl_FragColor=vec4(c,1.);
         #else
         // broad banks carry the smaller heaps; each lookup leans along the view by its height, which gives them bulk
         vec4 v=texture2D(n,p*.0052+t*vec2(.0011,.0005)); vec2 k=(p-par*(v.r-.6)*9.)*.0165+t*vec2(.0021,.0008); float h0=texture2D(n,k).r; vec4 a=texture2D(n,k-par*(h0-.7)*.05);
@@ -339,6 +339,31 @@ export function storm(pal, time, R, isles, rich) {
       }),
       5.5,
     ),
+    // and mist, pale as ivory, that wells up round the foot of every island
+    rims = isles.flatMap((p) => Array.from({ length: Math.round(p.r * (rich ? 1.5 : 0.8)) }, () => p)),
+    mist = quads(
+      rims.length,
+      (i) => {
+        const p = rims[i],
+          a = R(TAU),
+          s = R(10, 19),
+          d = p.r + 2 + R(11); // the side gardens reach further out than the floor does
+        return [
+          [p.x + Math.sin(a) * d, -1.9 - s * 0.24 - R(3), p.z + Math.cos(a) * d, s],
+          [R(), R(0.42, 0.56), R(-0.08, 0.08), R(0.5, 0.85)],
+        ];
+      },
+      soft({
+        uniforms: { n: { value: bankTex() }, t: time, lit: { value: new T.Color(pal.fog).lerp(new T.Color(pal.sun), 0.35) }, shade: { value: new T.Color(pal.fog).lerp(new T.Color(pal.cloud[1]), 0.22) } },
+        fragmentShader: `varying vec2 u; varying vec4 k; uniform sampler2D n; uniform float t; uniform vec3 lit,shade;
+        void main(){ bool f=fract(k.x*7.)>.5; vec2 q=vec2(f?u.x:1.-u.x,(1.-u.y)*.5+step(.5,k.x)*.5); q.y=clamp(q.y,step(.5,k.x)*.5+.004,step(.5,k.x)*.5+.496); vec4 d=texture2D(n,q); vec2 s=(d.rg*2.-1.)*vec2(f?1.:-1.,1.);
+          float a=smoothstep(.0,.9,d.b)*k.w*(.78+.22*sin(t*.23+k.x*30.)); if(a<.004) discard;
+          gl_FragColor=vec4(mix(shade,lit*1.3,smoothstep(-.6,.6,dot(s,vec2(-.62,.78))+.15)),a);
+          #include <colorspace_fragment>
+        }`,
+      }),
+      5.6,
+    ),
     beams = quads(
       rich ? 13 : 8,
       () => {
@@ -358,5 +383,5 @@ export function storm(pal, time, R, isles, rich) {
       }),
       7,
     );
-  return [banks, beams];
+  return [banks, mist, beams];
 }

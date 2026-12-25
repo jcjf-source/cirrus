@@ -4,8 +4,8 @@ import { unpack } from './mesh.js';
 import mesh from './mesh/sword.js';
 
 /* ---------- greatsword: blade along +Y, edge along X ---------- */
-// what burns along the edge, by rarity: nothing much, then the arena's crimson, and for a mythic the sea at daybreak
-export const EDGE = [0xb8687c, 0xc8264b, 0xd8264f, 0x3ff5c0];
+// what smoulders in the fuller and along the edge, by rarity: nothing much, then the arena's crimson, and for a mythic the sea at daybreak
+export const EDGE = [0x6a4a44, 0xa0202a, 0xb8261f, 0x3ff5c0];
 // and what it leaves in the air: further from red, which on the battlefield means an enemy's blow is coming
 export const FLAME = [0x7d4a62, 0x8c1f52, 0x981f56, 0x3ff5c0];
 const GEM = [0x5a5450, 0x6cc4ff, 0xffd566, 0x3ff5c0];
@@ -124,8 +124,11 @@ class Forge {
   }
   // a b along the bottom, c d above them; colour c0 at the bottom, c1 at the top
   quad(a, b, c, d, c0, c1) {
-    this.tri(a, b, d, c0, c0, c1);
-    this.tri(a, d, c, c0, c1, c1);
+    this.four(a, b, c, d, c0, c0, c1, c1);
+  }
+  four(a, b, c, d, ca, cb, cc, cd) {
+    this.tri(a, b, d, ca, cb, cd);
+    this.tri(a, d, c, ca, cd, cc);
   }
   gem(x, y, z, rx, ry, rz, c0, c1) {
     const P = [
@@ -180,7 +183,6 @@ export function swordGeo(base, rarity) {
     col = (h) => new T.Color(h),
     fade = (c, y) => col(c[0]).lerp(col(c[1]), clamp(y / 2.2, 0, 1)),
     fire = col(EDGE[rarity]),
-    ember = (y) => col(0x1c0d14).lerp(fire, clamp((y - 0.55) / 0.9, 0, 1) ** 1.4), // it catches towards the tip
     core = fire.clone().lerp(col(0xffffff), 0.35);
   const top = shape.cuts[shape.cuts.length - 1];
   // one cross-section, left to right: edge, bevel, trim, fuller. The far face mirrors it.
@@ -215,7 +217,12 @@ export function swordGeo(base, rarity) {
   };
   const cols = ['bevel', 'trim', 'body', 'deep', 'deep', 'body', 'trim', 'bevel'],
     shade = (n, y, i) => (n === 'deep' ? col(m.fuller) : fade(m[n], y).multiplyScalar(n === 'bevel' && i === 0 ? 0.85 : 1)),
-    flip = ([x, y, z]) => [x, y, -z];
+    flip = ([x, y, z]) => [x, y, -z],
+    // heat: none by the guard, uneven along the blade, and gone again before the point
+    heat = (y) => (rarity ? clamp((y - 0.35) / 0.8, 0, 1) * clamp((top - 0.2 - y) / 0.5, 0, 1) * (0.55 + 0.45 * sin(y * 9.7 + base) * sin(y * 4.3 + 1)) : 0),
+    // the edge has taken a little of it, as steel does near a fire
+    hot = (c, y, k) => c.lerp(col(EDGE[rarity]), k * (rarity ? clamp((y - 0.5) / 1, 0, 1) : 0)),
+    cold = col(m.fuller).multiplyScalar(0.35);
   for (let i = 1; i < shape.cuts.length; i++) {
     const y0 = shape.cuts[i - 1],
       y1 = shape.cuts[i],
@@ -223,31 +230,27 @@ export function swordGeo(base, rarity) {
       B = section(y1);
     cols.forEach((n, j) => {
       const c0 = shade(n, y0, j),
-        c1 = shade(n, y1, j);
-      S.quad(A.pts[j], A.pts[j + 1], B.pts[j], B.pts[j + 1], c0, c1);
-      S.quad(flip(A.pts[j + 1]), flip(A.pts[j]), flip(B.pts[j + 1]), flip(B.pts[j]), c0, c1);
+        c1 = shade(n, y1, j),
+        k = n === 'bevel' ? 0.42 : 0,
+        [a, b, c, d] = j ? [c0, hot(c0.clone(), y0, k), c1, hot(c1.clone(), y1, k)] : [hot(c0.clone(), y0, k), c0, hot(c1.clone(), y1, k), c1];
+      S.four(A.pts[j], A.pts[j + 1], B.pts[j], B.pts[j + 1], a, b, c, d);
+      S.four(flip(A.pts[j + 1]), flip(A.pts[j]), flip(B.pts[j + 1]), flip(B.pts[j]), b, a, d, c);
     });
-    O.quad([A.l, y0, 0], [A.r, y0, 0], [B.l, y1, 0], [B.r, y1, 0], fire, fire);
-    // the burning edge
-    if (rarity && y0 >= (base === 2 ? 0.95 : 0.4)) {
-      const h0 = ember(y0),
-        h1 = ember(y1),
-        out = 0.008 + rarity * 0.003,
-        inn = 0.02,
-        z = 0.008;
+    // embers deep in the fuller, dying away towards its lips
+    if (rarity && A.f + B.f > 0.02) {
+      const lip = (q, y, s) => [q.c + s * q.f * 0.7, y, q.thick - min(0.022, q.f * 0.6) * 0.3 + 0.0012],
+        bed = (q, y) => [q.c, y, q.thick - min(0.022, q.f * 0.6) + 0.0012],
+        e0 = cold.clone().lerp(fire, 0.62 * heat(y0)),
+        e1 = cold.clone().lerp(fire, 0.62 * heat(y1));
       for (const s of [-1, 1]) {
-        const a = s < 0 ? A.l : A.r,
-          b = s < 0 ? B.l : B.r,
-          e0 = [a + s * out, y0, 0],
-          e1 = [b + s * out, y1, 0];
-        for (const q of [1, -1]) {
-          const i0 = [a - s * inn, y0, q * z],
-            i1 = [b - s * inn, y1, q * z];
-          if (s * q < 0) G.quad(e0, i0, e1, i1, h0, h1);
-          else G.quad(i0, e0, i1, e1, h0, h1);
-        }
+        const P = [lip(A, y0, s), bed(A, y0), lip(B, y1, s), bed(B, y1)],
+          Q = [cold, e0, cold, e1],
+          go = (p, i) => G.four(...i.map((q) => p[q]), ...i.map((q) => Q[q]));
+        go(P, s < 0 ? [0, 1, 2, 3] : [1, 0, 3, 2]);
+        go(P.map(flip), s < 0 ? [1, 0, 3, 2] : [0, 1, 2, 3]);
       }
     }
+    O.quad([A.l, y0, 0], [A.r, y0, 0], [B.l, y1, 0], [B.r, y1, 0], fire, fire);
   }
   // a stroke of light laid on both faces
   const stroke = (x0, y0, x1, y1, w, c) => {
