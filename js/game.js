@@ -354,14 +354,16 @@ class Core {
       g = new T.PlaneGeometry(),
       k = (this.keepWarm = []);
     g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3));
+    let t = performance.now();
     const kinds = Object.keys(D.FOES).filter((q) => q !== 'boss');
     for (const kind of kinds) {
       k.push(foeModel(kind).root);
       shatterGeo(kind);
+      if (performance.now() - t < 40) continue;
       await breath();
+      t = performance.now();
     }
     this.summon();
-    await breath();
     const plain = [
       f.beamMat(DANGER), // walls of light
       new T.MeshBasicMaterial(),
