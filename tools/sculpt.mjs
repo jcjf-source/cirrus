@@ -16,6 +16,7 @@
 //   disp      (x, y, z) => extra thickness, in the shape's own space, for folds, grooves and feathers
 //   tint      (x, y, z) => multiplier or [r, g, b] multiplier on the colour, in model space
 // Options on every part: cell (sampling step), tris (budget after simplifying), ao (0..1), seam (width of colour blending),
+//   normal (x, y, z, n) => a softer normal, for faces,
 //   skin (x, y, z) => { bone: weight } instead of the per-shape bones, line: false to leave the part out of the outline
 // place(frame, prims) moves shapes into a frame { o, x, y, z }; solid(prims) is their combined distance function.
 import fs from 'fs';
@@ -190,7 +191,8 @@ function meshPart(part, all) {
     slack = bs * 0.9 + max(0, ...P.map((q) => q.k)) + (part.slack ?? 0.03);
   for (let i = -n; i < n; i++)
     for (let j = -n; j < n; j++)
-      for (let k = -n; k < n; k++) if (abs(F(ctr[0] + (i + 0.5) * bs, ctr[1] + (j + 0.5) * bs, ctr[2] + (k + 0.5) * bs)) < slack) blocks.set(`${i},${j},${k}`, [i, j, k]);
+      for (let k = -n; k < n; k++)
+        if (abs(F(ctr[0] + (i + 0.5) * bs, ctr[1] + (j + 0.5) * bs, ctr[2] + (k + 0.5) * bs)) < slack) blocks.set(`${i},${j},${k}`, [i, j, k]);
   const vals = new Map(),
     key = (i, j, k) => (i + 4096) * 67108864 + (j + 4096) * 8192 + (k + 4096),
     at = (i, j, k) => {
@@ -280,7 +282,11 @@ function meshPart(part, all) {
         ny = N0[v * 3 + 1],
         nz = N0[v * 3 + 2];
       out.p.push(x, y, z);
-      out.n.push(nx, ny, nz);
+      if (part.normal) {
+        const m = part.normal(x, y, z, [nx, ny, nz]),
+          l = hypot(...m) || 1;
+        out.n.push(m[0] / l, m[1] / l, m[2] / l);
+      } else out.n.push(nx, ny, nz);
       const solid = P.filter((q) => !q.sub),
         ds = solid.map((q) => q.dist(x, y, z)),
         lo = min(...ds),
@@ -350,7 +356,16 @@ function pack(M, skinned) {
     C = new Uint8Array(M.c.map((v) => Math.round(sqrt(max(0, min(1, v))) * 255))),
     I = nv < 65536 ? new Uint16Array(M.i) : new Uint32Array(M.i),
     b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64'),
-    o = { nv, lo: lo.map((v) => +v.toFixed(5)), hi: hi.map((v) => +v.toFixed(5)), wide: nv >= 65536 ? 1 : 0, p: b64(P), n: b64(N), c: b64(C), i: b64(I) };
+    o = {
+      nv,
+      lo: lo.map((v) => +v.toFixed(5)),
+      hi: hi.map((v) => +v.toFixed(5)),
+      wide: nv >= 65536 ? 1 : 0,
+      p: b64(P),
+      n: b64(N),
+      c: b64(C),
+      i: b64(I),
+    };
   if (M.line !== undefined) o.line = M.line;
   if (skinned) {
     o.j = b64(new Uint8Array(M.j));

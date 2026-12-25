@@ -9,10 +9,10 @@ const { sin, abs, max, min, PI } = Math;
 
 // what the smith had to work with, by rarity: [near the guard, near the tip]
 const METAL = [
-  { bevel: [0x7f78b8, 0xc9c4f2], trim: [0x3a3166, 0x5b5090], body: [0x2c2456, 0x5a4d92], fuller: 0x171030, runes: 3 },
-  { bevel: [0x7e9ad8, 0xdcecff], trim: [0x9fb6e8, 0xe4eeff], body: [0x243468, 0x4a68b4], fuller: 0x0e1638, runes: 5 },
-  { bevel: [0xb9a2ea, 0xfff4dc], trim: [0xd0913a, 0xffe39a], body: [0x34205e, 0x6a46ac], fuller: 0x1a0c34, runes: 6 },
-  { bevel: [0x6fd8c8, 0xf0fffa], trim: [0xe0a94a, 0xfff0b8], body: [0x120c26, 0x2e2558], fuller: 0x06121c, runes: 7 },
+  { bevel: [0x6a5fae, 0xb0a6ee], trim: [0x3a3166, 0x5b5090], body: [0x30276a, 0x55479a], fuller: 0x171030, runes: 3 },
+  { bevel: [0x4c6cb8, 0x9cc0f4], trim: [0x9fb6e8, 0xe4eeff], body: [0x243468, 0x4a68b4], fuller: 0x0e1638, runes: 5 },
+  { bevel: [0x7450ac, 0xc8a4ee], trim: [0xd0913a, 0xffe39a], body: [0x34205e, 0x6a46ac], fuller: 0x1a0c34, runes: 6 },
+  { bevel: [0x1f6f78, 0x62d8c4], trim: [0xe0a94a, 0xfff0b8], body: [0x120c26, 0x2e2558], fuller: 0x06121c, runes: 7 },
 ];
 
 // the outline of each blade: y => [left edge, right edge], and where to cut it
@@ -24,41 +24,55 @@ const lerpAt = (T, y) => {
     u = clamp((y - a[0]) / (b[0] - a[0]), 0, 1);
   return [lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 };
-const table = (rows) => ({ cuts: rows.map((r) => r[0]), at: (y) => lerpAt(rows, y) });
+// mid is the line the runes follow; it bends smoothly even where the edges do not
+const table = (rows, mid) => {
+  const cuts = rows.map((r) => r[0]);
+  return {
+    cuts: cuts.concat(...cuts.slice(1).map((y, i) => (y - cuts[i] > 0.24 ? [(y + cuts[i]) / 2] : []))).sort((a, b) => a - b),
+    at: (y) => lerpAt(rows, y),
+    mid,
+  };
+};
 const SHAPES = [
   // Arena Slab: a door with an edge. Notched shoulder, stepped back, chisel tip.
-  table([
-    [0.0, -0.13, 0.13],
-    [0.12, -0.17, 0.17],
-    [0.28, -0.17, 0.17],
-    [0.36, -0.27, 0.24],
-    [0.46, -0.235, 0.235],
-    [0.9, -0.24, 0.245],
-    [1.18, -0.245, 0.255],
-    [1.2, -0.19, 0.255],
-    [1.3, -0.19, 0.26],
-    [1.36, -0.25, 0.262],
-    [1.72, -0.255, 0.272],
-    [1.95, -0.262, 0.1],
-    [2.2, -0.27, -0.235],
-  ]),
+  table(
+    [
+      [0.0, -0.13, 0.13],
+      [0.12, -0.17, 0.17],
+      [0.28, -0.17, 0.17],
+      [0.36, -0.27, 0.24],
+      [0.46, -0.235, 0.235],
+      [0.9, -0.24, 0.245],
+      [1.18, -0.245, 0.255],
+      [1.2, -0.19, 0.255],
+      [1.3, -0.19, 0.26],
+      [1.36, -0.25, 0.262],
+      [1.72, -0.255, 0.272],
+      [1.95, -0.262, 0.1],
+      [2.2, -0.27, -0.235],
+    ],
+    () => 0.0,
+  ),
   // Crescent Reaver: one long claw of moon, hooked at the back
-  table([
-    [0.0, -0.11, 0.12],
-    [0.14, -0.14, 0.15],
-    [0.26, -0.13, 0.25],
-    [0.34, -0.12, 0.2],
-    [0.6, -0.14, 0.215],
-    [0.9, -0.17, 0.24],
-    [1.12, -0.2, 0.26],
-    [1.24, -0.3, 0.265],
-    [1.3, -0.17, 0.268],
-    [1.5, -0.14, 0.27],
-    [1.72, -0.06, 0.262],
-    [1.94, 0.07, 0.245],
-    [2.12, 0.2, 0.27],
-    [2.27, 0.35, 0.36],
-  ]),
+  table(
+    [
+      [0.0, -0.11, 0.12],
+      [0.14, -0.14, 0.15],
+      [0.26, -0.13, 0.25],
+      [0.34, -0.12, 0.2],
+      [0.6, -0.14, 0.215],
+      [0.9, -0.17, 0.24],
+      [1.12, -0.2, 0.26],
+      [1.24, -0.3, 0.265],
+      [1.3, -0.17, 0.268],
+      [1.5, -0.14, 0.27],
+      [1.72, -0.06, 0.262],
+      [1.94, 0.07, 0.245],
+      [2.12, 0.2, 0.27],
+      [2.27, 0.35, 0.36],
+    ],
+    (y) => 0.03 + 0.022 * y + 0.055 * max(0, y - 0.9) ** 2,
+  ),
   // Thorned Flamberge: a flame that grew thorns
   (() => {
     const rows = [
@@ -76,16 +90,38 @@ const SHAPES = [
       rows.push([y + 0.15, i % 2 ? -w - 0.12 : -w - s, i % 2 ? w - s : w + 0.09], [y + 0.19, -w - s * 0.2, w - s * 0.2]);
     }
     rows.push([2.0, -0.12, 0.15], [2.14, -0.07, 0.07], [2.28, -0.004, 0.004]);
-    return table(rows);
+    return table(rows, (y) => 0.022 * sin((y - 0.36) * (PI / 0.27) + 1.2));
   })(),
 ];
 // runes as strokes in a unit box
 const RUNES = [
-  [[0, -1, 0, 1], [0, 0.9, 0.6, 0.3], [0, 0.1, 0.6, -0.5]],
-  [[-0.5, -1, -0.5, 0.8], [0.5, -0.8, 0.5, 1], [-0.5, 0.5, 0.5, -0.3]],
-  [[0, 1, 0.6, 0.2], [0.6, 0.2, 0, -0.5], [0, -0.5, -0.6, 0.2], [-0.6, 0.2, 0, 1], [0, -0.5, 0, -1]],
-  [[-0.5, 1, 0.5, 0.2], [0.5, 0.2, -0.5, -0.3], [-0.5, -0.3, 0.5, -1]],
-  [[0, -1, 0, 1], [-0.6, 0.6, 0, 0], [0.6, 0.6, 0, 0]],
+  [
+    [0, -1, 0, 1],
+    [0, 0.9, 0.6, 0.3],
+    [0, 0.1, 0.6, -0.5],
+  ],
+  [
+    [-0.5, -1, -0.5, 0.8],
+    [0.5, -0.8, 0.5, 1],
+    [-0.5, 0.5, 0.5, -0.3],
+  ],
+  [
+    [0, 1, 0.6, 0.2],
+    [0.6, 0.2, 0, -0.5],
+    [0, -0.5, -0.6, 0.2],
+    [-0.6, 0.2, 0, 1],
+    [0, -0.5, 0, -1],
+  ],
+  [
+    [-0.5, 1, 0.5, 0.2],
+    [0.5, 0.2, -0.5, -0.3],
+    [-0.5, -0.3, 0.5, -1],
+  ],
+  [
+    [0, -1, 0, 1],
+    [-0.6, 0.6, 0, 0],
+    [0.6, 0.6, 0, 0],
+  ],
 ];
 
 class Forge {
@@ -110,7 +146,12 @@ class Forge {
     this.tri(a, d, c, c0, c1, c1);
   }
   gem(x, y, z, rx, ry, rz, c0, c1) {
-    const P = [[x + rx, y, z], [x, y, z + rz], [x - rx, y, z], [x, y, z - rz]];
+    const P = [
+      [x + rx, y, z],
+      [x, y, z + rz],
+      [x - rx, y, z],
+      [x, y, z - rz],
+    ];
     for (let i = 0; i < 4; i++) {
       const a = P[i],
         b = P[(i + 1) % 4];
@@ -154,7 +195,7 @@ export function swordGeo(base, rarity) {
     col = (h) => new T.Color(h),
     fade = (c, y) => col(c[0]).lerp(col(c[1]), clamp(y / 2.2, 0, 1)),
     fire = col(EDGE[rarity]),
-    hot = col(0xffffff).lerp(fire, 0.25),
+    hot = fire.clone().lerp(col(0xffffff), 0.12).multiplyScalar(0.8),
     core = fire.clone().lerp(col(0xffffff), 0.35);
   const top = shape.cuts[shape.cuts.length - 1];
   // one cross-section, left to right: edge, bevel, trim, fuller. The far face mirrors it.
@@ -163,12 +204,29 @@ export function swordGeo(base, rarity) {
       w = max(0.002, r - l),
       k = min(1, w / 0.3),
       thick = 0.052 * k * (1 - 0.35 * clamp(y / top, 0, 1)),
-      bv = min(w * 0.28, 0.085),
-      tr = min(w * 0.05, 0.018),
+      bv = min(w * 0.2, 0.062),
+      tr = min(w * 0.055, 0.02),
       // the fuller runs down the middle and closes before the tip
       f = min(w * 0.17, 0.05) * clamp((top - 0.32 - y) / 0.2, 0, 1) * clamp((y - 0.05) / 0.1, 0, 1),
-      c = (l + r) / 2 + (base === 1 ? -0.012 : 0);
-    return { l, r, c, f, thick, pts: [[l, 0], [l + bv, thick * 0.82], [l + bv + tr, thick], [c - f, thick], [c, thick - min(0.022, f * 0.6)], [c + f, thick], [r - bv - tr, thick], [r - bv, thick * 0.82], [r, 0]].map(([x, z]) => [x, y, z]) };
+      c = clamp(shape.mid(y), l + bv + tr + f, max(l + bv + tr + f, r - bv - tr - f));
+    return {
+      l,
+      r,
+      c,
+      f,
+      thick,
+      pts: [
+        [l, 0],
+        [l + bv, thick * 0.82],
+        [l + bv + tr, thick],
+        [c - f, thick],
+        [c, thick - min(0.022, f * 0.6)],
+        [c + f, thick],
+        [r - bv - tr, thick],
+        [r - bv, thick * 0.82],
+        [r, 0],
+      ].map(([x, z]) => [x, y, z]),
+    };
   };
   const cols = ['bevel', 'trim', 'body', 'deep', 'deep', 'body', 'trim', 'bevel'],
     shade = (n, y, i) => (n === 'deep' ? col(m.fuller) : fade(m[n], y).multiplyScalar(n === 'bevel' && i === 0 ? 0.85 : 1)),

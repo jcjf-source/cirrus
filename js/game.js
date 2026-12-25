@@ -871,7 +871,12 @@ class Core {
       q.sil.visible = false;
       cam.position.set(0, 1.55, 6.4);
       cam.lookAt(-0.12, 1.32, 0);
-      if (w > h) cam.fov = 26;
+      if (w > h) {
+        // a wide frame shows him from the hips up
+        cam.fov = 26;
+        cam.position.set(0, 1.85, 4.7);
+        cam.lookAt(-0.22, 1.64, 0);
+      }
       cam.updateProjectionMatrix();
       return () => {
         q.sil.visible = true;
