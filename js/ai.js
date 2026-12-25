@@ -232,6 +232,7 @@ export const Ai = (Base) =>
       const p = this.p,
         w = this.world;
       this.updateFallers(dt);
+      this.here = w.platformAt(p.x, p.z);
       this.tokens();
       for (const e of this.foes) {
         e.pd = Math.hypot(p.x - e.x, p.z - e.z) || 0.01;
@@ -356,7 +357,7 @@ export const Ai = (Base) =>
             e.face += angDiff(e.face, e.wa) * dt * 3;
           } else if (e.t < 1) e.wa = Math.atan2(e.hx - e.x, e.hz - e.z);
           if (e.pd < (e.sense ?? 10.5) && !p.dead) this.alert(e);
-        } else if (e.pd > 26 || p.dead) {
+        } else if (e.pd > 26 || p.dead || this.lostYou(e, dt)) {
           e.st = 'idle';
           this.cancel(e);
         } else if (e.st === 'rest') {
@@ -444,6 +445,18 @@ export const Ai = (Base) =>
         }
         e.m.update(this.time + e.ph, dt, e.mv);
       }
+    }
+    // stranded across a gap: give up after a while and go back to waiting
+    lostYou(e, dt) {
+      if (this.boss || e.st !== 'chase' || e.pd < 6 || this.here < 0 || this.here === this.world.platformAt(e.x, e.z)) {
+        e.far = 0;
+        return false;
+      }
+      e.far = (e.far || 0) + dt;
+      if (e.far < 5) return false;
+      e.far = 0;
+      e.sense = 6;
+      return true;
     }
     // the end of being thrown: a tree, a pillar, or nothing at all underfoot
     crash(e, v) {
