@@ -1,136 +1,613 @@
-// Aurelienne, the Kindly Light.
-import { T, Geo, TAU, sph, ico, cyl, cone, box, tor } from './gfx.js';
-import { PORC, GOLD, HOT, feather } from './foeparts.js';
+// Aurelienne, the Kindly Light. One skinned porcelain body (tools/boss.mjs) that is posed rather than animated:
+// the fight names a pose, the arms find their own elbows, and everything eases there.
+import { T, Geo, TAU, clamp, lerp, damp, sph, cone, box } from './gfx.js';
+import { unpack } from './mesh.js';
+import boss from './mesh/boss.js';
 
-export function bossModel({ M, body, add, lit }) {
-  // Aurelienne: six wings, a bell of robes, a mask that will not survive the fight
-  const b = new Geo(),
-    l = new Geo(),
-    mk = new Geo(),
-    mk2 = new Geo(),
-    eye = new Geo(),
-    H1 = new Geo(),
-    H2 = new Geo(),
-    arm = (s) => {
-      const g = new Geo();
-      g.add(cyl(0.1, 0.15, 0.9, 9), PORC, { p: [s * 0.25, -0.35, 0.15], r: [-0.5, 0, s * 0.5] })
-        .add(cyl(0.09, 0.1, 0.8, 9), PORC, { p: [s * 0.42, -0.6, 0.65], r: [-1.35, 0, -s * 0.1] })
-        .add(tor(0.13, 0.035, 14), GOLD, { p: [s * 0.42, -0.6, 0.5] });
-      for (let i = 0; i < 4; i++) g.add(cone(0.035, 0.3, 5), PORC, { p: [s * (0.34 + i * 0.05), -0.58, 1.16], r: [1.57, 0, 0] });
-      return g;
-    };
-  const prof = [
-    [0.02, 0],
-    [1.55, 0.0],
-    [1.4, 0.35],
-    [1.05, 1],
-    [0.7, 1.8],
-    [0.42, 2.55],
-    [0.5, 3],
-    [0.44, 3.3],
-    [0.14, 3.5],
-    [0.12, 3.75],
-  ].map((p) => new T.Vector2(...p));
-  b.add(new T.LatheGeometry(prof, 28), [0xf2a594, 0xffffff]);
+// name, parent, where it sits in the sculpture (her left; the right is mirrored)
+const BONES = [
+  ['root', -1, 0, 0, 0],
+  ['hem', 0, 0, 2.1, 0],
+  ['chest', 0, 0, 2.75, 0],
+  ['head', 2, 0, 4.12, -0.02],
+  ['hair', 3, 0, 4.1, -0.35],
+];
+const pairs = (n, p, x, y, z) => {
+  BONES.push([n + 'L', p, x, y, z], [n + 'R', p < 5 ? p : p + 1, -x, y, z]);
+};
+pairs('mask', 3, 0, 4.64, 0.1); // 5
+pairs('upper', 2, 0.44, 3.62, 0); // 7
+pairs('fore', 7, 1.3, 3.62, 0); // 9
+pairs('hand', 9, 2.12, 3.62, 0); // 11
+pairs('finger', 11, 2.42, 3.62, 0); // 13
+pairs('robe', 0, 0.62, 1.4, 0.72); // 15
+const WING = [
+  [0.2, 2.75, -0.42, 0.92],
+  [0.22, 3.4, -0.46, 1.22],
+  [0.18, 3.8, -0.4, 0.88],
+];
+WING.forEach(([x, y, z], i) => pairs('wing' + i, 2, x, y, z)); // 17
+WING.forEach(([x, y, z, s], i) => pairs('tip' + i, 17 + i * 2, x + 1.1 * s, y + 0.4 * s, z)); // 23
+
+/* ---------- poses ----------
+   For each hand: where it goes (out, up, forward), where the fingers point, where the palm faces, how far the fingers curl.
+   For each wing, lowest first: lift, reach forward, bend. Then the body. */
+const REST = {
+  h: [1.45, 2.75, 0.85],
+  f: [0.45, -0.35, 0.8],
+  p: [-0.1, 0.75, 0.55],
+  c: 0.25,
+  w: [
+    [-0.62, 0.1, 0.15],
+    [-0.02, 0.16, 0.2],
+    [0.62, 0.05, 0.1],
+  ],
+  side: 0, // one flank of wings up and back, the other low
+  lean: 0,
+  twist: 0,
+  y: 0,
+  nod: 0.12,
+  tilt: 0,
+  robe: 0,
+  halo: 1,
+  open: 0, // halos drift apart
+  shiver: 0,
+  k: 5, // how fast she gets there
+};
+const POSES = {
+  rest: {},
+  // wings shut around her like a bud
+  cocoon: {
+    h: [0.2, 3.0, 0.6],
+    f: [-0.5, 0.75, 0.2],
+    p: [0, 0, -1],
+    w: [
+      [-0.15, 1.2, 1.05],
+      [0.16, 1.22, 1.15],
+      [0.5, 1.12, 1.05],
+    ],
+    lean: 0.1,
+    nod: 0.5,
+    y: 0.25,
+    halo: 0.7,
+    k: 6,
+  },
+  burst: {
+    h: [2.3, 3.5, 0.3],
+    f: [0.9, 0.35, 0.2],
+    p: [0, 0, 1],
+    c: -0.1,
+    w: [
+      [-0.35, -0.35, -0.2],
+      [0.2, -0.4, -0.2],
+      [0.8, -0.35, -0.15],
+    ],
+    lean: -0.16,
+    nod: -0.25,
+    y: 0.5,
+    halo: 1.35,
+    k: 16,
+  },
+  // a hand up to call them down
+  bless: {
+    h: [0.85, 4.7, 0.7],
+    f: [0.05, 1, 0.1],
+    p: [0, 0, 1],
+    c: 0.1,
+    r: { h: [1.2, 2.6, 1.1], f: [0.3, -0.1, 0.95], p: [0, 1, 0.1], c: 0.3 },
+    w: [
+      [-0.5, 0.2, 0.2],
+      [0.3, 0.1, 0.1],
+      [1.0, 0.1, 0.0],
+    ],
+    nod: -0.2,
+    k: 7,
+  },
+  spread: {
+    h: [2.45, 3.5, 0.15],
+    f: [0.75, 0.35, 0.5],
+    p: [-0.6, 0, 0.8],
+    c: -0.05,
+    w: [
+      [-0.55, -0.5, -0.1],
+      [0.12, -0.6, -0.15],
+      [0.85, -0.5, -0.1],
+    ],
+    lean: -0.2,
+    nod: -0.1,
+    y: 0.35,
+    halo: 1.2,
+    k: 6,
+  },
+  clap: {
+    h: [0.1, 2.95, 1.75],
+    f: [0, 0.35, 0.93],
+    p: [-1, 0, 0],
+    c: 0,
+    w: [
+      [-0.4, 0.95, 0.35],
+      [0.05, 1.0, 0.4],
+      [0.5, 0.9, 0.35],
+    ],
+    lean: 0.22,
+    nod: 0.2,
+    k: 22,
+  },
+  // left or right wings cocked; the blow goes across to the other side
+  cock: {
+    h: [1.7, 3.3, -0.3],
+    f: [0.8, 0.4, 0],
+    p: [0, 0, 1],
+    r: { h: [0.6, 2.7, 1.2], f: [-0.4, 0, 0.9], p: [0, -1, 0], c: 0.2 },
+    side: 1,
+    twist: 0.65,
+    lean: -0.05,
+    k: 7,
+  },
+  strike: {
+    h: [0.2, 2.7, 1.7],
+    f: [-0.6, -0.2, 0.8],
+    p: [-0.8, 0, -0.5],
+    r: { h: [1.8, 3.2, -0.2], f: [0.9, 0.2, 0], p: [0, -1, 0], c: 0.2 },
+    side: -1,
+    twist: -0.75,
+    lean: 0.18,
+    k: 18,
+  },
+  // hands to her lips, then away
+  sing: {
+    h: [0.75, 3.55, 1.05],
+    f: [0.3, 0.8, 0.5],
+    p: [-0.4, 0.4, 0.8],
+    c: 0.35,
+    w: [
+      [-0.45, 0.35, 0.3],
+      [0.25, 0.3, 0.25],
+      [0.95, 0.2, 0.2],
+    ],
+    nod: -0.25,
+    halo: 1.2,
+    k: 5,
+  },
+  stoop: {
+    h: [0.95, 2.6, -0.7],
+    f: [0.3, -0.5, -0.8],
+    p: [0, 0, -1],
+    c: 0.5,
+    w: [
+      [-0.15, -0.75, -0.55],
+      [0.45, -0.85, -0.6],
+      [0.95, -0.75, -0.5],
+    ],
+    lean: -0.28,
+    nod: 0.35,
+    y: 0.7,
+    k: 6,
+  },
+  dive: {
+    h: [0.5, 4.5, 1.25],
+    f: [0, 0.75, 0.65],
+    p: [0, -1, 0],
+    c: 0.4,
+    w: [
+      [-0.6, -1.05, -0.35],
+      [-0.1, -1.15, -0.4],
+      [0.3, -1.05, -0.35],
+    ],
+    lean: 0.62,
+    nod: -0.45,
+    y: 0.1,
+    k: 16,
+  },
+  pray: {
+    h: [0.06, 3.35, 0.85],
+    f: [0, 0.98, 0.2],
+    p: [-1, 0, 0],
+    c: 0,
+    w: [
+      [-0.55, 0.75, 0.6],
+      [0.35, 0.7, 0.55],
+      [1.15, 0.45, 0.4],
+    ],
+    lean: 0.1,
+    nod: 0.5,
+    y: 0.85,
+    halo: 0.85,
+    k: 5,
+  },
+  // robes drawn wide, for what is inside to look out
+  reveal: {
+    h: [1.5, 2.3, 0.75],
+    f: [0.5, -0.5, 0.6],
+    p: [0.3, 0.3, 0.9],
+    c: 0.45,
+    w: [
+      [-0.25, -0.25, 0.15],
+      [0.45, -0.2, 0.3],
+      [1.1, -0.1, 0.3],
+    ],
+    lean: -0.24,
+    nod: 0.2,
+    y: 0.3,
+    robe: 1.5,
+    halo: 1.15,
+    k: 7,
+  },
+  judge: {
+    h: [1.45, 4.95, 0.35],
+    f: [0.25, 0.95, 0.1],
+    p: [-0.5, 0, 0.85],
+    c: 0,
+    w: [
+      [0.1, 0, -0.1],
+      [0.65, 0, -0.1],
+      [1.25, 0, 0],
+    ],
+    lean: -0.12,
+    nod: -0.4,
+    y: 0.9,
+    halo: 1.6,
+    k: 3.5,
+  },
+  // spent: this is when to hit her
+  spent: {
+    h: [0.85, 2.15, 0.85],
+    f: [0.1, -0.95, 0.2],
+    p: [-0.2, 0, -1],
+    c: 0.5,
+    w: [
+      [-1.05, 0.25, 0.35],
+      [-0.75, 0.3, 0.45],
+      [-0.35, 0.3, 0.4],
+    ],
+    lean: 0.3,
+    nod: 0.55,
+    y: -0.3,
+    halo: 0.85,
+    k: 5,
+  },
+  // hands to the breaking mask
+  clutch: {
+    h: [0.36, 4.35, 0.62],
+    f: [-0.25, 0.95, -0.05],
+    p: [-0.3, 0, -1],
+    c: 0.35,
+    w: [
+      [-0.8, 0.5, 0.5],
+      [-0.3, 0.6, 0.6],
+      [0.3, 0.5, 0.5],
+    ],
+    lean: 0.24,
+    nod: 0.42,
+    shiver: 1,
+    halo: 0.8,
+    k: 7,
+  },
+  reach: {
+    h: [0.75, 2.9, 1.95],
+    f: [0, 0.05, 1],
+    p: [-0.2, 0.9, 0.1],
+    c: 0.25,
+    r: { h: [0.3, 3.9, 0.62], f: [-0.3, 0.9, 0.1], p: [-0.2, 0, -1], c: 0.4 },
+    w: [
+      [-1.1, 0.3, 0.3],
+      [-0.8, 0.35, 0.4],
+      [-0.45, 0.3, 0.35],
+    ],
+    lean: 0.34,
+    nod: 0.05,
+    tilt: 0.2,
+    y: -0.45,
+    robe: 1.1,
+    shiver: 0.35,
+    halo: 0.5,
+    k: 2.6,
+  },
+};
+// flatten to numbers so blending is one loop
+const TAIL = ['side', 'lean', 'twist', 'y', 'nod', 'tilt', 'robe', 'halo', 'open', 'shiver'],
+  AT = Object.fromEntries(TAIL.map((k, i) => [k, 29 + i]));
+const flat = (o, flip) => {
+  const q = { ...REST, ...o },
+    a = [q.h, q.f, q.p, q.c],
+    b = q.r ? [q.r.h, q.r.f, q.r.p, q.r.c ?? 0.2] : a,
+    v = [...(flip ? b : a), ...(flip ? a : b), ...q.w, ...TAIL.map((k) => q[k] * (flip && /side|twist|tilt/.test(k) ? -1 : 1))].flat();
+  return { v: Float32Array.from(v), k: q.k };
+};
+const POSE = Object.fromEntries(Object.entries(POSES).map(([k, o]) => [k, [flat(o), flat(o, 1)]]));
+
+// carries the cracks and the embers into the shared toon material
+function crackle(mat) {
+  const u = mat.userData.u;
+  u.uCrack = { value: 0 };
+  u.uEmber = { value: 0 };
+  const base = mat.onBeforeCompile;
+  mat.onBeforeCompile = (s) => {
+    base(s);
+    s.vertexShader = 'varying vec3 vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB=position;');
+    s.fragmentShader =
+      `varying vec3 vB; uniform float uCrack,uEmber; float tw(float x){return abs(fract(x)-.5);}\n` +
+      s.fragmentShader.replace(
+        'outgoingLight=mix(outgoingLight,uFlashC,uFlash);',
+        `if(uEmber>0.) outgoingLight*=mix(vec3(1.),vec3(1.2,.58,.42),uEmber*smoothstep(1.3,3.3,abs(vB.x)));
+         if(uCrack>0.){ vec3 q=vB*vec3(.85,.62,.85);
+           float a=tw(q.x+.95*tw(q.y*1.3+q.z*.7)+.3*tw(q.y*4.3+q.x*2.3)), b=tw(q.y*.8+1.1*tw(q.x*1.5-q.z*.9)+.28*tw(q.x*4.7+q.y*2.1));
+           float n=min(a,b), rv=smoothstep(0.,.5,uCrack*4.6-length((vB-vec3(0.,4.3,.2))*vec3(1.,.95,1.)))*(1.-.92*smoothstep(1.1,1.9,abs(vB.x))*step(vB.z,-.3)), w=.01+.032*rv;
+           outgoingLight+=vec3(.3,.05,.0)*(1.-smoothstep(w,w*4.,n))*rv;
+           outgoingLight=mix(outgoingLight,vec3(2.1,.62,.1),(1.-smoothstep(w*.45,w,n))*rv); }
+         outgoingLight=mix(outgoingLight,uFlashC,uFlash);`,
+      );
+  };
+  mat.customProgramCacheKey = () => 'boss';
+  return u;
+}
+
+function lamps() {
+  // everything that burns: the eye, what the robes hide, the heart and the halos
+  const eye = new Geo(),
+    pupil = new Geo(),
+    inner = new Geo(),
+    sun = new Geo(),
+    ring = new Geo(),
+    beads = new Geo();
+  eye.add(sph(0.27, 14), [0x8a1204, 0xe8741c], { s: [1.12, 1, 0.62] });
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * TAU;
-    b.add(cone(0.3, 0.9, 5), i % 2 ? [0xffd9a0, 0xfff4da] : [0xf08e86, 0xffd9c8], {
-      p: [Math.sin(a) * 1.32, 0.1, Math.cos(a) * 1.32],
-      r: [Math.PI, a, 0],
-      s: [1, 1, 0.35],
+    eye.add(cone(0.05, i % 2 ? 0.2 : 0.34, 3), 0xe06a14, { p: [Math.sin(a) * 0.36, Math.cos(a) * 0.34, -0.03], r: [0, 0, -a] });
+  }
+  pupil
+    .add(sph(0.15, 12), 0xffc23a, { s: [1, 1, 0.4] })
+    .add(sph(0.12, 10), 0x1c0208, { p: [0, 0, 0.03], s: [0.4, 1.2, 0.5] })
+    .add(sph(0.025, 5), 0xffffff, { p: [0.05, 0.07, 0.085] });
+  // inside the robes: a column of eyes
+  for (const [x, y, z, s] of [
+    [0, 1.72, 0.44, 0.8],
+    [-0.13, 1.32, 0.52, 0.62],
+    [0.17, 1.1, 0.56, 0.9],
+    [-0.16, 0.72, 0.62, 1.05],
+    [0.22, 0.45, 0.7, 0.7],
+  ])
+    inner
+      .add(sph(0.17, 8), [0x8a1204, 0xe8741c], { p: [x, y, z], s: [s * 1.3, s * 0.75, s * 0.5] })
+      .add(sph(0.09, 6), 0xffc23a, { p: [x, y, z + 0.045 * s], s: [s, s, s * 0.5] })
+      .add(sph(0.07, 5), 0x1c0208, { p: [x, y, z + 0.07 * s], s: [s * 0.4, s * 1.2, s * 0.5] });
+  const rim = (r, w, n) => new T.TorusGeometry(r, w, 3, n);
+  sun.add(rim(1.02, 0.05, 40), 0xc06a12).add(rim(0.9, 0.018, 28), 0xf0b860);
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * TAU,
+      L = i % 6 === 0 ? 0.85 : i % 2 ? 0.26 : 0.48;
+    sun.add(cone(i % 2 ? 0.045 : 0.07, L, 3), [0xc06a12, 0xffdf9a], {
+      p: [Math.sin(a) * (1.06 + L / 2), Math.cos(a) * (1.06 + L / 2), 0],
+      r: [0, 0, -a],
+      s: [1, 1, 0.5],
     });
   }
-  b.add(tor(0.5, 0.06, 24), GOLD, { p: [0, 2.6, 0], r: [1.57, 0, 0] })
-    .add(tor(0.95, 0.04, 30), GOLD, { p: [0, 1.25, 0], r: [1.57, 0, 0] })
-    .add(box(0.34, 2.1, 0.06), GOLD, { p: [0, 1.55, 0.82], r: [-0.36, 0, 0] });
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * TAU + 0.3;
-    b.add(cyl(0.04, 0.1, 1.5, 6), [0xffc95c, 0xfff0b8], {
-      p: [Math.sin(a) * 0.25, 3.6, Math.cos(a) * 0.15 - 0.2],
-      r: [Math.cos(a) * -0.3 + 0.12, 0, -Math.sin(a) * 0.35],
-    });
-  }
-  b.add(sph(0.36, 14), [0xffc95c, 0xfff0b8], { p: [0, 4.12, -0.1] });
-  l.add(ico(0.2, 1), HOT, { p: [0, 2.95, 0.4] });
-  const half = (g, s) => {
-    const h = new T.SphereGeometry(0.34, 14, 14, s > 0 ? -Math.PI / 2 + Math.PI / 2 : Math.PI / 2 + Math.PI / 2, Math.PI / 2);
-    g.add(new T.SphereGeometry(0.34, 12, 14, s > 0 ? Math.PI / 2 : 0, Math.PI / 2), PORC, { s: [0.86, 1.16, 0.9] });
-    h.dispose();
-    g.add(box(0.13, 0.022, 0.04), 0x5a2a20, { p: [s * 0.13, 0.03, 0.28], r: [0, s * 0.4, -s * 0.15] })
-      .add(box(0.02, 0.22, 0.03), 0xe9a93a, { p: [s * 0.15, -0.12, 0.26], r: [0, s * 0.4, 0] })
-      .add(box(0.045, 0.022, 0.04), 0xd8576a, { p: [s * 0.022, -0.2, 0.285] });
-  };
-  half(mk, 1);
-  half(mk2, -1);
-  eye.add(sph(0.3, 16), [0xff7a1f, 0xffe38a]).add(sph(0.13, 12), 0x3a0712, { p: [0, 0, 0.24], s: [0.45, 1.5, 0.5] });
+  ring.add(rim(0.7, 0.02, 28), 0xd99a44);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
-    eye.add(cone(0.06, i % 2 ? 0.35 : 0.55, 4), 0xffd35c, { p: [Math.sin(a) * 0.42, Math.cos(a) * 0.42, -0.02], r: [0, 0, -a] });
+    ring.add(sph(i % 3 ? 0.03 : 0.06, 5), 0xffe9c0, { p: [Math.sin(a) * 0.7, Math.cos(a) * 0.7, 0] });
+    ring.add(box(0.014, 0.16, 0.014), 0xc06a12, { p: [Math.sin(a) * 0.6, Math.cos(a) * 0.6, 0], r: [0, 0, -a] });
   }
-  H1.add(tor(1.05, 0.05, 40), 0xffc53d);
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * TAU;
-    H1.add(cone(0.05, i % 2 ? 0.35 : 0.6, 4), 0xffdd7a, { p: [Math.sin(a) * 1.28, Math.cos(a) * 1.28, 0], r: [0, 0, -a] });
-  }
-  H2.add(tor(0.72, 0.035, 36), 0xfff0b0);
+  beads.add(rim(1.5, 0.018, 40), 0xc06a12);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * TAU;
-    H2.add(ico(0.08, 0), 0xffffff, { p: [Math.sin(a) * 0.72, Math.cos(a) * 0.72, 0] });
+    beads.add(cone(0.07, 0.26, 3), 0xe8a03a, { p: [Math.sin(a) * 1.5, Math.cos(a) * 1.5, 0], r: [0, 0, -a], s: [1, 1, 0.4] });
+    beads.add(cone(0.07, 0.2, 3), 0xe8a03a, { p: [Math.sin(a) * 1.36, Math.cos(a) * 1.36, 0], r: [0, 0, Math.PI - a], s: [1, 1, 0.4] });
   }
-  add(b.build());
-  lit(l.build());
-  const mR = add(mk.build()),
-    mL = add(mk2.build()),
-    E = lit(eye.build()),
-    h1 = lit(H1.build()),
-    h2 = lit(H2.build());
-  for (const q of [mR, mL, E]) q.position.set(0, 4.08, 0.1);
-  E.visible = false;
-  E.scale.setScalar(0.9);
-  h1.position.set(0, 4.3, -0.55);
-  h2.position.set(0, 4.3, -0.5);
-  const aL = add(arm(1).build()),
-    aR = add(arm(-1).build());
-  aL.position.set(0.42, 3.2, 0.1);
-  aR.position.set(-0.42, 3.2, 0.1);
-  const W = [];
-  for (let i = 0; i < 3; i++)
-    for (const s of [-1, 1]) {
-      const g = feather(new Geo(), s, 9, [2.7, 3.5, 2.5][i]),
-        q = add(g.build());
-      q.position.set(s * 0.2, [2.2, 2.75, 3.1][i], -0.4 - i * 0.06);
-      q.userData = { s, i };
-      W.push(q);
-    }
+  return { eye, pupil, inner, sun, ring, beads };
+}
+
+const X = new T.Vector3(),
+  Y = new T.Vector3(),
+  Z = new T.Vector3(),
+  A = new T.Vector3(),
+  E = new T.Vector3(),
+  H = new T.Vector3(),
+  m4 = new T.Matrix4(),
+  q0 = new T.Quaternion(),
+  UPPER = 0.86,
+  FORE = 0.82;
+
+export function bossModel({ M, body, add, lit }) {
+  const geo = unpack(boss.body),
+    probe = add(geo),
+    ink = probe.children[0].material,
+    u = crackle(M.mat);
+  body.remove(probe);
+  const bones = BONES.map(([, up, x, y, z]) => {
+    const b = new T.Bone(),
+      p = up < 0 ? [0, 0, 0] : BONES[up].slice(2);
+    b.position.set(x - p[0], y - p[1], z - p[2]);
+    b.userData.p = b.position.clone();
+    return b;
+  });
+  BONES.forEach(([, up], i) => (up < 0 ? body : bones[up]).add(bones[i]));
+  body.updateMatrixWorld(true);
+  const skel = new T.Skeleton(bones),
+    skin = new T.SkinnedMesh(geo, M.mat),
+    line = new T.SkinnedMesh(geo, ink),
+    trim = new T.SkinnedMesh(unpack(boss.trim), M.mat);
+  for (const m of [skin, line, trim]) {
+    m.frustumCulled = false;
+    body.add(m);
+    m.bind(skel, skin.matrixWorld);
+  }
+  skin.castShadow = true;
+  const [root, hem, chest, head, hair, mL, mR] = bones,
+    L = lamps(),
+    lamp = (k, on, x, y, z) => {
+      const m = lit(L[k].build(), on);
+      m.position.set(x, y, z);
+      return m;
+    },
+    eye = lamp('eye', head, 0, 0.52, 0.2),
+    pupil = lamp('pupil', eye, 0, 0, 0.14),
+    inner = lamp('inner', root, 0, 0, 0),
+    halos = new T.Group();
+  head.add(halos);
+  halos.position.set(0, 0.62, -0.5);
+  const sun = lamp('sun', halos, 0, 0, 0),
+    ring = lamp('ring', halos, 0, 0, 0.06),
+    beads = lamp('beads', halos, 0, 0, -0.08);
+  eye.visible = inner.visible = false;
+
+  const cur = POSE.rest[0].v.slice();
+  let want = POSE.rest[0],
+    crack = 0,
+    ember = 0,
+    lid = 0,
+    sway = 0;
   M.h = 6;
-  M.eye = E;
-  M.broken = 0;
-  M.arms = 0;
-  M.update = (t, dt, mv) => {
-    body.position.y = 0.35 + Math.sin(t * 1.3) * 0.15;
-    h1.rotation.z = t * 0.35;
-    h2.rotation.z = -t * 0.6;
-    body.rotation.x = mv * 0.06;
-    const k = M.atk;
-    for (const q of W) {
-      const { s, i } = q.userData;
-      q.rotation.z = s * ([-0.75, -0.1, 0.62][i] + Math.sin(t * 1.6 + i) * 0.07 + k * 0.22);
-      q.rotation.y = -s * (0.25 + Math.sin(t * 1.6 - i * 0.5) * 0.14 - k * 0.35);
-    }
-    aL.rotation.x = aR.rotation.x = -k * 1.5;
-    aL.rotation.z = k * 0.5;
-    aR.rotation.z = -k * 0.5;
-    if (M.broken) {
-      M.broken = Math.min(1, M.broken + dt * 1.6);
-      const u = M.broken;
-      mR.position.x = u * 1.6;
-      mL.position.x = -u * 1.6;
-      mR.position.y = mL.position.y = 4.08 + u * 0.7 - u * u * 5;
-      mR.rotation.z = -u * 3;
-      mL.rotation.z = u * 3;
-      if (u >= 1) mR.visible = mL.visible = false;
-      E.visible = true;
-      E.scale.setScalar(0.95 + Math.sin(t * 6) * 0.07);
-    }
+  M.eye = eye;
+  M.broken = 0; // raised above 0 when the mask gives way
+  M.crack = 0; // how far the cracks have run, 0 to 1
+  M.fall = 0; // 0 to 1: the halos come down
+  M.look = 0; // where her head turns, relative to her body
+  M.pose = (name, flip = 0, snap) => {
+    want = POSE[name][flip ? 1 : 0];
+    if (snap) cur.set(want.v);
   };
+
+  // shoulder to hand with the elbow out and down
+  const arm = (i, t, tm) => {
+    const s = i ? -1 : 1,
+      o = i * 10,
+      up = bones[7 + i],
+      lo = bones[9 + i],
+      ha = bones[11 + i],
+      sh = cur[AT.shiver] * 0.02;
+    A.set(s * 0.44, 3.62, 0);
+    H.set(s * cur[o] + Math.sin(tm * 47 + i) * sh, cur[o + 1] + Math.sin(tm * 1.7 + i) * 0.05 + Math.sin(tm * 53) * sh, cur[o + 2]);
+    X.copy(H).sub(A);
+    const d = clamp(X.length(), 0.3, UPPER + FORE - 0.01);
+    X.normalize();
+    H.copy(A).addScaledVector(X, d);
+    const c = clamp((UPPER * UPPER + d * d - FORE * FORE) / (2 * UPPER * d), -1, 1);
+    Y.set(s * 0.75, -0.65, -0.35);
+    Y.addScaledVector(X, -Y.dot(X)).normalize();
+    E.copy(A)
+      .addScaledVector(X, c * UPPER)
+      .addScaledVector(Y, Math.sqrt(1 - c * c) * UPPER);
+    limb(up, X.copy(E).sub(A), s, null);
+    limb(lo, X.copy(H).sub(E), s, up);
+    // the hand: x along the fingers, y away from the palm
+    X.set(s * cur[o + 3], cur[o + 4], cur[o + 5]).normalize();
+    Y.set(-s * cur[o + 6], -cur[o + 7], -cur[o + 8]);
+    basis(ha, s, null);
+    q0.copy(up.quaternion).multiply(lo.quaternion).invert();
+    ha.quaternion.premultiply(q0);
+    bones[13 + i].rotation.z = -s * (cur[o + 9] + Math.sin(tm * 1.9 + i * 2) * 0.06);
+  };
+  const basis = (b, s) => {
+    // modelled along +x for the left and -x for the right
+    X.multiplyScalar(s);
+    Y.addScaledVector(X, -Y.dot(X)).normalize();
+    Z.crossVectors(X, Y);
+    b.quaternion.setFromRotationMatrix(m4.makeBasis(X, Y, Z));
+  };
+  const limb = (b, dir, s, up) => {
+    X.copy(dir).normalize();
+    Y.set(0, 1, 0);
+    if (Math.abs(X.y) > 0.9) Y.set(-s * Math.sign(X.y) * 0.8, 0.2, -0.5 * Math.sign(X.y)); // straight up or down: keep the sleeve behind the arm
+    basis(b, s);
+    if (up) b.quaternion.premultiply(q0.copy(up.quaternion).invert());
+  };
+
+  M.update = (t, dt, mv) => {
+    const k = 1 - Math.exp(-want.k * dt),
+      W = want.v;
+    for (let i = 0; i < cur.length; i++) cur[i] += (W[i] - cur[i]) * k;
+    const sh = cur[AT.shiver] * Math.sin(t * 61) * 0.02,
+      br = M.broken ? 1 : 0,
+      lean = cur[AT.lean] + mv * 0.1;
+    body.position.y = 0.42 + Math.sin(t * 1.3) * 0.13 + cur[AT.y];
+    body.rotation.set(lean * 0.45, 0, 0);
+    chest.rotation.set(lean * 0.6 + sh, cur[AT.twist], sh);
+    head.rotation.set(cur[AT.nod] - lean * 0.5 + Math.sin(t * 0.9) * 0.03, clamp(M.look, -0.7, 0.7) - cur[AT.twist] * 0.6, cur[AT.tilt] + sh);
+    sway = damp(sway, mv, 2.5, dt);
+    hem.rotation.set(sway * 0.16 - lean * 0.3 + Math.sin(t * 1.3 - 0.8) * 0.025, 0, Math.sin(t * 0.8) * 0.02);
+    hair.rotation.set(-cur[AT.nod] * 0.5 + sway * 0.12 + Math.sin(t * 1.1) * 0.03, 0, Math.sin(t * 0.7) * 0.03);
+    arm(0, t, t);
+    arm(1, t, t);
+    // wings: after the mask they sit higher and arch forward over her
+    const sd = cur[AT.side],
+      mant = ember;
+    for (let i = 0; i < 6; i++) {
+      const n = i >> 1,
+        s = i & 1 ? -1 : 1,
+        o = 20 + n * 3,
+        beat = Math.sin(t * 1.7 - n * 0.5) * (0.06 + mv * 0.05) + sh,
+        sk = sd * s;
+      bones[17 + i].rotation.set(
+        0,
+        -s * (cur[o + 1] + beat * 0.8 - sk * 0.75 + mant * 0.12),
+        s * (cur[o] + beat + sk * 0.3 + mant * [0.1, 0.24, 0.22][n]),
+      );
+      bones[23 + i].rotation.set(
+        0,
+        -s * (cur[o + 2] - beat * 1.2 - sk * 0.35 + mant * 0.22),
+        s * (Math.sin(t * 1.7 - n * 0.5 - 0.9) * 0.07 - mant * 0.16),
+      );
+    }
+    crack = damp(crack, M.crack, 3, dt);
+    u.uCrack.value = crack;
+    if (M.broken) {
+      M.broken = Math.min(1, M.broken + dt * 1.1);
+      const q = M.broken,
+        fall = q * 0.5 - q * q * 6.5;
+      for (const [b, s] of [
+        [mL, 1],
+        [mR, -1],
+      ]) {
+        b.position.set(b.userData.p.x + s * q * 1.7, b.userData.p.y + fall, b.userData.p.z + q * 0.9);
+        b.rotation.set(q * 2.4, s * q * 1.8, -s * q * 2.6);
+        b.scale.setScalar(q >= 1 ? 0.0001 : 1);
+      }
+      ember = damp(ember, 1, 1.6, dt);
+      lid = damp(lid, 1, 5, dt);
+      eye.visible = inner.visible = true;
+      const bl = lid * (Math.sin(t * 0.9) > 0.985 ? 0.15 : 1);
+      eye.scale.set(0.8 + lid * 0.25, Math.max(0.03, bl * (1.05 + Math.sin(t * 6) * 0.04)), 1);
+      pupil.position.x = clamp(M.look, -0.8, 0.8) * 0.1;
+      pupil.position.y = -0.03;
+    }
+    u.uEmber.value = ember;
+    const rb = cur[AT.robe] + br * ember * (0.62 + Math.sin(t * 1.4) * 0.07);
+    bones[15].rotation.y = Math.min(1.9, rb);
+    bones[16].rotation.y = -Math.min(1.9, rb);
+    const f = M.fall,
+      hs = cur[AT.halo];
+    halos.position.set(0, 0.62 - f * f * 4.6, -0.5 - f * 0.5);
+    halos.rotation.set(-f * 1.45 - head.rotation.x * 0.7, 0, 0);
+    halos.scale.setScalar(damp(halos.scale.x, hs, 8, dt));
+    sun.rotation.z = t * 0.25;
+    ring.rotation.z = -t * 0.55;
+    beads.rotation.z = t * 0.1;
+    ring.scale.setScalar(1 + (hs - 1) * 0.5);
+    beads.scale.setScalar(lerp(0.88, 1.12, ember) + (hs - 1) * 0.4);
+  };
+  // the shape that shatters: the same body, frozen as she was at the end
+  M.bake = () => {
+    M.broken = 1;
+    M.crack = M.fall = 1;
+    M.pose('reach', 0, 1);
+    for (let i = 0; i < 3; i++) M.update(0, 9, 0);
+    M.root.updateMatrixWorld(true);
+    skel.update();
+    return new Map(
+      [skin, trim].map((m) => {
+        const g = m.geometry.clone(),
+          P = g.attributes.position,
+          v = new T.Vector3();
+        for (let i = 0; i < P.count; i++) {
+          m.applyBoneTransform(i, v.fromBufferAttribute(P, i));
+          P.setXYZ(i, v.x, v.y, v.z);
+        }
+        const o = g.toNonIndexed();
+        o.computeVertexNormals();
+        return [m, o];
+      }),
+    );
+  };
+  M.update(0, 0, 0);
 }

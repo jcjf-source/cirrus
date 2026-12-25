@@ -706,8 +706,9 @@ class Core {
     }
     const port = clamp(1.2 - this.cam.aspect, 0, 0.7),
       k = 1 - Math.exp(-7 * real),
-      lz = port * 2.6 + (this.boss ? -1.2 : 0);
-    this.look.x += (p.x + this.in.mx * 1 - this.look.x) * k;
+      b = this.boss, // keep both of them in the frame, her below the bar with her name
+      lz = port * 2.6 + (b ? clamp((b.z - p.z) * 0.42, -4, 3.5) - (1.4 + port * 2) * clamp(0.6 - (b.z - p.z) / 8, 0, 1) : 0);
+    this.look.x += (p.x + this.in.mx * 1 + (b ? clamp((b.x - p.x) * 0.3, -2.2, 2.2) : 0) - this.look.x) * k;
     this.look.z += (p.z + this.in.my * 1 + lz - this.look.z) * k;
   }
   view() {
