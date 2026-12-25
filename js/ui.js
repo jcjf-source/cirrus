@@ -325,7 +325,7 @@ export class UI {
   got(it, worn) {
     const d = document.createElement('div');
     d.textContent = it.name + (worn ? ', equipped' : '');
-    d.style.color = D.RARITY[it.rarity].color;
+    d.style.color = D.colorOf(it);
     const b = $('#got');
     b.append(d);
     while (b.children.length > 4) b.firstChild.remove();
@@ -414,7 +414,7 @@ export class UI {
         k = D.SKILLS[id],
         lock = s.lvl < k.lvl,
         two = id === 'leap' && s.mods.leap === 'twice',
-        max = k.cd * (1 - st.cdr) || 1,
+        max = (two ? k.cd * (1 - st.cdr) : g.cdOf(id)) || 1,
         cd = lock ? 0 : two ? (p.leaps < 1 ? 1 - p.leapT / max : 0) : clamp((p.cds[id] || 0) / max, 0, 1);
       set('cd' + id, Math.round(cd * 60), (v) => {
         b.style.setProperty('--cd', v / 60);
@@ -429,7 +429,7 @@ export class UI {
       set('n' + id, cd > 0 && max > 1 ? Math.ceil(cd * max) : '', (v) => {
         b.querySelector('b').textContent = v;
       });
-      set('st' + id, lock ? 'lock' : p.um < k.cost ? 'dry' : '', (v) => {
+      set('st' + id, lock ? 'lock' : !g.canPay(id) ? 'dry' : '', (v) => {
         b.classList.toggle('lock', v === 'lock');
         b.classList.toggle('dry', v === 'dry');
       });
@@ -494,7 +494,7 @@ export class UI {
     }
     const used = [];
     for (const l of [...g.loot].sort((a, b) => (b.it.rarity || 0) - (a.it.rarity || 0))) {
-      if (l.it.coin || l.t < 0.45) continue;
+      if (l.it.coin || l.sift || !l.down) continue;
       let [x, y] = P(l.x, 1, l.z);
       if (x < 0 || x > W || y < 0 || y > H) continue;
       c.font = "14px 'Gowun Dodum',sans-serif";
@@ -505,7 +505,7 @@ export class UI {
       c.beginPath();
       c.roundRect(x - w / 2, y - 15, w, 21, 6);
       c.fill();
-      c.fillStyle = D.RARITY[l.it.rarity].color;
+      c.fillStyle = D.colorOf(l.it);
       c.fillText(l.it.name, x, y);
     }
     for (const n of g.nums) {
@@ -576,20 +576,20 @@ export class UI {
       d: b.dps / a.dps - 1,
       l: b.life - a.life,
       r: b.armour - a.armour,
-      v: (b.dps / a.dps) * Math.sqrt((b.life * (1 + b.armour / 95)) / (a.life * (1 + a.armour / 95))),
+      v: this.g.worth(it),
     };
   }
   cell(it, slot) {
     if (!it) return `<button class="cell" disabled aria-label="Empty ${D.SLOTS[slot]}">${svg(ICON[slot])}</button>`;
     const worn = this.g.s.gear[it.slot] === it;
-    return `<button class="cell ${this.sel === it ? 'sel' : ''} ${it.fresh ? 'fresh' : ''} ${!worn && this.score(it).v > 1.01 ? 'up' : ''}" style="--c:${D.RARITY[it.rarity].color}" data-id="${it.id}" aria-label="${it.name}">${it.slot === 'sword' ? `<img alt="" src="${this.g.swordShot(it)}">` : svg(ICON[it.slot])}</button>`;
+    return `<button class="cell ${this.sel === it ? 'sel' : ''} ${it.fresh ? 'fresh' : ''} ${!worn && this.score(it).v > 1.01 ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}">${it.slot === 'sword' ? `<img alt="" src="${this.g.swordShot(it)}">` : svg(ICON[it.slot])}</button>`;
   }
   gear() {
     const g = this.g,
       s = g.s,
       st = g.st;
     if (!s.bag.includes(this.sel) && !Object.values(s.gear).includes(this.sel)) this.sel = s.gear.sword;
-    const junk = s.bag.filter((b) => b.rarity < 2 && this.score(b).v <= 1.01);
+    const junk = g.weaker(2);
     $('#pbody').innerHTML =
       `<div class="gear"><div><div class="hero" id="shot"></div><div class="sum"><div><b>${Math.round(st.dps)}</b>Damage/s</div><div><b>${st.life}</b>Life</div><div><b>${st.armour}</b>Armour</div><div><b>${s.shards}</b>Dusk shards</div></div><div class="slots">${Object.keys(
         D.SLOTS,
@@ -597,9 +597,9 @@ export class UI {
         .map((k) => this.cell(s.gear[k], k))
         .join(
           '',
-        )}</div><div class="cap"><span>Bag ${s.bag.length} / 30</span><button id="junk" ${junk.length ? '' : 'disabled'}>${junk.length ? `Break down ${junk.length} weaker` : 'Nothing to break down'}</button></div><div class="bag">${s.bag.map((b) => this.cell(b)).join('')}</div></div><div id="card">${this.card(this.sel)}</div></div>`;
+        )}</div><div class="cap"><span>Bag ${s.bag.length} / 30</span><button id="sift">On pick-up break down: ${['nothing', 'common', 'up to enchanted', 'up to rare'][s.sift]}</button><button id="junk" ${junk.length ? '' : 'disabled'}>${junk.length ? `Break down ${junk.length} weaker` : 'Nothing to break down'}</button></div><div class="bag">${s.bag.map((b) => this.cell(b)).join('')}</div></div><div id="card">${this.card(this.sel)}</div></div>`;
     {
-      const k = s.gear.sword ? s.gear.sword.base + '_' + s.gear.sword.rarity : '',
+      const k = s.gear.sword ? D.swordLook(s.gear.sword) + '_' + s.gear.sword.rarity : '',
         w = $('#shot').clientWidth;
       if (this.shotK !== k + w) {
         this.shotK = k + w;
@@ -615,6 +615,11 @@ export class UI {
         this.keep();
       };
     });
+    $('#sift').onclick = () => {
+      g.setSift((s.sift + 1) % 4);
+      sfx('ui');
+      this.keep();
+    };
     $('#junk').onclick = () => {
       this.toast(`+${g.scrap(junk)} Dusk shards`);
       this.keep();
@@ -647,25 +652,60 @@ export class UI {
     if (!it) return '';
     const g = this.g,
       worn = g.s.gear[it.slot] === it,
-      m = D.temperMul(it),
       c = D.temperCost(it),
       f = worn ? null : this.score(it),
       sg = (v, t, u = '') =>
         Math.abs(v) < (u ? 0.005 : 1)
           ? ''
           : `<span class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '+' : '−'}${u ? pc(Math.abs(v)) : Math.abs(Math.round(v))} ${t}</span>`;
-    return `<div class="card" style="--c:${D.RARITY[it.rarity].color}"><h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${D.RARITY[it.rarity].name} ${D.SLOTS[it.slot].toLowerCase()}, item level ${it.il}${worn ? ', equipped' : ''}</div><ul>${it.dmg ? `<li>${Math.round(it.dmg[0] * m)} to ${Math.round(it.dmg[1] * m)} sword damage</li>` : ''}${it.arm ? `<li>${Math.round(it.arm * m)} armour</li>` : ''}${Object.entries(
-      it.st,
-    )
-      .map(([k, v]) => `<li>+${D.STAT[k][1] ? pc(v) : v} ${D.STAT[k][0]}</li>`)
-      .join(
-        '',
-      )}</ul>${it.myth ? `<p class="myth">${D.MYTHICS.find((q) => q.id === it.myth).text}</p>` : ''}${f ? `<div class="vs">${sg(f.d, 'damage', '%') + sg(f.l, 'life') + sg(f.r, 'armour') || 'About the same as what you wear'}</div>` : ''}<div class="acts">${worn ? '' : '<button id="eq" class="main">Equip</button>'}${it.temper >= 6 || it.slot === 'amulet' || it.slot === 'ring' ? '' : `<button id="tm" ${g.s.shards < c ? 'disabled' : ''}>Temper +8% (${c} shards)</button>`}${worn ? '' : `<button id="sc">Break down (+${D.scrapValue(it)})</button>`}</div></div>`;
+    return `<div class="card" style="--c:${D.colorOf(it)}"><h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${D.RARITY[it.rarity].name} ${D.SLOTS[it.slot].toLowerCase()}, item level ${it.il}${worn ? ', equipped' : ''}</div>${this.lines(it)}${f ? `<div class="vs">${sg(f.d, 'damage', '%') + sg(f.l, 'life') + sg(f.r, 'armour') || 'About the same as what you wear'}</div>` : ''}<div class="acts">${worn ? '' : '<button id="eq" class="main">Equip</button>'}${!D.canTemper(it) ? '' : `<button id="tm" ${g.s.shards < c ? 'disabled' : ''}>Temper +8% (${c} shards)</button>`}${worn ? '' : `<button id="sc">Break down (+${D.scrapValue(it)})</button>`}</div>${this.forge(it)}</div>`;
+  }
+  lines(it) {
+    const n = it.set ? Object.values(this.g.s.gear).filter((q) => q?.set === it.set).length : 0,
+      L = D.itemLines(it, n),
+      li = (k) =>
+        L.filter((l) => k.includes(l.kind))
+          .map((l) => `<li>${l.text}</li>`)
+          .join('');
+    return `<ul>${li(['base', 'imp', 'affix'])}</ul>${L.filter((l) => l.kind === 'power')
+      .map((l) => `<p class="myth">${l.text}</p>`)
+      .join('')}${
+      it.set
+        ? `<p style="color:${D.SET_COLOR};margin:8px 0 2px">${D.setOf(it).name}, ${n} of ${D.setOf(it).pieces.length}</p>${L.filter(
+            (l) => l.kind === 'set',
+          )
+            .map((l) => `<div style="opacity:${l.on ? 1 : 0.55};font-size:15px">${l.text}</div>`)
+            .join('')}`
+        : ''
+    }`;
+  }
+  // the deeper forge: re-cut one affix, raise to the current level, imprint a learned power
+  forge(it) {
+    const g = this.g,
+      has = (c) => (g.s.shards < c ? 'disabled' : ''),
+      cut = D.rerollCost(it),
+      keys = Object.keys(it.st).filter((k) => D.canReroll(it, k)),
+      up = D.raiseCost(it, g.il()),
+      imp = g.imprints(it),
+      ic = D.imprintCost(it);
+    if (!keys.length && !g.canRaise(it) && !imp.length) return '';
+    // one listener for every forge button, whichever card is showing
+    this.forgeOn ??=
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest?.('[data-forge]');
+        if (!b || !this.sel) return;
+        const [a, v] = b.dataset.forge.split(':');
+        if (a === 'cut') g.reroll(this.sel, v);
+        if (a === 'up') g.raise(this.sel);
+        if (a === 'imp') g.imprint(this.sel, v);
+        this.keep();
+      }) || 1;
+    return `<details ${this.forgeOpen ? 'open' : ''} ontoggle="cirrus.ui.forgeOpen=this.open" style="margin-top:12px"><summary>Forge</summary><div class="acts">${g.canRaise(it) ? `<button data-forge="up" ${has(up)}>Raise to level ${g.il()} (${up} shards)</button>` : ''}${keys.map((k) => `<button data-forge="cut:${k}" ${has(cut)}>Swap “${D.STAT[k][0]}” (${cut})</button>`).join('')}${imp.map((m) => `<button data-forge="imp:${m.id}" ${has(ic)}>Imprint ${m.name} (${ic})</button>`).join('')}</div></details>`;
   }
   stars() {
     const s = this.g.s,
       T0 = D.TALENTS,
-      can = (k) => !s.talents[k] && s.pts > 0 && Object.keys(T0).some((q) => s.talents[q] && T0[q].to.includes(k)),
+      can = (k) => this.g.canChart(k),
       pickd = this.star && T0[this.star] ? this.star : 'c1',
       t = T0[pickd];
     let L = '',
@@ -700,20 +740,11 @@ export class UI {
       };
     });
     $('#tk').onclick = () => {
-      if (!can(pickd)) return;
-      s.talents[pickd] = 1;
-      s.pts--;
-      this.g.stats();
-      sfx('loot', 2);
-      this.g.save();
-      this.keep();
+      if (this.g.chart(pickd)) this.keep();
     };
     $('#rs').onclick = () => {
-      s.pts += Object.keys(s.talents).length - 1;
-      s.talents = { root: 1 };
-      this.g.stats();
+      this.g.resetStars();
       sfx('ui');
-      this.g.save();
       this.keep();
     };
   }
@@ -724,7 +755,7 @@ export class UI {
     $('#pbody').innerHTML = `<div class="arts">${D.ORDER.map((id) => {
       const k = D.SKILLS[id],
         off = s.lvl < k.lvl;
-      return `<div class="art ${off ? 'off' : ''}"><div>${svg(ICON[id])}<div><h3>${k.name}</h3><small>${off ? `Unlocks at level ${k.lvl}` : [k.mult ? `${Math.round(avg * k.mult * (1 + (st['s_' + id] || 0)))} damage` : '', k.cost ? `${k.cost} Umbra${k.hold ? ' a second' : ''}` : 'free', k.cd > 1 ? `${(k.cd * (1 - st.cdr)).toFixed(1)}s cooldown` : ''].filter(Boolean).join(', ')}</small></div></div><p>${k.text}</p><div class="mods">${k.mods.map((m) => `<button data-s="${id}" data-m="${m.id}" class="${s.mods[id] === m.id ? 'on' : ''}" ${off ? 'disabled' : ''}>${m.name}<span>${m.text}</span></button>`).join('')}</div></div>`;
+      return `<div class="art ${off ? 'off' : ''}"><div>${svg(ICON[id])}<div><h3>${k.name}</h3><small>${off ? `Unlocks at level ${k.lvl}` : [k.mult ? `${Math.round(avg * k.mult * (1 + (st['s_' + id] || 0)))} damage` : '', k.cost ? (st.blood ? `${(this.g.costOf(id) * 0.3).toFixed(1)}% life` : `${Math.round(this.g.costOf(id))} Umbra`) + (k.hold ? ' a second' : '') : 'free', this.g.cdOf(id) > 1 ? `${this.g.cdOf(id).toFixed(1)}s cooldown` : ''].filter(Boolean).join(', ')}</small></div></div><p>${k.text}</p><div class="mods">${k.mods.map((m) => `<button data-s="${id}" data-m="${m.id}" class="${s.mods[id] === m.id ? 'on' : ''}" ${off ? 'disabled' : ''}>${m.name}<span>${m.text}</span></button>`).join('')}</div></div>`;
     }).join('')}</div>`;
     document.querySelectorAll('.mods button').forEach((b) => {
       b.onclick = () => {
@@ -804,13 +835,18 @@ export class UI {
     $('#isles').innerHTML = L.map((v, i) => {
       const p = D.PALETTES[v.pal],
         loot = v.omens.reduce((a, o) => a * D.OMENS.find((q) => q.id === o).loot, 1);
-      return `<button data-i="${i}"><i style="background:linear-gradient(${hex(p.sky[0])},${hex(p.sky[1])} 60%,${hex(p.grass[1])} 61%,${hex(p.grass[0])})"></i><div><h3>${v.name}</h3><span>Tier ${v.tier + 1}</span>${v.omens
+      return `<button data-i="${i}"><i style="background:linear-gradient(${hex(p.sky[0])},${hex(p.sky[1])} 60%,${hex(p.grass[1])} 61%,${hex(p.grass[0])})"></i><div><h3>${v.name}</h3><span>${v.realmName}, tier ${v.tier + 1}</span>${v.omens
         .map((o) => {
           const q = D.OMENS.find((z) => z.id === o);
           return `<span>${q.name}: ${q.text}</span>`;
         })
         .join('')}<span class="loot">+${Math.round((loot - 1) * 100)}% loot</span></div></button>`;
     }).join('');
+    const go = g.goal();
+    $('#isles').insertAdjacentHTML(
+      'afterbegin',
+      `<p style="margin:0">${go.realm.name}. ${go.done ? go.realm.end : `${go.text}: ${go.n} of ${go.need}`}</p>`,
+    );
     document.querySelectorAll('#isles button').forEach((b) => {
       b.onclick = () => {
         $('#voyage').hidden = true;

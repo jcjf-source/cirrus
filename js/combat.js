@@ -18,7 +18,7 @@ export const Combat = (Base) =>
       if (e.vuln > 0) d *= 1.35;
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
       if (s.eclipse && p.hp < s.life / 2) d *= 1.35;
-      d = Math.max(1, Math.round(d));
+      d = Math.max(1, Math.round(d * this.dealt(e, o)));
       if (e.shield > 0) {
         const a = Math.min(e.shield, d);
         e.shield -= a;
@@ -75,7 +75,8 @@ export const Combat = (Base) =>
         e.stun = Math.max(e.stun, 0.3);
         this.cancel(e);
       }
-      if (e.hp <= 0) this.slay(e);
+      this.onHit(e, d, crit, o);
+      if (e.hp <= 0 && !e.dead) this.slay(e);
       return d;
     }
     heal(v, quiet) {
@@ -144,11 +145,12 @@ export const Combat = (Base) =>
       }
       e.m.free();
       this.foes = this.foes.filter((f) => f !== e);
-      this.xp(e.d.xp * (e.elite ? 5 : 1) * Math.pow(1.33, s.tier));
+      this.xp(e.d.xp * (e.elite ? 5 : 1) * D.scaleXp(s.tier));
       this.drop(e);
+      this.onSlay(e);
       if (this.st.killheal) this.heal(this.st.life * this.st.killheal, 1);
       p.um = Math.min(100, p.um + 2);
-      p.sip += e.elite ? 6 : 1;
+      p.sip += (e.elite ? 6 : 1) * (1 + (this.st.sipx || 0));
       if (p.sip >= 12) {
         p.sip -= 12;
         if (p.flasks < 3) {
@@ -198,11 +200,13 @@ export const Combat = (Base) =>
     hurt(d, src, kind) {
       const p = this.p;
       if (p.dead || p.inv > 0 || this.mode !== 'play') return false;
+      if (this.slip()) return false;
       const s = this.st;
-      d *= 1 - s.armour / (s.armour + 95 * Math.pow(1.17, this.s.tier));
+      d *= 1 - s.armour / (s.armour + D.armourAt(this.s.tier));
       if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
       if (s.eclipse && p.hp < s.life / 2) d *= 0.8;
       if (p.act?.id === 'leap') d *= 0.5;
+      d = this.taken(d);
       d = Math.max(1, Math.round(d));
       p.hp -= d;
       this.num({ x: p.x, z: p.z }, '-' + d, 'hurt');
@@ -214,7 +218,8 @@ export const Combat = (Base) =>
       this.buzz(25);
       sfx('hurt');
       this.ui.hurt();
-      if (p.hp <= 0) this.die();
+      this.onHurt(d);
+      if (p.hp <= 0 && !this.cheat()) this.die();
       return true;
     }
     die() {
@@ -277,7 +282,7 @@ export const Combat = (Base) =>
         k = D.SKILLS[id];
       if (this.s.lvl < k.lvl) return 'lvl';
       if (id === 'leap' && this.s.mods.leap === 'twice' ? p.leaps < 1 : p.cds[id] > 0) return 'cd';
-      if (p.um < k.cost) return 'um';
+      if (!this.canPay(id)) return this.st.blood ? 'hp' : 'um';
       return '';
     }
     press(id) {
@@ -287,6 +292,7 @@ export const Combat = (Base) =>
     }
     flask() {
       const p = this.p;
+      if (p && this.st.myth.oath) return this.drinkOath();
       if (!p || p.dead || p.flasks < 1 || p.drink > 0 || p.hp >= this.st.life) return sfx('deny');
       p.flasks--;
       p.drink = 0.7;
@@ -309,6 +315,7 @@ export const Combat = (Base) =>
       this.hero.play('roll', 0.44);
       sfx('dodge');
       p.sure = !!this.st.motion;
+      this.onDodge();
       this.fx.burst(p.x, 0.3, p.z, 7, [0xffffff, 0xd9c6ff], 4, { s: 0.5 });
       if (this.st.myth.wing) {
         const x = p.x,
@@ -380,10 +387,10 @@ export const Combat = (Base) =>
         return;
       }
       if (id !== 'whirl') {
-        p.um -= k.cost;
+        this.pay(id);
         if (id === 'leap' && this.s.mods.leap === 'twice') {
           p.leaps--;
-        } else p.cds[id] = k.cd * (1 - s.cdr);
+        } else p.cds[id] = this.cdOf(id);
       }
       h.spin = 0;
       if (id !== 'roar') h.face = this.aim();
@@ -433,6 +440,7 @@ export const Combat = (Base) =>
         h.play('night', 0.7);
         p.inv = Math.max(p.inv, 0.5);
       }
+      this.onSkill(id);
     }
     fire(a) {
       const p = this.p,
@@ -453,7 +461,7 @@ export const Combat = (Base) =>
           this.fx.slash(p.x + sx * 0.2, 1.05, p.z + sz * 0.2, f, rg, 3.1, a.n ? 1 : -1, { c2: h.edge, tilt: a.n ? 0.12 : -0.12 });
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {
-              this.hit(e, 1, { crit });
+              this.hit(e, 1, { crit, sw: 1 });
               n++;
             }
           });
@@ -470,7 +478,7 @@ export const Combat = (Base) =>
           this.post.wave(x, 0.3, z, 0.55, this.cam);
           this.camKick(sx, sz, 0.3);
           this.near(x, z, r, (e) => {
-            this.hit(e, 1.75, { crit, knock: 8, lift: 4.6 });
+            this.hit(e, 1.75, { crit, knock: 8, lift: 4.6, sw: 1.75 });
             n++;
           });
           sfx('boom', 0.55);
@@ -492,7 +500,7 @@ export const Combat = (Base) =>
       if (a.id === 'chain') this.chain(f, md);
       if (a.id === 'roar') {
         sfx('roar');
-        p.roar = 8;
+        p.roar = 8 * (1 + s.roard);
         p.um = Math.min(100, p.um + 40);
         this.shake(0.6);
         for (let i = 0; i < 3; i++) this.after(i * 0.1, () => this.fx.ring(p.x, p.z, 5 + i * 2.4, i % 2 ? 0xc7a2ff : 0x4a1c9a, 0.55));
@@ -556,6 +564,7 @@ export const Combat = (Base) =>
           this.skySword(x, z, 6, 5.4 * ar, 9, 0.6);
         }
       }
+      this.onFire(a);
     }
     skySword(x, z, size, r, mult, fall) {
       const g = new T.Group();
@@ -565,17 +574,19 @@ export const Combat = (Base) =>
       }
       g.rotation.set(Math.PI, rand(TAU), 0.12);
       g.scale.setScalar(size);
-      const dur = fall + 0.75;
+      const stay = size > 4 && this.s.mods.night === 'stand' ? 5.6 : 0,
+        dur = fall + 0.75 + stay;
       let done = false;
       this.fx.add(g, dur, (t) => {
         const s = t * dur,
           k = clamp(s / fall, 0, 1);
-        g.position.set(x, 2 * size + (1 - k ** 3) * 38 - 0.3 * size - Math.max(0, s - fall - 0.45) * size * 5, z);
+        g.position.set(x, 2 * size + (1 - k ** 3) * 38 - 0.3 * size - Math.max(0, s - fall - 0.45 - stay) * size * 5, z);
         if (k >= 1 && !done) {
           done = true;
           const big = size > 4;
           this.boom(x, z, r, mult, { src: 'night', knock: big ? 12 : 5, stun: big ? 1 : 0.3 });
           if (big) {
+            this.onNight(x, z, r, mult);
             this.shake(1.1);
             this.freeze = 0.13;
             this.post.kick = 1;
@@ -661,6 +672,7 @@ export const Combat = (Base) =>
           if (md === 'barbed' && !e.dead) {
             e.bleed = 4;
           }
+          this.onCaught(e, md);
           if (e.kind === 'boss' || e.dead) return;
           const a = round ? Math.atan2(e.x - p.x, e.z - p.z) : f + (i - (got.length - 1) / 2) * 0.22;
           let l = 0.2;
@@ -696,7 +708,7 @@ export const Combat = (Base) =>
       }
       const md = this.st.motion ? 2 : 1;
       if (p.dodges < md) {
-        p.dodgeT = (p.dodgeT || 0) + dt;
+        p.dodgeT = (p.dodgeT || 0) + dt * this.dodgeRate();
         if (p.dodgeT > 1.1) {
           p.dodgeT = 0;
           p.dodges++;
@@ -709,11 +721,11 @@ export const Combat = (Base) =>
       if (p.bufT <= 0) p.buf = null;
       if (p.drink > 0) {
         p.drink -= dt;
-        this.heal(((s.life * 0.5) / 0.7) * dt, 1);
+        this.heal(((s.life * 0.5) / 0.7) * dt * this.flaskMul(), 1);
         if (Math.random() < 0.4) this.fx.mote(p.x + rand(-0.5, 0.5), rand(0.2, 1.5), p.z + rand(-0.5, 0.5), { vy: 2, c: 0x9a6bff, s: 0.3 });
       }
       p.um = Math.min(100, p.um + dt * 2.5);
-      if (!this.foes.some((e) => e.st !== 'idle')) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
+      if (!s.eclipse && !this.foes.some((e) => e.st !== 'idle')) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
       if (p.roar > 0 && Math.random() < 0.5)
         this.fx.mote(p.x + rand(-0.6, 0.6), rand(0, 1), p.z + rand(-0.6, 0.6), { vy: rand(1.5, 3), c: pick([0x4a1c9a, 0xc7a2ff]), s: 0.35, l: 0.6 });
       h.mat.userData.u.uFlash.value = Math.max(0, h.mat.userData.u.uFlash.value - dt * 5);
@@ -779,6 +791,7 @@ export const Combat = (Base) =>
             h.lift = 0;
             const r = 3.5 * (1 + s.area);
             this.boom(p.x, p.z, r, D.SKILLS.leap.mult, { src: 'leap', stun: 1.1, knock: 7 });
+            this.onLand();
             this.freeze = 0.05;
             this.shake(0.6);
             if (this.s.mods.leap === 'crater') {
@@ -799,9 +812,8 @@ export const Combat = (Base) =>
             }
           }
         } else if (a.id === 'whirl') {
-          mv = 0.82;
-          const cost = 15 * (s.stormeye ? 0.6 : 1);
-          p.um -= cost * dt;
+          mv = this.worn('storm', 2) ? 1 : 0.82;
+          this.pay('whirl', dt);
           a.tick -= dt;
           h.spin += dt * 17 * (1 + s.aspd);
           const grow = s.myth.grasp ? 1 + Math.min(0.6, a.t * 0.16) : 1,
@@ -828,7 +840,7 @@ export const Combat = (Base) =>
               for (let k = 0; k < 3; k++) this.blade(f0 + (k * TAU) / 3);
             }
           }
-          if ((!i.whirl && a.t > 0.3) || p.um <= 0) {
+          if ((!i.whirl && a.t > 0.3) || this.spent()) {
             a.dur = 0;
             h.stop();
             h.face += h.spin;
@@ -926,6 +938,7 @@ export const Combat = (Base) =>
     openChest() {
       const c = this.chest;
       c.open = true;
+      this.progress('chests', 1);
       sfx('loot', 2);
       this.fx.beam(c.x, c.z, 0.8, 0xffd24a, 1.1);
       this.fx.burst(c.x, 1, c.z, 30, [0xffd24a, 0xffffff], 7, { vy: 6 });
@@ -937,11 +950,7 @@ export const Combat = (Base) =>
       });
       for (let k = 0; k < 4; k++)
         this.after(0.15 + k * 0.12, () =>
-          this.toss(
-            D.makeItem(this.il(), k === 0 ? (Math.random() < 0.25 ? 3 : 2) : Math.max(1, D.rollRarity(2)), k === 1 ? 'sword' : null),
-            c.x,
-            c.z,
-          ),
+          this.toss(this.make(k === 0 ? (Math.random() < 0.25 ? 3 : 2) : Math.max(1, D.rollRarity(2)), k === 1 ? 'sword' : null), c.x, c.z),
         );
       this.coins(c.x, c.z, 10);
     }

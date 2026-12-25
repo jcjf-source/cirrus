@@ -409,10 +409,11 @@ export const BossFight = (Base) =>
         this.world.lock = null;
         sfx('big');
         s.clears++;
+        this.onClear();
         s.kills++;
-        this.xp(e.d.xp * Math.pow(1.33, s.tier));
-        const L = [s.first ? 3 : Math.random() < 0.22 * this.luck() ? 3 : 2, 2, 2, 1, 1];
-        L.forEach((r, k) => this.after(0.3 + k * 0.16, () => this.toss(D.makeItem(this.il() + 1, r, r === 2 && k === 1 ? 'sword' : null), e.x, e.z)));
+        this.xp(e.d.xp * D.scaleXp(s.tier));
+        const L = [s.first ? 3 : Math.random() < 0.25 * Math.sqrt(this.luck()) ? 3 : 2, 2, 2, 1, 1];
+        L.forEach((r, k) => this.after(0.3 + k * 0.16, () => this.toss(this.make(r, r === 2 && k === 1 ? 'sword' : null, 1), e.x, e.z)));
         this.coins(e.x, e.z, 14);
         this.p.flasks = 3;
         this.world.callShip();

@@ -11,6 +11,8 @@ import { Combat } from './combat.js';
 import { Loot } from './loot.js';
 import { Ai } from './ai.js';
 import { BossFight } from './bossfight.js';
+import { Campaign } from './campaign.js';
+import { Powers } from './powers.js';
 import * as D from './data.js';
 
 const SAVE = 'cirrus.save.v1',
@@ -33,6 +35,13 @@ const fresh = () => ({
   kills: 0,
   first: true,
   clears: 0,
+  dry: { r: 0, m: 0 }, // items since the last rare, since the last mythic
+  codex: {}, // powers learned from broken mythics
+  sift: 0,
+  realm: null,
+  goal: 0,
+  done: [],
+  best: 0,
 });
 
 class Core {
@@ -240,33 +249,7 @@ class Core {
         ],
       ],
     };
-    const pool = [
-      [
-        ['wisp', 6],
-        ['choir', 1],
-      ],
-      [
-        ['votary', 4],
-        ['candle', 1],
-      ],
-      [
-        ['hart', 2],
-        ['choir', 1],
-      ],
-      [
-        ['choir', 4],
-        ['candle', 1],
-      ],
-      [
-        ['votary', 2],
-        ['hart', 1],
-        ['wisp', 3],
-      ],
-      [
-        ['choir', 3],
-        ['wisp', 4],
-      ],
-    ];
+    const pool = this.realm().packs.map((q) => Object.entries(q));
     lay.P.forEach((p, i) => {
       if (p.kind === 'dock') {
         if (S) for (let k = 0; k < 3; k++) this.spawn('wisp', p.x + rand(-3, 3), p.z - 4.5 + rand(-1, 1), i, 'd');
@@ -442,7 +425,7 @@ class Core {
   }
   refreshSword() {
     const g = this.s.gear.sword;
-    if (g) this.hero.setSword(g.base, g.rarity);
+    if (g) this.hero.setSword(D.swordLook(g), g.rarity);
     this.trail.u.b.value.set(this.hero.edge);
   }
   stats() {
@@ -555,17 +538,6 @@ class Core {
       }
   }
 
-  voyages() {
-    const t = this.s.tier + 1,
-      pals = ['noon', 'amber', 'lilac', 'dawn'],
-      om = [...D.OMENS].sort(() => Math.random() - 0.5);
-    return [0, 1, 2].map((i) => {
-      const seed = (1 + Math.random() * 1e9) | 0,
-        o = om.slice(i, i + (i === 0 ? 1 : i === 1 ? (t > 2 ? 2 : 1) : 2)).map((q) => q.id),
-        tier = t + (i === 2 ? 1 : 0);
-      return { seed, tier, omens: o, pal: pals[(this.s.clears + i - 1 + 4) % 4], name: layout(seed, false).name };
-    });
-  }
   sail(v) {
     Object.assign(this.s, { seed: v.seed, tier: v.tier, omens: v.omens, pal: v.pal, first: false });
     this.begin();
@@ -672,6 +644,7 @@ class Core {
     this.tasks = [];
     const keep = T0.filter((f) => f(dt) !== false);
     this.tasks = this.wipeTasks ? [] : [...keep, ...this.tasks];
+    this.updatePowers(dt);
     this.updateLoot(dt);
     this.fx.update(dt);
     this.world.update(this.time, dt, this.cam);
@@ -887,10 +860,11 @@ class Core {
     });
   }
   swordShot(it) {
-    const key = it.base + '_' + it.rarity,
+    const look = D.swordLook(it),
+      key = look + '_' + it.rarity,
       C = (this.thumbs ??= {});
     return (C[key] ??= this.studio(96, 96, (S, cam) => {
-      const g = swordGeo(it.base, it.rarity),
+      const g = swordGeo(look, it.rarity),
         o = new T.Group();
       o.add(new T.Mesh(g.s, this.hero.mat), new T.Mesh(g.g, glowMat(1.2)));
       o.rotation.set(0, 0.25, -0.78);
@@ -913,4 +887,4 @@ class Core {
   }
 }
 
-export class Game extends BossFight(Ai(Loot(Combat(Core)))) {}
+export class Game extends Powers(Campaign(BossFight(Ai(Loot(Combat(Core)))))) {}

@@ -1,7 +1,9 @@
 // What falls, what you wear, and the forge.
-import { T, Geo, TAU, lerp, rand, ico } from './gfx.js';
+import { T, Geo, TAU, lerp, rand, pick, ico } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+
+const BAG = 30;
 
 export const Loot = (Base) =>
   class extends Base {
@@ -10,28 +12,73 @@ export const Loot = (Base) =>
       return Math.max(1, Math.round(1 + this.s.tier * 2.4 + Math.min(3, (this.s.lvl - 1) * 0.35)));
     }
     luck() {
-      return this.s.omens.reduce((a, o) => a * D.OMENS.find((q) => q.id === o).loot, 1) * (1 + this.s.tier * 0.06);
+      return (
+        this.s.omens.reduce((a, o) => a * (D.OMENS.find((q) => q.id === o)?.loot || 1), 1) * (1 + this.s.tier * 0.06) * (1 + (this.st?.luck || 0))
+      );
+    }
+    // every mythic power the player owns or has learned
+    known() {
+      const s = this.s;
+      return new Set([...Object.values(s.gear), ...s.bag].map((i) => i?.myth).concat(Object.keys(s.codex)));
+    }
+    // makes one item. No rarity given: luck decides, and luck remembers how long it has been unkind
+    make(r, slot, up = 0) {
+      const s = this.s,
+        dry = s.dry,
+        luck = this.luck(),
+        il = this.il() + up;
+      if (r === undefined) {
+        r = D.rollRarity(luck);
+        if (r < 2 && dry.r >= 11) r = 2;
+      }
+      if (r < 3 && (dry.m >= 110 || Math.random() < (dry.m - 60) * 0.004)) r = 3;
+      dry.r = r >= 2 ? 0 : dry.r + 1;
+      dry.m = r === 3 ? 0 : dry.m + 1;
+      if (r === 3) {
+        const own = this.known(),
+          all = D.MYTHICS.filter((m) => !slot || m.slot === slot),
+          fresh = all.filter((m) => !own.has(m.id));
+        return D.makeItem(il, 3, null, pick(fresh.length && Math.random() < 0.85 ? fresh : all));
+      }
+      if (r === 2 && Math.random() < 0.18) {
+        const piece = this.setPiece(slot);
+        if (piece) return D.makeItem(il, 2, null, null, piece);
+      }
+      return D.makeItem(il, r, slot);
+    }
+    // sets you have begun come up more often than sets you have not
+    setPiece(slot) {
+      const s = this.s,
+        own = [...Object.values(s.gear), ...s.bag].filter((i) => i?.set),
+        has = (S, p) => own.some((i) => i.set === S.id && i.slot === p.slot),
+        all = D.SETS.flatMap((S) => S.pieces.map((p) => ({ S, p }))).filter((q) => !slot || q.p.slot === slot),
+        want = all.filter((q) => !has(q.S, q.p) && own.some((i) => i.set === q.S.id));
+      return pick(want.length && Math.random() < 0.6 ? want : all)?.p;
     }
     drop(e) {
+      if (e.again) return;
       if (e.elite) {
-        this.toss(D.makeItem(this.il(), Math.random() < 0.06 * this.luck() ? 3 : 2), e.x, e.z);
-        this.toss(D.makeItem(this.il(), 1), e.x, e.z);
+        this.toss(this.make(Math.random() < 0.06 * Math.sqrt(this.luck()) ? 3 : 2), e.x, e.z);
+        this.toss(this.make(1), e.x, e.z);
         this.coins(e.x, e.z, 6);
         return;
       }
       if (e.pack === 'boss') return;
-      if (Math.random() < e.d.drop * Math.min(2, this.luck()) || (this.s.kills === 4 && this.s.first))
-        this.toss(D.makeItem(this.il(), this.s.kills === 4 ? 1 : D.rollRarity(this.luck()), this.s.kills === 4 ? 'sword' : null), e.x, e.z);
+      const gift = this.s.kills === 4 && this.s.first;
+      if (gift) this.toss(this.make(1, 'sword'), e.x, e.z);
+      else if (Math.random() < e.d.drop * Math.min(1.6, this.luck())) this.toss(this.make(), e.x, e.z);
       if (Math.random() < 0.45) this.coins(e.x, e.z, (1 + rand(3)) | 0);
     }
     coins(x, z, n) {
-      for (let i = 0; i < n; i++) this.toss({ coin: Math.round(rand(2, 5) * (1 + this.s.tier * 0.35)) }, x, z);
+      for (let i = 0; i < n; i++) this.toss({ coin: Math.round(rand(2, 5) * (1 + this.s.tier * 0.35) * (1 + (this.st.shards || 0))) }, x, z);
     }
     toss(it, x, z) {
       const a = rand(TAU),
+        r = it.coin ? 0 : it.rarity,
         d = it.coin ? rand(0.6, 2) : rand(1, 2.4),
         q = this.world.clampPos({ x: x + Math.sin(a) * d, z: z + Math.cos(a) * d }, 0.8),
-        g = new T.Group();
+        g = new T.Group(),
+        l = { it, g, x0: x, z0: z, x: q.x, z: q.z, t: 0, fly: 0.45 + r * 0.13, arc: 1.7 + r * 0.7 };
       this.lg ??= {
         coin: new Geo().add(ico(0.15, 0), [0x3a2088, 0x9a6bff], { s: [0.8, 1.4, 0.8] }).build(),
         gem: new T.OctahedronGeometry(0.3),
@@ -39,61 +86,127 @@ export const Loot = (Base) =>
       };
       if (it.coin) g.add(new T.Mesh(this.lg.coin, this.world.mat));
       else {
-        const c = D.RARITY[it.rarity].color,
+        const c = D.colorOf(it),
           m = new T.Mesh(
             this.lg.gem,
             new T.MeshToonMaterial({ color: c, emissive: c, emissiveIntensity: 0.35, gradientMap: this.world.mat.gradientMap }),
           );
-        m.scale.set(0.8, 1.2, 0.8);
+        m.scale.set(0.8, 1.2, 0.8).multiplyScalar(1 + r * 0.12);
         m.castShadow = true;
         g.add(m);
-        if (it.rarity) {
-          const b = new T.Mesh(this.lg.beam, this.fx.beamMat(c, 0.5 + it.rarity * 0.12));
-          b.position.y = 2.75;
-          b.scale.set(1 + it.rarity * 0.45, 0.55 + it.rarity * 0.25, 1 + it.rarity * 0.45);
-          b.position.y *= b.scale.y;
+        if (r) {
+          const b = new T.Mesh(this.lg.beam, this.fx.beamMat(c, 0.5 + r * 0.12));
+          b.scale.set(1 + r * 0.45, 0.55 + r * 0.25, 1 + r * 0.45);
+          b.position.y = 2.75 * b.scale.y;
           b.renderOrder = 3;
+          b.visible = false;
           g.add(b);
           g.userData.beam = b;
         }
-        this.after(0.35, () => {
-          sfx('loot', it.rarity);
-          if (it.rarity > 1) this.fx.ring(q.x, q.z, 1.8 + it.rarity * 0.4, c, 0.6);
-        });
       }
       g.position.set(x, 0.6, z);
       this.scene.add(g);
-      this.loot.push({ it, g, x0: x, z0: z, x: q.x, z: q.z, t: 0 });
+      this.loot.push(l);
+    }
+    // the moment an item touches the ground
+    landed(l) {
+      const { it, x, z } = l,
+        r = it.rarity,
+        c = D.colorOf(it);
+      l.sift = this.sifts(it);
+      if (l.g.userData.beam) l.g.userData.beam.visible = !l.sift;
+      if (l.sift) return;
+      sfx('loot', r);
+      if (r > 1) {
+        this.fx.ring(x, z, 1.8 + r * 0.4, c, 0.6);
+        this.fx.burst(x, 0.4, z, 8 + r * 3, [c, 0xffffff], 5, { vy: 3 });
+      }
+      if (r === 3) {
+        // the world holds its breath
+        this.freeze = Math.max(this.freeze, 0.38);
+        this.post.kick = Math.max(this.post.kick, 0.8);
+        this.post.wave(x, 0.4, z, 1.1, this.cam);
+        this.shake(0.35);
+        this.punch(0.5);
+        this.buzz(60);
+        this.fx.beam(x, z, 1.1, c, 1.1, 20);
+        this.fx.ring(x, z, 4.6, c, 0.9);
+        this.fx.crack(x, z, 1.5);
+        for (let k = 0; k < 14; k++)
+          this.fx.mote(x + rand(-1, 1), rand(0.2, 1), z + rand(-1, 1), {
+            vy: rand(2, 5),
+            c: k % 2 ? c : 0xffffff,
+            s: 0.3,
+            l: rand(0.8, 1.6),
+            drag: 1,
+          });
+      }
+    }
+    /* ---------- what is worth bending down for ---------- */
+    worth(it) {
+      const s = this.s,
+        v = (gear) => D.statsOf(gear, s.talents, s.lvl).worth;
+      return v({ ...s.gear, [it.slot]: it }) / v(s.gear);
+    }
+    better(it) {
+      return !this.s.gear[it.slot] || this.worth(it) > 1.01;
+    }
+    // s.sift: break down on pick-up everything below this rarity (0 = nothing). Better gear, sets and mythics are always kept
+    sifts(it) {
+      return it.rarity < (this.s.sift || 0) && it.rarity < 3 && !it.set && !this.better(it);
+    }
+    setSift(n) {
+      this.s.sift = Math.max(0, Math.min(3, n | 0));
+      for (const l of this.loot) {
+        if (l.it.coin || !l.down) continue;
+        l.sift = this.sifts(l.it);
+        if (l.g.userData.beam) l.g.userData.beam.visible = !l.sift;
+      }
+      this.save();
+    }
+    // the same rule for what is already in the bag; returns the items, so the interface can show how many
+    weaker(below = 3) {
+      return this.s.bag.filter((b) => b.rarity < below && !b.set && !this.better(b));
     }
     updateLoot(dt) {
-      const p = this.p;
+      const p = this.p,
+        calm = !this.foes.some((e) => !e.dead && e.st !== 'idle'),
+        left = [];
       for (const l of this.loot) {
         l.t += dt;
-        const k = Math.min(1, l.t / 0.45),
-          b = l.g.children[0];
+        const k = Math.min(1, l.t / l.fly),
+          b = l.g.children[0],
+          own = l.it.coin || l.sift;
         if (!l.pull) {
-          l.g.position.set(lerp(l.x0, l.x, k), 0.45 + Math.sin(k * Math.PI) * 1.7, lerp(l.z0, l.z, k));
-          b.position.y = k < 1 ? 0 : Math.sin(this.time * 3 + l.x) * 0.09;
+          // up, down, then one small bounce that dies away
+          const h = l.t - l.fly,
+            hop = h > 0 && h < 0.28 ? Math.sin((h / 0.28) * Math.PI) * l.arc * 0.16 : 0;
+          l.g.position.set(lerp(l.x0, l.x, k), 0.45 + Math.sin(k * Math.PI) * l.arc + hop, lerp(l.z0, l.z, k));
+          b.position.y = h < 0.28 ? 0 : Math.sin(this.time * 3 + l.x) * 0.09;
+          if (k >= 1 && !l.down) {
+            l.down = 1;
+            if (!l.it.coin) this.landed(l);
+          }
         }
-        b.rotation.y += dt * 2.4;
-        if (l.g.userData.beam) l.g.userData.beam.visible = k >= 1;
+        b.rotation.y += dt * (k < 1 ? 11 : 2.4);
         const d = Math.hypot(p.x - l.x, p.z - l.z);
-        if (l.t > 0.5 && !p.dead) {
-          if (l.it.coin) {
-            if (d < 4.2 || l.pull) {
+        if (l.t > l.fly + 0.05 && !p.dead) {
+          if (own) {
+            // shards come to you: at once when near, from anywhere once the fight is over
+            if (l.pull || d < 4.2 || (l.t > 1.1 && (calm || d < 11))) {
               l.pull = 1;
-              const q = 1 - Math.exp(-13 * dt);
+              const q = 1 - Math.exp(-(calm ? 9 : 13) * dt);
               l.x += (p.x - l.x) * q;
               l.z += (p.z - l.z) * q;
               l.g.position.set(l.x, 0.8, l.z);
-              if (d < 0.7) {
+              if (d < 0.8) {
                 l.gone = 1;
-                this.s.shards += l.it.coin;
+                this.s.shards += l.it.coin || D.scrapValue(l.it);
                 sfx('coin');
               }
             }
           } else if (d < 2.1) {
-            if (this.s.bag.length >= 30) {
+            if (this.s.bag.length >= BAG) {
               if (!this.fullT || this.time - this.fullT > 4) {
                 this.fullT = this.time;
                 this.ui.toast('Your bag is full');
@@ -104,12 +217,18 @@ export const Loot = (Base) =>
             }
           }
         }
+        // once the island is dark, spoils left far behind find their way to you
+        if (this.bossDead && !own && !l.gone && d > 18 && l.t > 5 && !p.dead && this.s.bag.length < BAG) {
+          l.gone = 1;
+          left.push(l.it);
+        }
         if (l.gone) {
           l.g.removeFromParent();
           l.g.userData.beam?.material.dispose();
         }
       }
       this.loot = this.loot.filter((l) => !l.gone);
+      for (const it of left) this.toss(it, p.x, p.z);
     }
     take(it) {
       this.s.bag.push(it);
@@ -136,27 +255,65 @@ export const Loot = (Base) =>
       this.save();
     }
     scrap(list) {
-      let v = 0;
+      let v = 0,
+        learned = null;
       for (const it of list) {
         const i = this.s.bag.indexOf(it);
         if (i >= 0) {
           this.s.bag.splice(i, 1);
           v += D.scrapValue(it);
+          if (it.rarity === 3 && it.myth && !this.s.codex[it.myth]) {
+            this.s.codex[it.myth] = 1;
+            learned = D.MYTHICS.find((m) => m.id === it.myth);
+          }
         }
       }
       this.s.shards += v;
       sfx('shatter');
+      if (learned) this.ui.toast(`You remember the power of ${learned.name}`, 3200);
       this.save();
       return v;
     }
     temper(it) {
-      const c = D.temperCost(it);
-      if (this.s.shards < c || it.temper >= 6) return false;
-      this.s.shards -= c;
+      if (!D.canTemper(it) || !this.spend(D.temperCost(it))) return false;
       it.temper = (it.temper || 0) + 1;
+      return this.forged();
+    }
+    spend(c) {
+      if (this.s.shards < c) return false;
+      this.s.shards -= c;
+      return true;
+    }
+    forged() {
       this.stats();
       sfx('crit');
       this.save();
       return true;
+    }
+    // swap affix k for a random other one; returns the new affix
+    reroll(it, k) {
+      if (!D.canReroll(it, k) || !this.spend(D.rerollCost(it))) return false;
+      const n = D.rerollAffix(it, k);
+      this.forged();
+      return n;
+    }
+    // lift an item to the level of what drops here
+    canRaise(it) {
+      return it.il < this.il();
+    }
+    raise(it) {
+      const il = this.il();
+      if (it.il >= il || !this.spend(D.raiseCost(it, il))) return false;
+      D.raiseItem(it, il);
+      return this.forged();
+    }
+    // powers learned from broken mythics that this item could carry
+    imprints(it) {
+      return D.canImprint(it) ? D.MYTHICS.filter((m) => m.slot === it.slot && this.s.codex[m.id] && it.myth !== m.id) : [];
+    }
+    imprint(it, id) {
+      if (!this.imprints(it).some((m) => m.id === id) || !this.spend(D.imprintCost(it))) return false;
+      it.myth = id;
+      return this.forged();
     }
   };
