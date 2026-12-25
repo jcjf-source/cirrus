@@ -14,7 +14,6 @@
   --bad: #e58890;
   --serif: 'Gowun Batang', Georgia, serif;
   --sans: 'Gowun Dodum', system-ui, sans-serif;
-  --leaf: linear-gradient(150deg, #d9c490, #7d6434 32%, #b99a5e 58%, #54421f);
   --pearl: linear-gradient(120deg, #e6decc, #fff6dc 24%, #b8f3e6 48%, #ddd3bb 72%, #e6decc);
   --curl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='130' fill='none' stroke='%239e8250' stroke-opacity='.12' stroke-width='1.300' stroke-linecap='round'%3E%3Cpath d='M10 48H78C98 48 104 24 88 17C75 11 61 22 68 34C72 41 83 39 83 31M34 48C18 45 18 22 34 21C46 20 52 32 45 37M56 48H120M120 113H188C208 113 214 89 198 82C185 76 171 87 178 99C182 106 193 104 193 96M144 113C128 110 128 87 144 86C156 85 162 97 155 102M96 113H210'/%3E%3C/svg%3E");
   --st: env(safe-area-inset-top, 0px);
@@ -82,24 +81,20 @@ button {
   padding: 8px 16px;
   cursor: pointer;
   touch-action: manipulation;
+  /* a painted plate, stretched by its middle. A rule that sets "border" on a button takes the plate away as well */
   border: 1.5px solid transparent;
-  border-radius: 2px;
-  background:
-    linear-gradient(#24212a, var(--iron)) padding-box,
-    linear-gradient(150deg, #b39a63, #54452a) border-box;
+  border-image: url('art/ui/btn-iron.webp') 34 44 fill / 17px 22px;
+  background: none;
 }
 button.main {
   color: #17110a;
   font-family: var(--serif);
   font-weight: 700;
-  background:
-    linear-gradient(#d8c08a, #b0905a 60%, #7f6637) padding-box,
-    linear-gradient(#efe0b4, #4a3a1c) border-box;
-  box-shadow: inset 0 0 0 1px #17110a59;
+  text-shadow: 0 1px 0 #ffeec080;
+  border-image: url('art/ui/btn-main.webp') 36 44 fill / 15px 18px;
 }
 button.quiet {
-  background: #18171ec4;
-  border-color: #d8cbaf66;
+  border-image: url('art/ui/btn-quiet.webp') 26 30 fill / 13px 15px;
 }
 button:active {
   filter: brightness(1.14);
@@ -113,8 +108,39 @@ button:disabled {
   color: #a99260;
   cursor: default;
   filter: none;
-  background: #1c1b23;
-  border-color: #32303b;
+  text-shadow: none;
+  border-image: url('art/ui/btn-quiet.webp') 26 30 fill / 13px 15px;
+}
+
+/* ---------- painted pieces that more than one screen uses ---------- */
+/* a winged plaque with a name on it, one line long */
+.plaque {
+  display: grid;
+  place-items: center;
+  width: min(100%, 460px);
+  aspect-ratio: 5;
+  margin-inline: auto;
+  color: #ffe9b8;
+  text-align: center;
+  text-wrap: nowrap;
+  text-shadow: 0 1px 3px #000;
+  background: url('art/ui/banner.webp') center / 100% 100% no-repeat;
+}
+/* the gilded frame round a whole screen: it lies over the marble and lets every touch through */
+#panel,
+#voyage {
+  --fr: 42px;
+  --rail: calc(var(--fr) * 0.16);
+}
+#panel::before,
+#voyage::before {
+  content: '';
+  position: fixed;
+  inset: var(--st) var(--sr) var(--sb) var(--sl);
+  z-index: 6;
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / var(--fr);
+  pointer-events: none;
 }
 
 /* ---------- full-screen washes ---------- */
@@ -305,25 +331,25 @@ button:disabled {
   position: relative;
   width: 44px;
   height: 44px;
-  padding: 8px;
-  border: 1.5px solid var(--gilt);
-  border-radius: 1px;
+  padding: 4px;
+  border: 1.5px solid transparent;
+  border-image: url('art/ui/tab.webp') 34 / 14px;
   background: radial-gradient(circle at 50% 35%, #26232b, var(--iron) 75%);
-  box-shadow:
-    inset 0 0 0 2px #09080c,
-    inset 0 0 0 3px #9e825059,
-    0 3px 10px #000a;
+  box-shadow: 0 3px 10px #000a;
 }
+#tabs img {
+  width: 100%;
+}
+/* something is waiting: a wax seal */
 .dot::after {
   content: '';
   position: absolute;
-  right: -3px;
-  top: -3px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 2px solid #18171e;
-  background: #b32c36;
+  right: -5px;
+  top: -5px;
+  width: 20px;
+  height: 20px;
+  background: url('art/ui/wax.webp') center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px #000);
 }
 
 /* ---------- hud: what is running on you ---------- */
@@ -758,6 +784,16 @@ body:not(.touch) #skills .t-attack {
   white-space: nowrap;
   box-shadow: 0 6px 18px #0e0d1180;
 }
+#sail:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#sail img {
+  width: 34px;
+  height: 34px;
+  margin: -6px 0 -6px -8px;
+}
 
 /* ---------- hud: finds and tallies ---------- */
 #got {
@@ -894,30 +930,24 @@ body:not(.touch) #skills .t-attack {
   width: min(440px, 100vw - 740px);
 }
 #banner {
-  background: radial-gradient(closest-side, #141319f0 30%, #141319c4 66%, #14131900);
   text-shadow: 0 1px 3px #141319;
 }
 #banner h2 {
-  font-size: 20px;
-  color: #ffe9b8;
-}
-#banner h2::after {
-  content: '';
-  display: block;
-  height: 1px;
-  margin: 5px auto 4px;
-  max-width: 190px;
-  background: linear-gradient(90deg, #e9bd6c00, #e9bd6c, #e9bd6c00);
+  font-size: 19px;
+  filter: drop-shadow(0 4px 8px #000a);
 }
 #banner p {
-  max-width: 36ch;
-  margin-inline: auto;
+  width: fit-content;
+  max-width: 44ch;
+  margin: -4px auto 0;
+  padding: 4px 26px 8px;
+  background: radial-gradient(closest-side, #141319f0 40%, #141319c4 72%, #14131900);
   font-size: 13.5px;
   line-height: 1.35;
   text-wrap: balance;
 }
 #banner.lv h2 {
-  font-size: 25px;
+  font-size: 23px;
 }
 #banner.lv.show h2 {
   animation: turn 0.5s ease-out;
@@ -1139,16 +1169,20 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
   /* finds step down while a banner is being read */
   body:has(#banner.show) #got,
   body:has(#banner.show) #streak {
-    top: calc(170px + var(--st));
+    top: calc(200px + var(--st));
+  }
+  #banner h2 {
+    width: min(100%, 340px);
+    font-size: 17px;
   }
   body.buffed:has(#banner.show) #got,
   body.buffed:has(#banner.show) #streak {
-    top: calc(198px + var(--st));
+    top: calc(228px + var(--st));
   }
   body.tide:has(#banner.show) #got,
   body.boss:has(#banner.show) #got,
   body.tide:has(#banner.show) #streak {
-    top: calc(272px + var(--st));
+    top: calc(276px + var(--st));
   }
 }
 
@@ -1204,8 +1238,23 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
     height: 13px;
     margin-top: 2px;
   }
+  /* no room for the plaque: only its name, on the dark */
+  #banner {
+    background: radial-gradient(closest-side, #141319f0 30%, #141319c4 66%, #14131900);
+  }
   #banner h2 {
+    display: block;
+    width: auto;
+    aspect-ratio: auto;
+    padding: 0;
     font-size: 17px;
+    white-space: normal;
+    background: none;
+  }
+  #banner p {
+    margin-top: 2px;
+    padding: 0;
+    background: none;
   }
   body.boss #banner,
   body.tide #banner,
@@ -1333,6 +1382,49 @@ section {
   height: 34%;
   background: linear-gradient(#18171e00, #18171eb8);
 }
+/* the painting behind it, darker where the name and the button stand */
+#cover {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.7s;
+}
+#cover.gone {
+  opacity: 0;
+}
+#cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+#cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 48% 56% at 14% 12%, #0e0c12d8, #0e0c1200),
+    radial-gradient(ellipse 40% 34% at 14% 104%, #0e0c12c0, #0e0c1200);
+}
+/* held upright: the name has the sky to itself, and the angel comes below it */
+@media (max-aspect-ratio: 1/1) {
+  #cover {
+    background: #17130f;
+  }
+  #cover img {
+    position: absolute;
+    inset: auto 0 0;
+    height: 82%;
+    object-position: 45% 0;
+    -webkit-mask-image: linear-gradient(#0000, #000 26%);
+    mask-image: linear-gradient(#0000, #000 26%);
+  }
+  #cover::after {
+    display: none;
+  }
+}
 #title .top {
   position: relative;
   width: min(100%, max(440px, 36vw));
@@ -1435,7 +1527,8 @@ section {
 }
 #play small {
   display: block;
-  font: 13px/1.3 var(--sans);
+  font: 13.5px/1.3 var(--sans);
+  text-shadow: none;
 }
 #play::after {
   content: '';
@@ -1464,6 +1557,13 @@ section {
   #title::before {
     display: none;
   }
+  /* the name ends above the gladiator's helm */
+  #title .top {
+    width: max(400px, 30vw);
+  }
+  #title .top p {
+    font-size: max(14px, 1.08vw);
+  }
 }
 @media (min-width: 700px) and (orientation: portrait) {
   #title .top {
@@ -1483,12 +1583,16 @@ section {
     padding-top: calc(12px + var(--st));
     padding-bottom: calc(16px + var(--sb));
   }
+  #cover img {
+    object-position: 50% 0;
+  }
   #title .top {
-    width: 300px;
+    width: 236px;
   }
   #title .top p {
-    font-size: 13px;
-    right: -22%;
+    font-size: 12.5px;
+    line-height: 1.3;
+    right: -24%;
   }
   #title .go {
     width: auto;
@@ -1506,21 +1610,40 @@ section {
   justify-content: center;
   text-align: center;
   gap: 8px;
-  padding: 24px;
-  color: #2a1c12;
+  padding: 16px;
   background: radial-gradient(circle at 50% 38%, #f6e6bd 8%, #d9b878ee 34%, #6b4a26f2 66%, #17130f);
   animation: fade 0.7s;
 }
-#dead h2 {
-  font-size: clamp(32px, 8vw, 52px);
+/* a slab of marble in the same frame, with the glare behind it */
+.plate {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: min(100%, 500px);
+  padding: 40px 26px 34px;
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / 60px;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 18%, #5a43243d, #0c0b10d0 90%),
+    url('art/ui/marble.webp') 0 0 / 620px auto,
+    #0e0d12;
+  box-shadow: 0 18px 60px #2a1206b0;
 }
-#dead p {
-  margin-bottom: 18px;
+#dead h2 {
+  font-size: clamp(17px, 5vw, 25px);
+}
+#dead p::after {
+  content: '';
+  display: block;
+  width: min(360px, 74vw);
+  aspect-ratio: 710 / 80;
+  margin: 6px auto 12px;
+  background: url('art/ui/divider-sun.webp') center / contain no-repeat;
 }
 .orb {
-  width: 84px;
-  height: 84px;
-  margin-bottom: 14px;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 20px;
   border-radius: 50%;
   background: #15141a;
   box-shadow:
@@ -1532,6 +1655,22 @@ section {
   min-width: 200px;
   min-height: 54px;
   font-size: 20px;
+}
+
+@media (max-height: 520px) {
+  .plate {
+    gap: 2px;
+    padding: 22px 26px 20px;
+  }
+  .orb {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 12px;
+  }
+  #dead .plaque {
+    width: 360px;
+    font-size: 20px;
+  }
 }
 
 body:has(#dead:not([hidden])) #hud {
@@ -1550,14 +1689,27 @@ body:has(#dead:not([hidden])) #hud {
 #panel {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
-  padding: var(--st) var(--sr) 0 var(--sl);
+  padding: calc(var(--st) + var(--rail)) calc(var(--sr) + var(--rail)) 0 calc(var(--sl) + var(--rail));
 }
 #panel header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px 8px 16px;
-  border-bottom: 1px solid #e9bd6c66;
+  padding: 7px 12px 9px 18px;
+  border-bottom: 1px solid #e9bd6c40;
+}
+#panel header::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  width: min(62%, 420px);
+  aspect-ratio: 710 / 80;
+  translate: -50% 51%;
+  background: url('art/ui/divider-sun.webp') center / contain no-repeat;
+  pointer-events: none;
 }
 #pname {
   flex: 1;
@@ -1569,8 +1721,8 @@ body:has(#dead:not([hidden])) #hud {
   align-items: center;
   gap: 5px;
 }
-#purse svg,
-.acts svg {
+#purse :is(svg, img),
+.acts :is(svg, img) {
   width: 18px;
   height: 18px;
 }
@@ -1580,18 +1732,15 @@ body:has(#dead:not([hidden])) #hud {
 #close {
   width: 44px;
   height: 44px;
-  padding: 9px;
-}
-#close svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
+  padding: 0;
+  border: 0;
+  background: url('art/ui/close.webp') center / contain no-repeat;
 }
 #ptabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 4px 6px calc(5px + var(--sb));
+  gap: 4px;
+  padding: 6px 12px calc(6px + var(--rail) + var(--sb));
   background: #0d0c10;
   border-top: 1px solid #e9bd6c66;
 }
@@ -1601,37 +1750,31 @@ body:has(#dead:not([hidden])) #hud {
   justify-items: center;
   gap: 1px;
   min-height: 54px;
-  padding: 5px 4px 3px;
-  border: 0;
+  padding: 4px 4px 3px;
+  border: 1.5px solid transparent;
+  border-image: none;
   background: none;
   color: var(--soft);
   font-size: 13px;
   line-height: 1.3;
 }
-#ptabs svg {
-  width: 28px;
-  height: 28px;
-  opacity: 0.62;
+#ptabs img {
+  width: 34px;
+  height: 34px;
+  margin-block: -2px;
+  opacity: 0.72;
 }
 #ptabs .on {
   color: #ffe9b8;
-  background: linear-gradient(#9e825000, #9e825040);
+  border-image: url('art/ui/tab.webp') 34 / 16px;
+  background: radial-gradient(ellipse at 50% 40%, #9e825052, #9e825014 75%);
 }
-#ptabs .on::before {
-  content: '';
-  position: absolute;
-  left: 22%;
-  right: 22%;
-  bottom: 0;
-  height: 2px;
-  background: var(--leaf);
-}
-#ptabs .on svg {
+#ptabs .on img {
   opacity: 1;
 }
 #ptabs .dot::after {
-  right: calc(50% - 21px);
-  top: 3px;
+  right: calc(50% - 25px);
+  top: 1px;
 }
 #pbody {
   width: 100%;
@@ -1919,6 +2062,16 @@ i.cell,
     var(--frame, none) center / 100% 100% no-repeat,
     radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--c) 20%, #1d1b21), #0b0a0e 78%) center / 90% 90% no-repeat;
 }
+/* what you are wearing is sealed */
+.card.worn .hd::after {
+  content: '';
+  flex: none;
+  width: 42px;
+  height: 42px;
+  rotate: -9deg;
+  background: url('art/ui/wax.webp') center / contain no-repeat;
+  filter: drop-shadow(0 2px 4px #000a);
+}
 .card h3 {
   font-size: 19px;
   color: var(--c);
@@ -1929,6 +2082,7 @@ i.cell,
   line-height: 1.35;
 }
 #sx {
+  order: 1;
   flex: none;
   width: 44px;
   height: 44px;
@@ -2132,6 +2286,11 @@ u.top::after {
   flex-grow: 2;
   font-size: 17px;
 }
+#fg img {
+  width: 28px;
+  height: 28px;
+  margin: -4px 0;
+}
 .acts small {
   display: inline-flex;
   align-items: center;
@@ -2151,7 +2310,22 @@ u.top::after {
   gap: 6px;
 }
 .sift {
-  margin-top: 14px;
+  margin-top: 8px;
+}
+/* a lesser divider, between parts of one screen */
+.sift::before,
+.book h4::before,
+.menu h4:nth-of-type(n + 3)::before {
+  content: '';
+  display: block;
+  width: min(100%, 290px);
+  aspect-ratio: 710 / 78;
+  margin: 0 auto 4px;
+  background: url('art/ui/divider-fleur.webp') center / contain no-repeat;
+}
+.book h4,
+.menu h4 {
+  text-align: center;
 }
 .sift .seg button {
   padding: 6px 2px;
@@ -2258,10 +2432,9 @@ u.top::after {
   flex-direction: row;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: 2px;
-  border: 1px solid #847047;
-  background: linear-gradient(#282631, #18171e);
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-image: url('art/ui/btn-quiet.webp') 26 30 fill / 16px 18px;
   z-index: auto;
 }
 .works section > div:first-child {
@@ -2301,8 +2474,11 @@ u.top::after {
   font: 14px/1.2 var(--sans);
   color: #e7dfce;
 }
-.pay.main small {
-  color: #4a2408;
+.pay.main:not(:disabled) small {
+  color: #2a1606;
+}
+.pay.main:not(:disabled) svg {
+  filter: brightness(0.3);
 }
 .pay svg {
   width: 14px;
@@ -2679,7 +2855,7 @@ h4 {
   grid-template-columns: 1fr auto;
   align-items: baseline;
   gap: 3px 10px;
-  padding: 9px 13px 10px;
+  padding: 11px 18px 12px;
   text-align: left;
   line-height: 1.35;
 }
@@ -2696,17 +2872,28 @@ h4 {
   color: var(--soft);
 }
 .mods button.on {
-  background:
-    linear-gradient(#8b774b, #2a2834) padding-box,
-    var(--leaf) border-box;
-  box-shadow: 0 0 0 2px #e9bd6c55;
+  position: relative;
+  isolation: isolate;
+  box-shadow: 0 0 14px #e9bd6c4d;
+}
+.mods .on::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  z-index: -1;
+  background: linear-gradient(#b3945a80, #6f59331f);
 }
 .mods .on b,
 .mods .on em {
   color: #ffe9b8;
 }
 .mods .on em::before {
-  content: '◆ ';
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin: -6px 6px -7px 0;
+  background: url('art/ui/wax.webp') center / contain no-repeat;
 }
 .mods .on span {
   color: var(--ink);
@@ -2744,6 +2931,9 @@ h4 {
   .facts {
     margin-block: 7px !important;
   }
+  .book h4::before {
+    display: none;
+  }
   .facts div {
     padding-block: 4px;
   }
@@ -2751,7 +2941,7 @@ h4 {
     gap: 6px !important;
   }
   .mods button {
-    padding: 6px 11px 7px !important;
+    padding: 7px 14px 8px !important;
   }
   .mods span {
     font-size: 13.5px;
@@ -2765,7 +2955,7 @@ h4 {
   }
   .tx {
     gap: 2px !important;
-    padding: 6px 8px !important;
+    padding: 8px 13px !important;
   }
 }
 @media (max-width: 699px) and (max-height: 800px) {
@@ -2795,11 +2985,8 @@ h4 {
 .emblem {
   width: 100%;
 }
-.emblem.unmet .who {
-  filter: brightness(0) opacity(0.6);
-}
 .emblem.unmet {
-  filter: saturate(0.35) brightness(0.72);
+  filter: saturate(0.5) brightness(0.7);
 }
 .faces {
   display: grid;
@@ -2810,8 +2997,8 @@ h4 {
   line-height: 1.3;
   color: var(--soft);
 }
-.faces svg {
-  max-width: 104px;
+.faces .emblem {
+  max-width: 112px;
   margin: 0 auto 5px;
 }
 .faces b {
@@ -2840,10 +3027,9 @@ h4 {
 }
 .seg {
   display: flex;
-  border-radius: 2px;
-  border: 1.5px solid #3f3d4a;
-  background: #0d0c10;
-  overflow: hidden;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-image: url('art/ui/btn-quiet.webp') 26 30 fill / 13px 15px;
 }
 .seg button {
   flex: 1;
@@ -2855,8 +3041,9 @@ h4 {
   font-size: 15px;
 }
 .seg button.on {
-  color: #2a1206;
-  background: linear-gradient(#cdb47a, #93783f);
+  color: #17110a;
+  border: 1px solid transparent;
+  border-image: url('art/ui/btn-main.webp') 36 44 fill / 14px 17px;
 }
 .seg button:focus-visible {
   outline-offset: -3px;
@@ -2893,27 +3080,30 @@ h4 {
   align-items: center;
   justify-content: safe center;
   gap: 4px;
-  padding: calc(14px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));
+  padding: calc(14px + var(--st)) calc(14px + var(--sr)) calc(16px + var(--sb)) calc(14px + var(--sl));
   overflow-y: auto;
   touch-action: pan-y;
   text-align: center;
 }
 #voyage > h2 {
-  font-size: 25px;
-  color: #ffe9b8;
+  width: 100%;
+  font-size: 23px;
+}
+#voyage h2 .plaque {
+  width: min(94%, 400px);
 }
 #voyage h2 small {
   display: block;
-  margin: 3px 0 5px;
+  margin: -3px 0 5px;
   font: 13.5px/1.3 var(--sans);
   color: var(--soft);
 }
 #quest {
   width: 100%;
   max-width: 460px;
-  padding: 8px 14px 10px;
-  border-radius: 2px;
-  border: 1px solid #e9bd6c66;
+  padding: 13px 20px 14px;
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / 30px;
   background: #121117cc;
   font-size: 14px;
   line-height: 1.35;
@@ -2982,13 +3172,12 @@ h4 {
   min-height: 150px;
   padding: 6px;
   text-align: left;
-  border-color: transparent;
-  background: none;
+  border-image: none;
 }
 #isles button:hover,
 #isles button:active {
-  background: #8b774b4d;
-  border-color: #e9bd6c80;
+  background: #8b774b3d;
+  border-image: url('art/ui/tab.webp') 34 / 22px;
 }
 #isles button:nth-of-type(2) {
   flex-direction: row-reverse;
@@ -3011,9 +3200,9 @@ h4 {
   flex: 1;
   display: grid;
   gap: 4px;
-  padding: 8px 10px;
-  border-radius: 2px;
-  background: #121117cc;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-image: url('art/ui/btn-quiet.webp') 26 30 fill / 13px 15px;
 }
 .tx h3 {
   font-size: 18px;
@@ -3036,10 +3225,11 @@ h4 {
   font-size: 13px;
   line-height: 1.25;
 }
-.omen svg {
+.omen :is(svg, img) {
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
+  margin: -1px 0 -1px -3px;
 }
 .omen b {
   color: #ffc9b0;
@@ -3086,7 +3276,8 @@ h4 {
 /* ---------- wide menus ---------- */
 @media (min-width: 700px), (min-width: 560px) and (max-height: 520px) {
   #panel {
-    grid-template: auto minmax(0, 1fr) / 84px minmax(0, 1fr);
+    grid-template: auto minmax(0, 1fr) / 88px minmax(0, 1fr);
+    padding-bottom: calc(var(--sb) + var(--rail));
   }
   #panel header {
     grid-column: 1 / -1;
@@ -3096,8 +3287,8 @@ h4 {
     grid-column: 1;
     grid-template-columns: 1fr;
     align-content: start;
-    gap: 4px;
-    padding: 8px 6px;
+    gap: 6px;
+    padding: 14px 7px 8px;
     border-top: 0;
     border-right: 1px solid #e9bd6c66;
   }
@@ -3219,7 +3410,7 @@ h4 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     max-width: 1000px;
     gap: 14px;
-    margin: 16px 0;
+    margin: 8px 0;
   }
   #isles button,
   #isles button:nth-of-type(2) {
@@ -3229,7 +3420,7 @@ h4 {
   }
   .isle {
     width: 100%;
-    max-width: 230px;
+    max-width: 188px;
     margin: 0 auto;
   }
   .tx {
@@ -3243,11 +3434,39 @@ h4 {
     display: inline;
   }
   #voyage > h2 {
-    font-size: 34px;
+    font-size: 24px;
+  }
+  #voyage h2 .plaque {
+    width: 390px;
+    margin-top: -6px;
   }
   #quest {
     max-width: 720px;
-    margin-top: 6px;
+    margin-top: 0;
+    padding-block: 10px;
+  }
+}
+/* room for the chosen piece to hang in a frame of its own; its rarity glows from behind */
+@media (min-width: 951px) and (min-height: 521px) {
+  #panel,
+  #voyage {
+    --fr: 56px;
+  }
+  .v-gear .card {
+    padding: 22px 22px 20px;
+    border: 1px solid transparent;
+    border-image: url('art/ui/panel.webp') 114 / 40px;
+    background:
+      radial-gradient(ellipse 100% 180px at 50% 0, color-mix(in srgb, var(--c) 26%, #0000), #0000),
+      linear-gradient(#17151ae0, #0b0a0ee8),
+      url('art/ui/marble.webp') 0 0 / 520px auto;
+  }
+  .v-gear #card .acts {
+    margin: 8px -6px -4px;
+    padding: 6px 6px 4px;
+  }
+  .hd {
+    padding-inline: 4px;
   }
 }
 @media (min-width: 560px) and (max-width: 950px) {
@@ -3284,6 +3503,10 @@ h4 {
     width: 46px;
     height: 46px;
   }
+  .card.worn .hd::after {
+    width: 30px;
+    height: 30px;
+  }
   .v-gear .cap {
     flex-wrap: wrap;
   }
@@ -3310,21 +3533,28 @@ h4 {
   .v-gear .acts small {
     font-size: 12.5px;
   }
+  #panel,
+  #voyage {
+    --fr: 30px;
+  }
   #panel header {
-    padding: 2px 8px 2px 14px;
+    padding: 2px 12px 3px 16px;
+  }
+  #panel header::after {
+    width: 280px;
   }
   #pname {
     font-size: 19px;
   }
   #ptabs {
     gap: 0;
-    padding: 4px 6px;
+    padding: 6px 6px 4px;
     overflow-y: auto;
   }
   #ptabs button {
     min-height: 0;
     height: 66px;
-    padding-top: 7px;
+    padding-top: 6px;
   }
   .v-gear .wear,
   .v-gear .hold,
@@ -3393,8 +3623,13 @@ h4 {
     display: none;
   }
   #quest {
-    padding: 4px 12px 6px;
+    padding: 7px 18px 8px;
     font-size: 13.5px;
+    border-image-width: 20px;
+  }
+  .omen :is(svg, img) {
+    width: 26px;
+    height: 26px;
   }
   .works {
     padding: 10px;
