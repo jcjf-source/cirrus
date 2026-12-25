@@ -374,11 +374,13 @@ class Core {
       new T.MeshToonMaterial({ gradientMap: toon().gradientMap }),
     ].map((m) => new T.Mesh(g, m));
     for (const m of plain) m.castShadow = true;
-    const many = new T.InstancedMesh(g, new T.MeshBasicMaterial(), 1),
+    const many = [new T.MeshBasicMaterial(), new T.MeshBasicMaterial({ side: T.DoubleSide }), new T.MeshBasicMaterial({ vertexColors: true })].map(
+        (m) => new T.InstancedMesh(g, m, 1),
+      ),
       sh = f.shatter('wisp', new T.Object3D(), 0, 0);
     f.items = f.items.filter((q) => q !== sh);
     sh.mesh.removeFromParent();
-    k.push(...plain, many, sh.mesh);
+    k.push(...plain, ...many, sh.mesh);
     this.horde?.warm(true); // cuts the pieces of the horde
     this.horde?.warm(false);
     await this.prime(true);
