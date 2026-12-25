@@ -696,6 +696,7 @@ export class UI {
       if (v) {
         n.className = 'show';
         n.hidden = false;
+        n.lastElementChild.textContent = 'They keep coming';
         this.tenth = 10;
       } else if (t && !this.g.boss) {
         // nothing left to count; the banner says the rest

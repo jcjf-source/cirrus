@@ -171,7 +171,14 @@ export const MYTHICS = [
     name: 'Guest of Honour',
     text: 'Each kill gives you 4% more damage, up to 100%. The small ones give 1%. Being struck loses all of it.',
   },
-  { id: 'crown', slot: 'helm', base: 0, w: 0.12, name: 'Crown of the Unlit', text: 'Each kill takes one second off Nightfall’s cooldown. The small ones count for a quarter.' },
+  {
+    id: 'crown',
+    slot: 'helm',
+    base: 0,
+    w: 0.12,
+    name: 'Crown of the Unlit',
+    text: 'Each kill takes one second off Nightfall’s cooldown. The small ones count for a quarter.',
+  },
   {
     id: 'soloist',
     slot: 'helm',
