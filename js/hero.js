@@ -224,6 +224,9 @@ export class Hero {
     skin(body, mat, 2);
     skin(line, outlineMat(0x0d0820, 0.011), 2);
     skin(unpack(mesh.glow), this.gems, 2);
+    // a pale contour outside the dark one, so the gladiator never sinks into a crowd
+    const halo = (this.halo = outlineMat(0xe6dcff, 0.034));
+    skin(far.geometry, halo, 2).userData.sil = 1;
 
     this.cape = new Cape(scene, charMat(0xb9a2ff, 0.35));
     this.hair = new Tail();
@@ -279,6 +282,10 @@ export class Hero {
     far.renderOrder = 1;
     far.userData.sil = 1;
     b.add(far);
+    const halo = new T.Mesh(g.o, this.halo);
+    halo.renderOrder = 2;
+    halo.userData.sil = 1;
+    b.add(halo);
     this.sword.add(b, e);
     this.edge = EDGE[rarity];
   }

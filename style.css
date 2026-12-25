@@ -124,12 +124,12 @@ button:disabled {
   opacity: 0;
 }
 #hurt {
-  background: radial-gradient(ellipse at center, #ff2b4a00 52%, #ff2b4a66 82%, #e01038cc);
+  background: radial-gradient(ellipse at center, #ff2b4a00 58%, #ff2b4a4d 84%, #e0103899);
   transition: opacity 0.35s;
 }
 #flash {
   background: #fff7dc;
-  transition: opacity 0.7s;
+  transition: opacity 0.45s;
 }
 
 /* ---------- hud: vitals ---------- */
@@ -962,8 +962,37 @@ body.touch #toast {
   body.buffed #streak {
     top: calc(178px + var(--st));
   }
+  /* beside the count, clear of the fight */
   body.tide #streak {
-    top: calc(262px + var(--st));
+    top: calc(124px + var(--st));
+  }
+  body.tide.buffed #streak {
+    top: calc(158px + var(--st));
+  }
+  body.tide #streak b {
+    font-size: 36px;
+  }
+}
+
+/* tall: the ruler stands high in the picture and you stand in the middle, so words go up under the bar */
+@media (max-width: 1000px) and (min-height: 521px) {
+  body.boss:not(.cine) #say,
+  body.boss:not(.cine) #toast {
+    bottom: auto;
+    top: calc(136px + var(--st));
+  }
+  body.boss:not(.cine) #toast {
+    top: calc(188px + var(--st));
+  }
+  body.boss:not(.cine) #say span {
+    padding: 4px 18px 5px;
+    font-size: 14.5px;
+  }
+  body.boss.buffed:not(.cine) #say {
+    top: calc(164px + var(--st));
+  }
+  body.boss.buffed:not(.cine) #toast {
+    top: calc(216px + var(--st));
   }
 }
 
@@ -1057,6 +1086,18 @@ body.touch #toast {
   }
   body.touch #toast span {
     max-width: 100%;
+  }
+  /* a ruler fights in the middle of the picture: keep to one side */
+  body.touch.boss:not(.cine) #say,
+  body.touch.boss:not(.cine) #toast {
+    width: 34vw;
+  }
+  body.touch.boss:not(.cine) #say {
+    bottom: calc(78px + var(--sb));
+  }
+  body.touch.boss:not(.cine) #say span {
+    padding: 4px 12px;
+    font-size: 14px;
   }
   #sail {
     top: 66%;

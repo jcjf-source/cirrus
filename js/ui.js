@@ -53,8 +53,8 @@ const star8 = Array.from(
 /* ---------- lettering for the fight: every digit is painted once, then stamped ---------- */
 const HAND = {
   '': { size: 25, fill: ['#ffffff', '#ffffff', '#cdbcff'], line: '#2a1458', w: 3.6 },
-  crit: { size: 40, fill: ['#fffde8', '#ffe06a', '#ff9d2e'], line: '#4a1048', w: 5 },
-  hurt: { size: 27, fill: ['#ffe3e6', '#ff6a80', '#ff3b5c'], line: '#4a0418', w: 4 },
+  crit: { size: 40, fill: ['#ffffff', '#f0d2ff', '#b56aff'], line: '#260a56', w: 5 },
+  hurt: { size: 30, fill: ['#ffffff', '#fff4ee', '#ffd2c4'], line: '#8a0a2c', w: 5 },
   heal: { size: 21, fill: ['#f2fff8', '#7bf0b6'], line: '#0c4a3a', w: 3.6 },
   dot: { size: 18, fill: ['#fbf3ff', '#cfaeff'], line: '#34146e', w: 3.2 },
 };
@@ -460,7 +460,7 @@ export class UI {
     this.pulse($('#hurt'), 0.7);
   }
   flash() {
-    this.pulse($('#flash'), 0.85);
+    this.pulse($('#flash'), 0.5);
   }
   replay(node, cls) {
     node.classList.remove(cls);
@@ -746,6 +746,7 @@ export class UI {
       this.at(n.x, n.y, n.z);
       if (this.px < -40 || this.px > W + 40 || this.py < -20 || this.py > H) continue;
       this.inked = true;
+      if (typeof n.txt === 'string' && n.txt.length > 5) this.px = clamp(this.px, 76, W - 76); // whole words stay in the picture
       const k = n.t / 0.85,
         crit = n.kind === 'crit',
         num = typeof n.txt === 'number',
