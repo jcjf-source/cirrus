@@ -246,6 +246,7 @@ export function shatterGeo(kind) {
   if (broken[kind]) return broken[kind];
   const m = foeModel(kind);
   m.update(0, 0, 0);
+  const posed = m.bake?.(); // a skinned model hands over its own frozen shape
   m.root.updateMatrixWorld(true);
   const P = [],
     N = [],
@@ -254,7 +255,7 @@ export function shatterGeo(kind) {
     n3 = new T.Matrix3();
   m.root.traverse((o) => {
     if (!o.isMesh || o.material.side === T.BackSide || !o.visible) return;
-    const g = o.geometry.attributes,
+    const g = (posed?.get(o) || (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry)).attributes,
       k = o.material.isMeshBasicMaterial ? 2 : 1;
     n3.getNormalMatrix(o.matrixWorld);
     for (let i = 0; i < g.position.count; i++) {
