@@ -315,6 +315,7 @@ export class UI {
     this.bT = setTimeout(() => el.classList.remove('show'), 3600);
   }
   say(t) {
+    sfx('say');
     $('#banner').classList.remove('show');
     this.flashEl($('#say'), `<span>“${t}”</span>`, 3600, 'sT');
   }
@@ -579,6 +580,7 @@ export class UI {
     this.render();
   }
   close() {
+    sfx('close');
     $('#panel').hidden = true;
     this.g.paused = false;
     for (const b of this.g.s.bag) delete b.fresh;

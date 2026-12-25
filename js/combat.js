@@ -1,7 +1,7 @@
 // Dealing and taking damage, the player, and every skill.
 import { T, glowMat, toon, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { DANGER, FLAME, PUFF } from './fx.js';
-import { sfx, setMood } from './audio.js';
+import { sfx, setMood, step } from './audio.js';
 import * as D from './data.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
@@ -134,6 +134,7 @@ export const Combat = (Base) =>
       if (!quiet) this.num({ x: p.x, z: p.z }, '+' + Math.round(v), 'heal');
     }
     cancel(e) {
+      e.hush?.();
       if (e.tele) {
         this.fx.kill(e.tele);
         e.tele = null;
@@ -147,6 +148,7 @@ export const Combat = (Base) =>
     alert(e) {
       if (e.st !== 'idle' && e.st !== 'march') return;
       if (e.st === 'march') sfx('choir');
+      else sfx('alert_' + e.kind, 1, this.pan(e.x));
       for (const f of this.foes)
         if (f.pack === e.pack && (f.st === 'idle' || f.st === 'march')) {
           f.st = 'chase';
@@ -220,7 +222,7 @@ export const Combat = (Base) =>
         w = e.kind === 'boss';
       if (w) return this.bossDie(e);
       s.kills++;
-      sfx('shatter');
+      sfx('shatter_' + (e.elite ? 'elite' : e.kind), 1, this.pan(e.x));
       p.streak = p.streakT > 0 ? p.streak + 1 : 1;
       p.streakT = 1;
       if (p.streak === 8) {
@@ -611,7 +613,7 @@ export const Combat = (Base) =>
         p.act = { id, t: 0, dur: 0.72, x0: p.x, z0: p.z, x1: g.x, z1: g.z };
         h.play('leap', 0.78);
         p.inv = Math.max(p.inv, 0.55);
-        sfx('swing', 1);
+        sfx('leap');
         this.fx.eclipse(p, g.x, g.z, 3.5 * (1 + s.area), 0.56);
       }
       if (id === 'chain') {
@@ -625,6 +627,7 @@ export const Combat = (Base) =>
       if (id === 'night') {
         p.act = { id, t: 0, dur: 0.7, at: 0.5 };
         h.play('night', 0.7);
+        sfx('night');
         p.inv = Math.max(p.inv, 0.5);
       }
     }
@@ -865,7 +868,7 @@ export const Combat = (Base) =>
         hit = new Set();
       let d = 0.8,
         n = 0;
-      sfx('boom');
+      sfx('fissure');
       this.shake(0.38);
       this.fx.fissure(x, z, f, L);
       this.tasks.push((dt) => {
@@ -1087,7 +1090,7 @@ export const Combat = (Base) =>
           if (a.tick <= 0) {
             a.tick = 0.23 / (1 + s.aspd) / (p.roar > 0 ? 1.2 : 1);
             a.n++;
-            sfx('swing', a.n % 3);
+            sfx('whirl', a.n);
             this.near(p.x, p.z, r, (e) => this.hit(e, D.SKILLS.whirl.mult, { src: 'whirl', knock: this.s.mods.whirl === 'pull' ? 0 : 1.6 }));
             if (this.s.mods.whirl === 'blades' && a.n % 2 === 0) {
               const f0 = rand(TAU);
@@ -1177,6 +1180,14 @@ export const Combat = (Base) =>
       const la = Math.atan2(i.mx, i.my) - h.face - h.spin;
       h.root.position.set(p.x, 0, p.z);
       h.update(dt, this.time, p.moving, { x: ml ? Math.sin(la) : 0, z: ml ? Math.cos(la) : 1 });
+      // a foot lands each time the stride passes a quarter turn
+      const foot = Math.floor(h.ph / Math.PI + 0.5);
+      if (foot !== this.foot && p.moving > 0.3 && h.lift < 0.1) {
+        const on = w.lay.P[w.platformAt(p.x, p.z)],
+          paved = on && (on.boss || on.kind === 'ruins' || on.kind === 'dock') && Math.hypot(p.x - on.x, p.z - on.z) < on.r * 0.5;
+        step(on && !paved ? 'grass' : 'stone', p.moving);
+      }
+      this.foot = foot;
       const c = h.cname,
         f = h.clip ? h.ct / h.cd : 0;
       this.trail.update(dt, !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t, h.root.position);

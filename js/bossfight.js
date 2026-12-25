@@ -200,6 +200,7 @@ export const BossFight = (Base) =>
           sfx('hit', 0.6);
         });
       at(1.15, () => {
+        setMood(2, { phase: 2 });
         M.broken = 0.001;
         M.pose('burst');
         this.ui.say('You see me now? Good. Then see EVERYTHING.');
@@ -322,7 +323,7 @@ export const BossFight = (Base) =>
             s = k % 2;
           pose('cock', s);
           mark('cone', e.x, e.z, { r: 9, half: 1, yaw: f, dur: t });
-          sfx('warn');
+          sfx('warn', t);
           at(t - 0.09, () => pose('strike', s));
           at(t, () => {
             this.fx.slash(e.x, 1.2, e.z, f, 9, 2.1, s ? -1 : 1, { c: 0xff6a4a, c2: 0xfff0b0, dur: 0.3 });
@@ -391,7 +392,7 @@ export const BossFight = (Base) =>
           pose('spread');
           mark('cone', B.x, B.z, { r: B.r, half: PI - half, yaw: gap + PI, dur: t, a: 0.8 });
           mark('cone', B.x, B.z, { r: B.r, half, yaw: gap, dur: t + 0.5, c: 0x5a35d0, solid: 1, a: 0.55 });
-          sfx('warn');
+          sfx('warn', t);
         });
         at(t0 + t - 0.12, () => pose('clap'));
         at(t0 + t, () => {
@@ -474,7 +475,7 @@ export const BossFight = (Base) =>
           const f = (e.face = Math.atan2(p.x - e.x, p.z - e.z));
           pose('stoop');
           mark('line', e.x, e.z, { len: 15, w: 4, yaw: f, dur: t });
-          sfx('warn');
+          sfx('warn', t);
           at(t - 0.1, () => pose('dive'));
           at(t, () => {
             let l = 15,
@@ -513,7 +514,7 @@ export const BossFight = (Base) =>
         len = 24,
         hold = 2.8;
       mark('line', e.x, e.z, { len, w: 2.2, yaw: f, dur: t });
-      sfx('warn');
+      sfx('warn', t);
       at(t, () => {
         let l = hold,
           tk = 0;
@@ -792,6 +793,7 @@ export const BossFight = (Base) =>
         this.world.lock = null;
         sfx('shatter');
         sfx('big');
+        sfx('victory');
         s.clears++;
         s.kills++;
         this.xp(e.d.xp * Math.pow(1.33, s.tier));

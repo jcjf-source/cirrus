@@ -512,7 +512,7 @@ export const Ai = (Base) =>
       e.st = 'wind';
       e.w0 = e.w = t / e.sp;
       if (kind) e.tele = this.fx.decal(kind, e.x, e.z, { dur: e.w, ...o });
-      sfx('warn');
+      e.hush = sfx('warn_' + e.kind, e.w, this.pan(e.x));
     }
     land(e, t) {
       if (e.tele) {
