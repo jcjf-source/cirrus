@@ -1198,17 +1198,24 @@ section {
 }
 #title .go {
   position: relative;
-  display: grid;
+  display: flex;
   gap: 10px;
-  justify-items: center;
+  align-items: stretch;
+  justify-content: center;
   width: min(100%, max(320px, 22vw));
 }
 #title button {
   pointer-events: auto;
 }
+#again {
+  flex: none;
+  width: 92px;
+  padding: 8px 10px;
+  line-height: 1.2;
+}
 #play {
   position: relative;
-  width: 100%;
+  flex: 1;
   min-height: 64px;
   font-size: 23px;
   line-height: 1.15;
@@ -1274,11 +1281,10 @@ section {
     right: -22%;
   }
   #title .go {
-    display: flex;
     width: auto;
   }
   #play {
-    width: 220px;
+    min-width: 220px;
     min-height: 54px;
     font-size: 20px;
   }
@@ -1936,7 +1942,8 @@ u.top::after {
   margin-top: 14px;
 }
 .sift .seg button {
-  font-size: 14px;
+  padding: 6px 2px;
+  font-size: 13.5px;
   line-height: 1.15;
 }
 .sift p {
@@ -2966,6 +2973,11 @@ h4 {
   .card .affix u {
     flex-basis: 26px;
   }
+  .sift .seg button {
+    padding: 6px 0;
+    font-size: 12.5px;
+    letter-spacing: -0.3px;
+  }
   .vs div {
     padding-inline: 0;
   }
@@ -3153,5 +3165,16 @@ h4 {
     padding: 6px 0;
     font-size: 12px;
     letter-spacing: -0.4px;
+  }
+}
+
+/* large screens: the same interface, seen from further away */
+@media (min-width: 1500px) and (min-height: 820px) {
+  #panel,
+  #voyage {
+    zoom: 1.35;
+  }
+  body:not(.touch) :is(#vitals, #tabs, #buffs, #boss, #tide, #skills, #got, #streak, #banner, #say, #toast) {
+    zoom: 1.25;
   }
 }

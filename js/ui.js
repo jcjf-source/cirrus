@@ -1086,7 +1086,7 @@ export class UI {
       num = (v, p) => (p ? pc(Math.abs(v)) : Math.abs(v) < 10 ? String(Math.round(Math.abs(v) * 10) / 10) : brief(Math.abs(v))),
       delta = (v, n, pct) => {
         const z = Math.abs(v) < (pct ? 0.005 : 1);
-        return `<div class="${z ? '' : v > 0 ? 'good' : 'bad'}"><b>${z ? '=' : (v > 0 ? '+' : '−') + num(v, pct)}</b>${n}</div>`;
+        return `<div class="${z ? '' : v > 0 ? 'good' : 'bad'}"><b>${z ? '=' : pct && v >= 1 ? '×' + (1 + v).toFixed(1) : (v > 0 ? '+' : '−') + num(v, pct)}</b>${n}</div>`;
       },
       diff = (v, pct) =>
         worn || !old || Math.abs(v) < (pct ? 0.005 : 0.05) ? '' : `<i class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '▲' : '▼'}${num(v, pct)}</i>`,
@@ -1187,7 +1187,6 @@ export class UI {
           n = a === 'tm' ? g.temper(it) : a === 'up' ? g.raise(it) : a === 'cut' ? g.reroll(it, v) : g.imprint(it, v);
         if (!n) return;
         this.struck = a === 'cut' ? 'cut:' + n : a;
-        this.shotK = '';
         this.keep();
       };
   }
@@ -1363,8 +1362,9 @@ export class UI {
         if (gap) V.k = clamp((V.k * d) / gap, 1, 2.6);
         gap = d;
       }
-      V.x -= dx / u / V.k / P.size;
-      V.y -= dy / u / V.k / P.size;
+      const r = (box.getBoundingClientRect().width / W || 1) * u * V.k * P.size; // big screens enlarge the whole menu
+      V.x -= dx / r;
+      V.y -= dy / r;
       if (moved > 8) aim();
     };
     box.onpointerup =
@@ -1383,7 +1383,7 @@ export class UI {
     box.onclick = (e) => {
       if (moved > 10) return;
       const b = box.getBoundingClientRect(),
-        q = u * V.k,
+        q = u * V.k * (b.width / W || 1),
         x = cx + V.x + (e.clientX - b.left - b.width / 2) / q,
         y = cy + V.y + (e.clientY - b.top - b.height / 2) / q;
       let k = null,
