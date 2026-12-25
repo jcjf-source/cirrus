@@ -15,6 +15,8 @@ const $ = (s) => document.querySelector(s),
 // big numbers stay short: 12480 reads 12.5k
 const brief = (n) => (n < 1e4 ? String(Math.round(n)) : n < 1e6 ? (n / 1e3).toFixed(n < 1e5 ? 1 : 0) + 'k' : (n / 1e6).toFixed(1) + 'm');
 
+// menus sit side by side here, and in one column otherwise; style.css asks the same question
+const WIDE = matchMedia('(min-width: 700px), (min-width: 560px) and (max-height: 520px)');
 // distance of each button from the bottom right corner, and its size: two arcs swept by the thumb around the attack button
 const TOUCH = {
   attack: [66, 70, 88],
@@ -140,7 +142,9 @@ export class UI {
         b = el('t-' + id, '', 'button');
       b.setAttribute('aria-label', k?.name || LABEL[id]);
       b.innerHTML = `<span class="art">${skillArt(id)}</span><i></i><b></b>${id === 'attack' ? '' : `<em class="${id === 'flask' ? 'n' : 'key'}">${k?.key || KEYS[id]}</em>`}`;
-      if (id === 'attack') b.innerHTML += '<svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.500"/><circle class="v" cx="50" cy="50" r="46.500" pathLength="100"/></svg>';
+      if (id === 'attack')
+        b.innerHTML +=
+          '<svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.500"/><circle class="v" cx="50" cy="50" r="46.500" pathLength="100"/></svg>';
       const [x, y, s] = TOUCH[id];
       b.style.cssText = `--x:${x};--y:${y};--s:${s}`;
       box.append(b);
@@ -407,7 +411,10 @@ export class UI {
   }
   got(it, worn) {
     const r = D.RARITY[it.rarity],
-      d = el(`r${it.rarity}`, `<span class="pic">${itemArt(it.slot, it.base)}</span><span><b>${it.name}</b>${worn ? '<small>Equipped</small>' : it.rarity > 1 ? `<small>${r.name}</small>` : ''}</span>`),
+      d = el(
+        `r${it.rarity}`,
+        `<span class="pic">${itemArt(it.slot, it.base)}</span><span><b>${it.name}</b>${worn ? '<small>Equipped</small>' : it.rarity > 1 ? `<small>${r.name}</small>` : ''}</span>`,
+      ),
       b = $('#got');
     d.style.setProperty('--c', r.color);
     b.prepend(d);
@@ -584,7 +591,8 @@ export class UI {
       c.clearRect(0, 0, this.over.width, this.over.height);
       this.inked = false;
     }
-    if (g.mode === 'title' || !g.p || g.cine || this.covered) return;
+    const L = (this.letters ??= new Lettering(d)); // painted on the title screen, before anyone is in a hurry
+    if (g.mode !== 'play' || !g.p || g.cine || this.covered) return;
     c.setTransform(d, 0, 0, d, 0, 0);
     for (const e of g.foes) {
       if (e.dead || e.kind === 'boss' || (e.hp >= e.max && !e.elite && !(e.shield > 0)) || !e.m.root.visible) continue;
@@ -611,10 +619,9 @@ export class UI {
       this.at(g.shrine.x, 4.3, g.shrine.z);
       this.inked = true;
       this.meter(this.px, this.py, 110, 7, g.shrine.hp / g.shrine.max, '#9a6bff', '#e0ccff', true);
-      this.letters?.stamp(c, String(Math.ceil(g.shrine.left)), 'dot', this.px, this.py - 14, 1);
+      L.stamp(c, String(Math.ceil(g.shrine.left)), 'dot', this.px, this.py - 14, 1);
     }
     this.labels(W, H);
-    const L = (this.letters ??= new Lettering(d));
     for (const n of g.nums) {
       this.at(n.x, n.y, n.z);
       if (this.px < -40 || this.px > W + 40 || this.py < -20 || this.py > H) continue;
@@ -678,7 +685,7 @@ export class UI {
         d = this.d,
         font = `${rank > 0 ? 700 : 400} ${rank > 0 ? 13 : 12.5}px ${rank > 0 ? SERIF : SANS}`;
       q.font = font;
-      const w = Math.ceil(q.measureText(txt).width) + 20,
+      const w = Math.ceil(q.measureText(txt).width) + 32,
         h = 20;
       c.width = w * d;
       c.height = h * d;
@@ -716,9 +723,9 @@ export class UI {
     const used = (this.used ??= []),
       list = (this.found ??= []);
     used.length = list.length = 0;
-    // plain finds keep quiet while there is something to fight
+    // lesser finds keep quiet while there is something to fight
     const busy = this.g.foes.some((e) => !e.dead && e.st !== 'idle' && e.st !== 'march');
-    for (const l of this.g.loot) if (!l.it.coin && l.t > 0.45 && (l.it.rarity || !busy)) list.push(l);
+    for (const l of this.g.loot) if (!l.it.coin && l.t > 0.45 && (l.it.rarity > 1 || !busy)) list.push(l);
     if (!list.length) return;
     list.sort((a, b) => b.it.rarity - a.it.rarity);
     for (const l of list) {
@@ -738,7 +745,7 @@ export class UI {
   pickSel() {
     // land on something new if there is any, otherwise leave a phone's small screen clear
     const s = this.g.s;
-    if (this.tab === 'gear' && !s.bag.includes(this.sel)) this.sel = innerWidth > 700 ? s.bag.find((b) => b.fresh) || s.gear.sword : null;
+    if (this.tab === 'gear' && !s.bag.includes(this.sel)) this.sel = WIDE.matches ? s.bag.find((b) => b.fresh) || s.gear.sword : null;
   }
   open(tab) {
     const g = this.g;
@@ -808,7 +815,7 @@ export class UI {
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
     const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${this.sel === it ? 'sel' : ''} ${it.fresh ? 'fresh' : ''} ${up ? 'up' : ''}" style="--c:${D.RARITY[it.rarity].color}" data-id="${it.id}" aria-label="${it.name}, ${D.RARITY[it.rarity].name}${up ? ', better than what you wear' : ''}">${this.art(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}</button>`;
+    return `<button class="cell r${it.rarity} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.RARITY[it.rarity].color}" data-id="${it.id}" aria-label="${it.name}, ${D.RARITY[it.rarity].name}${up ? ', better than what you wear' : ''}">${this.art(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
   }
   // wear whatever improves you, one piece at a time, until nothing does
   best() {
@@ -834,7 +841,7 @@ export class UI {
       s = g.s,
       st = g.st,
       worn = Object.values(s.gear);
-    if (!s.bag.includes(this.sel) && !worn.includes(this.sel)) this.sel = innerWidth > 700 ? s.gear.sword : null;
+    if (!s.bag.includes(this.sel) && !worn.includes(this.sel)) this.sel = WIDE.matches ? s.gear.sword : null;
     const val = new Map(s.bag.map((b) => [b, this.score(b).v])),
       junk = s.bag.filter((b) => b.rarity < 2 && val.get(b) <= 1.01),
       ups = s.bag.filter((b) => val.get(b) > 1.01).length,
@@ -862,7 +869,7 @@ export class UI {
     for (const b of $$('.cell[data-id]'))
       b.onclick = () => {
         const it = [...s.bag, ...Object.values(s.gear)].find((q) => q.id === +b.dataset.id);
-        this.sel = it === this.sel && innerWidth <= 700 ? null : it;
+        this.sel = it === this.sel && !WIDE.matches ? null : it;
         sfx('ui');
         this.keep();
       };
@@ -903,7 +910,10 @@ export class UI {
         const z = Math.abs(v) < (pct ? 0.005 : 1);
         return `<div class="${z ? '' : v > 0 ? 'good' : 'bad'}"><b>${z ? '=' : (v > 0 ? '+' : '−') + (pct ? pc(Math.abs(v)) : brief(Math.abs(v)))}</b>${n}</div>`;
       },
-      diff = (v, pct) => (worn || !v || Math.abs(v) < (pct ? 0.005 : 0.5) ? '' : `<i class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '▲' : '▼'}${pct ? pc(Math.abs(v)) : Math.round(Math.abs(v))}</i>`),
+      diff = (v, pct) =>
+        worn || !v || Math.abs(v) < (pct ? 0.005 : 0.5)
+          ? ''
+          : `<i class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '▲' : '▼'}${pct ? pc(Math.abs(v)) : Math.round(Math.abs(v))}</i>`,
       avg = (q, k) => (q?.dmg ? ((q.dmg[0] + q.dmg[1]) / 2) * k : 0),
       name = (k) => D.STAT[k] || [k, 0],
       rows = [];
@@ -1047,7 +1057,7 @@ export class UI {
         gap = n.key ? 6.4 : 4.4,
         spot = [n.y + gap + px, n.y - gap].find((y) => {
           const b = [l, y - px * 0.85, l + w, y + px * 0.2];
-          return !taken.some((q) => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1]) && taken.push(b);
+          return b[1] > cy - H / u / 2 + 0.5 && !taken.some((q) => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1]) && taken.push(b);
         });
       tags[k] = `<text x="${f(l + w / 2)}" y="${f(spot || n.y + gap + px)}" text-anchor="middle" ${spot ? '' : 'class="far"'}>${n.name}</text>`;
     }
@@ -1058,9 +1068,13 @@ export class UI {
       nodes +=
         `<g data-k="${k}" role="button" tabindex="0" aria-label="${n.name}. ${n.text}" class="${on ? 'on' : ok ? 'ok' : ''} ${k === this.lit ? 'lit' : ''} ${k === this.star ? 'sel' : ''}"><circle cx="${n.x}" cy="${n.y}" r="5.200" fill="transparent"/>` +
         (on || ok ? `<circle class="halo" cx="${n.x}" cy="${n.y}" r="${big * 2.1}" fill="url(#${on ? 'gOn' : 'gOk'})"/>` : '') +
-        (n.key ? `<circle class="o" cx="${n.x}" cy="${n.y}" r="4.700"/><path class="o" d="${star(n.x, n.y, 6, 0.82, 8)}"/>` : n.big || k === 'root' ? `<circle class="o" cx="${n.x}" cy="${n.y}" r="3.700"/>` : '') +
+        (n.key
+          ? `<circle class="o" cx="${n.x}" cy="${n.y}" r="4.700"/><path class="o" d="${star(n.x, n.y, 6, 0.82, 8)}"/>`
+          : n.big || k === 'root'
+            ? `<circle class="o" cx="${n.x}" cy="${n.y}" r="3.700"/>`
+            : '') +
         `<path class="s" d="${star(n.x, n.y, big, 0.34)}"/><path class="s in" d="${star(n.x, n.y, big * 0.55, 0.4, 4)}" transform="rotate(45 ${n.x} ${n.y})"/>` +
-        (k === this.star ? `<circle class="pick" cx="${n.x}" cy="${n.y}" r="${n.key ? 7 : 5.200}"/>` : '') +
+        (k === this.star ? `<circle class="pick" cx="${n.x}" cy="${n.y}" r="${n.key ? 7 : 5.2}"/>` : '') +
         (tags[k] || '') +
         `</g>`;
     }
@@ -1109,10 +1123,13 @@ export class UI {
       V.y -= dy / u / V.k / P.size;
       if (moved > 8) aim();
     };
-    box.onpointerup = box.onpointercancel = box.onpointerleave = (e) => {
-      P.delete(e.pointerId);
-      gap = 0;
-    };
+    box.onpointerup =
+      box.onpointercancel =
+      box.onpointerleave =
+        (e) => {
+          P.delete(e.pointerId);
+          gap = 0;
+        };
     box.onwheel = (e) => {
       e.preventDefault();
       V.k = clamp(V.k * Math.exp(-e.deltaY * 0.0015), 1, 2.6);
@@ -1191,33 +1208,36 @@ export class UI {
     const t = this.i.touch,
       on = isOn(),
       pic = this.g.fixed ? this.g.quality : 'auto';
-    $('#pbody').innerHTML = `<div class="scroll menu"><button id="back" class="main">Back to the fight</button><h4>Picture</h4><div class="seg" id="pic">${[
-      ['auto', 'Auto'],
-      [2, 'High'],
-      [1, 'Balanced'],
-      [0, 'Light'],
-    ]
-      .map(([k, n]) => `<button data-p="${k}" class="${pic === k ? 'on' : ''}" aria-pressed="${pic === k}">${n}</button>`)
-      .join('')}</div><h4>Sound</h4><div class="seg" id="snd"><button data-v="1" class="${on ? 'on' : ''}" aria-pressed="${on}">On</button><button data-v="" class="${on ? '' : 'on'}" aria-pressed="${!on}">Off</button></div><h4>How to fight</h4><dl>${(t
-      ? [
-          ['Move', 'Drag anywhere on the open screen'],
-          ['Attack', 'Hold the big sword. It aims for you'],
-          ['Whirlwind', 'Hold to keep spinning'],
-          ['Umbra', 'Swings fill the ring around your sword. Skills spend it'],
-          ['Coral red', 'Always means move'],
-        ]
-      : [
-          ['W A S D', 'Move'],
-          ['Mouse', 'Aim. Hold left to attack, right to whirl'],
-          ['Q E R F C X', 'Skills'],
-          ['Space', 'Dodge'],
-          ['V', 'Drink Duskwater'],
-          ['I T K', 'Gear, stars, skills'],
-          ['Coral red', 'Always means move'],
-        ]
-    )
-      .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
-      .join('')}</dl><div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Start over</button></div></div>`;
+    $('#pbody').innerHTML =
+      `<div class="scroll menu"><button id="back" class="main">Back to the fight</button><h4>Picture</h4><div class="seg" id="pic">${[
+        ['auto', 'Auto'],
+        [2, 'High'],
+        [1, 'Balanced'],
+        [0, 'Light'],
+      ]
+        .map(([k, n]) => `<button data-p="${k}" class="${pic === k ? 'on' : ''}" aria-pressed="${pic === k}">${n}</button>`)
+        .join(
+          '',
+        )}</div><h4>Sound</h4><div class="seg" id="snd"><button data-v="1" class="${on ? 'on' : ''}" aria-pressed="${on}">On</button><button data-v="" class="${on ? '' : 'on'}" aria-pressed="${!on}">Off</button></div><h4>How to fight</h4><dl>${(t
+        ? [
+            ['Move', 'Drag anywhere on the open screen'],
+            ['Attack', 'Hold the big sword. It aims for you'],
+            ['Whirlwind', 'Hold to keep spinning'],
+            ['Umbra', 'Swings fill the ring around your sword. Skills spend it'],
+            ['Coral red', 'Always means move'],
+          ]
+        : [
+            ['W A S D', 'Move'],
+            ['Mouse', 'Aim. Hold left to attack, right to whirl'],
+            ['Q E R F C X', 'Skills'],
+            ['Space', 'Dodge'],
+            ['V', 'Drink Duskwater'],
+            ['I T K', 'Gear, stars, skills'],
+            ['Coral red', 'Always means move'],
+          ]
+      )
+        .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
+        .join('')}</dl><div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Start over</button></div></div>`;
     $('#back').onclick = () => this.close();
     for (const b of $$('#snd button'))
       b.onclick = () => {

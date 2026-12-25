@@ -262,7 +262,7 @@ button:disabled {
 .hp b {
   position: absolute;
   inset: 0;
-  padding-left: 17px;
+  padding-left: 22px;
   font: 13px/23px var(--sans);
   text-shadow:
     0 1px 2px #4a0820,
@@ -320,10 +320,9 @@ button:disabled {
   font: 700 17px/1.2 var(--serif);
   color: #fff3d6;
   white-space: nowrap;
-  text-shadow:
-    0 0 6px #2a0d3a,
-    0 0 3px #2a0d3a,
-    0 1px 2px #2a0d3a;
+  padding: 1px 0 2px;
+  background: linear-gradient(90deg, #1a0f3800, #1a0f38c8 24% 76%, #1a0f3800);
+  text-shadow: 0 1px 2px #1a0f38;
 }
 #boss .bar {
   height: 16px;
@@ -1009,7 +1008,7 @@ section {
   border-radius: 10px;
   background: #1a0f38d0;
 }
-@media (min-width: 700px) {
+@media (min-width: 700px), (min-width: 560px) and (max-height: 520px) {
   #title {
     align-items: flex-start;
     padding-left: calc(5vw + var(--sl));
@@ -1073,6 +1072,10 @@ section {
   min-width: 200px;
   min-height: 54px;
   font-size: 20px;
+}
+
+body:has(#dead:not([hidden])) #hud {
+  opacity: 0;
 }
 
 /* ---------- panels ---------- */
@@ -1339,7 +1342,9 @@ i.cell,
   background:
     radial-gradient(circle at 50% 36%, #1f7a72, #0b2430 80%) padding-box,
     var(--pearl) border-box;
-  background-size: 100% 100%, 300% 100%;
+  background-size:
+    100% 100%,
+    300% 100%;
   animation: pearl 5s linear infinite;
 }
 .r3.cell::before {
@@ -1387,8 +1392,16 @@ i.cell,
   background: var(--good);
   clip-path: polygon(50% 0, 100% 55%, 70% 55%, 70% 100%, 30% 100%, 30% 55%, 0 55%);
 }
-.cell.fresh {
-  box-shadow: inset 11px 11px 14px -8px #ff9dbbd0;
+.cell u {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--rose);
+  border: 1.5px solid #1a0f38;
+  box-sizing: content-box;
 }
 .note {
   padding: 16px 8px;
@@ -1830,6 +1843,7 @@ h4 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  min-height: min(21vh, 210px);
 }
 .mods button {
   display: flex;
@@ -2056,7 +2070,7 @@ h4 {
 }
 
 /* ---------- wide menus ---------- */
-@media (min-width: 700px) {
+@media (min-width: 700px), (min-width: 560px) and (max-height: 520px) {
   #panel {
     grid-template: auto minmax(0, 1fr) / 84px minmax(0, 1fr);
   }
@@ -2191,7 +2205,56 @@ h4 {
     font-size: 34px;
   }
 }
-@media (min-width: 700px) and (max-height: 520px) {
+@media (min-width: 560px) and (max-width: 950px) {
+  .v-gear .sum svg {
+    display: none;
+  }
+  .v-gear .sum div {
+    justify-items: center;
+    grid-template-columns: auto;
+  }
+  .vs {
+    gap: 4px;
+  }
+  .vs div {
+    padding-inline: 0;
+  }
+  .vs b {
+    font-size: 15px;
+    letter-spacing: -0.4px;
+  }
+  .card h3 {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+  }
+  .hd .pic {
+    width: 46px;
+    height: 46px;
+  }
+  .v-gear .cap {
+    flex-wrap: wrap;
+  }
+  .v-gear .cap span {
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 560px) and (max-height: 520px) {
+  /* one row of actions, the price under the word */
+  .v-gear .acts {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .v-gear .acts button {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    padding: 3px 2px;
+    font-size: 14.5px;
+    line-height: 1.15;
+  }
+  .v-gear .acts small {
+    font-size: 12.5px;
+  }
   #panel header {
     padding: 2px 8px 2px 14px;
   }

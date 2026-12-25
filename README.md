@@ -39,6 +39,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/fx.js` | Particles, sparks, shattering, attack warnings, slashes |
 | `js/post.js` | Bloom, colour grade, shockwaves |
 | `js/ui.js` | HUD, menus, input |
+| `js/icons.js` | Painted SVG art: skills, items by slot and base, omens, islands, the logo |
 | `js/audio.js` | Synthesised sound, and music that follows the fight |
 | `js/gfx.js` | Shared rendering helpers |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
