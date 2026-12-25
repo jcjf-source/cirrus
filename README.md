@@ -45,6 +45,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
 | `js/campaign.js` | Realm targets, where the airship can go, charting stars |
 | `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the cape, the swords. He is never seen: every helm is shut and no look shows skin. Each worn piece has three looks (plain pit iron, the engraved Duskborn champion, the eclipse sovereign); `heroLook` in `js/items.js` picks one from the item |
+| `js/moves.js` | How he runs and turns right round at a run: two motion-capture clips fitted to his proportions, as numbers. Written by `tools/moves.py`, which needs Blender and the two clips from mixamo.com (Great Sword Run, Great Sword 180 Turn). The clips are not kept here, as their licence does not allow handing them on |
 | `js/filigree.js` | The scrollwork, grooves and glowing cracks engraved in armour, his and theirs, and the mended cracks in the Dawnhart, drawn into two textures |
 | `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
 | `js/halcyon.js` | The first realm, the Halcyon Terraces: marble floors, balustrades, gates, fires, fountains, side gardens |

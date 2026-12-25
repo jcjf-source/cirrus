@@ -1241,8 +1241,8 @@ export const Combat = (Base) =>
       const la = Math.atan2(i.mx, i.my) - h.face - h.spin;
       h.root.position.set(p.x, 0, p.z);
       h.update(dt, this.time, p.moving, { x: ml ? Math.sin(la) : 0, z: ml ? Math.cos(la) : 1 });
-      // a foot lands each time the stride passes a quarter turn
-      const foot = Math.floor(h.ph / Math.PI + 0.5);
+      // the left foot lands as the stride begins, the right one half-way through
+      const foot = Math.floor(h.ph / Math.PI);
       if (foot !== this.foot && p.moving > 0.3 && h.lift < 0.1) {
         const on = w.lay.P[w.platformAt(p.x, p.z)],
           paved = on && (on.boss || on.kind === 'ruins' || on.kind === 'dock') && Math.hypot(p.x - on.x, p.z - on.z) < on.r * 0.5;

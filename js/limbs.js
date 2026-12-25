@@ -71,6 +71,13 @@ export function stride(u, stance, half, lift = 0.36) {
   return foot;
 }
 
+// a row of numbers, evenly spaced over 0..1, read at u
+export const row = (v, u) => {
+  const q = clamp(u, 0, 1) * (v.length - 1),
+    i = Math.min(v.length - 2, q | 0);
+  return v[i] + (v[i + 1] - v[i]) * (q - i);
+};
+
 export class Limbs {
   // the skeleton: names and rest frames as in js/herorig.js; anything after the gladiator's own bones hangs where `on` says
   // used: the numbers of the bones that move any of the shape, in the order it counts them. The rest are there to be posed, and cost nothing
@@ -186,10 +193,11 @@ export class Limbs {
 // shifted too far from it. So nothing slides, whichever way he goes. home: where each foot would like to be, in his own space.
 export class Feet {
   constructor() {
-    this.f = [0, 1].map(() => ({ s: 1, dur: 0.3, x: 0, z: 0, x0: 0, z0: 0, y: 0, pitch: 0, high: 0.1, done: false, lx: 0, lz: 0 }));
+    this.f = [0, 1].map(() => ({ s: 1, dur: 0.3, x: 0, z: 0, x0: 0, z0: 0, y: 0, pitch: 0, high: 0.1, done: false, lx: 0, lz: 0, g: 0 }));
     this.on = false;
     this.need = 0; // how far the furthest planted foot is from under the hips
   }
+  // step: a stride out of js/moves.js, instead of the plain one
   // o: { dt, x, z, yaw, k (scale), vx, vz (of the ground covered, in metres a second), c (stride 0..1), stance, period, go 0..1, lift, loose, quick, slack }
   update(o, home) {
     const cs = Math.cos(o.yaw),
@@ -213,7 +221,9 @@ export class Feet {
         f.pitch += (0 - f.pitch) * e;
         continue;
       }
-      const u = (o.c + i * 0.5) % 1;
+      const u = (o.c + i * 0.5) % 1,
+        // how much of a run it is; a stride broken off is let down, not dropped
+        G = (f.g += (o.go - f.g) * (1 - Math.exp(-(o.go < f.g ? 13 : 40) * o.dt)));
       if (u < o.stance) f.done = false;
       let lx = f.x - o.x,
         lz = f.z - o.z,
@@ -229,9 +239,10 @@ export class Feet {
           f.x0 = f.x;
           f.z0 = f.z;
           f.done = moving;
-          f.dur = moving ? Math.max(0.12, (1 - o.stance) * o.period) : o.quick ? 0.15 : 0.3;
+          f.dur = moving ? Math.max(0.16, (1 - (u < o.stance ? o.stance : u)) * o.period) : o.quick ? 0.15 : 0.3;
           f.high = moving ? o.lift : Math.min(0.13, 0.05 + far * 0.18);
           f.p0 = f.pitch;
+          f.y0 = f.y;
           f.run = moving;
         }
       }
@@ -243,11 +254,19 @@ export class Feet {
           ahead = left + (f.run ? (o.stance * o.period) / 2 : 0.05),
           tx = o.x + (hx * cs + hz * sn) * k + o.vx * ahead,
           tz = o.z + (hz * cs - hx * sn) * k + o.vz * ahead,
-          e = f.run ? q * q * (3 - 2 * q) : smooth(0, 1, q);
+          own = f.run && o.step,
+          e = own ? row(own.we, q) : f.run ? q * q * (3 - 2 * q) : smooth(0, 1, q);
         f.x = lerp(f.x0, tx, e);
         f.z = lerp(f.z0, tz, e);
-        f.y = f.high * Math.sin(Math.PI * q ** 0.75) * (1 - q * 0.25) + 0.13 * Math.max(0, Math.sin(f.p0)) * (1 - q) ** 3;
-        f.pitch = f.run ? lerp(f.p0 + 0.55 * Math.sin(Math.PI * Math.min(1, q * 1.6)) * o.go, -0.3 * o.go, smooth(0.25, 0.95, q)) : f.p0 * (1 - q) + 0.35 * f.high * 8 * Math.sin(Math.PI * q) * (1 - q);
+        if (own) {
+          // it starts from however it stood
+          const from = (1 - q) ** 3;
+          f.y = row(own.wy, q) * G + (f.y0 - own.wy[0] * G) * from;
+          f.pitch = row(own.wp, q) * G + (f.p0 - own.wp[0] * G) * from;
+        } else {
+          f.y = f.high * Math.sin(Math.PI * q ** 0.75) * (1 - q * 0.25) + 0.13 * Math.max(0, Math.sin(f.p0)) * (1 - q) ** 3;
+          f.pitch = f.run ? lerp(f.p0 + 0.55 * Math.sin(Math.PI * Math.min(1, q * 1.6)) * o.go, -0.3 * o.go, smooth(0.25, 0.95, q)) : f.p0 * (1 - q) + 0.35 * f.high * 8 * Math.sin(Math.PI * q) * (1 - q);
+        }
         lx = f.x - o.x;
         lz = f.z - o.z;
         X = (lx * cs - lz * sn) / k;
@@ -256,9 +275,9 @@ export class Feet {
         // heel, sole, toe
         const q = moving ? clamp(u / o.stance, 0, 1) : 0.4,
           back = clamp((-Z - 0.2) * 1.9, 0, 0.6),
-          want = moving && u < o.stance + 0.3 ? (q < 0.25 ? -0.3 * (1 - q * 4) * o.go : 0.75 * smooth(0.55, 1, q) * o.go) : back;
+          want = moving && u < o.stance + 0.3 ? (o.step ? row(o.step.sp, q) * G : q < 0.25 ? -0.3 * (1 - q * 4) * o.go : 0.75 * smooth(0.55, 1, q) * o.go) : back;
         f.pitch += (want - f.pitch) * (1 - Math.exp(-(moving ? 40 : 16) * o.dt));
-        f.y = 0.13 * Math.max(0, Math.sin(f.pitch));
+        f.y = o.step && moving ? row(o.step.sy, q) * G : 0.13 * Math.max(0, Math.sin(f.pitch));
         this.need = Math.max(this.need, Math.hypot(X - hx * 0.55, Z));
       }
       f.lx = X;
