@@ -37,6 +37,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
 | `js/encounter.js` | Who waits on each island, the waves that follow, the altar and the procession |
 | `js/swarm.js` | Draws every wisp from one instanced model |
+| `js/tide.js`, `js/horde.js` | The horde: hundreds of hounds, pilgrims and fledglings, how they move and fall, and the Tide; how they are drawn |
 | `js/loot.js` | Drops, equipping, the forge |
 | `js/world.js` | Island generation, where you can walk, lawns, drifting petals |
 | `js/land.js` | Turf, paving, cliffs, vines, grass and flowers, and their paint |
