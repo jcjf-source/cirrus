@@ -15,6 +15,9 @@
 //   bone      index of the bone it follows, for skinned models
 //   disp      (x, y, z) => extra thickness, in the shape's own space, for folds, grooves and feathers
 //   tint      (x, y, z) => multiplier or [r, g, b] multiplier on the colour, in model space
+// A part can also be { mesh: { p, n, c, j, w, i } }: a surface you built yourself (thin things like feathers and cloth), added as it is.
+//   line: false   leave this part out of the outline (parts are reordered; the packed model gets `line`, how many indices to outline)
+//   keep(p, n)    drop surface you will never see, before simplifying: return false for it
 // Options on every part: cell (sampling step), tris (budget after simplifying), ao (0..1), seam (width of colour blending)
 import fs from 'fs';
 import path from 'path';
@@ -153,7 +156,7 @@ const melt = (a, b, k) => {
   const h = max(k - abs(a - b), 0) / k;
   return min(a, b) - (h * h * k) / 4;
 };
-function eval1(P, x, y, z) {
+export function eval1(P, x, y, z) {
   let d = 1e3;
   for (const q of P) {
     const e = q.dist(x, y, z);
@@ -232,7 +235,7 @@ function meshPart(part, all) {
   function vert2(i, j, k) {
     return [i, j, k];
   }
-  const I = new Uint32Array(idx.map((q) => vert(...q)));
+  let I = new Uint32Array(idx.map((q) => vert(...q)));
   const grad = (x, y, z, e = c * 0.5) => {
     const a = F(x + e, y, z) - F(x - e, y, z),
       b = F(x, y + e, z) - F(x, y - e, z),
@@ -249,6 +252,10 @@ function meshPart(part, all) {
     for (let a = 0; a < 3; a++) V[i + a] -= g[a] * d * 0.9;
     g = grad(V[i], V[i + 1], V[i + 2]);
     N0.set(g, i);
+  }
+  if (part.keep) {
+    const ok = (v) => part.keep([V[v * 3], V[v * 3 + 1], V[v * 3 + 2]], [N0[v * 3], N0[v * 3 + 1], N0[v * 3 + 2]]);
+    I = I.filter((_, i) => ok(I[i - (i % 3)]) || ok(I[i - (i % 3) + 1]) || ok(I[i - (i % 3) + 2]));
   }
   let J = I;
   if (I.length / 3 > tris) J = MeshoptSimplifier.simplifyWithAttributes(I, V, 3, N0, 3, [0.35, 0.35, 0.35], null, tris * 3, 0.2, [])[0];
@@ -307,12 +314,14 @@ function meshPart(part, all) {
 export function build(parts) {
   const all = (x, y, z) => {
     let d = 1e3;
-    for (const p of parts) if (!p.ghost) d = min(d, eval1(p.prims, x, y, z));
+    for (const p of parts) if (!p.ghost && p.prims) d = min(d, eval1(p.prims, x, y, z));
     return d;
   };
   const M = { p: [], n: [], c: [], j: [], w: [], i: [] };
-  parts.forEach((part, i) => {
-    const m = meshPart(part, all),
+  const order = [...parts.filter((q) => q.line !== false), ...parts.filter((q) => q.line === false)];
+  order.forEach((part, i) => {
+    if (part.line === false) M.line ??= M.i.length;
+    const m = part.mesh ?? meshPart(part, all),
       base = M.p.length / 3;
     if (!m.i.length) console.warn(`part ${i} is empty: raise span, or lower cell`);
     for (const k of ['p', 'n', 'c', 'j', 'w']) for (const v of m[k]) M[k].push(v);
@@ -331,6 +340,7 @@ function pack(M, skinned) {
     I = nv < 65536 ? new Uint16Array(M.i) : new Uint32Array(M.i),
     b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64'),
     o = { nv, lo: lo.map((v) => +v.toFixed(5)), hi: hi.map((v) => +v.toFixed(5)), wide: nv >= 65536 ? 1 : 0, p: b64(P), n: b64(N), c: b64(C), i: b64(I) };
+  if (M.line !== undefined) o.line = M.line;
   if (skinned) {
     o.j = b64(new Uint8Array(M.j));
     o.w = b64(new Uint8Array(M.w.map((v) => Math.round(v * 255))));
