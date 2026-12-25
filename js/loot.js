@@ -243,7 +243,7 @@ export const Loot = (Base) =>
       const f = this.p ? this.p.hp / this.st.life : 1;
       this.stats();
       if (this.p) this.p.hp = f * this.st.life;
-      if (it.slot === 'sword') this.refreshSword();
+      this.dressHero();
       if (!quiet) sfx('equip');
       this.save();
     }

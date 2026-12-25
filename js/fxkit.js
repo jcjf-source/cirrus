@@ -292,7 +292,7 @@ export class Marks extends Batch {
       void main(){ vec4 w=iM*vec4(position,1.); p=position.xz; k=iG; A=iA; B=iB; sz=vec2(length(iM[0].xyz),length(iM[2].xyz)); vec3 d=w.xyz-cameraPosition; par=w.xz-d.xz/min(d.y,-1.)*2.2; gl_Position=projectionMatrix*viewMatrix*w; }`,
       `varying vec2 p,par; varying vec2 sz; varying vec4 k,A,B; uniform sampler2D N,K;
       const vec3 gold=vec3(1.,.66,.24);
-      vec3 night(vec2 q,float g){ vec3 c=mix(vec3(.006,.002,.03),vec3(.085,.02,.26),smoothstep(.35,.8,g*texture2D(N,q*.05).r)); float s=texture2D(N,q*.17).a+texture2D(N,q*.31+.4).a*.6; return c+vec3(.9,.8,1.)*s*s*3.2; }
+      vec3 night(vec2 q,float g){ vec3 c=mix(vec3(.008,.003,.018),vec3(.12,.02,.17),smoothstep(.35,.8,g*texture2D(N,q*.05).r)); float s=texture2D(N,q*.17).a+texture2D(N,q*.31+.4).a*.6; return c+vec3(.9,.8,1.)*s*s*3.2; }
       float line(float d,float w){ float f=fwidth(d); return smoothstep(w+f,w,abs(d)); }
       void main(){ float m=k.x, t=k.y, g=k.z, s=k.w, r=length(p), al=0.; vec3 c=A.rgb;
         if(m<.5){ // broken ground. g is how much it caves
@@ -462,7 +462,7 @@ export function stoneGeos() {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
     g.computeVertexNormals();
-    body.add(g, [0x080413, 0x33245f], { jitter: 1.1 });
+    body.add(g, [0x08070a, 0x3a3338], { jitter: 1.1 });
     // seams: thin slivers standing just proud of two of the edges
     const mid = new T.Vector3(px, 0, pz);
     for (const i of [0, 1, 3]) {
@@ -507,12 +507,12 @@ export function slabGeo() {
   ].forEach((p, i) => (i ? s.lineTo(...p) : s.moveTo(...p)));
   s.closePath();
   const g = new T.ExtrudeGeometry(s, { depth: 0.26, bevelEnabled: false }).rotateX(-Math.PI / 2);
-  return new Geo().add(g, [0x080413, 0x2e2158], { flat: true, jitter: 0.5 }).build();
+  return new Geo().add(g, [0x08070a, 0x352f34], { flat: true, jitter: 0.5 }).build();
 }
 export const linkGeo = () =>
-  new Geo().add(new T.TorusGeometry(0.1, 0.034, 4, 8), [0x0a0618, 0x54439a], { r: [0, 1.57, 0], s: [1, 1, 1.7], flat: true }).build();
+  new Geo().add(new T.TorusGeometry(0.1, 0.034, 4, 8), [0x141216, 0x6b6460], { r: [0, 1.57, 0], s: [1, 1, 1.7], flat: true }).build();
 export function hookGeo() {
-  const g = new Geo().add(cyl(0.05, 0.08, 0.5, 6), [0x17102e, 0x6b55b4], { r: [1.57, 0, 0], p: [0, 0, -0.02], flat: true });
+  const g = new Geo().add(cyl(0.05, 0.08, 0.5, 6), [0x1a171c, 0x7d746e], { r: [1.57, 0, 0], p: [0, 0, -0.02], flat: true });
   g.add(tor(0.13, 0.035, 8), 0xf3cd84, { p: [0, 0, -0.28], r: [0, 1.57, 0] });
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * TAU;
@@ -521,7 +521,7 @@ export function hookGeo() {
       [0.16, 0.37, -1.2, 0.46],
     ]) {
       const m = new T.Matrix4().makeRotationZ(a);
-      g.merge(new Geo().add(cone(0.065, l, 4), [0x3a2a78, 0xd9c8ff], { p: [0, d, z], r: [rx, 0, 0], flat: true }), m);
+      g.merge(new Geo().add(cone(0.065, l, 4), [0x3b373c, 0xc9bfb6], { p: [0, d, z], r: [rx, 0, 0], flat: true }), m);
     }
   }
   return g.build();

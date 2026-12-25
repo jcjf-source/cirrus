@@ -1083,7 +1083,7 @@ export class UI {
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
-        k = worn.map((q) => q.slot + q.base + '_' + q.rarity).join(),
+        k = worn.map((q) => q.slot + q.base + '_' + q.rarity + (q.set || '')).join(),
         w = Math.max(120, box.clientWidth),
         h = Math.max(120, box.clientHeight);
       if (this.shotK !== k + w + h) {

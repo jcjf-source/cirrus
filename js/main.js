@@ -69,6 +69,7 @@ document.body.classList.add('up');
       [6.6, 5.2],
     ],
     at = spots.find(free) || spots[0];
+  game.dressHero();
   game.hero.face = 2.4;
   game.hero.root.position.set(at[0], 0.1, at[1]);
 }
