@@ -308,23 +308,23 @@ const skinned = (x, y, z) => {
     n = R_L(s),
     q = abs(x),
     l = limbs[s](x, y, z);
-  if (l > 0.12 && q > 0.33) return armSkin(s)(x, y, z);
-  if (q < 0.19 || y < Y + 0.24) return spine(x, y);
-  const u = step(-0.03, 0.12, l) * step(0.24, 0.33, q),
-    a = step(0.19, 0.33, q);
+  if (l > 0.12 && q > 0.265) return armSkin(s)(x, y, z);
+  if (q < 0.14 || y < Y + 0.24) return spine(x, y);
+  const u = step(-0.03, 0.12, l) * step(0.2, 0.265, q),
+    a = step(0.14, 0.26, q);
   return { [B['ua' + n]]: u, [B['sh' + n]]: a * (1 - u), [B.torso]: (1 - a) * (1 - u) };
 };
 const upperArm = (c, f = 1) => [
-  ell(0.1 * f, 0.112, 0.1 * f, { p: [0.0, -0.03, 0], ...c, k: 0.05 }), // deltoid
+  ell(0.088 * f, 0.108, 0.094 * f, { p: [0.0, -0.03, 0], ...c, k: 0.04 }), // deltoid
   cap([0, 0, 0], [0, -A - 0.02, 0], 0.066 * f, 0.052 * f, { ...c, k: 0.03 }),
   ell(0.055 * f, 0.09, 0.054 * f, { p: [0, -0.165, 0.032], ...c, k: 0.02 }), // biceps
   ell(0.054 * f, 0.1, 0.05 * f, { p: [0, -0.15, -0.03], ...c, k: 0.02 }), // triceps
 ];
 const trunk = (c) => [
   ell(0.158, 0.2, 0.112, { p: [0, 0.1, 0.0], ...c }), // waist
-  ell(0.244, 0.18, 0.15, { p: [0, 0.37, -0.012], ...c, k: 0.1 }), // ribs
-  cap([0.03, 0.505, -0.02], [0.268, 0.505, -0.015], 0.09, 0.085, { ...c, k: 0.06, mirror: true }), // shoulder girdle
-  cap([0.02, 0.585, -0.03], [0.25, 0.53, -0.03], 0.05, 0.056, { ...c, k: 0.06, mirror: true }), // trapezius
+  ell(0.222, 0.18, 0.15, { p: [0, 0.37, -0.012], ...c, k: 0.1 }), // ribs
+  cap([0.03, 0.495, -0.02], [0.2, 0.495, -0.015], 0.088, 0.08, { ...c, k: 0.06, mirror: true }), // shoulder girdle
+  cap([0.02, 0.585, -0.03], [0.19, 0.52, -0.03], 0.05, 0.052, { ...c, k: 0.06, mirror: true }), // trapezius
 ];
 const HP = FRAMES[B.hips].o[1],
   LC = [0, HP - 0.12, 0],
@@ -335,7 +335,7 @@ const skirtSkin = (bone) => (x, y) => two('hips', bone, step(0.03, -0.07, y - HP
 const skirt = (prims, bone, tris, cell = 0.0075, o = {}) => ({ cell, tris, span: 0.5, center: LC, prims: inHips(prims), skin: skirtSkin(bone), ...o });
 
 // a loop of heavy cloth over the collarbones, deepest in front; the gorget stands up out of it
-const cowl = (c, r = 0.19, low = 0.022) =>
+const cowl = (c, r = 0.168, low = 0.022) =>
   field(
     (x, y, z) => {
       const q = hypot(x * 0.84, z + 0.014),
@@ -348,7 +348,7 @@ const cowl = (c, r = 0.19, low = 0.022) =>
     c,
   );
 // The gorget: a collar in two lames that opens over the breast and the shoulders and comes to a point in front.
-const gorgetR = (y) => 0.11 + 0.106 * step(0.64, 0.55, y) ** 1.2,
+const gorgetR = (y) => 0.11 + 0.084 * step(0.64, 0.55, y) ** 1.2,
   gorgetD = (x, y, z) => {
     const q = hypot(x * 0.93, z + 0.004),
       R = gorgetR(y) + 0.02 * bump(atan2(x, z + 0.004), 0.22) * step(0.63, 0.56, y) + 0.007 * step(0.606, 0.6, y);
@@ -358,47 +358,50 @@ const gorgetR = (y) => 0.11 + 0.106 * step(0.64, 0.55, y) ** 1.2,
   gorgetEdge = (x, y, z) => max(gorgetLow(x, y, z), y - 0.652);
 
 // shoulders: X points out along the shoulder and then down the arm, Y up out of it, Z to the front
-const tilt = 0.5,
-  PF = (s) => ({ o: [s * 0.345, Y + 0.51, -0.005], x: [s * cos(tilt), -sin(tilt), 0], y: [s * sin(tilt), cos(tilt), 0], z: [0, 0, 1] });
-const shell = (x) => (x < 0 ? 0.186 * Math.sqrt(max(0, 1 - (x / 0.2) ** 2)) : mix(0.186, 0.104, step(-0.12, 0.42, x) * 1.35 - 0.12));
+const PF = (s, tilt = 0.98) => ({ o: [s * 0.262, Y + 0.497, -0.008], x: [s * cos(tilt), -sin(tilt), 0], y: [s * sin(tilt), cos(tilt), 0], z: [0, 0, 1] });
+const shell = (x) => (x < 0 ? 0.118 * Math.sqrt(max(0, 1 - (x / 0.142) ** 2)) : mix(0.118, 0.092, step(0, 0.24, x)));
+// deeper than it is broad: it lies over the front and the back of the shoulder instead of standing out to the side
+const around = (y, z) => hypot(y, z * 0.8);
 function pauldron(s, S, k) {
   const n = R_L(s),
     sk = (t) => () => two('sh' + n, 'ua' + n, t),
     on = (prims, tris, cell, t, o = {}) => ({ cell, tris, span: 0.42, center: PF(s).o, prims: place(PF(s), prims), skin: sk(t), ...o });
   // three great plates over the shoulder, each lying over the next, and two narrow lames down the arm. up: how far it stands off.
   const lames = [
-    { a: 0.225, b: 0.298, col: S.iron, t: 0.9, up: -0.024 },
-    { a: 0.17, b: 0.25, col: S.iron2, t: 0.75, up: -0.011 },
-    { a: 0.085, b: 0.196, col: S.iron, t: 0.42, up: 0.002, big: 1 },
-    { a: 0.0, b: 0.118, col: S.iron2, t: 0.12, up: 0.013, big: 1 },
-    { a: -0.21, b: 0.035, col: S.iron, t: 0, up: 0.024, big: 1 },
+    { a: 0.185, b: 0.246, col: S.iron, t: 0.95, up: -0.014 },
+    { a: 0.145, b: 0.204, col: S.iron2, t: 0.85, up: -0.006 },
+    { a: 0.06, b: 0.142, col: S.iron, t: 0.5, up: 0.0, big: 1 },
+    { a: -0.02, b: 0.071, col: S.iron2, t: 0.22, up: 0.006, big: 1 },
+    { a: -0.17, b: -0.002, col: S.iron, t: 0, up: 0.012, big: 1 },
   ];
   // the lower edge: a point in the middle, a smaller one to either side
-  const lip = (q, z) => q.b + (q.big ? 0.042 * bump(z, 0.045) + 0.014 * bump(abs(z) - 0.13, 0.03) : 0.02 * bump(z, 0.055)) - 0.3 * z * z,
+  const lip = (q, z) => q.b + (q.big ? 0.034 * bump(z, 0.04) + 0.013 * bump(abs(z) - 0.115, 0.026) : 0.016 * bump(z, 0.045)) - 0.3 * z * z,
     rad = (q, x, y, z) => {
       const a = atan2(z, max(y, 0.001));
       return (
         shell(x) +
         q.up +
-        (q.big ? 0.026 : 0.02) * step(q.b - 0.085, q.b + 0.035, x) + // flared
-        0.013 * bump(z, 0.016) * step(-0.17, -0.08, x) + // a ridge along the top
+        (q.big ? 0.014 : 0.01) * step(q.b - 0.06, q.b + 0.03, x) + // flared
+        0.01 * bump(z, 0.014) * step(-0.17, -0.08, x) + // a ridge along the top
         (q.big ? 0.0035 * abs(sin(a * 4)) : 0) // and flutes either side
       );
     },
-    open = (x, y) => -y - 0.085 - 0.3 * max(0, x); // leave the armpit free
+    open = (x, y) => -y - 0.05 - 0.12 * max(0, x); // leave the armpit free
   const uv =
     S.n === 1
-      ? (x, y, z) => [0.5 + 0.5 * clamp(0.5 + z / 0.42, 0.02, 0.98), 0.5 + 0.5 * clamp((x + 0.17) / 0.4, 0.02, 0.98)]
+      ? (x, y, z) => [0.5 + 0.5 * clamp(0.5 + z / 0.35, 0.02, 0.98), 0.5 + 0.5 * clamp((x + 0.14) / 0.31, 0.02, 0.98)]
       : S.n === 2
         ? crackUV((x, y, z) => [0.5 + z / 0.42, (x + 0.18) / 0.42])
         : undefined;
-  const guard = (x, y, z) => x + 0.142 + 0.34 * (y - 0.12) - 1.4 * z * z,
-    leaf = (y, z) => (abs(z) / 0.12 + max(0, y - 0.1) / 0.2 - 1) * 0.075;
+  // the guard and the spikes stand up from the shoulder, whichever way the plates slope
+  const upright = (prims, tris, cell, o = {}) => ({ cell, tris, span: 0.42, center: PF(s).o, prims: place(PF(s, 0), prims), skin: sk(0), ...o });
+  const guard = (x, y, z) => x + 0.082 - 0.2 * (y - 0.1) - 1.4 * z * z,
+    leaf = (y, z) => (abs(z) / 0.1 + max(0, y - 0.09) / 0.15 - 1) * 0.065;
   return [
     ...lames.map((q) =>
       on(
         [
-          field((x, y, z) => max((hypot(y, z) - rad(q, x, y, z)) * 0.85, x - lip(q, z), q.a - x, open(x, y)), [-0.04, 0.23], { ...q.col, uv: q.big ? uv : undefined }),
+          field((x, y, z) => max((around(y, z) - rad(q, x, y, z)) * 0.85, x - lip(q, z), q.a - x, open(x, y)), [-0.04, 0.23], { ...q.col, uv: q.big ? uv : undefined }),
         ],
         q.big ? 200 : 80,
         0.0082,
@@ -411,7 +414,7 @@ function pauldron(s, S, k) {
         [
           field(
             (x, y, z) =>
-              max(abs(hypot(y, z) - rad(q, x, y, z)) * 0.85 - (q.big ? 0.0075 : 0.0055), abs(x - lip(q, z)) - (S.n ? (q.big ? 0.0095 : 0.006) : 0.0055), open(x, y) - 0.004),
+              max(abs(around(y, z) - rad(q, x, y, z)) * 0.85 - (q.big ? 0.0075 : 0.0055), abs(x - lip(q, z)) - (S.n ? (q.big ? 0.0075 : 0.005) : 0.005), open(x, y) - 0.004),
             [-0.05, 0.23],
             S.trim,
           ),
@@ -423,29 +426,29 @@ function pauldron(s, S, k) {
       ),
     ),
     // the raised guard between shoulder and neck
-    on(
+    upright(
       [
-        field((x, y, z) => max(abs(guard(x, y, z)) - 0.008, leaf(y, z), 0.06 - y), [0.08, 0.3], {
+        field((x, y, z) => max(abs(guard(x, y, z)) - 0.0075, leaf(y, z), 0.05 - y), [0.06, 0.25], {
           ...S.iron2,
-          uv: S.n === 1 ? leafUV((x, y, z) => [0.5 + z / 0.26, (y - 0.06) / 0.24]) : undefined,
+          uv: S.n === 1 ? leafUV((x, y, z) => [0.5 + z / 0.22, (y - 0.05) / 0.2]) : undefined,
         }),
       ],
       70,
       0.0075,
-      0,
       { wear: 0.5 },
     ),
-    on([field((x, y, z) => max(abs(guard(x, y, z)) - 0.0115, abs(leaf(y, z) + 0.003) - 0.0055, 0.08 - y), [0.08, 0.3], S.trim)], 80, 0.0065, 0, { line: false }),
-    // three spikes along the ridge, each out of its own collar
-    on(
+    upright([field((x, y, z) => max(abs(guard(x, y, z)) - 0.0105, abs(leaf(y, z) + 0.003) - 0.005, 0.07 - y), [0.06, 0.25], S.trim)], 80, 0.0065, { line: false }),
+    // three spikes along the ridge, fanned from the neck outwards: [bearing above the horizon, length, thickness]
+    upright(
       [
-        [-0.075, 0.185, -0.055, 0.2, 0.0235],
-        [0.02, 0.192, 0.075, 0.19, 0.0225],
-        [0.115, 0.168, 0.215, 0.13, 0.0205],
-      ].map(([x, y, u, v, r]) => thorn([x, y, 0], [x + (u - x) * k, y + v * k, 0], r, { color: S.iron2.color, metal: 1 })),
+        [1.3, 0.12, 0.019],
+        [0.85, 0.135, 0.02],
+        [0.38, 0.115, 0.018],
+      ].map(([a, l, r]) =>
+        thorn([cos(a) * 0.122, sin(a) * 0.122, 0], [cos(a) * (0.13 + l * k), sin(a) * (0.13 + l * k) + 0.012, 0], r, { color: S.iron2.color, metal: 1 }),
+      ),
       96,
-      0.0072,
-      0,
+      0.0066,
       { wear: 0.5 },
     ),
   ];
@@ -453,7 +456,7 @@ function pauldron(s, S, k) {
 // a round medallion that clasps the cloak in front of each armpit
 const besagew = (S) =>
   SIDES.flatMap((s) => {
-    const F = { o: [s * 0.215, Y + 0.44, 0.158], x: [0.9, 0, -s * 0.42], y: [0, 1, 0], z: [s * 0.42, 0, 0.9] },
+    const F = { o: [s * 0.182, Y + 0.425, 0.152], x: [0.9, 0, -s * 0.42], y: [0, 1, 0], z: [s * 0.42, 0, 0.9] },
       face = { r: [PI / 2, 0, 0] },
       on = (prims, tris, o = {}) => ({ cell: 0.006, tris, span: 0.1, center: F.o, skin: () => two('torso', 'sh' + R_L(s), 0.35), prims: place(F, prims), ...o });
     return [
@@ -467,13 +470,13 @@ function plate(S, spike) {
   const under = [...trunk(MAIL), cap([0, 0.52, -0.012], [0, 0.72, 0.004], 0.084, 0.078, { ...WOOL, k: 0.02 })];
   const breastUV =
     S.n === 1
-      ? (x, y) => [0.5 * clamp(abs(x) / 0.255, 0.012, 0.98), 0.5 + 0.5 * clamp((y - 0.14) / 0.39, 0.02, 0.98)]
+      ? (x, y) => [0.5 * clamp(abs(x) / 0.235, 0.012, 0.98), 0.5 + 0.5 * clamp((y - 0.14) / 0.39, 0.02, 0.98)]
       : S.n === 2
         ? crackUV((x, y) => [0.5 + x / 0.5, (y - 0.12) / 0.42])
         : undefined;
   const cuirass = [
     ell(0.17, 0.2, 0.126, { p: [0, 0.1, 0.0], ...S.iron, uv: breastUV }),
-    ell(0.258, 0.19, 0.168, { p: [0, 0.37, -0.006], ...S.iron, uv: breastUV, k: 0.1 }),
+    ell(0.234, 0.19, 0.166, { p: [0, 0.37, -0.006], ...S.iron, uv: breastUV, k: 0.1 }),
     cap([0.095, 0.405, 0.082], [0.105, 0.43, 0.08], 0.084, 0.082, { ...S.iron, uv: breastUV, k: 0.055, mirror: true }),
     cap([0, 0.16, 0.112], [0, 0.45, 0.165], 0.014, 0.014, { ...S.iron, uv: breastUV, k: 0.045 }), // the keel
   ];
@@ -485,7 +488,7 @@ function plate(S, spike) {
       const v = belly(x, y);
       return raw(x, y, z) - (v > 0 ? 0.0125 * (v - floor(v)) - 0.004 : 0.0085 * step(-0.7, 0, v));
     };
-  const edge = (x, y, z) => max(-0.005 + 0.06 * abs(x) - y, y - 0.535 + 1.1 * x * x + (z > 0 ? 0.02 : -0.02), abs(x) - 0.243);
+  const edge = (x, y, z) => max(-0.005 + 0.06 * abs(x) - y, y - 0.535 + 1.1 * x * x + (z > 0 ? 0.02 : -0.02), abs(x) - 0.22);
   const band = (f, w, by = 0.0055) => cut(grow(D, by), (x, y, z) => max(abs(f(x, y, z)) - w, edge(x, y, z)), S.trim, [-0.02, 0.55]);
   const hemW = S.n ? 1 : 0.6;
   // three tassets to a side: over the thigh, on the hip, and behind it. [bearing, half width, length]
@@ -535,7 +538,7 @@ function plate(S, spike) {
       skin: spine,
       prims: inTorso([
         band((x, y) => (belly(x, y) > 3.6 ? 9 : (belly(x, y) - max(0, floor(belly(x, y) + 0.5))) * FOLD + 0.004), 0.0075 * hemW, 0.0045),
-        band((x, y) => (y > 0.2 ? abs(x) - 0.222 : 9), 0.007 * hemW),
+        band((x, y) => (y > 0.2 ? abs(x) - 0.2 : 9), 0.007 * hemW),
         ...(S.n ? [band((x, y, z) => (z > 0 ? y - 0.462 - 1.5 * x * x : 9), 0.018, 0.012)] : []),
       ]),
     },
@@ -575,7 +578,7 @@ function plate(S, spike) {
       prims: inTorso([
         field(
           (x, y, z) =>
-            max(abs(raw(x, min(y, 0.42), z * 0.92) + max(0, y - 0.42) * -0.1 - by) - (line === false ? 0.012 : 0.009), f(x, y), y - 0.61 + 0.5 * abs(x), z + 0.03, abs(x) - 0.255),
+            max(abs(raw(x, min(y, 0.42), z * 0.92) + max(0, y - 0.48) * 0.3 - by) - (line === false ? 0.012 : 0.009), f(x, y), y - 0.578 + 0.8 * abs(x), z + 0.03, abs(x) - 0.215),
           [0.3, 0.6],
           line === false ? c : { ...c, disp: (x, y) => 0.005 * sin(y * 70 - abs(x) * 60) },
         ),
