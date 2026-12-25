@@ -2,6 +2,7 @@
 import { T, pbr, relief, TAU, lerp, clamp, rng, sph, ico, cyl, cone, box, tor } from './gfx.js';
 import { unpack } from './mesh.js';
 import M from './mesh/places.js';
+import CITADEL from './mesh/citadel.js';
 import { TREES } from './mesh/placetrees.js';
 
 /* ---------- painted atlas ---------- */
@@ -540,7 +541,7 @@ export class Kit {
     return g;
   }
 }
-export const model = (k) => unpack(M[k]);
+export const model = (k) => unpack(M[k] || CITADEL[k]);
 
 /* ---------- colours ---------- */
 export const C = {

@@ -278,7 +278,7 @@ K.displacementmap_vertex += `
 #endif`;
 // GRAIN: how many times the picture repeats in a metre. METAL: 1 goes by strong gold and near-black steel, 2 finds the
 // thinner gold laid in a floor.
-K.roughnessmap_pars_fragment += pars + 'uniform sampler2D uGrain; vec2 gH=vec2(0.); vec4 gA=vec4(.5,.5,1.,.5); float gP=.5;\n';
+K.roughnessmap_pars_fragment += pars + 'uniform sampler2D uGrain; vec2 gH=vec2(0.); vec4 gA=vec4(.5,.5,1.,.5); float gP=.5, wetness=0.;\n';
 K.roughnessmap_fragment += `
 #if defined( STANDARD ) && defined( GRAIN )
   { vec3 a=abs(vGn), dx=dFdx(vGp), dy=dFdy(vGp); vec2 q,x,y;
@@ -302,7 +302,13 @@ K.metalnessmap_fragment += `
     #endif
     metalnessFactor=max(gold*.8,steel*.6); roughnessFactor=mix(roughnessFactor,.36+.2*gP+.25*(1.-gA.b),max(gold,steel));
     // gold leaf: worn thin and brown in the hollows
-    diffuseColor.rgb=mix(gc+steel*.05,mix(gc*1.85,vec3(2.5,1.6,.55)*l,.25)*(.74+.4*gA.b),gold); gH*=1.-.65*gold; }
+    diffuseColor.rgb=mix(gc+steel*.05,mix(gc*1.85,vec3(2.5,1.6,.55)*l,.25)*(.74+.4*gA.b),gold); gH*=1.-.65*gold;
+    #ifdef WET
+      // rain stands in the hollows, and there the stone is dark and the sky is in it
+      float pool=smoothstep(.42,.6,textureGrad(uGrain,vGp.xz*.021+.13,dFdx(vGp.xz)*.021,dFdy(vGp.xz)*.021).a*.72+gP*.28);
+      diffuseColor.rgb*=1.-.3*pool; roughnessFactor=mix(roughnessFactor*.72,.1,pool); gH*=1.-.93*pool; wetness=pool;
+    #endif
+  }
 #endif`;
 K.normal_fragment_maps += `
 #if defined( STANDARD ) && defined( GRAIN )
@@ -318,12 +324,13 @@ K.lights_physical_pars_fragment =
     `reflectedLight.directDiffuse += directLight.color*mix(uShade,vec3(1.),smoothstep(-.3,.86,dot(geometryNormal,directLight.direction)))*BRDF_Lambert(material.diffuseColor);\n}`,
   );
 
-// kind: 'stone' for what is built, 'metal' for what may be gilded, 'inlay' for gold in a floor, 'figure' for what lives
+// kind: 'stone' for what is built, 'metal' for what may be gilded, 'inlay' for gold in a floor, 'wet' for one it has rained on, 'figure' for what lives
 // (finer grain), 'soft' for leaves, grass and cloth, which have none
 const KIND = {
   stone: { GRAIN: '.4', BUMP: '.36' },
   metal: { GRAIN: '.4', BUMP: '.36', METAL: 1 },
   inlay: { GRAIN: '.4', BUMP: '.4', METAL: 2 },
+  wet: { GRAIN: '.4', BUMP: '.4', METAL: 2, WET: 1 },
   figure: { GRAIN: '1.1', BUMP: '.32', METAL: 1 },
   soft: {},
 };
