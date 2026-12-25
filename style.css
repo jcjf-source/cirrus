@@ -871,6 +871,8 @@ body:not(.touch) #skills .t-attack {
   background: linear-gradient(90deg, #e9bd6c00, #e9bd6c, #e9bd6c00);
 }
 #banner p {
+  max-width: 36ch;
+  margin-inline: auto;
   font-size: 13.5px;
   line-height: 1.35;
   text-wrap: balance;

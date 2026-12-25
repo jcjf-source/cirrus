@@ -27,7 +27,7 @@ const B = {
 }; // prettier-ignore
 
 const TALLOW = lin(0xf6e4b8),
-  HONEY = lin(0xdf9f4c),
+  HONEY = lin(0xf0bd90),
   SOOT = lin(0x3b2430),
   LINING = lin(0x173a40),
   GOLD = lin(0xf0b440),
@@ -254,7 +254,7 @@ function coat(M) {
 const chestSkin = () => ({ [B.chest]: 1 });
 function mantle(M) {
   for (const [y0, y1, r0, r1, n, k, cols, ph] of [
-    [6.42, 5.35, 0.36, 0.98, 34, 0.75, [HONEY, lin(0xb8702c)], 2.4],
+    [6.42, 5.35, 0.36, 0.98, 34, 0.75, [HONEY, lin(0xcf8a5c)], 2.4],
     [6.68, 5.85, 0.2, 0.86, 30, 0.6, [PALE, TALLOW], 0],
   ])
     sheet(M, {
@@ -337,7 +337,7 @@ function limbs(M) {
           under = max(0, -cos(a)); // the lower edge hangs
         return [s * (S[0] - 0.12 + v * (1.12 + drip(u * 7, 0.28))), S[1] + cos(a) * r - under * v * v * 0.42, sin(a) * r];
       },
-      colour: (u, v, inside) => (inside ? SOOT : v > 0.9 ? lin(0xb8702c) : mixC(PALE, HONEY, v * 0.8)),
+      colour: (u, v, inside) => (inside ? SOOT : v > 0.9 ? lin(0xcf8a5c) : mixC(PALE, HONEY, v * 0.8)),
     });
 }
 const arm = (o) => ({ mirror: true, ...o }),
