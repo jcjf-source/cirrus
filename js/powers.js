@@ -3,9 +3,8 @@
 import { T, TAU, rand, pick, ico, toon } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+import { VIOLET, LILAC } from './fxskills.js';
 
-const VIOLET = 0x7a4dff,
-  LILAC = 0xc7a2ff;
 let crescent = null;
 
 export const Powers = (Base) =>
@@ -319,7 +318,7 @@ export const Powers = (Base) =>
         g.userData.keep = 1;
         return g;
       })();
-      const m = new T.Mesh(crescent, new T.MeshBasicMaterial({ color: 0xb99aff })),
+      const m = new T.Mesh(crescent, new T.MeshBasicMaterial({ color: LILAC })),
         hit = new Set(),
         x = this.p.x,
         z = this.p.z,

@@ -23,31 +23,31 @@ const BASES = {
     { name: 'Moonhook', min: 10, look: 1, imp: { area: 0.08, gain: 0.1 } },
   ],
   helm: [
-    { name: 'Horned Circlet', imp: { thorns: 0.25 } },
+    { name: 'Horned Circlet', look: 0, imp: { thorns: 0.25 } },
     { name: 'Dusk Visor', imp: { crit: 0.02 } },
     { name: 'Laurel of Iron', imp: { regen: 1 } },
-    { name: 'Crow Hood', min: 5, imp: { luck: 0.06 } },
+    { name: 'Crow Hood', look: 0, min: 5, imp: { luck: 0.06 } },
     { name: 'Weeping Mask', min: 9, imp: { umr: 0.8 } },
   ],
   chest: [
-    { name: 'Pit Harness', imp: { lifep: 0.04 } },
+    { name: 'Pit Harness', look: 0, imp: { lifep: 0.04 } },
     { name: 'Raven Cuirass', imp: { evade: 0.02 } },
-    { name: 'Nightweave Plate', imp: { s_night: 0.1 } },
+    { name: 'Nightweave Plate', best: 2, imp: { s_night: 0.1 } },
     { name: 'Coat of Nails', min: 5, imp: { thorns: 0.5 } },
     { name: 'Gilded Cage', min: 9, imp: { shards: 0.2, life: 6 } },
   ],
   gloves: [
-    { name: 'Grip Wraps', imp: { aspd: 0.03 } },
+    { name: 'Grip Wraps', look: 0, imp: { aspd: 0.03 } },
     { name: 'Iron Fists', imp: { s_fissure: 0.1 } },
     { name: 'Shade Gauntlets', imp: { gain: 0.08 } },
-    { name: 'Hook Mitts', min: 5, imp: { s_chain: 0.15 } },
+    { name: 'Hook Mitts', look: 0, min: 5, imp: { s_chain: 0.15 } },
     { name: 'Surgeon’s Gloves', min: 9, imp: { bleedc: 0.08 } },
   ],
   boots: [
-    { name: 'Sand Treads', imp: { ms: 0.03 } },
+    { name: 'Sand Treads', look: 0, imp: { ms: 0.03 } },
     { name: 'Cloudstep Boots', imp: { afterd: 0.1 } },
     { name: 'Dusk Greaves', imp: { s_leap: 0.1 } },
-    { name: 'Runaway’s Soles', min: 5, imp: { rush: 0.12 } },
+    { name: 'Runaway’s Soles', look: 0, min: 5, imp: { rush: 0.12 } },
     { name: 'Gravedigger Boots', min: 9, imp: { evade: 0.03 } },
   ],
   amulet: [
@@ -428,6 +428,16 @@ export const rollRarity = (luck) => {
 };
 export const starter = () => ({ id: ++uid, slot: 'sword', base: 0, rarity: 0, il: 1, st: {}, temper: 0, name: 'Condemned Man’s Slab', dmg: [9, 13] });
 export const swordLook = (it) => BASES.sword[it.base]?.look ?? it.base;
+// How the rest of it looks on him: 0 what the pit hands out, 1 the plate of a champion, 2 the black and gold of a sovereign.
+// A plain piece looks like what it is; a rare one is always worthy of a champion, unless it is the Condemned's, who are proud of their rags.
+const armourLook = (it) => {
+  if (!it) return 0;
+  if (it.rarity === 3) return 2;
+  const b = BASES[it.slot][it.base] || {};
+  if (it.rarity === 2 && it.set !== 'condemned') return b.best ?? 1;
+  return b.look ?? 1;
+};
+export const heroLook = (gear) => Object.fromEntries(['helm', 'chest', 'gloves', 'boots'].map((k) => [k, armourLook(gear[k])]));
 export const baseName = (it) => BASES[it.slot][it.base].name;
 
 /* ---------- the forge ---------- */

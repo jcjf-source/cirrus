@@ -27,14 +27,14 @@ export const DANGER = 0xff3d55;
 const COL = '\n#include <colorspace_fragment>\n';
 const O = new T.Object3D(),
   C = new T.Color(),
-  HOT = new T.Color(0xa870ff).multiplyScalar(4),
-  COLD = new T.Color(0x140a2e);
+  HOT = new T.Color(0xff5a34).multiplyScalar(4),
+  COLD = new T.Color(0x140d12);
 // particle shapes
 export const SOFT = 0,
   SPARK = 1,
   FLAME = 2,
   PUFF = 3;
-const INK = 0x1c0d42;
+const INK = 0x100c14;
 
 class Core {
   constructor(scene) {
@@ -460,7 +460,7 @@ class Core {
         p.l = 0;
         continue;
       }
-      if (was < p.hold && end >= 0 && p.crumb) this.shards(p.x, 0.5 * p.s, p.z, 2, [0x1a0f38, 0x5a45a8], 1.6);
+      if (was < p.hold && end >= 0 && p.crumb) this.shards(p.x, 0.5 * p.s, p.z, 2, [0x17141a, 0x5c5259], 1.6);
       // up fast, past its height, back, then it gives way
       const up = Math.min(1, t / 0.075),
         k = end > 0 ? 1 - (end / 0.42) ** 2 : up + Math.sin(Math.min(1, Math.max(0, t - 0.075) / 0.16) * Math.PI) * 0.16;
@@ -559,7 +559,7 @@ export class Trail {
         uniforms: this.u,
         vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader: `varying vec2 v; uniform vec3 b; uniform sampler2D N; void main(){ float k=v.x, n=texture2D(N,vec2(k*.5,v.y*.9)).g, e=n*.7+v.y*.45-(1.-k)*1.05; if(e<0.) discard;
-          vec3 c=mix(vec3(.02,.0,.09),b,smoothstep(.5,.62,n)*.55*v.y+smoothstep(.82,.9,v.y)); c=mix(c,vec3(1.)*(1.+k*1.8),smoothstep(.94,.98,v.y)*k); c=mix(b*2.,c,smoothstep(0.,.1,e)); gl_FragColor=vec4(c,smoothstep(0.,.04,e)*smoothstep(0.,.35,v.y)*.9);${COL}}`,
+          vec3 c=mix(vec3(.022,.012,.028),b,smoothstep(.5,.62,n)*.55*v.y+smoothstep(.82,.9,v.y)); c=mix(c,vec3(1.)*(1.+k*1.8),smoothstep(.94,.98,v.y)*k); c=mix(b*2.,c,smoothstep(0.,.1,e)); gl_FragColor=vec4(c,smoothstep(0.,.04,e)*smoothstep(0.,.35,v.y)*.9);${COL}}`,
       }),
     );
     this.m.frustumCulled = false;

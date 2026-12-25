@@ -54,7 +54,3 @@ put(['thR', 'snR', 'ftR'], leg(-1));
 put(['thL', 'snL', 'ftL'], leg(1));
 put(['skR', 'skL'], [leg(-1)[0], leg(1)[0]]);
 put(['front', 'back'], [flat([0, H - 0.02, 0.15]), flat([0, H - 0.02, -0.14])]);
-// the ponytail hangs straight down from its tie
-export const TAIL = { at: [0, 0.205, -0.15], n: 5, len: 0.15 };
-const t0 = [0, H + SIZE.waist + SIZE.neck + TAIL.at[1], TAIL.at[2]];
-for (let i = 0; i < TAIL.n; i++) put(['t' + i], [flat([t0[0], t0[1] - i * TAIL.len, t0[2]])]);

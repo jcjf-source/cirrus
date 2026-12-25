@@ -1,18 +1,22 @@
 // The gladiator: one skinned body, inverse-kinematic limbs led by the sword, springs for everything that lags, and a cloth cape.
 import { T, glowMat, charMat, outlineMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
-import { EDGE, swordGeo } from './sword.js';
+import { EDGE, FLAME, swordGeo } from './sword.js';
 import { unpack } from './mesh.js';
-import { BONES, FRAMES, SIZE, TAIL } from './herorig.js';
+import { filigree } from './filigree.js';
+import { BONES, FRAMES, SIZE } from './herorig.js';
 import mesh from './mesh/hero.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   SCALE = 1.16;
+// the light along his edges: moonlight, warm where the crowd is with him
+export const RIM = 0xa89c92;
 
 /* ---------- pose ----------
    a yaw, p pitch, r roll of blade, tw twist, ln lean, cr crouch, lh left hand on hilt, rc reach,
    rs how far the sword is carried at px py pz instead of swung, hx hz weight shifted sideways and forwards, sd lean to the side */
 const PK = ['a', 'p', 'r', 'tw', 'ln', 'cr', 'lh', 'rc', 'rs', 'px', 'py', 'pz', 'hx', 'hz', 'sd'];
-const REST = { a: -2.56, p: 0.72, r: 0.32, tw: -0.1, ln: 0.0, cr: 0.02, lh: 0, rc: 0.24, rs: 1, px: -0.31, py: 0.15, pz: 0.36, hx: 0, hz: 0, sd: 0 };
+// at rest the sword lies across his right shoulder and points up behind his head
+const REST = { a: -3.93, p: 0.6, r: 1.2, tw: -0.12, ln: 0.0, cr: 0.02, lh: 0, rc: 0.24, rs: 1, px: -0.47, py: 0.57, pz: 0.2, hx: 0, hz: 0, sd: 0 };
 const RUN = {
   a: -2.72,
   p: -0.1,
@@ -105,6 +109,58 @@ export const CLIPS = {
 // which foot leads, and how far: each swing steps through onto the other leg
 const LEAD = { swing1: -1, swing2: 1.7, slam: 1.7, throw: -1.2, night: 0.4 };
 
+// What he wears comes in four pieces, each a sculpture of its own; put on together they are one body, drawn at once.
+const SLOTS = ['helm', 'chest', 'gloves', 'boots'],
+  LOOKS = [
+    { trim: 0x6b635b, vein: 0x000000, cape: null },
+    { trim: 0xc09a58, vein: 0x000000, cape: { dark: 0x24221f, light: 0x5f5951, trim: 0x57504a } },
+    { trim: 0xe8bb52, vein: 0xffa32e, cape: { dark: 0x120e1a, light: 0x4b3d60, trim: 0xb98a38 } },
+  ];
+// a look with nothing that glows still needs a mesh to draw: one triangle without size
+const NOTHING = new T.BufferGeometry();
+for (const [k, w] of Object.entries({ position: 3, normal: 3, color: 3, skinIndex: 4, skinWeight: 4 }))
+  NOTHING.setAttribute(k, new T.BufferAttribute(new Float32Array(3 * w), w));
+NOTHING.userData.keep = 1;
+const dress = (look, key) => {
+  const G = SLOTS.map((s) => mesh[s + (look[s] ?? 0)][key]).filter(Boolean),
+    U = G.map(unpack),
+    n = U.reduce((a, g) => a + g.attributes.position.count, 0),
+    out = new T.BufferGeometry();
+  if (!n) return NOTHING;
+  for (const [k, w, C, norm] of [
+    ['position', 3, Float32Array],
+    ['normal', 3, Float32Array],
+    ['color', 3, Float32Array],
+    ['mark', 3, Uint8Array, true],
+    ['skinIndex', 4, Uint8Array],
+    ['skinWeight', 4, Uint8Array, true],
+  ]) {
+    const a = new C(n * w);
+    let o = 0;
+    for (const g of U) {
+      if (g.attributes[k]) a.set(g.attributes[k].array, o);
+      o += g.attributes.position.count * w;
+    }
+    out.setAttribute(k, new T.BufferAttribute(a, w, !!norm));
+  }
+  // everything with an outline first, then what has none
+  const I = [];
+  let line = 0;
+  for (const part of [0, 1]) {
+    let o = 0;
+    U.forEach((g, i) => {
+      const x = g.index.array,
+        cut = G[i].line ?? x.length;
+      for (let j = part ? cut : 0; j < (part ? x.length : cut); j++) I.push(x[j] + o);
+      o += g.attributes.position.count;
+    });
+    if (!part) line = I.length;
+  }
+  out.setIndex(I);
+  out.userData = { keep: 1, line };
+  return out;
+};
+
 /* ---------- small maths, all in place ---------- */
 const spring = (s, target, k, c, dt) => {
   s.v = (s.v + k * (target - s.x) * dt) / (1 + c * dt + k * dt * dt);
@@ -156,17 +212,18 @@ export class Hero {
     this.body = new T.Group();
     this.root.add(this.body);
     scene.add(this.root);
-    const mat = (this.mat = charMat(0xb9a2ff, 0.55)),
+    const cut = filigree(),
+      mat = (this.mat = charMat(RIM, 0.32, { cut, trim: LOOKS[1].trim, vein: 0 })),
       // the sword has its own material, so nothing switches between skinned and plain shaders; it flashes and glows with the body
-      blade = (this.bladeMat = charMat(0xb9a2ff, 0.55)),
+      blade = (this.bladeMat = charMat(RIM, 0.32, { cut, trim: LOOKS[1].trim, vein: 0 })),
       silhouette = () => {
-        const m = new T.MeshBasicMaterial({ color: 0x6a45e0, depthFunc: T.GreaterDepth, depthWrite: false, side: T.DoubleSide });
+        const m = new T.MeshBasicMaterial({ color: 0x7a2a52, depthFunc: T.GreaterDepth, depthWrite: false, side: T.DoubleSide });
         m.onBeforeCompile = (s) => {
           s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'if(vFP.y<.55) discard;');
         };
         return m;
       };
-    Object.assign(blade.userData.u, mat.userData.u);
+    for (const k of ['uFlash', 'uFlashC', 'uRim']) blade.userData.u[k] = mat.userData.u[k];
     this.sil = silhouette();
     this.bladeSil = silhouette();
     this.gems = glowMat(1.5);
@@ -195,9 +252,6 @@ export class Hero {
     J.back.position.set(0, -0.02, -0.14);
     this.torso.add(J.head, J.shR, J.uaR, J.laR, J.haR, J.shL, J.uaL, J.laL, J.haL);
     this.body.add(J.hips, J.thR, J.snR, J.ftR, J.thL, J.snL, J.ftL, J.skR, J.skL);
-    this.tail = [];
-    for (let i = 0; i < TAIL.n; i++) this.tail.push(J['t' + i]);
-    this.root.add(...this.tail);
     this.rest = {
       R: frame(new T.Quaternion(), V(...FRAMES[BONES.uaR].y), V(...FRAMES[BONES.uaR].z)),
       L: frame(new T.Quaternion(), V(...FRAMES[BONES.uaL].y), V(...FRAMES[BONES.uaL].z)),
@@ -205,31 +259,23 @@ export class Hero {
 
     // drawn after the world, with a flat silhouette wherever something hides it. The plain figure also casts the shadow.
     const sk = new T.Skeleton(list, inv),
-      body = unpack(mesh.main),
-      line = new T.BufferGeometry(),
-      I = body.index.array,
-      skin = (g, m, order) => {
-        const s = new T.SkinnedMesh(g, m);
+      skin = (m, order) => {
+        const s = new T.SkinnedMesh(new T.BufferGeometry(), m);
         s.bind(sk, new T.Matrix4());
         s.frustumCulled = false;
         s.renderOrder = order;
         this.body.add(s);
         return s;
       };
-    for (const k in body.attributes) line.setAttribute(k, body.attributes[k]);
-    line.setIndex(new T.BufferAttribute(I.subarray(0, mesh.main.line ?? I.length), 1)); // the painted face has no outline
-    const far = skin(unpack(mesh.low), this.sil, 1);
-    far.userData.sil = 1;
-    far.castShadow = true;
-    skin(body, mat, 2);
-    skin(line, outlineMat(0x0d0820, 0.011), 2);
-    skin(unpack(mesh.glow), this.gems, 2);
     // a pale contour outside the dark one, so the gladiator never sinks into a crowd
-    const halo = (this.halo = outlineMat(0xe6dcff, 0.034));
-    skin(far.geometry, halo, 2).userData.sil = 1;
+    const halo = (this.halo = outlineMat(0xe9dfd2, 0.026, true)),
+      far = skin(this.sil, 1);
+    far.castShadow = true;
+    this.skins = { far, body: skin(mat, 2), line: skin(outlineMat(0x08070a, 0.009), 2), glow: skin(this.gems, 2), halo: skin(halo, 2) };
+    far.userData.sil = this.skins.halo.userData.sil = 1;
 
-    this.cape = new Cape(scene, charMat(0xb9a2ff, 0.35));
-    this.hair = new Tail();
+    this.cape = new Cape(scene, rags(charMat(RIM, 0.2)), { len: 1.46, wide: 0.56, flare: 0.78, torn: 1 });
+    this.wear({});
     this.root.scale.setScalar(SCALE);
     this.sword = new T.Group();
     this.torso.add(this.sword);
@@ -271,6 +317,43 @@ export class Hero {
       drag: s(),
     };
   }
+  // look: { helm, chest, gloves, boots }, each 0 the pit gladiator, 1 the Duskborn champion or 2 the eclipse sovereign
+  wear(look) {
+    const key = SLOTS.map((s) => look[s] ?? 0).join('');
+    if (key === this.worn) return;
+    this.worn = key;
+    const S = this.skins,
+      body = dress(look, 'main'),
+      low = dress(look, 'low'),
+      glow = dress(look, 'glow'),
+      line = new T.BufferGeometry(),
+      L = LOOKS[look.chest ?? 0],
+      u = this.mat.userData.u;
+    for (const k in body.attributes) line.setAttribute(k, body.attributes[k]);
+    line.setIndex(new T.BufferAttribute(body.index.array.subarray(0, body.userData.line), 1));
+    line.userData.keep = 1;
+    for (const s of Object.values(S)) if (s.geometry !== NOTHING) s.geometry.dispose();
+    S.body.geometry = body;
+    S.line.geometry = line;
+    S.far.geometry = low;
+    // the contour leaves the skirts out: between the rags it would only show as white splinters
+    const rim = new T.BufferGeometry(),
+      B = low.attributes.skinIndex.array,
+      loose = [BONES.front, BONES.back, BONES.skR, BONES.skL],
+      I = low.index.array,
+      keep = [];
+    for (let i = 0; i < I.length; i += 3) if (![0, 1, 2].some((k) => loose.includes(B[I[i + k] * 4]))) keep.push(I[i], I[i + 1], I[i + 2]);
+    for (const k in low.attributes) rim.setAttribute(k, low.attributes[k]);
+    rim.setIndex(keep);
+    rim.userData.keep = 1;
+    S.halo.geometry = rim;
+    S.glow.geometry = glow;
+    S.glow.visible = glow !== NOTHING;
+    u.uTrim.value.set(LOOKS[Math.max(look.helm ?? 0, look.chest ?? 0, 1)].trim);
+    u.uVein.value.set(L.vein).multiplyScalar(1.6);
+    this.cape.m.visible = !!L.cape;
+    if (L.cape) this.cape.dye(L.cape);
+  }
   setSword(base, rarity) {
     const g = swordGeo(base, rarity);
     this.sword.clear();
@@ -282,12 +365,10 @@ export class Hero {
     far.renderOrder = 1;
     far.userData.sil = 1;
     b.add(far);
-    const halo = new T.Mesh(g.o, this.halo);
-    halo.renderOrder = 2;
-    halo.userData.sil = 1;
-    b.add(halo);
     this.sword.add(b, e);
-    this.edge = EDGE[rarity];
+    this.edge = FLAME[rarity];
+    this.smoke = rarity > 0;
+    this.bladeMat.userData.u.uVein.value.set(EDGE[rarity]).multiplyScalar(1.5);
   }
   play(name, dur) {
     const c = (this.clip = CLIPS[name]),
@@ -561,109 +642,41 @@ export class Hero {
     this.j.back.rotation.x = Math.max(aft * 0.6, spring(s.back, aft * 0.7 + spd * 0.22, 200, 14, dt)) + fl;
 
     this.root.updateMatrixWorld(true);
-    this.cape.update(dt, this.torso, this.root, spd * 5);
-    this.hair.update(dt, t, this.head, this.root, this.tail, spd, this.tumble);
+    if (this.cape.m.visible) this.cape.update(dt, this.torso, this.root, spd * 5);
     this.b.set(0, 0.45, 0).applyMatrix4(this.sword.matrixWorld);
     this.t.set(0, 2.2, 0).applyMatrix4(this.sword.matrixWorld);
   }
 }
 
-/* ---------- the ponytail: a rope that swings on its own weight ---------- */
-class Tail {
-  constructor() {
-    const n = TAIL.n + 1;
-    this.p = Array.from({ length: n }, () => V());
-    this.o = Array.from({ length: n }, () => V());
-    this.a = V();
-    this.acc = 0;
-  }
-  update(dt, t, head, root, bones, spd, tumble) {
-    const { p, o, a } = this,
-      len = TAIL.len * SCALE,
-      f = root.rotation.y,
-      bx = -Math.sin(f),
-      bz = -Math.cos(f);
-    a.set(...TAIL.at).applyMatrix4(head.matrixWorld);
-    if (!this.on || a.distanceTo(p[0]) > 1.6) {
-      this.on = true;
-      p.forEach((q, i) => {
-        q.set(a.x + bx * 0.03 * i, a.y - i * len, a.z + bz * 0.03 * i);
-        o[i].copy(q);
-      });
-    }
-    this.acc = Math.min(0.05, this.acc + dt);
-    const h = 1 / 90;
-    while (this.acc >= h) {
-      this.acc -= h;
-      for (let i = 1; i < p.length; i++) {
-        const q = p[i],
-          e = o[i],
-          w = Math.sin(t * 5.3 - i * 0.9) * (0.6 + spd * 3),
-          vx = (q.x - e.x) * 0.935,
-          vy = (q.y - e.y) * 0.935,
-          vz = (q.z - e.z) * 0.935;
-        e.copy(q);
-        q.x += vx + (bx * (1.2 + spd * 13) - bz * w) * h * h;
-        q.y += vy + (-14 + spd * 5 * Math.sin(t * 11 - i)) * h * h;
-        q.z += vz + (bz * (1.2 + spd * 13) + bx * w) * h * h;
-      }
-      for (let k = 0; k < 4; k++) {
-        p[0].copy(a);
-        for (let i = 1; i < p.length; i++) {
-          const q = p[i],
-            r = p[i - 1];
-          let dx = q.x - r.x,
-            dy = q.y - r.y,
-            dz = q.z - r.z;
-          const d = Math.hypot(dx, dy, dz) || 1e-4,
-            e = (d - len) / d,
-            m = i === 1 ? 1 : 0.6;
-          q.x -= dx * e * m;
-          q.y -= dy * e * m;
-          q.z -= dz * e * m;
-          if (i > 1) {
-            r.x += dx * e * (1 - m);
-            r.y += dy * e * (1 - m);
-            r.z += dz * e * (1 - m);
-          }
-          // stay off his back
-          if (Math.abs(tumble) < 0.1) {
-            const b = (q.x - a.x) * bx + (q.z - a.z) * bz - (i === 1 ? 0.03 : 0.045);
-            if (q.y > a.y + 0.04 * i) q.y = a.y + 0.04 * i;
-            if (b < 0) {
-              q.x -= bx * b;
-              q.z -= bz * b;
-            }
-          }
-        }
-      }
-    }
-    // hand the rope to the bones, in the root's space
-    const c = Math.cos(f),
-      n = Math.sin(f),
-      R = root.position;
-    p[0].copy(a);
-    for (let i = 0; i < bones.length; i++) {
-      const q = p[i],
-        r = p[i + 1],
-        g = bones[i],
-        dx = q.x - r.x,
-        dz = q.z - r.z,
-        x = q.x - R.x,
-        z = q.z - R.z;
-      g.position.set((x * c - z * n) / SCALE, (q.y - R.y) / SCALE, (x * n + z * c) / SCALE);
-      U.set(dx * c - dz * n, q.y - r.y, dx * n + dz * c).normalize();
-      if (Math.abs(U.z) > 0.9) H.set(0, -Math.sign(U.z), 0.2);
-      else H.set(0, 0, 1);
-      frame(g.quaternion, U, H);
-      g.updateMatrixWorld(true);
-    }
-  }
-}
-
 /* ---------- a cape that is actually cloth ---------- */
+// Old wool: the hem is torn into tongues, the sides are frayed, and here and there the light comes through.
+function rags(m) {
+  const was = m.onBeforeCompile;
+  m.onBeforeCompile = (s) => {
+    was(s);
+    s.vertexShader = 'attribute vec2 weave; varying vec2 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=weave;');
+    s.fragmentShader =
+      `varying vec2 vW;
+      float hs(float n){ return fract(sin(n*91.7)*4375.5); }
+      float tear(float u){ float i=floor(u), f=fract(u), h=hs(i); return abs(f-(.25+.5*h))*(1.+h); }\n` +
+      s.fragmentShader.replace(
+        '#include <color_fragment>',
+        `{ float u=vW.x, v=vW.y, w=u+.012*sin(v*31.)+.006*sin(v*83.);
+          float hem=.965-.17*hs(floor(w*7.))*step(.25,hs(floor(w*7.)+3.))-.2*tear(w*7.)-.07*tear(w*23.+4.);
+          if(v>hem) discard;
+          if(min(u,1.-u)<.02*v*(tear(v*17.+u*2.)*1.4+.1)) discard;
+          vec2 g=vec2(u*9.,v*10.), c=floor(g), p=fract(g)-.5; float h=hs(c.x*7.+c.y*13.);
+          if(c.y>5.&&h>.8&&length(p*vec2(1.9,1.)+.12*sin(p.yx*9.))<.2+.16*(h-.8)*5.) discard; }
+        #include <color_fragment>
+        { float t=sin(vW.x*420.)*sin(vW.y*520.); diffuseColor.rgb*=.94+.1*t*smoothstep(1.2,.3,fwidth(vW.x)*420.);
+          diffuseColor.rgb*=.86+.2*sin(vW.x*9.+vW.y*5.)*sin(vW.y*13.+2.); }`,
+      );
+  };
+  m.customProgramCacheKey = () => 'rags';
+  return m;
+}
 export class Cape {
-  constructor(scene, mat) {
+  constructor(scene, mat, { len = 1.36, wide = 0.52, flare = 0.52, torn = 0 } = {}) {
     // columns and rows crowd towards the border, so the gold trim stays narrow
     const U = (this.U = [0, 0.055, 0.2, 0.35, 0.5, 0.65, 0.8, 0.945, 1]),
       R = (this.R = [0, 0.11, 0.22, 0.33, 0.44, 0.55, 0.66, 0.77, 0.87, 0.965, 1]),
@@ -678,22 +691,22 @@ export class Cape {
     const g = (this.g = new T.BufferGeometry()),
       col = [],
       ix = [],
-      c = new T.Color(),
-      a = new T.Color(0x2c1470),
-      b = new T.Color(0x7b3fe0),
-      au = new T.Color(0xffd98a);
+      weave = [];
+    this.wide = wide;
+    this.flare = flare;
+    this.back = torn ? -0.18 : -0.2; // the hero's hangs from under a mantle
     g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage));
     for (let j = 0; j < H; j++)
       for (let i = 0; i < W; i++) {
-        c.copy(a).lerp(b, R[j] ** 1.4 * (1 - 0.25 * Math.abs(Math.sin(U[i] * 12.6))));
-        if (i === 0 || i === W - 1 || j === H - 1) c.copy(au);
-        col.push(c.r, c.g, c.b);
+        col.push(0, 0, 0);
+        weave.push(U[i], R[j]);
         if (i < W - 1 && j < H - 1) {
           const k = j * W + i;
           ix.push(k, k + W, k + 1, k + 1, k + W, k + W + 1);
         }
       }
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    if (torn) g.setAttribute('weave', new T.Float32BufferAttribute(weave, 2));
     g.setIndex(ix);
     g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3), 3));
     this.m = new T.Mesh(g, mat);
@@ -702,8 +715,24 @@ export class Cape {
     this.m.renderOrder = 2;
     scene.add(this.m);
     this.a = V();
-    this.len = 1.36;
+    this.len = len;
     this.pin = new Float32Array(W * 3);
+    this.dye({ dark: 0x2c1470, light: 0x7b3fe0, trim: 0xffd98a });
+  }
+  dye({ dark, light, trim }) {
+    const { U, R, W, H } = this,
+      C = this.g.attributes.color,
+      c = new T.Color(),
+      a = new T.Color(dark),
+      b = new T.Color(light),
+      au = new T.Color(trim);
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        c.copy(a).lerp(b, R[j] ** 1.4 * (1 - 0.25 * Math.abs(Math.sin(U[i] * 12.6))));
+        if (i === 0 || i === W - 1 || j === H - 1) c.copy(au);
+        C.setXYZ(j * W + i, c.r, c.g, c.b);
+      }
+    C.needsUpdate = true;
   }
   update(dt, torso, root, wind) {
     const { W, H, U, R, p, v, o, a, pin } = this,
@@ -712,7 +741,7 @@ export class Cape {
     for (let i = 0; i < W; i++) {
       const u = U[i] - 0.5;
       // gathered in soft pleats across the shoulders
-      a.set(0.03 + u * 0.52, 0.575 - u * u * 0.2, -0.2 + u * u * 0.22 - 0.012 * Math.cos(U[i] * 25)).applyMatrix4(torso.matrixWorld);
+      a.set(0.03 + u * this.wide, 0.575 - u * u * 0.2, this.back + u * u * 0.22 - 0.012 * Math.cos(U[i] * 25)).applyMatrix4(torso.matrixWorld);
       pin[i * 3] = a.x;
       pin[i * 3 + 1] = a.y;
       pin[i * 3 + 2] = a.z;
@@ -773,7 +802,7 @@ export class Cape {
           p[B + 2] -= dz * e * wb;
         };
         for (let j = 0; j < H; j++) {
-          const wd = (0.52 + R[j] * 0.52) * s,
+          const wd = (this.wide + R[j] * this.flare) * s,
             len = j ? (R[j] - R[j - 1]) * full : 0;
           for (let i = 0; i < W; i++) {
             const k = (j * W + i) * 3;

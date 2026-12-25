@@ -1,6 +1,8 @@
 // Dealing and taking damage, the player, and every skill.
 import { T, glowMat, toon, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
-import { DANGER, FLAME, PUFF } from './fx.js';
+import { DANGER, SPARK, FLAME, PUFF } from './fx.js';
+import { INK, VIOLET, LILAC } from './fxskills.js';
+import { RIM } from './hero.js';
 import { sfx, setMood, step } from './audio.js';
 import * as D from './data.js';
 
@@ -242,7 +244,7 @@ export const Combat = (Base) =>
       if (p.streak === 8) {
         this.freeze = Math.max(this.freeze, 0.07);
         this.punch(0.8);
-        this.fx.ring(p.x, p.z, 5.5, 0xc7a2ff, 0.5);
+        this.fx.ring(p.x, p.z, 5.5, LILAC, 0.5);
         this.post.wave(p.x, 0.6, p.z, 0.8, this.cam);
         this.buzz(14);
         sfx('finish');
@@ -286,8 +288,8 @@ export const Combat = (Base) =>
         const x = e.x,
           z = e.z;
         this.after(0.12, () => {
-          this.fx.ring(x, z, 3.2, 0x9a6bff, 0.4);
-          this.fx.burst(x, 1, z, 12, [0x2a0f66, 0x9a6bff], 7);
+          this.fx.ring(x, z, 3.2, VIOLET, 0.4);
+          this.fx.burst(x, 1, z, 12, [INK, VIOLET], 7);
           this.near(x, z, 3, (f) => {
             f.chainKill = true;
             this.hit(f, 0.9, { knock: 5 });
@@ -421,9 +423,9 @@ export const Combat = (Base) =>
       p.um = Math.min(100, p.um + 18);
       this.focus = 0.75;
       this.num({ x: p.x, z: p.z }, 'Perfect', 'crit');
-      this.fx.ring(p.x, p.z, 4.2, 0xc7a2ff, 0.45);
-      this.fx.sparks(p.x, 1, p.z, 16, [0xc7a2ff, 0xffffff], 13);
-      this.fx.burst(p.x, 0.9, p.z, 12, [0x2a0f66, 0x9a6bff, 0xffffff], 6);
+      this.fx.ring(p.x, p.z, 4.2, LILAC, 0.45);
+      this.fx.sparks(p.x, 1, p.z, 16, [LILAC, 0xffffff], 13);
+      this.fx.burst(p.x, 0.9, p.z, 12, [INK, VIOLET, 0xffffff], 6);
       this.post.wave(p.x, 0.8, p.z, 0.9, this.cam);
       this.post.kick = Math.max(this.post.kick, 0.8);
       this.punch(0.5);
@@ -442,7 +444,7 @@ export const Combat = (Base) =>
       this.slow = 0.25;
       sfx('death');
       if (!this.boss) setMood(0, { tide: -1 });
-      this.fx.burst(p.x, 1, p.z, 40, [0x1a0b3d, 0x7a4dff, 0xc7a2ff], 7, { vy: 4, l: 1.4 });
+      this.fx.burst(p.x, 1, p.z, 40, [INK, VIOLET, LILAC], 7, { vy: 4, l: 1.4 });
       this.after(0.55, () => this.over());
     }
     over() {
@@ -503,7 +505,7 @@ export const Combat = (Base) =>
       this.hero.root.visible = true;
       this.mode = 'play';
       this.slow = 1;
-      this.fx.beam(p.x, p.z, 1.3, 0x7a4dff, 0.8);
+      this.fx.beam(p.x, p.z, 1.3, VIOLET, 0.8);
     }
 
     /* ---------- player ---------- */
@@ -712,7 +714,7 @@ export const Combat = (Base) =>
       h.play('swing2', 0.72);
       this.closeT = 0.6;
       sfx('heavy');
-      this.fx.ring(e.x, e.z, 2.6, 0xc7a2ff, 0.4);
+      this.fx.ring(e.x, e.z, 2.6, LILAC, 0.4);
     }
     fire(a) {
       const p = this.p,
@@ -728,7 +730,7 @@ export const Combat = (Base) =>
           x = p.x + sx * 1.7,
           z = p.z + sz * 1.7;
         this.fx.crack(x, z, 3);
-        this.fx.ring(x, z, 4.5, 0x9a6bff, 0.5);
+        this.fx.ring(x, z, 4.5, VIOLET, 0.5);
         for (let i = 0; i < 10; i++) this.fx.spike(x + rand(-1.6, 1.6), z + rand(-1.6, 1.6), 0.8, i * 0.012);
         this.fx.dust(x, z, 14, 2.4);
         this.post.wave(x, 0.4, z, 1.3, this.cam);
@@ -1002,7 +1004,7 @@ export const Combat = (Base) =>
       }
       p.cleanT = (p.cleanT || 0) - dt;
       if (p.sure && (p.sureT -= dt) <= 0) p.sure = false;
-      if (p.sure && Math.random() < dt * 22) this.fx.mote(h.t.x, h.t.y, h.t.z, { vy: 0.8, c: 0xe6d4ff, s: 0.34, l: 0.4 });
+      if (p.sure && Math.random() < dt * 22) this.fx.mote(h.t.x, h.t.y, h.t.z, { vy: 0.8, c: 0xffd9e2, s: 0.34, l: 0.4 });
       // a tap is remembered even if it falls in the middle of a swing
       if (i.attack && !p.held) this.press('attack');
       p.held = i.attack;
@@ -1011,20 +1013,34 @@ export const Combat = (Base) =>
       if (p.drink > 0) {
         p.drink -= dt;
         this.heal(((s.life * 0.5) / 0.7) * dt * this.flaskMul(), 1);
-        if (Math.random() < 0.4) this.fx.mote(p.x + rand(-0.5, 0.5), rand(0.2, 1.5), p.z + rand(-0.5, 0.5), { vy: 2, c: 0x9a6bff, s: 0.3 });
+        if (Math.random() < 0.4) this.fx.mote(p.x + rand(-0.5, 0.5), rand(0.2, 1.5), p.z + rand(-0.5, 0.5), { vy: 2, c: VIOLET, s: 0.3 });
       }
       p.um = Math.min(100, p.um + dt * 2.5);
       if (!s.eclipse && !this.fighting()) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
       if (p.roar > 0 && Math.random() < 0.35)
         this.fx.mote(p.x + rand(-0.6, 0.6), rand(0, 1), p.z + rand(-0.6, 0.6), {
           vy: rand(1.5, 3),
-          c: 0x8a4dff,
+          c: VIOLET,
           s: rand(0.4, 0.75),
           l: 0.45,
           k: FLAME,
         });
       h.mat.userData.u.uFlash.value = Math.max(0, h.mat.userData.u.uFlash.value - dt * 5);
-      h.mat.userData.u.uRim.value.set(p.roar > 0 ? 0xe0a0ff : 0xb9a2ff).multiplyScalar(p.roar > 0 ? 1.1 : 0.55);
+      h.mat.userData.u.uRim.value.set(p.roar > 0 ? 0xff5a6e : RIM).multiplyScalar(p.roar > 0 ? 0.95 : 0.32);
+      // a sword worth naming smokes, black, with a thread of its own fire in it
+      if (h.smoke && this.quality && Math.random() < dt * (p.act ? 26 : 9)) {
+        const k = rand(0.35, 1),
+          q = Math.random() < 0.25;
+        this.fx.mote(lerp(h.b.x, h.t.x, k), lerp(h.b.y, h.t.y, k), lerp(h.b.z, h.t.z, k), {
+          vy: rand(0.3, 0.9),
+          c: q ? h.edge : INK,
+          s: q ? 0.2 : rand(0.3, 0.55),
+          l: rand(0.35, 0.7),
+          al: q ? 1 : 0.55,
+          k: q ? SPARK : PUFF,
+          drag: 1.5,
+        });
+      }
       if (p.dead) {
         h.pose.cr = damp(h.pose.cr, 0.6, 5, dt);
         h.update(dt * 0.2, this.time, 0);
@@ -1076,7 +1092,7 @@ export const Combat = (Base) =>
           p.x += Math.sin(a.a) * v * dt;
           p.z += Math.cos(a.a) * v * dt;
           h.tumble = f * TAU;
-          if (Math.random() < 0.6) this.fx.mote(p.x, rand(0.2, 1), p.z, { c: 0x2a1266, s: 0.8, l: 0.35, k: PUFF });
+          if (Math.random() < 0.6) this.fx.mote(p.x, rand(0.2, 1), p.z, { c: INK, s: 0.8, l: 0.35, k: PUFF });
         } else if (a.id === 'leap') {
           mv = 0;
           const k = clamp(a.t / 0.56, 0, 1);
@@ -1317,11 +1333,11 @@ export const Combat = (Base) =>
       }
       h.ct -= dt; // the pose holds with it
       if (Math.random() < dt * 60)
-        this.fx.mote(h.t.x + rand(-0.9, 0.9), h.t.y + rand(-0.7, 0.7), h.t.z + rand(-0.9, 0.9), { c: pick([0x9a6bff, 0xc7a2ff]), s: 0.3, l: 0.25 });
+        this.fx.mote(h.t.x + rand(-0.9, 0.9), h.t.y + rand(-0.7, 0.7), h.t.z + rand(-0.9, 0.9), { c: pick([VIOLET, LILAC]), s: 0.3, l: 0.25 });
       if (t >= full && !a.lit) {
         a.lit = true;
-        this.fx.star(h.t.x, h.t.y, h.t.z, 2.4, 0xe6d4ff);
-        this.fx.ring(p.x, p.z, 2.2, 0xc7a2ff, 0.3);
+        this.fx.star(h.t.x, h.t.y, h.t.z, 2.4, 0xffd9e2);
+        this.fx.ring(p.x, p.z, 2.2, LILAC, 0.3);
         this.buzz(10);
         sfx('ready');
         this.tip('gleam', 'Hold the third blow, and let go on the gleam');
