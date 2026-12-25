@@ -994,7 +994,7 @@ const MOVES = {
         z = e.z + Math.cos(a) * 1.1;
       g.fx.star(x, 2.1, z, 1.6, PALE);
       g.fx.sparks(x, 2, z, 9, [HOT, 0xffffff], 14, -Math.sin(a) * 0.3, -Math.cos(a) * 0.3);
-      sfx('chain');
+      sfx('clang', Math.min(1, 0.45 + mult * 0.25));
       if (left <= 0) {
         g.num(e, 'Guard broken', 'crit');
         stagger(g, e, 2.7);
@@ -1031,7 +1031,7 @@ const MOVES = {
     e.fix = true;
     e.slow = 3;
     M.pose('wait');
-    sfx('equip');
+    sfx('sheath');
     g.tip('duelwait', 'When Sorrel goes still, do not strike');
     c.at(t, () => {
       c.mark('circle', e.x, e.z, { r: 2.9, dur: hold, c: COLD, a: 1 });
@@ -1192,7 +1192,7 @@ const MOVES = {
         send(at.x, at.z, e.x, e.z, 0.32 * c.q, () => {
           M.take();
           M.pose('reel', 0, 16);
-          sfx('chain');
+          sfx('clang', 0.7);
           g.fx.star(e.x, 2, e.z, 2.4, PALE);
           if (k === n - 1) return;
           // and straight out again
@@ -1518,8 +1518,7 @@ function riposte(g, e) {
   g.fx.ring(e.x, e.z, 3.4, PALE, 0.35);
   g.freeze = Math.max(g.freeze, 0.12);
   g.shake(0.45);
-  sfx('chain');
-  sfx('crit');
+  sfx('parry');
   if (p.act && /attack|whirl/.test(p.act.id)) {
     p.act = null;
     g.hero.stop();
@@ -1583,7 +1582,7 @@ function bind(g, e) {
   g.post.wave(e.x + S * 1.4, 1.6, e.z + C * 1.4, 0.9, g.cam);
   g.shake(0.6);
   g.buzz(30);
-  sfx('chain');
+  sfx('clang');
   sfx('heavy');
   // where the blades cross, before either gives ground
   const cx = e.x + S * 1.45,
@@ -1632,7 +1631,7 @@ function bind(g, e) {
       g.fx.sparks(X, 2, Z, 4, ours ? [0xb98cff, 0xffffff] : [HOT, 0xffffff], 11 + Math.abs(L.v) * 8);
       if (Math.random() < 0.35) g.fx.star(X, 2, Z, 1.3 + Math.abs(L.v) * 1.4, ours ? 0xd9b8ff : PALE);
       g.shake(0.16 + Math.abs(L.v) * 0.1);
-      if (Math.random() < 0.3) sfx('chain');
+      if (Math.random() < 0.3) sfx('clang', 0.35);
     }
     if (Math.abs(L.v) < 1) return true;
     const won = L.v > 0,
@@ -1649,6 +1648,7 @@ function bind(g, e) {
     g.buzz(50);
     sfx('big');
     if (won) {
+      sfx('parry');
       const q = onFloor(g, e.x - S * 3.6, e.z - C * 3.6);
       stagger(g, e, 3);
       const id = e.era;
@@ -1707,7 +1707,7 @@ function start(g, B) {
   at(0.7, () => g.ui.say('I sent the others home. They would only clap.'));
   at(1.9, () => {
     M.pose('salute', 0, 3.2);
-    sfx('equip');
+    sfx('sheath');
   });
   at(2.35, () => {
     sfx('ready');
@@ -1965,10 +1965,10 @@ function left(g, x, z, f) {
 export const duel = {
   name: 'Sorrel, the First to Kneel',
   title: 'the First to Kneel',
-  hp: 5300,
+  hp: 10000,
   spd: 3.7,
   r: 1.05,
-  dmg: 21,
+  dmg: 46,
   model,
   start,
   think,

@@ -706,7 +706,7 @@ function tread(g, e, x, z, hard) {
     Z = e.z + (-sin(e.face) * x + cos(e.face) * z) * SIZE;
   g.fx.dust(X, Z, hard > 0.5 ? 5 : 2, hard > 0.5 ? 1 : 0.6, 0xf2e4ea);
   g.shake(hard > 0.5 ? 0.3 : 0.2);
-  sfx('boom', hard > 0.5 ? 0.42 : 0.26, g.pan(e.x));
+  sfx('hoof', hard > 0.5 ? 0.6 : 0.35, g.pan(e.x));
   if (hard > 0.5 && e.phase > 1) g.fx.burst(X, 0.3, Z, 3, [0xff8a2a, 0xffd070], 4);
 }
 // he sheds a little all the time: petals first, embers later
@@ -808,6 +808,7 @@ function moves(g, e) {
       hit = false;
     e.face = f;
     sfx('heavy');
+    sfx('hoof');
     g.tasks.push((s) => {
       if (!live()) return false;
       const w = min(l, v * e.sp * s * clamp(l / 2.2, 0.3, 1));
@@ -1017,6 +1018,7 @@ const MOVES = {
           g.fx.ring(x, z, 5, DANGER, 0.4);
           g.post.wave(x, 0.3, z, 1.2, g.cam);
           sfx('big');
+          sfx('hoof');
           g.buzz(30);
           g.blow(e, (X, Z) => hypot(X - x, Z - z) < 4.5, dm * 1.25);
           shock(g, x, z, two ? 17 : 14, 9.5, dm * 0.6);
@@ -1283,7 +1285,7 @@ const MOVES = {
     sfx('warn', 1.4);
     at(lead, () => {
       pose('charge');
-      sfx('heavy');
+      g.bossHum(e, 'stampede');
       let a = a0,
         k = 0,
         n = 0,
@@ -1366,7 +1368,7 @@ const MOVES = {
         at(t - 0.25, () => {
           const m = new Twos('reach', 'tuck', L.length, { glow: 1.15 });
           let done = false;
-          sfx('heavy');
+          g.bossHum(e, 'stampede');
           g.shake(0.5);
           e.marks.push(
             g.fx.add(m, run + 0.35, (u) => {
@@ -1392,8 +1394,8 @@ const MOVES = {
             }),
           );
         });
-        at(t + 0.1, () => (sfx('boom'), g.shake(0.4)));
-        at(t + 0.45, () => sfx('boom', 0.7));
+        at(t + 0.1, () => (sfx('hoof'), g.shake(0.4)));
+        at(t + 0.45, () => sfx('hoof', 0.7));
       });
     end(T0 + waves * beat + 0.75, 1.2);
   },

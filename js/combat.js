@@ -453,6 +453,7 @@ export const Combat = (Base) =>
         this.boss = null;
         this.world.lock = null;
         b.dead = true;
+        this.bossHush(b);
         this.cancel(b);
         b.m.free();
         this.fx.clear();

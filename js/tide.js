@@ -3,7 +3,7 @@
 import { T, TAU, lerp, clamp, rand, pick, angDiff } from './gfx.js';
 import { DANGER, SPARK } from './fx.js';
 import { Horde } from './horde.js';
-import { sfx } from './audio.js';
+import { sfx, setMood } from './audio.js';
 import * as D from './data.js';
 
 const { hypot, sin, cos, atan2, sqrt, exp, min, max, abs, random, PI } = Math,
@@ -953,7 +953,7 @@ export const Tide = (Base) =>
         P = this.world.lay.P[i],
         p = this.p,
         first = s.first,
-        n = Math.round((first ? 200 : min(640, 340 + s.tier * 28)) * (this.omen('horde') ? 1.3 : 1) * ([0.62, 1, 1.15][this.quality] ?? 1));
+        n = Math.round((first ? 260 : min(800, 430 + s.tier * 34)) * (this.omen('horde') ? 1.3 : 1) * ([0.62, 1, 1.15][this.quality] ?? 1));
       // the side they come from first: the far one, where you can see it
       const a = PI + clamp(angDiff(PI, atan2(P.x - p.x, P.z - p.z)), -0.9, 0.9);
       this.tide = {
@@ -976,8 +976,7 @@ export const Tide = (Base) =>
           ? 'You were one too many. They have sent all of the small ones.'
           : pick(['They have sent everyone.', 'All of the small ones, at once.', 'It is coming in. Stand your ground.']),
       );
-      sfx('choir');
-      this.after(0.7, () => sfx('roar'));
+      sfx('tide');
       this.dawnline(P, a);
       const x = p.x,
         z = p.z,
@@ -1029,6 +1028,8 @@ export const Tide = (Base) =>
       V.t += dt;
       let alive = V.left - V.store; // on their feet now
       for (const f of V.fronts) alive -= f.n;
+      // the music rises with how many are standing, and with how far it has come
+      setMood(1, { tide: clamp(0.3 + alive / 130 + (1 - V.left / V.total) * 0.35, 0, 1) });
       if (V.left <= 0 && !V.store && !this.foes.some((e) => e.pack === 'tide' && !e.dead)) {
         this.tide = null;
         return this.ebb(P);
@@ -1045,8 +1046,8 @@ export const Tide = (Base) =>
             ['pilgrim', 1.7, 34, 0],
             ['fledge', PI, 34, 0],
           ][j % 6],
-          // a front is a sixth of the tide, a little more when the island has gone quiet
-          n = min(V.store, Math.ceil(V.total / (first ? 4 : 4.5)));
+          // a front is an eighth of the tide; whatever is left of it comes from everywhere at the end
+          n = min(V.store, Math.ceil(V.total / 8));
         V.store -= n;
         V.fronts.push({
           k: plan[0],
@@ -1056,11 +1057,11 @@ export const Tide = (Base) =>
           n,
           due: 0,
         });
-        V.next = V.t + (V.n < 3 ? 2.2 : 4.2);
+        V.next = V.t + (V.n < 3 ? 3 : 5.2);
         this.rimlight(P, V.fronts[V.fronts.length - 1].a, plan[1]);
         if (j) sfx('choir');
       }
-      if (alive < V.total * 0.1 && V.next - V.t > 1.2 && V.t > 3) V.next = V.t + 0.6; // you are quicker than they are
+      if (alive < V.total * 0.05 && V.next - V.t > 1.6 && V.t > 3) V.next = V.t + 1.2; // you are quicker than they are
       let room = this.brim() - this.mob.length;
       for (const f of V.fronts) {
         // rows of them: it comes in pulses
@@ -1124,7 +1125,8 @@ export const Tide = (Base) =>
       this.post.wave(p.x, 0.4, p.z, 1.8, this.cam);
       this.fx.ring(p.x, p.z, 11, 0xffd070, 0.9);
       this.fx.ring(p.x, p.z, 7, 0xc7a2ff, 0.7);
-      sfx('finish');
+      setMood(1, { tide: 0 });
+      sfx('tide_break');
       sfx('big');
       this.after(0.35, () => {
         this.ui.banner('The tide is out', pick(['Look what it left behind.', 'Mind your feet. It is all sharp.', 'Quiet. You had forgotten quiet.']));
