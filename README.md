@@ -50,6 +50,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/filigree.js` | The scrollwork, grooves and glowing cracks engraved in armour, his and theirs, and the mended cracks in the Dawnhart, drawn into two textures |
 | `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
 | `js/halcyon.js` | The first realm, the Halcyon Terraces: marble floors, balustrades, gates, fires, fountains, side gardens |
+| `js/citadel.js` | The arena every realm ends in: its floor, tiers, arcades, statues (`tools/citadel.mjs`), chains and rain |
 | `js/cherry.js` | Its cherry trees: painted sprigs of blossom hung on sculpted boughs; the leaves of its hedges, cypresses and beds |
 | `js/props.js`, `js/galleon.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
 | `js/foes.js`, `js/bossmodel.js` | The creatures of light, how they shatter, and their leader |
