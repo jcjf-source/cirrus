@@ -49,27 +49,30 @@ function shade(g) {
 /* ---------- the mantle, and the duellist's cape ---------- */
 // Old wool: the hem is torn into tongues, longest in the middle and at the corners, the sides are frayed, there are rents in it, and
 // the mud never came out.
-export function rags(m) {
+// weave: x across the cloth and y down it, z how far in from its left side, w how wide it is; x, z and w in widths of the mantle.
+// slung: how much it sags between two shoulders at the top.
+export function rags(m, slung = 1) {
   const was = m.onBeforeCompile;
   m.onBeforeCompile = (s) => {
     was(s);
-    s.vertexShader = 'attribute vec2 weave; varying vec2 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=weave;');
+    s.uniforms.uSlung = { value: slung };
+    s.vertexShader = 'attribute vec4 weave; varying vec4 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=weave;');
     s.fragmentShader =
-      `varying vec2 vW;
+      `varying vec4 vW; uniform float uSlung;
       float hs(float n){ return fract(sin(n*91.7)*4375.5); }
       float tear(float u){ float i=floor(u), f=fract(u), h=hs(i); return abs(f-(.25+.5*h))*(1.+h); }\n` +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `{ float u=vW.x, v=vW.y, w=u+.012*sin(v*31.)+.006*sin(v*83.);
-          float c=abs(u-.5)*2., hem=1.-.2*smoothstep(.0,.45,c)+.17*smoothstep(.55,1.,c)-.17*tear(w*6.)-.075*tear(w*17.+4.)-.03*tear(w*41.);
+          float c=abs(vW.z/vW.w-.5)*2., hem=1.-.2*smoothstep(.0,.45,c)+.17*smoothstep(.55,1.,c)-.17*tear(w*6.)-.075*tear(w*17.+4.)-.03*tear(w*41.);
           if(v>hem) discard;
-          if(min(u,1.-u)<.02*v*(tear(v*17.+u*2.)*1.4+.1)) discard;
+          if(min(vW.z,vW.w-vW.z)<.02*v*(tear(v*17.+u*2.)*1.4+.1)) discard;
           vec2 g=vec2(u*8.,v*6.5), k=floor(g), p=fract(g)-.5; float h=hs(k.x*7.+k.y*13.);
           if(k.y>3.&&h>.7&&length(p*vec2(3.4,1.05)+.13*sin(p.yx*11.))<.2+.16*(h-.7)*3.) discard; }
         #include <color_fragment>
         { float t=sin(vW.x*420.)*sin(vW.y*520.); diffuseColor.rgb*=.94+.1*t*smoothstep(1.2,.3,fwidth(vW.x)*420.);
           diffuseColor.rgb*=.86+.2*sin(vW.x*9.+vW.y*5.)*sin(vW.y*13.+2.);
-          float x=vW.x-.5, swag=smoothstep(.42,.05,vW.y);
+          float x=vW.x-.5, swag=uSlung*smoothstep(.42,.05,vW.y);
           diffuseColor.rgb*=.7+.5*mix(pow(.5+.5*sin(vW.x*37.+1.6*sin(vW.x*11.)+.7*sin(vW.y*3.)),1.5),.5+.5*sin((vW.y+x*x*1.5)*42.+sin(x*7.)),swag*.8);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.118,.08)*(.95+.1*t),.62*smoothstep(.55,1.02,vW.y+.13*sin(vW.x*13.)*sin(vW.y*17.+vW.x*5.))); }`,
       )
@@ -110,14 +113,14 @@ export class Cape {
     for (let j = 0; j < H; j++)
       for (let i = 0; i < W; i++) {
         col.push(0, 0, 0);
-        weave.push(U[i], R[j]);
+        weave.push(U[i], R[j], U[i], 1);
         if (i < W - 1 && j < H - 1) {
           const k = j * W + i;
           ix.push(k, k + W, k + 1, k + 1, k + W, k + W + 1);
         }
       }
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-    if (torn) g.setAttribute('weave', new T.Float32BufferAttribute(weave, 2));
+    if (torn) g.setAttribute('weave', new T.Float32BufferAttribute(weave, 4));
     g.setIndex(ix);
     g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3), 3));
     this.m = new T.Mesh(g, mat);
@@ -272,38 +275,10 @@ export class Cape {
 /* ---------- the waistcloth ---------- */
 // The same wool, hung from the belt: a strip in front, and two halves that overlap behind. Down to the lowest plate of the tassets it goes
 // where they go; below that it is as free as the mantle, and only his legs are in its way.
-function tatters(m) {
-  const was = m.onBeforeCompile;
-  m.onBeforeCompile = (s) => {
-    was(s);
-    s.vertexShader = 'attribute vec3 weave; varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=weave;');
-    s.fragmentShader =
-      `varying vec3 vW;
-      float hs(float n){ return fract(sin(n*91.7)*4375.5); }
-      float tear(float u){ float i=floor(u), f=fract(u), h=hs(i); return abs(f-(.25+.5*h))*(1.+h); }\n` +
-      s.fragmentShader
-        .replace(
-          '#include <color_fragment>',
-          `{ float v=vW.y, w=vW.x+.02*sin(v*23.)+.008*sin(v*71.), e=min(vW.z,1.-vW.z);
-          if(v>1.-.3*tear(w*6.5)-.12*tear(w*17.+4.)-.045*tear(w*43.)) discard;
-          if(e<.05*v*(tear(v*13.+vW.x)*1.5+.1)) discard;
-          vec2 g=vec2(vW.x*7.,v*7.), k=floor(g), p=fract(g)-.5; float h=hs(k.x*7.+k.y*13.+2.);
-          if(k.y>3.&&h>.74&&length(p*vec2(3.2,1.)+.13*sin(p.yx*11.))<.2+.16*(h-.74)*3.) discard; }
-        #include <color_fragment>
-        { float t=sin(vW.x*340.)*sin(vW.y*330.); diffuseColor.rgb*=.94+.1*t*smoothstep(1.2,.3,fwidth(vW.x)*340.);
-          diffuseColor.rgb*=.88+.16*sin(vW.x*11.+vW.y*4.)*sin(vW.y*9.+2.);
-          diffuseColor.rgb*=.72+.46*pow(.5+.5*sin(vW.x*33.+1.6*sin(vW.x*9.)+.8*sin(vW.y*3.)),1.4);
-          diffuseColor.rgb*=.5+.5*smoothstep(.12,.46,vW.y);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.1,.064)*(.95+.1*t),.8*smoothstep(.5,.95,vW.y+.12*sin(vW.x*12.)*sin(vW.y*11.+vW.x*5.))); }`,
-        )
-        .replace('#include <metalnessmap_fragment>', 'vec3 wool=diffuseColor.rgb;\n#include <metalnessmap_fragment>\ndiffuseColor.rgb=wool; metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.92);');
-  };
-  m.customProgramCacheKey = () => 'tatters';
-  return m;
-}
 // [bearing from straight ahead, height of the hem above the ground] of every column
-const HEM = [[0.6, 0.54], [0.9, 0.39], [1.2, 0.29], [1.52, 0.31], [1.86, 0.35], [2.2, 0.37], [2.54, 0.34], [2.88, 0.29], [3.22, 0.28]],
-  PANELS = [[[-0.54, 0.43], [-0.33, 0.33], [-0.11, 0.25], [0.11, 0.26], [0.33, 0.34], [0.54, 0.45]], HEM, HEM.map(([a, y]) => [-a, y + 0.02])],
+const HEM = [[0.6, 0.42], [0.9, 0.35], [1.2, 0.3], [1.52, 0.29], [1.86, 0.3], [2.2, 0.31], [2.54, 0.3], [2.88, 0.28], [3.22, 0.27]],
+  PANELS = [[[-0.54, 0.36], [-0.33, 0.31], [-0.11, 0.27], [0.11, 0.28], [0.33, 0.32], [0.54, 0.38]], HEM, HEM.map(([a, y]) => [-a, y + 0.02])],
+  MANTLE = 0.86, // how wide the mantle is at its hem
   ROWS = 8,
   FIXED = 2, // rows that are sewn to him
   LEASH = [0, 0, 0.045, 0.15], // how far the next ones may stray from where the plates over them go
@@ -322,10 +297,11 @@ export class Waistcloth {
       P = [];
     this.pins = []; // [vertex, [bone, weight, its place in that bone's frame] ...]
     this.out = []; // which way is outwards, for every column
-    let n = 0,
-      far = 0;
+    let n = 0;
     PANELS.forEach((cols, q) => {
-      let along = q * 3.7;
+      const x0 = q * 3.7,
+        first = weave.length;
+      let along = 0;
       cols.forEach(([a, hem], i) => {
         const side = a < 0 ? 'skR' : 'skL',
           b = q ? 0.55 * smooth(2.1, 3, Math.abs(a)) : 1,
@@ -342,10 +318,9 @@ export class Waistcloth {
             this.pins.push([n, LEASH[j], to]);
           }
         }
-        if (i) along += Math.hypot(P[n - 1][0] - P[own - 1][0], P[n - 1][2] - P[own - 1][2]);
-        for (let j = 0; j < ROWS; j++) weave.push(along, (TOP[0] - P[own + j][1]) / (TOP[0] - hem), i / (cols.length - 1));
+        if (i) along += Math.hypot(P[n - 1][0] - P[own - 1][0], P[n - 1][2] - P[own - 1][2]) / MANTLE;
+        for (let j = 0; j < ROWS; j++) weave.push(x0 + along, (TOP[0] - P[own + j][1]) / (TOP[0] - hem), along, 1);
         this.out.push(Math.sin(a), Math.cos(a));
-        far = own;
         for (let j = 0; j < ROWS; j++) {
           const k = own + j;
           if (j >= FIXED) ties.push([k - 1, k]);
@@ -353,6 +328,7 @@ export class Waistcloth {
           if (i && j) ix.push(k - ROWS - 1, k - ROWS, k - 1, k - 1, k - ROWS, k);
         }
       });
+      for (let k = first + 3; k < weave.length; k += 4) weave[k] = along;
     });
     this.n = n;
     this.p = new Float32Array(n * 3);
@@ -373,17 +349,24 @@ export class Waistcloth {
     g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage));
     g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3), 3).setUsage(T.DynamicDrawUsage));
     g.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3), 3));
-    g.setAttribute('weave', new T.Float32BufferAttribute(weave, 3));
+    g.setAttribute('weave', new T.Float32BufferAttribute(weave, 4));
     g.setIndex(ix);
-    this.m = new T.Mesh(g, tatters(mat));
+    this.m = new T.Mesh(g, rags(mat, 0));
     this.m.castShadow = true;
     this.m.frustumCulled = false;
     this.m.renderOrder = 2;
   }
-  dye(colour) {
-    const c = new T.Color(colour),
-      C = this.g.attributes.color;
-    for (let i = 0; i < this.n; i++) C.setXYZ(i, c.r, c.g, c.b);
+  // the mantle's own colours, so that the two are always one cloth
+  dye({ dark, light }) {
+    const a = new T.Color(dark),
+      b = new T.Color(light),
+      c = new T.Color(),
+      C = this.g.attributes.color,
+      { array } = this.g.attributes.weave;
+    for (let i = 0; i < this.n; i++) {
+      c.copy(a).lerp(b, array[i * 4 + 1] ** 1.4 * 0.6);
+      C.setXYZ(i, c.r, c.g, c.b);
+    }
     C.needsUpdate = true;
   }
   update(dt, root, wind, gale) {
