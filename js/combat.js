@@ -439,6 +439,7 @@ export const Combat = (Base) =>
       this.hero.lift = this.hero.tumble = 0;
       this.slow = 0.25;
       sfx('death');
+      if (!this.boss) setMood(0, { tide: -1 });
       this.fx.burst(p.x, 1, p.z, 40, [0x1a0b3d, 0x7a4dff, 0xc7a2ff], 7, { vy: 4, l: 1.4 });
       this.after(0.55, () => this.over());
     }
@@ -461,6 +462,7 @@ export const Combat = (Base) =>
         this.boss = null;
         this.openRing();
         b.dead = true;
+        this.bossHush(b);
         this.cancel(b);
         b.m.free();
         this.fx.clear();
@@ -1196,7 +1198,12 @@ export const Combat = (Base) =>
       p.vz = damp(p.vz, 0, 9, dt);
       p.x += (p.mx * roll + p.vx) * dt;
       p.z += (p.mz * roll + p.vz) * dt;
-      if (p.act?.id !== 'leap' && p.act?.id !== 'arrive') w.clampPos(p, 0.5);
+      if (p.act?.id !== 'leap' && p.act?.id !== 'arrive') {
+        const x = p.x,
+          z = p.z;
+        w.clampPos(p, 0.5);
+        if (!p.act && ml > 0.3) this.skirt(p.x - x, p.z - z, dt);
+      }
       if (p.act?.id !== 'leap' && p.act?.id !== 'dodge')
         for (const e of this.foes) {
           if (e.dead || e.horde || e.kind === 'wisp' || e.y > 0.8 || e.enter) continue;
@@ -1240,6 +1247,27 @@ export const Combat = (Base) =>
       )
         this.openChest();
       this.atShip = this.bossDead && Math.hypot(p.x - w.shipAt[0], p.z - w.shipAt[2]) < 7.5;
+    }
+    // Walked straight into a pillar or a tree: go round it, not nowhere. (x, z): how far it pushed you back out
+    skirt(x, z, dt) {
+      const p = this.p,
+        l = Math.hypot(x, z),
+        v = Math.hypot(p.mx, p.mz),
+        near = l > 1e-5 && !this.world.lock && this.world.rocksBy(p.x, p.z, 0.5);
+      p.skirtT = (p.skirtT || 0) - dt;
+      if (!near || !near.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + 0.45)) return;
+      const nx = x / l,
+        nz = z / l,
+        into = -(p.mx * nx + p.mz * nz) / (v || 1),
+        along = (p.mx * nz - p.mz * nx) / (v || 1);
+      if (into < 0.5) return;
+      // the side you lean to; dead centre, any side will do, as long as it stays the same one
+      if (Math.abs(along) > 0.4 || p.skirtT <= 0) p.side = along < 0 ? -1 : 1;
+      p.skirtT = 0.4;
+      const k = v * dt * Math.max(0, 0.8 - Math.abs(along)) * p.side;
+      p.x += nz * k;
+      p.z -= nx * k;
+      this.world.clampPos(p, 0.5);
     }
     // The third blow waits overhead while the button is held. Let go on the gleam, or it falls by itself.
     charge(a, i, dt) {

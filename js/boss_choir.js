@@ -5,7 +5,7 @@ import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, sph, cyl, toon } f
 import { unpack } from './mesh.js';
 import { DANGER } from './fx.js';
 import { shatterGeo } from './foes.js';
-import { sfx, setMood } from './audio.js';
+import { sfx, setMood, beat as heard } from './audio.js';
 import big from './mesh/boss_choir.js';
 import small from './mesh/boss_choir_s.js';
 
@@ -854,13 +854,31 @@ export function choirModel({ M, body, add, lit }) {
 }
 
 /* ------------------------------ the fight ------------------------------ */
-const BEAT = [0.64, 0.56],
+const BEAT = [60 / 100, 60 / 108], // the tempo of the hymn, before and after
   SEQ = [
     ['hand', 'round', 'stave', 'serpent', 'wall', 'maw'],
     ['canon', 'hand', 'wall', 'serpent', 'stave', 'maw', 'round'],
   ],
   GAP = 0x5a35d0; // the colour of a way through
 const beat = (e) => BEAT[e.phase - 1];
+// True on every beat. She keeps the time of the music when there is any to hear, and her own when there is not
+function ticks(e, dt, b) {
+  const h = heard();
+  if (h && abs(h.bpm * b - 60) < 1.5) {
+    const was = e.clock;
+    e.clock = h.phase * b;
+    // round the corner, and not a second time for the same one
+    e.since += dt;
+    if (e.clock > was - b * 0.4 || e.since < b * 0.4) return false;
+    e.since = 0;
+    return true;
+  }
+  e.since = 9;
+  e.clock += dt * e.sp;
+  if (e.clock < b) return false;
+  e.clock %= b;
+  return true;
+}
 
 // a shape the player can cut: a stand-in foe where part of the flock lies. What it loses, she loses
 function limb(g, e, x, z, r, pool, snap) {
@@ -889,7 +907,7 @@ function start(g, B) {
     M = e.m,
     F = M.flock;
   shatterGeo('boss:choir'); // cut now, under the film, rather than in the middle of her death
-  Object.assign(e, { last: e.hp, clock: 0, n: 0, limbs: [], said: 0 });
+  Object.assign(e, { last: e.hp, clock: 0, since: 9, n: 0, limbs: [], said: 0 });
   sfx('choir');
   M.name = 'sing';
   M.root.position.set(e.x, 0, e.z);
@@ -932,8 +950,7 @@ function start(g, B) {
       g.fx.burst(Q.x, 4.2, Q.z + 1, 10, [VOICES[i], 0xffffff], 5);
       g.fx.ring(e.x, e.z, 4 + i * 2.6, VOICES[i], 0.7);
       g.shake(0.25 + i * 0.12);
-      sfx('chain');
-      if (i === 2) sfx('choir');
+      sfx('chorus_hit', 0.5 + i * 0.2);
     }),
   );
   at(2.35, () => g.ui.say('Come in, come in. There is always room for one more voice.'));
@@ -980,9 +997,7 @@ function think(g, e, dt, d, ang, go) {
   if (!e.fix && d > 5) go(ang, e.d.spd * e.sp * (e.phase > 1 ? 1.2 : 1));
   if (e.phase === 1 && f < 0.5) return divide(g, e);
   e.next -= dt;
-  e.clock += dt * e.sp;
-  if (e.clock < b) return;
-  e.clock %= b;
+  if (!ticks(e, dt, b)) return;
   e.n++;
   M.beat = 1;
   F.pulse = max(F.pulse, 0.5);
@@ -1193,6 +1208,7 @@ const MOVES = {
         });
         at(2 * b, () => {
           thump(g, x, z, 2.6, 0.8);
+          sfx('chorus_hit');
           g.fx.sparks(x, 1.5, z, 24, [0xffc45a, 0xffffff], 16);
           g.blow(e, (X, Z) => {
             const dx = X - x,
@@ -1265,6 +1281,7 @@ const MOVES = {
           M.beat = 1.6;
           F.lift = 0;
           sfx('boom', 0.6);
+          sfx('chorus_hit', 0.7);
           g.shake(0.25);
           const dur = (R0 - 1.4) / v,
             foot = new T.Mesh(
@@ -1346,7 +1363,7 @@ const MOVES = {
       });
       at(t0 + 2 * b, () => {
         M.beat = 1.6;
-        sfx('bolt');
+        sfx('chorus_hit', 0.55);
         sfx('boom', 0.3);
       });
     }
@@ -1483,6 +1500,7 @@ const MOVES = {
           M.beat = 1.6;
           M.name = 'sing';
           sfx('boom', 0.7);
+          sfx('chorus_hit');
           g.shake(0.35);
           let done = false;
           during(g, c, travel, (t) => {
@@ -1552,6 +1570,7 @@ const MOVES = {
       at(t0 + 2 * b, () => {
         M.face[0].jaw = 0;
         thump(g, B.x, B.z, R, 0.65);
+        sfx('chorus_hit');
         g.blow(e, (x, z) => hypot(x - B.x, z - B.z) < R + 0.1, dm * 1.35);
         // what she breathes back out
         const m = two ? 14 : 10,
@@ -1627,7 +1646,7 @@ const MOVES = {
           );
           g.fx.ring(f.x, f.z, 3, VOICES[i], 0.4);
           sfx('boom', 0.6);
-          sfx('chain');
+          sfx('chorus_hit', 0.7);
           g.shake(0.3);
           g.blow(e, (X, Z) => {
             const q = X - f.x,
@@ -1895,10 +1914,10 @@ function die(g, e) {
 export const choir = {
   name: 'Evensong, the Voice of All',
   title: 'the Voice of All',
-  hp: 5600,
+  hp: 9400,
   spd: 3,
   r: 1.7,
-  dmg: 24,
+  dmg: 45,
   xp: 280,
   model: choirModel,
   start,

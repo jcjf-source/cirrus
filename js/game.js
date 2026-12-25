@@ -729,6 +729,42 @@ class Core {
     return Math.hypot(mx - p.x, mz - p.z) < 3 || (Math.hypot(p.x - A.x, p.z - A.z) > A.r - 0.5 && w.platformAt(p.x, p.z) < 0) ? C : { x: mx, z: mz };
   }
 
+  // the bearing of a place, bent round whatever stands in the way of the next few steps
+  around(g, dt) {
+    const p = this.p,
+      f = Math.atan2(g.x - p.x, g.z - p.z),
+      far = Math.min(6, Math.hypot(g.x - p.x, g.z - p.z) - 1.2),
+      near = this.world.solids.filter((s) => Math.hypot(s.x - p.x, s.z - p.z) < far + s.r),
+      clear = (a) => {
+        const sx = Math.sin(a),
+          sz = Math.cos(a);
+        return !near.some((s) => {
+          const x = s.x - p.x,
+            z = s.z - p.z;
+          return x * sx + z * sz > 0 && Math.abs(x * sz - z * sx) < Math.min(s.r + 0.5, Math.hypot(x, z) - 0.03);
+        });
+      };
+    let a = f;
+    if (near.length)
+      for (let k = 0; k < 70; k++) {
+        const side = k % 2 ? -(this.bend || 1) : this.bend || 1,
+          b = f + side * Math.ceil(k / 2) * 0.05;
+        if (!clear(b)) continue;
+        // nor round by way of the abyss
+        if (k) {
+          const q = { x: p.x + Math.sin(b) * 1.5, z: p.z + Math.cos(b) * 1.5 },
+            { x, z } = q;
+          this.world.clampPos(q, 0.5);
+          if (Math.hypot(q.x - x, q.z - z) > 0.3) continue;
+        }
+        if (k) this.bend = side;
+        a = b;
+        break;
+      }
+    this.wayA = (this.wayA ?? a) + angDiff(this.wayA ?? a, a) * (1 - Math.exp(-9 * dt));
+    return this.wayA;
+  }
+
   /* ---------- frame ---------- */
   step(dt) {
     if (!this.paused) this.post.tick(dt);
@@ -800,7 +836,7 @@ class Core {
       g = this.guide();
     this.arrow.visible = !!g && !p.dead;
     if (g) {
-      const a = Math.atan2(g.x - p.x, g.z - p.z),
+      const a = (this.wayTo = this.around(g, dt)),
         r = 1.9 + Math.sin(this.time * 5) * 0.12;
       this.arrow.position.set(p.x + Math.sin(a) * r, 0.09, p.z + Math.cos(a) * r);
       this.arrow.rotation.y = a;

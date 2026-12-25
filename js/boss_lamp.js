@@ -650,7 +650,7 @@ export function lampStart(g, B) {
       // round the edge of the floor, one after another
       const a = e.face + (k & 1 ? 1 : -1) * (0.5 + k * 0.42);
       g.fx.beam(B.x + Math.sin(a) * (B.r - 1.5), B.z + Math.cos(a) * (B.r - 1.5), 0.5, 0xffc870, 1.6, 7);
-      sfx('chain');
+      sfx('lampon');
     });
   at(2.5, () => (L.want = 0.12));
   at(3.5, () => {
@@ -793,7 +793,7 @@ function snuffLamp(g, e, l, struck) {
   g.fx.ring(l.x, l.z, l.r, 0x9a6bff, 0.5);
   g.fx.burst(l.x, 0.8, l.z, 14, [0x160a33, 0x9a6bff], 5);
   g.num(l.foe, 'Out', 'dot');
-  sfx('shatter');
+  sfx('lampout', 1, g.pan(l.x));
   g.tip('snuffed', 'Put out, a lantern leaves a patch of dark. No light can hurt you there');
 }
 const clearLamps = (g, e) => {
@@ -978,6 +978,7 @@ const MOVES = {
           g.fx.dust(to.x, to.z, 6, 1.2);
           g.shake(0.2);
           sfx('boom', 0.6);
+          sfx('lampon', 1, g.pan(to.x));
           g.blow(null, (x, z) => Math.hypot(x - to.x, z - to.z) < 1.9, dm * 0.8);
           setLamp(g, e, to.x, to.z, two ? 4.5 : 4.1, two ? 15 : 13);
           return false;
@@ -1133,7 +1134,7 @@ const MOVES = {
       T0 = 1.15;
     at(0.55, () => {
       e.L.want = 1.12;
-      sfx('night');
+      sfx('lampout');
       g.fx.ring(e.x, e.z, B.r, 0x2a1270, 0.9);
       g.tip('snuff', 'Watch for its lanterns in the dark');
     });
@@ -1193,7 +1194,7 @@ const MOVES = {
     }
     at(T0 + n * beat, () => {
       e.L.want = two ? 0.3 : 0.1;
-      sfx('choir');
+      sfx('lampon');
     });
     spent(T0 + n * beat + 0.1, 1.45, 'down');
   },
@@ -1208,7 +1209,7 @@ const MOVES = {
     at(0.75, () => {
       e.L.wax?.free();
       e.L.wax = waxRing(g, e, B, two ? 7.6 : 8.6, two ? 9 : 7.5, dm);
-      sfx('fissure');
+      sfx('wax');
     });
     let k = 0;
     at(0.75, () => {
@@ -1346,6 +1347,7 @@ function waxRing(g, e, B, R1, hold, dm) {
   const sh = Array.from({ length: n + 1 }, (_, i) => Math.sin((i % n) * 1.7) * Math.sin((i % n) * 0.61));
   let t = 0,
     tk = 0,
+    slop = 0.6,
     cooled = false;
   const paint = (k) => {
     for (let r = 0; r < rows; r++)
@@ -1388,6 +1390,10 @@ function waxRing(g, e, B, R1, hold, dm) {
         if (cool <= 0 && Math.random() < dt * 26) {
           const a = rand(TAU);
           g.fx.mote(B.x + Math.sin(a) * (r + 0.4), 0.3, B.z + Math.cos(a) * (r + 0.4), { c: pickOne([0xffc45a, 0xff7a4a]), vy: 1.6, s: 0.3, l: 0.7 });
+        }
+        if (cool <= 0 && (slop -= dt) < 0) {
+          slop = t < CLOSE ? rand(0.3, 0.55) : rand(0.8, 1.6);
+          sfx('wax', t < CLOSE ? 0.7 : 0.35, rand(-0.8, 0.8));
         }
         tk -= dt;
         if (cool <= 0 && tk <= 0 && !p.dead && g.hero.lift < 1) {

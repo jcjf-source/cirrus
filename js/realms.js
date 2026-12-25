@@ -112,7 +112,7 @@ export const OMENS = [
 // steep at first, then settling to a pace that gear of the same tier can match for as long as you care to climb
 const climb = (t, first, later) => Math.pow(first, Math.min(t, 4)) * Math.pow(later, Math.max(0, t - 4));
 export const scaleHp = (t) => climb(t, 1.8, 1.4),
-  scaleDmg = (t) => climb(t, 1.3, 1.265),
+  scaleDmg = (t) => climb(t, 1.5, 1.265),
   scaleXp = (t) => climb(t, 1.33, 1.25),
   // how much armour it takes to halve a blow
   armourAt = (t) => 95 * climb(t, 1.17, 1.265);
