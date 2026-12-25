@@ -1,12 +1,12 @@
-// The voyage: five realms, what lives in them, and the omens that hang over an island.
+// The voyage: four realms, what lives in them, and the omens that hang over an island.
 
 // kinds of target: clears, elites, chests, omens (omens on islands you put out), tier (put out an island this high)
-export const REALMS = [
+// Each realm lasts `tiers` tiers, the last one for ever. One that is `parked` is left out of the voyage, and the others move up.
+const ROUTE = [
   {
     id: 'shelf',
     name: 'The Halcyon Shelf',
-    from: 0,
-    to: 2,
+    tiers: 3,
     story: 'The outermost islands, kept pretty for visitors. The lamps are new. The scorch marks under them are not.',
     end: 'The Shelf is dark. Further up, someone has already lit another.',
     pals: ['halcyon'],
@@ -17,8 +17,8 @@ export const REALMS = [
   {
     id: 'orchards',
     name: 'The Painted Orchards',
-    from: 3,
-    to: 5,
+    parked: true, // until it has been painted
+    tiers: 3,
     story: 'Everything here ripens at once. The Dawnharts are fed by hand, and nobody will say whose.',
     end: 'The harts have stopped coming when they are called.',
     pals: ['amber', 'dawn'],
@@ -39,8 +39,7 @@ export const REALMS = [
   {
     id: 'lamps',
     name: 'The Thousand Lamps',
-    from: 6,
-    to: 8,
+    tiers: 3,
     story: 'One flame for every soul that was saved. You have read the tithe rolls. There are more flames than names.',
     end: 'A thousand small, dark, peaceful rooms.',
     pals: ['dusk', 'amber', 'lilac'],
@@ -62,8 +61,7 @@ export const REALMS = [
   {
     id: 'stair',
     name: 'The Choir Stair',
-    from: 9,
-    to: 11,
+    tiers: 3,
     story: 'The hymn is loud enough to lean on now. You catch yourself humming it. Do stop.',
     end: 'Silence, all the way up. Somebody holds one last note.',
     pals: ['noon', 'lilac'],
@@ -85,13 +83,12 @@ export const REALMS = [
   {
     id: 'unsetting',
     name: 'The Unsetting',
-    from: 12,
-    to: Infinity,
+    tiers: Infinity,
     story: 'Here it is always the same golden minute. She was put out below, again and again. This is where she is lit.',
     end: 'For one whole second, evening. Then the lamps catch again, higher up. So: higher up.',
     pals: ['dusk', 'lilac', 'amber', 'noon', 'dawn'],
     omens: ['ash', 'verse', 'splinter', 'mend', 'elite', 'tough'],
-    goal: { kind: 'tier', n: 15, text: 'Put out an island at tier 15' },
+    goal: { kind: 'tier', n: 12, text: 'Put out an island at tier 12' },
     packs: [
       { hart: 2, choir: 2, candle: 1 },
       { votary: 5, candle: 1 },
@@ -106,6 +103,8 @@ export const REALMS = [
     ],
   },
 ];
+let first = 0;
+export const REALMS = ROUTE.filter((r) => !r.parked).map((r) => ({ ...r, from: first, to: (first += r.tiers) - 1 }));
 export const realmAt = (tier) => REALMS.findIndex((r) => tier <= r.to);
 
 export const OMENS = [

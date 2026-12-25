@@ -1,6 +1,6 @@
 import { Game } from './game.js';
 import { UI, makeInput } from './ui.js';
-import { start as audioStart, pause } from './audio.js';
+import { start as audioStart, pause, fetchTracks } from './audio.js';
 import { veil } from './veil.js';
 import { BOSSES, loadBoss } from './bosses.js';
 const $ = (s) => document.querySelector(s),
@@ -86,6 +86,7 @@ try {
   throw e;
 }
 ready = true;
+fetchTracks(); // large, so not before everything the game cannot do without
 const saved = game.s.kills > 0;
 $('#load').hidden = true;
 $('#play').hidden = false;
