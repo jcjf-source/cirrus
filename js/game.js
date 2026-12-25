@@ -49,6 +49,7 @@ const fresh = () => ({
   codex: {}, // powers learned from broken mythics
   sift: 0,
   realm: null,
+  route: 4, // how many realms the voyage had when this was saved
   goal: 0,
   done: [],
   best: 0,
@@ -147,13 +148,18 @@ class Core {
       const s = JSON.parse(localStorage.getItem(SAVE));
       if (!s || s.v !== 1 || !s.gear) return null;
       const f = fresh();
+      // there were five realms once. The second is not on the route for now, and those after it have moved up
+      if (s.route === undefined && s.realm > 0) {
+        if (s.realm === 1) s.goal = 0;
+        else s.realm--;
+      }
       // an old or damaged save must never keep the game from starting
       for (const k in f)
         if (s[k] === undefined || (f[k] !== null && (s[k] === null || typeof s[k] !== typeof f[k] || Array.isArray(s[k]) !== Array.isArray(f[k]))))
           s[k] = f[k];
       if (!D.PALETTES[s.pal]) s.pal = f.pal;
       // the first realm was once painted in two other skies
-      if ((s.first || s.realm === D.REALMS[0].id || s.realm === null) && ['dawn', 'noon'].includes(s.pal) && s.tier <= D.REALMS[0].to) s.pal = 'halcyon';
+      if ((s.first || s.realm === 0 || s.realm === null) && ['dawn', 'noon'].includes(s.pal) && s.tier <= D.REALMS[0].to) s.pal = 'halcyon';
       if (!BOSSES[s.boss]) s.boss = f.boss;
       s.omens = s.omens.filter((o) => D.OMENS.some((q) => q.id === o));
       // so must a thing in the bag that nobody can read

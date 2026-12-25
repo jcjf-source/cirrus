@@ -1,22 +1,49 @@
-// Sound, as the rest of the game sees it. Everything is synthesised, so there is nothing to download.
-// js/bake.js renders the raw sounds, js/synth.js plays and mixes them, js/score.js is the music; the effects are below.
-import { ac, G, boot as openDesk, prepare, play, note, volume, duck, dull } from './synth.js';
-import { score, seek, setMood, resume, key, isBoss, who, beatAt, levelUp, farewell, victory } from './score.js';
+// Sound, as the rest of the game sees it. The effects are synthesised; the music is two recordings (js/tracks.js), with a written
+// score to stand in for them (js/score.js). js/bake.js renders the raw sounds, js/synth.js plays and mixes them; the effects are below.
+import { ac, G, boot as openDesk, prepare, play, note, volume, duck, dull, levels } from './synth.js';
+import { roll, unlock, halt, fetchTracks } from './tracks.js';
+import { score, listen, state, seek, setMood, resume, key, isBoss, who, beatAt, levelUp, farewell, victory } from './score.js';
 
-export { setMood, score };
-let on = true;
-export const isOn = () => on;
-export const setOn = (v) => {
-  on = v;
-  volume(v ? 1 : 0);
+export { setMood, score, fetchTracks };
+// what the player has set, 0 to 100, kept apart from the save so that starting over does not touch it. 70 is as it was mixed
+const KEEP = 'cirrus.sound',
+  SET = { on: true, all: 100, music: 70, fx: 70 },
+  bend = (v, full) => (v / full) ** 2; // ears hear loudness in ratios
+try {
+  const s = JSON.parse(localStorage.getItem(KEEP));
+  for (const k in SET) if (typeof s?.[k] === typeof SET[k]) SET[k] = k === 'on' ? s.on : Math.max(0, Math.min(100, s[k]));
+} catch {
+  /* nothing kept, or nothing that can be read */
+}
+const loud = () => (SET.on ? bend(SET.all, 100) : 0);
+let on = loud() > 0;
+export const isOn = () => SET.on;
+export const mix = () => ({ ...SET });
+export function setMix(o) {
+  Object.assign(SET, o);
+  on = loud() > 0;
+  volume(loud());
+  levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
+  if (!on || !SET.music) halt();
+  try {
+    localStorage.setItem(KEEP, JSON.stringify(SET));
+  } catch {
+    /* private mode: it lasts as long as the page does */
+  }
+}
+export const setOn = (v) => setMix({ on: !!v });
+export const boot = (ctx) => {
+  levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
+  openDesk(ctx, loud());
 };
-export const boot = (ctx) => openDesk(ctx, on);
 export const pause = (p) => {
   if (ac?.suspend) p ? ac.suspend() : ac.resume();
+  if (p) halt();
 };
 export function start() {
   if (ac) {
     if (ac.state !== 'running' && !document.hidden) ac.resume?.();
+    if (on && SET.music) unlock();
     return;
   }
   try {
@@ -28,7 +55,9 @@ export function start() {
     setTimeout(run, 70);
     if (ac.state === 'running' && !document.hidden && on) {
       resume(ac.currentTime);
-      score(ac.currentTime + 0.26);
+      const t = ac.currentTime + 0.26;
+      if (!SET.music || roll(state())) listen(t);
+      else score(t);
     }
   };
   run();

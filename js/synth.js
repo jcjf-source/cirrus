@@ -2,7 +2,7 @@
 import { bake, NAMES, sky } from './bake.js';
 
 export let ac = null;
-let limiterIn, sfxOut, musOut, hall, duckG, veil;
+let limiterIn, sfxOut, musOut, ambOut, stingOut, tape, hall, duckG, veil;
 const store = {},
   voices = [];
 const MAX = 22;
@@ -96,7 +96,7 @@ export class Group {
   constructor(v, near = 0.16, far = 0.5, out = musOut, thin = 0) {
     this.v = v;
     this.out = gain(v, out);
-    this.wet = gain(v, hall);
+    this.wet = gain(v, out.sky);
     let dry = this.out;
     if (thin) {
       // a phone speaker spends its strength on lows nobody hears; hold them back and the tune stands up
@@ -155,7 +155,7 @@ export function boot(ctx, on) {
   cp.ratio.value = 8;
   cp.attack.value = 0.003;
   cp.release.value = 0.14;
-  limiterIn = gain(on ? 1 : 0, cp);
+  limiterIn = gain(+on, cp);
   cp.connect(trim);
   trim.connect(sh);
   sh.connect(ac.destination);
@@ -166,22 +166,50 @@ export function boot(ctx, on) {
   hall = gain(0.8, cv);
   cv.connect(limiterIn);
 
-  sfxOut = gain(0.9, limiterIn);
   duckG = gain(1, limiterIn);
   veil = ac.createBiquadFilter();
   veil.type = 'lowpass';
   veil.frequency.value = 18000;
   veil.Q.value = 0.4;
   veil.connect(duckG);
-  musOut = gain(0.64, veil);
+  // every way out has a level of its own, and a share of the echo that follows it
+  buses.length = 0;
+  const bus = (kind, v, to) => {
+    const g = gain(v, to);
+    g.sky = gain(1, hall);
+    buses.push({ kind, v, g });
+    return g;
+  };
+  sfxOut = bus('fx', 0.9, limiterIn);
+  ambOut = bus('fx', 0.64, veil);
+  musOut = bus('music', 0.64, veil);
+  stingOut = bus('music', 1, limiterIn);
+  tape = gain(1, musOut);
+  for (const b of buses) level(b, 0);
   G.fx = new Group(1, 0.1, 0.42, sfxOut, 3.5);
-  G.amb = new Group(1, 0, 0.5);
+  G.amb = new Group(1, 0, 0.5, ambOut);
+  G.birds = new Group(1, 0.2, 0.6, sfxOut);
   G.isle = new Group(1.3);
   G.fight = new Group(0.9, 0.16, 0.5, musOut, 7);
   G.boss = new Group(0.95, 0.16, 0.5, musOut, 7);
-  G.sting = new Group(1, 0.2, 0.6, limiterIn);
+  G.sting = new Group(1, 0.2, 0.6, stingOut);
   G.fight.out.gain.value = G.fight.wet.gain.value = 0;
 }
+// how loud the music and the effects are, each on its own. 1 is as they were mixed
+const LEVEL = { music: 1, fx: 1 },
+  buses = [];
+function level({ kind, v, g }, tc = 0.03) {
+  for (const [p, k] of [
+    [g.gain, v],
+    [g.sky.gain, 1],
+  ])
+    tc ? p.setTargetAtTime(k * LEVEL[kind], ac.currentTime, tc) : (p.value = k * LEVEL[kind]);
+}
+export function levels(o) {
+  Object.assign(LEVEL, o);
+  if (ac) for (const b of buses) level(b);
+}
+export const tapeIn = () => tape;
 export const volume = (v) => limiterIn?.gain.setTargetAtTime(v, ac.currentTime, 0.02);
 // the music steps back for a big blow
 export function duck(depth, hold = 0.12, back = 0.28) {
@@ -284,7 +312,7 @@ function room(t, v, g) {
     band[n++] = x;
     if (x.end <= t || x.t > t + 0.05) continue;
     busy++;
-    if (x.g !== G.sting && x.g !== G.amb && (!w || x.v < w.v)) w = x;
+    if (x.g !== G.sting && x.g !== G.birds && x.g !== G.amb && (!w || x.v < w.v)) w = x;
   }
   band.length = n;
   if (busy >= SEATS) {

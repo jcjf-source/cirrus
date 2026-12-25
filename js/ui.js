@@ -1,9 +1,9 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
 import { T, clamp } from './gfx.js';
 import * as D from './data.js';
-import { sfx, setOn, isOn, start as audioStart } from './audio.js';
+import { sfx, setOn, isOn, mix, setMix, start as audioStart } from './audio.js';
 import { BOSSES } from './bosses.js';
-import { addPaint, skillArt, itemArt, glyph, omenArt, isleArt, buffArt, bossArt, logo } from './icons.js';
+import { addPaint, skillArt, itemArt, glyph, omenArt, isleArt, buffArt, bossArt, speaker } from './icons.js';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => document.querySelectorAll(s),
   pc = (v) => Math.round(v * 100) + '%',
@@ -208,7 +208,9 @@ export class UI {
     this.v = new T.Vector3();
     this.tags = new WeakMap();
     addPaint();
-    $('#logo').innerHTML = logo();
+    $('#hush').innerHTML = speaker;
+    $('#hush').onclick = () => this.hush();
+    this.hushed();
     for (const b of $$('#tabs button')) {
       b.innerHTML = glyph(b.dataset.open);
       b.onclick = () => this.open(b.dataset.open);
@@ -277,6 +279,19 @@ export class UI {
   // true while a menu hides the island completely, so the frame loop can rest
   get covered() {
     return !$('#panel').hidden || !$('#voyage').hidden;
+  }
+  // sound on or off, from the title or with a key
+  hush() {
+    setOn(!isOn());
+    this.hushed();
+    if (!$('#panel').hidden && this.tab === 'menu') this.keep();
+    else if (this.g.mode !== 'title') this.toast(isOn() ? 'Sound on' : 'Sound off', 1200);
+  }
+  hushed() {
+    const b = $('#hush'),
+      on = isOn();
+    b.classList.toggle('off', !on);
+    b.setAttribute('aria-pressed', !on);
   }
   setTouch(t) {
     this.i.touch = t;
@@ -423,6 +438,7 @@ export class UI {
         else if (this.g.mode === 'play') this.open('menu');
         return;
       }
+      if (e.code === 'KeyM') return this.hush();
       if (P[e.code] && this.g.mode === 'play') {
         if (!$('#panel').hidden && this.tab === P[e.code]) this.close();
         else this.open(P[e.code]);
@@ -1566,6 +1582,7 @@ export class UI {
   menu() {
     const t = this.i.touch,
       on = isOn(),
+      snd = mix(),
       pic = this.g.fixed ? this.g.quality : 'auto';
     $('#pbody').innerHTML =
       `<div class="scroll menu"><button id="back" class="main">Back to the fight</button><h4>Picture</h4><div class="seg" id="pic">${[
@@ -1577,7 +1594,16 @@ export class UI {
         .map(([k, n]) => `<button data-p="${k}" class="${pic === k ? 'on' : ''}" aria-pressed="${pic === k}">${n}</button>`)
         .join(
           '',
-        )}</div><h4>Sound</h4><div class="seg" id="snd"><button data-v="1" class="${on ? 'on' : ''}" aria-pressed="${on}">On</button><button data-v="" class="${on ? '' : 'on'}" aria-pressed="${!on}">Off</button></div><h4>How to fight</h4><dl>${(t
+        )}</div><h4>Sound</h4><div class="seg" id="snd"><button data-v="1" class="${on ? 'on' : ''}" aria-pressed="${on}">On</button><button data-v="" class="${on ? '' : 'on'}" aria-pressed="${!on}">Off</button></div><div class="levels${on ? '' : ' off'}">${[
+          ['all', 'Everything'],
+          ['music', 'Music'],
+          ['fx', 'Effects'],
+        ]
+          .map(
+            ([k, n]) =>
+              `<label for="vol-${k}">${n}</label><input id="vol-${k}" type="range" min="0" max="100" step="5" value="${snd[k]}" style="--v:${snd[k]}%" /><output>${snd[k]}</output>`,
+          )
+          .join('')}</div><h4>How to fight</h4><dl>${(t
         ? [
             ['Move', 'Drag anywhere on the open screen'],
             ['Attack', 'Hold the big sword. It aims for you'],
@@ -1595,6 +1621,7 @@ export class UI {
             ['Umbra', 'Swings gather it. Skills spend it'],
             ['V', 'Drink Duskwater. Kills refill it'],
             ['I T K', 'Gear, stars, skills'],
+            ['M', 'Sound on or off'],
             ['Crimson', 'Always means move'],
           ]
       )
@@ -1606,8 +1633,28 @@ export class UI {
     for (const b of $$('#snd button'))
       b.onclick = () => {
         setOn(!!b.dataset.v);
+        this.hushed();
         this.keep();
       };
+    for (const q of $$('.levels input')) {
+      const k = q.id.slice(4);
+      q.oninput = () => {
+        q.style.setProperty('--v', q.value + '%');
+        q.nextElementSibling.textContent = q.value;
+        // whoever moves a slider wants to hear something
+        if (!isOn()) {
+          setOn(true);
+          this.hushed();
+          $('.levels').classList.remove('off');
+          for (const b of $$('#snd button')) {
+            b.classList.toggle('on', !!b.dataset.v);
+            b.setAttribute('aria-pressed', !!b.dataset.v);
+          }
+        }
+        setMix({ [k]: +q.value });
+      };
+      if (k !== 'music') q.onchange = () => sfx('swing', 1);
+    }
     for (const b of $$('#pic button'))
       b.onclick = () => {
         const v = b.dataset.p;

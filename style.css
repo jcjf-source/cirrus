@@ -1405,8 +1405,8 @@ section {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 48% 56% at 14% 12%, #0e0c12d8, #0e0c1200),
-    radial-gradient(ellipse 40% 34% at 14% 104%, #0e0c12c0, #0e0c1200);
+    radial-gradient(ellipse 44% 52% at 18% 14%, #0e0c12f2, #0e0c12c8 45%, #0e0c1200),
+    radial-gradient(ellipse 44% 46% at 16% 100%, #0e0c12e0, #0e0c1200);
 }
 /* held upright: the name has the sky to itself, and the angel comes below it */
 @media (max-aspect-ratio: 1/1) {
@@ -1429,73 +1429,26 @@ section {
   position: relative;
   width: min(100%, max(440px, 36vw));
 }
-#logo svg {
+#logo img {
+  display: block;
   width: 100%;
-  overflow: visible;
+  height: auto;
 }
-#title .top p {
-  position: absolute;
-  left: 35%;
-  right: 2%;
-  top: 70%;
-  font-size: max(15px, 1.25vw);
-  line-height: 1.4;
-  text-wrap: balance;
-  color: var(--ink);
-  text-shadow:
-    0 0 3px #0c0b10,
-    0 0 8px #0c0b10,
-    0 0 16px #0c0b10;
+.up #logo img {
+  animation: rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.gild {
-  opacity: 0.55;
-}
-.curls {
-  stroke: #ffffffc8;
-  stroke-width: 2.6;
-}
-.gl {
-  opacity: 0.85;
-}
-.up #logo .sun {
-  animation: rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.up #logo .blade {
-  animation: plunge 0.7s 0.55s cubic-bezier(0.5, 0, 0.9, 0.6) both;
-}
-.up #logo g[fill],
-.up #logo g[stroke] {
-  animation: fade 0.8s 0.25s both;
-}
-.up #title .top p,
 .up #title .go {
   animation: fade 0.8s 1.3s both;
 }
-.up .curls {
-  animation: drift 9s ease-in-out infinite alternate;
-}
 @keyframes rise {
   from {
-    transform: translateY(60px);
+    transform: translateY(24px) scale(0.97);
     opacity: 0;
-  }
-}
-@keyframes plunge {
-  from {
-    transform: translateY(-260px);
   }
 }
 @keyframes fade {
   from {
     opacity: 0;
-  }
-}
-@keyframes drift {
-  from {
-    transform: translateX(-10px);
-  }
-  to {
-    transform: translateX(8px);
   }
 }
 #title .go {
@@ -1508,6 +1461,23 @@ section {
 }
 #title button {
   pointer-events: auto;
+}
+#title #hush {
+  position: absolute;
+  top: calc(14px + var(--st));
+  right: calc(14px + var(--sr));
+  width: 48px;
+  height: 48px;
+  padding: 8px;
+}
+#hush svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#hush.off .on,
+#hush:not(.off) .no {
+  display: none;
 }
 #again {
   flex: none;
@@ -1561,21 +1531,10 @@ section {
   #title .top {
     width: max(400px, 30vw);
   }
-  #title .top p {
-    font-size: max(14px, 1.08vw);
-  }
 }
 @media (min-width: 700px) and (orientation: portrait) {
   #title .top {
     width: 66vw;
-  }
-  #title .top p {
-    font-size: 2.3vw;
-  }
-}
-@media (max-width: 380px) and (max-height: 700px) {
-  #title .top p {
-    font-size: 13.5px;
   }
 }
 @media (max-height: 520px) {
@@ -1588,11 +1547,6 @@ section {
   }
   #title .top {
     width: 236px;
-  }
-  #title .top p {
-    font-size: 12.5px;
-    line-height: 1.3;
-    right: -24%;
   }
   #title .go {
     width: auto;
@@ -3047,6 +3001,63 @@ h4 {
 }
 .seg button:focus-visible {
   outline-offset: -3px;
+}
+/* how loud: a gilded groove, filled as far as it is turned up, and a lozenge to hold */
+.levels {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2.2em;
+  align-items: center;
+  gap: 0 14px;
+  margin: 8px 4px 0;
+  font-size: 15px;
+}
+.levels.off {
+  opacity: 0.5;
+}
+.levels output {
+  text-align: right;
+  color: #ffd87e;
+}
+.levels input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.levels input::-webkit-slider-runnable-track {
+  height: 6px;
+  border: 1px solid #a4702f;
+  background: linear-gradient(90deg, #e2ab55 var(--v), #0e0c12 var(--v));
+}
+.levels input::-moz-range-track {
+  height: 4px;
+  border: 1px solid #a4702f;
+  background: linear-gradient(90deg, #e2ab55 var(--v), #0e0c12 var(--v));
+}
+.levels input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 2px solid #ffe2a0;
+  background: linear-gradient(135deg, #5a5360, #211f29);
+  transform: rotate(45deg) scale(0.85);
+}
+.levels input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffe2a0;
+  border-radius: 0;
+  background: linear-gradient(135deg, #5a5360, #211f29);
+  transform: rotate(45deg) scale(0.85);
+}
+.levels input:focus-visible {
+  outline: 2px solid #ffe2a0;
+  outline-offset: -6px;
 }
 .menu dl {
   display: grid;
