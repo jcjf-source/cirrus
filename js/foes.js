@@ -5,19 +5,19 @@ import { BOSSES } from './bosses.js';
 import { hartModel } from './hart.js';
 import { stillModel, KINDS } from './horde.js';
 import { HOSTS, hostLook, hostModel } from './host.js';
-import { filigree, mended } from './filigree.js';
+import { crazed, filigree, mended } from './filigree.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   _p = V();
 
 // engraved metal, for those with any on them
-const LOOKS = { wisp: { trim: 0xd09a48, vein: 0, hone: 0.42 }, hart: { trim: 0xc0923e, vein: 0xc87c20, hone: 0.42 } };
+const LOOKS = { wisp: { trim: 0xd09a48, vein: 0, hone: 0.42 }, hart: { trim: 0xc0923e, vein: 0xc87c20, hone: 0.42, mended: 1 }, aurelienne: { trim: 0xc8923a, vein: 0xe08a20, hone: 0.42, mended: 1 } };
 // a boss is 'boss:' and its name in bosses.js
 export function foeModel(kind) {
   const who = kind.startsWith('boss') ? kind.slice(5) || 'aurelienne' : null;
   const tall = HOSTS.includes(kind),
-    look = tall ? hostLook(kind) : LOOKS[kind],
-    mat = look ? charMat(0xffe6c0, 0.22, { cut: kind === 'hart' ? mended() : filigree(), ...look }) : charMat(0xffd9a0, 0.3),
+    look = tall ? hostLook(kind) : LOOKS[who ?? kind],
+    mat = look ? charMat(0xffe6c0, 0.22, { cut: look.mended ? mended() : look.crazed ? crazed() : filigree(), ...look }) : charMat(0xffd9a0, 0.3),
     glow = glowMat(),
     root = new T.Group(),
     body = new T.Group();
@@ -108,7 +108,7 @@ export function shatterGeo(kind) {
     sum[i + 1] = sum[i] + v.cross(q).length();
   }
   // seeds: spread over the surface by area, each the loneliest of a few tries, so pieces come out even and chunky
-  const n = { wisp: 9, boss: 60, hart: 28, sentinel: 32, solarius: 34, weaver: 24, choir: 18, candle: 28, hound: 9, pilgrim: 8, fledge: 7 }[kind.split(':')[0]] || 20,
+  const n = { wisp: 9, boss: 60, hart: 28, sentinel: 32, solarius: 34, seraph: 30, bellbearer: 40, weaver: 24, choir: 18, candle: 28, hound: 9, pilgrim: 8, fledge: 7 }[kind.split(':')[0]] || 20,
     S = [],
     far = (i, s) => (cen[s * 3] - cen[i * 3]) ** 2 + (cen[s * 3 + 1] - cen[i * 3 + 1]) ** 2 + (cen[s * 3 + 2] - cen[i * 3 + 2]) ** 2;
   while (S.length < n) {

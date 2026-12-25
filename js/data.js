@@ -109,6 +109,8 @@ export const FOES = {
   weaver: { name: 'Halo Weaver', hp: 74, dmg: 14, spd: 2.7, r: 0.55, xp: 17, light: 1, drop: 0.45 },
   sentinel: { name: 'Weeping Sentinel', hp: 185, dmg: 35, spd: 2.3, r: 0.9, xp: 28, drop: 0.65 },
   solarius: { name: 'Solarius Champion', hp: 330, dmg: 33, spd: 3, r: 0.9, xp: 60, drop: 1 },
+  seraph: { name: 'Stained Seraph', hp: 170, dmg: 21, spd: 3.4, r: 0.7, xp: 34, light: 1, drop: 0.7 },
+  bellbearer: { name: 'Bellbearer', hp: 390, dmg: 37, spd: 2, r: 1.05, xp: 64, drop: 1 },
   boss: { name: 'Aurelienne, the Kindly Light', hp: 8200, dmg: 44, spd: 3.4, r: 1.5, xp: 260, drop: 1 },
 };
 // the small ones that come in hundreds (tide.js). wind: seconds of warning, reach: how far a blow carries
