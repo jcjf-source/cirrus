@@ -42,6 +42,64 @@ const RUNS = [
   [100, 'lights out'],
   [200, 'total eclipse'],
 ];
+// the first hour's lessons, in order of urgency: spoken when they matter, and gone for good once you have done the thing.
+// first: only on the first island. on: what to light up. say: [with thumbs, with keys]
+const calm = (g) => !g.fighting() && g.rt - (g.ui.busyT || 0) > 1;
+const LESSONS = [
+  {
+    id: 'flask',
+    on: '.t-flask',
+    when: (g) => g.p.hp < g.st.life * 0.5 && g.p.flasks > 0,
+    done: (g) => g.p.drink > 0,
+    say: ['You are bleeding. Drink Duskwater', 'You are bleeding. Press V to drink Duskwater'],
+  },
+  { id: 'move', first: 1, when: () => true, done: (g) => Math.hypot(g.p.x, g.p.z - 2.6) > 2.5, say: ['Drag anywhere to walk', 'W A S D to walk'] },
+  {
+    id: 'swing',
+    first: 1,
+    on: '.t-attack',
+    when: () => true,
+    done: (g) => g.p.act?.id === 'attack',
+    say: ['Hold the sword to swing. It finds its own way', 'Hold the left mouse button to swing'],
+  },
+  {
+    id: 'dodge',
+    first: 1,
+    on: '.t-dodge',
+    when: (g) => g.fighting() && (g.p.hp < g.st.life * 0.9 || g.s.kills > 9),
+    done: (g) => g.p.act?.id === 'dodge',
+    say: ['Coral red means move. This rolls you clear', 'Coral red means move. Space rolls you clear'],
+  },
+  {
+    id: 'skill',
+    first: 1,
+    on: '.t-fissure',
+    when: (g) => g.s.kills > 4 && g.p.um >= 25 && g.fighting(),
+    done: (g) => !!D.SKILLS[g.p.act?.id],
+    say: ['Swings gather Umbra, the violet ring. Skills spend it', 'Swings gather Umbra. Skills spend it: Q, or hold E'],
+  },
+  {
+    id: 'gear',
+    on: '[data-open=gear]',
+    when: (g) => calm(g) && g.s.bag.some((b) => b.fresh && g.better(b)),
+    done: () => false,
+    say: ['There is something better in your bag', 'There is something better in your bag. Press I'],
+  },
+  {
+    id: 'star',
+    on: '#lvl',
+    when: (g) => calm(g) && g.s.pts > 0,
+    done: (g) => Object.keys(g.s.talents).length > 1,
+    say: ['You have a star to spend. Tap your level', 'You have a star to spend. Press T'],
+  },
+  {
+    id: 'shape',
+    on: '[data-open=arts]',
+    when: (g) => calm(g) && g.s.lvl > 2,
+    done: (g) => Object.values(g.s.mods).some(Boolean),
+    say: ['Each skill can be shaped one of three ways, for free', 'Each skill can be shaped one of three ways, for free. Press K'],
+  },
+];
 const SIFT = ['Nothing', 'Common', 'Enchanted', 'Rare'];
 const bossTitle = (id) => BOSSES[id]?.title || '';
 const bossName = (id) => (BOSSES[id]?.name || 'Somebody bright').replace(', ' + bossTitle(id), '');
@@ -594,13 +652,41 @@ export class UI {
       });
     }
     this.tide(g.tide, E, slide);
+    this.lesson();
     if ((this.buffT = (this.buffT || 0) + 1) % 8 === 0) this.buffs();
     this.set('_s', !!g.atShip, (v) => {
       $('#sail').hidden = !v;
     });
     this.streak(s.kills);
   }
-  // a quiet tally that only appears once the bodies are falling quickly
+  lesson() {
+    const g = this.g,
+      s = g.s,
+      now = g.rt || 0,
+      dt = Math.min(0.1, now - (this.lessT ?? now));
+    this.lessT = now;
+    if (g.fighting()) this.busyT = now;
+    let L = null;
+    if (s.clears < 2 && g.mode === 'play' && !g.cine && !g.paused && !g.p.dead && g.p.act?.id !== 'arrive')
+      for (const q of LESSONS) {
+        if (s.tips['l_' + q.id] || (q.first && !s.first)) continue;
+        if (q.done(g)) s.tips['l_' + q.id] = 1;
+        else if (!L && q.when(g)) L = q;
+      }
+    if (L) {
+      // said once and ignored is an answer too; only the first two insist
+      this.told ??= {};
+      this.told[L.id] = (this.told[L.id] || 0) + dt;
+      if (L.id !== 'move' && L.id !== 'swing' && this.told[L.id] > 14) s.tips['l_' + L.id] = 1;
+    }
+    this.set('_ls', L, () => {
+      for (const n of $$('.look')) n.classList.remove('look');
+      $('#hint').classList.toggle('show', !!L);
+      if (!L) return;
+      $('#hint span').textContent = L.say[this.i.touch ? 0 : 1];
+      if (L.on) $(L.on).classList.add('look');
+    });
+  }
   // the swarm: how many are still coming
   tide(t, E, slide) {
     const on = !!t && t.left > 0 && !this.g.boss;
@@ -612,10 +698,9 @@ export class UI {
         n.hidden = false;
         this.tenth = 10;
       } else if (t && !this.g.boss) {
-        E.tideN.textContent = '0';
-        n.lastElementChild.textContent = 'The tide is out';
-        n.className = 'show won';
-        this.tideT = setTimeout(() => (n.hidden = true), 2200);
+        // nothing left to count; the banner says the rest
+        n.className = '';
+        this.tideT = setTimeout(() => (n.hidden = true), 400);
       } else n.hidden = true;
       document.body.classList.toggle('tide', v);
     });
@@ -849,14 +934,24 @@ export class UI {
     for (const l of this.g.loot) if (!l.it.coin && l.down && !l.sift && (l.it.rarity > 1 || !busy)) list.push(l);
     if (!list.length) return;
     list.sort((a, b) => b.it.rarity - a.it.rarity || a.x - b.x);
+    const p = this.g.p,
+      side = H <= 520,
+      thumbs = this.i.touch,
+      told = document.body.classList,
+      top = W > 1000 && !side ? 90 : told.contains('boss') || told.contains('tide') ? (side ? 80 : 160) : 76;
     for (const l of list) {
       this.at(l.x, 1, l.z);
       const x = this.px;
       let y = this.py;
-      if (x < 0 || x > W || y < 0 || y > H) continue;
-      this.inked = true;
-      const w = this.tags.get(l.it)?.w || 90;
+      if (x < 0 || x > W || y < top || y > H || (thumbs && x > W - 262 && y > H - 252)) continue;
+      const w = this.tags.get(l.it)?.w || 90,
+        plain = l.it.rarity < 2 && !l.it.set;
+      // after a tide the lawn is covered: plain things speak only when you are near, and never all at once
+      if (used.length > 7 || (plain && (used.length > 4 || Math.hypot(l.x - p.x, l.z - p.z) > 7))) continue;
+      if (this.run >= 5 && x + w / 2 > W - 110 && y < top + 80) continue;
       for (let k = 0; k < 6 && used.some((u) => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - y) < 20); k++) y -= 21;
+      if (y < top) continue;
+      this.inked = true;
       used.push([x, y, w]);
       this.tag(l.it, l.it.name, D.colorOf(l.it), x, y, l.it.rarity);
     }
@@ -871,6 +966,7 @@ export class UI {
   open(tab) {
     const g = this.g;
     if (g.mode !== 'play') return;
+    if (tab === 'gear' || tab === 'arts') g.s.tips[tab === 'gear' ? 'l_gear' : 'l_shape'] = 1;
     audioStart();
     sfx('ui');
     this.drop();
@@ -981,7 +1077,7 @@ export class UI {
       `<div class="scroll wear"><div class="doll"><div id="shot"></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
       `<div class="scroll hold"><div class="cap"><span>Bag <b>${s.bag.length}</b> / 30</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div><div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${bag.length ? '' : '<p class="note">Nothing in the bag. The islands are full of people with better things than you.</p>'}` +
-      `<div class="sift"><h4 id="sfl">Turn into shards on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Anything better than what you wear is kept. So are sets and mythics.</p></div></div>` +
+      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Anything better than what you wear is kept. So are sets and mythics.</p></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
@@ -1477,8 +1573,10 @@ export class UI {
         ? [
             ['Move', 'Drag anywhere on the open screen'],
             ['Attack', 'Hold the big sword. It aims for you'],
+            ['Dodge', 'Roll clear. Just in time is worth more'],
             ['Whirlwind', 'Hold to keep spinning'],
-            ['Umbra', 'Swings fill the ring around your sword. Skills spend it'],
+            ['Duskwater', 'The red flask. Kills refill it'],
+            ['Umbra', 'The ring around the sword. Swings fill it, skills spend it'],
             ['Coral red', 'Always means move'],
           ]
         : [
@@ -1486,7 +1584,8 @@ export class UI {
             ['Mouse', 'Aim. Hold left to attack, right to whirl'],
             ['Q E R F C X', 'Skills'],
             ['Space', 'Dodge'],
-            ['V', 'Drink Duskwater'],
+            ['Umbra', 'Swings gather it. Skills spend it'],
+            ['V', 'Drink Duskwater. Kills refill it'],
             ['I T K', 'Gear, stars, skills'],
             ['Coral red', 'Always means move'],
           ]
@@ -1526,6 +1625,7 @@ export class UI {
       L = g.voyages(),
       go = g.goal(),
       near = L.find((v) => v.story);
+    $('#voyage h2').innerHTML = `Where to next?${g.s.clears < 3 ? '<small>Omens make an island worse, and what falls there better</small>' : ''}`;
     this.drop();
     g.paused = true;
     g.atShip = false;

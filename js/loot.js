@@ -202,7 +202,7 @@ export const Loot = (Base) =>
             if (this.s.bag.length >= BAG) {
               if (!this.fullT || this.time - this.fullT > 4) {
                 this.fullT = this.time;
-                this.ui.toast('Your bag is full');
+                this.ui.toast('Your bag is full. Scrap something', 2600);
               }
             } else {
               l.gone = 1;

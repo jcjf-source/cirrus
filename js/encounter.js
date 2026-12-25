@@ -53,7 +53,8 @@ export const Encounters = (Base) =>
       const land = lay.P.map((p, i) => i).filter((i) => i && !lay.P[i].boss && lay.P[i].kind !== 'vault');
       lay.P.forEach((p, i) => {
         if (p.kind === 'dock') {
-          if (S) for (let k = 0; k < 3; k++) this.spawn('wisp', p.x + rand(-3, 3), p.z - 4.5 + rand(-1, 1), i, 'd');
+          // these three let you find your feet first
+          if (S) for (let k = 0; k < 3; k++) this.spawn('wisp', p.x + rand(-3, 3), p.z - 5 + rand(-0.8, 0.8), i, 'd').sense = 4.2;
           return;
         }
         if (p.boss) {

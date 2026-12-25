@@ -74,7 +74,7 @@ export const TALENTS = {
 
   e1: { name: 'Sip of Dusk', x: 50, y: 41, text: '+3 life on hit', st: { loh: 3 }, to: ['e2', 'e3'] },
   e2: { name: 'Short Days', x: 42, y: 32, text: '10% faster cooldowns', st: { cdr: 0.1 }, to: ['e4'] },
-  e3: { name: 'Fed by Shadow', x: 58, y: 31, big: 1, text: 'Each kill restores 3% of your life', st: { killheal: 0.03 }, to: ['e5'] },
+  e3: { name: 'Fed by Shadow', x: 58, y: 31, big: 1, text: 'Each kill restores 3% of your life. The small ones count for a quarter', st: { killheal: 0.03 }, to: ['e5'] },
   e4: { name: 'Cruel Hour', x: 40, y: 20, text: '+30% critical damage', st: { critd: 0.3 }, to: ['eK', 'e6'] },
   e5: { name: 'Starless', x: 60, y: 20, text: 'Nightfall deals 30% more damage', st: { s_night: 0.3 }, to: ['eK', 'e6'] },
   e6: { name: 'Dark Adapted', x: 50, y: 23, text: '+1.5 Umbra a second', st: { umr: 1.5 }, to: [] },
