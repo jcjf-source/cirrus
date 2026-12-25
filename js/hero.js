@@ -1,41 +1,114 @@
-// The gladiator: inverse-kinematic limbs driven by the sword, and a cloth cape.
-import { T, glowMat, charMat, outlineMat, part, Geo, clamp, lerp, damp, sph, ico, cyl, cone, box, tor } from './gfx.js';
+// The gladiator: one skinned body, inverse-kinematic limbs led by the sword, springs for everything that lags, and a cloth cape.
+import { T, glowMat, charMat, outlineMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
 import { EDGE, swordGeo } from './sword.js';
+import { unpack } from './mesh.js';
+import { BONES, FRAMES, SIZE, TAIL } from './herorig.js';
+import mesh from './mesh/hero.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
-  DOWN = V(0, -1, 0);
+  SCALE = 1.16;
 
-/* ---------- pose: a yaw, p pitch, r roll of blade, tw twist, ln lean, cr crouch, lh left hand on hilt, rc reach ---------- */
-const PK = ['a', 'p', 'r', 'tw', 'ln', 'cr', 'lh', 'rc'];
-const REST = { a: -2.62, p: 0.62, r: 1.3, tw: -0.12, ln: 0.04, cr: 0, lh: 0, rc: 0.24 };
-const RUN = { a: -2.5, p: 0.3, r: 1.2, tw: -0.25, ln: 0.3, cr: 0.06, lh: 0, rc: 0.3 };
-const K = (t, a, p, r, tw, ln, cr, rc = 0.48, lh = 1) => ({ t, a, p, r, tw, ln, cr, rc, lh });
+/* ---------- pose ----------
+   a yaw, p pitch, r roll of blade, tw twist, ln lean, cr crouch, lh left hand on hilt, rc reach,
+   rs how far the sword is carried at px py pz instead of swung, hx hz weight shifted sideways and forwards, sd lean to the side */
+const PK = ['a', 'p', 'r', 'tw', 'ln', 'cr', 'lh', 'rc', 'rs', 'px', 'py', 'pz', 'hx', 'hz', 'sd'];
+const REST = { a: -2.56, p: 0.72, r: 0.32, tw: -0.1, ln: 0.0, cr: 0.02, lh: 0, rc: 0.24, rs: 1, px: -0.25, py: 0.17, pz: 0.33, hx: 0, hz: 0, sd: 0 };
+const RUN = { a: -2.72, p: -0.1, r: 1.2, tw: -0.16, ln: 0.36, cr: 0.05, lh: 0, rc: 0.3, rs: 1, px: -0.42, py: 0.0, pz: -0.08, hx: 0, hz: 0.03, sd: 0 };
+const LOW = { rs: 1, px: -0.36, py: 0.05, pz: 0.12 };
+const K = (t, a, p, r, tw, ln, cr, rc = 0.48, lh = 1, o) => ({ t, a, p, r, tw, ln, cr, rc, lh, rs: 0, px: -0.25, py: 0.17, pz: 0.33, hx: 0, hz: 0, sd: 0, ...o });
 export const CLIPS = {
   // times are fractions of the action
-  swing0: [K(0.28, -2.5, 0.35, 0, -0.7, 0.1, 0.1, 0.42), K(0.52, 1.5, -0.12, 0, 0.6, 0.28, 0.16, 0.56), K(0.72, 2.1, 0.0, 0, 0.8, 0.22, 0.14)],
-  swing1: [K(0.26, 2.5, 0.3, 0, 0.8, 0.1, 0.1, 0.42), K(0.5, -1.5, -0.15, 0, -0.6, 0.28, 0.16, 0.56), K(0.72, -2.1, 0.05, 0, -0.75, 0.2, 0.12)],
-  swing2: [K(0.38, 0, 2.35, 1.57, 0, -0.2, -0.02, 0.5), K(0.55, 0, -0.42, 1.57, 0, 0.6, 0.3, 0.56), K(0.8, 0, -0.45, 1.57, 0, 0.55, 0.3, 0.54)],
-  slam: [K(0.4, -0.2, 2.5, 1.57, -0.1, -0.25, -0.06, 0.5), K(0.54, 0, -0.5, 1.57, 0, 0.7, 0.38, 0.55), K(0.85, 0, -0.52, 1.57, 0, 0.66, 0.36, 0.52)],
+  swing0: [
+    K(0.28, -2.5, 0.35, 0, -0.75, 0.04, 0.12, 0.42, 1, { hz: -0.1, hx: -0.06, sd: -0.1 }),
+    K(0.52, 1.5, -0.12, 0, 0.65, 0.3, 0.18, 0.56, 1, { hz: 0.13, hx: 0.05, sd: 0.12 }),
+    K(0.72, 2.1, 0.0, 0, 0.88, 0.22, 0.15, 0.48, 1, { hz: 0.15, hx: 0.06, sd: 0.08 }),
+  ],
+  swing1: [
+    K(0.26, 2.5, 0.3, 0, 0.85, 0.04, 0.12, 0.42, 1, { hz: -0.08, hx: 0.06, sd: 0.1 }),
+    K(0.5, -1.5, -0.15, 0, -0.65, 0.3, 0.18, 0.56, 1, { hz: 0.13, hx: -0.05, sd: -0.12 }),
+    K(0.72, -2.1, 0.05, 0, -0.82, 0.2, 0.13, 0.48, 1, { hz: 0.15, hx: -0.06, sd: -0.08 }),
+  ],
+  swing2: [
+    K(0.38, 0, 2.35, 1.57, 0, -0.26, -0.03, 0.5, 1, { hz: -0.12 }),
+    K(0.55, 0, -0.42, 1.57, 0, 0.62, 0.32, 0.56, 1, { hz: 0.16 }),
+    K(0.8, 0, -0.45, 1.57, 0, 0.55, 0.32, 0.54, 1, { hz: 0.17 }),
+  ],
+  slam: [
+    K(0.4, -0.2, 2.5, 1.57, -0.16, -0.3, -0.06, 0.5, 1, { hz: -0.13, hx: -0.03 }),
+    K(0.54, 0, -0.5, 1.57, 0, 0.72, 0.4, 0.55, 1, { hz: 0.17 }),
+    K(0.85, 0, -0.52, 1.57, 0, 0.66, 0.38, 0.52, 1, { hz: 0.18 }),
+  ],
   leap: [
     K(0.18, -0.4, 1.2, 1.57, -0.2, 0.1, 0.25, 0.45),
-    K(0.55, -0.1, 2.7, 1.57, 0, -0.35, -0.05, 0.5),
-    K(0.8, 0, -0.5, 1.57, 0, 0.75, 0.42, 0.55),
-    K(1, 0, -0.5, 1.57, 0, 0.7, 0.4, 0.55),
+    K(0.55, -0.1, 2.7, 1.57, 0, -0.4, -0.05, 0.5),
+    K(0.8, 0, -0.5, 1.57, 0, 0.75, 0.42, 0.55, 1, { hz: 0.12 }),
+    K(1, 0, -0.5, 1.57, 0, 0.7, 0.4, 0.55, 1, { hz: 0.12 }),
   ],
   throw: [
-    K(0.3, -2.3, 0.4, 1.2, -0.8, 0, 0.1, 0.3, 0),
-    K(0.5, -2.5, 0.3, 1.2, 0.7, 0.3, 0.15, 0.3, 0),
-    K(0.85, -2.5, 0.4, 1.2, -0.4, -0.1, 0.1, 0.3, 0),
+    K(0.3, -2.3, 0.4, 1.2, -0.85, -0.04, 0.12, 0.3, 0, { ...LOW, hz: -0.1, sd: -0.08 }),
+    K(0.5, -2.5, 0.3, 1.2, 0.75, 0.32, 0.17, 0.3, 0, { ...LOW, hz: 0.15, sd: 0.08 }),
+    K(0.85, -2.5, 0.4, 1.2, -0.4, -0.12, 0.12, 0.3, 0, { ...LOW, hz: -0.06 }),
   ],
   roar: [
-    K(0.25, -0.5, -0.6, 1.5, -0.3, 0.4, 0.3, 0.4),
-    K(0.5, -0.7, 1.45, 1.5, 0.1, -0.28, -0.05, 0.62, 0),
-    K(0.85, -0.7, 1.45, 1.5, 0.1, -0.25, -0.05, 0.62, 0),
+    K(0.25, -0.5, -0.6, 1.5, -0.3, 0.45, 0.32, 0.4),
+    K(0.5, -0.7, 1.45, 1.5, 0.1, -0.34, -0.05, 0.62, 0, { hz: 0.04 }),
+    K(0.85, -0.7, 1.45, 1.5, 0.1, -0.3, -0.05, 0.62, 0, { hz: 0.04 }),
   ],
-  night: [K(0.3, 0, -0.8, 1.57, 0, 0.35, 0.25, 0.35), K(0.55, 0, 1.5, 1.57, 0, -0.2, -0.05, 0.75), K(0.9, 0, 1.5, 1.57, 0, -0.18, -0.05, 0.75)],
-  spin: [K(0.2, -1.45, 0.0, 0, -0.35, 0.18, 0.2, 0.58), K(1, -1.45, 0, 0, -0.35, 0.18, 0.2, 0.58)],
-  roll: [K(0.2, -2.4, 0.1, 1.3, 0, 0.9, 0.45, 0.25, 0), K(0.7, -2.4, 0.1, 1.3, 0, 0.8, 0.45, 0.25, 0), K(1, -2.6, 0.5, 1.3, 0, 0.2, 0.1, 0.24, 0)],
+  night: [K(0.3, 0, -0.8, 1.57, 0, 0.4, 0.28, 0.35), K(0.55, 0, 1.5, 1.57, 0, -0.24, -0.05, 0.75), K(0.9, 0, 1.5, 1.57, 0, -0.2, -0.05, 0.75)],
+  spin: [K(0.2, -1.45, 0.0, 0, -0.35, 0.18, 0.2, 0.58, 1, { sd: -0.12 }), K(1, -1.45, 0, 0, -0.35, 0.18, 0.2, 0.58, 1, { sd: -0.12 })],
+  roll: [
+    K(0.2, -2.4, 0.1, 1.3, 0, 0.9, 0.45, 0.25, 0, LOW),
+    K(0.7, -2.4, 0.1, 1.3, 0, 0.8, 0.45, 0.25, 0, LOW),
+    K(1, -2.6, 0.5, 1.3, 0, 0.2, 0.1, 0.24, 0, LOW),
+  ],
 };
+// which foot leads, and how far: each swing steps through onto the other leg
+const LEAD = { swing1: -1, swing2: 1.7, slam: 1.7, throw: -1.2, night: 0.4 };
+
+/* ---------- small maths, all in place ---------- */
+const spring = (s, target, k, c, dt) => {
+  s.v = (s.v + k * (target - s.x) * dt) / (1 + c * dt + k * dt * dt);
+  s.x += s.v * dt;
+  return s.x;
+};
+const smooth = (a, b, v) => {
+  const t = clamp((v - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const M = new T.Matrix4(),
+  X = V(),
+  Y = V(),
+  Z = V(),
+  D = V(),
+  E = V(),
+  Q = V(),
+  Wr = V(),
+  S = V(),
+  G = V(),
+  G2 = V(),
+  H = V(),
+  U = V(),
+  q1 = new T.Quaternion(),
+  q2 = new T.Quaternion(),
+  POLE_R = V(-0.8, -0.62, -0.35),
+  POLE_L = V(0.8, -0.62, -0.35);
+// a rotation whose Y is y and whose Z is as near z as it can be
+const frame = (q, y, z) => {
+  X.crossVectors(y, z).normalize();
+  Z.crossVectors(X, y);
+  return q.setFromRotationMatrix(M.makeBasis(X, y, Z));
+};
+// two bones from S towards W: leaves the elbow in E, the bend direction in Q, and W where the limb really ends
+function bend(a, b, pole) {
+  D.subVectors(Wr, S);
+  const L = clamp(D.length(), 0.08, a + b - 0.003);
+  D.normalize();
+  const x = (a * a - b * b + L * L) / (2 * L),
+    h = Math.sqrt(Math.max(0, a * a - x * x));
+  Q.copy(pole).addScaledVector(D, -pole.dot(D)).normalize();
+  E.copy(S).addScaledVector(D, x).addScaledVector(Q, h);
+  Wr.copy(S).addScaledVector(D, L);
+}
 
 export class Hero {
   constructor(scene) {
@@ -44,129 +117,77 @@ export class Hero {
     this.root.add(this.body);
     scene.add(this.root);
     const mat = (this.mat = charMat(0xb9a2ff, 0.55)),
-      ol = outlineMat(0x0d0820, 0.02),
-      sil = (this.sil = new T.MeshBasicMaterial({ color: 0x6a45e0, depthFunc: T.GreaterDepth, depthWrite: false })),
-      _ = (sil.onBeforeCompile = (s) => {
-        s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'if(vFP.y<.55) discard;');
+      // the sword has its own material, so nothing switches between skinned and plain shaders; it flashes and glows with the body
+      blade = (this.bladeMat = charMat(0xb9a2ff, 0.55)),
+      silhouette = () => {
+        const m = new T.MeshBasicMaterial({ color: 0x6a45e0, depthFunc: T.GreaterDepth, depthWrite: false, side: T.DoubleSide });
+        m.onBeforeCompile = (s) => {
+          s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'if(vFP.y<.55) discard;');
+        };
+        return m;
+      };
+    Object.assign(blade.userData.u, mat.userData.u);
+    this.sil = silhouette();
+    this.bladeSil = silhouette();
+    this.gems = glowMat(1.5);
+
+    // the skeleton
+    const J = (this.j = {}),
+      list = FRAMES.map((f, i) => {
+        const b = new T.Bone();
+        b.name = Object.keys(BONES)[i];
+        J[b.name] = b;
+        return b;
       }),
-      mk = (g) => this.front(part(g.build(), mat, ol));
-    const skin = [0xe9b79c, 0xffdcc4],
-      iron = [0x1f1840, 0x4b3f86],
-      cloth = [0x3a1840, 0x7a2f66],
-      gold = [0xb98a42, 0xffe0a0],
-      hair = [0xb9b3e6, 0xffffff];
-    // hips and skirt plates
-    const H = new Geo();
-    H.add(cyl(0.17, 0.2, 0.2, 10), 0x2a1f4a, { p: [0, 0, 0] })
-      .add(tor(0.185, 0.035, 16), gold, { p: [0, 0.08, 0], r: [Math.PI / 2, 0, 0] })
-      .add(ico(0.075, 0), 0xb98cff, { p: [0, 0.07, 0.19] });
-    for (let i = 0; i < 7; i++) {
-      const a = -2.4 + i * 0.8;
-      if (i === 3) H.add(box(0.17, 0.52, 0.025), cloth, { p: [0, -0.28, 0.2], r: [-0.1, 0, 0] });
-      else
-        H.add(box(0.18, 0.32, 0.035), iron, { p: [Math.sin(a) * 0.23, -0.17, Math.cos(a) * 0.21], r: [-Math.cos(a) * 0.2, a, Math.sin(a) * 0.25] });
-    }
-    this.hips = new T.Group();
-    this.hips.add(mk(H));
-    this.body.add(this.hips);
-    // chest, bare on the sword side with a harness across it
-    const C = new Geo();
-    C.add(cyl(0.2, 0.155, 0.3, 12), skin, { p: [0, 0.17, 0], s: [1, 1, 0.75] })
-      .add(sph(0.26, 14), skin, { p: [0, 0.42, 0], s: [1, 0.8, 0.68] })
-      .add(sph(0.2, 12), iron, { p: [0.1, 0.42, 0.05], s: [1, 0.98, 0.8] })
-      .add(box(0.1, 0.62, 0.37), 0x3a2450, { p: [0.0, 0.32, 0], r: [0, 0, 0.62] })
-      .add(ico(0.06, 0), gold, { p: [0, 0.36, 0.2] })
-      .add(cyl(0.065, 0.08, 0.14, 8), skin, { p: [0, 0.63, 0] })
-      .add(tor(0.13, 0.045, 14), 0x4a1c48, { p: [0, 0.6, 0], r: [1.45, 0, 0] });
-    // the pauldron: three swept plates
-    for (let i = 0; i < 3; i++)
-      C.add(sph(0.2 - i * 0.02, 10), i ? iron : [0x2c2350, 0x7a66c4], {
-        p: [0.33 + i * 0.05, 0.56 - i * 0.085, 0],
-        s: [1.05, 0.7, 1.1],
-        r: [0, 0, -0.35 - i * 0.2],
-      });
-    C.add(cone(0.07, 0.42, 6), gold, { p: [0.46, 0.75, 0], r: [0, 0, -0.55] })
-      .add(cone(0.05, 0.28, 6), gold, { p: [0.5, 0.62, 0.12], r: [0.5, 0, -0.9] })
-      .add(tor(0.19, 0.02, 14), gold, { p: [0.36, 0.53, 0], r: [1.4, 0.5, 0] });
-    this.torso = new T.Group();
-    this.torso.position.y = 0.08;
-    this.hips.add(this.torso);
-    this.torso.add(mk(C));
-    // head
-    const F = new Geo();
-    F.add(sph(0.145, 14), skin, { p: [0, 0.1, 0.015], s: [0.92, 1.08, 0.98] }).add(cone(0.08, 0.1, 6), skin, {
-      p: [0, -0.025, 0.06],
-      r: [Math.PI, 0, 0],
-    });
-    F.add(sph(0.17, 12), hair, { p: [0, 0.16, -0.035], s: [1, 0.95, 1.02] });
-    for (const [x, y, z, rx, rz, l] of [
-      [-0.08, 0.2, 0.12, 0.5, 0.5, 0.2],
-      [0.03, 0.22, 0.13, 0.6, -0.2, 0.2],
-      [0.11, 0.18, 0.1, 0.4, -0.7, 0.2],
-      [-0.15, 0.08, 0.06, 0.1, 0.15, 0.3],
-      [0.15, 0.08, 0.06, 0.1, -0.15, 0.3],
-      [0, 0.3, -0.02, -0.6, 0, 0.18],
-      [0.09, 0.28, -0.06, -0.8, -0.5, 0.2],
-      [-0.09, 0.28, -0.06, -0.8, 0.5, 0.2],
-    ])
-      F.add(cone(0.05, l, 5), hair, { p: [x, y, z], r: [Math.PI + rx, 0, rz] });
-    F.add(tor(0.155, 0.018, 20), gold, { p: [0, 0.19, 0], r: [1.45, 0, 0] });
-    for (const s of [-1, 1])
-      F.add(cone(0.03, 0.24, 6), [0x2c2350, 0x8d74e6], { p: [s * 0.15, 0.29, 0.02], r: [-0.3, 0, -s * 0.45] }).add(sph(0.022, 6), 0x7a3cff, {
-        p: [s * 0.052, 0.1, 0.15],
-      });
-    this.head = new T.Group();
-    this.head.position.y = 0.7;
-    this.torso.add(this.head);
-    this.head.add(mk(F));
-    // ponytail and cape are short chains that lag behind
-    this.tail = this.chain(
-      this.head,
-      [0, 0.2, -0.16],
-      7,
-      0.125,
-      (i) => new Geo().add(sph(0.082 - i * 0.008, 8), hair, { p: [0, -0.09, 0], s: [1, 1.7, 1] }),
-      mk,
-    );
+      inv = FRAMES.map((f) => new T.Matrix4().makeBasis(V(...f.x), V(...f.y), V(...f.z)).setPosition(...f.o).invert());
+    this.hips = J.hips;
+    this.torso = J.torso;
+    this.head = J.head;
+    this.torso.position.y = SIZE.waist;
+    this.head.position.y = SIZE.neck;
+    this.hips.add(J.torso, J.front, J.back);
+    J.front.position.set(0, -0.02, 0.15);
+    J.back.position.set(0, -0.02, -0.14);
+    this.torso.add(J.head, J.shR, J.uaR, J.laR, J.haR, J.shL, J.uaL, J.laL, J.haL);
+    this.body.add(J.hips, J.thR, J.snR, J.ftR, J.thL, J.snL, J.ftL, J.skR, J.skL);
+    this.tail = [];
+    for (let i = 0; i < TAIL.n; i++) this.tail.push(J['t' + i]);
+    this.root.add(...this.tail);
+    this.rest = { R: frame(new T.Quaternion(), V(...FRAMES[BONES.uaR].y), V(...FRAMES[BONES.uaR].z)), L: frame(new T.Quaternion(), V(...FRAMES[BONES.uaL].y), V(...FRAMES[BONES.uaL].z)) };
+
+    // drawn after the world, with a flat silhouette wherever something hides it. The plain figure also casts the shadow.
+    const sk = new T.Skeleton(list, inv),
+      body = unpack(mesh.main),
+      line = new T.BufferGeometry(),
+      I = body.index.array,
+      skin = (g, m, order) => {
+        const s = new T.SkinnedMesh(g, m);
+        s.bind(sk, new T.Matrix4());
+        s.frustumCulled = false;
+        s.renderOrder = order;
+        this.body.add(s);
+        return s;
+      };
+    for (const k in body.attributes) line.setAttribute(k, body.attributes[k]);
+    line.setIndex(new T.BufferAttribute(I.subarray(0, mesh.main.line ?? I.length), 1)); // the painted face has no outline
+    const far = skin(unpack(mesh.low), this.sil, 1);
+    far.userData.sil = 1;
+    far.castShadow = true;
+    skin(body, mat, 2);
+    skin(line, outlineMat(0x0d0820, 0.013), 2);
+    skin(unpack(mesh.glow), this.gems, 2);
+
     this.cape = new Cape(scene, charMat(0xb9a2ff, 0.35));
-    this.root.scale.setScalar(1.16);
-    // limbs
-    const limb = (a, b) => {
-      const x = mk(a),
-        y = mk(b);
-      return [x, y];
-    };
-    const arm = (armored) =>
-      limb(
-        new Geo().add(cyl(0.075, 0.06, 0.3, 8), armored ? iron : skin, { p: [0, -0.15, 0] }).add(sph(0.085, 8), armored ? iron : skin),
-        new Geo()
-          .add(cyl(0.058, 0.05, 0.3, 8), skin, { p: [0, -0.14, 0] })
-          .add(cyl(0.078, 0.062, 0.19, 8), armored ? iron : 0x7b2f55, { p: [0, -0.17, 0] })
-          .add(tor(0.072, 0.014, 10), gold, { p: [0, -0.09, 0], r: [1.57, 0, 0] })
-          .add(sph(0.062, 8), armored ? 0x2c2350 : skin, { p: [0, -0.32, 0] }),
-      );
-    const leg = () =>
-      limb(
-        new Geo().add(cyl(0.105, 0.08, 0.46, 9), [0x2a1c44, 0x4b3566], { p: [0, -0.23, 0] }),
-        new Geo()
-          .add(cyl(0.08, 0.06, 0.42, 9), iron, { p: [0, -0.22, 0] })
-          .add(cyl(0.095, 0.072, 0.3, 8), [0x2c2350, 0x7a66c4], { p: [0, -0.19, 0.012] })
-          .add(cone(0.05, 0.16, 5), gold, { p: [0, 0.02, 0.08], r: [0.35, 0, 0] })
-          .add(box(0.13, 0.1, 0.27), 0x1f1840, { p: [0, -0.46, 0.06] })
-          .add(cone(0.065, 0.12, 5), 0x4b3f86, { p: [0, -0.46, 0.23], r: [1.57, 0, 0] }),
-      );
-    this.armR = arm(false);
-    this.armL = arm(true);
-    this.legR = leg();
-    this.legL = leg();
-    this.torso.add(...this.armR, ...this.armL);
-    this.body.add(...this.legR, ...this.legL);
+    this.hair = new Tail();
+    this.root.scale.setScalar(SCALE);
     this.sword = new T.Group();
     this.torso.add(this.sword);
     this.setSword(0, 0);
     this.pose = { ...REST };
-    this.from = null;
+    this.from = { ...REST };
     this.clip = null;
+    this.ct = 0;
+    this.cd = 1;
     this.ph = 0;
     this.face = 0;
     this.spin = 0;
@@ -175,166 +196,397 @@ export class Hero {
     this.b = V();
     this.t = V();
     this.wide = 0;
-    this.eyes = null;
-    this.ghost = 0;
-  }
-  front(m) {
-    // drawn after the world, with a flat silhouette wherever something hides it
-    m.renderOrder = 2;
-    m.children.forEach((c) => {
-      c.renderOrder = 2;
-    });
-    const s = new T.Mesh(m.geometry, this.sil);
-    s.userData.sil = 1;
-    s.renderOrder = 1;
-    m.add(s);
-    return m;
-  }
-  chain(parent, p, n, len, f, mk) {
-    const out = [];
-    let cur = parent;
-    for (let i = 0; i < n; i++) {
-      const g = new T.Group();
-      g.position.set(...(i ? [0, -len, 0] : p));
-      g.add(mk(f(i)));
-      cur.add(g);
-      out.push(g);
-      cur = g;
-    }
-    return out;
+    this.st = 1;
+    this.sv = 0;
+    this.go = 0;
+    this.lastFace = 0;
+    this.lastA = REST.a;
+    this.px = this.pz = 0;
+    const s = (x = 0) => ({ x, v: 0 });
+    this.s = { yaw: s(), lean: s(), roll: s(), hip: s(SIZE.hip), hx: s(), hz: s(), head: s(), nod: s(), push: s(), side: s(), front: s(), back: s(), paul: s(), drag: s() };
   }
   setSword(base, rarity) {
     const g = swordGeo(base, rarity);
     this.sword.clear();
-    this.sword.add(this.front(part(g.s, this.mat, null)));
-    const e = new T.Mesh(g.g, glowMat());
-    e.renderOrder = 2;
-    this.sword.add(e);
+    const b = new T.Mesh(g.s, this.bladeMat),
+      e = new T.Mesh(g.g, (this.edgeMat ??= glowMat())),
+      far = new T.Mesh(g.o, this.bladeSil);
+    b.castShadow = true;
+    b.renderOrder = e.renderOrder = 2;
+    far.renderOrder = 1;
+    far.userData.sil = 1;
+    b.add(far);
+    this.sword.add(b, e);
     this.edge = EDGE[rarity];
   }
   play(name, dur) {
-    this.clip = CLIPS[name];
+    const c = (this.clip = CLIPS[name]),
+      F = this.from;
     this.cname = name;
     this.ct = 0;
     this.cd = dur;
-    this.from = { ...this.pose, t: 0 };
+    Object.assign(F, this.pose);
+    F.t = 0;
+    // wind up by the shorter way round
+    F.a = c[0].a + angDiff(c[0].a, F.a);
   }
   stop() {
     this.clip = null;
   }
-  static aim(A, B, a, b, S, H, pole) {
-    // two-bone reach from S to H
-    const d = H.clone().sub(S),
-      L = clamp(d.length(), 0.05, a + b - 0.002);
-    d.normalize();
-    const x = (a * a - b * b + L * L) / (2 * L),
-      h = Math.sqrt(Math.max(0, a * a - x * x)),
-      q = pole.clone().addScaledVector(d, -pole.dot(d)).normalize(),
-      E = S.clone().addScaledVector(d, x).addScaledVector(q, h),
-      W = S.clone().addScaledVector(d, L);
-    A.position.copy(S);
-    A.quaternion.setFromUnitVectors(DOWN, E.clone().sub(S).normalize());
-    B.position.copy(E);
-    B.quaternion.setFromUnitVectors(DOWN, W.sub(E).normalize());
+  // A blow lands: rock back along (dirX, dirZ), the world direction the blow travels. power 1 is an ordinary hit, 2 a heavy one.
+  // Purely visual, works on top of any action, never changes a clip's timing.
+  flinch(dirX = 0, dirZ = 0, power = 1) {
+    const l = Math.hypot(dirX, dirZ) || 1,
+      f = this.face + this.spin,
+      c = Math.cos(f),
+      n = Math.sin(f),
+      x = (dirX * c - dirZ * n) / l,
+      z = (dirX * n + dirZ * c) / l,
+      s = this.s,
+      k = Math.min(power, 2.5);
+    s.push.v += z * 6.5 * k;
+    s.side.v -= x * 6.5 * k;
+    s.nod.v += (Math.abs(z) > 0.2 ? z : 0.5) * 7 * k;
+    s.hx.v += x * 1.1 * k;
+    s.hz.v += z * 1.1 * k;
+    s.hip.v -= 1.1 * k;
+  }
+  // the clip at f, for one channel
+  key(k, f) {
+    let A = this.from,
+      B = this.clip[this.clip.length - 1];
+    for (const c of this.clip) {
+      if (f <= c.t) {
+        B = c;
+        break;
+      }
+      A = c;
+    }
+    const u = B.t > A.t ? clamp((f - A.t) / (B.t - A.t), 0, 1) : 1,
+      e = A === this.from ? 1 - (1 - u) ** 2.4 : B === this.clip[1] && this.clip.length > 2 ? u * u * u * 0.6 + u * u * 0.4 : 1 - (1 - u) ** 3;
+    return lerp(A[k], B[k], e);
+  }
+  arm(n, grip, free, on, pole) {
+    // reach for the hilt (grip, along Y) with weight `on`, or hang loose at `free`
+    const J = this.j,
+      side = n === 'R' ? SIZE.shR : SIZE.shL,
+      q0 = this.rest[n];
+    H.lerpVectors(free, grip, on);
+    S.set(...side);
+    // the collarbone gives a little towards the reach
+    U.subVectors(H, S);
+    S.addScaledVector(U, 0.09);
+    S.y += 0.05 * smooth(-0.25, 0.45, U.y) + this.breath * 0.6;
+    Wr.copy(H);
+    bend(SIZE.arm, SIZE.fore + SIZE.palm * 0.6, pole);
+    // the fist turns around the hilt until the wrist is straight
+    U.subVectors(H, E).normalize();
+    G2.copy(U)
+      .addScaledVector(Y, -U.dot(Y) * on)
+      .normalize();
+    Wr.copy(H).addScaledVector(G2, -SIZE.palm);
+    bend(SIZE.arm, SIZE.fore, pole);
+    U.subVectors(S, E).normalize();
+    frame(J['ua' + n].quaternion, U, Q.negate());
+    J['ua' + n].position.copy(S);
+    J['sh' + n].position.copy(S);
+    J['sh' + n].quaternion.copy(q0).slerp(J['ua' + n].quaternion, 0.42);
+    U.subVectors(E, Wr).normalize();
+    frame(J['la' + n].quaternion, U, Q);
+    J['la' + n].position.copy(E);
+    // hand: thumb to the blade when it grips, thumb to the elbow's fold when it hangs
+    const h = J['ha' + n];
+    U.negate(); // along the forearm
+    D.copy(Q).addScaledVector(U, -Q.dot(U)).normalize();
+    frame(q1, D, U);
+    if (on > 0) {
+      frame(q2, Y, G2);
+      q1.slerp(q2, on);
+    }
+    h.quaternion.copy(q1);
+    h.position.copy(Wr).addScaledVector(U.set(0, 0, 1).applyQuaternion(q1), SIZE.palm);
+  }
+  leg(n, s, foot, pitch, turn) {
+    const J = this.j;
+    S.set(s * SIZE.hipX, -0.05, 0)
+      .applyQuaternion(this.hips.quaternion)
+      .add(this.hips.position);
+    Wr.copy(foot);
+    G2.set(s * 0.14 + turn, 0, 1);
+    bend(SIZE.thigh, SIZE.shin, G2);
+    const th = J['th' + n];
+    U.subVectors(S, E).normalize();
+    th.position.copy(S);
+    frame(th.quaternion, U, Q);
+    const phi = Math.atan2(E.z - S.z, S.y - E.y);
+    J['sk' + n].position.copy(S);
+    J['sk' + n].quaternion.copy(this.hips.quaternion).slerp(th.quaternion, 0.72);
+    U.subVectors(E, Wr).normalize();
+    J['sn' + n].position.copy(E);
+    frame(J['sn' + n].quaternion, U, Q);
+    J['ft' + n].position.copy(Wr);
+    J['ft' + n].rotation.set(pitch, s * 0.16 + turn, 0, 'YXZ');
+    return phi;
   }
   update(dt, t, spd, run) {
     // spd 0..1; run = local move direction {x,z}
-    const P = this.pose;
-    let tgt;
+    const P = this.pose,
+      s = this.s,
+      f = this.clip ? clamp((this.ct + dt) / this.cd, 0, 1) : 0;
+    let ahead;
     if (this.clip) {
       this.ct += dt;
-      const f = clamp(this.ct / this.cd, 0, 1);
-      let A = this.from,
-        B = this.clip[this.clip.length - 1];
-      for (const k of this.clip) {
-        if (f <= k.t) {
-          B = k;
-          break;
-        }
-        A = k;
-      }
-      const u = B.t > A.t ? clamp((f - A.t) / (B.t - A.t), 0, 1) : 1,
-        e = A === this.from ? 1 - (1 - u) ** 2.4 : B === this.clip[1] && this.clip.length > 2 ? u * u * u * 0.6 + u * u * 0.4 : 1 - (1 - u) ** 3;
-      for (const k of PK) P[k] = lerp(A[k], B[k], e);
+      for (const k of PK) P[k] = this.key(k, f);
+      ahead = this.key('tw', Math.min(1, f + 0.09)); // the hips lead
       if (this.ct > this.cd) this.clip = null;
-    } else
-      for (const k of PK) {
-        tgt = lerp(REST[k], RUN[k], spd);
-        P[k] = damp(P[k], tgt, 9, dt);
-      }
-    this.root.rotation.y = this.face + this.spin;
-    this.ph += dt * (6 + spd * 7.2) * (spd > 0.05 ? 1 : 0.0);
-    const idle = 1 - spd,
-      br = Math.sin(t * 2.1) * 0.012 * idle,
-      act = this.clip ? 1 : 0;
-    this.wide = damp(this.wide, act, 12, dt);
-    const hy = 0.98 - P.cr - spd * 0.04 + Math.abs(Math.sin(this.ph)) * 0.07 * spd + br - this.wide * 0.05;
-    this.hips.position.y = hy;
-    this.body.position.y = this.lift;
-    this.body.rotation.x = this.tumble;
-    this.body.position.y += 0.62 - 0.62 * Math.cos(this.tumble);
-    this.body.position.z = -0.62 * Math.sin(this.tumble);
-    this.hips.rotation.y = Math.sin(this.ph) * 0.16 * spd + P.tw * 0.3;
-    this.torso.rotation.set(P.ln, P.tw * 0.7 - Math.sin(this.ph) * 0.22 * spd, 0, 'YXZ');
-    this.head.rotation.set(-P.ln * 0.6, -P.tw * 0.75, 0);
-    // blade frame
-    const ca = Math.cos(P.a),
-      sa = Math.sin(P.a),
-      cp = Math.cos(P.p),
-      sp = Math.sin(P.p),
-      Y = V(sa * cp, sp, ca * cp),
-      ty = V(ca, 0, -sa),
-      tp = V(-sa * sp, cp, -ca * sp),
-      X = ty.multiplyScalar(Math.cos(P.r)).addScaledVector(tp, Math.sin(P.r)).normalize(),
-      Z = X.clone().cross(Y),
-      m = new T.Matrix4().makeBasis(X, Y, Z);
-    this.sword.quaternion.setFromRotationMatrix(m);
-    const rest = (clamp(-P.a - 2, 0, 0.7) / 0.7) * (P.lh < 0.5 ? 1 : 0.4);
-    this.sword.position.set(sa * P.rc * cp - rest * 0.2, 0.36 + sp * P.rc * 0.8 - rest * 0.24, ca * P.rc * cp + 0.1 + rest * 0.4);
-    const hR = this.sword.position.clone().addScaledVector(Y, -0.12),
-      hL2 = this.sword.position.clone().addScaledVector(Y, -0.5),
-      sw = Math.sin(this.ph) * 0.38 * spd,
-      hL = V(0.36, 0.08 + Math.abs(sw) * 0.25, 0.1 + sw).lerp(hL2, P.lh);
-    Hero.aim(...this.armR, 0.3, 0.33, V(-0.27, 0.5, 0), hR, V(-0.8, -0.6, -0.4));
-    Hero.aim(...this.armL, 0.3, 0.33, V(0.29, 0.5, 0), hL, V(0.8, -0.6, -0.4));
-    // feet: each swing steps through onto the other leg
-    const lead = !this.clip ? 1 : ({ swing1: -1, swing2: 1.7, slam: 1.7, throw: -1.2, night: 0.4 }[this.cname] ?? 1);
-    this.st = this.st ?? 1;
-    const was = this.st;
-    this.st = damp(this.st, lead, 15, dt);
-    this.sv = damp(this.sv || 0, dt > 1e-4 ? Math.min(1, Math.abs(this.st - was) / dt / 12) : 0, 25, dt);
-    const rx = run?.x || 0,
-      rz = run?.z ?? 1;
-    for (const [L, s] of [
-      [this.legL, 1],
-      [this.legR, -1],
-    ]) {
-      const ph = this.ph + (s > 0 ? 0 : Math.PI),
-        st = Math.sin(ph) * 0.5 * spd,
-        up = Math.max(0, Math.cos(ph)) * 0.3 * spd,
-        w = 0.12 + this.wide * 0.1 * (1 - spd * 0.5),
-        air = clamp(this.lift, 0, 1);
-      const foot = V(s * w + rx * st, 0.5 - 0.0 + up + 0.0, rz * st + s * (0.07 + this.wide * 0.2) * this.st * (1 - spd));
-      foot.y = 0.06 + up + (s * lead > 0 ? this.sv * 0.2 : 0) + air * 0.25 * (s > 0 ? 1.5 : 0.4);
-      Hero.aim(...L, 0.46, 0.47, V(s * 0.1, hy - 0.05, 0), foot, V(s * 0.15, 0, 1));
+    } else {
+      const want = lerp(REST.a, RUN.a, spd);
+      P.a = want + angDiff(want, P.a);
+      for (const k of PK) P[k] = damp(P[k], lerp(REST[k], RUN[k], spd), k === 'cr' || k === 'ln' ? 12 : 9, dt);
+      // bring the blade home over the top rather than through his own knees
+      if (Math.abs(P.a - want) > 0.8) P.p = damp(P.p, 1.25, 9, dt);
+      ahead = P.tw;
     }
+    const act = this.clip ? 1 : 0,
+      idle = (1 - spd) * (1 - this.wide);
+    this.wide = damp(this.wide, act, 12, dt);
+    this.root.rotation.y = this.face + this.spin;
 
-    this.tail.forEach((g, i) => {
-      g.rotation.x = damp(g.rotation.x, i ? spd * 0.12 + Math.sin(t * 6 - i) * 0.06 * (1 + spd) : 0.35 + spd * 0.9 - P.ln * 0.4, 8, dt);
-      g.rotation.z = Math.sin(t * 3.2 - i * 0.8) * 0.08;
-    });
+    // the gait is timed by the ground really covered, so planted feet stay planted
+    const X0 = this.root.position.x - this.px,
+      Z0 = this.root.position.z - this.pz,
+      v = dt > 1e-4 ? Math.min(9, Math.hypot(X0, Z0) / dt / SCALE) : this.go;
+    this.px = this.root.position.x;
+    this.pz = this.root.position.z;
+    this.go = damp(this.go, v, 12, dt);
+    const rate = (6 + spd * 6.6 + Math.max(0, this.go - 5.3) * 0.9) * (spd > 0.05 ? 1 : 0);
+    this.ph = (this.ph + dt * rate) % TAU;
+    const c = this.ph / TAU,
+      STANCE = 0.36,
+      half = clamp((this.go * STANCE * (TAU / Math.max(rate, 5))) / 2, 0.1, 0.6),
+      beat = Math.cos(TAU * (c - 0.18)), // +1 as he stands on the left foot
+      two = Math.cos(TAU * 2 * (c - 0.18)),
+      swing = Math.cos(TAU * c); // +1 with the left foot forward
+    const slow = Math.sin(t * 0.62),
+      br = Math.sin(t * 1.9);
+    this.breath = br * 0.012 * (1 - spd * 0.6);
+
+    // turning at a run banks him into the corner
+    const turn = dt > 1e-4 ? clamp(angDiff(this.lastFace, this.face) / dt, -9, 9) : 0,
+      whip = dt > 1e-4 ? clamp((P.a - this.lastA) / dt, -30, 30) : 0;
+    this.lastFace = this.face;
+    this.lastA = P.a;
+    const k = act ? 900 : 190,
+      cc = act ? 44 : 15;
+    // soft weight, stiffer in a swing; the overshoot when he stops running is the settle
+    spring(s.push, 0, 210, 17, dt);
+    spring(s.side, 0, 210, 17, dt);
+    spring(s.nod, 0, 260, 17, dt);
+    spring(s.lean, P.ln, k, cc, dt);
+    spring(s.roll, P.sd - clamp(turn * spd * 0.045, -0.24, 0.24), act ? 300 : 110, act ? 24 : 15, dt);
+    spring(s.yaw, P.tw, act ? 1500 : 200, act ? 58 : 20, dt);
+    spring(s.drag, act ? clamp(whip * 0.012, -0.24, 0.24) : 0, 260, 20, dt); // the sword's weight pulls the shoulders after it
+    spring(s.hx, P.hx + slow * 0.03 * idle + beat * 0.03 * spd, 420, 34, dt);
+    spring(s.hz, P.hz, 420, 34, dt);
+    spring(s.hip, SIZE.hip - P.cr - spd * 0.045 - this.wide * 0.05 + br * 0.006 * idle, act ? 700 : 240, act ? 46 : 19, dt);
+    const hy = clamp(s.hip.x, 0.3, 1.06) - two * 0.04 * spd,
+      hipYaw = ahead * 0.42 - swing * 0.24 * spd + slow * 0.05 * idle;
+    this.hips.position.set(s.hx.x, hy, s.hz.x);
+    this.hips.rotation.set(s.lean.x * 0.22 + s.push.x * 0.3, hipYaw, beat * 0.075 * spd - slow * 0.035 * idle + s.side.x * 0.3, 'YXZ');
+    this.body.position.set(0, this.lift + 0.62 - 0.62 * Math.cos(this.tumble), -0.62 * Math.sin(this.tumble));
+    this.body.rotation.x = this.tumble;
+    const chest = s.yaw.x + s.drag.x + swing * 0.2 * spd;
+    this.torso.rotation.set(
+      s.lean.x * 0.82 + s.push.x + br * 0.014 * idle + two * 0.03 * spd,
+      chest - hipYaw,
+      s.roll.x + s.side.x + slow * 0.05 * idle - beat * 0.05 * spd,
+      'YXZ',
+    );
+    // the head keeps looking where he is going, a moment late
+    const look = idle * (0.3 * smooth(0.35, 0.9, Math.sin(t * 0.41)) - 0.24 * smooth(0.45, 0.95, Math.sin(t * 0.29 + 2)));
+    spring(s.head, -chest * 0.8 + look, 150, 21, dt);
+    this.head.rotation.set(-s.lean.x * 0.72 + s.nod.x - s.push.x * 0.4 - two * 0.02 * spd - br * 0.01 * idle, s.head.x, -(s.roll.x + s.side.x) * 0.6, 'YXZ');
+
+    // blade frame
+    const ya = P.a,
+      pp = P.p + (act ? 0 : two * 0.05 * spd + br * 0.012 * idle - s.push.x * 0.4),
+      ca = Math.cos(ya),
+      sa = Math.sin(ya),
+      cp = Math.cos(pp),
+      sp = Math.sin(pp),
+      cr = Math.cos(P.r),
+      sr = Math.sin(P.r);
+    Y.set(sa * cp, sp, ca * cp);
+    X.set(ca * cr - sa * sp * sr, cp * sr, -sa * cr - ca * sp * sr).normalize();
+    Z.crossVectors(X, Y);
+    this.sword.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z));
+    this.sword.position.set(
+      lerp(sa * P.rc * cp, P.px, P.rs),
+      lerp(0.36 + sp * P.rc * 0.8, P.py + this.breath, P.rs),
+      lerp(ca * P.rc * cp + 0.1, P.pz - swing * 0.07 * spd, P.rs),
+    );
+    this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE_R);
+    // the free hand pumps against the leading leg
+    const pump = -swing * spd;
+    H.set(0.4 - Math.max(0, pump) * 0.16, -0.03 + spd * 0.15 + pump * 0.13 + this.breath, 0.1 + pump * 0.33 - this.wide * 0.1);
+    this.arm('L', G.copy(this.sword.position).addScaledVector(Y, -0.5), G2.copy(H), P.lh, POLE_L);
+
+    // feet
+    const lead = !this.clip ? 1 : (LEAD[this.cname] ?? 1),
+      was = this.st,
+      rx = run?.x || 0,
+      rz = run?.z ?? 1,
+      air = clamp(this.lift, 0, 1);
+    this.st = damp(this.st, lead, 15, dt);
+    this.sv = damp(this.sv, dt > 1e-4 ? Math.min(1, Math.abs(this.st - was) / dt / 12) : 0, 25, dt);
+    let fore = 0,
+      aft = 0;
+    for (let i = 0; i < 2; i++) {
+      const sd = i ? -1 : 1,
+        u = (c + i * 0.5) % 1,
+        front = sd * this.st > 0;
+      let z,
+        y = 0,
+        pitch;
+      if (u < STANCE) {
+        const q = u / STANCE;
+        z = half * (1 - 2 * q);
+        pitch = q < 0.25 ? -0.3 * (1 - q * 4) : 0.75 * smooth(0.55, 1, q);
+        y = 0.13 * Math.max(0, Math.sin(pitch));
+      } else {
+        const q = (u - STANCE) / (1 - STANCE),
+          e = q * q * (3 - 2 * q);
+        z = -half + 2 * half * e + 0.1 * Math.sin(Math.PI * q) * q;
+        y = 0.36 * Math.sin(Math.PI * q ** 0.75) * (1 - q * 0.25) + 0.088 * (1 - q) ** 3;
+        pitch = lerp(0.75 + 0.55 * Math.sin(Math.PI * Math.min(1, q * 1.6)), -0.3, smooth(0.25, 0.95, q));
+      }
+      // how he stands: lead foot forward, rear heel lifting as his weight goes through
+      const w = 0.125 + this.wide * 0.1 * (1 - spd * 0.5),
+        sz = sd * (0.085 + this.wide * 0.2) * this.st,
+        heel = front ? 0 : clamp(s.hz.x * 3.2, 0, 0.55) * this.wide,
+        gait = spd;
+      H.set(
+        lerp(sd * w, sd * 0.075, gait) + rx * z * gait,
+        SIZE.ankle + y * gait + (sd * lead > 0 ? this.sv * 0.2 : 0) + Math.sin(heel) * 0.13 + air * 0.26 * (i ? 0.4 : 1.6),
+        lerp(sz, rz * z, gait),
+      );
+      const phi = this.leg(i ? 'R' : 'L', sd, H, pitch * gait * rz + heel + air * 0.7, 0);
+      fore = Math.max(fore, phi);
+      aft = Math.max(aft, -phi);
+    }
+    // the hanging cloth rides ahead of the thighs
+    const fl = Math.sin(t * 9) * 0.06 * spd;
+    this.j.front.rotation.x = -Math.max(fore * 0.72, spring(s.front, fore * 0.9 - spd * 0.05, 230, 15, dt)) + fl;
+    this.j.back.rotation.x = Math.max(aft * 0.6, spring(s.back, aft * 0.7 + spd * 0.22, 200, 14, dt)) + fl;
+
     this.root.updateMatrixWorld(true);
     this.cape.update(dt, this.torso, this.root, spd * 5);
+    this.hair.update(dt, t, this.head, this.root, this.tail, spd, this.tumble);
     this.b.set(0, 0.45, 0).applyMatrix4(this.sword.matrixWorld);
     this.t.set(0, 2.2, 0).applyMatrix4(this.sword.matrixWorld);
+  }
+}
+
+/* ---------- the ponytail: a rope that swings on its own weight ---------- */
+class Tail {
+  constructor() {
+    const n = TAIL.n + 1;
+    this.p = Array.from({ length: n }, () => V());
+    this.o = Array.from({ length: n }, () => V());
+    this.a = V();
+    this.acc = 0;
+  }
+  update(dt, t, head, root, bones, spd, tumble) {
+    const { p, o, a } = this,
+      len = TAIL.len * SCALE,
+      f = root.rotation.y,
+      bx = -Math.sin(f),
+      bz = -Math.cos(f);
+    a.set(...TAIL.at).applyMatrix4(head.matrixWorld);
+    if (!this.on || a.distanceTo(p[0]) > 1.6) {
+      this.on = true;
+      p.forEach((q, i) => {
+        q.set(a.x + bx * 0.03 * i, a.y - i * len, a.z + bz * 0.03 * i);
+        o[i].copy(q);
+      });
+    }
+    this.acc = Math.min(0.05, this.acc + dt);
+    const h = 1 / 90;
+    while (this.acc >= h) {
+      this.acc -= h;
+      for (let i = 1; i < p.length; i++) {
+        const q = p[i],
+          e = o[i],
+          w = Math.sin(t * 5.3 - i * 0.9) * (0.6 + spd * 3),
+          vx = (q.x - e.x) * 0.955,
+          vy = (q.y - e.y) * 0.955,
+          vz = (q.z - e.z) * 0.955;
+        e.copy(q);
+        q.x += vx + (bx * (1.2 + spd * 13) - bz * w) * h * h;
+        q.y += vy + (-14 + spd * 5 * Math.sin(t * 11 - i)) * h * h;
+        q.z += vz + (bz * (1.2 + spd * 13) + bx * w) * h * h;
+      }
+      for (let k = 0; k < 4; k++) {
+        p[0].copy(a);
+        for (let i = 1; i < p.length; i++) {
+          const q = p[i],
+            r = p[i - 1];
+          let dx = q.x - r.x,
+            dy = q.y - r.y,
+            dz = q.z - r.z;
+          const d = Math.hypot(dx, dy, dz) || 1e-4,
+            e = (d - len) / d,
+            m = i === 1 ? 1 : 0.6;
+          q.x -= dx * e * m;
+          q.y -= dy * e * m;
+          q.z -= dz * e * m;
+          if (i > 1) {
+            r.x += dx * e * (1 - m);
+            r.y += dy * e * (1 - m);
+            r.z += dz * e * (1 - m);
+          }
+          // stay off his back
+          if (Math.abs(tumble) < 0.1) {
+            const b = (q.x - a.x) * bx + (q.z - a.z) * bz - (i === 1 ? 0.03 : 0.045);
+            if (b < 0) {
+              q.x -= bx * b;
+              q.z -= bz * b;
+            }
+          }
+        }
+      }
+    }
+    // hand the rope to the bones, in the root's space
+    const c = Math.cos(f),
+      n = Math.sin(f),
+      R = root.position;
+    p[0].copy(a);
+    for (let i = 0; i < bones.length; i++) {
+      const q = p[i],
+        r = p[i + 1],
+        g = bones[i],
+        dx = q.x - r.x,
+        dz = q.z - r.z,
+        x = q.x - R.x,
+        z = q.z - R.z;
+      g.position.set((x * c - z * n) / SCALE, (q.y - R.y) / SCALE, (x * n + z * c) / SCALE);
+      U.set(dx * c - dz * n, q.y - r.y, dx * n + dz * c).normalize();
+      if (Math.abs(U.z) > 0.9) H.set(0, -Math.sign(U.z), 0.2);
+      else H.set(0, 0, 1);
+      frame(g.quaternion, U, H);
+      g.updateMatrixWorld(true);
+    }
   }
 }
 
 /* ---------- a cape that is actually cloth ---------- */
 export class Cape {
   constructor(scene, mat) {
-    const W = (this.W = 7),
-      H = (this.H = 9),
+    // columns and rows crowd towards the border, so the gold trim stays narrow
+    const U = (this.U = [0, 0.055, 0.2, 0.35, 0.5, 0.65, 0.8, 0.945, 1]),
+      R = (this.R = [0, 0.11, 0.22, 0.33, 0.44, 0.55, 0.66, 0.77, 0.87, 0.965, 1]),
+      W = (this.W = U.length),
+      H = (this.H = R.length),
       n = W * H;
     this.p = new Float32Array(n * 3);
     this.v = new Float32Array(n * 3);
@@ -351,7 +603,7 @@ export class Cape {
     g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage));
     for (let j = 0; j < H; j++)
       for (let i = 0; i < W; i++) {
-        c.copy(a).lerp(b, (j / (H - 1)) ** 1.5);
+        c.copy(a).lerp(b, R[j] ** 1.4 * (1 - 0.25 * Math.abs(Math.sin(U[i] * 12.6))));
         if (i === 0 || i === W - 1 || j === H - 1) c.copy(au);
         col.push(c.r, c.g, c.b);
         if (i < W - 1 && j < H - 1) {
@@ -368,17 +620,20 @@ export class Cape {
     this.m.renderOrder = 2;
     scene.add(this.m);
     this.a = V();
-    this.len = 1.32;
+    this.len = 1.36;
+    this.pin = new Float32Array(W * 3);
   }
   update(dt, torso, root, wind) {
-    const { W, H, p, v, o, a } = this,
+    const { W, H, U, R, p, v, o, a, pin } = this,
       s = root.scale.x,
-      len = (this.len * s) / (H - 1),
-      pin = [];
+      full = this.len * s;
     for (let i = 0; i < W; i++) {
-      const u = i / (W - 1) - 0.5;
-      a.set(0.05 + u * 0.5, 0.57 - Math.abs(u) * 0.06, -0.15 - (1 - Math.abs(u) * 2) * 0.05).applyMatrix4(torso.matrixWorld);
-      pin.push(a.x, a.y, a.z);
+      const u = U[i] - 0.5;
+      // gathered in soft pleats across the shoulders
+      a.set(0.03 + u * 0.52, 0.575 - u * u * 0.2, -0.2 + u * u * 0.22 - 0.012 * Math.cos(U[i] * 25)).applyMatrix4(torso.matrixWorld);
+      pin[i * 3] = a.x;
+      pin[i * 3 + 1] = a.y;
+      pin[i * 3 + 2] = a.z;
     }
     if (!this.on || Math.hypot(pin[0] - p[0], pin[2] - p[2]) > 1.6) {
       this.on = true;
@@ -386,7 +641,7 @@ export class Cape {
         for (let i = 0; i < W; i++) {
           const k = (j * W + i) * 3;
           p[k] = pin[i * 3];
-          p[k + 1] = pin[i * 3 + 1] - j * len;
+          p[k + 1] = pin[i * 3 + 1] - R[j] * full;
           p[k + 2] = pin[i * 3 + 2];
           v[k] = v[k + 1] = v[k + 2] = 0;
         }
@@ -419,7 +674,7 @@ export class Cape {
         p[k + 2] += v[k + 2] * h;
       }
       for (let q = 0; q < 5; q++) {
-        for (let i = 0; i < W * 3; i++) p[i] = pin[i];
+        p.set(pin);
         const tie = (A, B, L, sA) => {
           const dx = p[B] - p[A],
             dy = p[B + 1] - p[A + 1],
@@ -436,11 +691,12 @@ export class Cape {
           p[B + 2] -= dz * e * wb;
         };
         for (let j = 0; j < H; j++) {
-          const wd = ((0.5 + j * 0.058) * s) / (W - 1);
+          const wd = (0.52 + R[j] * 0.52) * s,
+            len = j ? (R[j] - R[j - 1]) * full : 0;
           for (let i = 0; i < W; i++) {
             const k = (j * W + i) * 3;
             if (j) tie(k - W * 3, k, len, j === 1);
-            if (j && i) tie(k - 3, k, wd);
+            if (j && i) tie(k - 3, k, wd * (U[i] - U[i - 1]));
           }
         }
         for (let k = W * 3; k < p.length; k += 3) {
@@ -448,14 +704,14 @@ export class Cape {
             dz = p[k + 2] - Z,
             d = Math.hypot(dx, dz),
             y = p[k + 1] - y0,
-            r = (y > 1.5 ? 0.12 : y > 0.5 ? 0.25 : 0.19) * s;
+            r = (y > 1.62 * s ? 0.12 : y > 1.1 * s ? 0.2 : y > 0.62 * s ? 0.27 : 0.19) * s;
           if (d < r && y < 1.75 * s) {
             const l = d || 1;
             p[k] = X + (dx / l) * r;
             p[k + 2] = Z + (dz / l) * r;
           }
           if (p[k + 1] < 0.05) p[k + 1] = 0.05;
-          const fw = -(dx * bx + dz * bz) + 0.12 * s;
+          const fw = -(dx * bx + dz * bz) + (y > 1.1 * s ? 0.17 : 0.14) * s;
           if (fw > 0) {
             p[k] += bx * fw * 0.3;
             p[k + 2] += bz * fw * 0.3;
@@ -468,7 +724,7 @@ export class Cape {
         else if (v[k] < -26) v[k] = -26;
       }
     }
-    for (let i = 0; i < W * 3; i++) p[i] = pin[i];
+    p.set(pin);
     this.g.attributes.position.needsUpdate = true;
     this.g.computeVertexNormals();
   }

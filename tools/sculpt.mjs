@@ -15,7 +15,9 @@
 //   bone      index of the bone it follows, for skinned models
 //   disp      (x, y, z) => extra thickness, in the shape's own space, for folds, grooves and feathers
 //   tint      (x, y, z) => multiplier or [r, g, b] multiplier on the colour, in model space
-// Options on every part: cell (sampling step), tris (budget after simplifying), ao (0..1), seam (width of colour blending)
+// Options on every part: cell (sampling step), tris (budget after simplifying), ao (0..1), seam (width of colour blending),
+//   skin (x, y, z) => { bone: weight } instead of the per-shape bones, line: false to leave the part out of the outline
+// place(frame, prims) moves shapes into a frame { o, x, y, z }; solid(prims) is their combined distance function.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -162,6 +164,19 @@ function eval1(P, x, y, z) {
   return d;
 }
 
+// shapes written in a local frame: o is its origin, x y z its axes (they may mirror)
+export const place = (F, prims) =>
+  prims.map((q) => {
+    const to = (f) => (x, y, z) => {
+      const a = x - F.o[0],
+        b = y - F.o[1],
+        c = z - F.o[2];
+      return f(a * F.x[0] + b * F.x[1] + c * F.x[2], a * F.y[0] + b * F.y[1] + c * F.y[2], a * F.z[0] + b * F.z[1] + c * F.z[2]);
+    };
+    return { ...q, dist: to(q.dist), colour: to(q.colour) };
+  });
+export const solid = (prims) => (x, y, z) => eval1(prims, x, y, z);
+
 function meshPart(part, all) {
   const { prims: P, cell: c = 0.02, tris = 1500, ao = 0.75, seam = 0.012 } = part,
     F = (x, y, z) => eval1(P, x, y, z);
@@ -290,6 +305,8 @@ function meshPart(part, all) {
       }
       const sh = max(0.25, 1 - occ * 9 * ao);
       out.c.push(col[0] * sh, col[1] * sh ** 1.12, col[2] * sh ** 0.92);
+      if (part.skin) for (const b of Object.keys(bw)) delete bw[b];
+      if (part.skin) Object.assign(bw, part.skin(x, y, z));
       const top = Object.entries(bw)
           .sort((a, b) => b[1] - a[1])
           .slice(0, 4),
@@ -311,7 +328,10 @@ export function build(parts) {
     return d;
   };
   const M = { p: [], n: [], c: [], j: [], w: [], i: [] };
-  parts.forEach((part, i) => {
+  // parts without an outline go last, so the outline can draw a prefix of the same index
+  const order = [...parts.filter((p) => p.line !== false), ...parts.filter((p) => p.line === false)];
+  order.forEach((part, i) => {
+    if (part.line === false) M.line ??= M.i.length;
     const m = meshPart(part, all),
       base = M.p.length / 3;
     if (!m.i.length) console.warn(`part ${i} is empty: raise span, or lower cell`);
@@ -331,6 +351,7 @@ function pack(M, skinned) {
     I = nv < 65536 ? new Uint16Array(M.i) : new Uint32Array(M.i),
     b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64'),
     o = { nv, lo: lo.map((v) => +v.toFixed(5)), hi: hi.map((v) => +v.toFixed(5)), wide: nv >= 65536 ? 1 : 0, p: b64(P), n: b64(N), c: b64(C), i: b64(I) };
+  if (M.line !== undefined) o.line = M.line;
   if (skinned) {
     o.j = b64(new Uint8Array(M.j));
     o.w = b64(new Uint8Array(M.w.map((v) => Math.round(v * 255))));
