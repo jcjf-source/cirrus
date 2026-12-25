@@ -1,5 +1,7 @@
-// Aurelienne: one skinned porcelain body with her robes, arms, hair, mask and six wings. Arms are modelled straight out to the sides; js/bossmodel.js poses them.
-import { sculpt, build, sphere, ell, cap, tor, cyl, field } from './sculpt.mjs';
+// Aurelienne: porcelain in black and gold, after concept-art/mobs/mob_06. One skinned body with her skirts, plate, arms, hair, mask
+// and six wings. Arms are modelled straight out to the sides; js/bossmodel.js poses them.
+import { sculpt, build, sphere, ell, cap, tor, field } from './sculpt.mjs';
+import { Raw } from './raw.mjs';
 
 const { hypot, max, min, abs, sin, cos, atan2, PI } = Math;
 const mix = (a, b, t) => a + (b - a) * t,
@@ -13,11 +15,11 @@ const B = {
   wing: [[17, 18], [19, 20], [21, 22]], tip: [[23, 24], [25, 26], [27, 28]],
 }; // prettier-ignore
 
-const WHITE = 0xfbf4f6,
-  CREAM = 0xfff3e0,
-  ROSE = 0xe88f86,
-  GILT = [0xc8872a, 0xffd982],
-  GOLD = 0xeeb04a;
+const WHITE = 0xf8f3ea,
+  PORC = [0xb9afa2, WHITE],
+  NIGHT = [0x0d0a09, 0x3a3029],
+  GILT = [0x8a5c1c, 0xf2c468],
+  GOLD = 0xe0a63e;
 
 /* ---------- robes ---------- */
 const PROF = [[-0.1, 1.78], [0.05, 1.66], [0.35, 1.42], [0.8, 1.17], [1.4, 0.92], [2, 0.66], [2.45, 0.46], [2.8, 0.37], [3.2, 0.4]]; // prettier-ignore
@@ -29,7 +31,7 @@ const R = (y) => {
 };
 const back = (y) => 0.3 * max(0, 1 - y / 2.6) ** 2; // the train drags a little behind her
 const fold = (a, y, n = 13) => (abs(cos((a * n) / 2 + 0.5 * sin(a * 3) + y * 0.35)) * 2 - 1.25) * 0.1 * max(0.1, 1 - y / 2.9);
-const hem = (a) => 0.02 + 0.06 * abs(sin((a * 13) / 2));
+const hem = (a) => 0.02 + 0.34 * abs(sin((a * 13) / 2)) ** 2 * (0.6 + 0.4 * sin(a * 3 + 1)); // in rags
 const shell = (x, y, z) => {
   const Z = z + back(y),
     r = hypot(x, Z),
@@ -46,7 +48,7 @@ const skirt = field(
     return max(d * 0.82, hem(a) - y, y - 2.85);
   },
   [0, 2.3],
-  { color: [ROSE, WHITE], bone: B.root, tint: (x, y, z) => (inside(x, y, z) ? [0.3, 0.06, 0.09] : y < 0.9 ? 1 : 1) },
+  { color: NIGHT, bone: B.root, tint: (x, y, z) => (inside(x, y, z) ? [0.9, 0.3, 0.2] : 1) },
 );
 skirt.bone = (x) => B.root;
 const cavity = field(
@@ -57,15 +59,15 @@ const cavity = field(
   [0, 1],
   { sub: true, k: 0.02 },
 );
-// a shorter, scalloped layer over the hips
-const TIER = (a) => 1.42 + 0.2 * abs(cos(a * 4));
+// porcelain tassets over the hips, each to a point
+const TIER = (a) => 1.36 + 0.42 * abs(cos(a * 4));
 const tier = field(
   (x, y, z) => {
     const [d, a, r] = shell(x, y, z);
     return max((d - 0.085) * 0.82, TIER(a) - y, y - 2.8, (0.6 - abs(a)) * r);
   },
   [1.4, 2.6],
-  { color: [0xffdcc6, WHITE], bone: B.root },
+  { color: PORC, bone: B.root },
 );
 const alongHem = (lift, out, rad, y0, cut) => (x, y, z) => {
   const [d, a, r] = shell(x, y, z),
@@ -76,7 +78,7 @@ const panelD = (x, y, z, out = 0.075, th = 0.045) => {
   const [d, a, r] = shell(x, y, z);
   return max(abs(d - out) * 0.82 - th, (abs(a - 0.33) - 0.31) * r, 0.1 + 0.5 * abs(a - 0.33) - y, y - 2.5);
 };
-const panel = field((x, y, z) => panelD(x, y, z), [0.1, 2.3], { color: [0xf6a598, 0xfffaf4], mirror: true, bone: B.robe });
+const panel = field((x, y, z) => panelD(x, y, z), [0.1, 2.3], { color: [0x17110e, 0x4a3d32], mirror: true, bone: B.robe });
 const panelEdge = field((x, y, z) => {
     const [, a, r] = shell(x, y, z);
     return max(panelD(x, y, z, 0.085, 0.07), min((a - 0.02) * r - 0.09, y - 0.27 - 0.5 * abs(a - 0.33)));
@@ -89,13 +91,6 @@ const S = [0.44, 3.62, 0],
       t = sat(((x - A[0]) * d[0] + (y - A[1]) * d[1] + (z - A[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2));
     return hypot(x - A[0] - d[0] * t, y - A[1] - d[1] * t, z - A[2] - d[2] * t) - mix(ra, rb, t);
   };
-const sleeveD = (x, y, z) => {
-  const Z = z * 1.25,
-    d = melt(seg(x, y, Z, [1.24, 3.62, 0], [2.02, 3.58, 0], 0.16, 0.25), seg(x, y, Z, [1.4, 3.5, 0], [2.1, 2.86, 0], 0.1, 0.16), 0.22);
-  return max((d - 0.018 * sin(x * 13 + y * 7)) * 0.85, x + (3.6 - y) * 0.12 - 2.06);
-};
-const mouth = (x, y, z) =>
-  melt(seg(x, y, z * 1.25, [1.85, 3.6, 0], [2.4, 3.6, 0], 0.13, 0.22), seg(x, y, z * 1.25, [1.95, 3.2, 0], [2.4, 2.8, 0], 0.06, 0.14), 0.2);
 const arm = (o) => ({ mirror: true, ...o });
 const hand = [
   cap([1.55, 3.62, 0], [2.14, 3.62, 0], 0.1, 0.075, arm({ color: WHITE, bone: B.fore })),
@@ -117,7 +112,7 @@ const HY = 4.64,
     return (q - 1) * 0.32;
   };
 const mask = [
-  field(face, [HY - 0.4, HY + 0.4], { color: [0xfbeef0, 0xffffff], bone: B.mask, mirror: true, tint: (x, y, z) => (z < 0.1 ? [0.5, 0.2, 0.2] : 1) }),
+  field(face, [HY - 0.4, HY + 0.4], { color: [0xfbeef0, 0xffffff], bone: B.mask, mirror: true, tint: (x, y, z) => (z < 0.1 ? [0.4, 0.3, 0.25] : 1) }),
   ell(0.1, 0.04, 0.08, { p: [0.145, HY + 0.012, 0.36], r: [0.1, 0.45, -0.08], sub: true, k: 0.09, mirror: true }),
   cap([0.022, HY + 0.06, 0.378], [0.008, HY - 0.125, 0.425], 0.014, 0.032, { color: 0xffffff, mirror: true, bone: B.mask, k: 0.06 }),
   ell(0.09, 0.05, 0.045, { p: [0.145, HY - 0.014, 0.312], r: [0.15, 0.42, -0.08], color: 0xfff6f2, mirror: true, bone: B.mask, k: 0.03 }),
@@ -141,22 +136,33 @@ const line = (pts, r, o) =>
       ...o,
     });
   });
-const lash = line([[0.058, -0.022], [0.1, -0.05], [0.15, -0.06], [0.2, -0.046], [0.245, -0.008]], 0.0115, { color: 0x4a1f2c, out: 0.002 }), // prettier-ignore
-  lips = [
-    ell(0.05, 0.015, 0.02, { p: [0.03, HY - 0.222, 0.362], r: [0.1, 0.25, 0.16], color: 0xd9566a, mirror: true, bone: B.mask }),
-    ell(0.036, 0.018, 0.02, { p: [0.018, HY - 0.25, 0.356], r: [0.2, 0.2, -0.12], color: 0xe67882, mirror: true, bone: B.mask, k: 0.004 }),
+// a gold visor over the eyes, cut in the same two halves as the mask; nothing looks out of it
+const lower = (x) => HY - 0.035 - 0.09 * smooth(0.03, 0.2, abs(x)),
+  visor = [
+    field((x, y, z) => max(face(x, y, z) - 0.024, lower(x) - y, y - HY - 0.4 + abs(x) * 0.4), [HY - 0.1, HY + 0.35], { color: [0x8a5c1c, 0xe8b654], bone: B.mask, mirror: true }),
+    ell(0.085, 0.032, 0.05, { p: [0.14, HY + 0.02, 0.385], r: [0.1, 0.45, -0.08], sub: true, k: 0.06, mirror: true }),
+    field((x, y, z) => z - 0.1, [0, 1], { sub: true }),
+    field((x) => abs(x) - 0.005, [0, 1], { sub: true }),
   ],
-  brow = line([[0.055, 0.085], [0.12, 0.125], [0.2, 0.12], [0.265, 0.07]], 0.0085, { color: 0xc98a34, taper: 1 }), // prettier-ignore
+  lips = [
+    ell(0.05, 0.015, 0.02, { p: [0.03, HY - 0.222, 0.362], r: [0.1, 0.25, 0.16], color: 0xb9853a, mirror: true, bone: B.mask }),
+    ell(0.036, 0.018, 0.02, { p: [0.018, HY - 0.25, 0.356], r: [0.2, 0.2, -0.12], color: 0xd9a650, mirror: true, bone: B.mask, k: 0.004 }),
+  ],
+  chased = [
+    ...line([[0.03, 0.3], [0.06, 0.2], [0.13, 0.17], [0.2, 0.2], [0.17, 0.25], [0.12, 0.23]], 0.009, { color: 0xffe2a0, out: 0.03 }), // prettier-ignore
+    ...line([[0.03, 0.08], [0.1, 0.11], [0.19, 0.1], [0.26, 0.04]], 0.01, { color: 0xffe2a0, out: 0.03 }), // prettier-ignore
+  ],
   tears = [
-    ...line([[0.142, -0.075], [0.146, -0.16], [0.134, -0.25], [0.11, -0.33]], 0.0105, { color: GOLD }), // prettier-ignore
-    ...line([[0.008, 0.42], [0.008, 0.25], [0.008, 0.12]], 0.009, { color: GOLD }), // prettier-ignore
+    ...line([[0.1, -0.11], [0.104, -0.2], [0.095, -0.29], [0.08, -0.37]], 0.013, { color: 0xffc64a }), // prettier-ignore
+    ...line([[0.17, -0.12], [0.172, -0.2], [0.15, -0.28]], 0.011, { color: 0xffc64a, taper: 1 }), // prettier-ignore
+    ...line([[0.04, -0.13], [0.05, -0.18], [0.03, -0.3]], 0.005, { color: 0xd89c34 }), // prettier-ignore
   ];
 const lock = (pts, r0, r1, bones) =>
   pts.slice(1).flatMap((q, i) => {
     const n = pts.length - 1,
       w = (t) => mix(r0, r1, t ** 1.6) * (1 + 0.12 * sin(t * 9));
     return cap(pts[i], q, w(i / n), w((i + 1) / n), {
-      mirror: true, k: 0.012, bone: bones(q), color: 0xffcf6b,
+      mirror: true, k: 0.012, bone: bones(q), color: 0x2c231e,
       tint: (x, y, z) => { const s = smooth(2.2, 5, y); return [mix(0.86, 1.02, s), mix(0.56, 1, s), mix(0.42, 1, s)]; },
     }); // prettier-ignore
   });
@@ -164,7 +170,7 @@ const hb = (q) => (q[1] < 3.95 ? B.hair : B.head);
 const hairCap = [
   ell(0.4, 0.5, 0.43, {
     p: [0, HY + 0.05, -0.07],
-    color: 0xffcf6b,
+    color: 0x2c231e,
     bone: B.head,
     tint: (x, y, z) => (z > 0.0 && face(x, y, z - 0.04) < 0.05 ? [0.24, 0.04, 0.07] : 1),
   }),
@@ -187,7 +193,7 @@ for (let i = 0; i <= 3; i++) {
   crown.push(
     cap(u, [u[0] * 1.35, u[1] + [0.46, 0.34, 0.27, 0.2][i], u[2] * 1.12], 0.042, 0.006, {
       mirror: true,
-      color: [0xe09a35, 0xfff0b8],
+      color: [0x9a6a24, 0xffe08a],
       bone: B.head,
       k: 0.015,
     }),
@@ -195,20 +201,37 @@ for (let i = 0; i <= 3; i++) {
 }
 
 /* ---------- chest ---------- */
-const mantle =
-  (o = 0) =>
-  (x, y, z) => {
-    const t = sat((4.0 - y) / 0.72),
-      rx = mix(0.15, 0.74, t ** 0.8),
-      rz = mix(0.14, 0.46, t ** 0.8),
-      a = atan2(x / rx, z / rz),
-      f = 0.045 * t * (abs(cos(a * 5)) * 2 - 1);
-    return max((hypot(x / rx, z / rz) - 1) * min(rx, rz) * 0.85 - f - o, 3.36 - 0.1 * abs(cos(a * 5)) - y, y - 4.0);
-  };
-const chest = [
-  ell(0.4, 0.44, 0.3, { p: [0, 3.36, 0], color: [0xfde6dc, WHITE], bone: B.chest }),
-  cap([0, 2.7, 0], [0, 3.2, 0.02], 0.31, 0.33, { color: CREAM, bone: B.chest, k: 0.12, disp: (x, y, z) => 0.012 * abs(cos(atan2(x, z) * 9)) }),
-];
+const plate = [
+    ell(0.4, 0.44, 0.3, { p: [0, 3.36, 0], color: PORC, bone: B.chest }),
+    ell(0.33, 0.2, 0.13, { p: [0, 3.5, 0.2], color: PORC, bone: B.chest, k: 0.12 }),
+  ],
+  chest = [
+    ...plate,
+    cap([0, 2.7, 0], [0, 3.1, 0.02], 0.3, 0.31, { color: NIGHT, bone: B.chest, k: 0.03, disp: (x, y, z) => 0.012 * abs(cos(atan2(x, z) * 9)) }),
+    cap([0, 3.72, 0], [0, 4.02, 0], 0.21, 0.155, { color: NIGHT, bone: B.chest, k: 0.04 }),
+  ],
+  shoulder = [
+    ell(0.36, 0.27, 0.29, arm({ p: [0.62, 3.66, 0], color: PORC, bone: B.upper })),
+    ell(0.26, 0.215, 0.24, arm({ p: [0.94, 3.63, 0], color: PORC, bone: B.upper, k: 0.012 })),
+    field((x) => x - 0.36, [0, 1], { sub: true, mirror: true }),
+  ],
+  hoop = (x, r, w, bone, o) => tor(r, w, arm({ p: [x, 3.63, 0], r: [0, 0, PI / 2], color: GILT, bone, ...o })),
+  gilt = [
+    hoop(0.79, 0.255, 0.032, B.upper),
+    hoop(1.1, 0.185, 0.03, B.upper),
+    hoop(0.42, 0.24, 0.03, B.upper),
+    cap([0.42, 3.86, 0.02], [0.36, 4.2, -0.04], 0.07, 0.01, arm({ color: GILT, bone: B.upper, k: 0.03 })),
+    cap([0.8, 3.88, 0], [0.86, 4.08, -0.02], 0.05, 0.008, arm({ color: GILT, bone: B.upper, k: 0.03 })),
+    hoop(1.46, 0.165, 0.028, B.fore),
+    hoop(2.08, 0.1, 0.026, B.fore),
+    tor(0.17, 0.045, { p: [0, 3.99, 0], color: GOLD, bone: B.chest }),
+    tor(0.36, 0.035, { p: [0, 3.08, 0.01], color: GILT, bone: B.chest }),
+  ],
+  limbs = [
+    cap(S, [1.24, 3.62, 0], 0.19, 0.145, arm({ color: PORC, bone: B.upper })),
+    sphere(0.14, arm({ p: [1.3, 3.62, 0], color: NIGHT, bone: B.fore, k: 0.01 })),
+    cap([1.42, 3.62, 0], [2.1, 3.62, 0], 0.15, 0.08, arm({ color: PORC, bone: B.fore, k: 0.01 })),
+  ];
 const sun = (x, y, z, r, bone, n = 8) => [
   ell(r, r, r * 0.45, { p: [x, y, z], color: GILT, bone }),
   ...Array.from({ length: n }, (_, i) => {
@@ -222,29 +245,69 @@ const parts = [
   { cell: 0.032, tris: 460, span: 1.6, center: [0, 2, 0], ao: 0.6, prims: [tier] },
   { cell: 0.03, tris: 440, span: 2.2, center: [0, 1.4, 0], ao: 0.4, prims: [panel] },
   { cell: 0.03, tris: 340, span: 2.2, center: [0, 1.4, 0], ao: 0.3, prims: [panelEdge] },
-  { cell: 0.028, tris: 380, span: 2.2, center: [0, 0.9, 0], ao: 0.3, prims: [field(alongHem(0.04, 0.01, 0.05, hem, 0.5), [0, 0.2], { color: GILT, bone: B.root }), field(alongHem(0, 0.1, 0.042, TIER, 0.6), [1.4, 1.7], { color: GILT, bone: B.root })] },
+  { cell: 0.028, tris: 380, span: 2.2, center: [0, 0.9, 0], ao: 0.3, prims: [field(alongHem(0.03, 0.01, 0.034, hem, 0.5), [0, 0.2], { color: GILT, bone: B.root }), field(alongHem(0, 0.1, 0.042, TIER, 0.6), [1.4, 1.7], { color: GILT, bone: B.root })] },
   { cell: 0.024, tris: 260, span: 1.4, center: [0, 3.2, 0], prims: chest },
-  { cell: 0.024, tris: 340, span: 1.4, center: [0, 3.6, 0], ao: 0.5, prims: [field(mantle(), [3.3, 3.9], { color: [0xffe3d2, 0xffffff], bone: B.chest })] },
-  { cell: 0.024, tris: 260, span: 1.4, center: [0, 3.6, 0], ao: 0.3, prims: [field((x, y, z) => { const e = mantle(0.028)(x, y, z), a = atan2(x / 0.74, z / 0.46); return max(e, y - 3.42 + 0.1 * abs(cos(a * 5))); }, [3.2, 3.5], { color: GILT, bone: B.chest }), tor(0.17, 0.045, { p: [0, 3.99, 0], color: GOLD, bone: B.chest })] },
-  // arms
-  { cell: 0.026, tris: 260, span: 2.8, center: [0, 3.5, 0], ao: 0.4, prims: [cap(S, [1.3, 3.62, 0], 0.2, 0.155, arm({ color: WHITE, bone: B.upper, disp: (x) => 0.014 * sin(x * 24) })), sphere(0.15, arm({ p: [1.3, 3.62, 0], color: WHITE, bone: B.fore, k: 0.04 }))] },
-  { cell: 0.026, tris: 480, span: 2.8, center: [0, 3.3, 0], ao: 0.5, prims: [field(sleeveD, [2.75, 3.7], { color: [0xffc9b6, 0xffffff], mirror: true, bone: B.fore, tint: (x, y, z) => (mouth(abs(x), y, z) < 0.02 && abs(x) > 1.8 ? [0.62, 0.2, 0.22] : 1) }), field(mouth, [0, 1], { sub: true, mirror: true })] },
-  { cell: 0.024, tris: 300, span: 2.8, center: [0, 3.3, 0], ao: 0.2, prims: [field((x, y, z) => max(sleeveD(x, y, z) - 0.03, 1.96 - x - (3.6 - y) * 0.12, 0.01 - mouth(x, y, z)), [2.7, 3.8], { color: GILT, mirror: true, bone: B.fore })] },
+  { cell: 0.022, tris: 420, span: 2, center: [0, 3.65, 0], ao: 0.4, prims: shoulder },
+  { cell: 0.018, tris: 900, span: 2.8, center: [0, 3.6, 0], ao: 0.3, prims: gilt },
+  { cell: 0.024, tris: 420, span: 2.8, center: [0, 3.6, 0], ao: 0.4, prims: limbs },
   { cell: 0.015, tris: 660, span: 3.2, center: [0, 3.6, 0], ao: 0.5, soft: 0.02, slack: 0.05, prims: hand },
   // head
   { cell: 0.02, tris: 300, span: 0.9, center: [0, HY, 0], prims: hairCap },
   { cell: 0.021, tris: 860, span: 1.9, center: [0, 3.6, -0.1], ao: 0.8, prims: locks },
   { cell: 0.016, tris: 300, span: 1, center: [0, HY + 0.3, 0.1], ao: 0.2, prims: crown },
   { cell: 0.012, tris: 460, span: 0.7, center: [0, HY, 0.15], ao: 0.25, prims: mask },
+  { cell: 0.012, tris: 340, span: 0.7, center: [0, HY, 0.15], ao: 0.2, prims: visor },
 ]; // prettier-ignore
+
+// gold laid by hand: the breastplate's scrollwork, rings on her fingers, and what runs in the cracks
+function goldwork() {
+  const W = new Raw(),
+    way = (prims, pts, w, col, bone) => W.paint(prims, pts.map(([x, y], i) => [x, y, i && i < pts.length - 1 ? w : w * 0.35]), col, bone, 1, 0.007),
+    MEND = 0xf0a838;
+  const front = [...plate, chest[2]];
+  way(front, [[0, 3.74], [0, 3.6], [0, 3.4], [0, 3.2], [0, 2.95]], 0.045, 0x5a3a14, B.chest); // prettier-ignore
+  way(front, [[0, 3.7], [0, 3.5], [0, 3.3], [0, 3.1]], 0.02, 0xf2c468, B.chest); // prettier-ignore
+  for (const s of [1, -1]) {
+    for (const [w, ...p] of [
+      [0.022, [0.0, 3.58], [0.07, 3.61], [0.15, 3.66], [0.24, 3.62], [0.26, 3.55], [0.2, 3.54]],
+      [0.022, [0.0, 3.3], [0.1, 3.27], [0.21, 3.3], [0.29, 3.37], [0.33, 3.45]],
+      [0.016, [0.03, 3.22], [0.12, 3.17], [0.2, 3.2], [0.19, 3.25], [0.14, 3.24]],
+      [0.016, [0.04, 3.47], [0.12, 3.5], [0.14, 3.44], [0.08, 3.41]],
+    ])
+      way(front, p.map(([x, y]) => [x * s, y]), w, 0xe0a63e, B.chest);
+    way(front, [[0.2, 3.56], [0.23, 3.48], [0.19, 3.42], [0.24, 3.34]].map(([x, y]) => [x * s, y]), 0.009, MEND, B.chest); // prettier-ignore
+    const k = s > 0 ? 0 : 1;
+    for (const [b, ...p] of [
+      [B.upper, [0.5, 3.74], [0.58, 3.68], [0.56, 3.6], [0.66, 3.55], [0.7, 3.46]],
+      [B.upper, [0.58, 3.68], [0.68, 3.72], [0.74, 3.8]],
+      [B.fore, [1.54, 3.7], [1.62, 3.62], [1.72, 3.65], [1.8, 3.59], [1.94, 3.63]],
+      [B.fore, [1.62, 3.62], [1.66, 3.54]],
+    ])
+      way(b === B.upper ? shoulder.slice(0, 2) : limbs, p.map(([x, y]) => [x * s, y]), 0.013, MEND, b[k]);
+    // rings, two to a finger
+    for (const [z, l] of [[-0.115, 0.4], [-0.04, 0.54], [0.038, 0.56], [0.112, 0.46]]) // prettier-ignore
+      for (const [q, r] of [[0.28, 0.05], [0.6, 0.043]]) {
+        const c = [2.44 + l * (q * 0.98), 3.628, z * (1.12 + q * 0.45)];
+        W.tube(Array.from({ length: 7 }, (_, i) => [s * c[0], c[1] + r * cos((i / 7) * PI * 2), c[2] + r * sin((i / 7) * PI * 2)]), 0.013, 3, () => [0.75, 0.42, 0.08], B.finger[k], true);
+      } // prettier-ignore
+    // a torn black ribbon from each elbow
+    W.leaf({
+      n: 5, m: 2, back: 2, th: 0,
+      P: (u, v) => [s * (1.28 + v * 0.1 * (1 - u * 0.3) + 0.16 * u), 3.55 - 0.85 * u + (u > 0.9 ? 0.12 * abs(v) : 0), -0.06 - 0.12 * u + 0.05 * sin(u * 7)],
+      front: (u, v) => (abs(v) === 1 ? [0.4, 0.22, 0.05] : [0.03, 0.024, 0.02]),
+      bone: B.fore[k],
+    }); // prettier-ignore
+  }
+  return W;
+}
 
 // small things that read better without an outline of their own
 const trim = [
   { cell: 0.022, tris: 300, span: 1, center: [0, 3, 0.2], ao: 0.3, prims: [tor(0.37, 0.05, { p: [0, 2.72, 0], color: GOLD, bone: B.root }), ...sun(0, 2.7, 0.4, 0.13, B.root), ...sun(0, 3.45, 0.37, 0.12, B.chest)] },
-  { cell: 0.022, tris: 60, span: 0.8, center: [0, 4.2, 0], prims: [cap([0, 3.85, -0.02], [0, 4.45, 0], 0.13, 0.11, { color: [0xffffff, 0xf3d9dc], bone: B.head })] },
-  { cell: 0.0075, tris: 110, span: 0.5, center: [0, HY, 0.2], ao: 0, prims: lash },
+  { cell: 0.022, tris: 60, span: 0.8, center: [0, 4.2, 0], prims: [cap([0, 3.85, -0.02], [0, 4.45, 0], 0.13, 0.11, { color: NIGHT, bone: B.head })] },
   { cell: 0.0075, tris: 60, span: 0.5, center: [0, HY, 0.2], ao: 0, prims: lips },
-  { cell: 0.0065, tris: 200, span: 0.6, center: [0, HY, 0.2], ao: 0, prims: [...tears, ...brow] },
+  { cell: 0.0065, tris: 320, span: 0.6, center: [0, HY, 0.2], ao: 0, prims: [...tears, ...chased] },
+  goldwork(),
 ]; // prettier-ignore
 
 /* ---------- wings: every feather is its own thin, ridged blade ---------- */
@@ -300,10 +363,10 @@ function feather(M, o) {
   tri(q + 1, q + 2, q + 5);
   tri(q + 3, q + 6, q + 4); // prettier-ignore
 }
-const PRIME = [0xd9a3ae, 0xfffaf6, 0xe7a13c],
-  SECOND = [0xd49aa8, 0xffffff, 0xffd9a8],
-  COVER = [0xeac3c6, 0xffffff, 0xfff4e6],
-  SMALL = [0xd99b3a, 0xffd98a, 0xfff2cc];
+const PRIME = [0x14100d, 0x2b231d, 0x6e4a18],
+  SECOND = [0x0f0c0a, 0x241d18, 0x8a5f20],
+  COVER = [0x17120f, 0x3a3028, 0x57401f],
+  SMALL = [0x4a3010, 0x9a6c22, 0xe0ac4a];
 function wing(M, k, { at, size, prim, sec, cov, small }) {
   for (const side of [0, 1]) {
     const s = side ? -1 : 1,

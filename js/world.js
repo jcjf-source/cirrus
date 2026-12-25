@@ -3,7 +3,9 @@ import { T, glowMat, toon, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } f
 import { PALETTES, ISLES } from './data.js';
 import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
 import { skyDome, cloudSea, cumulus, SEA } from './sky.js';
-import { Scenery, airship, chestMesh, pagoda } from './scenery.js';
+import { Scenery, chestMesh, pagoda } from './scenery.js';
+import { Halcyon, folly } from './halcyon.js';
+import { galleon } from './galleon.js';
 
 /* ---------- layout ---------- */
 export function layout(seed, first) {
@@ -82,8 +84,9 @@ class Ground {
     yield* this.foliage();
     this.contact();
     this.air();
+    this.fires?.();
     yield;
-    this.ship = airship(this.mat, this.glow);
+    this.ship = galleon(this.glow);
     this.g.add(this.ship);
     this.dockShip();
   }
@@ -346,12 +349,13 @@ class Ground {
   ao(x, z, r, a = 0.5) {
     const n = 14,
       P = this.aoP,
-      C = this.aoC;
+      C = this.aoC,
+      S = this.pal.shade || [0.09, 0.03, 0.22];
     for (let i = 0; i < n; i++) {
       const b = (i / n) * TAU,
         c = ((i + 1) / n) * TAU;
       P.push(x, 0.034, z, x + Math.sin(b) * r, 0.034, z + Math.cos(b) * r, x + Math.sin(c) * r, 0.034, z + Math.cos(c) * r);
-      C.push(0.09, 0.03, 0.22, a, 0.09, 0.03, 0.22, 0, 0.09, 0.03, 0.22, 0);
+      C.push(...S, a, ...S, 0, ...S, 0);
     }
   }
   contact() {
@@ -502,8 +506,8 @@ class Ground {
       }
       L.grid(pos, col, kk, ind);
       cliff(L, { edge, ns, depth: 1.1, seg: n, skip: 2, at: [x, y, z], scale: k, grass: g, r0, r1 });
-      const tall = i === 1 || i % 3 === 0;
-      for (let q = 0; q < 6; q++) {
+      const tall = pal.style || i === 1 || i % 3 === 0;
+      for (let q = 0; q < (pal.style ? 3 : 6); q++) {
         const a = R(TAU),
           d = R(0.45, 0.8) * s,
           h = s * R(0.13, 0.24);
@@ -511,16 +515,17 @@ class Ground {
       }
       if (tall) {
         const q = new Geo();
-        pagoda(q, new Geo());
+        if (pal.style) folly(q, R);
+        else pagoda(q, new Geo());
         S.merge(q, at(x, y + s * 0.03, z, R(3), s * 0.17));
-        for (let j = 0; j < 3; j++) {
+        for (let j = 0; j < (pal.style ? 0 : 3); j++) {
           const h = y + s * (0.24 + j * 0.36),
             o = s * 0.27 * (1 - j * 0.2),
             e = s * 0.035;
           L.tri([x - e, h - e * 2, z + o], [x + e, h - e * 2, z + o], [x, h + e * 2, z + o], lamp, GLOW);
         }
       }
-      if (i % 2) {
+      if (i % 2 && !pal.style) {
         const a = R(-0.7, 0.7);
         this.falls.push([x + Math.sin(a) * edge(a) * k, y - 0.2 * k, z + Math.cos(a) * edge(a) * k + 0.1, s * 0.22]);
       }
@@ -558,11 +563,10 @@ class Ground {
       s.position.y += (a[1] + Math.sin(t * 0.8) * 0.22 - s.position.y) * k;
     }
     s.rotation.z = Math.sin(t * 0.6) * 0.018;
-    s.userData.prop.rotation.z = t * 5;
   }
 }
 
-export class World extends Scenery(Ground) {
+export class World extends Halcyon(Scenery(Ground)) {
   // One lawn to an island, so those out of view cost nothing. Flowers are few enough to share a single draw.
   *foliage() {
     const R = this.R,
@@ -582,7 +586,8 @@ export class World extends Scenery(Ground) {
       i,
       ns: i * 17.3,
       roads: this.roadsOf(i),
-      plaza: p.kind === 'ruins' ? p.r * 0.76 : p.kind === 'dock' ? p.r * 0.67 : 0,
+      // laid stone from edge to edge, or a plaza in the middle of the grass
+      plaza: p.paved ? 99 : p.kind === 'ruins' ? p.r * 0.76 : p.kind === 'dock' ? p.r * 0.67 : 0,
     })).filter((l) => !l.p.boss);
     const room = ({ p, roads, plaza }, x, z) => {
       const l = Math.hypot(x, z);
@@ -591,10 +596,12 @@ export class World extends Scenery(Ground) {
     };
     for (const l of lawns) {
       const { p, ns } = l,
-        area = Math.PI * (p.r * p.r - l.plaza * l.plaza),
+        area = p.paved ? 0 : Math.PI * (p.r * p.r - l.plaza * l.plaza),
+        mown = this.pal.style ? 0.62 : 1,
+        low = p.lawns || [],
         n = Math.round(area * (this.rich ? 8.5 : 6.6)),
         ledge = p.shelves,
-        m = new T.InstancedMesh(tuft, grass, n + ledge.length);
+        m = new T.InstancedMesh(tuft, grass, n + ledge.length + low.length);
       let k = 0;
       for (let g = 0; k < n && g < n * 3; g++) {
         const a = R(TAU),
@@ -613,7 +620,7 @@ export class World extends Scenery(Ground) {
         e.set(Math.cos(a) * lean, 0, -Math.sin(a) * lean);
         q.setFromEuler(e);
         M.makeRotationY(R(TAU));
-        M.premultiply(new T.Matrix4().compose(v.set(x, -lean * 0.12, z), q, S.set(s * 1.25, s, s * 1.25)));
+        M.premultiply(new T.Matrix4().compose(v.set(x, -lean * 0.12, z), q, S.set(s * 1.25, s * mown, s * 1.25)));
         m.setMatrixAt(k, M);
         this.turf(c, wx, wz);
         m.setColorAt(k++, c.multiplyScalar(R(0.96, 1.1)));
@@ -625,6 +632,12 @@ export class World extends Scenery(Ground) {
         M.compose(v.set(x * u, y, z * u), q.setFromEuler(e), S.set(s * 1.4, s, s * 1.4));
         m.setMatrixAt(k, M);
         m.setColorAt(k++, this.turf(c, p.x + x, p.z + z));
+      }
+      for (const [x, y, z] of low) {
+        const s = R(0.6, 1.05);
+        M.compose(v.set(x, y, z), q.setFromEuler(e.set(0, R(TAU), 0)), S.set(s * 1.3, s * mown, s * 1.3));
+        m.setMatrixAt(k, M);
+        m.setColorAt(k++, this.turf(c, p.x + x, p.z + z).multiplyScalar(R(0.96, 1.1)));
       }
       l.n = m.count = k;
       m.position.set(p.x, 0, p.z);
@@ -647,14 +660,15 @@ export class World extends Scenery(Ground) {
             u = Math.sqrt(R()) * sp,
             x = Math.sin(a) * d + Math.sin(b) * u,
             z = Math.cos(a) * d + Math.cos(b) * u * 0.7;
-          if (Math.hypot(x, z) < p.r + 0.3 && room(l, x, z) > 0.55) blooms.push([p.x + x, p.z + z, hue]);
+          if (Math.hypot(x, z) < p.r + 0.3 && room(l, x, z) > 0.55) blooms.push([p.x + x, p.z + z, hue, 0]);
         }
       }
     }
+    blooms.push(...(this.beds || []));
     const fl = new T.InstancedMesh(flowerGeo(), plantMat(push, '.1'), blooms.length);
-    blooms.forEach(([x, z, h], i) => {
+    blooms.forEach(([x, z, h, y], i) => {
       const s = R(0.75, 1.3);
-      M.compose(v.set(x, 0, z), q.setFromEuler(e.set(0, R(-0.7, 0.7), 0)), S.set(s, s * R(0.8, 1.1), s));
+      M.compose(v.set(x, y, z), q.setFromEuler(e.set(0, R(-0.7, 0.7), 0)), S.set(s, s * R(0.8, 1.1), s));
       fl.setMatrixAt(i, M);
       fl.setColorAt(i, c.set(h).multiplyScalar(R(0.88, 1.05)));
     });

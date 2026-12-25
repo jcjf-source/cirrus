@@ -3327,7 +3327,8 @@ h4 {
     display: none;
   }
 }
-[data-pal='dusk'] #title .top p {
+[data-pal='dusk'] #title .top p,
+[data-pal='halcyon'] #title .top p {
   color: #f4e8ff;
   text-shadow:
     0 0 3px #1a0f38,

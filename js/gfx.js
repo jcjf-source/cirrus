@@ -151,35 +151,47 @@ export const box = (x, y, z) => new T.BoxGeometry(x, y, z);
 export const tor = (r, t, n = 24, a = TAU) => new T.TorusGeometry(r, t, 6, n, a);
 
 // The toon ramp: cool shade, a warm blush where the light turns away, then two soft steps up to full sun.
-const ramp = (() => {
-  const n = 64,
-    d = new Uint8Array(n * 4),
-    st = [
-      [0, 0.38, 0.4, 0.52],
-      [0.4, 0.4, 0.42, 0.55],
-      [0.47, 0.72, 0.58, 0.62],
-      [0.6, 0.78, 0.68, 0.7],
-      [0.68, 0.95, 0.92, 0.9],
-      [0.82, 0.97, 0.95, 0.93],
-      [0.9, 1, 1, 1],
-      [1.01, 1, 1, 1],
-    ];
-  for (let i = 0; i < n; i++) {
-    const u = i / (n - 1),
+const RAMP = [
+    [0, 0.38, 0.4, 0.52],
+    [0.4, 0.4, 0.42, 0.55],
+    [0.47, 0.72, 0.58, 0.62],
+    [0.6, 0.78, 0.68, 0.7],
+    [0.68, 0.95, 0.92, 0.9],
+    [0.82, 0.97, 0.95, 0.93],
+    [0.9, 1, 1, 1],
+    [1.01, 1, 1, 1],
+  ],
+  ramp = new T.DataTexture(new Uint8Array(64 * 4), 64, 1);
+ramp.minFilter = ramp.magFilter = T.LinearFilter;
+// Every material shares the one ramp, so a sky that wants shadows of another colour repaints it when it comes up.
+export function setRamp(st) {
+  st ||= RAMP;
+  if (ramp.userData.st === st) return;
+  ramp.userData.st = st;
+  const d = ramp.image.data;
+  for (let i = 0; i < 64; i++) {
+    const u = i / 63,
       k = st.findIndex((q) => q[0] > u),
       a = st[k - 1],
       b = st[k];
     for (let c = 0; c < 4; c++) d[i * 4 + c] = c < 3 ? 255 * lerp(a[c + 1], b[c + 1], (u - a[0]) / (b[0] - a[0])) : 255;
   }
-  const t = new T.DataTexture(d, n, 1);
-  t.minFilter = t.magFilter = T.LinearFilter;
-  t.needsUpdate = true;
-  return t;
-})();
+  ramp.needsUpdate = true;
+}
+setRamp();
 K.gradientmap_pars_fragment = K.gradientmap_pars_fragment.replace('vec3( texture2D( gradientMap, coord ).r )', 'texture2D( gradientMap, coord ).rgb');
 
 export const toon = (o = {}) => new T.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, ...o });
 
+// Gilding and glaze. There is only the vertex colour to go by: what is bright, yellow and strong in hue is gold, what is
+// bright and pale is porcelain, what is nearly black is steel. Gold gets a dark and a bright side like a painted highlight.
+export const GLEAM = `
+  { vec3 gc=diffuseColor.rgb; float gl=dot(gc,vec3(.3,.59,.11)), gs=(gc.r-gc.b)/max(gc.r,.001),
+      gold=smoothstep(.07,.2,gl)*smoothstep(.5,.72,gs)*smoothstep(.36,.46,gc.g/max(gc.r,.001))*step(gc.g,gc.r),
+      glaze=smoothstep(.5,.8,gl)*smoothstep(.4,.2,gs), steel=smoothstep(.05,.015,gl),
+      gk=normal.y*.62+normal.x*-.3+normal.z*.12, gh=max(0.,dot(normal,vec3(-.36,.74,.57)));
+    outgoingLight=mix(outgoingLight,outgoingLight*(.5+.85*smoothstep(-.1,.55,gk)),gold);
+    outgoingLight+=vec3(1.,.86,.56)*pow(gh,14.)*.75*gold+vec3(1.,.97,.9)*(pow(gh,42.)*.42*glaze+pow(gh,9.)*.07*steel); }`;
 // Toon with a rim light and a hit-flash uniform, for anything that fights.
 export function charMat(rim = 0xffffff, strength = 0.5) {
   const m = toon();
@@ -195,7 +207,8 @@ export function charMat(rim = 0xffffff, strength = 0.5) {
       'uniform float uFlash; uniform vec3 uFlashC; uniform vec3 uRim;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6); outgoingLight+=uRim*smoothstep(.25,.6,rm);
+        `${GLEAM}
+       float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6); outgoingLight+=uRim*smoothstep(.25,.6,rm);
        outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`,
       );
   };

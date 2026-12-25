@@ -102,6 +102,7 @@ const ISLE = [
   ];
 // each sky has its own key, pace and soloists
 const PALS = {
+  halcyon: { key: 0, pace: 0.97, lead: ['fiddle', 'flute'], bird: 0.6, choir: 1 },
   dawn: { key: 0, pace: 1, lead: ['flute', 'fiddle'], bird: 1 },
   noon: { key: 2, pace: 1.06, lead: ['silk', 'flute'], bird: 1.3 },
   amber: { key: -3, pace: 0.95, lead: ['fiddle', 'silk'], bird: 0.5 },

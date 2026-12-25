@@ -2,7 +2,8 @@
 // import by import. Run it after adding or removing a file: node tools/preload.mjs
 import fs from 'fs';
 import path from 'path';
-const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..'),
+import { fileURLToPath } from 'url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'),
   page = path.join(root, 'index.html'),
   seen = new Set(),
   walk = (f) => {
