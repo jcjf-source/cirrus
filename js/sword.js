@@ -4,8 +4,8 @@ import { unpack } from './mesh.js';
 import mesh from './mesh/sword.js';
 
 /* ---------- greatsword: blade along +Y, edge along X ---------- */
-// what smoulders in the fuller and along the edge, by rarity: nothing much, then the arena's crimson, and for a mythic the sea at daybreak
-export const EDGE = [0x6a4a44, 0xa0202a, 0xb8261f, 0x3ff5c0];
+// what smoulders in the fuller, by rarity: nothing, then a crimson that is nearly violet, and for a mythic the sea at daybreak
+export const EDGE = [0x3c3034, 0x7a1a3c, 0x8f1d38, 0x3ff5c0];
 // and what it leaves in the air: further from red, which on the battlefield means an enemy's blow is coming
 export const FLAME = [0x7d4a62, 0x8c1f52, 0x981f56, 0x3ff5c0];
 const GEM = [0x5a5450, 0x6cc4ff, 0xffd566, 0x3ff5c0];
@@ -13,10 +13,10 @@ const { sin, abs, max, min, PI } = Math;
 
 // what the smith had to work with, by rarity: [near the guard, near the tip]
 const METAL = [
-  { bevel: [0x7a726c, 0xaaa198], trim: [0x4f4540, 0x6e625a], body: [0x5a4a42, 0x7a675a], fuller: 0x3a2f2a },
-  { bevel: [0x8a868c, 0xd6d1d2], trim: [0x6f5c3c, 0xa3885a], body: [0x56535a, 0x8d878c], fuller: 0x322f36 },
-  { bevel: [0x96909a, 0xe4dadd], trim: [0x8f7348, 0xc9a566], body: [0x4a464f, 0x857d86], fuller: 0x26222b },
-  { bevel: [0x59646a, 0xa9c4c2], trim: [0x2a5a58, 0x4aa89a], body: [0x1b1c24, 0x40444e], fuller: 0x0c1c1e },
+  { bevel: [0x4a4644, 0x6a6562], trim: [0x35312f, 0x494442], body: [0x302e30, 0x3f3c3c], fuller: 0x1c1a1b },
+  { bevel: [0x4a4b56, 0x73747f], trim: [0x34343c, 0x4a4a54], body: [0x2d2d34, 0x3d3d46], fuller: 0x18171c },
+  { bevel: [0x50515e, 0x838592], trim: [0x4a3d2c, 0x5d5148], body: [0x2d2d34, 0x3a3944], fuller: 0x141218 },
+  { bevel: [0x47525a, 0x86a09f], trim: [0x24504f, 0x3a8a80], body: [0x1b1c24, 0x343842], fuller: 0x0c1c1e },
 ];
 
 // the outline of each blade: y => [left edge, right edge], and where to cut it
@@ -37,70 +37,73 @@ const table = (rows, mid) => {
     mid,
   };
 };
+// how a blade narrows: a little all the way, and then, over the last `tip`, to a point
+const taper = (y, top, tip, k = 0.28) => (1 - (k * y) / top) * clamp((top - y) / tip, 0, 1) ** 0.72;
 const SHAPES = [
-  // Arena Slab: a door with an edge. Notched shoulder, stepped back, chisel tip.
-  table(
-    [
-      [0.0, -0.13, 0.13],
-      [0.12, -0.17, 0.17],
-      [0.28, -0.17, 0.17],
-      [0.36, -0.27, 0.24],
-      [0.46, -0.235, 0.235],
-      [0.9, -0.24, 0.245],
-      [1.18, -0.245, 0.255],
-      [1.2, -0.19, 0.255],
-      [1.3, -0.19, 0.26],
-      [1.36, -0.25, 0.262],
-      [1.72, -0.255, 0.272],
-      [1.95, -0.262, 0.1],
-      [2.2, -0.27, -0.235],
-    ],
-    () => 0.0,
-  ),
-  // Crescent Reaver: one long claw of moon, hooked at the back
-  table(
-    [
-      [0.0, -0.11, 0.12],
-      [0.14, -0.14, 0.15],
-      [0.26, -0.13, 0.25],
-      [0.34, -0.12, 0.2],
-      [0.6, -0.14, 0.215],
-      [0.9, -0.17, 0.24],
-      [1.12, -0.2, 0.26],
-      [1.24, -0.3, 0.265],
-      [1.3, -0.17, 0.268],
-      [1.5, -0.14, 0.27],
-      [1.72, -0.06, 0.262],
-      [1.94, 0.07, 0.245],
-      [2.12, 0.2, 0.27],
-      [2.27, 0.35, 0.36],
-    ],
-    (y) => 0.03 + 0.022 * y + 0.055 * max(0, y - 0.9) ** 2,
-  ),
-  // Thorned Flamberge: three pairs of thorns above the guard, and then one long flame
+  // Arena Slab: long, plain and straight, with two lugs above the guard and the chips of other people's fights
   (() => {
-    const rows = [
-      [0.0, 0.07],
-      [0.18, 0.078],
-      [0.28, 0.115],
-      [0.36, 0.165],
-      [0.37, 0.088],
-      [0.44, 0.095],
-      [0.54, 0.15],
-      [0.64, 0.255],
-      [0.655, 0.105],
-      [0.76, 0.11],
-      [0.86, 0.15],
-      [0.94, 0.2],
-      [0.96, 0.125],
-    ].map(([y, w]) => [y, -w, w]);
-    for (let y = 1.04; y < 2.2; y += 0.0775) {
-      const k = clamp((2.28 - y) / 0.62, 0, 1) ** 0.75,
-        w = 0.122 * k,
-        c = 0.036 * k * sin(((y - 1.0) / 0.34) * 2 * PI);
+    const top = 2.44,
+      rows = [
+        [0.0, -0.07, 0.07],
+        [0.3, -0.072, 0.072],
+        [0.35, -0.1, 0.1],
+        [0.42, -0.155, 0.155],
+        [0.455, -0.108, 0.108],
+      ];
+    for (let y = 0.6; y < top; y += 0.1) {
+      const w = 0.112 * taper(y, top, 0.42, 0.2),
+        chip = (a) => (abs(y - a) < 0.01 ? 0.016 : 0);
+      rows.push([y, -w + chip(1.4), w - chip(1.0) - chip(1.7)]);
+    }
+    rows.push([top, -0.002, 0.002]);
+    return table(rows, () => 0);
+  })(),
+  // Crescent Reaver: one long claw of moon, with a hook at the back
+  (() => {
+    const top = 2.46,
+      mid = (y) => 0.2 * max(0, (y - 0.35) / 2.1) ** 2 - 0.03 * sin(clamp(y / 1.6, 0, 1) * PI),
+      rows = [
+        [0.0, -0.066, 0.066],
+        [0.2, -0.075, 0.07],
+        [0.3, -0.078, 0.14],
+        [0.335, -0.08, 0.077],
+      ];
+    for (let y = 0.4; y < top; y += 0.085) {
+      const w = 0.108 * taper(y, top, 0.85, 0.05),
+        c = mid(y),
+        hook = y > 0.95 && y < 1.2 ? 0.075 * ((y - 0.95) / 0.25) ** 1.6 : 0;
+      rows.push([y, c - w * 0.85 - hook, c + w]);
+    }
+    rows.push([top, mid(top) - 0.002, mid(top) + 0.002]);
+    return table(rows, mid);
+  })(),
+  // Thorned Flamberge: three pairs of thorns above the guard, and then one long, slow flame
+  (() => {
+    const top = 2.5,
+      rows = [
+        [0.0, 0.06],
+        [0.16, 0.062],
+        [0.22, 0.08],
+        [0.28, 0.122],
+        [0.315, 0.072],
+        [0.38, 0.074],
+        [0.46, 0.1],
+        [0.52, 0.142],
+        [0.57, 0.205],
+        [0.615, 0.088],
+        [0.72, 0.082],
+        [0.84, 0.093],
+        [0.92, 0.112],
+        [0.98, 0.15],
+        [1.015, 0.112],
+      ].map(([y, w]) => [y, -w, w]);
+    for (let y = 1.04; y < top - 0.02; y += 0.048) {
+      const k = taper(y, top, 0.5),
+        w = 0.118 * k,
+        c = 0.0165 * k * sin(((y - 1.04) / 0.37) * 2 * PI);
       rows.push([y, c - w, c + w]);
     }
-    rows.push([2.28, -0.003, 0.003]);
+    rows.push([top, -0.002, 0.002]);
     return table(rows, () => 0);
   })(),
 ];
@@ -183,18 +186,17 @@ export function swordGeo(base, rarity) {
     col = (h) => new T.Color(h),
     fade = (c, y) => col(c[0]).lerp(col(c[1]), clamp(y / 2.2, 0, 1)),
     fire = col(EDGE[rarity]),
-    core = fire.clone().lerp(col(0xffffff), 0.35);
+    core = fire.clone().lerp(col(0xffffff), 0.12);
   const top = shape.cuts[shape.cuts.length - 1];
   // one cross-section, left to right: edge, bevel, trim, fuller. The far face mirrors it.
   const section = (y) => {
     const [l, r] = shape.at(y),
       w = max(0.002, r - l),
-      k = min(1, w / 0.3),
-      thick = 0.052 * k * (1 - 0.35 * clamp(y / top, 0, 1)),
-      bv = min(w * 0.2, 0.062),
-      tr = min(w * 0.055, 0.02),
+      thick = 0.036 * min(1, w / 0.13) * (1 - 0.35 * clamp(y / top, 0, 1)),
+      bv = min(w * 0.27, 0.055),
+      tr = min(w * 0.04, 0.008),
       // the fuller runs down the middle and closes before the tip
-      f = min(w * 0.17, 0.05) * clamp((top - 0.32 - y) / 0.2, 0, 1) * clamp((y - 0.05) / 0.1, 0, 1),
+      f = min(w * 0.1, 0.019) * clamp((top - 0.5 - y) / 0.3, 0, 1) * clamp((y - 0.05) / 0.1, 0, 1),
       c = clamp(shape.mid(y), l + bv + tr + f, max(l + bv + tr + f, r - bv - tr - f));
     return {
       l,
@@ -207,7 +209,7 @@ export function swordGeo(base, rarity) {
         [l + bv, thick * 0.82],
         [l + bv + tr, thick],
         [c - f, thick],
-        [c, thick - min(0.022, f * 0.6)],
+        [c, thick - min(0.014, f * 0.7)],
         [c + f, thick],
         [r - bv - tr, thick],
         [r - bv, thick * 0.82],
@@ -219,8 +221,8 @@ export function swordGeo(base, rarity) {
     shade = (n, y, i) => (n === 'deep' ? col(m.fuller) : fade(m[n], y).multiplyScalar(n === 'bevel' && i === 0 ? 0.85 : 1)),
     flip = ([x, y, z]) => [x, y, -z],
     // heat: none by the guard, uneven along the blade, and gone again before the point
-    heat = (y) => (rarity ? clamp((y - 0.35) / 0.8, 0, 1) * clamp((top - 0.2 - y) / 0.5, 0, 1) * (0.55 + 0.45 * sin(y * 9.7 + base) * sin(y * 4.3 + 1)) : 0),
-    // the edge has taken a little of it, as steel does near a fire
+    heat = (y) => (rarity ? clamp((y - 0.35) / 0.8, 0, 1) * clamp((top - 0.45 - y) / 0.7, 0, 1) * (0.55 + 0.45 * sin(y * 9.7 + base) * sin(y * 4.3 + 1)) : 0),
+    // the edge has taken the least of it, as steel does near a fire
     hot = (c, y, k) => c.lerp(col(EDGE[rarity]), k * (rarity ? clamp((y - 0.5) / 1, 0, 1) : 0)),
     cold = col(m.fuller).multiplyScalar(0.35);
   for (let i = 1; i < shape.cuts.length; i++) {
@@ -231,17 +233,17 @@ export function swordGeo(base, rarity) {
     cols.forEach((n, j) => {
       const c0 = shade(n, y0, j),
         c1 = shade(n, y1, j),
-        k = n === 'bevel' ? 0.42 : 0,
+        k = n === 'bevel' ? 0.05 : 0,
         [a, b, c, d] = j ? [c0, hot(c0.clone(), y0, k), c1, hot(c1.clone(), y1, k)] : [hot(c0.clone(), y0, k), c0, hot(c1.clone(), y1, k), c1];
       S.four(A.pts[j], A.pts[j + 1], B.pts[j], B.pts[j + 1], a, b, c, d);
       S.four(flip(A.pts[j + 1]), flip(A.pts[j]), flip(B.pts[j + 1]), flip(B.pts[j]), b, a, d, c);
     });
     // embers deep in the fuller, dying away towards its lips
-    if (rarity && A.f + B.f > 0.02) {
-      const lip = (q, y, s) => [q.c + s * q.f * 0.7, y, q.thick - min(0.022, q.f * 0.6) * 0.3 + 0.0012],
-        bed = (q, y) => [q.c, y, q.thick - min(0.022, q.f * 0.6) + 0.0012],
-        e0 = cold.clone().lerp(fire, 0.62 * heat(y0)),
-        e1 = cold.clone().lerp(fire, 0.62 * heat(y1));
+    if (rarity && A.f + B.f > 0.008) {
+      const lip = (q, y, s) => [q.c + s * q.f * 0.7, y, q.thick - min(0.014, q.f * 0.7) * 0.3 + 0.0012],
+        bed = (q, y) => [q.c, y, q.thick - min(0.014, q.f * 0.7) + 0.0012],
+        e0 = cold.clone().lerp(fire, 0.55 * heat(y0)),
+        e1 = cold.clone().lerp(fire, 0.55 * heat(y1));
       for (const s of [-1, 1]) {
         const P = [lip(A, y0, s), bed(A, y0), lip(B, y1, s), bed(B, y1)],
           Q = [cold, e0, cold, e1],
@@ -273,27 +275,26 @@ export function swordGeo(base, rarity) {
         return [q.c + (i % 2 ? 1 : -1) * (q.r - q.l) * (0.08 + 0.09 * abs(sin(i * 2.7 + base))), y];
       });
     for (let i = 0; i < N; i++) {
-      stroke(...P[i], ...P[i + 1], 0.0075 * (1 - (0.5 * i) / N), core);
+      stroke(...P[i], ...P[i + 1], 0.0055 * (1 - (0.5 * i) / N), core);
       const s = i % 2 ? -1 : 1,
         y = P[i][1] + 0.1 + 0.05 * sin(i * 3.1),
         q = section(y),
         x = s < 0 ? q.l + 0.03 : q.r - 0.03;
-      stroke(P[i][0], P[i][1], x, y, 0.0045, fire);
+      stroke(P[i][0], P[i][1], x, y, 0.0032, fire);
     }
   }
   S.add(mesh.grip).add(mesh['guard' + base]);
-  if (rarity === 0 && base === 0) S.add(mesh.chains);
   if (rarity === 2) S.add(mesh.thorns);
   if (rarity === 3) S.add(mesh.crown);
   const gem = col(GEM[rarity]);
-  G.gem(0, base === 0 ? 0.02 : 0, 0, 0.026 + rarity * 0.005, 0.034 + rarity * 0.007, base === 0 ? 0.085 : 0.075, gem, gem.clone().lerp(col(0xffffff), 0.35));
+  G.gem(0, 0, 0, 0.02 + rarity * 0.004, 0.027 + rarity * 0.006, 0.066, gem, gem.clone().lerp(col(0xffffff), 0.35));
   if (rarity === 3)
     // splinters of the blade that never quite settled back into it
     for (let i = 0; i < 9; i++) {
-      const y = 0.62 + i * 0.165,
+      const y = 0.75 + i * 0.175,
         s = i % 2 ? 1 : -1,
         [l, r] = shape.at(y),
-        x = (s < 0 ? l : r) + s * (0.085 + 0.03 * sin(i * 2.3));
+        x = (s < 0 ? l : r) + s * (0.06 + 0.02 * sin(i * 2.3));
       G.gem(x, y, 0.03 * sin(i * 1.7), 0.013, 0.05 - 0.012 * abs(sin(i)), 0.013, fire, core);
     }
   O.quad([-0.04, -0.75, 0], [0.04, -0.75, 0], [-0.04, 0, 0], [0.04, 0, 0], fire, fire);

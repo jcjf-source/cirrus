@@ -10,7 +10,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   SCALE = 1.16;
 // the light along his edges: moonlight, warm where the crowd is with him
 export const RIM = 0xffeed2; // warm ivory
-export const RIM_K = 0.3; // a wide, faint sheen where hammered iron turns away
+export const RIM_K = 0.2; // a wide, faint sheen where hammered iron turns away
 
 /* ---------- pose ----------
    a yaw, p pitch, r roll of blade, tw twist, ln lean, cr crouch, lh left hand on hilt, rc reach,
@@ -113,9 +113,9 @@ const LEAD = { swing1: -1, swing2: 1.7, slam: 1.7, throw: -1.2, night: 0.4 };
 // What he wears comes in four pieces, each a sculpture of its own; put on together they are one body, drawn at once.
 const SLOTS = ['helm', 'chest', 'gloves', 'boots'],
   LOOKS = [
-    { trim: 0x6b635b, vein: 0x000000, cape: null },
-    { trim: 0xc09a58, vein: 0x000000, cape: { dark: 0x24221f, light: 0x5f5951, trim: 0x57504a } },
-    { trim: 0xe8bb52, vein: 0xffa32e, cape: { dark: 0x120e1a, light: 0x4b3d60, trim: 0xb98a38 } },
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x1c1b20, light: 0x3e3b44, trim: 0x302d35 } },
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x1c1b20, light: 0x3e3b44, trim: 0x302d35 } },
+    { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x17131f, light: 0x40364f, trim: 0x8f7040 } },
   ];
 // a look with nothing that glows still needs a mesh to draw: one triangle without size
 const NOTHING = new T.BufferGeometry();
@@ -209,7 +209,7 @@ export class Hero {
     const cut = filigree(),
       mat = (this.mat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0 })),
       // the sword has its own material, so nothing switches between skinned and plain shaders; it flashes and glows with the body
-      blade = (this.bladeMat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0 })),
+      blade = (this.bladeMat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0, hone: 0.34 })),
       silhouette = () => {
         const m = new T.MeshBasicMaterial({ color: 0x7a2a52, depthFunc: T.GreaterDepth, depthWrite: false, side: T.DoubleSide });
         m.onBeforeCompile = (s) => {
@@ -266,7 +266,7 @@ export class Hero {
     this.skins = { far, body: skin(mat, 2), glow: skin(this.gems, 2) };
     far.userData.sil = 1;
 
-    this.cape = new Cape(scene, rags(charMat(RIM, 0.2)), { len: 1.46, wide: 0.56, flare: 0.78, torn: 1 });
+    this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 1.6, wide: 0.7, flare: 0.8, torn: 1 });
     this.wear({});
     this.root.scale.setScalar(SCALE);
     this.sword = new T.Group();
@@ -516,7 +516,7 @@ export class Hero {
     spring(s.hx, P.hx + slow * 0.03 * idle + beat * 0.03 * spd, 420, 34, dt);
     spring(s.hz, P.hz, 420, 34, dt);
     spring(s.hip, SIZE.hip - P.cr - spd * 0.045 - this.wide * 0.05 + br * 0.006 * idle, act ? 700 : 240, act ? 46 : 19, dt);
-    const hy = clamp(s.hip.x, 0.3, 1.06) - two * 0.04 * spd,
+    const hy = clamp(s.hip.x, 0.3, SIZE.hip + 0.08) - two * 0.04 * spd,
       hipYaw = ahead * 0.42 - swing * 0.24 * spd + slow * 0.05 * idle;
     this.hips.position.set(s.hx.x, hy, s.hz.x);
     this.hips.rotation.set(s.lean.x * 0.22 + s.push.x * 0.3, hipYaw, beat * 0.075 * spd - slow * 0.035 * idle + s.side.x * 0.3, 'YXZ');
@@ -560,7 +560,7 @@ export class Hero {
     this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE_R);
     // the free hand pumps against the leading leg
     const pump = -swing * spd;
-    H.set(0.4 - Math.max(0, pump) * 0.16, -0.03 + spd * 0.15 + pump * 0.13 + this.breath, 0.1 + pump * 0.33 - this.wide * 0.1);
+    H.set(0.46 - Math.max(0, pump) * 0.16, -0.03 + spd * 0.15 + pump * 0.13 + this.breath, 0.1 + pump * 0.33 - this.wide * 0.1);
     this.arm('L', G.copy(this.sword.position).addScaledVector(Y, -0.5), G2.copy(H), P.lh, POLE_L);
 
     // feet
@@ -594,12 +594,12 @@ export class Hero {
         pitch = lerp(0.75 + 0.55 * Math.sin(Math.PI * Math.min(1, q * 1.6)), -0.3, smooth(0.25, 0.95, q));
       }
       // how he stands: lead foot forward, rear heel lifting as his weight goes through
-      const w = 0.125 + this.wide * 0.1 * (1 - spd * 0.5),
+      const w = 0.15 + this.wide * 0.1 * (1 - spd * 0.5),
         sz = sd * (0.085 + this.wide * 0.2) * this.st,
         heel = front ? 0 : clamp(s.hz.x * 3.2, 0, 0.55) * this.wide,
         gait = spd;
       H.set(
-        lerp(sd * w, sd * 0.075, gait) + rx * z * gait,
+        lerp(sd * w, sd * 0.1, gait) + rx * z * gait,
         SIZE.ankle +
           y * gait +
           (sd * lead > 0 ? this.sv * 0.2 : 0) +
@@ -620,7 +620,7 @@ export class Hero {
     this.root.updateMatrixWorld(true);
     if (this.cape.m.visible) this.cape.update(dt, this.torso, this.root, spd * 5);
     this.b.set(0, 0.45, 0).applyMatrix4(this.sword.matrixWorld);
-    this.t.set(0, 2.2, 0).applyMatrix4(this.sword.matrixWorld);
+    this.t.set(0, 2.4, 0).applyMatrix4(this.sword.matrixWorld);
   }
 }
 
@@ -645,8 +645,11 @@ function rags(m) {
           if(c.y>5.&&h>.8&&length(p*vec2(1.9,1.)+.12*sin(p.yx*9.))<.2+.16*(h-.8)*5.) discard; }
         #include <color_fragment>
         { float t=sin(vW.x*420.)*sin(vW.y*520.); diffuseColor.rgb*=.94+.1*t*smoothstep(1.2,.3,fwidth(vW.x)*420.);
-          diffuseColor.rgb*=.86+.2*sin(vW.x*9.+vW.y*5.)*sin(vW.y*13.+2.); }`,
-      );
+          diffuseColor.rgb*=.86+.2*sin(vW.x*9.+vW.y*5.)*sin(vW.y*13.+2.);
+          diffuseColor.rgb*=.82+.34*pow(.5+.5*sin(vW.x*37.+1.6*sin(vW.x*11.)+.7*sin(vW.y*3.)),1.5)*smoothstep(-.1,.4,vW.y); }`,
+      )
+      // near-black wool must not be taken for near-black steel
+      .replace('#include <metalnessmap_fragment>', 'vec3 wool=diffuseColor.rgb;\n#include <metalnessmap_fragment>\ndiffuseColor.rgb=wool; metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.92);');
   };
   m.customProgramCacheKey = () => 'rags';
   return m;
@@ -670,7 +673,7 @@ export class Cape {
       weave = [];
     this.wide = wide;
     this.flare = flare;
-    this.back = torn ? -0.18 : -0.2; // the hero's hangs from under a mantle
+    this.back = torn ? -0.195 : -0.2; // the hero's hangs from under a mantle
     g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage));
     for (let j = 0; j < H; j++)
       for (let i = 0; i < W; i++) {
