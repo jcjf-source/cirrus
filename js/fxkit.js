@@ -126,6 +126,11 @@ function crackTexture() {
 export const NOISE = { value: noiseTexture() };
 const CRACK = { value: crackTexture() };
 
+// Ink smoke going up a column: u round it, y up it, f how squarely it faces you. Leaves c, al, sm (violet body) and em (ember seams)
+export const INKED = (u, y, t, s, f) => `
+  float n0=texture2D(N,vec2(${u}*2.+${s},${y}*.55-${t}*.5)).r, n1=texture2D(N,vec2(${u}*3.+${s}*2.+n0*.35,${y}*.9-${t}*.85)).g, body=n0*.6+n1*.5+smoothstep(.0,.75,${f})*.42-${y}*.62;
+  float al=smoothstep(.42,.72,body)*smoothstep(0.,.35,${f})*smoothstep(1.,.7,${y})*.94, sm=smoothstep(.8,.45,body)*.55, em=smoothstep(.045,.0,abs(n1-.6-(n0-.5)*.2))*smoothstep(.42,.6,n0)*smoothstep(.95,.1,${y})*smoothstep(.3,.7,${f}); vec3 c=vec3(.012,.008,.014);`;
+
 /* ---------- batches ---------- */
 // attrs: [name, size]. Push writes one instance; nothing is allocated while playing.
 class Batch {
@@ -200,7 +205,8 @@ export const SLASH = 0,
   VORTEX = 2,
   SHAFT = 3,
   BANNER = 4,
-  CRESCENT = 5;
+  CRESCENT = 5,
+  SMOKE = 6;
 export class Sweeps extends Batch {
   constructor(scene) {
     super(
@@ -221,13 +227,13 @@ export class Sweeps extends Batch {
         v=position.xy; A=iA; B=iB; k=vec4(iG.w,iY.z,iY.w,iG.x); gl_Position=projectionMatrix*viewMatrix*w; }`,
       `varying vec2 v; varying vec4 A,B,k; varying float fc; uniform sampler2D N;
       const vec3 gold=vec3(1.,.62,.2);
-      void main(){ float m=k.x, t=k.y, al=0.; vec3 c=A.rgb, hot=mix(B.rgb,vec3(1.),.6);
+      void main(){ float m=k.x, t=k.y, al=0.; vec3 c=A.rgb, hot=mix(B.rgb,vec3(1.,.6,.3),.7);
         if(m<.5){ // a cut: pointed at the front, fat behind it, eaten away from the tail
           float u=k.z>0.?v.x:1.-v.x, h=(1.-pow(1.-min(t*2.3,1.),2.4))*1.04, s=h-u; if(s<0.) discard;
           float q=min(s/.86,1.), W=pow(min(min(s,1.02-u)/.2,1.),.6)*pow(1.-q,.62)*.94, x=(v.y-1.+W)/max(W,.001); if(x<0.) discard;
           float n=texture2D(N,vec2(u*.75-t*.5+B.a,v.y*.8+B.a)).g, e=max(0.,t*1.75-.55)+q*.4-.12, r=n*.72+x*.34-e;
           float st=smoothstep(.5,.64,texture2D(N,vec2(u*.5+B.a,v.y*1.25)).g);
-          c=mix(A.rgb,mix(A.rgb,B.rgb,.75),st*smoothstep(.15,.7,x)); c=mix(c,B.rgb*1.5,smoothstep(.7,.84,x));
+          c=mix(A.rgb,mix(A.rgb,B.rgb,.5),st*smoothstep(.15,.7,x)); c=mix(c,vec3(1.,.2,.04)*2.2,smoothstep(.66,.74,texture2D(N,vec2(u*.5+B.a,v.y*1.25)).g)*smoothstep(.3,.7,x)*(1.-q)); c=mix(c,B.rgb*1.2,smoothstep(.76,.88,x)*.8);
           c=mix(c,gold*1.7,smoothstep(.70,.735,x)*smoothstep(.79,.755,x)*(1.-q)); c=mix(c,hot*2.7,smoothstep(.88,.94,x)*(1.-q*.75));
           c=mix(B.rgb*2.,c,smoothstep(.0,.1,r)); al=smoothstep(.0,.035,r)*smoothstep(0.,.1,x+st*.1)*(.62+.38*smoothstep(.1,.6,x)); }
         else if(m<1.5){ // a shock front: hard outside, torn inside
@@ -236,8 +242,8 @@ export class Sweeps extends Batch {
         else if(m<2.5){ // a spin: two blades of ink that follow the sword around
           float s=fract(t-v.x), s2=fract(s+.5), arm=max(pow(1.-s,2.2)*smoothstep(0.,.13,s),.62*pow(1.-s2,3.)*smoothstep(0.,.13,s2));
           float n=texture2D(N,vec2(v.x*2.-t*2.,v.y*.9+B.a)).g, st=smoothstep(.42,.6,n), ed=smoothstep(.86,.95,v.y);
-          float x=smoothstep(1.-arm*1.1,1.-arm*1.1+.3,v.y); c=mix(A.rgb,B.rgb*1.25,st*.5*arm); c=mix(c,hot*2.4,ed*smoothstep(.45,1.,arm)); c=mix(c,B.rgb*1.2,ed*(1.-smoothstep(.45,1.,arm)));
-          al=max(x*mix(.45,1.,st)*smoothstep(.03,.3,arm), ed*.35*st)*smoothstep(1.,.985,v.y)*smoothstep(0.,.12,v.y); }
+          float x=smoothstep(1.-arm*1.1,1.-arm*1.1+.3,v.y); c=mix(A.rgb,B.rgb*.8,st*.4*arm); c=mix(c,vec3(1.,.2,.04)*2.6,smoothstep(.6,.68,n)*smoothstep(.25,.7,arm)*x); c=mix(c,hot*2.4,ed*smoothstep(.45,1.,arm)); c=mix(c,B.rgb*1.2,ed*(1.-smoothstep(.45,1.,arm)));
+          al=max(x*mix(.68,1.,st)*smoothstep(.03,.3,arm), ed*.25*st)*smoothstep(1.,.985,v.y)*smoothstep(0.,.12,v.y); }
         else if(m<3.5){ // a shaft of light, soft at its sides
           float n=texture2D(N,vec2(v.y*.35-t*1.3+B.a,v.x*2.)).g, f=fc*fc; float core=smoothstep(.8,1.,fc);
           al=pow(1.-v.y,1.25)*f*(.5+.75*smoothstep(.35,.7,n)); c=mix(A.rgb,B.rgb,core*.7*(1.-v.y)+.15); c*=1.+core*.9*(1.-v.y); }
@@ -246,6 +252,8 @@ export class Sweeps extends Batch {
           if(d<0.||tr>.93) discard; float n=texture2D(N,vec2(v.x*3.,y*.5+B.a)).r;
           float g=max(smoothstep(.13,.08,d),smoothstep(.9,.93,y)); g=max(g,smoothstep(.05,.02,abs(length(vec2((x-.5)*1.3,(y-.62)))-.13)));
           c=mix(A.rgb*(.7+.6*y),B.rgb*1.7,g); al=smoothstep(t-.12,t,n*.75+.25*y+(1.-t)*.4)*.94; }
+        else if(m>5.5){ // a column of ink
+          float sm, em; ${INKED('v.x', 'v.y', 't', 'B.a', 'fc').replace('float al=', 'al=').replace('vec3 c=', 'c=')} c=mix(c,A.rgb*1.6,sm); c=mix(c,B.rgb*3.,em); }
         else { // a flying crescent
           float w=sqrt(max(0.,sin(v.x*3.14159)))*.92, x=(v.y-1.+w)/max(w,.001); if(x<0.) discard;
           c=mix(A.rgb,B.rgb*1.3,smoothstep(.45,.8,x)); c=mix(c,hot*2.5,smoothstep(.82,.93,x)); al=smoothstep(0.,.25,x)*smoothstep(0.,.05,v.x)*smoothstep(1.,.95,v.x); }
@@ -292,7 +300,7 @@ export class Marks extends Batch {
       void main(){ vec4 w=iM*vec4(position,1.); p=position.xz; k=iG; A=iA; B=iB; sz=vec2(length(iM[0].xyz),length(iM[2].xyz)); vec3 d=w.xyz-cameraPosition; par=w.xz-d.xz/min(d.y,-1.)*2.2; gl_Position=projectionMatrix*viewMatrix*w; }`,
       `varying vec2 p,par; varying vec2 sz; varying vec4 k,A,B; uniform sampler2D N,K;
       const vec3 gold=vec3(1.,.66,.24);
-      vec3 night(vec2 q,float g){ vec3 c=mix(vec3(.008,.003,.018),vec3(.12,.02,.17),smoothstep(.35,.8,g*texture2D(N,q*.05).r)); float s=texture2D(N,q*.17).a+texture2D(N,q*.31+.4).a*.6; return c+vec3(.9,.8,1.)*s*s*3.2; }
+      vec3 night(vec2 q,float g){ vec3 c=mix(vec3(.006,.003,.01),vec3(.05,.008,.055),smoothstep(.35,.8,g*texture2D(N,q*.05).r)); float s=texture2D(N,q*.17).a+texture2D(N,q*.31+.4).a*.6; return c+vec3(.9,.8,1.)*s*s*3.2; }
       float line(float d,float w){ float f=fwidth(d); return smoothstep(w+f,w,abs(d)); }
       void main(){ float m=k.x, t=k.y, g=k.z, s=k.w, r=length(p), al=0.; vec3 c=A.rgb;
         if(m<.5){ // broken ground. g is how much it caves
@@ -310,7 +318,7 @@ export class Marks extends Batch {
           float ring=smoothstep(.055,.0,abs(r-D)); float bead=smoothstep(.2,0.,length(p-vec2(.40,-.40))); c=mix(B.rgb*1.1,gold*1.9,ring); c=mix(c,vec3(2.6,2.3,1.9),bead); al=max(ray*ray*.75,max(ring,bead)); c=mix(c,A.rgb,in_*(1.-ring*.6)*(1.-bead)); al=max(al,in_)*smoothstep(1.,.85,r); }
         else if(m<4.5){ // a rip in the sky
           float n=texture2D(N,vec2(p.x*.6+s,.2)).r-.5, n2=texture2D(N,vec2(p.x*2.+s,.7)).r-.5; float b=max(0.,1.-p.x*p.x), w=g*b*(1.-.3*abs(p.x))*.6, q=w-abs(p.y+(.16-n*.3)*g*b)+n2*.75*w; 
-          al=smoothstep(0.,.02,q); c=night(p*vec2(5.,3.)+s*7.,1.3); float rim=smoothstep(.16,.0,q); c=mix(c,B.rgb*2.,rim*rim); c=mix(c,vec3(2.8,2.5,3.),smoothstep(.045,.01,q)); float gl=smoothstep(-.3*g,0.,q)*(1.-al)*step(.001,w); c=mix(B.rgb*1.2,c,al); al=max(al,gl*gl*.55); }
+          al=smoothstep(0.,.02,q); c=night(p*vec2(5.,3.)+s*7.,1.3); float rim=smoothstep(.16,.0,q); c=mix(c,B.rgb*1.1,rim*rim); c=mix(c,vec3(2.4,.55,.13),smoothstep(.04,.008,q)*smoothstep(.35,.6,n+.55+.3*sin(p.x*17.+s*20.))); float gl=smoothstep(-.3*g,0.,q)*(1.-al)*step(.001,w); c=mix(B.rgb*1.2,c,al); al=max(al,gl*gl*.55); }
         else if(m<5.5){ // the moon seal: eight phases around a double ring
           float cs=cos(g),sn=sin(g); vec2 q=mat2(cs,-sn,sn,cs)*p; float a=atan(q.x,q.y), i=floor(a/.7854+.5), b=i*.7854; vec2 l=(mat2(cos(b),sin(b),-sin(b),cos(b))*q-vec2(0.,.76))/.092; float d=length(l);
           float ph=mod(i,8.)*.7854, x=cos(ph)*sqrt(max(0.,1.-l.y*l.y)), lit=step(d,1.)*(sin(ph+.001)>=0.?smoothstep(x-.12,x+.12,l.x):smoothstep(-x+.12,-x-.12,l.x)); if(mod(i,8.)<.5) lit=0.; 
@@ -318,7 +326,7 @@ export class Marks extends Batch {
           float n=texture2D(N,p*.5+s).r, band=step(.6,r)*step(r,.975), er=smoothstep(t*1.3-.42,t*1.3-.3,n); float v=max(ln,lit); c=mix(A.rgb,B.rgb*(1.8-t),v); al=max(v,band*.5)*er*smoothstep(.995,.98,r); al=max(al,(1.-smoothstep(.0,.6,r))*.0); }
         else if(m<6.5){ // the line Earthsplitter opens, z runs along it
           float z=p.y*.5+.5, L=z*sz.y*2.; float o=(texture2D(N,vec2(L*.09+s,.3)).r-.5)*.9+(abs(fract(L*.55+s)-.5)-.25)*.36; float w=(.34*pow(max(0.,1.-z),.4)+.04)*smoothstep(0.,.06,z)*(.75+texture2D(N,vec2(L*.31,s)).r*.7); float d=abs(p.x-o)-w*min(1.,g*8.-z*8.); if(z>g) discard;
-          float heat=pow(max(0.,1.-t*1.15),1.5); al=smoothstep(.04,-.02,d); float core=smoothstep(-.02,-w*.7-.02,d); c=mix(A.rgb,B.rgb*3.4,core*heat); c=mix(c,vec3(3.,2.6,3.2),core*core*heat*smoothstep(.25,.0,t)); float gl=smoothstep(.5,0.,d)*heat*.38; c=mix(B.rgb*1.2,c,al); al=max(al*min(1.,(1.-t)*4.),gl); }
+          float heat=pow(max(0.,1.-t*1.15),1.5); al=smoothstep(.04,-.02,d); float core=smoothstep(-.02,-w*.7-.02,d); c=mix(A.rgb,B.rgb*3.4,core*heat); c=mix(c,vec3(3.2,1.,.28),core*core*heat*smoothstep(.45,.0,t)); float gl=smoothstep(.5,0.,d)*heat*.38; c=mix(B.rgb*1.2,c,al); al=max(al*min(1.,(1.-t)*4.),gl); }
         else if(m<7.5){ // the glow under a drop, g more rays for better things
           float a=atan(p.y,p.x), ray=pow(abs(cos(a*(g+1.)+t*.6)),7.)*smoothstep(1.,.25,r)*smoothstep(.2,.35,r); float ln=line(r-.34,.022)+line(r-.42,.008)*step(1.5,g); al=max(min(ln,1.),max(ray*.42*step(1.5,g),smoothstep(.36,.0,r)*.38)); c=mix(A.rgb,B.rgb*1.5,min(1.,ln)); }
         else { // the full moon behind the sword
@@ -390,7 +398,7 @@ export class Flares extends Batch {
   }
 }
 
-/* ---------- warnings: the hard bright line is exactly where it hurts ---------- */
+/* ---------- warnings: light in the shape of the blow, feathered, with runes along it. The thin gold thread is exactly where it hurts ---------- */
 export class Warnings extends Batch {
   constructor(scene) {
     super(
@@ -404,18 +412,28 @@ export class Warnings extends Batch {
       ],
       48,
       2,
-      `attribute vec4 iT,iD,iA,iB; varying vec2 m; varying vec4 D,A; varying vec2 k; varying vec4 B;
-      void main(){ float e=.09; vec2 q; if(iB.x>.5) q=vec2((position.x-.5)*(iD.x+e*2.),mix(-e,iD.y+e,position.y)); else { float h=min(3.14159,iD.z+.6*step(iD.z,3.1)), a=(position.x-.5)*2.*h, R=position.y*(iD.x+e)/cos(h/56.); q=vec2(sin(a),cos(a))*R; }
+      `attribute vec4 iT,iD,iA,iB; varying vec2 m; varying vec4 D,A; varying vec4 B;
+      void main(){ float e=.34; vec2 q; if(iB.x>.5) q=vec2((position.x-.5)*(iD.x+e*2.),mix(-e,iD.y+e,position.y)); else { float h=min(3.14159,iD.z+.6*step(iD.z,3.1)), a=(position.x-.5)*2.*h, R=position.y*(iD.x+e)/cos(h/56.); q=vec2(sin(a),cos(a))*R; }
         m=q; D=iD; A=iA; B=iB; float c=cos(iT.z),s=sin(iT.z); gl_Position=projectionMatrix*viewMatrix*vec4(iT.x+q.x*c+q.y*s,iT.w,iT.y-q.x*s+q.y*c,1.); }`,
-      `varying vec2 m; varying vec4 D,A,B;
-      void main(){ float d,e,sz,r=length(m); // d: metres inside the edge, e: how far along the timer runs
-        if(B.x>.5){ d=min(D.x*.5-abs(m.x),min(m.y,D.y-m.y)); e=m.y; sz=D.y; } else { d=D.x-r; e=r; sz=D.x; if(D.z<3.1){ float an=D.z-abs(atan(m.x,m.y)); d=min(d,an<1.57?r*sin(an):r); } }
-        float w=fwidth(d)+.004, k=D.w, late=smoothstep(.78,1.,k)*B.y; if(d<-.085) discard;
-        float rim=smoothstep(-w,0.,d)*smoothstep(.1+w,.1,d), hair=smoothstep(.045+w,.045,abs(d-.26))*.35, f=smoothstep(w,-w,e-k*sz), front=smoothstep(.09+w,.03,abs(e-k*sz))*B.y;
-        float chev=B.x>.5?smoothstep(.12,.0,abs(fract((m.y-abs(m.x)*.6)*.5-k*2.)-.5)-.1):0.;
-        float al=(.13+f*(.24+chev*.13))*(1.-.4*step(B.x,.5)*smoothstep(7.,15.,sz))+exp(-max(d,0.)*2.)*.2; vec3 c=mix(A.rgb,A.rgb*1.15+.05,f); al=max(al,hair+al*.6); al=max(al,front*.85*step(0.,d)); c=mix(c,mix(A.rgb,vec3(1.),.55)*1.2,front); al=mix(al,.97,rim); c=mix(c,mix(A.rgb,vec3(1.),.04+.7*late)*(1.+.5*late),rim); al+=late*.1;
-        float out_=smoothstep(w,-w,d); c=mix(c,vec3(.13,.01,.08),out_); al=mix(al,.5*smoothstep(-.085,-.02,d),out_);
-        al*=A.a; if(al<.01) discard; gl_FragColor=vec4(c,min(al,.97));${COL}}`,
+      `varying vec2 m; varying vec4 D,A,B; uniform sampler2D N;
+      float bar(float d,float w){ float f=fwidth(d)+.004; return smoothstep(w+f,w,abs(d)); }
+      // a letter nobody can read: a stave, and two of six strokes
+      float rune(vec2 q,float id){ float h=fract(sin(id*78.233+1.7)*43758.5), g=fract(h*17.3), o=bar(q.x,.05)*step(abs(q.y),.42);
+        float y=(h-.5)*.4; o=max(o,bar((q.y-y)-(g<.5?1.:-1.)*abs(q.x)*.9,.05)*step(abs(q.x),.3)); o=max(o,h<.4?bar(length(q-vec2(0.,.2))-.17,.045):h<.7?bar(q.y+.28,.045)*step(abs(q.x),.24):bar(abs(q.x)-.24,.04)*step(abs(q.y+.1),.28)); return o; }
+      void main(){ float d,e,sz,s,r=length(m); // d: metres inside the edge, e: how far along the timer runs, s: metres along the edge
+        if(B.x>.5){ float a=D.x*.5-abs(m.x), b=min(m.y,D.y-m.y); d=min(a,b); s=a<b?m.y:m.x; e=m.y; sz=D.y; } else { float an=atan(m.x,m.y); d=D.x-r; s=an*D.x; e=r; sz=D.x; if(D.z<3.1){ float q=D.z-abs(an), b=q<1.57?r*sin(q):r; if(b<d){ d=b; s=r; } } }
+        if(d<-.32) discard;
+        // crimson at heart, amber where it burns; a warning in another ink keeps to its own
+        float foe=step(.6,A.r)*step(A.g,.2), k=D.w, late=smoothstep(.72,1.,k)*B.y, w=fwidth(d)+.004, in_=smoothstep(-w,w,d), n=texture2D(N,m*.11+vec2(0.,-k*.35)).r;
+        vec3 gold=mix(A.rgb*1.25+.06,vec3(1.,.5,.13),foe), deep=mix(A.rgb,vec3(.82,.03,.025),foe);
+        float f=smoothstep(.22,-.22,e-k*sz), front=exp(-abs(e-k*sz)*7.)*B.y*in_, chev=B.x>.5?smoothstep(.2,.0,abs(fract((m.y-abs(m.x)*.6)*.5-k*2.)-.5)-.08):0.;
+        float wide=1.-.35*step(B.x,.5)*smoothstep(7.,15.,sz);
+        // light lying on stone: strongest along the edge, thin and smoky in the middle, and it spills a little over
+        float body=(.2+f*(.3+chev*.12))*(.72+.56*n)*wide+exp(-max(d,0.)*2.6)*.3; body*=in_; float spill=(1.-in_)*exp(d*11.)*.4;
+        float thread=bar(d-.035,.022)*(.62+.38*late), inner=bar(d-.47,.012)*.42, cell=s/.4, rn=rune(vec2(fract(cell)-.5,(d-.255)/.3),floor(cell)+floor(D.x*7.))*step(.09,d)*step(d,.42)*step(1.6,sz)*(.4+.4*f);
+        vec3 c=mix(deep,gold,clamp(exp(-max(d,0.)*3.2)*.5+front*.8+spill,0.,1.)); float lines=max(thread,max(inner,rn)*in_); c=mix(c,gold*(1.15+.9*late),lines); c+=gold*front*.6;
+        float al=max(max(body,spill),max(front*.72,lines*.9))+late*.1*in_;
+        al*=A.a; if(al<.01) discard; gl_FragColor=vec4(c,min(al,.95));${COL}}`,
       { polygonOffset: true, polygonOffsetFactor: -2 },
     );
   }

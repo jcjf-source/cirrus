@@ -1,5 +1,5 @@
 // The kit of parts every place is built from: a mesh builder, one painted atlas, one material, and the props themselves.
-import { T, toon, GLEAM, TAU, lerp, clamp, rng, sph, ico, cyl, cone, box, tor } from './gfx.js';
+import { T, pbr, relief, TAU, lerp, clamp, rng, sph, ico, cyl, cone, box, tor } from './gfx.js';
 import { unpack } from './mesh.js';
 import M from './mesh/places.js';
 import { TREES } from './mesh/placetrees.js';
@@ -301,9 +301,10 @@ function paint() {
         pts.push([p[0] + Math.cos(a) * 17, p[1] + Math.sin(a) * 14]);
       }
       for (const [w, col] of [
-        [5, 'rgba(92,62,24,.75)'],
-        [2.6, '#e2ab48'],
-        [1, '#ffe7a6'],
+        [11, 'rgba(84,64,40,.08)'],
+        [6.5, 'rgba(84,62,36,.16)'],
+        [2.8, '#c89a42'],
+        [1.3, '#ebc678'],
       ]) {
         x.strokeStyle = col;
         x.lineWidth = w;
@@ -315,7 +316,7 @@ function paint() {
   });
   band('ashlar', (H) => {
     // dressed blocks, each cut a little differently, weather running down them
-    fill('#7d7264', 0, -5, S, H + 10);
+    fill('#94897a', 0, -5, S, H + 10);
     const n = 8;
     for (let j = 0; j < 4; j++) {
       const h = H / 4;
@@ -324,8 +325,8 @@ function paint() {
           v = 205 + R(38);
         wrap((i + (j % 2) * 0.5) * w, w, (X) => {
           fill(`rgb(${v},${v - 7},${v - 20})`, X + 2, j * h + 2, w - 4, h - 4);
-          fill('rgba(255,250,236,.5)', X + 2, j * h + 2, w - 4, 3);
-          fill('rgba(70,56,40,.22)', X + 2, j * h + h - 6, w - 4, 4);
+          fill('rgba(255,250,236,.22)', X + 2, j * h + 2, w - 4, 3);
+          fill('rgba(70,56,40,.14)', X + 2, j * h + h - 8, w - 4, 6);
         });
       }
     }
@@ -349,11 +350,8 @@ export const wind = { value: 0 },
 let mat = null;
 export function propMat() {
   if (mat) return mat;
-  mat = toon({ map: paint() });
-  mat.onBeforeCompile = (s) => {
-    seeThrough(s);
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', GLEAM + '\n#include <opaque_fragment>');
-  };
+  mat = pbr({ map: paint(), normalMap: relief(atlas.image, 0.9) }, 'metal');
+  mat.onBeforeCompile = seeThrough;
   mat.customProgramCacheKey = () => 'prop';
   return mat;
 }

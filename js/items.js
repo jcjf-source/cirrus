@@ -3,12 +3,12 @@ import { rand, pick } from './gfx.js';
 import { TALENTS } from './stars.js';
 
 export const RARITY = [
-  { name: 'Common', color: '#e9e6f5' },
-  { name: 'Enchanted', color: '#5cb8ff' },
-  { name: 'Rare', color: '#ffd24a' },
-  { name: 'Mythic', color: '#2ff0b8' },
+  { name: 'Common', color: '#d8d0c0' },
+  { name: 'Enchanted', color: '#6f9fd8' },
+  { name: 'Rare', color: '#d9ac4c' },
+  { name: 'Mythic', color: '#4fd8b0' },
 ];
-export const SET_COLOR = '#ff9df0';
+export const SET_COLOR = '#d08aa8';
 export const colorOf = (it) => (it.set ? SET_COLOR : RARITY[it.rarity].color);
 export const SLOTS = { sword: 'Greatsword', helm: 'Helm', chest: 'Chest', gloves: 'Gloves', boots: 'Boots', amulet: 'Amulet', ring: 'Ring' };
 

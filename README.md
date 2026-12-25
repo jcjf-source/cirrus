@@ -1,6 +1,6 @@
 # Cirrus
 
-A sky-fantasy action RPG prototype. You are a gladiator of the dark with a giant two-handed sword, fighting the creatures of light across floating islands.
+A dark baroque action RPG prototype among floating islands. You are a gladiator of the dark with a giant two-handed sword, fighting the creatures of light.
 
 ## Run it
 
@@ -53,15 +53,18 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/foes.js`, `js/foeparts.js`, `js/beasts.js`, `js/bossmodel.js` | The creatures of light and their leader |
 | `js/fx.js`, `js/fxkit.js` | Particles, stone, shattering, attack warnings; the shared effect shaders and their batches |
 | `js/fxskills.js` | How each skill, blow and reward looks |
-| `js/post.js` | Bloom, contact shade, colour grade, shockwaves |
+| `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves |
 | `js/ui.js` | HUD, menus, input |
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |
 | `js/score.js` | The music: tunes, chords, drum patterns, and how they follow the fight |
 | `js/bossmusic.js`, `js/players.js` | A theme for each of the other bosses; how a line or a chord is played |
 | `js/bake.js`, `js/synth.js` | Rendering the instruments and impacts in a worker; mixing, echo and limiter |
+| `js/firelight.js` | The lamps that follow the camera from fire to fire, and the pools of light they lay on the floor |
+| `js/eclipse.js` | The ring of ink smoke under the gladiator; its gold tip points to the next goal |
 | `js/veil.js` | The curtain of cloud while an island is made |
-| `js/icons.js` | Painted SVG art: skills, items by slot and base, omens, islands, the logo |
-| `js/gfx.js` | Shared rendering helpers |
+| `js/icons.js` | Painted SVG art: items by slot and base, omens, islands, the logo |
+| `art/ui/` | Skill icons, rarity frames, the boss bar and the sun round the level, cut from `concept-art/ui/` by `tools/uikit.py` (needs Python with Pillow) |
+| `js/gfx.js` | Shared rendering helpers and the one physically based material: stone grain, gold and iron, soft shadows, the sky metal mirrors |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs` and `sculpt.mjs` are shared by the others |
 

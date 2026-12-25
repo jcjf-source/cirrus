@@ -246,14 +246,11 @@ const NOWHERE = { add() {} };
 /* ---------- the body ---------- */
 function model({ M, body, add }) {
   const u = gild(M.mat),
-    geo = unpack(mesh.main),
-    probe = add(geo),
-    ink = probe.children[0].material;
-  body.remove(probe);
-  M.mat.userData.u.uRim.value.set(0xffc27a).multiplyScalar(0.5);
+    geo = unpack(mesh.main);
+  M.mat.userData.u.uRim.value.set(0xffd9a0).multiplyScalar(0.26);
   // things without bones have materials of their own, so nothing switches between two shaders in one frame
-  const plain = charMat(0xffc27a, 0.4),
-    flesh = charMat(0xb9a2ff, 0.5), // the face stays a face, whatever the plate does
+  const plain = charMat(0xffd9a0, 0.28),
+    flesh = charMat(0xffe6c8, 0.2), // the face stays a face, whatever the plate does
     lamp = glowMat(),
     fire = glowMat(1.55);
   for (const m of [plain, flesh]) Object.assign(m.userData.u, { uFlash: M.mat.userData.u.uFlash, uFlashC: M.mat.userData.u.uFlashC });
@@ -285,7 +282,6 @@ function model({ M, body, add }) {
     L: frame(new T.Quaternion(), V(...FRAMES[BONES.uaL].y), V(...FRAMES[BONES.uaL].z)),
   };
   const sk = new T.Skeleton(list, inv),
-    line = new T.BufferGeometry(),
     skin = (g, m) => {
       const s = new T.SkinnedMesh(g, m);
       s.bind(sk, new T.Matrix4());
@@ -293,12 +289,9 @@ function model({ M, body, add }) {
       body.add(s);
       return s;
     };
-  for (const k in geo.attributes) line.setAttribute(k, geo.attributes[k]);
-  line.setIndex(new T.BufferAttribute(geo.index.array.subarray(0, mesh.main.line), 1)); // gold inlay has no outline of its own
   const main = skin(geo, M.mat),
     face = skin(unpack(mesh.face), flesh),
     burn = skin(unpack(mesh.glow), lamp);
-  skin(line, ink);
   main.castShadow = true;
   face.visible = false;
   // the sword travels: in the hand, through the air, or standing in the floor
@@ -1487,7 +1480,7 @@ function stagger(g, e, t) {
   const era = e.era,
     ok = () => g.boss === e && !e.dead && e.era === era;
   g.fx.shards(e.x, 2, e.z, 14, [0xffffff, 0xffd98a], 8);
-  g.fx.ring(e.x, e.z, 3.6, 0xc7a2ff, 0.5);
+  g.fx.ring(e.x, e.z, 3.6, 0xb0406f, 0.5);
   g.post.wave(e.x, 1.4, e.z, 0.8, g.cam);
   g.freeze = Math.max(g.freeze, 0.1);
   g.punch(0.7);
@@ -1627,7 +1620,7 @@ function bind(g, e) {
       const X = (e.x + p.x) / 2,
         Z = (e.z + p.z) / 2,
         ours = L.v > 0;
-      g.fx.sparks(X, 2, Z, 4, ours ? [0xb98cff, 0xffffff] : [HOT, 0xffffff], 11 + Math.abs(L.v) * 8);
+      g.fx.sparks(X, 2, Z, 4, ours ? [0xb0406f, 0xffffff] : [HOT, 0xffffff], 11 + Math.abs(L.v) * 8);
       if (Math.random() < 0.35) g.fx.star(X, 2, Z, 1.3 + Math.abs(L.v) * 1.4, ours ? 0xd9b8ff : PALE);
       g.shake(0.16 + Math.abs(L.v) * 0.1);
       if (Math.random() < 0.3) sfx('clang', 0.35);
@@ -1639,9 +1632,9 @@ function bind(g, e) {
     M.shiver = 0;
     e.immune = false;
     unlock(g, e);
-    g.fx.star(X, 1.8, Z, 3.2, won ? 0xe6d4ff : PALE);
+    g.fx.star(X, 1.8, Z, 3.2, won ? 0xffe6c4 : PALE);
     g.fx.ring(X, Z, 5, won ? 0x9a6bff : HOT, 0.45);
-    g.fx.sparks(X, 1.8, Z, 30, won ? [0xb98cff, 0xffffff] : [HOT, 0xffffff], 20);
+    g.fx.sparks(X, 1.8, Z, 30, won ? [0xb0406f, 0xffffff] : [HOT, 0xffffff], 20);
     g.post.wave(X, 1.6, Z, 1.5, g.cam);
     g.post.kick = 1;
     g.buzz(50);
@@ -1834,7 +1827,7 @@ function remember(g, e) {
     g.post.wave(e.x, 2, e.z, 2, g.cam);
     g.fx.shards(e.x, 2.4, e.z, 34, [0xffffff, 0xffd98a, 0xfff1e0], 9);
     g.fx.burst(e.x, 1.8, e.z, 20, [0x2a0f66, 0x9a6bff], 7);
-    g.fx.ring(e.x, e.z, 10, 0x7a4dff, 0.8);
+    g.fx.ring(e.x, e.z, 10, 0x6b2468, 0.8);
     g.fx.crack(e.x, e.z, 4.5, 30);
   });
   at(2.9, () => {
@@ -1933,15 +1926,15 @@ function die(g, e) {
     g.slow = 1;
     g.freeze = 0.1;
     g.fx.shatter('boss:duel', M.root, 0, 0, 1.4);
-    g.fx.sparks(e.x, 2, e.z, 50, [0xffc45a, 0xfff0c0, 0xc7a2ff], 20);
+    g.fx.sparks(e.x, 2, e.z, 50, [0xffc45a, 0xfff0c0, 0xb0406f], 20);
     g.fx.crack(e.x, e.z, 5, 9);
-    g.fx.burst(e.x, 1.8, e.z, 24, [0x2a0f66, 0x9a6bff, 0xc7a2ff], 8);
+    g.fx.burst(e.x, 1.8, e.z, 24, [0x2a0f66, 0x9a6bff, 0xb0406f], 8);
     g.post.wave(e.x, 2, e.z, 2.2, g.cam);
     g.post.kick = 1;
     g.shake(1);
     g.buzz(100);
-    g.fx.beam(e.x, e.z, 2.4, 0x7a4dff, 1.4, 24);
-    g.fx.ring(e.x, e.z, 12, 0x7a4dff, 1);
+    g.fx.beam(e.x, e.z, 2.4, 0x6b2468, 1.4, 24);
+    g.fx.ring(e.x, e.z, 12, 0x6b2468, 1);
     left(g, e.x, e.z, e.face);
     g.bossSpoils(e);
   });
@@ -1950,7 +1943,7 @@ function die(g, e) {
 function left(g, x, z, f) {
   const o = new T.Group(),
     b = new T.Mesh(BLADE, glowMat(1.55));
-  o.add(b, new T.Mesh(unpack(mesh.hilt), charMat(0xb9a2ff, 0.4)));
+  o.add(b, new T.Mesh(unpack(mesh.hilt), charMat(0xffd9a0, 0.4)));
   plant(o, x, z, f);
   g.fx.add(o, 14, (t) => {
     const s = t * 14,

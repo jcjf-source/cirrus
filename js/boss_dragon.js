@@ -1,7 +1,7 @@
 // Haemuri, the Almost Dragon. A serpent has to wait a thousand years and be given a sun. He waited nine hundred and took one.
 // He is longer than the floor is wide, so the fight is about where the rest of him is: he leaves over one side and comes back over another,
 // lies down across you, coils round you, hides you from himself. Whatever part of him you can reach is the part you hit.
-import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, box, toon } from './gfx.js';
+import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, box, pbr } from './gfx.js';
 import { DANGER, FLAME, PUFF } from './fx.js';
 import { sfx, setMood } from './audio.js';
 import { dragonModel, LONG, STEP, NECK, G, girth } from './dragonrig.js';
@@ -689,7 +689,7 @@ const MOVES = {
       const t0 = 0.35 + n * 0.12 + 1.05,
         beat = 1.55,
         life = t0 + shots * beat + 0.2,
-        im = new T.InstancedMesh(scaleGeo(), toon(), n);
+        im = new T.InstancedMesh(scaleGeo(), pbr({}, 'metal'), n);
       im.frustumCulled = false;
       im.castShadow = true;
       let clock = 0,
@@ -1482,7 +1482,7 @@ export function dragonDie(g, e) {
     g.post.kick = 1;
     g.shake(1.1);
     g.buzz(120);
-    g.fx.ring(cx, cz, 14, 0x7a4dff, 1);
+    g.fx.ring(cx, cz, 14, 0x6b2468, 1);
     sfx('shatter');
     sfx('big');
     worm = smallSnake(g, cx, cz + 0.8, LAST - END + 0.6);
@@ -1499,7 +1499,7 @@ export function dragonDie(g, e) {
 function smallSnake(g, x, z, dur) {
   const n = 46,
     geo = new T.SphereGeometry(1, 8, 6),
-    m = new T.InstancedMesh(geo, new T.MeshToonMaterial({ gradientMap: toon().gradientMap }), n),
+    m = new T.InstancedMesh(geo, pbr({ vertexColors: false }), n),
     c = new T.Color();
   m.frustumCulled = false;
   m.castShadow = true;

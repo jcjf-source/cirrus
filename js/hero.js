@@ -1,5 +1,5 @@
 // The gladiator: one skinned body, inverse-kinematic limbs led by the sword, springs for everything that lags, and a cloth cape.
-import { T, glowMat, charMat, outlineMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
+import { T, glowMat, charMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
 import { EDGE, FLAME, swordGeo } from './sword.js';
 import { unpack } from './mesh.js';
 import { filigree } from './filigree.js';
@@ -9,7 +9,8 @@ import mesh from './mesh/hero.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   SCALE = 1.16;
 // the light along his edges: moonlight, warm where the crowd is with him
-export const RIM = 0xa89c92;
+export const RIM = 0xffeed2; // warm ivory
+export const RIM_K = 0.3; // a wide, faint sheen where hammered iron turns away
 
 /* ---------- pose ----------
    a yaw, p pitch, r roll of blade, tw twist, ln lean, cr crouch, lh left hand on hilt, rc reach,
@@ -143,21 +144,14 @@ const dress = (look, key) => {
     }
     out.setAttribute(k, new T.BufferAttribute(a, w, !!norm));
   }
-  // everything with an outline first, then what has none
   const I = [];
-  let line = 0;
-  for (const part of [0, 1]) {
-    let o = 0;
-    U.forEach((g, i) => {
-      const x = g.index.array,
-        cut = G[i].line ?? x.length;
-      for (let j = part ? cut : 0; j < (part ? x.length : cut); j++) I.push(x[j] + o);
-      o += g.attributes.position.count;
-    });
-    if (!part) line = I.length;
+  let o = 0;
+  for (const g of U) {
+    for (const i of g.index.array) I.push(i + o);
+    o += g.attributes.position.count;
   }
   out.setIndex(I);
-  out.userData = { keep: 1, line };
+  out.userData.keep = 1;
   return out;
 };
 
@@ -213,9 +207,9 @@ export class Hero {
     this.root.add(this.body);
     scene.add(this.root);
     const cut = filigree(),
-      mat = (this.mat = charMat(RIM, 0.32, { cut, trim: LOOKS[1].trim, vein: 0 })),
+      mat = (this.mat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0 })),
       // the sword has its own material, so nothing switches between skinned and plain shaders; it flashes and glows with the body
-      blade = (this.bladeMat = charMat(RIM, 0.32, { cut, trim: LOOKS[1].trim, vein: 0 })),
+      blade = (this.bladeMat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0 })),
       silhouette = () => {
         const m = new T.MeshBasicMaterial({ color: 0x7a2a52, depthFunc: T.GreaterDepth, depthWrite: false, side: T.DoubleSide });
         m.onBeforeCompile = (s) => {
@@ -267,12 +261,10 @@ export class Hero {
         this.body.add(s);
         return s;
       };
-    // a pale contour outside the dark one, so the gladiator never sinks into a crowd
-    const halo = (this.halo = outlineMat(0xe9dfd2, 0.026, true)),
-      far = skin(this.sil, 1);
+    const far = skin(this.sil, 1);
     far.castShadow = true;
-    this.skins = { far, body: skin(mat, 2), line: skin(outlineMat(0x08070a, 0.009), 2), glow: skin(this.gems, 2), halo: skin(halo, 2) };
-    far.userData.sil = this.skins.halo.userData.sil = 1;
+    this.skins = { far, body: skin(mat, 2), glow: skin(this.gems, 2) };
+    far.userData.sil = 1;
 
     this.cape = new Cape(scene, rags(charMat(RIM, 0.2)), { len: 1.46, wide: 0.56, flare: 0.78, torn: 1 });
     this.wear({});
@@ -326,27 +318,11 @@ export class Hero {
       body = dress(look, 'main'),
       low = dress(look, 'low'),
       glow = dress(look, 'glow'),
-      line = new T.BufferGeometry(),
       L = LOOKS[look.chest ?? 0],
       u = this.mat.userData.u;
-    for (const k in body.attributes) line.setAttribute(k, body.attributes[k]);
-    line.setIndex(new T.BufferAttribute(body.index.array.subarray(0, body.userData.line), 1));
-    line.userData.keep = 1;
     for (const s of Object.values(S)) if (s.geometry !== NOTHING) s.geometry.dispose();
     S.body.geometry = body;
-    S.line.geometry = line;
     S.far.geometry = low;
-    // the contour leaves the skirts out: between the rags it would only show as white splinters
-    const rim = new T.BufferGeometry(),
-      B = low.attributes.skinIndex.array,
-      loose = [BONES.front, BONES.back, BONES.skR, BONES.skL],
-      I = low.index.array,
-      keep = [];
-    for (let i = 0; i < I.length; i += 3) if (![0, 1, 2].some((k) => loose.includes(B[I[i + k] * 4]))) keep.push(I[i], I[i + 1], I[i + 2]);
-    for (const k in low.attributes) rim.setAttribute(k, low.attributes[k]);
-    rim.setIndex(keep);
-    rim.userData.keep = 1;
-    S.halo.geometry = rim;
     S.glow.geometry = glow;
     S.glow.visible = glow !== NOTHING;
     u.uTrim.value.set(LOOKS[Math.max(look.helm ?? 0, look.chest ?? 0, 1)].trim);

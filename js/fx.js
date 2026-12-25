@@ -1,10 +1,11 @@
-// Particles, warnings, slashes, stone. Violet and black are yours, coral is always "get out of here".
+// Particles, warnings, slashes, stone. Ink, violet and ember are yours, crimson is always "get out of here".
 // This file is the machinery; the look of each skill is composed in fxskills.js from the brushes in fxkit.js.
 import { shatterGeo } from './foes.js';
-import { T, TAU, rand, clamp, lerp, toon } from './gfx.js';
+import { T, TAU, rand, clamp, lerp, pbr } from './gfx.js';
 import {
   tint,
   NOISE,
+  INKED,
   Sweeps,
   Marks,
   Flares,
@@ -12,6 +13,7 @@ import {
   SLASH,
   RING,
   SHAFT,
+  SMOKE,
   CRACKS,
   POOL,
   CUT,
@@ -23,7 +25,7 @@ import {
   dash,
 } from './fxkit.js';
 import { Skills } from './fxskills.js';
-export const DANGER = 0xff3d55;
+export const DANGER = 0xf0302e;
 const COL = '\n#include <colorspace_fragment>\n';
 const O = new T.Object3D(),
   C = new T.Color(),
@@ -68,7 +70,7 @@ class Core {
         fragmentShader: `varying vec3 c; varying vec4 k; uniform sampler2D N; void main(){ vec2 p=gl_PointCoord*2.-1.; p.y=-p.y; float r=length(p),al; vec3 q=c;
           if(k.y<.5){ al=pow(max(0.,1.-r),1.3); q=mix(c,vec3(1.),smoothstep(.5,0.,r)*.6); }
           else if(k.y<1.5){ float s=sin(k.z),o=cos(k.z); p=abs(vec2(o*p.x-s*p.y,s*p.x+o*p.y)); float d=min(p.x*4.5+p.y,p.y*4.5+p.x); al=smoothstep(1.,.8,d); q=mix(c*1.35,vec3(2.4),smoothstep(.75,.3,d)); }
-          else if(k.y<2.5){ float n=texture2D(N,p*.16+k.z+vec2(0.,k.w*.5)).r-.5, y=p.y*.5+.5; float w=.42*sqrt(max(0.,y))*(1.-y)*1.9, d=abs(p.x+n*y*1.5)-w; al=smoothstep(.02,-.05,d); q=mix(c*.35,c*1.7,smoothstep(-.04,-.02-w*.35,d)); }
+          else if(k.y<2.5){ float n=texture2D(N,p*.16+k.z+vec2(0.,k.w*.5)).r-.5, y=p.y*.5+.5; float w=.42*sqrt(max(0.,y))*(1.-y)*1.9, d=abs(p.x+n*y*1.5)-w; al=smoothstep(.02,-.05,d); q=mix(c*.35,mix(c*1.7,vec3(1.9,.42,.09),step(c.g,.1)*.45*k.w),smoothstep(-.04,-.02-w*.35,d)); }
           else { float n=texture2D(N,p*.13+k.z).r, e=r*.78+(1.-k.w)*.62; al=smoothstep(e-.17,e+.06,n+.3)*smoothstep(1.,.7,r); q=c*mix(.84,1.12,smoothstep(-.4,.35,p.y-p.x*.5+(n-.5)*1.4)); }
           al*=k.x; if(al<.01) discard; gl_FragColor=vec4(q,al);${COL}}`,
       }),
@@ -87,7 +89,7 @@ class Core {
       scene.add(m);
       return m;
     };
-    const stone = toon(),
+    const stone = pbr(),
       light = new T.MeshBasicMaterial({ fog: false, side: T.DoubleSide }),
       many = (n) => Array.from({ length: n }, () => ({ l: 0 })),
       [body, seam] = stoneGeos();
@@ -95,7 +97,7 @@ class Core {
     this.S = 260;
     this.sh = many(this.S);
     this.si = 0;
-    this.shm = pool(this.S, splinterGeo(), new T.MeshToonMaterial({ gradientMap: stone.gradientMap }), true);
+    this.shm = pool(this.S, splinterGeo(), pbr({ vertexColors: false }), true);
     // black stone, its glowing seams, and slabs levered out of the ground
     this.K = 190;
     this.sp = many(this.K);
@@ -111,7 +113,7 @@ class Core {
     // chain links and their hooks
     this.lkm = pool(280, linkGeo(), stone);
     this.hkm = pool(24, hookGeo(), stone);
-    this.wh = { a: 0, on: 0, x: 0, z: 0, r: 3, ang: 0, edge: 0xb98cff };
+    this.wh = { a: 0, on: 0, x: 0, z: 0, r: 3, ang: 0, edge: 0xb0406f };
     this.now = 0;
   }
   mote(x, y, z, o = {}) {
@@ -192,17 +194,17 @@ class Core {
     }
   }
   // the flash where steel meets porcelain
-  star(x, y, z, s, c = 0xe6d4ff) {
+  star(x, y, z, s, c = 0xffe6c4) {
     this.flash(CUT, x, y, z, rand(-0.7, 0.7), s * 1.1, s * 0.16, 0.12, INK, c);
   }
   // one flare that plays once
   flash(mode, x, y, z, rot, w, h, dur, A, B, al = 1) {
     return this.add(null, dur, (t) => this.flares.add(mode, x, y, z, rot, w, h, t, A, al, B));
   }
-  crack(x, z, r, dur = 2.2, cave = 0, B = 0x8a4dff) {
+  crack(x, z, r, dur = 2.2, cave = 0, B = 0xa8324e) {
     const s = rand(1),
       yaw = rand(TAU);
-    return this.add(null, dur, (t) => this.marks.add(CRACKS, x, 0.05, z, yaw, r * 1.12, r * 1.12, t, cave, s, 0x150830, 0.92, B));
+    return this.add(null, dur, (t) => this.marks.add(CRACKS, x, 0.05, z, yaw, r * 1.12, r * 1.12, t, cave, s, 0x0b080f, 0.92, B));
   }
   dust(x, z, n, r, c = 0xe8dbe0) {
     for (let i = 0; i < n; i++) {
@@ -317,7 +319,7 @@ class Core {
     });
   }
   // a shock front racing outwards along the ground
-  ring(x, z, r, c = 0x7a4dff, dur = 0.45, y = 0.12, thick = 0.25) {
+  ring(x, z, r, c = 0x6b2468, dur = 0.45, y = 0.12, thick = 0.25) {
     const k = tint(c),
       s = rand(1),
       hi = k.clone().lerp(C.set(0xffffff), 0.45);
@@ -329,26 +331,30 @@ class Core {
   // a crescent swipe, swept from one side to the other
   slash(x, y, z, yaw, r, arc, dir, o = {}) {
     const A = o.c || INK,
-      B = o.c2 || 0xc7a2ff,
+      B = o.c2 || 0xb0406f,
       s = rand(1);
     return this.add(null, o.dur || 0.3, (t) => {
       this.sweeps.add(SLASH, x, y, z, yaw, o.tilt || 0, arc, r * 0.3, r, 0, 0, t, dir, A, 0.97, B, s);
     });
   }
   // lingering darkness
-  pool(x, z, r, dur, c = 0x10062b) {
+  pool(x, z, r, dur, c = INK) {
     return this.add(null, dur, (t) => {
       const s = t * dur,
         k = Math.min(1, s * 4.5),
         g = r * (0.55 + 0.45 * (1 - (1 - k) ** 3));
-      this.marks.add(POOL, x, 0.05, z, 0, g, g, s, 0, 0, c, 0.93 * k * Math.min(1, (1 - t) * dur * 2.5), 0x6a3dff);
+      this.marks.add(POOL, x, 0.05, z, 0, g, g, s, 0, 0, c, 0.93 * k * Math.min(1, (1 - t) * dur * 2.5), 0x6b2468);
     });
   }
   beam(x, z, r, c, dur, h = 14) {
+    // light comes down as light; the old dark goes up as a column of ink with embers in it
     const s = rand(1),
-      hi = tint(c).clone().lerp(C.set(0xffffff), 0.6);
+      q = tint(c),
+      dark = q.g < Math.max(q.r, q.b) * 0.35,
+      hi = dark ? tint(0xd8452c) : q.clone().lerp(C.set(0xffffff), 0.6);
     return this.add(null, dur, (t) => {
       const k = r * 1.35 * Math.max(0.02, Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.12)));
+      if (dark) return void this.sweeps.add(SMOKE, x, 0, z, 0, 0, TAU, k * 0.8, k * 1.25, 0, h * 0.62, t * dur, 1, 0x6b2468, 1 - t * t, hi, s);
       this.sweeps.add(SHAFT, x, 0, z, 0, 0, TAU, k, k * 0.8, 0, h, t * dur, 1, c, 1 - t * t, hi, s);
     });
   }
@@ -360,6 +366,19 @@ class Core {
       uniforms: { c: { value: new T.Color(c) }, a: { value: a } },
       vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `varying vec2 v; uniform vec3 c; uniform float a; void main(){float k=pow(1.-v.y,1.3);gl_FragColor=vec4(mix(c,vec3(1.),k*.35),k*a);${COL}}`,
+    });
+  }
+  // the same column, standing still, for something that burns black for as long as it lives. Turn its t yourself
+  smokeMat(a = 1) {
+    return new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      uniforms: { t: { value: 0 }, a: { value: a }, N: NOISE },
+      vertexShader:
+        'varying vec2 v; varying float f; void main(){ v=uv; vec4 m=modelViewMatrix*vec4(position,1.); f=abs(dot(normalize(normalMatrix*normal),normalize(-m.xyz))); gl_Position=projectionMatrix*m; }',
+      fragmentShader: `varying vec2 v; varying float f; uniform sampler2D N; uniform float t,a; void main(){ ${INKED('v.x', 'v.y', 't', '0.', 'f')}
+        c=mix(c,vec3(.147,.018,.138)*1.6,sm); c=mix(c,vec3(1.,.16,.05)*3.,em); al*=a; if(al<.012) discard; gl_FragColor=vec4(c,al);${COL}}`,
     });
   }
   update(dt) {
@@ -549,7 +568,7 @@ export class Trail {
       ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
     }
     g.setIndex(ix);
-    this.u = { b: { value: new T.Color(0xb98cff) }, N: NOISE };
+    this.u = { b: { value: new T.Color(0xb0406f) }, N: NOISE };
     this.m = new T.Mesh(
       g,
       new T.ShaderMaterial({
@@ -559,7 +578,7 @@ export class Trail {
         uniforms: this.u,
         vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader: `varying vec2 v; uniform vec3 b; uniform sampler2D N; void main(){ float k=v.x, n=texture2D(N,vec2(k*.5,v.y*.9)).g, e=n*.7+v.y*.45-(1.-k)*1.05; if(e<0.) discard;
-          vec3 c=mix(vec3(.022,.012,.028),b,smoothstep(.5,.62,n)*.55*v.y+smoothstep(.82,.9,v.y)); c=mix(c,vec3(1.)*(1.+k*1.8),smoothstep(.94,.98,v.y)*k); c=mix(b*2.,c,smoothstep(0.,.1,e)); gl_FragColor=vec4(c,smoothstep(0.,.04,e)*smoothstep(0.,.35,v.y)*.9);${COL}}`,
+          vec3 c=mix(vec3(.012,.008,.014),b,smoothstep(.56,.68,n)*.4*v.y+smoothstep(.84,.92,v.y)*.7); c=mix(c,vec3(1.,.24,.05)*(1.2+k*2.),smoothstep(.63,.7,n)*smoothstep(.45,.8,v.y)*k); c=mix(c,vec3(1.,.72,.42)*(1.+k*1.4),smoothstep(.95,.985,v.y)*k); c=mix(b*2.,c,smoothstep(0.,.1,e)); gl_FragColor=vec4(c,smoothstep(0.,.04,e)*smoothstep(0.,.35,v.y)*.9);${COL}}`,
       }),
     );
     this.m.frustumCulled = false;

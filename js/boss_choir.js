@@ -1,7 +1,7 @@
 // Evensong, the Voice of All: three porcelain masks (tools/boss_choir.mjs) carried by five hundred choirlings.
 // The masks are the body. The flock is a cloud of points on springs that is given one shape after another: a gown, a hand, a wall.
 // The fight keeps time. Every move starts on a beat and every blow lands on one.
-import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, sph, cyl, toon } from './gfx.js';
+import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, sph, cyl, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { DANGER } from './fx.js';
 import { shatterGeo } from './foes.js';
@@ -53,7 +53,7 @@ function bodyGeo() {
   return { geo: o, full, plain: I.length - full };
 }
 function bodyMat() {
-  const m = toon({ side: T.DoubleSide }),
+  const m = pbr({ side: T.DoubleSide }, 'soft'),
     u = (m.userData.u = { uT: { value: 0 }, uHot: { value: 0 } });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -63,13 +63,12 @@ function bodyMat() {
         '#include <begin_vertex>',
         '#include <begin_vertex>\n { float f=sin(uT*17.+float(gl_InstanceID)*2.4); transformed.y+=abs(wing)*(.05+f*.17); transformed.x-=wing*abs(f)*.06; }',
       );
-    // a dark edge instead of a second mesh; coral when it is about to hurt
+    // coral when it is about to hurt
     s.fragmentShader =
       'uniform float uHot;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `float nv=abs(dot(normal,normalize(vViewPosition))); outgoingLight+=vec3(.2,.15,.12); outgoingLight=mix(outgoingLight,vec3(1.35,.22,.3),uHot*.6);
-         outgoingLight=mix(vec3(.24,.06,.1),outgoingLight,smoothstep(.26,.5,nv));\n#include <opaque_fragment>`,
+        `outgoingLight+=vec3(.12,.09,.07); outgoingLight=mix(outgoingLight,vec3(1.35,.22,.3),uHot*.6);\n#include <opaque_fragment>`,
       );
   };
   m.customProgramCacheKey = () => 'choir-flock';
@@ -640,9 +639,6 @@ function lampGeo() {
 
 export function choirModel({ M, body, add, lit }) {
   if (!lamps) lampGeo();
-  const probe = add(unpack(big.masks)),
-    ink = probe.children[0].material;
-  body.remove(probe);
   // everything here lives in the world rather than on the boss, because the masks go their own ways
   const world = new T.Group();
   world.matrixAutoUpdate = world.matrixWorldAutoUpdate = false;
@@ -659,9 +655,8 @@ export function choirModel({ M, body, add, lit }) {
   for (const b of bones) b.updateMatrixWorld(true);
   const skel = new T.Skeleton(bones),
     skin = new T.SkinnedMesh(unpack(big.masks), M.mat),
-    line = new T.SkinnedMesh(unpack(big.masks), ink),
     trim = new T.SkinnedMesh(unpack(big.trim), M.mat);
-  for (const m of [skin, line, trim]) {
+  for (const m of [skin, trim]) {
     m.frustumCulled = false;
     world.add(m);
     m.bind(skel, skin.matrixWorld);
@@ -815,7 +810,7 @@ export function choirModel({ M, body, add, lit }) {
     }
     flock.update(t, dt);
   };
-  M.hideMasks = () => (skin.visible = line.visible = trim.visible = eyes.visible = false);
+  M.hideMasks = () => (skin.visible = trim.visible = eyes.visible = false);
   M.showKid = () => {
     M.kid = { yaw: 0, bow: 0 };
     showKid(true);
@@ -1684,7 +1679,7 @@ function notes(g, e, L, v, dmg, q) {
   }
   const p = g.p,
     B = e.B,
-    A = new T.InstancedMesh(noteGeos[0], toon(), L.length),
+    A = new T.InstancedMesh(noteGeos[0], pbr({}, 'metal'), L.length),
     H = new T.InstancedMesh(noteGeos[1], new T.MeshBasicMaterial({ color: DANGER, transparent: true, opacity: 0.85, depthWrite: false }), L.length),
     dur = max(...L.map((n) => n.t + n.len / v));
   A.add(H);
@@ -1902,8 +1897,8 @@ function die(g, e) {
   g.after(END, () => {
     g.slow = 1;
     g.fx.burst(e.x, 1, e.z, 26, [0x9fe6cd, 0xffffff, 0x2a0f66], 5);
-    g.fx.beam(e.x, e.z, 1.6, 0x7a4dff, 1.2, 22);
-    g.fx.ring(e.x, e.z, 12, 0x7a4dff, 1);
+    g.fx.beam(e.x, e.z, 1.6, 0x6b2468, 1.2, 22);
+    g.fx.ring(e.x, e.z, 12, 0x6b2468, 1);
     g.fx.shards(e.x, 1, e.z, 14, [0xffffff, 0x9fe6cd], 5);
     g.post.wave(e.x, 1, e.z, 1.6, g.cam);
     g.shake(0.5);
