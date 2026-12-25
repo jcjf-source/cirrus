@@ -33,7 +33,8 @@ function join(list) {
       const s = q.attributes[n];
       for (let i = 0; i < s.count; i++)
         for (let c = 0; c < k; c++) {
-          let v = n === 'skinWeight' ? s.getComponent(i, c) : s.array[i * k + c];
+          let v = s.array[i * k + c];
+          if (s.normalized) v /= 255;
           if (flip && c === 0 && (n === 'position' || n === 'normal')) v = -v;
           if (flip && n === 'skinIndex') v = RIG.twin[v];
           A[o++] = v;
@@ -771,7 +772,7 @@ export function stagThink(g, e, dt, d, ang, go) {
 // the shared tools for writing a move, and a few that only something this size needs
 function moves(g, e) {
   const c = g.bossTurn(e),
-    { at, pose, live, p, B, q } = c;
+    { at, live, p, B, q } = c;
   e.busy = true;
   const end = c.end;
   c.end = (t, open = 0) => {
@@ -1327,7 +1328,6 @@ const MOVES = {
   stampede(g, e, { at, end, pose, mark, walk, turn, p, B, dm, two }) {
     const waves = two ? 3 : 2,
       W = 3.3,
-      N = 9,
       t = 1.25,
       beat = 1.95,
       run = 1.5,
