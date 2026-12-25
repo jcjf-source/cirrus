@@ -437,6 +437,7 @@ export const Combat = (Base) =>
       this.hero.stop();
       this.slow = 0.25;
       sfx('death');
+      if (!this.boss) setMood(0, { tide: -1 });
       this.fx.burst(p.x, 1, p.z, 40, [0x1a0b3d, 0x7a4dff, 0xc7a2ff], 7, { vy: 4, l: 1.4 });
       this.after(0.55, () => {
         this.slow = 1;
