@@ -2,6 +2,7 @@ import { Game } from './game.js';
 import { UI, makeInput } from './ui.js';
 import { start as audioStart, pause } from './audio.js';
 import { veil } from './veil.js';
+import { BOSSES, loadBoss } from './bosses.js';
 const $ = (s) => document.querySelector(s),
   input = makeInput();
 let game, ui;
@@ -12,6 +13,7 @@ try {
   throw e;
 }
 ui = new UI(game, input);
+game.invite().catch(() => {}); // the way is clear now that the page itself is in
 let last = performance.now(),
   lost = false,
   ready = false;
@@ -53,7 +55,7 @@ try {
   location.reload();
   throw e;
 }
-await game.prime(true);
+await game.unveil();
 document.body.classList.add('up');
 {
   // the title pose: at the edge of the lawn, looking at the ship, clear of any crates
@@ -72,7 +74,12 @@ document.body.classList.add('up');
 }
 // the title comes up as soon as it can be drawn; the button follows once every creature is ready too
 requestAnimationFrame(frame);
-await game.warm();
+try {
+  await game.warm();
+} catch (e) {
+  $('#load').textContent = 'Something got lost on the way here. Check the connection and load the page again.';
+  throw e;
+}
 ready = true;
 const saved = game.s.kills > 0;
 $('#load').hidden = true;
@@ -123,4 +130,9 @@ document.addEventListener('visibilitychange', () => {
   last = performance.now();
 });
 addEventListener('pagehide', () => game.p && game.save());
+// the other bosses come aboard one by one while nobody is waiting for them
+for (const id in BOSSES) {
+  await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 800 }) : setTimeout(r, 200)));
+  await loadBoss(id).catch(() => {});
+}
 window.cirrus = { game, ui, input };

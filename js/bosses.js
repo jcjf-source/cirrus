@@ -1,19 +1,14 @@
 // Everyone who rules an island. A boss with no start, think or die of its own uses the saint's, in bossfight.js.
+// Names and words are here from the start. The body and the fight arrive with loadBoss(id), only when somebody is about to need
+// them: together they are half the size of the game.
 //   name, title   for the bar and the voyage chart
 //   hp, spd, r, dmg, xp   replace the values of D.FOES.boss where given; zoom draws the camera back for the big ones
+//   guise   what the bar calls each phase. lines: the words over the gate, [name, sentence]
 //   model({ M, body, add, lit })   builds the body (see bossmodel.js)
 //   start(g, B), think(g, e, dt, d, ang, go), die(g, e)   the fight. g is the game
-//   guise   what the bar calls each phase. lines: the words over the gate, [name, sentence]
 //   warm(g)   optional: meshes with the materials that only turn up in the middle of the fight, so they are compiled before it
-import { bossModel } from './bossmodel.js';
-import { stagModel, stagStart, stagThink, stagDie } from './boss_stag.js';
-import { lampModel, lampStart, lampThink, lampDie } from './boss_lamp.js';
-import { choir } from './boss_choir.js';
-import { duel } from './boss_duel.js';
-import { dragonModel, dragonStart, dragonThink, dragonDie } from './boss_dragon.js';
-
 export const BOSSES = {
-  aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light', model: bossModel },
+  aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light' },
   stag: {
     name: 'Florimond, the Well Fed',
     title: 'the Well Fed',
@@ -24,10 +19,6 @@ export const BOSSES = {
     r: 2.3,
     spd: 3.2,
     zoom: 1.12,
-    model: stagModel,
-    start: stagStart,
-    think: stagThink,
-    die: stagDie,
   },
   lamp: {
     name: 'Ignace, the Lamplighter',
@@ -36,13 +27,19 @@ export const BOSSES = {
     guise: ['Tending', 'Open', 'Guttering'],
     hp: 8400,
     dmg: 50,
-    model: lampModel,
-    start: lampStart,
-    think: lampThink,
-    die: lampDie,
   },
-  choir: { lines: ['The Voice of All', 'They were each asked once whether they would like to sing. It was only polite.'], guise: ['In unison', 'In canon'], ...choir },
-  duel: { lines: ['The First to Kneel', 'The ring has been swept. Somebody has been expecting you for a very long time.'], guise: ['Gilded', 'Cracked'], ...duel },
+  choir: {
+    name: 'Evensong, the Voice of All',
+    title: 'the Voice of All',
+    lines: ['The Voice of All', 'They were each asked once whether they would like to sing. It was only polite.'],
+    guise: ['In unison', 'In canon'],
+  },
+  duel: {
+    name: 'Sorrel, the First to Kneel',
+    title: 'the First to Kneel',
+    lines: ['The First to Kneel', 'The ring has been swept. Somebody has been expecting you for a very long time.'],
+    guise: ['Gilded', 'Cracked'],
+  },
   dragon: {
     name: 'Haemuri, the Almost Dragon',
     title: 'the Almost Dragon',
@@ -50,9 +47,29 @@ export const BOSSES = {
     guise: ['Serpent', 'Almost'],
     hp: 7800,
     dmg: 50,
-    model: dragonModel,
-    start: dragonStart,
-    think: dragonThink,
-    die: dragonDie,
   },
 };
+
+const FETCH = {
+    aurelienne: () => import('./bossmodel.js').then((m) => ({ model: m.bossModel })),
+    stag: () => import('./boss_stag.js').then((m) => ({ model: m.stagModel, start: m.stagStart, think: m.stagThink, die: m.stagDie, warm: m.stagWarm })),
+    lamp: () => import('./boss_lamp.js').then((m) => ({ model: m.lampModel, start: m.lampStart, think: m.lampThink, die: m.lampDie, warm: m.lampWarm })),
+    choir: () => import('./boss_choir.js').then((m) => m.choir),
+    duel: () => import('./boss_duel.js').then((m) => m.duel),
+    dragon: () => import('./boss_dragon.js').then((m) => ({ model: m.dragonModel, start: m.dragonStart, think: m.dragonThink, die: m.dragonDie })),
+  },
+  coming = {};
+// after this, everything about the boss works at once. A dropped connection is tried again; it can also be asked for again later
+export const loadBoss = (id) =>
+  (coming[id] ??= (async () => {
+    for (let n = 0; ; n++)
+      try {
+        return Object.assign(BOSSES[id], await FETCH[id]());
+      } catch (e) {
+        if (n > 2) {
+          coming[id] = null;
+          throw e;
+        }
+        await new Promise((r) => setTimeout(r, 600 * 2 ** n));
+      }
+  })());
