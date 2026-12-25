@@ -34,4 +34,9 @@ export const BOSSES = {
     think: lampThink,
     die: lampDie,
   },
+import { choir } from './boss_choir.js';
+
+export const BOSSES = {
+  aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light', model: bossModel },
+  choir,
 };

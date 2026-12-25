@@ -66,6 +66,8 @@ export const BossFight = (Base) =>
         this.wall.geometry.dispose();
         this.wall.material.dispose();
       }
+      this.wall?.removeFromParent();
+      this.wall?.geometry.dispose();
       this.wall = m;
       w.g.add(m);
       this.p.act = null;
