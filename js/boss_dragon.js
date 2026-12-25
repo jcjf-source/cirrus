@@ -758,7 +758,7 @@ const MOVES = {
               if (i && !a.on) break; // broken in time
               const l = Math.hypot(b.x - a.x, b.z - a.z),
                 f = Math.atan2(b.x - a.x, b.z - a.z);
-              ray(g, i ? [a.x, 1.3, a.z] : M.mouth(V0).toArray(), [b.x, 1.3, b.z], 0.75, 0.4);
+              ray(g, i ? [a.x, 1.3, a.z] : M.mouth(V0).toArray(), [b.x, 1.3, b.z], 0.36, 0.4);
               g.fx.sparks(b.x, 1.3, b.z, 6, SUN, 12);
               hit ||= crossed(p, a.x, a.z, f, l + 0.3, 1.0);
             }
