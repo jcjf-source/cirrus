@@ -1,6 +1,5 @@
 // The creatures of light: porcelain, gold leaf, something burning inside.
-import { T, glowMat, charMat, outlineMat, part, Geo, sph, cyl, cone, tor } from './gfx.js';
-import { PORC, GOLD, face, memo } from './foeparts.js';
+import { T, glowMat, charMat, outlineMat, part } from './gfx.js';
 import { wispModel, choirModel, votaryModel } from './foeparts.js';
 import { bossModel } from './bossmodel.js';
 import { hartModel, candleModel } from './beasts.js';

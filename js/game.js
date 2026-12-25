@@ -1,5 +1,5 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
-import { T, glowMat, TAU, clamp, lerp, damp, angDiff, rand, pick, ico } from './gfx.js';
+import { T, glowMat, toon, TAU, clamp, lerp, damp, angDiff, rand, pick, ico } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero } from './hero.js';
 import { swordGeo } from './sword.js';
@@ -263,12 +263,15 @@ class Core {
   warm() {
     // compile every effect and creature up front, so the first fight does not stutter
     const f = this.fx;
-    f.decal('circle', 0, 0, { r: 1 });
-    f.ring(0, 0, 1);
-    f.slash(0, 0, 0, 0, 1, 1, 1);
-    f.pool(0, 0, 1, 1);
-    f.beam(0, 0, 1, DANGER, 1);
-    this.keepWarm = f.items.map((i) => i.mesh);
+    // the effect batches live in the scene already; only the walls of light are made on demand
+    const g = new T.PlaneGeometry();
+    g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3));
+    this.keepWarm = [f.beamMat(DANGER), new T.MeshBasicMaterial(), toon(), new T.MeshToonMaterial({ gradientMap: toon().gradientMap })].map(
+      (m) => new T.Mesh(g, m),
+    );
+    this.scene.add(...this.keepWarm);
+    // programs differ by where they draw, so compile for the film rather than the canvas
+    this.r.setRenderTarget(this.post.rt);
     for (const k in D.FOES) {
       const m = foeModel(k);
       this.scene.add(m.root);
@@ -284,6 +287,7 @@ class Core {
     this.keepWarm.push(sh.mesh);
     sh.mesh.removeFromParent();
     f.items = [];
+    this.r.setRenderTarget(null);
   }
   begin() {
     // place the player at the start of the current island
@@ -884,6 +888,7 @@ class Core {
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
     this.fx.pts.material.uniforms.h.value = h * this.pr * 1.05;
+    this.fx.q = this.quality;
   }
 }
 

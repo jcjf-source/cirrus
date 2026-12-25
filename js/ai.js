@@ -161,7 +161,7 @@ export const Ai = (Base) =>
           e.job = 'shot';
           e.song = i;
           this.wind(e, 0.85 + i * 0.16);
-          this.fx.add(this.halo(e), e.w0, () => {});
+          this.fx.add(this.halo(e), e.w0, (t, m) => m.scale.setScalar(0.4 + t * 0.8));
           this.fx.ring(e.x, e.z, 1.5, 0xffd070, 0.5);
         });
       }
@@ -556,7 +556,7 @@ export const Ai = (Base) =>
           if (!many && e.cd <= 0 && d < 11 && this.may(e, 'shot', 0.35)) {
             e.song = -1;
             this.wind(e, 0.6);
-            this.fx.add(this.halo(e), e.w0, () => {});
+            this.fx.add(this.halo(e), e.w0, (t, m) => m.scale.setScalar(0.4 + t * 0.8));
           }
         } else if (e.w <= 0) {
           // singing together they weave a narrow pair each; alone, a fan of three
