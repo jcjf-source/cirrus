@@ -27,11 +27,16 @@ Then open http://localhost:8000. An internet connection is needed, because three
 
 | File | What it holds |
 | --- | --- |
-| `js/data.js` | Everything to tune: skills, modifiers, talents, items, enemies, island palettes, difficulty scaling |
+| `js/data.js` | Everything to tune: skills, modifiers, enemies, island palettes. Also hands on the three files below |
+| `js/items.js` | Bases, affixes, mythics, sets, forge prices and how gear adds up |
+| `js/stars.js` | The star chart |
+| `js/realms.js` | The five realms, their omens and targets, and how hard each tier is |
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
 | `js/loot.js` | Drops, equipping, the forge |
+| `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
+| `js/campaign.js` | Realm targets, where the airship can go, charting stars |
 | `js/world.js` | Island generation, sky, sea of cloud, where you can walk |
 | `js/scenery.js` | Plazas, gates, trees, bridges, the airship |
 | `js/hero.js`, `js/sword.js` | The gladiator, animation poses, the cape, the swords |

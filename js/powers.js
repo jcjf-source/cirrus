@@ -481,7 +481,7 @@ export const Powers = (Base) =>
       if (!this.moonM) {
         const g = ico(0.42, 1),
           c = new Float32Array(g.attributes.position.count * 3);
-        for (let k = 0; k < c.length; k += 3) c.set(g.attributes.position.array[k + 1] > 0.05 ? [0.5, 0.36, 0.95] : [0.07, 0.03, 0.18], k);
+        for (let k = 0; k < c.length; k += 3) c.set(g.attributes.position.array[k + 1] > 0.05 ? [0.13, 0.06, 0.34] : [0.03, 0.01, 0.09], k);
         g.setAttribute('color', new T.BufferAttribute(c, 3));
         this.moonM = new T.Mesh(g, toon());
         this.moonM.castShadow = true;
