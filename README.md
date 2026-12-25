@@ -37,6 +37,10 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/sky.js` | The sky, sun and moon, the sea of cloud |
 | `js/scenery.js` | Plazas, gates, trees, bridges, the airship |
 | `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the cape, the swords |
+| `js/world.js` | Island generation, sky, sea of cloud, where you can walk |
+| `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
+| `js/props.js`, `js/airship.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
+| `js/hero.js`, `js/sword.js` | The gladiator, animation poses, the cape, the swords |
 | `js/foes.js`, `js/bossmodel.js` | The creatures of light and their leader |
 | `js/fx.js` | Particles, sparks, shattering, attack warnings, slashes |
 | `js/post.js` | Bloom, colour grade, shockwaves |
