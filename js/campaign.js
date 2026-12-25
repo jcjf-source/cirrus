@@ -82,7 +82,7 @@ export const Campaign = (Base) =>
         if (over) r = (s.clears + i * 2) % D.REALMS.length;
         else if (tier > D.REALMS[now].to) {
           if (this.realmDone(now)) r = next;
-          else tier = D.REALMS[now].to;
+          else tier = Math.max(s.tier, D.REALMS[now].to);
         }
         const R = D.REALMS[r],
           n = Math.min(3, i === 0 ? 1 : (i === 1 ? (t > 2 ? 2 : 1) : 2) + (t > 9 ? 1 : 0)),

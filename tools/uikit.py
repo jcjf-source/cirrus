@@ -177,3 +177,49 @@ for y, size, kind, names, out in ROWS:
             ImageDraw.Draw(m).ellipse((c - 73, c - 73, c + 73, c + 73), fill=255)
             im.putalpha(ImageChops.subtract(im.getchannel('A'), m.filter(ImageFilter.GaussianBlur(1))))
             save(im, 'boss-ring', out, 84)
+
+# the name on the title screen. The letters and the sword are solid, the light of the eclipse and the smoke are see-through
+LOGO = Image.open(ROOT + '/concept-art/ui/ui_06_title_logo.jpg').convert('RGB')
+SWORD = [(425, 79), (446, 106), (437, 122), (436, 170), (438, 222), (440, 230), (456, 240), (488, 241), (501, 232), (516, 248), (501, 265), (488, 256), (458, 258),
+         (451, 260), (447, 270), (460, 293), (450, 320), (450, 390), (447, 582), (426, 681), (405, 582), (403, 390), (401, 320), (391, 293), (403, 270), (399, 260),
+         (393, 258), (363, 257), (351, 265), (335, 248), (351, 232), (363, 241), (394, 240), (411, 230), (413, 222), (414, 170), (413, 122), (405, 106)]
+w, h = LOGO.size
+lit = LOGO.point(lambda v: 255 if v > 44 else 0)
+lit = ImageChops.lighter(ImageChops.lighter(*lit.split()[:2]), lit.getchannel('B'))
+ImageDraw.Draw(lit).rectangle((0, 0, w, 282), fill=0)  # above the letters
+between = Image.new('L', LOGO.size, 0)
+ImageDraw.Draw(between).rectangle((374, 0, 476, h), fill=255)  # and between the first two of them
+ImageDraw.Draw(between).polygon([(476, 302), (486, 303), (493, 312), (495, 330), (495, 360), (476, 360)], fill=255)
+r, g, b = LOGO.split()
+gold = ImageChops.multiply(ImageChops.subtract(r, b).point(lambda v: 255 if v > 34 else 0), r.point(lambda v: 255 if v > 66 else 0))
+ImageDraw.Draw(gold).rectangle((0, 0, w, 498), fill=0)
+lit.paste(gold, (0, 0), between)
+for at in [(0, 0), (560, 346), (740, 346)]:  # outside, and the eyes of both Rs
+    ImageDraw.floodfill(lit, at, 128)
+solid = lit.point(lambda v: 0 if v == 128 else 255)
+big = Image.new('L', (w * 4, h * 4), 0)
+d = ImageDraw.Draw(big)
+d.polygon([(x * 4 + 2, y * 4 + 2) for x, y in SWORD], fill=255)
+d.ellipse((363 * 4, 168 * 4, 488 * 4, 293 * 4), fill=255)
+solid = ImageChops.lighter(solid, big.resize(LOGO.size, Image.LANCZOS)).filter(ImageFilter.GaussianBlur(0.6))
+glow = [c.point(lambda v, z=z: max(0, v - z)) for c, z in zip((r, g, b), (22, 21, 26))]
+bright = ImageChops.lighter(ImageChops.lighter(*glow[:2]), glow[2])
+out = Image.new('RGBA', LOGO.size)
+px = [i.load() for i in (LOGO, solid, bright, Image.merge('RGB', glow))]
+to = out.load()
+for y in range(h):
+    for x in range(w):
+        a, m = px[1][x, y] / 255, px[2][x, y] / 255
+        if a > 0.99 or m == 0:
+            to[x, y] = (*px[0][x, y], round(a * 255))
+        else:  # light laid over whatever is behind
+            k = a + (1 - a) * m
+            to[x, y] = (*(min(255, round((p * a + q * (1 - a)) / k)) for p, q in zip(px[0][x, y], px[3][x, y])), round(k * 255))
+shade = Image.new('RGBA', LOGO.size, (10, 8, 12, 0))
+shade.putalpha(solid.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(7)).point(lambda v: round(v * 0.72)))
+# it hangs in front of a painting, not on black, so the metal is brightened; the eclipse stays as it is
+metal = Image.new('L', (w * 4, h * 4), 0)
+ImageDraw.Draw(metal).polygon([(x * 4 + 2, y * 4 + 2) for x, y in SWORD], fill=255)
+metal = ImageChops.lighter(lit.point(lambda v: 0 if v == 128 else 255), metal.resize(LOGO.size, Image.LANCZOS)).filter(ImageFilter.GaussianBlur(0.6))
+out = Image.composite(lift(out, 1.45, 0.86), out, metal)
+save(Image.alpha_composite(shade, out).crop((146, 68, 1198, 692)), 'logo', 1000, 88)
