@@ -24,6 +24,34 @@ const bakeHere = (slowly) => {
   if (slowly) next();
   else for (const n of todo) keep(n, bake(n));
 };
+// the echo is made in the worker as well. Until it is there the sky does not answer
+let air = null,
+  onAir = null;
+const worker = () => new Worker(new URL('./bake.js', import.meta.url), { type: 'module' });
+function echo(cv, sr) {
+  const hang = (ch) => {
+    const ir = ac.createBuffer(2, ch[0].length, sr);
+    ch.forEach((d, i) => ir.copyToChannel(d, i));
+    cv.buffer = ir;
+  };
+  if (air?.sr === sr) return hang(air.ch);
+  if (ac.startRendering) return hang(sky(sr));
+  const late = () => {
+    try {
+      const w = worker();
+      w.onmessage = ({ data }) => {
+        w.terminate();
+        hang(data.sky);
+      };
+      w.onerror = () => hang(sky(sr));
+      w.postMessage({ sky: sr, only: 1 });
+    } catch {
+      hang(sky(sr));
+    }
+  };
+  if (air || !baking) late();
+  else onAir = () => (air.sr === sr ? hang(air.ch) : late());
+}
 let baking = false;
 export function prepare() {
   if (baking) return;
@@ -32,19 +60,25 @@ export function prepare() {
   const fall = () => {
     if (done) return;
     done = true;
+    air ||= { sr: 0 };
+    onAir?.();
     bakeHere(true);
   };
   try {
-    const w = new Worker(new URL('./bake.js', import.meta.url), { type: 'module' });
+    const w = worker();
     w.onerror = fall;
     w.onmessage = ({ data }) => {
       if (data.b) keep(data.n, data.b);
+      if (data.sky) {
+        air = { sr: data.sr, ch: data.sky };
+        onAir?.();
+      }
       if (data.done) {
         done = true;
         w.terminate();
       }
     };
-    w.postMessage(1);
+    w.postMessage({ sky: 48000 }); // what nearly every phone runs at
   } catch {
     fall();
   }
@@ -126,11 +160,9 @@ export function boot(ctx, on) {
   trim.connect(sh);
   sh.connect(ac.destination);
 
-  const ir = ac.createBuffer(2, (ac.sampleRate * 1.8) | 0, ac.sampleRate),
-    cv = ac.createConvolver();
-  sky(ac.sampleRate).forEach((d, i) => ir.copyToChannel(d, i));
+  const cv = ac.createConvolver();
   cv.normalize = false;
-  cv.buffer = ir;
+  echo(cv, ac.sampleRate);
   hall = gain(0.8, cv);
   cv.connect(limiterIn);
 

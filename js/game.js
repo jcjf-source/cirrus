@@ -16,7 +16,7 @@ import { Swarm } from './swarm.js';
 import { Tide } from './tide.js';
 import { Campaign } from './campaign.js';
 import { Powers } from './powers.js';
-import { BOSSES } from './bosses.js';
+import { BOSSES, loadBoss } from './bosses.js';
 import { veil } from './veil.js';
 import * as D from './data.js';
 
@@ -75,6 +75,7 @@ class Core {
     } catch {
       /* use the default */
     }
+    if (!this.fixed) [this.pr, this.quality] = this.guess();
     this.scene = new T.Scene();
     this.cam = new T.PerspectiveCamera(42, 1, 0.5, 420);
     this.look = new T.Vector3();
@@ -85,7 +86,7 @@ class Core {
     this.hemi = new T.HemisphereLight(0xffffff, 0xffffff, 1.3);
     this.sun = new T.DirectionalLight(0xffffff, 2.45);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(1536, 1536);
+    this.sun.shadow.mapSize.setScalar(this.quality ? 1536 : 1024);
     const c = this.sun.shadow.camera;
     c.left = c.bottom = -19;
     c.right = c.top = 19;
@@ -277,12 +278,21 @@ class Core {
   // the ruler of the island is made beforehand, and so are the pieces it will break into: neither may hold up the fight
   summon() {
     const who = 'boss:' + this.bossWho();
-    if (this.waits?.kind === who) return;
+    if (this.waits?.kind === who || !BOSSES[this.bossWho()].model) return;
     this.waits?.free();
     this.waits = foeModel(who);
     shatterGeo(who);
     // and what only this fight will bring out: warm(g) in bosses.js may return meshes with its other materials
     this.extras = BOSSES[this.bossWho()].warm?.(this) || [];
+  }
+  // fetches whoever rules the island of v; when that fails, whoever is already here steps in (see bossWho)
+  async invite(v = this.s) {
+    const who = v.first || !BOSSES[v.boss] ? 'aurelienne' : v.boss;
+    try {
+      await loadBoss(who);
+    } catch (e) {
+      if (!Object.values(BOSSES).some((b) => b.model)) throw e;
+    }
   }
   omen(id) {
     return this.s.omens.includes(id);
@@ -366,7 +376,9 @@ class Core {
       await breath();
       t = performance.now();
     }
+    await this.invite();
     this.summon();
+    await breath();
     const plain = [
       f.beamMat(DANGER), // walls of light
       new T.MeshBasicMaterial(),
@@ -421,6 +433,17 @@ class Core {
     }
     set.removeFromParent();
     for (const o of guests) o.removeFromParent();
+  }
+  // only what the title shows: the rest can compile while somebody looks at it
+  async unveil() {
+    const r = this.r,
+      S = this.scene,
+      on = r.getRenderTarget();
+    if (!r.extensions.has('KHR_parallel_shader_compile')) return;
+    r.setRenderTarget((this.stamp ??= new T.WebGLRenderTarget(4, 4)));
+    const done = r.compileAsync({ traverse: (f) => S.traverseVisible(f), traverseVisible() {} }, this.cam, S);
+    r.setRenderTarget(on);
+    await hurry(done, 9000);
   }
   begin() {
     // place the player at the start of the current island
@@ -648,7 +671,8 @@ class Core {
     this.paused = true;
     try {
       await veil(true, v ? 'Under way' : 'Raising the islands');
-      await this.raiseWorld(v ? { ...v, first: false } : this.s);
+      const next = v ? { ...v, first: false } : this.s;
+      await Promise.all([this.raiseWorld(next), this.invite(next)]);
       if (v) this.sail(v);
       else this.begin();
       this.paused = true;
@@ -929,23 +953,28 @@ class Core {
   // our own work. First the resolution goes down, then the effects, and only then the crowd (thin: 0, 1 or 2).
   // Going back up is a bet: it waits for a calm moment, and each bet lost doubles the wait before the next.
   tune(ms, busy = 0) {
-    const Q = (this.pace ??= { n: 0, slow: 0, busy: 0, good: 0, wait: 25, since: 1e9 });
+    const Q = (this.pace ??= { n: 0, slow: 0, busy: 0, late: 0, skip: 0, good: 0, wait: 25, since: 1e9 });
+    if (Q.skip > 0) return void Q.skip--; // the first frames at a new size are never honest
     Q.n++;
     Q.slow += Math.min(100, ms);
     Q.busy += Math.min(100, busy);
-    if (Q.n < 50) return;
-    const avg = Q.slow / Q.n,
-      ours = Q.busy / Q.n;
-    Q.n = Q.slow = Q.busy = 0;
-    Q.since += (avg * 50) / 1000;
-    if (this.fixed || Q.since < 1.5) return; // the first frames at a new size are never honest
+    if (ms > 20) Q.late++;
+    // half a second or so, longer for a phone that has no trouble
+    if (Q.n < 50 && (Q.slow < 650 || Q.late < Q.n * 0.4 || Q.n < 8)) return;
+    const n = Q.n,
+      often = Q.late > n * 0.4, // a hitch or two is not a slow phone
+      avg = Q.slow / n,
+      ours = Q.busy / n;
+    Q.n = Q.slow = Q.busy = Q.late = 0;
+    Q.since += (avg * n) / 1000;
+    if (this.fixed) return;
     const lo = this.in.touch ? 1 : 0.8,
       top = this.quality === 2 ? Math.min(this.maxPR, 2) : Math.min(this.maxPR, 1.6);
     if (Q.held) {
       if (avg < 20) this.pace = null; // let go again
       return;
     }
-    if (avg > 20) {
+    if (avg > 20 && often) {
       Q.bad = (Q.bad || 0) + 1;
       Q.good = 0;
       // one rough second can be anything; two in a row, or one dreadful one, is the phone asking
@@ -956,7 +985,8 @@ class Core {
       if (Q.up === 'effects') Q.plain = true; // the glow going on and off would be seen: one try is enough
       Q.up = false;
       const pixels = ours < avg * 0.75; // with the processor the slow one, fewer pixels would not help
-      if (pixels && this.pr > lo) this.pr = Math.max(lo, this.pr * (avg > 28 ? 0.82 : 0.9));
+      // straight to about the size that would do, not there in small steps
+      if (pixels && this.pr > lo) this.pr = Math.max(lo, this.pr * clamp(Math.sqrt(18 / avg), 0.68, 0.92));
       else if (pixels && this.quality > 0) {
         this.quality--;
         this.shadowSize([1024, 1536][this.quality]);
@@ -968,6 +998,7 @@ class Core {
         this.quality = Q.was.quality;
         this.shadowSize([1024, 1536, 1536][this.quality]);
         Q.since = 0;
+        this.remember();
         return this.resize();
       } else if ((this.thin || 0) < 2) {
         this.thin = (this.thin || 0) + 1;
@@ -977,7 +1008,7 @@ class Core {
     } else {
       Q.bad = 0;
       Q.was = null;
-      Q.good += avg < 18 ? (avg * 50) / 1000 : 0;
+      Q.good += avg < 18 ? (avg * n) / 1000 : 0;
       if (Q.up && Q.since > 12) Q.up = false; // that one held
       if (Q.good < Q.wait || avg > 18 || ours > 9 || (this.mode === 'play' && this.fighting())) return;
       Q.good = 0;
@@ -997,7 +1028,33 @@ class Core {
       Q.up = richer ? 'effects' : 'pixels';
     }
     Q.since = 0;
+    Q.skip = 5;
     this.resize();
+    this.remember();
+  }
+  // where this phone settled, so that the next visit starts there and not at the beginning
+  remember() {
+    try {
+      localStorage.setItem('cirrus.pace', JSON.stringify([+this.pr.toFixed(2), this.quality]));
+    } catch {
+      /* it will find out again */
+    }
+  }
+  // the first guess for a phone nobody has measured yet
+  guess() {
+    try {
+      const [pr, q] = JSON.parse(localStorage.getItem('cirrus.pace')) || [];
+      // a little better than it ended last time: that may have been a hot day
+      if (pr > 0.6 && pr <= 2 && (q === 0 || q === 1 || q === 2)) return [Math.min(pr * 1.1, this.pr), Math.min(q, this.quality)];
+    } catch {
+      /* never been here */
+    }
+    if (!this.in.touch) return [this.pr, this.quality];
+    const gl = this.r.getContext(),
+      x = gl.getExtension('WEBGL_debug_renderer_info'),
+      chip = String((x && gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER)),
+      small = /Mali-(T|4|G3|G5[0-7])|Adreno \(TM\) ([345]|6[01])\d|PowerVR/i.test(chip) || navigator.deviceMemory <= 3;
+    return [Math.min(this.pr, small ? 1.25 : 1.6), this.quality];
   }
   shadowSize(n) {
     const m = this.sun.shadow;
