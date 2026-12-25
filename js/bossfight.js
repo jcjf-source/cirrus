@@ -3,6 +3,7 @@
 import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, box, tor } from './gfx.js';
 import { DANGER } from './fx.js';
 import { sfx, setMood } from './audio.js';
+import { BOSSES } from './bosses.js';
 import * as D from './data.js';
 
 const O = new T.Object3D(),
@@ -19,14 +20,35 @@ const SEQ = [
 
 export const BossFight = (Base) =>
   class extends Base {
-    /* ---------- the Kindly Light ---------- */
+    /* ---------- what every boss shares ---------- */
+    // who waits on this island: Aurelienne first, then whoever the voyage promised
+    bossWho() {
+      return this.s.first || !BOSSES[this.s.boss] ? 'aurelienne' : this.s.boss;
+    }
     bossStart(B) {
+      const who = this.bossWho();
+      this.s.met = [...this.s.met.filter((k) => k !== who), who]; // latest last
+      const f = BOSSES[who];
+      return f.start ? f.start(this, B) : this.saintStart(B);
+    }
+    bossThink(e, dt, d, ang, go) {
+      const f = BOSSES[e.who];
+      return f.think ? f.think(this, e, dt, d, ang, go) : this.saintThink(e, dt, d, ang, go);
+    }
+    bossDie(e) {
+      const f = BOSSES[e.who];
+      return f.die ? f.die(this, e) : this.saintDie(e);
+    }
+    // puts a boss on the floor, closes the ring of light round it and starts the music. `wait` = seconds before the first move
+    bossEnter(B, wait = 4.4, x = B.x, z = B.z - 6) {
       const w = this.world,
-        e = this.spawn('boss', B.x, B.z - 6, this.bossAt, 'boss');
+        who = this.bossWho(),
+        e = this.spawn('boss', x, z, this.bossAt, 'boss');
+      e.who = who;
       e.st = 'boss';
       e.face = 0;
       e.phase = 1;
-      e.next = 4.4;
+      e.next = wait;
       e.i = 0;
       e.turnId = 0;
       e.prayed = 0;
@@ -36,12 +58,22 @@ export const BossFight = (Base) =>
       e.max = e.hp = e.max * (this.s.first ? 0.82 : 1);
       this.boss = e;
       w.lock = { x: B.x, z: B.z, r: B.r };
-      setMood(2);
+      setMood(2, { boss: who });
+      const m = new T.Mesh(new T.CylinderGeometry(B.r + 0.4, B.r + 0.4, 3.4, 60, 1, true), this.fx.beamMat(0xffb58a, 0.5));
+      m.position.set(B.x, 1.7, B.z);
+      this.wall?.removeFromParent();
+      this.wall = m;
+      w.g.add(m);
+      this.p.act = null;
+      this.hero.stop();
+      return e;
+    }
+    /* ---------- the Kindly Light ---------- */
+    saintStart(B) {
+      const e = this.bossEnter(B);
       sfx('choir');
       e.desc = 2.1;
       e.m.pose('cocoon', 0, 1);
-      this.p.act = null;
-      this.hero.stop();
       const q = this.cam.aspect < 1 ? 1.2 : 1;
       this.film(
         4.6,
@@ -54,11 +86,6 @@ export const BossFight = (Base) =>
       );
       this.cine.lock = true;
       this.ui.say('Little shadow. You came all this way to be forgiven.');
-      const m = new T.Mesh(new T.CylinderGeometry(B.r + 0.4, B.r + 0.4, 3.4, 60, 1, true), this.fx.beamMat(0xffb58a, 0.5));
-      m.position.set(B.x, 1.7, B.z);
-      this.wall?.removeFromParent();
-      this.wall = m;
-      w.g.add(m);
       this.after(4.3, () => {
         e.immune = false;
       });
@@ -78,7 +105,7 @@ export const BossFight = (Base) =>
       e.fix = false;
       e.shield = 0;
     }
-    bossThink(e, dt, d, ang, go) {
+    saintThink(e, dt, d, ang, go) {
       const p = this.p,
         B = e.B,
         M = e.m;
@@ -108,8 +135,21 @@ export const BossFight = (Base) =>
       if (!e.fix && d > 5.5) go(ang, e.d.spd * e.sp * (e.phase > 1 ? 1.25 : 1));
       if (e.phase === 1 && f < 0.5) return this.unmask(e);
       if (e.next > 0) return;
+      const c = this.bossTurn(e);
+      if ((e.prayed < 1 && f < 0.76) || (e.prayed < 2 && f < 0.27)) {
+        e.prayed += f < 0.5 ? 2 : 1;
+        return this.pray(e, c);
+      }
+      const seq = SEQ[e.phase - 1];
+      this[seq[e.i++ % seq.length] + 'Move'](e, c);
+    }
+    // The tools a move is written with. Everything in it stops by itself when the boss changes phase or dies.
+    bossTurn(e) {
       e.marks = e.marks.filter((m) => !m.dead);
-      const id = ++e.turnId,
+      const p = this.p,
+        B = e.B,
+        M = e.m,
+        id = ++e.turnId,
         q = 1 / e.sp,
         live = () => this.boss === e && !e.dead && e.turnId === id,
         c = {
@@ -151,12 +191,7 @@ export const BossFight = (Base) =>
             });
           },
         };
-      if ((e.prayed < 1 && f < 0.76) || (e.prayed < 2 && f < 0.27)) {
-        e.prayed += f < 0.5 ? 2 : 1;
-        return this.pray(e, c);
-      }
-      const seq = SEQ[e.phase - 1];
-      this[seq[e.i++ % seq.length] + 'Move'](e, c);
+      return c;
     }
 
     // for the camera: she turns a little aside from the player, so a shot of her face has no shoulder in it
@@ -681,15 +716,9 @@ export const BossFight = (Base) =>
     }
 
     /* ---------- the end of her ---------- */
-    bossDie(e) {
-      const s = this.s,
-        M = e.m;
-      this.bossDead = true;
-      this.boss = null;
-      e.dead = true;
-      this.tasks = [];
-      this.bolts = [];
-      for (const it of this.fx.items) this.fx.kill(it);
+    saintDie(e) {
+      const M = e.m;
+      this.bossFell(e);
       this.slow = 0.5;
       this.freeze = 0.22;
       this.post.kick = 1;
@@ -716,11 +745,6 @@ export const BossFight = (Base) =>
       sfx('shatter');
       setMood(0);
       this.shake(1.1);
-      for (const f of [...this.foes])
-        if (f !== e && f.pack === 'boss') {
-          f.hp = 0;
-          this.slay(f);
-        }
       this.fx.shards(e.x, 3, e.z, 40, [0xffffff, 0xffd98a, 0xf7c5c5], 9);
       this.snow(e.x, 3.2, e.z, 44, 7);
       M.broken ||= 0.001;
@@ -784,27 +808,46 @@ export const BossFight = (Base) =>
         this.post.kick = 1;
         this.shake(1.1);
         this.buzz(120);
-        M.free();
-        this.foes = this.foes.filter((f) => f !== e);
         this.fx.beam(e.x, e.z, 3, 0x7a4dff, 1.4, 26);
         this.fx.ring(e.x, e.z, 14, 0x7a4dff, 1);
         this.snow(e.x, 3, e.z, 40, 9);
-        this.wall?.removeFromParent();
-        this.world.lock = null;
-        sfx('shatter');
-        sfx('big');
-        sfx('victory');
-        s.clears++;
-        this.onClear();
-        s.kills++;
-        this.xp(e.d.xp * D.scaleXp(s.tier));
-        const L = [s.first ? 3 : Math.random() < 0.25 * Math.sqrt(this.luck()) ? 3 : 2, 2, 2, 1, 1];
-        L.forEach((r, k) => this.after(0.3 + k * 0.16, () => this.toss(this.make(r, r === 2 && k === 1 ? 'sword' : null, 1), e.x, e.z)));
-        this.coins(e.x, e.z, 14);
-        this.p.flasks = 3;
-        this.world.callShip();
-        this.after(3.4, () => this.ui.banner('The light is out', 'Your airship is coming alongside. Gather your spoils and board her.'));
-        this.save();
+        this.bossSpoils(e);
       });
+    }
+    // the first instant of any death: every threat stops and its helpers go with it
+    bossFell(e) {
+      this.bossDead = true;
+      this.boss = null;
+      e.dead = true;
+      this.tasks = [];
+      this.bolts = [];
+      for (const it of this.fx.items) this.fx.kill(it);
+      for (const f of [...this.foes])
+        if (f !== e && f.pack === 'boss') {
+          f.hp = 0;
+          this.slay(f);
+        }
+    }
+    // opens the ring, pays out, calls the ship. Call it once the death scene is over; it also removes the boss
+    bossSpoils(e) {
+      const s = this.s;
+      e.m.free();
+      this.foes = this.foes.filter((f) => f !== e);
+      this.wall?.removeFromParent();
+      this.world.lock = null;
+      sfx('shatter');
+      sfx('big');
+      sfx('victory');
+      s.clears++;
+      this.onClear();
+      s.kills++;
+      this.xp(e.d.xp * D.scaleXp(s.tier));
+      const L = [s.first ? 3 : Math.random() < 0.25 * Math.sqrt(this.luck()) ? 3 : 2, 2, 2, 1, 1];
+      L.forEach((r, k) => this.after(0.3 + k * 0.16, () => this.toss(this.make(r, r === 2 && k === 1 ? 'sword' : null, 1), e.x, e.z)));
+      this.coins(e.x, e.z, 14);
+      this.p.flasks = 3;
+      this.world.callShip();
+      this.after(3.4, () => this.ui.banner('The light is out', 'Your airship is coming alongside. Gather your spoils and board her.'));
+      this.save();
     }
   };

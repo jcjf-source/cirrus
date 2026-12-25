@@ -1,15 +1,17 @@
 // The creatures of light: porcelain, gold leaf, something burning inside.
 import { T, glowMat, charMat, outlineMat, part } from './gfx.js';
 import { wispModel, choirModel, votaryModel } from './foeparts.js';
-import { bossModel } from './bossmodel.js';
+import { BOSSES } from './bosses.js';
 import { hartModel, candleModel } from './beasts.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   _p = V();
 
+// a boss is 'boss:' and its name in bosses.js
 export function foeModel(kind) {
+  const who = kind.startsWith('boss') ? kind.slice(5) || 'aurelienne' : null;
   const mat = charMat(0xffe2a8, 0.45),
-    ol = outlineMat(0x7a3d22, kind === 'boss' ? 0.022 : 0.026),
+    ol = outlineMat(0x7a3d22, kind.startsWith('boss') ? 0.022 : 0.026),
     glow = glowMat(),
     root = new T.Group(),
     body = new T.Group();
@@ -31,14 +33,14 @@ export function foeModel(kind) {
   else if (kind === 'votary') votaryModel(M, mat, ol, glow);
   else if (kind === 'hart') hartModel({ M, body, mat, ol, glow });
   else if (kind === 'candle') candleModel({ M, body, mat, ol, glow });
-  else bossModel({ M, body, add, lit });
+  else BOSSES[who].model({ M, body, add, lit });
   M.free = () => {
     root.removeFromParent();
     mat.dispose();
     ol.dispose();
     glow.dispose();
     M.drop?.(); // bones
-    if (kind === 'boss') root.traverse((m) => m.geometry && m.geometry.dispose());
+    if (kind.startsWith('boss')) root.traverse((m) => m.geometry && m.geometry.dispose());
   };
   return M;
 }
@@ -154,8 +156,8 @@ export function shatterGeo(kind) {
   }
   const O = [];
   for (let i = 0; i < tri; i++) O.push(own[i], own[i], own[i]);
-  const fine = kind === 'boss' ? 0.012 : 0.0009,
-    deep = kind === 'boss' ? 0.2 : kind === 'wisp' ? 0.07 : 0.1,
+  const fine = kind.startsWith('boss') ? 0.012 : 0.0009,
+    deep = kind.startsWith('boss') ? 0.2 : kind === 'wisp' ? 0.07 : 0.1,
     HOT_IN = [1.15, 0.42, 0.16],
     HOT_OUT = [0.98, 0.72, 0.5],
     a = V(),
