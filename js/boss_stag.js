@@ -233,7 +233,7 @@ const POSES = {
   tug: { neck: 1.5, head: 0.7, low: 0.38, back: 0.34, spread: 0.24, ear: 1, shake: 0.25, k: 6 },
   spent: { neck: 0.92, head: 0.12, low: 0.18, drop: 0.1, jaw: 0.22, ear: 0.7, curl: 0.15, k: 4 },
   // the blossom goes
-  burn: { neck: 0.25, head: -0.45, shake: 0.6, back: 0.16, jaw: 0.4, spread: 0.3, ear: 1, curl: 1.25, k: 6 },
+  burn: { neck: 0.25, head: -0.35, shake: 0.32, back: 0.16, jaw: 0.4, spread: 0.3, ear: 1, curl: 1.25, k: 6 },
   reveal: { neck: 0.12, head: 0.3, spread: 0.42, curl: -0.12, ear: 0.2, k: 2.6 },
   beckon: { neck: 0.3, head: 0.25, spread: 0.36, curl: 1.0, rear: 0.12, k: 6 },
   kneel: { neck: 0.62, head: 0.3, low: 0.5, drop: 0.5, tuck: 0.55, jaw: 0.12, spread: 0.1, ear: 0.8, curl: -0.2, k: 2.4 },
@@ -566,10 +566,12 @@ export function stagModel({ M, body, add, lit }) {
     lamps.visible = fire.visible = false;
     const o = skin.geometry.clone(),
       A = o.attributes.position,
+      C = o.attributes.color,
       p = new T.Vector3();
     for (let i = 0; i < A.count; i++) {
       skin.applyBoneTransform(i, p.fromBufferAttribute(A, i));
       A.setXYZ(i, p.x, p.y, p.z);
+      if (C.getY(i) > max(C.getX(i), C.getZ(i)) + 0.03) C.setXYZ(i, 0.13, 0.07, 0.12); // the moss is ash by now
     }
     const q = o.toNonIndexed();
     q.computeVertexNormals();
@@ -615,7 +617,12 @@ class Twos extends T.InstancedMesh {
   }
 }
 const O = new T.Object3D(),
-  PETAL = new T.CircleGeometry(1, 5).scale(0.2, 0.34, 1).rotateX(-PI / 2),
+  PETAL = (() => {
+    const s = new T.Shape();
+    s.moveTo(0, -0.36);
+    for (const [x, y] of [[0.17, -0.12], [0.24, 0.12], [0.13, 0.36], [0, 0.24], [-0.13, 0.36], [-0.24, 0.12], [-0.17, -0.12]]) s.lineTo(x, y); // prettier-ignore
+    return new T.ShapeGeometry(s).rotateX(-PI / 2);
+  })(),
   FRUIT = new T.IcosahedronGeometry(0.62, 1),
   SEED = new T.IcosahedronGeometry(0.7, 1);
 PETAL.userData.keep = FRUIT.userData.keep = SEED.userData.keep = 1;
@@ -739,7 +746,7 @@ export function stagThink(g, e, dt, d, ang, go) {
   e.next -= dt;
   const f = e.hp / e.max,
     off = angDiff(e.face, ang);
-  M.look = damp(M.look, p.dead ? 0 : clamp(off, -0.85, 0.85), 3.5, dt);
+  M.look = damp(M.look, e.show ? 0.35 : p.dead ? 0 : clamp(off, -0.85, 0.85), 3.5, dt); // in his film he plays to the camera
   M.crack = e.phase === 1 ? (1 - f) * 0.3 : 0.45 + (0.5 - f) * 0.9;
   M.eyes = damp(M.eyes, e.phase > 1 ? 1.25 : 0.45, 3, dt);
   if (p.dead) return;
@@ -820,11 +827,11 @@ function moves(g, e) {
     });
   };
   // to a place, at a walk or a trot. t: how long he may take
-  c.walk = (x, z, t) => {
+  c.walk = (x, z, t, back) => {
     const x0 = e.x,
       z0 = e.z;
     let k = 0;
-    if (hypot(x - x0, z - z0) > 1.5) c.turn(atan2(x - x0, z - z0), min(0.5, t * 0.3));
+    if (!back && hypot(x - x0, z - z0) > 1.5) c.turn(atan2(x - x0, z - z0), min(0.5, t * 0.3));
     g.tasks.push((s) => {
       if (!live()) return false;
       k = min(1, k + s / (t * q));
@@ -878,10 +885,46 @@ const clear = (L) => {
     }
 };
 
+// the outside of the floor is his. It fills towards the middle until he sets off
+function band(g, B, r0, lead, dur) {
+  const R = B.r - 0.25,
+    flat = (a, b, o) => {
+      const m = new T.Mesh(
+        new T.RingGeometry(a, b, 72).rotateX(-PI / 2),
+        new T.MeshBasicMaterial({ color: DANGER, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+      );
+      m.renderOrder = 2;
+      return m;
+    },
+    m = flat(r0, R, 0.2),
+    edge = flat(r0, r0 + 0.13, 0.95),
+    fill = flat(0.999, 1, 0.24),
+    A = fill.geometry.attributes.position;
+  m.add(edge, fill);
+  m.position.set(B.x, 0.07, B.z);
+  const n = A.count / 2;
+  return g.fx.add(m, dur, (k) => {
+    const t = k * dur,
+      u = clamp(t / lead, 0, 1),
+      r = lerp(R, r0, u);
+    for (let i = 0; i < n; i++) {
+      const l = hypot(A.getX(i), A.getZ(i)) || 1;
+      A.setXYZ(i, (A.getX(i) / l) * r, 0, (A.getZ(i) / l) * r);
+      const j = i + n,
+        q = hypot(A.getX(j), A.getZ(j)) || 1;
+      A.setXYZ(j, (A.getX(j) / q) * R, 0, (A.getZ(j) / q) * R);
+    }
+    A.needsUpdate = u < 1;
+    const fade = min(1, t * 6, (dur - t) * 4);
+    m.material.opacity = 0.2 * fade;
+    edge.material.opacity = 0.95 * fade;
+    fill.material.opacity = (0.24 + (u < 1 ? 0 : 0.07 * sin(t * 9))) * fade;
+  });
+}
 // a ring of force along the floor: jump it, roll through it, or be far enough away
 function shock(g, x, z, R, v, dmg) {
   const p = g.p,
-    m = new T.Mesh(new T.TorusGeometry(1, 0.03, 5, 56).rotateX(PI / 2), new T.MeshBasicMaterial({ color: DANGER })),
+    m = new T.Mesh(new T.TorusGeometry(1, 0.02, 5, 56).rotateX(PI / 2), new T.MeshBasicMaterial({ color: DANGER })),
     lip = new T.Mesh(new T.CylinderGeometry(1, 0.985, 1, 56, 1, true).translate(0, 0.5, 0), g.fx.beamMat(0xff7a58, 0.9));
   m.add(lip);
   let done = false,
@@ -1021,13 +1064,6 @@ const MOVES = {
               g.fx.kill(warn);
               serve(f);
             });
-            at(ripe, () => {
-              if (f.foe.gone) return;
-              clear([f.foe]);
-              g.foes = g.foes.filter((k) => k !== f.foe);
-              pop(f, 2.7);
-              g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < 2.8, dm * 0.95);
-            });
           });
         });
       }
@@ -1087,6 +1123,13 @@ const MOVES = {
       t += s;
       for (const f of L) {
         f.t += s / q;
+        if (f.foe && !f.foe.gone && f.t > fall + ripe) {
+          // left too long. This runs on after the move is over
+          clear([f.foe]);
+          g.foes = g.foes.filter((k) => k !== f.foe);
+          pop(f, 2.7);
+          g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < 2.8, dm * 0.95);
+        }
         if (f.hit === undefined || !f.s) continue;
         f.hit += s * 2.6;
         if (f.hit < 1) continue;
@@ -1105,7 +1148,7 @@ const MOVES = {
     end(T0 + n * 0.09 + fall + 0.35, two ? 1.1 : 1.5);
   },
   // Antlers into the floor, and up they come round you. Cut a way out before they close
-  cage(g, e, { at, end, pose, mark, aim, turn, live, p, B, dm, two, q }) {
+  cage(g, e, { at, end, pose, mark, aim, turn, walk, room, p, dm, two, q }) {
     const N = 12,
       R = 4.1,
       t0 = 1.15,
@@ -1113,8 +1156,12 @@ const MOVES = {
       w = g.world.clampPos({ x: p.x + g.in.mx * 1.2, z: p.z + g.in.my * 1.2 }, 5),
       arms = [],
       a0 = rand(1);
-    turn(aim(), 0.45);
+    const f0 = aim();
+    turn(f0, 0.45);
     pose('lift');
+    // room to put his head down
+    const need = clamp(9.6 - hypot(w.x - e.x, w.z - e.z), 0, min(6, room(f0 + PI) - 4 + 1e-3));
+    if (need > 0.4) walk(e.x - sin(f0) * need, e.z - cos(f0) * need, 0.6, 1);
     sfx('warn', t0);
     at(0.5, () => pose('plant'));
     at(0.72, () => {
@@ -1224,20 +1271,16 @@ const MOVES = {
       dir = angDiff(a0, atan2(p.x - B.x, p.z - B.z)) > 0 ? -1 : 1, // the long way to you first
       v = two ? 23 : 21,
       dur = (TAU * R) / v,
-      lead = out + 0.75,
-      flags = { c: 0x5a35d0, solid: 1, a: 0.5 };
+      lead = out + 0.75;
     walk(B.x + sin(a0) * R, B.z + cos(a0) * R, out);
     at(out - 0.1, () => {
       turn(a0 + (dir * PI) / 2, 0.45);
       pose('paw');
     });
-    mark('circle', B.x, B.z, { r: B.r, dur: lead, a: 0.75 });
-    const band = mark('circle', B.x, B.z, { r: R - 2.4, dur: lead + dur, ...flags });
-    band.mesh.renderOrder = 3;
+    e.marks.push(band(g, B, R - 2.4, lead, lead + dur));
     g.ui.toast('Come in from the edge', 2200);
     sfx('warn', 1.4);
     at(lead, () => {
-      mark('circle', B.x, B.z, { r: B.r, dur, solid: 1, a: 0.42 });
       pose('charge');
       sfx('heavy');
       let a = a0,
@@ -1289,7 +1332,7 @@ const MOVES = {
       beat = 1.95,
       run = 1.5,
       T0 = 1.25;
-    walk(B.x, B.z - (B.r - 4.6), 0.95);
+    walk(B.x, B.z - (B.r - 7.6), 0.95);
     at(0.9, () => {
       turn(0, 0.35);
       pose('bellow');
@@ -1321,7 +1364,7 @@ const MOVES = {
           }
         sfx('warn', t);
         at(t - 0.25, () => {
-          const m = new Twos('reach', 'tuck', L.length, { glow: 1.25 });
+          const m = new Twos('reach', 'tuck', L.length, { glow: 1.15 });
           let done = false;
           sfx('heavy');
           g.shake(0.5);
@@ -1355,7 +1398,7 @@ const MOVES = {
     end(T0 + waves * beat + 0.75, 1.2);
   },
   // Like a dog out of a river. Everything leaves him, hangs there, and comes home again
-  shed(g, e, { at, end, pose, mark, home, live, p, dm }) {
+  shed(g, e, { at, end, pose, mark, home, p, dm }) {
     const t0 = 1.15,
       T1 = 4.4,
       arms = 6,
@@ -1366,7 +1409,6 @@ const MOVES = {
       gone = new Uint8Array(n);
     home(0.9);
     pose('shake');
-    mark('circle', e.x, e.z, { r: 0.1, dur: 0.1, a: 0 });
     at(0.9, () => mark('circle', e.x, e.z, { r: 3.4, dur: 0.8 }));
     sfx('choir');
     at(t0 + 0.55, () => {
@@ -1395,10 +1437,10 @@ const MOVES = {
               on = !gone[i] && k > 0 && k < 1;
             O.position.set(X, 0.95 + sin(t * 5 + i) * 0.12, Z);
             O.rotation.set(sin(t * 6 + i) * 0.5, a + t * 3 + i, sin(t * 7 + i * 2) * 0.4, 'YXZ');
-            O.scale.setScalar(on ? 1.7 : 0);
+            O.scale.setScalar(on ? 1.9 : 0);
             O.updateMatrix();
             m.setMatrixAt(i, O.matrix);
-            O.scale.setScalar(on ? 2.25 : 0);
+            O.scale.setScalar(on ? 2.5 : 0);
             O.position.y -= 0.06;
             O.updateMatrix();
             back.setMatrixAt(i, O.matrix);
@@ -1438,8 +1480,8 @@ const MOVES = {
             continue;
           }
           // up open, shut on whatever is there, and slowly down
-          const up = s < 0.16 ? ease(clamp((s + 0.1) / 0.26, 0, 1)) : 1 - ease(clamp((s - 0.45) / 0.5, 0, 1));
-          m.set(i, o.x, -3 * (1 - up), o.z, o.yaw, -0.1, 0.95, ease(clamp((s - 0.02) / 0.14, 0, 1)), max(0.01, up));
+          const up = s < 0.16 ? ease(clamp((s + 0.1) / 0.26, 0, 1)) : 1 - ease(clamp((s - 0.6) / 0.45, 0, 1));
+          m.set(i, o.x, -4 * (1 - up), o.z, o.yaw, -0.1, 1.35, ease(clamp((s - 0.02) / 0.14, 0, 1)), max(0.01, 1.15 * up));
         }
         m.sent();
       }),
@@ -1455,7 +1497,7 @@ const MOVES = {
         if (k % 3 === 0) pose(k % 2 ? 'beckon' : 'reveal');
         L[k] = { x: w.x, z: w.z, yaw: rand(TAU), t: 0.4 + k * gap + t };
         at(t, () => {
-          g.fx.dust(w.x, w.z, 6, 1.3);
+          g.fx.dust(w.x, w.z, 4, 1);
           g.fx.burst(w.x, 0.8, w.z, 6, [0xff8a2a, 0xffd070], 6);
           sfx('boom', 0.7, g.pan(w.x));
           g.shake(0.22);
@@ -1474,7 +1516,7 @@ function burnAway(g, e) {
   g.bossDrop(e);
   tidy(g);
   e.phase = 2;
-  e.immune = e.fix = e.busy = true;
+  e.immune = e.fix = e.busy = e.show = true;
   e.next = 5.1;
   e.i = 0;
   e.vuln = 0;
@@ -1484,9 +1526,9 @@ function burnAway(g, e) {
     4.7,
     (k) => {
       const u = ease(clamp((k - 0.3) / 0.6, 0, 1)),
-        r = lerp(8.5, 13, u) * q,
-        a = s + 0.5 - k * 0.55;
-      return [e.x + sin(a) * r, lerp(8.8, 3, u), e.z + cos(a) * r, e.x + sin(s) * 1.5, lerp(7.4, 6.1, u), e.z + cos(s) * 1.5];
+        r = lerp(10.5, 9.6, u) * q,
+        a = s + 0.6 - u * 0.35;
+      return [e.x + sin(a) * r, lerp(7.6, 5.2, u), e.z + cos(a) * r, e.x + sin(s) * 1.8, lerp(6.6, 7.2, u), e.z + cos(s) * 1.8];
     },
     0.35,
     0.8,
@@ -1501,11 +1543,11 @@ function burnAway(g, e) {
       for (let i = 0; i < n; i++) {
         const a = rand(-3.8, 3.8),
           [x, z] = front(e, 2.6 + rand(-1, 1.6));
-        g.fx.mote(x + cos(e.face) * a, 8 + rand(-1, 1.4), z - sin(e.face) * a, {
+        g.fx.mote(x + cos(e.face) * a, 7.4 + rand(-1.3, 1.4), z - sin(e.face) * a, {
           c: pick(c),
           vy: rand(0.5, 1) * v,
           vx: rand(-1, 1),
-          s: rand(0.3, 0.9),
+          s: rand(0.6, 1.7),
           l: rand(0.5, 1.1),
           k: 2,
           drag: 1,
@@ -1540,7 +1582,7 @@ function burnAway(g, e) {
     sfx('choir');
   });
   on(4.4, () => {
-    e.immune = e.busy = false;
+    e.immune = e.busy = e.show = false;
     M.pose('rest');
   });
 }
@@ -1571,18 +1613,18 @@ export function stagDie(g, e) {
     END = 2.5; // on the slowed clock
   const [cx, cz] = front(e, 1.2);
   g.film(
-    9,
+    9.6,
     (k) => {
       const u = ease(min(1, k / 0.5)),
         w = ease(clamp((k - 0.58) / 0.16, 0, 1)), // then right down to the small thing in the wreckage
-        r = lerp(lerp(14, 10, u) * q, port ? 6.2 : 5, w),
+        r = lerp(lerp(14, 10, u) * q, port ? 4.7 : 4.2, w),
         a = s + 0.75 - u * 0.5 - max(0, k - 0.58) * 0.5;
       return [
         cx + sin(a) * r,
-        lerp(lerp(7, 3.4, u), 1.7, w),
+        lerp(lerp(7, 3.4, u), 1.3, w),
         cz + cos(a) * r,
         lerp(e.x + sin(s) * 1.6, cx, w),
-        lerp(lerp(4.6, 3, u), 1.05, w),
+        lerp(lerp(4.6, 3, u), 0.95, w),
         lerp(e.z + cos(s) * 1.6, cz, w),
       ];
     },
@@ -1646,7 +1688,7 @@ export function stagDie(g, e) {
     g.freeze = 0.1;
     fx.shatter('boss:stag', M.root, 0, 0, 1.7);
     fx.sparks(cx, 2.5, cz, 60, [0xffc45a, 0xfff0c0, 0xc7a2ff], 22);
-    fx.crack(cx, cz, 6, 9);
+    fx.crack(cx, cz, 3.4, 9);
     g.post.wave(cx, 2, cz, 2.4, g.cam);
     g.post.wash = 0.5;
     g.post.kick = 1;
@@ -1655,7 +1697,8 @@ export function stagDie(g, e) {
     fx.ring(cx, cz, 14, 0x7a4dff, 1);
     petalsDown(g, cx, cz);
     fawn(g, cx, cz, s);
-    g.bossSpoils(e);
+    M.root.visible = false;
+    g.after(3.2, () => g.bossSpoils(e)); // it gets the stage to itself for a moment
   });
 }
 // blossom, one last time
@@ -1682,8 +1725,8 @@ function petalsDown(g, x, z) {
 function fawn(g, x, z, s) {
   const m = new Twos('stand', 'bound', 1),
     B = g.world.lay.P[g.bossAt],
-    dur = 10.5,
-    f0 = s + 0.35;
+    dur = 8,
+    f0 = s + 0.95;
   m.castShadow = true;
   // away from the middle, by the shortest way out
   let away = atan2(x - B.x, z - B.z) || s;
@@ -1692,8 +1735,8 @@ function fawn(g, x, z, s) {
     const t = k * dur,
       up = ease(clamp((t - 0.7) / 1.1, 0, 1)), // it has to remember how legs work
       wob = (1 - ease(clamp((t - 1.6) / 1.4, 0, 1))) * sin(t * 9) * 0.06,
-      go = max(0, t - 5),
-      f = f0 + angDiff(f0, away) * ease(clamp((t - 4.4) / 0.6, 0, 1)),
+      go = max(0, t - 3.2),
+      f = f0 + angDiff(f0, away) * ease(clamp((t - 2.6) / 0.6, 0, 1)),
       r = go * 6.5,
       hop = (go * 1.9) % 1,
       air = go > 0 ? sin(hop * PI) : 0,
