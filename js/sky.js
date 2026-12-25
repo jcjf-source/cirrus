@@ -97,8 +97,8 @@ export function skyDome(pal, time) {
         #ifdef MOON
           vec2 u=q*.17; float e=textureLod(n,u+.12,2.5).r*.65+textureLod(n,u*2.3+.4,1.).r*.35;
           float disc=smoothstep(1.,.985,r)*f, limb=sqrt(max(0.,1.-r*r));
-          vec3 mo=mix(vec3(.62,.44,.9),vec3(1.34,1.2,1.3),smoothstep(.55,.72,e))*(.72+.32*limb)*(.8+.3*smoothstep(-.9,.7,dot(q,vec2(-.6,.7))));
-          c=mix(c,mo,disc); c+=vec3(.75,.55,1.)*exp(-max(r-1.,0.)*3.2)*.35*(1.-disc)*f;
+          vec3 mo=mix(vec3(.46,.3,.76),vec3(1.08,.96,1.12),smoothstep(.5,.78,e))*(.72+.32*limb)*(.8+.3*smoothstep(-.9,.7,dot(q,vec2(-.6,.7))));
+          c=mix(c,mo,disc); c+=vec3(.75,.55,1.)*exp(-max(r-1.,0.)*4.)*.28*(1.-disc)*f;
           vec2 g=d.xz/(h+.35)*34.; vec2 id=floor(g); float k=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.));
           c+=vec3(1.3,1.2,1.6)*smoothstep(.09,.0,length(o))*step(.86,k)*smoothstep(.12,.4,h)*(1.-disc)*(.55+.45*sin(t*2.+k*60.));
           w*=.55*(1.-disc*.7);

@@ -32,7 +32,9 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/combat.js` | Damage, the player, every skill |
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
 | `js/loot.js` | Drops, equipping, the forge |
-| `js/world.js` | Island generation, sky, sea of cloud, where you can walk |
+| `js/world.js` | Island generation, where you can walk, lawns, drifting petals |
+| `js/land.js` | Turf, paving, cliffs, vines, grass and flowers, and their paint |
+| `js/sky.js` | The sky, sun and moon, the sea of cloud |
 | `js/scenery.js` | Plazas, gates, trees, bridges, the airship |
 | `js/hero.js`, `js/sword.js` | The gladiator, animation poses, the cape, the swords |
 | `js/foes.js`, `js/bossmodel.js` | The creatures of light and their leader |

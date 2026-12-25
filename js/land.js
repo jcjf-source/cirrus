@@ -170,7 +170,8 @@ export function cliff(L, { edge, ns, depth, seg, skip = 1, at = [0, 0, 0], scale
       spur = noise(cx * 2.4 + ns * 3, sx * 2.4 + 9),
       deep = smooth(-4, -9, y),
       rad = q + shelf * 0.075 + cut * Math.sqrt(q) + deep * (spur - 0.5) * 0.42 * Math.sqrt(q),
-      sag = j > 1 ? 1 + (noise(cx * 1.4 + 9, sx * 1.4 + ns) - 0.5) * 0.4 + deep * (spur - 0.55) * 1.1 : 1 + (noise(cx * 7 + ns, sx * 7) - 0.3) * 0.5 * j,
+      sag =
+        j > 1 ? 1 + (noise(cx * 1.4 + 9, sx * 1.4 + ns) - 0.5) * 0.4 + deep * (spur - 0.55) * 1.1 : 1 + (noise(cx * 7 + ns, sx * 7) - 0.3) * 0.5 * j,
       m = edge(a) * Math.max(0, rad);
     return [sx * m, y * sag * lerp(1, depth, deep), cx * m, shelf, cut];
   };
@@ -255,16 +256,13 @@ export function hangings(L, R, edge, onCliff, pal, busy = 1) {
           o = 0.07;
         c.copy(g0).lerp(g1, 0.15 + (i % 3) * 0.2 + t * 0.3);
         if (fl && i % 4 === 1) c.copy(bloom);
-        // one leaf, leaning out so that it catches the light
-        L.tri(
-          [x, y + 0.13, z],
-          [x + cx * w, y - 0.02, z - sx * w],
-          [x + sx * o * 2 + cx * w * 0.35, y - 0.2, z + cx * o * 2 - sx * w * 0.35],
-          c,
-          PLAIN,
-          0,
-          [sx * 0.55, 0.8, cx * 0.55],
-        );
+        // one leaf, folded out from the wall so that it catches the light
+        const N = [sx * 0.55, 0.8, cx * 0.55],
+          root = [x, y + 0.08, z],
+          tip = [x + sx * o * 1.6 + cx * w * 1.15, y - 0.2, z + cx * o * 1.6 - sx * w * 1.15];
+        L.tri(root, [x + cx * w, y + 0.03, z - sx * w], tip, c, PLAIN, 0, N);
+        c.multiplyScalar(0.86);
+        L.tri(root, tip, [x + sx * o + cx * w * 0.2, y - 0.14, z + cx * o - sx * w * 0.2], c, PLAIN, 0, N);
       }
     }
   }
