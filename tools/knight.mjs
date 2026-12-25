@@ -1,6 +1,6 @@
 // The gladiator's own armour, after concept-art/hero/gladiator_01_turnaround_sleek.jpg: a close round helm with a pointed visor, one
-// domed plate to each shoulder, a smooth engraved breastplate, a high belt, and a split, torn waistcloth under the tassets. The torn
-// mantle on his shoulders is not here: it is real cloth, in js/hero.js. S is a palette as in tools/armour.mjs.
+// domed plate to each shoulder, a smooth engraved breastplate, a high belt, tassets and mail. The torn
+// mantle on his shoulders is not here: it is real cloth, in js/cloth.js, and so is the waistcloth. S is a palette as in tools/armour.mjs.
 import { ell, cap, box, tor, cyl, field, place, solid } from './sculpt.mjs';
 import { Raw, mix as blend, shade } from './raw.mjs';
 import { BONES as B, FRAMES, SIZE } from '../js/herorig.js';
@@ -185,10 +185,9 @@ const wheels = (S) =>
     ];
   });
 
-/* ---------- cloth and mail that hang from the belt ---------- */
+/* ---------- mail that hangs from the belt (the waistcloth is real cloth, js/cloth.js) ---------- */
 // belted to the waist at the top, on a bone of its own further down
 const hang = (bone) => (x, y) => (y > HP + 0.07 ? spine(x, y) : two('hips', bone, step(0.0, -0.11, y - HP)));
-const OAK = 0x745539;
 // A torn sheet round the hips. hem: its lower edge as [bearing, height above the ground] from tooth to notch to tooth.
 // R(q, a): how far out it hangs, q metres below the belt.
 function rag(C, { hem, top = HP + 0.06, R, rows = 6, fold = 0.013, turns = 8, seed = 0, wide = 0.05, bone, colour }) {
@@ -225,56 +224,7 @@ function rag(C, { hem, top = HP + 0.06, R, rows = 6, fold = 0.013, turns = 8, se
       C.t(grid[i][j], grid[i + 1][j + 1], grid[i][j + 1]);
     }
 }
-// Charcoal wool, darker in the folds, and brown with old mud towards the hem. A good deal lighter than the iron: the camera is high and
-// far off, and cloth as dark as the armour is not seen at all.
-const wool = (S) => (t, a, y, f) => {
-  const m = step(0.5, 1, t + 0.18 * sin(a * 17 + y * 9)) * 0.72;
-  return shade(blend(S.n === 2 ? 0x584d70 : 0x716e72, OAK, m), (0.8 + 0.4 * f) * (0.5 + 0.5 * step(0, 0.22, t)) * (t > 0.99 ? 1.2 : 1));
-};
 const rings = (t, a, y, f) => shade(blend(0x4b484c, 0x2a272a, t * 0.75), 0.92 + 0.2 * f);
-function waistcloth(S) {
-  const C = new Raw(true);
-  // in front one long strip, wider than the mail over it, hanging free between the thighs
-  rag(C, {
-    hem: [[-0.6, 0.7], [-0.52, 0.47], [-0.45, 0.58], [-0.37, 0.4], [-0.29, 0.5], [-0.2, 0.36], [-0.11, 0.43], [0.01, 0.25], [0.1, 0.4], [0.18, 0.34], [0.26, 0.5], [0.35, 0.41], [0.44, 0.57], [0.51, 0.45], [0.6, 0.72]],
-    R: (q) => 0.17 + 0.13 * q,
-    rows: 7,
-    fold: 0.015,
-    turns: 11,
-    seed: 0.6,
-    bone: (a, y) => hang('front')(0, y),
-    colour: wool(S),
-  });
-  // another behind, under the two halves: it fills the slit between them and comes down past the hem of the mantle
-  rag(C, {
-    hem: [[-0.62, 0.66], [-0.52, 0.45], [-0.43, 0.54], [-0.34, 0.37], [-0.25, 0.47], [-0.16, 0.32], [-0.08, 0.41], [0.02, 0.24], [0.12, 0.42], [0.2, 0.33], [0.3, 0.48], [0.4, 0.38], [0.5, 0.56], [0.62, 0.64]].map(([a, y]) => [a + PI, y]),
-    R: (q) => 0.168 + 0.17 * q,
-    rows: 7,
-    fold: 0.014,
-    turns: 10,
-    seed: 2.1,
-    bone: (a, y) => hang('back')(0, y),
-    colour: wool(S),
-  });
-  // And from hip to hip behind, in two halves with a slit up the middle: short in front, where the thigh comes out, longest at the
-  // outside of the knee
-  for (const s of SIDES) {
-    const H = [[0.56, 0.96], [0.64, 0.7], [0.72, 0.76], [0.82, 0.52], [0.9, 0.6], [1.0, 0.38], [1.1, 0.48], [1.24, 0.27], [1.38, 0.4], [1.52, 0.31], [1.68, 0.46], [1.84, 0.33], [2.0, 0.48], [2.16, 0.38], [2.3, 0.53], [2.46, 0.42], [2.62, 0.56], [2.78, 0.46], [2.92, 0.62], [3.02, 0.55], [3.08, 0.84]];
-    rag(C, {
-      hem: H.map(([a, y], i) => [s * a, y + (s > 0 ? 0.03 * sin(i * 2.3) : 0.03 * cos(i * 1.7))]),
-      R: (q, a) => 0.182 + (0.165 + 0.13 * bump(abs(a) - 1.45, 0.9)) * q ** 0.85,
-      fold: 0.02,
-      seed: s + 2,
-      bone: (a, y) => {
-        const w = step(0.0, -0.13, y - HP),
-          b = 0.55 * step(2.1, 3.0, abs(a));
-        return { [B.hips]: 1 - w, [B['sk' + R_L(s)]]: w * (1 - b), [B.back]: w * b };
-      },
-      colour: wool(S),
-    });
-  }
-  return { mesh: C.mesh, line: true, shadow: true };
-}
 function apron() {
   const C = new Raw(false);
   C.metal = 0.5;
@@ -410,7 +360,6 @@ export function suit(S, { spike = 1 } = {}) {
       ];
     }),
     apron(),
-    waistcloth(S),
   ];
 }
 
