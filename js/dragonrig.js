@@ -73,7 +73,7 @@ function hide(mat) {
            // mended with gold; when the sun burns through, the gold is alight
            float w=.008+.02*uCrack, k=1.-smoothstep(w,w+.012+min(px*.35,.012),n), beat=.65+.35*sin(uClock*3.-S*.35);
            outgoingLight=mix(outgoingLight,mix(vec3(.95,.6,.18),vec3(2.6,.85,.16)*beat,max(uHeat,uCrack*.7)),k*clamp(.35+uCrack+uHeat,0.,1.)*step(rr,mix(9.,g*1.075+.02,step(0.,S))));
-           if(uHeat>0.){ float fl=smoothstep(g*1.02,g+.9,rr)*step(0.,S); outgoingLight=mix(outgoingLight,mix(vec3(1.5,.42,.1),vec3(2.1,1.35,.5),smoothstep(.1,.9,fl))*(.8+.2*sin(uClock*7.-S*1.7)),fl*uHeat*.85); outgoingLight*=mix(vec3(1.),vec3(1.22,.98,.8),uHeat*.6); }
+           if(uHeat>0.){ float fl=smoothstep(g*1.02,g+.9,rr)*step(0.,S)*max(step(S,6.4),max(step(72.,S),step(abs(vB.x),.16))); outgoingLight=mix(outgoingLight,mix(vec3(.95,.2,.08),vec3(1.75,.8,.22),smoothstep(.15,.95,fl))*(.8+.2*sin(uClock*7.-S*1.7)),fl*uHeat*.85); outgoingLight*=mix(vec3(1.),vec3(1.22,.98,.8),uHeat*.6); }
            // ribs, dark against the light they hold
            float d=(S-uSun)/2.1, L=exp(-d*d)*uGlow, rb=smoothstep(.1,.22,tw((S+.35*cos(an))/.62))*(.35+.65*smoothstep(3.1,1.2,abs(an-1.75)*1.9));
            vec3 fire=mix(vec3(1.5,.3,.05),vec3(3.4,2.2,.9),clamp(L*1.1-.15,0.,1.));
@@ -228,7 +228,10 @@ export function dragonModel({ M, body, add, lit }) {
       const l = A.distanceTo(B) || 0.001;
       let d = carry;
       for (; d < l && n < ROOM - 4; d += CELL) {
-        last.copy(A).lerp(B, d / l).toArray(tr, n * 3);
+        last
+          .copy(A)
+          .lerp(B, d / l)
+          .toArray(tr, n * 3);
         n++;
       }
       carry = d - l;
@@ -253,11 +256,7 @@ export function dragonModel({ M, body, add, lit }) {
     }
     const a = Math.max(0, n - 7) * 3,
       e = (n - 1) * 3,
-      c = new T.CatmullRomCurve3(
-        [V().fromArray(tr, a), V().fromArray(tr, e), ...pts.map((q) => V().set(...q))],
-        false,
-        'centripetal',
-      ),
+      c = new T.CatmullRomCurve3([V().fromArray(tr, a), V().fromArray(tr, e), ...pts.map((q) => V().set(...q))], false, 'centripetal'),
       m = pts.length + 1,
       from = V().fromArray(tr, e);
     let need = CELL;
@@ -277,8 +276,12 @@ export function dragonModel({ M, body, add, lit }) {
   };
   // put him somewhere at once: points from tail to head
   M.lay = (pts) => {
-    V().set(...pts[0]).toArray(tr, 0);
-    V().set(...pts[1]).toArray(tr, 3);
+    V()
+      .set(...pts[0])
+      .toArray(tr, 0);
+    V()
+      .set(...pts[1])
+      .toArray(tr, 3);
     tr[3] = lerp(tr[0], tr[3], 0.02);
     tr[4] = lerp(tr[1], tr[4], 0.02);
     tr[5] = lerp(tr[2], tr[5], 0.02);
@@ -622,8 +625,8 @@ export function dragonModel({ M, body, add, lit }) {
       // swimming through the air, unless it has something to hold
       const w = t * 2.4 + q * 1.9;
       T3.copy(T1)
-        .addScaledVector(PX, side * (2.1 + Math.sin(w) * 0.5))
-        .addScaledVector(PZ, -1.5 + Math.cos(w) * 1.3)
+        .addScaledVector(PX, side * (1.7 + Math.sin(w) * 0.4))
+        .addScaledVector(PZ, -1.6 + Math.cos(w) * 1.0)
         .addScaledVector(PY, -1.4 + Math.sin(w + 1) * 0.5);
       if (T1.y > 0 && Math.hypot(T3.x, T3.z) >= 0) T3.y = Math.max(T3.y, T1.y > 0.5 && T1.y < 4 ? 0.35 : -99);
       L.w = damp(L.w, L.on, L.on ? 16 : 7, dt);
@@ -639,9 +642,13 @@ export function dragonModel({ M, body, add, lit }) {
         c = SHIN * sc * st,
         co = clamp((a * a + d * d - c * c) / (2 * a * d), -1, 1);
       T2.divideScalar(d);
-      E.set(0, 0.9, 0).addScaledVector(PX, side * 0.6).addScaledVector(PZ, -0.7);
+      E.set(0, 0.9, 0)
+        .addScaledVector(PX, side * 0.6)
+        .addScaledVector(PZ, -0.7);
       E.addScaledVector(T2, -E.dot(T2)).normalize();
-      E.multiplyScalar(Math.sqrt(1 - co * co) * a).addScaledVector(T2, co * a).add(T1);
+      E.multiplyScalar(Math.sqrt(1 - co * co) * a)
+        .addScaledVector(T2, co * a)
+        .add(T1);
       L.n.copy(UP).addScaledVector(PZ, -0.2);
       limb(b, T1, E, side, THIGH, L.n, sc);
       limb(b + 1, E, L.p, side, SHIN, L.n, sc);
@@ -666,6 +673,12 @@ export function dragonModel({ M, body, add, lit }) {
       r = 1 + smooth(4, 30, s) * 3.4;
     o.set(x + Math.sin(a) * r - 0.4, y, z + Math.cos(a) * r);
     if (y < -1) o.y = y * 1.6;
+    if (s < 7) {
+      // he looks down at you
+      const k = (7 - s) ** 2;
+      o.z += k * 0.085;
+      o.y -= k * 0.11;
+    }
     return o;
   };
   // the shape that shatters

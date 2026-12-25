@@ -1,7 +1,26 @@
 // Haemuri: a serpent seventy-six metres long, modelled straight. The body is a tube made by hand (its scales are painted by the shader),
 // the head, antlers and legs are sculpted. js/dragonrig.js bends him along a curve.
 import { sculpt, sphere, ell, cap, field, box } from './sculpt.mjs';
-import { LONG, SPINE, STEP, girth, HEAD, JAW, HORN, HAIR, LOCKS, LEG, HORN_AT, STRANDS, STRAND_UP, LEG_S, LEG_X, LEG_Y, THIGH, SHIN } from '../js/mesh/dragonrig.js';
+import {
+  LONG,
+  SPINE,
+  STEP,
+  girth,
+  HEAD,
+  JAW,
+  HORN,
+  HAIR,
+  LOCKS,
+  LEG,
+  HORN_AT,
+  STRANDS,
+  STRAND_UP,
+  LEG_S,
+  LEG_X,
+  LEG_Y,
+  THIGH,
+  SHIN,
+} from '../js/mesh/dragonrig.js';
 
 const { hypot, max, min, abs, sin, cos, atan2, PI, sqrt } = Math,
   TAU = PI * 2,
@@ -114,7 +133,7 @@ const R = (a = 0, b = 1) => ((seed = (seed * 16807) % 2147483647), a + ((b - a) 
 function trims() {
   const M = sheet();
   // the crest: a row of flames down the whole of his back
-  for (let s = 3.2; s < LONG - 1.5; ) {
+  for (let s = 3.2; s < LONG - 1.5;) {
     const g = girth(s),
       h = (0.42 + 0.5 * smooth(30, 3, s) + 0.22 * smooth(50, 72, s)) * (0.55 + g * 0.6) * R(0.9, 1.1),
       b = (z) => onSpine(-z),
@@ -187,7 +206,7 @@ function strands() {
   STRANDS.forEach(([x, y, z, l], k) => {
     for (const s of [1, -1]) {
       const b = HAIR + (k * 2 + (s < 0 ? 1 : 0)) * LOCKS,
-        n = 7,
+        n = k ? 7 : 13,
         w = (t) => (k ? 0.36 * sin(PI * min(1, 0.2 + t * 0.8)) : 0.11 * (1 - t * 0.7)),
         pts = Array.from({ length: n }, (_, i) => [x * s, y + STRAND_UP, z - (i / (n - 1)) * l * LOCKS]);
       flame(
@@ -218,7 +237,8 @@ const WHITE = 0xfffaf2,
   LEAF = [0xc8872a, 0xffd982];
 // porcelain in front, celadon creeping in from behind
 const glaze = (x, y, z) => {
-  const t = smooth(1.75, 0.5, z + 0.3 * abs(x)) * smooth(-0.35, 0.35, y) + 0.7 * smooth(0.12, 0.0, abs(x)) * smooth(0.25, 0.5, y) * smooth(3.2, 2.2, z);
+  const t =
+    smooth(1.75, 0.5, z + 0.3 * abs(x)) * smooth(-0.35, 0.35, y) + 0.7 * smooth(0.12, 0.0, abs(x)) * smooth(0.25, 0.5, y) * smooth(3.2, 2.2, z);
   return [mix(1, 0.24, sat(t)), mix(1, 0.62, sat(t)), mix(1, 0.52, sat(t))];
 };
 const skull = [
@@ -254,9 +274,7 @@ const fans = [
   [0.85, 0.25, 0.35, 1.75, 0.75, -0.75, 0.2],
   [0.9, -0.05, 0.4, 1.95, 0.1, -0.7, 0.22],
   [0.84, -0.32, 0.45, 1.62, -0.6, -0.45, 0.18],
-].map(([x, y, z, X, Y, Z, r]) =>
-  cap([x, y, z], [X, Y, Z], r, 0.025, Hm({ color: [0x3f9f8a, 0xffe2a0] })),
-);
+].map(([x, y, z, X, Y, Z, r]) => cap([x, y, z], [X, Y, Z], r, 0.025, Hm({ color: [0x3f9f8a, 0xffe2a0] })));
 const fang = (x, y, z, l, r, o) => cap([x, y, z], [x + 0.03, y - l, z + 0.08], r, 0.012, Hm({ color: [0xfff8e6, 0xffffff], ...o }));
 const teeth = [
   fang(0.4, -0.18, 3.14, 0.55, 0.085),
@@ -280,7 +298,12 @@ const J = (o) => ({ bone: JAW, ...o }),
     [0.36, 1.95, 0.6],
   ].flatMap(([x, z, l]) => [
     cap([x, -0.55, z], [x * 1.2, -0.62 - l * 0.55, z - l * 0.35], 0.13, 0.1, { bone: JAW, mirror: x > 0, color: [0xfff2d2, 0x9fd8c0] }),
-    cap([x * 1.2, -0.62 - l * 0.55, z - l * 0.35], [x * 1.3, -0.7 - l, z - l * 0.95], 0.1, 0.012, { bone: JAW, mirror: x > 0, color: [0x9fd8c0, 0x137068], k: 0.04 }),
+    cap([x * 1.2, -0.62 - l * 0.55, z - l * 0.35], [x * 1.3, -0.7 - l, z - l * 0.95], 0.1, 0.012, {
+      bone: JAW,
+      mirror: x > 0,
+      color: [0x9fd8c0, 0x137068],
+      k: 0.04,
+    }),
   ]);
 const [hx, hy, hz] = HORN_AT,
   tine = (a, b, ra, rb, c = [0xe8a53c, 0xffe6a8]) =>
@@ -340,8 +363,8 @@ sculpt(
       { prims: jaw, cell: 0.04, tris: 700, span: 2.6, center: [0, -0.6, 1.8] },
       { prims: beard, cell: 0.034, tris: 300, span: 2.6, center: [0, -0.8, 1.8] },
       { prims: antlers, cell: 0.036, tris: 560, span: 3, center: [0, 2.2, -0.6], ao: 0.3 },
-      { prims: leg(0), cell: 0.05, tris: 1000, span: 8, center: [0, 0, -LEG_S[0]], ao: 0.4 },
-      { prims: leg(1), cell: 0.06, tris: 760, span: 8, center: [0, 0, -LEG_S[1]], ao: 0.4 },
+      { prims: leg(0), cell: 0.05, tris: 860, span: 8, center: [0, 0, -LEG_S[0]], ao: 0.4 },
+      { prims: leg(1), cell: 0.06, tris: 640, span: 8, center: [0, 0, -LEG_S[1]], ao: 0.4 },
       { mesh: trims() },
       { mesh: strands() },
     ],
