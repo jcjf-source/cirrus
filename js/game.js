@@ -890,7 +890,7 @@ class Core {
     this.sun.target.updateMatrixWorld();
     const u = this.world.petal;
     u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5, this.mode === 'title' ? c.position.z - 14 : this.look.z);
-    if (this.p) this.world.push.value.set(this.p.x, 0, this.p.z);
+    if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift, this.p.z); // nothing is seen through in a film
     this.blobs();
     this.swarm.draw(this.foes);
     this.post.render(this.scene, c, this.time);
