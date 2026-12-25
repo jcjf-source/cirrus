@@ -169,6 +169,11 @@ class Core {
     this.hemi.color.set(pal.hemi[0]);
     this.hemi.groundColor.set(pal.hemi[1]);
     this.sun.color.set(pal.sun);
+    this.hemi.intensity = pal.light.sky;
+    this.sun.intensity = pal.light.sun;
+    this.sunAt = pal.light.dir;
+    this.post.grade(pal.grade);
+    document.body.dataset.pal = s.pal; // the title's ink turns pale at dusk
     this.seen = {};
     this.boss = null;
     this.bossDead = false;
@@ -557,13 +562,13 @@ class Core {
 
   voyages() {
     const t = this.s.tier + 1,
-      pals = ['noon', 'amber', 'lilac', 'dawn'],
+      pals = ['noon', 'amber', 'dusk', 'lilac', 'dawn'],
       om = [...D.OMENS].sort(() => Math.random() - 0.5);
     return [0, 1, 2].map((i) => {
       const seed = (1 + Math.random() * 1e9) | 0,
         o = om.slice(i, i + (i === 0 ? 1 : i === 1 ? (t > 2 ? 2 : 1) : 2)).map((q) => q.id),
         tier = t + (i === 2 ? 1 : 0);
-      return { seed, tier, omens: o, pal: pals[(this.s.clears + i - 1 + 4) % 4], name: layout(seed, false).name };
+      return { seed, tier, omens: o, pal: pals[(this.s.clears + i - 1 + pals.length) % pals.length], name: layout(seed, false).name };
     });
   }
   sail(v) {
@@ -717,7 +722,7 @@ class Core {
       c.updateProjectionMatrix();
       c.position.set(s[0] - 6 + Math.sin(-0.62 + Math.sin(t) * 0.22) * R, 3.6, s[2] + Math.cos(-0.62 + Math.sin(t) * 0.22) * R);
       c.lookAt(s[0] - 4.2, tall ? 5.6 : 4.6, s[2] - 1);
-      this.sun.position.set(s[0] - 22, 30, s[2] + 8);
+      this.sun.position.set(s[0] - 4 + this.sunAt[0], this.sunAt[1], s[2] + this.sunAt[2]);
       this.sun.target.position.set(s[0] - 4, 0, s[2]);
     } else {
       const port = clamp(1.2 - asp, 0, 0.7),
@@ -751,7 +756,7 @@ class Core {
         c.fov = lerp(c.fov, c.aspect < 1 ? 64 : 40, w);
         c.updateProjectionMatrix();
       }
-      this.sun.position.set(this.look.x - 17, 32, this.look.z + 9);
+      this.sun.position.set(this.look.x + this.sunAt[0], this.sunAt[1], this.look.z - 2 + this.sunAt[2]);
       this.sun.target.position.set(this.look.x, 0, this.look.z - 2);
     }
     this.sun.target.updateMatrixWorld();

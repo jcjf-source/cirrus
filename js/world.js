@@ -1,6 +1,8 @@
 // The sky, the floating islands, and where feet may go.
-import { T, glowMat, toon, Geo, rng, noise, TAU, clamp, at, ico, cyl, cone, disposeTree } from './gfx.js';
+import { T, glowMat, toon, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
 import { PALETTES, ISLES } from './data.js';
+import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
+import { skyDome, cloudSea, cumulus, SEA } from './sky.js';
 import { Scenery, airship, chestMesh, pagoda } from './scenery.js';
 
 /* ---------- layout ---------- */
@@ -58,9 +60,10 @@ class Ground {
     this.R = rng(lay.seed + 7);
     this.lock = null;
     this.mat = toon();
-    this.flat = toon({ side: T.DoubleSide });
     this.glow = glowMat(1.55);
-    this.ground = this.groundMat();
+    this.ground = landMat(this.pal);
+    this.tone = [new T.Color(this.pal.grass[0]), new T.Color(this.pal.grass[1])];
+    this.time = { value: 0 };
     this.aoP = [];
     this.aoC = [];
     this.sky();
@@ -169,166 +172,82 @@ class Ground {
 
   /* ---------- sky ---------- */
   sky() {
-    const p = this.pal,
-      u = {
-        a: { value: new T.Color(p.sky[0]) },
-        b: { value: new T.Color(p.sky[1]) },
-        s: { value: new T.Color(p.sun) },
-        d: { value: new T.Color(p.sea) },
-      };
-    const m = new T.ShaderMaterial({
-      side: T.BackSide,
-      depthWrite: false,
-      fog: false,
-      uniforms: u,
-      vertexShader: 'varying vec3 v; void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 v; uniform vec3 a,b,s,d; void main(){vec3 n=normalize(v);float h=n.y;
-        vec3 c=mix(b,a,smoothstep(0.,.55,h)); c=mix(c,d,smoothstep(0.,-.3,h));
-        float q=max(dot(n,normalize(vec3(-.5,.3,-.8))),0.); c=mix(c,s*3.,smoothstep(.9962,.9975,q)); c+=s*pow(q,24.)*.2; c+=s*pow(q,320.)*.6;
-        gl_FragColor=vec4(c,1.);
-        #include <colorspace_fragment>
-      }`,
-    });
-    this.dome = new T.Mesh(new T.SphereGeometry(260, 24, 16), m);
-    this.dome.renderOrder = -10;
-    this.g.add(this.dome);
-    this.scene.fog = new T.Fog(p.fog, 48, 175);
+    this.scene.fog = new T.Fog(this.pal.fog, 48, 215);
+    this.g.add(skyDome(this.pal, this.time));
   }
   clouds() {
-    const R = this.R,
-      B = this.lay.P.reduce((a, p) => ({ x0: Math.min(a.x0, p.x), x1: Math.max(a.x1, p.x), z0: Math.min(a.z0, p.z), z1: Math.max(a.z1, p.z) }), {
-        x0: 0,
-        x1: 0,
-        z0: 0,
-        z1: 0,
-      });
-    this.bounds = B;
-    // painted cloud sheets drifting at two depths, for parallax beneath the islands
-    const c = document.createElement('canvas');
-    c.width = c.height = 512;
-    const x = c.getContext('2d');
-    for (let i = 0; i < 46; i++) {
-      const cx = R(512),
-        cy = R(512),
-        w = R(26, 70);
-      for (let k = 0; k < 7; k++) {
-        const px = cx + R(-w, w),
-          py = cy + R(-w * 0.35, w * 0.35),
-          r = R(w * 0.3, w * 0.72);
-        for (const ox of [-512, 0, 512])
-          for (const oy of [-512, 0, 512]) {
-            const g = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, r);
-            g.addColorStop(0, 'rgba(255,255,255,.55)');
-            g.addColorStop(0.6, 'rgba(255,255,255,.28)');
-            g.addColorStop(1, 'rgba(255,255,255,0)');
-            x.fillStyle = g;
-            x.fillRect(px + ox - r, py + oy - r, r * 2, r * 2);
-          }
-      }
+    const B = (this.bounds = { x0: 0, x1: 0, z0: 0, z1: 0 });
+    for (const p of this.lay.P) {
+      B.x0 = Math.min(B.x0, p.x);
+      B.x1 = Math.max(B.x1, p.x);
+      B.z0 = Math.min(B.z0, p.z);
+      B.z1 = Math.max(B.z1, p.z);
     }
-    for (const [y, rep, op, v] of [
-      [-34, 5, 0.8, 0.0016],
-      [-19, 7, 0.5, 0.0032],
-    ]) {
-      const t = new T.CanvasTexture(c);
-      t.wrapS = t.wrapT = T.RepeatWrapping;
-      t.repeat.set(rep, rep);
-      t.offset.set(R(), R());
-      const m = new T.Mesh(
-        new T.PlaneGeometry(420, 420),
-        new T.MeshBasicMaterial({ map: t, transparent: true, opacity: op, depthWrite: false, fog: false }),
-      );
-      m.rotation.x = -Math.PI / 2;
-      m.position.set((B.x0 + B.x1) / 2, y, (B.z0 + B.z1) / 2);
-      m.renderOrder = -5;
-      this.g.add(m);
-      this.anim.push((time) => {
-        t.offset.x = time * v;
-      });
-    }
-    const n = 150,
-      im = new T.InstancedMesh(
-        ico(1, this.rich ? 2 : 1),
-        new T.MeshToonMaterial({ color: 0xffffff, emissive: this.pal.sky[1], emissiveIntensity: 0.22, gradientMap: this.mat.gradientMap }),
-        n,
-      ),
-      M = new T.Matrix4();
-    let i = 0;
-    const cx = (B.x0 + B.x1) / 2,
-      cz = (B.z0 + B.z1) / 2;
-    while (i < n) {
-      const a = R(TAU),
-        d = R(35, 125),
-        X = cx + Math.sin(a) * d,
-        Z = cz + Math.cos(a) * d * 1.25,
-        y = R(-24, -9),
-        s = R(3, 7);
-      if (this.lay.P.some((p) => Math.hypot(p.x - X, p.z - Z) < p.r + 13)) continue;
-      for (let k = 0; k < 5 && i < n; k++) {
-        const q = s * R(0.45, 1);
-        M.compose(
-          new T.Vector3(X + R(-s, s) * 1.5, y + R(-0.2, 0.5) * s * 0.4, Z + R(-s, s) * 0.7),
-          new T.Quaternion(),
-          new T.Vector3(q * 1.25, q * 0.72, q),
-        );
-        im.setMatrixAt(i++, M);
-      }
-    }
-    this.g.add(im);
+    const im = cumulus(this.pal, this.R, B, this.lay.P, this.rich);
+    this.g.add(cloudSea(this.pal, this.time, this.lay.P), im);
     this.anim.push((t) => {
       im.position.x = Math.sin(t * 0.03) * 5;
     });
   }
 
   /* ---------- islands ---------- */
+  // the colour of the turf anywhere in the world, shared by the ground and what grows on it
+  turf(c, x, z) {
+    const n = noise(x * 0.3, z * 0.3) * 0.7 + noise(x * 1.1, z * 1.1) * 0.3;
+    return c.copy(this.tone[0]).lerp(this.tone[1], clamp((n - 0.24) * 1.9, 0, 1));
+  }
+  roadsOf(idx) {
+    const L = this.lay,
+      p = L.P[idx];
+    return L.B.filter((b) => b.a === idx || b.b === idx).map((b) => {
+      const o = L.P[b.a === idx ? b.b : b.a],
+        d = Math.hypot(o.x - p.x, o.z - p.z);
+      return [(o.x - p.x) / d, (o.z - p.z) / d];
+    });
+  }
+  // 1 on a path, fading to 0 beside it
+  path(roads, x, z, wob = 0) {
+    let w = 1 - smooth(2, 2.9, Math.hypot(x, z) + wob);
+    for (const d of roads) {
+      const t = Math.max(0, x * d[0] + z * d[1]);
+      w = Math.max(w, 1 - smooth(1.15, 2.05, Math.hypot(x - d[0] * t, z - d[1] * t) + wob));
+    }
+    return w;
+  }
   island(p, idx) {
     const R = this.R,
       pal = this.pal,
-      L = this.lay,
       seg = 72,
-      rings = p.boss ? 26 : 16,
+      rings = p.boss ? 20 : 15,
       ns = idx * 17.3;
     const edge = (a) => p.r + 0.55 + noise(Math.cos(a) * 2 + ns, Math.sin(a) * 2 + ns) * 1.5;
-    const roads = L.B.filter((b) => b.a === idx || b.b === idx).map((b) => {
-      const o = L.P[b.a === idx ? b.b : b.a];
-      const d = Math.hypot(o.x - p.x, o.z - p.z);
-      return [(o.x - p.x) / d, (o.z - p.z) / d];
-    });
-    const pos = [],
+    const roads = this.roadsOf(idx),
+      marble = p.boss || p.kind === 'ruins' || p.kind === 'dock',
+      plaza = !marble ? 0 : p.r * (p.boss ? 0.95 : p.kind === 'dock' ? 0.63 : 0.71),
+      L = new Land(),
+      pos = [],
       col = [],
-      gm = [],
+      k = [],
       ind = [],
       c = new T.Color(),
-      g0 = new T.Color(pal.grass[0]),
-      g1 = new T.Color(pal.grass[1]),
-      road = new T.Color(pal.path),
-      m0 = new T.Color(0xb7aede),
-      m1 = new T.Color(0xd9d2f0),
-      wh = new T.Color(0xffffff);
-    const marble = p.boss || p.kind === 'ruins' || p.kind === 'dock';
+      earth = new T.Color(pal.path).lerp(this.tone[0], 0.62),
+      stone = new T.Color(pal.rock[1]).lerp(this.tone[0], 0.25);
     for (let j = 0; j <= rings; j++)
       for (let i = 0; i <= seg; i++) {
-        const a = (i / seg) * TAU,
-          f = j / rings,
+        const a = ((i % seg) / seg) * TAU,
+          f = 1 - (1 - j / rings) ** 1.25,
           r = edge(a) * f,
           x = Math.sin(a) * r,
-          z = Math.cos(a) * r,
-          wx = x + p.x,
-          wz = z + p.z;
-        pos.push(x, j === rings ? -0.28 : 0, z);
-        const n = noise(wx * 0.35, wz * 0.35) * 0.65 + noise(wx * 1.3, wz * 1.3) * 0.35;
-        c.copy(g0).lerp(g1, clamp((n - 0.25) * 1.7, 0, 1));
-        let w = 0;
-        for (const d of roads) {
-          const t = Math.max(0, x * d[0] + z * d[1]),
-            q = Math.hypot(x - d[0] * t, z - d[1] * t);
-          w = Math.max(w, 1 - clamp((q - 1.1 - n * 1.1) / 0.8, 0, 1));
-        }
-        if (roads.length) c.lerp(road, w * 0.85);
-        gm.push(1 - w);
-        if (marble && r < p.r * 0.5) c.lerp(m1, 0.6);
-        if (j >= rings - 1) c.lerp(wh, 0.22);
+          z = Math.cos(a) * r;
+        pos.push(x, j === rings ? -0.26 : 0, z);
+        this.turf(c, x + p.x, z + p.z);
+        const w = this.path(roads, x, z, (noise(x + ns, z) - 0.5) * 0.7);
+        c.lerp(earth, w);
+        if (r < plaza) c.copy(stone);
+        // the rim catches the sun
+        if (j >= rings - 1) c.lerp(this.tone[1], 0.35);
         col.push(c.r, c.g, c.b);
+        k.push(r < plaza ? 1 : w, TURF, 0);
       }
     for (let j = 0; j < rings; j++)
       for (let i = 0; i < seg; i++) {
@@ -336,146 +255,44 @@ class Ground {
           b = a + seg + 1;
         ind.push(a, b, a + 1, a + 1, b, b + 1);
       }
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-    g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-    g.setAttribute('gm', new T.Float32BufferAttribute(gm, 1));
-    g.setIndex(ind);
-    g.computeVertexNormals();
-    const top = new T.Mesh(g, this.ground);
-    top.position.set(p.x, 0, p.z);
-    top.receiveShadow = true;
-    this.g.add(top);
+    L.grid(pos, col, k, ind);
+    for (let i = 0; i < L.nor.length; i++) L.nor[i] = i % 3 === 1 ? 1 : 0;
+    const slab = new T.Color(pal.path),
+      worn = new T.Color(pal.rock[1]);
+    if (!p.boss)
+      paving(
+        L,
+        R,
+        p.r + 0.4,
+        (x, z) => {
+          const l = Math.hypot(x, z);
+          return l < plaza + 0.35 || l > p.r - 0.1 ? 0 : this.path(roads, x, z, (noise(x * 0.8 + ns, z * 0.8) - 0.5) * 0.9);
+        },
+        (q, x, z, w) => {
+          q.copy(slab).lerp(worn, noise(x * 0.7, z * 0.7 + ns) * 0.7);
+          q.lerp(this.turf(c, x + p.x, z + p.z), 0.12 + (1 - w) * 0.4);
+        },
+      );
+    const top = new T.Color(pal.rock[1]),
+      low = new T.Color(pal.rock[0]),
+      moss = this.tone[0].clone().lerp(this.tone[1], 0.5),
+      { on, shelves } = cliff(L, { edge, ns, depth: 0.75 + p.r / 30, seg, grass: moss, r0: low, r1: top });
+    hangings(L, R, edge, on, pal, p.r / 13);
+    p.shelves = shelves;
+    for (let i = 0; i < 9; i++) {
+      const a = R() < 0.6 ? R(-1.5, 1.5) : R(TAU),
+        d = edge(a) * R(0.75, 1.2),
+        y = d > p.r ? R(-9, -4) : R(-14, -10);
+      L.boulder(Math.sin(a) * d, y, Math.cos(a) * d, R(0.35, 1.2), R, top, low, moss);
+    }
+    const m = new T.Mesh(L.build(), this.ground);
+    m.position.set(p.x, 0, p.z);
+    m.receiveShadow = true;
+    this.g.add(m);
     if (marble) this.floor(p, R);
-    // the hanging rock below
-    const up = [],
-      uc = [],
-      ui = [],
-      s2 = 30,
-      prof = [
-        [1, -0.25],
-        [1.015, -0.9],
-        [0.9, -2.1],
-        [0.72, -3.9],
-        [0.5, -6.2],
-        [0.27, -8.8],
-        [0.03, -11.5],
-      ],
-      r0 = new T.Color(pal.rock[0]),
-      r1 = new T.Color(pal.rock[1]),
-      dp = 0.75 + p.r / 30;
-    prof.forEach(([k, y], j) => {
-      for (let i = 0; i < s2; i++) {
-        const a = (i / s2) * TAU,
-          q = j > 1 ? 0.8 + noise(i * 0.9 + ns, j * 1.7) * 0.42 : 1;
-        up.push(Math.sin(a) * edge(a) * k * q, y * (j > 1 ? dp * (0.85 + noise(i + ns, j) * 0.3) : 1), Math.cos(a) * edge(a) * k * q);
-        c.copy(j < 2 ? g0 : r1).lerp(r0, j < 2 ? 0.1 : (j - 2) / 4);
-        uc.push(c.r, c.g, c.b);
-      }
-    });
-    for (let j = 0; j < prof.length - 1; j++)
-      for (let i = 0; i < s2; i++) {
-        const a = j * s2 + i,
-          b = j * s2 + ((i + 1) % s2),
-          d = a + s2,
-          e = b + s2;
-        ui.push(a, d, b, b, d, e);
-      }
-    let ug = new T.BufferGeometry();
-    ug.setAttribute('position', new T.Float32BufferAttribute(up, 3));
-    ug.setAttribute('color', new T.Float32BufferAttribute(uc, 3));
-    ug.setIndex(ui);
-    ug = ug.toNonIndexed();
-    ug.computeVertexNormals();
-    const um = new T.Mesh(ug, this.flat);
-    um.position.set(p.x, 0, p.z);
-    this.g.add(um);
     this.dress(p, idx, edge, roads);
   }
-  /* ---------- ground detail, contact shade and air ---------- */
-  groundMat() {
-    // painted blades in one channel, pebbles in the other, laid over the vertex colours by world position
-    if (!World.detail) {
-      const S = 512,
-        R = rng(5),
-        draw = (f) => {
-          const c = document.createElement('canvas');
-          c.width = c.height = S;
-          const x = c.getContext('2d', { willReadFrequently: true });
-          x.fillStyle = '#808080';
-          x.fillRect(0, 0, S, S);
-          f((q, X, Y) => {
-            for (const a of [0, -S])
-              for (const b of [0, -S]) {
-                x.save();
-                x.translate(X + a, Y + b);
-                q(x);
-                x.restore();
-              }
-          });
-          return x.getImageData(0, 0, S, S);
-        };
-      const a = draw((put) => {
-        for (let i = 0; i < 1500; i++) {
-          const v = i < 700 ? R(70, 120) : R(125, 215),
-            l = R(12, 34),
-            b = R(-9, 9),
-            w = R(2, 5);
-          put(
-            (x) => {
-              x.beginPath();
-              x.moveTo(-w / 2, 0);
-              x.quadraticCurveTo(b * 0.3, -l * 0.6, b, -l);
-              x.quadraticCurveTo(b * 0.3 + w, -l * 0.5, w / 2, 0);
-              x.fillStyle = `rgba(${v},${v},${v},.6)`;
-              x.fill();
-            },
-            R(S),
-            R(S),
-          );
-        }
-      });
-      const b = draw((put) => {
-        for (let i = 0; i < 900; i++) {
-          const v = R(95, 175),
-            r = i < 620 ? R(2, 5) : R(8, 19);
-          put(
-            (x) => {
-              x.beginPath();
-              x.ellipse(0, 0, r, r * R(0.6, 0.95), R(3), 0, TAU);
-              x.fillStyle = `rgba(${v},${v},${v},${r > 6 ? 0.3 : 0.75})`;
-              x.fill();
-            },
-            R(S),
-            R(S),
-          );
-        }
-      });
-      for (let i = 0; i < a.data.length; i += 4) a.data[i + 1] = b.data[i];
-      const t = (World.detail = new T.DataTexture(new Uint8Array(a.data.buffer), S, S));
-      t.wrapS = t.wrapT = T.RepeatWrapping;
-      t.magFilter = T.LinearFilter;
-      t.minFilter = T.LinearMipmapLinearFilter;
-      t.generateMipmaps = true;
-      t.anisotropy = 4;
-      t.needsUpdate = true;
-    }
-    const m = toon();
-    m.onBeforeCompile = (s) => {
-      s.uniforms.dt = { value: World.detail };
-      s.vertexShader =
-        'attribute float gm; varying float vM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vM=gm;');
-      s.fragmentShader =
-        'varying float vM; uniform sampler2D dt;\n' +
-        s.fragmentShader.replace(
-          '#include <color_fragment>',
-          `#include <color_fragment>
-      vec4 d1=texture2D(dt,vFP.xz*vec2(.15,-.15)), d2=texture2D(dt,vFP.zx*.043+.3); float dk=mix(d1.g,d1.r,vM); diffuseColor.rgb*=.72+.56*dk; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.16,1.05,.82),smoothstep(.46,.62,d2.r)*vM*.55); diffuseColor.rgb*=mix(1.,smoothstep(.0,.45,abs(vM-.5))*.16+.84,1.);`,
-        );
-    };
-    m.customProgramCacheKey = () => 'ground';
-    return m;
-  }
+  /* ---------- contact shade and air ---------- */
   ao(x, z, r, a = 0.5) {
     const n = 14,
       P = this.aoP,
@@ -523,10 +340,14 @@ class Ground {
     );
     m.frustumCulled = false;
     this.g.add(m);
+    if (pal.mote) {
+      u.a.value.set(pal.mote[0]).multiplyScalar(2);
+      u.b.value.set(pal.mote[1]).multiplyScalar(2);
+    }
     this.anim.push((t) => {
       u.t.value = t;
     });
-    // slanted shafts of sun
+    // slanted shafts of sun, and the far islands' waterfalls: one additive mesh
     const P = [],
       C = [],
       c = new T.Color(pal.sun);
@@ -540,7 +361,7 @@ class Ground {
           h = 15,
           sx = -h * 0.53,
           sz = h * 0.28,
-          al = R(0.1, 0.2);
+          al = R(0.1, 0.2) * (pal.orb.moon ? 0.7 : 1);
         P.push(x - w, 0, z, x + w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w * 0.7 + sx, h, z + sz);
         for (const [q, e] of [
           [0, 0],
@@ -553,6 +374,18 @@ class Ground {
           C.push(q, e, al);
       }
     });
+    for (const [x, y, z, w] of this.falls)
+      for (const [q, e] of [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 0],
+        [1, 1],
+        [0, 1],
+      ]) {
+        P.push(x + (q - 0.5) * w * (1.8 - e * 0.8), e ? y : SEA, z + (1 - e) * w * 0.8);
+        C.push(q, e, -1);
+      }
     const sg = new T.BufferGeometry();
     sg.setAttribute('position', new T.Float32BufferAttribute(P, 3));
     sg.setAttribute('q', new T.Float32BufferAttribute(C, 3));
@@ -563,45 +396,104 @@ class Ground {
         depthWrite: false,
         side: T.DoubleSide,
         blending: T.AdditiveBlending,
-        uniforms: { c: { value: c } },
+        uniforms: { c: { value: c }, t: this.time },
         vertexShader: 'attribute vec3 q; varying vec3 k; void main(){k=q;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader:
-          'varying vec3 k; uniform vec3 c; void main(){float s=sin(k.x*3.1416); gl_FragColor=vec4(c,s*s*(.75+.25*sin(k.x*17.))*smoothstep(0.,.12,k.y)*(1.-k.y)*k.z);}',
+          'varying vec3 k; uniform vec3 c; uniform float t; void main(){float s=sin(k.x*3.1416); if(k.z<0.){ float f=fract(k.y*3.+t*.35+sin(k.x*19.)*.35); gl_FragColor=vec4(c,s*(.22+.3*smoothstep(.5,1.,f))*smoothstep(0.,.35,k.y)); } else gl_FragColor=vec4(c,s*s*(.75+.25*sin(k.x*17.))*smoothstep(0.,.12,k.y)*(1.-k.y)*k.z);}',
       }),
     );
     sm.renderOrder = 7;
     this.g.add(sm);
   }
   distant() {
-    // scenery islands far out in the haze
+    // islands nobody has a bridge to, out in the haze: some higher, some half sunk in the cloud
     const R = this.R,
+      L = new Land(),
       S = new Geo(),
       B = this.bounds,
-      pal = this.pal;
-    for (let i = 0; i < 13; i++) {
+      pal = this.pal,
+      r0 = new T.Color(pal.rock[0]),
+      r1 = new T.Color(pal.rock[1]),
+      g = this.tone[0].clone().lerp(this.tone[1], 0.6),
+      lamp = new T.Color(0xffd890).multiplyScalar(1.6),
+      ahead = this.lay.P[0],
+      put = [];
+    // two placed by eye for the opening view, the rest wherever there is room
+    const spots = [
+      [ahead.x + 14, 4, ahead.z - 92, 9],
+      [ahead.x + 52, 13, ahead.z - 104, 6],
+    ];
+    for (let i = 0; i < 16; i++) {
       const a = R(TAU),
-        d = R(48, 105),
-        x = (B.x0 + B.x1) / 2 + Math.sin(a) * d,
-        z = (B.z0 + B.z1) / 2 + Math.cos(a) * d * 1.3,
-        y = R(-18, 9),
-        s = R(2.4, 6.5);
-      if (this.lay.P.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + 17)) continue;
-      S.add(cyl(1, 0.92, 0.25, 14), pal.grass, { p: [x, y, z], s: [s, s, s] });
-      S.add(cone(0.92, 1.7, 9), [pal.rock[0], pal.rock[1]], { p: [x, y - s * 0.96, z], r: [Math.PI, R(3), 0], s, flat: true });
-      for (let k = 0; k < 4; k++)
-        S.add(ico(1, 1), pal.leaf, { p: [x + R(-0.55, 0.55) * s, y + s * 0.3, z + R(-0.55, 0.55) * s], s: s * R(0.14, 0.28) });
-      if (i % 3 === 0) {
-        const q = new Geo(),
-          dummy = new Geo();
-        pagoda(q, dummy);
-        S.merge(q, at(x, y + s * 0.1, z, R(3), s * 0.28));
+        d = R(38, 110);
+      spots.push([(B.x0 + B.x1) / 2 + Math.sin(a) * d, R(-19, 7), (B.z0 + B.z1) / 2 + Math.cos(a) * d * 1.3, R(3.5, 8)]);
+    }
+    this.falls = [];
+    for (const [x, y, z, s] of spots) {
+      if (put.length > 10) break;
+      if (this.lay.P.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s + 11) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < 20)) continue;
+      const i = put.push([x, z]),
+        ns = i * 9.1,
+        edge = (a) => 11 * (0.8 + noise(Math.cos(a) * 1.6 + ns, Math.sin(a) * 1.6) * 0.45),
+        k = s / 11,
+        n = 22,
+        pos = [x, y + 0.5 * k, z],
+        col = [g.r * 1.1, g.g * 1.1, g.b * 1.1],
+        kk = [0, TURF, 0],
+        ind = [];
+      for (let q = 0; q < n; q++) {
+        const a = (q / n) * TAU;
+        pos.push(x + Math.sin(a) * edge(a) * k, y - 0.26 * k, z + Math.cos(a) * edge(a) * k);
+        col.push(g.r, g.g, g.b);
+        kk.push(0, TURF, 0);
+        ind.push(0, q + 1, ((q + 1) % n) + 1);
+      }
+      L.grid(pos, col, kk, ind);
+      cliff(L, { edge, ns, depth: 1.1, seg: n, skip: 2, at: [x, y, z], scale: k, grass: g, r0, r1 });
+      const tall = i === 1 || i % 3 === 0;
+      for (let q = 0; q < 6; q++) {
+        const a = R(TAU),
+          d = R(0.45, 0.8) * s,
+          h = s * R(0.13, 0.24);
+        S.add(ico(1, 1), pal.leaf, { p: [x + Math.sin(a) * d, y + h * 0.7, z + Math.cos(a) * d], s: [h, h * 0.85, h] });
+      }
+      if (tall) {
+        const q = new Geo();
+        pagoda(q, new Geo());
+        S.merge(q, at(x, y + s * 0.03, z, R(3), s * 0.17));
+        for (let j = 0; j < 3; j++) {
+          const h = y + s * (0.24 + j * 0.36),
+            o = s * 0.27 * (1 - j * 0.2),
+            e = s * 0.035;
+          L.tri([x - e, h - e * 2, z + o], [x + e, h - e * 2, z + o], [x, h + e * 2, z + o], lamp, GLOW);
+        }
+      }
+      if (i % 2) {
+        const a = R(-0.7, 0.7);
+        this.falls.push([x + Math.sin(a) * edge(a) * k, y - 0.2 * k, z + Math.cos(a) * edge(a) * k + 0.1, s * 0.22]);
       }
     }
-    this.g.add(new T.Mesh(S.build(), this.flat));
+    // trees and towers join the same mesh as the rock
+    const b = L.pos.length / 3;
+    for (let i = 0; i < S.pos.length; i++) {
+      L.pos.push(S.pos[i]);
+      L.nor.push(S.nor[i]);
+      L.col.push(S.col[i]);
+      if (i % 3 === 0) {
+        L.k.push(0, PLAIN, 0);
+        L.ind.push(b + i / 3);
+      }
+    }
+    this.g.add(new T.Mesh(L.build(), this.ground));
   }
   update(t, dt, cam) {
+    this.time.value = wind.value = t;
     for (const f of this.anim) f(t);
-    this.dome.position.copy(cam.position);
+    // far lawns grow thinner; nobody can tell
+    for (const l of this.lawns) {
+      const d = Math.hypot(cam.position.x - l.p.x, cam.position.z - 14 - l.p.z) - l.p.r;
+      l.m.count = Math.round(l.n * clamp(1.15 - d / 32, 0.3, 1));
+    }
     this.scene.fog.near = t % 1000;
     const s = this.ship,
       a = this.shipAt;
@@ -616,5 +508,104 @@ class Ground {
   }
 }
 
-export class World extends Scenery(Ground) {}
+export class World extends Scenery(Ground) {
+  // One lawn to an island, so those out of view cost nothing. Flowers are few enough to share a single draw.
+  foliage() {
+    const R = this.R,
+      tuft = tuftGeo(),
+      M = new T.Matrix4(),
+      v = new T.Vector3(),
+      q = new T.Quaternion(),
+      e = new T.Euler(),
+      S = new T.Vector3(),
+      c = new T.Color(),
+      push = (this.push = { value: new T.Vector3(0, 0, 99) }),
+      grass = plantMat(push, '.55'),
+      blooms = [];
+    this.lawns = [];
+    const lawns = this.lay.P.map((p, i) => ({
+      p,
+      i,
+      ns: i * 17.3,
+      roads: this.roadsOf(i),
+      plaza: p.kind === 'ruins' ? p.r * 0.76 : p.kind === 'dock' ? p.r * 0.67 : 0,
+    })).filter((l) => !l.p.boss);
+    const room = ({ p, roads, plaza }, x, z) => {
+      const l = Math.hypot(x, z);
+      if (l < plaza) return 0;
+      return (1 - smooth(0.02, 0.75, this.path(roads, x, z))) * (this.onRoad(roads, x, z, 2.2) && l > p.r - 0.8 ? 0 : 1);
+    };
+    for (const l of lawns) {
+      const { p, ns } = l,
+        area = Math.PI * (p.r * p.r - l.plaza * l.plaza),
+        n = Math.round(area * (this.rich ? 8.5 : 6.6)),
+        ledge = p.shelves,
+        m = new T.InstancedMesh(tuft, grass, n + ledge.length);
+      let k = 0;
+      for (let g = 0; k < n && g < n * 3; g++) {
+        const a = R(TAU),
+          rim = p.r + 0.4 + noise(Math.cos(a) * 2 + ns, Math.sin(a) * 2 + ns) * 1.5,
+          d = g % 9 === 0 ? rim - R(0.02, 0.4) : Math.sqrt(R()) * rim,
+          x = Math.sin(a) * d,
+          z = Math.cos(a) * d,
+          w = room(l, x, z),
+          wx = p.x + x,
+          wz = p.z + z,
+          deep = noise(wx * 0.23 + 40, wz * 0.23);
+        // meadows are patchy: deep drifts, and lawns worn short
+        if (w < 0.25 || R() > w * (0.35 + deep * 1.1)) continue;
+        const s = R(0.75, 1.15) * (0.55 + deep * 0.75) * (0.6 + w * 0.4),
+          lean = smooth(1.1, 0, rim - d) * 0.75;
+        e.set(Math.cos(a) * lean, 0, -Math.sin(a) * lean);
+        q.setFromEuler(e);
+        M.makeRotationY(R(TAU));
+        M.premultiply(new T.Matrix4().compose(v.set(x, -lean * 0.12, z), q, S.set(s * 1.25, s, s * 1.25)));
+        m.setMatrixAt(k, M);
+        this.turf(c, wx, wz);
+        m.setColorAt(k++, c.multiplyScalar(R(0.96, 1.1)));
+      }
+      for (const [a, x, y, z] of ledge) {
+        const s = R(0.7, 1.25),
+          u = 1 - R(0.02, 0.08);
+        e.set(Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35);
+        M.compose(v.set(x * u, y, z * u), q.setFromEuler(e), S.set(s * 1.4, s, s * 1.4));
+        m.setMatrixAt(k, M);
+        m.setColorAt(k++, this.turf(c, p.x + x, p.z + z));
+      }
+      l.n = m.count = k;
+      m.position.set(p.x, 0, p.z);
+      m.receiveShadow = true;
+      m.computeBoundingSphere();
+      l.m = m;
+      this.lawns.push(l);
+      this.g.add(m);
+      // flowers come up in drifts of one colour
+      const hues = [this.pal.leaf[1], 0xffffff, this.pal.leaf[0], 0xffd873];
+      for (let i = 0, f = Math.round(area / 14); i < f; i++) {
+        const a = R(TAU),
+          d = Math.sqrt(R()) * p.r,
+          hue = R.pick(hues),
+          m = 5 + R(12),
+          sp = R(0.5, 1.5);
+        for (let j = 0; j < m; j++) {
+          const b = R(TAU),
+            u = Math.sqrt(R()) * sp,
+            x = Math.sin(a) * d + Math.sin(b) * u,
+            z = Math.cos(a) * d + Math.cos(b) * u * 0.7;
+          if (Math.hypot(x, z) < p.r + 0.3 && room(l, x, z) > 0.55) blooms.push([p.x + x, p.z + z, hue]);
+        }
+      }
+    }
+    const fl = new T.InstancedMesh(flowerGeo(), plantMat(push, '.1'), blooms.length);
+    blooms.forEach(([x, z, h], i) => {
+      const s = R(0.75, 1.3);
+      M.compose(v.set(x, 0, z), q.setFromEuler(e.set(0, R(-0.7, 0.7), 0)), S.set(s, s * R(0.8, 1.1), s));
+      fl.setMatrixAt(i, M);
+      fl.setColorAt(i, c.set(h).multiplyScalar(R(0.88, 1.05)));
+    });
+    fl.receiveShadow = true;
+    fl.frustumCulled = false;
+    this.g.add(fl);
+  }
+}
 export { chestMesh };
