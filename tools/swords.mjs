@@ -2,11 +2,11 @@
 // The blade runs along +Y from y = 0, its edges along X.
 import { sculpt, ell, cap, box, cyl, field } from './sculpt.mjs';
 const { sin, cos, max, min, abs, hypot, atan2, PI } = Math;
-const BRONZE = { color: [0x7d6033, 0xc7a263], metal: 1 },
-  IRON = { color: [0x4a474a, 0x8a847e], metal: 1 },
+const BRONZE = { color: [0x5c482a, 0x9a7c4e], metal: 1 },
+  IRON = { color: [0x2b2a30, 0x55535a], metal: 1 },
   BLACK = { color: [0x23222b, 0x5a5864], metal: 1 },
-  HIDE = { color: [0x43201f, 0x743c3a] },
-  CORD = { color: [0x35261c, 0x5f4833] };
+  HIDE = { color: [0x30161a, 0x5a2a30] },
+  CORD = { color: [0x2a1f18, 0x4d3b2b] };
 // a tapered curl through points
 const curl = (P, r, o) =>
   P.slice(1).map((q, i) =>
@@ -39,49 +39,27 @@ const grip = [
 ];
 sculpt('sword', {
   grip,
-  // Arena Slab: a studded block of iron, and a nut for a pommel
+  // Arena Slab: a plain bronze cross whose arms droop a little and end in points, and a nut for a pommel
   guard0: [
     part(
       [
-        box(0.46, 0.13, 0.13, 0.012, { p: [0, 0.015, 0], ...IRON }),
-        box(0.5, 0.03, 0.145, 0.008, { p: [0, 0.075, 0], ...IRON }),
-        ...[-0.15, 0, 0.15].flatMap((x) => [1, -1].map((s) => cap([x, 0.012, s * 0.06], [x, 0.012, s * 0.1], 0.024, 0.003, IRON))),
-        cap([0.22, 0.015, 0], [0.31, 0.015, 0], 0.03, 0.003, { ...IRON, mirror: true }),
+        ell(0.078, 0.07, 0.054, { p: [0, 0, 0], ...BRONZE }),
+        cap([0.04, 0.004, 0], [0.23, -0.012, 0], 0.034, 0.024, { ...BRONZE, k: 0.025, mirror: true }),
+        field((x, y, z) => (abs(abs(x) - 0.262) * 0.8 + abs(y + 0.016) + abs(z) * 1.15 - 0.05) * 0.6, [-0.07, 0.04], { ...BRONZE, k: 0.008 }),
+        ...[1, -1].map((s) => cap([0, 0.0, s * 0.045], [0, 0.0, s * 0.07], 0.022, 0.004, IRON)),
       ],
-      330,
-      0.009,
-      { wear: 1 },
+      300,
+      0.0085,
+      { wear: 0.7 },
     ),
     part(
       [
-        field((x, y, z) => max(max(abs(x), abs(x) * 0.5 + abs(y + 0.72) * 0.866) - 0.062, abs(z) - 0.034), [-0.79, -0.65], IRON),
-        cyl(0.026, 0.026, 0.2, 0.004, { p: [0, -0.72, 0], r: [PI / 2, 0, 0], sub: true }),
+        field((x, y, z) => max(max(abs(x), abs(x) * 0.5 + abs(y + 0.72) * 0.866) - 0.056, abs(z) - 0.034), [-0.79, -0.65], BRONZE),
+        cyl(0.024, 0.024, 0.2, 0.004, { p: [0, -0.72, 0], r: [PI / 2, 0, 0], sub: true }),
       ],
       100,
       0.008,
-      { wear: 1 },
-    ),
-  ],
-  // the chain that was round it when he took it down from the wall
-  chains: [
-    part(
-      [
-        field(
-          (x, y, z) => {
-            const lap = (y - 0.24) / 0.42,
-              s = Math.floor(lap) % 2 ? -1 : 1,
-              at = (Math.floor(lap) + 0.5) * 0.42 + 0.24 + s * (z > 0 ? 1 : -1) * x * 0.55,
-              u = x * 42 + (z > 0 ? 0 : 1.5);
-            const q = max(abs(x) - 0.262, abs(z) - 0.036); // the skin of the blade
-            return max(hypot(max(0, abs(q) - 0.004), (y - at) * 0.88) - 0.011 - 0.0085 * abs(sin(u)), 0.43 - y, y - 1.17);
-          },
-          [0.2, 1.5],
-          { color: [0x5a5654, 0xa19a92], metal: 1 },
-        ),
-      ],
-      620,
-      0.009,
-      { wear: 0.5 },
+      { wear: 0.7 },
     ),
   ],
   // Crescent Reaver: two moons, one large and one small
@@ -90,11 +68,11 @@ sculpt('sword', {
       [
         field(
           (x, y, z) =>
-            max(hypot(hypot(x + 0.02, y - 0.17) - 0.25, max(0, abs(z) - 0.03)) - 0.032 * max(0.12, 1 - ((y + 0.08) / 0.36) ** 2), y - 0.27),
-          [-0.1, 0.26],
+            max(hypot(hypot(x + 0.01, y - 0.15) - 0.205, max(0, abs(z) - 0.02)) - 0.027 * max(0.12, 1 - ((y + 0.055) / 0.3) ** 2), y - 0.225),
+          [-0.1, 0.22],
           BRONZE,
         ),
-        ell(0.12, 0.07, 0.07, { p: [0, -0.02, 0], ...BRONZE, k: 0.03 }),
+        ell(0.09, 0.06, 0.056, { p: [0, -0.02, 0], ...BRONZE, k: 0.03 }),
       ],
       230,
       0.011,
@@ -128,22 +106,22 @@ sculpt('sword', {
         ...curl(
           [
             [0.0, 0.05, 0.034 * s],
-            [0.045, 0.14, 0.034 * s],
-            [0.02, 0.25, 0.036 * s],
-            [0.05, 0.36, 0.036 * s],
-            [0.02, 0.5, 0.036 * s],
-            [0.0, 0.7, 0.034 * s],
+            [0.036, 0.14, 0.033 * s],
+            [0.012, 0.25, 0.035 * s],
+            [0.042, 0.36, 0.035 * s],
+            [0.014, 0.52, 0.034 * s],
+            [0.0, 0.76, 0.032 * s],
           ],
-          0.013,
+          0.0105,
           BRONZE,
         ),
         ...curl(
           [
-            [0.03, 0.19, 0.034 * s],
-            [0.075, 0.22, 0.032 * s],
-            [0.09, 0.29, 0.03 * s],
+            [0.022, 0.19, 0.033 * s],
+            [0.052, 0.225, 0.031 * s],
+            [0.05, 0.3, 0.03 * s],
           ],
-          0.0095,
+          0.008,
           BRONZE,
         ),
       ]),

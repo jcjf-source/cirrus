@@ -7,17 +7,17 @@ const unit = (v) => {
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 export const SIZE = {
-  hip: 0.98,
+  hip: 1.06,
   waist: 0.08,
   neck: 0.69,
-  shR: [-0.295, 0.5, -0.01],
-  shL: [0.3, 0.5, -0.01],
-  arm: 0.3,
-  fore: 0.28,
+  shR: [-0.33, 0.505, -0.01],
+  shL: [0.335, 0.505, -0.01],
+  arm: 0.315,
+  fore: 0.295,
   palm: 0.082,
-  thigh: 0.45,
-  shin: 0.45,
-  hipX: 0.105,
+  thigh: 0.485,
+  shin: 0.49,
+  hipX: 0.118,
   ankle: 0.085,
 };
 const flat = (o) => ({ o, x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }),
