@@ -1,0 +1,263 @@
+// The sound desk: where baked sounds wait, the voices that play them, the open-air echo and the limiter.
+import { bake, NAMES, sky } from './bake.js';
+
+export let ac = null;
+let limiterIn, sfxOut, musOut, hall, duckG, veil;
+const store = {},
+  voices = [];
+const MAX = 22;
+
+/* ---------- baking ---------- */
+function keep(n, b) {
+  const a = new AudioBuffer({ length: b.ch[0].length, numberOfChannels: b.ch.length, sampleRate: b.sr });
+  b.ch.forEach((d, i) => a.copyToChannel(d, i));
+  store[n] = { a, f: b.f, loop: b.loop };
+}
+const bakeHere = (slowly) => {
+  const todo = NAMES.filter((n) => !store[n]),
+    next = () => {
+      const n = todo.shift();
+      if (!n) return;
+      if (!store[n]) keep(n, bake(n));
+      setTimeout(next, 40);
+    };
+  if (slowly) next();
+  else for (const n of todo) keep(n, bake(n));
+};
+let baking = false;
+export function prepare() {
+  if (baking) return;
+  baking = true;
+  let done = false;
+  const fall = () => {
+    if (done) return;
+    done = true;
+    bakeHere(true);
+  };
+  try {
+    const w = new Worker(new URL('./bake.js', import.meta.url), { type: 'module' });
+    w.onerror = fall;
+    w.onmessage = ({ data }) => {
+      if (data.b) keep(data.n, data.b);
+      if (data.done) {
+        done = true;
+        w.terminate();
+      }
+    };
+    w.postMessage(1);
+  } catch {
+    fall();
+  }
+}
+
+/* ---------- the desk ---------- */
+const gain = (v, to) => {
+  const g = ac.createGain();
+  g.gain.value = v;
+  if (to) g.connect(to);
+  return g;
+};
+// near and far are the same place at two distances: far sends more of itself into the sky
+export class Group {
+  constructor(v, near = 0.16, far = 0.5, out = musOut) {
+    this.v = v;
+    this.out = gain(v, out);
+    this.wet = gain(v, hall);
+    this.near = gain(1, this.out);
+    this.near.connect(gain(near, this.wet));
+    this.far = gain(1, this.out);
+    this.far.connect(gain(far, this.wet));
+    // instruments sit in fixed seats, so a note does not need a panner of its own
+    if (ac.createStereoPanner)
+      for (const [n, to] of [
+        ['near', this.near],
+        ['far', this.far],
+      ])
+        for (const [side, x] of [
+          ['L', -0.4],
+          ['R', 0.4],
+        ]) {
+          const q = ac.createStereoPanner();
+          q.pan.value = x;
+          q.connect(to);
+          this[n + side] = q;
+        }
+  }
+  seat(far, pan) {
+    const n = far ? 'far' : 'near';
+    return this[n + (pan < -0.12 ? 'L' : pan > 0.12 ? 'R' : '')] || this[n];
+  }
+  fade(k, t, tc = 0.12) {
+    for (const g of [this.out, this.wet]) g.gain.setTargetAtTime(this.v * k, t, tc);
+  }
+}
+export const G = {};
+export function boot(ctx, on) {
+  ac = ctx;
+  voices.length = 0;
+  if (ctx.startRendering) bakeHere(false);
+  // a fast compressor holds the peaks, then a curve that cannot pass 0.97 catches what slips through
+  const cp = ac.createDynamicsCompressor(),
+    trim = gain(0.36),
+    sh = ac.createWaveShaper(),
+    c = new Float32Array(2049);
+  for (let i = 0; i < c.length; i++) {
+    const x = ((i - 1024) / 1024) * 2.5,
+      a = Math.abs(x);
+    c[i] = Math.sign(x) * (a < 0.72 ? a : 0.72 + 0.25 * Math.tanh((a - 0.72) / 0.25));
+  }
+  sh.curve = c;
+  cp.threshold.value = -11;
+  cp.knee.value = 6;
+  cp.ratio.value = 8;
+  cp.attack.value = 0.003;
+  cp.release.value = 0.14;
+  limiterIn = gain(on ? 1 : 0, cp);
+  cp.connect(trim);
+  trim.connect(sh);
+  sh.connect(ac.destination);
+
+  const ir = ac.createBuffer(2, (ac.sampleRate * 2.6) | 0, ac.sampleRate),
+    cv = ac.createConvolver();
+  sky(ac.sampleRate).forEach((d, i) => ir.copyToChannel(d, i));
+  cv.normalize = false;
+  cv.buffer = ir;
+  hall = gain(0.8, cv);
+  cv.connect(limiterIn);
+
+  sfxOut = gain(0.9, limiterIn);
+  duckG = gain(1, limiterIn);
+  veil = ac.createBiquadFilter();
+  veil.type = 'lowpass';
+  veil.frequency.value = 18000;
+  veil.Q.value = 0.4;
+  veil.connect(duckG);
+  musOut = gain(0.64, veil);
+  G.fx = new Group(1, 0.1, 0.42, sfxOut);
+  G.amb = new Group(1, 0, 0.5);
+  G.isle = new Group(1.3);
+  G.fight = new Group(0.8);
+  G.boss = new Group(0.85);
+  G.sting = new Group(1, 0.2, 0.6, limiterIn);
+  G.fight.out.gain.value = G.fight.wet.gain.value = 0;
+}
+export const volume = (v) => limiterIn?.gain.setTargetAtTime(v, ac.currentTime, 0.02);
+// the music steps back for a big blow
+export function duck(depth, hold = 0.12, back = 0.28) {
+  const t = ac.currentTime,
+    g = duckG.gain;
+  if (depth > g.value + 0.02 && t > 0) return;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(depth, t, 0.012);
+  g.setTargetAtTime(1, t + hold, back);
+}
+// music heard through a wall of blood
+export function dull(hz, hold, back = 0.4) {
+  const t = ac.currentTime,
+    f = veil.frequency;
+  f.cancelScheduledValues(t);
+  f.setTargetAtTime(hz, t, 0.05);
+  f.setTargetAtTime(18000, t + hold, back);
+}
+
+/* ---------- voices ---------- */
+function start(b, { t, v, rate = 1, pan = 0, g = G.fx, far, curve, dur, a = 0.004, rel = 0.05, swell = 1, offset = 0 }) {
+  t = Math.max(0, t);
+  const s = ac.createBufferSource(),
+    e = ac.createGain(),
+    to = g.seat(far, g === G.fx ? 0 : pan);
+  let n = e;
+  s.buffer = b.a;
+  s.loop = !!b.loop;
+  s.playbackRate.value = curve ? curve[0] : rate;
+  if (curve) s.playbackRate.setValueCurveAtTime(curve, t, dur);
+  s.connect(e);
+  if (pan && g === G.fx && ac.createStereoPanner) {
+    n = ac.createStereoPanner();
+    n.pan.value = pan;
+    e.connect(n);
+  }
+  n.connect(to);
+  let end = t + (b.a.duration - offset) / rate;
+  if (dur) {
+    a = Math.min(a, dur * 0.6);
+    e.gain.setValueAtTime(0, t);
+    e.gain.linearRampToValueAtTime(v * (swell > 1 ? 1 / swell : 1), t + a);
+    if (swell !== 1) e.gain.linearRampToValueAtTime(v * (swell > 1 ? 1 : swell), t + Math.max(a + 0.01, dur * 0.7));
+    e.gain.setTargetAtTime(0, t + Math.max(a + 0.01, dur * (swell === 1 ? 1 : 0.72)), rel);
+    end = Math.min(b.loop ? Infinity : end, t + dur + rel * 4);
+  } else e.gain.value = v;
+  s.start(t, b.loop ? Math.random() * b.a.duration : offset);
+  if (dur) s.stop(end);
+  s.onended = () => n.disconnect();
+  return { s, e, end };
+}
+// an effect. Returns a way to cut it short. When the desk is full the least important, oldest sound makes room.
+const NOTHING = () => {};
+export function play(name, o = {}) {
+  const b = store[name];
+  if (!b) return NOTHING;
+  const now = ac.currentTime,
+    p = o.p ?? 1;
+  let free = 0;
+  for (let i = 0; i < voices.length; i++) if (voices[i].end > now) voices[free++] = voices[i];
+  voices.length = free;
+  const cut = (x, tc) => {
+    x.e.gain.cancelScheduledValues(ac.currentTime);
+    x.e.gain.setTargetAtTime(0, ac.currentTime, tc);
+    x.s.stop(ac.currentTime + tc * 6);
+    x.end = 0;
+  };
+  if (free >= MAX) {
+    let w = voices[0];
+    for (const x of voices) if (x.p < w.p) w = x;
+    if (w.p > p) return NOTHING;
+    cut(w, 0.01);
+  }
+  const x = start(b, { v: 1, ...o, t: now + (o.t || 0) });
+  x.p = p;
+  voices.push(x);
+  return () => x.end > ac.currentTime && cut(x, 0.03);
+}
+
+/* ---------- instruments ---------- */
+const BASES = { silk: [50, 62, 74], str: [43, 55, 67], choir: [50, 62, 74], flute: [74, 85], fiddle: [62, 74], bell: [86] },
+  hz = (m) => 440 * 2 ** ((m - 69) / 12);
+// how a note moves in pitch. Plucked strings are pressed after the pluck (nonghyeon); breath and bow slide in, then tremble
+function shape(kind, dur, from, deep) {
+  const n = Math.max(8, Math.ceil(dur * 44)),
+    c = new Float32Array(n),
+    w = 5 + Math.random() * 0.7;
+  for (let i = 0; i < n; i++) {
+    const s = (i / (n - 1)) * dur;
+    let k = 0;
+    if (kind === 'pluck') {
+      if (from) k += from * Math.exp(-s * 26);
+      if (deep) k += deep * Math.min(1, Math.max(0, s - 0.16) * 5) * Math.exp(-s * 0.9) * Math.sin((s - 0.16) * w * 6.283);
+    } else {
+      k = from * Math.exp(-s * 24) + deep * Math.min(1, Math.max(0, s - 0.22) * 2.6) * Math.sin(s * w * 6.283);
+    }
+    c[i] = 2 ** (k / 12);
+  }
+  return c;
+}
+export function note(inst, m, t, dur, v, o = {}) {
+  let b = null,
+    d = 99;
+  for (const q of BASES[inst]) {
+    const s = store[inst === 'bell' ? 'bell' : inst + q];
+    if (s && Math.abs(m - q) < d) {
+      d = Math.abs(m - q);
+      b = s;
+    }
+  }
+  if (!b) return;
+  const r = hz(m) / (b.f || hz(86));
+  let curve = null;
+  if (o.from || o.deep) {
+    curve = shape(inst === 'silk' ? 'pluck' : 'sung', dur, o.from || 0, o.deep || 0);
+    for (let i = 0; i < curve.length; i++) curve[i] *= r;
+  }
+  start(b, { t, v, rate: r, dur, ...o, curve });
+}
+export const drum = (name, t, v, o = {}) => store[name] && v > 0.01 && start(store[name], { t, v, rate: 0.97 + Math.random() * 0.06, ...o });

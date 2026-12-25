@@ -79,6 +79,7 @@ export const BossFight = (Base) =>
       if (!e.fix && e.cast <= 0 && d > 6) go(ang, e.d.spd * e.sp * (e.phase > 1 ? 1.25 : 1));
       if (e.phase === 1 && e.hp < e.max * 0.5) {
         e.phase = 2;
+        setMood(2, { phase: 2 });
         e.immune = true;
         e.next = 3.4;
         {
@@ -160,7 +161,7 @@ export const BossFight = (Base) =>
               const f = e.face,
                 t = 0.95 * q;
               this.fx.decal('cone', e.x, e.z, { r: 9, half: 1, yaw: f, dur: t });
-              sfx('warn');
+              sfx('warn', t);
               this.after(
                 t,
                 alive(() => {
@@ -239,7 +240,7 @@ export const BossFight = (Base) =>
         const f = (e.face = Math.atan2(p.x - e.x, p.z - e.z)),
           t = 1.05 * q;
         this.fx.decal('line', e.x, e.z, { len: 15, w: 4, yaw: f, dur: t });
-        sfx('warn');
+        sfx('warn', t);
         this.after(
           t,
           alive(() => {
@@ -279,7 +280,7 @@ export const BossFight = (Base) =>
         const len = 30,
           t = 1.1 * q;
         this.fx.decal('line', e.x, e.z, { len, w: 2.2, yaw: f, dur: t });
-        sfx('warn');
+        sfx('warn', t);
         this.after(
           t,
           alive(() => {
@@ -408,6 +409,7 @@ export const BossFight = (Base) =>
         this.wall?.removeFromParent();
         this.world.lock = null;
         sfx('big');
+        sfx('victory');
         s.clears++;
         s.kills++;
         this.xp(e.d.xp * Math.pow(1.33, s.tier));
