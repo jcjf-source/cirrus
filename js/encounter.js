@@ -32,7 +32,6 @@ const FIRST = {
     ],
   },
 };
-const STAND = [{ wisp: 5, choir: 1 }, { votary: 3, candle: 1 }, { hart: 1, choir: 2 }, { choir: 3 }, { votary: 3, choir: 1 }, { votary: 2, hart: 1 }];
 const WAVES = [
   { how: 'drop', votary: 4, choir: 1 },
   { how: 'drop', votary: 3, candle: 1, wisp: 3 },
@@ -69,7 +68,7 @@ export const Encounters = (Base) =>
               : S
                 ? FIRST[p.kind]
                 : {
-                    stand: [pick(STAND), pick(STAND)],
+                    stand: [pick(this.realm().packs), pick(this.realm().packs)],
                     waves: [
                       ...[{ how: 'rise', swarm: 13 + Math.min(9, t * 2) }, pick(WAVES), ...(t > 2 ? [pick(WAVES)] : [])].sort(
                         () => Math.random() - 0.5,

@@ -28,7 +28,10 @@ Then open http://localhost:8000. An internet connection is needed, because three
 
 | File | What it holds |
 | --- | --- |
-| `js/data.js` | Everything to tune: skills, modifiers, talents, items, enemies, island palettes, difficulty scaling |
+| `js/data.js` | Everything to tune: skills, modifiers, enemies, island palettes. Also hands on the three files below |
+| `js/items.js` | Bases, affixes, mythics, sets, forge prices and how gear adds up |
+| `js/stars.js` | The star chart |
+| `js/realms.js` | The five realms, their omens and targets, and how hard each tier is |
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
@@ -38,13 +41,12 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/world.js` | Island generation, where you can walk, lawns, drifting petals |
 | `js/land.js` | Turf, paving, cliffs, vines, grass and flowers, and their paint |
 | `js/sky.js` | The sky, sun and moon, the sea of cloud |
-| `js/scenery.js` | Plazas, gates, trees, bridges, the airship |
+| `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
+| `js/campaign.js` | Realm targets, where the airship can go, charting stars |
 | `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the cape, the swords |
-| `js/world.js` | Island generation, sky, sea of cloud, where you can walk |
 | `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
 | `js/props.js`, `js/airship.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
-| `js/hero.js`, `js/sword.js` | The gladiator, animation poses, the cape, the swords |
-| `js/foes.js`, `js/bossmodel.js` | The creatures of light and their leader |
+| `js/foes.js`, `js/foeparts.js`, `js/beasts.js`, `js/bossmodel.js` | The creatures of light and their leader |
 | `js/fx.js`, `js/fxkit.js` | Particles, stone, shattering, attack warnings; the shared effect shaders and their batches |
 | `js/fxskills.js` | How each skill, blow and reward looks |
 | `js/post.js` | Bloom, colour grade, shockwaves |
@@ -53,7 +55,6 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/score.js` | The music: tunes, chords, drum patterns, and how they follow the fight |
 | `js/bake.js`, `js/synth.js` | Rendering the instruments and impacts in a worker; mixing, echo and limiter |
 | `js/icons.js` | Painted SVG art: skills, items by slot and base, omens, islands, the logo |
-| `js/audio.js` | Synthesised sound, and music that follows the fight |
 | `js/gfx.js` | Shared rendering helpers |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs` |

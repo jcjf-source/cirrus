@@ -290,7 +290,7 @@ export const Ai = (Base) =>
           const q = Math.floor(e.bleed * 2);
           e.bleed -= dt;
           if (Math.floor(e.bleed * 2) < q) {
-            this.hit(e, 0.375, { dot: 1 });
+            this.hit(e, this.bleedMul(), { dot: 1 });
             if (e.dead) continue;
           }
         }
