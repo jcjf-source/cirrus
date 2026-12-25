@@ -2572,6 +2572,14 @@ h4 {
   body:has(#toast.show, #hint.show) #got q {
     display: none;
   }
+  body.tide #streak {
+    top: calc(222px + var(--st)) !important;
+  }
+  /* above the buttons, below his feet */
+  #sail {
+    top: auto;
+    bottom: calc(322px + var(--sb));
+  }
   .pick {
     padding: 6px 4px 2px;
   }
