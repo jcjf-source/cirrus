@@ -62,7 +62,7 @@ export class Hero {
     this.head = new T.Group(); this.head.position.y = .7; this.torso.add(this.head); this.head.add(mk(F));
     // ponytail and cape are short chains that lag behind
     this.tail = this.chain(this.head, [0, .2, -.16], 5, .19, i => new Geo().add(sph(.075 - i * .009, 8), hair, { p: [0, -.09, 0], s: [1, 1.7, 1] }), mk);
-    this.cape = this.chain(this.torso, [.08, .56, -.17], 5, .23, i => { const g = new Geo(); g.add(box(.42 + i * .055, .25, .03), i % 2 ? [0x4a1c48, 0x5c2356] : [0x3c163f, 0x4a1c48], { p: [0, -.12, 0] }).add(box(.05, .25, .036), 0x8d74e6, { p: [.2 + i * .026, -.12, 0] }); if (i === 4) for (let k = -2; k < 3; k++) g.add(cone(.07, .2, 4), 0x3c163f, { p: [k * .125, -.3, 0], r: [Math.PI, 0, 0], s: [1, 1, .3] }); return g; }, mk);
+    this.cape = new Cape(scene, charMat(0xb9a2ff, .35)); this.root.scale.setScalar(1.16);
     // limbs
     const limb = (a, b) => { const x = mk(a), y = mk(b); return [x, y]; };
     const arm = armored => limb(new Geo().add(cyl(.075, .06, .3, 8), armored ? iron : skin, { p: [0, -.15, 0] }).add(sph(.085, 8), armored ? iron : skin), new Geo().add(cyl(.058, .05, .3, 8), skin, { p: [0, -.14, 0] }).add(cyl(.078, .062, .19, 8), armored ? iron : 0x7b2f55, { p: [0, -.17, 0] }).add(tor(.072, .014, 10), gold, { p: [0, -.09, 0], r: [1.57, 0, 0] }).add(sph(.062, 8), armored ? 0x2c2350 : skin, { p: [0, -.32, 0] }));
@@ -74,7 +74,7 @@ export class Hero {
     this.eyes = null; this.ghost = 0;
   }
   front(m) { // drawn after the world, with a flat silhouette wherever something hides it
-    m.renderOrder = 2; m.children.forEach(c => { c.renderOrder = 2; }); const s = new T.Mesh(m.geometry, this.sil); s.renderOrder = 1; m.add(s); return m;
+    m.renderOrder = 2; m.children.forEach(c => { c.renderOrder = 2; }); const s = new T.Mesh(m.geometry, this.sil); s.userData.sil = 1; s.renderOrder = 1; m.add(s); return m;
   }
   chain(parent, p, n, len, f, mk) { const out = []; let cur = parent; for (let i = 0; i < n; i++) { const g = new T.Group(); g.position.set(...(i ? [0, -len, 0] : p)); g.add(mk(f(i))); cur.add(g); out.push(g); cur = g; } return out; }
   setSword(base, rarity) { const g = swordGeo(base, rarity); this.sword.clear(); this.sword.add(this.front(part(g.s, this.mat, null))); const e = new T.Mesh(g.g, glowMat()); e.renderOrder = 2; this.sword.add(e); this.edge = EDGE[rarity]; }
@@ -88,7 +88,7 @@ export class Hero {
     const P = this.pose; let tgt;
     if (this.clip) {
       this.ct += dt; const f = clamp(this.ct / this.cd, 0, 1); let A = this.from, B = this.clip[this.clip.length - 1]; for (const k of this.clip) { if (f <= k.t) { B = k; break; } A = k; }
-      const u = B.t > A.t ? clamp((f - A.t) / (B.t - A.t), 0, 1) : 1, e = A === this.from ? 1 - (1 - u) ** 2 : u * u * (3 - 2 * u); for (const k of PK) P[k] = lerp(A[k], B[k], e);
+      const u = B.t > A.t ? clamp((f - A.t) / (B.t - A.t), 0, 1) : 1, e = A === this.from ? 1 - (1 - u) ** 2.4 : B === this.clip[1] && this.clip.length > 2 ? u * u * u * .6 + u * u * .4 : 1 - (1 - u) ** 3; for (const k of PK) P[k] = lerp(A[k], B[k], e);
       if (this.ct > this.cd) this.clip = null;
     } else for (const k of PK) { tgt = lerp(REST[k], RUN[k], spd); P[k] = damp(P[k], tgt, 9, dt); }
     this.root.rotation.y = this.face + this.spin; this.ph += dt * (6 + spd * 7.2) * (spd > .05 ? 1 : .0);
@@ -99,7 +99,7 @@ export class Hero {
     // blade frame
     const ca = Math.cos(P.a), sa = Math.sin(P.a), cp = Math.cos(P.p), sp = Math.sin(P.p), Y = V(sa * cp, sp, ca * cp), ty = V(ca, 0, -sa), tp = V(-sa * sp, cp, -ca * sp), X = ty.multiplyScalar(Math.cos(P.r)).addScaledVector(tp, Math.sin(P.r)).normalize(), Z = X.clone().cross(Y), m = new T.Matrix4().makeBasis(X, Y, Z);
     this.sword.quaternion.setFromRotationMatrix(m); const rest = clamp(-P.a - 2, 0, .7) / .7 * (P.lh < .5 ? 1 : .4);
-    this.sword.position.set(sa * P.rc * cp - rest * .1, .36 + sp * P.rc * .8 - rest * .05, ca * P.rc * cp + .1 + rest * .42);
+    this.sword.position.set(sa * P.rc * cp - rest * .2, .36 + sp * P.rc * .8 - rest * .24, ca * P.rc * cp + .1 + rest * .4);
     const hR = this.sword.position.clone().addScaledVector(Y, -.12), hL2 = this.sword.position.clone().addScaledVector(Y, -.5), sw = Math.sin(this.ph) * .38 * spd, hL = V(.36, .08 + Math.abs(sw) * .25, .1 + sw).lerp(hL2, P.lh);
     Hero.aim(...this.armR, .3, .33, V(-.27, .5, 0), hR, V(-.8, -.6, -.4)); Hero.aim(...this.armL, .3, .33, V(.29, .5, 0), hL, V(.8, -.6, -.4));
     // feet
@@ -107,9 +107,9 @@ export class Hero {
       const ph = this.ph + (s > 0 ? 0 : Math.PI), st = Math.sin(ph) * .5 * spd, up = Math.max(0, Math.cos(ph)) * .3 * spd, w = .12 + this.wide * .1 * (1 - spd * .5), air = clamp(this.lift, 0, 1);
       const foot = V(s * w + rx * st, .5 - .0 + up + .0, rz * st + s * (.07 + this.wide * .14) * (1 - spd)); foot.y = .06 + up + air * .25 * (s > 0 ? 1.5 : .4); Hero.aim(...L, .46, .47, V(s * .1, hy - .05, 0), foot, V(s * .15, 0, 1));
     }
-    const sway = Math.sin(t * 2.6), b = .16 + spd * .75 + this.wide * .25; this.cape.forEach((g, i) => { g.rotation.x = damp(g.rotation.x, i ? .02 + spd * .06 + Math.sin(t * 5 - i) * (.03 + spd * .09) : b - P.ln * .6, 7, dt); g.rotation.z = Math.sin(t * 3 - i * .7) * .03; });
+    
     this.tail.forEach((g, i) => { g.rotation.x = damp(g.rotation.x, i ? spd * .12 + Math.sin(t * 6 - i) * .06 * (1 + spd) : .35 + spd * .9 - P.ln * .4, 8, dt); g.rotation.z = Math.sin(t * 3.2 - i * .8) * .08; });
-    this.root.updateMatrixWorld(true); this.b.set(0, .45, 0).applyMatrix4(this.sword.matrixWorld); this.t.set(0, 2.2, 0).applyMatrix4(this.sword.matrixWorld);
+    this.root.updateMatrixWorld(true); this.cape.update(dt, this.torso, this.root, spd * 5); this.b.set(0, .45, 0).applyMatrix4(this.sword.matrixWorld); this.t.set(0, 2.2, 0).applyMatrix4(this.sword.matrixWorld);
   }
 }
 
@@ -122,7 +122,7 @@ const face = (g, y, z, s, gold = 1) => { g.add(sph(.2 * s, 14), PORC, { p: [0, y
 export function foeModel(kind) {
   const mat = charMat(0xffe2a8, .45), ol = outlineMat(0x7a3d22, kind === 'boss' ? .022 : .026), glow = glowMat(), root = new T.Group(), body = new T.Group(); root.add(body);
   const add = (g, parent = body, o = ol) => { const m = part(g, mat, o); parent.add(m); return m; }, lit = (g, parent = body) => { const m = new T.Mesh(g, glow); parent.add(m); return m; };
-  const M = { root, body, mat, kind, atk: 0, h: 1.6 };
+  root.rotation.order = 'YXZ'; const M = { root, body, mat, kind, atk: 0, h: 1.6 };
   if (kind === 'wisp') {
     const g = memo(kind, () => { const b = new Geo(), l = new Geo(), r = new Geo(); l.add(sph(.2, 12), [HOT, 0xfff3c4]); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; b.add(sph(.3, 8), [0xffd3b0, 0xffffff], { p: [Math.sin(a) * .22, -.08, Math.cos(a) * .22], s: [.55, 1, .22], r: [Math.cos(a) * .7, a, -Math.sin(a) * .0] }); } l.add(sph(.07, 8), 0x7a1f1f, { p: [0, .03, .17], s: [.6, 1.3, .6] }); r.add(tor(.42, .03, 24), GOLD, { r: [1.57, 0, 0] }); return { b, l, r }; });
     add(g.b); lit(g.l); const r = add(g.r, body, null); M.h = 1.3; M.update = (t, dt) => { body.position.y = .85 + Math.sin(t * 4) * .12; r.rotation.set(Math.sin(t * 2) * .5, t * 2, .3); body.scale.setScalar(1 + M.atk * .7); };
@@ -154,4 +154,43 @@ export function foeModel(kind) {
   }
   M.free = () => { root.removeFromParent(); mat.dispose(); ol.dispose(); glow.dispose(); if (kind === 'boss') root.traverse(m => m.geometry && m.geometry.dispose()); };
   return M;
+}
+
+/* ---------- shattering: the same model, cut into pieces that remember where they belonged ---------- */
+const broken = {};
+export function shatterGeo(kind) {
+  if (broken[kind]) return broken[kind];
+  const m = foeModel(kind); m.update(0, 0, 0); m.root.updateMatrixWorld(true); const P = [], N = [], C = [], v = V(), n3 = new T.Matrix3();
+  m.root.traverse(o => { if (!o.isMesh || o.material.side === T.BackSide || !o.visible) return; const g = o.geometry.attributes, k = o.material.isMeshBasicMaterial ? 2 : 1; n3.getNormalMatrix(o.matrixWorld); for (let i = 0; i < g.position.count; i++) { v.fromBufferAttribute(g.position, i).applyMatrix4(o.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(g.normal, i).applyMatrix3(n3).normalize(); N.push(v.x, v.y, v.z); C.push(g.color.getX(i) * k, g.color.getY(i) * k, g.color.getZ(i) * k); } });
+  const tri = P.length / 9, cen = i => [0, 1, 2].map(a => (P[i * 9 + a] + P[i * 9 + 3 + a] + P[i * 9 + 6 + a]) / 3), n = { wisp: 7, boss: 60 }[kind] || 22, S = []; for (let i = 0; i < n; i++) S.push(cen(Math.random() * tri | 0));
+  const own = [], sum = S.map(() => [0, 0, 0, 0]); for (let i = 0; i < tri; i++) { const c = cen(i); let b = 0, bd = 1e9; S.forEach((s, j) => { const d = (s[0] - c[0]) ** 2 + (s[1] - c[1]) ** 2 + (s[2] - c[2]) ** 2; if (d < bd) { bd = d; b = j; } }); own.push(b); const q = sum[b]; q[0] += c[0]; q[1] += c[1]; q[2] += c[2]; q[3]++; }
+  const R = S.map(() => [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random()]), ctr = [], rnd = []; for (let i = 0; i < tri; i++) { const q = sum[own[i]]; for (let k = 0; k < 3; k++) { ctr.push(q[0] / q[3], q[1] / q[3], q[2] / q[3]); rnd.push(...R[own[i]]); } }
+  const g = new T.BufferGeometry(); for (const [k, a, s] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['ctr', ctr, 3], ['rnd', rnd, 4]]) g.setAttribute(k, new T.Float32BufferAttribute(a, s)); g.userData.keep = 1; m.free(); return broken[kind] = g;
+}
+
+/* ---------- a cape that is actually cloth ---------- */
+export class Cape {
+  constructor(scene, mat) {
+    const W = this.W = 7, H = this.H = 9, n = W * H; this.p = new Float32Array(n * 3); this.v = new Float32Array(n * 3); this.o = new Float32Array(n * 3); this.acc = 0; this.t = 0;
+    const g = this.g = new T.BufferGeometry(), col = [], ix = [], c = new T.Color(), a = new T.Color(0x2c1470), b = new T.Color(0x7b3fe0), au = new T.Color(0xffd98a); g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage));
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { c.copy(a).lerp(b, (j / (H - 1)) ** 1.5); if (i === 0 || i === W - 1 || j === H - 1) c.copy(au); col.push(c.r, c.g, c.b); if (i < W - 1 && j < H - 1) { const k = j * W + i; ix.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); } }
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3), 3)); this.m = new T.Mesh(g, mat); this.m.castShadow = true; this.m.frustumCulled = false; this.m.renderOrder = 2; scene.add(this.m); this.a = V(); this.len = 1.32;
+  }
+  update(dt, torso, root, wind) {
+    const { W, H, p, v, o, a } = this, s = root.scale.x, len = this.len * s / (H - 1), pin = []; for (let i = 0; i < W; i++) { const u = i / (W - 1) - .5; a.set(.05 + u * .5, .57 - Math.abs(u) * .06, -.15 - (1 - Math.abs(u) * 2) * .05).applyMatrix4(torso.matrixWorld); pin.push(a.x, a.y, a.z); }
+    if (!this.on || Math.hypot(pin[0] - p[0], pin[2] - p[2]) > 1.6) { this.on = true; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = (j * W + i) * 3; p[k] = pin[i * 3]; p[k + 1] = pin[i * 3 + 1] - j * len; p[k + 2] = pin[i * 3 + 2]; v[k] = v[k + 1] = v[k + 2] = 0; } }
+    this.acc = Math.min(.05, this.acc + dt); const h = 1 / 100, f = root.rotation.y, bx = -Math.sin(f), bz = -Math.cos(f), X = root.position.x, Z = root.position.z, y0 = root.position.y;
+    while (this.acc >= h) {
+      this.acc -= h; this.t += h; o.set(p); const t = this.t;
+      for (let k = W * 3, i = W; k < p.length; k += 3, i++) { const j = i / W | 0, w = Math.sin(t * 3.1 + i * .7) * .5 + Math.sin(t * 7.3 + j) * .5; v[k] += (bx * (1.6 + wind) + w * 2.2 + 1.2) * h; v[k + 1] += (-13 + w) * h; v[k + 2] += (bz * (1.6 + wind) + w * 1.4) * h; const d = .982; v[k] *= d; v[k + 1] *= d; v[k + 2] *= d; p[k] += v[k] * h; p[k + 1] += v[k + 1] * h; p[k + 2] += v[k + 2] * h; }
+      for (let q = 0; q < 5; q++) {
+        for (let i = 0; i < W * 3; i++) p[i] = pin[i];
+        const tie = (A, B, L, sA) => { const dx = p[B] - p[A], dy = p[B + 1] - p[A + 1], dz = p[B + 2] - p[A + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-4, e = (d - L) / d; const wa = sA ? 0 : .5, wb = sA ? 1 : .5; p[A] += dx * e * wa; p[A + 1] += dy * e * wa; p[A + 2] += dz * e * wa; p[B] -= dx * e * wb; p[B + 1] -= dy * e * wb; p[B + 2] -= dz * e * wb; };
+        for (let j = 0; j < H; j++) { const wd = (.5 + j * .058) * s / (W - 1); for (let i = 0; i < W; i++) { const k = (j * W + i) * 3; if (j) tie(k - W * 3, k, len, j === 1); if (j && i) tie(k - 3, k, wd); } }
+        for (let k = W * 3; k < p.length; k += 3) { const dx = p[k] - X, dz = p[k + 2] - Z, d = Math.hypot(dx, dz), y = p[k + 1] - y0, r = (y > 1.5 ? .12 : y > .5 ? .25 : .19) * s; if (d < r && y < 1.75 * s) { const l = d || 1; p[k] = X + dx / l * r; p[k + 2] = Z + dz / l * r; } if (p[k + 1] < .05) p[k + 1] = .05; }
+      }
+      for (let k = 0; k < p.length; k++) { v[k] = (p[k] - o[k]) / h; if (v[k] > 26) v[k] = 26; else if (v[k] < -26) v[k] = -26; }
+    }
+    for (let i = 0; i < W * 3; i++) p[i] = pin[i]; this.g.attributes.position.needsUpdate = true; this.g.computeVertexNormals();
+  }
 }
