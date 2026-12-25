@@ -127,8 +127,9 @@ export function skyDome(pal, time) {
 // The sea of cloud: one opaque sheet that pretends to have height. The islands' shade is worked out per vertex.
 export const SEA = -30;
 export function cloudSea(pal, time, isles) {
-  const I = isles.slice(0, 9).map((p) => new T.Vector3(p.x, p.z, p.r)),
-    n = I.length,
+  // always eight, so that every world shares one program; the spare ones cast their shade far away
+  const n = 8,
+    I = Array.from({ length: n }, (_, i) => (isles[i] ? new T.Vector3(isles[i].x, isles[i].z, isles[i].r) : new T.Vector3(9999, 9999, 1))),
     L = new T.Vector3(...pal.light.dir).normalize(),
     m = new T.ShaderMaterial({
       fog: false,

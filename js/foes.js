@@ -40,7 +40,7 @@ export function foeModel(kind) {
     ol.dispose();
     glow.dispose();
     M.drop?.(); // bones
-    if (kind.startsWith('boss')) root.traverse((m) => m.geometry && m.geometry.dispose());
+    if (kind.startsWith('boss')) root.traverse((m) => m.geometry && !m.geometry.userData.keep && m.geometry.dispose());
   };
   return M;
 }
@@ -145,7 +145,9 @@ export function shatterGeo(kind) {
     edges = new Map(),
     pair = (a, b, s) => (a < b ? a * 65536 + b : b * 65536 + a) * 64 + s;
   for (let i = 0; i < tri * 3; i++) {
-    const k = `${Math.round(P[i * 3] * 500)},${Math.round(P[i * 3 + 1] * 500)},${Math.round(P[i * 3 + 2] * 500)}`;
+    // three whole numbers in one, which is a good deal quicker than a string
+    const k =
+      ((Math.round(P[i * 3] * 500) + 16384) * 32768 + Math.round(P[i * 3 + 1] * 500) + 16384) * 32768 + Math.round(P[i * 3 + 2] * 500) + 16384;
     let u = ids.get(k);
     if (u === undefined) ids.set(k, (u = ids.size));
     id[i] = u;

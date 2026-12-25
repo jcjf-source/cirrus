@@ -1,6 +1,7 @@
 import { Game } from './game.js';
 import { UI, makeInput } from './ui.js';
 import { start as audioStart, pause } from './audio.js';
+import { veil } from './veil.js';
 const $ = (s) => document.querySelector(s),
   input = makeInput();
 let game, ui;
@@ -11,15 +12,59 @@ try {
   throw e;
 }
 ui = new UI(game, input);
+let last = performance.now(),
+  lost = false,
+  ready = false;
+// the system may take the graphics away, most often while the game is in the background. Usually it gives them back
+{
+  const reload = ['Start again', () => location.reload()];
+  let giveUp, was;
+  $('#view').addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    if (lost) return;
+    lost = true;
+    was = game.paused;
+    game.paused = true;
+    if (game.p) game.save();
+    veil(true, 'The light went out for a moment');
+    giveUp = setTimeout(() => veil(true, 'The phone has taken the picture away. Your progress is safe.', reload), 6000);
+  });
+  $('#view').addEventListener('webglcontextrestored', async () => {
+    clearTimeout(giveUp);
+    try {
+      game.resize();
+      await game.prime(true);
+      lost = false;
+      game.paused = was;
+      last = performance.now();
+      veil(false);
+    } catch {
+      veil(true, 'The picture would not come back. Your progress is safe.', reload);
+    }
+  });
+}
 game.stats();
-game.build();
-game.warm();
-document.body.classList.add('up');
+try {
+  await game.raiseWorld();
+  game.build();
+} catch (e) {
+  // a save this version cannot read: put it aside and begin again, once
+  if (!game.setAside()) throw e;
+  location.reload();
+  throw e;
+}
 game.hero.face = 0.9;
 {
   const s = game.world.shipAt;
   game.hero.root.position.set(s[0] - 5.4, 0.1, s[2] + 2.6);
 }
+// the title comes up as soon as it can be drawn; the button follows once every creature is ready too
+game.onStage = () => {
+  document.body.classList.add('up');
+  requestAnimationFrame(frame);
+};
+await game.warm();
+ready = true;
 const saved = game.s.kills > 0;
 $('#load').hidden = true;
 $('#play').hidden = false;
@@ -31,7 +76,8 @@ const play = () => {
   audioStart();
   $('#title').hidden = true;
   $('#hud').hidden = false;
-  game.begin();
+  if (game.staged()) game.begin();
+  else game.depart();
 };
 $('#play').onclick = play;
 $('#again').onclick = (e) => {
@@ -44,22 +90,21 @@ $('#again').onclick = (e) => {
   game.wipe();
   play();
 };
-let last = performance.now();
 function frame(now) {
   if (window.__hold) return;
   requestAnimationFrame(frame);
-  const ms = now - last;
+  const ms = now - last,
+    t0 = performance.now();
   last = now;
   ui.pointer();
   game.step(Math.max(0, Math.min(0.034, ms / 1000)));
   // nothing shows behind a full menu, so let the phone cool down
-  const covered = ui.covered;
+  const covered = ui.covered || game.leaving || lost;
   if (!covered) game.view();
   ui.draw();
   ui.hud();
-  if (ms < 250 && !covered) game.tune(ms);
+  if (ms < 250 && !covered && ready) game.tune(ms, performance.now() - t0);
 }
-requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => {
   pause(document.hidden);
   if (document.hidden && game.p) {
@@ -68,4 +113,5 @@ document.addEventListener('visibilitychange', () => {
   }
   last = performance.now();
 });
+addEventListener('pagehide', () => game.p && game.save());
 window.cirrus = { game, ui, input };
