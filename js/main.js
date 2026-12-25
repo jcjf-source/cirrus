@@ -17,8 +17,16 @@ game.warm();
 document.body.classList.add('up');
 {
   // the title pose: at the edge of the lawn, looking at the ship, clear of any crates
-  const at = [5, 6.8];
-  for (let k = 0; k < 8 && game.world.solids.some((s) => Math.hypot(s.x - at[0], s.z - at[1]) < s.r + 0.9); k++) at[0] -= 0.4;
+  const free = ([x, z]) => !game.world.solids.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + 0.6),
+    spots = [
+      [5, 6.8],
+      [5.6, 6.4],
+      [4.6, 7.2],
+      [6.2, 5.8],
+      [5, 6],
+      [6.6, 5.2],
+    ],
+    at = spots.find(free) || spots[0];
   game.hero.face = 1.5;
   game.hero.root.position.set(at[0], 0.1, at[1]);
 }
@@ -40,7 +48,7 @@ $('#again').onclick = (e) => {
   // a save is worth a second tap
   if (!e.target.dataset.sure) {
     e.target.dataset.sure = 1;
-    e.target.textContent = 'Tap again to erase your progress';
+    e.target.textContent = 'Erase it all?';
     return;
   }
   game.wipe();
