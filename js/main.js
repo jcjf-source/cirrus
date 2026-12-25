@@ -9,7 +9,7 @@ const saved = game.s.kills > 0; $('#load').hidden = true; $('#play').hidden = fa
 const play = () => { audioStart(); $('#title').hidden = true; $('#hud').hidden = false; game.begin(); };
 $('#play').onclick = play; $('#again').onclick = () => { game.wipe(); play(); };
 let last = performance.now();
-function frame(now) { if (window.__hold) return; requestAnimationFrame(frame); const ms = now - last; last = now; ui.pointer(); game.step(Math.min(.034, ms / 1000)); game.view(); ui.draw(); ui.hud(); if (ms < 250) game.tune(ms); }
+function frame(now) { if (window.__hold) return; requestAnimationFrame(frame); const ms = now - last; last = now; ui.pointer(); game.step(Math.max(0, Math.min(.034, ms / 1000))); game.view(); ui.draw(); ui.hud(); if (ms < 250) game.tune(ms); }
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { pause(document.hidden); if (document.hidden && game.p) { game.save(); if (game.mode === 'play' && !game.paused && !game.p.dead) ui.open('menu'); } last = performance.now(); });
 window.cirrus = { game, ui, input };

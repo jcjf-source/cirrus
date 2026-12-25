@@ -1,6 +1,29 @@
 // Shared rendering helpers: seeded random, noise, a geometry merger and the toon materials.
 import * as T from './three.js';
 export { T };
+
+// Every lit surface shares this: drifting cloud shadows, and a haze that swallows whatever hangs below the islands.
+// scene.fog.near carries the clock, so no material needs its own time uniform.
+const K = T.ShaderChunk;
+K.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFP;\n#endif';
+K.fog_vertex = `#ifdef USE_FOG
+  vFogDepth=-mvPosition.z; vec4 fp4=vec4(transformed,1.);
+  #ifdef USE_INSTANCING
+    fp4=instanceMatrix*fp4;
+  #endif
+  vFP=(modelMatrix*fp4).xyz;
+#endif`;
+K.fog_pars_fragment = `#ifdef USE_FOG
+  uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFP; uniform float fogNear; uniform float fogFar;
+  float cloudShade(vec2 p){ float t=fogNear; float n=sin(p.x*.105+t*.16+sin(p.y*.071+t*.07)*1.8)*sin(p.y*.088-t*.09+sin(p.x*.052)*2.1)+.22*sin(p.x*.33+p.y*.21+t*.2); return smoothstep(.12,.52,n); }
+#endif`;
+K.fog_fragment = `#ifdef USE_FOG
+  #ifdef TOON
+    gl_FragColor.rgb*=mix(vec3(1.),vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
+  #endif
+  float ff=max(smoothstep(52.,fogFar,vFogDepth),smoothstep(-3.,-26.,vFP.y)*.72); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);
+#endif`;
+export const GLOW = 2.1; // how far past white the lamps, halos and sword edges burn
 export const TAU = Math.PI * 2;
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -94,6 +117,7 @@ export function charMat(rim = 0xffffff, strength = .5) {
   m.customProgramCacheKey = () => 'char';
   return m;
 }
+export const glowMat = (k = GLOW) => { const m = new T.MeshBasicMaterial({ vertexColors: true }); m.color.setScalar(k); return m; };
 export function outlineMat(color, w = .025) {
   const m = new T.MeshBasicMaterial({ color, side: T.BackSide });
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position+normalize(normal)*${w.toFixed(4)};`); };
