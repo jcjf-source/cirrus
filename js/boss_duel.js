@@ -295,7 +295,6 @@ function model({ M, body, add }) {
     };
   for (const k in geo.attributes) line.setAttribute(k, geo.attributes[k]);
   line.setIndex(new T.BufferAttribute(geo.index.array.subarray(0, mesh.main.line), 1)); // gold inlay has no outline of its own
-  line.userData.keep = 1;
   const main = skin(geo, M.mat),
     face = skin(unpack(mesh.face), flesh),
     burn = skin(unpack(mesh.glow), lamp);
