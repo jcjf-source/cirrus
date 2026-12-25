@@ -1039,7 +1039,7 @@ const MOVES = {
       M.still = 1;
       sfx('ready');
       e.ward = (mult, o) => {
-        if (o.dot) return mult;
+        if (o.dot || o.proc) return mult; // only a blow you chose to strike is answered
         if (o.src === 'night') {
           stagger(g, e, 2.4);
           return mult;
