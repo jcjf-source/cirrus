@@ -606,9 +606,8 @@ export const BossFight = (Base) =>
       }
       mark('circle', B.x, B.z, { r: B.r, dur: t, a: 0.8 });
       for (const s of S) {
-        const m = this.fx.pool(s.x, s.z, 2.9, t * q + 0.7);
-        m.mesh.renderOrder = 3; // over the burning floor, so the dark looks dark
-        e.marks.push(m);
+        e.marks.push(this.fx.pool(s.x, s.z, 2.9, t * q + 0.7));
+        mark('circle', s.x, s.z, { r: 2.9, dur: t, c: 0x3a16a0, solid: 1 }); // over the burning floor, so the dark looks dark
       }
       this.ui.toast('Hide in the dark', 2600);
       at(t - 0.12, () => pose('clap'));
