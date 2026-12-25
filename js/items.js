@@ -411,7 +411,7 @@ export function makeItem(il, rarity, slot, mythic, piece) {
     const k = pool.splice(Math.floor(rand(pool.length)), 1)[0];
     it.st[k] = rollAffix(k, il);
   }
-  if (rarity === 1) it.name = pick(PRE) + ' ' + it.name;
+  if (rarity === 1) it.name = pick(PRE.filter((p) => !it.name.includes(p))) + ' ' + it.name;
   if (rarity === 2) it.name = piece ? piece.name : pick(PRE) + ' ' + pick(SUF);
   if (mythic) {
     it.name = mythic.name;
