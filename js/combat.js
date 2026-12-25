@@ -451,6 +451,9 @@ export const Combat = (Base) =>
         this.foes = this.foes.filter((f) => (f !== b && f.pack !== 'boss') || (f.m.free(), false));
         this.seen[this.bossAt] = 0;
         setMood(0);
+        // another body for the next try, compiled now rather than in the middle of the entrance
+        this.summon();
+        this.prime();
       }
       p.x = this.check.x;
       p.z = this.check.z;

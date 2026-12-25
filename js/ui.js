@@ -1511,8 +1511,8 @@ export class UI {
     $('#wipe').onclick = (e) => {
       if (e.target.dataset.sure) {
         this.g.wipe();
-        this.g.begin();
         this.close();
+        this.g.depart();
       } else {
         e.target.dataset.sure = 1;
         e.target.textContent = 'Tap again to erase everything';
@@ -1557,7 +1557,7 @@ export class UI {
       b.onclick = () => {
         $('#voyage').hidden = true;
         g.paused = false;
-        g.sail(L[+b.dataset.i]);
+        g.depart(L[+b.dataset.i]);
       };
   }
 }

@@ -16,6 +16,7 @@ import { Swarm } from './swarm.js';
 import { Campaign } from './campaign.js';
 import { Powers } from './powers.js';
 import { BOSSES } from './bosses.js';
+import { veil } from './veil.js';
 import * as D from './data.js';
 
 const SAVE = 'cirrus.save.v1',
@@ -49,6 +50,10 @@ const fresh = () => ({
   done: [],
   best: 0,
 });
+
+// lets the browser draw, and take a tap, in the middle of long work
+const breath = () => new Promise((r) => setTimeout(r)),
+  hurry = (f, ms) => Promise.race([f, new Promise((r) => setTimeout(r, ms))]);
 
 class Core {
   constructor(canvas, input) {
@@ -148,7 +153,16 @@ class Core {
   load() {
     try {
       const s = JSON.parse(localStorage.getItem(SAVE));
-      return s && s.v === 1 && s.gear ? { ...fresh(), ...s } : null;
+      if (!s || s.v !== 1 || !s.gear) return null;
+      const f = fresh();
+      // an old or damaged save must never keep the game from starting
+      for (const k in f)
+        if (s[k] === undefined || (f[k] !== null && (s[k] === null || typeof s[k] !== typeof f[k] || Array.isArray(s[k]) !== Array.isArray(f[k]))))
+          s[k] = f[k];
+      if (!D.PALETTES[s.pal]) s.pal = f.pal;
+      if (!BOSSES[s.boss]) s.boss = f.boss;
+      s.omens = s.omens.filter((o) => D.OMENS.some((q) => q.id === o));
+      return s;
     } catch {
       return null;
     }
@@ -158,6 +172,17 @@ class Core {
       localStorage.setItem(SAVE, JSON.stringify(this.s));
     } catch {
       /* private mode: play on without saving */
+    }
+  }
+  setAside() {
+    try {
+      const s = localStorage.getItem(SAVE);
+      if (!s) return false;
+      localStorage.setItem(SAVE + '.old', s);
+      localStorage.removeItem(SAVE);
+      return true;
+    } catch {
+      return false;
     }
   }
   wipe() {
@@ -170,8 +195,35 @@ class Core {
   }
 
   /* ---------- islands ---------- */
+  // what an island is made from: the same answer means the same island, ready to be used
+  recipe(v = this.s) {
+    return JSON.stringify([v.seed, !!v.first, v.pal]);
+  }
+  // makes the next world a little at a time while something else is on the screen. build() then only has to take it
+  async raiseWorld(v = this.s) {
+    const w = new World(this.scene, layout(v.seed, v.first), v.pal, !this.in.touch, true);
+    let t = performance.now();
+    while (!w.work.next().done)
+      if (performance.now() - t > 10) {
+        await breath();
+        t = performance.now();
+      }
+    this.next?.dispose();
+    w.recipe = this.recipe(v);
+    this.next = w;
+  }
+  // is this island already standing, untouched, behind the title?
+  staged() {
+    return this.mode === 'title' && this.stage === this.scenario();
+  }
+  scenario() {
+    const s = this.s;
+    void this.realmIndex; // settles s.realm
+    return this.recipe() + JSON.stringify([s.tier, s.omens, s.boss, s.realm]);
+  }
   build() {
     const s = this.s;
+    if (this.staged()) return;
     this.fx.clear();
     for (const e of this.foes) e.m.free();
     for (const l of this.loot) l.g.removeFromParent();
@@ -182,10 +234,17 @@ class Core {
     this.bolts = [];
     this.tasks = [];
     this.world?.dispose();
-    const lay = layout(s.seed, s.first);
-    s.isle = lay.name;
-    const w = (this.world = new World(this.scene, lay, s.pal, !this.in.touch)),
+    let w = this.next;
+    this.next = null;
+    if (w?.recipe !== this.recipe()) {
+      w?.dispose();
+      w = new World(this.scene, layout(s.seed, s.first), s.pal, !this.in.touch);
+    }
+    this.world = w;
+    w.show();
+    const lay = w.lay,
       pal = D.PALETTES[s.pal];
+    s.isle = lay.name;
     this.hemi.color.set(pal.hemi[0]);
     this.hemi.groundColor.set(pal.hemi[1]);
     this.sun.color.set(pal.sun);
@@ -213,6 +272,17 @@ class Core {
       w.solids.push({ x, z, r: 0.9 });
       this.chest = { x, z, g, v, open: false };
     }
+    this.stage = this.scenario();
+  }
+  // the ruler of the island is made beforehand, and so are the pieces it will break into: neither may hold up the fight
+  summon() {
+    const who = 'boss:' + this.bossWho();
+    if (this.waits?.kind === who) return;
+    this.waits?.free();
+    this.waits = foeModel(who);
+    shatterGeo(who);
+    // and what only this fight will bring out: warm(g) in bosses.js may return meshes with its other materials
+    this.extras = BOSSES[this.bossWho()].warm?.(this) || [];
   }
   omen(id) {
     return this.s.omens.includes(id);
@@ -220,10 +290,16 @@ class Core {
   spawn(kind, x, z, plat, pack, elite, alert) {
     const who = kind === 'boss' && this.bossWho(),
       d = who ? { ...D.FOES.boss, ...BOSSES[who] } : D.FOES[kind],
-      m = kind === 'wisp' && !elite ? this.swarm.model() : foeModel(who ? 'boss:' + who : kind),
+      m =
+        who && this.waits?.kind === 'boss:' + who
+          ? this.waits
+          : kind === 'wisp' && !elite
+            ? this.swarm.model()
+            : foeModel(who ? 'boss:' + who : kind),
       t = this.s.tier,
       hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1) * (elite ? 4.8 : 1),
       o = { x, z };
+    if (m === this.waits) this.waits = null;
     this.world.clampPos(o, d.r);
     m.root.position.set(o.x, 0, o.z);
     if (elite) m.root.scale.setScalar(1.32);
@@ -274,34 +350,77 @@ class Core {
     this.foes.push(e);
     return e;
   }
-  warm() {
-    // compile every effect and creature up front, so the first fight does not stutter
-    const f = this.fx;
-    // the effect batches live in the scene already; only the walls of light are made on demand
-    const g = new T.PlaneGeometry();
+  // Compile every effect and creature up front, so the first fight does not stutter. The models are kept, unseen:
+  // a program is thrown away with the last material that uses it.
+  async warm() {
+    const f = this.fx,
+      g = new T.PlaneGeometry(),
+      k = (this.keepWarm = []);
     g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3));
-    this.keepWarm = [f.beamMat(DANGER), new T.MeshBasicMaterial(), toon(), new T.MeshToonMaterial({ gradientMap: toon().gradientMap })].map(
-      (m) => new T.Mesh(g, m),
-    );
-    this.scene.add(...this.keepWarm);
-    // programs differ by where they draw, so compile for the film rather than the canvas
-    this.r.setRenderTarget(this.post.rt);
-    for (const k in D.FOES) {
-      const m = foeModel(k);
-      this.scene.add(m.root);
-      this.keepWarm.push(m.root);
+    let t = performance.now();
+    const kinds = Object.keys(D.FOES).filter((q) => q !== 'boss');
+    for (const kind of kinds) {
+      k.push(foeModel(kind).root);
+      shatterGeo(kind);
+      if (performance.now() - t < 40) continue;
+      await breath();
+      t = performance.now();
     }
-    for (const [, im] of this.swarm.parts) im.count = 1;
-    this.r.compile(this.scene, this.cam);
-    for (const m of this.keepWarm) m.removeFromParent();
-    f.items = [];
-    for (const k in D.FOES) shatterGeo(k);
-    const sh = f.shatter('wisp', new T.Object3D(), 0, 0);
-    this.r.compile(this.scene, this.cam);
-    this.keepWarm.push(sh.mesh);
+    this.summon();
+    const plain = [
+      f.beamMat(DANGER), // walls of light
+      new T.MeshBasicMaterial(),
+      new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false }),
+      toon(),
+      new T.MeshToonMaterial({ gradientMap: toon().gradientMap }),
+    ].map((m) => new T.Mesh(g, m));
+    for (const m of plain) m.castShadow = true;
+    const many = [new T.MeshBasicMaterial(), new T.MeshBasicMaterial({ side: T.DoubleSide }), new T.MeshBasicMaterial({ vertexColors: true })].map(
+        (m) => new T.InstancedMesh(g, m, 1),
+      ),
+      sh = f.shatter('wisp', new T.Object3D(), 0, 0);
+    f.items = f.items.filter((q) => q !== sh);
     sh.mesh.removeFromParent();
-    f.items = [];
-    this.r.setRenderTarget(null);
+    k.push(...plain, ...many, sh.mesh);
+    this.horde?.warm(true); // cuts the pieces of the horde
+    this.horde?.warm(false);
+    await this.prime(true);
+  }
+  // Draws the whole island and everyone on it once, very small, so that no program is compiled and no buffer sent
+  // to the graphics chip in the middle of a fight. slowly: let the driver compile on its own threads first
+  async prime(slowly) {
+    const r = this.r,
+      S = this.scene,
+      set = new T.Group(),
+      shown = [],
+      small = (this.stamp ??= new T.WebGLRenderTarget(4, 4)),
+      on = r.getRenderTarget();
+    const guests = [...(this.keepWarm || []), ...(this.extras || []), this.waits?.root].filter((o) => o && !o.parent);
+    for (const o of guests) set.add(o);
+    S.add(set);
+    if (slowly) {
+      // programs differ by where they draw, so compile for the film rather than the canvas
+      r.setRenderTarget(small);
+      const done = r.extensions.has('KHR_parallel_shader_compile') ? r.compileAsync(S, this.cam) : r.compile(S, this.cam);
+      r.setRenderTarget(on);
+      set.removeFromParent();
+      await hurry(done, 9000);
+      S.add(set);
+    }
+    S.traverse((o) => {
+      if (!o.visible || o.frustumCulled) shown.push([o, o.visible, o.frustumCulled]);
+      o.visible = true;
+      o.frustumCulled = false;
+    });
+    r.setRenderTarget(small);
+    r.render(S, this.cam);
+    r.setRenderTarget(on);
+    for (const [o, v, c] of shown) {
+      o.visible = v;
+      o.frustumCulled = c;
+    }
+    set.removeFromParent();
+    for (const o of guests) o.removeFromParent();
   }
   begin() {
     // place the player at the start of the current island
@@ -521,6 +640,28 @@ class Core {
         tier = t + (i === 2 ? 1 : 0);
       return { seed, tier, omens: o, pal: pals[(this.s.clears + i - 1 + pals.length) % pals.length], name: layout(seed, false).name };
     });
+  }
+  // the whole crossing: a veil over the picture while the next island is made. No v: the island in the save
+  async depart(v) {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.paused = true;
+    try {
+      await veil(true, v ? 'Under way' : 'Raising the islands');
+      await this.raiseWorld(v ? { ...v, first: false } : this.s);
+      if (v) this.sail(v);
+      else this.begin();
+      this.paused = true;
+      await breath();
+      this.summon();
+      await breath();
+      await hurry(this.prime(true), 12000);
+      this.view();
+    } finally {
+      this.paused = false;
+      this.leaving = false;
+      veil(false);
+    }
   }
   sail(v) {
     Object.assign(this.s, { seed: v.seed, tier: v.tier, omens: v.omens, pal: v.pal, first: false });
@@ -756,7 +897,7 @@ class Core {
     this.sun.target.updateMatrixWorld();
     const u = this.world.petal;
     u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5, this.mode === 'title' ? c.position.z - 14 : this.look.z);
-    if (this.p) this.world.push.value.set(this.p.x, 0, this.p.z);
+    if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift, this.p.z); // nothing is seen through in a film
     this.blobs();
     this.swarm.draw(this.foes);
     this.post.render(this.scene, c, this.time);
@@ -778,27 +919,79 @@ class Core {
     this.blob.count = i;
     this.blob.instanceMatrix.needsUpdate = true;
   }
-  tune(ms) {
-    // drop resolution when frames run long, raise it again when there is room
-    this.avg = lerp(this.avg || 16, Math.min(80, ms), 0.04);
-    this.tq = (this.tq || 0) + 1;
-    if (this.tq < 80 || this.fixed) return;
-    const lo = this.in.touch ? 1 : 0.8;
-    if (this.avg > 22) {
-      this.tq = 0;
-      if (this.pr > lo) this.pr = Math.max(lo, this.pr * 0.86);
-      else if (this.quality > 0) {
-        this.quality--;
-        if (!this.quality) this.shadowSize(1024);
-      } else if (this.pr > 0.7) this.pr *= 0.88;
-      else return;
-      this.resize();
-    } else if (this.avg < 12 && this.pr < Math.min(this.maxPR, this.in.touch ? 1.6 : 2) && !(this.ups > 2)) {
-      this.ups = (this.ups || 0) + 1;
-      this.pr *= 1.08;
-      this.tq = 0;
-      this.resize();
+  // Keeps the picture smooth on a phone that is getting warm. ms: time since the last frame; busy: how much of it was
+  // our own work. First the resolution goes down, then the effects, and only then the crowd (thin: 0, 1 or 2).
+  // Going back up is a bet: it waits for a calm moment, and each bet lost doubles the wait before the next.
+  tune(ms, busy = 0) {
+    const Q = (this.pace ??= { n: 0, slow: 0, busy: 0, good: 0, wait: 25, since: 1e9 });
+    Q.n++;
+    Q.slow += Math.min(100, ms);
+    Q.busy += Math.min(100, busy);
+    if (Q.n < 50) return;
+    const avg = Q.slow / Q.n,
+      ours = Q.busy / Q.n;
+    Q.n = Q.slow = Q.busy = 0;
+    Q.since += (avg * 50) / 1000;
+    if (this.fixed || Q.since < 1.5) return; // the first frames at a new size are never honest
+    const lo = this.in.touch ? 1 : 0.8,
+      top = this.quality === 2 ? Math.min(this.maxPR, 2) : Math.min(this.maxPR, 1.6);
+    if (Q.held) {
+      if (avg < 20) this.pace = null; // let go again
+      return;
     }
+    if (avg > 20) {
+      Q.bad = (Q.bad || 0) + 1;
+      Q.good = 0;
+      // one rough second can be anything; two in a row, or one dreadful one, is the phone asking
+      if (Q.bad < 2 && avg < 30) return;
+      Q.bad = 0;
+      Q.was ??= { avg, pr: this.pr, quality: this.quality };
+      if (Q.up) Q.wait = Math.min(600, Q.wait * 2);
+      if (Q.up === 'effects') Q.plain = true; // the glow going on and off would be seen: one try is enough
+      Q.up = false;
+      const pixels = ours < avg * 0.75; // with the processor the slow one, fewer pixels would not help
+      if (pixels && this.pr > lo) this.pr = Math.max(lo, this.pr * (avg > 28 ? 0.82 : 0.9));
+      else if (pixels && this.quality > 0) {
+        this.quality--;
+        this.shadowSize([1024, 1536][this.quality]);
+      } else if (pixels && this.pr > 0.7) this.pr = Math.max(0.7, this.pr * 0.88);
+      else if (pixels && !Q.held && avg > Q.was.avg * 0.94) {
+        // nothing helped at all: the browser itself is holding us to this pace, so give the picture back
+        Q.held = true;
+        this.pr = Q.was.pr;
+        this.quality = Q.was.quality;
+        this.shadowSize([1024, 1536, 1536][this.quality]);
+        Q.since = 0;
+        return this.resize();
+      } else if ((this.thin || 0) < 2) {
+        this.thin = (this.thin || 0) + 1;
+        Q.since = 0;
+        return;
+      } else return;
+    } else {
+      Q.bad = 0;
+      Q.was = null;
+      Q.good += avg < 18 ? (avg * 50) / 1000 : 0;
+      if (Q.up && Q.since > 12) Q.up = false; // that one held
+      if (Q.good < Q.wait || avg > 18 || ours > 9 || (this.mode === 'play' && this.fighting())) return;
+      Q.good = 0;
+      if (this.thin) {
+        this.thin--;
+        Q.up = true;
+        Q.since = 0;
+        return;
+      }
+      // effects go no higher than where this device began
+      const richer = !Q.plain && this.quality < (this.in.touch ? 1 : 2) && this.pr >= lo;
+      if (richer) {
+        this.quality++;
+        this.shadowSize([1024, 1536, 1536][this.quality]);
+      } else if (this.pr < top - 0.01) this.pr = Math.min(top, this.pr * 1.12);
+      else return;
+      Q.up = richer ? 'effects' : 'pixels';
+    }
+    Q.since = 0;
+    this.resize();
   }
   shadowSize(n) {
     const m = this.sun.shadow;
@@ -817,7 +1010,8 @@ class Core {
     this.quality = this.fixed ? v : this.in.touch ? 1 : 2;
     this.pr = [Math.min(1, this.maxPR), Math.min(1.5, this.maxPR), this.maxPR][this.quality];
     this.shadowSize([1024, 1536, 2048][this.quality]);
-    this.tq = 0;
+    this.thin = 0;
+    this.pace = null;
     this.resize();
   }
   studio(w, h, place) {
