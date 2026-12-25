@@ -924,7 +924,7 @@ class Core {
         this._t.set(fx, 0.8, fz).lerp(this._d.set(a[3], a[4], a[5]), w);
         c.up.set(0, 1, 0);
         c.lookAt(this._t);
-        c.fov = lerp(c.fov, c.aspect < 1 ? 64 : 40, w);
+        c.fov = lerp(c.fov, c.aspect < 1 ? 64 : 47, w);
         c.updateProjectionMatrix();
       }
       this.sun.position.set(this.look.x + this.sunAt[0], this.sunAt[1], this.look.z - 2 + this.sunAt[2]);
