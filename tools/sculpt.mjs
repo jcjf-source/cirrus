@@ -377,7 +377,10 @@ function pack(M, skinned) {
   if (M.line !== undefined) o.line = M.line;
   if (skinned) {
     o.j = b64(new Uint8Array(M.j));
-    o.w = b64(new Uint8Array(M.w.map((v) => Math.round(v * 255))));
+    // the four must add up to exactly 255, or a model far from the origin of its bones is pulled about
+    const w = new Uint8Array(M.w.map((v) => Math.round(v * 255)));
+    for (let i = 0; i < w.length; i += 4) w[i] += 255 - w[i] - w[i + 1] - w[i + 2] - w[i + 3];
+    o.w = b64(w);
   }
   return o;
 }

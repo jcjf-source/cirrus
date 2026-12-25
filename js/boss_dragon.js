@@ -791,12 +791,11 @@ const MOVES = {
     M.go([[x + 1, Math.max(3, h.y + 2), z - 2], [x, 14, z - 6], [x - 4, 30, z - 9], [x, 60, z - 12], [x, 130, z - 12]], 52); // prettier-ignore
     sfx('heavy');
     sfx('choir');
-    const dark = new T.InstancedMesh(
-        new T.CircleGeometry(1, 18).rotateX(-PI / 2),
-        // where two of them overlap only the first is drawn, so it is one even shadow
-        new T.MeshBasicMaterial({ color: 0x24104e, transparent: true, opacity: 0.55, depthFunc: T.LessDepth }),
-        46,
-      );
+    const dark = new T.Mesh(
+        shadeGeo(),
+        new T.MeshBasicMaterial({ color: 0x24104e, transparent: true, opacity: 0.5, depthWrite: false, side: T.DoubleSide }),
+      ),
+      D = dark.geometry.attributes.position;
     dark.frustumCulled = false;
     dark.renderOrder = 2;
     c.until(
@@ -811,24 +810,30 @@ const MOVES = {
         const circle = c.two ? 1.7 : 2.3;
         e.marks.push(
           g.fx.add(dark, 60, () => {
-            for (let i = 0; i < 46; i++) {
-              // a head with two horns, then the rest of him
-              const s = i < 3 ? -2.4 + i * 1.1 : i < 5 ? -0.9 : (i - 5) * 0.95,
-                w = i < 3 ? 0.75 + i * 0.22 : i < 5 ? 0.42 : girth(s * 1.6) * 0.95,
-                side = i === 3 ? 1.25 : i === 4 ? -1.25 : 0,
+            // his outline, drawn as one strip: snout, horns, and the rest of him
+            for (let i = 0; i < SHADE; i++) {
+              const s = i * 0.8 - 3,
+                w = (s < 0 ? [0.35, 0.8, 1.0, 1.9][i] : girth(s * 1.6) * 0.95) * smooth(fade),
                 q = a - s * 0.13,
-                r = 7.2 + Math.sin(s * 0.35 + a) * 1.1 + side;
+                r = 7.2 + Math.sin(s * 0.35 + a) * 1.1;
+              let x, z, nx, nz;
               if (lock) {
                 const v = 11 - s * 0.72;
-                O.position.set(lock.x + Math.sin(lock.f) * v + Math.cos(lock.f) * side, 0.055, lock.z + Math.cos(lock.f) * v - Math.sin(lock.f) * side);
-              } else O.position.set(cx + Math.sin(q) * r, 0.055, cz + Math.cos(q) * r);
-              const out = Math.hypot(O.position.x - B.x, O.position.z - B.z) > B.r - 0.4;
-              O.rotation.set(0, 0, 0);
-              O.scale.setScalar(out ? 0.001 : w * (1.25 - 0.25 * fade) * Math.min(1, fade * 3) + 0.001);
-              O.updateMatrix();
-              dark.setMatrixAt(i, O.matrix);
+                nx = Math.cos(lock.f);
+                nz = -Math.sin(lock.f);
+                x = lock.x + Math.sin(lock.f) * v;
+                z = lock.z + Math.cos(lock.f) * v;
+              } else {
+                nx = Math.sin(q);
+                nz = Math.cos(q);
+                x = cx + nx * r;
+                z = cz + nz * r;
+              }
+              const W = Math.hypot(x - B.x, z - B.z) > B.r - 0.3 ? 0 : w;
+              D.setXYZ(i * 2, x + nx * W, 0.05, z + nz * W);
+              D.setXYZ(i * 2 + 1, x - nx * W, 0.05, z - nz * W);
             }
-            dark.instanceMatrix.needsUpdate = true;
+            D.needsUpdate = true;
           }),
         );
         const fall = (r) => {
@@ -984,7 +989,6 @@ const MOVES = {
   // all the way round you, and then less and less of the way round you
   coil(g, e, c) {
     const M = e.m,
-      p = g.p,
       B = e.B,
       dir = Math.random() < 0.5 ? 1 : -1,
       k0 = 9 - dir * 2,
@@ -1004,7 +1008,7 @@ const MOVES = {
     travel(g, e, k0, pts, 50);
     g.ui.say('Stay. It is warm in the middle.');
     c.until(
-      () => M.left() < 2,
+      () => M.left() < 14,
       () => {
         let k = 0,
           left = 8,
@@ -1012,30 +1016,22 @@ const MOVES = {
         e.shield = full;
         g.ui.toast('Break the coil, or roll over it', 2800);
         sfx('choir');
-        M.shape = (s, o) => {
-          const r = lerp(R0, R1, k),
+        M.shape = (s0, o) => {
+          const s = s0 + M.left(),
+            r = lerp(R0, R1, k),
             q = s / (r + (s / LONG) * 1.2),
             a = aim - dir * q;
           const rr = r + (2.35 * q) / TAU;
-          return o.set(B.x + Math.sin(a) * rr, 0.05, B.z + Math.cos(a) * rr);
+          // the head is carried high, over the rest
+          const up = smooth(1 - s / 13);
+          return o.set(B.x + Math.sin(a) * (rr - up * 0.6), 0.05 + up * 4.2, B.z + Math.cos(a) * (rr - up * 0.6));
         };
         M.shapeTo = 1;
         M.shapeK = 5;
-        e.ring = { r: () => lerp(R0, R1, k) };
-        e.mode = 'coil';
+        e.mode = 'track';
         c.each(T0 + 0.4, (u, dt) => {
           const t = u * (T0 + 0.4);
           k = smooth(clamp((t - 0.6) / (T0 - 1.4), 0, 1)) * 0.92 + (t > T0 - 0.15 ? 0.08 : 0);
-          // the head hangs over the edge and watches
-          const a = aim + 0.0,
-            r = lerp(R0, R1, k) - 1.4;
-          M.hx = B.x + Math.sin(a) * r;
-          M.hz = B.z + Math.cos(a) * r;
-          M.hy = 5.6;
-          M.hk = 4;
-          M.fx = p.x - M.head.x;
-          M.fy = 1 - M.head.y;
-          M.fz = p.z - M.head.z;
           M.crack = 1 - e.shield / full + (e.phase > 1 ? 0.3 : 0);
           const on = Math.ceil((e.shield / full) * 8);
           while (left > on) {
@@ -1061,7 +1057,6 @@ const MOVES = {
         });
         c.at(T0, () => {
           e.shield = 0;
-          e.ring = null;
           g.fx.ring(B.x, B.z, R1 + 1.4, DANGER, 0.4);
           g.fx.shards(B.x, 1, B.z, 18, CHIPS, 8);
           g.shake(1);
@@ -1075,6 +1070,15 @@ const MOVES = {
 };
 // whoever is nearest the light and nearest you is the next mirror
 const score = (q, at, p) => Math.hypot(q.x - at.x, q.z - at.z) * 0.6 + Math.abs(Math.hypot(q.x - p.x, q.z - p.z) - 4) + (q.r ??= rand(3));
+const SHADE = 58;
+function shadeGeo() {
+  const g = new T.BufferGeometry(),
+    I = [];
+  for (let i = 0; i < SHADE - 1; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  g.setAttribute('position', new T.BufferAttribute(new Float32Array(SHADE * 6), 3).setUsage(T.DynamicDrawUsage));
+  g.setIndex(I);
+  return g;
+}
 let kite;
 function scaleGeo() {
   if (kite) return kite;
@@ -1111,7 +1115,6 @@ function shaded(M, p) {
 }
 function loosen(g, e) {
   const M = e.m;
-  e.ring = null;
   e.vuln = 3;
   e.next = 3.3;
   g.ui.say('Ah. You bite as well.');
@@ -1261,7 +1264,7 @@ function burnThrough(g, e) {
     q = g.cam.aspect < 1 ? 1 : 0,
     at = (t, f) => g.after(t, () => g.boss === e && !e.dead && e.turnId === id && f()),
     CUT = 1.35,
-    zc = B.z - 23.5;
+    zc = B.z - 22.5;
   M.settle();
   e.mode = 'hold';
   // first his throat, close; he cannot keep it down
@@ -1280,7 +1283,7 @@ function burnThrough(g, e) {
         return [X + Math.sin(a + 0.9) * r, 3.2, Z + Math.cos(a + 0.9) * r, M.head.x, M.head.y - 0.6, M.head.z];
       }
       const u = smooth((t - CUT) / 2.2);
-      return [B.x + lerp(4, -1.5, u), lerp(1.2, 2.4, u), B.z + (q ? 8 : 4), B.x, lerp(3, q ? 11.5 : 10.5, u), zc + 4];
+      return [B.x + lerp(5, -2.5, u), lerp(1.2, 3.4, u), B.z + (q ? lerp(4, -3, u) : lerp(2, -3, u)), B.x, lerp(4, q ? 14.5 : 14, u), zc + 4];
     },
     0.3,
     0.9,
@@ -1314,9 +1317,9 @@ function burnThrough(g, e) {
   g.tasks.push((s) => {
     if (g.boss !== e || e.turnId !== id) return false;
     t += s;
-    lift = lerp(-52, 0, 1 - (1 - clamp((t - CUT) / 1.9, 0, 1)) ** 2);
+    lift = lerp(-52, 7, 1 - (1 - clamp((t - CUT) / 1.7, 0, 1)) ** 2);
     if (t > CUT + 1.6) lift += (t - CUT - 1.6) * 0.7;
-    return M.shape !== null;
+    return t < 5.25;
   });
   at(CUT + 1.55, () => {
     M.hornTo = M.legTo = M.heatTo = 1;
@@ -1377,6 +1380,7 @@ export function dragonDie(g, e) {
   let lift = -44,
     t = 0,
     worm = null;
+  M.claws[0].on = M.claws[1].on = 0;
   M.settle();
   Object.assign(M, { neckTo: 1, hx: X, hy: 4.6, hz: Z, hk: 5, fx: Math.sin(a), fz: Math.cos(a), fy: 0.5, fk: 8, jawTo: 1, glow: 2, crack: 1 });
   g.film(
@@ -1440,7 +1444,7 @@ export function dragonDie(g, e) {
     M.jawTo = 0.15;
     M.snap();
     g.shake(1);
-    g.fx.crack(cx, cz, 6.5, 9, 0, 0xffa040);
+    g.fx.crack(cx, cz, 6.5, 3.2, 0, 0xffa040);
     g.fx.dust(cx, cz, 20, 5);
     g.fx.shards(cx, 0.5, cz, 24, CHIPS, 9);
     sfx('heavy');
@@ -1486,28 +1490,28 @@ export function dragonDie(g, e) {
 }
 // what was inside: somebody very small and brown, who looks at you, and goes home
 function smallSnake(g, x, z, dur) {
-  const n = 22,
+  const n = 46,
     geo = new T.SphereGeometry(1, 8, 6),
     m = new T.InstancedMesh(geo, new T.MeshToonMaterial({ gradientMap: toon().gradientMap }), n),
     c = new T.Color();
   m.frustumCulled = false;
   m.castShadow = true;
-  for (let i = 0; i < n; i++) m.setColorAt(i, c.set(i % 5 === 2 ? 0x2c1c14 : i === 0 ? 0x8a6238 : 0x6b4a2c));
+  for (let i = 0; i < n; i++) m.setColorAt(i, c.set(i % 8 > 4 ? 0x2c1c14 : i < 3 ? 0x8a6238 : 0x6b4a2c));
   return g.fx.add(m, dur, (k) => {
     const t = k * dur,
       on = smooth((t - 0.5) / 0.5), // the dust clears first
       go = Math.max(0, t - 2.5) ** 1.6 * 1.7,
       up = smooth((t - 1.2) / 0.5) * smooth((2.55 - t) / 0.3);
     for (let i = 0; i < n; i++) {
-      const s = i * 0.115 - go,
+      const s = i * 0.055 - go,
         coil = smooth(1 - go * 0.8),
-        a = i * 0.36 + 0.6,
-        r = 0.22 + i * 0.022,
+        a = i * 0.19 + 0.6,
+        r = 0.2 + i * 0.0085,
         lx = -s * 0.9 - 0.3,
         lz = Math.sin(s * 3.4) * 0.2;
-      O.position.set(x + lerp(lx, Math.sin(a) * r, coil), 0.08 + (i < 6 ? up * (6 - i) * 0.075 : 0), z + lerp(lz, Math.cos(a) * r, coil));
+      O.position.set(x + lerp(lx, Math.sin(a) * r, coil), 0.08 + (i < 12 ? up * (12 - i) * 0.036 : 0), z + lerp(lz, Math.cos(a) * r, coil));
       O.rotation.set(0, 0, 0);
-      O.scale.setScalar(on * (i === 0 ? 0.115 : 0.095 * (1 - (i / n) ** 3)));
+      O.scale.setScalar(on * (i < 3 ? 0.1 : 0.085 * (1 - (i / n) ** 3)));
       O.updateMatrix();
       m.setMatrixAt(i, O.matrix);
     }
