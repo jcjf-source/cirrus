@@ -9,17 +9,17 @@ const BONES = [
   ['root', -1, 0, 0, 0],
   ['hem', 0, 0, 2.1, 0],
   ['chest', 0, 0, 2.75, 0],
-  ['head', 2, 0, 4.12, -0.02],
-  ['hair', 3, 0, 4.1, -0.35],
+  ['head', 2, 0, 3.9, -0.02],
+  ['hair', 3, 0, 4.05, -0.22],
 ];
 const pairs = (n, p, x, y, z) => {
   BONES.push([n + 'L', p, x, y, z], [n + 'R', p < 5 ? p : p + 1, -x, y, z]);
 };
-pairs('mask', 3, 0, 4.64, 0.1); // 5
+pairs('mask', 3, 0, 4.29, 0.08); // 5
 pairs('upper', 2, 0.44, 3.62, 0); // 7
 pairs('fore', 7, 1.3, 3.62, 0); // 9
 pairs('hand', 9, 2.12, 3.62, 0); // 11
-pairs('finger', 11, 2.42, 3.62, 0); // 13
+pairs('finger', 11, 2.355, 3.62, 0); // 13
 pairs('robe', 0, 0.26, 1.4, 0.45); // 15: the panel in front, in two halves hung like doors
 const WING = [
   [0.2, 2.75, -0.42, 0.92],
@@ -28,15 +28,16 @@ const WING = [
 ];
 WING.forEach(([x, y, z], i) => pairs('wing' + i, 2, x, y, z)); // 17
 WING.forEach(([x, y, z, s], i) => pairs('tip' + i, 17 + i * 2, x + 1.1 * s, y + 0.4 * s, z)); // 23
+pairs('nail', 13, 2.46, 3.612, 0); // 29: the fingers past the first joint
 
 /* ---------- poses ----------
    For each hand: where it goes (out, up, forward), where the fingers point, where the palm faces, how far the fingers curl.
    For each wing, lowest first: lift, reach forward, bend. Then the body. */
 const REST = {
-  h: [1.45, 2.75, 0.85],
-  f: [0.45, -0.35, 0.8],
-  p: [-0.1, 0.75, 0.55],
-  c: 0.25,
+  h: [1.4, 2.6, 0.7],
+  f: [0.55, -0.5, 0.55],
+  p: [-0.05, 0.5, 0.85],
+  c: 0.12,
   w: [
     [-0.62, 0.1, 0.15],
     [-0.02, 0.16, 0.2],
@@ -268,7 +269,7 @@ const POSES = {
   },
   // hands to the breaking mask
   clutch: {
-    h: [0.36, 4.35, 0.62],
+    h: [0.3, 4.12, 0.55],
     f: [-0.25, 0.95, -0.05],
     p: [-0.3, 0, -1],
     c: 0.35,
@@ -288,7 +289,7 @@ const POSES = {
     f: [0, 0.05, 1],
     p: [-0.2, 0.9, 0.1],
     c: 0.25,
-    r: { h: [0.3, 3.9, 0.62], f: [-0.3, 0.9, 0.1], p: [-0.2, 0, -1], c: 0.4 },
+    r: { h: [0.27, 3.85, 0.55], f: [-0.3, 0.9, 0.1], p: [-0.2, 0, -1], c: 0.4 },
     w: [
       [-1.1, 0.3, 0.3],
       [-0.8, 0.35, 0.4],
@@ -332,7 +333,7 @@ function crackle(mat) {
         `if(uEmber>0.) outgoingLight*=mix(vec3(1.),vec3(1.2,.58,.42),uEmber*smoothstep(1.3,3.3,abs(vB.x)));
          if(uCrack>0.){ vec3 q=vB*vec3(.85,.62,.85);
            float a=tw(q.x+.95*tw(q.y*1.3+q.z*.7)+.3*tw(q.y*4.3+q.x*2.3)), b=tw(q.y*.8+1.1*tw(q.x*1.5-q.z*.9)+.28*tw(q.x*4.7+q.y*2.1));
-           float n=min(a,b), rv=smoothstep(0.,.5,uCrack*4.6-length((vB-vec3(0.,4.3,.2))*vec3(1.,.95,1.)))*(1.-.92*smoothstep(1.1,1.9,abs(vB.x))*step(vB.z,-.3)), w=.01+.032*rv;
+           float n=min(a,b), rv=smoothstep(0.,.5,uCrack*4.6-length((vB-vec3(0.,4.1,.16))*vec3(1.,.95,1.)))*(1.-.92*smoothstep(1.1,1.9,abs(vB.x))*step(vB.z,-.3)), w=.01+.032*rv;
            outgoingLight+=vec3(.3,.05,.0)*(1.-smoothstep(w,w*4.,n))*rv;
            outgoingLight=mix(outgoingLight,vec3(2.1,.62,.1),(1.-smoothstep(w*.45,w,n))*rv); }
          outgoingLight=mix(outgoingLight,uFlashC,uFlash);`,
@@ -431,12 +432,12 @@ export function bossModel({ M, body, add, lit }) {
       m.position.set(x, y, z);
       return m;
     },
-    eye = lamp('eye', head, 0, 0.52, 0.2),
+    eye = lamp('eye', head, 0, 0.4, 0.14),
     pupil = lamp('pupil', eye, 0, 0, 0.14),
     inner = lamp('inner', root, 0, 0, 0),
     halos = new T.Group();
   head.add(halos);
-  halos.position.set(0, 0.62, -0.5);
+  halos.position.set(0, 0.48, -0.4);
   const sun = lamp('sun', halos, 0, 0, 0),
     ring = lamp('ring', halos, 0, 0, 0.06),
     beads = lamp('beads', halos, 0, 0, -0.08),
@@ -489,6 +490,7 @@ export function bossModel({ M, body, add, lit }) {
     q0.copy(up.quaternion).multiply(lo.quaternion).invert();
     ha.quaternion.premultiply(q0);
     bones[13 + i].rotation.z = -s * (cur[o + 9] + Math.sin(tm * 1.9 + i * 2) * 0.06);
+    bones[29 + i].rotation.z = -s * Math.max(0, cur[o + 9]) * 1.1;
   };
   const basis = (b, s) => {
     // modelled along +x for the left and -x for the right
@@ -559,7 +561,7 @@ export function bossModel({ M, body, add, lit }) {
       lid = damp(lid, 1, 5, dt);
       eye.visible = inner.visible = true;
       const bl = lid * (Math.sin(t * 0.9) > 0.985 ? 0.15 : 1);
-      eye.scale.set(0.8 + lid * 0.25, Math.max(0.03, bl * (1.05 + Math.sin(t * 6) * 0.04)), 1);
+      eye.scale.set(0.61 + lid * 0.19, Math.max(0.023, bl * (0.8 + Math.sin(t * 6) * 0.03)), 0.76);
       pupil.position.x = clamp(M.look, -0.8, 0.8) * 0.1;
       pupil.position.y = -0.03;
     }
@@ -568,15 +570,15 @@ export function bossModel({ M, body, add, lit }) {
     bones[15].rotation.y = Math.min(1.9, rb);
     bones[16].rotation.y = -Math.min(1.9, rb);
     const f = M.fall,
-      hs = cur[AT.halo];
-    halos.position.set(0, 0.62 - f * f * 4.6, -0.5 - f * 0.5);
+      hs = cur[AT.halo] * 0.72;
+    halos.position.set(0, 0.48 - f * f * 4.24, -0.4 - f * 0.6);
     halos.rotation.set(-f * 1.45 - head.rotation.x * 0.7, 0, 0);
     halos.scale.setScalar(damp(halos.scale.x, hs, 8, dt));
     sun.rotation.z = wheel.rotation.z = t * 0.12;
     ring.rotation.z = -t * 0.55;
     beads.rotation.z = t * 0.1;
-    ring.scale.setScalar(1 + (hs - 1) * 0.5);
-    beads.scale.setScalar(lerp(0.88, 1.12, ember) + (hs - 1) * 0.4);
+    ring.scale.setScalar(1 + (cur[AT.halo] - 1) * 0.5);
+    beads.scale.setScalar(lerp(0.88, 1.12, ember) + (cur[AT.halo] - 1) * 0.4);
   };
   // the shape that shatters: the same body, frozen as she was at the end
   M.drop = () => skel.dispose();
