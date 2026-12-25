@@ -953,7 +953,7 @@ export const Tide = (Base) =>
         P = this.world.lay.P[i],
         p = this.p,
         first = s.first,
-        n = Math.round((first ? 260 : min(800, 430 + s.tier * 34)) * (this.omen('horde') ? 1.3 : 1) * ([0.62, 1, 1.15][this.quality] ?? 1));
+        n = Math.round((first ? 260 : min(960, 500 + s.tier * 44)) * (this.omen('horde') ? 1.3 : 1) * ([0.62, 1, 1.15][this.quality] ?? 1));
       // the side they come from first: the far one, where you can see it
       const a = PI + clamp(angDiff(PI, atan2(P.x - p.x, P.z - p.z)), -0.9, 0.9);
       this.tide = {

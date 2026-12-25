@@ -437,7 +437,7 @@ export const Scenery = (Base) =>
       for (const s of [-1, 1]) bowl(L, l, s * 1.15, 1.1, 1.75, 0.95, true);
       S.put(L, place(x, 0, z, face));
       G.put(l, place(x, 0, z, face));
-      for (const d of [-1, 0.9]) solid(x + Math.sin(face) * d, z + Math.cos(face) * d, 1.45);
+      for (const d of [-1, -0.05, 0.9]) solid(x + Math.sin(face) * d, z + Math.cos(face) * d, 1.45);
       walls(2.1, 4.9, 0.7);
       for (let i = 0; i < 2; i++) {
         const q = free(p.r * 0.55, p.r - 1.4, 4);
@@ -599,6 +599,9 @@ export const Scenery = (Base) =>
         statue(g, 'haetae', place(0, 0.58, 0, 0, [s * 1.12, 1.12, 1.12]));
         S.put(g, place(q[0], 0, q[1], b + Math.PI + s * 0.35));
         solid(q[0], q[1], 0.95);
+        // nobody gets wedged in the corner behind it
+        const c = rim(a + s * 0.45, p.r - 0.8);
+        solid(c[0], c[1], 0.6, 0);
       }
       walls(1.2, 5.1, 0.85);
       for (let i = 0; i < 6; i++) {

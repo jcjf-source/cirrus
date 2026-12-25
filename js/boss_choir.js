@@ -1917,7 +1917,7 @@ export const choir = {
   hp: 9400,
   spd: 3,
   r: 1.7,
-  dmg: 50,
+  dmg: 45,
   xp: 280,
   model: choirModel,
   start,
