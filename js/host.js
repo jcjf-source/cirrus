@@ -1,5 +1,5 @@
-// The creatures of light that have hands: the Gilded Votary, the Solarius Champion, the Weeping Sentinel, the Halo Weaver, the Choirling
-// and the Candlemother. One skeleton and one way of moving for them all; what differs is in KINDS. Their shapes are sculpted in tools/host.mjs.
+// The creatures of light that have hands: the Gilded Votary, the Solarius Champion, the Weeping Sentinel, the Halo Weaver, the Choirling,
+// the Candlemother, the Bellbearer and the Stained Seraph. One skeleton and one way of moving for them all; what differs is in KINDS. Their shapes are sculpted in tools/host.mjs.
 import { T, clamp, lerp, damp, angDiff, TAU, CASTER, GLOW } from './gfx.js';
 import { unpack } from './mesh.js';
 import { BONES, FRAMES, LOW, SIZE } from './hostrig.js';
@@ -7,6 +7,13 @@ import { Feet, Limbs, V, frame, glide, smooth, spring } from './limbs.js';
 import mesh from './mesh/host.js';
 
 const { sin, cos, max, min, abs, PI } = Math;
+// where the Bellbearer's clapper hangs, from the bone the bell hangs on; and the Seraph's wings: joints, how late, which way they open
+const PIVOT = V(0, 0.14, -0.24),
+  WINGS6 = [
+    ['wm', 'wn', 0, 0.16, 1],
+    ['wi', 'wj', 0.7, 0.02, 0.8],
+    ['wk', 'wl', 1.4, -0.16, 0.6],
+  ];
 // nobody has every bone there is: a shape's vertices are renumbered, once, to count only its own
 const shapes = {};
 function shapeOf(kind) {
@@ -242,6 +249,110 @@ const KINDS = {
       },
     };
   })(),
+  bellbearer: (() => {
+    // the pole stands beside him like a staff; what he carries on his back bows him
+    const rest = pose({ px: -0.5, py: 0.02, pz: 0.28, p: 1.5, fx: 0.47, fy: -0.08, fz: 0.14, st: 0.1, ln: 0.09, cr: 0.05, hd: 0.06 }),
+      walk = pose({ ln: 0.17, p: 1.42, pz: 0.32 }, rest);
+    return {
+      size: 1.6,
+      h: 4.1,
+      odd: 0.2,
+      slow: 1,
+      look: { trim: 0xb98a42, vein: 0, hone: 0.42, crazed: 1 },
+      rest,
+      walk,
+      moves: {
+        blow: {
+          wind: pose({ px: -0.4, py: 0.44, pz: -0.06, a: -2.3, p: 0.36, lo: -0.42, lh: 1, tw: -0.9, ln: 0.02, sd: -0.12, cr: 0.16, hz: -0.14, hx: -0.06, st: 0.33 }),
+          hit: pose({ px: 0.05, py: 0.12, pz: 0.52, a: 1.45, p: -0.2, lo: -0.4, lh: 1, tw: 0.82, ln: 0.38, sd: 0.12, cr: 0.25, hz: 0.2, hx: 0.06, st: 0.38 }),
+          t: 0.19,
+          hold: 0.62,
+        },
+        slam: {
+          wind: pose({ px: -0.12, py: 0.86, pz: 0.04, a: 0, p: 2.3, lo: -0.4, lh: 1, tw: -0.14, ln: -0.26, cr: 0.0, hz: -0.15, st: 0.26, hd: 0.1 }),
+          hit: pose({ px: -0.05, py: -0.02, pz: 0.52, a: 0, p: -0.38, lo: -0.4, lh: 1, tw: 0.04, ln: 0.72, cr: 0.38, hz: 0.2, st: 0.4 }),
+          t: 0.15,
+          hold: 0.72,
+        },
+        // he plants the pole, leans back until the bell hangs clear, and throws himself forward
+        toll: {
+          wind: pose({ px: -0.4, py: 0.1, pz: 0.46, a: 0, p: 1.56, fx: 0.52, fy: 0.3, fz: 0.1, ln: -0.42, cr: 0.14, hz: 0.06, st: 0.24, hd: -0.3 }),
+          hit: pose({ px: -0.38, py: -0.02, pz: 0.52, a: 0, p: 1.5, fx: 0.42, fy: -0.2, fz: 0.36, ln: 0.56, cr: 0.34, hz: -0.05, st: 0.34, hd: 0.3 }),
+          t: 0.2,
+          hold: 0.95,
+        },
+      },
+      extra(h, t, dt, a) {
+        // flames gutter; the lantern brightens before a blow
+        h.glow.color.setScalar(GLOW * (0.86 + 0.05 * sin(t * 1.6 + h.f.seed) + 0.05 * sin(t * 13) * sin(t * 5.3) + 0.4 * smooth(0.1, 0.8, a)));
+      },
+      last(h, t, dt) {
+        // the bell is chained to him, and gives a little; its clapper hangs true, and is always late
+        const J = h.j,
+          { f, p, s } = h,
+          T1 = h.torso.rotation,
+          toll = h.M.move === 'toll' && h.since < 1.1;
+        spring((f.bell ??= { x: 0, v: 0 }), clamp(-p.ln * 0.22 - s.ln.v * 0.02 + 0.03 * h.go * sin(TAU * 2 * h.ph), -0.2, 0.2), 150, 9, dt);
+        spring((f.roll ??= { x: 0, v: 0 }), clamp(-f.sway.x * 0.3 + 0.04 * h.go * sin(TAU * h.ph) - s.tw.v * 0.012, -0.16, 0.16), 120, 8, dt);
+        J.cape.rotation.set(f.bell.x, 0, f.roll.x);
+        J.cape.updateMatrix();
+        J.shield.position.copy(PIVOT).applyEuler(J.cape.rotation).add(J.cape.position);
+        spring((f.clap ??= { x: 0, v: 0 }), clamp(-T1.x - h.hips.rotation.x, -0.55, 0.35) + (toll ? 0.5 * sin(h.since * 15) * (1 - h.since / 1.1) : 0), 60, 2.6, dt);
+        J.shield.rotation.set(f.clap.x, 0, clamp(-T1.z - f.roll.x * 2 + 0.05 * sin(t * 1.7), -0.3, 0.3));
+      },
+    };
+  })(),
+  seraph: (() => {
+    const rest = pose({ px: -0.46, py: 0.04, pz: 0.26, p: 1.48, fx: 0.44, fy: -0.1, fz: 0.16, cr: 0, hd: 0.1 }),
+      walk = pose({ ln: 0.24, p: 1.3, pz: 0.3, w: 0.2 }, rest);
+    return {
+      size: 1.34,
+      h: 3.5,
+      look: { trim: 0xc99a48, vein: 0, hone: 0.42, crazed: 1 },
+      rest,
+      walk,
+      legs: [0.95, -0.1],
+      floats: (t, a) => 0.36 + 0.06 * sin(t * 1.5) + 0.16 * a,
+      moves: {
+        // the wings are drawn in, and thrown open: glass goes everywhere
+        blow: {
+          wind: pose({ px: -0.3, py: 0.42, pz: 0.2, a: -0.3, p: 1.3, fx: 0.24, fy: 0.42, fz: 0.34, ln: 0.12, w: -1, hd: 0.3 }, rest),
+          hit: pose({ px: -0.56, py: 0.3, pz: 0.16, a: -0.5, p: 1.2, fx: 0.58, fy: 0.3, fz: 0.2, ln: -0.12, w: 1.2, hd: -0.16 }, rest),
+          t: 0.16,
+          hold: 0.6,
+        },
+        // down along the spear
+        charge: {
+          wind: pose({ px: -0.34, py: 0.36, pz: -0.14, a: 0.1, p: -0.08, lo: 0.52, lh: 1, tw: -0.6, ln: -0.06, w: 1.2, hd: 0.05 }),
+          hit: pose({ px: -0.18, py: 0.22, pz: 0.4, a: 0.02, p: -0.06, lo: 0.36, lh: 1, tw: 0.24, ln: 0.62, w: -1.1, hd: -0.1 }),
+          t: 0.12,
+          hold: 0.75,
+        },
+      },
+      extra(h, t, dt, a) {
+        h.glow.color.setScalar(GLOW * (0.72 + 0.07 * sin(t * 1.3 + h.f.seed) + 0.45 * smooth(0.05, 0.8, a) + (h.since < 0.35 ? 0.5 * (1 - h.since / 0.35) : 0)));
+      },
+      last(h, t) {
+        // three pairs, one after another
+        const J = h.j,
+          w = h.p.w,
+          rate = 2.1,
+          amp = 0.1 + 0.05 * h.go,
+          back = h.f.cape.x * 0.4;
+        for (const [n, q] of [
+          ['R', -1],
+          ['L', 1],
+        ])
+          for (const [A2, B2, lag, up, reach] of WINGS6) {
+            const b = sin(t * rate - lag) * amp,
+              c = sin(t * rate - lag - 0.8) * amp;
+            // drawn in they fold towards the front, open they stand back and spread
+            J[A2 + n].rotation.set(-0.06 * w, q * (-0.1 - w * 0.5 * reach + back + b * 0.4), q * (b + w * up - h.s.w.v * 0.004));
+            J[B2 + n].rotation.set(0, q * (-0.32 * w * reach - c * 0.5), q * (c * 1.1 + w * up * 0.6 - h.s.w.v * 0.01));
+          }
+      },
+    };
+  })(),
 };
 export const HOSTS = Object.keys(KINDS);
 export const hostLook = (kind) => KINDS[kind].look;
@@ -259,6 +370,7 @@ const Y = V(),
   TUCK_R = V(-0.35, -0.8, -0.6),
   TUCK_L = V(0.3, -0.6, -1);
 const HANG = { wiR: 'torso', wjR: 'wiR', wiL: 'torso', wjL: 'wiL', cape: 'torso', train: 'cape', gear: 'torso', shield: 'torso', wkR: 'torso', wlR: 'wkR', wkL: 'torso', wlL: 'wkL' };
+for (const n of ['R', 'L']) (HANG['wm' + n] = 'torso'), (HANG['wn' + n] = 'wm' + n);
 for (const n of ['R2', 'L2']) for (const k of ['ua', 'la', 'ha']) HANG[k + n] = 'torso';
 
 class Host extends Limbs {
@@ -461,6 +573,7 @@ class Host extends Limbs {
       J['wi' + n].rotation.set(-0.1 * open, q * (-0.12 - open * 0.55 + f.cape.x * 0.3), q * (flap + open * 0.34 + s.w.v * 0.01));
       J['wj' + n].rotation.set(0, q * -0.25 * open, q * (0.05 * sin(t * 1.5 - 0.9) + open * 0.5 - s.w.v * 0.03 + 0.05 * two));
     }
+    K.last?.(this, t, dt, a, busy);
   }
 }
 export function hostModel(M, mat, glow) {

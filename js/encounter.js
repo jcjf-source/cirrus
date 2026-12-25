@@ -42,8 +42,11 @@ const WAVES = [
   { how: 'beam', weaver: 2, votary: 2 },
   { how: 'rise', swarm: 8, weaver: 1 },
   { how: 'drop', solarius: 1, choir: 2 },
+  { how: 'beam', seraph: 1, votary: 2 },
+  { how: 'beam', seraph: 1, wisp: 4 },
+  { how: 'drop', bellbearer: 1, choir: 2 },
 ];
-const ALONE = ['candle', 'sentinel', 'solarius']; // however many are coming, no more of these
+const ALONE = ['candle', 'sentinel', 'solarius', 'bellbearer']; // however many are coming, no more of these
 const HEAD = { horde: 0.09, swarm: 0.18, wisp: 0.4 }; // how much of a handful each one is
 const ALTAR = 28; // seconds
 
@@ -130,7 +133,7 @@ export const Encounters = (Base) =>
             out.push(e);
           }
       }
-      for (const k of ['votary', 'solarius', 'sentinel', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm']) {
+      for (const k of ['votary', 'solarius', 'sentinel', 'bellbearer', 'seraph', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm']) {
         if (!w[k]) continue;
         const weak = k === 'swarm'; // wisps lead the rest of a swarm in
         let n = Math.max(1, Math.round(w[k] * (weak ? 0.3 : 1) * (ALONE.includes(k) ? 1 : mul) * (weak && !this.quality ? 0.65 : 1)));
@@ -233,11 +236,11 @@ export const Encounters = (Base) =>
           fz = -Math.cos(a),
           x0 = P.x - fx * R,
           z0 = P.z - fz * R,
-          line = ['candle', 'votary', 'votary', 'choir', 'choir', 'hart', 'votary', 'votary', 'sentinel', ...(this.s.tier > 1 ? ['choir', 'choir'] : [])];
+          line = [...(this.s.tier > 1 ? ['bellbearer'] : []), 'candle', 'votary', 'votary', 'choir', 'choir', 'hart', 'votary', 'votary', 'sentinel', ...(this.s.tier > 1 ? ['choir', 'choir'] : [])];
         let row = 0,
           col = 0;
         for (const k of line) {
-          const one = k === 'candle' || k === 'hart' || k === 'sentinel';
+          const one = k === 'candle' || k === 'hart' || k === 'sentinel' || k === 'bellbearer';
           if (one && col) {
             row++;
             col = 0;
