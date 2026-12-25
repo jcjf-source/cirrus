@@ -67,7 +67,7 @@ export const Ai = (Base) =>
       k.shot = Math.min(6, 3 + (t >> 1));
       k.rush = t > 2 ? 2 : 1;
       k.wisp = Math.min(9, 5 + t);
-      for (const e of this.foes) if (!e.dead && (e.st === 'wind' || e.st === 'charge') && e.job) k[e.job]--;
+      for (const e of this.foes) if (!e.dead && !e.horde && (e.st === 'wind' || e.st === 'charge') && e.job) k[e.job]--;
     }
     may(e, job, gap = 0.2) {
       if (this.tok[job] <= 0 || this.time < (this.nextGo || 0) || e.fear > 0) return false;
@@ -82,7 +82,7 @@ export const Ai = (Base) =>
         ring = [],
         packs = (this.packs = new Map());
       for (const e of this.foes) {
-        if (!this.active(e) || e.kind === 'boss' || e.enter || !e.m.root.visible) continue;
+        if (e.horde || !this.active(e) || e.kind === 'boss' || e.enter || !e.m.root.visible) continue;
         let k = packs.get(e.pack);
         if (!k) packs.set(e.pack, (k = { all: [], spears: [], choir: [], x: 0, z: 0 }));
         k.all.push(e);
@@ -249,9 +249,12 @@ export const Ai = (Base) =>
         this.chorus(dt);
       }
       const world = dt;
-      for (const e of [...this.foes]) {
+      const F = this.foes,
+        N = F.length;
+      for (let i = 0; i < N; i++) {
+        const e = F[i];
         dt = world;
-        if (e.dead) continue;
+        if (e.dead || e.horde) continue;
         const vis = e.pd < (this.in.touch ? 26 : 34) || e.kind === 'boss' || e.st === 'march';
         e.m.root.visible = vis;
         if (!vis) continue;
@@ -386,7 +389,7 @@ export const Ai = (Base) =>
         if (e.dead) continue;
         const kv = e.kb > 0 ? Math.hypot(e.vx, e.vz) : 0;
         for (const f of this.foes)
-          if (f !== e && !f.dead && !f.enter) {
+          if (f !== e && !f.dead && !f.enter && !f.horde) {
             const X = e.x - f.x,
               Z = e.z - f.z,
               m = (e.r + f.r) * (e.kind === f.kind ? SPACE[e.kind] || 0.95 : 0.95);
@@ -408,6 +411,8 @@ export const Ai = (Base) =>
             }
           }
         if (e.kb > 0) e.kb -= dt;
+        // a champion thrown into the crowd bowls it over
+        if (kv > 7.5 && this.mob.length) this.shove(e.x, e.z, e.r + 0.9, 8);
         if (kv > 5.5 && !e.dead) this.crash(e, kv);
         else if (e.st === 'charge') this.gore(e);
         else w.clampPos(e, e.r);
@@ -496,8 +501,9 @@ export const Ai = (Base) =>
           return;
         }
       w.clampPos(e, e.r, false);
+      if (this.mob.length) this.shove(x, z, e.r + 0.8, 9);
       for (const f of this.foes)
-        if (f !== e && !f.dead && !f.elite && f.kind !== 'boss' && !f.enter && Math.hypot(f.x - x, f.z - z) < f.r + e.r) {
+        if (f !== e && !f.dead && !f.elite && f.kind !== 'boss' && !f.enter && !f.horde && Math.hypot(f.x - x, f.z - z) < f.r + e.r) {
           const s = Math.sin(e.face) * (f.z - z) - Math.cos(e.face) * (f.x - x) > 0 ? -1 : 1;
           f.vx += Math.cos(e.face) * s * 5;
           f.vz -= Math.sin(e.face) * s * 5;
