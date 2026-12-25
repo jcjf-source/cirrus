@@ -1,4 +1,5 @@
-// What each skill, blow and reward looks like. Ink first, violet flame second, a little gold last.
+// What each skill, blow and reward looks like. Black ink first, crimson turning to violet inside it, a little gold last.
+// Pure red on the ground belongs to the enemy (DANGER in fx.js): what the hero does there stays on the violet side.
 import { T, TAU, rand, clamp, lerp } from './gfx.js';
 import {
   tint,
@@ -21,11 +22,12 @@ import {
   DEATH,
   GLOWDOT,
 } from './fxkit.js';
-const INK = 0x140832,
-  VIOLET = 0x8a4dff,
-  LILAC = 0xc7a2ff,
+export const INK = 0x0b080f,
+  VIOLET = 0x6b2468,
+  LILAC = 0xb0406f;
+const EMBER = 0xff7a3c,
   GOLD = 0xffc861,
-  STONE = [0x120a26, 0x2c2350, 0x5a45a8];
+  STONE = [0x131116, 0x2b272d, 0x5c5259];
 const O = new T.Object3D(),
   A = new T.Vector3(),
   B = new T.Vector3();
@@ -97,7 +99,8 @@ export const Skills = (Base) =>
         this.sweeps.add(SLASH, x + sx * 0.3, 0.35, z + sz * 0.3, f, 1.57, 2.5, 1, 3.5, 0, 0, t * 0.8 + 0.2, -1, INK, 0.95, edge, s),
       );
       this.ring(X, Z, r + 0.5, VIOLET, 0.32, 0.12, 0.2);
-      this.crack(X, Z, r, 1.7, 0.5);
+      this.crack(X, Z, r, 1.7, 0.5, VIOLET);
+      this.strike(X, Z, 0.9);
       for (let i = 0; i < 6; i++) {
         const a = f + (i - 2.5) * 0.42,
           d = r * rand(0.62, 0.85);
@@ -109,7 +112,7 @@ export const Skills = (Base) =>
     // where any heavy thing lands. weight 0..1 decides how much ground comes with it
     boom(x, z, r, weight = 0.4, c = VIOLET) {
       this.ring(x, z, r * 1.1, c, 0.4, 0.12, 0.22);
-      this.crack(x, z, r, 1.6 + weight, weight);
+      this.crack(x, z, r, 1.6 + weight, weight, VIOLET);
       const n = Math.round(r * (1.6 + weight));
       for (let i = 0; i < n; i++) {
         const a = (i / n) * TAU + rand(0.3),
@@ -153,6 +156,28 @@ export const Skills = (Base) =>
       this.burst(x, 0.4, z, 6, [INK, LILAC], 3.5);
     }
 
+    // where the point goes into the stone: an ember, for a moment, with black smoke rolling off it
+    strike(x, z, k = 1) {
+      this.flash(GLOWDOT, x, 0.45, z, 0, 1.5 * k, 1.1 * k, 0.16, 0xd8264f, EMBER, 0.9);
+      this.sparks(x, 0.4, z, 9, [EMBER, 0xffc070, LILAC], 9);
+      for (let i = 0; i < 5; i++) {
+        const a = rand(TAU);
+        this.mote(x + Math.sin(a) * 0.4 * k, 0.35, z + Math.cos(a) * 0.4 * k, {
+          vx: Math.sin(a) * 1.6,
+          vz: Math.cos(a) * 1.6,
+          vy: rand(1.6, 3.2),
+          k: PUFF,
+          c: INK,
+          s: rand(0.7, 1.2) * k,
+          l: rand(0.45, 0.75),
+          al: 0.8,
+          drag: 1.5,
+        });
+      }
+      for (let i = 0; i < 4; i++)
+        this.mote(x + rand(-0.4, 0.4), 0.3, z + rand(-0.4, 0.4), { vy: rand(2.5, 5), k: SPARK, c: EMBER, s: rand(0.18, 0.32), l: rand(0.5, 0.9), drag: 0.8 });
+    }
+
     /* ---------- Earthsplitter ---------- */
     fissure(x, z, f, len) {
       const L = len / 2 + 0.3,
@@ -160,8 +185,9 @@ export const Skills = (Base) =>
         X = x + Math.sin(f) * (L + 0.5),
         Z = z + Math.cos(f) * (L + 0.5),
         grow = len / 30;
-      this.add(null, 2.1, (t) => this.marks.add(RIFT, X, 0.055, Z, f, 1.25, L, t, Math.min(1, (t * 2.1) / grow + 0.05), s, 0x0d0524, 1, VIOLET));
+      this.add(null, 2.1, (t) => this.marks.add(RIFT, X, 0.055, Z, f, 1.25, L, t, Math.min(1, (t * 2.1) / grow + 0.05), s, INK, 1, VIOLET));
       this.ring(x + Math.sin(f), z + Math.cos(f), 1.9, VIOLET, 0.25);
+      this.strike(x + Math.sin(f) * 1.9, z + Math.cos(f) * 1.9, 1);
     }
     // called along the line as the rock comes up. q runs 0 to 1 from the sword to the far end
     fissureStep(x, z, f, q) {
@@ -189,7 +215,7 @@ export const Skills = (Base) =>
           vz: pz * side * 3,
           vy: 1,
           k: PUFF,
-          c: 0xd9cbe6,
+          c: 0xd8cdc4,
           s: rand(0.7, 1.2),
           l: 0.5,
           al: 0.75,
@@ -226,8 +252,8 @@ export const Skills = (Base) =>
         h = w.ang / TAU + 0.5,
         S = this.sweeps,
         k = 0.8 + 0.2 * out3(a);
-      this.marks.add(POOL, x, 0.052, z, -w.ang * 0.5, r * 0.8 * k, r * 0.8 * k, this.now * 3, 0, 0, INK, 0.42 * a, 0x4a26b0);
-      S.add(VORTEX, x, 0, z, 0, 0, TAU, r * 0.62, r * 1.06 * k, 0.12, 0.42, h - 0.12, 1, 0xd8c8ea, 0.6 * a, 0xffffff, 0.3);
+      this.marks.add(POOL, x, 0.052, z, -w.ang * 0.5, r * 0.8 * k, r * 0.8 * k, this.now * 3, 0, 0, INK, 0.42 * a, 0x5c1d6e);
+      S.add(VORTEX, x, 0, z, 0, 0, TAU, r * 0.62, r * 1.06 * k, 0.12, 0.42, h - 0.12, 1, 0xd9cfc9, 0.6 * a, 0xffffff, 0.3);
       S.add(VORTEX, x, 0, z, 0, 0.05, TAU, r * 0.24, r * k, 0.8, 1.05, h, 1, INK, a, w.edge, 0.1);
       if (this.q) S.add(VORTEX, x, 0, z, 0, -0.07, TAU, r * 0.5, r * 0.8 * k, 1.5, 2.15, h - 0.3, 1, INK, 0.8 * a, VIOLET, 0.6);
       if (w.on && Math.random() < dt * 34) {
@@ -240,7 +266,7 @@ export const Skills = (Base) =>
           vz: -s * 7 + c,
           vy: rand(1, 3),
           k: PUFF,
-          c: 0xe9dcf0,
+          c: 0xe4dad2,
           s: rand(0.45, 0.85),
           l: 0.45,
           al: 0.8,
@@ -277,7 +303,7 @@ export const Skills = (Base) =>
           this.now * 4,
           0,
           0,
-          0x05010f,
+          0x040306,
           Math.min(1, k * 7) * Math.min(1, (1 - drop) * 5),
           VIOLET,
           0.67,
@@ -286,6 +312,7 @@ export const Skills = (Base) =>
     }
     leapLand(x, z, r) {
       this.boom(x, z, r, 1);
+      this.strike(x, z, 1.5);
       const s = rand(1);
       this.add(null, 0.42, (t) => {
         const R = r * 1.25 * out3(t);
@@ -394,7 +421,7 @@ export const Skills = (Base) =>
             H * Math.min(1, u * 5) * 1.25,
             u,
             26 - i * 5,
-            i % 2 ? 0x3a1a8a : INK,
+            i % 2 ? 0x4a1430 : INK,
             1,
             i === 1 ? LILAC : GOLD,
             s,
@@ -476,8 +503,8 @@ export const Skills = (Base) =>
             s + i * 0.4,
           );
         });
-      this.shards(x, 0.5, z, 22, [...STONE, 0xb8a4f0], 11);
-      this.dust(x, z, 12, r, 0xc9b6e4);
+      this.shards(x, 0.5, z, 22, [...STONE, 0xa39aa0], 11);
+      this.dust(x, z, 12, r, 0xcfc4c0);
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * TAU,
           d = r * rand(0.5, 0.8);
