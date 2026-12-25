@@ -49,16 +49,7 @@ const { sin, cos, PI } = Math,
 const ease = (t) => t * t * (3 - 2 * t),
   part01 = (v, a, b) => ease(clamp((v - a) / (b - a), 0, 1));
 
-// the outline skips faces, fingers and painted lines
-const contour = (g, n) =>
-  (g.userData.line ??= (() => {
-    const o = new T.BufferGeometry();
-    for (const k in g.attributes) o.setAttribute(k, g.attributes[k]);
-    o.setIndex(new T.BufferAttribute(g.index.array.slice(0, n), 1));
-    o.userData.keep = 1;
-    return o;
-  })());
-function skinned(M, mat, ol) {
+function skinned(M, mat) {
   const bones = RIG[M.kind].map(([, x, y, z, yaw]) => {
     const b = new T.Bone();
     b.rotation.order = 'YXZ';
@@ -74,17 +65,13 @@ function skinned(M, mat, ol) {
     bones[i].position.z -= z;
     bones[p].add(bones[i]);
   });
-  const geo = unpack(folk[M.kind]),
-    m = new T.SkinnedMesh(geo, mat),
-    o = new T.SkinnedMesh(contour(geo, folk[M.kind].line), ol);
+  const m = new T.SkinnedMesh(unpack(folk[M.kind]), mat);
   m.castShadow = true;
-  m.add(bones[0], o);
+  m.add(bones[0]);
   m.updateMatrixWorld(true);
-  const sk = new T.Skeleton(bones),
-    I = new T.Matrix4();
-  m.bind(sk, I);
-  o.bind(sk, I);
-  m.boundingSphere = o.boundingSphere = new T.Sphere(new T.Vector3(0, M.kind === 'votary' ? 1.3 : 0.2, 0), REACH[M.kind]);
+  const sk = new T.Skeleton(bones);
+  m.bind(sk, new T.Matrix4());
+  m.boundingSphere = new T.Sphere(new T.Vector3(0, M.kind === 'votary' ? 1.3 : 0.2, 0), REACH[M.kind]);
   mat.addEventListener('dispose', () => sk.dispose());
   M.body.add(m);
   // where each bone rests, so poses can be written as offsets
@@ -138,7 +125,7 @@ const tongue = (r, h, lean, n = 9) => {
   return g;
 };
 // Made of rigid pieces with no bones, because js/swarm.js draws a crowd of them from each piece's place alone
-function wispModel(M, mat, ol, glow) {
+function wispModel(M, mat, glow) {
   const g = memo('wisp', () => ({
       f: new Geo()
         .add(sph(0.17, 10), [0xffb648, 0xfff2c8], { p: [0, -0.06, 0], s: [1, 1.1, 1] })
@@ -153,7 +140,6 @@ function wispModel(M, mat, ol, glow) {
     piece = (k) => {
       const m = new T.Mesh(unpack(wisp[k]), mat);
       m.castShadow = true;
-      m.add(new T.Mesh(m.geometry, ol));
       body.add(m);
       return m;
     },
@@ -188,7 +174,7 @@ function wispModel(M, mat, ol, glow) {
   };
 }
 
-function choirModel(M, mat, ol, glow) {
+function choirModel(M, mat, glow) {
   const g = memo('choir', () => ({
       l: new Geo()
         .add(new T.TorusGeometry(0.25, 0.011, 4, 24), 0xffb84a, { p: [0, 1.115, -0.02], r: [PI / 2, 0, 0] })
@@ -197,7 +183,7 @@ function choirModel(M, mat, ol, glow) {
         p: [0.02, -0.02, 0.37],
       }),
     })),
-    { bones: B, rest } = skinned(M, mat, ol),
+    { bones: B, rest } = skinned(M, mat),
     body = M.body;
   lamp(B[1], RIG.choir[1].slice(1), g.l, glow);
   const ember = lamp(B[16], RIG.choir[16].slice(1), g.e, glow);
@@ -253,10 +239,10 @@ function choirModel(M, mat, ol, glow) {
   };
 }
 
-function votaryModel(M, mat, ol, glow) {
+function votaryModel(M, mat, glow) {
   // what light there is in there shows at the visor's edge
   const g = memo('votary', () => ({ l: new Geo().add(ico(0.115, 1), [0xff8a24, 0xffcf78], { s: [1, 1.35, 0.8] }) })),
-    { bones: B, rest } = skinned(M, mat, ol),
+    { bones: B, rest } = skinned(M, mat),
     body = M.body,
     light = lamp(B[2], [0, -0.17, -0.05], g.l, glow);
   start(M);

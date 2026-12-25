@@ -350,7 +350,7 @@ export const Tide = (Base) =>
       this.punch(0.7);
       this.shake(0.45);
       this.buzz(20);
-      this.fx.ring(p.x, p.z, 5 + k * 1.5, k > 1 ? 0xffd070 : 0xc7a2ff, 0.6);
+      this.fx.ring(p.x, p.z, 5 + k * 1.5, k > 1 ? 0xffd070 : 0xb0406f, 0.6);
       this.post.wave(p.x, 0.6, p.z, 0.8 + k * 0.15, this.cam);
       this.shove(p.x, p.z, 4.5 + k, 9);
       sfx('finish');
@@ -891,50 +891,42 @@ export const Tide = (Base) =>
       }
       L.length = j;
     }
-    // one pass for those near the middle of the picture, who get an outline, and one for the rest
     drawHorde() {
       const H = this.horde,
         cx = this.look.x,
         cz = this.look.z,
-        rim = [0, 7, 99][this.quality] ?? 7,
         t = this.time;
       H.begin();
-      for (const pass of [0, 1]) {
-        for (const e of this.foes) {
-          if (!e.horde || e.dead || (e.enter && e.et <= 0)) continue;
-          const X = abs(e.x - cx),
-            Z = e.z - cz,
-            far = X > rim || Z < -rim * 1.4 || Z > rim;
-          if (far === !pass || X > 26 || Z < -40 || Z > 16) continue;
-          const wind = e.st === 'wind',
-            k = wind ? 1 - e.w / e.w0 : 0,
-            fly = e.kind === 'fledge',
-            st = e.stun > 0 && !(e.y > 0);
-          H.add(
-            e.kind,
-            e.x,
-            fly && !e.enter
-              ? wind || e.strike > 0
-                ? lerp(FLY + k * 0.7, 0.55, e.strike > 0.3 ? 1 : e.strike * 3)
-                : FLY + sin(t * 2.1 + e.ph) * 0.22 + 0.3 * sin(t * 1.3 + e.pa * 2) + e.y
-              : e.y + e.lift + (fly ? FLY : 0),
-            e.z,
-            e.face,
-            e.size * (e.enter === 'pop' ? min(1, e.et / e.ed + 0.1) : 1),
-            e.go,
-            e.run,
-            wind ? k : e.strike > 0 ? 1 + e.strike : 0,
-            wind && k > 0.12 ? -(0.3 + 0.7 * k) * (0.72 + 0.28 * sin(k * k * 34)) : e.flash,
-            st ? -0.22 : e.y > 0 ? clamp(-e.vy * 0.06, -0.5, 0.5) : 0,
-            st ? sin(t * 30 + e.ph) * 0.1 : 0,
-            e.tint,
-          );
-        }
-        if (!pass) {
-          for (const h of this.husks) H.add(h.kind, h.x, h.y, h.z, h.face, h.size, h.go, 0.6, 0, 0.12, h.rx, h.rz, h.tint);
-          H.lines();
-        }
+      for (const e of this.foes) {
+        if (!e.horde || e.dead || (e.enter && e.et <= 0)) continue;
+        const X = abs(e.x - cx),
+          Z = e.z - cz;
+        if (X > 26 || Z < -40 || Z > 16) continue;
+        const wind = e.st === 'wind',
+          k = wind ? 1 - e.w / e.w0 : 0,
+          fly = e.kind === 'fledge',
+          st = e.stun > 0 && !(e.y > 0);
+        H.add(
+          e.kind,
+          e.x,
+          fly && !e.enter
+            ? wind || e.strike > 0
+              ? lerp(FLY + k * 0.7, 0.55, e.strike > 0.3 ? 1 : e.strike * 3)
+              : FLY + sin(t * 2.1 + e.ph) * 0.22 + 0.3 * sin(t * 1.3 + e.pa * 2) + e.y
+            : e.y + e.lift + (fly ? FLY : 0),
+          e.z,
+          e.face,
+          e.size * (e.enter === 'pop' ? min(1, e.et / e.ed + 0.1) : 1),
+          e.go,
+          e.run,
+          wind ? k : e.strike > 0 ? 1 + e.strike : 0,
+          wind && k > 0.12 ? -(0.3 + 0.7 * k) * (0.72 + 0.28 * sin(k * k * 34)) : e.flash,
+          st ? -0.22 : e.y > 0 ? clamp(-e.vy * 0.06, -0.5, 0.5) : 0,
+          st ? sin(t * 30 + e.ph) * 0.1 : 0,
+          e.tint,
+        );
       }
+      for (const h of this.husks) H.add(h.kind, h.x, h.y, h.z, h.face, h.size, h.go, 0.6, 0, 0.12, h.rx, h.rz, h.tint);
       H.end();
     }
     /* ---------- The Tide ---------- */
@@ -1125,7 +1117,7 @@ export const Tide = (Base) =>
       this.buzz(50);
       this.post.wave(p.x, 0.4, p.z, 1.8, this.cam);
       this.fx.ring(p.x, p.z, 11, 0xffd070, 0.9);
-      this.fx.ring(p.x, p.z, 7, 0xc7a2ff, 0.7);
+      this.fx.ring(p.x, p.z, 7, 0xb0406f, 0.7);
       setMood(1, { tide: 0 });
       sfx('tide_break');
       sfx('big');

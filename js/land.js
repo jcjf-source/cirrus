@@ -1,5 +1,5 @@
 // The body of an island: turf, crazy paving, layered cliffs, roots, vines, crystal. One mesh and one material for all of it.
-import { T, toon, rng, noise, TAU, clamp, lerp } from './gfx.js';
+import { T, pbr, rng, noise, TAU, clamp, lerp } from './gfx.js';
 
 // what a vertex is made of (second value of the attribute k): it picks the painting the fragment shader lays on top
 export const TURF = 0,
@@ -526,7 +526,7 @@ function detailTex() {
 }
 
 export function landMat(pal) {
-  const m = toon({ side: T.DoubleSide }),
+  const m = pbr({ side: T.DoubleSide }),
     u = {
       dt: { value: detailTex() },
       moss: { value: pal.style ? new T.Color(pal.grass[0]).lerp(new T.Color(pal.rock[0]), 0.4) : new T.Color(pal.grass[0]).lerp(new T.Color(pal.grass[1]), 0.45) },
@@ -581,7 +581,7 @@ export function landMat(pal) {
 export const wind = { value: 0 };
 // mown: the tufts are pressed flat, so each axis has a scale of its own and the wind has less to hold
 export function plantMat(push, lit, mown = false) {
-  const m = toon({ side: T.DoubleSide });
+  const m = pbr({ side: T.DoubleSide }, 'soft');
   m.onBeforeCompile = (s) => {
     s.uniforms.w = wind;
     s.uniforms.pu = push;

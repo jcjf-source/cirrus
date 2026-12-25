@@ -1,6 +1,6 @@
 // Hundreds of small creatures for a handful of draw calls. Every one of them is posed, run and flung in the vertex shader
 // from twelve numbers; the pieces they break into are instanced too. How they behave is in tide.js.
-import { T, toon, outlineMat } from './gfx.js';
+import { T, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { shatterGeo } from './foes.js';
 import mesh from './mesh/horde.js';
@@ -60,8 +60,8 @@ void horde(inout vec3 p, inout vec3 n){
   p=p*iB.x+iA.xyz;
 }`;
 
-function mats(kind) {
-  const m = toon();
+function material(kind) {
+  const m = pbr({}, 'figure');
   m.onBeforeCompile = (s) => {
     s.vertexShader =
       'varying vec3 vH;\n' +
@@ -78,20 +78,13 @@ function mats(kind) {
       'varying vec3 vH;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6); outgoingLight+=vec3(.5,.36,.16)*smoothstep(.25,.6,rm);
+        `float rm=1.-saturate(dot(normal,normalize(vViewPosition))); outgoingLight+=vColor.rgb*.3+vec3(.34,.27,.17)*rm*rm*rm;
         outgoingLight=mix(outgoingLight,vColor.rgb*2.2,vH.z);
         outgoingLight=mix(outgoingLight,vec3(1.,.95,1.),vH.x*.5); outgoingLight=mix(outgoingLight,vec3(1.35,.09,.13),vH.y);\n#include <opaque_fragment>`,
       );
   };
   m.customProgramCacheKey = () => 'horde' + kind;
-  const o = outlineMat(0x2a1a10, 0.018);
-  o.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\n' + pose(kind))
-      .replace('#include <begin_vertex>', 'vec3 hn=normal, transformed=position; horde(transformed,hn); transformed+=normalize(hn)*.018;');
-  };
-  o.customProgramCacheKey = () => 'hordeline' + kind;
-  return [m, o];
+  return m;
 }
 
 // the four bone weights boiled down to one: which part, and how much of it
@@ -114,7 +107,7 @@ function parts(kind) {
 }
 
 // one of them standing still, as an ordinary model: for shattering, and for anyone who needs a single one
-export function stillModel(M, mat, ol, glow) {
+export function stillModel(M, mat, glow) {
   const g = parts(M.kind),
     I = g.index.array,
     lit = [],
@@ -127,9 +120,7 @@ export function stillModel(M, mat, ol, glow) {
     const q = new T.BufferGeometry();
     for (const k of ['position', 'normal', 'color']) q.setAttribute(k, g.attributes[k]);
     q.setIndex(ix);
-    const o = new T.Mesh(q, m);
-    if (m === mat) o.add(new T.Mesh(q, ol));
-    M.body.add(o);
+    M.body.add(new T.Mesh(q, m));
   }
   M.h = M.kind === 'pilgrim' ? 1.7 : 1.2;
   M.update = () => {
@@ -155,10 +146,10 @@ export class Horde {
     for (const kind of KINDS) {
       const src = parts(kind),
         buf = new T.InstancedInterleavedBuffer(new Float32Array(MAX * 12), 12).setUsage(T.DynamicDrawUsage),
-        geo = (n) => {
+        geo = () => {
           const g = new T.InstancedBufferGeometry();
           for (const a of ['position', 'normal', 'color', 'aB']) g.setAttribute(a, src.attributes[a]);
-          g.setIndex(n ? new T.BufferAttribute(src.index.array.slice(0, n), 1) : src.index);
+          g.setIndex(src.index);
           for (const [i, a] of ['iA', 'iB', 'iC'].entries()) g.setAttribute(a, new T.InterleavedBufferAttribute(buf, 4, i * 4));
           g.instanceCount = 0;
           return g;
@@ -169,9 +160,8 @@ export class Horde {
           o.matrixAutoUpdate = false;
           scene.add(o);
           return o;
-        },
-        [m, ol] = mats(kind);
-      this.L[kind] = { k: k++, buf, a: buf.array, n: 0, near: 0, body: put(geo(), m), line: put(geo(mesh[kind].line), ol), put, bits: null };
+        };
+      this.L[kind] = { k: k++, buf, a: buf.array, n: 0, body: put(geo(), material(kind)), put, bits: null };
     }
     this.split = []; // breaking apart right now
     this.spare = [];
@@ -203,7 +193,7 @@ export class Horde {
   }
   warm(on) {
     for (const k of KINDS)
-      for (const m of [this.bits(k).body, this.L[k].line, this.L[k].bits]) {
+      for (const m of [this.bits(k).body, this.L[k].bits]) {
         m.visible = on;
         m.geometry.instanceCount = on ? 1 : 0;
       }
@@ -245,7 +235,6 @@ export class Horde {
   begin() {
     for (const k of KINDS) this.L[k].n = 0;
   }
-  // the ones added before lines() get an outline
   add(kind, x, y, z, face, size, ph, run, atk, flash, tx, tz, tint) {
     const L = this.L[kind];
     if (L.n >= MAX) return;
@@ -264,16 +253,11 @@ export class Horde {
     a[o + 10] = tz;
     a[o + 11] = tint;
   }
-  lines() {
-    for (const k of KINDS) this.L[k].near = this.L[k].n;
-  }
   end() {
     for (const k of KINDS) {
       const L = this.L[k];
       L.body.visible = L.n > 0;
-      L.line.visible = L.near > 0;
       L.body.geometry.instanceCount = L.n;
-      L.line.geometry.instanceCount = L.near;
       if (L.n) {
         L.buf.clearUpdateRanges();
         L.buf.addUpdateRange(0, L.n * 12);

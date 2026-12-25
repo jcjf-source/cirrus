@@ -316,7 +316,7 @@ const flat = (o, flip) => {
 };
 const POSE = Object.fromEntries(Object.entries(POSES).map(([k, o]) => [k, [flat(o), flat(o, 1)]]));
 
-// carries the cracks and the embers into the shared toon material
+// carries the cracks and the embers into the shared material
 function crackle(mat) {
   const u = mat.userData.u;
   u.uCrack = { value: 0 };
@@ -422,10 +422,7 @@ const X = new T.Vector3(),
 
 export function bossModel({ M, body, add, lit }) {
   const geo = unpack(boss.body),
-    probe = add(geo),
-    ink = probe.children[0].material,
     u = crackle(M.mat);
-  body.remove(probe);
   const bones = BONES.map(([, up, x, y, z]) => {
     const b = new T.Bone(),
       p = up < 0 ? [0, 0, 0] : BONES[up].slice(2);
@@ -437,9 +434,8 @@ export function bossModel({ M, body, add, lit }) {
   body.updateMatrixWorld(true);
   const skel = new T.Skeleton(bones),
     skin = new T.SkinnedMesh(geo, M.mat),
-    line = new T.SkinnedMesh(geo, ink),
     trim = new T.SkinnedMesh(unpack(boss.trim), M.mat);
-  for (const m of [skin, line, trim]) {
+  for (const m of [skin, trim]) {
     m.frustumCulled = false;
     body.add(m);
     m.bind(skel, skin.matrixWorld);

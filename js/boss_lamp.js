@@ -1,7 +1,7 @@
 // Ignace, the Lamplighter: far too tall, too many joints, a bunch of lanterns where a face should be.
 // The body is one skinned model (tools/boss_lamp.mjs). Its feet, and later its hands, are planted in the world and really step.
 // The fight is about light: what it lights burns you, and what you put out is yours.
-import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, sph, cyl, cone, toon, glowMat, outlineMat } from './gfx.js';
+import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, sph, cyl, cone, pbr, glowMat } from './gfx.js';
 import { unpack } from './mesh.js';
 import { DANGER } from './fx.js';
 import { sfx, setMood, step } from './audio.js';
@@ -171,10 +171,6 @@ const X = V(), Y = V(), Z = V(), A = V(), H = V(), J1 = V(), J2 = V(), D = V(), 
   m4 = new T.Matrix4(), q0 = new T.Quaternion(), q1 = new T.Quaternion(), eu = new T.Euler(), DOWN = V(0, -1, 0); // prettier-ignore
 
 export function lampModel({ M, body, add }) {
-  const geo = unpack(mesh.body),
-    probe = add(geo),
-    ink = probe.children[0].material;
-  body.remove(probe);
   // every bone hangs straight off the body; the arithmetic below says where each one is
   const bones = REST_AT.map((p) => {
     const b = new T.Bone();
@@ -192,8 +188,7 @@ export function lampModel({ M, body, add }) {
       s.bind(skel, s.matrixWorld);
       return s;
     };
-  skin(geo, M.mat).castShadow = true;
-  skin(geo, ink);
+  skin(unpack(mesh.body), M.mat).castShadow = true;
   const fire = skin(unpack(mesh.glow), glass),
     second = skin(unpack(mesh.second), glass);
   second.visible = false;
@@ -587,7 +582,7 @@ export function lampStart(g, B) {
   // every lantern that is not on the body is drawn from these two
   const [shell, fire] = lanternGeos(),
     N = 12;
-  L.pool = [new T.InstancedMesh(shell, toon(), N), new T.InstancedMesh(fire, glowMat(1.6), N)];
+  L.pool = [new T.InstancedMesh(shell, pbr({}, 'metal'), N), new T.InstancedMesh(fire, glowMat(1.6), N)];
   for (const m of L.pool) {
     m.frustumCulled = false;
     m.count = 0;
@@ -1444,19 +1439,30 @@ function echo(g, e, life, dm) {
     steel = new Float32Array(KEEP * 16),
     when = new Float32Array(KEEP).fill(-1),
     copy = new T.Skeleton(sk.bones, sk.boneInverses),
-    mat = new T.MeshBasicMaterial({ color: 0x1a0b3d }),
-    edge = outlineMat(0xff5a70, 0.011),
+    mat = new T.ShaderMaterial({
+      vertexShader: `varying vec3 n,v;
+#include <common>
+#include <skinning_pars_vertex>
+void main(){
+#include <beginnormal_vertex>
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <defaultnormal_vertex>
+#include <begin_vertex>
+#include <skinning_vertex>
+#include <project_vertex>
+ n=transformedNormal; v=-mvPosition.xyz; }`,
+      fragmentShader: `varying vec3 n,v; void main(){ float r=1.-abs(dot(normalize(n),normalize(v))); gl_FragColor=vec4(vec3(.022,.012,.022)+vec3(1.1,.1,.16)*r*r*r,1.); }`,
+    }),
     group = new T.Group(),
     I = new T.Matrix4(),
     sword = new T.Mesh(blade.geometry, mat);
-  for (const m of [mat, edge]) {
-    const s = new T.SkinnedMesh(src.geometry, m);
-    s.bindMode = T.DetachedBindMode;
-    s.bind(copy, I);
-    s.frustumCulled = false;
-    s.renderOrder = 2;
-    group.add(s);
-  }
+  const s = new T.SkinnedMesh(src.geometry, mat);
+  s.bindMode = T.DetachedBindMode;
+  s.bind(copy, I);
+  s.frustumCulled = false;
+  s.renderOrder = 2;
+  group.add(s);
   sword.matrixAutoUpdate = false;
   sword.frustumCulled = false;
   group.add(sword);
@@ -1497,7 +1503,6 @@ function echo(g, e, life, dm) {
       group.removeFromParent();
       copy.dispose();
       mat.dispose();
-      edge.dispose();
       if (e.L.echo === it) e.L.echo = null;
     },
     update(dt) {
@@ -1729,15 +1734,15 @@ export function lampDie(g, e) {
     g.slow = 1;
     g.freeze = 0.1;
     g.fx.shatter('boss:lamp', M.root, 0, 0, 1.7);
-    g.fx.sparks(e.x, 2.5, e.z, 60, [0xffc45a, 0xfff0c0, 0xc7a2ff], 22);
+    g.fx.sparks(e.x, 2.5, e.z, 60, [0xffc45a, 0xfff0c0, 0xb0406f], 22);
     g.fx.crack(e.x, e.z, 6, 9);
     g.post.wave(e.x, 2, e.z, 2.4, g.cam);
     g.post.wash = 0.4;
     g.post.kick = 1;
     g.shake(1.1);
     g.buzz(120);
-    g.fx.beam(e.x, e.z, 3, 0x7a4dff, 1.4, 26);
-    g.fx.ring(e.x, e.z, 14, 0x7a4dff, 1);
+    g.fx.beam(e.x, e.z, 3, 0x6b2468, 1.4, 26);
+    g.fx.ring(e.x, e.z, 14, 0x6b2468, 1);
     g.bossSpoils(e);
   });
 }

@@ -1,6 +1,6 @@
 // What mythics, sets, keystones, affixes, third modifiers and omens do. Combat, ai and loot call in through single lines:
 // dealt, onHit, onSlay, taken, slip, onHurt, cheat, onDodge, onSkill, onFire, onLand, onCaught, onNight.
-import { T, TAU, rand, pick, ico, toon } from './gfx.js';
+import { T, TAU, rand, pick, ico, pbr } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 import { VIOLET, LILAC } from './fxskills.js';
@@ -444,7 +444,7 @@ export const Powers = (Base) =>
         this.fx.decal('circle', x, z, { r: 2, dur: 1 });
         this.after(1, () => {
           this.fx.beam(x, z, 1.4, 0xffb27a, 0.35);
-          this.fx.burst(x, 0.4, z, 10, [0xff3d55, 0xffe0a0], 6);
+          this.fx.burst(x, 0.4, z, 10, [0xf0302e, 0xffe0a0], 6);
           sfx('boom', 0.5, this.pan(x));
           if (Math.hypot(p.x - x, p.z - z) < 2.2) this.hurt(20 * D.scaleDmg(this.s.tier));
         });
@@ -482,7 +482,7 @@ export const Powers = (Base) =>
           c = new Float32Array(g.attributes.position.count * 3);
         for (let k = 0; k < c.length; k += 3) c.set(g.attributes.position.array[k + 1] > 0.05 ? [0.13, 0.06, 0.34] : [0.03, 0.01, 0.09], k);
         g.setAttribute('color', new T.BufferAttribute(c, 3));
-        this.moonM = new T.Mesh(g, toon());
+        this.moonM = new T.Mesh(g, pbr());
         this.moonM.castShadow = true;
         this.scene.add(this.moonM);
       }

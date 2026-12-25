@@ -1,4 +1,4 @@
-// Shared rendering helpers: seeded random, noise, a geometry merger and the toon materials.
+// Shared rendering helpers: seeded random, noise, a geometry merger and the materials.
 import * as T from './three.js';
 export { T };
 
@@ -18,26 +18,35 @@ K.fog_pars_fragment = `#ifdef USE_FOG
   float cloudShade(vec2 p){ float t=fogNear; float n=sin(p.x*.105+t*.16+sin(p.y*.071+t*.07)*1.8)*sin(p.y*.088-t*.09+sin(p.x*.052)*2.1)+.22*sin(p.x*.33+p.y*.21+t*.2); return smoothstep(.12,.52,n); }
 #endif`;
 K.fog_fragment = `#ifdef USE_FOG
-  #ifdef TOON
+  #ifdef STANDARD
     // a sky that is not violet gives half a metre more to its fog, and gets grey shadows from its clouds
-    gl_FragColor.rgb*=mix(vec3(1.),fract(fogFar)>.25?vec3(.56,.59,.64):vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
+    gl_FragColor.rgb*=mix(vec3(1.),fract(fogFar)>.25?vec3(.7,.72,.8):vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
   #endif
-  float ff=max(smoothstep(52.,fogFar,vFogDepth),smoothstep(-3.,-26.,vFP.y)*.72); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);
+  float ff=max(smoothstep(52.,fogFar,vFogDepth),smoothstep(-3.,-26.,vFP.y)*.72); vec3 fc=fogColor;
+  // over the storm: pale gold mist rising round the cliffs, slate blue below it
+  if(fract(fogFar)>.25){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,vec3(.13,.145,.19),smoothstep(-9.,-22.,fy)); ff=max(smoothstep(60.,fogFar,vFogDepth),smoothstep(-1.5,-15.,fy)*.62); }
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
 #endif`;
-// The soft edge of a shadow from five looks at the shadow map instead of seventeen: at this size the eye cannot tell,
-// and on a phone it was a quarter of the work of every frame.
+// Shadows with a wide, soft edge. Four looks at the rim of the blur and one in the middle first: where all five agree, and
+// that is nearly everywhere, there is no edge to soften. Only the edge itself pays for twelve more, turned at every pixel.
 {
-  const b = ') * ( 1.0 / 17.0 );',
-    s = K.shadowmap_pars_fragment,
-    i = s.indexOf('texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy0 )'),
-    from = s.lastIndexOf('shadow = (', i),
-    to = s.indexOf(b, i);
-  const look = (x, y) => `texture2DCompare( shadowMap, shadowCoord.xy + vec2( ${x}, ${y} ) * vec2( dx1, dy1 ), shadowCoord.z )`;
-  if (i > 0 && to > 0)
+  const s = K.shadowmap_pars_fragment,
+    a = s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'),
+    b = s.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )', a);
+  if (a > 0 && b > a)
     K.shadowmap_pars_fragment =
-      s.slice(0, from) +
-      `shadow = ( ${look('0.', '0.')} + ${look('.38', '.92')} + ${look('-.92', '.38')} + ${look('-.38', '-.92')} + ${look('.92', '-.38')} ) * .2;` +
-      s.slice(to + b.length);
+      s.slice(0, a) +
+      `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+      vec2 sr=shadowRadius/shadowMapSize; float z=shadowCoord.z;
+      #define LOOK(o) texture2DCompare(shadowMap,shadowCoord.xy+(o)*sr,z)
+      shadow=LOOK(vec2(0.))+LOOK(vec2(.38,.92))+LOOK(vec2(-.92,.38))+LOOK(vec2(-.38,-.92))+LOOK(vec2(.92,-.38));
+      if(shadow>.5&&shadow<4.5){
+        float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
+        for(int i=0;i<12;i++){ float f=float(i)+.5, q=f*2.39996+g; shadow+=LOOK(vec2(cos(q),sin(q))*sqrt(f/12.)); }
+        shadow/=17.;
+      } else shadow*=.2;
+    ` +
+      s.slice(b);
 }
 export const GLOW = 2.1; // how far past white the lamps, halos and sword edges burn
 export const TAU = Math.PI * 2;
@@ -151,48 +160,240 @@ export const cone = (r, h, n = 8) => new T.ConeGeometry(r, h, n);
 export const box = (x, y, z) => new T.BoxGeometry(x, y, z);
 export const tor = (r, t, n = 24, a = TAU) => new T.TorusGeometry(r, t, 6, n, a);
 
-// The toon ramp: cool shade, a warm blush where the light turns away, then two soft steps up to full sun.
-const RAMP = [
-    [0, 0.38, 0.4, 0.52],
-    [0.4, 0.4, 0.42, 0.55],
-    [0.47, 0.72, 0.58, 0.62],
-    [0.6, 0.78, 0.68, 0.7],
-    [0.68, 0.95, 0.92, 0.9],
-    [0.82, 0.97, 0.95, 0.93],
-    [0.9, 1, 1, 1],
-    [1.01, 1, 1, 1],
-  ],
-  ramp = new T.DataTexture(new Uint8Array(64 * 4), 64, 1);
-ramp.minFilter = ramp.magFilter = T.LinearFilter;
-// Every material shares the one ramp, so a sky that wants shadows of another colour repaints it when it comes up.
-export function setRamp(st) {
-  st ||= RAMP;
-  if (ramp.userData.st === st) return;
-  ramp.userData.st = st;
-  const d = ramp.image.data;
-  for (let i = 0; i < 64; i++) {
-    const u = i / 63,
-      k = st.findIndex((q) => q[0] > u),
-      a = st[k - 1],
-      b = st[k];
-    for (let c = 0; c < 4; c++) d[i * 4 + c] = c < 3 ? 255 * lerp(a[c + 1], b[c + 1], (u - a[0]) / (b[0] - a[0])) : 255;
+// Every lit surface is one physically based material, seen by a painter: grain, pits and patina laid over it in the shape's
+// own space, a bump and a roughness from the same picture, metal where the colour says metal, and one sky for it all to
+// mirror. Light turns away in a single long slope, without steps.
+const SHADE = new T.Color(0.34, 0.36, 0.47); // what is left of a light on the side that faces away from it
+export const setShade = (c = [0.34, 0.36, 0.47]) => SHADE.setRGB(...c);
+// red, green: slope. blue: how clean, dark in the pits. alpha: patina, in large soft clouds
+function grain() {
+  const S = 512,
+    R = rng(77),
+    pic = (base) => {
+      const c = document.createElement('canvas');
+      c.width = c.height = S;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.fillStyle = base;
+      x.fillRect(0, 0, S, S);
+      // whatever crosses an edge comes back in on the other side
+      const tile = (X, Y, r, f) => {
+        for (const a of [-S, 0, S])
+          for (const b of [-S, 0, S]) {
+            if (X + a < -r || X + a > S + r || Y + b < -r || Y + b > S + r) continue;
+            x.save();
+            x.translate(X + a, Y + b);
+            f(x);
+            x.restore();
+          }
+      };
+      return [x, tile];
+    },
+    blob = (q, r, c, a) => {
+      const g = q.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, `rgba(${c},${a})`);
+      g.addColorStop(1, `rgba(${c},0)`);
+      q.fillStyle = g;
+      q.fillRect(-r, -r, r * 2, r * 2);
+    };
+  const [x, on] = pic('#8c8c8c');
+  for (let i = 0; i < 70; i++) {
+    const r = R(40, 110),
+      c = i % 2 ? '255,255,255' : '0,0,0',
+      a = R(0.05, 0.16);
+    on(R(S), R(S), r, (q) => blob(q, r, c, a));
   }
-  ramp.needsUpdate = true;
+  // dabs of a stiff brush, each a few bristles wide, following one another round the picture
+  for (let i = 0; i < 1500; i++) {
+    const X = R(S),
+      Y = R(S),
+      l = R(10, 46),
+      d = 0.7 + 0.9 * Math.sin((X / S) * TAU + 1) * Math.cos((Y / S) * TAU) + R(-0.4, 0.4),
+      hair = Array.from({ length: 2 + (R(4) | 0) }, () => [R(-5, 5), R(0.8, 2.6), R() < 0.5 ? 255 : 0, R(0.05, 0.2)]);
+    on(X, Y, l, (q) => {
+      q.rotate(d);
+      q.lineCap = 'round';
+      for (const [o, w, v, a] of hair) {
+        q.strokeStyle = `rgba(${v},${v},${v},${a})`;
+        q.lineWidth = w;
+        q.beginPath();
+        q.moveTo(-l / 2, o);
+        q.quadraticCurveTo(0, o + l * 0.08, l / 2, o);
+        q.stroke();
+      }
+    });
+  }
+  // pits the weather has eaten, and a few old chips
+  for (let i = 0; i < 230; i++) {
+    const r = i % 9 ? R(1.6, 4.5) : R(6, 13),
+      f = R(0.5, 1),
+      a = R(TAU);
+    on(R(S), R(S), r, (q) => {
+      q.rotate(a);
+      q.scale(1, f);
+      blob(q, r, '0,0,0', 0.75);
+    });
+  }
+  const [y, by] = pic('#808080');
+  for (let i = 0; i < 150; i++) {
+    const r = R(22, 90),
+      c = i % 2 ? '255,255,255' : '0,0,0',
+      a = R(0.12, 0.42);
+    by(R(S), R(S), r, (q) => blob(q, r, c, a));
+  }
+  const h = x.getImageData(0, 0, S, S).data,
+    p = y.getImageData(0, 0, S, S).data,
+    out = new Uint8Array(S * S * 4),
+    H = (i, j) => h[(((j + S) % S) * S + ((i + S) % S)) * 4];
+  for (let j = 0, o = 0; j < S; j++)
+    for (let i = 0; i < S; i++, o += 4) {
+      out[o] = clamp(128 + (H(i + 1, j) - H(i - 1, j)) * 1.5, 0, 255);
+      out[o + 1] = clamp(128 + (H(i, j + 1) - H(i, j - 1)) * 1.5, 0, 255);
+      out[o + 2] = clamp((H(i, j) - 40) * 2.2, 0, 255);
+      out[o + 3] = p[o];
+    }
+  const t = new T.DataTexture(out, S, S);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.magFilter = T.LinearFilter;
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
 }
-setRamp();
-K.gradientmap_pars_fragment = K.gradientmap_pars_fragment.replace('vec3( texture2D( gradientMap, coord ).r )', 'texture2D( gradientMap, coord ).rgb');
+{
+  // three.js copies these for every material it compiles; handing back the same object keeps them shared
+  const tex = grain();
+  tex.clone = () => tex;
+  SHADE.clone = () => SHADE;
+  Object.assign(T.ShaderLib.physical.uniforms, { uGrain: { value: tex }, uShade: { value: SHADE } });
+}
+const pars = '\n#ifdef STANDARD\n varying vec3 vGp; varying vec3 vGn;\n#endif\n';
+K.displacementmap_pars_vertex += pars;
+K.displacementmap_vertex += `
+#ifdef STANDARD
+  vGp=position; vGn=normal;
+  #ifdef USE_INSTANCING
+    vGp=position*length(instanceMatrix[1].xyz)+instanceMatrix[3].xyz*1.7;
+  #endif
+#endif`;
+// GRAIN: how many times the picture repeats in a metre. METAL: 1 goes by strong gold and near-black steel, 2 finds the
+// thinner gold laid in a floor.
+K.roughnessmap_pars_fragment += pars + 'uniform sampler2D uGrain; vec2 gH=vec2(0.); vec4 gA=vec4(.5,.5,1.,.5); float gP=.5;\n';
+K.roughnessmap_fragment += `
+#if defined( STANDARD ) && defined( GRAIN )
+  { vec3 a=abs(vGn), dx=dFdx(vGp), dy=dFdy(vGp); vec2 q,x,y;
+    // from whichever side the surface faces most
+    if(a.y>max(a.x,a.z)){ q=vGp.xz; x=dx.xz; y=dy.xz; } else if(a.x>a.z){ q=vGp.zy; x=dx.zy; y=dy.zy; } else { q=vGp.xy; x=dx.xy; y=dy.xy; }
+    gA=textureGrad(uGrain,q*GRAIN,x*GRAIN,y*GRAIN); vec4 b=textureGrad(uGrain,q.yx*GRAIN*.23+.37,x.yx*GRAIN*.23,y.yx*GRAIN*.23); gP=b.a;
+    vec2 s=(gA.rg*2.-1.)*BUMP, w=(b.gr*2.-1.)*BUMP*.8; gH=vec2(dot(s+w,x),dot(s+w,y));
+    float pit=1.-gA.b; roughnessFactor=mix(.65,.92,clamp(gP*.8+pit*.6-.1,0.,1.))*roughness;
+    diffuseColor.rgb*=mix(vec3(.9,.905,.93),vec3(1.1,1.085,1.05),smoothstep(.25,.75,gP))*(1.04-.3*pit);
+    // how the surface bends: soot gathers where it folds in, and what stands out is rubbed pale
+    vec3 px=dFdx(vViewPosition), py=dFdy(vViewPosition); float cv=-dot(dFdx(vNormal),px)/max(dot(px,px),1e-7)-dot(dFdy(vNormal),py)/max(dot(py,py),1e-7);
+    diffuseColor.rgb*=1.-.42*smoothstep(1.,14.,-cv)+.16*smoothstep(5.,22.,cv); }
+#endif`;
+K.metalnessmap_fragment += `
+#if defined( STANDARD ) && defined( METAL )
+  { vec3 gc=diffuseColor.rgb; float l=dot(gc,vec3(.3,.59,.11)), s=(gc.r-gc.b)/max(gc.r,.001);
+    #if METAL == 2
+      float gold=smoothstep(.03,.12,l)*smoothstep(.55,.74,s), steel=0.;
+    #else
+      float gold=smoothstep(.05,.16,l)*smoothstep(.5,.72,s)*smoothstep(.36,.46,gc.g/max(gc.r,.001))*step(gc.g,gc.r), steel=smoothstep(.05,.015,l);
+    #endif
+    metalnessFactor=max(gold*.8,steel*.6); roughnessFactor=mix(roughnessFactor,.36+.2*gP+.25*(1.-gA.b),max(gold,steel));
+    // gold leaf: worn thin and brown in the hollows
+    diffuseColor.rgb=mix(gc+steel*.05,mix(gc*1.85,vec3(2.5,1.6,.55)*l,.25)*(.74+.4*gA.b),gold); gH*=1.-.65*gold; }
+#endif`;
+K.normal_fragment_maps += `
+#if defined( STANDARD ) && defined( GRAIN )
+  { vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float d=dot(sx,r1);
+    normal=normalize(abs(d)*normal-sign(d)*(gH.x*r1+gH.y*r2)+normal*1e-9); }
+#endif`;
+// the sky is mirrored, but the hemisphere light already fills the shade, so nothing is lit by the sky twice
+K.lights_fragment_maps = K.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '');
+K.lights_physical_pars_fragment =
+  'uniform vec3 uShade;\n' +
+  K.lights_physical_pars_fragment.replace(
+    'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}',
+    `reflectedLight.directDiffuse += directLight.color*mix(uShade,vec3(1.),smoothstep(-.3,.86,dot(geometryNormal,directLight.direction)))*BRDF_Lambert(material.diffuseColor);\n}`,
+  );
 
-export const toon = (o = {}) => new T.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, ...o });
-
-// Gilding and glaze. There is only the vertex colour to go by: what is bright, yellow and strong in hue is gold, what is
-// bright and pale is porcelain, what is nearly black is steel. Gold gets a dark and a bright side like a painted highlight.
-export const GLEAM = `
-  { vec3 gc=diffuseColor.rgb; float gl=dot(gc,vec3(.3,.59,.11)), gs=(gc.r-gc.b)/max(gc.r,.001),
-      gold=smoothstep(.07,.2,gl)*smoothstep(.5,.72,gs)*smoothstep(.36,.46,gc.g/max(gc.r,.001))*step(gc.g,gc.r),
-      glaze=smoothstep(.5,.8,gl)*smoothstep(.4,.2,gs), steel=smoothstep(.05,.015,gl),
-      gk=normal.y*.62+normal.x*-.3+normal.z*.12, gh=max(0.,dot(normal,vec3(-.36,.74,.57)));
-    outgoingLight=mix(outgoingLight,outgoingLight*(.5+.85*smoothstep(-.1,.55,gk)),gold);
-    outgoingLight+=vec3(1.,.86,.56)*pow(gh,14.)*.75*gold+vec3(1.,.97,.9)*(pow(gh,42.)*.42*glaze+pow(gh,9.)*.07*steel); }`;
+// kind: 'stone' for what is built, 'metal' for what may be gilded, 'inlay' for gold in a floor, 'figure' for what lives
+// (finer grain), 'soft' for leaves, grass and cloth, which have none
+const KIND = {
+  stone: { GRAIN: '.4', BUMP: '.36' },
+  metal: { GRAIN: '.4', BUMP: '.36', METAL: 1 },
+  inlay: { GRAIN: '.4', BUMP: '.4', METAL: 2 },
+  figure: { GRAIN: '1.1', BUMP: '.32', METAL: 1 },
+  soft: {},
+};
+export const pbr = (o = {}, kind = 'stone') => {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, ...o });
+  Object.assign(m.defines, KIND[kind]);
+  return m;
+};
+// a normal map read off a painting: what is dark lies deep, what is bright stands proud
+export function relief(pic, k = 1, w = pic.width / 2, h = pic.height / 2) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(pic, 0, 0, w, h);
+  const s = x.getImageData(0, 0, w, h).data,
+    L = new Float32Array(w * h),
+    out = new Uint8Array(w * h * 4);
+  for (let i = 0, o = 0; i < L.length; i++, o += 4) L[i] = ((s[o] * 0.35 + s[o + 1] * 0.5 + s[o + 2] * 0.15) * s[o + 3]) / 255;
+  for (let j = 0, i = 0; j < h; j++) {
+    const up = ((j + h - 1) % h) * w,
+      dn = ((j + 1) % h) * w;
+    for (let q = 0; q < w; q++, i++) {
+      const l = q ? q - 1 : w - 1,
+        r = q < w - 1 ? q + 1 : 0,
+        m = j * w,
+        // over three rows and three columns, or thin slanting lines come out as steps
+        a = ((2 * (L[m + l] - L[m + r]) + L[up + l] - L[up + r] + L[dn + l] - L[dn + r]) * k) / 240,
+        b = ((2 * (L[dn + q] - L[up + q]) + L[dn + l] - L[up + l] + L[dn + r] - L[up + r]) * k) / 240,
+        n = 127 / Math.sqrt(a * a + b * b + 1);
+      out[i * 4] = 128 + a * n;
+      out[i * 4 + 1] = 128 + b * n;
+      out[i * 4 + 2] = 128 + n;
+      out[i * 4 + 3] = 255;
+    }
+  }
+  const t = new T.CanvasTexture(new ImageData(new Uint8ClampedArray(out.buffer), w, h));
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+// The sky as metal sees it: a wide warm light on one side, a pale band low down, dark cloud above and stone below.
+let pmrem, dome;
+export function mirror(r, { top = 0x262b3a, low = 0xe2c184, ground = 0x6b5a4c, sun = 0xfff6e6, dir = [-22, 19, 13] } = {}) {
+  pmrem ??= new T.PMREMGenerator(r);
+  if (!dome) {
+    dome = new T.Scene();
+    dome.add(
+      new T.Mesh(
+        new T.SphereGeometry(10, 32, 24),
+        new T.ShaderMaterial({
+          side: T.BackSide,
+          depthWrite: false,
+          uniforms: { top: { value: new T.Color() }, low: { value: new T.Color() }, gr: { value: new T.Color() }, sun: { value: new T.Color() }, d: { value: new T.Vector3() } },
+          vertexShader: 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+          fragmentShader: `varying vec3 v; uniform vec3 top,low,gr,sun,d; void main(){ vec3 n=normalize(v); float s=max(0.,dot(n,d));
+            vec3 c=mix(low*.95,top*1.5+.06,smoothstep(.04,.62,n.y)); c=mix(gr*.32,c,smoothstep(-.22,.1,n.y)); c*=.62+.5*smoothstep(-.9,.9,dot(n,d));
+            c+=sun*(1.5*pow(s,5.)+5.*pow(s,48.)); gl_FragColor=vec4(c,1.); }`,
+        }),
+      ),
+    );
+  }
+  const u = dome.children[0].material.uniforms;
+  u.top.value.set(top);
+  u.low.value.set(low);
+  u.gr.value.set(ground);
+  u.sun.value.set(sun);
+  u.d.value.set(...dir).normalize();
+  return pmrem.fromScene(dome, 0.02);
+}
 // Real armour, for the hero alone. `mark` says where: x y a place in the engravings, z how much of it is metal (half: mail).
 const PLATE = {
     vs: 'attribute vec3 mark; varying vec3 vMark; varying vec3 vBind;\n',
@@ -203,16 +404,15 @@ const PLATE = {
       diffuseColor.rgb*=1.-.8*cut.g; diffuseColor.rgb=mix(diffuseColor.rgb,uTrim,smoothstep(.3,.7,cut.r));
       { vec2 q=vec2(vBind.x+vBind.z,vBind.y)*150.; float f=smoothstep(1.4,.35,max(fwidth(q.x),fwidth(q.y)));
         diffuseColor.rgb*=mix(1.,.55+.9*smoothstep(-.2,.7,sin(q.x+3.14159*step(0.,sin(q.y*.5)))*sin(q.y)),mail*f); }`,
-    // a painted sky for it to mirror: bright above, a hard dark horizon, warm ground
-    shine: `{ vec3 w=normalize((vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz); float h=w.y+.1*w.x;
-        vec3 env=mix(vec3(.62,.5,.4),vec3(.3,.29,.34),smoothstep(-.7,-.05,h)); env=mix(env,vec3(1.5,1.46,1.42),smoothstep(.12,.5,h));
-        float on=plate*.8+mail*.35; outgoingLight=mix(outgoingLight,outgoingLight*(.35+env),on);
-        outgoingLight+=vec3(1.,.95,.86)*pow(max(0.,dot(w,normalize(vec3(-.45,.8,.4)))),26.)*.34*on*(.35+diffuseColor.r); outgoingLight+=uVein*cut.b; }`,
+    // soot-blackened iron, hammered: the bronze is smoother than the plate, the mail rougher
+    metal: `#include <metalnessmap_fragment>
+      { float br=smoothstep(.3,.7,cut.r)*plate; metalnessFactor=max(metalnessFactor*(1.-plate),plate*.88+mail*.6);
+        roughnessFactor=mix(roughnessFactor,mix(.46,.34,br)+.22*gP+.2*(1.-gA.b),max(plate,mail*.8));
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*1.5+vec3(.085,.082,.084),diffuseColor.rgb*1.35,br),plate+mail*.6); gH*=1.-.7*plate; }`,
   };
-// Toon with a rim light and a hit-flash uniform, for anything that fights. armour: { cut, trim, vein } turns on the plate above.
+// With a faint sheen at grazing angles and a hit-flash uniform, for anything that fights. armour: { cut, trim, vein } turns on the plate above.
 export function charMat(rim = 0xffffff, strength = 0.5, armour = null) {
-  const m = toon();
-  m.side = T.DoubleSide;
+  const m = pbr({ side: T.DoubleSide }, 'figure');
   const u = (m.userData.u = {
     uFlash: { value: 0 },
     uFlashC: { value: new T.Color(0xffffff) },
@@ -223,14 +423,14 @@ export function charMat(rim = 0xffffff, strength = 0.5, armour = null) {
     Object.assign(s.uniforms, u);
     if (armour) {
       s.vertexShader = PLATE.vs + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMark=mark; vBind=position;');
-      s.fragmentShader = PLATE.fs + s.fragmentShader.replace('#include <color_fragment>', PLATE.paint);
+      s.fragmentShader = PLATE.fs + s.fragmentShader.replace('#include <color_fragment>', PLATE.paint).replace('#include <metalnessmap_fragment>', PLATE.metal);
     }
     s.fragmentShader =
       'uniform float uFlash; uniform vec3 uFlashC; uniform vec3 uRim;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `${armour ? PLATE.shine : GLEAM}
-       float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6); outgoingLight+=uRim*smoothstep(.25,.6,rm);
+        `${armour ? 'outgoingLight+=uVein*cut.b;' : '{ vec3 pc=diffuseColor.rgb; float pl=dot(pc,vec3(.3,.59,.11)); outgoingLight+=pc*.16*smoothstep(.35,.7,pl)*smoothstep(.45,.2,(pc.r-pc.b)/max(pc.r,.001)); } // porcelain lets a little light through'}
+       { float rm=1.-saturate(dot(normal,normalize(vViewPosition))); outgoingLight+=uRim*rm*rm*rm*(.5+.5*smoothstep(-.35,.45,normal.y)); }
        outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`,
       );
   };
@@ -242,18 +442,6 @@ export const glowMat = (k = GLOW) => {
   m.color.setScalar(k);
   return m;
 };
-// thin: only where the shape turns away from you, so that nothing shows through its gaps (skinned shapes only)
-export function outlineMat(color, w = 0.025, thin = false) {
-  const m = new T.MeshBasicMaterial({ color, side: T.BackSide });
-  m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position+normalize(normal)*${w.toFixed(4)};`);
-    if (!thin) return;
-    s.vertexShader = 'varying float vTurn;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvTurn=dot(normalize(transformedNormal),normalize(mvPosition.xyz));');
-    s.fragmentShader = 'varying float vTurn;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(vTurn>.62) discard;');
-  };
-  m.customProgramCacheKey = () => 'ol' + w + thin;
-  return m;
-}
 // Three.js draws every shadow with one material and looks its program up again whenever a plain mesh follows an instanced
 // or a skinned one. A material for each sort keeps that, and the garbage it makes, out of the frame.
 {
@@ -275,10 +463,9 @@ export function outlineMat(color, w = 0.025, thin = false) {
       },
     });
 }
-export function part(geo, mat, ol) {
+export function part(geo, mat) {
   const m = new T.Mesh(geo, mat);
   m.castShadow = true;
-  if (ol) m.add(new T.Mesh(geo, ol));
   return m;
 }
 export function disposeTree(o) {
