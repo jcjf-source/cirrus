@@ -335,6 +335,7 @@ class Ground {
     const m = new T.Mesh(L.build(), this.ground);
     m.position.set(p.x, 0, p.z);
     m.receiveShadow = true;
+    m.renderOrder = 3; // after all that stands on it, so ground nobody can see is never painted
     this.g.add(m);
     yield;
     if (marble) this.floor(p, R);
@@ -533,7 +534,9 @@ class Ground {
         L.ind.push(b + i / 3);
       }
     }
-    this.g.add(new T.Mesh(L.build(), this.ground));
+    const m = new T.Mesh(L.build(), this.ground);
+    m.renderOrder = 3;
+    this.g.add(m);
   }
   update(t, dt, cam) {
     this.time.value = wind.value = t;

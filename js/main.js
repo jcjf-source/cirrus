@@ -53,16 +53,15 @@ try {
   location.reload();
   throw e;
 }
+await game.prime(true);
+document.body.classList.add('up');
 game.hero.face = 0.9;
 {
   const s = game.world.shipAt;
   game.hero.root.position.set(s[0] - 5.4, 0.1, s[2] + 2.6);
 }
 // the title comes up as soon as it can be drawn; the button follows once every creature is ready too
-game.onStage = () => {
-  document.body.classList.add('up');
-  requestAnimationFrame(frame);
-};
+requestAnimationFrame(frame);
 await game.warm();
 ready = true;
 const saved = game.s.kills > 0;

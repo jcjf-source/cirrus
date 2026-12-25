@@ -21,9 +21,6 @@ import * as D from './data.js';
 
 const SAVE = 'cirrus.save.v1',
   O = new T.Object3D();
-// lets the browser draw, and take a tap, in the middle of long work
-const breath = () => new Promise((r) => setTimeout(r)),
-  hurry = (f, ms) => Promise.race([f, new Promise((r) => setTimeout(r, ms))]);
 const fresh = () => ({
   v: 1,
   lvl: 1,
@@ -53,6 +50,10 @@ const fresh = () => ({
   done: [],
   best: 0,
 });
+
+// lets the browser draw, and take a tap, in the middle of long work
+const breath = () => new Promise((r) => setTimeout(r)),
+  hurry = (f, ms) => Promise.race([f, new Promise((r) => setTimeout(r, ms))]);
 
 class Core {
   constructor(canvas, input) {
@@ -349,8 +350,6 @@ class Core {
   // Compile every effect and creature up front, so the first fight does not stutter. The models are kept, unseen:
   // a program is thrown away with the last material that uses it.
   async warm() {
-    await this.prime(true); // first what the title shows
-    this.onStage?.();
     const f = this.fx,
       g = new T.PlaneGeometry(),
       k = (this.keepWarm = []);
@@ -376,6 +375,8 @@ class Core {
     f.items = f.items.filter((q) => q !== sh);
     sh.mesh.removeFromParent();
     k.push(...plain, many, sh.mesh);
+    this.horde?.warm(true); // cuts the pieces of the horde
+    this.horde?.warm(false);
     await this.prime(true);
   }
   // Draws the whole island and everyone on it once, very small, so that no program is compiled and no buffer sent
@@ -913,7 +914,7 @@ class Core {
   // our own work. First the resolution goes down, then the effects, and only then the crowd (thin: 0, 1 or 2).
   // Going back up is a bet: it waits for a calm moment, and each bet lost doubles the wait before the next.
   tune(ms, busy = 0) {
-    const Q = (this.pace ??= { n: 0, slow: 0, busy: 0, good: 0, wait: 15, since: 1e9 });
+    const Q = (this.pace ??= { n: 0, slow: 0, busy: 0, good: 0, wait: 25, since: 1e9 });
     Q.n++;
     Q.slow += Math.min(100, ms);
     Q.busy += Math.min(100, busy);
@@ -937,6 +938,7 @@ class Core {
       Q.bad = 0;
       Q.was ??= { avg, pr: this.pr, quality: this.quality };
       if (Q.up) Q.wait = Math.min(600, Q.wait * 2);
+      if (Q.up === 'effects') Q.plain = true; // the glow going on and off would be seen: one try is enough
       Q.up = false;
       const pixels = ours < avg * 0.75; // with the processor the slow one, fewer pixels would not help
       if (pixels && this.pr > lo) this.pr = Math.max(lo, this.pr * (avg > 28 ? 0.82 : 0.9));
@@ -971,12 +973,13 @@ class Core {
         return;
       }
       // effects go no higher than where this device began
-      if (this.quality < (this.in.touch ? 1 : 2) && this.pr >= lo) {
+      const richer = !Q.plain && this.quality < (this.in.touch ? 1 : 2) && this.pr >= lo;
+      if (richer) {
         this.quality++;
         this.shadowSize([1024, 1536, 1536][this.quality]);
       } else if (this.pr < top - 0.01) this.pr = Math.min(top, this.pr * 1.12);
       else return;
-      Q.up = true;
+      Q.up = richer ? 'effects' : 'pixels';
     }
     Q.since = 0;
     this.resize();

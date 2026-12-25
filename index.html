@@ -8,8 +8,63 @@
       content="A playable 3D action RPG prototype in a bright sky-fantasy world of floating islands, blossom trees and airships. You play a gladiator of the dark with a giant two-handed sword, fighting porcelain creatures of light, collecting randomised loot, choosing skill modifiers and charting a talent constellation. Isometric hack and slash in the vein of Path of Exile, Lost Ark or Diablo, for phone touch or mouse and keyboard."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" />
     <link rel="stylesheet" href="style.css" />
+    <!-- the letters may come late: neither the page nor the game waits for them -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" media="print" onload="this.media='all'" />
+    <!-- modules: tools/preload.mjs -->
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" />
+    <link rel="modulepreload" href="js/game.js" />
+    <link rel="modulepreload" href="js/gfx.js" />
+    <link rel="modulepreload" href="js/three.js" />
+    <link rel="modulepreload" href="js/world.js" />
+    <link rel="modulepreload" href="js/data.js" />
+    <link rel="modulepreload" href="js/items.js" />
+    <link rel="modulepreload" href="js/stars.js" />
+    <link rel="modulepreload" href="js/realms.js" />
+    <link rel="modulepreload" href="js/land.js" />
+    <link rel="modulepreload" href="js/sky.js" />
+    <link rel="modulepreload" href="js/mesh.js" />
+    <link rel="modulepreload" href="js/mesh/cloud.js" />
+    <link rel="modulepreload" href="js/scenery.js" />
+    <link rel="modulepreload" href="js/props.js" />
+    <link rel="modulepreload" href="js/mesh/places.js" />
+    <link rel="modulepreload" href="js/mesh/placetrees.js" />
+    <link rel="modulepreload" href="js/airship.js" />
+    <link rel="modulepreload" href="js/hero.js" />
+    <link rel="modulepreload" href="js/sword.js" />
+    <link rel="modulepreload" href="js/mesh/sword.js" />
+    <link rel="modulepreload" href="js/herorig.js" />
+    <link rel="modulepreload" href="js/mesh/hero.js" />
+    <link rel="modulepreload" href="js/foes.js" />
+    <link rel="modulepreload" href="js/foeparts.js" />
+    <link rel="modulepreload" href="js/mesh/folkrig.js" />
+    <link rel="modulepreload" href="js/mesh/folk.js" />
+    <link rel="modulepreload" href="js/bosses.js" />
+    <link rel="modulepreload" href="js/bossmodel.js" />
+    <link rel="modulepreload" href="js/mesh/boss.js" />
+    <link rel="modulepreload" href="js/beasts.js" />
+    <link rel="modulepreload" href="js/mesh/beasts.js" />
+    <link rel="modulepreload" href="js/fx.js" />
+    <link rel="modulepreload" href="js/fxkit.js" />
+    <link rel="modulepreload" href="js/fxskills.js" />
+    <link rel="modulepreload" href="js/audio.js" />
+    <link rel="modulepreload" href="js/synth.js" />
+    <link rel="modulepreload" href="js/bake.js" />
+    <link rel="modulepreload" href="js/score.js" />
+    <link rel="modulepreload" href="js/post.js" />
+    <link rel="modulepreload" href="js/combat.js" />
+    <link rel="modulepreload" href="js/loot.js" />
+    <link rel="modulepreload" href="js/ai.js" />
+    <link rel="modulepreload" href="js/bossfight.js" />
+    <link rel="modulepreload" href="js/encounter.js" />
+    <link rel="modulepreload" href="js/swarm.js" />
+    <link rel="modulepreload" href="js/campaign.js" />
+    <link rel="modulepreload" href="js/powers.js" />
+    <link rel="modulepreload" href="js/veil.js" />
+    <link rel="modulepreload" href="js/ui.js" />
+    <link rel="modulepreload" href="js/icons.js" />
+    <!-- /modules -->
   </head>
   <body>
     <canvas id="view"></canvas>
