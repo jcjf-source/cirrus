@@ -715,7 +715,7 @@ export const Ai = (Base) =>
               this.after(0.95, () => {
                 this.fx.beam(x, z, 1.5, 0xffb27a, 0.35);
                 this.fx.burst(x, 0.4, z, 10, [DANGER, 0xffe0a0], 6);
-                this.blow(null, (a, b) => Math.hypot(a - x, b - z) < 2.3, 16 * D.scaleDmg(this.s.tier));
+                this.blow(null, (a, b) => Math.hypot(a - x, b - z) < 2.3, 20 * D.scaleDmg(this.s.tier));
               });
               e.solo = 1;
             }

@@ -139,7 +139,7 @@ export const isBoss = () => S.mood === 2;
 export const who = () => S.boss;
 // 0 islands, 1 a fight, 2 a boss, 3 the title.
 // o.pal: the sky. o.boss: whose theme. o.phase: 2 for its second form.
-// o.tide, 0 to 1: how high a wave of enemies stands. It stays as set until changed, or until the fight is over; let it fall to 0 and it breaks
+// o.tide, 0 to 1: how high a wave of enemies stands. It stays as set until changed, or until the fight is over; let it fall to 0 and it breaks. Below 0: gone, without the flourish
 export function setMood(m, o) {
   if (o?.pal) {
     S.pal = PALS[o.pal] || PALS.dawn;
@@ -148,6 +148,9 @@ export function setMood(m, o) {
   if (m === 2) {
     if (o?.boss || S.mood !== 2) S.boss = Object.hasOwn(PIECES, o?.boss) ? o.boss : HERS;
     S.phase = o?.phase || (S.mood === 2 && !o?.boss ? S.phase : 1);
+    S.tideTo = S.tide = 0;
+    S.crest = false;
+  } else if (o?.tide < 0) {
     S.tideTo = S.tide = 0;
     S.crest = false;
   } else if (o?.tide >= 0) {

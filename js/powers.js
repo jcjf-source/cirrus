@@ -447,7 +447,7 @@ export const Powers = (Base) =>
           this.fx.beam(x, z, 1.4, 0xffb27a, 0.35);
           this.fx.burst(x, 0.4, z, 10, [0xff3d55, 0xffe0a0], 6);
           sfx('boom', 0.5, this.pan(x));
-          if (Math.hypot(p.x - x, p.z - z) < 2.2) this.hurt(16 * D.scaleDmg(this.s.tier));
+          if (Math.hypot(p.x - x, p.z - z) < 2.2) this.hurt(20 * D.scaleDmg(this.s.tier));
         });
       }
     }

@@ -367,7 +367,7 @@ export const Encounters = (Base) =>
         A.left = ALTAR;
         A.n = 0;
         A.next = 1.2;
-        A.max = A.hp = 190 * D.scaleDmg(this.s.tier);
+        A.max = A.hp = 240 * D.scaleDmg(this.s.tier);
         this.ui.banner('Keep It Dark', 'Guard the altar until the light gives up. It will not give up quietly.');
         this.fx.ring(A.x, A.z, 9, 0x7a4dff, 0.8);
         this.fx.beam(A.x, A.z, 1.4, 0x7a4dff, 1);
