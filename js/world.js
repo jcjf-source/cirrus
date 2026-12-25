@@ -2,7 +2,7 @@
 import { T, glowMat, toon, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
 import { PALETTES, ISLES } from './data.js';
 import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
-import { skyDome, cloudSea, cumulus, SEA } from './sky.js';
+import { skyDome, cloudSea, cumulus, storm, SEA } from './sky.js';
 import { Scenery, chestMesh, pagoda } from './scenery.js';
 import { Halcyon, folly } from './halcyon.js';
 import { galleon } from './galleon.js';
@@ -241,8 +241,10 @@ class Ground {
       B.z0 = Math.min(B.z0, p.z);
       B.z1 = Math.max(B.z1, p.z);
     }
+    this.g.add(cloudSea(this.pal, this.time, this.lay.P));
+    if (this.pal.style) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich));
     const im = cumulus(this.pal, this.R, B, this.lay.P, this.rich);
-    this.g.add(cloudSea(this.pal, this.time, this.lay.P), im);
+    this.g.add(im);
     this.anim.push((t) => {
       im.position.x = Math.sin(t * 0.03) * 5;
     });
@@ -378,7 +380,7 @@ class Ground {
       pal = this.pal,
       N = this.rich ? (pal.style ? 230 : 150) : 70,
       g = new T.InstancedBufferGeometry(),
-      q = pal.style ? new T.PlaneGeometry(0.1, 0.07) : new T.PlaneGeometry(0.17, 0.11);
+      q = pal.style ? new T.PlaneGeometry(0.08, 0.055) : new T.PlaneGeometry(0.17, 0.11);
     g.index = q.index;
     g.setAttribute('position', q.attributes.position);
     const sd = new Float32Array(N * 4);
@@ -488,14 +490,24 @@ class Ground {
     for (let i = 0; i < 16; i++) {
       const a = R(TAU),
         d = R(38, 110);
+      // ruins close by, a little below the terraces, where the camera can find them
+      if (pal.style && i < 12) {
+        const p = this.lay.P[i % this.lay.P.length],
+          s = R(2.8, 4.6),
+          b = R(-2.3, 2.3) + Math.PI,
+          e = p.r + s + R(6.5, 13);
+        spots.push([p.x + Math.sin(b) * e, R(-11, -4), p.z + Math.cos(b) * e, s]);
+      }
       spots.push([(B.x0 + B.x1) / 2 + Math.sin(a) * d, R(-19, 7), (B.z0 + B.z1) / 2 + Math.cos(a) * d * 1.3, R(3.5, 8)]);
     }
     this.falls = [];
     for (const [x, y, z, s] of spots) {
-      if (put.length > 10) break;
+      if (put.length > (pal.style ? 17 : 10)) break;
+      const near = pal.style && s < 4.7 && y < -3;
+      if (near && this.lay.P.some((p) => (p.boss || p === ahead) && x > p.x && Math.abs(z - p.z) < 17)) continue; // the ship's own water
       // nothing drifts between the opening view and the dock
       if (y > -10 && z > ahead.z - 6 && z < ahead.z + 60 && Math.abs(x - ahead.x) < 45) continue;
-      if (this.lay.P.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s + 11) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < 20)) continue;
+      if (this.lay.P.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s + (near ? 6 : 11)) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < (near ? 11 : 20))) continue;
       const i = put.push([x, z]),
         ns = i * 9.1,
         edge = (a) => 11 * (0.8 + noise(Math.cos(a) * 1.6 + ns, Math.sin(a) * 1.6) * 0.45),
@@ -523,7 +535,7 @@ class Ground {
         for (let f = 0; f < (pal.style ? 7 : 1); f++) {
           const w = pal.style ? h * R(0.34, 0.56) : h,
             u = pal.style ? h * 0.75 : 0;
-          S.add(ico(1, 1), pal.style ? [0xb9778a, 0xf6cdd2] : pal.leaf, {
+          S.add(ico(1, 1), pal.style ? (near ? [0x2f421d, 0x8a9a4c] : [0xb9778a, 0xf6cdd2]) : pal.leaf, {
             p: [x + Math.sin(a) * d + (u && R(-u, u)), y + h * 0.7 + (u && R(0, u)), z + Math.cos(a) * d + (u && R(-u, u))],
             s: [w, w * 0.8, w],
           });
@@ -594,7 +606,7 @@ export class World extends Halcyon(Scenery(Ground)) {
       S = new T.Vector3(),
       c = new T.Color(),
       push = (this.push = { value: new T.Vector3(0, 0, 99) }),
-      grass = plantMat(push, '.55'),
+      grass = plantMat(push, '.55', !!this.pal.style),
       blooms = [];
     this.lawns = [];
     const lawns = this.lay.P.map((p, i) => ({
@@ -613,7 +625,8 @@ export class World extends Halcyon(Scenery(Ground)) {
     for (const l of lawns) {
       const { p, ns } = l,
         area = p.paved ? 0 : Math.PI * (p.r * p.r - l.plaza * l.plaza),
-        mown = this.pal.style ? 0.62 : 1,
+        fine = this.pal.style, // kept short, and off the marble
+        mown = fine ? 0.36 : 1,
         low = p.lawns || [],
         n = Math.round(area * (this.rich ? 8.5 : 6.6)),
         ledge = p.shelves,
@@ -630,7 +643,7 @@ export class World extends Halcyon(Scenery(Ground)) {
           wz = p.z + z,
           deep = noise(wx * 0.23 + 40, wz * 0.23);
         // meadows are patchy: deep drifts, and lawns worn short
-        if (w < 0.25 || R() > w * (0.35 + deep * 1.1)) continue;
+        if (w < (fine ? 0.9 : 0.25) || R() > w * (0.35 + deep * 1.1)) continue;
         const s = R(0.75, 1.15) * (0.55 + deep * 0.75) * (0.6 + w * 0.4),
           lean = smooth(1.1, 0, rim - d) * 0.75;
         e.set(Math.cos(a) * lean, 0, -Math.sin(a) * lean);
@@ -664,13 +677,13 @@ export class World extends Halcyon(Scenery(Ground)) {
       this.g.add(m);
       yield;
       // flowers come up in drifts of one colour
-      const hues = [this.pal.leaf[1], 0xffffff, this.pal.leaf[0], 0xffd873];
-      for (let i = 0, f = Math.round(area / 14); i < f; i++) {
+      const hues = fine ? [0xffffff, 0xfff0c0, 0xf0c94e, 0xffffff] : [this.pal.leaf[1], 0xffffff, this.pal.leaf[0], 0xffd873];
+      for (let i = 0, f = Math.round(area / (fine ? 20 : 14)); i < f; i++) {
         const a = R(TAU),
           d = Math.sqrt(R()) * p.r,
           hue = R.pick(hues),
           m = 5 + R(12),
-          sp = R(0.5, 1.5);
+          sp = R(0.5, 1.5) * (fine ? 1.5 : 1);
         for (let j = 0; j < m; j++) {
           const b = R(TAU),
             u = Math.sqrt(R()) * sp,
@@ -683,7 +696,7 @@ export class World extends Halcyon(Scenery(Ground)) {
     blooms.push(...(this.beds || []));
     const fl = new T.InstancedMesh(flowerGeo(), plantMat(push, '.1'), blooms.length);
     blooms.forEach(([x, z, h, y], i) => {
-      const s = R(0.75, 1.3);
+      const s = R(0.75, 1.3) * (this.pal.style ? 0.5 : 1);
       M.compose(v.set(x, y, z), q.setFromEuler(e.set(0, R(-0.7, 0.7), 0)), S.set(s, s * R(0.8, 1.1), s));
       fl.setMatrixAt(i, M);
       fl.setColorAt(i, c.set(h).multiplyScalar(R(0.88, 1.05)));

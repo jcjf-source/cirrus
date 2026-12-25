@@ -2,7 +2,7 @@
 // Worlds whose palette carries a style are raised by this builder; where feet may go is the same as anywhere else.
 import { T, toon, GLEAM, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
 import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, statue, elder, shrub, canopy, candles, fallen } from './props.js';
-import { cherryTree, elderBloom, bloomMat } from './cherry.js';
+import { cherryTree, elderBloom, bloomMat, hedgeLeaves, cypressLeaves, bedLeaves } from './cherry.js';
 import { Land, TURF, ROCK, cliff, hangings, landMat, paving as crazy } from './land.js';
 import { crate, heap, paving, southward } from './scenery.js';
 
@@ -25,8 +25,8 @@ const H = {
   bough: 'bough',
 };
 const IRON = [0x14110f, 0x3a322c],
-  HEDGE = [0x2c451f, 0x7f9a44],
-  CYPRESS = [0x24401f, 0x66863c],
+  HEDGE = [0x33461f, 0xa3b05c],
+  CYPRESS = [0x1d2f18, 0x5d7538],
   WATER = 0x35545c,
   FLAME = [0xff9a3c, 0xffe9a8];
 // old sculptures were painted lavender; pale stone turns ivory and dark bark turns brown, anything truly coloured is left alone
@@ -50,7 +50,7 @@ function flagMat(small) {
     c = document.createElement('canvas'),
     x = c.getContext('2d'),
     R = rng(404),
-    N = 14,
+    N = 11,
     q = 2048 / N;
   c.width = c.height = S;
   x.scale(k, k);
@@ -64,7 +64,7 @@ function flagMat(small) {
         x.restore();
       }
   };
-  x.fillStyle = '#a39a8b';
+  x.fillStyle = '#7d7466';
   x.fillRect(0, 0, 2048, 2048);
   const used = new Set();
   for (let j = 0; j < N; j++)
@@ -74,21 +74,23 @@ function flagMat(small) {
         w = u < 0.2 && i < N - 1 && !used.has(i + 1 + j * N) ? 2 : 1,
         h = w === 1 && u > 0.84 && j < N - 1 ? 2 : 1;
       for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) used.add(i + a + (j + b) * N);
-      const v = R(-9, 7),
-        X = i * q + 2.5,
-        Y = j * q + 2.5,
-        W = w * q - 5,
-        Q = h * q - 5;
+      // no two slabs came from the same quarry
+      const v = R() < 0.24 ? R(-44, -20) : R(-20, 8),
+        warm = R(-5, 9),
+        X = i * q + 1.8,
+        Y = j * q + 1.8,
+        W = w * q - 3.6,
+        Q = h * q - 3.6;
       x.save();
       x.beginPath();
       x.rect(X, Y, W, Q);
       x.clip();
-      x.fillStyle = `rgb(${238 + v},${234 + v},${225 + v * 1.1})`;
+      x.fillStyle = `rgb(${240 + v + warm * 0.5},${235 + v},${224 + v * 1.05 - warm})`;
       x.fillRect(X, Y, W, Q);
       // clouds in the stone, then hairline veins, all leaning one way within a flag
       const lean = R(3);
-      for (let n = 0; n < 7; n++) {
-        x.fillStyle = n % 2 ? `rgba(255,252,244,${R(0.1, 0.3)})` : `rgba(150,136,114,${R(0.03, 0.1)})`;
+      for (let n = 0; n < 11; n++) {
+        x.fillStyle = n % 2 ? `rgba(255,252,244,${R(0.06, 0.18)})` : `rgba(122,108,88,${R(0.03, 0.09)})`;
         x.beginPath();
         x.ellipse(X + R(W), Y + R(Q), R(30, 100), R(12, 40), lean + R(-0.3, 0.3), 0, TAU);
         x.fill();
@@ -104,20 +106,44 @@ function flagMat(small) {
         for (let m = 0; m < 8; m++) x.lineTo((a += Math.cos((d += R(-0.4, 0.4))) * 26), (b += Math.sin(d) * 26));
         x.stroke();
       }
-      x.fillStyle = 'rgba(255,253,246,.55)';
-      x.fillRect(X, Y, W, 3);
-      x.fillRect(X, Y, 3, Q);
-      x.fillStyle = 'rgba(96,80,58,.28)';
-      x.fillRect(X, Y + Q - 4, W, 4);
-      x.fillRect(X + W - 4, Y, 4, Q);
+      // rain has stood along the joints
+      for (const [gx, gy, gw, gh, a, b, c2, d] of [
+        [X, Y, W, 26, X, Y, X, Y + 26],
+        [X, Y + Q - 34, W, 34, X, Y + Q, X, Y + Q - 34],
+        [X, Y, 26, Q, X, Y, X + 26, Y],
+        [X + W - 34, Y, 34, Q, X + W, Y, X + W - 34, Y],
+      ]) {
+        const g = x.createLinearGradient(a, b, c2, d);
+        g.addColorStop(0, `rgba(98,82,58,${R(0.08, 0.3)})`);
+        g.addColorStop(1, 'rgba(98,82,58,0)');
+        x.fillStyle = g;
+        x.fillRect(gx, gy, gw, gh);
+      }
+      x.fillStyle = 'rgba(255,253,246,.5)';
+      x.fillRect(X, Y, W, 2);
+      x.fillRect(X, Y, 2, Q);
+      x.fillStyle = 'rgba(80,66,46,.34)';
+      x.fillRect(X, Y + Q - 3, W, 3);
+      x.fillRect(X + W - 3, Y, 3, Q);
+      // a corner gone here and there
+      if (R() < 0.3) {
+        const e = R(14, 40);
+        x.fillStyle = 'rgba(104,90,68,.6)';
+        x.beginPath();
+        x.moveTo(X, Y);
+        x.lineTo(X + e, Y);
+        x.lineTo(X + e * 0.4, Y + e * 0.45);
+        x.lineTo(X, Y + e * R(0.7, 1.2));
+        x.fill();
+      }
       x.restore();
     }
   // dirt walked into the joints
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 90; i++) {
     const X = R(2048),
       Y = R(2048),
-      r = R(40, 170),
-      a = R(0.03, 0.085);
+      r = R(50, 260),
+      a = R(0.04, 0.13);
     wrap(() => {
       const g = x.createRadialGradient(X, Y, 0, X, Y, r);
       g.addColorStop(0, `rgba(104,84,54,${a})`);
@@ -130,21 +156,37 @@ function flagMat(small) {
   const crack = (X, Y, d, n, w, out) => {
     const P = [[X, Y]];
     for (let i = 0; i < n; i++) {
-      d += (i % 2 ? 1 : -1) * R(0.05, 0.75);
-      const l = R(30, 95);
+      d += (i % 2 ? 1 : -1) * R(0.1, 1.05);
+      const l = R(16, 70);
       P.push([(X += Math.cos(d) * l), (Y += Math.sin(d) * l)]);
-      if (w > 4.5 && i > 1 && R() < 0.16) crack(X, Y, d + (R() < 0.5 ? 1 : -1) * R(0.7, 1.3), 2 + R(3), w * 0.6, out);
+      if (w > 2.6 && i > 1 && R() < 0.3) crack(X, Y, d + (R() < 0.5 ? 1 : -1) * R(0.7, 1.3), 2 + R(5), w * 0.55, out);
     }
     out.push([P, w]);
   };
   const all = [];
-  for (let i = 0; i < 8; i++) crack(R(2048), R(2048), R(TAU), 6 + R(8), R(4.6, 8), all);
+  for (let i = 0; i < 9; i++) crack(R(2048), R(2048), R(TAU), 9 + R(12), R(4.4, 6.6), all);
+  for (let i = 0; i < 15; i++) crack(R(2048), R(2048), R(TAU), 4 + R(8), R(2, 3.2), all);
+  // hairlines nobody has mended yet
+  wrap(() => {
+    const R2 = rng(91);
+    x.strokeStyle = 'rgba(84,70,52,.5)';
+    x.lineWidth = 1.6;
+    for (let i = 0; i < 26; i++) {
+      let X = R2(2048),
+        Y = R2(2048),
+        d = R2(TAU);
+      x.beginPath();
+      x.moveTo(X, Y);
+      for (let n = 0; n < 7; n++) x.lineTo((X += Math.cos((d += R2(-0.8, 0.8))) * R2(12, 44)), (Y += Math.sin(d) * R2(12, 44)));
+      x.stroke();
+    }
+  });
   wrap(() => {
     x.lineCap = x.lineJoin = 'round';
     for (const [grow, col] of [
-      [5, 'rgba(84,60,28,.6)'],
-      [0, '#c98f34'],
-      [-3, '#ffdf94'],
+      [3.4, 'rgba(72,50,24,.62)'],
+      [0, '#bd8630'],
+      [-2.4, '#f6d183'],
     ])
       for (const [P, w] of all) {
         if (w + grow < 0.6) continue;
@@ -724,7 +766,8 @@ function triumph(S, G) {
 }
 
 /* ---------- the garden ---------- */
-export function cypress(S, R, x, y, z, h = 2.6) {
+export function cypress(S, B, R, x, y, z, h = 2.6) {
+  cypressLeaves(B, R, x, y, z, h, CYPRESS);
   canopy(
     S,
     R,
@@ -735,12 +778,13 @@ export function cypress(S, R, x, y, z, h = 2.6) {
       [0, 2.45, 0, 0.24],
     ],
     place(x, y, z, R(TAU), [h * 0.17, h * 0.38, h * 0.17]),
-    CYPRESS,
-    { flakes: 5, sway: 0.05 },
+    CYPRESS.map((q) => new T.Color(q).multiplyScalar(0.7).getHex()),
+    { flakes: 0, sway: 0.05 },
   );
 }
-// a clipped hedge between two points
-export function hedge(S, R, x0, z0, x1, z1, y = 0, h = 0.62, w = 0.62) {
+// a clipped hedge between two points: a dark body in S, its leaves in B
+export function hedge(S, B, R, x0, z0, x1, z1, y = 0, h = 0.62, w = 0.62) {
+  hedgeLeaves(B, R, x0, z0, x1, z1, y, h, w, HEDGE);
   const L = Math.hypot(x1 - x0, z1 - z0),
     g = new T.BoxGeometry(L, h, w, Math.max(2, Math.round(L * 2.5)), 2, 2),
     P = g.attributes.position,
@@ -754,7 +798,7 @@ export function hedge(S, R, x0, z0, x1, z1, y = 0, h = 0.62, w = 0.62) {
     P.setXYZ(i, X + n * 0.1, Y + (Y > 0 ? n * 0.16 : 0), Z * top * (1 + n * 0.3));
   }
   g.computeVertexNormals();
-  S.add(g, HEDGE, { p: [(x0 + x1) / 2, y + h / 2, (z0 + z1) / 2], r: [0, flat(x1 - x0, z1 - z0), 0], tex: ['bough', L / 3], sway: 0.01 });
+  S.add(g, HEDGE.map((q) => new T.Color(q).multiplyScalar(0.7).getHex()), { p: [(x0 + x1) / 2, y + h / 2, (z0 + z1) / 2], r: [0, flat(x1 - x0, z1 - z0), 0], tex: ['bough', L / 3], sway: 0.01 });
 }
 function fountain(S, G, x, y, z, s = 1, tiers = 2) {
   const m = place(x, y, z, 0, s);
@@ -1107,6 +1151,26 @@ export const Halcyon = (Base) =>
         tops = ['ball', 'urn'],
         inBay = (e) => p.bays.some((b) => b.run.includes(e)),
         north = (e) => Math.cos(e.mid) < -0.5;
+      // dirt gathers and light fails at the foot of the rail
+      const S0 = this.pal.shade,
+        foot = 1.15 / Math.hypot(V[0].x, V[0].z);
+      for (const e of E) {
+        if (e.way) continue;
+        const u = [e.A, e.B].map((v) => [p.x + v.x, p.z + v.z]),
+          v = [e.A, e.B].map((q) => [p.x + q.x * (1 - foot), p.z + q.z * (1 - foot)]);
+        for (const [q, a] of [[u[0], 0.5], [v[1], 0], [u[1], 0.5], [u[0], 0.5], [v[0], 0], [v[1], 0]]) {
+          this.aoP.push(q[0], 0.036, q[1]);
+          this.aoC.push(...S0, a);
+        }
+      }
+      // on the lawns a hedge follows it round, with a gap now and then
+      if (!p.paved)
+        E.forEach((e, i) => {
+          if (e.way || i % 4 === 3) return;
+          const k = 1 - 0.42 / Math.hypot(e.A.x, e.A.z),
+            t = [0.06, 0.94].map((f) => [lerp(e.A.x, e.B.x, f) * k, lerp(e.A.z, e.B.z, f) * k]);
+          hedge(S, this.bloom, R, ...t[0], ...t[1], 0, 0.5, 0.5);
+        });
       E.forEach((e, i) => {
         const { A, B } = e,
           kind = e.way?.kind,
@@ -1220,12 +1284,13 @@ export const Halcyon = (Base) =>
           }
         },
         bed = (u0, u1, v0, v1, hues, m) => {
-          for (let i = 0; i < m; i++) {
+          for (let i = 0; i < m * 3.4; i++) {
             const [x, z] = spot(R(u0, u1), R(v0, v1));
-            this.beds.push([p.x + x, p.z + z, R.pick(hues), LOW]);
+            if (i % 3) this.beds.push([p.x + x, p.z + z, R.pick(hues), LOW]);
+            else bedLeaves(this.bloom, R, x, LOW, z, HEDGE);
           }
         },
-        side = (u0, u1, v) => hedge(S, R, ...spot(u0, v), ...spot(u1, v), LOW);
+        side = (u0, u1, v) => hedge(S, this.bloom, R, ...spot(u0, v), ...spot(u1, v), LOW);
       const hues = [pick3(this.pal), [0xffffff, 0xf4e2ea, 0xf0c94e], [0xd84c72, 0xf7a9bd, 0xffffff]][Math.floor(R(3))],
         kind = south > 0.45 ? 'fountain' : R() < 0.5 ? 'tree' : 'saint',
         tree = (u, v, s) => {
@@ -1244,7 +1309,7 @@ export const Halcyon = (Base) =>
         tree(0.5, 0.6, 1.05);
         for (const u of [0.1, 0.9]) {
           const [x, z] = spot(u, 0.55);
-          cypress(S, R, x, LOW, z, 2.9);
+          cypress(S, this.bloom, R, x, LOW, z, 2.9);
         }
         const [x, z] = spot(0.27, 0.6);
         seat(S, x, LOW, z, lerp(a0, a1, 0.27));
@@ -1255,7 +1320,7 @@ export const Halcyon = (Base) =>
         bed(0.34, 0.66, 0.4, 0.92, hues, 40);
         tree(0.14, 0.6, 0.9);
         const q = spot(0.86, 0.55);
-        cypress(S, R, q[0], LOW, q[1], 3.1);
+        cypress(S, this.bloom, R, q[0], LOW, q[1], 3.1);
       }
       grass(((a1 - a0) * (p.r + 1.8) * DEEP) * (this.rich ? 6 : 4));
     }
@@ -1341,10 +1406,11 @@ export const Halcyon = (Base) =>
       S.add(new T.TorusGeometry(r, 0.16, 5, 26), col, { p: [x, 0.08, z], r: [Math.PI / 2, 0, 0] });
     }
     planted(p, x, z, r, n, hues) {
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < n * 3.4; i++) {
         const a = this.R(TAU),
           d = Math.sqrt(this.R()) * r;
-        this.beds.push([p.x + x + Math.sin(a) * d, p.z + z + Math.cos(a) * d, this.R.pick(hues), 0]);
+        if (i % 3) this.beds.push([p.x + x + Math.sin(a) * d, p.z + z + Math.cos(a) * d, this.R.pick(hues), 0.04]);
+        else bedLeaves(this.bloom, this.R, x + Math.sin(a) * d, 0.04, z + Math.cos(a) * d, HEDGE);
       }
     }
     benches(p, n, { S, R, solid, free }, r0 = 0.6) {
@@ -1500,9 +1566,13 @@ export const Halcyon = (Base) =>
       for (let i = 0; i < n; i++) {
         const q = free(p.r * 0.45, p.r - 1.6, 3.4);
         if (!q) continue;
-        this.planted(p, q[0], q[1], R(0.7, 1.1), 34, i % 2 ? pick3(pal) : [0xffffff, 0xd84c72, 0xf0c94e]);
+        const r = R(0.8, 1.15);
+        this.planted(p, q[0], q[1], r, 40, i % 2 ? pick3(pal) : [0xffffff, 0xd84c72, 0xf0c94e]);
+        // a low kerb, and dark earth inside it
+        S.add(new T.TorusGeometry(r + 0.13, 0.14, 4, 8), H.pale, { p: [q[0], 0.06, q[1]], r: [Math.PI / 2, 0, R(1)] });
+        S.add(new T.CircleGeometry(r + 0.08, 8).rotateX(-Math.PI / 2), 0x3a3a20, { p: [q[0], 0.045, q[1]] });
+        this.ao(p.x + q[0], p.z + q[1], r + 0.7, 0.4);
       }
-      void S;
     }
 
     /* ---------- the Hall of Thank-Yous: an arena under an arcade ---------- */

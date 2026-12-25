@@ -135,7 +135,7 @@ export const PALETTES = {
     fog: 0x7f8080,
     sea: 0x36424d,
     cloud: [0xc9b78e, 0x5a656f, 0x1c262f],
-    grass: [0x46572c, 0x8b9850],
+    grass: [0x4c5a2a, 0xa0a558],
     path: 0xcdb890,
     leaf: [0xd9648c, 0xffc9d8],
     rock: [0x3f2f25, 0x927a60],
