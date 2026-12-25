@@ -119,8 +119,10 @@ export class UI {
   down(id) {
     const g = this.g;
     audioStart();
-    if (id === 'attack') this.i.attack = true;
-    else if (id === 'whirl') {
+    if (id === 'attack') {
+      this.i.attack = true;
+      g.press('attack');
+    } else if (id === 'whirl') {
       this.i.whirl = true;
       g.press('whirl');
     } else if (id === 'flask') g.flask();
@@ -482,6 +484,11 @@ export class UI {
         c.fillRect(x - w / 2, y - 4, w * clamp(e.shield / (e.max * 0.35), 0, 1), 3);
       }
       if (e.elite) {
+        // how close it is to breaking open
+        c.fillStyle = '#1c1238d0';
+        c.fillRect(x - w / 2 - 1, y + h + 1, w + 2, 4);
+        c.fillStyle = e.broke > 0 ? '#ffe45c' : '#b98cff';
+        c.fillRect(x - w / 2, y + h + 1, w * clamp(e.broke > 0 ? e.broke / 3.6 : e.pz / e.guard, 0, 1), 3);
         c.font = "700 14px 'Gowun Batang',serif";
         c.lineWidth = 4;
         c.strokeStyle = '#fff6';
@@ -491,6 +498,20 @@ export class UI {
         c.fillStyle = '#7a2a14';
         c.fillText(t, x, y - 8);
       }
+    }
+    if (g.shrine?.on) {
+      const [x, y] = P(g.shrine.x, 4.3, g.shrine.z),
+        w = 110;
+      c.fillStyle = '#1c1238d0';
+      c.fillRect(x - w / 2 - 1, y - 1, w + 2, 9);
+      c.fillStyle = '#9a6bff';
+      c.fillRect(x - w / 2, y, w * clamp(g.shrine.hp / g.shrine.max, 0, 1), 7);
+      c.font = "700 14px 'Gowun Batang',serif";
+      c.lineWidth = 4;
+      c.strokeStyle = '#fffffff0';
+      c.strokeText(Math.ceil(g.shrine.left) + 's', x, y - 7);
+      c.fillStyle = '#3a1c7a';
+      c.fillText(Math.ceil(g.shrine.left) + 's', x, y - 7);
     }
     const used = [];
     for (const l of [...g.loot].sort((a, b) => (b.it.rarity || 0) - (a.it.rarity || 0))) {
