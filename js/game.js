@@ -351,12 +351,9 @@ class Core {
   warm() {
     // compile every effect and creature up front, so the first fight does not stutter
     const f = this.fx;
-    f.decal('circle', 0, 0, { r: 1 });
-    f.ring(0, 0, 1);
-    f.slash(0, 0, 0, 0, 1, 1, 1);
-    f.pool(0, 0, 1, 1);
-    f.beam(0, 0, 1, DANGER, 1);
-    this.keepWarm = f.items.map((i) => i.mesh);
+    // the effect batches live in the scene already; only the walls of light are made on demand
+    this.keepWarm = [new T.Mesh(new T.PlaneGeometry(), f.beamMat(DANGER))];
+    this.scene.add(this.keepWarm[0]);
     for (const k in D.FOES) {
       const m = foeModel(k);
       this.scene.add(m.root);
@@ -910,6 +907,7 @@ class Core {
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
     this.fx.pts.material.uniforms.h.value = h * this.pr * 1.05;
+    this.fx.q = this.quality;
   }
 }
 
