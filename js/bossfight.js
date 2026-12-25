@@ -1,6 +1,6 @@
 // The fight with the Kindly Light. Each move is a short script: she takes a pose, the ground says where it will hurt, it hurts,
 // and most of them end with her spent and open. A script stops by itself when she changes phase, prays, or dies.
-import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, box, tor } from './gfx.js';
+import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, box, tor, disposeTree } from './gfx.js';
 import { DANGER } from './fx.js';
 import { sfx, setMood } from './audio.js';
 import { BOSSES } from './bosses.js';
@@ -57,20 +57,25 @@ export const BossFight = (Base) =>
       e.B = B;
       e.max = e.hp = e.max * (this.s.first ? 0.82 : 1);
       this.boss = e;
+      this.openRing();
       w.lock = { x: B.x, z: B.z, r: B.r };
       setMood(2, { boss: who });
       const m = new T.Mesh(new T.CylinderGeometry(B.r + 0.4, B.r + 0.4, 3.4, 60, 1, true), this.fx.beamMat(0xffb58a, 0.5));
       m.position.set(B.x, 1.7, B.z);
-      if (this.wall) {
-        this.wall.removeFromParent();
-        this.wall.geometry.dispose();
-        this.wall.material.dispose();
-      }
       this.wall = m;
       w.g.add(m);
       this.p.act = null;
       this.hero.stop();
+      this.hero.lift = this.hero.tumble = this.hero.spin = 0; // whatever he was in the middle of
       return e;
+    }
+    // takes the ring of light down
+    openRing() {
+      this.world.lock = null;
+      if (!this.wall) return;
+      this.wall.material.dispose();
+      disposeTree(this.wall);
+      this.wall = null;
     }
     /* ---------- the Kindly Light ---------- */
     saintStart(B) {
@@ -679,7 +684,7 @@ export const BossFight = (Base) =>
           this.fx.shards(e.x, 1.5, e.z, 5, [0xffd98a, 0xffffff], 6);
           sfx('chain');
         }
-        if (e.shield > 0) return k < T0 * q;
+        if (e.shield > 0 || k >= T0 * q) return k < T0 * q;
         // broken in time
         this.bossDrop(e);
         e.turnId++;
@@ -824,6 +829,7 @@ export const BossFight = (Base) =>
       e.dead = true;
       this.tasks = [];
       this.bolts = [];
+      if (this.p.dead) this.after(0.55, () => this.over()); // you took each other with you
       for (const it of this.fx.items) this.fx.kill(it);
       for (const f of [...this.foes])
         if (f !== e && f.pack === 'boss') {
@@ -836,8 +842,7 @@ export const BossFight = (Base) =>
       const s = this.s;
       e.m.free();
       this.foes = this.foes.filter((f) => f !== e);
-      this.wall?.removeFromParent();
-      this.world.lock = null;
+      this.openRing();
       sfx('shatter');
       sfx('big');
       sfx('victory');

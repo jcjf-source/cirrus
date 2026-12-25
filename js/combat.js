@@ -220,6 +220,7 @@ export const Combat = (Base) =>
       if (solid) this.hit(e, 0.7, { knock: 0, src: 'slam' });
     }
     slay(e, over = 0) {
+      if (e.dead) return; // your thorns may have been quicker
       e.dead = true;
       if (e.snap) return e.snap(e); // a thing in a boss fight, not a creature
       this.cancel(e);
@@ -382,7 +383,7 @@ export const Combat = (Base) =>
           k = Math.min(1.6, d / (s.life * 0.12));
         this.hero.flinch?.(dx / l, dz / l);
         this.camKick(dx / l, dz / l, 0.2 * k);
-        if (!p.act || p.act.id === 'attack') {
+        if (!s.immovable && (!p.act || p.act.id === 'attack')) {
           p.vx += (dx / l) * 3.2 * k;
           p.vz += (dz / l) * 3.2 * k;
         }
@@ -435,23 +436,30 @@ export const Combat = (Base) =>
       p.dead = 1;
       p.act = null;
       this.hero.stop();
+      this.hero.lift = this.hero.tumble = 0;
       this.slow = 0.25;
       sfx('death');
       this.fx.burst(p.x, 1, p.z, 40, [0x1a0b3d, 0x7a4dff, 0xc7a2ff], 7, { vy: 4, l: 1.4 });
-      this.after(0.55, () => {
-        this.slow = 1;
-        this.mode = 'dead';
-        this.ui.died();
-      });
+      this.after(0.55, () => this.over());
+    }
+    over() {
+      if (!this.p.dead || this.mode !== 'play') return;
+      this.slow = 1;
+      this.mode = 'dead';
+      this.ui.died();
     }
     revive() {
       const p = this.p,
         L = this.world.lay;
       this.bolts = [];
+      if (this.cine) {
+        this.cine = null;
+        this.ui.cine(false);
+      }
       if (this.boss) {
         const b = this.boss;
         this.boss = null;
-        this.world.lock = null;
+        this.openRing();
         b.dead = true;
         this.cancel(b);
         b.m.free();
@@ -567,6 +575,7 @@ export const Combat = (Base) =>
         const t0 = this.aim(),
           t = this.reach(t0);
         h.face = t0;
+        h.tumble = 0; // out of a roll before it has gone all the way round
         if (t?.broke > 0) return this.execute(t);
         const n = p.comboT > 0 ? p.combo : 0,
           dur = (n === 2 ? 0.66 : 0.5) / sp;
@@ -601,7 +610,7 @@ export const Combat = (Base) =>
           p.leaps--;
         } else p.cds[id] = this.cdOf(id);
       }
-      h.spin = 0;
+      h.spin = h.tumble = 0;
       if (id !== 'roar') h.face = this.aim();
       if (id === 'fissure') {
         p.act = { id, t: 0, dur: 0.56 / sp, at: 0.52 };

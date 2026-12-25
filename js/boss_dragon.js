@@ -1230,7 +1230,7 @@ export function dragonThink(g, e, dt) {
   if (e.film) return;
   e.next -= dt;
   const f = e.hp / e.max;
-  if (e.phase === 1 && f < 0.5) return burnThrough(g, e);
+  if (e.phase === 1 && f < 0.5 && !p.dead) return burnThrough(g, e);
   if (p.dead) {
     if (e.next < 50 && e.mode === 'track' && M.left() < 1) e.mode = 'stalk';
     return;

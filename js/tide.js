@@ -1149,7 +1149,7 @@ export const Tide = (Base) =>
       super.eventReset();
       const V = this.tide;
       for (const e of this.foes)
-        if (e.horde && e.pack !== 'boss' && (e.pack === 'tide' || e.plat === -6)) {
+        if (e.horde && !e.dead && e.pack !== 'boss' && (e.pack === 'tide' || e.plat === -6)) {
           this.cancel(e);
           e.dead = true;
           if (V && e.pack === 'tide') V.store++;
