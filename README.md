@@ -19,6 +19,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | Move | WASD | Drag on the open screen |
 | Attack | Hold left mouse | Hold the big sword |
 | Skills | Q E R F C X (right mouse also whirls) | Skill buttons |
+| Heavy finisher | Keep holding through the third blow, let go on the gleam | The same |
 | Dodge | Space | Dodge button |
 | Heal | V | Flask button |
 | Gear, talents, skills | I, T, K | Top buttons |
@@ -31,6 +32,8 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
+| `js/encounter.js` | Who waits on each island, the waves that follow, the altar and the procession |
+| `js/swarm.js` | Draws every wisp from one instanced model |
 | `js/loot.js` | Drops, equipping, the forge |
 | `js/world.js` | Island generation, where you can walk, lawns, drifting petals |
 | `js/land.js` | Turf, paving, cliffs, vines, grass and flowers, and their paint |
