@@ -17,7 +17,8 @@ const FIRST = {
   ruins: {
     stand: [{ votary: 3, choir: 1 }],
     waves: [
-      { how: 'drop', votary: 2, choir: 2, candle: 1 },
+      { how: 'drop', votary: 2, choir: 2, weaver: 1 },
+      { how: 'drop', sentinel: 1, choir: 1 },
       { how: 'rise', swarm: 16 },
     ],
   },
@@ -37,7 +38,12 @@ const WAVES = [
   { how: 'beam', choir: 4, candle: 1 },
   { how: 'vault', hart: 1, votary: 2, choir: 2 },
   { how: 'rise', swarm: 9, votary: 2 },
+  { how: 'drop', sentinel: 1, votary: 2 },
+  { how: 'beam', weaver: 2, votary: 2 },
+  { how: 'rise', swarm: 8, weaver: 1 },
+  { how: 'drop', solarius: 1, choir: 2 },
 ];
+const ALONE = ['candle', 'sentinel', 'solarius']; // however many are coming, no more of these
 const HEAD = { horde: 0.09, swarm: 0.18, wisp: 0.4 }; // how much of a handful each one is
 const ALTAR = 28; // seconds
 
@@ -63,7 +69,7 @@ export const Encounters = (Base) =>
         }
         const plan =
             p.kind === 'vault'
-              ? { stand: [{ votary: 3, candle: 1, lead: 1 }], waves: [] }
+              ? { stand: [t > 1 ? { solarius: 1, votary: 2, candle: 1, lead: 1 } : { votary: 3, candle: 1, lead: 1 }], waves: [] }
               : S
                 ? FIRST[p.kind]
                 : {
@@ -124,13 +130,13 @@ export const Encounters = (Base) =>
             out.push(e);
           }
       }
-      for (const k of ['votary', 'hart', 'choir', 'candle', 'wisp', 'swarm']) {
+      for (const k of ['votary', 'solarius', 'sentinel', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm']) {
         if (!w[k]) continue;
         const weak = k === 'swarm'; // wisps lead the rest of a swarm in
-        let n = Math.max(1, Math.round(w[k] * (weak ? 0.3 : 1) * (k === 'candle' ? 1 : mul) * (weak && !this.quality ? 0.65 : 1)));
+        let n = Math.max(1, Math.round(w[k] * (weak ? 0.3 : 1) * (ALONE.includes(k) ? 1 : mul) * (weak && !this.quality ? 0.65 : 1)));
         if (w.how) n = Math.min(n, Math.max(1, 45 - this.folk() + this.asleep()));
         for (let j = 0; j < n; j++) {
-          const el = lead && !weak && k !== 'wisp' && k !== 'candle';
+          const el = lead && !weak && k !== 'wisp' && !ALONE.includes(k);
           if (el) lead = false;
           const a = rand(TAU),
             q = weak ? rand(1, 5) : rand(0.5, 3.2),
@@ -227,11 +233,11 @@ export const Encounters = (Base) =>
           fz = -Math.cos(a),
           x0 = P.x - fx * R,
           z0 = P.z - fz * R,
-          line = ['candle', 'votary', 'votary', 'choir', 'choir', 'hart', 'votary', 'votary', ...(this.s.tier > 1 ? ['choir', 'choir'] : [])];
+          line = ['candle', 'votary', 'votary', 'choir', 'choir', 'hart', 'votary', 'votary', 'sentinel', ...(this.s.tier > 1 ? ['choir', 'choir'] : [])];
         let row = 0,
           col = 0;
         for (const k of line) {
-          const one = k === 'candle' || k === 'hart';
+          const one = k === 'candle' || k === 'hart' || k === 'sentinel';
           if (one && col) {
             row++;
             col = 0;
