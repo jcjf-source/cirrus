@@ -1,9 +1,10 @@
-// The gladiator: one skinned body, inverse-kinematic limbs led by the sword, springs for everything that lags, and a cloth cape.
+// The gladiator: one skinned body, inverse-kinematic limbs led by the sword, springs for everything that lags, and real cloth.
 import { T, glowMat, charMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
 import { EDGE, FLAME, swordGeo } from './sword.js';
 import { unpack } from './mesh.js';
 import { engraving } from './filigree.js';
 import { BONES, FRAMES, SIZE } from './herorig.js';
+import { Cape, Waistcloth, rags } from './cloth.js';
 import { Feet, Limbs, V, glide, row, smooth, spring } from './limbs.js';
 import { ELBOW, RUN as GAIT, STEP, TURN } from './moves.js';
 import mesh from './mesh/hero.js';
@@ -120,12 +121,15 @@ export const CLIPS = {
 // which foot leads, and how far: each swing steps through onto the other leg
 const LEAD = { swing1: -1, swing2: 1.7, slam: 1.7, throw: -1.2, night: 0.4 };
 
+// when in a blow the cloth is thrown out behind him, and how hard
+const GUST = { swing0: [0.25, 0.7, 1], swing1: [0.25, 0.7, 1], swing2: [0.38, 0.75, 1.1], slam: [0.38, 0.8, 1.25], leap: [0.2, 0.9, 1.2], throw: [0.3, 0.6, 0.7], roar: [0.4, 0.9, 0.8], night: [0.4, 0.95, 0.9] };
+
 // What he wears comes in four pieces, each a sculpture of its own; put on together they are one body, drawn at once.
 const SLOTS = ['helm', 'chest', 'gloves', 'boots'],
   LOOKS = [
-    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
-    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
-    { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x2c2638, light: 0x55496a, trim: 0x8f7040 } },
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 }, waist: 0x8d8a8f },
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 }, waist: 0x8d8a8f },
+    { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x2c2638, light: 0x55496a, trim: 0x8f7040 }, waist: 0x6d618a },
   ];
 // a look with nothing that glows still needs a mesh to draw: one triangle without size
 const NOTHING = new T.BufferGeometry();
@@ -235,6 +239,10 @@ export class Hero extends Limbs {
     far.userData.sil = 1;
 
     this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 0.88, wide: 0.42, flare: 0.44, torn: 1 });
+    // it hangs on the mantle's mesh, which stands still in the world, so that they are always shown together
+    this.waist = new Waistcloth(charMat(RIM, 0.07), this.j, Object.fromEntries(Object.entries(BONES).map(([k, i]) => [k, FRAMES[i].o])));
+    this.cape.m.add(this.waist.m);
+    this.gale = 0;
     this.wear({});
     this.root.scale.setScalar(SCALE);
     this.sword = new T.Group();
@@ -307,6 +315,7 @@ export class Hero extends Limbs {
     u.uVein.value.set(L.vein).multiplyScalar(1.6);
     this.cape.m.visible = !!L.cape;
     if (L.cape) this.cape.dye(L.cape);
+    this.waist.dye(L.waist);
   }
   setSword(base, rarity) {
     const g = swordGeo(base, rarity);
@@ -602,265 +611,16 @@ export class Hero extends Limbs {
     this.j.back.rotation.x = Math.max(aft * 0.6, spring(s.back, aft * 0.7 + spd * 0.22, 200, 14, dt)) + fl;
 
     this.root.updateMatrixWorld(true);
-    if (this.cape.m.visible) this.cape.update(dt, this.torso, this.root, spd * 5);
+    if (this.cape.m.visible) {
+      // the gust of a blow, from when the blade comes round until it has stopped
+      const G0 = GUST[this.cname],
+        u = this.clip && G0 ? this.ct / this.cd : 2,
+        blows = G0 && u > G0[0] && u < G0[1] ? G0[2] : 0;
+      this.gale = damp(this.gale, blows, blows ? 16 : 5, dt);
+      this.cape.update(dt, this.torso, this.root, spd * 5, this.gale);
+      this.waist.update(dt, this.root, spd * 5, this.gale * 0.8);
+    }
     this.b.set(0, 0.45, 0).applyMatrix4(this.sword.matrixWorld);
     this.t.set(0, 2.4, 0).applyMatrix4(this.sword.matrixWorld);
-  }
-}
-
-/* ---------- a cape that is actually cloth ---------- */
-// Old wool: the hem is torn into tongues, longest in the middle and at the corners, the sides are frayed, there are rents in it, and
-// the mud never came out.
-function rags(m) {
-  const was = m.onBeforeCompile;
-  m.onBeforeCompile = (s) => {
-    was(s);
-    s.vertexShader = 'attribute vec2 weave; varying vec2 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=weave;');
-    s.fragmentShader =
-      `varying vec2 vW;
-      float hs(float n){ return fract(sin(n*91.7)*4375.5); }
-      float tear(float u){ float i=floor(u), f=fract(u), h=hs(i); return abs(f-(.25+.5*h))*(1.+h); }\n` +
-      s.fragmentShader.replace(
-        '#include <color_fragment>',
-        `{ float u=vW.x, v=vW.y, w=u+.012*sin(v*31.)+.006*sin(v*83.);
-          float c=abs(u-.5)*2., hem=1.-.2*smoothstep(.0,.45,c)+.17*smoothstep(.55,1.,c)-.17*tear(w*6.)-.075*tear(w*17.+4.)-.03*tear(w*41.);
-          if(v>hem) discard;
-          if(min(u,1.-u)<.02*v*(tear(v*17.+u*2.)*1.4+.1)) discard;
-          vec2 g=vec2(u*8.,v*6.5), k=floor(g), p=fract(g)-.5; float h=hs(k.x*7.+k.y*13.);
-          if(k.y>3.&&h>.7&&length(p*vec2(3.4,1.05)+.13*sin(p.yx*11.))<.2+.16*(h-.7)*3.) discard; }
-        #include <color_fragment>
-        { float t=sin(vW.x*420.)*sin(vW.y*520.); diffuseColor.rgb*=.94+.1*t*smoothstep(1.2,.3,fwidth(vW.x)*420.);
-          diffuseColor.rgb*=.86+.2*sin(vW.x*9.+vW.y*5.)*sin(vW.y*13.+2.);
-          float x=vW.x-.5, swag=smoothstep(.42,.05,vW.y);
-          diffuseColor.rgb*=.7+.5*mix(pow(.5+.5*sin(vW.x*37.+1.6*sin(vW.x*11.)+.7*sin(vW.y*3.)),1.5),.5+.5*sin((vW.y+x*x*1.5)*42.+sin(x*7.)),swag*.8);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.118,.08)*(.95+.1*t),.62*smoothstep(.55,1.02,vW.y+.13*sin(vW.x*13.)*sin(vW.y*17.+vW.x*5.))); }`,
-      )
-      // near-black wool must not be taken for near-black steel
-      .replace('#include <metalnessmap_fragment>', 'vec3 wool=diffuseColor.rgb;\n#include <metalnessmap_fragment>\ndiffuseColor.rgb=wool; metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.92);');
-  };
-  m.customProgramCacheKey = () => 'rags';
-  return m;
-}
-const o3 = V();
-export class Cape {
-  constructor(scene, mat, { len = 1.36, wide = 0.52, flare = 0.52, torn = 0 } = {}) {
-    // columns and rows crowd towards the border, so the gold trim stays narrow
-    const U = (this.U = [0, 0.055, 0.2, 0.35, 0.5, 0.65, 0.8, 0.945, 1]),
-      R = (this.R = [0, 0.11, 0.22, 0.33, 0.44, 0.55, 0.66, 0.77, 0.87, 0.965, 1]),
-      W = (this.W = U.length),
-      H = (this.H = R.length),
-      n = W * H;
-    this.p = new Float32Array(n * 3);
-    this.v = new Float32Array(n * 3);
-    this.o = new Float32Array(n * 3);
-    this.t = 0;
-    const g = (this.g = new T.BufferGeometry()),
-      col = [],
-      ix = [],
-      weave = [];
-    this.wide = wide;
-    this.flare = flare;
-    this.back = torn ? -0.182 : -0.2; // his top edge is tucked in under the collar
-    this.off = torn ? 0 : 0.03;
-    this.top = torn ? 0.578 : 0.575;
-    this.heavy = torn ? 27 : 18; // old wool trails down his back at a run, silk streams
-    this.lift = torn ? 0.25 : 1;
-    this.spread = torn ? 10 : 0; // how hard it is drawn out towards its corners
-    this.sag = torn ? -0.24 : 0.2; // his is slung between the shoulder plates and dips in the middle
-    g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage));
-    for (let j = 0; j < H; j++)
-      for (let i = 0; i < W; i++) {
-        col.push(0, 0, 0);
-        weave.push(U[i], R[j]);
-        if (i < W - 1 && j < H - 1) {
-          const k = j * W + i;
-          ix.push(k, k + W, k + 1, k + 1, k + W, k + W + 1);
-        }
-      }
-    g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-    if (torn) g.setAttribute('weave', new T.Float32BufferAttribute(weave, 2));
-    g.setIndex(ix);
-    g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3), 3));
-    this.m = new T.Mesh(g, mat);
-    this.m.castShadow = true;
-    this.m.frustumCulled = false;
-    this.m.renderOrder = 2;
-    scene.add(this.m);
-    this.a = V();
-    this.len = len;
-    this.pin = new Float32Array(W * 3);
-    this.dye({ dark: 0x2c1470, light: 0x7b3fe0, trim: 0xffd98a });
-  }
-  dye({ dark, light, trim }) {
-    const { U, R, W, H } = this,
-      C = this.g.attributes.color,
-      c = new T.Color(),
-      a = new T.Color(dark),
-      b = new T.Color(light),
-      au = new T.Color(trim);
-    for (let j = 0; j < H; j++)
-      for (let i = 0; i < W; i++) {
-        c.copy(a).lerp(b, R[j] ** 1.4 * (1 - 0.25 * Math.abs(Math.sin(U[i] * 12.6))));
-        if (i === 0 || i === W - 1 || j === H - 1) c.copy(au);
-        C.setXYZ(j * W + i, c.r, c.g, c.b);
-      }
-    C.needsUpdate = true;
-  }
-  update(dt, torso, root, wind) {
-    const { W, H, U, R, p, v, o, a, pin } = this,
-      s = root.scale.x,
-      full = this.len * s;
-    for (let i = 0; i < W; i++) {
-      const u = U[i] - 0.5;
-      // gathered in soft pleats across the shoulders
-      a.set(this.off + u * this.wide, this.top - u * u * this.sag, this.back + u * u * 0.22 - 0.012 * Math.cos(U[i] * 25)).applyMatrix4(torso.matrixWorld);
-      pin[i * 3] = a.x;
-      pin[i * 3 + 1] = a.y;
-      pin[i * 3 + 2] = a.z;
-    }
-    if (!this.on || Math.hypot(pin[0] - p[0], pin[2] - p[2]) > 1.6) {
-      this.on = true;
-      for (let j = 0; j < H; j++)
-        for (let i = 0; i < W; i++) {
-          const k = (j * W + i) * 3;
-          p[k] = pin[i * 3];
-          p[k + 1] = pin[i * 3 + 1] - R[j] * full;
-          p[k + 2] = pin[i * 3 + 2];
-          v[k] = v[k + 1] = v[k + 2] = 0;
-        }
-    }
-    // the same number of equal steps to every frame of a kind, or it trembles
-    const N = Math.max(1, Math.round(Math.min(0.05, dt) * 110)),
-      h = Math.max(1e-4, Math.min(0.05, dt) / N),
-      drag = 0.976 ** (h * 100),
-      f = root.rotation.y,
-      bx = -Math.sin(f),
-      bz = -Math.cos(f),
-      X = root.position.x,
-      Z = root.position.z,
-      y0 = root.position.y,
-      // the cloth lies along his back, however far he leans
-      top = o3.set(0, this.top, 0).applyMatrix4(torso.matrixWorld),
-      low = 0.8 * s,
-      tall = Math.max(0.3 * s, top.y - y0 - low),
-      lx = top.x - X,
-      lz = top.z - Z,
-      thick = Math.min(1.6, Math.hypot(1, lx / tall, lz / tall));
-    for (let n = dt > 1e-4 ? N : 0; n--; ) {
-      this.t += h;
-      o.set(p);
-      const t = this.t;
-      for (let k = W * 3, i = W; k < p.length; k += 3, i++) {
-        const j = (i / W) | 0,
-          w = Math.sin(t * 3.1 + i * 0.7) * 0.5 + Math.sin(t * 7.3 + j) * 0.5;
-        const out = this.spread * (U[i % W] - 0.5) * 2 * (1 - 0.5 * R[j]);
-        v[k] += (bx * (1.6 + wind * 0.8 * this.lift) + w * 2.2 + 1.2 - bz * out) * h;
-        v[k + 1] += (wind * this.lift - this.heavy + w) * h;
-        v[k + 2] += (bz * (1.6 + wind * 0.8 * this.lift) + w * 1.4 + bx * out) * h;
-        v[k] *= drag;
-        v[k + 1] *= drag;
-        v[k + 2] *= drag;
-        p[k] += v[k] * h;
-        p[k + 1] += v[k + 1] * h;
-        p[k + 2] += v[k + 2] * h;
-      }
-      for (let q = 0; q < 5; q++) {
-        p.set(pin);
-        const tie = (A, B, L, sA) => {
-          const dx = p[B] - p[A],
-            dy = p[B + 1] - p[A + 1],
-            dz = p[B + 2] - p[A + 2],
-            d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-4,
-            e = (d - L) / d;
-          const wa = sA ? 0 : 0.5,
-            wb = sA ? 1 : 0.5;
-          p[A] += dx * e * wa;
-          p[A + 1] += dy * e * wa;
-          p[A + 2] += dz * e * wa;
-          p[B] -= dx * e * wb;
-          p[B + 1] -= dy * e * wb;
-          p[B + 2] -= dz * e * wb;
-        };
-        for (let j = 0; j < H; j++) {
-          const wd = (this.wide + R[j] * this.flare) * s,
-            len = j ? (R[j] - R[j - 1]) * full : 0;
-          for (let i = 0; i < W; i++) {
-            const k = (j * W + i) * 3;
-            if (j) tie(k - W * 3, k, len, j === 1);
-            if (j && i) tie(k - 3, k, wd * (U[i] - U[i - 1]));
-          }
-        }
-        for (let k = W * 3; k < p.length; k += 3) {
-          const y = p[k + 1] - y0,
-            up = Math.min(1, Math.max(0, (y - low) / tall)),
-            ax = X + lx * up,
-            az = Z + lz * up,
-            dx = p[k] - ax,
-            dz = p[k + 2] - az,
-            d = Math.hypot(dx, dz),
-            r = (y > 1.62 * s ? 0.12 : y > 1.1 * s ? 0.2 : y > 0.62 * s ? 0.27 : 0.19) * s;
-          if (d < r && y < 1.75 * s) {
-            const l = d || 1;
-            p[k] = ax + (dx / l) * r;
-            p[k + 2] = az + (dz / l) * r;
-          }
-          if (p[k + 1] < 0.05) p[k + 1] = 0.05;
-          // it may billow, but never folds up over his head
-          const roof = pin[1] + 0.3 * s * R[(k / 3 / W) | 0];
-          if (p[k + 1] > roof) p[k + 1] = roof;
-          const fw = -(dx * bx + dz * bz) + (y > 1.1 * s ? 0.17 : 0.14) * s * (1 + (thick - 1) * (up > 0 ? 1 : 0));
-          if (fw > 0) {
-            p[k] += bx * fw * 0.6;
-            p[k + 2] += bz * fw * 0.6;
-          }
-        }
-      }
-      for (let k = 0; k < p.length; k++) {
-        v[k] = (p[k] - o[k]) / h;
-        if (v[k] > 26) v[k] = 26;
-        else if (v[k] < -26) v[k] = -26;
-      }
-    }
-    p.set(pin);
-    this.g.attributes.position.needsUpdate = true;
-    this.normals();
-  }
-  // what computeVertexNormals does, without the hundreds of small objects a frame it leaves behind
-  normals() {
-    const p = this.p,
-      I = this.g.index.array,
-      A = this.g.attributes.normal,
-      n = A.array;
-    n.fill(0);
-    for (let i = 0; i < I.length; i += 3) {
-      const a = I[i] * 3,
-        b = I[i + 1] * 3,
-        c = I[i + 2] * 3,
-        ux = p[c] - p[b],
-        uy = p[c + 1] - p[b + 1],
-        uz = p[c + 2] - p[b + 2],
-        vx = p[a] - p[b],
-        vy = p[a + 1] - p[b + 1],
-        vz = p[a + 2] - p[b + 2],
-        x = uy * vz - uz * vy,
-        y = uz * vx - ux * vz,
-        z = ux * vy - uy * vx;
-      n[a] += x;
-      n[a + 1] += y;
-      n[a + 2] += z;
-      n[b] += x;
-      n[b + 1] += y;
-      n[b + 2] += z;
-      n[c] += x;
-      n[c + 1] += y;
-      n[c + 2] += z;
-    }
-    for (let i = 0; i < n.length; i += 3) {
-      const l = Math.sqrt(n[i] * n[i] + n[i + 1] * n[i + 1] + n[i + 2] * n[i + 2]) || 1;
-      n[i] /= l;
-      n[i + 1] /= l;
-      n[i + 2] /= l;
-    }
-    A.needsUpdate = true;
   }
 }

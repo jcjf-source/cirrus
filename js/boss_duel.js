@@ -5,7 +5,8 @@ import { unpack } from './mesh.js';
 import { Trail } from './fx.js';
 import { BRILLIANT, ECLIPSE } from './fxkit.js';
 import { sfx, setMood } from './audio.js';
-import { Cape, CLIPS } from './hero.js';
+import { Cape } from './cloth.js';
+import { CLIPS } from './hero.js';
 import { BONES, FRAMES, SIZE } from './duelrig.js';
 import mesh from './mesh/boss_duel.js';
 
