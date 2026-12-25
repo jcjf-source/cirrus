@@ -47,10 +47,7 @@ const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`,
   mir = (s) => s + g('matrix(-1 0 0 1 64 0)', s),
   // four-pointed glint
   star = (x, y, r, f = '#fff') =>
-    p(
-      `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`,
-      f,
-    ),
+    p(`M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`, f),
   gem = (x, y, r, w = 0.8) =>
     `<path d="M${x} ${y - r}L${x + r * w} ${y}L${x} ${y + r}L${x - r * w} ${y}Z" fill="currentColor"/>` +
     p(`M${x} ${y - r}L${x + r * w} ${y}H${x - r * w}Z`, '#fff', 'opacity=".55"');
@@ -99,7 +96,7 @@ const SKILL = {
   ),
   leap: disc(
     'bLeap',
-    o(42, 20, 14.500, '#fff0c0') +
+    o(42, 20, 14.5, '#fff0c0') +
       o(42, 20, 12, '#240a35') +
       ln('M9 58C5 34 13 17 30 15', '#ffe2a4', 3, 'opacity=".75" stroke-dasharray="1 6"') +
       g('translate(33 33) rotate(152) scale(.8)', sword) +
@@ -111,11 +108,20 @@ const SKILL = {
     [
       [12, 13, 42],
       [21, 22, 48],
-      [30.500, 30, 40],
+      [30.5, 30, 40],
     ]
-      .map(([x, y, a]) => g(`rotate(${a} ${x} ${y})`, `<rect x="${x - 7}" y="${y - 4}" width="14" height="8" rx="4" fill="none" stroke="#0a2230" stroke-width="5.500"/><rect x="${x - 7}" y="${y - 4}" width="14" height="8" rx="4" fill="none" stroke="#e6fff5" stroke-width="2.800"/>`))
+      .map(([x, y, a]) =>
+        g(
+          `rotate(${a} ${x} ${y})`,
+          `<rect x="${x - 7}" y="${y - 4}" width="14" height="8" rx="4" fill="none" stroke="#0a2230" stroke-width="5.500"/><rect x="${x - 7}" y="${y - 4}" width="14" height="8" rx="4" fill="none" stroke="#e6fff5" stroke-width="2.800"/>`,
+        ),
+      )
       .join('') +
-      p('M33 30L42 34C52 38 58 47 51 55C44 62 31 58 28 46L22 48L28 34L38 43L33 45C36 52 43 54 46 50C49 45 43 40 36 38Z', '#0a2230', 'stroke="#0a2230" stroke-width="3" stroke-linejoin="round"') +
+      p(
+        'M33 30L42 34C52 38 58 47 51 55C44 62 31 58 28 46L22 48L28 34L38 43L33 45C36 52 43 54 46 50C49 45 43 40 36 38Z',
+        '#0a2230',
+        'stroke="#0a2230" stroke-width="3" stroke-linejoin="round"',
+      ) +
       p('M33 30L42 34C52 38 58 47 51 55C44 62 31 58 28 46L22 48L28 34L38 43L33 45C36 52 43 54 46 50C49 45 43 40 36 38Z', E),
   ),
   roar: disc(
@@ -145,8 +151,9 @@ const SKILL = {
       [-8, 0.55, '#34226e'],
       [0, 1, '#180d38'],
     ]
-      .map(([x, a, c]) =>
-        `<g transform="translate(${x} 0)" opacity="${a}">${p('M58 12C44 9 32 17 31 30C30 41 22 48 9 52C25 57 45 53 52 41C57 32 54 25 47 23C50 18 53 15 58 12Z', c)}${a === 1 ? p('M58 12C47 14 42 19 43 25L47 23C50 18 53 15 58 12Z', '#ff9dbb') + p('M31 30C30 41 22 48 9 52C24 53 36 47 38 33Z', '#6a48c4') + p('M44 29L51 30L46 33Z', '#fff3c4') : ''}</g>`,
+      .map(
+        ([x, a, c]) =>
+          `<g transform="translate(${x} 0)" opacity="${a}">${p('M58 12C44 9 32 17 31 30C30 41 22 48 9 52C25 57 45 53 52 41C57 32 54 25 47 23C50 18 53 15 58 12Z', c)}${a === 1 ? p('M58 12C47 14 42 19 43 25L47 23C50 18 53 15 58 12Z', '#ff9dbb') + p('M31 30C30 41 22 48 9 52C24 53 36 47 38 33Z', '#6a48c4') + p('M44 29L51 30L46 33Z', '#fff3c4') : ''}</g>`,
       )
       .join('') + ln('M4 20H20M2 31H14M7 42H15', '#fff', 2.6),
   ),
@@ -167,9 +174,7 @@ const SKILL = {
 const ART = {
   helm: [
     // horned circlet
-    mir(
-      p('M22 33C10 34 4 24 7 8C11 19 18 22 27 24Z', GD) + p('M7 8C11 19 18 22 27 24L24 28C15 27 9 20 7 8Z', G),
-    ) +
+    mir(p('M22 33C10 34 4 24 7 8C11 19 18 22 27 24Z', GD) + p('M7 8C11 19 18 22 27 24L24 28C15 27 9 20 7 8Z', G)) +
       p('M13 33Q32 20 51 33L49 46Q32 36 15 46Z', K) +
       p('M13 33Q32 20 51 33L50.500 37Q32 25 13.500 37Z', G) +
       p('M27 27L32 14L37 27L32 40Z', G) +
@@ -225,7 +230,7 @@ const ART = {
       p('M25 16L32 19L39 16L35 36H29Z', K) +
       p('M36 20A6.500 6.500 0 1036 31A5.500 5.500 0 0136 20Z', 'currentColor') +
       p('M18 36H46L47 43H17Z', G) +
-      gem(32, 39.500, 6, 1.1) +
+      gem(32, 39.5, 6, 1.1) +
       star(22, 51, 4, '#ffe6a8') +
       star(42, 53, 4, '#ffe6a8') +
       star(32, 55, 2.5),
@@ -242,7 +247,7 @@ const ART = {
     // iron fist
     p('M12 24L20 12H44L53 24L50 40L43 45V58H20V45L13 38Z', S) +
       p('M34 12H44L53 24L50 40L43 45V58H34Z', '#150a34', 'opacity=".5"') +
-      [15, 24.500, 34, 43.500].map((x) => p(`M${x} 22L${x + 4} 16L${x + 8} 22L${x + 4} 30Z`, G)).join('') +
+      [15, 24.5, 34, 43.5].map((x) => p(`M${x} 22L${x + 4} 16L${x + 8} 22L${x + 4} 30Z`, G)).join('') +
       p('M13 33H50L49 40H14Z', K) +
       ln('M21 33V39M30 33V39M40 33V39', '#0d0625', 2) +
       p('M17 45H46L48 52H15Z', G) +
@@ -286,11 +291,11 @@ const ART = {
       o(32, 46, 13, '#0d0625') +
       o(32, 46, 12, 'url(#pMoon)') +
       `<path d="M21 49A12 12 0 0043 49A13 13 0 0121 49Z" fill="currentColor"/>` +
-      o(27.500, 41, 3.4, '#fff', 'opacity=".9"'),
+      o(27.5, 41, 3.4, '#fff', 'opacity=".9"'),
     // moon locket
     ln('M10 5C10 20 20 26 32 28C44 26 54 20 54 5', G, 2.4) +
       o(32, 43, 17, GD) +
-      o(32, 43, 14.500, '#1a0f3c') +
+      o(32, 43, 14.5, '#1a0f3c') +
       p('M38 31A13 13 0 1042 51A11 11 0 0138 31Z', G) +
       star(39, 41, 6, 'currentColor') +
       p('M28 23H36L34 29H30Z', G),
@@ -316,7 +321,7 @@ const ART = {
     `<ellipse cx="32" cy="45" rx="17" ry="14" fill="none" stroke="#5a3314" stroke-width="8"/><ellipse cx="32" cy="44" rx="17" ry="14" fill="none" stroke="url(#pGold)" stroke-width="6"/>` +
       `<ellipse cx="32" cy="21" rx="21" ry="16" fill="url(#pGoldD)"/><ellipse cx="32" cy="20" rx="18" ry="13.500" fill="#1a0f3c"/>` +
       `<circle cx="32" cy="20" r="9" fill="currentColor"/>` +
-      o(34.500, 18.500, 7.4, '#0d0625') +
+      o(34.5, 18.5, 7.4, '#0d0625') +
       star(19, 19, 3.5) +
       star(46, 24, 3),
   ],
@@ -333,7 +338,12 @@ const GLYPH = {
     p('M27 32H37V45L32 49L27 45Z', G) +
     o(32, 39, 2.6, '#2b0f26'),
   stars:
-    ln('M12 46L25 34L39 40L52 15', '#b9a5ff', 2.4) + star(25, 34, 9, G) + star(52, 15, 11, G) + star(12, 46, 8, '#fff') + star(39, 40, 8, '#ff9dbb') + star(20, 13, 5, '#cbb8ff'),
+    ln('M12 46L25 34L39 40L52 15', '#b9a5ff', 2.4) +
+    star(25, 34, 9, G) +
+    star(52, 15, 11, G) +
+    star(12, 46, 8, '#fff') +
+    star(39, 40, 8, '#ff9dbb') +
+    star(20, 13, 5, '#cbb8ff'),
   arts:
     p('M8 13Q21 8 32 15Q43 8 56 13V52Q43 47 32 54Q21 47 8 52Z', GD) +
     p('M11 13Q22 10 31 17V50Q21 45 11 48Z', '#f8ecd8') +
@@ -343,10 +353,16 @@ const GLYPH = {
     [0, 45, 90, 135, 180, 225, 270, 315].map((a) => g(`rotate(${a} 32 32)`, p('M27 13L29 5H35L37 13Z', G))).join('') +
     `<circle cx="32" cy="32" r="16" fill="none" stroke="url(#pGold)" stroke-width="8"/>` +
     o(32, 32, 6, '#ff9dbb'),
-  shard: p('M32 4L48 26L32 60L16 26Z', C) + p('M32 4L48 26L32 32Z', '#d9c8ff') + p('M32 4L16 26L32 32Z', '#9a6bff') + p('M32 32L48 26L32 60Z', '#5a2fc0'),
+  shard:
+    p('M32 4L48 26L32 60L16 26Z', C) + p('M32 4L48 26L32 32Z', '#d9c8ff') + p('M32 4L16 26L32 32Z', '#9a6bff') + p('M32 32L48 26L32 60Z', '#5a2fc0'),
   dps: g('translate(32 32) rotate(42) scale(.95)', sword),
-  life: p('M32 57C8 40 4 26 10 16C16 7 28 9 32 19C36 9 48 7 54 16C60 26 56 40 32 57Z', 'url(#pRose)') + p('M14 19Q18 12 25 16Q17 18 16 27Q13 24 14 19Z', '#ffd3de'),
-  arm: p('M32 5L54 13V31Q53 48 32 59Q11 48 10 31V13Z', G) + p('M32 11L48 17V31Q47 43 32 52Q17 43 16 31V17Z', S) + p('M32 11L48 17V31Q47 43 32 52Z', '#150a34', 'opacity=".5"'),
+  life:
+    p('M32 57C8 40 4 26 10 16C16 7 28 9 32 19C36 9 48 7 54 16C60 26 56 40 32 57Z', 'url(#pRose)') +
+    p('M14 19Q18 12 25 16Q17 18 16 27Q13 24 14 19Z', '#ffd3de'),
+  arm:
+    p('M32 5L54 13V31Q53 48 32 59Q11 48 10 31V13Z', G) +
+    p('M32 11L48 17V31Q47 43 32 52Q17 43 16 31V17Z', S) +
+    p('M32 11L48 17V31Q47 43 32 52Z', '#150a34', 'opacity=".5"'),
 };
 
 /* ---------- omens ---------- */
@@ -357,24 +373,49 @@ const OMEN = {
     [46, 26],
     [32, 20],
   ]
-    .map(([x, y]) => o(x, y, 7, '#fff2d2') + p(`M${x - 11} ${y + 27}Q${x - 10} ${y + 9} ${x} ${y + 9}T${x + 11} ${y + 27}Z`, '#e8bd6a', 'stroke="#1d1038" stroke-width="1.500"'))
+    .map(
+      ([x, y]) =>
+        o(x, y, 7, '#fff2d2') +
+        p(`M${x - 11} ${y + 27}Q${x - 10} ${y + 9} ${x} ${y + 9}T${x + 11} ${y + 27}Z`, '#e8bd6a', 'stroke="#1d1038" stroke-width="1.500"'),
+    )
     .join(''),
-  tough: p('M32 7L53 14V31Q52 47 32 58Q12 47 11 31V14Z', G) + p('M32 7L53 14V31Q52 47 32 58Z', '#6d4219', 'opacity=".5"') + ln('M20 26L32 32L44 26M20 36L32 42L44 36', '#fff2d2', 3),
+  tough:
+    p('M32 7L53 14V31Q52 47 32 58Q12 47 11 31V14Z', G) +
+    p('M32 7L53 14V31Q52 47 32 58Z', '#6d4219', 'opacity=".5"') +
+    ln('M20 26L32 32L44 26M20 36L32 42L44 36', '#fff2d2', 3),
   elite: p('M8 48L6 18L20 30L32 10L44 30L58 18L56 48Z', G) + p('M8 50H56V57H8Z', GD) + gem(32, 36, 7),
-  glare: [0, 45, 90, 135, 180, 225, 270, 315].map((a) => g(`rotate(${a} 32 32)`, p('M28 17L32 3L36 17Z', G))).join('') + o(32, 32, 12, '#fff2d2') + o(32, 32, 5, '#e0472f'),
-  mend: p('M27 26H37V56H27Z', '#fff2d2') + p('M32 5Q42 17 32 24Q22 17 32 5Z', 'url(#pFire)') + p('M18 54H46V59H18Z', G) + ln('M12 34V44M7 39H17M52 34V44M47 39H57', '#8ff0b8', 3),
-  splinter: [0, 60, 120, 180, 240, 300].map((a) => g(`rotate(${a + 15} 32 32)`, p('M28 25L33 4L37 22Z', '#fff2d2'))).join('') + o(32, 32, 7, '#ff7a5c'),
-  verse: ln('M24 46V14L48 8V40', G, 4) + `<ellipse cx="18" cy="47" rx="8" ry="6" fill="#fff2d2"/><ellipse cx="42" cy="41" rx="8" ry="6" fill="#fff2d2"/>` + ln('M24 23L48 17', G, 4),
-  ash: [
-    [17, 20],
-    [44, 12],
-    [33, 34],
-  ]
-    .map(([x, y]) => p(`M${x} ${y - 9}Q${x + 9} ${y + 3} ${x} ${y + 10}Q${x - 9} ${y + 3} ${x} ${y - 9}Z`, 'url(#pFire)'))
-    .join('') + `<ellipse cx="32" cy="54" rx="22" ry="5" fill="none" stroke="#ff7a5c" stroke-width="3"/>`,
-  dry: p('M26 8H38V22L48 42Q52 55 40 56H24Q12 55 16 42L26 22Z', 'none', 'stroke="#fff2d2" stroke-width="3.500" stroke-linejoin="round"') + p('M19 47H45Q46 53 40 53H24Q18 53 19 47Z', 'url(#pRose)') + ln('M10 56L54 10', G, 4),
+  glare:
+    [0, 45, 90, 135, 180, 225, 270, 315].map((a) => g(`rotate(${a} 32 32)`, p('M28 17L32 3L36 17Z', G))).join('') +
+    o(32, 32, 12, '#fff2d2') +
+    o(32, 32, 5, '#e0472f'),
+  mend:
+    p('M27 26H37V56H27Z', '#fff2d2') +
+    p('M32 5Q42 17 32 24Q22 17 32 5Z', 'url(#pFire)') +
+    p('M18 54H46V59H18Z', G) +
+    ln('M12 34V44M7 39H17M52 34V44M47 39H57', '#8ff0b8', 3),
+  splinter:
+    [0, 60, 120, 180, 240, 300].map((a) => g(`rotate(${a + 15} 32 32)`, p('M28 25L33 4L37 22Z', '#fff2d2'))).join('') + o(32, 32, 7, '#ff7a5c'),
+  verse:
+    ln('M24 46V14L48 8V40', G, 4) +
+    `<ellipse cx="18" cy="47" rx="8" ry="6" fill="#fff2d2"/><ellipse cx="42" cy="41" rx="8" ry="6" fill="#fff2d2"/>` +
+    ln('M24 23L48 17', G, 4),
+  ash:
+    [
+      [17, 20],
+      [44, 12],
+      [33, 34],
+    ]
+      .map(([x, y]) => p(`M${x} ${y - 9}Q${x + 9} ${y + 3} ${x} ${y + 10}Q${x - 9} ${y + 3} ${x} ${y - 9}Z`, 'url(#pFire)'))
+      .join('') + `<ellipse cx="32" cy="54" rx="22" ry="5" fill="none" stroke="#ff7a5c" stroke-width="3"/>`,
+  dry:
+    p('M26 8H38V22L48 42Q52 55 40 56H24Q12 55 16 42L26 22Z', 'none', 'stroke="#fff2d2" stroke-width="3.500" stroke-linejoin="round"') +
+    p('M19 47H45Q46 53 40 53H24Q18 53 19 47Z', 'url(#pRose)') +
+    ln('M10 56L54 10', G, 4),
   thin: o(32, 32, 22, 'none', 'stroke="#b9a5ff" stroke-width="3" stroke-dasharray="3 6"') + p('M38 14A19 19 0 1050 42A17 17 0 0138 14Z', '#b9a5ff'),
-  breath: ln('M8 22H34Q43 22 43 15T35 9M8 34H26', '#fff2d2', 4) + o(44, 44, 13, 'none', 'stroke="#e8bd6a" stroke-width="4"') + ln('M44 37V44L49 47', '#fff2d2', 3),
+  breath:
+    ln('M8 22H34Q43 22 43 15T35 9M8 34H26', '#fff2d2', 4) +
+    o(44, 44, 13, 'none', 'stroke="#e8bd6a" stroke-width="4"') +
+    ln('M44 37V44L49 47', '#fff2d2', 3),
   other: star(32, 32, 26, G) + o(32, 32, 5, '#1d1038'),
 };
 const wrap = (s, c = '') => `<svg viewBox="0 0 64 64" class="${c}" aria-hidden="true">${s}</svg>`;
@@ -393,13 +434,34 @@ export function isleArt(pal, kind) {
     tree = (x, y, s) =>
       g(
         `translate(${x} ${y}) scale(${s})`,
-        p('M-1.500 0L-1 -10H1L1.500 0Z', '#4a2f5c') + o(-5, -13, 6, h(pal.leaf[0])) + o(5, -13, 6, h(pal.leaf[0])) + o(0, -18, 8, h(pal.leaf[0])) + o(-2, -20, 5, h(pal.leaf[1])) + o(-6, -15, 3, h(pal.leaf[1])),
+        p('M-1.500 0L-1 -10H1L1.500 0Z', '#4a2f5c') +
+          o(-5, -13, 6, h(pal.leaf[0])) +
+          o(5, -13, 6, h(pal.leaf[0])) +
+          o(0, -18, 8, h(pal.leaf[0])) +
+          o(-2, -20, 5, h(pal.leaf[1])) +
+          o(-6, -15, 3, h(pal.leaf[1])),
       ),
-    col = (x, y, H) => p(`M${x - 2.4} ${y}V${y - H}H${x + 2.4}V${y}Z`, '#fff6ea') + p(`M${x} ${y}V${y - H}H${x + 2.4}V${y}Z`, '#d9bcd2') + p(`M${x - 3.6} ${y - H - 2}H${x + 3.6}V${y - H}H${x - 3.6}Z`, '#f0c36a');
+    col = (x, y, H) =>
+      p(`M${x - 2.4} ${y}V${y - H}H${x + 2.4}V${y}Z`, '#fff6ea') +
+      p(`M${x} ${y}V${y - H}H${x + 2.4}V${y}Z`, '#d9bcd2') +
+      p(`M${x - 3.6} ${y - H - 2}H${x + 3.6}V${y - H}H${x - 3.6}Z`, '#f0c36a');
   const top = [
     tree(42, 45, 1.05) + col(66, 46, 14) + col(76, 47, 18) + tree(90, 47, 0.7),
-    col(40, 46, 20) + col(50, 46, 24) + col(60, 46, 24) + col(70, 46, 20) + p('M35 24L55 12L75 24Z', '#fff6ea') + p('M55 12L75 24H55Z', '#d9bcd2') + tree(90, 48, 0.9) + tree(27, 48, 0.6),
-    tree(28, 47, 0.8) + p('M50 47L54 16L60 6L66 16L70 47Z', '#fff6ea') + p('M60 6L66 16L70 47H60Z', '#d9bcd2') + p('M60 -2L63 6L60 10L57 6Z', '#f0c36a') + o(60, 24, 4, '#ff7a5c') + col(82, 47, 14) + tree(95, 48, 0.75),
+    col(40, 46, 20) +
+      col(50, 46, 24) +
+      col(60, 46, 24) +
+      col(70, 46, 20) +
+      p('M35 24L55 12L75 24Z', '#fff6ea') +
+      p('M55 12L75 24H55Z', '#d9bcd2') +
+      tree(90, 48, 0.9) +
+      tree(27, 48, 0.6),
+    tree(28, 47, 0.8) +
+      p('M50 47L54 16L60 6L66 16L70 47Z', '#fff6ea') +
+      p('M60 6L66 16L70 47H60Z', '#d9bcd2') +
+      p('M60 -2L63 6L60 10L57 6Z', '#f0c36a') +
+      o(60, 24, 4, '#ff7a5c') +
+      col(82, 47, 14) +
+      tree(95, 48, 0.75),
   ][kind % 3];
   return `<svg viewBox="0 0 120 104" aria-hidden="true"><defs>${lin(id + 'r', [h(pal.rock[1]), h(pal.rock[0]), '#2a1a50'])}${lin(id + 'g', [h(pal.grass[1]), h(pal.grass[0])])}${rad(id + 's', [h(pal.sky[1]), h(pal.sky[0]) + '99', h(pal.sky[0]) + '00'], 'cx=".5" cy=".5" r=".5"')}</defs>
 <ellipse cx="60" cy="46" rx="60" ry="50" fill="url(#${id}s)"/>${p('M10 48H110L94 62L88 74L74 80L66 99L56 86L44 80L36 68L20 62Z', `url(#${id}r)`)}${p('M60 50H110L94 62L88 74L74 80L66 99Z', '#1b0f3e', 'opacity=".28"')}<ellipse cx="60" cy="48" rx="51" ry="9" fill="url(#${id}g)"/>${p('M34 49Q56 43 88 50Q62 55 34 49Z', h(pal.path))}${top}${p('M2 70Q4 63 12 66Q18 59 26 66Q34 65 33 72H4Z', '#fff', 'opacity=".9"')}${p('M84 86Q86 79 93 82Q100 76 107 82Q116 82 114 89H86Z', '#fff', 'opacity=".75"')}</svg>`;

@@ -20,12 +20,20 @@
     <div id="hud" hidden>
       <div id="vitals">
         <button id="lvl" data-open="stars" aria-label="Level and star chart">
-          <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" /><circle class="v" cx="30" cy="30" r="26" pathLength="100" /></svg>
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <circle cx="30" cy="30" r="26" />
+            <circle class="v" cx="30" cy="30" r="26" pathLength="100" />
+          </svg>
           <b>1</b><em></em>
         </button>
         <div id="bars">
-          <div class="bar hp"><div><i class="lag"></i><i class="v"></i></div><b></b></div>
-          <div class="bar um"><div><i class="v"></i></div></div>
+          <div class="bar hp">
+            <div><i class="lag"></i><i class="v"></i></div>
+            <b></b>
+          </div>
+          <div class="bar um">
+            <div><i class="v"></i></div>
+          </div>
         </div>
       </div>
       <nav id="tabs">
@@ -34,7 +42,9 @@
       </nav>
       <div id="boss" hidden>
         <span></span>
-        <div class="bar"><div><i class="lag"></i><i class="v"></i></div></div>
+        <div class="bar">
+          <div><i class="lag"></i><i class="v"></i></div>
+        </div>
         <em></em>
       </div>
       <div id="got"></div>
