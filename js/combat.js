@@ -4,6 +4,10 @@ import { DANGER } from './fx.js';
 import { sfx, setMood } from './audio.js';
 import * as D from './data.js';
 
+// how much a creature resists being thrown, and how hard the sword bites when it meets it
+const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, hart: 1.35, boss: 1.6 };
+const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No railing'];
+
 export const Combat = (Base) =>
   class extends Base {
     /* ---------- damage ---------- */
@@ -16,54 +20,73 @@ export const Combat = (Base) =>
       if (p.roar > 0) d *= 1.3;
       if (crit) d *= 1.5 + s.critd;
       if (e.vuln > 0) d *= 1.35;
+      if (e.broke > 0) d *= 1.25;
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
       if (s.eclipse && p.hp < s.life / 2) d *= 1.35;
-      d = Math.max(1, Math.round(d));
+      d = Math.max(1, o.floor || 0, Math.round(d));
       if (e.shield > 0) {
         const a = Math.min(e.shield, d);
         e.shield -= a;
         e.hp -= d - a;
       } else e.hp -= d;
       e.flash = 1;
+      const over = -e.hp / e.max; // how far past dead, for the messier ends
       this.num(e, d, crit ? 'crit' : o.dot ? 'dot' : '');
       this.alert(e);
       const dx = e.x - p.x,
         dz = e.z - p.z,
         l = Math.hypot(dx, dz) || 1,
         big = e.kind === 'boss',
-        kn = (o.knock ?? 4) * (big ? 0 : e.elite ? 0.35 : e.kind === 'hart' ? 0.5 : 1);
+        wt = WEIGHT[e.kind] || 1,
+        kn = ((o.knock ?? 4) * (big ? 0 : e.elite && !(e.broke > 0) ? 0.35 : 1)) / wt;
       if (!o.dot) {
-        e.vx += (dx / l) * kn;
-        e.vz += (dz / l) * kn;
+        // blows push along the sweep of the blade as well as straight back
+        const sd = (o.side || 0) * 0.65,
+          ux = dx / l + (dz / l) * sd,
+          uz = dz / l - (dx / l) * sd,
+          ul = Math.hypot(ux, uz);
+        e.vx += (ux / ul) * kn;
+        e.vz += (uz / ul) * kn;
+        if (kn > 0.5) e.kb = 0.45;
+        e.jolt = Math.max(e.jolt || 0, o.src === 'whirl' ? 0.03 : 0.05 + Math.min(2.4, mult) * 0.022);
+        // in a crowd only the first few blows of a frame get the full fireworks
+        const loud = (this.loud = (this.loud || 0) + 1) < 7;
         const y = Math.min(1.5, e.m.h * 0.55),
           hx = e.x - (dx / l) * e.r * 0.8,
           hz = e.z - (dz / l) * e.r * 0.8,
           hv = Math.min(1.6, mult) * (crit ? 1.35 : 1);
-        this.fx.star(hx, y, hz, (big ? 3 : 1.75) * (0.7 + hv * 0.35), crit ? 0xffe28a : 0xe6d4ff);
+        if (loud) this.fx.star(hx, y, hz, (big ? 3 : 1.75) * (0.7 + hv * 0.35), crit ? 0xffe28a : 0xe6d4ff);
         this.fx.sparks(
           hx,
           y,
           hz,
-          crit ? 12 : 6,
+          loud ? (crit ? 12 : 6) : 2,
           crit ? [0xffe28a, 0xffffff, this.hero.edge] : [this.hero.edge, 0xffffff],
           crit ? 17 : 12,
           dx / l,
           dz / l,
         );
-        this.fx.shards(e.x, y, e.z, crit ? 5 : 2, [0xffffff, 0xffd98a], 4, (dx / l) * 3, (dz / l) * 3);
+        if (loud) this.fx.shards(e.x, y, e.z, crit ? 5 : 2, [0xffffff, 0xffd98a], 4, (dx / l) * 3, (dz / l) * 3);
         sfx(crit ? 'crit' : 'hit', hv, this.pan(e.x));
         e.kx = (e.kx || 0) + (dx / l) * 5.5 * hv * (big ? 0.12 : e.elite ? 0.5 : 1);
         e.kz = (e.kz || 0) + (dz / l) * 5.5 * hv * (big ? 0.12 : e.elite ? 0.5 : 1);
         e.sqv = (e.sqv || 0) + (big ? 1 : 4) * hv;
-        if (o.lift && !big && !e.elite && e.kind !== 'wisp') {
-          e.vy = Math.max(e.vy || 0, o.lift);
+        const up = o.lift || (e.y > 0.25 ? 3.2 : 0); // anything already in the air stays there a little longer
+        if (up && !big && (!e.elite || e.broke > 0) && e.kind !== 'wisp') {
+          e.vy = Math.max(e.vy || 0, up / Math.sqrt(wt));
           e.y = Math.max(e.y || 0, 0.01);
           e.stun = Math.max(e.stun, 0.55);
           this.cancel(e);
         }
         this.camKick(dx / l, dz / l, crit ? 0.22 : 0.08);
-        this.freeze = Math.max(this.freeze, o.src === 'whirl' ? (crit ? 0.03 : 0.012) : crit ? 0.085 : mult > 1.5 ? 0.075 : 0.045);
-        this.shake(crit ? 0.34 : 0.16);
+        {
+          const bite = 0.7 + wt * 0.35 + (e.elite ? 0.2 : 0);
+          this.freeze = Math.max(
+            this.freeze,
+            o.src === 'whirl' ? (crit ? 0.024 : 0.008) * bite : Math.min(0.13, (0.026 + Math.min(3, mult) * 0.016 + (crit ? 0.034 : 0)) * bite),
+          );
+        }
+        this.shake(crit ? 0.3 : 0.14);
         if (crit) this.post.kick = Math.max(this.post.kick, 0.5);
         if (s.loh) this.heal(s.loh, 1);
         if (p.roar > 0 && this.s.mods.roar === 'blood') this.heal(d * 0.06 + 2, 1);
@@ -71,12 +94,48 @@ export const Combat = (Base) =>
       if (o.stun && !big) {
         e.stun = Math.max(e.stun, o.stun * (e.elite ? 0.5 : 1));
         this.cancel(e);
-      } else if (!o.dot && !e.elite && ['wisp', 'choir', 'votary', 'candle'].includes(e.kind) && mult >= 1.4) {
-        e.stun = Math.max(e.stun, 0.3);
-        this.cancel(e);
       }
-      if (e.hp <= 0) this.slay(e);
+      if (e.hp <= 0) this.slay(e, over);
+      else if (!o.dot && e.guard) this.batter(e, mult * (crit ? 1.4 : 1) * (o.src === 'whirl' ? 1.15 : 1));
       return d;
+    }
+    // Every blow chips at a creature's balance. Lesser ones reel; champions crack open and wait for the end.
+    batter(e, v) {
+      if (e.broke > 0) return;
+      e.pz += v;
+      e.pzT = 2.4;
+      if (e.pz < e.guard) return;
+      e.pz = 0;
+      if (!e.elite) {
+        if (e.kind === 'boss' || e.st === 'charge') return;
+        e.stun = Math.max(e.stun, e.kind === 'hart' ? 0.7 : 0.42);
+        e.sqv = (e.sqv || 0) + 5;
+        e.guard *= 1.35; // each time it learns to stand firmer
+        return this.cancel(e);
+      }
+      e.broke = 3.6;
+      e.stun = 0;
+      e.shield = 0;
+      this.cancel(e);
+      const y = Math.min(2, e.m.h * 0.6);
+      this.num(e, 'Broken', 'crit');
+      this.fx.shards(e.x, y, e.z, 14, [0xffffff, 0xffd98a, 0xffc45a], 8);
+      this.fx.sparks(e.x, y, e.z, 20, [0xffc45a, 0xfff0c0], 15);
+      this.fx.ring(e.x, e.z, 3.4, 0xffd070, 0.5);
+      this.post.wave(e.x, 1, e.z, 0.7, this.cam);
+      this.freeze = Math.max(this.freeze, 0.11);
+      this.shake(0.5);
+      this.punch(0.7);
+      sfx('shatter');
+      sfx('heavy');
+      this.tip('broke', 'It has cracked open. Strike to finish it');
+    }
+    // a line of advice, once in a lifetime
+    tip(id, text) {
+      const t = (this.s.tips ??= {});
+      if (t[id]) return;
+      t[id] = 1;
+      this.ui.toast(text, 3200);
     }
     heal(v, quiet) {
       const p = this.p;
@@ -96,14 +155,70 @@ export const Combat = (Base) =>
       e.m.atk = 0;
     }
     alert(e) {
-      if (e.st !== 'idle') return;
+      if (e.st !== 'idle' && e.st !== 'march') return;
+      if (e.st === 'march') sfx('choir');
       for (const f of this.foes)
-        if (f.pack === e.pack && f.st === 'idle') {
+        if (f.pack === e.pack && (f.st === 'idle' || f.st === 'march')) {
           f.st = 'chase';
-          f.cd = rand(0.2, 1.2);
+          f.cd = rand(0.4, 1.4);
+          // a start of surprise
+          f.sqv = (f.sqv || 0) - 5;
+          if (f.kind !== 'wisp' && !(f.y > 0)) {
+            f.vy = rand(2.4, 3.8);
+            f.y = 0.01;
+          }
         }
     }
-    slay(e) {
+    // over the edge: the full reward, and a long fall
+    fell(e, dx, dz) {
+      const v = Math.max(6.5, Math.hypot(e.vx, e.vz)),
+        l = Math.hypot(dx, dz) || 1;
+      this.num(e, pick(FALL), 'crit');
+      this.fallers.push({
+        e,
+        vx: (dx / l) * v,
+        vz: (dz / l) * v,
+        vy: 4.5 + (e.vy || 0) * 0.5,
+        y: e.y || 0,
+        w: rand(4, 8) * (Math.random() < 0.5 ? -1 : 1),
+      });
+      if (!e.m.swarm) sfx('finish');
+      e.fell = true;
+      this.slay(e, 0);
+    }
+    updateFallers(dt) {
+      for (const f of this.fallers) {
+        const e = f.e;
+        f.vy -= 22 * dt;
+        f.y += f.vy * dt;
+        e.m.root.position.x += f.vx * dt;
+        e.m.root.position.z += f.vz * dt;
+        e.m.root.position.y = f.y;
+        e.m.root.rotation.x += f.w * dt;
+        if (f.y > -16) continue;
+        f.done = true;
+        const q = e.m.root.position;
+        this.fx.burst(q.x, q.y, q.z, 14, [0xffdf9a, 0xffffff], 7, { s: 0.6, l: 0.9 });
+        e.m.free();
+      }
+      if (this.fallers.some((f) => f.done)) this.fallers = this.fallers.filter((f) => !f.done);
+    }
+    // something flew into something solid
+    slam(e, nx, nz, solid) {
+      const v = Math.hypot(e.vx, e.vz);
+      e.kb = 0;
+      e.vx = nx * v * 0.25;
+      e.vz = nz * v * 0.25;
+      e.sqv = (e.sqv || 0) + 7;
+      this.fx.dust(e.x - nx * e.r, e.z - nz * e.r, 7, 0.9);
+      this.camKick(-nx, -nz, 0.14);
+      this.shake(0.28);
+      sfx('boom', 0.35, this.pan(e.x));
+      e.stun = Math.max(e.stun, e.elite ? 0.3 : 0.7);
+      this.cancel(e);
+      if (solid) this.hit(e, 0.7, { knock: 0, src: 'slam' });
+    }
+    slay(e, over = 0) {
       e.dead = true;
       this.cancel(e);
       if (e.beam) {
@@ -116,15 +231,25 @@ export const Combat = (Base) =>
       if (w) return this.bossDie(e);
       s.kills++;
       sfx('shatter');
+      p.streak = p.streakT > 0 ? p.streak + 1 : 1;
+      p.streakT = 1;
+      if (p.streak === 8) {
+        this.freeze = Math.max(this.freeze, 0.07);
+        this.punch(0.8);
+        this.fx.ring(p.x, p.z, 5.5, 0xc7a2ff, 0.5);
+        this.post.wave(p.x, 0.6, p.z, 0.8, this.cam);
+        this.buzz(14);
+        sfx('finish');
+      }
       const y = Math.min(1.4, e.m.h * 0.5),
         n = e.elite ? 26 : e.kind === 'wisp' ? 6 : 13,
         dx = e.x - p.x,
         dz = e.z - p.z,
         l = Math.hypot(dx, dz) || 1;
-      this.fx.shatter(e.kind, e.m.root, dx / l, dz / l, e.elite ? 1.35 : 1);
+      if (!e.fell) this.fx.shatter(e.kind, e.m.root, dx / l, dz / l, (e.elite ? 1.35 : 1) + Math.min(0.5, over * 0.5));
       this.fx.shards(e.x, y, e.z, n >> 2, [0xffffff, 0xffe9d8, 0xffd070], 6, (dx / l) * 5, (dz / l) * 5);
       this.fx.sparks(e.x, y, e.z, e.elite ? 22 : 9, [0xffc45a, 0xfff0c0], 13);
-      for (let i = 0; i < (e.elite ? 12 : 4); i++)
+      for (let i = 0; i < (e.elite ? 12 : e.weak ? 1 : 4); i++)
         this.fx.mote(e.x + rand(-0.4, 0.4), y + rand(-0.4, 0.6), e.z + rand(-0.4, 0.4), {
           vy: rand(1.5, 3.5),
           c: 0xffdf9a,
@@ -133,7 +258,11 @@ export const Combat = (Base) =>
           drag: 1,
         });
       const last = !this.foes.some((f) => f !== e && !f.dead && f.pack === e.pack);
-      if (e.elite || (last && e.pack !== 'd' && e.kind !== 'wisp' && !this.boss)) this.finish(e);
+      if (e.elite || (last && e.pack !== 'd' && e.kind !== 'wisp' && !this.boss && !this.pending(e.plat))) this.finish(e);
+      if (e.pack === 'parade' && this.parade) {
+        this.parade.x = e.x;
+        this.parade.z = e.z;
+      }
       if (e.elite) {
         this.shake(0.6);
         this.freeze = 0.12;
@@ -142,13 +271,14 @@ export const Combat = (Base) =>
         this.post.wave(e.x, 1, e.z, 1, this.cam);
         sfx('boom');
       }
-      e.m.free();
+      if (!e.fell) e.m.free();
       this.foes = this.foes.filter((f) => f !== e);
-      this.xp(e.d.xp * (e.elite ? 5 : 1) * Math.pow(1.33, s.tier));
-      this.drop(e);
+      this.mourn(e, over);
+      this.xp(e.d.xp * (e.elite ? 5 : 1) * (e.xpk ?? 1) * Math.pow(1.33, s.tier));
+      if (!e.weak || Math.random() < 0.3) this.drop(e);
       if (this.st.killheal) this.heal(this.st.life * this.st.killheal, 1);
       p.um = Math.min(100, p.um + 2);
-      p.sip += e.elite ? 6 : 1;
+      p.sip += e.elite ? 6 : e.weak ? 0.35 : 1;
       if (p.sip >= 12) {
         p.sip -= 12;
         if (p.flasks < 3) {
@@ -170,12 +300,52 @@ export const Combat = (Base) =>
           });
         });
       }
-      if (!this.foes.some((f) => f.plat === e.plat) && !this.cleared[e.plat]) {
+      if (!this.foes.some((f) => f.plat === e.plat) && !this.cleared[e.plat] && this.world.lay.P[e.plat] && !this.pending(e.plat)) {
         this.cleared[e.plat] = 1;
         if (this.world.lay.P[e.plat].kind !== 'dock') {
           this.ui.toast('The light here is out');
           p.flasks = Math.min(3, p.flasks + 1);
         }
+      }
+    }
+    // what a death does to those standing near it
+    mourn(e, over) {
+      const x = e.x,
+        z = e.z;
+      if (e.kind === 'wisp' && !e.spent) {
+        // a popped wisp sets off its neighbours, one after another
+        this.after(0.07, () => {
+          this.near(x, z, 1.4, (f) => {
+            if (f.kind === 'wisp') this.hit(f, 0.3, { dot: 1, floor: Math.ceil(e.max * 0.55) });
+          });
+        });
+      } else if (!e.fell && over > 0.3 && !e.shard) {
+        // porcelain killed much harder than it needed becomes shrapnel
+        this.fx.shards(x, 1, z, 10, [0xffffff, 0xffe9d8], 11);
+        this.after(0.06, () =>
+          this.near(x, z, 2.5, (f) => {
+            f.shard = true;
+            this.hit(f, Math.min(0.9, 0.3 + over * 0.4), { knock: 3, src: 'shard', crit: false });
+            if (!f.dead) f.shard = false;
+          }),
+        );
+      }
+      const lead = e.elite && e.pack !== 'boss';
+      for (const f of this.foes) {
+        if (f.dead || f.pack !== e.pack || f.kind === 'boss' || f.st === 'idle') continue;
+        if (e.kind === 'candle' && f.emp > 0) {
+          f.emp = f.shield = 0;
+          f.stun = Math.max(f.stun, f.elite ? 0.4 : 0.9);
+          this.cancel(f);
+          this.num(f, 'Snuffed', 'dot');
+        }
+        if (Math.hypot(f.x - x, f.z - z) > (lead ? 14 : 6)) continue;
+        if (lead) {
+          f.fear = rand(1.1, 1.7);
+          this.cancel(f);
+        } else if (f.st === 'chase' && !e.weak && !f.elite && Math.random() < 0.4) f.fear = Math.max(f.fear, rand(0.25, 0.5));
+        else continue;
+        f.sqv = (f.sqv || 0) - 4;
       }
     }
     xp(v) {
@@ -195,9 +365,13 @@ export const Combat = (Base) =>
         this.ui.level(s.lvl, k);
       }
     }
-    hurt(d, src, kind) {
+    hurt(d, src) {
       const p = this.p;
-      if (p.dead || p.inv > 0 || this.mode !== 'play') return false;
+      if (p.dead || this.mode !== 'play') return false;
+      if (p.inv > 0) {
+        if (p.act?.id === 'dodge' && p.act.t < 0.26) this.perfect();
+        return false;
+      }
       const s = this.st;
       d *= 1 - s.armour / (s.armour + 95 * Math.pow(1.17, this.s.tier));
       if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
@@ -208,6 +382,19 @@ export const Combat = (Base) =>
       this.num({ x: p.x, z: p.z }, '-' + d, 'hurt');
       this.hero.mat.userData.u.uFlashC.value.set(DANGER);
       this.hero.mat.userData.u.uFlash.value = 0.8;
+      p.inv = Math.max(p.inv, 0.28);
+      if (src && src.x !== undefined) {
+        const dx = p.x - src.x,
+          dz = p.z - src.z,
+          l = Math.hypot(dx, dz) || 1,
+          k = Math.min(1.6, d / (s.life * 0.12));
+        this.hero.flinch?.(dx / l, dz / l);
+        this.camKick(dx / l, dz / l, 0.2 * k);
+        if (!p.act || p.act.id === 'attack') {
+          p.vx += (dx / l) * 3.2 * k;
+          p.vz += (dz / l) * 3.2 * k;
+        }
+      }
       this.shake(0.5);
       this.freeze = Math.max(this.freeze, 0.04);
       this.post.kick = Math.max(this.post.kick, 0.6);
@@ -216,6 +403,38 @@ export const Combat = (Base) =>
       this.ui.hurt();
       if (p.hp <= 0) this.die();
       return true;
+    }
+    // Resolves a blow: inside(x, z) says whether a spot is under it. Slipping out just in time counts for something.
+    blow(e, inside, dmg) {
+      const p = this.p,
+        a = p.act;
+      if (e?.emp > 0) dmg *= 1.2;
+      if (e?.prey?.on && Math.hypot(e.prey.x - e.x, e.prey.z - e.z) < 2.9) this.scar(e.prey, dmg);
+      if (inside(p.x, p.z)) return this.hurt(dmg, e);
+      if (a?.id === 'dodge' && a.t < 0.26 && inside(a.x0, a.z0)) this.perfect();
+      return false;
+    }
+    perfect() {
+      const p = this.p;
+      if (p.act.clean || p.cleanT > 0) return;
+      p.act.clean = true;
+      p.cleanT = 0.9;
+      p.inv = Math.max(p.inv, 0.5);
+      p.sure = true;
+      p.sureT = 3;
+      p.um = Math.min(100, p.um + 18);
+      this.focus = 0.75;
+      this.num({ x: p.x, z: p.z }, 'Perfect', 'crit');
+      this.fx.ring(p.x, p.z, 4.2, 0xc7a2ff, 0.45);
+      this.fx.sparks(p.x, 1, p.z, 16, [0xc7a2ff, 0xffffff], 13);
+      this.fx.burst(p.x, 0.9, p.z, 12, [0x2a0f66, 0x9a6bff, 0xffffff], 6);
+      this.post.wave(p.x, 0.8, p.z, 0.9, this.cam);
+      this.post.kick = Math.max(this.post.kick, 0.8);
+      this.punch(0.5);
+      this.buzz(16);
+      sfx('ready');
+      sfx('finish');
+      this.tip('perfect', 'A perfect dodge. Your next blow is a certain critical');
     }
     die() {
       const p = this.p;
@@ -257,12 +476,20 @@ export const Combat = (Base) =>
       p.inv = 2;
       p.flasks = 3;
       p.act = null;
+      p.mx = p.mz = p.vx = p.vz = 0;
+      this.focus = this.closeT = 0;
+      this.eventReset();
       p.cds = {};
       for (const f of this.foes) {
         this.cancel(f);
+        f.fear = f.broke = 0;
+        if (f.st === 'march') continue;
         f.x = f.hx;
         f.z = f.hz;
         f.st = 'idle';
+        f.enter = null;
+        f.y = f.vy = f.born = 0;
+        f.prey = null;
         f.hp = Math.max(f.hp, f.max * 0.5);
       }
       this.hero.root.visible = true;
@@ -283,7 +510,7 @@ export const Combat = (Base) =>
     press(id) {
       if (this.mode !== 'play' || !this.p || this.p.dead) return;
       this.p.buf = id;
-      this.p.bufT = 0.28;
+      this.p.bufT = id === 'dodge' ? 0.3 : 0.45;
     }
     flask() {
       const p = this.p;
@@ -302,13 +529,16 @@ export const Combat = (Base) =>
       const i = this.in,
         m = Math.hypot(i.mx, i.my) > 0.2,
         a = m ? Math.atan2(i.mx, i.my) : this.hero.face;
-      p.act = { id: 'dodge', t: 0, dur: 0.44, a };
+      p.act = { id: 'dodge', t: 0, dur: 0.44, a, x0: p.x, z0: p.z };
       p.inv = Math.max(p.inv, 0.38);
       this.hero.face = a;
       this.hero.spin = 0;
       this.hero.play('roll', 0.44);
       sfx('dodge');
-      p.sure = !!this.st.motion;
+      if (this.st.motion) {
+        p.sure = true;
+        p.sureT = 3;
+      }
       this.fx.burst(p.x, 0.3, p.z, 7, [0xffffff, 0xd9c6ff], 4, { s: 0.5 });
       if (this.st.myth.wing) {
         const x = p.x,
@@ -328,7 +558,7 @@ export const Combat = (Base) =>
           d = rand(0.2, 0.9) * r;
         this.fx.spike(x + Math.sin(a) * d, z + Math.cos(a) * d, 0.55, d * 0.02);
       }
-      this.near(x, z, r, (e) => this.hit(e, mult, { knock: 6, lift: mult > 2 ? 6.5 : 0, ...o }));
+      this.near(x, z, r, (e) => this.hit(e, mult, { knock: 9, lift: mult > 2 ? 6.5 : 0, ...o }));
       this.fx.crack(x, z, r * 0.95);
       this.fx.dust(x, z, 12, r * 0.75);
       this.post.wave(x, 0.5, z, Math.min(1.4, r * 0.26), this.cam);
@@ -343,26 +573,21 @@ export const Combat = (Base) =>
         sp = (1 + s.aspd) * (p.roar > 0 ? 1.2 : 1),
         k = D.SKILLS[id];
       if (id === 'attack') {
-        const n = p.comboT > 0 ? p.combo : 0;
-        h.face = this.aim();
-        const dur = (n === 2 ? 0.66 : 0.5) / sp;
-        p.act = { id, n, t: 0, dur, at: n === 2 ? 0.53 : 0.4, fired: false };
+        const t0 = this.aim(),
+          t = this.reach(t0);
+        h.face = t0;
+        if (t?.broke > 0) return this.execute(t);
+        const n = p.comboT > 0 ? p.combo : 0,
+          dur = (n === 2 ? 0.66 : 0.5) / sp;
+        p.act = { id, n, t: 0, dur, at: n === 2 ? 0.53 : 0.4, fired: false, tgt: t, face: t0 };
         h.play('swing' + n, dur);
         p.combo = (n + 1) % 3;
-        p.comboT = dur + 0.55;
-        {
-          const near = this.foes.some((e) => !e.dead && Math.hypot(e.x - p.x, e.z - p.z) < e.r + 1.25);
-          const v = near ? 0.8 : n === 2 ? 5.5 : 3.6;
+        p.comboT = dur + 0.6;
+        // with nobody to step to, the swing still carries you forward
+        if (!t) {
+          const v = n === 2 ? 5.5 : 3.6;
           p.vx += Math.sin(h.face) * v;
           p.vz += Math.cos(h.face) * v;
-        }
-        const t = this.target(5.5);
-        if (t && this.in.touch) {
-          const d = Math.hypot(t.x - p.x, t.z - p.z) - t.r;
-          if (d > 1.7) {
-            p.vx += Math.sin(h.face) * Math.min(9, (d - 1.2) * 4.5);
-            p.vz += Math.cos(h.face) * Math.min(9, (d - 1.2) * 4.5);
-          }
         }
         return;
       }
@@ -434,6 +659,55 @@ export const Combat = (Base) =>
         p.inv = Math.max(p.inv, 0.5);
       }
     }
+    // who a swing at this angle is meant for, if they are near enough to step to
+    reach(f) {
+      const p = this.p,
+        far = this.in.touch ? 5.6 : 4.2;
+      let b = null,
+        bs = far;
+      for (const e of this.foes) {
+        if (e.dead || e.born > 0) continue;
+        const d = Math.hypot(e.x - p.x, e.z - p.z) - e.r,
+          a = Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z)));
+        if (d > far || a > 0.75) continue;
+        const s = d + a * 1.5 - (e === p.tgt ? 1.5 : 0) - (e.broke > 0 ? 3 : 0);
+        if (s < bs) {
+          bs = s;
+          b = e;
+        }
+      }
+      return b;
+    }
+    // keeps a swing honest: turns with the target and closes the gap so the blade lands where it was meant to
+    stalk(a, dt) {
+      const p = this.p,
+        h = this.hero,
+        e = a.tgt;
+      if (!e || e.dead || a.fired) return;
+      const dx = e.x - p.x,
+        dz = e.z - p.z,
+        d = Math.hypot(dx, dz),
+        want = e.r + (a.id === 'execute' ? 1.3 : a.n === 2 ? 1.75 : 1.45),
+        left = Math.max(0.02, a.at * a.dur - a.t);
+      h.face += angDiff(h.face, Math.atan2(dx, dz)) * (1 - Math.exp(-16 * dt));
+      const gap = d - want;
+      if (gap <= 0) return;
+      const v = Math.min(gap / Math.max(dt, left * 0.55), a.id === 'execute' ? 26 : 17);
+      p.x += (dx / d) * v * dt;
+      p.z += (dz / d) * v * dt;
+    }
+    execute(e) {
+      const p = this.p,
+        h = this.hero;
+      p.act = { id: 'execute', t: 0, dur: 0.72, at: 0.53, fired: false, tgt: e };
+      p.inv = Math.max(p.inv, 0.95);
+      p.combo = 0;
+      e.broke = Math.max(e.broke, 1.2);
+      h.play('swing2', 0.72);
+      this.closeT = 0.6;
+      sfx('heavy');
+      this.fx.ring(e.x, e.z, 2.6, 0xc7a2ff, 0.4);
+    }
     fire(a) {
       const p = this.p,
         h = this.hero,
@@ -443,9 +717,31 @@ export const Combat = (Base) =>
         md = this.s.mods[a.id],
         sx = Math.sin(f),
         sz = Math.cos(f);
+      if (a.id === 'execute') {
+        const e = a.tgt,
+          x = p.x + sx * 1.7,
+          z = p.z + sz * 1.7;
+        this.fx.crack(x, z, 3);
+        this.fx.ring(x, z, 4.5, 0x9a6bff, 0.5);
+        for (let i = 0; i < 10; i++) this.fx.spike(x + rand(-1.6, 1.6), z + rand(-1.6, 1.6), 0.8, i * 0.012);
+        this.fx.dust(x, z, 14, 2.4);
+        this.post.wave(x, 0.4, z, 1.3, this.cam);
+        this.shake(0.7);
+        this.punch(1.2);
+        this.buzz(35);
+        sfx('boom');
+        sfx('crit', 1);
+        if (e && !e.dead) {
+          this.hit(e, 5, { crit: true, src: 'execute', knock: 16, lift: 5, floor: Math.round(e.max * 0.4) });
+          e.broke = 0;
+        }
+        this.near(x, z, 3, (f) => f !== e && this.hit(f, 1.6, { src: 'execute', knock: 11, lift: 5 }));
+        p.um = Math.min(100, p.um + 25);
+        return;
+      }
       if (a.id === 'attack') {
         let n = 0;
-        const crit = p.sure;
+        const crit = p.sure || a.gleam;
         p.sure = false;
         const rg = 3.5 * Math.sqrt(ar);
         if (a.n < 2) {
@@ -453,27 +749,29 @@ export const Combat = (Base) =>
           this.fx.slash(p.x + sx * 0.2, 1.05, p.z + sz * 0.2, f, rg, 3.1, a.n ? 1 : -1, { c2: h.edge, tilt: a.n ? 0.12 : -0.12 });
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {
-              this.hit(e, 1, { crit });
+              this.hit(e, 1, { crit, side: a.n ? -1 : 1, knock: 4.2 });
               n++;
             }
           });
         } else {
           sfx('heavy');
-          const x = p.x + sx * 2.1,
+          const pw = a.pw || 0, // 0 for a quick slam, 1 for one held to the top
+            x = p.x + sx * 2.1,
             z = p.z + sz * 2.1,
-            r = 2.35 * Math.sqrt(ar);
+            r = (2.35 + pw * 1.05) * Math.sqrt(ar);
           this.fx.ring(x, z, r + 0.4, 0x5a35c8, 0.35);
-          for (let i = 0; i < 6; i++) this.fx.spike(x + rand(-1, 1) * r * 0.6, z + rand(-1, 1) * r * 0.6, 0.5, i * 0.012);
-          this.shake(0.42);
+          for (let i = 0; i < 6 + pw * 6; i++) this.fx.spike(x + rand(-1, 1) * r * 0.6, z + rand(-1, 1) * r * 0.6, 0.5, i * 0.012);
+          this.shake(0.42 + pw * 0.2);
+          if (pw > 0.5) this.punch(a.gleam ? 0.9 : 0.5);
           this.fx.crack(x, z, r * 0.9);
           this.fx.dust(x, z, 9, r * 0.7);
-          this.post.wave(x, 0.3, z, 0.55, this.cam);
+          this.post.wave(x, 0.3, z, 0.55 + pw * 0.45, this.cam);
           this.camKick(sx, sz, 0.3);
           this.near(x, z, r, (e) => {
-            this.hit(e, 1.75, { crit, knock: 8, lift: 4.6 });
+            this.hit(e, 1.75 + pw * 1.25, { crit, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2 });
             n++;
           });
-          sfx('boom', 0.55);
+          sfx('boom', 0.55 + pw * 0.4);
           if (s.myth.daybreak) this.fissure(f, 0.5);
         }
         if (n) p.um = Math.min(100, p.um + (9 + Math.min(4, n - 1) * 2.5) * (1 + s.gain));
@@ -614,7 +912,7 @@ export const Combat = (Base) =>
         this.near(x + sx * d, z + sz * d, 1.35 * (1 + this.st.area), (e) => {
           if (!hit.has(e)) {
             hit.add(e);
-            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 5, lift: 5.4 });
+            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4 });
           }
         });
         return d < L;
@@ -679,6 +977,7 @@ export const Combat = (Base) =>
     updatePlayer(dt) {
       if (this.cine?.lock) {
         this.lk ??= { mx: 0, my: 0, attack: false, whirl: false, touch: this.in.touch };
+        this.focus = 0;
         this.p.buf = null;
         this.p.inv = Math.max(this.p.inv, 0.3);
       }
@@ -705,6 +1004,16 @@ export const Combat = (Base) =>
       p.inv = Math.max(0, p.inv - dt);
       p.roar = Math.max(0, p.roar - dt);
       p.comboT -= dt;
+      if (p.streakT > 0 && (p.streakT -= dt) <= 0 && p.streak >= 8) {
+        this.num(p, p.streak + ' in one breath', 'crit');
+        p.um = Math.min(100, p.um + Math.min(30, p.streak));
+      }
+      p.cleanT = (p.cleanT || 0) - dt;
+      if (p.sure && (p.sureT -= dt) <= 0) p.sure = false;
+      if (p.sure && Math.random() < dt * 22) this.fx.mote(h.t.x, h.t.y, h.t.z, { vy: 0.8, c: 0xe6d4ff, s: 0.34, l: 0.4 });
+      // a tap is remembered even if it falls in the middle of a swing
+      if (i.attack && !p.held) this.press('attack');
+      p.held = i.attack;
       p.bufT -= dt;
       if (p.bufT <= 0) p.buf = null;
       if (p.drink > 0) {
@@ -713,7 +1022,7 @@ export const Combat = (Base) =>
         if (Math.random() < 0.4) this.fx.mote(p.x + rand(-0.5, 0.5), rand(0.2, 1.5), p.z + rand(-0.5, 0.5), { vy: 2, c: 0x9a6bff, s: 0.3 });
       }
       p.um = Math.min(100, p.um + dt * 2.5);
-      if (!this.foes.some((e) => e.st !== 'idle')) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
+      if (!this.fighting()) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
       if (p.roar > 0 && Math.random() < 0.5)
         this.fx.mote(p.x + rand(-0.6, 0.6), rand(0, 1), p.z + rand(-0.6, 0.6), { vy: rand(1.5, 3), c: pick([0x4a1c9a, 0xc7a2ff]), s: 0.35, l: 0.6 });
       h.mat.userData.u.uFlash.value = Math.max(0, h.mat.userData.u.uFlash.value - dt * 5);
@@ -732,8 +1041,10 @@ export const Combat = (Base) =>
         a = p.act;
       }
       if (a) {
-        a.t += dt;
+        const charging = a.id === 'attack' && a.n === 2 && this.charge(a, i, dt);
+        if (!charging) a.t += dt;
         const f = a.t / a.dur;
+        if (a.id === 'attack' || a.id === 'execute') this.stalk(a, charging ? 0 : dt);
         if (a.id === 'arrive') {
           mv = 0;
           p.buf = null;
@@ -778,7 +1089,7 @@ export const Combat = (Base) =>
             a.fired = true;
             h.lift = 0;
             const r = 3.5 * (1 + s.area);
-            this.boom(p.x, p.z, r, D.SKILLS.leap.mult, { src: 'leap', stun: 1.1, knock: 7 });
+            this.boom(p.x, p.z, r, D.SKILLS.leap.mult, { src: 'leap', stun: 1.1, knock: 11 });
             this.freeze = 0.05;
             this.shake(0.6);
             if (this.s.mods.leap === 'crater') {
@@ -834,21 +1145,30 @@ export const Combat = (Base) =>
             h.face += h.spin;
             h.spin = 0;
           }
-        } else mv = a.id === 'attack' ? 0.42 : a.id === 'chain' ? 0.5 : 0.15;
+        } else mv = a.id === 'attack' ? (a.tgt && !a.fired ? 0.22 : 0.5) : a.id === 'chain' ? 0.5 : a.id === 'execute' ? 0 : 0.15;
         if (a.t >= a.dur) {
           p.act = a = null;
           h.tumble = 0;
           h.lift = 0;
         }
       }
-      const busy = a && !(a.id === 'attack' && a.fired && a.t / a.dur > (a.n === 2 ? 0.72 : 0.62));
+      // cancel windows: how far through each act the next one may start
+      const q = a ? a.t / a.dur : 1,
+        late =
+          a &&
+          (a.id === 'dodge'
+            ? q > 0.66
+            : a.fired && q > ({ attack: a.n === 2 ? 0.7 : 0.6, fissure: 0.7, chain: 0.62, roar: 0.6, night: 0.68 }[a.id] ?? 1)),
+        busy = a && !late;
       let want = p.buf;
       if (!want && i.whirl && (!a || a.id !== 'whirl') && !this.can('whirl')) want = 'whirl';
       if (!want && i.attack) want = 'attack';
       if (
         want &&
         want !== 'dodge' &&
-        (!busy || (a.id === 'attack' && want !== 'attack' && (!a.fired || true)) || (a.id === 'whirl' && want !== 'whirl' && want !== 'attack'))
+        (!busy ||
+          (a.id === 'attack' && want !== 'attack' && (a.fired || q < 0.2 || a.hold > 0)) ||
+          (a.id === 'whirl' && want !== 'whirl' && want !== 'attack'))
       ) {
         if (a?.id === 'whirl') {
           h.face += h.spin;
@@ -859,17 +1179,33 @@ export const Combat = (Base) =>
           this.start(want);
           if (p.buf === want) p.buf = null;
         }
+      } else if (late && !want && ml > 0.4 && q > 0.8 && a.id !== 'dodge') {
+        // the stick takes you out of the tail of a swing
+        p.act = null;
+        h.stop();
       }
-      const vx = i.mx * spd * mv,
-        vz = i.my * spd * mv;
+      // weight without mush: quick to start, quicker to stop, quickest to turn round
+      {
+        const vx = i.mx * spd * mv,
+          vz = i.my * spd * mv,
+          k = 1 - Math.exp(-(p.mx * vx + p.mz * vz < 0 ? 26 : ml * mv > 0.05 ? 17 : 21) * dt);
+        p.mx += (vx - p.mx) * k;
+        p.mz += (vz - p.mz) * k;
+        // come out of a roll already running
+        if (p.act?.id === 'dodge') {
+          p.mx = Math.sin(p.act.a) * spd * ml;
+          p.mz = Math.cos(p.act.a) * spd * ml;
+        } else if (p.act?.id === 'leap' || p.act?.id === 'arrive') p.mx = p.mz = 0;
+      }
+      const roll = p.act?.id === 'dodge' ? 0 : 1;
       p.vx = damp(p.vx, 0, 9, dt);
       p.vz = damp(p.vz, 0, 9, dt);
-      p.x += (vx + p.vx) * dt;
-      p.z += (vz + p.vz) * dt;
+      p.x += (p.mx * roll + p.vx) * dt;
+      p.z += (p.mz * roll + p.vz) * dt;
       if (p.act?.id !== 'leap' && p.act?.id !== 'arrive') w.clampPos(p, 0.5);
       if (p.act?.id !== 'leap' && p.act?.id !== 'dodge')
         for (const e of this.foes) {
-          if (e.dead || e.kind === 'wisp') continue;
+          if (e.dead || e.kind === 'wisp' || e.y > 0.8 || e.enter) continue;
           const dx = p.x - e.x,
             dz = p.z - e.z,
             d = Math.hypot(dx, dz),
@@ -902,6 +1238,39 @@ export const Combat = (Base) =>
       )
         this.openChest();
       this.atShip = this.bossDead && Math.hypot(p.x - w.shipAt[0], p.z - w.shipAt[2]) < 7.5;
+    }
+    // The third blow waits overhead while the button is held. Let go on the gleam, or it falls by itself.
+    charge(a, i, dt) {
+      const p = this.p,
+        h = this.hero,
+        f = a.t / a.dur;
+      if (a.fired || f < 0.34 || a.up) return false;
+      a.hold = (a.hold || 0) + dt;
+      const full = 0.3,
+        t = a.hold;
+      if (!i.attack || t > full + 0.22) {
+        a.up = true;
+        a.pw = clamp((t - 0.06) / (full - 0.06), 0, 1);
+        a.gleam = !i.attack && t >= full - 0.05;
+        a.hold = 0;
+        if (a.gleam) {
+          this.fx.star(h.t.x, h.t.y, h.t.z, 3, 0xffe28a);
+          sfx('ready');
+        }
+        return false;
+      }
+      h.ct -= dt; // the pose holds with it
+      if (Math.random() < dt * 60)
+        this.fx.mote(h.t.x + rand(-0.9, 0.9), h.t.y + rand(-0.7, 0.7), h.t.z + rand(-0.9, 0.9), { c: pick([0x9a6bff, 0xc7a2ff]), s: 0.3, l: 0.25 });
+      if (t >= full && !a.lit) {
+        a.lit = true;
+        this.fx.star(h.t.x, h.t.y, h.t.z, 2.4, 0xe6d4ff);
+        this.fx.ring(p.x, p.z, 2.2, 0xc7a2ff, 0.3);
+        this.buzz(10);
+        sfx('ready');
+        this.tip('gleam', 'Hold the third blow, and let go on the gleam');
+      }
+      return true;
     }
     blade(f) {
       const p = this.p,
