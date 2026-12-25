@@ -1,0 +1,1907 @@
+// Evensong, the Voice of All: three porcelain masks (tools/boss_choir.mjs) carried by five hundred choirlings.
+// The masks are the body. The flock is a cloud of points on springs that is given one shape after another: a gown, a hand, a wall.
+// The fight keeps time. Every move starts on a beat and every blow lands on one.
+import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, sph, cyl, toon } from './gfx.js';
+import { unpack } from './mesh.js';
+import { DANGER } from './fx.js';
+import { shatterGeo } from './foes.js';
+import { sfx, setMood } from './audio.js';
+import big from './mesh/boss_choir.js';
+import small from './mesh/boss_choir_s.js';
+
+const { sin, cos, sqrt, abs, min, max, hypot, atan2, PI } = Math;
+const smooth = (k) => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k)),
+  GOLDEN = 2.39996,
+  N = 520, // bodies in the flock
+  VOICES = [0x9fe6cd, 0xff9f8e, 0xffd27a]; // jade, coral, amber: the middle voice, the laughing one, the weeping one
+
+/* ------------------------------ the flock ------------------------------ */
+// One body: the sculpted choirling, two leaf-shaped wings, and a much plainer version of itself that only casts the shadow.
+function bodyGeo() {
+  const g = unpack(small.mote),
+    P = [...g.attributes.position.array],
+    M = [...g.attributes.normal.array],
+    C = [...g.attributes.color.array],
+    I = [...g.index.array],
+    W = P.map(() => 0).slice(0, P.length / 3),
+    vert = (x, y, z, n, c, w) => {
+      P.push(x, y, z);
+      M.push(...n);
+      C.push(...c);
+      W.push(w);
+      return W.length - 1;
+    };
+  for (const s of [1, -1]) {
+    const n = [s * 0.25, 0.45, 0.85],
+      a = vert(s * 0.05, 0.06, -0.07, n, [1, 0.8, 0.6], 0),
+      b = vert(s * 0.27, 0.27, -0.13, n, [1, 0.98, 0.95], 0.7 * s),
+      c = vert(s * 0.46, 0.2, -0.17, n, [1, 0.72, 0.36], 1.2 * s),
+      d = vert(s * 0.27, -0.02, -0.13, n, [1, 0.94, 0.9], 0.7 * s);
+    I.push(a, b, d, b, c, d);
+  }
+  const full = I.length,
+    k = [0, 1, 2, 3].map((i) => vert(sin((i * PI) / 2) * 0.2, -0.38, cos((i * PI) / 2) * 0.2, [0, 1, 0], [1, 1, 1], 0)),
+    top = vert(0, 0.38, 0, [0, 1, 0], [1, 1, 1], 0);
+  for (let i = 0; i < 4; i++) I.push(k[i], k[(i + 1) % 4], top);
+  const o = new T.BufferGeometry();
+  o.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+  o.setAttribute('normal', new T.Float32BufferAttribute(M, 3));
+  o.setAttribute('color', new T.Float32BufferAttribute(C, 3));
+  o.setAttribute('wing', new T.Float32BufferAttribute(W, 1));
+  o.setIndex(I);
+  o.setDrawRange(0, full);
+  return { geo: o, full, plain: I.length - full };
+}
+function bodyMat() {
+  const m = toon({ side: T.DoubleSide }),
+    u = (m.userData.u = { uT: { value: 0 }, uHot: { value: 0 } });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader =
+      'attribute float wing; uniform float uT;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n { float f=sin(uT*17.+float(gl_InstanceID)*2.4); transformed.y+=abs(wing)*(.05+f*.17); transformed.x-=wing*abs(f)*.06; }',
+      );
+    // a dark edge instead of a second mesh; coral when it is about to hurt
+    s.fragmentShader =
+      'uniform float uHot;\n' +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `float nv=abs(dot(normal,normalize(vViewPosition))); outgoingLight+=vec3(.2,.15,.12); outgoingLight=mix(outgoingLight,vec3(1.35,.22,.3),uHot*.6);
+         outgoingLight=mix(vec3(.24,.06,.1),outgoingLight,smoothstep(.26,.5,nv));\n#include <opaque_fragment>`,
+      );
+  };
+  m.customProgramCacheKey = () => 'choir-flock';
+  return m;
+}
+
+const TINT = [
+  [0.6, 1.6, 1.3],
+  [1.08, 0.7, 0.66],
+  [1.15, 0.95, 0.46],
+];
+const f32 = () => new Float32Array(N);
+class Flock {
+  constructor(M) {
+    this.M = M;
+    const { geo, full, plain } = bodyGeo(),
+      m = (this.mesh = new T.InstancedMesh(geo, bodyMat(), N));
+    m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    m.frustumCulled = false;
+    m.castShadow = true;
+    m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; // it lives in the world, not on the boss
+    m.onBeforeShadow = () => geo.setDrawRange(full, plain);
+    m.onAfterShadow = () => geo.setDrawRange(0, full);
+    this.u = m.material.userData.u;
+    for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'ux', 'uy', 'uz', 'X', 'Y', 'Z', 'px', 'py', 'pz', 'a', 'b', 'c', 's', 'tm']) this[k] = f32();
+    this.st = new Uint8Array(N); // 0 flying, 1 falling, 2 lying on the floor, 3 gone
+    for (let i = 0; i < N; i++) {
+      this.a[i] = Math.random();
+      this.b[i] = Math.random();
+      this.c[i] = Math.random();
+      this.uy[i] = this.s[i] = 1;
+      m.setColorAt(i, C.set(0xffffff));
+      for (let k = 0; k < 16; k++) m.instanceMatrix.array[i * 16 + k] = k % 5 ? 0 : 1;
+    }
+    this.size = this.big = 0.92;
+    this.since = 9;
+    this.hot = 0;
+    this.pulse = 0;
+    this.form([{ form: 'gown' }]);
+    this.fill(0);
+    this.snap();
+  }
+  // take a new shape. parts: { form, ...where and how }, bodies are dealt out among them in turn.
+  // lead: 1 if they must keep up with a shape that moves. size: of each body.
+  // k: how hard they pull, wob: how much they stray, spread: seconds between the first to leave and the last
+  form(parts, { k = 60, wob = 1, spread = 0.35, hot = 0, face = null, lead = 0, size = 0.92 } = {}) {
+    this.parts = parts;
+    this.k = k;
+    this.wob = wob;
+    this.spread = spread;
+    this.hot = hot;
+    this.face = face;
+    this.lead = lead;
+    this.big = size;
+    this.since = 0;
+    return parts;
+  }
+  snap() {
+    for (let i = 0; i < N; i++) {
+      this.x[i] = this.X[i];
+      this.y[i] = this.Y[i];
+      this.z[i] = this.Z[i];
+      this.vx[i] = this.vy[i] = this.vz[i] = 0;
+    }
+  }
+  fill(t) {
+    const n = this.parts.length;
+    this.parts.forEach((f, p) => SHAPES[f.form](this, f, p, n, (N / n) | 0, t));
+  }
+  paint(two) {
+    for (let i = 0; i < N; i++) this.mesh.setColorAt(i, two ? C.setRGB(...TINT[i % 3]) : C.set(0xffffff));
+    this.mesh.instanceColor.needsUpdate = true;
+  }
+  // a blow parts them
+  push(x, y, z, r, v) {
+    for (let i = 0; i < N; i++) {
+      const dx = this.x[i] - x,
+        dy = this.y[i] - y,
+        dz = this.z[i] - z,
+        d = hypot(dx, dy, dz);
+      if (d > r || this.st[i]) continue;
+      const q = (v * (1 - d / r) * (0.6 + this.a[i])) / (d + 0.2);
+      this.vx[i] += dx * q;
+      this.vy[i] += abs(dy) * q + v * 0.12;
+      this.vz[i] += dz * q;
+    }
+  }
+  // n of them, the nearest, are not getting up
+  lose(n, x, z, v = 4) {
+    const L = [];
+    for (let i = 0; i < N; i++) if (!this.st[i]) L.push([hypot(this.x[i] - x, this.z[i] - z) + this.a[i] * 2, i]);
+    L.sort((p, q) => p[0] - q[0]);
+    for (const [, i] of L.slice(0, n)) this.drop(i, v);
+  }
+  drop(i, v = 3) {
+    const a = rand(TAU);
+    this.st[i] = 1;
+    this.tm[i] = 1.2 + this.b[i] * 1.2;
+    this.vx[i] = this.vx[i] * 0.4 + sin(a) * v * this.a[i];
+    this.vz[i] = this.vz[i] * 0.4 + cos(a) * v * this.a[i];
+    this.vy[i] = 1 + this.c[i] * v;
+  }
+  alive() {
+    let n = 0;
+    for (let i = 0; i < N; i++) if (this.st[i] < 1) n++;
+    return n;
+  }
+  update(t, dt) {
+    if (this.M.frozen) return;
+    for (const f of this.parts) if (f.to) for (const k in f.to) f[k] = damp(f[k], f.to[k], f.rate ?? 6, dt);
+    this.since += dt;
+    this.u.uT.value = t % 1000;
+    this.u.uHot.value = damp(this.u.uHot.value, this.hot, 9, dt);
+    this.pulse = damp(this.pulse, 0, 7, dt);
+    this.size = damp(this.size, this.big, 5, dt);
+    const { X, Y, Z, px, py, pz } = this;
+    px.set(X);
+    py.set(Y);
+    pz.set(Z);
+    this.fill(t);
+    // how fast each place in the shape is moving, for shapes that have to be where the floor says they are
+    const w = this.lead && dt > 0 && this.since > 0.1 ? this.lead / dt : 0;
+    for (let i = 0; i < N; i++) {
+      px[i] = clamp((X[i] - px[i]) * w, -24, 24);
+      py[i] = clamp((Y[i] - py[i]) * w, -24, 24);
+      pz[i] = clamp((Z[i] - pz[i]) * w, -24, 24);
+    }
+    if (dt > 0) for (let n = Math.ceil(dt / 0.021), j = 0; j < n; j++) this.fly(t, dt / n);
+    this.write();
+  }
+  fly(t, dt) {
+    const { x, y, z, vx, vy, vz, ux, uy, uz, X, Y, Z, px, py, pz, a, b, st, s, tm } = this,
+      eu = 1 - Math.exp(-9 * dt);
+    for (let i = 0; i < N; i++) {
+      if (st[i] > 2) continue;
+      if (st[i]) {
+        if (st[i] === 1) {
+          vy[i] -= 13 * dt;
+          if ((y[i] += vy[i] * dt) < 0.16) {
+            y[i] = 0.16;
+            st[i] = 2;
+            vx[i] *= 0.3;
+            vz[i] *= 0.3;
+          }
+        } else {
+          const q = Math.exp(-5 * dt);
+          vx[i] *= q;
+          vz[i] *= q;
+          if ((tm[i] -= dt) < 0 && !this.keep) {
+            s[i] = max(0, s[i] - dt * 2.5);
+            if (!s[i]) st[i] = 3;
+          }
+        }
+        x[i] += vx[i] * dt;
+        z[i] += vz[i] * dt;
+        if (this.clear) {
+          // leave a bare patch round the last of them
+          const dx = x[i] - this.clear.x,
+            dz = z[i] - this.clear.z,
+            d = hypot(dx, dz) || 1,
+            out = max(0, 1.5 + b[i] * 0.8 - d) * min(1, dt * 7);
+          x[i] += (dx / d) * out;
+          z[i] += (dz / d) * out;
+        }
+        // keel over
+        const w = a[i] * TAU;
+        ux[i] += (sin(w) - ux[i]) * eu * 0.6;
+        uz[i] += (cos(w) - uz[i]) * eu * 0.6;
+        uy[i] += (0.05 - uy[i]) * eu * 0.6;
+        continue;
+      }
+      const go = smooth((this.since - a[i] * this.spread) / 0.35),
+        k = this.k * (0.08 + 0.92 * go) * (0.7 + b[i] * 0.6),
+        c = 1.7 * sqrt(k),
+        w = this.wob * (1 + 5 * (1 - go)),
+        // eddies: neighbours feel nearly the same wind, which is what makes it look like starlings
+        ex = sin(y[i] * 1.1 + t * 2.3 + z[i] * 0.7) + 0.6 * sin(t * 5.1 + a[i] * 9),
+        ey = sin(x[i] * 0.9 - t * 1.9 + z[i] * 0.8) + 0.6 * sin(t * 4.3 + b[i] * 9),
+        ez = sin(x[i] * 0.8 + t * 2.1 + y[i] * 0.9) + 0.6 * sin(t * 4.7 + a[i] * 5),
+        q = 1 / (1 + c * dt);
+      vx[i] = (vx[i] + ((X[i] - x[i]) * k + px[i] * c + ex * w * 6) * dt) * q;
+      vy[i] = (vy[i] + ((Y[i] - y[i]) * k + py[i] * c + ey * w * 6) * dt) * q;
+      vz[i] = (vz[i] + ((Z[i] - z[i]) * k + pz[i] * c + ez * w * 6) * dt) * q;
+      x[i] += vx[i] * dt;
+      y[i] += vy[i] * dt;
+      z[i] += vz[i] * dt;
+      if (y[i] < 0.3) y[i] = 0.3;
+      // upright when still, head first when it hurries
+      ux[i] += (vx[i] * 0.22 - ux[i]) * eu;
+      uy[i] += (1 + vy[i] * 0.1 - uy[i]) * eu;
+      uz[i] += (vz[i] * 0.22 - uz[i]) * eu;
+    }
+  }
+  write() {
+    const { x, y, z, ux, uy, uz, a, s } = this,
+      E = this.mesh.instanceMatrix.array,
+      face = this.face ?? this.M.yaw,
+      S = this.size * (1 + this.pulse * 0.16);
+    for (let i = 0, o = 0; i < N; i++, o += 16) {
+      const l = 1 / (hypot(ux[i], uy[i], uz[i]) || 1),
+        Ux = ux[i] * l,
+        Uy = uy[i] * l,
+        Uz = uz[i] * l,
+        w = face + (a[i] - 0.5) * 1.5;
+      let fx = sin(w),
+        fz = cos(w);
+      const dt = fx * Ux + fz * Uz,
+        fy = -Uy * dt;
+      fx -= Ux * dt;
+      fz -= Uz * dt;
+      const m = S * s[i] * (0.82 + 0.36 * this.b[i]),
+        h = m / (hypot(fx, fy, fz) || 1);
+      E[o + 4] = Ux * m;
+      E[o + 5] = Uy * m;
+      E[o + 6] = Uz * m;
+      E[o + 8] = fx * h;
+      E[o + 9] = fy * h;
+      E[o + 10] = fz * h;
+      E[o] = Uy * fz * h - Uz * fy * h;
+      E[o + 1] = Uz * fx * h - Ux * fz * h;
+      E[o + 2] = Ux * fy * h - Uy * fx * h;
+      E[o + 12] = x[i];
+      E[o + 13] = y[i];
+      E[o + 14] = z[i];
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+  free() {
+    this.mesh.material.dispose();
+    this.mesh.dispose();
+  }
+}
+
+/* ------------------------------ what it can be ------------------------------ */
+// each fills S.X, S.Y, S.Z (world) for its share: bodies p, p + n, p + 2n... count of them
+const put = (S, i, f, sn, cs, x, y, z) => {
+  S.X[i] = f.x + x * cs + z * sn;
+  S.Y[i] = (f.y || 0) + y;
+  S.Z[i] = f.z - x * sn + z * cs;
+};
+const FINGER = [
+  [-0.98, 0.95, 1.75, 0.3],
+  [-0.34, 1.15, 2.15, 0.32],
+  [0.33, 1.12, 2.05, 0.32],
+  [0.95, 0.9, 1.55, 0.28],
+];
+const SHAPES = {
+  // a skirt under the masks and two sweeping wings behind them. slump: 0 proud, 1 in a heap
+  gown(S, f, p, n, cnt, t) {
+    const M = S.M,
+      A = M.at,
+      sl = M.slump,
+      sn = sin(M.yaw),
+      cs = cos(M.yaw),
+      rise = M.high;
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const u = j / cnt,
+        a = S.a[i],
+        b = S.b[i];
+      let x, y, z;
+      if (u < 0.5) {
+        const h = (u * 2) ** 0.8,
+          g = j * GOLDEN + t * 0.45 + h * 1.4,
+          r = lerp(2.15, 0.7, h ** 0.7) * (1 + 0.1 * sin(3 * g + t * 2.2 - h * 5)) * (1 + sl * 0.45);
+        x = sin(g) * r;
+        z = cos(g) * r - 0.35;
+        y = lerp(0.35 + h * (2.7 + rise), 0.35 + h * 0.6, sl);
+      } else {
+        // wings: three long feathers a side, each a stream of its own
+        const s = j & 1 ? 1 : -1,
+          q = (u - 0.5) * 2,
+          row = (j >> 1) % 4,
+          l = (((q * 7.3 + a * 0.5) % 1) + 1) % 1,
+          beat = sin(t * 1.5 - l * 2.2) * 0.4 * l,
+          ln = (4.6 - row * 0.62) * l,
+          up = 0.95 - row * 0.42 + beat * 0.5 - sl * 1.1;
+        x = s * (0.85 + ln * cos(up) + 0.12 * sin(l * 9 + row));
+        y = max(0.35, 2.7 + rise - sl * 2 + ln * sin(up) - l * l * (0.9 - row * 0.1) + b * 0.4 + beat);
+        z = -0.75 - l * 0.5 + row * 0.12 + b * 0.3 + sl * l * 1.2;
+      }
+      S.X[i] = A.x + x * cs + z * sn;
+      S.Y[i] = A.y + y;
+      S.Z[i] = A.z - x * sn + z * cs;
+    }
+  },
+  // a hand the size of a cart. Palm at x y z; pitch PI/2 lays it palm down with the fingers along yaw; roll turns it on its edge
+  hand(S, f, p, n, cnt) {
+    const { yaw, pitch, roll = 0, curl, s, flip = 1, splay = 0.2 } = f,
+      A = S.M.at,
+      cy = cos(yaw),
+      sy = sin(yaw),
+      cp = cos(pitch),
+      sp = sin(pitch),
+      cr = cos(roll),
+      sr = sin(roll);
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const u = j / cnt,
+        g = j * GOLDEN;
+      let x, y, z;
+      if (u < 0.16) {
+        // the sleeve, streaming out from under the masks
+        const l = u / 0.16,
+          q = 1 - l,
+          r = 0.35 + 0.35 * q,
+          wx = f.x - sy * sp * 1.5 * s,
+          wy = f.y - cp * 1.3 * s,
+          wz = f.z - cy * sp * 1.5 * s;
+        S.X[i] = lerp(wx, A.x, l) + sin(g) * r;
+        S.Y[i] = max(0.35, lerp(wy, 2.4, l) + sin(l * PI) * 0.8 + cos(g) * r);
+        S.Z[i] = lerp(wz, A.z, l) + sin(g + 2) * r;
+        continue;
+      }
+      if (u < 0.48) {
+        const q = (u - 0.16) / 0.32,
+          h = 1 - 2 * q,
+          r = sqrt(1 - h * h);
+        x = 1.32 * r * sin(g) * (1 + 0.12 * h);
+        y = 1.3 * h - 0.05;
+        z = 0.44 * r * cos(g);
+      } else {
+        const k = min(4, ((u - 0.48) / 0.104) | 0),
+          l = (((u - 0.48) / 0.104) % 1) + S.a[i] * 0.04,
+          thumb = k === 4,
+          F = FINGER[k] || [1.0, -0.5, 1.75, 0.33],
+          L = l * F[2],
+          r = F[3] * (1 - l * 0.35),
+          c = max(0.001, curl * (thumb ? 0.35 : 0.62)),
+          Y = sin(c * L) / c,
+          Z1 = (1 - cos(c * L)) / c,
+          tl = c * L,
+          ox = sin(g) * r,
+          oz = cos(g) * r;
+        const X1 = ox,
+          Y1 = Y - sin(tl) * oz;
+        z = Z1 + cos(tl) * oz;
+        if (thumb) {
+          x = F[0] + X1 * 0.7 + Y1 * 0.72;
+          y = F[1] + Y1 * 0.7 - X1 * 0.7;
+        } else {
+          x = F[0] + X1 + F[0] * L * splay;
+          y = F[1] + Y1;
+        }
+      }
+      x *= s * flip;
+      y *= s;
+      z *= s;
+      // turn about the fingers, lay it down, point it
+      const x1 = x * cr + z * sr,
+        z1 = -x * sr + z * cr,
+        y2 = y * cp - z1 * sp,
+        z2 = y * sp + z1 * cp;
+      S.X[i] = f.x + x1 * cy + z2 * sy;
+      S.Y[i] = max(0.3, f.y + y2);
+      S.Z[i] = f.z - x1 * sy + z2 * cy;
+    }
+  },
+  // a hoop on the floor with ways through it. gaps: directions, half: how wide
+  ring(S, f, p, n, cnt, t) {
+    const G = f.gaps,
+      arc = TAU / G.length - f.half * 2;
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const k = j % G.length,
+        q = ((j / G.length) | 0) / (cnt / G.length),
+        row = j % 3,
+        w = G[k] + f.half + 0.035 + q * (arc - 0.07),
+        r = max(0.3, f.r + (row - 1) * 0.16 + 0.18 * sin(q * 40 + t * 7));
+      S.X[i] = f.x + sin(w) * r;
+      S.Y[i] = 0.45 + row * 0.42 + 0.22 * sin(q * 50 - t * 9) + (f.lift || 0);
+      S.Z[i] = f.z + cos(w) * r;
+    }
+  },
+  // from one side of the floor to the other, with a door in it
+  wall(S, f, p, n, cnt, t) {
+    const hw = sqrt(max(4, f.R * f.R - (f.z - f.bz) ** 2)),
+      lo = f.bx - hw,
+      hi = f.bx + hw,
+      a = f.hole - f.half,
+      b = f.hole + f.half,
+      L = max(0, a - lo),
+      K = max(0, hi - b),
+      cut = L / (L + K);
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const u = (j * 0.61803) % 1,
+        v = S.b[i];
+      let x, y;
+      if (j % 7 === 0) {
+        const w = S.a[i] * PI;
+        x = f.hole + cos(w) * (f.half + 0.15);
+        y = 0.4 + sin(w) * 2.9;
+      } else {
+        x = u < cut ? lo + (u / cut) * L : b + ((u - cut) / (1 - cut)) * K;
+        y = 0.35 + v * (2.5 + 0.5 * sin(x * 1.3 + t * 3));
+      }
+      S.X[i] = x;
+      S.Y[i] = y;
+      S.Z[i] = f.z + (S.c[i] - 0.5) * 0.8 + 0.25 * sin(x * 0.9 - t * 4);
+    }
+  },
+  // three arms turning into the middle, and lips round the hole at r = lip
+  maw(S, f, p, n, cnt, t) {
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const u = j / cnt;
+      if (u < 0.34) {
+        const w = j * GOLDEN - t * 0.6,
+          k = j % 3,
+          r = f.lip + (k - 1) * 0.34 + 0.12 * sin(w * 6 + t * 5);
+        S.X[i] = f.x + sin(w) * r;
+        S.Y[i] = 0.4 + (k === 1 ? 0.55 : 0.1) + 0.25 * abs(sin(w * 6 + t * 5)) + (3.4 - min(3.4, f.lip)) * 0.55;
+        S.Z[i] = f.z + cos(w) * r;
+      } else {
+        const q = (u - 0.34) / 0.66,
+          l = 1 - ((q * 5.7 + S.a[i] * 0.3 + t * 0.21) % 1),
+          r = lerp(f.lip + 0.5, 11.5, l ** 0.9),
+          w = (j % 4) * (TAU / 4) + r * 0.36 - t * 1.5 + S.b[i] * 0.22;
+        S.X[i] = f.x + sin(w) * r;
+        S.Y[i] = 0.4 + l * 1.3 + S.c[i] * 0.7;
+        S.Z[i] = f.z + cos(w) * r;
+      }
+    }
+  },
+  // hung along the path its head has taken. path: x, y, z every STEP metres, newest at `n`
+  serpent(S, f, p, n, cnt, t) {
+    const { path } = f;
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const u = j / cnt,
+        l = (u * SPINE) / STEP,
+        k = f.n - (l | 0),
+        o = max(0, k) * 3,
+        q = max(0, k - 1) * 3,
+        m = l % 1,
+        crest = j % 6 === 0,
+        r = (0.82 * sin(min(1, u * 5 + 0.35) * 1.571) * (1 - u) ** 0.6 + 0.08) * (crest ? 1.75 : 1),
+        w = crest ? 0 : j * GOLDEN + t * 2;
+      const dx = path[o] - path[q],
+        dz = path[o + 2] - path[q + 2],
+        d = hypot(dx, dz) || 1,
+        side = sin(w) * r;
+      S.X[i] = lerp(path[o], path[q], m) + (dz / d) * side;
+      S.Y[i] = max(0.35, lerp(path[o + 1], path[q + 1], m) + cos(w) * r + 0.35 * sin(u * 16 - t * 6) * u);
+      S.Z[i] = lerp(path[o + 2], path[q + 2], m) - (dx / d) * side;
+    }
+  },
+  // a wreath round one mask that can be thrown down a line and called back. fire: 0 wreath, 1 lance
+  voice(S, f, p, n, cnt, t) {
+    const Q = S.M.face[f.i],
+      sn = sin(f.yaw),
+      cs = cos(f.yaw);
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const w = j * GOLDEN + t * 1.4;
+      if (f.fire > 0.5) {
+        const l = 0.6 + (j / cnt) * f.len,
+          r = 0.25 + S.a[i] * 0.6;
+        put(S, i, f, sn, cs, sin(w + l) * r, 0.95 + cos(w + l) * r * 0.8, l);
+      } else {
+        const r = 1.55 + (j % 3) * 0.3 + 0.12 * sin(w * 5);
+        S.X[i] = Q.x + sin(w) * r * cos(Q.yaw) - sin(Q.yaw) * 0.5;
+        S.Y[i] = max(0.4, Q.y + cos(w) * r);
+        S.Z[i] = Q.z - sin(w) * r * sin(Q.yaw) - cos(Q.yaw) * 0.5;
+      }
+    }
+  },
+  // lines of music on the floor, running
+  staff(S, f, p, n, cnt, t) {
+    const L = f.lines;
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const x = L[j % L.length],
+        hz = sqrt(max(0, f.R * f.R - (x - f.x) ** 2)),
+        // there and back, so nobody has to jump from one end to the other
+        q = abs((((j / cnt) * 3.1 + S.a[i] * 0.3 + t * 0.05) % 2) - 1);
+      S.X[i] = x + 0.08 * sin(q * 30 + t * 4);
+      S.Y[i] = 0.4 + 0.12 * sin(q * 44 - t * 8);
+      S.Z[i] = f.z + (q * 2 - 1) * hz;
+    }
+  },
+  // a mouth, standing up. open: 0 shut, 1 as wide as it goes
+  mouth(S, f, p, n, cnt, t) {
+    const sn = sin(f.yaw || 0),
+      cs = cos(f.yaw || 0);
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const w = j * GOLDEN,
+        k = (j % 4) / 3 - 0.5,
+        up = cos(w) > 0,
+        bow = up ? 0.35 * Math.exp(-((sin(w) * 5) ** 2)) : 0,
+        r = 1 + k * 0.32 * (1 - abs(sin(w)) ** 6),
+        q = 0.12 + f.open * 0.88 + 0.05 * sin(t * 9);
+      put(S, i, f, sn, cs, sin(w) * r * f.s * 1.25, f.s * (cos(w) * r * q - bow * 0.5), cos(k * 3) * 0.7 - 0.02 * f.s);
+    }
+  },
+  // a crown: a band and eight points
+  crown(S, f, p, n, cnt, t) {
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const w = j * GOLDEN + t * 0.4,
+        tooth = 1 - abs(((((w - t * 0.4) * 8) / TAU) % 1) - 0.5) * 2,
+        h = S.b[i] * (0.5 + tooth * tooth * 2.1),
+        r = f.s * (1 + h * 0.12);
+      S.X[i] = f.x + sin(w) * r;
+      S.Y[i] = f.y + h * f.s * 0.42;
+      S.Z[i] = f.z + cos(w) * r;
+    }
+  },
+  // evening starlings
+  cloud(S, f, p, n, cnt, t) {
+    for (let i = p, j = 0; i < N; i += n, j++) {
+      const w = j * GOLDEN + t * 0.9,
+        h = (j / cnt) * 2 - 1,
+        q = sqrt(1 - h * h) * (0.55 + 0.45 * S.a[i]),
+        s = f.s * (1 + 0.35 * sin(h * 3 + t * 1.7));
+      S.X[i] = f.x + sin(w) * q * s * 1.5 + 2.2 * sin(t * 1.1 + h * 2.4);
+      S.Y[i] = f.y + h * s * 0.75 + 1.1 * sin(t * 1.4 + sin(w) * 1.6);
+      S.Z[i] = f.z + cos(w) * q * s + 1.6 * cos(t * 0.9 + h * 2);
+    }
+  },
+};
+const STEP = 0.4, // metres between points of the serpent's path
+  SPINE = 13; // and how long it is
+
+/* ------------------------------ the masks ------------------------------ */
+// parent, and where it sits in the sculpture. The masks were modelled five metres apart
+const BONES = [
+  [-1, 0, 0, 0],
+  [-1, 0, 0, 0], // 1 the middle face
+  [1, 0, -0.55, 0], // 2 its jaw
+  [1, 0.72, 0.92, 0], // 3-6 shards
+  [1, -0.5, 1.12, 0],
+  [1, 0.98, -0.32, 0],
+  [1, -0.98, -0.2, 0],
+  [1, 0, 0.06, 0], // 7 eyelids
+  [-1, 5, 0, 0], // 8 laughing
+  [8, 5, -0.35, 0],
+  [-1, -5, 0, 0], // 10 weeping
+  [10, -5, -0.7, 0],
+];
+const FACE = [1, 8, 10],
+  JAW = [2, 9, 11],
+  WIDE = [0.46, 0.4, 0.4]; // how far each jaw swings
+
+// each mask: out, up, forward, pitch (negative looks up), yaw, roll, jaw. `s` is for the laughing one; the weeping one mirrors it
+const POSES = {
+  rest: { c: [0, 3.5, 0.75, -0.42, 0, 0, 0.05], s: [2.2, 3.4, 0.05, -0.42, 0.42, -0.14, 0.05] },
+  raise: { c: [0, 4.1, 0.5, -0.62, 0, 0, 0.55], s: [2.0, 4.0, -0.4, -0.55, 0.4, 0.1, 0.4] },
+  press: { c: [0, 3.05, 1.1, -0.1, 0, 0, 1], s: [1.8, 3.0, 0.1, -0.1, 0.5, -0.25, 0.9], k: 18 },
+  sing: { c: [0, 4.0, 0.6, -0.7, 0, 0, 1], s: [1.95, 3.8, -0.3, -0.6, 0.45, -0.1, 1] },
+  hush: { c: [0, 3.2, 0.7, -0.2, 0, 0, 0], s: [1.7, 3.1, -0.3, -0.2, 0.6, -0.2, 0] },
+  tired: { c: [0, 2.35, 1.0, -0.45, 0, 0.14, 0.55], s: [1.8, 2.1, 0.1, -0.4, 0.6, -0.35, 0.45], slump: 0.55, k: 4 },
+  // on the floor, face up: this is when to hit
+  spent: { c: [0.1, 1.15, 1.25, -0.85, 0.1, 0.22, 0.8], s: [2.05, 0.85, 0.55, -0.95, 0.5, -0.55, 0.7], slump: 1, k: 7 },
+  // the middle one on its back with its mouth to the sky
+  drain: { c: [0, 0.75, 0, -1.45, 0, 0, 1], s: [3.5, 3.1, -2.4, -0.35, -0.25, -0.15, 0.8], k: 5 },
+  clutch: { c: [0, 3.3, 0.8, -0.12, 0, 0.08, 0.3], s: [1.35, 3.25, 0.15, -0.1, 0.9, -0.3, 0.2], shiver: 1, k: 8 },
+  apart: { c: [0, 3.9, 0.8, -0.5, 0, 0, 1.2], s: [3.6, 3.9, 0.4, -0.4, 0.3, 0.3, 1], k: 12 },
+};
+const C = new T.Color(),
+  V = new T.Vector3();
+
+let lamps;
+function lampGeo() {
+  // what burns behind a mask, and the eyes that open in the middle one. Built once, kept
+  const fire = new Geo().add(sph(0.92, 14), [0x160104, 0xc8581c], { s: [1, 1.25, 0.32] }),
+    eyes = new Geo();
+  for (const s of [1, -1])
+    eyes
+      .add(sph(0.27, 12), [0xffd99a, 0xfff6e0], { p: [s * 0.47, 0.08, 0.36], s: [1, 0.82, 0.5] })
+      .add(sph(0.125, 10), 0xd23a1c, { p: [s * 0.44, 0.08, 0.475], s: [1, 1, 0.35] })
+      .add(sph(0.07, 8), 0x20040c, { p: [s * 0.435, 0.08, 0.505], s: [0.6, 1.25, 0.4] });
+  lamps = [fire.build(), eyes.build()];
+  for (const g of lamps) g.userData.keep = 1;
+}
+
+export function choirModel({ M, body, add, lit }) {
+  if (!lamps) lampGeo();
+  const probe = add(unpack(big.masks)),
+    ink = probe.children[0].material;
+  body.remove(probe);
+  // everything here lives in the world rather than on the boss, because the masks go their own ways
+  const world = new T.Group();
+  world.matrixAutoUpdate = world.matrixWorldAutoUpdate = false;
+  body.add(world);
+  const bones = BONES.map(([up, x, y, z]) => {
+    const b = new T.Bone(),
+      p = up < 0 ? [0, 0, 0] : BONES[up].slice(1);
+    b.position.set(x - p[0], y - p[1], z - p[2]);
+    b.userData.p = b.position.clone();
+    return b;
+  });
+  BONES.forEach(([up], i) => (up < 0 ? world : bones[up]).add(bones[i]));
+  world.updateMatrixWorld(true);
+  for (const b of bones) b.updateMatrixWorld(true);
+  const skel = new T.Skeleton(bones),
+    skin = new T.SkinnedMesh(unpack(big.masks), M.mat),
+    line = new T.SkinnedMesh(unpack(big.masks), ink),
+    trim = new T.SkinnedMesh(unpack(big.trim), M.mat);
+  for (const m of [skin, line, trim]) {
+    m.frustumCulled = false;
+    world.add(m);
+    m.bind(skel, skin.matrixWorld);
+  }
+  skin.castShadow = true;
+  const fires = FACE.map((b, i) => {
+      const m = lit(lamps[0], bones[b]);
+      m.position.z = -0.12;
+      m.scale.set([1, 1, 0.86][i], [1, 0.9, 1.06][i], 1);
+      return m;
+    }),
+    eyes = lit(lamps[1], bones[1]),
+    kid = new T.Group(),
+    kidBody = add(unpack(small.kid), kid),
+    kidHead = add(unpack(small.head), kid);
+  world.add(kid);
+  const showKid = (v) => kid.traverse((m) => (m.visible = v));
+  eyes.visible = false;
+  showKid(false);
+
+  M.h = 3.2;
+  M.at = { x: 0, y: 0, z: 0 }; // where she stands
+  M.yaw = M.aim = 0; // which way the faces look. They never turn their backs on whoever is watching
+  M.slump = M.high = 0;
+  M.crack = 0; // 0 whole, 1 in pieces
+  M.apart = 0; // how far the outer voices have drifted
+  M.open = 0; // eyelids gone
+  M.beat = 0; // jumps to 1 on every beat
+  M.station = [null, null, null]; // a mask sent somewhere of its own: { x, y, z, pitch, yaw, roll, jaw, k }
+  M.gone = [0, 0, 0];
+  M.kid = 0;
+  M.face = FACE.map((_, i) => ({ x: 0, y: 3, z: 0, pitch: 0, yaw: 0, roll: 0, jaw: 0, jx: 0, jy: 0, jz: 0, i }));
+  M.name = 'rest';
+  M.pose = (name) => {
+    const same = name === M.name;
+    M.name = name;
+    if (name === 'rest' || name === 'spent') {
+      M.station.fill(null);
+      if (!same || M.flock.parts[0].form !== 'gown')
+        M.flock.form([{ form: 'gown' }], name === 'spent' ? { k: 34, spread: 0.2 } : { k: 42, spread: 0.6 });
+    }
+  };
+  const flock = (M.flock = new Flock(M));
+  world.add(flock.mesh);
+
+  let crack = 0;
+  M.strike = (x, z, v) => {
+    // a blow rocks the nearest mask
+    let b = null,
+      bd = 1e9;
+    for (const q of M.face) {
+      const d = hypot(q.x - x, q.z - z);
+      if (d < bd && !M.gone[q.i]) {
+        bd = d;
+        b = q;
+      }
+    }
+    if (!b) return;
+    const l = bd || 1;
+    b.jx += ((b.x - x) / l) * v;
+    b.jz += ((b.z - z) / l) * v;
+    b.jy += v * 0.6;
+  };
+  M.settle = () => {
+    // jump straight to where everything is meant to be
+    M.snap = 1;
+    M.update(0, 0, 0);
+    M.snap = 0;
+  };
+  M.update = (t, dt) => {
+    const R = M.root.position,
+      A = M.at,
+      P = POSES[M.name] || POSES.rest,
+      snap = M.snap;
+    A.x = R.x;
+    A.y = R.y;
+    A.z = R.z;
+    M.yaw = snap ? M.aim : M.yaw + angDiff(M.yaw, M.aim) * (1 - Math.exp(-4 * dt));
+    M.slump = snap ? P.slump || 0 : damp(M.slump, P.slump || 0, 5, dt);
+    M.high = damp(M.high, M.name === 'sing' || M.name === 'raise' ? 0.6 : 0, 4, dt);
+    M.beat = damp(M.beat, 0, 6, dt);
+    crack = snap ? M.crack : damp(crack, M.crack, 5, dt);
+    const sn = sin(M.yaw),
+      cs = cos(M.yaw);
+    for (let i = 0; i < 3; i++) {
+      const q = M.face[i],
+        S = M.station[i],
+        W = i ? P.s : P.c,
+        m = i === 2 ? -1 : 1,
+        far = i ? M.apart : 0,
+        late = i * 1.3 + M.apart * i * 0.8, // once they come apart they no longer breathe together
+        sh = (P.shiver || 0) * 0.05;
+      let x, y, z, pitch, yaw, roll, jaw, k;
+      if (S) ({ x, y, z, pitch = -0.3, yaw = 0, roll = 0, jaw = 0, k = 7 } = S);
+      else {
+        const ox = m * (W[0] + far * 1.15),
+          oz = W[2] + far * 0.5;
+        x = A.x + ox * cs + oz * sn;
+        z = A.z - ox * sn + oz * cs;
+        y = A.y + W[1] + (1 - M.slump) * 0.14 * sin(t * 1.5 + late) + far * (i === 1 ? 0.35 : -0.25);
+        pitch = W[3];
+        yaw = M.yaw + m * W[4];
+        roll = m * W[5] + 0.04 * sin(t * 1.1 + late);
+        jaw = W[6];
+        k = P.k || 6;
+      }
+      const e = snap ? 1 : 1 - Math.exp(-k * dt);
+      q.x += (x - q.x) * e;
+      q.y += (y - q.y) * e;
+      q.z += (z - q.z) * e;
+      q.pitch += (pitch - q.pitch) * e;
+      q.yaw += angDiff(q.yaw, yaw) * e;
+      q.roll += (roll - q.roll) * e;
+      q.jaw += (jaw - q.jaw) * (snap ? 1 : 1 - Math.exp(-max(k, 11) * dt));
+      const d = Math.exp(-7 * dt);
+      q.jx *= d;
+      q.jy *= d;
+      q.jz *= d;
+      const b = bones[FACE[i]],
+        j = bones[JAW[i]],
+        op = clamp(q.jaw + M.beat * 0.22, 0, 1.3),
+        s = (i ? 0.78 : 1) * (1 - M.gone[i]);
+      b.position.set(q.x + q.jx + sh * sin(t * 61 + i), max(0.5, q.y + q.jy + sh * sin(t * 53 + i * 2)), q.z + q.jz);
+      b.rotation.set(q.pitch - q.jy * 0.35, q.yaw + q.jx * 0.3, q.roll + sh * sin(t * 47), 'YXZ');
+      b.scale.setScalar(max(0.0001, s));
+      j.position.copy(j.userData.p);
+      j.position.y -= op * 0.06;
+      j.rotation.x = op * WIDE[i]; // hinged at the ears, as these masks are
+      fires[i].visible = s > 0.01;
+    }
+    // the shards of the middle face, light between them
+    for (let i = 3; i < 7; i++) {
+      const b = bones[i],
+        p = b.userData.p,
+        l = hypot(p.x, p.y),
+        w = crack * (1 + 0.12 * sin(t * 1.7 + i * 2));
+      b.position.set(p.x + (p.x / l) * w * 0.13, p.y + (p.y / l) * w * 0.13, p.z + w * (0.1 + 0.05 * (i % 2)));
+      b.rotation.set(-p.y * w * 0.1, p.x * w * 0.13, sin(i * 5) * w * 0.1);
+    }
+    bones[7].scale.setScalar(M.open ? 0.0001 : 1);
+    eyes.visible = !!M.open && !M.gone[0];
+    if (M.open) eyes.scale.y = sin(t * 0.8) > 0.985 ? 0.1 : 1;
+    if (M.kid) {
+      const h = 1.12 + 0.02 * sin(t * 3);
+      kid.position.set(M.at.x, M.kid.y || 0, M.at.z);
+      kid.rotation.y = M.kid.yaw || 0;
+      kidHead.position.y = h - (M.kid.bow || 0) * 0.08;
+      kidHead.position.z = (M.kid.bow || 0) * 0.08;
+      kidHead.rotation.set((M.kid.bow || 0) * 0.75 - 0.18, 0, 0.12 * sin(t * 1.4));
+      kidBody.scale.y = 1 + 0.02 * sin(t * 3);
+    }
+    flock.update(t, dt);
+  };
+  M.hideMasks = () => (skin.visible = line.visible = trim.visible = eyes.visible = false);
+  M.showKid = () => {
+    M.kid = { yaw: 0, bow: 0 };
+    showKid(true);
+  };
+  M.drop = () => {
+    flock.free();
+    skel.dispose();
+  };
+  // what shatters is the middle mask alone, as it was at the end
+  M.bake = () => {
+    M.gone = [0, 1, 1];
+    M.crack = M.open = 1;
+    M.name = 'last';
+    M.station = [{ x: 0, y: 2.1, z: 0, pitch: -0.25, jaw: 1 }, { x: 0, y: 2.1, z: 0 }, { x: 0, y: 2.1, z: 0 }]; // prettier-ignore
+    M.settle();
+    flock.mesh.visible = false;
+    showKid(false);
+    M.root.updateMatrixWorld(true);
+    skel.update();
+    return new Map(
+      [skin, trim].map((m) => {
+        const g = m.geometry.clone(),
+          P = g.attributes.position;
+        for (let i = 0; i < P.count; i++) {
+          m.applyBoneTransform(i, V.fromBufferAttribute(P, i));
+          P.setXYZ(i, V.x, V.y, V.z);
+        }
+        const o = g.toNonIndexed();
+        g.dispose();
+        o.computeVertexNormals();
+        return [m, o];
+      }),
+    );
+  };
+  M.settle();
+}
+
+/* ------------------------------ the fight ------------------------------ */
+const BEAT = [0.64, 0.56],
+  SEQ = [
+    ['hand', 'round', 'stave', 'serpent', 'wall', 'maw'],
+    ['canon', 'hand', 'wall', 'serpent', 'stave', 'maw', 'round'],
+  ],
+  GAP = 0x5a35d0; // the colour of a way through
+const beat = (e) => BEAT[e.phase - 1];
+
+// a shape the player can cut: a stand-in foe where part of the flock lies. What it loses, she loses
+function limb(g, e, x, z, r, pool, snap) {
+  const root = new T.Group(),
+    u = { uFlash: { value: 0 }, uFlashC: { value: new T.Color(0xffffff) }, uRim: { value: new T.Color(0) } },
+    f = { ...e, limb: snap, x, z, r, hp: pool, max: pool, last: pool, marks: [], y: 0, vx: 0, vz: 0, vuln: 0, bleed: 0, shield: 0, jolt: 0, fix: true, immune: false }; // prettier-ignore
+  f.m = { root, h: 1.8, mat: { userData: { u } }, update() {}, pose() {}, free: () => root.removeFromParent() };
+  g.foes.push(f);
+  e.limbs.push(f);
+  return f;
+}
+function dropLimbs(g, e) {
+  for (const f of e.limbs) f.dead = true;
+  if (e.limbs.length) g.foes = g.foes.filter((f) => !e.limbs.includes(f));
+  e.limbs = [];
+}
+// everything she was in the middle of, forgotten
+function hush(g, e) {
+  g.bossDrop(e);
+  dropLimbs(g, e);
+  e.m.station.fill(null);
+}
+
+function start(g, B) {
+  const e = g.bossEnter(B, 4.5, B.x, B.z - 4),
+    M = e.m,
+    F = M.flock;
+  shatterGeo('boss:choir'); // cut now, under the film, rather than in the middle of her death
+  Object.assign(e, { last: e.hp, clock: 0, n: 0, limbs: [], said: 0 });
+  sfx('choir');
+  M.name = 'sing';
+  M.root.position.set(e.x, 0, e.z);
+  M.gone = [1, 1, 1];
+  M.settle();
+  // starlings over an empty floor; then a crown; then faces, one voice at a time
+  const cloud = { form: 'cloud', x: B.x + 7, y: 9, z: B.z - 13, s: 4.2 };
+  F.form([cloud], { k: 14, wob: 2 });
+  F.fill(g.time);
+  F.snap();
+  cloud.to = { x: e.x, y: 5.5, z: e.z };
+  cloud.rate = 1.9;
+  const q = g.cam.aspect < 1 ? 1.3 : 1,
+    at = (t, f) => g.after(t, () => g.boss === e && !e.dead && f());
+  g.film(
+    5,
+    (k) => {
+      const u = smooth(k / 0.85);
+      return [
+        e.x + lerp(-3.6, 1.4, u) * q,
+        lerp(0.9, 3.6, u),
+        e.z + lerp(8.6, 9.6, u) * q,
+        e.x + lerp(1.2, 0, u),
+        lerp(6.4, 3.7, smooth(k / 0.55)),
+        e.z,
+      ];
+    },
+    0.5,
+    0.8,
+  );
+  g.cine.lock = true;
+  at(1.35, () => F.form([{ form: 'crown', x: e.x, y: 4.6, z: e.z, s: 2.6, to: { y: 5.4 }, rate: 2 }], { k: 40, spread: 0.7 }));
+  [0, 1, 2].forEach((i) =>
+    at(2.0 + i * BEAT[0] * 0.8, () => {
+      const Q = M.face[i];
+      Q.y = 6.2;
+      M.gone[i] = 0;
+      Q.jaw = 1.3;
+      F.pulse = 1;
+      g.fx.burst(Q.x, 4.2, Q.z + 1, 10, [VOICES[i], 0xffffff], 5);
+      g.fx.ring(e.x, e.z, 4 + i * 2.6, VOICES[i], 0.7);
+      g.shake(0.25 + i * 0.12);
+      sfx('chain');
+      if (i === 2) sfx('choir');
+    }),
+  );
+  at(2.35, () => g.ui.say('Come in, come in. There is always room for one more voice.'));
+  at(3.45, () => {
+    M.pose('rest');
+    g.fx.dust(e.x, e.z, 18, 4, 0xfff0e8);
+    g.post.wave(e.x, 1, e.z, 1.4, g.cam);
+    g.shake(0.45);
+    sfx('land');
+  });
+  at(4.4, () => (e.immune = false));
+}
+
+function think(g, e, dt, d, ang, go) {
+  if (e.limb) return;
+  const p = g.p,
+    M = e.m,
+    F = M.flock,
+    b = beat(e);
+  if (p.dead) return;
+  // the look of her follows you only as far as a face can turn and still be seen
+  M.aim = clamp(angDiff(0, e.fix ? e.face : ang), -0.95, 0.95);
+  // what was done to the parts of her that lay about
+  for (const f of e.limbs)
+    if (f.hp < f.last && !e.immune) {
+      const v = f.last - max(0, f.hp);
+      f.last = max(0, f.hp);
+      e.hp -= v;
+      F.push(f.x + (p.x - f.x) * 0.3, 0.6, f.z + (p.z - f.z) * 0.3, 2, 8);
+    }
+  if (e.hp <= 0) return g.slay(e);
+  if (e.hp < e.last - 0.5) {
+    const v = clamp(((e.last - e.hp) / e.max) * 40, 0.15, 0.9);
+    M.strike(p.x, p.z, v * 0.5);
+    F.push(e.x + (p.x - e.x) * 0.5, 1, e.z + (p.z - e.z) * 0.5, 2.1, 9);
+    F.pulse = 1;
+  }
+  e.last = e.hp;
+  const f = e.hp / e.max;
+  M.crack = e.phase > 1 ? 0.62 + (0.5 - f) * 0.8 : (1 - f) * 0.2;
+  // fewer and fewer of them
+  if (F.alive() > N * lerp(0.6, 1, f)) F.lose(3, p.x, p.z);
+  if (e.immune) return;
+  if (!e.fix && d > 5) go(ang, e.d.spd * e.sp * (e.phase > 1 ? 1.2 : 1));
+  if (e.phase === 1 && f < 0.5) return divide(g, e);
+  e.next -= dt;
+  e.clock += dt * e.sp;
+  if (e.clock < b) return;
+  e.clock %= b;
+  e.n++;
+  M.beat = 1;
+  F.pulse = max(F.pulse, 0.5);
+  if (e.next > 0) return;
+  // on the beat
+  const seq = SEQ[e.phase - 1];
+  MOVES[seq[e.i++ % seq.length]](g, e, { ...g.bossTurn(e), b });
+}
+
+// a limb of the flock is cut through: they scatter, and the faces come down
+function broken(g, e, f) {
+  if (g.boss !== e || e.dead) return;
+  e.hp -= max(0, f.last);
+  e.last = e.hp;
+  const M = e.m;
+  hush(g, e);
+  if (e.hp <= 0) return g.slay(e);
+  e.fix = true;
+  e.vuln = 2.8;
+  e.next = 3.5;
+  M.pose('spent');
+  M.flock.push(f.x, 0.4, f.z, 5, 22);
+  M.flock.lose(24, f.x, f.z, 8);
+  for (const q of M.face) q.jaw = 1.3;
+  g.num(f, 'Scattered', 'crit');
+  if (!e.said++) g.ui.say('Oh! Oh, we have lost our place…');
+  sfx('shatter');
+  sfx('finish');
+  g.freeze = 0.12;
+  g.shake(0.7);
+  g.post.kick = 0.8;
+  g.post.wave(f.x, 1, f.z, 1.6, g.cam);
+  g.fx.shards(f.x, 1, f.z, 22, [0xffffff, 0xffb3a4, 0xffd98a], 9);
+  g.fx.ring(f.x, f.z, 6, 0x9a6bff, 0.6);
+  const id = e.turnId;
+  g.after(2.9, () => {
+    if (g.boss !== e || e.turnId !== id) return;
+    e.fix = false;
+    M.pose('rest');
+  });
+}
+
+/* ---------- tools of her own ---------- */
+// slides her somewhere
+function glide(g, e, c, x, z, t) {
+  const x0 = e.x,
+    z0 = e.z;
+  let k = 0;
+  g.tasks.push((s) => {
+    if (!c.live()) return false;
+    k = min(1, k + s / (t * c.q));
+    e.x = lerp(x0, x, smooth(k));
+    e.z = lerp(z0, z, smooth(k));
+    return k < 1;
+  });
+}
+// f(seconds since it began) every frame for dur seconds, in her time
+function during(g, c, dur, f) {
+  let t = 0;
+  g.tasks.push((s) => {
+    if (!c.live()) return false;
+    t += s / c.q;
+    return f(min(t, dur), s) !== false && t < dur;
+  });
+}
+const thump = (g, x, z, r, v = 0.6) => {
+  g.shake(v);
+  g.fx.ring(x, z, r * 1.15, DANGER, 0.35);
+  g.fx.dust(x, z, 14, r * 0.8, 0xfff0e8);
+  sfx('boom');
+  sfx('heavy');
+};
+
+/* ---------- moves ---------- */
+const MOVES = {
+  // the flock is a hand. It slaps the beat out on the floor, sweeps, and then it lies there, being tired
+  hand(g, e, c) {
+    const { at, end, pose, mark, p, dm, two, b } = c,
+      M = e.m,
+      n = two ? 2 : 1,
+      s = two ? 1.05 : 1.35,
+      R = two ? 2.7 : 3.2,
+      hits = two ? 4 : 2,
+      up = PI / 2,
+      H = Array.from({ length: n }, (_, k) => ({
+        form: 'hand',
+        x: e.x + (k ? 3 : -3) * (n - 1),
+        y: 6.4,
+        z: e.z + 0.5,
+        yaw: 0,
+        pitch: 0.2,
+        roll: 0,
+        curl: 0.15,
+        s,
+        flip: k ? -1 : 1,
+        rate: 7,
+        to: {},
+      }));
+    e.fix = true;
+    e.face = atan2(p.x - e.x, p.z - e.z);
+    M.flock.form(H, { k: 150, wob: 0.35, spread: 0.3, lead: 0.7, size: two ? 0.7 : 0.78 });
+    pose('raise');
+    sfx('choir');
+    const T0 = b,
+      gap = two ? 1 : 2; // beats between one slap and the next
+    for (let k = 0; k < hits; k++) {
+      const h = H[k % n],
+        t0 = T0 + k * gap * b;
+      at(t0, () => {
+        const x = p.x + g.in.mx * 0.8,
+          z = p.z + g.in.my * 0.8,
+          f = (e.face = atan2(x - e.x, z - e.z));
+        mark('circle', x, z, { r: R, dur: 2 * b });
+        sfx('warn', 2 * b);
+        h.rate = 8;
+        h.to = { x: x - sin(f) * 0.9 * s, y: 4.6, z: z - cos(f) * 0.9 * s, yaw: h.yaw + angDiff(h.yaw, f), pitch: 1.2, roll: 0, curl: -0.16 };
+        at(2 * b - 0.2, () => {
+          M.flock.hot = 1;
+          M.flock.k = 700;
+          h.rate = 32;
+          h.to = { ...h.to, y: 0.45, pitch: up, curl: 0.05 };
+          pose('press');
+        });
+        at(2 * b, () => {
+          thump(g, x, z, R);
+          g.fx.crack(x, z, R * 0.9, 1.6, 0, 0xffa070);
+          g.post.wave(x, 0.5, z, 0.9, g.cam);
+          g.blow(e, (X, Z) => hypot(X - x, Z - z) < R + 0.1, dm * 1.25);
+        });
+        if (k < hits - n)
+          at(2 * b + 0.22, () => {
+            h.rate = 9;
+            h.to = { ...h.to, y: 4.6, pitch: 1.15, curl: 0.2 };
+            M.flock.k = 150;
+            if (!two) {
+              M.flock.hot = 0;
+              pose('raise');
+            }
+          });
+      });
+    }
+    // then the edge of the hand, right across. With two hands they come together instead
+    const t1 = T0 + (hits - 1) * gap * b + 2.5 * b;
+    let end1 = t1 + 2.5 * b;
+    if (!two) {
+      at(t1, () => {
+        const f = (e.face = atan2(p.x - e.x, p.z - e.z)),
+          h = H[0],
+          half = 1.05,
+          r = 10,
+          dir = Math.random() < 0.5 ? 1 : -1,
+          L = 6.4;
+        const set = (a, y, rate) => {
+          h.rate = rate;
+          h.to = { x: e.x + sin(a) * L, y, z: e.z + cos(a) * L, yaw: h.yaw + angDiff(h.yaw, a), pitch: up, roll: dir * 1.45, curl: 0.15 };
+        };
+        M.flock.hot = 0;
+        pose('raise');
+        set(f - dir * (half + 0.35), 1.8, 8);
+        mark('cone', e.x, e.z, { r, half, yaw: f, dur: 2 * b });
+        sfx('warn', 2 * b);
+        at(2 * b - 0.14, () => {
+          M.flock.hot = 1;
+          M.flock.k = 420;
+          pose('press');
+          during(g, c, 0.3, (t) => {
+            const a = lerp(f - dir * (half + 0.3), f + dir * half, t / 0.3);
+            set(a, 1.3, 40);
+          });
+        });
+        at(2 * b, () => {
+          g.fx.slash(e.x, 1, e.z, f, r, half * 2.1, dir, { c: 0xff6a5a, c2: 0xfff0e0, dur: 0.32 });
+          sfx('heavy');
+          g.shake(0.5);
+          g.blow(e, (X, Z) => hypot(X - e.x, Z - e.z) < r + 0.1 && abs(angDiff(f, atan2(X - e.x, Z - e.z))) < half + 0.04, dm * 1.2);
+        });
+      });
+    } else {
+      at(t1, () => {
+        const x = p.x,
+          z = p.z,
+          f = (e.face = atan2(x - e.x, z - e.z)),
+          a = f + PI / 2,
+          len = 9;
+        mark('line', x - sin(a) * (len / 2), z - cos(a) * (len / 2), { len, w: 3.4, yaw: a, dur: 2 * b });
+        sfx('warn', 2 * b);
+        pose('raise');
+        M.flock.hot = 0;
+        H.forEach((h, i) => {
+          const s1 = i ? 1 : -1;
+          h.rate = 8;
+          h.to = {
+            x: x + sin(a) * s1 * 5.4,
+            y: 2.2,
+            z: z + cos(a) * s1 * 5.4,
+            yaw: h.yaw + angDiff(h.yaw, f),
+            pitch: 0.5,
+            roll: -s1 * 1.5,
+            curl: 0.05,
+          };
+          at(2 * b - 0.13, () => {
+            M.flock.hot = 1;
+            M.flock.k = 420;
+            h.rate = 28;
+            h.to = { ...h.to, x: x + sin(a) * s1 * 0.5, z: z + cos(a) * s1 * 0.5, y: 1.4 };
+            pose('press');
+          });
+        });
+        at(2 * b, () => {
+          thump(g, x, z, 2.6, 0.8);
+          g.fx.sparks(x, 1.5, z, 24, [0xffc45a, 0xffffff], 16);
+          g.blow(e, (X, Z) => {
+            const dx = X - x,
+              dz = Z - z;
+            return abs(dx * sin(a) + dz * cos(a)) < len / 2 + 0.1 && abs(dx * cos(a) - dz * sin(a)) < 1.8;
+          }, dm * 1.3); // prettier-ignore
+        });
+      });
+    }
+    // spent on the floor, palm down. Cut it up
+    const lie = two ? 2.3 : 2.6;
+    at(end1, () => {
+      M.flock.hot = 0;
+      M.flock.k = 110;
+      pose('tired');
+      H.forEach((h) => {
+        // back to where it can be got at, on the near side of her
+        const a = two ? 0 : angDiff(e.face, atan2(h.x - e.x, h.z - e.z)) * 0.4 + e.face,
+          x = clamp(two ? h.x : e.x + sin(a) * 4.9, c.B.x - 11, c.B.x + 11),
+          z = clamp(two ? h.z : e.z + cos(a) * 4.9, c.B.z - 11, c.B.z + 11);
+        h.rate = 6;
+        h.to = { x, z, y: 0.5, pitch: up, roll: 0, curl: 0.42, yaw: two ? h.yaw : a };
+        at(0.25, () => {
+          const f = limb(g, e, x, z, 1.7 * s, e.max * (two ? 0.05 : 0.065), (q) => broken(g, e, q));
+          g.fx.ring(x, z, 3, 0x9a6bff, 0.5);
+          at(lie - 0.3, () => {
+            f.dead = true;
+            g.foes = g.foes.filter((o) => o !== f);
+            e.limbs = e.limbs.filter((o) => o !== f);
+          });
+        });
+      });
+      g.tip('hand', 'The hand is made of them. Cut it apart while it lies there');
+    });
+    end(end1 + lie);
+  },
+
+  // rings that close in on her from the edge of the floor, each with two ways out
+  round(g, e, c) {
+    const { at, end, pose, mark, home, p, B, dm, two, b } = c,
+      M = e.m,
+      n = two ? 4 : 3,
+      half = 0.44,
+      R0 = B.r - 0.4,
+      v = two ? 10.5 : 9.5,
+      dir = Math.random() < 0.5 ? 1 : -1,
+      every = 2.5 * b;
+    e.fix = true;
+    home(1.2);
+    pose('sing');
+    sfx('choir');
+    const parts = [0, 1].map(() => ({ form: 'ring', x: B.x, y: 0, z: B.z, r: R0, gaps: [0, PI], half, rate: 99, lift: 0.3 }));
+    M.flock.form(parts, { k: 150, wob: 0.25, spread: 0.6, lead: 1 });
+    let gap = 0;
+    for (let k = 0; k < n; k++)
+      at(b + k * every, () => {
+        const F = parts[k % 2],
+          out = two && k % 2; // the second voice sings it backwards
+        gap = k ? gap + dir * (two ? 0.62 : 0.72) : atan2(p.x - B.x, p.z - B.z) + dir * 0.7;
+        const G = [gap, gap + PI];
+        F.gaps = G;
+        F.r = out ? 1.6 : R0;
+        F.lift = 0.3;
+        const side = PI / 2 - half;
+        for (const a of [gap + PI / 2, gap - PI / 2]) mark('cone', B.x, B.z, { r: B.r, half: side, yaw: a, dur: 2 * b, a: 0.62 });
+        for (const a of G) mark('cone', B.x, B.z, { r: B.r, half, yaw: a, dur: 2 * b + (R0 - 1.5) / v, c: GAP, solid: 1, a: 0.5 });
+        sfx('warn', 2 * b);
+        at(2 * b, () => {
+          M.flock.hot = 1;
+          M.beat = 1.6;
+          F.lift = 0;
+          sfx('boom', 0.6);
+          g.shake(0.25);
+          const dur = (R0 - 1.4) / v,
+            foot = new T.Mesh(
+              new T.RingGeometry(0.94, 1, 40, 1, 0, PI - half * 2).rotateX(-PI / 2),
+              new T.MeshBasicMaterial({ color: DANGER, transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide }),
+            ),
+            foot2 = new T.Mesh(foot.geometry, foot.material);
+          foot2.rotation.y = PI;
+          foot.add(foot2);
+          foot.rotation.y = gap + half - PI / 2; // the ring counts from +x, she counts from +z
+          let done = false;
+          e.marks.push(
+            g.fx.add(foot, dur * c.q, (u) => {
+              const r = (F.r = out ? lerp(1.4, R0, u) : lerp(R0, 1.4, u)),
+                dx = p.x - B.x,
+                dz = p.z - B.z;
+              foot.position.set(B.x, 0.12, B.z);
+              foot.scale.set(r, 1, r);
+              const way = min(...G.map((a) => abs(angDiff(a, atan2(dx, dz)))));
+              if (!done && u > 0 && abs(hypot(dx, dz) - r) < 0.5 && way > half + 0.02 && g.hero.lift < 1) done = g.hurt(dm, { x: B.x, z: B.z });
+            }),
+          );
+        });
+      });
+    end(b + (n - 1) * every + 2 * b + (R0 - 1.4) / v + 0.1, 1.35);
+  },
+
+  // the floor is ruled like paper and the notes come down it
+  stave(g, e, c) {
+    const { at, end, pose, mark, p, B, dm, two, b, q } = c,
+      M = e.m,
+      w = 3,
+      lanes = [-4, -3, -2, -1, 0, 1, 2, 3, 4],
+      rows = two ? 8 : 6,
+      every = (two ? 1.5 : 2) * b,
+      v = two ? 11.5 : 10,
+      long = (x) => sqrt(max(0, B.r * B.r - x * x)),
+      T0 = 1.5 * b;
+    e.fix = true;
+    e.face = 0;
+    glide(g, e, c, B.x, B.z - 9, 1.2);
+    pose('sing');
+    sfx('choir');
+    g.ui.toast('Mind the gaps in the music', 2200);
+    M.flock.form(
+      [{ form: 'staff', x: B.x, z: B.z, R: B.r - 0.3, lines: [-4.5, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5].map((l) => B.x + l * w) }],
+      {
+        k: 46,
+        wob: 0.3,
+        spread: 0.6,
+        face: 0,
+      },
+    );
+    // the way through moves one or two lanes at a time. It is two lanes wide
+    let open = clamp(Math.floor((p.x - B.x) / w), -3, 2);
+    const L = [];
+    for (let k = 0; k < rows; k++) {
+      let s = pick(two ? [-2, -1, 1, 2] : [-1, 1, 2, -2]);
+      if (abs(open + s + 0.5) > 3) s = -s;
+      open = clamp(open + s, -3, 2);
+      const gap = open,
+        south = two && k % 4 === 3, // now and then one comes back up
+        t0 = T0 + k * every;
+      for (const l of lanes)
+        if (l !== gap && l !== gap + 1)
+          L.push({ x: B.x + l * w, z0: B.z + (south ? 1 : -1) * long(l * w), t: t0 + 2 * b, d: south ? -1 : 1, len: 2 * long(l * w) });
+      at(t0, () => {
+        for (const l of lanes)
+          if (l !== gap && l !== gap + 1)
+            mark('line', B.x + l * w, B.z + (south ? 1 : -1) * long(l * w), {
+              len: 2 * long(l * w),
+              w: w - 0.25,
+              yaw: south ? PI : 0,
+              dur: 2 * b,
+              a: 0.55,
+            });
+        M.beat = 1.5;
+        if (k % 2 === 0) sfx('warn', 2 * b);
+      });
+      at(t0 + 2 * b, () => {
+        M.beat = 1.6;
+        sfx('bolt');
+        sfx('boom', 0.3);
+      });
+    }
+    at(0, () => notes(g, e, L, v, dm * 0.85, q));
+    end(T0 + (rows - 1) * every + 2 * b + (B.r * 2) / v - 0.8, 1.3);
+  },
+
+  // the flock is a serpent and she is its face. The path is drawn one stroke ahead of her
+  serpent(g, e, c) {
+    const { at, end, pose, mark, p, B, dm, two, b } = c,
+      M = e.m,
+      legs = two ? 6 : 4,
+      W = 2.5,
+      path = new Float32Array(3000),
+      F = { form: 'serpent', path, n: 0 };
+    e.fix = true;
+    pose('hush');
+    sfx('choir');
+    // behind her at first, coiled upwards
+    for (let i = 0; i <= 60; i++) {
+      const l = (60 - i) * STEP;
+      path.set([e.x - sin(l * 0.6) * 2.2, 2.2 + l * 0.22, e.z - 1.2 - cos(l * 0.6) * 1.6], i * 3);
+    }
+    F.n = 60;
+    M.flock.form([F], { k: 150, wob: 0.5, spread: 0.5 });
+    const T0 = 0.6 * b,
+      P = [[e.x, e.z]];
+    let hx = e.x,
+      hz = e.z,
+      done = -1;
+    const lay = (x, y, z) => {
+      // drop points along the way she has come
+      let o = F.n * 3,
+        d = hypot(x - path[o], y - path[o + 1], z - path[o + 2]);
+      while (d >= STEP && F.n < 990) {
+        const k = STEP / d;
+        path.set([lerp(path[o], x, k), lerp(path[o + 1], y, k), lerp(path[o + 2], z, k)], o + 3);
+        F.n++;
+        o += 3;
+        d = hypot(x - path[o], y - path[o + 1], z - path[o + 2]);
+      }
+    };
+    for (let k = 0; k < legs; k++)
+      at(T0 + k * b, () => {
+        const [x, z] = P[k];
+        let a = atan2(p.x - x, p.z - z),
+          len = clamp(hypot(p.x - x, p.z - z) + 3.6, 7, 13);
+        // stay on the floor
+        while (len > 4 && hypot(x + sin(a) * len - B.x, z + cos(a) * len - B.z) > B.r - 1.6) len -= 0.4;
+        if (len < 5) {
+          a = atan2(B.x - x, B.z - z) + rand(-0.4, 0.4);
+          len = 9;
+        }
+        P.push([x + sin(a) * len, z + cos(a) * len]);
+        mark('line', x, z, { len, w: W, yaw: a, dur: 2 * b, a: 0.9 });
+        sfx('warn', 2 * b);
+        at(2 * b - 0.04, () => {
+          M.flock.hot = 1;
+          M.beat = 1.5;
+          sfx('heavy');
+          g.shake(0.3);
+          e.face = a;
+          during(g, c, b * 0.82, (t) => {
+            const u = t / (b * 0.82),
+              nx = lerp(x, P[k + 1][0], u),
+              nz = lerp(z, P[k + 1][1], u),
+              y = 1.15 + 0.9 * sin(u * PI);
+            // the whole sweep since the last frame
+            const dx = nx - hx,
+              dz = nz - hz,
+              l2 = dx * dx + dz * dz || 1,
+              s = clamp(((p.x - hx) * dx + (p.z - hz) * dz) / l2, 0, 1);
+            if (done < k && g.hero.lift < 1 && hypot(p.x - hx - dx * s, p.z - hz - dz * s) < W / 2 + 0.15 && g.hurt(dm * 1.1, { x: hx, z: hz }))
+              done = k;
+            hx = e.x = nx;
+            hz = e.z = nz;
+            lay(nx, y, nz);
+            const o = max(0, F.n - 8) * 3,
+              q = max(0, F.n - 14) * 3;
+            M.station[0] = { x: nx + sin(a) * 0.6, y: y + 0.45, z: nz + cos(a) * 0.6, pitch: -0.35, yaw: a, roll: 0.25 * sin(u * 6), jaw: 1, k: 30 };
+            M.station[1] = { x: path[o] + 1.2, y: path[o + 1] + 1.2, z: path[o + 2], pitch: -0.4, yaw: a * 0.6, roll: -0.3, jaw: 0.6, k: 14 };
+            M.station[2] = { x: path[q] - 1.2, y: path[q + 1] + 1, z: path[q + 2], pitch: -0.4, yaw: a * 0.6, roll: 0.3, jaw: 0.6, k: 14 };
+          });
+        });
+      });
+    at(T0 + (legs + 2) * b, () => (M.flock.hot = 0));
+    end(T0 + (legs + 2) * b, 1.4);
+  },
+
+  // a wall of them, with a door
+  wall(g, e, c) {
+    const { at, end, pose, mark, p, B, dm, two, b } = c,
+      M = e.m,
+      half = 1.75,
+      v = two ? 8.2 : 9,
+      R = B.r - 0.2,
+      Z0 = R - 1.6,
+      n = 2,
+      T0 = 0.5 * b,
+      travel = (Z0 * 2) / v,
+      // one after the other at first. Later the second is already on its way
+      every = two ? 2 * b + 0.6 : 2 * b + travel * 0.72;
+    e.fix = true;
+    glide(g, e, c, B.x, B.z, 1);
+    pose('hush');
+    sfx('choir');
+    const parts = [1, -1].map((s) => ({ form: 'wall', bx: B.x, bz: B.z, R, z: B.z - s * Z0, hole: B.x, half }));
+    M.flock.form(two ? parts : [parts[0]], { k: 110, wob: 0.5, spread: 0.6, face: 0, lead: 1 });
+    let hole = clamp(p.x - B.x, -6, 6);
+    for (let k = 0; k < n; k++) {
+      const F = parts[k],
+        s = k ? -1 : 1;
+      at(T0 + k * every, () => {
+        let to = hole + pick([-1, 1]) * rand(3.2, 4.6);
+        if (abs(to) > 7) to = hole - (to - hole);
+        hole = to;
+        F.hole = B.x + hole;
+        F.z = B.z - s * Z0;
+        if (!two && k) M.flock.form([F], { k: 110, wob: 0.5, spread: 0.45, face: 0, lead: 1 });
+        const l = sqrt(B.r * B.r - hole * hole);
+        mark('circle', B.x, B.z, { r: B.r, dur: 2 * b, a: 0.6 });
+        mark('line', F.hole, B.z - s * l, { len: 2 * l, w: half * 2, yaw: s > 0 ? 0 : PI, dur: 2 * b + travel, c: GAP, solid: 1, a: 0.62 });
+        sfx('warn', 2 * b);
+        // a red foot under each half of it
+        for (const side of [-1, 1]) {
+          const o = { len: 1, w: 1, yaw: (side * PI) / 2, dur: (2 * b + travel) * c.q, solid: 1, track: (m) => {
+            m.position.set(F.hole + side * half, 0.07, F.z);
+            o.len = max(0.01, sqrt(max(0, R * R - (F.z - B.z) ** 2)) - side * hole - half);
+          } }; // prettier-ignore
+          e.marks.push(g.fx.decal('line', 0, 0, o));
+        }
+        at(2 * b, () => {
+          M.flock.hot = 1;
+          M.beat = 1.6;
+          M.name = 'sing';
+          sfx('boom', 0.7);
+          g.shake(0.35);
+          let done = false;
+          during(g, c, travel, (t) => {
+            const z = B.z - s * Z0 + s * v * t;
+            F.z = z;
+            if (!done && abs(p.z - z) < 0.55 && abs(p.x - F.hole) > half + 0.05 && g.hero.lift < 1) done = g.hurt(dm * 1.15, { x: p.x, z: z - s });
+          });
+        });
+      });
+    }
+    const T1 = T0 + (n - 1) * every + 2 * b + travel;
+    at(T1, () => (M.flock.hot = 0));
+    end(T1, 1.35);
+  },
+
+  // she lies down with her mouth to the sky and breathes in
+  maw(g, e, c) {
+    const { at, end, pose, mark, home, p, B, dm, two, b } = c,
+      M = e.m,
+      R = 3.7,
+      bites = two ? 4 : 3,
+      T0 = 2 * b,
+      every = 3 * b,
+      F = { form: 'maw', x: B.x, y: 0, z: B.z, lip: 5.2, rate: 5, to: { lip: R } };
+    e.fix = true;
+    home(1);
+    pose('hush');
+    sfx('choir');
+    g.ui.say(two ? 'Breathe in. Breathe in. Breathe IN.' : 'And everybody breathe in…');
+    at(b * 0.5, () => {
+      pose('drain');
+      M.flock.form([F], { k: 60, wob: 0.8, spread: 0.7, size: 0.8 });
+    });
+    const T1 = T0 + bites * every;
+    // the pull: always a little less than a walk, more between the bites
+    at(T0 - b, () =>
+      during(g, c, T1 - T0 + b, (t, s) => {
+        const dx = B.x - p.x,
+          dz = B.z - p.z,
+          l = hypot(dx, dz) || 1;
+        if (p.act?.id !== 'dodge' && p.act?.id !== 'leap' && l > 1.5) {
+          const v = min(1, t * 1.5) * (two ? 3.4 : 2.9) * s;
+          p.x += (dx / l) * v - (dz / l) * v * 0.35;
+          p.z += (dz / l) * v + (dx / l) * v * 0.35;
+        }
+        if (Math.random() < s * 40) {
+          const a = rand(TAU),
+            r = rand(5, 14);
+          g.fx.mote(B.x + sin(a) * r, 0.3, B.z + cos(a) * r, { vx: -sin(a) * 9, vz: -cos(a) * 9, c: 0xffe6d8, s: 0.35, l: 0.6, drag: 0.4 });
+        }
+      }),
+    );
+    for (let k = 0; k < bites; k++) {
+      const t0 = T0 + k * every;
+      at(t0, () => {
+        mark('circle', B.x, B.z, { r: R, dur: 2 * b });
+        sfx('warn', 2 * b);
+        F.to = { lip: R + 0.3 };
+        F.rate = 6;
+      });
+      at(t0 + 2 * b - 0.12, () => {
+        M.flock.hot = 1;
+        M.flock.k = 300;
+        F.to = { lip: 0.9 };
+        F.rate = 26;
+      });
+      at(t0 + 2 * b, () => {
+        M.face[0].jaw = 0;
+        thump(g, B.x, B.z, R, 0.65);
+        g.blow(e, (x, z) => hypot(x - B.x, z - B.z) < R + 0.1, dm * 1.35);
+        // what she breathes back out
+        const m = two ? 14 : 10,
+          a = rand(TAU);
+        for (let j = 0; j < m; j++)
+          g.shoot(B.x + sin(a + (j / m) * TAU) * 3, B.z + cos(a + (j / m) * TAU) * 3, a + (j / m) * TAU, 5.4, dm * 0.5, 0.34, { curl: 0.35 });
+        sfx('bolt');
+      });
+      at(t0 + 2 * b + 0.25, () => {
+        M.flock.hot = 0;
+        M.flock.k = 70;
+        F.to = { lip: R + 0.6 };
+        F.rate = 5;
+      });
+    }
+    end(T1 - 0.3, 1.5);
+  },
+
+  // the same line of music from three places, one voice after another
+  canon(g, e, c) {
+    const { at, end, pose, mark, p, B, dm, b } = c,
+      M = e.m,
+      w = 2.5,
+      n = 9,
+      T0 = 2 * b,
+      S = [[0, -8.6], [5.6, -6.6], [-5.6, -6.6]]; // prettier-ignore
+    e.fix = true;
+    e.face = 0;
+    pose('hush');
+    sfx('choir');
+    if (!e.canon) g.ui.say('From the top. One after another, please.');
+    e.canon = 1;
+    glide(g, e, c, B.x, B.z - 8.6, 1.1);
+    const F = S.map(([x, z], i) => ({ form: 'voice', i, x: B.x + x, y: 0, z: B.z + z, yaw: 0, fire: 0, len: 20 })),
+      stand = (i, o) => (M.station[i] = { x: B.x + S[i][0], y: 3 + (i ? 0 : 0.5), z: B.z + S[i][1], pitch: -0.4, yaw: F[i].yaw, jaw: 0, k: 6, ...o });
+    M.flock.form(F, { k: 70, wob: 0.6, spread: 0.6 });
+    S.forEach((_, i) => stand(i));
+    for (let k = 0; k < n; k++) {
+      const i = k % 3,
+        f = F[i];
+      at(T0 + k * b, () => {
+        const turn = [0, 0.2, -0.2][(k / 3) | 0] * (i === 2 ? -1 : 1),
+          x = p.x + g.in.mx * 1.2,
+          z = p.z + g.in.my * 1.2,
+          a = atan2(x - f.x, z - f.z) + turn,
+          // out to the edge of the floor and no further
+          dx = f.x - B.x,
+          dz = f.z - B.z,
+          pr = dx * sin(a) + dz * cos(a),
+          len = -pr + sqrt(max(0, pr * pr - (dx * dx + dz * dz) + B.r * B.r));
+        f.yaw = a;
+        f.len = len;
+        stand(i, { yaw: a, jaw: 0.35 });
+        mark('line', f.x, f.z, { len, w, yaw: a, dur: 2 * b });
+        if (k % 2 === 0) sfx('warn', 2 * b);
+        at(2 * b - 0.1, () => {
+          f.fire = 1;
+          M.flock.k = 260;
+        });
+        at(2 * b, () => {
+          stand(i, { yaw: a, jaw: 1.2, pitch: -0.25 });
+          M.face[i].jaw = 1.3;
+          const core = new T.Mesh(
+            new T.BoxGeometry(1, 1, 1).translate(0, 0, 0.5),
+            new T.MeshBasicMaterial({ color: new T.Color(VOICES[i]).multiplyScalar(1.7) }),
+          );
+          e.marks.push(
+            g.fx.add(core, 0.3, (u) => {
+              core.position.set(f.x, 1.1, f.z);
+              core.rotation.y = a;
+              core.scale.set(0.75 * (1 - u * u), 0.6 * (1 - u * u), len);
+            }),
+          );
+          g.fx.ring(f.x, f.z, 3, VOICES[i], 0.4);
+          sfx('boom', 0.6);
+          sfx('chain');
+          g.shake(0.3);
+          g.blow(e, (X, Z) => {
+            const q = X - f.x,
+              r = Z - f.z,
+              al = q * sin(a) + r * cos(a);
+            return al > 0 && al < len + 0.1 && abs(q * cos(a) - r * sin(a)) < w / 2 + 0.12;
+          }, dm); // prettier-ignore
+        });
+        at(2 * b + 0.32, () => (f.fire = 0));
+      });
+    }
+    const T1 = T0 + (n + 1) * b + 0.4;
+    // out of breath, they drop where they can be reached
+    at(T1 - 0.2, () => glide(g, e, c, B.x, B.z - 5, 0.6));
+    end(T1 + 0.3, 1.4);
+  },
+};
+
+// the notes themselves: turned porcelain rollers with a stem and a flag, as wide as the lane they come down
+let noteGeos;
+const O = new T.Object3D();
+function notes(g, e, L, v, dmg, q) {
+  if (!noteGeos) {
+    const body = new Geo(),
+      hot = new Geo();
+    body
+      .add(cyl(0.62, 0.62, 1.5, 12), [0xffe3d8, 0xffffff], { r: [0, 0, PI / 2] })
+      .add(cyl(0.3, 0.6, 0.42, 12), 0xf2b24a, { p: [0.95, 0, 0], r: [0, 0, -PI / 2] })
+      .add(cyl(0.6, 0.3, 0.42, 12), 0xf2b24a, { p: [-0.95, 0, 0], r: [0, 0, -PI / 2] });
+    for (let i = 0; i < 6; i++)
+      body.add(cyl(0.09, 0.09, 1.46, 4), 0xd8344a, { p: [0, sin((i * PI) / 3) * 0.61, cos((i * PI) / 3) * 0.61], r: [0, 0, PI / 2] });
+    hot.add(new T.RingGeometry(0.8, 1.25, 20).rotateX(-PI / 2), 0xffffff, { s: [1.05, 1, 0.8] });
+    noteGeos = [body.build(), hot.build()];
+    for (const o of noteGeos) o.userData.keep = 1;
+  }
+  const p = g.p,
+    B = e.B,
+    A = new T.InstancedMesh(noteGeos[0], toon(), L.length),
+    H = new T.InstancedMesh(noteGeos[1], new T.MeshBasicMaterial({ color: DANGER, transparent: true, opacity: 0.85, depthWrite: false }), L.length),
+    dur = max(...L.map((n) => n.t + n.len / v));
+  A.add(H);
+  A.castShadow = true;
+  A.frustumCulled = H.frustumCulled = false;
+  const it = g.fx.add(A, dur * q, (k) => {
+    const t = k * dur;
+    let c = 0;
+    for (const n of L) {
+      const s = t - n.t;
+      if (s <= -0.5 || n.gone || s > n.len / v) continue;
+      const z = n.z0 + n.d * v * max(0, s),
+        m = clamp((s + 0.5) * 3, 0, 1) * clamp((n.len / v - s) * 8, 0, 1);
+      O.position.set(n.x, 0.64 * m + (s < 0 ? 0.4 * sin((s + 0.5) * TAU) : 0), z);
+      O.rotation.set((n.d * v * max(0, s)) / 0.62, 0, 0);
+      O.scale.setScalar(max(0.001, m));
+      O.updateMatrix();
+      A.setMatrixAt(c, O.matrix);
+      O.position.y = 0.08;
+      O.rotation.x = 0;
+      O.updateMatrix();
+      H.setMatrixAt(c++, O.matrix);
+      if (s > 0 && abs(p.z - z) < 0.85 && abs(p.x - n.x) < 1.42 && g.hero.lift < 1 && !p.dead && g.hurt(dmg, { x: n.x, z: z - n.d })) {
+        n.gone = true;
+        g.fx.shards(n.x, 0.6, z, 8, [0xffffff, 0xd8344a, 0xf2b24a], 6);
+      }
+    }
+    A.count = H.count = c;
+    A.instanceMatrix.needsUpdate = H.instanceMatrix.needsUpdate = true;
+  });
+  e.marks.push(it);
+  return B && it;
+}
+
+/* ---------- harmony comes apart ---------- */
+function divide(g, e) {
+  const M = e.m,
+    F = M.flock;
+  hush(g, e);
+  Object.assign(e, { phase: 2, immune: true, fix: true, next: 0.4, i: 0, vuln: 0, clock: 0 });
+  g.bolts = [];
+  e.face = 0;
+  const q = g.cam.aspect < 1 ? 1.35 : 1,
+    at = (t, f) => g.after(t, () => g.boss === e && !e.dead && f());
+  g.film(
+    4.3,
+    (k) => {
+      const u = smooth((k - 0.34) / 0.5);
+      return [e.x + lerp(1.5, -1.2, k) * q, lerp(3.6, 3, u), e.z + lerp(6, 11.5, u) * q, e.x, lerp(3.5, 3.9, u), e.z];
+    },
+    0.3,
+    0.7,
+  );
+  g.cine.lock = true;
+  M.pose('clutch');
+  F.form([{ form: 'crown', x: e.x, y: 0.4, z: e.z, s: 3.6, to: { s: 2.9 }, rate: 2 }], { k: 40 });
+  g.ui.say('One of us is flat.');
+  sfx('shatter');
+  g.shake(0.5);
+  g.freeze = 0.12;
+  for (let k = 0; k < 4; k++)
+    at(0.35 + k * 0.26, () => {
+      M.crack = 0.2 + k * 0.1;
+      M.face[k % 3].jx += k % 2 ? 0.3 : -0.3;
+      g.fx.shards(e.x, 3.8, e.z + 1, 5, [0xffffff, 0xffe9e0], 3);
+      g.shake(0.25);
+      sfx('hit', 0.6);
+    });
+  at(1.5, () => {
+    // three voices, three flocks
+    setMood(2, { phase: 2 });
+    M.open = 1;
+    M.crack = 0.75;
+    M.apart = 0.55;
+    M.pose('apart');
+    F.paint(true);
+    F.form([0, 1, 2].map((i) => ({ form: 'voice', i, x: 0, y: 0, z: 0, yaw: 0, fire: 0, len: 1 })), { k: 50, wob: 1.4, spread: 0.2 }); // prettier-ignore
+    F.push(e.x, 2.5, e.z, 8, 26);
+    g.ui.say('WHICH ONE OF US IS FLAT?');
+    sfx('shatter');
+    sfx('big');
+    g.freeze = 0.14;
+    g.shake(1.1);
+    g.post.kick = 1;
+    g.post.wash = 0.35;
+    g.post.wave(e.x, 3, e.z, 2.4, g.cam);
+    g.fx.shards(e.x, 3.8, e.z, 40, [0xffffff, 0xffd98a, 0xffe9e0], 9);
+    [0, 1, 2].forEach((i) => at(i * 0.22, () => {
+      g.fx.ring(e.x, e.z, 7 + i * 3, VOICES[i], 0.8);
+      M.face[i].jaw = 1.3;
+    })); // prettier-ignore
+    g.fx.crack(e.x, e.z, 4.5, 30);
+  });
+  at(3.3, () => {
+    e.immune = e.fix = false;
+    M.pose('rest');
+  });
+}
+
+/* ---------- the end of the song ---------- */
+function die(g, e) {
+  if (e.limb) {
+    // not her: a part of the flock, cut through (or swept away with her)
+    g.foes = g.foes.filter((f) => f !== e);
+    if (e.hp <= 0 && g.boss) e.limb(e);
+    return;
+  }
+  const M = e.m,
+    F = M.flock;
+  dropLimbs(g, e);
+  g.bossFell(e);
+  g.slow = 0.55;
+  g.freeze = 0.22;
+  g.post.kick = 1;
+  g.post.wash = 0.4;
+  g.buzz(120);
+  setMood(0);
+  sfx('big');
+  sfx('shatter');
+  const END = 4.1, // on the slowed clock: about seven and a half seconds
+    q = g.cam.aspect < 1 ? 1.35 : 1,
+    s = 0.35;
+  g.film(
+    8.2,
+    (k) => {
+      // from all of her, down to all that is left
+      const u = smooth((k - 0.3) / 0.32),
+        r = lerp(9, 3.4, u) * q,
+        a = s - k * 0.5,
+        out = smooth((k - 0.88) / 0.12) * 4;
+      return [e.x + sin(a) * (r + out), lerp(4.4, 2.3, u) + out * 0.7, e.z + cos(a) * (r + out), e.x, lerp(3, 0.9, u), e.z];
+    },
+    0.3,
+    0.9,
+  );
+  g.cine.lock = true;
+  g.shake(1.1);
+  M.station.fill(null);
+  M.open = 1;
+  M.crack = 1;
+  M.apart = max(M.apart, 0.3);
+  M.name = 'clutch';
+  M.aim = 0;
+  e.kx = e.kz = e.sqv = 0;
+  // the flock forgets how to fly
+  F.keep = true;
+  F.clear = { x: e.x, z: e.z };
+  F.hot = 0;
+  F.push(e.x, 2, e.z, 9, 16);
+  for (let i = 0; i < N; i++) if (!F.st[i]) g.after(0.15 + F.b[i] * 1.3, () => F.st[i] || F.drop(i, 5));
+  let t = 0;
+  g.tasks.push((dt) => {
+    if (t >= END) return false;
+    t += dt;
+    M.root.position.set(e.x, 0, e.z);
+    M.root.rotation.set(0, 0, 0);
+    M.root.scale.setScalar(1);
+    M.mat.userData.u.uFlash.value = 0;
+    M.update(g.time + e.ph, dt, 0);
+    return true;
+  });
+  const crash = (i) => {
+    const Q = M.face[i];
+    M.gone[i] = 1;
+    g.fx.shards(Q.x, max(0.8, Q.y), Q.z, 26, [0xffffff, VOICES[i], 0xffd98a], 7);
+    g.fx.ring(Q.x, Q.z, 3, VOICES[i], 0.4);
+    g.fx.dust(Q.x, Q.z, 8, 1.6);
+    g.shake(0.5);
+    sfx('shatter');
+    sfx('hit', 0.8);
+  };
+  // one voice stops, then another
+  for (const [i, k] of [
+    [1, 0.35],
+    [2, 0.8],
+  ]) {
+    g.after(k, () => {
+      const Q = M.face[i];
+      M.station[i] = { x: Q.x, y: 0.5, z: Q.z + 0.4, pitch: 0.6, yaw: Q.yaw, roll: 1.2, jaw: 0, k: 9 };
+    });
+    g.after(k + 0.3, () => crash(i));
+  }
+  g.after(1.25, () => {
+    const Q = M.face[0];
+    M.station[0] = { x: e.x, y: 2.1, z: e.z, pitch: -0.25, yaw: 0, roll: 0, jaw: 1.2, k: 9 };
+    Q.jaw = 1.2;
+    sfx('choir');
+  });
+  g.after(1.75, () => {
+    g.freeze = 0.1;
+    g.fx.shatter('boss:choir', M.root, 0, 0, 1.25);
+    M.hideMasks();
+    M.gone = [1, 1, 1];
+    M.showKid();
+    g.fx.sparks(e.x, 2, e.z, 40, [0xffc45a, 0xfff0c0, 0x9fe6cd], 18);
+    g.post.wave(e.x, 2, e.z, 1.8, g.cam);
+    g.post.wash = 0.4;
+    g.shake(0.8);
+    sfx('shatter');
+    sfx('big');
+  });
+  // behind all of it, one of them, still singing
+  for (let k = 0; k < 3; k++) g.after(2.15 + k * 0.32, () => {
+    g.fx.ring(e.x, e.z, 1.6 + k * 0.7, 0x9fe6cd, 0.5);
+    sfx('ready');
+  }); // prettier-ignore
+  g.after(2.75, () => g.ui.say('…Was I in tune?'));
+  g.after(3.3, () => {
+    let k = 0;
+    g.tasks.push((dt) => {
+      if (M.kid) M.kid.bow = smooth((k += dt * 2.2));
+      return k < 1;
+    });
+  });
+  g.after(END, () => {
+    g.slow = 1;
+    g.fx.burst(e.x, 1, e.z, 26, [0x9fe6cd, 0xffffff, 0x2a0f66], 5);
+    g.fx.beam(e.x, e.z, 1.6, 0x7a4dff, 1.2, 22);
+    g.fx.ring(e.x, e.z, 12, 0x7a4dff, 1);
+    g.fx.shards(e.x, 1, e.z, 14, [0xffffff, 0x9fe6cd], 5);
+    g.post.wave(e.x, 1, e.z, 1.6, g.cam);
+    g.shake(0.5);
+    g.bossSpoils(e);
+  });
+}
+
+export const choir = {
+  name: 'Evensong, the Voice of All',
+  title: 'the Voice of All',
+  hp: 5600,
+  spd: 3,
+  r: 1.7,
+  dmg: 24,
+  xp: 280,
+  model: choirModel,
+  start,
+  think,
+  die,
+};
