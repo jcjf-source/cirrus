@@ -40,12 +40,22 @@
         <button data-open="gear" aria-label="Gear"></button><button data-open="arts" aria-label="Skills"></button
         ><button data-open="menu" aria-label="Menu"></button>
       </nav>
+      <div id="buffs"></div>
       <div id="boss" hidden>
+        <div class="face"></div>
         <span></span>
         <div class="bar">
           <div><i class="lag"></i><i class="v"></i></div>
+          <div class="cuts"></div>
         </div>
         <em></em>
+      </div>
+      <div id="tide" hidden>
+        <b>0</b>
+        <div class="bar">
+          <div><i class="v"></i></div>
+        </div>
+        <span>They keep coming</span>
       </div>
       <div id="got"></div>
       <div id="streak"><b>0</b><span>put out</span></div>
@@ -79,7 +89,7 @@
     <section id="panel" role="dialog" aria-labelledby="pname" hidden>
       <header>
         <h2 id="pname"></h2>
-        <div id="purse" aria-label="Dusk shards"></div>
+        <div id="purse"></div>
         <button id="close" aria-label="Close"></button>
       </header>
       <div id="pbody"></div>
@@ -87,7 +97,7 @@
     </section>
     <section id="voyage" role="dialog" aria-label="Choose an island" hidden>
       <h2>Where to next?</h2>
-      <p></p>
+      <div id="quest"></div>
       <div id="isles"></div>
       <button id="stay" class="quiet">Not yet</button>
     </section>

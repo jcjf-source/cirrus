@@ -2,7 +2,8 @@
 import { T, clamp } from './gfx.js';
 import * as D from './data.js';
 import { sfx, setOn, isOn, start as audioStart } from './audio.js';
-import { addPaint, skillArt, itemArt, glyph, omenArt, isleArt, logo } from './icons.js';
+import { BOSSES } from './bosses.js';
+import { addPaint, skillArt, itemArt, glyph, omenArt, isleArt, buffArt, bossArt, logo } from './icons.js';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => document.querySelectorAll(s),
   pc = (v) => Math.round(v * 100) + '%',
@@ -32,7 +33,22 @@ const TOUCH = {
 const KEYS = { dodge: 'Space', flask: 'V' };
 const LABEL = { attack: 'Attack', dodge: 'Dodge', flask: 'Drink Duskwater' };
 const TABS = { gear: 'Gear', stars: 'Stars', arts: 'Skills', menu: 'Menu' };
-const GUISE = ['Kindly', 'Unveiled', 'Unforgiving', 'Undone'];
+const GUISE = { aurelienne: ['Kindly', 'Unveiled', 'Unforgiving'], other: ['Composed', 'Unmasked', 'Undone'] };
+// what a run of kills is called, once it is long enough to deserve a name
+const RUNS = [
+  [5, 'put out'],
+  [20, 'and counting'],
+  [50, 'a dark evening'],
+  [100, 'lights out'],
+  [200, 'total eclipse'],
+];
+const SIFT = ['Nothing', 'Common', 'Enchanted', 'Rare'];
+const bossTitle = (id) => BOSSES[id]?.title || '';
+const bossName = (id) => (BOSSES[id]?.name || 'Somebody bright').replace(', ' + bossTitle(id), '');
+const star8 = Array.from(
+  { length: 14 },
+  (_, i) => `<s style="--a:${((i * 137) % 180) - 90}deg;--d:${60 + ((i * 53) % 70)}px;--w:${(i % 4) * 0.03}s"></s>`,
+).join('');
 
 /* ---------- lettering for the fight: every digit is painted once, then stamped ---------- */
 const HAND = {
@@ -159,6 +175,7 @@ export class UI {
     for (const b of $$('#ptabs button'))
       b.onclick = () => {
         this.tab = b.dataset.t;
+        this.forging = false;
         this.pickSel();
         sfx('ui');
         this.render();
@@ -336,7 +353,8 @@ export class UI {
     addEventListener('keydown', (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey) return;
       if (e.code === 'Escape') {
-        if (!$('#panel').hidden) this.close();
+        if (!$('#panel').hidden && this.forging) $('#fb').click();
+        else if (!$('#panel').hidden) this.close();
         else if (!$('#voyage').hidden) $('#stay').click();
         else if (this.g.mode === 'play') this.open('menu');
         return;
@@ -413,16 +431,18 @@ export class UI {
     this.banner(`Level ${l}`, k ? `${D.SKILLS[k].name} is yours` : 'A new star to chart', 'lv');
   }
   got(it, worn) {
-    const r = D.RARITY[it.rarity],
+    const c = D.colorOf(it),
+      myth = it.myth && D.MYTHICS.find((m) => m.id === it.myth),
+      sub = [worn && 'Equipped', it.set ? D.setOf(it).name : it.rarity > 1 && D.RARITY[it.rarity].name].filter(Boolean).join(', '),
       d = el(
-        `r${it.rarity}`,
-        `<span class="pic">${itemArt(it.slot, it.base)}</span><span><b>${it.name}</b>${worn ? '<small>Equipped</small>' : it.rarity > 1 ? `<small>${r.name}</small>` : ''}</span>`,
+        `r${it.rarity}${it.set ? ' set' : ''}`,
+        `<span class="pic">${itemArt(it.slot, it.base)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
       ),
       b = $('#got');
-    d.style.setProperty('--c', r.color);
+    d.style.setProperty('--c', c);
     b.prepend(d);
     while (b.children.length > 3) b.lastChild.remove();
-    setTimeout(() => d.remove(), it.rarity > 1 ? 3600 : 2400);
+    setTimeout(() => d.remove(), myth ? 6000 : it.rarity > 1 ? 3600 : 2400);
   }
   pulse(node, v) {
     node.style.transition = 'none';
@@ -447,9 +467,14 @@ export class UI {
     void node.offsetWidth;
     node.classList.add(cls);
   }
+  // the same without asking the page to lay itself out again, for things that happen many times a second
+  bump(node, k, ms = 180) {
+    node.animate?.([{ transform: `scale(${k})` }, { transform: 'none' }], { duration: ms, easing: 'ease-out' });
+  }
   deny(id, why) {
     this.replay(this.btn[id], 'no');
     if (why === 'um') this.toast('Not enough Umbra. Swing your sword to build it', 1200);
+    if (why === 'hp') this.toast('Too little blood left to pay for it', 1200);
     if (why === 'lvl') this.toast(`${D.SKILLS[id].name} unlocks at level ${D.SKILLS[id].lvl}`, 1200);
   }
   died() {
@@ -484,6 +509,9 @@ export class UI {
         orbit: $('.orbit .v'),
         bossV: $('#boss .v'),
         bossLag: $('#boss .lag'),
+        tide: $('#tide'),
+        tideN: $('#tide b'),
+        tideV: $('#tide .v'),
       }),
       slide = (v) => `translateX(${((clamp(v, 0, 1) - 1) * 100).toFixed(1)}%)`;
     this.set('_h', Math.max(0, Math.round(p.hp)) * 1e5 + st.life, () => {
@@ -514,7 +542,7 @@ export class UI {
         k = D.SKILLS[id],
         lock = s.lvl < k.lvl,
         two = id === 'leap' && s.mods.leap === 'twice',
-        max = k.cd * (1 - st.cdr) || 1,
+        max = (two ? k.cd * (1 - st.cdr) : g.cdOf(id)) || 1,
         cd = lock ? 0 : two ? (p.leaps < 1 ? 1 - p.leapT / max : 0) : clamp((p.cds[id] || 0) / max, 0, 1);
       this.set('cd' + id, Math.round(cd * 60), (v) => {
         b.style.setProperty('--cd', v / 60);
@@ -527,7 +555,7 @@ export class UI {
       this.set('n' + id, lock ? 'Lv ' + k.lvl : cd > 0 && max > 1 ? Math.ceil(cd * max) : '', (v) => {
         b.querySelector('b').textContent = v;
       });
-      this.set('st' + id, lock ? 'lock' : p.um < k.cost ? 'dry' : '', (v) => {
+      this.set('st' + id, lock ? 'lock' : g.canPay(id) ? '' : 'dry', (v) => {
         b.classList.toggle('lock', v === 'lock');
         b.classList.toggle('dry', v === 'dry');
       });
@@ -539,26 +567,94 @@ export class UI {
       this.btn.flask.querySelector('em').textContent = v;
       this.btn.flask.classList.toggle('dry', !v);
     });
-    this.set('_b', !!g.boss, (v) => {
+    const B = g.boss;
+    this.set('_b', B, (v) => {
       $('#boss').hidden = !v;
-      document.body.classList.toggle('boss', v);
-      if (v) $('#boss span').textContent = g.boss.name;
+      document.body.classList.toggle('boss', !!v);
+      this._bp = null;
+      if (!v) return;
+      const id = v.who || 'other',
+        cut = [v.notch ?? 0.5].flat();
+      $('#boss .face').innerHTML = bossArt(id);
+      $('#boss span').textContent = v.name.replace(', ' + bossTitle(id), '');
+      $('#boss .cuts').innerHTML = cut.map((q) => `<u style="left:${q * 100}%"></u>`).join('');
+      this.guise = BOSSES[id]?.guise || GUISE[id] || GUISE.other;
+      this.cuts = cut.length;
     });
-    if (g.boss) {
-      this.set('_bh', Math.ceil((g.boss.hp / g.boss.max) * 400), (v) => {
+    if (B) {
+      this.set('_bh', Math.ceil((B.hp / B.max) * 400), (v) => {
         E.bossV.style.transform = E.bossLag.style.transform = slide(v / 400);
       });
-      this.set('_bp', g.boss.phase || 1, (v) => {
-        $('#boss em').textContent = GUISE[Math.min(v, GUISE.length) - 1];
-        this.replay($('#boss'), 'turn');
+      this.set('_bp', B.phase || 1, (v) => {
+        const id = B.who,
+          t = bossTitle(id);
+        $('#boss em').innerHTML =
+          `${t ? `<span>${t}</span>` : ''}<i>${Array.from({ length: Math.max(v, this.cuts + 1) }, (_, i) => `<s class="${i < v ? 'on' : ''}"></s>`).join('')}</i><span>${this.guise[Math.min(v, this.guise.length) - 1]}</span>`;
+        if (v > 1) this.replay($('#boss'), 'turn');
       });
     }
+    this.tide(g.tide, E, slide);
+    if ((this.buffT = (this.buffT || 0) + 1) % 8 === 0) this.buffs();
     this.set('_s', !!g.atShip, (v) => {
       $('#sail').hidden = !v;
     });
     this.streak(s.kills);
   }
   // a quiet tally that only appears once the bodies are falling quickly
+  // the swarm: how many are still coming
+  tide(t, E, slide) {
+    const on = !!t && t.left > 0 && !this.g.boss;
+    this.set('_t', on, (v) => {
+      const n = E.tide;
+      clearTimeout(this.tideT);
+      if (v) {
+        n.className = 'show';
+        n.hidden = false;
+        this.tenth = 10;
+      } else if (t && !this.g.boss) {
+        E.tideN.textContent = '0';
+        n.lastElementChild.textContent = 'The tide is out';
+        n.className = 'show won';
+        this.tideT = setTimeout(() => (n.hidden = true), 2200);
+      } else n.hidden = true;
+      document.body.classList.toggle('tide', v);
+    });
+    if (!on) return;
+    this.set('_tl', t.left, (v) => {
+      E.tideN.textContent = v;
+      E.tideV.style.transform = slide(v / t.total);
+      const k = Math.ceil((v / t.total) * 10);
+      if (k !== this.tenth) {
+        if (k < this.tenth) this.bump(E.tideN, 1.5, 320);
+        this.tenth = k;
+        E.tide.lastElementChild.textContent = v > t.total * 0.66 ? 'They keep coming' : v > t.total * 0.25 ? 'still lit' : 'Nearly dark';
+      }
+    });
+  }
+  // what is running on you, as small medallions that empty like a clock
+  buffs() {
+    const L = this.g.buffs(),
+      box = $('#buffs'),
+      max = (this.buffMax ??= {});
+    this.set('_bf', L.map((b) => b.id + b.name).join(), () => {
+      box.innerHTML = L.map((b) => `<div title="${b.name}" aria-label="${b.name}">${buffArt(b.id)}<i></i><b></b></div>`).join('');
+      for (const k in max) if (!L.some((b) => b.id === k)) Reflect.deleteProperty(max, k);
+      document.body.classList.toggle('buffed', L.length > 0);
+      this.buffWas = [];
+    });
+    L.forEach((b, i) => {
+      const full = b.t ? (max[b.id] = Math.max(max[b.id] || 0, b.t)) : 0,
+        left = b.t ? Math.round((b.t / full) * 40) : 40,
+        txt = b.n ?? (b.t ? Math.ceil(b.t) : ''),
+        k = left + '|' + txt;
+      if (this.buffWas[i] === k) return;
+      this.buffWas[i] = k;
+      const n = box.children[i];
+      n.style.setProperty('--cd', 1 - left / 40);
+      n.lastChild.textContent = txt;
+    });
+  }
+  // a quiet tally that only appears once the bodies are falling quickly, and gets louder
   streak(kills) {
     const now = this.g.rt || 0;
     if (kills > (this.k0 ?? kills)) {
@@ -566,15 +662,24 @@ export class UI {
       this.run = (this.run || 0) + kills - this.k0;
       this.kT = now;
       if (this.run >= 5) {
-        const n = $('#streak');
+        const n = $('#streak'),
+          r = RUNS.findLastIndex((q) => this.run >= q[0]);
         n.firstChild.textContent = this.run;
+        this.set('_sr', r, (v) => {
+          n.className = 'show t' + v;
+          n.lastChild.textContent = RUNS[v][1];
+        });
         n.classList.add('show');
-        this.replay(n, 'hit');
+        if (now - (this.bumpT || 0) > 0.07) {
+          this.bumpT = now;
+          this.bump(n.firstChild, 1.35);
+        }
       }
     }
     this.k0 = kills;
     if (this.run && now - this.kT > 2.6) {
       this.run = 0;
+      this._sr = null;
       $('#streak').classList.remove('show');
     }
   }
@@ -597,7 +702,9 @@ export class UI {
     const L = (this.letters ??= new Lettering(d)); // painted on the title screen, before anyone is in a hurry
     if (g.mode !== 'play' || !g.p || g.cine || this.covered) return;
     c.setTransform(d, 0, 0, d, 0, 0);
+    const many = g.foes.length > 36; // in a swarm only those worth aiming at carry a bar
     for (const e of g.foes) {
+      if (many && !e.elite && e.m.swarm) continue;
       if (e.dead || e.kind === 'boss' || (e.hp >= e.max && !e.elite && !(e.shield > 0)) || !e.m.root.visible) continue;
       this.at(e.x, e.m.h * (e.elite ? 1.35 : 1) + 0.25, e.z);
       let x = this.px;
@@ -606,23 +713,33 @@ export class UI {
       this.inked = true;
       const w = e.elite ? 96 : 40,
         h = e.elite ? 7 : 4;
-      if (e.elite) x = clamp(x, w / 2 + 12, W - w / 2 - 12);
+      if (e.elite) {
+        x = clamp(x, w / 2 + 12, W - w / 2 - 12);
+        // how close it is to breaking open, and how long it stays so
+        if (e.guard) {
+          const open = e.broke > 0;
+          this.meter(x, y + h + 2, w * 0.8, 4, open ? e.broke / 3.6 : e.pz / e.guard, open ? '#ffe45c' : '#b98cff', open ? '#fff' : '#e6d8ff');
+          if (open) L.stamp(c, 'Broken', 'dot', x, y + h + 17, 1 + Math.max(0, Math.sin(this.g.rt * 14)) * 0.1);
+        }
+      }
       this.meter(x, y, w, h, e.hp / e.max, e.elite ? '#ff9a3d' : '#f0506f', e.elite ? '#ffd9a0' : '#ff9fb2', e.elite);
       if (e.shield > 0) {
         c.fillStyle = '#ffe9a0';
         c.fillRect(x - w / 2, y - 4, w * clamp(e.shield / (e.max * 0.35), 0, 1), 2);
       }
-      if (e.elite) {
-        // how close it is to breaking open
-        if (e.guard) this.meter(x, y + h + 3, w * 0.72, 2, e.broke > 0 ? e.broke / 3.6 : e.pz / e.guard, e.broke > 0 ? '#ffe45c' : '#b98cff', '#fff');
-        this.tag(e, e.elite.name + ' ' + e.name.split(',')[0], '#ffe3b0', x, y - 13, 1);
-      }
+      if (e.elite) this.tag(e, e.elite.name + ' ' + e.name.split(',')[0], '#ffe3b0', x, y - 13, 1);
     }
     if (g.shrine?.on) {
-      this.at(g.shrine.x, 4.3, g.shrine.z);
+      // kept on the screen, so you always know how it is faring
+      const A = g.shrine,
+        low = A.hp < A.max * 0.35;
+      this.at(A.x, 4.3, A.z);
+      const x = clamp(this.px, 76, W - 76),
+        y = clamp(this.py, 150, H * 0.62);
       this.inked = true;
-      this.meter(this.px, this.py, 110, 7, g.shrine.hp / g.shrine.max, '#9a6bff', '#e0ccff', true);
-      L.stamp(c, String(Math.ceil(g.shrine.left)), 'dot', this.px, this.py - 14, 1);
+      this.meter(x, y, 120, 8, A.hp / A.max, low ? '#ff5c78' : '#9a6bff', low ? '#ffc2cc' : '#e0ccff', true);
+      this.tag(A, 'Keep it dark', '#ffe3b0', x, y - 14, 1);
+      L.stamp(c, String(Math.ceil(A.left)), 'heal', x, y + 24, 1.15);
     }
     this.labels(W, H);
     for (const n of g.nums) {
@@ -633,6 +750,7 @@ export class UI {
         crit = n.kind === 'crit',
         num = typeof n.txt === 'number',
         big = num && this.norm ? clamp(0.86 + 0.16 * Math.log2(1 + n.txt / this.norm), 0.86, 1.3) : 1,
+        small = many && !crit && num ? 0.76 : 1, // a swarm makes enough noise already
         pop = 1 + Math.max(0, 1 - n.t / 0.14) ** 2 * (crit ? 0.9 : 0.35),
         rise = (1 - (1 - k) ** 3) * (crit ? 40 : 30);
       if (num && !n.seen) {
@@ -641,7 +759,7 @@ export class UI {
       }
       c.globalAlpha = k > 0.65 ? (1 - k) / 0.35 : 1;
       if (crit && num && n.t < 0.3) this.burst(this.px, this.py - rise, 30 * big * (0.7 + n.t * 2), 1 - n.t / 0.3);
-      L.stamp(c, num ? brief(n.txt) : String(n.txt), n.kind || '', this.px, this.py - rise, big * pop);
+      L.stamp(c, num ? brief(n.txt) : String(n.txt), n.kind || '', this.px, this.py - rise, big * pop * small);
     }
     c.globalAlpha = 1;
   }
@@ -728,9 +846,9 @@ export class UI {
     used.length = list.length = 0;
     // lesser finds keep quiet while there is something to fight
     const busy = this.g.foes.some((e) => !e.dead && e.st !== 'idle' && e.st !== 'march');
-    for (const l of this.g.loot) if (!l.it.coin && l.t > 0.45 && (l.it.rarity > 1 || !busy)) list.push(l);
+    for (const l of this.g.loot) if (!l.it.coin && l.down && !l.sift && (l.it.rarity > 1 || !busy)) list.push(l);
     if (!list.length) return;
-    list.sort((a, b) => b.it.rarity - a.it.rarity);
+    list.sort((a, b) => b.it.rarity - a.it.rarity || a.x - b.x);
     for (const l of list) {
       this.at(l.x, 1, l.z);
       const x = this.px;
@@ -740,7 +858,7 @@ export class UI {
       const w = this.tags.get(l.it)?.w || 90;
       for (let k = 0; k < 6 && used.some((u) => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - y) < 20); k++) y -= 21;
       used.push([x, y, w]);
-      this.tag(l.it, l.it.name, D.RARITY[l.it.rarity].color, x, y, l.it.rarity);
+      this.tag(l.it, l.it.name, D.colorOf(l.it), x, y, l.it.rarity);
     }
   }
 
@@ -758,7 +876,9 @@ export class UI {
     this.drop();
     g.paused = true;
     this.tab = tab;
+    this.forging = false;
     this.pickSel();
+    $('#toast').classList.remove('show');
     $('#panel').hidden = false;
     document.activeElement?.blur();
     this.render();
@@ -778,7 +898,8 @@ export class UI {
       b.setAttribute('aria-current', b.dataset.t === this.tab ? 'page' : 'false');
     }
     $('#pname').textContent = { gear: 'Gear', stars: 'The star chart', arts: 'Skills', menu: 'Paused' }[this.tab];
-    $('#purse').innerHTML = `${glyph('shard')}<b>${brief(this.g.s.shards)}</b>`;
+    $('#purse').innerHTML =
+      this.tab === 'stars' ? `${glyph('stars')}<b>${this.g.s.pts}</b> to chart` : `${glyph('shard')}<b>${brief(this.g.s.shards)}</b>`;
     $('#pbody').className = 'v-' + this.tab;
     this[this.tab]();
   }
@@ -805,13 +926,7 @@ export class UI {
     const s = this.g.s,
       a = this.g.st,
       b = D.statsOf({ ...s.gear, [it.slot]: it }, s.talents, s.lvl);
-    return {
-      b,
-      d: b.dps / a.dps - 1,
-      l: b.life - a.life,
-      r: b.armour - a.armour,
-      v: (b.dps / a.dps) * Math.sqrt((b.life * (1 + b.armour / 95)) / (a.life * (1 + a.armour / 95))),
-    };
+    return { b, d: b.dps / a.dps - 1, l: b.life - a.life, r: b.armour - a.armour, v: s.gear[it.slot] ? this.g.worth(it) : 9 };
   }
   art(it) {
     return it.slot === 'sword' ? `<img alt="" src="${this.g.swordShot(it)}">` : itemArt(it.slot, it.base);
@@ -819,7 +934,10 @@ export class UI {
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
     const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.RARITY[it.rarity].color}" data-id="${it.id}" aria-label="${it.name}, ${D.RARITY[it.rarity].name}${up ? ', better than what you wear' : ''}">${this.art(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
+    return `<button class="cell r${it.rarity} ${it.set ? 'set' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${up ? ', better than what you wear' : ''}">${this.art(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
+  }
+  kind(it) {
+    return it.set ? 'Set piece' : it.rarity === 2 && it.myth ? 'Imprinted' : D.RARITY[it.rarity].name;
   }
   // wear whatever improves you, one piece at a time, until nothing does
   best() {
@@ -828,7 +946,7 @@ export class UI {
       let b = null,
         bv = 1.01;
       for (const it of this.g.s.bag) {
-        const v = this.score(it).v;
+        const v = this.g.s.gear[it.slot] ? this.g.worth(it) : 9;
         if (v > bv) {
           bv = v;
           b = it;
@@ -845,19 +963,25 @@ export class UI {
       s = g.s,
       st = g.st,
       worn = Object.values(s.gear);
-    if (!s.bag.includes(this.sel) && !worn.includes(this.sel)) this.sel = WIDE.matches ? s.gear.sword : null;
-    const val = new Map(s.bag.map((b) => [b, this.score(b).v])),
-      junk = s.bag.filter((b) => b.rarity < 2 && val.get(b) <= 1.01),
+    if (!s.bag.includes(this.sel) && !worn.includes(this.sel)) {
+      this.sel = WIDE.matches ? s.gear.sword : null;
+      this.forging = false;
+    }
+    if (this.forging) return this.forge(this.sel);
+    const val = new Map(s.bag.map((b) => [b, s.gear[b.slot] ? g.worth(b) : 9])),
+      junk = g.weaker(Math.max(2, s.sift)),
       ups = s.bag.filter((b) => val.get(b) > 1.01).length,
       side = (l) => l.map((k) => (k in D.SLOTS ? this.cell(s.gear[k], k) : '')).join(''),
       known = ['helm', 'amulet', 'gloves', 'ring', 'sword', 'chest', 'boots'],
       stat = (k, v, n) => `<div>${glyph(k)}<b>${brief(v)}</b><span>${n}</span></div>`,
-      bag = [...s.bag].sort((a, b) => (b.fresh || 0) - (a.fresh || 0) || b.rarity - a.rarity || b.il - a.il),
+      rank = (b) => b.rarity + (b.set ? 0.5 : 0),
+      bag = [...s.bag].sort((a, b) => (b.fresh || 0) - (a.fresh || 0) || rank(b) - rank(a) || b.il - a.il),
       pad = Math.max(12, Math.ceil(bag.length / 6) * 6) - bag.length;
     $('#pbody').innerHTML =
       `<div class="scroll wear"><div class="doll"><div id="shot"></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
-      `<div class="scroll hold"><div class="cap"><span>Bag <b>${s.bag.length}</b> / 30</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div><div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${bag.length ? '' : '<p class="note">Nothing in the bag. The islands are full of people with better things than you.</p>'}</div>` +
+      `<div class="scroll hold"><div class="cap"><span>Bag <b>${s.bag.length}</b> / 30</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div><div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${bag.length ? '' : '<p class="note">Nothing in the bag. The islands are full of people with better things than you.</p>'}` +
+      `<div class="sift"><h4 id="sfl">Turn into shards on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Anything better than what you wear is kept. So are sets and mythics.</p></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
@@ -870,19 +994,12 @@ export class UI {
       }
       box.append(this.shot);
     }
-    for (const b of $$('.cell[data-id]'))
-      b.onclick = () => {
-        const it = [...s.bag, ...Object.values(s.gear)].find((q) => q.id === +b.dataset.id);
-        this.sel = it === this.sel && !WIDE.matches ? null : it;
-        sfx('ui');
-        this.keep();
-      };
+    this.pickCells((it) => (this.sel = it === this.sel && !WIDE.matches ? null : it));
     const on = (id, f) => {
       const b = $(id);
       if (b)
-        b.onclick = () => {
-          f();
-          this.keep();
+        b.onclick = (e) => {
+          if (f(e.currentTarget) !== false) this.keep();
         };
     };
     on('#best', () => {
@@ -890,84 +1007,210 @@ export class UI {
       this.toast(n === 1 ? 'One piece changed' : `${n} pieces changed`);
       this.sel = null;
     });
-    on('#junk', () => this.toast(`${junk.length} scrapped for ${g.scrap(junk)} Dusk shards`));
+    on('#junk', () => this.melt(junk, `${junk.length} scrapped for `));
     on('#eq', () => g.equip(this.sel));
-    on('#sc', () => {
-      this.toast(`+${g.scrap([this.sel])} Dusk shards`);
+    on('#fg', () => {
+      sfx('ui');
+      this.forging = true;
+      this.render();
+      return false;
+    });
+    on('#sc', (b) => {
+      // the rare things are worth a second tap
+      if ((this.sel.rarity === 3 || this.sel.set) && !b.dataset.sure) {
+        b.dataset.sure = 1;
+        b.textContent = 'Really?';
+        return false;
+      }
+      this.melt([this.sel], '+');
       this.sel = null;
     });
-    on('#tm', () => g.temper(this.sel));
     on('#sx', () => (this.sel = null));
+    for (const b of $$('.sift button'))
+      b.onclick = () => {
+        g.setSift(+b.dataset.n);
+        sfx('ui');
+        this.keep();
+      };
+  }
+  // scrap a list; a mythic power learned on the way has a message of its own
+  melt(list, say) {
+    const n = Object.keys(this.g.s.codex).length,
+      v = this.g.scrap(list);
+    if (Object.keys(this.g.s.codex).length === n) this.toast(`${say}${v} Dusk shards`);
+  }
+  pickCells(f) {
+    const s = this.g.s;
+    for (const b of $$('#pbody .cell[data-id]'))
+      b.onclick = () => {
+        f([...s.bag, ...Object.values(s.gear)].find((q) => q.id === +b.dataset.id));
+        sfx('ui');
+        this.keep();
+      };
+  }
+  head(it) {
+    const worn = this.g.s.gear[it.slot] === it;
+    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${this.kind(it)} ${it.set ? '· ' : ''}${D.SLOTS[it.slot].toLowerCase()}, item level ${it.il}${worn ? ', worn' : ''}</div>`;
+  }
+  // powers and sets, the same on the card and at the forge
+  gifts(it) {
+    const S = D.setOf(it),
+      gear = Object.values(this.g.s.gear),
+      n = S ? new Set(gear.filter((q) => q?.set === it.set).map((q) => q.slot)).size : 0,
+      L = D.itemLines(it, n);
+    return (
+      L.filter((l) => l.kind === 'power')
+        .map((l) => `<p class="myth">${l.text}</p>`)
+        .join('') +
+      (S
+        ? `<div class="setof"><h4>${S.name}<span>${S.pieces.map((q) => `<i class="${gear.some((w) => w?.set === it.set && w.slot === q.slot) ? 'on' : ''}" title="${q.name}">${itemArt(q.slot, q.base)}</i>`).join('')}</span></h4>${L.filter(
+            (l) => l.kind === 'set',
+          )
+            .map((l) => `<p class="${l.on ? 'on' : ''}"><b>${l.n}</b>${l.text.replace(/^\d+ worn: /, '')}</p>`)
+            .join('')}</div>`
+        : '')
+    );
+  }
+  canForge(it) {
+    const g = this.g;
+    return D.canTemper(it) || g.canRaise(it) || Object.keys(it.st).some((k) => D.canReroll(it, k)) || D.canImprint(it);
   }
   card(it) {
     if (!it) return '';
     const g = this.g,
       old = g.s.gear[it.slot],
       worn = old === it,
-      m = D.temperMul(it),
-      m0 = old ? D.temperMul(old) : 1,
-      c = D.temperCost(it),
-      r = D.RARITY[it.rarity],
       f = worn ? null : this.score(it),
-      myth = it.myth && D.MYTHICS.find((q) => q.id === it.myth),
+      sum = (q, k) => (q?.st[k] || 0) + (q?.imp?.[k] || 0),
+      isPc = (k) => (D.STAT[k] || [])[1],
+      num = (v, p) => (p ? pc(Math.abs(v)) : Math.abs(v) < 10 ? String(Math.round(Math.abs(v) * 10) / 10) : brief(Math.abs(v))),
       delta = (v, n, pct) => {
         const z = Math.abs(v) < (pct ? 0.005 : 1);
-        return `<div class="${z ? '' : v > 0 ? 'good' : 'bad'}"><b>${z ? '=' : (v > 0 ? '+' : '−') + (pct ? pc(Math.abs(v)) : brief(Math.abs(v)))}</b>${n}</div>`;
+        return `<div class="${z ? '' : v > 0 ? 'good' : 'bad'}"><b>${z ? '=' : (v > 0 ? '+' : '−') + num(v, pct)}</b>${n}</div>`;
       },
       diff = (v, pct) =>
-        worn || !v || Math.abs(v) < (pct ? 0.005 : 0.5)
-          ? ''
-          : `<i class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '▲' : '▼'}${pct ? pc(Math.abs(v)) : Math.round(Math.abs(v))}</i>`,
-      avg = (q, k) => (q?.dmg ? ((q.dmg[0] + q.dmg[1]) / 2) * k : 0),
-      name = (k) => D.STAT[k] || [k, 0],
-      rows = [];
-    if (it.dmg) rows.push([`${Math.round(it.dmg[0] * m)} to ${Math.round(it.dmg[1] * m)} sword damage`, diff(avg(it, m) - avg(old, m0))]);
-    if (it.arm) rows.push([`${Math.round(it.arm * m)} armour`, diff(it.arm * m - (old?.arm || 0) * m0)]);
-    for (const [k, v] of Object.entries(it.st)) rows.push([`+${name(k)[1] ? pc(v) : v} ${name(k)[0]}`, diff(v - (old?.st[k] || 0), name(k)[1])]);
-    const lost = worn || !old ? [] : Object.entries(old.st).filter(([k]) => !(k in it.st));
-    // sets are optional: { name, pieces: [[count, text]] } or anything close to it
-    const set = it.set && D.SETS && (Array.isArray(D.SETS) ? D.SETS.find((q) => q.id === it.set) : D.SETS[it.set]);
-    return `<div class="card r${it.rarity}" style="--c:${r.color}"><div class="hd"><span class="pic">${this.art(it)}</span><div><h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${r.name} ${D.SLOTS[it.slot].toLowerCase()}, item level ${it.il}${worn ? ', equipped' : ''}</div></div><button id="sx" aria-label="Put away">×</button></div>${
-      f ? `<div class="vs">${delta(f.d, 'damage', 1)}${delta(f.l, 'life')}${delta(f.r, 'armour')}</div>` : ''
-    }<ul>${rows.map(([a, b]) => `<li>${a} ${b}</li>`).join('')}${lost.map(([k, v]) => `<li class="lost">Loses ${name(k)[1] ? pc(v) : v} ${name(k)[0]}</li>`).join('')}</ul>${myth ? `<p class="myth">${myth.text}</p>` : ''}${set ? `<p class="myth">${set.name}</p>` : ''}<div class="acts">${
+        worn || !old || Math.abs(v) < (pct ? 0.005 : 0.05) ? '' : `<i class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '▲' : '▼'}${num(v, pct)}</i>`,
+      avg = (q) => (q?.dmg ? ((q.dmg[0] + q.dmg[1]) / 2) * D.temperMul(q) : 0),
+      arm = (q) => (q?.arm || 0) * (q ? D.temperMul(q) : 1),
+      L = D.itemLines(it),
+      list = (kind, row) => {
+        const l = L.filter((q) => q.kind === kind);
+        return l.length ? `<ul class="${kind}">${l.map(row).join('')}</ul>` : '';
+      },
+      lost =
+        worn || !old
+          ? []
+          : [...new Set([...Object.keys(old.imp || {}), ...Object.keys(old.st)])].filter(
+              (k) => !(k in it.st) && !(k in (it.imp || {})) && sum(old, k) > 0,
+            );
+    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}</div><button id="sx" aria-label="Put away">×</button></div>${
+      f
+        ? `<div class="vs">${old ? delta(f.v - 1, 'overall', 1) : ''}${delta(f.d, 'damage', 1)}${delta(f.l, 'life')}${delta(f.r, 'armour')}</div>`
+        : ''
+    }${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${list(
+      'affix',
+      (l) => `<li>${l.text} ${diff(sum(it, l.k) - sum(old, l.k), isPc(l.k))}${this.grade(l)}</li>`,
+    )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li>Loses ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${this.gifts(it)}<div class="acts">${
       worn ? '' : '<button id="eq" class="main">Equip</button>'
-    }${it.temper >= 6 || (!it.dmg && !it.arm) ? '' : `<button id="tm" ${g.s.shards < c ? 'disabled' : ''} aria-label="Temper, 8% stronger, costs ${c} shards">Temper <small>${glyph('shard')}${c}</small></button>`}${worn ? '' : `<button id="sc" aria-label="Scrap for ${D.scrapValue(it)} shards">Scrap <small>${glyph('shard')}+${D.scrapValue(it)}</small></button>`}</div></div>`;
+    }${this.canForge(it) ? `<button id="fg">${glyph('forge')}Forge</button>` : ''}${worn ? '' : `<button id="sc" aria-label="Scrap for ${D.scrapValue(it)} shards">Scrap <small>${glyph('shard')}+${D.scrapValue(it)}</small></button>`}</div></div>`;
+  }
+  // how good a roll it is, out of what it could have been
+  grade(l) {
+    return l.hi > l.lo ? `<u style="--q:${(0.06 + l.q * 0.94).toFixed(2)}" class="${l.q > 0.93 ? 'top' : ''}"></u>` : '';
+  }
+
+  /* ---------- the forge ---------- */
+  forge(it) {
+    const g = this.g,
+      s = g.s,
+      hit = this.struck, // what the last blow changed
+      L = D.itemLines(it),
+      price = (c) => `<small class="${s.shards < c ? 'poor' : ''}">${glyph('shard')}${brief(c)}</small>`,
+      pay = (f, c, n, main) =>
+        `<button data-f="${f}" data-k="f-${f}" class="pay ${main ? 'main' : ''}" ${s.shards < c ? 'disabled' : ''}>${n}${price(c)}</button>`,
+      il = g.il(),
+      t = it.temper || 0,
+      cut = Object.keys(it.st).filter((k) => D.canReroll(it, k)),
+      learned = Object.keys(s.codex).length,
+      carry = g.imprints(it),
+      has = it.dmg || it.arm,
+      span = (l) => (D.STAT[l.k]?.[1] ? `${Math.round(l.lo * 100)} to ${Math.round(l.hi * 100)}%` : `${l.lo} to ${l.hi}`),
+      seat = Object.keys(D.SLOTS)
+        .map((k) => s.gear[k])
+        .filter(Boolean);
+    this.struck = null;
+    if (!seat.includes(it)) seat.unshift(it);
+    $('#pbody').className = 'v-forge';
+    $('#pbody').innerHTML =
+      `<div class="bench ${hit ? 'struck' : ''}" style="--c:${D.colorOf(it)}"><div class="anvil r${it.rarity}"><span class="pic">${this.art(it)}</span>${hit ? star8 : ''}</div><div class="what">${this.head(it)}<ul>${L.filter(
+        (l) => l.kind === 'base' || l.kind === 'imp',
+      )
+        .map((l) => `<li class="${l.kind} ${hit && (hit === 'up' || (hit === 'tm' && l.kind === 'base')) ? 'new' : ''}">${l.text}</li>`)
+        .join('')}</ul></div><div class="seat">${seat.map((q) => this.cell(q, q.slot)).join('')}</div></div>` +
+      `<div class="scroll works">` +
+      (has
+        ? `<section><div><h4>Temper</h4><div class="pips">${Array.from({ length: D.TEMPER_MAX }, (_, i) => `<i class="${i < t ? 'on' : ''} ${hit === 'tm' && i === t - 1 ? 'new' : ''}"></i>`).join('')}</div><p>${t >= D.TEMPER_MAX ? 'As hard as it will ever be' : `${it.dmg ? 'Damage' : 'Armour'} 8% stronger`}</p></div>${D.canTemper(it) ? pay('tm', D.temperCost(it), 'Temper', 1) : ''}</section>`
+        : '') +
+      (g.canRaise(it)
+        ? `<section><div><h4>Raise</h4><p>Lift every number from level ${it.il} to level <b>${il}</b>, what falls here now</p></div>${pay('up', D.raiseCost(it, il), 'Raise')}</section>`
+        : '') +
+      (cut.length
+        ? `<section class="lines"><h4>Swap a line, by luck</h4>${L.filter((l) => l.kind === 'affix' && cut.includes(l.k))
+            .map(
+              (l) =>
+                `<div class="${hit === 'cut:' + l.k ? 'new' : ''}"><span>${l.text}<em>${span(l)}</em>${this.grade(l)}</span>${pay('cut:' + l.k, D.rerollCost(it), 'Swap')}</div>`,
+            )
+            .join('')}${it.recut ? '<p>Every swap makes the next one dearer</p>' : ''}</section>`
+        : '') +
+      `<section class="lines"><h4>Imprint a mythic power <span>${learned} of ${D.MYTHICS.length} remembered</span></h4>${this.gifts(it)}${
+        D.canImprint(it)
+          ? carry.length
+            ? carry
+                .map(
+                  (m) => `<div><span><b>${m.name}</b>${m.text}</span>${pay('imp:' + m.id, D.imprintCost(it), it.myth ? 'Replace' : 'Imprint')}</div>`,
+                )
+                .join('')
+            : `<p>Scrap a mythic ${D.SLOTS[it.slot].toLowerCase()} and you remember its power. This one could carry it.</p>`
+          : `<p>${it.myth ? 'It has a power of its own already.' : it.set ? 'Set pieces answer to each other and to nobody else.' : 'Only a rare item can carry one. Scrap a mythic to learn its power.'}</p>`
+      }</section></div>`;
+    $('#pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>The forge`;
+    if (hit) this.bump($('#purse'), 1.25, 260);
+    $('#fb').onclick = () => {
+      sfx('ui');
+      this.forging = false;
+      this.render();
+    };
+    this.pickCells((q) => (this.sel = q));
+    for (const b of $$('.pay'))
+      b.onclick = () => {
+        const [a, v] = b.dataset.f.split(':'),
+          n = a === 'tm' ? g.temper(it) : a === 'up' ? g.raise(it) : a === 'cut' ? g.reroll(it, v) : g.imprint(it, v);
+        if (!n) return;
+        this.struck = a === 'cut' ? 'cut:' + n : a;
+        this.shotK = '';
+        this.keep();
+      };
   }
 
   /* ---------- the star chart ---------- */
-  near() {
-    // links run both ways, whichever star names them
-    if (this.web) return this.web;
-    const w = (this.web = {});
-    for (const k in D.TALENTS) w[k] ??= [];
-    for (const [k, n] of Object.entries(D.TALENTS))
-      for (const q of n.to) {
-        w[k].push(q);
-        w[q].push(k);
-      }
-    return w;
-  }
+
   stars() {
     const s = this.g.s,
       T0 = D.TALENTS,
-      web = this.near(),
-      can = (k) => !s.talents[k] && s.pts > 0 && web[k].some((q) => s.talents[q]);
+      can = (k) => this.g.canChart(k);
     if (!T0[this.star]) this.star = Object.keys(T0).find(can) || 'root';
     const t = T0[this.star],
-      kind = t.key ? 'Keystone' : t.big ? 'Bright star' : 'Star',
+      arm = D.ARMS[{ h: 'c', p: 't' }[this.star[0]] || this.star[0]],
+      kind = (this.star !== 'root' && arm ? arm + ' · ' : '') + (t.key ? 'Keystone' : t.big ? 'Bright star' : 'Star'),
       why = s.talents[this.star] ? 'Charted' : can(this.star) ? '' : s.pts < 1 ? 'No stars left to spend' : 'Chart a star next to it first';
     $('#pbody').innerHTML =
-      `<div class="sky"><svg id="chart" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Star chart"></svg><div class="pts"><b>${s.pts}</b> to chart</div><button id="fit" aria-label="Show the whole chart" hidden>Whole sky</button></div>` +
+      `<div class="sky"><svg id="chart" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Star chart"></svg><button id="fit" aria-label="Show the whole chart" hidden>Whole sky</button></div>` +
       `<aside class="card star ${t.key ? 'key' : ''}"><div class="sub">${kind}${why ? ' · ' + why : ''}</div><h3>${t.name}</h3><p>${t.text}</p><div class="acts"><button id="tk" class="main" ${can(this.star) ? '' : 'disabled'}>Chart this star</button><button id="rs" ${Object.keys(s.talents).length > 1 ? '' : 'disabled'}>Reset all</button></div></aside>`;
     this.chart(can);
     $('#tk').onclick = () => {
       if (!can(this.star)) return;
-      s.talents[this.star] = 1;
-      s.pts--;
       this.lit = this.star;
-      this.g.stats();
-      sfx('loot', 2);
-      this.g.save();
+      this.g.chart(this.star);
       this.keep();
     };
     $('#rs').onclick = (e) => {
@@ -976,11 +1219,8 @@ export class UI {
         e.currentTarget.textContent = 'Really?';
         return;
       }
-      s.pts += Object.keys(s.talents).length - 1;
-      s.talents = { root: 1 };
-      this.g.stats();
+      this.g.resetStars();
       sfx('ui');
-      this.g.save();
       this.keep();
     };
   }
@@ -1001,7 +1241,7 @@ export class UI {
       y0 = Math.min(y0, n.y);
       y1 = Math.max(y1, n.y);
     }
-    const u = Math.min(W / (x1 - x0 + 12), H / (y1 - y0 + 19)),
+    const u = Math.min(W / (x1 - x0 + 14.5), H / (y1 - y0 + 19)),
       cx = (x0 + x1) / 2,
       cy = (y0 + y1) / 2 + 2,
       f = (v) => v.toFixed(2),
@@ -1027,21 +1267,21 @@ export class UI {
       const a = (i * Math.PI) / 6;
       sky += `<line x1="${f(R.x + Math.sin(a) * 14)}" y1="${f(R.y + Math.cos(a) * 14)}" x2="${f(R.x + Math.sin(a) * 56)}" y2="${f(R.y + Math.cos(a) * 56)}" stroke="#b9a5ff" stroke-opacity=".12" stroke-width=".2"/>`;
     }
-    for (const [k, n] of Object.entries(T0))
-      for (const q of n.to) {
-        const m = T0[q],
-          both = s.talents[k] && s.talents[q],
-          open = !both && ((s.talents[k] && can(q)) || (s.talents[q] && can(k))),
-          d = Math.hypot(m.x - n.x, m.y - n.y) || 1,
-          g = 2.4,
-          ax = n.x + ((m.x - n.x) / d) * g,
-          ay = n.y + ((m.y - n.y) / d) * g,
-          bx = m.x - ((m.x - n.x) / d) * g,
-          by = m.y - ((m.y - n.y) / d) * g,
-          back = s.talents[q] && !s.talents[k],
-          path = back ? `M${f(bx)} ${f(by)}L${f(ax)} ${f(ay)}` : `M${f(ax)} ${f(ay)}L${f(bx)} ${f(by)}`;
-        lines += both ? `<path class="l on" d="${path}"/><path class="l run" d="${path}"/>` : `<path class="l ${open ? 'open' : ''}" d="${path}"/>`;
-      }
+    for (const [k, q] of D.STAR_LINKS) {
+      const n = T0[k],
+        m = T0[q],
+        both = s.talents[k] && s.talents[q],
+        open = !both && ((s.talents[k] && can(q)) || (s.talents[q] && can(k))),
+        d = Math.hypot(m.x - n.x, m.y - n.y) || 1,
+        g = 2.4,
+        ax = n.x + ((m.x - n.x) / d) * g,
+        ay = n.y + ((m.y - n.y) / d) * g,
+        bx = m.x - ((m.x - n.x) / d) * g,
+        by = m.y - ((m.y - n.y) / d) * g,
+        back = s.talents[q] && !s.talents[k],
+        path = back ? `M${f(bx)} ${f(by)}L${f(ax)} ${f(ay)}` : `M${f(ax)} ${f(ay)}L${f(bx)} ${f(by)}`;
+      lines += both ? `<path class="l on" d="${path}"/><path class="l run" d="${path}"/>` : `<path class="l ${open ? 'open' : ''}" d="${path}"/>`;
+    }
     const star = (x, y, r, w, n = 4) => {
       let d = '';
       for (let i = 0; i < n * 2; i++) {
@@ -1179,6 +1419,8 @@ export class UI {
       id = (this.skill ??= D.ORDER[0]),
       k = D.SKILLS[id],
       off = s.lvl < k.lvl,
+      cost = this.g.costOf(id),
+      cd = this.g.cdOf(id),
       hit = k.mult ? Math.round(avg * k.mult * (1 + (st['s_' + id] || 0))) : 0,
       fact = (v, n) => `<div><b>${v}</b>${n}</div>`;
     $('#pbody').innerHTML =
@@ -1188,7 +1430,7 @@ export class UI {
         return `<button data-k="${q}" class="${q === id ? 'on' : ''} ${lk ? 'off' : ''}" aria-label="${z.name}"><span class="art">${skillArt(q)}</span><span class="nm">${lk ? 'Level ' + z.lvl : z.name}</span>${s.mods[q] ? '<i></i>' : ''}</button>`;
       }).join('')}</div>` +
       `<div class="scroll book ${off ? 'off' : ''}"><div class="face"><span class="art">${skillArt(id)}</span><div><h3>${k.name}</h3><p>${off ? `Unlocks at level ${k.lvl}. ` : ''}${k.text}</p></div></div>` +
-      `<div class="facts">${hit ? fact(brief(hit), 'damage') : ''}${fact(k.cost || 'Free', k.cost ? `Umbra${k.hold ? ' a second' : ''}` : 'no Umbra')}${k.cd > 1 ? fact((k.cd * (1 - st.cdr)).toFixed(1) + 's', 'cooldown') : fact(k.hold ? 'Hold' : 'None', k.hold ? 'to keep going' : 'no cooldown')}</div>` +
+      `<div class="facts">${hit ? fact(brief(hit), 'damage') : ''}${fact(cost ? (st.blood ? Math.round(cost * 3) / 10 + '%' : Math.round(cost)) : 'Free', cost ? `${st.blood ? 'of your life' : 'Umbra'}${k.hold ? ' a second' : ''}` : 'no Umbra')}${cd > 1 ? fact(cd.toFixed(1) + 's', 'cooldown') : fact(k.hold ? 'Hold' : 'None', k.hold ? 'to keep going' : 'no cooldown')}</div>` +
       `<h4>${off ? 'What it can become' : 'Shape it one way'}</h4><div class="mods">${k.mods.map((m) => `<button data-k="${id + m.id}" data-s="${id}" data-m="${m.id}" class="${s.mods[id] === m.id ? 'on' : ''}" aria-pressed="${s.mods[id] === m.id}" ${off ? 'disabled' : ''}><b>${m.name}</b><span>${m.text}</span><em>${s.mods[id] === m.id ? 'Chosen' : 'Choose'}</em></button>`).join('')}</div></div>`;
     for (const b of $$('.pick button'))
       b.onclick = () => {
@@ -1208,6 +1450,15 @@ export class UI {
   }
 
   /* ---------- pause ---------- */
+  faces() {
+    const met = this.g.s.faced;
+    return `<div class="faces">${Object.keys(BOSSES)
+      .map((id) => {
+        const m = met.includes(id);
+        return `<div class="${m ? '' : 'no'}">${bossArt(id, m)}<b>${m ? bossName(id) : 'Not yet met'}</b>${m && bossTitle(id) ? `<span>${bossTitle(id)}</span>` : ''}</div>`;
+      })
+      .join('')}</div>`;
+  }
   menu() {
     const t = this.i.touch,
       on = isOn(),
@@ -1241,7 +1492,9 @@ export class UI {
           ]
       )
         .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
-        .join('')}</dl><div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Start over</button></div></div>`;
+        .join(
+          '',
+        )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Start over</button></div></div>`;
     $('#back').onclick = () => this.close();
     for (const b of $$('#snd button'))
       b.onclick = () => {
@@ -1271,23 +1524,35 @@ export class UI {
   voyage() {
     const g = this.g,
       L = g.voyages(),
-      realm = D.realmAt && D.REALMS ? D.REALMS[D.realmAt(g.s.tier + 1)] : null;
+      go = g.goal(),
+      near = L.find((v) => v.story);
     this.drop();
     g.paused = true;
     g.atShip = false;
     $('#voyage').hidden = false;
-    $('#voyage > p').textContent = realm ? realm.story : 'Every island is stronger than the last. Harsher omens hide better loot.';
+    $('#quest').innerHTML =
+      `<h3>${go.realm.name}${go.done ? ', put out' : ''}</h3>` +
+      (go.done
+        ? near
+          ? ''
+          : `<p>${go.realm.end}</p>`
+        : `<div class="aim"><span>${go.text}</span><b>${go.n} / ${go.need}</b><div class="bar"><div><i class="v" style="transform:translateX(${(go.n / go.need - 1) * 100}%)"></i></div></div></div><p>Finish it and a mythic is yours.</p>`) +
+      (near ? `<p class="far"><b>${near.realmName}.</b> ${near.story}</p>` : '');
     $('#isles').innerHTML =
       `<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="tall" d="M50 -4C44 6 26 6 23 17S78 32 77 50S30 66 23 84"/><path class="wide" d="M-2 44C6 36 9 25 17 25S40 33 50 23S74 14 83 23"/></svg>` +
       L.map((v, i) => {
-        const loot = v.omens.reduce((a, o) => a * (D.OMENS.find((q) => q.id === o)?.loot || 1), 1);
-        return `<button data-i="${i}"><span class="isle">${isleArt(D.PALETTES[v.pal], i)}</span><span class="tx"><h3>${v.name}</h3><span class="tier">Tier ${v.tier + 1}<em>+${Math.round((loot - 1) * 100)}% loot</em></span>${v.omens
+        const loot = v.omens.reduce((a, o) => a * (D.OMENS.find((q) => q.id === o)?.loot || 1), 1),
+          met = g.s.faced.includes(v.boss);
+        return `<button data-i="${i}"><span class="isle">${isleArt(D.PALETTES[v.pal], i)}${v.boss ? bossArt(v.boss) : ''}</span><span class="tx"><h3>${v.name}</h3><span class="tier">Tier ${v.tier + 1}${v.realmName !== go.realm.name && !near ? ', ' + v.realmName : ''}<em>+${Math.round((loot - 1) * 100)}% loot</em></span>${v.omens
           .map((o) => {
             const q = D.OMENS.find((z) => z.id === o);
             return q ? `<span class="omen">${omenArt(o)}<span><b>${q.name}</b> ${q.text}</span></span>` : '';
           })
-          .join('')}</span></button>`;
+          .join(
+            '',
+          )}${v.boss ? `<span class="ruler ${met ? '' : 'new'}"><b>${bossName(v.boss)}</b><small>${met ? 'Lit again' : 'Someone new'}</small>${bossTitle(v.boss)}</span>` : ''}</span></button>`;
       }).join('');
+    $('#voyage').scrollTop = 0;
     for (const b of $$('#isles button'))
       b.onclick = () => {
         $('#voyage').hidden = true;
