@@ -41,13 +41,13 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/loot.js` | Drops, equipping, the forge |
 | `js/world.js` | Island generation, where you can walk, lawns, drifting petals |
 | `js/land.js` | Turf, paving, cliffs, vines, grass and flowers, and their paint |
-| `js/sky.js` | The sky, sun and moon, the sea of cloud |
+| `js/sky.js` | The sky, sun and moon, the sea of cloud, the storm under the Halcyon Terraces |
 | `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
 | `js/campaign.js` | Realm targets, where the airship can go, charting stars |
 | `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the cape, the swords |
 | `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
 | `js/halcyon.js` | The first realm, the Halcyon Terraces: marble floors, balustrades, gates, fires, fountains, side gardens |
-| `js/cherry.js` | Its cherry trees: painted sprigs of blossom hung on sculpted boughs |
+| `js/cherry.js` | Its cherry trees: painted sprigs of blossom hung on sculpted boughs; the leaves of its hedges, cypresses and beds |
 | `js/props.js`, `js/galleon.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
 | `js/foes.js`, `js/foeparts.js`, `js/beasts.js`, `js/bossmodel.js` | The creatures of light and their leader |
 | `js/fx.js`, `js/fxkit.js` | Particles, stone, shattering, attack warnings; the shared effect shaders and their batches |
