@@ -580,7 +580,15 @@ export const Combat = (Base) =>
       this.fx.add(g, dur, (t) => {
         const s = t * dur,
           k = clamp(s / fall, 0, 1);
-        g.position.set(x, 2 * size + (1 - k ** 3) * 38 - 0.3 * size - Math.max(0, s - fall - 0.45 - stay) * size * 5, z);
+        g.position.set(
+          x,
+          2 * size +
+            (1 - k ** 3) * 38 -
+            0.3 * size -
+            Math.max(0, s - fall - 0.45 - stay) * size * 5 -
+            (stay ? clamp((s - fall - 0.3) * 2, 0, 1) * size * 1.05 : 0),
+          z,
+        );
         if (k >= 1 && !done) {
           done = true;
           const big = size > 4;
