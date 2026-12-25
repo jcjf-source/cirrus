@@ -334,7 +334,7 @@ export const Tide = (Base) =>
     quiet(e) {
       this.cleared[e.plat] = 1;
       if (this.world.lay.P[e.plat].kind === 'dock' || this.boss) return;
-      this.ui.toast('The light here is out');
+      if (!(this.time - this.ebbT < 5)) this.ui.toast('The light here is out');
       this.p.flasks = min(3, this.p.flasks + 1);
     }
     // counting out loud
@@ -1117,6 +1117,7 @@ export const Tide = (Base) =>
     }
     // it is over: a held breath, then the spoils
     ebb(P) {
+      this.ebbT = this.time; // the banner says it is over; no need to say it twice
       const p = this.p;
       this.bullet = 0.7;
       this.punch(1.2);

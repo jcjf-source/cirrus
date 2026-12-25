@@ -90,8 +90,13 @@ export const Campaign = (Base) =>
           rest = D.OMENS.map((o) => o.id)
             .filter((o) => !own.includes(o))
             .sort(() => Math.random() - 0.5),
-          pals = R.pals.filter((p) => D.PALETTES[p]),
+          pals = R.pals.filter((p) => D.PALETTES[p]);
+        let seed, name;
+        // no two islands of one name on the same chart
+        do {
           seed = (1 + Math.random() * 1e9) | 0;
+          name = layout(seed, false).name;
+        } while (out.some((v) => v.name === name));
         // the first two omens belong to the realm, a third can be anything
         const omens = [];
         for (const o of [own[i % own.length], own[(i + 1) % own.length], rest[i]].slice(0, n)) if (!omens.includes(o)) omens.push(o);
@@ -103,7 +108,7 @@ export const Campaign = (Base) =>
           realmName: R.name,
           story: r !== now || over ? R.story : '',
           pal: pals[(s.clears + i) % pals.length] || 'dawn',
-          name: layout(seed, false).name,
+          name,
           boss: bosses[i % bosses.length],
         });
       }
