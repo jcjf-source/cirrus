@@ -33,7 +33,8 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
 | `js/loot.js` | Drops, equipping, the forge |
 | `js/world.js` | Island generation, sky, sea of cloud, where you can walk |
-| `js/scenery.js` | Plazas, gates, trees, bridges, the airship |
+| `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
+| `js/props.js`, `js/airship.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
 | `js/hero.js`, `js/sword.js` | The gladiator, animation poses, the cape, the swords |
 | `js/foes.js`, `js/bossmodel.js` | The creatures of light and their leader |
 | `js/fx.js` | Particles, sparks, shattering, attack warnings, slashes |

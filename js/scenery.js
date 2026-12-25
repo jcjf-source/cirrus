@@ -140,6 +140,7 @@ export const Scenery = (Base) =>
         blade(24, 0, 0.18, 0.585, 34, '#f7c0cc', '#e597ab');
         blade(12, 0.5, 0.17, 0.56, 46, '#fff0c4', '#e9bd66');
         blade(12, 0, 0.16, 0.43, 40, '#c5b6f0', '#9c88d8');
+        disc(0.6, 'rgba(232,224,248,.4)'); // washed back, so warnings on the floor stay the loudest thing on it
         inlay(0.6, 13);
         for (let i = 0; i < 24; i++) {
           x.save();
@@ -241,6 +242,7 @@ export const Scenery = (Base) =>
       if (!idx)
         this.anim.push((t) => {
           wind.value = t;
+          if (this.push) hero.value.copy(this.push.value);
         });
       const spots = [];
       const free = (rmin, rmax, gap, rw = 3) => {
@@ -346,6 +348,8 @@ export const Scenery = (Base) =>
         }
         S.add(tor(0.2, 0.05, 10), [0xb48a58, 0xe6c795], { p: [p.r + 3.5, 0.62, z0 + s * 1.16], r: [Math.PI / 2, 0, 0] });
       }
+      // a landing stone at the edge, where the title finds you waiting
+      S.add(cyl(1.15, 0.8, 0.6, 8), C.pale, { p: [p.r - 0.2, -0.2, 4.1], tex: ['block', 2] });
       // the lamp that guided the lost
       const a = niche(Math.PI + 0.75, 0.62),
         [x, z] = claim(a, p.r - 0.9, 3.2),
@@ -370,10 +374,10 @@ export const Scenery = (Base) =>
       S.put(L, place(x, 0, z, a + Math.PI));
       G.put(l, place(x, 0, z, a + Math.PI));
       solid(x, z, 1.35);
-      walls(1.9, 5.1, 0.75);
+      walls(2.4, 5.1, 0.75);
       // sotdae: wooden birds on poles, all watching the one spot the ships come in
       for (let i = 0; i < 3; i++) {
-        const b = 0.95 + i * 0.13,
+        const b = 1.98 + i * 0.13,
           X = Math.sin(b) * (p.r + 0.1),
           Z = Math.cos(b) * (p.r + 0.1),
           h = 2.6 + (i % 2) * 0.7;
@@ -407,7 +411,7 @@ export const Scenery = (Base) =>
     meadow(p, { S, G, R, pal, solid, free, niche, claim, walls }) {
       const a = niche(Math.PI - 0.6, 0.55),
         [x, z] = claim(a, p.r - 1.9, 5),
-        face = a + Math.PI,
+        face = southward(a, 0.6),
         L = new Kit(),
         l = new Kit();
       L.add(box(3.0, 0.34, 4.6), C.stone, { p: [0, 0.12, 0], tex: ['block', 1] })
@@ -465,7 +469,7 @@ export const Scenery = (Base) =>
     ruins(p, { S, G, R, solid, free, niche, claim, rim, roads }) {
       const a = niche(Math.PI + 0.62, 0.6),
         [x, z] = claim(a, p.r - 2.1, 5.2);
-      statue(S, 'face', new T.Matrix4().multiplyMatrices(place(x, 1.15, z, a + Math.PI + 0.12), place(0, 0, 0, 0, 2.15, -0.42, 0.38)));
+      statue(S, 'face', new T.Matrix4().multiplyMatrices(place(x, 1.15, z, southward(a, 0.35)), place(0, 0, 0, 0, 2.15, -0.42, 0.38)));
       solid(x, z, 2.15, 3.4);
       G.add(sph(0.55, 8), 0xffc062, { p: [x + Math.sin(a) * 0.4, 2.0, z + Math.cos(a) * 0.4] });
       for (let i = 0; i < 4; i++) {
@@ -602,9 +606,9 @@ export const Scenery = (Base) =>
       }
       // paved in rings, so nothing grows where the money is
       for (let i = 0; i < 4; i++)
-        S.add(paving(0.7 + i * 1.15, 1.82 + i * 1.15, 14 + i * 8), [0xcfc5ec, 0xb4a7de], { p: [0, 0.02, 0], tex: ['block', 1 + i] });
+        S.add(paving(0.7 + i * 1.15, 1.87 + i * 1.15, 14 + i * 8), [0xcfc5ec, 0xb4a7de], { p: [0, 0.02, 0], tex: ['block', 1 + i] });
       for (const r of [0.62, 5.3]) S.add(paving(r - 0.09, r + 0.09, 36), 0xe8bd6c, { p: [0, 0.03, 0] });
-      S.add(new T.CircleGeometry(0.55, 16).rotateX(-Math.PI / 2), 0x4b3a94, { p: [0, 0.03, 0] });
+      S.add(new T.CircleGeometry(0.55, 16).rotateX(-Math.PI / 2), 0xf2ecff, { p: [0, 0.03, 0] });
     }
 
     /* ---------- the sanctum: a cathedral that let the sky in ---------- */
@@ -879,6 +883,9 @@ export const Scenery = (Base) =>
       fill(fl, 520, 9, () => (R() < 0.2 && (fc = R.pick(f)), fc));
     }
   };
+
+// which way a landmark at rim angle a should look: k of the way from straight at the camera to straight at the plaza
+const southward = (a, k) => k * Math.atan2(-Math.sin(a), -Math.cos(a));
 
 /* ---------- gates: posts stand at x = +-2.35, whatever the style ---------- */
 function plaque(S, y, z, w = 1.3) {

@@ -403,7 +403,7 @@ export class Kit {
       else if (leafy) {
         // painted straight down the line of sight, since the camera only ever looks from the south
         this.uv.push(
-          v5.x * 0.34 + m.elements[12] * 0.37,
+          v5.x * 0.094 + m.elements[12] * 0.37,
           1 - lerp(BAND.leaf[1], BAND.leaf[0], clamp((v5.y * 0.62 - v5.z * 0.78) * 0.42 + 0.5, 0, 1)) / SHEET,
         );
       } else this.uv.push(0.5, white);
@@ -902,7 +902,7 @@ export function canopy(K, R, crown, m, leaf, { flakes = 14, sway = 0.12 } = {}) 
       const a = R(TAU),
         h = R(-0.5, 0.95),
         r = Math.sqrt(1 - Math.min(0.9, h * h)) * 1.1,
-        g = new T.CircleGeometry(R(0.09, 0.15), 4).rotateX(R(-1.2, -0.3)).rotateY(a + R(-0.5, 0.5));
+        g = new T.CircleGeometry(R(0.09, 0.15) / Math.max(1, q[3]), 4).rotateX(R(-1.2, -0.3)).rotateY(a + R(-0.5, 0.5));
       shade(clamp(0.52 + h * 0.4 + seat * 0.2, 0, 1), k0);
       F.add(g, k0.getHex(), { p: [Math.sin(a) * r, h * 0.95, Math.cos(a) * r], sway: sway * 1.5 });
     }
