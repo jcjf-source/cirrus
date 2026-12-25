@@ -36,7 +36,8 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/scenery.js` | Plazas, gates, trees, bridges, the airship |
 | `js/hero.js`, `js/sword.js` | The gladiator, animation poses, the cape, the swords |
 | `js/foes.js`, `js/bossmodel.js` | The creatures of light and their leader |
-| `js/fx.js` | Particles, sparks, shattering, attack warnings, slashes |
+| `js/fx.js`, `js/fxkit.js` | Particles, stone, shattering, attack warnings; the shared effect shaders and their batches |
+| `js/fxskills.js` | How each skill, blow and reward looks |
 | `js/post.js` | Bloom, colour grade, shockwaves |
 | `js/ui.js` | HUD, menus, input |
 | `js/audio.js` | Synthesised sound, and music that follows the fight |

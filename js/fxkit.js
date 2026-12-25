@@ -309,7 +309,7 @@ export class Marks extends Batch {
           float a=atan(p.y,p.x)/6.2832, D=.56, n=texture2D(N,vec2(a*4.,r*.12-t*.1)).r, ray=smoothstep(.42,.0,(r-D)/(.25+n*.75)); float in_=smoothstep(D+.012,D-.012,r);
           float ring=smoothstep(.055,.0,abs(r-D)); float bead=smoothstep(.2,0.,length(p-vec2(.40,-.40))); c=mix(B.rgb*1.1,gold*1.9,ring); c=mix(c,vec3(2.6,2.3,1.9),bead); al=max(ray*ray*.75,max(ring,bead)); c=mix(c,A.rgb,in_*(1.-ring*.6)*(1.-bead)); al=max(al,in_)*smoothstep(1.,.85,r); }
         else if(m<4.5){ // a rip in the sky
-          float n=texture2D(N,vec2(p.x*.6+s,.2)).r-.5, n2=texture2D(N,vec2(p.x*2.+s,.7)).r-.5; float w=g*pow(max(0.,1.-abs(p.x)),1.15)*.78, q=w-abs(p.y+n*.2*g*(1.-p.x*p.x))+n2*.62*w; 
+          float n=texture2D(N,vec2(p.x*.6+s,.2)).r-.5, n2=texture2D(N,vec2(p.x*2.+s,.7)).r-.5; float b=max(0.,1.-p.x*p.x), w=g*b*(1.-.3*abs(p.x))*.6, q=w-abs(p.y+(.16-n*.3)*g*b)+n2*.75*w; 
           al=smoothstep(0.,.02,q); c=night(p*vec2(5.,3.)+s*7.,1.3); float rim=smoothstep(.16,.0,q); c=mix(c,B.rgb*2.,rim*rim); c=mix(c,vec3(2.8,2.5,3.),smoothstep(.045,.01,q)); float gl=smoothstep(-.3*g,0.,q)*(1.-al)*step(.001,w); c=mix(B.rgb*1.2,c,al); al=max(al,gl*gl*.55); }
         else if(m<5.5){ // the moon seal: eight phases around a double ring
           float cs=cos(g),sn=sin(g); vec2 q=mat2(cs,-sn,sn,cs)*p; float a=atan(q.x,q.y), i=floor(a/.7854+.5), b=i*.7854; vec2 l=(mat2(cos(b),sin(b),-sin(b),cos(b))*q-vec2(0.,.76))/.092; float d=length(l);
@@ -322,7 +322,7 @@ export class Marks extends Batch {
         else if(m<7.5){ // the glow under a drop, g more rays for better things
           float a=atan(p.y,p.x), ray=pow(abs(cos(a*(g+1.)+t*.6)),7.)*smoothstep(1.,.25,r)*smoothstep(.2,.35,r); float ln=line(r-.34,.022)+line(r-.42,.008)*step(1.5,g); al=max(min(ln,1.),max(ray*.42*step(1.5,g),smoothstep(.36,.0,r)*.38)); c=mix(A.rgb,B.rgb*1.5,min(1.,ln)); }
         else { // the full moon behind the sword
-          float n=texture2D(N,p*.35+.2).r, cr=smoothstep(.52,.6,n); al=smoothstep(.8,.785,r); c=mix(vec3(1.08,1.0,1.22),vec3(.72,.62,1.0),cr); float gl=smoothstep(1.,.78,r); al=max(al,gl*gl*.6); c=mix(B.rgb,c,smoothstep(.8,.785,r)); }
+          float n=texture2D(N,p*.35+.2).r, cr=smoothstep(.52,.6,n); al=smoothstep(.8,.785,r); c=mix(vec3(.88,.80,1.02),vec3(.56,.46,.84),cr); float gl=smoothstep(1.,.78,r); al=max(al,gl*gl*.6); c=mix(B.rgb,c,smoothstep(.8,.785,r)); }
         al*=A.a; if(al<.01) discard; gl_FragColor=vec4(c,al);${COL}}`,
       { polygonOffset: true, polygonOffsetFactor: -1 },
     );
@@ -373,7 +373,7 @@ export class Flares extends Batch {
       void main(){ float t=k.y, al, r=length(p); vec3 c;
         if(k.x<.5){ float x=p.x*.5+.5, w=pow(max(0.,1.-abs(p.x)),.8)*(1.-t*t)*step(x,min(1.,t*5.+.35)), d=abs(p.y)/max(w,.001); al=smoothstep(1.,.86,d); c=mix(A.rgb,B.rgb*1.35,smoothstep(.9,.6,d)); c=mix(c,vec3(1.7),smoothstep(.5,.28,d)); }
         else if(k.x<1.5){ vec2 q=abs(p); float s=1.-t*.7, d=min(q.x*7.+q.y,q.y*7.+q.x)/s, e=(max(q.x,q.y)*1.5+min(q.x,q.y)*4.)/s*.9; d=min(d,(q.x+q.y)*2.1/s); float ring=smoothstep(.05,.02,abs(r-.3-t*.6))*(1.-t); al=max(smoothstep(1.,.88,d),ring); c=mix(A.rgb,B.rgb*1.4,smoothstep(.96,.78,d)); c=mix(c,vec3(1.9),smoothstep(.55,.32,d)); c=mix(c,B.rgb*1.4,ring*step(1.,d)); }
-        else if(k.x<2.5){ float R=.78*(1.-pow(1.-min(t*3.,1.),3.)), n=texture2D(N,p*.4+.3).r; float d=R-r; vec2 o=vec2(.17,.12)*(1.-t); float lit=smoothstep(0.,.03,length(p-o)-R*.9); float er=smoothstep(t*1.4-.5,t*1.4-.38,n); al=smoothstep(0.,.02,d)*er; c=mix(A.rgb,B.rgb*1.35,lit); }
+        else if(k.x<2.5){ float R=.78*(1.-pow(1.-min(t*3.,1.),3.)), n=texture2D(N,p*.4+.3).r; float d=R-r; vec2 o=vec2(.17,.12)*(1.-t); float lit=smoothstep(0.,.03,length(p-o)-R*.9); float er=smoothstep(t*1.4-.5,t*1.4-.38,n); al=smoothstep(0.,.02,d)*er*max(lit,1.-smoothstep(.08,.36,t)); c=mix(A.rgb,B.rgb*1.35,lit); }
         else { al=pow(max(0.,1.-r),2.)*(1.-t); c=mix(A.rgb,B.rgb,al); }
         al*=A.a*(1.-t*t*t); if(al<.01) discard; gl_FragColor=vec4(c,al);${COL}}`,
       { depthTest: false },
