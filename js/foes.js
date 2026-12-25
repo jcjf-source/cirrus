@@ -1,6 +1,7 @@
 // The creatures of light: porcelain, gold leaf, something burning inside.
-import { T, glowMat, charMat, outlineMat, part, Geo, TAU, sph, ico, cyl, cone, box, tor } from './gfx.js';
-import { PORC, GOLD, HOT, ROBE, feather, face, memo } from './foeparts.js';
+import { T, glowMat, charMat, outlineMat, part, Geo, sph, cyl, cone, tor } from './gfx.js';
+import { PORC, GOLD, face, memo } from './foeparts.js';
+import { wispModel, choirModel, votaryModel } from './foeparts.js';
 import { bossModel } from './bossmodel.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
@@ -25,113 +26,10 @@ export function foeModel(kind) {
     };
   root.rotation.order = 'YXZ';
   const M = { root, body, mat, kind, atk: 0, h: 1.6 };
-  if (kind === 'wisp') {
-    const g = memo(kind, () => {
-      const b = new Geo(),
-        l = new Geo(),
-        r = new Geo();
-      l.add(sph(0.2, 12), [HOT, 0xfff3c4]);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * TAU;
-        b.add(sph(0.3, 8), [0xffd3b0, 0xffffff], {
-          p: [Math.sin(a) * 0.22, -0.08, Math.cos(a) * 0.22],
-          s: [0.55, 1, 0.22],
-          r: [Math.cos(a) * 0.7, a, -Math.sin(a) * 0.0],
-        });
-      }
-      l.add(sph(0.07, 8), 0x7a1f1f, { p: [0, 0.03, 0.17], s: [0.6, 1.3, 0.6] });
-      r.add(tor(0.42, 0.03, 24), GOLD, { r: [1.57, 0, 0] });
-      return { b, l, r };
-    });
-    add(g.b);
-    lit(g.l);
-    const r = add(g.r, body, null);
-    M.h = 1.3;
-    M.update = (t, dt) => {
-      body.position.y = 0.85 + Math.sin(t * 4) * 0.12;
-      r.rotation.set(Math.sin(t * 2) * 0.5, t * 2, 0.3);
-      body.scale.setScalar(1 + M.atk * 0.7);
-    };
-  } else if (kind === 'choir') {
-    const g = memo(kind, () => {
-      const b = new Geo(),
-        w = new Geo(),
-        w2 = new Geo(),
-        l = new Geo();
-      face(b, 0.62, 0.06, 1.25);
-      b.add(sph(0.25, 12), [0xffcf6a, 0xfff0b8], { p: [0, 0.7, -0.05], s: [1, 0.95, 0.95] });
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * TAU;
-        b.add(sph(0.1, 7), 0xffe08a, { p: [Math.sin(a) * 0.21, 0.76 + Math.cos(a * 2) * 0.04, Math.cos(a) * 0.2 - 0.08] });
-      }
-      b.add(cone(0.3, 0.75, 10), ROBE, { p: [0, 0.08, 0] }).add(tor(0.2, 0.03, 16), GOLD, { p: [0, 0.32, 0], r: [1.57, 0, 0] });
-      for (const s of [-1, 1])
-        b.add(sph(0.08, 8), PORC, { p: [s * 0.17, 0.18, 0.24] }).add(cyl(0.05, 0.07, 0.3, 6), ROBE, {
-          p: [s * 0.21, 0.24, 0.12],
-          r: [-1, 0, s * 0.3],
-        });
-      b.add(box(0.36, 0.26, 0.05), [0xffffff, 0xfff3d0], { p: [0, 0.15, 0.34], r: [-0.6, 0, 0] });
-      feather(w, 1, 5, 0.85);
-      feather(w2, -1, 5, 0.85);
-      l.add(tor(0.24, 0.03, 24), 0xffc53d, { p: [0, 1.06, -0.05], r: [1.4, 0, 0] });
-      return { b, w, w2, l };
-    });
-    add(g.b);
-    lit(g.l);
-    const a = add(g.w),
-      b = add(g.w2);
-    a.position.set(0.1, 0.3, -0.18);
-    b.position.set(-0.1, 0.3, -0.18);
-    M.h = 2.1;
-    M.update = (t) => {
-      body.position.y = 0.75 + Math.sin(t * 2.6) * 0.1;
-      const f = Math.sin(t * 13) * 0.5;
-      a.rotation.y = f;
-      b.rotation.y = -f;
-      body.rotation.x = -M.atk * 0.35;
-    };
-  } else if (kind === 'votary') {
-    const g = memo(kind, () => {
-      const b = new Geo(),
-        arm = new Geo(),
-        l = new Geo();
-      b.add(cone(0.62, 1.35, 12), ROBE, { p: [0, 0.72, 0] })
-        .add(cyl(0.3, 0.24, 0.5, 12), GOLD, { p: [0, 1.38, 0], s: [1, 1, 0.8] })
-        .add(sph(0.3, 12), PORC, { p: [0, 1.55, 0], s: [1.15, 0.7, 0.85] })
-        .add(box(0.26, 1.15, 0.05), [0xe05a5a, 0xf7a08a], { p: [0, 0.75, 0.43], r: [-0.36, 0, 0] });
-      for (let i = 0; i < 3; i++)
-        for (const s of [-1, 1])
-          b.add(sph(0.24 - i * 0.03, 10), i ? PORC : GOLD, {
-            p: [s * (0.42 + i * 0.04), 1.62 - i * 0.1, 0],
-            s: [1, 0.62, 1.05],
-            r: [0, 0, -s * 0.4],
-          });
-      face(b, 1.95, 0.03, 1.1);
-      b.add(sph(0.235, 12), GOLD, { p: [0, 2, -0.05], s: [1, 1.08, 1] });
-      for (let i = -3; i < 4; i++)
-        b.add(cone(0.035, 0.42, 5), GOLD, { p: [Math.sin(i * 0.38) * 0.32, 2.05 + Math.cos(i * 0.38) * 0.33, -0.1], r: [0, 0, -i * 0.38] });
-      arm
-        .add(cyl(0.085, 0.07, 0.62, 8), PORC, { p: [0.0, -0.05, 0.3], r: [1.4, 0, 0] })
-        .add(cyl(0.035, 0.035, 2.5, 6), GOLD, { p: [0, -0.05, 0.85], r: [1.57, 0, 0] })
-        .add(cone(0.17, 0.62, 4), [0xffd98a, 0xffffff], { p: [0, -0.05, 2.3], r: [1.57, 0, 0], s: [1, 1, 0.4] })
-        .add(tor(0.2, 0.035, 16), GOLD, { p: [0, -0.05, 1.95] });
-      l.add(ico(0.09, 0), HOT, { p: [0, 1.5, 0.27] });
-      return { b, arm, l };
-    });
-    add(g.b);
-    lit(g.l);
-    const a = add(g.arm);
-    a.position.set(-0.45, 1.5, 0);
-    M.h = 2.6;
-    M.update = (t, dt, mv) => {
-      body.position.y = 0.08 + Math.sin(t * 2) * 0.04;
-      body.rotation.x = mv * 0.13;
-      const w = M.atk;
-      a.rotation.y = w < 1 ? -w * 1.5 : 1.5;
-      a.rotation.x = w < 1 ? -0.25 * w : 0.1;
-      body.rotation.y = w < 1 ? -w * 0.5 : 0.5;
-    };
-  } else if (kind === 'hart') {
+  if (kind === 'wisp') wispModel(M, mat, ol, glow);
+  else if (kind === 'choir') choirModel(M, mat, ol, glow);
+  else if (kind === 'votary') votaryModel(M, mat, ol, glow);
+  else if (kind === 'hart') {
     const g = memo(kind, () => {
       const b = new Geo(),
         leg = new Geo(),
@@ -254,7 +152,7 @@ export function shatterGeo(kind) {
     n3 = new T.Matrix3();
   m.root.traverse((o) => {
     if (!o.isMesh || o.material.side === T.BackSide || !o.visible) return;
-    const g = o.geometry.attributes,
+    const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).attributes,
       k = o.material.isMeshBasicMaterial ? 2 : 1;
     n3.getNormalMatrix(o.matrixWorld);
     for (let i = 0; i < g.position.count; i++) {
