@@ -388,28 +388,7 @@ export const Ai = (Base) =>
         }
         if (e.dead) continue;
         const kv = e.kb > 0 ? Math.hypot(e.vx, e.vz) : 0;
-        for (const f of this.foes)
-          if (f !== e && !f.dead && !f.enter && !f.horde) {
-            const X = e.x - f.x,
-              Z = e.z - f.z,
-              m = (e.r + f.r) * (e.kind === f.kind ? SPACE[e.kind] || 0.95 : 0.95);
-            if (X > m || X < -m || Z > m || Z < -m) continue;
-            const q = X * X + Z * Z;
-            if (q < m * m && q > 1e-5) {
-              const l = Math.sqrt(q),
-                k = (m - l) * 0.5 * (e.kind === 'boss' ? 0 : 1);
-              e.x += (X / l) * k;
-              e.z += (Z / l) * k;
-              // a thrown body takes others with it
-              if (kv > 7.5 && !(f.kb > 0) && f.kind !== 'boss' && !f.elite) {
-                f.vx += e.vx * 0.6;
-                f.vz += e.vz * 0.6;
-                f.kb = 0.35;
-                f.stun = Math.max(f.stun, 0.3);
-                this.cancel(f);
-              }
-            }
-          }
+        this.jostle(e, kv);
         if (e.kb > 0) e.kb -= dt;
         // a champion thrown into the crowd bowls it over
         if (kv > 7.5 && this.mob.length) this.shove(e.x, e.z, e.r + 0.9, 8);
@@ -450,6 +429,34 @@ export const Ai = (Base) =>
           rt.scale.set(bs * (1 + e.sq * 0.7), bs * (1 - e.sq), bs * (1 + e.sq * 0.7));
         }
         e.m.update(this.time + e.ph, dt, e.mv);
+      }
+    }
+    // nobody stands inside anybody else. A method of its own: inside updateFoes every number here became garbage
+    jostle(e, kv) {
+      const F = this.foes;
+      for (let i = 0; i < F.length; i++) {
+        const f = F[i];
+        if (f !== e && !f.dead && !f.enter && !f.horde) {
+          const X = e.x - f.x,
+            Z = e.z - f.z,
+            m = (e.r + f.r) * (e.kind === f.kind ? SPACE[e.kind] || 0.95 : 0.95);
+          if (X > m || X < -m || Z > m || Z < -m) continue;
+          const q = X * X + Z * Z;
+          if (q < m * m && q > 1e-5) {
+            const l = Math.sqrt(q),
+              k = (m - l) * 0.5 * (e.kind === 'boss' ? 0 : 1);
+            e.x += (X / l) * k;
+            e.z += (Z / l) * k;
+            // a thrown body takes others with it
+            if (kv > 7.5 && !(f.kb > 0) && f.kind !== 'boss' && !f.elite) {
+              f.vx += e.vx * 0.6;
+              f.vz += e.vz * 0.6;
+              f.kb = 0.35;
+              f.stun = Math.max(f.stun, 0.3);
+              this.cancel(f);
+            }
+          }
+        }
       }
     }
     // stranded across a gap: give up after a while and go back to waiting
