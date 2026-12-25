@@ -5,6 +5,7 @@
 import { ac, G, note, drum, duck } from './synth.js';
 import { tune, find, sing, chord, bass, at, r, jig } from './players.js';
 import { PIECES } from './bossmusic.js';
+import { trackKey } from './tracks.js';
 
 /* ---------- the tunes: note:length in eighths, | between bars, - is silence ---------- */
 const T = {
@@ -135,7 +136,7 @@ const HERS = 'aurelienne',
   // the piece being played, if it is one of those in bossmusic.js
   piece = () => PIECES[S.song.split(':')[0]],
   second = () => (S.song.endsWith(':2') ? 1 : 0);
-export const key = () => (S.song === 'rush' ? 2 : S.song === 'boss' ? 0 : piece() ? piece().home[second()] : S.pal.key);
+export const key = () => (S.song === 'taped' ? (trackKey() ?? 0) : S.song === 'rush' ? 2 : S.song === 'boss' ? 0 : piece() ? piece().home[second()] : S.pal.key);
 export const isBoss = () => S.mood === 2;
 export const who = () => S.boss;
 // 0 islands, 1 a fight, 2 a boss, 3 the title.
@@ -400,14 +401,14 @@ function outdoors(t) {
       const p = r() * 1.6 - 0.8,
         n = (r() * 3) | 0;
       for (let i = 0; i <= r() * 2; i++)
-        drum('bird' + n, t + i * (0.7 + r() * 0.5), 0.025 + r() * 0.03, { g: G.sting, far: true, pan: p, rate: 0.9 + r() * 0.3 });
+        drum('bird' + n, t + i * (0.7 + r() * 0.5), 0.025 + r() * 0.03, { g: G.birds, far: true, pan: p, rate: 0.9 + r() * 0.3 });
     }
     S.bird = t + (4 + r() * 9) / S.pal.bird;
   }
 }
 
 /* ---------- the conductor ---------- */
-const isBossSong = (s) => s && s !== 'isle' && s !== 'title' && s !== 'rest';
+const isBossSong = (s) => s && s !== 'taped' && s !== 'isle' && s !== 'title' && s !== 'rest';
 function enter(song, t) {
   const from = S.song,
     ours = isBossSong(song);
@@ -423,6 +424,21 @@ function enter(song, t) {
     S.heat = 0;
   }
 }
+// a recording has the floor: only the wind and the birds are still ours
+export function listen(until) {
+  if (S.song !== 'taped') {
+    for (const g of [G.isle, G.fight, G.boss]) g.fade(0, S.next, 0.15);
+    Object.assign(S, { song: 'taped', heat: 0, bar: 0, tick: 0, rest: 0 });
+  }
+  while (S.next < until) {
+    outdoors(S.next);
+    if (S.told) S.calm = S.next + 3;
+    S.told = false;
+    if (S.next > S.calm) S.tideTo = 0;
+    S.next += 0.17;
+  }
+}
+export const state = () => S;
 export function score(until) {
   while (S.next < until) {
     const t = S.next,
@@ -550,7 +566,7 @@ export function seek(m, heat = 0, bar = 0, o = {}) {
 const now = () => ac.currentTime + 0.02;
 export function levelUp() {
   const t = now(),
-    k = key() + (isBoss() ? 3 : 0),
+    k = key() + (isBoss() || S.song === 'taped' ? 3 : 0), // over a minor piece, its brighter relative
     g = G.sting;
   duck(0.35, 1.3, 0.5);
   [57, 62, 64, 66, 69, 74].forEach((m, i) => note('silk', m + k, t + i * 0.045, 1.6, 0.34, { g, rel: 0.3, pan: -0.4 + i * 0.16 }));

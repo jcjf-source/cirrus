@@ -31,7 +31,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/data.js` | Everything to tune: skills, modifiers, enemies, island palettes. Also hands on the three files below |
 | `js/items.js` | Bases, affixes, mythics, sets, forge prices and how gear adds up |
 | `js/stars.js` | The star chart |
-| `js/realms.js` | The five realms, their omens and targets, and how hard each tier is |
+| `js/realms.js` | The four realms (a fifth, the Painted Orchards, is parked), their omens and targets, and how hard each tier is |
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
@@ -62,7 +62,8 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves |
 | `js/ui.js` | HUD, menus, input |
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |
-| `js/score.js` | The music: tunes, chords, drum patterns, and how they follow the fight |
+| `js/tracks.js`, `music/` | The two recordings, and which is heard when: The Uncrowned Crown on the title and the quiet islands, Ostination of Steel in fights |
+| `js/score.js` | The written score, which plays until the recordings have loaded, and for the Choir: tunes, chords, drum patterns |
 | `js/bossmusic.js`, `js/players.js` | A theme for each of the other bosses; how a line or a chord is played |
 | `js/bake.js`, `js/synth.js` | Rendering the instruments and impacts in a worker; mixing, echo and limiter |
 | `js/firelight.js` | The lamps that follow the camera from fire to fire, and the pools of light they lay on the floor |
