@@ -127,9 +127,9 @@ const GUST = { swing0: [0.25, 0.7, 1], swing1: [0.25, 0.7, 1], swing2: [0.38, 0.
 // What he wears comes in four pieces, each a sculpture of its own; put on together they are one body, drawn at once.
 const SLOTS = ['helm', 'chest', 'gloves', 'boots'],
   LOOKS = [
-    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 }, waist: 0x8d8a8f },
-    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 }, waist: 0x8d8a8f },
-    { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x2c2638, light: 0x55496a, trim: 0x8f7040 }, waist: 0x6d618a },
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
+    { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x2c2638, light: 0x55496a, trim: 0x8f7040 } },
   ];
 // a look with nothing that glows still needs a mesh to draw: one triangle without size
 const NOTHING = new T.BufferGeometry();
@@ -238,7 +238,7 @@ export class Hero extends Limbs {
     this.skins = { far, body: skin(mat, 2), glow: skin(this.gems, 2) };
     far.userData.sil = 1;
 
-    this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 0.88, wide: 0.42, flare: 0.44, torn: 1 });
+    this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 0.98, wide: 0.42, flare: 0.44, torn: 1 });
     // it hangs on the mantle's mesh, which stands still in the world, so that they are always shown together
     this.waist = new Waistcloth(charMat(RIM, 0.07), this.j, Object.fromEntries(Object.entries(BONES).map(([k, i]) => [k, FRAMES[i].o])));
     this.cape.m.add(this.waist.m);
@@ -314,8 +314,7 @@ export class Hero extends Limbs {
     u.uTrim.value.set(LOOKS[Math.max(look.helm ?? 0, look.chest ?? 0, 1)].trim);
     u.uVein.value.set(L.vein).multiplyScalar(1.6);
     this.cape.m.visible = !!L.cape;
-    if (L.cape) this.cape.dye(L.cape);
-    this.waist.dye(L.waist);
+    if (L.cape) for (const cloth of [this.cape, this.waist]) cloth.dye(L.cape);
   }
   setSword(base, rarity) {
     const g = swordGeo(base, rarity);
