@@ -896,7 +896,7 @@ section {
 }
 #title .top {
   position: relative;
-  width: min(100%, 440px);
+  width: min(100%, max(440px, 36vw));
 }
 #logo svg {
   width: 100%;
@@ -907,8 +907,9 @@ section {
   left: 35%;
   right: 2%;
   top: 70%;
-  font-size: 15px;
+  font-size: max(15px, 1.25vw);
   line-height: 1.4;
+  text-wrap: balance;
   color: #24124f;
   text-shadow:
     0 0 10px #ffffffb0,
@@ -970,7 +971,7 @@ section {
   display: grid;
   gap: 10px;
   justify-items: center;
-  width: min(100%, 320px);
+  width: min(100%, max(320px, 22vw));
 }
 #title button {
   pointer-events: auto;
@@ -1015,6 +1016,19 @@ section {
   }
   #title::before {
     display: none;
+  }
+}
+@media (min-width: 700px) and (orientation: portrait) {
+  #title .top {
+    width: 66vw;
+  }
+  #title .top p {
+    font-size: 2.3vw;
+  }
+}
+@media (max-width: 380px) and (max-height: 700px) {
+  #title .top p {
+    font-size: 13.5px;
   }
 }
 @media (max-height: 520px) {
@@ -2377,5 +2391,8 @@ h4 {
 }
 [data-pal='dusk'] #title .top p {
   color: #f4e8ff;
-  text-shadow: 0 0 10px #1a0f38c0;
+  text-shadow:
+    0 0 3px #1a0f38,
+    0 0 8px #1a0f38,
+    0 0 16px #1a0f38;
 }
