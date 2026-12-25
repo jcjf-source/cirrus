@@ -133,6 +133,7 @@ export function cloudSea(pal, time, isles) {
     L = new T.Vector3(...pal.light.dir).normalize(),
     m = new T.ShaderMaterial({
       fog: false,
+      defines: pal.style ? { STORM: 1 } : {},
       uniforms: {
         n: { value: billowTex() },
         t: time,
@@ -148,6 +149,14 @@ export function cloudSea(pal, time, isles) {
       fragmentShader: `varying vec3 w; varying float dk; uniform sampler2D n; uniform float t; uniform vec3 lit,shade,deep,hor,L;
       void main(){
         vec3 V=w-cameraPosition; float D=length(V); V/=D; vec2 par=V.xz/max(-V.y,.62), p=w.xz;
+        #ifdef STORM
+          // one dark weather, dragged out by the wind; gold only where the sun gets under it, which is always up and to the right
+          vec4 v=texture2D(n,p*.0037+t*vec2(.0007,.0003),2.5); vec4 a=texture2D(n,(p-par*(v.r-.5)*12.)*vec2(.0085,.0125)+t*vec2(.0014,.0004),2.6), b=texture2D(n,(p-par*(a.r-.5)*6.)*vec2(.019,.029)+t*vec2(.002,.0007),1.8);
+          float H=v.r*.5+a.r*.36+b.r*.2; vec2 s2=(v.gb*2.-1.)*.9+(a.gb*2.-1.)*.8+(b.gb*2.-1.)*.4; float l=dot(s2,vec2(-.78,.62));
+          float open=smoothstep(.35,1.05,dot(V.xz,vec2(.62,-.5))*1.1+.42*sin(p.x*.021+t*.02+sin(p.y*.017)*1.6)*sin(p.y*.019-1.)+.36);
+          vec3 c=mix(deep*.75,shade*.8,smoothstep(.36,.82,H)); c=mix(c,mix(shade,lit*.9,open),smoothstep(-.1,.9,l)*(.2+.5*open));
+          c=mix(c*.55,c,dk); c=mix(c,mix(shade,hor,.6),smoothstep(90.,330.,D)*.95); gl_FragColor=vec4(c,1.);
+        #else
         // broad banks carry the smaller heaps; each lookup leans along the view by its height, which gives them bulk
         vec4 v=texture2D(n,p*.0052+t*vec2(.0011,.0005)); vec2 k=(p-par*(v.r-.6)*9.)*.0165+t*vec2(.0021,.0008); float h0=texture2D(n,k).r; vec4 a=texture2D(n,k-par*(h0-.7)*.05);
         float H=a.r*.75+(v.r-.7)*.9+.1;
@@ -158,6 +167,7 @@ export function cloudSea(pal, time, isles) {
         c*=mix(vec3(.76,.76,.92),vec3(1.),smoothstep(.1,.45,cl)); c=mix(c*mix(shade,deep,.4)*.95,c,dk);
         c=mix(c,hor,smoothstep(90.,360.,D)*.95);
         gl_FragColor=vec4(c,1.);
+        #endif
         #include <colorspace_fragment>
       }`,
     }),
@@ -224,4 +234,129 @@ export function cumulus(pal, R, B, isles, rich) {
   im.frustumCulled = false;
   im.renderOrder = 4;
   return im;
+}
+
+/* ---------- a storm below ---------- */
+// Two soft banks of cloud on one sheet. RG: which way it slopes, B: how thick it is, A: finer tufts
+let bank;
+function bankTex() {
+  if (bank) return bank;
+  const W = 256,
+    H = 128,
+    R = rng(63),
+    F = new Float32Array(W * H * 2),
+    d = new Uint8Array(W * H * 2 * 4);
+  for (let v = 0; v < 2; v++)
+    for (let i = 0; i < 190; i++) {
+      // big heaps low in the middle, wisps trailing off to the sides
+      const u = R(-1, 1),
+        r = lerp(24, 7, Math.abs(u)) * (i < 60 ? R(0.8, 1.2) : R(0.25, 0.7)),
+        x = W / 2 + u * (W / 2 - r - 6),
+        y = H * 0.66 - R(0, 1) * (1 - u * u) * H * 0.42 + R(-6, 9),
+        k = i < 60 ? R(0.2, 0.4) : R(0.12, 0.34);
+      for (let b = Math.max(0, Math.floor(y - r)); b < Math.min(H, y + r); b++)
+        for (let a = Math.max(0, Math.floor(x - r * 1.5)); a < Math.min(W, x + r * 1.5); a++) {
+          const q = 1 - ((a - x) / 1.5) ** 2 / (r * r) - (b - y) ** 2 / (r * r);
+          if (q > 0) F[(b + v * H) * W + a] += q * k;
+        }
+    }
+  const at = (x, y, v) => F[(Math.min(H - 1, Math.max(0, y)) + v * H) * W + Math.min(W - 1, Math.max(0, x))];
+  for (let v = 0; v < 2; v++)
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const i = ((y + v * H) * W + x) * 4,
+          byte = (q) => Math.max(0, Math.min(255, q));
+        d[i] = byte(128 + (at(x + 3, y, v) - at(x - 3, y, v)) * 210);
+        d[i + 1] = byte(128 + (at(x, y + 3, v) - at(x, y - 3, v)) * 210);
+        d[i + 2] = byte(at(x, y, v) * 100);
+        d[i + 3] = 255;
+      }
+  bank = new T.DataTexture(d, W, H * 2);
+  bank.magFilter = T.LinearFilter;
+  bank.minFilter = T.LinearMipmapLinearFilter;
+  bank.generateMipmaps = true;
+  bank.needsUpdate = true;
+  return bank;
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+// Banks of cloud that drift between and under the islands, and shafts of light that fall through them
+export function storm(pal, time, R, isles, rich) {
+  const quads = (n, put, m, order) => {
+      const g = new T.InstancedBufferGeometry(),
+        q = new T.PlaneGeometry(1, 1),
+        A = new Float32Array(n * 4),
+        B = new Float32Array(n * 4),
+        L = [];
+      for (let i = 0; i < n; i++) L.push(put(i));
+      L.sort((a, b) => a[0][2] - b[0][2]); // the camera looks north, so the furthest are drawn first
+      L.forEach(([a, b], i) => (A.set(a, i * 4), B.set(b, i * 4)));
+      g.index = q.index;
+      g.setAttribute('position', q.attributes.position);
+      g.setAttribute('uv', q.attributes.uv);
+      g.setAttribute('at', new T.InstancedBufferAttribute(A, 4));
+      g.setAttribute('look', new T.InstancedBufferAttribute(B, 4));
+      g.instanceCount = n;
+      const o = new T.Mesh(g, m);
+      o.frustumCulled = false;
+      o.renderOrder = order;
+      return o;
+    },
+    spot = (gap, reach) => {
+      for (let k = 0; ; k++) {
+        const p = isles[(R() * isles.length) | 0],
+          a = R(TAU),
+          d = p.r + gap + R(reach),
+          x = p.x + Math.sin(a) * d,
+          z = p.z + Math.cos(a) * d;
+        if (k > 30 || isles.every((q) => Math.hypot(q.x - x, q.z - z) > q.r + gap)) return [x, z];
+      }
+    },
+    vertexShader = `attribute vec4 at,look; varying vec2 u; varying vec4 k; varying vec3 w; uniform float t;
+      void main(){ u=uv; k=look; vec3 c=at.xyz; c.x+=sin(t*.05+look.x*40.)*2.5; vec4 p=viewMatrix*vec4(c,1.); vec2 q=position.xy*vec2(at.w,at.w*look.y); float s=sin(look.z), e=cos(look.z); p.xy+=mat2(e,s,-s,e)*q; w=c+vec3(q.x,q.y*.7,0.); gl_Position=projectionMatrix*p; }`,
+    soft = (o) => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, vertexShader, ...o }),
+    banks = quads(
+      rich ? 58 : 34,
+      (i) => {
+        const low = i % 3 > 0,
+          s = low ? R(34, 62) : R(18, 30),
+          [x, z] = spot(low ? 4 : 2 + s * 0.5, low ? 40 : 24);
+        return [
+          [x, low ? R(-27, -18) : R(-17, -9), z, s],
+          [R(), R(0.4, 0.55), R(-0.1, 0.1), low ? R(0.7, 0.95) : R(0.3, 0.55)],
+        ];
+      },
+      soft({
+        uniforms: { n: { value: bankTex() }, t: time, lit: col(pal.cloud[0]), shade: col(pal.cloud[1]), deep: col(pal.cloud[2]) },
+        fragmentShader: `varying vec2 u; varying vec4 k; varying vec3 w; uniform sampler2D n; uniform float t; uniform vec3 lit,shade,deep;
+        void main(){ vec2 q=vec2(fract(k.x*7.)>.5?u.x:1.-u.x,(1.-u.y)*.5+step(.5,k.x)*.5); q.y=clamp(q.y,step(.5,k.x)*.5+.004,step(.5,k.x)*.5+.496); vec4 d=texture2D(n,q); vec2 s=(d.rg*2.-1.)*vec2(fract(k.x*7.)>.5?1.:-1.,1.);
+          float a=smoothstep(.0,.75,d.b)*k.w; if(a<.004) discard;
+          // the sun stands up and to the right: slopes that fall away from it are gold there and slate everywhere else
+          vec3 V=normalize(w-cameraPosition); float open=smoothstep(.1,.95,dot(V.xz,vec2(.62,-.5))*1.15+.3*sin(w.x*.05+k.x*9.)+.3), l=dot(s,vec2(-.62,.78));
+          vec3 c=mix(mix(deep,shade,.3),shade*1.05,smoothstep(-.8,.25,l)); c=mix(c,mix(shade*1.6,lit*1.15,open),smoothstep(-.05,.7,l)*(.4+.55*open)); c+=lit*open*(1.-smoothstep(.1,.6,d.b))*.16;
+          gl_FragColor=vec4(c,a);
+          #include <colorspace_fragment>
+        }`,
+      }),
+      5.5,
+    ),
+    beams = quads(
+      rich ? 13 : 8,
+      () => {
+        const [x, z] = spot(7, 26);
+        return [
+          [x, R(-15, -7), z, R(34, 52)],
+          [R(), R(0.12, 0.28), 0.92 + R(-0.03, 0.03), R(0.5, 1)],
+        ];
+      },
+      soft({
+        blending: T.AdditiveBlending,
+        uniforms: { t: time, sun: { value: new T.Color(pal.cloud[0]).lerp(new T.Color(pal.sun), 0.4) } },
+        fragmentShader: `varying vec2 u; varying vec4 k; varying vec3 w; uniform float t; uniform vec3 sun;
+        void main(){ float y=u.y*2.-1., s=.78+.22*sin(u.y*13.+k.x*50.)*sin(u.y*6.+t*.13+k.x*20.); float a=(1.-y*y)*s*smoothstep(0.,.35,u.x)*smoothstep(1.,.55,u.x)*k.w*(.8+.2*sin(t*.3+k.x*30.)); gl_FragColor=vec4(sun*a*.2,1.);
+          #include <colorspace_fragment>
+        }`,
+      }),
+      7,
+    );
+  return [banks, beams];
 }

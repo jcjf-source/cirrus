@@ -255,7 +255,7 @@ export const Ai = (Base) =>
         const e = F[i];
         dt = world;
         if (e.dead || e.horde) continue;
-        const vis = e.pd < (this.in.touch ? 26 : 34) || e.kind === 'boss' || e.st === 'march';
+        const vis = e.pd < (this.in.touch && !this.hang ? 26 : 34) || e.kind === 'boss' || e.st === 'march';
         e.m.root.visible = vis;
         if (!vis) continue;
         if (e.enter) {
