@@ -56,8 +56,8 @@ export const Skills = (Base) =>
     }
     // the killing blow: a black moon opens and shuts where they stood, and the light leaves
     slain(x, y, z, dx, dz, elite) {
-      const s = elite ? 1.9 : 0.95;
-      this.flash(DEATH, x, y, z, rand(-0.4, 0.4), s, s, elite ? 0.5 : 0.32, 0x0b0420, elite ? GOLD : LILAC);
+      const s = elite ? 1.15 : 0.66;
+      this.flash(DEATH, x, y, z, rand(-0.4, 0.4), s, s, elite ? 0.36 : 0.28, 0x0b0420, elite ? GOLD : LILAC);
       this.sparks(x, y, z, elite ? 22 : 8, [GOLD, 0xfff0c0, LILAC], 13, dx * 0.4, dz * 0.4, 1.2);
       this.shards(x, y, z, elite ? 7 : 3, [0xffffff, 0xffe9d8, 0xffd070], 6, dx * 5, dz * 5);
       for (let i = 0; i < (elite ? 9 : 3); i++)
@@ -278,7 +278,7 @@ export const Skills = (Base) =>
           0,
           0,
           0x05010f,
-          Math.min(1, k * 2) * Math.min(1, (1 - drop) * 5),
+          Math.min(1, k * 7) * Math.min(1, (1 - drop) * 5),
           VIOLET,
           0.67,
         );
@@ -338,7 +338,7 @@ export const Skills = (Base) =>
           };
         if (t >= 0.3 && !snapped) {
           snapped = true;
-          this.flash(CUT, gx, 1.1, gz, Math.atan2(-uz * 0.8, ux) + 1.57, e ? 1.5 : 0.8, 0.2, 0.14, INK, LILAC);
+          if (many < 4) this.flash(CUT, gx, 1.1, gz, Math.atan2(-uz * 0.8, ux) + 1.57, e ? 1.5 : 0.8, 0.2, 0.14, INK, LILAC);
           this.sparks(gx, 1.1, gz, e ? 8 : 4, [LILAC, 0xffffff], 9, -ux, -uz);
           if (e) this.ring(gx, gz, 1.5, VIOLET, 0.28);
         }
@@ -366,7 +366,7 @@ export const Skills = (Base) =>
     // Full Circle
     chainSweep(x, z, f, r) {
       const s = rand(1);
-      this.add(null, 0.4, (t) => this.sweeps.add(SLASH, x, 0.9, z, f + Math.PI, 0, TAU * 0.98, r * 0.62, r, 0, 0, t, 1, INK, 0.9, LILAC, s));
+      this.add(null, 0.4, (t) => this.sweeps.add(SLASH, x, 0.9, z, f + Math.PI, 0, TAU * 0.98, r * 0.8, r, 0, 0, t, 1, INK, 0.9, LILAC, s));
     }
 
     /* ---------- Crowd's Roar ---------- */
@@ -424,17 +424,17 @@ export const Skills = (Base) =>
     // the sky opens over x, z and shuts behind the sword. fall is when it lands
     nightfall(x, z, r, fall, big) {
       const s = rand(1),
-        W = big ? 3.9 : 1.5,
-        Y = big ? 5.4 : 5,
+        W = big ? 4.2 : 1.35,
+        Y = big ? 5.4 : 5.8,
         dur = fall + 0.42,
-        roll = big ? 0.32 : rand(-0.5, 0.5);
+        roll = big ? 0.32 : 1.2 + rand(-0.25, 0.25);
       this.add(null, dur, (t) => {
         const u = t * dur,
           open = u < fall ? out3(clamp(u / (fall * 0.6), 0, 1)) : 1 - clamp((u - fall - 0.06) / 0.34, 0, 1) ** 2;
         this.marks.add(TEAR, x, Y, z - 1.4, 0, W, W * 0.62, this.now, open, s, INK, 1, VIOLET, 0.67, roll);
         if (u < fall) {
           const k = clamp(u / fall, 0, 1),
-            R = r * (1.1 - k * 0.2);
+            R = r * (big ? 1.1 - k * 0.2 : 0.7);
           this.marks.add(POOL, x, 0.052, z, 0, R, R, this.now * 2.5, 0, 0, INK, 0.8 * Math.min(1, k * 3), VIOLET);
           if (big && Math.random() < 0.35)
             this.mote(x + rand(-r, r) * 0.7, 0.2, z + rand(-r, r) * 0.7, { vy: rand(3, 6), k: SPARK, c: LILAC, s: 0.4, l: 0.5, drag: 0.5 });
@@ -449,7 +449,7 @@ export const Skills = (Base) =>
       }
       // for a breath the sword is only a shape against the moon
       this.add(null, 0.16, (t) => {
-        const R = 5.2 * (0.8 + 0.2 * out3(t));
+        const R = 4.6 * (0.8 + 0.2 * out3(t));
         this.marks.add(MOON, x, 3.4, z - 1.6, 0, R, R, t, 0, s, INK, t < 0.45 ? 1 : (1 - t) / 0.55, LILAC, 0.67);
       });
       this.crater(x, z, r * 0.92, 2.7);
