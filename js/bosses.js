@@ -20,5 +20,18 @@ export const BOSSES = {
     start: stagStart,
     think: stagThink,
     die: stagDie,
+import { lampModel, lampStart, lampThink, lampDie } from './boss_lamp.js';
+
+export const BOSSES = {
+  aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light', model: bossModel },
+  lamp: {
+    name: 'Ignace, the Lamplighter',
+    title: 'the Lamplighter',
+    hp: 4900,
+    guise: ['Tending', 'Open', 'Guttering'],
+    model: lampModel,
+    start: lampStart,
+    think: lampThink,
+    die: lampDie,
   },
 };

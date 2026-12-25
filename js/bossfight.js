@@ -61,7 +61,11 @@ export const BossFight = (Base) =>
       setMood(2, { boss: who });
       const m = new T.Mesh(new T.CylinderGeometry(B.r + 0.4, B.r + 0.4, 3.4, 60, 1, true), this.fx.beamMat(0xffb58a, 0.5));
       m.position.set(B.x, 1.7, B.z);
-      this.wall?.removeFromParent();
+      if (this.wall) {
+        this.wall.removeFromParent();
+        this.wall.geometry.dispose();
+        this.wall.material.dispose();
+      }
       this.wall = m;
       w.g.add(m);
       this.p.act = null;
