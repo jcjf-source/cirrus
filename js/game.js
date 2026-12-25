@@ -115,7 +115,7 @@ class Core {
     ar.lineTo(-0.42, -0.2);
     this.arrow = new T.Mesh(
       new T.ShapeGeometry(ar).rotateX(Math.PI / 2),
-      new T.MeshBasicMaterial({ color: 0x4a2ba8, side: T.DoubleSide, transparent: true, opacity: 0.85 }),
+      new T.MeshBasicMaterial({ color: 0x5c1d6e, side: T.DoubleSide, transparent: true, opacity: 0.85 }),
     );
     this.scene.add(this.arrow);
     {
@@ -142,7 +142,7 @@ class Core {
           ]) {
             const a = ((i + n) / 40) * TAU;
             P.push(Math.sin(a) * R[k][0], 0, Math.cos(a) * R[k][0]);
-            C.push(0.9, 0.84, 1, R[k][1]);
+            C.push(1, 0.93, 0.84, R[k][1]);
           }
       const g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
@@ -541,7 +541,7 @@ class Core {
     this.mode = 'play';
     this.slow = 1;
     this.bullet = this.focus = 0;
-    this.refreshSword();
+    this.dressHero();
     setMood(0, { pal: this.s.pal });
     this.save();
     const w = this.world.shipAt,
@@ -573,8 +573,10 @@ class Core {
     this.cine = { t: 0, dur, at, tin, tout };
     this.ui.cine(true);
   }
-  refreshSword() {
+  // the hero shows what he carries
+  dressHero() {
     const g = this.s.gear.sword;
+    this.hero.wear(D.heroLook(this.s.gear));
     if (g) this.hero.setSword(D.swordLook(g), g.rarity);
     this.trail.u.b.value.set(this.hero.edge);
   }
@@ -1019,7 +1021,7 @@ class Core {
     const u = this.world.petal;
     u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5, this.mode === 'title' ? c.position.z - 14 : this.look.z);
     this.hero.halo.visible = this.mode === 'play' && !this.cine;
-    this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = !this.cine;
+    this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = this.mode === 'play' && !this.cine;
     if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift, this.p.z); // nothing is seen through in a film
     this.blobs();
     this.swarm.draw(this.foes);
@@ -1181,9 +1183,9 @@ class Core {
     const r = this.r,
       S = (this.set ??= (() => {
         const s = new T.Scene(),
-          a = new T.HemisphereLight(0xe6dcff, 0x6a4ab0, 1.5),
+          a = new T.HemisphereLight(0xf4eee6, 0x6b5a4c, 1.7),
           b = new T.DirectionalLight(0xffffff, 2.8),
-          k = new T.DirectionalLight(0xb48cff, 2);
+          k = new T.DirectionalLight(0xff9a70, 1.6);
         b.position.set(-3, 5, 4);
         k.position.set(4, 2, -4);
         s.add(a, b, k);

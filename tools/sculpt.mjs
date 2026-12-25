@@ -15,8 +15,11 @@
 //   bone      index of the bone it follows, for skinned models
 //   disp      (x, y, z) => extra thickness, in the shape's own space, for folds, grooves and feathers
 //   tint      (x, y, z) => multiplier or [r, g, b] multiplier on the colour, in model space
+//   metal     0..1, how much it shines like metal (0.5 is chainmail), for charMat's `armour`
+//   uv        (x, y, z) => [u, v], a place in the engravings of js/filigree.js; (0, 0) is blank
 // Options on every part: cell (sampling step), tris (budget after simplifying), ao (0..1), seam (width of colour blending),
 //   normal (x, y, z, n) => a softer normal, for faces,
+//   wear (0..1) how far convex edges of metal are rubbed bright,
 //   skin (x, y, z) => { bone: weight } instead of the per-shape bones, line: false to leave the part out of the outline
 // place(frame, prims) moves shapes into a frame { o, x, y, z }; solid(prims) is their combined distance function.
 // A part can also be { mesh: { p, n, c, j, w, i } }: a surface you built yourself (thin things like feathers and cloth), added as it is.
@@ -34,7 +37,7 @@ const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const rgb = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255].map((v) => lin(v / 255));
 
 function prim(f, half, o = {}) {
-  const { p = [0, 0, 0], r = [0, 0, 0], color = 0xffffff, k = 0, sub = false, mirror = false, bone = 0, disp, tint } = o;
+  const { p = [0, 0, 0], r = [0, 0, 0], color = 0xffffff, k = 0, sub = false, mirror = false, bone = 0, disp, tint, metal = 0, uv } = o;
   const [a, b, c] = [cos(r[0]), cos(r[1]), cos(r[2])],
     [d, e, g] = [sin(r[0]), sin(r[1]), sin(r[2])];
   // rows of the XYZ Euler rotation, applied transposed to bring a point into the shape's own space
@@ -60,7 +63,7 @@ function prim(f, half, o = {}) {
     }
     return out;
   };
-  return { dist, colour, k, sub, bone: (x) => (Array.isArray(bone) ? bone[mirror && x < 0 ? 1 : 0] : bone) };
+  return { dist, colour, k, sub, metal, uv, bone: (x) => (Array.isArray(bone) ? bone[mirror && x < 0 ? 1 : 0] : bone) };
 }
 
 export const sphere = (r, o) => prim((x, y, z) => hypot(x, y, z) - r, [-r, r], o);
@@ -179,11 +182,11 @@ export const place = (F, prims) =>
         c = z - F.o[2];
       return f(a * F.x[0] + b * F.x[1] + c * F.x[2], a * F.y[0] + b * F.y[1] + c * F.y[2], a * F.z[0] + b * F.z[1] + c * F.z[2]);
     };
-    return { ...q, dist: to(q.dist), colour: to(q.colour) };
+    return { ...q, dist: to(q.dist), colour: to(q.colour), uv: q.uv && to(q.uv) };
   });
 export const solid = (prims) => (x, y, z) => eval1(prims, x, y, z);
 
-function meshPart(part, all) {
+export function meshPart(part, all) {
   const { prims: P, cell: c = 0.02, tris = 1500, ao = 0.75, seam = 0.012 } = part,
     F = (x, y, z) => eval1(P, x, y, z);
   // find the shape: walk outwards on a coarse grid, then sample finely only near the surface
@@ -279,7 +282,7 @@ function meshPart(part, all) {
   let J = I;
   if (I.length / 3 > tris) J = MeshoptSimplifier.simplifyWithAttributes(I, V, 3, N0, 3, [0.35, 0.35, 0.35], null, tris * 3, 0.2, [])[0];
   const map = new Map(),
-    out = { p: [], n: [], c: [], j: [], w: [], i: [] };
+    out = { p: [], n: [], c: [], m: [], j: [], w: [], i: [] };
   for (const v of J) {
     let u = map.get(v);
     if (u === undefined) {
@@ -310,6 +313,15 @@ function meshPart(part, all) {
           b = q.bone(x);
         bw[b] = max(bw[b] || 0, s);
       });
+      const top1 = solid[ds.indexOf(lo)],
+        uv = top1.uv?.(x, y, z) ?? [0, 0];
+      out.m.push(uv[0], uv[1], top1.metal);
+      if (part.wear && top1.metal) {
+        // a corner is where going in does not take you as deep as it should
+        const h = 0.009,
+          e = max(0, min(1, (1 + F(x - nx * h, y - ny * h, z - nz * h) / h) * 3)) * part.wear;
+        for (let a = 0; a < 3; a++) col[a] = col[a] * (1 + 1.6 * e) + 0.05 * e;
+      }
       // shade the creases: how close is other surface along the way out?
       let occ = 0,
         f = 1;
@@ -342,7 +354,7 @@ export function build(parts) {
     for (const p of parts) if (!p.ghost && p.prims) d = min(d, eval1(p.prims, x, y, z));
     return d;
   };
-  const M = { p: [], n: [], c: [], j: [], w: [], i: [] };
+  const M = { p: [], n: [], c: [], m: [], j: [], w: [], i: [] };
   const order = [...parts.filter((q) => q.line !== false), ...parts.filter((q) => q.line === false)];
   order.forEach((part, i) => {
     if (part.line === false) M.line ??= M.i.length;
@@ -350,12 +362,13 @@ export function build(parts) {
       base = M.p.length / 3;
     if (!m.i.length) console.warn(`part ${i} is empty: raise span, or lower cell`);
     for (const k of ['p', 'n', 'c', 'j', 'w']) for (const v of m[k]) M[k].push(v);
+    for (let v = 0; v < m.p.length; v++) M.m.push(m.m?.[v] ?? 0);
     for (const v of m.i) M.i.push(v + base);
   });
   return M;
 }
 
-function pack(M, skinned) {
+export function pack(M, skinned) {
   const nv = M.p.length / 3,
     lo = [0, 1, 2].map((a) => M.p.reduce((m, v, i) => (i % 3 === a ? min(m, v) : m), 1e9)),
     hi = [0, 1, 2].map((a) => M.p.reduce((m, v, i) => (i % 3 === a ? max(m, v) : m), -1e9)),
@@ -375,6 +388,7 @@ function pack(M, skinned) {
       i: b64(I),
     };
   if (M.line !== undefined) o.line = M.line;
+  if (M.m?.some((v) => v)) o.m = b64(new Uint8Array(M.m.map((v) => Math.round(max(0, min(1, v)) * 255))));
   if (skinned) {
     o.j = b64(new Uint8Array(M.j));
     // the four must add up to exactly 255, or a model far from the origin of its bones is pulled about
@@ -396,6 +410,9 @@ export function sculpt(name, models, { skinned = false } = {}) {
     if (parts.edge) out[k].edge = parts.edge; // only this many triangles, from the first, get an outline
     console.log(`${name}.${k}: ${M.p.length / 3} vertices, ${M.i.length / 3} triangles`);
   }
+  save(name, out, t);
+}
+export function save(name, out, t = Date.now()) {
   const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '../js/mesh', name + '.js');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, `// Made by tools/. Do not edit by hand.\nexport default ${JSON.stringify(out)};\n`);

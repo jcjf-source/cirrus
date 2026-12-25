@@ -314,7 +314,7 @@ function model({ M, body, add }) {
     capeOn = { scale: { x: U }, rotation: { y: 0 }, position: M.root.position },
     trail = new Trail(NOWHERE, 12);
   trail.m.material.fragmentShader = trail.m.material.fragmentShader
-    .replace('vec3(.02,.0,.09)', 'b*vec3(1.,.42,.2)')
+    .replace('vec3(.022,.012,.028)', 'b*vec3(1.,.42,.2)')
     .replace('c=mix(b*2.,c', 'c=mix(b*1.6,c');
   trail.u.b.value.set(0xffa03a);
   const dye = (dark) => {

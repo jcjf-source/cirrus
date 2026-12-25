@@ -193,8 +193,24 @@ export const GLEAM = `
       gk=normal.y*.62+normal.x*-.3+normal.z*.12, gh=max(0.,dot(normal,vec3(-.36,.74,.57)));
     outgoingLight=mix(outgoingLight,outgoingLight*(.5+.85*smoothstep(-.1,.55,gk)),gold);
     outgoingLight+=vec3(1.,.86,.56)*pow(gh,14.)*.75*gold+vec3(1.,.97,.9)*(pow(gh,42.)*.42*glaze+pow(gh,9.)*.07*steel); }`;
-// Toon with a rim light and a hit-flash uniform, for anything that fights.
-export function charMat(rim = 0xffffff, strength = 0.5) {
+// Real armour, for the hero alone. `mark` says where: x y a place in the engravings, z how much of it is metal (half: mail).
+const PLATE = {
+    vs: 'attribute vec3 mark; varying vec3 vMark; varying vec3 vBind;\n',
+    fs: 'varying vec3 vMark; varying vec3 vBind; uniform sampler2D uCut; uniform vec3 uTrim; uniform vec3 uVein;\n',
+    // bronze laid into the plate, a dark line round it, and rings where there is mail
+    paint: `#include <color_fragment>
+      float plate=smoothstep(.62,.9,vMark.z), mail=smoothstep(.3,.45,vMark.z)*(1.-plate); vec3 cut=texture2D(uCut,vMark.xy).rgb;
+      diffuseColor.rgb*=1.-.8*cut.g; diffuseColor.rgb=mix(diffuseColor.rgb,uTrim,smoothstep(.3,.7,cut.r));
+      { vec2 q=vec2(vBind.x+vBind.z,vBind.y)*150.; float f=smoothstep(1.4,.35,max(fwidth(q.x),fwidth(q.y)));
+        diffuseColor.rgb*=mix(1.,.55+.9*smoothstep(-.2,.7,sin(q.x+3.14159*step(0.,sin(q.y*.5)))*sin(q.y)),mail*f); }`,
+    // a painted sky for it to mirror: bright above, a hard dark horizon, warm ground
+    shine: `{ vec3 w=normalize((vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz); float h=w.y+.1*w.x;
+        vec3 env=mix(vec3(.62,.5,.4),vec3(.3,.29,.34),smoothstep(-.7,-.05,h)); env=mix(env,vec3(1.5,1.46,1.42),smoothstep(.12,.5,h));
+        float on=plate*.8+mail*.35; outgoingLight=mix(outgoingLight,outgoingLight*(.35+env),on);
+        outgoingLight+=vec3(1.,.95,.86)*pow(max(0.,dot(w,normalize(vec3(-.45,.8,.4)))),26.)*.34*on*(.35+diffuseColor.r); outgoingLight+=uVein*cut.b; }`,
+  };
+// Toon with a rim light and a hit-flash uniform, for anything that fights. armour: { cut, trim, vein } turns on the plate above.
+export function charMat(rim = 0xffffff, strength = 0.5, armour = null) {
   const m = toon();
   m.side = T.DoubleSide;
   const u = (m.userData.u = {
@@ -202,18 +218,23 @@ export function charMat(rim = 0xffffff, strength = 0.5) {
     uFlashC: { value: new T.Color(0xffffff) },
     uRim: { value: new T.Color(rim).multiplyScalar(strength) },
   });
+  if (armour) Object.assign(u, { uCut: { value: armour.cut }, uTrim: { value: new T.Color(armour.trim) }, uVein: { value: new T.Color(armour.vein) } });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
+    if (armour) {
+      s.vertexShader = PLATE.vs + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMark=mark; vBind=position;');
+      s.fragmentShader = PLATE.fs + s.fragmentShader.replace('#include <color_fragment>', PLATE.paint);
+    }
     s.fragmentShader =
       'uniform float uFlash; uniform vec3 uFlashC; uniform vec3 uRim;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `${GLEAM}
+        `${armour ? PLATE.shine : GLEAM}
        float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6); outgoingLight+=uRim*smoothstep(.25,.6,rm);
        outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => 'char';
+  m.customProgramCacheKey = () => (armour ? 'plate' : 'char');
   return m;
 }
 export const glowMat = (k = GLOW) => {
@@ -221,12 +242,16 @@ export const glowMat = (k = GLOW) => {
   m.color.setScalar(k);
   return m;
 };
-export function outlineMat(color, w = 0.025) {
+// thin: only where the shape turns away from you, so that nothing shows through its gaps (skinned shapes only)
+export function outlineMat(color, w = 0.025, thin = false) {
   const m = new T.MeshBasicMaterial({ color, side: T.BackSide });
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position+normalize(normal)*${w.toFixed(4)};`);
+    if (!thin) return;
+    s.vertexShader = 'varying float vTurn;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvTurn=dot(normalize(transformedNormal),normalize(mvPosition.xyz));');
+    s.fragmentShader = 'varying float vTurn;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(vTurn>.62) discard;');
   };
-  m.customProgramCacheKey = () => 'ol' + w;
+  m.customProgramCacheKey = () => 'ol' + w + thin;
   return m;
 }
 // Three.js draws every shadow with one material and looks its program up again whenever a plain mesh follows an instanced
