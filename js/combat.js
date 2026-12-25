@@ -13,6 +13,7 @@ export const Combat = (Base) =>
     /* ---------- damage ---------- */
     hit(e, mult, o = {}) {
       if (e.dead || e.immune || e.born > 0.2) return;
+      if (e.ward && !(mult = e.ward(mult, o))) return; // a guard or a parry has its say first
       const s = this.st,
         p = this.p;
       let crit = o.crit || (!o.dot && Math.random() < s.crit),

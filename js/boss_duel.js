@@ -2,8 +2,8 @@
 // the sword leads, arms and legs find their own bend, and the feet stay where they were put down until they have to step.
 import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, box, charMat, glowMat } from './gfx.js';
 import { unpack } from './mesh.js';
-import { DANGER, Trail } from './fx.js';
-import { ECLIPSE, POOL } from './fxkit.js';
+import { Trail } from './fx.js';
+import { BRILLIANT, ECLIPSE } from './fxkit.js';
 import { sfx, setMood } from './audio.js';
 import { Cape, CLIPS } from './hero.js';
 import { BONES, FRAMES, SIZE } from './duelrig.js';
@@ -13,6 +13,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   PI = Math.PI,
   U = 1.62, // how much bigger than you. Poses are written in the gladiator's own measure
   HOT = 0xffa348,
+  COLD = 0x0f9fb4, // the one colour here that means: do nothing
   PALE = 0xfff0c8,
   smooth = (k) => k * k * (3 - 2 * k),
   ease = (a, b, v) => smooth(clamp((v - a) / (b - a), 0, 1));
@@ -33,9 +34,43 @@ const POSES = {
   // the blade laid across the body, one hand under it
   guard: { a: 1.22, p: 0.3, r: 1.2, px: -0.4, py: 0.4, pz: 0.36, lb: 1.02, tw: -0.12, cr: 0.17, ln: 0.12, st: 0.26, nod: 0.1 },
   // perfectly still, sword trailing, a hand held out. Do not hit this
-  wait: { a: -2.75, p: -0.22, r: 1.4, px: -0.44, py: 0.02, pz: -0.05, lh: 0, tw: -0.5, cr: 0.24, ln: 0.2, st: 0.34, fx: 0.02, fy: 0.44, fz: 0.62, nod: -0.05 },
+  wait: {
+    a: -2.75,
+    p: -0.22,
+    r: 1.4,
+    px: -0.44,
+    py: 0.02,
+    pz: -0.05,
+    lh: 0,
+    tw: -0.5,
+    cr: 0.24,
+    ln: 0.2,
+    st: 0.34,
+    fx: 0.02,
+    fy: 0.44,
+    fz: 0.62,
+    nod: -0.05,
+  },
   spent: { a: 0.05, p: -1.2, r: 0, px: -0.02, py: 0.34, pz: 0.5, tw: 0, ln: 0.5, cr: 0.2, st: 0.16, nod: 0.4 },
-  reel: { a: -2.0, p: 0.7, r: 0.6, px: -0.55, py: 0.35, pz: 0.05, lh: 0, tw: -0.4, ln: -0.36, cr: 0.12, st: 0.24, ld: -1, fx: 0.62, fy: 0.42, fz: 0.2, nod: -0.35, hz: -0.1 },
+  reel: {
+    a: -2.0,
+    p: 0.7,
+    r: 0.6,
+    px: -0.55,
+    py: 0.35,
+    pz: 0.05,
+    lh: 0,
+    tw: -0.4,
+    ln: -0.36,
+    cr: 0.12,
+    st: 0.24,
+    ld: -1,
+    fx: 0.62,
+    fy: 0.42,
+    fz: 0.2,
+    nod: -0.35,
+    hz: -0.1,
+  },
   kneel: { a: 0, p: -1.52, r: 0, px: 0, py: 0.4, pz: 0.44, tw: 0, ln: 0.2, kn: 1, nod: 0.5, lb: -0.26 },
   clutch: { a: 0.35, p: -1.25, r: 0, px: -0.3, py: 0.3, pz: 0.46, tw: 0.2, ln: 0.5, kn: 1, nod: 0.45, lh: 0, fx: 0.08, fy: 0.36, fz: 0.2 },
   salute: { a: 0, p: 1.5, r: 0, px: -0.02, py: 0.32, pz: 0.36, tw: 0, ln: -0.06, cr: -0.02, st: 0.08, nod: 0.04 },
@@ -151,12 +186,12 @@ function gild(mat) {
         'outgoingLight=mix(outgoingLight,uFlashC,uFlash);',
         `if(uCrack>0.){ vec3 q=vB*vec3(1.25,1.,1.25);
            float w1=tw(q.y*1.3+q.z*.8), a=tw(q.x+.95*w1+.3*tw(q.y*4.1+q.x*2.3)), b=tw(q.y*.9+1.1*tw(q.x*1.4-q.z*.9)+.28*tw(q.x*4.7+q.y*2.1)), n=min(a,b);
-           float arm=smoothstep(-.42,-1.05,vB.x)*.62, k=arm+tw(q.x*.61+q.y*.43+.3)*.55+tw(q.y*.9-q.z*.7)*.45, dk=smoothstep(.0,.045,uDark*1.12-(1.-k));
+           float arm=smoothstep(-.42,-1.05,vB.x)*.62, k=arm+tw(q.x*.61+q.y*.43+.3)*.55+tw(q.y*.9-q.z*.7)*.45, keep=1.-smoothstep(.3,.45,vColor.r-vColor.b), dk=smoothstep(.0,.045,uDark*1.12-(1.-k))*keep;
            float l=dot(outgoingLight,vec3(.33)); vec3 ink=mix(vec3(.03,.014,.1),vec3(.34,.25,.78),smoothstep(.05,1.05,l));
            float w=.012+.03*uCrack, rv=smoothstep(0.,.3,uCrack*1.2-tw(q.x*.4+q.y*.33)*1.4);
            outgoingLight=mix(outgoingLight,vec3(.16,.06,.42),(1.-smoothstep(w*.5,w,n))*rv);
            outgoingLight+=vec3(.42,.16,.95)*(1.-smoothstep(w*.12,w*.4,n))*rv*1.6;
-           float ed=smoothstep(.0,.03,uDark*1.12-(1.-k)+.03)*(1.-dk);
+           float ed=smoothstep(.0,.03,uDark*1.12-(1.-k)+.03)*(1.-dk)*keep;
            outgoingLight=mix(outgoingLight,ink,dk); outgoingLight=mix(outgoingLight,vec3(1.25,.75,1.9),ed*step(uDark,.985)); }
          outgoingLight=mix(outgoingLight,uFlashC,uFlash);`,
       );
@@ -168,13 +203,13 @@ function gild(mat) {
 // the blade: a long leaf of light, white down the middle and red hot at the edge
 const LONG = 3.3;
 function bladeGeo() {
-  const rows = [[0.1, 0.1], [0.22, 0.2], [0.42, 0.235], [0.6, 0.2], [1.4, 0.215], [2.2, 0.25], [2.65, 0.25], [2.95, 0.19], [3.17, 0.1], [LONG, 0.004]], // prettier-ignore
+  const rows = [[0.1, 0.12], [0.22, 0.24], [0.42, 0.29], [0.6, 0.235], [1.4, 0.25], [2.2, 0.3], [2.65, 0.3], [2.95, 0.225], [3.17, 0.12], [LONG, 0.004]], // prettier-ignore
     P = [],
     C = [],
     N = [],
-    edge = [0.62, 0.1, 0.02],
-    body = [0.86, 0.42, 0.1],
-    core = [0.98, 0.86, 0.58];
+    edge = [0.72, 0.07, 0.015],
+    body = [0.95, 0.3, 0.04],
+    core = [0.98, 0.84, 0.5];
   const v = (x, y, z, c) => {
       P.push(x, y, z);
       N.push(0, 0, Math.sign(z) || 1);
@@ -194,9 +229,9 @@ function bladeGeo() {
   for (let i = 0; i < rows.length - 1; i++)
     for (const s of [1, -1])
       for (const m of [1, -1]) {
-        quad(m, 0, edge, m * 0.72, 0.026, body, i, s);
-        quad(m * 0.72, 0.026, body, m * 0.3, 0.05, core, i, s);
-        quad(m * 0.3, 0.05, core, 0, 0.055, core, i, s);
+        quad(m, 0, edge, m * 0.7, 0.026, body, i, s);
+        quad(m * 0.7, 0.026, body, m * 0.38, 0.05, core, i, s);
+        quad(m * 0.38, 0.05, core, 0, 0.055, core, i, s);
       }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
@@ -209,7 +244,7 @@ let BLADE;
 const NOWHERE = { add() {} };
 
 /* ---------- the body ---------- */
-function model({ M, body, add, lit }) {
+function model({ M, body, add }) {
   const u = gild(M.mat),
     geo = unpack(mesh.main),
     probe = add(geo),
@@ -218,8 +253,10 @@ function model({ M, body, add, lit }) {
   M.mat.userData.u.uRim.value.set(0xffc27a).multiplyScalar(0.5);
   // things without bones have materials of their own, so nothing switches between two shaders in one frame
   const plain = charMat(0xffc27a, 0.4),
-    lamp = glowMat();
-  Object.assign(plain.userData.u, { uFlash: M.mat.userData.u.uFlash, uFlashC: M.mat.userData.u.uFlashC });
+    flesh = charMat(0xb9a2ff, 0.5), // the face stays a face, whatever the plate does
+    lamp = glowMat(),
+    fire = glowMat(1.55);
+  for (const m of [plain, flesh]) Object.assign(m.userData.u, { uFlash: M.mat.userData.u.uFlash, uFlashC: M.mat.userData.u.uFlashC });
   const J = {},
     list = FRAMES.map((f, i) => {
       const b = new T.Bone();
@@ -260,17 +297,17 @@ function model({ M, body, add, lit }) {
   line.setIndex(new T.BufferAttribute(geo.index.array.subarray(0, mesh.main.line), 1)); // gold inlay has no outline of its own
   line.userData.keep = 1;
   const main = skin(geo, M.mat),
-    face = skin(unpack(mesh.face), M.mat),
+    face = skin(unpack(mesh.face), flesh),
     burn = skin(unpack(mesh.glow), lamp);
   skin(line, ink);
   main.castShadow = true;
   face.visible = false;
   // the sword travels: in the hand, through the air, or standing in the floor
   const sword = new T.Group(),
-    blade = lit((BLADE ??= bladeGeo()), sword),
+    blade = new T.Mesh((BLADE ??= bladeGeo()), fire),
     hilt = new T.Mesh(unpack(mesh.hilt), plain);
   hilt.castShadow = blade.castShadow = true;
-  sword.add(hilt);
+  sword.add(blade, hilt);
   torso.add(sword);
   // cloth: the gladiator's own cape, cut larger
   const cape = new Cape(NOWHERE, plain),
@@ -309,7 +346,22 @@ function model({ M, body, add, lit }) {
   const P = { ...POSES.rest },
     from = { ...P },
     s0 = (x = 0) => ({ x, v: 0 }),
-    s = { yaw: s0(), lean: s0(), roll: s0(), hip: s0(SIZE.hip), hx: s0(), hz: s0(), head: s0(), nod: s0(), push: s0(), side: s0(), front: s0(), front2: s0(), back: s0(), drag: s0() },
+    s = {
+      yaw: s0(),
+      lean: s0(),
+      roll: s0(),
+      hip: s0(SIZE.hip),
+      hx: s0(),
+      hz: s0(),
+      head: s0(),
+      nod: s0(),
+      push: s0(),
+      side: s0(),
+      front: s0(),
+      front2: s0(),
+      back: s0(),
+      drag: s0(),
+    },
     feet = [1, -1].map((sd) => ({ sd, x: 0, z: 0, y: 0, x0: 0, z0: 0, t: 1, dur: 0.2, pitch: 0 }));
   let want = POSES.rest,
     clip = null,
@@ -324,9 +376,28 @@ function model({ M, body, add, lit }) {
     vz = 0,
     set = false,
     dark = -1,
+    cold = 0,
     act = 0,
     off = null;
-  Object.assign(M, { h: 3.4, look: 0, crack: 0, dark: 0, spin: 0, lift: 0, slide: 0, helmOff: 0, swing: 0, shiver: 0, blaze: 1, sword, cape, trail, tip: V(), hilt: V(), hand: V() });
+  Object.assign(M, {
+    h: 3.4,
+    look: 0,
+    crack: 0,
+    dark: 0,
+    spin: 0,
+    lift: 0,
+    slide: 0,
+    helmOff: 0,
+    swing: 0,
+    shiver: 0,
+    blaze: 1,
+    sword,
+    cape,
+    trail,
+    tip: V(),
+    hilt: V(),
+    hand: V(),
+  });
   // settle into a stance. k is how fast
   M.pose = (name, flip, snap) => {
     want = POSES[name] ?? POSES.rest;
@@ -341,6 +412,11 @@ function model({ M, body, add, lit }) {
     land = t;
     Object.assign(from, P);
     from.a = clip[0].a + angDiff(clip[0].a, from.a);
+  };
+  // straight down from wherever the sword is
+  M.fall = (name, t) => {
+    M.strike(name, t);
+    clip = [{ ...P }, clip[1], clip[2]];
   };
   M.jab = (v) => {
     s.push.v -= 5 * v;
@@ -431,7 +507,7 @@ function model({ M, body, add, lit }) {
       } else if (ct < land) {
         a = A;
         b = B;
-        k = (clamp((ct - go) / 0.11, 0, 1) ** 1.7);
+        k = clamp((ct - go) / 0.11, 0, 1) ** 1.7;
       } else {
         a = B;
         b = C;
@@ -617,6 +693,11 @@ function model({ M, body, add, lit }) {
       helm.position.set(off.p.x + Math.min(q, 1.15) * 0.75, Math.max(0.2, y), off.p.z + Math.min(q, 1.15) * 0.55);
       helm.quaternion.copy(off.q).multiply(q1.setFromAxisAngle(W.set(0.6, 0.2, -0.77), Math.min(q, 0.95) * 2.6));
     }
+    cold = damp(cold, M.still || 0, 10, dt);
+    u.uRim.value
+      .set(0xffc27a)
+      .lerp(D3.set(0x22d0e8), cold)
+      .multiplyScalar(0.5 + cold * 1.6);
     face.visible = M.helmOff > 0;
     u.uCrack.value = damp(u.uCrack.value, M.crack, 3, dt);
     u.uDark.value = M.dark;
@@ -644,7 +725,9 @@ function model({ M, body, add, lit }) {
     }
     trail.m.material.dispose();
     plain.dispose();
+    flesh.dispose();
     lamp.dispose();
+    fire.dispose();
     sword.removeFromParent();
     sk.dispose();
   };
@@ -665,7 +748,7 @@ function model({ M, body, add, lit }) {
           m.applyBoneTransform(i, v.fromBufferAttribute(A, i));
           A.setXYZ(i, v.x, v.y, v.z);
           const l = (C.getX(i) + C.getY(i) + C.getZ(i)) / 3;
-          if (m === main) C.setXYZ(i, 0.03 + l * 0.3, 0.015 + l * 0.22, 0.1 + l * 0.72);
+          if (m === main && C.getX(i) - C.getZ(i) < 0.35) C.setXYZ(i, 0.03 + l * 0.3, 0.015 + l * 0.22, 0.1 + l * 0.72);
         }
         const o = g.toNonIndexed();
         o.computeVertexNormals();
@@ -678,5 +761,1216 @@ function model({ M, body, add, lit }) {
 const D3v = V(),
   W2 = V();
 
-export const duel = { name: 'Sorrel, the First to Kneel', title: 'the First to Kneel', model };
-void [TAU, rand, pick, box, DANGER, ECLIPSE, POOL, sfx, setMood, CLIPS, HOT, PALE];
+/* ---------- the fight ---------- */
+// how your gladiator stands when the blades are locked
+const mine = {
+  t: 0.2,
+  a: -0.32,
+  p: 0.98,
+  r: 0.5,
+  tw: -0.05,
+  ln: 0.36,
+  cr: 0.2,
+  rc: 0.5,
+  lh: 1,
+  rs: 1,
+  px: -0.02,
+  py: 0.34,
+  pz: 0.4,
+  hx: 0,
+  hz: 0.13,
+  sd: 0,
+};
+const BOX = box(1, 1, 1).translate(0, 0.5, 0.5);
+BOX.userData.keep = 1;
+
+const inCone = (o, r, half) => (x, z) =>
+    Math.hypot(x - o.x, z - o.z) < r + 0.15 && Math.abs(angDiff(o.f, Math.atan2(x - o.x, z - o.z))) < half + 0.04,
+  inLine = (x0, z0, f, len, w) => (x, z) => {
+    const X = x - x0,
+      Z = z - z0,
+      l = X * Math.sin(f) + Z * Math.cos(f);
+    return l > -0.3 && l < len + 0.15 && Math.abs(X * Math.cos(f) - Z * Math.sin(f)) < w / 2 + 0.15;
+  },
+  inRound = (X, Z, r) => (x, z) => Math.hypot(x - X, z - Z) < r + 0.15;
+const toYou = (g, x, z) => Math.atan2(g.p.x - x, g.p.z - z);
+// keep a spot on the floor
+function onFloor(g, x, z, pad = 1.3) {
+  const L = g.world.lock || g.boss.B,
+    dx = x - L.x,
+    dz = z - L.z,
+    d = Math.hypot(dx, dz),
+    k = d > L.r - pad ? (L.r - pad) / d : 1;
+  return { x: L.x + dx * k, z: L.z + dz * k };
+}
+// a wall of light standing on a line, gone in a blink
+function flare(g, x, z, f, len, w, h = 2.6, dur = 0.34) {
+  const m = new T.Mesh(BOX, new T.MeshBasicMaterial({ color: new T.Color(0xffc478).multiplyScalar(1.7) }));
+  m.position.set(x, 0, z);
+  m.rotation.y = f;
+  for (let i = 0; i < len; i += 1.6) {
+    const X = x + Math.sin(f) * (i + 0.6),
+      Z = z + Math.cos(f) * (i + 0.6);
+    g.fx.sparks(X, 0.6, Z, 3, [HOT, 0xffffff], 11);
+    g.fx.shards(X, 0.3, Z, 1, [0xffffff, 0xffd98a], 4);
+  }
+  return g.fx.add(m, dur, (t) => m.scale.set(w * 0.55 * (1 - t) ** 1.5 + 0.02, h * (0.35 + 0.65 * Math.min(1, t * 6)) * (1 - t * t), len));
+}
+function glide(g, e, live, x, z, dur, then) {
+  const x0 = e.x,
+    z0 = e.z;
+  let k = 0;
+  g.tasks.push((s) => {
+    if (!live()) return false;
+    k = Math.min(1, k + s / dur);
+    const u = 1 - (1 - k) ** 2;
+    e.x = lerp(x0, x, u);
+    e.z = lerp(z0, z, u);
+    if (k < 1) return true;
+    then?.();
+    return false;
+  });
+}
+// stop whatever was going on, and take all of it off the ground
+function drop(g, e) {
+  g.bossDrop(e);
+  e.era = (e.era || 0) + 1;
+  e.ward = null;
+  e.aim = undefined;
+  const M = e.m;
+  M.take();
+  M.spin = M.lift = M.slide = M.shiver = M.still = 0;
+  unlock(g, e);
+}
+function unlock(g, e) {
+  e.lock = null;
+  if (g.p.act?.id === 'lock') {
+    g.p.act = null;
+    g.hero.stop();
+  }
+}
+
+/* The tools of a blow. c is what every boss move gets (see bossTurn); `hits` lands them one after another.
+   Each: { b: which blow, at: when it lands, w: how long the ground warns, cone|line: its shape, near, far: how much floor it may cover first } */
+function hits(g, e, c, list) {
+  const M = e.m,
+    p = g.p,
+    o = { x: e.x, z: e.z };
+  let was = -1;
+  e.fix = true;
+  for (const h of list) {
+    const w = h.w ?? 0.95,
+      t0 = Math.max(0, h.at - w),
+      t1 = Math.max(t0, was + 0.12),
+      s = {};
+    was = h.at;
+    c.at(t0, () => {
+      const f = (s.f = toYou(g, o.x, o.z) + (h.off || 0)),
+        d = Math.hypot(p.x - o.x, p.z - o.z),
+        step = clamp(d - (h.want ?? 2.5), h.near ?? 0.3, h.far ?? 2),
+        q = onFloor(g, o.x + Math.sin(f) * step, o.z + Math.cos(f) * step);
+      Object.assign(s, q);
+      o.x = q.x;
+      o.z = q.z;
+      const dur = h.at - t0;
+      if (h.line) for (const a of h.fan ?? [0]) c.mark('line', q.x, q.z, { len: h.line, w: h.wide, yaw: f + a, dur });
+      else c.mark('cone', q.x, q.z, { r: h.cone, half: h.half ?? 1.1, yaw: f, dur });
+      sfx('warn', dur * c.q);
+    });
+    c.at(t1, () => {
+      e.aim = s.f;
+      M.strike(h.b, (h.at - t1) * c.q);
+    });
+    // the glint always comes the same moment before the blow, however long the sword hangs there
+    c.at(h.at - 0.32, () => glint(g, M));
+    c.at(Math.max(t1, h.at - 0.24), () => glide(g, e, c.live, s.x, s.z, 0.24 * c.q));
+    c.at(h.at, () => {
+      const f = s.f,
+        fx = g.fx,
+        S = Math.sin(f),
+        C = Math.cos(f),
+        kind = h.b;
+      if (h.line) {
+        fx.crack(s.x + S * h.line * 0.55, s.z + C * h.line * 0.55, kind === 'over' ? 2.5 : 1.2, 1.6, 0, HOT);
+        fx.dust(s.x + S * 3, s.z + C * 3, 8, 1.6, 0xfff0d8);
+        fx.sparks(s.x + S * 3.2, kind === 'over' ? 0.3 : 1.7, s.z + C * 3.2, 12, [HOT, 0xffffff], 15, S * 0.6, C * 0.6);
+        if (kind === 'thrust') flare(g, s.x + S * 1.6, s.z + C * 1.6, f, h.line - 1.6, 0.5, 0.5, 0.2).mesh.position.y = 1.4;
+      } else
+        fx.slash(s.x, kind === 'rise' ? 1.6 : 1.25, s.z, f, h.cone, 2.6, kind === 'left' ? 1 : -1, {
+          c: 0xff7a30,
+          c2: PALE,
+          dur: 0.26,
+          tilt: kind === 'rise' ? 0.5 : kind === 'left' ? 0.1 : -0.1,
+        });
+      sfx(kind === 'over' ? 'heavy' : 'swing', kind === 'left' ? 1 : 0);
+      if (kind === 'over') sfx('boom');
+      g.shake(kind === 'over' ? 0.5 : 0.22);
+      const under = h.line ? inLine(s.x, s.z, f, h.line, h.wide) : inCone(s, h.cone, h.half ?? 1.1);
+      if (h.meet?.(under, s)) return;
+      g.blow(e, under, c.dm * (h.k ?? 0.85));
+      if (h.after) ember(g, e, s.x + S * 0.6, s.z + C * 0.6, f, h.line - 0.6, h.wide + 0.5);
+    });
+  }
+  return o;
+}
+const glint = (g, M) => {
+  M.toWorld(M.tip, LONG * 0.8);
+  g.fx.flash(BRILLIANT, M.tip.x, M.tip.y, M.tip.z, 0.4, 1.5, 1.5, 0.24, 0x7a2400, 0xffe2a0);
+};
+// a line of light left on the floor, that goes off a beat later
+function ember(g, e, x, z, f, len, w, t = 0.92) {
+  const era = e.era,
+    k = t / e.sp,
+    m = new T.Mesh(BOX, new T.MeshBasicMaterial({ color: new T.Color(0xffdc9a).multiplyScalar(1.5) }));
+  m.position.set(x, 0.05, z);
+  m.rotation.y = f;
+  e.marks.push(
+    g.fx.decal('line', x, z, { len, w, yaw: f, dur: k }),
+    g.fx.add(m, k, (u) => m.scale.set(0.1 + 0.05 * Math.sin(u * 40) + u * 0.12, 0.05, len)),
+  );
+  g.after(k, () => {
+    if (g.boss !== e || e.dead || e.era !== era) return;
+    flare(g, x, z, f, len, w);
+    sfx('boom');
+    g.shake(0.25);
+    g.blow(e, inLine(x, z, f, len, w), e.dmg * 0.8);
+  });
+}
+// the sword in the air, or standing where it fell
+const fly = (s, x, y, z, yaw) => {
+  s.position.set(x, y, z);
+  s.rotation.set(PI / 2, yaw, 0, 'YXZ');
+};
+const plant = (s, x, z, f) => {
+  s.position.set(x, LONG * 0.74, z);
+  s.rotation.set(PI - 0.3, f, 0, 'YXZ');
+};
+
+const MOVES = {
+  // the classics. Each string has one blow that comes late
+  tide(g, e, c) {
+    hits(g, e, c, [
+      { b: 'right', at: 0.98, cone: 4.7, far: 5 },
+      { b: 'left', at: 1.6, w: 0.85, cone: 4.7 },
+      { b: 'thrust', at: 2.35, w: 0.9, line: 7.5, wide: 1.7, k: 1, near: 0.4 },
+      ...(c.two ? [{ b: 'over', at: 3.45, w: 1.1, line: 6, wide: 2.5, k: 1.2, after: 1 }] : []),
+    ]);
+    c.end(c.two ? 3.7 : 2.6, 1.25);
+  },
+  bell(g, e, c) {
+    hits(g, e, c, [
+      { b: 'left', at: 0.98, cone: 4.7, far: 5 },
+      { b: 'over', at: 2.25, w: 1.25, line: 6, wide: 2.5, k: 1.2, after: c.two },
+      { b: 'rise', at: 3.0, w: 0.85, cone: 4.9, half: 0.8, near: 0.6 },
+    ]);
+    c.end(3.25, 1.3);
+  },
+  four(g, e, c) {
+    hits(g, e, c, [
+      { b: 'right', at: 0.95, cone: 4.7, far: 5 },
+      { b: 'left', at: 1.48, w: 0.85, cone: 4.7 },
+      { b: 'right', at: 2.01, w: 0.85, cone: 4.7 },
+      { b: 'over', at: 3.3, w: 1.2, line: 6, wide: 2.5, k: 1.3, after: c.two },
+    ]);
+    c.end(3.55, 1.35);
+  },
+  // behind the blade. Heavy blows wear it down; behind the back there is no guard at all
+  guard(g, e, c) {
+    const M = e.m,
+      p = g.p;
+    let left = 6.5;
+    e.fix = true;
+    e.slow = 2.1;
+    M.pose('guard');
+    sfx('equip');
+    g.tip('duelguard', 'Heavy blows break a guard. So does walking round it');
+    e.ward = (mult, o) => {
+      if (o.dot) return mult;
+      const a = Math.atan2(p.x - e.x, p.z - e.z);
+      if (o.src !== 'night' && Math.abs(angDiff(e.face, a)) > 1.15) return mult * 1.25;
+      left -= o.src === 'night' ? 9 : mult;
+      M.jab(Math.min(1.4, mult * 0.7));
+      const x = e.x + Math.sin(a) * 1.1,
+        z = e.z + Math.cos(a) * 1.1;
+      g.fx.star(x, 2.1, z, 1.6, PALE);
+      g.fx.sparks(x, 2, z, 9, [HOT, 0xffffff], 14, -Math.sin(a) * 0.3, -Math.cos(a) * 0.3);
+      sfx('chain');
+      if (left <= 0) {
+        g.num(e, 'Guard broken', 'crit');
+        stagger(g, e, 2.7);
+        return mult;
+      }
+      return mult * 0.15;
+    };
+    const hold = c.two ? 2.2 : 2.7;
+    let t = 0;
+    g.tasks.push((s) => {
+      if (!c.live() || t > hold) return false;
+      t += s;
+      const a = toYou(g, e.x, e.z);
+      e.aim = a;
+      if (Math.hypot(p.x - e.x, p.z - e.z) > 3) {
+        e.x += Math.sin(a) * 2.2 * s;
+        e.z += Math.cos(a) * 2.2 * s;
+      }
+      return true;
+    });
+    // and then, from behind it
+    c.at(hold, () => {
+      e.slow = 0;
+      hits(g, e, c, [{ b: 'thrust', at: 1, w: 1, line: 8.5, wide: 1.8, k: 1.1, near: 0.6, far: 3 }]);
+      c.at(0.75, () => (e.ward = null));
+    });
+    c.end(hold + 1.2, 1.2);
+  },
+  // Nothing moves. Neither should you
+  wait(g, e, c) {
+    const M = e.m,
+      t = 0.65,
+      hold = c.two ? 1.5 : 1.8;
+    e.fix = true;
+    e.slow = 3;
+    M.pose('wait');
+    sfx('equip');
+    g.tip('duelwait', 'When Sorrel goes still, do not strike');
+    c.at(t, () => {
+      c.mark('circle', e.x, e.z, { r: 2.9, dur: hold, c: COLD, a: 1 });
+      g.fx.ring(e.x, e.z, 3.6, COLD, 0.5);
+      M.still = 1;
+      sfx('ready');
+      e.ward = (mult, o) => {
+        if (o.dot) return mult;
+        if (o.src === 'night') {
+          stagger(g, e, 2.4);
+          return mult;
+        }
+        riposte(g, e);
+        return 0;
+      };
+    });
+    let k = 0;
+    g.tasks.push((s) => {
+      if (!c.live() || (k += s) > t + hold) return false;
+      e.aim = toYou(g, e.x, e.z);
+      if (k > t && Math.random() < s * 26) {
+        const a = rand(TAU);
+        g.fx.mote(e.x + Math.sin(a) * 3, rand(0.3, 2.4), e.z + Math.cos(a) * 3, {
+          vx: -Math.sin(a) * 5,
+          vz: -Math.cos(a) * 5,
+          c: k % 0.2 < 0.1 ? 0xd8fbff : 0x2cc4d8,
+          s: 0.26,
+          l: 0.5,
+          drag: 1,
+        });
+      }
+      return true;
+    });
+    c.at(t + hold, () => {
+      e.ward = null;
+      M.still = 0;
+      e.slow = 0;
+      e.vuln = 2.2;
+      if (!e.praised) g.ui.say('Patience. Nobody has shown me that in years.');
+      e.praised = 1;
+      g.num(e, 'Open', 'crit');
+    });
+    c.end(t + hold, 2);
+  },
+  // through you, and the line stays behind
+  dash(g, e, c) {
+    const M = e.m,
+      p = g.p,
+      n = c.two ? 4 : 3,
+      w = 0.9,
+      beat = 1.14,
+      o = { x: e.x, z: e.z };
+    e.fix = true;
+    for (let k = 0; k < n; k++) {
+      const s = {};
+      c.at(k * beat, () => {
+        const f = toYou(g, o.x, o.z),
+          d = Math.hypot(p.x - o.x, p.z - o.z),
+          L = clamp(d + 3.6, 6, 12),
+          q = onFloor(g, o.x + Math.sin(f) * L, o.z + Math.cos(f) * L);
+        Object.assign(s, { f: Math.atan2(q.x - o.x, q.z - o.z), x: o.x, z: o.z, X: q.x, Z: q.z, len: Math.hypot(q.x - o.x, q.z - o.z) });
+        o.x = q.x;
+        o.z = q.z;
+        e.aim = s.f;
+        M.strike('dash', w * c.q);
+        c.mark('line', s.x, s.z, { len: s.len, w: 2, yaw: s.f, dur: w });
+        sfx('warn', w * c.q);
+      });
+      c.at(k * beat + w - 0.32, () => glint(g, M));
+      c.at(k * beat + w, () => {
+        M.slide = 1;
+        glide(g, e, c.live, s.X, s.Z, 0.13 * c.q, () => (M.slide = 0));
+        sfx('dodge');
+        sfx('heavy');
+        g.shake(0.3);
+        g.fx.dust(s.x, s.z, 7, 1.5, 0xfff0d8);
+        g.fx.sparks(s.x, 1.2, s.z, 10, [HOT, 0xffffff], 18, Math.sin(s.f), Math.cos(s.f), 1.5);
+        g.blow(e, inLine(s.x, s.z, s.f, s.len, 2), c.dm * 0.9);
+        ember(g, e, s.x, s.z, s.f, s.len, 2.4);
+      });
+    }
+    c.end((n - 1) * beat + w + 0.45, 1.3);
+  },
+  // the greatsword leaves the hand, and is asked to come back
+  toss(g, e, c) {
+    const M = e.m,
+      p = g.p,
+      n = c.two ? 2 : 1,
+      at = { x: 0, z: 0, f: 0 };
+    // carries the sword from one place to another; whoever is under it is cut
+    const send = (x0, z0, x1, z1, dur, then) => {
+      const f = Math.atan2(x1 - x0, z1 - z0);
+      let k = 0,
+        done = false;
+      sfx('whirl');
+      g.tasks.push((s) => {
+        if (!c.live()) return false;
+        k = Math.min(1, k + s / dur);
+        const x = lerp(x0, x1, k),
+          z = lerp(z0, z1, k);
+        fly(M.sword, x, 1.25, z, f + k * 19);
+        g.fx.mote(x, 1.2, z, { c: 0xffb050, s: 0.7, l: 0.3 });
+        if (!done && inRound(x, z, 1.35)(p.x, p.z)) {
+          if (p.act?.id === 'dodge' || p.inv <= 0) done = true;
+          if (g.hero.lift < 1) g.blow(e, inRound(x, z, 1.35), c.dm);
+        }
+        if (k < 1) return true;
+        then(f);
+        return false;
+      });
+    };
+    e.fix = true;
+    const w = 1.02;
+    c.at(0, () => {
+      const f = (at.f = toYou(g, e.x, e.z)),
+        d = Math.hypot(p.x - e.x, p.z - e.z),
+        q = onFloor(g, e.x + Math.sin(f) * (d + 5), e.z + Math.cos(f) * (d + 5), 1.6);
+      Object.assign(at, { x: q.x, z: q.z });
+      e.aim = f;
+      M.strike('toss', w * c.q);
+      c.mark('line', e.x, e.z, { len: Math.hypot(q.x - e.x, q.z - e.z) + 0.8, w: 2.5, yaw: Math.atan2(q.x - e.x, q.z - e.z), dur: w + 0.2 });
+      sfx('warn', w * c.q);
+    });
+    c.at(w - 0.32, () => glint(g, M));
+    c.at(w, () => {
+      M.letGo();
+      sfx('heavy');
+      send(e.x, e.z, at.x, at.z, 0.34 * c.q, (f) => {
+        plant(M.sword, at.x, at.z, f);
+        g.fx.crack(at.x, at.z, 2, 2.4, 0, HOT);
+        g.fx.dust(at.x, at.z, 9, 1.8, 0xfff0d8);
+        g.shake(0.35);
+        sfx('land');
+      });
+    });
+    c.at(w + 0.4, () => M.pose('bare'));
+    for (let k = 0; k < n; k++) {
+      const t = w + 1.5 + k * 2.3;
+      // walk round until you stand between the hand and the sword
+      c.at(t - 0.75, () => {
+        const a = Math.atan2(p.x - at.x, p.z - at.z),
+          q = onFloor(g, p.x + Math.sin(a) * 3.6, p.z + Math.cos(a) * 3.6),
+          dx = q.x - e.x,
+          dz = q.z - e.z,
+          l = Math.min(1, 4.5 / (Math.hypot(dx, dz) || 1));
+        glide(g, e, c.live, e.x + dx * l, e.z + dz * l, 0.7 * c.q);
+        e.aim = Math.atan2(at.x - e.x, at.z - e.z);
+      });
+      c.at(t, () => {
+        M.pose('call');
+        const f = Math.atan2(e.x - at.x, e.z - at.z);
+        e.aim = f + PI;
+        c.mark('line', at.x, at.z, { len: Math.hypot(e.x - at.x, e.z - at.z), w: 2.5, yaw: f, dur: 1.15 });
+        sfx('warn', c.q);
+      });
+      c.at(t + 0.7, () => g.fx.star(at.x, 2.5, at.z, 3, 0xffe6a8));
+      c.at(t + 0.95, () =>
+        send(at.x, at.z, e.x, e.z, 0.32 * c.q, () => {
+          M.take();
+          M.pose('reel', 0, 16);
+          sfx('chain');
+          g.fx.star(e.x, 2, e.z, 2.4, PALE);
+          if (k === n - 1) return;
+          // and straight out again
+          const f = toYou(g, e.x, e.z),
+            q = onFloor(g, e.x + Math.sin(f) * 14, e.z + Math.cos(f) * 14, 1.6);
+          Object.assign(at, { x: q.x, z: q.z, f });
+          e.aim = f;
+          M.strike('toss', 0.9 * c.q);
+          c.mark('line', e.x, e.z, { len: Math.hypot(q.x - e.x, q.z - e.z) + 0.8, w: 2.5, yaw: Math.atan2(q.x - e.x, q.z - e.z), dur: 1.1 });
+          sfx('warn', 0.9 * c.q);
+          c.at(0.9, () => {
+            M.letGo();
+            send(e.x, e.z, at.x, at.z, 0.34 * c.q, (a) => {
+              plant(M.sword, at.x, at.z, a);
+              g.fx.crack(at.x, at.z, 2, 2.4, 0, HOT);
+              g.shake(0.3);
+              sfx('land');
+              M.pose('bare');
+            });
+          });
+        }),
+      );
+    }
+    c.end(w + 1.5 + (n - 1) * 2.3 + 1.4, 1.1);
+  },
+  // you will know this one
+  leap(g, e, c) {
+    const M = e.m,
+      p = g.p,
+      n = c.two ? 2 : 1,
+      beat = 1.75;
+    e.fix = true;
+    for (let k = 0; k < n; k++) {
+      const s = {},
+        t = k * beat,
+        r = 3.8;
+      c.at(t, () => {
+        Object.assign(s, onFloor(g, p.x + p.mx * 0.25, p.z + p.mz * 0.25));
+        s.x0 = e.x;
+        s.z0 = e.z;
+        e.aim = Math.atan2(s.x - e.x, s.z - e.z);
+        M.strike('leap', 9);
+        c.mark('circle', s.x, s.z, { r, dur: 1.3 });
+        sfx('warn', 1.3 * c.q);
+      });
+      c.at(t + 0.42, () => {
+        M.strike('air', 9);
+        sfx('leap');
+        g.fx.dust(e.x, e.z, 9, 1.8, 0xfff0d8);
+        dawn(g, e, s.x, s.z, 0.88 * c.q);
+        let u = 0;
+        g.tasks.push((dt) => {
+          if (!c.live()) return false;
+          u = Math.min(1, u + dt / (0.88 * c.q));
+          e.x = lerp(s.x0, s.x, smooth(u));
+          e.z = lerp(s.z0, s.z, smooth(u));
+          M.lift = u < 1 ? 4.6 * Math.sin(PI * u ** 0.9) : 0;
+          return u < 1;
+        });
+      });
+      c.at(t + 0.98, () => glint(g, M));
+      c.at(t + 1.17, () => M.fall('leap', 0.13 * c.q));
+      c.at(t + 1.3, () => {
+        M.lift = 0;
+        g.fx.ring(s.x, s.z, r + 1, HOT, 0.4, 0.12, 0.3);
+        g.fx.crack(s.x, s.z, r, 2.4, 0.6, HOT);
+        g.fx.dust(s.x, s.z, 12, r * 0.8, 0xfff0d8);
+        g.fx.shards(s.x, 0.3, s.z, 14, [0xffffff, 0xffd98a], 8);
+        g.post.wave(s.x, 0.5, s.z, 1.3, g.cam);
+        g.shake(0.75);
+        g.buzz(30);
+        sfx('land');
+        sfx('boom');
+        g.blow(e, inRound(s.x, s.z, r), c.dm * 1.2);
+      });
+    }
+    c.end((n - 1) * beat + 1.55, 1.25);
+  },
+  // one honest blow. Meet it, and it becomes a question of who wants it more
+  clash(g, e, c) {
+    const p = g.p,
+      i = g.in;
+    g.tip('duelclash', 'Swing into the great blow to lock blades');
+    hits(g, e, c, [
+      {
+        b: 'over',
+        at: 1.45,
+        w: 1.45,
+        line: 6.4,
+        wide: 3,
+        want: 2.7,
+        far: 5,
+        k: 1.5,
+        meet: (under) => {
+          if (!under(p.x, p.z) || p.dead || p.inv > 0 || !(i.attack || p.act?.id === 'attack') || (p.act && p.act.id !== 'attack')) return false;
+          bind(g, e);
+          return true;
+        },
+      },
+    ]);
+    c.end(1.75, 1.45);
+  },
+  // the ring gets smaller
+  close(g, e, c) {
+    const M = e.m;
+    e.fix = true;
+    c.home(0.7);
+    c.at(0.7, () => {
+      M.pose('drag');
+      sfx('whirl');
+      if (!e.drawn) g.ui.say('Closer. You were never shy.');
+      e.drawn = 1;
+      let k = 0;
+      g.tasks.push((s) => {
+        if (!c.live()) return false;
+        k = Math.min(1, k + s / (1.1 * c.q));
+        M.spin = smooth(k) * TAU;
+        const a = e.face + M.spin - 1.5;
+        g.fx.sparks(e.x + Math.sin(a) * 4, 0.15, e.z + Math.cos(a) * 4, 2, [HOT, 0xffffff], 8);
+        if (k < 1) return true;
+        M.spin = 0;
+        return false;
+      });
+    });
+    c.at(1.2, () => {
+      e.ringTo = 7.8;
+      e.ringT = 16;
+      g.fx.ring(e.B.x, e.B.z, 8, HOT, 0.7);
+      g.shake(0.4);
+      sfx('choir');
+    });
+    c.end(2.1);
+  },
+  // Earthsplitter, in light
+  split(g, e, c) {
+    const fan = [-0.46, 0, 0.46];
+    hits(g, e, c, [
+      {
+        b: 'over',
+        at: 1.15,
+        w: 1.15,
+        line: 11,
+        wide: 2,
+        fan,
+        want: 4,
+        near: 0,
+        far: 2.5,
+        meet: (_, s) => {
+          for (const a of fan) {
+            const f = s.f + a;
+            flare(g, s.x + Math.sin(f), s.z + Math.cos(f), f, 10, 1.7, 2.2, 0.42);
+            g.fx.crack(s.x + Math.sin(f) * 7, s.z + Math.cos(f) * 7, 1.8, 1.6, 0, HOT);
+          }
+          sfx('fissure');
+          g.shake(0.6);
+          g.blow(e, (x, z) => fan.some((a) => inLine(s.x, s.z, s.f + a, 11, 2)(x, z)), c.dm * 1.1);
+          return true;
+        },
+      },
+    ]);
+    c.end(1.4, 1.2);
+  },
+  // Umbral Storm, in light
+  storm(g, e, c) {
+    const M = e.m,
+      p = g.p,
+      r = 3.6,
+      t = 1.05,
+      hold = 2.7;
+    e.fix = true;
+    M.strike('spin', 99);
+    c.mark('circle', e.x, e.z, { r, dur: t });
+    sfx('warn', t * c.q);
+    c.at(t, () => {
+      c.mark('circle', e.x, e.z, { r, dur: hold, solid: 1, a: 0.62, track: (o) => o.position.set(e.x, 0.06, e.z) });
+      let l = hold * c.q,
+        tk = 0,
+        hum = 0;
+      g.tasks.push((s) => {
+        if (!c.live()) return false;
+        l -= s;
+        tk -= s;
+        hum -= s;
+        M.spin += s * 13;
+        const a = toYou(g, e.x, e.z);
+        if (Math.hypot(p.x - e.x, p.z - e.z) > 1.9) {
+          e.x += Math.sin(a) * 3.9 * e.sp * s;
+          e.z += Math.cos(a) * 3.9 * e.sp * s;
+        }
+        if (hum <= 0) {
+          hum = 0.24;
+          sfx('whirl');
+          g.fx.slash(e.x, 1.2, e.z, e.face + M.spin, r, 4.6, 1, { c: 0xff7a30, c2: PALE, dur: 0.24 });
+        }
+        if (tk <= 0 && g.blow(e, inRound(e.x, e.z, r - 0.15), c.dm * 0.55)) tk = 0.5;
+        if (l > 0) return true;
+        M.spin = 0;
+        return false;
+      });
+    });
+    c.end(t + hold + 0.05, 1.5);
+  },
+  // Nightfall, at noon
+  noon(g, e, c) {
+    const M = e.m,
+      p = g.p,
+      fall = (t, r, size, w, k) => {
+        c.at(t, () => {
+          const q = onFloor(g, p.x + p.mx * 0.3, p.z + p.mz * 0.3, 0.5);
+          c.mark('circle', q.x, q.z, { r, dur: w });
+          sfx('warn', w * c.q);
+          c.at(w - 0.4, () => skyfall(g, q.x, q.z, size, 0.4 * c.q));
+          c.at(w, () => {
+            g.fx.ring(q.x, q.z, r + 1, HOT, 0.45, 0.12, 0.3);
+            g.fx.crack(q.x, q.z, r, 2.4, 0.5, HOT);
+            g.fx.dust(q.x, q.z, 12, r * 0.8, 0xfff0d8);
+            g.fx.sparks(q.x, 0.8, q.z, 18, [HOT, 0xffffff], 18);
+            g.post.wave(q.x, 0.4, q.z, 1.4, g.cam);
+            g.shake(0.8);
+            sfx('big');
+            g.blow(e, inRound(q.x, q.z, r), c.dm * k);
+          });
+        });
+      };
+    e.fix = true;
+    M.pose('aloft');
+    sfx('night');
+    fall(0.35, 4.6, 2.4, 1.5, 1.4);
+    fall(1.45, 3, 1.5, 1.05, 1);
+    fall(1.95, 3, 1.5, 1.05, 1);
+    fall(2.45, 3, 1.5, 1.05, 1);
+    c.end(3.6, 1.35);
+  },
+};
+// the eclipse the other way round: a white sun that comes down with whoever jumped
+function dawn(g, e, x, z, air) {
+  const x0 = e.x,
+    z0 = e.z;
+  g.fx.add(null, air, (t) => {
+    const k = clamp(t / 0.62, 0, 1),
+      d = clamp((t - 0.72) / 0.28, 0, 1) ** 2,
+      R = 3.3 * (1 - (1 - k) ** 3) * (1 - d * 0.75);
+    g.fx.marks.add(
+      ECLIPSE,
+      lerp(x0, x, 0.6),
+      lerp(7, 0.6, d),
+      lerp(z0, z, 0.6) - 1.8 * (1 - d),
+      0,
+      R,
+      R,
+      g.fx.now * 3,
+      0,
+      0,
+      0xfffbe6,
+      Math.min(1, k * 7) * Math.min(1, (1 - d) * 5) * 0.9,
+      0xff8a2a,
+      0.67,
+    );
+  });
+}
+function skyfall(g, x, z, size, dur) {
+  const o = new T.Group(),
+    y = rand(TAU);
+  for (const [geo, k] of [
+    [BLADE, 1.5],
+    [unpack(mesh.hilt), 1.2],
+  ])
+    o.add(new T.Mesh(geo, glowMat(k)));
+  o.rotation.set(PI, y, 0.12);
+  g.fx.add(o, dur + 0.7, (t) => {
+    const s = t * (dur + 0.7),
+      k = Math.min(1, s / dur) ** 2,
+      out = clamp((s - dur - 0.3) / 0.4, 0, 1);
+    o.position.set(x, lerp(17, LONG * 0.8 * size, k), z - (1 - k) * 3);
+    o.scale.set(size * (1 - out), size, size * (1 - out));
+  });
+}
+export const SEQ = [
+  ['tide', 'dash', 'wait', 'bell', 'toss', 'guard', 'leap', 'clash', 'four', 'dash', 'wait'],
+  ['close', 'split', 'four', 'storm', 'wait', 'dash', 'clash', 'toss', 'noon', 'bell', 'leap', 'guard', 'tide'],
+];
+
+// knocked wide open
+function stagger(g, e, t) {
+  const M = e.m;
+  drop(g, e);
+  e.turnId++;
+  e.fix = true;
+  e.vuln = Math.max(e.vuln, t);
+  e.next = t + 0.5;
+  M.pose('reel', 0, 14);
+  M.jab(1.6);
+  const era = e.era,
+    ok = () => g.boss === e && !e.dead && e.era === era;
+  g.fx.shards(e.x, 2, e.z, 14, [0xffffff, 0xffd98a], 8);
+  g.fx.ring(e.x, e.z, 3.6, 0xc7a2ff, 0.5);
+  g.post.wave(e.x, 1.4, e.z, 0.8, g.cam);
+  g.freeze = Math.max(g.freeze, 0.1);
+  g.punch(0.7);
+  g.shake(0.5);
+  sfx('shatter');
+  sfx('heavy');
+  g.after(0.45, () => ok() && M.pose('spent'));
+  g.after(t, () => {
+    if (!ok()) return;
+    M.pose('rest');
+    e.fix = false;
+  });
+}
+// you hit the one thing you should not have
+function riposte(g, e) {
+  const M = e.m,
+    p = g.p,
+    a = toYou(g, e.x, e.z),
+    S = Math.sin(a),
+    C = Math.cos(a);
+  drop(g, e);
+  const c = g.bossTurn(e);
+  e.fix = true;
+  g.num(e, 'Parried', 'dot');
+  g.fx.star(e.x + S * 1.4, 1.8, e.z + C * 1.4, 2.4, PALE);
+  g.fx.sparks(e.x + S * 1.4, 1.8, e.z + C * 1.4, 22, [HOT, 0xffffff], 18);
+  g.fx.ring(e.x, e.z, 3.4, PALE, 0.35);
+  g.freeze = Math.max(g.freeze, 0.12);
+  g.shake(0.45);
+  sfx('chain');
+  sfx('crit');
+  if (p.act && /attack|whirl/.test(p.act.id)) {
+    p.act = null;
+    g.hero.stop();
+    g.hero.spin = 0;
+  }
+  p.vx += S * 11;
+  p.vz += C * 11;
+  g.hero.flinch(S, C, 1.6);
+  M.pose('guard', 0, 22);
+  c.at(0.12, () => {
+    const s = { x: e.x, z: e.z },
+      f = toYou(g, e.x, e.z),
+      L = clamp(Math.hypot(p.x - e.x, p.z - e.z) + 3.5, 6, 10),
+      q = onFloor(g, e.x + Math.sin(f) * L, e.z + Math.cos(f) * L),
+      F = Math.atan2(q.x - s.x, q.z - s.z),
+      len = Math.hypot(q.x - s.x, q.z - s.z),
+      w = 0.85;
+    e.aim = F;
+    M.strike('dash', w * c.q);
+    c.mark('line', s.x, s.z, { len, w: 2.3, yaw: F, dur: w });
+    sfx('warn', w * c.q);
+    c.at(w - 0.32, () => glint(g, M));
+    c.at(w, () => {
+      M.slide = 1;
+      glide(g, e, c.live, q.x, q.z, 0.13 * c.q, () => (M.slide = 0));
+      sfx('heavy');
+      g.shake(0.4);
+      g.fx.sparks(s.x, 1.2, s.z, 12, [HOT, 0xffffff], 18, Math.sin(F), Math.cos(F), 1.5);
+      g.blow(e, inLine(s.x, s.z, F, len, 2.3), c.dm * 1.15);
+    });
+  });
+  c.end(1.25, 0.9);
+}
+// blades locked. Hold or hammer the attack button; there is nothing else to read but which way the two of you are sliding
+function bind(g, e) {
+  const M = e.m,
+    p = g.p,
+    h = g.hero,
+    L = { v: 0 },
+    a0 = toYou(g, e.x, e.z),
+    side = a0 >= 0 ? PI / 2 : -PI / 2; // they wheel round until the camera sees them both
+  let a = a0,
+    S = Math.sin(a),
+    C = Math.cos(a);
+  drop(g, e);
+  const c = g.bossTurn(e);
+  e.lock = L;
+  e.fix = e.immune = true;
+  e.aim = a;
+  e.next = 9;
+  CLIPS.lock ??= [mine];
+  p.act = { id: 'lock', t: 0, dur: 1e9 };
+  p.buf = null;
+  h.face = a + PI;
+  h.spin = 0;
+  h.play('lock', 1e9);
+  M.pose('bind', 0, 20);
+  g.ui.toast('Hold attack and push', 1800);
+  g.freeze = Math.max(g.freeze, 0.12);
+  g.fx.star(e.x + S * 1.4, 2, e.z + C * 1.4, 2.6, PALE);
+  g.post.wave(e.x + S * 1.4, 1.6, e.z + C * 1.4, 0.9, g.cam);
+  g.shake(0.6);
+  g.buzz(30);
+  sfx('chain');
+  sfx('heavy');
+  // where the blades cross, before either gives ground
+  const cx = e.x + S * 1.45,
+    cz = e.z + C * 1.45;
+  let t = 0,
+    was = g.in.attack,
+    spark = 0;
+  g.tasks.push((s) => {
+    if (e.lock !== L || g.boss !== e) return false;
+    if (p.act?.id !== 'lock') {
+      // slipped out of it
+      e.lock = null;
+      e.immune = false;
+      if (!p.dead) {
+        M.pose('spent');
+        c.end(0, 0.8);
+      }
+      return false;
+    }
+    t += s;
+    const on = g.in.attack;
+    if (on && !was) L.v += 0.075;
+    was = on;
+    L.v += ((on ? 0.74 : 0) - (c.two ? 0.38 : 0.31) - 0.16 * Math.sin(t * 6) - (on ? 0 : 0.3)) * s;
+    a += angDiff(a, side) * (1 - Math.exp(-2.6 * s));
+    S = Math.sin(a);
+    C = Math.cos(a);
+    e.aim = a;
+    const out = clamp(L.v, -1, 1) * -2.8 + Math.sin(t * 6) * 0.16,
+      E1 = onFloor(g, cx + S * (out - 1.45), cz + C * (out - 1.45)),
+      P1 = onFloor(g, cx + S * (out + 1.2), cz + C * (out + 1.2), 0.6);
+    e.x = damp(e.x, E1.x, 14, s);
+    e.z = damp(e.z, E1.z, 14, s);
+    p.x = damp(p.x, P1.x, 14, s);
+    p.z = damp(p.z, P1.z, 14, s);
+    p.inv = Math.max(p.inv, 0.1);
+    p.mx = p.mz = p.vx = p.vz = 0;
+    h.face = a + PI;
+    g.closeT = 0.25;
+    M.shiver = 0.5 + Math.abs(L.v);
+    if ((spark -= s) <= 0) {
+      spark = 0.07;
+      const X = (e.x + p.x) / 2,
+        Z = (e.z + p.z) / 2,
+        ours = L.v > 0;
+      g.fx.sparks(X, 2, Z, 4, ours ? [0xb98cff, 0xffffff] : [HOT, 0xffffff], 11 + Math.abs(L.v) * 8);
+      if (Math.random() < 0.35) g.fx.star(X, 2, Z, 1.3 + Math.abs(L.v) * 1.4, ours ? 0xd9b8ff : PALE);
+      g.shake(0.16 + Math.abs(L.v) * 0.1);
+      if (Math.random() < 0.3) sfx('chain');
+    }
+    if (Math.abs(L.v) < 1) return true;
+    const won = L.v > 0,
+      X = (e.x + p.x) / 2,
+      Z = (e.z + p.z) / 2;
+    M.shiver = 0;
+    e.immune = false;
+    unlock(g, e);
+    g.fx.star(X, 1.8, Z, 3.2, won ? 0xe6d4ff : PALE);
+    g.fx.ring(X, Z, 5, won ? 0x9a6bff : HOT, 0.45);
+    g.fx.sparks(X, 1.8, Z, 30, won ? [0xb98cff, 0xffffff] : [HOT, 0xffffff], 20);
+    g.post.wave(X, 1.6, Z, 1.5, g.cam);
+    g.post.kick = 1;
+    g.buzz(50);
+    sfx('big');
+    if (won) {
+      const q = onFloor(g, e.x - S * 3.6, e.z - C * 3.6);
+      stagger(g, e, 3);
+      const id = e.era;
+      glide(g, e, () => g.boss === e && !e.dead && e.era === id, q.x, q.z, 0.35);
+      g.num(e, 'Overpowered', 'crit');
+      p.um = Math.min(100, p.um + 25);
+      g.hit(e, 3.2, { crit: true, knock: 0 });
+      if (!e.yielded && !e.dead) g.ui.say('Good. Again.');
+      e.yielded = 1;
+    } else {
+      p.inv = 0;
+      M.strike('rise', 0.14);
+      g.hurt(c.dm * 1.1, e);
+      p.vx += S * 15;
+      p.vz += C * 15;
+      c.end(0.5, 0.9);
+    }
+    return false;
+  });
+}
+
+function start(g, B) {
+  const e = g.bossEnter(B, 5.1, B.x, B.z),
+    M = e.m,
+    q = g.cam.aspect < 1 ? 1.32 : 1;
+  e.fix = true;
+  e.era = 0;
+  e.ringR = e.ringTo = B.r;
+  e.line = new T.Mesh(
+    new T.RingGeometry(B.r - 0.1, B.r + 0.45, 60).rotateX(-PI / 2),
+    new T.MeshBasicMaterial({ color: new T.Color(0xff8a3a).multiplyScalar(1.5) }),
+  );
+  e.line.position.y = -1.63;
+  e.line.visible = false;
+  g.wall.add(e.line);
+  e.face = e.aim = toYou(g, e.x, e.z);
+  M.root.position.set(e.x, 0, e.z);
+  M.root.rotation.y = e.face;
+  M.pose('kneel', 0, 1);
+  M.blaze = 0.0;
+  const a = e.face + 0.62;
+  g.film(
+    4.9,
+    (k) => {
+      const u = smooth(clamp(k / 0.42, 0, 1)),
+        v = smooth(clamp((k - 0.4) / 0.6, 0, 1)),
+        r = (lerp(6.6, 4.3, u) + v * 3) * q,
+        b = a - 0.5 + u * 0.55 + v * 0.2;
+      return [e.x + Math.sin(b) * r, lerp(3.4, 1.0, u) + v * 0.7, e.z + Math.cos(b) * r, e.x, lerp(1.1, 1.35, u) + v * 0.95, e.z];
+    },
+    0.5,
+    0.8,
+  );
+  g.cine.lock = true;
+  const at = (t, f) => g.after(t, () => g.boss === e && !e.dead && f());
+  at(0.7, () => g.ui.say('I sent the others home. They would only clap.'));
+  at(1.9, () => {
+    M.pose('salute', 0, 3.2);
+    sfx('equip');
+  });
+  at(2.35, () => {
+    sfx('ready');
+    sfx('heavy');
+    g.fx.ring(e.x, e.z, 5, HOT, 0.7);
+    let k = 0;
+    g.tasks.push((s) => {
+      k = Math.min(1, k + s * 2.6);
+      M.blaze = k;
+      M.toWorld(M.tip, LONG * k);
+      g.fx.sparks(M.tip.x, M.tip.y, M.tip.z, 2, [HOT, 0xffffff], 7);
+      return k < 1;
+    });
+  });
+  at(3.9, () => {
+    M.pose('drag', 0, 12);
+    M.swing = 1;
+    sfx('swing', 0);
+    g.fx.dust(e.x, e.z, 10, 2.4, 0xfff0d8);
+  });
+  at(4.35, () => M.pose('rest'));
+  at(4.9, () => {
+    e.immune = e.fix = false;
+    e.aim = undefined;
+  });
+}
+
+function think(g, e, dt, d, ang, go) {
+  const p = g.p,
+    M = e.m,
+    f = e.hp / e.max;
+  M.look = damp(M.look, p.dead ? 0 : clamp(angDiff(e.face, ang), -1, 1), 8, dt);
+  M.foot = (x, z, v) => v > 2 && g.fx.dust(x, z, 2, 0.5, 0xfff0d8);
+  if (e.aim !== undefined && e.fix) e.face += angDiff(e.face, e.aim) * (1 - Math.exp(-(e.slow || 15) * dt));
+  // the ring, drawn in and let out again
+  if (e.ringT > 0 && (e.ringT -= dt) <= 0) e.ringTo = e.B.r;
+  if (e.ringR !== e.ringTo && g.world.lock) {
+    const s = 6.5 * dt;
+    e.ringR = Math.abs(e.ringTo - e.ringR) < s ? e.ringTo : e.ringR + Math.sign(e.ringTo - e.ringR) * s;
+    g.world.lock.r = e.ringR;
+    e.line.visible = e.ringR < e.B.r;
+    g.wall.material.uniforms.a.value = e.line.visible ? 0.85 : 0.5;
+    g.wall.scale.x = g.wall.scale.z = (e.ringR + 0.4) / (e.B.r + 0.4);
+  }
+  if (p.act?.id === 'lock' && !e.lock) unlock(g, e);
+  e.next -= dt;
+  if (p.dead) {
+    e.ward = null;
+    return;
+  }
+  if (e.phase === 1 && f < 0.5 && !e.lock) return remember(g, e);
+  if (!e.fix) {
+    // the measure: just out of reach, always going round
+    e.side ??= 1;
+    if ((e.sideT = (e.sideT ?? 2) - dt) < 0) {
+      e.sideT = rand(1.4, 3);
+      e.side *= -1;
+    }
+    if (d > 6.2) go(ang, e.d.spd * e.sp * (e.phase > 1 ? 1.35 : 1.1));
+    else if (d < 3.4) go(ang + PI + e.side * 0.7, e.d.spd * 0.75);
+    else go(ang + e.side * 1.45, e.d.spd * 0.5);
+  }
+  if (e.next > 0) return;
+  const c = g.bossTurn(e),
+    L = SEQ[e.phase - 1];
+  e.slow = 0;
+  MOVES[L[e.i++ % L.length]](g, e, c);
+}
+
+/* ---------- the dark underneath ---------- */
+function remember(g, e) {
+  const M = e.m,
+    q = g.cam.aspect < 1 ? 1.32 : 1;
+  drop(g, e);
+  e.phase = 2;
+  e.immune = e.fix = true;
+  e.next = 4.5;
+  e.i = 0;
+  e.vuln = 0;
+  g.bolts = [];
+  e.face = toYou(g, e.x, e.z);
+  const a = e.face - 0.75;
+  g.film(
+    4.2,
+    (k) => {
+      const u = smooth(clamp((k - 0.3) / 0.45, 0, 1)),
+        r = lerp(3.9, 7, u) * q,
+        b = a - 0.1 + k * 0.5;
+      return [e.x + Math.sin(b) * r, lerp(1.3, 1.5, u), e.z + Math.cos(b) * r, e.x, lerp(1.45, 2.3, u), e.z];
+    },
+    0.3,
+    0.7,
+  );
+  g.cine.lock = true;
+  M.pose('clutch', 0, 11);
+  M.crack = 0.35;
+  M.shiver = 1;
+  sfx('shatter');
+  g.shake(0.5);
+  g.freeze = 0.12;
+  const at = (t, f) => g.after(t, () => g.boss === e && !e.dead && f());
+  for (let k = 0; k < 4; k++)
+    at(0.2 + k * 0.24, () => {
+      g.fx.shards(e.x, 1.8, e.z, 5, [0xffffff, 0xffd98a], 4);
+      g.shake(0.25);
+      sfx('hit', 0.6);
+    });
+  at(0.5, () => g.ui.say('Ah. So that is where I buried it.'));
+  at(1.35, () => {
+    setMood(2, { phase: 2 });
+    M.shiver = 0;
+    M.crack = 0.8;
+    M.pose('aloft', 0, 5);
+    let k = 0;
+    g.tasks.push((s) => {
+      k = Math.min(1, k + s * 0.9);
+      M.dark = 0.44 * k;
+      return k < 1 && g.boss === e;
+    });
+    sfx('shatter');
+    sfx('big');
+    g.freeze = 0.12;
+    g.shake(1);
+    g.post.kick = 1;
+    g.post.wave(e.x, 2, e.z, 2, g.cam);
+    g.fx.shards(e.x, 2.4, e.z, 34, [0xffffff, 0xffd98a, 0xfff1e0], 9);
+    g.fx.burst(e.x, 1.8, e.z, 20, [0x2a0f66, 0x9a6bff], 7);
+    g.fx.ring(e.x, e.z, 10, 0x7a4dff, 0.8);
+    g.fx.crack(e.x, e.z, 4.5, 30);
+  });
+  at(2.9, () => {
+    M.pose('rest', 0, 10);
+    g.fx.ring(e.x, e.z, 6, HOT, 0.5);
+    sfx('swing', 0);
+  });
+  at(3.7, () => {
+    e.immune = e.fix = false;
+  });
+}
+
+/* ---------- on their feet ---------- */
+function die(g, e) {
+  const M = e.m,
+    END = 3.35, // on the slowed clock, so twice that
+    q = g.cam.aspect < 1 ? 1.3 : 1;
+  drop(g, e);
+  g.bossFell(e);
+  g.slow = 0.5;
+  g.freeze = 0.2;
+  g.post.kick = 1;
+  g.buzz(100);
+  e.face = toYou(g, e.x, e.z);
+  const a = e.face + 0.7;
+  g.film(
+    8,
+    (k) => {
+      const t = (k * 8) / 2, // the slowed clock
+        u = smooth(clamp((t - 0.3) / 1, 0, 1)),
+        v = smooth(clamp((t - 1.55) / 0.95, 0, 1)),
+        out = smooth(clamp((t - 3.25) / 0.6, 0, 1)),
+        r = (lerp(6, 3.7, u) - v * 0.75 + out * 5) * q,
+        b = a - t * 0.13;
+      return [
+        e.x + Math.sin(b) * r,
+        lerp(2.2, 1.25, u) + v * 1.55 + out * 1.6,
+        e.z + Math.cos(b) * r,
+        e.x,
+        lerp(1.9, 1.5, u) + v * 1.35 - out * 1.2,
+        e.z,
+      ];
+    },
+    0.25,
+    0.9,
+  );
+  g.cine.lock = true;
+  setMood(0);
+  sfx('big');
+  sfx('shatter');
+  g.shake(1);
+  g.fx.shards(e.x, 2.2, e.z, 30, [0xffffff, 0xffd98a], 8);
+  M.crack = 1;
+  M.pose('reel', 0, 14);
+  M.jab(2);
+  e.kx = e.kz = e.sqv = 0;
+  let t = 0;
+  g.tasks.push((dt) => {
+    if (t >= END) return false;
+    t += dt;
+    M.look = damp(M.look, 0, 4, dt);
+    M.dark = Math.max(M.dark, ease(1.35, 2.3, t));
+    M.helmOff = t > 1.5 ? (t - 1.5) * 1.25 : 0;
+    M.blaze = 1 - 0.45 * ease(1.2, 2.4, t);
+    M.root.position.set(e.x, 0, e.z);
+    M.root.rotation.set(0, e.face, 0);
+    M.root.scale.setScalar(1);
+    const w = clamp((t - END + 0.35) / 0.35, 0, 1);
+    M.mat.userData.u.uFlashC.value.set(0xffe2b0).multiplyScalar(1.6);
+    M.mat.userData.u.uFlash.value = w * w * 0.85;
+    M.update(g.time + e.ph, dt, 0);
+    if (t > 1.3 && Math.random() < 0.6)
+      g.fx.mote(e.x + rand(-0.7, 0.7), rand(0.4, 3), e.z + rand(-0.7, 0.7), {
+        c: pick([0xffc45a, 0xffeec0, 0x9a6bff]),
+        vy: rand(0.8, 2.2),
+        s: rand(0.1, 0.24),
+        l: 0.9,
+        drag: 1,
+      });
+    return true;
+  });
+  g.after(0.42, () => {
+    // out of habit
+    M.pose('kneel', 0, 7);
+    sfx('land');
+  });
+  g.after(0.75, () => g.ui.say('I only ever meant to kneel the once.'));
+  g.after(1.5, () => {
+    sfx('shatter');
+    g.fx.shards(e.x, 1.9, e.z, 10, [0xffffff, 0xffd98a], 4);
+  });
+  // and then not
+  g.after(1.75, () => M.pose('salute', 0, 3.6));
+  g.after(2.35, () => sfx('ready'));
+  g.after(END, () => {
+    g.slow = 1;
+    g.freeze = 0.1;
+    g.fx.shatter('boss:duel', M.root, 0, 0, 1.4);
+    g.fx.sparks(e.x, 2, e.z, 50, [0xffc45a, 0xfff0c0, 0xc7a2ff], 20);
+    g.fx.crack(e.x, e.z, 5, 9);
+    g.fx.burst(e.x, 1.8, e.z, 24, [0x2a0f66, 0x9a6bff, 0xc7a2ff], 8);
+    g.post.wave(e.x, 2, e.z, 2.2, g.cam);
+    g.post.kick = 1;
+    g.shake(1);
+    g.buzz(100);
+    g.fx.beam(e.x, e.z, 2.4, 0x7a4dff, 1.4, 24);
+    g.fx.ring(e.x, e.z, 12, 0x7a4dff, 1);
+    left(g, e.x, e.z, e.face);
+    g.bossSpoils(e);
+  });
+}
+// the sword stands where its owner stood. The light goes out of it, and it turns out to be an ordinary sword hilt
+function left(g, x, z, f) {
+  const o = new T.Group(),
+    b = new T.Mesh(BLADE, glowMat(1.55));
+  o.add(b, new T.Mesh(unpack(mesh.hilt), charMat(0xb9a2ff, 0.4)));
+  plant(o, x, z, f);
+  g.fx.add(o, 14, (t) => {
+    const s = t * 14,
+      k = 1 - ease(1.5, 5, s);
+    b.scale.set(Math.max(0.001, k), Math.max(0.001, k), Math.max(0.001, k));
+    o.position.y = lerp(0.62, LONG * 0.74, k) - ease(12, 14, s) * 1.4;
+    o.rotation.x = PI - 0.3 + (1 - k) * 0.12;
+  });
+}
+
+export const duel = {
+  name: 'Sorrel, the First to Kneel',
+  title: 'the First to Kneel',
+  hp: 4900,
+  spd: 3.7,
+  r: 1.05,
+  dmg: 21,
+  model,
+  start,
+  think,
+  die,
+};

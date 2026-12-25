@@ -12,10 +12,10 @@ const clamp = (v, a = 0, b = 1) => max(a, min(b, v)),
 const only = (b) => () => ({ [B[b]]: 1 });
 const two = (a, b, t) => ({ [B[a]]: 1 - t, [B[b]]: t });
 
-const WHITE = [0xe2cbbd, 0xfffaf0],
-  WHITE2 = [0xd8bcae, 0xfff1e0],
+const WHITE = [0xf0dfd2, 0xfffcf4],
+  WHITE2 = [0xe6cdbd, 0xfff6e8],
   UNDER = [0x3c1f22, 0x7a4636],
-  GOLD = [0xb8701c, 0xffd877],
+  GOLD = [0xd08a22, 0xffe184],
   GOLD2 = [0x9c5a18, 0xf2b84a],
   SASH = [0xb03418, 0xf07a2c],
   SKIN = [0xcf9c84, 0xf0cdb4],
@@ -393,7 +393,12 @@ const arms = [-1, 1].flatMap((s) => {
     fist = [
       ell(0.057, 0.082, 0.082, { p: [0, -0.003, -0.075], color: WHITE }),
       ...[0, 1, 2, 3].map((i) =>
-        tor(i === 3 ? 0.07 : 0.077, i === 3 ? 0.022 : 0.026, { p: [0, 0.062 - i * 0.042, 0.003], color: i % 2 ? WHITE2 : WHITE, k: 0.006, r: [0.05, 0, 0] }),
+        tor(i === 3 ? 0.07 : 0.077, i === 3 ? 0.022 : 0.026, {
+          p: [0, 0.062 - i * 0.042, 0.003],
+          color: i % 2 ? WHITE2 : WHITE,
+          k: 0.006,
+          r: [0.05, 0, 0],
+        }),
       ),
       cap([0.05, 0.075, -0.075], [0.08, 0.095, 0.02], 0.027, 0.024, { color: WHITE, k: 0.02 }),
       cap([0.08, 0.095, 0.02], [0.02, 0.09, 0.085], 0.024, 0.02, { color: WHITE, k: 0.01 }),
@@ -452,7 +457,10 @@ const arms = [-1, 1].flatMap((s) => {
           (x, y, z) => {
             const r = hypot(x, z),
               a = atan2(x, -z);
-            return max(abs(r - mix(0.095, 0.135, (y + W) / 0.37)) - 0.014, abs(a * 0.1 - 0.06 * sin(y * 17 + s)) - 0.011, -W + 0.02 - y, y + W - 0.35) * 0.8;
+            return (
+              max(abs(r - mix(0.095, 0.135, (y + W) / 0.37)) - 0.014, abs(a * 0.1 - 0.06 * sin(y * 17 + s)) - 0.011, -W + 0.02 - y, y + W - 0.35) *
+              0.8
+            );
           },
           [-W, -A],
           { color: c },
@@ -497,11 +505,9 @@ const pauldrons = [-1, 1].flatMap((s) => {
       center: PF.o,
       skin: () => skins[i],
       prims: f([
-        field(
-          (x, y, z) => max(abs(hypot(y, z) - rad(q, x, z)) * 0.85 - 0.0165, abs(x - lip(q, z)) - 0.02, open(x, y) - 0.006),
-          [-0.08, 0.32],
-          { color: GOLD },
-        ),
+        field((x, y, z) => max(abs(hypot(y, z) - rad(q, x, z)) * 0.85 - 0.0165, abs(x - lip(q, z)) - 0.02, open(x, y) - 0.006), [-0.08, 0.32], {
+          color: GOLD,
+        }),
       ]),
     })),
     {
@@ -590,12 +596,26 @@ const frontSkin = (x, y) => {
 };
 const LC = [0, HP - 0.22, 0];
 const skirt = [
-  { cell: 0.0135, tris: 130, span: 0.62, center: [0, HP - 0.45, 0.25], prims: inHips([wrap(TF, { color: SASH, disp: (x) => 0.007 * cos(x * 75) })]), skin: frontSkin },
+  {
+    cell: 0.0135,
+    tris: 130,
+    span: 0.62,
+    center: [0, HP - 0.45, 0.25],
+    prims: inHips([wrap(TF, { color: SASH, disp: (x) => 0.007 * cos(x * 75) })]),
+    skin: frontSkin,
+  },
   { cell: 0.0115, tris: 120, line: false, span: 0.62, center: [0, HP - 0.45, 0.25], prims: inHips([hem(TF, 0.024)]), skin: frontSkin },
   ...[-1, 1].flatMap((s) => {
     const sk = skirtSkin(s < 0 ? 'skR' : 'skL');
     return [T1(s), T2(s), T3(s)].flatMap((d, i) => [
-      { cell: 0.0145, tris: 84, span: 0.62, center: LC, prims: inHips([wrap(d, { color: i === 1 ? WHITE2 : WHITE })]), skin: i === 2 ? skirtSkin('back') : sk },
+      {
+        cell: 0.0145,
+        tris: 84,
+        span: 0.62,
+        center: LC,
+        prims: inHips([wrap(d, { color: i === 1 ? WHITE2 : WHITE })]),
+        skin: i === 2 ? skirtSkin('back') : sk,
+      },
       ...(i < 2 ? [{ cell: 0.0115, tris: 84, line: false, span: 0.62, center: LC, prims: inHips([hem(d)]), skin: sk }] : []),
     ]);
   }),
@@ -647,7 +667,14 @@ const legs = [-1, 1].flatMap((s) => {
         cut(grow(shinD, 0.018), (x, y, z) => abs(y + 0.1 - z * 0.45) - 0.02, { color: GOLD }, [-0.16, 0]),
         cut(grow(shinD, 0.018), (x, y, z) => abs(y + 0.62 + z * 0.35) - 0.02, { color: GOLD }, [-0.68, -0.5]),
         ...(right
-          ? [cut(grow(shinD, 0.014), (x, y, z) => max(abs(x + 0.03 * sin(y * 22)) - 0.012, abs(abs(x) - 0.05 + 0.05 * sin(y * 13)) - 0.02, -z, y + 0.1, -0.6 - y), { color: GOLD }, [-0.6, 0])]
+          ? [
+              cut(
+                grow(shinD, 0.014),
+                (x, y, z) => max(abs(x + 0.03 * sin(y * 22)) - 0.012, abs(abs(x) - 0.05 + 0.05 * sin(y * 13)) - 0.02, -z, y + 0.1, -0.6 - y),
+                { color: GOLD },
+                [-0.6, 0],
+              ),
+            ]
           : []),
       ]),
     },
@@ -734,7 +761,14 @@ const glow = [
     center: [0, HY + 0.2, 0.17],
     ao: 0,
     skin: only('helm'),
-    prims: inHead([cut(grow(helmD, -0.012), (x, y, z) => max(slit(x, y) - 0.004, -z, abs(helmD(x, y, z) + 0.014) - 0.007), { color: [0xff8a2a, 0xffe0a0] }, [0.08, 0.26])]),
+    prims: inHead([
+      cut(
+        grow(helmD, -0.012),
+        (x, y, z) => max(slit(x, y) - 0.004, -z, abs(helmD(x, y, z) + 0.014) - 0.007),
+        { color: [0xff8a2a, 0xffe0a0] },
+        [0.08, 0.26],
+      ),
+    ]),
   },
   {
     cell: 0.011,
