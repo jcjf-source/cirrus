@@ -246,7 +246,7 @@ export class Sweeps extends Batch {
           al=max(x*mix(.68,1.,st)*smoothstep(.03,.3,arm), ed*.25*st)*smoothstep(1.,.985,v.y)*smoothstep(0.,.12,v.y); }
         else if(m<3.5){ // a shaft of light, soft at its sides
           float n=texture2D(N,vec2(v.y*.35-t*1.3+B.a,v.x*2.)).g, f=fc*fc; float core=smoothstep(.8,1.,fc);
-          al=pow(1.-v.y,1.25)*f*(.5+.75*smoothstep(.35,.7,n)); c=mix(A.rgb,B.rgb,core*.7*(1.-v.y)+.15); c*=1.+core*.9*(1.-v.y); }
+          al=pow(max(1.-v.y,0.),1.25)*f*(.5+.75*smoothstep(.35,.7,n)); c=mix(A.rgb,B.rgb,core*.7*(1.-v.y)+.15); c*=1.+core*.9*(1.-v.y); }
         else if(m<4.5){ // a ring of pennants, the crowd on its feet
           float q=k.z, x=fract(v.x*q), tr=abs(x-.5)*2., y=v.y, cut=tr*.62; float d=y-cut;
           if(d<0.||tr>.93) discard; float n=texture2D(N,vec2(v.x*3.,y*.5+B.a)).r;

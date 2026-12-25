@@ -7,7 +7,7 @@ import { sfx, setMood, step } from './audio.js';
 import * as D from './data.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
-const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, sentinel: 1.5, solarius: 1.5, boss: 1.6 };
+const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
 const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No railing'];
 
 export const Combat = (Base) =>
@@ -1241,8 +1241,8 @@ export const Combat = (Base) =>
       const la = Math.atan2(i.mx, i.my) - h.face - h.spin;
       h.root.position.set(p.x, 0, p.z);
       h.update(dt, this.time, p.moving, { x: ml ? Math.sin(la) : 0, z: ml ? Math.cos(la) : 1 });
-      // a foot lands each time the stride passes a quarter turn
-      const foot = Math.floor(h.ph / Math.PI + 0.5);
+      // the left foot lands as the stride begins, the right one half-way through
+      const foot = Math.floor(h.ph / Math.PI);
       if (foot !== this.foot && p.moving > 0.3 && h.lift < 0.1) {
         const on = w.lay.P[w.platformAt(p.x, p.z)],
           paved = on && (on.boss || on.kind === 'ruins' || on.kind === 'dock') && Math.hypot(p.x - on.x, p.z - on.z) < on.r * 0.5;

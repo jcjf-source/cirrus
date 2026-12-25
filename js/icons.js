@@ -321,30 +321,9 @@ const ART = {
 };
 
 /* ---------- menu glyphs ---------- */
+// the painted ones are cut from concept-art/ui by tools/uikit.py; these are the small ones it does not have
+const PAINTED = ['gear', 'stars', 'arts', 'menu', 'forge', 'voyage'];
 const GLYPH = {
-  gear:
-    p('M24 16Q24 7 32 7T40 16', 'none', 'stroke="#e8bd6a" stroke-width="4"') +
-    p('M14 18Q32 12 50 18L55 48Q55 57 46 57H18Q9 57 9 48Z', L) +
-    p('M11 30Q32 42 53 30L50 18Q32 12 14 18Z', C) +
-    ln('M11 30Q32 42 53 30', G, 3) +
-    p('M27 32H37V45L32 49L27 45Z', G) +
-    o(32, 39, 2.6, '#141318'),
-  stars:
-    ln('M12 46L25 34L39 40L52 15', '#d8cbaf', 2.4) +
-    star(25, 34, 9, G) +
-    star(52, 15, 11, G) +
-    star(12, 46, 8, '#fff') +
-    star(39, 40, 8, '#d8a08c') +
-    star(20, 13, 5, '#ddd3bb'),
-  arts:
-    p('M8 13Q21 8 32 15Q43 8 56 13V52Q43 47 32 54Q21 47 8 52Z', GD) +
-    p('M11 13Q22 10 31 17V50Q21 45 11 48Z', '#f8ecd8') +
-    p('M53 13Q42 10 33 17V50Q43 45 53 48Z', '#dacfb4') +
-    g('translate(32 34) scale(.72)', sword),
-  menu:
-    [0, 45, 90, 135, 180, 225, 270, 315].map((a) => g(`rotate(${a} 32 32)`, p('M27 13L29 5H35L37 13Z', G))).join('') +
-    `<circle cx="32" cy="32" r="16" fill="none" stroke="url(#pGold)" stroke-width="8"/>` +
-    o(32, 32, 6, '#d8a08c'),
   shard:
     p('M32 4L48 26L32 60L16 26Z', C) + p('M32 4L48 26L32 32Z', '#e2d9c5') + p('M32 4L16 26L32 32Z', '#b29d70') + p('M32 32L48 26L32 60Z', '#7c6a43'),
   dps: g('translate(32 32) rotate(42) scale(.95)', sword),
@@ -355,37 +334,13 @@ const GLYPH = {
     p('M32 5L54 13V31Q53 48 32 59Q11 48 10 31V13Z', G) +
     p('M32 11L48 17V31Q47 43 32 52Q17 43 16 31V17Z', S) +
     p('M32 11L48 17V31Q47 43 32 52Z', '#15141a', 'opacity=".5"'),
-  forge:
-    p('M6 27H42Q44 34 58 34Q54 45 40 45L42 53H48V59H16V53H22L25 45Q10 44 6 27Z', S) +
-    p('M6 27H42L43 31H8Z', '#dfd5bd') +
-    g('translate(35 17) rotate(-32)', p('M-13 -6H9V6H-13Z', G) + p('M9 -2.500H31V2.500H9Z', L)) +
-    star(17, 17, 7, '#ffd87e'),
   back: ln('M38 12L18 32L38 52', G, 7),
 };
 
 /* ---------- omens ---------- */
+// five have a painted seal of their own, the rest are drawn on a blank one
+const SEALED = ['swift', 'horde', 'tough', 'elite', 'glare'];
 const OMEN = {
-  swift: ln('M8 24H40Q50 24 50 16T41 10M8 34H52M8 44H36Q44 44 44 51T36 56', '#fff2d2', 4.5),
-  horde: [
-    [18, 26],
-    [46, 26],
-    [32, 20],
-  ]
-    .map(
-      ([x, y]) =>
-        o(x, y, 7, '#fff2d2') +
-        p(`M${x - 11} ${y + 27}Q${x - 10} ${y + 9} ${x} ${y + 9}T${x + 11} ${y + 27}Z`, '#e8bd6a', 'stroke="#18171e" stroke-width="1.500"'),
-    )
-    .join(''),
-  tough:
-    p('M32 7L53 14V31Q52 47 32 58Q12 47 11 31V14Z', G) +
-    p('M32 7L53 14V31Q52 47 32 58Z', '#6d4219', 'opacity=".5"') +
-    ln('M20 26L32 32L44 26M20 36L32 42L44 36', '#fff2d2', 3),
-  elite: p('M8 48L6 18L20 30L32 10L44 30L58 18L56 48Z', G) + p('M8 50H56V57H8Z', GD) + gem(32, 36, 7),
-  glare:
-    [0, 45, 90, 135, 180, 225, 270, 315].map((a) => g(`rotate(${a} 32 32)`, p('M28 17L32 3L36 17Z', G))).join('') +
-    o(32, 32, 12, '#fff2d2') +
-    o(32, 32, 5, '#e0472f'),
   mend:
     p('M27 26H37V56H27Z', '#fff2d2') +
     p('M32 5Q42 17 32 24Q22 17 32 5Z', 'url(#pFire)') +
@@ -438,7 +393,6 @@ export const buffArt = (id) => (SKILL.includes(id) ? skillArt(id) : wrap(disc('b
 
 /* ---------- who waits at the end ---------- */
 const PORC = 'url(#pPorc)',
-  ray = (n, d, f, x = 32, y = 28) => Array.from({ length: n }, (_, i) => g(`rotate(${(i * 360) / n} ${x} ${y})`, p(d, f))).join(''),
   half = (d, f = '#8a764a', a = 0.3) => p(d, f, `opacity="${a}"`),
   mask = (x, y, k, a, s) =>
     g(
@@ -447,103 +401,8 @@ const PORC = 'url(#pPorc)',
     );
 const EMBLEM = {
   // veiled, crowned with two halos, eyes politely closed
-  aurelienne: [
-    ['#ffe9b8', '#e88f7a', '#2f2e38'],
-    ray(16, 'M31 4L32 -7L33 4Z', G) +
-      o(32, 28, 24, 'none', 'stroke="url(#pGold)" stroke-width="2.600"') +
-      o(32, 28, 19, 'none', 'stroke="#fff6dc" stroke-width="1.200" opacity=".8"') +
-      p('M32 6Q52 10 52 34Q52 52 58 66H6Q12 52 12 34Q12 10 32 6Z', '#fff8ee') +
-      half('M32 6Q52 10 52 34Q52 52 58 66H38Q46 40 32 6Z') +
-      p('M32 14Q45 16 44 32Q43 44 32 51Q21 44 20 32Q19 16 32 14Z', PORC) +
-      half('M32 14Q45 16 44 32Q43 44 32 51Q37 34 32 14Z') +
-      mir(ln('M23.500 32Q27 35 30 32', '#7a3a4c', 1.7) + p('M25.500 35L27 45L24.600 41Z', G)) +
-      ln('M32 33L31 38.500H33', '#c98a94', 1.2) +
-      p('M29 43Q32 41.600 35 43Q32 46 29 43Z', '#a83040') +
-      p('M22 20Q32 10 42 20L38 19L32 11L26 19Z', G) +
-      gem(32, 18, 3.4),
-  ],
-  // antlers like a burning tree
-  stag: [
-    ['#ffd98a', '#d9743e', '#23212b'],
-    o(32, 20, 17, '#fff3c4', 'opacity=".55"') +
-      mir(
-        ln('M27 30C20 24 14 20 14 8M17 21C10 20 6 15 6 9M21 26C12 28 6 25 3 20M16 15C20 12 21 7 20 3', '#6d4219', 5) +
-          ln('M27 30C20 24 14 20 14 8M17 21C10 20 6 15 6 9M21 26C12 28 6 25 3 20M16 15C20 12 21 7 20 3', '#ffe09a', 2.8) +
-          p('M24 34L10 33Q14 41 24 40Z', PORC) +
-          p('M21 36L13 35Q17 39 22 39Z', '#e89a9a'),
-      ) +
-      p('M32 26Q42 28 42 38L37 52Q36 60 32 61Q28 60 27 52L22 38Q22 28 32 26Z', PORC) +
-      half('M32 26Q42 28 42 38L37 52Q36 60 32 61Z') +
-      mir(p('M24 39L29.500 42L25.500 44Z', '#17161c') + o(26.7, 41.7, 0.9, '#ffb347')) +
-      p('M32 27L35 34L32 45L29 34Z', G) +
-      p('M29 55Q32 53 35 55L32 58Z', '#7a3a4c'),
-  ],
-  // a hood with a lamp where a face should be
-  lamp: [
-    ['#ffd27a', '#42404e', '#211f29'],
-    p('M32 5Q53 10 53 36Q54 54 60 66H4Q10 54 11 36Q11 10 32 5Z', '#32303e') +
-      half('M32 5Q53 10 53 36Q54 54 60 66H32Z', '#0f0e12', 0.45) +
-      p('M32 13Q45 17 44 35Q42 50 32 53Q22 50 20 35Q19 17 32 13Z', '#141318') +
-      o(32, 34, 15, '#ffb347', 'opacity=".35"') +
-      p('M24 24H40L43 44H21Z', '#fff2c8') +
-      p('M32 24Q40 34 35 41Q32 45 29 41Q24 34 32 24Z', 'url(#pFire)') +
-      ln('M24 24L21 44M40 24L43 44M32 24V20M29 24L28 44M35 24L36 44', GD, 1.8) +
-      p('M20 25L32 16L44 25ZM19 43H45L42 48H22Z', G) +
-      ln('M11 36Q14 10 32 5Q50 10 53 36', G, 2) +
-      star(10, 14, 4, '#ffe39c') +
-      star(54, 18, 3, '#ffe39c'),
-  ],
-  // three masks, one hymn
-  choir: [
-    ['#ffb0a0', '#7a6842', '#1b1a22'],
-    ray(12, 'M31 3L32 -6L33 3Z', G, 32, 32) +
-      mask(
-        17,
-        27,
-        0.82,
-        -16,
-        ln('M-8 -4Q-5 -8 -2 -4M2 -4Q5 -8 8 -4', '#292733', 2) +
-          p('M-8 4Q0 8 8 4Q5 14 0 14Q-5 14 -8 4Z', '#4a0a20') +
-          p('M-13 -15Q0 -23 13 -15L12 -11Q0 -18 -12 -11Z', '#7fd3b8'),
-      ) +
-      mask(
-        47,
-        27,
-        0.82,
-        16,
-        ln('M-9 -4Q-5 -1 -2 -5M2 -5Q5 -1 9 -4', '#292733', 2) +
-          p('M-6 12Q0 3 6 12Q0 9 -6 12Z', '#4a0a20') +
-          ln('M-5 0V7M5 0V7', '#5aa5ea', 1.8) +
-          p('M-13 -15Q0 -23 13 -15L12 -11Q0 -18 -12 -11Z', '#ff9a86'),
-      ) +
-      mask(
-        32,
-        39,
-        1.08,
-        0,
-        p('M-9 -5Q-5 -9 -2 -4Q-6 -2 -9 -5ZM9 -5Q5 -9 2 -4Q6 -2 9 -5Z', '#17161c') +
-          `<ellipse cx="0" cy="8" rx="4.200" ry="5.600" fill="#4a0a20"/>` +
-          ln('M3 -18L-1 -9L4 -3', '#c98a3a', 1.3) +
-          p('M-13 -15Q0 -23 13 -15L12 -11Q0 -18 -12 -11Z', G),
-      ),
-  ],
-  // a helm that will not come off again
-  duel: [
-    ['#e9e3d3', '#a68e5a', '#282632'],
-    g('translate(32 32) rotate(-38) scale(1.12)', sword.replaceAll(K, '#d7cbae').replaceAll('#19181f', '#e0a040')) +
-      p('M8 66Q10 50 24 48H40Q54 50 56 66Z', PORC) +
-      half('M32 48H40Q54 50 56 66H32Z') +
-      p('M32 9Q49 12 48 33L44 49L32 57L20 49L16 33Q15 12 32 9Z', PORC) +
-      half('M32 9Q49 12 48 33L44 49L32 57Z') +
-      p('M17 30L30 34V39L18 35ZM47 30L34 34V39L46 35Z', '#131218') +
-      mir(o(25, 34.7, 1.3, '#ffb347')) +
-      p('M29 7H35L34.500 50L32 54L29.500 50Z', G) +
-      p('M32 8Q26 -2 14 2Q22 6 24 14Z', '#f07a2c') +
-      mir(ln('M19 44L25 47M21 48L26 50', '#7a4636', 1.5) + ln('M9 58Q14 50 22 52', G, 2)),
-  ],
-  // whiskers, pearl, bad temper
   dragon: [
-    ['#c8f4ff', '#4a86d8', '#25232e'],
+    ['#56718f', '#26374f', '#0e131d'],
     `<path d="M58 60C66 36 52 8 26 8C10 8 4 20 8 30" fill="none" stroke="#86b4e6" stroke-width="13" stroke-linecap="round"/><path d="M58 60C66 36 52 8 26 8" fill="none" stroke="url(#pGold)" stroke-width="13" stroke-dasharray="2 5"/>` +
       ln('M40 24C48 16 48 8 42 2M46 28C54 24 58 16 56 9', '#6d4219', 5) +
       ln('M40 24C48 16 48 8 42 2M46 28C54 24 58 16 56 9', '#ffe09a', 2.8) +
@@ -559,25 +418,22 @@ const EMBLEM = {
       ln('M10 42C2 46 2 54 8 60M14 44C10 52 14 60 22 61', '#ffe09a', 1.9) +
       o(34, 58, 5, 'url(#pPearl)'),
   ],
-  // somebody nobody has painted yet
-  other: [
-    ['#ffe9b8', '#a78f5b', '#282632'],
-    ray(12, 'M30 6L32 -4L34 6Z', G, 32, 32) +
-      mask(32, 32, 1.2, 0, p('M-9 -4Q-5 -7 -2 -3L-9 -2ZM9 -4Q5 -7 2 -3L9 -2Z', '#17161c') + ln('M-4 9H4', '#7c1238', 1.6)) +
-      gem(32, 13, 4),
-  ],
 };
-let seals = 0; // every seal clips itself, since one inside a hidden panel cannot clip another
-// met: false leaves only the outline of them
+const FACES = ['aurelienne', 'stag', 'lamp', 'choir', 'duel'];
+let seals = 0; // every drawn seal clips itself, since one inside a hidden panel cannot clip another
+// met: false shows only that somebody is there
 export function bossArt(id, met = true) {
-  const [bg, art] = EMBLEM[id] || EMBLEM.other,
-    k = 'e' + ++seals;
-  return `<svg viewBox="-4 -4 72 72" class="emblem ${met ? '' : 'unmet'}" aria-hidden="true"><defs>${rad(k, bg)}<clipPath id="${k}c"><circle cx="32" cy="32" r="30.500"/></clipPath></defs><circle cx="32" cy="32" r="31" fill="url(#${k})"/><g clip-path="url(#${k}c)"><g class="who">${art}</g></g><circle cx="32" cy="32" r="32" fill="none" stroke="#2a1206" stroke-width="5.500"/><circle cx="32" cy="32" r="32" fill="none" stroke="url(#pGold)" stroke-width="3.400"/>${[0, 90, 180, 270].map((a) => g(`rotate(${a} 32 32)`, p('M28.500 0L32 -4L35.500 0L32 4Z', G))).join('')}</svg>`;
+  const e = met && EMBLEM[id];
+  if (!e) return pic('boss-' + (met && FACES.includes(id) ? id : 'other'), 'emblem ' + (met ? '' : 'unmet'));
+  const k = 'e' + ++seals;
+  return `<svg viewBox="0 0 64 64" class="emblem" aria-hidden="true"><defs>${rad(k, e[0])}<clipPath id="${k}c"><circle cx="32" cy="32" r="25"/></clipPath></defs><circle cx="32" cy="32" r="25" fill="url(#${k})"/><g clip-path="url(#${k}c)" style="filter:saturate(.7) brightness(.8)">${g('translate(6.400 6.400) scale(.8)', e[1])}</g><image href="art/ui/boss-ring.webp" width="64" height="64"/></svg>`;
 }
 const wrap = (s, c = '') => `<svg viewBox="0 0 64 64" class="${c}" aria-hidden="true">${s}</svg>`;
-export const skillArt = (id) => `<img src="art/ui/${id}.webp" alt="" draggable="false">`;
-export const glyph = (id) => wrap(GLYPH[id]);
-export const omenArt = (id) => wrap(OMEN[id] || OMEN.other);
+const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
+export const skillArt = (id) => pic(id);
+export const glyph = (id) => (PAINTED.includes(id) ? pic('glyph-' + id) : wrap(GLYPH[id]));
+export const omenArt = (id) =>
+  SEALED.includes(id) ? pic('omen-' + id) : wrap('<image href="art/ui/omen-blank.webp" width="64" height="64"/>' + g('translate(14.500 14.500) scale(.55)', OMEN[id] || OMEN.other));
 export const itemArt = (slot, base = 0) => {
   const a = ART[slot];
   return wrap(a ? a[base % a.length] : OMEN.other);

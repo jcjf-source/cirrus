@@ -363,7 +363,7 @@ class Core {
       size: elite ? 1.32 : 1,
       kb: 0, // time since a blow of yours sent it flying
       pz: 0, // built up stagger
-      guard: elite ? 11 : { wisp: 0.1, choir: 1.7, votary: 3.4, candle: 3, weaver: 2.6, hart: 5, sentinel: 7, solarius: 9 }[kind] || 0,
+      guard: elite ? 11 : { wisp: 0.1, choir: 1.7, votary: 3.4, candle: 3, weaver: 2.6, hart: 5, sentinel: 7, solarius: 9, seraph: 4, bellbearer: 10 }[kind] || 0,
       broke: 0, // an elite split open, waiting to be finished
       fear: 0,
       emp: 0,

@@ -143,6 +143,21 @@ const FX = {
     s('shat3', 0.85, { rate: 0.95 * jit(), far: true, p: 3 });
     chime(-12, 0.14, 0.05);
   },
+  shatter_seraph: () => {
+    s('shat0', 0.6, { rate: 0.8 * jit(), p: 2 });
+    s('shat1', 0.75, { t: 0.05, rate: 1.1 * jit(), far: true, p: 3 });
+  },
+  shatter_bellbearer: () => {
+    s('shat3', 0.95, { rate: 0.82 * jit(), far: true, p: 4 });
+    chime(-24, 0.4, 0.04);
+    chime(-17, 0.2, 0.09);
+  },
+  // a bell with a crack in it
+  toll: () => {
+    chime(-24, 0.6);
+    chime(-17.4, 0.26, 0.01);
+    chime(-12, 0.2, 0.02);
+  },
   shatter_elite: () => {
     s('shat3', 0.95, { rate: 0.8 * jit(), far: true, p: 5 });
     s('shat1', 0.5, { t: 0.09, rate: 0.9 });
@@ -300,6 +315,8 @@ for (const [k, like, v, r] of [
   ['weaver', 'choir', 0.55, 0.8],
   ['sentinel', 'hart', 0.75, 0.72],
   ['solarius', 'votary', 0.8, 0.78],
+  ['seraph', 'choir', 0.6, 0.66],
+  ['bellbearer', 'candle', 0.8, 0.62],
 ]) {
   FX['warn_' + k] = (a) => s('warn_' + like, v, { rate: tell(a), p: 4 });
   FX['alert_' + k] = () => s('voice_' + like, 0.2, { rate: r * jit(0.05), far: true, p: 2 });

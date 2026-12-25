@@ -42,6 +42,7 @@
     <link rel="modulepreload" href="js/filigree.js" />
     <link rel="modulepreload" href="js/herorig.js" />
     <link rel="modulepreload" href="js/limbs.js" />
+    <link rel="modulepreload" href="js/moves.js" />
     <link rel="modulepreload" href="js/mesh/hero.js" />
     <link rel="modulepreload" href="js/foes.js" />
     <link rel="modulepreload" href="js/wisp.js" />
@@ -130,16 +131,18 @@
       <div id="streak"><b>0</b><span>put out</span></div>
       <div id="stick" hidden><i></i></div>
       <div id="skills"></div>
-      <button id="sail" class="main" hidden>Board the airship</button>
+      <button id="sail" class="main" hidden><img src="art/ui/glyph-voyage.webp" alt="" draggable="false" />Board the airship</button>
     </div>
     <div id="banner" role="status">
-      <h2></h2>
+      <h2 class="plaque"></h2>
       <p></p>
     </div>
     <div id="say" role="status"></div>
     <div id="toast" role="status"></div>
     <div id="hint" role="status"><span></span></div>
 
+    <!-- the painting behind the main menu; js/main.js takes it away when the game begins -->
+    <picture id="cover"><source media="(max-aspect-ratio: 1/1)" srcset="art/ui/menu-tall.webp" /><img src="art/ui/menu.webp" alt="" fetchpriority="high" draggable="false" /></picture>
     <section id="title">
       <div class="top">
         <h1 id="logo" aria-label="Cirrus"></h1>
@@ -151,10 +154,12 @@
       </div>
     </section>
     <section id="dead" hidden>
-      <i class="orb"></i>
-      <h2>The light found you</h2>
-      <p>Shadows do not stay down.</p>
-      <button id="rise" class="main">Rise again</button>
+      <div class="plate">
+        <i class="orb"></i>
+        <h2 class="plaque">The light found you</h2>
+        <p>Shadows do not stay down.</p>
+        <button id="rise" class="main">Rise again</button>
+      </div>
     </section>
     <section id="panel" role="dialog" aria-labelledby="pname" hidden>
       <header>
@@ -166,7 +171,7 @@
       <nav id="ptabs"></nav>
     </section>
     <section id="voyage" role="dialog" aria-label="Choose an island" hidden>
-      <h2>Where to next?</h2>
+      <h2><span class="plaque">Where to next?</span></h2>
       <div id="quest"></div>
       <div id="isles"></div>
       <button id="stay" class="quiet">Not yet</button>
