@@ -15,6 +15,7 @@
 //   bone      index of the bone it follows, for skinned models
 //   disp      (x, y, z) => extra thickness, in the shape's own space, for folds, grooves and feathers
 //   tint      (x, y, z) => multiplier or [r, g, b] multiplier on the colour, in model space
+// A part may also be { raw: mesh }, a finished mesh in the shape build() returns, for tubes and sheets made by hand.
 // Options on every part: cell (sampling step), tris (budget after simplifying), ao (0..1), seam (width of colour blending)
 import fs from 'fs';
 import path from 'path';
@@ -307,12 +308,12 @@ function meshPart(part, all) {
 export function build(parts) {
   const all = (x, y, z) => {
     let d = 1e3;
-    for (const p of parts) if (!p.ghost) d = min(d, eval1(p.prims, x, y, z));
+    for (const p of parts) if (!p.ghost && !p.raw) d = min(d, eval1(p.prims, x, y, z));
     return d;
   };
   const M = { p: [], n: [], c: [], j: [], w: [], i: [] };
   parts.forEach((part, i) => {
-    const m = meshPart(part, all),
+    const m = part.raw ?? meshPart(part, all),
       base = M.p.length / 3;
     if (!m.i.length) console.warn(`part ${i} is empty: raise span, or lower cell`);
     for (const k of ['p', 'n', 'c', 'j', 'w']) for (const v of m[k]) M[k].push(v);
@@ -346,6 +347,7 @@ export function sculpt(name, models, { skinned = false } = {}) {
   for (const [k, parts] of Object.entries(models)) {
     const M = build(parts);
     out[k] = pack(M, skinned);
+    if (parts.edge) out[k].edge = parts.edge; // only this many triangles, from the first, get an outline
     console.log(`${name}.${k}: ${M.p.length / 3} vertices, ${M.i.length / 3} triangles`);
   }
   const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '../js/mesh', name + '.js');
