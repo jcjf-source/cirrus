@@ -1,6 +1,6 @@
 // Dealing and taking damage, the player, and every skill.
-import { T, glowMat, toon, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, at, ico, cone, tor } from './gfx.js';
-import { DANGER } from './fx.js';
+import { T, glowMat, toon, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
+import { DANGER, FLAME, PUFF } from './fx.js';
 import { sfx, setMood } from './audio.js';
 import * as D from './data.js';
 
@@ -55,18 +55,8 @@ export const Combat = (Base) =>
           hx = e.x - (dx / l) * e.r * 0.8,
           hz = e.z - (dz / l) * e.r * 0.8,
           hv = Math.min(1.6, mult) * (crit ? 1.35 : 1);
-        if (loud) this.fx.star(hx, y, hz, (big ? 3 : 1.75) * (0.7 + hv * 0.35), crit ? 0xffe28a : 0xe6d4ff);
-        this.fx.sparks(
-          hx,
-          y,
-          hz,
-          loud ? (crit ? 12 : 6) : 2,
-          crit ? [0xffe28a, 0xffffff, this.hero.edge] : [this.hero.edge, 0xffffff],
-          crit ? 17 : 12,
-          dx / l,
-          dz / l,
-        );
-        if (loud) this.fx.shards(e.x, y, e.z, crit ? 5 : 2, [0xffffff, 0xffd98a], 4, (dx / l) * 3, (dz / l) * 3);
+        if (loud) this.fx.impact(hx, y, hz, dx / l, dz / l, { crit, big, power: hv, edge: this.hero.edge });
+        else this.fx.sparks(hx, y, hz, 2, [this.hero.edge, 0xffffff], 12, dx / l, dz / l);
         sfx(crit ? 'crit' : 'hit', hv, this.pan(e.x));
         e.kx = (e.kx || 0) + (dx / l) * 5.5 * hv * (big ? 0.12 : e.elite ? 0.5 : 1);
         e.kz = (e.kz || 0) + (dz / l) * 5.5 * hv * (big ? 0.12 : e.elite ? 0.5 : 1);
@@ -242,21 +232,11 @@ export const Combat = (Base) =>
         sfx('finish');
       }
       const y = Math.min(1.4, e.m.h * 0.5),
-        n = e.elite ? 26 : e.kind === 'wisp' ? 6 : 13,
         dx = e.x - p.x,
         dz = e.z - p.z,
         l = Math.hypot(dx, dz) || 1;
       if (!e.fell) this.fx.shatter(e.kind, e.m.root, dx / l, dz / l, (e.elite ? 1.35 : 1) + Math.min(0.5, over * 0.5));
-      this.fx.shards(e.x, y, e.z, n >> 2, [0xffffff, 0xffe9d8, 0xffd070], 6, (dx / l) * 5, (dz / l) * 5);
-      this.fx.sparks(e.x, y, e.z, e.elite ? 22 : 9, [0xffc45a, 0xfff0c0], 13);
-      for (let i = 0; i < (e.elite ? 12 : e.weak ? 1 : 4); i++)
-        this.fx.mote(e.x + rand(-0.4, 0.4), y + rand(-0.4, 0.6), e.z + rand(-0.4, 0.4), {
-          vy: rand(1.5, 3.5),
-          c: 0xffdf9a,
-          s: rand(0.12, 0.3),
-          l: rand(0.8, 1.6),
-          drag: 1,
-        });
+      this.fx.slain(e.x, y, e.z, dx / l, dz / l, !!e.elite);
       const last = !this.foes.some((f) => f !== e && !f.dead && f.pack === e.pack);
       if (e.elite || (last && e.pack !== 'd' && e.kind !== 'wisp' && !this.boss && !this.pending(e.plat))) this.finish(e);
       if (e.pack === 'parade' && this.parade) {
@@ -266,8 +246,6 @@ export const Combat = (Base) =>
       if (e.elite) {
         this.shake(0.6);
         this.freeze = 0.12;
-        this.fx.ring(e.x, e.z, 6, 0xffd070, 0.6);
-        this.fx.crack(e.x, e.z, 2.4);
         this.post.wave(e.x, 1, e.z, 1, this.cam);
         sfx('boom');
       }
@@ -358,9 +336,7 @@ export const Combat = (Base) =>
         this.stats();
         this.p.hp = this.st.life;
         sfx('level');
-        this.fx.ring(this.p.x, this.p.z, 6, 0x9a6bff, 0.8);
-        this.fx.beam(this.p.x, this.p.z, 1.2, 0x7a4dff, 0.9);
-        this.fx.burst(this.p.x, 1, this.p.z, 26, [0x9a6bff, 0xffffff, 0x2a0f66], 8, { vy: 5 });
+        this.fx.levelUp(this.p);
         const k = D.ORDER.find((q) => D.SKILLS[q].lvl === s.lvl);
         this.ui.level(s.lvl, k);
       }
@@ -539,7 +515,7 @@ export const Combat = (Base) =>
         p.sure = true;
         p.sureT = 3;
       }
-      this.fx.burst(p.x, 0.3, p.z, 7, [0xffffff, 0xd9c6ff], 4, { s: 0.5 });
+      this.fx.dashAway(p.x, p.z, a);
       if (this.st.myth.wing) {
         const x = p.x,
           z = p.z;
@@ -551,16 +527,9 @@ export const Combat = (Base) =>
       return true;
     }
     boom(x, z, r, mult, o = {}) {
-      this.fx.ring(x, z, r, o.c || 0x7a4dff, 0.45);
-      this.fx.burst(x, 0.5, z, 14, [0x2a0f66, 0x9a6bff, 0xffffff], r * 2.6);
-      for (let i = 0; i < r * 2.2; i++) {
-        const a = rand(TAU),
-          d = rand(0.2, 0.9) * r;
-        this.fx.spike(x + Math.sin(a) * d, z + Math.cos(a) * d, 0.55, d * 0.02);
-      }
+      if (o.src === 'leap') this.fx.leapLand(x, z, r);
+      else if (o.src !== 'night') this.fx.boom(x, z, r, clamp(mult / 4, 0, 0.6), o.c);
       this.near(x, z, r, (e) => this.hit(e, mult, { knock: 9, lift: mult > 2 ? 6.5 : 0, ...o }));
-      this.fx.crack(x, z, r * 0.95);
-      this.fx.dust(x, z, 12, r * 0.75);
       this.post.wave(x, 0.5, z, Math.min(1.4, r * 0.26), this.cam);
       this.punch(-0.5);
       this.shake(0.45);
@@ -643,7 +612,7 @@ export const Combat = (Base) =>
         h.play('leap', 0.78);
         p.inv = Math.max(p.inv, 0.55);
         sfx('swing', 1);
-        this.fx.burst(p.x, 0.2, p.z, 10, [0xffffff, 0xd9c6ff], 5, { s: 0.5 });
+        this.fx.eclipse(p, g.x, g.z, 3.5 * (1 + s.area), 0.56);
       }
       if (id === 'chain') {
         p.act = { id, t: 0, dur: 0.5, at: 0.42 };
@@ -759,12 +728,9 @@ export const Combat = (Base) =>
             x = p.x + sx * 2.1,
             z = p.z + sz * 2.1,
             r = (2.35 + pw * 1.05) * Math.sqrt(ar);
-          this.fx.ring(x, z, r + 0.4, 0x5a35c8, 0.35);
-          for (let i = 0; i < 6 + pw * 6; i++) this.fx.spike(x + rand(-1, 1) * r * 0.6, z + rand(-1, 1) * r * 0.6, 0.5, i * 0.012);
+          this.fx.slam(p.x, p.z, f, r, h.edge);
           this.shake(0.42 + pw * 0.2);
           if (pw > 0.5) this.punch(a.gleam ? 0.9 : 0.5);
-          this.fx.crack(x, z, r * 0.9);
-          this.fx.dust(x, z, 9, r * 0.7);
           this.post.wave(x, 0.3, z, 0.55 + pw * 0.45, this.cam);
           this.camKick(sx, sz, 0.3);
           this.near(x, z, r, (e) => {
@@ -793,7 +759,7 @@ export const Combat = (Base) =>
         p.roar = 8;
         p.um = Math.min(100, p.um + 40);
         this.shake(0.6);
-        for (let i = 0; i < 3; i++) this.after(i * 0.1, () => this.fx.ring(p.x, p.z, 5 + i * 2.4, i % 2 ? 0xc7a2ff : 0x4a1c9a, 0.55));
+        this.fx.roar(p.x, p.z, 8);
         this.near(p.x, p.z, 8, (e) => {
           this.alert(e);
           if (e.kind !== 'boss') {
@@ -850,7 +816,6 @@ export const Combat = (Base) =>
           });
           this.after(0.75, () => this.skySword(x, z, 6, 5.6 * ar, 9.5, 0.5));
         } else {
-          this.fx.pool(x, z, 5.4 * ar, 1.1);
           this.skySword(x, z, 6, 5.4 * ar, 9, 0.6);
         }
       }
@@ -863,15 +828,24 @@ export const Combat = (Base) =>
       }
       g.rotation.set(Math.PI, rand(TAU), 0.12);
       g.scale.setScalar(size);
-      const dur = fall + 0.75;
+      const dur = fall + 0.75,
+        big = size > 4;
+      this.fx.nightfall(x, z, r, fall, big);
+      if (big) this.post.dark = 1;
       let done = false;
       this.fx.add(g, dur, (t) => {
         const s = t * dur,
           k = clamp(s / fall, 0, 1);
-        g.position.set(x, 2 * size + (1 - k ** 3) * 38 - 0.3 * size - Math.max(0, s - fall - 0.45) * size * 5, z);
+        // it waits behind the sky until the tear is open, then comes all at once
+        const j = clamp((s / fall - 0.55) / 0.45, 0, 1),
+          e = j * j;
+        g.visible = j > 0;
+        g.scale.setScalar(size * lerp(0.35, 1, e));
+        g.position.set(x, lerp(12 + size * 1.2, size * 1.7, e) - Math.max(0, s - fall - 0.45) * size * 5, z - (1 - e) * 2.6);
+        for (const m of g.children) m.material.color.setScalar(s < fall + 0.06 ? 0.02 : m.material.type === 'MeshBasicMaterial' ? 1.15 : 1);
         if (k >= 1 && !done) {
           done = true;
-          const big = size > 4;
+          this.fx.nightLand(x, z, r, big);
           this.boom(x, z, r, mult, { src: 'night', knock: big ? 12 : 5, stun: big ? 1 : 0.3 });
           if (big) {
             this.shake(1.1);
@@ -879,11 +853,7 @@ export const Combat = (Base) =>
             this.post.kick = 1;
             this.post.wash = 0.14;
             this.post.wave(x, 0, z, 2, this.cam);
-            this.fx.dust(x, z, 22, r);
             sfx('big');
-            this.fx.ring(x, z, r * 1.5, 0xc7a2ff, 0.7);
-            this.fx.beam(x, z, r * 0.5, 0x4a1c9a, 0.5, 18);
-            this.fx.shards(x, 0.5, z, 26, [0x2c2350, 0x7a5fd0, 0xb8a4f0], 12);
           }
         }
       });
@@ -897,15 +867,14 @@ export const Combat = (Base) =>
         n = 0;
       sfx('boom');
       this.shake(0.38);
+      this.fx.fissure(x, z, f, L);
       this.tasks.push((dt) => {
         d += 30 * dt;
         while (n < d) {
           const X = x + sx * n,
             Z = z + sz * n;
           if (n > 0.8) {
-            this.fx.spike(X + rand(-0.4, 0.4), Z + rand(-0.4, 0.4), lerp(0.8, 1.35, n / L));
-            this.fx.spike(X + rand(-0.8, 0.8), Z + rand(-0.8, 0.8), 0.55);
-            if (Math.random() < 0.5) this.fx.burst(X, 0.4, Z, 2, [0x9a6bff, 0x2a0f66], 4);
+            this.fx.fissureStep(X, Z, f, n / L);
           }
           n += 0.48;
         }
@@ -928,31 +897,11 @@ export const Combat = (Base) =>
         if (round || Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 0.62 || Math.hypot(e.x - p.x, e.z - p.z) < 1.6) got.push(e);
       });
       if (round) {
-        this.fx.slash(p.x, 0.9, p.z, f, R, TAU * 0.98, 1, { dur: 0.4, c: 0x120a2a });
+        this.fx.chainSweep(p.x, p.z, f, R);
       }
-      const link = (tx, tz, e) => {
-        const g = new Geo();
-        for (let i = 0; i < 16; i++)
-          g.add(tor(0.13, 0.045, 8), i % 2 ? 0x2c2350 : 0x7a5fd0, { p: [0, 0, (i + 0.5) / 16], r: [i % 2 ? 1.57 : 0, 1.57, 0], s: [0.6, 1, 1] });
-        const m = new T.Mesh(g.build(), toon()),
-          hk = new T.Mesh(new Geo().add(cone(0.16, 0.55, 5), [0x7a5fd0, 0xffffff], { r: [1.57, 0, 0] }).build(), m.material),
-          w = new T.Group();
-        w.add(m, hk);
-        this.fx.add(w, 0.42, (t) => {
-          const k = t < 0.3 ? t / 0.3 : 1,
-            X = e && !e.dead && t > 0.3 ? e.x : lerp(p.x, tx, k),
-            Z = e && !e.dead && t > 0.3 ? e.z : lerp(p.z, tz, k),
-            d = Math.max(0.1, Math.hypot(X - p.x, Z - p.z)),
-            kk = !e && t > 0.3 ? 1 - (t - 0.3) / 0.7 : 1;
-          w.position.set(p.x, 1.1, p.z);
-          w.rotation.y = Math.atan2(X - p.x, Z - p.z);
-          m.scale.set(1, 1, d * kk);
-          hk.position.z = d * kk;
-        });
-      };
-      if (!got.length && !round) link(p.x + Math.sin(f) * R, p.z + Math.cos(f) * R);
+      if (!got.length && !round) this.fx.chainTo(p, p.x + Math.sin(f) * R, p.z + Math.cos(f) * R);
       got.forEach((e, i) => {
-        link(e.x, e.z, e);
+        this.fx.chainTo(p, e.x, e.z, e, got.length);
         this.after(0.13, () => {
           if (e.dead) return;
           this.hit(e, D.SKILLS.chain.mult, { src: 'chain', knock: 0, stun: 0.8 });
@@ -1023,8 +972,14 @@ export const Combat = (Base) =>
       }
       p.um = Math.min(100, p.um + dt * 2.5);
       if (!this.fighting()) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
-      if (p.roar > 0 && Math.random() < 0.5)
-        this.fx.mote(p.x + rand(-0.6, 0.6), rand(0, 1), p.z + rand(-0.6, 0.6), { vy: rand(1.5, 3), c: pick([0x4a1c9a, 0xc7a2ff]), s: 0.35, l: 0.6 });
+      if (p.roar > 0 && Math.random() < 0.35)
+        this.fx.mote(p.x + rand(-0.6, 0.6), rand(0, 1), p.z + rand(-0.6, 0.6), {
+          vy: rand(1.5, 3),
+          c: 0x8a4dff,
+          s: rand(0.4, 0.75),
+          l: 0.45,
+          k: FLAME,
+        });
       h.mat.userData.u.uFlash.value = Math.max(0, h.mat.userData.u.uFlash.value - dt * 5);
       h.mat.userData.u.uRim.value.set(p.roar > 0 ? 0xe0a0ff : 0xb9a2ff).multiplyScalar(p.roar > 0 ? 1.1 : 0.55);
       if (p.dead) {
@@ -1078,7 +1033,7 @@ export const Combat = (Base) =>
           p.x += Math.sin(a.a) * v * dt;
           p.z += Math.cos(a.a) * v * dt;
           h.tumble = f * TAU;
-          if (Math.random() < 0.6) this.fx.mote(p.x, rand(0.2, 1), p.z, { c: 0x5a35c8, s: 0.6, l: 0.35 });
+          if (Math.random() < 0.6) this.fx.mote(p.x, rand(0.2, 1), p.z, { c: 0x2a1266, s: 0.8, l: 0.35, k: PUFF });
         } else if (a.id === 'leap') {
           mv = 0;
           const k = clamp(a.t / 0.56, 0, 1);
@@ -1128,11 +1083,11 @@ export const Combat = (Base) =>
                 e.z += (dz / d) * 4.6 * dt;
               }
             });
+          this.fx.whirl(p.x, p.z, r, h.face + h.spin, h.edge);
           if (a.tick <= 0) {
             a.tick = 0.23 / (1 + s.aspd) / (p.roar > 0 ? 1.2 : 1);
             a.n++;
             sfx('swing', a.n % 3);
-            this.fx.slash(p.x, 1, p.z, h.face + h.spin, r, 4.6, 1, { c2: h.edge, dur: 0.26 });
             this.near(p.x, p.z, r, (e) => this.hit(e, D.SKILLS.whirl.mult, { src: 'whirl', knock: this.s.mods.whirl === 'pull' ? 0 : 1.6 }));
             if (this.s.mods.whirl === 'blades' && a.n % 2 === 0) {
               const f0 = rand(TAU);
@@ -1224,7 +1179,7 @@ export const Combat = (Base) =>
       h.update(dt, this.time, p.moving, { x: ml ? Math.sin(la) : 0, z: ml ? Math.cos(la) : 1 });
       const c = h.cname,
         f = h.clip ? h.ct / h.cd : 0;
-      this.trail.update(dt, !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t);
+      this.trail.update(dt, !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t, h.root.position);
       if (p.moving > 0.5 && Math.random() < dt * 9)
         this.fx.mote(p.x + rand(-0.2, 0.2), 0.1, p.z + rand(-0.2, 0.2), { vy: 0.6, c: 0xffffff, s: 0.35, l: 0.4 });
       if (a?.id !== 'arrive' && !(p.act?.id === 'arrive')) this.enter(w.platformAt(p.x, p.z) || (this.seen[0] ? 0 : -1));
@@ -1274,16 +1229,14 @@ export const Combat = (Base) =>
     }
     blade(f) {
       const p = this.p,
-        m = new T.Mesh(new Geo().add(ico(0.3, 0), [0x1a0b3d, 0xb98cff], { s: [2, 0.3, 0.8] }).build(), toon()),
         hit = new Set();
       let x = p.x + Math.sin(f) * 1.5,
         z = p.z + Math.cos(f) * 1.5;
-      this.fx.add(m, 0.75, (t, q) => {
+      this.fx.add(null, 0.75, (t) => {
         const d = t * 11;
         const X = x + Math.sin(f) * d,
           Z = z + Math.cos(f) * d;
-        q.position.set(X, 1, Z);
-        q.rotation.y += 0.5;
+        this.fx.moonBlade(X, Z, f, t, this.hero.edge);
         this.near(X, Z, 0.7, (e) => {
           if (!hit.has(e)) {
             hit.add(e);
