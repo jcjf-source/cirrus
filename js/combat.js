@@ -1260,7 +1260,28 @@ export const Combat = (Base) =>
         v = Math.hypot(p.mx, p.mz),
         near = l > 1e-5 && !this.world.lock && this.world.rocksBy(p.x, p.z, 0.5);
       p.skirtT = (p.skirtT || 0) - dt;
-      if (!near || !near.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + 0.45)) return;
+      const rock = near && near.find((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + 0.45);
+      if (!rock) return (p.wedge = 0);
+      // held between it and the edge of the island: no way through on this side, so back out and round by the other
+      const gone = Math.hypot(p.x - (p.skX ?? 1e9), p.z - (p.skZ ?? 1e9));
+      p.skX = p.x;
+      p.skZ = p.z;
+      if (!(p.wedge < 0)) p.wedge = gone < v * dt * 0.15 ? (p.wedge || 0) + dt : 0;
+      if (p.wedge > 0.12) {
+        const c = this.world.lay.P[this.world.platformAt(p.x, p.z)] || rock,
+          a = rock.z - p.z,
+          b = p.x - rock.x;
+        // of the two ways round, the one that leads inland
+        p.side = a * (c.x - p.x) + b * (c.z - p.z) < 0 ? -1 : 1;
+        p.wedge = -1;
+      }
+      if (p.wedge < 0) {
+        const d = Math.hypot(rock.x - p.x, rock.z - p.z) || 1,
+          k = (v * dt * 1.5 * p.side) / d;
+        [p.x, p.z] = [p.x + (rock.z - p.z) * k, p.z + (p.x - rock.x) * k];
+        this.world.clampPos(p, 0.5);
+        return;
+      }
       const nx = x / l,
         nz = z / l,
         into = -(p.mx * nx + p.mz * nz) / (v || 1),
