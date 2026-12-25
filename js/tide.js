@@ -683,7 +683,7 @@ export const Tide = (Base) =>
       /* taking turns: only a few may be about to strike */
       if (ripe && blows < most && !p.dead && this.mode === 'play' && T0 > (this.nextBlow || 0) && !this.cine?.lock) {
         this.nextBlow = T0 + max(0.16, 0.34 - this.s.tier * 0.02) * rand(0.8, 1.2);
-        this.raise(ripe);
+        this.windup(ripe);
       }
     }
     // where one of them would like to be going
@@ -809,7 +809,7 @@ export const Tide = (Base) =>
     }
 
     /* ---------- their blows ---------- */
-    raise(e) {
+    windup(e) {
       const p = this.p,
         q = e.prey?.on && e.pd > 3 ? e.prey : p,
         t = e.d.wind / e.sp;
