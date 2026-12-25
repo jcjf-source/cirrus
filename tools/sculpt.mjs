@@ -389,6 +389,7 @@ export function pack(M, skinned) {
     };
   if (M.line !== undefined) o.line = M.line;
   if (M.m?.some((v) => v)) o.m = b64(new Uint8Array(M.m.map((v) => Math.round(max(0, min(1, v)) * 255))));
+  if (M.t) o.t = b64(new Uint16Array(M.t.map((v) => Math.round(max(0, min(1, v)) * 65535)))); // four a vertex: see tools/boss.mjs
   if (skinned) {
     o.j = b64(new Uint8Array(M.j));
     // the four must add up to exactly 255, or a model far from the origin of its bones is pulled about
