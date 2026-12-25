@@ -28,14 +28,21 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | File | What it holds |
 | --- | --- |
 | `js/data.js` | Everything to tune: skills, modifiers, talents, items, enemies, island palettes, difficulty scaling |
-| `js/game.js` | Combat, enemy behaviour, the boss, loot, travel, saving |
-| `js/world.js` | Island generation, props, the airship, where you can walk |
-| `js/models.js` | The gladiator, swords, animation poses, enemy models |
+| `js/game.js` | The frame, islands, camera, travel, saving |
+| `js/combat.js` | Damage, the player, every skill |
+| `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
+| `js/loot.js` | Drops, equipping, the forge |
+| `js/world.js` | Island generation, sky, sea of cloud, where you can walk |
+| `js/scenery.js` | Plazas, gates, trees, bridges, the airship |
+| `js/hero.js`, `js/sword.js` | The gladiator, animation poses, the cape, the swords |
+| `js/foes.js`, `js/bossmodel.js` | The creatures of light and their leader |
 | `js/fx.js` | Particles, sparks, shattering, attack warnings, slashes |
 | `js/post.js` | Bloom, colour grade, shockwaves |
 | `js/ui.js` | HUD, menus, input |
 | `js/audio.js` | Synthesised sound, and music that follows the fight |
 | `js/gfx.js` | Shared rendering helpers |
+| `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
+| `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs` |
 
 The game lowers its resolution, then its effects, when a device struggles. Menu, Picture sets this by hand.
 

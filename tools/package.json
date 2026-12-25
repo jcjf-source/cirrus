@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "description": "Offline sculpting tools. The game itself has no build step.", "dependencies": { "meshoptimizer": "1.3.0" } }

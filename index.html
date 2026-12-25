@@ -1,43 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Cirrus gladiator prototype</title>
-<meta name="claude:search" content="A playable 3D action RPG prototype in a bright sky-fantasy world of floating islands, blossom trees and airships. You play a gladiator of the dark with a giant two-handed sword, fighting porcelain creatures of light, collecting randomised loot, choosing skill modifiers and charting a talent constellation. Isometric hack and slash in the vein of Path of Exile, Lost Ark or Diablo, for phone touch or mouse and keyboard.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<canvas id="view"></canvas>
-<canvas id="over"></canvas>
-<div id="hurt"></div><div id="flash"></div>
+  <head>
+    <meta charset="utf-8" />
+    <title>Cirrus gladiator prototype</title>
+    <meta
+      name="claude:search"
+      content="A playable 3D action RPG prototype in a bright sky-fantasy world of floating islands, blossom trees and airships. You play a gladiator of the dark with a giant two-handed sword, fighting porcelain creatures of light, collecting randomised loot, choosing skill modifiers and charting a talent constellation. Isometric hack and slash in the vein of Path of Exile, Lost Ark or Diablo, for phone touch or mouse and keyboard."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <canvas id="over"></canvas>
+    <div id="hurt"></div>
+    <div id="flash"></div>
 
-<div id="hud" hidden>
-  <div id="vitals">
-    <button id="lvl" aria-label="Open talents">1</button>
-    <div id="bars"><div class="bar hp"><i class="lag"></i><i class="v"></i><b></b></div><div class="bar um"><i class="v"></i></div><div class="bar xp"><i class="v"></i></div></div>
-  </div>
-  <nav id="tabs">
-    <button data-open="gear" aria-label="Gear"></button><button data-open="stars" aria-label="Talents"></button><button data-open="arts" aria-label="Skills"></button><button data-open="menu" aria-label="Menu"></button>
-  </nav>
-  <div id="boss" hidden><span></span><div class="bar"><i class="lag"></i><i class="v"></i></div></div>
-  <div id="stick" hidden><i></i></div>
-  <div id="skills"></div>
-  <button id="sail" hidden>Board the airship</button>
-  <div id="got"></div>
-</div>
-<div id="banner"><h2></h2><p></p></div>
-<div id="say"></div>
-<div id="toast"></div>
+    <div id="hud" hidden>
+      <div id="vitals">
+        <button id="lvl" aria-label="Open talents">1</button>
+        <div id="bars">
+          <div class="bar hp"><i class="lag"></i><i class="v"></i><b></b></div>
+          <div class="bar um"><i class="v"></i></div>
+          <div class="bar xp"><i class="v"></i></div>
+        </div>
+      </div>
+      <nav id="tabs">
+        <button data-open="gear" aria-label="Gear"></button><button data-open="stars" aria-label="Talents"></button
+        ><button data-open="arts" aria-label="Skills"></button><button data-open="menu" aria-label="Menu"></button>
+      </nav>
+      <div id="boss" hidden>
+        <span></span>
+        <div class="bar"><i class="lag"></i><i class="v"></i></div>
+      </div>
+      <div id="stick" hidden><i></i></div>
+      <div id="skills"></div>
+      <button id="sail" hidden>Board the airship</button>
+      <div id="got"></div>
+    </div>
+    <div id="banner">
+      <h2></h2>
+      <p></p>
+    </div>
+    <div id="say"></div>
+    <div id="toast"></div>
 
-<section id="title">
-  <div class="top"><h1>Cirrus</h1><p>The light was never kind. You are what lives in its shadow, and you have brought a very large sword.</p></div>
-  <div class="go"><p id="load">Raising the islands</p><button id="play" hidden>Set sail</button><button id="again" class="quiet" hidden>Start over</button></div>
-</section>
-<section id="dead" hidden><h2>The light found you</h2><p>Shadows do not stay down.</p><button id="rise">Rise again</button></section>
-<section id="panel" hidden><header><div id="ptabs"></div><button id="close" aria-label="Close">Close</button></header><div id="pbody"></div></section>
-<section id="voyage" hidden><h2>Where to next?</h2><p>Every island is stronger than the last. Harder skies hide better loot.</p><div id="isles"></div><button id="stay" class="quiet">Not yet</button></section>
-<script type="module" src="js/main.js"></script>
-</body>
+    <section id="title">
+      <div class="top">
+        <h1>Cirrus</h1>
+        <p>The light was never kind. You are what lives in its shadow, and you have brought a very large sword.</p>
+      </div>
+      <div class="go">
+        <p id="load">Raising the islands</p>
+        <button id="play" hidden>Set sail</button><button id="again" class="quiet" hidden>Start over</button>
+      </div>
+    </section>
+    <section id="dead" hidden>
+      <h2>The light found you</h2>
+      <p>Shadows do not stay down.</p>
+      <button id="rise">Rise again</button>
+    </section>
+    <section id="panel" hidden>
+      <header>
+        <div id="ptabs"></div>
+        <button id="close" aria-label="Close">Close</button>
+      </header>
+      <div id="pbody"></div>
+    </section>
+    <section id="voyage" hidden>
+      <h2>Where to next?</h2>
+      <p>Every island is stronger than the last. Harder skies hide better loot.</p>
+      <div id="isles"></div>
+      <button id="stay" class="quiet">Not yet</button>
+    </section>
+    <script type="module" src="js/main.js"></script>
+  </body>
 </html>
