@@ -13,6 +13,8 @@ import { Ai } from './ai.js';
 import { BossFight } from './bossfight.js';
 import { Encounters } from './encounter.js';
 import { Swarm } from './swarm.js';
+import { Campaign } from './campaign.js';
+import { Powers } from './powers.js';
 import * as D from './data.js';
 
 const SAVE = 'cirrus.save.v1',
@@ -36,6 +38,13 @@ const fresh = () => ({
   first: true,
   clears: 0,
   tips: {}, // advice already given
+  dry: { r: 0, m: 0 }, // items since the last rare, since the last mythic
+  codex: {}, // powers learned from broken mythics
+  sift: 0,
+  realm: null,
+  goal: 0,
+  done: [],
+  best: 0,
 });
 
 class Core {
@@ -364,7 +373,7 @@ class Core {
   }
   refreshSword() {
     const g = this.s.gear.sword;
-    if (g) this.hero.setSword(g.base, g.rarity);
+    if (g) this.hero.setSword(D.swordLook(g), g.rarity);
     this.trail.u.b.value.set(this.hero.edge);
   }
   stats() {
@@ -625,6 +634,7 @@ class Core {
     this.tasks = [];
     const keep = T0.filter((f) => f(dt) !== false);
     this.tasks = this.wipeTasks ? [] : [...keep, ...this.tasks];
+    this.updatePowers(dt);
     this.updateLoot(dt);
     this.fx.update(dt);
     this.world.update(this.time, dt, this.cam);
@@ -901,10 +911,11 @@ class Core {
     });
   }
   swordShot(it) {
-    const key = it.base + '_' + it.rarity,
+    const look = D.swordLook(it),
+      key = look + '_' + it.rarity,
       C = (this.thumbs ??= {});
     return (C[key] ??= this.studio(128, 128, (S, cam) => {
-      const g = swordGeo(it.base, it.rarity),
+      const g = swordGeo(look, it.rarity),
         o = new T.Group();
       o.add(new T.Mesh(g.s, this.hero.mat), new T.Mesh(g.g, glowMat(1.2)));
       o.rotation.set(0, 0.25, -0.78);
@@ -928,4 +939,4 @@ class Core {
   }
 }
 
-export class Game extends Encounters(BossFight(Ai(Loot(Combat(Core))))) {}
+export class Game extends Powers(Campaign(Encounters(BossFight(Ai(Loot(Combat(Core))))))) {}
