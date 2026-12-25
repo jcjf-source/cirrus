@@ -1972,4 +1972,5 @@ export const duel = {
   start,
   think,
   die,
+  warm: (g) => [new T.Mesh(g.waits.trail.m.geometry, g.waits.trail.m.material)], // the ribbon behind the blade
 };

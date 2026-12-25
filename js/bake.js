@@ -1275,7 +1275,16 @@ export function sky(sr) {
 }
 
 if (typeof document === 'undefined' && typeof postMessage === 'function')
-  onmessage = () => {
+  onmessage = ({ data }) => {
+    // the echo first: it is wanted at the first tap
+    if (data.sky) {
+      const ch = sky(data.sky);
+      postMessage(
+        { sky: ch, sr: data.sky },
+        ch.map((c) => c.buffer),
+      );
+      if (data.only) return;
+    }
     for (const n of NAMES) {
       const b = bake(n);
       postMessage(

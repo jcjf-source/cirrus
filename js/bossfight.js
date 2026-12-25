@@ -23,7 +23,9 @@ export const BossFight = (Base) =>
     /* ---------- what every boss shares ---------- */
     // who waits on this island: Aurelienne first, then whoever the voyage promised
     bossWho() {
-      return this.s.first || !BOSSES[this.s.boss] ? 'aurelienne' : this.s.boss;
+      const who = this.s.first || !BOSSES[this.s.boss] ? 'aurelienne' : this.s.boss;
+      // someone whose files never arrived is stood in for by someone whose files did
+      return BOSSES[who].model ? who : Object.keys(BOSSES).find((k) => BOSSES[k].model) || who;
     }
     bossStart(B) {
       const who = this.bossWho();

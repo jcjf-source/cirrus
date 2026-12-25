@@ -946,7 +946,7 @@ export const Tide = (Base) =>
     }
     // the most that may stand on an island at once
     brim() {
-      return min(MOST - 10, [120, 230, 300][this.quality] ?? 230);
+      return min(MOST - 10, ([120, 230, 300][this.quality] ?? 230) * (1 - 0.25 * (this.thin || 0)));
     }
     startTide(i) {
       const s = this.s,

@@ -23,6 +23,21 @@ K.fog_fragment = `#ifdef USE_FOG
   #endif
   float ff=max(smoothstep(52.,fogFar,vFogDepth),smoothstep(-3.,-26.,vFP.y)*.72); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);
 #endif`;
+// The soft edge of a shadow from five looks at the shadow map instead of seventeen: at this size the eye cannot tell,
+// and on a phone it was a quarter of the work of every frame.
+{
+  const b = ') * ( 1.0 / 17.0 );',
+    s = K.shadowmap_pars_fragment,
+    i = s.indexOf('texture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy0 )'),
+    from = s.lastIndexOf('shadow = (', i),
+    to = s.indexOf(b, i);
+  const look = (x, y) => `texture2DCompare( shadowMap, shadowCoord.xy + vec2( ${x}, ${y} ) * vec2( dx1, dy1 ), shadowCoord.z )`;
+  if (i > 0 && to > 0)
+    K.shadowmap_pars_fragment =
+      s.slice(0, from) +
+      `shadow = ( ${look('0.', '0.')} + ${look('.38', '.92')} + ${look('-.92', '.38')} + ${look('-.38', '-.92')} + ${look('.92', '-.38')} ) * .2;` +
+      s.slice(to + b.length);
+}
 export const GLOW = 2.1; // how far past white the lamps, halos and sword edges burn
 export const TAU = Math.PI * 2;
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
