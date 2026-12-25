@@ -6,6 +6,9 @@ import { BOSSES, loadBoss } from './bosses.js';
 const $ = (s) => document.querySelector(s),
   input = makeInput();
 let game, ui;
+const cover = $('#cover'),
+  // should the painting not arrive, the ship at the dock is still there to look at
+  painted = () => game.mode === 'title' && cover.isConnected && !cover.classList.contains('gone') && cover.lastElementChild.naturalWidth > 0;
 try {
   game = new Game($('#view'), input);
 } catch (e) {
@@ -15,6 +18,7 @@ try {
 ui = new UI(game, input);
 game.invite().catch(() => {}); // the way is clear now that the page itself is in
 let last = performance.now(),
+  drawn = 0, // frames, since everything was ready
   lost = false,
   ready = false;
 // the system may take the graphics away, most often while the game is in the background. Usually it gives them back
@@ -91,6 +95,9 @@ if (saved) {
 }
 const play = () => {
   audioStart();
+  // the painting gives way once the island behind it has been drawn
+  requestAnimationFrame(() => cover.classList.add('gone'));
+  setTimeout(() => cover.remove(), 900);
   $('#title').hidden = true;
   $('#hud').hidden = false;
   if (game.staged()) game.begin();
@@ -115,9 +122,13 @@ function frame(now) {
   last = now;
   ui.pointer();
   game.step(Math.max(0, Math.min(0.034, ms / 1000)));
-  // nothing shows behind a full menu, so let the phone cool down
-  const covered = ui.covered || game.leaving || lost;
-  if (!covered) game.view();
+  // nothing shows behind a full menu or the painting, so let the phone cool down
+  // (but for a few frames, or the first ones would hold up the start of play)
+  const covered = ui.covered || game.leaving || lost || (painted() && (!ready || drawn > 8));
+  if (!covered) {
+    game.view();
+    if (ready) drawn++;
+  }
   ui.draw();
   ui.hud();
   if (ms < 250 && !covered && ready) game.tune(ms, performance.now() - t0);

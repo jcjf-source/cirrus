@@ -230,7 +230,8 @@ export class UI {
       this.btn[id] = b;
       this.bindBtn(b, id);
     }
-    $('#close').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>';
+    // the painted frames of the menus, fetched before the first menu is opened
+    for (const k of ['panel', 'btn-main', 'btn-iron', 'btn-quiet', 'divider-sun', 'divider-fleur', 'banner', 'close', 'tab', 'wax']) new Image().src = `art/ui/${k}.webp`;
     $('#close').onclick = () => this.close();
     $('#ptabs').innerHTML = Object.entries(TABS)
       .map(([k, n]) => `<button data-t="${k}">${glyph(k)}<span>${n}</span></button>`)
@@ -1206,7 +1207,7 @@ export class UI {
           : [...new Set([...Object.keys(old.imp || {}), ...Object.keys(old.st)])].filter(
               (k) => !(k in it.st) && !(k in (it.imp || {})) && sum(old, k) > 0,
             );
-    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}</div><button id="sx" aria-label="Put away">×</button></div>${
+    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''} ${worn ? 'worn' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}</div><button id="sx" aria-label="Put away">×</button></div>${
       f
         ? `<div class="vs">${old ? delta(f.v - 1, 'overall', 1) : ''}${delta(f.d, 'damage', 1)}${delta(f.l, 'life')}${delta(f.r, 'armour')}</div>`
         : ''
@@ -1632,7 +1633,7 @@ export class UI {
       L = g.voyages(),
       go = g.goal(),
       near = L.find((v) => v.story);
-    $('#voyage h2').innerHTML = `Where to next?${g.s.clears < 3 ? '<small>Omens make an island worse, and what falls there better</small>' : ''}`;
+    $('#voyage h2').innerHTML = `<span class="plaque">Where to next?</span>${g.s.clears < 3 ? '<small>Omens make an island worse, and what falls there better</small>' : ''}`;
     this.drop();
     g.paused = true;
     g.atShip = false;
