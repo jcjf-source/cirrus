@@ -11,7 +11,7 @@ const { hypot, sin, cos, atan2, sqrt, exp, min, max, abs, random, PI } = Math,
   CELL = 1.1,
   GRID = 64,
   FLY = 1.15, // how high a fledgling flies
-  BURSTS = [30, 56, 84], // breaking at once, by quality
+  BURSTS = [28, 44, 80], // breaking at once, by quality
   MARKS = [25, 50, 100, 200, 400],
   WORDS = ['Good work', 'They keep coming. Good', 'Somebody will have to sweep', 'The boatmen will hear of this', 'Leave some for the others'],
   cellOf = (x, z) => ((Math.floor(x / CELL) & (GRID - 1)) << 6) | (Math.floor(z / CELL) & (GRID - 1));
@@ -267,7 +267,7 @@ export const Tide = (Base) =>
       this.cancel(e);
       s.kills++;
       this.fallen = (this.fallen || 0) + 1; // this frame
-      this.xp(e.d.xp * e.xpk * 0.32 * D.scaleXp(s.tier));
+      this.xp(e.d.xp * e.xpk * 0.26 * D.scaleXp(s.tier));
       p.sip += 0.09 * (1 + (this.st.sipx || 0)); // slay() pours the flask out at 12; here we only save up
       if (p.sip >= 12) {
         p.sip -= 12;
@@ -499,7 +499,6 @@ export const Tide = (Base) =>
       const M = this.mob,
         n = min(M.length, 512),
         p = this.p,
-        w = this.world,
         T0 = this.time,
         boss = this.boss;
       if (this.here >= 0) this.stood = this.here;
@@ -835,7 +834,7 @@ export const Tide = (Base) =>
         a = e.face,
         s = sin(a),
         c = cos(a),
-        D0 = e.dmg * (e.prey?.on ? 0.7 : 1);
+        D0 = e.dmg * (e.prey?.on ? 0.5 : 1);
       if (e.kind === 'hound') {
         this.blow(e, (X, Z) => abs((X - x) * c - (Z - z) * s) < 0.85 && (X - x) * s + (Z - z) * c > -0.3 && (X - x) * s + (Z - z) * c < 3.7, D0);
         e.vx += s * 15;
@@ -897,7 +896,7 @@ export const Tide = (Base) =>
       const H = this.horde,
         cx = this.look.x,
         cz = this.look.z,
-        rim = [0, 8.5, 99][this.quality] ?? 8.5,
+        rim = [0, 7, 99][this.quality] ?? 7,
         t = this.time;
       H.begin();
       for (const pass of [0, 1]) {
@@ -954,7 +953,7 @@ export const Tide = (Base) =>
         P = this.world.lay.P[i],
         p = this.p,
         first = s.first,
-        n = Math.round((first ? 170 : min(540, 300 + s.tier * 24)) * (this.omen('horde') ? 1.3 : 1) * ([0.62, 1, 1.15][this.quality] ?? 1));
+        n = Math.round((first ? 200 : min(640, 340 + s.tier * 28)) * (this.omen('horde') ? 1.3 : 1) * ([0.62, 1, 1.15][this.quality] ?? 1));
       // the side they come from first: the far one, where you can see it
       const a = PI + clamp(angDiff(PI, atan2(P.x - p.x, P.z - p.z)), -0.9, 0.9);
       this.tide = {
@@ -1030,7 +1029,7 @@ export const Tide = (Base) =>
       V.t += dt;
       let alive = V.left - V.store; // on their feet now
       for (const f of V.fronts) alive -= f.n;
-      if (V.left <= 0 && !V.store) {
+      if (V.left <= 0 && !V.store && !this.foes.some((e) => e.pack === 'tide' && !e.dead)) {
         this.tide = null;
         return this.ebb(P);
       }

@@ -175,7 +175,7 @@ export const Encounters = (Base) =>
       if (p.dead || this.boss) return;
       const here = this.world.platformAt(p.x, p.z),
         E = this.enc[here];
-      if (this.tide) return;
+      if (this.tide && (this.tide.i === here || this.mob.length > 40)) return;
       if (!E || !E.waves.length) return;
       let left = 0;
       for (const e of this.foes) if (e.plat === here) left += e.horde ? HEAD.horde : e.weak ? HEAD.swarm : HEAD[e.kind] || 1;
