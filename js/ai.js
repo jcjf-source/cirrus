@@ -262,6 +262,15 @@ export const Ai = (Base) =>
           this.arrive(e, dt);
           continue;
         }
+        // while the ring is closed, those outside it wait where they are
+        if (w.lock && e.pack !== 'boss' && Math.hypot(e.x - w.lock.x, e.z - w.lock.z) > w.lock.r) {
+          this.cancel(e);
+          e.st = 'idle';
+          e.vx = e.vz = 0;
+          e.m.root.position.set(e.x, 0, e.z);
+          e.m.update(this.time + e.ph, dt, 0);
+          continue;
+        }
         // struck things stutter for a moment while the rest of the world carries on
         if (e.jolt > 0) {
           e.jolt -= dt;

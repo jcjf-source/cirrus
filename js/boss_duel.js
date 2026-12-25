@@ -1574,7 +1574,7 @@ function bind(g, e) {
   p.act = { id: 'lock', t: 0, dur: 1e9 };
   p.buf = null;
   h.face = a + PI;
-  h.spin = 0;
+  h.spin = h.tumble = 0;
   h.play('lock', 1e9);
   M.pose('bind', 0, 20);
   g.ui.toast('Hold attack and push', 1800);

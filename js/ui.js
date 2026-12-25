@@ -870,7 +870,7 @@ export class UI {
   }
   open(tab) {
     const g = this.g;
-    if (g.mode !== 'play') return;
+    if (g.mode !== 'play' || g.leaving || !$('#voyage').hidden) return;
     audioStart();
     sfx('ui');
     this.drop();
