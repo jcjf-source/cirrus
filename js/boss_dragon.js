@@ -454,6 +454,7 @@ const MOVES = {
           hot.rim = 0;
           hot.dmg = c.dm * 1.05;
           sfx('heavy');
+          sfx('coil');
           M.pace = 9;
           c.each(T0, (k, s) => {
             roll = k < 0.12 ? (k * k) / 0.24 : k > 0.9 ? 1 - ((1 - k) * (1 - k)) / 0.2 : k - 0.06;
@@ -544,6 +545,7 @@ const MOVES = {
           hot.rim = 6.4;
           hot.dmg = c.dm;
           sfx('heavy');
+          sfx('coil');
           c.each(T0, (k, s) => {
             th += w * s * Math.min(1, k * 8) * Math.min(1, (1 - k) * 8 + 0.15);
             const q = M.at(LONG - 2, V0);
@@ -610,7 +612,7 @@ const MOVES = {
             const reach = 15;
             glow.add(core);
             e.mode = 'fire';
-            sfx('big');
+            g.bossHum(e, 'breath');
             e.marks.push(
               g.fx.add(glow, T0 * c.q, (k) => {
                 const m = M.mouth(V0);
@@ -1012,10 +1014,11 @@ const MOVES = {
       () => {
         let k = 0,
           left = 8,
+          creak = 1.1,
           squeeze = false;
         e.shield = full;
         g.ui.toast('Break the coil, or roll over it', 2800);
-        sfx('choir');
+        sfx('coil');
         M.shape = (s0, o) => {
           const s = s0 + M.left(),
             r = lerp(R0, R1, k),
@@ -1038,6 +1041,10 @@ const MOVES = {
             left--;
             g.fx.shards(e.x, 1.2, e.z, 9, CHIPS, 7);
             sfx('chain');
+          }
+          if ((creak -= dt) < 0) {
+            creak = 1.1;
+            sfx('coil', 1, rand(-0.5, 0.5));
           }
           if (Math.random() < dt * 30) {
             const q = M.at(rand(LONG * 0.6), V0);
@@ -1196,7 +1203,7 @@ export function dragonStart(g, B) {
     M.sunTo = 1.5;
     M.glow = 1.5;
     g.shake(0.7);
-    sfx('big');
+    g.bossHum(e, 'roar_dragon');
     g.post.wave(M.head.x, 4, M.head.z, 1.8, g.cam);
     g.fx.ring(B.x, B.z - 3, 9, 0xffd98a, 0.8);
   });
@@ -1331,7 +1338,7 @@ function burnThrough(g, e) {
     g.shake(1.1);
     g.freeze = 0.12;
     g.buzz(90);
-    sfx('big');
+    g.bossHum(e, 'roar_dragon');
     sfx('shatter');
     const h = M.head;
     g.post.wave(h.x, h.y, h.z, 2.6, g.cam);

@@ -55,7 +55,7 @@ export const BossFight = (Base) =>
       e.marks = [];
       e.immune = true;
       e.B = B;
-      e.max = e.hp = e.max * (this.s.first ? 0.82 : 1);
+      e.max = e.hp = e.max * (this.s.first ? 0.76 : 1);
       this.boss = e;
       w.lock = { x: B.x, z: B.z, r: B.r };
       setMood(2, { boss: who });
@@ -101,8 +101,18 @@ export const BossFight = (Base) =>
       this.post.wave(x, 0, z, 1.6, this.cam);
       this.buzz(35);
     }
+    // a long sound that belongs to a move, and stops when the move does
+    bossHum(e, name) {
+      const stop = sfx(name, 1, this.pan(e.x));
+      if (stop) e.hums = [...(e.hums || []).slice(-2), stop];
+    }
+    bossHush(e) {
+      for (const stop of e.hums || []) stop();
+      e.hums = null;
+    }
     // forget whatever she was in the middle of, and take its warnings off the ground
     bossDrop(e) {
+      this.bossHush(e);
       e.turnId++;
       for (const m of e.marks) this.fx.kill(m);
       e.marks = [];
@@ -620,7 +630,7 @@ export const BossFight = (Base) =>
         sfx('big');
         this.ui.flash();
         this.fx.ring(B.x, B.z, B.r, 0xffe0a0, 0.6);
-        if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < 3)) this.hurt(dm * 2.6);
+        if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < 3)) this.hurt(dm * 2);
       });
       end(t + 0.35, 1.2);
     }
@@ -822,6 +832,7 @@ export const BossFight = (Base) =>
       this.bossDead = true;
       this.boss = null;
       e.dead = true;
+      this.bossHush(e);
       this.tasks = [];
       this.bolts = [];
       for (const it of this.fx.items) this.fx.kill(it);

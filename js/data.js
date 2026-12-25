@@ -101,18 +101,18 @@ export const SKILLS = {
 export const ORDER = ['fissure', 'whirl', 'leap', 'chain', 'roar', 'night'];
 
 export const FOES = {
-  wisp: { name: 'Lumen Wisp', hp: 17, dmg: 15, spd: 5, r: 0.4, xp: 4, light: 1, drop: 0.12 },
-  choir: { name: 'Choirling', hp: 38, dmg: 10, spd: 3.2, r: 0.5, xp: 9, light: 1, drop: 0.28 },
-  votary: { name: 'Gilded Votary', hp: 82, dmg: 20, spd: 3.1, r: 0.62, xp: 14, drop: 0.36 },
-  hart: { name: 'Dawnhart', hp: 125, dmg: 26, spd: 3.8, r: 0.8, xp: 20, drop: 0.5 },
+  wisp: { name: 'Lumen Wisp', hp: 17, dmg: 18, spd: 5, r: 0.4, xp: 4, light: 1, drop: 0.12 },
+  choir: { name: 'Choirling', hp: 38, dmg: 13, spd: 3.2, r: 0.5, xp: 9, light: 1, drop: 0.28 },
+  votary: { name: 'Gilded Votary', hp: 82, dmg: 25, spd: 3.1, r: 0.62, xp: 14, drop: 0.36 },
+  hart: { name: 'Dawnhart', hp: 125, dmg: 31, spd: 3.8, r: 0.8, xp: 20, drop: 0.5 },
   candle: { name: 'Candlemother', hp: 105, dmg: 0, spd: 2.2, r: 0.6, xp: 22, drop: 0.6 },
-  boss: { name: 'Aurelienne, the Kindly Light', hp: 4000, dmg: 24, spd: 3.4, r: 1.5, xp: 260, drop: 1 },
+  boss: { name: 'Aurelienne, the Kindly Light', hp: 8200, dmg: 44, spd: 3.4, r: 1.5, xp: 260, drop: 1 },
 };
 // the small ones that come in hundreds (tide.js). wind: seconds of warning, reach: how far a blow carries
 export const HORDE = {
-  hound: { name: 'Porcelain Hound', hp: 9, dmg: 7, spd: 5.4, r: 0.4, xp: 1.1, wind: 0.62, reach: 3.1, h: 1.2 },
-  pilgrim: { name: 'Candle Pilgrim', hp: 13, dmg: 8, spd: 3.3, r: 0.42, xp: 1.3, wind: 0.8, reach: 2.2, h: 1.7 },
-  fledge: { name: 'Fledgling', hp: 7, dmg: 6, spd: 5, r: 0.4, xp: 1, wind: 0.74, reach: 3.2, h: 1.7 },
+  hound: { name: 'Porcelain Hound', hp: 9, dmg: 12, spd: 5.4, r: 0.4, xp: 1.1, wind: 0.62, reach: 3.1, h: 1.2 },
+  pilgrim: { name: 'Candle Pilgrim', hp: 13, dmg: 14, spd: 3.3, r: 0.42, xp: 1.3, wind: 0.8, reach: 2.2, h: 1.7 },
+  fledge: { name: 'Fledgling', hp: 7, dmg: 10, spd: 5, r: 0.4, xp: 1, wind: 0.74, reach: 3.2, h: 1.7 },
 };
 export const TRAITS = [
   { id: 'blaze', name: 'Radiant' },
