@@ -413,7 +413,7 @@ export class Warnings extends Batch {
         float w=fwidth(d)+.004, k=D.w, late=smoothstep(.78,1.,k)*B.y; if(d<-.085) discard;
         float rim=smoothstep(-w,0.,d)*smoothstep(.1+w,.1,d), hair=smoothstep(.045+w,.045,abs(d-.26))*.35, f=smoothstep(w,-w,e-k*sz), front=smoothstep(.09+w,.03,abs(e-k*sz))*B.y;
         float chev=B.x>.5?smoothstep(.12,.0,abs(fract((m.y-abs(m.x)*.6)*.5-k*2.)-.5)-.1):0.;
-        float al=.13+exp(-max(d,0.)*2.)*.2+f*(.24+chev*.13); vec3 c=mix(A.rgb,A.rgb*1.15+.05,f); al=max(al,hair+al*.6); al=max(al,front*.85*step(0.,d)); c=mix(c,mix(A.rgb,vec3(1.),.55)*1.2,front); al=mix(al,.97,rim); c=mix(c,mix(A.rgb,vec3(1.),.04+.7*late)*(1.+.5*late),rim); al+=late*.1;
+        float al=(.13+f*(.24+chev*.13))*(1.-.4*step(B.x,.5)*smoothstep(7.,15.,sz))+exp(-max(d,0.)*2.)*.2; vec3 c=mix(A.rgb,A.rgb*1.15+.05,f); al=max(al,hair+al*.6); al=max(al,front*.85*step(0.,d)); c=mix(c,mix(A.rgb,vec3(1.),.55)*1.2,front); al=mix(al,.97,rim); c=mix(c,mix(A.rgb,vec3(1.),.04+.7*late)*(1.+.5*late),rim); al+=late*.1;
         float out_=smoothstep(w,-w,d); c=mix(c,vec3(.13,.01,.08),out_); al=mix(al,.5*smoothstep(-.085,-.02,d),out_);
         al*=A.a; if(al<.01) discard; gl_FragColor=vec4(c,min(al,.97));${COL}}`,
       { polygonOffset: true, polygonOffsetFactor: -2 },

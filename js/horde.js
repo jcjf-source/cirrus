@@ -80,7 +80,7 @@ function mats(kind) {
         '#include <opaque_fragment>',
         `float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6); outgoingLight+=vec3(.5,.36,.16)*smoothstep(.25,.6,rm);
         outgoingLight=mix(outgoingLight,vColor.rgb*2.2,vH.z);
-        outgoingLight=mix(outgoingLight,vec3(1.),vH.x*.8); outgoingLight=mix(outgoingLight,vec3(1.35,.09,.13),vH.y);\n#include <opaque_fragment>`,
+        outgoingLight=mix(outgoingLight,vec3(1.,.95,1.),vH.x*.5); outgoingLight=mix(outgoingLight,vec3(1.35,.09,.13),vH.y);\n#include <opaque_fragment>`,
       );
   };
   m.customProgramCacheKey = () => 'horde' + kind;
