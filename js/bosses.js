@@ -3,6 +3,7 @@
 //   hp, spd, r, dmg, xp   replace the values of D.FOES.boss where given
 //   model({ M, body, add, lit })   builds the body (see bossmodel.js)
 //   start(g, B), think(g, e, dt, d, ang, go), die(g, e)   the fight. g is the game
+//   warm(g)   optional: meshes with the materials that only turn up in the middle of the fight, so they are compiled before it
 import { bossModel } from './bossmodel.js';
 
 export const BOSSES = {

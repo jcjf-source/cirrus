@@ -4,7 +4,8 @@ import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 
-const O = new T.Object3D();
+const O = new T.Object3D(),
+  SPACE = { wisp: 1.4, choir: 1.9 }; // these like room between them
 
 export const Ai = (Base) =>
   class extends Base {
@@ -388,7 +389,7 @@ export const Ai = (Base) =>
           if (f !== e && !f.dead && !f.enter) {
             const X = e.x - f.x,
               Z = e.z - f.z,
-              m = (e.r + f.r) * (e.kind === f.kind ? { wisp: 1.4, choir: 1.9 }[e.kind] || 0.95 : 0.95);
+              m = (e.r + f.r) * (e.kind === f.kind ? SPACE[e.kind] || 0.95 : 0.95);
             if (X > m || X < -m || Z > m || Z < -m) continue;
             const q = X * X + Z * Z;
             if (q < m * m && q > 1e-5) {
