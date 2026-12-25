@@ -3,6 +3,7 @@ import { T, glowMat, charMat, outlineMat, part } from './gfx.js';
 import { wispModel, choirModel, votaryModel } from './foeparts.js';
 import { BOSSES } from './bosses.js';
 import { hartModel, candleModel } from './beasts.js';
+import { stillModel, KINDS } from './horde.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   _p = V();
@@ -33,6 +34,7 @@ export function foeModel(kind) {
   else if (kind === 'votary') votaryModel(M, mat, ol, glow);
   else if (kind === 'hart') hartModel({ M, body, mat, ol, glow });
   else if (kind === 'candle') candleModel({ M, body, mat, ol, glow });
+  else if (KINDS.includes(kind)) stillModel(M, mat, ol, glow);
   else BOSSES[who].model({ M, body, add, lit });
   M.free = () => {
     root.removeFromParent();
@@ -100,7 +102,7 @@ export function shatterGeo(kind) {
     sum[i + 1] = sum[i] + v.cross(q).length();
   }
   // seeds: spread over the surface by area, each the loneliest of a few tries, so pieces come out even and chunky
-  const n = { wisp: 7, boss: 60, hart: 28 }[kind] || 20,
+  const n = { wisp: 7, boss: 60, hart: 28, hound: 9, pilgrim: 8, fledge: 7 }[kind] || 20,
     S = [],
     far = (i, s) => (cen[s * 3] - cen[i * 3]) ** 2 + (cen[s * 3 + 1] - cen[i * 3 + 1]) ** 2 + (cen[s * 3 + 2] - cen[i * 3 + 2]) ** 2;
   while (S.length < n) {

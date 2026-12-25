@@ -148,7 +148,7 @@ export const Powers = (Base) =>
         p = this.p,
         m = this.s.mods,
         src = w.src;
-      if (s.myth.hunger) w.hunger = Math.min(25, w.hunger + 1);
+      if (s.myth.hunger) w.hunger = Math.min(25, w.hunger + (e.horde ? 0.25 : 1));
       if (s.darling && p.roar > 0) p.roar = Math.min(12, p.roar + 1);
       if (s.rush) {
         const had = w.rush;
@@ -157,7 +157,7 @@ export const Powers = (Base) =>
       }
       if (src === 'leap' && m.leap === 'hunt') p.cds.leap = 0;
       if (src === 'blink') p.dodges = Math.min(s.motion ? 2 : 1, p.dodges + 1);
-      if (p.act?.id === 'whirl' && this.worn('storm', 3)) p.um = Math.min(100, p.um + 10);
+      if (p.act?.id === 'whirl' && this.worn('storm', 3)) p.um = Math.min(100, p.um + (e.horde ? 1.5 : 10));
       if (e.elite && s.myth.gifts) {
         w.gift = { id: e.elite.id, name: e.elite.name, t: 20 };
         w.giftT = 0;
@@ -176,9 +176,9 @@ export const Powers = (Base) =>
       }
       if (e.elite) this.progress('elites', 1);
       // omens
-      if (this.omen('splinter') && e.dmg)
+      if (this.omen('splinter') && e.dmg && (!e.horde || Math.random() < 0.12))
         for (let k = 0, n = e.kind === 'wisp' ? 3 : 5, a = rand(TAU); k < n; k++) this.shoot(e.x, e.z, a + (k / n) * TAU, 4.6, e.dmg * 0.5, 0.24);
-      if (this.omen('verse') && !e.again && !e.elite && e.pack !== 'boss' && Math.random() < 0.25)
+      if (this.omen('verse') && !e.again && !e.elite && !e.horde && e.pack !== 'boss' && Math.random() < 0.25)
         this.after(0.9, () => {
           this.fx.beam(e.x, e.z, 0.8, 0xffe7a8, 0.6);
           const f = this.spawn(e.kind, e.x, e.z, e.plat, e.pack, false, true);
@@ -499,7 +499,7 @@ export const Powers = (Base) =>
       if (Math.random() < dt * 14) this.fx.mote(x, 1.1, z, { c: VIOLET, s: 0.4, l: 0.35, vy: 0.2 });
       this.near(x, z, 0.65, (e) => {
         if ((w.moonHit.get(e) || 0) > this.time) return;
-        if (w.moonHit.size > 60) w.moonHit.clear();
+        if (w.moonHit.size > 400) w.moonHit.clear();
         w.moonHit.set(e, this.time + 0.6);
         this.hit(e, 0.8, { proc: 1, knock: 3 });
       });
@@ -511,7 +511,7 @@ export const Powers = (Base) =>
         p = this.p;
       if (!w || !p) return L;
       if (p.roar > 0) L.push({ id: 'roar', name: 'Crowd’s Roar', t: p.roar });
-      if (this.st.myth.hunger && w.hunger) L.push({ id: 'hunger', name: 'Guest of Honour', n: `+${w.hunger * 4}%` });
+      if (this.st.myth.hunger && w.hunger) L.push({ id: 'hunger', name: 'Guest of Honour', n: `+${Math.round(w.hunger * 4)}%` });
       if (w.oath > this.time) L.push({ id: 'oath', name: 'Oath broken', t: w.oath - this.time });
       if (w.gift) L.push({ id: 'gift', name: w.gift.name, t: w.gift.t });
       if (this.st.myth.still && w.still >= 1) L.push({ id: 'still', name: 'Stillwater' });
