@@ -40,7 +40,7 @@ const fresh = () => ({
   clears: 0,
   tips: {}, // advice already given
   boss: 'aurelienne', // who rules this island
-  met: [], // bosses you have faced
+  faced: [], // bosses you have faced
   dry: { r: 0, m: 0 }, // items since the last rare, since the last mythic
   codex: {}, // powers learned from broken mythics
   sift: 0,

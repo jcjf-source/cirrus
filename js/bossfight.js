@@ -27,7 +27,7 @@ export const BossFight = (Base) =>
     }
     bossStart(B) {
       const who = this.bossWho();
-      this.s.met = [...this.s.met.filter((k) => k !== who), who]; // latest last
+      this.s.faced = [...this.s.faced.filter((k) => k !== who), who]; // latest last
       const f = BOSSES[who];
       return f.start ? f.start(this, B) : this.saintStart(B);
     }

@@ -74,7 +74,7 @@ export const Campaign = (Base) =>
         t = s.tier + 1,
         out = [],
         // someone you have not met comes first, then whoever you met longest ago
-        bosses = Object.keys(BOSSES).sort((a, b) => s.met.indexOf(a) - s.met.indexOf(b));
+        bosses = Object.keys(BOSSES).sort((a, b) => s.faced.indexOf(a) - s.faced.indexOf(b));
       for (let i = 0; i < 3; i++) {
         // a finished realm opens the next one; an unfinished one keeps you until its target is met
         let r = now,
