@@ -529,7 +529,7 @@ export function landMat(pal) {
   const m = toon({ side: T.DoubleSide }),
     u = {
       dt: { value: detailTex() },
-      moss: { value: new T.Color(pal.grass[0]).lerp(new T.Color(pal.grass[1]), 0.45) },
+      moss: { value: pal.style ? new T.Color(pal.grass[0]).lerp(new T.Color(pal.rock[0]), 0.4) : new T.Color(pal.grass[0]).lerp(new T.Color(pal.grass[1]), 0.45) },
       sunny: { value: new T.Color(pal.grass[1]).lerp(new T.Color(pal.sun), 0.35) },
       bounce: { value: new T.Color(pal.cloud[0]).lerp(new T.Color(pal.sea), 0.5) },
     };
@@ -579,7 +579,8 @@ export function landMat(pal) {
 
 /* ---------- grass and flowers ---------- */
 export const wind = { value: 0 };
-export function plantMat(push, lit) {
+// mown: the tufts are pressed flat, so each axis has a scale of its own and the wind has less to hold
+export function plantMat(push, lit, mown = false) {
   const m = toon({ side: T.DoubleSide });
   m.onBeforeCompile = (s) => {
     s.uniforms.w = wind;
@@ -597,14 +598,14 @@ export function plantMat(push, lit) {
           float gu=sin(I.x*.32+I.z*.2-w*1.5+sin(I.z*.17+w*.3)*1.4); gu=gu*gu*gu*.5+.5; vColor.rgb*=1.+gu*${lit}*position.y;
           vec3 bd=vec3(.34*gu+sin(w*2.6+I.x*1.7+I.z)*.09,0.,-.12*gu+cos(w*2.1+I.z*1.9)*.07)*hy;
           vec2 dp=I.xz-pu.xz; float dl=length(dp), f=smoothstep(1.5,.25,dl); bd.xz+=dp/max(dl,.05)*f*position.y*1.4; bd.y-=f*position.y*.6+gu*hy*.12;
-          transformed+=bd*mat3(instanceMatrix)/dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz);`,
+          ${mown ? 'mat3 gm=mat3(instanceMatrix); transformed+=bd*.4*gm/vec3(dot(gm[0],gm[0]),dot(gm[1],gm[1]),dot(gm[2],gm[2]));' : 'transformed+=bd*mat3(instanceMatrix)/dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz);'}`,
         );
     s.fragmentShader = s.fragmentShader.replace(
       '#include <normal_fragment_begin>',
       'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;',
     );
   };
-  m.customProgramCacheKey = () => 'plant' + lit;
+  m.customProgramCacheKey = () => 'plant' + lit + mown;
   return m;
 }
 // a fan of broad, bent blades. Greyscale, tinted per tuft; dark at the foot

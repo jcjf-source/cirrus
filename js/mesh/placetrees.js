@@ -68,3 +68,46 @@ export const TREES = {
     ],
   },
 };
+
+// A cherry grown from a seed: a leaning trunk that forks low, boughs that wander outwards, and a tuft of blossom at the
+// end of every twig, with sky between the tufts.
+export function cherry(seed) {
+  let s = seed * 7919 + 13;
+  const R = (a, b) => ((s = (s * 16807) % 2147483647), a + ((s % 10007) / 10007) * (b - a)),
+    limbs = [],
+    crown = [],
+    { sin, cos, PI } = Math,
+    r2 = (q) => q.map((v) => Math.round(v * 1000) / 1000),
+    limb = (a, b, r0, r1) => limbs.push([r2(a), r2(b), r0, r1]),
+    lean = R(0, 2 * PI),
+    k = R(0.16, 0.26),
+    A = [sin(lean) * k, 0.7, cos(lean) * k],
+    B = [sin(lean + 2.4) * k * 0.7, 1.4, cos(lean + 2.4) * k * 0.7];
+  limb([0, -0.1, 0], A, 0.25, 0.17);
+  limb(A, B, 0.17, 0.14);
+  const n = 5,
+    turn = R(0, 6);
+  for (let i = 0; i < n; i++) {
+    const a = turn + (i / n) * 2 * PI + R(-0.25, 0.25),
+      up = i === n - 1,
+      out = up ? R(0.15, 0.3) : R(0.62, 0.85),
+      from = i % 2 ? B : [(A[0] + B[0]) / 2, 1.06, (A[2] + B[2]) / 2],
+      e = a + R(-0.5, 0.5),
+      M = [from[0] + sin(a) * out, from[1] + (up ? 0.95 : R(0.5, 0.75)), from[2] + cos(a) * out],
+      far = up ? R(0.2, 0.4) : R(0.5, 0.72),
+      E = [M[0] + sin(e) * far, M[1] + (up ? 0.6 : R(0.28, 0.6)), M[2] + cos(e) * far];
+    limb(from, M, 0.1, 0.06);
+    limb(M, E, 0.06, 0.028);
+    crown.push(r2([...E, R(0.5, 0.62)]));
+    for (const d of [-1, 1]) {
+      const b = a + d * R(0.7, 1.15),
+        l = R(0.42, 0.62),
+        T = [M[0] + sin(b) * l, M[1] + R(0.3, 0.62), M[2] + cos(b) * l];
+      limb(M, T, 0.045, 0.022);
+      crown.push(r2([...T, R(0.4, 0.54)]));
+    }
+  }
+  crown.push(r2([B[0], 2.7, B[2], 0.55]));
+  return { limbs, crown };
+}
+export const CHERRIES = [cherry(3), cherry(11), cherry(24)];
