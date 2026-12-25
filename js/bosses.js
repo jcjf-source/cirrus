@@ -44,4 +44,9 @@ import { duel } from './boss_duel.js';
 export const BOSSES = {
   aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light', model: bossModel },
   duel,
+import { dragonModel, dragonStart, dragonThink, dragonDie } from './boss_dragon.js';
+
+export const BOSSES = {
+  aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light', model: bossModel },
+  dragon: { name: 'Haemuri, the Almost Dragon', title: 'the Almost Dragon', hp: 4400, model: dragonModel, start: dragonStart, think: dragonThink, die: dragonDie },
 };
