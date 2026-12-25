@@ -1,12 +1,12 @@
-// Sculpts the four tall creatures of light on the bones in js/hostrig.js: the Gilded Votary, the Solarius Champion, the Weeping
-// Sentinel and the Halo Weaver. They follow concept-art/mobs/turnarounds. js/host.js moves them.
-//   node tools/host.mjs            all four, on as many threads as the machine can spare
+// Sculpts the tall creatures of light on the bones in js/hostrig.js: the Gilded Votary, the Solarius Champion, the Weeping Sentinel,
+// the Halo Weaver, the Choirling, the Candlemother, the Bellbearer and the Stained Seraph. They follow concept-art/mobs/turnarounds. js/host.js moves them.
+//   node tools/host.mjs            all of them, on as many threads as the machine can spare
 //   node tools/host.mjs votary     only this one
 import { ell, cap, box, tor, cyl, poly, field, place, solid as K_solid, sphere } from './sculpt.mjs';
-import { BONES as B, FRAMES, GEAR, LOW, SHIELD, SIZE, TORSO, WING, WING2 } from '../js/hostrig.js';
+import { BONES as B, FRAMES, GEAR, LOW, SHIELD, SIZE, TORSO, WING, WING2, WING3 } from '../js/hostrig.js';
 import * as K from './armour.mjs';
 import { many } from './many.mjs';
-import { Raw, add, chain, mix as blend, shade, ss, sub, unit } from './raw.mjs';
+import { Raw, add, chain, engraved, mix as blend, shade, ss, sub, unit } from './raw.mjs';
 const { max, min, abs, hypot, sin, cos, atan2, PI } = Math;
 const TAU = PI * 2,
   { SIDES, R_L, mix, step, bump, clamp, metal, two, cut, grow, strand, inTorso, inHips, headPart, HP, Y, A, W } = K;
@@ -1517,4 +1517,589 @@ function mother() {
   return { main: parts, glow: [raw(L)] };
 }
 
-await many(import.meta.url, 'host', { votary, solarius, sentinel, weaver, choir, candle: mother }, { votary: 420, solarius: 460, sentinel: 480, weaver: 300, choir: 260, candle: 320 });
+/* ==================== things turned on a lathe, and long strips of cloth ==================== */
+// a profile [[r, h], ...] from the bottom up, carried round an axis. F(a, r, h): the point. Corners sharper than 40 degrees stay sharp.
+// flat: a facet to every side. low(a): nothing below this height (a broken rim)
+function turned(R, F, prof, seg, col, bone, { flat = false, low, cut, out = 1 } = {}) {
+  const E = 1e-3,
+    rAt = (h) => {
+      for (let i = 1; i < prof.length; i++) if (h <= prof[i][1]) return mix(prof[i - 1][0], prof[i][0], clamp((h - prof[i - 1][1]) / (prof[i][1] - prof[i - 1][1] || 1)));
+      return prof[prof.length - 1][0];
+    },
+    N = prof.slice(1).map(([r, h], i) => unit([h - prof[i][1], prof[i][0] - r, 0])),
+    soft = (i, j) => (N[j] && N[i][0] * N[j][0] + N[i][1] * N[j][1] > 0.77 ? unit([N[i][0] + N[j][0], N[i][1] + N[j][1], 0]) : N[i]);
+  for (let i = 0; i < N.length; i++) {
+    const rows = [
+      [prof[i], soft(i, i - 1)],
+      [prof[i + 1], soft(i, i + 1)],
+    ];
+    const g = [];
+    for (let k = 0; k < (flat ? seg * 2 : seg + 1); k++) {
+      const q = flat ? (k + 1) >> 1 : k,
+        a = (q / seg) * TAU,
+        an = flat ? (((k >> 1) + 0.5) / seg) * TAU : a;
+      rows.forEach(([[r, h], [nr, nh]], j) => {
+        const l = low?.(a) ?? -9,
+          H = max(h, l),
+          Q = H > h ? rAt(H) : r,
+          o = F(an, 0, h),
+          er = sub(F(an, 1, h), o),
+          eh = sub(F(an, 0, h + 1), o);
+        if (cut) R.cut = cut(i, a, j) ?? [0, 0];
+        g.push(R.v(F(a, max(E, Q), H), add(er.map((v) => v * nr * out), eh, nh * out), col(a, H, i, Q), bone));
+      });
+    }
+    R.cut = [0, 0];
+    for (let k = 0; k < seg; k++) {
+      const q = (flat ? k * 2 : k) * 2;
+      R.t(g[q], g[q + 1], g[q + 3]);
+      R.t(g[q], g[q + 3], g[q + 2]);
+    }
+  }
+}
+const upright = (o) => (a, r, h) => [o[0] + sin(a) * r, o[1] + h, o[2] + cos(a) * r];
+// a stole from the breast to below the knee: x(u), z(u) say where it runs; the end is torn, the edges are gold, and a vine climbs it
+function stole(s, { x, z, w, len, y = 0.44, base, rear, flare = 0.25, tail = 0.1, vine = 12, cast = 0 }) {
+  const Q = new Raw(false),
+    P = (u, v, h = 0) => {
+      const tear = u > 0.93 ? tail * abs(sin(v * 5 + s)) * ((u - 0.93) / 0.07) : 0;
+      return [s * (x(u) + v * w * (1 + flare * u)), TORSO + y - (len - tear) * u, z(u) + h - 0.012 * v * v];
+    },
+    bone = (u) => {
+      const k = ss(0.38, 0.56, u);
+      return k <= 0 ? B.torso : [[B.torso, (1 - k) * 0.4], [B.hips, (1 - k) * 0.6], [B.front, k * 0.55], [B['sk' + R_L(s)], k * 0.45]];
+    };
+  Q.metal = cast;
+  Q.leaf({ n: 13, m: 4, back: 2, th: 0, gap: 0.007, flip: s < 0 ? 1 : -1, P, front: (u, v) => shade(blend(base[1], base[0], u ** 1.5), (0.94 + 0.06 * cos(v * 4)) * (u > 0.97 ? 0.5 : 1)), rear: () => rear ?? shade(base[0], 0.5), bone });
+  bound(Q, P, bone, { n: 13, w: 0.16, flip: s < 0 ? 1 : -1 });
+  Q.metal = 1;
+  for (let i = 0; i < vine; i++) {
+    const u = 0.08 + (i / vine) * 0.8,
+      d = 0.8 / vine,
+      q = i % 2 ? 1 : -1;
+    Q.ray(P(u, -q * 0.34, 0.006), P(u + d, q * 0.34, 0.006), 0.0075, 0.004, [1, 0, 0], ...GOLD, bone(u), 0.5);
+    Q.ray(P(u + d * 0.5, 0, 0.006), P(u + d * 0.65, q * 0.7, 0.006), 0.015, 0.004, [0, 1, 0], ...GOLD, bone(u), 0.55);
+  }
+  return Q;
+}
+// a strip of gold along both edges of a leaf
+function bound(Q, P, bone, { n = 8, w = 0.09, h = 0.004, flip = -1, to = 1 } = {}) {
+  const m = Q.metal;
+  Q.metal = 1;
+  for (const q of SIDES) Q.leaf({ n, m: 1, back: 0, th: 0, flip, P: (u, v) => P(u * to, q * (1 - w / 2 + (v * w) / 2), h), front: (u, v) => blend(...GOLD, 0.75 + 0.15 * v * q), bone: (u) => (typeof bone === 'function' ? bone(u * to) : bone) });
+  Q.metal = m;
+}
+// forged links, each a ring standing across the last
+function forged(R, pts, w, col, bone, step = w * 4) {
+  const L = [0];
+  for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + hypot(...sub(pts[i], pts[i - 1])));
+  const all = L[L.length - 1],
+    n = max(1, Math.round(all / step)),
+    at = (l) => {
+      let i = 1;
+      while (i < pts.length - 1 && L[i] < l) i++;
+      return add(pts[i - 1], sub(pts[i], pts[i - 1]), (l - L[i - 1]) / (L[i] - L[i - 1]));
+    };
+  for (let i = 0; i < n; i++) {
+    const a = at((i / n) * all),
+      b = at(((i + 1) / n) * all),
+      m = add(a, sub(b, a), 0.5),
+      d = unit(sub(b, a)),
+      s = unit(abs(d[1]) > 0.8 ? [d[1], -d[0], 0] : [-d[2], 0, d[0]]),
+      f = [d[1] * s[2] - d[2] * s[1], d[2] * s[0] - d[0] * s[2], d[0] * s[1] - d[1] * s[0]],
+      o = i % 2 ? unit(add(s, f, 0.55)) : unit(add(f, s, -0.55)),
+      l = (all / n) * 0.72;
+    R.tube([[1, 0], [0.55, 0.95], [-0.55, 0.95], [-1, 0], [-0.55, -0.95], [0.55, -0.95]].map(([x, y]) => add(add(m, d, x * l), o, y * w)), w * 0.42, 3, (u, q) => blend(...col, 0.45 + 0.55 * q[1]), typeof bone === 'function' ? bone((i + 0.5) / n) : bone, true);
+  }
+}
+// every plate a little thicker, for somebody bigger
+const fat = (parts, k) => parts.map((p) => (p.prims ? { ...p, prims: p.prims.map((q) => (q.sub ? q : { ...q, dist: (x, y, z) => q.dist(x, y, z) - k })) } : p));
+const noShoulders = (parts) => parts.filter((p) => !(p.center && abs(abs(p.center[0]) - 0.262) < 1e-4)),
+  noGorget = (parts) => parts.filter((p) => !(p.center && p.center[0] === 0 && abs(p.center[1] - Y - 0.6) < 1e-4));
+const LEAD = [0x17151a, 0x4c4850];
+
+/* ==================== the Bellbearer ==================== */
+function bellbearer() {
+  const WHITE = { n: 2, iron: metal([0x9a948a, 0xd0c9bc], 0.35), iron2: metal([0xa59f94, 0xdcd5c8], 0.35), trim: GILT, cloth: { color: [0x15120f, 0x37302a] } },
+    parts = fat(thin([...noShoulders(K.plate(WHITE, 0, { cowled: false })), ...K.gauntlets(WHITE), ...K.greaves(WHITE)], 0.4), 0.007);
+  const R = new Raw(false),
+    P = new Raw(false),
+    L = new Raw(false);
+  R.metal = 1;
+  /* shoulders like two more bells */
+  const PB = (s, t = 0.3) => ({ o: [s * 0.3, TORSO + 0.5, -0.005], x: [s * cos(t), -sin(t), 0], y: [s * sin(t), cos(t), 0], z: [0, 0, 1] }),
+    [ax, ay, az] = [0.2, 0.19, 0.215],
+    domeR = (y) => 1 + 0.1 * step(0.045, -0.03, y),
+    dome = (x, y, z) => (hypot(x / (ax * domeR(y)), y / ay, z / (az * domeR(y))) - 1) * 0.17,
+    edge = (x, y, z) => max(-0.032 - y + 0.25 * max(0, -x), -0.15 - x);
+  for (const s of SIDES) {
+    const n = R_L(s),
+      F = PB(s),
+      sk = (t) => () => two('sh' + n, 'ua' + n, t),
+      on = (prims, tris, cell, t, o = {}) => ({ cell, tris, span: 0.5, center: F.o, prims: place(F, prims), skin: sk(t), ...o }),
+      W3 = (p) => add(add(add(F.o, F.x, p[0]), F.y, p[1]), F.z, p[2]);
+    const lame = (lo, hi, r) => (x, y, z) => max((hypot(x / (0.2 + r), z / (0.205 + r)) - 1 + 0.35 * (y + 0.03)) * 0.2, lo - y - 0.3 * z * z, y - hi, -0.03 - x);
+    parts.push(
+      on([field((x, y, z) => max(dome(x, y, z), edge(x, y, z)), [-0.04, 0.2], { ...WHITE.iron2, uv: K.crackUV((x, y, z) => [0.5 + (0.5 * atan2(z, max(0.02, x + 0.12))) / 1.9, 0.08 + y / 0.24]) })], 260, 0.0105, 0.25, { wear: 0.3, shadow: 1 }),
+      on([cut(grow(dome, 0.011), (x, y, z) => max(abs(y + 0.018 - 0.25 * max(0, -x)) - 0.016, -0.152 - x), GILT, [-0.05, 0.02]), cut(grow(dome, 0.007), (x, y, z) => max(abs(hypot((y - 0.03) / 0.145, z / 0.17) - 1) * 0.15 - 0.006, 0.02 - x), GILT, [-0.03, 0.2])], 330, 0.0078, 0.25, { line: false }),
+      on([field(lame(-0.115, -0.03, 0.0), [-0.12, -0.03], WHITE.iron)], 90, 0.0095, 0.7, { wear: 0.4 }),
+      on([field((x, y, z) => max(lame(-0.13, -0.03, 0.007)(x, y, z), y + 0.095 - 0.3 * z * z), [-0.13, -0.08], GILT)], 80, 0.0078, 0.7, { line: false }),
+      on([field(lame(-0.185, -0.1, -0.028), [-0.19, -0.1], WHITE.iron2)], 80, 0.0095, 0.85, { wear: 0.4 }),
+    );
+    // an angel in gold on each, wings wide
+    const face = (y, z, h = 0.008) => W3([ax * 1.02 * Math.sqrt(max(0.02, 1 - (y / ay) ** 2 - (z / az) ** 2)) + h, y, z]),
+      b = [['sh', 0.75], ['ua', 0.25]].map(([k, w]) => [B[k + n], w]);
+    R.ray(face(0.105, 0), face(-0.01, 0), 0.026, 0.02, F.z, ...GOLD, b, 0.35);
+    R.ray(face(0.135, 0), face(0.095, 0), 0.016, 0.018, F.z, ...GOLD, b, 0.5);
+    for (const q of SIDES)
+      for (let i = 0; i < 5; i++) R.ray(face(0.085 - i * 0.012, q * 0.012), face(0.125 - i * 0.031, q * (0.135 - i * 0.014)), 0.0125, 0.009, F.y, ...GOLD, b, 0.6);
+    // candles that have burnt down over them
+    const top = (x, z) => W3([x, ay * Math.sqrt(1 - (x / ax) ** 2 - (z / az) ** 2) - 0.004, z]);
+    for (const [x, z, h, r] of [
+      [0.02, 0.045, 0.13, 0.021],
+      [0.055, -0.03, 0.095, 0.02],
+      [-0.02, -0.075, 0.07, 0.019],
+      [0.09, 0.075, 0.06, 0.018],
+    ]) {
+      candle(P, L, top(x, z), h, r, b, { seed: x * 90 + z * 40, fl: 1.15 });
+      drips(P, [[top(x + 0.028, z), 0.075, 0.014], [top(x + 0.01, z + 0.03), 0.06, 0.012], [top(x + 0.035, z - 0.026), 0.05, 0.011]], b);
+    }
+    // the round clasp in front, and what hangs from it
+    const C = [s * 0.185, TORSO + 0.43, 0.2],
+      cf = (a, r, h) => [C[0] + sin(a) * r, C[1] + cos(a) * r, C[2] + h];
+    turned(R, cf, [[0.062, -0.03], [0.064, 0.0], [0.056, 0.012], [0.044, 0.008], [0.018, 0.012], [0.001, 0.024]], 14, (a, h, i) => blend(...GOLD, i === 1 ? 0.95 : 0.45 + 0.1 * i), B.torso);
+    for (let i = 0; i < 4; i++) R.ray(cf(i * 1.571, 0.004, 0.02), cf(i * 1.571, 0.052, 0.013), 0.011, 0.007, [cos(i * 1.571), -sin(i * 1.571), 0], 0xe8d9b0, 0x9a7a40, B.torso, 0.3);
+    parts.push(raw(stole(s, { x: (u) => 0.185 + 0.012 * u, z: (u) => mix(0.195, 0.29, ss(0.02, 0.45, u)) + 0.03 * u, w: 0.05, len: 1.2, y: 0.4, flare: 0.12, base: [0x6f522b, 0xc9a96c], tail: 0.16, cast: 0 })));
+  }
+  /* the head: bare and white, and not allowed to see */
+  const face = visage(PORC),
+    capD = ell(0.1, 0.128, 0.122, { p: [0, 0.155, -0.012] }).dist;
+  parts.push(
+    headPart(face, 400, 0.0064, { ao: 0.5 }),
+    headPart([cut(grow(capD, 0.008), (x, y, z) => max(z > 0 ? 0.19 - y : -0.02 - y, -1), { ...PORC, uv: K.crackUV((x, y, z) => [0.5 + (x + z * 0.5) / 0.34, (y - 0.05) / 0.26]) }, [0, 0.3])], 190, 0.0085),
+    headPart([cut(grow(capD, 0.0125), (x, y, z) => max(abs((z > 0 ? 0.19 : 0.19) - y + 0.0) - 0.007, -0.01 - z), GILT, [0.18, 0.2]), cap([0, 0.19, 0.115], [0, 0.275, 0.07], 0.009, 0.007, GILT)], 110, 0.0068, { line: false }),
+  );
+  const H = new Raw(false);
+  H.metal = 1;
+  const IRN = [0x141317, 0x57545a],
+    wind = (y0, tilt, r = 1, n = 16) => Array.from({ length: n + 1 }, (_, i) => {
+      const a = (i / n) * TAU;
+      return [sin(a) * 0.1 * r, HY + (y0 + tilt * sin(a)) * 0.94, 0.012 + cos(a) * 0.113 * r];
+    });
+  for (const l of [wind(0.152, 0.016), wind(0.158, -0.018, 1.05), wind(0.134, 0.004, 1.03)]) chainOf(H, l, B.head, 0.0125, IRN);
+  chainOf(H, [[-0.03, HY + 0.14, 0.125], [-0.055, HY + 0.08, 0.115], [-0.06, HY + 0.01, 0.11]], B.head, 0.01, IRN);
+  const hc = [0, HY + 0.18, -0.125],
+    HF = (a, q, h) => [hc[0] + sin(a) * q, hc[1] + cos(a) * q, hc[2] + h];
+  H.hoop(HF, 0.135, 0.2, 0.01, 32, (u, f) => blend(...GOLD, f ? 0.55 : 0.9), B.head, { reps: 9 });
+  H.hoop(HF, 0.212, 0.228, 0.013, 32, (u, f) => blend(...GOLD, f ? 0.9 : 0.5), B.head);
+  rays(H, HF, 0.222, [-2.1, -1.68, -1.26, -0.84, -0.42, 0, 0.42, 0.84, 1.26, 1.68, 2.1].map((a, i) => [a, i === 5 ? 0.25 : i % 2 ? 0.1 : 0.055, i === 5 ? 0.024 : 0.019]));
+  H.ray([0, HY + 0.33, 0.03], [0, HY + 0.17, 0.14], 0.011, 0.011, [1, 0, 0], ...GOLD, B.head, 0.6);
+  parts.push(raw(H, { shadow: 1 }));
+  /* breast: wings in gold. belt: a skull */
+  const chest = K_solid([ell(0.234, 0.19, 0.166, { p: [0, 0.37, -0.006] }), ell(0.17, 0.2, 0.126, { p: [0, 0.1, 0], k: 0.1 }), cap([0.095, 0.405, 0.082], [0.105, 0.43, 0.08], 0.084, 0.082, { k: 0.055, mirror: true })]),
+    br = (x, y) => { let z = 0.35; for (let i = 0; i < 40; i++) z -= max(-0.01, chest(x, y, z) - 0.022) * 0.7; return [x, TORSO + y, z]; };
+  for (const s of SIDES)
+    for (let i = 0; i < 5; i++) R.ray(br(s * 0.012, 0.335 - i * 0.016), br(s * (0.15 - i * 0.022), 0.4 - i * 0.03), 0.0135, 0.007, [0, 1, 0], ...GOLD, B.torso, 0.6);
+  R.ray(br(0, 0.41), br(0, 0.24), 0.017, 0.012, [1, 0, 0], ...GOLD, B.torso, 0.4);
+  const sk = (x, y, z) => [x, HP + 0.075 + y, 0.215 + z],
+    BONE2 = metal([0x6d4d22, 0xc69a50], 0);
+  parts.push(
+    {
+      cell: 0.0066, tris: 250, span: 0.14, center: sk(0, 0, 0), skin: only('hips'),
+      prims: place({ o: sk(0, 0, 0), x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, [
+        cyl(0.072, 0.072, 0.02, 0.005, { p: [0, 0, -0.012], r: [PI / 2, 0, 0], ...GILT }),
+        ell(0.041, 0.04, 0.036, { p: [0, 0.012, 0.012], ...BONE2 }),
+        ell(0.026, 0.026, 0.026, { p: [0, -0.024, 0.02], ...BONE2, k: 0.015 }),
+        ell(0.0125, 0.012, 0.02, { p: [0.0165, 0.006, 0.045], sub: true, mirror: true }),
+        ell(0.005, 0.008, 0.02, { p: [0, -0.013, 0.048], sub: true }),
+      ]),
+    },
+  );
+  const tab = { a0: 0, w: 0.092, y1: 0.0, y0: -0.38, r1: 0.262, r0: 0.325, th: 0.008, point: 0.04, tip: 0.42 };
+  parts.push(
+    K.skirt([K.wrap(tab, { ...metal([0x2c2723, 0x6b6258], 0.4), uv: K.leafUV((x, y) => [0.5 + x / 0.17, (y + 0.36) / 0.34]) })], 'front', 80, 0.0095),
+    K.skirt([K.hem(tab, GILT, 0.014)], 'front', 90, 0.0072, { line: false }),
+  );
+  // a skirt in rags from hip to hip behind him
+  const Q = new Raw(false),
+    SP = (u, v) => {
+      const a = PI + v * 2.25,
+        tear = u > 0.8 ? (0.13 * abs(sin(v * 13 + 1)) + 0.07 * abs(sin(v * 31))) * ((u - 0.8) / 0.2) : 0,
+        r = 0.205 + 0.045 * min(1, u / 0.42) + 0.17 * ss(0.3, 1, u) + 0.02 * sin(a * 11) * u;
+      return [sin(a) * r * 1.05, HP + 0.03 - (0.86 - tear) * u, cos(a) * r * 0.9 - 0.03 * u];
+    };
+  Q.leaf({ n: 7, m: 26, back: 12, th: 0, gap: 0.012, flip: -1, P: SP, front: (u, v) => shade(blend(0x40382f, 0x1d1814, u), (u > 0.9 ? 0.5 : 1) * (0.8 + 0.25 * sin((PI + v * 2.25) * 11))), rear: () => 0x120f0d, bone: (u, v) => { const k = clamp(u * 4), a = PI + v * 2.25; return [[B.hips, 1 - k], ...around(a).map(([b, w]) => [b, w * k])]; } });
+  parts.push(raw(Q, { shadow: 1 }));
+
+  /* the bell */
+  const M0 = [0, TORSO - 0.0, -0.66],
+    M1 = [0, TORSO + 0.98, -0.3],
+    axis = unit(sub(M1, M0)),
+    bk = [0, axis[2], -axis[1]],
+    BF = (a, r, h) => add(add(add(M0, axis, h), [1, 0, 0], sin(a) * r), bk, cos(a) * r),
+    BR = [0x4a3418, 0xab8049],
+    prof = [[0.425, 0], [0.44, 0.014], [0.436, 0.045], [0.4, 0.085], [0.394, 0.1], [0.4, 0.108], [0.392, 0.122], [0.362, 0.175], [0.364, 0.185], [0.352, 0.262], [0.355, 0.272], [0.342, 0.29], [0.312, 0.4], [0.292, 0.52], [0.28, 0.64], [0.284, 0.65], [0.276, 0.745], [0.279, 0.757], [0.262, 0.775], [0.225, 0.835], [0.14, 0.885], [0.07, 0.905], [0.001, 0.91]],
+    // two pieces have gone out of the rim
+    low = (a) => {
+      const g = (c, w, h) => max(0, 1 - abs(angle(a - c)) / w) * h;
+      return max(g(0.62, 0.2, 0.17) - 0.02, g(-1.9, 0.15, 0.12) - 0.02, 0);
+    },
+    angle = (a) => atan2(sin(a), cos(a)),
+    patina = (a, h) => 0.5 + 0.5 * sin(a * 3.1 + 2.2 * sin(h * 7) + 1.3 * sin(a * 7 + h * 15));
+  const G = new Raw(false);
+  G.metal = 1;
+  turned(G, BF, prof, 40, (a, h, i, r) => {
+    const base = blend(...BR, 0.42 + 0.4 * (r / 0.44 > 0.85 ? 0.8 : 0.5) + 0.24 * sin(a * 2 + 0.6) - 0.15 * (i % 3 === 0));
+    return blend(base, 0x3d4a40, 0.5 * ss(0.78, 1, patina(a, h)));
+  }, B.cape, { low, cut: (i, a, j) => (i === 8 || i === 15 ? engraved(abs((((a / TAU) * (i === 8 ? 16 : 12)) % 1) * 2 - 1), j) : null) });
+  // its inside is dark
+  G.metal = 0;
+  turned(G, BF, [[0.405, 0.0], [0.33, 0.24], [0.26, 0.6], [0.001, 0.62]], 24, (a, h) => blend(0x2a1c0e, 0x060403, h * 3), B.cape, { low, out: -1 });
+  turned(G, BF, [[0.4, 0.002], [0.43, 0.002]], 40, () => 0x5a4122, B.cape, { low, out: -1 });
+  // cracks from the breaks, up towards the crown
+  G.metal = 0;
+  const RB = (h) => { for (let i = 1; i < prof.length; i++) if (h <= prof[i][1]) return mix(prof[i - 1][0], prof[i][0], (h - prof[i - 1][1]) / (prof[i][1] - prof[i - 1][1])); return 0.05; },
+    skinB = (a, h, o = 0.003) => BF(a, RB(h) + o, h);
+  for (const l of [
+    [[0.62, 0.14], [0.55, 0.24], [0.66, 0.31], [0.56, 0.4], [0.68, 0.5], [0.6, 0.58]],
+    [[0.66, 0.31], [0.82, 0.36], [0.86, 0.45]],
+    [[-1.9, 0.09], [-1.82, 0.19], [-1.96, 0.3], [-1.86, 0.42], [-2.0, 0.55], [-1.9, 0.68], [-1.98, 0.78]],
+    [[-1.86, 0.42], [-1.65, 0.48], [-1.58, 0.57]],
+    [[2.2, 0.8], [2.1, 0.66], [2.25, 0.52], [2.12, 0.4]],
+  ])
+    for (let i = 1; i < l.length; i++) G.ray(skinB(...l[i - 1]), skinB(...l[i]), 0.013 * (1 - (i - 1) / l.length), 0.006, [1, 0, 0], 0x0c0805, 0x0c0805, B.cape, 0.4);
+  // the yoke it was hung by
+  G.metal = 1;
+  const bar = (a, b, w, d) => {
+    const m = add(a, sub(b, a), 0.5),
+      dir = sub(b, a),
+      l = hypot(...dir) / 2,
+      u = unit(dir);
+    G.block(m, [-u[1] * w, u[0] * w, u[2] * 0], u.map((v) => v * l), [0, -axis[2] * d, axis[1] * d], BR[0], 0xb98f55, B.cape);
+  };
+  const yk = (x, h) => add(add(M0, axis, h), [x, 0, 0]);
+  for (const s of SIDES) {
+    bar(yk(s * 0.05, 0.88), yk(s * 0.13, 0.99), 0.026, 0.036);
+    bar(yk(s * 0.13, 0.98), yk(s * 0.1, 1.09), 0.026, 0.036);
+    bar(yk(s * 0.115, 1.075), yk(0, 1.12), 0.026, 0.036);
+  }
+  bar(yk(0, 0.88), yk(0, 1.15), 0.03, 0.045);
+  // chains: crossed over it, and from the yoke down over his shoulders
+  const run = (from, to, n, w = 0.026) => {
+    const pts = Array.from({ length: n + 1 }, (_, i) => skinB(from[0] + ((to[0] - from[0]) * i) / n, from[1] + ((to[1] - from[1]) * i) / n, w * 0.8));
+    forged(G, pts, w, IRN, B.cape);
+  };
+  run([-1.75, 0.86], [1.75, 0.2], 15, 0.03);
+  run([1.75, 0.86], [-1.75, 0.2], 15, 0.036);
+  for (const s of SIDES) {
+    const top = yk(s * 0.12, 1.0),
+      pts = [top, [s * 0.19, TORSO + 0.86, -0.16], [s * 0.2, TORSO + 0.72, -0.02], [s * 0.185, TORSO + 0.6, 0.12], [s * 0.15, TORSO + 0.48, 0.2], [s * 0.1, TORSO + 0.4, 0.215]],
+      k = (u) => 1 - ss(0.2, 0.6, u);
+    forged(G, pts, 0.028, IRN, (u) => [[B.cape, k(u)], [B.torso, 1 - k(u)]]);
+  }
+  for (const [a, h, l] of [[0.35, 0.84, 0.13], [0.05, 0.85, 0.1], [2.6, 0.84, 0.12], [-2.5, 0.84, 0.09]]) {
+    const p = BF(a, RB(h) - 0.012, h);
+    candle(P, L, p, l, 0.024, B.cape, { seed: a * 5, fl: 1.2 });
+    drips(P, [0, 1, 2].map((i) => [BF(a + (i - 1) * 0.12, RB(h - 0.02) + 0.004, h - 0.012), 0.1 - 0.02 * i, 0.017]), B.cape);
+  }
+  // the clapper swings by itself: it is made where the shield would be, hanging from its own bone
+  const cl = (y) => add(SHIELD, [0, y, 0]);
+  G.tube([cl(0), cl(-0.2), cl(-0.4)], [0.018, 0.018, 0.024], 6, (u, q) => blend(...IRN, 0.5 + 0.5 * q[1]), B.shield);
+  turned(G, upright(cl(-0.62)), [[0.001, -0.1], [0.03, -0.085], [0.028, -0.06], [0.075, -0.035], [0.1, 0.03], [0.095, 0.1], [0.05, 0.16], [0.02, 0.24]], 12, (a, h) => blend(...BR, 0.35 + h * 2), B.shield);
+  parts.push(raw(G, { shadow: 1 }));
+
+  /* the mace: a lantern from some gate, on a pole */
+  const T2 = new Raw(false),
+    MB = [0x5a4020, 0xc0914e];
+  shaft(T2, -0.98, 0.86, [-0.84, -0.42, 0.72], [0x24140d, 0x5e3b29]);
+  T2.metal = 1;
+  turned(T2, upright(sp(0, 0.84)), [[0.02, 0], [0.05, 0.02], [0.034, 0.05], [0.06, 0.075], [0.115, 0.13], [0.128, 0.17], [0.112, 0.2], [0.132, 0.3], [0.175, 0.42], [0.182, 0.45], [0.215, 0.462], [0.215, 0.49], [0.185, 0.5], [0.125, 0.575], [0.05, 0.605], [0.045, 0.635], [0.001, 0.65]], 8, (a, h, i) => blend(...MB, [0.4, 0.7, 0.4, 0.45, 0.6, 0.85, 0.5, 0.45, 0.8, 0.5, 0.95, 0.9, 0.6, 0.5, 0.8, 0.6][i]), B.gear, { flat: true });
+  for (let i = 0; i < 8; i++) {
+    const a = ((i + 0.0) / 8) * TAU,
+      d = (r, y) => add(sp(0, 0.84 + y), [sin(a) * r, 0, cos(a) * r]);
+    T2.ray(d(0.112, 0.2), d(0.186, 0.46), 0.017, 0.014, [cos(a), 0, -sin(a)], ...GOLD, B.gear, 0.5); // ribs at the corners
+    const m = a + TAU / 16,
+      e = (r, y, x) => add(sp(0, 0.84 + y), [sin(m) * r + cos(m) * x, 0, cos(m) * r - sin(m) * x]);
+    // a window in every side
+    const q = [[0.112, 0.225, -0.028], [0.112, 0.225, 0.028], [0.158, 0.42, 0.044], [0.158, 0.42, -0.044]].map((v) => L.v(e(...v), [sin(m), 0, cos(m)], blend(0x8a3c0c, 0xd07a22, v[1] > 0.3 ? 0.2 : 1), B.gear));
+    L.t(q[0], q[1], q[2]);
+    L.t(q[0], q[2], q[3]);
+  }
+  T2.tube(Array.from({ length: 12 }, (_, i) => add(sp(0, 1.545), [cos((i / 12) * TAU) * 0.05, sin((i / 12) * TAU) * 0.05, 0])), 0.012, 4, gold, B.gear, true);
+  T2.ray(sp(0, 1.58), sp(0, 1.7), 0.02, 0.02, [1, 0, 0], ...GOLD, B.gear, 0.3);
+  parts.push(raw(T2, { shadow: 1 }));
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * TAU + 0.5,
+      p = add(sp(0, 1.02), [sin(a) * 0.145, 0, cos(a) * 0.145]);
+    candle(P, L, p, 0.1 + 0.03 * (i % 2), 0.022, B.gear, { seed: i * 2, fl: 1.15 });
+    drips(P, [[add(p, [0.01, 0, 0.012]), 0.13, 0.018], [add(p, [-0.022, 0, 0]), 0.09, 0.014], [add(p, [0.012, 0.0, -0.022]), 0.07, 0.013]], B.gear);
+  }
+  parts.push(raw(R), raw(P));
+  return { main: parts, glow: [raw(L)] };
+}
+
+/* ==================== the Stained Seraph ==================== */
+// colours of the panes from where the wing leaves the back to its tips
+const PANES = [0xffae2c, 0xf8780e, 0xdc2c0e, 0xb0122a, 0x8a1c5c, 0x5c2c9c],
+  paneAt = (t, k) => {
+    const q = clamp(t) * (PANES.length - 1),
+      i = min(PANES.length - 2, q | 0);
+    return shade(blend(PANES[i], PANES[i + 1], q - i), k);
+  };
+// one wing of coloured glass: an arm of thorny iron, and feathers of three panes each, leaded all round.
+// line: the arm, [x, y] outwards and up. fans: rows of feathers, each { n, from, to, a0, a1, len(q), w, z }
+function glass(G, L, s, { w, names, line, fans, back = 0.3, thick = 0.034 }) {
+  const b2 = names.map((k) => B[k + R_L(s)]),
+    o = w.root,
+    at = (x, y, z) => [s * (o[0] + x), TORSO + o[1] + y, o[2] - 0.04 - back * hypot(x, y * 0.5) - z],
+    edge = (t) => {
+      const q = clamp(t) * (line.length - 1),
+        i = min(line.length - 2, q | 0),
+        f = q - i;
+      return [0, 1].map((k) => mix(line[i][k], line[i + 1][k], f));
+    },
+    fx = abs(w.fold[0] - w.root[0]),
+    bone = (x) => chain(b2, clamp((x / fx - 0.55) * 1.3));
+  let seed = 3;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const r of fans)
+    for (let i = 0; i < r.n; i++) {
+      const q = r.n < 2 ? 0 : i / (r.n - 1),
+        [x0, y0] = edge(mix(r.from, r.to, q)),
+        a = mix(r.a0, r.a1, q),
+        l = r.len(q),
+        d = [cos(a), sin(a)],
+        wide = (u) => r.w * max(0, sin(PI * (0.14 + 0.86 * u) ** 1.3)) ** 0.62,
+        P = (u, v, z) => {
+          const k = l * u,
+            sag = -0.1 * l * u * u;
+          return at(x0 + d[0] * k - d[1] * v, y0 + d[1] * k + sag + d[0] * v, r.z - i * 0.004 + z);
+        },
+        bn = (u) => bone(x0 + d[0] * l * u * 0.7);
+      G.leaf({ n: 4, m: 1, back: 1, th: 0, gap: 0, flip: s, P: (u, v) => P(u, v * (u >= 1 ? 0.001 : wide(u)), 0), front: () => LEAD[0], bone: bn });
+      for (const [u0, u1] of [
+        [0.05, 0.33],
+        [0.37, 0.63],
+        [0.67, 0.95],
+      ]) {
+        const lum = 0.26 + 0.5 * rnd() ** 1.4 - 0.05 * u0,
+          tone = clamp(r.hue + (u0 + 0.1) * 0.62 + (1 - q) * 0.1 + (rnd() - 0.5) * 0.24),
+          m = (u) => max(0.002, wide(u) - 0.0115);
+        for (const side of [1, -1]) {
+          const g = [
+            [u0, -1],
+            [u0, 1],
+            [(u0 + u1) / 2, -1],
+            [(u0 + u1) / 2, 1],
+            [u1, -1],
+            [u1, 1],
+          ].map(([u, v]) => L.v(P(u, v * m(u), -0.005 * side), [0, 0, side], shade(paneAt(tone + (u - u0) * 0.35, lum), v < 0 ? 0.62 : 1.15), bn(u)));
+          for (const f of [
+            [0, 1, 3],
+            [0, 3, 2],
+            [2, 3, 5],
+            [2, 5, 4],
+          ])
+            L.t(...f.map((k) => g[k]));
+        }
+      }
+    }
+  // the arm, and its thorns
+  G.metal = 1;
+  const N = 9,
+    pts = Array.from({ length: N + 1 }, (_, i) => at(...edge(i / N), 0.0));
+  G.tube(pts, pts.map((_, i) => thick * (1 - 0.8 * (i / N) ** 1.3)), 6, (u, q) => blend(...LEAD, 0.35 + 0.65 * max(0, q[1]) + 0.1 * sin(u * 40)), (u) => bone(edge(u)[0]));
+  for (let i = 1; i < 6; i++) {
+    const t = i / 6,
+      [x, y] = edge(t),
+      [x2, y2] = edge(t + 0.05),
+      l = hypot(x2 - x, y2 - y) || 1,
+      n = [-(y2 - y) / l, (x2 - x) / l];
+    G.ray(at(x, y, 0), at(x + n[0] * 0.085 + 0.045, y + n[1] * 0.085, 0.01), 0.015 * (1.2 - t * 0.6), 0.013, [0, 0, 1], ...LEAD, bone(x), 0.15);
+  }
+  G.metal = 0;
+}
+function seraph() {
+  const WINE = [0x2c0b14, 0x74243a],
+    SILVER = { n: 2, iron: metal([0x74747a, 0xaeadb3], 0.25), iron2: metal([0x82828a, 0xbdbcc2], 0.25), trim: GILT, cloth: { color: WINE } },
+    parts = thin([...noGorget(K.plate(SILVER, 0, { cowled: false })), ...K.gauntlets(SILVER), ...K.greaves(SILVER)], 0.36),
+    CLOTH = { color: WINE };
+  /* a hood, and in it a beak */
+  const maskD = [
+    ell(0.083, 0.115, 0.088, { p: [0, 0.128, 0.03], ...PORC }),
+    ell(0.05, 0.05, 0.05, { p: [0, 0.095, 0.085], ...PORC, k: 0.05 }),
+    cap([0, 0.095, 0.1], [0, 0.035, 0.2], 0.042, 0.027, { ...PORC, k: 0.03 }),
+    cap([0, 0.035, 0.2], [0, -0.055, 0.265], 0.027, 0.004, { ...PORC, k: 0.012 }),
+    cap([0, 0.2, 0.108], [0, 0.11, 0.142], 0.008, 0.012, { ...PORC, k: 0.02 }),
+    cap([0.02, 0.17, 0.115], [0.068, 0.178, 0.085], 0.01, 0.008, { ...PORC, k: 0.012, mirror: true }),
+    ell(0.0235, 0.0165, 0.04, { p: [0.037, 0.147, 0.115], r: [0, 0, 0.16], sub: true, mirror: true }),
+    field((x, y, z) => z + 0.01, [0, 1], { sub: true }),
+  ];
+  parts.push(
+    headPart([ell(0.072, 0.1, 0.066, { p: [0, 0.13, 0.024], ...K.BLACK })], 40, 0.013, { ao: 0, line: false }),
+    headPart(maskD, 420, 0.0066, { ao: 0.5 }),
+    headPart([field((x, y, z) => max(abs(hoodD(x, y, z) - 0.004 * sin(y * 40 + 60 * x)) - 0.0125, z > 0 ? opening(x, y, z) : -1), [-0.16, 0.31], CLOTH)], 620, 0.0088, { ao: 0.9, skin: hoodSkin }),
+    headPart([field((x, y, z) => max(abs(hoodD(x, y, z)) - 0.0165, abs(opening(x, y, z) + 0.008) - 0.011, 0.02 - z), [-0.16, 0.31], GILT)], 170, 0.0072, { line: false, skin: hoodSkin }),
+  );
+  const CR = new Raw(false),
+    HM = K.inHead(maskD.slice(0, 6)),
+    pen = (l, w, c, m = 0) => {
+      CR.metal = m;
+      CR.paint(HM, l.map(([x, y], i) => [x * 0.94, HY + y * 0.94, w * (i === l.length - 1 ? 0.35 : 1)]), c, B.head, 0.5, 0.0025);
+    };
+  pen([[0.05, 0.215], [0.034, 0.195], [0.044, 0.178]], 0.003, 0x4a3a30);
+  pen([[-0.03, 0.225], [-0.045, 0.2], [-0.03, 0.182], [-0.052, 0.17]], 0.003, 0x4a3a30);
+  pen([[-0.05, 0.12], [-0.036, 0.1], [-0.042, 0.078]], 0.003, 0x4a3a30);
+  pen([[0.046, 0.12], [0.03, 0.105], [0.034, 0.085], [0.018, 0.07]], 0.003, 0x4a3a30);
+  pen([[0, 0.232], [0, 0.205], [0, 0.17]], 0.0055, 0xb8842e, 1);
+  for (const s of SIDES) pen([[s * 0.002, 0.196], [s * 0.012, 0.206], [s * 0.018, 0.22]], 0.004, 0xb8842e, 1);
+  parts.push(raw(CR));
+  const G = new Raw(false),
+    L = new Raw(false),
+    R = new Raw(false);
+  /* the halo: a rose window with its middle gone */
+  const hc = [0, HY + 0.22, -0.24],
+    F = (a, q, h) => [hc[0] + sin(a) * q, hc[1] + cos(a) * q, hc[2] + h];
+  G.metal = 1;
+  for (const [r0, r1] of [[0.192, 0.206], [0.268, 0.286]]) G.hoop(F, r0, r1, 0.012, 34, (u, f) => blend(...LEAD, f ? 0.7 : 0.35), B.head, { from: -2.35, to: 2.35, bevel: 0 });
+  const panes = 13;
+  for (let i = 0; i <= panes; i++) {
+    const a = -2.35 + (4.7 * i) / panes,
+      e = -2.35 + (4.7 * (i + 1)) / panes;
+    G.ray(F(a, 0.196, 0), F(a, 0.282, 0), 0.008, 0.012, sub(F(a + 0.1, 0.2, 0), F(a, 0.2, 0)), ...LEAD, B.head, 0.5);
+    if (i === panes) break;
+    const c = shade([0x8c1a72, 0xb40f2a, 0xf46a0c, 0xffa21c, 0xe02a10][[0, 1, 4, 2, 1, 3, 2, 2, 3, 4, 1, 4, 0][i]], 0.6);
+    for (const q of SIDES) {
+      const g = [[a, 0.206], [a, 0.268], [(a + e) / 2, 0.206], [(a + e) / 2, 0.268], [e, 0.206], [e, 0.268]].map(([t, r], j) => L.v(F(t, r, 0.002 * q), [0, 0, q], shade(c, 0.75 + 0.12 * j * (i % 2 ? 1 : -1) + (i % 2 ? 0 : 0.6)), B.head));
+      for (const f of [[0, 1, 3], [0, 3, 2], [2, 3, 5], [2, 5, 4]]) L.t(...f.map((k) => g[k]));
+    }
+  }
+  for (let i = -4; i <= 4; i++) {
+    const a = i * 0.52,
+      l = i ? (i % 2 ? 0.1 : 0.17) : 0.25;
+    G.ray(F(a, 0.27, 0), F(a, 0.28 + l, 0), 0.02, 0.014, sub(F(a + 0.1, 0.2, 0), F(a, 0.2, 0)), ...LEAD, B.head, 0.16);
+    G.ray(F(a, 0.2, 0), F(a, 0.165, 0), 0.012, 0.01, sub(F(a + 0.1, 0.2, 0), F(a, 0.2, 0)), ...LEAD, B.head, 0.2);
+  }
+  G.metal = 0;
+  /* wings: one pair up, one out, one down */
+  for (const s of SIDES) {
+    glass(G, L, s, {
+      w: WING3, names: ['wm', 'wn'], thick: 0.04, back: 0.34,
+      line: [[0, 0], [0.1, 0.02], [0.19, 0.1], [0.24, 0.22], [0.22, 0.34], [0.17, 0.42]],
+      fans: [
+        { n: 11, from: 1, to: 0.2, a0: 0.98, a1: -0.5, len: (q) => 1.0 - 0.52 * q ** 1.2, w: 0.052, z: 0, hue: 0.32 },
+        { n: 9, from: 0.92, to: 0.2, a0: 0.8, a1: -0.55, len: (q) => 0.62 - 0.26 * q, w: 0.048, z: -0.022, hue: 0.12 },
+        { n: 7, from: 0.85, to: 0.2, a0: 0.62, a1: -0.6, len: (q) => 0.34 - 0.1 * q, w: 0.044, z: -0.04, hue: -0.06 },
+      ],
+    });
+    glass(G, L, s, {
+      w: WING, names: ['wi', 'wj'], back: 0.3,
+      line: [[0, 0], [0.12, 0.02], [0.24, 0.08], [0.34, 0.1], [0.42, 0.06]],
+      fans: [
+        { n: 9, from: 1, to: 0.25, a0: -0.12, a1: -1.15, len: (q) => 0.72 - 0.3 * q, w: 0.05, z: 0, hue: 0.32 },
+        { n: 7, from: 0.9, to: 0.2, a0: -0.3, a1: -1.25, len: (q) => 0.42 - 0.14 * q, w: 0.046, z: -0.02, hue: 0.02 },
+      ],
+    });
+    glass(G, L, s, {
+      w: WING2, names: ['wk', 'wl'], back: 0.24,
+      line: [[0, 0], [0.12, 0.0], [0.24, 0.0], [0.32, -0.05]],
+      fans: [
+        { n: 8, from: 1, to: 0.25, a0: -0.72, a1: -1.6, len: (q) => 0.68 - 0.26 * q, w: 0.048, z: 0, hue: 0.32 },
+        { n: 6, from: 0.9, to: 0.2, a0: -0.85, a1: -1.6, len: (q) => 0.4 - 0.12 * q, w: 0.044, z: -0.02, hue: 0.02 },
+      ],
+    });
+    // the iron they are all bolted to, like a root laid over the ribs
+    G.metal = 1;
+    for (const [y0, y1, r] of [[0.52, 0.4, 0.034], [0.4, 0.24, 0.036], [0.3, 0.12, 0.024]]) G.tube([[s * 0.1, TORSO + y0, -0.19], [s * 0.065, TORSO + (y0 + y1) / 2, -0.205], [s * 0.1, TORSO + y1, -0.18]], [r * 0.7, r, r * 0.6], 6, (u, q) => blend(...LEAD, 0.4 + 0.5 * q[1]), B.torso);
+    for (const [y, a] of [[0.5, 0.6], [0.42, -0.3], [0.33, 0.5], [0.2, -0.7]]) G.ray([s * 0.075, TORSO + y, -0.215], [s * (0.075 + 0.04 * cos(a)), TORSO + y + 0.09 * sin(a), -0.31], 0.016, 0.014, [1, 0, 0], ...LEAD, B.torso, 0.15);
+    G.metal = 0;
+  }
+  parts.push(raw(G, { shadow: 1 }));
+  /* the robe: short torn sleeves, panels bound in gold, a stole to either side */
+  for (const s of SIDES) {
+    const S2 = new Raw(false),
+      fr = FRAMES[B['ua' + R_L(s)]];
+    S2.drape({
+      seg: 18, rows: [0, 0.35, 0.7, 0.885, 0.89, 0.97, 0.975, 1],
+      P: (t, a) => {
+        const r = 0.098 + 0.045 * t + 0.008 * sin(a * 6 + s) * t,
+          l = 0.05 + (0.24 + (t > 0.9 ? 0.05 * abs(sin(a * 5 + s)) : 0)) * t;
+        return add(add(add(fr.o, fr.y, -l), fr.x, sin(a) * r), fr.z, cos(a) * r);
+      },
+      col: (t, a) => (t > 0.888 && t < 0.972 ? blend(...GOLD, 0.6) : shade(blend(WINE[1], WINE[0], t * 0.6), 0.85 + 0.2 * sin(a * 6 + s))),
+      bone: (t) => [[B['ua' + R_L(s)], 0.6 + 0.4 * t], [B.torso, 0.4 - 0.4 * t]],
+      inside: 0x14060a,
+    });
+    parts.push(raw(S2, { shadow: 1 }));
+    parts.push(raw(stole(s, { x: (u) => 0.135 + 0.05 * ss(0.25, 0.6, u) + 0.2 * max(0, u - 0.55) ** 1.4 * 2, z: (u) => mix(0.19, 0.27, ss(0.02, 0.45, u)) + 0.04 * sin(u * 6) * u, w: 0.052, len: 1.28, y: 0.47, flare: 0.5, base: WINE, tail: 0.14, vine: 13 })));
+  }
+  const panel = (a0, w, len, bone, seed, { r0 = 0.2, r1 = 0.42, sh = 0 } = {}) => {
+    const C = new Raw(false),
+      dir = [sin(a0), 0, cos(a0)],
+      across = [dir[2], 0, -dir[0]],
+      P = (u, v, h = 0) => {
+        const r = mix(r0, r1, u ** 0.95) + h + 0.02 * sin(v * 6 + seed) * u - 0.05 * v * v * (1 - u * 0.4),
+          x = v * w * (0.62 + 0.75 * u),
+          tear = u > 0.86 ? (0.12 * abs(sin(v * 4.5 + seed)) + 0.05 * abs(sin(v * 15 + seed))) * ((u - 0.86) / 0.14) : 0;
+        return [dir[0] * r + across[0] * x, HP + 0.04 - (len - tear) * u, dir[2] * r * 0.92 + across[2] * x - 0.05 * u * u];
+      },
+      bn = (u) => { const k = clamp(u * 5); return [[bone, k], [B.hips, 1 - k]]; };
+    C.leaf({ n: 8, m: 7, back: 3, th: 0, gap: 0.01, flip: -1, P, front: (u, v) => shade(blend(WINE[1], WINE[0], u ** 1.3), (u > 0.95 ? 0.45 : 1) * (0.86 + 0.18 * cos(v * 8 + seed))), rear: () => 0x1a070c, bone: bn });
+    bound(C, P, bn, { w: 0.1 });
+    // scrolls in gold thread, climbing from the hem at either edge
+    C.metal = 1;
+    for (const q of SIDES)
+      for (let i = 0; i < 5; i++) {
+        const u = 0.9 - i * 0.075,
+          v = q * (0.82 - 0.05 * i);
+        C.ray(P(u, v, 0.008), P(u - 0.08, v - q * 0.02, 0.008), 0.007, 0.004, across, ...GOLD, bn(u), 0.5);
+        C.ray(P(u - 0.02, v, 0.008), P(u - 0.06, v - q * (0.42 - 0.07 * i), 0.008), 0.012, 0.004, [0, 1, 0], ...GOLD, bn(u), 0.4);
+      }
+    parts.push(raw(C, sh ? { shadow: 1 } : {}));
+  };
+  panel(0, 0.082, 0.86, B.front, 0.3, { r0: 0.23, r1: 0.31 });
+  for (const s of SIDES) {
+    panel(s * 0.98, 0.115, 1.0, B['sk' + R_L(s)], s + 1, { sh: 1 });
+    panel(s * 1.75, 0.15, 1.02, B['sk' + R_L(s)], s + 3, { r1: 0.4 });
+    panel(s * 2.68, 0.15, 1.04, B.back, s + 5, { sh: 1 });
+  }
+  R.metal = 1;
+  for (const [x, l] of [[-0.075, 0.1], [0.075, 0.1], [0.0, 0.06]]) {
+    R.links([x, HP + 0.03, 0.225], [x, HP + 0.03 - l, 0.25], 0, 0.007, ...GOLD, B.front, 0.024);
+    R.ray([x, HP + 0.03 - l, 0.25], [x, HP - 0.05 - l, 0.258], 0.017, 0.012, [1, 0, 0], ...GOLD, B.front, 0.35);
+  }
+  // gold leaf over the breast
+  const chest = K_solid([ell(0.234, 0.19, 0.166, { p: [0, 0.37, -0.006] }), ell(0.17, 0.2, 0.126, { p: [0, 0.1, 0], k: 0.1 }), cap([0.095, 0.405, 0.082], [0.105, 0.43, 0.08], 0.084, 0.082, { k: 0.055, mirror: true })]),
+    br = (x, y) => { let z = 0.35; for (let i = 0; i < 40; i++) z -= max(-0.01, chest(x, y, z) - 0.012) * 0.7; return [x, TORSO + y, z]; };
+  R.ray(br(0, 0.49), br(0, 0.22), 0.014, 0.012, [1, 0, 0], ...GOLD, B.torso, 0.35);
+  for (const s of SIDES)
+    for (const [y0, x1, y1, w] of [[0.44, 0.075, 0.485, 0.012], [0.41, 0.085, 0.43, 0.012], [0.37, 0.06, 0.345, 0.01], [0.32, 0.045, 0.285, 0.009]]) R.ray(br(s * 0.006, y0), br(s * x1, y1), w, 0.007, [0, 1, 0], ...GOLD, B.torso, 0.55);
+  /* the spear */
+  shaft(R, -1.0, 1.0, [-0.86, -0.12, 0.42, 0.94], [0x7d5a26, 0xc4954a]);
+  R.metal = 1;
+  R.ray(sp(0, 0.98), sp(0, 1.24), 0.05, 0.036, [1, 0, 0], ...GOLD, B.gear, 0.55);
+  for (const s of SIDES) {
+    R.tube([[0.02, 1.1], [0.09, 1.1], [0.14, 1.12], [0.165, 1.06]].map(([x, y]) => sp(s * x, y)), [0.024, 0.02, 0.015, 0.003], 5, gold, B.gear);
+    R.tube([[0.02, 1.14], [0.07, 1.18], [0.095, 1.27]].map(([x, y]) => sp(s * x, y)), [0.02, 0.016, 0.003], 5, gold, B.gear);
+  }
+  const blade = (o, k, c0, c1) => {
+    // from the socket out to a waist, a shoulder, and a long point
+    const pr = [[0.024, 1.2], [0.062, 1.29], [0.044, 1.38], [0.07, 1.47], [0.05, 1.66], [0.001, 1.92]];
+    for (const z of SIDES)
+      for (const s of SIDES)
+        for (let i = 1; i < pr.length; i++) {
+          const [a, b] = [pr[i - 1], pr[i]],
+            n = [s * 0.5, 0, z],
+            c = (y) => blend(c0, c1, (y - 1.2) / 0.72),
+            q = [o.v(sp(0, a[1], z * 0.022 * k), n, c(a[1]), B.gear), o.v(sp(s * a[0] * k, a[1], 0), n, shade(c(a[1]), 0.7), B.gear), o.v(sp(s * b[0] * k, b[1], 0), n, shade(c(b[1]), 0.7), B.gear), o.v(sp(0, b[1], z * 0.022 * k * (i === pr.length - 1 ? 0 : 1)), n, c(b[1]), B.gear)];
+          o.t(q[0], q[1], q[2]);
+          o.t(q[0], q[2], q[3]);
+        }
+  };
+  blade(L, 1, 0xc87818, 0xe8b050);
+  for (const z of SIDES) L.ray(sp(0, 1.075, z * 0.034), sp(0, 1.145, z * 0.034), 0.017, 0.01, [1, 0, 0], 0xd81808, 0xff5a20, B.gear, 0.5);
+  parts.push(raw(R, { shadow: 1 }));
+  return { main: parts, glow: [raw(L)] };
+}
+
+await many(import.meta.url, 'host', { votary, solarius, sentinel, weaver, choir, candle: mother, bellbearer, seraph }, { votary: 420, solarius: 460, sentinel: 480, weaver: 300, choir: 260, candle: 320, bellbearer: 520, seraph: 420 });

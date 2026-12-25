@@ -241,3 +241,26 @@ function craze() {
   t.anisotropy = 4;
   return t;
 }
+
+// The first set again, for those whose plate has cracked and mostly been left that way: where its one great crack was there is a web
+// of dark hairlines, and here and there one filled with gold
+let hair;
+export const crazed = () => (hair ??= split());
+function split() {
+  const cv = document.createElement('canvas'),
+    H = N / 2;
+  cv.width = cv.height = N;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(mended().image, 0, 0, 330, 165, H, N - H / 2, H, H / 2);
+  const img = g.getImageData(H, N - H / 2, H, H / 2),
+    d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const k = Math.max(d[i], d[i + 2]);
+    [d[i], d[i + 1], d[i + 2]] = d[i + 2] > 40 ? [k * 0.9, d[i + 1], 0] : [0, Math.min(255, k * 0.95 + d[i + 1] * 0.5), 0];
+  }
+  g.drawImage(filigree().image, 0, 0);
+  g.putImageData(img, H, N - H / 2);
+  const t = new T.CanvasTexture(cv);
+  t.anisotropy = 4;
+  return t;
+}

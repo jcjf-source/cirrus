@@ -4,7 +4,8 @@ import { EDGE, FLAME, swordGeo } from './sword.js';
 import { unpack } from './mesh.js';
 import { filigree } from './filigree.js';
 import { BONES, FRAMES, SIZE } from './herorig.js';
-import { Feet, Limbs, V, glide, smooth, spring } from './limbs.js';
+import { Feet, Limbs, V, glide, row, smooth, spring } from './limbs.js';
+import { ELBOW, RUN as GAIT, STEP, TURN } from './moves.js';
 import mesh from './mesh/hero.js';
 
 const SCALE = 1.16;
@@ -18,23 +19,32 @@ export const RIM_K = 0.2; // a wide, faint sheen where hammered iron turns away
 const PK = ['a', 'p', 'r', 'tw', 'ln', 'cr', 'lh', 'rc', 'rs', 'px', 'py', 'pz', 'hx', 'hz', 'sd'];
 // at rest the sword lies across his right shoulder and points up behind his head
 const REST = { a: -3.35, p: 0.75, r: 1.2, tw: -0.12, ln: 0.0, cr: -0.01, lh: 0, rc: 0.24, rs: 1, px: -0.39, py: 0.47, pz: 0.3, hx: 0, hz: 0, sd: 0 };
-const RUN = {
-  a: -2.72,
-  p: -0.1,
-  r: 1.2,
-  tw: -0.16,
-  ln: 0.36,
-  cr: 0.05,
-  lh: 0,
-  rc: 0.3,
-  rs: 1,
-  px: -0.42,
-  py: 0.0,
-  pz: -0.08,
-  hx: 0,
-  hz: 0.03,
-  sd: 0,
-};
+// at a run both hands have the hilt and the blade trails over his shoulder: the middle of the captured run, which plays about it
+const mid = (k) => GAIT[k][0],
+  RUN = {
+    a: mid('a'),
+    p: mid('p'),
+    r: mid('r'),
+    tw: mid('hY') + mid('tY'),
+    ln: mid('hP') + mid('tP'),
+    cr: -mid('hy'),
+    lh: 1,
+    rc: 0.3,
+    rs: 1,
+    px: mid('px'),
+    py: mid('py'),
+    pz: mid('pz'),
+    hx: 0,
+    hz: 0.03,
+    sd: 0,
+  };
+const GAITS = Object.entries(GAIT),
+  TURNING = 0.4, // seconds to turn right round at a run
+  wave = (v, c) => {
+    let s = v[0];
+    for (let i = 1, h = 1; i < v.length; i += 2, h++) s += v[i] * Math.cos(TAU * h * c) + v[i + 1] * Math.sin(TAU * h * c);
+    return s;
+  };
 const LOW = { rs: 1, px: -0.36, py: 0.05, pz: 0.12 };
 const UP = { rs: 1, px: -0.36, py: 1.0, pz: 0.1, hz: 0.04, sd: -0.08 },
   HIGH = { rs: 1, px: -0.04, py: 1.06, pz: 0.16, hz: 0.03 };
@@ -162,6 +172,10 @@ const M = new T.Matrix4(),
   G = V(),
   G2 = V(),
   H = V(),
+  q0 = new T.Quaternion(),
+  EU = new T.Euler(0, 0, 0, 'YXZ'),
+  RUN_R = V(...ELBOW.R),
+  RUN_L = V(...ELBOW.L),
   POLE_R = V(-0.8, -0.62, -0.35),
   POLE_L = V(0.8, -0.62, -0.35),
   // when he is not fighting the elbows point down and back, close to the ribs
@@ -236,6 +250,8 @@ export class Hero extends Limbs {
       [-0.2, 0],
     ];
     this.yaw = { x: 0, v: 0 }; // which way he is seen to face, a breath behind `face`
+    this.mo = {}; // the captured pose of this moment
+    this.about = null; // turning right round: { u how far through, y0 the way he faced, by how far he has to turn }
     this.clip = null;
     this.ct = 0;
     this.cd = 1;
@@ -407,7 +423,21 @@ export class Hero extends Limbs {
     // he is turned at once, and seen to turn
     if (jump) this.yaw.x = this.face;
     this.yaw.x = this.face + angDiff(this.face, this.yaw.x);
-    glide(this.yaw, this.face, act ? 42 : 30, dt);
+    const goal = this.face + (run ? Math.atan2(run.x, run.z) : 0);
+    let A = this.about;
+    if (!A && !act && !over && !jump && spd > 0.55 && Math.abs(angDiff(this.yaw.x, goal)) > 2.4) A = this.about = { u: 0, y0: this.yaw.x, by: 0 };
+    if (A) {
+      // always by his right, the way the blade is not
+      A.by = -((((A.y0 - goal) % TAU) + TAU) % TAU);
+      A.u += dt / TURNING;
+      if (act || over || jump || spd < 0.3 || A.u >= 1 || A.by > -2 || A.by < -4.3) A = this.about = null;
+    }
+    if (A) {
+      const y = A.y0 + (row(TURN.yaw, A.u) / -Math.PI) * -A.by;
+      if (dt > 1e-4) this.yaw.v = clamp((y - this.yaw.x - TAU * Math.round((y - this.yaw.x) / TAU)) / dt, -14, 14);
+      this.yaw.x = y;
+    } else glide(this.yaw, this.face, act ? 42 : 30, dt);
+    const round = A ? smooth(0, 0.2, A.u) * (1 - smooth(0.76, 1, A.u)) : 0;
     this.root.rotation.y = this.yaw.x + this.spin;
     if (dt > 1e-4) {
       this.vx = jump ? 0 : damp(this.vx, X0 / dt, 24, dt);
@@ -417,9 +447,11 @@ export class Hero extends Limbs {
     this.pz = this.root.position.z;
     this.go = damp(this.go, v, 12, dt);
     const rate = (6 + spd * 6.6 + Math.max(0, this.go - 5.3) * 0.9) * (spd > 0.05 ? 1 : 0);
+    // from a standstill the foot that is further back steps first
+    if (!rate && !(s.gait?.x > 0.004)) this.ph = this.feet.f[1].lz <= this.feet.f[0].lz ? 0 : Math.PI;
     this.ph = (this.ph + dt * rate) % TAU;
     const c = this.ph / TAU,
-      STANCE = 0.36,
+      STANCE = STEP.stance,
       beat = Math.cos(TAU * (c - 0.18)), // +1 as he stands on the left foot
       two = Math.cos(TAU * 2 * (c - 0.18)),
       swing = Math.cos(TAU * c); // +1 with the left foot forward
@@ -432,6 +464,13 @@ export class Hero extends Limbs {
       whip = dt > 1e-4 ? clamp((P.a - this.lastA) / dt, -30, 30) : 0;
     this.lastFace = this.yaw.x;
     this.lastA = P.a;
+    // what the captured run, or the turn, would have him do now, and how much of it he does
+    const mo = this.mo,
+      g = clamp(glide((s.gait ??= { x: 0, v: 0 }), act || over ? 0 : spd, act ? 24 : 20, dt), 0, 1);
+    for (const [q, v] of GAITS) {
+      mo[q] = wave(v, c);
+      if (round && TURN[q]) mo[q] = lerp(mo[q], row(TURN[q], A.u), round);
+    }
     const k = act ? 900 : 190,
       cc = act ? 44 : 15;
     // soft weight, stiffer in a swing; the overshoot when he stops running is the settle
@@ -439,18 +478,19 @@ export class Hero extends Limbs {
     spring(s.side, 0, 210, 17, dt);
     spring(s.nod, 0, 260, 17, dt);
     spring(s.lean, P.ln, k, cc, dt);
-    spring(s.roll, P.sd - clamp(turn * spd * 0.045, -0.24, 0.24), act ? 300 : 110, act ? 24 : 15, dt);
+    spring(s.roll, P.sd - clamp(turn * spd * 0.045, -0.24, 0.24) * (1 - round), act ? 300 : 110, act ? 24 : 15, dt);
     spring(s.yaw, P.tw, act ? 1500 : 200, act ? 58 : 20, dt);
     spring(s.drag, act ? clamp(whip * 0.012, -0.24, 0.24) : 0, 260, 20, dt); // the sword's weight pulls the shoulders after it
     spring(s.hx, P.hx + slow * 0.03 * idle + beat * 0.03 * spd, 420, 34, dt);
     spring(s.hz, P.hz, 420, 34, dt);
     // low enough for both feet to reach the ground they stand on
     const reach = Math.sqrt(Math.max(0.25, 0.945 ** 2 - this.feet.need ** 2)) + SIZE.ankle + 0.05 + spd * 0.05;
-    spring(s.hip, Math.min(SIZE.hip - P.cr - spd * 0.045 - this.wide * 0.05, reach) + br * 0.006 * idle, act ? 700 : 240, act ? 46 : 19, dt);
-    const hy = clamp(s.hip.x, 0.3, SIZE.hip + 0.08) - two * 0.04 * spd,
+    spring(s.hip, Math.min(SIZE.hip - P.cr - this.wide * 0.05, reach) + br * 0.006 * idle, act ? 700 : 240, act ? 46 : 19, dt);
+    const hy = clamp(s.hip.x, 0.3, SIZE.hip + 0.08) + (mo.hy - GAIT.hy[0]) * g,
       hipYaw = ahead * 0.42 - swing * 0.24 * spd + slow * 0.05 * idle;
     this.hips.position.set(s.hx.x, hy, s.hz.x);
     this.hips.rotation.set(s.lean.x * 0.22 + s.push.x * 0.3, hipYaw, beat * 0.075 * spd - slow * 0.035 * idle + s.side.x * 0.3, 'YXZ');
+    this.hips.quaternion.slerp(q0.setFromEuler(EU.set(mo.hP + s.push.x * 0.3, mo.hY, mo.hR + (s.roll.x + s.side.x) * 0.3)), g);
     this.body.position.set(0, this.lift + 0.62 - 0.62 * Math.cos(over), -0.62 * Math.sin(over));
     this.body.rotation.x = over;
     const chest = s.yaw.x + s.drag.x + swing * 0.2 * spd;
@@ -460,6 +500,7 @@ export class Hero extends Limbs {
       s.roll.x + s.side.x + slow * 0.05 * idle - beat * 0.05 * spd,
       'YXZ',
     );
+    this.torso.quaternion.slerp(q0.setFromEuler(EU.set(mo.tP + s.push.x, mo.tY + s.drag.x, mo.tR + (s.roll.x + s.side.x) * 0.7)), g);
     // the head keeps looking where he is going, a moment late
     const look = idle * (0.3 * smooth(0.35, 0.9, Math.sin(t * 0.41)) - 0.24 * smooth(0.45, 0.95, Math.sin(t * 0.29 + 2)));
     spring(s.head, -chest * 0.8 + look, 150, 21, dt);
@@ -469,31 +510,38 @@ export class Hero extends Limbs {
       -(s.roll.x + s.side.x) * 0.6,
       'YXZ',
     );
+    this.head.quaternion.slerp(q0.setFromEuler(EU.set(mo.nP + s.nod.x - s.push.x * 0.4, mo.nY, mo.nR - (s.roll.x + s.side.x) * 0.6)), g);
 
     // blade frame
-    const ya = P.a,
-      pp = P.p + (act ? 0 : two * 0.05 * spd + br * 0.012 * idle - s.push.x * 0.4),
+    const own = (q) => P[q] + (mo[q] - RUN[q]) * g,
+      ya = own('a'),
+      pp = own('p') + (act ? 0 : br * 0.012 * idle - s.push.x * 0.4),
       ca = Math.cos(ya),
       sa = Math.sin(ya),
       cp = Math.cos(pp),
       sp = Math.sin(pp),
-      cr = Math.cos(P.r),
-      sr = Math.sin(P.r);
+      cr = Math.cos(own('r')),
+      sr = Math.sin(own('r'));
     Y.set(sa * cp, sp, ca * cp);
     X.set(ca * cr - sa * sp * sr, cp * sr, -sa * cr - ca * sp * sr).normalize();
+    if (round) {
+      Y.lerp(H.set(row(TURN.byx, A.u), row(TURN.byy, A.u), row(TURN.byz, A.u)), round * g).normalize();
+      X.lerp(H.set(row(TURN.bxx, A.u), row(TURN.bxy, A.u), row(TURN.bxz, A.u)), round * g);
+      X.addScaledVector(Y, -X.dot(Y)).normalize();
+    }
     Z.crossVectors(X, Y);
     this.sword.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z));
     this.sword.position.set(
-      lerp(sa * P.rc * cp, P.px, P.rs),
-      lerp(0.36 + sp * P.rc * 0.8, P.py + this.breath, P.rs),
-      lerp(ca * P.rc * cp + 0.1, P.pz - swing * 0.07 * spd, P.rs),
+      lerp(sa * P.rc * cp, own('px'), P.rs),
+      lerp(0.36 + sp * P.rc * 0.8, own('py') + this.breath, P.rs),
+      lerp(ca * P.rc * cp + 0.1, own('pz'), P.rs),
     );
     // never further from his shoulder than his arm is long
     H.copy(this.sword.position).addScaledVector(Y, -0.12).sub(this.sh.R);
     const far = H.length(),
       most = (SIZE.arm + SIZE.fore + SIZE.palm * 0.6);
     if (far > most) this.sword.position.addScaledVector(H, most / far - 1);
-    this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE.lerpVectors(TUCK_R, POLE_R, this.wide), Y);
+    this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE.lerpVectors(TUCK_R, POLE_R, this.wide).lerp(RUN_R, g), Y);
     // the free hand pumps against the leading leg
     const pump = -swing * spd;
     H.set(
@@ -501,7 +549,7 @@ export class Hero extends Limbs {
       lerp(-0.185, -0.03, this.wide) + spd * 0.2 + pump * 0.13 + this.breath,
       0.05 + spd * 0.05 + pump * 0.33 - this.wide * 0.05,
     );
-    this.arm('L', G.copy(this.sword.position).addScaledVector(Y, -0.5), G2.copy(H), P.lh, POLE.lerpVectors(TUCK_L, POLE_L, Math.max(this.wide, P.lh)), Y);
+    this.arm('L', G.copy(this.sword.position).addScaledVector(Y, lerp(-0.5, mo.lo, g)), G2.copy(H), P.lh, POLE.lerpVectors(TUCK_L, POLE_L, Math.max(this.wide, P.lh)).lerp(RUN_L, g), Y);
 
     // Feet: planted in the world, and lifted by his stride, by a new stance, or because he has turned too far over them. In the air
     // or spinning they go with him.
@@ -510,11 +558,11 @@ export class Hero extends Limbs {
       whirl = act && this.cname === 'spin',
       loose = this.lift > 0.02 || over > 0.02 || whirl,
       gait = act ? 0 : spd,
-      w = lerp(0.215 + this.wide * 0.035, 0.1, gait);
+      w = 0.215 + this.wide * 0.035;
     for (let i = 0; i < 2; i++) {
       const sd = i ? -1 : 1;
-      this.home[i][0] = sd * w;
-      this.home[i][1] = lerp(sd * (0.085 + this.wide * 0.2) * lead, 0, gait);
+      this.home[i][0] = lerp(sd * w, STEP.side[i], g);
+      this.home[i][1] = lerp(sd * (0.085 + this.wide * 0.2) * lead, 0, g);
     }
     const F = this.feet.update(
       {
@@ -527,6 +575,7 @@ export class Hero extends Limbs {
         vz: this.vz,
         c,
         stance: STANCE,
+        step: STEP,
         period: TAU / Math.max(rate, 5),
         go: gait,
         lift: 0.36,
@@ -543,7 +592,7 @@ export class Hero extends Limbs {
       const sd = i ? -1 : 1,
         f = F[i];
       H.set(f.lx, SIZE.ankle + f.y + step * Math.max(0, sd * Math.sin(this.spin)) + air * 0.26 * (i ? 0.4 : 1.6), f.lz);
-      const phi = this.leg(i ? 'R' : 'L', sd, H, f.pitch + air * 0.7, 0);
+      const phi = this.leg(i ? 'R' : 'L', sd, H, f.pitch + air * 0.7, (STEP.toes[i] - sd * 0.16) * g);
       fore = Math.max(fore, phi);
       aft = Math.max(aft, -phi);
     }
@@ -589,6 +638,7 @@ function rags(m) {
   m.customProgramCacheKey = () => 'rags';
   return m;
 }
+const o3 = V();
 export class Cape {
   constructor(scene, mat, { len = 1.36, wide = 0.52, flare = 0.52, torn = 0 } = {}) {
     // columns and rows crowd towards the border, so the gold trim stays narrow
@@ -682,7 +732,14 @@ export class Cape {
       bz = -Math.cos(f),
       X = root.position.x,
       Z = root.position.z,
-      y0 = root.position.y;
+      y0 = root.position.y,
+      // the cloth lies along his back, however far he leans
+      top = o3.set(0, this.top, 0).applyMatrix4(torso.matrixWorld),
+      low = 0.8 * s,
+      tall = Math.max(0.3 * s, top.y - y0 - low),
+      lx = top.x - X,
+      lz = top.z - Z,
+      thick = Math.min(1.6, Math.hypot(1, lx / tall, lz / tall));
     for (let n = dt > 1e-4 ? N : 0; n--; ) {
       this.t += h;
       o.set(p);
@@ -727,21 +784,24 @@ export class Cape {
           }
         }
         for (let k = W * 3; k < p.length; k += 3) {
-          const dx = p[k] - X,
-            dz = p[k + 2] - Z,
+          const y = p[k + 1] - y0,
+            up = Math.min(1, Math.max(0, (y - low) / tall)),
+            ax = X + lx * up,
+            az = Z + lz * up,
+            dx = p[k] - ax,
+            dz = p[k + 2] - az,
             d = Math.hypot(dx, dz),
-            y = p[k + 1] - y0,
             r = (y > 1.62 * s ? 0.12 : y > 1.1 * s ? 0.2 : y > 0.62 * s ? 0.27 : 0.19) * s;
           if (d < r && y < 1.75 * s) {
             const l = d || 1;
-            p[k] = X + (dx / l) * r;
-            p[k + 2] = Z + (dz / l) * r;
+            p[k] = ax + (dx / l) * r;
+            p[k + 2] = az + (dz / l) * r;
           }
           if (p[k + 1] < 0.05) p[k + 1] = 0.05;
           // it may billow, but never folds up over his head
           const roof = pin[1] + 0.3 * s * R[(k / 3 / W) | 0];
           if (p[k + 1] > roof) p[k + 1] = roof;
-          const fw = -(dx * bx + dz * bz) + (y > 1.1 * s ? 0.17 : 0.14) * s;
+          const fw = -(dx * bx + dz * bz) + (y > 1.1 * s ? 0.17 : 0.14) * s * (1 + (thick - 1) * (up > 0 ? 1 : 0));
           if (fw > 0) {
             p[k] += bx * fw * 0.6;
             p[k + 2] += bz * fw * 0.6;

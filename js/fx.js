@@ -365,7 +365,7 @@ class Core {
       side: T.DoubleSide,
       uniforms: { c: { value: new T.Color(c) }, a: { value: a } },
       vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 v; uniform vec3 c; uniform float a; void main(){float k=pow(1.-v.y,1.3);gl_FragColor=vec4(mix(c,vec3(1.),k*.35),k*a);${COL}}`,
+      fragmentShader: `varying vec2 v; uniform vec3 c; uniform float a; void main(){float k=pow(max(1.-v.y,0.),1.3);gl_FragColor=vec4(mix(c,vec3(1.),k*.35),k*a);${COL}}`,
     });
   }
   // the same column, standing still, for something that burns black for as long as it lives. Turn its t yourself

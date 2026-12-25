@@ -35,3 +35,10 @@ for (const [n, s] of [
   ['L', 1],
 ])
   put(['wk' + n, 'wl' + n], [WING2.root, WING2.fold].map(([x, y, z]) => flat([s * x, TORSO + y, z])));
+// and a third above, for the Stained Seraph
+export const WING3 = { root: [0.095, 0.52, -0.17], fold: [0.3, 0.8, -0.27] };
+for (const [n, s] of [
+  ['R', -1],
+  ['L', 1],
+])
+  put(['wm' + n, 'wn' + n], [WING3.root, WING3.fold].map(([x, y, z]) => flat([s * x, TORSO + y, z])));

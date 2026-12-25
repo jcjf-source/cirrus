@@ -4,7 +4,16 @@ import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 
-const SPACE = { wisp: 1.4, choir: 1.9, weaver: 1.9 }; // these like room between them
+// the great ones. o r R: a blow that comes down lands this far ahead, is shown this wide, and reaches this far. s: how far a sweep is
+// shown to reach. up, down: seconds of warning before either. rest: how long they need after
+const GREAT = {
+  solarius: { o: 2.7, r: 2.3, R: 2.5, s: 4.4, up: 0.82, down: 1.15, rest: 0.95 },
+  sentinel: { o: 2.9, r: 2.8, R: 3, s: 4.8, up: 1.05, down: 1.15, rest: 1.15 },
+  bellbearer: { o: 3, r: 2.7, R: 2.9, s: 5, up: 1.1, down: 1.2, rest: 1.25 },
+};
+const TOLL = 5.4; // how far the bell carries
+
+const SPACE = { wisp: 1.4, choir: 1.9, weaver: 1.9, seraph: 2.2 }; // these like room between them
 
 export const Ai = (Base) =>
   class extends Base {
@@ -75,7 +84,7 @@ export const Ai = (Base) =>
         e.rank = null;
         if (e.kind === 'votary' && !e.elite && !e.prey && !(e.stun > 0)) k.spears.push(e);
         else if (e.kind === 'choir') k.choir.push(e);
-        else if (e.kind === 'votary' || e.kind === 'sentinel' || e.kind === 'solarius') ring.push(e);
+        else if (e.kind === 'votary' || GREAT[e.kind]) ring.push(e);
       }
       for (const [id, k] of packs) {
         k.x /= k.all.length;
@@ -631,8 +640,10 @@ export const Ai = (Base) =>
           this.land(e, e.thrust ? 0.65 : 0.8);
           e.cd = rand(0.8, 1.5);
         }
-      } else if (e.kind === 'sentinel' || e.kind === 'solarius') {
+      } else if (GREAT[e.kind]) {
         this.heavy(e, dt, d, ang, go, sp, S);
+      } else if (e.kind === 'seraph') {
+        this.seraph(e, dt, d, ang, go, sp, S);
       } else if (e.kind === 'weaver') {
         if (e.st === 'chase') {
           const side = (Math.PI / 2) * (e.ph > 4.5 ? 1 : -1);
@@ -765,24 +776,93 @@ export const Ai = (Base) =>
         }
       }
     }
-    // The Sentinel and the Champion: slow, and worth getting out of the way of.
+    // Glass from every wing, in two fans, the second between the first; or down along the spear.
+    seraph(e, dt, d, ang, go, sp, S) {
+      if (e.st === 'chase') {
+        const side = (Math.PI / 2) * (e.ph > 4.5 ? 1 : -1),
+          dive = (e.turns || 0) % 2 === 1;
+        if (d > 8.4) go(ang, sp * 1.15);
+        else if (d < 4.6) go(ang + Math.PI + side * 0.45, sp);
+        else go(ang + side, sp * 0.55);
+        if (e.cd > 0 || d > 10.5) return;
+        if (dive && this.may(e, 'rush', 0.5)) {
+          e.face = ang;
+          e.m.move = 'charge';
+          this.wind(e, 0.95, 'line', { len: 11.5, w: 1.6 * S, yaw: ang });
+        } else if (!dive && this.may(e, 'shot', 0.4)) {
+          e.m.move = 'blow';
+          this.wind(e, 0.95);
+        } else return;
+        e.turns = (e.turns || 0) + 1;
+      } else if (e.st === 'charge') this.dash(e, dt, 23, 11, 0.95);
+      else if (e.w > 0) {
+        if (e.m.move === 'blow') e.face += angDiff(e.face, ang) * dt * 6;
+      } else if (e.m.move === 'charge') this.away(e);
+      else {
+        const f = e.face,
+          fan = (n, wide, v) => {
+            if (e.dead) return;
+            for (let i = 0; i < n; i++) this.shoot(e.x, e.z, f + (i / (n - 1) - 0.5) * wide, v, e.dmg * 0.8, 0.27, { l: 2.6 });
+            sfx('bolt');
+          };
+        fan(e.elite ? 9 : 7, 1.9, 7.4);
+        this.after(0.3, () => fan(e.elite ? 8 : 6, 1.55, 6.6));
+        this.fx.burst(e.x, 1.9, e.z, 14, [0xff9a2c, 0xc8301c, 0x7a3aa8], 6);
+        this.land(e, 0.75);
+        e.cd = rand(1.5, 2.3);
+      }
+    }
+    // a run that has been shown on the ground, and is now let go
+    away(e) {
+      this.fx.kill(e.tele);
+      e.tele = null;
+      e.st = 'charge';
+      e.run = 0;
+      e.hitP = false;
+      e.m.atk = 1;
+      sfx('heavy');
+    }
+    dash(e, dt, v, len, rest) {
+      const p = this.p,
+        R = e.r + 0.9;
+      e.run += v * dt;
+      e.x += Math.sin(e.face) * v * dt;
+      e.z += Math.cos(e.face) * v * dt;
+      this.fx.mote(e.x, 0.3, e.z, { c: 0xffe2b0, s: 0.7, l: 0.4, vy: 1 });
+      if (!e.hitP && this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg)) {
+        e.hitP = true;
+        p.vx += Math.sin(e.face) * 9;
+        p.vz += Math.cos(e.face) * 9;
+      }
+      if (e.run > len) {
+        this.land(e, rest);
+        e.cd = rand(1.4, 2.2);
+      }
+    }
+    // The Sentinel, the Champion and the Bellbearer: slow, and worth getting out of the way of.
     heavy(e, dt, d, ang, go, sp, S) {
       const p = this.p,
+        G = GREAT[e.kind],
         sol = e.kind === 'solarius',
+        bell = e.kind === 'bellbearer',
         // a blow that lands on a spot rather than sweeping round
         slam = (t) => {
-          const o = sol ? 2.7 : 2.9;
           e.face = ang;
           e.m.move = 'slam';
           this.wind(e, t);
-          e.sx = e.x + Math.sin(ang) * o * S;
-          e.sz = e.z + Math.cos(ang) * o * S;
-          e.tele = this.fx.decal('circle', e.sx, e.sz, { r: (sol ? 2.3 : 2.8) * S, dur: e.w });
+          e.sx = e.x + Math.sin(ang) * G.o * S;
+          e.sz = e.z + Math.cos(ang) * G.o * S;
+          e.tele = this.fx.decal('circle', e.sx, e.sz, { r: G.r * S, dur: e.w });
         },
         sweep = (t) => {
           e.face = ang;
           e.m.move = 'blow';
-          this.wind(e, t, 'cone', { r: (sol ? 4.4 : 4.8) * S, half: 0.85, yaw: ang });
+          this.wind(e, t, 'cone', { r: G.s * S, half: 0.85, yaw: ang });
+        },
+        // he plants his feet and rings what he carries: all round him, so there is only away
+        toll = () => {
+          e.m.move = 'toll';
+          this.wind(e, 1.5, 'circle', { r: TOLL * S });
         };
       if (e.st === 'chase') {
         const near = 3.3 * S;
@@ -794,8 +874,9 @@ export const Ai = (Base) =>
         } else if (e.cd <= 0 && d < near && this.may(e, 'melee')) {
           const n = (e.turns = (e.turns || 0) + 1);
           e.combo = sol ? 1 : 0;
-          if (sol || n % 2) sweep(sol ? 0.82 : 1.05);
-          else slam(1.15);
+          if (bell && n % 3 === 0) toll();
+          else if (sol || n % 2) sweep(G.up);
+          else slam(G.down);
         } else {
           // closes in when it is his turn, and circles at a distance when it is not
           const turn = e.cd <= 0 && this.tok.melee > 0,
@@ -810,38 +891,27 @@ export const Ai = (Base) =>
             go(g, sp * Math.min(1, 0.35 + q * 0.4) * (d > 7 ? 1.3 : 1));
           }
         }
-      } else if (e.st === 'charge') {
-        const v = 19 * dt,
-          R = e.r + 0.9;
-        e.run += v;
-        e.x += Math.sin(e.face) * v;
-        e.z += Math.cos(e.face) * v;
-        this.fx.mote(e.x, 0.3, e.z, { c: 0xffe2b0, s: 0.7, l: 0.4, vy: 1 });
-        if (!e.hitP && this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg)) {
-          e.hitP = true;
-          p.vx += Math.sin(e.face) * 9;
-          p.vz += Math.cos(e.face) * 9;
-        }
-        if (e.run > 9) {
-          this.land(e, 0.9);
-          e.cd = rand(1.4, 2.2);
-        }
-      } else if (e.w <= 0) {
+      } else if (e.st === 'charge') this.dash(e, dt, 19, 9, 0.9);
+      else if (e.w <= 0) {
         const f = e.face;
-        if (e.m.move === 'charge') {
-          this.fx.kill(e.tele);
-          e.tele = null;
-          e.st = 'charge';
-          e.run = 0;
-          e.hitP = false;
-          e.m.atk = 1;
-          sfx('heavy');
-          return;
-        }
-        if (e.m.move === 'slam') {
+        if (e.m.move === 'charge') return this.away(e);
+        if (e.m.move === 'toll') {
+          const R = (TOLL + 0.1) * S,
+            x0 = e.x,
+            z0 = e.z;
+          if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R, e.dmg * 0.9)) {
+            const a = Math.atan2(p.x - x0, p.z - z0);
+            p.vx += Math.sin(a) * 11;
+            p.vz += Math.cos(a) * 11;
+          }
+          for (let i = 0; i < 3; i++) this.after(i * 0.13, () => this.fx.ring(x0, z0, R * (1 - i * 0.22), i ? 0xffd9a0 : 0xffb858, 0.55));
+          this.fx.dust(x0, z0, 14, 2.4);
+          this.shake(0.5);
+          sfx('toll', 1, this.pan(x0));
+        } else if (e.m.move === 'slam') {
           const x = e.sx,
             z = e.sz,
-            R = (sol ? 2.5 : 3) * S;
+            R = G.R * S;
           if (this.blow(e, (a, b) => Math.hypot(a - x, b - z) < R, e.dmg * 1.15)) {
             p.vx += Math.sin(f) * 7;
             p.vz += Math.cos(f) * 7;
@@ -852,7 +922,7 @@ export const Ai = (Base) =>
           this.shake(0.35);
           sfx('boom', 0.6, this.pan(x));
         } else {
-          const R = (sol ? 4.7 : 5.1) * S,
+          const R = (G.s + 0.3) * S,
             x0 = e.x,
             z0 = e.z;
           if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R && Math.abs(angDiff(f, Math.atan2(x - x0, z - z0))) < 0.92, e.dmg)) {
@@ -873,7 +943,7 @@ export const Ai = (Base) =>
           slam(0.78);
           return;
         }
-        this.land(e, sol ? 0.95 : 1.15);
+        this.land(e, e.m.move === 'toll' ? 1.6 : G.rest);
         e.cd = rand(1.2, 2);
       }
     }

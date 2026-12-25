@@ -20,7 +20,7 @@ pairs('upper', 2, 0.44, 3.62, 0); // 7
 pairs('fore', 7, 1.3, 3.62, 0); // 9
 pairs('hand', 9, 2.12, 3.62, 0); // 11
 pairs('finger', 11, 2.42, 3.62, 0); // 13
-pairs('robe', 0, 0.62, 1.4, 0.72); // 15
+pairs('robe', 0, 0.26, 1.4, 0.45); // 15: the panel in front, in two halves hung like doors
 const WING = [
   [0.2, 2.75, -0.42, 0.92],
   [0.22, 3.4, -0.46, 1.22],
@@ -359,54 +359,37 @@ function lamps() {
     .add(sph(0.15, 12), 0xffc23a, { s: [1, 1, 0.4] })
     .add(sph(0.12, 10), 0x1c0208, { p: [0, 0, 0.03], s: [0.4, 1.2, 0.5] })
     .add(sph(0.025, 5), 0xffffff, { p: [0.05, 0.07, 0.085] });
-  // inside the robes: a column of eyes
+  // behind the panel, between her legs: a column of eyes
   for (const [x, y, z, s] of [
-    [0, 1.72, 0.44, 0.8],
-    [-0.13, 1.32, 0.52, 0.62],
-    [0.17, 1.1, 0.56, 0.9],
-    [-0.16, 0.72, 0.62, 1.05],
-    [0.22, 0.45, 0.7, 0.7],
+    [0, 2.02, 0.3, 0.7],
+    [-0.06, 1.68, 0.32, 0.62],
+    [0.07, 1.38, 0.36, 0.85],
+    [-0.05, 0.98, 0.38, 1.0],
+    [0.08, 0.62, 0.42, 0.7],
   ])
     inner
       .add(sph(0.17, 8), [0x8a1204, 0xe8741c], { p: [x, y, z], s: [s * 1.3, s * 0.75, s * 0.5] })
       .add(sph(0.09, 6), 0xffc23a, { p: [x, y, z + 0.045 * s], s: [s, s, s * 0.5] })
       .add(sph(0.07, 5), 0x1c0208, { p: [x, y, z + 0.07 * s], s: [s * 0.4, s * 1.2, s * 0.5] });
   const rim = (r, w, n) => new T.TorusGeometry(r, w, 3, n);
-  sun.add(rim(1.03, 0.016, 40), 0xffb030).add(rim(0.55, 0.012, 28), 0xffb030);
+  sun.add(rim(1.0, 0.009, 40), 0xb8701c).add(rim(0.5, 0.008, 28), 0xb8701c);
   for (let i = 0; i < 12; i++) {
     const a = ((i + 0.5) / 12) * TAU;
-    sun.add(cone(0.028, 0.34, 3), [0xe08a1c, 0xffe3a0], { p: [Math.sin(a) * 1.33, Math.cos(a) * 1.33, 0], r: [0, 0, -a], s: [1, 1, 0.5] });
+    sun.add(cone(0.028, 0.34, 3), [0x8a4c10, 0xd8a050], { p: [Math.sin(a) * 1.33, Math.cos(a) * 1.33, 0], r: [0, 0, -a], s: [1, 1, 0.5] });
   }
-  // the wheel itself: beaten gold, spoked, with two more hoops standing through it like an astrolabe
-  const G = [0x8a5c1c, 0xf2c468],
-    wheel = new Geo().add(rim(1.1, 0.045, 40), G).add(rim(0.95, 0.028, 36), G).add(rim(0.62, 0.036, 30), G).add(rim(0.3, 0.024, 18), G);
-  wheel.add(new T.TorusGeometry(0.98, 0.026, 3, 36), G, { r: [0.46, 0.1, 0] }).add(new T.TorusGeometry(0.86, 0.024, 3, 34), G, { r: [-0.08, 0.5, 0] });
-  for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * TAU,
-      at = (r, z = 0) => [Math.sin(a) * r, Math.cos(a) * r, z];
-    if (i % 2 === 0) wheel.add(box(0.026, 0.8, 0.026), G, { p: at(0.7), r: [0, 0, -a] });
-    else wheel.add(sph(0.034, 5), G, { p: at(1.025) });
-    if (i % 6 === 0) wheel.add(cone(0.075, i ? 0.55 : 0.95, 4), G, { p: at(i ? 1.4 : 1.6), r: [0, 0, -a], s: [1, 1, 0.5] });
-    else if (i % 3 === 0)
-      wheel
-        .add(sph(0.095, 8), G, { p: at(1.2) })
-        .add(new T.TorusGeometry(0.15, 0.022, 3, 14), G, { p: at(1.2) })
-        .add(cone(0.05, 0.4, 4), G, { p: at(1.52), r: [0, 0, -a], s: [1, 1, 0.5] });
-    else if (i % 2 === 0) wheel.add(cone(0.05, 0.24, 4), G, { p: at(1.24), r: [0, 0, -a], s: [1, 1, 0.5] });
-  }
-  ring.add(rim(0.7, 0.02, 28), 0xd99a44);
+  ring.add(rim(0.76, 0.01, 28), 0x9a5c18);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
-    ring.add(sph(i % 3 ? 0.03 : 0.06, 5), 0xffe9c0, { p: [Math.sin(a) * 0.7, Math.cos(a) * 0.7, 0] });
+    ring.add(sph(i % 3 ? 0.022 : 0.042, 5), 0xf0c070, { p: [Math.sin(a) * 0.76, Math.cos(a) * 0.76, 0] });
     ring.add(box(0.014, 0.16, 0.014), 0xc06a12, { p: [Math.sin(a) * 0.6, Math.cos(a) * 0.6, 0], r: [0, 0, -a] });
   }
-  beads.add(rim(1.5, 0.018, 40), 0xc06a12);
+  beads.add(rim(1.5, 0.01, 40), 0x7a400c);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * TAU;
     beads.add(cone(0.07, 0.26, 3), 0xe8a03a, { p: [Math.sin(a) * 1.5, Math.cos(a) * 1.5, 0], r: [0, 0, -a], s: [1, 1, 0.4] });
     beads.add(cone(0.07, 0.2, 3), 0xe8a03a, { p: [Math.sin(a) * 1.36, Math.cos(a) * 1.36, 0], r: [0, 0, Math.PI - a], s: [1, 1, 0.4] });
   }
-  return { eye, pupil, inner, sun, ring, beads, wheel };
+  return { eye, pupil, inner, sun, ring, beads };
 }
 
 const X = new T.Vector3(),
@@ -457,7 +440,7 @@ export function bossModel({ M, body, add, lit }) {
   const sun = lamp('sun', halos, 0, 0, 0),
     ring = lamp('ring', halos, 0, 0, 0.06),
     beads = lamp('beads', halos, 0, 0, -0.08),
-    wheel = add(L.wheel.build(), halos);
+    wheel = add(unpack(boss.wheel), halos); // cast in tools/boss.mjs
   eye.visible = inner.visible = false;
 
   const cur = POSE.rest[0].v.slice();

@@ -76,3 +76,104 @@ save(boss, 'boss', 720, 82)
 save(clear(SHEET.crop((2255, 992, 2667, 1408))), 'sun', 180, 82)
 stone = SHEET.crop((1610, 1010, 2130, 1330))
 save(stone.filter(ImageFilter.GaussianBlur(0.6)), 'marble', 520, 72)
+
+# the painting behind the main menu: all of it, and for a phone held upright the angel with the sword before her
+menu = Image.open(ROOT + '/concept-art/03_dark_baroque_celestial.png').convert('RGB')
+save(menu, 'menu', 2400, 80)
+save(menu.crop((960, 0, 2180, 1530)), 'menu-tall', 1080, 78)
+
+# ---------- the menu kit: frames, buttons and dividers from one sheet, eighteen small paintings from the other ----------
+CHROME = Image.open(ROOT + '/concept-art/ui/ui_03_menu_chrome_kit.jpg').convert('RGB')
+SEALS = Image.open(ROOT + '/concept-art/ui/ui_04_menu_glyphs_and_seals.jpg').convert('RGB')
+
+
+def cut(im, dark=30, mend=0):
+    """Takes away the sheet round a piece, and leaves alone whatever is dark inside it."""
+    im = im.convert('RGB')
+    r, g, b = im.split()
+    seen = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > dark else 0)
+    w, h = im.size
+    for x, y in [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for x in (0, w - 1) for y in range(h)]:
+        if seen.getpixel((x, y)) == 0:
+            ImageDraw.floodfill(seen, (x, y), 128)
+    solid = seen.point(lambda v: 0 if v == 128 else 255)
+    if mend:  # close the nicks where the edge itself is as dark as the sheet
+        solid = solid.filter(ImageFilter.MaxFilter(mend)).filter(ImageFilter.MinFilter(mend))
+    solid = solid.filter(ImageFilter.GaussianBlur(0.7)).point(lambda v: max(0, min(255, (v - 90) * 2)))
+    out = clear(im, 24, 70)
+    out.putalpha(ImageChops.lighter(solid, out.getchannel('A')))
+    return out
+
+
+def lift(im, k, g):
+    """Brighter, the middle tones most: these are looked at far smaller than they were painted."""
+    a = im.getchannel('A')
+    out = im.convert('RGB').point(lambda v: min(255, round(255 * (v / 255) ** g * k)))
+    out.putalpha(a)
+    return out
+
+
+def plate(box, name, q=88, bright=None):
+    """A piece that fills its box to the edges and is stretched by its middle: kept at the size it was painted."""
+    im = CHROME.crop(box).convert('RGBA')
+    w, h = im.size
+    m = Image.new('L', im.size, 0)
+    ImageDraw.Draw(m).polygon([(4, 1), (w - 5, 1), (w - 2, 4), (w - 2, h - 5), (w - 5, h - 2), (4, h - 2), (1, h - 5), (1, 4)], fill=255)
+    im.putalpha(m.filter(ImageFilter.GaussianBlur(0.6)))
+    save(lift(im, *bright) if bright else im, name, im.width, q)
+
+
+# the frame of a panel, without its stone: the rails and the four corners, to be laid over marble of any size
+f = CHROME.crop((51, 57, 538, 543))
+w, h = f.size
+keep = Image.new('L', f.size, 255)
+d = ImageDraw.Draw(keep)
+d.rectangle((18, 18, w - 19, h - 19), fill=0)
+corner = Image.new('L', f.size, 0)
+d = ImageDraw.Draw(corner)
+for x in (0, w - 114):
+    for y in (0, h - 114):
+        d.rectangle((x, y, x + 114, y + 114), fill=255)
+d.rectangle((56, 56, w - 57, h - 57), fill=0)  # past the scrolls there is only veined stone
+r, g, b = f.split()
+gold = ImageChops.subtract(r, b).point(lambda v: max(0, min(255, (v - 16) * 9)))  # the scrollwork is yellow, the stone is not
+f = f.convert('RGBA')
+f.putalpha(ImageChops.lighter(keep, ImageChops.multiply(gold, corner)))
+save(f, 'panel', w, 88)
+
+plate((587, 57, 920, 153), 'btn-main', bright=(1.2, 0.76))  # dark letters have to be read on it
+plate((587, 179, 920, 265), 'btn-iron')
+plate((587, 293, 920, 379), 'btn-quiet')
+save(cut(CHROME.crop((586, 404, 1296, 484)), 26), 'divider-sun', 710)
+save(clear(CHROME.crop((586, 490, 1296, 568)), 26, 70), 'divider-fleur', 710)
+save(cut(CHROME.crop((46, 566, 886, 734))), 'banner', 840)
+save(cut(CHROME.crop((906, 590, 1028, 712))), 'wax', 96)
+save(cut(CHROME.crop((1054, 602, 1152, 700)), 21, 9), 'close', 98)
+save(clear(CHROME.crop((1182, 594, 1294, 706)), 26, 70), 'tab', 112)
+
+# three rows of six. Every picture is cut to a square about its own middle
+ROWS = [
+    (156, 184, 'glyph-', ['gear', 'stars', 'arts', 'menu', 'forge', 'voyage'], 128),
+    (379, 182, 'omen-', ['swift', 'horde', 'tough', 'elite', 'glare', 'eclipse'], 96),
+    (606, 194, 'boss-', ['aurelienne', 'stag', 'lamp', 'choir', 'duel', 'other'], 194),
+]
+COLS = [137, 351, 565, 779, 992, 1206]
+for y, size, kind, names, out in ROWS:
+    for x, name in zip(COLS, names):
+        im = cut(SEALS.crop((x - size // 2, y - size // 2, x + size // 2, y + size // 2)))
+        if name == 'eclipse':
+            # what the sheet has no seal for is drawn on this one by js/icons.js, so only the rim and the wax of it are used
+            m = Image.new('L', im.size, 0)
+            c = size // 2
+            ImageDraw.Draw(m).ellipse((c - 77, c - 77, c + 77, c + 77), fill=255)
+            wax = Image.radial_gradient('L').resize((250, 250)).crop((34, 34, 34 + size, 34 + size))
+            wax = Image.merge('RGB', [wax.point(lambda v, a=a, k=k: round(a - v * k)) for a, k in ((112, 0.32), (28, 0.09), (30, 0.09))]).convert('RGBA')
+            im = Image.composite(wax, im, m.filter(ImageFilter.GaussianBlur(1.5)))
+            name = 'blank'
+        save(lift(im, 1.12, 0.78) if kind == 'glyph-' else im, kind + name, out, 84)
+        if kind + name == 'boss-other':  # and its ring, for a ruler the sheet does not have
+            m = Image.new('L', im.size, 0)
+            c = size // 2
+            ImageDraw.Draw(m).ellipse((c - 73, c - 73, c + 73, c + 73), fill=255)
+            im.putalpha(ImageChops.subtract(im.getchannel('A'), m.filter(ImageFilter.GaussianBlur(1))))
+            save(im, 'boss-ring', out, 84)
