@@ -167,7 +167,9 @@ const spline = (P, n) =>
       i = min(P.length - 2, Math.floor(q)),
       u = q - i,
       [a, b, c, d] = [P[max(0, i - 1)], P[i], P[i + 1], P[min(P.length - 1, i + 2)]];
-    return b.map((_, x) => 0.5 * (2 * b[x] + (c[x] - a[x]) * u + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * u * u + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * u ** 3));
+    return b.map(
+      (_, x) => 0.5 * (2 * b[x] + (c[x] - a[x]) * u + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * u * u + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * u ** 3),
+    );
   });
 
 /* ---------- bones: [parent, x, y, z] ---------- */
@@ -242,7 +244,16 @@ const trunk = [
 const wob = (x, z) => 0.1 * sin(z * 8 + 1) + 0.07 * sin(z * 17 + x * 6) + 0.05 * sin(z * 31);
 const mossEdge = (x, z) => 1.42 + wob(abs(x), z) + 0.35 * smooth(-0.75, -1.05, z) + 0.6 * smooth(0.72, 1.0, z);
 // what the moss covers is left out, so it can never poke through
-const body = { cell: 0.021, tris: 2420, span: 1.7, center: [0, 1.2, 0], ao: 0.85, soft: 0.05, prims: trunk, keep: (p) => p[2] > 0.93 || p[2] < -1.08 || p[1] < mossEdge(p[0], p[2]) + 0.05 };
+const body = {
+  cell: 0.021,
+  tris: 2320,
+  span: 1.7,
+  center: [0, 1.2, 0],
+  ao: 0.85,
+  soft: 0.05,
+  prims: trunk,
+  keep: (p) => p[2] > 0.93 || p[2] < -1.08 || p[1] < mossEdge(p[0], p[2]) + 0.05,
+};
 // the beard of the neck: heavy locks, gilded where they have been stroked
 const lock = (A, C, D, r, bones) =>
   tube(spline([A, C, D], 4), [r * 0.55, r, r * 0.72, 0], 5, [0xe9d6ec, 0xffffff, 0xf2b64a].slice(1), (t) => bones(t), { squash: [1.25, 0.6] });
@@ -318,7 +329,8 @@ const ear = (() => {
     cs = [0xffffff, 0xffffff, 0xffeeda, 0xffd9a0, 0xf0b050].map(rgb);
   w.forEach((v, i) => {
     const c = add(add(o, d, i * 0.085), u, -i * i * 0.004);
-    for (const s of [-1, 0, 1]) vert(M, add(add(c, u, s * v), f, s ? 0.03 * (v / 0.08) : -0.02), unit(add(f, u, s * 0.5)), s ? cs[i] : rgb(0xf0a89a), [[B.earl, 1]]);
+    for (const s of [-1, 0, 1])
+      vert(M, add(add(c, u, s * v), f, s ? 0.03 * (v / 0.08) : -0.02), unit(add(f, u, s * 0.5)), s ? cs[i] : rgb(0xf0a89a), [[B.earl, 1]]);
   });
   for (let i = 0; i < 4; i++)
     for (const s of [0, 1]) {
@@ -357,7 +369,9 @@ const hand = (M, o, d, q, s, root, fing, wrist = 0.036) => {
   const w = unit(cross(d, q)),
     P = (a, b, c) => add(add(add(o, d, a * s), w, b * s), q, c * s),
     c0 = [SKIN, 0xfff6ee],
-    palm = tube([P(-0.02, 0, 0), P(0.05, 0.004, 0), P(0.115, 0.004, 0), P(0.135, 0.004, 0)], [wrist, 0.05 * s, 0.056 * s, 0.04 * s], 6, c0, root, { squash: [1.25, 0.62] });
+    palm = tube([P(-0.02, 0, 0), P(0.05, 0.004, 0), P(0.115, 0.004, 0), P(0.135, 0.004, 0)], [wrist, 0.05 * s, 0.056 * s, 0.04 * s], 6, c0, root, {
+      squash: [1.25, 0.62],
+    });
   // the tube's own side axis is arbitrary: rebuild its cross section flat to the palm
   for (let i = 0; i < palm.p.length; i += 3) {
     const v = sub(palm.p.slice(i, i + 3), o),
@@ -463,7 +477,15 @@ const mossSkin = (x, y, z) => {
     low = smooth(1.6, 1.25, y) * (1 - smooth(0.25, 0.5, abs(z + 0.1)));
   const a = smooth(1.75, 2.0, y) * n,
     b = smooth(2.05, 2.3, y) * n;
-  return { [B.chest]: c * (1 - n), [B.n1]: n - a, [B.n2]: a - b, [B.n3]: b, [B.pel]: p, [B.mid]: max(0, 1 - c - p) * (1 - low * 0.7), [x > 0 ? B.frl : B.frr]: low * 0.6 };
+  return {
+    [B.chest]: c * (1 - n),
+    [B.n1]: n - a,
+    [B.n2]: a - b,
+    [B.n3]: b,
+    [B.pel]: p,
+    [B.mid]: max(0, 1 - c - p) * (1 - low * 0.7),
+    [x > 0 ? B.frl : B.frr]: low * 0.6,
+  };
 };
 const moss = {
   cell: 0.022,
@@ -511,7 +533,8 @@ const flower = (o, n, s, cols, bones, turn = 0) => {
     m = vert(M, add(o, n, s * 0.12), n, rgb(0xffc24a), bones);
   for (let i = 0; i < 5; i++) {
     const a = turn + (i / 5) * 2 * PI,
-      e = (da, r, h, c) => vert(M, P(a + da, s * r, s * h), unit(add(n, P(a + da, 0.25, 0), 0).map((q, k) => n[k] + (P(a + da, 0.35, 0)[k] - o[k]))), c, bones),
+      e = (da, r, h, c) =>
+        vert(M, P(a + da, s * r, s * h), unit(add(n, P(a + da, 0.25, 0), 0).map((q, k) => n[k] + (P(a + da, 0.35, 0)[k] - o[k]))), c, bones),
       l = e(-0.5, 0.72, 0.22, c1),
       r = e(0.5, 0.72, 0.22, c1),
       t = e(0, 1.05, 0.3, c0);
@@ -544,7 +567,9 @@ PUFF.forEach(([x, y, z, r], k) => {
       d = [sin(a) * q, h, cos(a) * q],
       o = add([x, y, z], [d[0] * r * 0.95, d[1] * r * 0.76, d[2] * r * 0.95]),
       t = [[0xffffff, 0xffe4ec], [0xffffff, 0xffcbdb], [0xffeef3, 0xffa9c4], [0xffc4d6, 0xf07aa2]][min(3, Math.floor((1 - h) * 1.75 + rnd(0, 0.9)))]; // prettier-ignore
-    petals.push([...o, ...unit(add(d, [rnd(-0.25, 0.25), 0.15, rnd(-0.25, 0.25)])), r * rnd(0.54, 0.68), a % 6.283].map((v) => +v.toFixed(3)).concat(t)); // opened up when the game loads
+    petals.push(
+      [...o, ...unit(add(d, [rnd(-0.25, 0.25), 0.15, rnd(-0.25, 0.25)])), r * rnd(0.54, 0.68), a % 6.283].map((v) => +v.toFixed(3)).concat(t),
+    ); // opened up when the game loads
   }
 });
 const leaves = [];
@@ -557,7 +582,9 @@ for (const [x, y, z, r] of PUFF.filter((_, i) => i % 2 === 0))
       M = fresh(),
       n = unit([d[0] * 0.3, 1, d[2] * 0.3]),
       b = [[B.antl, 1]],
-      p = [o, add(add(o, d, 0.09), s, 0.05), add(o, d, 0.21), add(add(o, d, 0.09), s, -0.05)].map((v, k) => vert(M, v, n, rgb(k === 2 ? 0xb8e08a : 0x3f9068), b));
+      p = [o, add(add(o, d, 0.09), s, 0.05), add(o, d, 0.21), add(add(o, d, 0.09), s, -0.05)].map((v, k) =>
+        vert(M, v, n, rgb(k === 2 ? 0xb8e08a : 0x3f9068), b),
+      );
     tri(M, p[0], p[1], p[2]);
     tri(M, p[0], p[2], p[3]);
     leaves.push(M);
@@ -578,7 +605,8 @@ const collar = [],
     const a = PI + (i - 4) * 0.42,
       o = Cat(a, 0.37),
       nn = unit(sub(Cat(a, 0.5), Cat(a, 0.3)));
-    if (i % 2) collar.push(tube([add(o, [0, 0.0, 0]), add(o, [0, -0.05, 0]), add(o, [0, -0.11, 0]), add(o, [0, -0.125, 0])], [0.012, 0.045, 0.06, 0], 6, [0xffe08a, 0xc47f22], B.n1)); // prettier-ignore
+    if (i % 2)
+      collar.push(tube([add(o, [0, 0.0, 0]), add(o, [0, -0.05, 0]), add(o, [0, -0.11, 0]), add(o, [0, -0.125, 0])], [0.012, 0.045, 0.06, 0], 6, [0xffe08a, 0xc47f22], B.n1)); // prettier-ignore
     else collar.push(flower(add(o, nn, 0.02), nn, 0.1, [0xffffff, 0xffa8c4], [[B.n1, 1]], i));
   }
 }
@@ -600,11 +628,16 @@ const bodyM = join(skin, rest);
 const bloom = join(puffs, merge(leaves));
 
 const fruitAt = [[0.52, 2.86, 0.98], [0.86, 2.98, 0.9], [1.16, 3.04, 0.66], [0.3, 3.2, 0.62], [1.58, 3.4, 1.18], [1.74, 3.02, 0.4], [0.74, 3.42, 1.1]]; // prettier-ignore
-const ball = (p, r, c, b, n = 6) => tube([add(p, [0, r, 0]), add(p, [0, r * 0.55, 0]), add(p, [0, -r * 0.4, 0]), add(p, [0, -r, 0])], [0, r * 0.88, r * 0.94, 0], n, c, b);
+const ball = (p, r, c, b, n = 6) =>
+  tube([add(p, [0, r, 0]), add(p, [0, r * 0.55, 0]), add(p, [0, -r * 0.4, 0]), add(p, [0, -r, 0])], [0, r * 0.88, r * 0.94, 0], n, c, b);
 const eye = merge(
   tube([[0.112, 2.468, 1.205], [0.135, 2.47, 1.23], [0.132, 2.45, 1.29], [0.112, 2.435, 1.32]], [0, 0.034, 0.032, 0], 5, [0xff6a1e, 0xffa03a], B.eyel),
 ); // prettier-ignore
-const glow = merge(lampGlow, fruitAt.map((p) => ball(p, 0.062, [0xffc85a, 0xff7a3c], B.antl)), eye);
+const glow = merge(
+  lampGlow,
+  fruitAt.map((p) => ball(p, 0.062, [0xffc85a, 0xff7a3c], B.antl)),
+  eye,
+);
 // a flame for every palm: seen once the blossom is gone
 const flame = (p, h, r, b) => tube([add(p, [0, -h * 0.2, 0]), add(p, [0, h * 0.12, 0]), add(p, [h * 0.06, h * 0.5, 0]), add(p, [-h * 0.03, h, 0])], [0, r, r * 0.6, 0], 5, [0xff6a1e, 0xffe08a], b); // prettier-ignore
 const fire = merge(palms.map((p, i) => flame(add(p, [0, 0.03, 0]), 0.2, 0.042, HANDS[i][0])));
@@ -705,11 +738,22 @@ for (const M of [stand, bound])
 for (const [a, b] of [[reach, tuck], [stand, bound]]) if (a.i.length !== b.i.length) console.warn('poses differ', a.i.length, b.i.length); // prettier-ignore
 const bud = arm(1.35),
   open = arm(0.05);
-for (const M of [reach, tuck, stand, bound, bud, open]) (M.j = []), (M.w = []);
+for (const M of [reach, tuck, stand, bound, bud, open]) ((M.j = []), (M.w = []));
 for (const [a, b] of [[bud, open], [reach, tuck], [stand, bound]]) b.i = a.i; // prettier-ignore
 
 for (const M of [bodyM, ant, bloom, glow, fire]) M.w = M.w.map((v) => v || 0);
-console.log('antlers', ant.i.length / 3 * 2, 'mane', merge(mane).i.length / 3, 'moss', mossM.i.length / 3, 'puffs', puffs.i.length / 3 * 2, 'fire', fire.i.length / 3);
+console.log(
+  'antlers',
+  (ant.i.length / 3) * 2,
+  'mane',
+  merge(mane).i.length / 3,
+  'moss',
+  mossM.i.length / 3,
+  'puffs',
+  (puffs.i.length / 3) * 2,
+  'fire',
+  fire.i.length / 3,
+);
 sculpt('boss_stag', { skin: bodyM, ant, bloom, glow, fire }, { skinned: true });
 const file = new URL('../js/mesh/boss_stag.js', import.meta.url),
   big = fs.readFileSync(file, 'utf8');
@@ -719,5 +763,8 @@ const small = fs.readFileSync(file, 'utf8');
 const grab = (s) => JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));
 const all = { ...grab(big), ...grab(small) };
 for (const [a, b] of [['open', 'bud'], ['tuck', 'reach'], ['bound', 'stand']]) all[a].i = all[b].i; // prettier-ignore
-fs.writeFileSync(file, `// Made by tools/. Do not edit by hand.\nexport const RIG = ${JSON.stringify({ bones: BONES, at: B, hands: HANDS, lamps: LAMPS, twin: BONES.map((_, i) => other(i)), line: { skin: bodyM.line, bloom: bloom.line }, flowers: petals })};\nexport default ${JSON.stringify(all)};\n`);
+fs.writeFileSync(
+  file,
+  `// Made by tools/. Do not edit by hand.\nexport const RIG = ${JSON.stringify({ bones: BONES, at: B, hands: HANDS, lamps: LAMPS, twin: BONES.map((_, i) => other(i)), line: { skin: bodyM.line, bloom: bloom.line }, flowers: petals })};\nexport default ${JSON.stringify(all)};\n`,
+);
 console.log('file', (fs.statSync(file).size / 1024) | 0, 'KB', BONES.length, 'bones');
