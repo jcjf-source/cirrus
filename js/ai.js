@@ -221,7 +221,7 @@ export const Ai = (Base) =>
           else go(ang + (Math.PI / 2) * (e.ph > 4.5 ? 1 : -1), sp * 0.45);
           if (e.cd <= 0 && d < 11) {
             this.wind(e, 0.55);
-            this.fx.add(this.halo(e), e.w0, (t) => {});
+            this.fx.add(this.halo(e), e.w0, (t, m) => m.scale.setScalar(0.4 + t * 0.8));
           }
         } else if (e.w <= 0) {
           for (const k of e.elite ? [-0.5, -0.25, 0, 0.25, 0.5] : [-0.22, 0, 0.22]) this.shoot(e.x, e.z, ang + k, 7.6, e.dmg);

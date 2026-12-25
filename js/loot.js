@@ -35,7 +35,6 @@ export const Loot = (Base) =>
       this.lg ??= {
         coin: new Geo().add(ico(0.15, 0), [0x3a2088, 0x9a6bff], { s: [0.8, 1.4, 0.8] }).build(),
         gem: new T.OctahedronGeometry(0.3),
-        beam: new T.CylinderGeometry(0.13, 0.2, 5.5, 10, 1, true),
       };
       if (it.coin) g.add(new T.Mesh(this.lg.coin, this.world.mat));
       else {
@@ -48,13 +47,7 @@ export const Loot = (Base) =>
         m.castShadow = true;
         g.add(m);
         if (it.rarity) {
-          const b = new T.Mesh(this.lg.beam, this.fx.beamMat(c, 0.5 + it.rarity * 0.12));
-          b.position.y = 2.75;
-          b.scale.set(1 + it.rarity * 0.45, 0.55 + it.rarity * 0.25, 1 + it.rarity * 0.45);
-          b.position.y *= b.scale.y;
-          b.renderOrder = 3;
-          g.add(b);
-          g.userData.beam = b;
+          g.userData.beam = this.fx.lootBeam(q.x, q.z, it.rarity, c);
         }
         this.after(0.35, () => {
           sfx('loot', it.rarity);
@@ -106,7 +99,7 @@ export const Loot = (Base) =>
         }
         if (l.gone) {
           l.g.removeFromParent();
-          l.g.userData.beam?.material.dispose();
+          l.g.userData.beam?.off();
         }
       }
       this.loot = this.loot.filter((l) => !l.gone);
