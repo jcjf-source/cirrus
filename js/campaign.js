@@ -1,6 +1,7 @@
 // The voyage through the realms, and the player's star chart.
 import { layout } from './world.js';
 import { sfx } from './audio.js';
+import { BOSSES } from './bosses.js';
 import * as D from './data.js';
 
 export const Campaign = (Base) =>
@@ -71,7 +72,9 @@ export const Campaign = (Base) =>
         over = this.realmDone(D.REALMS.length - 1),
         next = Math.min(now + 1, D.REALMS.length - 1),
         t = s.tier + 1,
-        out = [];
+        out = [],
+        // someone you have not met comes first, then whoever you met longest ago
+        bosses = Object.keys(BOSSES).sort((a, b) => s.met.indexOf(a) - s.met.indexOf(b));
       for (let i = 0; i < 3; i++) {
         // a finished realm opens the next one; an unfinished one keeps you until its target is met
         let r = now,
@@ -101,6 +104,7 @@ export const Campaign = (Base) =>
           story: r !== now || over ? R.story : '',
           pal: pals[(s.clears + i) % pals.length] || 'dawn',
           name: layout(seed, false).name,
+          boss: bosses[i % bosses.length],
         });
       }
       return out;
@@ -111,6 +115,7 @@ export const Campaign = (Base) =>
         s.realm = v.realm;
         s.goal = 0;
       }
+      s.boss = v.boss;
       super.sail(v);
     }
 

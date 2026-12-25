@@ -15,6 +15,7 @@ import { Encounters } from './encounter.js';
 import { Swarm } from './swarm.js';
 import { Campaign } from './campaign.js';
 import { Powers } from './powers.js';
+import { BOSSES } from './bosses.js';
 import * as D from './data.js';
 
 const SAVE = 'cirrus.save.v1',
@@ -38,6 +39,8 @@ const fresh = () => ({
   first: true,
   clears: 0,
   tips: {}, // advice already given
+  boss: 'aurelienne', // who rules this island
+  met: [], // bosses you have faced
   dry: { r: 0, m: 0 }, // items since the last rare, since the last mythic
   codex: {}, // powers learned from broken mythics
   sift: 0,
@@ -214,8 +217,9 @@ class Core {
     return this.s.omens.includes(id);
   }
   spawn(kind, x, z, plat, pack, elite, alert) {
-    const d = D.FOES[kind],
-      m = kind === 'wisp' && !elite ? this.swarm.model() : foeModel(kind),
+    const who = kind === 'boss' && this.bossWho(),
+      d = who ? { ...D.FOES.boss, ...BOSSES[who] } : D.FOES[kind],
+      m = kind === 'wisp' && !elite ? this.swarm.model() : foeModel(who ? 'boss:' + who : kind),
       t = this.s.tier,
       hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1) * (elite ? 4.8 : 1),
       o = { x, z };
