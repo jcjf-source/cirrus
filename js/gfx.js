@@ -19,7 +19,8 @@ K.fog_pars_fragment = `#ifdef USE_FOG
 #endif`;
 K.fog_fragment = `#ifdef USE_FOG
   #ifdef TOON
-    gl_FragColor.rgb*=mix(vec3(1.),vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
+    // a sky that is not violet gives half a metre more to its fog, and gets grey shadows from its clouds
+    gl_FragColor.rgb*=mix(vec3(1.),fract(fogFar)>.25?vec3(.56,.59,.64):vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
   #endif
   float ff=max(smoothstep(52.,fogFar,vFogDepth),smoothstep(-3.,-26.,vFP.y)*.72); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);
 #endif`;

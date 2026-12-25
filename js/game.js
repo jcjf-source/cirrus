@@ -247,7 +247,7 @@ class Core {
   }
   // makes the next world a little at a time while something else is on the screen. build() then only has to take it
   async raiseWorld(v = this.s) {
-    const w = new World(this.scene, layout(v.seed, v.first), v.pal, !this.in.touch, true);
+    const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn), v.pal, !this.in.touch, true);
     let t = performance.now();
     while (!w.work.next().done)
       if (performance.now() - t > 10) {
@@ -284,7 +284,7 @@ class Core {
     this.next = null;
     if (w?.recipe !== this.recipe()) {
       w?.dispose();
-      w = new World(this.scene, layout(s.seed, s.first), s.pal, !this.in.touch);
+      w = new World(this.scene, layout(s.seed, s.first, D.PALETTES[s.pal].turn), s.pal, !this.in.touch);
     }
     this.world = w;
     w.show();
@@ -297,6 +297,15 @@ class Core {
     this.hemi.intensity = pal.light.sky;
     this.sun.intensity = pal.light.sun;
     this.sunAt = pal.light.dir;
+    this.hang = pal.view;
+    {
+      // the shadow map covers what the camera can see, and no more
+      const c = this.sun.shadow.camera,
+        w = pal.view ? (this.in.touch ? 22 : 26) : 19;
+      c.left = c.bottom = -w;
+      c.right = c.top = w;
+      c.updateProjectionMatrix();
+    }
     this.post.grade(pal.grade);
     setRamp(pal.ramp);
     document.body.dataset.pal = s.pal; // the title's ink turns pale at dusk
@@ -914,7 +923,7 @@ class Core {
       }
       this.kickX = damp(this.kickX || 0, 0, 11, real);
       this.kickZ = damp(this.kickZ || 0, 0, 11, real);
-      this.calm = damp(this.calm ?? 1, this.fighting() ? 1 : 0.86, 1.6, real);
+      this.calm = damp(this.calm ?? 1, this.fighting() ? 1 : this.hang ? 0.93 : 0.86, 1.6, real);
     }
     const port = clamp(1.2 - this.cam.aspect, 0, 0.7),
       k = 1 - Math.exp(-7 * real),
@@ -970,9 +979,12 @@ class Core {
       this.sun.target.position.set(s[0] - 4, 0, s[2]);
     } else {
       const port = clamp(1.2 - asp, 0, 0.7),
-        D0 = (15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : 1),
-        pitch = 0.9;
-      c.fov = 42 + port * 9;
+        V = this.hang,
+        // from further off everyone is smaller: a phone on its side cannot afford that, and a duel does not need it
+        near = V ? Math.max(this.in.touch ? clamp((620 - innerHeight) / 260, 0, 1) * 0.24 : 0, this.boss ? 0.22 : 0) : 0,
+        D0 = (V ? V.dist * (1 - near) + port * 3.5 : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : 1),
+        pitch = V ? V.pitch : 0.9;
+      c.fov = (V ? V.fov : 42) + port * 9;
       this.camD = lerp(this.camD || D0, D0, 0.05);
       c.updateProjectionMatrix();
       const q = this.shakeV ** 2 * 0.8,
@@ -980,7 +992,7 @@ class Core {
         sx = (Math.sin(T1 * 1.1) + Math.sin(T1 * 2.3 + 1)) * 0.5 * q + (this.kickX || 0),
         sy = (Math.sin(T1 * 1.4 + 2) + Math.sin(T1 * 2.7)) * 0.5 * q,
         sz = this.kickZ || 0,
-        D = this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0)) * (1 - (this.close || 0));
+        D = this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1)) * (1 - (this.close || 0));
       c.position.set(this.look.x + sx, Math.sin(pitch) * D + sy, this.look.z + Math.cos(pitch) * D + sz);
       c.lookAt(this.look.x + sx * 0.75, 0.8, this.look.z + sz * 0.75);
       c.rotateZ(Math.sin(T1 * 0.9) * q * 0.035);
@@ -1000,8 +1012,8 @@ class Core {
         c.fov = lerp(c.fov, c.aspect < 1 ? 64 : 47, w);
         c.updateProjectionMatrix();
       }
-      this.sun.position.set(this.look.x + this.sunAt[0], this.sunAt[1], this.look.z - 2 + this.sunAt[2]);
-      this.sun.target.position.set(this.look.x, 0, this.look.z - 2);
+      this.sun.position.set(this.look.x + this.sunAt[0], this.sunAt[1], this.look.z - (V ? 5 : 2) + this.sunAt[2]);
+      this.sun.target.position.set(this.look.x, 0, this.look.z - (V ? 5 : 2));
     }
     this.sun.target.updateMatrixWorld();
     const u = this.world.petal;
@@ -1030,7 +1042,7 @@ class Core {
     const h = this.hero;
     put(h.root.position.x, h.root.position.z, 0.95 - h.lift * 0.12);
     for (const e of this.foes)
-      if (e.horde && !e.dead && !e.enter && Math.abs(e.x - this.look.x) < 18 && Math.abs(e.z - this.look.z + 4) < 24)
+      if (e.horde && !e.dead && !e.enter && Math.abs(e.x - this.look.x) < 26 && Math.abs(e.z - this.look.z + 8) < 28)
         put(e.x, e.z, e.r * (e.kind === 'fledge' ? 1.2 : 1.7 - Math.min(0.8, e.y * 0.2)));
     for (const e of this.foes) if (e.m.root.visible && !e.dead && !(e.y < -0.2)) put(e.x, e.z, e.r * (1.75 - Math.min(1, (e.y || 0) * 0.08)));
     this.blob.count = i;

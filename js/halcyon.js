@@ -1,7 +1,8 @@
 // The Halcyon Terraces: ivory marble mended with gold, balustrades, sunken gardens, iron and fire over a storm.
 // Worlds whose palette carries a style are raised by this builder; where feet may go is the same as anywhere else.
 import { T, toon, GLEAM, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
-import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, statue, blossom, elder, shrub, canopy, candles, fallen } from './props.js';
+import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, statue, elder, shrub, canopy, candles, fallen } from './props.js';
+import { cherryTree, elderBloom, bloomMat } from './cherry.js';
 import { Land, TURF, ROCK, cliff, hangings, landMat, paving as crazy } from './land.js';
 import { crate, heap, paving, southward } from './scenery.js';
 
@@ -993,6 +994,7 @@ export const Halcyon = (Base) =>
           }),
         edge = (a) => (bayAt(a) ? R0 + DEEP + 0.35 : rad(a) + 0.3) + (noise(Math.cos(a) * 2.6 + ns, Math.sin(a) * 2.6) - 0.35) * 0.5;
 
+      this.bloom = new Kit(); // the blossom of this island
       const L = new Land(),
         c = new T.Color(),
         moss = this.tone[0].clone().lerp(this.tone[1], 0.35),
@@ -1227,10 +1229,8 @@ export const Halcyon = (Base) =>
       const hues = [pick3(this.pal), [0xffffff, 0xf4e2ea, 0xf0c94e], [0xd84c72, 0xf7a9bd, 0xffffff]][Math.floor(R(3))],
         kind = south > 0.45 ? 'fountain' : R() < 0.5 ? 'tree' : 'saint',
         tree = (u, v, s) => {
-          const [x, z] = spot(u, v),
-            K = new Kit();
-          blossom(K, R, 0, 0, this.pal.leaf, s);
-          S.put(K, place(x, LOW, z));
+          const [x, z] = spot(u, v);
+          cherryTree(S, this.bloom, R, x, LOW, z, s);
           fallenPetals(S, R, x, LOW, z, 1.9);
         };
       for (let i = 0; i < n; i++) side((i + 0.04) / n, (i + 0.96) / n, 0.16);
@@ -1322,6 +1322,12 @@ export const Halcyon = (Base) =>
         n.position.copy(m.position);
         this.g.add(n);
       }
+      if (this.bloom.n) {
+        const n = new T.Mesh(this.bloom.build(), bloomMat());
+        n.position.copy(m.position);
+        n.castShadow = true; // but takes none: petals let the light through
+        this.g.add(n);
+      }
     }
     medal(p, r, kind, turn = 0) {
       const m = new T.Mesh(new T.CircleGeometry(r, 48).rotateX(-Math.PI / 2), inlayMat(kind));
@@ -1355,7 +1361,7 @@ export const Halcyon = (Base) =>
         const q = free(p.r * r0, p.r - 0.9, 4.2),
           s = R(0.95, 1.25);
         if (!q) continue;
-        blossom(S, R, q[0], q[1], pal.leaf, s);
+        cherryTree(S, this.bloom, R, q[0], 0, q[1], s);
         fallenPetals(S, R, q[0], 0, q[1], 2.3 * s, 44);
         solid(q[0], q[1], 0.45, 1.7 * s);
         if (!p.paved) continue;
@@ -1538,7 +1544,8 @@ export const Halcyon = (Base) =>
         K = new Kit(),
         g = new Kit();
       this.medal(p, 3.2, 'ring', 0.4);
-      elder(K, g, R, 0, 0, 0, 1.12, pal.leaf);
+      elder(K, g, R, 0, 0, 0, 1.12);
+      elderBloom(this.bloom, R, place(x, 0, z, a + Math.PI, 1.12));
       S.put(K, place(x, 0, z, a + Math.PI));
       G.put(g, place(x, 0, z, a + Math.PI));
       fallenPetals(S, R, x, 0, z, 4.2, 120);
