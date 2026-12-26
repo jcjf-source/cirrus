@@ -2977,6 +2977,7 @@ u.top::after {
 #chart g {
   cursor: pointer;
 }
+#chart g:focus,
 #chart g:focus-visible {
   outline: none;
 }
