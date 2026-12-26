@@ -2,7 +2,7 @@
 import { sfx } from './audio.js';
 import { pick } from './random.js';
 import { COURTS } from './roster.js';
-import { NODES, record, DESCENT, clockTime, setChance, threatLevel } from './atlas.js';
+import { NODES, record, DESCENT, clockTime, setChance, threatLevel, availableBoss, playableVoyage, finalRealm, campaignComplete } from './atlas.js';
 import { bombard, omenName } from './fragments.js';
 import { practiceKit } from './practice.js';
 import { trophyTarget } from './trophies.js';
@@ -23,6 +23,8 @@ export const PATRONS = {
   gardeners: 'Bleed and weaken nearby enemies',
   dragon: 'Lay three blasts along your blade',
 };
+
+export const patronFor = (c, id) => id && availableBoss(c, id) ? id : 'stolen';
 
 export const Campaign = (Base) =>
   class extends Base {
@@ -62,6 +64,7 @@ export const Campaign = (Base) =>
       }
     }
     sail({ drill = null, ...v }) {
+      if (!playableVoyage(this.conquest, v)) return false;
       if (this.practice) {
         this.practice.drill = drill;
         if (drill) this.practice.preview = NODES[v.node];
@@ -76,7 +79,7 @@ export const Campaign = (Base) =>
     miracle() {
       const { p, st, run } = this, s = this.s, a = this.hero.face, x = p.x, z = p.z;
       if (run ? !run.stolen || run.returned : s.sun !== 'carry') return;
-      const patron = run ? 'lamp' : s.patron || 'stolen';
+      const patron = run ? 'lamp' : patronFor(this.conquest, s.patron);
       this.fx.ring(x, z, 2.1, 0xffdf88);
       switch (patron) {
         case 'stag': return this.boom(x, z, 6, 1, { stun: 2, proc: 1 });
@@ -120,7 +123,7 @@ export const Campaign = (Base) =>
       }
     }
     onClear() {
-      if (this.s.finished) return;
+      if (this.s.finished || !playableVoyage(this.conquest, this.s)) return;
       const trophy = trophyTarget(this.s) && !this.s.trophyLost && !this.p.dead
         ? D.makeTrophy(this.il() + 1, this.s.boss) : null;
       this.s.finished = true;
@@ -146,7 +149,12 @@ export const Campaign = (Base) =>
       } else if (learned) {
         this.after(1.6, () => this.ui.toast(omenName(learned) + ' stolen · Open Skills to equip it', 5000));
       }
-      if (ruler && first) this.after(7.5, () => this.ui.banner(this.realm().name, this.realm().end));
+      if (ruler && first) {
+        const last = node.realm === finalRealm && campaignComplete(this.conquest);
+        this.after(7.5, () => last
+          ? this.ui.banner('Campaign complete', 'Florimond has fallen. Both realms remain open for hunts, secrets and rematches.')
+          : this.ui.banner(this.realm().name, this.realm().end));
+      }
       this.save();
       return trophy;
     }

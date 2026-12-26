@@ -18,7 +18,7 @@ export function drillVoyage(chart, hero, tier, drill) {
 }
 
 export function practiceCrew(target) {
-  const account = newAccount(), { chart, heroes: [hero] } = account;
+  const account = newAccount({ practice: true }), { chart, heroes: [hero] } = account;
   chart.records = Object.fromEntries(Object.keys(NODES).map((id) => [id, 1]));
   chart.fragments = Object.keys(FRAGMENTS);
   chart.eclipses = [...chart.fragments];

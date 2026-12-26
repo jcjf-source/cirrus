@@ -4,7 +4,7 @@ import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { windup } from './telegraph.js';
-import { DESCENT, objectiveText, clockTime } from './atlas.js';
+import { DESCENT, objectiveText, clockTime, availableBoss } from './atlas.js';
 import { trophyStats, trophyTarget } from './trophies.js';
 import { guardCount, SHELF_FOES } from './shelf.js';
 import { ORCHARD_FOES } from './orchard.js';
@@ -261,6 +261,8 @@ export class UI {
     };
     $('#sail').onclick = () => this.voyage();
     $('#stay').onclick = () => {
+      // A parked hero has no local island to replay. Only Set sail may replace the saved voyage.
+      if (game.parked) return characters(game);
       $('#voyage').hidden = true;
       if (game.docked) {
         game.docked = game.s.finished = false;
@@ -1701,7 +1703,7 @@ export class UI {
 
   /* ---------- pause ---------- */
   faces() {
-    const met = this.g.s.faced;
+    const met = this.g.s.faced.filter(id => availableBoss(this.g.conquest, id));
     if (!met.length) return '<p>Reach a citadel to meet its ruler.</p>';
     return `<div class="faces">${met
       .map((id) => `<div>${bossArt(id)}<b>${bossName(id)}</b>${bossTitle(id) ? `<span>${bossTitle(id)}</span>` : ''}</div>`)

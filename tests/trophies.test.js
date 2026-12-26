@@ -60,7 +60,7 @@ test('each Relit boss offers a distinct extra omen and an exact target, covering
     assert.deepEqual(v.omens, [...n.omens, target.omen]);
     assert.ok(!n.omens.includes(target.omen) && OMENS.some((o) => o.id === target.omen));
     assert.equal(trophyTarget(v), target);
-    const sources = sourcesFor(target.slot, target.base);
+    const sources = sourcesFor(target.slot, target.base, chart);
     assert.ok(sources.includes(n) && !sources.includes(DESCENT));
     assert.equal(trophyTarget({ ...v, finished: true }), undefined);
     assert.equal(trophyTarget({ ...v, omens: n.omens }), undefined);

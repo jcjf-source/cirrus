@@ -3,6 +3,7 @@ import { UI, makeInput } from './ui.js';
 import { start as audioStart, pause, fetchTracks } from './audio.js';
 import { veil } from './veil.js';
 import { BOSSES, loadBoss } from './bosses.js';
+import { availableBoss } from './atlas.js';
 import { characters } from './characters.js';
 const $ = (s) => document.querySelector(s),
   input = makeInput();
@@ -87,14 +88,14 @@ try {
 }
 ready = true;
 fetchTracks(); // large, so not before everything the game cannot do without
-const saved = game.s.kills > 0 || game.s.clears > 0;
+const saved = game.s.finished || game.s.kills > 0 || game.s.clears > 0;
 $('#load').hidden = true;
 $('#play').hidden = false;
 $('#again').hidden = false;
 if (saved || game.dev || game.readOnly) {
   $('#play').textContent = game.dev ? 'Practice' : game.readOnly ? 'Play temporarily' : game.s.finished ? 'Board the ship' : 'Continue';
   const detail = document.createElement('small');
-  detail.textContent = game.readOnly ? 'Save unavailable · original protected' : `Level ${game.s.lvl} · ${game.s.isle}`;
+  detail.textContent = game.readOnly ? 'Save unavailable · original protected' : game.parked ? 'Choose a new voyage' : `Level ${game.s.lvl} · ${game.s.isle}`;
   $('#play').append(detail);
 }
 const play = () => {
@@ -142,7 +143,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', () => game.p && game.save());
 // the other bosses come aboard one by one while nobody is waiting for them
 for (const id in BOSSES) {
-  if (BOSSES[id].body) continue; // one shared module, loaded on demand
+  if (BOSSES[id].body || !availableBoss(game.conquest, id)) continue;
   await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 800 }) : setTimeout(r, 200)));
   await loadBoss(id).catch(() => {});
 }

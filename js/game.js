@@ -26,12 +26,12 @@ import { BOSSES, loadBoss } from './bosses.js';
 import { veil } from './veil.js';
 import * as D from './data.js';
 
-import { SAVE, fresh, loadAccount, newAccount } from './saves.js';
+import { SAVE, fresh, loadAccount, newAccount, dockForCampaign, withParkedVoyage } from './saves.js';
 import { actorFocus, entranceDistance } from './telegraph.js';
 import { venue } from './arena_plans.js';
 import { scatterRelics } from './relics.js';
 import { closeSite } from './secret_sites.js';
-import { NODES, objectiveText } from './atlas.js';
+import { NODES, objectiveText, playableVoyage } from './atlas.js';
 import { practiceCrew } from './practice.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
@@ -130,6 +130,7 @@ class Core {
       this.account = newAccount();
     }
     this.s = this.account.heroes[this.account.active];
+    this.parked = dockForCampaign(this.account.chart, this.s);
     this.resize();
   }
   /* ---------- save ---------- */
@@ -140,10 +141,14 @@ class Core {
     this.account = next;
     location.reload();
   }
+  crewSnapshot(account = this.account) {
+    return withParkedVoyage(account, this.s, this.parked);
+  }
   save(account = this.account) {
     if (this.readOnly || this.dev) return false;
+    if (!this.s.finished) this.parked = null;
     try {
-      localStorage.setItem(SAVE, JSON.stringify(account));
+      localStorage.setItem(SAVE, JSON.stringify(this.crewSnapshot(account)));
       return true;
     } catch {
       if (!this.warned) this.ui?.toast('Cannot save here. Export your characters from the menu.', 5000);
@@ -657,7 +662,7 @@ class Core {
 
   // the whole crossing: a veil over the picture while the next island is made. No v: the island in the save
   async depart(v) {
-    if (this.leaving) return;
+    if (this.leaving || !playableVoyage(this.conquest, v ?? this.s)) return false;
     this.leaving = true;
     this.paused = true;
     try {

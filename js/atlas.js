@@ -90,14 +90,38 @@ export const NODES = Object.fromEntries([...Object.values(REGIONS).flat(), ...TR
 // As with tiers, the first threat level is zero internally and one on screen.
 export const threatLevel = (node, tier) => node.baseThreat + tier;
 
-export function chart() {
-  return { records: {}, opened: [], carried: [], fragments: [], eclipses: [], bound: false, hunts: [] };
+// Normal voyages stop in the Orchards. Practice is attached to a fresh
+// in-memory chart, never to a field an import could carry into a real crew.
+const playerRealms = REALMS.slice(0, 2);
+const playerNodes = new Set(playerRealms.flatMap(r => REGIONS[r.id].map(n => n.id)));
+const playerBosses = new Set(playerRealms.flatMap(r => COURTS[r.id]));
+const practiceCharts = new WeakSet();
+export const finalRealm = playerRealms.at(-1).id;
+export const realmsFor = c => practiceCharts.has(c) ? REALMS : playerRealms;
+export const inCampaign = (c, n) => !!n && (practiceCharts.has(c) || playerNodes.has(n.id));
+export const availableBoss = (c, id) => practiceCharts.has(c) || playerBosses.has(id);
+export const campaignComplete = c => !practiceCharts.has(c) && !!c.records[finalRealm + '.ruler'];
+
+export function chart({ practice = false } = {}) {
+  const c = { records: {}, opened: [], carried: [], fragments: [], eclipses: [], bound: false, hunts: [] };
+  if (practice) practiceCharts.add(c);
+  return c;
+}
+
+// Check the destination itself as well as its realm. A Beyond trial can
+// borrow a Shelf stage, and a pre-chart save can name its own arrival boss.
+export function playableVoyage(c, v) {
+  const n = v && NODES[v.node];
+  if (!inCampaign(c, n) || n.realm !== v.realm) return false;
+  if (v.length === null) return n.key === 'arrival' && availableBoss(c, v.boss);
+  return (v.boss ?? null) === (n.boss ?? null);
 }
 export function openRealm(c, id) {
-  const i = REALMS.findIndex((r) => r.id === id);
-  return i === 0 || c.opened.includes(id) || !!c.records[REALMS[i - 1]?.id + '.ruler'];
+  const realms = realmsFor(c), i = realms.findIndex(r => r.id === id);
+  return i >= 0 && (i === 0 || c.opened.includes(id) || !!c.records[realms[i - 1].id + '.ruler']);
 }
 export function gate(c, n) {
+  if (!inCampaign(c, n)) return 'Outside the current campaign';
   const won = (id) => !!c.records[id];
   if (won(n.id)) return '';
   if (n.key === 'beyond') {
@@ -123,9 +147,11 @@ export function gate(c, n) {
 }
 
 export function nextNode(c, realm, stay = false) {
+  const realms = realmsFor(c);
+  if (!realms.includes(realmById[realm])) realm = openRealm(c, finalRealm) ? finalRealm : realms[0].id;
   const nodes = REGIONS[realm], won = (n) => c.records[n.id];
   if (!stay && won(nodes[8])) {
-    const next = REALMS[REALMS.indexOf(realmById[realm]) + 1];
+    const next = realms[realms.indexOf(realmById[realm]) + 1];
     if (next && !c.records[next.id + '.arrival']) return REGIONS[next.id][0];
   }
   // Once a branch has been chosen, keep following it until the ruler falls.
@@ -134,6 +160,7 @@ export function nextNode(c, realm, stay = false) {
 }
 
 export function voyage(c, hero, node, tier, relight, seed = 1 + Math.floor(Math.random() * 1e9)) {
+  node = NODES[node?.id];
   if (!node || gate(c, node)) return null;
   const omens = node.omens.slice(), descent = node === DESCENT;
   tier = Math.max(0, Math.min(descent ? hero.depth : hero.best, Math.floor(tier) || 0));
@@ -160,6 +187,7 @@ export function setChance(node, cleared, relight) {
 
 // Called once, when rewards are paid. A rematch may improve a record but never closes a path.
 export function record(c, hero, run) {
+  if (!playableVoyage(c, hero)) return null;
   const node = NODES[hero.node], first = !c.records[node.id],
     add = (list, id) => { if (!list.includes(id)) list.push(id); };
   c.records[node.id] = Math.max(c.records[node.id] || 0, hero.tier + 1);
