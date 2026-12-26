@@ -66,6 +66,33 @@ export function clearPanels(g, owner) {
   }
 }
 
+// Only the sword can step towards scenery. Keep the cursor, skill targeting
+// and the actual enemy list untouched. A puzzle offers every possible answer.
+export function swingTargets(g) {
+  const { boss, foes, objective: o, world: w, p, in: input } = g;
+  if (boss?.aimPoints) return boss.aimPoints;
+  if (g.bossDead || (!input.touch && input.ground)) return foes;
+  let choices = foes;
+  const offer = (q) => {
+    if (q.fx?.dead || Math.hypot(q.x - p.x, q.z - p.z) > q.r + (input.touch ? 5.6 : 4.2)) return;
+    if (choices === foes) choices = [...foes];
+    choices.push(q);
+  };
+  if (boss) {
+    if (boss.row && !boss.row.open) offer(boss.row.bell);
+    return choices;
+  }
+  if (o?.awake && !o.solved) for (const q of o.pools) offer(q);
+  if (o?.props) for (const q of o.props) offer(q);
+  // Keep ordinary melee on a nearby enemy unless the player steers away.
+  if (Math.hypot(input.mx, input.my) < 0.25 && foes.some((e) =>
+      !e.dead && !e.enter && Math.hypot(e.x - p.x, e.z - p.z) < e.r + 3.2)) return choices;
+  if (w.relics) for (const q of w.relics) offer(q);
+  if (w.panels) for (const panel of w.panels) for (const stone of panel.stones) offer(stone);
+  if (w.harvests) for (const h of w.harvests.hedges) if (!h.gone) for (const q of h.ends) offer(q);
+  return choices;
+}
+
 // A sword swing, shockwave or skill can cut a support with its actual shape.
 // Hit scenery independently from enemies, so it cannot grant leech or on-kill effects.
 export function strikeScenery(g, x, z, r, face) {

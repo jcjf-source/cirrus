@@ -1,4 +1,5 @@
 import { dropFruit, grove } from '../js/harvest.js';
+import { swingTargets } from '../js/partitions.js';
 
 // Exercise real warnings, hit checks and harvesting. Reposition actors in
 // the same court so these cases also cover friendly fire and shared props.
@@ -35,7 +36,16 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
     return gardener.hedge;
   };
   const first = plant(), knot = first.ends[0];
+  const input = { ...g.in, touch: true, mx: 0, my: 0 };
+  const targets = () => swingTargets({ world: g.world, foes: g.foes, p: g.p, in: input });
+  check(first.ends.every(q => targets().includes(q)), 'Both marked stakes can be targeted on touch');
+  place(gardener, 0, -2);
+  check(targets() === g.foes, 'A stake does not draw a neutral melee swing away from an enemy');
+  input.mx = -1;
+  check(targets().includes(knot), 'Steering towards a stake can break off melee');
+  place(gardener, 0, -7);
   g.boom(knot.x, knot.z, 1.2, 0.2);
+  check(!targets().includes(knot), 'An uprooted stake immediately stops attracting attacks');
   check(first.gone && !gardener.tele && gardener.stun > 0, 'An early cut breaks the channel');
   gardener.cd = 10;
   ticks(49);

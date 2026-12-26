@@ -8,7 +8,7 @@ import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
 import { cancelOrchard } from './harvest.js';
-import { clearPanels, strikeScenery } from './partitions.js';
+import { clearPanels, strikeScenery, swingTargets } from './partitions.js';
 import { trophyTarget } from './trophies.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
@@ -623,8 +623,9 @@ export const Combat = (Base) =>
         sp = (1 + s.aspd) * (p.roar > 0 ? 1.2 : 1),
         k = D.SKILLS[id];
       if (id === 'attack') {
-        const t0 = this.aim(),
-          t = this.reach(t0);
+        const candidates = swingTargets(this),
+          t0 = this.aim(candidates),
+          t = this.reach(t0, candidates);
         h.face = t0;
         h.tumble = 0; // out of a roll before it has gone all the way round
         if (t?.broke > 0) return this.execute(t);
@@ -714,12 +715,12 @@ export const Combat = (Base) =>
       this.onSkill(id);
     }
     // who a swing at this angle is meant for, if they are near enough to step to
-    reach(f) {
+    reach(f, candidates = swingTargets(this)) {
       const p = this.p,
         far = this.in.touch ? 5.6 : 4.2;
       let b = null,
         bs = far;
-      for (const e of this.boss?.aimPoints ?? this.foes) {
+      for (const e of candidates) {
         if (e.dead || e.born > 0) continue;
         const d = Math.hypot(e.x - p.x, e.z - p.z) - e.r,
           a = Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z)));

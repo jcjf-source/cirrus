@@ -53,7 +53,7 @@ let last = performance.now(),
 game.stats();
 try {
   await game.raiseWorld();
-  if (!game.s.first && game.s.length !== 0) await firstCast; // populate the approach with the loaded locals
+  if (game.s.length !== 0) await firstCast; // populate the approach with the loaded locals
   game.build();
 } catch (e) {
   $('#load').textContent = 'Unable to raise the island. Reload to try again. Your save is unchanged.';
