@@ -1,4 +1,5 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
+import * as LIFT from './lift.js';
 import { T, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero } from './hero.js';
@@ -64,6 +65,7 @@ class Core {
     this.in = input;
     this.ui = null;
     const r = (this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }));
+    LIFT.install(r);
     r.shadowMap.enabled = true;
     r.shadowMap.type = T.PCFSoftShadowMap;
     this.maxPR = Math.min(devicePixelRatio || 1, 2);
@@ -255,6 +257,7 @@ class Core {
     }
     this.world = w;
     w.show();
+    LIFT.raise(w.zone && w.lay);
     const lay = w.lay,
       pal = D.PALETTES[s.pal];
     s.isle = lay.name;
@@ -993,6 +996,9 @@ class Core {
     this.blobs();
     this.swarm.draw(this.foes);
     this.drawHorde();
+    if (this.mode === 'title') LIFT.look(0, 0);
+    else LIFT.look(this.look.x, this.look.z);
+    LIFT.send();
     this.post.render(this.scene, c, this.time);
   }
   blobs() {

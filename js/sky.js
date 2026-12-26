@@ -1,4 +1,5 @@
 // Everything that is not ground: the painted sky, the sun or moon, the sea of cloud, and heaps of cumulus.
+import { NOLIFT } from './lift.js';
 import { T, TAU, rng } from './gfx.js';
 import { unpack } from './mesh.js';
 import cloudMesh from './mesh/cloud.js';
@@ -84,7 +85,7 @@ export function skyDome(pal, time) {
         size: { value: o.size },
       },
       defines: o.moon ? { MOON: 1 } : pal.stars ? { STARS: 1 } : {},
-      vertexShader: 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
+      vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
       fragmentShader: `varying vec3 v; uniform sampler2D n; uniform float t,size; uniform vec3 zen,hor,mid,sun,lit,shade,dir;
       void main(){
         vec3 d=normalize(v); float h=d.y; vec3 c=mix(hor,mid,smoothstep(.02,.3,h)); c=mix(c,zen,smoothstep(.2,.8,h));
@@ -148,19 +149,25 @@ export function cloudSea(pal, time, isles) {
         I: { value: I },
         L: { value: L },
       },
-      vertexShader: `varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
+      vertexShader: `${NOLIFT}varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
       void main(){ w=(modelMatrix*vec4(position,1.)).xyz; w.xz+=cameraPosition.xz; dk=1.; vec2 s=w.xz+L.xz/L.y*24.; for(int i=0;i<${n};i++) dk*=1.-.62*smoothstep(I[i].z*1.35,I[i].z*.45,distance(s,I[i].xy)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
       fragmentShader: `varying vec3 w; varying float dk; uniform sampler2D n; uniform float t; uniform vec3 lit,shade,deep,hor,L;
       void main(){
         vec3 V=w-cameraPosition; float D=length(V); V/=D; vec2 par=V.xz/max(-V.y,.62), p=w.xz;
         #ifdef STORM
+          #ifdef STARS
+            #define PULL vec2(1.35,.92)
+          #else
+            #define PULL vec2(1.)
+          #endif
           // one dark weather, dragged out by the wind; gold only where the sun gets under it, which is always up and to the right
-          vec4 v=texture2D(n,p*.0037+t*vec2(.0007,.0003),2.5); vec4 a=texture2D(n,(p-par*(v.r-.5)*12.)*vec2(.0085,.0125)+t*vec2(.0014,.0004),2.6), b=texture2D(n,(p-par*(a.r-.5)*6.)*vec2(.019,.029)+t*vec2(.002,.0007),1.8);
+          vec4 v=texture2D(n,p*.0037+t*vec2(.0007,.0003),2.5); vec4 a=texture2D(n,(p-par*(v.r-.5)*12.)*vec2(.0085,.0125)*PULL+t*vec2(.0014,.0004),2.6), b=texture2D(n,(p-par*(a.r-.5)*6.)*vec2(.019,.029)*PULL+t*vec2(.002,.0007),1.8);
           float H=v.r*.5+a.r*.36+b.r*.2; vec2 s2=(v.gb*2.-1.)*.9+(a.gb*2.-1.)*.8+(b.gb*2.-1.)*.4; float l=dot(s2,vec2(-.78,.62));
           float open=smoothstep(.35,1.05,dot(V.xz,vec2(.62,-.5))*1.1+.42*sin(p.x*.021+t*.02+sin(p.y*.017)*1.6)*sin(p.y*.019-1.)+.36);
           vec3 c=mix(deep*.75,shade*.8,smoothstep(.36,.82,H)); c=mix(c,mix(shade,lit*.9,open),smoothstep(-.1,.9,l)*(.2+.5*open));
           c=mix(c*.72,c,dk); c=mix(c,mix(shade,hor,.6),smoothstep(90.,330.,D)*.95);
           #ifdef STARS
+            c=mix(c,mix(shade,hor,.35)*.85,.16+.3*smoothstep(50.,170.,D));
             // where the cloud parts there is only night under it
             { vec2 g=p*.42, id=floor(g); float k=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); float gap=smoothstep(.56,.34,H)*(1.-open*.7);
               c=mix(c,deep*.8,gap*.7); c+=vec3(1.1,1.05,1.25)*smoothstep(.1,.02,length(o))*step(.93,k)*gap*(.6+.4*sin(t*2.+k*60.)); }

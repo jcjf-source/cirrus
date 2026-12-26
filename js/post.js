@@ -1,4 +1,5 @@
 // The camera's film: HDR scene, bloom, shockwave distortion, ACES tone curve and a clean grade: ivory lights, misty slate shadows that never close up to black.
+import { rel } from './lift.js';
 import { T, clamp } from './gfx.js';
 const VS = 'varying vec2 v; void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 const mat = (fs, u) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
@@ -116,7 +117,7 @@ export class Post {
   // a ripple through the picture, starting at a point in the world
   wave(x, y, z, power, cam) {
     if (this.tier < 1) return;
-    const p = new T.Vector3(x, y, z).project(cam);
+    const p = new T.Vector3(x, y + rel(x, z), z).project(cam);
     if (Math.abs(p.x) > 1.4 || Math.abs(p.y) > 1.4) return;
     this.waves.push({ x: p.x / 2 + 0.5, y: p.y / 2 + 0.5, p: power, t: 0 });
     if (this.waves.length > 3) this.waves.shift();
