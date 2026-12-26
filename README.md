@@ -153,7 +153,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/footsteps.js`, `sfx/boots.wav` | The planted boot picks marble, turf, rough paving, timber or shallow water. The mono WAV holds six quarter-second takes per surface in that order. The effects mixer uses synthesised steps while it loads or if it is unavailable. |
 | `sfx/blades.wav`, `js/bake.js` | Two sword cuts, a heavy swing and two short Whirlwind passes. Each has a half-second slot. Filtered air provides the fallback while the recording loads. |
 | `sfx/thunder.wav` | The third sword strike cracks at impact. A longer hold gives it a deeper, louder roll. Two echoes and the fading rumble are part of the recording. |
-| `music/cathedral.mp3` | Three pipe organ chords for a mission or boss clear. They use the Music slider. The mixer keeps drop sounds short and holds back the level-up melody during the ending. |
+| `js/endings.js`, `music/` | Mission and boss clears shuffle four organ endings, Cathedral, Vespers, Vault and Halo. Each has a matching score for offline play and uses the Music slider. Drop chimes stay short and a simultaneous level-up skips its melody. |
 | `js/tracks.js`, `music/` | The Uncrowned Crown plays on the title and quiet islands. Ostination of Steel plays in fights. Both fade out for the organ. |
 | `js/score.js` | The written score, which plays until the recordings have loaded, and for the Choir: tunes, chords, drum patterns |
 | `js/bossmusic.js`, `js/players.js` | A theme for each of the other bosses; how a line or a chord is played |
@@ -171,7 +171,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `art/boss/sorrel.webp` | Sorrel's skin, cut from `concept-art/bosses/turnaround_sorrel_cracked_champion.png` by `tools/sorrel.py`. Run it before `tools/boss_duel.mjs`, which sculpts him standing as he is painted, so that the front, the side and the back of the painting can be laid on him at once (`js/duelrig.js` knows where each lies) |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs`, `sculpt.mjs`, `armour.mjs` and `many.mjs` are shared by the others. `hero.mjs` and `host.mjs` hold many pieces: name some after the command to remake only those |
 
-After editing game scripts, styles, `sfx/` recordings or `music/cathedral.mp3`, run `node tools/preload.mjs` before sharing the build. It updates the module list and gives each changed file a new URL in `index.html`. This keeps imported files, including on-demand bosses, in sync for returning players. Only the startup modules are preloaded.
+After editing game scripts, styles, `sfx/` recordings or organ endings in `music/`, run `node tools/preload.mjs` before sharing the build. It updates the module list and gives each changed file a new URL in `index.html`. This keeps imported files, including on-demand bosses, in sync for returning players. Only the startup modules are preloaded.
 
 The game lowers its resolution, then its effects, then the size of the crowd, when a device struggles, and climbs back when it recovers. Menu, Picture sets this by hand. Where it settled is kept in `cirrus.pace` in local storage, and the next visit starts there.
 

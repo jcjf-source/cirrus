@@ -3,6 +3,26 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BOOTS, TAKES, bootNames } from '../js/footsteps.js';
 import { bake } from '../js/bake.js';
+import { ENDINGS, endingRotation } from '../js/endings.js';
+
+test('each group of four victories uses every ending once, with no repeat across groups', () => {
+  const names = Object.keys(ENDINGS).sort();
+  assert.equal(names.length, 4);
+  for (const n of [0, 0.34, 0.66, 0.9999]) {
+    const next = endingRotation(() => n);
+    let previous;
+    for (let i = 0; i < 6; i++) {
+      const group = names.map(() => next());
+      assert.notEqual(group[0], previous);
+      previous = group.at(-1);
+      assert.deepEqual(group.sort(), names);
+    }
+  }
+  for (const { rest, chords } of Object.values(ENDINGS)) {
+    const [start, hold] = chords.at(-1);
+    assert.ok(start + hold < rest);
+  }
+});
 
 const blades = ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'];
 

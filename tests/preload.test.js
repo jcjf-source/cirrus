@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { ENDINGS } from '../js/endings.js';
 
 const root = new URL('../', import.meta.url);
 const html = readFileSync(new URL('index.html', root), 'utf8');
@@ -23,7 +24,7 @@ test('preloads and imports identify the same local modules on a subpath, includi
     assert.ok(links.includes(imports['./js/' + file + '.js'].slice(2)), file);
   }
   assert.ok(imports['./js/mesh/foe_usher.js']);
-  for (const clip of ['sfx/boots.wav', 'sfx/blades.wav', 'sfx/thunder.wav', 'music/cathedral.mp3']) {
+  for (const clip of ['sfx/boots.wav', 'sfx/blades.wav', 'sfx/thunder.wav', ...Object.keys(ENDINGS).map(name => 'music/' + name + '.mp3')]) {
     assert.ok(imports['./' + clip], clip);
     assert.ok(!links.some(link => link.startsWith(clip)), clip);
   }

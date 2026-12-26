@@ -2,6 +2,7 @@
 // same mixer as the synthesised effects. The score can stand in for the music tracks.
 import { ac, G, boot as openDesk, prepare, loadBank, play, note, volume, duck, dull, levels } from './synth.js';
 import { BOOTS, TAKES, bootNames } from './footsteps.js';
+import { ENDINGS } from './endings.js';
 import { roll, unlock, halt, fetchTracks } from './tracks.js';
 import { score, listen, state, seek, setMood, resume, key, isBoss, who, beatAt, levelUp, farewell, victory } from './score.js';
 
@@ -46,7 +47,7 @@ export const boot = (ctx) => {
     bank('../sfx/boots.wav', bootNames, 0.25).then(ok => { bootsReady = ok; });
     bank('../sfx/blades.wav', ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'], 0.5);
     bank('../sfx/thunder.wav', 'thunder');
-    bank('../music/cathedral.mp3', 'cathedral');
+    for (const name of Object.keys(ENDINGS)) bank('../music/' + name + '.mp3', name);
   }
 };
 export const pause = (p) => {
