@@ -1,4 +1,4 @@
-// Sound, as the rest of the game sees it. Recorded footfalls share the
+// Sound, as the rest of the game sees it. Footfalls and blade swishes share the
 // same mixer as the synthesised effects. The score can stand in for the music tracks.
 import { ac, G, boot as openDesk, prepare, loadBank, play, note, volume, duck, dull, levels } from './synth.js';
 import { BOOTS, TAKES, bootNames } from './footsteps.js';
@@ -33,13 +33,19 @@ export function setMix(o) {
   }
 }
 export const setOn = (v) => setMix({ on: !!v });
+// Keep the synthesised effects until each recording is ready, including
+// when audio is offline. The import map supplies the versioned asset URL.
+function bank(file, names, seconds) {
+  const path = '../sfx/' + file + '.wav';
+  const url = import.meta.resolve?.(path) ?? new URL(path, import.meta.url);
+  return loadBank(url, names, seconds).catch(() => false);
+}
 export const boot = (ctx) => {
   levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
   openDesk(ctx, loud());
   if (!ctx.startRendering) {
-    loadBank(import.meta.resolve?.('../sfx/boots.wav') ?? new URL('../sfx/boots.wav', import.meta.url), bootNames, 0.25)
-      .then(ok => { bootsReady = ok; })
-      .catch(() => { /* the baked steps still work offline */ });
+    bank('boots', bootNames, 0.25).then(ok => { bootsReady = ok; });
+    bank('blades', ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'], 0.5);
   }
 };
 export const pause = (p) => {

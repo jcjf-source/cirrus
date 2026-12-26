@@ -409,9 +409,9 @@ const R = {
     air(d, { f: 3200, to: 2000, len: 0.012, v: 0.4 });
     drop(d, { f: 420, to: 300, len: 0.05, v: 0.4 });
   }),
-  swing0: one(0.42, (d) => swish(d, 0.36, 330, 1500, 0.42)),
-  swing1: one(0.42, (d) => swish(d, 0.34, 420, 1900, 0.45)),
-  swing2: one(0.52, (d) => swish(d, 0.48, 260, 1300, 0.55)),
+  swing0: one(0.38, (d) => swish(d, 0.35, 1)),
+  swing1: one(0.36, (d) => swish(d, 0.33, 1.1)),
+  swing2: one(0.49, (d) => swish(d, 0.47, 0.82)),
   hit0: one(0.3, hit, { drive: 2.2, thin: 0.45 }),
   hit1: one(0.3, hit, { drive: 2.2, thin: 0.45 }),
   hit2: one(0.3, hit, { drive: 2.2, thin: 0.45 }),
@@ -760,8 +760,8 @@ const R = {
     air(d, { f: 1200, to: 500, len: 0.07, v: 0.7 });
     air(d, { t: 0.02, f: 320, to: 1900, len: 0.55, v: 1, q: 1.2, peak: 0.35 });
   }),
-  whirl0: one(0.4, (d) => swish(d, 0.36, 500, 1250, 0.5)),
-  whirl1: one(0.4, (d) => swish(d, 0.36, 620, 1500, 0.5)),
+  whirl0: one(0.26, (d) => swish(d, 0.24, 1.08)),
+  whirl1: one(0.26, (d) => swish(d, 0.25, 0.94)),
   night: wide(1.3, (d) => {
     for (const f of [73, 110, 155, 233])
       throat(d, {
@@ -1172,17 +1172,12 @@ function blades(d, f, k) {
   drop(d, { f: 480, to: 200, len: 0.1, v: 0.7 });
   for (let i = 0; i < 5; i++) chip(d, 0.02 + rnd() * 0.14, 0.12, 3000, 5200);
 }
-function swish(d, len, f, to, peak) {
-  air(d, { f, to, len, v: 1, q: 1.5, peak });
-  air(d, { t: 0.02, f: f * 4, to: to * 2.6, len: len * 0.8, v: 0.3, q: 0.8, peak });
-  throat(d, {
-    len,
-    pitch: (x) => 88 + 60 * Math.sin(x * 3.1),
-    forms: [[f * 0.9, 1, 3, to * 0.5]],
-    breath: 0,
-    v: 0.5,
-    env: (x) => (x < peak ? (x / peak) ** 2 : ((1 - x) / (1 - peak)) ** 2),
-  });
+// Air displaced by the blade. The edge passes first, then the low wake.
+function swish(d, len, k) {
+  air(d, { f: 275 * k, to: 72 * k, len, v: 2.6, q: 0.85, peak: 0.32, type: 'low' });
+  air(d, { f: 480 * k, to: 115 * k, len, v: 0.95, q: 0.93, peak: 0.27 });
+  air(d, { t: len * 0.04, f: 1650 * k, to: 310 * k, len: len * 0.7, v: 0.24, q: 0.9, peak: 0.26 });
+  air(d, { t: len * 0.09, f: 4100, to: 1350, len: len * 0.45, v: 0.046, q: 0.7, peak: 0.34 });
 }
 function foot(d, kind) {
   const f = rr(0.9, 1.1);
