@@ -4,6 +4,8 @@ import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 import { SHELF_FOES, shelfApproach } from './shelf.js';
+import { ORCHARD_FOES, orchardApproach } from './orchard.js';
+import { tendOrchard } from './harvest.js';
 import { clearPanels } from './partitions.js';
 
 // "swarm" is a few half-grown wisps at the head of two or three dozen of the horde (tide.js), "crowd" that many asleep on their feet,
@@ -48,8 +50,8 @@ const WAVES = [
   { how: 'beam', seraph: 1, wisp: 4 },
   { how: 'drop', bellbearer: 1, choir: 2 },
 ];
-const ALONE = ['candle', 'sentinel', 'solarius', 'bellbearer', 'keeper', 'runner', 'mason']; // keep their authored counts even in larger packs
-const ORDER = [...Object.keys(SHELF_FOES), 'votary', 'solarius', 'sentinel', 'bellbearer', 'seraph', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm'];
+const ALONE = ['candle', 'sentinel', 'solarius', 'bellbearer', 'keeper', 'runner', 'mason', 'gardener', 'maw', 'graft']; // keep their authored counts even in larger packs
+const ORDER = [...Object.keys(SHELF_FOES), ...Object.keys(ORCHARD_FOES), 'votary', 'solarius', 'sentinel', 'bellbearer', 'seraph', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm'];
 const HEAD = { horde: 0.09, swarm: 0.18, wisp: 0.4 }; // how much of a handful each one is
 const ALTAR = 28; // seconds
 
@@ -79,7 +81,7 @@ export const Encounters = (Base) =>
               : S
                 ? FIRST[p.kind]
                 : {
-                    stand: [(i === land[0] && shelfApproach(this.node)) || pick(this.realm().packs), pick(this.realm().packs)],
+                    stand: [(i === land[0] && (shelfApproach(this.node) || orchardApproach(this.node))) || pick(this.realm().packs), pick(this.realm().packs)],
                     waves: [
                       ...[{ how: 'rise', swarm: 13 + Math.min(9, t * 2) }, pick(WAVES), ...(t > 2 ? [pick(WAVES)] : [])].sort(
                         () => Math.random() - 0.5,
@@ -190,6 +192,7 @@ export const Encounters = (Base) =>
     }
     updateEncounter(dt) {
       if (this.world.panels?.length) clearPanels(this);
+      if (this.world.harvests) tendOrchard(this, dt);
       this.loud = 0; // hits with full fireworks this frame
       const p = this.p;
       if (this.shrine) this.updateAltar(dt);

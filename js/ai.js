@@ -3,6 +3,7 @@ import { T, TAU, clamp, lerp, damp, angDiff, rand, tor } from './gfx.js';
 import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+import { orchardAI, poseOrchard } from './orchard_ai.js';
 import { shelfAI } from './shelf_ai.js';
 import { wheel } from './flock.js';
 
@@ -437,6 +438,7 @@ export const Ai = (Base) =>
           const bs = e.size;
           rt.scale.set(bs * (1 + e.sq * 0.7), bs * (1 - e.sq), bs * (1 + e.sq * 0.7));
         }
+        if (orchardAI[e.kind]) poseOrchard(e);
         e.m.update(this.time + e.ph, dt, e.mv);
       }
     }
@@ -553,6 +555,7 @@ export const Ai = (Base) =>
         e.w -= dt;
         e.m.atk = clamp(1 - e.w / e.w0, 0, 0.98);
       }
+      if (orchardAI[e.kind]) return orchardAI[e.kind](this, e, dt, d, ang, go, sp);
       if (shelfAI[e.kind]) return shelfAI[e.kind](this, e, dt, d, ang, go, sp);
       if (e.kind === 'wisp') {
         if (e.leader && wheel(this, e, dt, go)) return;
