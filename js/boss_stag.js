@@ -194,6 +194,8 @@ function dress(mat) {
               float high=dot(art,vec3(.3,.59,.11)), warm=(art.r-art.b)/max(art.r,.001);
               skin=mix(tint,art,sure); gilt=smoothstep(.5,.72,warm)*smoothstep(.05,.16,high)*sure;
               hot=gilt*step(vB.y,1.72+step(.62,vB.z)); sheer=1.-gilt;
+              // under the mane, where only a bent neck shows it, the moss goes on
+              float nape=smoothstep(1.86,1.96,vB.y)*step(vB.y,2.3)*step(.1,vB.z)*step(vB.z,.78); if(nape>0.){ vec3 q=vB*1.7; skin=mix(skin,(mossAt(q.zy)*w.x+mossAt(q.xz)*(1.-w.x))*vec3(.8,.95,.45)*2.2,nape); soft=nape; gilt*=1.-nape; hot*=1.-nape; sheer*=1.-nape; }
               // his eyes are shut while all is well
               vec3 e=(vec3(abs(vB.x),vB.yz)-vec3(${RIG.eye.map(f4).join(',')}))/vec3(.08,.045,.068); float lid=smoothstep(1.,.62,length(e))*(1.-uBurn)*smoothstep(-.05,.12,e.y);
               skin=mix(skin,vec3(.62,.58,.54)*(.8+.35*e.y),lid); lit=smoothstep(.75,.35,length(e))*smoothstep(.5,.85,high)*(1.-lid);
@@ -296,29 +298,29 @@ const REST = {
 };
 const POSES = {
   rest: {},
-  bow: { neck: 0.95, head: 0.25, low: 0.24, back: 0.12, ear: 0.3, k: 3 },
+  bow: { neck: 1.15, head: 0.25, low: 0.3, back: 0.12, ear: 0.3, k: 3 },
   // the reap: antlers laid along the floor to one side, then carried across
-  cock: { neck: 1.42, head: 0.3, yaw: 0.85, body: 0.28, roll: -0.35, low: 0.2, back: 0.14, ear: 1, k: 7 },
-  reap: { neck: 1.5, head: 0.32, yaw: -0.95, body: -0.34, roll: 0.4, low: 0.24, back: -0.12, ear: 1, k: 17 },
+  cock: { neck: 2.0, head: 0.5, yaw: 0.85, body: 0.28, roll: -0.35, low: 0.42, back: 0.14, ear: 1, k: 7 },
+  reap: { neck: 2.05, head: 0.55, yaw: -0.95, body: -0.34, roll: 0.4, low: 0.5, back: -0.12, ear: 1, k: 17 },
   // head down and one hoof raking
-  paw: { neck: 1.25, head: 0.42, back: 0.22, low: 0.1, paw: 1, ear: 1, k: 7 },
-  charge: { neck: 1.05, head: 0.5, ear: 1, k: 12 },
+  paw: { neck: 1.6, head: 0.45, back: 0.22, low: 0.2, paw: 1, ear: 1, k: 7 },
+  charge: { neck: 1.45, head: 0.5, ear: 1, k: 12 },
   skid: { neck: -0.15, head: -0.25, back: 0.2, low: -0.12, ear: 0.6, k: 9 },
   rear: { neck: -0.1, head: 0.3, rear: 0.95, tuck: 1, spread: 0.15, ear: 1, jaw: 0.25, k: 5.5 },
-  slam: { neck: 0.75, head: 0.05, low: 0.24, back: -0.14, spread: 0.25, k: 20 },
+  slam: { neck: 1.1, head: 0.2, low: 0.34, back: -0.14, spread: 0.25, k: 20 },
   bellow: { neck: -0.42, head: -0.55, back: 0.1, jaw: 0.5, spread: 0.2, ear: 1, k: 6 },
   shake: { neck: 0.35, head: 0.1, shake: 1, spread: 0.1, ear: 0.4, k: 8 },
   // antlers driven into the ground
   lift: { neck: -0.3, head: -0.2, rear: 0.22, tuck: 0.3, spread: 0.1, k: 7 },
-  plant: { neck: 1.62, head: 0.75, low: 0.44, back: 0.18, spread: 0.3, ear: 1, k: 16 },
-  tug: { neck: 1.5, head: 0.7, low: 0.38, back: 0.34, spread: 0.24, ear: 1, shake: 0.25, k: 6 },
-  spent: { neck: 0.92, head: 0.12, low: 0.18, drop: 0.1, jaw: 0.22, ear: 0.7, curl: 0.15, k: 4 },
+  plant: { neck: 2.3, head: 0.85, low: 0.72, back: 0.18, spread: 0.3, ear: 1, k: 16 },
+  tug: { neck: 2.2, head: 0.75, low: 0.64, back: 0.34, spread: 0.24, ear: 1, shake: 0.25, k: 6 },
+  spent: { neck: 1.3, head: 0.15, low: 0.28, drop: 0.1, jaw: 0.22, ear: 0.7, curl: 0.15, k: 4 },
   // the blossom goes
   burn: { neck: 0.25, head: -0.35, shake: 0.32, back: 0.16, jaw: 0.4, spread: 0.3, ear: 1, curl: 1.25, k: 6 },
   reveal: { neck: 0.12, head: 0.3, spread: 0.42, curl: -0.12, ear: 0.2, k: 2.6 },
   beckon: { neck: 0.3, head: 0.25, spread: 0.36, curl: 1.0, rear: 0.12, k: 6 },
-  kneel: { neck: 0.62, head: 0.3, low: 0.5, drop: 0.5, tuck: 0.55, jaw: 0.12, spread: 0.1, ear: 0.8, curl: -0.2, k: 2.4 },
-  done: { neck: 1.15, head: 0.15, low: 0.62, drop: 0.66, tuck: 0.7, ear: 1, curl: -0.3, k: 1.8 },
+  kneel: { neck: 0.85, head: 0.3, low: 0.5, drop: 0.5, tuck: 0.55, jaw: 0.12, spread: 0.1, ear: 0.8, curl: -0.2, k: 2.4 },
+  done: { neck: 1.55, head: 0.3, low: 0.62, drop: 0.66, tuck: 0.7, ear: 1, curl: -0.3, k: 1.8 },
 };
 const KEYS = Object.keys(REST).filter((k) => k !== 'k'),
   MIRROR = KEYS.map((k) => (/yaw|roll|body/.test(k) ? -1 : 1)),
@@ -632,6 +634,9 @@ export function stagModel({ M, body, add, lit }) {
     for (let i = 0; i < A.count; i++) {
       skin.applyBoneTransform(i, p.fromBufferAttribute(A, i));
       A.setXYZ(i, p.x, p.y, p.z);
+      // the pieces have no painting on them, so what it said goes into their colours: gold leaf, moss, hair
+      const c = [, [1.1, 0.8, 0.4], [0.5, 0.62, 0.2], [0.8, 0.45, 0.12]][Math.round(o.attributes.paint.getW(i) * 4)];
+      if (c) C.setXYZ(i, C.getX(i) * c[0], C.getY(i) * c[1], C.getZ(i) * c[2]);
     }
     const q = o.toNonIndexed();
     q.computeVertexNormals();
@@ -771,7 +776,7 @@ function tread(g, e, x, z, hard) {
 function drift(g, e, dt) {
   if (Math.random() > dt * 14) return;
   const h = e.m.now(),
-    low = clamp(h[K.neck] / 1.5, 0, 1),
+    low = clamp(h[K.neck] / 2, 0, 1),
     [x, z] = front(e, 2.6 + low * 3),
     a = rand(-3.4, 3.4);
   g.fx.mote(x + cos(e.face) * a, 8.2 - low * 5.4 + rand(-1, 1), z - sin(e.face) * a, {
