@@ -2,9 +2,14 @@
 import * as LIFT from './lift.js';
 import { T, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
-import { Hero } from './hero.js';
-import { swordGeo } from './sword.js';
-import { foeModel, shatterGeo } from './foes.js';
+import { Hero, pendingOutfit } from './hero.js';
+import { Mannequin, frame } from './portrait.js';
+import { expose, room } from './darkroom.js';
+import { PAINTED, swordGeo } from './sword.js';
+import { fetchGear, gear } from './gear.js';
+import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
+import { fetchProps, propGeo, propHere } from './realmprops.js';
+import { foeModel, shatterGeo, propFragments } from './foes.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
 import { Post } from './post.js';
@@ -19,42 +24,19 @@ import { Encounters } from './encounter.js';
 import { Swarm } from './swarm.js';
 import { Tide } from './tide.js';
 import { Campaign } from './campaign.js';
+import { Missions } from './missions.js';
 import { Powers } from './powers.js';
 import { BOSSES, loadBoss } from './bosses.js';
 import { veil } from './veil.js';
 import * as D from './data.js';
 
-const SAVE = 'cirrus.save.v1';
-const fresh = () => ({
-  v: 1,
-  lvl: 1,
-  xp: 0,
-  pts: 1,
-  shards: 0,
-  gear: { sword: D.starter() },
-  bag: [],
-  talents: { root: 1 },
-  mods: {},
-  tier: 0,
-  seed: 11,
-  pal: 'halcyon',
-  omens: [],
-  isle: '',
-  kills: 0,
-  first: true,
-  clears: 0,
-  tips: {}, // advice already given
-  boss: 'aurelienne', // who rules this island
-  faced: [], // bosses you have faced
-  dry: { r: 0, m: 0 }, // items since the last rare, since the last mythic
-  codex: {}, // powers learned from broken mythics
-  sift: 0,
-  realm: null,
-  route: 4, // how many realms the voyage had when this was saved
-  goal: 0,
-  done: [],
-  best: 0,
-});
+import { SAVE, fresh, loadAccount, newAccount, dockForCampaign, withParkedVoyage } from './saves.js';
+import { actorFocus, entranceDistance } from './telegraph.js';
+import { venue, sceneryRealm } from './arena_plans.js';
+import { scatterRelics } from './relics.js';
+import { closeSite } from './secret_sites.js';
+import { NODES, objectiveText, playableVoyage } from './atlas.js';
+import { practiceCrew } from './practice.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
 const breath = () => new Promise((r) => setTimeout(r)),
@@ -141,82 +123,59 @@ class Core {
     this.loot = [];
     this.tasks = [];
     this.p = null;
-    this.s = this.load() || fresh();
+    try {
+      const params = new URLSearchParams(location.search);
+      this.dev = params.has('dev');
+      if (this.dev) this.practice = { ...practiceCrew(params.get('dev')), wide: params.has('wide') };
+      this.account = this.practice?.account ?? loadAccount(localStorage);
+    } catch {
+      // An unreadable or newer save must never be replaced by the autosave.
+      this.readOnly = true;
+      this.account = newAccount();
+    }
+    this.s = this.account.heroes[this.account.active];
+    this.parked = dockForCampaign(this.account.chart, this.s);
     this.resize();
   }
   /* ---------- save ---------- */
-  load() {
-    try {
-      const s = JSON.parse(localStorage.getItem(SAVE));
-      if (!s || s.v !== 1 || !s.gear) return null;
-      const f = fresh();
-      // there were five realms once. The second is not on the route for now, and those after it have moved up
-      if (s.route === undefined && s.realm > 0) {
-        if (s.realm === 1) s.goal = 0;
-        else s.realm--;
-      }
-      // an old or damaged save must never keep the game from starting
-      for (const k in f)
-        if (s[k] === undefined || (f[k] !== null && (s[k] === null || typeof s[k] !== typeof f[k] || Array.isArray(s[k]) !== Array.isArray(f[k]))))
-          s[k] = f[k];
-      if (!D.PALETTES[s.pal]) s.pal = f.pal;
-      // the first realm was once painted in two other skies
-      if ((s.first || s.realm === 0 || s.realm === null) && ['dawn', 'noon'].includes(s.pal) && s.tier <= D.REALMS[0].to) s.pal = 'halcyon';
-      // the realms above it were painted later, and an island put by before then still has the sky it had
-      const pals = D.REALMS[s.first ? 0 : (s.realm ?? D.realmAt(s.tier))]?.pals;
-      if (pals && !pals.includes(s.pal)) s.pal = pals[0];
-      if (!BOSSES[s.boss]) s.boss = f.boss;
-      s.omens = s.omens.filter((o) => D.OMENS.some((q) => q.id === o));
-      // so must a thing in the bag that nobody can read
-      const ok = (it) => {
-        try {
-          return D.itemLines(it) && !!D.baseName(it);
-        } catch {
-          return false;
-        }
-      };
-      s.bag = s.bag.filter(ok);
-      for (const k in s.gear) if (s.gear[k] && !ok(s.gear[k])) s.gear[k] = f.gear[k];
-      return s;
-    } catch {
-      return null;
-    }
+  resetHero() {
+    const next = { ...this.account, heroes: this.account.heroes.slice() };
+    next.heroes[next.active] = fresh();
+    if (!this.save(next)) return;
+    this.account = next;
+    location.reload();
   }
-  save() {
-    try {
-      localStorage.setItem(SAVE, JSON.stringify(this.s));
-    } catch {
-      /* private mode: play on without saving */
-    }
+  crewSnapshot(account = this.account) {
+    return withParkedVoyage(account, this.s, this.parked);
   }
-  setAside() {
+  save(account = this.account) {
+    if (this.readOnly || this.dev) return false;
+    if (!this.s.finished) this.parked = null;
     try {
-      const s = localStorage.getItem(SAVE);
-      if (!s) return false;
-      localStorage.setItem(SAVE + '.old', s);
-      localStorage.removeItem(SAVE);
+      localStorage.setItem(SAVE, JSON.stringify(this.crewSnapshot(account)));
       return true;
     } catch {
+      if (!this.warned) this.ui?.toast('Cannot save here. Export your characters from the menu.', 5000);
+      this.warned = true;
       return false;
     }
-  }
-  wipe() {
-    try {
-      localStorage.removeItem(SAVE);
-    } catch {
-      /* nothing to clear */
-    }
-    this.s = fresh();
   }
 
   /* ---------- islands ---------- */
   // what an island is made from: the same answer means the same island, ready to be used
   recipe(v = this.s) {
-    return JSON.stringify([v.seed, !!v.first, v.pal]);
+    return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v)]);
+  }
+  // Both the normal crossing and a direct Practice visit need the same scenery.
+  // A failed painting leaves the original props in play until the next visit.
+  loadScenery(v) {
+    return fetchProps(sceneryRealm(venue(v)));
   }
   // makes the next world a little at a time while something else is on the screen. build() then only has to take it
-  async raiseWorld(v = this.s) {
-    const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn), v.pal, !this.in.touch, true);
+  async raiseWorld(v = this.s, progress) {
+    progress?.(0, 1, 'Loading island scenery');
+    await this.loadScenery(v);
+    const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v)), v.pal, !this.in.touch, true, progress);
     let t = performance.now();
     while (!w.work.next().done)
       if (performance.now() - t > 10) {
@@ -233,12 +192,17 @@ class Core {
   }
   scenario() {
     const s = this.s;
-    void this.realmIndex; // settles s.realm
-    return this.recipe() + JSON.stringify([s.tier, s.omens, s.boss, s.realm]);
+    return this.recipe() + JSON.stringify([s.tier, s.omens, s.boss, s.realm, s.node]);
   }
   build() {
     const s = this.s;
     if (this.staged()) return;
+    if (this.boss) this.bossHush(this.boss);
+    if (this.wall) this.openRing();
+    this.nums = [];
+    this.outro = null;
+    this.ui?.clearSpeech?.();
+    closeSite(this, this.objective);
     this.fx.clear();
     for (const e of this.foes) e.m.free();
     for (const l of this.loot) l.g.removeFromParent();
@@ -253,14 +217,14 @@ class Core {
     this.next = null;
     if (w?.recipe !== this.recipe()) {
       w?.dispose();
-      w = new World(this.scene, layout(s.seed, s.first, D.PALETTES[s.pal].turn), s.pal, !this.in.touch);
+      w = new World(this.scene, layout(s.seed, s.first, D.PALETTES[s.pal].turn, s.length, venue(s)), s.pal, !this.in.touch);
     }
     this.world = w;
     w.show();
     LIFT.raise(w.zone && w.lay);
     const lay = w.lay,
       pal = D.PALETTES[s.pal];
-    s.isle = lay.name;
+    s.isle = s.first || s.length === null ? lay.name : NODES[s.node].name;
     this.hemi.color.set(pal.hemi[0]);
     this.hemi.groundColor.set(pal.hemi[1]);
     this.sun.color.set(pal.sun);
@@ -284,7 +248,8 @@ class Core {
     document.body.dataset.pal = s.pal; // the title's ink turns pale at dusk
     this.seen = {};
     this.boss = null;
-    this.bossDead = false;
+    this.bossDead = this.atShip = false;
+    this.objective = null;
     this.cleared = {};
     this.check = { x: 0, z: 0 };
     this.populate(lay);
@@ -301,10 +266,17 @@ class Core {
       w.solids.push({ x, z, r: 0.9 });
       this.chest = { x, z, g, v, open: false };
     }
+    scatterRelics(this);
     this.stage = this.scenario();
   }
   // the ruler of the island is made beforehand, and so are the pieces it will break into: neither may hold up the fight
   summon() {
+    if (!this.s.boss) {
+      this.waits?.free();
+      this.waits = null;
+      this.extras = [];
+      return;
+    }
     const who = 'boss:' + this.bossWho();
     if (this.waits?.kind === who || !BOSSES[this.bossWho()].model) return;
     this.waits?.free();
@@ -313,13 +285,30 @@ class Core {
     // and what only this fight will bring out: warm(g) in bosses.js may return meshes with its other materials
     this.extras = BOSSES[this.bossWho()].warm?.(this) || [];
   }
-  // fetches whoever rules the island of v; when that fails, whoever is already here steps in (see bossWho)
+  // A victory must always belong to the named encounter.
   async invite(v = this.s) {
-    const who = v.first || !BOSSES[v.boss] ? 'aurelienne' : v.boss;
-    try {
-      await loadBoss(who);
-    } catch (e) {
-      if (!Object.values(BOSSES).some((b) => b.model)) throw e;
+    // Only the Usher is in the opening meadow. Direct boss rematches have
+    // no approach at all, so keep the other local paintings off both paths.
+    const locals = v.first
+      ? fetchLocal('usher').then(() => ['usher'], (error) => { console.warn(error); return []; })
+      : v.boss && v.length === 0 ? [] : fetchRealm(v.node);
+    const [kinds] = await Promise.all([
+      locals,
+      this.loadScenery(v),
+      v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
+    ]);
+    // Cut the painted breakables once, before the first hit.
+    if (kinds.includes('mason') && propHere('masonPanel')) propFragments(propGeo('masonPanel'));
+    const breakable = v.boss === 'banquet' ? 'cloche' : !v.first && sceneryRealm(venue(v)) === 'shelf' ? 'blueUrn' : null;
+    if (breakable && propHere(breakable)) propFragments(propGeo(breakable));
+    // An optional painting can arrive after its combat type. Prime its
+    // shader and matching shatter once, even on a non-boss mission.
+    this.residents ??= new Map();
+    for (const kind of kinds) if (!this.residents.has(kind)) {
+      const model = foeModel(kind);
+      model.update(0, 0, 0);
+      shatterGeo(kind);
+      this.residents.set(kind, model.root);
     }
   }
   omen(id) {
@@ -333,8 +322,8 @@ class Core {
           ? this.waits
           : kind === 'wisp' && !elite
             ? this.swarm.model()
-            : foeModel(who ? 'boss:' + who : kind),
-      t = this.s.tier,
+            : foeModel(who ? 'boss:' + who : bodyOf(kind, d)),
+      t = this.threat,
       hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1) * (elite ? 4.8 : 1),
       o = { x, z };
     if (m === this.waits) this.waits = null;
@@ -375,7 +364,7 @@ class Core {
       size: elite ? 1.32 : 1,
       kb: 0, // time since a blow of yours sent it flying
       pz: 0, // built up stagger
-      guard: elite ? 11 : { wisp: 0.1, choir: 1.7, votary: 3.4, candle: 3, weaver: 2.6, hart: 5, sentinel: 7, solarius: 9, seraph: 4, bellbearer: 10 }[kind] || 0,
+      guard: elite ? 11 : d.guard || { wisp: 0.1, choir: 1.7, votary: 3.4, candle: 3, weaver: 2.6, hart: 5, sentinel: 7, solarius: 9, seraph: 4, bellbearer: 10 }[kind] || 0,
       broke: 0, // an elite split open, waiting to be finished
       fear: 0,
       emp: 0,
@@ -388,24 +377,30 @@ class Core {
     this.foes.push(e);
     return e;
   }
-  // Compile every effect and creature up front, so the first fight does not stutter. The models are kept, unseen:
-  // a program is thrown away with the last material that uses it.
-  async warm() {
-    const f = this.fx,
-      g = new T.PlaneGeometry(),
-      k = (this.keepWarm = []);
-    g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3));
+  // Prepare the Gladiator and the shared enemies while the level-specific
+  // models download. Keep their materials alive so the driver keeps the programs.
+  async prepareModels(progress) {
+    const kinds = Object.keys(D.FOES).filter((q) => q !== 'boss' && !D.FOES[q].body);
+    const total = kinds.length + 2; // Gladiator, shared enemies, current encounter
+    this.keepWarm = [];
+    this.dressHero();
+    progress(1, total);
     let t = performance.now();
-    const kinds = Object.keys(D.FOES).filter((q) => q !== 'boss');
-    for (const kind of kinds) {
-      k.push(foeModel(kind).root);
+    for (const [i, kind] of kinds.entries()) {
+      this.keepWarm.push(foeModel(kind).root);
       shatterGeo(kind);
-      if (performance.now() - t < 40) continue;
+      progress(i + 2, total);
+      if (performance.now() - t < 12) continue;
       await breath();
       t = performance.now();
     }
-    await this.invite();
+  }
+  // The level and local cast are ready. Warm the encounter and combat effects.
+  async warm(loading) {
+    const f = this.fx, g = new T.PlaneGeometry(), k = this.keepWarm;
+    g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3));
     this.summon();
+    loading.actors(1, 1, 'Preparing combat effects');
     await breath();
     const plain = [
       f.beamMat(DANGER), // walls of light
@@ -426,18 +421,21 @@ class Core {
     k.push(...plain, ...many, sh.mesh);
     this.horde?.warm(true); // cuts the pieces of the horde
     this.horde?.warm(false);
-    await this.prime(true);
+    loading.effects(2, 4, 'Compiling light and shadow');
+    await breath();
+    await this.prime(true, loading);
+    loading.effects(4, 4);
   }
   // Draws the whole island and everyone on it once, very small, so that no program is compiled and no buffer sent
   // to the graphics chip in the middle of a fight. slowly: let the driver compile on its own threads first
-  async prime(slowly) {
+  async prime(slowly, loading) {
     const r = this.r,
       S = this.scene,
       set = new T.Group(),
       shown = [],
       small = (this.stamp ??= new T.WebGLRenderTarget(4, 4)),
       on = r.getRenderTarget();
-    const guests = [...(this.keepWarm || []), ...(this.extras || []), this.waits?.root].filter((o) => o && !o.parent);
+    const guests = [...(this.keepWarm || []), ...(this.residents?.values() || []), ...(this.extras || []), this.waits?.root].filter((o) => o && !o.parent);
     for (const o of guests) set.add(o);
     S.add(set);
     if (slowly) {
@@ -447,6 +445,10 @@ class Core {
       r.setRenderTarget(on);
       set.removeFromParent();
       await hurry(done, 9000);
+      if (loading) {
+        loading.effects(3, 4, 'Drawing the first frame');
+        await breath();
+      }
       S.add(set);
     }
     S.traverse((o) => {
@@ -527,6 +529,7 @@ class Core {
     p.z = z0;
     p.act = { id: 'arrive', t: 0, dur: 1.75, x0, z0, x1: 0, z1: 2.6 };
     this.look.set(0, 0, 2.6);
+    this.markSpan = 0;
     this.hero.lift = 2.1;
     p.inv = 2.2;
     this.film(
@@ -563,13 +566,14 @@ class Core {
     if (i < 0 || this.seen[i]) return;
     this.seen[i] = 1;
     const p = this.world.lay.P[i],
-      L = (p.boss && BOSSES[this.bossWho()].lines) || D.LINES[p.kind];
+      node = NODES[this.s.node],
+      L = (p.boss && (this.s.boss ? BOSSES[this.bossWho()].lines : [node.name, objectiveText(node)])) || D.LINES[p.kind];
     if (i) this.check = this.entry(i);
     if (this.s.first) this.ui.banner(...L);
     else if (i === 0)
       this.ui.banner(
         this.s.isle,
-        'Tier ' + (this.s.tier + 1) + (this.s.omens.length ? ' · ' + this.s.omens.map((o) => D.OMENS.find((q) => q.id === o).name).join(', ') : ''),
+        'Threat ' + (this.threat + 1) + (this.s.omens.length ? ' · ' + this.s.omens.map((o) => D.OMENS.find((q) => q.id === o).name).join(', ') : ''),
       );
     else if (p.kind === 'vault' || p.boss) this.ui.banner(...L);
   }
@@ -619,7 +623,7 @@ class Core {
     return !!this.boss || this.foes.some((e) => this.active(e));
   }
   // The foe you most likely mean: the stick speaks first, then distance. Null when you are clearly pointing elsewhere.
-  target(range = 9) {
+  target(range = 9, candidates = this.boss?.aimPoints ?? this.foes) {
     const p = this.p,
       i = this.in,
       stick = Math.hypot(i.mx, i.my) > 0.25,
@@ -627,7 +631,7 @@ class Core {
       w = stick ? 2.6 : 1.1;
     let b = null,
       bs = Infinity;
-    for (const e of this.foes) {
+    for (const e of candidates) {
       if (e.dead || e.born > 0) continue;
       const dx = e.x - p.x,
         dz = e.z - p.z,
@@ -647,11 +651,11 @@ class Core {
     }
     return b;
   }
-  aim() {
+  aim(candidates) {
     const p = this.p,
       i = this.in;
     if (!i.touch && i.ground) return Math.atan2(i.ground.x - p.x, i.ground.z - p.z);
-    const t = (p.tgt = this.target());
+    const t = (p.tgt = this.target(9, candidates));
     if (t) return Math.atan2(t.x - p.x, t.z - p.z);
     return Math.hypot(i.mx, i.my) > 0.2 ? Math.atan2(i.mx, i.my) : this.hero.face;
   }
@@ -685,26 +689,23 @@ class Core {
       }
   }
 
-  voyages() {
-    const t = this.s.tier + 1,
-      pals = ['noon', 'amber', 'dusk', 'lilac', 'dawn'],
-      om = [...D.OMENS].sort(() => Math.random() - 0.5);
-    return [0, 1, 2].map((i) => {
-      const seed = (1 + Math.random() * 1e9) | 0,
-        o = om.slice(i, i + (i === 0 ? 1 : i === 1 ? (t > 2 ? 2 : 1) : 2)).map((q) => q.id),
-        tier = t + (i === 2 ? 1 : 0);
-      return { seed, tier, omens: o, pal: pals[(this.s.clears + i - 1 + pals.length) % pals.length], name: layout(seed, false).name };
-    });
-  }
   // the whole crossing: a veil over the picture while the next island is made. No v: the island in the save
   async depart(v) {
-    if (this.leaving) return;
+    if (this.leaving || !playableVoyage(this.conquest, v ?? this.s)) return false;
     this.leaving = true;
     this.paused = true;
     try {
       await veil(true, v ? 'Under way' : 'Raising the islands');
       const next = v ? { ...v, first: false } : this.s;
-      await Promise.all([this.raiseWorld(next), this.invite(next)]);
+      // Keep the current island and save intact if the next encounter cannot load.
+      const ready = await Promise.allSettled([this.raiseWorld(next), this.invite(next)]);
+      const failure = ready.find((p) => p.status === 'rejected');
+      if (failure) {
+        console.error(failure.reason);
+        this.next?.dispose();
+        this.next = null;
+        return false;
+      }
       if (v) this.sail(v);
       else this.begin();
       this.paused = true;
@@ -713,17 +714,13 @@ class Core {
       await breath();
       await hurry(this.prime(true), 12000);
       this.view();
+      return true;
     } finally {
       this.paused = false;
       this.leaving = false;
       veil(false);
     }
   }
-  sail(v) {
-    Object.assign(this.s, { seed: v.seed, tier: v.tier, omens: v.omens, pal: v.pal, first: false });
-    this.begin();
-  }
-
   /* ---------- where next ---------- */
   guide() {
     const p = this.p,
@@ -731,6 +728,7 @@ class Core {
       L = w.lay;
     if (this.bossDead) return this.atShip ? null : { x: w.shipAt[0], z: w.shipAt[2] };
     if (this.fighting()) return null;
+    if (this.objective) return this.objectiveTarget();
     let here = w.platformAt(p.x, p.z);
     let goal = L.P.findIndex(
       (q, i) => i && q.kind !== 'vault' && !q.boss && !this.cleared[i] && (this.pending(i) || this.foes.some((e) => e.plat === i)),
@@ -812,7 +810,7 @@ class Core {
   }
 
   /* ---------- frame ---------- */
-  step(dt) {
+  step(dt, elapsed = dt) {
     if (!this.paused) this.post.tick(dt);
     if (this.mode === 'title') {
       this.time += dt;
@@ -823,6 +821,7 @@ class Core {
     }
     if (this.paused) return;
     const real = dt;
+    if (this.run && !this.bossDead && !this.cine) this.run.seconds += elapsed;
     if (this.freeze > 0) {
       this.freeze -= dt;
       dt *= 0.04;
@@ -897,8 +896,11 @@ class Core {
     }
     const port = clamp(1.2 - this.cam.aspect, 0, 0.7),
       k = 1 - Math.exp(-7 * real),
-      b = this.boss, // keep both of them in the frame, her below the bar with her name
-      lz = port * 2.6 + (b ? clamp((b.z - p.z) * 0.42, -4, 3.5) - (1.4 + port * 2 + (b.m.tall || 0)) * clamp(0.6 - (b.z - p.z) / 8, 0, 1) : 0);
+      b = this.boss,
+      // A moving objective can take priority over an untargetable body.
+      // Allow enough room to read the next landing on a narrow screen.
+      mark = actorFocus(b || this.outro, p),
+      lz = mark ? port * 3.5 : port * 2.6 + (b ? clamp((b.z - p.z) * 0.42, -4, 3.5) - (1.4 + port * 2 + (b.m.tall || 0)) * clamp(0.6 - (b.z - p.z) / 8, 0, 1) : 0);
     // look a little ahead of your feet, and a little towards the crowd
     let cx = 0,
       cz = 0,
@@ -913,15 +915,21 @@ class Core {
       cz += dz;
       n++;
     }
-    if (b) {
+    if (mark) {
+      cx = (mark.x - p.x) * 0.53;
+      cz = (mark.z - p.z) * 0.46;
+    } else if (b) {
       cx = clamp((b.x - p.x) * 0.3, -2.2, 2.2);
       cz = 0;
     } else if (n) {
       cx = clamp((cx / n) * 0.22, -1.5, 1.5);
       cz = clamp((cz / n) * 0.22, -1.8, 1.8);
     }
-    this.leadX = damp(this.leadX || 0, p.mx * 0.2 + cx, 2.2, real);
-    this.leadZ = damp(this.leadZ || 0, p.mz * 0.2 + cz, 2.2, real);
+    const follow = mark ? 9 : 2.2;
+    this.leadX = damp(this.leadX || 0, p.mx * 0.2 + cx, follow, real);
+    this.leadZ = damp(this.leadZ || 0, p.mz * 0.2 + cz, follow, real);
+    // Fit the player and the whole gold disc, allowing for floor perspective.
+    this.markSpan = damp(this.markSpan || 0, mark ? Math.abs(mark.x - p.x) + 6 : 0, mark ? 9 : 3.2, real);
     this.crowd = damp(this.crowd || 0, b ? clamp((Math.hypot((b.x - p.x) * (0.6 + port), b.z - p.z) - 7) * 0.03 * Math.max(port, 0.5), 0, 0.2) + (b.m.tall || 0) * port * 0.06 : clamp((n - 4) * 0.011, 0, 0.17) + clamp((n - 24) * 0.003, 0, 0.17), 0.9, real);
     this.close = damp(this.close || 0, this.closeT > 0 ? 0.24 : 0, this.closeT > 0 ? 11 : 3.2, real);
     this.closeT = (this.closeT || 0) - real;
@@ -952,7 +960,7 @@ class Core {
         V = this.hang,
         // from further off everyone is smaller: a phone on its side cannot afford that, and a duel does not need it
         near = V ? Math.max(this.in.touch ? clamp((620 - innerHeight) / 260, 0, 1) * 0.24 : 0, this.boss ? 0.22 : 0) : 0,
-        D0 = (V ? V.dist * (1 - near) + port * 3.5 : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : 1),
+        D0 = (V ? V.dist * (1 - near) + port * 3.5 : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : this.outro ? 1.14 : 1),
         pitch = V ? V.pitch : 0.9;
       c.fov = (V ? V.fov : 42) + port * 9;
       this.camD = lerp(this.camD || D0, D0, 0.05);
@@ -962,7 +970,9 @@ class Core {
         sx = (Math.sin(T1 * 1.1) + Math.sin(T1 * 2.3 + 1)) * 0.5 * q + (this.kickX || 0),
         sy = (Math.sin(T1 * 1.4 + 2) + Math.sin(T1 * 2.7)) * 0.5 * q,
         sz = this.kickZ || 0,
-        D = this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1)) * (1 - (this.close || 0));
+        minD = this.markSpan > 0.1 ? this.markSpan / (2 * asp * Math.tan(c.fov * Math.PI / 360)) : 0,
+        distance = Math.max(minD, this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1)) * (1 - (this.close || 0))),
+        D = this.settle === 0 ? distance : entranceDistance(this.boss, distance, this.look.z, pitch, c.fov, innerHeight);
       c.position.set(this.look.x + sx, Math.sin(pitch) * D + sy, this.look.z + Math.cos(pitch) * D + sz);
       c.lookAt(this.look.x + sx * 0.75, 0.8, this.look.z + sz * 0.75);
       c.rotateZ(Math.sin(T1 * 0.9) * q * 0.035);
@@ -981,6 +991,18 @@ class Core {
         c.lookAt(this._t);
         c.fov = lerp(c.fov, c.aspect < 1 ? 64 : 47, w);
         c.updateProjectionMatrix();
+      } else if (this.practice?.wide) {
+        // Keep a fixed view of the whole encounter for checking formations
+        // and attack shapes. Approach islands still follow the player.
+        const B = (this.boss || this.outro || this.objective)?.B;
+        if (B) {
+          c.fov = 54 + port * 16;
+          const half = Math.max(B.r * 1.65, (B.r + 6.6) / asp);
+          const d = half / Math.tan(c.fov * Math.PI / 360);
+          c.position.set(B.x, 2.7 + Math.sin(0.96) * d, B.z - 1 + Math.cos(0.96) * d);
+          c.lookAt(B.x, 2.7, B.z - 1);
+          c.updateProjectionMatrix();
+        }
       }
       this.sun.position.set(this.look.x + this.sunAt[0], this.sunAt[1], this.look.z - (V ? 5 : 2) + this.sunAt[2]);
       this.sun.target.position.set(this.look.x, 0, this.look.z - (V ? 5 : 2));
@@ -1151,7 +1173,7 @@ class Core {
     this.pace = null;
     this.resize();
   }
-  studio(w, h, place) {
+  studio(w, h, place, height) {
     // draws a small set and hands back a cut-out of it, smoothed over four passes
     const r = this.r,
       S = (this.set ??= (() => {
@@ -1170,7 +1192,10 @@ class Core {
       dpr = Math.min(2, (innerWidth * this.pr) / w, (innerHeight * this.pr) / h),
       W = Math.round(w * dpr),
       H = Math.round(h * dpr),
-      cam = new T.PerspectiveCamera(30, w / h, 0.1, 100);
+      half = height * w / h / 2,
+      cam = height
+        ? new T.OrthographicCamera(-half, half, height / 2, -height / 2, 0.1, 100)
+        : new T.PerspectiveCamera(30, w / h, 0.1, 100);
     const back = place(S, cam),
       u = this.hero.mat.userData.u,
       was = u.uFlash.value;
@@ -1187,12 +1212,7 @@ class Core {
       c.height = H;
       const x = c.getContext('2d', { willReadFrequently: true });
       S.background = new T.Color(ground);
-      [
-        [-0.25, -0.1],
-        [0.1, -0.25],
-        [0.25, 0.1],
-        [-0.1, 0.25],
-      ].forEach(([dx, dy], i) => {
+      FOUR.forEach(([dx, dy], i) => {
         cam.setViewOffset(W, H, dx * 1.6, dy * 1.6, W, H);
         r.render(S, cam);
         x.globalAlpha = 1 / (i + 1);
@@ -1212,51 +1232,91 @@ class Core {
       a[i + 3] = k;
     }
     x.putImageData(im, 0, 0);
+    x.globalAlpha = 1; // finish supersampling before the loaded gear repaints this canvas
     back();
     u.uFlash.value = was;
     return c;
   }
-  heroShot(w, h) {
-    const q = this.hero,
-      k = q.cape.m;
-    return this.studio(w, h, (S, cam) => {
-      const o = { p: q.root.position.clone(), f: q.face, s: q.spin, l: q.lift, t: q.tumble, pose: { ...q.pose }, clip: q.clip };
-      q.stop();
-      q.root.position.set(0, 0, 0);
-      q.face = 0.42;
-      q.spin = q.lift = q.tumble = 0;
-      for (let i = 0; i < 50; i++) q.update(0.03, 1.2 + i * 0.01, 0);
-      S.add(q.root, k);
-      q.sil.visible = false;
-      cam.position.set(0, 1.55, 6.4);
-      cam.lookAt(-0.12, 1.32, 0);
-      if (w > h) {
-        // a wide frame shows him from the hips up
-        cam.fov = 26;
-        cam.position.set(0, 1.85, 4.7);
-        cam.lookAt(-0.22, 1.64, 0);
+  // The gladiator himself, at every pixel the screen has: js/darkroom.js takes its time over him
+  portrait(w, h, place, height) {
+    const S = (this.den ??= room(this.r)),
+      page = document.querySelector('#pbody'),
+      // the panel is enlarged on a big screen, and the picture with it
+      zoom = page?.offsetWidth ? clamp(page.getBoundingClientRect().width / page.offsetWidth, 1, 2) : 1,
+      most = Math.sqrt((this.in.touch ? 1.1e6 : 3.2e6) / (w * h)),
+      dpr = Math.min(zoom * (window.devicePixelRatio || 1), 3, most),
+      half = height * w / h / 2,
+      cam = height
+        ? new T.OrthographicCamera(-half, half, height / 2, -height / 2, 0.1, 100)
+        : new T.PerspectiveCamera(30, w / h, 0.1, 100),
+      back = place(S, cam);
+    // Aim for 200 ms per portrait. The first also compiles the shaders,
+    // so keep the initial sample count until the second picture finishes.
+    const first = this.portraitSamples == null,
+      n = this.portraitSamples ?? (this.in.touch ? 24 : [32, 64, 96][this.quality]),
+      t = performance.now();
+    try {
+      const canvas = expose(this.r, S, cam, Math.round(w * dpr), Math.round(h * dpr), n);
+      this.portraitSamples = first ? n : Math.round(clamp((n * 200) / (performance.now() - t), 16, this.in.touch ? 48 : 96));
+      return canvas;
+    } finally {
+      back();
+    }
+  }
+  // Keep a separate mannequin so inspecting a drop can't change a live
+  // attack, cloth simulation or cooldown. Only one is needed for every kit.
+  heroShot(w, h, gear = this.s.gear, view = null) {
+    const blade = view === 'blade', look = D.heroLook(gear), sword = D.swordLook(gear.sword);
+    const ready = pendingOutfit(look, sword);
+    const canvas = this.portrait(w, h, (S, cam) => {
+      const q = (this.mannequin ??= new Mannequin(S));
+      S.remove(q.root, q.cape.m);
+      q.wear(look);
+      q.setSword(sword, gear.sword.rarity);
+      if (blade) {
+        const sword = q.sword.clone();
+        sword.position.set(0, 0, 0);
+        sword.rotation.set(0, 0, 0);
+        S.add(sword);
+        S.userData.floor.visible = false;
+        cam.position.set(0, 0.83, 6);
+        cam.lookAt(0, 0.83, 0);
+        cam.updateProjectionMatrix();
+        return () => {
+          S.remove(sword);
+          S.userData.floor.visible = true;
+        };
       }
-      cam.updateProjectionMatrix();
-      return () => {
-        q.sil.visible = true;
-        this.scene.add(q.root, k);
-        q.root.position.copy(o.p);
-        q.face = o.f;
-        q.spin = o.s;
-        q.lift = o.l;
-        q.tumble = o.t;
-        Object.assign(q.pose, o.pose);
-        q.clip = o.clip;
-      };
-    });
+      S.add(q.root, q.cape.m);
+      q.settle(view);
+      frame(cam, q, w, h, view ?? 'gear');
+      return () => S.remove(q.root, q.cape.m);
+    }, blade ? 3.75 : 0);
+    if (ready) {
+      const kit = { ...gear };
+      ready.then(() => {
+        // A different Try On selection may have replaced this canvas already.
+        if (!canvas.isConnected && this.ui?.shot !== canvas) return;
+        const final = this.heroShot(w, h, kit, view), ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(final, 0, 0, canvas.width, canvas.height);
+      }, console.warn);
+    }
+    return canvas;
   }
   swordShot(it) {
     const look = D.swordLook(it),
       key = look + '_' + it.rarity,
       C = (this.thumbs ??= {});
-    return (C[key] ??= this.studio(128, 128, (S, cam) => {
+    if (C[key]) return C[key];
+    const painting = PAINTED[look], pending = painting && !gear(painting);
+    if (pending) fetchGear(painting).catch(console.warn);
+    const url = this.studio(128, 128, (S, cam) => {
       const g = swordGeo(look, it.rarity),
+        art = this.hero.bladeMat.userData.u.uArt,
+        held = art.value,
         o = new T.Group();
+      if (g.art) art.value = g.art;
       o.add(new T.Mesh(g.s, this.hero.bladeMat), new T.Mesh(g.g, glowMat(1.2)));
       o.rotation.set(0, 0.25, -0.78);
       // broader than life, and in a stronger light, or a slender blade is only a line at this size
@@ -1269,10 +1329,13 @@ class Core {
       cam.lookAt(0, 0, 0);
       return () => {
         o.removeFromParent();
+        art.value = held;
         S.children.forEach((l) => l.isLight && (l.intensity /= 3));
         S.environmentIntensity /= 2;
       };
-    }).toDataURL());
+    }).toDataURL();
+    // Never cache the plain fallback while the painted sword loads.
+    return pending ? url : (C[key] = url);
   }
   resize() {
     const w = innerWidth,
@@ -1287,4 +1350,7 @@ class Core {
   }
 }
 
-export class Game extends Powers(Campaign(Tide(Encounters(BossFight(Ai(Loot(Combat(Core)))))))) {}
+// where in each pixel a thumbnail is sampled
+const FOUR = [[-0.25, -0.1], [0.1, -0.25], [0.25, 0.1], [-0.1, 0.25]];
+
+export class Game extends Powers(Campaign(Missions(Tide(Encounters(BossFight(Ai(Loot(Combat(Core))))))))) {}

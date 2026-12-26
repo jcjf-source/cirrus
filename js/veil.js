@@ -4,16 +4,17 @@ let el = null;
 const make = () => {
   const css = document.createElement('style');
   css.textContent = `
-#veil{position:fixed;inset:0;z-index:80;display:grid;place-content:center;justify-items:center;gap:18px;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;color:#4a2ba8;
- background:linear-gradient(#cfdcff,#f3e2f6 52%,#fff1e4);transition:opacity .28s ease,visibility 0s .28s;font:700 21px/1.3 'Gowun Batang',serif;text-align:center}
+#veil{position:fixed;inset:0;z-index:80;display:grid;place-content:center;justify-items:center;gap:14px;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;color:#f0e4c8;
+ background:radial-gradient(ellipse at 50% 56%,#0d0c1266 0%,#0d0c12cc 72%,#09080de8 100%),url('art/veil-voyage.webp') center/cover no-repeat,#0d0c12;
+ transition:opacity .28s ease,visibility 0s .28s;font:700 22px/1.3 'Gowun Batang',serif;letter-spacing:.04em;text-align:center;text-shadow:0 2px 14px #06050ae8,0 0 2px #000}
 #veil.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease}
-#veil i{position:absolute;left:-30%;width:160%;height:34%;border-radius:50%;background:radial-gradient(closest-side,#fff,#fff0);opacity:.75;animation:veil 9s ease-in-out infinite alternate}
-#veil i:nth-of-type(1){top:8%}#veil i:nth-of-type(2){top:62%;animation-duration:13s;animation-direction:alternate-reverse}
-#veil b{position:relative;width:34px;height:34px;border-radius:50%;box-shadow:inset 9px -4px 0 #6a45e0;animation:moon 5s linear infinite}
+#veil i{position:absolute;left:-30%;width:160%;height:38%;border-radius:50%;background:radial-gradient(closest-side,#e6cc8c1f,#1b172644 55%,#0000);opacity:.7;animation:veil 11s ease-in-out infinite alternate}
+#veil i:nth-of-type(1){top:10%}#veil i:nth-of-type(2){top:58%;animation-duration:15s;animation-direction:alternate-reverse}
+#veil b{position:relative;width:68px;height:68px;background:url('art/ui/veil-crest.webp') center/contain no-repeat;filter:drop-shadow(0 3px 12px #000c);animation:moon 14s linear infinite}
 #veil p{position:relative;margin:0;padding:0 28px;max-width:22em}
-#veil button{position:relative;font:inherit;font-size:17px;color:#fff;background:#4a2ba8;border:0;border-radius:24px;padding:12px 26px}
-@keyframes veil{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
-@keyframes moon{to{transform:rotate(-1turn)}}
+#veil button{position:relative;font:inherit;font-size:17px;color:#f3e6cb;background:#1a1722e0;border:1.5px solid #c9a96e;border-radius:4px;padding:10px 26px;box-shadow:0 4px 16px #000b;cursor:pointer}
+@keyframes veil{from{transform:translateX(-10%)}to{transform:translateX(10%)}}
+@keyframes moon{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){#veil i,#veil b{animation:none}}`;
   el = document.createElement('div');
   el.id = 'veil';

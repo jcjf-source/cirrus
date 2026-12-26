@@ -2,10 +2,11 @@
 // the islands play it in gutgeori (slow, swaying), a fight doubles the time into jajinmori on the same beat,
 // the Kindly Light answers with a lullaby in the limping ten of eotmori, and once she breaks, both tunes meet.
 // The other bosses have pieces of their own in bossmusic.js; players.js is how every line and chord is played.
-import { ac, G, note, drum, duck } from './synth.js';
+import { ac, G, note, drum, sample, hushStings, duck } from './synth.js';
 import { tune, find, sing, chord, bass, at, r, jig } from './players.js';
 import { PIECES } from './bossmusic.js';
 import { trackKey } from './tracks.js';
+import { ENDINGS, endingRotation } from './endings.js';
 
 /* ---------- the tunes: note:length in eighths, | between bars, - is silence ---------- */
 const T = {
@@ -124,6 +125,7 @@ const S = {
   heat: 0,
   calm: 0,
   rest: 0,
+  victoryUntil: 0,
   amb: null,
   puff: 0,
   bird: 4,
@@ -138,13 +140,17 @@ const HERS = 'aurelienne',
   // the piece being played, if it is one of those in bossmusic.js
   piece = () => PIECES[S.song.split(':')[0]],
   second = () => (S.song.endsWith(':2') ? 1 : 0);
-export const key = () => (S.song === 'taped' ? (trackKey() ?? 0) : S.song === 'rush' ? 2 : S.song === 'boss' ? 0 : piece() ? piece().home[second()] : S.pal.key);
+export const key = () => {
+  if (ac && ac.currentTime < S.victoryUntil) return 2; // chimes over the organ in E minor
+  return S.song === 'taped' ? (trackKey() ?? 0) : S.song === 'rush' ? 2 : S.song === 'boss' ? 0 : piece() ? piece().home[second()] : S.pal.key;
+};
 export const isBoss = () => S.mood === 2;
 export const who = () => S.boss;
 // 0 islands, 1 a fight, 2 a boss, 3 the title.
 // o.pal: the sky. o.boss: whose theme. o.phase: 2 for its second form.
 // o.tide, 0 to 1: how high a wave of enemies stands. It stays as set until changed, or until the fight is over; let it fall to 0 and it breaks. Below 0: gone, without the flourish
 export function setMood(m, o) {
+  if (S.victoryUntil && (o?.pal || m === 2 || m === 3)) endVictory();
   if (o?.pal) {
     S.pal = PALS[o.pal] || PALS.dawn;
     S.stale = true;
@@ -540,6 +546,7 @@ export const resume = (t) => {
   if (S.next < t) S.next = t + 0.06;
 };
 export function seek(m, heat = 0, bar = 0, o = {}) {
+  if (S.victoryUntil) endVictory();
   for (const b of BEATS) b.t = -9;
   Object.assign(S, {
     mood: Math.min(m, 2),
@@ -564,9 +571,10 @@ export function seek(m, heat = 0, bar = 0, o = {}) {
   G.fight.fade(S.heat, 0, 0.001);
 }
 
-/* ---------- short pieces, all cut from the theme ---------- */
+/* ---------- short pieces ---------- */
 const now = () => ac.currentTime + 0.02;
 export function levelUp() {
+  if (ac.currentTime < S.victoryUntil) return;
   const t = now(),
     k = key() + (isBoss() || S.song === 'taped' ? 3 : 0), // over a minor piece, its brighter relative
     g = G.sting;
@@ -602,44 +610,23 @@ export function farewell() {
   chord(C.Dm, t + 0.2, 1.8, 0.12, k, { g });
   chord([0, 53, 57, 62, 65], t + 2.1, 2, 0.13, k, { g, inst: 'choir' });
 }
+// A new voyage can begin while the last chord is still ringing.
+function endVictory() {
+  if (ac.currentTime < S.victoryUntil + 2.5) hushStings();
+  S.victoryUntil = 0;
+}
+const nextEnding = endingRotation();
 export function victory() {
-  const t = now() + 0.35,
-    k = S.pal.key,
-    g = G.sting,
-    b = 0.42;
-  S.rest = t + 9 * b * 1.6 + 3;
-  for (let i = 0; i < 6; i++) drum('taikoHi', t - 0.36 + i * 0.06, 0.2 + i * 0.07, { g });
-  // the first phrase, whole and in the light of day
-  let pv = null;
-  for (const [m, s, d] of [
-    [69, 0, 1],
-    [74, 1, 1.33],
-    [76, 2.33, 0.67],
-    [78, 3, 1.6],
-    [81, 5, 0.67],
-    [83, 5.67, 0.33],
-    [81, 6, 1],
-    [86, 7, 4],
-  ]) {
-    const e = { m, l: 1, p: 1 };
-    sing('fiddle', e, t + s * b, d * b, 0.34, k, g, pv);
-    sing('flute', e, t + s * b, d * b, 0.22, k + (m > 80 ? 0 : 12), g, pv);
-    note('bell', m + k, t + s * b, 1.6, 0.14, { g, far: true });
-    pv = e;
-  }
-  [
-    ['D', 0, 3],
-    ['G', 3, 2],
-    ['As', 5, 2],
-    ['D', 7, 4.5],
-  ].forEach(([c, s, d]) => {
-    chord(C[c], t + s * b, d * b, 0.19, k, { g, a: 0.05 });
-    chord(C[c], t + s * b, d * b, 0.15, k, { g, inst: 'choir', a: 0.1, top: 3 });
-    bass(C[c], t + s * b, d * b, 0.22, k, g);
-    drum('taiko', t + s * b, 0.75, { g, far: true });
-    drum('brass', t + s * b, 0.14, { g, far: true });
+  const t = now() + 0.24, g = G.sting;
+  const name = nextEnding(), { rest, chords } = ENDINGS[name];
+  hushStings();
+  S.victoryUntil = t + rest;
+  if (sample(name, t, 0.65, { g })) return;
+
+  // A failed or late download uses the chosen ending's own pipe part.
+  chords.forEach(([start, hold, notes], chord) => {
+    notes.forEach((m, i) => note('pipe', m, t + start, hold, i < 2 ? 0.31 : 0.22, {
+      g, far: true, a: 0.085, rel: chord === chords.length - 1 ? 0.68 : 0.31, pan: (i % 3 - 1) * 0.36,
+    }));
   });
-  [57, 62, 64, 66, 69, 71, 74, 76, 78, 81, 86].forEach((m, i) =>
-    note('silk', m + k, t + 7 * b + i * 0.05, 2, 0.3, { g, rel: 0.3, pan: i * 0.12 - 0.6 }),
-  );
 }

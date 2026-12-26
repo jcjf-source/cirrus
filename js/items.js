@@ -1,6 +1,8 @@
 // Everything you can wear: bases, affixes, mythics, sets, how they are rolled and what they add up to.
-import { rand, pick } from './gfx.js';
+import { rand, pick } from './random.js';
+import { REGALIA } from './regalia.js';
 import { TALENTS } from './stars.js';
+import { TROPHIES, TROPHY_MODS, trophyStats } from './trophies.js';
 
 export const RARITY = [
   { name: 'Common', color: '#d8d0c0' },
@@ -11,16 +13,18 @@ export const RARITY = [
 export const SET_COLOR = '#d08aa8';
 export const colorOf = (it) => (it.set ? SET_COLOR : RARITY[it.rarity].color);
 export const SLOTS = { sword: 'Greatsword', helm: 'Helm', chest: 'Chest', gloves: 'Gloves', boots: 'Boots', amulet: 'Amulet', ring: 'Ring' };
+export const BAG_SIZE = 30;
+export const itemLevel = (tier, lvl) => Math.max(1, Math.round(1 + tier * 2.4 + Math.min(3, (lvl - 1) * 0.35)));
 
 // min = item level from which a base can drop, imp = what the base always grants, dm = sword damage factor, look = which blade is drawn
-const BASES = {
+export const BASES = {
   sword: [
     { name: 'Arena Slab', imp: { inc: 0.05 } },
     { name: 'Crescent Reaver', imp: { aspd: 0.05 } },
     { name: 'Thorned Flamberge', imp: { bleedc: 0.08 } },
-    { name: 'Bellringer', min: 4, look: 0, imp: { bossd: 0.14 } },
-    { name: 'Headsman’s Argument', min: 7, look: 1, dm: 1.24, imp: { critd: 0.25, aspd: -0.1 } },
-    { name: 'Moonhook', min: 10, look: 1, imp: { area: 0.08, gain: 0.1 } },
+    { name: 'Bellringer', min: 4, model: 3, look: 0, icon: 'bellringer', imp: { bossd: 0.14 } },
+    { name: 'Headsman’s Argument', min: 7, model: 4, look: 1, icon: 'headsman', dm: 1.24, imp: { critd: 0.25, aspd: -0.1 } },
+    { name: 'Moonhook', min: 10, model: 5, look: 1, icon: 'moonhook', imp: { area: 0.08, gain: 0.1 } },
   ],
   helm: [
     { name: 'Horned Circlet', look: 0, imp: { thorns: 0.25 } },
@@ -74,12 +78,12 @@ export const STAT = {
   crit: ['critical chance', 1],
   critd: ['critical damage', 1],
   life: ['life', 0],
-  lifep: ['more life', 1],
+  lifep: ['maximum life', 1],
   armour: ['armour', 0],
   loh: ['life on hit', 0],
   regen: ['life every second', 0],
   ms: ['movement speed', 1],
-  cdr: ['faster cooldowns', 1],
+  cdr: ['cooldown reduction', 1],
   area: ['area of effect', 1],
   gain: ['Umbra from attacks', 1],
   umr: ['Umbra a second', 0],
@@ -365,6 +369,12 @@ export const SETS = [
 ];
 export const setOf = (it) => SETS.find((s) => s.id === it?.set);
 
+// Use this hero's inventory, including rewards still waiting in the ship's hold.
+export function missingSetPieces(hero, set) {
+  const owned = [...Object.values(hero.gear), ...hero.bag, ...hero.parcel];
+  return set.pieces.filter((piece) => !owned.some((it) => it?.set === set.id && it.slot === piece.slot));
+}
+
 const PRE = ['Grim', 'Moonless', 'Raven', 'Hollow', 'Sable', 'Oathless', 'Gloaming', 'Widow’s', 'Starless', 'Velvet', 'Unforgiven', 'Tallow', 'Last'];
 const SUF = ['Verdict', 'Lament', 'Hunger', 'Vigil', 'Promise', 'Ruin', 'Echo', 'Defiance', 'Mercy', 'Refrain', 'Errand', 'Alibi', 'Farewell'];
 let uid = Date.now() % 1e9;
@@ -396,21 +406,8 @@ export function makeItem(il, rarity, slot, mythic, piece) {
   }
   slot = slot || pick(['sword', 'sword', ...Object.keys(SLOTS)]);
   const base = (mythic || piece)?.base ?? pick(BASES[slot].map((b, i) => i).filter((i) => (BASES[slot][i].min || 1) <= il)),
-    b = BASES[slot][base],
-    g = grow(il),
-    q = 1 + rarity * 0.06;
-  const it = { id: ++uid, slot, base, rarity, il, st: {}, imp: {}, temper: 0, name: b.name };
-  for (const k in b.imp) it.imp[k] = scaled(k, b.imp[k], il);
-  if (slot === 'sword') {
-    const f = 9 * g * q * (b.dm || 1);
-    it.dmg = [Math.round(f * rand(0.92, 1.08)), Math.round((f * 14 * rand(0.95, 1.12)) / 9)];
-  } else if (ARM[slot]) it.arm = Math.round(ARM[slot] * g * q * rand(0.9, 1.15));
-  const n = [0, rand() < 0.5 ? 1 : 2, piece ? 3 : rand() < 0.55 ? 3 : 4, 4][rarity],
-    pool = affixPool(slot);
-  for (let i = 0; i < n && pool.length; i++) {
-    const k = pool.splice(Math.floor(rand(pool.length)), 1)[0];
-    it.st[k] = rollAffix(k, il);
-  }
+    n = [0, rand() < 0.5 ? 1 : 2, piece ? 3 : rand() < 0.55 ? 3 : 4, 4][rarity],
+    it = rollBase(il, rarity, slot, base, n);
   if (rarity === 1) it.name = pick(PRE.filter((p) => !it.name.includes(p))) + ' ' + it.name;
   if (rarity === 2) it.name = piece ? piece.name : pick(PRE) + ' ' + pick(SUF);
   if (mythic) {
@@ -420,6 +417,39 @@ export function makeItem(il, rarity, slot, mythic, piece) {
   if (piece) it.set = SETS.find((s) => s.pieces.includes(piece)).id;
   return it;
 }
+
+// Trade the fourth possible affix for an inseparable benefit and drawback.
+// Keep the base roll, three normal forgeable lines and the rare imprint slot.
+export function makeTrophy(il, boss) {
+  const { slot, base, omen } = TROPHIES[boss], mod = TROPHY_MODS[omen],
+    it = rollBase(il, 2, slot, base, 3);
+  it.trophy = { boss, roll: mod.min + Math.floor(rand(mod.max - mod.min + 1)) };
+  it.name = mod.prefix + ' ' + it.name;
+  return it;
+}
+
+export function baseStats(slot, base, il) {
+  const imp = {};
+  for (const [k, v] of Object.entries(BASES[slot][base].imp)) imp[k] = scaled(k, v, il);
+  return imp;
+}
+
+function rollBase(il, rarity, slot, base, n) {
+  const b = BASES[slot][base],
+    g = grow(il),
+    q = 1 + rarity * 0.06;
+  const it = { id: ++uid, slot, base, rarity, il, st: {}, imp: baseStats(slot, base, il), temper: 0, name: b.name };
+  if (slot === 'sword') {
+    const f = 9 * g * q * (b.dm || 1);
+    it.dmg = [Math.round(f * rand(0.92, 1.08)), Math.round((f * 14 * rand(0.95, 1.12)) / 9)];
+  } else if (ARM[slot]) it.arm = Math.round(ARM[slot] * g * q * rand(0.9, 1.15));
+  const pool = affixPool(slot);
+  for (let i = 0; i < n && pool.length; i++) {
+    const k = pool.splice(Math.floor(rand(pool.length)), 1)[0];
+    it.st[k] = rollAffix(k, il);
+  }
+  return it;
+}
 const ARM = { helm: 8, chest: 14, gloves: 6, boots: 7 };
 export const rollRarity = (luck) => {
   const r = Math.random();
@@ -427,17 +457,26 @@ export const rollRarity = (luck) => {
   return r < 0.009 * Math.sqrt(luck) ? 3 : r < 0.11 * luck ? 2 : r < 0.42 * luck ? 1 : 0;
 };
 export const starter = () => ({ id: ++uid, slot: 'sword', base: 0, rarity: 0, il: 1, st: {}, temper: 0, name: 'Condemned Man’s Slab', dmg: [9, 13] });
-export const swordLook = (it) => BASES.sword[it.base]?.look ?? it.base;
+// A painted mesh is a visual override. Old rolls and trophies keep the
+// same base, level, stats and fallback icon, including the starter slab.
+export const swordLook = (it) => it.set === 'condemned' ? 6 : BASES.sword[it.base]?.model ?? BASES.sword[it.base]?.look ?? it.base;
+export const swordStyle = (it) => it.set === 'condemned' ? SETS.find((s) => s.id === it.set).pieces.find((p) => p.slot === 'sword').name : BASES.sword[swordLook(it)].name;
 // How the rest of it looks on him: 0 what the pit hands out, 1 the plate of a champion, 2 the black and gold of a sovereign.
-// A plain piece looks like what it is; a rare one is always worthy of a champion, unless it is the Condemned's, who are proud of their rags.
-const armourLook = (it) => {
+// Plain pieces keep their native shape. Set pieces pick one explicitly.
+export const armourLook = (it) => {
   if (!it) return 0;
   if (it.rarity === 3) return 2;
+  if (it.set) return REGALIA[it.set].pieces[it.slot];
   const b = BASES[it.slot][it.base] || {};
-  if (it.rarity === 2 && it.set !== 'condemned') return b.best ?? 1;
+  if (it.rarity === 2) return b.best ?? 1;
   return b.look ?? 1;
 };
-export const heroLook = (gear) => Object.fromEntries(['helm', 'chest', 'gloves', 'boots'].map((k) => [k, armourLook(gear[k])]));
+export function heroLook(gear) {
+  const look = Object.fromEntries(['helm', 'chest', 'gloves', 'boots'].map((k) => [k, armourLook(gear[k])]));
+  const set = SETS.find((s) => s.pieces.every((p) => gear[p.slot]?.set === s.id));
+  if (set) look.set = set.id;
+  return look;
+}
 export const baseName = (it) => BASES[it.slot][it.base].name;
 
 /* ---------- the forge ---------- */
@@ -476,13 +515,19 @@ export const imprintCost = (it) => 120 + it.il * 22;
 
 /* ---------- reading an item ---------- */
 const say = (k, v) => `${v < 0 ? '−' : '+'}${STAT[k][1] ? Math.round(Math.abs(v) * 100) + '%' : Math.abs(v)} ${STAT[k][0]}`;
-// one line per fact, in the order to show them. kind: base, imp, affix, power, set
+// one line per fact, in the order to show them. kind: base, imp, trophy, affix, power, set
 export function itemLines(it, worn = 0) {
   const m = temperMul(it),
     L = [];
   if (it.dmg) L.push({ kind: 'base', text: `${Math.round(it.dmg[0] * m)} to ${Math.round(it.dmg[1] * m)} sword damage` });
   if (it.arm) L.push({ kind: 'base', text: `${Math.round(it.arm * m)} armour` });
   for (const k in it.imp || {}) L.push({ kind: 'imp', k, v: it.imp[k], text: say(k, it.imp[k]) });
+  if (it.trophy) {
+    const mod = TROPHY_MODS[TROPHIES[it.trophy.boss].omen];
+    for (const [k, v] of Object.entries(trophyStats(it))) {
+      L.push({ kind: 'trophy', k, v, text: say(k, v), range: v > 0 ? [mod.min, mod.max] : null });
+    }
+  }
   for (const k in it.st) {
     const [lo, hi] = AFF[k] ? affixRange(k, it.il) : [it.st[k], it.st[k]];
     L.push({ kind: 'affix', k, v: it.st[k], lo, hi, q: hi > lo ? Math.max(0, Math.min(1, (it.st[k] - lo) / (hi - lo))) : 1, text: say(k, it.st[k]) });
@@ -505,6 +550,7 @@ export function statsOf(gear, talents, lvl) {
     if (!it) continue;
     add(it.st);
     if (it.imp) add(it.imp);
+    if (it.trophy) add(trophyStats(it));
     const m = temperMul(it);
     if (it.dmg) d = it.dmg.map((v) => v * m);
     if (it.arm) s.armour += Math.round(it.arm * m);

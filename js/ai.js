@@ -3,6 +3,10 @@ import { T, TAU, clamp, lerp, damp, angDiff, rand, tor } from './gfx.js';
 import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+import { orchardAI, poseOrchard } from './orchard_ai.js';
+import { shelfAI } from './shelf_ai.js';
+import { guardCount } from './shelf.js';
+import { wheel } from './flock.js';
 
 // the great ones. o r R: a blow that comes down lands this far ahead, is shown this wide, and reaches this far. s: how far a sweep is
 // shown to reach. up, down: seconds of warning before either. rest: how long they need after
@@ -38,7 +42,7 @@ export const Ai = (Base) =>
         if (Math.hypot(p.x - b.x, p.z - b.z) < b.r + 0.38 && this.hero.lift < 1 && !p.dead) {
           if (p.act?.id === 'dodge' && p.act.t < 0.18) this.perfect();
           else if (p.inv <= 0) {
-            this.hurt(b.dmg, { x: b.x - b.vx, z: b.z - b.vz });
+            this.hurt(b.dmg, { x: b.x - b.vx, z: b.z - b.vz }, b.telegraph);
             b.l = 0;
             this.fx.burst(b.x, y, b.z, 6, [DANGER, 0xffffff], 5);
           }
@@ -54,7 +58,7 @@ export const Ai = (Base) =>
     /* ---------- the crowd as a whole ---------- */
     // Turns are taken: each kind of attack has a few tokens, held from the wind-up to the end of the blow.
     tokens() {
-      const t = this.s.tier,
+      const t = this.threat,
         k = (this.tok ??= {});
       k.melee = Math.min(6, 3 + (t >> 1));
       k.shot = Math.min(6, 3 + (t >> 1));
@@ -249,7 +253,8 @@ export const Ai = (Base) =>
         const e = F[i];
         dt = world;
         if (e.dead || e.horde) continue;
-        const vis = e.pd < (this.in.touch && !this.hang ? 26 : 34) || e.kind === 'boss' || e.st === 'march';
+        const escort = e.leader?.kind === 'boss';
+        const vis = e.pd < (this.in.touch && !this.hang ? 26 : 34) || e.kind === 'boss' || escort || e.st === 'march';
         e.m.root.visible = vis;
         if (!vis) continue;
         if (e.enter) {
@@ -364,7 +369,7 @@ export const Ai = (Base) =>
             e.face += angDiff(e.face, e.wa) * dt * 3;
           } else if (e.t < 1) e.wa = Math.atan2(e.hx - e.x, e.hz - e.z);
           if (e.pd < (e.sense ?? 10.5) && !p.dead) this.alert(e);
-        } else if (e.pd > 26 || p.dead || this.lostYou(e, dt)) {
+        } else if ((e.pd > 26 && !escort) || p.dead || this.lostYou(e, dt)) {
           e.st = 'idle';
           this.cancel(e);
         } else if (e.st === 'rest') {
@@ -391,13 +396,16 @@ export const Ai = (Base) =>
         }
         if (e.dead) continue;
         const kv = e.kb > 0 ? Math.hypot(e.vx, e.vz) : 0;
-        this.jostle(e, kv);
+        const rushing = e.kind === 'keeper' && e.st === 'charge';
+        if (!rushing) this.jostle(e, kv);
         if (e.kb > 0) e.kb -= dt;
         // a champion thrown into the crowd bowls it over
         if (kv > 7.5 && this.mob.length) this.shove(e.x, e.z, e.r + 0.9, 8);
-        if (kv > 5.5 && !e.dead) this.crash(e, kv);
-        else if (e.st === 'charge') this.gore(e);
-        else w.clampPos(e, e.r);
+        if (!rushing) {
+          if (kv > 5.5 && !e.dead) this.crash(e, kv);
+          else if (e.st === 'charge') this.gore(e);
+          else w.clampPos(e, e.r);
+        }
         if (e.dead) continue;
         if (turn && e.st !== 'wind' && e.st !== 'charge' && !e.fix) e.face += angDiff(e.face, ang) * (1 - Math.exp(-turn * dt));
         e.mv = damp(e.mv, mv, 8, dt);
@@ -431,6 +439,9 @@ export const Ai = (Base) =>
           const bs = e.size;
           rt.scale.set(bs * (1 + e.sq * 0.7), bs * (1 - e.sq), bs * (1 + e.sq * 0.7));
         }
+        if (orchardAI[e.kind]) poseOrchard(e);
+        // The crown hovers only while a Wisp can actually intercept a blow.
+        if (e.kind === 'runner') e.m.crowned = !!e.crowned && guardCount(e) > 0;
         e.m.update(this.time + e.ph, dt, e.mv);
       }
     }
@@ -529,7 +540,7 @@ export const Ai = (Base) =>
       e.st = 'wind';
       e.w0 = e.w = t / e.sp;
       if (kind) e.tele = this.fx.decal(kind, e.x, e.z, { dur: e.w, ...o });
-      e.hush = sfx('warn_' + e.kind, e.w, this.pan(e.x));
+      e.hush = sfx('warn_' + (e.d.voice || e.kind), e.w, this.pan(e.x));
     }
     land(e, t) {
       if (e.tele) {
@@ -547,7 +558,10 @@ export const Ai = (Base) =>
         e.w -= dt;
         e.m.atk = clamp(1 - e.w / e.w0, 0, 0.98);
       }
+      if (orchardAI[e.kind]) return orchardAI[e.kind](this, e, dt, d, ang, go, sp);
+      if (shelfAI[e.kind]) return shelfAI[e.kind](this, e, dt, d, ang, go, sp);
       if (e.kind === 'wisp') {
+        if (e.leader && wheel(this, e, dt, go)) return;
         if (e.st === 'chase') {
           const turn = e.ph > 4.5 ? 1 : -1;
           if (d < 1.8 && e.cd <= 0 && this.may(e, 'wisp', 0.06)) this.wind(e, e.weak ? 0.62 : 0.58, 'circle', { r: e.weak ? 1.6 : 1.9 });
@@ -578,7 +592,7 @@ export const Ai = (Base) =>
         } else if (e.w <= 0) {
           // singing together they weave a narrow pair each; alone, a fan of three
           for (const k of e.elite ? [-0.5, -0.25, 0, 0.25, 0.5] : e.song >= 0 ? [-0.14, 0.14] : [-0.22, 0, 0.22])
-            this.shoot(e.x, e.z, ang + k, e.song >= 0 ? 7 : 7.6, e.dmg * (e.emp > 0 ? 1.2 : 1), 0.28, e.prey?.on ? { prey: e.prey } : undefined);
+            this.shoot(e.x, e.z, ang + k, e.song >= 0 ? 7 : 7.6, e.dmg * (e.emp > 0 ? 1.2 : 1), 0.28, { prey: e.prey?.on ? e.prey : null, telegraph: 'enemy' });
           sfx('bolt');
           e.vx -= Math.sin(ang) * 2.5;
           e.vz -= Math.cos(ang) * 2.5;
@@ -676,7 +690,7 @@ export const Ai = (Base) =>
           if (e.m.move === 'blow') {
             // one from each hand; they swing out wide and meet where you stand
             for (const k of e.elite ? [-1.1, -0.75, -0.4, 0.4, 0.75, 1.1] : [-0.95, -0.45, 0.45, 0.95])
-              this.shoot(e.x, e.z, ang + k, 6.4, e.dmg, 0.3, { curl: (2 * k * 6.4) / Math.max(4, d), l: 3.4 });
+              this.shoot(e.x, e.z, ang + k, 6.4, e.dmg, 0.3, { curl: (2 * k * 6.4) / Math.max(4, d), l: 3.4, telegraph: 'enemy' });
             sfx('bolt');
           }
           this.land(e, 0.6);
@@ -752,7 +766,7 @@ export const Ai = (Base) =>
               this.after(0.95, () => {
                 this.fx.beam(x, z, 1.5, 0xffb27a, 0.35);
                 this.fx.burst(x, 0.4, z, 10, [DANGER, 0xffe0a0], 6);
-                this.blow(null, (a, b) => Math.hypot(a - x, b - z) < 2.3, 20 * D.scaleDmg(this.s.tier));
+                this.blow(null, (a, b) => Math.hypot(a - x, b - z) < 2.3, 20 * D.scaleDmg(this.threat));
               });
               e.solo = 1;
             }
@@ -761,7 +775,7 @@ export const Ai = (Base) =>
           if (!e.solo) {
             this.near(e.x, e.z, 10, (f) => {
               if (f.kind !== 'candle' && f.kind !== 'boss' && !f.enter) {
-                f.shield = Math.max(f.shield, Math.min(f.max * 0.35, 90 * D.scaleHp(this.s.tier)));
+                f.shield = Math.max(f.shield, Math.min(f.max * 0.35, 90 * D.scaleHp(this.threat)));
                 f.hp = Math.min(f.max, f.hp + f.max * 0.08);
                 f.emp = 6;
                 if (!f.weak) this.fx.burst(f.x, 1, f.z, 6, [0xffd070, 0xffffff], 3, { vy: 3 });
@@ -802,7 +816,7 @@ export const Ai = (Base) =>
         const f = e.face,
           fan = (n, wide, v) => {
             if (e.dead) return;
-            for (let i = 0; i < n; i++) this.shoot(e.x, e.z, f + (i / (n - 1) - 0.5) * wide, v, e.dmg * 0.8, 0.27, { l: 2.6 });
+            for (let i = 0; i < n; i++) this.shoot(e.x, e.z, f + (i / (n - 1) - 0.5) * wide, v, e.dmg * 0.8, 0.27, { l: 2.6, telegraph: 'enemy' });
             sfx('bolt');
           };
         fan(e.elite ? 9 : 7, 1.9, 7.4);

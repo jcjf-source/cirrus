@@ -1,4 +1,6 @@
 // The pictures of the menus. All are paintings, cut from concept-art/ by tools/uikit.py, but for the islands and the loudspeaker, which are drawn here as SVG.
+import { BASES } from './items.js';
+import { PORTRAITS, ITEM_ART, STAGE_ART } from './icon_index.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
 export const skillArt = (id) => pic(id);
 export const glyph = (id) => pic('glyph-' + id);
@@ -6,14 +8,22 @@ export const omenArt = (id) => pic('omen-' + id);
 // what is running on you: a skill, or a state with a picture of its own
 export const buffArt = (id) => pic(['hunger', 'oath', 'gift', 'still', 'husk'].includes(id) ? 'buff-' + id : id);
 // who waits at the end. met: false shows only that somebody is there
-export const bossArt = (id, met = true) => pic('boss-' + (met ? id : 'other'), 'emblem ' + (met ? '' : 'unmet'));
+export function bossArt(id, met = true) {
+  const key = id === 'banquet' && !PORTRAITS.has(id) ? 'table' : id;
+  return pic('boss-' + (met && PORTRAITS.has(key) ? key : 'other'), 'emblem ' + (met ? '' : 'unmet'));
+}
 
 /* ---------- what can be worn ---------- */
-// one picture for each base. Six swords share three blades, as they do in his hands (look in items.js)
-const BLADE = [0, 1, 2, 0, 1, 1];
+// A base can get its own icon before the matching blade or set model is ready.
 // mythics with a painting of their own
 const MYTHIC = { crown: 'helm-crown', grasp: 'gloves-grasp', wing: 'boots-wing', heart: 'amulet-heart' };
-export const itemArt = (slot, base = 0, myth) => pic('item-' + (MYTHIC[myth] || `${slot}-${slot === 'sword' ? BLADE[base] : base}`));
+export function itemArt(slot, base = 0, myth, set) {
+  const piece = set + '-' + slot, direct = BASES[slot]?.[base]?.icon ?? slot + '-' + base;
+  if (set && ITEM_ART.has(piece)) return pic('item-' + piece);
+  if (myth && ITEM_ART.has(MYTHIC[myth])) return pic('item-' + MYTHIC[myth]);
+  const key = slot === 'sword' && !ITEM_ART.has(direct) ? 'sword-' + (BASES.sword[base]?.look ?? base) : direct;
+  return pic('item-' + key);
+}
 
 /* ---------- drawn ---------- */
 const stops = (a) => a.map((c, i) => `<stop offset="${(i / (a.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('');
@@ -23,8 +33,10 @@ const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`,
   o = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,
   g = (t, s) => `<g transform="${t}">${s}</g>`;
 
-// a floating island in the colours of its own sky
-export function isleArt(pal, kind) {
+// A floating island in the colours of its own sky fills in for an unpainted stage.
+export function isleArt(pal, kind, nodeId) {
+  const idArt = nodeId?.replace('.', '-');
+  if (STAGE_ART.has(idArt)) return pic('stage-' + idArt, 'emblem');
   const h = (n) => '#' + n.toString(16).padStart(6, '0'),
     id = 'i' + kind,
     tree = (x, y, s) =>

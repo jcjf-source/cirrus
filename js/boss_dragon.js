@@ -421,7 +421,7 @@ const MOVES = {
         // the head comes through first
         const h = M.head;
         if (!hurt && shown && Math.abs(h.z - s0[2]) < 1.5 && h.y > -1 && Math.abs(h.x - p.x) < 3 && Math.abs(p.z - s0[2]) < 1.8 && g.hero.lift < 1.2)
-          hurt = g.hurt(c.dm, { x: h.x, z: h.z });
+          hurt = g.bossHit(c.dm, { x: h.x, z: h.z });
         return M.left() < 14;
       },
       () => {
@@ -638,7 +638,7 @@ const MOVES = {
                 g.fx.mote(ox + Math.sin(a) * d, 0.3, oz + Math.cos(a) * d, { c: pick(SUN), vy: rand(2, 5), s: rand(0.8, 2.2), l: 0.5, k: FLAME, vx: Math.sin(yaw) * 5, vz: Math.cos(yaw) * 5 }); // prettier-ignore
               }
               const a = Math.atan2(p.x - ox, p.z - oz);
-              if (tick <= 0 && Math.abs(angDiff(yaw, a)) < half + 0.02 && !shaded(M, p) && g.hurt(c.dm * 0.75, { x: ox, z: oz })) tick = 0.35;
+              if (tick <= 0 && Math.abs(angDiff(yaw, a)) < half + 0.02 && !shaded(M, p) && g.bossHit(c.dm * 0.75, { x: ox, z: oz })) tick = 0.35;
             });
           });
         c.at(t0 + n * (T0 + 0.35) - 0.25, () => {
@@ -765,7 +765,7 @@ const MOVES = {
               hit ||= crossed(p, a.x, a.z, f, l + 0.3, 1.0);
             }
             g.shake(0.3);
-            if (hit && g.hero.lift < 1.6) g.hurt(c.dm * 0.9);
+            if (hit && g.hero.lift < 1.6) g.bossHit(c.dm * 0.9);
           });
         });
       c.at(life, () => {
@@ -997,7 +997,7 @@ const MOVES = {
       a0 = (k0 * PI) / 9,
       R0 = 12.4,
       R1 = 4.3,
-      full = (e.shield = e.max * 0.05),
+      full = (e.shield = e.baseLife * 0.05),
       T0 = 6.4,
       pts = [gate(B, k0, 14.6, 0.05)],
       seg = 20,
