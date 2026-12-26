@@ -57,6 +57,8 @@ export async function checkOrchards({ g, arena, place, wait, check, step, ticks,
     'The Widow leaves no trellis, strand or knot behind');
 
   const p = await arena('pippin');
+  const pods = g.world.g.getObjectByName('seedPod')?.children[0];
+  check(pods?.isInstancedMesh && pods.count === 6 && pods.material.map, 'Six painted seed pods frame Pippin’s court');
   // Approach the marked edge from outside the husk so collision with the
   // boss cannot change the outcome. One centimetre either way must count.
   const standBySeed = (r) => {

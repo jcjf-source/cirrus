@@ -107,12 +107,17 @@ export function courtLayout(id, radius, roads = []) {
       for (const a of [-1.08, -0.72, -0.36, 0, 0.36, 0.72, 1.08]) rim('table', a);
       pair('tree', 1.38, 0.75);
       break;
-    case 'stag':
-      pair('tree', 1.15, 1.24);
-      pair('tree', 0.82, 1.1);
-      pair('tree', 0.5, 0.82);
-      rim('antlers', 0);
+    case 'stag': {
+      // Keep the antlers out from under the boss bar. Mirror the grove if
+      // the approach bridge occupies the far right of the court.
+      const side = roads.some(([dx, dz]) => dx > 0 && dz < 0) ? -1 : 1;
+      pair('tree', 1.22, 1.24);
+      pair('tree', 0.94, 1.1);
+      rim('tree', -side * 0.5, 0.82);
+      rim('tree', 0, 0.82);
+      rim('antlers', side * 0.5, 1, 1.35);
       break;
+    }
     case 'orchards':
       pair('tree', 0.49);
       pair('arbour', 0.88);

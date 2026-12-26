@@ -63,7 +63,7 @@ The [Shelf fights](js/court_fights.js) own targeting, movement, hits and recover
 | [Pippin](http://localhost:8000/?dev=pippin) | Dodge his hop, prayer fan and split. Stand in the gold circle when the seed lands. Catch it and the open husk is vulnerable. Miss a bounce and thorns spray behind the seed. Miss all three and he grows a new body at the last mark and heals. The second phase adds a fourth bounce. |
 | [The Gleaner](http://localhost:8000/?dev=gleaner) | Follow the current fruit marker. Reach a pear first to deny its thorn, honey or frost attack. Steal every pear to expose the Gleaner. Two windfalls become three at half life. Watch for the returning scythe. |
 | [The Guest Beneath the Table](http://localhost:8000/?dev=banquet) | The raised red row is about to close. Break the gold lid and stand in the blue gap to wedge the jaws, or flee the whole row. Below half life the next bite comes across the first unless you wedge it. |
-| [Florimond](http://localhost:8000/?dev=stag) | Read the charge against the blossom grove. The antlers above the far side help you keep your bearings as he changes form. |
+| [Florimond](http://localhost:8000/?dev=stag) | Read the charge against the blossom grove. Follow the gold studs in the floor to the antlers on the far rim to keep your bearings as he changes form. |
 
 [The trellises](js/trellis.js) supply the anchors for the [Widow's movement](js/fight_widow.js). [Pippin's fight](js/fight_pippin.js) uses one world position for the visible seed, landing checks and regrowth. Both encounters have [scripted counter and cleanup checks](tools/orchard-playtest.mjs).
 

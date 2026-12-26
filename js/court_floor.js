@@ -198,7 +198,8 @@ export function inlaidFloor(w, base, plan) {
         }
       }
       break;
-    case 'stag':
+    case 'stag': {
+      const antlers = plan.anchors.find(a => a.kind === 'antlers');
       for (const d of [-1, 1]) {
         x.save();
         x.scale(d, 1);
@@ -216,9 +217,20 @@ export function inlaidFloor(w, base, plan) {
             x.stroke();
           }
         }
+        // The rim can leave the camera. Inlay the corresponding tine so
+        // its direction is still visible from the middle of the arena.
+        if (antlers && Math.sign(antlers.x) === d) {
+          for (const t of [0.44, 0.53, 0.62, 0.71, 0.8, 0.89, 0.98]) {
+            const a = 1 - t;
+            const px = 18 * a * a * t + 30 * a * t * t + 5 * t ** 3;
+            const pz = 8.4 * a ** 3 + 27 * a * a * t - 3 * a * t * t - 11.3 * t ** 3;
+            tile(px, pz, 0.15, 0.26);
+          }
+        }
         x.restore();
       }
       break;
+    }
     case 'shelf': border(12.6, 48, inlay); break;
     case 'orchards': radial(12, () => leaf(9.4, 3.1, 1.1, inlay)); break;
   }

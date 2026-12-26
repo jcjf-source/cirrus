@@ -30,6 +30,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 - [x] Connect the Maw, Gleaner and Guest Beneath the Table to their attack cues. Check the chew pose, stolen fruit and jaw timing. Place [painted scenery](js/realmprops.js) in both realms, including the Shelf railings and flowing fountains.
 - [x] Fit the quicksilver basin, the Fountain Mason’s breakable walls and the circular bite shared by the Maw and the Guest Beneath the Table. Keep the lip visible until the teeth retract.
 - [x] Fit Vigil and the Butcher’s Due. Check the [seven inventory icons and two turnarounds](ART_DIRECTION.md#art-agent-checklist-for-vigil-and-the-butcher) in Gear, Try On and Inspect. Mix pieces from all four sets on the hero.
+- [x] Add moving standards, lit braziers, seed pods and Florimond’s antlers. Keep the landmark to one side of the boss bar and mark its direction on the floor.
 - [x] Give all ten courts distinct [landmarks and floor markings](js/arena_plans.js) within the existing walkable ring. Keep attachment positions available for future scenery models.
 - [x] Show attack names and timing for the eight new fights. Tie the impact cues, stagger feedback, camera and death effects to combat. Let sword taps target the nearby counter.
 - [x] Exercise [combat and cleanup](tools/shelf-playtest.mjs), [missions](tools/site-playtest.mjs), both reward modes and save restoration. These checks use scripted movement and damage.
