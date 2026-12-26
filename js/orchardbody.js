@@ -42,7 +42,7 @@ export function dress(mat, who) {
           { vec4 A=texture2D(uArt,vPaint.xy); if(vPaint.z>.9){ if(vShine.z>.5&&A.a<.5) discard; skin=A.rgb; }
             else { vec3 n=normalize(vBn), w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; vec3 q=vec3(vB.x,-vB.y,vB.z);
               skin=yard(q.xy)*w.z+yard(q.zy+.37)*w.x+yard(q.xz+.61)*w.y;
-              if(vPaint.z>.1) skin=mix(skin,A.rgb,vPaint.z>.5?smoothstep(.4,.68,abs(n.z)):smoothstep(.12,.45,n.z)); }
+              if(vPaint.z>.08) skin=mix(skin,A.rgb,vPaint.z>.5?smoothstep(.4,.68,abs(n.z)):smoothstep(.12,.45,n.z)*smoothstep(.08,.33,vPaint.z)); }
             skin*=vDim;
             float high=dot(skin,vec3(.3,.59,.11)), warm=(skin.r-skin.b)/max(skin.r,.001);
             gilt=smoothstep(.55,.76,warm)*smoothstep(.05,.16,high);

@@ -53,11 +53,36 @@ const RIGS = {
       ...[[0, 420, 1010], [1, 212, 812], [2, -140, 776], [3, -392, 952]].map(([i, x, y]) => ['pear' + i, i < 2 ? 'arcL' : 'arcR', [x, y, 0]]),
     ],
     stuff: {
-      stone: { tile: 'stone', yard: 0.7 }, gold: { tile: 'gold', yard: 0.24, metal: 0.8, rough: 0.36 }, bark: { tile: 'bark', yard: 0.34, rough: 0.9 }, pear: { tile: 'pear', yard: 0.3, metal: 0.35, rough: 0.24 },
+      stone: { tile: 'stone', yard: 0.7, dim: 0.86 }, gold: { tile: 'gold', yard: 0.24, metal: 0.8, rough: 0.36 }, bark: { tile: 'bark', yard: 0.34, rough: 0.9 }, pear: { tile: 'pear', yard: 0.3, metal: 0.35, rough: 0.24 },
       blossom: { tile: 'blossom', cut: 1, rough: 0.75 }, rose: { tile: 'rose', cut: 1, rough: 0.75 }, leaf: { tile: 'leaf', cut: 1, rough: 0.7 },
     },
   },
+  // His husk is in three, that open from its bowl: R with most of his face, L with the rest of it, B behind with the sun on it
+  pippin: {
+    K: 0.0014, floor: 1690, mid: 1168,
+    tree: [
+      ['egg', null, [0, 1250, 0]], ['R', 'egg', [-440, 1190, 0]], ['L', 'egg', [440, 1190, 0]], ['B', 'egg', [0, 1190, -420]], ['jaw', 'R', [110, 625, 190]], ['halo', 'B', [-6, 676, -215]],
+      ['seed', null, [0, 960, 0]], ['stem', 'seed', [0, 800, 0]], ['sl', 'stem', [6, 752, 0]], ['sr', 'stem', [-6, 752, 0]],
+      ['thR', 'egg', [-332, 1238, 0], [-362, 1428, 34], [0, 0, 1]], ['knR', 'thR', [-362, 1428, 34], [-340, 1600, 0], [0, 0, 1]], ['ftR', null, [-340, 1600, 0]],
+      ['thL', 'egg', [372, 1238, 0], [416, 1428, 34], [0, 0, 1]], ['knL', 'thL', [416, 1428, 34], [386, 1600, 0], [0, 0, 1]], ['ftL', null, [386, 1600, 0]],
+      // his arms, each from its elbow: the wrist, the fingertips, and which way the back of the hand looks
+      ...[
+        ['R', [-268, 662, 180], [-323, 560, 262], [-365, 470, 286], [0.1, 0.1, -1]], ['L', [322, 642, 70], [390, 549, 120], [416, 465, 140], [0.2, 0.1, -1]],
+        ['R', [-292, 920, 270], [-322, 848, 372], [-371, 745, 396], [-0.75, 0, 0.66]], ['R', [-254, 918, 288], [-296, 846, 398], [-355, 746, 414], [0.75, 0, -0.66]],
+        ['R', [-166, 996, 374], [-181, 925, 462], [-212, 825, 480], [-0.35, 0, -0.9]],
+        ['R', [40, 1050, 388], [172, 950, 498], [214, 842, 512], [-0.8, 0, 0.6]], ['L', [304, 1045, 315], [262, 950, 480], [240, 844, 500], [0.8, 0, 0.6]],
+        ['L', [378, 952, 180], [485, 895, 232], [569, 835, 256], [0.1, -1, -0.35]],
+        ['B', [-212, 803, -334], [-275, 718, -425], [-318, 625, -455], [0.1, 0.1, 1]], ['B', [231, 943, -372], [312, 892, -470], [392, 838, -505], [0.1, -1, 0.35]],
+      ].flatMap(([on, e, w, t, back], i) => [['e' + i, on, e, w, [0, 0, 1]], ['w' + i, 'e' + i, w, t, back], ['k' + i, 'w' + i, [0, 64, 0]]]),
+    ],
+    stuff: {
+      shell: { tile: 'china', yard: 0.8, dim: 0.76 }, bowl: { tile: 'china', yard: 0.8, dim: 0.7 }, hand: { tile: 'china', yard: 0.6, dim: 0.8 }, lining: { tile: 'leafgold', yard: 0.5, metal: 0.55, rough: 0.42, hot: 0.2 }, gold: { tile: 'gold', yard: 0.24, metal: 0.8, rough: 0.34 }, iron: { tile: 'iron', yard: 0.2, metal: 0.6, rough: 0.42 },
+      bark: { tile: 'bark', yard: 0.4, rough: 0.9 }, seed: { tile: 'leafgold', yard: 0.3, metal: 0.35, rough: 0.3, hot: 0.28 }, petal: { tile: 'petal', cut: 1, rough: 0.7 }, torn: { tile: 'torn', cut: 1, rough: 0.7 }, dusk: { tile: 'torn', cut: 1, rough: 0.8, dim: 0.4 },
+      blossom: { tile: 'blossom', cut: 1, rough: 0.75, dim: 0.82 }, leaf: { tile: 'leaf', cut: 1, rough: 0.7 },
+    },
+  },
 };
+export const ARMS = 10;
 // how high each of a trellis's columns snaps, in millimetres, his left and his right
 export const SNAP = [1120, 720];
 
