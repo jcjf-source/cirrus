@@ -21,6 +21,7 @@ Play the opening voyage as the Gladiator. Defeat Aurelienne to steal **Second Ve
 Open **The Firmament** with **G**, from the pause menu or by boarding the ship after a victory. Selecting a destination previews its objective, omens, gear level and rewards. Setting sail abandons the current encounter. Returning to a cleared boss skips the intervening islands.
 
 - **The Halcyon Shelf** has two paths. Fountain Court leads to the altar and Pascal, who drops The Condemned. Honour Guard leads to the Tide and the Nine Doves, who drop Regalia of the Storm. Either duel unlocks the approach to Aurelienne. Both unlock Dame Parasol. After the ruler, solve Three Signs to find the Other Guest.
+- **Farming sets** — The first crew victory in either branch duel awards a piece. Ordinary rematches have a 40% chance. The Firmament shows which slots the active hero still needs, counting equipped items, the bag and the ship’s hold.
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and guarantees a piece of the featured set, preferring missing pieces. Guaranteed equipment waits on the chart if your bag fills up.
 - **The Descent** opens after defeating Ignace in the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
 - **Beyond** contains six optional trials. Select a locked fight to see its requirement.
@@ -31,7 +32,19 @@ The map covers 12 realms and 144 campaign sites. Six bosses have original models
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
 
-To jump straight to an arena, use the encounter ID from [roster.js](js/roster.js). Try [Pascal](http://localhost:8000/?dev=pascal), [the Nine Doves](http://localhost:8000/?dev=doves), [the Other Guest](http://localhost:8000/?dev=guest) or [the First Night](http://localhost:8000/?dev=nightfall). Click **Practice** on the title screen. Remove the query string to return to your crew.
+Choose a Shelf enemy at the foot of the Firmament and click **Fight pack**. This takes you straight to the citadel at the selected tier with your current kit and no omens. Press **G** to replay or switch packs. These direct links start with invulnerability enabled.
+
+| Practice link | Temporary body | What to try |
+|---|---|---|
+| [Marble Usher](http://localhost:8000/?dev=usher) | Gilded Votary | Step behind the bow to avoid the sweep. |
+| [Basin Keeper](http://localhost:8000/?dev=keeper) | Weeping Sentinel | Bait a rush into the rim, then strike while the Keeper staggers. |
+| [Dovecote Runner](http://localhost:8000/?dev=runner) | Choirling | Watch the gold marks above the Runner. Each nearby Wisp can intercept a sword blow. Try Whirlwind. |
+| [Fountain Mason](http://localhost:8000/?dev=mason) | Halo Weaver | Cross the gap before the jet fires or smash a panel. |
+| [Fountain Court](http://localhost:8000/?dev=fountain) | Mixed pack | Lead the Keeper into one of the Mason’s panels. |
+
+The regular enemy IDs are `usher`, `keeper`, `runner` and `mason`. Keep those IDs and their combat stats in [shelf.js](js/shelf.js). Once [foeModel](js/foes.js) accepts the ID, remove its temporary `body` alias to use the new model for spawning, warm-up and shattering.
+
+To jump straight to a boss arena, use the encounter ID from [roster.js](js/roster.js). Try [Pascal](http://localhost:8000/?dev=pascal), [the Nine Doves](http://localhost:8000/?dev=doves), [the Other Guest](http://localhost:8000/?dev=guest) or [the First Night](http://localhost:8000/?dev=nightfall). Click **Practice** on the title screen. Remove the query string to return to your crew.
 
 Keep the encounter ID when replacing assets. A portrait goes in `art/ui/boss-<id>.webp` with its ID in `PORTRAITS` in [roster.js](js/roster.js). For a custom body, add a lazy loader to `FETCH` in [bosses.js](js/bosses.js). Returning just `{ model }` keeps the current attack script and switches to the new model’s shatter geometry. The model sets `M.h` and `M.update` and can supply `M.drop` for cleanup. Realm palettes and enemy packs live in [realms.js](js/realms.js).
 
@@ -86,6 +99,8 @@ Keep the encounter ID when replacing assets. A portrait goes in `art/ui/boss-<id
 | `js/citadel.js` | The arena every realm ends in: its floor, tiers, arcades, statues (`tools/citadel.mjs`), chains and rain |
 | `js/cherry.js` | Its cherry trees: painted sprigs of blossom hung on sculpted boughs; the leaves of its hedges, cypresses and beds |
 | `js/props.js`, `js/galleon.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
+| `js/shelf.js`, `js/shelf_ai.js` | Shelf enemy stats, packs, drill definitions and attacks |
+| `js/flock.js`, `js/partitions.js` | Orbiting Wisp guards and the Mason’s breakable cover |
 | `js/foes.js`, `js/bossmodel.js` | The creatures of light, how they shatter, and their leader |
 | `js/painted.js` | The skin of a boss whose painting is laid over the sculpt: one sheet, and porcelain where nobody painted |
 | `js/host.js`, `js/hostrig.js`, `js/limbs.js` | Those with hands (Choirling, Gilded Votary, Candlemother, Weeping Sentinel, Halo Weaver, Solarius Champion, Stained Seraph, Bellbearer): one skeleton and one way of moving; springs, feet that stay where they are put, and arms that reach are shared with the gladiator |
@@ -134,4 +149,4 @@ For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) s
 await (await import('./tools/playtest.mjs')).playtest()
 ```
 
-This drives all 66 fights, seven mission types and both Descent routes with scripted positioning and damage. Reload to clear the temporary session. Use ordinary play to judge pacing, readability and balance.
+This drives all 66 fights, seven mission types and both Descent routes with scripted positioning and damage. For a shorter check of the four Shelf enemies, Pascal and the Nine Doves, use `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` in a fresh Practice session. Reload to clear the temporary session. Use ordinary play to judge pacing, readability and balance.

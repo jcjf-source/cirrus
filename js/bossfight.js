@@ -839,7 +839,6 @@ export const BossFight = (Base) =>
       e.dead = true;
       this.bossHush(e);
       this.tasks = [];
-      this.bolts = [];
       if (this.p.dead) this.after(0.55, () => this.over()); // you took each other with you
       for (const it of this.fx.items) this.fx.kill(it);
       for (const f of [...this.foes])
@@ -847,6 +846,8 @@ export const BossFight = (Base) =>
           f.hp = 0;
           this.slay(f);
         }
+      // Slaying the last guards can itself fire Shrapnel Saints.
+      this.bolts = [];
     }
     // opens the ring, pays out, calls the ship. Call it once the death scene is over; it also removes the boss
     bossSpoils(e) {

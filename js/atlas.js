@@ -136,6 +136,14 @@ export function voyage(c, hero, node, tier, relight, seed = 1 + Math.floor(Math.
   };
 }
 
+// Shared by the voyage preview and payout. The first win belongs to the crew.
+export function setChance(node, cleared, relight) {
+  if (node === DESCENT) return 0;
+  if (relight) return 1;
+  if (node.key !== 'a' && node.key !== 'b') return 0;
+  return cleared ? 0.4 : 1;
+}
+
 // Called once, when rewards are paid. A rematch may improve a record but never closes a path.
 export function record(c, hero, run) {
   const node = NODES[hero.node], first = !c.records[node.id],

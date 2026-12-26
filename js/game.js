@@ -276,7 +276,7 @@ class Core {
           ? this.waits
           : kind === 'wisp' && !elite
             ? this.swarm.model()
-            : foeModel(who ? 'boss:' + who : kind),
+            : foeModel(who ? 'boss:' + who : d.body || kind),
       t = this.s.tier,
       hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1) * (elite ? 4.8 : 1),
       o = { x, z };
@@ -318,7 +318,7 @@ class Core {
       size: elite ? 1.32 : 1,
       kb: 0, // time since a blow of yours sent it flying
       pz: 0, // built up stagger
-      guard: elite ? 11 : { wisp: 0.1, choir: 1.7, votary: 3.4, candle: 3, weaver: 2.6, hart: 5, sentinel: 7, solarius: 9, seraph: 4, bellbearer: 10 }[kind] || 0,
+      guard: elite ? 11 : d.guard || { wisp: 0.1, choir: 1.7, votary: 3.4, candle: 3, weaver: 2.6, hart: 5, sentinel: 7, solarius: 9, seraph: 4, bellbearer: 10 }[kind] || 0,
       broke: 0, // an elite split open, waiting to be finished
       fear: 0,
       emp: 0,
@@ -339,7 +339,7 @@ class Core {
       k = (this.keepWarm = []);
     g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3));
     let t = performance.now();
-    const kinds = Object.keys(D.FOES).filter((q) => q !== 'boss');
+    const kinds = Object.keys(D.FOES).filter((q) => q !== 'boss' && !D.FOES[q].body);
     for (const kind of kinds) {
       k.push(foeModel(kind).root);
       shatterGeo(kind);

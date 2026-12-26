@@ -65,6 +65,7 @@ function weapon(m, distance) {
     m.line(m.e, offset(m.e, m.yaw, 19), m.two ? 4 : 3, 0.95);
     m.end(1.3);
   } else {
+    m.e.m.move = 'slam';
     m.pulse(offset(m.e, m.yaw, 2.4), 4.1, 1.1);
     if (m.two) m.at(1.23, () => m.pulse(m.p, 2.8, 0.84));
     m.end(m.two ? 2.3 : 1.45);
@@ -89,7 +90,7 @@ function think(g, e, dt, d, ang, go) {
     if (e.path.length > 8) e.path.shift();
   }
   if (!e.fix && d > 3.2 && e.vuln <= 0) go(ang, e.d.spd * e.sp);
-  if (e.fix) e.m.atk = Math.min(0.86, e.m.atk + dt * e.sp);
+  if (e.fix && e.m.atk > 0 && e.m.atk < 1) e.m.atk = Math.min(0.86, e.m.atk + dt * e.sp);
   if ((e.next -= dt) > 0 || e.immune) return;
   if (e.phase === 1 && e.hp <= e.max * 0.5) {
     e.phase = 2;

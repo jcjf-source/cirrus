@@ -3,6 +3,8 @@ import { T, Geo, TAU, lerp, clamp, rand, pick, cone, cyl, box, ico, tor, glowMat
 import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+import { SHELF_FOES, shelfApproach } from './shelf.js';
+import { clearPanels } from './partitions.js';
 
 // "swarm" is a few half-grown wisps at the head of two or three dozen of the horde (tide.js), "crowd" that many asleep on their feet,
 // and { tide: 1 } is everybody at once. how: rise (over the rim), drop (from the sky), beam, vault (a leap from below)
@@ -10,7 +12,7 @@ const FIRST = {
   meadow: {
     stand: [
       { wisp: 4, votary: 1 },
-      { votary: 2, choir: 1 },
+      { usher: 1, votary: 1, choir: 1 },
     ],
     waves: [{ how: 'rise', swarm: 11 }, { tide: 1 }],
   },
@@ -46,7 +48,8 @@ const WAVES = [
   { how: 'beam', seraph: 1, wisp: 4 },
   { how: 'drop', bellbearer: 1, choir: 2 },
 ];
-const ALONE = ['candle', 'sentinel', 'solarius', 'bellbearer']; // however many are coming, no more of these
+const ALONE = ['candle', 'sentinel', 'solarius', 'bellbearer', 'keeper', 'runner', 'mason']; // keep their authored counts even in larger packs
+const ORDER = [...Object.keys(SHELF_FOES), 'votary', 'solarius', 'sentinel', 'bellbearer', 'seraph', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm'];
 const HEAD = { horde: 0.09, swarm: 0.18, wisp: 0.4 }; // how much of a handful each one is
 const ALTAR = 28; // seconds
 
@@ -76,7 +79,7 @@ export const Encounters = (Base) =>
               : S
                 ? FIRST[p.kind]
                 : {
-                    stand: [pick(this.realm().packs), pick(this.realm().packs)],
+                    stand: [(i === land[0] && shelfApproach(this.node)) || pick(this.realm().packs), pick(this.realm().packs)],
                     waves: [
                       ...[{ how: 'rise', swarm: 13 + Math.min(9, t * 2) }, pick(WAVES), ...(t > 2 ? [pick(WAVES)] : [])].sort(
                         () => Math.random() - 0.5,
@@ -141,7 +144,7 @@ export const Encounters = (Base) =>
             out.push(e);
           }
       }
-      for (const k of ['votary', 'solarius', 'sentinel', 'bellbearer', 'seraph', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm']) {
+      for (const k of ORDER) {
         if (!w[k]) continue;
         const weak = k === 'swarm'; // wisps lead the rest of a swarm in
         let n = Math.max(1, Math.round(w[k] * (weak ? 0.3 : 1) * (ALONE.includes(k) ? 1 : mul) * (weak && !this.quality ? 0.65 : 1)));
@@ -186,6 +189,7 @@ export const Encounters = (Base) =>
       return this.foes.reduce((n, e) => n + (e.st === 'idle' && !e.horde ? 1 : 0), 0);
     }
     updateEncounter(dt) {
+      if (this.world.panels?.length) clearPanels(this);
       this.loud = 0; // hits with full fireworks this frame
       const p = this.p;
       if (this.shrine) this.updateAltar(dt);
@@ -244,11 +248,12 @@ export const Encounters = (Base) =>
           fz = -Math.cos(a),
           x0 = P.x - fx * R,
           z0 = P.z - fz * R,
-          line = [...(this.s.tier > 1 ? ['bellbearer'] : []), 'candle', 'votary', 'votary', 'choir', 'choir', 'hart', 'votary', 'votary', 'sentinel', ...(this.s.tier > 1 ? ['choir', 'choir'] : [])];
+          front = this.node.id === 'shelf.east' ? ['runner', 'wisp', 'wisp', 'wisp', 'wisp'] : ['candle', 'votary', 'votary', 'choir', 'choir'],
+          line = [...(this.s.tier > 1 ? ['bellbearer'] : []), ...front, 'hart', 'votary', 'votary', 'sentinel', ...(this.s.tier > 1 ? ['choir', 'choir'] : [])];
         let row = 0,
           col = 0;
         for (const k of line) {
-          const one = k === 'candle' || k === 'hart' || k === 'sentinel' || k === 'bellbearer';
+          const one = k === 'runner' || k === 'candle' || k === 'hart' || k === 'sentinel' || k === 'bellbearer';
           if (one && col) {
             row++;
             col = 0;

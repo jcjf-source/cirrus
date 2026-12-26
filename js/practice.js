@@ -2,7 +2,15 @@
 import { SLOTS, SETS, makeItem, itemLevel } from './items.js';
 import { NODES, voyage } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
+import { DRILLS } from './shelf.js';
 import { newAccount } from './saves.js';
+
+// A zero-length landing puts a chosen pack in the citadel. Omit omens so
+// the encounter can be repeated with the same enemy count and timing.
+export function drillVoyage(chart, hero, tier, drill) {
+  if (!Object.hasOwn(DRILLS, drill)) return null;
+  return { ...voyage(chart, hero, NODES['shelf.arrival'], tier, false), length: 0, omens: [], drill };
+}
 
 export function practiceCrew(target) {
   const account = newAccount(), { chart, heroes: [hero] } = account;
@@ -10,9 +18,13 @@ export function practiceCrew(target) {
   chart.fragments = Object.keys(FRAGMENTS);
   chart.eclipses = [...chart.fragments];
   Object.assign(hero, { lvl: 8, pts: 8, best: 12, shards: 5000 });
-  const preview = Object.values(NODES).find((n) => n.boss === target);
-  if (preview) Object.assign(hero, voyage(chart, hero, preview, 0, false), { first: false });
-  return { account, preview, kit: 'rare', safe: false };
+  const pack = Object.hasOwn(DRILLS, target);
+  const preview = pack ? NODES['shelf.arrival'] : Object.values(NODES).find((n) => n.boss === target);
+  // The pack selection belongs to Practice and never travels with the hero.
+  const { drill = null, ...route } = pack ? drillVoyage(chart, hero, 0, target) :
+    preview ? voyage(chart, hero, preview, 0, false) : {};
+  if (preview) Object.assign(hero, route, { first: false });
+  return { account, preview, drill, kit: 'rare', safe: !!drill };
 }
 
 // Only run on departure. Picking "Keep gear" lets a tester use their own drops and upgrades.

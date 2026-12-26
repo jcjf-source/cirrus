@@ -8,6 +8,8 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 The [playable prototype](README.md#try-the-campaign) has the full chart, 144 sites, six Beyond trials and one repeatable Descent. Six bosses have their original bodies and fights. Sixty more have individual attack scripts on existing rigs. The shared scenery, placeholder models and provisional rewards let us play through the route while art is in production.
 
+The [four Shelf enemies](ENEMIES.md#1-halcyon-shelf) have playable attacks on temporary bodies. [Practice](README.md#practice-and-artwork) offers each encounter and the mixed Fountain Court pack. The [Shelf browser check](tools/shelf-playtest.mjs) covers the counters and the two branch bosses.
+
 The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
 ## Next sprint
@@ -16,7 +18,7 @@ The Gladiator is the only playable class. The first three fragments share one so
 2. Compare Pascal, the Nine Doves, Dame Parasol, the Other Guest and Aurelienne. Test telegraphs, arena spacing, deaths and rematches. Replace stand-ins one encounter at a time using [practice links](README.md#practice-and-artwork).
 3. Try five Gladiator builds against a dense pack and a mobile ruler. Log damage by source and check whether both faces of each fragment have a useful role.
 4. Compare the two paths through the Descent with ordinary gear. Tune the provisional six-minute target, the altar cost and the reward for finishing late.
-5. Prototype the [realm enemies](ENEMIES.md) in pairs. Start with the Basin Keeper and Dovecote Runner on the Shelf, then the Thornbound Gardener and Orchard Maw in the Orchards.
+5. Check that players recognise the Keeper’s rush and Runner’s guards in the branch duels. Prototype the [Thornbound Gardener and Orchard Maw](ENEMIES.md#2-painted-orchards) together next.
 6. Give the next realms their own objectives, loot and scenery. Verify four polished realms before recruiting a second class.
 
 **Before expanding**, check whether players can explain where a power came from, predict how it behaves and find a reason to swap it. If one face wins every encounter, change its targeting or timing before adding sockets.
@@ -28,7 +30,8 @@ The Gladiator is the only playable class. The first three fragments share one so
 - [x] Define the Gladiator, weapon type, skill tags and fragment compatibility.
 - [ ] Identify class-specific nodes on the existing star chart.
 - [x] Add practice controls for bosses, gear, tiers and invulnerability.
-- [ ] Add level and enemy pack controls, damage breakdown and horde performance measurements.
+- [x] Add practice controls for individual Shelf enemies and the mixed Fountain Court pack.
+- [ ] Add level controls, damage breakdown and horde performance measurements.
 
 **Ready when** an old save survives a round trip, a second character can start cleanly and replaying an earlier realm leaves campaign progress intact.
 

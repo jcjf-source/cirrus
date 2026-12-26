@@ -3,6 +3,8 @@ import { T, TAU, clamp, lerp, damp, angDiff, rand, tor } from './gfx.js';
 import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+import { shelfAI } from './shelf_ai.js';
+import { wheel } from './flock.js';
 
 // the great ones. o r R: a blow that comes down lands this far ahead, is shown this wide, and reaches this far. s: how far a sweep is
 // shown to reach. up, down: seconds of warning before either. rest: how long they need after
@@ -391,13 +393,16 @@ export const Ai = (Base) =>
         }
         if (e.dead) continue;
         const kv = e.kb > 0 ? Math.hypot(e.vx, e.vz) : 0;
-        this.jostle(e, kv);
+        const rushing = e.kind === 'keeper' && e.st === 'charge';
+        if (!rushing) this.jostle(e, kv);
         if (e.kb > 0) e.kb -= dt;
         // a champion thrown into the crowd bowls it over
         if (kv > 7.5 && this.mob.length) this.shove(e.x, e.z, e.r + 0.9, 8);
-        if (kv > 5.5 && !e.dead) this.crash(e, kv);
-        else if (e.st === 'charge') this.gore(e);
-        else w.clampPos(e, e.r);
+        if (!rushing) {
+          if (kv > 5.5 && !e.dead) this.crash(e, kv);
+          else if (e.st === 'charge') this.gore(e);
+          else w.clampPos(e, e.r);
+        }
         if (e.dead) continue;
         if (turn && e.st !== 'wind' && e.st !== 'charge' && !e.fix) e.face += angDiff(e.face, ang) * (1 - Math.exp(-turn * dt));
         e.mv = damp(e.mv, mv, 8, dt);
@@ -529,7 +534,7 @@ export const Ai = (Base) =>
       e.st = 'wind';
       e.w0 = e.w = t / e.sp;
       if (kind) e.tele = this.fx.decal(kind, e.x, e.z, { dur: e.w, ...o });
-      e.hush = sfx('warn_' + e.kind, e.w, this.pan(e.x));
+      e.hush = sfx('warn_' + (e.d.voice || e.kind), e.w, this.pan(e.x));
     }
     land(e, t) {
       if (e.tele) {
@@ -547,7 +552,9 @@ export const Ai = (Base) =>
         e.w -= dt;
         e.m.atk = clamp(1 - e.w / e.w0, 0, 0.98);
       }
+      if (shelfAI[e.kind]) return shelfAI[e.kind](this, e, dt, d, ang, go, sp);
       if (e.kind === 'wisp') {
+        if (e.leader && wheel(this, e, dt, go)) return;
         if (e.st === 'chase') {
           const turn = e.ph > 4.5 ? 1 : -1;
           if (d < 1.8 && e.cd <= 0 && this.may(e, 'wisp', 0.06)) this.wind(e, e.weak ? 0.62 : 0.58, 'circle', { r: e.weak ? 1.6 : 1.9 });
