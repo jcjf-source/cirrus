@@ -55,7 +55,7 @@ const FETCH = {
     stag: () => import('./boss_stag.js').then((m) => ({ model: m.stagModel, start: m.stagStart, think: m.stagThink, die: m.stagDie, warm: m.stagWarm })),
     lamp: () => import('./boss_lamp.js').then(async (m) => (await m.painted(), { model: m.lampModel, start: m.lampStart, think: m.lampThink, die: m.lampDie, warm: m.lampWarm })),
     choir: () => import('./boss_choir.js').then(async (m) => (await m.painted(), m.choir)),
-    duel: () => import('./boss_duel.js').then((m) => m.duel),
+    duel: () => import('./boss_duel.js').then(async (m) => (await m.painted(), m.duel)),
     dragon: () => import('./boss_dragon.js').then((m) => ({ model: m.dragonModel, start: m.dragonStart, think: m.dragonThink, die: m.dragonDie })),
   },
   coming = {};

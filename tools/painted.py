@@ -1,4 +1,4 @@
-"""What the painted skins share (saint.py, evensong.py, ignace.py): taking the light out of a painting, soft noise, and feathers."""
+"""What the painted skins share (saint.py, evensong.py, ignace.py, sorrel.py): taking the light out of a painting, soft noise, and feathers."""
 import numpy as np
 from PIL import Image, ImageFilter
 
