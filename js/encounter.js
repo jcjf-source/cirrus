@@ -98,10 +98,18 @@ export const Encounters = (Base) =>
         if (!S && p.kind !== 'vault' && Math.random() < 0.45)
           this.muster({ crowd: 20 + Math.min(20, t * 3) }, i, p.x + (ux / d) * p.r * 0.3, p.z + (uz / d) * p.r * 0.3);
       });
+      // Dedicated routes reserve their events. In the Descent the order is fixed.
+      if (this.node.key === 'descent') {
+        this.parade = { i: land[0], t: 1, lost: 0 };
+        this.enc[land[1]].waves = [{ tide: 1 }];
+        this.raiseAltar(land[2], lay);
+        return;
+      }
+      if (!this.s.boss || !land.length) return;
       // something else going on: seldom on the island where you land
       const spots = [...land].sort(() => Math.random() - 0.5),
         // the sea comes in on most islands, once, and where nothing else is going on
-        sea = !S && Math.random() < 0.85 ? spots[2] || spots[0] : 0,
+        sea = !S && land.length > 2 && Math.random() < 0.85 ? spots[2] || spots[0] : 0,
         walk = S ? 2 : Math.random() < 0.75 && spots[0] !== sea ? spots[0] : 0,
         altar = S ? 3 : Math.random() < 0.75 ? spots[1] : 0;
       if (sea) this.enc[sea].waves = [this.enc[sea].waves[0], { tide: 1 }];
@@ -442,8 +450,11 @@ export const Encounters = (Base) =>
     }
     // after a death the altar sleeps again and its besiegers are gone; you may try once more
     eventReset() {
+      if (this.shrine?.on) this.eventResetForAltar();
+    }
+    eventResetForAltar() {
       const A = this.shrine;
-      if (!A?.on) return;
+      A.done = false;
       A.on = false;
       A.wake = 0;
       A.left = ALTAR;

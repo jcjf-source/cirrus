@@ -1,0 +1,169 @@
+// Shared vocabulary for the courts. All timings go through bossTurn, so Tailwind
+// speeds up the warning and the hit together and a dead boss cannot finish a cast.
+import { sfx } from './audio.js';
+import { DANGER } from './fx.js';
+
+const { sin, cos, PI, hypot, atan2 } = Math;
+export const point = ({ x, z }) => ({ x, z });
+export const distance = (a, b) => hypot(a.x - b.x, a.z - b.z);
+export const direction = (a, b) => atan2(b.x - a.x, b.z - a.z);
+export const offset = (p, yaw, d) => ({ x: p.x + sin(yaw) * d, z: p.z + cos(yaw) * d });
+export const between = (p, a, b, r) => {
+  const dx = b.x - a.x, dz = b.z - a.z,
+    t = ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1);
+  return t >= 0 && t <= 1 && hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) <= r;
+};
+const GOLD = 0xffc859, SHADE = 0x6543c9;
+
+export class Turn {
+  constructor(g, e) {
+    const { at, mark, live, q, two } = g.bossTurn(e);
+    Object.assign(this, { g, e, at, mark, live, q, two, B: e.B, p: g.p });
+    this.origin = point(e);
+    this.target = point(g.p);
+    this.yaw = e.face = direction(e, g.p);
+    e.fix = true;
+    e.m.atk = 0.15;
+    sfx('warn', 0.75, g.pan(e.x));
+  }
+  // During the last few tenths of a second the boss is free to close distance.
+  end(duration, rest = 0.8) {
+    this.e.next = (duration + rest) * this.q;
+    this.at(duration, () => {
+      this.e.fix = false;
+      this.e.m.atk = 0;
+      this.e.sealed = null;
+    });
+  }
+  exposed(t = 1.7) {
+    const { g, e } = this;
+    e.vuln = t;
+    e.sag = 0.55;
+    g.num(e, 'Exposed', 'crit');
+    g.fx.sparks(e.x, 1.6, e.z, 14, [GOLD], 7);
+    g.shake(0.32);
+  }
+  // Watch a moving target until the cue is resolved or the turn is cancelled.
+  during(duration, tick) {
+    let elapsed = 0;
+    this.g.tasks.push((dt) => {
+      if (!this.live()) return false;
+      elapsed += dt / this.q;
+      return tick(Math.min(1, elapsed / duration), dt) !== false && elapsed < duration;
+    });
+  }
+  // Fixed danger circle, with optional counterplay on impact.
+  pulse(position, r = 3, delay = 1, damage = 1, result) {
+    const { g, e } = this, { x, z } = position;
+    this.mark('circle', x, z, { r, dur: delay });
+    this.at(delay, () => {
+      e.m.atk = 1;
+      g.fx.ring(x, z, r, DANGER, 0.32);
+      g.fx.beam(x, z, r * 0.45, GOLD, 0.27, 6);
+      sfx('boom', 0.55, g.pan(x));
+      const hit = g.blow(e, (a, b) => hypot(a - x, b - z) <= r, e.dmg * damage);
+      result?.(hit);
+    });
+  }
+  line(from, to, width = 3, delay = 1, damage = 1, result) {
+    const a = point(from), b = point(to), yaw = direction(a, b), len = distance(a, b);
+    if (len < 0.1) return this.pulse(a, width / 2, delay, damage, result);
+    this.mark('line', a.x, a.z, { w: width, len, yaw, dur: delay });
+    this.at(delay, () => {
+      const { g, e } = this;
+      e.m.atk = 1;
+      g.fx.decal('line', a.x, a.z, { w: width, len, yaw, solid: 1, dur: 0.2, c: GOLD, fade: 1 });
+      sfx('swing', 0.55, g.pan(a.x));
+      const hit = g.blow(e, (x, z) => between({x, z}, a, b, width / 2), e.dmg * damage);
+      result?.(hit);
+    });
+  }
+  // Red lanes cover the full court along one axis. Leave a traversable gap.
+  lanes(gap, yaw = 0, delay = 1.4, stride = 0) {
+    for (let i = -3; i <= 3; i++) {
+      if (i === gap) continue;
+      const m = offset(this.B, yaw + PI / 2, i * 5);
+      this.line(offset(m, yaw, -16), offset(m, yaw, 16), 5, delay + (i + 3) * stride, 0.92);
+    }
+  }
+  volley(from, count, yaw = this.yaw, spread = PI * 2, speed = 7, curl = 0) {
+    const { g, e } = this;
+    e.m.atk = 1;
+    for (let i = 0; i < count; i++) {
+      const f = yaw + spread * ((i + 0.5) / count - 0.5);
+      g.shoot(from.x, from.z, f, speed, e.dmg * 0.63, 0.32, { curl });
+    }
+    sfx('choir', 0.5, g.pan(from.x));
+  }
+  // Run the full length of the marked lane and leave the crown exposed on a miss.
+  rush(to, delay = 1, width = 3.6, miss = true) {
+    const { g, e } = this, start = point(e), yaw = e.face = direction(e, to);
+    const stop = g.world.clampPos(point(to), e.r + 0.2);
+    this.mark('line', start.x, start.z, { len: Math.max(0.1, distance(start, stop)), w: width, yaw, dur: delay });
+    this.at(delay, () => {
+      let hit = false;
+      e.m.atk = 1;
+      sfx('heavy');
+      this.during(0.52, (u) => {
+        e.x = start.x + (stop.x - start.x) * u;
+        e.z = start.z + (stop.z - start.z) * u;
+        if (!hit && distance(e, g.p) < width * 0.5) {
+          hit = true;
+          g.hurt(e.dmg * 1.2, e);
+        }
+        if (u === 1) {
+          g.fx.dust(e.x, e.z, 16, 2);
+          g.fx.ring(e.x, e.z, width, GOLD);
+          g.shake(0.5);
+          if (!hit && miss) this.exposed(2.3);
+        }
+      });
+    });
+  }
+  // A violet spot is safe from the whole-floor attack. Some shelters subsequently collapse.
+  shelter(position, r, delay = 1.9, collapse = false, drift = 0) {
+    const { g, e, B } = this;
+    const spot = point(position);
+    this.mark('circle', B.x, B.z, { r: B.r, dur: delay, a: 0.65 });
+    this.mark('circle', spot.x, spot.z, { r, c: SHADE, solid: 1, dur: delay, track: (m, t) => {
+      spot.x = position.x + drift * (t - 0.5);
+      m.position.x = spot.x;
+    } });
+    this.at(delay, () => {
+      g.blow(e, (x, z) => hypot(x - spot.x, z - spot.z) > r, e.dmg * 1.25);
+      g.fx.ring(spot.x, spot.z, r, SHADE);
+      sfx('big', 0.5);
+      if (collapse) this.pulse(spot, r, 0.95);
+    });
+  }
+  // Gold means collect. A missed offering expires and never leaves a permanent ward.
+  offering(position, duration, take, miss, radius = 2) {
+    const { g } = this, q = point(position);
+    const sign = this.mark('circle', q.x, q.z, { r: radius, c: GOLD, dur: duration });
+    const beam = g.fx.beam(q.x, q.z, 0.5, GOLD, duration * this.q, 5);
+    this.e.marks.push(beam);
+    this.during(duration, (t) => {
+      if (distance(q, g.p) < radius) {
+        g.fx.kill(sign);
+        g.fx.kill(beam);
+        g.fx.ring(q.x, q.z, 3, GOLD);
+        sfx('ready');
+        take?.();
+        return false;
+      }
+      if (t === 1) miss?.();
+    });
+  }
+  guards(kind, count, radius = 5) {
+    const { g, B, e } = this;
+    const alive = () => g.foes.filter((f) => f.pack === 'boss' && !f.dead && f !== e);
+    const need = count - alive().length;
+    for (let i = 0; i < need; i++) {
+      const q = offset(B, this.yaw + i * 2 * PI / need, radius);
+      const f = g.spawn(kind, q.x, q.z, g.bossAt, 'boss', false, true);
+      f.xpk = 0;
+      g.entrance(f, 'beam', i * 0.06);
+    }
+    return () => alive().length;
+  }
+}

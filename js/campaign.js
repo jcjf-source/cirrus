@@ -1,55 +1,38 @@
-// The voyage through the realms, and the player's star chart.
-import { layout } from './world.js';
+// The ship, shared conquest and the player's star chart.
 import { sfx } from './audio.js';
-import { BOSSES } from './bosses.js';
+import { pick } from './random.js';
+import { COURTS } from './roster.js';
+import { NODES, record, DESCENT, clockTime } from './atlas.js';
+import { bombard, omenName } from './fragments.js';
+import { practiceKit } from './practice.js';
 import * as D from './data.js';
+
+export const PATRONS = {
+  stolen: 'Fire a ray along your blade',
+  aurelienne: 'Send three rays through the crowd',
+  stag: 'Stun enemies in a wide circle',
+  lamp: 'Call down fire on the nearest enemy',
+  choir: 'Echo your blow in two pulses',
+  vesper: 'Sweep both flanks with a broadside',
+  meridian: 'Recover two seconds of all cooldowns',
+  duel: 'Ready a critical strike and restore a dodge',
+  oria: 'Launch enemies into the air',
+  redactor: 'Recover 20 Umbra',
+  yselle: 'Gain a ward for 12% of your life',
+  gardeners: 'Bleed and weaken nearby enemies',
+  dragon: 'Lay three blasts along your blade',
+};
 
 export const Campaign = (Base) =>
   class extends Base {
-    /* ---------- realms ---------- */
-    get realmIndex() {
-      const s = this.s;
-      return (s.realm ??= D.realmAt(s.tier));
-    }
     realm() {
-      return D.REALMS[this.realmIndex];
+      return D.realmById[this.s.realm];
     }
-    // what the target asks for and how far along it is
-    goal() {
-      const R = this.realm(),
-        n = Math.min(R.goal.n, R.goal.kind === 'tier' ? this.s.best || 0 : this.s.goal || 0);
-      return { realm: R, text: R.goal.text, n, need: R.goal.n, done: this.realmDone(this.realmIndex) };
+    get node() {
+      return NODES[this.s.node];
     }
-    realmDone(i) {
-      return !!this.s.done?.includes(D.REALMS[i].id);
-    }
-    progress(kind, n) {
-      const s = this.s,
-        R = this.realm(),
-        g = R.goal;
-      if (this.realmDone(this.realmIndex)) return;
-      if (kind === 'tier') s.best = Math.max(s.best || 0, n);
-      if (kind !== g.kind) return;
-      if (kind !== 'tier') s.goal = (s.goal || 0) + n;
-      if ((kind === 'tier' ? s.best : s.goal) < g.n) return;
-      s.done = [...(s.done || []), R.id];
-      const mid = kind === 'chests' || kind === 'elites';
-      this.after(mid ? 1.4 : 2.2, () => {
-        const p = this.p;
-        sfx('level');
-        this.fx.beam(p.x, p.z, 1.4, 0x6b2468, 1.2, 22);
-        this.toss(this.make(3), p.x, p.z);
-        this.coins(p.x, p.z, 16);
-      });
-      this.after(mid ? 1.6 : 7.4, () => this.ui.banner(R.name, R.end));
-      this.save();
-    }
-    // called once an island is dark
-    onClear() {
-      const s = this.s;
-      this.progress('clears', 1);
-      this.progress('omens', s.omens.length);
-      this.progress('tier', s.tier + 1);
+    get conquest() {
+      return this.account.chart;
     }
     enter(i) {
       const fresh = i === 0 && !this.seen[0];
@@ -61,67 +44,98 @@ export const Campaign = (Base) =>
       this.after(3.9, () => this.ui.banner(R.name, R.story));
     }
     begin() {
-      void this.realmIndex;
+      this.run = this.node === DESCENT ? { seconds: 0, stolen: false, bound: false, returned: false } : null;
+      if (this.practice) practiceKit(this.s, this.practice.kit);
       super.begin();
-    }
-
-    /* ---------- where the airship can go ---------- */
-    voyages() {
-      const s = this.s,
-        now = this.realmIndex,
-        over = this.realmDone(D.REALMS.length - 1),
-        next = Math.min(now + 1, D.REALMS.length - 1),
-        t = s.tier + 1,
-        out = [],
-        // someone you have not met comes first, then whoever you met longest ago
-        bosses = Object.keys(BOSSES).sort((a, b) => s.faced.indexOf(a) - s.faced.indexOf(b));
-      for (let i = 0; i < 3; i++) {
-        // a finished realm opens the next one; an unfinished one keeps you until its target is met
-        let r = now,
-          tier = t + (i === 2 ? 1 : 0);
-        if (over) r = (s.clears + i * 2) % D.REALMS.length;
-        else if (tier > D.REALMS[now].to) {
-          if (this.realmDone(now)) r = next;
-          else tier = Math.max(s.tier, D.REALMS[now].to);
-        }
-        const R = D.REALMS[r],
-          n = Math.min(3, i === 0 ? 1 : (i === 1 ? (t > 2 ? 2 : 1) : 2) + (t > 9 ? 1 : 0)),
-          own = [...R.omens].sort(() => Math.random() - 0.5),
-          rest = D.OMENS.map((o) => o.id)
-            .filter((o) => !own.includes(o))
-            .sort(() => Math.random() - 0.5),
-          pals = R.pals.filter((p) => D.PALETTES[p]);
-        let seed, name;
-        // no two islands of one name on the same chart
-        do {
-          seed = (1 + Math.random() * 1e9) | 0;
-          name = layout(seed, false).name;
-        } while (out.some((v) => v.name === name));
-        // the first two omens belong to the realm, a third can be anything
-        const omens = [];
-        for (const o of [own[i % own.length], own[(i + 1) % own.length], rest[i]].slice(0, n)) if (!omens.includes(o)) omens.push(o);
-        out.push({
-          seed,
-          tier,
-          omens,
-          realm: r,
-          realmName: R.name,
-          story: r !== now || over ? R.story : '',
-          pal: pals[(s.clears + i) % pals.length] || 'dawn',
-          name,
-          boss: bosses[i % bosses.length],
-        });
+      if (this.practice?.preview === this.node) {
+        // Direct links put the camera on the chosen encounter immediately.
+        const court = this.world.lay.P[this.bossAt];
+        this.cine = null;
+        this.ui.cine(false);
+        Object.assign(this.p, { x: court.x, z: court.z + 5, act: null });
+        this.hero.lift = 0;
+        this.look.set(this.p.x, 0, this.p.z);
       }
-      return out;
     }
     sail(v) {
-      const s = this.s;
-      if (v.realm !== undefined && v.realm !== s.realm) {
-        s.realm = v.realm;
-        s.goal = 0;
+      Object.assign(this.s, v, { first: false, finished: false });
+      this.docked = false;
+      this.begin();
+    }
+    // A perfect release carries the current patron's miracle. Borrowed fire in the
+    // Descent belongs to Ignace again at half health unless the altar was kept.
+    miracle() {
+      const { p, st, run } = this, s = this.s, a = this.hero.face, x = p.x, z = p.z;
+      if (run ? !run.stolen || run.returned : s.sun !== 'carry') return;
+      const patron = run ? 'lamp' : s.patron || 'stolen';
+      this.fx.ring(x, z, 2.1, 0xffdf88);
+      switch (patron) {
+        case 'stag': return this.boom(x, z, 6, 1, { stun: 2, proc: 1 });
+        case 'lamp': {
+          const t = this.target(12) || p;
+          return bombard(this, t.x, t.z);
+        }
+        case 'choir':
+          for (const t of [0.28, 0.58]) this.after(t, () => this.boom(x, z, 4, 0.95, { proc: 1 }));
+          return;
+        case 'vesper':
+          for (const d of [-1, 1]) this.fissure(a + d * Math.PI / 2, 1, x, z);
+          return;
+        case 'meridian':
+          for (const id in p.cds) p.cds[id] = Math.max(0, p.cds[id] - 2);
+          return;
+        case 'duel':
+          p.sure = true;
+          p.sureT = 4;
+          p.dodges = Math.min(st.motion ? 2 : 1, p.dodges + 1);
+          return;
+        case 'oria': return this.boom(x, z, 5, 1.5, { lift: 8, proc: 1 });
+        case 'redactor': p.um = Math.min(100, p.um + 20); return;
+        case 'yselle': this.pw.ward = Math.max(this.pw.ward, st.life * 0.12); return;
+        case 'gardeners': return this.near(x, z, 6, (e) => { this.bleed(e); e.vuln = 4; });
+        case 'dragon':
+          for (const d of [3, 6, 9]) bombard(this, x + Math.sin(a) * d, z + Math.cos(a) * d);
+          return;
+        case 'aurelienne':
+          for (const d of [-0.42, 0, 0.42]) this.fissure(a + d, 0.48, x, z);
+          return;
+        default: this.fissure(a, 0.75, x, z);
       }
-      s.boss = v.boss;
-      super.sail(v);
+    }
+    // Guaranteed items wait in the ship's hold if there is no room in the bag.
+    reward(item) {
+      if (this.s.bag.length < D.BAG_SIZE) this.take(item);
+      else {
+        this.s.parcel.push(item);
+        this.ui.toast('Bag full. Claim your spoils from the Firmament.');
+      }
+    }
+    onClear() {
+      if (this.s.finished) return;
+      this.s.finished = true;
+      const s = this.s, { node, first, learned, fast, eclipse } = record(this.conquest, s, this.run),
+        ruler = node.key === 'ruler';
+      if (ruler && first) {
+        s.patron = COURTS[node.realm][4];
+        this.reward(this.make(3));
+      }
+      if (s.sun === 'relight' || (node.boss && ['a','b'].includes(node.key) && (first || Math.random() < 0.4))) {
+        const set = D.SETS.find((q) => q.id === node.set);
+        const own = [...Object.values(s.gear), ...s.bag, ...s.parcel],
+          missing = set.pieces.filter((piece) => !own.some((it) => it?.set === set.id && piece.slot === it.slot));
+        this.reward(D.makeItem(this.il(), 2, null, null, pick(missing.length ? missing : set.pieces)));
+      }
+      if (node.key === 'hunt') s.shards += 100;
+      if (node.key === 'beyond' && first) this.reward(this.make(3));
+      if (this.run) {
+        const time = clockTime(Math.ceil(this.run.seconds));
+        this.after(1.5, () => this.ui.toast(time + (fast ? ' · Depth cleared' : ' · Time elapsed') +
+          (eclipse ? ' · Eclipse unlocked · ' + omenName(eclipse) : ''), 4500));
+      } else if (learned) {
+        this.after(1.6, () => this.ui.toast(omenName(learned) + ' stolen · Open Skills to equip it', 5000));
+      }
+      if (ruler && first) this.after(7.5, () => this.ui.banner(this.realm().name, this.realm().end));
+      this.save();
     }
 
     /* ---------- the star chart ---------- */

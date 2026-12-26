@@ -3,13 +3,11 @@ import { T, Geo, TAU, lerp, rand, pick, ico, pbr } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 
-const BAG = 30;
-
 export const Loot = (Base) =>
   class extends Base {
     /* ---------- loot ---------- */
     il() {
-      return Math.max(1, Math.round(1 + this.s.tier * 2.4 + Math.min(3, (this.s.lvl - 1) * 0.35)));
+      return D.itemLevel(this.s.tier, this.s.lvl);
     }
     luck() {
       return (
@@ -19,7 +17,7 @@ export const Loot = (Base) =>
     // every mythic power the player owns or has learned
     known() {
       const s = this.s;
-      return new Set([...Object.values(s.gear), ...s.bag].map((i) => i?.myth).concat(Object.keys(s.codex)));
+      return new Set([...Object.values(s.gear), ...s.bag, ...s.parcel].map((i) => i?.myth).concat(Object.keys(s.codex)));
     }
     // makes one item. No rarity given: luck decides, and luck remembers how long it has been unkind
     make(r, slot, up = 0) {
@@ -49,7 +47,7 @@ export const Loot = (Base) =>
     // sets you have begun come up more often than sets you have not
     setPiece(slot) {
       const s = this.s,
-        own = [...Object.values(s.gear), ...s.bag].filter((i) => i?.set),
+        own = [...Object.values(s.gear), ...s.bag, ...s.parcel].filter((i) => i?.set),
         has = (S, p) => own.some((i) => i.set === S.id && i.slot === p.slot),
         all = D.SETS.flatMap((S) => S.pieces.map((p) => ({ S, p }))).filter((q) => !slot || q.p.slot === slot),
         want = all.filter((q) => !has(q.S, q.p) && own.some((i) => i.set === q.S.id));
@@ -199,7 +197,7 @@ export const Loot = (Base) =>
               }
             }
           } else if (d < 2.1) {
-            if (this.s.bag.length >= BAG) {
+            if (this.s.bag.length >= D.BAG_SIZE) {
               if (!this.fullT || this.time - this.fullT > 4) {
                 this.fullT = this.time;
                 this.ui.toast('Your bag is full. Scrap something', 2600);
@@ -211,7 +209,7 @@ export const Loot = (Base) =>
           }
         }
         // once the island is dark, spoils left far behind find their way to you
-        if (this.bossDead && !own && !l.gone && d > 18 && l.t > 5 && !p.dead && this.s.bag.length < BAG) {
+        if (this.bossDead && !own && !l.gone && d > 18 && l.t > 5 && !p.dead && this.s.bag.length < D.BAG_SIZE) {
           l.gone = 1;
           left.push(l.it);
         }

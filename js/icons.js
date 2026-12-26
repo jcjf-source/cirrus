@@ -1,4 +1,5 @@
 // The pictures of the menus. All are paintings, cut from concept-art/ by tools/uikit.py, but for the islands and the loudspeaker, which are drawn here as SVG.
+import { PORTRAITS } from './roster.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
 export const skillArt = (id) => pic(id);
 export const glyph = (id) => pic('glyph-' + id);
@@ -6,7 +7,7 @@ export const omenArt = (id) => pic('omen-' + id);
 // what is running on you: a skill, or a state with a picture of its own
 export const buffArt = (id) => pic(['hunger', 'oath', 'gift', 'still', 'husk'].includes(id) ? 'buff-' + id : id);
 // who waits at the end. met: false shows only that somebody is there
-export const bossArt = (id, met = true) => pic('boss-' + (met ? id : 'other'), 'emblem ' + (met ? '' : 'unmet'));
+export const bossArt = (id, met = true) => pic('boss-' + (met && PORTRAITS.has(id) ? id : 'other'), 'emblem ' + (met ? '' : 'unmet'));
 
 /* ---------- what can be worn ---------- */
 // one picture for each base. Six swords share three blades, as they do in his hands (look in items.js)

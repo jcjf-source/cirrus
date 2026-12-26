@@ -4,6 +4,7 @@ import { DANGER, SPARK, FLAME, PUFF } from './fx.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
 import { RIM, RIM_K } from './hero.js';
 import { sfx, setMood, step } from './audio.js';
+import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
@@ -32,6 +33,7 @@ export const Combat = (Base) =>
         e.shield -= a;
         e.hp -= d - a;
       } else e.hp -= d;
+      if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
       if (e.horde) {
         this.num(e, d, crit ? 'crit' : o.dot ? 'dot' : '');
@@ -53,7 +55,7 @@ export const Combat = (Base) =>
         const sd = (o.side || 0) * 0.65,
           ux = dx / l + (dz / l) * sd,
           uz = dz / l - (dx / l) * sd,
-          ul = Math.hypot(ux, uz);
+          ul = Math.hypot(ux, uz) || 1;
         e.vx += (ux / ul) * kn;
         e.vz += (uz / ul) * kn;
         if (kn > 0.5) e.kb = 0.45;
@@ -362,7 +364,7 @@ export const Combat = (Base) =>
     }
     hurt(d, src) {
       const p = this.p;
-      if (p.dead || this.mode !== 'play') return false;
+      if (p.dead || this.mode !== 'play' || this.practice?.safe) return false;
       if (p.inv > 0) {
         if (p.act?.id === 'dodge' && p.act.t < 0.26) this.perfect();
         return false;
@@ -512,6 +514,7 @@ export const Combat = (Base) =>
     can(id) {
       const p = this.p,
         k = D.SKILLS[id];
+      if (this.boss?.sealed === id) return 'cd';
       if (this.s.lvl < k.lvl) return 'lvl';
       if (id === 'leap' && this.s.mods.leap === 'twice' ? p.leaps < 1 : p.cds[id] > 0) return 'cd';
       if (!this.canPay(id)) return this.st.blood ? 'hp' : 'um';
@@ -665,6 +668,7 @@ export const Combat = (Base) =>
         sfx('night');
         p.inv = Math.max(p.inv, 0.5);
       }
+      armFragment(this.s, p.act);
       this.onSkill(id);
     }
     // who a swing at this angle is meant for, if they are near enough to step to
@@ -783,16 +787,17 @@ export const Combat = (Base) =>
       }
       if (a.id === 'fissure') {
         const go = (m) => {
-          for (const d of md === 'fork' ? [-0.42, 0, 0.42] : [0]) this.fissure(f + d, m * (md === 'fork' ? 0.65 : 1), p.x, p.z);
+          for (const d of md === 'fork' ? [-0.42, 0, 0.42] : [0]) this.fissure(f + d, m * (md === 'fork' ? 0.65 : 1), p.x, p.z, a.gem);
         };
         go(1);
+        echo(this, a, f, p.x, p.z);
         if (md === 'after') {
           const x = p.x,
             z = p.z;
           this.after(0.6, () => this.fissure(f, 0.7, x, z));
         }
       }
-      if (a.id === 'chain') this.chain(f, md);
+      if (a.id === 'chain') this.chain(f, md, a.gem);
       if (a.id === 'roar') {
         sfx('roar');
         p.roar = 8 * (1 + s.roard);
@@ -901,7 +906,7 @@ export const Combat = (Base) =>
         }
       });
     }
-    fissure(f, mult, x = this.p.x, z = this.p.z) {
+    fissure(f, mult, x = this.p.x, z = this.p.z, gem) {
       const sx = Math.sin(f),
         sz = Math.cos(f),
         L = 10 * (1 + this.st.area),
@@ -924,13 +929,13 @@ export const Combat = (Base) =>
         this.near(x + sx * d, z + sz * d, 1.35 * (1 + this.st.area), (e) => {
           if (!hit.has(e)) {
             hit.add(e);
-            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4 });
+            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4, gem });
           }
         });
         return d < L;
       });
     }
-    chain(f, md) {
+    chain(f, md, gem) {
       const p = this.p,
         round = md === 'round',
         R = (round ? 7 : 9.5) * (1 + this.st.area * 0.5);
@@ -948,7 +953,7 @@ export const Combat = (Base) =>
         this.fx.chainTo(p, e.x, e.z, e, got.length);
         this.after(0.13, () => {
           if (e.dead) return;
-          this.hit(e, D.SKILLS.chain.mult, { src: 'chain', knock: 0, stun: 0.8 });
+          this.hit(e, D.SKILLS.chain.mult, { src: 'chain', knock: 0, stun: 0.8, gem });
           if (md === 'barbed' && !e.dead) {
             e.bleed = 4;
           }
@@ -1103,7 +1108,8 @@ export const Combat = (Base) =>
             a.fired = true;
             h.lift = 0;
             const r = 3.5 * (1 + s.area);
-            this.boom(p.x, p.z, r, D.SKILLS.leap.mult, { src: 'leap', stun: 1.1, knock: 11 });
+            this.boom(p.x, p.z, r, D.SKILLS.leap.mult, { src: 'leap', stun: 1.1, knock: 11, gem: a.gem });
+            echo(this, a, h.face, p.x, p.z);
             this.onLand();
             this.freeze = 0.05;
             this.shake(0.6);
@@ -1147,7 +1153,7 @@ export const Combat = (Base) =>
             a.tick = 0.23 / (1 + s.aspd) / (p.roar > 0 ? 1.2 : 1);
             a.n++;
             sfx('whirl', a.n);
-            this.near(p.x, p.z, r, (e) => this.hit(e, D.SKILLS.whirl.mult, { src: 'whirl', knock: this.s.mods.whirl === 'pull' ? 0 : 1.6 }));
+            this.near(p.x, p.z, r, (e) => this.hit(e, D.SKILLS.whirl.mult, { src: 'whirl', knock: this.s.mods.whirl === 'pull' ? 0 : 1.6, gem: a.gem }));
             if (this.s.mods.whirl === 'blades' && a.n % 2 === 0) {
               const f0 = rand(TAU);
               for (let k = 0; k < 3; k++) this.blade(f0 + (k * TAU) / 3);
@@ -1259,7 +1265,7 @@ export const Combat = (Base) =>
       if (a?.id !== 'arrive' && !(p.act?.id === 'arrive'))
         // the words over the gate are for the bridge: once inside, there is no time to read
         this.enter(on < 0 && Math.hypot(p.x - B.x, p.z - B.z) < B.r + 8 ? this.bossAt : on || (this.seen[0] ? 0 : -1));
-      if (!this.boss && !this.bossDead && Math.hypot(p.x - B.x, p.z - B.z) < B.r - 3) this.bossStart(B);
+      if (!this.boss && !this.bossDead && !this.objective && Math.hypot(p.x - B.x, p.z - B.z) < B.r - 3) this.arriveAtCourt(B);
       if (
         this.chest &&
         !this.chest.open &&
@@ -1365,7 +1371,6 @@ export const Combat = (Base) =>
     openChest() {
       const c = this.chest;
       c.open = true;
-      this.progress('chests', 1);
       sfx('loot', 2);
       this.fx.beam(c.x, c.z, 0.8, 0xffd24a, 1.1);
       this.fx.burst(c.x, 1, c.z, 30, [0xffd24a, 0xffffff], 7, { vy: 6 });

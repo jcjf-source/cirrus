@@ -173,7 +173,6 @@ export const Powers = (Base) =>
           this.fx.sparks(f.x, 1, f.z, 6, [0xff9df0, LILAC], 7);
         }
       }
-      if (e.elite) this.progress('elites', 1);
       // omens
       if (this.omen('splinter') && e.dmg && (!e.horde || Math.random() < 0.12))
         for (let k = 0, n = e.kind === 'wisp' ? 3 : 5, a = rand(TAU); k < n; k++) this.shoot(e.x, e.z, a + (k / n) * TAU, 4.6, e.dmg * 0.5, 0.24);
@@ -263,6 +262,7 @@ export const Powers = (Base) =>
       if (s.myth.hourglass && id !== 'whirl') for (const k in p.cds) if (k !== id && p.cds[k] > 0) p.cds[k] -= 1;
     }
     onFire(a) {
+      if (a.gleam) this.miracle();
       const p = this.p,
         f = this.hero.face,
         s = this.st,
@@ -437,7 +437,7 @@ export const Powers = (Base) =>
         }
       }
       this.moon(dt, !!s.myth.moon);
-      if (awake && this.omen('ash') && (w.ash -= dt) <= 0) {
+      if (awake && this.omen('ash') && (!this.run?.stolen || this.run.returned) && (w.ash -= dt) <= 0) {
         w.ash = rand(3, 5);
         const x = p.x,
           z = p.z;

@@ -6,39 +6,41 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 ## Where we are
 
-The current voyage offers three procedural destinations. Tier drives realm progression, enemy strength and item level. Four realms are active, the Painted Orchards are parked and the Ivory Throne is proposed. Six rulers already have fights. The game rotates them across voyages. The proposed campaign gives each one a home while retaining rematches elsewhere.
+The [playable prototype](README.md#try-the-campaign) has the full chart, 144 sites, six Beyond trials and one repeatable Descent. Six bosses have their original bodies and fights. Sixty more have individual attack scripts on existing rigs. The shared scenery, placeholder models and provisional rewards let us play through the route while art is in production.
 
-The Gladiator already has six skills with three choices each, a passive star chart, sets, mythics and a forge. Build on those systems and the existing Tide, procession and altar encounters.
+The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
 ## Next sprint
 
-1. Record a baseline browser save and representative combat scenarios. Map the fields used by [game](js/game.js), [campaign](js/campaign.js), [loot](js/loot.js) and [realms](js/realms.js).
-2. Migrate a copy of that save into account and character records. Verify reload, export, import and character switching before writing over any existing progress.
-3. Make mission identity, realm completion and selected difficulty independent. Replay the Shelf after reaching the Lamps and check that both retain their progress.
-4. Define the Gladiator, skill tags and the distinction between manual and triggered attacks. Keep the current six skills and controls working.
-5. Guarantee Second Verse on one marked voyage. Equip it on Eclipse Leap or Earthsplitter at the airship, then try both faces on the next island.
-6. Add Falling Candles and Shrapnel Saints. Compare one dense pack and one mobile ruler with each fragment, on mouse and touch.
+1. Play the Shelf from a fresh save on mouse and touch. Time the opening voyage and both branches. Check whether players find the Reliquary and understand carrying the sun and relighting a destination.
+2. Compare Pascal, the Nine Doves, Dame Parasol, the Other Guest and Aurelienne. Test telegraphs, arena spacing, deaths and rematches. Replace stand-ins one encounter at a time using [practice links](README.md#practice-and-artwork).
+3. Try five Gladiator builds against a dense pack and a mobile ruler. Log damage by source and check whether both faces of each fragment have a useful role.
+4. Compare the two paths through the Descent with ordinary gear. Tune the provisional six-minute target, the altar cost and the reward for finishing late.
+5. Prototype the [realm enemies](ENEMIES.md) in pairs. Start with the Basin Keeper and Dovecote Runner on the Shelf, then the Thornbound Gardener and Orchard Maw in the Orchards.
+6. Give the next realms their own objectives, loot and scenery. Verify four polished realms before recruiting a second class.
 
 **Before expanding**, check whether players can explain where a power came from, predict how it behaves and find a reason to swap it. If one face wins every encounter, change its targeting or timing before adding sockets.
 
 ## 0.1 · Foundations
 
-- [ ] Version saves, preserve the existing hero, support multiple characters and separate shared unlocks from individual builds.
-- [ ] Track persistent node IDs, completed realms, equipment level, mission difficulty and eventual Descent depth independently.
-- [ ] Define class, weapon and skill compatibility data. Identify class-specific nodes on the existing star chart.
-- [ ] Add development controls for levels, gear, enemy packs, bosses, damage breakdown and horde performance.
+- [x] Version saves, preserve the existing hero, support multiple characters and separate shared unlocks from individual builds.
+- [x] Track persistent node IDs, completed realms, equipment level, mission difficulty and Descent depth independently.
+- [x] Define the Gladiator, weapon type, skill tags and fragment compatibility.
+- [ ] Identify class-specific nodes on the existing star chart.
+- [x] Add practice controls for bosses, gear, tiers and invulnerability.
+- [ ] Add level and enemy pack controls, damage breakdown and horde performance measurements.
 
 **Ready when** an old save survives a round trip, a second character can start cleanly and replaying an earlier realm leaves campaign progress intact.
 
 ## 0.2 · Stolen Divinity
 
-- [ ] Add the Reliquary, guaranteed first acquisition from marked voyages, free reassignment at the ship and visible compatibility. Keep innate skill specialisations.
-- [ ] Start with one equipped fragment. Expose both faces for testing. In the campaign, unlock Light on acquisition and earn Eclipse through the Descent.
-- [ ] Trigger once per manual cast. Test echoes, channelled skills and the four Earthsplitters generated by The Condemned for runaway effects.
+- [x] Add the Reliquary, guaranteed first acquisition from marked voyages, free reassignment at the ship and visible compatibility. Keep innate skill specialisations.
+- [x] Start with one equipped fragment. Expose both faces for testing. In the campaign, unlock Light on acquisition and earn Eclipse through the Descent.
+- [x] Trigger once per manual cast. Test echoes, channelled skills and the four Earthsplitters generated by The Condemned for runaway effects.
 
 | Fragment | Light | Eclipse |
 |---|---|---|
-| Second Verse | Repeat a Leap impact on landing | Leave the second impact at takeoff |
+| Second Verse | Repeat Leap on landing or echo Earthsplitter | Blast at takeoff or reverse Earthsplitter |
 | Falling Candles | Bombard the struck enemy | Mark the caster's position for a delayed blast |
 | Shrapnel Saints | Scatter sparks across a pack on kill | Direct the sparks into a surviving champion |
 
@@ -48,14 +50,14 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 
 ## 0.3 · The Firmament
 
-- [ ] Replace the three random offers with a persistent branching map. Keep procedural encounters within nodes, selectable difficulty, visible loot, boss shortcuts and realm completion rewards.
-- [ ] Prototype the Shelf on the current voyage cards first. After the tutorial, choose Pascal for The Condemned or the Nine Doves for Regalia of the Storm. Either branch reaches the finale. Clear both for repeat hunts.
-- [ ] Introduce the stolen sun. Carry it for a borrowed miracle or relight the destination for an extra omen and guaranteed featured set piece. Return it after victory or defeat.
+- [x] Replace the three random offers with a persistent branching map. Keep procedural encounters within nodes, selectable difficulty, visible loot, boss shortcuts and realm completion rewards.
+- [x] Prototype the Shelf on the branching chart. After the tutorial, choose Pascal for The Condemned or the Nine Doves for Regalia of the Storm. Either branch reaches the finale. Clear both for repeat hunts.
+- [x] Introduce the stolen sun. Carry it for a borrowed miracle or relight the destination for an extra omen and guaranteed featured set piece. Choose again on the next departure.
 - [ ] Support extermination, champion hunts, Tide survival, altar defence, procession interception, relic recovery, assassinations and eclipse missions.
 
 ### Full campaign target
 
-**12 realms × 12 nodes = 144 destinations.** Each realm has two branch bosses, an optional hunt, a secret boss and a ruler. Six additional endgame fights bring the proposed roster to **66 unique encounters**. See [all boss concepts and their mechanics](BOSSES.md).
+**12 realms × 12 nodes = 144 destinations.** Each realm has two branch bosses, an optional hunt, a secret boss and a ruler. Six additional endgame fights bring the prototype roster to **66 unique encounters**. See [all boss concepts and their mechanics](BOSSES.md).
 
 | Order | Realm | Home ruler | Status of fight |
 |---:|---|---|---|
@@ -63,20 +65,20 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 | 2 | Painted Orchards | Florimond, the Well Fed | Existing fight |
 | 3 | Thousand Lamps | Ignace, the Lamplighter | Existing fight |
 | 4 | Choir Stair | Evensong, the Voice of All | Existing fight |
-| 5 | Silent Sea | Admiral Vesper, the Last Ashore | Concept |
-| 6 | Court of Hours | Meridian, the Stolen Noon | Concept |
+| 5 | Silent Sea | Admiral Vesper, the Last Ashore | Borrowed rig |
+| 6 | Court of Hours | Meridian, the Stolen Noon | Borrowed rig |
 | 7 | Ivory Throne | Sorrel, the First to Kneel | Existing fight |
-| 8 | Foundry of Wings | Oria, Who Taught Iron to Fly | Concept |
-| 9 | Archive of Names | The Redactor | Concept |
-| 10 | Winter Basilica | Yselle, the Last Thaw | Concept |
-| 11 | Garden of Eclipses | The Two Gardeners | Concept |
+| 8 | Foundry of Wings | Oria, Who Taught Iron to Fly | Borrowed rig |
+| 9 | Archive of Names | The Redactor | Borrowed rig |
+| 10 | Winter Basilica | Yselle, the Last Thaw | Borrowed rig |
+| 11 | Garden of Eclipses | The Two Gardeners | Borrowed rig |
 | 12 | The Unsetting | Haemuri, the Almost Dragon | Existing fight |
 
 ### Content rollout alongside system milestones
 
-- **0.3 prototype** — Build the Shelf's two branch fights and Aurelienne's finale. Add the hunt and secret once repeat visits work. Save node IDs independently of route order.
+- **0.3 prototype** — Tune the Shelf’s five playable encounters, first rewards and return visits. Keep the existing IDs when assets change.
 - **0.6 playtest** — Target four complete realms using the active environments, with 20 regional encounters and the Choir Below as the first endgame test. Use a shortened campaign order.
-- **0.7–0.9** — Add the Orchards and Ivory Throne, then the Silent Sea and Court of Hours. Target 40 regional encounters and three endgame fights with unlocks available in those realms.
+- **0.7–0.9** — Polish the Orchards and Ivory Throne, then the Silent Sea and the Court of Hours. Target 40 regional encounters and three endgame fights with unlocks available in those realms.
 - **1.0 goal** — Complete the remaining four realms, 60 regional encounters and six endgame fights. Reassess scope after timing production of the first five fights. Existing ruler models and alternate difficulties count only once.
 
 ## 0.4 · Spoils of Heaven
@@ -92,7 +94,8 @@ Including existing content, aim for eight Gladiator sets, four shared sets, 30 l
 
 ## 0.5 · The Empty Throne
 
-- [ ] Recruit defeated rulers to the Court of the Uncrowned. Enthrone one patron to choose the stolen sun's miracle and the ship's appearance.
+- [x] Recruit defeated rulers and choose one patron’s miracle on the chart.
+- [ ] Reflect the active patron in the ship’s appearance.
 - [ ] Trial five mastery ranks per patron, a passive benefit, rival faction, exclusive relic and cosmetic reward.
 - [ ] Start with Ignace and one named retaliation bounty. Expand to rival champions, reclamations, empowered rulers and paired fights. Keep hunts optional, without expiry or lost territory.
 
@@ -100,9 +103,11 @@ Including existing content, aim for eight Gladiator sets, four shared sets, 30 l
 
 ## 0.6 · The Descent
 
-- [ ] Prototype one route through the Lamps. Ambush the procession for fire, survive the Tide, then decide whether to spend 28 seconds binding the flame at the altar. At half health Ignace reclaims unbound fire.
-- [ ] Compare routes with a stopwatch before setting a deadline. Normalise the workload across graphics settings because [Tide population](js/tide.js) currently varies with quality.
-- [ ] Add independent depth scaling, procedural stages, elite progress, guardians, personal records and a final chest. Victory pays out. Beating the clock opens deeper runs.
+- [x] Prototype one route through the Lamps. Ambush the procession for fire, survive the Tide, then decide whether to spend 28 seconds binding the flame at the altar. At half health Ignace reclaims unbound fire.
+- [x] Use the same total [Tide population](js/tide.js) across graphics settings and time active play independently of frame rate.
+- [ ] Measure both routes on real devices before committing to the current six-minute target.
+- [x] Add independent depth selection, procedural islands and personal times. Victory pays out. Beating the clock opens deeper runs.
+- [ ] Add elite progress, more guardians and a final chest.
 - [ ] Trial depth rewards at 1 (entry), 5 (first Eclipse face), 10 (empowered guardians), 15 (altar choices), 20 (paired guardians), 30 (advanced corruption) and 40/50/75/100 (cosmetics and prestige).
 
 **Before external playtesting**, complete a fresh Gladiator campaign, target a set, change patrons and push the Descent. Check whether different builds take different routes and whether a missed timer still feels worthwhile.

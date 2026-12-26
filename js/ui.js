@@ -1,10 +1,13 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
+import { firmament, reliquary } from './firmament.js';
+import { characters } from './characters.js';
+import { DESCENT, OBJECTIVES, clockTime } from './atlas.js';
 import { rel } from './lift.js';
 import { T, clamp } from './gfx.js';
 import * as D from './data.js';
 import { sfx, setOn, isOn, mix, setMix, start as audioStart } from './audio.js';
 import { BOSSES } from './bosses.js';
-import { skillArt, itemArt, glyph, omenArt, isleArt, buffArt, bossArt, speaker } from './icons.js';
+import { skillArt, itemArt, glyph, omenArt, buffArt, bossArt, speaker } from './icons.js';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => document.querySelectorAll(s),
   pc = (v) => Math.round(v * 100) + '%',
@@ -253,6 +256,10 @@ export class UI {
     $('#sail').onclick = () => this.voyage();
     $('#stay').onclick = () => {
       $('#voyage').hidden = true;
+      if (game.docked) {
+        game.docked = game.s.finished = false;
+        game.save();
+      }
       game.paused = false;
     };
     this.bind();
@@ -430,7 +437,12 @@ export class UI {
       i.my = y / l;
     };
     addEventListener('keydown', (e) => {
-      if (e.repeat || e.ctrlKey || e.metaKey) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || $('#characters').open) return;
+      if (e.code === 'KeyG' && this.g.mode === 'play') {
+        if (!$('#voyage').hidden) $('#stay').click();
+        else if (!this.g.leaving) this.voyage();
+        return;
+      }
       if (e.code === 'Escape') {
         if (!$('#panel').hidden && this.forging) $('#fb').click();
         else if (!$('#panel').hidden) this.close();
@@ -573,6 +585,23 @@ export class UI {
     this[k] = v;
     f(v);
   }
+  missionStatus() {
+    const g = this.g, { run, objective, shrine, node } = g;
+    if (g.bossDead || g.cine) return '';
+    if (run) {
+      const timer = 'Depth ' + (g.s.tier + 1) + ' · ' + clockTime(run.seconds) + ' / ' + clockTime(DESCENT.limit) + ' · ';
+      if (run.returned) return timer + 'Fire reclaimed';
+      if (run.bound) return timer + 'Flame bound';
+      if (g.boss) return timer + (run.stolen ? 'Flame stolen' : 'Defeat Ignace');
+      if (run.ebb) return timer + (run.stolen && !shrine?.done ? 'Bind the flame or face Ignace' : 'Defeat Ignace');
+      return timer + (g.parade?.done || g.tide ? 'Break the Tide' : 'Ambush the procession');
+    }
+    if (objective?.signs) return 'Signs · ' + node.signs.split('').join(' → ') + ' · ' + objective.solved + '/3';
+    if (objective?.key === 'watch' && shrine?.on)
+      return 'Keep it dark · ' + Math.ceil(shrine.left) + 's · ' + Math.ceil(shrine.hp / shrine.max * 100) + '%';
+    if (objective?.key === 'west') return node.name + ' · Wave ' + objective.wave + ' of 2';
+    return !g.s.boss && !g.tide ? OBJECTIVES[node.key] : '';
+  }
   hud() {
     const g = this.g,
       p = g.p,
@@ -674,6 +703,10 @@ export class UI {
       });
     }
     this.tide(g.tide, E, slide);
+    this.set('_goal', this.missionStatus(), (v) => {
+      $('#mission').textContent = v;
+      $('#mission').hidden = !v;
+    });
     this.lesson();
     if ((this.buffT = (this.buffT || 0) + 1) % 8 === 0) this.buffs();
     this.set('_s', !!g.atShip, (v) => {
@@ -1010,6 +1043,12 @@ export class UI {
     for (const b of this.g.s.bag) delete b.fresh;
     document.activeElement?.blur();
     this.g.save();
+    if (this.fromChart) {
+      this.fromChart = false;
+      this.g.paused = true;
+      $('#voyage').hidden = false;
+      this.redrawChart();
+    }
   }
   render() {
     for (const b of $$('#ptabs button')) {
@@ -1556,6 +1595,14 @@ export class UI {
       `<div class="scroll book ${off ? 'off' : ''}"><div class="face"><span class="art">${skillArt(id)}</span><div><h3>${k.name}</h3><p>${off ? `Unlocks at level ${k.lvl}. ` : ''}${k.text}</p></div></div>` +
       `<div class="facts">${hit ? fact(brief(hit), 'damage') : ''}${fact(cost ? (st.blood ? Math.round(cost * 3) / 10 + '%' : Math.round(cost)) : 'Free', cost ? `${st.blood ? 'of your life' : 'Umbra'}${k.hold ? ' a second' : ''}` : 'no Umbra')}${cd > 1 ? fact(cd.toFixed(1) + 's', 'cooldown') : fact(k.hold ? 'Hold' : 'None', k.hold ? 'to keep going' : 'no cooldown')}</div>` +
       `<h4>${off ? 'What it can become' : 'Shape it one way'}</h4><div class="mods">${k.mods.map((m) => `<button data-k="${id + m.id}" data-s="${id}" data-m="${m.id}" class="${s.mods[id] === m.id ? 'on' : ''}" aria-pressed="${s.mods[id] === m.id}" ${off ? 'disabled' : ''}><b>${m.name}</b><span>${m.text}</span><em>${s.mods[id] === m.id ? 'Chosen' : 'Choose'}</em></button>`).join('')}</div></div>`;
+    $('.book').insertAdjacentHTML('beforeend', reliquary(this.g, id));
+    for (const b of $$('#reliquary [data-gem]')) b.onclick = () => {
+      const gem = b.dataset.gem;
+      s.socket = b.getAttribute('aria-pressed') === 'true' ? null : { id: gem, skill: id, eclipse: b.dataset.dark === '1' };
+      this.g.save();
+      sfx('ui');
+      this.keep();
+    };
     for (const b of $$('.pick button'))
       b.onclick = () => {
         this.skill = b.dataset.k;
@@ -1576,11 +1623,9 @@ export class UI {
   /* ---------- pause ---------- */
   faces() {
     const met = this.g.s.faced;
-    return `<div class="faces">${Object.keys(BOSSES)
-      .map((id) => {
-        const m = met.includes(id);
-        return `<div class="${m ? '' : 'no'}">${bossArt(id, m)}<b>${m ? bossName(id) : 'Not yet met'}</b>${m && bossTitle(id) ? `<span>${bossTitle(id)}</span>` : ''}</div>`;
-      })
+    if (!met.length) return '<p>Reach a citadel to meet its ruler.</p>';
+    return `<div class="faces">${met
+      .map((id) => `<div>${bossArt(id)}<b>${bossName(id)}</b>${bossTitle(id) ? `<span>${bossTitle(id)}</span>` : ''}</div>`)
       .join('')}</div>`;
   }
   menu() {
@@ -1589,7 +1634,9 @@ export class UI {
       snd = mix(),
       pic = this.g.fixed ? this.g.quality : 'auto';
     $('#pbody').innerHTML =
-      `<div class="scroll menu"><button id="back" class="main">Back to the fight</button><h4>Picture</h4><div class="seg" id="pic">${[
+      `<div class="scroll menu"><button id="back" class="main">Back to the fight</button>
+      <div class="crew-files"><button id="atlas-link">The Firmament</button><button id="crew-link">Characters</button></div>
+      <h4>Picture</h4><div class="seg" id="pic">${[
         ['auto', 'Auto'],
         [2, 'High'],
         [1, 'Balanced'],
@@ -1625,6 +1672,7 @@ export class UI {
             ['Umbra', 'Swings gather it. Skills spend it'],
             ['V', 'Drink Duskwater. Kills refill it'],
             ['I T K', 'Gear, stars, skills'],
+            ['G', 'The Firmament'],
             ['M', 'Sound on or off'],
             ['Crimson', 'Always means move'],
           ]
@@ -1632,8 +1680,10 @@ export class UI {
         .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
         .join(
           '',
-        )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Start over</button></div></div>`;
+        )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Reset hero</button></div></div>`;
     $('#back').onclick = () => this.close();
+    $('#atlas-link').onclick = () => this.voyage();
+    $('#crew-link').onclick = () => characters(this.g);
     for (const b of $$('#snd button'))
       b.onclick = () => {
         setOn(!!b.dataset.v);
@@ -1666,57 +1716,31 @@ export class UI {
         this.shotK = '';
         this.keep();
       };
+    $('#wipe').disabled = !!(this.g.dev || this.g.readOnly);
     $('#wipe').onclick = (e) => {
       if (e.target.dataset.sure) {
-        this.g.wipe();
-        this.close();
-        this.g.depart();
+        this.g.resetHero();
       } else {
         e.target.dataset.sure = 1;
-        e.target.textContent = 'Tap again to erase everything';
+        e.target.textContent = 'Reset this hero? Crew unlocks stay';
       }
     };
   }
 
   /* ---------- the voyage ---------- */
   voyage() {
-    const g = this.g,
-      L = g.voyages(),
-      go = g.goal(),
-      near = L.find((v) => v.story);
-    $('#voyage h2').innerHTML = `<span class="plaque">Where to next?</span>${g.s.clears < 3 ? '<small>Omens make an island worse, and what falls there better</small>' : ''}`;
+    const g = this.g;
+    if (g.mode !== 'play' || g.leaving) return;
+    if (g.bossDead && !g.s.finished) {
+      if (!$('#panel').hidden) this.close();
+      this.toast('Collecting the ruler’s spoils…');
+      return;
+    }
     this.drop();
+    this.fromChart = false;
+    $('#panel').hidden = true;
     g.paused = true;
-    g.atShip = false;
     $('#voyage').hidden = false;
-    $('#quest').innerHTML =
-      `<h3>${go.realm.name}${go.done ? ', put out' : ''}</h3>` +
-      (go.done
-        ? near
-          ? ''
-          : `<p>${go.realm.end}</p>`
-        : `<div class="aim"><span>${go.text}</span><b>${go.n} / ${go.need}</b><div class="bar"><div><i class="v" style="transform:translateX(${(go.n / go.need - 1) * 100}%)"></i></div></div></div><p>Finish it and a mythic is yours.</p>`) +
-      (near ? `<p class="far"><b>${near.realmName}.</b> ${near.story}</p>` : '');
-    $('#isles').innerHTML =
-      `<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="tall" d="M50 -4C44 6 26 6 23 17S78 32 77 50S30 66 23 84"/><path class="wide" d="M-2 44C6 36 9 25 17 25S40 33 50 23S74 14 83 23"/></svg>` +
-      L.map((v, i) => {
-        const loot = v.omens.reduce((a, o) => a * (D.OMENS.find((q) => q.id === o)?.loot || 1), 1),
-          met = g.s.faced.includes(v.boss);
-        return `<button data-i="${i}"><span class="isle">${isleArt(D.PALETTES[v.pal], i)}${v.boss ? bossArt(v.boss) : ''}</span><span class="tx"><h3>${v.name}</h3><span class="tier">Tier ${v.tier + 1}${v.realmName !== go.realm.name && !near ? ', ' + v.realmName : ''}<em>+${Math.round((loot - 1) * 100)}% loot</em></span>${v.omens
-          .map((o) => {
-            const q = D.OMENS.find((z) => z.id === o);
-            return q ? `<span class="omen">${omenArt(o)}<span><b>${q.name}</b> ${q.text}</span></span>` : '';
-          })
-          .join(
-            '',
-          )}${v.boss ? `<span class="ruler ${met ? '' : 'new'}"><b>${bossName(v.boss)}</b><small>${met ? 'Lit again' : 'Someone new'}</small>${bossTitle(v.boss)}</span>` : ''}</span></button>`;
-      }).join('');
-    $('#voyage').scrollTop = 0;
-    for (const b of $$('#isles button'))
-      b.onclick = () => {
-        $('#voyage').hidden = true;
-        g.paused = false;
-        g.depart(L[+b.dataset.i]);
-      };
+    firmament(this);
   }
 }

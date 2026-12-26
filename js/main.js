@@ -3,6 +3,7 @@ import { UI, makeInput } from './ui.js';
 import { start as audioStart, pause, fetchTracks } from './audio.js';
 import { veil } from './veil.js';
 import { BOSSES, loadBoss } from './bosses.js';
+import { characters } from './characters.js';
 const $ = (s) => document.querySelector(s),
   input = makeInput();
 let game, ui;
@@ -54,9 +55,7 @@ try {
   await game.raiseWorld();
   game.build();
 } catch (e) {
-  // a save this version cannot read: put it aside and begin again, once
-  if (!game.setAside()) throw e;
-  location.reload();
+  $('#load').textContent = 'Unable to raise the island. Reload to try again. Your save is unchanged.';
   throw e;
 }
 await game.unveil();
@@ -87,12 +86,15 @@ try {
 }
 ready = true;
 fetchTracks(); // large, so not before everything the game cannot do without
-const saved = game.s.kills > 0;
+const saved = game.s.kills > 0 || game.s.clears > 0;
 $('#load').hidden = true;
 $('#play').hidden = false;
-if (saved) {
-  $('#play').innerHTML = `Continue <small>Level ${game.s.lvl}, ${game.s.isle || 'the first island'}</small>`;
-  $('#again').hidden = false;
+$('#again').hidden = false;
+if (saved || game.dev || game.readOnly) {
+  $('#play').textContent = game.dev ? 'Practice' : game.readOnly ? 'Play temporarily' : game.s.finished ? 'Board the ship' : 'Continue';
+  const detail = document.createElement('small');
+  detail.textContent = game.readOnly ? 'Save unavailable · original protected' : `Level ${game.s.lvl} · ${game.s.isle}`;
+  $('#play').append(detail);
 }
 const play = () => {
   audioStart();
@@ -101,20 +103,13 @@ const play = () => {
   setTimeout(() => cover.remove(), 900);
   $('#title').hidden = true;
   $('#hud').hidden = false;
+  game.docked = game.s.finished;
   if (game.staged()) game.begin();
   else game.depart();
+  if (game.docked || (game.dev && !game.practice.preview)) ui.voyage();
 };
 $('#play').onclick = play;
-$('#again').onclick = (e) => {
-  // a save is worth a second tap
-  if (!e.target.dataset.sure) {
-    e.target.dataset.sure = 1;
-    e.target.textContent = 'Erase it all?';
-    return;
-  }
-  game.wipe();
-  play();
-};
+$('#again').onclick = () => characters(game);
 function frame(now) {
   if (window.__hold) return;
   requestAnimationFrame(frame);
@@ -122,7 +117,8 @@ function frame(now) {
     t0 = performance.now();
   last = now;
   ui.pointer();
-  game.step(Math.max(0, Math.min(0.034, ms / 1000)));
+  const elapsed = Math.max(0, ms / 1000);
+  game.step(Math.min(0.034, elapsed), elapsed);
   // nothing shows behind a full menu or the painting, so let the phone cool down
   // (but for a few frames, or the first ones would hold up the start of play)
   const covered = ui.covered || game.leaving || lost || (painted() && (!ready || drawn > 8));
@@ -145,6 +141,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', () => game.p && game.save());
 // the other bosses come aboard one by one while nobody is waiting for them
 for (const id in BOSSES) {
+  if (BOSSES[id].body) continue; // one shared module, loaded on demand
   await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 800 }) : setTimeout(r, 200)));
   await loadBoss(id).catch(() => {});
 }

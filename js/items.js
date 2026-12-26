@@ -1,5 +1,5 @@
 // Everything you can wear: bases, affixes, mythics, sets, how they are rolled and what they add up to.
-import { rand, pick } from './gfx.js';
+import { rand, pick } from './random.js';
 import { TALENTS } from './stars.js';
 
 export const RARITY = [
@@ -11,6 +11,8 @@ export const RARITY = [
 export const SET_COLOR = '#d08aa8';
 export const colorOf = (it) => (it.set ? SET_COLOR : RARITY[it.rarity].color);
 export const SLOTS = { sword: 'Greatsword', helm: 'Helm', chest: 'Chest', gloves: 'Gloves', boots: 'Boots', amulet: 'Amulet', ring: 'Ring' };
+export const BAG_SIZE = 30;
+export const itemLevel = (tier, lvl) => Math.max(1, Math.round(1 + tier * 2.4 + Math.min(3, (lvl - 1) * 0.35)));
 
 // min = item level from which a base can drop, imp = what the base always grants, dm = sword damage factor, look = which blade is drawn
 const BASES = {

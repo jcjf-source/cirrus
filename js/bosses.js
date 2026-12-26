@@ -7,6 +7,7 @@
 //   model({ M, body, add, lit })   builds the body (see bossmodel.js)
 //   start(g, B), think(g, e, dt, d, ang, go), die(g, e)   the fight. g is the game
 //   warm(g)   optional: meshes with the materials that only turn up in the middle of the fight, so they are compiled before it
+import { PROTOTYPES } from './roster.js';
 export const BOSSES = {
   aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light' },
   stag: {
@@ -48,9 +49,12 @@ export const BOSSES = {
     hp: 7800,
     dmg: 50,
   },
+  ...Object.fromEntries(Object.entries(PROTOTYPES).map(([id, def]) => [id, { ...def }])),
 };
 
 const FETCH = {
+    // A new model may reuse its existing court fight. Example after adding js/boss_pascal.js
+    // pascal: () => import('./boss_pascal.js').then((m) => ({ model: m.pascalModel })),
     aurelienne: () => import('./bossmodel.js').then(async (m) => (await m.painted(), { model: m.bossModel })),
     stag: () => import('./boss_stag.js').then((m) => ({ model: m.stagModel, start: m.stagStart, think: m.stagThink, die: m.stagDie, warm: m.stagWarm })),
     lamp: () => import('./boss_lamp.js').then(async (m) => (await m.painted(), { model: m.lampModel, start: m.lampStart, think: m.lampThink, die: m.lampDie, warm: m.lampWarm })),
@@ -64,7 +68,11 @@ export const loadBoss = (id) =>
   (coming[id] ??= (async () => {
     for (let n = 0; ; n++)
       try {
-        return Object.assign(BOSSES[id], await FETCH[id]());
+        const base = PROTOTYPES[id] && (await import('./boss_court.js')).court;
+        const custom = await FETCH[id]?.();
+        // An authored model replaces the borrowed rig and gets its own shatter geometry.
+        // The move set, basic attack, title and encounter ID are independent of that choice.
+        return Object.assign(BOSSES[id], base, custom?.model ? { body: null } : null, custom);
       } catch (e) {
         if (n > 2) {
           coming[id] = null;
