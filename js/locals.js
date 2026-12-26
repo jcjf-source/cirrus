@@ -3,7 +3,7 @@
 //   await fetchRealm('shelf.gate')      before anybody there asks for one: which of them are here now
 //   bodyOf('keeper', D.FOES.keeper)     'keeper' once he is here, and until then whoever stands in for him
 //   localModel(M, mat, glow, 'keeper')  wherever a host's body would be built
-import { T, clamp, damp } from './gfx.js';
+import { T, GLOW, clamp, damp } from './gfx.js';
 import { laid } from './gear.js';
 import { REST, hostModel } from './host.js';
 import { V, smooth, spring } from './limbs.js';
@@ -15,8 +15,9 @@ const FETCH = {
   keeper: () => import('./mesh/foe_keeper.js'),
   mason: () => import('./mesh/foe_mason.js'),
   usher: () => import('./mesh/foe_usher.js'),
+  runner: () => import('./mesh/foe_runner.js'),
 };
-const REALMS = { shelf: ['keeper', 'mason', 'usher'] };
+const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'] };
 const got = {}, asked = {}, skinOf = (kind) => `art/foe/${kind}.webp`;
 export const localHere = (kind) => !!got[kind];
 export const fetchLocal = (kind) =>
@@ -173,7 +174,7 @@ const KINDS = {
     const rest = pose({ px: -0.46, py: -0.05, pz: 0.3, p: 1.53, fx: 0.4, fy: -0.02, fz: 0.2, st: 0.06, cr: 0.01, hd: 0.06 }),
       walk = pose({ ln: 0.07, pz: 0.33, p: 1.46 }, rest);
     return {
-      size: 1, h: 2.95, odd: 0.7, look: { trim: 0xb98f45, vein: 0, hone: 0.5 }, rest, walk,
+      size: 1.08, h: 3.15, odd: 0.7, look: { trim: 0xb98f45, vein: 0, hone: 0.5 }, rest, walk,
       moves: {
         blow: {
           wind: pose({ px: -0.4, py: 0.16, pz: 0.1, a: -1.95, p: 0.12, lo: -0.5, lh: 1, tw: -0.62, ln: 0.5, sd: -0.04, cr: 0.12, hz: -0.1, st: 0.22, hd: 0.34 }, rest),
@@ -192,8 +193,9 @@ const KINDS = {
       },
       last(h, t, dt) {
         const { j: J, f, p } = h;
-        J.cape.rotation.x = clamp(J.cape.rotation.x, -0.02, 0.5);
-        J.train.rotation.x = max(0, J.train.rotation.x);
+        // heavy stoles: they hang straight down his back when he bows, and lift a little when he hurries
+        J.cape.rotation.set(0.02 * f.cape.x, 0, 0);
+        J.train.rotation.set(clamp(f.train.x * 0.35 + 0.02 * sin(t * 1.9 - 1), 0, 0.2) - p.ln * 0.75, 0, -p.sd - f.sway.x * 0.3 + 0.02 * sin(t * 1.4));
         // the mouth of a wide sleeve hangs down, whichever way he holds his arm
         A.set(0, -1, 0).applyQuaternion(QG.copy(h.hips.quaternion).multiply(h.torso.quaternion).invert());
         for (const { n, back, down, low, s } of h.sleeves) {
@@ -209,6 +211,60 @@ const KINDS = {
           spring(s, clamp(turn, -1.9, 1.9) * level, 70, 8, dt);
           sl.quaternion.premultiply(QB.setFromAxisAngle(Y, s.x));
         }
+      },
+    };
+  })(),
+  // the crown is light: it is only there when he calls, or while M.crowned says that they have come
+  runner: (() => {
+    const rest = pose({ px: -0.4, py: -0.2, pz: 0.2, fx: 0.4, fy: -0.2, fz: 0.2, ln: 0.16, cr: 0.06, st: 0.12, hd: -0.02 }),
+      walk = pose({ ln: 0.36, cr: 0.11, py: -0.02, fy: -0.02, pz: 0.24, fz: 0.24 }, rest);
+    return {
+      size: 1.02, h: 2.75, odd: 0.6, empty: true, look: { trim: 0xb98f45, vein: 0, hone: 0.5 }, rest, walk,
+      moves: {
+        // he holds it up, and they come
+        crown: { wind: pose({ fx: 0.36, fy: 0.98, fz: 0.3, px: -0.5, py: 0.02, pz: -0.12, tw: -0.3, ln: -0.04, sd: 0.06, cr: 0.08, st: 0.26, hd: -0.3 }, rest), hit: pose({ fx: 0.24, fy: 1.06, fz: 0.22, px: -0.54, py: 0.12, pz: 0, tw: -0.16, ln: -0.12, cr: 0.02, st: 0.24, hd: -0.36 }, rest), t: 0.16, hold: 0.8 },
+        // two of them, let go from his hand
+        blow: { wind: pose({ px: -0.34, py: 0.46, pz: -0.16, fx: 0.36, fy: 0.24, fz: 0.42, tw: -0.6, ln: 0.02, cr: 0.14, hz: -0.1, st: 0.3 }, rest), hit: pose({ px: -0.16, py: 0.44, pz: 0.6, fx: 0.46, fy: -0.02, fz: -0.06, tw: 0.42, ln: 0.34, cr: 0.17, hz: 0.14, st: 0.32 }, rest), t: 0.12, hold: 0.42 },
+      },
+      start(h) {
+        h.crown = { k: 0, up: 0, spin: 0 };
+        h.perch = h.j.bird.position.y;
+        // where each rag is tied, as that part of his arm sees it
+        const F = rigOf('runner').FRAMES, N = rigOf('runner').BONES;
+        h.rags = Object.fromEntries([['ragL', 'uaL'], ['ragR', 'laR']].map(([k, n]) => {
+          const f = F[N[n]], d = V(...F[N[k]].o).sub(V(...f.o));
+          return [k, V(d.dot(V(...f.x)), d.dot(V(...f.y)), d.dot(V(...f.z)))];
+        }));
+      },
+      last(h, t, dt, a) {
+        const { j: J, f, p, M, crown: c } = h, two = sin(h.ph * 12.566) * h.go;
+        // the house is roped on: it knocks about a little, and the doves in it more
+        J.cage.rotation.set(-0.03 * p.ln - 0.02 * two, 0, -0.05 * f.sway.x + 0.012 * sin(h.ph * 6.283) * h.go);
+        J.bird.position.y = h.perch + 0.012 * abs(sin(t * 3.1)) * h.calm + 0.03 * abs(two);
+        J.bird.rotation.set(0.05 * two, 0.1 * sin(t * 0.9) + 0.12 * sin(t * 2.3) * h.calm, 0.04 * sin(t * 1.7));
+        // rags hang straight down from his arms, and stream behind him
+        QB.copy(h.hips.quaternion).multiply(h.torso.quaternion).invert();
+        for (const [k, from, k2] of [['ragL', 'uaL', 1], ['ragR', 'laR', 1.25]]) {
+          const g = J[k];
+          g.position.copy(h.rags[k]).applyQuaternion(J[from].quaternion).add(J[from].position);
+          g.quaternion.copy(QB).multiply(QG.setFromEuler(E.set(f.train.x * 1.5 * k2 + 0.07 * sin(t * 1.9 + k2), 0, -f.sway.x * 0.8 + 0.06 * sin(t * 1.4 + k2 * 2))));
+        }
+        J.tail.rotation.set(f.train.x * 0.9 + 0.05 * sin(t * 1.7), 0, -0.25 * f.train.x - f.sway.x * 0.5 + 0.05 * sin(t * 1.3));
+        J.cape.rotation.set(0, 0, 0);
+        // over his palm while he calls, and then over his head
+        const calls = M.move === 'crown' && (a > 0.02 || h.since < 1), on = calls || !!M.crowned;
+        c.k = damp(c.k, on ? 1 : 0, on ? 7 : 5, dt || 1);
+        c.up = damp(c.up, calls ? 0 : 1, 5, dt || 1);
+        c.spin += dt * (0.5 + 2.2 * a);
+        const g = J.crown;
+        g.visible = c.k > 0.01;
+        g.scale.setScalar(max(1e-4, c.k * (1 + 0.02 * sin(t * 5))));
+        Y.set(0, 1, 0).applyQuaternion(QB);
+        A.copy(J.haL.position).addScaledVector(Y, 0.2);
+        B.copy(h.head.position).addScaledVector(Y, 0.62 + 0.02 * sin(t * 2.1));
+        g.position.lerpVectors(A, B, smooth(0, 1, c.up));
+        g.quaternion.copy(QB).multiply(QG.setFromEuler(E.set(0.05 * sin(t * 1.3), c.spin, 0.05 * sin(t * 1.7))));
+        h.glow.color.setScalar(GLOW * (0.75 + 0.06 * sin(t * 4.3) + 0.5 * a * calls + (calls && h.since < 0.4 ? 0.6 * (1 - h.since / 0.4) : 0)));
       },
     };
   })(),

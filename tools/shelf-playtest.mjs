@@ -70,13 +70,22 @@ export async function shelfPlaytest() {
 
     const runner = await arena('runner');
     wait(() => runner.crowned && runner.flock.every((f) => guarding(f, runner)), 'crown');
+    check(painted(runner), 'Runner wears his own painted rig');
+    const crown = runner.m.host.crown;
+    wait(() => crown.up > 0.8 && crown.k > 0.8, 'crown rising from the Runner’s palm');
+    check(runner.m.crowned && runner.m.host.j.crown.visible, 'The crown stays aloft while the Runner is guarded');
     const before = runner.hp, birds = [...runner.flock];
+    for (const bird of birds) bird.stun = 1.4;
+    ticks(21);
+    check(!runner.m.crowned && crown.k < 0.1, 'Stunned Wisps leave the Runner without a crown');
+    wait(() => runner.m.crowned && crown.k > 0.8, 'Wisps return to guard the Runner');
     g.hit(runner, 1, { sw: 1 });
     check(runner.hp === before && birds.some((f) => f.hp < f.max), 'Wisp takes a sword strike');
     g.hit(runner, 0.1, { src: 'whirl' });
     check(runner.hp < before, 'Whirlwind reaches the Runner');
     g.cancel(runner);
-    check(birds.every((f) => !f.leader) && !runner.crowned, 'Broken crown releases every guard');
+    check(birds.every((f) => !f.leader) && !runner.crowned && !runner.m.crowned, 'Broken crown releases every guard');
+    wait(() => !runner.m.host.j.crown.visible, 'broken crown disappears');
 
     const mason = await arena('mason'), w = g.world;
     check(painted(mason), 'Mason wears his own painted rig');

@@ -46,8 +46,18 @@ export const RIGS = {
     leg: [[66, 860, 1428], [80, 1140, 1440], [100, 1412, 1472]], toe: 0.08, wide: 0.19,
     skirt: { front: [752, 1520], back: [750, 1320] },
     gear: [-470, 760, 1560],
-    more: { cape: [0, 490, 1304], train: [0, 850, 1276], slR: [-236, 618, 1372], slL: [236, 618, 1372] },
+    more: { cape: [0, 490, 1304], train: [0, 750, 1286], slR: [-236, 618, 1372], slL: [236, 618, 1372] },
     hang: { slR: 'torso', slL: 'torso' },
+  },
+  // tail: the long end of his skirt, on his right. ragR, ragL: the rags round his forearm and over his arm. crown: it is only there when he calls
+  runner: {
+    K: 0.002, floor: 1455, front: 616, side: 1560, back: 2100,
+    hips: 760, waist: 690, neck: 375,
+    arm: [[158, 440, 1543], [238, 600, 1527], [318, 770, 1587]], palm: 50,
+    leg: [[84, 800, 1565], [108, 1080, 1558], [122, 1393, 1525]], toe: 0.24, wide: 0.24,
+    skirt: { front: [752, 1665], back: [750, 1475] },
+    more: { cage: [0, 365, 1470], bird: [0, 520, 1350], tail: [-150, 900, 1490], ragR: [-318, 715, 1580], ragL: [245, 575, 1495], crown: [0, 100, 1560] },
+    hang: { bird: 'cage', tail: 'hips', ragR: 'torso', ragL: 'torso' },
   },
 };
 

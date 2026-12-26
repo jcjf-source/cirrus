@@ -36,7 +36,7 @@ The map covers 12 realms and 144 campaign sites. All ten bosses in the first two
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
 
-To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Select a practice outfit or blade. Front, side, back and blade views use a separate mannequin. Choose The Condemned, Bellringer, Headsman’s Argument or Moonhook to open the matching full-size turnaround in a separate tab. Bellringer has swinging bells. The Condemned has moving chains and its own sword, Condemned Man’s Answer. On a normal crew, select a bag item and press **Try on** to compare without equipping it.
+To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Select a practice outfit or blade. Front, side, back and blade views use a separate mannequin. Choose The Condemned, Regalia of the Storm, Bellringer, Headsman’s Argument or Moonhook to open the matching full-size turnaround in a separate tab. Bellringer has swinging bells. The Condemned has moving chains and its own sword, Condemned Man’s Answer. On a normal crew, select a bag item and press **Try on** to compare without equipping it.
 
 Choose a Shelf or Orchard pack at the foot of the Firmament and click **Fight pack**. This takes you straight to the citadel at the selected tier with your current kit and no omens. Press **G** to replay or switch packs. These direct links start with invulnerability enabled.
 
@@ -44,7 +44,7 @@ Choose a Shelf or Orchard pack at the foot of the Firmament and click **Fight pa
 |---|---|---|
 | [Marble Usher](http://localhost:8000/?dev=usher) | Painted Usher | Step behind the bow to avoid the sweep. |
 | [Basin Keeper](http://localhost:8000/?dev=keeper) | Painted Keeper | Bait a rush into the rim, then strike before the basin reforms. |
-| [Dovecote Runner](http://localhost:8000/?dev=runner) | Choirling stand-in | Watch the gold marks above the Runner. Each nearby Wisp can intercept a sword blow. Try Whirlwind. |
+| [Dovecote Runner](http://localhost:8000/?dev=runner) | Painted Runner | Watch the crown rise from the Runner’s hand. Each nearby Wisp can intercept a sword blow. Try Whirlwind. |
 | [Fountain Mason](http://localhost:8000/?dev=mason) | Painted Mason | Cross the gap before the jet fires or smash a panel. |
 | [Fountain Court](http://localhost:8000/?dev=fountain) | Mixed pack | Lead the Keeper into one of the Mason’s panels. |
 | [Rotten Cherub](http://localhost:8000/?dev=cherub) | Stained Seraph stand-in | Move once the pear stops tracking. Collect the fallen fruit. |
