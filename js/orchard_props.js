@@ -7,7 +7,7 @@ const { sin, cos, PI } = Math;
 export const HONEY = 0xffcf51, BLOOM = 0xff89aa, LEAF = 0x8ee5aa;
 const bark = [0x3f1b33, 0x9c4b49], brass = [0xa8621b, 0xffef99], petal = [0xd33771, 0xfff8ed];
 const cache = new Map();
-function sculpture(key, build) {
+export function sculpture(key, build) {
   if (!cache.has(key)) {
     const g = new Geo();
     build(g);

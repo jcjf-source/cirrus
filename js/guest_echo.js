@@ -14,8 +14,8 @@ export function releaseDoubles(g) {
   for (const h of g.doubles ?? []) h.root.removeFromParent();
 }
 
-function double(g, index) {
-  // At most two overlap. Keep the two skeletons across rematches just as we
+export function double(g, index) {
+  // Keep two overlapping echoes or three riddle reflections just as we
   // keep the Armoury's mannequin, removing both from the scene between casts.
   g.doubles ??= [];
   if (!g.doubles[index]) {

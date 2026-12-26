@@ -26,7 +26,9 @@ import { veil } from './veil.js';
 import * as D from './data.js';
 
 import { SAVE, fresh, loadAccount, newAccount } from './saves.js';
-import { NODES, OBJECTIVES } from './atlas.js';
+import { scatterRelics } from './relics.js';
+import { closeSite } from './secret_sites.js';
+import { NODES, objectiveText } from './atlas.js';
 import { practiceCrew } from './practice.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
@@ -179,6 +181,7 @@ class Core {
     if (this.boss) this.bossHush(this.boss);
     if (this.wall) this.openRing();
     this.nums = [];
+    closeSite(this, this.objective);
     this.fx.clear();
     for (const e of this.foes) e.m.free();
     for (const l of this.loot) l.g.removeFromParent();
@@ -242,6 +245,7 @@ class Core {
       w.solids.push({ x, z, r: 0.9 });
       this.chest = { x, z, g, v, open: false };
     }
+    scatterRelics(this);
     this.stage = this.scenario();
   }
   // the ruler of the island is made beforehand, and so are the pieces it will break into: neither may hold up the fight
@@ -508,7 +512,7 @@ class Core {
     this.seen[i] = 1;
     const p = this.world.lay.P[i],
       node = NODES[this.s.node],
-      L = (p.boss && (this.s.boss ? BOSSES[this.bossWho()].lines : [node.name, OBJECTIVES[node.key]])) || D.LINES[p.kind];
+      L = (p.boss && (this.s.boss ? BOSSES[this.bossWho()].lines : [node.name, objectiveText(node)])) || D.LINES[p.kind];
     if (i) this.check = this.entry(i);
     if (this.s.first) this.ui.banner(...L);
     else if (i === 0)

@@ -24,10 +24,12 @@ export function practiceCrew(target) {
   chart.eclipses = [...chart.fragments];
   Object.assign(hero, { lvl: 8, pts: 8, best: 12, shards: 5000 });
   const pack = Object.hasOwn(PACKS, target);
-  const preview = pack ? drillSite(target) : Object.values(NODES).find((n) => n.boss === target);
+  const site = Object.hasOwn(NODES, target) && !NODES[target].boss && NODES[target];
+  const preview = pack ? drillSite(target) : site || Object.values(NODES).find((n) => n.boss === target);
   // The pack selection belongs to Practice and never travels with the hero.
   const { drill = null, ...route } = pack ? drillVoyage(chart, hero, 0, target) :
     preview ? voyage(chart, hero, preview, 0, false) : {};
+  if (site) route.length = 0;
   if (preview) Object.assign(hero, route, { first: false });
   return { account, preview, drill, kit: 'rare', safe: !!drill };
 }
