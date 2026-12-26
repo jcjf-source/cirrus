@@ -74,6 +74,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `art/ui/` | Skill icons, rarity frames, the boss bar, the sun round the level, the painting behind the main menu, and the menu kit (panel frame, buttons, dividers, plaque, seals, medallions), cut from `concept-art/` by `tools/uikit.py` (needs Python with Pillow) |
 | `js/gfx.js` | Shared rendering helpers and the one physically based material: stone grain, gold and iron, soft shadows, the sky metal mirrors |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
+| `art/boss/` | Aurelienne's skin, cut from `concept-art/mobs/mob_06_aurelienne_boss.png` and its turnaround by `tools/saint.py` (needs Python with Pillow and NumPy). Run it before `tools/boss.mjs`, which lays the painting on her |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs`, `sculpt.mjs`, `armour.mjs` and `many.mjs` are shared by the others. `hero.mjs` and `host.mjs` hold many pieces: name some after the command to remake only those |
 
 After adding or removing a file in `js/`, run `node tools/preload.mjs`: it lists every module in `index.html`, so they load side by side.

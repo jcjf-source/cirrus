@@ -8,29 +8,35 @@ import boss from './mesh/boss.js';
 const BONES = [
   ['root', -1, 0, 0, 0],
   ['hem', 0, 0, 2.1, 0],
-  ['chest', 0, 0, 2.75, 0],
-  ['head', 2, 0, 3.9, -0.02],
-  ['hair', 3, 0, 4.05, -0.22],
+  ['chest', 0, 0, 2.8, 0],
+  ['head', 2, 0, 4.02, 0],
+  ['hair', 3, 0, 4.1, -0.12],
 ];
 const pairs = (n, p, x, y, z) => {
   BONES.push([n + 'L', p, x, y, z], [n + 'R', p < 5 ? p : p + 1, -x, y, z]);
 };
-pairs('mask', 3, 0, 4.29, 0.08); // 5
-pairs('upper', 2, 0.44, 3.62, 0); // 7
-pairs('fore', 7, 1.3, 3.62, 0); // 9
-pairs('hand', 9, 2.12, 3.62, 0); // 11
-pairs('finger', 11, 2.355, 3.62, 0); // 13
-pairs('robe', 0, 0.26, 1.4, 0.45); // 15: the panel in front, in two halves hung like doors
+// her arms are sculpted straight out to the sides
+const SHOULDER = [0.5, 3.68],
+  UPPER = 0.62,
+  FORE = 0.6,
+  AT_HAND = SHOULDER[0] + UPPER + FORE;
+pairs('mask', 3, 0, 4.4, 0.08); // 5
+pairs('upper', 2, ...SHOULDER, 0); // 7
+pairs('fore', 7, SHOULDER[0] + UPPER, SHOULDER[1], 0); // 9
+pairs('hand', 9, AT_HAND, SHOULDER[1], 0); // 11
+pairs('finger', 11, AT_HAND + 0.2, SHOULDER[1], 0); // 13
+pairs('robe', 0, 0.11, 2.4, 0.27); // 15: the panel in front, in two halves hung like doors
 const WING = [
-  [0.2, 2.75, -0.42, 0.92],
-  [0.22, 3.4, -0.46, 1.22],
-  [0.18, 3.8, -0.4, 0.88],
+  [0.2, 3.05, -0.2, 0.82],
+  [0.2, 3.47, -0.22, 0.86],
+  [0.17, 3.8, -0.2, 0.84],
 ];
 WING.forEach(([x, y, z], i) => pairs('wing' + i, 2, x, y, z)); // 17
-WING.forEach(([x, y, z, s], i) => pairs('tip' + i, 17 + i * 2, x + 1.1 * s, y + 0.4 * s, z)); // 23
-pairs('nail', 13, 2.46, 3.612, 0); // 29: the fingers past the first joint
+WING.forEach(([x, y, z, s], i) => pairs('tip' + i, 17 + i * 2, x + 1.1 * s, y + 0.42 * s, z)); // 23
+pairs('nail', 13, AT_HAND + 0.29, SHOULDER[1], 0); // 29: the fingers past the first joint
 
 /* ---------- poses ----------
+   Written for longer arms than hers; arm() fits them.
    For each hand: where it goes (out, up, forward), where the fingers point, where the palm faces, how far the fingers curl.
    For each wing, lowest first: lift, reach forward, bend. Then the body. */
 const REST = {
@@ -317,23 +323,58 @@ const flat = (o, flip) => {
 };
 const POSE = Object.fromEntries(Object.entries(POSES).map(([k, o]) => [k, [flat(o), flat(o, 1)]]));
 
-// carries the cracks and the embers into the shared material
+// the painting she is made from, and porcelain that repeats (tools/saint.py). They have to be here before she is
+const sheet = {},
+  fetchSheet = (k, src, repeat) =>
+    new Promise((ok, no) => {
+      const im = new Image();
+      im.onload = () => {
+        const t = (sheet[k] = new T.Texture(im));
+        t.colorSpace = T.SRGBColorSpace;
+        t.anisotropy = 4;
+        t.flipY = false;
+        if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping;
+        t.needsUpdate = true;
+        ok();
+      };
+      im.onerror = () => no(new Error(src + ' did not arrive'));
+      im.src = src;
+    });
+export const painted = () => Promise.all([sheet.art || fetchSheet('art', 'art/boss/aurelienne.webp'), sheet.web || fetchSheet('web', 'art/boss/porcelain.webp', 1)]);
+
+// carries the painting, the cracks and the embers into the shared material
 function crackle(mat) {
   const u = mat.userData.u;
+  u.uArt = { value: sheet.art };
+  u.uWeb = { value: sheet.web };
   u.uCrack = { value: 0 };
   u.uEmber = { value: 0 };
   const base = mat.onBeforeCompile;
   mat.onBeforeCompile = (s) => {
     base(s);
-    s.vertexShader = 'varying vec3 vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB=position;');
+    s.vertexShader = 'attribute vec4 paint; varying vec4 vPaint; varying vec3 vB; varying vec3 vBn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB=position; vBn=normal; vPaint=paint;');
     s.fragmentShader =
-      `varying vec3 vB; uniform float uCrack,uEmber; float tw(float x){return abs(fract(x)-.5);}\n` +
-      s.fragmentShader.replace(
+      `#define ART 1.15\nvarying vec3 vB; varying vec3 vBn; varying vec4 vPaint; uniform sampler2D uArt, uWeb; uniform float uCrack,uEmber; float tw(float x){return abs(fract(x)-.5);}\n` +
+      s.fragmentShader
+        .replace(
+          '#include <roughnessmap_fragment>',
+          // porcelain from three sides, then the painting over it. What is gold in the painting is gold to the light as well
+          `vec3 art=texture2D(uArt,vPaint.xy).rgb; float laid=vPaint.z, high=dot(art,vec3(.3,.59,.11));
+          if(vPaint.w>.01){ vec3 n=pow(abs(vBn)+.01,vec3(4.)); n/=n.x+n.y+n.z; vec3 q=vB*.78;
+            vec3 web=texture2D(uWeb,q.xy).rgb*n.z+texture2D(uWeb,q.zy+.37).rgb*n.x+texture2D(uWeb,q.xz+.61).rgb*n.y; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*web*1.5,vPaint.w); }
+          diffuseColor.rgb=mix(diffuseColor.rgb,art*ART,laid);
+          { vec3 c=diffuseColor.rgb; float g=smoothstep(.5,.72,(c.r-c.b)/max(c.r,.001))*smoothstep(.02,.1,dot(c,vec3(.3,.59,.11))), k=max(laid,vPaint.w); plate=mix(plate,g*.8,k); br=mix(br,g,k); }
+          #include <roughnessmap_fragment>
+          if(vB.y>3.6&&vB.y<4.8&&abs(vB.x)<.42) roughnessFactor=mix(max(roughnessFactor,.78),roughnessFactor,max(max(laid,plate),smoothstep(.03,.08,dot(diffuseColor.rgb,vec3(.33))))); // her hair takes little of the sky
+          gH+=vec2(dFdx(high),dFdy(high))*laid*.02;`,
+        )
+        .replace(
         'outgoingLight=mix(outgoingLight,uFlashC,uFlash);',
         `if(uEmber>0.) outgoingLight*=mix(vec3(1.),vec3(1.2,.58,.42),uEmber*smoothstep(1.3,3.3,abs(vB.x)));
          if(uCrack>0.){ vec3 q=vB*vec3(.85,.62,.85);
            float a=tw(q.x+.95*tw(q.y*1.3+q.z*.7)+.3*tw(q.y*4.3+q.x*2.3)), b=tw(q.y*.8+1.1*tw(q.x*1.5-q.z*.9)+.28*tw(q.x*4.7+q.y*2.1));
-           float n=min(a,b), rv=smoothstep(0.,.5,uCrack*4.6-length((vB-vec3(0.,4.1,.16))*vec3(1.,.95,1.)))*(1.-.92*smoothstep(1.1,1.9,abs(vB.x))*step(vB.z,-.3)), w=.01+.032*rv;
+           float n=min(a,b); n/=clamp(length(vec2(dFdx(n),dFdy(n)))/max(length(vec2(length(dFdx(vB)),length(dFdy(vB)))),1e-5),.12,1.); // as wide where the pattern is flat as where it is steep
+           float rv=smoothstep(0.,.5,uCrack*4.6-length((vB-vec3(0.,4.1,.16))*vec3(1.,.95,1.)))*(1.-.92*smoothstep(1.1,1.9,abs(vB.x))*step(vB.z,-.3)), w=.008+.026*rv;
            outgoingLight+=vec3(.3,.05,.0)*(1.-smoothstep(w,w*4.,n))*rv;
            outgoingLight=mix(outgoingLight,vec3(2.1,.62,.1),(1.-smoothstep(w*.45,w,n))*rv); }
          outgoingLight=mix(outgoingLight,uFlashC,uFlash);`,
@@ -360,13 +401,13 @@ function lamps() {
     .add(sph(0.15, 12), 0xffc23a, { s: [1, 1, 0.4] })
     .add(sph(0.12, 10), 0x1c0208, { p: [0, 0, 0.03], s: [0.4, 1.2, 0.5] })
     .add(sph(0.025, 5), 0xffffff, { p: [0.05, 0.07, 0.085] });
-  // behind the panel, between her legs: a column of eyes
+  // behind the panel, beside the leg she puts forward: a column of eyes
   for (const [x, y, z, s] of [
-    [0, 2.02, 0.3, 0.7],
-    [-0.06, 1.68, 0.32, 0.62],
-    [0.07, 1.38, 0.36, 0.85],
-    [-0.05, 0.98, 0.38, 1.0],
-    [0.08, 0.62, 0.42, 0.7],
+    [-0.03, 2.02, 0.3, 0.62],
+    [-0.13, 1.68, 0.32, 0.6],
+    [-0.16, 1.36, 0.36, 0.78],
+    [-0.22, 0.98, 0.38, 0.9],
+    [-0.17, 0.66, 0.42, 0.65],
   ])
     inner
       .add(sph(0.17, 8), [0x8a1204, 0xe8741c], { p: [x, y, z], s: [s * 1.3, s * 0.75, s * 0.5] })
@@ -400,9 +441,7 @@ const X = new T.Vector3(),
   E = new T.Vector3(),
   H = new T.Vector3(),
   m4 = new T.Matrix4(),
-  q0 = new T.Quaternion(),
-  UPPER = 0.86,
-  FORE = 0.82;
+  q0 = new T.Quaternion();
 
 export function bossModel({ M, body, add, lit }) {
   const geo = unpack(boss.body),
@@ -432,12 +471,12 @@ export function bossModel({ M, body, add, lit }) {
       m.position.set(x, y, z);
       return m;
     },
-    eye = lamp('eye', head, 0, 0.4, 0.14),
+    eye = lamp('eye', head, 0, 0.4, 0.08),
     pupil = lamp('pupil', eye, 0, 0, 0.14),
     inner = lamp('inner', root, 0, 0, 0),
     halos = new T.Group();
   head.add(halos);
-  halos.position.set(0, 0.48, -0.4);
+  halos.position.set(0, 0.52, -0.3);
   const sun = lamp('sun', halos, 0, 0, 0),
     ring = lamp('ring', halos, 0, 0, 0.06),
     beads = lamp('beads', halos, 0, 0, -0.08),
@@ -469,8 +508,8 @@ export function bossModel({ M, body, add, lit }) {
       lo = bones[9 + i],
       ha = bones[11 + i],
       sh = cur[AT.shiver] * 0.02;
-    A.set(s * 0.44, 3.62, 0);
-    H.set(s * cur[o] + Math.sin(tm * 47 + i) * sh, cur[o + 1] + Math.sin(tm * 1.7 + i) * 0.05 + Math.sin(tm * 53) * sh, cur[o + 2]);
+    A.set(s * SHOULDER[0], SHOULDER[1], 0);
+    H.set(s * cur[o] * 0.8 + Math.sin(tm * 47 + i) * sh, SHOULDER[1] + (cur[o + 1] - 3.62) * 0.8 + Math.sin(tm * 1.7 + i) * 0.04 + Math.sin(tm * 53) * sh, cur[o + 2] * 0.85); // fitted to the length of her arms
     X.copy(H).sub(A);
     const d = clamp(X.length(), 0.3, UPPER + FORE - 0.01);
     X.normalize();
@@ -561,7 +600,7 @@ export function bossModel({ M, body, add, lit }) {
       lid = damp(lid, 1, 5, dt);
       eye.visible = inner.visible = true;
       const bl = lid * (Math.sin(t * 0.9) > 0.985 ? 0.15 : 1);
-      eye.scale.set(0.61 + lid * 0.19, Math.max(0.023, bl * (0.8 + Math.sin(t * 6) * 0.03)), 0.76);
+      eye.scale.set(0.45 + lid * 0.12, Math.max(0.017, bl * (0.58 + Math.sin(t * 6) * 0.02)), 0.6);
       pupil.position.x = clamp(M.look, -0.8, 0.8) * 0.1;
       pupil.position.y = -0.03;
     }
@@ -570,11 +609,12 @@ export function bossModel({ M, body, add, lit }) {
     bones[15].rotation.y = Math.min(1.9, rb);
     bones[16].rotation.y = -Math.min(1.9, rb);
     const f = M.fall,
-      hs = cur[AT.halo] * 0.72;
-    halos.position.set(0, 0.48 - f * f * 4.24, -0.4 - f * 0.6);
+      hs = cur[AT.halo] * 0.62;
+    halos.position.set(0, 0.52 - f * f * 4.4, -0.3 - f * 0.7);
     halos.rotation.set(-f * 1.45 - head.rotation.x * 0.7, 0, 0);
     halos.scale.setScalar(damp(halos.scale.x, hs, 8, dt));
-    sun.rotation.z = wheel.rotation.z = t * 0.12;
+    sun.rotation.z = t * 0.12;
+    wheel.rotation.z = Math.sin(t * 0.35) * 0.1; // it sways: turned right round, its hoops would cross her face
     ring.rotation.z = -t * 0.55;
     beads.rotation.z = t * 0.1;
     ring.scale.setScalar(1 + (cur[AT.halo] - 1) * 0.5);

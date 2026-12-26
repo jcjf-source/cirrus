@@ -51,7 +51,7 @@ export const BOSSES = {
 };
 
 const FETCH = {
-    aurelienne: () => import('./bossmodel.js').then((m) => ({ model: m.bossModel })),
+    aurelienne: () => import('./bossmodel.js').then(async (m) => (await m.painted(), { model: m.bossModel })),
     stag: () => import('./boss_stag.js').then((m) => ({ model: m.stagModel, start: m.stagStart, think: m.stagThink, die: m.stagDie, warm: m.stagWarm })),
     lamp: () => import('./boss_lamp.js').then((m) => ({ model: m.lampModel, start: m.lampStart, think: m.lampThink, die: m.lampDie, warm: m.lampWarm })),
     choir: () => import('./boss_choir.js').then((m) => m.choir),
