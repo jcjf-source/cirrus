@@ -14,6 +14,8 @@ python3 -m http.server 8000
 
 On Windows, use `python -m http.server 8000 --bind 127.0.0.1`. Open http://localhost:8000. An internet connection is needed because three.js (0.170.0) loads from jsDelivr and the fonts from Google Fonts.
 
+The title tracks game files, islands and scenery, characters, and lighting and effects. Each bar counts completed files or preparation steps. The caption names the current task. Play becomes available once the starting scene is ready. Other bosses and music can load in the background. If a required file or the 3D renderer fails, **Try again** reloads the page.
+
 ## Try the campaign
 
 The player campaign has **two realms, 24 sites and 10 bosses**. Florimond, ruler of the Painted Orchards, ends the campaign. Both realms stay open for unfinished paths, bounties, secrets and rematches. A crew saved beyond the Orchards boards the ship. Autosave and export keep its previous voyage until you choose a new one.
@@ -88,6 +90,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 
 | File | What it holds |
 | --- | --- |
+| `js/loading.js`, `js/main.js` | Title progress, starting the saved voyage, graphics recovery and background downloads |
 | `js/data.js` | Everything to tune: skills, modifiers, enemies, island palettes. Also hands on the three files below |
 | `js/items.js` | Bases, affixes, mythics, sets, forge prices and how gear adds up |
 | `js/stars.js` | The star chart |
