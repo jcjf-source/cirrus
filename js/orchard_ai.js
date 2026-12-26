@@ -32,11 +32,15 @@ function cherub(g, e, dt, d, ang, go, speed) {
     e.m.move = 'blow';
     const c = e.crop = { move: 'drop', at: point(g.p) };
     g.wind(e, 1.65);
-    const fruit = pear('thorn');
+    const fruit = e.m.throwPear?.() ?? pear('thorn');
+    const from = e.m.pearAt?.(new T.Vector3()) ?? new T.Vector3(e.x, 2.7, e.z);
+    const tilt = e.m.host?.j.pear?.getWorldQuaternion(new T.Quaternion());
     c.fx = g.fx.add(fruit, e.w + 0.1, () => {
       const t = clamp(1 - e.w / e.w0, 0, 1), fly = Math.min(1, t / 0.58);
-      fruit.position.set(e.x + (c.at.x - e.x) * fly, 2.7 + 2.5 * sin(fly * PI / 2) - 5.2 * (Math.max(0, t - 0.58) / 0.42) ** 2, e.z + (c.at.z - e.z) * fly);
-      fruit.rotation.y = t * PI * 2;
+      const y = from.y + (5.2 - from.y) * sin(fly * PI / 2) - 5.2 * (Math.max(0, t - 0.58) / 0.42) ** 2;
+      fruit.position.set(from.x + (c.at.x - from.x) * fly, y, from.z + (c.at.z - from.z) * fly);
+      fruit.rotation.set(0, t * PI * 2, 0);
+      if (tilt) fruit.quaternion.slerp(tilt, 1 - fly);
     });
     e.tele = g.fx.decal('circle', c.at.x, c.at.z, { dur: e.w, r: PEAR_RADIUS, track: (m) => m.position.set(c.at.x, 0.08, c.at.z) });
     g.tip('cherub', 'Lead the pear over a foe. Move when its shadow stops. Collect the gold fruit for Umbra.');
@@ -201,8 +205,13 @@ function graft(g, e, dt, d, ang, go, speed) {
     limb.add(trophy);
     if (!f.fruit) trophy.position.x = -2;
     e.crop = { move: 'swing', fx: g.fx.add(limb, e.w + 0.1, () => {
-      limb.position.set(e.x + sin(e.face) * 1.12, e.m.h * e.size, e.z + cos(e.face) * 1.12);
-      limb.rotation.y = e.face - 1 + 1.5 * e.m.atk;
+      if (e.m.graftAt) {
+        e.m.graftAt(limb.position);
+        e.m.host.j.cradle.getWorldQuaternion(limb.quaternion);
+      } else {
+        limb.position.set(e.x + sin(e.face) * 1.12, e.m.h * e.size, e.z + cos(e.face) * 1.12);
+        limb.rotation.y = e.face - 1 + 1.5 * e.m.atk;
+      }
     }) };
     return;
   }
@@ -223,6 +232,8 @@ export const orchardAI = { cherub, gardener, maw, graft };
 
 export function poseOrchard(e) {
   const m = e.m, move = e.crop?.move;
+  if (m.pearAt) m.pear = move === 'drop' ? false : e.st === 'rest' ? undefined : true;
+  if (m.graftAt) m.feast = move === 'swing' ? 1 : 0;
   // An authored rig can read the same cue without changing attack timing.
   m.court ??= {};
   m.court.move = move ?? (e.chew > 0 ? 'chew' : 'idle');

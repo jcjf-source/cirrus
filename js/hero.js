@@ -2,7 +2,7 @@
 import { T, glowMat, charMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
 import { REGALIA } from './regalia.js';
 import { EDGE, FLAME, PAINTED, swordGeo } from './sword.js';
-import { Pendant, Trail, fetchGear, gear, laid, paints } from './gear.js';
+import { OTHER, Pendant, Trail, fetchGear, gear, laid, paints } from './gear.js';
 import { unpack } from './mesh.js';
 import { engraving } from './filigree.js';
 import { BONES, FRAMES, SIZE } from './herorig.js';
@@ -133,9 +133,12 @@ const SLOTS = ['helm', 'chest', 'gloves', 'boots'],
     { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
     { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x2c2638, light: 0x55496a, trim: 0x8f7040 } },
     { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x24252a, light: 0x55534f, trim: 0x4d3b31 } },
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
   ],
   // looks that were sculpted to a painting (js/gear.js), and are only fetched for whoever wears them. What there is none of is as it was
-  WORN = { 3: 'condemned' },
+  WORN = { 3: 'condemned', 4: 'storm' },
+  // which paintings he has on: two at the most
+  suits = (look) => [...new Set(SLOTS.map((s) => WORN[look[s]]).filter((k) => k && gear(k)))],
   piece = (s, k = 0) => (WORN[k] ? gear(WORN[k])?.mesh[s + k] : mesh[s + k]) ?? mesh[s + '0'];
 // a look with nothing that glows still needs a mesh to draw: one triangle without size
 const NOTHING = new T.BufferGeometry();
@@ -143,8 +146,10 @@ for (const [k, w] of Object.entries({ position: 3, normal: 3, color: 3, skinInde
   NOTHING.setAttribute(k, new T.BufferAttribute(new Float32Array(3 * w), w));
 NOTHING.userData.keep = 1;
 const dress = (look, key) => {
-  const G = SLOTS.map((s) => piece(s, look[s])[key]).filter(Boolean),
-    U = G.map(laid),
+  const second = suits(look)[1],
+    // the whole Regalia of the Storm on him: the ring as well
+    G = [...SLOTS.map((s) => [piece(s, look[s])[key], WORN[look[s]]]), look.set === 'storm' && [gear('storm')?.mesh.ring[key], 'storm']].filter((q) => q?.[0]),
+    U = G.map(([m]) => laid(m)),
     n = U.reduce((a, g) => a + g.attributes.position.count, 0),
     out = new T.BufferGeometry();
   if (!n) return NOTHING;
@@ -161,10 +166,12 @@ const dress = (look, key) => {
     if (k.startsWith('paint') && !U.some((g) => g.attributes[k])) continue;
     const a = new C(n * w);
     let o = 0;
-    for (const g of U) {
+    U.forEach((g, i) => {
       if (g.attributes[k]) a.set(g.attributes[k].array, o);
-      o += g.attributes.position.count * w;
-    }
+      const end = o + g.attributes.position.count * w;
+      if (k === 'paint2' && second && G[i][1] === second) for (let j = o + 2; j < end; j += w) if (a[j]) a[j] = OTHER;
+      o = end;
+    });
     out.setAttribute(k, new T.BufferAttribute(a, w, !!norm));
   }
   const I = [];
@@ -314,14 +321,20 @@ export class Hero extends Limbs {
       drag: s(),
     };
   }
-  // look: { helm, chest, gloves, boots }, each 0 the pit gladiator, 1 the Duskborn champion, 2 the eclipse sovereign or 3 the Condemned
+  // Each visible slot uses a mesh index. The full set also controls dye and the Storm ring.
   wear(look) {
     const key = SLOTS.map((s) => look[s] ?? 0).join('') + (look.set || '');
     if (key === this.worn) return;
     this.worn = key;
-    // one that has to be fetched first: the plainest until then
-    const far = SLOTS.map((s) => WORN[look[s]]).find((k) => k && !gear(k));
-    if (far) fetchGear(far).then(() => this.worn === key && ((this.worn = ''), this.wear(look)), console.warn);
+    // Each suit can finish independently. An old request cannot change a newer outfit.
+    for (const suit of new Set(SLOTS.map(s => WORN[look[s]]))) {
+      if (suit && !gear(suit)) fetchGear(suit).then(() => {
+        if (this.worn === key) this.applyLook(look);
+      }, console.warn);
+    }
+    this.applyLook(look);
+  }
+  applyLook(look) {
     const S = this.skins,
       body = dress(look, 'main'),
       low = dress(look, 'low'),
@@ -335,7 +348,7 @@ export class Hero extends Limbs {
     S.glow.geometry = glow;
     S.glow.visible = glow !== NOTHING;
     u.uTrim.value.set(dye?.trim ?? LOOKS[Math.max(look.helm ?? 0, look.chest ?? 0, 1)].trim);
-    for (const s of SLOTS) if (gear(WORN[look[s]])) u.uArt.value = gear(WORN[look[s]]).art;
+    suits(look).forEach((k, i) => (u[i ? 'uArt2' : 'uArt'].value = gear(k).art));
     // the broken ends of the shackles
     for (const c of this.trails ?? []) {
       c.removeFromParent();

@@ -8,6 +8,9 @@ const FETCH = {
   bellringer: () => import('./mesh/blade_bellringer.js'),
   condemned: () => import('./mesh/condemned.js'),
   answer: () => import('./mesh/blade_answer.js'),
+  headsman: () => import('./mesh/blade_headsman.js'),
+  moonhook: () => import('./mesh/blade_moonhook.js'),
+  storm: () => import('./mesh/storm.js'),
 };
 const got = {},
   asked = {};
@@ -32,11 +35,13 @@ export function laid(o) {
 
 // For charMat with armour. paint: where it lies in the painting seen from the front, and from the side. paint2: seen from behind, whether
 // anyone painted it at all, and how much it shines. Whatever has neither looks as it always did.
+export const OTHER = Math.round(0.6 * 65535);
 let blank;
 export function paints(mat) {
   const base = mat.onBeforeCompile,
     u = mat.userData.u;
   u.uArt = { value: (blank ??= new T.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1)) };
+  u.uArt2 = { value: blank }; // a second painting, for whoever wears pieces of two suits: it goes on what has OTHER in paint2.z
   blank.needsUpdate = true;
   mat.onBeforeCompile = (s) => {
     base(s);
@@ -44,13 +49,14 @@ export function paints(mat) {
       'attribute vec4 paint, paint2; varying vec4 vArt, vArt2; varying vec3 vFace;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvArt=paint; vArt2=paint2; vFace=normal;');
     s.fragmentShader =
-      'varying vec4 vArt, vArt2; varying vec3 vFace; uniform sampler2D uArt;\n' +
+      'varying vec4 vArt, vArt2; varying vec3 vFace; uniform sampler2D uArt, uArt2;\n' +
       s.fragmentShader
         .replace(
           '#include <roughnessmap_fragment>',
           `float laid=step(.5,vArt2.z), gilt=0., dull=0.; vec3 skin=vec3(0.);
           if(laid>.5){ vec3 n=normalize(vFace), w=abs(n); w*=w*w; w+=1e-4;
-            skin=mix(texture2D(uArt,n.z>0.?vArt.xy:vArt2.xy).rgb,texture2D(uArt,vArt.zw).rgb,w.x/(w.x+w.z));
+            vec2 lie=n.z>0.?vArt.xy:vArt2.xy; float turned=w.x/(w.x+w.z);
+            skin=vArt2.z<.65?mix(texture2D(uArt2,lie).rgb,texture2D(uArt2,vArt.zw).rgb,turned):mix(texture2D(uArt,lie).rgb,texture2D(uArt,vArt.zw).rgb,turned);
             float high=dot(skin,vec3(.3,.59,.11)); gilt=smoothstep(.5,.75,(skin.r-skin.b)/max(skin.r,.001))*smoothstep(.03,.13,high); dull=1.-smoothstep(.006,.05,high);
             diffuseColor.rgb=skin; plate=0.; mail=0.; }
           #include <roughnessmap_fragment>`,

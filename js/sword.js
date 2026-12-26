@@ -175,7 +175,7 @@ class Forge {
 }
 
 // Blades that were sculpted to a painting of their own, by look. They are fetched when somebody first carries one (js/gear.js)
-export const PAINTED = { 3: 'bellringer', 6: 'answer' };
+export const PAINTED = { 3: 'bellringer', 4: 'headsman', 5: 'moonhook', 6: 'answer' };
 // What such a blade is made of, besides itself: fire in its cracks as it gets rarer, a light in its niche, a plain outline
 function paintedGeo(name, rarity) {
   const { mesh: m, art } = gear(name),
@@ -214,7 +214,7 @@ function paintedGeo(name, rarity) {
   const [gw, g0, g1, end] = m.plain;
   O.quad([-0.04, end, 0], [0.04, end, 0], [-0.04, 0, 0], [0.04, 0, 0], fire, fire);
   O.quad([-gw, g0, 0], [gw, g0, 0], [-gw, g1, 0], [gw, g1, 0], fire, fire);
-  return { s: laid(m.main), g: G.build(), o: O.build(), art, hang: m.hang.map((at) => [laid(m.bell), at]) };
+  return { s: laid(m.main), g: G.build(), o: O.build(), art, hang: m.hang.map((at) => [laid(m[at[3] ?? 'bell']), at]) };
 }
 
 const swords = {};

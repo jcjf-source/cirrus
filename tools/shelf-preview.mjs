@@ -16,18 +16,14 @@ const orchardArt = [
   'js/orchardbody.js', 'js/orchardmaps.js', 'js/orchardrig.js', 'js/boss_widow.js', 'js/boss_pippin.js',
   'js/trellis.js', 'js/mesh/trellis.js', 'art/boss/trellis.webp', ...models(orchards),
 ];
-const locals = ['keeper', 'mason', 'usher', 'runner', 'gardener'];
-// The artist can add a loader before the creature and its painting are ready.
-// A partial set would pair the new skeleton with an older model. Only read
-// the known module names here, without running code in the other checkout.
+const locals = ['keeper', 'mason', 'usher', 'runner', 'gardener', 'cherub', 'graft'];
+// A loader can name a new creature even while its art is in review. File
+// presence alone is not approval. Keep the gameplay loader and rig together.
 export function localArt(source, available) {
-  const files = ['js/locals.js', 'js/localrig.js'];
-  if (source.includes('./creature.js')) files.push('js/creature.js');
-  for (const id of [...locals, 'cherub', 'maw', 'graft']) {
-    if (!locals.includes(id) && !source.includes('./mesh/foe_' + id + '.js')) continue;
-    files.push('js/mesh/foe_' + id + '.js', 'art/foe/' + id + '.webp');
-    if (source.includes('./local_' + id + '.js')) files.push('js/local_' + id + '.js');
-  }
+  const offered = new Set([...source.matchAll(/['"]\.\/mesh\/foe_(\w+)\.js['"]/g)].map(m => m[1]));
+  if (offered.size !== locals.length || locals.some(id => !offered.has(id))) return [];
+  const files = ['js/creature.js', 'js/local_cherub.js', 'js/local_graft.js',
+    ...locals.flatMap(id => ['js/mesh/foe_' + id + '.js', 'art/foe/' + id + '.webp'])];
   return files.every(available) ? files : [];
 }
 const types = {
@@ -43,9 +39,10 @@ export function preview(artDir) {
   // Keep the complete set of rig, attachments, mesh and texture together.
   const useArt = new Set(shelfArt);
   if (orchardArt.every(available)) for (const path of orchardArt) useArt.add(path);
-  if (art !== game && available('js/locals.js')) {
-    const loader = realpathSync(resolve(art, 'js/locals.js'));
-    if (loader.startsWith(art + sep)) {
+  if (art !== game && available('js/locals.js') && available('js/localrig.js')) {
+    const loader = realpathSync(resolve(art, 'js/locals.js')), rig = realpathSync(resolve(art, 'js/localrig.js'));
+    if (loader.startsWith(art + sep) && rig.startsWith(art + sep)
+        && readFileSync(rig).equals(readFileSync(resolve(game, 'js/localrig.js')))) {
       for (const path of localArt(readFileSync(loader, 'utf8'), available)) useArt.add(path);
     }
   }
@@ -76,7 +73,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   server.listen(port, '127.0.0.1', () => {
     console.log('Click Practice, then press O to see the whole court. Add &wide to start in Wide view.');
     const ids = [...shelf, 'aurelienne', ...orchards, 'gleaner', 'banquet', 'stag',
-      ...locals, 'fountain', 'cherub', 'maw', 'graft', 'trellis', 'shelf.clue', 'orchards.clue'];
+      ...locals, 'fountain', 'maw', 'trellis', 'shelf.clue', 'orchards.clue'];
     for (const id of ids) console.log('http://127.0.0.1:' + server.address().port + '/?dev=' + id);
   });
 }
