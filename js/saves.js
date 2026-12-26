@@ -115,7 +115,9 @@ export function decode(raw) {
         !s.lvl || !Number.isFinite(s.xp) || !Number.isFinite(s.shards) || !natural(s.dry.r) || !natural(s.dry.m)) invalid();
     if (s.trophyLost !== undefined && typeof s.trophyLost !== 'boolean') invalid();
     if (s.tier > 1000 || s.best > 1000 || s.depth > 1000 || s.lvl > 1000 || s.sift > 3) invalid();
-    if (![null, 0, 1, 2, 3].includes(s.length) || typeof s.first !== 'boolean' || typeof s.finished !== 'boolean' ||
+    // Six approach islands plus the final bridge fit the seven flights in lift.js.
+    // Keep shorter routes from earlier crews intact, including unfinished voyages.
+    if (![null, 0, 1, 2, 3, 4, 5, 6].includes(s.length) || typeof s.first !== 'boolean' || typeof s.finished !== 'boolean' ||
         typeof s.isle !== 'string' || typeof s.node !== 'string' || !Object.hasOwn(NODES, s.node) || NODES[s.node].realm !== s.realm ||
         typeof s.pal !== 'string' || !Object.hasOwn(D.PALETTES, s.pal) || !Array.isArray(s.omens) ||
         !s.omens.every((id) => D.OMENS.some((o) => o.id === id))) invalid();

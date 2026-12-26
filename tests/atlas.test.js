@@ -99,11 +99,13 @@ test('Practice can still traverse the full prototype, including every endgame un
   assert.ok(gate(c, DESCENT));
   assert.ok(TRIALS.every((n) => gate(c, n)));
   for (const [i, realm] of REALMS.entries()) {
+    const [mission, duel, ruler] = { shelf: [3, 4, 5], orchards: [4, 5, 6] }[realm.id] ?? [1, 2, 2];
     for (const node of REGIONS[realm.id]) {
-      if (!node.boss) assert.equal(voyage(c, s, node, 0, false).length, 1);
+      const length = { a: duel, b: duel, ruler, hunt: 0, secret: 0 }[node.key] ?? mission;
+      assert.equal(voyage(c, s, node, 0, false).length, length, node.id);
       win(node.id);
       const v = voyage(c, s, node, 0, true);
-      assert.equal(v.length, node.boss ? 0 : 1);
+      assert.equal(v.length, node.boss ? 0 : mission, node.id);
       assert.equal(v.omens.length, node.omens.length + 1);
       assert.equal(new Set(v.omens).size, v.omens.length);
       assert.ok(v.omens.every(Boolean));
