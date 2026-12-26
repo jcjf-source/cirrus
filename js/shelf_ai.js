@@ -31,6 +31,7 @@ function usher(g, e, dt, d, ang, go, speed) {
 }
 
 function shatterBasin(g, e, panel) {
+  e.m.shatter?.();
   if (panel) removePanel(g, panel, true);
   g.land(e, 0.35);
   e.stun = e.vuln = 2.15;

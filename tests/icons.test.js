@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { ITEM_ART, PORTRAITS, TURNAROUNDS } from '../js/icon_index.js';
 import { bossArt, itemArt } from '../js/icons.js';
+import { SETS } from '../js/items.js';
+
+test('all three Storm paintings override only the corresponding set pieces', () => {
+  const storm = SETS.find((s) => s.id === 'storm');
+  for (const { slot, base } of storm.pieces) {
+    const icon = itemArt(slot, base, null, storm.id);
+    assert.ok(icon.includes('item-storm-' + slot + '.webp'));
+    assert.notEqual(icon, itemArt(slot, base));
+  }
+});
 
 test('the generated index includes the paintings on disk and no missing references', () => {
   const files = readdirSync(new URL('../art/ui/', import.meta.url));

@@ -42,6 +42,9 @@ export const ITEM_ART = new Set([
   "ring-2",
   "ring-3",
   "ring-4",
+  "storm-boots",
+  "storm-gloves",
+  "storm-ring",
   "sword-0",
   "sword-1",
   "sword-2"

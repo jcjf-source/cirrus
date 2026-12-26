@@ -4,6 +4,7 @@ import { T, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, a
 import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
 import { swordGeo } from './sword.js';
+import { bodyOf, fetchRealm } from './locals.js';
 import { foeModel, shatterGeo } from './foes.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
@@ -270,8 +271,19 @@ class Core {
   }
   // A victory must always belong to the named encounter.
   async invite(v = this.s) {
-    if (!v.boss) return;
-    await loadBoss(v.first ? 'aurelienne' : v.boss);
+    const [kinds] = await Promise.all([
+      v.first || (v.boss && v.length === 0) ? [] : fetchRealm(v.node),
+      v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
+    ]);
+    // An optional painting can arrive after its combat type. Prime its
+    // shader and matching shatter once, even on a non-boss mission.
+    this.residents ??= new Map();
+    for (const kind of kinds) if (!this.residents.has(kind)) {
+      const model = foeModel(kind);
+      model.update(0, 0, 0);
+      shatterGeo(kind);
+      this.residents.set(kind, model.root);
+    }
   }
   omen(id) {
     return this.s.omens.includes(id);
@@ -284,7 +296,7 @@ class Core {
           ? this.waits
           : kind === 'wisp' && !elite
             ? this.swarm.model()
-            : foeModel(who ? 'boss:' + who : d.body || kind),
+            : foeModel(who ? 'boss:' + who : bodyOf(kind, d)),
       t = this.threat,
       hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1) * (elite ? 4.8 : 1),
       o = { x, z };
@@ -388,7 +400,7 @@ class Core {
       shown = [],
       small = (this.stamp ??= new T.WebGLRenderTarget(4, 4)),
       on = r.getRenderTarget();
-    const guests = [...(this.keepWarm || []), ...(this.extras || []), this.waits?.root].filter((o) => o && !o.parent);
+    const guests = [...(this.keepWarm || []), ...(this.residents?.values() || []), ...(this.extras || []), this.waits?.root].filter((o) => o && !o.parent);
     for (const o of guests) set.add(o);
     S.add(set);
     if (slowly) {

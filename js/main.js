@@ -17,7 +17,7 @@ try {
   throw e;
 }
 ui = new UI(game, input);
-game.invite().catch(() => {}); // the way is clear now that the page itself is in
+const firstCast = game.invite().catch(() => {}); // the way is clear now that the page itself is in
 let last = performance.now(),
   drawn = 0, // frames, since everything was ready
   lost = false,
@@ -53,6 +53,7 @@ let last = performance.now(),
 game.stats();
 try {
   await game.raiseWorld();
+  if (!game.s.first && game.s.length !== 0) await firstCast; // populate the approach with the loaded locals
   game.build();
 } catch (e) {
   $('#load').textContent = 'Unable to raise the island. Reload to try again. Your save is unchanged.';

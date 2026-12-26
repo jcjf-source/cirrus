@@ -284,7 +284,11 @@ export const Combat = (Base) =>
         dx = e.x - p.x,
         dz = e.z - p.z,
         l = Math.hypot(dx, dz) || 1;
-      if (!e.fell) this.fx.shatter(e.d.body || e.kind, e.m.root, dx / l, dz / l, (e.elite ? 1.35 : 1) + Math.min(0.5, over * 0.5));
+      if (!e.fell) {
+        // The cached whole-body shatter still has the Keeper's basin.
+        if (e.m.host?.basin?.gone) this.fx.shards(e.x, y, e.z, 27, [0xffedd1, 0x965c26, 0xffda97], 8);
+        else this.fx.shatter(e.m.kind ?? e.d.body ?? e.kind, e.m.root, dx / l, dz / l, (e.elite ? 1.35 : 1) + Math.min(0.5, over * 0.5));
+      }
       this.fx.slain(e.x, y, e.z, dx / l, dz / l, !!e.elite);
       const last = !this.foes.some((f) => f !== e && !f.dead && f.pack === e.pack);
       if (e.elite || (last && e.pack !== 'd' && e.kind !== 'wisp' && !this.boss && !this.pending(e.plat))) this.finish(e);
