@@ -1,6 +1,7 @@
 // Writes the list of modules into index.html, so the browser fetches them all at once instead of discovering them
 // import by import. Run node tools/preload.mjs after editing game scripts or styles.
 import { createHash } from 'node:crypto';
+import { ENDINGS } from '../js/endings.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -52,7 +53,8 @@ function version(file) {
 const files = fs.readdirSync(path.join(root, 'js'), { recursive: true })
   .filter(f => f.endsWith('.js')).map(f => './js/' + f.split(path.sep).join('/')).sort();
 const banks = fs.readdirSync(path.join(root, 'sfx')).filter(f => f.endsWith('.wav')).sort().map(f => './sfx/' + f);
-const imports = Object.fromEntries([...files, ...banks, './music/cathedral.mp3'].map(file => [file, version(file)]));
+const endings = Object.keys(ENDINGS).map(name => './music/' + name + '.mp3');
+const imports = Object.fromEntries([...files, ...banks, ...endings].map(file => [file, version(file)]));
 const url = f => f.startsWith('http') ? f : imports['./' + f].slice(2);
 const list = [...seen].sort((a, b) => b.startsWith('http') - a.startsWith('http'));
 const html = fs.readFileSync(page, 'utf8')

@@ -6,6 +6,7 @@ import { ac, G, note, drum, sample, hushStings, duck } from './synth.js';
 import { tune, find, sing, chord, bass, at, r, jig } from './players.js';
 import { PIECES } from './bossmusic.js';
 import { trackKey } from './tracks.js';
+import { ENDINGS, endingRotation } from './endings.js';
 
 /* ---------- the tunes: note:length in eighths, | between bars, - is silence ---------- */
 const T = {
@@ -614,19 +615,18 @@ function endVictory() {
   if (ac.currentTime < S.victoryUntil + 2.5) hushStings();
   S.victoryUntil = 0;
 }
+const nextEnding = endingRotation();
 export function victory() {
   const t = now() + 0.24, g = G.sting;
+  const name = nextEnding(), { rest, chords } = ENDINGS[name];
   hushStings();
-  S.victoryUntil = t + 7.4; // bring the island back under the cathedral's decay
-  if (sample('cathedral', t, 0.65, { g })) return;
+  S.victoryUntil = t + rest;
+  if (sample(name, t, 0.65, { g })) return;
 
-  // No recording yet. Play the same three chords on the local pipes.
-  for (const [start, hold, notes] of [
-    [0, 1.94, [28, 40, 47, 55, 59, 64, 67]],
-    [2.08, 1.88, [35, 42, 47, 51, 59, 63, 66]],
-    [4.1, 2.33, [28, 40, 47, 52, 55, 59, 64, 67]],
-  ]) {
-    notes.forEach((m, i) => note('pipe', m, t + start, hold, i < 2 ? 0.31 : 0.22,
-      { g, far: true, a: 0.085, rel: start > 4 ? 0.68 : 0.31, pan: (i % 3 - 1) * 0.36 }));
-  }
+  // A failed or late download uses the chosen ending's own pipe part.
+  chords.forEach(([start, hold, notes], chord) => {
+    notes.forEach((m, i) => note('pipe', m, t + start, hold, i < 2 ? 0.31 : 0.22, {
+      g, far: true, a: 0.085, rel: chord === chords.length - 1 ? 0.68 : 0.31, pan: (i % 3 - 1) * 0.36,
+    }));
+  });
 }
