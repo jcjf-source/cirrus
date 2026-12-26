@@ -922,7 +922,7 @@ function shock(g, x, z, R, v, dmg) {
         g.fx.mote(x + sin(a) * r, 0.2, z + cos(a) * r, { c: pick([0xffe0c0, 0xffffff]), vy: 2.4, s: 0.5, l: 0.35 });
       }
     }
-    if (!done && fade > 0.4 && abs(d - r) < 0.5 && g.hero.lift < 0.7) done = g.hurt(dmg, { x, z });
+    if (!done && fade > 0.4 && abs(d - r) < 0.5 && g.hero.lift < 0.7) done = g.bossHit(dmg, { x, z });
   });
 }
 
@@ -1170,7 +1170,7 @@ const MOVES = {
       if (inside) g.ui.toast('Cut your way out', 2200);
       for (const o of arms) {
         g.fx.dust(o.x, o.z, 4, 0.9);
-        o.foe = thing(g, o.x, o.z, 0.72, max(1, e.max * 0.011), 'Bough', () => {
+        o.foe = thing(g, o.x, o.z, 0.72, max(1, e.baseLife * 0.011), 'Bough', () => {
           o.cut = 1;
           g.fx.shards(o.x, 1.4, o.z, 7, GOLDS, 6);
           g.fx.burst(o.x, 1.6, o.z, 6, two ? [0xff8a2a, 0xffd070] : PINK, 6);
@@ -1359,7 +1359,7 @@ const MOVES = {
                 if (
                   abs(a) < 2 &&
                   abs((p.x - X) * cos(yaw) - (p.z - Z) * sin(yaw)) < W / 2 - 0.2 &&
-                  g.hurt(dm * 1.05, { x: X - sin(yaw) * 3, z: Z - cos(yaw) * 3 })
+                  g.bossHit(dm * 1.05, { x: X - sin(yaw) * 3, z: Z - cos(yaw) * 3 })
                 )
                   done = true;
               });

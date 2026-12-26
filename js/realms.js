@@ -144,6 +144,18 @@ export const OMENS = [
 ];
 
 /* ---------- how hard a tier is ---------- */
+// Only apply this to a hit whose source gave a warning. Damage to the
+// altar, incidental contact, reflected blasts and death sparks stay raw.
+export const TELEGRAPH = { opening: 1.6, enemy: 2.25, tide: 2, boss: 4.5 };
+export const telegraphScale = (kind, first) => kind ? TELEGRAPH[first ? 'opening' : kind] ?? 1 : 1;
+// Spawn already accounts for threat and omens. Timed breaks still use the
+// original encounter health because their attack windows haven't changed.
+export function bossLife(scaled, first) {
+  const baseLife = scaled * (first ? 0.76 : 1);
+  const max = baseLife * 4;
+  return { baseLife, max, hp: max };
+}
+
 // steep at first, then settling to a pace that gear of the same tier can match for as long as you care to climb
 const climb = (t, first, later) => Math.pow(first, Math.min(t, 4)) * Math.pow(later, Math.max(0, t - 4));
 export const scaleHp = (t) => climb(t, 1.8, 1.4),

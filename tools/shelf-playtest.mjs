@@ -211,6 +211,7 @@ export async function shelfPlaytest() {
       'The Doves have painted perches and pennants');
     wait(() => ninth.flock?.length === 8 && ninth.flock.every((f) => guarding(f, ninth)), 'eight guards');
     check(Math.abs(ninth.defend() - 0.2) < 0.001, 'All eight Doves protect the ninth');
+    check(ninth.flock.every(f => f.max === 220) && !ninth.cycle, 'All eight guards join before the first turn');
     atCue(ninth, 'pass', 0.4);
     check(ninth.passing && !ninth.crownSign.visible, 'No false target while the crown is in flight');
     wait(() => ninth.crownSign.visible, 'mark the new carrier');
@@ -230,9 +231,14 @@ export async function shelfPlaytest() {
     check(ninth.vuln > 0 && !threads(), 'The last guard brings her down and clears every wire');
     atCue(ninth, 'rise');
     check(ninth.defend() === 1 && !g.foes.some((f) => f.leader === ninth), 'Crown stays exposed for the phase');
-    ninth.hp = ninth.max * 0.4;
+    g.hit(ninth, 1e5, { proc: 1 });
+    check(ninth.hp === ninth.max / 2 && !ninth.dead, 'A lethal strike cannot skip the second flock');
+    g.harm(ninth, ninth.max);
+    check(ninth.hp === ninth.max / 2, 'Indirect damage respects the same transition');
     wait(() => ninth.called === 2, 'guards return', 360);
     check(ninth.flock.length === 8 && ninth.flock.every((f) => !f.dead), 'Eight guards return once in phase two');
+    atCue(ninth, 'scatter', 0.18);
+    check(!ninth.immune && ninth.cast?.move === 'scatter', 'The queen warns before bursting as the flock scatters');
     g.slay(ninth);
     wait(() => g.s.finished, 'payout');
     check(!g.boss && !g.world.lock && !g.foes.some((f) => f.pack === 'boss'), 'Court clears on victory');
@@ -274,6 +280,10 @@ export async function shelfPlaytest() {
     atCue(dame, 'tremble');
     check(g.p.hp < outsideHP, 'Uncovered ground burns at the end of the glide');
     atCue(dame, 'snap', 0.31);
+    // These are independent collision checks. Two deliberate mistakes in
+    // succession can kill a level-eight practice hero before the next cue.
+    check(!g.p.dead, 'A single missed glide is survivable in the practice kit');
+    g.p.hp = g.st.life;
     const snapHP = g.p.hp;
     place(g.p, dame.shade.x - B.x, dame.shade.z - B.z);
     g.p.inv = 0;
@@ -365,9 +375,16 @@ export async function shelfPlaytest() {
     await checkOrchards({ g, arena, place, wait, check, step, ticks, atCue });
     await checkHarvest({ g, arena, place, wait, atCue, check, step, ticks });
 
-    await arena('aurelienne');
+    const saint = await arena('aurelienne');
     const fires = g.world.flames.filter(([, y, , size]) => y === 1.98 && size === 1.3);
     check(g.world.g.getObjectByName('coals')?.count === 2 && fires.length === 2, 'Both flames sit in Aurelienne’s painted braziers');
+    saint.hp = saint.max * 0.75;
+    wait(() => saint.shield > 0, 'first prayer', 420);
+    const beforePrayer = saint.hp;
+    check(saint.shield === saint.max / 4 * 0.055, 'The timed halo retains its original break requirement');
+    g.damageFoe(saint, saint.shield);
+    wait(() => saint.vuln > 0, 'broken halo');
+    check(saint.shield === 0 && saint.hp === beforePrayer, 'Breaking the halo exposes Aurelienne without draining her health');
     await arena('stag');
     check(g.world.g.getObjectByName('antlers')?.children[0]?.material.map && !g.world.g.getObjectByName('coals'),
       'Florimond’s antlers replace the Shelf decorations');

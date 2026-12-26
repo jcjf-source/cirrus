@@ -1106,7 +1106,7 @@ const MOVES = {
           g.shake(0.2);
           sfx('boom', 0.6);
           sfx('lampon', 1, g.pan(to.x));
-          g.blow(null, (x, z) => Math.hypot(x - to.x, z - to.z) < 1.9, dm * 0.8);
+          g.blow(null, (x, z) => Math.hypot(x - to.x, z - to.z) < 1.9, dm * 0.8, 'boss');
           setLamp(g, e, to.x, to.z, two ? 4.5 : 4.1, two ? 15 : 13);
           return false;
         });
@@ -1310,7 +1310,7 @@ const MOVES = {
           g.fx.mote(e.x, 1.4, e.z, { c: 0xffd98a, s: 1.2, l: 0.4 });
           if (!done && far(e, p) < 2.3 && g.hero.lift < 1.2) {
             done = true;
-            if (g.hurt(dm * 1.15, { x: x0, z: z0 })) {
+            if (g.bossHit(dm * 1.15, { x: x0, z: z0 })) {
               p.vx += Math.cos(f) * 11;
               p.vz -= Math.sin(f) * 11;
             }
@@ -1420,7 +1420,7 @@ const MOVES = {
         tk -= s;
         if (on && tk <= 0 && !p.dead && g.hero.lift < 1.2) {
           const cover = onLine(e, a + PI, B.r * 2, W / 2 + 0.15, p.x, p.z) || far(e, p) < 2.2 || inDark(e.L, p.x, p.z);
-          if (!cover && g.hurt(dm * 0.62)) tk = 0.55;
+          if (!cover && g.bossHit(dm * 0.62)) tk = 0.55;
         }
         if (t < (warn + burn) * q) return true;
         e.L.loose = e.L.loose.filter((v) => v !== sun);
@@ -1527,7 +1527,7 @@ function waxRing(g, e, B, R1, hold, dm) {
           const dx = p.x - B.x,
             dz = p.z - B.z,
             d = Math.hypot(dx, dz);
-          if (d > r + 0.25 && g.hurt(dm * 0.5)) {
+          if (d > r + 0.25 && g.bossHit(dm * 0.5)) {
             tk = 0.7;
             p.vx -= (dx / d) * 9;
             p.vz -= (dz / d) * 9;
@@ -1625,7 +1625,7 @@ void main(){
       if (g.boss !== e || e.L.echo !== it || it.gone) return;
       g.fx.slash(x, 1.1, z, o.yaw || 0, o.r, kind === 'cone' ? 2.2 : 6, 1, { c: 0x1a0b3d, c2: 0xff5a70, dur: 0.26 });
       sfx('whirl');
-      g.blow(null, inside, dm * mul);
+      g.blow(null, inside, dm * mul, 'boss');
     });
   };
   const it = {

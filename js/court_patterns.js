@@ -89,7 +89,7 @@ export const patterns = {
     const before = m.e.hp;
     m.mark('circle', m.e.x, m.e.z, { r: 4, dur: 1.8, c: 0xffc859 });
     m.at(1.8, () => {
-      if (before - m.e.hp > 0.025 * m.e.max) return m.exposed(2.5);
+      if (before - m.e.hp > 0.025 * m.e.baseLife) return m.exposed(2.5);
       m.guards('choir', 3);
       m.volley(m.e, 12);
     });
@@ -221,7 +221,7 @@ export const patterns = {
   quench(m) {
     const vent = offset(m.B, m.e.cycle % 2 ? right : -right, 5);
     m.pulse(offset(m.B, direction(vent, m.B), 5), 5.5, 1.2);
-    intercept(m, () => { m.e.shield = 0.05 * m.e.max; }, vent, 2.4);
+    intercept(m, () => { m.e.shield = 0.05 * m.e.baseLife; }, vent, 2.4);
   },
   flight(m) {
     m.rush(offset(m.e, m.yaw, 25), 1, 5);
@@ -254,7 +254,7 @@ export const patterns = {
   binder(m) {
     const alive = shield(m, 'choir', 2, 4);
     m.at(2.4, () => {
-      if (alive() === 2) m.e.shield = m.e.max * 0.04;
+      if (alive() === 2) m.e.shield = m.e.baseLife * 0.04;
       else m.exposed(2);
     });
     m.end(3.1);

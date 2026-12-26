@@ -125,7 +125,7 @@ function runner(g, e, dt, d, ang, go, speed) {
         sfx('choir', 0.6, g.pan(e.x));
       }
     } else {
-      for (const a of [-0.18, 0.18]) g.shoot(e.x, e.z, e.face + a, 7, e.dmg);
+      for (const a of [-0.18, 0.18]) g.shoot(e.x, e.z, e.face + a, 7, e.dmg, 0.28, { telegraph: 'enemy' });
       sfx('bolt');
     }
     g.land(e, 0.5);
@@ -158,7 +158,7 @@ function mason(g, e, dt, d, ang, go, speed) {
       waterJet(g, e);
       e.cd = 5.6;
     } else {
-      g.shoot(e.x, e.z, e.face, 8, e.dmg * 0.75);
+      g.shoot(e.x, e.z, e.face, 8, e.dmg * 0.75, 0.28, { telegraph: 'enemy' });
       sfx('bolt');
       e.cd = 1.8;
     }

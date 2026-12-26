@@ -34,6 +34,12 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 
 All ten campaign bosses have individual fights, models, portraits and arena layouts. All eight regional enemies have their own models too. The [court decorations](ART_DIRECTION.md#models-for-the-first-two-realms) include banners, braziers, seed pods and Florimond’s antlers. Across the full roster, 14 bosses have original models and 52 use borrowed rigs. Timing, rewards and balance are provisional.
 
+### Combat playtest
+
+Bosses start with **four times their original health** after threat, omens and the opening voyage modifier. Timed shields, breakable parts and interrupts keep their original damage requirements. At base threat, the Nine Doves have 17,200 HP. Watch the gold crown, get clear of the queen when she scatters the flock, and expect the flock to regroup at half health.
+
+[Combat scaling](js/realms.js) increases damage from telegraphed attacks before armour. Regular enemies deal 2.25×, swarms 2× and bosses 4.5× their previous damage on those attacks. The opening voyage uses 1.6× for all three. Unmarked hits and damage to the altar are unchanged.
+
 ### Practice and artwork
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
