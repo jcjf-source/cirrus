@@ -1116,7 +1116,9 @@ export class UI {
     return { b, d: b.dps / a.dps - 1, l: b.life - a.life, r: b.armour - a.armour, v: s.gear[it.slot] ? this.g.worth(it) : 9 };
   }
   art(it) {
-    return it.slot === 'sword' ? `<img alt="" src="${this.g.swordShot(it)}">` : this.icon(it);
+    if (it.slot === 'sword' && !it.set && !D.BASES.sword[it.base]?.icon)
+      return `<img alt="" src="${this.g.swordShot(it)}">`;
+    return this.icon(it);
   }
   // a mythic may have a picture of its own; a rare that has only borrowed its power keeps the look of its base
   icon(it) {
