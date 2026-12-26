@@ -241,6 +241,6 @@ export function poseOrchard(e) {
   if (e.kind === 'maw') {
     if (e.st === 'rest') e.chew = Math.min(e.chew || 0, Math.max(0, e.t));
     else e.chew = 0;
-    if (!e.y) m.root.position.y -= m.h * e.size * (e.chew ? 0.16 : 0.48);
+    if (!e.y && !m.host) m.root.position.y -= m.h * e.size * (e.chew ? 0.16 : 0.48);
   }
 }

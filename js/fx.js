@@ -279,7 +279,7 @@ class Core {
       it.mesh.removeFromParent();
       it.mesh.traverse((m) => {
         if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose();
-        m.material?.dispose?.();
+        if (!m.material?.userData?.keep) m.material?.dispose?.();
       });
     }
   }

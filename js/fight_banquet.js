@@ -12,6 +12,12 @@ import { BITE } from './orchard.js';
 const { PI, sin, cos } = Math;
 const porcelain = [0xffffe1, GOLD, BLOOM];
 
+function bite(g, e, wedged = false) {
+  const mouth = e.m.mouth?.getWorldPosition(new T.Vector3());
+  if (!mouth) return;
+  g.fx.sparks(mouth.x, mouth.y, mouth.z, wedged ? 18 : 8, wedged ? [WATER, 0xffffff] : porcelain, 5);
+}
+
 function lift(m, part, delay) {
   const { yaw, w, len } = part;
   const group = new T.Group(), count = Math.max(1, Math.round(len / 3));
@@ -78,6 +84,7 @@ function course(m, vertical, last) {
     m.strike();
     const win = row.open && !swallowed(row, p.x, p.z) && swallowed(row, p.x, p.z, false);
     g.blow(e, (x, z) => swallowed(row, x, z), e.dmg * 1.25);
+    bite(g, e, win);
     g.fx.kill(row.safe);
     g.fx.kill(row.cover);
     for (const part of row.parts) {
@@ -120,7 +127,7 @@ function crumbs(m) {
       jaw.position.y = -Math.max(0, u - 0.77) * 6;
     });
     e.face = direction(e, q);
-    m.pulse(q, BITE, 1.03, 0.83);
+    m.pulse(q, BITE, 1.03, 0.83, () => bite(m.g, e));
   });
   m.end(end, 0.5);
 }
@@ -133,7 +140,7 @@ function crawl(m) {
   m.at(1.78, () => {
     const yaw = e.face = direction(e, m.p);
     m.wind('gnash', 0.92, 1.56, 'slam');
-    m.fan(e, yaw, 5.8, 1.31, 0.92);
+    m.fan(e, yaw, 5.8, 1.31, 0.92, () => bite(g, e));
   });
   m.end(3.4, 0.72);
 }

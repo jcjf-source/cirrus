@@ -32,7 +32,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Farming sets** — The first crew victory in either branch duel awards a piece. Ordinary rematches have a 40% chance. The Firmament shows which slots the active hero still needs, counting equipped items, the bag and the ship’s hold.
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and guarantees a piece of the featured set, preferring missing pieces. Guaranteed equipment waits on the chart if your bag fills up.
 
-All ten campaign bosses have individual fights, portraits and arena layouts. The Gleaner and the Guest Beneath the Table still use stand-in bodies. Overall, twelve bosses have their own models and 54 use borrowed rigs. Timing, rewards and balance are provisional.
+All ten campaign bosses have individual fights, models, portraits and arena layouts. All eight regional enemies have their own models too. See [remaining modelling work](ART_DIRECTION.md#remaining-models-for-the-first-two-realms). Across the full roster, 14 bosses have original models and 52 use borrowed rigs. Timing, rewards and balance are provisional.
 
 ### Practice and artwork
 
@@ -58,7 +58,7 @@ Choose a Shelf or Orchard pack at the foot of the Firmament and click **Fight pa
 | [Fountain Court](http://localhost:8000/?dev=fountain) | Mixed pack | Lead the Keeper into one of the Mason’s panels. |
 | [Rotten Cherub](http://localhost:8000/?dev=cherub) | Painted Cherub | Move once the pear stops tracking. Collect the fallen fruit. |
 | [Thornbound Gardener](http://localhost:8000/?dev=gardener) | Painted Gardener | Cut one gold stake while the Gardener raises both tools. |
-| [Orchard Maw](http://localhost:8000/?dev=maw) | Bellbearer stand-in | Escape its bite or give it something to chew on. |
+| [Orchard Maw](http://localhost:8000/?dev=maw) | Painted Maw | Escape its bite or give it something to chew on. |
 | [Grafting Hart](http://localhost:8000/?dev=graft) | Painted Hart | Steal its graft or step inside the antler swing. |
 | [The Trellis](http://localhost:8000/?dev=trellis) | Mixed pack | Make a Cherub bomb the Gardener. Lure the Gardener into the Maw. |
 
@@ -105,7 +105,9 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/shelf_ai.js`, `js/partitions.js`, `js/orchard_ai.js`, `js/harvest.js` | Local attacks, breakables, hedges, bites and harvests |
 | `js/locals.js`, `js/localrig.js`, `art/foe/` | Painted regional enemies and fallback selection |
 | `js/boss_shelf.js`, `js/shelfcues.js`, `js/shelfrig.js`, `js/shelfmaps.js` | Painted models, poses and rig attachments for the four Shelf bosses |
-| `js/boss_widow.js`, `js/boss_pippin.js`, `js/orchard*.js`, `js/trellis.js` | Painted Orchard bosses, breakable trellises, strands and the detachable seed |
+| `js/boss_widow.js`, `js/boss_pippin.js`, `js/orchard*.js`, `js/trellis.js` | Widow and Pippin, breakable trellises, strands and the detachable seed |
+| `js/boss_gleaner.js`, `js/boss_banquet.js`, `js/local_maw.js` | The Gleaner’s harvest, the Guest’s jaws and the Maw’s bite and chew poses |
+| `js/realmprops.js`, `js/mesh/props_*.js`, `art/prop/` | Scenery loaded per realm, shared materials, batched placements and animated water |
 | `js/saves.js`, `js/characters.js`, `js/practice.js` | Crew storage, character selection, migration, import and practice |
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
