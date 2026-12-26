@@ -3,7 +3,8 @@ import * as LIFT from './lift.js';
 import { T, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
-import { Mannequin, frame, room } from './portrait.js';
+import { Mannequin, frame } from './portrait.js';
+import { expose, room } from './darkroom.js';
 import { swordGeo } from './sword.js';
 import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
 import { fetchProps, propGeo, propHere } from './realmprops.js';
@@ -1171,10 +1172,10 @@ class Core {
     this.pace = null;
     this.resize();
   }
-  studio(w, h, place, height, set) {
-    // draws a small set and hands back a cut-out of it, smoothed over several passes
+  studio(w, h, place, height) {
+    // draws a small set and hands back a cut-out of it, smoothed over four passes
     const r = this.r,
-      S = set ?? (this.set ??= (() => {
+      S = (this.set ??= (() => {
         const s = new T.Scene(),
           a = new T.HemisphereLight(0xdcdde8, 0x3a3634, 0.4),
           b = new T.DirectionalLight(0xf8f0ec, 1.2),
@@ -1199,7 +1200,6 @@ class Core {
       was = u.uFlash.value;
     u.uFlash.value = 0; // or a portrait taken after a blow comes out red
     r.shadowMap.autoUpdate = false;
-    r.shadowMap.needsUpdate = !!set; // the portrait's own lamp throws a shadow; nothing else here does
     r.setRenderTarget(null);
     r.setViewport(0, 0, W / this.pr, H / this.pr);
     r.setScissor(0, 0, W / this.pr, H / this.pr);
@@ -1211,7 +1211,7 @@ class Core {
       c.height = H;
       const x = c.getContext('2d', { willReadFrequently: true });
       S.background = new T.Color(ground);
-      (set ? FINE : FOUR).forEach(([dx, dy], i) => {
+      FOUR.forEach(([dx, dy], i) => {
         cam.setViewOffset(W, H, dx * 1.6, dy * 1.6, W, H);
         r.render(S, cam);
         x.globalAlpha = 1 / (i + 1);
@@ -1236,12 +1236,38 @@ class Core {
     u.uFlash.value = was;
     return c;
   }
+  // The gladiator himself, at every pixel the screen has: js/darkroom.js takes its time over him
+  portrait(w, h, place, height) {
+    const S = (this.den ??= room(this.r)),
+      page = document.querySelector('#pbody'),
+      // the panel is enlarged on a big screen, and the picture with it
+      zoom = page?.offsetWidth ? clamp(page.getBoundingClientRect().width / page.offsetWidth, 1, 2) : 1,
+      most = Math.sqrt((this.in.touch ? 1.1e6 : 3.2e6) / (w * h)),
+      dpr = Math.min(zoom * (window.devicePixelRatio || 1), 3, most),
+      half = height * w / h / 2,
+      cam = height
+        ? new T.OrthographicCamera(-half, half, height / 2, -height / 2, 0.1, 100)
+        : new T.PerspectiveCamera(30, w / h, 0.1, 100),
+      back = place(S, cam);
+    // Aim for 200 ms per portrait. The first also compiles the shaders,
+    // so keep the initial sample count until the second picture finishes.
+    const first = this.portraitSamples == null,
+      n = this.portraitSamples ?? (this.in.touch ? 24 : [32, 64, 96][this.quality]),
+      t = performance.now();
+    try {
+      const canvas = expose(this.r, S, cam, Math.round(w * dpr), Math.round(h * dpr), n);
+      this.portraitSamples = first ? n : Math.round(clamp((n * 200) / (performance.now() - t), 16, this.in.touch ? 48 : 96));
+      return canvas;
+    } finally {
+      back();
+    }
+  }
   // Keep a separate mannequin so inspecting a drop can't change a live
   // attack, cloth simulation or cooldown. Only one is needed for every kit.
   heroShot(w, h, gear = this.s.gear, view = null) {
     const blade = view === 'blade', look = D.heroLook(gear), sword = D.swordLook(gear.sword);
     const ready = pendingOutfit(look, sword);
-    const canvas = this.studio(w, h, (S, cam) => {
+    const canvas = this.portrait(w, h, (S, cam) => {
       const q = (this.mannequin ??= new Mannequin(S));
       S.remove(q.root, q.cape.m);
       q.wear(look);
@@ -1251,16 +1277,20 @@ class Core {
         sword.position.set(0, 0, 0);
         sword.rotation.set(0, 0, 0);
         S.add(sword);
+        S.userData.floor.visible = false;
         cam.position.set(0, 0.83, 6);
         cam.lookAt(0, 0.83, 0);
         cam.updateProjectionMatrix();
-        return () => S.remove(sword);
+        return () => {
+          S.remove(sword);
+          S.userData.floor.visible = true;
+        };
       }
       S.add(q.root, q.cape.m);
       q.settle(view);
       frame(cam, q, w, h, view ?? 'gear');
       return () => S.remove(q.root, q.cape.m);
-    }, blade ? 3.75 : 0, blade ? null : (this.den ??= room(this.r)));
+    }, blade ? 3.75 : 0);
     if (ready) {
       const kit = { ...gear };
       ready.then(() => {
@@ -1310,8 +1340,7 @@ class Core {
   }
 }
 
-// where in each pixel a picture is sampled: four times for a thumbnail, twelve for him
-const FOUR = [[-0.25, -0.1], [0.1, -0.25], [0.25, 0.1], [-0.1, 0.25]],
-  FINE = Array.from({ length: 12 }, (_, i) => [(((i + 0.5) * 0.618034) % 1 - 0.5) * 0.7, ((i + 0.5) / 12 - 0.5) * 0.7]);
+// where in each pixel a thumbnail is sampled
+const FOUR = [[-0.25, -0.1], [0.1, -0.25], [0.25, 0.1], [-0.1, 0.25]];
 
 export class Game extends Powers(Campaign(Missions(Tide(Encounters(BossFight(Ai(Loot(Combat(Core))))))))) {}
