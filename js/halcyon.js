@@ -6,6 +6,9 @@ import { cherryTree, elderBloom, bloomMat, hedgeLeaves, cypressLeaves, bedLeaves
 import { Land, TURF, ROCK, cliff, hangings, landMat, paving as crazy } from './land.js';
 import { crate, heap, paving, southward } from './scenery.js';
 import { arena, brokenRail, onTiers, reach, BASE } from './citadel.js';
+import { halos, smokes } from './gothic.js';
+import { cloister } from './cloister.js';
+import { reliquary } from './reliquary.js';
 
 /* ---------- colours ---------- */
 export const H = {
@@ -21,11 +24,14 @@ export const H = {
   trim: [0x241610, 0x5a3d28],
   glass: [0xc8842c, 0x7d2f24, 0xe0b45a, 0x4a4f5c],
   banner: [0x120e0c, 0x4a3a22],
+  wall: [0x47464b, 0xb4afa6], // the big faces of masonry
+  hollow: [0x242429, 0x56545a], // what lies inside a blind arch
   names: 'vein',
+  vein: 'vein', // the paint plain marble wears
   deep: 0xa88088,
   bough: 'bough',
 };
-const IRON = [0x14110f, 0x3a322c],
+export const IRON = [0x14110f, 0x3a322c],
   HEDGE = [0x181f15, 0x525c3c],
   CYPRESS = [0x0f150e, 0x33402a],
   WATER = 0x1a2c33,
@@ -38,7 +44,22 @@ const ivory = (c) => {
   const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
   if (c.b > c.g * 1.02) c.copy(DARK).lerp(_q.copy(LIGHT), Math.min(1, l * 1.12));
 };
-const dressed = (work) => toned(ivory, H, work);
+// Other zones are built with the same tools in other stone. A zone says what differs: its colours (look), its floor (flags), how deep
+// its walls go, and how it furnishes each kind of island. Whatever it leaves out is as it is here
+const ZONES = { cloister, reliquary };
+let worn = 'halcyon';
+function dressed(zone, work) {
+  const was = { ...H },
+    before = worn;
+  worn = zone ? zone.id : 'halcyon';
+  if (zone) Object.assign(H, zone.look);
+  try {
+    return toned(zone?.tone || ivory, H, work);
+  } finally {
+    Object.assign(H, was);
+    worn = before;
+  }
+}
 
 /* ---------- the floor ---------- */
 // how gold sits in stone: [share of the width, how much wider, colour], from the outside in
@@ -54,9 +75,16 @@ export const HOLLOW = [
   ];
 // One painting of laid marble, 14 m across, that tiles: flags, veins, wear, and long cracks filled with gold.
 const TILE = 14;
-let flags;
-function flagMat(small) {
-  if (flags) return flags;
+const flags = {};
+const IVORY = {
+  ground: '#8b857b',
+  tint: (v, warm) => [212 + v + warm * 0.3, 207 + v, 198 + v - warm * 0.5],
+  mended: true, // its breaks are filled with gold
+};
+function flagMat(small, zone) {
+  const id = zone?.id || 'halcyon',
+    look = zone?.flags || IVORY;
+  if (flags[id]) return flags[id];
   const S = small ? 1024 : 2048,
     k = S / 2048,
     c = document.createElement('canvas'),
@@ -76,7 +104,7 @@ function flagMat(small) {
         x.restore();
       }
   };
-  x.fillStyle = '#8b857b';
+  x.fillStyle = look.ground;
   x.fillRect(0, 0, 2048, 2048);
   const used = new Set();
   for (let j = 0; j < N; j++)
@@ -97,8 +125,12 @@ function flagMat(small) {
       x.beginPath();
       x.rect(X, Y, W, Q);
       x.clip();
-      x.fillStyle = `rgb(${212 + v + warm * 0.3},${207 + v},${198 + v - warm * 0.5})`;
+      x.fillStyle = `rgb(${look.tint(v, warm)})`;
       x.fillRect(X, Y, W, Q);
+      if (look.slab?.(x, R, X, Y, W, Q)) {
+        x.restore();
+        continue;
+      }
       // clouds in the stone, then hairline veins, all leaning one way within a flag
       const lean = R(3);
       for (let n = 0; n < 11; n++) {
@@ -180,8 +212,9 @@ function flagMat(small) {
     out.push([P, w]);
   };
   const all = [];
-  for (let i = 0; i < 9; i++) crack(R(2048), R(2048), R(TAU), 9 + R(12), R(4.4, 6.6), all);
-  for (let i = 0; i < 15; i++) crack(R(2048), R(2048), R(TAU), 4 + R(8), R(2, 3.2), all);
+  const [long, short, thin] = look.breaks || [9, 15, 1];
+  for (let i = 0; i < long; i++) crack(R(2048), R(2048), R(TAU), 9 + R(12), R(4.4, 6.6) * thin, all);
+  for (let i = 0; i < short; i++) crack(R(2048), R(2048), R(TAU), 4 + R(8), R(2, 3.2) * thin, all);
   // hairlines nobody has mended yet
   wrap(() => {
     const R2 = rng(91);
@@ -197,10 +230,11 @@ function flagMat(small) {
       x.stroke();
     }
   });
+  const fill = look.mended ? GOLD : [[0.8, 0, look.crack]];
   // first the hollow the stone falls away into, then the gold in it, never quite the same width twice
   wrap(() => {
     x.lineCap = x.lineJoin = 'round';
-    for (const [k, grow, col] of [...HOLLOW, ...GOLD])
+    for (const [k, grow, col] of [...HOLLOW, ...fill])
       for (const [P, w] of all) {
         x.strokeStyle = col;
         if (grow > 0) {
@@ -229,8 +263,7 @@ function flagMat(small) {
   t.colorSpace = T.SRGBColorSpace;
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.anisotropy = 8;
-  flags = pbr({ map: t, normalMap: relief(c, 0.9) }, 'inlay');
-  return flags;
+  return (flags[id] = pbr({ map: t, normalMap: relief(c, look.mended ? 0.9 : 1.2) }, look.kind || 'inlay'));
 }
 // Flat stone to walk on, painted by where it lies. shapes are lists of [x, z] going round; turn and slip keep neighbours from matching
 class Floor {
@@ -398,12 +431,12 @@ const BAL = [
     [0.085, 0.57],
   ],
   kept = {};
-const once = (k, f) => (kept[k] ||= (() => {
+export const once = (k, f) => (kept[worn + k] ||= (() => {
   const K = new Kit();
   f(K);
   return K;
 })());
-const baluster = () => once('bal', (K) => K.add(lathe(BAL, 7), [0x64625f, 0xd8d3ca]));
+const baluster = () => once('bal', ZONES[worn]?.baluster || ((K) => K.add(lathe(BAL, 7), [0x64625f, 0xd8d3ca])));
 const flat = (dx, dz) => Math.atan2(-dz, dx);
 // a run of balusters under a rail, from one point to another
 export function balustrade(S, x0, z0, x1, z1, y = 0) {
@@ -442,6 +475,11 @@ const piers = {
       .add(sph(0.19, 8), H.gold, { p: [0, 1.38, 0], s: [1, 1.15, 1] })
       .add(cone(0.14, 0.42, 6), H.gold, { p: [0, 1.7, 0] }),
   bare: () => {},
+  bowl: (K) =>
+    K.add(cyl(0.3, 0.12, 0.24, 8, true), IRON, { p: [0, 1.32, 0] })
+      .add(new T.CircleGeometry(0.27, 8).rotateX(-Math.PI / 2), 0x2a1c14, { p: [0, 1.4, 0] })
+      .add(tor(0.3, 0.03, 10), H.gold, { p: [0, 1.44, 0], r: [Math.PI / 2, 0, 0] })
+      .add(cyl(0.09, 0.16, 0.14, 8), IRON, { p: [0, 1.17, 0] }),
 };
 export function pier(S, x, z, y, ry, top = 'ball') {
   S.put(
@@ -464,7 +502,7 @@ export function masonry(S, a, b, y1, y0, arches, grand) {
     ry = flat(dx, dz),
     m = place((a[0] + b[0]) / 2, y0, (a[1] + b[1]) / 2, ry),
     K = new Kit();
-  K.add(new T.PlaneGeometry(L, h).translate(0, h / 2, 0), [0x47464b, 0xb4afa6], { tex: ['ashlar', Math.max(0.2, L / 7)] })
+  K.add(new T.PlaneGeometry(L, h).translate(0, h / 2, 0), H.wall, { tex: ['ashlar', Math.max(0.2, L / 7)] })
     .add(box(L + 0.1, 0.16, 0.3), H.pale, { p: [0, h - 0.12, 0], tex: ['vein', L / 7] })
     .add(box(L + 0.05, 0.1, 0.2), H.marble, { p: [0, h - 0.36, 0] })
     .add(box(L + 0.1, 0.3, 0.34), H.stone, { p: [0, 0.15, 0] });
@@ -482,7 +520,7 @@ export function masonry(S, a, b, y1, y0, arches, grand) {
       s.lineTo(r, top);
       s.absarc(0, top, r, 0, Math.PI);
       s.lineTo(-r, 0.3);
-      K.add(new T.ShapeGeometry(s, 6), [0x242429, 0x56545a], { p: [x, 0, 0.03] })
+      K.add(new T.ShapeGeometry(s, 6), H.hollow, { p: [x, 0, 0.03] })
         .add(tor(r + 0.05, 0.06, 9, Math.PI), H.pale, { p: [x, top, 0.04] })
         .add(box(0.16, 0.24, 0.14), H.pale, { p: [x, top + r + 0.06, 0.06] });
       for (const q of [-1, 1]) K.add(box(0.12, top - 0.3, 0.1), H.marble, { p: [x + q * (r + 0.05), 0.3 + (top - 0.3) / 2, 0.04] });
@@ -491,7 +529,7 @@ export function masonry(S, a, b, y1, y0, arches, grand) {
   S.put(K, m);
 }
 // a dark band with gold running along it, w long, its middle at y, on a wall that faces z
-function frieze(K, w, y, z) {
+export function frieze(K, w, y, z) {
   K.add(box(w, 0.5, 0.1), H.stone, { p: [0, y, z], tex: ['vein', w / 7] });
   for (const s of [-1, 1]) K.add(box(w + 0.02, 0.055, 0.16), H.gold, { p: [0, y + s * 0.25, z] });
   const n = Math.max(1, Math.round(w / 0.62));
@@ -567,7 +605,7 @@ export function archBay(K, w, h, { d = 0.7, broken = 1, frieze: gilt = false } =
 }
 
 /* ---------- iron and fire ---------- */
-const bent = (K, pts, r, col = IRON, n = 8) =>
+export const bent = (K, pts, r, col = IRON, n = 8) =>
   K.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n, r, 5), col);
 export function lampPost(S, G, x, z, ry, s = 1) {
   const m = place(x, 0, z, ry, s);
@@ -930,7 +968,7 @@ function fountain(S, G, x, y, z, s = 1, tiers = 2) {
     m,
   );
 }
-function seat(S, x, y, z, ry) {
+export function seat(S, x, y, z, ry) {
   S.put(
     once('seat', (K) => {
       K.add(box(1.7, 0.12, 0.56), H.pale, { p: [0, 0.46, 0], tex: ['vein', 0.3] });
@@ -952,11 +990,11 @@ function saintly(S, x, y, z, ry, s = 1) {
   K.add(tor(0.34, 0.03, 18), H.gold, { p: [0, 3.3, -0.24] });
   S.put(K, place(x, y, z, ry, s));
 }
-const fallenPetals = (S, R, x, y, z, r, n = 34) => {
+export const fallenPetals = (S, R, x, y, z, r, n = 34, hues = [0xb87c86, 0x865260]) => {
   for (let i = 0; i < n; i++) {
     const a = R(TAU),
       d = Math.sqrt(R()) * r;
-    S.add(new T.CircleGeometry(R(0.05, 0.1), 4).rotateX(-Math.PI / 2 + R(-0.2, 0.2)), i % 3 ? 0xb87c86 : 0x865260, {
+    S.add(new T.CircleGeometry(R(0.05, 0.1), 4).rotateX(-Math.PI / 2 + R(-0.2, 0.2)), hues[i % 3 ? 0 : 1], {
       p: [x + Math.sin(a) * d, y + 0.045, z + Math.cos(a) * d],
       r: [0, R(3), 0],
     });
@@ -1002,6 +1040,9 @@ const LOW = -1.25, // how far the side gardens lie below the terrace
 
 export const Halcyon = (Base) =>
   class extends Base {
+    get zone() {
+      return ZONES[this.pal.style];
+    }
     path(roads, x, z, wob = 0) {
       if (!this.pal.style) return super.path(roads, x, z, wob);
       let w = Math.hypot(x, z) < 3.9 ? 1 : 0;
@@ -1028,9 +1069,10 @@ export const Halcyon = (Base) =>
       const R = this.R,
         pal = this.pal,
         ns = idx * 17.3,
+        zone = p.boss ? null : this.zone, // the arena at the end is the same one everywhere
         roads = this.roadsOf(idx),
         R0 = p.r + (p.boss ? 1.9 : 0.35),
-        paved = (p.paved = p.boss || p.kind === 'dock' || p.kind === 'ruins' || p.kind === 'vault'),
+        paved = (p.paved = p.boss || !!zone || p.kind === 'dock' || p.kind === 'ruins' || p.kind === 'vault'),
         links = this.lay.B.filter((b) => b.a === idx || b.b === idx),
         ways = links.map((b, i) => ({ kind: b.a === idx ? 'gate' : 'way', to: this.lay.P[b.a === idx ? b.b : b.a], a: Math.atan2(roads[i][0], roads[i][1]), h: GW }));
       if (p.kind === 'dock') ways.push({ kind: 'quay', a: Math.PI / 2, h: 3.45 });
@@ -1038,6 +1080,17 @@ export const Halcyon = (Base) =>
       const clear = (a, room) => ways.every((w) => Math.cos(a - w.a) < Math.cos(Math.asin(Math.min(0.9, w.h / R0)) + room));
       // bastions with a fire on each, as near as they can be to where a painter would want them
       p.bast = [];
+      p.chapel = null;
+      if (zone?.chapel[p.kind]) {
+        // a chapel hangs on the far side, where the camera can see into it
+        const h = zone.chapel[p.kind];
+        for (let k = 0; k < 40 && !p.chapel; k++) {
+          const a = Math.PI + 0.12 + Math.ceil(k / 2) * 0.07 * (k % 2 ? 1 : -1);
+          if (!clear(a, (h + 0.5) / R0) || !this.openAir(p, a)) continue;
+          ways.push({ kind: 'chapel', a, h });
+          p.chapel = { a, h };
+        }
+      }
       const want = { dock: [Math.PI + 0.8, Math.PI - 0.62], ruins: [Math.PI + 1.25, Math.PI - 1.25], vault: [], meadow: [], grove: [], sanctum: [] }[p.kind] || [];
       for (const w of p.boss ? [] : want)
         for (let k = 0; k < 26; k++) {
@@ -1052,7 +1105,7 @@ export const Halcyon = (Base) =>
         N = E.length;
       // side gardens hang on runs of two or three edges
       const bays = (p.bays = []);
-      if (!p.boss)
+      if (!p.boss && !zone)
         for (let i = 0; i < N && bays.length < 5; i++) {
           const run = [];
           while (run.length < 3 && run.length + i < N) {
@@ -1069,8 +1122,8 @@ export const Halcyon = (Base) =>
             const m = (b.a0 + b.a1) / 2;
             return Math.abs(Math.atan2(Math.sin(a - m), Math.cos(a - m))) <= (b.a1 - b.a0) / 2 + 0.02;
           }),
-        foot = p.boss ? BASE : FOOT,
-        edge = (a) => (p.boss && onTiers(a) ? reach : bayAt(a) ? R0 + DEEP + 0.35 : rad(a) + 0.3) + (noise(Math.cos(a) * 2.6 + ns, Math.sin(a) * 2.6) - 0.35) * 0.5;
+        foot = (p.foot = p.boss ? BASE : (zone?.foot ?? FOOT)),
+        edge = (a) => (p.boss && onTiers(a) ? reach : bayAt(a) ? R0 + DEEP + 0.35 : rad(a) + 0.3 + (p.chapel ? 2.2 * Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(a - p.chapel.a), Math.cos(a - p.chapel.a))) * (p.r / 5.5)) : 0)) + (noise(Math.cos(a) * 2.6 + ns, Math.sin(a) * 2.6) - 0.35) * 0.5;
 
       this.bloom = new Kit(); // the blossom of this island
       const L = new Land(),
@@ -1107,7 +1160,7 @@ export const Halcyon = (Base) =>
       grid([(a) => rad(a) * 0.93, edge], foot + 0.3, 0.72);
       const { on } = cliff(L, { edge, ns, depth: 0.7 + p.r / 32, seg: 96, at: [0, foot + 0.55, 0], grass: moss, r0: low, r1: top });
       p.shelves = [];
-      hangings(
+      if (!zone) hangings(
         L,
         R,
         (a) => (p.boss && onTiers(a) ? reach - 0.1 : bayAt(a) ? R0 + DEEP + 0.1 : rad(a) + 0.12),
@@ -1132,10 +1185,10 @@ export const Halcyon = (Base) =>
         G = new Kit();
       p.lawns = [];
       this.beds ||= [];
-      dressed(() => {
+      dressed(zone, () => {
         if (paved) F.fan(out.V.map((v) => [v.x, v.z]));
         else this.avenues(p, F, S, roads, R0);
-        this.edging(p, S, G, idx);
+        this.edging(p, S, G, F);
         for (const b of bays) this.garden(p, b, L, S, G);
       });
       yield;
@@ -1148,7 +1201,7 @@ export const Halcyon = (Base) =>
       m.position.set(p.x, 0, p.z);
       m.receiveShadow = true;
       m.renderOrder = 3;
-      const f = F.mesh(flagMat(!this.rich));
+      const f = F.mesh(flagMat(!this.rich, zone));
       f.position.set(p.x, 0, p.z);
       f.renderOrder = 2;
       this.g.add(m, f);
@@ -1179,10 +1232,11 @@ export const Halcyon = (Base) =>
       S.add(paving(r - 0.42, r - 0.34, 40), 0xd09c3e, { p: [0, 0.04, 0] });
     }
     // everything that runs round the rim: walls below, rails above, and what fills each opening
-    edging(p, S, G, idx) {
+    edging(p, S, G, F) {
       const { E, V } = p.out,
         R = this.R,
-        tops = ['ball', 'urn'],
+        zone = p.boss ? null : this.zone,
+        tops = zone?.tops || ['ball', 'urn'],
         inBay = (e) => p.bays.some((b) => b.run.includes(e)),
         north = (e) => Math.cos(e.mid) < -0.5;
       // dirt gathers and light fails at the foot of the rail
@@ -1212,10 +1266,11 @@ export const Halcyon = (Base) =>
           b = [B.x, B.z];
         if (p.boss && onTiers(e.mid)) return;
         if (p.boss) masonry(S, a, b, 0, BASE, true, true);
-        else masonry(S, a, b, 0, inBay(e) ? LOW : FOOT, !inBay(e) && kind !== 'bastion' && Math.cos(e.mid) > -0.35);
+        else masonry(S, a, b, 0, inBay(e) ? LOW : p.foot, !inBay(e) && kind !== 'bastion' && kind !== 'chapel' && Math.cos(e.mid) > -0.35, !!zone);
         if (!e.way) {
           const pre = E[(i + E.length - 1) % E.length];
-          if (p.kind === 'ruins' && north(e)) {
+          if (zone) zone.rim(this, p, e, i, { S, G, R, north: north(e), first: !!pre.way, top: tops[i % tops.length] });
+          else if (p.kind === 'ruins' && north(e)) {
             const L = Math.hypot(B.x - A.x, B.z - A.z),
               K = new Kit();
             archBay(K, L + 0.06, 5.2, { broken: R() < 0.72 ? 1 : R(0.3, 0.9), R });
@@ -1239,29 +1294,33 @@ export const Halcyon = (Base) =>
             m = place(Math.sin(e.way.a) * d, 0, Math.cos(e.way.a) * d, e.way.a),
             g = new Kit(),
             l = new Kit();
-          (e.way.to.boss ? triumph : ironGate)(g, l, e.way.to.kind === 'vault' ? -0.4 : 0);
+          (e.way.to.boss ? triumph : zone?.gate || ironGate)(g, l, e.way.to.kind === 'vault' ? -0.4 : 0);
           S.put(g, m);
           G.put(l, m);
         }
       });
       void V;
-      for (const a of p.bast) this.bastion(p, S, a);
+      for (const a of p.bast) this.bastion(p, S, a, G);
+      if (p.chapel) zone.raise(this, p, { S, G, R, F });
     }
     // a round tower that carries a fire above the rim
-    bastion(p, S, a) {
+    bastion(p, S, a, G) {
       const d = p.r + 0.75,
         r = 2.05,
         x = Math.sin(a) * d,
         z = Math.cos(a) * d,
-        h = -FOOT + 0.2;
-      S.add(cyl(r + 0.06, r + 0.2, h, 20, true), [0x47464b, 0xb4afa6], { p: [x, -h / 2, z], tex: ['ashlar', 2] })
+        h = -p.foot + 0.2;
+      S.add(cyl(r + 0.06, r + 0.2, h, 20, true), H.wall, { p: [x, -h / 2, z], tex: ['ashlar', 2] })
         .add(cyl(r + 0.2, r + 0.12, 0.2, 20, true), H.pale, { p: [x, -0.1, z] })
         .add(cyl(r + 0.3, r + 0.3, 0.3, 20, true), H.stone, { p: [x, -h + 0.15, z] });
       for (let i = 0; i < 3; i++)
         S.add(cyl(r + 0.02 - i * 0.3, r + 0.02 - i * 0.3, 0.16, 28), i % 2 ? H.marble : H.pale, { p: [x, 0.08 + i * 0.16, z], tex: ['vein', 1.4] });
       S.add(paving(r - 0.92, r - 0.85, 28), 0xd09c3e, { p: [x, 0.49, z] });
-      brazier(S, x, 0.48, z, 1.15);
-      this.fire(p.x + x, 1.85, p.z + z, 1.5);
+      if (this.zone?.beacon) this.zone.beacon(this, p, { S, G, R: this.R }, x, 0.48, z, a);
+      else {
+        brazier(S, x, 0.48, z, 1.15);
+        this.fire(p.x + x, 1.85, p.z + z, 1.5);
+      }
       // its own rail, round the outer side
       const n = 6,
         q = (i) => {
@@ -1372,8 +1431,10 @@ export const Halcyon = (Base) =>
           if (shade) this.ao(p.x + x, p.z + z, shade, 0.72);
         },
         spots = [],
+        zone = p.boss ? null : this.zone,
         busy = p.bast.map((a) => [Math.sin(a) * p.r, Math.cos(a) * p.r, 3.4]);
       spots.push(...busy);
+      if (p.chapel) spots.push([Math.sin(p.chapel.a) * p.r, Math.cos(p.chapel.a) * p.r, p.chapel.h + 2]);
       if (!idx)
         this.anim.push((t) => {
           wind.value = t;
@@ -1406,10 +1467,11 @@ export const Halcyon = (Base) =>
         };
       const o = { S, G, R, F, pal, solid, free, niche, claim, roads, spots };
       for (const a of p.bast) solid(Math.sin(a) * (p.r + 0.75), Math.cos(a) * (p.r + 0.75), 2.1, 3.1);
-      dressed(() => {
-        this['terrace_' + (p.boss ? 'sanctum' : p.kind)](p, o);
+      dressed(zone, () => {
+        if (zone) zone.furnish(this, p, o);
+        else this['terrace_' + (p.boss ? 'sanctum' : p.kind)](p, o);
         // lamps just inside the rail
-        for (let i = 0; i < (p.boss ? 0 : p.kind === 'vault' ? 2 : 5); i++) {
+        for (let i = 0; i < (zone ? 0 : 1) * (p.boss ? 0 : p.kind === 'vault' ? 2 : 5); i++) {
           const q = free(p.r - 0.62, p.r - 0.5, 5, 2.7);
           if (!q) continue;
           lampPost(S, G, q[0], q[1], Math.atan2(q[0], q[1]), R(1.1, 1.2));
@@ -1417,7 +1479,7 @@ export const Halcyon = (Base) =>
           solid(q[0], q[1], 0.2, 0.9);
         }
       });
-      this.vigil(p, S, G, roads);
+      if (!zone) this.vigil(p, S, G, roads);
       const m = new T.Mesh(S.build(), propMat());
       m.position.set(p.x, 0, p.z);
       m.castShadow = m.receiveShadow = true;
@@ -1498,14 +1560,14 @@ export const Halcyon = (Base) =>
       const { S, R, solid, free, spots, F } = o,
         X = p.r + 3.25,
         y = 0.44;
-      this.medal(p, 5.4, 'ring', 0.4);
+      if (!this.zone) this.medal(p, 5.4, 'ring', 0.4);
       // a half-round of steps, and the quay on top of it
       const step = (r, h, col) =>
         S.add(new T.CylinderGeometry(r, r, h, 26, 1, false, Math.PI, Math.PI), col, { p: [X, h / 2, 0], tex: ['vein', 1.6] });
       for (let i = 0; i < 4; i++) step(3.5 - i * 0.36, 0.11 * (i + 1), i % 2 ? H.marble : H.pale);
       F.fan([...Array.from({ length: 15 }, (_, i) => [X - Math.sin((i / 14) * Math.PI) * 2.38, Math.cos((i / 14) * Math.PI) * 2.38])], y + 0.012);
-      const h = -FOOT + 0.3;
-      S.add(new T.CylinderGeometry(3.52, 3.6, h, 26, 1, true, Math.PI, Math.PI), [0x47464b, 0xb4afa6], { p: [X, -h / 2, 0], tex: ['ashlar', 1.6] }).add(
+      const h = -p.foot + 0.3;
+      S.add(new T.CylinderGeometry(3.52, 3.6, h, 26, 1, true, Math.PI, Math.PI), H.wall, { p: [X, -h / 2, 0], tex: ['ashlar', 1.6] }).add(
         box(0.3, h + y, 7.1),
         H.marble,
         { p: [X, (y - h) / 2, 0], tex: ['ashlar', 1] },
@@ -1554,6 +1616,7 @@ export const Halcyon = (Base) =>
         S.put(k, place(q[0], 0, q[1], R(TAU)));
         solid(q[0], q[1], 0.75);
       }
+      if (this.zone) return;
       this.benches(p, 1, o, 0.7);
       this.cherries(p, 1, o, 0.7);
     }
@@ -1705,7 +1768,7 @@ export const Halcyon = (Base) =>
         K = new Kit(),
         g = new Kit(),
         r = 1.75;
-      this.medal(p, 4.6, 'ring', 0.2);
+      if (!this.zone) this.medal(p, 4.6, 'ring', 0.2);
       for (let i = 0; i < 3; i++) K.add(cyl(2.4 - i * 0.22, 2.4 - i * 0.22, 0.16, 24), i % 2 ? H.marble : H.pale, { p: [0, 0.08 + i * 0.16, 0], tex: ['vein', 1.4] });
       for (let i = 0; i < 8; i++) {
         const b = ((i + 0.5) / 8) * TAU;
@@ -1770,8 +1833,9 @@ export const Halcyon = (Base) =>
         w = b.w + 0.28,
         S = new Kit(),
         G = new Kit(),
-        F = new Floor(0, b.b * 0.21);
-      dressed(() => {
+        F = new Floor(0, b.b * 0.21),
+        zone = this.zone;
+      dressed(zone, () => {
         F.fan([[-w, s0 - 0.1], [w, s0 - 0.1], [w, s1 + 0.1], [-w, s1 + 0.1]], 0.015, 0.99);
         for (const s of [-1, 1]) {
           // rail in stretches, with a pier between; the first pier stands clear of the gate
@@ -1780,7 +1844,7 @@ export const Halcyon = (Base) =>
             const z0 = lerp(s0 + 0.5, s1 - 0.3, i / n),
               z1 = lerp(s0 + 0.5, s1 - 0.3, (i + 1) / n);
             balustrade(S, s * w, z0, s * w, z1);
-            if (i) pier(S, s * w, z0, 0, 0, B.boss ? 'flame' : 'ball');
+            if (i) pier(S, s * w, z0, 0, 0, B.boss ? 'flame' : zone ? zone.tops[0] : 'ball');
           }
           S.add(box(0.08, 0.02, L), H.gold, { p: [s * (w - 0.42), 0.02, mid] }).add(box(0.04, 0.02, L), H.gold, { p: [s * (w - 0.56), 0.02, mid] });
           // the span: a low arch cut from one slab of wall
@@ -1797,7 +1861,7 @@ export const Halcyon = (Base) =>
             P = g.attributes.position,
             U = g.attributes.uv;
           for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / 7, (P.getY(i) - f + 0.7) / (0.72 - f));
-          S.add(g, [0x47464b, 0xb4afa6], { p: [s * (w + 0.2), 0, mid], r: [0, (s * Math.PI) / 2, 0], tex: ['ashlar', 1], two: true })
+          S.add(g, H.wall, { p: [s * (w + 0.2), 0, mid], r: [0, (s * Math.PI) / 2, 0], tex: ['ashlar', 1], two: true })
             .add(box(0.24, 0.16, L), H.pale, { p: [s * (w + 0.24), -0.1, mid] })
             .add(box(0.3, 0.62, 0.42), H.pale, { p: [s * (w + 0.22), -0.4, mid] });
         }
@@ -1805,7 +1869,8 @@ export const Halcyon = (Base) =>
           const t = v * 2 - 1;
           return [(0.5 - u) * 2 * w, -0.5 - t ** 6 * 1.6, mid + (t * L) / 2];
         }), [0x65635f, 0x9d988f], { two: true });
-        if (B.boss)
+        zone?.span?.(this, { S, G, R: this.R, w, s0, s1, at: (X, Z) => [A.x + X * Math.cos(a) + Z * Math.sin(a), A.z - X * Math.sin(a) + Z * Math.cos(a)] });
+        if (B.boss && !zone)
           for (const s of [-1, 1])
             for (let i = 0; i < 3; i++) {
               const X = s * (w - 0.42),
@@ -1814,7 +1879,7 @@ export const Halcyon = (Base) =>
               this.lamps.push([A.x + X * Math.cos(a) + Z * Math.sin(a), 0.7, A.z - X * Math.sin(a) + Z * Math.cos(a), 0.38, 0]);
             }
       });
-      const f = F.mesh(flagMat(!this.rich)),
+      const f = F.mesh(flagMat(!this.rich, this.zone)),
         m = new T.Mesh(S.build(), propMat()),
         out = [f, m];
       if (G.n) out.push(new T.Mesh(G.build(), this.glow));
@@ -1825,6 +1890,12 @@ export const Halcyon = (Base) =>
         this.g.add(q);
       }
       m.receiveShadow = m.castShadow = true;
+    }
+
+    // the glow round candles, and what rises from censers
+    haze() {
+      if (this.halos.length) this.g.add(halos(this.halos, this.time));
+      if (this.smokes.length) this.g.add(smokes(this.smokes, this.time));
     }
 
     /* ---------- fire ---------- */
@@ -1870,20 +1941,20 @@ export const Halcyon = (Base) =>
       this.g.add(m);
     }
   };
+export { GW };
 const pick3 = (pal) => [pal.leaf[1], pal.leaf[0], 0xdad5cc];
 
 /* ---------- far away ---------- */
 // what is left of a tower or a cloister on a rock nobody goes to; plain Geo, stands about 9 high
-export function folly(S, R) {
-  const st = [0x4f4e52, 0xaca79e],
-    tall = R() < 0.6,
+export function folly(S, R, [st, cap, trim] = [[0x4f4e52, 0xaca79e], 0xa5a097, 0xb4afa6]) {
+  const tall = R() < 0.6,
     arch = (x, z, w, h, ry) => {
       const c = Math.cos(ry),
         s = Math.sin(ry);
       for (const q of [-1, 1]) S.add(box(w * 0.2, h, 0.7), st, { p: [x + (c * q * w) / 2, h / 2, z - (s * q * w) / 2], r: [0, ry, 0] });
-      S.add(new T.TorusGeometry(w * 0.5, w * 0.11, 4, 8, Math.PI), 0xa5a097, { p: [x, h, z], r: [0, ry, 0], s: [1, 1.15, 2.2] });
+      S.add(new T.TorusGeometry(w * 0.5, w * 0.11, 4, 8, Math.PI), cap, { p: [x, h, z], r: [0, ry, 0], s: [1, 1.15, 2.2] });
     };
-  S.add(box(6.4, 0.5, 5.4), 0x9c978e, { p: [0, 0.1, 0] });
+  S.add(box(6.4, 0.5, 5.4), cap, { p: [0, 0.1, 0] });
   if (tall) {
     for (let j = 0; j < 2; j++) {
       const y = j * 4.1,
@@ -1891,15 +1962,15 @@ export function folly(S, R) {
       for (const a of [-1, 1])
         for (const b of [-1, 1]) S.add(box(0.8, j && a > 0 && b > 0 ? 1.8 : 3.7, 0.8), st, { p: [(a * w) / 2, y + (j && a > 0 && b > 0 ? 0.9 : 1.85), (b * w) / 2] });
       for (const b of [-1, 1])
-        if (!j || b < 0) S.add(new T.TorusGeometry(w * 0.36, 0.34, 4, 8, Math.PI), 0xa5a097, { p: [0, y + 2.4, (b * w) / 2], s: [1, 1.2, 1.6] });
-      if (!j) S.add(box(w + 1.3, 0.4, w + 1.3), 0xb4afa6, { p: [0, y + 3.9, 0] });
+        if (!j || b < 0) S.add(new T.TorusGeometry(w * 0.36, 0.34, 4, 8, Math.PI), cap, { p: [0, y + 2.4, (b * w) / 2], s: [1, 1.2, 1.6] });
+      if (!j) S.add(box(w + 1.3, 0.4, w + 1.3), trim, { p: [0, y + 3.9, 0] });
     }
-    S.add(box(2.6, 0.5, 0.9), 0xb4afa6, { p: [-0.6, 7.9, -1.6], r: [0, 0, 0.06] });
+    S.add(box(2.6, 0.5, 0.9), trim, { p: [-0.6, 7.9, -1.6], r: [0, 0, 0.06] });
     arch(-4.6, 0.6, 2.4, 2.4, 0.4);
   } else {
     for (let i = 0; i < 3; i++) arch((i - 1) * 3, 0, 2.5, 3.6 - (i % 2) * 0.3, 0);
-    S.add(box(6.4, 0.6, 0.9), 0xb4afa6, { p: [-1.4, 5.4, 0], r: [0, 0, -0.02] });
+    S.add(box(6.4, 0.6, 0.9), trim, { p: [-1.4, 5.4, 0], r: [0, 0, -0.02] });
     S.add(box(0.9, 7.4, 0.9), st, { p: [4.6, 3.7, 0.2], r: [0, 0, 0.03] });
   }
-  for (let i = 0; i < 5; i++) S.add(box(R(0.5, 1.2), R(0.4, 0.9), R(0.5, 1.1)), 0xa19c93, { p: [R(-3.6, 3.6), 0.4, R(1.6, 3)], r: [R(0.4), R(3), R(0.4)] });
+  for (let i = 0; i < 5; i++) S.add(box(R(0.5, 1.2), R(0.4, 0.9), R(0.5, 1.1)), cap, { p: [R(-3.6, 3.6), 0.4, R(1.6, 3)], r: [R(0.4), R(3), R(0.4)] });
 }

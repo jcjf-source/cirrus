@@ -1089,14 +1089,16 @@ export function pagoda(S, G) {
   S.add(cone(0.22, 2, 6), 0xf0c878, { p: [0, 8.2, 0] });
 }
 
-export function chestMesh() {
+// plain: the ruined zones keep theirs in bare dark oak
+export function chestMesh(plain) {
   // lacquer, brass, and a lock in the shape of a closed eye. The lid hinges at the back
   const S = new Kit(),
     L = new Kit(),
     g = new T.Group(),
-    lac = [0xb9aae0, 0xffffff];
+    lac = plain ? [0x2e1c12, 0x6e4a2c] : [0xb9aae0, 0xffffff],
+    skin = (n) => (plain ? ['bough', n] : ['lac', n]);
   S.add(box(1.6, 0.14, 1.05), C.gold, { p: [0, 0.07, 0] })
-    .add(box(1.5, 0.6, 0.95), lac, { p: [0, 0.42, 0], tex: ['lac', 0.4] })
+    .add(box(1.5, 0.6, 0.95), lac, { p: [0, 0.42, 0], tex: skin(0.4) })
     .add(box(1.56, 0.09, 1.01), C.gold, { p: [0, 0.7, 0] })
     .add(new T.PlaneGeometry(1.36, 0.8).rotateX(-Math.PI / 2), 0xffd070, { p: [0, 0.755, 0] });
   for (const x of [-0.68, 0.68]) for (const z of [-0.42, 0.42]) S.add(box(0.2, 0.74, 0.18), C.gold, { p: [x, 0.37, z] });
@@ -1104,11 +1106,11 @@ export function chestMesh() {
   // lid: a vault of three brass ribs over lacquer
   const arc = (r, w, x, col, tex) =>
     L.add(new T.CylinderGeometry(r, r, w, 12, 1, false, 0, Math.PI), col, { r: [0, 0, Math.PI / 2], p: [x, 0.02, 0.475], s: [0.8, 1, 1], tex });
-  arc(0.48, 1.5, 0, lac, ['lac', 0.5]);
+  arc(0.48, 1.5, 0, lac, skin(0.5));
   for (const x of [-0.68, 0, 0.68]) arc(0.52, 0.16, x, C.gold);
-  L.add(box(1.5, 0.06, 0.95), 0x2a1c60, { p: [0, 0.03, 0.475] })
+  L.add(box(1.5, 0.06, 0.95), plain ? 0x24160e : 0x2a1c60, { p: [0, 0.03, 0.475] })
     .add(cyl(0.2, 0.2, 0.08, 14), C.gold, { p: [0, 0.02, 1.0], r: [Math.PI / 2, 0, 0] })
-    .add(new T.TorusGeometry(0.11, 0.025, 4, 8, Math.PI), 0x4a2560, { p: [0, 0.05, 1.05], r: [0, 0, Math.PI] })
+    .add(new T.TorusGeometry(0.11, 0.025, 4, 8, Math.PI), plain ? 0x3a2a1c : 0x4a2560, { p: [0, 0.05, 1.05], r: [0, 0, Math.PI] })
     .add(new T.OctahedronGeometry(0.1, 0), [0xe2506a, 0xffb0c0], { p: [0, 0.42, 0.475 + 0.02], s: [1, 1, 1] });
   const a = new T.Mesh(S.build(), propMat()),
     b = new T.Mesh(L.build(), propMat());

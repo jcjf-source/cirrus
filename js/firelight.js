@@ -3,6 +3,7 @@
 import { T, clamp, damp } from './gfx.js';
 
 export const EMBER = 0xff9c42;
+export const CANDLE = 0xffb25a; // paler and yellower than a brazier
 const flick = (t, k) => 0.86 + 0.09 * Math.sin(t * 7.1 + k * 5.3) + 0.06 * Math.sin(t * 12.7 + k * 9.1) + 0.05 * Math.sin(t * 23 + k * 3.7);
 
 // how many there are never changes, since every material would have to be made anew
@@ -15,7 +16,7 @@ export class FireLight {
       return l;
     });
   }
-  // lamps: [x, y, z, strength]
+  // lamps: [x, y, z, strength, height of the floor, colour if it is not a plain flame]
   update(lamps, x, z, t, dt) {
     const near = lamps
       .map((q) => [q, Math.hypot(q[0] - x, q[2] - z) - q[3] * 5])
@@ -31,7 +32,10 @@ export class FireLight {
       if (!stay && u.on < 0.04) {
         u.at = near.find((q) => !this.L.some((o) => o.userData.at === q)) || null;
         u.on = 0;
-        if (u.at) l.position.set(u.at[0], u.at[1], u.at[2]);
+        if (u.at) {
+          l.position.set(u.at[0], u.at[1], u.at[2]);
+          l.color.set(u.at[5] ?? EMBER);
+        }
       }
       l.intensity = u.at ? 9.5 * u.at[3] * u.on * flick(t, u.at[0] + u.at[2]) : 0;
     }
@@ -44,6 +48,8 @@ export function pools(lamps, time) {
   g.index = q.index;
   g.setAttribute('position', q.attributes.position);
   g.setAttribute('at', new T.InstancedBufferAttribute(new Float32Array(lamps.flatMap((l) => [l[0], (l[4] || 0) + 0.06, l[2], clamp(l[3], 0.2, 1.7)])), 4));
+  const c = new T.Color();
+  g.setAttribute('hue', new T.InstancedBufferAttribute(new Float32Array(lamps.flatMap((l) => c.set(l[5] ?? EMBER).toArray())), 3));
   g.instanceCount = lamps.length;
   const m = new T.Mesh(
     g,
@@ -55,9 +61,9 @@ export function pools(lamps, time) {
       blending: T.CustomBlending,
       blendSrc: T.DstColorFactor,
       blendDst: T.OneFactor,
-      uniforms: { t: time, c: { value: new T.Color(EMBER) } },
-      vertexShader: `attribute vec4 at; uniform float t; varying vec2 u; varying float k; void main(){ u=position.xz; k=at.w*(.88+.08*sin(t*7.1+at.x*5.3)+.06*sin(t*12.7+at.z*9.1)); gl_Position=projectionMatrix*viewMatrix*vec4(at.xyz+position*(1.3+at.w*2.7),1.); }`,
-      fragmentShader: `varying vec2 u; varying float k; uniform vec3 c; void main(){ float d=dot(u,u); if(d>1.) discard; float f=1.-d; gl_FragColor=vec4(c*f*f*(.35+.65*f*f)*(.62+k*.52),1.); }`,
+      uniforms: { t: time },
+      vertexShader: `attribute vec4 at; attribute vec3 hue; uniform float t; varying vec2 u; varying float k; varying vec3 c; void main(){ c=hue; u=position.xz; k=at.w*(.88+.08*sin(t*7.1+at.x*5.3)+.06*sin(t*12.7+at.z*9.1)); gl_Position=projectionMatrix*viewMatrix*vec4(at.xyz+position*(1.3+at.w*2.7),1.); }`,
+      fragmentShader: `varying vec2 u; varying float k; varying vec3 c; void main(){ float d=dot(u,u); if(d>1.) discard; float f=1.-d; gl_FragColor=vec4(c*f*f*(.35+.65*f*f)*(.62+k*.52),1.); }`,
     }),
   );
   m.frustumCulled = false;

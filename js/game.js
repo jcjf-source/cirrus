@@ -160,6 +160,9 @@ class Core {
       if (!D.PALETTES[s.pal]) s.pal = f.pal;
       // the first realm was once painted in two other skies
       if ((s.first || s.realm === 0 || s.realm === null) && ['dawn', 'noon'].includes(s.pal) && s.tier <= D.REALMS[0].to) s.pal = 'halcyon';
+      // the realms above it were painted later, and an island put by before then still has the sky it had
+      const pals = D.REALMS[s.first ? 0 : (s.realm ?? D.realmAt(s.tier))]?.pals;
+      if (pals && !pals.includes(s.pal)) s.pal = pals[0];
       if (!BOSSES[s.boss]) s.boss = f.boss;
       s.omens = s.omens.filter((o) => D.OMENS.some((q) => q.id === o));
       // so must a thing in the bag that nobody can read
@@ -286,7 +289,7 @@ class Core {
     this.chest = null;
     if (v > 0) {
       const p = lay.P[v],
-        g = chestMesh(w.mat),
+        g = chestMesh(!!w.pal.plain),
         x = p.x + Math.sin(p.a) * 4.5,
         z = p.z - Math.cos(p.a) * 4.5;
       g.position.set(x, 0, z);
