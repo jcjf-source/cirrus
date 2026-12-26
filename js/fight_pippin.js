@@ -80,6 +80,18 @@ function regrow(m, fresh) {
   m.end(duration, 0.45);
 }
 
+// The rig reads seedAt during updateFoes. Turn callbacks run afterwards,
+// so compute the position before posing the seed and resolve contact after.
+function moveSeed(m, seconds, place, finish) {
+  const { e, g } = m, start = g.time, duration = seconds * m.q;
+  e.placeSeed = () => place(clamp((g.time - start) / duration, 0, 1));
+  m.at(seconds, () => {
+    e.placeSeed = null;
+    place(1);
+    finish();
+  });
+}
+
 function caught(m) {
   const { e, g, p } = m, open = 3.6;
   e.immune = false;
@@ -89,11 +101,10 @@ function caught(m) {
   g.fx.ring(p.x, p.z, CATCH, GOLD);
   sfx('ready');
   const start = e.m.seedAt.clone();
-  m.during(open, (u) => {
+  moveSeed(m, open, (u) => {
     const k = ease(Math.min(1, u * 12));
     e.m.seedAt.set(lerp(start.x, p.x, k), lerp(start.y, 2.9 + 0.08 * Math.sin(g.time * 6), k), lerp(start.z, p.z, k));
-    if (u === 1) regrow(m, false);
-  });
+  }, () => regrow(m, false));
 }
 
 function bounce(m, i) {
@@ -103,12 +114,13 @@ function bounce(m, i) {
   e.landing = to;
   e.notice = 'Catch ' + (i + 1) + ' / ' + path.length;
   m.mark('circle', to.x, to.z, { r: CATCH, dur: duration, solid: 1, c: GOLD, a: 0.76 });
-  m.during(duration, (u) => {
+  moveSeed(m, duration, (u) => {
     seed.set(lerp(from.x, to.x, u), lerp(from.y, height, u) + 4 * u * (1 - u) * (i ? 2.9 : 3.6), lerp(from.z, to.z, u));
-    if (u < 1) return;
+  }, () => {
     e.landing = null;
     g.fx.sparks(to.x, 0.45, to.z, 12, [GOLD, 0xffeed8], 6);
-    if (!p.dead && distance(p, to) <= CATCH) return caught(m);
+    // The visible seed squashes on landing. Test its unsquashed world point.
+    if (!p.dead && distance(p, seed) <= CATCH) return caught(m);
     sfx('land', 0.65, g.pan(to.x));
     if (i + 1 < path.length) {
       // The missed bounce scatters thorns away from the next landing.
@@ -162,10 +174,11 @@ export const pippin = {
     } else move(m);
   },
   outro(g, e) {
-    e.landing = e.m.seedAt = null;
+    e.placeSeed = e.landing = e.m.seedAt = null;
     e.buried = 0;
   },
   animate(e, { move, progress: u }) {
+    e.placeSeed?.();
     // Pull back during the crouch so the high jump clears the nameplate.
     const lift = move === 'slam' ? ease(clamp(u / 0.2, 0, 1)) * (1 - ease(clamp((u - 0.48) / 0.45, 0, 1))) : 0;
     const split = move === 'split' || move === 'empty';
