@@ -521,10 +521,18 @@ export function masonry(S, a, b, y1, y0, arches, grand) {
       s.lineTo(r, top);
       s.absarc(0, top, r, 0, Math.PI);
       s.lineTo(-r, 0.3);
-      K.add(new T.ShapeGeometry(s, 6), H.hollow, { p: [x, 0, 0.03] })
+      K.add(new T.ShapeGeometry(s, 6), (grand && H.niche) || H.hollow, { p: [x, 0, 0.03] })
         .add(tor(r + 0.05, 0.06, 9, Math.PI), H.pale, { p: [x, top, 0.04] })
         .add(box(0.16, 0.24, 0.14), H.pale, { p: [x, top + r + 0.06, 0.06] });
       for (const q of [-1, 1]) K.add(box(0.12, top - 0.3, 0.1), H.marble, { p: [x + q * (r + 0.05), 0.3 + (top - 0.3) / 2, 0.04] });
+      if (grand) {
+        // a half column between every two arches, and a smaller arch set back in each
+        K.add(cyl(0.2, 0.22, h - 1.5, 8, true), H.pale, { p: [x - w / 2, (h - 1.5) / 2 + 0.3, 0.1], tex: ['vein', 0.3] })
+          .add(cyl(0.34, 0.2, 0.36, 8), H.gold, { p: [x - w / 2, h - 1.25, 0.1] })
+          .add(box(0.62, 0.34, 0.4), H.stone, { p: [x - w / 2, 0.34, 0.1] })
+          .add(tor(r * 0.72, 0.05, 9, Math.PI), H.gold, { p: [x, top, 0.05] });
+        for (const q of [-1, 1]) K.add(cyl(0.06, 0.06, top - 0.3, 6, true), H.marble, { p: [x + q * r * 0.72, 0.3 + (top - 0.3) / 2, 0.06] });
+      }
     }
   }
   S.put(K, m);

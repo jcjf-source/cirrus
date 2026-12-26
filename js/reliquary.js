@@ -248,6 +248,27 @@ function inlayMat() {
     x.restore();
   }
   gild(() => x.arc(0, 0, 15, 0, TAU), 5);
+  // most of it has been walked over for a long time: gold prised out, stone worn through
+  x.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 46; i++) {
+    const a = R(TAU),
+      d = R(120, 500);
+    x.fillStyle = `rgba(0,0,0,${R(0.35, 1)})`;
+    x.beginPath();
+    for (let n = 0; n < 7; n++) x.lineTo(Math.cos(a) * d + Math.cos(n * 0.9) * R(8, 30), Math.sin(a) * d + Math.sin(n * 0.9) * R(8, 30));
+    x.fill();
+  }
+  for (let i = 0; i < 9; i++) {
+    let a = R(-480, 480),
+      b = R(-480, 480),
+      d = R(TAU);
+    x.lineWidth = R(2, 5);
+    x.strokeStyle = '#000';
+    x.beginPath();
+    x.moveTo(a, b);
+    for (let n = 0; n < 9; n++) x.lineTo((a += Math.cos((d += R(-0.7, 0.7))) * 42), (b += Math.sin(d) * 42));
+    x.stroke();
+  }
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
@@ -367,6 +388,7 @@ export const reliquary = {
     gold: [0x6e4a14, 0xd29c44],
     wall: [0x2a2830, 0x77717e],
     hollow: [0x0c0b10, 0x25222b],
+    niche: [0x2a2229, 0x0b0a0e],
     roof: [0x1b1a21, 0x47434e],
     vein: 'aged',
   },
@@ -389,7 +411,7 @@ export const reliquary = {
   },
   foot: -6.6,
   tops: ['bare', 'bowl', 'ball'],
-  chapel: { dock: 2.9, meadow: 3.8, grove: 3.5, ruins: 4.7 },
+  chapel: { dock: 3.2, meadow: 4.5, grove: 4.3, ruins: 5.4 },
   rim(w, p, e, i, { S, G, R, north, first, top }) {
     const { A, B } = e,
       L = Math.hypot(B.x - A.x, B.z - A.z),
@@ -409,7 +431,7 @@ export const reliquary = {
     // what still stands of a cloister round the far side
     if (north && R() < (p.kind === 'ruins' ? 0.95 : 0.6)) {
       const K = new Kit(),
-        h = R(4.4, 5.6),
+        h = R(5.2, 7.2),
         up = R(),
         jag =
           up < 0.35
@@ -439,8 +461,8 @@ export const reliquary = {
       at = (x, z) => [ox + Math.cos(ry) * x + Math.sin(ry) * z, oz - Math.sin(ry) * x + Math.cos(ry) * z],
       m = place(ox, 0, oz, ry),
       put = (K, x, y, z, r = 0, s = 1) => S.put(K, new T.Matrix4().multiplyMatrices(m, place(x, y, z, r, s))),
-      half = grand ? 1.95 : p.kind === 'dock' ? 1.15 : 1.5,
-      k = grand ? 1.24 : p.kind === 'dock' ? 0.84 : 1,
+      half = grand ? 2.55 : p.kind === 'dock' ? 1.45 : 2.0,
+      k = grand ? 1.62 : p.kind === 'dock' ? 1.04 : 1.32,
       back = -h * 0.5,
       oct = (r) => Array.from({ length: 8 }, (_, i) => at(Math.sin(((i + 0.5) / 8) * TAU) * r, Math.cos(((i + 0.5) / 8) * TAU) * r)),
       // the light of the window lies across the floor of the island
@@ -493,7 +515,7 @@ export const reliquary = {
     // the altar, on six-sided steps
     const T0 = new Kit(),
       steps = grand ? 3 : 2,
-      r1 = half + 0.75;
+      r1 = Math.min(half, 2.1) + 0.75;
     for (let i = 0; i < steps; i++) T0.add(new T.CylinderGeometry(r1 - i * 0.3, r1 - i * 0.3, 0.17, 6, 1, false, TAU / 12), i % 2 ? H.pale : H.marble, { p: [0, 0.085 + i * 0.17, 0], tex: ['vein', 1], s: [1.1, 1, 0.82] });
     const A0 = new Kit(),
       wasM = H.marble,
@@ -501,7 +523,7 @@ export const reliquary = {
     // it alone was cut from white stone
     H.marble = [0x7c7274, 0xc9bdb9];
     H.pale = [0xa0948f, 0xe4d8d2];
-    altar(A0, half * 1.25);
+    altar(A0, Math.min(half, 2.1) * 1.25);
     if (grand) {
       pierced(A0, 0.9, 1.7, { w: 0.24, y0: 0.2, spring: 0.7, rise: 0.4, d: 0.24, top: [[-1, 0.62], [0, 1], [1, 0.62]], open: false });
     }
@@ -588,10 +610,11 @@ export const reliquary = {
     const { S, R, solid, free, roads } = o,
       grow = (n, old) => {
         for (let i = 0; i < n; i++) {
+          // never on the near side, where the crown would hang between the eye and a fight
           const q = free(p.r - 1.25, p.r - 0.8, 5, 3);
-          if (!q) continue;
+          if (!q || q[1] > p.r * 0.5) continue;
           const big = old && !i,
-            s = big ? 1.0 : R(1.1, 1.4);
+            s = big ? 1.25 : R(1.5, 1.9);
           lilac(w, p, S, R, q[0], q[1], s, big);
           solid(q[0], q[1], big ? 1.0 : 0.6, 2.0);
         }

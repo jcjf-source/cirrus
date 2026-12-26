@@ -1,40 +1,64 @@
 // The Cloister of Candles, after concept-art/zones/zone_02_cloister_of_candles.png: cracked marble nobody has mended, arcades on
 // twisted columns, roofless chapels, and wax over everything. The islands are raised by js/halcyon.js, which asks here what differs.
-import { T, TAU, lerp, cyl, box } from './gfx.js';
+import { T, TAU, lerp, cyl, box, tor } from './gfx.js';
 import { Kit, place, lathe, model } from './props.js';
 import { H, IRON, GW, balustrade, pier, chain, frieze } from './halcyon.js';
-import { altar, bearer, candelabrum, coffer, crook, drip, hanging, pierced, spill, tapers, twisted } from './gothic.js';
+import { altar, bearer, candelabrum, coffer, crook, drip, hanging, pierced, pinnacle, spill, tapers, twisted } from './gothic.js';
 
 const flat = (dx, dz) => Math.atan2(-dz, dx),
-  DARKGLOW = [0x7a4218, 0x120b08]; // the back of a room with candles on its floor
+  DARKGLOW = [0x74401a, 0x19100b]; // the back of a room with candles on its floor
 
 /* ---------- the floor ---------- */
 // some flags have gone to pieces where they lie
 function slab(x, R, X, Y, W, Q) {
-  if (R() > 0.2) return false;
-  const px = X + W * R(0.3, 0.7),
-    py = Y + Q * R(0.3, 0.7),
-    n = 5 + (R(3) | 0),
-    o = R(TAU);
-  for (let i = 0; i < n; i++) {
-    const a = o + (i / n) * TAU,
-      b = o + ((i + 1) / n) * TAU,
-      v = R(-26, 6);
-    x.fillStyle = `rgb(${212 + v},${203 + v},${184 + v})`;
-    x.beginPath();
-    x.moveTo(px, py);
-    x.lineTo(px + Math.cos(a) * 420, py + Math.sin(a) * 420);
-    x.lineTo(px + Math.cos(b) * 420, py + Math.sin(b) * 420);
+  if (R() > 0.24) return false;
+  let P = [[[X, Y], [X + W, Y], [X + W, Y + Q], [X, Y + Q]]];
+  for (let k = 0; k < 2; k++) {
+    const a = R(0.5, 1.1) + k * R(1.2, 1.9),
+      nx = Math.cos(a),
+      ny = Math.sin(a),
+      next = [];
+    for (const poly of P) {
+      // each piece breaks along a line of its own, or not at all
+      const mx = poly.reduce((t, q) => t + q[0], 0) / poly.length + R(-14, 14),
+        my = poly.reduce((t, q) => t + q[1], 0) / poly.length + R(-14, 14);
+      if (k && R() < 0.5) {
+        next.push(poly);
+        continue;
+      }
+      const side = (q) => (q[0] - mx) * nx + (q[1] - my) * ny,
+        u = [],
+        v = [];
+      poly.forEach((q, i) => {
+        const o = poly[(i + 1) % poly.length],
+          d = side(q),
+          e = side(o);
+        (d >= 0 ? u : v).push(q);
+        if (d >= 0 !== e >= 0) {
+          const t = d / (d - e),
+            c = [lerp(q[0], o[0], t), lerp(q[1], o[1], t)];
+          u.push(c);
+          v.push(c);
+        }
+      });
+      next.push(...[u, v].filter((q) => q.length > 2));
+    }
+    P = next;
+  }
+  for (const poly of P) {
+    const v = R(-30, 8),
+      way = () => {
+        x.beginPath();
+        poly.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q)));
+        x.closePath();
+      };
+    x.fillStyle = `rgb(${212 + v},${205 + v},${192 + v})`;
+    way();
     x.fill();
-    for (const [w, col] of [
-      [7, 'rgba(66,52,40,.16)'],
-      [2.6, 'rgba(46,37,30,.85)'],
-    ]) {
+    for (const [w, col] of [[8, 'rgba(66,52,40,.14)'], [2.4, 'rgba(58,48,40,.62)']]) {
       x.strokeStyle = col;
       x.lineWidth = w;
-      x.beginPath();
-      x.moveTo(px, py);
-      x.lineTo(px + Math.cos(a) * 420, py + Math.sin(a) * 420);
+      way();
       x.stroke();
     }
   }
@@ -47,9 +71,9 @@ function waxed(w, p, { S, G, R }, A, B, ry) {
   const k = 0.42 / Math.hypot(A.x, A.z),
     on = (t, q = 0) => [lerp(A.x, B.x, t) * (1 - q), lerp(A.z, B.z, t) * (1 - q)],
     L = Math.hypot(B.x - A.x, B.z - A.z);
-  if (R() < 0.8) {
+  if (R() < 0.9) {
     const [x, z] = on(R(0.3, 0.7), k);
-    tapers(w, p, S, G, R, x, z, 5 + R(6), { along: ry, wide: L * R(0.2, 0.36), tall: R(0.8, 1.25), pool: 0.5 });
+    tapers(w, p, S, G, R, x, z, 6 + R(7), { along: ry, wide: L * R(0.2, 0.36), tall: R(0.8, 1.25), pool: 0.5 });
   }
   if (R() < 0.6) {
     const t = R(0.25, 0.75),
@@ -71,28 +95,29 @@ function bay(w, p, { S, G, R }, e, portal, ends) {
     K = new Kit(),
     g = new Kit(),
     back = -2.7,
-    top = portal ? 8.9 : 8.1,
+    top = portal ? 12.4 : 9.8,
     f = -0.55; // the plane of the front
   K.add(box(L + 0.5, -p.foot, 2.9), H.wall, { p: [0, p.foot / 2 - 0.02, back / 2 - 0.1], tex: ['ashlar', L / 7] }).add(box(L + 0.3, 0.12, 2.6), H.pale, { p: [0, 0, back / 2], tex: ['vein', 0.5] });
-  K.add(new T.PlaneGeometry(L + 0.6, 5.2), H.hollow, { p: [0, 2.6, back], tex: ['ashlar', 0.4] });
+  K.add(new T.PlaneGeometry(L + 0.6, 6.6), H.hollow, { p: [0, 3.3, back], tex: ['ashlar', 0.4] });
   if (portal) {
-    pierced(K, L, top, { w: L * 0.36, spring: 3.9, rise: 2.5, d: 0.8 });
+    pierced(K, L, top, { w: L * 0.4, spring: 6.2, rise: 3.1, d: 0.9 });
     // a second arch inside the first, and the dark beyond it
-    pierced(K, L, 7.6, { w: L * 0.2, spring: 2.8, rise: 1.4, d: 0.4 });
-    for (const q of [-1, 1]) twisted(K, q * L * 0.43, 0.32, 3.9, 0.2, 0.04);
+    pierced(K, L, 10, { w: L * 0.22, spring: 3.2, rise: 1.7, d: 0.4 });
+    frieze(K, L * 0.8, 6.1, 0.24);
+    for (const q of [-1, 1]) twisted(K, q * L * 0.45, 0.5, 6.2, 0.29, 0.04);
     frieze(K, L, top - 0.5, 0.42);
     g.add(new T.PlaneGeometry(L * 0.7, 3.2), DARKGLOW, { p: [0, 1.6, back + 0.05] });
   } else {
-    pierced(K, L, 4.6, { w: L * 0.36, spring: 2.75, rise: 1.25, d: 0.6, gilt: false });
-    twisted(K, -L / 2, 0.36, 3.3, 0.19, 0.04);
-    frieze(K, L, 4.45, 0.33);
+    pierced(K, L, 5.7, { w: L * 0.35, spring: 3.35, rise: 1.5, d: 0.6, gilt: false });
+    for (const q of ends[0] ? [-0.5, 0.5] : [-0.5]) twisted(K, q * L, 0.44, 4.1, 0.25, 0.04);
+    frieze(K, L, 5.45, 0.36);
     // rooms above, their sills running with wax
     const U = new Kit();
-    pierced(U, L, top - 4.8, { w: L * 0.13, y0: 0.7, spring: 1.75, rise: 0.75, d: 0.5, open: false, gilt: false });
+    pierced(U, L, top - 5.8, { w: L * 0.15, y0: 0.7, spring: 2.05, rise: 0.95, d: 0.5, open: false });
     U.add(box(L * 0.42, 0.13, 0.5), H.pale, { p: [0, 0.64, 0.3] });
-    for (const q of [-1, 1]) U.add(cyl(0.12, 0.13, top - 5.1, 8, true), H.pale, { p: [(q * L) / 2, (top - 4.8) / 2, 0.3], tex: ['vein', 0.2] }).add(cyl(0.22, 0.13, 0.26, 8), H.gold, { p: [(q * L) / 2, top - 5.0, 0.3] });
-    K.put(U, place(0, 4.78, 0));
-    g.add(new T.PlaneGeometry(L * 0.8, 2.6), DARKGLOW, { p: [0, 1.3, back + 0.05] });
+    for (const q of [-1, 1]) U.add(cyl(0.14, 0.15, top - 6.1, 8, true), H.pale, { p: [(q * L) / 2, (top - 5.8) / 2, 0.3], tex: ['vein', 0.2] }).add(cyl(0.22, 0.13, 0.26, 8), H.gold, { p: [(q * L) / 2, top - 6.0, 0.3] });
+    K.put(U, place(0, 5.78, 0));
+    g.add(new T.PlaneGeometry(L * 0.8, 2.4), DARKGLOW, { p: [0, 1.2, back + 0.05] });
     // a chair-height rail between the columns
     const a = at(-L / 2 + 0.2, f + 0.12),
       b = at(L / 2 - 0.2, f + 0.12);
@@ -100,6 +125,13 @@ function bay(w, p, { S, G, R }, e, portal, ends) {
   }
   K.add(box(L + 0.2, 0.22, 1.3), H.pale, { p: [0, top, 0], tex: ['vein', 0.5] }).add(box(L + 0.1, 0.08, 1.12), H.gold, { p: [0, top - 0.17, 0] });
   K.add(box(L + 0.4, 0.2, 2.6), H.roof, { p: [0, top - 0.1, back / 2 - 0.1] }).add(box(L + 0.5, top, 0.3), H.wall, { p: [0, top / 2, back - 0.3], tex: ['ashlar', 0.5] });
+  // a gable over the great arch, and something pointed wherever two bays meet
+  if (portal) {
+    for (const q of [-1, 1]) K.add(box(L * 0.62, 0.3, 1.0), H.pale, { p: [q * L * 0.25, top + 0.86, 0], r: [0, 0, -q * 0.66] }).add(box(L * 0.62, 0.08, 1.1), H.gold, { p: [q * L * 0.25, top + 1.05, 0], r: [0, 0, -q * 0.66] });
+    K.add(new T.CylinderGeometry(0.02, L * 0.5, 1.7, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.16), H.marble, { p: [0, top + 0.8, 0], tex: ['ashlar', 0.4] }).add(tor(0.34, 0.06, 14), H.gold, { p: [0, top + 0.55, 0.5] });
+  }
+  pinnacle(K, -L / 2, top, 0.1, portal ? 0.62 : 0.42, portal ? 3.2 : 1.8);
+  if (ends[0] || portal) pinnacle(K, L / 2, top, 0.1, portal ? 0.62 : 0.42, portal ? 3.2 : 1.8);
   // side walls, seen where the front comes to an end
   for (const [q, open] of [[-1, ends[0]], [1, ends[1]]]) if (open) K.add(box(0.36, top, -back), H.wall, { p: [q * (L / 2 - 0.1), top / 2, back / 2], tex: ['ashlar', 0.4] });
   S.put(K, new T.Matrix4().multiplyMatrices(m, place(0, 0, f)));
@@ -109,12 +141,32 @@ function bay(w, p, { S, G, R }, e, portal, ends) {
   tapers(w, p, S, G, R, ...inside, portal ? 9 : 7, { along: ry, wide: L * 0.32, tall: 1.4, y: 0.06, lamp: 0.55 });
   if (!portal) {
     const sill = at(0, f + 0.36);
-    tapers(w, p, S, G, R, ...sill, 4, { y: 5.48, along: ry, wide: 0.42, tall: 0.6, pool: 0 });
-    drip(S, R, ...[sill[0], 5.48, sill[1]], ry, 0.95);
+    tapers(w, p, S, G, R, ...sill, 4, { y: 6.48, along: ry, wide: 0.42, tall: 0.6, pool: 0 });
+    drip(S, R, ...[sill[0], 6.48, sill[1]], ry, 0.95);
     drip(S, R, ...[at(R(-0.7, 0.7), 0)[0], 0.95, at(0, f + 0.14)[1]], ry, 0.8);
   }
   const arch = at(0, f + 0.1);
-  hanging(w, p, S, G, arch[0], portal ? 6.2 : 3.85, arch[1], { drop: portal ? 1.6 : 0.6, s: portal ? 1.25 : 0.85 });
+  hanging(w, p, S, G, arch[0], portal ? 8.9 : 4.7, arch[1], { drop: portal ? 2.4 : 0.8, s: portal ? 1.6 : 1.05 });
+}
+
+// at the corners of a court, what is left of the walls that joined it to the next: a great pier, a column, half an arch
+function remnant(S, R, A) {
+  const K = new Kit(),
+    h = R(4.6, 6.2),
+    q = R() < 0.5 ? 1 : -1;
+  K.add(box(1.5, 0.5, 1.5), H.stone, { p: [0, 0.25, 0] })
+    .add(box(1.15, h, 1.15), H.marble, { p: [0, h / 2, 0], tex: ['ashlar', 0.3] })
+    .add(box(1.4, 0.16, 1.4), H.gold, { p: [0, h * 0.7, 0] })
+    .add(box(1.5, 0.2, 1.5), H.pale, { p: [0, h * 0.7 + 0.17, 0] });
+  frieze(K, 1.2, h * 0.7 - 0.36, 0.6);
+  for (const s of [-1, 1]) twisted(K, s * 0.46, 0.82, h * 0.7 - 0.6, 0.18);
+  // the spring of an arch, broken off
+  for (let i = 0; i < 4; i++) {
+    const a = 0.12 + i * 0.27;
+    K.add(box(0.62, 0.55, 0.8), i % 2 ? H.pale : H.marble, { p: [q * (0.55 + (1 - Math.cos(a)) * 2.3), h * 0.72 + Math.sin(a) * 2.1, 0], r: [0, 0, -q * a], tex: ['vein', 0.1] });
+  }
+  K.add(box(0.9, 0.5, 0.95), H.marble, { p: [-q * 0.1, h + 0.18, 0], r: [0.05, 0.3, 0.12 * q], tex: ['ashlar', 0.1] });
+  S.put(K, place(A.x * 1.03, 0, A.z * 1.03, A.a + Math.PI));
 }
 
 /* ---------- the zone ---------- */
@@ -127,6 +179,7 @@ export const cloister = {
     gold: [0x74500f, 0xdba43c],
     wall: [0x7a746b, 0xddd7cc],
     hollow: [0x17120f, 0x3d3228],
+    niche: [0x8a4a1c, 0x1a120d],
     roof: [0x3a221a, 0x6a4030],
     vein: 'aged',
   },
@@ -159,7 +212,8 @@ export const cloister = {
       part(0, t);
       spill(S, R, lerp(A.x, B.x, 0.7) * 0.985, lerp(A.z, B.z, 0.7) * 0.985, 5, 0.6);
     } else part(0, 1);
-    if (!first) pier(S, A.x, A.z, 0, A.a, top);
+    if (e.turns && !first && Math.cos(e.mid) < 0.62) remnant(S, R, A);
+    else if (!first) pier(S, A.x, A.z, 0, A.a, top);
     if (!gone) waxed(w, p, kit, A, B, ry);
     // now and then a lamp held out over the drop
     if (i % 5 === 2 && Math.cos(e.mid) < 0.4) {
