@@ -1,6 +1,6 @@
 // Particles, warnings, slashes, stone. Ink, violet and ember are yours, crimson is always "get out of here".
 // This file is the machinery; the look of each skill is composed in fxskills.js from the brushes in fxkit.js.
-import { shatterGeo } from './foes.js';
+import { shatterGeo, propFragments } from './foes.js';
 import { T, TAU, rand, clamp, lerp, pbr } from './gfx.js';
 import {
   tint,
@@ -224,20 +224,36 @@ class Core {
     }
   }
   shatter(kind, root, dx, dz, pw = 1) {
-    // one draw call: every piece flies in the vertex shader
-    const u = { t: { value: 0 }, D: { value: 1.35 }, dir: { value: new T.Vector3() }, pw: { value: pw } },
-      m = new T.Mesh(
-        shatterGeo(kind),
-        new T.ShaderMaterial({
-          side: T.DoubleSide,
-          uniforms: u,
-          vertexShader: `attribute vec3 ctr,color; attribute vec4 rnd; uniform float t,D,pw; uniform vec3 dir; varying vec3 c,n;
+    return this.pieces(shatterGeo(kind), root, dx, dz, pw);
+  }
+  breakProp(root, name) {
+    const mesh = root.getObjectByName(name);
+    if (!mesh?.material?.map) return false;
+    return this.pieces(propFragments(mesh.geometry), root, 0, 0, 0.78, mesh.material.map);
+  }
+  pieces(geometry, root, dx, dz, pw, glaze = null) {
+    // One draw call. The cloche lifts during its warning, so its pieces
+    // need to fall below their starting point to reach the floor.
+    const duration = glaze ? 0.92 : 1.35;
+    const u = {
+      t: { value: 0 }, D: { value: duration }, dir: { value: new T.Vector3() }, pw: { value: pw },
+      glazed: { value: !!glaze }, glaze: { value: glaze }, floorY: { value: glaze ? -root.position.y : 0 },
+    };
+    const m = new T.Mesh(
+      geometry,
+      new T.ShaderMaterial({
+        side: T.DoubleSide,
+        uniforms: u,
+        vertexShader: `attribute vec3 ctr,color; attribute vec4 rnd; uniform float t,D,pw,floorY; uniform vec3 dir; varying vec3 c,n;
+      uniform bool glazed; uniform sampler2D glaze;
       vec3 rot(vec3 p,vec3 k,float a){float C=cos(a);return p*C+cross(k,p)*sin(a)+k*dot(k,p)*(1.-C);}
-      void main(){ vec3 V=normalize(vec3(ctr.x,.15,ctr.z)+rnd.xyz*.7)*(1.2+rnd.w*3.6)*pw+dir*(3.+5.*rnd.w)*pw; V.y=(1.6+abs(rnd.y)*4.6)*mix(1.,pw,.5); float q=max(0.,t-.035), land=(V.y+sqrt(V.y*V.y+44.*max(ctr.y,.0)))/22., f=min(q,land); vec3 o=ctr+vec3(V.x,0.,V.z)*(1.-exp(-2.2*min(q,land+.12)))/2.2; o.y=max(.07,ctr.y+V.y*f-11.*f*f); vec3 ax=normalize(rnd.xyz+.01); float an=f*(5.+rnd.w*11.)*(rnd.x>0.?1.:-1.); float s=1.-smoothstep(.62,1.,t/D+rnd.w*.12);
-      vec3 p=rot(position-ctr,ax,an)*s*(q<=0.?1.:.97)+o; c=color; n=mat3(modelMatrix)*rot(normal,ax,an); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
-          fragmentShader: `varying vec3 c,n; uniform float t; void main(){ float l=dot(normalize(n)*(gl_FrontFacing?1.:-1.),normalize(vec3(-.45,.85,.24))); vec3 k=c*mix(vec3(.62,.55,.85),vec3(1.12),smoothstep(-.05,.1,l)); if(!gl_FrontFacing) k=mix(vec3(2.2,1.05,.4),k,smoothstep(.1,.7,t)); k=mix(vec3(1.7,1.25,.85),k,smoothstep(.0,.1,t)); gl_FragColor=vec4(k,1.);${COL}}`,
-        }),
-      );
+      void main(){ vec3 V=normalize(vec3(ctr.x,.15,ctr.z)+rnd.xyz*.7)*(1.2+rnd.w*3.6)*pw+dir*(3.+5.*rnd.w)*pw; V.y=(1.6+abs(rnd.y)*4.6)*mix(1.,pw,.5); float q=max(0.,t-.035), land=(V.y+sqrt(V.y*V.y+44.*max(ctr.y-floorY,.0)))/22., f=min(q,land); vec3 o=ctr+vec3(V.x,0.,V.z)*(1.-exp(-2.2*min(q,land+.12)))/2.2; o.y=max(.07+floorY,ctr.y+V.y*f-11.*f*f); vec3 ax=normalize(rnd.xyz+.01); float an=f*(5.+rnd.w*11.)*(rnd.x>0.?1.:-1.); float s=1.-smoothstep(.62,1.,t/D+rnd.w*.12);
+      vec3 p=rot(position-ctr,ax,an)*s*(q<=0.?1.:.97)+o; c=color;
+      if(glazed && uv.x>=0.) c*=texture2D(glaze,uv).rgb;
+      n=mat3(modelMatrix)*rot(normal,ax,an); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+        fragmentShader: `varying vec3 c,n; uniform float t; void main(){ float l=dot(normalize(n)*(gl_FrontFacing?1.:-1.),normalize(vec3(-.45,.85,.24))); vec3 k=c*mix(vec3(.62,.55,.85),vec3(1.12),smoothstep(-.05,.1,l)); if(!gl_FrontFacing) k=mix(vec3(2.2,1.05,.4),k,smoothstep(.1,.7,t)); k=mix(vec3(1.7,1.25,.85),k,smoothstep(.0,.1,t)); gl_FragColor=vec4(k,1.);${COL}}`,
+      }),
+    );
     m.position.copy(root.position);
     m.rotation.copy(root.rotation);
     m.rotation.x = m.rotation.z = 0;
@@ -245,8 +261,8 @@ class Core {
     m.frustumCulled = false;
     const f = -root.rotation.y;
     u.dir.value.set(dx * Math.cos(f) + dz * Math.sin(f), 0, -dx * Math.sin(f) + dz * Math.cos(f));
-    return this.add(m, 1.35, (k) => {
-      u.t.value = k * 1.35;
+    return this.add(m, duration, (k) => {
+      u.t.value = k * duration;
     });
   }
   // a cluster of black glass bursts up, stands, then sinks and crumbles
@@ -279,7 +295,7 @@ class Core {
       it.mesh.removeFromParent();
       it.mesh.traverse((m) => {
         if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose();
-        m.material?.dispose?.();
+        if (!m.material?.userData?.keep) m.material?.dispose?.();
       });
     }
   }

@@ -1,0 +1,392 @@
+/* The Firmament. Keep the course sheet in the layout so that no menu overlays a destination. */
+#voyage {
+  overflow: auto;
+  touch-action: pan-y;
+  padding: calc(10px + var(--st)) calc(25px + var(--sr)) calc(22px + var(--sb)) calc(25px + var(--sl));
+  font-size: 15px;
+}
+#voyage > * { width: min(100%, 1390px); margin-inline: auto; }
+.skybar {
+  display: grid;
+  grid-template-columns: minmax(72px, 1fr) minmax(0, 380px) minmax(72px, 1fr);
+  align-items: center;
+  margin-bottom: 4px;
+}
+.skybar h2 { font-size: clamp(16px, 2vw, 24px); }
+.skybar button { justify-self: start; }
+#to-arts { justify-self: end; }
+#routes { flex: 1 0 auto; display: flex; flex-direction: column; }
+.course-tabs, .course-foot, .course-foot label, #socket-link, .tier-choice, .sail-row, .course-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#voyage select {
+  padding: 6px 12px;
+  min-height: 44px;
+  touch-action: manipulation;
+  border: 1px solid #93703e;
+  background: #19171b;
+  color: #ffe4b5;
+  font: 700 16px/1.3 var(--serif);
+  cursor: pointer;
+}
+#voyage select:focus-visible { outline: 2px solid var(--rose); }
+#voyage button.quiet[aria-pressed=true], .faces-choice [aria-pressed=true] {
+  color: #ffe49b;
+  border-image-source: url('art/ui/tab.webp');
+  background: #55432e66;
+}
+.course-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) clamp(330px, 28vw, 400px);
+  flex: 1;
+  align-items: stretch;
+  margin: 16px 0;
+  gap: 18px;
+}
+.route-view, .course-panel, #characters {
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / 32px;
+  background-color: #110f16c9;
+}
+.route-view {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 12px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 51% 52%, #45304955, transparent 58%),
+    radial-gradient(ellipse at 25% 80%, #263d5355, transparent 63%), #0c0c13ba;
+}
+.route-view::before, .route-view::after {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  pointer-events: none;
+}
+.route-view::before {
+  inset: 0;
+  opacity: .55;
+  background-image: radial-gradient(1px at 33px 86px, #f6d786, transparent),
+    radial-gradient(1px at 80px 29px, #fbe3ab, transparent),
+    radial-gradient(1.5px at 41px 13px, #fbe3ab, transparent);
+  background-size: 68px 106px, 135px 93px, 198px 152px;
+}
+.route-view::after {
+  width: min(65%, 580px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  top: 54%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 8deg, #cfac7845 0 .28deg, transparent .35deg 4deg);
+  mask: radial-gradient(closest-side, transparent 56%, black 56% 59%, transparent 59% 93%, black 93%);
+  opacity: .75;
+}
+.region-title { margin-inline: auto; text-align: center; max-width: 540px; }
+.region-title h3 { margin: 4px 0 7px; font-size: clamp(21px, 2vw, 30px); color: #ffebc2; }
+.region-title small, .course-title small, .course-loot small {
+  color: #dbba7e;
+  font: 700 11px/1.25 var(--sans);
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+}
+.region-title p, .course-help, .course-desc, .course-legend, #characters p, .gem-row p, #reliquary > p {
+  color: #c3b9aa;
+  font-size: 14px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.constellation { flex: 1; position: relative; min-height: 380px; margin-block: 6px; }
+.constellation > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.constellation path {
+  stroke: #918575;
+  stroke-width: 1.65;
+  stroke-dasharray: 2 6;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+.constellation path.lit { stroke: #efbf68; stroke-width: 2.3; }
+.high-chart { display: none; }
+.destination {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  left: var(--x);
+  top: var(--y);
+  padding: 0;
+  width: clamp(52px, 5vw, 75px);
+  aspect-ratio: 1;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.destination > span { display: block; width: 100%; height: 100%; }
+.destination img, .destination svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px #030207);
+  transition: transform .12s ease;
+}
+.destination b {
+  position: absolute;
+  left: 50%;
+  top: 96%;
+  width: max-content;
+  max-width: clamp(88px, 8.5vw, 132px);
+  transform: translateX(-50%);
+  text-shadow: 0 1px 3px #000, 0 1px 6px #000;
+  font: 700 14px/1.14 var(--serif);
+  text-wrap: balance;
+}
+.destination i {
+  position: absolute;
+  right: 1%;
+  bottom: 9%;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  font: 13px/17px var(--sans);
+  background: #231a24;
+  border: 1px solid currentColor;
+  color: #ffcf71;
+}
+.destination.locked { color: #aaa3a0; }
+.destination.locked img, .destination.locked svg { opacity: .57; filter: grayscale(1); }
+.destination.locked i { color: #918785; }
+.destination.won i { color: #9de8c8; background: #152d2d; }
+.destination[aria-pressed=true], .destination:hover { color: #ffe6a6; z-index: 1; }
+.destination[aria-pressed=true]::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  border: 1px solid #f4d38c;
+  border-radius: 50%;
+  background: #b17d341f;
+  box-shadow: inset 0 0 20px #ffc46444, 0 0 16px #ffca664f, 0 0 0 4px #c49b5330;
+}
+.destination[aria-pressed=true] b { top: 114%; }
+.destination:hover img, .destination:hover svg { transform: scale(1.07); }
+.course-legend { flex-wrap: wrap; font-size: 12px; gap: 8px 18px; }
+.course-legend span:first-child { color: #ffe199; }
+.course-legend span:nth-child(2) { color: #9de8c8; }
+.course-legend span:last-child { color: var(--ink); }
+.descent-art { text-align: center; margin: auto; padding: 40px; }
+.descent-art img { margin: auto; width: min(180px, 48vw); }
+.descent-art h3 { font-size: 24px; color: #ffdf99; margin-block: 8px; }
+.course-panel { display: flex; flex-direction: column; padding: clamp(16px, 2vw, 28px); gap: 13px; }
+.course-title { display: flex; align-items: center; gap: 12px; }
+.course-title :is(img,svg) { width: 68px; height: 68px; flex: none; }
+.course-title h3 { color: #ffe6b0; font-size: 23px; }
+.course-lock, .course-loot {
+  padding-block: 12px;
+  border-block: 1px solid #d7aa6233;
+  font-size: 16px;
+}
+.course-lock { color: #f6bd96; }
+.course-loot p { margin-top: 4px; font: 700 17px/1.3 var(--serif); }
+.trophy-hint { margin-top: 6px; font-size: 13px; color: #a2ddd4; }
+.court-trophy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 4px;
+  margin-top: 8px;
+  border-block-start: 1px solid #8dd8c844;
+  background: linear-gradient(90deg, #568b861f, transparent);
+  font: 13px/1.35 var(--sans);
+}
+.court-trophy img { width: 46px; height: 46px; object-fit: contain; flex: none; }
+.court-trophy small { color: #99dacf; letter-spacing: 1px; }
+.court-trophy b { display: block; color: #ffdda0; font: 700 16px/1.3 var(--serif); }
+.court-trophy span { display: block; }
+.court-trophy span:last-child { color: var(--bad); }
+.set-progress { display: block; margin-top: 4px; font: 500 13px/1.35 var(--serif); color: #efbfcc; }
+.omen { display: flex; gap: 8px; align-items: center; font-size: 13.5px; line-height: 1.3; margin-bottom: 5px; }
+.omen img { width: 37px; height: 37px; flex: none; }
+.omen b { color: #ffca99; }
+.sun-choice { display: grid; grid-template-columns: 1fr 1fr; margin-top: auto; gap: 4px; }
+.course-help { font-size: 13px; }
+.sail-row { justify-content: space-between; }
+.tier-choice button { width: 38px; padding: 4px; font-size: 19px; }
+.tier-choice b { font-size: 14px; }
+#depart { min-height: 48px; font-size: 18px; flex: 1; }
+.course-foot { flex-wrap: wrap; }
+.drill-controls { display: flex; align-items: center; gap: 4px; max-width: 100%; }
+#practice-pack { min-width: 0; }
+#start-pack { flex: none; }
+.course-foot label { color: #dac398; font-size: 14px; }
+#route-back { display: none; }
+#socket-link img { width: 30px; margin-block: -6px; }
+#mission {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(87px + var(--st));
+  max-width: 84%;
+  background: #100f16d9;
+  padding: 5px 10px;
+  border-block: 1px solid #a8844c77;
+  color: #ffe3a1;
+  font-size: 14px;
+  text-align: center;
+  width: max-content;
+}
+body:has(#banner.show) #mission { visibility: hidden; }
+body.boss #mission { top: calc(135px + var(--st)); }
+body:has(#tide.show) #mission { top: calc(130px + var(--st)); }
+body.boss:has(#say.show) #mission { visibility: hidden; }
+/* Keep the practice label beside the action. The enemy already has a name
+   above its head, directly under the usual mission banner. */
+#mission.drill, #banner.drill {
+  left: calc(10px + var(--sl));
+  right: auto;
+  top: calc(82px + var(--st));
+  transform: none;
+  margin: 0;
+  padding: 5px 8px;
+  width: max-content;
+  max-width: min(34vw, 230px);
+  background: #100f16db;
+  border-block: 1px solid #a8844c77;
+  color: #ffe3a1;
+  font-size: 13px;
+  text-align: left;
+  text-wrap: balance;
+  /* The next message occupies this slot as soon as the class changes. */
+  transition: none;
+}
+body.buffed :is(#mission, #banner).drill { top: calc(100px + var(--st)); }
+#banner.drill :is(h2, p) {
+  display: block;
+  padding: 0;
+  margin: 0;
+  width: auto;
+  aspect-ratio: auto;
+  text-align: left;
+  white-space: normal;
+  font-size: inherit;
+  background: none;
+}
+#banner.drill p { color: #f6eedb; font-size: 12px; }
+/* On short portrait screens the space above the thumb buttons is also
+   where the stakes and attack warnings land. Share the label slot. */
+@media (orientation: portrait) and (max-height: 720px) {
+  body.touch:has(#mission.drill:not([hidden])) #toast {
+    top: calc(82px + var(--st));
+    bottom: auto;
+    left: calc(10px + var(--sl));
+    right: auto;
+    width: 34vw;
+    text-align: left;
+    transition: none;
+  }
+  body.touch.buffed:has(#mission.drill) #toast { top: calc(100px + var(--st)); }
+  body.touch:has(#mission.drill) #toast span {
+    max-width: 100%;
+    font-size: 13px;
+    padding: 5px 8px;
+    background: #100f16db;
+  }
+  body.touch:has(#toast.show) :is(#banner, #mission).drill { visibility: hidden; }
+}
+#voyage #kit { max-width: 185px; }
+#characters {
+  width: min(94vw, 490px);
+  max-height: 90dvh;
+  touch-action: pan-y;
+  padding: 20px;
+  background-color: #141318;
+  color: var(--ink);
+  text-align: center;
+  overflow: auto;
+}
+#characters::backdrop { background: #050407dc; }
+#characters h2 { font-size: clamp(16px, 5vw, 24px); }
+#characters p { margin-block: 10px; }
+.crew-list { display: grid; gap: 6px; margin: 16px auto; }
+.crew-list button { display: grid; grid-template-columns: 1fr auto; text-align: left; }
+.crew-list span { font: 14px/1.5 var(--sans); }
+.crew-list small { grid-area: 1 / 2 / 3; align-self: center; }
+.crew-files { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; gap: 8px; }
+#reliquary { margin-top: 18px; }
+#reliquary > p { margin-block: 8px; }
+.gem-row {
+  display: grid;
+  grid-template-columns: 54px 1fr 124px;
+  align-items: center;
+  padding: 10px;
+  gap: 12px;
+  border-top: 1px solid #b8915e55;
+}
+.gem-row.bound { background: #a6793024; }
+.gem-row b { color: #f6d390; font-family: var(--serif); }
+.gem-row img { width: 100%; }
+.gem-row p + p { color: #c6a9ea; margin-top: 3px; }
+.faces-choice { display: grid; gap: 3px; font-size: 14px; }
+.faces-choice button { padding: 6px 8px; }
+@media (max-width: 1130px) {
+  .course-grid { grid-template-columns: minmax(0,1fr) 305px; gap: 10px; }
+  .destination { width: 48px; }
+  .destination b { font-size: 12.5px; max-width: 78px; }
+  .course-panel { padding: 16px; }
+}
+@media (max-width: 930px) {
+  #voyage { padding-inline: calc(13px + var(--sl)) calc(13px + var(--sr)); }
+  .course-grid { grid-template-columns: 1fr; margin-block: 10px; }
+  .course-tabs select { min-width: 0; }
+  #route-back { display: block; margin: 0 auto; }
+  .course-panel { scroll-margin: 12px; }
+  .skybar h2 { max-width: 305px; }
+  .course-panel { gap: 9px; }
+  .course-tabs button, .skybar button { font-size: 14px; padding-inline: 10px; }
+  #voyage select { font-size: 14px; }
+  .course-title h3 { font-size: 19px; }
+  .course-title :is(img,svg) { width: 48px; height: 48px; }
+  .course-loot { padding-block: 7px; }
+  .course-loot p { font-size: 15px; }
+  .constellation { min-height: 365px; }
+  .region-title p { font-size: 13px; }
+  .route-view { padding: 12px 8px; }
+  .course-foot { font-size: 13px; }
+  .course-legend { gap: 4px 10px; }
+}
+@media (max-width: 620px) {
+  .long-chart { display: none; }
+  .high-chart { display: block; }
+  .constellation { min-height: 520px; margin-bottom: 46px; }
+  .constellation.trials { min-height: 342px; }
+  .destination { left: var(--u); top: var(--v); }
+  .destination b { max-width: 94px; }
+  .region-title h3 { font-size: 19px; }
+  .skybar { min-height: 46px; }
+  .skybar h2 { width: min(100%, 244px); }
+  #mission { top: calc(115px + var(--st)); font-size: 12px; }
+  .gem-row { grid-template-columns: 40px 1fr; gap: 8px; text-align: left; }
+  .faces-choice { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 400px) {
+  .skybar { grid-template-columns: 60px 1fr 60px; }
+  .skybar h2 { font-size: 14px; }
+  .course-tabs { gap: 4px; }
+  .course-tabs button { flex: none; }
+  .course-tabs button, .skybar button { padding-inline: 6px; }
+  #voyage select { padding-inline: 4px; }
+}
+@media (min-width: 931px) and (max-height: 840px) {
+  #voyage { padding-block: calc(8px + var(--st)) calc(12px + var(--sb)); }
+  .skybar { grid-template-columns: 1fr minmax(0, 330px) 1fr; margin-bottom: 0; }
+  .skybar h2 { font-size: 21px; }
+  .course-grid { margin-block: 10px; }
+  .course-panel { padding-block: 16px; gap: 9px; }
+  .route-view { padding-block: 16px; }
+  .constellation { min-height: 350px; }
+  .destination { width: 54px; }
+  .course-loot { padding-block: 8px; }
+  .course-title h3 { font-size: 20px; }
+}

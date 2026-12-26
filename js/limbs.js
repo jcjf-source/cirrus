@@ -79,6 +79,7 @@ export const row = (v, u) => {
 };
 
 export class Limbs {
+  size = SIZE; // how long everything is; whoever is built differently brings their own
   // the skeleton: names and rest frames as in js/herorig.js; anything after the gladiator's own bones hangs where `on` says
   // used: the numbers of the bones that move any of the shape, in the order it counts them. The rest are there to be posed, and cost nothing
   bones(body, names, frames, on = {}, used = null) {
@@ -98,11 +99,10 @@ export class Limbs {
     this.hips = J.hips;
     this.torso = J.torso;
     this.head = J.head;
-    J.torso.position.y = SIZE.waist;
-    J.head.position.y = SIZE.neck;
+    J.torso.position.y = this.size.waist;
+    J.head.position.y = this.size.neck;
     J.hips.add(J.torso, J.front, J.back);
-    J.front.position.set(0, -0.02, 0.15);
-    J.back.position.set(0, -0.02, -0.14);
+    for (const k of ['front', 'back']) J[k].position.set(...frames[names[k]].o.map((v, i) => v - frames[names.hips].o[i]));
     J.torso.add(J.head, J.shR, J.uaR, J.laR, J.haR, J.shL, J.uaL, J.laL, J.haL);
     body.add(J.hips, J.thR, J.snR, J.ftR, J.thL, J.snL, J.ftL, J.skR, J.skL);
     for (const [k, p] of Object.entries(on)) {
@@ -113,7 +113,7 @@ export class Limbs {
     }
     const as = (n) => frame(new T.Quaternion(), V(...frames[names[n]].y), V(...frames[names[n]].z));
     this.rest = { R: as('uaR'), L: as('uaL') };
-    this.sh = { R: V(...SIZE.shR), L: V(...SIZE.shL) };
+    this.sh = { R: V(...this.size.shR), L: V(...this.size.shL) };
     this.breath = 0;
     if (!used) return new T.Skeleton(list, inv);
     const moves = (b) => used.includes(list.indexOf(b)) || b.children.some(moves);
@@ -134,19 +134,19 @@ export class Limbs {
     S.addScaledVector(U, 0.09);
     S.y += 0.05 * smooth(-0.25, 0.45, U.y) + this.breath * 0.6;
     Wr.copy(H);
-    bend(SIZE.arm, SIZE.fore + SIZE.palm * 0.6, pole);
+    bend(this.size.arm, this.size.fore + this.size.palm * 0.6, pole);
     // the fist turns around the hilt until the wrist is straight
     U.subVectors(H, E).normalize();
     G2.copy(U);
     if (on > 0) G2.addScaledVector(hilt, -U.dot(hilt) * on).normalize();
-    Wr.copy(H).addScaledVector(G2, -SIZE.palm);
-    bend(SIZE.arm, SIZE.fore, pole);
+    Wr.copy(H).addScaledVector(G2, -this.size.palm);
+    bend(this.size.arm, this.size.fore, pole);
     U.subVectors(S, E).normalize();
     frame(J['ua' + n].quaternion, U, Q.negate());
     J['ua' + n].position.copy(S);
     if (q0) {
       J['sh' + n].position.copy(S);
-      J['sh' + n].quaternion.copy(q0).slerp(J['ua' + n].quaternion, 0.42);
+      J['sh' + n].quaternion.copy(q0).slerp(J['ua' + n].quaternion, this.size.give ?? 0.42);
     }
     U.subVectors(E, Wr).normalize();
     frame(J['la' + n].quaternion, U, Q);
@@ -161,17 +161,17 @@ export class Limbs {
       q1.slerp(q2, on);
     }
     h.quaternion.copy(q1);
-    h.position.copy(Wr).addScaledVector(U.set(0, 0, 1).applyQuaternion(q1), SIZE.palm);
+    h.position.copy(Wr).addScaledVector(U.set(0, 0, 1).applyQuaternion(q1), this.size.palm);
   }
   // a leg from the hip to a foothold in the body's space; tells how far the thigh is raised
   leg(n, s, at, pitch, turn = 0) {
     const J = this.j;
-    S.set(s * SIZE.hipX, -0.05, 0)
+    S.set(s * this.size.hipX, this.size.hipY ?? -0.05, 0)
       .applyQuaternion(this.hips.quaternion)
       .add(this.hips.position);
     Wr.copy(at);
     G2.set(s * 0.14 + turn, 0, 1);
-    bend(SIZE.thigh, SIZE.shin, G2);
+    bend(this.size.thigh, this.size.shin, G2);
     const th = J['th' + n];
     U.subVectors(S, E).normalize();
     th.position.copy(S);
@@ -183,7 +183,7 @@ export class Limbs {
     J['sn' + n].position.copy(E);
     frame(J['sn' + n].quaternion, U, Q);
     J['ft' + n].position.copy(Wr);
-    J['ft' + n].rotation.set(pitch, s * 0.16 + turn, 0, 'YXZ');
+    J['ft' + n].rotation.set(pitch, s * (this.size.toe ?? 0.16) + turn, 0, 'YXZ');
     return phi;
   }
 }
@@ -204,6 +204,7 @@ export class Feet {
       sn = Math.sin(o.yaw),
       k = o.k,
       moving = o.go > 0.14;
+    this.landed = -1;
     this.need = 0;
     for (let i = 0; i < 2; i++) {
       const f = this.f[i],
@@ -248,6 +249,7 @@ export class Feet {
       }
       if (f.s < 1) {
         f.s = Math.min(1, f.s + o.dt / f.dur);
+        if (f.s === 1 && moving && f.run) this.landed = i;
         const q = f.s,
           left = (1 - q) * f.dur,
           // where it will come down, if nothing changes

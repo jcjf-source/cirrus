@@ -7,6 +7,7 @@
 //   model({ M, body, add, lit })   builds the body (see bossmodel.js)
 //   start(g, B), think(g, e, dt, d, ang, go), die(g, e)   the fight. g is the game
 //   warm(g)   optional: meshes with the materials that only turn up in the middle of the fight, so they are compiled before it
+import { PROTOTYPES } from './roster.js';
 export const BOSSES = {
   aurelienne: { name: 'Aurelienne, the Kindly Light', title: 'the Kindly Light' },
   stag: {
@@ -48,9 +49,55 @@ export const BOSSES = {
     hp: 7800,
     dmg: 50,
   },
+  ...Object.fromEntries(Object.entries(PROTOTYPES).map(([id, def]) => [id, { ...def }])),
 };
 
+const shelf = async (who, sculpture) => {
+  const [m, { default: mesh }] = await Promise.all([import('./boss_shelf.js'), sculpture]);
+  await m.painted(who);
+  return m.shelf[who](mesh);
+};
+// The same for those in the Painted Orchards
+const orchard = async (who, body, sculpture) => {
+  const [m, { default: mesh }] = await Promise.all([body, sculpture]);
+  await m.painted(who);
+  return m[who](mesh);
+};
 const FETCH = {
+    gleaner: async () => {
+      const [body, { gleaner }] = await Promise.all([
+        orchard('gleaner', import('./boss_gleaner.js'), import('./mesh/boss_gleaner.js')),
+        import('./fight_gleaner.js'),
+      ]);
+      return { ...body, fight: gleaner };
+    },
+    banquet: async () => {
+      const [body, { banquet }] = await Promise.all([
+        orchard('banquet', import('./boss_banquet.js'), import('./mesh/boss_banquet.js')),
+        import('./fight_banquet.js'),
+      ]);
+      return { ...body, fight: banquet };
+    },
+    widow: async () => {
+      const [body, { widow }] = await Promise.all([
+        orchard('widow', import('./boss_widow.js'), import('./mesh/boss_widow.js')),
+        import('./fight_widow.js'),
+      ]);
+      await widow.load();
+      return { ...body, fight: widow };
+    },
+    pippin: async () => {
+      const [body, { pippin }] = await Promise.all([
+        orchard('pippin', import('./boss_pippin.js'), import('./mesh/boss_pippin.js')),
+        import('./fight_pippin.js'),
+      ]);
+      return { ...body, fight: pippin };
+    },
+    // A new model may reuse its existing court fight: these bring a body and nothing else
+    pascal: () => shelf('pascal', import('./mesh/boss_pascal.js')),
+    doves: () => shelf('doves', import('./mesh/boss_doves.js')),
+    parasol: () => shelf('parasol', import('./mesh/boss_parasol.js')),
+    guest: () => shelf('guest', import('./mesh/boss_guest.js')),
     aurelienne: () => import('./bossmodel.js').then(async (m) => (await m.painted(), { model: m.bossModel })),
     stag: () => import('./boss_stag.js').then(async (m) => (await m.painted(), { model: m.stagModel, start: m.stagStart, think: m.stagThink, die: m.stagDie, warm: m.stagWarm })),
     lamp: () => import('./boss_lamp.js').then(async (m) => (await m.painted(), { model: m.lampModel, start: m.lampStart, think: m.lampThink, die: m.lampDie, warm: m.lampWarm })),
@@ -64,7 +111,11 @@ export const loadBoss = (id) =>
   (coming[id] ??= (async () => {
     for (let n = 0; ; n++)
       try {
-        return Object.assign(BOSSES[id], await FETCH[id]());
+        const base = PROTOTYPES[id] && (await import('./boss_court.js')).court;
+        const custom = await FETCH[id]?.();
+        // An authored model replaces the borrowed rig and gets its own shatter geometry.
+        // The move set, basic attack, title and encounter ID are independent of that choice.
+        return Object.assign(BOSSES[id], base, custom?.model ? { body: null } : null, custom);
       } catch (e) {
         if (n > 2) {
           coming[id] = null;
