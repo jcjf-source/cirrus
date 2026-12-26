@@ -67,6 +67,12 @@ function fade(x, to, t, tc) {
 }
 // which piece belongs to this moment. m: the score's own state
 function wanted(m, t) {
+  // Both a mission and a boss can end while the fight loop is still hot.
+  if (t < m.victoryUntil) {
+    S.ruler = false;
+    S.hot = S.rest = 0;
+    return '';
+  }
   if (m.mood === 2) {
     S.hot = 0;
     if (!S.ruler) {
@@ -114,7 +120,7 @@ export function roll(m) {
     if (!x.out) continue;
     if (n === on) fade(x, 1, t, n === 'steel' ? 0.22 : 0.9);
     else {
-      fade(x, 0, t, S.ruler ? 0.25 : on ? 0.6 : 0.45);
+      fade(x, 0, t, t < m.victoryUntil ? 0.1 : S.ruler ? 0.25 : on ? 0.6 : 0.45);
       if (t > x.quiet && !x.el.paused && x.free) x.el.pause();
     }
   }

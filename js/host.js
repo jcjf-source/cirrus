@@ -2,7 +2,7 @@
 // the Candlemother, the Bellbearer and the Stained Seraph. One skeleton and one way of moving for them all; what differs is in KINDS. Their shapes are sculpted in tools/host.mjs.
 import { T, clamp, lerp, damp, angDiff, TAU, CASTER, GLOW } from './gfx.js';
 import { unpack } from './mesh.js';
-import { BONES, FRAMES, LOW, SIZE } from './hostrig.js';
+import { BONES, FRAMES, LOW } from './hostrig.js';
 import { Feet, Limbs, V, frame, glide, smooth, spring } from './limbs.js';
 import mesh from './mesh/host.js';
 
@@ -38,7 +38,7 @@ function shapeOf(kind) {
    px py pz the right hand, from the middle of the waist; a p r where the shaft in it points (yaw, pitch) and how it is turned;
    lo how far along the shaft the left hand holds it, lh whether it does, fx fy fz where it is when it does not;
    tw twist, ln lean, sd lean to the side, cr crouch, hx hz weight shifted, st how wide he stands front to back, w wings opened, hd head bowed */
-const REST = { px: -0.44, py: -0.02, pz: 0.24, a: 0, p: 1.5, r: 0, lo: -0.45, lh: 0, fx: 0.42, fy: -0.13, fz: 0.1, tw: 0, ln: 0, sd: 0, cr: 0.02, hx: 0, hz: 0, st: 0.1, w: 0, hd: 0 };
+export const REST = { px: -0.44, py: -0.02, pz: 0.24, a: 0, p: 1.5, r: 0, lo: -0.45, lh: 0, fx: 0.42, fy: -0.13, fz: 0.1, tw: 0, ln: 0, sd: 0, cr: 0.02, hx: 0, hz: 0, st: 0.1, w: 0, hd: 0 };
 const PK = Object.keys(REST);
 const pose = (o, from = REST) => ({ ...from, ...o });
 // a blow: drawn back while the warning fills, let go in `t` seconds, held until `hold`
@@ -374,18 +374,21 @@ for (const n of ['R', 'L']) (HANG['wm' + n] = 'torso'), (HANG['wn' + n] = 'wm' +
 for (const n of ['R2', 'L2']) for (const k of ['ua', 'la', 'ha']) HANG[k + n] = 'torso';
 
 class Host extends Limbs {
-  constructor(M, mat, glow, kind) {
+  // own: { k, shape, bones, frames, size, hang }, for somebody with a skeleton and a sculpture of their own (js/boss_shelf.js)
+  constructor(M, mat, glow, kind, own) {
     super();
-    const K = (this.k = KINDS[kind]),
-      shape = shapeOf(kind);
+    const K = (this.k = own?.k ?? KINDS[kind]),
+      shape = own?.shape ?? shapeOf(kind);
+    if (own) this.size = own.size;
+    this.span = this.size.thigh + this.size.shin - 0.045;
     this.M = M;
     this.glow = glow;
     this.root = M.root;
     this.body = M.body;
     this.body.scale.setScalar(K.size);
-    const sk = this.bones(this.body, BONES, FRAMES, HANG, shape.used),
+    const sk = this.bones(this.body, own?.bones ?? BONES, own?.frames ?? FRAMES, own ? { ...HANG, ...own.hang } : HANG, shape.used),
       here = new T.Matrix4(),
-      reach = new T.Sphere(V(0, 1.2, 0), 2.6),
+      reach = new T.Sphere(V(0, 1.2, 0), own ? 4 : 2.6),
       skin = (geo, m) => {
         const s = new T.SkinnedMesh(geo, m);
         s.bind(sk, here);
@@ -393,12 +396,12 @@ class Host extends Limbs {
         this.body.add(s);
         return s;
       };
-    skin(shape.main, mat);
+    const main = (this.main = skin(shape.main, mat));
     if (shape.glow) skin(shape.glow, glow);
     // a plain figure casts the shadow
-    const low = skin(shape.low, mat);
+    const low = shape.low ? skin(shape.low, mat) : main;
     low.castShadow = true;
-    low.layers.set(CASTER);
+    if (shape.low) low.layers.set(CASTER);
     this.sh.R2 = V(...LOW.R);
     this.sh.L2 = V(...LOW.L);
     M.drop = () => sk.dispose();
@@ -406,7 +409,7 @@ class Host extends Limbs {
     this.p = { ...K.rest }; // the pose, and how fast each part of it is changing
     this.s = Object.fromEntries(PK.map((k) => [k, { x: K.rest[k], v: 0 }]));
     const s = (x = 0) => ({ x, v: 0 });
-    this.f = { cape: s(), train: s(), sway: s(), front: s(), back: s(), head: s(), nod: s(), wing: s(), hip: s(SIZE.hip), seed: Math.random() * TAU };
+    this.f = { cape: s(), train: s(), sway: s(), front: s(), back: s(), head: s(), nod: s(), wing: s(), hip: s(this.size.hip), seed: Math.random() * TAU };
     this.feet = new Feet();
     this.home = [
       [0.2, 0],
@@ -496,7 +499,7 @@ class Host extends Limbs {
     else for (const q of PK) ((s[q].x = p[q]), (s[q].v = 0));
 
     // hips and feet
-    const wide = 0.17 + 0.07 * busy,
+    const wide = (this.size.wide ?? 0.17) + 0.07 * busy,
       fall = 1 - go * 0.45;
     for (let i = 0; i < 2; i++) {
       const q = i ? -1 : 1;
@@ -506,9 +509,9 @@ class Host extends Limbs {
     let sink = 0;
     if (!this.free) {
       this.feet.update({ dt, x: at.x, z: at.z, yaw, k: kk, vx: at.vx, vz: at.vz, c, stance, period: 1 / rate, go, lift: 0.1 + 0.05 * v, loose: root.position.y > 0.05, quick: busy > 0.3, slack: 0.12 }, this.home);
-      sink = max(0, SIZE.hip - 0.05 - (Math.sqrt(max(0.2, 0.93 ** 2 - this.feet.need ** 2)) + SIZE.ankle));
+      sink = max(0, this.size.hip + (this.size.hipY ?? -0.05) - (Math.sqrt(max(0.2, this.span ** 2 - this.feet.need ** 2)) + this.size.ankle));
     }
-    const hy = glide(f.hip, SIZE.hip - p.cr - 0.02 * go - sink * 0.8, 20, dt) - two * 0.022 + br * 0.004 + (K.floats ? K.floats(t, a) : 0),
+    const hy = glide(f.hip, this.size.hip - p.cr - 0.02 * go - sink * 0.8, 20, dt) - two * 0.022 + br * 0.004 + (K.floats ? K.floats(t, a) : 0),
       hipYaw = p.tw * 0.4 - beat * 0.0 + sin(TAU * (c - stance / 2)) * -0.12 * go + slow * 0.04;
     this.hips.position.set(p.hx + slow * 0.022 + beat * 0.028, hy, p.hz);
     this.hips.rotation.set(p.ln * 0.25, hipYaw, beat * 0.05 - slow * 0.03, 'YXZ');
@@ -548,7 +551,7 @@ class Host extends Limbs {
       const q = i ? -1 : 1,
         F = this.feet.f[i];
       if (this.free) H.set(q * 0.09, hy - (K.legs?.[0] ?? 0.93) + (i ? 0.03 : 0), (K.legs?.[1] ?? -0.12) - 0.16 * go + 0.03 * sin(t * 1.3 + i));
-      else H.set(F.lx, SIZE.ankle + F.y, F.lz);
+      else H.set(F.lx, this.size.ankle + F.y, F.lz);
       const phi = this.leg(i ? 'R' : 'L', q, H, this.free ? 0.95 : F.pitch, 0);
       up = max(up, phi);
       down = max(down, -phi);
@@ -576,8 +579,8 @@ class Host extends Limbs {
     K.last?.(this, t, dt, a, busy);
   }
 }
-export function hostModel(M, mat, glow) {
-  const h = new Host(M, mat, glow, M.kind);
+export function hostModel(M, mat, glow, kind = M.kind, own = null) {
+  const h = new Host(M, mat, glow, kind, own);
   M.host = h;
   M.update = (t, dt, mv) => h.update(t, dt, mv);
 }

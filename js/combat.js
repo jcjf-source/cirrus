@@ -4,17 +4,44 @@ import { DANGER, SPARK, FLAME, PUFF } from './fx.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
 import { RIM, RIM_K } from './hero.js';
 import { sfx, setMood, step } from './audio.js';
+import { footing } from './footsteps.js';
+import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
+import { interceptingWisp, releaseFlock } from './shelf.js';
+import { cancelOrchard } from './harvest.js';
+import { clearPanels, strikeScenery, swingTargets } from './partitions.js';
+import { trophyTarget } from './trophies.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
-const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
+const WEIGHT = { cherub: 0.8, gardener: 1, maw: 1.8, graft: 1.5, wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
 const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No railing'];
 
 export const Combat = (Base) =>
   class extends Base {
     /* ---------- damage ---------- */
+    // Scripted transitions have to survive both weapon hits and indirect damage.
+    // Report only the part that landed to leech, secondary effects and the HUD.
+    damageFoe(e, d) {
+      const absorbed = Math.min(e.shield || 0, d);
+      if (absorbed) e.shield -= absorbed;
+      if (e.phaseFloor && d - absorbed >= e.hp - e.phaseFloor) {
+        const taken = Math.max(0, e.hp - e.phaseFloor);
+        e.hp -= taken;
+        return taken + absorbed;
+      }
+      e.hp -= d - absorbed;
+      return d;
+    }
     hit(e, mult, o = {}) {
       if (e.dead || e.immune || e.born > 0.2) return;
+      if (e.crowned) {
+        const guard = interceptingWisp(e, o);
+        if (guard) {
+          this.num(e, 'Intercepted', 'dot');
+          this.fx.ring(guard.x, guard.z, 1.2, 0xffda79, 0.35);
+          return this.hit(guard, mult, o);
+        }
+      }
       if (e.ward && !(mult = e.ward(mult, o))) return; // a guard or a parry has its say first
       const s = this.st,
         p = this.p;
@@ -27,11 +54,9 @@ export const Combat = (Base) =>
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
       if (s.eclipse && p.hp < s.life / 2) d *= 1.35;
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
-      if (e.shield > 0) {
-        const a = Math.min(e.shield, d);
-        e.shield -= a;
-        e.hp -= d - a;
-      } else e.hp -= d;
+      d = this.damageFoe(e, d);
+      if (!d) return;
+      if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
       if (e.horde) {
         this.num(e, d, crit ? 'crit' : o.dot ? 'dot' : '');
@@ -53,7 +78,7 @@ export const Combat = (Base) =>
         const sd = (o.side || 0) * 0.65,
           ux = dx / l + (dz / l) * sd,
           uz = dz / l - (dx / l) * sd,
-          ul = Math.hypot(ux, uz);
+          ul = Math.hypot(ux, uz) || 1;
         e.vx += (ux / ul) * kn;
         e.vz += (uz / ul) * kn;
         if (kn > 0.5) e.kb = 0.45;
@@ -64,6 +89,7 @@ export const Combat = (Base) =>
           hx = e.x - (dx / l) * e.r * 0.8,
           hz = e.z - (dz / l) * e.r * 0.8,
           hv = Math.min(1.6, mult) * (crit ? 1.35 : 1);
+        if (big) e.contact?.(hx, y, hz, crit);
         if (loud) this.fx.impact(hx, y, hz, dx / l, dz / l, { crit, big, power: hv, edge: this.hero.edge });
         else this.fx.sparks(hx, y, hz, 2, [this.hero.edge, 0xffffff], 12, dx / l, dz / l);
         sfx(crit ? 'crit' : 'hit', hv, this.pan(e.x));
@@ -147,6 +173,12 @@ export const Combat = (Base) =>
       if (!quiet) this.num({ x: p.x, z: p.z }, '+' + Math.round(v), 'heal');
     }
     cancel(e) {
+      if (e.crop || e.hedge) cancelOrchard(this, e);
+      if (e.flock) releaseFlock(e);
+      if (e.kind === 'mason' && (e.jet || e.dead)) {
+        e.jet = null;
+        clearPanels(this, e);
+      }
       e.hush?.();
       if (e.tele) {
         this.fx.kill(e.tele);
@@ -161,7 +193,7 @@ export const Combat = (Base) =>
     alert(e) {
       if (e.st !== 'idle' && e.st !== 'march') return;
       if (e.st === 'march') sfx('choir');
-      else sfx(e.horde ? 'alert_wisp' : 'alert_' + e.kind, 1, this.pan(e.x));
+      else sfx(e.horde ? 'alert_wisp' : 'alert_' + (e.d.voice || e.kind), 1, this.pan(e.x));
       for (const f of this.foes)
         if (f.pack === e.pack && (f.st === 'idle' || f.st === 'march')) {
           f.st = 'chase';
@@ -238,7 +270,7 @@ export const Combat = (Base) =>
       if (w) return this.bossDie(e);
       if (e.horde) return this.reap(e, over, 0);
       s.kills++;
-      sfx('shatter_' + (e.elite ? 'elite' : e.kind), 1, this.pan(e.x));
+      sfx('shatter_' + (e.elite ? 'elite' : e.d.voice || e.kind), 1, this.pan(e.x));
       p.streak = p.streakT > 0 ? p.streak + 1 : 1;
       p.streakT = 1;
       if (p.streak === 8) {
@@ -253,7 +285,11 @@ export const Combat = (Base) =>
         dx = e.x - p.x,
         dz = e.z - p.z,
         l = Math.hypot(dx, dz) || 1;
-      if (!e.fell) this.fx.shatter(e.kind, e.m.root, dx / l, dz / l, (e.elite ? 1.35 : 1) + Math.min(0.5, over * 0.5));
+      if (!e.fell) {
+        // The cached whole-body shatter still has the Keeper's basin.
+        if (e.m.host?.basin?.gone) this.fx.shards(e.x, y, e.z, 27, [0xffedd1, 0x965c26, 0xffda97], 8);
+        else this.fx.shatter(e.m.kind ?? e.d.body ?? e.kind, e.m.root, dx / l, dz / l, (e.elite ? 1.35 : 1) + Math.min(0.5, over * 0.5));
+      }
       this.fx.slain(e.x, y, e.z, dx / l, dz / l, !!e.elite);
       const last = !this.foes.some((f) => f !== e && !f.dead && f.pack === e.pack);
       if (e.elite || (last && e.pack !== 'd' && e.kind !== 'wisp' && !this.boss && !this.pending(e.plat))) this.finish(e);
@@ -270,7 +306,7 @@ export const Combat = (Base) =>
       if (!e.fell) e.m.free();
       this.foes = this.foes.filter((f) => f !== e);
       this.mourn(e, over);
-      this.xp(e.d.xp * (e.elite ? 5 : 1) * (e.xpk ?? 1) * D.scaleXp(s.tier));
+      this.xp(e.d.xp * (e.elite ? 5 : 1) * (e.xpk ?? 1) * D.scaleXp(this.threat));
       if (!e.weak || Math.random() < 0.3) this.drop(e);
       this.onSlay(e);
       if (this.st.killheal) this.heal(this.st.life * this.st.killheal, 1);
@@ -307,6 +343,9 @@ export const Combat = (Base) =>
     }
     // what a death does to those standing near it
     mourn(e, over) {
+      // Doves borrow Wisp movement. One casualty should sever its own
+      // strand, without a Wisp chain reaction or random fear in the flock.
+      if (e.leader?.who === 'doves') return;
       const x = e.x,
         z = e.z;
       if (e.kind === 'wisp' && !e.spent) {
@@ -360,16 +399,21 @@ export const Combat = (Base) =>
         this.ui.level(s.lvl, k);
       }
     }
-    hurt(d, src) {
+    // Moving boss attacks (waves, dives and rays) resolve their own collision.
+    bossHit(dmg, src) {
+      return this.hurt(dmg, src, 'boss');
+    }
+    hurt(d, src, telegraph) {
       const p = this.p;
-      if (p.dead || this.mode !== 'play') return false;
+      if (p.dead || this.mode !== 'play' || this.practice?.safe) return false;
       if (p.inv > 0) {
         if (p.act?.id === 'dodge' && p.act.t < 0.26) this.perfect();
         return false;
       }
       if (this.slip()) return false;
       const s = this.st;
-      d *= 1 - s.armour / (s.armour + D.armourAt(this.s.tier));
+      d *= D.telegraphScale(telegraph, this.s.first);
+      d *= 1 - s.armour / (s.armour + D.armourAt(this.threat));
       if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
       if (s.eclipse && p.hp < s.life / 2) d *= 0.8;
       if (p.act?.id === 'leap') d *= 0.5;
@@ -403,12 +447,12 @@ export const Combat = (Base) =>
       return true;
     }
     // Resolves a blow: inside(x, z) says whether a spot is under it. Slipping out just in time counts for something.
-    blow(e, inside, dmg) {
+    blow(e, inside, dmg, telegraph = e?.kind === 'boss' ? 'boss' : e?.horde ? 'tide' : 'enemy') {
       const p = this.p,
         a = p.act;
       if (e?.emp > 0) dmg *= 1.2;
       if (e?.prey?.on && Math.hypot(e.prey.x - e.x, e.prey.z - e.z) < 2.9) this.scar(e.prey, dmg);
-      if (inside(p.x, p.z)) return this.hurt(dmg, e);
+      if (inside(p.x, p.z)) return this.hurt(dmg, e, telegraph);
       if (a?.id === 'dodge' && a.t < 0.26 && inside(a.x0, a.z0)) this.perfect();
       return false;
     }
@@ -438,6 +482,10 @@ export const Combat = (Base) =>
       const p = this.p;
       p.hp = 0;
       p.dead = 1;
+      if (trophyTarget(this.s) && !this.s.trophyLost) {
+        this.s.trophyLost = true;
+        this.save();
+      }
       p.act = null;
       this.hero.stop();
       this.hero.lift = this.hero.tumble = 0;
@@ -492,6 +540,7 @@ export const Combat = (Base) =>
       p.cds = {};
       for (const f of this.foes) {
         this.cancel(f);
+        if (f.kind === 'runner') f.called = false;
         f.fear = f.broke = 0;
         if (f.st === 'march') continue;
         f.x = f.hx;
@@ -512,6 +561,7 @@ export const Combat = (Base) =>
     can(id) {
       const p = this.p,
         k = D.SKILLS[id];
+      if (this.boss?.sealed === id) return 'cd';
       if (this.s.lvl < k.lvl) return 'lvl';
       if (id === 'leap' && this.s.mods.leap === 'twice' ? p.leaps < 1 : p.cds[id] > 0) return 'cd';
       if (!this.canPay(id)) return this.st.blood ? 'hp' : 'um';
@@ -565,6 +615,7 @@ export const Combat = (Base) =>
     boom(x, z, r, mult, o = {}) {
       if (o.src === 'leap') this.fx.leapLand(x, z, r);
       else if (o.src !== 'night') this.fx.boom(x, z, r, clamp(mult / 4, 0, 0.6), o.c);
+      strikeScenery(this, x, z, r);
       this.near(x, z, r, (e) => this.hit(e, mult, { knock: 9, lift: mult > 2 ? 6.5 : 0, ...o }));
       this.post.wave(x, 0.5, z, Math.min(1.4, r * 0.26), this.cam);
       this.punch(-0.5);
@@ -578,8 +629,9 @@ export const Combat = (Base) =>
         sp = (1 + s.aspd) * (p.roar > 0 ? 1.2 : 1),
         k = D.SKILLS[id];
       if (id === 'attack') {
-        const t0 = this.aim(),
-          t = this.reach(t0);
+        const candidates = swingTargets(this),
+          t0 = this.aim(candidates),
+          t = this.reach(t0, candidates);
         h.face = t0;
         h.tumble = 0; // out of a roll before it has gone all the way round
         if (t?.broke > 0) return this.execute(t);
@@ -665,15 +717,16 @@ export const Combat = (Base) =>
         sfx('night');
         p.inv = Math.max(p.inv, 0.5);
       }
+      armFragment(this.s, p.act);
       this.onSkill(id);
     }
     // who a swing at this angle is meant for, if they are near enough to step to
-    reach(f) {
+    reach(f, candidates = swingTargets(this)) {
       const p = this.p,
         far = this.in.touch ? 5.6 : 4.2;
       let b = null,
         bs = far;
-      for (const e of this.foes) {
+      for (const e of candidates) {
         if (e.dead || e.born > 0) continue;
         const d = Math.hypot(e.x - p.x, e.z - p.z) - e.r,
           a = Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z)));
@@ -755,6 +808,7 @@ export const Combat = (Base) =>
         if (a.n < 2) {
           sfx('swing', a.n);
           this.fx.slash(p.x + sx * 0.2, 1.05, p.z + sz * 0.2, f, rg, 3.1, a.n ? 1 : -1, { c2: h.edge, tilt: a.n ? 0.12 : -0.12 });
+          strikeScenery(this, p.x, p.z, rg - 0.3, f);
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {
               this.hit(e, 1, { crit, sw: 1, side: a.n ? -1 : 1, knock: 4.2 });
@@ -762,11 +816,12 @@ export const Combat = (Base) =>
             }
           });
         } else {
-          sfx('heavy');
           const pw = a.pw || 0, // 0 for a quick slam, 1 for one held to the top
             x = p.x + sx * 2.1,
             z = p.z + sz * 2.1,
             r = (2.35 + pw * 1.05) * Math.sqrt(ar);
+          sfx('thunder', pw);
+          strikeScenery(this, x, z, r);
           this.fx.slam(p.x, p.z, f, r, h.edge);
           this.shake(0.42 + pw * 0.2);
           if (pw > 0.5) this.punch(a.gleam ? 0.9 : 0.5);
@@ -776,23 +831,23 @@ export const Combat = (Base) =>
             this.hit(e, 1.75 + pw * 1.25, { crit, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75 });
             n++;
           });
-          sfx('boom', 0.55 + pw * 0.4);
           if (s.myth.daybreak) this.fissure(f, 0.5);
         }
         if (n) p.um = Math.min(100, p.um + (9 + Math.min(4, n - 1) * 2.5) * (1 + s.gain));
       }
       if (a.id === 'fissure') {
         const go = (m) => {
-          for (const d of md === 'fork' ? [-0.42, 0, 0.42] : [0]) this.fissure(f + d, m * (md === 'fork' ? 0.65 : 1), p.x, p.z);
+          for (const d of md === 'fork' ? [-0.42, 0, 0.42] : [0]) this.fissure(f + d, m * (md === 'fork' ? 0.65 : 1), p.x, p.z, a.gem);
         };
         go(1);
+        echo(this, a, f, p.x, p.z);
         if (md === 'after') {
           const x = p.x,
             z = p.z;
           this.after(0.6, () => this.fissure(f, 0.7, x, z));
         }
       }
-      if (a.id === 'chain') this.chain(f, md);
+      if (a.id === 'chain') this.chain(f, md, a.gem);
       if (a.id === 'roar') {
         sfx('roar');
         p.roar = 8 * (1 + s.roard);
@@ -827,6 +882,7 @@ export const Combat = (Base) =>
           x = p.x + sx * 5;
           z = p.z + sz * 5;
         }
+        a.impact = { x, z };
         if (md === 'rain') {
           const L = this.foes.filter((e) => !e.dead && Math.hypot(e.x - p.x, e.z - p.z) < 13).sort(() => Math.random() - 0.5);
           for (let k = 0; k < 7; k++)
@@ -901,7 +957,7 @@ export const Combat = (Base) =>
         }
       });
     }
-    fissure(f, mult, x = this.p.x, z = this.p.z) {
+    fissure(f, mult, x = this.p.x, z = this.p.z, gem) {
       const sx = Math.sin(f),
         sz = Math.cos(f),
         L = 10 * (1 + this.st.area),
@@ -921,16 +977,17 @@ export const Combat = (Base) =>
           }
           n += 0.48;
         }
+        strikeScenery(this, x + sx * d, z + sz * d, 1.35 * (1 + this.st.area));
         this.near(x + sx * d, z + sz * d, 1.35 * (1 + this.st.area), (e) => {
           if (!hit.has(e)) {
             hit.add(e);
-            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4 });
+            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4, gem });
           }
         });
         return d < L;
       });
     }
-    chain(f, md) {
+    chain(f, md, gem) {
       const p = this.p,
         round = md === 'round',
         R = (round ? 7 : 9.5) * (1 + this.st.area * 0.5);
@@ -948,7 +1005,7 @@ export const Combat = (Base) =>
         this.fx.chainTo(p, e.x, e.z, e, got.length);
         this.after(0.13, () => {
           if (e.dead) return;
-          this.hit(e, D.SKILLS.chain.mult, { src: 'chain', knock: 0, stun: 0.8 });
+          this.hit(e, D.SKILLS.chain.mult, { src: 'chain', knock: 0, stun: 0.8, gem });
           if (md === 'barbed' && !e.dead) {
             e.bleed = 4;
           }
@@ -1103,7 +1160,8 @@ export const Combat = (Base) =>
             a.fired = true;
             h.lift = 0;
             const r = 3.5 * (1 + s.area);
-            this.boom(p.x, p.z, r, D.SKILLS.leap.mult, { src: 'leap', stun: 1.1, knock: 11 });
+            this.boom(p.x, p.z, r, D.SKILLS.leap.mult, { src: 'leap', stun: 1.1, knock: 11, gem: a.gem });
+            echo(this, a, h.face, p.x, p.z);
             this.onLand();
             this.freeze = 0.05;
             this.shake(0.6);
@@ -1147,7 +1205,8 @@ export const Combat = (Base) =>
             a.tick = 0.23 / (1 + s.aspd) / (p.roar > 0 ? 1.2 : 1);
             a.n++;
             sfx('whirl', a.n);
-            this.near(p.x, p.z, r, (e) => this.hit(e, D.SKILLS.whirl.mult, { src: 'whirl', knock: this.s.mods.whirl === 'pull' ? 0 : 1.6 }));
+            strikeScenery(this, p.x, p.z, r);
+            this.near(p.x, p.z, r, (e) => this.hit(e, D.SKILLS.whirl.mult, { src: 'whirl', knock: this.s.mods.whirl === 'pull' ? 0 : 1.6, gem: a.gem }));
             if (this.s.mods.whirl === 'blades' && a.n % 2 === 0) {
               const f0 = rand(TAU);
               for (let k = 0; k < 3; k++) this.blade(f0 + (k * TAU) / 3);
@@ -1224,7 +1283,7 @@ export const Combat = (Base) =>
       }
       if (p.act?.id !== 'leap' && p.act?.id !== 'dodge')
         for (const e of this.foes) {
-          if (e.dead || e.horde || e.kind === 'wisp' || e.y > 0.8 || e.enter) continue;
+          if (e.dead || e.horde || e.kind === 'wisp' || e.hanging || e.airborne || e.y > 0.8 || e.enter) continue;
           const dx = p.x - e.x,
             dz = p.z - e.z,
             d = Math.hypot(dx, dz),
@@ -1241,14 +1300,11 @@ export const Combat = (Base) =>
       const la = Math.atan2(i.mx, i.my) - h.face - h.spin;
       h.root.position.set(p.x, 0, p.z);
       h.update(dt, this.time, p.moving, { x: ml ? Math.sin(la) : 0, z: ml ? Math.cos(la) : 1 });
-      // the left foot lands as the stride begins, the right one half-way through
-      const foot = Math.floor(h.ph / Math.PI);
-      if (foot !== this.foot && p.moving > 0.3 && h.lift < 0.1) {
-        const on = w.lay.P[w.platformAt(p.x, p.z)],
-          paved = on && (on.boss || on.kind === 'ruins' || on.kind === 'dock') && Math.hypot(p.x - on.x, p.z - on.z) < on.r * 0.5;
-        step(on && !paved ? 'grass' : 'stone', p.moving);
+      const foot = h.feet.landed;
+      if (foot >= 0 && p.moving > 0.3 && h.go > 0.5 && h.lift < 0.02 && !p.act) {
+        const surface = footing(w, h.feet.f[foot], this.objective?.pools);
+        step(surface, p.moving, foot ? 0.065 : -0.065);
       }
-      this.foot = foot;
       const c = h.cname,
         f = h.clip ? h.ct / h.cd : 0;
       this.trail.update(dt, !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t, h.root.position);
@@ -1259,7 +1315,7 @@ export const Combat = (Base) =>
       if (a?.id !== 'arrive' && !(p.act?.id === 'arrive'))
         // the words over the gate are for the bridge: once inside, there is no time to read
         this.enter(on < 0 && Math.hypot(p.x - B.x, p.z - B.z) < B.r + 8 ? this.bossAt : on || (this.seen[0] ? 0 : -1));
-      if (!this.boss && !this.bossDead && Math.hypot(p.x - B.x, p.z - B.z) < B.r - 3) this.bossStart(B);
+      if (!this.boss && !this.bossDead && !this.objective && Math.hypot(p.x - B.x, p.z - B.z) < B.r - 3) this.arriveAtCourt(B);
       if (
         this.chest &&
         !this.chest.open &&
@@ -1365,7 +1421,6 @@ export const Combat = (Base) =>
     openChest() {
       const c = this.chest;
       c.open = true;
-      this.progress('chests', 1);
       sfx('loot', 2);
       this.fx.beam(c.x, c.z, 0.8, 0xffd24a, 1.1);
       this.fx.burst(c.x, 1, c.z, 30, [0xffd24a, 0xffffff], 7, { vy: 6 });

@@ -3,6 +3,11 @@ import { T, Geo, TAU, lerp, clamp, rand, pick, cone, cyl, box, ico, tor, glowMat
 import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+import { SHELF_FOES, shelfApproach } from './shelf.js';
+import { ORCHARD_FOES, orchardApproach } from './orchard.js';
+import { tendOrchard } from './harvest.js';
+import { procession, sentries } from './sites.js';
+import { clearPanels } from './partitions.js';
 
 // "swarm" is a few half-grown wisps at the head of two or three dozen of the horde (tide.js), "crowd" that many asleep on their feet,
 // and { tide: 1 } is everybody at once. how: rise (over the rim), drop (from the sky), beam, vault (a leap from below)
@@ -10,7 +15,7 @@ const FIRST = {
   meadow: {
     stand: [
       { wisp: 4, votary: 1 },
-      { votary: 2, choir: 1 },
+      { usher: 1, votary: 1, choir: 1 },
     ],
     waves: [{ how: 'rise', swarm: 11 }, { tide: 1 }],
   },
@@ -46,7 +51,8 @@ const WAVES = [
   { how: 'beam', seraph: 1, wisp: 4 },
   { how: 'drop', bellbearer: 1, choir: 2 },
 ];
-const ALONE = ['candle', 'sentinel', 'solarius', 'bellbearer']; // however many are coming, no more of these
+const ALONE = ['candle', 'sentinel', 'solarius', 'bellbearer', 'keeper', 'runner', 'mason', 'gardener', 'maw', 'graft']; // keep their authored counts even in larger packs
+const ORDER = [...Object.keys(SHELF_FOES), ...Object.keys(ORCHARD_FOES), 'votary', 'solarius', 'sentinel', 'bellbearer', 'seraph', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm'];
 const HEAD = { horde: 0.09, swarm: 0.18, wisp: 0.4 }; // how much of a handful each one is
 const ALTAR = 28; // seconds
 
@@ -54,7 +60,7 @@ export const Encounters = (Base) =>
   class extends Base {
     populate(lay) {
       const S = this.s.first,
-        t = this.s.tier;
+        t = this.threat;
       this.enc = {};
       this.parade = null;
       this.shrine = null;
@@ -76,7 +82,7 @@ export const Encounters = (Base) =>
               : S
                 ? FIRST[p.kind]
                 : {
-                    stand: [pick(this.realm().packs), pick(this.realm().packs)],
+                    stand: [(i === land[0] && (shelfApproach(this.node) || orchardApproach(this.node))) || pick(this.realm().packs), pick(this.realm().packs)],
                     waves: [
                       ...[{ how: 'rise', swarm: 13 + Math.min(9, t * 2) }, pick(WAVES), ...(t > 2 ? [pick(WAVES)] : [])].sort(
                         () => Math.random() - 0.5,
@@ -98,10 +104,18 @@ export const Encounters = (Base) =>
         if (!S && p.kind !== 'vault' && Math.random() < 0.45)
           this.muster({ crowd: 20 + Math.min(20, t * 3) }, i, p.x + (ux / d) * p.r * 0.3, p.z + (uz / d) * p.r * 0.3);
       });
+      // Dedicated routes reserve their events. In the Descent the order is fixed.
+      if (this.node.key === 'descent') {
+        this.parade = { i: land[0], t: 1, lost: 0 };
+        this.enc[land[1]].waves = [{ tide: 1 }];
+        this.raiseAltar(land[2], lay);
+        return;
+      }
+      if (!this.s.boss || !land.length) return;
       // something else going on: seldom on the island where you land
       const spots = [...land].sort(() => Math.random() - 0.5),
         // the sea comes in on most islands, once, and where nothing else is going on
-        sea = !S && Math.random() < 0.85 ? spots[2] || spots[0] : 0,
+        sea = !S && land.length > 2 && Math.random() < 0.85 ? spots[2] || spots[0] : 0,
         walk = S ? 2 : Math.random() < 0.75 && spots[0] !== sea ? spots[0] : 0,
         altar = S ? 3 : Math.random() < 0.75 ? spots[1] : 0;
       if (sea) this.enc[sea].waves = [this.enc[sea].waves[0], { tide: 1 }];
@@ -133,7 +147,7 @@ export const Encounters = (Base) =>
             out.push(e);
           }
       }
-      for (const k of ['votary', 'solarius', 'sentinel', 'bellbearer', 'seraph', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm']) {
+      for (const k of ORDER) {
         if (!w[k]) continue;
         const weak = k === 'swarm'; // wisps lead the rest of a swarm in
         let n = Math.max(1, Math.round(w[k] * (weak ? 0.3 : 1) * (ALONE.includes(k) ? 1 : mul) * (weak && !this.quality ? 0.65 : 1)));
@@ -178,6 +192,8 @@ export const Encounters = (Base) =>
       return this.foes.reduce((n, e) => n + (e.st === 'idle' && !e.horde ? 1 : 0), 0);
     }
     updateEncounter(dt) {
+      if (this.world.panels?.length) clearPanels(this);
+      if (this.world.harvests) tendOrchard(this, dt);
       this.loud = 0; // hits with full fireworks this frame
       const p = this.p;
       if (this.shrine) this.updateAltar(dt);
@@ -236,11 +252,12 @@ export const Encounters = (Base) =>
           fz = -Math.cos(a),
           x0 = P.x - fx * R,
           z0 = P.z - fz * R,
-          line = [...(this.s.tier > 1 ? ['bellbearer'] : []), 'candle', 'votary', 'votary', 'choir', 'choir', 'hart', 'votary', 'votary', 'sentinel', ...(this.s.tier > 1 ? ['choir', 'choir'] : [])];
+          front = ['candle', 'votary', 'votary', 'choir', 'choir'],
+          line = procession(this.node.id) || [...(this.threat > 1 ? ['bellbearer'] : []), ...front, 'hart', 'votary', 'votary', 'sentinel', ...(this.threat > 1 ? ['choir', 'choir'] : [])];
         let row = 0,
           col = 0;
         for (const k of line) {
-          const one = k === 'candle' || k === 'hart' || k === 'sentinel' || k === 'bellbearer';
+          const one = k === 'graft' || k === 'keeper' || k === 'runner' || k === 'candle' || k === 'hart' || k === 'sentinel' || k === 'bellbearer';
           if (one && col) {
             row++;
             col = 0;
@@ -378,7 +395,7 @@ export const Encounters = (Base) =>
         A.left = ALTAR;
         A.n = 0;
         A.next = 1.2;
-        A.max = A.hp = 240 * D.scaleDmg(this.s.tier);
+        A.max = A.hp = 240 * D.scaleDmg(this.threat);
         this.ui.banner('Keep It Dark', 'Guard the altar until the light gives up. It will not give up quietly.');
         this.fx.ring(A.x, A.z, 9, 0x6b2468, 0.8);
         this.fx.beam(A.x, A.z, 1.4, 0x6b2468, 1);
@@ -395,13 +412,14 @@ export const Encounters = (Base) =>
       const mine = this.foes.reduce((n, e) => n + (e.plat === -6 && !e.dead ? (e.horde ? 0.15 : e.weak ? 0.3 : 1) : 0), 0);
       if ((A.next <= 0 && mine < 9) || (A.next < 3 && mine < 1 && A.n)) {
         A.next = 6.2;
-        const w = [
+        const wave = A.n++;
+        const w = sentries(this.node.id, wave) || [
           { how: 'rise', swarm: 9 },
           { how: 'drop', votary: 2, wisp: 2 },
           { how: 'rise', swarm: 7, choir: 2 },
           { how: 'drop', votary: 3, swarm: 5 },
           { how: 'vault', hart: 1, swarm: 8 },
-        ][A.n++ % 5];
+        ][wave % 5];
         const a = rand(TAU);
         if (A.left > 4) this.muster(w, A.i, A.x + Math.sin(a) * 8, A.z + Math.cos(a) * 8, { pack: 'altar' + A.n, plat: -6, prey: A });
       }
@@ -442,8 +460,11 @@ export const Encounters = (Base) =>
     }
     // after a death the altar sleeps again and its besiegers are gone; you may try once more
     eventReset() {
+      if (this.shrine?.on) this.eventResetForAltar();
+    }
+    eventResetForAltar() {
       const A = this.shrine;
-      if (!A?.on) return;
+      A.done = false;
       A.on = false;
       A.wake = 0;
       A.left = ALTAR;

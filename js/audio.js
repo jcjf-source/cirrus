@@ -1,6 +1,8 @@
-// Sound, as the rest of the game sees it. The effects are synthesised; the music is two recordings (js/tracks.js), with a written
-// score to stand in for them (js/score.js). js/bake.js renders the raw sounds, js/synth.js plays and mixes them; the effects are below.
-import { ac, G, boot as openDesk, prepare, play, note, volume, duck, dull, levels } from './synth.js';
+// Sound, as the rest of the game sees it. Footfalls and blade swishes share the
+// same mixer as the synthesised effects. The score can stand in for the music tracks.
+import { ac, G, boot as openDesk, prepare, loadBank, play, note, volume, duck, dull, levels } from './synth.js';
+import { BOOTS, TAKES, bootNames } from './footsteps.js';
+import { ENDINGS } from './endings.js';
 import { roll, unlock, halt, fetchTracks } from './tracks.js';
 import { score, listen, state, seek, setMood, resume, key, isBoss, who, beatAt, levelUp, farewell, victory } from './score.js';
 
@@ -32,9 +34,21 @@ export function setMix(o) {
   }
 }
 export const setOn = (v) => setMix({ on: !!v });
+// Keep the synthesised effects until each recording is ready, including
+// when audio is offline. The import map supplies the versioned asset URL.
+function bank(path, names, seconds) {
+  const url = import.meta.resolve?.(path) ?? new URL(path, import.meta.url);
+  return loadBank(url, names, seconds).catch(() => false);
+}
 export const boot = (ctx) => {
   levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
   openDesk(ctx, loud());
+  if (!ctx.startRendering) {
+    bank('../sfx/boots.wav', bootNames, 0.25).then(ok => { bootsReady = ok; });
+    bank('../sfx/blades.wav', ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'], 0.5);
+    bank('../sfx/thunder.wav', 'thunder');
+    for (const name of Object.keys(ENDINGS)) bank('../music/' + name + '.mp3', name);
+  }
 };
 export const pause = (p) => {
   if (ac?.suspend) p ? ac.suspend() : ac.resume();
@@ -80,13 +94,22 @@ const r = Math.random,
   semi = (n) => 2 ** (n / 12),
   // a chime in the key of whatever is playing; 0 is D
   chime = (n, v, t = 0, o) => s('bell', v, { t, rate: semi(n + key()), far: true, ...o });
-const TELL = { stag: 'warn_hart', lamp: 'warn_candle', choir: 'warn_choir', duel: 'warn_votary' },
+const TELL = {
+    pascal: 'warn_hart', doves: 'warn_wisp', guest: 'warn_boss', parasol: 'warn_choir',
+    widow: 'warn_choir', pippin: 'warn_candle', gleaner: 'warn_votary', banquet: 'warn_boss',
+    stag: 'warn_hart', lamp: 'warn_candle', choir: 'warn_choir', duel: 'warn_votary' },
   VOICE = { stag: 0.72, lamp: 1.18, choir: 1.55, duel: 0.8, dragon: 0.56 },
   MARKS = [10, 25, 50, 100, 200];
 const FX = {
   /* the sword */
   swing: (k) => s('swing' + ((k % 3) | 0), 0.34, { rate: jit(0.05), p: 2 }),
   heavy: () => s('swing2', 0.55, { rate: 0.8 * jit(0.04), p: 2 }),
+  thunder: (power) => {
+    const rate = (1 - 0.08 * power) * jit(0.02);
+    duck(0.66 - 0.2 * power, 0.1, 0.22);
+    s('swing2', 0.18, { rate: 0.84 * rate, p: 2 });
+    return s('thunder', 0.74 + 0.22 * power, { rate, p: 5 });
+  },
   whirl: (k) => s('whirl' + ((k % 2) | 0), 0.42, { rate: jit(0.05) * (1 + Math.min(k, 8) * 0.015), p: 2 }),
   hit: (v) => {
     const w = Math.min(1.5, v);
@@ -207,6 +230,31 @@ const FX = {
   },
   say: () => s(any('voice_boss', 2), 0.42, { rate: (VOICE[isBoss() && who()] || semi(key())) * jit(0.03), far: true, p: 5 }),
   /* the bosses */
+  // The cue clock already accounts for Tailwind and phase speed. The peak
+  // in the baked attack tell is exactly one second into the source.
+  court: (seconds) => s(TELL[who()] || 'warn_boss', 0.74, { rate: 1 / Math.max(0.08, seconds), p: 4 }),
+  ribs: (v) => {
+    for (let i = 0; i < 4; i++) s('tick', v * 0.44, { t: i * 0.092, rate: 0.66 + i * 0.08, p: 2 });
+    s('chain', v * 0.36, { rate: 1.46, p: 3 });
+  },
+  wedge: (v) => {
+    s('stomp', v * 0.82, { rate: 0.73, p: 4 });
+    s('clap', v * 0.51, { rate: 0.64, p: 3 });
+    s('crack', v * 0.86, { rate: 1.36, t: 0.07, p: 3 });
+  },
+  rustle: (v) => {
+    s('dodge', v * 0.36, { rate: 0.71, p: 2 });
+    s('swing1', v * 0.24, { rate: 1.29, t: 0.09, p: 2 });
+    s(any('bird', 3), v * 0.35, { rate: jit(0.12), far: true, p: 2 });
+  },
+  spill: (v) => {
+    s('cascade0', v * 0.51, { rate: 1.19, far: true, p: 3 });
+    s('wax', v * 0.43, { rate: 0.73, p: 2 });
+  },
+  snap: (v) => {
+    s('chain', v * 0.71, { rate: 1.2, p: 3 });
+    s('crack', v * 0.53, { t: 0.03, rate: 0.83, p: 3 });
+  },
   hoof: (v) => {
     s('hoof', 1.1 * v, { rate: 0.86 * jit(), far: true, p: 3 });
     s('land', 0.25 * v, { rate: 1.3 * jit(), p: 2 });
@@ -303,6 +351,12 @@ const FX = {
   coin: () => s('coin', 0.3, { rate: semi([0, 2, 4, 7, 9][(r() * 5) | 0] + key()) }),
   loot: (rank) => {
     rank = Math.max(0, Math.min(3, rank | 0));
+    // Keep the drop audible without playing a second tune over the organ.
+    if (ac.currentTime < state().victoryUntil) {
+      chime([-12, -5, 0, 7][rank], 0.09 + 0.025 * rank, 0, { p: 2 + rank });
+      if (rank === 3) s('land', 0.55, { rate: 0.9, far: true, p: 6 });
+      return;
+    }
     const V = [0.16, 0.19, 0.24, 0.3][rank];
     [[-12], [-12, -5], [-12, -8, -5, 0], [-12, -10, -8, -5, -3, 0, 2, 4, 7, 12]][rank].forEach((n, i) =>
       chime(n, V, i * (rank > 2 ? 0.055 : 0.08), { p: 2 + rank }),
@@ -431,11 +485,18 @@ export function sfx(n, a = 1, p = 0) {
   last[n] = t;
   return f(a);
 }
-// a footfall. kind: 'grass', 'stone' or 'wood'; v: how hard, 0..1
-export function step(kind = 'grass', v = 1, p = 0) {
-  if (!ac || !on || ac.state !== 'running') return;
-  pan = p;
-  s(any('step_' + kind, 2), { grass: 0.15, stone: 0.17, wood: 0.17 }[kind] * v * jit(0.2), { rate: jit(0.1), p: 0 });
+// Do not repeat the last take on a surface, even when crossing back onto it.
+let bootsReady = false;
+const lastStep = {};
+export function step(kind = 'grass', v = 1, pan = 0) {
+  if (!ac || !on || !SET.fx || ac.state !== 'running') return;
+  const n = bootsReady ? TAKES : 2;
+  const last = lastStep[kind];
+  const i = last === undefined ? Math.floor(r() * n) : (last + 1 + Math.floor(r() * (n - 1))) % n;
+  lastStep[kind] = i;
+  const fallback = kind === 'marble' ? 'stone' : kind === 'water' ? 'grass' : kind;
+  const name = (bootsReady ? 'boot_' + kind : 'step_' + fallback) + i;
+  play(name, { v: BOOTS[kind] * v * jit(0.085), rate: jit(0.045), pan, p: 0 });
 }
 
 /* ---------- for measuring offline ---------- */

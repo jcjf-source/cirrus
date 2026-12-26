@@ -1,6 +1,8 @@
 // The Halcyon Terraces: ivory marble mended with gold, balustrades, sunken gardens, iron and fire over a storm.
 // Worlds whose palette carries a style are raised by this builder; where feet may go is the same as anywhere else.
 import { flight } from './lift.js';
+import { propHere, scatter } from './realmprops.js';
+import { sceneryRealm } from './arena_plans.js';
 import { T, pbr, relief, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
 import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, statue, elder, shrub, canopy, candles, fallen } from './props.js';
 import { cherryTree, elderBloom, bloomMat, hedgeLeaves, cypressLeaves, bedLeaves } from './cherry.js';
@@ -439,6 +441,26 @@ export const once = (k, f) => (kept[worn + k] ||= (() => {
 })());
 const baluster = () => once('bal', ZONES[worn]?.baluster || ((K) => K.add(lathe(BAL, 7), [0x64625f, 0xd8d3ca])));
 const flat = (dx, dz) => Math.atan2(-dz, dx);
+// Each island and bridge owns its own three batches. Keep the original
+// openings, gaps in the ruined ring and flame-bearing piers.
+function stonework(w) {
+  const S = new Kit();
+  if (sceneryRealm(w.lay.venue) === 'shelf' && propHere('railBay')) {
+    S.rails = { railBay: [], railPier: [], railFinial: [] };
+  }
+  return S;
+}
+function placeRails(w, S, p, yaw = 0) {
+  if (!S.rails) return;
+  for (const [name, spans] of Object.entries(S.rails)) {
+    if (!spans.length) continue;
+    const group = scatter(name, spans);
+    group.position.set(p.x, 0, p.z);
+    group.rotation.y = yaw;
+    w.g.add(group);
+  }
+}
+
 // a run of balusters under a rail, from one point to another
 export function balustrade(S, x0, z0, x1, z1, y = 0) {
   const dx = x1 - x0,
@@ -449,6 +471,16 @@ export function balustrade(S, x0, z0, x1, z1, y = 0) {
     mz = (z0 + z1) / 2,
     n = Math.max(1, Math.round((L - 0.5) / 0.4)),
     o = (Y) => ({ p: [mx, y + Y, mz], r: [0, ry, 0], tex: ['vein', L / 7] });
+  if (S.rails) {
+    // Only stretch the 1.8 m bay along its length, never the posts or height.
+    const bays = Math.max(1, Math.round(L / 1.8));
+    const at = i => ({ x: x0 + dx * i / bays, z: z0 + dz * i / bays, y, yaw: ry });
+    for (let i = 0; i < bays; i++) {
+      if (i) S.rails.railPier.push(at(i));
+      S.rails.railBay.push({ ...at(i + 0.5), scaleX: L / (1.8 * bays) });
+    }
+    return;
+  }
   S.add(box(L, 0.18, 0.4), H.marble, o(0.09))
     .add(box(L, 0.07, 0.28), H.marble, o(0.78))
     .add(box(L, 0.1, 0.42), H.pale, o(0.86));
@@ -483,6 +515,10 @@ const piers = {
       .add(cyl(0.09, 0.16, 0.14, 8), IRON, { p: [0, 1.17, 0] }),
 };
 export function pier(S, x, z, y, ry, top = 'ball') {
+  if (S.rails && (top === 'bare' || top === 'ball')) {
+    S.rails[top === 'bare' ? 'railPier' : 'railFinial'].push({ x, y, z, yaw: ry });
+    return;
+  }
   S.put(
     once('pier' + top, (K) => {
       K.add(box(0.66, 0.2, 0.66), H.stone, { p: [0, 0.1, 0] })
@@ -1342,7 +1378,7 @@ export const Halcyon = (Base) =>
       yield;
 
       const F = new Floor(roads[0] ? Math.atan2(roads[0][0], roads[0][1]) : 0, idx * 0.37),
-        S = new Kit(),
+        S = stonework(this),
         G = new Kit();
       p.lawns = [];
       this.beds ||= [];
@@ -1356,6 +1392,7 @@ export const Halcyon = (Base) =>
       // what stands inside, with the same helpers the other islands use
       this.furnish = { S, G, F };
       this.dress(p, idx, edge, roads);
+      placeRails(this, S, p);
       this.furnish = null;
 
       const m = new T.Mesh(L.build(), this.ground);
@@ -1391,6 +1428,7 @@ export const Halcyon = (Base) =>
     avenues(p, F, S, roads, R0) {
       const r = 3.7,
         w = 1.95;
+      p.avenues = { roads, radius: r, width: w };
       F.fan(
         Array.from({ length: 28 }, (_, i) => [Math.sin((i / 28) * TAU) * r, Math.cos((i / 28) * TAU) * r]),
         0.03,
@@ -1843,7 +1881,7 @@ export const Halcyon = (Base) =>
         r = p.r * 0.7,
         base = new T.Color(0xaca79e),
         t = new T.Color();
-      crazy(
+      p.flags = crazy(
         L,
         R,
         p.r,
@@ -2011,7 +2049,7 @@ export const Halcyon = (Base) =>
         L = s1 - s0,
         mid = (s0 + s1) / 2,
         w = b.w + 0.28,
-        S = new Kit(),
+        S = stonework(this),
         G = new Kit(),
         F = new Floor(0, b.b * 0.21),
         zone = this.zone;
@@ -2065,6 +2103,7 @@ export const Halcyon = (Base) =>
               this.lamps.push([A.x + X * Math.cos(a) + Z * Math.sin(a), 0.7, A.z - X * Math.sin(a) + Z * Math.cos(a), 0.38, 0]);
             }
       });
+      placeRails(this, S, A, a);
       const f = F.mesh(flagMat(!this.rich, this.zone)),
         m = new T.Mesh(S.build(), propMat()),
         out = [f, m];

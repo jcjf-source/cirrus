@@ -13,6 +13,23 @@ function keep(n, b) {
   b.ch.forEach((d, i) => a.copyToChannel(d, i));
   store[n] = { a, f: b.f, loop: b.loop };
 }
+// Keep a single recording intact (including stereo), or split a mono bank
+// into equal slots at the sample rate chosen by the listener's device.
+export async function loadBank(url, names, seconds) {
+  const response = await fetch(url);
+  if (!response.ok) return false;
+  const buffer = await ac.decodeAudioData(await response.arrayBuffer());
+  if (typeof names === 'string') {
+    store[names] = { a: buffer };
+    return true;
+  }
+  if (buffer.numberOfChannels !== 1 || !(seconds > 0) || Math.abs(buffer.duration - names.length * seconds) > 0.001) return false;
+  const sr = buffer.sampleRate, data = buffer.getChannelData(0), span = sr * seconds;
+  names.forEach((name, i) => keep(name, {
+    sr, ch: [data.subarray(Math.round(i * span), Math.round((i + 1) * span))],
+  }));
+  return true;
+}
 const bakeHere = (slowly) => {
   const todo = NAMES.filter((n) => !store[n]),
     next = () => {
@@ -27,7 +44,7 @@ const bakeHere = (slowly) => {
 // the echo is made in the worker as well. Until it is there the sky does not answer
 let air = null,
   onAir = null;
-const worker = () => new Worker(new URL('./bake.js', import.meta.url), { type: 'module' });
+const worker = () => new Worker(import.meta.resolve?.('./bake.js') ?? new URL('./bake.js', import.meta.url), { type: 'module' });
 function echo(cv, sr) {
   const hang = (ch) => {
     const ir = ac.createBuffer(2, ch[0].length, sr);
@@ -68,7 +85,8 @@ export function prepare() {
     const w = worker();
     w.onerror = fall;
     w.onmessage = ({ data }) => {
-      if (data.b) keep(data.n, data.b);
+      // A recording might have arrived before its baked fallback.
+      if (data.b && !store[data.n]) keep(data.n, data.b);
       if (data.sky) {
         air = { sr: data.sr, ch: data.sky };
         onAir?.();
@@ -328,6 +346,7 @@ const BASES = {
     silk: [50, 62, 74],
     str: [43, 55, 67],
     choir: [50, 62, 74],
+    pipe: [40, 64],
     flute: [74, 85],
     fiddle: [62, 74],
     bell: [86],
@@ -374,8 +393,21 @@ export function note(inst, m, t, dur, v, o = {}) {
   }
   if (room(t, v, o.g)) start(b, { t, v, rate: r, dur, ...o, curve }, band);
 }
-export const drum = (name, t, v, o = {}) => {
+export function sample(name, t, v, o = {}) {
   const b = store[name];
   if (!b || !(v > 0.01) || !room(t, v * 1.6, o.g)) return;
-  return start(b, { t, v, rate: 0.97 + Math.random() * 0.06, ...o }, band);
-};
+  return start(b, { t, v, ...o }, band);
+}
+export const drum = (name, t, v, o) => sample(name, t, v, { rate: 0.97 + Math.random() * 0.06, ...o });
+
+// A clear can coincide with a rank up. Release the old phrase, including
+// its scheduled notes, without interrupting combat or ambient sounds.
+export function hushStings() {
+  const t = ac.currentTime;
+  for (const x of band) {
+    if (x.g !== G.sting || x.end <= t) continue;
+    hush(x.e.gain, t, 0.025);
+    x.s.stop(t + 0.15);
+    x.end = t;
+  }
+}

@@ -32,6 +32,8 @@ export const Tide = (Base) =>
     }
     build() {
       this.horde.clear();
+      this.mob.length = 0;
+      this.stood = this.here = 0;
       this.husks.length = this.pops.length = 0;
       this.tide = null;
       this.way = null;
@@ -45,7 +47,7 @@ export const Tide = (Base) =>
     // one member, with every field an ordinary foe has, so that all of your powers understand it
     imp(kind, x, z, plat, pack) {
       const d = D.HORDE[kind],
-        t = this.s.tier,
+        t = this.threat,
         hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1),
         root = { visible: false, position: { x, y: 0, z }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } },
         size = rand(0.86, 1.14);
@@ -267,7 +269,7 @@ export const Tide = (Base) =>
       this.cancel(e);
       s.kills++;
       this.fallen = (this.fallen || 0) + 1; // this frame
-      this.xp(e.d.xp * e.xpk * 0.26 * D.scaleXp(s.tier));
+      this.xp(e.d.xp * e.xpk * 0.26 * D.scaleXp(this.threat));
       p.sip += 0.09 * (1 + (this.st.sipx || 0)); // slay() pours the flask out at 12; here we only save up
       if (p.sip >= 12) {
         p.sip -= 12;
@@ -574,7 +576,7 @@ export const Tide = (Base) =>
             }
       }
       /* each one */
-      const most = min(6, 3 + (this.s.tier >> 1)),
+      const most = min(6, 3 + (this.threat >> 1)),
         third = (this.beat = (this.beat + 1) % 3),
         steer = 1 - exp(-7 * dt),
         slowK = exp(-5 * dt),
@@ -682,7 +684,7 @@ export const Tide = (Base) =>
       }
       /* taking turns: only a few may be about to strike */
       if (ripe && blows < most && !p.dead && this.mode === 'play' && T0 > (this.nextBlow || 0) && !this.cine?.lock) {
-        this.nextBlow = T0 + max(0.16, 0.34 - this.s.tier * 0.02) * rand(0.8, 1.2);
+        this.nextBlow = T0 + max(0.16, 0.34 - this.threat * 0.02) * rand(0.8, 1.2);
         this.windup(ripe);
       }
     }
@@ -945,7 +947,7 @@ export const Tide = (Base) =>
         P = this.world.lay.P[i],
         p = this.p,
         first = s.first,
-        n = Math.round((first ? 260 : min(960, 500 + s.tier * 44)) * (this.omen('horde') ? 1.3 : 1) * ([0.62, 1, 1.15][this.quality] ?? 1));
+        n = Math.round((first ? 260 : min(960, 500 + this.threat * 44)) * (this.omen('horde') ? 1.3 : 1));
       // the side they come from first: the far one, where you can see it
       const a = PI + clamp(angDiff(PI, atan2(P.x - p.x, P.z - p.z)), -0.9, 0.9);
       this.tide = {
@@ -959,7 +961,7 @@ export const Tide = (Base) =>
         store: n,
         next: 0.45,
         foes: 0,
-        big: first ? 2 : 2 + min(4, 1 + (s.tier >> 1)),
+        big: first ? 2 : 2 + min(4, 1 + (this.threat >> 1)),
         done: 0,
       };
       this.ui.banner(
@@ -1044,7 +1046,7 @@ export const Tide = (Base) =>
         V.fronts.push({
           k: plan[0],
           half: plan[1],
-          rate: plan[2] * (first ? 1.2 : 1.5 + min(0.5, this.s.tier * 0.05)),
+          rate: plan[2] * (first ? 1.2 : 1.5 + min(0.5, this.threat * 0.05)),
           a: V.a + plan[3] + rand(-0.2, 0.2),
           n,
           due: 0,
@@ -1133,7 +1135,7 @@ export const Tide = (Base) =>
           this.fx.burst(at.x, 0.6, at.z, 10, [0xffd24a, 0xffffff], 7, { vy: 6 });
         });
       for (let k = 0; k < 4; k++) this.after(0.45 + k * 0.17, () => this.coins(at.x, at.z, 3));
-      this.xp(26 * D.scaleXp(this.s.tier));
+      this.xp(26 * D.scaleXp(this.threat));
       p.flasks = min(3, p.flasks + 1);
       p.um = 100;
       const plat = this.world.lay.P.indexOf(P);

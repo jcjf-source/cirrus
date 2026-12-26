@@ -215,6 +215,13 @@ const strings = (m) =>
     cents: 26,
     shape: (n, f) => (1 / n) * (0.5 + bump(f, 320, 160) + 0.9 * bump(f, 850, 450) + 0.7 * bump(f, 2300, 900)) * Math.exp(-f / 7500),
   });
+// Sustained flue pipes for a clear when the organ recording is unavailable.
+const pipe = (m) =>
+  choirOf(m, {
+    ch: 1, cents: 1.4,
+    shape: (n) => [0, 1, 0.48, 0.25, 0.22, 0.08, 0.055, 0.03, 0.015][n] || 0,
+    hush: (f) => 0.0006 * bump(f, 1800, 1200),
+  });
 const choir = (m) =>
   choirOf(m, {
     cents: 34,
@@ -409,9 +416,18 @@ const R = {
     air(d, { f: 3200, to: 2000, len: 0.012, v: 0.4 });
     drop(d, { f: 420, to: 300, len: 0.05, v: 0.4 });
   }),
-  swing0: one(0.42, (d) => swish(d, 0.36, 330, 1500, 0.42)),
-  swing1: one(0.42, (d) => swish(d, 0.34, 420, 1900, 0.45)),
-  swing2: one(0.52, (d) => swish(d, 0.48, 260, 1300, 0.55)),
+  swing0: one(0.38, (d) => swish(d, 0.35, 1)),
+  swing1: one(0.36, (d) => swish(d, 0.33, 1.1)),
+  swing2: one(0.49, (d) => swish(d, 0.47, 0.82)),
+  thunder: one(1.85, (d) => {
+    // The two distant returns lose their treble before the roll fades.
+    for (const [t, v, f] of [[0, 1, 2250], [0.201, 0.34, 1300], [0.392, 0.19, 850]]) {
+      air(d, { t, f, to: 320, len: 0.14, v: v * 0.75, q: 0.6 });
+      air(d, { t, f: 330, to: 85, len: 0.52, v: 3.2 * v, q: 0.55 });
+      drop(d, { t, f: 137, to: 49, len: 0.42, v: v * 0.8, drive: 2 });
+    }
+    air(d, { f: 99, to: 48, len: 1.85, v: 7, q: 1, fall: 4.8 });
+  }),
   hit0: one(0.3, hit, { drive: 2.2, thin: 0.45 }),
   hit1: one(0.3, hit, { drive: 2.2, thin: 0.45 }),
   hit2: one(0.3, hit, { drive: 2.2, thin: 0.45 }),
@@ -760,8 +776,8 @@ const R = {
     air(d, { f: 1200, to: 500, len: 0.07, v: 0.7 });
     air(d, { t: 0.02, f: 320, to: 1900, len: 0.55, v: 1, q: 1.2, peak: 0.35 });
   }),
-  whirl0: one(0.4, (d) => swish(d, 0.36, 500, 1250, 0.5)),
-  whirl1: one(0.4, (d) => swish(d, 0.36, 620, 1500, 0.5)),
+  whirl0: one(0.26, (d) => swish(d, 0.24, 1.08)),
+  whirl1: one(0.26, (d) => swish(d, 0.25, 0.94)),
   night: wide(1.3, (d) => {
     for (const f of [73, 110, 155, 233])
       throat(d, {
@@ -952,6 +968,8 @@ const R = {
       [0.38, 0.42, 2500, 1900],
     ]),
   ),
+  pipe40: () => pipe(40),
+  pipe64: () => pipe(64),
   // the bosses' instruments
   horn57: () => horn(57),
   kids70: () => kids(70),
@@ -1172,17 +1190,12 @@ function blades(d, f, k) {
   drop(d, { f: 480, to: 200, len: 0.1, v: 0.7 });
   for (let i = 0; i < 5; i++) chip(d, 0.02 + rnd() * 0.14, 0.12, 3000, 5200);
 }
-function swish(d, len, f, to, peak) {
-  air(d, { f, to, len, v: 1, q: 1.5, peak });
-  air(d, { t: 0.02, f: f * 4, to: to * 2.6, len: len * 0.8, v: 0.3, q: 0.8, peak });
-  throat(d, {
-    len,
-    pitch: (x) => 88 + 60 * Math.sin(x * 3.1),
-    forms: [[f * 0.9, 1, 3, to * 0.5]],
-    breath: 0,
-    v: 0.5,
-    env: (x) => (x < peak ? (x / peak) ** 2 : ((1 - x) / (1 - peak)) ** 2),
-  });
+// Air displaced by the blade. The edge passes first, then the low wake.
+function swish(d, len, k) {
+  air(d, { f: 275 * k, to: 72 * k, len, v: 2.6, q: 0.85, peak: 0.32, type: 'low' });
+  air(d, { f: 480 * k, to: 115 * k, len, v: 0.95, q: 0.93, peak: 0.27 });
+  air(d, { t: len * 0.04, f: 1650 * k, to: 310 * k, len: len * 0.7, v: 0.24, q: 0.9, peak: 0.26 });
+  air(d, { t: len * 0.09, f: 4100, to: 1350, len: len * 0.45, v: 0.046, q: 0.7, peak: 0.34 });
 }
 function foot(d, kind) {
   const f = rr(0.9, 1.1);

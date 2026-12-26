@@ -225,6 +225,7 @@ export const Scenery = (Base) =>
       const kind = p.boss ? 'boss' : p.kind === 'dock' ? 'dock' : 'ruins',
         rad = p.r * { boss: 0.97, dock: 0.66, ruins: 0.74 }[kind],
         m = new T.Mesh(new T.CircleGeometry(rad, 64).rotateX(-Math.PI / 2), floorMat(kind));
+      p.floorRadius = rad;
       m.position.set(p.x, 0.025, p.z);
       if (kind === 'ruins') m.rotation.y = R(TAU); // so that no two look alike
       m.receiveShadow = true;
@@ -737,6 +738,7 @@ export const Scenery = (Base) =>
         n = Math.round(L / 0.62),
         w = b.w + 0.25,
         holy = B.boss;
+      if (!holy) b.planks = { dx: (B.x - A.x) / D, dz: (B.z - A.z) / D, start: s0, end: s1, width: w };
       for (let i = 0; i < n; i++) {
         const z = s0 + ((i + 0.5) * L) / n;
         if (holy) S.add(box(w * 2, 0.18, 0.59), i % 2 ? C.marble : C.pale, { p: [0, -0.07, z], tex: ['worn', 0.7] });
