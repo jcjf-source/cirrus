@@ -5,6 +5,7 @@ import { secretHint } from './sites.js';
 import { BOSSES } from './bosses.js';
 import { COURTS } from './roster.js';
 import { PATRONS, patronFor } from './campaign.js';
+import { regionalPreview } from './hunts.js';
 import { drillVoyage, PACKS, packName } from './practice.js';
 import { compatible, FRAGMENTS, omenName } from './fragments.js';
 import { TROPHIES, TROPHY_MODS } from './trophies.js';
@@ -96,7 +97,7 @@ function detail(g, node, tier, relight) {
   const threat = threatLevel(node, v.tier), il = itemLevel(threat, g.s.lvl);
   const omens = v.omens.map((id) => OMENS.find((o) => o.id === id));
   const luck = Math.round((omens.reduce((n, o) => n * o.loot, 1) - 1) * 100);
-  return heading + `<div class="course-loot"><small>Threat ${threat + 1} · Gear Lv ${il} · +${luck}% omen bonus</small><p>${rewards(node, g, relight)}</p>${trophyPreview(node, relight, il)}</div>
+  return heading + `<div class="course-loot"><small>Threat ${threat + 1} · Gear Lv ${il} · +${luck}% omen bonus</small><p>${rewards(node, g, relight)}</p>${regionalPreview(g.s, node, relight, il)}${trophyPreview(node, relight, il)}</div>
     <div class="course-omens">${omens.map((o) => `<div class="omen">${omenArt(o.id)}<span><b>${o.name}</b> ${o.text}</span></div>`).join('')}</div>
     ${descent ? '' : `<div class="sun-choice">
       <button class="quiet" data-sun="carry" aria-pressed="${!relight}">Carry sun</button>
@@ -111,14 +112,14 @@ function detail(g, node, tier, relight) {
     </div>`;
 }
 
-export function firmament(ui, target) {
+export function firmament(ui, target, startRelit = true) {
   const g = ui.g, c = g.conquest, s = g.s;
   const realms = realmsFor(c), repeat = g.dev && !s.first;
   const total = Object.keys(BOSSES).filter(id => availableBoss(c, id)).length;
   target = inCampaign(c, target) ? NODES[target.id] : null;
   let chosen = target || (repeat ? g.node : nextNode(c, s.realm)),
     region = chosen === DESCENT ? 'descent' : chosen.key === 'beyond' ? 'beyond' : chosen.realm,
-    tier = s.difficulty, depth = s.depth, relight = !!target,
+    tier = s.difficulty, depth = s.depth, relight = !!target && startRelit,
     pack = g.practice?.drill || 'usher';
   const root = $('#routes');
   $('#stay').textContent = g.parked ? 'Crew' : g.docked ? 'Replay' : 'Back';
@@ -247,7 +248,7 @@ export function firmament(ui, target) {
   draw();
   $('#voyage').scrollTop = 0;
   if (target) {
-    root.querySelector('[data-sun="relight"]')?.focus({ preventScroll: true });
+    root.querySelector('[data-sun][aria-pressed="true"]')?.focus({ preventScroll: true });
     if (matchMedia('(max-width: 930px)').matches) root.querySelector('.course-panel').scrollIntoView();
   }
 }

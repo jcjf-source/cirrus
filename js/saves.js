@@ -6,6 +6,7 @@ import { chart, NODES, finalRealm, openRealm, playableVoyage, voyage } from './a
 import { FRAGMENTS, compatible } from './fragments.js';
 import { COURTS } from './roster.js';
 import { validTrophy } from './trophies.js';
+import { SIGNATURES, SIGNATURE_LIMIT, validSignature } from './spoils.js';
 
 export const SAVE = 'cirrus.save.v2', LEGACY = 'cirrus.save.v1';
 export const fresh = () => ({
@@ -80,6 +81,9 @@ function validItem(it) {
   if (it.dmg && (!Array.isArray(it.dmg) || it.dmg.length !== 2 || !it.dmg.every(Number.isFinite))) return false;
   if (it.set && !D.setOf(it)) return false;
   if (it.trophy !== undefined && !validTrophy(it)) return false;
+  if (it.signature !== undefined && !validSignature(it)) return false;
+  if (it.graft !== undefined && (it.graft !== true || it.rarity !== 2 || it.trophy || it.set || it.signature)) return false;
+  if (it.locked !== undefined && typeof it.locked !== 'boolean') return false;
   if (it.myth && !D.MYTHICS.some((m) => m.id === it.myth)) return false;
   if (!Object.entries({ ...it.imp, ...it.st }).every(([k, v]) => Object.hasOwn(D.STAT, k) && Number.isFinite(v))) return false;
   if (!['arm', 'temper', 'recut'].every((k) => it[k] == null || Number.isFinite(it[k]))) return false;
@@ -113,6 +117,8 @@ export function decode(raw) {
     if (s.job !== 'gladiator' || !['talents', 'tips', 'mods', 'codex', 'dry'].every((k) => obj(s[k]))) invalid();
     if (!['lvl', 'tier', 'best', 'depth', 'seed', 'sift', 'pts', 'kills', 'clears'].every((k) => natural(s[k])) ||
         !s.lvl || !Number.isFinite(s.xp) || !Number.isFinite(s.shards) || !natural(s.dry.r) || !natural(s.dry.m)) invalid();
+    if (s.misses !== undefined && (!obj(s.misses) || !Object.entries(s.misses).every(([id, n]) =>
+      Object.hasOwn(SIGNATURES, id) && natural(n) && n < SIGNATURE_LIMIT))) invalid();
     if (s.trophyLost !== undefined && typeof s.trophyLost !== 'boolean') invalid();
     if (s.tier > 1000 || s.best > 1000 || s.depth > 1000 || s.lvl > 1000 || s.sift > 3) invalid();
     // Six approach islands plus the final bridge fit the seven flights in lift.js.

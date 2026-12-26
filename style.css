@@ -2096,6 +2096,122 @@ body:has(#dead:not([hidden])) #hud {
   .trophy-picker select { font-size: 14px; }
   .trophy-sources article { padding: 16px; gap: 10px; }
 }
+/* Gear tools and the loot guide share the gold and pearl of the equipment frames. */
+.bag-actions, .bag-filter, .hunt-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.bag-actions button, .hunt-tabs button {
+  flex: 1;
+  min-width: 0;
+  min-height: 37px;
+  font-size: 15px;
+  padding: 4px 6px;
+}
+.bag-filter select, .graft select {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  min-height: 38px;
+  background: #17151a;
+  border: 1px solid #b4985e80;
+  color: var(--ink);
+  padding: 5px;
+  font: 15px var(--serif);
+}
+.bag-filter select:focus-visible, .graft select:focus-visible, .graft summary:focus-visible {
+  outline: 2px solid var(--rose);
+}
+.filtered {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.filtered button { min-height: 32px; font-size: 14px; padding: 3px 9px; }
+#lock-item { min-height: 32px; margin: 2px 3px 0 0; padding: 3px 9px; font-size: 14px; }
+#lock-item[aria-pressed="true"] { color: #fff0bc; border-color: #edcb81; }
+.padlock {
+  position: absolute;
+  top: 8px;
+  left: 4px;
+  width: 11px;
+  height: 9px;
+  z-index: 1;
+  background: linear-gradient(120deg, #fff3c5, #e4a74d);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #241816;
+}
+.padlock::before {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+  width: 9px;
+  height: 7px;
+  left: 1px;
+  top: -5px;
+  border: 2px solid #ffe7ac;
+  border-bottom: none;
+  border-radius: 5px 5px 0 0;
+}
+.cell.signature::before {
+  content: '';
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 17px;
+  height: 17px;
+  background: radial-gradient(circle, #492231 12%, #ffe89c 18%, #eba746 64%);
+  clip-path: polygon(50% 0, 61% 34%, 86% 14%, 66% 39%, 100% 50%, 66% 61%, 86% 86%, 61% 66%, 50% 100%, 39% 66%, 14% 86%, 34% 61%, 0 50%, 34% 39%, 14% 14%, 39% 34%);
+}
+.boss-gift, .hunt-item { display: flex; align-items: center; gap: 10px; }
+.boss-gift {
+  padding: 10px 6px;
+  margin-top: 10px;
+  background: linear-gradient(100deg, #c888391c, transparent);
+  border-block: 1px solid #ba83474a;
+  font: 14px/1.38 var(--sans);
+}
+.boss-gift img, .hunt-item img { flex: none; width: 42px; height: 42px; }
+.boss-gift b, .hunt-item b { color: #ffdc98; font: 700 16px/1.25 var(--serif); }
+.boss-gift p { margin: 3px 0; }
+.swap-effect { margin-block: 7px; font: 14px/1.3 var(--sans); }
+.hunt-tabs { max-width: 680px; margin-bottom: 18px; }
+.hunt-tabs button[aria-pressed=true] { border-image-width: 13px 15px; }
+.works > .boss-gift { margin: 0 0 8px; }
+.hunt-picker { grid-template-columns: repeat(auto-fit, minmax(min(134px, 100%), 235px)); }
+.hunts article { gap: 11px; }
+.hunts article > p { font: 14px/1.42 var(--sans); }
+.hunt-item small { display: block; color: var(--soft); font-size: 13px; }
+.hunts .source-chance { color: #a2ddd4; }
+.hunt-pieces { display: flex; margin-block: 12px; flex-wrap: wrap; gap: 5px 16px; }
+.hunt-pieces span { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.hunt-pieces img { width: 36px; height: 36px; }
+.hunt-pieces .owned { color: #9de8c8; }
+.works .graft { display: block; }
+.graft summary { cursor: pointer; color: #ffdf9d; font: 700 19px/1.4 var(--serif); padding-block: 6px; }
+.graft small { font: 13px var(--sans); color: var(--soft); margin-inline-start: 6px; }
+.graft label { display: block; color: var(--soft); font-size: 14px; margin-block: 8px; }
+.graft select { margin-top: 4px; }
+#commit-graft { margin-top: 9px; }
+#commit-graft.confirm { color: #ffb69c; border-color: #de765e; }
+.graft-result { color: var(--ink); }
+@media (max-width: 550px) {
+  .hunt-tabs button { padding: 4px 3px; font-size: 14px; min-height: 42px; }
+  .hunt-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hunt-picker label:only-child { grid-column: 1 / -1; }
+}
+@media (min-width: 560px) and (max-width: 950px) {
+  .bag-actions, .bag-filter { flex-wrap: wrap; }
+  .bag-filter select { flex-basis: 114px; font-size: 14px; }
+  .bag-actions button { flex-basis: 76px; }
+  .v-gear .cap button { padding-inline: 6px; }
+  .boss-gift img { display: none; }
+}
 .v-armoury { display: grid; container-type: size; }
 .fitting {
   align-self: center;

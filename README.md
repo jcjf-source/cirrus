@@ -31,6 +31,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Voyage length** — The Shelf has three approach islands for a mission, four for a first duel and five for its ruler. The Orchards add one to each. Hunts, secrets and boss rematches go straight to the arena. Voyages already in a save keep their original length.
 - **Hidden packs** wait on the first approach island of both realms. Break all three blue urns or golden boughs to summon the guardians. Urns stun nearby enemies. The pears from cut boughs can restore Umbra. Direct rematches skip the approach.
 - **Threat** rises as you cross realms. Gates, rulers, hunts and secrets add a level. Your tier raises it further. The chart previews the resulting gear level.
+- **Gear → Find loot** shows the [ten signature rares and regional pools](LOOT.md#carry-rewards). Carry the sun to hunt a boss power. Four misses against the same boss guarantee it on the next Carry victory. Filter your bag, lock favourites, or graft one line between rares at the forge.
 - **Deathless trophies** are available from all ten campaign bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
 - **Farming sets** — The crew’s first win in each branch duel guarantees a featured set piece with either sun choice. Ordinary duel rematches have a 40% chance. All other Relit clears, including rematches, have a 60% chance. Missing pieces come first. The Firmament counts equipped items, the bag and the ship’s hold.
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and offers the featured set bonus. If the bag is full, the ship’s hold stores the bonus and any trophy.
@@ -124,7 +125,8 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/encounter.js` | Who waits on each island, the waves that follow, the altar and the procession |
 | `js/swarm.js` | Draws every wisp from one instanced model |
 | `js/tide.js`, `js/horde.js` | The horde: hundreds of hounds, pilgrims and fledglings, how they move and fall, and the Tide; how they are drawn |
-| `js/loot.js` | Drops, equipping, the forge |
+| `js/loot.js`, `js/inventory.js`, `js/gear_actions.js` | Drops, equipping, lock and salvage rules, filters and forge transfers |
+| `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js` | Regional pools, signature rewards, combat triggers and the loot guide |
 | `js/trophies.js`, `js/trophy_list.js` | Deathless rewards, trade-offs and the boss finder |
 | `js/wardrobe.js`, `js/regalia.js`, `js/gear.js` | The Armoury, practice outfits, set colours and armour shapes |
 | `js/world.js` | Island generation, where you can walk, lawns, drifting petals |
@@ -215,6 +217,7 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 
 | Check | Browser console |
 |---|---|
+| Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
 | Deathless rewards for all courts, including overflow into the hold | `await (await import('./tools/playtest.mjs')).playtest({ relight: true })` |
 | All 14 early missions plus three later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
 | Eight local enemies, the eight early branch, hunt and secret bosses, touch aiming, interruptions and cleanup | `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` |

@@ -4,6 +4,7 @@ import { T, TAU, rand, pick, ico, pbr } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 import { VIOLET, LILAC } from './fxskills.js';
+import { signatureDamage, signatureHit, signatureKill, signatureFire, signatureLand, signatureBuffs } from './signature_powers.js';
 
 let crescent = null;
 
@@ -87,7 +88,7 @@ export const Powers = (Base) =>
       if (w.debt && skill && w.debt.id === o.src && (o.src === 'whirl' ? w.debt.act === p.act : w.debt.t > this.time)) m *= 1.8;
       if (e.bleed > 0 && this.worn('butcher', 2)) m *= 1.25;
       if (o.src === 'whirl' && this.s.mods.whirl === 'grind' && p.act?.id === 'whirl') m *= 1 + Math.min(0.75, p.act.t * 0.25);
-      return m;
+      return m * signatureDamage(this, e, o);
     }
     onHit(e, d, crit, o) {
       if (e.leash > 0) this.bind(e, d);
@@ -104,6 +105,7 @@ export const Powers = (Base) =>
       if (o.proc) return;
       if (s.bleedc && Math.random() < s.bleedc) this.bleed(e);
       if (!o.sw) return;
+      signatureHit(this, e, d, o);
       if (s.myth.plague) this.bleed(e);
       if (s.echo && Math.random() < s.echo) this.after(0.13, () => this.hit(e, o.sw, { proc: 1, sw: o.sw, knock: 1 }));
       if (s.myth.applause) this.after(0.5, () => this.harm(e, d * 0.4));
@@ -145,6 +147,7 @@ export const Powers = (Base) =>
         p = this.p,
         m = this.s.mods,
         src = w.src;
+      signatureKill(this);
       if (s.myth.hunger) w.hunger = Math.min(25, w.hunger + (e.horde ? 0.25 : 1));
       if (s.darling && p.roar > 0) p.roar = Math.min(12, p.roar + 1);
       if (s.rush) {
@@ -194,6 +197,7 @@ export const Powers = (Base) =>
       const s = this.st,
         w = this.pw;
       if (s.immovable) d *= 0.75;
+      if (s.signature.parasol && w.shade > this.time) d *= 0.75;
       if (w.still >= 1 && s.myth.still) d *= 0.65;
       if (w.ward > 0) {
         const a = Math.min(w.ward, d);
@@ -247,6 +251,7 @@ export const Powers = (Base) =>
     /* ---------- moving and casting ---------- */
     onDodge() {
       this.pw.dodged = this.time;
+      if (this.st.signature.parasol) this.pw.shade = this.time + 1.5;
       this.pw.cut = this.st.myth.blink ? new Set() : null;
     }
     onSkill(id) {
@@ -261,6 +266,7 @@ export const Powers = (Base) =>
     }
     onFire(a) {
       if (a.gleam) this.miracle();
+      signatureFire(this, a);
       const p = this.p,
         f = this.hero.face,
         s = this.st,
@@ -285,10 +291,12 @@ export const Powers = (Base) =>
           });
     }
     onLand() {
+      signatureLand(this);
       const p = this.p;
       if (this.worn('condemned', 4)) for (let k = 0; k < 4; k++) this.fissure(this.hero.face + (k * TAU) / 4, 0.6, p.x, p.z);
     }
     onCaught(e, md) {
+      if (this.st.signature.widow) this.pw.silk = this.time + 3;
       if (md === 'leash') e.leash = 5;
       if (this.worn('butcher', 3)) this.bleed(e);
     }
@@ -382,7 +390,7 @@ export const Powers = (Base) =>
       const mendFoes = this.omen('mend');
       for (const e of this.foes) {
         if (e.dead) continue;
-        if (s.crowd && Math.hypot(e.x - p.x, e.z - p.z) < 6 + e.r) w.near++;
+        if ((s.crowd || s.signature.doves) && Math.hypot(e.x - p.x, e.z - p.z) < 6 + e.r) w.near++;
         if (e.st !== 'idle') awake = true;
         if (e.leash > 0) {
           e.leash -= dt;
@@ -507,6 +515,7 @@ export const Powers = (Base) =>
         L = [],
         p = this.p;
       if (!w || !p) return L;
+      signatureBuffs(this, L);
       if (p.roar > 0) L.push({ id: 'roar', name: 'Crowd’s Roar', t: p.roar });
       if (this.st.myth.hunger && w.hunger) L.push({ id: 'hunger', name: 'Guest of Honour', n: `+${Math.round(w.hunger * 4)}%` });
       if (w.oath > this.time) L.push({ id: 'oath', name: 'Oath broken', t: w.oath - this.time });
