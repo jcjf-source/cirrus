@@ -26,6 +26,7 @@ import { veil } from './veil.js';
 import * as D from './data.js';
 
 import { SAVE, fresh, loadAccount, newAccount } from './saves.js';
+import { venue } from './arena_plans.js';
 import { scatterRelics } from './relics.js';
 import { closeSite } from './secret_sites.js';
 import { NODES, objectiveText } from './atlas.js';
@@ -152,11 +153,11 @@ class Core {
   /* ---------- islands ---------- */
   // what an island is made from: the same answer means the same island, ready to be used
   recipe(v = this.s) {
-    return JSON.stringify([v.seed, !!v.first, v.pal, v.length]);
+    return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v)]);
   }
   // makes the next world a little at a time while something else is on the screen. build() then only has to take it
   async raiseWorld(v = this.s) {
-    const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length), v.pal, !this.in.touch, true);
+    const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v)), v.pal, !this.in.touch, true);
     let t = performance.now();
     while (!w.work.next().done)
       if (performance.now() - t > 10) {
@@ -196,7 +197,7 @@ class Core {
     this.next = null;
     if (w?.recipe !== this.recipe()) {
       w?.dispose();
-      w = new World(this.scene, layout(s.seed, s.first, D.PALETTES[s.pal].turn, s.length), s.pal, !this.in.touch);
+      w = new World(this.scene, layout(s.seed, s.first, D.PALETTES[s.pal].turn, s.length, venue(s)), s.pal, !this.in.touch);
     }
     this.world = w;
     w.show();

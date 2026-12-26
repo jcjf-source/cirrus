@@ -1,3 +1,4 @@
+import { tableWidth, windfallRadius } from './arena_plans.js';
 import { inLane } from './shelf.js';
 
 // Mechanics shared by the floor effects, the bosses and the playtests.
@@ -8,7 +9,7 @@ const fruit = ['thorn', 'honey', 'frost'];
 // Give the player a head start on the first fruit. Rotate the whole trail
 // clear of the Gleaner, then send both contestants around the same arc.
 export function windfalls(B, start, target, phase, round) {
-  const count = phase === 2 ? 3 : 2, r = Math.min(7.6, B.r * 0.49);
+  const count = phase === 2 ? 3 : 2, r = windfallRadius(B.r);
   const yaw = atan2(target.x - B.x, target.z - B.z), sign = round % 2 ? -1 : 1;
   let route;
   for (let j = 0; j < 12; j++) {
@@ -26,7 +27,7 @@ export function windfalls(B, start, target, phase, round) {
 // the strip so neither a corner nor the lip of the arena escapes the warning.
 export function servingRow(B, p, vertical = false) {
   const axis = vertical ? 'z' : 'x', normal = vertical ? 'x' : 'z';
-  const w = 6.2, pocket = 2.25;
+  const w = tableWidth, pocket = 2.25;
   const y = clamp(p[normal] - B[normal], B.r - w / 2);
   const reach = sqrt(B.r ** 2 - Math.max(0, abs(y) - w / 2) ** 2);
   const limit = Math.min(reach - pocket - 1.25, sqrt((B.r - 1.6) ** 2 - y ** 2));
