@@ -385,6 +385,21 @@ export async function shelfPlaytest() {
     g.damageFoe(saint, saint.shield);
     wait(() => saint.vuln > 0, 'broken halo');
     check(saint.shield === 0 && saint.hp === beforePrayer, 'Breaking the halo exposes Aurelienne without draining her health');
+    saint.hp = saint.max * 0.26;
+    wait(() => saint.phase === 2 && saint.shield > 0, 'second prayer', 420);
+    place(g.p, B.r - 0.8, 0);
+    // Stay protected through the feathers. Only the last instant of
+    // prayer should be able to hit the player in this check.
+    const halo = saint.marks[0];
+    wait(() => halo.dur - halo.t < 0.12, 'halo about to burst', 360);
+    const rimHP = g.p.hp, prayingHP = saint.hp;
+    g.practice.safe = false;
+    g.p.inv = 0;
+    wait(() => !saint.shield, 'prayer burst');
+    check(Math.hypot(g.p.x - B.x, g.p.z - B.z) > B.r - 1.5 && g.p.hp < rimHP,
+      'An unbroken halo hits all the way to the arena wall');
+    check(saint.hp === prayingHP + saint.max * 0.05, 'Only a completed prayer heals Aurelienne');
+    g.practice.safe = true;
     await arena('stag');
     check(g.world.g.getObjectByName('antlers')?.children[0]?.material.map && !g.world.g.getObjectByName('coals'),
       'Florimond’s antlers replace the Shelf decorations');

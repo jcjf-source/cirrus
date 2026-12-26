@@ -642,7 +642,7 @@ export const BossFight = (Base) =>
       end(t + 0.35, 1.2);
     }
     // she prays inside a halo. Break it and she falls open; let her finish and it bursts and mends her
-    pray(e, { at, end, pose, mark, home, live, p, B, dm, q }) {
+    pray(e, { at, end, pose, mark, home, live, B, dm, q }) {
       const T0 = 6.6,
         R = 2.35,
         N = 10,
@@ -652,7 +652,7 @@ export const BossFight = (Base) =>
       pose('pray');
       sfx('choir');
       this.ui.say('Hush. I am praying for you.');
-      this.ui.toast('Break the halo', 2600);
+      this.ui.toast('Break the halo or the arena burns', 2600);
       const G = new T.Group(),
         mat = new T.MeshBasicMaterial({ color: new T.Color(0xffa030).multiplyScalar(1.8) }),
         arc = new T.TorusGeometry(R, 0.13, 6, 6, (TAU / N) * 0.86).rotateX(PI / 2),
@@ -673,7 +673,7 @@ export const BossFight = (Base) =>
           G.scale.setScalar(Math.min(1, u * 12) * (1 + pulse * 0.12));
         }),
       );
-      at(0.75, () => mark('circle', B.x, B.z, { r: 9, dur: T0 - 0.75, a: 0.75 }));
+      at(0.75, () => mark('circle', B.x, B.z, { r: B.r, dur: T0 - 0.75, a: 0.75 }));
       for (let i = 0; i < 2; i++)
         at(2.3 + i * 2, () => {
           const a = rand(TAU);
@@ -696,7 +696,20 @@ export const BossFight = (Base) =>
           this.fx.shards(e.x, 1.5, e.z, 5, [0xffd98a, 0xffffff], 6);
           sfx('chain');
         }
-        if (e.shield > 0 || k >= T0 * q) return k < T0 * q;
+        // Resolve the break and the blast together. A strike that broke
+        // the last segment this frame still cancels the whole prayer.
+        if (e.shield > 0) {
+          if (k < T0 * q) return true;
+          e.shield = 0;
+          e.hp = Math.min(e.max * (e.phase > 1 ? 0.5 : 1), e.hp + e.max * 0.05);
+          this.num(e, 'Amen', 'crit');
+          this.fx.ring(B.x, B.z, B.r, 0xffd98a, 0.5);
+          this.fx.beam(e.x, e.z, 2.2, 0xffd98a, 0.8, 18);
+          this.shake(0.9);
+          sfx('big');
+          this.bossHit(dm * 1.7);
+          return false;
+        }
         // broken in time
         this.bossDrop(e);
         e.turnId++;
@@ -722,16 +735,6 @@ export const BossFight = (Base) =>
         return false;
       });
       at(T0 - 0.1, () => pose('burst'));
-      at(T0, () => {
-        e.shield = 0;
-        e.hp = Math.min(e.max * (e.phase > 1 ? 0.5 : 1), e.hp + e.max * 0.05);
-        this.num(e, 'Amen', 'crit');
-        this.fx.ring(B.x, B.z, 9, 0xffd98a, 0.5);
-        this.fx.beam(e.x, e.z, 2.2, 0xffd98a, 0.8, 18);
-        this.shake(0.9);
-        sfx('big');
-        if (Math.hypot(p.x - B.x, p.z - B.z) < 9.2) this.bossHit(dm * 1.7);
-      });
       end(T0 + 0.4, 0.8);
     }
 
