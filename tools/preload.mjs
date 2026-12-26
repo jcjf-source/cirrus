@@ -46,13 +46,13 @@ walk('js/main.js');
 // lazy encounters. Only preload the startup graph. Unchanged files stay cached.
 function version(file) {
   const data = fs.readFileSync(path.join(root, file));
-  const source = file.endsWith('.wav') ? data : data.toString('utf8').replace(/\r\n/g, '\n');
+  const source = /\.(wav|mp3)$/.test(file) ? data : data.toString('utf8').replace(/\r\n/g, '\n');
   return file + '?v=' + createHash('sha256').update(source).digest('hex').slice(0, 12);
 }
 const files = fs.readdirSync(path.join(root, 'js'), { recursive: true })
   .filter(f => f.endsWith('.js')).map(f => './js/' + f.split(path.sep).join('/')).sort();
 const banks = fs.readdirSync(path.join(root, 'sfx')).filter(f => f.endsWith('.wav')).sort().map(f => './sfx/' + f);
-const imports = Object.fromEntries([...files, ...banks].map(file => [file, version(file)]));
+const imports = Object.fromEntries([...files, ...banks, './music/cathedral.mp3'].map(file => [file, version(file)]));
 const url = f => f.startsWith('http') ? f : imports['./' + f].slice(2);
 const list = [...seen].sort((a, b) => b.startsWith('http') - a.startsWith('http'));
 const html = fs.readFileSync(page, 'utf8')

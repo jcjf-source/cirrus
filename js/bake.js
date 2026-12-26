@@ -215,6 +215,13 @@ const strings = (m) =>
     cents: 26,
     shape: (n, f) => (1 / n) * (0.5 + bump(f, 320, 160) + 0.9 * bump(f, 850, 450) + 0.7 * bump(f, 2300, 900)) * Math.exp(-f / 7500),
   });
+// Sustained flue pipes for a clear when the organ recording is unavailable.
+const pipe = (m) =>
+  choirOf(m, {
+    ch: 1, cents: 1.4,
+    shape: (n) => [0, 1, 0.48, 0.25, 0.22, 0.08, 0.055, 0.03, 0.015][n] || 0,
+    hush: (f) => 0.0006 * bump(f, 1800, 1200),
+  });
 const choir = (m) =>
   choirOf(m, {
     cents: 34,
@@ -412,6 +419,15 @@ const R = {
   swing0: one(0.38, (d) => swish(d, 0.35, 1)),
   swing1: one(0.36, (d) => swish(d, 0.33, 1.1)),
   swing2: one(0.49, (d) => swish(d, 0.47, 0.82)),
+  thunder: one(1.85, (d) => {
+    // The two distant returns lose their treble before the roll fades.
+    for (const [t, v, f] of [[0, 1, 2250], [0.201, 0.34, 1300], [0.392, 0.19, 850]]) {
+      air(d, { t, f, to: 320, len: 0.14, v: v * 0.75, q: 0.6 });
+      air(d, { t, f: 330, to: 85, len: 0.52, v: 3.2 * v, q: 0.55 });
+      drop(d, { t, f: 137, to: 49, len: 0.42, v: v * 0.8, drive: 2 });
+    }
+    air(d, { f: 99, to: 48, len: 1.85, v: 7, q: 1, fall: 4.8 });
+  }),
   hit0: one(0.3, hit, { drive: 2.2, thin: 0.45 }),
   hit1: one(0.3, hit, { drive: 2.2, thin: 0.45 }),
   hit2: one(0.3, hit, { drive: 2.2, thin: 0.45 }),
@@ -952,6 +968,8 @@ const R = {
       [0.38, 0.42, 2500, 1900],
     ]),
   ),
+  pipe40: () => pipe(40),
+  pipe64: () => pipe(64),
   // the bosses' instruments
   horn57: () => horn(57),
   kids70: () => kids(70),

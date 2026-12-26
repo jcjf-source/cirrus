@@ -23,8 +23,10 @@ test('preloads and imports identify the same local modules on a subpath, includi
     assert.ok(links.includes(imports['./js/' + file + '.js'].slice(2)), file);
   }
   assert.ok(imports['./js/mesh/foe_usher.js']);
-  assert.ok(imports['./sfx/boots.wav']);
-  assert.ok(!links.some(link => link.startsWith('sfx/')));
+  for (const clip of ['sfx/boots.wav', 'sfx/blades.wav', 'sfx/thunder.wav', 'music/cathedral.mp3']) {
+    assert.ok(imports['./' + clip], clip);
+    assert.ok(!links.some(link => link.startsWith(clip)), clip);
+  }
 });
 
 test('import map and stylesheet versions match their contents', () => {
@@ -32,7 +34,7 @@ test('import map and stylesheet versions match their contents', () => {
   assert.equal(styles.length, 2);
   for (const [file, url] of [...Object.entries(imports), ...styles.map(s => [s.split('?')[0], s])]) {
     const bytes = readFileSync(new URL(file, root));
-    const source = file.endsWith('.wav') ? bytes : bytes.toString('utf8').replace(/\r\n/g, '\n');
+    const source = /\.(wav|mp3)$/.test(file) ? bytes : bytes.toString('utf8').replace(/\r\n/g, '\n');
     const tag = createHash('sha256').update(source).digest('hex').slice(0, 12);
     assert.equal(url, file + '?v=' + tag, 'Run node tools/preload.mjs after changing ' + file);
   }
