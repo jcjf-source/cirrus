@@ -211,7 +211,7 @@ export const guest = {
       e.m.move = 'slam';
       e.m.atk = 0.74;
       g.fx.ring(e.x, e.z, 2.6, WATER, 1.2, LEVEL + 0.05);
-      sfx('heavy');
+      sfx('spill', 1, g.pan(e.x));
     });
     g.after(1.88, () => {
       if (g.boss !== e) return;

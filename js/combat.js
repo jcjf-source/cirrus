@@ -88,6 +88,7 @@ export const Combat = (Base) =>
           hx = e.x - (dx / l) * e.r * 0.8,
           hz = e.z - (dz / l) * e.r * 0.8,
           hv = Math.min(1.6, mult) * (crit ? 1.35 : 1);
+        if (big) e.contact?.(hx, y, hz, crit);
         if (loud) this.fx.impact(hx, y, hz, dx / l, dz / l, { crit, big, power: hv, edge: this.hero.edge });
         else this.fx.sparks(hx, y, hz, 2, [this.hero.edge, 0xffffff], 12, dx / l, dz / l);
         sfx(crit ? 'crit' : 'hit', hv, this.pan(e.x));

@@ -25,7 +25,7 @@ export class Turn {
     e.fix = true;
     e.m.move = 'blow';
     e.m.atk = 0.15;
-    sfx('warn', 0.75, g.pan(e.x));
+    if (!e.fight) sfx('warn', 0.75, g.pan(e.x));
   }
   // Timed moves resolve after the rig update. Leave the release at 1 for
   // the next animation tick, then let the rig finish the selected motion.

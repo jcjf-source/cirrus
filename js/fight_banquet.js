@@ -85,7 +85,7 @@ function course(m, vertical, last) {
       const { yaw, len, w } = part;
       g.fx.decal('line', part.x, part.z, { yaw, len, w, solid: 1, dur: 0.22, c: BLOOM, fade: 1 });
     }
-    sfx('heavy', 1, g.pan(row.bell.x));
+    sfx('wedge', 1, g.pan(row.bell.x));
     g.shake(0.56);
     if (win) {
       // Wedging the jaws cancels the next course, even after half life.

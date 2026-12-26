@@ -3,6 +3,7 @@ import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
+import { windup } from './telegraph.js';
 import { DESCENT, objectiveText, clockTime } from './atlas.js';
 import { trophyStats, trophyTarget } from './trophies.js';
 import { guardCount, SHELF_FOES } from './shelf.js';
@@ -515,6 +516,10 @@ export class UI {
     n.children[1].textContent = b;
     this.show(n, kind ? 2600 : 3800, 'bT');
   }
+  clearSpeech() {
+    clearTimeout(this.sT);
+    $('#say').classList.remove('show');
+  }
   say(t) {
     sfx('say');
     $('#banner').classList.remove('show');
@@ -693,7 +698,8 @@ export class UI {
     this.set('_b', B, (v) => {
       $('#boss').hidden = !v;
       document.body.classList.toggle('boss', !!v);
-      this._bp = null;
+      this._bp = this._cast = null;
+      $('#boss em').classList.remove('winding');
       if (!v) return;
       const id = v.who || 'other',
         cut = [v.notch ?? 0.5].flat();
@@ -716,8 +722,13 @@ export class UI {
         this._guardLabel = null;
       });
       if (B.fight) {
-        const guards = guardCount(B);
-        const status = B.notice || B.fight.status?.(B) || (B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
+        const guards = guardCount(B), cast = windup(B);
+        this.set('_cast', cast ? Math.floor(100 * cast.progress) : -1, v => {
+          const label = $('#boss em');
+          label.classList.toggle('winding', v >= 0);
+          if (v >= 0) label.style.setProperty('--wind', v / 100);
+        });
+        const status = B.notice || cast?.label || B.fight.status?.(B) || (B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
           B.who === 'guest' ? (B.onFoot ? 'On foot' : B.actions.length + ' / 3 memories') :
           B.who === 'parasol' ? (B.phase === 1 ? 'Black sun' : 'Living shadow') :
           !B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards');

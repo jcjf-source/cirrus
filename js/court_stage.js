@@ -1,5 +1,6 @@
 // Cues are relative to one move, not wall-clock time. The rig owns the joints
 // and props. Here we move the whole actor, even with a stand-in body.
+import { lastBreath } from './court_feedback.js';
 import { sfx } from './audio.js';
 import { DANGER } from './fx.js';
 import { Turn, point } from './court_moves.js';
@@ -11,6 +12,8 @@ export const ease = (t) => t * t * (3 - 2 * t);
 
 export function cue(e, move, seconds, legacy = 'blow', wind = false) {
   const M = e.m;
+  if (e.cast && e.poseElapsed < e.cast.duration) e.cast.stop?.();
+  e.cast = null;
   Object.assign(M.court, { move, progress: 0, phase: e.phase ?? e.leader?.phase ?? 1 });
   M.move = legacy;
   e.poseTime = seconds;
@@ -73,6 +76,11 @@ export class CourtTurn extends Turn {
   wind(move, impact, duration, legacy = 'blow') {
     this.cue(move, duration, legacy, true);
     this.e.poseHit = impact * this.q;
+    this.warn(impact);
+  }
+  warn(impact) {
+    const { e, g } = this, duration = impact * this.q;
+    e.cast = { move: e.m.court.move, duration, stop: sfx('court', duration, g.pan(e.x)) };
   }
   end(duration, rest) {
     super.end(duration, rest);
@@ -100,6 +108,7 @@ export class CourtTurn extends Turn {
 // reward timers start only when the motion finishes.
 export function finishFight(g, e, duration) {
   g.bossFell(e);
+  g.outro = e;
   e.cleanup?.();
   e.fight.outro?.(g, e);
   const M = e.m, root = M.root;
@@ -116,6 +125,7 @@ export function finishFight(g, e, duration) {
     root.rotation.set(0, e.face, 0);
     root.scale.setScalar(e.size);
     M.update(g.time + e.ph, dt, 0);
+    lastBreath(g, e, t / duration);
     // Detached props keep moving after the pose finishes. A generic shatter
     // would rebuild the intact model, including Pascal's broken shield.
     if (t < duration + (e.fight.settle ?? 0.55)) return true;

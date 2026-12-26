@@ -480,6 +480,22 @@ button:disabled {
   color: #ffe3b0;
   background: linear-gradient(90deg, #18171e00, #18171ed0 14% 86%, #18171e00);
 }
+#boss em span:last-child {
+  position: relative;
+}
+#boss em.winding span:last-child {
+  color: #fff4db;
+}
+#boss em.winding span:last-child::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--wind, 0));
+  background: linear-gradient(90deg, #fb744b, #ffdf94 92%, #fff7d1);
+  box-shadow: 0 1px 2px #39190e;
+}
 #boss em i {
   display: flex;
   gap: 5px;

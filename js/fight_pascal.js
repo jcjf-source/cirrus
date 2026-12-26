@@ -45,6 +45,7 @@ function rush(m) {
   const end = toRim(B, origin, yaw, e.r + 0.2);
   const width = 4.4, length = distance(origin, end);
   m.cue('brace', 1.25, 'charge', true);
+  m.warn(1.25);
   m.mark('line', origin.x, origin.z, { yaw, len: length, w: width, dur: 1.25 });
   e.next = 3 * m.q; // stop() takes over on reaching the rim
   m.at(1.25, () => {

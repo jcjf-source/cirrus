@@ -80,7 +80,10 @@ const r = Math.random,
   semi = (n) => 2 ** (n / 12),
   // a chime in the key of whatever is playing; 0 is D
   chime = (n, v, t = 0, o) => s('bell', v, { t, rate: semi(n + key()), far: true, ...o });
-const TELL = { stag: 'warn_hart', lamp: 'warn_candle', choir: 'warn_choir', duel: 'warn_votary' },
+const TELL = {
+    pascal: 'warn_hart', doves: 'warn_wisp', guest: 'warn_boss', parasol: 'warn_choir',
+    widow: 'warn_choir', pippin: 'warn_candle', gleaner: 'warn_votary', banquet: 'warn_boss',
+    stag: 'warn_hart', lamp: 'warn_candle', choir: 'warn_choir', duel: 'warn_votary' },
   VOICE = { stag: 0.72, lamp: 1.18, choir: 1.55, duel: 0.8, dragon: 0.56 },
   MARKS = [10, 25, 50, 100, 200];
 const FX = {
@@ -207,6 +210,31 @@ const FX = {
   },
   say: () => s(any('voice_boss', 2), 0.42, { rate: (VOICE[isBoss() && who()] || semi(key())) * jit(0.03), far: true, p: 5 }),
   /* the bosses */
+  // The cue clock already accounts for Tailwind and phase speed. The peak
+  // in the baked attack tell is exactly one second into the source.
+  court: (seconds) => s(TELL[who()] || 'warn_boss', 0.74, { rate: 1 / Math.max(0.08, seconds), p: 4 }),
+  ribs: (v) => {
+    for (let i = 0; i < 4; i++) s('tick', v * 0.44, { t: i * 0.092, rate: 0.66 + i * 0.08, p: 2 });
+    s('chain', v * 0.36, { rate: 1.46, p: 3 });
+  },
+  wedge: (v) => {
+    s('stomp', v * 0.82, { rate: 0.73, p: 4 });
+    s('clap', v * 0.51, { rate: 0.64, p: 3 });
+    s('crack', v * 0.86, { rate: 1.36, t: 0.07, p: 3 });
+  },
+  rustle: (v) => {
+    s('dodge', v * 0.36, { rate: 0.71, p: 2 });
+    s('swing1', v * 0.24, { rate: 1.29, t: 0.09, p: 2 });
+    s(any('bird', 3), v * 0.35, { rate: jit(0.12), far: true, p: 2 });
+  },
+  spill: (v) => {
+    s('cascade0', v * 0.51, { rate: 1.19, far: true, p: 3 });
+    s('wax', v * 0.43, { rate: 0.73, p: 2 });
+  },
+  snap: (v) => {
+    s('chain', v * 0.71, { rate: 1.2, p: 3 });
+    s('crack', v * 0.53, { t: 0.03, rate: 0.83, p: 3 });
+  },
   hoof: (v) => {
     s('hoof', 1.1 * v, { rate: 0.86 * jit(), far: true, p: 3 });
     s('land', 0.25 * v, { rate: 1.3 * jit(), p: 2 });

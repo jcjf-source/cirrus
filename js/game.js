@@ -26,6 +26,7 @@ import { veil } from './veil.js';
 import * as D from './data.js';
 
 import { SAVE, fresh, loadAccount, newAccount } from './saves.js';
+import { actorFocus } from './telegraph.js';
 import { venue } from './arena_plans.js';
 import { scatterRelics } from './relics.js';
 import { closeSite } from './secret_sites.js';
@@ -182,6 +183,8 @@ class Core {
     if (this.boss) this.bossHush(this.boss);
     if (this.wall) this.openRing();
     this.nums = [];
+    this.outro = null;
+    this.ui?.clearSpeech?.();
     closeSite(this, this.objective);
     this.fx.clear();
     for (const e of this.foes) e.m.free();
@@ -846,7 +849,7 @@ class Core {
       b = this.boss,
       // A moving objective can take priority over an untargetable body.
       // Allow enough room to read the next landing on a narrow screen.
-      mark = b?.fight?.focus?.(b),
+      mark = actorFocus(b || this.outro, p),
       lz = mark ? port * 3.5 : port * 2.6 + (b ? clamp((b.z - p.z) * 0.42, -4, 3.5) - (1.4 + port * 2 + (b.m.tall || 0)) * clamp(0.6 - (b.z - p.z) / 8, 0, 1) : 0);
     // look a little ahead of your feet, and a little towards the crowd
     let cx = 0,
@@ -907,7 +910,7 @@ class Core {
         V = this.hang,
         // from further off everyone is smaller: a phone on its side cannot afford that, and a duel does not need it
         near = V ? Math.max(this.in.touch ? clamp((620 - innerHeight) / 260, 0, 1) * 0.24 : 0, this.boss ? 0.22 : 0) : 0,
-        D0 = (V ? V.dist * (1 - near) + port * 3.5 : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : 1),
+        D0 = (V ? V.dist * (1 - near) + port * 3.5 : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : this.outro ? 1.14 : 1),
         pitch = V ? V.pitch : 0.9;
       c.fov = (V ? V.fov : 42) + port * 9;
       this.camD = lerp(this.camD || D0, D0, 0.05);

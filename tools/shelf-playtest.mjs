@@ -114,6 +114,16 @@ export async function shelfPlaytest() {
     place(pascal, 6, -4);
     place(g.p, 6, 3);
     wait(() => pascal.cycle === 1, 'Pascal aims');
+    ticks(8);
+    ui.hud();
+    const label = document.querySelector('#boss em');
+    check(!document.querySelector('#say.show') && label.classList.contains('winding') && label.textContent.includes('Shield rush'),
+      'Dialogue clears before the timed rush warning');
+    const status = label.getBoundingClientRect();
+    check(status.left >= 0 && status.right <= innerWidth, 'The boss notice fits on screen');
+    const cast = pascal.cast;
+    g.hit(pascal, 0.15);
+    check(pascal.nextGuard > g.time && pascal.cast === cast, 'A guarded impact preserves the active warning');
     place(g.p, -2, 3);
     wait(() => pascal.m.atk === 1, 'release pose');
     check(pascal.m.move === 'charge', 'Pascal uses the shield rush pose');
@@ -180,6 +190,7 @@ export async function shelfPlaytest() {
     check(!g.boss && !g.world.lock && !g.foes.some((f) => f.pack === 'boss'), 'Court clears on victory');
     check(g.bolts.length === 0, 'No hostile shards after victory');
     check(!ninth.crownSign.parent, 'Victory retires the crown marker');
+    check(!g.outro && !ninth.cast && ninth.dissolved, 'The outro releases its camera and attack sounds on payout');
 
     const dame = await arena('parasol');
     place(g.p, 0, 4);

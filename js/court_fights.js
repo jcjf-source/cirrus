@@ -2,6 +2,7 @@
 // The Shelf ships together. Later courts bring their own fight with the body.
 import { sfx, setMood } from './audio.js';
 import { cue, stage, finishFight, CourtTurn, GOLD } from './court_stage.js';
+import { announce } from './court_feedback.js';
 import { pascal } from './fight_pascal.js';
 import { parasol } from './fight_parasol.js';
 import { doves } from './fight_doves.js';
@@ -19,9 +20,11 @@ export function startFight(g, e, fight) {
   e.m.root.position.set(e.x, 0, e.z);
   e.m.root.scale.setScalar(e.size);
   e.m.update(g.time + e.ph, 0, 0);
-  if (fight !== guest) g.fx.beam(e.x, e.z, 2.5, GOLD, intro);
+  announce(g, e, intro);
   g.fx.ring(e.x, e.z, 8, GOLD, 1);
   g.ui.say(e.d.lines[1]);
+  // Clear the opening line before the first active floor warning.
+  g.after(e.next - 0.32, () => { if (g.boss === e) g.ui.clearSpeech(); });
   sfx('choir');
   g.after(intro, () => {
     if (g.boss !== e) return;
@@ -58,6 +61,7 @@ export function thinkFight(g, e, dt, d, ang, go) {
     setMood(2, { phase: 2 });
     return;
   }
+  if (!e.cycle) g.ui.clearSpeech();
   const m = new CourtTurn(g, e);
   e.cycle++;
   fight.turn(m, e.i++);

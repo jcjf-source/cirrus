@@ -42,7 +42,7 @@ function shade(m) {
     e.notice = 'Leave the shade';
     m.cue('tremble', 0.47, 'blow', true);
     m.at(0.47, () => m.wind('snap', tremble - 0.47, 0.93));
-    sfx('warn', 1, g.pan(e.x));
+    sfx('ribs', 0.65, g.pan(e.x));
     m.mark('circle', spot.x, spot.z, { r, dur: tremble });
     for (let i = 0; i < 8; i++) m.mark('line', spot.x, spot.z,
       { yaw: i * TAU / 8, len: r, w: 0.12, dur: tremble, solid: 1 });
