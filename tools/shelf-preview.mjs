@@ -16,7 +16,7 @@ const orchardArt = [
   'js/orchardbody.js', 'js/orchardmaps.js', 'js/orchardrig.js', 'js/boss_widow.js', 'js/boss_pippin.js',
   'js/trellis.js', 'js/mesh/trellis.js', 'art/boss/trellis.webp', ...models(orchards),
 ];
-const locals = ['keeper', 'mason', 'usher', 'runner'];
+const locals = ['keeper', 'mason', 'usher', 'runner', 'gardener'];
 const localArt = [
   'js/locals.js', 'js/localrig.js',
   ...locals.flatMap((id) => ['js/mesh/foe_' + id + '.js', 'art/foe/' + id + '.webp']),
@@ -63,7 +63,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   server.listen(port, '127.0.0.1', () => {
     console.log('Click Practice, then press O to see the whole court. Add &wide to start in Wide view.');
     const ids = [...shelf, 'aurelienne', ...orchards, 'gleaner', 'banquet', 'stag',
-      ...locals, 'fountain', 'cherub', 'gardener', 'maw', 'graft', 'trellis', 'shelf.clue', 'orchards.clue'];
+      ...locals, 'fountain', 'cherub', 'maw', 'graft', 'trellis', 'shelf.clue', 'orchards.clue'];
     for (const id of ids) console.log('http://127.0.0.1:' + server.address().port + '/?dev=' + id);
   });
 }

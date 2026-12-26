@@ -50,7 +50,7 @@ Choose a Shelf or Orchard pack at the foot of the Firmament and click **Fight pa
 | [Fountain Mason](http://localhost:8000/?dev=mason) | Painted Mason | Cross the gap before the jet fires or smash a panel. |
 | [Fountain Court](http://localhost:8000/?dev=fountain) | Mixed pack | Lead the Keeper into one of the Mason’s panels. |
 | [Rotten Cherub](http://localhost:8000/?dev=cherub) | Stained Seraph stand-in | Move once the pear stops tracking. Collect the fallen fruit. |
-| [Thornbound Gardener](http://localhost:8000/?dev=gardener) | Halo Weaver stand-in | Cut one gold stake before the hedge grows. |
+| [Thornbound Gardener](http://localhost:8000/?dev=gardener) | Painted Gardener | Cut one gold stake while the Gardener raises both tools. |
 | [Orchard Maw](http://localhost:8000/?dev=maw) | Bellbearer stand-in | Escape its bite or give it something to chew on. |
 | [Grafting Hart](http://localhost:8000/?dev=graft) | Dawnhart stand-in | Steal its graft or step inside the antler swing. |
 | [The Trellis](http://localhost:8000/?dev=trellis) | Mixed pack | Make a Cherub bomb the Gardener. Lure the Gardener into the Maw. |

@@ -8,7 +8,7 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 The [playable prototype](README.md#try-the-campaign) has 144 sites, six Beyond trials and one repeatable Descent. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, medallions and arena plans. The Gleaner and the Guest Beneath the Table still use temporary bodies. Across the full roster, twelve bosses have original models and 54 borrow rigs.
 
-The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. All four Shelf enemies have painted models. The four Orchard enemies still use temporary bodies. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs, direct links to all 14 early missions and an optional full view of the court.
+The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. All four Shelf enemies and the Thornbound Gardener have painted models. The Rotten Cherub, Orchard Maw and Grafting Hart still use temporary bodies. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs, direct links to all 14 early missions and an optional full view of the court.
 
 The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
@@ -31,7 +31,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Next sprint
 
 1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
-2. Replace the two temporary Orchard bosses and four local bodies as their models arrive. Verify the attacks and collision against the visible poses. Replace the procedural landmarks in place as scenery arrives.
+2. Replace the two temporary Orchard bosses and three local bodies as their models arrive. Verify the attacks and collision against the visible poses. Replace the procedural landmarks in place as scenery arrives.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
 4. Compare five Gladiator builds against packs and mobile rulers, then test the two Descent routes with ordinary gear. Record damage sources and whether both faces of each fragment earn a place.
 5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.
