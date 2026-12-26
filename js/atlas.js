@@ -159,6 +159,20 @@ export function nextNode(c, realm, stay = false) {
   return order.map((i) => nodes[i]).find((n) => !won(n) && !gate(c, n)) || nodes[8];
 }
 
+// Only new departures use these counts. A saved voyage keeps its own length.
+const approaches = {
+  shelf:    { mission: 3, duel: 4, ruler: 5 },
+  orchards: { mission: 4, duel: 5, ruler: 6 },
+};
+function approachLength(c, node) {
+  if (node === DESCENT) return 3;
+  if (node.boss && (c.records[node.id] || ['hunt', 'secret', 'beyond'].includes(node.key))) return 0;
+  const lengths = approaches[node.realm];
+  if (!lengths) return node.boss ? 2 : 1;
+  if (node.key === 'ruler') return lengths.ruler;
+  return node.boss ? lengths.duel : lengths.mission;
+}
+
 export function voyage(c, hero, node, tier, relight, seed = 1 + Math.floor(Math.random() * 1e9)) {
   node = NODES[node?.id];
   if (!node || gate(c, node)) return null;
@@ -168,12 +182,11 @@ export function voyage(c, hero, node, tier, relight, seed = 1 + Math.floor(Math.
     const extra = TROPHIES[node.boss]?.omen || realmById[node.realm].omens.find((o) => !omens.includes(o));
     omens.push(extra);
   }
-  const direct = !!node.boss && !!c.records[node.id];
   return {
     node: node.id, realm: node.realm, boss: node.boss || null, tier, omens, seed, pal: node.pal,
     difficulty: descent ? hero.difficulty : tier,
     sun: descent ? null : relight ? 'relight' : 'carry',
-    length: descent ? 3 : direct || ['hunt', 'secret', 'beyond'].includes(node.key) ? 0 : node.boss ? 2 : 1,
+    length: approachLength(c, node),
   };
 }
 
