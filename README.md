@@ -168,7 +168,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `art/boss/sorrel.webp` | Sorrel's skin, cut from `concept-art/bosses/turnaround_sorrel_cracked_champion.png` by `tools/sorrel.py`. Run it before `tools/boss_duel.mjs`, which sculpts him standing as he is painted, so that the front, the side and the back of the painting can be laid on him at once (`js/duelrig.js` knows where each lies) |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs`, `sculpt.mjs`, `armour.mjs` and `many.mjs` are shared by the others. `hero.mjs` and `host.mjs` hold many pieces: name some after the command to remake only those |
 
-After changing static imports in `js/`, run `node tools/preload.mjs` to refresh the list in `index.html`.
+After editing game scripts, styles or `sfx/` recordings, run `node tools/preload.mjs` before sharing the build. It updates the module list and gives each changed file a new URL in `index.html`. This keeps imported files, including on-demand bosses, in sync for returning players. Only the startup modules are preloaded.
 
 The game lowers its resolution, then its effects, then the size of the crowd, when a device struggles, and climbs back when it recovers. Menu, Picture sets this by hand. Where it settled is kept in `cirrus.pace` in local storage, and the next visit starts there.
 

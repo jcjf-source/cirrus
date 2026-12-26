@@ -25,7 +25,7 @@ function meter(id) {
 async function gameFiles() {
   const files = meter('files');
   const pending = new Set(Array.from(document.querySelectorAll('link[rel=modulepreload]'), l => l.href));
-  pending.delete(new URL('./main.js', import.meta.url).href);
+  pending.delete(import.meta.resolve?.('./main.js') ?? new URL('./main.js', import.meta.url).href);
   const total = pending.size + 1;
   const loaded = (url) => {
     if (pending.delete(url)) files(total - pending.size - 1, total);

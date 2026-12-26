@@ -37,7 +37,7 @@ export const boot = (ctx) => {
   levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
   openDesk(ctx, loud());
   if (!ctx.startRendering) {
-    loadBank(new URL('../sfx/boots.wav', import.meta.url), bootNames, 0.25)
+    loadBank(import.meta.resolve?.('../sfx/boots.wav') ?? new URL('../sfx/boots.wav', import.meta.url), bootNames, 0.25)
       .then(ok => { bootsReady = ok; })
       .catch(() => { /* the baked steps still work offline */ });
   }
