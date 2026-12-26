@@ -171,6 +171,7 @@ export class Turn {
       const q = offset(centre, this.yaw + i * 2 * PI / need, radius);
       const f = g.spawn(kind, q.x, q.z, g.bossAt, 'boss', false, true);
       f.xpk = 0;
+      e.m.follower?.(f, i); // some rulers bring their own
       g.entrance(f, 'beam', i * 0.06);
     }
     return () => alive().length;
