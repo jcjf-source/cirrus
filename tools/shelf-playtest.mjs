@@ -2,6 +2,7 @@
 // game's own wind-ups, hit resolution, collision and encounter cleanup.
 import { practiceCrew } from '../js/practice.js';
 import { guarding } from '../js/shelf.js';
+import { checkHarvest } from './harvest-playtest.mjs';
 import { checkGrove } from './orchard-enemies-playtest.mjs';
 import { checkOrchards } from './orchard-playtest.mjs';
 
@@ -290,6 +291,7 @@ export async function shelfPlaytest() {
     check(!g.world.solids.includes(rematch.basin) && !rematch.m.root.parent, 'Restarting practice retires the abandoned fountain');
     await checkGrove({ g, arena, ready, place, wait, check, ticks, step });
     await checkOrchards({ g, arena, place, wait, check, step, ticks, atCue });
+    await checkHarvest({ g, arena, place, wait, atCue, check, step, ticks });
     return results;
   } finally {
     Object.assign(g.practice, original);

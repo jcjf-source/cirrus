@@ -64,6 +64,8 @@ const orchard = async (who, body, sculpture) => {
   return m[who](mesh);
 };
 const FETCH = {
+    gleaner: () => import('./fight_gleaner.js').then(({ gleaner }) => ({ fight: gleaner })),
+    banquet: () => import('./fight_banquet.js').then(({ banquet }) => ({ fight: banquet })),
     widow: async () => {
       const [body, { widow }] = await Promise.all([
         orchard('widow', import('./boss_widow.js'), import('./mesh/boss_widow.js')),

@@ -8,7 +8,10 @@ export const omenArt = (id) => pic('omen-' + id);
 // what is running on you: a skill, or a state with a picture of its own
 export const buffArt = (id) => pic(['hunger', 'oath', 'gift', 'still', 'husk'].includes(id) ? 'buff-' + id : id);
 // who waits at the end. met: false shows only that somebody is there
-export const bossArt = (id, met = true) => pic('boss-' + (met && PORTRAITS.has(id) ? id : 'other'), 'emblem ' + (met ? '' : 'unmet'));
+export function bossArt(id, met = true) {
+  const key = id === 'banquet' && !PORTRAITS.has(id) ? 'table' : id;
+  return pic('boss-' + (met && PORTRAITS.has(key) ? key : 'other'), 'emblem ' + (met ? '' : 'unmet'));
+}
 
 /* ---------- what can be worn ---------- */
 // A base can get its own icon before the matching blade or set model is ready.

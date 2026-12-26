@@ -1,0 +1,66 @@
+import { grove } from '../js/harvest.js';
+
+export async function checkHarvest({ g, arena, place, wait, atCue, check, step, ticks }) {
+  const chase = await arena('gleaner');
+  place(g.p, 0, 0);
+  wait(() => chase.windfalls.length === 2, 'first windfalls');
+  check(chase.windfalls.every(f => !f.gone && f.boss === chase && f.fx.mesh.parent), 'Both harvest marks belong to the Gleaner');
+  for (const { x, z } of chase.windfalls) {
+    place(g.p, x - chase.B.x, z - chase.B.z);
+    step();
+  }
+  atCue(chase, 'empty');
+  check(!chase.taken.length && chase.vuln > 0 && !grove(g).fruit.length, 'Stealing every fruit exposes the Gleaner');
+  chase.hp = chase.max * 0.49;
+  atCue(chase, 'spill');
+  place(g.p, 0, 0);
+  wait(() => chase.windfalls.length === 3, 'second windfalls');
+  check(chase.phase === 2 && new Set(chase.windfalls.map(f => f.skin)).size === 3, 'The second harvest has three varieties');
+  for (const f of chase.windfalls) {
+    atCue(chase, f.skin, 0.6);
+    check(f.gone && chase.taken.includes(f.skin), 'Gleaner collects and releases ' + f.skin);
+  }
+  atCue(chase, 'furrow', 0.65);
+  atCue(chase, 'return', 0.65);
+  wait(() => chase.harvest, 'another picking');
+  const basket = [...chase.windfalls];
+  g.slay(chase);
+  step();
+  check(!grove(g).fruit.length && basket.every(f => f.fx.dead) && chase.m.court.move === 'death', 'Killing the Gleaner cancels the race');
+
+  const guest = await arena('banquet');
+  place(g.p, 0, 1);
+  g.practice.safe = false;
+  const hp = g.p.hp;
+  atCue(guest, 'row', 0.35);
+  const table = guest.row;
+  check(table.parts.every(p => p.floor.mesh.parent && p.warning) && !table.open, 'A marked row has three sections and a lid');
+  g.fire({ id: 'attack', n: 0 });
+  check(table.open && table.parts[1].floor.dead && !table.parts[0].floor.dead, 'A real swing clears exactly the marked place');
+  atCue(guest, 'choke');
+  check(guest.vuln > 0 && g.p.hp === hp, 'Standing in the opened place wedges the jaws');
+  guest.hp = guest.max * 0.46;
+  atCue(guest, 'column', 0.2);
+  check(guest.phase === 2 && guest.row.vertical, 'The table turns in phase two');
+  g.p.inv = 0;
+  wait(() => !guest.row, 'vertical bite');
+  check(g.p.hp < hp, 'The intact place is swallowed');
+  g.practice.safe = true;
+  atCue(guest, 'row', 0.22);
+  check(!guest.row.vertical, 'Missing a counter triggers the crossing row');
+  place(g.p, -7, -6);
+  atCue(guest, 'gnash', 0.65);
+  wait(() => guest.row, 'second helping');
+  const { x, z } = guest.row.bell;
+  place(g.p, x - guest.B.x, z - guest.B.z);
+  g.boom(x, z, 1.2, 0.1);
+  atCue(guest, 'choke');
+  ticks(24);
+  check(!guest.row && guest.vuln > 0, 'A second-phase wedge cancels the next helping');
+  atCue(guest, 'crumbs', 0.65);
+  wait(() => guest.row, 'last row');
+  const row = guest.row;
+  g.slay(guest);
+  step();
+  check(!guest.row && row.cover.dead && row.parts.every(p => p.warning.dead && p.floor.dead), 'Death clears every jaw, lid and warning');
+}

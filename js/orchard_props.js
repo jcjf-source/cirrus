@@ -1,6 +1,6 @@
 // Freestanding pieces are shared by local enemies, offerings and the hunt.
 // Each instance owns its material. The small, fixed set of shapes is cached.
-import { T, Geo, sph, tor, cone, cyl, ico, pbr } from './gfx.js';
+import { T, Geo, sph, tor, cone, cyl, ico, box, pbr } from './gfx.js';
 import { BITE, HOOK, REACH } from './orchard.js';
 
 const { sin, cos, PI } = Math;
@@ -85,6 +85,41 @@ export function mouth() {
     }
   }));
   return group;
+}
+
+
+// Gold cloche with a porcelain base. The same shape marks each destructible
+// place setting, whether it is in the whole row or standing by itself.
+export function cloche() {
+  return sculpture('cloche', (g) => {
+    g.add(cyl(0.99, 0.77, 0.17, 24), [0xbda98e, 0xfff6de], { p: [0, 0.19, 0] })
+      .add(tor(0.95, 0.056, 26), brass, { p: [0, 0.29, 0], r: [PI / 2, 0, 0] })
+      .add(sph(0.78), [0x933512, 0xffffb5], { p: [0, 0.26, 0], s: [1, 1.12, 1] })
+      .add(tor(0.76, 0.07, 24), brass, { p: [0, 0.48, 0], r: [PI / 2, 0, 0] })
+      .add(tor(0.19, 0.075, 16), brass, { p: [0, 1.26, 0] });
+    for (let i = 0; i < 12; i++) {
+      const a = i * PI / 6;
+      g.add(ico(0.09), brass, { p: [sin(a) * 0.62, 0.79, cos(a) * 0.62], r: [0.61, a, 0], s: [0.7, 3.6, 0.76] });
+    }
+  });
+}
+
+// A section of rising floor with opposed banks of teeth. Each length uses
+// a fixed number of instances of a one-seat mesh, not a new cached geometry.
+export function placeSetting() {
+  return sculpture('setting', (g) => {
+    for (const side of [-1, 1]) {
+      g.add(box(0.38, 0.4, 1), [0x5a1025, 0xc33140], { p: [side * 2.87, 0.17, 0.5] })
+        .add(box(0.09, 0.43, 1), brass, { p: [side * 3.04, 0.19, 0.5] });
+      for (let i = 0; i < 4; i++) {
+        g.add(cone(0.28, i % 2 ? 1.54 : 1.15, 6), [0x8c2633, 0xffefbc], {
+          p: [side * 2.72, 0.82, (i + 0.5) / 4], s: [1, 1, 0.37], r: [0, 0, side * 0.3],
+        });
+      }
+    }
+    for (const a of [0.01, 0.99]) g.add(box(5.6, 0.08, 0.014), brass, { p: [0, 0.09, a] });
+    g.add(box(5.65, 0.18, 1), [0x4b1129, 0x952036], { p: [0, -0.11, 0.5] });
+  });
 }
 
 export function graftRing(g, e) {

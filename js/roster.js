@@ -27,8 +27,8 @@ const cast = {
 
   widow: ['The Orchard Widow', 'weaver', 'Strike a gold knot to cut the strand. Dodge her fall, then attack.'],
   pippin: ['Pippin, the Last Seed', 'candle', 'Stand in the gold ring to catch the seed. Strike the husk while it’s open.'],
-  gleaner: ['The Gleaner', 'solarius', 'Take the fruit before it ripens into a shower of sparks.'],
-  banquet: ['The Guest Beneath the Table', 'bellbearer', 'The floor swells. An entire row is about to vanish.'],
+  gleaner: ['The Gleaner', 'solarius', 'Beat it to the fruit. Empty its basket and the scythe will fall.'],
+  banquet: ['The Guest Beneath the Table', 'bellbearer', 'The table rises. Run, or break the golden lid and stand in the gap.'],
 
   wick: ['Sister Wick', 'choir', 'Walk a wide circle. Fire follows your footsteps.'],
   bailiff: ['The Wax Bailiff', 'bellbearer', 'Lead him back to the molten wax to melt his armour.'],
