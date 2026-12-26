@@ -1,0 +1,365 @@
+{
+  "v": 2,
+  "active": 0,
+  "heroes": [
+    {
+      "job": "gladiator",
+      "lvl": 12,
+      "xp": 800.0422199999896,
+      "pts": 11,
+      "shards": 3508,
+      "gear": {
+        "sword": {
+          "id": 319185379,
+          "slot": "sword",
+          "base": 0,
+          "rarity": 2,
+          "il": 10,
+          "st": {
+            "critd": 0.32,
+            "area": 0.15,
+            "bossd": 0.16
+          },
+          "imp": {
+            "inc": 0.06
+          },
+          "temper": 1,
+          "name": "Sunstruck Arena Slab",
+          "dmg": [
+            24,
+            44
+          ],
+          "trophy": {
+            "boss": "pascal",
+            "roll": 35
+          },
+          "myth": "daybreak",
+          "recut": 1
+        },
+        "helm": {
+          "id": 319185383,
+          "slot": "helm",
+          "base": 1,
+          "rarity": 2,
+          "il": 9,
+          "st": {
+            "cdr": 0.07,
+            "armour": 25,
+            "s_fissure": 0.24
+          },
+          "imp": {
+            "crit": 0.02
+          },
+          "temper": 0,
+          "name": "Vigil’s Lowered Visor",
+          "arm": 24,
+          "set": "vigil"
+        },
+        "chest": {
+          "id": 319185384,
+          "slot": "chest",
+          "base": 2,
+          "rarity": 2,
+          "il": 9,
+          "st": {
+            "armour": 23,
+            "evade": 0.03,
+            "s_leap": 0.3
+          },
+          "imp": {
+            "s_night": 0.12
+          },
+          "temper": 0,
+          "name": "Vigil’s Dark Weave",
+          "arm": 35,
+          "set": "vigil"
+        },
+        "gloves": {
+          "id": 319185385,
+          "slot": "gloves",
+          "base": 4,
+          "rarity": 2,
+          "il": 9,
+          "st": {
+            "execute": 0.25,
+            "dmg": 7,
+            "armour": 19
+          },
+          "imp": {
+            "bleedc": 0.09
+          },
+          "temper": 0,
+          "name": "Butcher’s Clean Gloves",
+          "arm": 17,
+          "set": "butcher"
+        },
+        "boots": {
+          "id": 319185386,
+          "slot": "boots",
+          "base": 4,
+          "rarity": 2,
+          "il": 9,
+          "st": {
+            "luck": 0.07,
+            "ms": 0.09,
+            "life": 48
+          },
+          "imp": {
+            "evade": 0.03
+          },
+          "temper": 0,
+          "name": "Butcher’s Wet Boots",
+          "arm": 17,
+          "set": "butcher"
+        }
+      },
+      "bag": [
+        {
+          "id": 319185302,
+          "slot": "helm",
+          "base": 0,
+          "rarity": 2,
+          "il": 2,
+          "st": {
+            "s_night": 0.3,
+            "gain": 0.17,
+            "bossd": 0.23
+          },
+          "imp": {
+            "thorns": 0.26
+          },
+          "temper": 0,
+          "name": "Condemned Man’s Horns",
+          "arm": 11,
+          "set": "condemned"
+        },
+        {
+          "id": 319185311,
+          "slot": "gloves",
+          "base": 0,
+          "rarity": 2,
+          "il": 3,
+          "st": {
+            "s_whirl": 0.26,
+            "crit": 0.07,
+            "armour": 10
+          },
+          "imp": {
+            "aspd": 0.03
+          },
+          "temper": 0,
+          "name": "Stormwoven Wraps",
+          "arm": 9,
+          "set": "storm"
+        },
+        {
+          "id": 319185351,
+          "slot": "boots",
+          "base": 3,
+          "rarity": 2,
+          "il": 6,
+          "st": {
+            "armour": 21,
+            "cdr": 0.06,
+            "life": 25
+          },
+          "imp": {
+            "rush": 0.13
+          },
+          "temper": 0,
+          "name": "Stormwoven Soles",
+          "arm": 14,
+          "set": "storm"
+        },
+        {
+          "id": 319185366,
+          "slot": "amulet",
+          "base": 3,
+          "rarity": 2,
+          "il": 6,
+          "st": {
+            "luck": 0.1,
+            "s_night": 0.16,
+            "bossd": 0.21
+          },
+          "imp": {
+            "life": 15,
+            "flaskp": 0.17
+          },
+          "temper": 0,
+          "name": "Butcher’s Favourite Tooth",
+          "set": "butcher"
+        },
+        {
+          "id": 319185317,
+          "slot": "gloves",
+          "base": 0,
+          "rarity": 3,
+          "il": 6,
+          "st": {
+            "full": 0.3,
+            "life": 36,
+            "gain": 0.12,
+            "s_chain": 0.28
+          },
+          "imp": {
+            "aspd": 0.03
+          },
+          "temper": 0,
+          "name": "The Late Applause",
+          "arm": 12,
+          "myth": "applause",
+          "fresh": 1
+        },
+        {
+          "id": 319185382,
+          "slot": "boots",
+          "base": 3,
+          "rarity": 2,
+          "il": 9,
+          "st": {
+            "armour": 31,
+            "ms": 0.08,
+            "flaskp": 0.28
+          },
+          "imp": {
+            "rush": 0.14
+          },
+          "temper": 0,
+          "name": "Widow’s Echo",
+          "arm": 20
+        }
+      ],
+      "talents": {
+        "root": 1,
+        "c1": 1
+      },
+      "mods": {
+        "fissure": "fork"
+      },
+      "tier": 0,
+      "seed": 4124,
+      "pal": "dawn",
+      "omens": [
+        "breath",
+        "swift"
+      ],
+      "isle": "Behind the Veil",
+      "kills": 1223,
+      "first": false,
+      "clears": 25,
+      "tips": {
+        "altar": 1,
+        "runner": 1,
+        "keeper": 1
+      },
+      "boss": "banquet",
+      "faced": [
+        "pascal",
+        "doves",
+        "aurelienne",
+        "parasol",
+        "guest",
+        "widow",
+        "pippin",
+        "stag",
+        "gleaner",
+        "banquet"
+      ],
+      "dry": {
+        "r": 0,
+        "m": 6
+      },
+      "codex": {
+        "daybreak": 1
+      },
+      "sift": 2,
+      "realm": "orchards",
+      "node": "orchards.secret",
+      "best": 1,
+      "depth": 0,
+      "sun": "carry",
+      "socket": {
+        "id": "verse",
+        "skill": "fissure",
+        "eclipse": false
+      },
+      "patron": "stag",
+      "length": 0,
+      "finished": true,
+      "parcel": [
+        {
+          "id": 319185380,
+          "slot": "ring",
+          "base": 1,
+          "rarity": 2,
+          "il": 10,
+          "st": {
+            "execute": 0.29,
+            "dmg": 11,
+            "life": 35
+          },
+          "imp": {
+            "life": 20,
+            "loh": 3
+          },
+          "temper": 0,
+          "name": "Ironbound Oath Ring",
+          "trophy": {
+            "boss": "pippin",
+            "roll": 22
+          }
+        }
+      ],
+      "difficulty": 0,
+      "times": {}
+    }
+  ],
+  "chart": {
+    "records": {
+      "shelf.arrival": 1,
+      "shelf.west": 1,
+      "shelf.watch": 1,
+      "shelf.a": 1,
+      "shelf.east": 1,
+      "shelf.tide": 1,
+      "shelf.b": 1,
+      "shelf.gate": 1,
+      "shelf.ruler": 1,
+      "shelf.hunt": 1,
+      "shelf.clue": 1,
+      "shelf.secret": 1,
+      "orchards.arrival": 1,
+      "orchards.west": 1,
+      "orchards.watch": 1,
+      "orchards.a": 1,
+      "orchards.east": 1,
+      "orchards.tide": 1,
+      "orchards.b": 1,
+      "orchards.gate": 1,
+      "orchards.ruler": 1,
+      "orchards.hunt": 1,
+      "orchards.clue": 1,
+      "orchards.secret": 1
+    },
+    "opened": [],
+    "carried": [
+      "shelf",
+      "orchards"
+    ],
+    "fragments": [
+      "verse",
+      "ash",
+      "splinter"
+    ],
+    "eclipses": [
+      "verse",
+      "ash"
+    ],
+    "bound": false,
+    "hunts": [
+      "shelf.hunt",
+      "orchards.hunt"
+    ]
+  }
+}
