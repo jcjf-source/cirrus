@@ -70,7 +70,7 @@ export function wardrobe(ui) {
     const parts = ['sword', 'helm', 'chest', 'gloves', 'boots'];
     $('.fitting-parts').innerHTML = parts.map((slot) => {
       const it = kit[slot], style = slot === 'sword' ? BASES.sword[swordLook(it)].name : ARMOUR[look[slot]];
-      return `<div>${itemArt(slot, it?.base, it?.rarity === 3 && it.myth)}<span>${SLOTS[slot]}</span><b>${style}</b></div>`;
+      return `<div>${itemArt(slot, it?.base, it?.rarity === 3 && it.myth, it?.set)}<span>${SLOTS[slot]}</span><b>${style}</b></div>`;
     }).join('');
     const box = $('#portrait'), w = Math.max(1, Math.round(box.clientWidth)), h = Math.max(1, Math.round(box.clientHeight));
     const canvas = g.heroShot(w, h, kit, f.angle);

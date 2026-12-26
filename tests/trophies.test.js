@@ -129,8 +129,8 @@ test('fixed silhouettes, icons and full-set colours work without changing the so
   assert.equal(SETS.length, 4);
   assert.deepEqual(Object.keys(REGALIA).sort(), SETS.map((s) => s.id).sort());
   const worn = newAccount().heroes[0].gear, original = structuredClone(worn);
-  const hasIcon = (slot, base, myth) => {
-    const path = itemArt(slot, base, myth).match(/src="([^"]+)"/)[1];
+  const hasIcon = (slot, base, myth, set) => {
+    const path = itemArt(slot, base, myth, set).match(/src="([^"]+)"/)[1];
     assert.ok(existsSync(new URL('../' + path, import.meta.url)), path);
     return path;
   };
@@ -142,12 +142,17 @@ test('fixed silhouettes, icons and full-set colours work without changing the so
         assert.equal(kit.sword.base, base);
         const shape = swordLook(kit.sword);
         assert.ok([0, 1, 2].includes(shape));
-        assert.ok(path.endsWith('sword-' + shape + '.webp'));
+        const own = 'art/ui/item-sword-' + base + '.webp';
+        assert.equal(path, existsSync(new URL('../' + own, import.meta.url)) ? own : 'art/ui/item-sword-' + shape + '.webp');
       }
     }
   }
   for (const m of MYTHICS) hasIcon(m.slot, m.base, m.id);
   for (const set of SETS) {
+    for (const { slot, base } of set.pieces) {
+      const own = 'art/ui/item-' + slot + '-' + set.id + '.webp';
+      assert.equal(hasIcon(slot, base, null, set.id), existsSync(new URL('../' + own, import.meta.url)) ? own : hasIcon(slot, base));
+    }
     const sample = fittings(worn, { set: set.id });
     const look = heroLook(sample);
     assert.equal(look.set, set.id);

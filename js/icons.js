@@ -1,6 +1,6 @@
 // The pictures of the menus. All are paintings, cut from concept-art/ by tools/uikit.py, but for the islands and the loudspeaker, which are drawn here as SVG.
 import { swordLook } from './items.js';
-import { PORTRAITS } from './roster.js';
+import { PORTRAITS, ITEM_ART } from './icon_index.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
 export const skillArt = (id) => pic(id);
 export const glyph = (id) => pic('glyph-' + id);
@@ -11,10 +11,16 @@ export const buffArt = (id) => pic(['hunger', 'oath', 'gift', 'still', 'husk'].i
 export const bossArt = (id, met = true) => pic('boss-' + (met && PORTRAITS.has(id) ? id : 'other'), 'emblem ' + (met ? '' : 'unmet'));
 
 /* ---------- what can be worn ---------- */
-// one picture for each base. Six swords share three blades, as they do in his hands (look in items.js)
+// A base can get its own icon before the matching blade or set model is ready.
 // mythics with a painting of their own
 const MYTHIC = { crown: 'helm-crown', grasp: 'gloves-grasp', wing: 'boots-wing', heart: 'amulet-heart' };
-export const itemArt = (slot, base = 0, myth) => pic('item-' + (MYTHIC[myth] || `${slot}-${slot === 'sword' ? swordLook({ base }) : base}`));
+export function itemArt(slot, base = 0, myth, set) {
+  const piece = slot + '-' + set, direct = slot + '-' + base;
+  if (set && ITEM_ART.has(piece)) return pic('item-' + piece);
+  if (myth && ITEM_ART.has(MYTHIC[myth])) return pic('item-' + MYTHIC[myth]);
+  const key = slot === 'sword' && !ITEM_ART.has(direct) ? 'sword-' + swordLook({ base }) : direct;
+  return pic('item-' + key);
+}
 
 /* ---------- drawn ---------- */
 const stops = (a) => a.map((c, i) => `<stop offset="${(i / (a.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('');

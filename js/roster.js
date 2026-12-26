@@ -16,8 +16,8 @@ export const COURTS = {
 };
 export const BEYOND = ['collector', 'shipbreaker', 'below', 'seat', 'cartographer', 'nightfall'];
 
-// An entry here opts into art/ui/boss-<id>.webp. Portraits and 3D bodies can ship separately.
-export const PORTRAITS = new Set(['aurelienne', 'stag', 'lamp', 'choir', 'duel', 'dragon']);
+// Portraits and 3D bodies can ship separately.
+export { PORTRAITS } from './icon_index.js';
 
 const cast = {
   pascal: ['Pascal, Keeper of the Steps', 'sentinel', 'Dodge the rush. Strike while he lies at the rim.'],

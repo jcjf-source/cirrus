@@ -1120,7 +1120,7 @@ export class UI {
   }
   // a mythic may have a picture of its own; a rare that has only borrowed its power keeps the look of its base
   icon(it) {
-    return itemArt(it.slot, it.base, it.rarity === 3 && it.myth);
+    return itemArt(it.slot, it.base, it.rarity === 3 && it.myth, it.set);
   }
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
@@ -1282,7 +1282,7 @@ export class UI {
         .map((l) => `<p class="myth">${l.text}</p>`)
         .join('') +
       (S
-        ? `<div class="setof"><h4>${S.name}<span>${S.pieces.map((q) => `<i class="${gear.some((w) => w?.set === it.set && w.slot === q.slot) ? 'on' : ''}" title="${q.name}">${itemArt(q.slot, q.base)}</i>`).join('')}</span></h4>${L.filter(
+        ? `<div class="setof"><h4>${S.name}<span>${S.pieces.map((q) => `<i class="${gear.some((w) => w?.set === it.set && w.slot === q.slot) ? 'on' : ''}" title="${q.name}">${itemArt(q.slot, q.base, null, it.set)}</i>`).join('')}</span></h4>${L.filter(
             (l) => l.kind === 'set',
           )
             .map((l) => `<p class="${l.on ? 'on' : ''}"><b>${l.n}</b>${l.text.replace(/^\d+ worn: /, '')}</p>`)
