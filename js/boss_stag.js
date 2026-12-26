@@ -206,7 +206,7 @@ function dress(mat) {
             else if(lay==1){ w/=w.x+w.y+w.z; vec3 q=vB*2.6; skin=(leafAt(q.zy)*w.x+leafAt(q.xz)*w.y+leafAt(q.xy)*w.z)*(.4+1.1*dot(tint,vec3(.4,.5,.1)))*1.5; gilt=1.; }
             else if(lay==2){ w/=w.x+w.y+w.z; vec3 q=vB*1.7; skin=(mossAt(q.zy)*w.x+mossAt(q.xz)*w.y+mossAt(q.xy)*w.z)*tint*2.4; soft=1.; }
             else if(lay==3){ skin=texture2D(uArt,vPaint.xy).rgb; float l=dot(skin,vec3(.3,.59,.11)); vec3 white=vec3(1.04,.92,.75)*(.2+1.35*l);
-              skin=mix(white,skin*vec3(1.42,1.1,.72),smoothstep(.25,.75,uBurn*1.5-.5*fract(vB.y*1.3)))*tint; soft=.72; }
+              skin=mix(white,skin*vec3(1.3,1.1,.84),smoothstep(.25,.75,uBurn*1.5-.5*fract(vB.y*1.3)))*tint; soft=.72; }
             else if(vPaint.z>.5){ skin=texture2D(uArt,vPaint.xy).rgb; float warm=(skin.r-skin.b)/max(skin.r,.001);
               if(vPaint.x<${f4((SHEET.lamp[0] + SHEET.lamp[2] + 1) / SHEETS[0])}){ float v=(vPaint.y*${f4(SHEETS[1])}-${f4(SHEET.lamp[1])})/${f4(SHEET.lamp[3])}; lit=smoothstep(.3,.31,v)*smoothstep(.665,.655,v)*smoothstep(.09,.3,skin.r); }
               gilt=1.-lit; skin*=mix(1.05,1.25,lit); }
