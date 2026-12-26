@@ -57,7 +57,14 @@ const shelf = async (who, sculpture) => {
   await m.painted(who);
   return m.shelf[who](mesh);
 };
+// The same for those in the Painted Orchards
+const orchard = async (who, body, sculpture) => {
+  const [m, { default: mesh }] = await Promise.all([body, sculpture]);
+  await m.painted(who);
+  return m[who](mesh);
+};
 const FETCH = {
+    widow: () => orchard('widow', import('./boss_widow.js'), import('./mesh/boss_widow.js')),
     // A new model may reuse its existing court fight: these bring a body and nothing else
     pascal: () => shelf('pascal', import('./mesh/boss_pascal.js')),
     doves: () => shelf('doves', import('./mesh/boss_doves.js')),
