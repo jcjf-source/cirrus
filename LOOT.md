@@ -4,11 +4,11 @@ One base can support an ordinary drop, a rare, a mythic, a set piece and several
 
 ## What needs art
 
-The three blades below have painted icons and reference sheets. The next step is a distinct model for each, starting with **Bellringer**. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only. **Outfit turnaround** and **Blade turnaround** open the corresponding reference sheet when one exists.
+The three blades below have painted icons and reference sheets. Bellringer and the four Condemned pieces have their own models. Headsman’s Argument and Moonhook are next. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only. **Outfit turnaround** and **Blade turnaround** open the corresponding reference sheet when one exists.
 
 | Priority | Sword base | Current shape | Production status |
 |---|---|---|---|
-| 1 | Bellringer | Arena Slab | [Turnaround](concept-art/items/turnaround_sword_bellringer.jpg) and [icon](art/ui/item-bellringer.webp) ready. Model pending |
+| 1 | Bellringer | Bellringer | [Turnaround](concept-art/items/turnaround_sword_bellringer.jpg) and [icon](art/ui/item-bellringer.webp) ready. [Model](js/mesh/blade_bellringer.js) includes swinging bells |
 | 2 | Headsman’s Argument | Crescent Reaver | [Turnaround](concept-art/items/turnaround_sword_headsman.jpg) and [icon](art/ui/item-headsman.webp) ready. Model pending |
 | 3 | Moonhook | Crescent Reaver | [Turnaround](concept-art/items/turnaround_sword_moonhook.jpg) and [icon](art/ui/item-moonhook.webp) ready. Model pending |
 
@@ -23,14 +23,14 @@ The Arena Slab, Crescent Reaver and Thorned Flamberge already have different sha
 | Vigil of the Long Night | Helm, chest | Amulet, ring | Eclipse plate, violet and pearl |
 | The Butcher’s Due | Gloves, boots | Amulet | Eclipse plate, oxblood and copper |
 
-If only one set can get a bespoke pass, start with **The Condemned**. It has the most visible slots and a sword. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination.
+The Condemned has a painted helm, chest and boots with moving chains, plus its own sword, Condemned Man’s Answer. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination.
 
 ## Asset and save keys
 
 | Asset | Current coverage | Where to hook it up |
 |---|---|---|
-| Weapon silhouettes | Three profiles for six greatswords | [Blade geometry](js/sword.js) and [guards and grips](tools/swords.mjs). The blade runs up +Y with the cutting edge across X. `swordLook` in [items.js](js/items.js) selects the 3D profile and fallback icon. |
-| Wearable armour | Three looks for each of helm, chest, gloves and boots | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
+| Weapon silhouettes | Four base profiles and one set blade | [Blade geometry](js/sword.js) and [guards and grips](tools/swords.mjs). The blade runs up +Y with the cutting edge across X. `swordLook` in [items.js](js/items.js) selects the model independently of the saved base. [Gear](js/gear.js) fetches the painted models on demand. |
+| Wearable armour | Three looks per slot plus the three painted Condemned pieces | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
 | Jewellery | Five ring and five amulet icons | [Icons](js/icons.js) only. No turnarounds or worn meshes. |
 | Painted icons | 36 base images, four Condemned pieces and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Named blades use the `icon` in [items.js](js/items.js). Other items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
 

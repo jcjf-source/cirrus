@@ -1,7 +1,8 @@
 // The gladiator: one skinned body, inverse-kinematic limbs led by the sword, springs for everything that lags, and real cloth.
 import { T, glowMat, charMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
 import { REGALIA } from './regalia.js';
-import { EDGE, FLAME, swordGeo } from './sword.js';
+import { EDGE, FLAME, PAINTED, swordGeo } from './sword.js';
+import { Pendant, Trail, fetchGear, gear, laid, paints } from './gear.js';
 import { unpack } from './mesh.js';
 import { engraving } from './filigree.js';
 import { BONES, FRAMES, SIZE } from './herorig.js';
@@ -131,15 +132,19 @@ const SLOTS = ['helm', 'chest', 'gloves', 'boots'],
     { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
     { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
     { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x2c2638, light: 0x55496a, trim: 0x8f7040 } },
-  ];
+    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x24252a, light: 0x55534f, trim: 0x4d3b31 } },
+  ],
+  // looks that were sculpted to a painting (js/gear.js), and are only fetched for whoever wears them. What there is none of is as it was
+  WORN = { 3: 'condemned' },
+  piece = (s, k = 0) => (WORN[k] ? gear(WORN[k])?.mesh[s + k] : mesh[s + k]) ?? mesh[s + '0'];
 // a look with nothing that glows still needs a mesh to draw: one triangle without size
 const NOTHING = new T.BufferGeometry();
 for (const [k, w] of Object.entries({ position: 3, normal: 3, color: 3, skinIndex: 4, skinWeight: 4 }))
   NOTHING.setAttribute(k, new T.BufferAttribute(new Float32Array(3 * w), w));
 NOTHING.userData.keep = 1;
 const dress = (look, key) => {
-  const G = SLOTS.map((s) => mesh[s + (look[s] ?? 0)][key]).filter(Boolean),
-    U = G.map(unpack),
+  const G = SLOTS.map((s) => piece(s, look[s])[key]).filter(Boolean),
+    U = G.map(laid),
     n = U.reduce((a, g) => a + g.attributes.position.count, 0),
     out = new T.BufferGeometry();
   if (!n) return NOTHING;
@@ -150,7 +155,10 @@ const dress = (look, key) => {
     ['mark', 3, Uint8Array, true],
     ['skinIndex', 4, Uint8Array],
     ['skinWeight', 4, Uint8Array, true],
+    ['paint', 4, Uint16Array, true],
+    ['paint2', 4, Uint16Array, true],
   ]) {
+    if (k.startsWith('paint') && !U.some((g) => g.attributes[k])) continue;
     const a = new C(n * w);
     let o = 0;
     for (const g of U) {
@@ -201,6 +209,14 @@ for (const c of Object.values(CLIPS))
     }
   });
 
+// A live character swaps in a finished model on arrival. A portrait is
+// drawn only once, so its owner also needs to know when to redraw it.
+export function pendingOutfit(look, sword) {
+  const keys = new Set([PAINTED[sword], ...SLOTS.map((s) => WORN[look[s]])]);
+  const missing = [...keys].filter((key) => key && !gear(key));
+  return missing.length ? Promise.all(missing.map(fetchGear)) : null;
+}
+
 export class Hero extends Limbs {
   constructor(scene) {
     super();
@@ -209,9 +225,9 @@ export class Hero extends Limbs {
     this.root.add(this.body);
     scene.add(this.root);
     const cut = engraving(),
-      mat = (this.mat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0, mail: 330 })),
+      mat = (this.mat = paints(charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0, mail: 330 }))),
       // the sword has its own material, so nothing switches between skinned and plain shaders; it flashes and glows with the body
-      blade = (this.bladeMat = charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0, hone: 0.34 })),
+      blade = (this.bladeMat = paints(charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0, hone: 0.34 }))),
       silhouette = () => {
         const m = new T.MeshBasicMaterial({ color: 0x7a2a52, depthFunc: T.GreaterDepth, depthWrite: false, side: T.DoubleSide });
         m.onBeforeCompile = (s) => {
@@ -220,6 +236,8 @@ export class Hero extends Limbs {
         return m;
       };
     for (const k of ['uFlash', 'uFlashC', 'uRim']) blade.userData.u[k] = mat.userData.u[k];
+    const iron = (this.linkMat = charMat(RIM, 0.05));
+    for (const k of ['uFlash', 'uFlashC']) iron.userData.u[k] = mat.userData.u[k];
     this.sil = silhouette();
     this.bladeSil = silhouette();
     this.gems = glowMat(1.5);
@@ -296,11 +314,14 @@ export class Hero extends Limbs {
       drag: s(),
     };
   }
-  // look: { helm, chest, gloves, boots }, each 0 the pit gladiator, 1 the Duskborn champion or 2 the eclipse sovereign
+  // look: { helm, chest, gloves, boots }, each 0 the pit gladiator, 1 the Duskborn champion, 2 the eclipse sovereign or 3 the Condemned
   wear(look) {
     const key = SLOTS.map((s) => look[s] ?? 0).join('') + (look.set || '');
     if (key === this.worn) return;
     this.worn = key;
+    // one that has to be fetched first: the plainest until then
+    const far = SLOTS.map((s) => WORN[look[s]]).find((k) => k && !gear(k));
+    if (far) fetchGear(far).then(() => this.worn === key && ((this.worn = ''), this.wear(look)), console.warn);
     const S = this.skins,
       body = dress(look, 'main'),
       low = dress(look, 'low'),
@@ -314,14 +335,28 @@ export class Hero extends Limbs {
     S.glow.geometry = glow;
     S.glow.visible = glow !== NOTHING;
     u.uTrim.value.set(dye?.trim ?? LOOKS[Math.max(look.helm ?? 0, look.chest ?? 0, 1)].trim);
+    for (const s of SLOTS) if (gear(WORN[look[s]])) u.uArt.value = gear(WORN[look[s]]).art;
+    // the broken ends of the shackles
+    for (const c of this.trails ?? []) {
+      c.removeFromParent();
+      c.dispose(); // instance buffer only, shared link geometry stays cached
+    }
+    const { link, trails } = gear(WORN[look.boots])?.mesh ?? {};
+    this.trails = (trails ?? []).map(([bone, at]) => new Trail(unpack(link), this.chrome ?? this.linkMat, this.j[bone], at));
+    if (trails) this.root.add(...this.trails);
     u.uVein.value.set(L.vein).multiplyScalar(1.6);
     this.cape.m.visible = !!L.cape;
     if (L.cape) for (const cloth of [this.cape, this.waist]) cloth.dye(L.cape);
   }
   setSword(base, rarity) {
-    const g = swordGeo(base, rarity);
+    const g = swordGeo(base, rarity),
+      key = (this.held = base + '_' + rarity);
+    // one that has to be fetched first: a plain one until then
+    if (PAINTED[base] && !gear(PAINTED[base])) fetchGear(PAINTED[base]).then(() => this.held === key && this.setSword(base, rarity), console.warn);
     this.sword.clear();
-    const b = new T.Mesh(g.s, this.bladeMat),
+    if (g.art) this.bladeMat.userData.u.uArt.value = g.art;
+    this.hung = (g.hang ?? []).map(([geo, at]) => new Pendant(geo, this.chrome ?? this.bladeMat, at));
+    const b = new T.Mesh(g.s, this.chrome ?? this.bladeMat),
       e = new T.Mesh(g.g, (this.edgeMat ??= glowMat())),
       far = new T.Mesh(g.o, this.bladeSil);
     b.castShadow = true;
@@ -329,7 +364,7 @@ export class Hero extends Limbs {
     far.renderOrder = 1;
     far.userData.sil = 1;
     b.add(far);
-    this.sword.add(b, e);
+    this.sword.add(b, e, ...this.hung);
     this.edge = FLAME[rarity];
     this.smoke = rarity > 0;
     this.bladeMat.userData.u.uVein.value.set(EDGE[rarity]).multiplyScalar(1.5);
@@ -612,6 +647,8 @@ export class Hero extends Limbs {
     this.j.back.rotation.x = Math.max(aft * 0.6, spring(s.back, aft * 0.7 + spd * 0.22, 200, 14, dt)) + fl;
 
     this.root.updateMatrixWorld(true);
+    for (const h of this.hung) h.swing(dt);
+    for (const c of this.trails) c.update(dt, this.root);
     if (this.cape.m.visible) {
       // the gust of a blow, from when the blade comes round until it has stopped
       const G0 = GUST[this.cname],

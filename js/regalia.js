@@ -1,11 +1,11 @@
 // Each armour slot fits the Gladiator's existing skeleton. Numbers are mesh
-// suffixes, in the order Pit Gladiator, Duskborn Champion, Eclipse Sovereign.
+// suffixes, in the order Pit Gladiator, Duskborn Champion, Eclipse Sovereign, The Condemned.
 // Only set pieces override the slot. Finishing a set also dyes the cloth,
 // including sets finished by a piece of jewellery.
-export const ARMOUR = ['Pit Gladiator', 'Duskborn Champion', 'Eclipse Sovereign'];
+export const ARMOUR = ['Pit Gladiator', 'Duskborn Champion', 'Eclipse Sovereign', 'The Condemned'];
 export const REGALIA = {
   condemned: {
-    pieces: { helm: 0, chest: 0, boots: 0 },
+    pieces: { helm: 3, chest: 3, boots: 3 },
     trim: 0xd8914a, vein: 0xffa855,
     cape: { dark: 0x491f12, light: 0xd07729, trim: 0xf2bf6d },
   },
