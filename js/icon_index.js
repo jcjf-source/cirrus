@@ -1,5 +1,6 @@
 // Generated from art/ui/ and concept-art/ by node tools/preload.mjs.
 export const PORTRAITS = new Set(["aurelienne","choir","doves","dragon","duel","gleaner","guest","lamp","parasol","pascal","pippin","stag","table","widow"]);
+export const STAGE_ART = new Set(["orchards-arrival","orchards-clue","orchards-east","orchards-gate","orchards-tide","orchards-watch","orchards-west","shelf-arrival","shelf-clue","shelf-east","shelf-gate","shelf-tide","shelf-watch","shelf-west"]);
 export const ITEM_ART = new Set([
   "amulet-0",
   "amulet-1",

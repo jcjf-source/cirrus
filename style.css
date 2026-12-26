@@ -740,54 +740,155 @@ body.touch #skills button {
   width: calc(var(--s) * 1px);
   height: calc(var(--s) * 1px);
   margin: 0 calc(var(--s) * -0.5px) calc(var(--s) * -0.5px) 0;
-}
-body.touch #skills button {
+  border: 0;
+  border-image: none;
   background: none;
   box-shadow: none;
+  overflow: visible;
+}
+/* Gothic cathedral frames painted over each mobile button: rose window, quatrefoils, lancet arches */
+body.touch #skills button::before {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  background: center / contain no-repeat;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 3px 6px #000b);
 }
 body.touch #skills .art,
 body.touch #skills button > i,
 body.touch #skills .rdy::after {
-  inset: 4%;
+  inset: 10%;
+  border-radius: 50%;
 }
 body.touch #skills .art {
   background: var(--iron);
   box-shadow: 0 2px 8px #000a;
+  overflow: hidden;
+}
+body.touch #skills button > b,
+body.touch #skills em {
+  z-index: 3;
+}
+/* Primary attack anchor: grand rose-window bezel + circular Umbra orbit */
+body.touch #skills .t-attack::before {
+  inset: -20%;
+  background-image: url('art/ui/touch-attack.webp');
+}
+body.touch #skills .t-attack .art,
+body.touch #skills .t-attack > i,
+body.touch #skills .t-attack.rdy::after {
+  inset: 16%;
+}
+body.touch #skills .t-attack .orbit {
+  inset: 11%;
+  z-index: 3;
+}
+/* Inner combat skills: ornate dark-iron & gold medallions */
+body.touch #skills .t-fissure::before,
+body.touch #skills .t-whirl::before {
+  inset: -20%;
+  background-image: url('art/ui/touch-quatrefoil.webp');
+}
+body.touch #skills .t-fissure .art,
+body.touch #skills .t-fissure > i,
+body.touch #skills .t-fissure.rdy::after,
+body.touch #skills .t-whirl .art,
+body.touch #skills .t-whirl > i,
+body.touch #skills .t-whirl.rdy::after {
+  inset: 15%;
+}
+/* Utility circles (Dodge & Flask): sleek dark-iron Gothic collars with wide windows */
+body.touch #skills .t-dodge::before,
+body.touch #skills .t-flask::before {
+  inset: -14%;
+  background-image: url('art/ui/touch-flask.webp');
+}
+body.touch #skills .t-dodge .art,
+body.touch #skills .t-dodge > i,
+body.touch #skills .t-dodge.rdy::after,
+body.touch #skills .t-flask .art,
+body.touch #skills .t-flask > i,
+body.touch #skills .t-flask.rdy::after {
+  inset: 8%;
+}
+/* Outer arc skills: pointed Gothic cathedral lancet arches */
+body.touch #skills .t-leap::before,
+body.touch #skills .t-chain::before,
+body.touch #skills .t-roar::before {
+  inset: -18%;
+  background-image: url('art/ui/touch-arch.webp');
+}
+body.touch #skills .t-leap .art,
+body.touch #skills .t-leap > i,
+body.touch #skills .t-leap.rdy::after,
+body.touch #skills .t-chain .art,
+body.touch #skills .t-chain > i,
+body.touch #skills .t-chain.rdy::after,
+body.touch #skills .t-roar .art,
+body.touch #skills .t-roar > i,
+body.touch #skills .t-roar.rdy::after {
+  inset: 4% 14% 4% 14%;
+  border-radius: 0;
+  clip-path: polygon(50% 2%, 82% 22%, 94% 44%, 94% 98%, 6% 98%, 6% 44%, 18% 22%);
+}
+/* Ultimate (Nightfall): gilded cathedral arch */
+body.touch #skills .t-night::before {
+  inset: -24%;
+  background-image: url('art/ui/touch-arch-ult.webp');
+}
+body.touch #skills .t-night .art,
+body.touch #skills .t-night > i,
+body.touch #skills .t-night.rdy::after {
+  inset: 5% 17% 10% 17%;
+  border-radius: 0;
+  clip-path: polygon(50% 2%, 82% 24%, 94% 46%, 94% 98%, 6% 98%, 6% 46%, 18% 24%);
 }
 body.touch #skills .on .art {
   box-shadow:
     0 0 0 2px #e6cc8c,
     0 0 16px 2px #ff9c4266;
 }
+body.touch #skills .on::before {
+  filter: drop-shadow(0 0 8px #ffbe6699) brightness(1.18);
+}
 body.touch #skills em.key {
   display: none;
 }
 body.touch #skills em {
-  right: 0;
-  bottom: -3px;
+  right: -2px;
+  bottom: -4px;
+  border-radius: 999px;
 }
 body:not(.touch) #skills .t-attack {
   display: none;
 }
 #stick {
   position: absolute;
-  width: 124px;
-  height: 124px;
-  margin: -62px;
+  width: 138px;
+  height: 138px;
+  margin: -69px;
   border-radius: 50%;
-  background: radial-gradient(circle, #18171e00 42%, #18171e66);
-  border: 1.5px solid #ffe9b8b0;
+  background:
+    url('art/ui/touch-stick.webp') center / contain no-repeat,
+    radial-gradient(circle, #18171e00 38%, #14131978 72%, #0000 74%);
+  border: 0;
+  filter: drop-shadow(0 3px 8px #000a);
 }
 #stick i {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 54px;
-  height: 54px;
-  margin: -27px;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, #8b774b, #1b1a21 75%);
-  border: 2px solid #ffe9b8;
+  background: radial-gradient(circle at 45% 32%, #4a454d, #18171e 72%);
+  border: 2px solid #c9a96e;
+  box-shadow:
+    inset 0 2px 4px #ffffff26,
+    0 2px 8px #000c;
 }
 #sail {
   position: absolute;
@@ -2928,6 +3029,22 @@ u.top::after {
 #chart .on .in {
   fill: #fffdf0;
 }
+#chart image.s {
+  opacity: 0.45;
+  filter: saturate(0.28) brightness(0.75);
+  transition: opacity 0.2s, filter 0.2s;
+}
+#chart .ok image.s {
+  opacity: 0.92;
+  filter: saturate(0.95) brightness(1.05) drop-shadow(0 0 1.2px #e07855aa);
+}
+#chart .on image.s {
+  opacity: 1;
+  filter: saturate(1.18) brightness(1.2) drop-shadow(0 0 1.4px #ffd87ecc);
+}
+#chart .sel image.s {
+  opacity: 1;
+}
 #chart .on text {
   fill: #ffe6b0;
 }
@@ -2977,6 +3094,25 @@ u.top::after {
   min-height: 164px;
   display: flex;
   flex-direction: column;
+}
+.star .crest {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 10px;
+}
+.star .crest img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px #000c) saturate(0.85);
+  transition: filter 0.2s;
+}
+.star.key .crest img {
+  width: 132px;
+  height: 132px;
+}
+.star.on .crest img {
+  filter: drop-shadow(0 4px 14px #000c) drop-shadow(0 0 10px #ffd87e55) saturate(1.1);
 }
 .star h3 {
   color: #ffe9b8;

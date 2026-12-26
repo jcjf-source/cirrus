@@ -14,6 +14,8 @@ python3 -m http.server 8000
 
 On Windows, use `python -m http.server 8000 --bind 127.0.0.1`. Open http://localhost:8000. An internet connection is needed because three.js (0.170.0) loads from jsDelivr and the fonts from Google Fonts.
 
+With Node installed, `npx serve . -l 8000` also works from this folder. Use the same browser, host and port each time to see your local saves.
+
 The title tracks game files, islands and scenery, characters, and lighting and effects. Each bar counts completed files or preparation steps. The caption names the current task. Play becomes available once the starting scene is ready. Other bosses and music can load in the background. If a required file or the 3D renderer fails, **Try again** reloads the page.
 
 ## Try the campaign
@@ -169,7 +171,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/firelight.js` | The lamps that follow the camera from fire to fire, and the pools of light they lay on the floor |
 | `js/eclipse.js` | The ring of ink smoke under the gladiator; its gold tip points to the next goal |
 | `js/veil.js` | The curtain of cloud while an island is made |
-| `js/icons.js` | Which picture from `art/ui/` stands for an item, skill, menu, omen, buff or ruler. Only the islands on the voyage screen and the loudspeaker are drawn, as SVG |
+| `js/icons.js` | Selects paintings for items, skills, menus, omens, buffs, stages and bosses. Stages without a painting use the original SVG islands. |
 | `art/ui/` | Skill and item icons, menu glyphs, omen seals, buffs, rarity frames, the boss bar, the sun round the level, the painting behind the main menu, and the menu kit (panel frame, buttons, dividers, plaque, seals, medallions), cut from `concept-art/` by `tools/uikit.py` (needs Python with Pillow) |
 | `js/gfx.js` | Shared rendering helpers and the one physically based material: stone grain, gold and iron, soft shadows, the sky metal mirrors |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
@@ -177,6 +179,12 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `art/boss/evensong.webp` | Evensong's skin, cut from `concept-art/bosses/evensong_option_b_shattered_unison.jpg` by `tools/evensong.py`. Run it before `tools/boss_choir.mjs`, which sculpts all of Evensong; name some of its parts (`calm laugh weep arm leg gown necks small`) to remake only those. `tools/painted.py` and `tools/wings.mjs` are what both bosses share |
 | `art/boss/ignace.webp` | Ignace's skin, cut from both of his paintings, `concept-art/bosses/ignace_option_a_tending.jpg` and `ignace_option_b_open.jpg`, by `tools/ignace.py`. Run it before `tools/boss_lamp.mjs`, which sculpts him twice: as he starts, and as he is once he opens |
 | `art/boss/sorrel.webp` | Sorrel's skin, cut from `concept-art/bosses/turnaround_sorrel_cracked_champion.png` by `tools/sorrel.py`. Run it before `tools/boss_duel.mjs`, which sculpts him standing as he is painted, so that the front, the side and the back of the painting can be laid on him at once (`js/duelrig.js` knows where each lies) |
+| `art/boss/pascal.webp`, `doves.webp`, `parasol.webp`, `guest.webp` | Cut the Halcyon Shelf skins from the roster turnarounds with `tools/shelf.py <name>`, then run `node tools/<name>.mjs`. The shared mesh tools are in `tools/turnaround.mjs`. |
+| `art/boss/widow.webp`, `pippin.webp`, `trellis.webp` | Run `tools/orchard.py <name>` on the Painted Orchards paintings before `node tools/<name>.mjs`. The shared mesh tools are in `tools/orchard.mjs`. |
+| `art/boss/gleaner.webp`, `banquet.webp` | Run `tools/skin_gleaner.py` or `tools/skin_banquet.py` on the corresponding turnaround, then `node tools/gleaner.mjs` or `node tools/banquet.mjs`. |
+| `art/foe/` | The Keeper, Mason, Usher, Runner and Gardener use `tools/locals.py <name>`. The others use `tools/skin_maw.py`, `tools/skin_cherub.py` or `tools/skin_graft.py`. Run the corresponding `node tools/<name>.mjs` after painting. |
+| `art/gear/` | Use `tools/gear.py <name>` for Bellringer, Answer and Condemned, `tools/skin_storm.py` for Headsman, Moonhook and Storm, and `tools/skin_butcher.py` for Butcher. Run `node tools/<name>.mjs` afterwards. For Vigil, run `node tools/vigil.mjs bake`, then `tools/skin_vigil.py`, then `node tools/vigil.mjs`. |
+| `art/prop/` | `tools/skin_props.py` prepares the scenery paintings for `tools/props.mjs`. Later batches use `tools/props_shelf2.mjs`, `tools/props_shelf3.mjs`, `tools/props_orchards2.mjs` and `tools/props_orchards3.mjs`. |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs`, `sculpt.mjs`, `armour.mjs` and `many.mjs` are shared by the others. `hero.mjs` and `host.mjs` hold many pieces: name some after the command to remake only those |
 
 After editing game scripts, styles, `sfx/` recordings or organ endings in `music/`, run `node tools/preload.mjs` before sharing the build. It updates the module list and gives each changed file a new URL in `index.html`. This keeps imported files, including on-demand bosses, in sync for returning players. Only the startup modules are preloaded.

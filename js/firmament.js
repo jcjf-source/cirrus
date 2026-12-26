@@ -38,7 +38,7 @@ function constellations(c, nodes, chosen) {
     nodes.map((node, i) => {
       const [x,y] = (trials ? beyond : wide)[i], [u,v] = trials ? [i % 2 ? 74 : 26, Math.floor(i / 2) * 32 + 16] : tall[i],
         locked = gate(c, node), won = c.records[node.id], secret = locked && node.key === 'secret',
-        icon = node.boss ? bossArt(node.boss, !secret) : isleArt(PALETTES[node.pal], i),
+        icon = node.boss ? bossArt(node.boss, !secret) : isleArt(PALETTES[node.pal], i, node.id),
         title = secret ? 'Hidden court' : short(node);
       return `<button style="--x:${x}%;--y:${y}%;--u:${u}%;--v:${v}%" data-node="${node.id}"
         aria-label="${title} · ${won ? 'Cleared' : locked ? 'Locked' : 'Available'}"
@@ -88,7 +88,7 @@ function detail(g, node, tier, relight) {
   const boss = BOSSES[node.boss], hidden = locked && node.key === 'secret';
   const desc = descent ? 'Take the procession’s flame. Break the Tide, then bind it at the altar or race Ignace.' :
     hidden ? secretHint(node.realm) : boss ? boss.lines?.[1] || 'Face the Kindly Light beneath the broken halo.' : objectiveText(node);
-  const image = node.boss ? bossArt(node.boss, !hidden) : isleArt(PALETTES[node.pal], 20);
+  const image = node.boss ? bossArt(node.boss, !hidden) : isleArt(PALETTES[node.pal], 20, node.id);
   const heading = `<div class="course-title">${image}<div><small>${node.type}${best ? ' · Best ' + (descent ? clockTime(best) : best) : ''}</small>
     <h3>${hidden ? 'Hidden court' : boss?.name || node.name}</h3></div></div><p class="course-desc">${desc}</p>`;
   if (locked) return heading + `<p class="course-lock">${locked} to unlock</p>`;

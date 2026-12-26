@@ -4,11 +4,9 @@ The campaign covers the Halcyon Shelf and the Painted Orchards. [Practice](READM
 
 ## Firmament stage icons
 
-The seven non-boss stages in each realm currently use [floating islands](js/icons.js). All ten boss portraits are in place. These 14 optional paintings would give the stages their own landmarks on the chart and in the destination panel.
+All 14 non-boss stages have paintings in [the Firmament](js/firmament.js). The chart and destination panel share the same artwork for each stage.
 
 Export **194 × 194 transparent WebP** to `art/ui/`, matching the size of [Pascal’s portrait](art/ui/boss-pascal.webp). Aim for one recognisable silhouette at 48 px, even in greyscale. Leave the lower right clear for the status marker. The game draws names, locks and completion marks. No lettering or border needed.
-
-Start with **Halcyon Steps**, **Still Water**, **First Harvest** and **A Place for Three** to test the two palettes and shapes on the chart. The motifs are suggestions.
 
 | Halcyon Shelf | Filename | Painted Orchards | Filename |
 |---|---|---|---|
@@ -20,7 +18,7 @@ Start with **Halcyon Steps**, **Still Water**, **First Harvest** and **A Place f
 | The Stair of Guests · ascending white stairs | `stage-shelf-gate.webp` | The Long Table · antlered banquet table | `stage-orchards-gate.webp` |
 | Still Water · a blade and its reflection | `stage-shelf-clue.webp` | A Place for Three · three offering plates | `stage-orchards-clue.webp` |
 
-The current islands remain available until the paintings are integrated in [the Firmament](js/firmament.js).
+[Floating islands](js/icons.js) remain available as a fallback for stages without artwork.
 
 ## Art agent checklist for Vigil and the Butcher
 
