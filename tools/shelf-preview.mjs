@@ -61,6 +61,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.argv[3] || 8011);
   const server = preview(process.argv[2]);
   server.listen(port, '127.0.0.1', () => {
+    console.log('Click Practice, then press O to see the whole court. Add &wide to start in Wide view.');
     const ids = [...shelf, 'aurelienne', ...orchards, 'gleaner', 'banquet', 'stag',
       ...locals, 'fountain', 'cherub', 'gardener', 'maw', 'graft', 'trellis', 'shelf.clue', 'orchards.clue'];
     for (const id of ids) console.log('http://127.0.0.1:' + server.address().port + '/?dev=' + id);

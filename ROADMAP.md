@@ -8,7 +8,7 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 The [playable prototype](README.md#try-the-campaign) has 144 sites, six Beyond trials and one repeatable Descent. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, medallions and arena plans. The Gleaner and the Guest Beneath the Table still use temporary bodies. Across the full roster, twelve bosses have original models and 54 borrow rigs.
 
-The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. All four Shelf enemies have painted models. The four Orchard enemies still use temporary bodies. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs and direct links to all 14 early missions.
+The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. All four Shelf enemies have painted models. The four Orchard enemies still use temporary bodies. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs, direct links to all 14 early missions and an optional full view of the court.
 
 The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 

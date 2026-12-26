@@ -148,7 +148,8 @@ export function firmament(ui, target) {
           <button id="start-pack" class="quiet">Fight pack</button></div>
           <label>Practice kit<select id="kit">${option('', 'Keep gear', g.practice.kit)}
           ${option('rare', 'Rare gear', g.practice.kit)}${SETS.map((set) => option(set.id, set.name, g.practice.kit)).join('')}</select></label>
-          <button id="safe" class="quiet" aria-pressed="${g.practice.safe}">Invulnerable · ${g.practice.safe ? 'On' : 'Off'}</button>` : ''}
+          <button id="safe" class="quiet" aria-pressed="${g.practice.safe}">Invulnerable · ${g.practice.safe ? 'On' : 'Off'}</button>
+          <button id="wide" class="quiet" aria-pressed="${!!g.practice.wide}">Wide view · ${g.practice.wide ? 'On' : 'Off'}</button>` : ''}
         <label>Patron<select id="patron" aria-label="Patron">${option('', 'Stolen light', s.patron || '')}
         ${unlocked.map((realm) => {
           const id = COURTS[realm.id][4];
@@ -168,11 +169,13 @@ export function firmament(ui, target) {
     if (g.dev) {
       $('#practice-pack').onchange = (ev) => { pack = ev.target.value; };
       $('#kit').onchange = (ev) => { g.practice.kit = ev.target.value; };
-      $('#safe').onclick = () => {
-        g.practice.safe = !g.practice.safe;
-        draw();
-        $('#safe').focus({ preventScroll: true });
-      };
+      for (const id of ['safe', 'wide']) {
+        $('#' + id).onclick = () => {
+          g.practice[id] = !g.practice[id];
+          draw();
+          $('#' + id).focus({ preventScroll: true });
+        };
+      }
     }
     $('#patron').onchange = (ev) => {
       s.patron = ev.target.value || null;

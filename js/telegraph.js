@@ -18,6 +18,22 @@ export function windup(e) {
   return { label: moves[mark.move], progress: e.poseElapsed / mark.duration };
 }
 
+// Pull back just enough for the top of the arriving model to clear the
+// nameplate. Use its posed height, so a submerged Guest stays close. Ease
+// out before the first attack and leave any wider objective shot alone.
+export function entranceDistance(e, distance, focusZ, pitch, fov, height) {
+  if (!e?.fight || e.cycle || e.phase !== 1 || e.dead || !(e.next > 0)) return distance;
+  const t = Math.min(1, e.next / 0.86, e.m.court.move === 'enter' ? e.poseElapsed / 0.44 : 1);
+  const above = Math.max(0, e.m.root.position.y + e.m.h * e.size - 0.8);
+  const ahead = focusZ - e.z;
+  const top = Math.min(0.31, Math.max(0.17, (height <= 520 ? 92 : 154) / height));
+  const slope = (1 - 2 * top) * Math.tan(fov * Math.PI / 360);
+  const s = Math.sin(pitch), c = Math.cos(pitch);
+  const need = (above * c + ahead * s) / slope + above * s - ahead * c;
+  const extra = Math.max(0, Math.min(distance * 0.78, need + 1.8 - distance));
+  return distance + t * t * (3 - 2 * t) * extra;
+}
+
 // Frame the entrance and final pose without locking player movement. Limit
 // the pull on the camera when the player is at the far edge of the court.
 export function actorFocus(e, p) {

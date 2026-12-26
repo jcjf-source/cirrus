@@ -36,6 +36,8 @@ The map covers 12 realms and 144 campaign sites. All ten bosses in the first two
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
 
+**Wide view** in the Firmament keeps the whole court in frame during a fight. Press **O** to switch cameras while playing, or add `&wide` to a Practice link such as [the Nine Doves](http://localhost:8000/?dev=doves&wide) or [the banquet](http://localhost:8000/?dev=banquet&wide). Both views use the same controls, timings and collision.
+
 To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Select a practice outfit or blade. Front, side, back and blade views use a separate mannequin. Choose The Condemned, Regalia of the Storm, Bellringer, Headsman’s Argument or Moonhook to open the matching full-size turnaround in a separate tab. Bellringer has swinging bells. The Condemned has moving chains and its own sword, Condemned Man’s Answer. On a normal crew, select a bag item and press **Try on** to compare without equipping it.
 
 Choose a Shelf or Orchard pack at the foot of the Firmament and click **Fight pack**. This takes you straight to the citadel at the selected tier with your current kit and no omens. Press **G** to replay or switch packs. These direct links start with invulnerability enabled.
@@ -90,7 +92,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/boss_court.js`, `js/court_moves.js`, `js/court_patterns.js` | Shared boss behaviour, attack cues and individual encounter scripts |
 | `js/court_fights.js`, `js/fight_*.js`, `js/guest_echo.js` | Branch fights, bounties, secrets and reflected player moves in the first two realms |
 | `js/court_stage.js`, `js/court_rules.js`, `js/telegraph.js`, `js/court_feedback.js` | Attack timing, warning geometry, camera, impact and death effects |
-| `js/arena_plans.js`, `js/court_floor.js`, `js/court_props.js` | Floor patterns, arena landmarks and attachment positions |
+| `js/arena_plans.js`, `js/court_floor.js`, `js/court_props.js`, `js/court_gallery.js` | Floor patterns, arena landmarks and attachment positions |
 | `js/sites.js`, `js/site_events.js`, `js/secret_sites.js`, `js/relics.js` | Early missions, hazards, hidden packs and riddle courts |
 | `js/shelf_ai.js`, `js/partitions.js`, `js/orchard_ai.js`, `js/harvest.js` | Local attacks, breakables, hedges, bites and harvests |
 | `js/locals.js`, `js/localrig.js`, `art/foe/` | Painted regional enemies and fallback selection |
