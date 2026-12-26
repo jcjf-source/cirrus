@@ -81,7 +81,8 @@ export function prepare() {
     const w = worker();
     w.onerror = fall;
     w.onmessage = ({ data }) => {
-      if (data.b) keep(data.n, data.b);
+      // The recorded sword swing might have arrived before its baked fallback.
+      if (data.b && !store[data.n]) keep(data.n, data.b);
       if (data.sky) {
         air = { sr: data.sr, ch: data.sky };
         onAir?.();
