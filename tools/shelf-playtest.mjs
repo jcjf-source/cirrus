@@ -38,8 +38,14 @@ export async function shelfPlaytest() {
     await g.invite(hero);
     g.sail({ ...hero, drill });
     if (Object.hasOwn(g.s, 'drill')) throw Error('Practice selection leaked into hero data');
-    // A randomly rolled dodge on practice gear must not mask a collision.
-    g.st.evade = 0;
+    // Rush recalculates stats on a kill and again three seconds later.
+    // Remove passive evasion at its source on this throwaway practice kit.
+    for (const item of Object.values(g.s.gear)) {
+      delete item?.st?.evade;
+      delete item?.imp?.evade;
+    }
+    if (id === 'maw') g.s.gear.boots.st.rush = 0.12;
+    g.stats();
     g.summon();
     B = g.world.lay.P[g.bossAt];
     g.paused = false;

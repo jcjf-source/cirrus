@@ -79,7 +79,9 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
   place(food, 1, 0);
   wait(() => maw.st === 'rest', 'bite');
   check(food.dead && maw.chew > 3 && g.p.hp === before, 'A Maw eats the Gardener and spares the player');
+  check(g.pw.rush > 0 && !g.st.evade, 'The swallowed Gardener triggers the kill bonus without restoring passive dodge');
   ticks(110);
+  check(!g.pw.rush && !g.st.evade, 'The next Maw bite tests contact even after the speed bonus expires');
   place(g.p, 0, 0);
   place(maw, 0, -5);
   ready(maw);
