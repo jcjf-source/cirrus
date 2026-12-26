@@ -20,6 +20,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 
 ## Shelf and Orchards sprint
 
+- [x] Show progress on the title while game files, scenery, characters and graphics load. Offer a retry if startup fails.
 - [x] End player voyages after the first two realms. Keep side paths and rematches open, preserve crews saved farther ahead and check [campaign boundaries](tests/campaign_limit.test.js).
 - [x] Equip the painted blades and chains on the player and the Armoury mannequin. Keep the saved base and set IDs stable.
 - [x] Connect the [Orchard pack](tools/orchard-enemies-playtest.mjs). Let Cherubs hit other enemies, Maws eat Gardeners and Harts steal fruit or uproot hedges.

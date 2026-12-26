@@ -11,20 +11,45 @@ let game, ui;
 const cover = $('#cover'),
   // should the painting not arrive, the ship at the dock is still there to look at
   painted = () => game.mode === 'title' && cover.isConnected && !cover.classList.contains('gone') && cover.lastElementChild.naturalWidth > 0;
-try {
-  game = new Game($('#view'), input);
-} catch (e) {
-  $('#load').textContent = 'This browser could not start 3D graphics. Try another browser or turn on hardware acceleration.';
-  throw e;
-}
-ui = new UI(game, input);
-const firstCast = game.invite().catch(() => {}); // the way is clear now that the page itself is in
 let last = performance.now(),
   drawn = 0, // frames, since everything was ready
   lost = false,
   ready = false;
+
+export async function start(loading) {
+  loading.error = 'Could not start 3D graphics. Try another browser or enable hardware acceleration.';
+  game = new Game($('#view'), input);
+  loading.error = 'Could not build the island. Your save is unchanged.';
+  ui = new UI(game, input);
+  $('#hush').hidden = false;
+  watchGraphics();
+  game.stats();
+
+  // Only this voyage's cast gates Play. Optional enemies keep their stand-ins.
+  const cast = game.invite().catch(error => error);
+  await Promise.all([game.raiseWorld(game.s, loading.islands), game.prepareModels(loading.actors)]);
+  loading.error = 'Could not load the encounter. Check your connection and try again.';
+  loading.status(game.s.boss ? 'Loading the encounter' : 'Loading local enemies');
+  const failure = await cast;
+  if (failure) throw failure;
+  loading.error = 'Could not build the island. Your save is unchanged.';
+  game.build();
+  loading.error = 'Could not prepare the scene. Check your connection and try again.';
+  loading.status('Preparing island lighting');
+  await game.unveil();
+  loading.effects(1, 4);
+  titlePose();
+  last = performance.now();
+  requestAnimationFrame(frame);
+  await game.warm(loading);
+  ready = true;
+  showControls();
+  fetchTracks();
+  preloadBosses();
+}
+
 // the system may take the graphics away, most often while the game is in the background. Usually it gives them back
-{
+function watchGraphics() {
   const reload = ['Start again', () => location.reload()];
   let giveUp, was;
   $('#view').addEventListener('webglcontextlost', (e) => {
@@ -50,19 +75,18 @@ let last = performance.now(),
       veil(true, 'The picture would not come back. Your progress is safe.', reload);
     }
   });
+  document.addEventListener('visibilitychange', () => {
+    pause(document.hidden);
+    if (document.hidden && game.p) {
+      game.save();
+      if (game.mode === 'play' && !game.paused && !game.p.dead) ui.open('menu');
+    }
+    last = performance.now();
+  });
+  addEventListener('pagehide', () => game.p && game.save());
 }
-game.stats();
-try {
-  await game.raiseWorld();
-  if (game.s.length !== 0) await firstCast; // populate the approach with the loaded locals
-  game.build();
-} catch (e) {
-  $('#load').textContent = 'Unable to raise the island. Reload to try again. Your save is unchanged.';
-  throw e;
-}
-await game.unveil();
-document.body.classList.add('up');
-{
+
+function titlePose() {
   // the title pose: at the edge of the lawn, looking at the ship, clear of any crates
   const free = ([x, z]) => !game.world.solids.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + 0.6),
     spots = [
@@ -74,44 +98,37 @@ document.body.classList.add('up');
       [6.6, 5.2],
     ],
     at = spots.find(free) || spots[0];
-  game.dressHero();
   game.hero.face = 2.4;
   game.hero.root.position.set(at[0], 0.1, at[1]);
 }
-// the title comes up as soon as it can be drawn; the button follows once every creature is ready too
-requestAnimationFrame(frame);
-try {
-  await game.warm();
-} catch (e) {
-  $('#load').textContent = 'Something got lost on the way here. Check the connection and load the page again.';
-  throw e;
+
+function showControls() {
+  const saved = game.s.finished || game.s.kills > 0 || game.s.clears > 0;
+  $('#load').hidden = true;
+  $('#play').hidden = false;
+  $('#again').hidden = false;
+  if (saved || game.dev || game.readOnly) {
+    $('#play').textContent = game.dev ? 'Practice' : game.readOnly ? 'Play temporarily' : game.s.finished ? 'Board the ship' : 'Continue';
+    const detail = document.createElement('small');
+    detail.textContent = game.readOnly ? 'Save unavailable · original protected' : game.parked ? 'Choose a new voyage' : `Level ${game.s.lvl} · ${game.s.isle}`;
+    $('#play').append(detail);
+  }
+  const play = () => {
+    audioStart();
+    // the painting gives way once the island behind it has been drawn
+    requestAnimationFrame(() => cover.classList.add('gone'));
+    setTimeout(() => cover.remove(), 900);
+    $('#title').hidden = true;
+    $('#hud').hidden = false;
+    game.docked = game.s.finished;
+    if (game.staged()) game.begin();
+    else game.depart();
+    if (game.docked || (game.dev && !game.practice.preview)) ui.voyage();
+  };
+  $('#play').onclick = play;
+  $('#again').onclick = () => characters(game);
 }
-ready = true;
-fetchTracks(); // large, so not before everything the game cannot do without
-const saved = game.s.finished || game.s.kills > 0 || game.s.clears > 0;
-$('#load').hidden = true;
-$('#play').hidden = false;
-$('#again').hidden = false;
-if (saved || game.dev || game.readOnly) {
-  $('#play').textContent = game.dev ? 'Practice' : game.readOnly ? 'Play temporarily' : game.s.finished ? 'Board the ship' : 'Continue';
-  const detail = document.createElement('small');
-  detail.textContent = game.readOnly ? 'Save unavailable · original protected' : game.parked ? 'Choose a new voyage' : `Level ${game.s.lvl} · ${game.s.isle}`;
-  $('#play').append(detail);
-}
-const play = () => {
-  audioStart();
-  // the painting gives way once the island behind it has been drawn
-  requestAnimationFrame(() => cover.classList.add('gone'));
-  setTimeout(() => cover.remove(), 900);
-  $('#title').hidden = true;
-  $('#hud').hidden = false;
-  game.docked = game.s.finished;
-  if (game.staged()) game.begin();
-  else game.depart();
-  if (game.docked || (game.dev && !game.practice.preview)) ui.voyage();
-};
-$('#play').onclick = play;
-$('#again').onclick = () => characters(game);
+
 function frame(now) {
   if (window.__hold) return;
   requestAnimationFrame(frame);
@@ -132,19 +149,13 @@ function frame(now) {
   ui.hud();
   if (ms < 250 && !covered && ready) game.tune(ms, performance.now() - t0);
 }
-document.addEventListener('visibilitychange', () => {
-  pause(document.hidden);
-  if (document.hidden && game.p) {
-    game.save();
-    if (game.mode === 'play' && !game.paused && !game.p.dead) ui.open('menu');
-  }
-  last = performance.now();
-});
-addEventListener('pagehide', () => game.p && game.save());
+
 // the other bosses come aboard one by one while nobody is waiting for them
-for (const id in BOSSES) {
-  if (BOSSES[id].body || !availableBoss(game.conquest, id)) continue;
-  await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 800 }) : setTimeout(r, 200)));
-  await loadBoss(id).catch(() => {});
+async function preloadBosses() {
+  for (const id in BOSSES) {
+    if (BOSSES[id].body || !availableBoss(game.conquest, id)) continue;
+    await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 800 }) : setTimeout(r, 200)));
+    await loadBoss(id).catch(() => {});
+  }
+  window.cirrus = { game, ui, input };
 }
-window.cirrus = { game, ui, input };

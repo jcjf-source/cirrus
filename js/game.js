@@ -163,8 +163,8 @@ class Core {
     return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v)]);
   }
   // makes the next world a little at a time while something else is on the screen. build() then only has to take it
-  async raiseWorld(v = this.s) {
-    const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v)), v.pal, !this.in.touch, true);
+  async raiseWorld(v = this.s, progress) {
+    const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v)), v.pal, !this.in.touch, true, progress);
     let t = performance.now();
     while (!w.work.next().done)
       if (performance.now() - t > 10) {
@@ -361,24 +361,30 @@ class Core {
     this.foes.push(e);
     return e;
   }
-  // Compile every effect and creature up front, so the first fight does not stutter. The models are kept, unseen:
-  // a program is thrown away with the last material that uses it.
-  async warm() {
-    const f = this.fx,
-      g = new T.PlaneGeometry(),
-      k = (this.keepWarm = []);
-    g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3));
-    let t = performance.now();
+  // Prepare the Gladiator and the shared enemies while the level-specific
+  // models download. Keep their materials alive so the driver keeps the programs.
+  async prepareModels(progress) {
     const kinds = Object.keys(D.FOES).filter((q) => q !== 'boss' && !D.FOES[q].body);
-    for (const kind of kinds) {
-      k.push(foeModel(kind).root);
+    const total = kinds.length + 2; // Gladiator, shared enemies, current encounter
+    this.keepWarm = [];
+    this.dressHero();
+    progress(1, total);
+    let t = performance.now();
+    for (const [i, kind] of kinds.entries()) {
+      this.keepWarm.push(foeModel(kind).root);
       shatterGeo(kind);
-      if (performance.now() - t < 40) continue;
+      progress(i + 2, total);
+      if (performance.now() - t < 12) continue;
       await breath();
       t = performance.now();
     }
-    await this.invite();
+  }
+  // The level and local cast are ready. Warm the encounter and combat effects.
+  async warm(loading) {
+    const f = this.fx, g = new T.PlaneGeometry(), k = this.keepWarm;
+    g.setAttribute('color', new T.BufferAttribute(new Float32Array(12), 3));
     this.summon();
+    loading.actors(1, 1, 'Preparing combat effects');
     await breath();
     const plain = [
       f.beamMat(DANGER), // walls of light
@@ -399,11 +405,14 @@ class Core {
     k.push(...plain, ...many, sh.mesh);
     this.horde?.warm(true); // cuts the pieces of the horde
     this.horde?.warm(false);
-    await this.prime(true);
+    loading.effects(2, 4, 'Compiling light and shadow');
+    await breath();
+    await this.prime(true, loading);
+    loading.effects(4, 4);
   }
   // Draws the whole island and everyone on it once, very small, so that no program is compiled and no buffer sent
   // to the graphics chip in the middle of a fight. slowly: let the driver compile on its own threads first
-  async prime(slowly) {
+  async prime(slowly, loading) {
     const r = this.r,
       S = this.scene,
       set = new T.Group(),
@@ -420,6 +429,10 @@ class Core {
       r.setRenderTarget(on);
       set.removeFromParent();
       await hurry(done, 9000);
+      if (loading) {
+        loading.effects(3, 4, 'Drawing the first frame');
+        await breath();
+      }
       S.add(set);
     }
     S.traverse((o) => {

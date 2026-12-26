@@ -85,7 +85,7 @@ const ashMat = (uniforms) =>
 
 // Built at once, or, with slowly, by whoever walks through `work` a piece at a time. show() puts it into the scene.
 class Ground {
-  constructor(scene, lay, palName, rich = true, slowly = false) {
+  constructor(scene, lay, palName, rich = true, slowly = false, progress) {
     this.rich = rich;
     this.scene = scene;
     this.lay = lay;
@@ -106,20 +106,31 @@ class Ground {
     this.smokes = [];
     this.aoP = [];
     this.aoC = [];
-    this.work = this.raise();
+    this.work = this.raise(progress);
     if (!slowly) while (!this.work.next().done);
   }
-  *raise() {
+  *raise(progress) {
     const { P, B } = this.lay;
+    // Count finished construction stages, independent of the number of frame breaks.
+    let done = 0;
+    const stage = (next) => progress?.(done++, P.length + 7, next);
+    stage('Painting the sky');
     this.sky();
     this.clouds();
     yield;
-    for (let i = 0; i < P.length; i++) yield* this.island(P[i], i);
+    for (let i = 0; i < P.length; i++) {
+      stage('Raising island ' + (i + 1) + ' of ' + P.length);
+      yield* this.island(P[i], i);
+    }
+    stage('Building bridges');
     for (const b of B) this.bridge(b);
     yield;
+    stage('Drawing the horizon');
     this.distant();
     yield;
+    stage('Growing the gardens');
     yield* this.foliage();
+    stage('Lighting the lamps');
     this.contact();
     this.air();
     this.fires?.();
@@ -127,10 +138,13 @@ class Ground {
     const lit = [...this.lamps, ...this.glints];
     if (lit.length) this.g.add(pools(lit, this.time));
     yield;
+    stage('Assembling the scenery');
     yield* thrift(this.g);
+    stage('Bringing the ship to dock');
     this.ship = galleon(this.glow);
     this.g.add(this.ship);
     this.dockShip();
+    stage();
   }
   show() {
     this.scene.fog = this.fog;

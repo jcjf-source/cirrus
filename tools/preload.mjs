@@ -38,8 +38,9 @@ export const TURNAROUNDS = ${JSON.stringify(sheets, null, 2)};
 `;
 fs.writeFileSync(path.join(root, 'js/icon_index.js'), index);
 console.log(portraits.length, 'portraits,', items.length, 'equipment icons and', Object.keys(sheets).length, 'turnarounds');
+// The title reports progress while the static game graph downloads.
+walk('js/loading.js');
 walk('js/main.js');
-seen.delete('js/main.js');
 const list = [...seen].sort((a, b) => b.startsWith('http') - a.startsWith('http')),
   html = fs.readFileSync(page, 'utf8'),
   [a, b] = ['<!-- modules: tools/preload.mjs -->', '<!-- /modules -->'],

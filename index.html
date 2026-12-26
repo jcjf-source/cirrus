@@ -26,6 +26,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" media="print" onload="this.media='all'" />
     <!-- modules: tools/preload.mjs -->
     <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" />
+    <link rel="modulepreload" href="js/loading.js" />
+    <link rel="modulepreload" href="js/main.js" />
     <link rel="modulepreload" href="js/game.js" />
     <link rel="modulepreload" href="js/lift.js" />
     <link rel="modulepreload" href="js/three.js" />
@@ -208,12 +210,36 @@
     <!-- the painting behind the main menu; js/main.js takes it away when the game begins -->
     <picture id="cover"><source media="(max-aspect-ratio: 1/1)" srcset="art/ui/menu-tall.webp" /><img src="art/ui/menu.webp" alt="" fetchpriority="high" draggable="false" /></picture>
     <section id="title">
-      <button id="hush" class="quiet" aria-label="Sound off" aria-pressed="false"></button>
+      <button id="hush" hidden class="quiet" aria-label="Sound off" aria-pressed="false"></button>
       <div class="top">
         <h1 id="logo"><img src="art/ui/logo.webp" width="1000" height="593" alt="Cirrus" fetchpriority="high" draggable="false" /></h1>
       </div>
       <div class="go">
-        <p id="load">Raising the islands</p>
+        <div id="load" role="group" aria-label="Loading Cirrus">
+          <p id="load-status" role="status">Loading game files</p>
+          <div class="load-rows">
+            <div class="load-row" id="load-files">
+              <span id="label-files">Game files</span><b aria-hidden="true">0%</b>
+              <div role="progressbar" aria-labelledby="label-files" aria-valuenow="0"></div>
+            </div>
+            <div class="load-row" id="load-islands">
+              <span id="label-islands">Islands &amp; scenery</span><b aria-hidden="true">0%</b>
+              <div role="progressbar" aria-labelledby="label-islands" aria-valuenow="0"></div>
+            </div>
+            <div class="load-row" id="load-actors">
+              <span id="label-actors">Characters</span><b aria-hidden="true">0%</b>
+              <div role="progressbar" aria-labelledby="label-actors" aria-valuenow="0"></div>
+            </div>
+            <div class="load-row" id="load-effects">
+              <span id="label-effects">Lighting &amp; effects</span><b aria-hidden="true">0%</b>
+              <div role="progressbar" aria-labelledby="label-effects" aria-valuenow="0"></div>
+            </div>
+          </div>
+          <div id="load-error">
+            <p role="alert">The game could not load. Check your connection and try again.</p>
+            <button class="main" onclick="location.reload()">Try again</button>
+          </div>
+        </div>
         <button id="play" class="main" hidden>Set sail</button><button id="again" class="quiet" hidden>Characters</button>
       </div>
     </section>
@@ -243,6 +269,6 @@
       </div>
       <div id="routes"></div>
     </section>
-    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/loading.js" onerror="document.getElementById('load').classList.add('failed')"></script>
   </body>
 </html>
