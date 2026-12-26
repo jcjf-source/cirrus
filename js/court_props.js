@@ -1,6 +1,6 @@
 // Assemble the scenery once per world. The plan keeps named sockets for
 // the model pass. Each stand-in is built once, then batched into the room.
-import { propHere, scatter } from './realmprops.js';
+import { prop, propHere, scatter } from './realmprops.js';
 import { T, Geo, cyl, box, ico, cone, tor, sph } from './gfx.js';
 
 const { PI, sin, cos } = Math;
@@ -183,6 +183,7 @@ function piece(kind) {
 // What concept-art/props has painted, once it is fetched: [prop, the parts of it that stand here]
 const PAINTED = {
   landing: ['landing'], gate: ['gate'], tree: ['tree'], table: ['table'], basket: ['altar'], arbour: ['trellis'],
+  perch: ['perch'], screen: ['screen'], orrery: ['orrery'],
   cascade: ['fountain', ['main', 'water']], // its steps are only for the middle of a court
 };
 export function setPieces(w, p, plan) {
@@ -191,6 +192,21 @@ export function setPieces(w, p, plan) {
   const painted = (pos, a) => {
     const [name, parts] = PAINTED[a.kind] ?? [];
     if (!name || !propHere(name)) return false;
+    if (name === 'orrery') {
+      // One orrery, with each tilted ring pivoting about the same sun.
+      const model = prop(name);
+      model.position.set(pos.x + a.x, 0, pos.z + a.z);
+      model.rotation.y = a.yaw;
+      model.scale.setScalar(a.scale);
+      const hoops = [1, 2, 3].map(i => model.getObjectByName('hoop' + i));
+      w.anim.push(t => {
+        hoops[0].rotation.y = t * 0.13;
+        hoops[1].rotation.y = -t * 0.21;
+        hoops[2].rotation.y = t * 0.32;
+      });
+      w.g.add(model);
+      return true;
+    }
     if (!placed.has(name)) placed.set(name, { parts, at: [] });
     // The fountain basin rests on three 18 cm steps in the full model.
     const y = name === 'fountain' ? -0.54 * a.scale : 0;

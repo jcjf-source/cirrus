@@ -23,11 +23,17 @@ function lift(m, part, delay) {
   const group = new T.Group(), count = Math.max(1, Math.round(len / 3));
   group.position.set(part.x, 0, part.z);
   group.rotation.y = yaw;
+  // Turn alternate tiles end for end and offset only internal seams.
+  // The outside teeth and both edges of the safe gap stay on the warning.
+  let start = 0;
   for (let i = 0; i < count; i++) {
-    const seat = placeSetting();
-    seat.position.z = len * i / count;
-    seat.scale.z = len / count;
+    const seat = placeSetting(), turn = i % 2;
+    const end = i + 1 === count ? len : len * (i + 1 + 0.10 * sin(i * 2.4 + part.x + part.z)) / count;
+    seat.position.z = turn ? end : start;
+    seat.rotation.y = turn * PI;
+    seat.scale.z = end - start;
     group.add(seat);
+    start = end;
   }
   const duration = delay + 0.48;
   part.warning = m.mark('line', part.x, part.z, { yaw, w, len, dur: delay });
@@ -56,10 +62,11 @@ function splitRow(g, e, x, z, r, face) {
   if (!row || row.open || !hitsKnot(row.bell, x, z, r, face)) return;
   const mid = row.parts[1], at = row.bell;
   row.open = true;
+  const broken = g.fx.breakProp(row.cover.mesh, 'cloche');
   g.fx.kill(row.cover);
   g.fx.kill(mid.warning);
   g.fx.kill(mid.floor);
-  g.fx.shards(at.x, 1, at.z, 23, porcelain, 8);
+  if (!broken) g.fx.shards(at.x, 1, at.z, 23, porcelain, 8);
   const safe = g.fx.decal('line', mid.x, mid.z, {
     c: WATER, solid: 1, fade: 1, yaw: mid.yaw, len: mid.len, w: mid.w, dur: row.delay,
   });

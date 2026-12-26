@@ -6,21 +6,21 @@ The campaign covers the Halcyon Shelf and the Painted Orchards. [Practice](READM
 
 All ten campaign bosses and all eight regional enemies have individual models. The [scenery](js/realmprops.js) includes the railings, fountains with flowing water, landings, gates, trees, trellises, harvest baskets and banquet tables.
 
-**Already in the next prop pass** — the Shelf’s breakable blue urn, puzzle pool, Doves’ perches, Parasol’s screens and orrery, plus the Orchards’ breakable cloche, offering dish and toothed floor. Check the glassware on the Guest’s table in the same pass. The [mission pieces](js/site_pieces.js) and [banquet props](js/orchard_props.js) define the playable sizes.
+The [mission pieces](js/site_pieces.js) and [banquet props](js/orchard_props.js) are in play. These include the breakable urn and cloche, reflection pools, offering dish and toothed floor. The Doves have perches, Parasol has screens and a turning orrery, and the banquet Guest has a translucent wineglass. The game cuts debris from the painted models.
 
-**Next modelling work, in order of impact**
+**Optional modelling work, in priority order**
 
 | Priority | Models | Where players see them |
 |---|---|---|
-| 1 | Vigil of the Long Night — lowered visor and chest armour | The Other Guest and the Gleaner feature this set. |
-| 2 | The Butcher’s Due — gloves and boots | Dame Parasol and the eastern Orchard route feature this set. |
+| 1 | Vigil of the Long Night — Lowered Visor (helm) and Dark Weave (chest) | The Other Guest and the Gleaner feature this set. |
+| 2 | The Butcher’s Due — Clean Gloves and Wet Boots | Dame Parasol and the eastern Orchard route feature this set. |
 | 3 | The Other Guest’s open quicksilver basin | [Central pool](js/fight_guest.js) with 2.8 m collision radius, water at 0.93 m and the hand resting on the rim at 1.10 m. Leave the middle open for his entrance and vault. |
 | 4 | Fountain Mason’s breakable panel | [Mason’s wall](js/partitions.js), one reusable section 3 m wide, 0.95 m deep and 1.55 m tall. |
 | 5 | Circular bite with separate teeth and petals | [Ground attack](js/orchard_props.js) shared by the Maw and the banquet Guest. Keep the [2.45 m radius](js/orchard.js) visible. The teeth rise and the petals draw inward. |
 | 6 | A shared banner for Pascal and Aurelienne, plus Aurelienne’s brazier | Shelf court sockets `standard` and `flame` |
 | 7 | Pippin’s decorative seed pods and Florimond’s antler trophy | Orchard court sockets `seed` and `antlers` |
 
-Both [sets](LOOT.md) currently reuse Eclipse Sovereign pieces on the [Gladiator rig](js/regalia.js). The amulets and Vigil ring only need icons. The optional court pieces can reuse the [current placements](js/arena_plans.js) and [procedural shapes](js/court_props.js) for scale. Pippin’s catchable seed is already part of his rig.
+Both [sets](LOOT.md) currently reuse Eclipse Sovereign pieces on the [Gladiator rig](js/regalia.js). Keep each visible piece wearable independently. The amulets and Vigil ring only need icons. The optional court pieces can reuse the [current placements](js/arena_plans.js) and [procedural shapes](js/court_props.js) for scale. Pippin’s catchable seed is already part of his rig. The Other Guest’s basin needs a raised rim and space for the boss. The three flat reflection pools belong to a separate puzzle.
 
 ## Boss and equipment icons
 

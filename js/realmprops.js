@@ -47,13 +47,16 @@ export function propGeo(name, part = 'main') {
 }
 
 // The painting lit like the masonry round it: the same grain, the same gold, the same wind, and the hole where the hero stands behind
-export function propMat(realm) {
-  if (mats[realm]) return mats[realm];
-  const mat = (mats[realm] = pbr({ map: sheet.now(`art/prop/${realm}.webp`), alphaTest: 0.5, side: T.DoubleSide }, 'metal'));
+const TARGETS = new Set(['blueUrn', 'cloche', 'stake', 'boughFoot']); // these stay solid in front of the hero
+export function propMat(realm, solid = false) {
+  const key = realm + (solid ? ' solid' : '');
+  if (mats[key]) return mats[key];
+  const mat = (mats[key] = pbr({ map: sheet.now(`art/prop/${realm}.webp`), alphaTest: 0.5, side: T.DoubleSide }, 'metal'));
   mat.color.setScalar(255 / 200); // the colours are packed with room to spare above white
   mat.userData.keep = true;
   mat.onBeforeCompile = (s) => {
-    seeThrough(s);
+    if (solid) s.vertexShader = 'attribute float sway;\n' + s.vertexShader;
+    else seeThrough(s);
     // Blossom in the shade keeps its own pink: as dark as the shadow makes it, but not as blue
     s.vertexShader = 'varying float vPetal;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPetal=step(.001,sway);');
     s.fragmentShader = 'varying float vPetal;\n' + s.fragmentShader;
@@ -64,14 +67,16 @@ export function propMat(realm) {
       outgoingLight+=diffuseColor.rgb*(vPetal>.5?vec3(.3,.25,.21):vec3(.1))*(1.-metalnessFactor);
 #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'realmprop';
+  mat.customProgramCacheKey = () => 'realmprop' + solid;
   return mat;
 }
 
 // Sample the painted tile in place. Animate highlights along the falling
 // ribbons and spread ripples from the radius where each tier lands.
+// The mirror pool is a flat sheet at 0.255 m. The first fountain tier
+// starts at 0.93 m, so both can use one material and a single program.
 let water;
-function fountainWater() {
+function flowingWater() {
   if (water) return water;
   water = pbr({ map: propMat('shelf').map, roughness: 0.25, metalness: 0.18,
     side: T.DoubleSide, alphaTest: 0.5 }, 'soft');
@@ -91,12 +96,14 @@ function fountainWater() {
     s.fragmentShader = 'uniform float flowTime; varying vec4 vWater;\n' +
       s.fragmentShader.replace('#include <opaque_fragment>', `
         float yWater = vWater.y;
-        float landing = yWater < 1.5 ? 1.376 : (yWater < 3.0 ? 0.67 : 0.27);
+        bool pool = yWater < 0.5;
+        float landing = pool ? 0.0 : (yWater < 1.5 ? 1.376 : (yWater < 3.0 ? 0.67 : 0.27));
         float dWater = abs(length(vWater.xz) - landing);
-        float wave = cos(32.0 * dWater - 6.2 * flowTime);
+        float wave = pool ? cos(14.0 * dWater - 3.1 * flowTime) : cos(32.0 * dWater - 6.2 * flowTime);
         float streak = sin(17.0 * yWater + 12.0 * flowTime + dot(vWater.xz, vec2(9., 7.)));
         float shine = mix((0.25 + 0.75 * smoothstep(0.48, 1., wave)) * exp(-3.8 * dWater),
                           0.3 + 0.7 * smoothstep(0., 1., streak), vWater.w);
+        if (pool) shine = 0.34 * smoothstep(0.66, 1.0, wave) * (1.0 - smoothstep(0.7, 1.84, dWater));
         outgoingLight += vec3(0.23, 0.54, 0.69) * shine;
         #include <opaque_fragment>
       `);
@@ -105,7 +112,7 @@ function fountainWater() {
 }
 
 const dressed = (m, name, part) => {
-  if (part === 'water') m.material = fountainWater();
+  if (part === 'water') m.material = flowingWater();
   m.name = part === 'main' ? name : part;
   m.castShadow = part !== 'water';
   m.receiveShadow = true;
@@ -115,7 +122,7 @@ export function prop(name) {
   const { realm, parts } = here[name], g = new T.Group();
   g.name = name;
   for (const part in parts) {
-    const m = dressed(new T.Mesh(propGeo(name, part), propMat(realm)), name, part);
+    const m = dressed(new T.Mesh(propGeo(name, part), propMat(realm, TARGETS.has(name))), name, part);
     if (parts[part].at) m.position.fromArray(parts[part].at);
     g.add(m);
   }

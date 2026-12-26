@@ -5,8 +5,8 @@ import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
 import { swordGeo } from './sword.js';
 import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
-import { fetchProps } from './realmprops.js';
-import { foeModel, shatterGeo } from './foes.js';
+import { fetchProps, propGeo, propHere } from './realmprops.js';
+import { foeModel, shatterGeo, propFragments } from './foes.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
 import { Post } from './post.js';
@@ -294,6 +294,9 @@ class Core {
       this.loadScenery(v),
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
     ]);
+    // Cut the pottery once, before the first hit, just like enemy bodies.
+    const breakable = v.boss === 'banquet' ? 'cloche' : !v.first && sceneryRealm(venue(v)) === 'shelf' ? 'blueUrn' : null;
+    if (breakable && propHere(breakable)) propFragments(propGeo(breakable));
     // An optional painting can arrive after its combat type. Prime its
     // shader and matching shatter once, even on a non-boss mission.
     this.residents ??= new Map();

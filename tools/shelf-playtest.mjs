@@ -200,6 +200,8 @@ export async function shelfPlaytest() {
     check(!(block.vuln > 0), 'Eating the charge denies the opening');
 
     const ninth = await arena('doves');
+    check(g.world.g.getObjectByName('cage')?.count > 0 && g.world.g.getObjectByName('pennant')?.count > 0,
+      'The Doves have painted perches and pennants');
     wait(() => ninth.flock?.length === 8 && ninth.flock.every((f) => guarding(f, ninth)), 'eight guards');
     check(Math.abs(ninth.defend() - 0.2) < 0.001, 'All eight Doves protect the ninth');
     atCue(ninth, 'pass', 0.4);
@@ -232,8 +234,13 @@ export async function shelfPlaytest() {
     check(!g.outro && !ninth.cast && ninth.dissolved, 'The outro releases its camera and attack sounds on payout');
 
     const dame = await arena('parasol');
+    const orrery = g.world.g.getObjectByName('orrery');
+    check(orrery && g.world.g.getObjectByName('screen'), 'The eclipse and screens frame Parasol');
+    const hoops = [1, 2, 3].map(i => orrery.getObjectByName('hoop' + i));
+    const angles = hoops.map(hoop => hoop.rotation.y);
     place(g.p, 0, 4);
     atCue(dame, 'shade', 0.58);
+    check(hoops.every((hoop, i) => hoop.rotation.y !== angles[i]), 'All three rings turn independently');
     const lid = dame.m.shadeAnchor.getWorldPosition(dame.m.root.position.clone());
     const [dx, dy, dz] = g.sunAt;
     check(Math.hypot(lid.x - lid.y * dx / dy - dame.shade.x, lid.z - lid.y * dz / dy - dame.shade.z) < 0.03 &&
