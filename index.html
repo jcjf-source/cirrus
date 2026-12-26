@@ -19,7 +19,7 @@
     <meta property="og:image:alt" content="A gladiator in black armour drags a huge sword towards a winged porcelain angel mended with gold" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="art/ui/glyph-stars.webp" />
-    <link rel="stylesheet" href="style.css?v=a98760597876" />
+    <link rel="stylesheet" href="style.css?v=b04d853e1416" />
     <link rel="stylesheet" href="firmament.css?v=42e4767fc6cf" />
     <!-- the letters may come late: neither the page nor the game waits for them -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,6 +49,7 @@
         "./js/bossfight.js": "./js/bossfight.js?v=e26bdf2840fd",
         "./js/bossmodel.js": "./js/bossmodel.js?v=e3b346d447e8",
         "./js/bossmusic.js": "./js/bossmusic.js?v=a3614ffc096b",
+        "./js/build_book.js": "./js/build_book.js?v=c90c9a019a46",
         "./js/campaign.js": "./js/campaign.js?v=340ac63ea8d4",
         "./js/characters.js": "./js/characters.js?v=64fab483516c",
         "./js/cherry.js": "./js/cherry.js?v=2a692c156307",
@@ -111,17 +112,18 @@
         "./js/icon_index.js": "./js/icon_index.js?v=75ebb222c088",
         "./js/icons.js": "./js/icons.js?v=c5d51bf7f1db",
         "./js/inventory.js": "./js/inventory.js?v=57815db2d556",
-        "./js/items.js": "./js/items.js?v=d8aef2caab03",
+        "./js/items.js": "./js/items.js?v=bf97d0eba852",
         "./js/land.js": "./js/land.js?v=36c49067ac3e",
         "./js/lift.js": "./js/lift.js?v=4d0d6c48382a",
         "./js/limbs.js": "./js/limbs.js?v=5652aa3718c1",
         "./js/loading.js": "./js/loading.js?v=dabea8594749",
+        "./js/loadouts.js": "./js/loadouts.js?v=25e4a28254b3",
         "./js/local_cherub.js": "./js/local_cherub.js?v=56686f329336",
         "./js/local_graft.js": "./js/local_graft.js?v=4bae8e637f26",
         "./js/local_maw.js": "./js/local_maw.js?v=47cb552ceb05",
         "./js/localrig.js": "./js/localrig.js?v=4d0f0e8b496b",
         "./js/locals.js": "./js/locals.js?v=16b2527a2a36",
-        "./js/loot.js": "./js/loot.js?v=314f7c105d7b",
+        "./js/loot.js": "./js/loot.js?v=ef858f2a7d5b",
         "./js/main.js": "./js/main.js?v=a0e529608843",
         "./js/mesh.js": "./js/mesh.js?v=571c1888fe75",
         "./js/mesh/blade_answer.js": "./js/mesh/blade_answer.js?v=c3c776036072",
@@ -184,7 +186,7 @@
         "./js/portrait.js": "./js/portrait.js?v=75003e976d3a",
         "./js/post.js": "./js/post.js?v=2ba4240fdb2a",
         "./js/powers.js": "./js/powers.js?v=d82dfd2071c5",
-        "./js/practice.js": "./js/practice.js?v=da7f9931ed73",
+        "./js/practice.js": "./js/practice.js?v=996be898e8ef",
         "./js/props.js": "./js/props.js?v=48f2936f94cf",
         "./js/random.js": "./js/random.js?v=700e5eede1be",
         "./js/realmprops.js": "./js/realmprops.js?v=e14535f780f9",
@@ -193,7 +195,7 @@
         "./js/relics.js": "./js/relics.js?v=0d6a90f0b393",
         "./js/reliquary.js": "./js/reliquary.js?v=2f62d7e3e148",
         "./js/roster.js": "./js/roster.js?v=af4a975f6ad5",
-        "./js/saves.js": "./js/saves.js?v=fa708b358cb1",
+        "./js/saves.js": "./js/saves.js?v=42c7ae735594",
         "./js/scenery.js": "./js/scenery.js?v=423f61948a77",
         "./js/score.js": "./js/score.js?v=1dc9b12ac85a",
         "./js/secret_sites.js": "./js/secret_sites.js?v=05f8e8505524",
@@ -220,7 +222,7 @@
         "./js/trellis.js": "./js/trellis.js?v=2e23d8512563",
         "./js/trophies.js": "./js/trophies.js?v=36a6b61763f4",
         "./js/trophy_list.js": "./js/trophy_list.js?v=48d3c7f82a26",
-        "./js/ui.js": "./js/ui.js?v=536638c1c7a2",
+        "./js/ui.js": "./js/ui.js?v=692402954665",
         "./js/veil.js": "./js/veil.js?v=3b6ea977a870",
         "./js/wardrobe.js": "./js/wardrobe.js?v=04ef43c8db83",
         "./js/wisp.js": "./js/wisp.js?v=92f9d0fba204",
@@ -247,7 +249,7 @@
     <link rel="modulepreload" href="js/data.js?v=c1ac620c8c9f" />
     <link rel="modulepreload" href="js/orchard.js?v=4a74e2591576" />
     <link rel="modulepreload" href="js/shelf.js?v=7e8c4748ecea" />
-    <link rel="modulepreload" href="js/items.js?v=d8aef2caab03" />
+    <link rel="modulepreload" href="js/items.js?v=bf97d0eba852" />
     <link rel="modulepreload" href="js/spoils.js?v=e69f5f4f54f5" />
     <link rel="modulepreload" href="js/regalia.js?v=aeaff3346571" />
     <link rel="modulepreload" href="js/stars.js?v=25ed6ba4e1d7" />
@@ -330,7 +332,8 @@
     <link rel="modulepreload" href="js/relics.js?v=0d6a90f0b393" />
     <link rel="modulepreload" href="js/site_pieces.js?v=4b1eab5e3b8c" />
     <link rel="modulepreload" href="js/sites.js?v=e59a8135ce0c" />
-    <link rel="modulepreload" href="js/loot.js?v=314f7c105d7b" />
+    <link rel="modulepreload" href="js/loot.js?v=ef858f2a7d5b" />
+    <link rel="modulepreload" href="js/loadouts.js?v=25e4a28254b3" />
     <link rel="modulepreload" href="js/inventory.js?v=57815db2d556" />
     <link rel="modulepreload" href="js/ai.js?v=674c9b73862b" />
     <link rel="modulepreload" href="js/orchard_ai.js?v=97dd2223bed7" />
@@ -342,8 +345,8 @@
     <link rel="modulepreload" href="js/tide.js?v=ea9bf6475788" />
     <link rel="modulepreload" href="js/campaign.js?v=340ac63ea8d4" />
     <link rel="modulepreload" href="js/atlas.js?v=60129fc34839" />
-    <link rel="modulepreload" href="js/practice.js?v=da7f9931ed73" />
-    <link rel="modulepreload" href="js/saves.js?v=fa708b358cb1" />
+    <link rel="modulepreload" href="js/practice.js?v=996be898e8ef" />
+    <link rel="modulepreload" href="js/saves.js?v=42c7ae735594" />
     <link rel="modulepreload" href="js/missions.js?v=4fde8f7ed24f" />
     <link rel="modulepreload" href="js/site_events.js?v=4fa89b10e660" />
     <link rel="modulepreload" href="js/secret_sites.js?v=05f8e8505524" />
@@ -356,13 +359,14 @@
     <link rel="modulepreload" href="js/signature_powers.js?v=994e7edf8705" />
     <link rel="modulepreload" href="js/veil.js?v=3b6ea977a870" />
     <link rel="modulepreload" href="js/telegraph.js?v=9ad33a36ce79" />
-    <link rel="modulepreload" href="js/ui.js?v=536638c1c7a2" />
+    <link rel="modulepreload" href="js/ui.js?v=692402954665" />
     <link rel="modulepreload" href="js/firmament.js?v=9362da66fa4d" />
     <link rel="modulepreload" href="js/hunts.js?v=b2179991884b" />
     <link rel="modulepreload" href="js/icons.js?v=c5d51bf7f1db" />
     <link rel="modulepreload" href="js/characters.js?v=64fab483516c" />
     <link rel="modulepreload" href="js/wardrobe.js?v=04ef43c8db83" />
     <link rel="modulepreload" href="js/trophy_list.js?v=48d3c7f82a26" />
+    <link rel="modulepreload" href="js/build_book.js?v=c90c9a019a46" />
     <link rel="modulepreload" href="js/gear_actions.js?v=b0ee91fe9edd" />
     <!-- /modules -->
   </head>

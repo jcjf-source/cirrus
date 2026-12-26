@@ -1,10 +1,11 @@
 // A throwaway crew. The selected boss can be previewed even if the real crew has never met it.
-import { SLOTS, SETS, makeItem, itemLevel } from './items.js';
+import { BAG_SIZE, SLOTS, SETS, makeItem, itemLevel } from './items.js';
 import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
 import { DRILLS, SHELF_FOES } from './shelf.js';
 import { ORCHARD_DRILLS, ORCHARD_FOES } from './orchard.js';
 import { newAccount } from './saves.js';
+import { inBuild } from './inventory.js';
 
 export const PACKS = { ...DRILLS, ...ORCHARD_DRILLS };
 export const packName = (id) => SHELF_FOES[id]?.name ?? ORCHARD_FOES[id]?.name ?? (id === 'trellis' ? 'The Trellis' : 'Fountain Court');
@@ -41,6 +42,8 @@ export function practiceKit(hero, kit) {
   const level = itemLevel(threatLevel(NODES[hero.node], hero.tier), hero.lvl);
   for (const slot of Object.keys(SLOTS)) {
     const piece = set?.pieces.find((p) => p.slot === slot);
+    const old = hero.gear[slot];
+    if (old && (old.locked || inBuild(hero, old))) (hero.bag.length < BAG_SIZE ? hero.bag : hero.parcel).push(old);
     hero.gear[slot] = makeItem(level, 2, slot, null, piece);
   }
 }

@@ -36,6 +36,16 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 - **Forge → Graft a line** transfers one affix from a spare rare of the same slot. Pick the spare, the line to replace and the new line. Check the exact result and confirm the sacrifice. A higher-level spare carries its roll quality across to the receiving item’s level.
 - A plain rare, including an imprinted rare, can receive one graft for 75 shards plus 12 per item level. Choose an unlocked plain rare without an imprint or graft as the spare. Equipped gear, saved builds, sets, signatures and trophies are protected from sacrifice. You can still temper, raise and swap individual affixes afterwards.
 
+## Saved builds
+
+Choose **Gear → Builds** to save up to three named builds per Gladiator. The preview shows the outfit, permanent stat changes, active sets, stars, skill modifiers and fragment face. Equipping a build preserves your current life percentage, Umbra and cooldowns. Points earned since you saved it remain available.
+
+Builds share the actual items. Raising or tempering a sword improves it everywhere you saved it. The **In builds** filter and item cards show which pieces are protected. You can wear them freely. Replace or forget every build that uses a piece before scrapping it or using it as a graft donor.
+
+If the bag is full, spare pieces go to **Claim spoils** on the Firmament. You can equip a saved build directly from the hold. If a saved item is missing, that build stays unavailable until you replace it. The rest of the crew remains playable.
+
+The optional build list travels in the existing version 2 save and crew export. Practice keeps builds only while the tab is open. Saving or equipping a build selects **Keep gear** for the next departure.
+
 ## What needs art
 
 All four Gladiator sets and the three blades below have their own models, icons and reference sheets. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only. **Outfit turnaround** and **Blade turnaround** open the corresponding reference sheet when one exists.

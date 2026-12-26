@@ -3,6 +3,8 @@ import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
+import { buildBook, buildLinks } from './build_book.js';
+import { syncLeap } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
 import { bagMatches, crafted, manualOnly, protectedItem } from './inventory.js';
 import { filters, gearControls, signatureText, tradeoffs, scrapButton, graftPanel, wireGraft } from './gear_actions.js';
@@ -451,6 +453,7 @@ export class UI {
     };
     addEventListener('keydown', (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey || $('#characters').open) return;
+      if (e.target?.matches?.('input, textarea, select') && e.code !== 'Escape') return;
       if (e.code === 'KeyO' && this.g.dev && this.g.mode === 'play' && !this.covered) {
         this.g.practice.wide = !this.g.practice.wide;
         return;
@@ -461,7 +464,7 @@ export class UI {
         return;
       }
       if (e.code === 'Escape') {
-        if (!$('#panel').hidden && (this.forging || this.tracking || this.fitting)) $('#fb').click();
+        if (!$('#panel').hidden && (this.forging || this.tracking || this.fitting || this.buildBook)) $('#fb').click();
         else if (!$('#panel').hidden) this.close();
         else if (!$('#voyage').hidden) $('#stay').click();
         else if (this.g.mode === 'play') this.open('menu');
@@ -1068,7 +1071,7 @@ export class UI {
 
   /* ---------- panels ---------- */
   pickSel() {
-    this.fitting = this.tracking = null;
+    this.fitting = this.tracking = this.buildBook = null;
     this.bagSlot = '';
     this.bagView = 'all';
     // land on something new if there is any, otherwise leave a phone's small screen clear
@@ -1182,6 +1185,7 @@ export class UI {
     return n;
   }
   gear() {
+    if (this.buildBook) return buildBook(this);
     if (this.fitting) return wardrobe(this);
     if (this.tracking) return trophyList(this);
     const g = this.g,
@@ -1207,7 +1211,7 @@ export class UI {
     $('#pbody').innerHTML =
       `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
-      `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button></div>${filters(this)}
+      `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button></div>${filters(this)}
       <div class="cap"><span>Bag <b>${s.bag.length}</b> / ${D.BAG_SIZE}</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div>
       ${visible.length !== s.bag.length ? `<div class="filtered">${visible.length} shown · actions apply to these items <button id="clear-bag">Clear</button></div>` : ''}
       <div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${s.bag.length ? '' : '<p class="note">Your bag is empty.</p>'}` +
@@ -1233,6 +1237,15 @@ export class UI {
         };
     };
     gearControls(this, on);
+    const toBuild = (index) => {
+      this.buildBook = { index };
+      this.render();
+      $('#pbody').scrollTop = 0;
+      $('#fb').focus({ preventScroll: true });
+      return false;
+    };
+    on('#builds', () => toBuild(0));
+    for (const b of $$('#card [data-preset]')) b.onclick = () => toBuild(+b.dataset.preset);
     const inspect = (item) => {
       this.fitting = { item, angle: 'front' };
       this.render();
@@ -1363,7 +1376,7 @@ export class UI {
       f
         ? `<div class="vs">${old ? delta(f.v - 1, 'overall', 1) : ''}${delta(f.d, 'damage', 1)}${delta(f.l, 'life')}${delta(f.r, 'armour')}</div>`
         : ''
-    }${signatureText(it)}${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st || l.k in incoming ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${this.trophy(it, L,
+    }${buildLinks(g.s, it)}${signatureText(it)}${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st || l.k in incoming ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${this.trophy(it, L,
       (l) => l.k in it.st ? '' : diff(sum(it, l.k) - sum(old, l.k), isPc(l.k)))}${list(
       'affix',
       (l) => `<li>${l.text} ${diff(sum(it, l.k) - sum(old, l.k), isPc(l.k))}${this.grade(l)}</li>`,
@@ -1698,8 +1711,9 @@ export class UI {
     for (const b of $$('.mods button'))
       b.onclick = () => {
         const { s: i, m } = b.dataset;
-        s.mods[i] = s.mods[i] === m ? null : m;
-        if (i === 'leap' && this.g.p) this.g.p.leaps = 1;
+        const before = s.mods[i];
+        s.mods[i] = before === m ? null : m;
+        if (i === 'leap') syncLeap(this.g.p, before, s.mods[i], this.g.cdOf('leap'));
         sfx('ui');
         this.g.save();
         this.keep();
