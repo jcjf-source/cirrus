@@ -330,7 +330,7 @@ export async function shelfPlaytest() {
     g.practice.safe = true;
     await arena('pascal');
     check(!g.world.solids.includes(rematch.basin) && !rematch.m.root.parent, 'Restarting practice retires the abandoned fountain');
-    await checkGrove({ g, arena, ready, place, wait, check, ticks, step });
+    await checkGrove({ g, arena, ready, place, wait, check, ticks, step, painted });
     await checkOrchards({ g, arena, place, wait, check, step, ticks, atCue });
     await checkHarvest({ g, arena, place, wait, atCue, check, step, ticks });
     return results;

@@ -3,7 +3,7 @@ import { swingTargets } from '../js/partitions.js';
 
 // Exercise real warnings, hit checks and harvesting. Reposition actors in
 // the same court so these cases also cover friendly fire and shared props.
-export async function checkGrove({ g, arena, ready, place, wait, check, ticks, step }) {
+export async function checkGrove({ g, arena, ready, place, wait, check, ticks, step, painted }) {
   const extra = (kind, x, z) => {
     const B = g.world.lay.P[g.bossAt];
     const f = g.spawn(kind, B.x + x, B.z + z, g.bossAt, 'court', false, true);
@@ -36,6 +36,8 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
     return gardener.hedge;
   };
   const first = plant(), knot = first.ends[0];
+  check(painted(gardener) && gardener.m.move === 'halo' && !!gardener.m.host.j.hoop,
+    'The painted Gardener raises both dibbers to plant a hedge');
   const input = { ...g.in, touch: true, mx: 0, my: 0 };
   const targets = () => swingTargets({ world: g.world, foes: g.foes, p: g.p, in: input });
   check(first.ends.every(q => targets().includes(q)), 'Both marked stakes can be targeted on touch');
@@ -60,6 +62,12 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
   place(gardener, 0, -1.45);
   step();
   check(second.gone && gardener.vuln > 2 && gardener.hp < gardener.max, 'The Gardener catches on its own thorns');
+
+  ticks(105);
+  place(gardener, 0, -3);
+  place(g.p, 0, 0);
+  ready(gardener);
+  check(gardener.crop?.move === 'thorn' && gardener.m.move === 'blow', 'A nearby player draws the one-handed thorn fan');
 
   const maw = await arena('maw'), food = extra('gardener', 0, 0);
   place(g.p, 0, 0);

@@ -57,7 +57,18 @@ export const RIGS = {
     leg: [[84, 800, 1565], [108, 1080, 1558], [122, 1393, 1525]], toe: 0.24, wide: 0.24,
     skirt: { front: [752, 1665], back: [750, 1475] },
     more: { cage: [0, 365, 1470], bird: [0, 520, 1350], tail: [-150, 900, 1490], ragR: [-318, 715, 1580], ragL: [245, 575, 1495], crown: [0, 100, 1560] },
-    hang: { bird: 'cage', tail: 'hips', ragR: 'torso', ragL: 'torso' },
+    hang: { cage: 'torso', bird: 'cage', crown: 'torso', tail: 'hips', ragR: 'torso', ragL: 'torso' },
+  },
+  // hoop: the ring of thorns behind his left shoulder. gear: the dibber in his right hand, point upward; the one in his left goes with the hand
+  gardener: {
+    K: 0.002, floor: 1466, front: 590, side: 1315, back: 2026,
+    hips: 745, waist: 650, neck: 335,
+    arm: [[165, 420, 1283], [243, 587, 1252], [350, 758, 1309]], palm: 56,
+    leg: [[88, 775, 1318], [106, 1085, 1300], [112, 1400, 1267]], toe: 0.24, wide: 0.24,
+    skirt: { front: [660, 1425], back: [660, 1212] },
+    gear: [-560, 900, 1315],
+    more: { hoop: [60, 425, 1200] },
+    hang: { hoop: 'torso' },
   },
 };
 

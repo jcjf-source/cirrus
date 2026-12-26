@@ -16,8 +16,9 @@ const FETCH = {
   mason: () => import('./mesh/foe_mason.js'),
   usher: () => import('./mesh/foe_usher.js'),
   runner: () => import('./mesh/foe_runner.js'),
+  gardener: () => import('./mesh/foe_gardener.js'),
 };
-const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'] };
+const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'], orchards: ['gardener'] };
 const got = {}, asked = {}, skinOf = (kind) => `art/foe/${kind}.webp`;
 export const localHere = (kind) => !!got[kind];
 export const fetchLocal = (kind) =>
@@ -222,7 +223,7 @@ const KINDS = {
       size: 1.02, h: 2.75, odd: 0.6, empty: true, look: { trim: 0xb98f45, vein: 0, hone: 0.5 }, rest, walk,
       moves: {
         // he holds it up, and they come
-        crown: { wind: pose({ fx: 0.36, fy: 0.98, fz: 0.3, px: -0.5, py: 0.02, pz: -0.12, tw: -0.3, ln: -0.04, sd: 0.06, cr: 0.08, st: 0.26, hd: -0.3 }, rest), hit: pose({ fx: 0.24, fy: 1.06, fz: 0.22, px: -0.54, py: 0.12, pz: 0, tw: -0.16, ln: -0.12, cr: 0.02, st: 0.24, hd: -0.36 }, rest), t: 0.16, hold: 0.8 },
+        crown: { wind: pose({ fx: 0.6, fy: 1.1, fz: 0.34, px: -0.5, py: 0.02, pz: -0.12, tw: -0.3, ln: -0.04, sd: 0.06, cr: 0.08, st: 0.26, hd: -0.3 }, rest), hit: pose({ fx: 0.44, fy: 1.24, fz: 0.2, px: -0.54, py: 0.12, pz: 0, tw: -0.16, ln: -0.12, cr: 0.02, st: 0.24, hd: -0.36 }, rest), t: 0.16, hold: 0.8 },
         // two of them, let go from his hand
         blow: { wind: pose({ px: -0.34, py: 0.46, pz: -0.16, fx: 0.36, fy: 0.24, fz: 0.42, tw: -0.6, ln: 0.02, cr: 0.14, hz: -0.1, st: 0.3 }, rest), hit: pose({ px: -0.16, py: 0.44, pz: 0.6, fx: 0.46, fy: -0.02, fz: -0.06, tw: 0.42, ln: 0.34, cr: 0.17, hz: 0.14, st: 0.32 }, rest), t: 0.12, hold: 0.42 },
       },
@@ -265,6 +266,31 @@ const KINDS = {
         g.position.lerpVectors(A, B, smooth(0, 1, c.up));
         g.quaternion.copy(QB).multiply(QG.setFromEuler(E.set(0.05 * sin(t * 1.3), c.spin, 0.05 * sin(t * 1.7))));
         h.glow.color.setScalar(GLOW * (0.75 + 0.06 * sin(t * 4.3) + 0.5 * a * calls + (calls && h.since < 0.4 ? 0.6 * (1 - h.since / 0.4) : 0)));
+      },
+    };
+  })(),
+  // two dibbers, points down. lo: how far the point of the left one is raised; lh: how far it is turned in
+  gardener: (() => {
+    const rest = pose({ px: -0.46, py: -0.16, pz: 0.36, a: 0.12, p: -0.72, r: 0, fx: 0.48, fy: -0.14, fz: 0.34, lo: -0.8, lh: 0.1, ln: 0.26, cr: 0.09, st: 0.16, hd: 0.0 }),
+      walk = pose({ ln: 0.34, cr: 0.12, py: -0.1, fy: -0.08, p: -0.6, lo: -0.66 }, rest);
+    return {
+      size: 1.12, h: 2.9, odd: 0.5, look: { trim: 0xb98f45, vein: 0, hone: 0.5 }, rest, walk,
+      moves: {
+        // both of them over his head, and into the ground: the hedge comes up between
+        halo: { wind: pose({ px: -0.34, py: 0.92, pz: 0.12, a: 0, p: -0.9, fx: 0.34, fy: 0.92, fz: 0.12, lo: -0.9, lh: 0, ln: -0.2, cr: 0.0, hz: -0.1, st: 0.2, hd: -0.1 }, rest), hit: pose({ px: -0.26, py: -0.12, pz: 0.6, a: 0, p: -1.42, fx: 0.26, fy: -0.12, fz: 0.6, lo: -1.42, lh: 0, ln: 0.62, cr: 0.4, hz: 0.1, st: 0.34, hd: 0.1 }, rest), t: 0.14, hold: 1 },
+        // a fan of thorns off the end of one
+        blow: { wind: pose({ px: -0.42, py: 0.3, pz: -0.08, a: -1.7, p: 0.2, fx: 0.4, fy: 0.1, fz: 0.42, lo: -0.3, lh: 0.5, tw: -0.7, ln: 0.1, cr: 0.15, hz: -0.1, st: 0.3 }, rest), hit: pose({ px: 0.02, py: 0.2, pz: 0.6, a: 1.0, p: -0.02, fx: 0.5, fy: -0.1, fz: 0.0, lo: -0.6, lh: -0.5, tw: 0.62, ln: 0.34, cr: 0.18, hz: 0.14, st: 0.34 }, rest), t: 0.13, hold: 0.45 },
+      },
+      extra(h) {
+        const { p } = h;
+        // how he holds the left one is his own: it is no second hand on a hilt
+        A.set(p.fx, p.fy + h.breath, p.fz - 0.05 * sin(h.ph * 6.283) * h.go);
+        Y.set(-sin(p.lh) * cos(p.lo), sin(p.lo), cos(p.lh) * cos(p.lo));
+        h.arm('L', A, A, 1, POLE.set(0.9, -0.3, -0.5), Y);
+      },
+      last({ j: J, f }, t) {
+        J.cape.rotation.set(0, 0, 0);
+        J.hoop.rotation.set(0.02 * sin(t * 1.3) - 0.3 * f.sway.x, 0, 0.035 * sin(t * 0.9) - 0.25 * f.sway.x);
       },
     };
   })(),
