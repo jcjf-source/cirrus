@@ -1,5 +1,5 @@
 // Freestanding pieces are shared by local enemies, offerings and the hunt.
-// Each instance owns its material. The small, fixed set of shapes is cached.
+// Painted props share their materials. Fallback shapes only share geometry.
 import { T, Geo, sph, tor, cone, cyl, ico, box, pbr } from './gfx.js';
 import { BITE, HOOK, REACH } from './orchard.js';
 import { propHere, prop } from './realmprops.js';
@@ -96,6 +96,7 @@ export function mouth() {
 // Gold cloche with a porcelain base. The same shape marks each destructible
 // place setting, whether it is in the whole row or standing by itself.
 export function cloche() {
+  if (propHere('cloche')) return prop('cloche').children[0];
   return sculpture('cloche', (g) => {
     g.add(cyl(0.99, 0.77, 0.17, 24), [0xbda98e, 0xfff6de], { p: [0, 0.19, 0] })
       .add(tor(0.95, 0.056, 26), brass, { p: [0, 0.29, 0], r: [PI / 2, 0, 0] })
@@ -112,6 +113,7 @@ export function cloche() {
 // A section of rising floor with opposed banks of teeth. Each length uses
 // a fixed number of instances of a one-seat mesh, not a new cached geometry.
 export function placeSetting() {
+  if (propHere('biteRow')) return prop('biteRow').children[0];
   return sculpture('setting', (g) => {
     for (const side of [-1, 1]) {
       g.add(box(0.38, 0.4, 1), [0x5a1025, 0xc33140], { p: [side * 2.87, 0.17, 0.5] })

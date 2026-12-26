@@ -47,8 +47,9 @@ export function strikeRelics(g, x, z, r, face) {
     if (!group) continue;
     for (const q of group) {
       if (q.fx.dead || !hitsKnot(q, x, z, r, face)) continue;
+      const broken = q.kind === 'urn' && g.fx.breakProp(q.fx.mesh, 'blueUrn');
       g.fx.kill(q.fx);
-      g.fx.shards(q.x, 1.4, q.z, 18, [q.kind === 'urn' ? WATER : LEAF, HONEY, 0xfff5db], 7);
+      if (!broken) g.fx.shards(q.x, 1.4, q.z, 18, [q.kind === 'urn' ? WATER : LEAF, HONEY, 0xfff5db], 7);
       sfx('shatter', 0.66, g.pan(q.x));
       q.cut(q);
     }

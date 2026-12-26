@@ -7,8 +7,9 @@
 //   crumbs   its chin to the floor: one bite at HIT and then one for each mouth that follows it, 0.52 s apart (three in all, or five when phase is 2)
 //   crawl    it draws back, and from HIT runs with its mouth open. gnash: it rears, and snaps at what is before it
 //   feast    the second course. From then on, with M.court.phase 2, it stands higher and burns brighter. death: its arms give, and a table is all that is left
+//   M.glass  the one wineglass, a mesh of its own that is seen through: hide it, and it is gone from the table
 //   M.jaws   how far its mouth is open now, 0 shut to 1 as it is painted. M.mouth: an Object3D between its teeth
-import { T, CASTER, GLOW, clamp, glowMat, lerp } from './gfx.js';
+import { T, CASTER, GLOW, clamp, glowMat, lerp, pbr } from './gfx.js';
 import { laid } from './gear.js';
 import { glide, smooth, spring } from './limbs.js';
 import { dress } from './locals.js';
@@ -58,6 +59,29 @@ const LOW = 1.6,
       [0.76, P({ sl: LOW + 0.05, ln: -0.03, rl: 0.05, sk: 0.3 }, DOWN), 'fall'], [0.84, P({ sl: LOW - 0.04, rl: -0.015 }, DOWN)], [1, P({ rl: 0.012 }, DOWN)]] },
   };
 
+// Clear glass: next to nothing where it is looked at straight, dark where it turns away (or it would be lost on a white cloth), and bright where it is
+// broken and where it shines.
+// It leaves nothing in the depth buffer and is drawn once, both its sides together. u: what the rest of the Guest is lit and struck by
+function glassMat(u) {
+  const m = pbr({ side: T.DoubleSide, transparent: true, depthWrite: false, forceSinglePass: true, roughness: 0.08 }, 'figure');
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uFlash: u.uFlash, uFlashC: u.uFlashC, uGone: u.uGone });
+    s.fragmentShader = 'uniform float uFlash, uGone; uniform vec3 uFlashC;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `{
+        float edge=smoothstep(.3,.95,vColor.r), away=1.-abs(dot(normal,normalize(vViewPosition))), turn=away*away*away;
+        vec3 shine=reflectedLight.directSpecular+reflectedLight.indirectSpecular*1.6, lit=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(vColor.r,.05);
+        // a tall window somewhere to the left, on whichever side of it is nearest
+        float pane=gl_FrontFacing?exp(-pow((normal.x+.52)/.1,2.))*smoothstep(-.45,-.1,normal.y)*(1.-edge):0.;
+        float a=clamp(.15+.74*turn+.75*edge+.6*pane,0.,.95);
+        vec3 c=lit*mix(vec3(.2,.235,.26),vec3(1.05),clamp(edge+pane,0.,1.))*a+shine; // what it adds; the shine is there however clear it is
+        a=clamp(max(a,dot(shine,vec3(.3,.59,.11))),0.,.95);
+        c*=1.-.45*uGone;
+        a=mix(a,max(a,.7),uFlash); outgoingLight=mix(c/a,uFlashC,uFlash); diffuseColor.a=a; }
+#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'banquetglass';
+  return m;
+}
+
 export const banquet = (mesh) => ({
   model({ M }) {
     const rig = rigOf('banquet'), { K } = rig, J = {}, u = M.mat.userData.u;
@@ -82,7 +106,7 @@ export const banquet = (mesh) => ({
       b.at = b.position.clone();
       (up ? J[up] : M.body).add(b);
       return b;
-    }), sk = new T.Skeleton(all, names.map((n) => new T.Matrix4().makeTranslation(...O(n).map((v) => -v)))), here = new T.Matrix4(), glow = glowMat(),
+    }), clear = glassMat(u), sk = new T.Skeleton(all, names.map((n) => new T.Matrix4().makeTranslation(...O(n).map((v) => -v)))), here = new T.Matrix4(), glow = glowMat(),
       skin = (geo, mat) => {
         const m = new T.SkinnedMesh(geo, mat);
         m.bind(sk, here);
@@ -92,10 +116,11 @@ export const banquet = (mesh) => ({
       };
     skin(laid(mesh.main), M.mat);
     const flames = skin(laid(mesh.glow), glow), low = skin(laid(mesh.low), M.mat);
+    M.glass = skin(laid(mesh.glass), clear);
     low.castShadow = true;
     low.layers.set(CASTER);
     const drop = M.drop;
-    M.drop = () => (drop?.(), sk.dispose(), glow.dispose());
+    M.drop = () => (drop?.(), sk.dispose(), glow.dispose(), clear.dispose());
     M.h = 3.9;
     M.jaws = 1;
     M.mouth = new T.Object3D();

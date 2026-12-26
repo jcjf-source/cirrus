@@ -106,6 +106,30 @@ export function shatterGeo(kind) {
       C.push((color ? color.getX(i) : tint.r) * k, (color ? color.getY(i) : tint.g) * k, (color ? color.getZ(i) : tint.b) * k);
     }
   });
+  m.free();
+  return (broken[kind] = fracture(kind, P, N, C));
+}
+
+// A breakable has one stationary painted mesh. Reuse the same cuts and
+// the original sheet for every instance, leaving the new cross sections bare.
+const cuts = new WeakMap();
+export function propFragments(geometry) {
+  if (cuts.has(geometry)) return cuts.get(geometry);
+  const { position, normal, color, uv } = geometry.toNonIndexed().attributes;
+  const g = fracture('prop', Array.from(position.array), Array.from(normal.array),
+    Array.from(color.array, v => v / 200)); // same colour scale as propMat
+  const paint = new Float32Array(g.attributes.position.count * 2).fill(-1);
+  for (let i = 0; i < uv.count; i++) {
+    paint[2 * i] = uv.getX(i);
+    paint[2 * i + 1] = uv.getY(i);
+  }
+  g.setAttribute('uv', new T.BufferAttribute(paint, 2));
+  cuts.set(geometry, g);
+  return g;
+}
+
+function fracture(kind, P, N, C) {
+  const v = V(), q = V();
   const tri = P.length / 9,
     cen = new Float32Array(tri * 3),
     sum = new Float32Array(tri + 1);
@@ -233,6 +257,5 @@ export function shatterGeo(kind) {
   ])
     g.setAttribute(k, new T.Float32BufferAttribute(l, s));
   g.userData.keep = 1;
-  m.free();
-  return (broken[kind] = g);
+  return g;
 }

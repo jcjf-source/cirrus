@@ -10,6 +10,7 @@ const wood = [0x422343, 0xcb8062], leaf = [0x19423a, 0x92dbc0];
 export const WATER = 0x70e4ff;
 
 export function urn() {
+  if (propHere('blueUrn')) return prop('blueUrn').children[0];
   return sculpture('blue-urn', g => {
     g.add(cyl(0.47, 0.65, 0.19, 12), gold, { p: [0, 0.11, 0] })
       .add(sph(0.72), tile, { p: [0, 0.95, 0], s: [1, 1.2, 1] })
@@ -51,6 +52,13 @@ export function bough() {
 }
 
 export function plate(pool = false) {
+  if (pool && propHere('mirrorPool')) return prop('mirrorPool'); // full size already; its water is the child called 'water'
+  if (!pool && propHere('offering')) {
+    const dish = prop('offering'), honey = groundBand(1.28, 1.13, HONEY);
+    honey.position.y = 0.21;
+    dish.add(honey);
+    return dish;
+  }
   const g = new T.Group();
   const bowl = sculpture('plate', geo => {
     geo.add(cyl(1.44, 1.19, 0.15, 30), ivory, { p: [0, 0.095, 0] })

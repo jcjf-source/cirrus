@@ -14,6 +14,13 @@ export function checkRelics(g, check) {
   const kills = g.s.kills;
   cut(props[0]);
   cut(props[1]);
+  if (props[0].kind === 'urn') {
+    const urn = props[0].fx.mesh.getObjectByName('blueUrn');
+    const pieces = g.fx.items.filter(it => it.mesh?.material?.uniforms?.glazed?.value);
+    check(urn?.material.map && pieces.length === 2 && pieces.every(it => it.mesh.material.uniforms.glaze.value === urn.material.map),
+      'both urns break into painted pieces');
+    check(pieces[0].mesh.geometry === pieces[1].mesh.geometry, 'urn cuts are shared');
+  }
   check(!ambush() && g.s.kills === kills, 'scenery counted as kills');
   cut(props[2]);
   const n = ambush();
@@ -103,6 +110,9 @@ export function checkSite({ g, node, walk, until, check, step }) {
     check(hazard.warning.dead && (o.shelf || g.world.harvests.fruit.length), 'hazard did not resolve');
   } else if (node.key === 'clue' && o.shelf) {
     until(() => o.awake, 'reflection draws first');
+    const pools = o.pieces.filter(it => it.mesh?.name === 'mirrorPool');
+    check(pools.length === 3 && pools.every(it => it.mesh.scale.x === 1 && it.mesh.getObjectByName('water')),
+      'three full-size pools with water');
     const decoy = o.pools.find(q => q !== o.pretender);
     swing(decoy);
     until(() => !o.awake, 'decoy struck');
@@ -114,6 +124,7 @@ export function checkSite({ g, node, walk, until, check, step }) {
     check(g.s.finished && o.pools.every(q => !q.echo.root.parent), 'reflection persisted on clear');
   } else if (node.key === 'clue') {
     until(() => o.plates, 'empty table');
+    check(o.pieces.filter(it => it.mesh?.name === 'offering').length === 4, 'three painted dishes and a central source');
     for (const q of o.plates) {
       walk(o.source);
       step();

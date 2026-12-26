@@ -41,7 +41,13 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   atCue(guest, 'row', 0.35);
   check(guest.rigged && guest.m.mouth && guest.m.jaws > 0.6, 'The Guest opens its jaws during the warning');
   check(g.world.g.getObjectByName('table') && !g.world.g.getObjectByName('altar'), 'Tables replace the previous court’s altars');
+  const glass = guest.m.glass;
+  check(glass?.isSkinnedMesh && glass.material.transparent && !glass.castShadow && !glass.material.depthWrite,
+    'The broken wineglass follows the table and lets the background through');
   const table = guest.row;
+  const lid = table.cover.mesh.getObjectByName('cloche');
+  check(lid?.material.map && table.parts.every(p => p.floor.mesh.getObjectByName('biteRow')),
+    'The breakable cloche and all three banks of teeth are painted');
   check(table.parts.every(p => p.floor.mesh.parent && p.warning) && !table.open, 'A marked row has three sections and a lid');
   const saved = { touch: g.in.touch, mx: g.in.mx, my: g.in.my };
   Object.assign(g.in, { touch: true, mx: 0, my: 0 });
@@ -51,6 +57,8 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   Object.assign(g.in, saved);
   check(g.p.act.tgt === table.bell, 'A thumb tap targets the lid even with the boss behind it');
   wait(() => table.open, 'sword reaches lid');
+  const shards = g.fx.items.find(it => it.mesh?.material?.uniforms?.glaze?.value === lid.material.map);
+  check(shards?.mesh.geometry.attributes.uv && shards.mesh.geometry.userData.keep, 'The broken lid keeps its painting');
   check(g.target(40) === guest, 'Opening the lid returns aim to the boss');
   check(table.open && table.parts[1].floor.dead && !table.parts[0].floor.dead, 'A real swing clears exactly the marked place');
   atCue(guest, 'choke');
@@ -58,6 +66,7 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   guest.hp = guest.max * 0.46;
   atCue(guest, 'column', 0.2);
   check(guest.phase === 2 && guest.row.vertical, 'The table turns in phase two');
+  check(shards.dead && !shards.mesh.parent, 'Lid pieces leave the court before the next warning');
   g.p.inv = 0;
   wait(() => !guest.row, 'vertical bite');
   check(guest.m.jaws < 0.25, 'The jaw closes on the column hit');

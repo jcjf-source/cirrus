@@ -26,6 +26,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 - [x] Connect the [Orchard pack](tools/orchard-enemies-playtest.mjs). Let Cherubs hit other enemies, Maws eat Gardeners and Harts steal fruit or uproot hedges.
 - [x] Give [both Orchard optional bosses](tools/harvest-playtest.mjs) distinct counters, half-life changes, interrupted attacks and death cleanup.
 - [x] Give each realm seven [local missions](js/sites.js). Add breakables, hidden packs, hazards, harvests and two separate riddles.
+- [x] Fit the reflection pools, offering dishes, urns, breakable cloche and toothed floor. Check the [two riddles](tools/site-playtest.mjs) and the [safe gap](tools/harvest-playtest.mjs) in desktop and emulated touch play. Animate the orrery and cut breakable pieces from their painted meshes.
 - [x] Connect the Maw, Gleaner and Guest Beneath the Table to their attack cues. Check the chew pose, stolen fruit and jaw timing. Place [painted scenery](js/realmprops.js) in both realms, including the Shelf railings and flowing fountains.
 - [x] Give all ten courts distinct [landmarks and floor markings](js/arena_plans.js) within the existing walkable ring. Keep attachment positions available for future scenery models.
 - [x] Show attack names and timing for the eight new fights. Tie the impact cues, stagger feedback, camera and death effects to combat. Let sword taps target the nearby counter.
@@ -34,7 +35,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Next sprint
 
 1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
-2. Check the [remaining props](ART_DIRECTION.md#remaining-models-for-the-first-two-realms) against their playable footprints. Verify the puzzle pool, breakable lids and safe gap between teeth from the normal camera on desktop and touch.
+2. Give [Vigil and the Butcher’s Due](ART_DIRECTION.md#remaining-models-for-the-first-two-realms) their own visible pieces as the artwork arrives. Check every slot separately, mixed with another set and on the full outfit in Inspect.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
 4. Compare five Gladiator builds against packs and mobile rulers, then test the two Descent routes with ordinary gear. Record damage sources and whether both faces of each fragment earn a place.
 5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.
