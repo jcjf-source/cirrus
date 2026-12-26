@@ -4,7 +4,7 @@ Browse [the expanded roster](BOSSES.md) for 12 playable realm routes and 66 prot
 
 ## Boss and equipment icons
 
-The first batch covers the [four Shelf bosses](concept-art/bosses/roster/01_halcyon_shelf/), the two [Orchards branches](concept-art/bosses/roster/02_painted_orchards/), The Condemned and three blades. [Full-size seals](concept-art/ui/boss-medallions/) and [item paintings](concept-art/items/icons/) are kept with the concepts.
+All 13 paintings in the table are in use. They cover the [four Shelf bosses](concept-art/bosses/roster/01_halcyon_shelf/), the two [Orchards branches](concept-art/bosses/roster/02_painted_orchards/), The Condemned and three blades. [Full-size seals](concept-art/ui/boss-medallions/) and [item paintings](concept-art/items/icons/) are kept with the concepts.
 
 Export separate transparent WebPs to `art/ui/`. Use [Aurelienne](art/ui/boss-aurelienne.webp) for the portrait framing and the [Arena Slab](art/ui/item-sword-0.webp) for the item framing. Keep larger source images alongside the other concepts.
 
@@ -16,6 +16,8 @@ Export separate transparent WebPs to `art/ui/`. Use [Aurelienne](art/ui/boss-aur
 | 4 | Bellringer, Headsman’s Argument, Moonhook | 160 × 160 | `item-bellringer.webp`, `item-headsman.webp`, `item-moonhook.webp` |
 
 Run `node tools/preload.mjs` in the gameplay checkout after copying files in, then reload the game. The generated [index](js/icon_index.js) registers each file independently. The chart hides unmet bosses until discovery. Sets use `item-<set id>-<slot>.webp` when present and fall back to their base. New blade icons can arrive before new meshes. Inspect continues to render the equipped weapon. The Gear grid uses the new paintings.
+
+For equipment references, save a JPEG as `concept-art/hero/turnaround_set_<set id>.jpg` or `concept-art/items/turnaround_sword_<icon>.jpg`. Run the same command to register the full-size sheet in **Practice → Gear → Inspect**. It loads when the player opens the link.
 
 A trophy, rarity roll or stat change reuses its base art. For turnarounds and which pieces appear on the Gladiator, see [Loot](LOOT.md).
 
