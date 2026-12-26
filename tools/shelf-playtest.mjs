@@ -17,6 +17,9 @@ export async function shelfPlaytest() {
     for (let i = 0; i < frames && !ready(); i++) step();
     if (!ready()) throw Error(g.s.node + ' · timed out at ' + label);
   };
+  const ticks = (n) => { for (let i = 0; i < n; i++) step(); };
+  const atCue = (e, move, u = 0) =>
+    wait(() => e.m.court.move === move && e.m.court.progress >= u, e.who + ' ' + move + ' ' + u, 360);
   const place = (actor, x, z) => Object.assign(actor, { x: B.x + x, z: B.z + z, vx: 0, vz: 0 });
   const ready = (e) => {
     e.st = 'chase';
@@ -112,15 +115,59 @@ export async function shelfPlaytest() {
     wait(() => pascal.m.atk === 1, 'release pose');
     check(pascal.m.move === 'charge', 'Pascal uses the shield rush pose');
     step();
-    check(!pascal.m.host || pascal.m.host.hot, 'Host rig receives the release frame');
+    const host = pascal.m.host;
+    check(host?.play ? host.play.name === 'rush' && host.play.u > 0 : host?.hot,
+      'The painted or stand-in rig receives the release frame');
     wait(() => pascal.vuln > 0, 'Pascal hits rim');
     check(Math.abs(pascal.x - B.x - 6) < 0.1 && pascal.z > B.z + 8, 'Off-centre rush follows its warning');
+
+    atCue(pascal, 'fall');
+    atCue(pascal, 'down', 0.35);
+    check(pascal.vuln > 0 && pascal.m.host.play.name === 'down', 'A miss tips Pascal onto his back');
+    atCue(pascal, 'rise');
+    atCue(pascal, 'slam');
+    atCue(pascal, 'steps', 0.24);
+    check(pascal.marks.some((mark) => !mark.dead), 'The first steps have visible warning lanes');
+    pascal.hp = pascal.max * 0.4;
+    atCue(pascal, 'break', 0.52);
+    check(pascal.phase === 2 && pascal.defend() === 1, 'Breaking the shield ends the damage reduction');
+    atCue(pascal, 'slam', 0.7);
+    wait(() => pascal.m.court.progress < 0.25, 'second slam');
+    check(pascal.m.court.move === 'slam', 'The two-handed follow-up resets the same clip');
+    atCue(pascal, 'swing', 0.75);
+    g.slay(pascal);
+    ticks(12);
+    check(pascal.m.host.play.name === 'death', 'Pascal keeps the broken rig throughout death');
+    wait(() => g.s.finished, 'Pascal payout');
+
+    const block = await arena('pascal');
+    place(g.p, 0, 2);
+    atCue(block, 'brace', 0.8);
+    g.p.inv = 0;
+    atCue(block, 'skid');
+    check(!(block.vuln > 0), 'Eating the charge denies the opening');
 
     const ninth = await arena('doves');
     wait(() => ninth.flock?.length === 8 && ninth.flock.every((f) => guarding(f, ninth)), 'eight guards');
     check(Math.abs(ninth.defend() - 0.2) < 0.001, 'All eight Doves protect the ninth');
-    for (const f of ninth.flock) g.slay(f);
-    wait(() => ninth.cycle >= 2, 'next flock turn', 360);
+    atCue(ninth, 'pass', 0.4);
+    check(ninth.passing && !ninth.crownSign.visible, 'No false target while the crown is in flight');
+    wait(() => ninth.crownSign.visible, 'mark the new carrier');
+    const carrier = ninth.carrier;
+    check(carrier !== ninth && carrier.m.court.crowned && !ninth.m.court.crowned &&
+      ninth.flock.filter((f) => f.m.court.crowned).length === 1, 'The crown passes to one living dove');
+    atCue(ninth, 'wire', 0.18);
+    const threads = () => ninth.marks.filter((m) => !m.dead && m.mesh?.isGroup).length;
+    const strands = threads();
+    g.slay(carrier);
+    ticks(3);
+    check(ninth.carrier === ninth && ninth.vuln > 0 && !ninth.crownSign.visible, 'Killing the carrier exposes the queen');
+    check(strands > 0 && threads() === strands - 1, 'Killing a dove snaps exactly its own wire');
+    for (const f of ninth.flock) if (!f.dead) g.slay(f);
+    atCue(ninth, 'crash', 0.6);
+    atCue(ninth, 'grounded', 0.1);
+    check(ninth.vuln > 0 && !threads(), 'The last guard brings her down and clears every wire');
+    atCue(ninth, 'rise');
     check(ninth.defend() === 1 && !g.foes.some((f) => f.leader === ninth), 'Crown stays exposed for the phase');
     ninth.hp = ninth.max * 0.4;
     wait(() => ninth.called === 2, 'guards return', 360);
@@ -129,6 +176,116 @@ export async function shelfPlaytest() {
     wait(() => g.s.finished, 'payout');
     check(!g.boss && !g.world.lock && !g.foes.some((f) => f.pack === 'boss'), 'Court clears on victory');
     check(g.bolts.length === 0, 'No hostile shards after victory');
+    check(!ninth.crownSign.parent, 'Victory retires the crown marker');
+
+    const dame = await arena('parasol');
+    place(g.p, 0, 4);
+    atCue(dame, 'shade', 0.58);
+    const lid = dame.m.shadeAnchor.getWorldPosition(dame.m.root.position.clone());
+    const [dx, dy, dz] = g.sunAt;
+    check(Math.hypot(lid.x - lid.y * dx / dy - dame.shade.x, lid.z - lid.y * dz / dy - dame.shade.z) < 0.03 &&
+      Math.abs(dame.shade.r - dame.m.shadeRadius * dame.size) < 0.01, 'The actual canopy casts the safe circle');
+    atCue(dame, 'shade', 0.94);
+    const spot = dame.shade;
+    g.p.inv = 0;
+    g.practice.safe = false;
+    const sunHP = g.p.hp;
+    place(g.p, spot.x - B.x, spot.z - B.z);
+    atCue(dame, 'tremble');
+    check(g.p.hp === sunHP, 'Inside the shade survives the glare');
+    place(g.p, 9, 0);
+    wait(() => !dame.shade, 'first snap');
+    check(g.p.hp === sunHP, 'Leaving the shade dodges the snap');
+    g.practice.safe = true;
+    atCue(dame, 'thrust');
+    atCue(dame, 'spin');
+    atCue(dame, 'shade', 0.94);
+    g.practice.safe = false;
+    place(g.p, 10, -2);
+    g.p.inv = 0;
+    const outsideHP = g.p.hp;
+    atCue(dame, 'tremble');
+    check(g.p.hp < outsideHP, 'Uncovered ground burns at the end of the glide');
+    atCue(dame, 'snap', 0.31);
+    const snapHP = g.p.hp;
+    place(g.p, dame.shade.x - B.x, dame.shade.z - B.z);
+    g.p.inv = 0;
+    wait(() => !dame.shade, 'second snap');
+    check(g.p.hp < snapHP, 'The same shade hurts when the ribs close');
+    g.practice.safe = true;
+    atCue(dame, 'curtsey');
+    atCue(dame, 'sweep');
+    atCue(dame, 'tendrils', 0.32);
+    g.slay(dame);
+    wait(() => g.s.finished, 'Parasol payout');
+
+    const guest = await arena('guest'), terrain = g.world.solids.length;
+    atCue(guest, 'idle');
+    check(guest.m.root.position.y < -0.3 && !guest.onFoot, 'The Guest is sunk to the waist before half health');
+    atCue(guest, 'sweep');
+    place(g.p, 4, 2);
+    g.start('attack');
+    ticks(19);
+    g.start('fissure');
+    ticks(19);
+    g.startDodge();
+    ticks(12);
+    place(g.p, -3, 6);
+    atCue(guest, 'mirror', 0.36);
+    check(guest.replay.map((a) => a.id).join() === 'attack,fissure,dodge' &&
+      g.doubles.some((h) => h.root.parent), 'The equipped doubles replay the last three actual moves');
+    const old = guest.marks.slice();
+    const dealt = g.hit(guest, 1e6, { proc: 1 });
+    const half = guest.max / 2;
+    g.harm(guest, 1e6);
+    check(guest.hp === half && dealt > 0 && dealt <= half && !guest.dead, 'A killing blow and its proc stop at half life');
+    atCue(guest, 'vault', 0.1);
+    check(guest.phase === 2 && guest.immune && guest.m.host.play.name === 'vault' &&
+      g.doubles.every((h) => !h.root.parent) && old.every((it) => it.dead), 'Vault interrupts the replay and retires its attacks');
+    const { x, z } = guest.landing;
+    const dodgeHP = g.p.hp;
+    g.practice.safe = false;
+    g.p.inv = 0;
+    place(g.p, 3, -6);
+    atCue(guest, 'vault', 0.42);
+    check(guest.m.root.position.y > guest.m.rim && !guest.onFoot, 'The Guest clears the lip in the air');
+    wait(() => guest.onFoot, 'vault landing');
+    check(Math.hypot(guest.x - x, guest.z - z) < 0.01 && guest.m.court.progress >= 0.599 &&
+      guest.m.court.progress < 0.65 && !guest.immune && g.p.hp === dodgeHP, 'The landing hits the fixed mark at the sword key');
+    g.practice.safe = true;
+    const stop = g.world.clampPos({ x: B.x + 1, z: B.z });
+    check(g.world.solids.includes(guest.basin) && stop.x > B.x + 2.8, 'The vacated basin still blocks movement');
+    atCue(guest, 'idle');
+    let closest = Infinity;
+    wait(() => {
+      closest = Math.min(closest, Math.hypot(guest.x - B.x, guest.z - B.z));
+      return guest.m.court.move === 'mirror' && guest.m.court.progress >= 0.65;
+    }, 'moving replay');
+    check(closest >= guest.basin.r && Math.hypot(guest.x - x, guest.z - z) > 6 &&
+      guest.m.root.position.y === 0 && g.doubles.some((h) => h.root.parent), 'The Guest pursues on foot around the basin while his doubles attack');
+    atCue(guest, 'slump');
+    check(guest.vuln > 0 && guest.m.root.position.y === 0, 'Avoiding every reflection exposes him on dry ground');
+    g.harm(guest, 1e6);
+    ticks(10);
+    check(guest.dead && guest.m.host.play.name === 'death' && guest.m.level === 0, 'His armour sinks into a new puddle where he fell');
+    wait(() => g.s.finished, 'Guest payout');
+    check(g.world.solids.length === terrain && !guest.m.root.parent && g.doubles.every((h) => !h.root.parent),
+      'The basin and doubles leave with the boss');
+
+    const rematch = await arena('guest');
+    atCue(rematch, 'idle');
+    place(g.p, 0, 8);
+    g.harm(rematch, 1e6);
+    check(rematch.hp === rematch.max / 2, 'Indirect damage alone also triggers the vault');
+    atCue(rematch, 'vault', 0.2);
+    g.practice.safe = false;
+    g.p.inv = 0;
+    const hitHP = g.p.hp;
+    wait(() => rematch.onFoot, 'standing in the landing');
+    check(g.p.hp < hitHP, 'Standing on the landing mark takes the hit');
+    g.practice.safe = true;
+    await arena('pascal');
+    check(!g.world.solids.includes(rematch.basin) && !rematch.m.root.parent, 'Restarting practice retires the abandoned fountain');
     return results;
   } finally {
     Object.assign(g.practice, original);

@@ -28,7 +28,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **The Descent** opens after defeating Ignace in the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
 - **Beyond** contains six optional trials. Select a locked fight to see its requirement.
 
-The map covers 12 realms and 144 campaign sites. Six bosses have original models and fights. The other 60 encounters have playable attack patterns on borrowed rigs. Several realms share scenery and all use the current citadel. Timing, rewards and balance are provisional.
+The map covers 12 realms and 144 campaign sites. Ten bosses have original models and fights. The other 56 encounters have playable attack patterns on borrowed rigs. Several realms share scenery and all use the current citadel. Timing, rewards and balance are provisional.
 
 ### Practice and artwork
 
@@ -48,7 +48,9 @@ Choose a Shelf enemy at the foot of the Firmament and click **Fight pack**. This
 
 The regular enemy IDs are `usher`, `keeper`, `runner` and `mason`. Keep those IDs and their combat stats in [shelf.js](js/shelf.js). Once [foeModel](js/foes.js) accepts the ID, remove its temporary `body` alias to use the new model for spawning, warm-up and shattering.
 
-To jump straight to a boss arena, use the encounter ID from [roster.js](js/roster.js). Try [Pascal](http://localhost:8000/?dev=pascal), [the Nine Doves](http://localhost:8000/?dev=doves), [the Other Guest](http://localhost:8000/?dev=guest) or [the First Night](http://localhost:8000/?dev=nightfall). Click **Practice** on the title screen. Remove the query string to return to your crew.
+To jump straight to a boss arena, use the encounter ID from [roster.js](js/roster.js). Try [Pascal](http://localhost:8000/?dev=pascal), [the Nine Doves](http://localhost:8000/?dev=doves), [Dame Parasol](http://localhost:8000/?dev=parasol), [the Other Guest](http://localhost:8000/?dev=guest) or [the First Night](http://localhost:8000/?dev=nightfall). Click **Practice** on the title screen. Remove the query string to return to your crew.
+
+For the [Shelf encounters](BOSSES.md#playing-the-shelf), `node tools/shelf-preview.mjs` serves the current checkout at [127.0.0.1 on port 8011](http://127.0.0.1:8011/?dev=guest). At half life, the Other Guest leaves the basin. Move off the mark before he lands. An optional first argument points to a second checkout to preview its Shelf art and rigs. Files in both folders stay untouched.
 
 Keep the encounter ID when replacing assets. A portrait goes in `art/ui/boss-<id>.webp` with its ID in `PORTRAITS` in [roster.js](js/roster.js). For a custom body, add a lazy loader to `FETCH` in [bosses.js](js/bosses.js). Returning just `{ model }` keeps the current attack script and switches to the new model’s shatter geometry. The model sets `M.h` and `M.update` and can supply `M.drop` for cleanup. Realm palettes and enemy packs live in [realms.js](js/realms.js).
 
@@ -77,6 +79,9 @@ Keep the encounter ID when replacing assets. A portrait goes in `art/ui/boss-<id
 | `js/firmament.js`, `firmament.css` | Branching routes, boss shortcuts, patron selection and the Reliquary |
 | `js/roster.js`, `js/bosses.js` | Encounter IDs, portraits, temporary bodies and lazy model loaders |
 | `js/boss_court.js`, `js/court_moves.js`, `js/court_patterns.js` | Shared boss behaviour, attack cues and individual encounter scripts |
+| `js/shelf_fights.js`, `js/fight_*.js`, `js/guest_echo.js` | The four Shelf rotations, phase transitions and reflected player moves |
+| `js/shelf_stage.js`, `js/shelf_rules.js` | Floor warnings, geometry and animation timing |
+| `js/boss_shelf.js`, `js/shelfcues.js`, `js/shelfrig.js`, `js/shelfmaps.js` | Painted models, poses and rig attachments for the four Shelf bosses |
 | `js/saves.js`, `js/characters.js`, `js/practice.js` | Crew storage, character selection, migration, import and practice |
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
@@ -155,4 +160,4 @@ For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) s
 await (await import('./tools/playtest.mjs')).playtest()
 ```
 
-This drives all 66 fights, seven mission types and both Descent routes with scripted positioning and damage. For a second pass, reload Practice and call `await (await import('./tools/playtest.mjs')).playtest({ relight: true })`. It checks that each court pays its own trophy once, including overflow into the hold. For a shorter check of the four Shelf enemies, Pascal and the Nine Doves, use `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` in a fresh Practice session. Reload to clear the temporary session. Use ordinary play to judge pacing, readability and balance.
+This drives all 66 fights, seven mission types and both Descent routes with scripted positioning and damage. For a second pass, reload Practice and call `await (await import('./tools/playtest.mjs')).playtest({ relight: true })`. It checks that each court pays its own trophy once, including overflow into the hold. For a shorter check of the four Shelf enemies, both branches, the hunt and the secret fight, use `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` in a fresh Practice session. Reload to clear the temporary session. Use ordinary play to judge pacing, readability and balance.

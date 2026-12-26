@@ -251,7 +251,8 @@ export const Ai = (Base) =>
         const e = F[i];
         dt = world;
         if (e.dead || e.horde) continue;
-        const vis = e.pd < (this.in.touch && !this.hang ? 26 : 34) || e.kind === 'boss' || e.st === 'march';
+        const escort = e.leader?.kind === 'boss';
+        const vis = e.pd < (this.in.touch && !this.hang ? 26 : 34) || e.kind === 'boss' || escort || e.st === 'march';
         e.m.root.visible = vis;
         if (!vis) continue;
         if (e.enter) {
@@ -366,7 +367,7 @@ export const Ai = (Base) =>
             e.face += angDiff(e.face, e.wa) * dt * 3;
           } else if (e.t < 1) e.wa = Math.atan2(e.hx - e.x, e.hz - e.z);
           if (e.pd < (e.sense ?? 10.5) && !p.dead) this.alert(e);
-        } else if (e.pd > 26 || p.dead || this.lostYou(e, dt)) {
+        } else if ((e.pd > 26 && !escort) || p.dead || this.lostYou(e, dt)) {
           e.st = 'idle';
           this.cancel(e);
         } else if (e.st === 'rest') {

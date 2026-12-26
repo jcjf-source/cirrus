@@ -1,0 +1,148 @@
+import { T, clamp } from './gfx.js';
+import { sfx } from './audio.js';
+import { DANGER } from './fx.js';
+import { direction, distance, offset, point } from './court_moves.js';
+import { groundShadow } from './shelf_rules.js';
+import { ease, effect, GOLD, SHADE } from './shelf_stage.js';
+
+const V = new T.Vector3(), TAU = 2 * Math.PI;
+function shadow(g, e) {
+  const anchor = e.m.shadeAnchor ?? e.m.host?.j.lid;
+  if (anchor) anchor.getWorldPosition(V);
+  else V.set(e.x, 4.7, e.z); // the stand-in carries no canopy
+  return groundShadow(V, g.sunAt);
+}
+
+function shade(m) {
+  const { g, e, B, origin, target } = m;
+  const r = e.m.shadeRadius ? e.m.shadeRadius * e.size : 0.68 * (5.25 / 2.6);
+  const glide = 2.65, tremble = 0.95;
+  const spot = e.shade = { ...shadow(g, e), r };
+  e.notice = 'Follow the shade';
+  m.cue('shade', glide);
+  // Glide the canopy so its projected shadow crosses the player's last
+  // position. Leave enough room at the boundary to escape the closing ribs.
+  const aim = offset(B, direction(B, target), Math.min(B.r * 0.38, distance(B, target)));
+  const end = { x: aim.x - (spot.x - origin.x), z: aim.z - (spot.z - origin.z) };
+  const dir = direction(B, end), len = Math.min(B.r - e.r - 1, distance(B, end));
+  const to = offset(B, dir, len);
+  m.during(glide, (u) => {
+    e.x = origin.x + (to.x - origin.x) * ease(u);
+    e.z = origin.z + (to.z - origin.z) * ease(u);
+  });
+  m.mark('circle', B.x, B.z, { r: B.r, dur: glide, a: 0.6 });
+  m.mark('circle', spot.x, spot.z, { r, dur: glide, c: SHADE, solid: 1, track(q) {
+    Object.assign(spot, shadow(g, e));
+    q.position.set(spot.x, 0.08, spot.z);
+  } });
+  m.at(glide, () => {
+    // Freeze the last displayed shadow before signalling the opposite rule.
+    g.blow(e, (x, z) => Math.hypot(x - spot.x, z - spot.z) > r, e.dmg * 1.25);
+    g.fx.ring(spot.x, spot.z, r, SHADE);
+    e.notice = 'Leave the shade';
+    m.cue('tremble', 0.47, 'blow', true);
+    m.at(0.47, () => m.wind('snap', tremble - 0.47, 0.93));
+    sfx('warn', 1, g.pan(e.x));
+    m.mark('circle', spot.x, spot.z, { r, dur: tremble });
+    for (let i = 0; i < 8; i++) m.mark('line', spot.x, spot.z,
+      { yaw: i * TAU / 8, len: r, w: 0.12, dur: tremble, solid: 1 });
+    m.at(tremble, () => {
+      m.strike();
+      g.blow(e, (x, z) => Math.hypot(x - spot.x, z - spot.z) <= r, e.dmg);
+      g.fx.ring(spot.x, spot.z, r, DANGER, 0.3);
+      g.fx.sparks(spot.x, 0.2, spot.z, 25, [DANGER, GOLD], 11);
+      g.shake(0.6);
+      sfx('big');
+      e.shade = null;
+    });
+  });
+  m.end(glide + tremble + 0.72);
+}
+
+function thrust(m) {
+  m.wind('thrust', 1.05, 1.55);
+  m.line(m.e, offset(m.e, m.yaw, 15), 2.7, 1.05, 1.2);
+  m.end(1.55);
+}
+
+function spin(m) {
+  const count = m.two ? 5 : 3;
+  m.wind('spin', 0.85, 0.9 + count * 0.41);
+  m.mark('circle', m.e.x, m.e.z, { r: 2.5, dur: 0.85 });
+  m.at(0.85, () => {
+    m.strike();
+    m.g.blow(m.e, (x, z) => Math.hypot(x - m.e.x, z - m.e.z) <= 2.5, m.e.dmg);
+  });
+  for (let i = 0; i < count; i++) m.at(0.85 + i * 0.41, () => {
+    // Leave one spoke empty. The gap turns with the parasol.
+    const yaw = m.yaw + 0.37 * i;
+    for (let spoke = 1; spoke < 10; spoke++) {
+      m.g.shoot(m.e.x, m.e.z, yaw + TAU * spoke / 10, 7, m.e.dmg * 0.63, 0.32);
+    }
+    m.g.fx.slash(m.e.x, 1.55, m.e.z, yaw, 2.5, TAU, 1, { c: DANGER, c2: GOLD });
+    sfx('swing', 0.6, m.g.pan(m.e.x));
+  });
+  m.end(0.9 + count * 0.41);
+}
+
+function curtsey(m) {
+  m.cue('curtsey', 0.58, 'blow', true);
+  m.at(0.58, () => m.wind('sweep', 0.52, 1.1));
+  m.fan(m.e, m.yaw, 6.8, 2.15, 1.1);
+  m.end(1.75);
+}
+
+// Black filaments describe where the shade is crawling. Only the crimson
+// endpoint grabs. A roll or leap breaks the pull without stealing input.
+function tendril(m, from, to, side) {
+  const { g, e, p } = m;
+  const bend = offset({ x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 },
+    direction(from, to) + Math.PI / 2, side * 2.6);
+  const curve = new T.QuadraticBezierCurve3(...[from, bend, to].map((q) => new T.Vector3(q.x, 0.14, q.z)));
+  const vein = new T.Mesh(new T.TubeGeometry(curve, 30, 0.14, 6, false),
+    new T.MeshBasicMaterial({ color: 0x260e3e }));
+  effect(m, vein, 1.92, (u) => {
+    const end = Math.min(30, Math.floor(54 * u)), start = Math.max(0, Math.floor((u - 0.65) * 86));
+    vein.geometry.setDrawRange(start * 36, (end - start) * 36);
+  });
+  g.fx.pool(to.x, to.z, 2.65, 1.9 * m.q, SHADE);
+  m.pulse(to, 2.65, 1.15, 1, (hit) => {
+    if (!hit) return;
+    e.notice = 'Roll free';
+    m.during(0.65, () => {
+      if (p.dead || p.act?.id === 'dodge' || p.act?.id === 'leap' || distance(p, e) < 2) return false;
+      const a = direction(p, e);
+      p.vx = Math.sin(a) * 8;
+      p.vz = Math.cos(a) * 8;
+      g.fx.mote(p.x, 0.25, p.z, { c: SHADE, s: 0.3, l: 0.35, vy: 1 });
+    });
+  });
+}
+function tendrils(m) {
+  m.wind('tendrils', 1.15, m.two ? 2.8 : 2);
+  m.e.notice = 'Watch the shadow';
+  const from = shadow(m.g, m.e);
+  tendril(m, from, m.target, 1);
+  if (m.two) m.at(0.8, () => tendril(m, m.target, point(m.p), -1));
+  m.end(m.two ? 2.8 : 2);
+}
+
+export const parasol = {
+  death: 2,
+  turn(m, n) {
+    const moves = m.two ? [shade, tendrils, spin, shade, curtsey, thrust] : [shade, thrust, spin, shade, curtsey, tendrils];
+    moves[n % moves.length](m);
+  },
+  animate(e, { move, progress: u }) {
+    const root = e.m.root;
+    if (move === 'spin') root.rotation.y += TAU * 2 * ease(u);
+    if (move === 'curtsey') root.rotation.x += 0.36 * Math.sin(u * Math.PI);
+    if (move === 'tremble') root.rotation.z += Math.sin(60 * u) * 0.034 * u;
+    if (move === 'death' && !e.rigged) {
+      const t = ease(clamp((u - 0.2) / 0.8, 0, 1));
+      root.scale.y *= 1 - 0.97 * t;
+      root.scale.x *= 1 + 0.23 * t;
+      root.scale.z *= 1 + 0.23 * t;
+    }
+  },
+};

@@ -4,6 +4,7 @@ import { T, TAU } from './gfx.js';
 import { sfx, setMood } from './audio.js';
 import { Turn, offset, point } from './court_moves.js';
 import { patterns } from './court_patterns.js';
+import { shelfFights, startShelf, thinkShelf, dieShelf } from './shelf_fights.js';
 
 const ring = new T.TorusGeometry(0.63, 0.034, 5, 32);
 const tip = new T.OctahedronGeometry(0.09);
@@ -34,7 +35,6 @@ function start(g, B) {
   e.size = 5.25 / e.m.h;
   e.m.root.scale.setScalar(e.size);
   e.fix = true;
-  e.actions = [];
   e.path = [point(g.p)];
   e.cycle = e.strikes = e.sample = 0;
   e.ward = (mult, o) => {
@@ -47,6 +47,8 @@ function start(g, B) {
     }
     return mult * (e.vuln > 0 ? 1 : e.defend?.() ?? 1);
   };
+  const fight = shelfFights[e.who];
+  if (fight) return startShelf(g, e, fight);
   g.fx.beam(e.x, e.z, 2.5, 0xffd68b, 1.5);
   g.fx.ring(e.x, e.z, 8, 0xffcc76, 1);
   g.ui.say(e.d.lines[1]);
@@ -74,11 +76,10 @@ function weapon(m, distance) {
 
 function think(g, e, dt, d, ang, go) {
   if (g.p.dead) return;
+  if (e.fight) return thinkShelf(g, e, dt, d, ang, go);
   const a = g.p.act;
   if (a && e.action !== a) {
     e.action = a;
-    e.actions.push({ ...point(g.p), id: a.id, face: g.hero.face });
-    if (e.actions.length > 3) e.actions.shift();
     if (a.id === 'dodge' && e.steal) {
       e.steal = false;
       e.evade = true;
@@ -112,6 +113,7 @@ function think(g, e, dt, d, ang, go) {
 }
 
 function die(g, e) {
+  if (e.fight) return dieShelf(g, e);
   g.bossFell(e);
   g.fx.shatter('boss:' + e.who, e.m.root, 0, 0, 1.5);
   e.m.root.visible = false;

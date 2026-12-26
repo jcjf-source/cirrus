@@ -115,10 +115,8 @@ export const Powers = (Base) =>
     // damage already worked out, so nothing multiplies it a second time
     harm(e, d) {
       if (e.dead || e.immune || e.born > 0.2) return;
-      d = Math.max(1, Math.round(d));
-      const a = Math.min(e.shield, d);
-      e.shield -= a;
-      e.hp -= d - a;
+      d = this.damageFoe(e, Math.max(1, Math.round(d)));
+      if (!d) return;
       e.flash = Math.max(e.flash, 0.6);
       this.num(e, d, 'dot');
       this.alert(e);

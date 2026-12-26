@@ -17,6 +17,19 @@ const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No
 export const Combat = (Base) =>
   class extends Base {
     /* ---------- damage ---------- */
+    // Scripted transitions have to survive both weapon hits and indirect damage.
+    // Report only the part that landed to leech, secondary effects and the HUD.
+    damageFoe(e, d) {
+      const absorbed = Math.min(e.shield || 0, d);
+      if (absorbed) e.shield -= absorbed;
+      if (e.phaseFloor && d - absorbed >= e.hp - e.phaseFloor) {
+        const taken = Math.max(0, e.hp - e.phaseFloor);
+        e.hp -= taken;
+        return taken + absorbed;
+      }
+      e.hp -= d - absorbed;
+      return d;
+    }
     hit(e, mult, o = {}) {
       if (e.dead || e.immune || e.born > 0.2) return;
       if (e.crowned) {
@@ -39,11 +52,8 @@ export const Combat = (Base) =>
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
       if (s.eclipse && p.hp < s.life / 2) d *= 1.35;
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
-      if (e.shield > 0) {
-        const a = Math.min(e.shield, d);
-        e.shield -= a;
-        e.hp -= d - a;
-      } else e.hp -= d;
+      d = this.damageFoe(e, d);
+      if (!d) return;
       if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
       if (e.horde) {
@@ -325,6 +335,9 @@ export const Combat = (Base) =>
     }
     // what a death does to those standing near it
     mourn(e, over) {
+      // Doves borrow Wisp movement. One casualty should sever its own
+      // strand, without a Wisp chain reaction or random fear in the flock.
+      if (e.leader?.who === 'doves') return;
       const x = e.x,
         z = e.z;
       if (e.kind === 'wisp' && !e.spent) {
@@ -856,6 +869,7 @@ export const Combat = (Base) =>
           x = p.x + sx * 5;
           z = p.z + sz * 5;
         }
+        a.impact = { x, z };
         if (md === 'rain') {
           const L = this.foes.filter((e) => !e.dead && Math.hypot(e.x - p.x, e.z - p.z) < 13).sort(() => Math.random() - 0.5);
           for (let k = 0; k < 7; k++)

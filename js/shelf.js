@@ -36,7 +36,7 @@ export const DRILLS = {
 // The crowned bird can keep a wider formation than the Runner. A separated or
 // stunned guard cannot protect either leader, even while flying back into place.
 export function guarding(f, leader) {
-  return f.leader === leader && !leader.dead && !f.dead && !f.enter && !(f.born > 0.2) &&
+  return f.leader === leader && !leader.dead && !f.dead && !f.enter && !f.flight?.aim && !f.flight?.dive && !(f.born > 0.2) &&
     !(f.stun > 0 || f.fear > 0) && Math.hypot(f.x - leader.x, f.z - leader.z) <= (leader.kind === 'boss' ? 6 : 3.3);
 }
 export function guardCount(leader) {

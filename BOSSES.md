@@ -1,6 +1,6 @@
 # Cirrus · Boss concepts
 
-**66 encounters are available in [practice](README.md#practice-and-artwork).** Six have bespoke models and fights. The other 60 use borrowed rigs and simplified [attack patterns](js/court_patterns.js). The tables below describe the intended designs. Bespoke arenas, finished art and some mechanics remain open. A pair or flock fought together counts once. Rematches, extra phases and difficulty variants add no entries.
+**66 encounters are available in [practice](README.md#practice-and-artwork).** Ten have bespoke models and fights. The other 56 use borrowed rigs and simplified [attack patterns](js/court_patterns.js). The tables below describe the intended designs. Bespoke arenas, finished art and some mechanics remain open. A pair or flock fought together counts once. Rematches, extra phases and difficulty variants add no entries.
 
 For an immediate preview, start the game with `?dev=pascal`, `?dev=doves`, `?dev=parasol`, `?dev=guest` or `?dev=aurelienne`. Click **Practice**. The [roster](js/roster.js) lists every encounter ID in branch A, branch B, hunt, secret and ruler order.
 
@@ -22,10 +22,24 @@ Each realm has 12 permanent nodes. One arrival splits into two branches of three
 | Route A | Pascal, Keeper of the Steps | Bait his descending shield rush into a stair landing to tip him over. |
 | Route B | The Nine Doves | Scatter the flock to isolate the bird carrying the crown. |
 | Hunt | Dame Parasol | Fight inside her moving shade, then step out when she snaps it shut. |
-| Secret | The Other Guest | It repeats the last three moves you made beside the fountain. |
+| Secret | The Other Guest | He replays your last three moves. At half life he vaults out of the quicksilver and pursues you on foot. |
 | Ruler | Aurelienne, the Kindly Light | Break her guard and survive the unmasking. |
 
 **Secret clue** — The empty fountain reflects somebody else.
+
+### Playing the Shelf
+
+All five Shelf encounters have their own rigs and fights. The shared citadel is still the arena. Click **Practice** after opening a link. Switch off **Invulnerable** to check damage.
+
+| Fight | What to watch for |
+|---|---|
+| [Pascal](http://localhost:8000/?dev=pascal) | A shield hit ends in a skid. Sidestep his marked lane to send him to the rim and put him on his back. Watch for the advancing rows of steps. Once his shield breaks, he can redirect the second mace blow. |
+| [The Nine Doves](http://localhost:8000/?dev=doves) | Follow the travelling crown and the gold marker. Killing the carrier exposes the queen. Cut individual wires by killing or displacing their birds. The last bird brings her down. The flock can reform once in phase two. |
+| [Dame Parasol](http://localhost:8000/?dev=parasol) | Stay under the projected canopy shadow while she glides. When the ribs tremble and the shade turns red, get out. Roll or leap to break a grasping tendril. |
+| [The Other Guest](http://localhost:8000/?dev=guest) | Your last three committed moves supply the chrome doubles. A copied roll is harmless. Evade the sequence to earn an opening. At half life he breaks off the current attack and vaults to a fixed mark. Dodge his landing, then kite him around the fountain while the doubles attack. |
+| [Aurelienne](http://localhost:8000/?dev=aurelienne) | Break her guard and survive the unmasking. |
+
+The [Shelf fights](js/shelf_fights.js) own targeting, movement, hits and recovery. The [rig](js/boss_shelf.js) reads `M.court = { move, progress, phase, crowned }` and poses the body and props. Contact is at progress `0.6`. The Guest's new `vault` uses the existing left-handed body. The game moves his root and keeps the basin in place. Let the death cues finish so detached armour and props can settle.
 
 ### 2. Painted Orchards
 

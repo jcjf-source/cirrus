@@ -713,10 +713,12 @@ export class UI {
         if (v > 1) this.replay($('#boss'), 'turn');
         this._guardLabel = null;
       });
-      if (B.who === 'doves' || B.who === 'pascal') {
+      if (B.fight) {
         const guards = guardCount(B);
-        const status = B.who === 'pascal' ? (B.vuln > 0 ? 'Exposed' : 'Shield up') :
-          !B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards';
+        const status = B.notice || (B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
+          B.who === 'guest' ? (B.onFoot ? 'On foot' : B.actions.length + ' / 3 memories') :
+          B.who === 'parasol' ? (B.phase === 1 ? 'Black sun' : 'Living shadow') :
+          !B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards');
         this.set('_guardLabel', status, (text) => { $('#boss em span:last-child').textContent = text; });
       }
     }
