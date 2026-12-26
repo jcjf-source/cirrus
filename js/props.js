@@ -6,8 +6,8 @@ import CITADEL from './mesh/citadel.js';
 import { TREES } from './mesh/placetrees.js';
 
 /* ---------- painted atlas ---------- */
-// Bands across a 1024 x 2116 sheet. Each repeats sideways, so a beam of any length can wear one. [top, bottom] in pixels.
-const SHEET = 2116;
+// Bands across a 1024 x 2640 sheet. Each repeats sideways, so a beam of any length can wear one. [top, bottom] in pixels.
+const SHEET = 2640;
 const BAND = {
   plain: [4, 36],
   worn: [48, 172],
@@ -24,6 +24,7 @@ const BAND = {
   ashlar: [1456, 1684],
   bough: [1696, 1928],
   aged: [1940, 2104],
+  blocks: [2116, 2628],
 };
 let atlas = null;
 function paint() {
@@ -375,6 +376,55 @@ function paint() {
       }
     }
   });
+  band('blocks', (H) => {
+    // the walls of those places: many courses of small stone, no two the same, some lost, plaster still clinging here and there
+    fill('#6f6659', 0, -5, S, H + 10);
+    const rows = 11,
+      h = H / rows;
+    for (let j = 0; j < rows; j++) {
+      let X = R(-90, 0);
+      const cut = [];
+      while (X < S - 40) cut.push((X += R(70, 150)));
+      cut.forEach((a, i) => {
+        const b = i + 1 < cut.length ? cut[i + 1] : cut[0] + S,
+          v = R() < 0.07 ? 150 : 196 + R(48);
+        wrap(a, b - a, (Q) => {
+          fill(`rgb(${v},${v - 6},${v - 17})`, Q + 1.5, j * h + 1.5, b - a - 3, h - 3);
+          fill('rgba(255,250,236,.3)', Q + 1.5, j * h + 1.5, b - a - 3, 2.5);
+          fill('rgba(60,48,36,.2)', Q + 1.5, j * h + h - 6, b - a - 3, 4.5);
+        });
+      });
+    }
+    for (let i = 0; i < 26; i++) {
+      const q = R(26, 110),
+        y = R(H),
+        f = R() < 0.6;
+      wrap(R(S), q, (X) => {
+        x.fillStyle = f ? 'rgba(236,229,214,.55)' : 'rgba(92,78,62,.16)';
+        x.beginPath();
+        for (let k = 0; k < 9; k++) x.lineTo(X + Math.cos(k * 0.7) * q * (0.6 + 0.4 * Math.sin(k * 2.3 + i)), y + Math.sin(k * 0.7) * q * 0.55 * (0.6 + 0.4 * Math.cos(k * 1.7 + i)));
+        x.fill();
+      });
+    }
+    // rain has run down from the top, and soot
+    for (let i = 0; i < 46; i++) {
+      const w = R(4, 22),
+        l = R(0.04, 0.13);
+      wrap(R(S), w, (X) => fill(`rgba(58,46,36,${l})`, X, R(-10, H * 0.5), w, R(H * 0.1, H * 0.5)));
+    }
+    x.lineJoin = 'round';
+    for (let i = 0; i < 12; i++) {
+      let X = R(S),
+        Y = R(H),
+        a = R(TAU);
+      x.strokeStyle = 'rgba(40,32,26,.75)';
+      x.lineWidth = R(1.5, 3);
+      x.beginPath();
+      x.moveTo(X, Y);
+      for (let k = 0; k < 8; k++) x.lineTo((X += Math.cos((a += R(-0.8, 0.8))) * 22), (Y += Math.sin(a) * 22));
+      x.stroke();
+    }
+  });
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.wrapS = T.RepeatWrapping;
@@ -475,7 +525,7 @@ export class Kit {
     const P = g.attributes.position,
       N = g.attributes.normal,
       U = g.attributes.uv,
-      [b0, b1] = BAND[tex ? (tex[0] === 'vein' ? vein : tex[0]) : 'plain'],
+      [b0, b1] = BAND[tex ? (tex[0] === 'vein' ? vein : tex[0] === 'ashlar' && vein === 'aged' ? 'blocks' : tex[0]) : 'plain'],
       rep = tex ? (tex[1] ?? 1) : 0;
     let lo = Infinity,
       hi = -Infinity;

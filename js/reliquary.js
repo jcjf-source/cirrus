@@ -143,7 +143,7 @@ const castMat = () =>
     vertexShader: 'attribute vec3 q; varying vec3 k; varying vec3 w; void main(){ k=q; w=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec3 k; varying vec3 w; uniform sampler2D m; void main(){ vec2 u=k.xy/k.z; vec3 c=texture2D(m,u,1.6).rgb*.65+texture2D(m,u,4.).rgb*.35;
       float e=smoothstep(0.,.1,u.x)*smoothstep(1.,.9,u.x)*smoothstep(1.02,.75,u.y+abs(u.x-.5)*.5)*smoothstep(0.,.1,u.y); float g=.72+.28*sin(w.x*2.1+sin(w.z*1.7)*1.4)*sin(w.z*1.9);
-      gl_FragColor=vec4(c*mix(c,vec3(1.),.22)*e*g*.6,1.); }`,
+      gl_FragColor=vec4(c*mix(c,vec3(1.),.3)*e*g*.95,1.); }`,
   }));
 
 /* ---------- the floor ---------- */
@@ -248,6 +248,27 @@ function inlayMat() {
     x.restore();
   }
   gild(() => x.arc(0, 0, 15, 0, TAU), 5);
+  // most of it has been walked over for a long time: gold prised out, stone worn through
+  x.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 46; i++) {
+    const a = R(TAU),
+      d = R(120, 500);
+    x.fillStyle = `rgba(0,0,0,${R(0.35, 1)})`;
+    x.beginPath();
+    for (let n = 0; n < 7; n++) x.lineTo(Math.cos(a) * d + Math.cos(n * 0.9) * R(8, 30), Math.sin(a) * d + Math.sin(n * 0.9) * R(8, 30));
+    x.fill();
+  }
+  for (let i = 0; i < 9; i++) {
+    let a = R(-480, 480),
+      b = R(-480, 480),
+      d = R(TAU);
+    x.lineWidth = R(2, 5);
+    x.strokeStyle = '#000';
+    x.beginPath();
+    x.moveTo(a, b);
+    for (let n = 0; n < 9; n++) x.lineTo((a += Math.cos((d += R(-0.7, 0.7))) * 42), (b += Math.sin(d) * 42));
+    x.stroke();
+  }
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
@@ -367,6 +388,7 @@ export const reliquary = {
     gold: [0x6e4a14, 0xd29c44],
     wall: [0x2a2830, 0x77717e],
     hollow: [0x0c0b10, 0x25222b],
+    niche: [0x2a2229, 0x0b0a0e],
     roof: [0x1b1a21, 0x47434e],
     vein: 'aged',
   },
@@ -382,14 +404,16 @@ export const reliquary = {
   },
   flags: {
     ground: '#1c1a20',
-    tint: (v, warm) => [122 + v * 0.75 + warm * 0.7, 115 + v * 0.75, 113 + v * 0.75 - warm * 0.5],
+    tint: (v, warm) => [146 + v * 0.8 + warm * 0.8, 138 + v * 0.8, 134 + v * 0.8 - warm * 0.6],
     crack: '#131116',
-    breaks: [7, 14, 0.8],
+    breaks: [6, 14, 0.7],
+    clouds: 0.35,
     slab,
   },
-  foot: -4.8,
+  wear: { dirt: '30,25,31', bed: '58,52,56', chip: [122, 115, 118] },
+  foot: -6.6,
   tops: ['bare', 'bowl', 'ball'],
-  chapel: { dock: 2.9, meadow: 3.8, grove: 3.5, ruins: 4.7 },
+  chapel: { dock: 3.2, meadow: 4.5, grove: 4.3, ruins: 5.4 },
   rim(w, p, e, i, { S, G, R, north, first, top }) {
     const { A, B } = e,
       L = Math.hypot(B.x - A.x, B.z - A.z),
@@ -409,7 +433,7 @@ export const reliquary = {
     // what still stands of a cloister round the far side
     if (north && R() < (p.kind === 'ruins' ? 0.95 : 0.6)) {
       const K = new Kit(),
-        h = R(4.4, 5.6),
+        h = R(5.2, 7.2),
         up = R(),
         jag =
           up < 0.35
@@ -439,8 +463,8 @@ export const reliquary = {
       at = (x, z) => [ox + Math.cos(ry) * x + Math.sin(ry) * z, oz - Math.sin(ry) * x + Math.cos(ry) * z],
       m = place(ox, 0, oz, ry),
       put = (K, x, y, z, r = 0, s = 1) => S.put(K, new T.Matrix4().multiplyMatrices(m, place(x, y, z, r, s))),
-      half = grand ? 1.95 : p.kind === 'dock' ? 1.15 : 1.5,
-      k = grand ? 1.24 : p.kind === 'dock' ? 0.84 : 1,
+      half = grand ? 2.55 : p.kind === 'dock' ? 1.45 : 2.0,
+      k = grand ? 1.62 : p.kind === 'dock' ? 1.04 : 1.32,
       back = -h * 0.5,
       oct = (r) => Array.from({ length: 8 }, (_, i) => at(Math.sin(((i + 0.5) / 8) * TAU) * r, Math.cos(((i + 0.5) / 8) * TAU) * r)),
       // the light of the window lies across the floor of the island
@@ -493,7 +517,7 @@ export const reliquary = {
     // the altar, on six-sided steps
     const T0 = new Kit(),
       steps = grand ? 3 : 2,
-      r1 = half + 0.75;
+      r1 = Math.min(half, 2.1) + 0.75;
     for (let i = 0; i < steps; i++) T0.add(new T.CylinderGeometry(r1 - i * 0.3, r1 - i * 0.3, 0.17, 6, 1, false, TAU / 12), i % 2 ? H.pale : H.marble, { p: [0, 0.085 + i * 0.17, 0], tex: ['vein', 1], s: [1.1, 1, 0.82] });
     const A0 = new Kit(),
       wasM = H.marble,
@@ -501,7 +525,7 @@ export const reliquary = {
     // it alone was cut from white stone
     H.marble = [0x7c7274, 0xc9bdb9];
     H.pale = [0xa0948f, 0xe4d8d2];
-    altar(A0, half * 1.25);
+    altar(A0, Math.min(half, 2.1) * 1.25);
     if (grand) {
       pierced(A0, 0.9, 1.7, { w: 0.24, y0: 0.2, spring: 0.7, rise: 0.4, d: 0.24, top: [[-1, 0.62], [0, 1], [1, 0.62]], open: false });
     }
@@ -527,7 +551,7 @@ export const reliquary = {
     const M = new T.Mesh(merged(panes), paneMat());
     M.position.set(p.x, 0, p.z);
     w.g.add(M);
-    const reach = grand ? 9.5 : p.kind === 'dock' ? 5.4 : 7.4,
+    const reach = grand ? 12 : p.kind === 'dock' ? 6.4 : 9.6,
       near = 1.0,
       far = near + reach,
       w0 = half * 1.05,
@@ -548,6 +572,22 @@ export const reliquary = {
     const s = at(0, back * 0.42);
     w.solids.push({ x: p.x + s[0], z: p.z + s[1], r: r1 * 0.95 });
     for (const q of [-1, 1]) w.solids.push({ x: p.x + at(q * (r1 + 0.5), 0)[0], z: p.z + at(q * (r1 + 0.5), 0)[1], r: 0.5 });
+  },
+  // a border of gold and black marble that follows the walls
+  border(S, R, p) {
+    const C = p.out.E.filter((e) => e.turns).map((e) => e.A);
+    C.forEach((A, i) => {
+      const B = C[(i + 1) % C.length];
+      for (const [k, wide, col] of [[0.885, 0.5, [0x201e25, 0x35323b]], [0.905, 0.075, H.gold], [0.865, 0.075, H.gold]]) {
+        const n = Math.max(1, Math.round(Math.hypot(B.x - A.x, B.z - A.z) / 1.6));
+        for (let j = 0; j < n; j++) {
+          if (R() < 0.17) continue;
+          const [u, v] = [j / n, (j + 1) / n - 0.012].map((t) => [lerp(A.x, B.x, t) * k, lerp(A.z, B.z, t) * k]),
+            l = Math.hypot(v[0] - u[0], v[1] - u[1]);
+          S.add(new T.PlaneGeometry(l, wide).rotateX(-Math.PI / 2), col, { p: [(u[0] + v[0]) / 2, col === H.gold ? 0.034 : 0.031, (u[1] + v[1]) / 2], r: [0, flat(v[0] - u[0], v[1] - u[1]), 0], tex: ['vein', l / 7] });
+        }
+      }
+    });
   },
   // the only white marble left standing, plated with gold
   gate(S) {
@@ -588,10 +628,11 @@ export const reliquary = {
     const { S, R, solid, free, roads } = o,
       grow = (n, old) => {
         for (let i = 0; i < n; i++) {
+          // never on the near side, where the crown would hang between the eye and a fight
           const q = free(p.r - 1.25, p.r - 0.8, 5, 3);
-          if (!q) continue;
+          if (!q || q[1] > p.r * 0.5) continue;
           const big = old && !i,
-            s = big ? 1.0 : R(1.1, 1.4);
+            s = big ? 1.25 : R(1.5, 1.9);
           lilac(w, p, S, R, q[0], q[1], s, big);
           solid(q[0], q[1], big ? 1.0 : 0.6, 2.0);
         }
@@ -609,6 +650,7 @@ export const reliquary = {
           solid(q[0], q[1], 0.6);
         }
       };
+    this.border(S, R, p);
     if (p.kind === 'dock') {
       w.terrace_dock(p, o);
       grow(1);

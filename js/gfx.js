@@ -1,5 +1,6 @@
 // Shared rendering helpers: seeded random, noise, a geometry merger and the materials.
 import * as T from './three.js';
+import { NOLIFT } from './lift.js';
 export { T };
 
 // Every lit surface shares this: drifting cloud shadows, and a haze that swallows whatever hangs below the islands.
@@ -27,6 +28,8 @@ K.fog_fragment = `#ifdef USE_FOG
   if(fract(fogFar)>.25){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,fract(fogFar)>.7?vec3(.12,.1,.2):vec3(.13,.145,.19),smoothstep(-9.,-22.,fy)); ff=max(smoothstep(60.,fogFar,vFogDepth),smoothstep(-1.5,-15.,fy)*.62); }
   gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
 #endif`;
+// a shadow falls where the thing is drawn, not where it stands (lift.js)
+K.shadowmap_vertex = K.shadowmap_vertex.replace(/(vDirectionalShadowCoord\[ i \] = directionalShadowMatrix\[ i \] \* shadowWorldPosition;)/, '#ifdef LIFT\n shadowWorldPosition.y+=liftAt(worldPosition.xz);\n#endif\n$1');
 // Shadows with a wide, soft edge. Four looks at the rim of the blur and one in the middle first: where all five agree, and
 // that is nearly everywhere, there is no edge to soften. Only the edge itself pays for twelve more, turned at every pixel.
 {
@@ -385,7 +388,7 @@ export function mirror(r, { top = 0x262b3a, low = 0xe2c184, ground = 0x6b5a4c, s
           side: T.BackSide,
           depthWrite: false,
           uniforms: { top: { value: new T.Color() }, low: { value: new T.Color() }, gr: { value: new T.Color() }, sun: { value: new T.Color() }, d: { value: new T.Vector3() } },
-          vertexShader: 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+          vertexShader: NOLIFT + 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
           fragmentShader: `varying vec3 v; uniform vec3 top,low,gr,sun,d; void main(){ vec3 n=normalize(v); float s=max(0.,dot(n,d));
             vec3 c=mix(low*.95,top*1.5+.06,smoothstep(.04,.62,n.y)); c=mix(gr*.32,c,smoothstep(-.22,.1,n.y)); c*=.62+.5*smoothstep(-.9,.9,dot(n,d));
             c+=sun*(1.5*pow(s,5.)+5.*pow(s,48.)); gl_FragColor=vec4(c,1.); }`,

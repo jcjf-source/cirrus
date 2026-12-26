@@ -1,4 +1,5 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
+import { rel } from './lift.js';
 import { T, clamp } from './gfx.js';
 import * as D from './data.js';
 import { sfx, setOn, isOn, mix, setMix, start as audioStart } from './audio.js';
@@ -792,7 +793,7 @@ export class UI {
     }
   }
   at(x, y, z) {
-    const v = this.v.set(x, y, z).project(this.g.cam);
+    const v = this.v.set(x, y + rel(x, z), z).project(this.g.cam);
     this.px = ((v.x + 1) / 2) * innerWidth;
     this.py = ((1 - v.y) / 2) * innerHeight;
   }

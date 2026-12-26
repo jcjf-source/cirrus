@@ -42,10 +42,10 @@ export function tapers(w, p, S, G, R, x, z, n, { y = 0, along = null, wide = 0.5
           o = R(-0.13, 0.13);
         [X, Z, m] = [x + Math.cos(along) * t + Math.sin(along) * o, z - Math.sin(along) * t + Math.cos(along) * o, 1 - Math.abs(t / wide) * 0.5];
       }
-      if (put.every((q) => Math.hypot(q[0] - X, q[1] - Z) > 0.17)) break;
+      if (put.every((q) => Math.hypot(q[0] - X, q[1] - Z) > 0.21)) break;
     }
     put.push([X, Z]);
-    taper(S, G, X, y, Z, R(0.055, 0.1), tall * (0.12 + m * R(0.12, 0.6)));
+    taper(S, G, X, y, Z, R(0.07, 0.125), tall * (0.16 + m * R(0.16, 0.72)));
   }
   if (y < 0.2) for (let i = 0; i < Math.ceil(n / 3); i++) blot(S, R, put[i][0] + R(-0.1, 0.1), y + 0.034 + i * 0.002, put[i][1] + R(-0.1, 0.1), R(0.2, 0.46));
   w.halos.push([p.x + x, y + 0.5 * tall, p.z + z, 0.9 + n * 0.09]);
@@ -231,8 +231,16 @@ export function pierced(K, W, h, { w, y0 = 0.02, spring, rise, d = 0.7, top, col
   if (!open) K.add(new T.ShapeGeometry(lancet(T.Shape, w, y0, spring, rise)), H.hollow, { p: [0, 0, -d / 2 + 0.03] });
   if (mould) {
     const pts = (k, z) => curve(w + k, spring, rise + k * 1.3, 5).map(([x, y]) => [x, y, z]);
-    bent(K, pts(0.07, d / 2), 0.085, H.pale, 14);
-    if (gilt) bent(K, pts(0.2, d / 2 + 0.02), 0.035, H.gold, 14);
+    bent(K, pts(0.07, d / 2), 0.1, H.pale, 14);
+    if (gilt) {
+      bent(K, pts(0.22, d / 2 + 0.02), 0.045, H.gold, 14);
+      // gilded leaves along a great arch, and cusps inside it
+      if (w > 1.05)
+        curve(w - 0.05, spring, rise - 0.05, 6).forEach(([x, y], i) => {
+          if (i % 2) K.add(tor(0.17, 0.035, 8, Math.PI), H.gold, { p: [x * 0.95, y - 0.06, d / 2 - 0.05], r: [0, 0, Math.PI - Math.atan2(x, y - spring + 0.6)] });
+          else K.add(new T.OctahedronGeometry(0.09), H.gold, { p: [x * 1.16, y + 0.24, d / 2 + 0.06] });
+        });
+    }
     for (const q of [-1, 1]) {
       K.add(cyl(0.085, 0.085, spring - y0 - 0.1, 7, true), H.pale, { p: [q * (w + 0.07), y0 + (spring - y0) / 2, d / 2] });
       K.add(cyl(0.15, 0.1, 0.18, 7), gilt ? H.gold : H.pale, { p: [q * (w + 0.09), spring - 0.04, d / 2] });
@@ -241,26 +249,32 @@ export function pierced(K, W, h, { w, y0 = 0.02, spring, rise, d = 0.7, top, col
 }
 // a shaft wound like rope, gilded at both ends
 export function twisted(K, x, z, h, r = 0.26, y = 0) {
-  const L = new Kit(),
-    n = 14,
-    m = 20,
-    H0 = h - 1.0,
-    g = new T.CylinderGeometry(1, 1, H0, n, m, true),
-    P = g.attributes.position;
-  for (let i = 0; i < P.count; i++) {
-    const a = Math.atan2(P.getX(i), P.getZ(i)),
-      Y = P.getY(i),
-      q = r * (0.8 + 0.42 * Math.abs(Math.sin(a + Y * 2.4)));
-    P.setXYZ(i, Math.sin(a) * q, Y, Math.cos(a) * q);
-  }
-  g.computeVertexNormals();
-  L.add(box(r * 3.1, 0.24, r * 3.1), H.stone, { p: [0, 0.12, 0] })
-    .add(cyl(r * 1.2, r * 1.5, 0.18, 10), H.gold, { p: [0, 0.33, 0] })
-    .add(g, H.pale, { p: [0, 0.4 + H0 / 2, 0] })
-    .add(tor(r * 1.05, 0.045, 12), H.gold, { p: [0, h - 0.6, 0], r: [Math.PI / 2, 0, 0] })
-    .add(cyl(r * 1.65, r * 0.95, 0.44, 8), H.gold, { p: [0, h - 0.36, 0] })
-    .add(box(r * 3.4, 0.15, r * 3.4), H.pale, { p: [0, h - 0.07, 0] });
-  K.put(L, place(x, y, z));
+  K.put(
+    once(`twisted${h.toFixed(2)},${r}`, (L) => {
+      const H0 = h - 1.0,
+        turns = H0 / (r * 9);
+      L.add(box(r * 3.1, 0.24, r * 3.1), H.stone, { p: [0, 0.12, 0] })
+        .add(cyl(r * 1.2, r * 1.5, 0.18, 10), H.gold, { p: [0, 0.33, 0] })
+        .add(cyl(r * 0.6, r * 0.6, H0, 7, true), H.stone, { p: [0, 0.4 + H0 / 2, 0] })
+        .add(tor(r * 1.05, 0.045, 12), H.gold, { p: [0, h - 0.6, 0], r: [Math.PI / 2, 0, 0] })
+        .add(cyl(r * 1.65, r * 0.95, 0.44, 8), H.gold, { p: [0, h - 0.36, 0] })
+        .add(box(r * 3.4, 0.15, r * 3.4), H.pale, { p: [0, h - 0.07, 0] });
+      // three strands round a dark core
+      for (let i = 0; i < 3; i++)
+        bent(
+          L,
+          Array.from({ length: 15 }, (_, k) => {
+            const t = k / 14,
+              a = (i / 3 + t * turns) * TAU;
+            return [Math.sin(a) * r * 0.55, 0.38 + t * (H0 + 0.05), Math.cos(a) * r * 0.55];
+          }),
+          r * 0.5,
+          H.pale,
+          Math.max(18, Math.round(turns * 14)),
+        );
+    }),
+    place(x, y, z),
+  );
 }
 // a thin spire with a gilded tip; base is where it starts, w its thickness
 export function pinnacle(K, x, y, z, w, h) {

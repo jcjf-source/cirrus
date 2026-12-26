@@ -53,6 +53,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/cloister.js` | The Thousand Lamps, after the Cloister of Candles painting: arcades, an apse with its altar, candles everywhere |
 | `js/reliquary.js` | The Choir Stair, after the Rose Window Reliquary painting: stained glass and the light it throws, shrines, lilac trees |
 | `js/gothic.js` | What those two share: candles, wax, candelabra, hanging lamps, censers, pointed arches, pinnacles, altars |
+| `js/lift.js` | Islands at different heights with stairs between them: the game is played flat, and only what is drawn is raised |
 | `js/citadel.js` | The arena every realm ends in: its floor, tiers, arcades, statues (`tools/citadel.mjs`), chains and rain |
 | `js/cherry.js` | Its cherry trees: painted sprigs of blossom hung on sculpted boughs; the leaves of its hedges, cypresses and beds |
 | `js/props.js`, `js/galleon.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
