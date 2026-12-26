@@ -4,8 +4,8 @@
 //   bodyOf('keeper', D.FOES.keeper)     'keeper' once he is here, and until then whoever stands in for him
 //   localModel(M, mat, glow, 'keeper')  wherever a host's body would be built
 import { T, GLOW, charMat, clamp, damp } from './gfx.js';
-import { Creature } from './creature.js';
 import { laid } from './gear.js';
+import { Creature } from './creature.js';
 import { REST, hostModel } from './host.js';
 import { V, smooth, spring } from './limbs.js';
 import { rigOf } from './localrig.js';
@@ -18,18 +18,20 @@ const FETCH = {
   usher: () => import('./mesh/foe_usher.js'),
   runner: () => import('./mesh/foe_runner.js'),
   gardener: () => import('./mesh/foe_gardener.js'),
+  // these bring their own ways of moving with them
+  maw: () => Promise.all([import('./mesh/foe_maw.js'), import('./local_maw.js')]),
   cherub: () => Promise.all([import('./mesh/foe_cherub.js'), import('./local_cherub.js')]),
   graft: () => Promise.all([import('./mesh/foe_graft.js'), import('./local_graft.js')]),
 };
-const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'], orchards: ['gardener', 'cherub', 'graft'] };
+const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'], orchards: ['gardener', 'maw', 'cherub', 'graft'] };
 const got = {}, asked = {}, skinOf = (kind) => `art/foe/${kind}.webp`;
 export const localHere = (kind) => !!got[kind];
 export const fetchLocal = (kind) =>
   (asked[kind] ??= Promise.all([FETCH[kind](), sheet(skinOf(kind))]).then(
-    ([model]) => {
-      const [mesh, rig] = Array.isArray(model) ? model : [model];
-      if (rig) KINDS[kind] = { ...rig.default, loosePear: rig.loosePear };
-      return (got[kind] = shapeOf(mesh.default));
+    ([m]) => {
+      const [shape, own] = [m].flat();
+      if (own) KINDS[kind] = { ...own.default, loosePear: own.loosePear };
+      return (got[kind] = shapeOf(shape.default));
     },
     (e) => {
       delete asked[kind]; // so that it can be asked for again
@@ -37,7 +39,7 @@ export const fetchLocal = (kind) =>
     },
   ));
 // nobody has every bone there is: the vertices are renumbered to count only those that move any
-function shapeOf(o) {
+export function shapeOf(o) {
   const used = [], out = { used };
   for (const k of ['main', 'glow', 'low']) if (o[k]) {
     const { skinIndex: J, skinWeight: W } = (out[k] = laid(o[k])).attributes;
@@ -55,9 +57,10 @@ function shapeOf(o) {
 
 // Lays the turnaround on: paint and paint2 say where each point lies in it, seen from the front, the side and the back (tools/gear.mjs). What is
 // dark in it lies deeper; what is gold there is gold to the light; cloth is torn where the sheet is empty
-export function dress(mat, kind) {
+// skin: where the sheet is, for those who are not kept with the rest (js/boss_banquet.js)
+export function dress(mat, kind, skin = skinOf(kind)) {
   const base = mat.onBeforeCompile, u = mat.userData.u;
-  u.uArt = { value: sheet.now(skinOf(kind)) };
+  u.uArt = { value: sheet.now(skin) };
   u.uRim.value.multiplyScalar(0.6);
   mat.onBeforeCompile = (s) => {
     base(s);
@@ -92,10 +95,10 @@ export function dress(mat, kind) {
   mat.customProgramCacheKey = () => 'local';
 }
 
-const pose = (o, from = REST) => ({ ...from, ...o });
+export const pose = (o, from = REST) => ({ ...from, ...o });
 const QB = new T.Quaternion(), QG = new T.Quaternion(), E = new T.Euler(), A = V(), B = V(), Y = V(), POLE = V(), FREE = V();
 // from the space he stands in to that of his chest
-const chestward = (h, v) => v.applyQuaternion(QG.copy(h.hips.quaternion).invert()).sub(h.torso.position).applyQuaternion(QG.copy(h.torso.quaternion).invert());
+export const chestward = (h, v) => v.applyQuaternion(QG.copy(h.hips.quaternion).invert()).sub(h.torso.position).applyQuaternion(QG.copy(h.torso.quaternion).invert());
 
 const KINDS = {
   // px py pz: the basin, from the middle of his hips, whichever way he leans. p: how far its rim is tipped back towards him; r: to his side

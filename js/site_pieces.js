@@ -2,6 +2,7 @@
 // and hit tests belong to the individual object on this island.
 import { T, ico, cyl, sph, tor } from './gfx.js';
 import { sculpture, pear, groundBand, HONEY, LEAF } from './orchard_props.js';
+import { propHere, prop } from './realmprops.js';
 
 const { PI, sin, cos } = Math;
 const ivory = [0x9c7d85, 0xfff7de], gold = [0x965018, 0xffdf81], tile = [0x142454, 0x5cd3f4];
@@ -26,6 +27,7 @@ export function urn() {
 }
 
 export function bough() {
+  if (propHere('boughFoot')) return prop('boughFoot'); // as wide and as high as this one
   const group = new T.Group();
   group.add(sculpture('bough', g => {
     g.add(cyl(0.43, 0.66, 0.58, 9), ivory, { p: [0, 0.29, 0] })

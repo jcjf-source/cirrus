@@ -5,6 +5,7 @@ import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
 import { swordGeo } from './sword.js';
 import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
+import { fetchProps } from './realmprops.js';
 import { foeModel, shatterGeo } from './foes.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
@@ -28,7 +29,7 @@ import * as D from './data.js';
 
 import { SAVE, fresh, loadAccount, newAccount, dockForCampaign, withParkedVoyage } from './saves.js';
 import { actorFocus, entranceDistance } from './telegraph.js';
-import { venue } from './arena_plans.js';
+import { venue, sceneryRealm } from './arena_plans.js';
 import { scatterRelics } from './relics.js';
 import { closeSite } from './secret_sites.js';
 import { NODES, objectiveText, playableVoyage } from './atlas.js';
@@ -162,8 +163,15 @@ class Core {
   recipe(v = this.s) {
     return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v)]);
   }
+  // Both the normal crossing and a direct Practice visit need the same scenery.
+  // A failed painting leaves the original props in play until the next visit.
+  loadScenery(v) {
+    return fetchProps(sceneryRealm(venue(v)));
+  }
   // makes the next world a little at a time while something else is on the screen. build() then only has to take it
   async raiseWorld(v = this.s, progress) {
+    progress?.(0, 1, 'Loading island scenery');
+    await this.loadScenery(v);
     const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v)), v.pal, !this.in.touch, true, progress);
     let t = performance.now();
     while (!w.work.next().done)
@@ -283,6 +291,7 @@ class Core {
       : v.boss && v.length === 0 ? [] : fetchRealm(v.node);
     const [kinds] = await Promise.all([
       locals,
+      this.loadScenery(v),
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
     ]);
     // An optional painting can arrive after its combat type. Prime its

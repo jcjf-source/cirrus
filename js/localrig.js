@@ -70,6 +70,19 @@ export const RIGS = {
     more: { hoop: [60, 425, 1200] },
     hang: { hoop: 'torso' },
   },
+  // an egg of marble that opens like an eyelid, the upper half (jaw) over the lower, about the middle of it. pU, pD: the petals round the pear, to the
+  // right and left; r0a: a root where it leaves him, r0b: where it reaches the ground
+  maw: (() => {
+    const turn = [-14, -52, -97, -132, -167, 162, 128, 94, 50], bones = { ground: [0, 1132, 1387], egg: [0, 1060, 1387, 'ground'], jaw: [0, 760, 1387, 'egg'], pear: [-14, 850, 1490, 'egg'], pUR: [40, 690, 1440, 'egg'], pUL: [-50, 710, 1440, 'egg'], pDL: [-70, 890, 1500, 'egg'], pDR: [60, 890, 1500, 'egg'] };
+    turn.forEach((d, i) => {
+      const a = (d * Math.PI) / 180, p = (r, y) => [r * sin(a), y, 1387 + r * cos(a)];
+      bones[`r${i}a`] = [...p(200, 1060), 'ground'];
+      bones[`r${i}b`] = [...p(395, 1040), `r${i}a`];
+    });
+    return { K: 0.0027, floor: 1132, front: 494, side: 1387, back: 2230, turn, bones };
+  })(),
+  // the Grafting Hart: his joints down the middle, then each leg from the top (f before, h behind), then what hangs from his antlers.
+  // cradle: between his antlers, where a graft of somebody else's would sit
   graft: {
     K: 0.003, floor: 1363, front: 1434, side: 420, back: 2257,
     bones: {
@@ -83,6 +96,7 @@ export const RIGS = {
       d1: [-238, 536, 746, 'head'], d2: [-364, 440, 486, 'head'], d3: [109, 588, 957, 'head'], d4: [-175, 250, 692, 'head'], cradle: [0, 420, 760, 'head'],
     },
   },
+  // a small winged statue, and the pear he carries: it was sculpted standing on its own beside him. fly: the flies about it
   cherub: {
     K: 0.0014, floor: 1412, front: 486, side: 1190, back: 1832,
     leg: [[88, 945, 1180], [90, 1132, 1200], [92, 1335, 1168]],
@@ -95,6 +109,37 @@ export const RIGS = {
       fly0: [480, 640, 1300], fly1: [580, 640, 1300], fly2: [680, 640, 1300], fly3: [780, 640, 1300], fly4: [880, 640, 1300],
     },
   },
+};
+
+// The Guest Beneath the Table (js/boss_banquet.js): a table on eight arms, 1 the nearest its mouth and 4 the last. u, f, h, k: upper arm, forearm, hand, fingers
+{
+  const arms = [
+    [[185, 865, 1480], [304, 955, 1492], [300, 1092, 1612], [304, 1124, 1672]], [[125, 925, 1365], [178, 1042, 1338], [128, 1108, 1400], [120, 1130, 1440]],
+    [[185, 945, 1290], [300, 896, 1226], [342, 1078, 1186], [372, 1118, 1172]], [[110, 950, 1140], [215, 897, 1070], [255, 1078, 1025], [262, 1118, 998]],
+  ], bones = {
+    hull: [0, 880, 1360, null], table: [0, 740, 1360, 'hull'], snout: [0, 790, 1585, 'table'], jaw: [0, 880, 1585, 'hull'], lamp: [0, 925, 1640, 'jaw'], food: [0, 562, 1360, 'table'],
+    cdA: [139, 562, 1498, 'table'], cdB: [-137, 562, 1173, 'table'], clF: [0, 575, 1700, 'table'], clB: [0, 575, 1020, 'table'], clL: [238, 575, 1360, 'table'], clR: [-238, 575, 1360, 'table'], belly: [0, 1000, 1360, 'hull'],
+  };
+  for (const [n, s] of [['L', 1], ['R', -1]]) {
+    const at = ([q, y, z], up) => [q * s, y, z, up];
+    Object.assign(bones, { ['wa' + n]: at([248, 648, 1240], 'table'), ['wb' + n]: at([340, 625, 1115], 'wa' + n), ['ws' + n]: at([205, 726, 1440], 'table'), ['ch' + n]: at([140, 860, 1545], 'hull') });
+    arms.forEach(([S, E, W, F], i) => Object.assign(bones, { ['u' + (i + 1) + n]: at(S, 'hull'), ['f' + (i + 1) + n]: at(E, 'u' + (i + 1) + n), ['h' + (i + 1) + n]: at(W, null), ['k' + (i + 1) + n]: at(F, 'h' + (i + 1) + n) }));
+  }
+  bones.apron = [0, 561, 1716, 'table']; // the cloth before its mouth, while it is only a table. Last, so that no other is counted anew
+  RIGS.banquet = { K: 0.0042, floor: 1157, front: 469, side: 1360, back: 2258, bones, arms };
+}
+
+// a boss of the Painted Orchards, built as the locals are (js/boss_gleaner.js). pack: the basket on his back, from where its straps hold it; heap: the fruit
+// in it; lid: of the basket that is his head; rag: what hangs from his shawl; tie: the ends of the rope. gear: his scythe, where his right hand holds it
+RIGS.gleaner = {
+  K: 0.002, floor: 1470, front: 500, side: 1215, back: 1884,
+  hips: 790, waist: 690, neck: 420,
+  arm: [[168, 462, 1222], [241, 638, 1180], [333, 808, 1258]], palm: 58,
+  leg: [[101, 832, 1228], [110, 1108, 1236], [115, 1398, 1184]], toe: 0.2, wide: 0.22,
+  skirt: { front: [705, 1300], back: [705, 1130] },
+  gear: [-560, 620, 1215],
+  more: { pack: [0, 385, 1160], heap: [0, 392, 1050], lid: [0, 134, 1268], rag: [-130, 590, 1310], tie: [0, 512, 938] },
+  hang: { pack: 'torso', heap: 'pack', lid: 'head', rag: 'torso', tie: 'pack' },
 };
 
 const made = {};

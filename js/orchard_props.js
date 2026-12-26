@@ -2,6 +2,7 @@
 // Each instance owns its material. The small, fixed set of shapes is cached.
 import { T, Geo, sph, tor, cone, cyl, ico, box, pbr } from './gfx.js';
 import { BITE, HOOK, REACH } from './orchard.js';
+import { propHere, prop } from './realmprops.js';
 
 const { sin, cos, PI } = Math;
 export const HONEY = 0xffcf51, BLOOM = 0xff89aa, LEAF = 0x8ee5aa;
@@ -18,7 +19,9 @@ export function sculpture(key, build) {
   return new T.Mesh(cache.get(key), pbr());
 }
 
+const PEARS = { honey: 'pearGold', frost: 'pearFrost', thorn: 'pearThorn' };
 export function pear(skin = 'honey') {
+  if (propHere(PEARS[skin])) return prop(PEARS[skin]).children[0];
   const colours = { honey: [0xc23423, 0xffe567], thorn: [0x671739, 0xff5887], frost: [0x245884, 0xbcf6ff] };
   return sculpture('pear-' + skin, (g) => {
     g.add(sph(0.51), colours[skin], { p: [0, 0.5, 0], s: [1, 1.02, 1] })
@@ -36,6 +39,7 @@ export function pear(skin = 'honey') {
 }
 
 export function stake() {
+  if (propHere('stake')) return prop('stake').children[0];
   return sculpture('stake', (g) => {
     g.add(cyl(0.09, 0.16, 1.65, 8), bark, { p: [0, 0.82, 0] });
     for (const y of [0.25, 1.28]) g.add(cyl(0.21, 0.23, 0.18, 9), brass, { p: [0, y, 0] });
@@ -46,6 +50,7 @@ export function stake() {
 
 // One unit down +z. Scaling it to the warning length keeps the tips aligned.
 export function bramble() {
+  if (propHere('hedge')) return prop('hedge').children[0];
   return sculpture('thorns', (g) => {
     g.add(cyl(0.1, 0.1, 1, 6), bark, { p: [0, 0.46, 0.5], r: [PI / 2, 0, 0] });
     for (let i = 0; i < 16; i++) {

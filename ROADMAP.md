@@ -6,9 +6,9 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 ## Where we are
 
-The [player campaign](README.md#try-the-campaign) ends at Florimond in the Painted Orchards. Players can revisit all 24 sites and ten bosses. [Practice](README.md#practice-and-artwork) keeps all 144 sites, six Beyond trials and the repeatable Descent available for development. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, medallions and arena plans. The Gleaner and the Guest Beneath the Table still use temporary bodies. Across the full roster, twelve bosses have original models and 54 borrow rigs.
+The [player campaign](README.md#try-the-campaign) ends at Florimond in the Painted Orchards. Players can revisit all 24 sites and ten bosses. [Practice](README.md#practice-and-artwork) keeps all 144 sites, six Beyond trials and the repeatable Descent available for development. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, models, medallions and arena plans. Across the full roster, 14 bosses have original models and 52 borrow rigs.
 
-The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. All four Shelf enemies and three Orchard enemies have painted models. Only the Orchard Maw still uses a temporary body. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs, direct links to all 14 early missions and an optional full view of the court.
+The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. All eight have painted models. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs, direct links to all 14 early missions and an optional full view of the court.
 
 The Gladiator is the only playable class. The first three fragments share one socket. Aurelienne and Florimond can lend a miracle in the campaign. Practice includes all 12 rulers. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
@@ -26,6 +26,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 - [x] Connect the [Orchard pack](tools/orchard-enemies-playtest.mjs). Let Cherubs hit other enemies, Maws eat Gardeners and Harts steal fruit or uproot hedges.
 - [x] Give [both Orchard optional bosses](tools/harvest-playtest.mjs) distinct counters, half-life changes, interrupted attacks and death cleanup.
 - [x] Give each realm seven [local missions](js/sites.js). Add breakables, hidden packs, hazards, harvests and two separate riddles.
+- [x] Connect the Maw, Gleaner and Guest Beneath the Table to their attack cues. Check the chew pose, stolen fruit and jaw timing. Place [painted scenery](js/realmprops.js) in both realms, including the Shelf railings and flowing fountains.
 - [x] Give all ten courts distinct [landmarks and floor markings](js/arena_plans.js) within the existing walkable ring. Keep attachment positions available for future scenery models.
 - [x] Show attack names and timing for the eight new fights. Tie the impact cues, stagger feedback, camera and death effects to combat. Let sword taps target the nearby counter.
 - [x] Exercise [combat and cleanup](tools/shelf-playtest.mjs), [missions](tools/site-playtest.mjs), both reward modes and save restoration. These checks use scripted movement and damage.
@@ -33,7 +34,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Next sprint
 
 1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
-2. Replace the two temporary Orchard bosses and the Orchard Maw as their models arrive. Verify the attacks and collision against the visible poses. Replace the procedural landmarks in place as scenery arrives.
+2. Check the [remaining props](ART_DIRECTION.md#remaining-models-for-the-first-two-realms) against their playable footprints. Verify the puzzle pool, breakable lids and safe gap between teeth from the normal camera on desktop and touch.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
 4. Compare five Gladiator builds against packs and mobile rulers, then test the two Descent routes with ordinary gear. Record damage sources and whether both faces of each fragment earn a place.
 5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.

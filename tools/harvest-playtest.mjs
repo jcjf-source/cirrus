@@ -2,6 +2,8 @@ import { grove } from '../js/harvest.js';
 
 export async function checkHarvest({ g, arena, place, wait, atCue, check, step, ticks }) {
   const chase = await arena('gleaner');
+  check(chase.rigged && chase.m.at?.heap && chase.m.at.palm && chase.m.at.tip, 'The Gleaner carries a rigged basket and scythe');
+  check(g.world.g.getObjectByName('altar') && !g.world.g.getObjectByName('railBay'), 'The Orchard loads altars without Shelf rails');
   place(g.p, 0, 0);
   wait(() => chase.windfalls.length === 2, 'first windfalls');
   check(chase.windfalls.every(f => !f.gone && f.boss === chase && f.fx.mesh.parent), 'Both harvest marks belong to the Gleaner');
@@ -9,6 +11,8 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
     place(g.p, x - chase.B.x, z - chase.B.z);
     step();
   }
+  atCue(chase, 'gather', 0.93);
+  check(chase.m.fruit === null, 'The Gleaner reaches for stolen fruit with an empty hand');
   atCue(chase, 'empty');
   check(!chase.taken.length && chase.vuln > 0 && !grove(g).fruit.length, 'Stealing every fruit exposes the Gleaner');
   chase.hp = chase.max * 0.49;
@@ -17,6 +21,8 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   wait(() => chase.windfalls.length === 3, 'second windfalls');
   check(chase.phase === 2 && new Set(chase.windfalls.map(f => f.skin)).size === 3, 'The second harvest has three varieties');
   for (const f of chase.windfalls) {
+    atCue(chase, 'gather', 0.93);
+    check(chase.m.fruit === f.skin, 'The hand picks up ' + f.skin);
     atCue(chase, f.skin, 0.6);
     check(f.gone && chase.taken.includes(f.skin), 'Gleaner collects and releases ' + f.skin);
   }
@@ -33,6 +39,8 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   g.practice.safe = false;
   const hp = g.p.hp;
   atCue(guest, 'row', 0.35);
+  check(guest.rigged && guest.m.mouth && guest.m.jaws > 0.6, 'The Guest opens its jaws during the warning');
+  check(g.world.g.getObjectByName('table') && !g.world.g.getObjectByName('altar'), 'Tables replace the previous court’s altars');
   const table = guest.row;
   check(table.parts.every(p => p.floor.mesh.parent && p.warning) && !table.open, 'A marked row has three sections and a lid');
   const saved = { touch: g.in.touch, mx: g.in.mx, my: g.in.my };
@@ -52,6 +60,7 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   check(guest.phase === 2 && guest.row.vertical, 'The table turns in phase two');
   g.p.inv = 0;
   wait(() => !guest.row, 'vertical bite');
+  check(guest.m.jaws < 0.25, 'The jaw closes on the column hit');
   check(g.p.hp < hp, 'The intact place is swallowed');
   g.practice.safe = true;
   atCue(guest, 'row', 0.22);

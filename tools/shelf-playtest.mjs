@@ -136,6 +136,9 @@ export async function shelfPlaytest() {
     check(!w.panels.length && w.solids.length === baseline, 'Death removes cover');
 
     const pascal = await arena('pascal');
+    const rail = g.world.g.getObjectByName('railBay')?.children[0];
+    check(rail?.isInstancedMesh && rail.count > 0 && g.world.g.getObjectByName('landing'),
+      'Pascal’s court has painted landings and instanced rails');
     g.practice.wide = true;
     g.view();
     const edge = g.cam.position.clone();
@@ -270,6 +273,9 @@ export async function shelfPlaytest() {
     wait(() => g.s.finished, 'Parasol payout');
 
     const guest = await arena('guest'), terrain = g.world.solids.length;
+    const water = g.world.g.getObjectByName('water');
+    check(water?.isInstancedMesh && water.count === 4 && !water.castShadow && water.material.userData.keep,
+      'Four cascades share the animated water material');
     atCue(guest, 'idle');
     check(guest.m.root.position.y < -0.3 && !guest.onFoot, 'The Guest is sunk to the waist before half health');
     atCue(guest, 'sweep');

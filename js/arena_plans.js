@@ -9,6 +9,13 @@ export function venue(v) {
   return !v.boss && ['shelf', 'orchards'].includes(v.realm) ? v.realm : null;
 }
 
+// Trial arenas borrow palettes. Only a real Shelf or Orchard venue loads its scenery.
+export function sceneryRealm(place) {
+  if (place === 'shelf' || shelf.includes(place)) return 'shelf';
+  if (place === 'orchards' || orchards.includes(place)) return 'orchards';
+  return null;
+}
+
 export const tableWidth = 6.2;
 export const trellisYaw = 0.54;
 export const trellisHalf = (r) => Math.min(7.4, r * 0.52);

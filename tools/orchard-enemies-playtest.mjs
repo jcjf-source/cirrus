@@ -76,6 +76,7 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
   check(gardener.crop?.move === 'thorn' && gardener.m.move === 'blow', 'A nearby player draws the one-handed thorn fan');
 
   const maw = await arena('maw'), food = extra('gardener', 0, 0);
+  check(painted(maw) && maw.m.root.position.y >= -0.01, 'The painted Maw stands on its roots');
   place(g.p, 0, 0);
   place(maw, 0, -5);
   g.practice.safe = false;
@@ -86,7 +87,10 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
   wait(() => maw.st === 'rest', 'bite');
   check(food.dead && maw.chew > 3 && g.p.hp === before, 'A Maw eats the Gardener and spares the player');
   check(g.pw.rush > 0 && !g.st.evade, 'The swallowed Gardener triggers the kill bonus without restoring passive dodge');
-  ticks(110);
+  ticks(3);
+  check(maw.m.court.move === 'chew' && maw.m.host.chew > 0 && maw.m.root.position.y >= -0.01,
+    'A fed Maw chews above the ground');
+  ticks(107);
   check(!g.pw.rush && !g.st.evade, 'The next Maw bite tests contact even after the speed bonus expires');
   place(g.p, 0, 0);
   place(maw, 0, -5);

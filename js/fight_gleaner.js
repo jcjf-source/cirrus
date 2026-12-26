@@ -1,6 +1,6 @@
 // The Gleaner commits to a route, even when somebody else gets there first.
 // A stolen fruit cancels just its attack. Steal the lot to get a long opening.
-import { clamp, lerp } from './gfx.js';
+import { T, clamp, lerp } from './gfx.js';
 import { sfx } from './audio.js';
 import { direction, distance, point, offset } from './court_moves.js';
 import { cue, ease, effect, GOLD, WATER } from './court_stage.js';
@@ -88,10 +88,11 @@ function scatter(m) {
   m.at(0.78, () => {
     m.strike();
     sfx('swing', 0.66, g.pan(e.x));
+    const from = e.m.at?.heap?.getWorldPosition(new T.Vector3()) ?? { x: e.x, y: 3.1, z: e.z };
     for (const f of route) {
       const model = pear(f.skin);
       effect(m, model, 0.62, (u) => {
-        model.position.set(lerp(e.x, f.x, u), 3.1 * (1 - u) + 3.8 * sin(PI * u), lerp(e.z, f.z, u));
+        model.position.set(lerp(from.x, f.x, u), from.y * (1 - u) + 3.8 * sin(PI * u), lerp(from.z, f.z, u));
         model.rotation.z = PI * 2 * u;
       });
       m.mark('circle', f.x, f.z, { r: 1.16, dur: 0.62, c: colours[f.skin] });
@@ -161,7 +162,12 @@ export const gleaner = {
     sfx('shatter', 0.85, g.pan(e.x));
   },
   animate(e, { move, progress: u }) {
-    if (e.rigged) return;
+    if (e.rigged) {
+      // A last-moment steal leaves his hand empty even during the pickup pose.
+      const f = e.harvest;
+      e.m.fruit = move === 'gather' && f && !f.gone && !f.fx.dead ? f.skin : null;
+      return;
+    }
     const root = e.m.root;
     if (move === 'enter') root.position.y += 4 * (1 - ease(u));
     if (move === 'empty' || move === 'miss') root.rotation.x += 0.54 * sin(PI * u);

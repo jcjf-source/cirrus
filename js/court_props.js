@@ -1,5 +1,6 @@
 // Assemble the scenery once per world. The plan keeps named sockets for
 // the model pass. Each stand-in is built once, then batched into the room.
+import { propHere, scatter } from './realmprops.js';
 import { T, Geo, cyl, box, ico, cone, tor, sph } from './gfx.js';
 
 const { PI, sin, cos } = Math;
@@ -179,8 +180,27 @@ function piece(kind) {
   return g;
 }
 
+// What concept-art/props has painted, once it is fetched: [prop, the parts of it that stand here]
+const PAINTED = {
+  landing: ['landing'], gate: ['gate'], tree: ['tree'], table: ['table'], basket: ['altar'], arbour: ['trellis'],
+  cascade: ['fountain', ['main', 'water']], // its steps are only for the middle of a court
+};
 export function setPieces(w, p, plan) {
   if (!plan) return;
+  const placed = new Map();
+  const painted = (pos, a) => {
+    const [name, parts] = PAINTED[a.kind] ?? [];
+    if (!name || !propHere(name)) return false;
+    if (!placed.has(name)) placed.set(name, { parts, at: [] });
+    // The fountain basin rests on three 18 cm steps in the full model.
+    const y = name === 'fountain' ? -0.54 * a.scale : 0;
+    placed.get(name).at.push({ x: pos.x + a.x, y, z: pos.z + a.z, yaw: a.yaw, scale: a.scale });
+    return true;
+  };
+  const plant = () => {
+    for (const [name, { parts, at }] of placed) w.g.add(scatter(name, at, parts));
+    placed.clear();
+  };
   const shapes = new Map();
   const build = (group, anchor) => {
     const { kind, x, z, yaw, scale } = anchor;
@@ -200,10 +220,11 @@ export function setPieces(w, p, plan) {
   };
   const court = new Geo();
   for (const anchor of plan.anchors) {
-    build(court, anchor);
+    if (!painted(p, anchor)) build(court, anchor);
     if (anchor.kind === 'flame') w.fire(p.x + anchor.x, 3.24, p.z + anchor.z, 1);
   }
   scene(court, p, 'court-' + plan.id);
+  plant();
   if (!plan.orchard) return;
   // Porcelain trees hang over the far lip of approach islands. Keep them
   // off every bridge and behind the actors from the normal camera angle.
@@ -213,8 +234,10 @@ export function setPieces(w, p, plan) {
     for (const a of [-1.13, -0.61, 0.52, 1.06]) {
       const x = B.r * sin(a), z = -B.r * cos(a);
       if (roads.some(([dx, dz]) => dx * x + dz * z > 0 && Math.abs(dx * z - dz * x) < 4)) continue;
-      build(group, { kind: 'tree', x, z, yaw: -a, scale: B.kind === 'dock' ? 0.58 : 0.72 });
+      const tree = { kind: 'tree', x, z, yaw: -a, scale: B.kind === 'dock' ? 0.58 : 0.72 };
+      if (!painted(B, tree)) build(group, tree);
     }
     scene(group, B, 'blossom-' + i);
+    plant(); // island by island, so that those out of sight are not drawn
   }
 }

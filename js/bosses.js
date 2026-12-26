@@ -64,8 +64,20 @@ const orchard = async (who, body, sculpture) => {
   return m[who](mesh);
 };
 const FETCH = {
-    gleaner: () => import('./fight_gleaner.js').then(({ gleaner }) => ({ fight: gleaner })),
-    banquet: () => import('./fight_banquet.js').then(({ banquet }) => ({ fight: banquet })),
+    gleaner: async () => {
+      const [body, { gleaner }] = await Promise.all([
+        orchard('gleaner', import('./boss_gleaner.js'), import('./mesh/boss_gleaner.js')),
+        import('./fight_gleaner.js'),
+      ]);
+      return { ...body, fight: gleaner };
+    },
+    banquet: async () => {
+      const [body, { banquet }] = await Promise.all([
+        orchard('banquet', import('./boss_banquet.js'), import('./mesh/boss_banquet.js')),
+        import('./fight_banquet.js'),
+      ]);
+      return { ...body, fight: banquet };
+    },
     widow: async () => {
       const [body, { widow }] = await Promise.all([
         orchard('widow', import('./boss_widow.js'), import('./mesh/boss_widow.js')),
