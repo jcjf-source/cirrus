@@ -7,11 +7,12 @@ import { sfx, setMood, step } from './audio.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
+import { cancelOrchard } from './harvest.js';
 import { clearPanels, strikeScenery } from './partitions.js';
 import { trophyTarget } from './trophies.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
-const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
+const WEIGHT = { cherub: 0.8, gardener: 1, maw: 1.8, graft: 1.5, wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
 const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No railing'];
 
 export const Combat = (Base) =>
@@ -170,6 +171,7 @@ export const Combat = (Base) =>
       if (!quiet) this.num({ x: p.x, z: p.z }, '+' + Math.round(v), 'heal');
     }
     cancel(e) {
+      if (e.crop || e.hedge) cancelOrchard(this, e);
       if (e.flock) releaseFlock(e);
       if (e.kind === 'mason' && (e.jet || e.dead)) {
         e.jet = null;

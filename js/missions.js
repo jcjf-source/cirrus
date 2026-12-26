@@ -3,7 +3,8 @@
 import { pick } from './random.js';
 import { OBJECTIVES } from './atlas.js';
 import { sfx } from './audio.js';
-import { DRILLS, SHELF_FOES, fountainWave } from './shelf.js';
+import { fountainWave } from './shelf.js';
+import { PACKS, packName } from './practice.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -23,8 +24,8 @@ export const Missions = (Base) =>
       const drill = this.practice?.preview === this.node && this.s.length === 0 && this.practice.drill;
       if (drill) {
         this.objective.drill = drill;
-        this.ui.banner(SHELF_FOES[drill]?.name || 'Fountain Court', 'Practice · Open the Firmament to change gear or leave.');
-        this.muster({ ...DRILLS[drill], how: 'beam' }, this.bossAt, B.x, B.z - 2, { pack: 'court' });
+        this.ui.banner(packName(drill), 'Practice · Open the Firmament to change gear or leave.');
+        this.muster({ ...PACKS[drill], how: 'beam' }, this.bossAt, B.x, B.z - 2, { pack: 'court' });
         return;
       }
       this.ui.banner(this.node.name, OBJECTIVES[key]);

@@ -3,8 +3,7 @@ import { REGIONS, TRIALS, DESCENT, NODES, OBJECTIVES, nextNode, gate, voyage, op
 import { BOSSES } from './bosses.js';
 import { COURTS } from './roster.js';
 import { PATRONS } from './campaign.js';
-import { drillVoyage } from './practice.js';
-import { DRILLS, SHELF_FOES } from './shelf.js';
+import { drillVoyage, PACKS, packName } from './practice.js';
 import { compatible, FRAGMENTS, omenName } from './fragments.js';
 import { TROPHIES, TROPHY_MODS } from './trophies.js';
 import { bossArt, omenArt, isleArt, itemArt } from './icons.js';
@@ -144,7 +143,7 @@ export function firmament(ui, target) {
       <div class="course-foot">
         ${g.dev ? `<div class="drill-controls">
           <select id="practice-pack" aria-label="Practice enemy pack">
-          ${Object.keys(DRILLS).map((id) => option(id, SHELF_FOES[id]?.name || 'Fountain Court', pack)).join('')}</select>
+          ${Object.keys(PACKS).map((id) => option(id, packName(id), pack)).join('')}</select>
           <button id="start-pack" class="quiet">Fight pack</button></div>
           <label>Practice kit<select id="kit">${option('', 'Keep gear', g.practice.kit)}
           ${option('rare', 'Rare gear', g.practice.kit)}${SETS.map((set) => option(set.id, set.name, g.practice.kit)).join('')}</select></label>

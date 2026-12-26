@@ -6,6 +6,7 @@ import { trophyList } from './trophy_list.js';
 import { DESCENT, OBJECTIVES, clockTime } from './atlas.js';
 import { trophyStats, trophyTarget } from './trophies.js';
 import { guardCount, SHELF_FOES } from './shelf.js';
+import { ORCHARD_FOES } from './orchard.js';
 import { rel } from './lift.js';
 import { T, clamp } from './gfx.js';
 import * as D from './data.js';
@@ -866,7 +867,7 @@ export class UI {
     const many = g.foes.length > 36; // in a swarm only those worth aiming at carry a bar
     for (const e of g.foes) {
       if (many && !e.elite && e.m.swarm) continue;
-      const local = (e.st === 'wind' || e.crowned) && SHELF_FOES[e.kind];
+      const local = (e.st === 'wind' || e.crowned) && (SHELF_FOES[e.kind] || ORCHARD_FOES[e.kind]);
       if (e.dead || e.kind === 'boss' || (e.hp >= e.max && !e.elite && !local && !(e.shield > 0)) || !e.m.root.visible) continue;
       this.at(e.x, e.m.h * (e.elite ? 1.35 : 1) + 0.25, e.z);
       let x = this.px;

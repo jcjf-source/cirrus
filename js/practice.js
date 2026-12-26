@@ -2,14 +2,19 @@
 import { SLOTS, SETS, makeItem, itemLevel } from './items.js';
 import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
-import { DRILLS } from './shelf.js';
+import { DRILLS, SHELF_FOES } from './shelf.js';
+import { ORCHARD_DRILLS, ORCHARD_FOES } from './orchard.js';
 import { newAccount } from './saves.js';
+
+export const PACKS = { ...DRILLS, ...ORCHARD_DRILLS };
+export const packName = (id) => SHELF_FOES[id]?.name ?? ORCHARD_FOES[id]?.name ?? (id === 'trellis' ? 'The Trellis' : 'Fountain Court');
+const drillSite = (id) => NODES[Object.hasOwn(ORCHARD_DRILLS, id) ? 'orchards.arrival' : 'shelf.arrival'];
 
 // A zero-length landing puts a chosen pack in the citadel. Omit omens so
 // the encounter can be repeated with the same enemy count and timing.
 export function drillVoyage(chart, hero, tier, drill) {
-  if (!Object.hasOwn(DRILLS, drill)) return null;
-  return { ...voyage(chart, hero, NODES['shelf.arrival'], tier, false), length: 0, omens: [], drill };
+  if (!Object.hasOwn(PACKS, drill)) return null;
+  return { ...voyage(chart, hero, drillSite(drill), tier, false), length: 0, omens: [], drill };
 }
 
 export function practiceCrew(target) {
@@ -18,8 +23,8 @@ export function practiceCrew(target) {
   chart.fragments = Object.keys(FRAGMENTS);
   chart.eclipses = [...chart.fragments];
   Object.assign(hero, { lvl: 8, pts: 8, best: 12, shards: 5000 });
-  const pack = Object.hasOwn(DRILLS, target);
-  const preview = pack ? NODES['shelf.arrival'] : Object.values(NODES).find((n) => n.boss === target);
+  const pack = Object.hasOwn(PACKS, target);
+  const preview = pack ? drillSite(target) : Object.values(NODES).find((n) => n.boss === target);
   // The pack selection belongs to Practice and never travels with the hero.
   const { drill = null, ...route } = pack ? drillVoyage(chart, hero, 0, target) :
     preview ? voyage(chart, hero, preview, 0, false) : {};

@@ -1,4 +1,5 @@
 // Everything a designer would tune: skills, modifiers, enemies, islands. Items, stars and realms have files of their own.
+import { ORCHARD_FOES } from './orchard.js';
 import { SHELF_FOES } from './shelf.js';
 export * from './items.js';
 export * from './stars.js';
@@ -111,7 +112,7 @@ export const CLASSES = {
 export const ORDER = CLASSES.gladiator.skills;
 
 export const FOES = {
-  ...SHELF_FOES,
+  ...SHELF_FOES, ...ORCHARD_FOES,
   wisp: { name: 'Lumen Wisp', hp: 17, dmg: 18, spd: 5, r: 0.4, xp: 4, light: 1, drop: 0.12 },
   choir: { name: 'Choirling', hp: 38, dmg: 13, spd: 3.2, r: 0.5, xp: 9, light: 1, drop: 0.28 },
   votary: { name: 'Gilded Votary', hp: 82, dmg: 25, spd: 3.1, r: 0.62, xp: 14, drop: 0.36 },

@@ -2,6 +2,7 @@
 // It cannot grant XP, trigger kill effects or keep a mission open.
 import { T, Geo, box, cyl, pbr, angDiff } from './gfx.js';
 import { sfx } from './audio.js';
+import { cutHedges } from './harvest.js';
 import { inLane } from './shelf.js';
 
 const marble = [0x71657d, 0xffefd1], gold = [0x96622a, 0xffdb8d];
@@ -68,6 +69,7 @@ export function clearPanels(g, owner) {
 // Hit scenery independently from enemies, so it cannot grant leech or on-kill effects.
 export function strikeScenery(g, x, z, r, face) {
   g.boss?.strikeScenery?.(x, z, r, face);
+  if (g.world.harvests?.hedges.length) cutHedges(g, x, z, r, face);
   if (!g.world.panels?.length) return;
   for (const panel of g.world.panels) {
     if (panel.stones.some((s) => Math.hypot(s.x - x, s.z - z) < r + s.r &&
