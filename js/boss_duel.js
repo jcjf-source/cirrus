@@ -1,4 +1,5 @@
-// Sorrel, the First to Kneel. Once the best the dark arena ever had. A skinned body moved the way the gladiator is (see hero.js):
+// Sorrel, the First to Kneel. Once the best the dark arena ever had. He looks as he is painted in
+// concept-art/bosses/turnaround_sorrel_cracked_champion.png (tools/boss_duel.mjs). A skinned body moved the way the gladiator is (see hero.js):
 // the sword leads, arms and legs find their own bend, and the feet stay where they were put down until they have to step.
 import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, box, charMat, glowMat } from './gfx.js';
 import { unpack } from './mesh.js';
@@ -7,7 +8,9 @@ import { BRILLIANT, ECLIPSE } from './fxkit.js';
 import { sfx, setMood } from './audio.js';
 import { Cape } from './cloth.js';
 import { CLIPS } from './hero.js';
-import { BONES, FRAMES, SIZE } from './duelrig.js';
+import { ART, BONES, BOX as BOXES, FLOOR, FRAMES, K as PX, MID, PLUME, SIZE } from './duelrig.js';
+import { mended } from './filigree.js';
+import { sheet } from './painted.js';
 import mesh from './mesh/boss_duel.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
@@ -172,89 +175,119 @@ function bend(a, b, pole) {
   Wr.copy(S).addScaledVector(D, L);
 }
 
-// the gilding: cracks that let the dark show, and then the dark itself
-function gild(mat) {
-  const u = mat.userData.u;
-  u.uCrack = { value: 0 };
-  u.uDark = { value: 0 };
-  const base = mat.onBeforeCompile;
+// the turnaround he is made from (tools/sorrel.py). It has to be here before he is
+const SKIN = 'art/boss/sorrel.webp';
+export const painted = () => sheet(SKIN);
+const f4 = (v) => v.toFixed(6),
+  // a line of GLSL: where a point of the painting lies on the sheet
+  spot = (box, x, y) => {
+    const [l, t, a, b] = BOXES[box];
+    return `vec2((${x}-${f4(l)})*${f4(ART)}+${f4(a / 2048)},(${y}-${f4(t)})*${f4(ART)}+${f4(b / 2048)})`;
+  },
+  BIG = 1.25, // the sword is this much larger than it is drawn beside him. As in tools/boss_duel.mjs
+  LOOK = { trim: 0xc8923a, vein: 0, hone: 0.42 },
+  // the stone under the gilding: how light it is, how near a crack, how much of it burns
+  ROCK = `vec3 rockAt(vec2 q){ return textureGrad(uArt,(fract(q)*508.+vec2(1138.,1234.))/2048.,dFdx(q)*.248,dFdy(q)*.248).rgb; }\n`;
+// Lays the painting over the armour from the front, the side and the back at once, each where the plate faces it. \`paint\`: how much each
+// of the three may show, and which picture of his side. uHot: how hard the cracks burn. uCrack: new ones. uDark: how far the stone has spread
+function dress(mat, sword) {
+  const u = mat.userData.u,
+    base = mat.onBeforeCompile;
+  Object.assign(u, { uArt: { value: sheet.now(SKIN) }, uHot: { value: 1 }, uCrack: { value: 0 }, uDark: { value: 0 } });
   mat.onBeforeCompile = (s) => {
     base(s);
-    s.vertexShader = 'varying vec3 vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB=position;');
+    s.vertexShader = 'attribute vec4 paint; varying vec4 vPaint; varying vec3 vB; varying vec3 vBn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB=position; vBn=normal; vPaint=paint;');
     s.fragmentShader =
-      `varying vec3 vB; uniform float uCrack,uDark; float tw(float x){return abs(fract(x)-.5);}\n` +
-      s.fragmentShader.replace(
-        'outgoingLight=mix(outgoingLight,uFlashC,uFlash);',
-        `if(uCrack>0.){ vec3 q=vB*vec3(1.25,1.,1.25);
-           float w1=tw(q.y*1.3+q.z*.8), a=tw(q.x+.95*w1+.3*tw(q.y*4.1+q.x*2.3)), b=tw(q.y*.9+1.1*tw(q.x*1.4-q.z*.9)+.28*tw(q.x*4.7+q.y*2.1)), n=min(a,b);
-           float arm=smoothstep(-.42,-1.05,vB.x)*.62, k=arm+tw(q.x*.61+q.y*.43+.3)*.55+tw(q.y*.9-q.z*.7)*.45, keep=1.-smoothstep(.3,.45,vColor.r-vColor.b), dk=smoothstep(.0,.045,uDark*1.12-(1.-k))*keep;
-           float l=dot(outgoingLight,vec3(.33)); vec3 ink=mix(vec3(.03,.014,.1),vec3(.34,.25,.78),smoothstep(.05,1.05,l));
-           float w=.012+.03*uCrack, rv=smoothstep(0.,.3,uCrack*1.2-tw(q.x*.4+q.y*.33)*1.4);
-           outgoingLight=mix(outgoingLight,vec3(.16,.06,.42),(1.-smoothstep(w*.5,w,n))*rv);
-           outgoingLight+=vec3(.42,.16,.95)*(1.-smoothstep(w*.12,w*.4,n))*rv*1.6;
-           float ed=smoothstep(.0,.03,uDark*1.12-(1.-k)+.03)*(1.-dk)*keep;
-           outgoingLight=mix(outgoingLight,ink,dk); outgoingLight=mix(outgoingLight,vec3(1.25,.75,1.9),ed*step(uDark,.985)); }
-         outgoingLight=mix(outgoingLight,uFlashC,uFlash);`,
-      );
+      'varying vec4 vPaint; varying vec3 vB; varying vec3 vBn; uniform sampler2D uArt; uniform float uHot,uCrack,uDark;\n' +
+      ROCK +
+      s.fragmentShader
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `float hot=0., gilt=0., soft=0.; vec3 skin;
+          { vec3 n=normalize(vBn), a=abs(n), w=a*a*a; float py=${f4(FLOOR)}-vB.y*${f4(1 / PX)}; ${
+            sword
+              ? `vec3 art=texture2D(uArt,${spot('sword', `(${f4(MID.sword)}+vB.x*${f4(1 / PX / BIG)})`, `(796.7-(vB.y+.07)*${f4(1 / PX / BIG)})`)}).rgb; float laid=1.;`
+              : `w*=vec3(vPaint.y,1.,n.z>0.?vPaint.x:vPaint.z); // half his helm has lost its white: his left, down to the jaw but not the collar behind it
+          float bald=step(0.,vB.x)*step(vPaint.w,.1)*max(smoothstep(2.88,2.92,vB.y),smoothstep(.13,.17,vB.z)*smoothstep(2.74,2.78,vB.y)); w.x*=mix(1.,smoothstep(.45,.1,n.z),bald); float t=w.x+w.z, pz=${f4(MID.side)}+vB.z*${f4(1 / PX)};
+          vec2 su=${spot('side', 'pz', 'py')};
+          if(vPaint.w>.75) su=${spot('plume', 'pz', 'py')}; else if(vPaint.w>.25) su=${spot('hip', 'pz', 'py')};
+          vec3 art=texture2D(uArt,su).rgb;
+          float dim=w.x/max(t,.0001)*bald;
+          art=mix(texture2D(uArt,n.z>0.?${spot('front', `(${f4(MID.front)}+vB.x*${f4(1 / PX)})`, 'py')}:${spot('back', `(${f4(MID.back)}-vB.x*${f4(1 / PX)})`, 'py')}).rgb,art,w.x/max(t,.0001));
+          float laid=smoothstep(.02,.16,t);`
+          }
+            float high=dot(art,vec3(.3,.59,.11)), warm=(art.r-art.b)/max(art.r,.001);
+            hot=max(smoothstep(.86,.95,warm)*smoothstep(.3,.75,art.r),smoothstep(.6,.75,warm)*smoothstep(.9,.98,art.r))*laid${sword ? '' : '*step(vPaint.w,.75)'};
+            vec3 c=mix(diffuseColor.rgb,art,laid);
+            gilt=smoothstep(.6,.8,warm)*smoothstep(.04,.14,high)*laid*(1.-hot)*step(.5,plate); soft=1.-plate*smoothstep(.02,.12,dot(c,vec3(.3,.59,.11)));
+            // the stone that was always under it, and how far it has come
+            vec3 q=vB*.9, r=rockAt(q.xy*vec2(1.,1.)+.11)*a.z+rockAt(q.zy+.37)*a.x+rockAt(q.xz+.61)*a.y; r/=a.x+a.y+a.z;
+            float far=${
+              sword
+                ? '9.'
+                : `min(min(distance(vB,vec3(.17,2.4,.3)),distance(vB,vec3(.52,2.68,0.))),min(distance(vB,vec3(.1,3.1,.1)),min(distance(vB,vec3(.3,1.3,.15)),distance(vB,vec3(-.27,.93,.18)))))`
+            };
+            float come=2.5*pow(uDark,2.4)-far-.34*r.b+.12*r.g, stone=smoothstep(0.,.02,come)*step(.001,uDark), rim=.8*smoothstep(-.016,0.,come)*(1.-stone)*step(.001,uDark)*step(uDark,.98);
+            ${sword ? '' : 'float hair=step(.75,vPaint.w); stone*=1.-hair; rim*=1.-hair; c*=1.-.8*hair*smoothstep(.6,1.,uDark);'}
+            vec3 bare=vec3(.105,.1,.108)*(.12+2.6*r.r*r.r)*(1.-.9*smoothstep(.35,.8,r.g));
+            ${sword ? '' : 'c=mix(c,vec3(.15,.15,.165)*(.45+1.1*r.r),dim); gilt*=1.-dim;'}
+            c=mix(c,bare,stone*(1.-.75*gilt)*(1.-hot)); soft=mix(soft,.85,stone); gilt*=1.-stone;
+            float vein=smoothstep(.45,.9,r.g)*smoothstep(.45,.62,r.b+.25*uCrack-.12+${sword ? '0.' : '.22*stone'});
+            hot=max(hot,max(rim,vein*uCrack*(${sword ? '0.' : '(.35+.65*stone)*(1.-hair)'})));
+            c=mix(c,vec3(.5,.15,.02),hot*step(.001,uCrack)*.8);
+            diffuseColor.rgb=c; skin=c; }
+          #include <roughnessmap_fragment>`,
+        )
+        // the painter has already said how it shines: white plate a little, gold more, hide and stone hardly at all
+        .replace(
+          '#include <lights_physical_fragment>',
+          `diffuseColor.rgb=skin*mix(1.3,1.55,gilt); metalnessFactor=mix(mix(.12,.66,gilt),0.,soft); roughnessFactor=mix(mix(.46,.36,gilt),.82,soft)+.1*gP;
+          #include <lights_physical_fragment>`,
+        )
+        // white plate lets a little light through, or he would be a brown shape with the sun behind him
+        .replace('#include <opaque_fragment>', `outgoingLight+=skin*skin*.3*(1.-hot); outgoingLight=mix(outgoingLight,diffuseColor.rgb*.6+vec3(1.5,.52,.07)*dot(diffuseColor.rgb,vec3(.6,.5,.1))*1.7,hot*min(1.,uHot))*(1.+.55*hot*max(0.,uHot-1.));\n#include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'duel';
+  mat.customProgramCacheKey = () => (sword ? 'duelsword' : 'duel');
+  return u;
+}
+// the mantle, from the same sheet: its torn edge is a picture of its own
+function mantle(mat) {
+  const base = mat.onBeforeCompile,
+    u = mat.userData.u;
+  Object.assign(u, { uArt: { value: sheet.now(SKIN) }, uDark: { value: 0 } });
+  mat.onBeforeCompile = (s) => {
+    base(s);
+    s.vertexShader = 'attribute vec2 weave; varying vec2 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW=weave;');
+    s.fragmentShader =
+      'varying vec2 vW; uniform sampler2D uArt; uniform float uDark;\n' +
+      s.fragmentShader.replace(
+        '#include <color_fragment>',
+        `vec2 on=vec2(2.,1234.)+vW*vec2(556.,808.); if(texture2D(uArt,(on+vec2(568.,0.))/2048.).r<.5) discard;
+        diffuseColor.rgb=texture2D(uArt,on/2048.).rgb; bool lining=gl_FrontFacing;
+        if(lining) diffuseColor.rgb=mix(vec3(.12,.075,.048),diffuseColor.rgb,.14)*(1.-.45*vW.y);
+        diffuseColor.rgb*=1.-uDark*.7*smoothstep(.25,1.,vW.y);`,
+      )
+        .replace('#include <metalnessmap_fragment>', 'vec3 wool=diffuseColor.rgb;\n#include <metalnessmap_fragment>\ndiffuseColor.rgb=wool; metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.85);');
+  };
+  mat.customProgramCacheKey = () => 'duelmantle';
   return u;
 }
 
-// the blade: a long leaf of light, white down the middle and red hot at the edge
-const LONG = 3.3;
-function bladeGeo() {
-  const rows = [[0.1, 0.12], [0.22, 0.24], [0.42, 0.29], [0.6, 0.235], [1.4, 0.25], [2.2, 0.3], [2.65, 0.3], [2.95, 0.225], [3.17, 0.12], [LONG, 0.004]], // prettier-ignore
-    P = [],
-    C = [],
-    N = [],
-    edge = [0.72, 0.07, 0.015],
-    body = [0.95, 0.3, 0.04],
-    core = [0.98, 0.84, 0.5];
-  const v = (x, y, z, c) => {
-      P.push(x, y, z);
-      N.push(0, 0, Math.sign(z) || 1);
-      C.push(...c);
-    },
-    quad = (x0, z0, c0, x1, z1, c1, i, s) => {
-      const [y, w] = rows[i],
-        [Y1, w1] = rows[i + 1],
-        t = 1 - y / LONG / 1.5,
-        t1 = 1 - Y1 / LONG / 1.5,
-        a = [x0 * w, y, z0 * s * t, c0],
-        b = [x1 * w, y, z1 * s * t, c1],
-        c = [x0 * w1, Y1, z0 * s * t1, c0],
-        d = [x1 * w1, Y1, z1 * s * t1, c1];
-      for (const q of [a, b, d, a, d, c]) v(...q);
-    };
-  for (let i = 0; i < rows.length - 1; i++)
-    for (const s of [1, -1])
-      for (const m of [1, -1]) {
-        quad(m, 0, edge, m * 0.7, 0.026, body, i, s);
-        quad(m * 0.7, 0.026, body, m * 0.38, 0.05, core, i, s);
-        quad(m * 0.38, 0.05, core, 0, 0.055, core, i, s);
-      }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-  g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
-  g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
-  g.userData.keep = 1;
-  return g;
-}
-let BLADE;
+// from the hand to the point of the greatsword
+const LONG = 2.75;
 const NOWHERE = { add() {} };
 
 /* ---------- the body ---------- */
 function model({ M, body, add }) {
-  const u = gild(M.mat),
+  const u = dress(M.mat),
     geo = unpack(mesh.main);
-  M.mat.userData.u.uRim.value.set(0xffd9a0).multiplyScalar(0.26);
   // things without bones have materials of their own, so nothing switches between two shaders in one frame
-  const plain = charMat(0xffd9a0, 0.28),
+  const steel = charMat(0xffd9a0, 0.2, { cut: mended(), ...LOOK }),
+    wool = charMat(0xffd9a0, 0.12),
     flesh = charMat(0xffe6c8, 0.2), // the face stays a face, whatever the plate does
-    lamp = glowMat(),
-    fire = glowMat(1.55);
-  for (const m of [plain, flesh]) Object.assign(m.userData.u, { uFlash: M.mat.userData.u.uFlash, uFlashC: M.mat.userData.u.uFlashC });
+    su = dress(steel, true),
+    wu = mantle(wool);
+  for (const m of [steel, wool, flesh]) Object.assign(m.userData.u, { uFlash: M.mat.userData.u.uFlash, uFlashC: M.mat.userData.u.uFlashC });
   const J = {},
     list = FRAMES.map((f, i) => {
       const b = new T.Bone();
@@ -277,6 +310,10 @@ function model({ M, body, add }) {
   J.front2.position.set(0, -0.46, 0.04);
   J.back.position.set(0, -0.04, -0.22);
   torso.add(head, J.shR, J.uaR, J.laR, J.haR, J.shL, J.uaL, J.laL, J.haL);
+  helm.add(J.plume);
+  J.plume.add(J.plume2);
+  J.plume2.add(J.plume3);
+  PLUME.forEach((p, i) => J[['plume', 'plume2', 'plume3'][i]].position.set(...p.map((v, k) => v - (i ? PLUME[i - 1][k] : FRAMES[BONES.helm].o[k]))));
   body.add(hips, helm, J.thR, J.snR, J.ftR, J.thL, J.snL, J.ftL, J.skR, J.skL);
   const rest = {
     R: frame(new T.Quaternion(), V(...FRAMES[BONES.uaR].y), V(...FRAMES[BONES.uaR].z)),
@@ -291,19 +328,17 @@ function model({ M, body, add }) {
       return s;
     };
   const main = skin(geo, M.mat),
-    face = skin(unpack(mesh.face), flesh),
-    burn = skin(unpack(mesh.glow), lamp);
+    face = skin(unpack(mesh.face), flesh);
   main.castShadow = true;
   face.visible = false;
   // the sword travels: in the hand, through the air, or standing in the floor
   const sword = new T.Group(),
-    blade = new T.Mesh((BLADE ??= bladeGeo()), fire),
-    hilt = new T.Mesh(unpack(mesh.hilt), plain);
-  hilt.castShadow = blade.castShadow = true;
-  sword.add(blade, hilt);
+    blade = new T.Mesh(unpack(mesh.sword), steel);
+  blade.castShadow = true;
+  sword.add(blade);
   torso.add(sword);
   // cloth: the gladiator's own cape, cut larger
-  const cape = new Cape(NOWHERE, plain),
+  const cape = new Cape(NOWHERE, wool, { len: 1.5, wide: 0.42, flare: 0.44 }),
     capeAt = { matrixWorld: new T.Matrix4() },
     capeOn = { scale: { x: U }, rotation: { y: 0 }, position: M.root.position },
     trail = new Trail(NOWHERE, 12);
@@ -311,30 +346,15 @@ function model({ M, body, add }) {
     .replace('vec3(.022,.012,.028)', 'b*vec3(1.,.42,.2)')
     .replace('c=mix(b*2.,c', 'c=mix(b*1.6,c');
   trail.u.b.value.set(0xffa03a);
-  const dye = (dark) => {
-    const c = cape.g.attributes.color,
-      k = new T.Color(),
-      a = new T.Color(0xfff3e2),
-      b = new T.Color(0xf4803a),
-      au = new T.Color(0xf2b84a),
-      a2 = new T.Color(0x2c1470),
-      b2 = new T.Color(0x7b3fe0);
-    for (let j = 0; j < cape.H; j++)
-      for (let i = 0; i < cape.W; i++) {
-        const r = cape.R[j],
-          fold = 1 - 0.18 * Math.abs(Math.sin(cape.U[i] * 12.6));
-        k.copy(a)
-          .lerp(b, clamp((r - 0.35) / 0.65, 0, 1) ** 1.3)
-          .multiplyScalar(fold);
-        if (i === 0 || i === cape.W - 1 || j === cape.H - 1) k.copy(au);
-        const d = clamp(dark * 1.6 - (1 - r) - 0.25 * Math.sin(i * 2.3 + j), 0, 1);
-        k.lerp(D3.copy(a2).lerp(b2, r), d);
-        c.setXYZ(j * cape.W + i, k.r, k.g, k.b);
-      }
-    c.needsUpdate = true;
-  };
+  cape.off = 0;
+  cape.spread = 9;
+  {
+    const at = [];
+    for (const r of cape.R) for (const c of cape.U) at.push(c, r);
+    cape.g.setAttribute('weave', new T.Float32BufferAttribute(at, 2));
+    cape.g.attributes.color.array.fill(1);
+  }
   const D3 = new T.Color();
-  dye(0);
 
   const P = { ...POSES.rest },
     from = { ...P },
@@ -354,6 +374,8 @@ function model({ M, body, add }) {
       front2: s0(),
       back: s0(),
       drag: s0(),
+      plume: s0(),
+      plumeS: s0(),
     },
     feet = [1, -1].map((sd) => ({ sd, x: 0, z: 0, y: 0, x0: 0, z0: 0, t: 1, dur: 0.2, pitch: 0 }));
   let want = POSES.rest,
@@ -368,7 +390,6 @@ function model({ M, body, add }) {
     vx = 0,
     vz = 0,
     set = false,
-    dark = -1,
     cold = 0,
     act = 0,
     off = null;
@@ -431,7 +452,7 @@ function model({ M, body, add }) {
   const arm = (n, grip, free, on, pole) => {
     const sd = n === 'R' ? -1 : 1;
     H.lerpVectors(free, grip, on);
-    S.set(sd * SIZE.shX, SIZE.shY, 0);
+    S.set(sd * SIZE.shX, SIZE.shY, SIZE.shZ);
     W.subVectors(H, S);
     S.addScaledVector(W, 0.09);
     S.y += 0.08 * ease(-0.4, 0.7, W.y);
@@ -694,9 +715,17 @@ function model({ M, body, add }) {
     face.visible = M.helmOff > 0;
     u.uCrack.value = damp(u.uCrack.value, M.crack, 3, dt);
     u.uDark.value = M.dark;
-    if (Math.abs(M.dark - dark) > 0.03) dye((dark = M.dark));
-    burn.visible = M.dark < 0.95;
-    blade.scale.set(M.blaze > 0.02 ? 0.55 + 0.45 * M.blaze + Math.sin(t * 31) * 0.02 : 0.001, Math.max(0.03, M.blaze), 1);
+    wu.uDark.value = M.dark;
+    // embers breathe
+    const breath = 0.9 + 0.12 * Math.sin(t * 2.3) + 0.06 * Math.sin(t * 7.1);
+    u.uHot.value = breath + M.crack * 1.2;
+    su.uHot.value = M.blaze * (breath + 0.5 + M.crack * 0.8 + M.swing * 0.8);
+    // the plume follows his head late
+    spring(s.plume, clamp(fwd * 0.55 - s.lean.x * 0.35 + s.push.x, -0.5, 0.7) + Math.sin(t * 1.9) * 0.05, 70, 7, dt);
+    spring(s.plumeS, clamp(-turn * 0.09 - sideways * 0.4 - whip * 0.012, -0.7, 0.7) + 0.16 + Math.sin(t * 1.3) * 0.07, 60, 6, dt);
+    J.plume.rotation.set(s.plume.x * 0.4, 0, s.plumeS.x * 0.35);
+    J.plume2.rotation.set(s.plume.x * 0.7, 0, s.plumeS.x * 0.7);
+    J.plume3.rotation.set(s.plume.x * 0.6 + Math.sin(t * 2.6) * 0.06, 0, s.plumeS.x * 0.8);
 
     // cloth and the ribbon behind the blade live in the world, not on the body
     const scene = M.root.parent;
@@ -707,7 +736,7 @@ function model({ M, body, add }) {
     capeAt.matrixWorld.copy(torso.matrixWorld).scale(W.set(U * 1.12, U, U));
     capeOn.rotation.y = f + M.spin;
     cape.update(dt, capeAt, capeOn, Math.min(6, v * 0.7));
-    M.toWorld(M.tip, LONG);
+    M.toWorld(M.tip, LONG + 0.35);
     M.toWorld(M.hilt, 0.5);
     trail.update(dt, !!M.swing || M.spin !== 0, M.hilt, M.tip, R);
   };
@@ -717,10 +746,9 @@ function model({ M, body, add }) {
       m.geometry.dispose();
     }
     trail.m.material.dispose();
-    plain.dispose();
+    steel.dispose();
+    wool.dispose();
     flesh.dispose();
-    lamp.dispose();
-    fire.dispose();
     sword.removeFromParent();
     sk.dispose();
   };
@@ -732,7 +760,7 @@ function model({ M, body, add }) {
     M.root.updateMatrixWorld(true);
     sk.update();
     return new Map(
-      [main, face, burn].map((m) => {
+      [main, face].map((m) => {
         const g = m.geometry.clone(),
           A = g.attributes.position,
           C = g.attributes.color,
@@ -741,7 +769,7 @@ function model({ M, body, add }) {
           m.applyBoneTransform(i, v.fromBufferAttribute(A, i));
           A.setXYZ(i, v.x, v.y, v.z);
           const l = (C.getX(i) + C.getY(i) + C.getZ(i)) / 3;
-          if (m === main && C.getX(i) - C.getZ(i) < 0.35) C.setXYZ(i, 0.03 + l * 0.3, 0.015 + l * 0.22, 0.1 + l * 0.72);
+          if (m === main && C.getX(i) - C.getZ(i) < 0.35) C.setXYZ(i, 0.02 + l * 0.22, 0.018 + l * 0.2, 0.02 + l * 0.22);
         }
         const o = g.toNonIndexed();
         o.computeVertexNormals();
@@ -1449,11 +1477,9 @@ function dawn(g, e, x, z, air) {
 function skyfall(g, x, z, size, dur) {
   const o = new T.Group(),
     y = rand(TAU);
-  for (const [geo, k] of [
-    [BLADE, 1.5],
-    [unpack(mesh.hilt), 1.2],
-  ])
-    o.add(new T.Mesh(geo, glowMat(k)));
+  const m = glowMat(1);
+  m.color.set(0xffa040).multiplyScalar(3.2);
+  o.add(new T.Mesh(unpack(mesh.sword), m));
   o.rotation.set(PI, y, 0.12);
   g.fx.add(o, dur + 0.7, (t) => {
     const s = t * (dur + 0.7),
@@ -1940,18 +1966,18 @@ function die(g, e) {
     g.bossSpoils(e);
   });
 }
-// the sword stands where its owner stood. The light goes out of it, and it turns out to be an ordinary sword hilt
+// the sword stands where its owner stood, and what held it together goes out
 function left(g, x, z, f) {
   const o = new T.Group(),
-    b = new T.Mesh(BLADE, glowMat(1.55));
-  o.add(b, new T.Mesh(unpack(mesh.hilt), charMat(0xffd9a0, 0.4)));
+    m = charMat(0xffd9a0, 0.2, { cut: mended(), ...LOOK }),
+    u = dress(m, true);
+  o.add(new T.Mesh(unpack(mesh.sword), m));
   plant(o, x, z, f);
   g.fx.add(o, 14, (t) => {
     const s = t * 14,
       k = 1 - ease(1.5, 5, s);
-    b.scale.set(Math.max(0.001, k), Math.max(0.001, k), Math.max(0.001, k));
-    o.position.y = lerp(0.62, LONG * 0.74, k) - ease(12, 14, s) * 1.4;
-    o.rotation.x = PI - 0.3 + (1 - k) * 0.12;
+    u.uHot.value = 1.6 * k;
+    o.position.y = LONG * 0.74 - ease(12, 14, s) * 3.6;
   });
 }
 
