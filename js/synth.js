@@ -40,7 +40,7 @@ const bakeHere = (slowly) => {
 // the echo is made in the worker as well. Until it is there the sky does not answer
 let air = null,
   onAir = null;
-const worker = () => new Worker(new URL('./bake.js', import.meta.url), { type: 'module' });
+const worker = () => new Worker(import.meta.resolve?.('./bake.js') ?? new URL('./bake.js', import.meta.url), { type: 'module' });
 function echo(cv, sr) {
   const hang = (ch) => {
     const ir = ac.createBuffer(2, ch[0].length, sr);
