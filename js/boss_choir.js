@@ -1,8 +1,10 @@
-// Evensong, the Voice of All: three porcelain masks (tools/boss_choir.mjs) carried by five hundred choirlings.
-// The masks are the body. The flock is a cloud of points on springs that is given one shape after another: a gown, a hand, a wall.
+// Evensong, the Voice of All: three cracked porcelain faces over a gown in rags, four black wings and one raised hand, after
+// concept-art/bosses/evensong_option_b_shattered_unison.jpg (tools/boss_choir.mjs), and five hundred cherubs who make up the rest of her.
+// The faces go where they like. The flock is a cloud of points on springs that is given one shape after another: a body, a hand, a wall.
 // The fight keeps time. Every move starts on a beat and every blow lands on one.
 import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, sph, cyl, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
+import { PAINT, PORCELAIN, sheet } from './painted.js';
 import { DANGER } from './fx.js';
 import { shatterGeo } from './foes.js';
 import { sfx, setMood, beat as heard } from './audio.js';
@@ -13,35 +15,31 @@ const { sin, cos, sqrt, abs, min, max, hypot, atan2, PI } = Math;
 const smooth = (k) => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k)),
   GOLDEN = 2.39996,
   N = 520, // bodies in the flock
-  VOICES = [0x9fe6cd, 0xff9f8e, 0xffd27a]; // jade, coral, amber: the middle voice, the laughing one, the weeping one
+  FINE = 4, // one in so many is finely made, and keeps to the front
+  FEW = N / FINE / 2, // there are two sorts of those
+  VOICES = [0xa8d8c0, 0xf0a09a, 0xffc860]; // jade, rose, gold: the calm voice, the laughing one, the weeping one
 
 /* ------------------------------ the flock ------------------------------ */
-// One body: the sculpted choirling, two leaf-shaped wings, and a much plainer version of itself that only casts the shadow.
-function bodyGeo() {
-  const g = unpack(small.mote),
+// One body, as sculpted, and a much plainer version of itself that only casts the shadow.
+function bodyGeo(src) {
+  const g = unpack(src),
     P = [...g.attributes.position.array],
     M = [...g.attributes.normal.array],
     C = [...g.attributes.color.array],
     I = [...g.index.array],
-    W = P.map(() => 0).slice(0, P.length / 3),
-    vert = (x, y, z, n, c, w) => {
+    W = [],
+    vert = (x, y, z) => {
       P.push(x, y, z);
-      M.push(...n);
-      C.push(...c);
-      W.push(w);
+      M.push(0, 1, 0);
+      C.push(1, 1, 1);
+      W.push(0);
       return W.length - 1;
     };
-  for (const s of [1, -1]) {
-    const n = [s * 0.25, 0.45, 0.85],
-      a = vert(s * 0.05, 0.06, -0.07, n, [1, 0.8, 0.6], 0),
-      b = vert(s * 0.27, 0.27, -0.13, n, [1, 0.98, 0.95], 0.7 * s),
-      c = vert(s * 0.46, 0.2, -0.17, n, [1, 0.72, 0.36], 1.2 * s),
-      d = vert(s * 0.27, -0.02, -0.13, n, [1, 0.94, 0.9], 0.7 * s);
-    I.push(a, b, d, b, c, d);
-  }
+  // how far out on a wing each point lies: right is positive
+  for (let i = 0; i < P.length; i += 3) W.push(P[i + 2] < -0.055 && P[i + 1] > 0.02 ? Math.sign(P[i]) * max(0, abs(P[i]) - 0.05) * 2.4 : 0);
   const full = I.length,
-    k = [0, 1, 2, 3].map((i) => vert(sin((i * PI) / 2) * 0.2, -0.38, cos((i * PI) / 2) * 0.2, [0, 1, 0], [1, 1, 1], 0)),
-    top = vert(0, 0.38, 0, [0, 1, 0], [1, 1, 1], 0);
+    k = [0, 1, 2, 3].map((i) => vert(sin((i * PI) / 2) * 0.2, -0.36, cos((i * PI) / 2) * 0.2)),
+    top = vert(0, 0.36, 0);
   for (let i = 0; i < 4; i++) I.push(k[i], k[(i + 1) % 4], top);
   const o = new T.BufferGeometry();
   o.setAttribute('position', new T.Float32BufferAttribute(P, 3));
@@ -53,8 +51,8 @@ function bodyGeo() {
   return { geo: o, full, plain: I.length - full };
 }
 function bodyMat() {
-  const m = pbr({ side: T.DoubleSide }, 'soft'),
-    u = (m.userData.u = { uT: { value: 0 }, uHot: { value: 0 } });
+  const m = pbr({ side: T.DoubleSide }, 'figure'),
+    u = (m.userData.u = { uT: { value: 0 }, uHot: { value: 0 }, uDim: { value: 1 } });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader =
@@ -65,10 +63,10 @@ function bodyMat() {
       );
     // coral when it is about to hurt
     s.fragmentShader =
-      'uniform float uHot;\n' +
+      'uniform float uHot, uDim;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `outgoingLight+=vec3(.12,.09,.07); outgoingLight=mix(outgoingLight,vec3(1.35,.22,.3),uHot*.6);\n#include <opaque_fragment>`,
+        `outgoingLight=outgoingLight*uDim+vec3(.035,.03,.025); outgoingLight=mix(outgoingLight,vec3(1.35,.22,.3),uHot*.6);\n#include <opaque_fragment>`,
       );
   };
   m.customProgramCacheKey = () => 'choir-flock';
@@ -76,23 +74,31 @@ function bodyMat() {
 }
 
 const TINT = [
-  [0.6, 1.6, 1.3],
-  [1.08, 0.7, 0.66],
-  [1.15, 0.95, 0.46],
+  [0.78, 1.12, 0.96],
+  [1.12, 0.8, 0.76],
+  [1.18, 0.98, 0.6],
 ];
 const f32 = () => new Float32Array(N);
 class Flock {
   constructor(M) {
     this.M = M;
-    const { geo, full, plain } = bodyGeo(),
-      m = (this.mesh = new T.InstancedMesh(geo, bodyMat(), N));
-    m.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    m.frustumCulled = false;
-    m.castShadow = true;
-    m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; // it lives in the world, not on the boss
-    m.onBeforeShadow = () => geo.setDrawRange(full, plain);
-    m.onAfterShadow = () => geo.setDrawRange(0, full);
-    this.u = m.material.userData.u;
+    // the finely made, in two poses, and the rest, each drawn at once. slot: where a body is kept, and by which of the three
+    this.mesh = new T.Group();
+    this.mesh.matrixAutoUpdate = this.mesh.matrixWorldAutoUpdate = false; // it lives in the world, not on the boss
+    this.sorts = [small.near, small.still, small.far].map((src, k) => {
+      const { geo, full, plain } = bodyGeo(src),
+        m = new T.InstancedMesh(geo, bodyMat(), k > 1 ? N - FEW * 2 : FEW);
+      m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      m.frustumCulled = false;
+      m.castShadow = true;
+      m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false;
+      m.onBeforeShadow = () => geo.setDrawRange(full, plain);
+      m.onAfterShadow = () => geo.setDrawRange(0, full);
+      this.mesh.add(m);
+      return m;
+    });
+    this.slot = Array.from({ length: N }, (_, i) => (i % FINE ? [2, i - Math.floor(i / FINE) - 1] : [(i / FINE) & 1, i >> 3]));
+    this.u = this.sorts.map((m) => m.material.userData.u);
     for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'ux', 'uy', 'uz', 'X', 'Y', 'Z', 'px', 'py', 'pz', 'a', 'b', 'c', 's', 'tm']) this[k] = f32();
     this.st = new Uint8Array(N); // 0 flying, 1 falling, 2 lying on the floor, 3 gone
     for (let i = 0; i < N; i++) {
@@ -100,21 +106,22 @@ class Flock {
       this.b[i] = Math.random();
       this.c[i] = Math.random();
       this.uy[i] = this.s[i] = 1;
-      m.setColorAt(i, C.set(0xffffff));
-      for (let k = 0; k < 16; k++) m.instanceMatrix.array[i * 16 + k] = k % 5 ? 0 : 1;
+      const [k, j] = this.slot[i];
+      this.sorts[k].instanceMatrix.array.fill(1, j * 16 + 15, j * 16 + 16);
     }
-    this.size = this.big = 0.92;
+    this.paint();
+    this.size = this.big = GOWN.size;
     this.since = 9;
     this.hot = 0;
     this.pulse = 0;
-    this.form([{ form: 'gown' }]);
+    this.form([{ form: 'gown' }], GOWN);
     this.fill(0);
     this.snap();
   }
   // take a new shape. parts: { form, ...where and how }, bodies are dealt out among them in turn.
   // lead: 1 if they must keep up with a shape that moves. size: of each body.
   // k: how hard they pull, wob: how much they stray, spread: seconds between the first to leave and the last
-  form(parts, { k = 60, wob = 1, spread = 0.35, hot = 0, face = null, lead = 0, size = 0.92 } = {}) {
+  form(parts, { k = 60, wob = 1, spread = 0.35, hot = 0, face = null, lead = 0, size = 0.86 } = {}) {
     this.parts = parts;
     this.k = k;
     this.wob = wob;
@@ -122,6 +129,7 @@ class Flock {
     this.hot = hot;
     this.face = face;
     this.lead = lead;
+    this.lean = parts[0].form === 'gown' ? 1.3 : 0.4; // upright, more or less
     this.big = size;
     this.since = 0;
     return parts;
@@ -137,10 +145,18 @@ class Flock {
   fill(t) {
     const n = this.parts.length;
     this.parts.forEach((f, p) => SHAPES[f.form](this, f, p, n, (N / n) | 0, t));
+    // whatever the others are up to, one in eight stays with her, so that she is never quite bare
+    const M = this.M,
+      form = this.parts[0].form;
+    this.stay = form !== 'gown' && form !== 'cloud' && form !== 'crown' && !M.dive && !M.away && M.by > -3;
+    if (this.stay) SHAPES.gown(this, null, 4, 8, FEW, t);
   }
   paint(two) {
-    for (let i = 0; i < N; i++) this.mesh.setColorAt(i, two ? C.setRGB(...TINT[i % 3]) : C.set(0xffffff));
-    this.mesh.instanceColor.needsUpdate = true;
+    for (let i = 0; i < N; i++) {
+      const [k, j] = this.slot[i];
+      this.sorts[k].setColorAt(j, two ? C.setRGB(...TINT[i % 3]) : C.setRGB(1.04, 0.95, 0.76).multiplyScalar(k > 1 ? 0.6 + 0.6 * this.c[i] : 0.16 + 1.25 * smooth(this.c[i] * 1.35) ** 1.4));
+    }
+    for (const m of this.sorts) m.instanceColor.needsUpdate = true;
   }
   // a blow parts them
   push(x, y, z, r, v) {
@@ -180,8 +196,12 @@ class Flock {
     if (this.M.frozen) return;
     for (const f of this.parts) if (f.to) for (const k in f.to) f[k] = damp(f[k], f.to[k], f.rate ?? 6, dt);
     this.since += dt;
-    this.u.uT.value = t % 1000;
-    this.u.uHot.value = damp(this.u.uHot.value, this.hot, 9, dt);
+    this.u.forEach((u, k) => {
+      u.uT.value = t % 1000;
+      u.uHot.value = damp(u.uHot.value, k === 1 && this.stay ? 0 : this.hot, 9, dt);
+    });
+    // while they are her body, those behind stay in the dark
+    this.u[2].uDim.value = damp(this.u[2].uDim.value, this.parts[0].form === 'gown' ? 0.13 : 0.75, 4, dt);
     this.pulse = damp(this.pulse, 0, 7, dt);
     this.size = damp(this.size, this.big, 5, dt);
     const { X, Y, Z, px, py, pz } = this;
@@ -257,18 +277,21 @@ class Flock {
       z[i] += vz[i] * dt;
       if (y[i] < 0.3) y[i] = 0.3;
       // upright when still, head first when it hurries
-      ux[i] += (vx[i] * 0.22 - ux[i]) * eu;
+      ux[i] += (vx[i] * 0.22 + (b[i] - 0.5) * this.lean - ux[i]) * eu;
       uy[i] += (1 + vy[i] * 0.1 - uy[i]) * eu;
       uz[i] += (vz[i] * 0.22 - uz[i]) * eu;
     }
   }
   write() {
     const { x, y, z, ux, uy, uz, a, s } = this,
-      E = this.mesh.instanceMatrix.array,
+      Q = this.sorts.map((m) => m.instanceMatrix.array),
       face = this.face ?? this.M.yaw,
       S = this.size * (1 + this.pulse * 0.16);
-    for (let i = 0, o = 0; i < N; i++, o += 16) {
-      const l = 1 / (hypot(ux[i], uy[i], uz[i]) || 1),
+    for (let i = 0; i < N; i++) {
+      const [k, j] = this.slot[i],
+        E = Q[k],
+        o = j * 16,
+        l = 1 / (hypot(ux[i], uy[i], uz[i]) || 1),
         Ux = ux[i] * l,
         Uy = uy[i] * l,
         Uz = uz[i] * l,
@@ -279,7 +302,7 @@ class Flock {
         fy = -Uy * dt;
       fx -= Ux * dt;
       fz -= Uz * dt;
-      const m = S * s[i] * (0.82 + 0.36 * this.b[i]),
+      const m = (k === 1 && this.stay ? GOWN.size : S) * s[i] * (0.82 + 0.36 * this.b[i]),
         h = m / (hypot(fx, fy, fz) || 1);
       E[o + 4] = Ux * m;
       E[o + 5] = Uy * m;
@@ -294,11 +317,14 @@ class Flock {
       E[o + 13] = y[i];
       E[o + 14] = z[i];
     }
-    this.mesh.instanceMatrix.needsUpdate = true;
+    for (const m of this.sorts) m.instanceMatrix.needsUpdate = true;
   }
   free() {
-    this.mesh.material.dispose();
-    this.mesh.dispose();
+    for (const m of this.sorts) {
+      m.material.dispose();
+      m.geometry.dispose();
+      m.dispose();
+    }
   }
 }
 
@@ -315,40 +341,47 @@ const FINGER = [
   [0.33, 1.12, 2.05, 0.32],
   [0.95, 0.9, 1.55, 0.28],
 ];
+const GOWN = { k: 42, wob: 0.55, spread: 0.6, size: 0.57 }, // how they fly when they are her body
+  // half her width at every height, as in tools/boss_choir.mjs
+  GIRTH = [[0.2, 2.25], [0.8, 1.8], [1.5, 1.25], [2.1, 0.84], [2.5, 0.63], [2.8, 0.66], [3.2, 0.86], [3.7, 1.02], [4.1, 0.95], [4.35, 0.6], [4.6, 0.35]], // prettier-ignore
+  girth = (y) => {
+    let i = 1;
+    while (i < GIRTH.length - 1 && GIRTH[i][0] < y) i++;
+    const [a, b] = [GIRTH[i - 1], GIRTH[i]];
+    return lerp(a[1], b[1], clamp((y - a[0]) / (b[0] - a[0]), 0, 1));
+  };
 const SHAPES = {
-  // a skirt under the masks and two sweeping wings behind them. slump: 0 proud, 1 in a heap
+  // her body: thick over the breast, thinner down the gown, and a few who have let go. slump: 0 proud, 1 in a heap
   gown(S, f, p, n, cnt, t) {
     const M = S.M,
       A = M.at,
       sl = M.slump,
       sn = sin(M.yaw),
-      cs = cos(M.yaw),
-      rise = M.high;
+      cs = cos(M.yaw);
     for (let i = p, j = 0; i < N; i += n, j++) {
-      const u = j / cnt,
-        a = S.a[i],
-        b = S.b[i];
-      let x, y, z;
-      if (u < 0.5) {
-        const h = (u * 2) ** 0.8,
-          g = j * GOLDEN + t * 0.45 + h * 1.4,
-          r = lerp(2.15, 0.7, h ** 0.7) * (1 + 0.1 * sin(3 * g + t * 2.2 - h * 5)) * (1 + sl * 0.45);
-        x = sin(g) * r;
-        z = cos(g) * r - 0.35;
-        y = lerp(0.35 + h * (2.7 + rise), 0.35 + h * 0.6, sl);
-      } else {
-        // wings: three long feathers a side, each a stream of its own
-        const s = j & 1 ? 1 : -1,
-          q = (u - 0.5) * 2,
-          row = (j >> 1) % 4,
-          l = (((q * 7.3 + a * 0.5) % 1) + 1) % 1,
-          beat = sin(t * 1.5 - l * 2.2) * 0.4 * l,
-          ln = (4.6 - row * 0.62) * l,
-          up = 0.95 - row * 0.42 + beat * 0.5 - sl * 1.1;
-        x = s * (0.85 + ln * cos(up) + 0.12 * sin(l * 9 + row));
-        y = max(0.35, 2.7 + rise - sl * 2 + ln * sin(up) - l * l * (0.9 - row * 0.1) + b * 0.4 + beat);
-        z = -0.75 - l * 0.5 + row * 0.12 + b * 0.3 + sl * l * 1.2;
+      const a = S.a[i],
+        b = S.b[i],
+        c = S.c[i],
+        fine = i % FINE === 0,
+        loose = (j * 0.7548) % 1 < (fine ? 0.13 : 0.2),
+        // spread evenly over the front of her, or, for the rest, all the way round
+        q = (((j * 0.618034) % 1) + 0.03 * sin(t * 0.7 + a * 9) - 0.5) * (fine ? 2.7 : TAU),
+        u = (j * 0.569840 + 0.013 * a) % 1; // prettier-ignore
+      let y = fine ? 4.28 - 3.15 * u ** 1.3 : 4.5 - 3.3 * u ** 1.2,
+        w = q,
+        r = fine ? 1.04 + 0.2 * c : 0.8 + 0.18 * c;
+      if (loose) {
+        y = 0.9 + 2.5 * u;
+        r += 0.35 + 0.8 * b;
+        if (!fine && cos(w) > 0) w = PI - w; // the plain ones stay behind her
       }
+      // the leg she shows is kept clear
+      if (y < 2.1 && cos(w - 0.42) > 0.8) w += w > 0.42 ? 0.6 : -0.6;
+      y += 0.09 * sin(t * 1.1 + b * 9) + 0.03 * sin(t * 2.7 + a * 9);
+      const g = girth(y),
+        x = sin(w) * g * r * (1 + sl * 0.5),
+        z = cos(w) * (0.2 + g * 0.5) * r * (1 + sl * 0.5);
+      y = max(0.35, lerp(y + M.by, 0.35 + (y - 0.9) * 0.42, sl));
       S.X[i] = A.x + x * cs + z * sn;
       S.Y[i] = A.y + y;
       S.Z[i] = A.z - x * sn + z * cs;
@@ -523,10 +556,10 @@ const SHAPES = {
           r = 0.25 + S.a[i] * 0.6;
         put(S, i, f, sn, cs, sin(w + l) * r, 0.95 + cos(w + l) * r * 0.8, l);
       } else {
-        const r = 1.55 + (j % 3) * 0.3 + 0.12 * sin(w * 5);
-        S.X[i] = Q.x + sin(w) * r * cos(Q.yaw) - sin(Q.yaw) * 0.5;
+        const r = Q.s * (0.85 + (j % 3) * 0.2 + 0.08 * sin(w * 5));
+        S.X[i] = Q.x + sin(w) * r * cos(Q.yaw) - sin(Q.yaw) * 0.35;
         S.Y[i] = max(0.4, Q.y + cos(w) * r);
-        S.Z[i] = Q.z - sin(w) * r * sin(Q.yaw) - cos(Q.yaw) * 0.5;
+        S.Z[i] = Q.z - sin(w) * r * sin(Q.yaw) - cos(Q.yaw) * 0.35;
       }
     }
   },
@@ -585,61 +618,161 @@ const SHAPES = {
 const STEP = 0.4, // metres between points of the serpent's path
   SPINE = 13; // and how long it is
 
-/* ------------------------------ the masks ------------------------------ */
-// parent, and where it sits in the sculpture. The masks were modelled five metres apart
-const BONES = [
-  [-1, 0, 0, 0],
-  [-1, 0, 0, 0], // 1 the middle face
-  [1, 0, -0.55, 0], // 2 its jaw
-  [1, 0.72, 0.92, 0], // 3-6 shards
-  [1, -0.5, 1.12, 0],
-  [1, 0.98, -0.32, 0],
-  [1, -0.98, -0.2, 0],
-  [1, 0, 0.06, 0], // 7 eyelids
-  [-1, 5, 0, 0], // 8 laughing
-  [8, 5, -0.35, 0],
-  [-1, -5, 0, 0], // 10 weeping
-  [10, -5, -0.7, 0],
-];
-const FACE = [1, 8, 10],
-  JAW = [2, 9, 11],
-  WIDE = [0.46, 0.4, 0.4]; // how far each jaw swings
+/* ------------------------------ her ------------------------------ */
+// parent, and where it sits in the sculpture, which stands as she was painted. Left and right are the viewer's
+const HEADS = [
+    [0, 5.25, 0],
+    [-1.337, 4.804, 0.12],
+    [1.331, 4.813, 0.12],
+  ],
+  on = (i, x, y, z) => [HEADS[i][0] + x, HEADS[i][1] + y, HEADS[i][2] + z],
+  WING = [
+    [0.45, 3.72, -0.42, 0.95],
+    [0.4, 2.62, -0.4, 0.9],
+  ],
+  FEET = [
+    [0, 4.05, 0.05],
+    [-0.62, 3.95, 0.05],
+    [0.66, 3.95, 0.05],
+  ],
+  pair = (up, x, y, z) => [
+    [up, x, y, z],
+    [up < 3 ? up : up + 1, -x, y, z],
+  ],
+  BONES = [
+    [-1, 0, 0, 0],
+    [0, 0, 2.6, 0], // 1 chest
+    [0, 0, 2.4, 0], // 2 hem
+    ...WING.flatMap(([x, y, z]) => pair(1, x, y, z)), // 3-6: upper pair, lower pair
+    ...WING.flatMap(([x, y, z, s], i) => pair(3 + i * 2, x + 1.1 * s, y + 0.42 * s, z)), // 7-10: from the wrist on
+    [1, -0.98, 3.02, 0.4], // 11 forearm
+    [11, -1.54, 3.4, 0.42], // 12 hand
+    [12, -1.92, 3.73, 0.52], // 13 fingers
+    [-1, ...HEADS[0]], // 14 the calm face
+    [14, ...on(0, 0, -0.02, 0)], // 15 its jaw
+    [14, ...on(0, 0, 0.47, 0.25)], // 16-19 shards
+    [14, ...on(0, -0.3, 0.25, 0.25)],
+    [14, ...on(0, -0.3, -0.2, 0.25)],
+    [14, ...on(0, 0.3, 0.02, 0.25)],
+    [-1, ...HEADS[1]], // 20 laughing
+    [20, ...on(1, 0, 0, 0)],
+    [-1, ...HEADS[2]], // 22 weeping
+    [22, ...on(2, 0, 0, 0)],
+    [22, ...on(2, -0.15, -0.45, 0.1)], // 24 the wax that runs from its hood
+    ...FEET.map((f) => [-1, ...f]), // 25-27 where the three necks begin
+  ];
+const FACE = [14, 20, 22],
+  JAW = [15, 21, 23],
+  NECK = [25, 26, 27],
+  WIDE = [0.3, 0.16, 0.2], // how far each jaw swings. Two of them were painted with their mouths open already
+  BIG = 1.55; // how large a face looks once it has left her
 
-// each mask: out, up, forward, pitch (negative looks up), yaw, roll, jaw. `s` is for the laughing one; the weeping one mirrors it
+// each face: out to the viewer's right, up, forward, pitch (negative looks up), yaw, roll, jaw.
+// up: how high the rest of her stands. lean, arm (lift, wrist, fingers), w: for each pair of wings, lift, reach forward, bend
 const POSES = {
-  rest: { c: [0, 3.5, 0.75, -0.42, 0, 0, 0.05], s: [2.2, 3.4, 0.05, -0.42, 0.42, -0.14, 0.05] },
-  raise: { c: [0, 4.1, 0.5, -0.62, 0, 0, 0.55], s: [2.0, 4.0, -0.4, -0.55, 0.4, 0.1, 0.4] },
-  press: { c: [0, 3.05, 1.1, -0.1, 0, 0, 1], s: [1.8, 3.0, 0.1, -0.1, 0.5, -0.25, 0.9], k: 18 },
-  sing: { c: [0, 4.0, 0.6, -0.7, 0, 0, 1], s: [1.95, 3.8, -0.3, -0.6, 0.45, -0.1, 1] },
-  hush: { c: [0, 3.2, 0.7, -0.2, 0, 0, 0], s: [1.7, 3.1, -0.3, -0.2, 0.6, -0.2, 0] },
-  tired: { c: [0, 2.35, 1.0, -0.45, 0, 0.14, 0.55], s: [1.8, 2.1, 0.1, -0.4, 0.6, -0.35, 0.45], slump: 0.55, k: 4 },
+  rest: {},
+  raise: {
+    f: [[0, 5.55, 0, -0.4, 0, 0, 0.6], [-1.45, 5.15, 0.05, -0.38, -0.3, 0.32, 0.5], [1.45, 5.15, 0.05, -0.38, 0.24, -0.3, 0.5]],
+    up: 0.35, lean: -0.1, arm: [0.42, 0.1, -0.2], w: [[0.75, -0.2, 0.05], [0.12, -0.15, 0]],
+  },
+  press: {
+    f: [[0, 4.75, 0.75, 0.02, 0, 0, 1], [-1.3, 4.35, 0.7, 0, -0.15, 0.2, 1], [1.3, 4.35, 0.7, 0, 0.1, -0.18, 1]],
+    lean: 0.22, arm: [-0.5, -0.3, 0.3], w: [[0.2, 0.5, 0.2], [-0.45, 0.4, 0.2]], k: 18,
+  },
+  sing: {
+    f: [[0, 5.7, 0, -0.6, 0, 0, 1], [-1.4, 5.2, 0, -0.55, -0.28, 0.3, 1], [1.4, 5.2, 0, -0.55, 0.22, -0.28, 1]],
+    up: 0.4, lean: -0.14, arm: [0.5, 0.15, -0.25], w: [[0.85, -0.25, 0], [0.2, -0.25, -0.05]],
+  },
+  hush: {
+    f: [[0, 4.95, 0.25, -0.02, 0, 0, 0], [-1.12, 4.55, 0.3, 0, -0.05, 0.12, 0], [1.12, 4.55, 0.3, 0, 0.05, -0.12, 0]],
+    lean: 0.1, arm: [-0.25, -0.2, 0.5], w: [[0.35, 0.75, 0.5], [-0.3, 0.7, 0.5]],
+  },
+  tired: {
+    f: [[0.05, 3.6, 0.9, -0.2, 0, 0.14, 0.55], [-1.25, 3.0, 0.9, -0.15, -0.3, 0.45, 0.45], [1.3, 3.05, 0.9, -0.15, 0.3, -0.4, 0.45]],
+    up: -1.3, lean: 0.28, slump: 0.3, arm: [-0.7, -0.4, 0.4], w: [[-0.05, 0.3, 0.35], [-0.35, 0.3, 0.3]], k: 4,
+  },
   // on the floor, face up: this is when to hit
-  spent: { c: [0.1, 1.15, 1.25, -0.85, 0.1, 0.22, 0.8], s: [2.05, 0.85, 0.55, -0.95, 0.5, -0.55, 0.7], slump: 1, k: 7 },
-  // the middle one on its back with its mouth to the sky
-  drain: { c: [0, 0.75, 0, -1.45, 0, 0, 1], s: [3.5, 3.1, -2.4, -0.35, -0.25, -0.15, 0.8], k: 5 },
-  clutch: { c: [0, 3.3, 0.8, -0.12, 0, 0.08, 0.3], s: [1.35, 3.25, 0.15, -0.1, 0.9, -0.3, 0.2], shiver: 1, k: 8 },
-  apart: { c: [0, 3.9, 0.8, -0.5, 0, 0, 1.2], s: [3.6, 3.9, 0.4, -0.4, 0.3, 0.3, 1], k: 12 },
-};
+  spent: {
+    f: [[0.1, 1.25, 1.9, -0.6, 0.1, 0.22, 0.8], [-1.5, 0.95, 1.45, -0.7, -0.4, 0.55, 0.7], [1.55, 0.95, 1.4, -0.7, 0.4, -0.5, 0.7]],
+    up: -2.6, lean: 0.42, slump: 1, arm: [-0.9, -0.5, 0.5], w: [[-0.35, 0.35, 0.45], [0.05, 0.3, 0.3]], k: 7,
+  },
+  // the middle one on its back with its mouth to the sky, and the rest of her gone under
+  drain: {
+    f: [[0, 0.75, 0, -1.45, 0, 0, 1], [-3.5, 3.1, -2.4, -0.3, 0.25, 0.15, 0.8], [3.5, 3.1, -2.4, -0.3, -0.25, -0.15, 0.8]],
+    s: [2, 1.4, 1.4], up: -8, k: 5,
+  },
+  clutch: {
+    f: [[0, 4.95, 0.35, 0.1, 0, 0.08, 0.3], [-0.98, 4.6, 0.4, 0.12, 0.2, -0.05, 0.2], [0.98, 4.6, 0.4, 0.12, -0.2, 0.05, 0.2]],
+    lean: 0.2, shiver: 1, arm: [0.35, 0.5, 0.7], w: [[0.3, 1.0, 0.8], [-0.2, 0.95, 0.8]], k: 8,
+  },
+  apart: {
+    f: [[0, 5.75, 0, -0.45, 0, 0, 1.2], [-2.3, 5.2, 0.3, -0.35, -0.35, 0.45, 1], [2.3, 5.2, 0.3, -0.35, 0.3, -0.45, 1]],
+    up: 0.4, lean: -0.2, arm: [0.6, 0.2, -0.3], w: [[0.95, -0.4, -0.1], [0.3, -0.4, -0.1]], k: 12,
+  },
+}; // prettier-ignore
+const REST = {
+  // as painted, but for looking up a little: she is seen from above
+  f: [[0, 5.25, 0, -0.2, 0, 0, 0], [-1.337, 4.804, 0.12, -0.18, -0.245, 0.235, 0], [1.331, 4.813, 0.12, -0.18, 0.18, -0.19, 0]],
+  s: [1, 1, 1], up: 0, lean: 0, slump: 0, shiver: 0, arm: [0, 0, 0], w: [[0.62, 0.05, 0.05], [0.12, 0.08, 0.1]], k: 6,
+}; // prettier-ignore
+for (const k in POSES) POSES[k] = { ...REST, ...POSES[k] };
 const C = new T.Color(),
-  V = new T.Vector3();
+  V = new T.Vector3(),
+  U = new T.Vector3();
 
 let lamps;
 function lampGeo() {
-  // what burns behind a mask, and the eyes that open in the middle one. Built once, kept
-  const fire = new Geo().add(sph(0.92, 14), [0x160104, 0xc8581c], { s: [1, 1.25, 0.32] }),
-    eyes = new Geo();
-  for (const s of [1, -1])
-    eyes
-      .add(sph(0.27, 12), [0xffd99a, 0xfff6e0], { p: [s * 0.47, 0.08, 0.36], s: [1, 0.82, 0.5] })
-      .add(sph(0.125, 10), 0xd23a1c, { p: [s * 0.44, 0.08, 0.475], s: [1, 1, 0.35] })
-      .add(sph(0.07, 8), 0x20040c, { p: [s * 0.435, 0.08, 0.505], s: [0.6, 1.25, 0.4] });
-  lamps = [fire.build(), eyes.build()];
-  for (const g of lamps) g.userData.keep = 1;
+  // the three halos, what burns behind the calm face, and what looks out of all six eyes in the end. Built once, kept
+  const halo = (r) => new Geo().add(new T.TorusGeometry(r, 0.009, 6, 56).rotateX(-PI / 2), [0xc88a34, 0xffd27a]).build(),
+    ember = new Geo().add(sph(0.3, 12), [0x3a0a02, 0xe0651c], { s: [1, 1.4, 0.6] }),
+    eye = (r) => new Geo().add(sph(r, 9), [0xc8501a, 0xffc060], { s: [1, 0.62, 0.5] }).build();
+  lamps = { halos: [0.47, 0.4, 0.41].map(halo), ember: ember.build(), eye: eye(0.05) };
+  for (const g of [...lamps.halos, lamps.ember, lamps.eye]) g.userData.keep = 1;
+}
+// over each head: where, and how it is tipped
+const HALO = [
+    [0, 0.865, -0.02, 0.46, 0],
+    [0.1, 0.75, -0.05, 0.55, -0.03],
+    [-0.12, 0.76, -0.05, 0.5, 0.03],
+  ],
+  EYES = [[[-0.2, 0.075, 0.26], [0.2, 0.075, 0.26]], [[-0.17, 0.1, 0.26], [0.18, 0.12, 0.25]], [[-0.17, 0.125, 0.24], [0.17, 0.115, 0.24]]]; // prettier-ignore
+
+const SKIN = 'art/boss/evensong.webp';
+export const painted = () => Promise.all([sheet(SKIN), sheet(PORCELAIN, 1)]);
+// lays the painting on, and lets its gold burn brighter as she comes apart
+function skinned(mat) {
+  const u = mat.userData.u,
+    base = mat.onBeforeCompile;
+  Object.assign(u, { uArt: { value: sheet.now(SKIN) }, uWeb: { value: sheet.now(PORCELAIN) }, uGild: { value: 0 } });
+  mat.onBeforeCompile = (s) => {
+    base(s);
+    s.vertexShader = PAINT.vs + s.vertexShader.replace('#include <begin_vertex>', PAINT.vsMain);
+    s.fragmentShader =
+      PAINT.fs +
+      'uniform float uGild;\n' +
+      s.fragmentShader
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `${PAINT.lay}
+          // rose hair is not gold, and wax shines less than leaf
+          { float rose=smoothstep(.62,.5,diffuseColor.g/max(diffuseColor.r,.001)); plate*=(1.-rose*step(.01,laid))*(vB.x>.55&&vB.y>3.6?.3:1.); br*=1.-rose*step(.01,laid); }
+          #include <roughnessmap_fragment>
+          gH+=vec2(dFdx(high),dFdy(high))*laid*.02;`,
+        )
+        .replace(
+          'outgoingLight=mix(outgoingLight,uFlashC,uFlash);',
+          `outgoingLight+=vec3(1.5,.55,.1)*br*plate*uGild*smoothstep(.12,.4,high)*laid;
+          outgoingLight=mix(outgoingLight,uFlashC,uFlash);`,
+        );
+  };
+  mat.customProgramCacheKey = () => 'choir';
+  return u;
 }
 
 export function choirModel({ M, body, add, lit }) {
   if (!lamps) lampGeo();
-  // everything here lives in the world rather than on the boss, because the masks go their own ways
+  const gild = skinned(M.mat).uGild;
+  // everything here lives in the world rather than on the boss, because the faces go their own ways
   const world = new T.Group();
   world.matrixAutoUpdate = world.matrixWorldAutoUpdate = false;
   body.add(world);
@@ -654,53 +787,68 @@ export function choirModel({ M, body, add, lit }) {
   world.updateMatrixWorld(true);
   for (const b of bones) b.updateMatrixWorld(true);
   const skel = new T.Skeleton(bones),
-    skin = new T.SkinnedMesh(unpack(big.masks), M.mat),
-    trim = new T.SkinnedMesh(unpack(big.trim), M.mat);
-  for (const m of [skin, trim]) {
+    faces = new T.SkinnedMesh(unpack(big.faces), M.mat),
+    figure = new T.SkinnedMesh(unpack(big.figure), M.mat);
+  for (const m of [faces, figure]) {
     m.frustumCulled = false;
     world.add(m);
-    m.bind(skel, skin.matrixWorld);
+    m.bind(skel, faces.matrixWorld);
+    m.castShadow = true;
   }
-  skin.castShadow = true;
-  const fires = FACE.map((b, i) => {
-      const m = lit(lamps[0], bones[b]);
-      m.position.z = -0.12;
-      m.scale.set([1, 1, 0.86][i], [1, 0.9, 1.06][i], 1);
+  const crowns = FACE.map((b, i) => {
+      const m = lit(lamps.halos[i], bones[b]);
+      m.position.set(HALO[i][0], HALO[i][1], HALO[i][2]);
       return m;
     }),
-    eyes = lit(lamps[1], bones[1]),
+    // so that all three can be put out at once
+    halos = { set visible(v) { for (const m of crowns) m.visible = v; } }, // prettier-ignore
+    ember = lit(lamps.ember, bones[FACE[0]]),
+    lights = EYES.flatMap((E, i) =>
+      E.map((p) => {
+        const m = lit(lamps.eye, bones[FACE[i]]);
+        m.position.set(...p);
+        return m;
+      }),
+    ),
+    eyes = { set visible(v) { for (const m of lights) m.visible = v; } }, // prettier-ignore
     kid = new T.Group(),
     kidBody = add(unpack(small.kid), kid),
     kidHead = add(unpack(small.head), kid);
   world.add(kid);
   const showKid = (v) => kid.traverse((m) => (m.visible = v));
-  eyes.visible = false;
+  eyes.visible = ember.visible = false;
+  ember.position.z = 0.06;
   showKid(false);
 
-  M.h = 3.2;
+  M.h = 5.4;
   M.at = { x: 0, y: 0, z: 0 }; // where she stands
   M.yaw = M.aim = 0; // which way the faces look. They never turn their backs on whoever is watching
-  M.slump = M.high = 0;
+  M.slump = 0;
+  M.by = 0; // how high her body stands, over or under where it was painted
+  M.away = 0; // metres above the floor, while she has yet to come down
+  M.dive = null; // { yaw }: laid flat, head first
   M.crack = 0; // 0 whole, 1 in pieces
   M.apart = 0; // how far the outer voices have drifted
-  M.open = 0; // eyelids gone
+  M.open = 0; // something looks out
   M.beat = 0; // jumps to 1 on every beat
-  M.station = [null, null, null]; // a mask sent somewhere of its own: { x, y, z, pitch, yaw, roll, jaw, k }
+  M.station = [null, null, null]; // a face sent somewhere of its own: { x, y, z, pitch, yaw, roll, jaw, s, k }
   M.gone = [0, 0, 0];
   M.kid = 0;
-  M.face = FACE.map((_, i) => ({ x: 0, y: 3, z: 0, pitch: 0, yaw: 0, roll: 0, jaw: 0, jx: 0, jy: 0, jz: 0, i }));
+  M.face = FACE.map((_, i) => ({ x: 0, y: 3, z: 0, pitch: 0, yaw: 0, roll: 0, jaw: 0, jx: 0, jy: 0, jz: 0, s: 1, i }));
   M.name = 'rest';
   M.pose = (name) => {
     const same = name === M.name;
     M.name = name;
     if (name === 'rest' || name === 'spent') {
       M.station.fill(null);
-      if (!same || M.flock.parts[0].form !== 'gown')
-        M.flock.form([{ form: 'gown' }], name === 'spent' ? { k: 34, spread: 0.2 } : { k: 42, spread: 0.6 });
+      M.dive = null;
+      if (!same || M.flock.parts[0].form !== 'gown') M.flock.form([{ form: 'gown' }], name === 'spent' ? { ...GOWN, k: 34, spread: 0.2 } : GOWN);
     }
   };
   const flock = (M.flock = new Flock(M));
   world.add(flock.mesh);
+  // everything about her body that eases from one pose to the next
+  const cur = { up: 0, lean: 0, flat: 0, head: 0, arm: [0, 0, 0], w: REST.w.map((q) => [...q]) };
 
   let crack = 0;
   M.strike = (x, z, v) => {
@@ -730,47 +878,85 @@ export function choirModel({ M, body, add, lit }) {
     const R = M.root.position,
       A = M.at,
       P = POSES[M.name] || POSES.rest,
-      snap = M.snap;
+      snap = M.snap,
+      ease = (k) => (snap ? 1 : 1 - Math.exp(-k * dt));
     A.x = R.x;
     A.y = R.y;
     A.z = R.z;
-    M.yaw = snap ? M.aim : M.yaw + angDiff(M.yaw, M.aim) * (1 - Math.exp(-4 * dt));
-    M.slump = snap ? P.slump || 0 : damp(M.slump, P.slump || 0, 5, dt);
-    M.high = damp(M.high, M.name === 'sing' || M.name === 'raise' ? 0.6 : 0, 4, dt);
+    M.yaw = M.yaw + angDiff(M.yaw, M.aim) * ease(4);
+    M.slump += (P.slump - M.slump) * ease(5);
     M.beat = damp(M.beat, 0, 6, dt);
-    crack = snap ? M.crack : damp(crack, M.crack, 5, dt);
+    crack += (M.crack - crack) * ease(5);
+    gild.value = damp(gild.value, M.open ? 0.75 : 0, 2, dt);
+
+    /* her body */
+    const kb = ease(min(P.k, 9)),
+      breath = sin(t * 1.3),
+      sh = P.shiver * 0.02 * sin(t * 57),
+      [root, chest, hem] = bones;
+    cur.up += (P.up - cur.up) * kb;
+    cur.lean += (P.lean - cur.lean) * kb;
+    cur.flat += ((M.dive ? 1 : 0) - cur.flat) * ease(7);
+    if (M.dive) cur.head = cur.flat < 0.3 ? M.dive.yaw : cur.head + angDiff(cur.head, M.dive.yaw) * ease(9);
+    for (let i = 0; i < 3; i++) cur.arm[i] += (P.arm[i] - cur.arm[i]) * kb;
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) cur.w[i][j] += (P.w[i][j] - cur.w[i][j]) * kb;
+    M.by = cur.up + 0.07 * breath + M.away;
+    const fl = cur.flat,
+      yaw = M.yaw + angDiff(M.yaw, cur.head) * fl;
+    // laid flat she goes head first, and her faces are a little ahead of her
+    root.position.set(A.x - sin(yaw) * 5 * fl, A.y + lerp(M.by, 1.7, fl), A.z - cos(yaw) * 5 * fl);
+    root.rotation.set(1.42 * fl, yaw, 0, 'YXZ');
+    chest.rotation.set(cur.lean + 0.02 * breath + sh, 0, sh);
+    hem.rotation.set(-cur.lean * 0.3 + 0.035 * sin(t * 1.1 - 1), 0, 0.03 * sin(t * 0.8));
+    for (let i = 0; i < 4; i++) {
+      const n = i >> 1,
+        s = i & 1 ? -1 : 1,
+        [lift, reach, bend] = cur.w[n],
+        rate = 1.5 + fl * 5,
+        beat = sin(t * rate - n * 0.6) * (0.07 + 0.28 * fl) + sh;
+      bones[3 + i].rotation.set(0, -s * (reach + beat * 0.7 - 0.5 * fl), s * (lift + beat - 0.3 * fl));
+      bones[7 + i].rotation.set(0, -s * (bend - beat * 1.1), s * (sin(t * rate - n * 0.6 - 0.9) * (0.06 + 0.2 * fl) - (n ? 0.32 : 0)));
+    }
+    bones[11].rotation.set(0.05 * sin(t * 0.9), 0, -cur.arm[0] + 0.05 * sin(t * 1.2));
+    bones[12].rotation.set(cur.arm[1] * 0.4, 0, -cur.arm[1] + 0.06 * sin(t * 1.2 - 0.7));
+    bones[13].rotation.set(cur.arm[2] * 1.1 + 0.07 * sin(t * 1.6), 0, -cur.arm[2] * 0.4);
+    root.updateMatrixWorld(true);
+
+    /* her faces */
     const sn = sin(M.yaw),
       cs = cos(M.yaw);
     for (let i = 0; i < 3; i++) {
       const q = M.face[i],
         S = M.station[i],
-        W = i ? P.s : P.c,
-        m = i === 2 ? -1 : 1,
+        W = P.f[i],
+        m = [0, -1, 1][i],
         far = i ? M.apart : 0,
         late = i * 1.3 + M.apart * i * 0.8, // once they come apart they no longer breathe together
-        sh = (P.shiver || 0) * 0.05;
-      let x, y, z, pitch, yaw, roll, jaw, k;
-      if (S) ({ x, y, z, pitch = -0.3, yaw = 0, roll = 0, jaw = 0, k = 7 } = S);
+        shake = P.shiver * 0.05;
+      let x, y, z, pitch, yaw, roll, jaw, k, s;
+      if (S) ({ x, y, z, pitch = -0.3, yaw = 0, roll = 0, jaw = 0, k = 7, s = BIG } = S);
       else {
-        const ox = m * (W[0] + far * 1.15),
-          oz = W[2] + far * 0.5;
+        const ox = W[0] + m * far * 0.9,
+          oz = W[2] + far * 0.4;
         x = A.x + ox * cs + oz * sn;
         z = A.z - ox * sn + oz * cs;
-        y = A.y + W[1] + (1 - M.slump) * 0.14 * sin(t * 1.5 + late) + far * (i === 1 ? 0.35 : -0.25);
+        y = A.y + W[1] + (1 - M.slump) * 0.08 * sin(t * 1.3 + late * 0.6) + far * (i === 1 ? 0.35 : -0.2);
         pitch = W[3];
-        yaw = M.yaw + m * W[4];
-        roll = m * W[5] + 0.04 * sin(t * 1.1 + late);
+        yaw = M.yaw + W[4];
+        roll = W[5] + 0.03 * sin(t * 1.1 + late);
         jaw = W[6];
-        k = P.k || 6;
+        k = P.k;
+        s = P.s[i];
       }
-      const e = snap ? 1 : 1 - Math.exp(-k * dt);
+      const e = ease(k);
       q.x += (x - q.x) * e;
       q.y += (y - q.y) * e;
       q.z += (z - q.z) * e;
       q.pitch += (pitch - q.pitch) * e;
       q.yaw += angDiff(q.yaw, yaw) * e;
       q.roll += (roll - q.roll) * e;
-      q.jaw += (jaw - q.jaw) * (snap ? 1 : 1 - Math.exp(-max(k, 11) * dt));
+      q.s += (s - q.s) * e;
+      q.jaw += (jaw - q.jaw) * ease(max(k, 11));
       const d = Math.exp(-7 * dt);
       q.jx *= d;
       q.jy *= d;
@@ -778,27 +964,43 @@ export function choirModel({ M, body, add, lit }) {
       const b = bones[FACE[i]],
         j = bones[JAW[i]],
         op = clamp(q.jaw + M.beat * 0.22, 0, 1.3),
-        s = (i ? 0.78 : 1) * (1 - M.gone[i]);
-      b.position.set(q.x + q.jx + sh * sin(t * 61 + i), max(0.5, q.y + q.jy + sh * sin(t * 53 + i * 2)), q.z + q.jz);
-      b.rotation.set(q.pitch - q.jy * 0.35, q.yaw + q.jx * 0.3, q.roll + sh * sin(t * 47), 'YXZ');
-      b.scale.setScalar(max(0.0001, s));
+        size = max(0.0001, q.s * (1 - M.gone[i]));
+      b.position.set(q.x + q.jx + shake * sin(t * 61 + i), max(0.5, q.y + q.jy + shake * sin(t * 53 + i * 2)), q.z + q.jz);
+      b.rotation.set(q.pitch - q.jy * 0.35, q.yaw + q.jx * 0.3, q.roll + shake * sin(t * 47), 'YXZ');
+      b.scale.setScalar(size);
       j.position.copy(j.userData.p);
-      j.position.y -= op * 0.06;
+      j.position.y -= op * 0.05;
       j.rotation.x = op * WIDE[i]; // hinged at the ears, as these masks are
-      fires[i].visible = s > 0.01;
+      const h = HALO[i];
+      crowns[i].rotation.set(h[3] + 0.04 * sin(t * 1.1 + i * 2), 0, h[4] + 0.04 * sin(t * 0.9 + i));
+      crowns[i].position.y = h[1] + 0.025 * sin(t * 1.7 + i);
+      // its neck comes out of her breast. When it has gone too far for that, only a stump goes with it
+      const f = bones[NECK[i]],
+        [fx, fy, fz] = FEET[i];
+      chest.localToWorld(V.set(fx, fy - 2.6, fz));
+      b.updateMatrixWorld(true);
+      b.localToWorld(U.set(0, -0.75, -0.12));
+      const tie = 1 - smooth((V.distanceTo(b.position) - 1.5 * q.s) / 0.8);
+      f.position.lerpVectors(U, V, tie);
+      f.rotation.set(0, lerp(q.yaw, M.yaw, tie), 0);
+      f.scale.setScalar(max(0.0001, lerp(0.3 * q.s, 1, tie) * (1 - M.gone[i])));
     }
-    // the shards of the middle face, light between them
-    for (let i = 3; i < 7; i++) {
+    bones[24].rotation.set(0.05 * sin(t * 1.2), 0, 0.05 * sin(t * 0.9 + 1));
+    // the shards of the calm face, light between them
+    for (let i = 16; i < 20; i++) {
       const b = bones[i],
         p = b.userData.p,
-        l = hypot(p.x, p.y),
+        l = hypot(p.x, p.y) || 1,
         w = crack * (1 + 0.12 * sin(t * 1.7 + i * 2));
-      b.position.set(p.x + (p.x / l) * w * 0.13, p.y + (p.y / l) * w * 0.13, p.z + w * (0.1 + 0.05 * (i % 2)));
-      b.rotation.set(-p.y * w * 0.1, p.x * w * 0.13, sin(i * 5) * w * 0.1);
+      b.position.set(p.x + (p.x / l) * w * 0.055, p.y + (p.y / l) * w * 0.055, p.z + w * (0.03 + 0.025 * (i % 2)));
+      b.rotation.set(-p.y * w * 0.16, p.x * w * 0.2, sin(i * 5) * w * 0.07);
     }
-    bones[7].scale.setScalar(M.open ? 0.0001 : 1);
-    eyes.visible = !!M.open && !M.gone[0];
-    if (M.open) eyes.scale.y = sin(t * 0.8) > 0.985 ? 0.1 : 1;
+    ember.visible = crack > 0.15 && !M.gone[0];
+    ember.scale.setScalar(clamp(crack * 1.6, 0.01, 1));
+    for (const [i, m] of lights.entries()) {
+      m.visible = !!M.open && !M.gone[i >> 1];
+      m.scale.y = sin(t * 0.8 + (i >> 1)) > 0.985 ? 0.1 : 1;
+    }
     if (M.kid) {
       const h = 1.12 + 0.02 * sin(t * 3);
       kid.position.set(M.at.x, M.kid.y || 0, M.at.z);
@@ -810,7 +1012,7 @@ export function choirModel({ M, body, add, lit }) {
     }
     flock.update(t, dt);
   };
-  M.hideMasks = () => (skin.visible = trim.visible = eyes.visible = false);
+  M.hideMasks = () => (faces.visible = figure.visible = halos.visible = ember.visible = eyes.visible = false);
   M.showKid = () => {
     M.kid = { yaw: 0, bow: 0 };
     showKid(true);
@@ -824,14 +1026,14 @@ export function choirModel({ M, body, add, lit }) {
     M.gone = [0, 1, 1];
     M.crack = M.open = 1;
     M.name = 'last';
-    M.station = [{ x: 0, y: 2.1, z: 0, pitch: -0.25, jaw: 1 }, { x: 0, y: 2.1, z: 0 }, { x: 0, y: 2.1, z: 0 }]; // prettier-ignore
+    M.station = [{ x: 0, y: 2.1, z: 0, pitch: -0.25, jaw: 1, s: BIG }, { x: 0, y: 2.1, z: 0 }, { x: 0, y: 2.1, z: 0 }]; // prettier-ignore
     M.settle();
-    flock.mesh.visible = false;
+    flock.mesh.visible = figure.visible = halos.visible = ember.visible = eyes.visible = false;
     showKid(false);
     M.root.updateMatrixWorld(true);
     skel.update();
     return new Map(
-      [skin, trim].map((m) => {
+      [faces].map((m) => {
         const g = m.geometry.clone(),
           P = g.attributes.position;
         for (let i = 0; i < P.count; i++) {
@@ -895,6 +1097,7 @@ function hush(g, e) {
   g.bossDrop(e);
   dropLimbs(g, e);
   e.m.station.fill(null);
+  e.m.dive = null;
 }
 
 function start(g, B) {
@@ -907,6 +1110,7 @@ function start(g, B) {
   M.name = 'sing';
   M.root.position.set(e.x, 0, e.z);
   M.gone = [1, 1, 1];
+  M.away = 16; // out of sight, for now
   M.settle();
   // starlings over an empty floor; then a crown; then faces, one voice at a time
   const cloud = { form: 'cloud', x: B.x + 7, y: 9, z: B.z - 13, s: 4.2 };
@@ -923,10 +1127,10 @@ function start(g, B) {
       const u = smooth(k / 0.85);
       return [
         e.x + lerp(-3.6, 1.4, u) * q,
-        lerp(0.9, 3.6, u),
-        e.z + lerp(8.6, 9.6, u) * q,
+        lerp(0.9, 3.4, u),
+        e.z + lerp(9.5, 13, u) * q,
         e.x + lerp(1.2, 0, u),
-        lerp(6.4, 3.7, smooth(k / 0.55)),
+        lerp(6.8, 3.5, smooth(k / 0.7)),
         e.z,
       ];
     },
@@ -934,22 +1138,33 @@ function start(g, B) {
     0.8,
   );
   g.cine.lock = true;
-  at(1.35, () => F.form([{ form: 'crown', x: e.x, y: 4.6, z: e.z, s: 2.6, to: { y: 5.4 }, rate: 2 }], { k: 40, spread: 0.7 }));
+  at(1.35, () => F.form([{ form: 'crown', x: e.x, y: 5.4, z: e.z, s: 2.6, to: { y: 6.6 }, rate: 2 }], { k: 40, spread: 0.7 }));
   [0, 1, 2].forEach((i) =>
     at(2.0 + i * BEAT[0] * 0.8, () => {
       const Q = M.face[i];
-      Q.y = 6.2;
+      Q.y = 8;
       M.gone[i] = 0;
       Q.jaw = 1.3;
       F.pulse = 1;
-      g.fx.burst(Q.x, 4.2, Q.z + 1, 10, [VOICES[i], 0xffffff], 5);
+      g.fx.burst(Q.x, 5.6, Q.z + 1, 10, [VOICES[i], 0xffffff], 5);
       g.fx.ring(e.x, e.z, 4 + i * 2.6, VOICES[i], 0.7);
       g.shake(0.25 + i * 0.12);
       sfx('chorus_hit', 0.5 + i * 0.2);
     }),
   );
+  at(2.75, () => F.form([{ form: 'gown' }], { ...GOWN, k: 60, spread: 0.3 }));
+  // and all this time the rest of her has been on its way down
+  at(1.9, () => {
+    let t = 0;
+    g.tasks.push((dt) => {
+      t += dt;
+      M.away = 16 * (1 - smooth(t / 1.55)) ** 1.5;
+      return t < 1.55;
+    });
+  });
   at(2.35, () => g.ui.say('Come in, come in. There is always room for one more voice.'));
   at(3.45, () => {
+    M.away = 0;
     M.pose('rest');
     g.fx.dust(e.x, e.z, 18, 4, 0xfff0e8);
     g.post.wave(e.x, 1, e.z, 1.4, g.cam);
@@ -1436,11 +1651,11 @@ const MOVES = {
             hx = e.x = nx;
             hz = e.z = nz;
             lay(nx, y, nz);
-            const o = max(0, F.n - 8) * 3,
-              q = max(0, F.n - 14) * 3;
-            M.station[0] = { x: nx + sin(a) * 0.6, y: y + 0.45, z: nz + cos(a) * 0.6, pitch: -0.35, yaw: a, roll: 0.25 * sin(u * 6), jaw: 1, k: 30 };
-            M.station[1] = { x: path[o] + 1.2, y: path[o + 1] + 1.2, z: path[o + 2], pitch: -0.4, yaw: a * 0.6, roll: -0.3, jaw: 0.6, k: 14 };
-            M.station[2] = { x: path[q] - 1.2, y: path[q + 1] + 1, z: path[q + 2], pitch: -0.4, yaw: a * 0.6, roll: 0.3, jaw: 0.6, k: 14 };
+            // she comes behind her faces, laid flat, and drags the rest of them after her
+            const sn = sin(a),
+              cs = cos(a);
+            M.dive = { yaw: a };
+            [[0, 0.6, 0.45], [-1.25, -0.35, 0.15], [1.25, -0.35, 0.15]].forEach(([side, on, up], i) => (M.station[i] = { x: nx + side * cs + on * sn, y: y + up, z: nz - side * sn + on * cs, pitch: -0.35, yaw: a, roll: side * -0.2 + 0.2 * sin(u * 6 + i), jaw: i ? 0.7 : 1, k: 30, s: 1.15 })); // prettier-ignore
           });
         });
       });
@@ -1591,7 +1806,7 @@ const MOVES = {
       w = 2.5,
       n = 9,
       T0 = 2 * b,
-      S = [[0, -8.6], [5.6, -6.6], [-5.6, -6.6]]; // prettier-ignore
+      S = [[0, -8.6], [-5.6, -6.6], [5.6, -6.6]]; // prettier-ignore
     e.fix = true;
     e.face = 0;
     pose('hush');
@@ -1600,14 +1815,14 @@ const MOVES = {
     e.canon = 1;
     glide(g, e, c, B.x, B.z - 8.6, 1.1);
     const F = S.map(([x, z], i) => ({ form: 'voice', i, x: B.x + x, y: 0, z: B.z + z, yaw: 0, fire: 0, len: 20 })),
-      stand = (i, o) => (M.station[i] = { x: B.x + S[i][0], y: 3 + (i ? 0 : 0.5), z: B.z + S[i][1], pitch: -0.4, yaw: F[i].yaw, jaw: 0, k: 6, ...o });
+      stand = (i, o) => (M.station[i] = { x: B.x + S[i][0], y: i ? 3 : 5.1, z: B.z + S[i][1], pitch: -0.4, yaw: F[i].yaw, jaw: 0, k: 6, s: i ? BIG : 1, ...o });
     M.flock.form(F, { k: 70, wob: 0.6, spread: 0.6 });
     S.forEach((_, i) => stand(i));
     for (let k = 0; k < n; k++) {
       const i = k % 3,
         f = F[i];
       at(T0 + k * b, () => {
-        const turn = [0, 0.2, -0.2][(k / 3) | 0] * (i === 2 ? -1 : 1),
+        const turn = [0, 0.2, -0.2][(k / 3) | 0] * (i === 1 ? -1 : 1),
           x = p.x + g.in.mx * 1.2,
           z = p.z + g.in.my * 1.2,
           a = atan2(x - f.x, z - f.z) + turn,
@@ -1728,7 +1943,7 @@ function divide(g, e) {
     4.3,
     (k) => {
       const u = smooth((k - 0.34) / 0.5);
-      return [e.x + lerp(1.5, -1.2, k) * q, lerp(3.6, 3, u), e.z + lerp(6, 11.5, u) * q, e.x, lerp(3.5, 3.9, u), e.z];
+      return [e.x + lerp(1.5, -1.2, k) * q, lerp(4.8, 3.2, u), e.z + lerp(7.5, 14.5, u) * q, e.x, lerp(4.7, 3.9, u), e.z];
     },
     0.3,
     0.7,
@@ -1744,7 +1959,7 @@ function divide(g, e) {
     at(0.35 + k * 0.26, () => {
       M.crack = 0.2 + k * 0.1;
       M.face[k % 3].jx += k % 2 ? 0.3 : -0.3;
-      g.fx.shards(e.x, 3.8, e.z + 1, 5, [0xffffff, 0xffe9e0], 3);
+      g.fx.shards(e.x, 4.9, e.z + 1, 5, [0xffffff, 0xffe9e0], 3);
       g.shake(0.25);
       sfx('hit', 0.6);
     });
@@ -1766,7 +1981,7 @@ function divide(g, e) {
     g.post.kick = 1;
     g.post.wash = 0.35;
     g.post.wave(e.x, 3, e.z, 2.4, g.cam);
-    g.fx.shards(e.x, 3.8, e.z, 40, [0xffffff, 0xffd98a, 0xffe9e0], 9);
+    g.fx.shards(e.x, 4.9, e.z, 40, [0xffffff, 0xffd98a, 0xffe9e0], 9);
     [0, 1, 2].forEach((i) => at(i * 0.22, () => {
       g.fx.ring(e.x, e.z, 7 + i * 3, VOICES[i], 0.8);
       M.face[i].jaw = 1.3;
@@ -1807,10 +2022,10 @@ function die(g, e) {
     (k) => {
       // from all of her, down to all that is left
       const u = smooth((k - 0.3) / 0.32),
-        r = lerp(9, 3.4, u) * q,
+        r = lerp(12, 3.4, u) * q,
         a = s - k * 0.5,
         out = smooth((k - 0.88) / 0.12) * 4;
-      return [e.x + sin(a) * (r + out), lerp(4.4, 2.3, u) + out * 0.7, e.z + cos(a) * (r + out), e.x, lerp(3, 0.9, u), e.z];
+      return [e.x + sin(a) * (r + out), lerp(4.4, 2.3, u) + out * 0.7, e.z + cos(a) * (r + out), e.x, lerp(3.7, 0.9, u), e.z];
     },
     0.3,
     0.9,
@@ -1862,6 +2077,8 @@ function die(g, e) {
     });
     g.after(k + 0.3, () => crash(i));
   }
+  // her body goes down under the last of them
+  g.after(1.0, () => (M.name = 'spent'));
   g.after(1.25, () => {
     const Q = M.face[0];
     M.station[0] = { x: e.x, y: 2.1, z: e.z, pitch: -0.25, yaw: 0, roll: 0, jaw: 1.2, k: 9 };
