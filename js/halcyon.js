@@ -1,5 +1,6 @@
 // The Halcyon Terraces: ivory marble mended with gold, balustrades, sunken gardens, iron and fire over a storm.
 // Worlds whose palette carries a style are raised by this builder; where feet may go is the same as anywhere else.
+import { flight } from './lift.js';
 import { T, pbr, relief, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
 import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, statue, elder, shrub, canopy, candles, fallen } from './props.js';
 import { cherryTree, elderBloom, bloomMat, hedgeLeaves, cypressLeaves, bedLeaves } from './cherry.js';
@@ -1034,6 +1035,73 @@ function outline(R0, ways) {
   };
   return { V, E, rad, Rc };
 }
+// The same for the ruined zones, as a broad eight-sided court: long straight walls that touch the circle people walk in, one
+// square to every way out, and corners beyond it. Long walls are cut into bays. e.n: which way its wall faces
+function court(R0, ways) {
+  const W = ways.map((w) => ({ ...w, a: turnTo(w.a) })).sort((a, b) => a.a - b.a),
+    on = (n, t) => ({ a: n, x: Math.sin(n) * R0 + Math.cos(n) * t, z: Math.cos(n) * R0 - Math.sin(n) * t }),
+    V = [],
+    E = [],
+    // walls between two corners, or between a corner and an opening
+    run = (n, A, B) => {
+      const l = Math.hypot(B.x - A.x, B.z - A.z),
+        k = Math.max(1, Math.round(l / 3.3));
+      let u = A;
+      for (let i = 1; i <= k; i++) {
+        const v = i === k ? B : { a: n, x: lerp(A.x, B.x, i / k), z: lerp(A.z, B.z, i / k) };
+        E.push({ n, A: u, B: v });
+        u = v;
+      }
+    };
+  const legs = W.map((w, i) => {
+    const o = W[(i + 1) % W.length],
+      gap = o.a - w.a + (i === W.length - 1 ? TAU : 0),
+      need = Math.max(w.h, o.h) + 0.45;
+    let m = Math.max(1, Math.round(gap / (TAU / 8)));
+    while (m > 1 && R0 * Math.tan(gap / m / 2) < need) m--;
+    return { m, d: gap / m, cut: R0 * Math.tan(Math.min(1.2, gap / m / 2)) < need, gap };
+  });
+  const corner = (n, d) => ({ ...on(n, R0 * Math.tan(d / 2)), a: n + d / 2 });
+  W.forEach((w, i) => {
+    const b = legs[i],
+      z = legs[(i + W.length - 1) % W.length],
+      A = on(w.a, -w.h),
+      B = on(w.a, w.h);
+    if (!z.cut) run(w.a, corner(w.a - z.d, z.d), A);
+    E.push({ n: w.a, way: w, A, B });
+    if (b.cut) {
+      const o = W[(i + 1) % W.length];
+      run(w.a + b.gap / 2, B, on(w.a + b.gap, -o.h));
+      return;
+    }
+    run(w.a, B, corner(w.a, b.d));
+    for (let k = 1; k < b.m; k++) run(w.a + k * b.d, corner(w.a + (k - 1) * b.d, b.d), corner(w.a + k * b.d, b.d));
+  });
+  // one object for every corner, whichever wall it was reached by
+  E.forEach((e, i) => (e.B = E[(i + 1) % E.length].A));
+  E.forEach((e, i) => {
+    e.i = V.push(e.A) - 1;
+    e.mid = Math.atan2(e.A.x + e.B.x, e.A.z + e.B.z);
+    e.a0 = Math.atan2(e.A.x, e.A.z);
+    e.a1 = Math.atan2(e.B.x, e.B.z);
+    e.turns = E[(i + E.length - 1) % E.length].n !== e.n; // a corner of the court, not a joint in a wall
+  });
+  const rad = (a) => {
+    const x = Math.sin(a),
+      z = Math.cos(a);
+    for (const { A, B } of E) {
+      const p = x * A.z - z * A.x,
+        q = x * B.z - z * B.x;
+      if (p >= -1e-6 !== q >= -1e-6 || Math.abs(q) < 1e-6) {
+        const t = p / (p - q || 1),
+          r = x * lerp(A.x, B.x, t) + z * lerp(A.z, B.z, t);
+        if (r > 0) return r;
+      }
+    }
+    return R0;
+  };
+  return { V, E, rad };
+}
 const LOW = -1.25, // how far the side gardens lie below the terrace
   FOOT = -2.75, // where the masonry gives way to rock
   DEEP = 2.9; // how far a side garden reaches out
@@ -1100,7 +1168,7 @@ export const Halcyon = (Base) =>
           p.bast.push(a);
           break;
         }
-      const out = (p.out = outline(R0, ways)),
+      const out = (p.out = (zone ? court : outline)(R0, ways)),
         { E, rad } = out,
         N = E.length;
       // side gardens hang on runs of two or three edges
@@ -1238,7 +1306,7 @@ export const Halcyon = (Base) =>
         zone = p.boss ? null : this.zone,
         tops = zone?.tops || ['ball', 'urn'],
         inBay = (e) => p.bays.some((b) => b.run.includes(e)),
-        north = (e) => Math.cos(e.mid) < -0.5;
+        north = (e) => Math.cos(e.n ?? e.mid) < -0.5;
       // dirt gathers and light fails at the foot of the rail
       const S0 = this.pal.shade || [0.1, 0.09, 0.13],
         foot = 1.7 / Math.hypot(V[0].x, V[0].z);
@@ -1835,6 +1903,12 @@ export const Halcyon = (Base) =>
         G = new Kit(),
         F = new Floor(0, b.b * 0.21),
         zone = this.zone;
+      const up = zone && flight(this.lay, b);
+      if (up) {
+        dressed(zone, () => this.stairs({ S, G, F, w, s0, s1, L, up, boss: B.boss, zone }));
+        const at = (X, Z) => [A.x + X * Math.cos(a) + Z * Math.sin(a), A.z - X * Math.sin(a) + Z * Math.cos(a)];
+        dressed(zone, () => zone.span?.(this, { S, G, R: this.R, w, s0, s1, at, up }));
+      } else
       dressed(zone, () => {
         F.fan([[-w, s0 - 0.1], [w, s0 - 0.1], [w, s1 + 0.1], [-w, s1 + 0.1]], 0.015, 0.99);
         for (const s of [-1, 1]) {
@@ -1890,6 +1964,63 @@ export const Halcyon = (Base) =>
         this.g.add(q);
       }
       m.receiveShadow = m.castShadow = true;
+    }
+
+    // a broad flight between two islands. lift.js slopes whatever stands here; so every tread is built leaning the other way, by as much
+    stairs({ S, F, w, s0, s1, L, up, boss, zone }) {
+      const { s0: u0, s1: u1, rise } = up,
+        n = Math.round(rise / 0.17),
+        dy = rise / n,
+        ds = (u1 - u0) / n,
+        cuts = [s0, u0, u1, s1];
+      F.fan([[-w, s0 - 0.1], [w, s0 - 0.1], [w, u0], [-w, u0]], 0.015, 0.99);
+      F.fan([[-w, u1], [w, u1], [w, s1 + 0.1], [-w, s1 + 0.1]], 0.015, 0.99);
+      for (let i = 0; i < n; i++) {
+        const z = u0 + i * ds,
+          // up to the edge of the next step, which is drawn level with the end of this one
+          q = [[-w, z, dy], [w, z, dy], [w, z + ds, 0], [-w, z + ds, 0]].map(([x, z1, y]) => F.point(x, y + 0.012, z1, 0.97));
+        F.i.push(q[0], q[2], q[1], q[0], q[3], q[2]);
+        S.add(new T.PlaneGeometry(2 * w, dy).rotateY(Math.PI), H.marble, { p: [0, dy / 2 + 0.01, z], tex: ['vein', 0.6] }).add(box(2 * w, 0.045, 0.06), H.pale, { p: [0, dy - 0.01, z - 0.01] });
+      }
+      for (const s of [-1, 1]) {
+        // rail and kerb, broken where the slope begins and ends
+        for (let i = 0; i < 3; i++) {
+          const [z0, z1] = [cuts[i], cuts[i + 1]],
+            k = Math.max(1, Math.round((z1 - z0) / 2.9));
+          for (let j = 0; j < k; j++) {
+            const e0 = lerp(z0, z1, j / k),
+              e1 = lerp(z0, z1, (j + 1) / k);
+            if (i || !boss) balustrade(S, s * w, e0, s * w, e1);
+          }
+          S.add(box(0.26, 0.2, z1 - z0), H.pale, { p: [s * (w + 0.24), -0.08, (z0 + z1) / 2] }).add(box(0.2, 0.12, z1 - z0), H.gold, { p: [s * (w + 0.22), -0.42, (z0 + z1) / 2] });
+        }
+        for (const z of [u0, u1]) pier(S, s * w, z, 0, 0, boss ? 'flame' : zone.tops[0]);
+        // the wall under it, open in one tall arch
+        const sh = new T.Shape(),
+          f = -3.6;
+        sh.moveTo(s0 - 0.4, 0.02);
+        sh.lineTo(s0 - 0.4, f);
+        sh.lineTo(u0 - 0.1, f);
+        const c = (u0 + u1) / 2,
+          h = (u1 - u0) / 2 + 0.1;
+        for (let i = 0; i <= 14; i++) {
+          const t = i / 14 * 2 - 1;
+          sh.lineTo(c + t * h, f + (3.6 - 0.75) * Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 2.4)));
+        }
+        sh.lineTo(s1 + 0.4, f);
+        sh.lineTo(s1 + 0.4, 0.02);
+        sh.lineTo(u1, 0.02);
+        sh.lineTo(u0, 0.02);
+        const g = new T.ShapeGeometry(sh, 1),
+          P = g.attributes.position,
+          U = g.attributes.uv;
+        for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / 7, (P.getY(i) - f) / 3.7);
+        S.add(g, H.wall, { p: [s * (w + 0.2), 0, 0], r: [0, -Math.PI / 2, 0], tex: ['ashlar', 1], two: true });
+      }
+      S.add(sheet(1, 12, (u, v) => {
+        const t = v * 2 - 1;
+        return [(0.5 - u) * 2 * w, -0.6 - 2.9 * (1 - Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 2.4))), (s0 + s1) / 2 + (t * L) / 2];
+      }), [0x3d3a38, 0x7a756e], { two: true });
     }
 
     // the glow round candles, and what rises from censers

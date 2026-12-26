@@ -387,7 +387,7 @@ export const reliquary = {
     breaks: [7, 14, 0.8],
     slab,
   },
-  foot: -4.8,
+  foot: -6.6,
   tops: ['bare', 'bowl', 'ball'],
   chapel: { dock: 2.9, meadow: 3.8, grove: 3.5, ruins: 4.7 },
   rim(w, p, e, i, { S, G, R, north, first, top }) {

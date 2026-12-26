@@ -137,7 +137,7 @@ export const cloister = {
     breaks: [3, 12, 0.5],
     slab,
   },
-  foot: -4.6,
+  foot: -6.4,
   tops: ['ball', 'urn', 'ball'],
   chapel: { meadow: 3.7, grove: 3.7 },
   rim(w, p, e, i, { S, G, R, north, first, top }) {
@@ -146,8 +146,8 @@ export const cloister = {
     if (p.kind === 'ruins' && north) {
       const E = p.out.E,
         far = (q) => Math.abs(Math.atan2(Math.sin(q.mid - Math.PI), Math.cos(q.mid - Math.PI))),
-        mine = E.filter((q) => !q.way && Math.cos(q.mid) < -0.5),
-        there = (q) => q && !q.way && Math.cos(q.mid) < -0.5;
+        mine = E.filter((q) => !q.way && Math.cos(q.n) < -0.5),
+        there = (q) => q && !q.way && Math.cos(q.n) < -0.5;
       bay(w, p, kit, e, mine.every((q) => far(q) >= far(e) - 1e-6), [!there(E[(i + 1) % E.length]), !there(E[(i + E.length - 1) % E.length])]);
       return;
     }

@@ -1,4 +1,5 @@
 // Everything that is not ground: the painted sky, the sun or moon, the sea of cloud, and heaps of cumulus.
+import { NOLIFT } from './lift.js';
 import { T, TAU, rng } from './gfx.js';
 import { unpack } from './mesh.js';
 import cloudMesh from './mesh/cloud.js';
@@ -84,7 +85,7 @@ export function skyDome(pal, time) {
         size: { value: o.size },
       },
       defines: o.moon ? { MOON: 1 } : pal.stars ? { STARS: 1 } : {},
-      vertexShader: 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
+      vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
       fragmentShader: `varying vec3 v; uniform sampler2D n; uniform float t,size; uniform vec3 zen,hor,mid,sun,lit,shade,dir;
       void main(){
         vec3 d=normalize(v); float h=d.y; vec3 c=mix(hor,mid,smoothstep(.02,.3,h)); c=mix(c,zen,smoothstep(.2,.8,h));
@@ -148,7 +149,7 @@ export function cloudSea(pal, time, isles) {
         I: { value: I },
         L: { value: L },
       },
-      vertexShader: `varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
+      vertexShader: `${NOLIFT}varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
       void main(){ w=(modelMatrix*vec4(position,1.)).xyz; w.xz+=cameraPosition.xz; dk=1.; vec2 s=w.xz+L.xz/L.y*24.; for(int i=0;i<${n};i++) dk*=1.-.62*smoothstep(I[i].z*1.35,I[i].z*.45,distance(s,I[i].xy)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
       fragmentShader: `varying vec3 w; varying float dk; uniform sampler2D n; uniform float t; uniform vec3 lit,shade,deep,hor,L;
       void main(){
