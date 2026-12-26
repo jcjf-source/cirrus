@@ -5,7 +5,8 @@ import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
 import { Mannequin, frame } from './portrait.js';
 import { expose, room } from './darkroom.js';
-import { swordGeo } from './sword.js';
+import { PAINTED, swordGeo } from './sword.js';
+import { fetchGear, gear } from './gear.js';
 import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
 import { fetchProps, propGeo, propHere } from './realmprops.js';
 import { foeModel, shatterGeo, propFragments } from './foes.js';
@@ -1307,9 +1308,15 @@ class Core {
     const look = D.swordLook(it),
       key = look + '_' + it.rarity,
       C = (this.thumbs ??= {});
-    return (C[key] ??= this.studio(128, 128, (S, cam) => {
+    if (C[key]) return C[key];
+    const painting = PAINTED[look], pending = painting && !gear(painting);
+    if (pending) fetchGear(painting).catch(console.warn);
+    const url = this.studio(128, 128, (S, cam) => {
       const g = swordGeo(look, it.rarity),
+        art = this.hero.bladeMat.userData.u.uArt,
+        held = art.value,
         o = new T.Group();
+      if (g.art) art.value = g.art;
       o.add(new T.Mesh(g.s, this.hero.bladeMat), new T.Mesh(g.g, glowMat(1.2)));
       o.rotation.set(0, 0.25, -0.78);
       // broader than life, and in a stronger light, or a slender blade is only a line at this size
@@ -1322,10 +1329,13 @@ class Core {
       cam.lookAt(0, 0, 0);
       return () => {
         o.removeFromParent();
+        art.value = held;
         S.children.forEach((l) => l.isLight && (l.intensity /= 3));
         S.environmentIntensity /= 2;
       };
-    }).toDataURL());
+    }).toDataURL();
+    // Never cache the plain fallback while the painted sword loads.
+    return pending ? url : (C[key] = url);
   }
   resize() {
     const w = innerWidth,

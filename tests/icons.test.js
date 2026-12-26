@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { ITEM_ART, PORTRAITS, TURNAROUNDS } from '../js/icon_index.js';
-import { bossArt, itemArt } from '../js/icons.js';
+import { ITEM_ART, PORTRAITS, STAGE_ART, TURNAROUNDS } from '../js/icon_index.js';
+import { bossArt, itemArt, isleArt } from '../js/icons.js';
 import { SETS } from '../js/items.js';
 
 test('each set painting overrides its own slot and leaves the base icon intact', () => {
@@ -15,9 +15,16 @@ test('each set painting overrides its own slot and leaves the base icon intact',
 
 test('the generated index includes the paintings on disk and no missing references', () => {
   const files = readdirSync(new URL('../art/ui/', import.meta.url));
-  for (const [prefix, keys] of [['boss-', PORTRAITS], ['item-', ITEM_ART]]) {
+  for (const [prefix, keys] of [['boss-', PORTRAITS], ['item-', ITEM_ART], ['stage-', STAGE_ART]]) {
     const found = files.filter((f) => f.startsWith(prefix) && f.endsWith('.webp') && f !== 'boss-other.webp');
     assert.deepEqual([...keys].map((id) => prefix + id + '.webp').sort(), found.sort(), 'Run node tools/preload.mjs');
+  }
+});
+
+test('stage paintings use the same destination ID on the map and in its details', () => {
+  for (const realm of ['shelf', 'orchards']) for (const key of ['arrival', 'west', 'watch', 'east', 'tide', 'gate', 'clue']) {
+    const node = realm + '.' + key;
+    for (const kind of [0, 20]) assert.ok(isleArt(null, kind, node).includes('stage-' + realm + '-' + key + '.webp'), node);
   }
 });
 

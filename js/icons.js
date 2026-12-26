@@ -1,6 +1,6 @@
 // The pictures of the menus. All are paintings, cut from concept-art/ by tools/uikit.py, but for the islands and the loudspeaker, which are drawn here as SVG.
 import { BASES } from './items.js';
-import { PORTRAITS, ITEM_ART } from './icon_index.js';
+import { PORTRAITS, ITEM_ART, STAGE_ART } from './icon_index.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
 export const skillArt = (id) => pic(id);
 export const glyph = (id) => pic('glyph-' + id);
@@ -33,8 +33,10 @@ const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`,
   o = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,
   g = (t, s) => `<g transform="${t}">${s}</g>`;
 
-// a floating island in the colours of its own sky
-export function isleArt(pal, kind) {
+// A floating island in the colours of its own sky fills in for an unpainted stage.
+export function isleArt(pal, kind, nodeId) {
+  const idArt = nodeId?.replace('.', '-');
+  if (STAGE_ART.has(idArt)) return pic('stage-' + idArt, 'emblem');
   const h = (n) => '#' + n.toString(16).padStart(6, '0'),
     id = 'i' + kind,
     tree = (x, y, s) =>

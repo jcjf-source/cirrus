@@ -234,7 +234,7 @@ export class UI {
       b.innerHTML = `<span class="art">${skillArt(id)}</span><i></i><b></b>${id === 'attack' ? '' : `<em class="${id === 'flask' ? 'n' : 'key'}">${k?.key || KEYS[id]}</em>`}`;
       if (id === 'attack')
         b.innerHTML +=
-          '<svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4H96V96H4V4Z"/><path class="v" d="M50 4H96V96H4V4Z" pathLength="100"/></svg>';
+          '<svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="v" cx="50" cy="50" r="46" pathLength="100" transform="rotate(-90 50 50)"/></svg>';
       const [x, y, s] = TOUCH[id];
       b.style.cssText = `--x:${x};--y:${y};--s:${s}`;
       box.append(b);
@@ -243,6 +243,7 @@ export class UI {
     }
     // the painted frames of the menus, fetched before the first menu is opened
     for (const k of ['panel', 'btn-main', 'btn-iron', 'btn-quiet', 'divider-sun', 'divider-fleur', 'banner', 'close', 'tab', 'wax']) new Image().src = `art/ui/${k}.webp`;
+    if (input.touch) for (const k of ['touch-attack', 'touch-quatrefoil', 'touch-arch', 'touch-arch-ult', 'touch-flask', 'touch-stick']) new Image().src = `art/ui/${k}.webp`;
     $('#close').onclick = () => this.close();
     $('#ptabs').innerHTML = Object.entries(TABS)
       .map(([k, n]) => `<button data-t="${k}">${glyph(k)}<span>${n}</span></button>`)
@@ -1443,12 +1444,14 @@ export class UI {
       can = (k) => this.g.canChart(k);
     if (!T0[this.star]) this.star = Object.keys(T0).find(can) || 'root';
     const t = T0[this.star],
-      arm = D.ARMS[{ h: 'c', p: 't' }[this.star[0]] || this.star[0]],
+      armKey = this.star === 'root' ? 'root' : { h: 'c', p: 't' }[this.star[0]] || this.star[0],
+      arm = D.ARMS[armKey],
+      crest = t.key ? `art/ui/star-key-${this.star}.webp` : `art/ui/star-arm-${armKey}.webp`,
       kind = (this.star !== 'root' && arm ? arm + ' · ' : '') + (t.key ? 'Keystone' : t.big ? 'Bright star' : 'Star'),
       why = s.talents[this.star] ? 'Charted' : can(this.star) ? '' : s.pts < 1 ? 'No stars left to spend' : 'Chart a star next to it first';
     $('#pbody').innerHTML =
       `<div class="sky"><svg id="chart" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Star chart"></svg><button id="fit" aria-label="Show the whole chart" hidden>Whole sky</button></div>` +
-      `<aside class="card star ${t.key ? 'key' : ''}"><div class="sub">${kind}${why ? ' · ' + why : ''}</div><h3>${t.name}</h3><p>${t.text}</p><div class="acts"><button id="tk" class="main" ${can(this.star) ? '' : 'disabled'}>Chart this star</button><button id="rs" ${Object.keys(s.talents).length > 1 ? '' : 'disabled'}>Reset all</button></div></aside>`;
+      `<aside class="card star ${t.key ? 'key' : ''} ${s.talents[this.star] ? 'on' : can(this.star) ? 'ok' : ''}"><div class="crest"><img src="${crest}" alt="" draggable="false" /></div><div class="sub">${kind}${why ? ' · ' + why : ''}</div><h3>${t.name}</h3><p>${t.text}</p><div class="acts"><button id="tk" class="main" ${can(this.star) ? '' : 'disabled'}>Chart this star</button><button id="rs" ${Object.keys(s.talents).length > 1 ? '' : 'disabled'}>Reset all</button></div></aside>`;
     this.chart(can);
     $('#tk').onclick = () => {
       if (!can(this.star)) return;
@@ -1525,15 +1528,6 @@ export class UI {
         path = back ? `M${f(bx)} ${f(by)}L${f(ax)} ${f(ay)}` : `M${f(ax)} ${f(ay)}L${f(bx)} ${f(by)}`;
       lines += both ? `<path class="l on" d="${path}"/><path class="l run" d="${path}"/>` : `<path class="l ${open ? 'open' : ''}" d="${path}"/>`;
     }
-    const star = (x, y, r, w, n = 4) => {
-      let d = '';
-      for (let i = 0; i < n * 2; i++) {
-        const a = (i * Math.PI) / n,
-          q = i % 2 ? r * w : r;
-        d += (i ? 'L' : 'M') + f(x + Math.sin(a) * q) + ' ' + f(y - Math.cos(a) * q);
-      }
-      return d + 'Z';
-    };
     // names go under their star, or over it, or wait until you zoom in
     const tags = {},
       taken = Object.values(T0).map((n) => [n.x - 2, n.y - 2, n.x + 2, n.y + 2]);
@@ -1551,17 +1545,14 @@ export class UI {
     for (const [k, n] of Object.entries(T0)) {
       const on = s.talents[k],
         ok = can(k),
-        big = n.key ? 4.1 : n.big || k === 'root' ? 3.4 : 2.5;
+        big = n.key ? 4.1 : n.big || k === 'root' ? 3.4 : 2.5,
+        sprite = k === 'root' ? 'star-root' : n.key ? 'star-keystone' : n.big ? 'star-bright' : 'star-node',
+        sz = k === 'root' ? 8.8 : n.key ? 11.2 : n.big ? 8.2 : 5.8;
       nodes +=
         `<g data-k="${k}" role="button" tabindex="0" aria-label="${n.name}. ${n.text}" class="${on ? 'on' : ok ? 'ok' : ''} ${k === this.lit ? 'lit' : ''} ${k === this.star ? 'sel' : ''}"><circle cx="${n.x}" cy="${n.y}" r="5.200" fill="transparent"/>` +
         (on || ok ? `<circle class="halo" cx="${n.x}" cy="${n.y}" r="${big * 2.1}" fill="url(#${on ? 'gOn' : 'gOk'})"/>` : '') +
-        (n.key
-          ? `<circle class="o" cx="${n.x}" cy="${n.y}" r="4.700"/><path class="o" d="${star(n.x, n.y, 6, 0.82, 8)}"/>`
-          : n.big || k === 'root'
-            ? `<circle class="o" cx="${n.x}" cy="${n.y}" r="3.700"/>`
-            : '') +
-        `<path class="s" d="${star(n.x, n.y, big, 0.34)}"/><path class="s in" d="${star(n.x, n.y, big * 0.55, 0.4, 4)}" transform="rotate(45 ${n.x} ${n.y})"/>` +
-        (k === this.star ? `<circle class="pick" cx="${n.x}" cy="${n.y}" r="${n.key ? 7 : 5.2}"/>` : '') +
+        `<image class="s" href="art/ui/${sprite}.webp" x="${f(n.x - sz / 2)}" y="${f(n.y - sz / 2)}" width="${f(sz)}" height="${f(sz)}"/>` +
+        (k === this.star ? `<circle class="pick" cx="${n.x}" cy="${n.y}" r="${n.key ? 6.6 : 4.8}"/>` : '') +
         (tags[k] || '') +
         `</g>`;
     }

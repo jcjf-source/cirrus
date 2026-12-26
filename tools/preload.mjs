@@ -21,7 +21,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'),
 const art = fs.readdirSync(path.join(root, 'art/ui')).sort();
 const keys = (prefix) => art.filter((f) => f.startsWith(prefix) && /^[a-z0-9-]+\.webp$/.test(f) && f !== 'boss-other.webp')
   .map((f) => f.slice(prefix.length, -5));
-const portraits = keys('boss-'), items = keys('item-');
+const portraits = keys('boss-'), items = keys('item-'), stages = keys('stage-');
 // Reference sheets open on demand from Practice. No full-sized JPEG is
 // fetched during normal play or when just selecting a sample outfit.
 const sheets = {};
@@ -35,11 +35,12 @@ for (const [dir, type] of [['hero', 'set'], ['items', 'sword']]) {
 }
 const index = `// Generated from art/ui/ and concept-art/ by node tools/preload.mjs.
 export const PORTRAITS = new Set(${JSON.stringify(portraits)});
+export const STAGE_ART = new Set(${JSON.stringify(stages)});
 export const ITEM_ART = new Set(${JSON.stringify(items, null, 2)});
 export const TURNAROUNDS = ${JSON.stringify(sheets, null, 2)};
 `;
 fs.writeFileSync(path.join(root, 'js/icon_index.js'), index);
-console.log(portraits.length, 'portraits,', items.length, 'equipment icons and', Object.keys(sheets).length, 'turnarounds');
+console.log(portraits.length, 'portraits,', stages.length, 'stages,', items.length, 'equipment icons and', Object.keys(sheets).length, 'turnarounds');
 // The title reports progress while the static game graph downloads.
 walk('js/loading.js');
 walk('js/main.js');
