@@ -2,6 +2,26 @@
 
 The campaign covers the Halcyon Shelf and the Painted Orchards. [Practice](README.md#practice-and-artwork) opens all 12 routes and [66 prototype encounters](BOSSES.md).
 
+## Firmament stage icons
+
+The seven non-boss stages in each realm currently use [floating islands](js/icons.js). All ten boss portraits are in place. These 14 optional paintings would give the stages their own landmarks on the chart and in the destination panel.
+
+Export **194 × 194 transparent WebP** to `art/ui/`, matching the size of [Pascal’s portrait](art/ui/boss-pascal.webp). Aim for one recognisable silhouette at 48 px, even in greyscale. Leave the lower right clear for the status marker. The game draws names, locks and completion marks. No lettering or border needed.
+
+Start with **Halcyon Steps**, **Still Water**, **First Harvest** and **A Place for Three** to test the two palettes and shapes on the chart. The motifs are suggestions.
+
+| Halcyon Shelf | Filename | Painted Orchards | Filename |
+|---|---|---|---|
+| Halcyon Steps · blue urn on a step | `stage-shelf-arrival.webp` | First Harvest · pear on a cut bough | `stage-orchards-arrival.webp` |
+| Fountain Court · twin jets in a basin | `stage-shelf-west.webp` | The Trellis · thorned lattice | `stage-orchards-west.webp` |
+| The Last Fountain · altar under a single jet | `stage-shelf-watch.webp` | The Grafting Stone · sprout breaking through stone | `stage-orchards-watch.webp` |
+| Honour Guard · winged crown | `stage-shelf-east.webp` | Ripe Avenue · laden harvest cart | `stage-orchards-east.webp` |
+| The Spillway · water pouring over a lip | `stage-shelf-tide.webp` | Windfall · falling pear and leaves | `stage-orchards-tide.webp` |
+| The Stair of Guests · ascending white stairs | `stage-shelf-gate.webp` | The Long Table · antlered banquet table | `stage-orchards-gate.webp` |
+| Still Water · a blade and its reflection | `stage-shelf-clue.webp` | A Place for Three · three offering plates | `stage-orchards-clue.webp` |
+
+The current islands remain available until the paintings are integrated in [the Firmament](js/firmament.js).
+
 ## Art agent checklist for Vigil and the Butcher
 
 All nine exports are in the game. The [source paintings](concept-art/items/icons/) and in-game items use matching names. In [Practice](http://localhost:8000/?dev=pascal), open **Gear → Inspect**, select the outfit and use **Outfit turnaround** to open its sheet.
