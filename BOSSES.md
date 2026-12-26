@@ -1,8 +1,8 @@
 # Cirrus · Boss concepts
 
-**66 encounters are available in [practice](README.md#practice-and-artwork).** Ten have bespoke models and fights. The other 56 use borrowed rigs and simplified [attack patterns](js/court_patterns.js). The tables below describe the intended designs. Bespoke arenas, finished art and some mechanics remain open. A pair or flock fought together counts once. Rematches, extra phases and difficulty variants add no entries.
+**66 encounters are available in [practice](README.md#practice-and-artwork).** Twelve have bespoke models and fights. The other 54 use borrowed rigs and simplified [attack patterns](js/court_patterns.js). The tables below describe the intended designs. Bespoke arenas, finished art and some mechanics remain open. A pair or flock fought together counts once. Rematches, extra phases and difficulty variants add no entries.
 
-For an immediate preview, start the game with `?dev=pascal`, `?dev=doves`, `?dev=parasol`, `?dev=guest` or `?dev=aurelienne`. Click **Practice**. The [roster](js/roster.js) lists every encounter ID in branch A, branch B, hunt, secret and ruler order.
+For an immediate preview, start the game with `?dev=pascal`, `?dev=doves`, `?dev=parasol`, `?dev=guest`, `?dev=aurelienne`, `?dev=widow` or `?dev=pippin`. Click **Practice**. The [roster](js/roster.js) lists every encounter ID in branch A, branch B, hunt, secret and ruler order.
 
 ## How a realm plays
 
@@ -39,7 +39,7 @@ All five Shelf encounters have their own rigs and fights. The shared citadel is 
 | [The Other Guest](http://localhost:8000/?dev=guest) | Your last three committed moves supply the chrome doubles. A copied roll is harmless. Evade the sequence to earn an opening. At half life he breaks off the current attack and vaults to a fixed mark. Dodge his landing, then kite him around the fountain while the doubles attack. |
 | [Aurelienne](http://localhost:8000/?dev=aurelienne) | Break her guard and survive the unmasking. |
 
-The [Shelf fights](js/shelf_fights.js) own targeting, movement, hits and recovery. The [rig](js/boss_shelf.js) reads `M.court = { move, progress, phase, crowned }` and poses the body and props. Contact is at progress `0.6`. The Guest's new `vault` uses the existing left-handed body. The game moves his root and keeps the basin in place. Let the death cues finish so detached armour and props can settle.
+The [Shelf fights](js/court_fights.js) own targeting, movement, hits and recovery. The [rig](js/boss_shelf.js) reads `M.court = { move, progress, phase, crowned }` and poses the body and props. Contact is at progress `0.6`. The Guest's new `vault` uses the existing left-handed body. The game moves his root and keeps the basin in place. Let the death cues finish so detached armour and props can settle.
 
 ### 2. Painted Orchards
 
@@ -52,6 +52,15 @@ The [Shelf fights](js/shelf_fights.js) own targeting, movement, hits and recover
 | Ruler | Florimond, the Well Fed | Read the charge as blossom gives way to bare hands. |
 
 **Secret clue** — Leave the fruit on every offering plate.
+
+### Playing the Orchard branches
+
+| Fight | What to watch for |
+|---|---|
+| [The Orchard Widow](http://localhost:8000/?dev=widow) | She hangs out of reach. Cut the gold knot at either end of her strand with a swing or a shockwave. This interrupts her attack. Dodge the impact when she falls, then punish her on the ground. Below half life she weaves two crossing strands. Cut one knot on each before she can drop. |
+| [Pippin](http://localhost:8000/?dev=pippin) | Dodge his hop, prayer fan and split. Stand in the gold circle when the seed lands. Catch it and the open husk is vulnerable. Miss a bounce and thorns spray behind the seed. Miss all three and he grows a new body at the last mark and heals. The second phase adds a fourth bounce. |
+
+[The trellises](js/trellis.js) supply the anchors for the [Widow's movement](js/fight_widow.js). [Pippin's fight](js/fight_pippin.js) uses one world position for the visible seed, landing checks and regrowth. Both encounters have [scripted counter and cleanup checks](tools/orchard-playtest.mjs).
 
 ### 3. Thousand Lamps
 

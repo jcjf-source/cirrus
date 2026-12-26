@@ -1,8 +1,8 @@
 import { T } from './gfx.js';
 import { sfx } from './audio.js';
 import { between, direction, distance, offset, point } from './court_moves.js';
-import { cue, ease, effect, GOLD } from './shelf_stage.js';
-import { toRim } from './shelf_rules.js';
+import { cue, ease, effect, GOLD } from './court_stage.js';
+import { toRim } from './court_rules.js';
 
 function stop(m, hit) {
   const { g, e, q } = m;

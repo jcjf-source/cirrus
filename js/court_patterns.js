@@ -61,23 +61,6 @@ function chase(m, start, end, n) {
 
 export const patterns = {
   // The Painted Orchards
-  widow(m) {
-    const alive = shield(m, 'weaver', 2, 7);
-    m.at(1.15, () => {
-      if (!alive()) return m.exposed();
-      for (const f of m.g.foes) if (!f.dead && f.pack === 'boss' && f !== m.e) m.line(f, m.target, 3.5, 1.05);
-    });
-    m.end(2.45);
-  },
-  pippin(m) {
-    const q = closeTo(m, 7);
-    m.pulse(m.target, 2.8, 0.85);
-    m.at(0.9, () => m.offering(q, 2, () => m.exposed(), () => {
-      m.e.hp = Math.min(m.e.max, m.e.hp + m.e.max * 0.04);
-      m.guards('hart', m.two ? 2 : 1);
-    }));
-    m.end(3.2);
-  },
   gleaner(m) { seeds(m, m.two ? 3 : 2, 0); },
   banquet(m) {
     const q = { x: m.B.x, z: m.p.z };

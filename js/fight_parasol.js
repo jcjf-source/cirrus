@@ -2,8 +2,8 @@ import { T, clamp } from './gfx.js';
 import { sfx } from './audio.js';
 import { DANGER } from './fx.js';
 import { direction, distance, offset, point } from './court_moves.js';
-import { groundShadow } from './shelf_rules.js';
-import { ease, effect, GOLD, SHADE } from './shelf_stage.js';
+import { groundShadow } from './court_rules.js';
+import { ease, effect, GOLD, SHADE } from './court_stage.js';
 
 const V = new T.Vector3(), TAU = 2 * Math.PI;
 function shadow(g, e) {

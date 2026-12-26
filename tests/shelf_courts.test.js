@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aroundBasin, cueProgress, echoShape, groundShadow, inFan, remember, toRim, vaultPath } from '../js/shelf_rules.js';
+import { aroundBasin, cueProgress, echoShape, groundShadow, inFan, remember, toRim, vaultPath } from '../js/court_rules.js';
 import { guarding } from '../js/shelf.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, a + ' differs from ' + b);

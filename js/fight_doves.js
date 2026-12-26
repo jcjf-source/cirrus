@@ -4,7 +4,7 @@ import { DANGER } from './fx.js';
 import { between, direction, distance, offset, point } from './court_moves.js';
 import { gather } from './flock.js';
 import { guardCount } from './shelf.js';
-import { cue, ease, effect, GOLD, scenery, ShelfTurn, stage } from './shelf_stage.js';
+import { cue, ease, effect, GOLD, scenery, CourtTurn, stage } from './court_stage.js';
 
 const living = (e) => e.flock.filter((f) => !f.dead);
 const disabled = (f) => f.dead || f.stun > 0 || f.fear > 0;
@@ -248,7 +248,7 @@ function scream(m) {
 // it queued, so an already dead bird cannot spoil the opening.
 function crash(g, e) {
   g.bossDrop(e);
-  const m = new ShelfTurn(g, e);
+  const m = new CourtTurn(g, e);
   e.grounded = e.phase;
   e.notice = 'Grounded';
   m.cue('crash', 0.48);

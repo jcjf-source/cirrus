@@ -4,7 +4,7 @@ import { sfx } from './audio.js';
 import { DANGER } from './fx.js';
 import { Turn, point } from './court_moves.js';
 import { HIT } from './shelfcues.js';
-import { inFan, cueProgress } from './shelf_rules.js';
+import { inFan, cueProgress } from './court_rules.js';
 
 export const GOLD = 0xffc859, WATER = 0x86dfff, SHADE = 0x4e2a9c;
 export const ease = (t) => t * t * (3 - 2 * t);
@@ -64,7 +64,7 @@ export function effect(m, mesh, duration, tick) {
   return it;
 }
 
-export class ShelfTurn extends Turn {
+export class CourtTurn extends Turn {
   cue(move, duration, legacy, wind) {
     cue(this.e, move, duration * this.q, legacy, wind);
   }
@@ -77,7 +77,8 @@ export class ShelfTurn extends Turn {
   end(duration, rest) {
     super.end(duration, rest);
     this.at(duration, () => {
-      cue(this.e, 'idle', 0);
+      const idle = this.e.fight.idle;
+      cue(this.e, idle ?? 'idle', idle ? 1 : 0);
       this.e.notice = '';
     });
   }
@@ -97,7 +98,7 @@ export class ShelfTurn extends Turn {
 
 // Keep a real animated body for the outro. bossFell cancels every attack and
 // reward timers start only when the motion finishes.
-export function finishShelf(g, e, duration) {
+export function finishFight(g, e, duration) {
   g.bossFell(e);
   e.cleanup?.();
   e.fight.outro?.(g, e);

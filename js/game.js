@@ -470,6 +470,7 @@ class Core {
     p.z = z0;
     p.act = { id: 'arrive', t: 0, dur: 1.75, x0, z0, x1: 0, z1: 2.6 };
     this.look.set(0, 0, 2.6);
+    this.markSpan = 0;
     this.hero.lift = 2.1;
     p.inv = 2.2;
     this.film(
@@ -571,7 +572,8 @@ class Core {
       w = stick ? 2.6 : 1.1;
     let b = null,
       bs = Infinity;
-    for (const e of this.foes) {
+    // A suspended boss can offer cuttable supports to aim assist.
+    for (const e of this.boss?.aimPoints ?? this.foes) {
       if (e.dead || e.born > 0) continue;
       const dx = e.x - p.x,
         dz = e.z - p.z,
@@ -836,8 +838,11 @@ class Core {
     }
     const port = clamp(1.2 - this.cam.aspect, 0, 0.7),
       k = 1 - Math.exp(-7 * real),
-      b = this.boss, // keep both of them in the frame, her below the bar with her name
-      lz = port * 2.6 + (b ? clamp((b.z - p.z) * 0.42, -4, 3.5) - (1.4 + port * 2 + (b.m.tall || 0)) * clamp(0.6 - (b.z - p.z) / 8, 0, 1) : 0);
+      b = this.boss,
+      // A moving objective can take priority over an untargetable body.
+      // Allow enough room to read the next landing on a narrow screen.
+      mark = b?.fight?.focus?.(b),
+      lz = mark ? port * 3.5 : port * 2.6 + (b ? clamp((b.z - p.z) * 0.42, -4, 3.5) - (1.4 + port * 2 + (b.m.tall || 0)) * clamp(0.6 - (b.z - p.z) / 8, 0, 1) : 0);
     // look a little ahead of your feet, and a little towards the crowd
     let cx = 0,
       cz = 0,
@@ -852,15 +857,21 @@ class Core {
       cz += dz;
       n++;
     }
-    if (b) {
+    if (mark) {
+      cx = (mark.x - p.x) * 0.53;
+      cz = (mark.z - p.z) * 0.46;
+    } else if (b) {
       cx = clamp((b.x - p.x) * 0.3, -2.2, 2.2);
       cz = 0;
     } else if (n) {
       cx = clamp((cx / n) * 0.22, -1.5, 1.5);
       cz = clamp((cz / n) * 0.22, -1.8, 1.8);
     }
-    this.leadX = damp(this.leadX || 0, p.mx * 0.2 + cx, 2.2, real);
-    this.leadZ = damp(this.leadZ || 0, p.mz * 0.2 + cz, 2.2, real);
+    const follow = mark ? 9 : 2.2;
+    this.leadX = damp(this.leadX || 0, p.mx * 0.2 + cx, follow, real);
+    this.leadZ = damp(this.leadZ || 0, p.mz * 0.2 + cz, follow, real);
+    // Fit the player and the whole gold disc, allowing for floor perspective.
+    this.markSpan = damp(this.markSpan || 0, mark ? Math.abs(mark.x - p.x) + 6 : 0, mark ? 9 : 3.2, real);
     this.crowd = damp(this.crowd || 0, b ? clamp((Math.hypot((b.x - p.x) * (0.6 + port), b.z - p.z) - 7) * 0.03 * Math.max(port, 0.5), 0, 0.2) + (b.m.tall || 0) * port * 0.06 : clamp((n - 4) * 0.011, 0, 0.17) + clamp((n - 24) * 0.003, 0, 0.17), 0.9, real);
     this.close = damp(this.close || 0, this.closeT > 0 ? 0.24 : 0, this.closeT > 0 ? 11 : 3.2, real);
     this.closeT = (this.closeT || 0) - real;
@@ -901,7 +912,8 @@ class Core {
         sx = (Math.sin(T1 * 1.1) + Math.sin(T1 * 2.3 + 1)) * 0.5 * q + (this.kickX || 0),
         sy = (Math.sin(T1 * 1.4 + 2) + Math.sin(T1 * 2.7)) * 0.5 * q,
         sz = this.kickZ || 0,
-        D = this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1)) * (1 - (this.close || 0));
+        minD = this.markSpan > 0.1 ? this.markSpan / (2 * asp * Math.tan(c.fov * Math.PI / 360)) : 0,
+        D = Math.max(minD, this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1)) * (1 - (this.close || 0)));
       c.position.set(this.look.x + sx, Math.sin(pitch) * D + sy, this.look.z + Math.cos(pitch) * D + sz);
       c.lookAt(this.look.x + sx * 0.75, 0.8, this.look.z + sz * 0.75);
       c.rotateZ(Math.sin(T1 * 0.9) * q * 0.035);

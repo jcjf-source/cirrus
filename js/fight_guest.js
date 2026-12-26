@@ -2,8 +2,8 @@ import { T, clamp } from './gfx.js';
 import { sfx } from './audio.js';
 import { DANGER } from './fx.js';
 import { distance, offset, point } from './court_moves.js';
-import { aroundBasin, remember, vaultPath } from './shelf_rules.js';
-import { ease, effect, scenery, ShelfTurn, WATER } from './shelf_stage.js';
+import { aroundBasin, remember, vaultPath } from './court_rules.js';
+import { ease, effect, scenery, CourtTurn, WATER } from './court_stage.js';
 import { echo, releaseDoubles } from './guest_echo.js';
 
 const LEVEL = 0.93;
@@ -128,7 +128,7 @@ function mirror(m) {
 
 function vault(g, e) {
   releaseDoubles(g);
-  const m = new ShelfTurn(g, e), impact = 1.64;
+  const m = new CourtTurn(g, e), impact = 1.64;
   e.vuln = e.sag = e.vx = e.vz = 0;
   e.immune = true;
   e.notice = 'Over the rim';
@@ -170,6 +170,7 @@ export const guest = {
     if (e.onFoot) g.fx.pool(e.x, e.z, 4.7, guest.death + guest.settle, WATER);
   },
   start(g, e) {
+    e.actions = [];
     e.x = e.B.x;
     e.z = e.B.z;
     e.r = 2.9;

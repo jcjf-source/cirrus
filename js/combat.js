@@ -7,7 +7,7 @@ import { sfx, setMood, step } from './audio.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
-import { clearPanels, smashPanels } from './partitions.js';
+import { clearPanels, strikeScenery } from './partitions.js';
 import { trophyTarget } from './trophies.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
@@ -602,7 +602,7 @@ export const Combat = (Base) =>
     boom(x, z, r, mult, o = {}) {
       if (o.src === 'leap') this.fx.leapLand(x, z, r);
       else if (o.src !== 'night') this.fx.boom(x, z, r, clamp(mult / 4, 0, 0.6), o.c);
-      smashPanels(this, x, z, r);
+      strikeScenery(this, x, z, r);
       this.near(x, z, r, (e) => this.hit(e, mult, { knock: 9, lift: mult > 2 ? 6.5 : 0, ...o }));
       this.post.wave(x, 0.5, z, Math.min(1.4, r * 0.26), this.cam);
       this.punch(-0.5);
@@ -712,7 +712,7 @@ export const Combat = (Base) =>
         far = this.in.touch ? 5.6 : 4.2;
       let b = null,
         bs = far;
-      for (const e of this.foes) {
+      for (const e of this.boss?.aimPoints ?? this.foes) {
         if (e.dead || e.born > 0) continue;
         const d = Math.hypot(e.x - p.x, e.z - p.z) - e.r,
           a = Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z)));
@@ -794,7 +794,7 @@ export const Combat = (Base) =>
         if (a.n < 2) {
           sfx('swing', a.n);
           this.fx.slash(p.x + sx * 0.2, 1.05, p.z + sz * 0.2, f, rg, 3.1, a.n ? 1 : -1, { c2: h.edge, tilt: a.n ? 0.12 : -0.12 });
-          smashPanels(this, p.x, p.z, rg - 0.3, f);
+          strikeScenery(this, p.x, p.z, rg - 0.3, f);
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {
               this.hit(e, 1, { crit, sw: 1, side: a.n ? -1 : 1, knock: 4.2 });
@@ -807,7 +807,7 @@ export const Combat = (Base) =>
             x = p.x + sx * 2.1,
             z = p.z + sz * 2.1,
             r = (2.35 + pw * 1.05) * Math.sqrt(ar);
-          smashPanels(this, x, z, r);
+          strikeScenery(this, x, z, r);
           this.fx.slam(p.x, p.z, f, r, h.edge);
           this.shake(0.42 + pw * 0.2);
           if (pw > 0.5) this.punch(a.gleam ? 0.9 : 0.5);
@@ -964,7 +964,7 @@ export const Combat = (Base) =>
           }
           n += 0.48;
         }
-        smashPanels(this, x + sx * d, z + sz * d, 1.35 * (1 + this.st.area));
+        strikeScenery(this, x + sx * d, z + sz * d, 1.35 * (1 + this.st.area));
         this.near(x + sx * d, z + sz * d, 1.35 * (1 + this.st.area), (e) => {
           if (!hit.has(e)) {
             hit.add(e);
@@ -1192,7 +1192,7 @@ export const Combat = (Base) =>
             a.tick = 0.23 / (1 + s.aspd) / (p.roar > 0 ? 1.2 : 1);
             a.n++;
             sfx('whirl', a.n);
-            smashPanels(this, p.x, p.z, r);
+            strikeScenery(this, p.x, p.z, r);
             this.near(p.x, p.z, r, (e) => this.hit(e, D.SKILLS.whirl.mult, { src: 'whirl', knock: this.s.mods.whirl === 'pull' ? 0 : 1.6, gem: a.gem }));
             if (this.s.mods.whirl === 'blades' && a.n % 2 === 0) {
               const f0 = rand(TAU);
@@ -1270,7 +1270,7 @@ export const Combat = (Base) =>
       }
       if (p.act?.id !== 'leap' && p.act?.id !== 'dodge')
         for (const e of this.foes) {
-          if (e.dead || e.horde || e.kind === 'wisp' || e.y > 0.8 || e.enter) continue;
+          if (e.dead || e.horde || e.kind === 'wisp' || e.hanging || e.airborne || e.y > 0.8 || e.enter) continue;
           const dx = p.x - e.x,
             dz = p.z - e.z,
             d = Math.hypot(dx, dz),

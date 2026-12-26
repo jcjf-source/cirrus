@@ -6,9 +6,9 @@ import { heroLook, swordLook } from './items.js';
 import { sfx } from './audio.js';
 import { DANGER } from './fx.js';
 import { direction, offset } from './court_moves.js';
-import { echoShape, inFan } from './shelf_rules.js';
+import { echoShape, inFan } from './court_rules.js';
 import { inLane } from './shelf.js';
-import { WATER, ease } from './shelf_stage.js';
+import { WATER, ease } from './court_stage.js';
 
 export function releaseDoubles(g) {
   for (const h of g.doubles ?? []) h.root.removeFromParent();

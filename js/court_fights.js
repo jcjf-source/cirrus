@@ -1,7 +1,7 @@
-// A dedicated rotation for each of the four courts of the Shelf. Body loaders
-// can change independently. Aurelienne keeps her own encounter in bossfight.js.
+// Shared entry, turn and death timing for bosses that act out authored cues.
+// The Shelf ships together. Later courts bring their own fight with the body.
 import { sfx, setMood } from './audio.js';
-import { cue, stage, finishShelf, ShelfTurn, GOLD } from './shelf_stage.js';
+import { cue, stage, finishFight, CourtTurn, GOLD } from './court_stage.js';
 import { pascal } from './fight_pascal.js';
 import { parasol } from './fight_parasol.js';
 import { doves } from './fight_doves.js';
@@ -9,9 +9,8 @@ import { guest } from './fight_guest.js';
 
 export const shelfFights = { pascal, doves, guest, parasol };
 
-export function startShelf(g, e, fight) {
+export function startFight(g, e, fight) {
   e.fight = fight;
-  e.actions = [];
   const intro = fight.intro ?? 0.92;
   e.next = Math.max(1.85, intro + 0.4);
   stage(e, fight.animate);
@@ -26,23 +25,24 @@ export function startShelf(g, e, fight) {
   sfx('choir');
   g.after(intro, () => {
     if (g.boss !== e) return;
-    cue(e, 'idle', 0);
+    cue(e, fight.idle ?? 'idle', fight.idle ? 1 : 0);
     e.immune = e.fix = false;
+    fight.ready?.(g, e);
   });
 }
 
-export function thinkShelf(g, e, dt, d, ang, go) {
+export function thinkFight(g, e, dt, d, ang, go) {
   const fight = e.fight;
   if (fight.update?.(g, e, dt)) return;
   // The Guest interrupts even an active reflection at half life. The others
   // finish the committed attack and its punish window first.
   const interrupt = e.phaseFloor && e.hp <= e.phaseFloor;
-  if (!interrupt && !e.fix && d > 3.2 && e.vuln <= 0) {
+  if (!fight.stationary && !interrupt && !e.fix && d > 3.2 && e.vuln <= 0) {
     if (fight.walk) fight.walk(g, e, go);
     else go(ang, e.d.spd * e.sp);
   }
   e.next -= dt;
-  if (e.immune || (!interrupt && e.next > 0)) return;
+  if ((e.immune && !e.hanging) || (!interrupt && e.next > 0)) return;
   if (e.phase === 1 && e.hp <= e.max * 0.5) {
     g.bossDrop(e);
     e.phaseFloor = 0;
@@ -58,11 +58,11 @@ export function thinkShelf(g, e, dt, d, ang, go) {
     setMood(2, { phase: 2 });
     return;
   }
-  const m = new ShelfTurn(g, e);
+  const m = new CourtTurn(g, e);
   e.cycle++;
   fight.turn(m, e.i++);
 }
 
-export function dieShelf(g, e) {
-  finishShelf(g, e, e.fight.death || 1.4);
+export function dieFight(g, e) {
+  finishFight(g, e, e.fight.death || 1.4);
 }
