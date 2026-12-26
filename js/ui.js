@@ -4,7 +4,7 @@ import { T, clamp } from './gfx.js';
 import * as D from './data.js';
 import { sfx, setOn, isOn, mix, setMix, start as audioStart } from './audio.js';
 import { BOSSES } from './bosses.js';
-import { addPaint, skillArt, itemArt, glyph, omenArt, isleArt, buffArt, bossArt, speaker } from './icons.js';
+import { skillArt, itemArt, glyph, omenArt, isleArt, buffArt, bossArt, speaker } from './icons.js';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => document.querySelectorAll(s),
   pc = (v) => Math.round(v * 100) + '%',
@@ -208,7 +208,6 @@ export class UI {
     this.cx = this.over.getContext('2d');
     this.v = new T.Vector3();
     this.tags = new WeakMap();
-    addPaint();
     $('#hush').innerHTML = speaker;
     $('#hush').onclick = () => this.hush();
     this.hushed();
@@ -517,7 +516,7 @@ export class UI {
       sub = [worn && 'Equipped', it.set ? D.setOf(it).name : it.rarity > 1 && D.RARITY[it.rarity].name].filter(Boolean).join(', '),
       d = el(
         `r${it.rarity}${it.set ? ' set' : ''}`,
-        `<span class="pic">${itemArt(it.slot, it.base)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
+        `<span class="pic">${this.icon(it)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
       ),
       b = $('#got');
     d.style.setProperty('--c', c);
@@ -1050,7 +1049,11 @@ export class UI {
     return { b, d: b.dps / a.dps - 1, l: b.life - a.life, r: b.armour - a.armour, v: s.gear[it.slot] ? this.g.worth(it) : 9 };
   }
   art(it) {
-    return it.slot === 'sword' ? `<img alt="" src="${this.g.swordShot(it)}">` : itemArt(it.slot, it.base);
+    return it.slot === 'sword' ? `<img alt="" src="${this.g.swordShot(it)}">` : this.icon(it);
+  }
+  // a mythic may have a picture of its own; a rare that has only borrowed its power keeps the look of its base
+  icon(it) {
+    return itemArt(it.slot, it.base, it.rarity === 3 && it.myth);
   }
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
