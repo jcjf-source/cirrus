@@ -39,6 +39,22 @@ test('the raised walk has a distinct skyline for every early fight', () => {
   }
 });
 
+test('Florimond’s antlers stand clear of the central name bar, trees and approach', () => {
+  const r = 16.5;
+  for (let i = 0; i < 72; i++) {
+    const dx = Math.sin(i * Math.PI / 36), dz = Math.cos(i * Math.PI / 36);
+    const { anchors } = courtLayout('stag', r, [[dx, dz]]);
+    const antlers = anchors.filter(a => a.kind === 'antlers');
+    assert.equal(antlers.length, 1);
+    const [{ x, z }] = antlers;
+    assert.ok(Math.abs(x) > 8 && z < -14 && Math.hypot(x, z) - 1.34 >= r);
+    assert.ok(dx * x + dz * z <= 0 || Math.abs(dx * z - dz * x) >= 4.5 + 3.85);
+    for (const a of anchors) if (a.kind === 'tree') {
+      assert.ok(Math.hypot(a.x - x, a.z - z) > 3.85 + a.scale * 3.18);
+    }
+  }
+});
+
 test('the bridge, ring, and ship stay clear at every approach angle', () => {
   const r = 16.5;
   for (const id of ['shelf', 'orchards', ...COURTS.shelf, ...COURTS.orchards]) {

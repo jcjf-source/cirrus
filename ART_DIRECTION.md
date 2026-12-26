@@ -23,7 +23,7 @@ All nine exports are in the game. The [source paintings](concept-art/items/icons
 
 The amulets and Vigil ring appear in inventory. The Gladiator wears Vigil’s helm and chest, and the Butcher’s gloves and boots.
 
-## Remaining models for the first two realms
+## Models for the first two realms
 
 All ten campaign bosses and all eight regional enemies have individual models. The [scenery](js/realmprops.js) includes the railings, fountains with flowing water, landings, gates, trees, trellises, harvest baskets and banquet tables.
 
@@ -31,14 +31,11 @@ The [mission pieces](js/site_pieces.js) and [banquet props](js/orchard_props.js)
 
 All four [sets](LOOT.md) have their own wearable pieces. The [Other Guest’s basin](js/fight_guest.js), [Mason’s wall](js/partitions.js) and [circular bite](js/orchard_props.js) shared by the Maw and the banquet Guest have painted models.
 
-**Optional modelling work, in priority order**
+The four [court decorations](js/court_props.js) are in play. The standards fly over Pascal’s court, Aurelienne’s steps and the Shelf. Aurelienne’s two fires sit above the coals in the new braziers. Six seed pods surround Pippin. His catchable seed belongs to the boss rig.
 
-| Priority | Models | Where players see them |
-|---|---|---|
-| 1 | A shared banner for Pascal and Aurelienne, plus Aurelienne’s brazier | Shelf court sockets `standard` and `flame` |
-| 2 | Pippin’s decorative seed pods and Florimond’s antler trophy | Orchard court sockets `seed` and `antlers` |
+Florimond’s antlers stand to one side of the far rim. Follow the gold studs on the [inlaid floor](js/court_floor.js) to find them when the camera crops the rim. The [court plan](js/arena_plans.js) mirrors their position to keep the approach clear. The small bells, lanterns and candle flames on the antlers are still fixed in place.
 
-The court pieces can reuse the [current placements](js/arena_plans.js) and [procedural shapes](js/court_props.js) for scale. Pippin’s catchable seed is already part of his rig.
+Each [realm mesh](js/realmprops.js) uses its own texture sheet. Update `js/mesh/props_shelf.js` and `art/prop/shelf.webp` together. Likewise, update `js/mesh/props_orchards.js` and `art/prop/orchards.webp` together. Adding a piece can move the colours for every earlier model on its sheet.
 
 ## Boss and equipment icons
 

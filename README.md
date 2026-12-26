@@ -32,7 +32,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Farming sets** — The first crew victory in either branch duel awards a piece. Ordinary rematches have a 40% chance. The Firmament shows which slots the active hero still needs, counting equipped items, the bag and the ship’s hold.
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and guarantees a piece of the featured set, preferring missing pieces. Guaranteed equipment waits on the chart if your bag fills up.
 
-All ten campaign bosses have individual fights, models, portraits and arena layouts. All eight regional enemies have their own models too. See [remaining modelling work](ART_DIRECTION.md#remaining-models-for-the-first-two-realms). Across the full roster, 14 bosses have original models and 52 use borrowed rigs. Timing, rewards and balance are provisional.
+All ten campaign bosses have individual fights, models, portraits and arena layouts. All eight regional enemies have their own models too. The [court decorations](ART_DIRECTION.md#models-for-the-first-two-realms) include banners, braziers, seed pods and Florimond’s antlers. Across the full roster, 14 bosses have original models and 52 use borrowed rigs. Timing, rewards and balance are provisional.
 
 ### Practice and artwork
 

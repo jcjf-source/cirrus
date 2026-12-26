@@ -10,10 +10,13 @@ import { tableWidth } from '../js/arena_plans.js';
 test('the two scenery packs keep distinct names and all moving pieces', () => {
   for (const name of Object.keys(shelf)) assert.ok(!Object.hasOwn(orchards, name), name);
   for (const name of ['gate', 'landing', 'railBay', 'railPier', 'railFinial', 'blueUrn', 'screen',
-    'perch', 'orrery', 'mirrorPool', 'fountain', 'basin', 'masonPanel']) assert.ok(shelf[name]?.main, name);
+    'perch', 'orrery', 'mirrorPool', 'fountain', 'basin', 'masonPanel', 'standard', 'brazier']) assert.ok(shelf[name]?.main, name);
   for (const name of ['tree', 'trellis', 'altar', 'table', 'boughFoot', 'hedge', 'stake',
-    'pearGold', 'pearFrost', 'pearThorn', 'offering', 'cloche', 'biteRow', 'biteFloor', 'biteTeeth', 'bitePetals']) assert.ok(orchards[name]?.main, name);
+    'pearGold', 'pearFrost', 'pearThorn', 'offering', 'cloche', 'biteRow', 'biteFloor', 'biteTeeth', 'bitePetals', 'seedPod', 'antlers']) assert.ok(orchards[name]?.main, name);
   assert.ok(shelf.perch.pennant.s && shelf.perch.cage);
+  assert.ok(shelf.standard.cloth.s && shelf.standard.main.s && orchards.seedPod.main.s);
+  assert.ok(shelf.brazier.coals.hi[1] < 1.98 && shelf.brazier.coals.hi[1] > 1.8);
+  assert.ok(orchards.antlers.main.hi[0] <= 3.85 && orchards.antlers.main.lo[0] >= -3.85);
   for (const part of ['hoop1', 'hoop2', 'hoop3']) assert.deepEqual(shelf.orrery[part].at, shelf.orrery.hoop1.at);
   assert.ok(shelf.orrery.hoop1.at[1] > 0);
   assert.ok(shelf.mirrorPool.water.hi[1] < 0.5 && shelf.fountain.water.lo[1] > 0.5);

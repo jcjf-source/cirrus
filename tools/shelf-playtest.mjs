@@ -141,6 +141,8 @@ export async function shelfPlaytest() {
     check(!w.panels.length && w.solids.length === baseline, 'Death removes cover');
 
     const pascal = await arena('pascal');
+    const flags = g.world.g.getObjectByName('standard');
+    check(flags?.getObjectByName('cloth')?.count === 2, 'Two painted standards fly behind Pascal');
     const rail = g.world.g.getObjectByName('railBay')?.children[0];
     check(rail?.isInstancedMesh && rail.count > 0 && g.world.g.getObjectByName('landing'),
       'Pascal’s court has painted landings and instanced rails');
@@ -362,6 +364,13 @@ export async function shelfPlaytest() {
     await checkGrove({ g, arena, ready, place, wait, check, ticks, step, painted });
     await checkOrchards({ g, arena, place, wait, check, step, ticks, atCue });
     await checkHarvest({ g, arena, place, wait, atCue, check, step, ticks });
+
+    await arena('aurelienne');
+    const fires = g.world.flames.filter(([, y, , size]) => y === 1.98 && size === 1.3);
+    check(g.world.g.getObjectByName('coals')?.count === 2 && fires.length === 2, 'Both flames sit in Aurelienne’s painted braziers');
+    await arena('stag');
+    check(g.world.g.getObjectByName('antlers')?.children[0]?.material.map && !g.world.g.getObjectByName('coals'),
+      'Florimond’s antlers replace the Shelf decorations');
     return results;
   } finally {
     Object.assign(g.practice, original);

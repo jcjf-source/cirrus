@@ -184,6 +184,7 @@ function piece(kind) {
 const PAINTED = {
   landing: ['landing'], gate: ['gate'], tree: ['tree'], table: ['table'], basket: ['altar'], arbour: ['trellis'],
   perch: ['perch'], screen: ['screen'], orrery: ['orrery'],
+  standard: ['standard'], flame: ['brazier'], seed: ['seedPod'], antlers: ['antlers'],
   cascade: ['fountain', ['main', 'water']], // its steps are only for the middle of a court
 };
 export function setPieces(w, p, plan) {
@@ -237,7 +238,10 @@ export function setPieces(w, p, plan) {
   const court = new Geo();
   for (const anchor of plan.anchors) {
     if (!painted(p, anchor)) build(court, anchor);
-    if (anchor.kind === 'flame') w.fire(p.x + anchor.x, 3.24, p.z + anchor.z, 1);
+    if (anchor.kind === 'flame') {
+      const [y, size] = propHere('brazier') ? [1.98, 1.3] : [3.24, 1];
+      w.fire(p.x + anchor.x, y, p.z + anchor.z, size);
+    }
   }
   scene(court, p, 'court-' + plan.id);
   plant();
