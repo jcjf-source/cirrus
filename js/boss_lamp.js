@@ -1,8 +1,10 @@
 // Ignace, the Lamplighter: far too tall, too many joints, a bunch of lanterns where a face should be.
-// The body is one skinned model (tools/boss_lamp.mjs). Its feet, and later its hands, are planted in the world and really step.
+// There are two of him, one for each painting in concept-art/bosses (tools/boss_lamp.mjs): the melting coat he tends his lamps in, and
+// what stands in it once he opens. Both hang on one set of bones. The feet, and later the hands, are planted in the world and really step.
 // The fight is about light: what it lights burns you, and what you put out is yours.
 import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, sph, cyl, cone, pbr, glowMat } from './gfx.js';
 import { unpack } from './mesh.js';
+import { PAINT, sheet } from './painted.js';
 import { DANGER } from './fx.js';
 import { sfx, setMood, step } from './audio.js';
 import mesh from './mesh/boss_lamp.js';
@@ -12,30 +14,38 @@ const PI = Math.PI,
   V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
 /* ---------- bones ---------- */
-const LL = 1.35, // an arm is three of these
-  KL = 1.25, // and a leg three of these
-  WRIST = 0.55 + LL * 3,
-  POLE = 8.4;
+const UPPER = 1.65, // shoulder to elbow
+  FORE = 1.6,
+  LEG = 1.82, // hip to knee, and knee to ankle
+  SHOULDER = [0.78, 6.05],
+  ELBOW = SHOULDER[0] + UPPER,
+  WRIST = ELBOW + FORE,
+  HIPS = [0.3, 4.0],
+  POLE = 7.2;
+// the middle of the big lantern, and of the six round it: on their arms, and once they crowd round to look
+const FACE = [0, 8.08, 0.05],
+  ROUND = [[-0.7, 8.02, 0.32], [0.72, 8.04, 0.26], [-1.0, 7.52, 0.2], [1.06, 7.55, 0.16], [-0.46, 7.5, -0.42], [0.46, 7.5, -0.46]],
+  CROWD = [[-0.74, 8.12, 0.3], [0.74, 8.62, -0.15], [-0.86, 7.52, 0.34], [0.9, 7.86, 0.08], [-0.3, 7.22, 0.5], [0.42, 7.26, 0.36]],
+  LEAN = [0.14, -0.1, 0.22, -0.12, 0.12, -0.08]; // prettier-ignore
 const REST_AT = [
-  [0, 4.2, 0], [0, 4.9, 0], [0, 5.6, 0], [0, 6.55, 0], [0, 7.05, 0], [0, 7.6, 0], [0, 8.4, -0.1], // pelvis, spine, chest, neck, neck, head, hat
-  [-0.62, 8.13, 0.4], [0.6, 8.21, 0.3], [0.74, 7.51, 0.38], [0.34, 6.95, 0.56], [-0.36, 6.97, 0.46], [-0.78, 7.55, 0.32], // six lanterns
+  [0, 4.1, 0], [0, 4.75, 0], [0, 5.5, 0], [0, 6.5, 0], [0, 6.88, 0], [0, 7.25, 0], [0, 8.86, 0.02], ...ROUND, // pelvis, spine, chest, neck, neck, head, hat, six lanterns
 ]; // prettier-ignore
 for (const [x, y, z] of [
-  [0.55, 6.2, 0],
-  [0.55 + LL, 6.2, 0],
-  [0.55 + LL * 2, 6.2, 0],
-  [WRIST, 6.2, 0],
-  [WRIST + 0.34, 6.2, 0],
-  [0.26, 4.1, 0],
-  [0.26, 4.1 - KL, 0],
-  [0.26, 4.1 - KL * 2, 0],
-  [0.26, 0.35, 0],
+  [...SHOULDER, 0],
+  [ELBOW, SHOULDER[1], 0],
+  [WRIST, SHOULDER[1], 0],
+  [WRIST + 0.42, SHOULDER[1] + 0.02, 0], // three fingers together, then their claws
+  [WRIST + 0.71, SHOULDER[1] + 0.04, 0],
+  [WRIST + 0.42, SHOULDER[1] + 0.02, 0.14], // the finger it points with
+  [WRIST + 0.73, SHOULDER[1] + 0.04, 0.18],
+  [...HIPS, 0],
+  [HIPS[0], HIPS[1] - LEG, 0],
+  [HIPS[0], 0.36, 0],
 ])
-  // prettier-ignore
   REST_AT.push([x, y, z], [-x, y, z]);
-const HIP = [[0.3, 4.4, 0.2], [-0.3, 4.4, 0.2], [0.3, 4.4, -0.2], [-0.3, 4.4, -0.2]]; // prettier-ignore
-REST_AT.push(...HIP, ...HIP.map(([x, , z]) => [x * 1.9, 2.3, z * 2]), [0, 0, -4], [0, POLE + 0.62, -3.38]);
-const [HEAD, HAT, LAMP, UP, THIGH, COAT, TAIL, ROD, HOOK] = [5, 6, 7, 13, 23, 31, 35, 39, 40];
+const HIP = [[0.3, 4.3, 0.2], [-0.3, 4.3, 0.2], [0.3, 4.3, -0.2], [-0.3, 4.3, -0.2]]; // prettier-ignore
+REST_AT.push(...HIP, ...HIP.map(([x, , z]) => [x * 1.9, 2.3, z * 2]), [0, 0, -4], [0, POLE + 0.36, -3.34], [...SHOULDER, 0], [-SHOULDER[0], SHOULDER[1], 0]);
+const [HEAD, HAT, LAMP, UP, HAND, FINGER, POINT, THIGH, COAT, TAIL, ROD, HOOK, CAPE] = [5, 6, 7, 13, 17, 19, 23, 27, 33, 37, 41, 42, 43];
 
 /* ---------- poses ----------
    pel   hips: height, forward      bend  hips, waist, chest pitch     neck  two joints of it, then the head
@@ -44,29 +54,37 @@ const [HEAD, HAT, LAMP, UP, THIGH, COAT, TAIL, ROD, HOOK] = [5, 6, 7, 13, 23, 31
    P az el pg   the pole: a point on it, the way it points, and how far up the pole that point is
    gR gL        how much each hand holds on to it, sL how far up from the point the left one holds
    ft    feet: apart, one ahead of the other    fp  1 = feet walk, 0 = feet go to F
-   hp    1 = hands walk, set H apart and ahead of the hips   */
+   hp    1 = hands walk, set H apart and ahead of the hips
+   ix    1 = the first finger of its left hand stays straight    cant  the neck, leaning to its right
+   level its face stays upright, and turned to whoever it looks at
+   sp    which way the crook of the pole opens: 0 ahead, 1 out to its right   */
 const REST = {
-  pel: [3.55, -0.35],
-  bend: [0.12, 0.3, 0.4],
-  neck: [0.25, -0.5, -1.05],
+  // as in concept-art/bosses/ignace_option_a_tending.jpg
+  pel: [3.92, -0.05],
+  bend: [0.0, 0.03, 0.04],
+  neck: [0.06, -0.06, -0.02],
+  cant: 0.22,
+  level: 1, // it keeps its face upright whatever the neck does
   twist: 0,
   roll: 0,
-  L: [1.5, 1.95, 0.95],
-  Lf: [0.05, -0.95, 0.25],
-  Lp: [-0.8, 0, -0.3],
+  L: [2.0, 3.25, 0.75],
+  Lf: [0.12, -0.98, 0.18],
+  Lp: [-0.75, 0, -0.65],
   R: [-1.4, 3, 0.9],
   Rf: [0.4, 0.1, 0.9],
   Rp: [0.9, 0, -0.2],
-  c: 0.35,
-  el: [0.9, 0.1, -0.5],
-  P: [-1.55, 3.0, 1.0],
-  az: 0.1,
-  tilt: 1.38,
-  pg: 3.05,
+  c: 0.32,
+  ix: 0,
+  el: [0.55, -0.7, -0.45],
+  P: [-2.4, 4.8, 1.0],
+  az: -1.5,
+  tilt: 1.44,
+  pg: 4.75,
+  sp: 1,
   gR: 1,
   gL: 0,
   sL: 1.4,
-  ft: [0.5, 0.25],
+  ft: [0.62, 0.12],
   fp: 1,
   F: [0.5, 0.35, 0],
   hp: 0,
@@ -80,8 +98,10 @@ const REST = {
 };
 const POSES = {
   rest: {},
+  // the same, once it is open: ignace_option_b_open.jpg. Low, wide, its face pushed out at you and one finger up
+  leer: { pel: [3.5, -0.3], bend: [0.14, 0.22, 0.2], neck: [0.75, 0.25, -1.3], cant: 0.62, twist: -0.5, L: [-0.35, 4.6, 2.0], Lf: [-0.5, 0.85, 0.15], Lp: [-0.6, -0.3, -0.75], c: 1.35, ix: 1, el: [1, -0.75, 0.1], P: [-2.1, 4.6, 1.25], az: -1.5, tilt: 1.42, pg: 4.65, ft: [0.98, 0.28], flare: 0.45, k: 4.5 },
   // a heap of cloth with something in it
-  heap: { pel: [1.15, -0.2], bend: [0.5, 0.75, 0.6], neck: [0.7, 0.5, 0.3], L: [0.75, 0.5, 1.2], Lf: [-0.6, 0, 0.8], Lp: [0, -1, 0], P: [-1.3, 0.9, 0.7], tilt: 1.45, pg: 0.95, ft: [0.75, 0.2], lit: 0.12, hat: 0.35, k: 3 },
+  heap: { level: 0.45, pel: [1.15, -0.2], bend: [0.5, 0.75, 0.6], neck: [0.7, 0.5, 0.3], L: [0.75, 0.5, 1.2], Lf: [-0.6, 0, 0.8], Lp: [0, -1, 0], P: [-1.3, 0.9, 0.7], tilt: 1.45, pg: 0.95, ft: [0.75, 0.2], lit: 0.12, hat: 0.35, k: 3 },
   // drawn up to its whole height
   tall: { pel: [4.0, 0], bend: [-0.03, -0.04, 0], neck: [-0.05, 0.1, 0.32], L: [0.9, 3.4, 0.5], P: [-1.35, 4.6, 0.8], tilt: 1.52, pg: 4.6, ft: [0.3, 0.1], el: [1, 0, -0.3], lit: 1.15, k: 2.4 },
   cockR: { pel: [3.0, -0.5], bend: [0.15, 0.3, 0.25], twist: -0.85, P: [-1.15, 3.1, 0.35], az: -2.35, tilt: 0.12, pg: 2.7, gL: 1, sL: 1.2, neck: [0.2, -0.35, -1.05], ft: [0.85, 0.5], c: 1.1, k: 6 },
@@ -111,13 +131,15 @@ const POSES = {
   // as wide and as tall as it goes, so there is a shadow worth standing in
   cross: { pel: [4.1, 0], bend: [-0.05, -0.08, -0.05], neck: [0.05, 0.1, -0.1], L: [3.5, 5.7, 0.4], Lf: [0.9, 0.35, 0.1], Lp: [0, -0.5, 0.8], P: [-2.9, 5.2, 0.4], az: 0, tilt: 1.5, pg: 5.2, c: -0.05, el: [0, 1, -0.2], flare: 1.3, ft: [0.7, 0], lit: 1.3, k: 3.5 },
   // spent: this is when to hit it
-  spent: { pel: [2.15, -0.45], bend: [0.5, 0.65, 0.45], neck: [0.4, 0.0, -0.8], P: [-0.5, 2.7, 1.5], az: 0, tilt: 1.42, pg: 2.75, gL: 1, sL: 0.7, c: 1.1, ft: [0.85, 0.35], hat: 0.3, lit: 0.42, k: 5 },
-  down: { pel: [1.9, -1.4], bend: [1.0, 0.45, 0.35], neck: [0.3, -0.1, -0.7], hp: 1, H: [1.5, 2.3], P: [2.0, 0.25, 0.9], az: 0.5, tilt: 0.0, pg: 3, gR: 0, gL: 0, c: 0, ft: [0.7, 0.2], fp: 1, el: [0.9, 0.5, -0.2], hat: 0.35, lit: 0.42, k: 6 },
-  clutch: { pel: [2.9, -0.3], bend: [0.2, 0.35, 0.3], neck: [0.25, -0.2, -0.45], L: [0.95, 5.0, 1.75], Lf: [-0.4, 0.9, 0.1], Lp: [-0.9, 0, -0.3], R: [-0.95, 5.0, 1.75], Rf: [0.4, 0.9, 0.1], Rp: [0.9, 0, -0.3], gR: 0, P: [-2.2, 3, 0.6], c: 0.4, shiver: 1, lit: 0.9, hat: 0.3, k: 6 },
+  spent: { level: 0.45, pel: [2.15, -0.45], bend: [0.5, 0.65, 0.45], neck: [0.4, 0.0, -0.8], P: [-0.5, 2.7, 1.5], az: 0, tilt: 1.42, pg: 2.75, gL: 1, sL: 0.7, c: 1.1, ft: [0.85, 0.35], hat: 0.3, lit: 0.42, k: 5 },
+  down: { level: 0.45, pel: [1.9, -1.4], bend: [1.0, 0.45, 0.35], neck: [0.3, -0.1, -0.7], hp: 1, H: [1.5, 2.3], P: [2.0, 0.25, 0.9], az: 0.5, tilt: 0.0, pg: 3, gR: 0, gL: 0, c: 0, ft: [0.7, 0.2], fp: 1, el: [0.9, 0.5, -0.2], hat: 0.35, lit: 0.42, k: 6 },
+  clutch: { level: 0.7, pel: [2.9, -0.3], bend: [0.2, 0.35, 0.3], neck: [0.25, -0.2, -0.45], L: [0.95, 5.0, 1.75], Lf: [-0.4, 0.9, 0.1], Lp: [-0.9, 0, -0.3], R: [-0.95, 5.0, 1.75], Rf: [0.4, 0.9, 0.1], Rp: [0.9, 0, -0.3], gR: 0, P: [-2.2, 3, 0.6], c: 0.4, shiver: 1, lit: 0.9, hat: 0.3, k: 6 },
   burst: { pel: [4.05, 0], bend: [-0.15, -0.2, -0.2], neck: [0.2, 0.1, 0.45], L: [2.9, 5.9, 0.5], Lf: [0.7, 0.6, 0.2], Lp: [0, 0, 1], P: [-2.6, 4.6, 0.6], tilt: 1.4, pg: 4.6, c: -0.15, el: [0.2, 1, -0.3], bloom: 0.55, flare: 1, lit: 0.95, k: 15 },
   // on its knees, coat open, holding out the last lantern of the seven: its own head
-  kneel: { pel: [1.55, -0.7], bend: [0.1, 0.35, 0.35], neck: [0.35, -0.15, -1.0], L: [0.75, 2.5, 1.75], Lf: [-0.4, 0.5, 0.75], Lp: [-0.4, 0.8, -0.2], R: [-0.75, 2.5, 1.75], Rf: [0.4, 0.5, 0.75], Rp: [0.4, 0.8, -0.2], gR: 0, P: [-2.4, 0.2, 0.4], az: -0.6, tilt: 0.01, pg: 3, c: 0.35, ft: [0.7, 0.5], flare: 1.4, hat: 0.9, shiver: 0.4, lit: 0.55, k: 3 },
+  kneel: { level: 0.45, pel: [1.55, -0.9], bend: [0.35, 0.5, 0.45], neck: [0.75, 0.35, -1.6], cant: 0.1, L: [0.75, 1.9, 2.5], Lf: [-0.4, 0.5, 0.75], Lp: [-0.4, 0.8, -0.2], R: [-0.75, 1.9, 2.5], Rf: [0.4, 0.5, 0.75], Rp: [0.4, 0.8, -0.2], gR: 0, P: [-2.4, 0.2, 0.4], az: -0.6, tilt: 0.01, pg: 3, c: 0.35, ft: [0.7, 0.5], flare: 1.4, hat: 0.9, shiver: 0.4, lit: 0.55, k: 3 },
 }; // prettier-ignore
+// what is not resting has the crook turned ahead of it, unless it says so
+for (const n in POSES) if (!['rest', 'leer', 'tall', 'hush'].includes(n)) POSES[n].sp ??= 0;
 const KEYS = Object.keys(REST).filter((k) => k !== 'k'),
   AT = {};
 let size = 0;
@@ -132,24 +154,7 @@ const POSE = Object.fromEntries(
   }),
 );
 
-/* ---------- the lantern it leaves about, and the thing in the last one ---------- */
-function lanternGeos() {
-  const shell = new Geo(),
-    fire = new Geo(),
-    V1 = 0x4fa08c,
-    V2 = 0x9fdcc0,
-    G = 0xf0b440;
-  shell
-    .add(cyl(0.3, 0.42, 0.12, 6), [V1, V2], { p: [0, 0.12, 0], flat: true })
-    .add(cone(0.56, 0.42, 6), [V2, V1], { p: [0, 1.28, 0], flat: true })
-    .add(new T.TorusGeometry(0.13, 0.035, 4, 8), G, { p: [0, 1.6, 0] });
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * TAU;
-    shell.add(cyl(0.035, 0.035, 0.94, 3), V1, { p: [Math.sin(a) * 0.4, 0.62, Math.cos(a) * 0.4] });
-  }
-  fire.add(cyl(0.36, 0.38, 0.9, 6, true), [0xffdc8c, 0xf07a18], { p: [0, 0.62, 0] });
-  return [shell.build(), fire.build()];
-}
+/* ---------- the thing in the last lantern ---------- */
 function keptOne() {
   // small, dark, sitting with its arms round its knees. You have seen that shape in puddles
   const g = new Geo(),
@@ -167,10 +172,92 @@ function keptOne() {
 }
 
 /* ---------- the model ---------- */
-const X = V(), Y = V(), Z = V(), A = V(), H = V(), J1 = V(), J2 = V(), D = V(), W = V(), Q = V(),
+const X = V(), Y = V(), Z = V(), A = V(), H = V(), J = V(), D = V(), W = V(), Q = V(),
   m4 = new T.Matrix4(), q0 = new T.Quaternion(), q1 = new T.Quaternion(), eu = new T.Euler(), DOWN = V(0, -1, 0); // prettier-ignore
 
-export function lampModel({ M, body, add }) {
+// the paintings he is made from (tools/ignace.py). They have to be here before he is
+const SKIN = 'art/boss/ignace.webp';
+export const painted = () => sheet(SKIN);
+// drips hang straight down and flames stand straight up, whichever way he leans. `mark` says how far along one a point is
+const PLUMB = `#include <skinning_vertex>
+  { vec3 up=(bindMatrixInverse*(skinMatrix*(bindMatrix*vec4(0.,1.,0.,0.)))).xyz; transformed+=(vec3(0.,1.,0.)-up)*(mark.y-mark.x); }`;
+// lays the paintings on. `paint` holds a place on the sheet, how much of it shows, and how deep in shadow it lies
+function skinned(mat) {
+  const u = mat.userData.u,
+    base = mat.onBeforeCompile;
+  u.uArt = { value: sheet.now(SKIN) };
+  u.uFace = { value: new T.Vector4() }; // where the bunch of lanterns is, and how bright
+  u.uTip = { value: new T.Vector4() }; // the one on the pole
+  mat.onBeforeCompile = (s) => {
+    base(s);
+    s.vertexShader =
+      'varying vec3 vAt; varying vec3 vTo;\n' +
+      PAINT.vs +
+      s.vertexShader.replace('#include <begin_vertex>', PAINT.vsMain).replace('#include <skinning_vertex>', PLUMB + ' vMark.xy=vec2(0.); vAt=transformed; vTo=objectNormal;');
+    s.fragmentShader =
+      'varying vec3 vAt; varying vec3 vTo; uniform vec4 uFace, uTip;\n' +
+      PAINT.fs +
+      s.fragmentShader
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `float high; { vec3 art=texture2D(uArt,vPaint.xy).rgb; high=dot(art,vec3(.3,.59,.11));
+            diffuseColor.rgb=mix(diffuseColor.rgb,art*ART,vPaint.z)*(1.-.8*vPaint.w);
+            br=plate*smoothstep(.55,.75,(art.r-art.b)/max(art.r,.001)); }
+          #include <roughnessmap_fragment>
+          gH+=vec2(dFdx(high),dFdy(high))*.025;`,
+        )
+        // what he carries lights him, wherever the sun has gone
+        .replace(
+          '#include <opaque_fragment>',
+          `{ vec3 n=normalize(vTo)*(gl_FrontFacing?1.:-1.), a=uFace.xyz-vAt, b=uTip.xyz-vAt; float la=length(a), lb=length(b);
+            float k=uFace.w*max(0.,dot(n,a)/la*.6+.4)/(1.+la*la*.09)+uTip.w*max(0.,dot(n,b)/lb*.6+.4)/(1.+lb*lb*.2);
+            outgoingLight+=diffuseColor.rgb*(1.-.5*metalnessFactor)*(vec3(.8,.5,.26)*k+vec3(.07,.06,.05)); }
+          #include <opaque_fragment>`,
+        );
+  };
+  mat.customProgramCacheKey = () => 'lamp';
+}
+// lantern glass and flames: lit from inside, so nothing else lights them
+function glassMat() {
+  const m = glowMat(1.7);
+  m.side = T.DoubleSide;
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uArt = { value: sheet.now(SKIN) };
+    s.vertexShader = 'attribute vec4 paint; attribute vec3 mark; varying vec4 vPaint;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPaint=paint;').replace('#include <skinning_vertex>', PLUMB);
+    s.fragmentShader =
+      'varying vec4 vPaint; uniform sampler2D uArt;\n' + s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb*=mix(vColor,texture2D(uArt,vPaint.xy).rgb,vPaint.z);');
+  };
+  m.customProgramCacheKey = () => 'lampglass';
+  return m;
+}
+// what stands up out of him where the hat was: one picture of a fire, always turned to whoever is looking
+function blaze() {
+  const m = new T.Mesh(
+    new T.PlaneGeometry(3, 3).translate(0.15, 1.15, 0),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      uniforms: { t: { value: 0 }, k: { value: 0 } },
+      vertexShader: 'varying vec2 p; void main(){ p=vec2(uv.x*2.-1.,uv.y); vec4 o=modelViewMatrix*vec4(0.,0.,0.,1.); o.xy+=position.xy*length(modelMatrix[0].xyz); gl_Position=projectionMatrix*o; }',
+      fragmentShader: `varying vec2 p; uniform float t,k;
+        float h(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }
+        float n(vec2 q){ vec2 i=floor(q), f=fract(q); f*=f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+        float f(vec2 q){ return n(q)*.55+n(q*2.1+3.)*.3+n(q*4.3+7.)*.15; }
+        void main(){ float y=p.y, x=p.x-.42*y*y-.16*sin(y*6.-t*3.2)*y;
+          vec2 q=vec2(x*3.4,y*2.6-t*1.9); q.x+=(f(q*.7+t*.15)-.5)*2.2*y;
+          float w=mix(.66,.3,smoothstep(.05,1.,y))*smoothstep(-.1,.16,y), n0=f(q+vec2(0.,4.)), body=1.-abs(x)/w;
+          float d=min(body,.75)*.8+(n0-.5)*(1.4+2.2*y)+.06-y*.4; d*=smoothstep(1.,.75,y)*smoothstep(1.,.75,abs(p.x));
+          vec3 c=mix(vec3(.5,.07,.005),vec3(1.,.3,.03),smoothstep(.03,.3,d)); c=mix(c,vec3(1.25,.72,.2),smoothstep(.4,.85,d));
+          gl_FragColor=vec4(c*smoothstep(0.,.4,d)*k,1.); }`,
+    }),
+  );
+  m.frustumCulled = false;
+  m.renderOrder = 1;
+  return m;
+}
+
+export function lampModel({ M, body }) {
   // every bone hangs straight off the body; the arithmetic below says where each one is
   const bones = REST_AT.map((p) => {
     const b = new T.Bone();
@@ -179,26 +266,35 @@ export function lampModel({ M, body, add }) {
     return b;
   });
   body.updateMatrixWorld(true);
+  skinned(M.mat);
   const skel = new T.Skeleton(bones),
-    glass = glowMat(1.7),
+    glass = glassMat(),
     skin = (g, m) => {
       const s = new T.SkinnedMesh(g, m);
       s.frustumCulled = false;
       body.add(s);
       s.bind(skel, s.matrixWorld);
       return s;
-    };
-  skin(unpack(mesh.body), M.mat).castShadow = true;
-  const fire = skin(unpack(mesh.glow), glass),
-    second = skin(unpack(mesh.second), glass);
-  second.visible = false;
+    },
+    // the two of him. Only one is ever seen
+    tending = [skin(unpack(mesh.tend), M.mat), skin(unpack(mesh.tendGlow), glass)],
+    opened = [skin(unpack(mesh.open), M.mat), skin(unpack(mesh.openGlow), glass)],
+    fire = blaze();
+  tending[0].castShadow = opened[0].castShadow = true;
+  body.add(fire);
+  const wear = (o) => {
+    for (const m of tending) m.visible = !o;
+    for (const m of opened) m.visible = !!o;
+    fire.visible = !!o;
+  };
+  wear(0);
   const kept = new T.Mesh(keptOne(), new T.MeshBasicMaterial({ vertexColors: true }));
   kept.visible = false;
   body.add(kept);
 
   M.h = 6.2;
-  M.tall = 1.0; // asks the camera for more room above it
-  M.eye = fire;
+  M.tall = 1.6; // asks the camera for more room above it
+  M.eye = opened[1];
   M.look = 0;
   M.open = 0; // 0 to 1: it stops pretending the lanterns are a face
   M.wane = 0; // 0 to 7: how many lanterns have dropped off, at the end
@@ -215,8 +311,8 @@ export function lampModel({ M, body, add }) {
     lit = 1,
     was = null; // where the body stood a moment ago
   M.pose = (n, _, snap) => {
-    want = POSE[n];
     name = n;
+    want = POSE[n === 'rest' && M.open ? 'leer' : n]; // it does not stand up straight again
     if (snap) {
       cur.set(want.v);
       was = null;
@@ -226,12 +322,13 @@ export function lampModel({ M, body, add }) {
   const g = (k, i = 0) => cur[AT[k] + i];
 
   // a torso joint: position from the parent's, orientation from pitch, yaw, roll
-  const chain = (i, from, x, y, z) => {
+  const chain = (i, from, x, y, z, long = 1) => {
     const b = bones[i],
       p = bones[from];
     b.quaternion.copy(p.quaternion).multiply(q0.setFromEuler(eu.set(x, y, z)));
     b.position
       .set(REST_AT[i][0] - REST_AT[from][0], REST_AT[i][1] - REST_AT[from][1], REST_AT[i][2] - REST_AT[from][2])
+      .multiplyScalar(long)
       .applyQuaternion(p.quaternion)
       .add(p.position);
   };
@@ -243,19 +340,17 @@ export function lampModel({ M, body, add }) {
       .applyQuaternion(bones[i].quaternion)
       .add(bones[i].position);
   };
-  // Three equal lengths from A to H, bulging along Y: with the outer two leaning by the same angle the sum closes exactly.
-  const bow = (len) => {
+  // two lengths from A to H, the joint between them pushed out along Y
+  const bow = (a, b) => {
     X.copy(H).sub(A);
-    const d = clamp(X.length(), 0.2, len * 2.985);
+    const d = clamp(X.length(), 0.3, (a + b) * 0.995);
     X.normalize();
     H.copy(A).addScaledVector(X, d);
     Y.addScaledVector(X, -Y.dot(X)).normalize();
-    const c = (d / len - 1) / 2,
-      s = Math.sqrt(Math.max(0, 1 - c * c));
-    J1.copy(A)
-      .addScaledVector(X, c * len)
-      .addScaledVector(Y, s * len);
-    J2.copy(J1).addScaledVector(X, len);
+    const c = (a * a - b * b + d * d) / (2 * d);
+    J.copy(A)
+      .addScaledVector(X, c)
+      .addScaledVector(Y, Math.sqrt(Math.max(0, a * a - c * c)));
   };
   // turns bone b so that its modelled axis (s along x, or straight down) runs along dir, `up` staying as near as it can
   const alongX = (b, dir, up, s) => {
@@ -264,6 +359,11 @@ export function lampModel({ M, body, add }) {
     if (Y.lengthSq() < 1e-4) Y.set(0, 0, 1).addScaledVector(X, -X.z);
     Y.normalize();
     b.quaternion.setFromRotationMatrix(m4.makeBasis(X, Y, Z.crossVectors(X, Y)));
+  };
+  // a joint of a finger, from the one before it
+  const bend = (i, from, a) => {
+    on(bones[i].position, from, ...REST_AT[i]);
+    bones[i].quaternion.copy(bones[from].quaternion).multiply(q0.setFromAxisAngle(D3.set(0, 0, 1), a));
   };
   const alongDown = (b, dir, fwd) => {
     Y.copy(dir).normalize().negate();
@@ -362,24 +462,36 @@ export function lampModel({ M, body, add }) {
     chain(2, 1, g('bend', 2) + br * 0.03, g('twist') * 0.4, sh * 0.5);
     const look = clamp(M.look, -1.1, 1.1) - g('twist') * 0.75;
     lag.x = snap ? 0 : damp(lag.x, twitch, 26, dt);
-    chain(3, 2, g('neck'), look * 0.3, Math.sin(t * 0.83) * 0.06);
-    chain(4, 3, g('neck', 1) - br * 0.03, look * 0.35, sh);
-    chain(HEAD, 4, g('neck', 2) + Math.sin(t * 0.7 + 2) * 0.04, look * 0.35, lag.x + sh);
-    chain(HAT, HEAD, -g('hat') - open * 0.95 - Math.max(0, vz) * 0.015, 0, open * 0.5 + Math.sin(t * 1.3) * 0.03);
+    const cant = g('cant');
+    chain(3, 2, g('neck'), look * 0.3, cant * 0.6 + Math.sin(t * 0.83) * 0.04);
+    chain(4, 3, g('neck', 1) - br * 0.03, look * 0.35, cant * 0.4 + sh, 1 + open * 0.9);
+    chain(HEAD, 4, g('neck', 2) + Math.sin(t * 0.7 + 2) * 0.04, look * 0.35, lag.x * 0.6 + sh - cant * 0.9, 1 + open * 0.9);
+    bones[HEAD].quaternion.slerp(q0.setFromEuler(eu.set(0.05 + Math.sin(t * 0.7 + 2) * 0.03, M.look * 0.85, lag.x * 0.5 + sh - 0.04)), g('level') * 0.92);
+    chain(HAT, HEAD, -g('hat') * (1 - open) - Math.max(0, vz) * 0.015, 0, Math.sin(t * 1.3) * 0.03);
+    if (open > 0.01) {
+      // the heat holds it up
+      const hat = bones[HAT];
+      on(D1, HEAD, -0.42 + Math.sin(t * 1.1) * 0.05, 9.2 + Math.sin(t * 2.3) * 0.06, 0.05);
+      hat.position.lerp(D1, open);
+      if (M.wane > 0) hat.position.lerp(Q.set(-1.6, 0.3, g('pel', 1) + 1.2), clamp(M.wane - 0.5, 0, 1) ** 2);
+      hat.quaternion.multiply(q0.setFromEuler(eu.set(Math.sin(t * 1.7) * 0.06, 0, open * (0.5 + Math.sin(t * 1.4) * 0.05) + clamp(M.wane - 0.5, 0, 1) * 1.1)));
+    }
 
     /* the bunch of lanterns. Each hangs from the head and swings a little by itself */
-    const bl = Math.min(1.25, g('bloom') + open * 0.72);
+    const bl = Math.min(1.25, g('bloom'));
     for (let i = 0; i < 6; i++) {
       const b = bones[LAMP + i],
-        q = REST_AT[LAMP + i],
-        e = 1 + bl * (0.85 + 0.12 * Math.sin(t * 1.7 + i * 2));
-      on(b.position, HEAD, q[0] * e, 7.75 + (q[1] - 7.75) * e, q[2] - bl * 0.45);
-      const a = t * (1.1 + i * 0.13) + i * 1.9;
-      b.quaternion.copy(bones[HEAD].quaternion).multiply(q0.setFromEuler(eu.set(Math.sin(a) * 0.09 - lag.z * 0.05, bl * -0.25 * Math.sign(q[0]), Math.cos(a) * 0.1 + bl * q[0] * -0.55))); // prettier-ignore
+        q = ROUND[i],
+        c = CROWD[i],
+        e = 1 + bl * (0.85 + 0.12 * Math.sin(t * 1.7 + i * 2)) + open * 0.03 * Math.sin(t * 2.1 + i * 1.7);
+      on(b.position, HEAD, lerp(q[0], c[0], open) * e, FACE[1] + (lerp(q[1], c[1], open) - FACE[1]) * e, lerp(q[2], c[2], open) - bl * 0.45);
+      const a = t * (1.1 + i * 0.13) + i * 1.9,
+        sway = 0.35 + 0.65 * open; // held by their arms until then
+      b.quaternion.copy(bones[HEAD].quaternion).multiply(q0.setFromEuler(eu.set((Math.sin(a) * 0.09 - lag.z * 0.05) * sway, bl * -0.25 * Math.sign(q[0]), Math.cos(a) * 0.1 * sway + bl * q[0] * -0.55 + LEAN[i] * open))); // prettier-ignore
       const gone = clamp(M.wane - i, 0, 1);
       if (gone > 0) {
         // it lets go, drops and lies where it fell
-        b.position.lerp(Q.set(q[0] * 2.6, 0.35, g('pel', 1) + 2.0 + Math.abs(q[0]) * 0.5 - i * 0.12), gone * gone);
+        b.position.lerp(Q.set(q[0] * 2, 0.35, g('pel', 1) + 2.0 + Math.abs(q[0]) * 0.5 - i * 0.12), gone * gone);
         b.position.y = Math.max(0.35, lerp(b.position.y, 0.35, gone * gone));
         b.quaternion.slerp(q0.setFromEuler(eu.set(1.35, i * 1.3, 0.4)), gone);
       }
@@ -393,14 +505,14 @@ export function lampModel({ M, body, add }) {
     A.set(g('P'), g('P', 1) + br * 0.05, g('P', 2));
     const pg = g('pg');
     rod.position.copy(A).addScaledVector(D, -pg);
-    // its hook looks forward when the pole stands, and up when it lies
-    Z.set(0, Math.max(0, 0.9 - Math.abs(D.y)) * 1.5, 1).addScaledVector(D, -(Z.y * D.y + D.z));
+    // its hook looks forward when the pole stands (or out to the side), and up when it lies
+    Z.set(-g('sp'), Math.max(0, 0.9 - Math.abs(D.y)) * 1.5, 1 - g('sp')).addScaledVector(D, -Z.dot(D));
     if (Z.lengthSq() < 0.02) Z.set(0, 1, 0);
     Z.normalize();
     rod.quaternion.setFromRotationMatrix(m4.makeBasis(X.crossVectors(D, Z), D, Z));
     const hk = bones[HOOK];
     hk.position
-      .set(0, POLE + 0.62, 0.62)
+      .set(0, POLE + 0.36, 0.66)
       .applyQuaternion(rod.quaternion)
       .add(rod.position);
     if (dt > 0) {
@@ -415,7 +527,7 @@ export function lampModel({ M, body, add }) {
     }
     last.copy(hk.position);
     hk.quaternion.setFromEuler(eu.set(swing.z, 0, -swing.x));
-    M.tip.set(0, -1.12, 0).applyQuaternion(hk.quaternion).add(hk.position);
+    M.tip.set(0, -1.42, 0).applyQuaternion(hk.quaternion).add(hk.position);
     const grip = (out, off) => out.copy(A).addScaledVector(D, off),
       GA = grip(V1a, 0),
       GB = grip(V1b, g('sL')),
@@ -427,35 +539,48 @@ export function lampModel({ M, body, add }) {
         K = i ? 'R' : 'L',
         w = g(i ? 'gR' : 'gL');
       H.set(g(K) + sd * Math.sin(t * 43) * g('shiver') * 0.03, g(K, 1) + Math.sin(t * 1.4 + i) * 0.06, g(K, 2));
-      if (w > 0.01) H.lerp(i ? GA : GB, w);
+      on(A, 2, sd * SHOULDER[0], SHOULDER[1], 0);
+      // the hand itself: flat on the floor, as posed, or shut round the pole with the thumb towards its top
+      F.set(g(K + 'f'), g(K + 'f', 1), g(K + 'f', 2)).lerp(D2.set(sd * 0.35, -0.12, 0.95), hp);
+      N.set(-g(K + 'p'), -g(K + 'p', 1), -g(K + 'p', 2)).lerp(D3.set(0, 1, 0.1), hp);
+      if (w > 0.01) {
+        const G = i ? GA : GB;
+        D1.copy(G).sub(A).setY(0).normalize().add(D2.set(-sd * 0.25, 0, 0.55));
+        D1.addScaledVector(D, -D1.dot(D)).normalize(); // the way the fingers reach past it
+        D2.crossVectors(D, D1).multiplyScalar(sd); // the back of the hand
+        F.lerp(D1, w).normalize();
+        N.lerp(D2, w).normalize();
+        H.lerp(D3.copy(G).addScaledVector(D1, -0.4).addScaledVector(D2, 0.15), w);
+      }
       if (hp > 0.01) {
         const q = walk(2 + i, sd * g('H'), g('pel', 1) + g('H', 1) + (i ? 0.25 : -0.25), dt, gait, snap || hp < 0.3);
         H.lerp(q.setY(q.y + 0.22), smooth(hp));
       }
-      on(A, 2, sd * 0.55, 6.2, 0);
-      const E = Q.set(sd * g('el'), g('el', 1), g('el', 2));
-      Y.copy(E);
-      bow(LL);
-      const U = UP + i;
-      E.copy(Y); // the way the elbows point also says which side of the sleeve is up
-      if (E.y < -0.2) E.negate();
+      Y.set(sd * g('el'), g('el', 1), g('el', 2));
+      bow(UPPER, FORE);
+      const U = UP + i,
+        U2 = U + 2;
       bones[U].position.copy(A);
-      bones[U + 2].position.copy(J1);
-      bones[U + 4].position.copy(J2);
-      bones[U + 6].position.copy(H);
-      alongX(bones[U], D1.copy(J1).sub(A), UPW, sd);
-      alongX(bones[U + 2], D1.copy(J2).sub(J1), UPW, sd);
-      alongX(bones[U + 4], D1.copy(H).sub(J2), UPW, sd);
-      // the hand itself: flat on the floor, or as posed
-      D1.set(g(K + 'f'), g(K + 'f', 1), g(K + 'f', 2)).lerp(D2.set(sd * 0.35, -0.12, 0.95), hp);
-      D2.set(-g(K + 'p'), -g(K + 'p', 1), -g(K + 'p', 2)).lerp(D3.set(0, 1, 0.1), hp);
-      alongX(bones[U + 6], D1, D2, sd);
-      const fin = bones[U + 8];
-      fin.position
-        .set(sd * 0.34, 0, 0)
-        .applyQuaternion(bones[U + 6].quaternion)
-        .add(H);
-      fin.quaternion.copy(bones[U + 6].quaternion).multiply(q0.setFromEuler(eu.set(0, 0, -sd * (g('c') + Math.sin(t * 1.9 + i * 2) * 0.09))));
+      bones[U2].position.copy(J);
+      alongX(bones[U], D1.copy(J).sub(A), UPW, sd);
+      alongX(bones[U2], D1.copy(H).sub(J), UPW, sd);
+      // the cape gives way to an arm that is lifted
+      const cape = bones[CAPE + i],
+        up = D1.copy(J).sub(A).normalize().applyQuaternion(q0.copy(bones[2].quaternion).invert()).y;
+      cape.position.copy(A);
+      cape.quaternion.copy(bones[2].quaternion).multiply(q1.setFromAxisAngle(D2.set(0, 0, 1), sd * clamp((Math.asin(clamp(up, -1, 1)) + 0.75) * 0.55, 0, 0.9)));
+
+      const hand = bones[HAND + i],
+        curl = Math.max(g('c'), w * 1.15) + Math.sin(t * 1.9 + i * 2) * 0.07 * (1 - w);
+      hand.position.copy(H);
+      alongX(hand, F, N, sd);
+      for (const [b, c1, c2] of [
+        [FINGER + i, curl, curl * 1.35],
+        [POINT + i, i ? curl : curl * (1 - g('ix')), i ? curl * 1.35 : curl * (1 - g('ix')) * 1.35],
+      ]) {
+        bend(b, HAND + i, -sd * c1);
+        bend(b + 2, b, -sd * c2);
+      }
     }
 
     /* legs */
@@ -468,36 +593,34 @@ export function lampModel({ M, body, add }) {
         D1.set(sd * g('F'), g('F', 1), g('F', 2)).lerp(grip(D2, i ? 0 : -0.7).setX(D2.x + sd * 0.12), 0.85);
         H.lerp(D1, smooth(gf));
       }
-      on(A, 0, sd * 0.26, 4.1, 0);
-      Y.set(sd * 0.45, 0.25, 1).lerp(D3.set(sd * 0.5, 0.2, -1), gf);
-      bow(KL);
+      on(A, 0, sd * HIPS[0], HIPS[1], 0);
+      Y.set(sd * 0.32, 0.1, 1).lerp(D3.set(sd * 0.5, 0.2, -1), gf);
+      bow(LEG, LEG);
       bones[U].position.copy(A);
-      bones[U + 2].position.copy(J1);
-      bones[U + 4].position.copy(J2);
-      bones[U + 6].position.copy(H);
+      bones[U + 2].position.copy(J);
+      bones[U + 4].position.copy(H);
       D3.copy(Y);
-      alongDown(bones[U], D1.copy(J1).sub(A), D3);
-      alongDown(bones[U + 2], D1.copy(J2).sub(J1), D3);
-      alongDown(bones[U + 4], D1.copy(H).sub(J2), D3);
-      eu.set(gf * 1.2 + (paws[i].t < 1 ? paws[i].y * 0.7 : 0), sd * 0.25, 0);
-      bones[U + 6].quaternion.setFromEuler(eu);
-      knee[i].copy(J1).lerp(J2, 0.4).sub(A);
+      alongDown(bones[U], D1.copy(J).sub(A), D3);
+      alongDown(bones[U + 2], D1.copy(H).sub(J), D3);
+      eu.set(gf * 1.2 + (paws[i].t < 1 ? paws[i].y * 0.7 : 0), sd * 0.45, 0);
+      bones[U + 4].quaternion.setFromEuler(eu);
+      knee[i].copy(J).sub(A);
     }
 
     /* the coat falls straight down whatever the hips are doing, and lets the knees through */
     lag.z = damp(lag.z, clamp(vz, -9, 9) * 0.05, 5, dt);
     lag.y = damp(lag.y, clamp(vx, -9, 9) * 0.05, 5, dt);
-    const fl = g('flare') + open * 0.12;
+    const fl = g('flare') + open * 0.1;
     for (let i = 0; i < 4; i++) {
       const sd = i & 1 ? -1 : 1,
         fr = i < 2 ? 1 : -1,
         kn = knee[i & 1],
         ky = Math.max(0.5, -kn.y),
         ph = t * 1.3 + i * 1.7;
-      D1.set(sd * (0.06 + fl * 0.42) - lag.y + Math.sin(ph) * 0.03, -1, fr * (0.03 + fl * (fr > 0 ? 0.1 : 0.28)) - lag.z + Math.cos(ph) * 0.03);
+      D1.set(sd * (0.0 + fl * 0.42) - lag.y + Math.sin(ph) * 0.03, -1, fr * (0.03 + fl * (fr > 0 ? 0.1 : 0.28)) - lag.z + Math.cos(ph) * 0.03);
       if (fr > 0 && gf < 0.5) {
         D1.z = Math.max(D1.z, (kn.z / ky) * 0.8);
-        D1.x += (kn.x / ky) * 0.35;
+        D1.x += (kn.x / ky) * 0.12;
       } else if (gf < 0.5) D1.z = Math.min(D1.z, 0.02);
       D1.normalize();
       panel[i].lerp(D1, snap ? 1 : 1 - Math.exp(-11 * dt)).normalize();
@@ -523,16 +646,25 @@ export function lampModel({ M, body, add }) {
 
     /* light */
     if (M.open) {
-      open = damp(open, M.open, 3.2, dt);
-      second.visible = M.wane < 6.5;
+      open = snap ? 1 : damp(open, M.open, 5, dt);
+      if (!opened[0].visible) wear(1);
     }
     const flick = 1 + Math.sin(t * 11) * 0.035 + Math.sin(t * 23.7) * 0.035;
     lit = damp(lit, g('lit') * (1 - Math.min(0.92, M.wane * 0.14)), 9, dt);
-    // tallow yellow at first; opened, it burns pale and green at the edges
-    glass.color.setRGB(1.75 * lit * flick, lerp(1.55, 1.95, open) * lit * flick, lerp(1.2, 1.7, open) * lit * flick);
+    glass.color.setScalar(1.25 * lit * flick);
+    const U = M.mat.userData.u;
+    on(D1, HEAD, 0, 7.7, 0.9);
+    U.uFace.value.set(D1.x, D1.y, D1.z, lit * flick * 1.5);
+    U.uTip.value.set(M.tip.x, M.tip.y, M.tip.z, flick * 0.9);
+    if (fire.visible) {
+      on(fire.position, HEAD, 0.04, 8.5, 0.05);
+      fire.scale.setScalar(0.55 + 0.3 * open);
+      fire.material.uniforms.t.value = t;
+      fire.material.uniforms.k.value = open * Math.min(1.2, lit) * clamp(1.5 - M.wane * 0.4, 0, 1);
+    }
     kept.visible = M.show > 0;
     if (kept.visible && M.show <= 1) {
-      on(kept.position, HEAD, 0, 7.5, 0.95);
+      on(kept.position, HEAD, 0, 7.95, 0.6);
       kept.quaternion.copy(bones[HEAD].quaternion);
       kept.scale.setScalar(1.2 * M.show);
     }
@@ -547,12 +679,14 @@ export function lampModel({ M, body, add }) {
   M.drop = () => {
     skel.dispose();
     glass.dispose();
+    fire.geometry.dispose();
+    fire.material.dispose();
     kept.material.dispose();
     M.undo?.(); // gives the island its daylight back
   };
   M.update(0, 0, 0);
 }
-const V1a = V(), V1b = V(), D1 = V(), D2 = V(), D3 = V(), UPW = V(0, 1, 0), COATS = [0, 1, 2, 3]; // prettier-ignore
+const V1a = V(), V1b = V(), F = V(), N = V(), D1 = V(), D2 = V(), D3 = V(), UPW = V(0, 1, 0), COATS = [0, 1, 2, 3]; // prettier-ignore
 
 /* ================================================================ the fight */
 const O = new T.Object3D(),
@@ -580,9 +714,8 @@ export function lampStart(g, B) {
       burn: 0,
     });
   // every lantern that is not on the body is drawn from these two
-  const [shell, fire] = lanternGeos(),
-    N = 12;
-  L.pool = [new T.InstancedMesh(shell, pbr({}, 'metal'), N), new T.InstancedMesh(fire, glowMat(1.6), N)];
+  const N = 12;
+  L.pool = [new T.InstancedMesh(unpack(mesh.lamp), pbr({}, 'metal'), N), new T.InstancedMesh(unpack(mesh.lampGlow), glowMat(1.5), N)];
   for (const m of L.pool) {
     m.frustumCulled = false;
     m.count = 0;
@@ -595,7 +728,6 @@ export function lampStart(g, B) {
     for (const [c, day] of L.base.sky) c.copy(day);
     for (const m of L.pool) {
       m.removeFromParent();
-      m.geometry.dispose();
       m.material.dispose();
       m.dispose();
     }
@@ -623,11 +755,11 @@ export function lampStart(g, B) {
   g.film(
     5.2,
     (k) => {
-      const u = smooth(clamp((k - 0.22) / 0.5, 0, 1)),
+      const u = smooth(clamp((k - 0.21) / 0.36, 0, 1)),
         v = smooth(clamp((k - 0.68) / 0.3, 0, 1)),
         r = (lerp(5.4, 8.6, u) + v * 1.6) * q,
         a = a0 - 0.5 + k * 0.55;
-      return [e.x + Math.sin(a) * r, lerp(1.7, 1.1, u) + v * 2.6, e.z + Math.cos(a) * r, e.x, lerp(0.9, 5.6, u) - v * 0.9, e.z];
+      return [e.x + Math.sin(a) * r, lerp(1.7, 1.1, u) + v * 2.6, e.z + Math.cos(a) * r, e.x, lerp(0.9, 6.0, u) - v * 0.7, e.z];
     },
     0.45,
     0.8,
@@ -784,7 +916,7 @@ function snuffLamp(g, e, l, struck) {
     t = 6.5;
   g.fx.pool(l.x, l.z, r, t);
   e.L.dark.push({ x: l.x, z: l.z, r, t });
-  g.fx.shards(l.x, 1, l.z, 9, [0x4fa08c, 0xffd98a, 0x9fdcc0], 6);
+  g.fx.shards(l.x, 1, l.z, 9, [0x3b7a6a, 0xffd98a, 0x9fdcc0], 6);
   g.fx.ring(l.x, l.z, l.r, 0x9a6bff, 0.5);
   g.fx.burst(l.x, 0.8, l.z, 14, [0x160a33, 0x9a6bff], 5);
   g.num(l.foe, 'Out', 'dot');
@@ -1293,7 +1425,7 @@ const MOVES = {
         if (t < (warn + burn) * q) return true;
         e.L.loose = e.L.loose.filter((v) => v !== sun);
         g.fx.burst(sun.x, sun.y + 1, sun.z, 22, [AMBER, 0xffffff], 9);
-        g.fx.shards(sun.x, sun.y, sun.z, 12, [0x4fa08c, 0xffd98a], 7);
+        g.fx.shards(sun.x, sun.y, sun.z, 12, [0x3b7a6a, 0xffd98a], 7);
         sfx('shatter');
         return false;
       });
@@ -1579,9 +1711,9 @@ function lampOpen(g, e) {
     (k) => {
       const u = smooth(clamp((k - 0.3) / 0.6, 0, 1)),
         v = smooth(clamp((k - 0.52) / 0.36, 0, 1)), // back in, until they can see you
-        r = (lerp(6.2, 9.2, u) - v * 3.9) * q,
+        r = (lerp(8.2, 11.2, u) - v * 3.6) * q,
         a = s + 0.4 - k * 0.45;
-      return [e.x + Math.sin(a) * r, lerp(4.6, 2.6, u) + v * 3.6, e.z + Math.cos(a) * r, e.x, lerp(4.5, 5.1, u) + v * 1.6, e.z];
+      return [e.x + Math.sin(a) * r, lerp(4.6, 2.6, u) + v * 3.6, e.z + Math.cos(a) * r, e.x, lerp(5.2, 6.2, u) + v * 0.6, e.z];
     },
     0.3,
     0.7,
@@ -1611,7 +1743,7 @@ function lampOpen(g, e) {
     g.post.kick = 1;
     g.post.wash = 0.35;
     g.post.wave(e.x, 5, e.z, 2.2, g.cam);
-    g.fx.shards(e.x, 6, e.z, 34, [0x4fa08c, 0xffd98a, 0x9fdcc0], 9);
+    g.fx.shards(e.x, 6, e.z, 34, [0x3b7a6a, 0xffd98a, 0x6fae98], 9);
     g.fx.ring(e.x, e.z, 13, 0xffd98a, 0.9);
     g.fx.beam(e.x, e.z, 0.8, 0xfff0a8, 0.5, 20);
     g.fx.crack(e.x, e.z, 4.5, 30);
@@ -1648,14 +1780,14 @@ export function lampDie(g, e) {
       // from far off, down to its hands, and away again as it comes apart
       const u = smooth(clamp(k / 0.52, 0, 1)),
         out = smooth(clamp((k - 0.76) / 0.18, 0, 1)),
-        r = (lerp(8.6, 4.6, u) + out * 6) * q,
+        r = (lerp(10.6, 6.4, u) + out * 5) * q,
         b = a - u * 0.55;
       return [
         e.x + Math.sin(b) * r,
         lerp(4.4, 2.5, u) + out * 2.6,
         e.z + Math.cos(b) * r,
         e.x + Math.sin(e.face) * 1.2 * u,
-        lerp(4, 2.75, u) - out * 0.8,
+        lerp(5, 2.9, u) - out * 0.8,
         e.z + Math.cos(e.face) * 1.2 * u,
       ];
     },
@@ -1667,7 +1799,7 @@ export function lampDie(g, e) {
   sfx('shatter');
   setMood(0);
   g.shake(1);
-  g.fx.shards(e.x, 5, e.z, 34, [0x4fa08c, 0xffd98a, 0xf6e4b8], 9);
+  g.fx.shards(e.x, 5, e.z, 34, [0x3b7a6a, 0xffd98a, 0xf6e4b8], 9);
   M.open = 1;
   M.pose('clutch');
   e.kx = e.kz = e.sqv = 0;
