@@ -370,7 +370,7 @@ class Ground {
     const slab = new T.Color(pal.path),
       worn = new T.Color(pal.rock[1]);
     if (!p.boss)
-      paving(
+      p.flags = paving(
         L,
         R,
         p.r + 0.4,
