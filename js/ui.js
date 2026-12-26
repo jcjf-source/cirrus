@@ -715,7 +715,7 @@ export class UI {
       });
       if (B.fight) {
         const guards = guardCount(B);
-        const status = B.notice || (B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
+        const status = B.notice || B.fight.status?.(B) || (B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
           B.who === 'guest' ? (B.onFoot ? 'On foot' : B.actions.length + ' / 3 memories') :
           B.who === 'parasol' ? (B.phase === 1 ? 'Black sun' : 'Living shadow') :
           !B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards');
@@ -1127,7 +1127,7 @@ export class UI {
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
     const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${up ? ', better than what you wear' : ''}">${this.art(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
+    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
   }
   kind(it) {
     if (it.trophy) return it.myth ? 'Imprinted trophy' : 'Trophy';

@@ -64,8 +64,10 @@ export function clearPanels(g, owner) {
   }
 }
 
-// Use the actual attack shape. The first contact opens a passage immediately.
-export function smashPanels(g, x, z, r, face) {
+// A sword swing, shockwave or skill can cut a support with its actual shape.
+// Hit scenery independently from enemies, so it cannot grant leech or on-kill effects.
+export function strikeScenery(g, x, z, r, face) {
+  g.boss?.strikeScenery?.(x, z, r, face);
   if (!g.world.panels?.length) return;
   for (const panel of g.world.panels) {
     if (panel.stones.some((s) => Math.hypot(s.x - x, s.z - z) < r + s.r &&

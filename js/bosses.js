@@ -64,7 +64,21 @@ const orchard = async (who, body, sculpture) => {
   return m[who](mesh);
 };
 const FETCH = {
-    widow: () => orchard('widow', import('./boss_widow.js'), import('./mesh/boss_widow.js')),
+    widow: async () => {
+      const [body, { widow }] = await Promise.all([
+        orchard('widow', import('./boss_widow.js'), import('./mesh/boss_widow.js')),
+        import('./fight_widow.js'),
+      ]);
+      await widow.load();
+      return { ...body, fight: widow };
+    },
+    pippin: async () => {
+      const [body, { pippin }] = await Promise.all([
+        orchard('pippin', import('./boss_pippin.js'), import('./mesh/boss_pippin.js')),
+        import('./fight_pippin.js'),
+      ]);
+      return { ...body, fight: pippin };
+    },
     // A new model may reuse its existing court fight: these bring a body and nothing else
     pascal: () => shelf('pascal', import('./mesh/boss_pascal.js')),
     doves: () => shelf('doves', import('./mesh/boss_doves.js')),

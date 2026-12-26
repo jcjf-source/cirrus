@@ -6,9 +6,9 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 ## Where we are
 
-The [playable prototype](README.md#try-the-campaign) has the full chart, 144 sites, six Beyond trials and one repeatable Descent. Ten bosses have their original bodies and fights, including all five on the [Halcyon Shelf](BOSSES.md#playing-the-shelf). The other 56 have individual attack scripts on existing rigs. The shared scenery, placeholder models and provisional rewards let us play through the route while art is in production.
+The [playable prototype](README.md#try-the-campaign) has the full chart, 144 sites, six Beyond trials and one repeatable Descent. Twelve bosses have their original bodies and fights, including all five on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and both [Orchard branches](BOSSES.md#playing-the-orchard-branches). The other 54 have individual attack scripts on existing rigs. The shared scenery, placeholder models and provisional rewards let us play through the route while art is in production.
 
-The [four Shelf enemies](ENEMIES.md#1-halcyon-shelf) have playable attacks on temporary bodies. [Practice](README.md#practice-and-artwork) offers each encounter and the mixed Fountain Court pack. The [Shelf browser check](tools/shelf-playtest.mjs) covers their counters, both branch bosses, Dame Parasol and the Other Guest.
+The [four Shelf enemies](ENEMIES.md#1-halcyon-shelf) have playable attacks on temporary bodies. [Practice](README.md#practice-and-artwork) offers each encounter and the mixed Fountain Court pack. The [browser check](tools/shelf-playtest.mjs) covers their counters, the four new Shelf fights and the [Orchard Widow and Pippin](tools/orchard-playtest.mjs).
 
 The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
@@ -16,7 +16,7 @@ The Gladiator is the only playable class. The first three fragments share one so
 
 **Favour punishing combat.** Expect first attempts to fail when players ignore a tell, stand in a hazard or bring a weak build. Test whether the player can describe the mistake and recover by learning the fight. If both outcomes seem plausible, tune towards the harder fight. Keep warnings legible and the counter reliable at low frame rates and on touch.
 
-The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
+The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Practice links to the first four equipment turnarounds. Six boss medallions and seven item paintings are in use. The three new swords and The Condemned still need bespoke meshes. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
 
 ## Next sprint
 
@@ -24,7 +24,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 2. Compare Pascal, the Nine Doves, Dame Parasol, the Other Guest and Aurelienne. Test telegraphs, arena spacing, deaths and rematches. Check the Guest’s transition out of the basin at half life, including a hit during a replay. Use the [practice links](README.md#practice-and-artwork).
 3. Try five Gladiator builds against a dense pack and a mobile ruler. Log damage by source and check whether both faces of each fragment have a useful role.
 4. Compare the two paths through the Descent with ordinary gear. Tune the provisional six-minute target, the altar cost and the reward for finishing late.
-5. Check that players recognise the Keeper’s rush and Runner’s guards in the branch duels. The next boss pair is the Orchard Widow and Pippin. Start with the Widow's cuttable trellises, then try catching Pippin's seed. Pair the [Thornbound Gardener and Orchard Maw](ENEMIES.md#2-painted-orchards) on the approach.
+5. Check that players recognise the Keeper’s rush and Runner’s guards in the branch duels. In the Orchards, test whether players can spot one cuttable knot on each strand and catch Pippin’s seed on a phone. Pair the [Thornbound Gardener and Orchard Maw](ENEMIES.md#2-painted-orchards) on the approach.
 6. Give the next realms their own objectives, loot and scenery. Verify four polished realms before recruiting a second class.
 
 **Before expanding**, check whether players can explain where a power came from, predict how it behaves and find a reason to swap it. If one face wins every encounter, change its targeting or timing before adding sockets.

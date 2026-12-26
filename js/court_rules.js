@@ -4,6 +4,14 @@ export function inFan(origin, yaw, radius, half, x, z) {
   return d <= radius && dx * Math.sin(yaw) + dz * Math.cos(yaw) >= d * Math.cos(half) - 1e-8;
 }
 
+// The knot is at sword height inside the arch. Only a blow which can
+// actually reach it can sever the span. A shockwave hits in all directions.
+export function hitsKnot(knot, x, z, r, face) {
+  const radius = r + knot.r;
+  if (face === undefined) return Math.hypot(knot.x - x, knot.z - z) <= radius;
+  return inFan({ x, z }, face, radius, 1.45, knot.x, knot.z);
+}
+
 // Clamping a distant endpoint to the rim pulls an off-centre charge away from
 // its warning. Intersect the actual aim ray with the ring instead.
 export function toRim(B, start, yaw, margin) {
@@ -87,7 +95,24 @@ export function vaultPath(u, sunk) {
   return { travel: ease(run), y };
 }
 
-// Strike marker shared by the Shelf rigs.
+// Pippin aims the first bounce towards the player's side of the ring. If
+// that would hide a landing inside his husk, turn the whole route away.
+// Rotating the route as a unit keeps all the strides the same length.
+export function seedRoute(B, husk, player, two, side) {
+  const r = Math.min(B.r * 0.45, 7.3), stride = side * 0.96;
+  const yaw = Math.atan2(player.x - B.x, player.z - B.z);
+  let path;
+  for (let j = 0; j < 14; j++) {
+    path = Array.from({ length: two ? 4 : 3 }, (_, i) => {
+      const a = yaw + i * stride + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.46;
+      return { x: B.x + Math.sin(a) * r, z: B.z + Math.cos(a) * r };
+    });
+    if (path.every((p) => Math.hypot(p.x - husk.x, p.z - husk.z) >= 3.65)) break;
+  }
+  return path;
+}
+
+// Strike marker shared by the painted rigs.
 export function cueProgress(elapsed, duration, hit, key = 0.6) {
   if (!duration) return 0;
   const t = Math.min(duration, Math.max(0, elapsed));

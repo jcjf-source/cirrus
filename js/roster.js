@@ -25,8 +25,8 @@ const cast = {
   parasol: ['Dame Parasol', 'weaver', 'Shelter in the shade until it turns crimson.'],
   guest: ['The Other Guest', 'votary', 'The basin repeats your last three moves. Evade them to expose him.'],
 
-  widow: ['The Orchard Widow', 'weaver', 'Her trellises hold her guard in place. Cut them down.'],
-  pippin: ['Pippin, the Last Seed', 'candle', 'Catch the seed before it takes root and heals him.'],
+  widow: ['The Orchard Widow', 'weaver', 'Strike a gold knot to cut the strand. Dodge her fall, then attack.'],
+  pippin: ['Pippin, the Last Seed', 'candle', 'Stand in the gold ring to catch the seed. Strike the husk while it’s open.'],
   gleaner: ['The Gleaner', 'solarius', 'Take the fruit before it ripens into a shower of sparks.'],
   banquet: ['The Guest Beneath the Table', 'bellbearer', 'The floor swells. An entire row is about to vanish.'],
 
