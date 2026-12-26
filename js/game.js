@@ -4,7 +4,7 @@ import { T, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, a
 import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
 import { swordGeo } from './sword.js';
-import { bodyOf, fetchRealm } from './locals.js';
+import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
 import { foeModel, shatterGeo } from './foes.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
@@ -271,8 +271,13 @@ class Core {
   }
   // A victory must always belong to the named encounter.
   async invite(v = this.s) {
+    // Only the Usher is in the opening meadow. Direct boss rematches have
+    // no approach at all, so keep the other local paintings off both paths.
+    const locals = v.first
+      ? fetchLocal('usher').then(() => ['usher'], (error) => { console.warn(error); return []; })
+      : v.boss && v.length === 0 ? [] : fetchRealm(v.node);
     const [kinds] = await Promise.all([
-      v.first || (v.boss && v.length === 0) ? [] : fetchRealm(v.node),
+      locals,
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
     ]);
     // An optional painting can arrive after its combat type. Prime its
@@ -584,7 +589,7 @@ class Core {
     return !!this.boss || this.foes.some((e) => this.active(e));
   }
   // The foe you most likely mean: the stick speaks first, then distance. Null when you are clearly pointing elsewhere.
-  target(range = 9) {
+  target(range = 9, candidates = this.boss?.aimPoints ?? this.foes) {
     const p = this.p,
       i = this.in,
       stick = Math.hypot(i.mx, i.my) > 0.25,
@@ -592,8 +597,7 @@ class Core {
       w = stick ? 2.6 : 1.1;
     let b = null,
       bs = Infinity;
-    // A suspended boss can offer cuttable supports to aim assist.
-    for (const e of this.boss?.aimPoints ?? this.foes) {
+    for (const e of candidates) {
       if (e.dead || e.born > 0) continue;
       const dx = e.x - p.x,
         dz = e.z - p.z,
@@ -613,11 +617,11 @@ class Core {
     }
     return b;
   }
-  aim() {
+  aim(candidates) {
     const p = this.p,
       i = this.in;
     if (!i.touch && i.ground) return Math.atan2(i.ground.x - p.x, i.ground.z - p.z);
-    const t = (p.tgt = this.target());
+    const t = (p.tgt = this.target(9, candidates));
     if (t) return Math.atan2(t.x - p.x, t.z - p.z);
     return Math.hypot(i.mx, i.my) > 0.2 ? Math.atan2(i.mx, i.my) : this.hero.face;
   }

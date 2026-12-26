@@ -35,7 +35,15 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   atCue(guest, 'row', 0.35);
   const table = guest.row;
   check(table.parts.every(p => p.floor.mesh.parent && p.warning) && !table.open, 'A marked row has three sections and a lid');
-  g.fire({ id: 'attack', n: 0 });
+  const saved = { touch: g.in.touch, mx: g.in.mx, my: g.in.my };
+  Object.assign(g.in, { touch: true, mx: 0, my: 0 });
+  place(g.p, table.bell.x - guest.B.x + 2, table.bell.z - guest.B.z);
+  g.hero.face = Math.PI / 2; // facing away from the lid
+  g.start('attack');
+  Object.assign(g.in, saved);
+  check(g.p.act.tgt === table.bell, 'A thumb tap targets the lid even with the boss behind it');
+  wait(() => table.open, 'sword reaches lid');
+  check(g.target(40) === guest, 'Opening the lid returns aim to the boss');
   check(table.open && table.parts[1].floor.dead && !table.parts[0].floor.dead, 'A real swing clears exactly the marked place');
   atCue(guest, 'choke');
   check(guest.vuln > 0 && g.p.hp === hp, 'Standing in the opened place wedges the jaws');

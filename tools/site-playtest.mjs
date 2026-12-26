@@ -24,6 +24,15 @@ export function checkRelics(g, check) {
 export function checkSite({ g, node, walk, until, check, step }) {
   const o = g.objective;
   const cut = q => strikeScenery(g, q.x, q.z, 0.4);
+  function swing(q) {
+    walk(q, 2.5);
+    const saved = { touch: g.in.touch, mx: g.in.mx, my: g.in.my };
+    Object.assign(g.in, { touch: true, mx: 0, my: 0 });
+    g.hero.face = 0;
+    g.start('attack');
+    Object.assign(g.in, saved);
+    check(g.p.act.tgt === q, 'swing missed a nearby breakable');
+  }
   check(o.local && o.B && !o.drill, 'wrong objective');
   if (node.key === 'arrival') {
     check(o.plots.length === 2 && o.locked, 'landing needs both props');
@@ -41,7 +50,8 @@ export function checkSite({ g, node, walk, until, check, step }) {
       check(fruit.fx.dead && !plot.done && !plot.item.fx.dead && !plot.fruit, 'missing bough on revival');
     }
     for (const plot of o.plots) {
-      cut(plot);
+      swing(plot.item);
+      until(() => plot.item.fx.dead, 'breakable struck');
       if (!o.shelf) {
         check(plot.fruit && !plot.done, 'fruit must be collected');
         walk(plot);
@@ -94,12 +104,13 @@ export function checkSite({ g, node, walk, until, check, step }) {
   } else if (node.key === 'clue' && o.shelf) {
     until(() => o.awake, 'reflection draws first');
     const decoy = o.pools.find(q => q !== o.pretender);
-    cut(decoy);
+    swing(decoy);
+    until(() => !o.awake, 'decoy struck');
     check(!o.awake && !o.solved && !g.s.finished, 'decoy completed the puzzle');
     until(() => o.awake, 'second reflection');
     check(g.objectiveTarget() === o.pretender && o.pretender.echo.root.position.y > 0, 'reflection not marked');
-    cut(o.pretender);
-    step();
+    swing(o.pretender);
+    until(() => g.s.finished, 'rising reflection struck');
     check(g.s.finished && o.pools.every(q => !q.echo.root.parent), 'reflection persisted on clear');
   } else if (node.key === 'clue') {
     until(() => o.plates, 'empty table');
