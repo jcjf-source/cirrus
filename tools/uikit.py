@@ -151,32 +151,65 @@ save(cut(CHROME.crop((906, 590, 1028, 712))), 'wax', 96)
 save(cut(CHROME.crop((1054, 602, 1152, 700)), 21, 9), 'close', 98)
 save(clear(CHROME.crop((1182, 594, 1294, 706)), 26, 70), 'tab', 112)
 
-# three rows of six. Every picture is cut to a square about its own middle
+# three rows of six, the last seal of which the game has no omen for. Every picture is cut to a square about its own middle
 ROWS = [
     (156, 184, 'glyph-', ['gear', 'stars', 'arts', 'menu', 'forge', 'voyage'], 128),
-    (379, 182, 'omen-', ['swift', 'horde', 'tough', 'elite', 'glare', 'eclipse'], 96),
+    (379, 182, 'omen-', ['swift', 'horde', 'tough', 'elite', 'glare'], 96),
     (606, 194, 'boss-', ['aurelienne', 'stag', 'lamp', 'choir', 'duel', 'other'], 194),
 ]
 COLS = [137, 351, 565, 779, 992, 1206]
 for y, size, kind, names, out in ROWS:
     for x, name in zip(COLS, names):
         im = cut(SEALS.crop((x - size // 2, y - size // 2, x + size // 2, y + size // 2)))
-        if name == 'eclipse':
-            # what the sheet has no seal for is drawn on this one by js/icons.js, so only the rim and the wax of it are used
-            m = Image.new('L', im.size, 0)
-            c = size // 2
-            ImageDraw.Draw(m).ellipse((c - 77, c - 77, c + 77, c + 77), fill=255)
-            wax = Image.radial_gradient('L').resize((250, 250)).crop((34, 34, 34 + size, 34 + size))
-            wax = Image.merge('RGB', [wax.point(lambda v, a=a, k=k: round(a - v * k)) for a, k in ((112, 0.32), (28, 0.09), (30, 0.09))]).convert('RGBA')
-            im = Image.composite(wax, im, m.filter(ImageFilter.GaussianBlur(1.5)))
-            name = 'blank'
         save(lift(im, 1.12, 0.78) if kind == 'glyph-' else im, kind + name, out, 84)
-        if kind + name == 'boss-other':  # and its ring, for a ruler the sheet does not have
-            m = Image.new('L', im.size, 0)
-            c = size // 2
-            ImageDraw.Draw(m).ellipse((c - 73, c - 73, c + 73, c + 73), fill=255)
-            im.putalpha(ImageChops.subtract(im.getchannel('A'), m.filter(ImageFilter.GaussianBlur(1))))
-            save(im, 'boss-ring', out, 84)
+
+# what the other sheets left out: seven more seals, five states of the gladiator, the dragon and the small glyphs
+MORE = Image.open(ROOT + '/concept-art/ui/ui_05_missing_ui_icons.jpg').convert('RGB')
+CELLS = [(x, y) for y in (156, 379, 606) for x in COLS]
+for (x, y), name in zip(CELLS, ['omen-mend', 'omen-splinter', 'omen-verse', 'omen-ash', 'omen-dry', 'omen-thin', 'omen-breath',
+                                'buff-hunger', 'buff-oath', 'buff-gift', 'buff-still', 'buff-husk',
+                                'boss-dragon', 'glyph-shard', 'glyph-dps', 'glyph-life', 'glyph-arm', 'glyph-back']):
+    kind = name.split('-')[0]
+    half, out = dict(omen=(91, 96), buff=(88, 96), boss=(97, 194), glyph=(94, 128))[kind]
+    im = cut(MORE.crop((x - half, y - half, x + half, y + half)))
+    save(lift(im, 1.12, 0.78) if kind == 'glyph' else im, name, out, 84)
+
+# ---------- everything that can be worn: a square picture for each base, and for the mythics that were painted ----------
+
+
+def item(sheet, box, name, other=None):
+    """One piece off a sheet, without the sheet: trimmed to its paint and set in the middle of a square. other = a corner where a neighbour shows."""
+    im = sheet.crop(box)
+    if other:
+        im.paste(im.getpixel((im.width // 2, 2)), other)
+    im = cut(im, 34)
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+    n = round(max(im.size) * 1.04)
+    out = Image.new('RGBA', (n, n))
+    out.paste(im, ((n - im.width) // 2, (n - im.height) // 2))
+    save(lift(out, 1.2, 0.76), 'item-' + name, 160, 84)
+
+
+def row(sheet, y0, y1, xs, names):
+    for x0, x1, name in zip(xs, xs[1:], names):
+        if name:
+            item(sheet, (x0, y0, x1, y1), name)
+
+
+ARMS, WORN, LEFT = [Image.open(ROOT + '/concept-art/items/sheet_0' + f).convert('RGB')
+                    for f in ('1_greatswords_and_mythics.png', '2_armor_and_trinkets.png', '5_missing_gear_icons.jpg')]
+item(ARMS, (50, 90, 645, 800), 'sword-0', (530, 600, 595, 710))
+item(ARMS, (570, 70, 1080, 800), 'sword-1', (0, 0, 80, 200))
+item(ARMS, (1070, 80, 1650, 800), 'sword-2', (500, 380, 580, 720))
+row(ARMS, 870, 1470, [80, 580, 1080, 1620, 2130, 2710], ['helm-crown', 'boots-wing', 'amulet-heart', 'gloves-grasp', 'amulet-2'])
+XS = [40, 490, 900, 1390, 1840, 2255, 2700]
+row(WORN, 90, 510, XS, ['helm-0', 'helm-1', 'helm-2', 'chest-0', 'chest-1', 'chest-2'])
+row(WORN, 550, 1000, XS, ['gloves-0', 'gloves-1', 'gloves-2', 'boots-0', 'boots-1', 'boots-2'])
+row(WORN, 1020, 1450, XS, ['amulet-0', 'amulet-1', 'ring-0', 'ring-1', 'ring-2'])
+XS = [230, 455, 675, 895, 1110]
+row(LEFT, 40, 265, XS, ['helm-3', 'helm-4', 'chest-3', 'chest-4'])
+row(LEFT, 275, 490, XS, ['gloves-3', 'gloves-4', 'boots-3', 'boots-4'])
+row(LEFT, 500, 715, XS, ['amulet-3', 'amulet-4', 'ring-3', 'ring-4'])
 
 # the name on the title screen. The letters and the sword are solid, the light of the eclipse and the smoke are see-through
 LOGO = Image.open(ROOT + '/concept-art/ui/ui_06_title_logo.jpg').convert('RGB')

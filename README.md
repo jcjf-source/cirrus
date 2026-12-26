@@ -74,8 +74,8 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/firelight.js` | The lamps that follow the camera from fire to fire, and the pools of light they lay on the floor |
 | `js/eclipse.js` | The ring of ink smoke under the gladiator; its gold tip points to the next goal |
 | `js/veil.js` | The curtain of cloud while an island is made |
-| `js/icons.js` | Items by slot and base, islands and the logo, drawn as SVG; skills, menu icons, omens and rulers from `art/ui/`, with a drawing for each that has no painting |
-| `art/ui/` | Skill icons, rarity frames, the boss bar, the sun round the level, the painting behind the main menu, and the menu kit (panel frame, buttons, dividers, plaque, seals, medallions), cut from `concept-art/` by `tools/uikit.py` (needs Python with Pillow) |
+| `js/icons.js` | Which picture from `art/ui/` stands for an item, skill, menu, omen, buff or ruler. Only the islands on the voyage screen and the loudspeaker are drawn, as SVG |
+| `art/ui/` | Skill and item icons, menu glyphs, omen seals, buffs, rarity frames, the boss bar, the sun round the level, the painting behind the main menu, and the menu kit (panel frame, buttons, dividers, plaque, seals, medallions), cut from `concept-art/` by `tools/uikit.py` (needs Python with Pillow) |
 | `js/gfx.js` | Shared rendering helpers and the one physically based material: stone grain, gold and iron, soft shadows, the sky metal mirrors |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
 | `art/boss/` | Aurelienne's skin, cut from `concept-art/mobs/mob_06_aurelienne_boss.png` and its turnaround by `tools/saint.py` (needs Python with Pillow and NumPy). Run it before `tools/boss.mjs`, which lays the painting on her |

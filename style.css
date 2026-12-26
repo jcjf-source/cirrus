@@ -377,7 +377,7 @@ button:disabled {
     opacity: 0;
   }
 }
-#buffs :is(svg, img) {
+#buffs img {
   display: block;
   width: 100%;
   height: 100%;
@@ -579,7 +579,6 @@ button:disabled {
   display: block;
   overflow: hidden;
 }
-.art svg,
 .art img {
   display: block;
   width: 100%;
@@ -1675,8 +1674,8 @@ body:has(#dead:not([hidden])) #hud {
   align-items: center;
   gap: 5px;
 }
-#purse :is(svg, img),
-.acts :is(svg, img) {
+#purse img,
+.acts img {
   width: 18px;
   height: 18px;
 }
@@ -1826,7 +1825,7 @@ body:has(#dead:not([hidden])) #hud {
   line-height: 1.2;
   color: var(--soft);
 }
-.sum svg {
+.sum img {
   grid-row: span 2;
   align-self: center;
   width: 26px;
@@ -1892,11 +1891,10 @@ i.cell,
 .r3 {
   --frame: url('art/ui/frame-r3.webp');
 }
-.cell.empty svg {
+.cell.empty img {
   opacity: 0.22;
   filter: grayscale(1);
 }
-.cell svg,
 .cell img {
   width: 100%;
   height: 100%;
@@ -2002,7 +2000,6 @@ i.cell,
   display: block;
   color: var(--c);
 }
-.pic svg,
 .pic img {
   width: 100%;
   height: 100%;
@@ -2177,7 +2174,12 @@ u.top::after {
   background: #121117;
   color: #d5c8aa;
 }
-.setof h4 i:not(.on) svg {
+.setof h4 i img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.setof h4 i:not(.on) img {
   opacity: 0.3;
   filter: grayscale(1);
 }
@@ -2252,7 +2254,7 @@ u.top::after {
   font-size: 13.5px;
   color: var(--soft);
 }
-.acts small svg {
+.acts small img {
   width: 14px;
   height: 14px;
 }
@@ -2323,6 +2325,10 @@ u.top::after {
   height: 44px;
   margin-left: -6px;
   padding: 10px;
+}
+#fb img {
+  width: 100%;
+  height: 100%;
 }
 .anvil {
   position: relative;
@@ -2431,10 +2437,10 @@ u.top::after {
 .pay.main:not(:disabled) small {
   color: #2a1606;
 }
-.pay.main:not(:disabled) svg {
+.pay.main:not(:disabled) img {
   filter: brightness(0.3);
 }
-.pay svg {
+.pay img {
   width: 14px;
   height: 14px;
 }
@@ -3236,7 +3242,7 @@ h4 {
   font-size: 13px;
   line-height: 1.25;
 }
-.omen :is(svg, img) {
+.omen img {
   flex: none;
   width: 32px;
   height: 32px;
@@ -3481,7 +3487,7 @@ h4 {
   }
 }
 @media (min-width: 560px) and (max-width: 950px) {
-  .v-gear .sum svg {
+  .v-gear .sum img {
     display: none;
   }
   .v-gear .sum div {
@@ -3638,7 +3644,7 @@ h4 {
     font-size: 13.5px;
     border-image-width: 20px;
   }
-  .omen :is(svg, img) {
+  .omen img {
     width: 26px;
     height: 26px;
   }
