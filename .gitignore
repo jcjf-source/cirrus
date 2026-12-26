@@ -2,3 +2,4 @@ node_modules
 tools/*.rgb
 tools/.parts
 __pycache__
+tools/*.sil
