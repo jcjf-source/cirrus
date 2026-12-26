@@ -204,6 +204,7 @@ export class Feet {
       sn = Math.sin(o.yaw),
       k = o.k,
       moving = o.go > 0.14;
+    this.landed = -1;
     this.need = 0;
     for (let i = 0; i < 2; i++) {
       const f = this.f[i],
@@ -248,6 +249,7 @@ export class Feet {
       }
       if (f.s < 1) {
         f.s = Math.min(1, f.s + o.dt / f.dur);
+        if (f.s === 1 && moving && f.run) this.landed = i;
         const q = f.s,
           left = (1 - q) * f.dur,
           // where it will come down, if nothing changes

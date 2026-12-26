@@ -300,6 +300,7 @@ export function hangings(L, R, edge, onCliff, pal, busy = 1, foot = 0) {
 /* ---------- paving ---------- */
 // slabs cut from a jittered grid of cells, so that they fit together like laid stone. on(x, z) says how firmly the path holds here
 export function paving(L, R, bound, on, colour, y = 0.02) {
+  const flags = [];
   const C = 1.08,
     n = Math.ceil(bound / C),
     S = new Map(),
@@ -341,6 +342,7 @@ export function paving(L, R, bound, on, colour, y = 0.02) {
         f(q);
       });
       if (Q.length < 5) continue;
+      flags.push(P); // keep the footprint before the decorative bevel for footfalls
       colour(c, x, z, w);
       c.multiplyScalar(R(0.86, 1.1));
       const tilt = [R(-0.05, 0.05), R(-0.05, 0.05)],
@@ -369,6 +371,7 @@ export function paving(L, R, bound, on, colour, y = 0.02) {
         L.ind.push(a, b, a + m, b, b + m, a + m);
       }
     }
+  return flags;
 }
 function clip(P, nx, nz, d) {
   const O = [];

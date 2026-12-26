@@ -4,6 +4,7 @@ import { DANGER, SPARK, FLAME, PUFF } from './fx.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
 import { RIM, RIM_K } from './hero.js';
 import { sfx, setMood, step } from './audio.js';
+import { footing } from './footsteps.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
@@ -1295,14 +1296,11 @@ export const Combat = (Base) =>
       const la = Math.atan2(i.mx, i.my) - h.face - h.spin;
       h.root.position.set(p.x, 0, p.z);
       h.update(dt, this.time, p.moving, { x: ml ? Math.sin(la) : 0, z: ml ? Math.cos(la) : 1 });
-      // the left foot lands as the stride begins, the right one half-way through
-      const foot = Math.floor(h.ph / Math.PI);
-      if (foot !== this.foot && p.moving > 0.3 && h.lift < 0.1) {
-        const on = w.lay.P[w.platformAt(p.x, p.z)],
-          paved = on && (on.boss || on.kind === 'ruins' || on.kind === 'dock') && Math.hypot(p.x - on.x, p.z - on.z) < on.r * 0.5;
-        step(on && !paved ? 'grass' : 'stone', p.moving);
+      const foot = h.feet.landed;
+      if (foot >= 0 && p.moving > 0.3 && h.go > 0.5 && h.lift < 0.02 && !p.act) {
+        const surface = footing(w, h.feet.f[foot], this.objective?.pools);
+        step(surface, p.moving, foot ? 0.065 : -0.065);
       }
-      this.foot = foot;
       const c = h.cname,
         f = h.clip ? h.ct / h.cd : 0;
       this.trail.update(dt, !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t, h.root.position);

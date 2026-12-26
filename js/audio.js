@@ -1,6 +1,7 @@
-// Sound, as the rest of the game sees it. The effects are synthesised; the music is two recordings (js/tracks.js), with a written
-// score to stand in for them (js/score.js). js/bake.js renders the raw sounds, js/synth.js plays and mixes them; the effects are below.
-import { ac, G, boot as openDesk, prepare, play, note, volume, duck, dull, levels } from './synth.js';
+// Sound, as the rest of the game sees it. Recorded footfalls share the
+// same mixer as the synthesised effects. The score can stand in for the music tracks.
+import { ac, G, boot as openDesk, prepare, loadBank, play, note, volume, duck, dull, levels } from './synth.js';
+import { BOOTS, TAKES, bootNames } from './footsteps.js';
 import { roll, unlock, halt, fetchTracks } from './tracks.js';
 import { score, listen, state, seek, setMood, resume, key, isBoss, who, beatAt, levelUp, farewell, victory } from './score.js';
 
@@ -35,6 +36,11 @@ export const setOn = (v) => setMix({ on: !!v });
 export const boot = (ctx) => {
   levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
   openDesk(ctx, loud());
+  if (!ctx.startRendering) {
+    loadBank(new URL('../sfx/boots.wav', import.meta.url), bootNames, 0.25)
+      .then(ok => { bootsReady = ok; })
+      .catch(() => { /* the baked steps still work offline */ });
+  }
 };
 export const pause = (p) => {
   if (ac?.suspend) p ? ac.suspend() : ac.resume();
@@ -459,11 +465,18 @@ export function sfx(n, a = 1, p = 0) {
   last[n] = t;
   return f(a);
 }
-// a footfall. kind: 'grass', 'stone' or 'wood'; v: how hard, 0..1
-export function step(kind = 'grass', v = 1, p = 0) {
-  if (!ac || !on || ac.state !== 'running') return;
-  pan = p;
-  s(any('step_' + kind, 2), { grass: 0.15, stone: 0.17, wood: 0.17 }[kind] * v * jit(0.2), { rate: jit(0.1), p: 0 });
+// Do not repeat the last take on a surface, even when crossing back onto it.
+let bootsReady = false;
+const lastStep = {};
+export function step(kind = 'grass', v = 1, pan = 0) {
+  if (!ac || !on || !SET.fx || ac.state !== 'running') return;
+  const n = bootsReady ? TAKES : 2;
+  const last = lastStep[kind];
+  const i = last === undefined ? Math.floor(r() * n) : (last + 1 + Math.floor(r() * (n - 1))) % n;
+  lastStep[kind] = i;
+  const fallback = kind === 'marble' ? 'stone' : kind === 'water' ? 'grass' : kind;
+  const name = (bootsReady ? 'boot_' + kind : 'step_' + fallback) + i;
+  play(name, { v: BOOTS[kind] * v * jit(0.085), rate: jit(0.045), pan, p: 0 });
 }
 
 /* ---------- for measuring offline ---------- */

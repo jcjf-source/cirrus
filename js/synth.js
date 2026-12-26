@@ -13,6 +13,19 @@ function keep(n, b) {
   b.ch.forEach((d, i) => a.copyToChannel(d, i));
   store[n] = { a, f: b.f, loop: b.loop };
 }
+// One fetch for a bank of equally spaced effects. Use the decoded sample
+// rate because Web Audio resamples the file to the listener's device.
+export async function loadBank(url, names, seconds) {
+  const response = await fetch(url);
+  if (!response.ok) return false;
+  const buffer = await ac.decodeAudioData(await response.arrayBuffer());
+  if (buffer.numberOfChannels !== 1 || Math.abs(buffer.duration - names.length * seconds) > 0.001) return false;
+  const sr = buffer.sampleRate, data = buffer.getChannelData(0), span = sr * seconds;
+  names.forEach((name, i) => keep(name, {
+    sr, ch: [data.subarray(Math.round(i * span), Math.round((i + 1) * span))],
+  }));
+  return true;
+}
 const bakeHere = (slowly) => {
   const todo = NAMES.filter((n) => !store[n]),
     next = () => {

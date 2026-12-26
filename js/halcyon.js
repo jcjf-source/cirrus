@@ -1428,6 +1428,7 @@ export const Halcyon = (Base) =>
     avenues(p, F, S, roads, R0) {
       const r = 3.7,
         w = 1.95;
+      p.avenues = { roads, radius: r, width: w };
       F.fan(
         Array.from({ length: 28 }, (_, i) => [Math.sin((i / 28) * TAU) * r, Math.cos((i / 28) * TAU) * r]),
         0.03,
@@ -1880,7 +1881,7 @@ export const Halcyon = (Base) =>
         r = p.r * 0.7,
         base = new T.Color(0xaca79e),
         t = new T.Color();
-      crazy(
+      p.flags = crazy(
         L,
         R,
         p.r,

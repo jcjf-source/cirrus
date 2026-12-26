@@ -150,6 +150,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves |
 | `js/ui.js` | HUD, menus, input |
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |
+| `js/footsteps.js`, `sfx/boots.wav` | The planted boot picks marble, turf, rough paving, timber or shallow water. The mono WAV holds six quarter-second takes per surface in that order. The effects mixer uses synthesised steps while it loads or if it is unavailable. |
 | `js/tracks.js`, `music/` | The two recordings, and which is heard when: The Uncrowned Crown on the title and the quiet islands, Ostination of Steel in fights |
 | `js/score.js` | The written score, which plays until the recordings have loaded, and for the Choir: tunes, chords, drum patterns |
 | `js/bossmusic.js`, `js/players.js` | A theme for each of the other bosses; how a line or a chord is played |
