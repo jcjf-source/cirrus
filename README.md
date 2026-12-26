@@ -58,6 +58,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/cherry.js` | Its cherry trees: painted sprigs of blossom hung on sculpted boughs; the leaves of its hedges, cypresses and beds |
 | `js/props.js`, `js/galleon.js` | The kit all of it is built from (painted atlas, roofs, columns, trees, lanterns), and the ship |
 | `js/foes.js`, `js/bossmodel.js` | The creatures of light, how they shatter, and their leader |
+| `js/painted.js` | The skin of a boss whose painting is laid over the sculpt: one sheet, and porcelain where nobody painted |
 | `js/host.js`, `js/hostrig.js`, `js/limbs.js` | Those with hands (Choirling, Gilded Votary, Candlemother, Weeping Sentinel, Halo Weaver, Solarius Champion, Stained Seraph, Bellbearer): one skeleton and one way of moving; springs, feet that stay where they are put, and arms that reach are shared with the gladiator |
 | `js/wisp.js`, `js/swarm.js`, `js/hart.js` | The Lumen Wisp and how a crowd of them is drawn; the Dawnhart |
 | `js/bolts.js` | What the foes throw |
@@ -79,6 +80,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/gfx.js` | Shared rendering helpers and the one physically based material: stone grain, gold and iron, soft shadows, the sky metal mirrors |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
 | `art/boss/` | Aurelienne's skin, cut from `concept-art/mobs/mob_06_aurelienne_boss.png` and its turnaround by `tools/saint.py` (needs Python with Pillow and NumPy). Run it before `tools/boss.mjs`, which lays the painting on her |
+| `art/boss/evensong.webp` | Evensong's skin, cut from `concept-art/bosses/evensong_option_b_shattered_unison.jpg` by `tools/evensong.py`. Run it before `tools/boss_choir.mjs`, which sculpts all of Evensong; name some of its parts (`calm laugh weep arm leg gown necks small`) to remake only those. `tools/painted.py` and `tools/wings.mjs` are what both bosses share |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs`, `sculpt.mjs`, `armour.mjs` and `many.mjs` are shared by the others. `hero.mjs` and `host.mjs` hold many pieces: name some after the command to remake only those |
 
 After adding or removing a file in `js/`, run `node tools/preload.mjs`: it lists every module in `index.html`, so they load side by side.

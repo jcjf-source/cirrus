@@ -1,2 +1,4 @@
 node_modules
-tools/saint.rgb
+tools/*.rgb
+tools/.parts
+__pycache__

@@ -2,6 +2,7 @@
 // the fight names a pose, the arms find their own elbows, and everything eases there.
 import { T, Geo, TAU, clamp, lerp, damp, sph, cone, box } from './gfx.js';
 import { unpack } from './mesh.js';
+import { PAINT, PORCELAIN, sheet } from './painted.js';
 import boss from './mesh/boss.js';
 
 // name, parent, where it sits in the sculpture (her left; the right is mirrored)
@@ -324,46 +325,27 @@ const flat = (o, flip) => {
 const POSE = Object.fromEntries(Object.entries(POSES).map(([k, o]) => [k, [flat(o), flat(o, 1)]]));
 
 // the painting she is made from, and porcelain that repeats (tools/saint.py). They have to be here before she is
-const sheet = {},
-  fetchSheet = (k, src, repeat) =>
-    new Promise((ok, no) => {
-      const im = new Image();
-      im.onload = () => {
-        const t = (sheet[k] = new T.Texture(im));
-        t.colorSpace = T.SRGBColorSpace;
-        t.anisotropy = 4;
-        t.flipY = false;
-        if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping;
-        t.needsUpdate = true;
-        ok();
-      };
-      im.onerror = () => no(new Error(src + ' did not arrive'));
-      im.src = src;
-    });
-export const painted = () => Promise.all([sheet.art || fetchSheet('art', 'art/boss/aurelienne.webp'), sheet.web || fetchSheet('web', 'art/boss/porcelain.webp', 1)]);
+const SKIN = 'art/boss/aurelienne.webp';
+export const painted = () => Promise.all([sheet(SKIN), sheet(PORCELAIN, 1)]);
 
 // carries the painting, the cracks and the embers into the shared material
 function crackle(mat) {
   const u = mat.userData.u;
-  u.uArt = { value: sheet.art };
-  u.uWeb = { value: sheet.web };
+  u.uArt = { value: sheet.now(SKIN) };
+  u.uWeb = { value: sheet.now(PORCELAIN) };
   u.uCrack = { value: 0 };
   u.uEmber = { value: 0 };
   const base = mat.onBeforeCompile;
   mat.onBeforeCompile = (s) => {
     base(s);
-    s.vertexShader = 'attribute vec4 paint; varying vec4 vPaint; varying vec3 vB; varying vec3 vBn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB=position; vBn=normal; vPaint=paint;');
+    s.vertexShader = PAINT.vs + s.vertexShader.replace('#include <begin_vertex>', PAINT.vsMain);
     s.fragmentShader =
-      `#define ART 1.15\nvarying vec3 vB; varying vec3 vBn; varying vec4 vPaint; uniform sampler2D uArt, uWeb; uniform float uCrack,uEmber; float tw(float x){return abs(fract(x)-.5);}\n` +
+      PAINT.fs +
+      `uniform float uCrack,uEmber; float tw(float x){return abs(fract(x)-.5);}\n` +
       s.fragmentShader
         .replace(
           '#include <roughnessmap_fragment>',
-          // porcelain from three sides, then the painting over it. What is gold in the painting is gold to the light as well
-          `vec3 art=texture2D(uArt,vPaint.xy).rgb; float laid=vPaint.z, high=dot(art,vec3(.3,.59,.11));
-          if(vPaint.w>.01){ vec3 n=pow(abs(vBn)+.01,vec3(4.)); n/=n.x+n.y+n.z; vec3 q=vB*.78;
-            vec3 web=texture2D(uWeb,q.xy).rgb*n.z+texture2D(uWeb,q.zy+.37).rgb*n.x+texture2D(uWeb,q.xz+.61).rgb*n.y; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*web*1.5,vPaint.w); }
-          diffuseColor.rgb=mix(diffuseColor.rgb,art*ART,laid);
-          { vec3 c=diffuseColor.rgb; float g=smoothstep(.5,.72,(c.r-c.b)/max(c.r,.001))*smoothstep(.02,.1,dot(c,vec3(.3,.59,.11))), k=max(laid,vPaint.w); plate=mix(plate,g*.8,k); br=mix(br,g,k); }
+          `${PAINT.lay}
           #include <roughnessmap_fragment>
           if(vB.y>3.6&&vB.y<4.8&&abs(vB.x)<.42) roughnessFactor=mix(max(roughnessFactor,.78),roughnessFactor,max(max(laid,plate),smoothstep(.03,.08,dot(diffuseColor.rgb,vec3(.33))))); // her hair takes little of the sky
           gH+=vec2(dFdx(high),dFdy(high))*laid*.02;`,
