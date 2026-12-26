@@ -154,6 +154,7 @@ function scatter(m) {
   if (!birds.length) return talons(m);
   e.notice = 'Scattering';
   m.cue('scatter', 1);
+  sfx('rustle', 1, m.g.pan(m.e.x));
   birds.forEach((f, i) => {
     const aim = offset(B, direction(B, f), B.r * 0.7);
     const delay = 1.1 + (i >> 1) * 0.48;

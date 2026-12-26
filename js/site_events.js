@@ -119,7 +119,7 @@ function strike(g, o, t) {
     g.fx.shards(from.x, 1.1, from.z, 20, [BLOOM, HONEY], 8);
     dropFruit(g, from);
   }
-  sfx(lane ? 'swing' : 'boom', 0.72, g.pan(from.x));
+  sfx(lane ? 'spill' : 'boom', 0.72, g.pan(from.x));
 }
 
 function traps(g, o, dt) {

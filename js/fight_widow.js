@@ -135,7 +135,7 @@ function cut(g, e, x, z, radius, face) {
     const pos = s.ends[i].knot;
     g.fx.sparks(pos.x, 1.18, pos.z, 20, [GOLD, 0xffc3b1], 9);
     g.fx.ring(pos.x, pos.z, 2.2, GOLD);
-    sfx('shatter', 0.65, g.pan(pos.x));
+    sfx('snap', 0.82, g.pan(pos.x));
     const [next] = live(e);
     if (!next) return drop(g, e);
     targets(e, true);

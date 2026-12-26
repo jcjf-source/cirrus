@@ -112,6 +112,8 @@ export const BossFight = (Base) =>
       if (stop) e.hums = [...(e.hums || []).slice(-2), stop];
     }
     bossHush(e) {
+      e.cast?.stop?.();
+      e.cast = null;
       for (const stop of e.hums || []) stop();
       e.hums = null;
     }
@@ -851,6 +853,7 @@ export const BossFight = (Base) =>
     }
     // opens the ring, pays out, calls the ship. Call it once the death scene is over; it also removes the boss
     bossSpoils(e) {
+      if (this.outro === e) this.outro = null;
       const s = this.s;
       e.m.free();
       this.foes = this.foes.filter((f) => f !== e);
