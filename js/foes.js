@@ -4,6 +4,7 @@ import { wispModel } from './wisp.js';
 import { BOSSES } from './bosses.js';
 import { hartModel } from './hart.js';
 import { stillModel, KINDS } from './horde.js';
+import { localHere, localLook, localModel } from './locals.js';
 import { HOSTS, hostLook, hostModel } from './host.js';
 import { crazed, filigree, mended } from './filigree.js';
 
@@ -16,8 +17,10 @@ LOOKS.choir = LOOKS.lamp = LOOKS.duel = LOOKS.stag = LOOKS.aurelienne; // Evenso
 // a boss is 'boss:' and its name in bosses.js
 export function foeModel(kind) {
   const who = kind.startsWith('boss') ? kind.slice(5) || 'aurelienne' : null;
-  const tall = HOSTS.includes(kind),
-    look = tall ? hostLook(kind) : LOOKS[who ?? kind],
+  const borrowed = who && BOSSES[who].body,
+    own = localHere(kind),
+    tall = HOSTS.includes(kind),
+    look = borrowed ? hostLook(borrowed) : own ? localLook(kind) : tall ? hostLook(kind) : LOOKS[who ?? kind],
     mat = look ? charMat(0xffe6c0, 0.22, { cut: look.mended ? mended() : look.crazed ? crazed() : filigree(), ...look }) : charMat(0xffd9a0, 0.3),
     glow = glowMat(),
     root = new T.Group(),
@@ -40,16 +43,20 @@ export function foeModel(kind) {
   };
   const M = { root, body, mat, kind, atk: 0, h: 1.6 };
   if (kind === 'wisp') wispModel(M, mat, glow);
+  else if (own) localModel(M, mat, glow);
   else if (tall) hostModel(M, mat, glow);
   else if (kind === 'hart') hartModel({ M, body, mat, glow });
   else if (KINDS.includes(kind)) stillModel(M, mat, glow);
-  else BOSSES[who].model({ M, body, add, lit });
+  else {
+    if (borrowed) hostModel(M, mat, glow, borrowed);
+    BOSSES[who].model({ M, body, add, lit });
+  }
   M.free = () => {
     root.removeFromParent();
     mat.dispose();
     glow.dispose();
     M.drop?.(); // bones
-    if (kind.startsWith('boss')) root.traverse((m) => m.geometry && !m.geometry.userData.keep && m.geometry.dispose());
+    if (who && !borrowed) root.traverse((m) => m.geometry && !m.geometry.userData.keep && m.geometry.dispose());
   };
   return M;
 }
@@ -57,6 +64,7 @@ export function foeModel(kind) {
 /* ---------- shattering: the same model, cut into thick pieces that remember where they belonged ---------- */
 const broken = {};
 export function shatterGeo(kind) {
+  if (kind.startsWith('boss:')) kind = BOSSES[kind.slice(5)].body || kind;
   if (kind === 'boss:aurelienne') kind = 'boss'; // she was here first
   if (broken[kind]) return broken[kind];
   const m = foeModel(kind);
@@ -98,6 +106,30 @@ export function shatterGeo(kind) {
       C.push((color ? color.getX(i) : tint.r) * k, (color ? color.getY(i) : tint.g) * k, (color ? color.getZ(i) : tint.b) * k);
     }
   });
+  m.free();
+  return (broken[kind] = fracture(kind, P, N, C));
+}
+
+// A breakable has one stationary painted mesh. Reuse the same cuts and
+// the original sheet for every instance, leaving the new cross sections bare.
+const cuts = new WeakMap();
+export function propFragments(geometry) {
+  if (cuts.has(geometry)) return cuts.get(geometry);
+  const { position, normal, color, uv } = geometry.toNonIndexed().attributes;
+  const g = fracture('prop', Array.from(position.array), Array.from(normal.array),
+    Array.from(color.array, v => v / 200)); // same colour scale as propMat
+  const paint = new Float32Array(g.attributes.position.count * 2).fill(-1);
+  for (let i = 0; i < uv.count; i++) {
+    paint[2 * i] = uv.getX(i);
+    paint[2 * i + 1] = uv.getY(i);
+  }
+  g.setAttribute('uv', new T.BufferAttribute(paint, 2));
+  cuts.set(geometry, g);
+  return g;
+}
+
+function fracture(kind, P, N, C) {
+  const v = V(), q = V();
   const tri = P.length / 9,
     cen = new Float32Array(tri * 3),
     sum = new Float32Array(tri + 1);
@@ -225,6 +257,5 @@ export function shatterGeo(kind) {
   ])
     g.setAttribute(k, new T.Float32BufferAttribute(l, s));
   g.userData.keep = 1;
-  m.free();
-  return (broken[kind] = g);
+  return g;
 }

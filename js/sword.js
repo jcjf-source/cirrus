@@ -1,6 +1,7 @@
 // The greatswords. Blades are forged here from a few cross-sections, so every facet stays crisp; guards and grips are sculpted.
 import { T, clamp, lerp } from './gfx.js';
 import { unpack } from './mesh.js';
+import { gear, laid } from './gear.js';
 import mesh from './mesh/sword.js';
 
 /* ---------- greatsword: blade along +Y, edge along X ---------- */
@@ -173,11 +174,55 @@ class Forge {
   }
 }
 
+// Blades that were sculpted to a painting of their own, by look. They are fetched when somebody first carries one (js/gear.js)
+export const PAINTED = { 3: 'bellringer', 4: 'headsman', 5: 'moonhook', 6: 'answer' };
+// What such a blade is made of, besides itself: fire in its cracks as it gets rarer, a light in its niche, a plain outline
+function paintedGeo(name, rarity) {
+  const { mesh: m, art } = gear(name),
+    G = new Forge(),
+    O = new Forge(),
+    col = (h) => new T.Color(h),
+    fire = col(EDGE[rarity]),
+    core = fire.clone().lerp(col(0xffffff), rarity === 3 ? 0.3 : 0);
+  if (rarity)
+    m.cracks.forEach((P, k) => {
+      if (rarity === 1 && k > 1) return;
+      const w = (i) => (0.0016 + 0.0011 * rarity) * (0.35 + 0.65 * sin((PI * (i + 0.3)) / P.length));
+      for (let i = 1; i < P.length; i++) {
+        const [x0, y0, z0] = P[i - 1],
+          [x1, y1, z1] = P[i],
+          l = Math.hypot(x1 - x0, y1 - y0),
+          nx = -(y1 - y0) / l,
+          ny = (x1 - x0) / l,
+          at = (x, y, z, s) => [x + nx * s, y + ny * s, z],
+          a = w(i - 1),
+          b = w(i);
+        G.quad(at(x0, y0, z0, a), at(x0, y0, z0, -a), at(x1, y1, z1, b), at(x1, y1, z1, -b), core, core);
+        G.quad(at(x0, y0, -z0, -a), at(x0, y0, -z0, a), at(x1, y1, -z1, -b), at(x1, y1, -z1, b), core, core);
+      }
+    });
+  // the light behind the little bell
+  const [nx, ny, nz, w, h] = m.niche ?? [],
+    gem = col(GEM[rarity]).multiplyScalar(0.8),
+    low = gem.clone().multiplyScalar(0.25);
+  if (rarity && m.niche) for (const s of [-1, 1]) G.four([nx - s * w, ny, s * nz], [nx + s * w, ny, s * nz], [nx - s * w * 0.8, ny + h, s * nz], [nx + s * w * 0.8, ny + h, s * nz], low, low, gem, gem);
+  for (let i = 1; i < m.edge.length; i++) {
+    const [y0, a, b] = m.edge[i - 1],
+      [y1, c, d] = m.edge[i];
+    O.quad([a, y0, 0], [b, y0, 0], [c, y1, 0], [d, y1, 0], fire, fire);
+  }
+  const [gw, g0, g1, end] = m.plain;
+  O.quad([-0.04, end, 0], [0.04, end, 0], [-0.04, 0, 0], [0.04, 0, 0], fire, fire);
+  O.quad([-gw, g0, 0], [gw, g0, 0], [-gw, g1, 0], [gw, g1, 0], fire, fire);
+  return { s: laid(m.main), g: G.build(), o: O.build(), art, hang: m.hang.map((at) => [laid(m[at[3] ?? 'bell']), at]) };
+}
+
 const swords = {};
 // s: the steel. g: everything that burns. o: a plain outline for the silhouette behind walls
 export function swordGeo(base, rarity) {
   const key = base + '_' + rarity;
   if (swords[key]) return swords[key];
+  if (PAINTED[base]) return gear(PAINTED[base]) ? (swords[key] = paintedGeo(PAINTED[base], rarity)) : swordGeo(0, rarity); // until it is here
   const S = new Forge(),
     G = new Forge(),
     O = new Forge(),

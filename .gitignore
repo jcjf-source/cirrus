@@ -2,3 +2,6 @@ node_modules
 tools/*.rgb
 tools/.parts
 __pycache__
+tools/*.sil
+# Local modeller transfer scripts and review notes
+/handover/

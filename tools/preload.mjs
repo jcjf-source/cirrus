@@ -1,5 +1,7 @@
 // Writes the list of modules into index.html, so the browser fetches them all at once instead of discovering them
-// import by import. Run it after adding or removing a file: node tools/preload.mjs
+// import by import. Run node tools/preload.mjs after editing game scripts or styles.
+import { createHash } from 'node:crypto';
+import { ENDINGS } from '../js/endings.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -14,16 +16,56 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'),
     for (const [, to] of src.matchAll(/^(?:import\s|export\s*[{*])[^'"`;]*?['"]((?:\.|http)[^'"]+)['"]/gm))
       walk(to.startsWith('.') ? path.posix.join(path.posix.dirname(f), to) : to);
   };
+// Keep optional portraits and equipment paintings independent of model releases.
+// Only index files that exist, so unfinished sets never cause failed requests.
+const art = fs.readdirSync(path.join(root, 'art/ui')).sort();
+const keys = (prefix) => art.filter((f) => f.startsWith(prefix) && /^[a-z0-9-]+\.webp$/.test(f) && f !== 'boss-other.webp')
+  .map((f) => f.slice(prefix.length, -5));
+const portraits = keys('boss-'), items = keys('item-'), stages = keys('stage-');
+// Reference sheets open on demand from Practice. No full-sized JPEG is
+// fetched during normal play or when just selecting a sample outfit.
+const sheets = {};
+for (const [dir, type] of [['hero', 'set'], ['items', 'sword']]) {
+  const folder = 'concept-art/' + dir;
+  if (!fs.existsSync(path.join(root, folder))) continue;
+  for (const file of fs.readdirSync(path.join(root, folder)).sort()) {
+    const match = /^turnaround_((set|sword)_[a-z0-9_-]+)\.jpg$/.exec(file);
+    if (match && match[2] === type) sheets[match[1]] = folder + '/' + file;
+  }
+}
+const index = `// Generated from art/ui/ and concept-art/ by node tools/preload.mjs.
+export const PORTRAITS = new Set(${JSON.stringify(portraits)});
+export const STAGE_ART = new Set(${JSON.stringify(stages)});
+export const ITEM_ART = new Set(${JSON.stringify(items, null, 2)});
+export const TURNAROUNDS = ${JSON.stringify(sheets, null, 2)};
+`;
+fs.writeFileSync(path.join(root, 'js/icon_index.js'), index);
+console.log(portraits.length, 'portraits,', stages.length, 'stages,', items.length, 'equipment icons and', Object.keys(sheets).length, 'turnarounds');
+// The title reports progress while the static game graph downloads.
+walk('js/loading.js');
 walk('js/main.js');
-seen.delete('js/main.js');
-const list = [...seen].sort((a, b) => b.startsWith('http') - a.startsWith('http')),
-  html = fs.readFileSync(page, 'utf8'),
-  [a, b] = ['<!-- modules: tools/preload.mjs -->', '<!-- /modules -->'],
-  i = html.indexOf(a),
-  j = html.indexOf(b);
+// All imports of a module must resolve to the same URL, including imports from
+// lazy encounters. Only preload the startup graph. Unchanged files stay cached.
+function version(file) {
+  const data = fs.readFileSync(path.join(root, file));
+  const source = /\.(wav|mp3)$/.test(file) ? data : data.toString('utf8').replace(/\r\n/g, '\n');
+  return file + '?v=' + createHash('sha256').update(source).digest('hex').slice(0, 12);
+}
+const files = fs.readdirSync(path.join(root, 'js'), { recursive: true })
+  .filter(f => f.endsWith('.js')).map(f => './js/' + f.split(path.sep).join('/')).sort();
+const banks = fs.readdirSync(path.join(root, 'sfx')).filter(f => f.endsWith('.wav')).sort().map(f => './sfx/' + f);
+const endings = Object.keys(ENDINGS).map(name => './music/' + name + '.mp3');
+const imports = Object.fromEntries([...files, ...banks, ...endings].map(file => [file, version(file)]));
+const url = f => f.startsWith('http') ? f : imports['./' + f].slice(2);
+const list = [...seen].sort((a, b) => b.startsWith('http') - a.startsWith('http'));
+const html = fs.readFileSync(page, 'utf8')
+  .replace(/src="js\/loading\.js[^"]*"/, 'src="' + url('js/loading.js') + '"')
+  .replace(/href="((?:style|firmament)\.css)[^"]*"/g, (_, file) => 'href="' + version(file) + '"');
+const a = '<!-- modules: tools/preload.mjs -->', b = '<!-- /modules -->';
+const i = html.indexOf(a), j = html.indexOf(b);
 if (i < 0 || j < 0) throw new Error('index.html has lost its marks');
-fs.writeFileSync(
-  page,
-  html.slice(0, i + a.length) + '\n' + list.map((f) => `    <link rel="modulepreload" href="${f}" />\n`).join('') + '    ' + html.slice(j),
-);
-console.log(list.length, 'modules');
+const map = JSON.stringify({ imports }, null, 2).replaceAll('\n', '\n    ');
+const links = list.map(f => '    <link rel="modulepreload" href="' + url(f) + '" />').join('\n');
+fs.writeFileSync(page, html.slice(0, i + a.length) +
+  '\n    <script type="importmap">\n    ' + map + '\n    </script>\n' + links + '\n    ' + html.slice(j));
+console.log(list.length, 'startup modules,', files.length, 'versioned game files');

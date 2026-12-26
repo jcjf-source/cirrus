@@ -23,9 +23,7 @@ export const BossFight = (Base) =>
     /* ---------- what every boss shares ---------- */
     // who waits on this island: Aurelienne first, then whoever the voyage promised
     bossWho() {
-      const who = this.s.first || !BOSSES[this.s.boss] ? 'aurelienne' : this.s.boss;
-      // someone whose files never arrived is stood in for by someone whose files did
-      return BOSSES[who].model ? who : Object.keys(BOSSES).find((k) => BOSSES[k].model) || who;
+      return this.s.first ? 'aurelienne' : this.s.boss;
     }
     bossStart(B) {
       const who = this.bossWho();
@@ -57,7 +55,7 @@ export const BossFight = (Base) =>
       e.marks = [];
       e.immune = true;
       e.B = B;
-      e.max = e.hp = e.max * (this.s.first ? 0.76 : 1);
+      Object.assign(e, D.bossLife(e.max, this.s.first));
       this.boss = e;
       this.openRing();
       w.lock = { x: B.x, z: B.z, r: B.r };
@@ -114,6 +112,8 @@ export const BossFight = (Base) =>
       if (stop) e.hums = [...(e.hums || []).slice(-2), stop];
     }
     bossHush(e) {
+      e.cast?.stop?.();
+      e.cast = null;
       for (const stop of e.hums || []) stop();
       e.hums = null;
     }
@@ -305,7 +305,7 @@ export const BossFight = (Base) =>
             O.rotation.set(0, a + Math.atan2(f.curl * r, f.v), T0 * 5 + i);
             O.scale.setScalar(Math.min(1.15, 0.3 + t * 4));
             if (Math.hypot(p.x - X, p.z - Z) < 0.7 && this.hero.lift < 1 && !p.dead && p.inv <= 0) {
-              this.hurt(dmg);
+              this.bossHit(dmg);
               f.gone = true;
               this.fx.burst(X, 1, Z, 6, [DANGER, 0xffffff], 5);
             }
@@ -362,7 +362,7 @@ export const BossFight = (Base) =>
         m.scale.set(r, 1, r);
         m.material.uniforms.a.value = Math.min(1, (1 - k) * 6);
         if (!done && Math.abs(d - r) < 0.5 && this.hero.lift < 1 && Math.abs(angDiff(gap, Math.atan2(p.x - x, p.z - z))) > half + 0.03)
-          done = this.hurt(dmg);
+          done = this.bossHit(dmg);
       });
     }
 
@@ -385,7 +385,7 @@ export const BossFight = (Base) =>
             this.fx.slash(e.x, 1.2, e.z, f, 9, 2.1, s ? -1 : 1, { c: 0xff6a4a, c2: 0xfff0b0, dur: 0.3 });
             sfx('heavy');
             this.shake(0.4);
-            if (Math.hypot(p.x - e.x, p.z - e.z) < 9.3 && Math.abs(angDiff(f, Math.atan2(p.x - e.x, p.z - e.z))) < 1.05) this.hurt(dm * 1.25);
+            if (Math.hypot(p.x - e.x, p.z - e.z) < 9.3 && Math.abs(angDiff(f, Math.atan2(p.x - e.x, p.z - e.z))) < 1.05) this.bossHit(dm * 1.25);
           });
         });
       end(n * beat + 0.15, 1.2);
@@ -406,7 +406,7 @@ export const BossFight = (Base) =>
             this.fx.burst(x, 0.4, z, 9, [DANGER, 0xffe0a0, 0xffffff], 7);
             this.shake(0.2);
             sfx('boom');
-            if (Math.hypot(p.x - x, p.z - z) < r + 0.2) this.hurt(dm);
+            if (Math.hypot(p.x - x, p.z - z) < r + 0.2) this.bossHit(dm);
           });
         });
       end(n * 0.24 + 0.95, 0.75);
@@ -422,7 +422,7 @@ export const BossFight = (Base) =>
           const n = 20,
             off = k * 0.16,
             gap = rand(n) | 0;
-          for (let j = 0; j < n; j++) if ((j + n - gap) % n > 2) this.shoot(e.x, e.z, off + (j / n) * TAU, 6.2, dm * 0.55, 0.32);
+          for (let j = 0; j < n; j++) if ((j + n - gap) % n > 2) this.shoot(e.x, e.z, off + (j / n) * TAU, 6.2, dm * 0.55, 0.32, { telegraph: 'boss' });
           this.fx.ring(e.x, e.z, 3, DANGER, 0.4);
           sfx('bolt');
           at(0.12, () => pose('spread'));
@@ -496,7 +496,7 @@ export const BossFight = (Base) =>
         this.fx.dust(e.x, e.z, 14, 3.4, 0xfff0d8);
         this.shake(0.55);
         sfx('big');
-        if (Math.hypot(p.x - e.x, p.z - e.z) < 3.8) this.hurt(dm * 1.2);
+        if (Math.hypot(p.x - e.x, p.z - e.z) < 3.8) this.bossHit(dm * 1.2);
         for (let r = 1; r < rows; r += 3) at(r * 0.17, () => sfx('bolt'));
       });
       at(t + 0.35, () => pose('spread'));
@@ -546,7 +546,7 @@ export const BossFight = (Base) =>
               this.fx.mote(e.x, 1, e.z, { c: 0xffe0a0, s: 1.6, l: 0.5 });
               if (!done && Math.hypot(p.x - e.x, p.z - e.z) < 2.5) {
                 done = true;
-                if (this.hurt(dm * 1.2)) {
+                if (this.bossHit(dm * 1.2)) {
                   p.vx += Math.cos(f) * 12;
                   p.vz -= Math.sin(f) * 12;
                 }
@@ -605,7 +605,7 @@ export const BossFight = (Base) =>
             Z = p.z - e.z,
             al = X * Math.sin(f) + Z * Math.cos(f),
             ac = Math.abs(X * Math.cos(f) - Z * Math.sin(f));
-          if (al > 0 && ac < 1.35 && tk <= 0 && this.hurt(dm * 0.6)) tk = 0.35;
+          if (al > 0 && ac < 1.35 && tk <= 0 && this.bossHit(dm * 0.6)) tk = 0.35;
           return l > 0;
         });
       });
@@ -637,22 +637,22 @@ export const BossFight = (Base) =>
         sfx('big');
         this.ui.flash();
         this.fx.ring(B.x, B.z, B.r, 0xffe0a0, 0.6);
-        if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < 3)) this.hurt(dm * 2);
+        if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < 3)) this.bossHit(dm * 2);
       });
       end(t + 0.35, 1.2);
     }
     // she prays inside a halo. Break it and she falls open; let her finish and it bursts and mends her
-    pray(e, { at, end, pose, mark, home, live, p, B, dm, q }) {
+    pray(e, { at, end, pose, mark, home, live, B, dm, q }) {
       const T0 = 6.6,
         R = 2.35,
         N = 10,
-        full = (e.shield = e.max * 0.055);
+        full = (e.shield = e.baseLife * 0.055);
       e.fix = true;
       home(0.7);
       pose('pray');
       sfx('choir');
       this.ui.say('Hush. I am praying for you.');
-      this.ui.toast('Break the halo', 2600);
+      this.ui.toast('Break the halo or the arena burns', 2600);
       const G = new T.Group(),
         mat = new T.MeshBasicMaterial({ color: new T.Color(0xffa030).multiplyScalar(1.8) }),
         arc = new T.TorusGeometry(R, 0.13, 6, 6, (TAU / N) * 0.86).rotateX(PI / 2),
@@ -673,7 +673,7 @@ export const BossFight = (Base) =>
           G.scale.setScalar(Math.min(1, u * 12) * (1 + pulse * 0.12));
         }),
       );
-      at(0.75, () => mark('circle', B.x, B.z, { r: 9, dur: T0 - 0.75, a: 0.75 }));
+      at(0.75, () => mark('circle', B.x, B.z, { r: B.r, dur: T0 - 0.75, a: 0.75 }));
       for (let i = 0; i < 2; i++)
         at(2.3 + i * 2, () => {
           const a = rand(TAU);
@@ -696,7 +696,20 @@ export const BossFight = (Base) =>
           this.fx.shards(e.x, 1.5, e.z, 5, [0xffd98a, 0xffffff], 6);
           sfx('chain');
         }
-        if (e.shield > 0 || k >= T0 * q) return k < T0 * q;
+        // Resolve the break and the blast together. A strike that broke
+        // the last segment this frame still cancels the whole prayer.
+        if (e.shield > 0) {
+          if (k < T0 * q) return true;
+          e.shield = 0;
+          e.hp = Math.min(e.max * (e.phase > 1 ? 0.5 : 1), e.hp + e.max * 0.05);
+          this.num(e, 'Amen', 'crit');
+          this.fx.ring(B.x, B.z, B.r, 0xffd98a, 0.5);
+          this.fx.beam(e.x, e.z, 2.2, 0xffd98a, 0.8, 18);
+          this.shake(0.9);
+          sfx('big');
+          this.bossHit(dm * 1.7);
+          return false;
+        }
         // broken in time
         this.bossDrop(e);
         e.turnId++;
@@ -722,16 +735,6 @@ export const BossFight = (Base) =>
         return false;
       });
       at(T0 - 0.1, () => pose('burst'));
-      at(T0, () => {
-        e.shield = 0;
-        e.hp = Math.min(e.max * (e.phase > 1 ? 0.5 : 1), e.hp + e.max * 0.05);
-        this.num(e, 'Amen', 'crit');
-        this.fx.ring(B.x, B.z, 9, 0xffd98a, 0.5);
-        this.fx.beam(e.x, e.z, 2.2, 0xffd98a, 0.8, 18);
-        this.shake(0.9);
-        sfx('big');
-        if (Math.hypot(p.x - B.x, p.z - B.z) < 9.2) this.hurt(dm * 1.7);
-      });
       end(T0 + 0.4, 0.8);
     }
 
@@ -841,7 +844,6 @@ export const BossFight = (Base) =>
       e.dead = true;
       this.bossHush(e);
       this.tasks = [];
-      this.bolts = [];
       if (this.p.dead) this.after(0.55, () => this.over()); // you took each other with you
       for (const it of this.fx.items) this.fx.kill(it);
       for (const f of [...this.foes])
@@ -849,9 +851,12 @@ export const BossFight = (Base) =>
           f.hp = 0;
           this.slay(f);
         }
+      // Slaying the last guards can itself fire Shrapnel Saints.
+      this.bolts = [];
     }
     // opens the ring, pays out, calls the ship. Call it once the death scene is over; it also removes the boss
     bossSpoils(e) {
+      if (this.outro === e) this.outro = null;
       const s = this.s;
       e.m.free();
       this.foes = this.foes.filter((f) => f !== e);
@@ -860,10 +865,12 @@ export const BossFight = (Base) =>
       sfx('big');
       sfx('victory');
       s.clears++;
-      this.onClear();
+      const trophy = this.onClear();
       s.kills++;
-      this.xp(e.d.xp * D.scaleXp(s.tier));
+      this.xp(e.d.xp * D.scaleXp(this.threat));
       const L = [s.first ? 3 : Math.random() < 0.25 * Math.sqrt(this.luck()) ? 3 : 2, 2, 2, 1, 1];
+      // The trophy went straight to the bag or hold instead of one random rare.
+      if (trophy) L.splice(2, 1);
       L.forEach((r, k) => this.after(0.3 + k * 0.16, () => this.toss(this.make(r, r === 2 && k === 1 ? 'sword' : null, 1), e.x, e.z)));
       this.coins(e.x, e.z, 14);
       this.p.flasks = 3;

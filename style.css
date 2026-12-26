@@ -480,6 +480,22 @@ button:disabled {
   color: #ffe3b0;
   background: linear-gradient(90deg, #18171e00, #18171ed0 14% 86%, #18171e00);
 }
+#boss em span:last-child {
+  position: relative;
+}
+#boss em.winding span:last-child {
+  color: #fff4db;
+}
+#boss em.winding span:last-child::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--wind, 0));
+  background: linear-gradient(90deg, #fb744b, #ffdf94 92%, #fff7d1);
+  box-shadow: 0 1px 2px #39190e;
+}
 #boss em i {
   display: flex;
   gap: 5px;
@@ -724,54 +740,155 @@ body.touch #skills button {
   width: calc(var(--s) * 1px);
   height: calc(var(--s) * 1px);
   margin: 0 calc(var(--s) * -0.5px) calc(var(--s) * -0.5px) 0;
-}
-body.touch #skills button {
+  border: 0;
+  border-image: none;
   background: none;
   box-shadow: none;
+  overflow: visible;
+}
+/* Gothic cathedral frames painted over each mobile button: rose window, quatrefoils, lancet arches */
+body.touch #skills button::before {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  background: center / contain no-repeat;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 3px 6px #000b);
 }
 body.touch #skills .art,
 body.touch #skills button > i,
 body.touch #skills .rdy::after {
-  inset: 4%;
+  inset: 10%;
+  border-radius: 50%;
 }
 body.touch #skills .art {
   background: var(--iron);
   box-shadow: 0 2px 8px #000a;
+  overflow: hidden;
+}
+body.touch #skills button > b,
+body.touch #skills em {
+  z-index: 3;
+}
+/* Primary attack anchor: grand rose-window bezel + circular Umbra orbit */
+body.touch #skills .t-attack::before {
+  inset: -20%;
+  background-image: url('art/ui/touch-attack.webp');
+}
+body.touch #skills .t-attack .art,
+body.touch #skills .t-attack > i,
+body.touch #skills .t-attack.rdy::after {
+  inset: 16%;
+}
+body.touch #skills .t-attack .orbit {
+  inset: 11%;
+  z-index: 3;
+}
+/* Inner combat skills: ornate dark-iron & gold medallions */
+body.touch #skills .t-fissure::before,
+body.touch #skills .t-whirl::before {
+  inset: -20%;
+  background-image: url('art/ui/touch-quatrefoil.webp');
+}
+body.touch #skills .t-fissure .art,
+body.touch #skills .t-fissure > i,
+body.touch #skills .t-fissure.rdy::after,
+body.touch #skills .t-whirl .art,
+body.touch #skills .t-whirl > i,
+body.touch #skills .t-whirl.rdy::after {
+  inset: 15%;
+}
+/* Utility circles (Dodge & Flask): sleek dark-iron Gothic collars with wide windows */
+body.touch #skills .t-dodge::before,
+body.touch #skills .t-flask::before {
+  inset: -14%;
+  background-image: url('art/ui/touch-flask.webp');
+}
+body.touch #skills .t-dodge .art,
+body.touch #skills .t-dodge > i,
+body.touch #skills .t-dodge.rdy::after,
+body.touch #skills .t-flask .art,
+body.touch #skills .t-flask > i,
+body.touch #skills .t-flask.rdy::after {
+  inset: 8%;
+}
+/* Outer arc skills: pointed Gothic cathedral lancet arches */
+body.touch #skills .t-leap::before,
+body.touch #skills .t-chain::before,
+body.touch #skills .t-roar::before {
+  inset: -18%;
+  background-image: url('art/ui/touch-arch.webp');
+}
+body.touch #skills .t-leap .art,
+body.touch #skills .t-leap > i,
+body.touch #skills .t-leap.rdy::after,
+body.touch #skills .t-chain .art,
+body.touch #skills .t-chain > i,
+body.touch #skills .t-chain.rdy::after,
+body.touch #skills .t-roar .art,
+body.touch #skills .t-roar > i,
+body.touch #skills .t-roar.rdy::after {
+  inset: 4% 14% 4% 14%;
+  border-radius: 0;
+  clip-path: polygon(50% 2%, 82% 22%, 94% 44%, 94% 98%, 6% 98%, 6% 44%, 18% 22%);
+}
+/* Ultimate (Nightfall): gilded cathedral arch */
+body.touch #skills .t-night::before {
+  inset: -24%;
+  background-image: url('art/ui/touch-arch-ult.webp');
+}
+body.touch #skills .t-night .art,
+body.touch #skills .t-night > i,
+body.touch #skills .t-night.rdy::after {
+  inset: 5% 17% 10% 17%;
+  border-radius: 0;
+  clip-path: polygon(50% 2%, 82% 24%, 94% 46%, 94% 98%, 6% 98%, 6% 46%, 18% 24%);
 }
 body.touch #skills .on .art {
   box-shadow:
     0 0 0 2px #e6cc8c,
     0 0 16px 2px #ff9c4266;
 }
+body.touch #skills .on::before {
+  filter: drop-shadow(0 0 8px #ffbe6699) brightness(1.18);
+}
 body.touch #skills em.key {
   display: none;
 }
 body.touch #skills em {
-  right: 0;
-  bottom: -3px;
+  right: -2px;
+  bottom: -4px;
+  border-radius: 999px;
 }
 body:not(.touch) #skills .t-attack {
   display: none;
 }
 #stick {
   position: absolute;
-  width: 124px;
-  height: 124px;
-  margin: -62px;
+  width: 138px;
+  height: 138px;
+  margin: -69px;
   border-radius: 50%;
-  background: radial-gradient(circle, #18171e00 42%, #18171e66);
-  border: 1.5px solid #ffe9b8b0;
+  background:
+    url('art/ui/touch-stick.webp') center / contain no-repeat,
+    radial-gradient(circle, #18171e00 38%, #14131978 72%, #0000 74%);
+  border: 0;
+  filter: drop-shadow(0 3px 8px #000a);
 }
 #stick i {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 54px;
-  height: 54px;
-  margin: -27px;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, #8b774b, #1b1a21 75%);
-  border: 2px solid #ffe9b8;
+  background: radial-gradient(circle at 45% 32%, #4a454d, #18171e 72%);
+  border: 2px solid #c9a96e;
+  box-shadow:
+    inset 0 2px 4px #ffffff26,
+    0 2px 8px #000c;
 }
 #sail {
   position: absolute;
@@ -1407,6 +1524,37 @@ section {
     radial-gradient(ellipse 44% 52% at 18% 14%, #0e0c12f2, #0e0c12c8 45%, #0e0c1200),
     radial-gradient(ellipse 44% 46% at 16% 100%, #0e0c12e0, #0e0c1200);
 }
+/* Keep a court's opening line below the actor, above the thumb buttons.
+   On short screens the space to the left of the player stays clear. */
+@media (orientation: portrait) and (min-height: 521px) {
+  body.boss:not(.cine) #say.entrance {
+    top: auto;
+    bottom: calc(max(254px, 28vh) + var(--sb));
+  }
+}
+@media (orientation: portrait) and (min-height: 521px) and (max-height: 779px) {
+  body.boss:not(.cine) #say.entrance {
+    left: var(--sl);
+    right: auto;
+    width: 46vw;
+    padding: 3px 0;
+    top: 48%;
+    bottom: auto;
+  }
+  body.boss:not(.cine) #say.entrance span {
+    padding: 3px 9px;
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (min-height: 521px) {
+  body.touch.boss:not(.cine) #say.entrance {
+    top: auto;
+    bottom: calc(19vh + var(--sb));
+    left: calc(3vw + var(--sl));
+    right: auto;
+    width: min(38vw, 420px);
+  }
+}
 /* held upright: the name has the sky to itself, and the angel comes below it */
 @media (max-aspect-ratio: 1/1) {
   #cover {
@@ -1432,12 +1580,13 @@ section {
   display: block;
   width: 100%;
   height: auto;
+  max-height: 44vh;
+  object-fit: contain;
+  object-position: left top;
+  animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.up #logo img {
-  animation: rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.up #title .go {
-  animation: fade 0.8s 1.3s both;
+#title .go button {
+  animation: fade 0.3s both;
 }
 @keyframes rise {
   from {
@@ -1480,7 +1629,7 @@ section {
 }
 #again {
   flex: none;
-  width: 92px;
+  min-width: 104px;
   padding: 8px 10px;
   line-height: 1.2;
 }
@@ -1513,10 +1662,100 @@ section {
     transform: translateX(100%);
   }
 }
+#title .go:has(#load:not([hidden])) {
+  width: min(100%, clamp(342px, 26vw, 410px));
+}
 #load {
-  padding: 8px 20px;
-  border-radius: 2px;
-  background: #18171ed0;
+  width: 100%;
+  padding: 18px 24px 23px;
+  background:
+    radial-gradient(ellipse 85% 58% at 50% 0%, #6241204a, transparent),
+    linear-gradient(120deg, #171519f5, #100f15f2);
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / 37px;
+  box-shadow: 0 12px 38px #08060ba6;
+  text-shadow: 0 1px 3px #070608;
+}
+#load-status {
+  text-align: center;
+  font: 700 18px/1.3 var(--serif);
+  color: #ffe4a8;
+}
+#load-status::after {
+  content: '';
+  display: block;
+  height: 17px;
+  margin: 3px 0 6px;
+  background: url('art/ui/divider-sun.webp') center / contain no-repeat;
+}
+.load-rows {
+  display: grid;
+  gap: 11px;
+}
+.load-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 4px;
+  color: #bfb5a7;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.load-row b {
+  font: 600 13px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.load-row.started { color: #fff4d7; }
+.load-row.started b { color: #ffda87; }
+.load-row.complete { color: #e0cfaa; }
+.load-row.complete b { color: #ceba8f; }
+.load-row [role=progressbar] {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 8px;
+  border: 1px solid #786140;
+  background: #08070b;
+  box-shadow: 0 1px #fff1ae0c;
+}
+.load-row [role=progressbar]::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: var(--loaded, 0%);
+  background: linear-gradient(#fff7c6, #fac969 35%, #b17132);
+  box-shadow: 0 0 9px #ffbe4866;
+  transition: width 0.14s ease-out;
+}
+.load-row.complete [role=progressbar]::before {
+  background: linear-gradient(#ddc28c, #b79660 45%, #947347);
+  box-shadow: none;
+}
+.load-row [role=progressbar]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to right, transparent 0 calc(10% - 1px), #150f0f85 calc(10% - 1px) 10%);
+}
+#load-error, #load.failed .load-rows { display: none; }
+#load.failed #load-error { display: block; text-align: center; }
+#load-error button { margin-top: 12px; min-width: 142px; }
+@media (max-height: 580px) {
+  #load { padding: 13px 18px 16px; border-image-width: 28px; }
+  #load-status { font-size: 16px; margin-bottom: 9px; }
+  #load-status::after { display: none; }
+  .load-rows { gap: 7px; }
+  .load-row {
+    grid-template-columns: 116px 1fr 40px;
+    column-gap: 6px;
+    font-size: 13px;
+  }
+  .load-row b { grid-column: 3; text-align: right; font-size: 12px; }
+  .load-row [role=progressbar] { grid-column: 2; grid-row: 1; }
+  #load-error p { font-size: 14px; line-height: 1.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #logo img, #title .go button { animation: none; }
+  .load-row [role=progressbar]::before { transition: none; }
 }
 @media (min-width: 700px), (min-width: 560px) and (max-height: 520px) {
   #title {
@@ -1545,13 +1784,12 @@ section {
     object-position: 50% 0;
   }
   #title .top {
-    width: 236px;
+    width: min(236px, 56vh);
   }
   #title .go {
-    width: auto;
+    width: min(100%, 348px);
   }
   #play {
-    min-width: 220px;
     min-height: 54px;
     font-size: 20px;
   }
@@ -1782,10 +2020,8 @@ body:has(#dead:not([hidden])) #hud {
 .doll::before {
   content: '';
   position: absolute;
-  inset: 0 46px;
-  background:
-    radial-gradient(circle at 50% 42%, #0a090d 27%, #c9a45c 27.6%, #9e825055 30%, #9e825018 48%, #0000 62%),
-    radial-gradient(ellipse 46% 9% at 50% 94%, #000, #0000);
+  inset: 0 30px;
+  background: radial-gradient(circle closest-side at 54% 38%, #0a090d 64%, #c9a45c 65%, #e8cd8a 66%, #9e825055 67.4%, #9e825022 78%, #0000 100%);
 }
 #shot {
   position: relative;
@@ -1795,6 +2031,132 @@ body:has(#dead:not([hidden])) #hud {
 }
 #shot canvas {
   position: static;
+}
+#inspect {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  min-height: 34px;
+  padding: 3px 17px;
+  font-size: 14px;
+}
+#try-on, #find-trophy {
+  min-height: 32px;
+  margin-top: 2px;
+  padding: 3px 11px;
+  font-size: 14px;
+}
+.v-trophies { padding: 20px clamp(10px, 3vw, 36px); }
+.trophy-picker {
+  display: grid;
+  grid-template-columns: 76px minmax(110px, 160px) minmax(140px, 270px);
+  gap: 10px;
+  align-items: center;
+}
+.trophy-picker img { width: 100%; }
+.trophy-picker label { color: var(--soft); font-size: 14px; min-width: 0; }
+.trophy-picker select {
+  display: block; margin-top: 4px; width: 100%; height: 42px;
+  padding-inline: 6px; color: var(--ink); background: #171418; border: 1px solid #ac9056;
+  font: 16px var(--serif);
+}
+.v-trophies > p { margin: 12px 0 18px; max-width: 680px; color: #c9beae; font-size: 15px; line-height: 1.4; }
+.trophy-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: 16px;
+}
+.trophy-sources article {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 480px;
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / 32px;
+  background: radial-gradient(ellipse at 14% -10%, #44384766, #0b0b12a6 80%);
+  padding: 21px;
+}
+.source-title { display: flex; align-items: center; gap: 10px; }
+.source-title img { width: 52px; height: 52px; }
+.source-title small { font-size: 13px; color: #c5b094; }
+.source-title h3 { font: 700 20px/1.25 var(--serif); color: #ffdda0; margin-top: 3px; }
+.source-omen { color: var(--soft); font-size: 14px; }
+.source-omen b { color: #ffc896; }
+.source-roll { padding-block: 12px; border-block: 1px solid #d7aa6233; font: 14px/1.5 var(--sans); }
+.source-roll b { color: #a2ddd4; font: 700 17px/1.35 var(--serif); }
+.source-roll .source-base { color: var(--soft); margin: 3px 0; }
+.source-roll p:last-child { color: var(--bad); }
+.trophy-sources article > :last-child { margin-top: auto; }
+.source-gate { font-size: 14px; color: #deb889; }
+@media (max-width: 550px) {
+  .trophy-picker { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .trophy-picker img { display: none; }
+  .trophy-picker select { font-size: 14px; }
+  .trophy-sources article { padding: 16px; gap: 10px; }
+}
+.v-armoury { display: grid; container-type: size; }
+.fitting {
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+  align-items: center;
+  gap: clamp(16px, 4vw, 70px);
+  padding: 16px clamp(16px, 4vw, 54px);
+}
+.turntable {
+  display: grid;
+  justify-items: center;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse 48% 6% at 50% 94%, #030206cf, transparent);
+}
+.turntable::before {
+  content: '';
+  position: absolute;
+  align-self: start;
+  top: -19%;
+  height: 108%;
+  z-index: -1;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #100c16 36%, #c59d59 36.4%, #99653422 37%, #efcf883d 40%, #ebc6728a 40.2%, #ae784f16 41%, transparent 70%);
+}
+#portrait { width: min(100%, 88cqh); height: min(100cqh - 32px, 760px); position: relative; }
+#portrait canvas { width: 100%; height: 100%; position: static; }
+.fitting-controls { display: grid; gap: 14px; align-content: center; }
+.angle-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.angle-picker button, .sample-kit select { min-width: 0; font-size: 15px; padding: 7px; min-height: 42px; }
+.angle-picker button[aria-pressed=true] {
+  border-image: url('art/ui/btn-main.webp') 36 44 fill / 15px 18px;
+  color: #211b12;
+  font-weight: 700;
+}
+.fitting-caption small { color: #d9b878; font-size: 12px; letter-spacing: 1.7px; text-transform: uppercase; }
+.fitting-caption h3 { color: #ffe2a2; margin: 3px 0; font-size: 24px; }
+.fitting-caption p { font: 15px/1.3 var(--serif); color: var(--soft); }
+.sample-kit { display: grid; gap: 9px; }
+.sample-kit a { grid-column: 1 / -1; color: #ffe2a2; font: 16px var(--serif); padding: 5px 0; text-underline-offset: 3px; }
+.sample-kit label { font-size: 13px; color: var(--soft); display: grid; gap: 4px; }
+.sample-kit select { width: 100%; background-color: #191419; color: var(--ink); border: 1px solid #ac9056; }
+.fitting-parts { border-top: 1px solid #d7aa6244; padding-top: 9px; }
+.fitting-parts > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.fitting-parts img { width: 35px; height: 35px; object-fit: contain; }
+.fitting-parts b { color: var(--ink); font: 16px var(--serif); margin-left: auto; text-align: end; }
+@media (max-width: 740px) {
+  .fitting { align-self: start; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 4px 12px 16px; }
+  .fitting-controls { gap: 10px; }
+  #portrait { width: min(100%, 45vh); height: clamp(235px, 42vh, 438px); }
+  .fitting-caption h3 { font-size: 20px; }
+  .sample-kit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sample-kit label { min-width: 0; }
+  .sample-kit select { font-size: 13px; }
 }
 .doll .col {
   position: relative;
@@ -1915,6 +2277,18 @@ i.cell,
   box-shadow:
     0 0 0 1.5px #18171e,
     0 0 0 2.5px var(--c);
+}
+/* A two-point pennant marks a trophy, including after imprinting. */
+.cell.trophy::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 6px;
+  bottom: 0;
+  width: 11px;
+  height: 16px;
+  background: linear-gradient(90deg, #67bebe, #d5fffb 45%, #68adaf);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
 }
 /* mythic: light runs over what lies in the frame */
 .r3.cell::before {
@@ -2096,6 +2470,26 @@ i.bad {
   font-size: 13px;
   white-space: nowrap;
 }
+.card .trophy-roll, .works .trophy-roll {
+  position: static;
+  display: block;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: linear-gradient(100deg, #578e902b, #41606005);
+  border: 0;
+  border-left: 2px solid #87c9c3;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.trophy-roll h4, .works .trophy-roll h4 {
+  margin: 0 0 3px;
+  color: #a2e1d8;
+  font: 700 15px/1.3 var(--serif);
+}
+.trophy-roll p { margin: 0; }
+.trophy-roll p:last-child { color: var(--bad); }
+.trophy-roll small { color: var(--soft); white-space: nowrap; }
+.trophy-roll i { margin-inline-start: 5px; font: 12px var(--sans); }
 .card ul.base {
   font-size: 15.5px;
 }
@@ -2583,6 +2977,7 @@ u.top::after {
 #chart g {
   cursor: pointer;
 }
+#chart g:focus,
 #chart g:focus-visible {
   outline: none;
 }
@@ -2635,6 +3030,22 @@ u.top::after {
 #chart .on .in {
   fill: #fffdf0;
 }
+#chart image.s {
+  opacity: 0.45;
+  filter: saturate(0.28) brightness(0.75);
+  transition: opacity 0.2s, filter 0.2s;
+}
+#chart .ok image.s {
+  opacity: 0.92;
+  filter: saturate(0.95) brightness(1.05) drop-shadow(0 0 1.2px #e07855aa);
+}
+#chart .on image.s {
+  opacity: 1;
+  filter: saturate(1.18) brightness(1.2) drop-shadow(0 0 1.4px #ffd87ecc);
+}
+#chart .sel image.s {
+  opacity: 1;
+}
 #chart .on text {
   fill: #ffe6b0;
 }
@@ -2684,6 +3095,25 @@ u.top::after {
   min-height: 164px;
   display: flex;
   flex-direction: column;
+}
+.star .crest {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 10px;
+}
+.star .crest img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px #000c) saturate(0.85);
+  transition: filter 0.2s;
+}
+.star.key .crest img {
+  width: 132px;
+  height: 132px;
+}
+.star.on .crest img {
+  filter: drop-shadow(0 4px 14px #000c) drop-shadow(0 0 10px #ffd87e55) saturate(1.1);
 }
 .star h3 {
   color: #ffe9b8;
@@ -2906,17 +3336,6 @@ h4 {
   .mods span {
     font-size: 13.5px;
   }
-  #isles button {
-    min-height: 128px !important;
-    padding: 2px !important;
-  }
-  .isle {
-    width: 33% !important;
-  }
-  .tx {
-    gap: 2px !important;
-    padding: 8px 13px !important;
-  }
 }
 @media (max-width: 699px) and (max-height: 800px) {
   .book {
@@ -3092,204 +3511,6 @@ h4 {
   flex: 1;
 }
 
-/* the voyage: a chart to be read top to bottom, or left to right */
-#voyage {
-  align-items: center;
-  justify-content: safe center;
-  gap: 4px;
-  padding: calc(14px + var(--st)) calc(14px + var(--sr)) calc(16px + var(--sb)) calc(14px + var(--sl));
-  overflow-y: auto;
-  touch-action: pan-y;
-  text-align: center;
-}
-#voyage > h2 {
-  width: 100%;
-  font-size: 23px;
-}
-#voyage h2 .plaque {
-  width: min(94%, 400px);
-}
-#voyage h2 small {
-  display: block;
-  margin: -3px 0 5px;
-  font: 13.5px/1.3 var(--sans);
-  color: var(--soft);
-}
-#quest {
-  width: 100%;
-  max-width: 460px;
-  padding: 13px 20px 14px;
-  border: 1px solid transparent;
-  border-image: url('art/ui/panel.webp') 114 / 30px;
-  background: #121117cc;
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--soft);
-  text-wrap: balance;
-}
-#quest h3 {
-  font-size: 18px;
-  color: #ffe9b8;
-}
-#quest .aim {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 10px;
-  margin: 4px 0 5px;
-  text-align: left;
-  color: var(--ink);
-}
-#quest .aim b {
-  color: #ffd87e;
-}
-#quest .bar {
-  grid-column: 1 / -1;
-}
-#quest .v {
-  background: linear-gradient(#e2c37c, #b3863a 45%, #6e4418);
-}
-#quest .far {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid #e9bd6c33;
-}
-#quest .far b {
-  color: #ffc9b0;
-}
-#isles {
-  position: relative;
-  display: grid;
-  gap: 4px;
-  width: 100%;
-  max-width: 460px;
-  margin: 6px 0;
-}
-.route {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-}
-.route path {
-  stroke: #f0c36a;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 1 9;
-  vector-effect: non-scaling-stroke;
-}
-.route .wide {
-  display: none;
-}
-#isles button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 150px;
-  padding: 6px;
-  text-align: left;
-  border-image: none;
-}
-#isles button:hover,
-#isles button:active {
-  background: #8b774b3d;
-  border-image: url('art/ui/tab.webp') 34 / 22px;
-}
-#isles button:nth-of-type(2) {
-  flex-direction: row-reverse;
-}
-.isle {
-  flex: none;
-  width: 40%;
-  max-width: 170px;
-  animation: float 5s ease-in-out infinite alternate;
-}
-#isles button:nth-of-type(2) .isle {
-  animation-delay: -2.4s;
-}
-@keyframes float {
-  to {
-    transform: translateY(-7px);
-  }
-}
-.tx {
-  flex: 1;
-  display: grid;
-  gap: 4px;
-  padding: 9px 12px;
-  border: 1px solid transparent;
-  border-image: url('art/ui/btn-quiet.webp') 26 30 fill / 13px 15px;
-}
-.tx h3 {
-  font-size: 18px;
-}
-.tier {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13.5px;
-  color: var(--soft);
-}
-.tier em {
-  font-style: normal;
-  color: #ffd87e;
-}
-.omen {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font-size: 13px;
-  line-height: 1.25;
-}
-.omen img {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  margin: -1px 0 -1px -3px;
-}
-.omen b {
-  color: #ffc9b0;
-  font-weight: 400;
-}
-.isle {
-  position: relative;
-}
-/* whoever waits there, hung under the island like a seal */
-.isle .emblem {
-  position: absolute;
-  right: -4%;
-  bottom: -9%;
-  width: 46%;
-  filter: drop-shadow(0 4px 8px #0e0d11);
-}
-#isles button:nth-of-type(2) .emblem {
-  right: auto;
-  left: -4%;
-}
-.ruler {
-  padding-top: 5px;
-  border-top: 1px solid #e9bd6c33;
-  font-size: 13px;
-  line-height: 1.2;
-  color: var(--soft);
-}
-.ruler b {
-  display: block;
-  font: 700 16px/1.2 var(--serif);
-  color: #ffe9b8;
-}
-.ruler small {
-  float: right;
-  font-size: 12px;
-}
-.ruler.new small {
-  color: var(--rose);
-}
-#stay {
-  flex: none;
-}
-
 /* ---------- wide menus ---------- */
 @media (min-width: 700px), (min-width: 560px) and (max-height: 520px) {
   #panel {
@@ -3422,45 +3643,6 @@ h4 {
   .book {
     max-width: 720px;
     padding: 26px;
-  }
-  #isles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: 1000px;
-    gap: 14px;
-    margin: 8px 0;
-  }
-  #isles button,
-  #isles button:nth-of-type(2) {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-  }
-  .isle {
-    width: 100%;
-    max-width: 188px;
-    margin: 0 auto;
-  }
-  .tx {
-    flex: none;
-    padding: 12px 14px;
-  }
-  .route .tall {
-    display: none;
-  }
-  .route .wide {
-    display: inline;
-  }
-  #voyage > h2 {
-    font-size: 24px;
-  }
-  #voyage h2 .plaque {
-    width: 390px;
-    margin-top: -6px;
-  }
-  #quest {
-    max-width: 720px;
-    margin-top: 0;
-    padding-block: 10px;
   }
 }
 /* room for the chosen piece to hang in a frame of its own; its rarity glows from behind */
@@ -3632,38 +3814,8 @@ h4 {
   .star {
     padding: 14px;
   }
-  #voyage {
-    padding-top: calc(6px + var(--st));
-    padding-bottom: calc(6px + var(--sb));
-  }
-  #voyage > h2 {
-    display: none;
-  }
-  #quest {
-    padding: 7px 18px 8px;
-    font-size: 13.5px;
-    border-image-width: 20px;
-  }
-  .omen img {
-    width: 26px;
-    height: 26px;
-  }
   .works {
     padding: 10px;
-  }
-  #isles {
-    margin: 2px 0;
-    gap: 8px;
-  }
-  .isle {
-    max-width: 84px;
-  }
-  .tx {
-    padding: 7px 10px;
-    gap: 2px;
-  }
-  .tx h3 {
-    font-size: 16px;
   }
 }
 
@@ -3706,8 +3858,7 @@ h4 {
 
 /* large screens: the same interface, seen from further away */
 @media (min-width: 1500px) and (min-height: 820px) {
-  #panel,
-  #voyage {
+  #panel {
     zoom: 1.35;
   }
   body:not(.touch) :is(#vitals, #tabs, #buffs, #boss, #tide, #skills, #got, #streak, #banner, #say, #toast) {

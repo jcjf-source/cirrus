@@ -688,7 +688,7 @@ export function dragonModel({ M, body, add, lit }) {
     }
     M.root.updateMatrixWorld(true);
     skel.update();
-    const g = geo.clone(),
+    const g = skin.geometry.clone(),
       p = g.attributes.position,
       v = V();
     for (let i = 0; i < p.count; i++) {

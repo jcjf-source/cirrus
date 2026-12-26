@@ -1,10 +1,13 @@
 // Everything a designer would tune: skills, modifiers, enemies, islands. Items, stars and realms have files of their own.
+import { ORCHARD_FOES } from './orchard.js';
+import { SHELF_FOES } from './shelf.js';
 export * from './items.js';
 export * from './stars.js';
 export * from './realms.js';
 
 export const SKILLS = {
   fissure: {
+    tags: ['Strike', 'Area', 'Line'],
     name: 'Earthsplitter',
     key: 'Q',
     lvl: 1,
@@ -19,6 +22,7 @@ export const SKILLS = {
     ],
   },
   whirl: {
+    tags: ['Strike', 'Area', 'Channel'],
     name: 'Whirlwind',
     key: 'E',
     lvl: 1,
@@ -34,6 +38,7 @@ export const SKILLS = {
     ],
   },
   leap: {
+    tags: ['Strike', 'Area', 'Movement'],
     name: 'Eclipse Leap',
     key: 'R',
     lvl: 2,
@@ -48,6 +53,7 @@ export const SKILLS = {
     ],
   },
   chain: {
+    tags: ['Strike', 'Pull'],
     name: 'Black Chain',
     key: 'F',
     lvl: 3,
@@ -66,6 +72,7 @@ export const SKILLS = {
     ],
   },
   roar: {
+    tags: ['Buff', 'Area'],
     name: 'Crowd’s Roar',
     key: 'C',
     lvl: 4,
@@ -80,6 +87,7 @@ export const SKILLS = {
     ],
   },
   night: {
+    tags: ['Strike', 'Area', 'Delayed'],
     name: 'Nightfall',
     key: 'X',
     lvl: 5,
@@ -98,9 +106,13 @@ export const SKILLS = {
     ],
   },
 };
-export const ORDER = ['fissure', 'whirl', 'leap', 'chain', 'roar', 'night'];
+export const CLASSES = {
+  gladiator: { name: 'Gladiator', weapon: 'sword', skills: ['fissure', 'whirl', 'leap', 'chain', 'roar', 'night'] },
+};
+export const ORDER = CLASSES.gladiator.skills;
 
 export const FOES = {
+  ...SHELF_FOES, ...ORCHARD_FOES,
   wisp: { name: 'Lumen Wisp', hp: 17, dmg: 18, spd: 5, r: 0.4, xp: 4, light: 1, drop: 0.12 },
   choir: { name: 'Choirling', hp: 38, dmg: 13, spd: 3.2, r: 0.5, xp: 9, light: 1, drop: 0.28 },
   votary: { name: 'Gilded Votary', hp: 82, dmg: 25, spd: 3.1, r: 0.62, xp: 14, drop: 0.36 },

@@ -1,10 +1,19 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
+import { firmament, reliquary } from './firmament.js';
+import { characters } from './characters.js';
+import { wardrobe } from './wardrobe.js';
+import { trophyList } from './trophy_list.js';
+import { windup } from './telegraph.js';
+import { DESCENT, objectiveText, clockTime, availableBoss } from './atlas.js';
+import { trophyStats, trophyTarget } from './trophies.js';
+import { guardCount, SHELF_FOES } from './shelf.js';
+import { ORCHARD_FOES } from './orchard.js';
 import { rel } from './lift.js';
 import { T, clamp } from './gfx.js';
 import * as D from './data.js';
 import { sfx, setOn, isOn, mix, setMix, start as audioStart } from './audio.js';
 import { BOSSES } from './bosses.js';
-import { skillArt, itemArt, glyph, omenArt, isleArt, buffArt, bossArt, speaker } from './icons.js';
+import { skillArt, itemArt, glyph, omenArt, buffArt, bossArt, speaker } from './icons.js';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => document.querySelectorAll(s),
   pc = (v) => Math.round(v * 100) + '%',
@@ -225,7 +234,7 @@ export class UI {
       b.innerHTML = `<span class="art">${skillArt(id)}</span><i></i><b></b>${id === 'attack' ? '' : `<em class="${id === 'flask' ? 'n' : 'key'}">${k?.key || KEYS[id]}</em>`}`;
       if (id === 'attack')
         b.innerHTML +=
-          '<svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4H96V96H4V4Z"/><path class="v" d="M50 4H96V96H4V4Z" pathLength="100"/></svg>';
+          '<svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="v" cx="50" cy="50" r="46" pathLength="100" transform="rotate(-90 50 50)"/></svg>';
       const [x, y, s] = TOUCH[id];
       b.style.cssText = `--x:${x};--y:${y};--s:${s}`;
       box.append(b);
@@ -234,6 +243,7 @@ export class UI {
     }
     // the painted frames of the menus, fetched before the first menu is opened
     for (const k of ['panel', 'btn-main', 'btn-iron', 'btn-quiet', 'divider-sun', 'divider-fleur', 'banner', 'close', 'tab', 'wax']) new Image().src = `art/ui/${k}.webp`;
+    if (input.touch) for (const k of ['touch-attack', 'touch-quatrefoil', 'touch-arch', 'touch-arch-ult', 'touch-flask', 'touch-stick']) new Image().src = `art/ui/${k}.webp`;
     $('#close').onclick = () => this.close();
     $('#ptabs').innerHTML = Object.entries(TABS)
       .map(([k, n]) => `<button data-t="${k}">${glyph(k)}<span>${n}</span></button>`)
@@ -252,7 +262,14 @@ export class UI {
     };
     $('#sail').onclick = () => this.voyage();
     $('#stay').onclick = () => {
+      // A parked hero has no local island to replay. Only Set sail may replace the saved voyage.
+      if (game.parked) return characters(game);
       $('#voyage').hidden = true;
+      if (game.docked) {
+        game.docked = game.s.finished = false;
+        delete game.s.trophyLost;
+        game.save();
+      }
       game.paused = false;
     };
     this.bind();
@@ -430,7 +447,16 @@ export class UI {
       i.my = y / l;
     };
     addEventListener('keydown', (e) => {
-      if (e.repeat || e.ctrlKey || e.metaKey) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || $('#characters').open) return;
+      if (e.code === 'KeyO' && this.g.dev && this.g.mode === 'play' && !this.covered) {
+        this.g.practice.wide = !this.g.practice.wide;
+        return;
+      }
+      if (e.code === 'KeyG' && this.g.mode === 'play') {
+        if (!$('#voyage').hidden) $('#stay').click();
+        else if (!this.g.leaving) this.voyage();
+        return;
+      }
       if (e.code === 'Escape') {
         if (!$('#panel').hidden && this.forging) $('#fb').click();
         else if (!$('#panel').hidden) this.close();
@@ -497,8 +523,13 @@ export class UI {
     n.children[1].textContent = b;
     this.show(n, kind ? 2600 : 3800, 'bT');
   }
-  say(t) {
+  clearSpeech() {
+    clearTimeout(this.sT);
+    $('#say').classList.remove('show');
+  }
+  say(t, entrance = false) {
     sfx('say');
+    $('#say').classList.toggle('entrance', entrance);
     $('#banner').classList.remove('show');
     $('#say').innerHTML = `<span>“${t}”</span>`;
     this.show($('#say'), 3600, 'sT');
@@ -513,7 +544,7 @@ export class UI {
   got(it, worn) {
     const c = D.colorOf(it),
       myth = it.myth && D.MYTHICS.find((m) => m.id === it.myth),
-      sub = [worn && 'Equipped', it.set ? D.setOf(it).name : it.rarity > 1 && D.RARITY[it.rarity].name].filter(Boolean).join(', '),
+      sub = [worn && 'Equipped', it.set ? D.setOf(it).name : it.trophy ? 'Deathless trophy' : it.rarity > 1 && D.RARITY[it.rarity].name].filter(Boolean).join(', '),
       d = el(
         `r${it.rarity}${it.set ? ' set' : ''}`,
         `<span class="pic">${this.icon(it)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
@@ -559,6 +590,9 @@ export class UI {
   }
   died() {
     this.drop();
+    $('#dead p').textContent = this.g.s.trophyLost
+      ? 'Trophy lost. You can still earn a set piece. Relight the court to try for the trophy again.'
+      : 'Shadows do not stay down.';
     $('#dead').hidden = false;
   }
   cine(v) {
@@ -572,6 +606,27 @@ export class UI {
     if (this[k] === v) return;
     this[k] = v;
     f(v);
+  }
+  missionStatus() {
+    const g = this.g, { run, objective, shrine, node } = g;
+    if (g.bossDead || g.cine) return '';
+    if (run) {
+      const timer = 'Depth ' + (g.s.tier + 1) + ' · ' + clockTime(run.seconds) + ' / ' + clockTime(DESCENT.limit) + ' · ';
+      if (run.returned) return timer + 'Fire reclaimed';
+      if (run.bound) return timer + 'Flame bound';
+      if (g.boss) return timer + (run.stolen ? 'Flame stolen' : 'Defeat Ignace');
+      if (run.ebb) return timer + (run.stolen && !shrine?.done ? 'Bind the flame or face Ignace' : 'Defeat Ignace');
+      return timer + (g.parade?.done || g.tide ? 'Break the Tide' : 'Ambush the procession');
+    }
+    const trophy = trophyTarget(g.s);
+    if (trophy) return g.s.trophyLost ? 'Trophy lost · Set still available' : 'Deathless · ' + D.baseName(trophy);
+    if (objective?.drill) return g.practice.safe ? 'Practice · Invulnerable' : 'Practice';
+    if (objective?.caption) return objective.caption;
+    if (objective?.signs) return 'Signs · ' + node.signs.split('').join(' → ') + ' · ' + objective.solved + '/3';
+    if (objective?.key === 'watch' && shrine?.on)
+      return 'Keep it dark · ' + Math.ceil(shrine.left) + 's · ' + Math.ceil(shrine.hp / shrine.max * 100) + '%';
+    if (objective?.key === 'west') return node.name + ' · Wave ' + objective.wave + ' of 2';
+    return !g.s.boss && !g.tide ? objectiveText(node) : '';
   }
   hud() {
     const g = this.g,
@@ -651,7 +706,8 @@ export class UI {
     this.set('_b', B, (v) => {
       $('#boss').hidden = !v;
       document.body.classList.toggle('boss', !!v);
-      this._bp = null;
+      this._bp = this._cast = null;
+      $('#boss em').classList.remove('winding');
       if (!v) return;
       const id = v.who || 'other',
         cut = [v.notch ?? 0.5].flat();
@@ -671,9 +727,28 @@ export class UI {
         $('#boss em').innerHTML =
           `${t ? `<span>${t}</span>` : ''}<i>${Array.from({ length: Math.max(v, this.cuts + 1) }, (_, i) => `<s class="${i < v ? 'on' : ''}"></s>`).join('')}</i><span>${this.guise[Math.min(v, this.guise.length) - 1]}</span>`;
         if (v > 1) this.replay($('#boss'), 'turn');
+        this._guardLabel = null;
       });
+      if (B.fight) {
+        const guards = guardCount(B), cast = windup(B);
+        this.set('_cast', cast ? Math.floor(100 * cast.progress) : -1, v => {
+          const label = $('#boss em');
+          label.classList.toggle('winding', v >= 0);
+          if (v >= 0) label.style.setProperty('--wind', v / 100);
+        });
+        const status = B.notice || cast?.label || B.fight.status?.(B) || (B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
+          B.who === 'guest' ? (B.onFoot ? 'On foot' : B.actions.length + ' / 3 memories') :
+          B.who === 'parasol' ? (B.phase === 1 ? 'Black sun' : 'Living shadow') :
+          !B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards');
+        this.set('_guardLabel', status, (text) => { $('#boss em span:last-child').textContent = text; });
+      }
     }
     this.tide(g.tide, E, slide);
+    this.set('_goal', this.missionStatus(), (v) => {
+      $('#mission').classList.toggle('drill', !!g.objective?.drill);
+      $('#mission').textContent = v;
+      $('#mission').hidden = !v;
+    });
     this.lesson();
     if ((this.buffT = (this.buffT || 0) + 1) % 8 === 0) this.buffs();
     this.set('_s', !!g.atShip, (v) => {
@@ -813,7 +888,8 @@ export class UI {
     const many = g.foes.length > 36; // in a swarm only those worth aiming at carry a bar
     for (const e of g.foes) {
       if (many && !e.elite && e.m.swarm) continue;
-      if (e.dead || e.kind === 'boss' || (e.hp >= e.max && !e.elite && !(e.shield > 0)) || !e.m.root.visible) continue;
+      const local = (e.st === 'wind' || e.crowned) && (SHELF_FOES[e.kind] || ORCHARD_FOES[e.kind]);
+      if (e.dead || e.kind === 'boss' || (e.hp >= e.max && !e.elite && !local && !(e.shield > 0)) || !e.m.root.visible) continue;
       this.at(e.x, e.m.h * (e.elite ? 1.35 : 1) + 0.25, e.z);
       let x = this.px;
       const y = this.py;
@@ -836,6 +912,12 @@ export class UI {
         c.fillRect(x - w / 2, y - 4, w * clamp(e.shield / (e.max * 0.35), 0, 1), 2);
       }
       if (e.elite) this.tag(e, e.elite.name + ' ' + e.name.split(',')[0], '#ffe3b0', x, y - 13, 1);
+      else if (local) {
+        this.tag(e, e.name, '#ffe3b0', x, y - 13, 1);
+        const n = guardCount(e);
+        c.fillStyle = '#ffd366';
+        for (let j = 0; j < n; j++) c.fillRect(x - n * 5 + j * 10 + 1, y + 4, 8, 3);
+      }
     }
     if (g.shrine?.on) {
       // kept on the screen, so you always know how it is faring
@@ -983,6 +1065,7 @@ export class UI {
 
   /* ---------- panels ---------- */
   pickSel() {
+    this.fitting = this.tracking = null;
     // land on something new if there is any, otherwise leave a phone's small screen clear
     const s = this.g.s;
     if (this.tab === 'gear' && !s.bag.includes(this.sel)) this.sel = WIDE.matches ? s.bag.find((b) => b.fresh) || s.gear.sword : null;
@@ -1010,6 +1093,12 @@ export class UI {
     for (const b of this.g.s.bag) delete b.fresh;
     document.activeElement?.blur();
     this.g.save();
+    if (this.fromChart) {
+      this.fromChart = false;
+      this.g.paused = true;
+      $('#voyage').hidden = false;
+      this.redrawChart();
+    }
   }
   render() {
     for (const b of $$('#ptabs button')) {
@@ -1049,18 +1138,21 @@ export class UI {
     return { b, d: b.dps / a.dps - 1, l: b.life - a.life, r: b.armour - a.armour, v: s.gear[it.slot] ? this.g.worth(it) : 9 };
   }
   art(it) {
-    return it.slot === 'sword' ? `<img alt="" src="${this.g.swordShot(it)}">` : this.icon(it);
+    if (it.slot === 'sword' && !it.set && !D.BASES.sword[it.base]?.icon)
+      return `<img alt="" src="${this.g.swordShot(it)}">`;
+    return this.icon(it);
   }
   // a mythic may have a picture of its own; a rare that has only borrowed its power keeps the look of its base
   icon(it) {
-    return itemArt(it.slot, it.base, it.rarity === 3 && it.myth);
+    return itemArt(it.slot, it.base, it.rarity === 3 && it.myth, it.set);
   }
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
     const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${it.set ? 'set' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${up ? ', better than what you wear' : ''}">${this.art(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
+    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
   }
   kind(it) {
+    if (it.trophy) return it.myth ? 'Imprinted trophy' : 'Trophy';
     return it.set ? 'Set piece' : it.rarity === 2 && it.myth ? 'Imprinted' : D.RARITY[it.rarity].name;
   }
   // wear whatever improves you, one piece at a time, until nothing does
@@ -1070,6 +1162,7 @@ export class UI {
       let b = null,
         bv = 1.01;
       for (const it of this.g.s.bag) {
+        if (it.trophy || this.g.s.gear[it.slot]?.trophy) continue;
         const v = this.g.s.gear[it.slot] ? this.g.worth(it) : 9;
         if (v > bv) {
           bv = v;
@@ -1083,6 +1176,8 @@ export class UI {
     return n;
   }
   gear() {
+    if (this.fitting) return wardrobe(this);
+    if (this.tracking) return trophyList(this);
     const g = this.g,
       s = g.s,
       st = g.st,
@@ -1094,7 +1189,7 @@ export class UI {
     if (this.forging) return this.forge(this.sel);
     const val = new Map(s.bag.map((b) => [b, s.gear[b.slot] ? g.worth(b) : 9])),
       junk = g.weaker(Math.max(2, s.sift)),
-      ups = s.bag.filter((b) => val.get(b) > 1.01).length,
+      ups = s.bag.filter((b) => !b.trophy && !s.gear[b.slot]?.trophy && val.get(b) > 1.01).length,
       side = (l) => l.map((k) => (k in D.SLOTS ? this.cell(s.gear[k], k) : '')).join(''),
       known = ['helm', 'amulet', 'gloves', 'ring', 'sword', 'chest', 'boots'],
       stat = (k, v, n) => `<div>${glyph(k)}<b>${brief(v)}</b><span>${n}</span></div>`,
@@ -1102,10 +1197,10 @@ export class UI {
       bag = [...s.bag].sort((a, b) => (b.fresh || 0) - (a.fresh || 0) || rank(b) - rank(a) || b.il - a.il),
       pad = Math.max(12, Math.ceil(bag.length / 6) * 6) - bag.length;
     $('#pbody').innerHTML =
-      `<div class="scroll wear"><div class="doll"><div id="shot"></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
+      `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
       `<div class="scroll hold"><div class="cap"><span>Bag <b>${s.bag.length}</b> / 30</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div><div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${bag.length ? '' : '<p class="note">Nothing in the bag. The islands are full of people with better things than you.</p>'}` +
-      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Anything better than what you wear is kept. So are sets and mythics.</p></div></div>` +
+      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keep upgrades, sets, mythics and trophies. Equip trophies by hand.</p></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
@@ -1126,6 +1221,23 @@ export class UI {
           if (f(e.currentTarget) !== false) this.keep();
         };
     };
+    const inspect = (item) => {
+      this.fitting = { item, angle: 'front' };
+      this.render();
+      $('#pbody').scrollTop = 0;
+      $('#fb').focus({ preventScroll: true });
+      return false;
+    };
+    on('#find-trophy', () => {
+      const { slot, base } = this.sel;
+      this.tracking = { slot, base };
+      this.render();
+      $('#pbody').scrollTop = 0;
+      $('#fb').focus({ preventScroll: true });
+      return false;
+    });
+    on('#inspect', () => inspect(null));
+    on('#try-on', () => inspect(this.sel));
     on('#best', () => {
       const n = this.best();
       this.toast(n === 1 ? 'One piece changed' : `${n} pieces changed`);
@@ -1141,7 +1253,7 @@ export class UI {
     });
     on('#sc', (b) => {
       // the rare things are worth a second tap
-      if ((this.sel.rarity === 3 || this.sel.set) && !b.dataset.sure) {
+      if ((this.sel.rarity === 3 || this.sel.set || this.sel.trophy) && !b.dataset.sure) {
         b.dataset.sure = 1;
         b.textContent = 'Really?';
         return false;
@@ -1173,8 +1285,15 @@ export class UI {
       };
   }
   head(it) {
-    const worn = this.g.s.gear[it.slot] === it;
-    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${this.kind(it)} ${it.set ? '· ' : ''}${D.SLOTS[it.slot].toLowerCase()}, item level ${it.il}${worn ? ', worn' : ''}</div>`;
+    const worn = this.g.s.gear[it.slot] === it, base = D.baseName(it);
+    const style = it.name.includes(base) ? '' : base + ' · ';
+    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it)} ${D.SLOTS[it.slot].toLowerCase()} · Lv ${it.il}${worn ? ' · worn' : ''}</div>`;
+  }
+  trophy(it, lines, compare = () => '') {
+    if (!it.trophy) return '';
+    const name = BOSSES[it.trophy.boss].name.split(', ')[0];
+    return `<section class="trophy-roll"><h4>Deathless · ${name}</h4>${lines.filter((l) => l.kind === 'trophy')
+      .map((l) => `<p>${l.text} ${l.range ? '<small>(' + l.range.join('–') + '%)</small>' : ''}${compare(l)}</p>`).join('')}</section>`;
   }
   // powers and sets, the same on the card and at the forge
   gifts(it) {
@@ -1187,7 +1306,7 @@ export class UI {
         .map((l) => `<p class="myth">${l.text}</p>`)
         .join('') +
       (S
-        ? `<div class="setof"><h4>${S.name}<span>${S.pieces.map((q) => `<i class="${gear.some((w) => w?.set === it.set && w.slot === q.slot) ? 'on' : ''}" title="${q.name}">${itemArt(q.slot, q.base)}</i>`).join('')}</span></h4>${L.filter(
+        ? `<div class="setof"><h4>${S.name}<span>${S.pieces.map((q) => `<i class="${gear.some((w) => w?.set === it.set && w.slot === q.slot) ? 'on' : ''}" title="${q.name}">${itemArt(q.slot, q.base, null, it.set)}</i>`).join('')}</span></h4>${L.filter(
             (l) => l.kind === 'set',
           )
             .map((l) => `<p class="${l.on ? 'on' : ''}"><b>${l.n}</b>${l.text.replace(/^\d+ worn: /, '')}</p>`)
@@ -1205,7 +1324,8 @@ export class UI {
       old = g.s.gear[it.slot],
       worn = old === it,
       f = worn ? null : this.score(it),
-      sum = (q, k) => (q?.st[k] || 0) + (q?.imp?.[k] || 0),
+      incoming = trophyStats(it), outgoing = old ? trophyStats(old) : {},
+      sum = (q, k) => (q?.st[k] || 0) + (q?.imp?.[k] || 0) + ((q === it ? incoming : outgoing)[k] || 0),
       isPc = (k) => (D.STAT[k] || [])[1],
       num = (v, p) => (p ? pc(Math.abs(v)) : Math.abs(v) < 10 ? String(Math.round(Math.abs(v) * 10) / 10) : brief(Math.abs(v))),
       delta = (v, n, pct) => {
@@ -1224,17 +1344,18 @@ export class UI {
       lost =
         worn || !old
           ? []
-          : [...new Set([...Object.keys(old.imp || {}), ...Object.keys(old.st)])].filter(
-              (k) => !(k in it.st) && !(k in (it.imp || {})) && sum(old, k) > 0,
+          : [...new Set([...Object.keys(old.imp || {}), ...Object.keys(old.st), ...Object.keys(outgoing)])].filter(
+              (k) => !(k in it.st) && !(k in (it.imp || {})) && !(k in incoming) && sum(old, k) !== 0,
             );
-    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''} ${worn ? 'worn' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}</div><button id="sx" aria-label="Put away">×</button></div>${
+    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''} ${worn ? 'worn' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}<button id="find-trophy">Find trophies</button>${!worn && (it.set || !['amulet', 'ring'].includes(it.slot)) ? '<button id="try-on">Try on</button>' : ''}</div><button id="sx" aria-label="Put away">×</button></div>${
       f
         ? `<div class="vs">${old ? delta(f.v - 1, 'overall', 1) : ''}${delta(f.d, 'damage', 1)}${delta(f.l, 'life')}${delta(f.r, 'armour')}</div>`
         : ''
-    }${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${list(
+    }${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st || l.k in incoming ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${this.trophy(it, L,
+      (l) => l.k in it.st ? '' : diff(sum(it, l.k) - sum(old, l.k), isPc(l.k)))}${list(
       'affix',
       (l) => `<li>${l.text} ${diff(sum(it, l.k) - sum(old, l.k), isPc(l.k))}${this.grade(l)}</li>`,
-    )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li>Loses ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${this.gifts(it)}<div class="acts">${
+    )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li class="${sum(old, k) < 0 ? 'good' : ''}">${sum(old, k) < 0 ? 'Restores' : 'Loses'} ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${this.gifts(it)}<div class="acts">${
       worn ? '' : '<button id="eq" class="main">Equip</button>'
     }${this.canForge(it) ? `<button id="fg">${glyph('forge')}Forge</button>` : ''}${worn ? '' : `<button id="sc" aria-label="Scrap for ${D.scrapValue(it)} shards">Scrap <small>${glyph('shard')}+${D.scrapValue(it)}</small></button>`}</div></div>`;
   }
@@ -1271,12 +1392,12 @@ export class UI {
       )
         .map((l) => `<li class="${l.kind} ${hit && (hit === 'up' || (hit === 'tm' && l.kind === 'base')) ? 'new' : ''}">${l.text}</li>`)
         .join('')}</ul></div><div class="seat">${seat.map((q) => this.cell(q, q.slot)).join('')}</div></div>` +
-      `<div class="scroll works">` +
+      `<div class="scroll works">${this.trophy(it, L)}` +
       (has
         ? `<section><div><h4>Temper</h4><div class="pips">${Array.from({ length: D.TEMPER_MAX }, (_, i) => `<i class="${i < t ? 'on' : ''} ${hit === 'tm' && i === t - 1 ? 'new' : ''}"></i>`).join('')}</div><p>${t >= D.TEMPER_MAX ? 'As hard as it will ever be' : `${it.dmg ? 'Damage' : 'Armour'} 8% stronger`}</p></div>${D.canTemper(it) ? pay('tm', D.temperCost(it), 'Temper', 1) : ''}</section>`
         : '') +
       (g.canRaise(it)
-        ? `<section><div><h4>Raise</h4><p>Lift every number from level ${it.il} to level <b>${il}</b>, what falls here now</p></div>${pay('up', D.raiseCost(it, il), 'Raise')}</section>`
+        ? `<section><div><h4>Raise</h4><p>Raise base stats and affixes from level ${it.il} to <b>${il}</b>.${it.trophy ? ' The trophy roll stays fixed.' : ''}</p></div>${pay('up', D.raiseCost(it, il), 'Raise')}</section>`
         : '') +
       (cut.length
         ? `<section class="lines"><h4>Swap a line, by luck</h4>${L.filter((l) => l.kind === 'affix' && cut.includes(l.k))
@@ -1323,12 +1444,14 @@ export class UI {
       can = (k) => this.g.canChart(k);
     if (!T0[this.star]) this.star = Object.keys(T0).find(can) || 'root';
     const t = T0[this.star],
-      arm = D.ARMS[{ h: 'c', p: 't' }[this.star[0]] || this.star[0]],
+      armKey = this.star === 'root' ? 'root' : { h: 'c', p: 't' }[this.star[0]] || this.star[0],
+      arm = D.ARMS[armKey],
+      crest = t.key ? `art/ui/star-key-${this.star}.webp` : `art/ui/star-arm-${armKey}.webp`,
       kind = (this.star !== 'root' && arm ? arm + ' · ' : '') + (t.key ? 'Keystone' : t.big ? 'Bright star' : 'Star'),
       why = s.talents[this.star] ? 'Charted' : can(this.star) ? '' : s.pts < 1 ? 'No stars left to spend' : 'Chart a star next to it first';
     $('#pbody').innerHTML =
       `<div class="sky"><svg id="chart" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Star chart"></svg><button id="fit" aria-label="Show the whole chart" hidden>Whole sky</button></div>` +
-      `<aside class="card star ${t.key ? 'key' : ''}"><div class="sub">${kind}${why ? ' · ' + why : ''}</div><h3>${t.name}</h3><p>${t.text}</p><div class="acts"><button id="tk" class="main" ${can(this.star) ? '' : 'disabled'}>Chart this star</button><button id="rs" ${Object.keys(s.talents).length > 1 ? '' : 'disabled'}>Reset all</button></div></aside>`;
+      `<aside class="card star ${t.key ? 'key' : ''} ${s.talents[this.star] ? 'on' : can(this.star) ? 'ok' : ''}"><div class="crest"><img src="${crest}" alt="" draggable="false" /></div><div class="sub">${kind}${why ? ' · ' + why : ''}</div><h3>${t.name}</h3><p>${t.text}</p><div class="acts"><button id="tk" class="main" ${can(this.star) ? '' : 'disabled'}>Chart this star</button><button id="rs" ${Object.keys(s.talents).length > 1 ? '' : 'disabled'}>Reset all</button></div></aside>`;
     this.chart(can);
     $('#tk').onclick = () => {
       if (!can(this.star)) return;
@@ -1405,15 +1528,6 @@ export class UI {
         path = back ? `M${f(bx)} ${f(by)}L${f(ax)} ${f(ay)}` : `M${f(ax)} ${f(ay)}L${f(bx)} ${f(by)}`;
       lines += both ? `<path class="l on" d="${path}"/><path class="l run" d="${path}"/>` : `<path class="l ${open ? 'open' : ''}" d="${path}"/>`;
     }
-    const star = (x, y, r, w, n = 4) => {
-      let d = '';
-      for (let i = 0; i < n * 2; i++) {
-        const a = (i * Math.PI) / n,
-          q = i % 2 ? r * w : r;
-        d += (i ? 'L' : 'M') + f(x + Math.sin(a) * q) + ' ' + f(y - Math.cos(a) * q);
-      }
-      return d + 'Z';
-    };
     // names go under their star, or over it, or wait until you zoom in
     const tags = {},
       taken = Object.values(T0).map((n) => [n.x - 2, n.y - 2, n.x + 2, n.y + 2]);
@@ -1431,17 +1545,14 @@ export class UI {
     for (const [k, n] of Object.entries(T0)) {
       const on = s.talents[k],
         ok = can(k),
-        big = n.key ? 4.1 : n.big || k === 'root' ? 3.4 : 2.5;
+        big = n.key ? 4.1 : n.big || k === 'root' ? 3.4 : 2.5,
+        sprite = k === 'root' ? 'star-root' : n.key ? 'star-keystone' : n.big ? 'star-bright' : 'star-node',
+        sz = k === 'root' ? 8.8 : n.key ? 11.2 : n.big ? 8.2 : 5.8;
       nodes +=
         `<g data-k="${k}" role="button" tabindex="0" aria-label="${n.name}. ${n.text}" class="${on ? 'on' : ok ? 'ok' : ''} ${k === this.lit ? 'lit' : ''} ${k === this.star ? 'sel' : ''}"><circle cx="${n.x}" cy="${n.y}" r="5.200" fill="transparent"/>` +
         (on || ok ? `<circle class="halo" cx="${n.x}" cy="${n.y}" r="${big * 2.1}" fill="url(#${on ? 'gOn' : 'gOk'})"/>` : '') +
-        (n.key
-          ? `<circle class="o" cx="${n.x}" cy="${n.y}" r="4.700"/><path class="o" d="${star(n.x, n.y, 6, 0.82, 8)}"/>`
-          : n.big || k === 'root'
-            ? `<circle class="o" cx="${n.x}" cy="${n.y}" r="3.700"/>`
-            : '') +
-        `<path class="s" d="${star(n.x, n.y, big, 0.34)}"/><path class="s in" d="${star(n.x, n.y, big * 0.55, 0.4, 4)}" transform="rotate(45 ${n.x} ${n.y})"/>` +
-        (k === this.star ? `<circle class="pick" cx="${n.x}" cy="${n.y}" r="${n.key ? 7 : 5.2}"/>` : '') +
+        `<image class="s" href="art/ui/${sprite}.webp" x="${f(n.x - sz / 2)}" y="${f(n.y - sz / 2)}" width="${f(sz)}" height="${f(sz)}"/>` +
+        (k === this.star ? `<circle class="pick" cx="${n.x}" cy="${n.y}" r="${n.key ? 6.6 : 4.8}"/>` : '') +
         (tags[k] || '') +
         `</g>`;
     }
@@ -1556,6 +1667,14 @@ export class UI {
       `<div class="scroll book ${off ? 'off' : ''}"><div class="face"><span class="art">${skillArt(id)}</span><div><h3>${k.name}</h3><p>${off ? `Unlocks at level ${k.lvl}. ` : ''}${k.text}</p></div></div>` +
       `<div class="facts">${hit ? fact(brief(hit), 'damage') : ''}${fact(cost ? (st.blood ? Math.round(cost * 3) / 10 + '%' : Math.round(cost)) : 'Free', cost ? `${st.blood ? 'of your life' : 'Umbra'}${k.hold ? ' a second' : ''}` : 'no Umbra')}${cd > 1 ? fact(cd.toFixed(1) + 's', 'cooldown') : fact(k.hold ? 'Hold' : 'None', k.hold ? 'to keep going' : 'no cooldown')}</div>` +
       `<h4>${off ? 'What it can become' : 'Shape it one way'}</h4><div class="mods">${k.mods.map((m) => `<button data-k="${id + m.id}" data-s="${id}" data-m="${m.id}" class="${s.mods[id] === m.id ? 'on' : ''}" aria-pressed="${s.mods[id] === m.id}" ${off ? 'disabled' : ''}><b>${m.name}</b><span>${m.text}</span><em>${s.mods[id] === m.id ? 'Chosen' : 'Choose'}</em></button>`).join('')}</div></div>`;
+    $('.book').insertAdjacentHTML('beforeend', reliquary(this.g, id));
+    for (const b of $$('#reliquary [data-gem]')) b.onclick = () => {
+      const gem = b.dataset.gem;
+      s.socket = b.getAttribute('aria-pressed') === 'true' ? null : { id: gem, skill: id, eclipse: b.dataset.dark === '1' };
+      this.g.save();
+      sfx('ui');
+      this.keep();
+    };
     for (const b of $$('.pick button'))
       b.onclick = () => {
         this.skill = b.dataset.k;
@@ -1575,12 +1694,10 @@ export class UI {
 
   /* ---------- pause ---------- */
   faces() {
-    const met = this.g.s.faced;
-    return `<div class="faces">${Object.keys(BOSSES)
-      .map((id) => {
-        const m = met.includes(id);
-        return `<div class="${m ? '' : 'no'}">${bossArt(id, m)}<b>${m ? bossName(id) : 'Not yet met'}</b>${m && bossTitle(id) ? `<span>${bossTitle(id)}</span>` : ''}</div>`;
-      })
+    const met = this.g.s.faced.filter(id => availableBoss(this.g.conquest, id));
+    if (!met.length) return '<p>Reach a citadel to meet its ruler.</p>';
+    return `<div class="faces">${met
+      .map((id) => `<div>${bossArt(id)}<b>${bossName(id)}</b>${bossTitle(id) ? `<span>${bossTitle(id)}</span>` : ''}</div>`)
       .join('')}</div>`;
   }
   menu() {
@@ -1589,7 +1706,9 @@ export class UI {
       snd = mix(),
       pic = this.g.fixed ? this.g.quality : 'auto';
     $('#pbody').innerHTML =
-      `<div class="scroll menu"><button id="back" class="main">Back to the fight</button><h4>Picture</h4><div class="seg" id="pic">${[
+      `<div class="scroll menu"><button id="back" class="main">Back to the fight</button>
+      <div class="crew-files"><button id="atlas-link">The Firmament</button><button id="crew-link">Characters</button></div>
+      <h4>Picture</h4><div class="seg" id="pic">${[
         ['auto', 'Auto'],
         [2, 'High'],
         [1, 'Balanced'],
@@ -1625,6 +1744,7 @@ export class UI {
             ['Umbra', 'Swings gather it. Skills spend it'],
             ['V', 'Drink Duskwater. Kills refill it'],
             ['I T K', 'Gear, stars, skills'],
+            ['G', 'The Firmament'],
             ['M', 'Sound on or off'],
             ['Crimson', 'Always means move'],
           ]
@@ -1632,8 +1752,10 @@ export class UI {
         .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
         .join(
           '',
-        )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Start over</button></div></div>`;
+        )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Reset hero</button></div></div>`;
     $('#back').onclick = () => this.close();
+    $('#atlas-link').onclick = () => this.voyage();
+    $('#crew-link').onclick = () => characters(this.g);
     for (const b of $$('#snd button'))
       b.onclick = () => {
         setOn(!!b.dataset.v);
@@ -1666,57 +1788,32 @@ export class UI {
         this.shotK = '';
         this.keep();
       };
+    $('#wipe').disabled = !!(this.g.dev || this.g.readOnly);
     $('#wipe').onclick = (e) => {
       if (e.target.dataset.sure) {
-        this.g.wipe();
-        this.close();
-        this.g.depart();
+        this.g.resetHero();
       } else {
         e.target.dataset.sure = 1;
-        e.target.textContent = 'Tap again to erase everything';
+        e.target.textContent = 'Reset this hero? Crew unlocks stay';
       }
     };
   }
 
   /* ---------- the voyage ---------- */
-  voyage() {
-    const g = this.g,
-      L = g.voyages(),
-      go = g.goal(),
-      near = L.find((v) => v.story);
-    $('#voyage h2').innerHTML = `<span class="plaque">Where to next?</span>${g.s.clears < 3 ? '<small>Omens make an island worse, and what falls there better</small>' : ''}`;
+  voyage(target) {
+    const g = this.g;
+    if (g.mode !== 'play' || g.leaving) return;
+    if (g.bossDead && !g.s.finished) {
+      if (!$('#panel').hidden) this.close();
+      this.toast('Collecting the ruler’s spoils…');
+      return;
+    }
     this.drop();
+    $('#toast').classList.remove('show');
+    this.fromChart = false;
+    $('#panel').hidden = true;
     g.paused = true;
-    g.atShip = false;
     $('#voyage').hidden = false;
-    $('#quest').innerHTML =
-      `<h3>${go.realm.name}${go.done ? ', put out' : ''}</h3>` +
-      (go.done
-        ? near
-          ? ''
-          : `<p>${go.realm.end}</p>`
-        : `<div class="aim"><span>${go.text}</span><b>${go.n} / ${go.need}</b><div class="bar"><div><i class="v" style="transform:translateX(${(go.n / go.need - 1) * 100}%)"></i></div></div></div><p>Finish it and a mythic is yours.</p>`) +
-      (near ? `<p class="far"><b>${near.realmName}.</b> ${near.story}</p>` : '');
-    $('#isles').innerHTML =
-      `<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="tall" d="M50 -4C44 6 26 6 23 17S78 32 77 50S30 66 23 84"/><path class="wide" d="M-2 44C6 36 9 25 17 25S40 33 50 23S74 14 83 23"/></svg>` +
-      L.map((v, i) => {
-        const loot = v.omens.reduce((a, o) => a * (D.OMENS.find((q) => q.id === o)?.loot || 1), 1),
-          met = g.s.faced.includes(v.boss);
-        return `<button data-i="${i}"><span class="isle">${isleArt(D.PALETTES[v.pal], i)}${v.boss ? bossArt(v.boss) : ''}</span><span class="tx"><h3>${v.name}</h3><span class="tier">Tier ${v.tier + 1}${v.realmName !== go.realm.name && !near ? ', ' + v.realmName : ''}<em>+${Math.round((loot - 1) * 100)}% loot</em></span>${v.omens
-          .map((o) => {
-            const q = D.OMENS.find((z) => z.id === o);
-            return q ? `<span class="omen">${omenArt(o)}<span><b>${q.name}</b> ${q.text}</span></span>` : '';
-          })
-          .join(
-            '',
-          )}${v.boss ? `<span class="ruler ${met ? '' : 'new'}"><b>${bossName(v.boss)}</b><small>${met ? 'Lit again' : 'Someone new'}</small>${bossTitle(v.boss)}</span>` : ''}</span></button>`;
-      }).join('');
-    $('#voyage').scrollTop = 0;
-    for (const b of $$('#isles button'))
-      b.onclick = () => {
-        $('#voyage').hidden = true;
-        g.paused = false;
-        g.depart(L[+b.dataset.i]);
-      };
+    firmament(this, target);
   }
 }
