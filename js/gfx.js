@@ -24,7 +24,7 @@ K.fog_fragment = `#ifdef USE_FOG
   #endif
   float ff=max(smoothstep(52.,fogFar,vFogDepth),smoothstep(-3.,-26.,vFP.y)*.72); vec3 fc=fogColor;
   // over the storm: pale gold mist rising round the cliffs, slate blue below it
-  if(fract(fogFar)>.25){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,vec3(.13,.145,.19),smoothstep(-9.,-22.,fy)); ff=max(smoothstep(60.,fogFar,vFogDepth),smoothstep(-1.5,-15.,fy)*.62); }
+  if(fract(fogFar)>.25){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,fract(fogFar)>.7?vec3(.12,.1,.2):vec3(.13,.145,.19),smoothstep(-9.,-22.,fy)); ff=max(smoothstep(60.,fogFar,vFogDepth),smoothstep(-1.5,-15.,fy)*.62); }
   gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
 #endif`;
 // Shadows with a wide, soft edge. Four looks at the rim of the blur and one in the middle first: where all five agree, and

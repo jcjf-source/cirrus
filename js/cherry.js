@@ -117,6 +117,9 @@ const DEEP = new T.Color(0x4a2f37),
   MID = new T.Color(0x8c626a),
   PALE = new T.Color(0xb58288), // antique rose
   LIT = new T.Color(0xd2b0aa);
+// the same four steps for a tree that flowers in another colour
+const PINK = [DEEP, MID, PALE, LIT];
+export const LILAC = [0x4a3452, 0x94709f, 0xc9a1cf, 0xefd4ee].map((h) => new T.Color(h));
 // one sprig: a square at v that looks along n, but is lit as if it looked along `light`
 const _a = new T.Vector3(),
   _b = new T.Vector3();
@@ -146,7 +149,7 @@ function sprig(K, R, v, n, light, half, c, leaf, sway) {
   K.idx.push(at, at + 1, at + 2, at, at + 2, at + 3);
 }
 // K takes the sprigs. m must be the place of the tree on its island, since the light and the camera are measured in that
-export function bloom(K, R, crown, m, { size = 0.46, thick = 17 } = {}) {
+export function bloom(K, R, crown, m, { size = 0.46, thick = 17, tones = PINK } = {}) {
   const v = new T.Vector3(),
     o = new T.Vector3(),
     n = new T.Vector3(),
@@ -176,9 +179,9 @@ export function bloom(K, R, crown, m, { size = 0.46, thick = 17 } = {}) {
         // how the light falls on it depends on where it sits in the tree, not on which way it is turned
         seat = g.copy(v).sub(mid).divideScalar(span),
         lit = clamp(0.6 + seat.y * 0.5 - seat.x * 0.2 + o.y * 0.26 - o.x * 0.1 + R(-0.12, 0.12) - (inner ? 0.42 : 0), 0, 1);
-      if (lit < 0.35) c.copy(DEEP).lerp(MID, lit / 0.35);
-      else if (lit < 0.7) c.copy(MID).lerp(PALE, (lit - 0.35) / 0.35);
-      else c.copy(PALE).lerp(LIT, (lit - 0.7) / 0.3);
+      if (lit < 0.35) c.copy(tones[0]).lerp(tones[1], lit / 0.35);
+      else if (lit < 0.7) c.copy(tones[1]).lerp(tones[2], (lit - 0.35) / 0.35);
+      else c.copy(tones[2]).lerp(tones[3], (lit - 0.7) / 0.3);
       n.copy(seat).multiplyScalar(0.8).add(o.multiplyScalar(0.6));
       n.y += 0.35;
       n.normalize();
@@ -187,11 +190,11 @@ export function bloom(K, R, crown, m, { size = 0.46, thick = 17 } = {}) {
   });
 }
 // S takes the boughs, B the blossom
-export function cherryTree(S, B, R, x, y, z, s) {
+export function cherryTree(S, B, R, x, y, z, s, tones) {
   const i = R(CHERRIES.length) | 0,
     m = place(x, y, z, R(TAU), [s, s * R(0.94, 1.08), s]);
   S.put(unpack(M['c' + i]), m);
-  bloom(B, R, CHERRIES[i].crown, m);
+  bloom(B, R, CHERRIES[i].crown, m, { tones });
 }
 /* ---------- leaves ---------- */
 const _v = new T.Vector3(),
@@ -239,4 +242,4 @@ export function cypressLeaves(K, R, x, y, z, h, tone) {
 export function bedLeaves(K, R, x, y, z, tone) {
   leaf(K, R, x, y + R(0.06, 0.16), z, R(-0.3, 0.3), 1, R(-0.3, 0.3), R(0.12, 0.19), tone, R(0.2, 0.8));
 }
-export const elderBloom = (B, R, m) => bloom(B, R, TREES.elder.crown, m, { size: 0.62, thick: 22 });
+export const elderBloom = (B, R, m, tones) => bloom(B, R, TREES.elder.crown, m, { size: 0.62, thick: 22, tones });

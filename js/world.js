@@ -101,6 +101,9 @@ class Ground {
     this.tone = [new T.Color(this.pal.grass[0]), new T.Color(this.pal.grass[1])];
     this.time = { value: 0 };
     this.lamps = []; // whatever burns: [x, y, z, strength, height of the floor]
+    this.glints = []; // the same, for those too small to be given a real lamp: only a pool on the floor
+    this.halos = []; // [x, y, z, size, colour]: soft light round a flame
+    this.smokes = [];
     this.aoP = [];
     this.aoC = [];
     this.work = this.raise();
@@ -120,7 +123,9 @@ class Ground {
     this.contact();
     this.air();
     this.fires?.();
-    if (this.lamps.length) this.g.add(pools(this.lamps, this.time));
+    this.haze?.();
+    const lit = [...this.lamps, ...this.glints];
+    if (lit.length) this.g.add(pools(lit, this.time));
     yield;
     yield* thrift(this.g);
     this.ship = galleon(this.glow);
@@ -259,7 +264,7 @@ class Ground {
 
   /* ---------- sky ---------- */
   sky() {
-    this.fog = new T.Fog(this.pal.fog, 48, this.pal.style ? 215.5 : 215); // the half: see cloudShade
+    this.fog = new T.Fog(this.pal.fog, 48, this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
     this.g.add(skyDome(this.pal, this.time));
   }
   clouds() {
@@ -454,7 +459,7 @@ class Ground {
           h = 15,
           sx = pal.style ? (pal.light.dir[0] / pal.light.dir[1]) * h : -h * 0.53,
           sz = pal.style ? (pal.light.dir[2] / pal.light.dir[1]) * h : h * 0.28,
-          al = R(0.1, 0.2) * (pal.orb.moon ? 0.7 : 1);
+          al = R(0.1, 0.2) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : 1);
         P.push(x - w, 0, z, x + w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w * 0.7 + sx, h, z + sz);
         for (const [q, e] of [
           [0, 0],
@@ -564,7 +569,7 @@ class Ground {
         for (let f = 0; f < (pal.style ? 7 : 1); f++) {
           const w = pal.style ? h * R(0.34, 0.56) : h,
             u = pal.style ? h * 0.75 : 0;
-          S.add(ico(1, 1), pal.style ? (near ? [0x1c2418, 0x4a5236] : [0x57343e, 0x96646e]) : pal.leaf, {
+          S.add(ico(1, 1), pal.style ? (pal.tufts ?? (near ? [0x1c2418, 0x4a5236] : [0x57343e, 0x96646e])) : pal.leaf, {
             p: [x + Math.sin(a) * d + (u && R(-u, u)), y + h * 0.7 + (u && R(0, u)), z + Math.cos(a) * d + (u && R(-u, u))],
             s: [w, w * 0.8, w],
           });
@@ -572,7 +577,7 @@ class Ground {
       }
       if (tall) {
         const q = new Geo();
-        if (pal.style) folly(q, R);
+        if (pal.style) folly(q, R, pal.ruins);
         else pagoda(q, new Geo());
         S.merge(q, at(x, y + s * 0.03, z, R(3), s * 0.17));
         for (let j = 0; j < (pal.style ? 0 : 3); j++) {

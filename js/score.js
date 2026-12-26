@@ -107,6 +107,8 @@ const PALS = {
   dawn: { key: 0, pace: 1, lead: ['flute', 'fiddle'], bird: 1 },
   noon: { key: 2, pace: 1.06, lead: ['silk', 'flute'], bird: 1.3 },
   amber: { key: -3, pace: 0.95, lead: ['fiddle', 'silk'], bird: 0.5 },
+  cloister: { key: -3, pace: 0.9, lead: ['silk', 'flute'], bird: 0.1, choir: 1 },
+  reliquary: { key: -2, pace: 0.9, lead: ['flute', 'silk'], bird: 0.1, choir: 1 },
   lilac: { key: -2, pace: 0.92, lead: ['flute', 'silk'], bird: 0.35, choir: 1 },
 };
 

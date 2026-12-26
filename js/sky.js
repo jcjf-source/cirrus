@@ -83,7 +83,7 @@ export function skyDome(pal, time) {
         dir: { value: new T.Vector3(...o.dir).normalize() },
         size: { value: o.size },
       },
-      defines: o.moon ? { MOON: 1 } : {},
+      defines: o.moon ? { MOON: 1 } : pal.stars ? { STARS: 1 } : {},
       vertexShader: 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
       fragmentShader: `varying vec3 v; uniform sampler2D n; uniform float t,size; uniform vec3 zen,hor,mid,sun,lit,shade,dir;
       void main(){
@@ -103,6 +103,10 @@ export function skyDome(pal, time) {
           c+=vec3(1.3,1.2,1.6)*smoothstep(.09,.0,length(o))*step(.86,k)*smoothstep(.12,.4,h)*(1.-disc)*(.55+.45*sin(t*2.+k*60.));
           w*=.55*(1.-disc*.7);
         #else
+          #ifdef STARS
+            vec2 g=d.xz/(h+.35)*34.; vec2 id=floor(g); float k=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.));
+            c+=vec3(1.3,1.25,1.4)*smoothstep(.09,.0,length(o))*step(.84,k)*smoothstep(.1,.36,h)*(.55+.45*sin(t*2.+k*60.));
+          #endif
           // a brushed disc: hard core, two loose rings of pigment
           float br=(a.r-.4)*.12; c=mix(c,sun*vec3(1.5,1.42,1.3)+.25,smoothstep(2.35+br*4.,2.1,r)*f*.22); c=mix(c,sun*1.6+.2,smoothstep(1.55+br*3.,1.42,r)*f*.35); c=mix(c,sun*3.+.4,smoothstep(1.,.95,r)*f);
         #endif
@@ -133,7 +137,7 @@ export function cloudSea(pal, time, isles) {
     L = new T.Vector3(...pal.light.dir).normalize(),
     m = new T.ShaderMaterial({
       fog: false,
-      defines: pal.style ? { STORM: 1 } : {},
+      defines: { ...(pal.style && { STORM: 1 }), ...(pal.stars && { STARS: 1 }) },
       uniforms: {
         n: { value: billowTex() },
         t: time,
@@ -155,7 +159,13 @@ export function cloudSea(pal, time, isles) {
           float H=v.r*.5+a.r*.36+b.r*.2; vec2 s2=(v.gb*2.-1.)*.9+(a.gb*2.-1.)*.8+(b.gb*2.-1.)*.4; float l=dot(s2,vec2(-.78,.62));
           float open=smoothstep(.35,1.05,dot(V.xz,vec2(.62,-.5))*1.1+.42*sin(p.x*.021+t*.02+sin(p.y*.017)*1.6)*sin(p.y*.019-1.)+.36);
           vec3 c=mix(deep*.75,shade*.8,smoothstep(.36,.82,H)); c=mix(c,mix(shade,lit*.9,open),smoothstep(-.1,.9,l)*(.2+.5*open));
-          c=mix(c*.72,c,dk); c=mix(c,mix(shade,hor,.6),smoothstep(90.,330.,D)*.95); gl_FragColor=vec4(c,1.);
+          c=mix(c*.72,c,dk); c=mix(c,mix(shade,hor,.6),smoothstep(90.,330.,D)*.95);
+          #ifdef STARS
+            // where the cloud parts there is only night under it
+            { vec2 g=p*.42, id=floor(g); float k=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); float gap=smoothstep(.56,.34,H)*(1.-open*.7);
+              c=mix(c,deep*.8,gap*.7); c+=vec3(1.1,1.05,1.25)*smoothstep(.1,.02,length(o))*step(.93,k)*gap*(.6+.4*sin(t*2.+k*60.)); }
+          #endif
+          gl_FragColor=vec4(c,1.);
         #else
         // broad banks carry the smaller heaps; each lookup leans along the view by its height, which gives them bulk
         vec4 v=texture2D(n,p*.0052+t*vec2(.0011,.0005)); vec2 k=(p-par*(v.r-.6)*9.)*.0165+t*vec2(.0021,.0008); float h0=texture2D(n,k).r; vec4 a=texture2D(n,k-par*(h0-.7)*.05);

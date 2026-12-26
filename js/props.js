@@ -6,8 +6,8 @@ import CITADEL from './mesh/citadel.js';
 import { TREES } from './mesh/placetrees.js';
 
 /* ---------- painted atlas ---------- */
-// Bands across a 1024 x 1940 sheet. Each repeats sideways, so a beam of any length can wear one. [top, bottom] in pixels.
-const SHEET = 1940;
+// Bands across a 1024 x 2116 sheet. Each repeats sideways, so a beam of any length can wear one. [top, bottom] in pixels.
+const SHEET = 2116;
 const BAND = {
   plain: [4, 36],
   worn: [48, 172],
@@ -23,6 +23,7 @@ const BAND = {
   vein: [1280, 1444],
   ashlar: [1456, 1684],
   bough: [1696, 1928],
+  aged: [1940, 2104],
 };
 let atlas = null;
 function paint() {
@@ -337,6 +338,43 @@ function paint() {
       wrap(R(S), w, (X) => fill(i % 3 ? `rgba(74,62,46,${l * 0.6})` : `rgba(255,248,230,${l * 1.6})`, X, R(-10, H * 0.7), w, R(H * 0.15, H * 0.6)));
     }
   });
+  band('aged', (H) => {
+    // the same marble where nobody came to mend it: grey veins, open cracks, rain and lamp soot
+    fill('#efe9de', 0, -5, S, H + 10);
+    for (let i = 0; i < 150; i++) {
+      const q = R(12, 44),
+        y = R(-10, H + 10),
+        l = R(0.03, 0.08),
+        a = R(3);
+      wrap(R(S), q, (X) => {
+        x.fillStyle = i % 3 ? `rgba(112,100,86,${l})` : `rgba(255,253,246,${l * 2.4})`;
+        x.beginPath();
+        x.ellipse(X, y, q, q * 0.75, a, 0, TAU);
+        x.fill();
+      });
+    }
+    for (let i = 0; i < 30; i++) {
+      const w = R(8, 26),
+        l = R(0.02, 0.06);
+      wrap(R(S), w, (X) => fill(`rgba(64,52,40,${l})`, X, R(-10, H * 0.5), w, R(H * 0.2, H * 0.8)));
+    }
+    x.lineJoin = 'round';
+    for (let i = 0; i < 34; i++) {
+      const deep = i > 23;
+      let X = R(S),
+        Y = R(H),
+        a = R(TAU);
+      const pts = [[X, Y]];
+      for (let k = 0; k < (deep ? 6 : 9); k++) pts.push([(X += Math.cos((a += R(-0.8, 0.8))) * 14), (Y += Math.sin(a) * 13)]);
+      for (const [w, col] of deep ? [[5, 'rgba(60,48,38,.14)'], [1.7, 'rgba(44,36,30,.8)']] : [[R(0.7, 1.7), 'rgba(104,96,92,.32)']]) {
+        x.strokeStyle = col;
+        x.lineWidth = w;
+        x.beginPath();
+        pts.forEach((p, k) => (k ? x.lineTo(...p) : x.moveTo(...p)));
+        x.stroke();
+      }
+    }
+  });
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.wrapS = T.RepeatWrapping;
@@ -384,17 +422,20 @@ export function seeThrough(s) {
 /* ---------- the builder ---------- */
 // Sculptures carry the lavender they were first painted with. While a tone is set, (colour) => void repaints whatever is put.
 let tone = null,
-  bough = 'leaf';
+  bough = 'leaf',
+  vein = 'vein'; // which of the two marbles is called for by that name
 export const toned = (f, C2, work) => {
   const was = { ...C };
   tone = f;
   bough = C2.bough || 'leaf';
+  vein = C2.vein || 'vein';
   Object.assign(C, C2);
   try {
     return work();
   } finally {
     tone = null;
     bough = 'leaf';
+    vein = 'vein';
     Object.assign(C, was);
   }
 };
@@ -434,7 +475,7 @@ export class Kit {
     const P = g.attributes.position,
       N = g.attributes.normal,
       U = g.attributes.uv,
-      [b0, b1] = BAND[tex ? tex[0] : 'plain'],
+      [b0, b1] = BAND[tex ? (tex[0] === 'vein' ? vein : tex[0]) : 'plain'],
       rep = tex ? (tex[1] ?? 1) : 0;
     let lo = Infinity,
       hi = -Infinity;

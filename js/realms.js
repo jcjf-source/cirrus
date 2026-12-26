@@ -42,7 +42,7 @@ const ROUTE = [
     tiers: 3,
     story: 'One flame for every soul that was saved. You have read the tithe rolls. There are more flames than names.',
     end: 'A thousand small, dark, peaceful rooms.',
-    pals: ['dusk', 'amber', 'lilac'],
+    pals: ['cloister'],
     omens: ['mend', 'ash', 'tough', 'glare'],
     goal: { kind: 'chests', n: 2, text: 'Break open 2 forgotten tithes' },
     packs: [
@@ -64,7 +64,7 @@ const ROUTE = [
     tiers: 3,
     story: 'The hymn is loud enough to lean on now. You catch yourself humming it. Do stop.',
     end: 'Silence, all the way up. Somebody holds one last note.',
-    pals: ['noon', 'lilac'],
+    pals: ['reliquary'],
     omens: ['verse', 'glare', 'horde', 'thin'],
     goal: { kind: 'omens', n: 6, text: 'Put out islands under 6 omens in all' },
     packs: [
@@ -86,7 +86,7 @@ const ROUTE = [
     tiers: Infinity,
     story: 'Here it is always the same golden minute. She was put out below, again and again. This is where she is lit.',
     end: 'For one whole second, evening. Then the lamps catch again, higher up. So: higher up.',
-    pals: ['dusk', 'lilac', 'amber', 'noon', 'dawn'],
+    pals: ['reliquary', 'halcyon', 'cloister'],
     omens: ['ash', 'verse', 'splinter', 'mend', 'elite', 'tough'],
     goal: { kind: 'tier', n: 12, text: 'Put out an island at tier 12' },
     packs: [
