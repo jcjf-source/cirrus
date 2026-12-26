@@ -176,7 +176,9 @@ The current boss loads first. The six original fights also load in idle time. Th
 
 The game reads the old `cirrus.save.v1` key when no `cirrus.save.v2` crew exists. It leaves the old key intact. A crew shares the chart, patrons and fragment unlocks. Each Gladiator keeps individual gear, skills, equipped fragment, tier and Descent records. An unfinished voyage restarts on load.
 
-**Characters** on the title or pause screen lets you switch heroes, export the crew and import a copy. Import appends heroes and merges the strongest shared records. An unreadable save opens a temporary session with autosave disabled.
+**Playtest saves** stay in the current browser profile and site. Use the regular game URL. Practice (`?dev`) never saves. To keep a backup or move from localhost to GitHub Pages, choose **Characters → Export crew** on the title or pause screen. Keep `cirrus-crew.json` and use **Characters → Import copy** at the destination. Import adds heroes and merges the strongest shared records. Importing the same crew twice creates duplicate heroes. An unreadable save opens a temporary session with autosave disabled.
+
+The [playtest compatibility checks](tests/playtest-compatibility.test.js) use a [fixed example crew](tests/playtest-v2.json) exported after clearing both realms. Keep that sample for future migration tests. Existing items need their original slot and base, power IDs and trophy rolls to remain readable when new drops change.
 
 Run `node --test` from the root to check routes, unlocks, save migration, items and fragment triggers. No package installation is needed.
 
