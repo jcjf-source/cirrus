@@ -1,14 +1,14 @@
 # Cirrus · Enemy concepts
 
-**Four Shelf enemies are playable and 44 further enemies are proposed.** The [shared roster](#shared-roster-in-the-game) brings the current total to **17 non-boss types**. Four locals per realm would bring it to 61. The [66 boss encounters](BOSSES.md), elite variants and summoned hazards are counted separately.
+**Eight regional enemies are playable and 40 more are proposed.** The [shared roster](#shared-roster-in-the-game) brings the current total to **21 non-boss types**. Four locals per realm would bring it to 61. The [66 boss encounters](BOSSES.md), elite variants and summoned hazards are counted separately.
 
-The Shelf enemies borrow existing bodies while their models are in production. The names and mechanics in realms 2–12 are open for selection.
+The Usher, Keeper and Mason have painted models. The Dovecote Runner and four Orchard enemies still borrow bodies. A failed painting falls back to the original body for that voyage. Keep the combat IDs in [shelf.js](js/shelf.js) and [orchard.js](js/orchard.js) when changing the artwork. The enemies in realms 3–12 are concepts.
 
 ## Where to start
 
-Use the [practice links](README.md#practice-and-artwork) to try each Shelf enemy alone or in Fountain Court. The next pair to prototype is **Thornbound Gardener** and **Orchard Maw** in the Painted Orchards. That pair gives the player a chance to turn one enemy’s attack against another.
+Use the [practice links](README.md#practice-and-artwork) to isolate a move, then try [Fountain Court](http://localhost:8000/?dev=fountain) or [the Trellis](http://localhost:8000/?dev=trellis). Each pack gives you a chance to turn one enemy’s attack against another.
 
-For each realm, introduce the first enemy on arrival, the second on the way to the first branch boss, the third on the other branch and the fourth on the approach to the ruler. The pack examples are for return visits once the player has seen the individual attacks.
+On longer voyages, breaking three blue urns or golden boughs on the first approach island calls in a hidden pack. The Night Watch brings a Keeper, Mason and Usher. The Second Picking brings a Hart, Gardener and Maw. The guardians can drop loot. The props themselves give no kill credit.
 
 ## 1. Halcyon Shelf
 
@@ -21,20 +21,22 @@ The Usher greets the Gladiator on the opening voyage. Fountain Court teaches the
 | **Dovecote Runner** | Support | Raises a little crown. Nearby Wisps wheel around it and intercept sword blows. | Pull the Runner out of the flock or scatter the Wisps with an area attack. |
 | **Fountain Mason** | Terrain control | Raises a short marble partition, then sends a jet of water along one side. | Cross the open middle or break a panel to reach the Mason. |
 
-**Fountain Court rematch** — One Mason, one Basin Keeper and two Gilded Votaries. Bait the rush into the partition to knock down the Keeper and open the route to the Mason.
+**Fountain Court practice** — One Mason, one Basin Keeper and two Gilded Votaries. Bait the rush into the partition to knock down the Keeper and open the route to the Mason. The basin reforms after the stagger. Killing the Keeper while it is broken leaves it broken.
 
 ## 2. Painted Orchards
 
-Everything wants the fruit. Even the ground opens its mouth when something ripe falls.
+Everything wants the fruit. Pears that survive a Cherub’s attack restore 10 Umbra on pickup. A Maw prefers a pear to another enemy, and a Gardener to an empty bite at the player. The Grafting Hart can uproot a live hedge as well as take a fallen pear.
 
 | Enemy | Role | Signature move | Player response |
 |---|---|---|---|
 | **Rotten Cherub** | Bomber | Struggles under a swollen pear. Its shadow stops moving just before the drop. | Lead the drop over another enemy, then leave the shadow. |
-| **Thornbound Gardener** | Terrain control | Drives two stakes into the ground. A thorn hedge grows between them. | Cut either stake before the hedge closes or force the Gardener across it. |
+| **Thornbound Gardener** | Terrain control | Drives two stakes into the ground. A thorn hedge grows between them. | Cut either gold stake early to interrupt, roll through the thorns or force the Gardener across them. |
 | **Orchard Maw** | Ambusher | Fallen petals slide towards a buried mouth before it bites. It will swallow fruit or enemies. | Step out of the moving petals. A full mouth cannot bite again until it finishes chewing. |
 | **Grafting Hart** | Bruiser | Hooks a hedge or fallen fruit with its antlers and swings the prize around its body. | Break the graft while it feeds or stay close beneath the antlers during the wide swing. |
 
 **The Trellis pack** — A Gardener funnels you towards a Maw while two Cherubs drop fruit. Feed the Maw a pear to open a safe crossing, or lure the Gardener into the bite.
+
+The [Orchard checks](tools/orchard-enemies-playtest.mjs) cover friendly fire, single-use fruit, planting, cutting, graft theft, a Gardener caught on its own hedge and the Maw swallowing a Gardener. Practice `graft` also brings a Cherub so the Hart has a source of fruit.
 
 ## 3. Thousand Lamps
 

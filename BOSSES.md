@@ -1,17 +1,17 @@
 # Cirrus · Boss concepts
 
-**66 encounters are available in [practice](README.md#practice-and-artwork).** Twelve have bespoke models and fights. The other 54 use borrowed rigs and simplified [attack patterns](js/court_patterns.js). The tables below describe the intended designs. Bespoke arenas, finished art and some mechanics remain open. A pair or flock fought together counts once. Rematches, extra phases and difficulty variants add no entries.
+**66 encounters are available in [practice](README.md#practice-and-artwork).** All ten bosses in the first two realms have their own fights, portraits and arena layouts. Eight use their own models. The Gleaner and the Guest Beneath the Table use temporary bodies. Across the whole game, twelve bosses have original rigs and 54 borrow one. The other realms still include [prototype patterns](js/court_patterns.js). The tables below also cover planned mechanics. A pair or flock fought together counts once.
 
-For an immediate preview, start the game with `?dev=pascal`, `?dev=doves`, `?dev=parasol`, `?dev=guest`, `?dev=aurelienne`, `?dev=widow` or `?dev=pippin`. Click **Practice**. The [roster](js/roster.js) lists every encounter ID in branch A, branch B, hunt, secret and ruler order.
+Use `?dev=` with any ID in the [roster](js/roster.js), then click **Practice**. The five columns in the roster are branch A, branch B, hunt, secret and ruler. Each early court has a [layout](js/arena_plans.js), [floor](js/court_floor.js) and [landmarks](js/court_props.js) built around the citadel’s existing walkable circle. Rim scenery is decorative. Combat objects such as the fountain, trellises and closing jaws have their own interactions.
 
 ## How a realm plays
 
-Each realm has 12 permanent nodes. One arrival splits into two branches of three nodes each. Each branch ends in a different boss. Either victory opens a shared approach and the ruler. The last three nodes are a bounty board hunt, a clue site and a hidden fight. Win both duels for the hunt. Defeat the ruler to reveal Three Signs, then walk the signs in order to unlock the hidden fight.
+Each realm has 12 permanent nodes. One arrival splits into two branches of three nodes each. Each branch ends in a different boss. Either victory opens a shared approach and the ruler. The last three nodes are a bounty board hunt, a clue site and a hidden fight. Win both duels for the hunt. Defeat the ruler to reveal a riddle. Solve Still Water on the Shelf, fill the plates in the Orchards or follow Three Signs in the later realms.
 
 - **Fast route** — Fight one branch boss and the ruler per realm, giving 24 distinct campaign fights. Leave the other branch open for later.
 - **Collectors** — Return for the other branch, hunt and secret. Show discovered encounters, best clears and missing rewards in a shipboard bestiary. Give defeated bosses a direct rematch at selectable difficulty.
-- **Rewards** — Branches target different sets. Hunts currently award 100 shards. Named crafting components are planned. Secrets award a new fragment behaviour or collectible. Rulers unlock patrons. Keep essential progression available on either branch.
-- **First experiment** — On the Shelf, let Pascal guard The Condemned and the Nine Doves guard Regalia of the Storm. Compare a single charging opponent with a distributed flock before building the rest. Use Aurelienne for the finale.
+- **Rewards** — Branches target different sets. Hunts currently award 100 shards. Named crafting components are planned. Secrets unlock a fragment’s Eclipse face. Rulers unlock patrons. Keep essential progression available on either branch.
+- **First comparison** — Pascal guards The Condemned. The Nine Doves guard Regalia of the Storm. Compare a single charging opponent with a distributed flock. Both routes lead to Aurelienne.
 
 ## Roster
 
@@ -29,7 +29,9 @@ Each realm has 12 permanent nodes. One arrival splits into two branches of three
 
 ### Playing the Shelf
 
-All five Shelf encounters have their own rigs and fights. The shared citadel is still the arena. Click **Practice** after opening a link. Switch off **Invulnerable** to check damage.
+All five Shelf bosses use their own rigs. Pascal fights by stair landings, the Doves above a ring of perches and Parasol beside screens and an orrery. Cascades frame the Guest’s basin. Aurelienne has standards and a flame gate. Click **Practice** after opening a link. Switch off **Invulnerable** to check damage.
+
+In [Still Water](http://localhost:8000/?dev=shelf.clue), defeat the wardens and stand still. One reflection will draw its sword before you do. Strike it before it sinks. A wrong choice marks the pool for a delayed blast and moves the answer.
 
 | Fight | What to watch for |
 |---|---|
@@ -59,8 +61,15 @@ The [Shelf fights](js/court_fights.js) own targeting, movement, hits and recover
 |---|---|
 | [The Orchard Widow](http://localhost:8000/?dev=widow) | She hangs out of reach. Cut the gold knot at either end of her strand with a swing or a shockwave. This interrupts her attack. Dodge the impact when she falls, then punish her on the ground. Below half life she weaves two crossing strands. Cut one knot on each before she can drop. |
 | [Pippin](http://localhost:8000/?dev=pippin) | Dodge his hop, prayer fan and split. Stand in the gold circle when the seed lands. Catch it and the open husk is vulnerable. Miss a bounce and thorns spray behind the seed. Miss all three and he grows a new body at the last mark and heals. The second phase adds a fourth bounce. |
+| [The Gleaner](http://localhost:8000/?dev=gleaner) | Follow the current fruit marker. Reach a pear first to deny its thorn, honey or frost attack. Steal every pear to expose the Gleaner. Two windfalls become three at half life. Watch for the returning scythe. |
+| [The Guest Beneath the Table](http://localhost:8000/?dev=banquet) | The raised red row is about to close. Break the gold lid and stand in the blue gap to wedge the jaws, or flee the whole row. Below half life the next bite comes across the first unless you wedge it. |
+| [Florimond](http://localhost:8000/?dev=stag) | Read the charge against the blossom grove. The antlers above the far side help you keep your bearings as he changes form. |
 
 [The trellises](js/trellis.js) supply the anchors for the [Widow's movement](js/fight_widow.js). [Pippin's fight](js/fight_pippin.js) uses one world position for the visible seed, landing checks and regrowth. Both encounters have [scripted counter and cleanup checks](tools/orchard-playtest.mjs).
+
+The [Gleaner](js/fight_gleaner.js) races across the basket court. The [Guest Beneath the Table](js/fight_banquet.js) cuts across the banquet hall. The floor and both attacks share [court dimensions](js/arena_plans.js). Their [counter checks](tools/harvest-playtest.mjs) cover theft, full attack sequences, a missed counter, touch targeting and death during a hazard. Both use the existing `M.court` cue interface for future models.
+
+In [A Place for Three](http://localhost:8000/?dev=orchards.clue), clear the wardens, take one pear from the centre and carry it to an empty plate. Return for the other two. The third offering opens the secret court.
 
 ### 3. Thousand Lamps
 

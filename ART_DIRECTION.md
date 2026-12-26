@@ -4,7 +4,7 @@ Browse [the expanded roster](BOSSES.md) for 12 playable realm routes and 66 prot
 
 ## Boss and equipment icons
 
-All 13 paintings in the table are in use. They cover the [four Shelf bosses](concept-art/bosses/roster/01_halcyon_shelf/), the two [Orchards branches](concept-art/bosses/roster/02_painted_orchards/), The Condemned and three blades. [Full-size seals](concept-art/ui/boss-medallions/) and [item paintings](concept-art/items/icons/) are kept with the concepts.
+All 18 paintings below are in use. They include the eight new portraits for the [Shelf](concept-art/bosses/roster/01_halcyon_shelf/) and [Orchards](concept-art/bosses/roster/02_painted_orchards/), three blades and two sets. The [full-size seals](concept-art/ui/boss-medallions/) and [item paintings](concept-art/items/icons/) live with the concepts. Together with the six original rulers, the game has 14 individual boss portraits.
 
 Export separate transparent WebPs to `art/ui/`. Use [Aurelienne](art/ui/boss-aurelienne.webp) for the portrait framing and the [Arena Slab](art/ui/item-sword-0.webp) for the item framing. Keep larger source images alongside the other concepts.
 
@@ -14,6 +14,10 @@ Export separate transparent WebPs to `art/ui/`. Use [Aurelienne](art/ui/boss-aur
 | 2 | Orchard Widow, Pippin | 194 × 194 | `boss-widow.webp`, `boss-pippin.webp` |
 | 3 | The Condemned | 160 × 160 | `item-condemned-sword.webp`, `item-condemned-helm.webp`, `item-condemned-chest.webp`, `item-condemned-boots.webp` |
 | 4 | Bellringer, Headsman’s Argument, Moonhook | 160 × 160 | `item-bellringer.webp`, `item-headsman.webp`, `item-moonhook.webp` |
+| 5 | The Gleaner, the Guest Beneath the Table | 194 × 194 | `boss-gleaner.webp`, `boss-table.webp` |
+| 6 | Regalia of the Storm | 160 × 160 | `item-storm-gloves.webp`, `item-storm-boots.webp`, `item-storm-ring.webp` |
+
+The Guest Beneath the Table keeps the combat ID `banquet`. [The icon lookup](js/icons.js) accepts its painting as `table`. The Other Guest on the Shelf keeps `guest`.
 
 Run `node tools/preload.mjs` in the gameplay checkout after copying files in, then reload the game. The generated [index](js/icon_index.js) registers each file independently. The chart hides unmet bosses until discovery. Sets use `item-<set id>-<slot>.webp` when present and fall back to their base. New blade icons can arrive before new meshes. Inspect continues to render the equipped weapon. The Gear grid uses the new paintings.
 

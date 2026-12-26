@@ -6,9 +6,9 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 ## Where we are
 
-The [playable prototype](README.md#try-the-campaign) has the full chart, 144 sites, six Beyond trials and one repeatable Descent. Twelve bosses have their original bodies and fights, including all five on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and both [Orchard branches](BOSSES.md#playing-the-orchard-branches). The other 54 have individual attack scripts on existing rigs. The shared scenery, placeholder models and provisional rewards let us play through the route while art is in production.
+The [playable prototype](README.md#try-the-campaign) has 144 sites, six Beyond trials and one repeatable Descent. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, medallions and arena plans. The Gleaner and the Guest Beneath the Table still use temporary bodies. Across the full roster, twelve bosses have original models and 54 borrow rigs.
 
-The [four Shelf enemies](ENEMIES.md#1-halcyon-shelf) have playable attacks on temporary bodies. [Practice](README.md#practice-and-artwork) offers each encounter and the mixed Fountain Court pack. The [browser check](tools/shelf-playtest.mjs) covers their counters, the four new Shelf fights and the [Orchard Widow and Pippin](tools/orchard-playtest.mjs).
+The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. The Usher, Keeper and Mason use painted models. The Runner and all four Orchard enemies have their gameplay and temporary bodies. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs and direct links to all 14 early missions.
 
 The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
@@ -16,16 +16,25 @@ The Gladiator is the only playable class. The first three fragments share one so
 
 **Favour punishing combat.** Expect first attempts to fail when players ignore a tell, stand in a hazard or bring a weak build. Test whether the player can describe the mistake and recover by learning the fight. If both outcomes seem plausible, tune towards the harder fight. Keep warnings legible and the counter reliable at low frame rates and on touch.
 
-The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Practice links to the first four equipment turnarounds. Six boss medallions and seven item paintings are in use. Bellringer and The Condemned have their own models. Headsman’s Argument and Moonhook still use shared blades. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
+The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Four turnarounds, 14 boss medallions and 47 item icons are in use. Bellringer, Condemned Man’s Answer and the Condemned armour are modelled. Headsman’s Argument and Moonhook still use shared blades. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
+
+## Shelf and Orchards sprint
+
+- [x] Equip the painted blades and chains on the player and the Armoury mannequin. Keep the saved base and set IDs stable.
+- [x] Connect the [Orchard pack](tools/orchard-enemies-playtest.mjs). Let Cherubs hit other enemies, Maws eat Gardeners and Harts steal fruit or uproot hedges.
+- [x] Give [both Orchard optional bosses](tools/harvest-playtest.mjs) distinct counters, half-life changes, interrupted attacks and death cleanup.
+- [x] Give each realm seven [local missions](js/sites.js). Add breakables, hidden packs, hazards, harvests and two separate riddles.
+- [x] Give all ten courts distinct [landmarks and floor markings](js/arena_plans.js) within the existing walkable ring. Keep attachment positions available for future scenery models.
+- [x] Show attack names and timing for the eight new fights. Tie the impact cues, stagger feedback, camera and death effects to combat. Let sword taps target the nearby counter.
+- [x] Exercise [combat and cleanup](tools/shelf-playtest.mjs), [missions](tools/site-playtest.mjs), both reward modes and save restoration. These checks use scripted movement and damage.
 
 ## Next sprint
 
-1. Play the Shelf from a fresh save on mouse and touch. Time the opening voyage and both branches. Check whether players find the Reliquary and understand carrying the sun and relighting a destination.
-2. Compare Pascal, the Nine Doves, Dame Parasol, the Other Guest and Aurelienne. Test telegraphs, arena spacing, deaths and rematches. Check the Guest’s transition out of the basin at half life, including a hit during a replay. Use the [practice links](README.md#practice-and-artwork).
-3. Try five Gladiator builds against a dense pack and a mobile ruler. Log damage by source and check whether both faces of each fragment have a useful role.
-4. Compare the two paths through the Descent with ordinary gear. Tune the provisional six-minute target, the altar cost and the reward for finishing late.
-5. Check that players recognise the Keeper’s rush and Runner’s guards in the branch duels. In the Orchards, test whether players can spot one cuttable knot on each strand and catch Pippin’s seed on a phone. Pair the [Thornbound Gardener and Orchard Maw](ENEMIES.md#2-painted-orchards) on the approach.
-6. Give the next realms their own objectives, loot and scenery. Verify four polished realms before recruiting a second class.
+1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
+2. Replace the two temporary Orchard bosses and five local bodies as their models arrive. Verify the attacks and collision against the visible poses. Replace the procedural landmarks in place as scenery arrives.
+3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
+4. Compare five Gladiator builds against packs and mobile rulers, then test the two Descent routes with ordinary gear. Record damage sources and whether both faces of each fragment earn a place.
+5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.
 
 **Before expanding**, check whether players can explain where a power came from, predict how it behaves and find a reason to swap it. If one face wins every encounter, change its targeting or timing before adding sockets.
 
@@ -36,7 +45,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 - [x] Define the Gladiator, weapon type, skill tags and fragment compatibility.
 - [ ] Identify class-specific nodes on the existing star chart.
 - [x] Add practice controls for bosses, gear, tiers and invulnerability.
-- [x] Add practice controls for individual Shelf enemies and the mixed Fountain Court pack.
+- [x] Add practice controls for the eight regional enemies, Fountain Court, the Trellis and individual mission links.
 - [ ] Add level controls, damage breakdown and horde performance measurements.
 
 **Ready when** an old save survives a round trip, a second character can start cleanly and replaying an earlier realm leaves campaign progress intact.
@@ -44,7 +53,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## 0.2 · Stolen Divinity
 
 - [x] Add the Reliquary, guaranteed first acquisition from marked voyages, free reassignment at the ship and visible compatibility. Keep innate skill specialisations.
-- [x] Start with one equipped fragment. Expose both faces for testing. In the campaign, unlock Light on acquisition and earn Eclipse through the Descent.
+- [x] Start with one equipped fragment. Expose both faces for testing. In the campaign, unlock Light on acquisition and earn Eclipse through secret courts or the Descent.
 - [x] Trigger once per manual cast. Test echoes, channelled skills and the four Earthsplitters generated by The Condemned for runaway effects.
 
 | Fragment | Light | Eclipse |
@@ -62,7 +71,8 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 - [x] Replace the three random offers with a persistent branching map. Keep procedural encounters within nodes, selectable difficulty, visible loot, boss shortcuts and realm completion rewards.
 - [x] Prototype the Shelf on the branching chart. After the tutorial, choose Pascal for The Condemned or the Nine Doves for Regalia of the Storm. Either branch reaches the finale. Clear both for repeat hunts.
 - [x] Introduce the stolen sun. Carry it for a borrowed miracle or relight the destination for an extra omen and guaranteed featured set piece. Choose again on the next departure.
-- [ ] Support extermination, champion hunts, Tide survival, altar defence, procession interception, relic recovery, assassinations and eclipse missions.
+- [x] Add regional landing parties, champion duos, Tide survival, altar defence, procession interception and two clue puzzles to the first two realms.
+- [ ] Prototype new objective types such as relic recovery, assassination and eclipse missions in later realms.
 
 ### Full campaign target
 
@@ -85,10 +95,10 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 
 ### Content rollout alongside system milestones
 
-- **0.3 prototype** — Tune the Shelf’s five playable encounters, first rewards and return visits. Keep the existing IDs when assets change.
+- **0.3 prototype** — Play through both early realms, including return visits. Review attack readability and first rewards. Keep the existing IDs when assets change.
 - **0.6 playtest** — Target four complete realms using the active environments, with 20 regional encounters and the Choir Below as the first endgame test. Use a shortened campaign order.
-- **0.7–0.9** — Polish the Orchards and Ivory Throne, then the Silent Sea and the Court of Hours. Target 40 regional encounters and three endgame fights with unlocks available in those realms.
-- **1.0 goal** — Complete the remaining four realms, 60 regional encounters and six endgame fights. Reassess scope after timing production of the first five fights. Existing ruler models and alternate difficulties count only once.
+- **0.7–0.9** — Polish the Silent Sea, Court of Hours, Ivory Throne and Foundry of Wings. Target 40 regional encounters and three endgame fights with unlocks available in those realms.
+- **1.0 goal** — Complete the remaining four realms, 60 regional encounters and six endgame fights. Reassess scope after timing production of the first ten fights. Existing ruler models and alternate difficulties count only once.
 
 ## 0.4 · Spoils of Heaven
 
