@@ -811,11 +811,11 @@ export const Combat = (Base) =>
             }
           });
         } else {
-          sfx('heavy');
           const pw = a.pw || 0, // 0 for a quick slam, 1 for one held to the top
             x = p.x + sx * 2.1,
             z = p.z + sz * 2.1,
             r = (2.35 + pw * 1.05) * Math.sqrt(ar);
+          sfx('thunder', pw);
           strikeScenery(this, x, z, r);
           this.fx.slam(p.x, p.z, f, r, h.edge);
           this.shake(0.42 + pw * 0.2);
@@ -826,7 +826,6 @@ export const Combat = (Base) =>
             this.hit(e, 1.75 + pw * 1.25, { crit, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75 });
             n++;
           });
-          sfx('boom', 0.55 + pw * 0.4);
           if (s.myth.daybreak) this.fissure(f, 0.5);
         }
         if (n) p.um = Math.min(100, p.um + (9 + Math.min(4, n - 1) * 2.5) * (1 + s.gain));

@@ -35,8 +35,7 @@ export function setMix(o) {
 export const setOn = (v) => setMix({ on: !!v });
 // Keep the synthesised effects until each recording is ready, including
 // when audio is offline. The import map supplies the versioned asset URL.
-function bank(file, names, seconds) {
-  const path = '../sfx/' + file + '.wav';
+function bank(path, names, seconds) {
   const url = import.meta.resolve?.(path) ?? new URL(path, import.meta.url);
   return loadBank(url, names, seconds).catch(() => false);
 }
@@ -44,8 +43,10 @@ export const boot = (ctx) => {
   levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
   openDesk(ctx, loud());
   if (!ctx.startRendering) {
-    bank('boots', bootNames, 0.25).then(ok => { bootsReady = ok; });
-    bank('blades', ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'], 0.5);
+    bank('../sfx/boots.wav', bootNames, 0.25).then(ok => { bootsReady = ok; });
+    bank('../sfx/blades.wav', ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'], 0.5);
+    bank('../sfx/thunder.wav', 'thunder');
+    bank('../music/cathedral.mp3', 'cathedral');
   }
 };
 export const pause = (p) => {
@@ -102,6 +103,12 @@ const FX = {
   /* the sword */
   swing: (k) => s('swing' + ((k % 3) | 0), 0.34, { rate: jit(0.05), p: 2 }),
   heavy: () => s('swing2', 0.55, { rate: 0.8 * jit(0.04), p: 2 }),
+  thunder: (power) => {
+    const rate = (1 - 0.08 * power) * jit(0.02);
+    duck(0.66 - 0.2 * power, 0.1, 0.22);
+    s('swing2', 0.18, { rate: 0.84 * rate, p: 2 });
+    return s('thunder', 0.74 + 0.22 * power, { rate, p: 5 });
+  },
   whirl: (k) => s('whirl' + ((k % 2) | 0), 0.42, { rate: jit(0.05) * (1 + Math.min(k, 8) * 0.015), p: 2 }),
   hit: (v) => {
     const w = Math.min(1.5, v);
@@ -343,6 +350,12 @@ const FX = {
   coin: () => s('coin', 0.3, { rate: semi([0, 2, 4, 7, 9][(r() * 5) | 0] + key()) }),
   loot: (rank) => {
     rank = Math.max(0, Math.min(3, rank | 0));
+    // Keep the drop audible without playing a second tune over the organ.
+    if (ac.currentTime < state().victoryUntil) {
+      chime([-12, -5, 0, 7][rank], 0.09 + 0.025 * rank, 0, { p: 2 + rank });
+      if (rank === 3) s('land', 0.55, { rate: 0.9, far: true, p: 6 });
+      return;
+    }
     const V = [0.16, 0.19, 0.24, 0.3][rank];
     [[-12], [-12, -5], [-12, -8, -5, 0], [-12, -10, -8, -5, -3, 0, 2, 4, 7, 12]][rank].forEach((n, i) =>
       chime(n, V, i * (rank > 2 ? 0.055 : 0.08), { p: 2 + rank }),

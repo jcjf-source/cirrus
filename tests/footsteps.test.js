@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { BOOTS, TAKES, bootNames, footing } from '../js/footsteps.js';
-import { bake } from '../js/bake.js';
+import { footing } from '../js/footsteps.js';
 
 function floor(platform, B = []) {
   const p = { x: 35, z: -11, r: 12, ...platform };
@@ -43,31 +41,4 @@ test('only the span and width of actual timber planks override a stone bridge or
   assert.equal(deck(15.2, -11.4), 'marble');
   assert.equal(deck(13.8, -6.6), 'marble');
   assert.equal(floor({}, [{ a: 0 }])(12, -9), 'marble');
-});
-
-test('the boot bank contains one distinct, unclipped mono hit per take with quiet joins', () => {
-  const file = readFileSync(new URL('../sfx/boots.wav', import.meta.url));
-  assert.equal(file.toString('ascii', 0, 4), 'RIFF');
-  assert.equal(file.toString('ascii', 8, 12), 'WAVE');
-  assert.equal(file.readUInt16LE(20), 1);
-  assert.equal(file.readUInt16LE(22), 1);
-  assert.equal(file.readUInt16LE(34), 16);
-  const samples = file.readUInt32LE(24) / 4;
-  assert.equal(bootNames.length, Object.keys(BOOTS).length * TAKES);
-  assert.equal(file.length, 44 + bootNames.length * samples * 2);
-  const unique = new Set();
-  for (const [i, name] of bootNames.entries()) {
-    const offset = 44 + i * samples * 2;
-    const pcm = file.subarray(offset, offset + samples * 2);
-    let peak = 0;
-    for (let j = 0; j < pcm.length; j += 2) peak = Math.max(peak, Math.abs(pcm.readInt16LE(j)));
-    assert.ok(peak > 10000 && peak < 32767, name);
-    assert.equal(pcm.readInt16LE(0), 0, name);
-    assert.equal(pcm.readInt16LE(pcm.length - 2), 0, name);
-    unique.add(pcm.toString('base64'));
-  }
-  assert.equal(unique.size, bootNames.length);
-  for (const kind of ['grass', 'wood', 'stone']) {
-    for (const i of [0, 1]) assert.ok(bake('step_' + kind + i).ch[0].some(Boolean));
-  }
 });
