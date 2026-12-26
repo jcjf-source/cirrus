@@ -52,9 +52,17 @@ export const BOSSES = {
   ...Object.fromEntries(Object.entries(PROTOTYPES).map(([id, def]) => [id, { ...def }])),
 };
 
+const shelf = async (who, sculpture) => {
+  const [m, { default: mesh }] = await Promise.all([import('./boss_shelf.js'), sculpture]);
+  await m.painted(who);
+  return m.shelf[who](mesh);
+};
 const FETCH = {
-    // A new model may reuse its existing court fight. Example after adding js/boss_pascal.js
-    // pascal: () => import('./boss_pascal.js').then((m) => ({ model: m.pascalModel })),
+    // A new model may reuse its existing court fight: these bring a body and nothing else
+    pascal: () => shelf('pascal', import('./mesh/boss_pascal.js')),
+    doves: () => shelf('doves', import('./mesh/boss_doves.js')),
+    parasol: () => shelf('parasol', import('./mesh/boss_parasol.js')),
+    guest: () => shelf('guest', import('./mesh/boss_guest.js')),
     aurelienne: () => import('./bossmodel.js').then(async (m) => (await m.painted(), { model: m.bossModel })),
     stag: () => import('./boss_stag.js').then((m) => ({ model: m.stagModel, start: m.stagStart, think: m.stagThink, die: m.stagDie, warm: m.stagWarm })),
     lamp: () => import('./boss_lamp.js').then(async (m) => (await m.painted(), { model: m.lampModel, start: m.lampStart, think: m.lampThink, die: m.lampDie, warm: m.lampWarm })),
