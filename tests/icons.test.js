@@ -31,7 +31,7 @@ test('equipment turnarounds are discoverable without fetching the image', () => 
     }
   }
   assert.deepEqual(TURNAROUNDS, files, 'Run node tools/preload.mjs');
-  for (const id of ['set_condemned', 'sword_bellringer', 'sword_headsman', 'sword_moonhook']) assert.ok(TURNAROUNDS[id]);
+  for (const id of ['set_condemned', 'set_storm', 'sword_bellringer', 'sword_headsman', 'sword_moonhook']) assert.ok(TURNAROUNDS[id]);
 });
 
 test('individual paintings override fallbacks and unseen opponents stay hidden', () => {

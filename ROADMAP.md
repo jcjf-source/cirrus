@@ -8,7 +8,7 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 The [playable prototype](README.md#try-the-campaign) has 144 sites, six Beyond trials and one repeatable Descent. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, medallions and arena plans. The Gleaner and the Guest Beneath the Table still use temporary bodies. Across the full roster, twelve bosses have original models and 54 borrow rigs.
 
-The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. The Usher, Keeper and Mason use painted models. The Runner and all four Orchard enemies have their gameplay and temporary bodies. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs and direct links to all 14 early missions.
+The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. All four Shelf enemies have painted models. The four Orchard enemies still use temporary bodies. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs and direct links to all 14 early missions.
 
 The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
@@ -16,7 +16,7 @@ The Gladiator is the only playable class. The first three fragments share one so
 
 **Favour punishing combat.** Expect first attempts to fail when players ignore a tell, stand in a hazard or bring a weak build. Test whether the player can describe the mistake and recover by learning the fight. If both outcomes seem plausible, tune towards the harder fight. Keep warnings legible and the counter reliable at low frame rates and on touch.
 
-The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Four turnarounds, 14 boss medallions and 47 item icons are in use. Bellringer, Condemned Man’s Answer and the Condemned armour are modelled. Headsman’s Argument and Moonhook still use shared blades. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
+The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Five turnarounds, 14 boss medallions and 47 item icons are in use. Bellringer, Condemned Man’s Answer and the Condemned armour are modelled. Headsman’s Argument and Moonhook still use shared blades. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
 
 ## Shelf and Orchards sprint
 
@@ -31,7 +31,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Next sprint
 
 1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
-2. Replace the two temporary Orchard bosses and five local bodies as their models arrive. Verify the attacks and collision against the visible poses. Replace the procedural landmarks in place as scenery arrives.
+2. Replace the two temporary Orchard bosses and four local bodies as their models arrive. Verify the attacks and collision against the visible poses. Replace the procedural landmarks in place as scenery arrives.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
 4. Compare five Gladiator builds against packs and mobile rulers, then test the two Descent routes with ordinary gear. Record damage sources and whether both faces of each fragment earn a place.
 5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.

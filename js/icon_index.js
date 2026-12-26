@@ -51,6 +51,7 @@ export const ITEM_ART = new Set([
 ]);
 export const TURNAROUNDS = {
   "set_condemned": "concept-art/hero/turnaround_set_condemned.jpg",
+  "set_storm": "concept-art/hero/turnaround_set_storm.jpg",
   "sword_bellringer": "concept-art/items/turnaround_sword_bellringer.jpg",
   "sword_headsman": "concept-art/items/turnaround_sword_headsman.jpg",
   "sword_moonhook": "concept-art/items/turnaround_sword_moonhook.jpg"

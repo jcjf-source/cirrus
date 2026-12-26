@@ -52,6 +52,10 @@ export function releaseFlock(e) {
   for (const f of e.flock) if (f.leader === e) f.leader = null;
   e.flock = null;
   e.crowned = false;
+  if (e.kind === 'runner' && e.m) {
+    e.m.crowned = false;
+    if (e.m.move === 'crown') e.m.move = 'idle';
+  }
 }
 
 // The two rows of collision circles leave a three-unit gap. Lay them across

@@ -5,6 +5,7 @@ import { sfx } from './audio.js';
 import * as D from './data.js';
 import { orchardAI, poseOrchard } from './orchard_ai.js';
 import { shelfAI } from './shelf_ai.js';
+import { guardCount } from './shelf.js';
 import { wheel } from './flock.js';
 
 // the great ones. o r R: a blow that comes down lands this far ahead, is shown this wide, and reaches this far. s: how far a sweep is
@@ -439,6 +440,8 @@ export const Ai = (Base) =>
           rt.scale.set(bs * (1 + e.sq * 0.7), bs * (1 - e.sq), bs * (1 + e.sq * 0.7));
         }
         if (orchardAI[e.kind]) poseOrchard(e);
+        // The crown hovers only while a Wisp can actually intercept a blow.
+        if (e.kind === 'runner') e.m.crowned = !!e.crowned && guardCount(e) > 0;
         e.m.update(this.time + e.ph, dt, e.mv);
       }
     }

@@ -2,7 +2,7 @@
 
 **Eight regional enemies are playable and 40 more are proposed.** The [shared roster](#shared-roster-in-the-game) brings the current total to **21 non-boss types**. Four locals per realm would bring it to 61. The [66 boss encounters](BOSSES.md), elite variants and summoned hazards are counted separately.
 
-The Usher, Keeper and Mason have painted models. The Dovecote Runner and four Orchard enemies still borrow bodies. A failed painting falls back to the original body for that voyage. Keep the combat IDs in [shelf.js](js/shelf.js) and [orchard.js](js/orchard.js) when changing the artwork. The enemies in realms 3–12 are concepts.
+The Usher, Keeper, Runner and Mason have painted models. The four Orchard enemies still borrow bodies. A failed painting falls back to the original body for that voyage. Keep the combat IDs in [shelf.js](js/shelf.js) and [orchard.js](js/orchard.js) when changing the artwork. The enemies in realms 3–12 are concepts.
 
 ## Where to start
 
@@ -18,7 +18,7 @@ The Usher greets the Gladiator on the opening voyage. Fountain Court teaches the
 |---|---|---|---|
 | **Marble Usher** | Melee guard | Bows, then sweeps a long staff in a half-circle across the path. | Walk behind the bow and strike while the staff is low. |
 | **Basin Keeper** | Charger | Lowers a basin like a shield. A straight strip marks its rush. | Step aside near a wall. The basin shatters on impact and leaves the Keeper staggered. |
-| **Dovecote Runner** | Support | Raises a little crown. Nearby Wisps wheel around it and intercept sword blows. | Pull the Runner out of the flock or scatter the Wisps with an area attack. |
+| **Dovecote Runner** | Support | Raises a little crown. Nearby Wisps wheel around it and intercept sword blows. | Pull the Runner away or stun every Wisp. The crown fades while the Runner has no active guard. |
 | **Fountain Mason** | Terrain control | Raises a short marble partition, then sends a jet of water along one side. | Cross the open middle or break a panel to reach the Mason. |
 
 **Fountain Court practice** — One Mason, one Basin Keeper and two Gilded Votaries. Bait the rush into the partition to knock down the Keeper and open the route to the Mason. The basin reforms after the stagger. Killing the Keeper while it is broken leaves it broken.
