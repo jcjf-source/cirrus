@@ -6,9 +6,11 @@ import { RIM, RIM_K } from './hero.js';
 import { sfx, setMood, step } from './audio.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
+import { interceptingWisp, releaseFlock } from './shelf.js';
+import { clearPanels, smashPanels } from './partitions.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
-const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
+const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
 const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No railing'];
 
 export const Combat = (Base) =>
@@ -16,6 +18,14 @@ export const Combat = (Base) =>
     /* ---------- damage ---------- */
     hit(e, mult, o = {}) {
       if (e.dead || e.immune || e.born > 0.2) return;
+      if (e.crowned) {
+        const guard = interceptingWisp(e, o);
+        if (guard) {
+          this.num(e, 'Intercepted', 'dot');
+          this.fx.ring(guard.x, guard.z, 1.2, 0xffda79, 0.35);
+          return this.hit(guard, mult, o);
+        }
+      }
       if (e.ward && !(mult = e.ward(mult, o))) return; // a guard or a parry has its say first
       const s = this.st,
         p = this.p;
@@ -149,6 +159,11 @@ export const Combat = (Base) =>
       if (!quiet) this.num({ x: p.x, z: p.z }, '+' + Math.round(v), 'heal');
     }
     cancel(e) {
+      if (e.flock) releaseFlock(e);
+      if (e.kind === 'mason' && (e.jet || e.dead)) {
+        e.jet = null;
+        clearPanels(this, e);
+      }
       e.hush?.();
       if (e.tele) {
         this.fx.kill(e.tele);
@@ -163,7 +178,7 @@ export const Combat = (Base) =>
     alert(e) {
       if (e.st !== 'idle' && e.st !== 'march') return;
       if (e.st === 'march') sfx('choir');
-      else sfx(e.horde ? 'alert_wisp' : 'alert_' + e.kind, 1, this.pan(e.x));
+      else sfx(e.horde ? 'alert_wisp' : 'alert_' + (e.d.voice || e.kind), 1, this.pan(e.x));
       for (const f of this.foes)
         if (f.pack === e.pack && (f.st === 'idle' || f.st === 'march')) {
           f.st = 'chase';
@@ -240,7 +255,7 @@ export const Combat = (Base) =>
       if (w) return this.bossDie(e);
       if (e.horde) return this.reap(e, over, 0);
       s.kills++;
-      sfx('shatter_' + (e.elite ? 'elite' : e.kind), 1, this.pan(e.x));
+      sfx('shatter_' + (e.elite ? 'elite' : e.d.voice || e.kind), 1, this.pan(e.x));
       p.streak = p.streakT > 0 ? p.streak + 1 : 1;
       p.streakT = 1;
       if (p.streak === 8) {
@@ -255,7 +270,7 @@ export const Combat = (Base) =>
         dx = e.x - p.x,
         dz = e.z - p.z,
         l = Math.hypot(dx, dz) || 1;
-      if (!e.fell) this.fx.shatter(e.kind, e.m.root, dx / l, dz / l, (e.elite ? 1.35 : 1) + Math.min(0.5, over * 0.5));
+      if (!e.fell) this.fx.shatter(e.d.body || e.kind, e.m.root, dx / l, dz / l, (e.elite ? 1.35 : 1) + Math.min(0.5, over * 0.5));
       this.fx.slain(e.x, y, e.z, dx / l, dz / l, !!e.elite);
       const last = !this.foes.some((f) => f !== e && !f.dead && f.pack === e.pack);
       if (e.elite || (last && e.pack !== 'd' && e.kind !== 'wisp' && !this.boss && !this.pending(e.plat))) this.finish(e);
@@ -494,6 +509,7 @@ export const Combat = (Base) =>
       p.cds = {};
       for (const f of this.foes) {
         this.cancel(f);
+        if (f.kind === 'runner') f.called = false;
         f.fear = f.broke = 0;
         if (f.st === 'march') continue;
         f.x = f.hx;
@@ -568,6 +584,7 @@ export const Combat = (Base) =>
     boom(x, z, r, mult, o = {}) {
       if (o.src === 'leap') this.fx.leapLand(x, z, r);
       else if (o.src !== 'night') this.fx.boom(x, z, r, clamp(mult / 4, 0, 0.6), o.c);
+      smashPanels(this, x, z, r);
       this.near(x, z, r, (e) => this.hit(e, mult, { knock: 9, lift: mult > 2 ? 6.5 : 0, ...o }));
       this.post.wave(x, 0.5, z, Math.min(1.4, r * 0.26), this.cam);
       this.punch(-0.5);
@@ -759,6 +776,7 @@ export const Combat = (Base) =>
         if (a.n < 2) {
           sfx('swing', a.n);
           this.fx.slash(p.x + sx * 0.2, 1.05, p.z + sz * 0.2, f, rg, 3.1, a.n ? 1 : -1, { c2: h.edge, tilt: a.n ? 0.12 : -0.12 });
+          smashPanels(this, p.x, p.z, rg - 0.3, f);
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {
               this.hit(e, 1, { crit, sw: 1, side: a.n ? -1 : 1, knock: 4.2 });
@@ -771,6 +789,7 @@ export const Combat = (Base) =>
             x = p.x + sx * 2.1,
             z = p.z + sz * 2.1,
             r = (2.35 + pw * 1.05) * Math.sqrt(ar);
+          smashPanels(this, x, z, r);
           this.fx.slam(p.x, p.z, f, r, h.edge);
           this.shake(0.42 + pw * 0.2);
           if (pw > 0.5) this.punch(a.gleam ? 0.9 : 0.5);
@@ -926,6 +945,7 @@ export const Combat = (Base) =>
           }
           n += 0.48;
         }
+        smashPanels(this, x + sx * d, z + sz * d, 1.35 * (1 + this.st.area));
         this.near(x + sx * d, z + sz * d, 1.35 * (1 + this.st.area), (e) => {
           if (!hit.has(e)) {
             hit.add(e);
@@ -1153,6 +1173,7 @@ export const Combat = (Base) =>
             a.tick = 0.23 / (1 + s.aspd) / (p.roar > 0 ? 1.2 : 1);
             a.n++;
             sfx('whirl', a.n);
+            smashPanels(this, p.x, p.z, r);
             this.near(p.x, p.z, r, (e) => this.hit(e, D.SKILLS.whirl.mult, { src: 'whirl', knock: this.s.mods.whirl === 'pull' ? 0 : 1.6, gem: a.gem }));
             if (this.s.mods.whirl === 'blades' && a.n % 2 === 0) {
               const f0 = rand(TAU);

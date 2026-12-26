@@ -2,6 +2,7 @@
 import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
 import { DESCENT, OBJECTIVES, clockTime } from './atlas.js';
+import { guardCount, SHELF_FOES } from './shelf.js';
 import { rel } from './lift.js';
 import { T, clamp } from './gfx.js';
 import * as D from './data.js';
@@ -596,6 +597,7 @@ export class UI {
       if (run.ebb) return timer + (run.stolen && !shrine?.done ? 'Bind the flame or face Ignace' : 'Defeat Ignace');
       return timer + (g.parade?.done || g.tide ? 'Break the Tide' : 'Ambush the procession');
     }
+    if (objective?.drill) return g.practice.safe ? 'Practice · Invulnerable' : 'Practice';
     if (objective?.signs) return 'Signs · ' + node.signs.split('').join(' → ') + ' · ' + objective.solved + '/3';
     if (objective?.key === 'watch' && shrine?.on)
       return 'Keep it dark · ' + Math.ceil(shrine.left) + 's · ' + Math.ceil(shrine.hp / shrine.max * 100) + '%';
@@ -700,7 +702,14 @@ export class UI {
         $('#boss em').innerHTML =
           `${t ? `<span>${t}</span>` : ''}<i>${Array.from({ length: Math.max(v, this.cuts + 1) }, (_, i) => `<s class="${i < v ? 'on' : ''}"></s>`).join('')}</i><span>${this.guise[Math.min(v, this.guise.length) - 1]}</span>`;
         if (v > 1) this.replay($('#boss'), 'turn');
+        this._guardLabel = null;
       });
+      if (B.who === 'doves' || B.who === 'pascal') {
+        const guards = guardCount(B);
+        const status = B.who === 'pascal' ? (B.vuln > 0 ? 'Exposed' : 'Shield up') :
+          !B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards';
+        this.set('_guardLabel', status, (text) => { $('#boss em span:last-child').textContent = text; });
+      }
     }
     this.tide(g.tide, E, slide);
     this.set('_goal', this.missionStatus(), (v) => {
@@ -846,7 +855,8 @@ export class UI {
     const many = g.foes.length > 36; // in a swarm only those worth aiming at carry a bar
     for (const e of g.foes) {
       if (many && !e.elite && e.m.swarm) continue;
-      if (e.dead || e.kind === 'boss' || (e.hp >= e.max && !e.elite && !(e.shield > 0)) || !e.m.root.visible) continue;
+      const local = (e.st === 'wind' || e.crowned) && SHELF_FOES[e.kind];
+      if (e.dead || e.kind === 'boss' || (e.hp >= e.max && !e.elite && !local && !(e.shield > 0)) || !e.m.root.visible) continue;
       this.at(e.x, e.m.h * (e.elite ? 1.35 : 1) + 0.25, e.z);
       let x = this.px;
       const y = this.py;
@@ -869,6 +879,12 @@ export class UI {
         c.fillRect(x - w / 2, y - 4, w * clamp(e.shield / (e.max * 0.35), 0, 1), 2);
       }
       if (e.elite) this.tag(e, e.elite.name + ' ' + e.name.split(',')[0], '#ffe3b0', x, y - 13, 1);
+      else if (local) {
+        this.tag(e, e.name, '#ffe3b0', x, y - 13, 1);
+        const n = guardCount(e);
+        c.fillStyle = '#ffd366';
+        for (let j = 0; j < n; j++) c.fillRect(x - n * 5 + j * 10 + 1, y + 4, 8, 3);
+      }
     }
     if (g.shrine?.on) {
       // kept on the screen, so you always know how it is faring
@@ -1737,6 +1753,7 @@ export class UI {
       return;
     }
     this.drop();
+    $('#toast').classList.remove('show');
     this.fromChart = false;
     $('#panel').hidden = true;
     g.paused = true;

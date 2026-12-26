@@ -3,6 +3,7 @@
 import { pick } from './random.js';
 import { OBJECTIVES } from './atlas.js';
 import { sfx } from './audio.js';
+import { DRILLS, SHELF_FOES, fountainWave } from './shelf.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -19,6 +20,13 @@ export const Missions = (Base) =>
       }
       const { key } = this.node;
       this.objective = { key, B, quiet: 0, wave: 0 };
+      const drill = this.practice?.preview === this.node && this.s.length === 0 && this.practice.drill;
+      if (drill) {
+        this.objective.drill = drill;
+        this.ui.banner(SHELF_FOES[drill]?.name || 'Fountain Court', 'Practice · Open the Firmament to change gear or leave.');
+        this.muster({ ...DRILLS[drill], how: 'beam' }, this.bossAt, B.x, B.z - 2, { pack: 'court' });
+        return;
+      }
       this.ui.banner(this.node.name, OBJECTIVES[key]);
       if (key === 'tide') this.startTide(this.bossAt);
       else if (key === 'east') this.parade = { i: this.bossAt, t: 0.8, lost: 0 };
@@ -28,9 +36,15 @@ export const Missions = (Base) =>
     courtWave() {
       const { B, key } = this.objective;
       this.objective.wave++;
+      if (this.node.id === 'shelf.west') {
+        const pack = fountainWave(this.objective.wave, this.conquest.records[this.node.id]);
+        this.muster({ ...pack, how: 'drop' }, this.bossAt, B.x, B.z - 3, { pack: 'court' });
+        return;
+      }
       if (key === 'gate') {
+        const pair = this.node.realm === 'shelf' ? ['keeper', 'mason'] : ['sentinel', 'votary'];
         for (const dir of [-1, 1]) {
-          const e = this.spawn(dir < 0 ? 'sentinel' : 'votary', B.x + dir * 4, B.z, this.bossAt, 'court', true, true);
+          const e = this.spawn(pair[dir < 0 ? 0 : 1], B.x + dir * 4, B.z, this.bossAt, 'court', true, true);
           this.fx.beam(e.x, e.z, 1, 0xffd070, 0.9);
         }
         return;

@@ -1,8 +1,10 @@
-import { REALMS, SETS, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
-import { REGIONS, TRIALS, DESCENT, NODES, OBJECTIVES, nextNode, gate, voyage, openRealm, clockTime } from './atlas.js';
+import { REALMS, SETS, SLOTS, missingSetPieces, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
+import { REGIONS, TRIALS, DESCENT, NODES, OBJECTIVES, nextNode, gate, voyage, openRealm, clockTime, setChance } from './atlas.js';
 import { BOSSES } from './bosses.js';
 import { COURTS } from './roster.js';
 import { PATRONS } from './campaign.js';
+import { drillVoyage } from './practice.js';
+import { DRILLS, SHELF_FOES } from './shelf.js';
 import { compatible, FRAGMENTS, omenName } from './fragments.js';
 import { bossArt, omenArt, isleArt } from './icons.js';
 import { sfx } from './audio.js';
@@ -43,8 +45,8 @@ function constellations(c, nodes, chosen) {
     }).join('') + '</div>';
 }
 
-function rewards(node, c, relight) {
-  const set = SETS.find((q) => q.id === node.set), cleared = c.records[node.id], bonus = [];
+function rewards(node, g, relight) {
+  const c = g.conquest, cleared = c.records[node.id], bonus = [];
   if (node.fragment && !c.fragments.includes(node.fragment)) bonus.push(omenName(node.fragment) + ' fragment');
   if (node === DESCENT) {
     const gem = c.fragments.find((id) => !c.eclipses.includes(id));
@@ -54,8 +56,14 @@ function rewards(node, c, relight) {
   if (node.key === 'ruler' && !cleared) bonus.push('Patron and mythic');
   if (node.key === 'beyond' && !cleared) bonus.push('Mythic');
   if (node.key === 'hunt') bonus.push('100 shards');
-  if (relight || ['a', 'b'].includes(node.key)) {
-    bonus.push(set.name + (cleared && !relight ? ' · 40% chance' : ' · one piece'));
+  const chance = setChance(node, cleared, relight);
+  if (chance) {
+    const set = SETS.find((q) => q.id === node.set), missing = missingSetPieces(g.s, set);
+    bonus.push(set.name + (chance < 1 ? ' · ' + Math.round(100 * chance) + '% chance' : ' · one piece'));
+    const progress = missing.length
+      ? 'Missing · ' + missing.map((p) => SLOTS[p.slot]).join(', ')
+      : 'All pieces owned · random piece';
+    return bonus.join('  ·  ') + '<span class="set-progress">' + progress + '</span>';
   }
   return bonus.join('  ·  ') || (node.boss ? 'Ruler’s spoils' : 'Rare equipment and shards');
 }
@@ -73,7 +81,7 @@ function detail(g, node, tier, relight) {
   const v = voyage(c, g.s, node, tier, relight, 1);
   const omens = v.omens.map((id) => OMENS.find((o) => o.id === id));
   const luck = Math.round((omens.reduce((n, o) => n * o.loot, 1) - 1) * 100);
-  return heading + `<div class="course-loot"><small>Gear Lv ${itemLevel(v.tier, g.s.lvl)} · +${luck}% omen bonus</small><p>${rewards(node, c, relight)}</p></div>
+  return heading + `<div class="course-loot"><small>Gear Lv ${itemLevel(v.tier, g.s.lvl)} · +${luck}% omen bonus</small><p>${rewards(node, g, relight)}</p></div>
     <div class="course-omens">${omens.map((o) => `<div class="omen">${omenArt(o.id)}<span><b>${o.name}</b> ${o.text}</span></div>`).join('')}</div>
     ${descent ? '' : `<div class="sun-choice">
       <button class="quiet" data-sun="carry" aria-pressed="${!relight}">Carry sun</button>
@@ -93,7 +101,8 @@ export function firmament(ui) {
   const repeat = g.node === DESCENT || g.node.key === 'beyond' || (g.dev && !s.first);
   let chosen = repeat ? g.node : nextNode(c, s.realm),
     region = chosen === DESCENT ? 'descent' : chosen.key === 'beyond' ? 'beyond' : chosen.realm,
-    tier = s.difficulty, depth = s.depth, relight = false;
+    tier = s.difficulty, depth = s.depth, relight = false,
+    pack = g.practice?.drill || 'usher';
   const root = $('#routes');
   $('#stay').textContent = g.docked ? 'Replay' : 'Back';
   function draw() {
@@ -119,7 +128,11 @@ export function firmament(ui) {
           <button id="route-back" class="quiet">Return to chart</button></aside>
       </div>
       <div class="course-foot">
-        ${g.dev ? `<label>Practice kit<select id="kit">${option('', 'Keep gear', g.practice.kit)}
+        ${g.dev ? `<div class="drill-controls">
+          <select id="practice-pack" aria-label="Practice enemy pack">
+          ${Object.keys(DRILLS).map((id) => option(id, SHELF_FOES[id]?.name || 'Fountain Court', pack)).join('')}</select>
+          <button id="start-pack" class="quiet">Fight pack</button></div>
+          <label>Practice kit<select id="kit">${option('', 'Keep gear', g.practice.kit)}
           ${option('rare', 'Rare gear', g.practice.kit)}${SETS.map((set) => option(set.id, set.name, g.practice.kit)).join('')}</select></label>
           <button id="safe" class="quiet" aria-pressed="${g.practice.safe}">Invulnerable · ${g.practice.safe ? 'On' : 'Off'}</button>` : ''}
         <label>Patron<select id="patron" aria-label="Patron">${option('', 'Stolen light', s.patron || '')}
@@ -139,6 +152,7 @@ export function firmament(ui) {
     };
     $('#route-back').onclick = () => { $('#voyage').scrollTop = 0; };
     if (g.dev) {
+      $('#practice-pack').onchange = (ev) => { pack = ev.target.value; };
       $('#kit').onchange = (ev) => { g.practice.kit = ev.target.value; };
       $('#safe').onclick = () => {
         g.practice.safe = !g.practice.safe;
@@ -174,8 +188,9 @@ export function firmament(ui) {
     const b = ev.target.closest('button');
     if (!b || !root.contains(b)) return;
     const { view, node, sun, step } = b.dataset;
-    if (b.id === 'depart') {
-      const v = voyage(c, s, chosen, chosen === DESCENT ? depth : tier, relight);
+    if (b.id === 'depart' || (g.dev && b.id === 'start-pack')) {
+      const v = b.id === 'start-pack' ? drillVoyage(c, s, tier, pack) :
+        voyage(c, s, chosen, chosen === DESCENT ? depth : tier, relight);
       if (!v || g.leaving) return;
       $('#voyage').hidden = true;
       ui.fromChart = false;
@@ -183,8 +198,8 @@ export function firmament(ui) {
         g.paused = true;
         $('#voyage').hidden = false;
         $('.course-desc').textContent = 'Unable to load this destination. Check the connection and try again.';
-        $('#depart').textContent = 'Retry';
-        $('#depart').focus();
+        b.textContent = 'Retry';
+        b.focus();
       }
       return;
     }

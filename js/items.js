@@ -367,6 +367,12 @@ export const SETS = [
 ];
 export const setOf = (it) => SETS.find((s) => s.id === it?.set);
 
+// Use this hero's inventory, including rewards still waiting in the ship's hold.
+export function missingSetPieces(hero, set) {
+  const owned = [...Object.values(hero.gear), ...hero.bag, ...hero.parcel];
+  return set.pieces.filter((piece) => !owned.some((it) => it?.set === set.id && it.slot === piece.slot));
+}
+
 const PRE = ['Grim', 'Moonless', 'Raven', 'Hollow', 'Sable', 'Oathless', 'Gloaming', 'Widow’s', 'Starless', 'Velvet', 'Unforgiven', 'Tallow', 'Last'];
 const SUF = ['Verdict', 'Lament', 'Hunger', 'Vigil', 'Promise', 'Ruin', 'Echo', 'Defiance', 'Mercy', 'Refrain', 'Errand', 'Alibi', 'Farewell'];
 let uid = Date.now() % 1e9;

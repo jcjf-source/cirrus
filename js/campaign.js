@@ -2,7 +2,7 @@
 import { sfx } from './audio.js';
 import { pick } from './random.js';
 import { COURTS } from './roster.js';
-import { NODES, record, DESCENT, clockTime } from './atlas.js';
+import { NODES, record, DESCENT, clockTime, setChance } from './atlas.js';
 import { bombard, omenName } from './fragments.js';
 import { practiceKit } from './practice.js';
 import * as D from './data.js';
@@ -47,7 +47,7 @@ export const Campaign = (Base) =>
       this.run = this.node === DESCENT ? { seconds: 0, stolen: false, bound: false, returned: false } : null;
       if (this.practice) practiceKit(this.s, this.practice.kit);
       super.begin();
-      if (this.practice?.preview === this.node) {
+      if (this.practice?.preview === this.node && this.s.length === 0) {
         // Direct links put the camera on the chosen encounter immediately.
         const court = this.world.lay.P[this.bossAt];
         this.cine = null;
@@ -57,7 +57,11 @@ export const Campaign = (Base) =>
         this.look.set(this.p.x, 0, this.p.z);
       }
     }
-    sail(v) {
+    sail({ drill = null, ...v }) {
+      if (this.practice) {
+        this.practice.drill = drill;
+        if (drill) this.practice.preview = NODES[v.node];
+      }
       Object.assign(this.s, v, { first: false, finished: false });
       this.docked = false;
       this.begin();
@@ -119,10 +123,10 @@ export const Campaign = (Base) =>
         s.patron = COURTS[node.realm][4];
         this.reward(this.make(3));
       }
-      if (s.sun === 'relight' || (node.boss && ['a','b'].includes(node.key) && (first || Math.random() < 0.4))) {
+      const chance = setChance(node, !first, s.sun === 'relight');
+      if (chance === 1 || (chance && Math.random() < chance)) {
         const set = D.SETS.find((q) => q.id === node.set);
-        const own = [...Object.values(s.gear), ...s.bag, ...s.parcel],
-          missing = set.pieces.filter((piece) => !own.some((it) => it?.set === set.id && piece.slot === it.slot));
+        const missing = D.missingSetPieces(s, set);
         this.reward(D.makeItem(this.il(), 2, null, null, pick(missing.length ? missing : set.pieces)));
       }
       if (node.key === 'hunt') s.shards += 100;

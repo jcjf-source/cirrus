@@ -1,0 +1,88 @@
+// Fountain Mason cover belongs to the current island, never to the enemy list.
+// It cannot grant XP, trigger kill effects or keep a mission open.
+import { T, Geo, box, cyl, pbr, angDiff } from './gfx.js';
+import { sfx } from './audio.js';
+import { inLane } from './shelf.js';
+
+const marble = [0x71657d, 0xffefd1], gold = [0x96622a, 0xffdb8d];
+let panelGeo;
+function panelMesh() {
+  if (!panelGeo) {
+    const g = new Geo();
+    g.add(box(3, 0.24, 0.95), marble, { p: [0, 0.12, 0] })
+      .add(box(2.85, 0.88, 0.65), marble, { p: [0, 0.65, 0] })
+      .add(box(3, 0.1, 0.84), gold, { p: [0, 1.07, 0] })
+      .add(box(3, 0.16, 0.89), marble, { p: [0, 1.2, 0] });
+    for (const x of [-1.24, 1.24]) {
+      g.add(cyl(0.24, 0.3, 1.4, 8), marble, { p: [x, 0.8, 0], flat: true })
+        .add(cyl(0.3, 0.22, 0.16, 8), gold, { p: [x, 1.47, 0] });
+    }
+    panelGeo = g.build();
+    panelGeo.userData.keep = 1;
+  }
+  return new T.Mesh(panelGeo, pbr());
+}
+
+export function raisePanels(g, owner, plan) {
+  const w = g.world;
+  for (const panel of plan.panels) {
+    panel.owner = owner;
+    const m = panelMesh();
+    m.position.set(panel.x, 0, panel.z);
+    m.rotation.y = panel.yaw;
+    panel.fx = g.fx.add(m, 4.6, (t) => { m.scale.y = Math.min(1, 0.1 + t * 18); });
+    (w.panels ??= []).push(panel);
+    for (const stone of panel.stones) w.solids.push({ ...stone, panel });
+    g.fx.dust(panel.x, panel.z, 6, 1.1);
+  }
+  owner.jet = plan.jet;
+  owner.tele = g.fx.decal('line', plan.jet.x, plan.jet.z, { ...plan.jet, dur: owner.w });
+}
+
+export function removePanel(g, panel, broken = false) {
+  const w = g.world;
+  g.fx.kill(panel.fx);
+  w.panels = w.panels.filter((p) => p !== panel);
+  w.solids = w.solids.filter((s) => s.panel !== panel);
+  // The Tide and normal movement both cache solids by count.
+  g.rocks = null;
+  w.rockN = -1;
+  if (broken) {
+    g.fx.shards(panel.x, 0.9, panel.z, 14, [0xffecd2, 0xffffff, 0xd7a653], 6);
+    sfx('shatter', 0.65, g.pan(panel.x));
+  }
+  if (panel.owner.jet && !w.panels.some((p) => p.owner === panel.owner)) {
+    panel.owner.jet = null;
+    g.cancel(panel.owner);
+  }
+}
+
+export function clearPanels(g, owner) {
+  for (const panel of g.world.panels || []) {
+    if (owner === panel.owner || (!owner && (panel.fx.dead || panel.owner.dead || panel.owner.st === 'idle' ||
+        g.p.dead || g.boss || g.bossDead))) removePanel(g, panel);
+  }
+}
+
+// Use the actual attack shape. The first contact opens a passage immediately.
+export function smashPanels(g, x, z, r, face) {
+  if (!g.world.panels?.length) return;
+  for (const panel of g.world.panels) {
+    if (panel.stones.some((s) => Math.hypot(s.x - x, s.z - z) < r + s.r &&
+        (face === undefined || Math.abs(angDiff(face, Math.atan2(s.x - x, s.z - z))) < 1.45))) {
+      removePanel(g, panel, true);
+    }
+  }
+}
+
+export function waterJet(g, e) {
+  const lane = e.jet, sx = Math.sin(lane.yaw), sz = Math.cos(lane.yaw);
+  e.jet = null;
+  g.blow(e, (x, z) => inLane(lane, x, z), e.dmg);
+  for (let i = 0; i <= 32; i++) {
+    const d = i * lane.len / 32;
+    g.fx.mote(lane.x + d * sx, 0.55, lane.z + d * sz,
+      { c: i % 2 ? 0x75e8ff : 0xffffff, vx: sx * 5, vz: sz * 5, vy: 1 + (i % 4), s: 0.72, l: 0.32 });
+  }
+  sfx('swing', 0.7, g.pan(lane.x));
+}

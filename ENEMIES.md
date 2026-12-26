@@ -1,27 +1,27 @@
 # Cirrus · Enemy concepts
 
-**48 proposed enemies across 12 realms.** Each realm gets four locals. Alongside the 10 regular enemies and three Tide creatures already in the game, that would give Cirrus **61 non-boss enemy types**. The [66 boss encounters](BOSSES.md), elite variants and summoned hazards are counted separately.
+**Four Shelf enemies are playable and 44 further enemies are proposed.** The [shared roster](#shared-roster-in-the-game) brings the current total to **17 non-boss types**. Four locals per realm would bring it to 61. The [66 boss encounters](BOSSES.md), elite variants and summoned hazards are counted separately.
 
-The names and mechanics below are open for selection. Only the [shared roster](#shared-roster-in-the-game) is implemented today.
+The Shelf enemies borrow existing bodies while their models are in production. The names and mechanics in realms 2–12 are open for selection.
 
 ## Where to start
 
-Try **Basin Keeper** and **Dovecote Runner** first. They teach the two routes through the Halcyon Shelf. Then try **Thornbound Gardener** and **Orchard Maw** together in the Painted Orchards. That pair gives the player a chance to turn one enemy’s attack against another.
+Use the [practice links](README.md#practice-and-artwork) to try each Shelf enemy alone or in Fountain Court. The next pair to prototype is **Thornbound Gardener** and **Orchard Maw** in the Painted Orchards. That pair gives the player a chance to turn one enemy’s attack against another.
 
 For each realm, introduce the first enemy on arrival, the second on the way to the first branch boss, the third on the other branch and the fourth on the approach to the ruler. The pack examples are for return visits once the player has seen the individual attacks.
 
 ## 1. Halcyon Shelf
 
-The attendants still insist on an orderly reception. The first lesson is how to make them get in each other’s way.
+The Usher greets the Gladiator on the opening voyage. Fountain Court teaches the Keeper’s rush before Pascal. The Runner marches in Honour Guard before the Nine Doves. A Mason and Keeper guard the Stair of Guests as champions.
 
 | Enemy | Role | Signature move | Player response |
 |---|---|---|---|
 | **Marble Usher** | Melee guard | Bows, then sweeps a long staff in a half-circle across the path. | Walk behind the bow and strike while the staff is low. |
 | **Basin Keeper** | Charger | Lowers a basin like a shield. A straight strip marks its rush. | Step aside near a wall. The basin shatters on impact and leaves the Keeper staggered. |
-| **Dovecote Runner** | Support | Raises a little crown. Nearby Wisps wheel around it and intercept blows. | Pull the Runner out of the flock or scatter the Wisps with an area attack. |
-| **Fountain Mason** | Terrain control | Raises a short marble partition, then sends a jet of water along one side. | Cross through the unfinished arch or break a panel to reach the Mason. |
+| **Dovecote Runner** | Support | Raises a little crown. Nearby Wisps wheel around it and intercept sword blows. | Pull the Runner out of the flock or scatter the Wisps with an area attack. |
+| **Fountain Mason** | Terrain control | Raises a short marble partition, then sends a jet of water along one side. | Cross the open middle or break a panel to reach the Mason. |
 
-**Fountain Court pack** — One Mason, one Basin Keeper and two Gilded Votaries. Bait the rush into the partition to knock down the Keeper and open the route to the Mason.
+**Fountain Court rematch** — One Mason, one Basin Keeper and two Gilded Votaries. Bait the rush into the partition to knock down the Keeper and open the route to the Mason.
 
 ## 2. Painted Orchards
 

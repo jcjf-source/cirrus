@@ -1,6 +1,8 @@
 // A ruler's signature move alternates with a short attack from its borrowed weapon.
 // Keep all arena coordinates relative to B. Only a turn owns its delayed attacks.
 import { distance, direction, offset, point, between } from './court_moves.js';
+import { gather } from './flock.js';
+import { guarding, guardCount } from './shelf.js';
 
 const { PI, sin, cos } = Math;
 const right = PI / 2;
@@ -63,21 +65,35 @@ export const patterns = {
   // The Halcyon Shelf
   pascal(m) {
     m.e.defend = () => 0.48;
-    m.rush(offset(m.e, m.yaw, 35), 1.25, 4.4);
-    if (m.two) m.at(1.84, () => m.volley(m.e, 11, m.yaw, PI, 6));
+    // Project along the actual aim ray. Clamping a distant point to the
+    // circle would pull off-centre charges sideways, away from their warning.
+    const dx = m.e.x - m.B.x, dz = m.e.z - m.B.z, r = m.B.r - m.e.r - 0.2;
+    const along = dx * sin(m.yaw) + dz * cos(m.yaw);
+    const len = Math.sqrt(Math.max(0, along ** 2 + r ** 2 - dx ** 2 - dz ** 2)) - along;
+    m.rush(offset(m.e, m.yaw, Math.max(0.1, len)), 1.25, 4.4);
+    if (m.two) m.at(1.88, () => {
+      if (m.e.vuln <= 0) m.volley(m.e, 11, m.yaw, PI, 6);
+    });
     m.end(2.9, 1.2);
   },
   doves(m) {
-    // The ninth is the crowned seraph. The original eight return only when it changes phase.
-    if (m.e.called !== m.e.phase) {
-      m.e.called = m.e.phase;
-      const alive = m.guards('wisp', 8, 7);
-      m.e.defend = () => Math.max(0.2, 1 - alive() * 0.1);
+    // Only restore the flock once per phase. A scattered bird has to fly
+    // back into formation before it protects the crowned ninth again.
+    const { e, g } = m;
+    if (e.called !== e.phase) {
+      e.called = e.phase;
+      m.guards('wisp', 8, 4.2, e);
+      gather(g, e, g.foes.filter((f) => f.pack === 'boss' && f.kind === 'wisp' && !f.dead));
+      e.defend = () => 1 - 0.1 * guardCount(e);
     }
-    for (const f of m.g.foes.filter((f) => f.pack === 'boss' && f !== m.e && !f.dead)) {
-      m.mark('circle', f.x, f.z, { r: 1.2, dur: 0.95 });
-      m.at(0.95, () => {
-        if (!f.dead) m.volley(f, m.two ? 3 : 1, direction(f, m.p), 0.55, 5);
+    for (const f of e.flock) {
+      if (f.dead) continue;
+      const mark = m.mark('circle', f.x, f.z, { r: 1, dur: 1.22, track(q) {
+        if (f.dead) g.fx.kill(mark);
+        else q.position.set(f.x, 0.06, f.z);
+      } });
+      m.at(1.22, () => {
+        if (guarding(f, e)) m.volley(f, m.two ? 3 : 1, direction(f, m.p), 0.55, 5);
       });
     }
     m.at(1.55, () => m.volley(m.e, 9, direction(m.e, m.p), PI, 8));
@@ -92,8 +108,10 @@ export const patterns = {
     const actions = m.e.actions.length ? m.e.actions.slice(-3) : m.e.path.slice(-3);
     actions.forEach((q, i) => m.at(0.78 * i, () => {
       if (q.id === 'dodge' || q.id === 'leap') m.line(q, offset(q, q.face, 9), 3, 0.8);
-      else if (q.id === 'attack') m.at(0.48, () => m.volley(q, 5, q.face, PI * 0.8, 6));
-      else m.pulse(q, 3.3, 0.85);
+      else if (q.id === 'attack') {
+        m.mark('cone', q.x, q.z, { r: 5.5, half: PI * 0.4, yaw: q.face, dur: 0.68 });
+        m.at(0.68, () => m.volley(q, 5, q.face, PI * 0.8, 6));
+      } else m.pulse(q, 3.3, 0.85);
     }));
     m.end(2.85);
   },

@@ -23,8 +23,16 @@ export class Turn {
     this.target = point(g.p);
     this.yaw = e.face = direction(e, g.p);
     e.fix = true;
+    e.m.move = 'blow';
     e.m.atk = 0.15;
     sfx('warn', 0.75, g.pan(e.x));
+  }
+  // Timed moves resolve after the rig update. Leave the release at 1 for
+  // the next animation tick, then let the rig finish the selected motion.
+  strike() {
+    if (this.e.m.atk === 1) return;
+    this.e.m.atk = 1;
+    this.at(0, () => { this.e.m.atk = 0; });
   }
   // During the last few tenths of a second the boss is free to close distance.
   end(duration, rest = 0.8) {
@@ -57,7 +65,7 @@ export class Turn {
     const { g, e } = this, { x, z } = position;
     this.mark('circle', x, z, { r, dur: delay });
     this.at(delay, () => {
-      e.m.atk = 1;
+      this.strike();
       g.fx.ring(x, z, r, DANGER, 0.32);
       g.fx.beam(x, z, r * 0.45, GOLD, 0.27, 6);
       sfx('boom', 0.55, g.pan(x));
@@ -71,7 +79,7 @@ export class Turn {
     this.mark('line', a.x, a.z, { w: width, len, yaw, dur: delay });
     this.at(delay, () => {
       const { g, e } = this;
-      e.m.atk = 1;
+      this.strike();
       g.fx.decal('line', a.x, a.z, { w: width, len, yaw, solid: 1, dur: 0.2, c: GOLD, fade: 1 });
       sfx('swing', 0.55, g.pan(a.x));
       const hit = g.blow(e, (x, z) => between({x, z}, a, b, width / 2), e.dmg * damage);
@@ -88,7 +96,7 @@ export class Turn {
   }
   volley(from, count, yaw = this.yaw, spread = PI * 2, speed = 7, curl = 0) {
     const { g, e } = this;
-    e.m.atk = 1;
+    this.strike();
     for (let i = 0; i < count; i++) {
       const f = yaw + spread * ((i + 0.5) / count - 0.5);
       g.shoot(from.x, from.z, f, speed, e.dmg * 0.63, 0.32, { curl });
@@ -98,18 +106,19 @@ export class Turn {
   // Run the full length of the marked lane and leave the crown exposed on a miss.
   rush(to, delay = 1, width = 3.6, miss = true) {
     const { g, e } = this, start = point(e), yaw = e.face = direction(e, to);
+    e.m.move = 'charge';
     const stop = g.world.clampPos(point(to), e.r + 0.2);
     this.mark('line', start.x, start.z, { len: Math.max(0.1, distance(start, stop)), w: width, yaw, dur: delay });
     this.at(delay, () => {
-      let hit = false;
-      e.m.atk = 1;
+      let hit = false, touched = false;
+      this.strike();
       sfx('heavy');
       this.during(0.52, (u) => {
         e.x = start.x + (stop.x - start.x) * u;
         e.z = start.z + (stop.z - start.z) * u;
-        if (!hit && distance(e, g.p) < width * 0.5) {
-          hit = true;
-          g.hurt(e.dmg * 1.2, e);
+        if (!touched && distance(e, g.p) < width * 0.5) {
+          touched = true;
+          hit = g.hurt(e.dmg * 1.2, e) || (g.practice?.safe && !(g.p.inv > 0));
         }
         if (u === 1) {
           g.fx.dust(e.x, e.z, 16, 2);
@@ -154,12 +163,12 @@ export class Turn {
       if (t === 1) miss?.();
     });
   }
-  guards(kind, count, radius = 5) {
-    const { g, B, e } = this;
+  guards(kind, count, radius = 5, centre = this.B) {
+    const { g, e } = this;
     const alive = () => g.foes.filter((f) => f.pack === 'boss' && !f.dead && f !== e);
     const need = count - alive().length;
     for (let i = 0; i < need; i++) {
-      const q = offset(B, this.yaw + i * 2 * PI / need, radius);
+      const q = offset(centre, this.yaw + i * 2 * PI / need, radius);
       const f = g.spawn(kind, q.x, q.z, g.bossAt, 'boss', false, true);
       f.xpk = 0;
       g.entrance(f, 'beam', i * 0.06);
