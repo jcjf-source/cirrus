@@ -25,6 +25,10 @@ All 14 set pieces have distinct inventory icons. See the turnarounds for [The Co
 
 The Condemned has a painted helm, chest and boots with moving chains, plus its own sword, Condemned Man’s Answer. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination.
 
+## Featured set rewards
+
+Each branch duel guarantees one piece on the crew’s first win, with either sun choice. After that, the duel pays a piece on 40% of ordinary clears or 60% of Relit clears. Other campaign sites offer the same 60% chance only when Relit. The bonus fills a missing slot if possible. Normal drops and deathless trophies are separate.
+
 ## Asset and save keys
 
 | Asset | Current coverage | Where to hook it up |
@@ -41,7 +45,7 @@ The original [character references](concept-art/hero/) and [item sheets](concept
 Open **Gear**, choose an item and select **Find trophies**. Change the slot or base to browse the courts in your campaign. The finder shows each court’s extra omen, innate base stats, bonus range and fixed drawback. **Show on chart** selects the destination and Relight. Confirm the tier before setting sail.
 
 - Clear the entire Relit voyage without dying. One random rare becomes the targeted rare, one level above local gear. It goes to the bag or, if full, the ship’s hold.
-- A death forfeits the trophy for that voyage. Rising again still allows a set piece and normal loot. Sail again to reset the challenge. Carrying the sun and the timed Descent use their own rewards.
+- A death forfeits the trophy for that voyage. Rising again keeps normal loot and the displayed chance for a featured piece. Sail again to reset the challenge. Carrying the sun and the timed Descent use their own rewards.
 - A trophy has three forgeable affixes. Raising, tempering, swapping an affix or imprinting a mythic leaves its bonus and drawback together. Automatic scrapping skips trophies. **Wear best** leaves them in the bag and respects ones already equipped.
 - Each region starts one threat level above the last. Gates, rulers, hunts and secret courts add one more. Each step up in tier adds another level. The first Descent is Threat 4. Threat controls the enemies, incoming damage, armour curve, experience and gear levels. Tier and depth records track the player’s chosen challenge independently.
 

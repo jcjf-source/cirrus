@@ -590,7 +590,7 @@ export class UI {
   died() {
     this.drop();
     $('#dead p').textContent = this.g.s.trophyLost
-      ? 'Trophy lost. Rise to win the set piece, or relight the court for another attempt.'
+      ? 'Trophy lost. You can still earn a set piece. Relight the court to try for the trophy again.'
       : 'Shadows do not stay down.';
     $('#dead').hidden = false;
   }

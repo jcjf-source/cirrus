@@ -127,15 +127,26 @@ test('targeted sets prefer missing slots across gear, bag and hold, separately f
   assert.deepEqual(missingSetPieces(fresh(), set), set.pieces);
 });
 
-test('first duel and relight guarantee the advertised set, ordinary rematches keep the 40% chance', () => {
-  for (const [key, set] of [['a', 'condemned'], ['b', 'storm']]) {
-    const node = NODES['shelf.' + key];
+test('first branch duel wins guarantee a piece even when Relit, with better odds for Relit rematches', () => {
+  for (const [id, set] of [
+    ['shelf.a', 'condemned'], ['shelf.b', 'storm'], ['orchards.a', 'storm'], ['orchards.b', 'butcher'],
+  ]) {
+    const node = NODES[id];
     assert.equal(node.set, set);
     assert.equal(setChance(node, false, false), 1);
+    assert.equal(setChance(node, false, true), 1);
     assert.equal(setChance(node, true, false), 0.4);
-    assert.equal(setChance(node, true, true), 1);
+    assert.equal(setChance(node, true, true), 0.6);
   }
-  assert.equal(setChance(NODES['shelf.gate'], false, false), 0);
-  assert.equal(setChance(NODES['shelf.gate'], true, true), 1);
-  assert.equal(setChance(DESCENT, false, true), 0);
+});
+
+test('other voyages roll a featured piece only when Relit, and Descent has no set bonus', () => {
+  for (const cleared of [false, true]) {
+    for (const id of ['shelf.arrival', 'shelf.gate', 'shelf.hunt', 'orchards.secret', 'orchards.ruler']) {
+      assert.equal(setChance(NODES[id], cleared, false), 0);
+      assert.equal(setChance(NODES[id], cleared, true), 0.6);
+    }
+    assert.equal(setChance(DESCENT, cleared, false), 0);
+    assert.equal(setChance(DESCENT, cleared, true), 0);
+  }
 });

@@ -77,7 +77,7 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 
 - [x] Replace the three random offers with a persistent branching map. Keep procedural encounters within nodes, selectable difficulty, visible loot, boss shortcuts and realm completion rewards.
 - [x] Prototype the Shelf on the branching chart. After the tutorial, choose Pascal for The Condemned or the Nine Doves for Regalia of the Storm. Either branch reaches the finale. Clear both for repeat hunts.
-- [x] Introduce the stolen sun. Carry it for a borrowed miracle or relight the destination for an extra omen and guaranteed featured set piece. Choose again on the next departure.
+- [x] Introduce the stolen sun. Carry it for a borrowed miracle or relight the destination for an extra omen and a 60% chance at a featured set piece. First branch duel wins guarantee a piece either way. Choose again on the next departure.
 - [x] Add regional landing parties, champion duos, Tide survival, altar defence, procession interception and two clue puzzles to the first two realms.
 - [ ] Prototype new objective types such as relic recovery, assassination and eclipse missions in later realms.
 
