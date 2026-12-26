@@ -1,6 +1,6 @@
 // A try-on builds only the fields used by the renderer. No inventory IDs,
 // rolls, forge changes or save writes are needed to sample a look.
-import { SETS, SLOTS, BASES, heroLook, swordLook } from './items.js';
+import { SETS, SLOTS, BASES, heroLook, swordStyle } from './items.js';
 import { ARMOUR } from './regalia.js';
 import { glyph, itemArt } from './icons.js';
 import { TURNAROUNDS } from './icon_index.js';
@@ -56,7 +56,7 @@ export function wardrobe(ui) {
     const name = f.compare ? 'As worn' : sample ? 'Practice' : f.item ? 'Trying on' : 'As worn';
     const blade = kit.sword.name || BASES.sword[kit.sword.base].name;
     const title = f.angle === 'blade' ? blade : set?.name || (f.item && !f.compare && !sample ? f.item.name : ARMOUR[look.chest]);
-    const text = f.angle === 'blade' ? BASES.sword[swordLook(kit.sword)].name + ' silhouette'
+    const text = f.angle === 'blade' ? swordStyle(kit.sword) + ' silhouette'
       : set ? 'Full set · Cloth and trim active' : 'Gladiator';
     $('.fitting-caption').innerHTML = `<small>${name} · ${views[f.angle]}</small><h3>${title}</h3><p>${text}</p>`;
     if (compare) {
@@ -80,7 +80,7 @@ export function wardrobe(ui) {
     for (const b of root.querySelectorAll('[data-angle]')) b.setAttribute('aria-pressed', b.dataset.angle === f.angle);
     const parts = ['sword', 'helm', 'chest', 'gloves', 'boots'];
     $('.fitting-parts').innerHTML = parts.map((slot) => {
-      const it = kit[slot], style = slot === 'sword' ? BASES.sword[swordLook(it)].name : ARMOUR[look[slot]];
+      const it = kit[slot], style = slot === 'sword' ? swordStyle(it) : ARMOUR[look[slot]];
       return `<div>${itemArt(slot, it?.base, it?.rarity === 3 && it.myth, it?.set)}<span>${SLOTS[slot]}</span><b>${style}</b></div>`;
     }).join('');
     const box = $('#portrait'), w = Math.max(1, Math.round(box.clientWidth)), h = Math.max(1, Math.round(box.clientHeight));

@@ -16,7 +16,7 @@ The Gladiator is the only playable class. The first three fragments share one so
 
 **Favour punishing combat.** Expect first attempts to fail when players ignore a tell, stand in a hazard or bring a weak build. Test whether the player can describe the mistake and recover by learning the fight. If both outcomes seem plausible, tune towards the harder fight. Keep warnings legible and the counter reliable at low frame rates and on touch.
 
-The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Practice links to the first four equipment turnarounds. Six boss medallions and seven item paintings are in use. The three new swords and The Condemned still need bespoke meshes. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
+The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Practice links to the first four equipment turnarounds. Six boss medallions and seven item paintings are in use. Bellringer and The Condemned have their own models. Headsman’s Argument and Moonhook still use shared blades. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
 
 ## Next sprint
 

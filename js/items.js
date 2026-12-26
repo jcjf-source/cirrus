@@ -22,7 +22,7 @@ export const BASES = {
     { name: 'Arena Slab', imp: { inc: 0.05 } },
     { name: 'Crescent Reaver', imp: { aspd: 0.05 } },
     { name: 'Thorned Flamberge', imp: { bleedc: 0.08 } },
-    { name: 'Bellringer', min: 4, look: 0, icon: 'bellringer', imp: { bossd: 0.14 } },
+    { name: 'Bellringer', min: 4, model: 3, look: 0, icon: 'bellringer', imp: { bossd: 0.14 } },
     { name: 'Headsman’s Argument', min: 7, look: 1, icon: 'headsman', dm: 1.24, imp: { critd: 0.25, aspd: -0.1 } },
     { name: 'Moonhook', min: 10, look: 1, icon: 'moonhook', imp: { area: 0.08, gain: 0.1 } },
   ],
@@ -457,7 +457,10 @@ export const rollRarity = (luck) => {
   return r < 0.009 * Math.sqrt(luck) ? 3 : r < 0.11 * luck ? 2 : r < 0.42 * luck ? 1 : 0;
 };
 export const starter = () => ({ id: ++uid, slot: 'sword', base: 0, rarity: 0, il: 1, st: {}, temper: 0, name: 'Condemned Man’s Slab', dmg: [9, 13] });
-export const swordLook = (it) => BASES.sword[it.base]?.look ?? it.base;
+// A painted mesh is a visual override. Old rolls and trophies keep the
+// same base, level, stats and fallback icon, including the starter slab.
+export const swordLook = (it) => it.set === 'condemned' ? 6 : BASES.sword[it.base]?.model ?? BASES.sword[it.base]?.look ?? it.base;
+export const swordStyle = (it) => it.set === 'condemned' ? SETS.find((s) => s.id === it.set).pieces.find((p) => p.slot === 'sword').name : BASES.sword[swordLook(it)].name;
 // How the rest of it looks on him: 0 what the pit hands out, 1 the plate of a champion, 2 the black and gold of a sovereign.
 // Plain pieces keep their native shape. Set pieces pick one explicitly.
 export const armourLook = (it) => {

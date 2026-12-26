@@ -2,7 +2,7 @@
 import * as LIFT from './lift.js';
 import { T, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
-import { Hero } from './hero.js';
+import { Hero, pendingOutfit } from './hero.js';
 import { swordGeo } from './sword.js';
 import { foeModel, shatterGeo } from './foes.js';
 import { FX, Trail, DANGER } from './fx.js';
@@ -1166,6 +1166,7 @@ class Core {
       a[i + 3] = k;
     }
     x.putImageData(im, 0, 0);
+    x.globalAlpha = 1; // finish supersampling before the loaded gear repaints this canvas
     back();
     u.uFlash.value = was;
     return c;
@@ -1173,8 +1174,9 @@ class Core {
   // Keep a separate mannequin so inspecting a drop can't change a live
   // attack, cloth simulation or cooldown. Only one is needed for every kit.
   heroShot(w, h, gear = this.s.gear, view = null) {
-    const blade = view === 'blade';
-    return this.studio(w, h, (S, cam) => {
+    const blade = view === 'blade', look = D.heroLook(gear), sword = D.swordLook(gear.sword);
+    const ready = pendingOutfit(look, sword);
+    const canvas = this.studio(w, h, (S, cam) => {
       if (!this.mannequin) {
         const q = this.mannequin = new Hero(S);
         q.sil.visible = q.bladeSil.visible = false;
@@ -1182,8 +1184,8 @@ class Core {
         S.remove(q.root, q.cape.m);
       }
       const q = this.mannequin;
-      q.wear(D.heroLook(gear));
-      q.setSword(D.swordLook(gear.sword), gear.sword.rarity);
+      q.wear(look);
+      q.setSword(sword, gear.sword.rarity);
       q.update(0, 1.7, 0);
       if (blade) {
         const sword = q.sword.clone();
@@ -1208,6 +1210,17 @@ class Core {
       cam.updateProjectionMatrix();
       return () => S.remove(q.root, q.cape.m);
     }, view === null ? 0 : blade ? 3.75 : Math.max(4.35, 3.5 * h / w));
+    if (ready) {
+      const kit = { ...gear };
+      ready.then(() => {
+        // A different Try On selection may have replaced this canvas already.
+        if (!canvas.isConnected && this.ui?.shot !== canvas) return;
+        const final = this.heroShot(w, h, kit, view), ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(final, 0, 0, canvas.width, canvas.height);
+      }, console.warn);
+    }
+    return canvas;
   }
   swordShot(it) {
     const look = D.swordLook(it),

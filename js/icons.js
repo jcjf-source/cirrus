@@ -1,5 +1,5 @@
 // The pictures of the menus. All are paintings, cut from concept-art/ by tools/uikit.py, but for the islands and the loudspeaker, which are drawn here as SVG.
-import { BASES, swordLook } from './items.js';
+import { BASES } from './items.js';
 import { PORTRAITS, ITEM_ART } from './icon_index.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
 export const skillArt = (id) => pic(id);
@@ -18,7 +18,7 @@ export function itemArt(slot, base = 0, myth, set) {
   const piece = set + '-' + slot, direct = BASES[slot]?.[base]?.icon ?? slot + '-' + base;
   if (set && ITEM_ART.has(piece)) return pic('item-' + piece);
   if (myth && ITEM_ART.has(MYTHIC[myth])) return pic('item-' + MYTHIC[myth]);
-  const key = slot === 'sword' && !ITEM_ART.has(direct) ? 'sword-' + swordLook({ base }) : direct;
+  const key = slot === 'sword' && !ITEM_ART.has(direct) ? 'sword-' + (BASES.sword[base]?.look ?? base) : direct;
   return pic('item-' + key);
 }
 
