@@ -1,14 +1,16 @@
 # Cirrus · Boss concepts
 
-**66 distinct encounters across the full game** is a proposed target. Six rulers have fights today. The other 60 entries are candidates for selection, including six endgame encounters. Names, mechanics, routes and clues are open to change. A pair or flock fought together counts once. Rematches, extra phases and difficulty variants add no entries.
+**66 encounters are available in [practice](README.md#practice-and-artwork).** Six have bespoke models and fights. The other 60 use borrowed rigs and simplified [attack patterns](js/court_patterns.js). The tables below describe the intended designs. Bespoke arenas, finished art and some mechanics remain open. A pair or flock fought together counts once. Rematches, extra phases and difficulty variants add no entries.
+
+For an immediate preview, start the game with `?dev=pascal`, `?dev=doves`, `?dev=parasol`, `?dev=guest` or `?dev=aurelienne`. Click **Practice**. The [roster](js/roster.js) lists every encounter ID in branch A, branch B, hunt, secret and ruler order.
 
 ## How a realm plays
 
-Each realm has 12 permanent nodes. One arrival splits into two branches of three nodes each. Each branch ends in a different boss. Either victory opens a shared approach and the ruler. The last three nodes are a bounty board hunt, a clue site and a hidden fight. Unlock the hunt directly from the chart after finding the bounty. Reveal the hidden fight by solving the clue.
+Each realm has 12 permanent nodes. One arrival splits into two branches of three nodes each. Each branch ends in a different boss. Either victory opens a shared approach and the ruler. The last three nodes are a bounty board hunt, a clue site and a hidden fight. Win both duels for the hunt. Defeat the ruler to reveal Three Signs, then walk the signs in order to unlock the hidden fight.
 
 - **Fast route** — Fight one branch boss and the ruler per realm, giving 24 distinct campaign fights. Leave the other branch open for later.
 - **Collectors** — Return for the other branch, hunt and secret. Show discovered encounters, best clears and missing rewards in a shipboard bestiary. Give defeated bosses a direct rematch at selectable difficulty.
-- **Rewards** — Branches target different sets. Hunts guarantee a named crafting component. Secrets award a new fragment behaviour or collectible. Rulers unlock patrons. Keep essential progression available on either branch.
+- **Rewards** — Branches target different sets. Hunts currently award 100 shards. Named crafting components are planned. Secrets award a new fragment behaviour or collectible. Rulers unlock patrons. Keep essential progression available on either branch.
 - **First experiment** — On the Shelf, let Pascal guard The Condemned and the Nine Doves guard Regalia of the Storm. Compare a single charging opponent with a distributed flock before building the rest. Use Aurelienne for the finale.
 
 ## Roster

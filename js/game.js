@@ -19,42 +19,15 @@ import { Encounters } from './encounter.js';
 import { Swarm } from './swarm.js';
 import { Tide } from './tide.js';
 import { Campaign } from './campaign.js';
+import { Missions } from './missions.js';
 import { Powers } from './powers.js';
 import { BOSSES, loadBoss } from './bosses.js';
 import { veil } from './veil.js';
 import * as D from './data.js';
 
-const SAVE = 'cirrus.save.v1';
-const fresh = () => ({
-  v: 1,
-  lvl: 1,
-  xp: 0,
-  pts: 1,
-  shards: 0,
-  gear: { sword: D.starter() },
-  bag: [],
-  talents: { root: 1 },
-  mods: {},
-  tier: 0,
-  seed: 11,
-  pal: 'halcyon',
-  omens: [],
-  isle: '',
-  kills: 0,
-  first: true,
-  clears: 0,
-  tips: {}, // advice already given
-  boss: 'aurelienne', // who rules this island
-  faced: [], // bosses you have faced
-  dry: { r: 0, m: 0 }, // items since the last rare, since the last mythic
-  codex: {}, // powers learned from broken mythics
-  sift: 0,
-  realm: null,
-  route: 4, // how many realms the voyage had when this was saved
-  goal: 0,
-  done: [],
-  best: 0,
-});
+import { SAVE, fresh, loadAccount, newAccount } from './saves.js';
+import { NODES, OBJECTIVES } from './atlas.js';
+import { practiceCrew } from './practice.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
 const breath = () => new Promise((r) => setTimeout(r)),
@@ -141,82 +114,47 @@ class Core {
     this.loot = [];
     this.tasks = [];
     this.p = null;
-    this.s = this.load() || fresh();
+    try {
+      const params = new URLSearchParams(location.search);
+      this.dev = params.has('dev');
+      if (this.dev) this.practice = practiceCrew(params.get('dev'));
+      this.account = this.practice?.account ?? loadAccount(localStorage);
+    } catch {
+      // An unreadable or newer save must never be replaced by the autosave.
+      this.readOnly = true;
+      this.account = newAccount();
+    }
+    this.s = this.account.heroes[this.account.active];
     this.resize();
   }
   /* ---------- save ---------- */
-  load() {
-    try {
-      const s = JSON.parse(localStorage.getItem(SAVE));
-      if (!s || s.v !== 1 || !s.gear) return null;
-      const f = fresh();
-      // there were five realms once. The second is not on the route for now, and those after it have moved up
-      if (s.route === undefined && s.realm > 0) {
-        if (s.realm === 1) s.goal = 0;
-        else s.realm--;
-      }
-      // an old or damaged save must never keep the game from starting
-      for (const k in f)
-        if (s[k] === undefined || (f[k] !== null && (s[k] === null || typeof s[k] !== typeof f[k] || Array.isArray(s[k]) !== Array.isArray(f[k]))))
-          s[k] = f[k];
-      if (!D.PALETTES[s.pal]) s.pal = f.pal;
-      // the first realm was once painted in two other skies
-      if ((s.first || s.realm === 0 || s.realm === null) && ['dawn', 'noon'].includes(s.pal) && s.tier <= D.REALMS[0].to) s.pal = 'halcyon';
-      // the realms above it were painted later, and an island put by before then still has the sky it had
-      const pals = D.REALMS[s.first ? 0 : (s.realm ?? D.realmAt(s.tier))]?.pals;
-      if (pals && !pals.includes(s.pal)) s.pal = pals[0];
-      if (!BOSSES[s.boss]) s.boss = f.boss;
-      s.omens = s.omens.filter((o) => D.OMENS.some((q) => q.id === o));
-      // so must a thing in the bag that nobody can read
-      const ok = (it) => {
-        try {
-          return D.itemLines(it) && !!D.baseName(it);
-        } catch {
-          return false;
-        }
-      };
-      s.bag = s.bag.filter(ok);
-      for (const k in s.gear) if (s.gear[k] && !ok(s.gear[k])) s.gear[k] = f.gear[k];
-      return s;
-    } catch {
-      return null;
-    }
+  resetHero() {
+    const next = { ...this.account, heroes: this.account.heroes.slice() };
+    next.heroes[next.active] = fresh();
+    if (!this.save(next)) return;
+    this.account = next;
+    location.reload();
   }
-  save() {
+  save(account = this.account) {
+    if (this.readOnly || this.dev) return false;
     try {
-      localStorage.setItem(SAVE, JSON.stringify(this.s));
-    } catch {
-      /* private mode: play on without saving */
-    }
-  }
-  setAside() {
-    try {
-      const s = localStorage.getItem(SAVE);
-      if (!s) return false;
-      localStorage.setItem(SAVE + '.old', s);
-      localStorage.removeItem(SAVE);
+      localStorage.setItem(SAVE, JSON.stringify(account));
       return true;
     } catch {
+      if (!this.warned) this.ui?.toast('Cannot save here. Export your characters from the menu.', 5000);
+      this.warned = true;
       return false;
     }
-  }
-  wipe() {
-    try {
-      localStorage.removeItem(SAVE);
-    } catch {
-      /* nothing to clear */
-    }
-    this.s = fresh();
   }
 
   /* ---------- islands ---------- */
   // what an island is made from: the same answer means the same island, ready to be used
   recipe(v = this.s) {
-    return JSON.stringify([v.seed, !!v.first, v.pal]);
+    return JSON.stringify([v.seed, !!v.first, v.pal, v.length]);
   }
   // makes the next world a little at a time while something else is on the screen. build() then only has to take it
   async raiseWorld(v = this.s) {
-    const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn), v.pal, !this.in.touch, true);
+    const w = new World(this.scene, layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length), v.pal, !this.in.touch, true);
     let t = performance.now();
     while (!w.work.next().done)
       if (performance.now() - t > 10) {
@@ -233,12 +171,14 @@ class Core {
   }
   scenario() {
     const s = this.s;
-    void this.realmIndex; // settles s.realm
-    return this.recipe() + JSON.stringify([s.tier, s.omens, s.boss, s.realm]);
+    return this.recipe() + JSON.stringify([s.tier, s.omens, s.boss, s.realm, s.node]);
   }
   build() {
     const s = this.s;
     if (this.staged()) return;
+    if (this.boss) this.bossHush(this.boss);
+    if (this.wall) this.openRing();
+    this.nums = [];
     this.fx.clear();
     for (const e of this.foes) e.m.free();
     for (const l of this.loot) l.g.removeFromParent();
@@ -253,14 +193,14 @@ class Core {
     this.next = null;
     if (w?.recipe !== this.recipe()) {
       w?.dispose();
-      w = new World(this.scene, layout(s.seed, s.first, D.PALETTES[s.pal].turn), s.pal, !this.in.touch);
+      w = new World(this.scene, layout(s.seed, s.first, D.PALETTES[s.pal].turn, s.length), s.pal, !this.in.touch);
     }
     this.world = w;
     w.show();
     LIFT.raise(w.zone && w.lay);
     const lay = w.lay,
       pal = D.PALETTES[s.pal];
-    s.isle = lay.name;
+    s.isle = s.first || s.length === null ? lay.name : NODES[s.node].name;
     this.hemi.color.set(pal.hemi[0]);
     this.hemi.groundColor.set(pal.hemi[1]);
     this.sun.color.set(pal.sun);
@@ -284,7 +224,8 @@ class Core {
     document.body.dataset.pal = s.pal; // the title's ink turns pale at dusk
     this.seen = {};
     this.boss = null;
-    this.bossDead = false;
+    this.bossDead = this.atShip = false;
+    this.objective = null;
     this.cleared = {};
     this.check = { x: 0, z: 0 };
     this.populate(lay);
@@ -305,6 +246,12 @@ class Core {
   }
   // the ruler of the island is made beforehand, and so are the pieces it will break into: neither may hold up the fight
   summon() {
+    if (!this.s.boss) {
+      this.waits?.free();
+      this.waits = null;
+      this.extras = [];
+      return;
+    }
     const who = 'boss:' + this.bossWho();
     if (this.waits?.kind === who || !BOSSES[this.bossWho()].model) return;
     this.waits?.free();
@@ -313,14 +260,10 @@ class Core {
     // and what only this fight will bring out: warm(g) in bosses.js may return meshes with its other materials
     this.extras = BOSSES[this.bossWho()].warm?.(this) || [];
   }
-  // fetches whoever rules the island of v; when that fails, whoever is already here steps in (see bossWho)
+  // A victory must always belong to the named encounter.
   async invite(v = this.s) {
-    const who = v.first || !BOSSES[v.boss] ? 'aurelienne' : v.boss;
-    try {
-      await loadBoss(who);
-    } catch (e) {
-      if (!Object.values(BOSSES).some((b) => b.model)) throw e;
-    }
+    if (!v.boss) return;
+    await loadBoss(v.first ? 'aurelienne' : v.boss);
   }
   omen(id) {
     return this.s.omens.includes(id);
@@ -563,7 +506,8 @@ class Core {
     if (i < 0 || this.seen[i]) return;
     this.seen[i] = 1;
     const p = this.world.lay.P[i],
-      L = (p.boss && BOSSES[this.bossWho()].lines) || D.LINES[p.kind];
+      node = NODES[this.s.node],
+      L = (p.boss && (this.s.boss ? BOSSES[this.bossWho()].lines : [node.name, OBJECTIVES[node.key]])) || D.LINES[p.kind];
     if (i) this.check = this.entry(i);
     if (this.s.first) this.ui.banner(...L);
     else if (i === 0)
@@ -685,17 +629,6 @@ class Core {
       }
   }
 
-  voyages() {
-    const t = this.s.tier + 1,
-      pals = ['noon', 'amber', 'dusk', 'lilac', 'dawn'],
-      om = [...D.OMENS].sort(() => Math.random() - 0.5);
-    return [0, 1, 2].map((i) => {
-      const seed = (1 + Math.random() * 1e9) | 0,
-        o = om.slice(i, i + (i === 0 ? 1 : i === 1 ? (t > 2 ? 2 : 1) : 2)).map((q) => q.id),
-        tier = t + (i === 2 ? 1 : 0);
-      return { seed, tier, omens: o, pal: pals[(this.s.clears + i - 1 + pals.length) % pals.length], name: layout(seed, false).name };
-    });
-  }
   // the whole crossing: a veil over the picture while the next island is made. No v: the island in the save
   async depart(v) {
     if (this.leaving) return;
@@ -704,7 +637,15 @@ class Core {
     try {
       await veil(true, v ? 'Under way' : 'Raising the islands');
       const next = v ? { ...v, first: false } : this.s;
-      await Promise.all([this.raiseWorld(next), this.invite(next)]);
+      // Keep the current island and save intact if the next encounter cannot load.
+      const ready = await Promise.allSettled([this.raiseWorld(next), this.invite(next)]);
+      const failure = ready.find((p) => p.status === 'rejected');
+      if (failure) {
+        console.error(failure.reason);
+        this.next?.dispose();
+        this.next = null;
+        return false;
+      }
       if (v) this.sail(v);
       else this.begin();
       this.paused = true;
@@ -713,17 +654,13 @@ class Core {
       await breath();
       await hurry(this.prime(true), 12000);
       this.view();
+      return true;
     } finally {
       this.paused = false;
       this.leaving = false;
       veil(false);
     }
   }
-  sail(v) {
-    Object.assign(this.s, { seed: v.seed, tier: v.tier, omens: v.omens, pal: v.pal, first: false });
-    this.begin();
-  }
-
   /* ---------- where next ---------- */
   guide() {
     const p = this.p,
@@ -731,6 +668,7 @@ class Core {
       L = w.lay;
     if (this.bossDead) return this.atShip ? null : { x: w.shipAt[0], z: w.shipAt[2] };
     if (this.fighting()) return null;
+    if (this.objective) return this.objectiveTarget();
     let here = w.platformAt(p.x, p.z);
     let goal = L.P.findIndex(
       (q, i) => i && q.kind !== 'vault' && !q.boss && !this.cleared[i] && (this.pending(i) || this.foes.some((e) => e.plat === i)),
@@ -812,7 +750,7 @@ class Core {
   }
 
   /* ---------- frame ---------- */
-  step(dt) {
+  step(dt, elapsed = dt) {
     if (!this.paused) this.post.tick(dt);
     if (this.mode === 'title') {
       this.time += dt;
@@ -823,6 +761,7 @@ class Core {
     }
     if (this.paused) return;
     const real = dt;
+    if (this.run && !this.bossDead && !this.cine) this.run.seconds += elapsed;
     if (this.freeze > 0) {
       this.freeze -= dt;
       dt *= 0.04;
@@ -1287,4 +1226,4 @@ class Core {
   }
 }
 
-export class Game extends Powers(Campaign(Tide(Encounters(BossFight(Ai(Loot(Combat(Core)))))))) {}
+export class Game extends Powers(Campaign(Missions(Tide(Encounters(BossFight(Ai(Loot(Combat(Core))))))))) {}

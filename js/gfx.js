@@ -62,8 +62,7 @@ export const angDiff = (a, b) => {
   if (d < -Math.PI) d += TAU;
   return d;
 };
-export const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
-export const pick = (a) => a[Math.floor(Math.random() * a.length)];
+export { rand, pick } from './random.js';
 
 export function rng(seed) {
   let s = seed >>> 0 || 1;

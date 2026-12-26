@@ -18,7 +18,9 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A gladiator in black armour drags a huge sword towards a winged porcelain angel mended with gold" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="art/ui/glyph-stars.webp" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="firmament.css" />
     <!-- the letters may come late: neither the page nor the game waits for them -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" media="print" onload="this.media='all'" />
@@ -28,11 +30,13 @@
     <link rel="modulepreload" href="js/lift.js" />
     <link rel="modulepreload" href="js/three.js" />
     <link rel="modulepreload" href="js/gfx.js" />
+    <link rel="modulepreload" href="js/random.js" />
     <link rel="modulepreload" href="js/world.js" />
     <link rel="modulepreload" href="js/data.js" />
     <link rel="modulepreload" href="js/items.js" />
     <link rel="modulepreload" href="js/stars.js" />
     <link rel="modulepreload" href="js/realms.js" />
+    <link rel="modulepreload" href="js/roster.js" />
     <link rel="modulepreload" href="js/thrift.js" />
     <link rel="modulepreload" href="js/land.js" />
     <link rel="modulepreload" href="js/sky.js" />
@@ -86,6 +90,7 @@
     <link rel="modulepreload" href="js/bolts.js" />
     <link rel="modulepreload" href="js/eclipse.js" />
     <link rel="modulepreload" href="js/combat.js" />
+    <link rel="modulepreload" href="js/fragments.js" />
     <link rel="modulepreload" href="js/loot.js" />
     <link rel="modulepreload" href="js/ai.js" />
     <link rel="modulepreload" href="js/bossfight.js" />
@@ -93,10 +98,16 @@
     <link rel="modulepreload" href="js/swarm.js" />
     <link rel="modulepreload" href="js/tide.js" />
     <link rel="modulepreload" href="js/campaign.js" />
+    <link rel="modulepreload" href="js/atlas.js" />
+    <link rel="modulepreload" href="js/practice.js" />
+    <link rel="modulepreload" href="js/saves.js" />
+    <link rel="modulepreload" href="js/missions.js" />
     <link rel="modulepreload" href="js/powers.js" />
     <link rel="modulepreload" href="js/veil.js" />
     <link rel="modulepreload" href="js/ui.js" />
+    <link rel="modulepreload" href="js/firmament.js" />
     <link rel="modulepreload" href="js/icons.js" />
+    <link rel="modulepreload" href="js/characters.js" />
     <!-- /modules -->
   </head>
   <body>
@@ -129,6 +140,7 @@
         ><button data-open="menu" aria-label="Menu"></button>
       </nav>
       <div id="buffs"></div>
+      <div id="mission" hidden></div>
       <div id="boss" hidden>
         <div class="face"></div>
         <span></span>
@@ -168,7 +180,7 @@
       </div>
       <div class="go">
         <p id="load">Raising the islands</p>
-        <button id="play" class="main" hidden>Set sail</button><button id="again" class="quiet" hidden>Start over</button>
+        <button id="play" class="main" hidden>Set sail</button><button id="again" class="quiet" hidden>Characters</button>
       </div>
     </section>
     <section id="dead" hidden>
@@ -188,11 +200,14 @@
       <div id="pbody"></div>
       <nav id="ptabs"></nav>
     </section>
-    <section id="voyage" role="dialog" aria-label="Choose an island" hidden>
-      <h2><span class="plaque">Where to next?</span></h2>
-      <div id="quest"></div>
-      <div id="isles"></div>
-      <button id="stay" class="quiet">Not yet</button>
+    <dialog id="characters" aria-label="Characters"></dialog>
+    <section id="voyage" role="dialog" aria-label="The Firmament" hidden>
+      <div class="skybar">
+        <button id="stay" class="quiet">Back</button>
+        <h2 class="plaque">The Firmament</h2>
+        <button id="to-arts" class="quiet">Skills</button>
+      </div>
+      <div id="routes"></div>
     </section>
     <script type="module" src="js/main.js"></script>
   </body>

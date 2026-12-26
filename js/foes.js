@@ -16,8 +16,9 @@ LOOKS.choir = LOOKS.lamp = LOOKS.duel = LOOKS.aurelienne; // Evensong, Ignace an
 // a boss is 'boss:' and its name in bosses.js
 export function foeModel(kind) {
   const who = kind.startsWith('boss') ? kind.slice(5) || 'aurelienne' : null;
-  const tall = HOSTS.includes(kind),
-    look = tall ? hostLook(kind) : LOOKS[who ?? kind],
+  const borrowed = who && BOSSES[who].body,
+    tall = HOSTS.includes(kind),
+    look = borrowed ? hostLook(borrowed) : tall ? hostLook(kind) : LOOKS[who ?? kind],
     mat = look ? charMat(0xffe6c0, 0.22, { cut: look.mended ? mended() : look.crazed ? crazed() : filigree(), ...look }) : charMat(0xffd9a0, 0.3),
     glow = glowMat(),
     root = new T.Group(),
@@ -43,13 +44,16 @@ export function foeModel(kind) {
   else if (tall) hostModel(M, mat, glow);
   else if (kind === 'hart') hartModel({ M, body, mat, glow });
   else if (KINDS.includes(kind)) stillModel(M, mat, glow);
-  else BOSSES[who].model({ M, body, add, lit });
+  else {
+    if (borrowed) hostModel(M, mat, glow, borrowed);
+    BOSSES[who].model({ M, body, add, lit });
+  }
   M.free = () => {
     root.removeFromParent();
     mat.dispose();
     glow.dispose();
     M.drop?.(); // bones
-    if (kind.startsWith('boss')) root.traverse((m) => m.geometry && !m.geometry.userData.keep && m.geometry.dispose());
+    if (who && !borrowed) root.traverse((m) => m.geometry && !m.geometry.userData.keep && m.geometry.dispose());
   };
   return M;
 }
@@ -57,6 +61,7 @@ export function foeModel(kind) {
 /* ---------- shattering: the same model, cut into thick pieces that remember where they belonged ---------- */
 const broken = {};
 export function shatterGeo(kind) {
+  if (kind.startsWith('boss:')) kind = BOSSES[kind.slice(5)].body || kind;
   if (kind === 'boss:aurelienne') kind = 'boss'; // she was here first
   if (broken[kind]) return broken[kind];
   const m = foeModel(kind);

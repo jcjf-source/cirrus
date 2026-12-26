@@ -576,8 +576,8 @@ class Host extends Limbs {
     K.last?.(this, t, dt, a, busy);
   }
 }
-export function hostModel(M, mat, glow) {
-  const h = new Host(M, mat, glow, M.kind);
+export function hostModel(M, mat, glow, kind = M.kind) {
+  const h = new Host(M, mat, glow, kind);
   M.host = h;
   M.update = (t, dt, mv) => h.update(t, dt, mv);
 }

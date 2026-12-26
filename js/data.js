@@ -5,6 +5,7 @@ export * from './realms.js';
 
 export const SKILLS = {
   fissure: {
+    tags: ['Strike', 'Area', 'Line'],
     name: 'Earthsplitter',
     key: 'Q',
     lvl: 1,
@@ -19,6 +20,7 @@ export const SKILLS = {
     ],
   },
   whirl: {
+    tags: ['Strike', 'Area', 'Channel'],
     name: 'Whirlwind',
     key: 'E',
     lvl: 1,
@@ -34,6 +36,7 @@ export const SKILLS = {
     ],
   },
   leap: {
+    tags: ['Strike', 'Area', 'Movement'],
     name: 'Eclipse Leap',
     key: 'R',
     lvl: 2,
@@ -48,6 +51,7 @@ export const SKILLS = {
     ],
   },
   chain: {
+    tags: ['Strike', 'Pull'],
     name: 'Black Chain',
     key: 'F',
     lvl: 3,
@@ -66,6 +70,7 @@ export const SKILLS = {
     ],
   },
   roar: {
+    tags: ['Buff', 'Area'],
     name: 'Crowd’s Roar',
     key: 'C',
     lvl: 4,
@@ -80,6 +85,7 @@ export const SKILLS = {
     ],
   },
   night: {
+    tags: ['Strike', 'Area', 'Delayed'],
     name: 'Nightfall',
     key: 'X',
     lvl: 5,
@@ -98,7 +104,10 @@ export const SKILLS = {
     ],
   },
 };
-export const ORDER = ['fissure', 'whirl', 'leap', 'chain', 'roar', 'night'];
+export const CLASSES = {
+  gladiator: { name: 'Gladiator', weapon: 'sword', skills: ['fissure', 'whirl', 'leap', 'chain', 'roar', 'night'] },
+};
+export const ORDER = CLASSES.gladiator.skills;
 
 export const FOES = {
   wisp: { name: 'Lumen Wisp', hp: 17, dmg: 18, spd: 5, r: 0.4, xp: 4, light: 1, drop: 0.12 },

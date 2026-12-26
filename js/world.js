@@ -10,11 +10,11 @@ import { galleon } from './galleon.js';
 import { pools } from './firelight.js';
 
 /* ---------- layout ---------- */
-export function layout(seed, first, turn = 0) {
+export function layout(seed, first, turn = 0, length = null) {
   const R = rng(seed),
     P = [{ x: 0, z: 0, r: 8.5, kind: 'dock', a: 0 }],
     B = [];
-  const n = first ? 3 : 3 + ((R() * 2) | 0),
+  const n = first ? 3 : (length ?? 3 + ((R() * 2) | 0)),
     kinds = first ? ['meadow', 'ruins', 'grove'] : [];
   let ang = R(-0.35, 0.35);
   const place = (from, r, a, kind) => {
@@ -44,7 +44,7 @@ export function layout(seed, first, turn = 0) {
       const gap = Math.min(...P.map((q, j) => (j === i ? 99 : Math.hypot(q.x - x, q.z - z) - q.r - r)));
       if (!best || gap > best.gap) best = { gap, i, x, z, r, a };
     }
-  if (best.gap > 2.5) {
+  if (best && best.gap > 2.5) {
     P.push({ x: best.x, z: best.z, r: best.r, kind: 'vault', a: best.a });
     B.push({ a: best.i, b: P.length - 1, w: 1.5 });
   }

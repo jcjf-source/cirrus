@@ -2,17 +2,38 @@
 
 A dark baroque action RPG prototype among floating islands. You are a gladiator of the dark with a giant two-handed sword, fighting the creatures of light.
 
-See the [development roadmap](ROADMAP.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
+See the [development roadmap](ROADMAP.md), [enemy concepts by realm](ENEMIES.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
 
 ## Run it
 
-There is no build step, but the browser needs a web server rather than a file opened directly:
+Start a web server in the project root. There is no build step.
 
 ```
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. An internet connection is needed, because three.js (0.170.0) loads from jsDelivr and the fonts from Google Fonts.
+On Windows, use `python -m http.server 8000 --bind 127.0.0.1`. Open http://localhost:8000. An internet connection is needed because three.js (0.170.0) loads from jsDelivr and the fonts from Google Fonts.
+
+## Try the campaign
+
+Play the opening voyage as the Gladiator. Defeat Aurelienne to steal **Second Verse**. Open **Skills** and scroll to the Reliquary to socket it into Earthsplitter or Eclipse Leap. The Gladiator has one shared socket in this prototype. Each manual cast can trigger it once.
+
+Open **The Firmament** with **G**, from the pause menu or by boarding the ship after a victory. Selecting a destination previews its objective, omens, gear level and rewards. Setting sail abandons the current encounter. Returning to a cleared boss skips the intervening islands.
+
+- **The Halcyon Shelf** has two paths. Fountain Court leads to the altar and Pascal, who drops The Condemned. Honour Guard leads to the Tide and the Nine Doves, who drop Regalia of the Storm. Either duel unlocks the approach to Aurelienne. Both unlock Dame Parasol. After the ruler, solve Three Signs to find the Other Guest.
+- **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and guarantees a piece of the featured set, preferring missing pieces. Guaranteed equipment waits on the chart if your bag fills up.
+- **The Descent** opens after defeating Ignace in the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
+- **Beyond** contains six optional trials. Select a locked fight to see its requirement.
+
+The map covers 12 realms and 144 campaign sites. Six bosses have original models and fights. The other 60 encounters have playable attack patterns on borrowed rigs. Several realms share scenery and all use the current citadel. Timing, rewards and balance are provisional.
+
+### Practice and artwork
+
+Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
+
+To jump straight to an arena, use the encounter ID from [roster.js](js/roster.js). Try [Pascal](http://localhost:8000/?dev=pascal), [the Nine Doves](http://localhost:8000/?dev=doves), [the Other Guest](http://localhost:8000/?dev=guest) or [the First Night](http://localhost:8000/?dev=nightfall). Click **Practice** on the title screen. Remove the query string to return to your crew.
+
+Keep the encounter ID when replacing assets. A portrait goes in `art/ui/boss-<id>.webp` with its ID in `PORTRAITS` in [roster.js](js/roster.js). For a custom body, add a lazy loader to `FETCH` in [bosses.js](js/bosses.js). Returning just `{ model }` keeps the current attack script and switches to the new model’s shatter geometry. The model sets `M.h` and `M.update` and can supply `M.drop` for cleanup. Realm palettes and enemy packs live in [realms.js](js/realms.js).
 
 ## Controls
 
@@ -25,6 +46,8 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | Dodge | Space | Dodge button |
 | Heal | V | Flask button |
 | Gear, talents, skills | I, T, K | Top buttons |
+| The Firmament | G | Menu → The Firmament |
+| Pause or return | Escape | Menu or Back |
 
 ## Where things are
 
@@ -33,7 +56,11 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/data.js` | Everything to tune: skills, modifiers, enemies, island palettes. Also hands on the three files below |
 | `js/items.js` | Bases, affixes, mythics, sets, forge prices and how gear adds up |
 | `js/stars.js` | The star chart |
-| `js/realms.js` | The four realms (a fifth, the Painted Orchards, is parked), their omens and targets, and how hard each tier is |
+| `js/realms.js`, `js/atlas.js` | Realms, omens, scaling, persistent sites, unlock conditions and clear records |
+| `js/firmament.js`, `firmament.css` | Branching routes, boss shortcuts, patron selection and the Reliquary |
+| `js/roster.js`, `js/bosses.js` | Encounter IDs, portraits, temporary bodies and lazy model loaders |
+| `js/boss_court.js`, `js/court_moves.js`, `js/court_patterns.js` | Shared boss behaviour, attack cues and individual encounter scripts |
+| `js/saves.js`, `js/characters.js`, `js/practice.js` | Crew storage, character selection, migration, import and practice |
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
@@ -45,7 +72,7 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `js/land.js` | Turf, paving, cliffs, vines, grass and flowers, and their paint |
 | `js/sky.js` | The sky, sun and moon, the sea of cloud, the storm under the Halcyon Terraces |
 | `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
-| `js/campaign.js` | Realm targets, where the airship can go, charting stars |
+| `js/campaign.js`, `js/missions.js`, `js/fragments.js` | Clear rewards, patrons, objectives, Descent events, fragment effects and passive stars |
 | `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the swords. He is never seen: every helm is shut and no look shows skin. His armour follows `concept-art/hero/gladiator_01_turnaround_sleek.jpg` and is made by `tools/knight.mjs` and `tools/hero.mjs`. Each worn piece has three looks (plain pit iron, the engraved Duskborn champion, the eclipse sovereign); `heroLook` in `js/items.js` picks one from the item |
 | `js/cloth.js` | Cloth that is really cloth: the gladiator's torn mantle and waistcloth, which stream out behind him in a blow (after `concept-art/hero/gladiator_03_isometric_combat_poses.png`), and the duellist's cape |
 | `js/moves.js` | How he runs and turns right round at a run: two motion-capture clips fitted to his proportions, as numbers. Written by `tools/moves.py`, which needs Blender and the two clips from mixamo.com (Great Sword Run, Great Sword 180 Turn). The clips are not kept here, as their licence does not allow handing them on |
@@ -87,10 +114,24 @@ Then open http://localhost:8000. An internet connection is needed, because three
 | `art/boss/sorrel.webp` | Sorrel's skin, cut from `concept-art/bosses/turnaround_sorrel_cracked_champion.png` by `tools/sorrel.py`. Run it before `tools/boss_duel.mjs`, which sculpts him standing as he is painted, so that the front, the side and the back of the painting can be laid on him at once (`js/duelrig.js` knows where each lies) |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs`, `sculpt.mjs`, `armour.mjs` and `many.mjs` are shared by the others. `hero.mjs` and `host.mjs` hold many pieces: name some after the command to remake only those |
 
-After adding or removing a file in `js/`, run `node tools/preload.mjs`: it lists every module in `index.html`, so they load side by side.
+After changing static imports in `js/`, run `node tools/preload.mjs` to refresh the list in `index.html`.
 
 The game lowers its resolution, then its effects, then the size of the crowd, when a device struggles, and climbs back when it recovers. Menu, Picture sets this by hand. Where it settled is kept in `cirrus.pace` in local storage, and the next visit starts there.
 
-A boss is fetched only when its island is next, by `loadBoss` in `js/bosses.js`; after that, everything about it is synchronous. `window.cirrus` appears once all of them are in.
+The current boss loads first. The six original fights also load in idle time. The new courts share an on-demand module.
 
-Progress is saved in the browser's local storage.
+## Saves and checks
+
+The game reads the old `cirrus.save.v1` key when no `cirrus.save.v2` crew exists. It leaves the old key intact. A crew shares the chart, patrons and fragment unlocks. Each Gladiator keeps individual gear, skills, equipped fragment, tier and Descent records. An unfinished voyage restarts on load.
+
+**Characters** on the title or pause screen lets you switch heroes, export the crew and import a copy. Import appends heroes and merges the strongest shared records. An unreadable save opens a temporary session with autosave disabled.
+
+Run `node --test` from the root to check routes, unlocks, save migration, items and fragment triggers. No package installation is needed.
+
+For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) session, click **Practice** and run the following in the browser console after `window.cirrus` is ready.
+
+```js
+await (await import('./tools/playtest.mjs')).playtest()
+```
+
+This drives all 66 fights, seven mission types and both Descent routes with scripted positioning and damage. Reload to clear the temporary session. Use ordinary play to judge pacing, readability and balance.
