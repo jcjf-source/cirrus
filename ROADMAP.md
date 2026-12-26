@@ -6,9 +6,9 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 ## Where we are
 
-The [playable prototype](README.md#try-the-campaign) has the full chart, 144 sites, six Beyond trials and one repeatable Descent. Six bosses have their original bodies and fights. Sixty more have individual attack scripts on existing rigs. The shared scenery, placeholder models and provisional rewards let us play through the route while art is in production.
+The [playable prototype](README.md#try-the-campaign) has the full chart, 144 sites, six Beyond trials and one repeatable Descent. Ten bosses have their original bodies and fights, including all five on the [Halcyon Shelf](BOSSES.md#playing-the-shelf). The other 56 have individual attack scripts on existing rigs. The shared scenery, placeholder models and provisional rewards let us play through the route while art is in production.
 
-The [four Shelf enemies](ENEMIES.md#1-halcyon-shelf) have playable attacks on temporary bodies. [Practice](README.md#practice-and-artwork) offers each encounter and the mixed Fountain Court pack. The [Shelf browser check](tools/shelf-playtest.mjs) covers the counters and the two branch bosses.
+The [four Shelf enemies](ENEMIES.md#1-halcyon-shelf) have playable attacks on temporary bodies. [Practice](README.md#practice-and-artwork) offers each encounter and the mixed Fountain Court pack. The [Shelf browser check](tools/shelf-playtest.mjs) covers their counters, both branch bosses, Dame Parasol and the Other Guest.
 
 The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
@@ -21,10 +21,10 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Next sprint
 
 1. Play the Shelf from a fresh save on mouse and touch. Time the opening voyage and both branches. Check whether players find the Reliquary and understand carrying the sun and relighting a destination.
-2. Compare Pascal, the Nine Doves, Dame Parasol, the Other Guest and Aurelienne. Test telegraphs, arena spacing, deaths and rematches. Replace stand-ins one encounter at a time using [practice links](README.md#practice-and-artwork).
+2. Compare Pascal, the Nine Doves, Dame Parasol, the Other Guest and Aurelienne. Test telegraphs, arena spacing, deaths and rematches. Check the Guest’s transition out of the basin at half life, including a hit during a replay. Use the [practice links](README.md#practice-and-artwork).
 3. Try five Gladiator builds against a dense pack and a mobile ruler. Log damage by source and check whether both faces of each fragment have a useful role.
 4. Compare the two paths through the Descent with ordinary gear. Tune the provisional six-minute target, the altar cost and the reward for finishing late.
-5. Check that players recognise the Keeper’s rush and Runner’s guards in the branch duels. Prototype the [Thornbound Gardener and Orchard Maw](ENEMIES.md#2-painted-orchards) together next.
+5. Check that players recognise the Keeper’s rush and Runner’s guards in the branch duels. The next boss pair is the Orchard Widow and Pippin. Start with the Widow's cuttable trellises, then try catching Pippin's seed. Pair the [Thornbound Gardener and Orchard Maw](ENEMIES.md#2-painted-orchards) on the approach.
 6. Give the next realms their own objectives, loot and scenery. Verify four polished realms before recruiting a second class.
 
 **Before expanding**, check whether players can explain where a power came from, predict how it behaves and find a reason to swap it. If one face wins every encounter, change its targeting or timing before adding sockets.

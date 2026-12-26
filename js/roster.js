@@ -20,10 +20,10 @@ export const BEYOND = ['collector', 'shipbreaker', 'below', 'seat', 'cartographe
 export const PORTRAITS = new Set(['aurelienne', 'stag', 'lamp', 'choir', 'duel', 'dragon']);
 
 const cast = {
-  pascal: ['Pascal, Keeper of the Steps', 'sentinel', 'Dodge the rush. His shield breaks against the rim.'],
-  doves: ['The Nine Doves', 'seraph', 'Eight guard the ninth. Break the flock to expose the crown.'],
+  pascal: ['Pascal, Keeper of the Steps', 'sentinel', 'Dodge the rush. Strike while he lies at the rim.'],
+  doves: ['The Nine Doves', 'seraph', 'Follow the crown. Break the wires to bring her down.'],
   parasol: ['Dame Parasol', 'weaver', 'Shelter in the shade until it turns crimson.'],
-  guest: ['The Other Guest', 'votary', 'The fountain remembers your last three steps.'],
+  guest: ['The Other Guest', 'votary', 'The basin repeats your last three moves. Evade them to expose him.'],
 
   widow: ['The Orchard Widow', 'weaver', 'Her trellises hold her guard in place. Cut them down.'],
   pippin: ['Pippin, the Last Seed', 'candle', 'Catch the seed before it takes root and heals him.'],

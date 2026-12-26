@@ -472,6 +472,17 @@ const GUEST = (() => {
     size: 1, h: 2.72, odd: 0.7, rest, walk,
     cues: {
       enter: { snap: 1, w: 20, keys: [[0, P({ px: 0.18, py: 0.9, pz: 0.2, a: 0, p: 1.52, r: 0, tw: 0.2, ln: 0.1, hd: 0.5, fx: -0.4, fy: -0.3, fz: 0.3, rim: 0, ht: 2 })], [0.36, P({ px: 0.18, py: 0.96, pz: 0.2, a: 0, p: 1.52, tw: 0.2, ln: 0.1, hd: 0.5, fx: -0.45, fy: 0.3, fz: 0.5, rim: 0, ht: 2 })], [0.6, P({ px: 0.6, py: 0.45, pz: 0.2, a: 0.8, p: 1.2, ln: 0.42, hd: 0.2, tw: 0.2, cr: 0.1, ht: 1.4 })], [0.78, P({ px: 0.72, py: 0.16, pz: 0.2, a: 1, p: 1, ln: -0.16, hd: -0.2, ht: 0.8 })], [1, rest]] },
+      // Press down with the open hand, bring one knee over the rim and
+      // catch the hilt with both hands on the way into the landing.
+      vault: { w: 38, keys: [
+        [0.16, P({ ln: 0.48, cr: 0.19, tw: -0.18, hd: 0.24, px: 0.7, py: 0.25, pz: 0.13, a: 1.3, p: 0.8, ht: 1.3 })],
+        [0.31, P({ ln: 0.25, cr: 0.08, tw: -0.32, px: 0.52, py: 0.74, pz: 0.04, a: 1, p: 1.84, fx: -0.45, fy: -0.5, fz: 0.42, ht: 2,
+          leg: 1, ly: 0.48, lz: 0.44, lp: -0.24, ry: 0.08, rz: -0.22, rp: 0.36 })],
+        [0.43, pose({ ln: -0.2, cr: 0.17, tw: 0.31, leg: 1, ly: 0.56, lz: 0.38, lp: -0.32, ry: 0.26, rz: -0.42, rp: 0.62, ht: 2 }, over)],
+        [0.52, pose({ leg: 1, ly: 0.17, lz: 0.48, ry: 0.33, rz: -0.32, rp: 0.44, ht: 1.3 }, over)],
+        [0.6, pose({ cr: 0.36, quake: 0.78 }, down), 'fall'],
+        [0.78, down, 'land'], [1, rest],
+      ] },
       sweep: { w: 38, keys: [[0.4, far], [0.5, pose({ a: 2.4, tw: 0.9 }, far)], [0.6, P({ px: 0.2, py: 0.02, pz: 0.68, a: 0, p: -0.08, tw: -0.1, ln: 0.3, cr: 0.14, sd: -0.04 }), 'fall'], [0.7, P({ px: -0.22, py: 0.04, pz: 0.6, a: -1.5, p: 0, tw: -0.7, ln: 0.24, cr: 0.1, sd: -0.06 }), 'land'], [0.82, P({ px: -0.22, py: 0.08, pz: 0.58, a: -1.6, p: 0.08, tw: -0.66, ln: 0.2, cr: 0.08 })], [1, rest]] },
       slam: { w: 38, keys: [[0.4, over], [0.5, pose({ p: 2.4, ln: -0.3 }, over)], [0.6, down, 'fall'], [0.8, down], [1, rest]] },
       slap: { w: 38, keys: [[0.38, raised], [0.5, pose({ fy: 0.84, ln: -0.22, tw: -0.58 }, raised)], [0.6, slapped, 'fall'], [0.78, slapped], [1, rest]] },
