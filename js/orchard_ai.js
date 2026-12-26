@@ -2,7 +2,7 @@ import { T, clamp } from './gfx.js';
 import { sfx } from './audio.js';
 import { BITE, PEAR_RADIUS, HOOK, REACH, gap, hedgePlan, meal, nearest, graftHit, segmentGap } from './orchard.js';
 import { grove, dropFruit, pickFruit, plantHedge, removeHedge } from './harvest.js';
-import { pear, bramble, mouth, graftRing, HONEY, BLOOM, LEAF } from './orchard_props.js';
+import { pear, bramble, mouth, poseBite, graftRing, HONEY, BLOOM, LEAF } from './orchard_props.js';
 import { inLane } from './shelf.js';
 
 const { sin, cos, PI, atan2 } = Math;
@@ -125,18 +125,17 @@ function maw(g, e, dt, d, ang, go, speed) {
     g.wind(e, 1.25);
     const jaw = mouth(), c = e.crop = { move: 'bite', at };
     jaw.position.set(at.x, 0, at.z);
-    c.fx = g.fx.add(jaw, e.w + 0.25, () => {
-      const u = clamp(1 - e.w / e.w0, 0, 1);
-      jaw.children[1].scale.y = 0.16 + 0.84 * u ** 4;
-      jaw.children[2].rotation.y = 1.2 * u;
-      jaw.children[2].scale.set(1.35 - u, 1, 1.35 - u);
-    });
+    const duration = e.w + 0.25, impact = e.w / duration;
+    c.fx = g.fx.add(jaw, duration, (u) => poseBite(jaw, u, impact));
     e.tele = g.fx.decal('circle', at.x, at.z, { r: BITE, dur: e.w });
     g.tip('maw', 'When the petals draw together, lure a foe into the bite. A fed Maw stops to chew.');
     return;
   }
   if (!e.crop || e.w > 0) return;
   const q = e.crop.at, food = meal(e, q, grove(g).fruit.filter(open), g.foes);
+  // Only an interrupted bite disappears immediately. Once it lands the
+  // teeth have a quarter second to retract, even if the Maw starts chewing.
+  e.crop.fx = null;
   recover(g, e, food ? 3.4 : 0.95, food ? 4 : 2.6);
   g.fx.ring(q.x, q.z, BITE, food ? HONEY : BLOOM, 0.38);
   g.fx.shards(q.x, 0.4, q.z, 20, [0xffefcb, 0x9b2946, BLOOM], 7);

@@ -5,15 +5,14 @@ import { distance, offset, point } from './court_moves.js';
 import { aroundBasin, remember, vaultPath } from './court_rules.js';
 import { ease, effect, scenery, CourtTurn, WATER } from './court_stage.js';
 import { echo, releaseDoubles } from './guest_echo.js';
+import { prop, propHere } from './realmprops.js';
 
 const LEVEL = 0.93;
 const TAU = Math.PI * 2;
 function fountain(g, e) {
   const group = scenery(g, e, new T.Group());
   group.position.set(e.x, 0, e.z);
-  const marble = new T.MeshStandardMaterial({ color: 0x425068, roughness: 0.58 });
-  const brass = new T.MeshStandardMaterial({ color: 0xe1ae5a, metalness: 0.68, roughness: 0.33 });
-  const quicksilver = new T.MeshStandardMaterial({ color: 0x9ee5ff, emissive: 0x19315e, metalness: 0.83, roughness: 0.19 });
+  const built = propHere('basin');
   function layer(geo, material, height) {
     const part = new T.Mesh(geo, material);
     part.position.y = height;
@@ -21,19 +20,26 @@ function fountain(g, e) {
     group.add(part);
     return part;
   }
-  layer(new T.CylinderGeometry(2.68, 3.06, 0.38, 32), marble, 0.16);
-  layer(new T.CylinderGeometry(2.72, 2.55, 0.54, 32), marble, 0.61);
-  layer(new T.CylinderGeometry(2.69, 2.69, 0.09, 64), quicksilver, LEVEL - 0.045);
-  for (const [r, tube, h] of [[2.73, 0.1, 0.34], [2.7, 0.15, 0.95], [2.48, 0.035, 0.96]]) {
-    layer(new T.TorusGeometry(r, tube, 8, 64), brass, h).rotation.x = Math.PI / 2;
-  }
-  const stone = new T.OctahedronGeometry(0.14);
-  for (let i = 0; i < 16; i++) {
-    const pin = layer(stone, brass, 0.63);
-    pin.position.x = 2.68 * Math.sin(TAU * i / 16);
-    pin.position.z = 2.68 * Math.cos(TAU * i / 16);
-    pin.scale.y = 1.7;
-    pin.rotation.y = TAU * i / 16;
+  if (built) {
+    group.add(prop('basin'));
+  } else {
+    const marble = new T.MeshStandardMaterial({ color: 0x425068, roughness: 0.58 });
+    const brass = new T.MeshStandardMaterial({ color: 0xe1ae5a, metalness: 0.68, roughness: 0.33 });
+    const quicksilver = new T.MeshStandardMaterial({ color: 0x9ee5ff, emissive: 0x19315e, metalness: 0.83, roughness: 0.19 });
+    layer(new T.CylinderGeometry(2.68, 3.06, 0.38, 32), marble, 0.16);
+    layer(new T.CylinderGeometry(2.72, 2.55, 0.54, 32), marble, 0.61);
+    layer(new T.CylinderGeometry(2.69, 2.69, 0.09, 64), quicksilver, LEVEL - 0.045);
+    for (const [r, tube, h] of [[2.73, 0.1, 0.34], [2.7, 0.15, 0.95], [2.48, 0.035, 0.96]]) {
+      layer(new T.TorusGeometry(r, tube, 8, 64), brass, h).rotation.x = Math.PI / 2;
+    }
+    const stone = new T.OctahedronGeometry(0.14);
+    for (let i = 0; i < 16; i++) {
+      const pin = layer(stone, brass, 0.63);
+      pin.position.x = 2.68 * Math.sin(TAU * i / 16);
+      pin.position.z = 2.68 * Math.cos(TAU * i / 16);
+      pin.scale.y = 1.7;
+      pin.rotation.y = TAU * i / 16;
+    }
   }
   const ripples = [0, 1, 2].map(() => {
     const q = layer(new T.RingGeometry(0.967, 1, 56),
@@ -44,12 +50,12 @@ function fountain(g, e) {
   return (time, dt) => {
     ripples.forEach((q, i) => {
       const v = (time * 0.7 + i / ripples.length) % 1;
-      q.scale.setScalar(0.86 + 1.72 * v);
+      q.scale.setScalar(0.86 + (built ? 1.18 : 1.72) * v);
       q.material.opacity = (1 - v) * 0.8;
     });
     if (Math.random() < dt * 22) {
       const at = offset(e.B, Math.random() * TAU, 1.45 + Math.random() * 0.58);
-      g.fx.mote(at.x, LEVEL + 0.15, at.z, { c: WATER, s: 0.12, vy: 1.7, gr: 5, l: 0.48 });
+      g.fx.mote(at.x, LEVEL + 0.15, at.z, { c: WATER, s: 0.12, vy: 1.7, g: 5, l: 0.48 });
     }
   };
 }

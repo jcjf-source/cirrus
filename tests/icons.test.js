@@ -5,11 +5,10 @@ import { ITEM_ART, PORTRAITS, TURNAROUNDS } from '../js/icon_index.js';
 import { bossArt, itemArt } from '../js/icons.js';
 import { SETS } from '../js/items.js';
 
-test('all three Storm paintings override only the corresponding set pieces', () => {
-  const storm = SETS.find((s) => s.id === 'storm');
-  for (const { slot, base } of storm.pieces) {
-    const icon = itemArt(slot, base, null, storm.id);
-    assert.ok(icon.includes('item-storm-' + slot + '.webp'));
+test('each set painting overrides its own slot and leaves the base icon intact', () => {
+  for (const { id, pieces } of SETS) for (const { slot, base } of pieces) {
+    const icon = itemArt(slot, base, null, id);
+    assert.ok(icon.includes('item-' + id + '-' + slot + '.webp'), id + ' ' + slot);
     assert.notEqual(icon, itemArt(slot, base));
   }
 });
@@ -31,7 +30,7 @@ test('equipment turnarounds are discoverable without fetching the image', () => 
     }
   }
   assert.deepEqual(TURNAROUNDS, files, 'Run node tools/preload.mjs');
-  for (const id of ['set_condemned', 'set_storm', 'sword_bellringer', 'sword_headsman', 'sword_moonhook']) assert.ok(TURNAROUNDS[id]);
+  for (const id of [...SETS.map(s => 'set_' + s.id), 'sword_bellringer', 'sword_headsman', 'sword_moonhook']) assert.ok(TURNAROUNDS[id]);
 });
 
 test('individual paintings override fallbacks and unseen opponents stay hidden', () => {

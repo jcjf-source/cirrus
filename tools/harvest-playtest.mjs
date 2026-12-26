@@ -84,6 +84,11 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   ticks(24);
   check(!guest.row && guest.vuln > 0, 'A second-phase wedge cancels the next helping');
   atCue(guest, 'crumbs', 0.65);
+  const teeth = g.scene.getObjectByName('biteTeeth'), jaw = teeth?.parent;
+  check(teeth?.material.map && jaw.getObjectByName('biteFloor') && jaw.getObjectByName('bitePetals'),
+    'The banquet Guest shares the Maw’s painted circular bite');
+  wait(() => teeth.scale.y < 0.5 || !jaw.parent, 'teeth retract');
+  check(jaw.parent && jaw.position.y === 0, 'The banquet teeth fold back before the gold lip sinks');
   wait(() => guest.row, 'last row');
   const row = guest.row;
   g.slay(guest);

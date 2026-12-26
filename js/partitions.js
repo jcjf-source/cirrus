@@ -5,10 +5,12 @@ import { sfx } from './audio.js';
 import { strikeRelics } from './relics.js';
 import { cutHedges } from './harvest.js';
 import { inLane } from './shelf.js';
+import { prop, propHere } from './realmprops.js';
 
 const marble = [0x71657d, 0xffefd1], gold = [0x96622a, 0xffdb8d];
 let panelGeo;
 function panelMesh() {
+  if (propHere('masonPanel')) return prop('masonPanel').children[0];
   if (!panelGeo) {
     const g = new Geo();
     g.add(box(3, 0.24, 0.95), marble, { p: [0, 0.12, 0] })
@@ -32,7 +34,18 @@ export function raisePanels(g, owner, plan) {
     const m = panelMesh();
     m.position.set(panel.x, 0, panel.z);
     m.rotation.y = panel.yaw;
-    panel.fx = g.fx.add(m, 4.6, (t) => { m.scale.y = Math.min(1, 0.1 + t * 18); });
+    // Both sides have a spout above a little cup. Follow the panel's
+    // rotation and let each drop fall under gravity once the wall is up.
+    const dx = Math.sin(panel.yaw), dz = Math.cos(panel.yaw);
+    let drop = -1;
+    panel.fx = g.fx.add(m, 4.6, (t) => {
+      m.scale.y = Math.min(1, 0.1 + t * 18);
+      if (m.name !== 'masonPanel' || m.scale.y < 1 || Math.floor(t * 56) === drop) return;
+      drop = Math.floor(t * 56);
+      const side = drop % 2 ? 1 : -1;
+      g.fx.mote(panel.x + side * dx * 0.48, 0.63, panel.z + side * dz * 0.48,
+        { c: 0x95eaff, s: 0.115, vy: -0.3, g: 8, l: 0.25 });
+    });
     (w.panels ??= []).push(panel);
     for (const stone of panel.stones) w.solids.push({ ...stone, panel });
     g.fx.dust(panel.x, panel.z, 6, 1.1);
@@ -50,7 +63,9 @@ export function removePanel(g, panel, broken = false) {
   g.rocks = null;
   w.rockN = -1;
   if (broken) {
-    g.fx.shards(panel.x, 0.9, panel.z, 14, [0xffecd2, 0xffffff, 0xd7a653], 6);
+    if (!g.fx.breakProp(panel.fx.mesh, 'masonPanel')) {
+      g.fx.shards(panel.x, 0.9, panel.z, 14, [0xffecd2, 0xffffff, 0xd7a653], 6);
+    }
     sfx('shatter', 0.65, g.pan(panel.x));
   }
   if (panel.owner.jet && !w.panels.some((p) => p.owner === panel.owner)) {

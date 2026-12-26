@@ -75,6 +75,12 @@ export function groundBand(r, inner, colour, opacity = 0.86) {
 // A circular mouth and petals sliding inwards. Its outline is the bite radius.
 export function mouth() {
   const group = new T.Group();
+  if (propHere('biteTeeth')) {
+    // The painted and fallback mouths share the same three moving parts.
+    const [floor, teeth, petals] = ['biteFloor', 'biteTeeth', 'bitePetals'].map((k) => prop(k).children[0]);
+    teeth.position.y = 0.09;
+    return group.add(floor, teeth, petals);
+  }
   group.add(groundBand(BITE, 0.02, 0x330d22, 0.88));
   group.add(sculpture('teeth', (g) => {
     for (let i = 0; i < 24; i++) {
@@ -85,13 +91,27 @@ export function mouth() {
   }));
   group.add(sculpture('petals', (g) => {
     for (let i = 0; i < 21; i++) {
-      const a = i * 2.4, d = BITE * (0.7 + (i % 4) * 0.13);
+      const a = i * 2.4, d = BITE * (0.39 + (i % 4) * 0.07);
       g.add(ico(0.16, 0), petal, { p: [sin(a) * d, 0.24, cos(a) * d], s: [1, 0.32, 1.7], r: [0.3, a, 0.1] });
     }
   }));
   return group;
 }
 
+
+// Keep the damage edge still through impact. Fold the teeth and petals
+// back into the floor before letting the gold lip drop beneath the stone.
+export function poseBite(jaw, time, impact, height = 1) {
+  const [, teeth, petals] = jaw.children;
+  const close = Math.min(1, time / impact);
+  const fall = Math.max(0, (time - impact) / (1 - impact));
+  const lift = 1 - Math.min(1, fall / 0.8) ** 2;
+  teeth.visible = petals.visible = lift > 0;
+  teeth.scale.y = (0.14 + (height - 0.14) * close ** 4) * lift;
+  petals.rotation.y = 1.8 * close;
+  petals.scale.set(1.35 - close, lift, 1.35 - close);
+  jaw.position.y = -0.2 * Math.max(0, (fall - 0.8) / 0.2);
+}
 
 // Gold cloche with a porcelain base. The same shape marks each destructible
 // place setting, whether it is in the whole row or standing by itself.

@@ -82,15 +82,21 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
   g.practice.safe = false;
   const before = g.p.hp;
   ready(maw);
+  const bite = maw.crop.fx, teeth = bite.mesh.getObjectByName('biteTeeth'), petals = bite.mesh.getObjectByName('bitePetals');
+  check(teeth?.material.map && petals?.material.map && bite.mesh.getObjectByName('biteFloor'), 'The Maw opens a painted circular bite');
+  const start = petals.scale.x;
   ticks(24);
+  check(petals.scale.x < start && teeth.scale.y > 0.2, 'Petals draw inward as the teeth rise');
   place(food, 1, 0);
   wait(() => maw.st === 'rest', 'bite');
+  check(!bite.dead && bite.mesh.position.y === 0 && teeth.scale.y > 0.7, 'The rim stays on the ground through the bite');
   check(food.dead && maw.chew > 3 && g.p.hp === before, 'A Maw eats the Gardener and spares the player');
   check(g.pw.rush > 0 && !g.st.evade, 'The swallowed Gardener triggers the kill bonus without restoring passive dodge');
   ticks(3);
   check(maw.m.court.move === 'chew' && maw.m.host.chew > 0 && maw.m.root.position.y >= -0.01,
     'A fed Maw chews above the ground');
   ticks(107);
+  check(bite.dead && !bite.mesh.parent, 'The Maw retracts its teeth while chewing');
   check(!g.pw.rush && !g.st.evade, 'The next Maw bite tests contact even after the speed bonus expires');
   place(g.p, 0, 0);
   place(maw, 0, -5);

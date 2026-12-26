@@ -16,7 +16,7 @@ The Gladiator is the only playable class. The first three fragments share one so
 
 **Favour punishing combat.** Expect first attempts to fail when players ignore a tell, stand in a hazard or bring a weak build. Test whether the player can describe the mistake and recover by learning the fight. If both outcomes seem plausible, tune towards the harder fight. Keep warnings legible and the counter reliable at low frame rates and on touch.
 
-The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Five turnarounds, 14 boss medallions and 47 item icons are in use. All six blade bases have distinct models. The Condemned and Regalia of the Storm have their own painted pieces. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
+The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Seven turnarounds, 14 boss medallions and 54 item icons are in use. All six blade bases have distinct models. All four sets have their own painted pieces, which can mix on one Gladiator. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
 
 ## Shelf and Orchards sprint
 
@@ -28,6 +28,8 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 - [x] Give each realm seven [local missions](js/sites.js). Add breakables, hidden packs, hazards, harvests and two separate riddles.
 - [x] Fit the reflection pools, offering dishes, urns, breakable cloche and toothed floor. Check the [two riddles](tools/site-playtest.mjs) and the [safe gap](tools/harvest-playtest.mjs) in desktop and emulated touch play. Animate the orrery and cut breakable pieces from their painted meshes.
 - [x] Connect the Maw, Gleaner and Guest Beneath the Table to their attack cues. Check the chew pose, stolen fruit and jaw timing. Place [painted scenery](js/realmprops.js) in both realms, including the Shelf railings and flowing fountains.
+- [x] Fit the quicksilver basin, the Fountain Mason’s breakable walls and the circular bite shared by the Maw and the Guest Beneath the Table. Keep the lip visible until the teeth retract.
+- [x] Fit Vigil and the Butcher’s Due. Check the [seven inventory icons and two turnarounds](ART_DIRECTION.md#art-agent-checklist-for-vigil-and-the-butcher) in Gear, Try On and Inspect. Mix pieces from all four sets on the hero.
 - [x] Give all ten courts distinct [landmarks and floor markings](js/arena_plans.js) within the existing walkable ring. Keep attachment positions available for future scenery models.
 - [x] Show attack names and timing for the eight new fights. Tie the impact cues, stagger feedback, camera and death effects to combat. Let sword taps target the nearby counter.
 - [x] Exercise [combat and cleanup](tools/shelf-playtest.mjs), [missions](tools/site-playtest.mjs), both reward modes and save restoration. These checks use scripted movement and damage.
@@ -35,7 +37,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Next sprint
 
 1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
-2. Give [Vigil and the Butcher’s Due](ART_DIRECTION.md#remaining-models-for-the-first-two-realms) their own visible pieces as the artwork arrives. Check every slot separately, mixed with another set and on the full outfit in Inspect.
+2. Explore a signature reward for each of the ten bosses and distinct drop pools for the Shelf and Orchards. Reuse the existing equipment models. Keep the current deathless Relight trophies distinct.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
 4. Compare five Gladiator builds against packs and mobile rulers, then test the two Descent routes with ordinary gear. Record damage sources and whether both faces of each fragment earn a place.
 5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.

@@ -14,6 +14,9 @@ export const ITEM_ART = new Set([
   "boots-3",
   "boots-4",
   "boots-wing",
+  "butcher-amulet",
+  "butcher-boots",
+  "butcher-gloves",
   "chest-0",
   "chest-1",
   "chest-2",
@@ -47,11 +50,17 @@ export const ITEM_ART = new Set([
   "storm-ring",
   "sword-0",
   "sword-1",
-  "sword-2"
+  "sword-2",
+  "vigil-amulet",
+  "vigil-chest",
+  "vigil-helm",
+  "vigil-ring"
 ]);
 export const TURNAROUNDS = {
+  "set_butcher": "concept-art/hero/turnaround_set_butcher.jpg",
   "set_condemned": "concept-art/hero/turnaround_set_condemned.jpg",
   "set_storm": "concept-art/hero/turnaround_set_storm.jpg",
+  "set_vigil": "concept-art/hero/turnaround_set_vigil.jpg",
   "sword_bellringer": "concept-art/items/turnaround_sword_bellringer.jpg",
   "sword_headsman": "concept-art/items/turnaround_sword_headsman.jpg",
   "sword_moonhook": "concept-art/items/turnaround_sword_moonhook.jpg"
