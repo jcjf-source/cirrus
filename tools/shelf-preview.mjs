@@ -2,7 +2,7 @@
 // read-only. Keep the gameplay loader and the Guest's added vault pose here.
 // The Shelf bosses are required. The Orchard and local rigs are optional groups.
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, realpathSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, realpathSync } from 'node:fs';
 import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -17,10 +17,19 @@ const orchardArt = [
   'js/trellis.js', 'js/mesh/trellis.js', 'art/boss/trellis.webp', ...models(orchards),
 ];
 const locals = ['keeper', 'mason', 'usher', 'runner', 'gardener'];
-const localArt = [
-  'js/locals.js', 'js/localrig.js',
-  ...locals.flatMap((id) => ['js/mesh/foe_' + id + '.js', 'art/foe/' + id + '.webp']),
-];
+// The artist can add a loader before the creature and its painting are ready.
+// A partial set would pair the new skeleton with an older model. Only read
+// the known module names here, without running code in the other checkout.
+export function localArt(source, available) {
+  const files = ['js/locals.js', 'js/localrig.js'];
+  if (source.includes('./creature.js')) files.push('js/creature.js');
+  for (const id of [...locals, 'cherub', 'maw', 'graft']) {
+    if (!locals.includes(id) && !source.includes('./mesh/foe_' + id + '.js')) continue;
+    files.push('js/mesh/foe_' + id + '.js', 'art/foe/' + id + '.webp');
+    if (source.includes('./local_' + id + '.js')) files.push('js/local_' + id + '.js');
+  }
+  return files.every(available) ? files : [];
+}
 const types = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg',
@@ -33,8 +42,12 @@ export function preview(artDir) {
   if (missing.length) throw Error('Missing Shelf art in ' + art + '\n' + missing.join('\n'));
   // Keep the complete set of rig, attachments, mesh and texture together.
   const useArt = new Set(shelfArt);
-  for (const group of [orchardArt, localArt]) {
-    if (group.every(available)) for (const path of group) useArt.add(path);
+  if (orchardArt.every(available)) for (const path of orchardArt) useArt.add(path);
+  if (art !== game && available('js/locals.js')) {
+    const loader = realpathSync(resolve(art, 'js/locals.js'));
+    if (loader.startsWith(art + sep)) {
+      for (const path of localArt(readFileSync(loader, 'utf8'), available)) useArt.add(path);
+    }
   }
   return createServer((req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end();
