@@ -4,6 +4,7 @@ import { wispModel } from './wisp.js';
 import { BOSSES } from './bosses.js';
 import { hartModel } from './hart.js';
 import { stillModel, KINDS } from './horde.js';
+import { localHere, localLook, localModel } from './locals.js';
 import { HOSTS, hostLook, hostModel } from './host.js';
 import { crazed, filigree, mended } from './filigree.js';
 
@@ -17,8 +18,9 @@ LOOKS.choir = LOOKS.lamp = LOOKS.duel = LOOKS.aurelienne; // Evensong, Ignace an
 export function foeModel(kind) {
   const who = kind.startsWith('boss') ? kind.slice(5) || 'aurelienne' : null;
   const borrowed = who && BOSSES[who].body,
+    own = localHere(kind),
     tall = HOSTS.includes(kind),
-    look = borrowed ? hostLook(borrowed) : tall ? hostLook(kind) : LOOKS[who ?? kind],
+    look = borrowed ? hostLook(borrowed) : own ? localLook(kind) : tall ? hostLook(kind) : LOOKS[who ?? kind],
     mat = look ? charMat(0xffe6c0, 0.22, { cut: look.mended ? mended() : look.crazed ? crazed() : filigree(), ...look }) : charMat(0xffd9a0, 0.3),
     glow = glowMat(),
     root = new T.Group(),
@@ -41,6 +43,7 @@ export function foeModel(kind) {
   };
   const M = { root, body, mat, kind, atk: 0, h: 1.6 };
   if (kind === 'wisp') wispModel(M, mat, glow);
+  else if (own) localModel(M, mat, glow);
   else if (tall) hostModel(M, mat, glow);
   else if (kind === 'hart') hartModel({ M, body, mat, glow });
   else if (KINDS.includes(kind)) stillModel(M, mat, glow);

@@ -1,0 +1,90 @@
+// The bones of the locals: enemies who belong to one realm, standing as they are painted in concept-art/enemies/turnarounds. Joints are written in
+// the painting's own pixels: [out from the middle, down the page, across the picture of the side]. Shared by js/locals.js and the scripts that
+// sculpt them (tools/locals.mjs). They stand and move as everybody with hands does (js/host.js).
+import { BONES as HOST, FRAMES as BASE } from './hostrig.js';
+
+const { hypot, sin, cos } = Math;
+const unit = (v) => { const l = hypot(...v) || 1; return v.map((q) => q / l); },
+  cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  minus = (a, b) => a.map((v, i) => v - b[i]),
+  far = (a, b) => hypot(...minus(a, b)),
+  flat = (o) => ({ o, x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }),
+  // Y along y, Z as near z as it can be
+  frame = (o, y, z) => {
+    const k = y[0] * z[0] + y[1] * z[1] + y[2] * z[2], f = unit(z.map((v, i) => v - y[i] * k));
+    return { o, x: cross(y, f), y, z: f };
+  };
+
+// K: metres to a pixel, before js/locals.js makes them larger. front, side, back: the pixel their middle lies on in each view.
+// more: bones besides a host's, and hang: what they hang from
+export const RIGS = {
+  keeper: {
+    K: 0.002, floor: 1340, front: 476.5, side: 1105, back: 1757.5,
+    hips: 770, waist: 715, neck: 395,
+    arm: [[178, 470, 1090], [278, 652, 1070], [366, 785, 1140]], palm: 66,
+    leg: [[108, 850, 1115], [132, 1085, 1108], [136, 1282, 1072]], toe: 0.15, wide: 0.27,
+    skirt: { front: [800, 1240], back: [790, 985] },
+    gear: [0, 1072, 1455],
+    more: { cape: [100, 450, 955], train: [100, 610, 945], water: [0, 1100, 1455] },
+    hang: { water: 'gear' },
+  },
+  // cape and train: the chain that hangs from the block on his shoulder. gear: where he grips his lance
+  mason: {
+    K: 0.002, floor: 1455, front: 528, side: 1250, back: 2028,
+    hips: 850, waist: 790, neck: 440,
+    arm: [[212, 500, 1218], [312, 688, 1206], [390, 862, 1290]], palm: 68,
+    leg: [[112, 930, 1268], [130, 1148, 1262], [147, 1385, 1228]], toe: 0.18, wide: 0.27,
+    skirt: { front: [850, 1395], back: [845, 1150] },
+    gear: [-560, 1000, 1250],
+    more: { cape: [237, 480, 1415], train: [237, 610, 1415] },
+  },
+  // cape and train: the stoles down his back. slR, slL: his wide sleeves, from the elbow
+  usher: {
+    K: 0.002, floor: 1467, front: 594, side: 1430, back: 2026,
+    hips: 770, waist: 715, neck: 392,
+    arm: [[122, 445, 1392], [236, 618, 1372], [331, 782, 1452]], palm: 56,
+    leg: [[66, 860, 1428], [80, 1140, 1440], [100, 1412, 1472]], toe: 0.08, wide: 0.19,
+    skirt: { front: [752, 1520], back: [750, 1320] },
+    gear: [-470, 760, 1560],
+    more: { cape: [0, 490, 1304], train: [0, 850, 1276], slR: [-236, 618, 1372], slL: [236, 618, 1372] },
+    hang: { slR: 'torso', slL: 'torso' },
+  },
+};
+
+const made = {};
+export function rigOf(name) {
+  if (made[name]) return made[name];
+  const R = RIGS[name], { K } = R, BONES = { ...HOST }, FRAMES = [...BASE],
+    at = ([x, y, z], s = 1) => [x * K * s, (R.floor - y) * K, (z - R.side) * K],
+    put = (n, f) => (n in BONES ? (FRAMES[BONES[n]] = f) : ((BONES[n] = FRAMES.length), FRAMES.push(f))),
+    hip = (R.floor - R.hips) * K, waist = (R.floor - R.waist) * K,
+    [S, E, W] = R.arm.map((p) => at(p)), [L, N, A] = R.leg.map((p) => at(p)),
+    SIZE = {
+      hip, waist: waist - hip, neck: (R.waist - R.neck) * K,
+      shR: [-S[0], S[1] - waist, S[2]], shL: [S[0], S[1] - waist, S[2]],
+      arm: far(S, E), fore: far(E, W), palm: R.palm * K,
+      thigh: far(L, N), shin: far(N, A), hipX: L[0], hipY: L[1] - hip, ankle: A[1], give: 0.24, toe: R.toe, wide: R.wide,
+    };
+  put('hips', flat([0, hip, 0]));
+  put('torso', flat([0, waist, 0]));
+  put('head', flat([0, (R.floor - R.neck) * K, 0]));
+  for (const [n, s] of [['R', -1], ['L', 1]]) {
+    // an arm hangs along its own -Y and folds towards its own +Z. The hand: Y runs up the hilt, Z from the wrist to the knuckles
+    const [a, b, c] = R.arm.map((p) => at(p, s)), want = [-s * 0.5, 0.1, 0.85],
+      up = frame(a, unit(minus(a, b)), want), low = frame(b, unit(minus(b, c)), want), d = low.y.map((v) => -v),
+      [h, k, f] = R.leg.map((p) => at(p, s)), t = R.toe;
+    put('sh' + n, up);
+    put('ua' + n, up);
+    put('la' + n, low);
+    put('ha' + n, { o: c.map((v, i) => v + d[i] * R.palm * K), y: low.z, z: d, x: cross(low.z, d) });
+    put('th' + n, frame(h, unit(minus(h, k)), [0, 0, 1]));
+    put('sn' + n, frame(k, unit(minus(k, f)), [0, 0, 1]));
+    put('ft' + n, { o: f, x: [cos(t), 0, -s * sin(t)], y: [0, 1, 0], z: [s * sin(t), 0, cos(t)] });
+    put('sk' + n, flat(h));
+  }
+  for (const k of ['front', 'back']) put(k, flat(at([0, ...R.skirt[k]])));
+  if (R.gear) put('gear', flat(at(R.gear)));
+  if (R.shield) put('shield', flat(at(R.shield)));
+  for (const n in R.more) put(n, flat(at(R.more[n])));
+  return (made[name] = { ...R, name, BONES, FRAMES, SIZE, at });
+}

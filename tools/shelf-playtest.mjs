@@ -53,13 +53,16 @@ export async function shelfPlaytest() {
   }
   g.testing = true;
   try {
+    const painted = (e) => e.m.kind === e.kind && !!e.m.host && !!e.m.mat.userData.u.uArt?.value?.image;
     const usher = await arena('usher');
+    check(painted(usher), 'Usher wears his own painted rig');
     g.practice.safe = false;
     for (const behind of [true, false]) {
       place(usher, 0, 0);
       place(g.p, 0, 2.5);
       const hp = g.p.hp;
       ready(usher);
+      check(usher.m.move === 'blow', 'Bow starts the Usher’s staff sweep');
       if (behind) place(g.p, 0, -2.5);
       wait(() => usher.st === 'rest', 'sweep');
       check(behind ? g.p.hp === hp : g.p.hp < hp, behind ? 'Safe behind the bow' : 'Staff hits in front');
@@ -76,6 +79,7 @@ export async function shelfPlaytest() {
     check(birds.every((f) => !f.leader) && !runner.crowned, 'Broken crown releases every guard');
 
     const mason = await arena('mason'), w = g.world;
+    check(painted(mason), 'Mason wears his own painted rig');
     const baseline = w.solids.length;
     const build = () => {
       place(mason, 0, -6);
@@ -84,6 +88,7 @@ export async function shelfPlaytest() {
       check(mason.jet && w.panels.length === 2, 'Mason raises both panels');
     };
     build();
+    check(mason.m.move === 'halo', 'Mason calls up his water jet');
     const gap = w.clampPos({ x: B.x, z: B.z - 1.5 });
     const wall = w.clampPos({ x: B.x + 3, z: B.z - 1.4 });
     check(Math.abs(gap.z - B.z + 1.5) < 0.01 && wall.z > B.z - 1, 'Only the panels obstruct movement');
@@ -101,8 +106,13 @@ export async function shelfPlaytest() {
     place(g.p, 3, 0);
     ready(keeper);
     wait(() => keeper.st === 'charge', 'rush');
+    check(painted(keeper) && keeper.m.move === 'charge', 'Keeper lowers the painted basin for his rush');
     wait(() => keeper.stun > 0, 'collision');
     check(keeper.vuln > 0 && w.panels.length === 0 && w.solids.length === baseline, 'Keeper breaks the panel and staggers');
+    check(keeper.m.host.basin.gone, 'The Keeper loses his basin on impact');
+    keeper.cd = mason.cd = 30;
+    ticks(75);
+    check(!keeper.m.host.basin.gone, 'The basin returns after the stagger');
     build();
     g.cancel(mason);
     check(!mason.tele && !mason.jet && w.solids.length === baseline, 'Interrupt clears the jet and collision');
