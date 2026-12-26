@@ -12,7 +12,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
 
 // engraved metal, for those with any on them
 const LOOKS = { wisp: { trim: 0xd09a48, vein: 0, hone: 0.42 }, hart: { trim: 0xc0923e, vein: 0xc87c20, hone: 0.42, mended: 1 }, aurelienne: { trim: 0xc8923a, vein: 0xe08a20, hone: 0.42, mended: 1 } };
-LOOKS.choir = LOOKS.lamp = LOOKS.aurelienne; // Evensong and Ignace. The Choirling is one of those with hands, above
+LOOKS.choir = LOOKS.lamp = LOOKS.duel = LOOKS.aurelienne; // Evensong, Ignace and Sorrel. The Choirling is one of those with hands, above
 // a boss is 'boss:' and its name in bosses.js
 export function foeModel(kind) {
   const who = kind.startsWith('boss') ? kind.slice(5) || 'aurelienne' : null;
