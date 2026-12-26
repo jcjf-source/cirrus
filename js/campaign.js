@@ -6,6 +6,7 @@ import { NODES, record, DESCENT, clockTime, setChance, threatLevel, availableBos
 import { bombard, omenName } from './fragments.js';
 import { practiceKit } from './practice.js';
 import { trophyTarget } from './trophies.js';
+import { winSignature } from './spoils.js';
 import * as D from './data.js';
 
 export const PATRONS = {
@@ -139,7 +140,10 @@ export const Campaign = (Base) =>
         const missing = D.missingSetPieces(s, set);
         this.reward(D.makeItem(this.il(), 2, null, null, pick(missing.length ? missing : set.pieces)));
       }
-      if (trophy) this.reward(trophy);
+      // Either sun choice can reserve one of the boss's existing rares.
+      // Award it before saving so a full bag, reload or fast departure cannot lose it.
+      const reserved = trophy || (winSignature(s, node) ? D.makeSignature(this.il() + 1, node.boss) : null);
+      if (reserved) this.reward(reserved);
       if (node.key === 'hunt') s.shards += 100;
       if (node.key === 'beyond' && first) this.reward(this.make(3));
       if (this.run) {
@@ -156,7 +160,7 @@ export const Campaign = (Base) =>
           : this.ui.banner(this.realm().name, this.realm().end));
       }
       this.save();
-      return trophy;
+      return reserved;
     }
 
     /* ---------- the star chart ---------- */

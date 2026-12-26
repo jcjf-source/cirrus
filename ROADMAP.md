@@ -38,7 +38,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Next sprint
 
 1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
-2. Explore a signature reward for each of the ten bosses and distinct drop pools for the Shelf and Orchards. Reuse the existing equipment models. Keep the current deathless Relight trophies distinct.
+2. Playtest the [Carry rewards and regional pools](LOOT.md#carry-rewards). Check that players can find a target, explain the difference between the two sun choices and identify a useful affix to graft.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
 4. Compare five Gladiator builds against packs and mobile rulers, then test the two Descent routes with ordinary gear. Record damage sources and whether both faces of each fragment earn a place.
 5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.
@@ -113,8 +113,10 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 - [x] Give each of the 66 bosses an identifiable trophy base, bonus and drawback. Let players find it in Gear, preview its court and earn it on a deathless Relight.
 - [x] Add a higher threat baseline to each realm and independently scaling tiers. Link enemy strength, encounter pressure and gear level.
 - [x] Preview gear, weapon silhouettes and complete sets on the Gladiator. Document the [shared assets](LOOT.md).
-- [ ] Compare regional loot and ruler pools while preserving the preference for missing set pieces and undiscovered mythics.
-- [ ] Expand the forge with affix rerolls, extraction, imprinting, tempering, level upgrades, optional corruption and salvage. Review existing operations before adding currencies.
+- [x] Give all ten campaign bosses a signature rare and favoured mythic. Add regional pools, Carry progress, a source guide, equipment locks, bag filters and one affix transfer between rares.
+- [ ] Compare regional loot and ruler pools with playtesters. Check how long it takes to find a missing set piece and an undiscovered mythic.
+- [x] Support affix swaps, extraction through salvage, imprinting, tempering, level upgrades and grafting at the forge.
+- [ ] Evaluate optional corruption after the existing shard costs have been playtested.
 - [ ] Improve comparisons, locks, filters, automatic salvage options, shared stash, saved loadouts and appearance collection.
 
 Keep the four Gladiator sets for the current campaign. Grow variety through bases, affixes, trophies and mythic powers. Add a set only when it supports a distinct playstyle that the existing pieces cannot deliver. Defer Divine rarity.

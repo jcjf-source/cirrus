@@ -1,6 +1,7 @@
 // Track any base from a gear card. The chart still checks progression and
 // requires the player to sail. A locked secret keeps its name and face hidden.
 import { TROPHIES, TROPHY_MODS } from './trophies.js';
+import { huntList } from './hunts.js';
 import { NODES, DESCENT, inCampaign, gate, threatLevel } from './atlas.js';
 import { BASES, SLOTS, STAT, itemLevel, baseStats, itemLines } from './items.js';
 import { realmById, OMENS } from './realms.js';
@@ -40,12 +41,12 @@ export function trophyList(ui) {
         : `<button class="main" data-track="${n.id}">Show on chart</button>`}
     </article>`;
   };
-  document.getElementById('pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>Trophies`;
+  document.getElementById('pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>Find loot`;
   root.className = 'v-trophies scroll';
   // Keep the inspected item selectable even if its trophy is outside this campaign.
   const bases = (slot) => BASES[slot].map((b, i) => [i, b.name])
     .filter(([i]) => (slot === t.slot && i === t.base) || sourcesFor(slot, i, g.conquest).length);
-  const draw = () => {
+  const trophyRows = () => {
     const sources = sourcesFor(t.slot, t.base, g.conquest);
     const slots = Object.entries(SLOTS).filter(([slot]) => bases(slot).length);
     root.innerHTML = `<div class="trophy-picker">${itemArt(t.slot, t.base)}
@@ -54,7 +55,6 @@ export function trophyList(ui) {
     </div>
     <p>Relight a court and finish the voyage without dying. One rare becomes a trophy with three forgeable affixes and a fixed trade-off.</p>
     <div class="trophy-sources">${sources.map(row).join('') || '<p>This base has no trophy in these realms. Choose another slot or base.</p>'}</div>`;
-    for (const b of root.querySelectorAll('[data-track]')) b.onclick = () => ui.voyage(NODES[b.dataset.track]);
     const select = (id, change) => {
       root.querySelector(id).onchange = (e) => {
         change(e.target.value);
@@ -65,10 +65,31 @@ export function trophyList(ui) {
     select('#target-slot', (value) => { t.base = bases(value)[0][0]; t.slot = value; });
     select('#target-base', (value) => { t.base = Number(value); });
   };
+  const draw = () => {
+    if (t.kind === 'trophy') trophyRows();
+    else root.innerHTML = huntList(g, t);
+    const tabs = { signature: 'Boss rares', trophy: 'Trophies', set: 'Sets', power: 'Mythics' };
+    root.insertAdjacentHTML('afterbegin', `<div class="hunt-tabs" role="group" aria-label="Loot source">
+      ${Object.entries(tabs).map(([key, label]) => `<button class="${key === t.kind ? 'main' : ''}" data-hunt="${key}" aria-pressed="${key === t.kind}">${label}</button>`).join('')}</div>`);
+    for (const b of root.querySelectorAll('[data-hunt]')) b.onclick = () => {
+      t.kind = b.dataset.hunt;
+      draw();
+      root.scrollTop = 0;
+      root.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    };
+    for (const b of root.querySelectorAll('[data-hunt-field]')) b.onchange = () => {
+      t[b.dataset.huntField] = b.value;
+      draw();
+      root.querySelector(`[data-hunt-field="${b.dataset.huntField}"]`).focus({ preventScroll: true });
+    };
+    for (const b of root.querySelectorAll('[data-track]')) {
+      b.onclick = () => ui.voyage(NODES[b.dataset.track], b.dataset.relight !== 'false');
+    }
+  };
   document.getElementById('fb').onclick = () => {
     ui.tracking = null;
     ui.render();
-    document.getElementById('find-trophy')?.focus();
+    document.getElementById(t.back || 'find-trophy')?.focus();
   };
   draw();
 }

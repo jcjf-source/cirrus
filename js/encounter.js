@@ -287,7 +287,7 @@ export const Encounters = (Base) =>
       const x = V.x ?? p.x,
         z = V.z ?? p.z;
       this.fx.beam(x, z, 0.8, 0xffd24a, 1);
-      for (let k = 0; k < 2; k++) this.after(0.2 + k * 0.15, () => this.toss(D.makeItem(this.il() + 1, 2 - k), x, z));
+      for (let k = 0; k < 2; k++) this.after(0.2 + k * 0.15, () => this.toss(this.localDrop(this.il() + 1, 2 - k), x, z));
       this.coins(x, z, 8);
     }
     march(e, dt, go) {
@@ -455,7 +455,7 @@ export const Encounters = (Base) =>
       this.shake(0.9);
       sfx('big');
       for (let k = 0; k < 3; k++)
-        this.after(0.35 + k * 0.15, () => this.toss(D.makeItem(this.il() + 1, k ? 1 : Math.random() < 0.1 * this.luck() ? 3 : 2), A.x, A.z + 1.6));
+        this.after(0.35 + k * 0.15, () => this.toss(this.localDrop(this.il() + 1, k ? 1 : Math.random() < 0.1 * this.luck() ? 3 : 2), A.x, A.z + 1.6));
       this.coins(A.x, A.z + 1.2, 10);
     }
     // after a death the altar sleeps again and its besiegers are gone; you may try once more

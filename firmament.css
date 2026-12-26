@@ -205,6 +205,15 @@
 .court-trophy b { display: block; color: #ffdda0; font: 700 16px/1.3 var(--serif); }
 .court-trophy span { display: block; }
 .court-trophy span:last-child { color: var(--bad); }
+.court-trophy.carry-rare {
+  background: linear-gradient(90deg, #ba80451f, transparent);
+  border-color: #cd975143;
+}
+.court-trophy.carry-rare small { color: #efc587; letter-spacing: 0; }
+.court-trophy.carry-rare span:last-child { color: var(--ink); }
+.local-loot { color: var(--soft); font: 13px/1.4 var(--sans); margin-top: 7px; }
+.local-loot summary { cursor: pointer; color: #a2ddd4; padding-block: 3px; }
+.local-loot span { display: block; color: var(--ink); margin-bottom: 4px; }
 .set-progress { display: block; margin-top: 4px; font: 500 13px/1.35 var(--serif); color: #efbfcc; }
 .omen { display: flex; gap: 8px; align-items: center; font-size: 13.5px; line-height: 1.3; margin-bottom: 5px; }
 .omen img { width: 37px; height: 37px; flex: none; }

@@ -3,6 +3,9 @@ import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
+import { SIGNATURES } from './spoils.js';
+import { bagMatches, crafted, manualOnly, protectedItem } from './inventory.js';
+import { filters, gearControls, signatureText, tradeoffs, scrapButton, graftPanel, wireGraft } from './gear_actions.js';
 import { windup } from './telegraph.js';
 import { DESCENT, objectiveText, clockTime, availableBoss } from './atlas.js';
 import { trophyStats, trophyTarget } from './trophies.js';
@@ -458,7 +461,7 @@ export class UI {
         return;
       }
       if (e.code === 'Escape') {
-        if (!$('#panel').hidden && this.forging) $('#fb').click();
+        if (!$('#panel').hidden && (this.forging || this.tracking || this.fitting)) $('#fb').click();
         else if (!$('#panel').hidden) this.close();
         else if (!$('#voyage').hidden) $('#stay').click();
         else if (this.g.mode === 'play') this.open('menu');
@@ -543,8 +546,8 @@ export class UI {
   }
   got(it, worn) {
     const c = D.colorOf(it),
-      myth = it.myth && D.MYTHICS.find((m) => m.id === it.myth),
-      sub = [worn && 'Equipped', it.set ? D.setOf(it).name : it.trophy ? 'Deathless trophy' : it.rarity > 1 && D.RARITY[it.rarity].name].filter(Boolean).join(', '),
+      myth = it.signature ? SIGNATURES[it.signature] : it.myth && D.MYTHICS.find((m) => m.id === it.myth),
+      sub = [worn && 'Equipped', it.set ? D.setOf(it).name : it.trophy ? 'Deathless trophy' : it.signature ? 'Boss rare' : it.rarity > 1 && D.RARITY[it.rarity].name].filter(Boolean).join(', '),
       d = el(
         `r${it.rarity}${it.set ? ' set' : ''}`,
         `<span class="pic">${this.icon(it)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
@@ -820,7 +823,7 @@ export class UI {
       box = $('#buffs'),
       max = (this.buffMax ??= {});
     this.set('_bf', L.map((b) => b.id + b.name).join(), () => {
-      box.innerHTML = L.map((b) => `<div title="${b.name}" aria-label="${b.name}">${buffArt(b.id)}<i></i><b></b></div>`).join('');
+      box.innerHTML = L.map((b) => `<div title="${b.name}" aria-label="${b.name}">${b.boss ? bossArt(b.id) : buffArt(b.id)}<i></i><b></b></div>`).join('');
       for (const k in max) if (!L.some((b) => b.id === k)) Reflect.deleteProperty(max, k);
       document.body.classList.toggle('buffed', L.length > 0);
       this.buffWas = [];
@@ -1066,6 +1069,8 @@ export class UI {
   /* ---------- panels ---------- */
   pickSel() {
     this.fitting = this.tracking = null;
+    this.bagSlot = '';
+    this.bagView = 'all';
     // land on something new if there is any, otherwise leave a phone's small screen clear
     const s = this.g.s;
     if (this.tab === 'gear' && !s.bag.includes(this.sel)) this.sel = WIDE.matches ? s.bag.find((b) => b.fresh) || s.gear.sword : null;
@@ -1149,20 +1154,21 @@ export class UI {
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
     const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
+    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : it.signature ? 'signature' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${it.locked ? ', locked' : ''}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.locked ? '<b class="padlock"></b>' : ''}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh && !it.locked ? '<u></u>' : ''}</button>`;
   }
   kind(it) {
+    if (it.signature) return 'Boss rare';
     if (it.trophy) return it.myth ? 'Imprinted trophy' : 'Trophy';
     return it.set ? 'Set piece' : it.rarity === 2 && it.myth ? 'Imprinted' : D.RARITY[it.rarity].name;
   }
   // wear whatever improves you, one piece at a time, until nothing does
-  best() {
+  best(visible) {
     let n = 0;
     for (; n < 20; n++) {
       let b = null,
         bv = 1.01;
       for (const it of this.g.s.bag) {
-        if (it.trophy || this.g.s.gear[it.slot]?.trophy) continue;
+        if ((visible && !visible.has(it)) || manualOnly(it) || manualOnly(this.g.s.gear[it.slot])) continue;
         const v = this.g.s.gear[it.slot] ? this.g.worth(it) : 9;
         if (v > bv) {
           bv = v;
@@ -1188,19 +1194,24 @@ export class UI {
     }
     if (this.forging) return this.forge(this.sel);
     const val = new Map(s.bag.map((b) => [b, s.gear[b.slot] ? g.worth(b) : 9])),
-      junk = g.weaker(Math.max(2, s.sift)),
-      ups = s.bag.filter((b) => !b.trophy && !s.gear[b.slot]?.trophy && val.get(b) > 1.01).length,
+      visible = s.bag.filter(b => bagMatches(s, b, this.bagSlot, this.bagView, val.get(b) > 1.01)),
+      below = this.bagView === 'scrap' ? 3 : Math.max(2, s.sift),
+      junk = visible.filter(b => b.rarity < below && !protectedItem(s, b) && val.get(b) <= 1.01),
+      ups = visible.some(b => !manualOnly(b) && !manualOnly(s.gear[b.slot]) && val.get(b) > 1.01),
       side = (l) => l.map((k) => (k in D.SLOTS ? this.cell(s.gear[k], k) : '')).join(''),
       known = ['helm', 'amulet', 'gloves', 'ring', 'sword', 'chest', 'boots'],
       stat = (k, v, n) => `<div>${glyph(k)}<b>${brief(v)}</b><span>${n}</span></div>`,
       rank = (b) => b.rarity + (b.set ? 0.5 : 0),
-      bag = [...s.bag].sort((a, b) => (b.fresh || 0) - (a.fresh || 0) || rank(b) - rank(a) || b.il - a.il),
+      bag = visible.sort((a, b) => (b.fresh || 0) - (a.fresh || 0) || rank(b) - rank(a) || b.il - a.il),
       pad = Math.max(12, Math.ceil(bag.length / 6) * 6) - bag.length;
     $('#pbody').innerHTML =
       `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
-      `<div class="scroll hold"><div class="cap"><span>Bag <b>${s.bag.length}</b> / 30</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div><div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${bag.length ? '' : '<p class="note">Nothing in the bag. The islands are full of people with better things than you.</p>'}` +
-      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keep upgrades, sets, mythics and trophies. Equip trophies by hand.</p></div></div>` +
+      `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button></div>${filters(this)}
+      <div class="cap"><span>Bag <b>${s.bag.length}</b> / ${D.BAG_SIZE}</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div>
+      ${visible.length !== s.bag.length ? `<div class="filtered">${visible.length} shown · actions apply to these items <button id="clear-bag">Clear</button></div>` : ''}
+      <div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${s.bag.length ? '' : '<p class="note">Your bag is empty.</p>'}` +
+      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, locked gear, saved builds, sets, mythics and boss rewards. Also keeps tempered items and altered affixes.</p></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
@@ -1221,6 +1232,7 @@ export class UI {
           if (f(e.currentTarget) !== false) this.keep();
         };
     };
+    gearControls(this, on);
     const inspect = (item) => {
       this.fitting = { item, angle: 'front' };
       this.render();
@@ -1230,7 +1242,7 @@ export class UI {
     };
     on('#find-trophy', () => {
       const { slot, base } = this.sel;
-      this.tracking = { slot, base };
+      this.tracking = { slot, base, kind: 'trophy' };
       this.render();
       $('#pbody').scrollTop = 0;
       $('#fb').focus({ preventScroll: true });
@@ -1239,7 +1251,7 @@ export class UI {
     on('#inspect', () => inspect(null));
     on('#try-on', () => inspect(this.sel));
     on('#best', () => {
-      const n = this.best();
+      const n = this.best(new Set(visible));
       this.toast(n === 1 ? 'One piece changed' : `${n} pieces changed`);
       this.sel = null;
     });
@@ -1253,7 +1265,7 @@ export class UI {
     });
     on('#sc', (b) => {
       // the rare things are worth a second tap
-      if ((this.sel.rarity === 3 || this.sel.set || this.sel.trophy) && !b.dataset.sure) {
+      if ((this.sel.rarity >= 2 || crafted(this.sel)) && !b.dataset.sure) {
         b.dataset.sure = 1;
         b.textContent = 'Really?';
         return false;
@@ -1287,7 +1299,7 @@ export class UI {
   head(it) {
     const worn = this.g.s.gear[it.slot] === it, base = D.baseName(it);
     const style = it.name.includes(base) ? '' : base + ' · ';
-    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it)} ${D.SLOTS[it.slot].toLowerCase()} · Lv ${it.il}${worn ? ' · worn' : ''}</div>`;
+    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it)} ${D.SLOTS[it.slot].toLowerCase()} · Lv&nbsp;${it.il}${worn ? ' · worn' : ''}</div>`;
   }
   trophy(it, lines, compare = () => '') {
     if (!it.trophy) return '';
@@ -1347,17 +1359,17 @@ export class UI {
           : [...new Set([...Object.keys(old.imp || {}), ...Object.keys(old.st), ...Object.keys(outgoing)])].filter(
               (k) => !(k in it.st) && !(k in (it.imp || {})) && !(k in incoming) && sum(old, k) !== 0,
             );
-    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''} ${worn ? 'worn' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}<button id="find-trophy">Find trophies</button>${!worn && (it.set || !['amulet', 'ring'].includes(it.slot)) ? '<button id="try-on">Try on</button>' : ''}</div><button id="sx" aria-label="Put away">×</button></div>${
+    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''} ${worn ? 'worn' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}<button id="lock-item" aria-pressed="${!!it.locked}">${it.locked ? 'Unlock' : 'Lock'}</button><button id="find-trophy">Find trophies</button>${!worn && (it.set || !['amulet', 'ring'].includes(it.slot)) ? '<button id="try-on">Try on</button>' : ''}</div><button id="sx" aria-label="Put away">×</button></div>${
       f
         ? `<div class="vs">${old ? delta(f.v - 1, 'overall', 1) : ''}${delta(f.d, 'damage', 1)}${delta(f.l, 'life')}${delta(f.r, 'armour')}</div>`
         : ''
-    }${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st || l.k in incoming ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${this.trophy(it, L,
+    }${signatureText(it)}${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st || l.k in incoming ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${this.trophy(it, L,
       (l) => l.k in it.st ? '' : diff(sum(it, l.k) - sum(old, l.k), isPc(l.k)))}${list(
       'affix',
       (l) => `<li>${l.text} ${diff(sum(it, l.k) - sum(old, l.k), isPc(l.k))}${this.grade(l)}</li>`,
-    )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li class="${sum(old, k) < 0 ? 'good' : ''}">${sum(old, k) < 0 ? 'Restores' : 'Loses'} ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${this.gifts(it)}<div class="acts">${
+    )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li class="${sum(old, k) < 0 ? 'good' : ''}">${sum(old, k) < 0 ? 'Restores' : 'Loses'} ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${tradeoffs(g.s, it, old)}${this.gifts(it)}<div class="acts">${
       worn ? '' : '<button id="eq" class="main">Equip</button>'
-    }${this.canForge(it) ? `<button id="fg">${glyph('forge')}Forge</button>` : ''}${worn ? '' : `<button id="sc" aria-label="Scrap for ${D.scrapValue(it)} shards">Scrap <small>${glyph('shard')}+${D.scrapValue(it)}</small></button>`}</div></div>`;
+    }${this.canForge(it) ? `<button id="fg">${glyph('forge')}Forge</button>` : ''}${scrapButton(g.s, it, D.scrapValue(it))}</div></div>`;
   }
   // how good a roll it is, out of what it could have been
   grade(l) {
@@ -1392,13 +1404,14 @@ export class UI {
       )
         .map((l) => `<li class="${l.kind} ${hit && (hit === 'up' || (hit === 'tm' && l.kind === 'base')) ? 'new' : ''}">${l.text}</li>`)
         .join('')}</ul></div><div class="seat">${seat.map((q) => this.cell(q, q.slot)).join('')}</div></div>` +
-      `<div class="scroll works">${this.trophy(it, L)}` +
+      `<div class="scroll works">${signatureText(it)}${this.trophy(it, L)}` +
       (has
         ? `<section><div><h4>Temper</h4><div class="pips">${Array.from({ length: D.TEMPER_MAX }, (_, i) => `<i class="${i < t ? 'on' : ''} ${hit === 'tm' && i === t - 1 ? 'new' : ''}"></i>`).join('')}</div><p>${t >= D.TEMPER_MAX ? 'As hard as it will ever be' : `${it.dmg ? 'Damage' : 'Armour'} 8% stronger`}</p></div>${D.canTemper(it) ? pay('tm', D.temperCost(it), 'Temper', 1) : ''}</section>`
         : '') +
       (g.canRaise(it)
         ? `<section><div><h4>Raise</h4><p>Raise base stats and affixes from level ${it.il} to <b>${il}</b>.${it.trophy ? ' The trophy roll stays fixed.' : ''}</p></div>${pay('up', D.raiseCost(it, il), 'Raise')}</section>`
         : '') +
+      graftPanel(s, it) +
       (cut.length
         ? `<section class="lines"><h4>Swap a line, by luck</h4>${L.filter((l) => l.kind === 'affix' && cut.includes(l.k))
             .map(
@@ -1416,7 +1429,7 @@ export class UI {
                 )
                 .join('')
             : `<p>Scrap a mythic ${D.SLOTS[it.slot].toLowerCase()} and you remember its power. This one could carry it.</p>`
-          : `<p>${it.myth ? 'It has a power of its own already.' : it.set ? 'Set pieces answer to each other and to nobody else.' : 'Only a rare item can carry one. Scrap a mythic to learn its power.'}</p>`
+          : `<p>${it.myth || it.signature ? 'It has a power of its own already.' : it.set ? 'Set pieces answer to each other and to nobody else.' : 'Only a rare item can carry one. Scrap a mythic to learn its power.'}</p>`
       }</section></div>`;
     $('#pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>The forge`;
     if (hit) this.bump($('#purse'), 1.25, 260);
@@ -1425,6 +1438,7 @@ export class UI {
       this.forging = false;
       this.render();
     };
+    wireGraft(this, it);
     this.pickCells((q) => (this.sel = q));
     for (const b of $$('.pay'))
       b.onclick = () => {
@@ -1800,7 +1814,7 @@ export class UI {
   }
 
   /* ---------- the voyage ---------- */
-  voyage(target) {
+  voyage(target, startRelit) {
     const g = this.g;
     if (g.mode !== 'play' || g.leaving) return;
     if (g.bossDead && !g.s.finished) {
@@ -1814,6 +1828,6 @@ export class UI {
     $('#panel').hidden = true;
     g.paused = true;
     $('#voyage').hidden = false;
-    firmament(this, target);
+    firmament(this, target, startRelit);
   }
 }

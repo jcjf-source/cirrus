@@ -2,6 +2,8 @@
 import { T, Geo, TAU, lerp, rand, pick, ico, pbr } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+import { REGIONAL, mythicFor } from './spoils.js';
+import { protectedItem, manualOnly, graft, scrapBag } from './inventory.js';
 
 export const Loot = (Base) =>
   class extends Base {
@@ -19,6 +21,14 @@ export const Loot = (Base) =>
       const s = this.s;
       return new Set([...Object.values(s.gear), ...s.bag, ...s.parcel].map((i) => i?.myth).concat(Object.keys(s.codex)));
     }
+    // Altars and processions already chose their rarity. Apply the regional
+    // preferences there too, without advancing the ordinary dry counters.
+    localDrop(il, r, slot) {
+      const region = REGIONAL[this.s.realm];
+      const myth = r === 3 ? mythicFor(D.MYTHICS, this.known(), slot, region,
+        this.s.finished ? this.node?.boss : null) : null;
+      return D.makeItem(il, r, slot, myth, null, region);
+    }
     // makes one item. No rarity given: luck decides, and luck remembers how long it has been unkind
     make(r, slot, up = 0) {
       const s = this.s,
@@ -32,17 +42,11 @@ export const Loot = (Base) =>
       if (r < 3 && (dry.m >= 110 || Math.random() < (dry.m - 60) * 0.004)) r = 3;
       dry.r = r >= 2 ? 0 : dry.r + 1;
       dry.m = r === 3 ? 0 : dry.m + 1;
-      if (r === 3) {
-        const own = this.known(),
-          all = D.MYTHICS.filter((m) => !slot || m.slot === slot),
-          fresh = all.filter((m) => !own.has(m.id));
-        return D.makeItem(il, 3, null, pick(fresh.length && Math.random() < 0.85 ? fresh : all));
-      }
       if (r === 2 && Math.random() < 0.18) {
         const piece = this.setPiece(slot);
         if (piece) return D.makeItem(il, 2, null, null, piece);
       }
-      return D.makeItem(il, r, slot);
+      return this.localDrop(il, r, slot);
     }
     // sets you have begun come up more often than sets you have not
     setPiece(slot) {
@@ -144,7 +148,7 @@ export const Loot = (Base) =>
     }
     // s.sift: break down on pick-up everything below this rarity (0 = nothing). Keep upgrades, sets, trophies and mythics
     sifts(it) {
-      return it.rarity < (this.s.sift || 0) && it.rarity < 3 && !it.set && !it.trophy && !this.better(it);
+      return it.rarity < (this.s.sift || 0) && !protectedItem(this.s, it) && !this.better(it);
     }
     setSift(n) {
       this.s.sift = Math.max(0, Math.min(3, n | 0));
@@ -157,7 +161,7 @@ export const Loot = (Base) =>
     }
     // the same rule for what is already in the bag; returns the items, so the interface can show how many
     weaker(below = 3) {
-      return this.s.bag.filter((b) => b.rarity < below && !b.set && !b.trophy && !this.better(b));
+      return this.s.bag.filter((b) => b.rarity < below && !protectedItem(this.s, b) && !this.better(b));
     }
     updateLoot(dt) {
       const p = this.p,
@@ -225,8 +229,8 @@ export const Loot = (Base) =>
       this.s.bag.push(it);
       it.fresh = 1;
       sfx('ui');
-      // A drawback always needs an explicit decision, even for an empty slot.
-      const bare = !it.trophy && !this.s.gear[it.slot];
+      // Special boss rewards and locked items are always equipped by hand.
+      const bare = !manualOnly(it) && !this.s.gear[it.slot];
       this.ui.got(it, bare);
       if (bare) this.equip(it, true);
     }
@@ -247,24 +251,17 @@ export const Loot = (Base) =>
       this.save();
     }
     scrap(list) {
-      let v = 0,
-        learned = null;
-      for (const it of list) {
-        const i = this.s.bag.indexOf(it);
-        if (i >= 0) {
-          this.s.bag.splice(i, 1);
-          v += D.scrapValue(it);
-          if (it.rarity === 3 && it.myth && !this.s.codex[it.myth]) {
-            this.s.codex[it.myth] = 1;
-            learned = D.MYTHICS.find((m) => m.id === it.myth);
-          }
-        }
-      }
-      this.s.shards += v;
+      const { value: v, learned: id } = scrapBag(this.s, list, D.scrapValue);
+      if (!v) return 0;
+      const learned = id && D.MYTHICS.find((m) => m.id === id);
       sfx('shatter');
       if (learned) this.ui.toast(`You remember the power of ${learned.name}`, 3200);
       this.save();
       return v;
+    }
+    graft(it, donor, out, incoming) {
+      if (!graft(this.s, it, donor, out, incoming)) return false;
+      return this.forged();
     }
     temper(it) {
       if (!D.canTemper(it) || !this.spend(D.temperCost(it))) return false;
@@ -277,7 +274,9 @@ export const Loot = (Base) =>
       return true;
     }
     forged() {
+      const fraction = this.p ? this.p.hp / this.st.life : 1;
       this.stats();
+      if (this.p) this.p.hp = Math.min(1, fraction) * this.st.life;
       sfx('forge');
       this.save();
       return true;

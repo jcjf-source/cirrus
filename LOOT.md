@@ -2,6 +2,40 @@
 
 One base can support an ordinary drop, a rare, a mythic, a set piece and several boss trophies. The campaign has **36 bases, four sets and ten trophy sources**. [Practice](README.md#practice-and-artwork) includes all 66 sources. The base supplies its name, silhouette and innate stats. The roll, forge and powers change how the item plays.
 
+## Carry rewards
+
+Choose **Gear → Find loot** to compare boss rares, deathless trophies, featured sets and mythics. **Show on chart** selects the destination and the relevant sun choice. You can still change the tier before departing. A secret court stays hidden until its clue is solved.
+
+On a boss voyage, **Carry sun** keeps the patron miracle and gives a 20% chance of a signature rare. The fifth Carry win against the same boss is guaranteed if the previous four missed. Each hero has independent progress for each boss. Winning the item resets only that counter. Relighting, dying and changing tiers leave progress intact. The opening voyage and ordinary missions have no signature roll.
+
+A signature replaces one of the boss’s random rares and arrives directly in the bag or the hold. It drops one level above the local gear level with three forgeable affixes. Its power cannot be removed or imprinted. **Relight** still trades the rare for the existing trophy on a deathless victory. Both paths keep their featured set roll.
+
+| Boss | Signature rare | Effect | Favoured mythic |
+|---|---|---|---|
+| Pascal | The Last Landing · Boots | Earthsplitter gains 35% damage for three seconds after Eclipse Leap lands. | Daybreaker’s End |
+| The Nine Doves | The Ninth Feather · Helm | Whirlwind gains 30% damage with three enemies within six metres. | The Saint’s Own Hands |
+| Dame Parasol | Lace of Noon · Amulet | Take 25% less damage for 1.5 seconds after dodging. | Wingtaker Greaves |
+| The Other Guest | Borrowed Hands · Gloves | The third sword swing repeats 45% of its damage after 0.6 seconds. | The Late Applause |
+| Aurelienne | The Broken Hour · Greatsword | A perfect finisher takes two seconds off Nightfall and Crowd’s Roar. | Horizon |
+| The Orchard Widow | Silken Vow · Gloves | Catch an enemy with Black Chain to boost Whirlwind damage by 40% for three seconds. | Catcher of Lights |
+| Pippin | Heartseed · Ring | Landing a Leap below half life mends 10% of maximum life once every eight seconds. | The Empty Cuirass |
+| The Gleaner | Last Sheaf · Greatsword | The third swing deals 45% more damage to bleeding enemies. | Kiss of Ash |
+| The Guest Beneath the Table | An Empty Place · Chest | During Crowd’s Roar a kill gives 6 Umbra and 2% life, once per second. | Guest of Honour |
+| Florimond | The Gilded Bough · Helm | Crowd’s Roar causes four seconds of bleeding within eight metres and grants 5 Umbra per enemy, up to 25. | Heart of the Choir |
+
+## Regional pools
+
+The Shelf favours attack speed, dodging and Earthsplitter. The Orchards favour bleeding, sustain and Black Chain. On ordinary gear, the base and the first affix each have a 65% chance to draw from the local list if eligible. Other lines use the full slot pool. Existing level gates, drop counts, rarity chances and dry streak protection still apply.
+
+Once a mythic is rolled on a court victory, it has a 50% chance to target the listed power if the slot allows it. The chance of rolling a mythic stays the same. The other rolls prefer an unseen power 85% of the time when available, then favour the local pool. All 23 powers remain available across both realms.
+
+## Protecting and improving gear
+
+- **Lock** protects an item from scrapping, sacrifice and automatic equipment changes. You can still equip it by hand. Wear best skips boss rewards and leaves equipped boss rewards alone.
+- Bag filters limit Wear best and bulk scrap to visible items. Automatic scrap protects upgrades, sets, mythics, imprints, boss rewards, locked items, tempered gear and gear with altered affixes.
+- **Forge → Graft a line** transfers one affix from a spare rare of the same slot. Pick the spare, the line to replace and the new line. Check the exact result and confirm the sacrifice. A higher-level spare carries its roll quality across to the receiving item’s level.
+- A plain rare, including an imprinted rare, can receive one graft for 75 shards plus 12 per item level. Choose an unlocked plain rare without an imprint or graft as the spare. Equipped gear, saved builds, sets, signatures and trophies are protected from sacrifice. You can still temper, raise and swap individual affixes afterwards.
+
 ## What needs art
 
 All four Gladiator sets and the three blades below have their own models, icons and reference sheets. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only. **Outfit turnaround** and **Blade turnaround** open the corresponding reference sheet when one exists.
