@@ -1442,7 +1442,7 @@ const MOVES = {
         h.rate = 6;
         h.to = { x, z, y: 0.5, pitch: up, roll: 0, curl: 0.42, yaw: two ? h.yaw : a };
         at(0.25, () => {
-          const f = limb(g, e, x, z, 1.7 * s, e.max * (two ? 0.05 : 0.065), (q) => broken(g, e, q));
+          const f = limb(g, e, x, z, 1.7 * s, e.baseLife * (two ? 0.05 : 0.065), (q) => broken(g, e, q));
           g.fx.ring(x, z, 3, 0x9a6bff, 0.5);
           at(lie - 0.3, () => {
             f.dead = true;
@@ -1511,7 +1511,7 @@ const MOVES = {
               foot.position.set(B.x, 0.12, B.z);
               foot.scale.set(r, 1, r);
               const way = min(...G.map((a) => abs(angDiff(a, atan2(dx, dz)))));
-              if (!done && u > 0 && abs(hypot(dx, dz) - r) < 0.5 && way > half + 0.02 && g.hero.lift < 1) done = g.hurt(dm, { x: B.x, z: B.z });
+              if (!done && u > 0 && abs(hypot(dx, dz) - r) < 0.5 && way > half + 0.02 && g.hero.lift < 1) done = g.bossHit(dm, { x: B.x, z: B.z });
             }),
           );
         });
@@ -1646,7 +1646,7 @@ const MOVES = {
               dz = nz - hz,
               l2 = dx * dx + dz * dz || 1,
               s = clamp(((p.x - hx) * dx + (p.z - hz) * dz) / l2, 0, 1);
-            if (done < k && g.hero.lift < 1 && hypot(p.x - hx - dx * s, p.z - hz - dz * s) < W / 2 + 0.15 && g.hurt(dm * 1.1, { x: hx, z: hz }))
+            if (done < k && g.hero.lift < 1 && hypot(p.x - hx - dx * s, p.z - hz - dz * s) < W / 2 + 0.15 && g.bossHit(dm * 1.1, { x: hx, z: hz }))
               done = k;
             hx = e.x = nx;
             hz = e.z = nz;
@@ -1716,7 +1716,7 @@ const MOVES = {
           during(g, c, travel, (t) => {
             const z = B.z - s * Z0 + s * v * t;
             F.z = z;
-            if (!done && abs(p.z - z) < 0.55 && abs(p.x - F.hole) > half + 0.05 && g.hero.lift < 1) done = g.hurt(dm * 1.15, { x: p.x, z: z - s });
+            if (!done && abs(p.z - z) < 0.55 && abs(p.x - F.hole) > half + 0.05 && g.hero.lift < 1) done = g.bossHit(dm * 1.15, { x: p.x, z: z - s });
           });
         });
       });
@@ -1917,7 +1917,7 @@ function notes(g, e, L, v, dmg, q) {
       O.rotation.x = 0;
       O.updateMatrix();
       H.setMatrixAt(c++, O.matrix);
-      if (s > 0 && abs(p.z - z) < 0.85 && abs(p.x - n.x) < 1.42 && g.hero.lift < 1 && !p.dead && g.hurt(dmg, { x: n.x, z: z - n.d })) {
+      if (s > 0 && abs(p.z - z) < 0.85 && abs(p.x - n.x) < 1.42 && g.hero.lift < 1 && !p.dead && g.bossHit(dmg, { x: n.x, z: z - n.d })) {
         n.gone = true;
         g.fx.shards(n.x, 0.6, z, 8, [0xffffff, 0xd8344a, 0xf2b24a], 6);
       }

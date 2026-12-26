@@ -99,7 +99,7 @@ export class Turn {
     this.strike();
     for (let i = 0; i < count; i++) {
       const f = yaw + spread * ((i + 0.5) / count - 0.5);
-      g.shoot(from.x, from.z, f, speed, e.dmg * 0.63, 0.32, { curl });
+      g.shoot(from.x, from.z, f, speed, e.dmg * 0.63, 0.32, { curl, telegraph: 'boss' });
     }
     sfx('choir', 0.5, g.pan(from.x));
   }
@@ -118,7 +118,7 @@ export class Turn {
         e.z = start.z + (stop.z - start.z) * u;
         if (!touched && distance(e, g.p) < width * 0.5) {
           touched = true;
-          hit = g.hurt(e.dmg * 1.2, e) || (g.practice?.safe && !(g.p.inv > 0));
+          hit = g.bossHit(e.dmg * 1.2, e) || (g.practice?.safe && !(g.p.inv > 0));
         }
         if (u === 1) {
           g.fx.dust(e.x, e.z, 16, 2);

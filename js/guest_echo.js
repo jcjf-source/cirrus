@@ -100,7 +100,7 @@ export function echo(m, a, index, result) {
       if (a.id === 'whirl') g.fx.slash(at.x, 1.1, at.z, a.face, size.r, Math.PI * 2, 1, { c: WATER, c2: DANGER });
     }
     sfx(kind === 'circle' ? 'boom' : 'swing', 0.7, g.pan(at.x));
-    const hit = g.blow(at, inside, e.dmg);
+    const hit = g.blow(at, inside, e.dmg, 'boss');
     if (a.id === 'chain') g.fx.chainTo(at, p.x, p.z);
     if (hit && (a.id === 'chain' || a.id === 'roar')) {
       const yaw = direction(at, p), impulse = a.id === 'chain' ? -24 : 24;

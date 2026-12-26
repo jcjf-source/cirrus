@@ -108,7 +108,7 @@ function gardener(g, e, dt, d, ang, go, speed) {
     }
     recover(g, e, 0.65, 2.9);
   } else {
-    for (const dir of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, e.face + dir, 9, e.dmg * 0.75);
+    for (const dir of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, e.face + dir, 9, e.dmg * 0.75, 0.28, { telegraph: 'enemy' });
     sfx('bolt', 0.7, g.pan(e.x));
     recover(g, e, 0.72, 2.15);
   }

@@ -37,8 +37,8 @@ export function startFight(g, e, fight) {
 export function thinkFight(g, e, dt, d, ang, go) {
   const fight = e.fight;
   if (fight.update?.(g, e, dt)) return;
-  // The Guest interrupts even an active reflection at half life. The others
-  // finish the committed attack and its punish window first.
+  // A protected phase transition can interrupt an active attack. The Guest
+  // leaves his pool and the Doves recall their guards at half life.
   const interrupt = e.phaseFloor && e.hp <= e.phaseFloor;
   if (!fight.stationary && !interrupt && !e.fix && d > 3.2 && e.vuln <= 0) {
     if (fight.walk) fight.walk(g, e, go);

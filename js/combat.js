@@ -399,7 +399,11 @@ export const Combat = (Base) =>
         this.ui.level(s.lvl, k);
       }
     }
-    hurt(d, src) {
+    // Moving boss attacks (waves, dives and rays) resolve their own collision.
+    bossHit(dmg, src) {
+      return this.hurt(dmg, src, 'boss');
+    }
+    hurt(d, src, telegraph) {
       const p = this.p;
       if (p.dead || this.mode !== 'play' || this.practice?.safe) return false;
       if (p.inv > 0) {
@@ -408,6 +412,7 @@ export const Combat = (Base) =>
       }
       if (this.slip()) return false;
       const s = this.st;
+      d *= D.telegraphScale(telegraph, this.s.first);
       d *= 1 - s.armour / (s.armour + D.armourAt(this.threat));
       if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
       if (s.eclipse && p.hp < s.life / 2) d *= 0.8;
@@ -442,12 +447,12 @@ export const Combat = (Base) =>
       return true;
     }
     // Resolves a blow: inside(x, z) says whether a spot is under it. Slipping out just in time counts for something.
-    blow(e, inside, dmg) {
+    blow(e, inside, dmg, telegraph = e?.kind === 'boss' ? 'boss' : e?.horde ? 'tide' : 'enemy') {
       const p = this.p,
         a = p.act;
       if (e?.emp > 0) dmg *= 1.2;
       if (e?.prey?.on && Math.hypot(e.prey.x - e.x, e.prey.z - e.z) < 2.9) this.scar(e.prey, dmg);
-      if (inside(p.x, p.z)) return this.hurt(dmg, e);
+      if (inside(p.x, p.z)) return this.hurt(dmg, e, telegraph);
       if (a?.id === 'dodge' && a.t < 0.26 && inside(a.x0, a.z0)) this.perfect();
       return false;
     }

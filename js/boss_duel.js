@@ -1680,7 +1680,7 @@ function bind(g, e) {
     } else {
       p.inv = 0;
       M.strike('rise', 0.14);
-      g.hurt(c.dm * 1.1, e);
+      g.bossHit(c.dm * 1.1, e);
       p.vx += S * 15;
       p.vz += C * 15;
       c.end(0.5, 0.9);

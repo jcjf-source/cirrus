@@ -77,7 +77,7 @@ function spin(m) {
     // Leave one spoke empty. The gap turns with the parasol.
     const yaw = m.yaw + 0.37 * i;
     for (let spoke = 1; spoke < 10; spoke++) {
-      m.g.shoot(m.e.x, m.e.z, yaw + TAU * spoke / 10, 7, m.e.dmg * 0.63, 0.32);
+      m.g.shoot(m.e.x, m.e.z, yaw + TAU * spoke / 10, 7, m.e.dmg * 0.63, 0.32, { telegraph: 'boss' });
     }
     m.g.fx.slash(m.e.x, 1.55, m.e.z, yaw, 2.5, TAU, 1, { c: DANGER, c2: GOLD });
     sfx('swing', 0.6, m.g.pan(m.e.x));

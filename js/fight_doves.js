@@ -54,7 +54,6 @@ function crownTo(e, carrier) {
 
 function flock(m) {
   const { e, g } = m;
-  if (e.called === e.phase) return;
   e.called = e.phase;
   m.guards('wisp', 8, 4.2, e);
   gather(g, e, g.foes.filter((f) => f.pack === 'boss' && f.kind === 'wisp' && !f.dead));
@@ -66,7 +65,12 @@ function flock(m) {
       if (move === 'dive') bird.m.root.position.y += 1.4 * (1 - ease(u));
       if (move === 'scatter') bird.m.root.position.y += 1.4 * ease(u);
     });
-    if (f.enter) cue(f, 'enter', f.enter.dur);
+    if (f.enter) {
+      // They share Wisp movement, but an incidental sweep should not
+      // erase the whole court. Preserve threat and Thick Gilding.
+      f.hp = f.max = f.max * 220 / f.d.hp;
+      cue(f, 'enter', f.enter.dur);
+    }
     f.flight = null;
     f.fix = false;
   }
@@ -105,7 +109,7 @@ function pass(m) {
   m.at(arrival + 0.25, () => {
     if (!target.dead && target === e.carrier) m.volley(target, m.two ? 7 : 5, direction(target, m.p), 1.8, 7);
   });
-  m.end(arrival + 0.8);
+  m.end(arrival + 0.8, 0.38);
 }
 
 function regroup(f, q) {
@@ -143,7 +147,7 @@ function diveBird(m, f) {
     f.z = start.z + (stop.z - start.z) * t;
     if (!touched && between(m.p, prev, f, 0.9)) {
       touched = true;
-      g.hurt(e.dmg * 0.63, f);
+      g.bossHit(e.dmg * 0.63, f);
     }
     if (u === 1) regroup(f, q);
   });
@@ -152,8 +156,11 @@ function diveBird(m, f) {
 function scatter(m) {
   const { e, B, q } = m, birds = living(e);
   if (!birds.length) return talons(m);
-  e.notice = 'Scattering';
-  m.cue('scatter', 1);
+  // Scattering removes the guard. Clear the queen's landing circle
+  // first, then close in between the pairs of diving birds.
+  e.notice = 'Clear the queen';
+  m.wind('scatter', 1.1, 1.8);
+  m.pulse(e, 4.6, 1.1, 1.1);
   sfx('rustle', 1, m.g.pan(m.e.x));
   birds.forEach((f, i) => {
     const aim = offset(B, direction(B, f), B.r * 0.7);
@@ -165,7 +172,7 @@ function scatter(m) {
   const back = 2.65 + ((birds.length - 1) >> 1) * 0.48;
   m.at(1.1, () => { e.notice = 'Diving'; m.cue('dive', back - 1.1); });
   m.at(back, () => { e.notice = 'Regrouping'; m.cue('regroup', 0.72); });
-  m.end(back + 0.72);
+  m.end(back + 0.72, 0.36);
 }
 
 function strand(m, f) {
@@ -213,7 +220,7 @@ function wire(m) {
   m.e.notice = 'Break the wires';
   for (const f of birds) strand(m, f);
   m.at(1.65, () => { m.strike(); sfx('heavy'); });
-  m.end(2.08);
+  m.end(2.08, 0.4);
 }
 
 function gust(m) {
@@ -224,7 +231,7 @@ function gust(m) {
     p.vx += Math.sin(yaw) * 28;
     p.vz += Math.cos(yaw) * 28;
   });
-  m.end(1.65);
+  m.end(1.65, 0.38);
 }
 function talons(m) {
   const { e, target, origin } = m;
@@ -235,14 +242,14 @@ function talons(m) {
     e.z = origin.z + (target.z - origin.z) * u;
   });
   m.pulse(target, 3.3, 1.25, 1.2);
-  m.end(1.75);
+  m.end(1.75, 0.42);
 }
 function scream(m) {
   m.wind('scream', 1.18, m.two ? 2.1 : 1.68);
   m.pulse(m.e, 5, 1.18);
   m.at(1.18, () => m.volley(m.e, 14));
   if (m.two) m.at(1.64, () => m.volley(m.e, 14, m.yaw + Math.PI / 14));
-  m.end(m.two ? 2.1 : 1.68);
+  m.end(m.two ? 2.1 : 1.68, 0.38);
 }
 
 // Crash once per flock. Invalidate the old turn, including any wires or dives
@@ -265,7 +272,23 @@ function crash(g, e) {
 }
 
 export const doves = {
-  start: crown,
+  intro: 1.1,
+  start(g, e) {
+    crown(g, e);
+    e.phaseFloor = e.max / 2;
+    flock(new CourtTurn(g, e));
+  },
+  change(g, e) {
+    // Recall now, before the first attack of phase two. A survivor keeps
+    // its wounds and only vacant places in the formation get new birds.
+    e.vuln = 0;
+    const m = new CourtTurn(g, e);
+    flock(m);
+    e.notice = 'Regrouping';
+    m.cue('regroup', e.next / m.q);
+    e.immune = true;
+    g.after(e.next - 0.06, () => { if (g.boss === e) e.immune = false; });
+  },
   update(g, e, dt) {
     e.diadem.rotation.y += dt * 2;
     if (e.carrier.dead) {
@@ -286,7 +309,6 @@ export const doves = {
     }
   },
   turn(m, n) {
-    flock(m);
     const moves = m.two ? [scatter, pass, wire, scream, talons, gust] : [talons, pass, wire, gust, scatter, scream];
     moves[n % moves.length](m);
   },
