@@ -50,8 +50,8 @@ export function scenery(g, e, group) {
     group.removeFromParent();
     const materials = new Set(), geometry = new Set();
     group.traverse((o) => {
-      if (o.geometry) geometry.add(o.geometry);
-      if (o.material) materials.add(o.material);
+      if (o.geometry && !o.geometry.userData.keep) geometry.add(o.geometry);
+      if (o.material && !o.material.userData.keep) materials.add(o.material);
     });
     for (const m of materials) m.dispose();
     for (const geo of geometry) geo.dispose();

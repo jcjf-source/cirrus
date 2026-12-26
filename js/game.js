@@ -294,7 +294,8 @@ class Core {
       this.loadScenery(v),
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
     ]);
-    // Cut the pottery once, before the first hit, just like enemy bodies.
+    // Cut the painted breakables once, before the first hit.
+    if (kinds.includes('mason') && propHere('masonPanel')) propFragments(propGeo('masonPanel'));
     const breakable = v.boss === 'banquet' ? 'cloche' : !v.first && sceneryRealm(venue(v)) === 'shelf' ? 'blueUrn' : null;
     if (breakable && propHere(breakable)) propFragments(propGeo(breakable));
     // An optional painting can arrive after its combat type. Prime its

@@ -2,29 +2,47 @@
 
 The campaign covers the Halcyon Shelf and the Painted Orchards. [Practice](README.md#practice-and-artwork) opens all 12 routes and [66 prototype encounters](BOSSES.md).
 
+## Art agent checklist for Vigil and the Butcher
+
+All nine exports are in the game. The [source paintings](concept-art/items/icons/) and in-game items use matching names. In [Practice](http://localhost:8000/?dev=pascal), open **Gear → Inspect**, select the outfit and use **Outfit turnaround** to open its sheet.
+
+**Inventory icons** · 160 × 160 transparent WebP
+
+- [x] [Vigil’s Lowered Visor](art/ui/item-vigil-helm.webp)
+- [x] [Vigil’s Dark Weave](art/ui/item-vigil-chest.webp)
+- [x] [Vigil’s Broken Halo](art/ui/item-vigil-amulet.webp)
+- [x] [Vigil’s Onyx](art/ui/item-vigil-ring.webp)
+- [x] [Butcher’s Clean Gloves](art/ui/item-butcher-gloves.webp)
+- [x] [Butcher’s Favourite Tooth](art/ui/item-butcher-amulet.webp)
+- [x] [Butcher’s Wet Boots](art/ui/item-butcher-boots.webp)
+
+**Set turnarounds** · 2720 × 1530 JPEG
+
+- [x] [Vigil of the Long Night, violet and pearl. The helm and chest change.](concept-art/hero/turnaround_set_vigil.jpg)
+- [x] [The Butcher’s Due, oxblood and copper. The gloves and boots change.](concept-art/hero/turnaround_set_butcher.jpg)
+
+The amulets and Vigil ring appear in inventory. The Gladiator wears Vigil’s helm and chest, and the Butcher’s gloves and boots.
+
 ## Remaining models for the first two realms
 
 All ten campaign bosses and all eight regional enemies have individual models. The [scenery](js/realmprops.js) includes the railings, fountains with flowing water, landings, gates, trees, trellises, harvest baskets and banquet tables.
 
 The [mission pieces](js/site_pieces.js) and [banquet props](js/orchard_props.js) are in play. These include the breakable urn and cloche, reflection pools, offering dish and toothed floor. The Doves have perches, Parasol has screens and a turning orrery, and the banquet Guest has a translucent wineglass. The game cuts debris from the painted models.
 
+All four [sets](LOOT.md) have their own wearable pieces. The [Other Guest’s basin](js/fight_guest.js), [Mason’s wall](js/partitions.js) and [circular bite](js/orchard_props.js) shared by the Maw and the banquet Guest have painted models.
+
 **Optional modelling work, in priority order**
 
 | Priority | Models | Where players see them |
 |---|---|---|
-| 1 | Vigil of the Long Night — Lowered Visor (helm) and Dark Weave (chest) | The Other Guest and the Gleaner feature this set. |
-| 2 | The Butcher’s Due — Clean Gloves and Wet Boots | Dame Parasol and the eastern Orchard route feature this set. |
-| 3 | The Other Guest’s open quicksilver basin | [Central pool](js/fight_guest.js) with 2.8 m collision radius, water at 0.93 m and the hand resting on the rim at 1.10 m. Leave the middle open for his entrance and vault. |
-| 4 | Fountain Mason’s breakable panel | [Mason’s wall](js/partitions.js), one reusable section 3 m wide, 0.95 m deep and 1.55 m tall. |
-| 5 | Circular bite with separate teeth and petals | [Ground attack](js/orchard_props.js) shared by the Maw and the banquet Guest. Keep the [2.45 m radius](js/orchard.js) visible. The teeth rise and the petals draw inward. |
-| 6 | A shared banner for Pascal and Aurelienne, plus Aurelienne’s brazier | Shelf court sockets `standard` and `flame` |
-| 7 | Pippin’s decorative seed pods and Florimond’s antler trophy | Orchard court sockets `seed` and `antlers` |
+| 1 | A shared banner for Pascal and Aurelienne, plus Aurelienne’s brazier | Shelf court sockets `standard` and `flame` |
+| 2 | Pippin’s decorative seed pods and Florimond’s antler trophy | Orchard court sockets `seed` and `antlers` |
 
-Both [sets](LOOT.md) currently reuse Eclipse Sovereign pieces on the [Gladiator rig](js/regalia.js). Keep each visible piece wearable independently. The amulets and Vigil ring only need icons. The optional court pieces can reuse the [current placements](js/arena_plans.js) and [procedural shapes](js/court_props.js) for scale. Pippin’s catchable seed is already part of his rig. The Other Guest’s basin needs a raised rim and space for the boss. The three flat reflection pools belong to a separate puzzle.
+The court pieces can reuse the [current placements](js/arena_plans.js) and [procedural shapes](js/court_props.js) for scale. Pippin’s catchable seed is already part of his rig.
 
 ## Boss and equipment icons
 
-All 18 paintings below are in use. They include the eight new portraits for the [Shelf](concept-art/bosses/roster/01_halcyon_shelf/) and [Orchards](concept-art/bosses/roster/02_painted_orchards/), three blades and two sets. The [full-size seals](concept-art/ui/boss-medallions/) and [item paintings](concept-art/items/icons/) live with the concepts. Together with the six original rulers, the game has 14 individual boss portraits.
+The 18 paintings below and [seven new set icons](#art-agent-checklist-for-vigil-and-the-butcher) are in use. They include the eight new portraits for the [Shelf](concept-art/bosses/roster/01_halcyon_shelf/) and [Orchards](concept-art/bosses/roster/02_painted_orchards/), three blades and four sets. The [full-size seals](concept-art/ui/boss-medallions/) and [item paintings](concept-art/items/icons/) live with the concepts. Together with the six original rulers, the game has 14 individual boss portraits.
 
 Export separate transparent WebPs to `art/ui/`. Use [Aurelienne](art/ui/boss-aurelienne.webp) for the portrait framing and the [Arena Slab](art/ui/item-sword-0.webp) for the item framing. Keep larger source images alongside the other concepts.
 

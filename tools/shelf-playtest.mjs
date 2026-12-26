@@ -103,6 +103,9 @@ export async function shelfPlaytest() {
       check(mason.jet && w.panels.length === 2, 'Mason raises both panels');
     };
     build();
+    const marble = w.panels[0].fx.mesh.material.map;
+    check(marble && w.panels.every(p => p.fx.mesh.name === 'masonPanel' && p.fx.mesh.material.map === marble),
+      'Both walls have the Mason’s painted spout');
     check(mason.m.move === 'halo', 'Mason calls up his water jet');
     const gap = w.clampPos({ x: B.x, z: B.z - 1.5 });
     const wall = w.clampPos({ x: B.x + 3, z: B.z - 1.4 });
@@ -117,6 +120,8 @@ export async function shelfPlaytest() {
     const kills = g.s.kills;
     g.fire({ id: 'attack', n: 0 });
     check(w.panels.length === 1 && w.panels[0].x > B.x && kills === g.s.kills, 'Sword opens one panel without kill credit');
+    check(g.fx.items.some(it => it.mesh?.material?.uniforms?.glaze?.value === marble),
+      'The sword breaks a panel into painted stone');
     const keeper = g.spawn('keeper', B.x + 3, B.z - 8, g.bossAt, 'court', false, true);
     place(g.p, 3, 0);
     ready(keeper);
@@ -280,6 +285,8 @@ export async function shelfPlaytest() {
     wait(() => g.s.finished, 'Parasol payout');
 
     const guest = await arena('guest'), terrain = g.world.solids.length;
+    const silver = g.scene.getObjectByName('quicksilver');
+    check(silver?.material.map && silver.parent.name === 'basin' && !silver.castShadow, 'The pool and spills have their own silver surface');
     const water = g.world.g.getObjectByName('water');
     check(water?.isInstancedMesh && water.count === 4 && !water.castShadow && water.material.userData.keep,
       'Four cascades share the animated water material');
@@ -337,6 +344,9 @@ export async function shelfPlaytest() {
 
     const rematch = await arena('guest');
     atCue(rematch, 'idle');
+    const nextPool = g.scene.getObjectByName('quicksilver');
+    check(nextPool && nextPool !== silver && nextPool.material === silver.material && nextPool.geometry === silver.geometry,
+      'The rematch reuses the painting and replaces the old pool');
     place(g.p, 0, 8);
     g.harm(rematch, 1e6);
     check(rematch.hp === rematch.max / 2, 'Indirect damage alone also triggers the vault');

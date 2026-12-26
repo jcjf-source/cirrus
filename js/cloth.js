@@ -356,6 +356,17 @@ export class Waistcloth {
     this.m.frustumCulled = false;
     this.m.renderOrder = 2;
   }
+  fitThighs(padding) {
+    if (padding === this.padding) return;
+    this.padding = padding;
+    for (let i = 0; i < LEG.length; i++) {
+      const [from, , r, q] = LEG[i];
+      if (!from.startsWith('th')) continue;
+      this.legs[i][2] = r + padding;
+      this.legs[i][3] = q + padding;
+    }
+    this.refit = true;
+  }
   // the mantle's own colours, so that the two are always one cloth
   dye({ dark, light }) {
     const a = new T.Color(dark),
@@ -370,6 +381,9 @@ export class Waistcloth {
     C.needsUpdate = true;
   }
   update(dt, root, wind, gale) {
+    // Inspect draws a static pose. Give the cloth one step to clear new plates.
+    if (this.refit && !dt) dt = 0.05;
+    this.refit = false;
     const { p, v, o, A, B, L, held, goal, pins, legs, legAt, out, n } = this,
       s = root.scale.x;
     // where the belt and the plates have gone

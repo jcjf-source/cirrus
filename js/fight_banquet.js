@@ -6,7 +6,7 @@ import { cue, ease, effect, GOLD, WATER } from './court_stage.js';
 import { direction, offset, point } from './court_moves.js';
 import { hitsKnot } from './court_rules.js';
 import { servingRow, swallowed } from './harvest_rules.js';
-import { cloche, placeSetting, groundBand, mouth, BLOOM } from './orchard_props.js';
+import { cloche, placeSetting, groundBand, mouth, poseBite, BLOOM } from './orchard_props.js';
 import { BITE } from './orchard.js';
 
 const { PI, sin, cos } = Math;
@@ -123,18 +123,14 @@ function dine(m) {
 // tracking as soon as its teeth break the floor.
 function crumbs(m) {
   const { e } = m, n = m.two ? 5 : 3;
-  const end = 1.52 + (n - 1) * 0.52;
-  m.wind('crumbs', 1.03, end);
+  const end = 1.52 + (n - 1) * 0.52, impact = 1.03, duration = 1.34;
+  m.wind('crumbs', impact, end);
   for (let i = 0; i < n; i++) m.at(i * 0.52, () => {
     const q = point(m.p), jaw = mouth();
     jaw.position.set(q.x, 0, q.z);
-    effect(m, jaw, 1.34, (u) => {
-      jaw.children[1].scale.y = 0.11 + 1.21 * Math.min(1, u * 1.3) ** 4;
-      jaw.children[2].rotation.y = u * 2.4;
-      jaw.position.y = -Math.max(0, u - 0.77) * 6;
-    });
+    effect(m, jaw, duration, (u) => poseBite(jaw, u, impact / duration, 1.32));
     e.face = direction(e, q);
-    m.pulse(q, BITE, 1.03, 0.83, () => bite(m.g, e));
+    m.pulse(q, BITE, impact, 0.83, () => bite(m.g, e));
   });
   m.end(end, 0.5);
 }

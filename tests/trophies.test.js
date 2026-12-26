@@ -125,6 +125,28 @@ test('a malformed trophy cannot forge another base, bypass its limits or become 
   assert.deepEqual(decode(JSON.stringify(newAccount())).heroes[0].gear.sword.base, 0);
 });
 
+test('every painted set fits independently and all four can be worn at once', async () => {
+  const samples = {};
+  for (const { id } of SETS) {
+    const kit = samples[id] = fittings({}, { set: id });
+    const look = heroLook(kit);
+    const { default: mesh } = await import('../js/mesh/' + id + '.js');
+    assert.ok(existsSync(new URL('../art/gear/' + id + '.webp', import.meta.url)));
+    for (const [slot, index] of Object.entries(REGALIA[id].pieces)) {
+      assert.equal(look[slot], index);
+      assert.equal(heroLook({ [slot]: kit[slot] })[slot], index);
+      assert.equal(heroLook({ [slot]: { ...kit[slot], rarity: 3 } })[slot], 2);
+      const part = mesh[slot + index];
+      assert.ok(part?.main?.t2 && part.low?.t2, id + ' ' + slot);
+    }
+  }
+  const { condemned, storm, vigil, butcher } = samples;
+  assert.deepEqual(heroLook({ helm: condemned.helm, chest: vigil.chest, gloves: storm.gloves, boots: butcher.boots }),
+    { helm: 3, chest: 5, gloves: 4, boots: 6 });
+  assert.deepEqual(heroLook({ helm: vigil.helm, chest: condemned.chest, gloves: butcher.gloves, boots: storm.boots }),
+    { helm: 5, chest: 3, gloves: 6, boots: 4 });
+});
+
 test('fixed silhouettes, icons and full-set colours work without changing the source gear', () => {
   assert.equal(SETS.length, 4);
   assert.deepEqual(Object.keys(REGALIA).sort(), SETS.map((s) => s.id).sort());

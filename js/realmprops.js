@@ -47,7 +47,7 @@ export function propGeo(name, part = 'main') {
 }
 
 // The painting lit like the masonry round it: the same grain, the same gold, the same wind, and the hole where the hero stands behind
-const TARGETS = new Set(['blueUrn', 'cloche', 'stake', 'boughFoot']); // these stay solid in front of the hero
+const TARGETS = new Set(['basin', 'masonPanel', 'blueUrn', 'cloche', 'stake', 'boughFoot', 'biteTeeth']); // these stay solid in front of the hero
 export function propMat(realm, solid = false) {
   const key = realm + (solid ? ' solid' : '');
   if (mats[key]) return mats[key];
@@ -111,10 +111,44 @@ function flowingWater() {
   return water;
 }
 
+// The silver spills share a painting with the pool. Move the glints up
+// the inside, over the rim and down the stone without sliding the UVs.
+let silver;
+function quicksilver() {
+  if (silver) return silver;
+  const map = propMat('shelf').map;
+  silver = new T.MeshStandardMaterial({
+    map, vertexColors: true, alphaTest: 0.5, color: 0xfffaf2, metalness: 0.4, roughness: 0.22,
+    emissive: 0xd6d4d0, emissiveMap: map, emissiveIntensity: 0.5,
+  });
+  silver.userData.keep = true;
+  silver.customProgramCacheKey = () => 'basin-quicksilver';
+  silver.onBeforeCompile = s => {
+    s.uniforms.flowTime = wind;
+    s.vertexShader = 'varying vec4 vSilver;\n' + s.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      float radius = length(position.xz);
+      float path = radius < 2.08 ? position.y - 0.925 : radius - 1.88 + max(0., 1.106 - position.y);
+      vSilver = vec4(position, abs(position.y - 0.93) < 0.001 ? -1.0 : path);
+    `);
+    s.fragmentShader = 'uniform float flowTime; varying vec4 vSilver;\n' +
+      s.fragmentShader.replace('#include <opaque_fragment>', `
+        bool pool = vSilver.w < 0.0;
+        float phase = pool ? 16.0 * length(vSilver.xz) - 4.2 * flowTime : 21.0 * vSilver.w - 8.5 * flowTime;
+        phase += 0.7 * sin(dot(vSilver.xz, vec2(7.0, 11.0)) + 2.0 * flowTime);
+        float gleam = smoothstep(0.72, 1.0, cos(phase));
+        outgoingLight += vec3(0.60, 0.80, 1.0) * gleam * (pool ? 0.20 : 0.53);
+        #include <opaque_fragment>
+      `);
+  };
+  return silver;
+}
+
 const dressed = (m, name, part) => {
   if (part === 'water') m.material = flowingWater();
+  if (part === 'quicksilver') m.material = quicksilver();
   m.name = part === 'main' ? name : part;
-  m.castShadow = part !== 'water';
+  m.castShadow = part !== 'water' && part !== 'quicksilver';
   m.receiveShadow = true;
   return m;
 };

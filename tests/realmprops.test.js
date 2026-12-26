@@ -3,19 +3,34 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import shelf from '../js/mesh/props_shelf.js';
 import orchards from '../js/mesh/props_orchards.js';
+import { BITE } from '../js/orchard.js';
 import { tableWidth } from '../js/arena_plans.js';
 
 // The two packs share a name lookup and are loaded in either order.
 test('the two scenery packs keep distinct names and all moving pieces', () => {
   for (const name of Object.keys(shelf)) assert.ok(!Object.hasOwn(orchards, name), name);
   for (const name of ['gate', 'landing', 'railBay', 'railPier', 'railFinial', 'blueUrn', 'screen',
-    'perch', 'orrery', 'mirrorPool', 'fountain']) assert.ok(shelf[name]?.main, name);
+    'perch', 'orrery', 'mirrorPool', 'fountain', 'basin', 'masonPanel']) assert.ok(shelf[name]?.main, name);
   for (const name of ['tree', 'trellis', 'altar', 'table', 'boughFoot', 'hedge', 'stake',
-    'pearGold', 'pearFrost', 'pearThorn', 'offering', 'cloche', 'biteRow']) assert.ok(orchards[name]?.main, name);
+    'pearGold', 'pearFrost', 'pearThorn', 'offering', 'cloche', 'biteRow', 'biteFloor', 'biteTeeth', 'bitePetals']) assert.ok(orchards[name]?.main, name);
   assert.ok(shelf.perch.pennant.s && shelf.perch.cage);
   for (const part of ['hoop1', 'hoop2', 'hoop3']) assert.deepEqual(shelf.orrery[part].at, shelf.orrery.hoop1.at);
   assert.ok(shelf.orrery.hoop1.at[1] > 0);
   assert.ok(shelf.mirrorPool.water.hi[1] < 0.5 && shelf.fountain.water.lo[1] > 0.5);
+});
+
+test('the wall and circular bite match their warnings and the basin has a separate spill', () => {
+  const wall = shelf.masonPanel.main;
+  assert.equal(wall.hi[0] - wall.lo[0], 3);
+  assert.ok(shelf.basin.quicksilver.lo[1] < 0.93 && shelf.basin.quicksilver.hi[1] > 1.1);
+  for (const axis of [0, 2]) {
+    const floor = orchards.biteFloor.main;
+    assert.equal(floor.hi[axis], BITE);
+    assert.equal(floor.lo[axis], -BITE);
+    for (const [mesh, scale] of [[orchards.biteTeeth.main, 1], [orchards.bitePetals.main, 1.35]]) {
+      assert.ok(Math.max(-mesh.lo[axis], mesh.hi[axis]) * scale <= BITE);
+    }
+  }
 });
 
 test('a banquet tile fits the damage strip and can turn end for end without a gap', () => {
