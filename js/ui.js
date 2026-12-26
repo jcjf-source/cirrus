@@ -3,7 +3,7 @@ import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
-import { DESCENT, OBJECTIVES, clockTime } from './atlas.js';
+import { DESCENT, objectiveText, clockTime } from './atlas.js';
 import { trophyStats, trophyTarget } from './trophies.js';
 import { guardCount, SHELF_FOES } from './shelf.js';
 import { ORCHARD_FOES } from './orchard.js';
@@ -608,11 +608,12 @@ export class UI {
     const trophy = trophyTarget(g.s);
     if (trophy) return g.s.trophyLost ? 'Trophy lost · Set still available' : 'Deathless · ' + D.baseName(trophy);
     if (objective?.drill) return g.practice.safe ? 'Practice · Invulnerable' : 'Practice';
+    if (objective?.caption) return objective.caption;
     if (objective?.signs) return 'Signs · ' + node.signs.split('').join(' → ') + ' · ' + objective.solved + '/3';
     if (objective?.key === 'watch' && shrine?.on)
       return 'Keep it dark · ' + Math.ceil(shrine.left) + 's · ' + Math.ceil(shrine.hp / shrine.max * 100) + '%';
     if (objective?.key === 'west') return node.name + ' · Wave ' + objective.wave + ' of 2';
-    return !g.s.boss && !g.tide ? OBJECTIVES[node.key] : '';
+    return !g.s.boss && !g.tide ? objectiveText(node) : '';
   }
   hud() {
     const g = this.g,

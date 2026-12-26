@@ -1,7 +1,10 @@
 // A mission without a ruler uses the same citadel, ship and reward path. Its final
 // encounter is driven by the existing waves, altar, procession or Tide.
 import { pick } from './random.js';
-import { OBJECTIVES } from './atlas.js';
+import { objectiveText } from './atlas.js';
+import { localWaves, champions } from './sites.js';
+import { startSite, tendSite } from './site_events.js';
+import { solveLocal, closeSite } from './secret_sites.js';
 import { sfx } from './audio.js';
 import { fountainWave } from './shelf.js';
 import { PACKS, packName } from './practice.js';
@@ -28,7 +31,8 @@ export const Missions = (Base) =>
         this.muster({ ...PACKS[drill], how: 'beam' }, this.bossAt, B.x, B.z - 2, { pack: 'court' });
         return;
       }
-      this.ui.banner(this.node.name, OBJECTIVES[key]);
+      this.ui.banner(this.node.name, objectiveText(this.node));
+      startSite(this, this.objective);
       if (key === 'tide') this.startTide(this.bossAt);
       else if (key === 'east') this.parade = { i: this.bossAt, t: 0.8, lost: 0 };
       else if (key === 'watch') this.raiseAltar(this.bossAt, this.world.lay);
@@ -37,13 +41,18 @@ export const Missions = (Base) =>
     courtWave() {
       const { B, key } = this.objective;
       this.objective.wave++;
+      const locals = localWaves[this.node.id]?.[this.objective.wave - 1];
+      if (locals) {
+        this.muster({ ...locals, how: 'beam' }, this.bossAt, B.x, B.z - 3, { pack: 'court' });
+        return;
+      }
       if (this.node.id === 'shelf.west') {
         const pack = fountainWave(this.objective.wave, this.conquest.records[this.node.id]);
         this.muster({ ...pack, how: 'drop' }, this.bossAt, B.x, B.z - 3, { pack: 'court' });
         return;
       }
       if (key === 'gate') {
-        const pair = this.node.realm === 'shelf' ? ['keeper', 'mason'] : ['sentinel', 'votary'];
+        const pair = champions[this.node.realm] ?? ['sentinel', 'votary'];
         for (const dir of [-1, 1]) {
           const e = this.spawn(pair[dir < 0 ? 0 : 1], B.x + dir * 4, B.z, this.bossAt, 'court', true, true);
           this.fx.beam(e.x, e.z, 1, 0xffd070, 0.9);
@@ -57,6 +66,7 @@ export const Missions = (Base) =>
     }
     objectiveTarget() {
       const o = this.objective;
+      if (o?.goal) return o.goal;
       if (o?.key === 'watch') return this.shrine;
       if (o?.signs) return o.signs[+this.node.signs[o.solved] - 1];
       return this.foes.find((e) => !e.dead && (e.pack === 'court' || e.pack === 'parade')) || o?.B;
@@ -90,6 +100,7 @@ export const Missions = (Base) =>
     }
     updateEncounter(dt) {
       super.updateEncounter(dt);
+      if (this.objective) tendSite(this, this.objective, dt);
       if (this.p.dead || this.bossDead) return;
       if (this.run) this.updateDescent();
       const o = this.objective;
@@ -122,8 +133,10 @@ export const Missions = (Base) =>
           this.courtWave();
           return;
         }
-        if (o.key === 'clue' && !this.readSigns(o, dt)) return;
+        if (o.locked) return;
+        if (o.key === 'clue' && !solveLocal(this, o, dt)) return;
       }
+      closeSite(this, o);
       this.objective = null;
       this.bossDead = true;
       this.s.clears++;

@@ -3,9 +3,10 @@
 // Teleporting and scripted damage intentionally remove aim and gear from the test.
 import { NODES, DESCENT, voyage } from '../js/atlas.js';
 import { decode } from '../js/saves.js';
+import { earlyMissions, checkRelics, checkSite } from './site-playtest.mjs';
 import { BOSSES } from '../js/bosses.js';
 
-export async function playtest({ relight = false } = {}) {
+export async function playtest({ relight = false, sitesOnly = false } = {}) {
   const { game: g, ui } = window.cirrus || {};
   if (!g?.dev || g.mode !== 'play' || g.leaving || g.testing) throw Error('Open /?dev and select Practice first.');
   g.testing = true;
@@ -60,10 +61,10 @@ export async function playtest({ relight = false } = {}) {
     g.paused = true;
   }
   const fights = Object.values(NODES).filter((node) => node.boss && node !== DESCENT);
-  const missions = ['sea.arrival', 'shelf.west', 'orchards.watch', 'shelf.east', 'shelf.tide', 'lamps.gate', 'unsetting.clue'];
+  const missions = [...earlyMissions, 'sea.arrival', 'lamps.gate', 'unsetting.clue'];
   try {
     check(fights.length === Object.keys(BOSSES).length, 'incomplete boss roster');
-    for (const [i, node] of fights.entries()) {
+    if (!sitesOnly) for (const [i, node] of fights.entries()) {
       const court = await start(node, i);
       walk(court, 5);
       step();
@@ -92,14 +93,11 @@ export async function playtest({ relight = false } = {}) {
     }
     for (const [i, id] of missions.entries()) {
       const node = NODES[id], court = await start(node, i);
+      if (earlyMissions.includes(id) && node.key === 'arrival') checkRelics(g, check);
       walk(court);
       step();
-      if (node.key === 'watch') {
-        walk(g.shrine);
-        until(() => g.shrine.on, 'altar wake');
-        g.scar(g.shrine, 1e8); // lose the first defence and retry
-      }
-      if (node.key === 'clue') {
+      if (earlyMissions.includes(id)) checkSite({ g, node, walk, until, step, check });
+      else if (node.key === 'clue') {
         until(() => g.objective.signs, 'signs');
         for (const digit of node.signs) {
           walk(g.objective.signs[+digit - 1]);
@@ -108,6 +106,7 @@ export async function playtest({ relight = false } = {}) {
       }
       win();
     }
+    if (sitesOnly) return { missions: missions.length };
     for (const bind of [true, false]) {
       const court = await start(DESCENT, bind ? 1 : 2), depth = g.s.depth;
       walk(g.world.lay.P[g.parade.i]);

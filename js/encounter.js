@@ -6,6 +6,7 @@ import * as D from './data.js';
 import { SHELF_FOES, shelfApproach } from './shelf.js';
 import { ORCHARD_FOES, orchardApproach } from './orchard.js';
 import { tendOrchard } from './harvest.js';
+import { procession, sentries } from './sites.js';
 import { clearPanels } from './partitions.js';
 
 // "swarm" is a few half-grown wisps at the head of two or three dozen of the horde (tide.js), "crowd" that many asleep on their feet,
@@ -251,12 +252,12 @@ export const Encounters = (Base) =>
           fz = -Math.cos(a),
           x0 = P.x - fx * R,
           z0 = P.z - fz * R,
-          front = this.node.id === 'shelf.east' ? ['runner', 'wisp', 'wisp', 'wisp', 'wisp'] : ['candle', 'votary', 'votary', 'choir', 'choir'],
-          line = [...(this.threat > 1 ? ['bellbearer'] : []), ...front, 'hart', 'votary', 'votary', 'sentinel', ...(this.threat > 1 ? ['choir', 'choir'] : [])];
+          front = ['candle', 'votary', 'votary', 'choir', 'choir'],
+          line = procession(this.node.id) || [...(this.threat > 1 ? ['bellbearer'] : []), ...front, 'hart', 'votary', 'votary', 'sentinel', ...(this.threat > 1 ? ['choir', 'choir'] : [])];
         let row = 0,
           col = 0;
         for (const k of line) {
-          const one = k === 'runner' || k === 'candle' || k === 'hart' || k === 'sentinel' || k === 'bellbearer';
+          const one = k === 'graft' || k === 'keeper' || k === 'runner' || k === 'candle' || k === 'hart' || k === 'sentinel' || k === 'bellbearer';
           if (one && col) {
             row++;
             col = 0;
@@ -411,13 +412,14 @@ export const Encounters = (Base) =>
       const mine = this.foes.reduce((n, e) => n + (e.plat === -6 && !e.dead ? (e.horde ? 0.15 : e.weak ? 0.3 : 1) : 0), 0);
       if ((A.next <= 0 && mine < 9) || (A.next < 3 && mine < 1 && A.n)) {
         A.next = 6.2;
-        const w = [
+        const wave = A.n++;
+        const w = sentries(this.node.id, wave) || [
           { how: 'rise', swarm: 9 },
           { how: 'drop', votary: 2, wisp: 2 },
           { how: 'rise', swarm: 7, choir: 2 },
           { how: 'drop', votary: 3, swarm: 5 },
           { how: 'vault', hart: 1, swarm: 8 },
-        ][A.n++ % 5];
+        ][wave % 5];
         const a = rand(TAU);
         if (A.left > 4) this.muster(w, A.i, A.x + Math.sin(a) * 8, A.z + Math.cos(a) * 8, { pack: 'altar' + A.n, plat: -6, prey: A });
       }

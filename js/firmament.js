@@ -1,5 +1,6 @@
 import { REALMS, SETS, SLOTS, STAT, baseName, missingSetPieces, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
-import { REGIONS, TRIALS, DESCENT, NODES, OBJECTIVES, nextNode, gate, voyage, openRealm, clockTime, setChance, threatLevel } from './atlas.js';
+import { REGIONS, TRIALS, DESCENT, NODES, objectiveText, nextNode, gate, voyage, openRealm, clockTime, setChance, threatLevel } from './atlas.js';
+import { secretHint } from './sites.js';
 import { BOSSES } from './bosses.js';
 import { COURTS } from './roster.js';
 import { PATRONS } from './campaign.js';
@@ -85,7 +86,7 @@ function detail(g, node, tier, relight) {
   const best = descent ? g.s.times[tier + 1] : c.records[node.id];
   const boss = BOSSES[node.boss], hidden = locked && node.key === 'secret';
   const desc = descent ? 'Take the procession’s flame. Break the Tide, then bind it at the altar or race Ignace.' :
-    hidden ? 'Seek the three signs.' : boss ? boss.lines?.[1] || 'Face the Kindly Light beneath the broken halo.' : OBJECTIVES[node.key];
+    hidden ? secretHint(node.realm) : boss ? boss.lines?.[1] || 'Face the Kindly Light beneath the broken halo.' : objectiveText(node);
   const image = node.boss ? bossArt(node.boss, !hidden) : isleArt(PALETTES[node.pal], 20);
   const heading = `<div class="course-title">${image}<div><small>${node.type}${best ? ' · Best ' + (descent ? clockTime(best) : best) : ''}</small>
     <h3>${hidden ? 'Hidden court' : boss?.name || node.name}</h3></div></div><p class="course-desc">${desc}</p>`;

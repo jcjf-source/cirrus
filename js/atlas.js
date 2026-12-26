@@ -1,6 +1,7 @@
 // The chart is shared. The tier a hero can attempt and the island underfoot are personal.
 // Record the best *displayed* tier so a tier-one clear is truthy.
 import { REALMS, OMENS, realmById } from './realms.js';
+import { siteName, siteObjective } from './sites.js';
 import { COURTS, BEYOND } from './roster.js';
 import { TROPHIES } from './trophies.js';
 
@@ -28,6 +29,8 @@ export const OBJECTIVES = {
   gate: 'Defeat the two champions guarding the way.',
   clue: 'Clear the wardens and follow the three signs in order.',
 };
+
+export const objectiveText = (node) => siteObjective(node) ?? OBJECTIVES[node.key];
 
 // The three gold signs on a clue site are numbered clockwise from the far side.
 const sites = {
@@ -60,7 +63,7 @@ const build = (realm, i) => {
       omens = [fragment || realm.omens[j % realm.omens.length]];
     if (key === 'hunt' || key === 'secret') omens.push(realm.omens[(j + 1) % realm.omens.length]);
     return {
-      id: id + '.' + key, realm: id, key, name: names[j], type, boss, set, fragment, omens,
+      id: id + '.' + key, realm: id, key, name: siteName(id + '.' + key, names[j]), type, boss, set, fragment, omens,
       baseThreat: i + (['gate', 'ruler', 'hunt', 'secret'].includes(key) ? 1 : 0),
       eclipse: key === 'secret' ? fragments[i % 3] : undefined,
       prev: prev.map((p) => id + '.' + p), signs: key === 'clue' ? signs : undefined,
