@@ -4,7 +4,7 @@ One base can support an ordinary drop, a rare, a mythic, a set piece and several
 
 ## What needs art
 
-The current roster is playable with the existing art. If commissioning more, start with the three blades that still share a silhouette. Each new shape needs a front, side and back reference, one icon and one in-game model. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only.
+The three blades below have painted icons and reference sheets. The next step is a distinct model for each, starting with **Bellringer**. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only. **Outfit turnaround** and **Blade turnaround** open the corresponding reference sheet when one exists.
 
 | Priority | Sword base | Current shape | Production status |
 |---|---|---|---|
@@ -29,7 +29,7 @@ If only one set can get a bespoke pass, start with **The Condemned**. It has the
 
 | Asset | Current coverage | Where to hook it up |
 |---|---|---|
-| Weapon silhouettes | Three profiles for six greatswords | [Blade geometry](js/sword.js) and [guards and grips](tools/swords.mjs). The blade runs up +Y with the cutting edge across X. `swordLook` in [items.js](js/items.js) selects the profile for rendering and icons. |
+| Weapon silhouettes | Three profiles for six greatswords | [Blade geometry](js/sword.js) and [guards and grips](tools/swords.mjs). The blade runs up +Y with the cutting edge across X. `swordLook` in [items.js](js/items.js) selects the 3D profile and fallback icon. |
 | Wearable armour | Three looks for each of helm, chest, gloves and boots | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
 | Jewellery | Five ring and five amulet icons | [Icons](js/icons.js) only. No turnarounds or worn meshes. |
 | Painted icons | 36 base images, four Condemned pieces and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Named blades use the `icon` in [items.js](js/items.js). Other items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |

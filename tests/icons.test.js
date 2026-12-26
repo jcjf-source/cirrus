@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { ITEM_ART, PORTRAITS } from '../js/icon_index.js';
+import { ITEM_ART, PORTRAITS, TURNAROUNDS } from '../js/icon_index.js';
 import { bossArt, itemArt } from '../js/icons.js';
 
 test('the generated index includes the paintings on disk and no missing references', () => {
@@ -10,6 +10,18 @@ test('the generated index includes the paintings on disk and no missing referenc
     const found = files.filter((f) => f.startsWith(prefix) && f.endsWith('.webp') && f !== 'boss-other.webp');
     assert.deepEqual([...keys].map((id) => prefix + id + '.webp').sort(), found.sort(), 'Run node tools/preload.mjs');
   }
+});
+
+test('equipment turnarounds are discoverable without fetching the image', () => {
+  const files = {};
+  for (const dir of ['hero', 'items']) {
+    for (const name of readdirSync(new URL('../concept-art/' + dir + '/', import.meta.url))) {
+      const match = /^turnaround_((set|sword)_[a-z0-9_-]+)\.jpg$/.exec(name);
+      if (match && dir === (match[2] === 'set' ? 'hero' : 'items')) files[match[1]] = 'concept-art/' + dir + '/' + name;
+    }
+  }
+  assert.deepEqual(TURNAROUNDS, files, 'Run node tools/preload.mjs');
+  for (const id of ['set_condemned', 'sword_bellringer', 'sword_headsman', 'sword_moonhook']) assert.ok(TURNAROUNDS[id]);
 });
 
 test('individual paintings override fallbacks and unseen opponents stay hidden', () => {

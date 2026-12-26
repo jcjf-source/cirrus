@@ -3,6 +3,7 @@
 import { SETS, SLOTS, BASES, heroLook, swordLook } from './items.js';
 import { ARMOUR } from './regalia.js';
 import { glyph, itemArt } from './icons.js';
+import { TURNAROUNDS } from './icon_index.js';
 
 export function fittings(gear, { item, set, sword, compare }) {
   if (compare) return gear;
@@ -41,6 +42,8 @@ export function wardrobe(ui) {
       ${g.dev ? `<div class="sample-kit">
         <label>Practice outfit<select id="sample-set">${option('', 'Current outfit')}${SETS.map((s) => option(s.id, s.name)).join('')}</select></label>
         <label>Practice blade<select id="sample-sword">${option('', 'Outfit blade')}${BASES.sword.map((b, i) => option(i, b.name)).join('')}</select></label>
+        <a id="set-sheet" target="_blank" rel="noopener" hidden>Outfit turnaround ↗</a>
+        <a id="sword-sheet" target="_blank" rel="noopener" hidden>Blade turnaround ↗</a>
       </div>` : ''}
       <div class="fitting-parts"></div>
     </div>
@@ -65,6 +68,14 @@ export function wardrobe(ui) {
       const lock = !!f.set && !!kit.sword.set;
       $('#sample-sword').value = lock ? '' : (f.sword ?? '');
       $('#sample-sword').disabled = lock;
+      const outfit = set?.id || kit.sword.set || (!sample && !f.compare && f.item?.set);
+      const bladeId = !kit.sword.set && BASES.sword[kit.sword.base].icon;
+      for (const [type, id] of [['set', outfit], ['sword', bladeId]]) {
+        const link = $('#' + type + '-sheet'), path = id && TURNAROUNDS[type + '_' + id];
+        link.hidden = !path;
+        if (path) link.href = path;
+        else link.removeAttribute('href');
+      }
     }
     for (const b of root.querySelectorAll('[data-angle]')) b.setAttribute('aria-pressed', b.dataset.angle === f.angle);
     const parts = ['sword', 'helm', 'chest', 'gloves', 'boots'];

@@ -20,12 +20,24 @@ const art = fs.readdirSync(path.join(root, 'art/ui')).sort();
 const keys = (prefix) => art.filter((f) => f.startsWith(prefix) && /^[a-z0-9-]+\.webp$/.test(f) && f !== 'boss-other.webp')
   .map((f) => f.slice(prefix.length, -5));
 const portraits = keys('boss-'), items = keys('item-');
-const index = `// Generated from art/ui/ by node tools/preload.mjs.
+// Reference sheets open on demand from Practice. No full-sized JPEG is
+// fetched during normal play or when just selecting a sample outfit.
+const sheets = {};
+for (const [dir, type] of [['hero', 'set'], ['items', 'sword']]) {
+  const folder = 'concept-art/' + dir;
+  if (!fs.existsSync(path.join(root, folder))) continue;
+  for (const file of fs.readdirSync(path.join(root, folder)).sort()) {
+    const match = /^turnaround_((set|sword)_[a-z0-9_-]+)\.jpg$/.exec(file);
+    if (match && match[2] === type) sheets[match[1]] = folder + '/' + file;
+  }
+}
+const index = `// Generated from art/ui/ and concept-art/ by node tools/preload.mjs.
 export const PORTRAITS = new Set(${JSON.stringify(portraits)});
 export const ITEM_ART = new Set(${JSON.stringify(items, null, 2)});
+export const TURNAROUNDS = ${JSON.stringify(sheets, null, 2)};
 `;
 fs.writeFileSync(path.join(root, 'js/icon_index.js'), index);
-console.log(portraits.length, 'portraits and', items.length, 'equipment icons');
+console.log(portraits.length, 'portraits,', items.length, 'equipment icons and', Object.keys(sheets).length, 'turnarounds');
 walk('js/main.js');
 seen.delete('js/main.js');
 const list = [...seen].sort((a, b) => b.startsWith('http') - a.startsWith('http')),

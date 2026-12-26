@@ -1,4 +1,4 @@
-// Generated from art/ui/ by node tools/preload.mjs.
+// Generated from art/ui/ and concept-art/ by node tools/preload.mjs.
 export const PORTRAITS = new Set(["aurelienne","choir","doves","dragon","duel","guest","lamp","parasol","pascal","pippin","stag","widow"]);
 export const ITEM_ART = new Set([
   "amulet-0",
@@ -46,3 +46,9 @@ export const ITEM_ART = new Set([
   "sword-1",
   "sword-2"
 ]);
+export const TURNAROUNDS = {
+  "set_condemned": "concept-art/hero/turnaround_set_condemned.jpg",
+  "sword_bellringer": "concept-art/items/turnaround_sword_bellringer.jpg",
+  "sword_headsman": "concept-art/items/turnaround_sword_headsman.jpg",
+  "sword_moonhook": "concept-art/items/turnaround_sword_moonhook.jpg"
+};

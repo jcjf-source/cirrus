@@ -1,16 +1,20 @@
 // Local preview for the artist and gameplay worktrees. Both folders stay
-// read-only. Serve the gameplay checkout except for the four models and the
-// code that loads/animates them. No bundler or package install required.
+// read-only. Keep the gameplay loader and the Guest's added vault pose here.
+// Art can supply all six models, or just the Shelf group.
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, realpathSync } from 'node:fs';
 import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const ids = ['pascal', 'doves', 'parasol', 'guest'];
-const models = [
-  'js/bosses.js', 'js/boss_shelf.js', 'js/shelfcues.js', 'js/shelfrig.js', 'js/shelfmaps.js',
-  'js/host.js', 'js/limbs.js', ...ids.flatMap((id) => ['js/mesh/boss_' + id + '.js', 'art/boss/' + id + '.webp']),
+const shelf = ['pascal', 'doves', 'parasol', 'guest'], orchards = ['widow', 'pippin'];
+const models = (ids) => ids.flatMap((id) => ['js/mesh/boss_' + id + '.js', 'art/boss/' + id + '.webp']);
+const shelfArt = [
+  'js/shelfcues.js', 'js/shelfrig.js', 'js/shelfmaps.js', 'js/host.js', 'js/limbs.js', ...models(shelf),
+];
+const orchardArt = [
+  'js/orchardbody.js', 'js/orchardmaps.js', 'js/orchardrig.js', 'js/boss_widow.js', 'js/boss_pippin.js',
+  'js/trellis.js', 'js/mesh/trellis.js', 'art/boss/trellis.webp', ...models(orchards),
 ];
 const types = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
@@ -19,14 +23,16 @@ const types = {
 
 export function preview(artDir) {
   const game = realpathSync(root), art = realpathSync(artDir || root);
-  const missing = models.filter((name) => !existsSync(resolve(art, name)));
+  const available = (name) => existsSync(resolve(art, name));
+  const missing = shelfArt.filter((name) => !available(name));
   if (missing.length) throw Error('Missing Shelf art in ' + art + '\n' + missing.join('\n'));
-  const useArt = new Set(models);
+  // Keep the complete set of rig, attachments, mesh and texture together.
+  const useArt = new Set(orchardArt.every(available) ? [...shelfArt, ...orchardArt] : shelfArt);
   return createServer((req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end();
     const url = req.url.split('?')[0], name = url === '/' ? 'index.html' : url.slice(1);
     const type = types[extname(name)];
-    if (!type || !/^(index\.html|style\.css|firmament\.css|(?:art|music|js|tools)\/[a-z0-9_./-]+)$/i.test(name)
+    if (!type || !/^(index\.html|style\.css|firmament\.css|concept-art\/(?:items\/turnaround_sword|hero\/turnaround_set)_[a-z0-9_-]+\.jpg|(?:art|music|js|tools)\/[a-z0-9_./-]+)$/i.test(name)
         || name.split('/').some((p) => p.startsWith('.'))) return res.writeHead(404).end();
     const dir = useArt.has(name) ? art : game;
     let file;
@@ -47,6 +53,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.argv[3] || 8011);
   const server = preview(process.argv[2]);
   server.listen(port, '127.0.0.1', () => {
-    for (const id of ids) console.log('http://127.0.0.1:' + server.address().port + '/?dev=' + id);
+    for (const id of [...shelf, ...orchards]) console.log('http://127.0.0.1:' + server.address().port + '/?dev=' + id);
   });
 }
