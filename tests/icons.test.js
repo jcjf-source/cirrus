@@ -13,25 +13,25 @@ test('the generated index includes the paintings on disk and no missing referenc
 });
 
 test('individual paintings override fallbacks and unseen opponents stay hidden', () => {
-  const guest = PORTRAITS.has('guest'), blade = ITEM_ART.has('sword-3'), helm = ITEM_ART.has('helm-condemned');
+  const guest = PORTRAITS.has('guest'), blade = ITEM_ART.has('bellringer'), helm = ITEM_ART.has('condemned-helm');
   try {
     PORTRAITS.delete('guest');
-    ITEM_ART.delete('sword-3');
-    ITEM_ART.delete('helm-condemned');
+    ITEM_ART.delete('bellringer');
+    ITEM_ART.delete('condemned-helm');
     assert.match(bossArt('guest'), /boss-other\.webp/);
     assert.match(itemArt('sword', 3), /item-sword-0\.webp/);
     assert.match(itemArt('helm', 0, null, 'condemned'), /item-helm-0\.webp/);
     PORTRAITS.add('guest');
-    ITEM_ART.add('sword-3');
-    ITEM_ART.add('helm-condemned');
+    ITEM_ART.add('bellringer');
+    ITEM_ART.add('condemned-helm');
     assert.match(bossArt('guest'), /boss-guest\.webp/);
     assert.match(bossArt('guest', false), /boss-other\.webp/);
-    assert.match(itemArt('sword', 3), /item-sword-3\.webp/);
-    assert.match(itemArt('helm', 0, null, 'condemned'), /item-helm-condemned\.webp/);
+    assert.match(itemArt('sword', 3), /item-bellringer\.webp/);
+    assert.match(itemArt('helm', 0, null, 'condemned'), /item-condemned-helm\.webp/);
     assert.match(itemArt('helm', 0), /item-helm-0\.webp/);
   } finally {
     if (!guest) PORTRAITS.delete('guest');
-    if (!blade) ITEM_ART.delete('sword-3');
-    if (!helm) ITEM_ART.delete('helm-condemned');
+    if (!blade) ITEM_ART.delete('bellringer');
+    if (!helm) ITEM_ART.delete('condemned-helm');
   }
 });

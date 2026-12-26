@@ -52,7 +52,7 @@ To jump straight to a boss arena, use the encounter ID from [roster.js](js/roste
 
 For the [Shelf encounters](BOSSES.md#playing-the-shelf), `node tools/shelf-preview.mjs` serves the current checkout at [127.0.0.1 on port 8011](http://127.0.0.1:8011/?dev=guest). At half life, the Other Guest leaves the basin. Move off the mark before he lands. An optional first argument points to a second checkout to preview its Shelf art and rigs. Files in both folders stay untouched.
 
-Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>.webp`, then run `node tools/preload.mjs` to register the new [icons](ART_DIRECTION.md#next-icons). For a custom body, add a lazy loader to `FETCH` in [bosses.js](js/bosses.js). Returning just `{ model }` keeps the current attack script and switches to the new model’s shatter geometry. The model sets `M.h` and `M.update` and can supply `M.drop` for cleanup. Realm palettes and enemy packs live in [realms.js](js/realms.js).
+Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>.webp`, then run `node tools/preload.mjs` to register the new [icons](ART_DIRECTION.md#boss-and-equipment-icons). For a custom body, add a lazy loader to `FETCH` in [bosses.js](js/bosses.js). Returning just `{ model }` keeps the current attack script and switches to the new model’s shatter geometry. The model sets `M.h` and `M.update` and can supply `M.drop` for cleanup. Realm palettes and enemy packs live in [realms.js](js/realms.js).
 
 ## Controls
 

@@ -142,7 +142,7 @@ test('fixed silhouettes, icons and full-set colours work without changing the so
         assert.equal(kit.sword.base, base);
         const shape = swordLook(kit.sword);
         assert.ok([0, 1, 2].includes(shape));
-        const own = 'art/ui/item-sword-' + base + '.webp';
+        const own = 'art/ui/item-' + (list[base].icon ?? 'sword-' + base) + '.webp';
         assert.equal(path, existsSync(new URL('../' + own, import.meta.url)) ? own : 'art/ui/item-sword-' + shape + '.webp');
       }
     }
@@ -150,7 +150,7 @@ test('fixed silhouettes, icons and full-set colours work without changing the so
   for (const m of MYTHICS) hasIcon(m.slot, m.base, m.id);
   for (const set of SETS) {
     for (const { slot, base } of set.pieces) {
-      const own = 'art/ui/item-' + slot + '-' + set.id + '.webp';
+      const own = 'art/ui/item-' + set.id + '-' + slot + '.webp';
       assert.equal(hasIcon(slot, base, null, set.id), existsSync(new URL('../' + own, import.meta.url)) ? own : hasIcon(slot, base));
     }
     const sample = fittings(worn, { set: set.id });

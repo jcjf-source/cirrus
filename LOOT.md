@@ -6,15 +6,15 @@ One base can support an ordinary drop, a rare, a mythic, a set piece and several
 
 The current roster is playable with the existing art. If commissioning more, start with the three blades that still share a silhouette. Each new shape needs a front, side and back reference, one icon and one in-game model. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only.
 
-| Priority | Sword base | Current shape | Suggested new asset if giving it a unique shape |
+| Priority | Sword base | Current shape | Production status |
 |---|---|---|---|
-| 1 | Bellringer | Arena Slab | Bellringer turnaround, greatsword and icon |
-| 2 | Headsman’s Argument | Crescent Reaver | Headsman’s Argument turnaround, greatsword and icon |
-| 3 | Moonhook | Crescent Reaver | Moonhook turnaround, greatsword and icon |
+| 1 | Bellringer | Arena Slab | [Turnaround](concept-art/items/turnaround_sword_bellringer.jpg) and [icon](art/ui/item-bellringer.webp) ready. Model pending |
+| 2 | Headsman’s Argument | Crescent Reaver | [Turnaround](concept-art/items/turnaround_sword_headsman.jpg) and [icon](art/ui/item-headsman.webp) ready. Model pending |
+| 3 | Moonhook | Crescent Reaver | [Turnaround](concept-art/items/turnaround_sword_moonhook.jpg) and [icon](art/ui/item-moonhook.webp) ready. Model pending |
 
-The Arena Slab, Crescent Reaver and Thorned Flamberge already have different shapes. Two Arena Slabs can play very differently. Pascal’s trades life for boss damage while Oria’s trades life for attack speed. Both keep the same grip and blade. Rarity affects the metal and edge. The Gear card renders the actual sword. The chart and pickup notifications use the matching painted icon.
+The Arena Slab, Crescent Reaver and Thorned Flamberge already have different shapes. Two Arena Slabs can play very differently. Pascal’s trades life for boss damage while Oria’s trades life for attack speed. Both keep the same grip and blade. Rarity affects the metal and edge. Inspect renders the current sword. Gear, the chart and pickup notifications use the matching painted icons.
 
-**For each set that gets bespoke art**, one complete turnaround is enough to describe how the pieces fit together. Only the visible slots below need new meshes. Include an icon for each piece that gets its own design. All 14 pieces currently share icons with their corresponding bases. [New icons](ART_DIRECTION.md#next-icons) can ship one at a time.
+**For each set that gets bespoke art**, one complete turnaround is enough to describe how the pieces fit together. Only the visible slots below need new meshes. Include an icon for each piece that gets its own design. The Condemned has its own [four paintings](ART_DIRECTION.md#boss-and-equipment-icons) and a [full turnaround](concept-art/hero/turnaround_set_condemned.jpg). Ten other set pieces still share their base icons.
 
 | Set | Visible pieces | Icon-only pieces | Current full-set finish |
 |---|---|---|---|
@@ -32,7 +32,7 @@ If only one set can get a bespoke pass, start with **The Condemned**. It has the
 | Weapon silhouettes | Three profiles for six greatswords | [Blade geometry](js/sword.js) and [guards and grips](tools/swords.mjs). The blade runs up +Y with the cutting edge across X. `swordLook` in [items.js](js/items.js) selects the profile for rendering and icons. |
 | Wearable armour | Three looks for each of helm, chest, gloves and boots | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
 | Jewellery | Five ring and five amulet icons | [Icons](js/icons.js) only. No turnarounds or worn meshes. |
-| Painted icons | 33 base images and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
+| Painted icons | 36 base images, four Condemned pieces and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Named blades use the `icon` in [items.js](js/items.js). Other items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
 
 The original [character references](concept-art/hero/) and [item sheets](concept-art/items/) live alongside the game. Keep each slot’s base entries in order. Saves use `slot` and `base` together. Append new entries and map any new shape to an available model before enabling it. A trophy stores the encounter ID and rolled percentage. Keep the [target table](js/trophies.js) stable for released saves.
 

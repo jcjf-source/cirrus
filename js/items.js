@@ -22,9 +22,9 @@ export const BASES = {
     { name: 'Arena Slab', imp: { inc: 0.05 } },
     { name: 'Crescent Reaver', imp: { aspd: 0.05 } },
     { name: 'Thorned Flamberge', imp: { bleedc: 0.08 } },
-    { name: 'Bellringer', min: 4, look: 0, imp: { bossd: 0.14 } },
-    { name: 'Headsman’s Argument', min: 7, look: 1, dm: 1.24, imp: { critd: 0.25, aspd: -0.1 } },
-    { name: 'Moonhook', min: 10, look: 1, imp: { area: 0.08, gain: 0.1 } },
+    { name: 'Bellringer', min: 4, look: 0, icon: 'bellringer', imp: { bossd: 0.14 } },
+    { name: 'Headsman’s Argument', min: 7, look: 1, icon: 'headsman', dm: 1.24, imp: { critd: 0.25, aspd: -0.1 } },
+    { name: 'Moonhook', min: 10, look: 1, icon: 'moonhook', imp: { area: 0.08, gain: 0.1 } },
   ],
   helm: [
     { name: 'Horned Circlet', look: 0, imp: { thorns: 0.25 } },
