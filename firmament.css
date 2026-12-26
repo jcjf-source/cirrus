@@ -241,6 +241,60 @@ body:has(#banner.show) #mission { visibility: hidden; }
 body.boss #mission { top: calc(135px + var(--st)); }
 body:has(#tide.show) #mission { top: calc(130px + var(--st)); }
 body.boss:has(#say.show) #mission { visibility: hidden; }
+/* Keep the practice label beside the action. The enemy already has a name
+   above its head, directly under the usual mission banner. */
+#mission.drill, #banner.drill {
+  left: calc(10px + var(--sl));
+  right: auto;
+  top: calc(82px + var(--st));
+  transform: none;
+  margin: 0;
+  padding: 5px 8px;
+  width: max-content;
+  max-width: min(34vw, 230px);
+  background: #100f16db;
+  border-block: 1px solid #a8844c77;
+  color: #ffe3a1;
+  font-size: 13px;
+  text-align: left;
+  text-wrap: balance;
+  /* The next message occupies this slot as soon as the class changes. */
+  transition: none;
+}
+body.buffed :is(#mission, #banner).drill { top: calc(100px + var(--st)); }
+#banner.drill :is(h2, p) {
+  display: block;
+  padding: 0;
+  margin: 0;
+  width: auto;
+  aspect-ratio: auto;
+  text-align: left;
+  white-space: normal;
+  font-size: inherit;
+  background: none;
+}
+#banner.drill p { color: #f6eedb; font-size: 12px; }
+/* On short portrait screens the space above the thumb buttons is also
+   where the stakes and attack warnings land. Share the label slot. */
+@media (orientation: portrait) and (max-height: 720px) {
+  body.touch:has(#mission.drill:not([hidden])) #toast {
+    top: calc(82px + var(--st));
+    bottom: auto;
+    left: calc(10px + var(--sl));
+    right: auto;
+    width: 34vw;
+    text-align: left;
+    transition: none;
+  }
+  body.touch.buffed:has(#mission.drill) #toast { top: calc(100px + var(--st)); }
+  body.touch:has(#mission.drill) #toast span {
+    max-width: 100%;
+    font-size: 13px;
+    padding: 5px 8px;
+    background: #100f16db;
+  }
+  body.touch:has(#toast.show) :is(#banner, #mission).drill { visibility: hidden; }
+}
 #voyage #kit { max-width: 185px; }
 #characters {
   width: min(94vw, 490px);

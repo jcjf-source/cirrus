@@ -27,7 +27,7 @@ export const Missions = (Base) =>
       const drill = this.practice?.preview === this.node && this.s.length === 0 && this.practice.drill;
       if (drill) {
         this.objective.drill = drill;
-        this.ui.banner(packName(drill), 'Practice · Open the Firmament to change gear or leave.');
+        this.ui.banner(packName(drill), 'Gear and exit in the Firmament', 'drill');
         this.muster({ ...PACKS[drill], how: 'beam' }, this.bossAt, B.x, B.z - 2, { pack: 'court' });
         return;
       }

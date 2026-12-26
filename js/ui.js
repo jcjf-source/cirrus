@@ -742,6 +742,7 @@ export class UI {
     }
     this.tide(g.tide, E, slide);
     this.set('_goal', this.missionStatus(), (v) => {
+      $('#mission').classList.toggle('drill', !!g.objective?.drill);
       $('#mission').textContent = v;
       $('#mission').hidden = !v;
     });

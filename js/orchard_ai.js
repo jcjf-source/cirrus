@@ -87,7 +87,7 @@ function gardener(g, e, dt, d, ang, go, speed) {
       plantHedge(g, e, plan);
       const q = plan.lane;
       e.tele = g.fx.decal('line', q.x, q.z, { ...q, dur: e.w });
-      g.tip('gardener', 'Cut a gold stake to stop the thorns, or drive the Gardener into its own hedge.');
+      g.tip('gardener', 'Cut a gold stake or drive the Gardener into the hedge.');
     } else {
       e.crop = { move: 'thorn' };
       e.m.move = 'blow';
