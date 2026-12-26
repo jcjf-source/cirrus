@@ -184,7 +184,7 @@ export const cloister = {
     gold: [0x74500f, 0xdba43c],
     wall: [0x8a847b, 0xeae5db],
     hollow: [0x17120f, 0x3d3228],
-    niche: [0x8a4a1c, 0x1a120d],
+    niche: [0x7a5634, 0x100c0a],
     roof: [0x3a221a, 0x6a4030],
     vein: 'aged',
   },
