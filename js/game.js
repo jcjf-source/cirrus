@@ -3,6 +3,7 @@ import * as LIFT from './lift.js';
 import { T, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
+import { Mannequin, frame, room } from './portrait.js';
 import { swordGeo } from './sword.js';
 import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
 import { fetchProps, propGeo, propHere } from './realmprops.js';
@@ -1170,10 +1171,10 @@ class Core {
     this.pace = null;
     this.resize();
   }
-  studio(w, h, place, height) {
-    // draws a small set and hands back a cut-out of it, smoothed over four passes
+  studio(w, h, place, height, set) {
+    // draws a small set and hands back a cut-out of it, smoothed over several passes
     const r = this.r,
-      S = (this.set ??= (() => {
+      S = set ?? (this.set ??= (() => {
         const s = new T.Scene(),
           a = new T.HemisphereLight(0xdcdde8, 0x3a3634, 0.4),
           b = new T.DirectionalLight(0xf8f0ec, 1.2),
@@ -1198,6 +1199,7 @@ class Core {
       was = u.uFlash.value;
     u.uFlash.value = 0; // or a portrait taken after a blow comes out red
     r.shadowMap.autoUpdate = false;
+    r.shadowMap.needsUpdate = !!set; // the portrait's own lamp throws a shadow; nothing else here does
     r.setRenderTarget(null);
     r.setViewport(0, 0, W / this.pr, H / this.pr);
     r.setScissor(0, 0, W / this.pr, H / this.pr);
@@ -1209,12 +1211,7 @@ class Core {
       c.height = H;
       const x = c.getContext('2d', { willReadFrequently: true });
       S.background = new T.Color(ground);
-      [
-        [-0.25, -0.1],
-        [0.1, -0.25],
-        [0.25, 0.1],
-        [-0.1, 0.25],
-      ].forEach(([dx, dy], i) => {
+      (set ? FINE : FOUR).forEach(([dx, dy], i) => {
         cam.setViewOffset(W, H, dx * 1.6, dy * 1.6, W, H);
         r.render(S, cam);
         x.globalAlpha = 1 / (i + 1);
@@ -1245,16 +1242,10 @@ class Core {
     const blade = view === 'blade', look = D.heroLook(gear), sword = D.swordLook(gear.sword);
     const ready = pendingOutfit(look, sword);
     const canvas = this.studio(w, h, (S, cam) => {
-      if (!this.mannequin) {
-        const q = this.mannequin = new Hero(S);
-        q.sil.visible = q.bladeSil.visible = false;
-        for (let i = 0; i < 50; i++) q.update(0.03, 1.2 + i * 0.01, 0);
-        S.remove(q.root, q.cape.m);
-      }
-      const q = this.mannequin;
+      const q = (this.mannequin ??= new Mannequin(S));
+      S.remove(q.root, q.cape.m);
       q.wear(look);
       q.setSword(sword, gear.sword.rarity);
-      q.update(0, 1.7, 0);
       if (blade) {
         const sword = q.sword.clone();
         sword.position.set(0, 0, 0);
@@ -1262,22 +1253,14 @@ class Core {
         S.add(sword);
         cam.position.set(0, 0.83, 6);
         cam.lookAt(0, 0.83, 0);
+        cam.updateProjectionMatrix();
         return () => S.remove(sword);
       }
       S.add(q.root, q.cape.m);
-      if (view === null) {
-        const wide = w > h, d = wide ? 4.7 : 6.4;
-        if (wide) cam.fov = 26;
-        cam.position.set(-Math.sin(0.42) * d, wide ? 1.85 : 1.55, Math.cos(0.42) * d);
-        cam.lookAt(wide ? -0.22 : -0.12, wide ? 1.64 : 1.32, 0);
-      } else {
-        const angle = { front: 0, side: -Math.PI / 2, back: Math.PI }[view];
-        cam.position.set(Math.sin(angle) * 7, 1.94, Math.cos(angle) * 7);
-        cam.lookAt(0, 1.94, 0);
-      }
-      cam.updateProjectionMatrix();
+      q.settle(view);
+      frame(cam, q, w, h, view ?? 'gear');
       return () => S.remove(q.root, q.cape.m);
-    }, view === null ? 0 : blade ? 3.75 : Math.max(4.35, 3.5 * h / w));
+    }, blade ? 3.75 : 0, blade ? null : (this.den ??= room(this.r)));
     if (ready) {
       const kit = { ...gear };
       ready.then(() => {
@@ -1326,5 +1309,9 @@ class Core {
     this.fx.q = this.quality;
   }
 }
+
+// where in each pixel a picture is sampled: four times for a thumbnail, twelve for him
+const FOUR = [[-0.25, -0.1], [0.1, -0.25], [0.25, 0.1], [-0.1, 0.25]],
+  FINE = Array.from({ length: 12 }, (_, i) => [(((i + 0.5) * 0.618034) % 1 - 0.5) * 0.7, ((i + 0.5) / 12 - 0.5) * 0.7]);
 
 export class Game extends Powers(Campaign(Missions(Tide(Encounters(BossFight(Ai(Loot(Combat(Core))))))))) {}
