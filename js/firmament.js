@@ -1,12 +1,13 @@
-import { REALMS, SETS, SLOTS, missingSetPieces, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
-import { REGIONS, TRIALS, DESCENT, NODES, OBJECTIVES, nextNode, gate, voyage, openRealm, clockTime, setChance } from './atlas.js';
+import { REALMS, SETS, SLOTS, STAT, baseName, missingSetPieces, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
+import { REGIONS, TRIALS, DESCENT, NODES, OBJECTIVES, nextNode, gate, voyage, openRealm, clockTime, setChance, threatLevel } from './atlas.js';
 import { BOSSES } from './bosses.js';
 import { COURTS } from './roster.js';
 import { PATRONS } from './campaign.js';
 import { drillVoyage } from './practice.js';
 import { DRILLS, SHELF_FOES } from './shelf.js';
 import { compatible, FRAGMENTS, omenName } from './fragments.js';
-import { bossArt, omenArt, isleArt } from './icons.js';
+import { TROPHIES, TROPHY_MODS } from './trophies.js';
+import { bossArt, omenArt, isleArt, itemArt } from './icons.js';
 import { sfx } from './audio.js';
 
 const $ = (s) => document.querySelector(s);
@@ -68,6 +69,18 @@ function rewards(node, g, relight) {
   return bonus.join('  ·  ') || (node.boss ? 'Ruler’s spoils' : 'Rare equipment and shards');
 }
 
+function trophyPreview(node, relight, il) {
+  const target = TROPHIES[node.boss];
+  if (!target || node === DESCENT) return '';
+  const mod = TROPHY_MODS[target.omen];
+  const name = mod.prefix + ' ' + baseName(target);
+  if (!relight) return `<div class="trophy-hint">Relight for a deathless trophy · ${name}</div>`;
+  return `<div class="court-trophy">${itemArt(target.slot, target.base)}
+    <div><small>Deathless trophy · Lv ${il + 1}</small><b>${name}</b>
+      <span>+${mod.min}–${mod.max}% ${STAT[mod.stat][0]}</span><span>−${mod.loss}% ${STAT[mod.cost][0]}</span>
+    </div></div>`;
+}
+
 function detail(g, node, tier, relight) {
   const c = g.conquest, locked = gate(c, node), descent = node === DESCENT;
   const best = descent ? g.s.times[tier + 1] : c.records[node.id];
@@ -79,14 +92,15 @@ function detail(g, node, tier, relight) {
     <h3>${hidden ? 'Hidden court' : boss?.name || node.name}</h3></div></div><p class="course-desc">${desc}</p>`;
   if (locked) return heading + `<p class="course-lock">${locked} to unlock</p>`;
   const v = voyage(c, g.s, node, tier, relight, 1);
+  const threat = threatLevel(node, v.tier), il = itemLevel(threat, g.s.lvl);
   const omens = v.omens.map((id) => OMENS.find((o) => o.id === id));
   const luck = Math.round((omens.reduce((n, o) => n * o.loot, 1) - 1) * 100);
-  return heading + `<div class="course-loot"><small>Gear Lv ${itemLevel(v.tier, g.s.lvl)} · +${luck}% omen bonus</small><p>${rewards(node, g, relight)}</p></div>
+  return heading + `<div class="course-loot"><small>Threat ${threat + 1} · Gear Lv ${il} · +${luck}% omen bonus</small><p>${rewards(node, g, relight)}</p>${trophyPreview(node, relight, il)}</div>
     <div class="course-omens">${omens.map((o) => `<div class="omen">${omenArt(o.id)}<span><b>${o.name}</b> ${o.text}</span></div>`).join('')}</div>
     ${descent ? '' : `<div class="sun-choice">
       <button class="quiet" data-sun="carry" aria-pressed="${!relight}">Carry sun</button>
       <button class="quiet" data-sun="relight" aria-pressed="${relight}">Relight</button></div>
-      <p class="course-help">${relight ? 'One extra omen and a guaranteed set piece.' : PATRONS[g.s.patron || 'stolen'] + ' on a perfect finisher.'}</p>`}
+      <p class="course-help">${relight ? (node.boss ? 'Win without dying to turn one rare into the trophy. The set piece is guaranteed.' : 'One extra omen and a guaranteed set piece.') : PATRONS[g.s.patron || 'stolen'] + ' on a perfect finisher.'}</p>`}
     <div class="sail-row">
       <div class="tier-choice">
         <button aria-label="Lower ${descent ? 'depth' : 'tier'}" data-step="-1" ${tier === 0 ? 'disabled' : ''}>−</button>
@@ -96,12 +110,12 @@ function detail(g, node, tier, relight) {
     </div>`;
 }
 
-export function firmament(ui) {
+export function firmament(ui, target) {
   const g = ui.g, c = g.conquest, s = g.s;
   const repeat = g.node === DESCENT || g.node.key === 'beyond' || (g.dev && !s.first);
-  let chosen = repeat ? g.node : nextNode(c, s.realm),
+  let chosen = target || (repeat ? g.node : nextNode(c, s.realm)),
     region = chosen === DESCENT ? 'descent' : chosen.key === 'beyond' ? 'beyond' : chosen.realm,
-    tier = s.difficulty, depth = s.depth, relight = false,
+    tier = s.difficulty, depth = s.depth, relight = !!target,
     pack = g.practice?.drill || 'usher';
   const root = $('#routes');
   $('#stay').textContent = g.docked ? 'Replay' : 'Back';
@@ -221,6 +235,10 @@ export function firmament(ui) {
   ui.redrawChart = draw;
   draw();
   $('#voyage').scrollTop = 0;
+  if (target) {
+    root.querySelector('[data-sun="relight"]')?.focus({ preventScroll: true });
+    if (matchMedia('(max-width: 930px)').matches) root.querySelector('.course-panel').scrollIntoView();
+  }
 }
 
 export function reliquary(g, skill) {

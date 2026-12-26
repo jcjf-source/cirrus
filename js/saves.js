@@ -5,6 +5,7 @@ import { BOSSES } from './bosses.js';
 import { chart, NODES } from './atlas.js';
 import { FRAGMENTS, compatible } from './fragments.js';
 import { COURTS } from './roster.js';
+import { validTrophy } from './trophies.js';
 
 export const SAVE = 'cirrus.save.v2', LEGACY = 'cirrus.save.v1';
 export const fresh = () => ({
@@ -60,6 +61,7 @@ function validItem(it) {
   if (it.slot === 'sword' && !it.dmg) return false;
   if (it.dmg && (!Array.isArray(it.dmg) || it.dmg.length !== 2 || !it.dmg.every(Number.isFinite))) return false;
   if (it.set && !D.setOf(it)) return false;
+  if (it.trophy !== undefined && !validTrophy(it)) return false;
   if (it.myth && !D.MYTHICS.some((m) => m.id === it.myth)) return false;
   if (!Object.entries({ ...it.imp, ...it.st }).every(([k, v]) => Object.hasOwn(D.STAT, k) && Number.isFinite(v))) return false;
   if (!['arm', 'temper', 'recut'].every((k) => it[k] == null || Number.isFinite(it[k]))) return false;
@@ -93,6 +95,7 @@ export function decode(raw) {
     if (s.job !== 'gladiator' || !['talents', 'tips', 'mods', 'codex', 'dry'].every((k) => obj(s[k]))) invalid();
     if (!['lvl', 'tier', 'best', 'depth', 'seed', 'sift', 'pts', 'kills', 'clears'].every((k) => natural(s[k])) ||
         !s.lvl || !Number.isFinite(s.xp) || !Number.isFinite(s.shards) || !natural(s.dry.r) || !natural(s.dry.m)) invalid();
+    if (s.trophyLost !== undefined && typeof s.trophyLost !== 'boolean') invalid();
     if (s.tier > 1000 || s.best > 1000 || s.depth > 1000 || s.lvl > 1000 || s.sift > 3) invalid();
     if (![null, 0, 1, 2, 3].includes(s.length) || typeof s.first !== 'boolean' || typeof s.finished !== 'boolean' ||
         typeof s.isle !== 'string' || typeof s.node !== 'string' || !Object.hasOwn(NODES, s.node) || NODES[s.node].realm !== s.realm ||

@@ -1,5 +1,6 @@
 // The gladiator: one skinned body, inverse-kinematic limbs led by the sword, springs for everything that lags, and real cloth.
 import { T, glowMat, charMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
+import { REGALIA } from './regalia.js';
 import { EDGE, FLAME, swordGeo } from './sword.js';
 import { unpack } from './mesh.js';
 import { engraving } from './filigree.js';
@@ -297,21 +298,22 @@ export class Hero extends Limbs {
   }
   // look: { helm, chest, gloves, boots }, each 0 the pit gladiator, 1 the Duskborn champion or 2 the eclipse sovereign
   wear(look) {
-    const key = SLOTS.map((s) => look[s] ?? 0).join('');
+    const key = SLOTS.map((s) => look[s] ?? 0).join('') + (look.set || '');
     if (key === this.worn) return;
     this.worn = key;
     const S = this.skins,
       body = dress(look, 'main'),
       low = dress(look, 'low'),
       glow = dress(look, 'glow'),
-      L = LOOKS[look.chest ?? 0],
+      dye = REGALIA[look.set],
+      L = dye || LOOKS[look.chest ?? 0],
       u = this.mat.userData.u;
     for (const s of Object.values(S)) if (s.geometry !== NOTHING) s.geometry.dispose();
     S.body.geometry = body;
     S.far.geometry = low;
     S.glow.geometry = glow;
     S.glow.visible = glow !== NOTHING;
-    u.uTrim.value.set(LOOKS[Math.max(look.helm ?? 0, look.chest ?? 0, 1)].trim);
+    u.uTrim.value.set(dye?.trim ?? LOOKS[Math.max(look.helm ?? 0, look.chest ?? 0, 1)].trim);
     u.uVein.value.set(L.vein).multiplyScalar(1.6);
     this.cape.m.visible = !!L.cape;
     if (L.cape) for (const cloth of [this.cape, this.waist]) cloth.dye(L.cape);

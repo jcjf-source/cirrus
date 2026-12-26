@@ -1796,6 +1796,130 @@ body:has(#dead:not([hidden])) #hud {
 #shot canvas {
   position: static;
 }
+#inspect {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  min-height: 34px;
+  padding: 3px 17px;
+  font-size: 14px;
+}
+#try-on, #find-trophy {
+  min-height: 32px;
+  margin-top: 2px;
+  padding: 3px 11px;
+  font-size: 14px;
+}
+.v-trophies { padding: 20px clamp(10px, 3vw, 36px); }
+.trophy-picker {
+  display: grid;
+  grid-template-columns: 76px minmax(110px, 160px) minmax(140px, 270px);
+  gap: 10px;
+  align-items: center;
+}
+.trophy-picker img { width: 100%; }
+.trophy-picker label { color: var(--soft); font-size: 14px; min-width: 0; }
+.trophy-picker select {
+  display: block; margin-top: 4px; width: 100%; height: 42px;
+  padding-inline: 6px; color: var(--ink); background: #171418; border: 1px solid #ac9056;
+  font: 16px var(--serif);
+}
+.v-trophies > p { margin: 12px 0 18px; max-width: 680px; color: #c9beae; font-size: 15px; line-height: 1.4; }
+.trophy-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: 16px;
+}
+.trophy-sources article {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 480px;
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / 32px;
+  background: radial-gradient(ellipse at 14% -10%, #44384766, #0b0b12a6 80%);
+  padding: 21px;
+}
+.source-title { display: flex; align-items: center; gap: 10px; }
+.source-title img { width: 52px; height: 52px; }
+.source-title small { font-size: 13px; color: #c5b094; }
+.source-title h3 { font: 700 20px/1.25 var(--serif); color: #ffdda0; margin-top: 3px; }
+.source-omen { color: var(--soft); font-size: 14px; }
+.source-omen b { color: #ffc896; }
+.source-roll { padding-block: 12px; border-block: 1px solid #d7aa6233; font: 14px/1.5 var(--sans); }
+.source-roll b { color: #a2ddd4; font: 700 17px/1.35 var(--serif); }
+.source-roll .source-base { color: var(--soft); margin: 3px 0; }
+.source-roll p:last-child { color: var(--bad); }
+.trophy-sources article > :last-child { margin-top: auto; }
+.source-gate { font-size: 14px; color: #deb889; }
+@media (max-width: 550px) {
+  .trophy-picker { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .trophy-picker img { display: none; }
+  .trophy-picker select { font-size: 14px; }
+  .trophy-sources article { padding: 16px; gap: 10px; }
+}
+.v-armoury { display: grid; }
+.fitting {
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+  align-items: center;
+  gap: clamp(16px, 4vw, 70px);
+  padding: 16px clamp(16px, 4vw, 54px);
+}
+.turntable {
+  display: grid;
+  justify-items: center;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse 48% 6% at 50% 94%, #030206cf, transparent);
+}
+.turntable::before {
+  content: '';
+  position: absolute;
+  align-self: center;
+  z-index: -1;
+  width: min(100%, 56vh);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #100c16 36%, #c59d59 36.4%, #99653422 37%, #efcf883d 40%, #ebc6728a 40.2%, #ae784f16 41%, transparent 70%);
+}
+#portrait { width: min(100%, 62vh); height: min(73vh, 650px); position: relative; }
+#portrait canvas { width: 100%; height: 100%; position: static; }
+.fitting-controls { display: grid; gap: 14px; align-content: center; }
+.angle-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.angle-picker button, .sample-kit select { min-width: 0; font-size: 15px; padding: 7px; min-height: 42px; }
+.angle-picker button[aria-pressed=true] {
+  border-image: url('art/ui/btn-main.webp') 36 44 fill / 15px 18px;
+  color: #211b12;
+  font-weight: 700;
+}
+.fitting-caption small { color: #d9b878; font-size: 12px; letter-spacing: 1.7px; text-transform: uppercase; }
+.fitting-caption h3 { color: #ffe2a2; margin: 3px 0; font-size: 24px; }
+.fitting-caption p { font: 15px/1.3 var(--serif); color: var(--soft); }
+.sample-kit { display: grid; gap: 9px; }
+.sample-kit label { font-size: 13px; color: var(--soft); display: grid; gap: 4px; }
+.sample-kit select { width: 100%; background-color: #191419; color: var(--ink); border: 1px solid #ac9056; }
+.fitting-parts { border-top: 1px solid #d7aa6244; padding-top: 9px; }
+.fitting-parts > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.fitting-parts img { width: 35px; height: 35px; object-fit: contain; }
+.fitting-parts b { color: var(--ink); font: 16px var(--serif); margin-left: auto; text-align: end; }
+@media (max-width: 740px) {
+  .fitting { align-self: start; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 4px 12px 16px; }
+  .fitting-controls { gap: 10px; }
+  #portrait { width: min(100%, 45vh); height: clamp(235px, 42vh, 438px); }
+  .fitting-caption h3 { font-size: 20px; }
+  .sample-kit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sample-kit label { min-width: 0; }
+  .sample-kit select { font-size: 13px; }
+}
 .doll .col {
   position: relative;
   grid-row: 1;
@@ -1915,6 +2039,18 @@ i.cell,
   box-shadow:
     0 0 0 1.5px #18171e,
     0 0 0 2.5px var(--c);
+}
+/* A two-point pennant marks a trophy, including after imprinting. */
+.cell.trophy::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 6px;
+  bottom: 0;
+  width: 11px;
+  height: 16px;
+  background: linear-gradient(90deg, #67bebe, #d5fffb 45%, #68adaf);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
 }
 /* mythic: light runs over what lies in the frame */
 .r3.cell::before {
@@ -2096,6 +2232,26 @@ i.bad {
   font-size: 13px;
   white-space: nowrap;
 }
+.card .trophy-roll, .works .trophy-roll {
+  position: static;
+  display: block;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: linear-gradient(100deg, #578e902b, #41606005);
+  border: 0;
+  border-left: 2px solid #87c9c3;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.trophy-roll h4, .works .trophy-roll h4 {
+  margin: 0 0 3px;
+  color: #a2e1d8;
+  font: 700 15px/1.3 var(--serif);
+}
+.trophy-roll p { margin: 0; }
+.trophy-roll p:last-child { color: var(--bad); }
+.trophy-roll small { color: var(--soft); white-space: nowrap; }
+.trophy-roll i { margin-inline-start: 5px; font: 12px var(--sans); }
 .card ul.base {
   font-size: 15.5px;
 }

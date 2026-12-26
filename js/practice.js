@@ -1,6 +1,6 @@
 // A throwaway crew. The selected boss can be previewed even if the real crew has never met it.
 import { SLOTS, SETS, makeItem, itemLevel } from './items.js';
-import { NODES, voyage } from './atlas.js';
+import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
 import { DRILLS } from './shelf.js';
 import { newAccount } from './saves.js';
@@ -31,7 +31,7 @@ export function practiceCrew(target) {
 export function practiceKit(hero, kit) {
   if (!kit) return;
   const set = SETS.find((s) => s.id === kit);
-  const level = itemLevel(hero.tier, hero.lvl);
+  const level = itemLevel(threatLevel(NODES[hero.node], hero.tier), hero.lvl);
   for (const slot of Object.keys(SLOTS)) {
     const piece = set?.pieces.find((p) => p.slot === slot);
     hero.gear[slot] = makeItem(level, 2, slot, null, piece);

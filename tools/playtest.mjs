@@ -5,7 +5,7 @@ import { NODES, DESCENT, voyage } from '../js/atlas.js';
 import { decode } from '../js/saves.js';
 import { BOSSES } from '../js/bosses.js';
 
-export async function playtest() {
+export async function playtest({ relight = false } = {}) {
   const { game: g, ui } = window.cirrus || {};
   if (!g?.dev || g.mode !== 'play' || g.leaving || g.testing) throw Error('Open /?dev and select Practice first.');
   g.testing = true;
@@ -17,6 +17,8 @@ export async function playtest() {
     Object.assign(g.p, { x: point.x, z: point.z + dz, act: null, inv: 120 });
     g.hero.lift = 0;
   };
+  const trophies = () => [...g.s.bag, ...g.s.parcel].filter((it) => it.trophy);
+  const held = trophies().length;
   const step = (damage = false) => {
     g.p.inv = 120;
     g.step(1 / 30);
@@ -36,7 +38,7 @@ export async function playtest() {
   async function start(node, i) {
     g.paused = true;
     await new Promise((resolve) => setTimeout(resolve)); // let the browser present progress between fights
-    const v = voyage(g.conquest, g.s, node, node === DESCENT ? g.s.depth : 0, false, 181 + i);
+    const v = voyage(g.conquest, g.s, node, node === DESCENT ? g.s.depth : 0, relight && !!node.boss, 181 + i);
     await g.invite(v);
     g.sail(v);
     g.summon();
@@ -78,7 +80,15 @@ export async function playtest() {
         }
       }
       check(e.phase >= 2 && (!e.d.body || e.cycle >= 2), 'stalled fight');
+      const before = trophies().length;
       win();
+      const rewards = trophies();
+      check(rewards.length === before + Number(relight), 'wrong number of trophies');
+      if (relight) {
+        check(rewards.at(-1).trophy.boss === node.boss, 'wrong trophy');
+        g.onClear();
+        check(trophies().length === rewards.length, 'duplicate trophy');
+      }
     }
     for (const [i, id] of missions.entries()) {
       const node = NODES[id], court = await start(node, i);
@@ -117,7 +127,8 @@ export async function playtest() {
       win();
       check(g.s.depth === depth + Number(bind), 'wrong depth after timed clear');
     }
-    return { bosses: fights.length, missions: missions.length, descents: 2 };
+    check(trophies().length === held + (relight ? fights.length : 0), 'unexpected trophy outside the courts');
+    return { bosses: fights.length, missions: missions.length, descents: 2, trophies: trophies().length - held };
   } finally {
     g.testing = false;
     g.paused = true;

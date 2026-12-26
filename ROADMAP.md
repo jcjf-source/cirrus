@@ -12,6 +12,12 @@ The [four Shelf enemies](ENEMIES.md#1-halcyon-shelf) have playable attacks on te
 
 The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
+### Difficulty and equipment
+
+**Favour punishing combat.** Expect first attempts to fail when players ignore a tell, stand in a hazard or bring a weak build. Test whether the player can describe the mistake and recover by learning the fight. If both outcomes seem plausible, tune towards the harder fight. Keep warnings legible and the counter reliable at low frame rates and on touch.
+
+The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
+
 ## Next sprint
 
 1. Play the Shelf from a fresh save on mouse and touch. Time the opening voyage and both branches. Check whether players find the Reliquary and understand carrying the sun and relighting a destination.
@@ -87,11 +93,14 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 ## 0.4 · Spoils of Heaven
 
 - [ ] Trial a level 50 character and ordinary gear cap. Keep rare affix combinations valuable alongside legendary powers, sets and mythics.
-- [ ] Add targeted realm and ruler pools while preserving the current preference for missing set pieces and undiscovered mythics.
+- [x] Give each of the 66 bosses an identifiable trophy base, bonus and drawback. Let players find it in Gear, preview its court and earn it on a deathless Relight.
+- [x] Add a higher threat baseline to each realm and independently scaling tiers. Link enemy strength, encounter pressure and gear level.
+- [x] Preview gear, weapon silhouettes and complete sets on the Gladiator. Document the [shared assets](LOOT.md).
+- [ ] Compare regional loot and ruler pools while preserving the preference for missing set pieces and undiscovered mythics.
 - [ ] Expand the forge with affix rerolls, extraction, imprinting, tempering, level upgrades, optional corruption and salvage. Review existing operations before adding currencies.
 - [ ] Improve comparisons, locks, filters, automatic salvage options, shared stash, saved loadouts and appearance collection.
 
-Including existing content, aim for eight Gladiator sets, four shared sets, 30 legendary powers, 20 mythics, 60+ affixes and three signature drops per ruler. Defer Divine rarity.
+Keep the four Gladiator sets for the current campaign. Grow variety through bases, affixes, trophies and mythic powers. Add a set only when it supports a distinct playstyle that the existing pieces cannot deliver. Defer Divine rarity.
 
 **Ready when** a capped character can pursue a specific upgrade and retain a favourite build while improving its gear.
 
@@ -119,9 +128,9 @@ Including existing content, aim for eight Gladiator sets, four shared sets, 30 l
 
 | Version | Deliverable | Acceptance check |
 |---|---|---|
-| 0.7 The Huntsman | Prototype bow, Recall and Phantom Step early. Expand to six skills, eighteen modifiers, a tree, four sets, weapons, rig and animations. | Repositioning changes arrow return paths. Ranged targeting works on touch and mouse. |
+| 0.7 The Huntsman | Prototype bow, Recall and Phantom Step early. Expand to six skills, eighteen modifiers, a tree, signature gear, weapons, rig and animations. | Repositioning changes arrow return paths. Ranged targeting works on touch and mouse. |
 | 0.8 The Black Galleon | Helm, forge, Reliquary, armoury, throne, observatory, archive, anchor and character hall. Start with menus. Add Dominion Rank and Book of Heresies challenges. | Shared discoveries survive character swaps and each hero keeps its loadout. |
-| 0.9 The Penitent | Collect souls to summon, heal, curse or detonate. Add life sacrifice, six skills, eighteen modifiers, a tree and four sets. | Summons remain readable and performant during the Tide. |
+| 0.9 The Penitent | Collect souls to summon, heal, curse or detonate. Add life sacrifice, six skills, eighteen modifiers, a tree and signature gear. | Summons remain readable and performant during the Tide. |
 | 1.0 The Unsetting | Finish twelve realms and the 66-encounter roster, campaign ending, secrets, three classes, post-campaign difficulty, audio, accessibility, controllers, mobile optimisation and balance. | Regression-test saves, controls, all campaign routes and endgame on each class. |
 
 ## Parallel work and later ideas

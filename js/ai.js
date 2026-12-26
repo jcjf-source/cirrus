@@ -56,7 +56,7 @@ export const Ai = (Base) =>
     /* ---------- the crowd as a whole ---------- */
     // Turns are taken: each kind of attack has a few tokens, held from the wind-up to the end of the blow.
     tokens() {
-      const t = this.s.tier,
+      const t = this.threat,
         k = (this.tok ??= {});
       k.melee = Math.min(6, 3 + (t >> 1));
       k.shot = Math.min(6, 3 + (t >> 1));
@@ -759,7 +759,7 @@ export const Ai = (Base) =>
               this.after(0.95, () => {
                 this.fx.beam(x, z, 1.5, 0xffb27a, 0.35);
                 this.fx.burst(x, 0.4, z, 10, [DANGER, 0xffe0a0], 6);
-                this.blow(null, (a, b) => Math.hypot(a - x, b - z) < 2.3, 20 * D.scaleDmg(this.s.tier));
+                this.blow(null, (a, b) => Math.hypot(a - x, b - z) < 2.3, 20 * D.scaleDmg(this.threat));
               });
               e.solo = 1;
             }
@@ -768,7 +768,7 @@ export const Ai = (Base) =>
           if (!e.solo) {
             this.near(e.x, e.z, 10, (f) => {
               if (f.kind !== 'candle' && f.kind !== 'boss' && !f.enter) {
-                f.shield = Math.max(f.shield, Math.min(f.max * 0.35, 90 * D.scaleHp(this.s.tier)));
+                f.shield = Math.max(f.shield, Math.min(f.max * 0.35, 90 * D.scaleHp(this.threat)));
                 f.hp = Math.min(f.max, f.hp + f.max * 0.08);
                 f.emp = 6;
                 if (!f.weak) this.fx.burst(f.x, 1, f.z, 6, [0xffd070, 0xffffff], 3, { vy: 3 });
