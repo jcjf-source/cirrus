@@ -15,6 +15,34 @@ export const trellisHalf = (r) => Math.min(7.4, r * 0.52);
 export const windfallRadius = (r) => Math.min(7.6, r * 0.49);
 export const seedRadius = (r) => Math.min(7.3, r * 0.45);
 
+// The raised walk is outside the fighting circle. Angles run from the
+// middle of the back wall towards the camera. Leave the front open.
+const pair = (kind, a, scale = 1) => [[kind, -a, scale], [kind, a, scale]];
+const walk = {
+  shelf:     [['arch', 0], ...pair('arch', 0.21), ...pair('cherry', 0.72, 0.84), ...pair('fire', 1.08)],
+  pascal:    [['arch', 0, 1.25], ...pair('fire', 0.29), ...pair('arch', 0.58), ...pair('cherry', 1, 0.87)],
+  doves:     [['arch', 0], ...pair('tower', 0.22), ...pair('tower', 0.68, 0.84), ...pair('tower', 1.1, 0.94)],
+  parasol:   [['cherry', 0, 0.87], ...pair('pavilion', 0.61), ...pair('cherry', 1.09, 0.76)],
+  guest:     [['arch', 0, 1.28], ...pair('cherry', 0.54, 0.79), ...pair('arch', 1.02, 0.83)],
+  aurelienne: [],
+  orchards:  [['bower', 0], ...pair('cherry', 0.61), ...pair('bower', 1.04, 0.78)],
+  widow:     [['cherry', 0, 1.15], ...pair('bower', 0.45, 1.13), ...pair('bower', 1.04, 1.13)],
+  pippin:    [['cherry', 0, 1.29], ...pair('fire', 0.32), ...pair('cherry', 0.74, 0.84), ...pair('bower', 1.09, 0.74)],
+  gleaner:   [['bower', 0, 1.08], ...pair('bower', 0.34, 0.94), ...pair('cherry', 0.83, 0.92)],
+  banquet:   [['arch', 0, 1.4], ...pair('bower', 0.49), ...pair('bower', 0.81), ...pair('bower', 1.13)],
+  stag:      [['cherry', 0, 1.56], ...pair('fire', 0.32), ...pair('bower', 0.64), ...pair('cherry', 1.05, 1.08)],
+};
+
+function gallery(id, roads) {
+  const places = [];
+  for (const [kind, a, scale = 1] of walk[id]) {
+    const x = 21.85 * sin(a), z = -21.85 * cos(a);
+    if (roads.some(([dx, dz]) => dx * x + dz * z > 0 && Math.abs(dx * z - dz * x) < 6.5)) continue;
+    places.push({ kind, x, z, yaw: -a, scale });
+  }
+  return places;
+}
+
 export function courtLayout(id, radius, roads = []) {
   if (!id) return null;
   const anchors = [], orchard = orchards.includes(id) || id === 'orchards';
@@ -89,5 +117,5 @@ export function courtLayout(id, radius, roads = []) {
       break;
     default: return null;
   }
-  return { id, radius, orchard, anchors };
+  return { id, radius, orchard, anchors, gallery: gallery(id, roads) };
 }

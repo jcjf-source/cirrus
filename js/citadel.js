@@ -4,6 +4,7 @@ import { T, pbr, relief, TAU, rng, lerp, box, cyl, tor } from './gfx.js';
 import { courtLayout } from './arena_plans.js';
 import { inlaidFloor } from './court_floor.js';
 import { setPieces } from './court_props.js';
+import { furnishGallery } from './court_gallery.js';
 import { Kit, place, statue, column, fallen } from './props.js';
 import { H, HOLLOW, GOLD, archBay, balustrade, brazier, chain, masonry, pier } from './halcyon.js';
 
@@ -384,6 +385,21 @@ export function arena(w, p, { S, G, R, roads }) {
     S.add(box(0.5, TOP + 0.5, 1.8), H.marble, { p: [q[0], TOP / 2 + 0.25, q[2]], r: [0, Math.PI + o, 0], tex: ['vein', 0.3] });
   }
 
+  if (plan) furnishGallery(w, p, S, plan, TOP);
+  else ruinedArcade(S, R, out);
+  if (!plan || plan.id === 'aurelienne') watchers(w, p, S, r);
+
+  // Keep the boarding side low and the entrance fires in every court.
+  for (const [x, z] of roads.map(([dx, dz]) => [-1, 1].map((s) => [dx * (p.r + 0.55) + dz * s * 3.5, dz * (p.r + 0.55) - dx * s * 3.5])).flat()) {
+    brazier(S, x, 0, z, 1.05);
+    w.fire(p.x + x, 1.3, p.z + z, 1.4);
+  }
+  if (!plan) hangChains(S, out);
+  if (!plan || plan.id === 'guest') rain(w, p);
+  void G;
+}
+
+function ruinedArcade(S, R, out) {
   // the arcade, where it still stands
   for (const [o0, bays] of ARCADES)
     bays.forEach((up, i) => {
@@ -401,7 +417,9 @@ export function arena(w, p, { S, G, R, roads }) {
   const K = new Kit();
   fallen(K, 0, 0, 1.2, 1);
   S.put(K, place(lying[0], TOP, lying[2]));
+}
 
+function watchers(w, p, S, r) {
   // those who watch, each with a fire at its feet
   const high = 1.9;
   WATCH.forEach(([o, who], i) => {
@@ -416,12 +434,9 @@ export function arena(w, p, { S, G, R, roads }) {
     brazier(S, f.x, f.y, f.z, 0.62);
     w.fire(p.x + f.x, high + 0.72, p.z + f.z, 1.0);
   });
-  // by the way in, two more, and nothing taller than you
-  for (const [x, z] of roads.map(([dx, dz]) => [-1, 1].map((s) => [dx * (p.r + 0.55) + dz * s * 3.5, dz * (p.r + 0.55) - dx * s * 3.5])).flat()) {
-    brazier(S, x, 0, z, 1.05);
-    w.fire(p.x + x, 1.3, p.z + z, 1.4);
-  }
+}
 
+function hangChains(S, out) {
   // chains, holding it up or holding it down
   const pull = (a, b, sag, k = 0.2) => chain(S, a, b, sag, k);
   pull(at(1.5, out - 0.8, TOP + 3.4), at(1.72, 38, -9), 4.5);
@@ -433,8 +448,6 @@ export function arena(w, p, { S, G, R, roads }) {
     const q = at(o, 18.8, -1.1);
     S.add(tor(0.4, 0.1, 12), [0x14110f, 0x3a322c], { p: q, r: [0, Math.PI + o, 0] }).add(cyl(0.34, 0.34, 0.2, 10), H.gold, { p: at(o, 18.65, -0.75), r: [Math.PI / 2, 0, -(Math.PI + o)] });
   }
-  rain(w, p);
-  void G;
 }
 
 /* ---------- rain ---------- */

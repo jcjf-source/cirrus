@@ -18,14 +18,26 @@ test('each early boss has a distinct layout even on a direct rematch', () => {
   assert.equal(venue(NODES['sea.ruler']), null);
 });
 
+test('the raised walk has a distinct skyline for every early fight', () => {
+  const plans = [...COURTS.shelf, ...COURTS.orchards].map(id => courtLayout(id, 16.5));
+  assert.equal(new Set(plans.map(p => JSON.stringify(p.gallery))).size, plans.length);
+  for (const { id, gallery } of plans) {
+    assert.equal(gallery.length === 0, id === 'aurelienne');
+    for (const { x, z, kind } of gallery) {
+      assert.ok(z < -5 && Math.hypot(x, z) > 20 && Math.hypot(x, z) < 23);
+      assert.ok(['cherry', 'fire', 'tower', 'arch', 'bower', 'pavilion'].includes(kind));
+    }
+  }
+});
+
 test('the bridge, ring, and ship stay clear at every approach angle', () => {
   const r = 16.5;
   for (const id of ['shelf', 'orchards', ...COURTS.shelf, ...COURTS.orchards]) {
     for (let i = 0; i < 72; i++) {
       const dx = Math.sin(i * Math.PI / 36), dz = Math.cos(i * Math.PI / 36);
-      const { anchors } = courtLayout(id, r, [[dx, dz]]);
+      const { anchors, gallery } = courtLayout(id, r, [[dx, dz]]);
       assert.ok(anchors.length > 0, id);
-      for (const { x, z, scale, yaw } of anchors) {
+      for (const { x, z, scale, yaw } of [...anchors, ...gallery]) {
         assert.ok(Math.hypot(x, z) >= r && Number.isFinite(scale + yaw));
         assert.ok(x < 0 || Math.abs(z - 1.1) >= 4.8);
         assert.ok(dx * x + dz * z <= 0 || Math.abs(dx * z - dz * x) >= 4.5);
