@@ -5,6 +5,7 @@ import { sfx } from './audio.js';
 import { direction, distance, offset, point } from './court_moves.js';
 import { hitsKnot, toRim } from './court_rules.js';
 import { CourtTurn, ease, GOLD, scenery } from './court_stage.js';
+import { trellisHalf, trellisYaw } from './arena_plans.js';
 import { Trellis, Strand, loadTrellis } from './trellis.js';
 
 const hook = new T.Vector3();
@@ -51,7 +52,7 @@ function arch(g, e, pos, yaw) {
 }
 
 function span(g, e, side) {
-  const yaw = side * 0.54, len = Math.min(7.4, e.B.r * 0.52);
+  const yaw = side * trellisYaw, len = trellisHalf(e.B.r);
   const ends = [-len, len].map((d) => arch(g, e, offset(e.B, yaw + Math.PI / 2, d), yaw));
   const silk = new Strand(ends[0].frame.anchor, ends[1].frame.anchor, { r: 0.035, sag: 0.022 });
   g.scene.add(silk.mesh);

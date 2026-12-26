@@ -10,7 +10,7 @@ import { galleon } from './galleon.js';
 import { pools } from './firelight.js';
 
 /* ---------- layout ---------- */
-export function layout(seed, first, turn = 0, length = null) {
+export function layout(seed, first, turn = 0, length = null, venue = null) {
   const R = rng(seed),
     P = [{ x: 0, z: 0, r: 8.5, kind: 'dock', a: 0 }],
     B = [];
@@ -56,7 +56,7 @@ export function layout(seed, first, turn = 0, length = null) {
       p.z = x * Math.sin(turn) + z * Math.cos(turn);
       p.a += turn;
     }
-  return { P, B, seed, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
+  return { P, B, seed, venue, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
 }
 
 // Over a storm the air is full of things that burned: gold dust hanging in the light, flakes of ash with an ember still in them, and now and then a petal
@@ -137,6 +137,8 @@ class Ground {
     this.scene.add(this.g);
   }
   dispose() {
+    this.courtSurface?.map.dispose();
+    this.courtSurface?.dispose();
     disposeTree(this.g);
   }
   dockShip() {

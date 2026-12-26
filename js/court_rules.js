@@ -1,3 +1,5 @@
+import { seedRadius } from './arena_plans.js';
+
 // Shared geometry for the floor and combat. z is forward at yaw zero.
 export function inFan(origin, yaw, radius, half, x, z) {
   const dx = x - origin.x, dz = z - origin.z, d = Math.hypot(dx, dz);
@@ -99,7 +101,7 @@ export function vaultPath(u, sunk) {
 // that would hide a landing inside his husk, turn the whole route away.
 // Rotating the route as a unit keeps all the strides the same length.
 export function seedRoute(B, husk, player, two, side) {
-  const r = Math.min(B.r * 0.45, 7.3), stride = side * 0.96;
+  const r = seedRadius(B.r), stride = side * 0.96;
   const yaw = Math.atan2(player.x - B.x, player.z - B.z);
   let path;
   for (let j = 0; j < 14; j++) {

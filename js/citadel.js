@@ -1,6 +1,9 @@
 // The Sky Citadel: the last floor of every voyage, after concept-art/zones/zone_04_sky_citadel_sanctum.png. A round of wet marble inlaid
 // with gold, five colossi, and what is left of an arcade on the steps behind them. The side the camera looks from stays low and open.
 import { T, pbr, relief, TAU, rng, lerp, box, cyl, tor } from './gfx.js';
+import { courtLayout } from './arena_plans.js';
+import { inlaidFloor } from './court_floor.js';
+import { setPieces } from './court_props.js';
 import { Kit, place, statue, column, fallen } from './props.js';
 import { H, HOLLOW, GOLD, archBay, balustrade, brazier, chain, masonry, pier } from './halcyon.js';
 
@@ -348,7 +351,10 @@ export function brokenRail(S, R, e, i) {
 }
 
 export function arena(w, p, { S, G, R, roads }) {
-  const m = new T.Mesh(new T.CircleGeometry(p.r * 1.07, 72).rotateX(-Math.PI / 2), floorMat(!w.rich));
+  const plan = w.courtLayout = courtLayout(w.lay.venue, p.r, roads);
+  const floor = inlaidFloor(w, floorMat(!w.rich), plan);
+  const m = new T.Mesh(new T.CircleGeometry(p.r * 1.07, 72).rotateX(-Math.PI / 2), floor);
+  setPieces(w, p, plan);
   m.position.set(p.x, 0.032, p.z);
   m.receiveShadow = true;
   m.renderOrder = -1;
