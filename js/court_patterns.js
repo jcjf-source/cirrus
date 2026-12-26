@@ -60,17 +60,6 @@ function chase(m, start, end, n) {
 }
 
 export const patterns = {
-  // The Painted Orchards
-  gleaner(m) { seeds(m, m.two ? 3 : 2, 0); },
-  banquet(m) {
-    const q = { x: m.B.x, z: m.p.z };
-    for (let i = 0; i < (m.two ? 3 : 2); i++) m.at(i * 0.8, () => {
-      const row = { x: q.x, z: i ? m.p.z : q.z };
-      m.line(offset(row, right, -16), offset(row, right, 16), 5.75, 1.05, 1.2);
-    });
-    m.end(3.1);
-  },
-
   // The Thousand Lamps
   wick(m) { rain(m, m.e.path.slice(m.two ? -8 : -5), 2.8, 0.22); },
   bailiff(m) {
