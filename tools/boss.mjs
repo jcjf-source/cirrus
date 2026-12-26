@@ -216,6 +216,40 @@ function shoes() {
   }
   return R;
 }
+// She stands as on a catwalk: her left leg a step ahead, the right one trailing, both towards one line.
+// Angles of thigh, shin and foot, forwards from straight down, and how far the foot comes in
+const STEP = { 1: [0.34, 0.05, -0.05, 0.085], [-1]: [-0.05, -0.38, -0.2, 0.03] };
+const HIPY = 2.5;
+function stride(m) {
+  const D = 0.01,
+    path = {};
+  for (const s of SIDES) {
+    const [thigh, shin, foot] = STEP[s],
+      turn = (y) => mix(mix(thigh * smooth(HIPY, 2.25, y), shin, smooth(1.56, 1.34, y)), foot, smooth(0.5, 0.36, y)),
+      P = [[HIPY, 0, turn(HIPY)]];
+    for (let y = HIPY - D; y > -0.3; y -= D) {
+      const [Y, Z] = P[P.length - 1],
+        a = turn(y);
+      P.push([Y - D * cos(a), Z + D * sin(a), a]);
+    }
+    path[s] = P;
+  }
+  for (let i = 0; i < m.p.length; i += 3) {
+    const [x, y, z] = [m.p[i], m.p[i + 1], m.p[i + 2]];
+    if (y >= HIPY) continue;
+    const s = x < 0 ? -1 : 1,
+      q = (HIPY - y) / D,
+      k = min(path[s].length - 2, q | 0),
+      [Y, Z, a] = path[s][k].map((v, c) => mix(v, path[s][k + 1][c], q - k)),
+      [ny, nz] = [m.n[i + 1], m.n[i + 2]];
+    m.p[i] = x - s * STEP[s][3] * smooth(0, 1, (HIPY - y) / 2.6);
+    m.p[i + 1] = Y + z * sin(a);
+    m.p[i + 2] = Z + z * cos(a);
+    m.n[i + 1] = ny * cos(a) + nz * sin(a);
+    m.n[i + 2] = nz * cos(a) - ny * sin(a);
+  }
+  return m;
+}
 const legs = [
   [part({ cell: 0.0155, tris: 1700, span: 1.4, center: [0, 1.4, 0], prims: [field(leg, [0.3, 2.5], { ...porc, bone: B.root })] }), 'leg'],
   [part({ cell: 0.01, tris: 600, span: 0.6, center: [0, 1.48, 0.1], ao: 0.25, prims: [field((x, y, z) => plate(KNEE, kneeZ, 0.016)(abs(x), y, z), [1.3, 1.67], { ...gilt, bone: B.root })] }), 'leg'],
@@ -408,7 +442,8 @@ function cloth() {
     const Q = (u, v) => {
       const x = 0.004 + (0.05 + 0.026 * u) * (v + 1),
         tear = u > 0.8 ? ((u - 0.8) / 0.2) * (0.26 * abs(sin(x * 24 + s)) + 0.1 * abs(sin(x * 51))) : 0;
-      return [s * x, 2.44 - (1.86 - tear) * u, 0.25 + 0.17 * u ** 0.7 + 0.022 * sin(x * 44 + u * 3) * u - 0.35 * x * x];
+      return [s * x - 0.17 * smooth(0.05, 0.75, u), 2.44 - (1.86 - tear) * u, // swept off the leg in front
+        0.25 + 0.17 * u ** 0.7 + 0.022 * sin(x * 44 + u * 3) * u - 0.35 * x * x];
     };
     C.leaf({ n: 10, m: 6, back: 3, th: 0, gap: 0.014, flip: -s, P: Q, front: (u, v) => (v > 0.7 ? blend(HEMGOLD, WEAVE[1], 0.35 + 0.4 * sin(u * 31) ** 2) : shade(blend(blend(...WEAVE, 0.5), RUST, u * 0.6), 0.6 + 0.55 * (0.5 + 0.5 * sin(Q(u, v)[0] * s * 44 + u * 3)))), rear: () => 0x1a0d0a, bone: B.robe[s > 0 ? 0 : 1] }); // prettier-ignore
     // drapes from under the hip plates, edged with gold, blown out to the sides
@@ -701,13 +736,13 @@ const raw = (R) => bare(R.mesh);
 const body = join([
   ...done(trunkParts),
   ...done(hips),
-  ...done(legs),
+  ...done(legs, stride),
   ...done([...shoulder, ...upperArm], upperOut),
   ...done(foreArm, foreOut),
   ...done(hand, handOut),
   ...done(headParts),
   ...done(maskParts, cleave),
-  raw(shoes()),
+  stride(raw(shoes())),
   raw(cloth()),
   raw(hair()),
   raw(wingArms(WINGS)),
