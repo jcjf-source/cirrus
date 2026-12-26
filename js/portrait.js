@@ -1,6 +1,7 @@
 // The gladiator as the Gear screen and the Armoury show him: a figure that stands for its picture, and the little set it stands on.
 // The pose is only for looking at. How he fights, runs and rests in the world is js/hero.js's business, and nothing here changes it.
-import { T, mirror } from './gfx.js';
+import { T } from './gfx.js';
+import { finish } from './darkroom.js';
 import { Hero } from './hero.js';
 import { SIZE } from './herorig.js';
 import { V, smooth } from './limbs.js';
@@ -30,6 +31,11 @@ export class Mannequin extends Hero {
     this.sil.visible = this.bladeSil.visible = false;
     // the plain figure that casts his shadow in the world is hidden with the silhouette: here he casts his own
     for (const m of [this.skins.body, this.cape.m, this.waist.m]) m.castShadow = m.receiveShadow = true;
+    // and his steel, his sword and his cloth are finished for the closest anyone ever sees them
+    for (const m of [this.mat, this.bladeMat]) finish(m, 'plate');
+    for (const m of [this.cape.m, this.waist.m]) finish(m.material, 'cloth');
+    finish(this.linkMat, 'iron');
+    this.mat.userData.u.uRim.value.multiplyScalar(0);
   }
   // the outermost points of the sword he holds, all the way round; the first is the tip
   shape() {
@@ -108,44 +114,6 @@ export class Mannequin extends Hero {
       }
     }
   }
-}
-
-// A dark room with one tall window: a warm key from high on his right that casts shadows, a cold light along each edge, and little else.
-export const LIGHT = { sky: 0.3, key: 3.2, cold: 3.4, warm: 2.6, fill: 0.45, room: 0.85 };
-export function room(r, L = LIGHT) {
-  const s = new T.Scene(),
-    lamp = (c, k, x, y, z) => {
-      const l = new T.DirectionalLight(c, k);
-      l.position.set(x, y, z);
-      l.target.position.set(0, 1.2, 0);
-      s.add(l, l.target);
-      return l;
-    },
-    key = lamp(0xfff0dc, L.key, -2.6, 7, 4.6);
-  lamp(0x9db8ff, L.cold, 4.5, 3.5, -4.5);
-  lamp(0xffb874, L.warm, -5, 2.4, -3.6);
-  lamp(0xc9d2ff, L.fill, 4, 1.5, 5);
-  s.add(new T.HemisphereLight(0xdcdde8, 0x3a3634, L.sky));
-  key.castShadow = true;
-  Object.assign(key.shadow.camera, { left: -3, right: 2.6, top: 2.4, bottom: -3.4, near: 1, far: 16 });
-  key.shadow.mapSize.set(2048, 2048);
-  key.shadow.bias = -0.0006;
-  key.shadow.normalBias = 0.012;
-  key.shadow.radius = 2.2;
-  s.fog = new T.Fog(0x1c1238, 0, 900);
-  s.environment = mirror(r).texture;
-  s.environmentIntensity = L.room;
-  // the floor is only what falls on it
-  const floor = new T.Mesh(new T.PlaneGeometry(9, 9), new T.ShadowMaterial({ opacity: 0.55, fog: false }));
-  // and only near him, so that no shadow is cut off by the edge of the picture
-  floor.material.onBeforeCompile = (o) => {
-    o.vertexShader = 'varying vec2 vOut;\n' + o.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvOut=position.xy;');
-    o.fragmentShader = 'varying vec2 vOut;\n' + o.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.a*=1.-smoothstep(.35,1.,length((vOut-vec2(-.3,-.7))*vec2(vOut.x>-.3?.8:.55,.42)));\n#include <tonemapping_fragment>');
-  };
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  s.add(floor);
-  return s;
 }
 
 /* ---------- the camera ---------- */

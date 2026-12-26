@@ -130,7 +130,8 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
 | `js/campaign.js`, `js/missions.js`, `js/fragments.js` | Clear rewards, patrons, objectives, Descent events, fragment effects and passive stars |
 | `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the swords. He is never seen: every helm is shut and no look shows skin. His armour follows `concept-art/hero/gladiator_01_turnaround_sleek.jpg` and is made by `tools/knight.mjs` and `tools/hero.mjs`. Each visible slot has three base looks and can use a set model. `heroLook` in `js/items.js` selects each piece independently |
-| `js/portrait.js` | The Gladiator’s standing pose, studio lighting, shadow and camera framing in Gear and the Armoury. Each sword is measured from its mesh. |
+| `js/portrait.js` | The Gladiator’s standing pose and camera framing in Gear and the Armoury. Each sword is measured from its mesh. |
+| `js/darkroom.js` | Portrait lighting, soft shadows, reflections and surface detail. Combines several exposures for each view, including Blade. Sword thumbnails still use `studio()` in `js/game.js`. |
 | `js/cloth.js` | Cloth that is really cloth: the gladiator's torn mantle and waistcloth, which stream out behind him in a blow (after `concept-art/hero/gladiator_03_isometric_combat_poses.png`), and the duellist's cape |
 | `js/moves.js` | How he runs and turns right round at a run: two motion-capture clips fitted to his proportions, as numbers. Written by `tools/moves.py`, which needs Blender and the two clips from mixamo.com (Great Sword Run, Great Sword 180 Turn). The clips are not kept here, as their licence does not allow handing them on |
 | `js/filigree.js` | The scrollwork, grooves and glowing cracks engraved in armour, his and theirs, and the mended cracks in the Dawnhart, drawn into two textures |
@@ -192,6 +193,8 @@ The game reads the old `cirrus.save.v1` key when no `cirrus.save.v2` crew exists
 The [playtest compatibility checks](tests/playtest-compatibility.test.js) use a [fixed example crew](tests/playtest-v2.json) exported after clearing both realms. Keep that sample for future migration tests. Existing items need their original slot and base, power IDs and trophy rolls to remain readable when new drops change.
 
 Run `node --test` from the root to check routes, unlocks, save migration, items and fragment triggers. No package installation is needed.
+
+After changing `charMat`, `paints` or `rags`, open **Gear** and select **Inspect**. Check the armour, cloth and Blade view, then close the panel and check the world lighting. The portrait renderer extends these shaders when it first draws the mannequin. A missing shader line raises a `darkroom` error in the browser console.
 
 For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) session, click **Practice** and run the following in the browser console after `window.cirrus` is ready.
 
