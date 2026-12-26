@@ -27,7 +27,7 @@ import { veil } from './veil.js';
 import * as D from './data.js';
 
 import { SAVE, fresh, loadAccount, newAccount } from './saves.js';
-import { actorFocus } from './telegraph.js';
+import { actorFocus, entranceDistance } from './telegraph.js';
 import { venue } from './arena_plans.js';
 import { scatterRelics } from './relics.js';
 import { closeSite } from './secret_sites.js';
@@ -122,7 +122,7 @@ class Core {
     try {
       const params = new URLSearchParams(location.search);
       this.dev = params.has('dev');
-      if (this.dev) this.practice = practiceCrew(params.get('dev'));
+      if (this.dev) this.practice = { ...practiceCrew(params.get('dev')), wide: params.has('wide') };
       this.account = this.practice?.account ?? loadAccount(localStorage);
     } catch {
       // An unreadable or newer save must never be replaced by the autosave.
@@ -937,7 +937,8 @@ class Core {
         sy = (Math.sin(T1 * 1.4 + 2) + Math.sin(T1 * 2.7)) * 0.5 * q,
         sz = this.kickZ || 0,
         minD = this.markSpan > 0.1 ? this.markSpan / (2 * asp * Math.tan(c.fov * Math.PI / 360)) : 0,
-        D = Math.max(minD, this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1)) * (1 - (this.close || 0)));
+        distance = Math.max(minD, this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1)) * (1 - (this.close || 0))),
+        D = this.settle === 0 ? distance : entranceDistance(this.boss, distance, this.look.z, pitch, c.fov, innerHeight);
       c.position.set(this.look.x + sx, Math.sin(pitch) * D + sy, this.look.z + Math.cos(pitch) * D + sz);
       c.lookAt(this.look.x + sx * 0.75, 0.8, this.look.z + sz * 0.75);
       c.rotateZ(Math.sin(T1 * 0.9) * q * 0.035);
@@ -956,6 +957,18 @@ class Core {
         c.lookAt(this._t);
         c.fov = lerp(c.fov, c.aspect < 1 ? 64 : 47, w);
         c.updateProjectionMatrix();
+      } else if (this.practice?.wide) {
+        // Keep a fixed view of the whole encounter for checking formations
+        // and attack shapes. Approach islands still follow the player.
+        const B = (this.boss || this.outro || this.objective)?.B;
+        if (B) {
+          c.fov = 54 + port * 16;
+          const half = Math.max(B.r * 1.65, (B.r + 6.6) / asp);
+          const d = half / Math.tan(c.fov * Math.PI / 360);
+          c.position.set(B.x, 2.7 + Math.sin(0.96) * d, B.z - 1 + Math.cos(0.96) * d);
+          c.lookAt(B.x, 2.7, B.z - 1);
+          c.updateProjectionMatrix();
+        }
       }
       this.sun.position.set(this.look.x + this.sunAt[0], this.sunAt[1], this.look.z - (V ? 5 : 2) + this.sunAt[2]);
       this.sun.target.position.set(this.look.x, 0, this.look.z - (V ? 5 : 2));

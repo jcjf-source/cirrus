@@ -130,6 +130,17 @@ export async function shelfPlaytest() {
     check(!w.panels.length && w.solids.length === baseline, 'Death removes cover');
 
     const pascal = await arena('pascal');
+    g.practice.wide = true;
+    g.view();
+    const edge = g.cam.position.clone();
+    let extent = 0;
+    for (let j = 0; j < 72; j++) {
+      const a = Math.PI * j / 36;
+      edge.set(B.x + B.r * Math.sin(a), 0, B.z + B.r * Math.cos(a)).project(g.cam);
+      extent = Math.max(extent, Math.abs(edge.x), Math.abs(edge.y));
+    }
+    check(extent < 1 && !Object.hasOwn(g.s, 'wide'), 'Practice can frame the entire ring without changing the hero');
+    g.practice.wide = original.wide;
     place(pascal, 6, -4);
     place(g.p, 6, 3);
     wait(() => pascal.cycle === 1, 'Pascal aims');

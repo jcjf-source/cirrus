@@ -445,6 +445,10 @@ export class UI {
     };
     addEventListener('keydown', (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey || $('#characters').open) return;
+      if (e.code === 'KeyO' && this.g.dev && this.g.mode === 'play' && !this.covered) {
+        this.g.practice.wide = !this.g.practice.wide;
+        return;
+      }
       if (e.code === 'KeyG' && this.g.mode === 'play') {
         if (!$('#voyage').hidden) $('#stay').click();
         else if (!this.g.leaving) this.voyage();
@@ -520,8 +524,9 @@ export class UI {
     clearTimeout(this.sT);
     $('#say').classList.remove('show');
   }
-  say(t) {
+  say(t, entrance = false) {
     sfx('say');
+    $('#say').classList.toggle('entrance', entrance);
     $('#banner').classList.remove('show');
     $('#say').innerHTML = `<span>“${t}”</span>`;
     this.show($('#say'), 3600, 'sT');

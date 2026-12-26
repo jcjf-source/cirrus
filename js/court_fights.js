@@ -22,7 +22,7 @@ export function startFight(g, e, fight) {
   e.m.update(g.time + e.ph, 0, 0);
   announce(g, e, intro);
   g.fx.ring(e.x, e.z, 8, GOLD, 1);
-  g.ui.say(e.d.lines[1]);
+  g.ui.say(e.d.lines[1], true);
   // Clear the opening line before the first active floor warning.
   g.after(e.next - 0.32, () => { if (g.boss === e) g.ui.clearSpeech(); });
   sfx('choir');

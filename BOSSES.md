@@ -2,7 +2,7 @@
 
 **66 encounters are available in [practice](README.md#practice-and-artwork).** All ten bosses in the first two realms have their own fights, portraits and arena layouts. Eight use their own models. The Gleaner and the Guest Beneath the Table use temporary bodies. Across the whole game, twelve bosses have original rigs and 54 borrow one. The other realms still include [prototype patterns](js/court_patterns.js). The tables below also cover planned mechanics. A pair or flock fought together counts once.
 
-Use `?dev=` with any ID in the [roster](js/roster.js), then click **Practice**. The five columns in the roster are branch A, branch B, hunt, secret and ruler. Each early court has a [layout](js/arena_plans.js), [floor](js/court_floor.js) and [landmarks](js/court_props.js) built around the citadel’s existing walkable circle. Rim scenery is decorative. Combat objects such as the fountain, trellises and closing jaws have their own interactions.
+Use `?dev=` with any ID in the [roster](js/roster.js), then click **Practice**. The five columns in the roster are branch A, branch B, hunt, secret and ruler. Each early court has a [layout](js/arena_plans.js), [floor](js/court_floor.js) and [landmarks](js/court_props.js) built around the citadel’s existing walkable circle. The [upper terrace](js/court_gallery.js) carries the dovecote towers, pavilions, flowering arches and trees. Inspect it in [Wide view](http://localhost:8000/?dev=parasol&wide) or press **O** in Practice. Rim scenery is decorative. Combat objects such as the fountain, trellises and closing jaws have their own interactions.
 
 ## How a realm plays
 
