@@ -1,4 +1,4 @@
-// Skins cut from the concept paintings (art/boss/, by tools/saint.py and tools/evensong.py): fetching them, and laying them on.
+// Skins cut from the concept paintings (art/boss/, by tools/saint.py, evensong.py and ignace.py): fetching them, and laying them on.
 import { T } from './gfx.js';
 
 const got = {};
