@@ -1,6 +1,6 @@
 # Gladiator equipment
 
-One base can support an ordinary drop, a rare, a mythic, a set piece and several boss trophies. There are **36 bases, four sets and 66 trophy sources**. The base supplies its name, silhouette and innate stats. The roll, forge and powers change how the item plays.
+One base can support an ordinary drop, a rare, a mythic, a set piece and several boss trophies. The campaign has **36 bases, four sets and ten trophy sources**. [Practice](README.md#practice-and-artwork) includes all 66 sources. The base supplies its name, silhouette and innate stats. The roll, forge and powers change how the item plays.
 
 ## What needs art
 
@@ -38,7 +38,7 @@ The original [character references](concept-art/hero/) and [item sheets](concept
 
 ## Targeting a drop
 
-Open **Gear**, choose an item and select **Find trophies**. Change the slot or base to browse all the courts. The finder shows each court’s extra omen, innate base stats, bonus range and fixed drawback. **Show on chart** selects the destination and Relight. Confirm the tier before setting sail.
+Open **Gear**, choose an item and select **Find trophies**. Change the slot or base to browse the courts in your campaign. The finder shows each court’s extra omen, innate base stats, bonus range and fixed drawback. **Show on chart** selects the destination and Relight. Confirm the tier before setting sail.
 
 - Clear the entire Relit voyage without dying. One random rare becomes the targeted rare, one level above local gear. It goes to the bag or, if full, the ship’s hold.
 - A death forfeits the trophy for that voyage. Rising again still allows a set piece and normal loot. Sail again to reset the challenge. Carrying the sun and the timed Descent use their own rewards.

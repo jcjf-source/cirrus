@@ -6,11 +6,11 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 ## Where we are
 
-The [playable prototype](README.md#try-the-campaign) has 144 sites, six Beyond trials and one repeatable Descent. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, medallions and arena plans. The Gleaner and the Guest Beneath the Table still use temporary bodies. Across the full roster, twelve bosses have original models and 54 borrow rigs.
+The [player campaign](README.md#try-the-campaign) ends at Florimond in the Painted Orchards. Players can revisit all 24 sites and ten bosses. [Practice](README.md#practice-and-artwork) keeps all 144 sites, six Beyond trials and the repeatable Descent available for development. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, medallions and arena plans. The Gleaner and the Guest Beneath the Table still use temporary bodies. Across the full roster, twelve bosses have original models and 54 borrow rigs.
 
 The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. All four Shelf enemies and three Orchard enemies have painted models. Only the Orchard Maw still uses a temporary body. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs, direct links to all 14 early missions and an optional full view of the court.
 
-The Gladiator is the only playable class. The first three fragments share one socket. All 12 rulers can lend a miracle. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
+The Gladiator is the only playable class. The first three fragments share one socket. Aurelienne and Florimond can lend a miracle in the campaign. Practice includes all 12 rulers. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
 
 ### Difficulty and equipment
 
@@ -20,6 +20,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 
 ## Shelf and Orchards sprint
 
+- [x] End player voyages after the first two realms. Keep side paths and rematches open, preserve crews saved farther ahead and check [campaign boundaries](tests/campaign_limit.test.js).
 - [x] Equip the painted blades and chains on the player and the Armoury mannequin. Keep the saved base and set IDs stable.
 - [x] Connect the [Orchard pack](tools/orchard-enemies-playtest.mjs). Let Cherubs hit other enemies, Maws eat Gardeners and Harts steal fruit or uproot hedges.
 - [x] Give [both Orchard optional bosses](tools/harvest-playtest.mjs) distinct counters, half-life changes, interrupted attacks and death cleanup.

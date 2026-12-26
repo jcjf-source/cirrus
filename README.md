@@ -16,6 +16,8 @@ On Windows, use `python -m http.server 8000 --bind 127.0.0.1`. Open http://local
 
 ## Try the campaign
 
+The player campaign has **two realms, 24 sites and 10 bosses**. Florimond, ruler of the Painted Orchards, ends the campaign. Both realms stay open for unfinished paths, bounties, secrets and rematches. A crew saved beyond the Orchards boards the ship. Autosave and export keep its previous voyage until you choose a new one.
+
 Play the opening voyage as the Gladiator. Defeat Aurelienne to steal **Second Verse**. Open **Skills** and scroll to the Reliquary to socket it into Earthsplitter or Eclipse Leap. The Gladiator has one shared socket in this prototype. Each manual cast can trigger it once.
 
 Open **The Firmament** with **G**, from the pause menu or by boarding the ship after a victory. Selecting a destination previews its objective, omens, gear level and rewards. Setting sail abandons the current encounter. Returning to a cleared boss skips the intervening islands.
@@ -24,17 +26,20 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **The Painted Orchards** teach fruit and hedge interactions before the Orchard Widow and Pippin. Win both duels to race the Gleaner. Defeat Florimond and set the table at A Place for Three to find the Guest Beneath the Table.
 - **Hidden packs** wait on the first approach island of both realms. Break all three blue urns or golden boughs to summon the guardians. Urns stun nearby enemies. The pears from cut boughs can restore Umbra. Direct rematches skip the approach.
 - **Threat** rises as you cross realms. Gates, rulers, hunts and secrets add a level. Your tier raises it further. The chart previews the resulting gear level.
-- **Deathless trophies** are available from all 66 bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
+- **Deathless trophies** are available from all ten campaign bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
 - **Farming sets** — The first crew victory in either branch duel awards a piece. Ordinary rematches have a 40% chance. The Firmament shows which slots the active hero still needs, counting equipped items, the bag and the ship’s hold.
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and guarantees a piece of the featured set, preferring missing pieces. Guaranteed equipment waits on the chart if your bag fills up.
-- **The Descent** opens after defeating Ignace in the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
-- **Beyond** contains six optional trials. Select a locked fight to see its requirement.
 
-The map covers 12 realms and 144 campaign sites. All ten bosses in the first two realms have individual fights, portraits and arena layouts. The Gleaner and the Guest Beneath the Table still use stand-in bodies. Overall, twelve bosses have their own models and 54 use borrowed rigs. Timing, rewards and balance are provisional.
+All ten campaign bosses have individual fights, portraits and arena layouts. The Gleaner and the Guest Beneath the Table still use stand-in bodies. Overall, twelve bosses have their own models and 54 use borrowed rigs. Timing, rewards and balance are provisional.
 
 ### Practice and artwork
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
+
+The full prototype remains available here, including 12 realms, 144 sites and all 66 bosses. The following modes are exclusive to Practice in this build.
+
+- **The Descent** takes you to the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
+- **Beyond** contains six optional trials. All six are unlocked for testing.
 
 **Wide view** in the Firmament keeps the whole court in frame during a fight. Press **O** to switch cameras while playing, or add `&wide` to a Practice link such as [the Nine Doves](http://localhost:8000/?dev=doves&wide) or [the banquet](http://localhost:8000/?dev=banquet&wide). Both views use the same controls, timings and collision.
 

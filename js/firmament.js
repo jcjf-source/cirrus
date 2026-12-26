@@ -1,9 +1,10 @@
-import { REALMS, SETS, SLOTS, STAT, baseName, missingSetPieces, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
-import { REGIONS, TRIALS, DESCENT, NODES, objectiveText, nextNode, gate, voyage, openRealm, clockTime, setChance, threatLevel } from './atlas.js';
+import { SETS, SLOTS, STAT, baseName, missingSetPieces, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
+import { REGIONS, TRIALS, DESCENT, NODES, objectiveText, nextNode, gate, voyage, openRealm, clockTime, setChance, threatLevel,
+  realmsFor, inCampaign, availableBoss, finalRealm, campaignComplete } from './atlas.js';
 import { secretHint } from './sites.js';
 import { BOSSES } from './bosses.js';
 import { COURTS } from './roster.js';
-import { PATRONS } from './campaign.js';
+import { PATRONS, patronFor } from './campaign.js';
 import { drillVoyage, PACKS, packName } from './practice.js';
 import { compatible, FRAGMENTS, omenName } from './fragments.js';
 import { TROPHIES, TROPHY_MODS } from './trophies.js';
@@ -100,7 +101,7 @@ function detail(g, node, tier, relight) {
     ${descent ? '' : `<div class="sun-choice">
       <button class="quiet" data-sun="carry" aria-pressed="${!relight}">Carry sun</button>
       <button class="quiet" data-sun="relight" aria-pressed="${relight}">Relight</button></div>
-      <p class="course-help">${relight ? (node.boss ? 'Win without dying to turn one rare into the trophy. The set piece is guaranteed.' : 'One extra omen and a guaranteed set piece.') : PATRONS[g.s.patron || 'stolen'] + ' on a perfect finisher.'}</p>`}
+      <p class="course-help">${relight ? (node.boss ? 'Win without dying to turn one rare into the trophy. The set piece is guaranteed.' : 'One extra omen and a guaranteed set piece.') : PATRONS[patronFor(c, g.s.patron)] + ' on a perfect finisher.'}</p>`}
     <div class="sail-row">
       <div class="tier-choice">
         <button aria-label="Lower ${descent ? 'depth' : 'tier'}" data-step="-1" ${tier === 0 ? 'disabled' : ''}>−</button>
@@ -112,31 +113,36 @@ function detail(g, node, tier, relight) {
 
 export function firmament(ui, target) {
   const g = ui.g, c = g.conquest, s = g.s;
-  const repeat = g.node === DESCENT || g.node.key === 'beyond' || (g.dev && !s.first);
+  const realms = realmsFor(c), repeat = g.dev && !s.first;
+  const total = Object.keys(BOSSES).filter(id => availableBoss(c, id)).length;
+  target = inCampaign(c, target) ? NODES[target.id] : null;
   let chosen = target || (repeat ? g.node : nextNode(c, s.realm)),
     region = chosen === DESCENT ? 'descent' : chosen.key === 'beyond' ? 'beyond' : chosen.realm,
     tier = s.difficulty, depth = s.depth, relight = !!target,
     pack = g.practice?.drill || 'usher';
   const root = $('#routes');
-  $('#stay').textContent = g.docked ? 'Replay' : 'Back';
+  $('#stay').textContent = g.parked ? 'Crew' : g.docked ? 'Replay' : 'Back';
   function draw() {
     const trials = region === 'beyond', descent = region === 'descent',
-      nodes = trials ? TRIALS : REGIONS[region], r = REALMS.find((r) => r.id === region),
-      unlocked = REALMS.filter((realm) => c.records[realm.id + '.ruler']),
-      visits = Object.keys(c.records).filter((id) => NODES[id]?.boss && NODES[id] !== DESCENT).length,
+      nodes = trials ? TRIALS : REGIONS[region], r = realms.find((r) => r.id === region),
+      unlocked = realms.filter((realm) => c.records[realm.id + '.ruler']),
+      visits = Object.keys(c.records).filter((id) => NODES[id]?.boss && NODES[id] !== DESCENT && inCampaign(c, NODES[id])).length,
+      complete = region === finalRealm && campaignComplete(c),
       count = nodes?.filter((n) => c.records[n.id]).length;
-    const options = REALMS.map((realm, i) => option(realm.id, order(i + 1) + ' · ' + realm.name +
+    const options = realms.map((realm, i) => option(realm.id, order(i + 1) + ' · ' + realm.name +
       (openRealm(c, realm.id) ? '' : '  (locked)'), region)).join('');
     root.innerHTML = `<div class="course-tabs"><select aria-label="Realm" id="region">
         ${r ? '' : '<option value="">Realms</option>'}${options}</select>
-        ${button('descent','Descent',descent)}${button('beyond','Beyond',trials)}</div>
+        ${g.dev ? button('descent','Descent',descent) + button('beyond','Beyond',trials) : ''}</div>
       <div class="course-grid">
-        <div class="route-view"><div class="region-title"><small>${g.dev ? 'Practice · ' : ''}${descent ? 'Trial of the Lamplighter' :
+        <div class="route-view"><div class="region-title"><small>${g.dev ? 'Practice · ' : complete ? 'Campaign complete · ' : ''}${descent ? 'Trial of the Lamplighter' :
           count + ' / ' + nodes.length + ' cleared'}</small>
         <h3>${r?.name || (descent ? 'The Descent' : 'The Beyond')}</h3>
-        <p>${r ? (c.records[r.id + '.ruler'] ? r.end : r.story) : descent ? 'The procession, the Tide, the altar. Every detour costs time.' : 'Six challenges beyond the chart. Their doors stay open once earned.'}</p></div>
+        <p>${g.parked ? 'Your saved voyage is beyond these two realms. Choose a new voyage to replace it.' :
+          complete ? 'Florimond has fallen. Explore both realms or Relight a court to hunt for a trophy.' :
+          r ? (c.records[r.id + '.ruler'] ? r.end : r.story) : descent ? 'The procession, the Tide, the altar. Every detour costs time.' : 'Six challenges beyond the chart. Their doors stay open once earned.'}</p></div>
         ${descent ? `<div class="descent-art">${bossArt('lamp')}<h3>Ignace</h3><p>Best depth · ${s.depth}</p></div>` : constellations(c, nodes, chosen)}
-        <div class="course-legend"><span>◆ Open</span><span>✓ Cleared</span><span>• Locked</span><span>${visits} / ${Object.keys(BOSSES).length} bosses</span></div>
+        <div class="course-legend"><span>◆ Open</span><span>✓ Cleared</span><span>• Locked</span><span>${visits} / ${total} bosses</span></div>
         </div>
         <aside class="course-panel">${detail(g, chosen, descent ? depth : tier, relight)}
           <button id="route-back" class="quiet">Return to chart</button></aside>
@@ -159,7 +165,7 @@ export function firmament(ui, target) {
         ${s.parcel.length ? `<button id="claim">Claim spoils (${s.parcel.length})</button>` : ''}
       </div>`;
     $('#region').onchange = (ev) => {
-      if (!ev.target.value) return;
+      if (!realms.some(r => r.id === ev.target.value)) return;
       region = ev.target.value;
       chosen = nextNode(c, region, true);
       draw();
@@ -178,6 +184,7 @@ export function firmament(ui, target) {
       }
     }
     $('#patron').onchange = (ev) => {
+      if (ev.target.value && !unlocked.some(r => COURTS[r.id][4] === ev.target.value)) return;
       s.patron = ev.target.value || null;
       g.save();
       draw();
@@ -221,9 +228,10 @@ export function firmament(ui, target) {
       return;
     }
     if (view) {
+      if (!g.dev || !['descent', 'beyond'].includes(view)) return;
       region = view;
       chosen = view === 'descent' ? DESCENT : TRIALS.find((t) => !gate(c, t) && !c.records[t.id]) || TRIALS[0];
-    } else if (node) chosen = NODES[node];
+    } else if (node && inCampaign(c, NODES[node])) chosen = NODES[node];
     else if (sun) relight = sun === 'relight';
     else if (step && chosen === DESCENT) depth = Math.min(s.depth, Math.max(0, depth + Number(step)));
     else if (step) tier = Math.min(s.best, Math.max(0, tier + Number(step)));
@@ -251,10 +259,13 @@ export function reliquary(g, skill) {
     ${Object.entries(FRAGMENTS).map(([id, d]) => {
       const here = socket?.id === id && socket.skill === skill, have = g.conquest.fragments.includes(id),
         dark = g.conquest.eclipses.includes(id), works = compatible(id, skill),
-        ready = have && works && g.s.lvl >= SKILLS[skill].lvl;
+        ready = have && works && g.s.lvl >= SKILLS[skill].lvl,
+        realm = realmsFor(g.conquest).find(r => NODES[r.id + '.secret'].eclipse === id),
+        unlock = g.dev ? 'Unlock through the Descent or secret courts.' :
+          realm ? 'Clear the hidden court in ' + realm.name + '.' : 'Unavailable in these two realms.';
       return `<div class="gem-row ${here ? 'bound' : ''}">${omenArt(id)}<div><b>${omenName(id)}</b>
         <p>${!have ? d.source : !works ? 'Fits ' + Object.keys(SKILLS).filter((k) => compatible(id,k)).map((k) => SKILLS[k].name).join(', ') : d.light}</p>
-        ${have && works ? `<p>Eclipse · ${d.dark}${dark ? '' : ' Unlock through the Descent or secret courts.'}</p>` : ''}</div>
+        ${have && works ? `<p>Eclipse · ${d.dark}${dark ? '' : ' ' + unlock}</p>` : ''}</div>
         ${ready ? `<div class="faces-choice">${['Light','Eclipse'].map((name,i) => {
           const on = here && !!socket.eclipse === !!i;
           return `<button data-gem="${id}" data-k="gem-${id}-${i}" data-dark="${i}" class="quiet" ${i && !dark ? 'disabled' : ''} aria-pressed="${on}">${on ? 'Remove ' : ''}${name}</button>`;

@@ -2,6 +2,7 @@
 // equipped model can carry into another character. The existing world is saved first.
 import { decode, fresh, mergeAccount } from './saves.js';
 import { CLASSES } from './data.js';
+import { playableVoyage } from './atlas.js';
 
 export function characters(g) {
   const dialog = document.querySelector('#characters'), a = g.account;
@@ -10,7 +11,7 @@ export function characters(g) {
       <p>The chart and stolen fragments belong to the crew. Gear, skills and difficulty belong to each hero.</p>
       <div class="crew-list">${a.heroes.map((s, i) =>
         `<button data-hero="${i}" class="${i === a.active ? 'main' : 'quiet'}">
-        <strong>${i + 1} · ${CLASSES[s.job].name}</strong><span>Level ${s.lvl} · ${s.isle || 'Halcyon Steps'}</span>
+        <strong>${i + 1} · ${CLASSES[s.job].name}</strong><span>Level ${s.lvl} · ${(s !== g.s || !g.parked) && playableVoyage(a.chart, s) ? s.isle || 'Halcyon Steps' : 'Aboard the ship'}</span>
         <small>${i === a.active ? 'Active' : 'Switch'}</small></button>`).join('')}</div>
       <button id="recruit">New Gladiator</button>
       <div class="crew-files"><button id="export" class="quiet">Export crew</button>
@@ -35,7 +36,7 @@ export function characters(g) {
     dialog.querySelector('#recruit').onclick = () =>
       switchTo({ ...a, active: a.heroes.length, heroes: [...a.heroes, fresh()] });
     dialog.querySelector('#export').onclick = () => {
-      const file = new Blob([JSON.stringify(a)], { type: 'application/json' });
+      const file = new Blob([JSON.stringify(g.crewSnapshot(a))], { type: 'application/json' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(file);
       link.download = 'cirrus-crew.json';

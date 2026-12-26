@@ -8,8 +8,8 @@ import { REGIONS, NODES, TRIALS, DESCENT, gate, nextNode, voyage, record } from 
 import { decode, newAccount } from '../js/saves.js';
 import { practiceCrew, practiceKit } from '../js/practice.js';
 
-function progress() {
-  const account = newAccount(), c = account.chart, s = account.heroes[0];
+function progress(practice = false) {
+  const account = newAccount({ practice }), c = account.chart, s = account.heroes[0];
   function win(id, tier = 0, relight = false) {
     const v = voyage(c, s, NODES[id], tier, relight, 199);
     assert.ok(v, id + ' should be reachable');
@@ -94,8 +94,8 @@ test('every practice link selects its own boss and every portrait resolves local
   }
 });
 
-test('the whole campaign can be completed in order, including every endgame unlock', () => {
-  const { c, s, win } = progress();
+test('Practice can still traverse the full prototype, including every endgame unlock', () => {
+  const { c, s, win } = progress(true);
   assert.ok(gate(c, DESCENT));
   assert.ok(TRIALS.every((n) => gate(c, n)));
   for (const [i, realm] of REALMS.entries()) {
@@ -130,7 +130,7 @@ test('the whole campaign can be completed in order, including every endgame unlo
 });
 
 test('relighting, return trips, best clears and Descent depth are independent', () => {
-  const { c, s, win } = progress();
+  const { c, s, win } = progress(true);
   win('shelf.arrival', 99, true);
   assert.equal(s.tier, 0);
   assert.equal(s.best, 1);
@@ -153,7 +153,7 @@ test('relighting, return trips, best clears and Descent depth are independent', 
 });
 
 test('the Descent records times per hero, unlocks only on time and allows lower-depth replays', () => {
-  const { c, s, win } = progress();
+  const { c, s, win } = progress(true);
   win('shelf.arrival');
   win('shelf.west', 1);
   c.records['lamps.ruler'] = 1;

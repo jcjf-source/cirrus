@@ -2,7 +2,7 @@
 // key is read once and never overwritten, even when a new character is created.
 import * as D from './data.js';
 import { BOSSES } from './bosses.js';
-import { chart, NODES } from './atlas.js';
+import { chart, NODES, finalRealm, openRealm, playableVoyage, voyage } from './atlas.js';
 import { FRAGMENTS, compatible } from './fragments.js';
 import { COURTS } from './roster.js';
 import { validTrophy } from './trophies.js';
@@ -16,7 +16,25 @@ export const fresh = () => ({
   realm: 'shelf', node: 'shelf.arrival', best: 0, depth: 0, sun: null, socket: null, patron: null,
   length: null, finished: false, parcel: [], difficulty: 0, times: {},
 });
-export const newAccount = () => ({ v: 2, active: 0, heroes: [fresh()], chart: chart() });
+export const newAccount = (options) => ({ v: 2, active: 0, heroes: [fresh()], chart: chart(options) });
+
+// Display an out-of-range voyage at the ship. Keep its exact navigation
+// fields for autosave and export until the player chooses to sail or replay.
+export function dockForCampaign(c, hero) {
+  if (playableVoyage(c, hero)) return null;
+  const realm = openRealm(c, finalRealm) ? finalRealm : 'shelf';
+  const node = NODES[realm + (c.records[realm + '.ruler'] ? '.ruler' : '.arrival')];
+  const leg = { ...voyage(c, hero, node, hero.difficulty, false, hero.seed),
+    first: false, finished: true, isle: node.name, trophyLost: undefined };
+  const parked = Object.fromEntries(Object.keys(leg).map(k => [k, hero[k]]));
+  Object.assign(hero, leg);
+  return parked;
+}
+
+export function withParkedVoyage(account, hero, parked) {
+  if (!parked) return account;
+  return { ...account, heroes: account.heroes.map(s => s === hero ? { ...s, ...parked } : s) };
+}
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const natural = (v) => Number.isSafeInteger(v) && v >= 0;
 const invalid = () => { throw new Error('This file is not a readable Cirrus save.'); };
