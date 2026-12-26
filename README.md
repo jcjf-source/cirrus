@@ -20,7 +20,9 @@ Play the opening voyage as the Gladiator. Defeat Aurelienne to steal **Second Ve
 
 Open **The Firmament** with **G**, from the pause menu or by boarding the ship after a victory. Selecting a destination previews its objective, omens, gear level and rewards. Setting sail abandons the current encounter. Returning to a cleared boss skips the intervening islands.
 
-- **The Halcyon Shelf** has two paths. Fountain Court leads to the altar and Pascal, who drops The Condemned. Honour Guard leads to the Tide and the Nine Doves, who drop Regalia of the Storm. Either duel unlocks the approach to Aurelienne. Both unlock Dame Parasol. After the ruler, solve Three Signs to find the Other Guest.
+- **The Halcyon Shelf** splits after the opening voyage. Fountain Court leads through the Last Fountain to Pascal and The Condemned. Honour Guard leads through the Spillway to the Nine Doves and Regalia of the Storm. Either duel opens the way to Aurelienne. Win both to hunt Dame Parasol. Finish Still Water after the ruler to find the Other Guest.
+- **The Painted Orchards** teach fruit and hedge interactions before the Orchard Widow and Pippin. Win both duels to race the Gleaner. Defeat Florimond and set the table at A Place for Three to find the Guest Beneath the Table.
+- **Hidden packs** wait on the first approach island of both realms. Break all three blue urns or golden boughs to summon the guardians. Urns stun nearby enemies. The pears from cut boughs can restore Umbra. Direct rematches skip the approach.
 - **Threat** rises as you cross realms. Gates, rulers, hunts and secrets add a level. Your tier raises it further. The chart previews the resulting gear level.
 - **Deathless trophies** are available from all 66 bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
 - **Farming sets** — The first crew victory in either branch duel awards a piece. Ordinary rematches have a 40% chance. The Firmament shows which slots the active hero still needs, counting equipped items, the bag and the ship’s hold.
@@ -28,29 +30,36 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **The Descent** opens after defeating Ignace in the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
 - **Beyond** contains six optional trials. Select a locked fight to see its requirement.
 
-The map covers 12 realms and 144 campaign sites. Twelve bosses have original models and fights. The other 54 encounters have playable attack patterns on borrowed rigs. Several realms share scenery and all use the current citadel. Timing, rewards and balance are provisional.
+The map covers 12 realms and 144 campaign sites. All ten bosses in the first two realms have individual fights, portraits and arena layouts. The Gleaner and the Guest Beneath the Table still use stand-in bodies. Overall, twelve bosses have their own models and 54 use borrowed rigs. Timing, rewards and balance are provisional.
 
 ### Practice and artwork
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
 
-To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Select a practice outfit or blade. Front, side, back and blade views use a separate mannequin. Choose The Condemned, Bellringer, Headsman’s Argument or Moonhook to open the matching full-size turnaround in a separate tab. Bellringer and all four Condemned pieces use painted models with swinging bells and shackles. On a normal crew, select a bag item and press **Try on** to compare without equipping it.
+To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Select a practice outfit or blade. Front, side, back and blade views use a separate mannequin. Choose The Condemned, Bellringer, Headsman’s Argument or Moonhook to open the matching full-size turnaround in a separate tab. Bellringer has swinging bells. The Condemned has moving chains and its own sword, Condemned Man’s Answer. On a normal crew, select a bag item and press **Try on** to compare without equipping it.
 
-Choose a Shelf enemy at the foot of the Firmament and click **Fight pack**. This takes you straight to the citadel at the selected tier with your current kit and no omens. Press **G** to replay or switch packs. These direct links start with invulnerability enabled.
+Choose a Shelf or Orchard pack at the foot of the Firmament and click **Fight pack**. This takes you straight to the citadel at the selected tier with your current kit and no omens. Press **G** to replay or switch packs. These direct links start with invulnerability enabled.
 
-| Practice link | Temporary body | What to try |
+| Practice link | Current model | What to try |
 |---|---|---|
-| [Marble Usher](http://localhost:8000/?dev=usher) | Gilded Votary | Step behind the bow to avoid the sweep. |
-| [Basin Keeper](http://localhost:8000/?dev=keeper) | Weeping Sentinel | Bait a rush into the rim, then strike while the Keeper staggers. |
-| [Dovecote Runner](http://localhost:8000/?dev=runner) | Choirling | Watch the gold marks above the Runner. Each nearby Wisp can intercept a sword blow. Try Whirlwind. |
-| [Fountain Mason](http://localhost:8000/?dev=mason) | Halo Weaver | Cross the gap before the jet fires or smash a panel. |
+| [Marble Usher](http://localhost:8000/?dev=usher) | Painted Usher | Step behind the bow to avoid the sweep. |
+| [Basin Keeper](http://localhost:8000/?dev=keeper) | Painted Keeper | Bait a rush into the rim, then strike before the basin reforms. |
+| [Dovecote Runner](http://localhost:8000/?dev=runner) | Choirling stand-in | Watch the gold marks above the Runner. Each nearby Wisp can intercept a sword blow. Try Whirlwind. |
+| [Fountain Mason](http://localhost:8000/?dev=mason) | Painted Mason | Cross the gap before the jet fires or smash a panel. |
 | [Fountain Court](http://localhost:8000/?dev=fountain) | Mixed pack | Lead the Keeper into one of the Mason’s panels. |
+| [Rotten Cherub](http://localhost:8000/?dev=cherub) | Stained Seraph stand-in | Move once the pear stops tracking. Collect the fallen fruit. |
+| [Thornbound Gardener](http://localhost:8000/?dev=gardener) | Halo Weaver stand-in | Cut one gold stake before the hedge grows. |
+| [Orchard Maw](http://localhost:8000/?dev=maw) | Bellbearer stand-in | Escape its bite or give it something to chew on. |
+| [Grafting Hart](http://localhost:8000/?dev=graft) | Dawnhart stand-in | Steal its graft or step inside the antler swing. |
+| [The Trellis](http://localhost:8000/?dev=trellis) | Mixed pack | Make a Cherub bomb the Gardener. Lure the Gardener into the Maw. |
 
-The regular enemy IDs are `usher`, `keeper`, `runner` and `mason`. Keep those IDs and their combat stats in [shelf.js](js/shelf.js). Once [foeModel](js/foes.js) accepts the ID, remove its temporary `body` alias to use the new model for spawning, warm-up and shattering.
+Use `?dev=<realm>.<site>` for a mission without the approach. The seven site IDs are `arrival`, `west`, `watch`, `east`, `tide`, `gate` and `clue`. Try [Still Water](http://localhost:8000/?dev=shelf.clue), [the Grafting Stone](http://localhost:8000/?dev=orchards.watch) and [A Place for Three](http://localhost:8000/?dev=orchards.clue). Sail from the chart to include the approach.
 
-To jump straight to a boss arena, use the encounter ID from [roster.js](js/roster.js). Try [Pascal](http://localhost:8000/?dev=pascal), [the Nine Doves](http://localhost:8000/?dev=doves), [Dame Parasol](http://localhost:8000/?dev=parasol), [the Other Guest](http://localhost:8000/?dev=guest), [the Orchard Widow](http://localhost:8000/?dev=widow), [Pippin](http://localhost:8000/?dev=pippin) or [the First Night](http://localhost:8000/?dev=nightfall). Click **Practice** on the title screen. Remove the query string to return to your crew.
+Keep the regular enemy IDs and fallback bodies in [shelf.js](js/shelf.js) and [orchard.js](js/orchard.js). [Local models](js/locals.js) load with a voyage. If a painting fails to load, the enemy still uses the same attacks with its fallback body. The next voyage retries the painting.
 
-For the [Shelf](BOSSES.md#playing-the-shelf) and [Orchard branches](BOSSES.md#playing-the-orchard-branches), `node tools/shelf-preview.mjs` serves the current checkout at [127.0.0.1 on port 8011](http://127.0.0.1:8011/?dev=guest). At half life, the Other Guest leaves the basin. Move off the mark before he lands. An optional first argument points to an artist’s checkout. The server reads its Shelf meshes, textures and rigs. If the complete Orchard group is present it uses that too. The encounter loader, Shelf poses and Guest’s vault come from the gameplay checkout. It writes to neither folder.
+To jump straight to a boss arena, use the encounter ID from [roster.js](js/roster.js). Try [Pascal](http://localhost:8000/?dev=pascal), [the Nine Doves](http://localhost:8000/?dev=doves), [Dame Parasol](http://localhost:8000/?dev=parasol), [the Other Guest](http://localhost:8000/?dev=guest), [the Orchard Widow](http://localhost:8000/?dev=widow), [Pippin](http://localhost:8000/?dev=pippin), [the Gleaner](http://localhost:8000/?dev=gleaner), [the Guest Beneath the Table](http://localhost:8000/?dev=banquet), [Florimond](http://localhost:8000/?dev=stag) or [the First Night](http://localhost:8000/?dev=nightfall). Click **Practice** on the title screen. Remove the query string to return to your crew.
+
+For the [Shelf](BOSSES.md#playing-the-shelf) and [Orchard branches](BOSSES.md#playing-the-orchard-branches), `node tools/shelf-preview.mjs` serves the current checkout at [127.0.0.1 on port 8011](http://127.0.0.1:8011/?dev=guest). At half life, the Other Guest leaves the basin. Move off the mark before he lands. An optional first argument points to an artist’s checkout. The server reads its Shelf meshes, textures and rigs. It also reads the Orchard and local enemy groups when each group is complete. The encounter loader, Shelf poses and Guest’s vault come from the gameplay checkout. It writes to neither folder.
 
 Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>.webp`, then run `node tools/preload.mjs` to register the new [icons](ART_DIRECTION.md#boss-and-equipment-icons). For a custom body, add a lazy loader to `FETCH` in [bosses.js](js/bosses.js). Returning just `{ model }` keeps the current attack script and switches to the new model’s shatter geometry. The model sets `M.h` and `M.update` and can supply `M.drop` for cleanup. Realm palettes and enemy packs live in [realms.js](js/realms.js).
 
@@ -79,8 +88,12 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/firmament.js`, `firmament.css` | Branching routes, boss shortcuts, patron selection and the Reliquary |
 | `js/roster.js`, `js/bosses.js` | Encounter IDs, portraits, temporary bodies and lazy model loaders |
 | `js/boss_court.js`, `js/court_moves.js`, `js/court_patterns.js` | Shared boss behaviour, attack cues and individual encounter scripts |
-| `js/court_fights.js`, `js/fight_*.js`, `js/guest_echo.js` | The four Shelf fights, both Orchard branches, phase changes and reflected player moves |
-| `js/court_stage.js`, `js/court_rules.js` | Floor warnings, geometry and animation timing |
+| `js/court_fights.js`, `js/fight_*.js`, `js/guest_echo.js` | Branch fights, bounties, secrets and reflected player moves in the first two realms |
+| `js/court_stage.js`, `js/court_rules.js`, `js/telegraph.js`, `js/court_feedback.js` | Attack timing, warning geometry, camera, impact and death effects |
+| `js/arena_plans.js`, `js/court_floor.js`, `js/court_props.js` | Floor patterns, arena landmarks and attachment positions |
+| `js/sites.js`, `js/site_events.js`, `js/secret_sites.js`, `js/relics.js` | Early missions, hazards, hidden packs and riddle courts |
+| `js/shelf_ai.js`, `js/partitions.js`, `js/orchard_ai.js`, `js/harvest.js` | Local attacks, breakables, hedges, bites and harvests |
+| `js/locals.js`, `js/localrig.js`, `art/foe/` | Painted regional enemies and fallback selection |
 | `js/boss_shelf.js`, `js/shelfcues.js`, `js/shelfrig.js`, `js/shelfmaps.js` | Painted models, poses and rig attachments for the four Shelf bosses |
 | `js/boss_widow.js`, `js/boss_pippin.js`, `js/orchard*.js`, `js/trellis.js` | Painted Orchard bosses, breakable trellises, strands and the detachable seed |
 | `js/saves.js`, `js/characters.js`, `js/practice.js` | Crew storage, character selection, migration, import and practice |
@@ -161,4 +174,10 @@ For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) s
 await (await import('./tools/playtest.mjs')).playtest()
 ```
 
-This drives all 66 fights, seven mission types and both Descent routes with scripted positioning and damage. For a second pass, reload Practice and call `await (await import('./tools/playtest.mjs')).playtest({ relight: true })`. It checks that each court pays its own trophy once, including overflow into the hold. For a shorter check of the four Shelf enemies, the four new Shelf fights and both Orchard branches, use `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` in a fresh Practice session. Reload to clear the temporary session. Use ordinary play to judge pacing, readability and balance.
+This runs all 66 fights, 17 missions and both Descent routes using scripted movement and damage. Reload Practice between runs. Use ordinary play to judge pacing, readability and balance.
+
+| Check | Browser console |
+|---|---|
+| Deathless rewards for all courts, including overflow into the hold | `await (await import('./tools/playtest.mjs')).playtest({ relight: true })` |
+| All 14 early missions plus three later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
+| Eight local enemies, the eight early branch, hunt and secret bosses, touch aiming, interruptions and cleanup | `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` |
