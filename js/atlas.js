@@ -180,9 +180,10 @@ export function voyage(c, hero, node, tier, relight, seed = 1 + Math.floor(Math.
 // Shared by the voyage preview and payout. The first win belongs to the crew.
 export function setChance(node, cleared, relight) {
   if (node === DESCENT) return 0;
-  if (relight) return 1;
-  if (node.key !== 'a' && node.key !== 'b') return 0;
-  return cleared ? 0.4 : 1;
+  const duel = node.key === 'a' || node.key === 'b';
+  if (duel && !cleared) return 1;
+  if (relight) return 0.6;
+  return duel ? 0.4 : 0;
 }
 
 // Called once, when rewards are paid. A rematch may improve a record but never closes a path.

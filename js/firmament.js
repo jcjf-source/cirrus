@@ -101,7 +101,7 @@ function detail(g, node, tier, relight) {
     ${descent ? '' : `<div class="sun-choice">
       <button class="quiet" data-sun="carry" aria-pressed="${!relight}">Carry sun</button>
       <button class="quiet" data-sun="relight" aria-pressed="${relight}">Relight</button></div>
-      <p class="course-help">${relight ? (node.boss ? 'Win without dying to turn one rare into the trophy. The set piece is guaranteed.' : 'One extra omen and a guaranteed set piece.') : PATRONS[patronFor(c, g.s.patron)] + ' on a perfect finisher.'}</p>`}
+      <p class="course-help">${relight ? (node.boss ? 'One extra omen. Win without dying to turn one rare into the trophy.' : 'One extra omen. If a set piece drops, missing slots come first.') : PATRONS[patronFor(c, g.s.patron)] + ' on a perfect finisher.'}</p>`}
     <div class="sail-row">
       <div class="tier-choice">
         <button aria-label="Lower ${descent ? 'depth' : 'tier'}" data-step="-1" ${tier === 0 ? 'disabled' : ''}>−</button>
