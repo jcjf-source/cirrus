@@ -3,7 +3,8 @@
 //   await fetchRealm('shelf.gate')      before anybody there asks for one: which of them are here now
 //   bodyOf('keeper', D.FOES.keeper)     'keeper' once he is here, and until then whoever stands in for him
 //   localModel(M, mat, glow, 'keeper')  wherever a host's body would be built
-import { T, GLOW, clamp, damp } from './gfx.js';
+import { T, GLOW, charMat, clamp, damp } from './gfx.js';
+import { Creature } from './creature.js';
 import { laid } from './gear.js';
 import { REST, hostModel } from './host.js';
 import { V, smooth, spring } from './limbs.js';
@@ -17,13 +18,19 @@ const FETCH = {
   usher: () => import('./mesh/foe_usher.js'),
   runner: () => import('./mesh/foe_runner.js'),
   gardener: () => import('./mesh/foe_gardener.js'),
+  cherub: () => Promise.all([import('./mesh/foe_cherub.js'), import('./local_cherub.js')]),
+  graft: () => Promise.all([import('./mesh/foe_graft.js'), import('./local_graft.js')]),
 };
-const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'], orchards: ['gardener'] };
+const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'], orchards: ['gardener', 'cherub', 'graft'] };
 const got = {}, asked = {}, skinOf = (kind) => `art/foe/${kind}.webp`;
 export const localHere = (kind) => !!got[kind];
 export const fetchLocal = (kind) =>
   (asked[kind] ??= Promise.all([FETCH[kind](), sheet(skinOf(kind))]).then(
-    ([m]) => (got[kind] = shapeOf(m.default)),
+    ([model]) => {
+      const [mesh, rig] = Array.isArray(model) ? model : [model];
+      if (rig) KINDS[kind] = { ...rig.default, loosePear: rig.loosePear };
+      return (got[kind] = shapeOf(mesh.default));
+    },
     (e) => {
       delete asked[kind]; // so that it can be asked for again
       throw e;
@@ -277,7 +284,7 @@ const KINDS = {
       size: 1.12, h: 2.9, odd: 0.5, look: { trim: 0xb98f45, vein: 0, hone: 0.5 }, rest, walk,
       moves: {
         // both of them over his head, and into the ground: the hedge comes up between
-        halo: { wind: pose({ px: -0.34, py: 0.92, pz: 0.12, a: 0, p: -0.9, fx: 0.34, fy: 0.92, fz: 0.12, lo: -0.9, lh: 0, ln: -0.2, cr: 0.0, hz: -0.1, st: 0.2, hd: -0.1 }, rest), hit: pose({ px: -0.26, py: -0.12, pz: 0.6, a: 0, p: -1.42, fx: 0.26, fy: -0.12, fz: 0.6, lo: -1.42, lh: 0, ln: 0.62, cr: 0.4, hz: 0.1, st: 0.34, hd: 0.1 }, rest), t: 0.14, hold: 1 },
+        halo: { wind: pose({ px: -0.34, py: 0.92, pz: 0.12, a: 0, p: -0.9, fx: 0.34, fy: 0.92, fz: 0.12, lo: -0.9, lh: 0, ln: -0.2, cr: 0.0, hz: -0.1, st: 0.2, hd: -0.1 }, rest), hit: pose({ px: -0.4, py: -0.02, pz: 0.8, a: 0.1, p: -1.2, fx: 0.4, fy: -0.02, fz: 0.8, lo: -1.2, lh: 0.1, ln: 0.6, cr: 0.3, hz: 0.04, st: 0.26, hd: 0 }, rest), t: 0.14, hold: 1 },
         // a fan of thorns off the end of one
         blow: { wind: pose({ px: -0.42, py: 0.3, pz: -0.08, a: -1.7, p: 0.2, fx: 0.4, fy: 0.1, fz: 0.42, lo: -0.3, lh: 0.5, tw: -0.7, ln: 0.1, cr: 0.15, hz: -0.1, st: 0.3 }, rest), hit: pose({ px: 0.02, py: 0.2, pz: 0.6, a: 1.0, p: -0.02, fx: 0.5, fy: -0.1, fz: 0.0, lo: -0.6, lh: -0.5, tw: 0.62, ln: 0.34, cr: 0.18, hz: 0.14, st: 0.34 }, rest), t: 0.13, hold: 0.45 },
       },
@@ -290,12 +297,16 @@ const KINDS = {
       },
       last({ j: J, f }, t) {
         J.cape.rotation.set(0, 0, 0);
+        // his skirts are heavy: they go where his legs push them, and no higher
+        for (const n of ['R', 'L']) J['sk' + n].quaternion.slerp(J['th' + n].quaternion, 0.75);
+        J.back.rotation.x = min(0.34, J.back.rotation.x);
+        J.front.rotation.x = max(-0.95, J.front.rotation.x);
         J.hoop.rotation.set(0.02 * sin(t * 1.3) - 0.3 * f.sway.x, 0, 0.035 * sin(t * 0.9) - 0.25 * f.sway.x);
       },
     };
   })(),
 };
-export const LOCALS = Object.keys(KINDS);
+export const LOCALS = Object.keys(FETCH);
 export const bodyOf = (kind, d) => (got[kind] ? kind : d?.body || kind);
 // one that cannot be fetched leaves its stand-in; the next landing asks again
 export const fetchRealm = async (node = '') => {
@@ -308,6 +319,17 @@ export function localModel(M, mat, glow, kind = M.kind) {
   const k = KINDS[kind], rig = rigOf(kind), shape = got[kind];
   if (!shape) throw new Error(kind + ' was not fetched');
   dress(mat, kind);
+  if (rig.bones) {
+    new Creature(M, mat, glow, k, shape, rig);
+    // FX disposes its materials. The projectile can share geometry and the
+    // painting, but the Cherub still needs its own material after impact.
+    if (k.loosePear) M.throwPear = () => {
+      const skin = charMat(0xffe6c0, 0.22, { cut: mat.userData.u.uCut.value, ...k.look });
+      dress(skin, kind);
+      return k.loosePear(M, skin);
+    };
+    return;
+  }
   // set up before he is first moved
   hostModel(M, mat, glow, kind, { k, shape, bones: rig.BONES, frames: rig.FRAMES, size: rig.SIZE, hang: rig.hang });
   k.start?.(M.host);

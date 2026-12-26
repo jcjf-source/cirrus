@@ -2,7 +2,7 @@
 
 **Eight regional enemies are playable and 40 more are proposed.** The [shared roster](#shared-roster-in-the-game) brings the current total to **21 non-boss types**. Four locals per realm would bring it to 61. The [66 boss encounters](BOSSES.md), elite variants and summoned hazards are counted separately.
 
-The Usher, Keeper, Runner, Mason and Gardener have painted models. The Cherub, Maw and Hart still borrow bodies. A failed painting falls back to the original body for that voyage. Keep the combat IDs in [shelf.js](js/shelf.js) and [orchard.js](js/orchard.js) when changing the artwork. The enemies in realms 3–12 are concepts.
+The Usher, Keeper, Runner, Mason, Gardener, Cherub and Hart have painted models. The Orchard Maw still borrows the Bellbearer’s body. A failed painting falls back to the original body for that voyage. Keep the combat IDs in [shelf.js](js/shelf.js) and [orchard.js](js/orchard.js) when changing the artwork. The enemies in realms 3–12 are concepts.
 
 ## Where to start
 

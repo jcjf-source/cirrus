@@ -13,7 +13,12 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
   const cherub = await arena('cherub'), victim = extra('gardener', 0, 0);
   place(g.p, 0, 3);
   place(cherub, 0, -6);
+  check(painted(cherub) && cherub.m.pearAt && cherub.m.host.j.pear, 'The Cherub carries a painted pear');
   ready(cherub);
+  const thrown = cherub.crop.fx.mesh;
+  check(cherub.m.pear === false && cherub.m.host.j.pear.scale.x < 0.001 &&
+    thrown.material !== cherub.m.mat && thrown.material.userData.u.uArt.value === cherub.m.mat.userData.u.uArt.value,
+    'The released pear keeps its painting and leaves the hands empty');
   place(g.p, 0, 0);
   wait(() => cherub.crop?.locked, 'pear stops tracking');
   const target = cherub.crop.at;
@@ -21,6 +26,7 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
   place(g.p, 5, 0);
   place(victim, 0, 0);
   wait(() => !cherub.crop, 'pear impact');
+  check(!thrown.parent && cherub.m.host.j.pear.scale.x < 0.01, 'The thrown pear breaks on impact before a new one grows');
   check(victim.hp < victim.max && victim.stun > 0 && grove(g).fruit.length === 1, 'Pear breaks a Gardener’s guard and leaves fruit');
   g.p.um = 10;
   Object.assign(g.p, target);
@@ -89,6 +95,7 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
   check(!maw.chew && g.p.hp < before, 'A hungry Maw bites the player');
 
   const hart = await arena('graft');
+  check(painted(hart) && hart.m.graftAt && hart.m.host.j.cradle, 'The Hart has an attachment between its antlers');
   for (const f of g.foes) f.cd = 60;
   place(hart, 0, 0);
   place(g.p, 5, 0);
@@ -110,11 +117,16 @@ export async function checkGrove({ g, arena, ready, place, wait, check, ticks, s
   ready(hart);
   wait(() => hart.crop?.move === 'swing', 'grafted branch');
   check(hedge.gone && !ally.hedge && !ally.stun, 'The Hart tears up a whole hedge');
+  const branch = hart.crop.fx.mesh;
+  ticks(4);
+  check(hart.m.feast === 1 && branch.position.distanceTo(hart.m.graftAt()) < 0.001,
+    'The uprooted branch stays between the antlers as the Hart turns');
   const hp2 = g.p.hp;
   g.practice.safe = false;
   place(g.p, 0, 0);
   wait(() => !hart.crop, 'graft swing');
   check(g.p.hp === hp2, 'Inside the hook is safe');
+  check(!branch.parent && !hart.m.feast, 'The swing releases its branch and clears the feeding glow');
   place(hart, 0, 0);
   place(g.p, 4, 0);
   dropFruit(g, { x: hart.x - 1.2, z: hart.z });

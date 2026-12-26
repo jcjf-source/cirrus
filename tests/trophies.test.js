@@ -141,7 +141,7 @@ test('fixed silhouettes, icons and full-set colours work without changing the so
         const kit = fittings(worn, { sword: base });
         assert.equal(kit.sword.base, base);
         const shape = swordLook(kit.sword);
-        assert.equal(shape, [0, 1, 2, 3, 1, 1][base]);
+        assert.equal(shape, base);
         const own = 'art/ui/item-' + (list[base].icon ?? 'sword-' + base) + '.webp';
         assert.equal(path, existsSync(new URL('../' + own, import.meta.url)) ? own : 'art/ui/item-sword-' + (list[base].look ?? base) + '.webp');
       }
@@ -156,6 +156,11 @@ test('fixed silhouettes, icons and full-set colours work without changing the so
     const sample = fittings(worn, { set: set.id });
     const look = heroLook(sample);
     assert.equal(look.set, set.id);
+    if (set.id === 'storm') {
+      assert.deepEqual([look.gloves, look.boots], [4, 4]);
+      const mixed = { ...sample, chest: { slot: 'chest', set: 'condemned' } };
+      assert.deepEqual(heroLook(mixed), { ...look, chest: 3 });
+    }
     if (set.id === 'condemned') {
       assert.equal(swordLook(sample.sword), 6);
       assert.equal(swordLook({ base: sample.sword.base }), 0);
