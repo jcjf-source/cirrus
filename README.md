@@ -2,6 +2,8 @@
 
 A dark baroque action RPG prototype among floating islands. You are a gladiator of the dark with a giant two-handed sword, fighting the creatures of light.
 
+See the [development roadmap](ROADMAP.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
+
 ## Run it
 
 There is no build step, but the browser needs a web server rather than a file opened directly:

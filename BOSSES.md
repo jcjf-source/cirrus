@@ -1,0 +1,177 @@
+# Cirrus · Boss concepts
+
+**66 distinct encounters across the full game** is a proposed target. Six rulers have fights today. The other 60 entries are candidates for selection, including six endgame encounters. Names, mechanics, routes and clues are open to change. A pair or flock fought together counts once. Rematches, extra phases and difficulty variants add no entries.
+
+## How a realm plays
+
+Each realm has 12 permanent nodes. One arrival splits into two branches of three nodes each. Each branch ends in a different boss. Either victory opens a shared approach and the ruler. The last three nodes are a bounty board hunt, a clue site and a hidden fight. Unlock the hunt directly from the chart after finding the bounty. Reveal the hidden fight by solving the clue.
+
+- **Fast route** — Fight one branch boss and the ruler per realm, giving 24 distinct campaign fights. Leave the other branch open for later.
+- **Collectors** — Return for the other branch, hunt and secret. Show discovered encounters, best clears and missing rewards in a shipboard bestiary. Give defeated bosses a direct rematch at selectable difficulty.
+- **Rewards** — Branches target different sets. Hunts guarantee a named crafting component. Secrets award a new fragment behaviour or collectible. Rulers unlock patrons. Keep essential progression available on either branch.
+- **First experiment** — On the Shelf, let Pascal guard The Condemned and the Nine Doves guard Regalia of the Storm. Compare a single charging opponent with a distributed flock before building the rest. Use Aurelienne for the finale.
+
+## Roster
+
+### 1. Halcyon Shelf
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | Pascal, Keeper of the Steps | Bait his descending shield rush into a stair landing to tip him over. |
+| Route B | The Nine Doves | Scatter the flock to isolate the bird carrying the crown. |
+| Hunt | Dame Parasol | Fight inside her moving shade, then step out when she snaps it shut. |
+| Secret | The Other Guest | It repeats the last three moves you made beside the fountain. |
+| Ruler | Aurelienne, the Kindly Light | Break her guard and survive the unmasking. |
+
+**Secret clue** — The empty fountain reflects somebody else.
+
+### 2. Painted Orchards
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Orchard Widow | Cut the trellises she travels along to force her down. |
+| Route B | Pippin, the Last Seed | Catch the bouncing seed before it grows a fresh body. |
+| Hunt | The Gleaner | Race it to fallen fruit or face the attacks each variety grants. |
+| Secret | The Guest Beneath the Table | See the floor lift before a mouth swallows an entire row. |
+| Ruler | Florimond, the Well Fed | Read the charge as blossom gives way to bare hands. |
+
+**Secret clue** — Leave the fruit on every offering plate.
+
+### 3. Thousand Lamps
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | Sister Wick | Her burning trail follows the route you took a moment ago. |
+| Route B | The Wax Bailiff | When it hardens, lure it back through its own molten footprints. |
+| Hunt | The Snuffer | Carry a flame between braziers while a giant bell tries to cage you. |
+| Secret | The Uncounted Soul | Only its shadow can be struck. Move the lamp to draw it within reach. |
+| Ruler | Ignace, the Lamplighter | Steal safe ground as the lantern coat opens. |
+
+**Secret clue** — Extinguish every numbered lamp and leave the extra one burning.
+
+### 4. Choir Stair
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Precentor | Interrupt a conducting gesture to change which choir attacks next. |
+| Route B | The Bell Without a Tongue | Aim its swinging clapper at the bell to stun it. |
+| Hunt | The Glass Soloist | Find the reflection that casts a shadow before the panes fire. |
+| Secret | The Rest | Every attack you make fills a bar of music it plays back as hazards. Leave gaps. |
+| Ruler | Evensong, the Voice of All | Follow the beat as the faces split into canon. |
+
+**Secret clue** — Cross the final stair without sounding its bells.
+
+### 5. Silent Sea
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Anchorite | Wind its dragging chain around a bollard to shorten its reach. |
+| Route B | Mother of Pearls | Close shells in the right order to redirect a rolling pearl. |
+| Hunt | The Undertow | Ride alternating currents across the deck to reach its breathing vents. |
+| Secret | The Drowned Lighthouse | A rotating beam leaves a solid bridge in its wake. Chase it to the lens. |
+| Ruler | Admiral Vesper, the Last Ashore | Turn a stranded flagship broadside to board its exposed heart. |
+
+**Secret clue** — Ring a buoy from below the waterline.
+
+### 6. Court of Hours
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Borrower | It steals your next dodge and uses it to evade a blow. Bait it with a quick strike. |
+| Route B | The Pendulum Twins | Cross their swing paths to make them collide. |
+| Hunt | The Late Courier | Intercept parcels before they deliver delayed versions of earlier attacks. |
+| Secret | Yesterday's Champion | Duel the route you recorded on the way into the arena. |
+| Ruler | Meridian, the Stolen Noon | A clock hand restores terrain and old attacks as it sweeps past. |
+
+**Secret clue** — Return to the first dial after the last has stopped.
+
+### 7. Ivory Throne
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Standard Bearer | Topple each standard to open a gap in the advancing ranks. |
+| Route B | The King's Measure | A lance marks a distance. Cross the mark before the thrust locks in. |
+| Hunt | The Last Juror | Stand on a verdict tile to choose which of two sentences to face. |
+| Secret | The Empty Armour | Separate the sword from the suit before either can reassemble. |
+| Ruler | Sorrel, the First to Kneel | Recognise the open palm and hold your strike through the counter. |
+
+**Secret clue** — Kneel before the seat after clearing both courts.
+
+### 8. Foundry of Wings
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Riveter | Pull its tethered rivets across the hammer's path. |
+| Route B | The Quench | Alternate steam and cold vents to crack its casing. |
+| Hunt | The Flight Test | Dodge a diving prototype so it crashes through its own launch rails. |
+| Secret | The First Feather | One blade splits with every hit until you herd the pieces into a furnace. |
+| Ruler | Oria, Who Taught Iron to Fly | Ground a flying forge by overloading one wing at a time. |
+
+**Secret clue** — Finish a casting cycle without losing a mould.
+
+### 9. Archive of Names
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Index | Follow the numbered tabs as shelves rearrange the arena. |
+| Route B | The Bookbinder | Break the spine linking two enemies before damage transfers back to you. |
+| Hunt | Saint Errata | Its corrections turn yesterday's safe marks into the next attack. |
+| Secret | The Unwritten Child | Lead ink across a blank floor to reveal where the giant is standing. |
+| Ruler | The Redactor | Rescue erased skill names from the margins to restore your loadout. |
+
+**Secret clue** — Recover three pages bearing your own name.
+
+### 10. Winter Basilica
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Snow Sexton | Read the footprints circling you in a blizzard. |
+| Route B | The Reliquary Bear | Bait a paw strike to split the icy shrine on its back. |
+| Hunt | The Skater | Score lines in the ice to deflect its next sweeping pass. |
+| Secret | The Warm Stranger | Its welcoming fire slowly shrinks the island. Push it back towards the rim. |
+| Ruler | Yselle, the Last Thaw | Choose which frozen aisle to thaw and which buried guardian to release. |
+
+**Secret clue** — Carry a living ember to the crypt.
+
+### 11. Garden of Eclipses
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Heliotrope | Rotate its flower head by moving, then aim its beam into its roots. |
+| Route B | The Grafter | Sever borrowed limbs before they flower into different attacks. |
+| Hunt | Saint Umbel | Stand in a petal's shadow to survive the pulse, then flee the falling petal. |
+| Secret | The Root Above | Watch the canopy's reflection to predict strikes from below. |
+| Ruler | The Two Gardeners | Swap a single shadow between rival suns to expose each gardener in turn. |
+
+**Secret clue** — Align three shadows on the sundial.
+
+### 12. The Unsetting
+
+| Role | Boss | Fight idea |
+|---|---|---|
+| Route A | The Horizon | A wall of daylight folds the arena. Escape through the breaks you cut in it. |
+| Route B | The Sun Eater's Herald | Knock fragments of the sun away before it swallows them. |
+| Hunt | The Golden Minute | Choose one hazard to freeze in place while the others accelerate. |
+| Secret | Evening, At Last | Protect a moving patch of twilight from a star trying to relight itself. |
+| Ruler | Haemuri, the Almost Dragon | Attack reachable coils and track where the serpent will re-enter. |
+
+**Secret clue** — Let the evening bell ring after Haemuri falls.
+
+## Six endgame encounters
+
+These optional fights sit outside the 144 campaign nodes. Each unlock is permanent and costs nothing to retry.
+
+| Encounter | Discovery | Fight idea |
+|---|---|---|
+| The Collector of Suns | Carry the stolen sun to victory in three realms | It mounts your borrowed miracles in a rotating crown. Break a socket to reclaim that power mid-fight. |
+| The Shipbreaker | Complete three retaliation hunts | Fight along your own galleon. Sever boarding lines to change where its hands can grip the hull. |
+| The Choir Below | Bind a miracle in the Descent | The creature sings through cracks beneath the floor. Seal vents to choose where it will surface. |
+| The Thirteenth Seat | Recruit all twelve rulers | An unseen host exchanges your arena with rooms at a banquet. Track the sole place setting that travels with you. |
+| The Cartographer | Discover all twelve secret bosses | The map folds into a moving labyrinth. Tear out a bridge to strand its maker on your island. |
+| The First Night | Defeat the other five endgame bosses | Your shadow carries the only light. Separate from it to expose the creature, then reunite before darkness closes in. |
+
+## Production checks
+
+Prototype the defining action before commissioning a full model. Test melee reach, ranged targeting, summon behaviour and touch controls. Give every tell a visible shape, including musical cues. Protect basic movement and a reliable attack when experimenting with stolen abilities. A secret should leave a discoverable clue and allow a quick retry.
+
+Track implementation separately from concept selection. Use the [existing art index](ART_DIRECTION.md) for the six current rulers and [roadmap](ROADMAP.md) for rollout.
