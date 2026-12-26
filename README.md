@@ -21,6 +21,8 @@ Play the opening voyage as the Gladiator. Defeat Aurelienne to steal **Second Ve
 Open **The Firmament** with **G**, from the pause menu or by boarding the ship after a victory. Selecting a destination previews its objective, omens, gear level and rewards. Setting sail abandons the current encounter. Returning to a cleared boss skips the intervening islands.
 
 - **The Halcyon Shelf** has two paths. Fountain Court leads to the altar and Pascal, who drops The Condemned. Honour Guard leads to the Tide and the Nine Doves, who drop Regalia of the Storm. Either duel unlocks the approach to Aurelienne. Both unlock Dame Parasol. After the ruler, solve Three Signs to find the Other Guest.
+- **Threat** rises as you cross realms. Gates, rulers, hunts and secrets add a level. Your tier raises it further. The chart previews the resulting gear level.
+- **Deathless trophies** are available from all 66 bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
 - **Farming sets** — The first crew victory in either branch duel awards a piece. Ordinary rematches have a 40% chance. The Firmament shows which slots the active hero still needs, counting equipped items, the bag and the ship’s hold.
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and guarantees a piece of the featured set, preferring missing pieces. Guaranteed equipment waits on the chart if your bag fills up.
 - **The Descent** opens after defeating Ignace in the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
@@ -31,6 +33,8 @@ The map covers 12 realms and 144 campaign sites. Six bosses have original models
 ### Practice and artwork
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
+
+To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Select a practice outfit or blade. Front, side, back and blade views use a separate mannequin. On a normal crew, select a bag item and press **Try on** to compare without equipping it.
 
 Choose a Shelf enemy at the foot of the Firmament and click **Fight pack**. This takes you straight to the citadel at the selected tier with your current kit and no omens. Press **G** to replay or switch packs. These direct links start with invulnerability enabled.
 
@@ -81,6 +85,8 @@ Keep the encounter ID when replacing assets. A portrait goes in `art/ui/boss-<id
 | `js/swarm.js` | Draws every wisp from one instanced model |
 | `js/tide.js`, `js/horde.js` | The horde: hundreds of hounds, pilgrims and fledglings, how they move and fall, and the Tide; how they are drawn |
 | `js/loot.js` | Drops, equipping, the forge |
+| `js/trophies.js`, `js/trophy_list.js` | Deathless rewards, trade-offs and the boss finder |
+| `js/wardrobe.js`, `js/regalia.js` | The Armoury, practice outfits, set colours and armour shapes |
 | `js/world.js` | Island generation, where you can walk, lawns, drifting petals |
 | `js/land.js` | Turf, paving, cliffs, vines, grass and flowers, and their paint |
 | `js/sky.js` | The sky, sun and moon, the sea of cloud, the storm under the Halcyon Terraces |
@@ -149,4 +155,4 @@ For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) s
 await (await import('./tools/playtest.mjs')).playtest()
 ```
 
-This drives all 66 fights, seven mission types and both Descent routes with scripted positioning and damage. For a shorter check of the four Shelf enemies, Pascal and the Nine Doves, use `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` in a fresh Practice session. Reload to clear the temporary session. Use ordinary play to judge pacing, readability and balance.
+This drives all 66 fights, seven mission types and both Descent routes with scripted positioning and damage. For a second pass, reload Practice and call `await (await import('./tools/playtest.mjs')).playtest({ relight: true })`. It checks that each court pays its own trophy once, including overflow into the hold. For a shorter check of the four Shelf enemies, Pascal and the Nine Doves, use `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` in a fresh Practice session. Reload to clear the temporary session. Use ordinary play to judge pacing, readability and balance.

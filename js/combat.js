@@ -8,6 +8,7 @@ import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
 import { clearPanels, smashPanels } from './partitions.js';
+import { trophyTarget } from './trophies.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
 const WEIGHT = { wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
@@ -287,7 +288,7 @@ export const Combat = (Base) =>
       if (!e.fell) e.m.free();
       this.foes = this.foes.filter((f) => f !== e);
       this.mourn(e, over);
-      this.xp(e.d.xp * (e.elite ? 5 : 1) * (e.xpk ?? 1) * D.scaleXp(s.tier));
+      this.xp(e.d.xp * (e.elite ? 5 : 1) * (e.xpk ?? 1) * D.scaleXp(this.threat));
       if (!e.weak || Math.random() < 0.3) this.drop(e);
       this.onSlay(e);
       if (this.st.killheal) this.heal(this.st.life * this.st.killheal, 1);
@@ -386,7 +387,7 @@ export const Combat = (Base) =>
       }
       if (this.slip()) return false;
       const s = this.st;
-      d *= 1 - s.armour / (s.armour + D.armourAt(this.s.tier));
+      d *= 1 - s.armour / (s.armour + D.armourAt(this.threat));
       if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
       if (s.eclipse && p.hp < s.life / 2) d *= 0.8;
       if (p.act?.id === 'leap') d *= 0.5;
@@ -455,6 +456,10 @@ export const Combat = (Base) =>
       const p = this.p;
       p.hp = 0;
       p.dead = 1;
+      if (trophyTarget(this.s) && !this.s.trophyLost) {
+        this.s.trophyLost = true;
+        this.save();
+      }
       p.act = null;
       this.hero.stop();
       this.hero.lift = this.hero.tumble = 0;

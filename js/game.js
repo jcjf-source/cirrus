@@ -277,7 +277,7 @@ class Core {
           : kind === 'wisp' && !elite
             ? this.swarm.model()
             : foeModel(who ? 'boss:' + who : d.body || kind),
-      t = this.s.tier,
+      t = this.threat,
       hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1) * (elite ? 4.8 : 1),
       o = { x, z };
     if (m === this.waits) this.waits = null;
@@ -513,7 +513,7 @@ class Core {
     else if (i === 0)
       this.ui.banner(
         this.s.isle,
-        'Tier ' + (this.s.tier + 1) + (this.s.omens.length ? ' · ' + this.s.omens.map((o) => D.OMENS.find((q) => q.id === o).name).join(', ') : ''),
+        'Threat ' + (this.threat + 1) + (this.s.omens.length ? ' · ' + this.s.omens.map((o) => D.OMENS.find((q) => q.id === o).name).join(', ') : ''),
       );
     else if (p.kind === 'vault' || p.boss) this.ui.banner(...L);
   }
@@ -1090,7 +1090,7 @@ class Core {
     this.pace = null;
     this.resize();
   }
-  studio(w, h, place) {
+  studio(w, h, place, height) {
     // draws a small set and hands back a cut-out of it, smoothed over four passes
     const r = this.r,
       S = (this.set ??= (() => {
@@ -1109,7 +1109,10 @@ class Core {
       dpr = Math.min(2, (innerWidth * this.pr) / w, (innerHeight * this.pr) / h),
       W = Math.round(w * dpr),
       H = Math.round(h * dpr),
-      cam = new T.PerspectiveCamera(30, w / h, 0.1, 100);
+      half = height * w / h / 2,
+      cam = height
+        ? new T.OrthographicCamera(-half, half, height / 2, -height / 2, 0.1, 100)
+        : new T.PerspectiveCamera(30, w / h, 0.1, 100);
     const back = place(S, cam),
       u = this.hero.mat.userData.u,
       was = u.uFlash.value;
@@ -1155,39 +1158,44 @@ class Core {
     u.uFlash.value = was;
     return c;
   }
-  heroShot(w, h) {
-    const q = this.hero,
-      k = q.cape.m;
+  // Keep a separate mannequin so inspecting a drop can't change a live
+  // attack, cloth simulation or cooldown. Only one is needed for every kit.
+  heroShot(w, h, gear = this.s.gear, view = null) {
+    const blade = view === 'blade';
     return this.studio(w, h, (S, cam) => {
-      const o = { p: q.root.position.clone(), f: q.face, s: q.spin, l: q.lift, t: q.tumble, pose: { ...q.pose }, clip: q.clip };
-      q.stop();
-      q.root.position.set(0, 0, 0);
-      q.face = 0.42;
-      q.spin = q.lift = q.tumble = 0;
-      for (let i = 0; i < 50; i++) q.update(0.03, 1.2 + i * 0.01, 0);
-      S.add(q.root, k);
-      q.sil.visible = false;
-      cam.position.set(0, 1.55, 6.4);
-      cam.lookAt(-0.12, 1.32, 0);
-      if (w > h) {
-        // a wide frame shows him from the hips up
-        cam.fov = 26;
-        cam.position.set(0, 1.85, 4.7);
-        cam.lookAt(-0.22, 1.64, 0);
+      if (!this.mannequin) {
+        const q = this.mannequin = new Hero(S);
+        q.sil.visible = q.bladeSil.visible = false;
+        for (let i = 0; i < 50; i++) q.update(0.03, 1.2 + i * 0.01, 0);
+        S.remove(q.root, q.cape.m);
+      }
+      const q = this.mannequin;
+      q.wear(D.heroLook(gear));
+      q.setSword(D.swordLook(gear.sword), gear.sword.rarity);
+      q.update(0, 1.7, 0);
+      if (blade) {
+        const sword = q.sword.clone();
+        sword.position.set(0, 0, 0);
+        sword.rotation.set(0, 0, 0);
+        S.add(sword);
+        cam.position.set(0, 0.83, 6);
+        cam.lookAt(0, 0.83, 0);
+        return () => S.remove(sword);
+      }
+      S.add(q.root, q.cape.m);
+      if (view === null) {
+        const wide = w > h, d = wide ? 4.7 : 6.4;
+        if (wide) cam.fov = 26;
+        cam.position.set(-Math.sin(0.42) * d, wide ? 1.85 : 1.55, Math.cos(0.42) * d);
+        cam.lookAt(wide ? -0.22 : -0.12, wide ? 1.64 : 1.32, 0);
+      } else {
+        const angle = { front: 0, side: -Math.PI / 2, back: Math.PI }[view];
+        cam.position.set(Math.sin(angle) * 7, 1.94, Math.cos(angle) * 7);
+        cam.lookAt(0, 1.94, 0);
       }
       cam.updateProjectionMatrix();
-      return () => {
-        q.sil.visible = true;
-        this.scene.add(q.root, k);
-        q.root.position.copy(o.p);
-        q.face = o.f;
-        q.spin = o.s;
-        q.lift = o.l;
-        q.tumble = o.t;
-        Object.assign(q.pose, o.pose);
-        q.clip = o.clip;
-      };
-    });
+      return () => S.remove(q.root, q.cape.m);
+    }, view === null ? 0 : blade ? 3.75 : Math.max(4.35, 3.5 * h / w));
   }
   swordShot(it) {
     const look = D.swordLook(it),

@@ -1,4 +1,5 @@
 // The pictures of the menus. All are paintings, cut from concept-art/ by tools/uikit.py, but for the islands and the loudspeaker, which are drawn here as SVG.
+import { swordLook } from './items.js';
 import { PORTRAITS } from './roster.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
 export const skillArt = (id) => pic(id);
@@ -11,10 +12,9 @@ export const bossArt = (id, met = true) => pic('boss-' + (met && PORTRAITS.has(i
 
 /* ---------- what can be worn ---------- */
 // one picture for each base. Six swords share three blades, as they do in his hands (look in items.js)
-const BLADE = [0, 1, 2, 0, 1, 1];
 // mythics with a painting of their own
 const MYTHIC = { crown: 'helm-crown', grasp: 'gloves-grasp', wing: 'boots-wing', heart: 'amulet-heart' };
-export const itemArt = (slot, base = 0, myth) => pic('item-' + (MYTHIC[myth] || `${slot}-${slot === 'sword' ? BLADE[base] : base}`));
+export const itemArt = (slot, base = 0, myth) => pic('item-' + (MYTHIC[myth] || `${slot}-${slot === 'sword' ? swordLook({ base }) : base}`));
 
 /* ---------- drawn ---------- */
 const stops = (a) => a.map((c, i) => `<stop offset="${(i / (a.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('');

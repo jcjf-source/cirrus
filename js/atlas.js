@@ -2,6 +2,7 @@
 // Record the best *displayed* tier so a tier-one clear is truthy.
 import { REALMS, OMENS, realmById } from './realms.js';
 import { COURTS, BEYOND } from './roster.js';
+import { TROPHIES } from './trophies.js';
 
 export const ROUTES = [
   ['arrival', 'Landing', []],
@@ -60,6 +61,7 @@ const build = (realm, i) => {
     if (key === 'hunt' || key === 'secret') omens.push(realm.omens[(j + 1) % realm.omens.length]);
     return {
       id: id + '.' + key, realm: id, key, name: names[j], type, boss, set, fragment, omens,
+      baseThreat: i + (['gate', 'ruler', 'hunt', 'secret'].includes(key) ? 1 : 0),
       eclipse: key === 'secret' ? fragments[i % 3] : undefined,
       prev: prev.map((p) => id + '.' + p), signs: key === 'clue' ? signs : undefined,
       pal: realm.pals[j % realm.pals.length],
@@ -70,14 +72,20 @@ export const REGIONS = Object.fromEntries(REALMS.map((r, i) => [r.id, build(r, i
 export const TRIALS = BEYOND.map((boss, i) => ({
   id: 'beyond.' + boss, realm: ['shelf', 'sea', 'stair', 'ivory', 'archive', 'unsetting'][i],
   key: 'beyond', type: 'Trial', name: 'The Beyond', boss, set: sets[i % 4],
+  baseThreat: [4, 5, 6, 12, 13, 14][i],
   omens: [OMENS[i].id, OMENS[i + 6].id], pal: ['halcyon', 'lilac', 'reliquary', 'noon', 'cloister', 'dusk'][i],
 }));
 export const DESCENT = {
   id: 'lamps.descent', realm: 'lamps', key: 'descent', type: 'The Descent',
-  name: 'The Descent', boss: 'lamp', set: 'vigil', omens: ['ash'], pal: 'cloister', limit: 360,
+  name: 'The Descent', boss: 'lamp', set: 'vigil', omens: ['ash'], pal: 'cloister', limit: 360, baseThreat: 3,
 };
 export const clockTime = (seconds) => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 export const NODES = Object.fromEntries([...Object.values(REGIONS).flat(), ...TRIALS, DESCENT].map((n) => [n.id, n]));
+
+// A hero's chosen tier (or Descent depth) is an offset. Records and unlocks
+// keep that offset so escalating the campaign never unlocks tiers by itself.
+// As with tiers, the first threat level is zero internally and one on screen.
+export const threatLevel = (node, tier) => node.baseThreat + tier;
 
 export function chart() {
   return { records: {}, opened: [], carried: [], fragments: [], eclipses: [], bound: false, hunts: [] };
@@ -126,7 +134,10 @@ export function voyage(c, hero, node, tier, relight, seed = 1 + Math.floor(Math.
   if (!node || gate(c, node)) return null;
   const omens = node.omens.slice(), descent = node === DESCENT;
   tier = Math.max(0, Math.min(descent ? hero.depth : hero.best, Math.floor(tier) || 0));
-  if (relight && !descent) omens.push(realmById[node.realm].omens.find((o) => !omens.includes(o)));
+  if (relight && !descent) {
+    const extra = TROPHIES[node.boss]?.omen || realmById[node.realm].omens.find((o) => !omens.includes(o));
+    omens.push(extra);
+  }
   const direct = !!node.boss && !!c.records[node.id];
   return {
     node: node.id, realm: node.realm, boss: node.boss || null, tier, omens, seed, pal: node.pal,

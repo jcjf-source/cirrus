@@ -7,11 +7,11 @@ export const Loot = (Base) =>
   class extends Base {
     /* ---------- loot ---------- */
     il() {
-      return D.itemLevel(this.s.tier, this.s.lvl);
+      return D.itemLevel(this.threat, this.s.lvl);
     }
     luck() {
       return (
-        this.s.omens.reduce((a, o) => a * (D.OMENS.find((q) => q.id === o)?.loot || 1), 1) * (1 + this.s.tier * 0.06) * (1 + (this.st?.luck || 0))
+        this.s.omens.reduce((a, o) => a * (D.OMENS.find((q) => q.id === o)?.loot || 1), 1) * (1 + this.threat * 0.06) * (1 + (this.st?.luck || 0))
       );
     }
     // every mythic power the player owns or has learned
@@ -68,7 +68,7 @@ export const Loot = (Base) =>
       if (Math.random() < 0.45) this.coins(e.x, e.z, (1 + rand(3)) | 0);
     }
     coins(x, z, n) {
-      for (let i = 0; i < n; i++) this.toss({ coin: Math.round(rand(2, 5) * (1 + this.s.tier * 0.35) * (1 + (this.st.shards || 0))) }, x, z);
+      for (let i = 0; i < n; i++) this.toss({ coin: Math.round(rand(2, 5) * (1 + this.threat * 0.35) * (1 + (this.st.shards || 0))) }, x, z);
     }
     toss(it, x, z) {
       const a = rand(TAU),
@@ -142,9 +142,9 @@ export const Loot = (Base) =>
     better(it) {
       return !this.s.gear[it.slot] || this.worth(it) > 1.01;
     }
-    // s.sift: break down on pick-up everything below this rarity (0 = nothing). Better gear, sets and mythics are always kept
+    // s.sift: break down on pick-up everything below this rarity (0 = nothing). Keep upgrades, sets, trophies and mythics
     sifts(it) {
-      return it.rarity < (this.s.sift || 0) && it.rarity < 3 && !it.set && !this.better(it);
+      return it.rarity < (this.s.sift || 0) && it.rarity < 3 && !it.set && !it.trophy && !this.better(it);
     }
     setSift(n) {
       this.s.sift = Math.max(0, Math.min(3, n | 0));
@@ -157,7 +157,7 @@ export const Loot = (Base) =>
     }
     // the same rule for what is already in the bag; returns the items, so the interface can show how many
     weaker(below = 3) {
-      return this.s.bag.filter((b) => b.rarity < below && !b.set && !this.better(b));
+      return this.s.bag.filter((b) => b.rarity < below && !b.set && !b.trophy && !this.better(b));
     }
     updateLoot(dt) {
       const p = this.p,
@@ -225,7 +225,8 @@ export const Loot = (Base) =>
       this.s.bag.push(it);
       it.fresh = 1;
       sfx('ui');
-      const bare = !this.s.gear[it.slot];
+      // A drawback always needs an explicit decision, even for an empty slot.
+      const bare = !it.trophy && !this.s.gear[it.slot];
       this.ui.got(it, bare);
       if (bare) this.equip(it, true);
     }

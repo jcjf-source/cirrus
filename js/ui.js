@@ -1,7 +1,10 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
 import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
+import { wardrobe } from './wardrobe.js';
+import { trophyList } from './trophy_list.js';
 import { DESCENT, OBJECTIVES, clockTime } from './atlas.js';
+import { trophyStats, trophyTarget } from './trophies.js';
 import { guardCount, SHELF_FOES } from './shelf.js';
 import { rel } from './lift.js';
 import { T, clamp } from './gfx.js';
@@ -259,6 +262,7 @@ export class UI {
       $('#voyage').hidden = true;
       if (game.docked) {
         game.docked = game.s.finished = false;
+        delete game.s.trophyLost;
         game.save();
       }
       game.paused = false;
@@ -526,7 +530,7 @@ export class UI {
   got(it, worn) {
     const c = D.colorOf(it),
       myth = it.myth && D.MYTHICS.find((m) => m.id === it.myth),
-      sub = [worn && 'Equipped', it.set ? D.setOf(it).name : it.rarity > 1 && D.RARITY[it.rarity].name].filter(Boolean).join(', '),
+      sub = [worn && 'Equipped', it.set ? D.setOf(it).name : it.trophy ? 'Deathless trophy' : it.rarity > 1 && D.RARITY[it.rarity].name].filter(Boolean).join(', '),
       d = el(
         `r${it.rarity}${it.set ? ' set' : ''}`,
         `<span class="pic">${this.icon(it)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
@@ -572,6 +576,9 @@ export class UI {
   }
   died() {
     this.drop();
+    $('#dead p').textContent = this.g.s.trophyLost
+      ? 'Trophy lost. Rise to win the set piece, or relight the court for another attempt.'
+      : 'Shadows do not stay down.';
     $('#dead').hidden = false;
   }
   cine(v) {
@@ -597,6 +604,8 @@ export class UI {
       if (run.ebb) return timer + (run.stolen && !shrine?.done ? 'Bind the flame or face Ignace' : 'Defeat Ignace');
       return timer + (g.parade?.done || g.tide ? 'Break the Tide' : 'Ambush the procession');
     }
+    const trophy = trophyTarget(g.s);
+    if (trophy) return g.s.trophyLost ? 'Trophy lost · Set still available' : 'Deathless · ' + D.baseName(trophy);
     if (objective?.drill) return g.practice.safe ? 'Practice · Invulnerable' : 'Practice';
     if (objective?.signs) return 'Signs · ' + node.signs.split('').join(' → ') + ' · ' + objective.solved + '/3';
     if (objective?.key === 'watch' && shrine?.on)
@@ -1032,6 +1041,7 @@ export class UI {
 
   /* ---------- panels ---------- */
   pickSel() {
+    this.fitting = this.tracking = null;
     // land on something new if there is any, otherwise leave a phone's small screen clear
     const s = this.g.s;
     if (this.tab === 'gear' && !s.bag.includes(this.sel)) this.sel = WIDE.matches ? s.bag.find((b) => b.fresh) || s.gear.sword : null;
@@ -1113,9 +1123,10 @@ export class UI {
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
     const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${it.set ? 'set' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${up ? ', better than what you wear' : ''}">${this.art(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
+    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${up ? ', better than what you wear' : ''}">${this.art(it)}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh ? '<u></u>' : ''}</button>`;
   }
   kind(it) {
+    if (it.trophy) return it.myth ? 'Imprinted trophy' : 'Trophy';
     return it.set ? 'Set piece' : it.rarity === 2 && it.myth ? 'Imprinted' : D.RARITY[it.rarity].name;
   }
   // wear whatever improves you, one piece at a time, until nothing does
@@ -1125,6 +1136,7 @@ export class UI {
       let b = null,
         bv = 1.01;
       for (const it of this.g.s.bag) {
+        if (it.trophy || this.g.s.gear[it.slot]?.trophy) continue;
         const v = this.g.s.gear[it.slot] ? this.g.worth(it) : 9;
         if (v > bv) {
           bv = v;
@@ -1138,6 +1150,8 @@ export class UI {
     return n;
   }
   gear() {
+    if (this.fitting) return wardrobe(this);
+    if (this.tracking) return trophyList(this);
     const g = this.g,
       s = g.s,
       st = g.st,
@@ -1149,7 +1163,7 @@ export class UI {
     if (this.forging) return this.forge(this.sel);
     const val = new Map(s.bag.map((b) => [b, s.gear[b.slot] ? g.worth(b) : 9])),
       junk = g.weaker(Math.max(2, s.sift)),
-      ups = s.bag.filter((b) => val.get(b) > 1.01).length,
+      ups = s.bag.filter((b) => !b.trophy && !s.gear[b.slot]?.trophy && val.get(b) > 1.01).length,
       side = (l) => l.map((k) => (k in D.SLOTS ? this.cell(s.gear[k], k) : '')).join(''),
       known = ['helm', 'amulet', 'gloves', 'ring', 'sword', 'chest', 'boots'],
       stat = (k, v, n) => `<div>${glyph(k)}<b>${brief(v)}</b><span>${n}</span></div>`,
@@ -1157,10 +1171,10 @@ export class UI {
       bag = [...s.bag].sort((a, b) => (b.fresh || 0) - (a.fresh || 0) || rank(b) - rank(a) || b.il - a.il),
       pad = Math.max(12, Math.ceil(bag.length / 6) * 6) - bag.length;
     $('#pbody').innerHTML =
-      `<div class="scroll wear"><div class="doll"><div id="shot"></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
+      `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
       `<div class="scroll hold"><div class="cap"><span>Bag <b>${s.bag.length}</b> / 30</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div><div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${bag.length ? '' : '<p class="note">Nothing in the bag. The islands are full of people with better things than you.</p>'}` +
-      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Anything better than what you wear is kept. So are sets and mythics.</p></div></div>` +
+      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keep upgrades, sets, mythics and trophies. Equip trophies by hand.</p></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
@@ -1181,6 +1195,23 @@ export class UI {
           if (f(e.currentTarget) !== false) this.keep();
         };
     };
+    const inspect = (item) => {
+      this.fitting = { item, angle: 'front' };
+      this.render();
+      $('#pbody').scrollTop = 0;
+      $('#fb').focus({ preventScroll: true });
+      return false;
+    };
+    on('#find-trophy', () => {
+      const { slot, base } = this.sel;
+      this.tracking = { slot, base };
+      this.render();
+      $('#pbody').scrollTop = 0;
+      $('#fb').focus({ preventScroll: true });
+      return false;
+    });
+    on('#inspect', () => inspect(null));
+    on('#try-on', () => inspect(this.sel));
     on('#best', () => {
       const n = this.best();
       this.toast(n === 1 ? 'One piece changed' : `${n} pieces changed`);
@@ -1196,7 +1227,7 @@ export class UI {
     });
     on('#sc', (b) => {
       // the rare things are worth a second tap
-      if ((this.sel.rarity === 3 || this.sel.set) && !b.dataset.sure) {
+      if ((this.sel.rarity === 3 || this.sel.set || this.sel.trophy) && !b.dataset.sure) {
         b.dataset.sure = 1;
         b.textContent = 'Really?';
         return false;
@@ -1228,8 +1259,15 @@ export class UI {
       };
   }
   head(it) {
-    const worn = this.g.s.gear[it.slot] === it;
-    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${this.kind(it)} ${it.set ? '· ' : ''}${D.SLOTS[it.slot].toLowerCase()}, item level ${it.il}${worn ? ', worn' : ''}</div>`;
+    const worn = this.g.s.gear[it.slot] === it, base = D.baseName(it);
+    const style = it.name.includes(base) ? '' : base + ' · ';
+    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it)} ${D.SLOTS[it.slot].toLowerCase()} · Lv ${it.il}${worn ? ' · worn' : ''}</div>`;
+  }
+  trophy(it, lines, compare = () => '') {
+    if (!it.trophy) return '';
+    const name = BOSSES[it.trophy.boss].name.split(', ')[0];
+    return `<section class="trophy-roll"><h4>Deathless · ${name}</h4>${lines.filter((l) => l.kind === 'trophy')
+      .map((l) => `<p>${l.text} ${l.range ? '<small>(' + l.range.join('–') + '%)</small>' : ''}${compare(l)}</p>`).join('')}</section>`;
   }
   // powers and sets, the same on the card and at the forge
   gifts(it) {
@@ -1260,7 +1298,8 @@ export class UI {
       old = g.s.gear[it.slot],
       worn = old === it,
       f = worn ? null : this.score(it),
-      sum = (q, k) => (q?.st[k] || 0) + (q?.imp?.[k] || 0),
+      incoming = trophyStats(it), outgoing = old ? trophyStats(old) : {},
+      sum = (q, k) => (q?.st[k] || 0) + (q?.imp?.[k] || 0) + ((q === it ? incoming : outgoing)[k] || 0),
       isPc = (k) => (D.STAT[k] || [])[1],
       num = (v, p) => (p ? pc(Math.abs(v)) : Math.abs(v) < 10 ? String(Math.round(Math.abs(v) * 10) / 10) : brief(Math.abs(v))),
       delta = (v, n, pct) => {
@@ -1279,17 +1318,18 @@ export class UI {
       lost =
         worn || !old
           ? []
-          : [...new Set([...Object.keys(old.imp || {}), ...Object.keys(old.st)])].filter(
-              (k) => !(k in it.st) && !(k in (it.imp || {})) && sum(old, k) > 0,
+          : [...new Set([...Object.keys(old.imp || {}), ...Object.keys(old.st), ...Object.keys(outgoing)])].filter(
+              (k) => !(k in it.st) && !(k in (it.imp || {})) && !(k in incoming) && sum(old, k) !== 0,
             );
-    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''} ${worn ? 'worn' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}</div><button id="sx" aria-label="Put away">×</button></div>${
+    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''} ${worn ? 'worn' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}<button id="find-trophy">Find trophies</button>${!worn && (it.set || !['amulet', 'ring'].includes(it.slot)) ? '<button id="try-on">Try on</button>' : ''}</div><button id="sx" aria-label="Put away">×</button></div>${
       f
         ? `<div class="vs">${old ? delta(f.v - 1, 'overall', 1) : ''}${delta(f.d, 'damage', 1)}${delta(f.l, 'life')}${delta(f.r, 'armour')}</div>`
         : ''
-    }${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${list(
+    }${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st || l.k in incoming ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${this.trophy(it, L,
+      (l) => l.k in it.st ? '' : diff(sum(it, l.k) - sum(old, l.k), isPc(l.k)))}${list(
       'affix',
       (l) => `<li>${l.text} ${diff(sum(it, l.k) - sum(old, l.k), isPc(l.k))}${this.grade(l)}</li>`,
-    )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li>Loses ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${this.gifts(it)}<div class="acts">${
+    )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li class="${sum(old, k) < 0 ? 'good' : ''}">${sum(old, k) < 0 ? 'Restores' : 'Loses'} ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${this.gifts(it)}<div class="acts">${
       worn ? '' : '<button id="eq" class="main">Equip</button>'
     }${this.canForge(it) ? `<button id="fg">${glyph('forge')}Forge</button>` : ''}${worn ? '' : `<button id="sc" aria-label="Scrap for ${D.scrapValue(it)} shards">Scrap <small>${glyph('shard')}+${D.scrapValue(it)}</small></button>`}</div></div>`;
   }
@@ -1326,12 +1366,12 @@ export class UI {
       )
         .map((l) => `<li class="${l.kind} ${hit && (hit === 'up' || (hit === 'tm' && l.kind === 'base')) ? 'new' : ''}">${l.text}</li>`)
         .join('')}</ul></div><div class="seat">${seat.map((q) => this.cell(q, q.slot)).join('')}</div></div>` +
-      `<div class="scroll works">` +
+      `<div class="scroll works">${this.trophy(it, L)}` +
       (has
         ? `<section><div><h4>Temper</h4><div class="pips">${Array.from({ length: D.TEMPER_MAX }, (_, i) => `<i class="${i < t ? 'on' : ''} ${hit === 'tm' && i === t - 1 ? 'new' : ''}"></i>`).join('')}</div><p>${t >= D.TEMPER_MAX ? 'As hard as it will ever be' : `${it.dmg ? 'Damage' : 'Armour'} 8% stronger`}</p></div>${D.canTemper(it) ? pay('tm', D.temperCost(it), 'Temper', 1) : ''}</section>`
         : '') +
       (g.canRaise(it)
-        ? `<section><div><h4>Raise</h4><p>Lift every number from level ${it.il} to level <b>${il}</b>, what falls here now</p></div>${pay('up', D.raiseCost(it, il), 'Raise')}</section>`
+        ? `<section><div><h4>Raise</h4><p>Raise base stats and affixes from level ${it.il} to <b>${il}</b>.${it.trophy ? ' The trophy roll stays fixed.' : ''}</p></div>${pay('up', D.raiseCost(it, il), 'Raise')}</section>`
         : '') +
       (cut.length
         ? `<section class="lines"><h4>Swap a line, by luck</h4>${L.filter((l) => l.kind === 'affix' && cut.includes(l.k))
@@ -1744,7 +1784,7 @@ export class UI {
   }
 
   /* ---------- the voyage ---------- */
-  voyage() {
+  voyage(target) {
     const g = this.g;
     if (g.mode !== 'play' || g.leaving) return;
     if (g.bossDead && !g.s.finished) {
@@ -1758,6 +1798,6 @@ export class UI {
     $('#panel').hidden = true;
     g.paused = true;
     $('#voyage').hidden = false;
-    firmament(this);
+    firmament(this, target);
   }
 }

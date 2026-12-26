@@ -2,9 +2,10 @@
 import { sfx } from './audio.js';
 import { pick } from './random.js';
 import { COURTS } from './roster.js';
-import { NODES, record, DESCENT, clockTime, setChance } from './atlas.js';
+import { NODES, record, DESCENT, clockTime, setChance, threatLevel } from './atlas.js';
 import { bombard, omenName } from './fragments.js';
 import { practiceKit } from './practice.js';
+import { trophyTarget } from './trophies.js';
 import * as D from './data.js';
 
 export const PATRONS = {
@@ -30,6 +31,9 @@ export const Campaign = (Base) =>
     }
     get node() {
       return NODES[this.s.node];
+    }
+    get threat() {
+      return threatLevel(this.node, this.s.tier);
     }
     get conquest() {
       return this.account.chart;
@@ -63,6 +67,7 @@ export const Campaign = (Base) =>
         if (drill) this.practice.preview = NODES[v.node];
       }
       Object.assign(this.s, v, { first: false, finished: false });
+      delete this.s.trophyLost;
       this.docked = false;
       this.begin();
     }
@@ -116,6 +121,8 @@ export const Campaign = (Base) =>
     }
     onClear() {
       if (this.s.finished) return;
+      const trophy = trophyTarget(this.s) && !this.s.trophyLost && !this.p.dead
+        ? D.makeTrophy(this.il() + 1, this.s.boss) : null;
       this.s.finished = true;
       const s = this.s, { node, first, learned, fast, eclipse } = record(this.conquest, s, this.run),
         ruler = node.key === 'ruler';
@@ -129,6 +136,7 @@ export const Campaign = (Base) =>
         const missing = D.missingSetPieces(s, set);
         this.reward(D.makeItem(this.il(), 2, null, null, pick(missing.length ? missing : set.pieces)));
       }
+      if (trophy) this.reward(trophy);
       if (node.key === 'hunt') s.shards += 100;
       if (node.key === 'beyond' && first) this.reward(this.make(3));
       if (this.run) {
@@ -140,6 +148,7 @@ export const Campaign = (Base) =>
       }
       if (ruler && first) this.after(7.5, () => this.ui.banner(this.realm().name, this.realm().end));
       this.save();
+      return trophy;
     }
 
     /* ---------- the star chart ---------- */

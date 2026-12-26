@@ -859,10 +859,12 @@ export const BossFight = (Base) =>
       sfx('big');
       sfx('victory');
       s.clears++;
-      this.onClear();
+      const trophy = this.onClear();
       s.kills++;
-      this.xp(e.d.xp * D.scaleXp(s.tier));
+      this.xp(e.d.xp * D.scaleXp(this.threat));
       const L = [s.first ? 3 : Math.random() < 0.25 * Math.sqrt(this.luck()) ? 3 : 2, 2, 2, 1, 1];
+      // The trophy went straight to the bag or hold instead of one random rare.
+      if (trophy) L.splice(2, 1);
       L.forEach((r, k) => this.after(0.3 + k * 0.16, () => this.toss(this.make(r, r === 2 && k === 1 ? 'sword' : null, 1), e.x, e.z)));
       this.coins(e.x, e.z, 14);
       this.p.flasks = 3;

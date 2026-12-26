@@ -57,7 +57,7 @@ export const Encounters = (Base) =>
   class extends Base {
     populate(lay) {
       const S = this.s.first,
-        t = this.s.tier;
+        t = this.threat;
       this.enc = {};
       this.parade = null;
       this.shrine = null;
@@ -249,7 +249,7 @@ export const Encounters = (Base) =>
           x0 = P.x - fx * R,
           z0 = P.z - fz * R,
           front = this.node.id === 'shelf.east' ? ['runner', 'wisp', 'wisp', 'wisp', 'wisp'] : ['candle', 'votary', 'votary', 'choir', 'choir'],
-          line = [...(this.s.tier > 1 ? ['bellbearer'] : []), ...front, 'hart', 'votary', 'votary', 'sentinel', ...(this.s.tier > 1 ? ['choir', 'choir'] : [])];
+          line = [...(this.threat > 1 ? ['bellbearer'] : []), ...front, 'hart', 'votary', 'votary', 'sentinel', ...(this.threat > 1 ? ['choir', 'choir'] : [])];
         let row = 0,
           col = 0;
         for (const k of line) {
@@ -391,7 +391,7 @@ export const Encounters = (Base) =>
         A.left = ALTAR;
         A.n = 0;
         A.next = 1.2;
-        A.max = A.hp = 240 * D.scaleDmg(this.s.tier);
+        A.max = A.hp = 240 * D.scaleDmg(this.threat);
         this.ui.banner('Keep It Dark', 'Guard the altar until the light gives up. It will not give up quietly.');
         this.fx.ring(A.x, A.z, 9, 0x6b2468, 0.8);
         this.fx.beam(A.x, A.z, 1.4, 0x6b2468, 1);
