@@ -64,7 +64,7 @@ export const RIGS = {
     K: 0.002, floor: 1466, front: 590, side: 1315, back: 2026,
     hips: 745, waist: 650, neck: 335,
     arm: [[165, 420, 1283], [243, 587, 1252], [350, 758, 1309]], palm: 56,
-    leg: [[88, 775, 1318], [106, 1085, 1300], [112, 1400, 1267]], toe: 0.24, wide: 0.24,
+    leg: [[88, 775, 1318], [106, 1085, 1300], [112, 1400, 1267]], toe: 0.12, wide: 0.24,
     skirt: { front: [660, 1425], back: [660, 1212] },
     gear: [-560, 900, 1315],
     more: { hoop: [60, 425, 1200] },
@@ -73,9 +73,16 @@ export const RIGS = {
 };
 
 const made = {};
+// one with no hands has bones of its own (js/creature.js), all of them straight as it was sculpted
+function own(R, name) {
+  const at = ([x, y, z], s = 1) => [x * R.K * s, (R.floor - y) * R.K, (z - R.side) * R.K], names = Object.keys(R.bones);
+  return { ...R, name, at, BONES: Object.fromEntries(names.map((n, i) => [n, i])), FRAMES: names.map((n) => flat(at(R.bones[n]))), parent: Object.fromEntries(names.map((n) => [n, R.bones[n][3]])) };
+}
 export function rigOf(name) {
   if (made[name]) return made[name];
-  const R = RIGS[name], { K } = R, BONES = { ...HOST }, FRAMES = [...BASE],
+  const R = RIGS[name];
+  if (R.bones) return (made[name] = own(R, name));
+  const { K } = R, BONES = { ...HOST }, FRAMES = [...BASE],
     at = ([x, y, z], s = 1) => [x * K * s, (R.floor - y) * K, (z - R.side) * K],
     put = (n, f) => (n in BONES ? (FRAMES[BONES[n]] = f) : ((BONES[n] = FRAMES.length), FRAMES.push(f))),
     hip = (R.floor - R.hips) * K, waist = (R.floor - R.waist) * K,
