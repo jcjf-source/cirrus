@@ -6,7 +6,7 @@ import { H, IRON, GW, balustrade, pier, chain, frieze } from './halcyon.js';
 import { altar, bearer, candelabrum, coffer, crook, drip, hanging, pierced, pinnacle, spill, tapers, twisted } from './gothic.js';
 
 const flat = (dx, dz) => Math.atan2(-dz, dx),
-  DARKGLOW = [0x74401a, 0x19100b]; // the back of a room with candles on its floor
+  DARKGLOW = [0x5e3212, 0x060403]; // the back of a room with candles on its floor
 
 /* ---------- the floor ---------- */
 // some flags have gone to pieces where they lie
@@ -98,7 +98,11 @@ function bay(w, p, { S, G, R }, e, portal, ends) {
     top = portal ? 12.4 : 9.8,
     f = -0.55; // the plane of the front
   K.add(box(L + 0.5, -p.foot, 2.9), H.wall, { p: [0, p.foot / 2 - 0.02, back / 2 - 0.1], tex: ['ashlar', L / 7] }).add(box(L + 0.3, 0.12, 2.6), H.pale, { p: [0, 0, back / 2], tex: ['vein', 0.5] });
-  K.add(new T.PlaneGeometry(L + 0.6, 6.6), H.hollow, { p: [0, 3.3, back], tex: ['ashlar', 0.4] });
+  // the back wall goes on round a corner, where the next bay takes it up, but never past the end of the building
+  const [xa, xb] = [ends[0] ? -L / 2 - 0.1 : -L / 2 - 1.15, ends[1] ? L / 2 + 0.1 : L / 2 + 1.15],
+    bw = xb - xa,
+    bx = (xa + xb) / 2;
+  K.add(new T.PlaneGeometry(bw, 6.6), H.hollow, { p: [bx, 3.3, back], tex: ['ashlar', 0.4] });
   if (portal) {
     pierced(K, L, top, { w: L * 0.4, spring: 6.2, rise: 3.1, d: 0.9 });
     // a second arch inside the first, and the dark beyond it
@@ -106,7 +110,7 @@ function bay(w, p, { S, G, R }, e, portal, ends) {
     frieze(K, L * 0.8, 6.1, 0.24);
     for (const q of [-1, 1]) twisted(K, q * L * 0.45, 0.5, 6.2, 0.29, 0.04);
     frieze(K, L, top - 0.5, 0.42);
-    g.add(new T.PlaneGeometry(L * 0.7, 3.2), DARKGLOW, { p: [0, 1.6, back + 0.05] });
+    g.add(new T.PlaneGeometry(bw, 4.4), DARKGLOW, { p: [bx, 2.2, back + 0.05] });
   } else {
     pierced(K, L, 5.7, { w: L * 0.35, spring: 3.35, rise: 1.5, d: 0.6, gilt: false });
     for (const q of ends[0] ? [-0.5, 0.5] : [-0.5]) twisted(K, q * L, 0.44, 4.1, 0.25, 0.04);
@@ -117,7 +121,7 @@ function bay(w, p, { S, G, R }, e, portal, ends) {
     U.add(box(L * 0.42, 0.13, 0.5), H.pale, { p: [0, 0.64, 0.3] });
     for (const q of [-1, 1]) U.add(cyl(0.14, 0.15, top - 6.1, 8, true), H.pale, { p: [(q * L) / 2, (top - 5.8) / 2, 0.3], tex: ['vein', 0.2] }).add(cyl(0.22, 0.13, 0.26, 8), H.gold, { p: [(q * L) / 2, top - 6.0, 0.3] });
     K.put(U, place(0, 5.78, 0));
-    g.add(new T.PlaneGeometry(L * 0.8, 2.4), DARKGLOW, { p: [0, 1.2, back + 0.05] });
+    g.add(new T.PlaneGeometry(bw, 3.4), DARKGLOW, { p: [bx, 1.7, back + 0.05] });
     // a chair-height rail between the columns
     const a = at(-L / 2 + 0.2, f + 0.12),
       b = at(L / 2 - 0.2, f + 0.12);
@@ -130,6 +134,7 @@ function bay(w, p, { S, G, R }, e, portal, ends) {
     for (const q of [-1, 1]) K.add(box(L * 0.62, 0.3, 1.0), H.pale, { p: [q * L * 0.25, top + 0.86, 0], r: [0, 0, -q * 0.66] }).add(box(L * 0.62, 0.08, 1.1), H.gold, { p: [q * L * 0.25, top + 1.05, 0], r: [0, 0, -q * 0.66] });
     K.add(new T.CylinderGeometry(0.02, L * 0.5, 1.7, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.16), H.marble, { p: [0, top + 0.8, 0], tex: ['ashlar', 0.4] }).add(tor(0.34, 0.06, 14), H.gold, { p: [0, top + 0.55, 0.5] });
   }
+  for (const [q, o] of [[-1, ends[0]], [1, ends[1]]]) if (!o) K.add(box(0.62, 9.6 - 5.75, 0.62), H.marble, { p: [(q * L) / 2, 5.75 + (9.6 - 5.75) / 2, -0.06], tex: ['ashlar', 0.1] });
   pinnacle(K, -L / 2, top, 0.1, portal ? 0.62 : 0.42, portal ? 3.2 : 1.8);
   if (ends[0] || portal) pinnacle(K, L / 2, top, 0.1, portal ? 0.62 : 0.42, portal ? 3.2 : 1.8);
   // side walls, seen where the front comes to an end
@@ -173,11 +178,11 @@ function remnant(S, R, A) {
 export const cloister = {
   id: 'cloister',
   look: {
-    marble: [0x8c857b, 0xe2dcd0],
+    marble: [0x979085, 0xece6da],
     pale: [0x9f978a, 0xece6da],
     stone: [0x5a544c, 0xb4ada0],
     gold: [0x74500f, 0xdba43c],
-    wall: [0x7a746b, 0xddd7cc],
+    wall: [0x8a847b, 0xeae5db],
     hollow: [0x17120f, 0x3d3228],
     niche: [0x8a4a1c, 0x1a120d],
     roof: [0x3a221a, 0x6a4030],
@@ -190,6 +195,7 @@ export const cloister = {
     breaks: [3, 12, 0.5],
     slab,
   },
+  wear: { dirt: '84,62,42', bed: '122,102,80', chip: [204, 195, 178] },
   foot: -6.4,
   tops: ['ball', 'urn', 'ball'],
   chapel: { meadow: 3.7, grove: 3.7 },
@@ -212,7 +218,7 @@ export const cloister = {
       part(0, t);
       spill(S, R, lerp(A.x, B.x, 0.7) * 0.985, lerp(A.z, B.z, 0.7) * 0.985, 5, 0.6);
     } else part(0, 1);
-    if (e.turns && !first && Math.cos(e.mid) < 0.62) remnant(S, R, A);
+    if (e.turns && Math.cos(e.mid) < 0.62 && [-2, -1, 0, 1].every((k) => !p.out.E.at((i + k) % p.out.E.length).way)) remnant(S, R, A); // never where it would hide a way out
     else if (!first) pier(S, A.x, A.z, 0, A.a, top);
     if (!gone) waxed(w, p, kit, A, B, ry);
     // now and then a lamp held out over the drop

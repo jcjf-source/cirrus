@@ -48,7 +48,7 @@ export function install(renderer) {
   gl.shaderSource = (s, src) => {
     const main = /void\s+main\s*\(\s*(void)?\s*\)/;
     if (/uniform mat4 viewMatrix;/.test(src) && !src.includes('NOLIFT') && /projectionMatrix\s*\*/.test(src) && src.includes('gl_Position') && main.test(src))
-      src = src.replace('uniform mat4 projectionMatrix;', (m) => m + PRELUDE).replace(main, 'void unlifted()') + TAIL;
+      src = src.replace('uniform mat4 projectionMatrix;', (m) => m + PRELUDE).replace(main, 'void unlifted()') + (src.includes('vHighPrecisionZW') ? TAIL.replace(/\}\s*$/, '  vHighPrecisionZW=gl_Position.zw;\n}\n') : TAIL); // what the sun sees is kept as a depth
     was(s, src);
   };
   send(); // a shader that asks for the block must always find one

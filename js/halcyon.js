@@ -135,7 +135,7 @@ function flagMat(small, zone) {
       // clouds in the stone, then hairline veins, all leaning one way within a flag
       const lean = R(3);
       for (let n = 0; n < 11; n++) {
-        x.fillStyle = n % 2 ? `rgba(236,232,224,${R(0.06, 0.17)})` : `rgba(84,84,92,${R(0.05, 0.14)})`;
+        x.fillStyle = n % 2 ? `rgba(236,232,224,${R(0.06, 0.17) * (look.clouds ?? 1)})` : `rgba(84,84,92,${R(0.05, 0.14)})`;
         x.beginPath();
         x.ellipse(X + R(W), Y + R(Q), R(30, 100), R(12, 40), lean + R(-0.3, 0.3), 0, TAU);
         x.fill();
@@ -1110,6 +1110,91 @@ function court(R0, ways) {
   };
   return { V, E, rad };
 }
+// What time has done to a whole floor, laid over the flags of an island: soot and dirt along the walls, flags gone to
+// pieces and some gone altogether, with the bed of the floor showing. One picture for a zone, turned differently on every island
+const worns = {};
+function wornMat(zone) {
+  if (worns[zone.id]) return worns[zone.id];
+  const S = 1024,
+    c = document.createElement('canvas'),
+    x = c.getContext('2d'),
+    R = rng(77),
+    { dirt, bed, chip } = zone.wear;
+  c.width = c.height = S;
+  x.translate(S / 2, S / 2);
+  const g = x.createRadialGradient(0, 0, S * 0.24, 0, 0, S * 0.5);
+  g.addColorStop(0, `rgba(${dirt},0)`);
+  g.addColorStop(0.6, `rgba(${dirt},.14)`);
+  g.addColorStop(1, `rgba(${dirt},.42)`);
+  x.fillStyle = g;
+  x.fillRect(-S / 2, -S / 2, S, S);
+  for (let i = 0; i < 70; i++) {
+    const a = R(TAU),
+      d = S * 0.5 * Math.sqrt(R(0.12, 1)),
+      r = R(20, 90),
+      X = Math.cos(a) * d,
+      Y = Math.sin(a) * d,
+      q = x.createRadialGradient(X, Y, 0, X, Y, r);
+    q.addColorStop(0, `rgba(${dirt},${R(0.05, 0.24)})`);
+    q.addColorStop(1, `rgba(${dirt},0)`);
+    x.fillStyle = q;
+    x.fillRect(X - r, Y - r, r * 2, r * 2);
+  }
+  const shard = (X, Y, r, col) => {
+    const n = 4 + (R(3) | 0),
+      o = R(TAU);
+    x.beginPath();
+    for (let i = 0; i < n; i++) x.lineTo(X + Math.cos(o + (i / n) * TAU) * r * R(0.65, 1.2), Y + Math.sin(o + (i / n) * TAU) * r * R(0.65, 1.2));
+    x.closePath();
+    x.fillStyle = col;
+    x.fill();
+  };
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4 + R(0.6),
+      d = S * R(0.24, 0.47),
+      X = Math.cos(a) * d,
+      Y = Math.sin(a) * d,
+      r = R(16, 46);
+    // cracks run out from the hole
+    for (let k = 0; k < 6; k++) {
+      let u = X,
+        v = Y,
+        b = (k / 6) * TAU + R(0.6);
+      x.strokeStyle = `rgba(${dirt},.85)`;
+      for (let n = 0; n < 7; n++) {
+        x.lineWidth = Math.max(0.6, 3.4 - n * 0.45);
+        x.beginPath();
+        x.moveTo(u, v);
+        x.lineTo((u += Math.cos((b += R(-0.6, 0.6))) * r * 0.5), (v += Math.sin(b) * r * 0.5));
+        x.stroke();
+      }
+    }
+    for (const [k, al] of [[1.25, 0.3], [1, 0.82]]) {
+      x.fillStyle = `rgba(${bed},${al})`;
+      x.beginPath();
+      for (let n = 0; n < 13; n++) {
+        const q = r * k * (0.62 + 0.5 * noise(n * 0.9 + i * 7, k * 3));
+        x.lineTo(X + Math.cos((n / 13) * TAU) * q * 1.3, Y + Math.sin((n / 13) * TAU) * q);
+      }
+      x.fill();
+    }
+    // what is left of the flags, lying in it
+    for (let k = 0; k < r * 0.95; k++) {
+      const b = R(TAU),
+        q = r * Math.sqrt(R()) * 1.1,
+        z = R(3, 10),
+        px = X + Math.cos(b) * q * 1.2,
+        py = Y + Math.sin(b) * q;
+      shard(px + 1.5, py + 2, z, 'rgba(12,10,12,.4)');
+      const v = R(-34, 16);
+      shard(px, py, z, `rgb(${chip.map((n) => Math.round(n + v))})`);
+    }
+  }
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 8;
+  return (worns[zone.id] = pbr({ map: t, transparent: true, depthWrite: false, vertexColors: false, polygonOffset: true, polygonOffsetFactor: -1 }, 'inlay'));
+}
 const LOW = -1.25, // how far the side gardens lie below the terrace
   FOOT = -2.75, // where the masonry gives way to rock
   DEEP = 2.9; // how far a side garden reaches out
@@ -1281,6 +1366,25 @@ export const Halcyon = (Base) =>
       f.position.set(p.x, 0, p.z);
       f.renderOrder = 2;
       this.g.add(m, f);
+      if (zone?.wear) {
+        // the same outline as the floor, the picture laid over it
+        const P = out.V.map((v) => [v.x, v.z]),
+          k = 0.5 / (p.r * 1.08),
+          b = new T.BufferGeometry(),
+          spin = idx * 2.3,
+          cs = Math.cos(spin) * k,
+          sn = Math.sin(spin) * k,
+          Q = [[0, 0], ...P];
+        b.setAttribute('position', new T.Float32BufferAttribute(Q.flatMap(([x, z]) => [x, 0.0275, z]), 3));
+        b.setAttribute('normal', new T.Float32BufferAttribute(Q.flatMap(() => [0, 1, 0]), 3));
+        b.setAttribute('uv', new T.Float32BufferAttribute(Q.flatMap(([x, z]) => [0.5 + x * cs + z * sn, 0.5 + z * cs - x * sn]), 2));
+        b.setIndex(P.flatMap((_, i) => [0, i + 1, ((i + 1) % P.length) + 1]));
+        const o = new T.Mesh(b, wornMat(zone));
+        o.position.set(p.x, 0, p.z);
+        o.receiveShadow = true;
+        o.renderOrder = 2;
+        this.g.add(o);
+      }
       yield;
     }
     // marble ways across the grass, edged in gold, meeting in a round
@@ -1988,7 +2092,7 @@ export const Halcyon = (Base) =>
           // up to the edge of the next step, which is drawn level with the end of this one
           q = [[-w, z, dy], [w, z, dy], [w, z + ds, 0], [-w, z + ds, 0]].map(([x, z1, y]) => F.point(x, y + 0.012, z1, 0.97));
         F.i.push(q[0], q[2], q[1], q[0], q[3], q[2]);
-        S.add(new T.PlaneGeometry(2 * w, dy).rotateY(Math.PI), H.marble, { p: [0, dy / 2 + 0.01, z], tex: ['vein', 0.6] }).add(box(2 * w, 0.045, 0.06), H.pale, { p: [0, dy - 0.01, z - 0.01] });
+        S.add(new T.PlaneGeometry(2 * w, dy).rotateY(Math.PI), H.pale, { p: [0, dy / 2 + 0.01, z], tex: ['vein', 0.6] }).add(box(2 * w, 0.045, 0.06), H.pale, { p: [0, dy - 0.01, z - 0.01] });
       }
       for (const s of [-1, 1]) {
         // rail and kerb, broken where the slope begins and ends
