@@ -6,6 +6,7 @@ import { chart, NODES, finalRealm, openRealm, playableVoyage, voyage } from './a
 import { FRAGMENTS, compatible } from './fragments.js';
 import { COURTS } from './roster.js';
 import { validTrophy } from './trophies.js';
+import { validBuilds } from './loadouts.js';
 import { SIGNATURES, SIGNATURE_LIMIT, validSignature } from './spoils.js';
 
 export const SAVE = 'cirrus.save.v2', LEGACY = 'cirrus.save.v1';
@@ -117,6 +118,7 @@ export function decode(raw) {
     if (s.job !== 'gladiator' || !['talents', 'tips', 'mods', 'codex', 'dry'].every((k) => obj(s[k]))) invalid();
     if (!['lvl', 'tier', 'best', 'depth', 'seed', 'sift', 'pts', 'kills', 'clears'].every((k) => natural(s[k])) ||
         !s.lvl || !Number.isFinite(s.xp) || !Number.isFinite(s.shards) || !natural(s.dry.r) || !natural(s.dry.m)) invalid();
+    if (s.builds !== undefined && !validBuilds(s.builds)) invalid();
     if (s.misses !== undefined && (!obj(s.misses) || !Object.entries(s.misses).every(([id, n]) =>
       Object.hasOwn(SIGNATURES, id) && natural(n) && n < SIGNATURE_LIMIT))) invalid();
     if (s.trophyLost !== undefined && typeof s.trophyLost !== 'boolean') invalid();

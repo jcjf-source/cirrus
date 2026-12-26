@@ -3,6 +3,7 @@ import { T, Geo, TAU, lerp, rand, pick, ico, pbr } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 import { REGIONAL, mythicFor } from './spoils.js';
+import { applyBuild, syncLeap } from './loadouts.js';
 import { protectedItem, manualOnly, graft, scrapBag } from './inventory.js';
 
 export const Loot = (Base) =>
@@ -249,6 +250,19 @@ export const Loot = (Base) =>
       this.dressHero();
       if (!quiet) sfx('equip');
       this.save();
+    }
+    wearBuild(index) {
+      const fraction = this.p ? this.p.hp / this.st.life : 1;
+      const leap = this.s.mods.leap;
+      const result = applyBuild(this.s, this.conquest, index);
+      if (!result.change) return result;
+      this.stats();
+      if (this.p) this.p.hp = Math.min(1, fraction) * this.st.life;
+      syncLeap(this.p, leap, this.s.mods.leap, this.cdOf('leap'));
+      if (this.practice) this.practice.kit = '';
+      this.dressHero();
+      result.persisted = this.dev || this.save();
+      return result;
     }
     scrap(list) {
       const { value: v, learned: id } = scrapBag(this.s, list, D.scrapValue);

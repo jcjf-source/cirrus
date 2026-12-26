@@ -378,7 +378,9 @@ export function missingSetPieces(hero, set) {
 
 const PRE = ['Grim', 'Moonless', 'Raven', 'Hollow', 'Sable', 'Oathless', 'Gloaming', 'Widow’s', 'Starless', 'Velvet', 'Unforgiven', 'Tallow', 'Last'];
 const SUF = ['Verdict', 'Lament', 'Hunger', 'Vigil', 'Promise', 'Ruin', 'Echo', 'Defiance', 'Mercy', 'Refrain', 'Errand', 'Alibi', 'Farewell'];
-let uid = Date.now() % 1e9;
+// Build references live across sessions. Leave room for item bursts and
+// keep new ids clear of the old eleven-day counter, within safe integers.
+let uid = Date.now() * 1024;
 
 /* ---------- rolling ---------- */
 // flat numbers keep pace with the enemies at any height; percentages rise slowly and stop

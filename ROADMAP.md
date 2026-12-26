@@ -117,7 +117,8 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 - [ ] Compare regional loot and ruler pools with playtesters. Check how long it takes to find a missing set piece and an undiscovered mythic.
 - [x] Support affix swaps, extraction through salvage, imprinting, tempering, level upgrades and grafting at the forge.
 - [ ] Evaluate optional corruption after the existing shard costs have been playtested.
-- [ ] Improve comparisons, locks, filters, automatic salvage options, shared stash, saved loadouts and appearance collection.
+- [x] Compare stat changes and set thresholds, lock items, filter the bag, protect automatic salvage and save three builds per character.
+- [ ] Add a shared stash and appearance collection.
 
 Keep the four Gladiator sets for the current campaign. Grow variety through bases, affixes, trophies and mythic powers. Add a set only when it supports a distinct playstyle that the existing pieces cannot deliver. Defer Divine rarity.
 
