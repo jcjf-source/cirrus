@@ -14,6 +14,18 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'),
     for (const [, to] of src.matchAll(/^(?:import\s|export\s*[{*])[^'"`;]*?['"]((?:\.|http)[^'"]+)['"]/gm))
       walk(to.startsWith('.') ? path.posix.join(path.posix.dirname(f), to) : to);
   };
+// Keep optional portraits and equipment paintings independent of model releases.
+// Only index files that exist, so unfinished sets never cause failed requests.
+const art = fs.readdirSync(path.join(root, 'art/ui')).sort();
+const keys = (prefix) => art.filter((f) => f.startsWith(prefix) && /^[a-z0-9-]+\.webp$/.test(f) && f !== 'boss-other.webp')
+  .map((f) => f.slice(prefix.length, -5));
+const portraits = keys('boss-'), items = keys('item-');
+const index = `// Generated from art/ui/ by node tools/preload.mjs.
+export const PORTRAITS = new Set(${JSON.stringify(portraits)});
+export const ITEM_ART = new Set(${JSON.stringify(items, null, 2)});
+`;
+fs.writeFileSync(path.join(root, 'js/icon_index.js'), index);
+console.log(portraits.length, 'portraits and', items.length, 'equipment icons');
 walk('js/main.js');
 seen.delete('js/main.js');
 const list = [...seen].sort((a, b) => b.startsWith('http') - a.startsWith('http')),

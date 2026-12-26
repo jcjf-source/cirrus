@@ -14,7 +14,7 @@ The current roster is playable with the existing art. If commissioning more, sta
 
 The Arena Slab, Crescent Reaver and Thorned Flamberge already have different shapes. Two Arena Slabs can play very differently. Pascal’s trades life for boss damage while Oria’s trades life for attack speed. Both keep the same grip and blade. Rarity affects the metal and edge. The Gear card renders the actual sword. The chart and pickup notifications use the matching painted icon.
 
-**For each set that gets bespoke art**, one complete turnaround is enough to describe how the pieces fit together. Only the visible slots below need new meshes. Include an icon for each piece that gets its own design. All 14 pieces currently share icons with their corresponding bases.
+**For each set that gets bespoke art**, one complete turnaround is enough to describe how the pieces fit together. Only the visible slots below need new meshes. Include an icon for each piece that gets its own design. All 14 pieces currently share icons with their corresponding bases. [New icons](ART_DIRECTION.md#next-icons) can ship one at a time.
 
 | Set | Visible pieces | Icon-only pieces | Current full-set finish |
 |---|---|---|---|
@@ -32,7 +32,7 @@ If only one set can get a bespoke pass, start with **The Condemned**. It has the
 | Weapon silhouettes | Three profiles for six greatswords | [Blade geometry](js/sword.js) and [guards and grips](tools/swords.mjs). The blade runs up +Y with the cutting edge across X. `swordLook` in [items.js](js/items.js) selects the profile for rendering and icons. |
 | Wearable armour | Three looks for each of helm, chest, gloves and boots | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
 | Jewellery | Five ring and five amulet icons | [Icons](js/icons.js) only. No turnarounds or worn meshes. |
-| Painted icons | 33 base images and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Sword images use the profile index. All other images use the saved base index. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
+| Painted icons | 33 base images and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
 
 The original [character references](concept-art/hero/) and [item sheets](concept-art/items/) live alongside the game. Keep each slot’s base entries in order. Saves use `slot` and `base` together. Append new entries and map any new shape to an available model before enabling it. A trophy stores the encounter ID and rolled percentage. Keep the [target table](js/trophies.js) stable for released saves.
 
