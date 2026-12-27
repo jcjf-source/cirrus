@@ -41,6 +41,14 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 
 All ten campaign bosses have individual fights, models, portraits and arena layouts. All eight regional enemies have their own models too. The [court decorations](ART_DIRECTION.md#models-for-the-first-two-realms) include banners, braziers, seed pods and Florimond’s antlers. Across the full roster, 14 bosses have original models and 52 use borrowed rigs. Timing, rewards and balance are provisional.
 
+### Crown Runs
+
+After defeating a realm ruler, choose **Crown Runs** in the Firmament. Beat both branch duellists and the ruler to open that realm’s three-court run. Defeat every boss in both realms to unlock **Ten Crowns**, which alternates between the Shelf and the Orchards. All fights are direct rematches.
+
+Choose one tier and sun for the run. **One life and three drinks** must last the whole route. The Broken Oath spends a drink too. The percentage of life left when a court falls carries to the next one. Automatic healing between fights is off. Healing from gear and skills still works. The usual drops, trophies, XP and Carry progress apply to each victory. A death ends the run. Rise to continue that court as a normal rematch.
+
+The game saves completed stops. **Resume run** on the title screen restores your place, life and drinks. The next departure consumes that stop once the court loads. Reloading mid-fight or switching to an ordinary voyage ends the run. Each hero records separate Carry and Relight victories, fastest time at the highest cleared tier, highest tier without drinking and highest tier without taking a hit. Practice keeps no records.
+
 ### Combat playtest
 
 Bosses start with **four times their original health** after threat, omens and the opening voyage modifier. Timed shields, breakable parts and interrupts keep their original damage requirements. At base threat, the Nine Doves have 17,200 HP. Watch the gold crown, get clear of the queen when she scatters the flock, and expect the flock to regroup at half health.
@@ -151,6 +159,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/skill_rules.js`, `js/sheet.js`, `js/stat_panel.js` | Shared combat rules, stat sources and comparisons for gear, skills and builds |
 | `js/trials.js`, `js/trial_panel.js` | Repeatable Practice builds, level controls and previews |
 | `js/loadouts.js`, `js/build_book.js` | Saved builds, inventory checks, stat comparisons and outfit previews |
+| `js/crown.js`, `js/crown_panel.js` | Two-realm rematch routes, stop recovery, personal records and next-court previews |
 | `js/hold.js`, `js/hold_panel.js` | Recovery of missed equipment, hold filters, item previews and claims |
 | `js/loot.js`, `js/inventory.js`, `js/gear_actions.js` | Drops, equipping, lock and salvage rules, filters and forge transfers |
 | `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js` | Regional pools, signature rewards, combat triggers and the loot guide |
@@ -248,6 +257,7 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 
 | Check | Browser console |
 |---|---|
+| Both ten-court routes, shared life, drinks and deathless rewards | `await (await import('./tools/crown-playtest.mjs')).crownPlaytest()` |
 | Six fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
 | Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
 | Deathless rewards for all courts, including overflow into the hold | `await (await import('./tools/playtest.mjs')).playtest({ relight: true })` |

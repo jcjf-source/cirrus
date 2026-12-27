@@ -318,7 +318,7 @@ export const Combat = (Base) =>
       p.sip += (e.elite ? 6 : e.weak ? 0.35 : 1) * (1 + (this.st.sipx || 0));
       if (p.sip >= 12) {
         p.sip -= 12;
-        if (p.flasks < 3) {
+        if (p.flasks < 3 && !this.crownLive) {
           p.flasks++;
           this.ui.toast('Duskwater refilled');
         }
@@ -1083,7 +1083,7 @@ export const Combat = (Base) =>
         if (Math.random() < 0.4) this.fx.mote(p.x + rand(-0.5, 0.5), rand(0.2, 1.5), p.z + rand(-0.5, 0.5), { vy: 2, c: VIOLET, s: 0.3 });
       }
       p.um = Math.min(100, p.um + dt * 2.5);
-      if (!s.eclipse && !this.fighting()) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
+      if (!s.eclipse && !this.crownLive && !this.fighting()) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
       if (p.roar > 0 && Math.random() < 0.35)
         this.fx.mote(p.x + rand(-0.6, 0.6), rand(0, 1), p.z + rand(-0.6, 0.6), {
           vy: rand(1.5, 3),

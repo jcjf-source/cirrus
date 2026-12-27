@@ -63,7 +63,8 @@ export function frameStats(r) {
 
 export function comparable(a, b) {
   return a.node === b.node && a.boss === b.boss && a.drill === b.drill && a.threat === b.threat &&
-    a.sun === b.sun && a.length === b.length && a.safe === b.safe && a.checkpoint === b.checkpoint;
+    a.sun === b.sun && a.length === b.length && a.safe === b.safe && a.checkpoint === b.checkpoint &&
+    a.crown?.route === b.crown?.route && a.crown?.court === b.crown?.court;
 }
 
 class Attempt {

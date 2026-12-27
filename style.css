@@ -1796,7 +1796,7 @@ section {
 }
 
 /* ---------- combat report ---------- */
-#combat-report, #trial-book, #stat-sheet, #ship-hold {
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book) {
   max-height: calc(100dvh - 20px - var(--st) - var(--sb));
   max-width: calc(100vw - 16px - var(--sl) - var(--sr));
   width: 950px;
@@ -1813,8 +1813,8 @@ section {
   font: 15px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-#combat-report[open], #trial-book[open], #stat-sheet[open], #ship-hold[open] { display: flex; flex-direction: column; }
-#combat-report::backdrop, #trial-book::backdrop, #stat-sheet::backdrop, #ship-hold::backdrop { background: #09070be0; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book)[open] { display: flex; flex-direction: column; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book)::backdrop { background: #09070be0; }
 .report-top {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 8px 24px;
@@ -1891,7 +1891,7 @@ section {
 .rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rise-actions #rise { min-width: 150px; }
 @media (max-width: 680px) {
-  #combat-report, #trial-book, #stat-sheet, #ship-hold { height: 100dvh; font-size: 14px; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book) { height: 100dvh; font-size: 14px; }
   .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
   .report-top h2 { font-size: 19px; }
   #save-report { padding-inline: 10px; }
@@ -1914,7 +1914,7 @@ section {
   #dead .orb { display: none; }
   #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
   .report-top { padding-block: 4px; }
-  #combat-report, #trial-book, #stat-sheet, #ship-hold { height: 100dvh; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book) { height: 100dvh; }
 }
 
 /* ---------- Practice build chooser ---------- */
@@ -2156,6 +2156,101 @@ div.sheet-row::before { content: ''; }
   #cargo-picks { max-height: 50dvh; }
 }
 
+/* ---------- Crown Runs ---------- */
+.crown-scroll { padding: 14px clamp(18px,3vw,38px) 30px; outline-offset: -6px; }
+.crown-routes, .crown-select, .crown-actions, .crown-result, .crown-next > div {
+  display: flex; align-items: center; gap: 8px;
+}
+.crown-routes button {
+  flex: 1; font: 700 18px/1.2 var(--serif); color: #eee5ce; min-height: 68px;
+  padding-inline: 6px;
+}
+.crown-routes small { display: block; margin-top: 4px; color: #bcab95; font: 13px/1.3 var(--sans); }
+.crown-routes button[aria-pressed=true] {
+  border-image-source: url('art/ui/tab.webp');
+  color: #ffe69b;
+  background: #5743295e;
+}
+.crown-select { margin: 10px 0; }
+.crown-select select {
+  flex: 1;
+  min-height: 42px;
+  background: #1f191c;
+  color: #f3d79b;
+  border: 1px solid #c9995466;
+  padding-inline: 10px;
+  font: 700 16px/1.3 var(--serif);
+}
+.crown-main {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 16px;
+  margin: 12px 0;
+  align-items: start;
+}
+.crown-plan {
+  padding: 14px 16px;
+  border: 1px solid #c79e5759;
+  background: linear-gradient(125deg,#7e542424,#16101bcc);
+}
+.crown-plan p { color: #d1c3ad; margin-block: 6px; }
+.crown-plan .crown-rule { margin-top: 0; color: #f9d28f; font: 700 18px/1.2 var(--serif); }
+.crown-plan [role=alert], #crown-end { color: #f0a2a0; }
+.crown-actions { margin-block: 10px; }
+.crown-actions button { flex: 1; padding-inline: 10px; }
+.crown-actions .main { flex: 2; }
+.crown-record, .crown-next { border-top: 1px solid #b3824952; margin-top: 14px; padding-top: 12px; }
+.crown-plan h3 { font-size: 17px; color: #ffe7b3; }
+.crown-next > div { margin-top: 6px; }
+.crown-next img { flex: none; width: 36px; height: 36px; }
+.crown-next b { font-weight: normal; color: #f8d697; }
+.crown-next p, .crown-record p { font-size: 14px; margin: 5px 0; }
+.crown-stops { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.crown-stops li {
+  display: grid;
+  grid-template-columns: 18px 52px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  background: #d1a66a09;
+  border: 1px solid #a07b4657;
+}
+.crown-stops li > small { color: var(--gold); text-align: center; }
+.crown-stops img { width: 52px; height: 52px; object-fit: contain; }
+.crown-stops li > span { font-size: 14px; color: #e0bb83; }
+.crown-stops li b { display: block; font: 700 17px/1.25 var(--serif); color: var(--ink); }
+.crown-stops .locked > span { color: #c6acb1; }
+.crown-stops .won > span { color: var(--good); }
+.crown-stops .current { border-color: #f0be72b0; background: #c0933f26; }
+.crown-scroll small { color: #b9aa92; font-size: 13px; }
+.crown-result { gap: 10px 22px; flex-wrap: wrap; margin-top: 2px; }
+.crown-result > div:first-child { flex: 1 1 220px; }
+.crown-result h3 { font-size: 24px; color: #fee6b5; margin-top: 4px; }
+.crown-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-block: 8px; }
+.crown-result b, .crown-numbers b { display: block; color: #f3dcae; font-size: 17px; }
+.crown-help { font-size: 14px; margin-top: 6px; color: #bcaf99; }
+@media (max-width: 770px) {
+  .crown-routes { gap: 3px; align-items: stretch; }
+  .crown-routes button { font-size: 15px; padding-inline: 3px; }
+  .crown-routes button small { font-size: 12px; }
+  .crown-main { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .crown-plan { padding: 10px 12px; }
+  .crown-stops li { padding: 5px 9px; grid-template-columns: 13px 40px 1fr auto; gap: 5px; }
+  .crown-stops img { width: 40px; height: 40px; }
+  .crown-stops li b { font-size: 16px; }
+  .crown-stops li > span { font-size: 13px; }
+  .crown-result { justify-content: space-between; gap: 6px; }
+  .crown-result > div:first-child { flex-basis: 100%; }
+  .crown-result small { font-size: 12px; }
+  .crown-plan .crown-rule { font-size: 17px; }
+}
+
+@media (max-width: 360px) {
+  .crown-routes button { font-size: 13px; }
+  .crown-routes button small { font-size: 11px; }
+  .crown-result > div:first-child { flex-basis: 100%; }
+}
+
 /* ---------- defeat ---------- */
 #dead {
   align-items: center;
@@ -2284,7 +2379,7 @@ body:has(#dead:not([hidden])) #hud {
 #purse b {
   font: 700 17px/1 var(--serif);
 }
-#close, #close-report, #trial-close, #sheet-close, #hold-close {
+#close, #close-report, #trial-close, #sheet-close, #hold-close, #crown-close {
   width: 44px;
   height: 44px;
   padding: 0;

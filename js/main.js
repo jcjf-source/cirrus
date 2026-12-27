@@ -130,7 +130,7 @@ function titlePose() {
 function playLabel() {
   const saved = game.s.finished || game.s.kills > 0 || game.s.clears > 0;
   if (saved || game.dev || game.readOnly) {
-    $('#play').textContent = game.dev ? 'Practice' : game.readOnly ? 'Play temporarily' : game.s.finished ? 'Board the ship' : 'Continue';
+    $('#play').textContent = game.dev ? 'Practice' : game.readOnly ? 'Play temporarily' : game.crownLive ? 'Resume run' : game.s.finished ? 'Board the ship' : 'Continue';
     const detail = document.createElement('small');
     detail.textContent = game.saveIssue === 'conflict' ? 'Newer save · see Characters' : game.readOnly ? 'Save unavailable · original protected' : game.parked ? 'Choose a new voyage' : `Level ${game.s.lvl} · ${game.s.isle}`;
     $('#play').append(detail);
