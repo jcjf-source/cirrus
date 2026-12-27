@@ -103,12 +103,12 @@ function scatter(m) {
         model.position.set(lerp(from.x, f.x, u), from.y * (1 - u) + 3.8 * sin(PI * u), lerp(from.z, f.z, u));
         model.rotation.z = PI * 2 * u;
       });
-      m.mark('circle', f.x, f.z, { r: 1.16, dur: 0.62, c: colours[f.skin] });
+      m.mark('circle', f.x, f.z, { r: 1.16, dur: 0.62, c: GOLD });
     }
   });
   m.at(1.4, () => {
     e.windfalls = route.map(pos => dropFruit(g, pos, 24 * m.q, {
-      boss: e, skin: pos.skin, colour: colours[pos.skin], ripe: 0,
+      boss: e, skin: pos.skin, colour: GOLD, ripe: 0,
       picked(taker, f) {
         if (taker !== g.p) return;
         if (e.harvest === f) e.notice = 'Stolen';

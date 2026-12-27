@@ -471,7 +471,6 @@ export const BossFight = (Base) =>
           for (let j = 0; j < arms; j++) L.push({ a: a0 + (j / arms) * TAU + r * 0.2 * dir, t: r * 0.17, v: 6.2, curl: 0.42 * dir });
         this.plumes(e.x, e.z, L, dm * 0.55);
         land(this, e, e.x, e.z, 3.8);
-        this.snow(e.x, 2, e.z, 16, 4);
         this.shake(0.55);
         sfx('big');
         if (Math.hypot(p.x - e.x, p.z - e.z) < 3.8) this.bossHit(dm * 1.2);

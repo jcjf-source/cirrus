@@ -44,7 +44,7 @@ export class Bolts {
               else if(kind<2.5){ float w2=.78*sqrt(max(0.,1.-pow((q.x-.2)/1.05,2.)))*mix(.45,1.,smoothstep(-.9,.4,q.x)); f=abs(q.y)/max(w2,.02); in_=mix(vec3(1.9,.95,.28),vec3(2.6,2.,1.1),smoothstep(.5,.1,length(q-vec2(.35,.22)))); }
               else if(kind<3.5){ float an=time*7.+k; q=mat2(cos(an),-sin(an),sin(an),cos(an))*p; f=pow(pow(abs(q.x)/1.35,.62)+pow(abs(q.y)/1.35,.62),1.6)*.98; f=min(f,r/.52); in_=mix(vec3(1.3,.75,2.4),vec3(2.6,2.3,2.8),smoothstep(.55,.1,f)); }
               else { f=abs(q.x+.1)/1.75+abs(q.y)/.6; in_=mix(vec3(1.7,1.,.3),vec3(2.7,2.2,1.3),step(q.y,0.)); }
-              skin=smoothstep(1.05,.93,f); tail*=.8; c=mix(in_,red*.95,smoothstep(.56,.76,f))*skin; }
+              skin=smoothstep(1.05,.93,f); c=mix(in_*vec3(1.1,.8,.62),red,smoothstep(.12,.46,f))*skin; }
             float a=max(skin,tail*.85*(1.-skin)); c+=red*(tail*(1.-skin)*.8+halo*(1.-skin)*.8);
             gl_FragColor=vec4(c,a*.96+halo*.25*(1.-a)); }`,
       }),
