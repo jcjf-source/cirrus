@@ -6,6 +6,8 @@ import * as D from './data.js';
 import { orchardAI, poseOrchard } from './orchard_ai.js';
 import { shelfAI } from './shelf_ai.js';
 import { guardCount } from './shelf.js';
+import { lampAI } from './lamplit_ai.js';
+import { overhear, stairAI } from './stairway_ai.js';
 import { wheel } from './flock.js';
 
 // the great ones. o r R: a blow that comes down lands this far ahead, is shown this wide, and reaches this far. s: how far a sweep is
@@ -151,7 +153,8 @@ export const Ai = (Base) =>
     chorus(dt) {
       this.songCd ??= new Map();
       for (const [id, k] of this.packs) {
-        if (k.choir.length < 3) continue;
+        // a Prefect counts them in
+        if (k.choir.length < 3 || k.all.some((e) => e.kind === 'prefect' && !e.dead)) continue;
         const c = (this.songCd.get(id) ?? 1.4) - dt;
         this.songCd.set(id, c);
         const L = k.choir.filter((e) => !e.dead && e.st === 'chase' && !(e.stun > 0) && !(e.fear > 0) && e.pd < 12);
@@ -406,7 +409,7 @@ export const Ai = (Base) =>
         if (kv > 7.5 && this.mob.length) this.shove(e.x, e.z, e.r + 0.9, 8);
         if (!rushing) {
           if (kv > 5.5 && !e.dead) this.crash(e, kv);
-          else if (e.st === 'charge') this.gore(e);
+          else if (e.st === 'charge' && e.kind !== 'stall') this.gore(e);
           else w.clampPos(e, e.r);
         }
         if (e.dead) continue;
@@ -543,6 +546,7 @@ export const Ai = (Base) =>
       e.st = 'wind';
       e.w0 = e.w = t / e.sp;
       if (kind) e.tele = this.fx.decal(kind, e.x, e.z, { dur: e.w, ...o });
+      if (kind && this.node?.realm === 'stair') overhear(this, e, kind, o);
       e.hush = sfx('warn_' + (e.d.voice || e.kind), e.w, this.pan(e.x));
     }
     land(e, t) {
@@ -562,6 +566,8 @@ export const Ai = (Base) =>
         e.m.atk = clamp(1 - e.w / e.w0, 0, 0.98);
       }
       if (orchardAI[e.kind]) return orchardAI[e.kind](this, e, dt, d, ang, go, sp);
+      const own = lampAI[e.kind] ?? stairAI[e.kind];
+      if (own) return own(this, e, dt, d, ang, go, sp);
       if (shelfAI[e.kind]) return shelfAI[e.kind](this, e, dt, d, ang, go, sp);
       if (e.kind === 'wisp') {
         if (e.leader && wheel(this, e, dt, go)) return;

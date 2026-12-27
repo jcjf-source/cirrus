@@ -109,6 +109,92 @@ export const RIGS = {
       fly0: [480, 640, 1300], fly1: [580, 640, 1300], fly2: [680, 640, 1300], fly3: [780, 640, 1300], fly4: [880, 640, 1300],
     },
   },
+  // the Thousand Lamps. gear: the vat, from the middle of it; he has both arms round it. lid: the wax in it; lamp1, lamp2: the lanterns under his cage
+  porter: {
+    K: 0.002, floor: 1325, front: 388, side: 1085, back: 1696,
+    hips: 860, waist: 800, neck: 500,
+    arm: [[172, 520, 1095], [248, 692, 1045], [294, 842, 1096]], palm: 62,
+    leg: [[86, 900, 1085], [112, 1048, 1118], [114, 1262, 1050]], toe: 0.36, wide: 0.27,
+    skirt: { front: [800, 1210], back: [800, 985] },
+    gear: [0, 1010, 1500],
+    more: { cage: [0, 640, 1040], lamp1: [-104, 742, 905], lamp2: [-60, 580, 830], lid: [0, 900, 1500] },
+    hang: { cage: 'torso', lamp1: 'cage', lamp2: 'cage', lid: 'gear' },
+  },
+  // spool: the drum of wick on his back, which turns as he pays it out; end: the loose end of it. gear: his lighter
+  wickrunner: {
+    K: 0.002, floor: 1475, front: 518, side: 1385, back: 2072,
+    hips: 800, waist: 740, neck: 430,
+    arm: [[156, 430, 1395], [256, 625, 1378], [338, 795, 1462]], palm: 50,
+    leg: [[82, 840, 1385], [126, 1110, 1402], [135, 1405, 1322]], toe: 0.3, wide: 0.25,
+    skirt: { front: [770, 1470], back: [770, 1275] },
+    gear: [-560, 800, 1500],
+    more: { spool: [0, 397, 1118], end: [-113, 540, 1000] },
+    hang: { spool: 'torso', end: 'torso' },
+  },
+  // gear: where he grips his mace; shield: the boss of his shield
+  waxknight: {
+    K: 0.002, floor: 1455, front: 518, side: 1165, back: 1824,
+    hips: 800, waist: 725, neck: 410,
+    arm: [[205, 440, 1118], [280, 622, 1112], [352, 778, 1168]], palm: 60,
+    leg: [[95, 880, 1170], [143, 1102, 1182], [155, 1392, 1128]], toe: 0.2, wide: 0.28,
+    skirt: { front: [850, 1295], back: [800, 1045] },
+    gear: [-560, 1290, 1165],
+    more: { shield: [600, 1160, 1165] },
+    hang: { shield: 'torso' },
+  },
+  // pack: what hangs from the rim of his basket; lamp: the one on a chain at his elbow. gear: the flame he has stolen
+  lampthief: {
+    K: 0.002, floor: 1434, front: 487, side: 1320, back: 1981,
+    hips: 790, waist: 720, neck: 400,
+    arm: [[162, 438, 1308], [270, 628, 1286], [378, 784, 1396]], palm: 55,
+    leg: [[86, 860, 1318], [148, 1100, 1322], [156, 1350, 1256]], toe: 0.3, wide: 0.25,
+    skirt: { front: [790, 1425], back: [790, 1205] },
+    gear: [-560, 1000, 1320],
+    more: { pack: [0, 432, 1100], lamp: [-255, 700, 1330] },
+    hang: { pack: 'torso', lamp: 'torso' },
+  },
+  // slR, slL: what droops of the sleeves. f1 to f3: the fingers he counts on, g1 to g3: what lights up on them. gear: his tuning fork
+  prefect: {
+    K: 0.002, floor: 1476, front: 505, side: 1435, back: 2223,
+    hips: 800, waist: 745, neck: 450,
+    arm: [[142, 548, 1392], [246, 708, 1368], [322, 818, 1402]], palm: 52,
+    leg: [[66, 880, 1435], [84, 1160, 1446], [95, 1424, 1432]], toe: 0.1, wide: 0.2,
+    skirt: { front: [800, 1530], back: [800, 1300] },
+    gear: [-560, 1060, 1435],
+    more: { slR: [-246, 700, 1368], slL: [246, 700, 1368], f1: [368, 880, 1448], f2: [374, 884, 1426], f3: [372, 882, 1404], g1: [368, 880, 1448], g2: [374, 884, 1426], g3: [372, 882, 1404] },
+    hang: { slR: 'torso', slL: 'torso', f1: 'torso', f2: 'torso', f3: 'torso', g1: 'f1', g2: 'f2', g3: 'f3' },
+  },
+  // it floats, and has no legs to speak of. wi, wj: its wings. gear: the sheet between its hands, and flash what lights up on it
+  page: {
+    K: 0.002, floor: 1455, front: 537, side: 1330, back: 1960,
+    hips: 780, waist: 720, neck: 420,
+    arm: [[126, 492, 1322], [226, 640, 1306], [302, 746, 1352]], palm: 50,
+    leg: [[60, 860, 1330], [66, 1130, 1335], [70, 1380, 1300]], toe: 0.1, wide: 0.12,
+    skirt: { front: [790, 1425], back: [790, 1235] },
+    gear: [-620, 900, 1330],
+    more: { slR: [-226, 640, 1306], slL: [226, 640, 1306], wiR: [-62, 450, 1216], wjR: [-160, 380, 1172], wiL: [62, 450, 1216], wjL: [160, 380, 1172], halo: [0, 250, 1286], flash: [-620, 900, 1330] },
+    hang: { slR: 'torso', slL: 'torso', halo: 'head', flash: 'gear' },
+  },
+  // gear: where it grips the cord; r1 to r3: the cord; bell: the ring of the bell at the end of it. cape and train: its rag of a cape
+  imp: {
+    K: 0.002, floor: 1456, front: 582, side: 1318, back: 1990,
+    hips: 820, waist: 760, neck: 455,
+    arm: [[178, 536, 1268], [244, 690, 1244], [348, 850, 1320]], palm: 58,
+    leg: [[92, 900, 1312], [121, 1136, 1312], [130, 1374, 1258]], toe: 0.24, wide: 0.24,
+    skirt: { front: [800, 1400], back: [800, 1210] },
+    gear: [-560, 500, 1318],
+    more: { cape: [0, 480, 1215], train: [0, 600, 1190], r1: [-560, 640, 1318], r2: [-560, 780, 1318], r3: [-560, 920, 1318], bell: [-560, 1060, 1318] },
+    hang: { r1: 'torso', r2: 'torso', r3: 'torso', bell: 'torso' },
+  },
+  // the Choir Stall: a pew on four legs. h, k, a: hip, knee and ankle, of the fore (F) and the hind (H) ones. sing: what burns in their mouths
+  stall: {
+    K: 0.002, floor: 1350, front: 1359, side: 460, back: 2247,
+    bones: {
+      body: [0, 1000, 460], sing: [0, 700, 430, 'body'], drape: [0, 992, 602, 'body'], c1: [-150, 1012, 470, 'body'], c2: [160, 1012, 470, 'body'],
+      hFR: [-356, 1127, 562, 'body'], kFR: [-370, 1062, 690, 'hFR'], aFR: [-372, 1272, 722, 'kFR'], hFL: [356, 1127, 562, 'body'], kFL: [370, 1062, 690, 'hFL'], aFL: [372, 1272, 722, 'kFL'],
+      hHR: [-356, 1127, 360, 'body'], kHR: [-370, 1062, 232, 'hHR'], aHR: [-372, 1272, 200, 'kHR'], hHL: [356, 1127, 360, 'body'], kHL: [370, 1062, 232, 'hHL'], aHL: [372, 1272, 200, 'kHL'],
+    },
+  },
 };
 
 // The Guest Beneath the Table (js/boss_banquet.js): a table on eight arms, 1 the nearest its mouth and 4 the last. u, f, h, k: upper arm, forearm, hand, fingers

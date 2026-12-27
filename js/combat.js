@@ -9,11 +9,14 @@ import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
 import { cancelOrchard } from './harvest.js';
+import { cancelLamp, lampAI } from './lamplit_ai.js';
+import { cancelStair, stairAI } from './stairway_ai.js';
+import { WADE } from './lamplit.js';
 import { clearPanels, strikeScenery, swingTargets } from './partitions.js';
 import { trophyTarget } from './trophies.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
-const WEIGHT = { cherub: 0.8, gardener: 1, maw: 1.8, graft: 1.5, wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
+const WEIGHT = { cherub: 0.8, gardener: 1, maw: 1.8, graft: 1.5, porter: 1.6, wickrunner: 0.85, waxknight: 1.5, lampthief: 0.9, prefect: 1.1, page: 0.8, imp: 0.8, stall: 2.4, wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
 const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No railing'];
 
 export const Combat = (Base) =>
@@ -174,6 +177,8 @@ export const Combat = (Base) =>
     }
     cancel(e) {
       if (e.crop || e.hedge) cancelOrchard(this, e);
+      if (lampAI[e.kind]) cancelLamp(this, e);
+      else if (stairAI[e.kind]) cancelStair(this, e);
       if (e.flock) releaseFlock(e);
       if (e.kind === 'mason' && (e.jet || e.dead)) {
         e.jet = null;
@@ -1109,7 +1114,7 @@ export const Combat = (Base) =>
         return;
       }
       let a = p.act,
-        spd = 6.1 * (1 + s.ms),
+        spd = 6.1 * (1 + s.ms) * (w.wax?.wade ? WADE : 1),
         mv = 1;
       // a dodge cuts through anything; skills cut through a swing that has already landed
       if (p.buf === 'dodge' && a?.id !== 'dodge' && a?.id !== 'arrive' && this.startDodge()) {
