@@ -281,5 +281,6 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 | Six fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
 | Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
 | Deathless rewards for all courts, including overflow into the hold | `await (await import('./tools/playtest.mjs')).playtest({ relight: true })` |
+| Review new gear, preserve unseen markers and return to a selected Relight court | `(await import('./tools/loot-playtest.mjs')).reviewPlaytest()` |
 | All 14 early missions plus three later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
 | Eight local enemies, the eight early branch, hunt and secret bosses, touch aiming, interruptions and cleanup | `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` |

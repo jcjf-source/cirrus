@@ -49,6 +49,8 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 
 ## Protecting and improving gear
 
+- **Gear** on the Firmament shows how many new items are waiting. It opens the **New** filter when you have fresh loot. Close Gear to return to the same destination, tier and sun choice. The Gear, Stars and Skills shortcuts work on the chart too.
+- Opening Pause, Stars or Skills leaves new markers alone. An inspected piece loses its marker when you close Gear. Choose **Mark as seen** in the New filter to clear just the visible selection. **Show all** restores the whole bag.
 - **Lock** protects an item from scrapping, sacrifice and automatic equipment changes. You can still equip it by hand. Wear best skips boss rewards and leaves equipped boss rewards alone.
 - **Wear best** checks individual upgrades and combinations of visible pieces from one set. Review the suggested changes, gains and losses. Untick any you want to skip. The estimate favours general combat stats. It cannot judge your timing or which powers you enjoy using.
 - Bag filters limit Wear best and bulk scrap to visible items. Review the exact shard total and untick anything you want to keep before confirming. Automatic scrap protects upgrades, sets, mythics, imprints, boss rewards, locked items, items you raise or temper and gear with altered affixes. Older saves did not mark an item that had only been raised. Lock any favourites from those saves.

@@ -8,9 +8,11 @@ const options = (pairs, current) => pairs.map(([key, name]) =>
   `<option value="${key}" ${key === current ? 'selected' : ''}>${name}</option>`).join('');
 
 export function filters(ui) {
+  const count = ui.g.s.bag.filter(it => it.fresh).length;
+  const views = { ...BAG_VIEWS, fresh: count ? `New (${count})` : 'New' };
   return `<div class="bag-filter">
     <select aria-label="Filter bag by slot" id="bag-slot">${options([['', 'All slots'], ...Object.entries(SLOTS)], ui.bagSlot)}</select>
-    <select aria-label="Filter bag by type" id="bag-view">${options(Object.entries(BAG_VIEWS), ui.bagView)}</select>
+    <select aria-label="Filter bag by type" id="bag-view">${options(Object.entries(views), ui.bagView)}</select>
     </div>`;
 }
 

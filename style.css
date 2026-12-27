@@ -2761,6 +2761,7 @@ body:has(#dead:not([hidden])) #hud {
 }
 .filtered {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
   justify-content: space-between;
@@ -2768,7 +2769,7 @@ body:has(#dead:not([hidden])) #hud {
   color: var(--soft);
   font-size: 13px;
 }
-.filtered button { min-height: 32px; font-size: 14px; padding: 3px 9px; }
+.filtered button { min-height: 36px; font-size: 14px; padding: 3px 9px; color: var(--ink); }
 #lock-item { min-height: 32px; margin: 2px 3px 0 0; padding: 3px 9px; font-size: 14px; }
 #lock-item[aria-pressed="true"] { color: #fff0bc; border-color: #edcb81; }
 .padlock {
