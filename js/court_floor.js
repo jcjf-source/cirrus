@@ -10,7 +10,7 @@ export function inlaidFloor(w, base, plan) {
   const { id, radius: r, orchard } = plan;
   const paper = document.createElement('canvas'), src = base.map.image;
   const size = paper.width = paper.height = src.width;
-  const x = paper.getContext('2d');
+  const x = paper.getContext('2d', { willReadFrequently: true });
   x.drawImage(src, 0, 0);
   const unit = size / (r * 2.14);
   x.translate(size / 2, size / 2);

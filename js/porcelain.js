@@ -104,7 +104,7 @@ let floor;
 export function courtFloor(small) {
   if (floor) return floor;
   const S = small ? 1024 : 2048, U = 1010, N = 17, q = (U * 2) / N,
-    c = document.createElement('canvas'), x = c.getContext('2d'), R = rng(211);
+    c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), R = rng(211);
   c.width = c.height = S;
   x.scale(S / 2048, S / 2048);
   x.translate(1024, 1024);

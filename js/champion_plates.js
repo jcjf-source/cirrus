@@ -95,6 +95,8 @@ const headroom = { hart: 0.47, graft: 0.39, candle: 0.28, choir: 0.14, seraph: 0
 const artwork = {};
 export const championCrest = () => artwork['glyph-champion'];
 let version = 0;
+// after the graphics come back every plate painted before is blank
+export const repaintChampions = () => void version++;
 export function warmChampions() {
   for (const key of ['champion-plate', 'glyph-champion', 'glyph-champion-quick', 'glyph-champion-aegis', 'glyph-champion-blaze']) {
     if (artwork[key]) continue;

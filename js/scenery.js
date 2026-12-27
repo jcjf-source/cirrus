@@ -41,7 +41,7 @@ function floorMat(kind) {
   if (floors[kind]) return floors[kind];
   const S = 1024,
     c = document.createElement('canvas'),
-    x = c.getContext('2d'),
+    x = c.getContext('2d', { willReadFrequently: true }),
     H = S / 2,
     boss = kind === 'boss',
     ruin = kind === 'ruins',

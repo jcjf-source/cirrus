@@ -16,7 +16,7 @@ function draw(own) {
     fine = N / N0;
   const cv = document.createElement('canvas');
   cv.width = cv.height = N;
-  const g = cv.getContext('2d');
+  const g = cv.getContext('2d', { willReadFrequently: true });
   g.fillStyle = '#000';
   g.fillRect(0, 0, N, N);
   g.lineCap = g.lineJoin = 'round';
@@ -276,7 +276,7 @@ function craze() {
   const cv = document.createElement('canvas'),
     H = N / 2;
   cv.width = cv.height = N;
-  const g = cv.getContext('2d');
+  const g = cv.getContext('2d', { willReadFrequently: true });
   g.fillStyle = '#000';
   g.fillRect(0, 0, N, N);
   g.drawImage(filigree().image, H, H, H / 2, H / 2, H, H, H / 2, H / 2);

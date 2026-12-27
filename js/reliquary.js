@@ -19,7 +19,7 @@ const GW0 = 512,
 function window_() {
   if (glass) return glass;
   const c = document.createElement('canvas'),
-    x = c.getContext('2d'),
+    x = c.getContext('2d', { willReadFrequently: true }),
     R = rng(303),
     cx = GW0 / 2,
     cy = 330,
@@ -175,7 +175,7 @@ function inlayMat() {
   if (inlay) return inlay;
   const S = 1024,
     c = document.createElement('canvas'),
-    x = c.getContext('2d'),
+    x = c.getContext('2d', { willReadFrequently: true }),
     R = rng(12),
     oct = (r) => Array.from({ length: 9 }, (_, i) => [Math.cos(((i + 0.5) / 8) * TAU) * r, Math.sin(((i + 0.5) / 8) * TAU) * r]),
     trace = (p) => p.forEach((v, i) => (i ? x.lineTo(...v) : x.moveTo(...v))),

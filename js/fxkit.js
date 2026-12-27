@@ -82,7 +82,7 @@ function noiseTexture() {
 function crackTexture() {
   const cv = document.createElement('canvas');
   cv.width = cv.height = 256;
-  const x = cv.getContext('2d'),
+  const x = cv.getContext('2d', { willReadFrequently: true }),
     R = rng(19),
     lines = [];
   for (let i = 0; i < 11; i++) {

@@ -101,7 +101,7 @@ function flagMat(small, zone) {
   const S = small ? 1024 : 2048,
     k = S / 2048,
     c = document.createElement('canvas'),
-    x = c.getContext('2d'),
+    x = c.getContext('2d', { willReadFrequently: true }),
     R = rng(404),
     worn = 1 - (look.clean ?? 0),
     N = 11,
@@ -354,7 +354,7 @@ function inlayMat(kind) {
   if (inlays[kind]) return inlays[kind];
   const S = 1024,
     c = document.createElement('canvas'),
-    x = c.getContext('2d'),
+    x = c.getContext('2d', { willReadFrequently: true }),
     U = 500;
   c.width = c.height = S;
   x.translate(S / 2, S / 2);
@@ -1293,7 +1293,7 @@ function wornMat(zone) {
   if (worns[zone.id]) return worns[zone.id];
   const S = 1024,
     c = document.createElement('canvas'),
-    x = c.getContext('2d'),
+    x = c.getContext('2d', { willReadFrequently: true }),
     R = rng(77),
     { dirt, bed, chip } = zone.wear;
   c.width = c.height = S;
