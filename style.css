@@ -1796,7 +1796,7 @@ section {
 }
 
 /* ---------- combat report ---------- */
-#combat-report, #trial-book, #stat-sheet {
+#combat-report, #trial-book, #stat-sheet, #ship-hold {
   max-height: calc(100dvh - 20px - var(--st) - var(--sb));
   max-width: calc(100vw - 16px - var(--sl) - var(--sr));
   width: 950px;
@@ -1813,8 +1813,8 @@ section {
   font: 15px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-#combat-report[open], #trial-book[open], #stat-sheet[open] { display: flex; flex-direction: column; }
-#combat-report::backdrop, #trial-book::backdrop, #stat-sheet::backdrop { background: #09070be0; }
+#combat-report[open], #trial-book[open], #stat-sheet[open], #ship-hold[open] { display: flex; flex-direction: column; }
+#combat-report::backdrop, #trial-book::backdrop, #stat-sheet::backdrop, #ship-hold::backdrop { background: #09070be0; }
 .report-top {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 8px 24px;
@@ -1891,7 +1891,7 @@ section {
 .rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rise-actions #rise { min-width: 150px; }
 @media (max-width: 680px) {
-  #combat-report, #trial-book, #stat-sheet { height: 100dvh; font-size: 14px; }
+  #combat-report, #trial-book, #stat-sheet, #ship-hold { height: 100dvh; font-size: 14px; }
   .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
   .report-top h2 { font-size: 19px; }
   #save-report { padding-inline: 10px; }
@@ -1914,7 +1914,7 @@ section {
   #dead .orb { display: none; }
   #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
   .report-top { padding-block: 4px; }
-  #combat-report, #trial-book, #stat-sheet { height: 100dvh; }
+  #combat-report, #trial-book, #stat-sheet, #ship-hold { height: 100dvh; }
 }
 
 /* ---------- Practice build chooser ---------- */
@@ -2079,6 +2079,83 @@ div.sheet-row::before { content: ''; }
   .sheet-tabs button { font-size: 14px; padding-inline: 1px; }
 }
 
+/* ---------- ship's hold ---------- */
+#open-hold {
+  width: 100%;
+  min-height: 36px;
+  padding-block: 4px;
+  margin: 0 0 8px;
+  color: #eac68a;
+  font-size: 14px;
+}
+.cargo-scroll { padding: 10px clamp(18px,3vw,36px) 26px; outline-offset: -6px; }
+.cargo-space, .cargo-controls, .cargo-actions, .cargo-head { display: flex; align-items: center; gap: 8px; }
+.cargo-space { justify-content: space-between; color: #edce95; margin-bottom: 8px; }
+.cargo-controls .bag-filter { flex: 1; margin: 0; }
+.cargo-space button, .cargo-controls button { font-size: 14px; min-height: 40px; padding: 6px 12px; }
+.cargo-actions { margin: 12px 0; }
+.cargo-actions button { flex: 1; padding-inline: 6px; }
+#cargo-note { color: #dfcba8; margin: 10px 0; font-size: 14px; }
+.cargo-body { display: grid; grid-template-columns: minmax(216px,38%) 1fr; gap: 18px; align-items: start; }
+#cargo-picks { display: grid; gap: 4px; max-height: min(52dvh,490px); }
+#cargo-picks button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 5px 8px;
+  gap: 9px;
+  text-align: left;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  color: var(--c);
+}
+#cargo-picks button[aria-pressed=true] {
+  border: 1px solid #f4d6a2;
+  background: linear-gradient(130deg,#72533299,#372f28aa);
+  box-shadow: inset 0 0 9px #bb945242;
+}
+#cargo-picks button:focus-visible { outline-offset: -3px; }
+#cargo-picks small { display: block; color: #d0c0ac; font-size: 13px; }
+#cargo-picks img { width: 46px; height: 46px; flex: none; object-fit: contain; }
+#cargo-details:not(:empty) {
+  padding: 16px 20px;
+  border: 1px solid #c79e575c;
+  background: linear-gradient(140deg,#90653d25,#1b171faa);
+}
+.cargo-head img { width: 68px; height: 68px; flex: none; object-fit: contain; }
+.cargo-head h3 { color: var(--c); font-size: 22px; overflow-wrap: anywhere; }
+.cargo-head .sub, .cargo-head small { color: #cbbfa7; font-size: 14px; }
+.cargo-head small { color: #deb47c; }
+.cargo-lines { list-style: none; padding: 0; margin: 0; }
+.cargo-lines li { margin-block: 6px; }
+.cargo-lines .base { color: #ffe6ba; }
+.cargo-lines .imp { color: #d4b490; }
+.cargo-lines .power, .cargo-lines .trophy { color: #f0b177; }
+.cargo-lines .set { color: var(--soft); }
+.cargo-lines .set.on { color: var(--good); }
+.cargo-help { margin-top: 14px; font-size: 13px; color: var(--soft); }
+@media (max-width: 720px) {
+  .cargo-body { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .cargo-space { font-size: 14px; }
+  .cargo-space button, .cargo-controls button { padding-inline: 6px; }
+  .cargo-controls { flex-wrap: wrap; gap: 6px; }
+  .cargo-controls .bag-filter { flex: 1 1 190px; flex-wrap: nowrap; }
+  .cargo-controls .bag-filter select { flex-basis: auto; width: 45%; padding-inline: 4px; font-size: 14px; }
+  .cargo-controls button { flex: 1 1 110px; }
+  #cargo-picks { grid-template-columns: repeat(auto-fill,minmax(53px,1fr)); max-height: 122px; }
+  #cargo-picks span { display: none; }
+  #cargo-picks button { justify-content: center; height: 56px; padding: 3px; }
+  #cargo-picks img { width: 44px; height: 44px; }
+  #cargo-details:not(:empty) { padding: 10px 12px; }
+  .cargo-head h3 { font-size: 18px; }
+  .cargo-head img { width: 48px; height: 48px; }
+  .cargo-head .sub, .cargo-head small { font-size: 13px; }
+  .cargo-actions button { font-size: 14px; }
+}
+@media (max-height: 500px) {
+  #cargo-picks { max-height: 50dvh; }
+}
+
 /* ---------- defeat ---------- */
 #dead {
   align-items: center;
@@ -2207,7 +2284,7 @@ body:has(#dead:not([hidden])) #hud {
 #purse b {
   font: 700 17px/1 var(--serif);
 }
-#close, #close-report, #trial-close, #sheet-close {
+#close, #close-report, #trial-close, #sheet-close, #hold-close {
   width: 44px;
   height: 44px;
   padding: 0;

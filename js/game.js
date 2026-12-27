@@ -32,6 +32,7 @@ import * as D from './data.js';
 
 import { fresh, newAccount, dockForCampaign, withParkedVoyage } from './saves.js';
 import { CrewStore, saveWarnings } from './save_store.js';
+import { withHold } from './hold.js';
 import { actorFocus, entranceDistance } from './telegraph.js';
 import { venue, sceneryRealm } from './arena_plans.js';
 import { scatterRelics } from './relics.js';
@@ -152,7 +153,7 @@ class Core {
     location.reload();
   }
   crewSnapshot(account = this.account) {
-    return withParkedVoyage(account, this.s, this.parked);
+    return withHold(withParkedVoyage(account, this.s, this.parked), this.s);
   }
   saveStatus(issue) {
     if (issue !== (this.saveIssue || '')) {

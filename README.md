@@ -35,6 +35,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Gear → Builds** saves three named configurations per Gladiator. Preview the outfit and stat changes before equipping it. Open a saved item’s card to jump straight to its [build](LOOT.md#saved-builds).
 - **Gear → Find loot** shows the [ten signature rares and regional pools](LOOT.md#carry-rewards). Carry the sun to hunt a boss power. Four misses against the same boss guarantee it on the next Carry victory. Filter your bag, lock favourites, or graft one line between rares at the forge.
 - **Deathless trophies** are available from all ten campaign bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
+- **Ship’s hold** opens from Gear or the Firmament when you have items waiting. Compare a piece, claim it individually or filter the list and claim as many as fit. Uncollected set pieces and mythics follow you to the ship. Pick up other floor loot before leaving.
 - **Farming sets** — The crew’s first win in each branch duel guarantees a featured set piece with either sun choice. Ordinary duel rematches have a 40% chance. All other Relit clears, including rematches, have a 60% chance. Missing pieces come first. The Firmament counts equipped items, the bag and the ship’s hold.
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and offers the featured set bonus. If the bag is full, the ship’s hold stores the bonus and any trophy.
 
@@ -150,6 +151,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/skill_rules.js`, `js/sheet.js`, `js/stat_panel.js` | Shared combat rules, stat sources and comparisons for gear, skills and builds |
 | `js/trials.js`, `js/trial_panel.js` | Repeatable Practice builds, level controls and previews |
 | `js/loadouts.js`, `js/build_book.js` | Saved builds, inventory checks, stat comparisons and outfit previews |
+| `js/hold.js`, `js/hold_panel.js` | Recovery of missed equipment, hold filters, item previews and claims |
 | `js/loot.js`, `js/inventory.js`, `js/gear_actions.js` | Drops, equipping, lock and salvage rules, filters and forge transfers |
 | `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js` | Regional pools, signature rewards, combat triggers and the loot guide |
 | `js/trophies.js`, `js/trophy_list.js` | Deathless rewards, trade-offs and the boss finder |

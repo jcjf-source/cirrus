@@ -5,6 +5,7 @@ import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
 import { openSheet, skillFacts } from './stat_panel.js';
+import { openHold } from './hold_panel.js';
 import { saveWarnings } from './save_store.js';
 import { lastBlow, openReport, retryHint } from './report_book.js';
 import { syncLeap } from './loadouts.js';
@@ -1229,7 +1230,8 @@ export class UI {
     $('#pbody').innerHTML =
       `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
-      `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>${filters(this)}
+      `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>
+      ${s.parcel.length ? `<button class="quiet" id="open-hold">Ship’s hold (${s.parcel.length})</button>` : ''}${filters(this)}
       <div class="cap"><span>Bag <b>${s.bag.length}</b> / ${D.BAG_SIZE}</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div>
       ${visible.length !== s.bag.length ? `<div class="filtered">${visible.length} shown · actions apply to these items <button id="clear-bag">Clear</button></div>` : ''}
       <div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${s.bag.length ? '' : '<p class="note">Your bag is empty.</p>'}` +
@@ -1256,6 +1258,7 @@ export class UI {
     };
     gearControls(this, on);
     $('#gear-stats').onclick = () => openSheet(g);
+    if ($('#open-hold')) $('#open-hold').onclick = () => openHold(this);
     if ($('#compare-item')) $('#compare-item').onclick = () => openSheet(g, { candidate: this.sel });
     const toBuild = (index) => {
       this.buildBook = { index };
@@ -1860,6 +1863,7 @@ export class UI {
     this.fromChart = false;
     $('#panel').hidden = true;
     g.paused = true;
+    if (g.s.finished) g.bankDrops();
     $('#voyage').hidden = false;
     firmament(this, target, startRelit);
   }

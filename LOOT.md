@@ -36,6 +36,14 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 - **Forge → Graft a line** transfers one affix from a spare rare of the same slot. Pick the spare, the line to replace and the new line. Check the exact result and confirm the sacrifice. A higher-level spare carries its roll quality across to the receiving item’s level.
 - A plain rare, including an imprinted rare, can receive one graft for 75 shards plus 12 per item level. Choose an unlocked plain rare without an imprint or graft as the spare. Equipped gear, saved builds, sets, signatures and trophies are protected from sacrifice. You can still temper, raise and swap individual affixes afterwards.
 
+## Ship’s hold
+
+Open **Ship’s hold** from Gear or the Firmament when items are waiting. A full bag sends bonus rewards here. Changing a build can also move spare gear here.
+
+When you open the Firmament after a clear or leave an island, the ship collects missed set pieces and mythics. A save or export keeps the same rolls, even while a boss drop is still falling. Ordinary gear and loose shards still need to be collected on the island.
+
+Filter by slot or type, compare a piece, then claim one or as many matching items as fit. The first items shown move first. Claiming leaves your equipment, item locks and saved builds unchanged.
+
 ## Comparing equipment
 
 Open **Gear → Stats** to inspect your Gladiator. Expand a stat to see the items, stars and set bonuses behind it. Armour reduction uses the current threat. **Compare stats and powers** on an item or build shows what you would gain and lose. Turn on **Changes only** to see which skills change or which set bonuses would break. Close the preview to go back without swapping gear.

@@ -10,6 +10,7 @@ import { startReport, reportsOf } from './combat_report.js';
 import { trophyTarget } from './trophies.js';
 import { winSignature } from './spoils.js';
 import * as D from './data.js';
+import { deliverDrops } from './hold.js';
 
 export const PATRONS = {
   stolen: 'Fire a ray along your blade',
@@ -95,6 +96,7 @@ export const Campaign = (Base) =>
         this.practice.drill = drill;
         if (drill) this.practice.preview = NODES[v.node];
       }
+      deliverDrops(this.s);
       Object.assign(this.s, v, { first: false, finished: false });
       delete this.s.trophyLost;
       this.docked = false;
