@@ -13,9 +13,21 @@ const moves = {
 };
 
 export function windup(e) {
-  const mark = e.cast;
-  if (!mark || e.dead || e.poseElapsed >= mark.duration || e.m.court.move !== mark.move) return null;
-  return { label: moves[mark.move], progress: e.poseElapsed / mark.duration };
+  if (e.dead) return null;
+  if (e.cast) {
+    const mark = e.cast;
+    if (e.poseElapsed >= mark.duration || e.m.court.move !== mark.move) return null;
+    return { label: moves[mark.move], progress: e.poseElapsed / mark.duration };
+  }
+  // The two rulers use timed ground marks rather than the court pose rig.
+  // Several spears or windfalls can overlap. Keep the soonest impact visible.
+  if (!e.marks?.length) return null;
+  let next;
+  for (const m of e.marks) {
+    if (!m.tell || m.dead || m.t >= m.dur) continue;
+    if (!next || m.dur - m.t < next.dur - next.t) next = m;
+  }
+  return next ? { label: next.tell, progress: next.t / next.dur } : null;
 }
 
 // Pull back just enough for the top of the arriving model to clear the

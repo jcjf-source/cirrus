@@ -688,6 +688,7 @@ export class UI {
         xp: $('#lvl .v'),
         lvl: $('#lvl b'),
         orbit: $('.orbit .v'),
+        bossBar: $('#boss .bar'),
         bossV: $('#boss .v'),
         bossLag: $('#boss .lag'),
         tide: $('#tide'),
@@ -756,6 +757,8 @@ export class UI {
       document.body.classList.toggle('boss', !!v);
       this._bp = this._cast = null;
       $('#boss em').classList.remove('winding');
+      this._halo = 0;
+      E.bossBar.style.removeProperty('--ward');
       if (!v) return;
       const id = v.who || 'other',
         cut = [v.notch ?? 0.5].flat();
@@ -777,17 +780,26 @@ export class UI {
         if (v > 1) this.replay($('#boss'), 'turn');
         this._guardLabel = null;
       });
-      if (B.fight) {
-        const guards = guardCount(B), cast = windup(B);
+      if (B.fight || B.who === 'aurelienne' || B.who === 'stag') {
+        const cast = windup(B);
+        const halo = B.halo && B.shield > 0 ? B.shield / B.halo.full : 0;
+        this.set('_halo', Math.ceil(halo * 400), v => E.bossBar.style.setProperty('--ward', v / 400));
         this.set('_cast', cast ? Math.floor(100 * cast.progress) : -1, v => {
           const label = $('#boss em');
           label.classList.toggle('winding', v >= 0);
           if (v >= 0) label.style.setProperty('--wind', v / 100);
         });
-        const status = B.notice || cast?.label || B.fight.status?.(B) || (B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
-          B.who === 'guest' ? (B.onFoot ? 'On foot' : B.actions.length + ' / 3 memories') :
-          B.who === 'parasol' ? (B.phase === 1 ? 'Black sun' : 'Living shadow') :
-          !B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards');
+        let status = B.notice || cast?.label || B.fight?.status?.(B);
+        if (halo) status = 'Break halo · ' + Math.ceil(halo * B.halo.parts) + ' / ' + B.halo.parts;
+        if (B.vuln > 0 && (!status || status === 'Exposed')) status = 'Exposed · ' + (Math.ceil(B.vuln * 10) / 10).toFixed(1) + 's';
+        if (!status) {
+          const guards = B.flock ? guardCount(B) : 0;
+          status = B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
+            B.who === 'guest' ? (B.onFoot ? 'On foot' : B.actions.length + ' / 3 memories') :
+            B.who === 'parasol' ? (B.phase === 1 ? 'Black sun' : 'Living shadow') :
+            B.who === 'doves' ? (!B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards') :
+            this.guise[Math.min(B.phase || 1, this.guise.length) - 1];
+        }
         this.set('_guardLabel', status, (text) => { $('#boss em span:last-child').textContent = text; });
       }
     }

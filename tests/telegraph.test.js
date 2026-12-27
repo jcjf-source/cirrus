@@ -34,6 +34,20 @@ test('boss warnings share the pose clock and stop at impact or on interruption',
   assert.equal(windup(e), null);
 });
 
+test('ruler warnings follow the earliest live floor mark through slow motion, overlaps and cancellation', () => {
+  const fruit = { t: 0.3, dur: 1.2, tell: 'Falling fruit' };
+  const burst = { t: 1.2, dur: 2, tell: 'Cut the fruit' };
+  const e = { marks: [{ t: 1, dur: 1.01 }, fruit, burst] };
+  assert.deepEqual(windup(e), { label: burst.tell, progress: 0.6 });
+  burst.dead = true;
+  assert.deepEqual(windup(e), { label: fruit.tell, progress: 0.25 });
+  fruit.t = fruit.dur;
+  assert.equal(windup(e), null);
+  burst.dead = false;
+  e.dead = true;
+  assert.equal(windup(e), null);
+});
+
 test('the player remains in frame, and a landing takes priority over its actor', () => {
   const e = { x: 34, z: -3, fight: {}, m: { court: { move: 'enter' } } };
   const p = { x: 4, z: -3 };

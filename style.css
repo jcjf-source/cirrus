@@ -472,6 +472,16 @@ button:disabled {
 #boss .bar > div {
   clip-path: polygon(0 0, calc(100% - 7.5px) 0, 100% 50%, calc(100% - 7.5px) 100%, 0 100%);
 }
+#boss .bar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 1px;
+  height: 4px;
+  border-top: 1px solid #162a49;
+  background: linear-gradient(#f8ffff, #8fd7ff 45%, #527fb3);
+  transform-origin: left;
+  transform: scaleX(var(--ward, 0));
+}
 #boss .bar > .cuts {
   position: absolute;
   inset: 1.5px;
@@ -515,6 +525,13 @@ button:disabled {
 }
 #boss em.winding span:last-child {
   color: #fff4db;
+  min-width: 7.5em;
+  text-align: center;
+}
+@media (max-width: 380px) {
+  #boss em.winding span:first-child:not(:last-child) {
+    display: none;
+  }
 }
 #boss em.winding span:last-child::after {
   content: '';
