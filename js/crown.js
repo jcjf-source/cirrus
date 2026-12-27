@@ -56,6 +56,7 @@ export function resumeCrown(chart, hero) {
     run.splits.push({ ...split });
   }
   run.state = 'between';
+  if (typeof q.ticket === 'string') run.ticket = q.ticket; // from js/leaderboard.js
   return run;
 }
 
@@ -103,7 +104,8 @@ export function finishCourt(run, hero, report, hp, max, practice = false) {
   run.state = run.splits.length === route.stops.length ? 'complete' : 'between';
   if (practice) return;
   if (run.state === 'between') {
-    hero.crownStop = { key: run.key, tier: run.tier, relight: run.relight, splits: run.splits.map(s => ({ ...s })) };
+    hero.crownStop = { key: run.key, tier: run.tier, relight: run.relight, splits: run.splits.map(s => ({ ...s })),
+      ...(run.ticket && { ticket: run.ticket }) };
     return;
   }
   delete hero.crownStop;
