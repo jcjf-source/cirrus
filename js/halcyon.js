@@ -4,6 +4,7 @@ import { flight } from './lift.js';
 import { propHere, scatter } from './realmprops.js';
 import { sceneryRealm } from './arena_plans.js';
 import { weeper } from './weeper.js';
+import { raiseStands, stand, standHere } from './stands.js';
 import { puff, T, pbr, relief, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
 import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, statue, elder, shrub, canopy, candles, fallen } from './props.js';
 import { cherryTree, elderBloom, bloomMat, hedgeLeaves, cypressLeaves, bedLeaves } from './cherry.js';
@@ -1063,8 +1064,8 @@ function saintly(S, x, y, z, ry, s = 1) {
     .add(box(0.7, 0.55, 1.04), H.gold, { p: [0, 0.68, 0] })
     .add(box(0.62, 0.47, 1.06), H.pale, { p: [0, 0.68, 0] })
     .add(box(1.2, 0.14, 1.2), H.pale, { p: [0, 1.18, 0] })
-    .put(model('saint'), place(0, 1.24, 0));
-  K.add(tor(0.34, 0.03, 18), H.gold, { p: [0, 3.3, -0.24] });
+    .stand('saint', place(0, 1.24, 0));
+  if (!standHere('saint')) K.add(tor(0.34, 0.03, 18), H.gold, { p: [0, 3.3, -0.24] });
   S.put(K, place(x, y, z, ry, s));
 }
 export const fallenPetals = (S, R, x, y, z, r, n = 34, hues = H.petals) => {
@@ -1737,6 +1738,7 @@ export const Halcyon = (Base) =>
       m.position.set(p.x, 0, p.z);
       m.castShadow = m.receiveShadow = true;
       this.g.add(m);
+      raiseStands(S, m, this.g, !!this.glaze);
       if (G.n) {
         const n = new T.Mesh(G.build(), this.glow);
         n.position.copy(m.position);
@@ -1897,7 +1899,7 @@ export const Halcyon = (Base) =>
             s: [0.62, 0.6, 1.25].map((v) => v * (0.75 + i * 0.05)),
           });
       S.put(K, place(x, 0, z, face));
-      G.add(tor(0.5, 0.035, 22), 0xffcf74, { p: [x + Math.sin(face) * 0.85, 3.7, z + Math.cos(face) * 0.85], r: [0.2, face, 0] });
+      if (!standHere('hart')) G.add(tor(0.5, 0.035, 22), 0xffcf74, { p: [x + Math.sin(face) * 0.85, 3.7, z + Math.cos(face) * 0.85], r: [0.2, face, 0] });
       for (const d of [-1, -0.05, 0.9]) solid(x + Math.sin(face) * d, z + Math.cos(face) * d, 1.45);
       const w = free(p.r * 0.52, p.r - 2.4, 5, 4.4);
       if (w) {
@@ -1986,19 +1988,31 @@ export const Halcyon = (Base) =>
       const { S, G, R, solid, free, niche, claim, pal } = o,
         a = niche(Math.PI - 0.55, 0.55),
         [x, z] = claim(a, p.r - 1.9, 5.6),
+        here = standHere('elder'),
         K = new Kit(),
         g = new Kit();
       this.medal(p, 3.2, 'ring', 0.4);
-      elder(K, g, R, 0, 0, 0, 1.12);
+      elder(K, g, R, 0, 0, 0, 1.12, null, here);
       elderBloom(this.bloom, R, place(x, 0, z, a + Math.PI, 1.12), H.blossom);
       S.put(K, place(x, 0, z, a + Math.PI));
       G.put(g, place(x, 0, z, a + Math.PI));
       fallenPetals(S, R, x, 0, z, 4.2, 120);
-      this.kerb(S, x, z, 1.7);
-      this.planted(p, x, z, 1.5, 40, pick3(pal));
+      if (here) {
+        const t = stand('elder', 'main', !!this.glaze);
+        t.position.set(p.x + x, 0, p.z + z);
+        t.rotation.y = a + Math.PI;
+        t.scale.setScalar(1.12);
+        this.g.add(t);
+        // flowers between its roots, but not before its shrine
+        for (const b of [-2.2, -1.5, -0.8, 0, 0.8, 1.5, 2.2]) this.planted(p, x + Math.sin(a + b) * 2.2, z + Math.cos(a + b) * 2.2, 0.42, 5, pick3(pal));
+      } else {
+        this.kerb(S, x, z, 1.7);
+        this.planted(p, x, z, 1.5, 40, pick3(pal));
+      }
       solid(x, z, 1.75, 4.6);
-      candles(S, G, x - Math.sin(a) * 2.2, z - Math.cos(a) * 2.2, 8, R);
-      this.lamps.push([p.x + x - Math.sin(a) * 2.2, 0.8, p.z + z - Math.cos(a) * 2.2, 0.5, 0]);
+      const out = here ? 1.9 : 2.2;
+      if (!here) candles(S, G, x - Math.sin(a) * out, z - Math.cos(a) * out, 8, R); // it has its own
+      this.lamps.push([p.x + x - Math.sin(a) * out, 0.8, p.z + z - Math.cos(a) * out, 0.5, 0]);
       this.cherries(p, 6, o);
       const q = free(p.r * 0.6, p.r - 1.6, 3.6);
       if (q) {
