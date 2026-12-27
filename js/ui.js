@@ -5,6 +5,7 @@ import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
 import { openSheet, skillFacts } from './stat_panel.js';
+import { saveWarnings } from './save_store.js';
 import { lastBlow, openReport, retryHint } from './report_book.js';
 import { syncLeap } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
@@ -1752,6 +1753,7 @@ export class UI {
       `<div class="scroll menu"><button id="back" class="main">Back to the fight</button>
       ${this.g.report ? `<button class="quiet" id="open-report">${glyph('dps')}Combat report</button>` : ''}
       <div class="crew-files"><button id="atlas-link">The Firmament</button><button id="crew-link">Characters</button></div>
+      <p id="save-alert" role="alert" ${this.g.saveIssue ? '' : 'hidden'}>${saveWarnings[this.g.saveIssue] || ''}</p>
       <h4>Picture</h4><div class="seg" id="pic">${[
         ['auto', 'Auto'],
         [2, 'High'],
@@ -1839,7 +1841,7 @@ export class UI {
         this.g.resetHero();
       } else {
         e.target.dataset.sure = 1;
-        e.target.textContent = 'Reset this hero? Crew unlocks stay';
+        e.target.textContent = 'Reset hero and replace recovery copy? Crew unlocks stay';
       }
     };
   }

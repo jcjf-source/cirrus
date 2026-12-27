@@ -48,6 +48,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## 0.1 · Foundations
 
 - [x] Version saves, preserve the existing hero, support multiple characters and separate shared unlocks from individual builds.
+- [x] Protect the crew from stale autosaves, keep a local recovery copy before reset and preview individual characters before importing. [Storage checks](tests/save_store.test.js) cover legacy keys, conflicting tabs and failed writes.
 - [x] Track persistent node IDs, completed realms, equipment level, mission difficulty and Descent depth independently.
 - [x] Define the Gladiator, weapon type, skill tags and fragment compatibility.
 - [ ] Identify class-specific nodes on the existing star chart.
