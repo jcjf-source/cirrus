@@ -21,6 +21,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Shelf and Orchards sprint
 
 - [x] Show progress on the title while game files, scenery, characters and graphics load. Offer a retry if startup fails.
+- [x] Offer [Crown Runs](README.md#crown-runs) within the campaign. Rematch three or ten cleared bosses in one life. Track Carry and Relight records separately and save completed stops. [Exercise both ten-boss routes](tools/crown-playtest.mjs).
 - [x] End player voyages after the first two realms. Keep side paths and rematches open, preserve crews saved farther ahead and check [campaign boundaries](tests/campaign_limit.test.js).
 - [x] Equip the painted blades and chains on the player and the Armoury mannequin. Keep the saved base and set IDs stable.
 - [x] Connect the [Orchard pack](tools/orchard-enemies-playtest.mjs). Let Cherubs hit other enemies, Maws eat Gardeners and Harts steal fruit or uproot hedges.
@@ -39,9 +40,9 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Next sprint
 
 1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
-2. Explore a signature reward for each of the ten bosses and distinct drop pools for the Shelf and Orchards. Reuse the existing equipment models. Keep the current deathless Relight trophies distinct.
+2. Playtest the [Carry rewards and regional pools](LOOT.md#carry-rewards). Compare actual attempts and time per drop with the [rematch simulation](LOOT.md#measuring-rematch-rewards). Check whether the restored rare roll after dying makes players prefer a failed trophy attempt. Check that players can find a target, explain the difference between the two sun choices and identify a useful affix to graft.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
-4. Compare five Gladiator builds against packs and mobile rulers, then test the two Descent routes with ordinary gear. Record damage sources and whether both faces of each fragment earn a place.
+4. Compare five Gladiator builds and a gear-only control against packs and mobile rulers, then test both Descent routes with ordinary gear. Use **Combat report** to compare sources and export attempts. Open the files in [Court records](README.md#reviewing-playtests) to separate boss time from approaches and compare rematch costs. The [scripted input check](tools/trial-playtest.mjs) covers both fragment faces against Fountain Court and the Nine Doves. The [no-dodge comparison](README.md#fighting-without-a-dodge) measures both a held sword and skill use without forced damage. Check how players choose which Widow strand to cut and whether the Doves are still unusually fast with their own gear. Player trials still need to establish whether both fragment faces earn a place.
 5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.
 
 **Before expanding**, check whether players can explain where a power came from, predict how it behaves and find a reason to swap it. If one face wins every encounter, change its targeting or timing before adding sockets.
@@ -49,12 +50,13 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## 0.1 · Foundations
 
 - [x] Version saves, preserve the existing hero, support multiple characters and separate shared unlocks from individual builds.
+- [x] Protect the crew from stale autosaves, keep a local recovery copy before reset and preview individual characters before importing. [Storage checks](tests/save_store.test.js) cover legacy keys, conflicting tabs and failed writes.
 - [x] Track persistent node IDs, completed realms, equipment level, mission difficulty and Descent depth independently.
 - [x] Define the Gladiator, weapon type, skill tags and fragment compatibility.
 - [ ] Identify class-specific nodes on the existing star chart.
 - [x] Add practice controls for bosses, gear, tiers and invulnerability.
 - [x] Add practice controls for the eight regional enemies, Fountain Court, the Trellis and individual mission links.
-- [ ] Add level controls, damage breakdown and horde performance measurements.
+- [x] Add level controls, six [repeatable Practice kits](README.md#practice-and-artwork), damage breakdowns and horde performance measurements.
 
 **Ready when** an old save survives a round trip, a second character can start cleanly and replaying an earlier realm leaves campaign progress intact.
 
@@ -114,9 +116,12 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 - [x] Give each of the 66 bosses an identifiable trophy base, bonus and drawback. Let players find it in Gear, preview its court and earn it on a deathless Relight.
 - [x] Add a higher threat baseline to each realm and independently scaling tiers. Link enemy strength, encounter pressure and gear level.
 - [x] Preview gear, weapon silhouettes and complete sets on the Gladiator. Document the [shared assets](LOOT.md).
-- [ ] Compare regional loot and ruler pools while preserving the preference for missing set pieces and undiscovered mythics.
-- [ ] Expand the forge with affix rerolls, extraction, imprinting, tempering, level upgrades, optional corruption and salvage. Review existing operations before adding currencies.
-- [ ] Improve comparisons, locks, filters, automatic salvage options, shared stash, saved loadouts and appearance collection.
+- [x] Give all ten campaign bosses a signature rare and favoured mythic. Add regional pools, Carry progress, a source guide, equipment locks, bag filters and one affix transfer between rares.
+- [ ] Compare regional loot and ruler pools with playtesters. Check how long it takes to find a missing set piece and an undiscovered mythic.
+- [x] Support affix swaps, extraction through salvage, imprinting, tempering, level upgrades and grafting at the forge.
+- [ ] Evaluate optional corruption after the existing shard costs have been playtested.
+- [x] Compare stat changes and set thresholds, lock items, filter the bag, protect automatic salvage and save three builds per character.
+- [ ] Add a shared stash and appearance collection.
 
 Keep the four Gladiator sets for the current campaign. Grow variety through bases, affixes, trophies and mythic powers. Add a set only when it supports a distinct playstyle that the existing pieces cannot deliver. Defer Divine rarity.
 

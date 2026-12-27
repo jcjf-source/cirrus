@@ -30,10 +30,14 @@ async function gameFiles() {
   const loaded = (url) => {
     if (pending.delete(url)) files(total - pending.size - 1, total);
   };
+  const onError = ({ target }) => {
+    if (target.rel === 'modulepreload' && !loading.failedUrl) loading.failedUrl = target.href;
+  };
   const onFile = ({ target }) => {
     if (target.rel === 'modulepreload') loaded(target.href);
   };
   document.addEventListener('load', onFile, true);
+  document.addEventListener('error', onError, true);
   try {
     for (const entry of performance.getEntriesByType('resource')) loaded(entry.name);
     const game = await import('./main.js');
@@ -41,6 +45,7 @@ async function gameFiles() {
     return game;
   } finally {
     document.removeEventListener('load', onFile, true);
+    document.removeEventListener('error', onError, true);
   }
 }
 
@@ -50,6 +55,14 @@ try {
   await start(loading);
 } catch (error) {
   console.error(error);
-  if (loading.error) document.querySelector('#load-error p').textContent = loading.error;
+  status('Load failed · ' + document.documentElement.dataset.build);
+  // A preload may fail before this script runs. Report only local game
+  // modules, never full URLs, query strings or unrelated optional artwork.
+  const failed = loading.failedUrl || performance.getEntriesByType('resource')
+    .find(r => r.responseStatus >= 400 && r.name.startsWith(new URL('./', import.meta.url).href))?.name;
+  const file = failed && new URL(failed).pathname.match(/\/(js\/[\w./-]+\.js)$/)?.[1];
+  document.querySelector('#load-error p').textContent = file
+    ? `Could not load ${file}. Try again or check the game files on the server.`
+    : loading.error || 'The game files could not start. Refresh the page to load the latest build.';
   root.classList.add('failed');
 }

@@ -63,11 +63,11 @@ function prefect(g, e, dt, d, ang, go, speed) {
     if (f.st === 'wind') g.cancel(f);
     f.face = a;
     f.m.atk = 1;
-    for (const k of [-0.2, 0, 0.2]) g.shoot(f.x, f.z, a + k, 7.4, f.dmg, 0.28, { telegraph: 'enemy' });
+    for (const k of [-0.2, 0, 0.2]) g.shoot(f.x, f.z, a + k, 7.4, f.dmg, 0.28, { telegraph: 'enemy', shooter: f.kind });
     g.land(f, 0.5);
     f.cd = 2;
   }
-  if (!choir.length) for (const k of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, ang + k, 7, e.dmg * 0.7, 0.28, { telegraph: 'enemy' });
+  if (!choir.length) for (const k of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, ang + k, 7, e.dmg * 0.7, 0.28, { telegraph: 'enemy', shooter: e.kind });
   sfx(choir.length ? 'choir' : 'bolt', 1, g.pan(e.x));
   rest(g, e, 1.1, 2.6);
 }

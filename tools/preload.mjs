@@ -66,6 +66,11 @@ const i = html.indexOf(a), j = html.indexOf(b);
 if (i < 0 || j < 0) throw new Error('index.html has lost its marks');
 const map = JSON.stringify({ imports }, null, 2).replaceAll('\n', '\n    ');
 const links = list.map(f => '    <link rel="modulepreload" href="' + url(f) + '" />').join('\n');
-fs.writeFileSync(page, html.slice(0, i + a.length) +
-  '\n    <script type="importmap">\n    ' + map + '\n    </script>\n' + links + '\n    ' + html.slice(j));
-console.log(list.length, 'startup modules,', files.length, 'versioned game files');
+const output = html.slice(0, i + a.length) +
+  '\n    <script type="importmap">\n    ' + map + '\n    </script>\n' + links + '\n    ' + html.slice(j);
+// An identical build ID on Windows and Pages lets a playtester identify
+// exactly which scripts and styles were served, even under a different URL.
+const clean = output.replace(/data-build="[^"]+"/, 'data-build="local"').replace(/\r\n/g, '\n');
+const build = createHash('sha256').update(clean).digest('hex').slice(0, 10);
+fs.writeFileSync(page, output.replace(/data-build="[^"]+"/, `data-build="${build}"`));
+console.log(list.length, 'startup modules,', files.length, 'versioned game files. Build', build);

@@ -2,6 +2,85 @@
 
 One base can support an ordinary drop, a rare, a mythic, a set piece and several boss trophies. The campaign has **36 bases, four sets and ten trophy sources**. [Practice](README.md#practice-and-artwork) includes all 66 sources. The base supplies its name, silhouette and innate stats. The roll, forge and powers change how the item plays.
 
+## Carry rewards
+
+Choose **Gear → Find loot** to compare boss rares, deathless trophies, featured sets and mythics. **Show on chart** selects the destination and the relevant sun choice. You can still change the tier before departing. A secret court stays hidden until its clue is solved.
+
+Choose **Pin** on a reward to keep one target per hero. **Show route** in Find loot or the Firmament selects the next open destination and sun choice. If you still need to unlock the source, it follows the prerequisites first. For a featured duel set, the route recommends Carry for the guaranteed first win and Relight on rematches. The pin stays after a drop so you can hunt a better roll. It tracks equipment in your bag, on your character and in the hold. Select **Unpin** to clear it.
+
+On a boss voyage, **Carry sun** keeps the patron miracle and gives a 20% chance of a signature rare. The fifth Carry win against the same boss is guaranteed if the previous four missed. Each hero has independent progress for each boss. Winning the item resets only that counter. Relighting, dying and changing tiers leave progress intact. The opening voyage and ordinary missions have no signature roll.
+
+A signature replaces one of the boss’s random rares and arrives directly in the bag or the hold. It drops one level above the local gear level with three forgeable affixes. Its power cannot be removed or imprinted. **Relight** still trades the rare for the existing trophy on a deathless victory. Both paths keep their featured set roll.
+
+| Boss | Signature rare | Effect | Favoured mythic |
+|---|---|---|---|
+| Pascal | The Last Landing · Boots | Earthsplitter gains 35% damage for three seconds after Eclipse Leap lands. | Daybreaker’s End |
+| The Nine Doves | The Ninth Feather · Helm | Whirlwind gains 30% damage with three enemies within six metres. | The Saint’s Own Hands |
+| Dame Parasol | Lace of Noon · Amulet | Take 25% less damage for 1.5 seconds after dodging. | Wingtaker Greaves |
+| The Other Guest | Borrowed Hands · Gloves | The third sword swing repeats 45% of its damage after 0.6 seconds. | The Late Applause |
+| Aurelienne | The Broken Hour · Greatsword | A perfect finisher takes two seconds off Nightfall and Crowd’s Roar. | Horizon |
+| The Orchard Widow | Silken Vow · Gloves | Catch an enemy with Black Chain to boost Whirlwind damage by 40% for three seconds. | Catcher of Lights |
+| Pippin | Heartseed · Ring | Landing a Leap below half life mends 10% of maximum life once every eight seconds. | The Empty Cuirass |
+| The Gleaner | Last Sheaf · Greatsword | The third swing deals 45% more damage to bleeding enemies. | Kiss of Ash |
+| The Guest Beneath the Table | An Empty Place · Chest | During Crowd’s Roar a kill gives 6 Umbra and 2% life, once per second. | Guest of Honour |
+| Florimond | The Gilded Bough · Helm | Crowd’s Roar causes four seconds of bleeding within eight metres and grants 5 Umbra per enemy, up to 25. | Heart of the Choir |
+
+## Measuring rematch rewards
+
+Run `node tools/loot-audit.mjs --wins 10000` from the project root. Use `--boss doves` for one court, `--level 11` and `--tier 1` for the player and chart levels, or `--json` for raw counts. The [audit](tools/loot-audit.mjs) runs the campaign clear and the [same drop table](js/drop_table.js) as combat, without a renderer or a player save.
+
+Here are item counts per 100 victories from 10,000 rematches of each of the ten bosses in each mode. Every fight was at level 11, tier 1 with no equipment luck. The simulation keeps one copy of each set piece and remembers mythic powers. Each sample carries forward its dry streaks. It excludes first wins, approach enemies, breakables and time spent fighting. Each boss has equal weight.
+
+| Rematch | All items | Boss rares | Trophies | Featured set pieces | Other set pieces | Mythics |
+|---|---:|---:|---:|---:|---:|---:|
+| Carry | 515.9 | 29.7 | 0 | 15.9 | 42.9 | 31.9 |
+| Relight, deathless | 560.1 | 0 | 100 | 60.1 | 29.3 | 36.6 |
+| Relight, after rising | 560.1 | 0 | 0 | 60.1 | 47.4 | 36.6 |
+
+Each victory gives five items, plus any featured set piece. The fifth-win guarantee lifts the long-run signature rate above the single 20% roll. The longest wait was five wins. A death forfeits the trophy and leaves its rare slot available to roll a random set piece. That produced about 18 extra random set pieces per 100 Relit wins after rising, at the cost of all 100 trophies. This is a useful trade to watch in player tests.
+
+For observations from the game, use [Court records](README.md#reviewing-playtests) and select the same boss, tier and level. Check **Time per item** and **Attempts per item** alongside **Items per 100 wins**. A Relight victory after rising can cost several attempts, even with a high set rate. The viewer counts previous attempts on the completed voyage once, including deaths that have rolled out of the last six reports.
+
+## Regional pools
+
+The Shelf favours attack speed, dodging and Earthsplitter. The Orchards favour bleeding, sustain and Black Chain. On ordinary gear, the base and the first affix each have a 65% chance to draw from the local list if eligible. Other lines use the full slot pool. Existing level gates, drop counts, rarity chances and dry streak protection still apply.
+
+Once a mythic is rolled on a court victory, it has a 50% chance to target the listed power if the slot allows it. The chance of rolling a mythic stays the same. The other rolls prefer an unseen power 85% of the time when available, then favour the local pool. All 23 powers remain available across both realms.
+
+## Protecting and improving gear
+
+- **Gear** on the Firmament shows how many new items are waiting. It opens the **New** filter when you have fresh loot. Close Gear to return to the same destination, tier and sun choice. The Gear, Stars and Skills shortcuts work on the chart too.
+- Opening Pause, Stars or Skills leaves new markers alone. An inspected piece loses its marker when you close Gear. Choose **Mark as seen** in the New filter to clear just the visible selection. **Show all** restores the whole bag.
+- **Lock** protects an item from scrapping, sacrifice and automatic equipment changes. You can still equip it by hand. Wear best skips boss rewards and leaves equipped boss rewards alone.
+- **Wear best** checks individual upgrades and combinations of visible pieces from one set. Review the suggested changes, gains and losses. Untick any you want to skip. The estimate favours general combat stats. It cannot judge your timing or which powers you enjoy using.
+- Bag filters limit Wear best and bulk scrap to visible items. Review the exact shard total and untick anything you want to keep before confirming. Automatic scrap protects upgrades, sets, mythics, imprints, boss rewards, locked items, items you raise or temper and gear with altered affixes. Older saves did not mark an item that had only been raised. Lock any favourites from those saves.
+- **Forge → Graft a line** transfers one affix from a spare rare of the same slot. Pick the spare, the line to replace and the new line. Check the exact result and confirm the sacrifice. A higher-level spare carries its roll quality across to the receiving item’s level.
+- A plain rare, including an imprinted rare, can receive one graft for 75 shards plus 12 per item level. Choose an unlocked plain rare without an imprint or graft as the spare. Equipped gear, saved builds, sets, signatures and trophies are protected from sacrifice. You can still temper, raise and swap individual affixes afterwards.
+
+## Ship’s hold
+
+Open **Ship’s hold** from Gear or the Firmament when items are waiting. A full bag sends bonus rewards here. Changing a build can also move spare gear here.
+
+When you open the Firmament after a clear or leave an island, the ship collects missed set pieces and mythics. A save or export keeps the same rolls, even while a boss drop is still falling. Ordinary gear and loose shards still need to be collected on the island.
+
+Filter by slot or type, compare a piece, then claim one or as many matching items as fit. The first items shown move first. Claiming leaves your equipment, item locks and saved builds unchanged.
+
+## Comparing equipment
+
+Open **Gear → Stats** to inspect your Gladiator. Expand a stat to see the items, stars and set bonuses behind it. Armour reduction uses the current threat. **Compare stats and powers** on an item or build shows what you would gain and lose. Turn on **Changes only** to see which skills change or which set bonuses would break. Close the preview to go back without swapping gear.
+
+**Skills → Skill details** shows the average direct hit, damage range, cost and cooldown. Three Roads shows one of its three lines. Rain of Swords shows one of seven impacts. An enemy might only be hit once. Bonuses to general and skill damage add together before the skill multiplier. The preview excludes critical hits, temporary effects, extra attacks and target-specific bonuses. Use **Combat report** for actual damage in a fight.
+
+## Saved builds
+
+Choose **Gear → Builds** to save up to three named builds per Gladiator. The preview shows the outfit, permanent stat changes, active sets, stars, skill modifiers and fragment face. Equipping a build preserves your current life percentage, Umbra and cooldowns. Points earned since you saved it remain available.
+
+Builds share the actual items. Raising or tempering a sword improves it everywhere you saved it. The **In builds** filter and item cards show which pieces are protected. You can wear them freely. Replace or forget every build that uses a piece before scrapping it or using it as a graft donor.
+
+If the bag is full, spare pieces go to the **Ship’s hold** on the Firmament. You can equip a saved build directly from the hold. If a saved item is missing, that build stays unavailable until you replace it. The rest of the crew remains playable.
+
+The optional build list travels in the existing version 2 save and crew export. Practice keeps builds only while the tab is open. Saving or equipping a build selects **Keep gear** for the next departure.
+
 ## What needs art
 
 All four Gladiator sets and the three blades below have their own models, icons and reference sheets. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only. **Outfit turnaround** and **Blade turnaround** open the corresponding reference sheet when one exists.

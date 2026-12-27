@@ -42,7 +42,8 @@ test('Second Verse echoes all three lines exactly once and never gives the echoe
     resolve();
     assert.equal(lines.length, 3);
     assert.ok(lines.every((args) => args[4] === undefined));
-    assert.deepEqual(lines[1], [dark ? Math.PI : 0, (dark ? 0.85 : 0.65) * 0.65, 1, dark ? 12 : 2]);
+    assert.deepEqual(lines[1].slice(0, 4), [dark ? Math.PI : 0, (dark ? 0.85 : 0.65) * 0.65, 1, dark ? 12 : 2]);
+    assert.ok(lines.every(args => args[5] === 'verse'));
   }
 });
 

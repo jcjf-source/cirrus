@@ -1,5 +1,6 @@
 // Everything you can wear: bases, affixes, mythics, sets, how they are rolled and what they add up to.
 import { rand, pick } from './random.js';
+import { SIGNATURES, prefer } from './spoils.js';
 import { REGALIA } from './regalia.js';
 import { TALENTS } from './stars.js';
 import { TROPHIES, TROPHY_MODS, trophyStats } from './trophies.js';
@@ -11,7 +12,7 @@ export const RARITY = [
   { name: 'Mythic', color: '#4fd8b0' },
 ];
 export const SET_COLOR = '#d08aa8';
-export const colorOf = (it) => (it.set ? SET_COLOR : RARITY[it.rarity].color);
+export const colorOf = (it) => it.signature ? '#e9bb79' : it.set ? SET_COLOR : RARITY[it.rarity].color;
 export const SLOTS = { sword: 'Greatsword', helm: 'Helm', chest: 'Chest', gloves: 'Gloves', boots: 'Boots', amulet: 'Amulet', ring: 'Ring' };
 export const BAG_SIZE = 30;
 export const itemLevel = (tier, lvl) => Math.max(1, Math.round(1 + tier * 2.4 + Math.min(3, (lvl - 1) * 0.35)));
@@ -377,7 +378,9 @@ export function missingSetPieces(hero, set) {
 
 const PRE = ['Grim', 'Moonless', 'Raven', 'Hollow', 'Sable', 'Oathless', 'Gloaming', 'Widow’s', 'Starless', 'Velvet', 'Unforgiven', 'Tallow', 'Last'];
 const SUF = ['Verdict', 'Lament', 'Hunger', 'Vigil', 'Promise', 'Ruin', 'Echo', 'Defiance', 'Mercy', 'Refrain', 'Errand', 'Alibi', 'Farewell'];
-let uid = Date.now() % 1e9;
+// Build references live across sessions. Leave room for item bursts and
+// keep new ids clear of the old eleven-day counter, within safe integers.
+let uid = Date.now() * 1024;
 
 /* ---------- rolling ---------- */
 // flat numbers keep pace with the enemies at any height; percentages rise slowly and stop
@@ -395,7 +398,7 @@ export const affixPool = (slot) => Object.keys(AFF).filter((k) => AFF[k][2].spli
 export const affixRange = (k, il) => [scaled(k, AFF[k][0], il), scaled(k, AFF[k][1], il)];
 const rollAffix = (k, il) => scaled(k, rand(AFF[k][0], AFF[k][1]), il);
 
-export function makeItem(il, rarity, slot, mythic, piece) {
+export function makeItem(il, rarity, slot, mythic, piece, region) {
   if (rarity === 3) {
     mythic = mythic || pick(slot ? MYTHICS.filter((m) => m.slot === slot) : MYTHICS);
     slot = mythic.slot;
@@ -405,9 +408,10 @@ export function makeItem(il, rarity, slot, mythic, piece) {
     slot = piece.slot;
   }
   slot = slot || pick(['sword', 'sword', ...Object.keys(SLOTS)]);
-  const base = (mythic || piece)?.base ?? pick(BASES[slot].map((b, i) => i).filter((i) => (BASES[slot][i].min || 1) <= il)),
+  const base = (mythic || piece)?.base ?? prefer(
+      BASES[slot].map((b, i) => i).filter((i) => (BASES[slot][i].min || 1) <= il), region?.bases[slot]),
     n = [0, rand() < 0.5 ? 1 : 2, piece ? 3 : rand() < 0.55 ? 3 : 4, 4][rarity],
-    it = rollBase(il, rarity, slot, base, n);
+    it = rollBase(il, rarity, slot, base, n, region);
   if (rarity === 1) it.name = pick(PRE.filter((p) => !it.name.includes(p))) + ' ' + it.name;
   if (rarity === 2) it.name = piece ? piece.name : pick(PRE) + ' ' + pick(SUF);
   if (mythic) {
@@ -416,6 +420,14 @@ export function makeItem(il, rarity, slot, mythic, piece) {
   }
   if (piece) it.set = SETS.find((s) => s.pieces.includes(piece)).id;
   return it;
+}
+
+// The named power occupies the imprint slot. Its three ordinary lines can
+// still be forged. The base reuses the same model and painting as a world drop.
+export function makeSignature(il, boss) {
+  const { slot, base, name } = SIGNATURES[boss];
+  const it = rollBase(il, 2, slot, base, 3);
+  return { ...it, name, signature: boss };
 }
 
 // Trade the fourth possible affix for an inseparable benefit and drawback.
@@ -434,18 +446,31 @@ export function baseStats(slot, base, il) {
   return imp;
 }
 
-function rollBase(il, rarity, slot, base, n) {
+// Practice comparisons use exactly the same bases, scaling and affix pools.
+// Midpoint rolls isolate a build change without seeding the combat RNG.
+export function referenceRare(il, slot, template, priority) {
+  const mid = (a, b) => (a + b) / 2;
+  const it = rollBase(il, 2, slot, template?.base ?? 0, 0, null, mid);
+  if (template) it.name = template.name;
+  const pool = affixPool(slot);
+  const lines = [...new Set([...priority, ...pool])].filter(k => pool.includes(k)).slice(0, 3);
+  for (const k of lines) it.st[k] = scaled(k, mid(AFF[k][0], AFF[k][1]), il);
+  return it;
+}
+
+function rollBase(il, rarity, slot, base, n, region, draw = rand) {
   const b = BASES[slot][base],
     g = grow(il),
     q = 1 + rarity * 0.06;
   const it = { id: ++uid, slot, base, rarity, il, st: {}, imp: baseStats(slot, base, il), temper: 0, name: b.name };
   if (slot === 'sword') {
     const f = 9 * g * q * (b.dm || 1);
-    it.dmg = [Math.round(f * rand(0.92, 1.08)), Math.round((f * 14 * rand(0.95, 1.12)) / 9)];
-  } else if (ARM[slot]) it.arm = Math.round(ARM[slot] * g * q * rand(0.9, 1.15));
+    it.dmg = [Math.round(f * draw(0.92, 1.08)), Math.round((f * 14 * draw(0.95, 1.12)) / 9)];
+  } else if (ARM[slot]) it.arm = Math.round(ARM[slot] * g * q * draw(0.9, 1.15));
   const pool = affixPool(slot);
   for (let i = 0; i < n && pool.length; i++) {
-    const k = pool.splice(Math.floor(rand(pool.length)), 1)[0];
+    const k = i === 0 ? prefer(pool, region?.affixes) : pick(pool);
+    pool.splice(pool.indexOf(k), 1);
     it.st[k] = rollAffix(k, il);
   }
   return it;
@@ -507,10 +532,11 @@ export function raiseItem(it, il) {
   if (it.dmg) it.dmg = it.dmg.map((v) => Math.round(v * g));
   if (it.arm) it.arm = Math.round(it.arm * g);
   it.il = il;
+  it.raised = true;
 }
 
 // a mythic you broke down teaches its power; a plain rare of the same slot can carry it
-export const canImprint = (it) => it.rarity === 2 && !it.set;
+export const canImprint = (it) => it.rarity === 2 && !it.set && !it.signature;
 export const imprintCost = (it) => 120 + it.il * 22;
 
 /* ---------- reading an item ---------- */
@@ -532,6 +558,7 @@ export function itemLines(it, worn = 0) {
     const [lo, hi] = AFF[k] ? affixRange(k, it.il) : [it.st[k], it.st[k]];
     L.push({ kind: 'affix', k, v: it.st[k], lo, hi, q: hi > lo ? Math.max(0, Math.min(1, (it.st[k] - lo) / (hi - lo))) : 1, text: say(k, it.st[k]) });
   }
+  if (it.signature) L.push({ kind: 'signature', text: SIGNATURES[it.signature].text });
   if (it.myth) L.push({ kind: 'power', text: MYTHICS.find((q) => q.id === it.myth)?.text || '' });
   const S = setOf(it);
   if (S) for (const r of S.rows) L.push({ kind: 'set', n: r.n, on: worn >= r.n, text: `${r.n} worn: ${r.text}` });
@@ -539,8 +566,10 @@ export function itemLines(it, worn = 0) {
 }
 
 /* ---------- what it all adds up to ---------- */
+export const levelStats = lvl => ({ life: 120 + 14 * (lvl - 1), inc: 0.03 * (lvl - 1), crit: 0.06, critd: 0.6 });
+
 export function statsOf(gear, talents, lvl) {
-  const s = { life: 120 + 14 * (lvl - 1), inc: 0.03 * (lvl - 1), crit: 0.06, critd: 0.6, dmg: 0, myth: {}, sets: {} };
+  const s = { ...levelStats(lvl), dmg: 0, myth: {}, sets: {}, signature: {} };
   for (const k in STAT) s[k] ??= 0;
   const add = (st) => {
     for (const k in st) s[k] = (s[k] || 0) + st[k];
@@ -555,6 +584,7 @@ export function statsOf(gear, talents, lvl) {
     if (it.dmg) d = it.dmg.map((v) => v * m);
     if (it.arm) s.armour += Math.round(it.arm * m);
     if (it.myth) s.myth[it.myth] = 1;
+    if (it.signature) s.signature[it.signature] = 1;
     if (it.set) s.sets[it.set] = (s.sets[it.set] || 0) + 1;
   }
   for (const S of SETS) for (const r of S.rows) if (r.st && s.sets[S.id] >= r.n) add(r.st);
@@ -572,6 +602,7 @@ export function statsOf(gear, talents, lvl) {
   for (const k of ['fissure', 'whirl', 'leap', 'chain', 'night']) pw += 0.15 * s['s_' + k];
   pw += 0.3 * s.area + 0.4 * s.cdr + 0.25 * s.gain + 0.03 * s.umr + 0.1 * (s.roard + s.luck + s.flaskp) + 0.5 * s.ms + 0.15 * s.rush;
   for (const m of MYTHICS) if (s.myth[m.id]) pw *= 1 + m.w;
+  for (const id in s.signature) pw *= 1 + SIGNATURES[id].weight;
   for (const S of SETS) for (const r of S.rows) if (s.sets[S.id] >= r.n) pw *= 1.16;
   s.worth = s.dps * pw * Math.sqrt((s.life * (1 + s.armour / (95 + 6 * lvl))) / (1 - s.evade) + (s.loh * 12 + s.regen * 8));
   return s;

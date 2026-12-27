@@ -1,0 +1,137 @@
+// Permanent stats and optional comparisons. The game stays paused behind
+// this dialog, with the selected item or preset still in place on return.
+import { ORDER, SKILLS } from './data.js';
+import { glyph, skillArt, itemArt } from './icons.js';
+import { heroSheet, statText } from './sheet.js';
+import { skillPreview } from './skill_rules.js';
+
+const $ = id => document.getElementById(id);
+const number = n => Math.round(n).toLocaleString('en-GB');
+const value = s => s.duration ? statText(s.duration, 's') : number(s.hit);
+const cost = s => s.cost ? statText(s.cost) + (s.life ? '%' : '') : 'Free';
+const unit = s => s.repeat > 1 ? s.unit + ' (×' + s.repeat + ')' : s.duration ? 'duration' : s.unit;
+const cadence = s => s.interval ? statText(1 / s.interval) + ' hits/s' :
+  s.cd ? statText(s.cd, 's') + (s.charges > 1 ? ' × ' + s.charges + ' charges' : ' cooldown') : 'No cooldown';
+const resource = s => s.cost ? (s.life ? 'life' : 'Umbra') + (s.interval ? '/s' : '') : '';
+
+export function skillFacts(st, id, mod) {
+  const s = skillPreview(st, id, mod);
+  const fact = (v, n) => `<div><b>${v}</b>${n}</div>`;
+  return `<div class="facts">${fact(value(s), unit(s))}${fact(cost(s), resource(s) || 'no cost')}${
+    s.interval ? fact(statText(1 / s.interval), 'hits per second') :
+    fact(s.cd ? statText(s.cd, 's') : 'None', s.charges > 1 ? 'per charge' : 'cooldown')
+  }</div><button id="skill-sheet" class="quiet">Skill details</button>`;
+}
+
+function delta(a, b, unit, reverse = false) {
+  if (b == null || statText(a, unit) === statText(b, unit)) return '';
+  const d = a - b;
+  const text = unit === '×' ? statText(Math.abs(d)) : statText(Math.abs(d), unit);
+  return `<i class="${(d > 0) !== reverse ? 'more' : 'less'}">${d > 0 ? '+' : '−'}${text}</i>`;
+}
+const list = rows => rows.map(r => `<div class="sheet-source"><span>${r.from}</span><b>${r.text}</b></div>`).join('');
+
+function attributes(now, old, changes) {
+  const groups = Object.entries(now.groups).map(([group, stats]) => {
+    const rows = Object.entries(stats).map(([key, s]) => {
+      const ref = old?.groups[group][key];
+      const d = delta(s.value, ref?.value, s.unit, key === 'dodge');
+      if (changes && !d) return '';
+      const line = `<span>${s.label}</span><b>${statText(s.value, s.unit)} ${d}</b>`;
+      if (!s.lines.length && !s.note && !ref?.lines.length) return `<div class="sheet-row">${line}</div>`;
+      return `<details><summary class="sheet-row">${line}</summary><div class="sheet-sources">
+        ${ref && d ? `<p>Equipped · ${statText(ref.value, s.unit)}</p>` : ''}
+        ${list(s.lines)}${s.note ? `<p>${s.note}</p>` : ''}</div></details>`;
+    }).join('');
+    return rows ? `<div class="sheet-group"><h3>${group}</h3>${rows}</div>` : '';
+  }).join('');
+  return groups && `<div class="sheet-grid">${groups}</div>`;
+}
+
+function skills(now, old, changes, focus) {
+  const order = focus ? [focus, ...ORDER.filter(key => key !== focus)] : ORDER;
+  const rows = order.map(id => {
+    const s = now.skills[id], k = SKILLS[id], ref = old?.skills[id];
+    const d = s.duration ? delta(s.duration, ref?.duration, 's') :
+      delta(Math.round(s.hit), ref && Math.round(ref.hit));
+    const changed = ref && (d || s.mod !== ref.mod || s.cost !== ref.cost || s.life !== ref.life ||
+      s.cd !== ref.cd || s.interval !== ref.interval || s.charges !== ref.charges);
+    if (changes && !changed) return '';
+    const single = s.duration ? 'Gain 40 Umbra, 30% damage and 20% attack speed.' :
+      'Roll ' + number(s.low) + '–' + number(s.high) + (s.repeat > 1 ? ' ' + s.unit : ' per hit') + '.';
+    const detail = s.mod ? k.mods.find(m => m.name === s.mod).text : '';
+    const previous = changed ? `<p>Equipped · ${ref.mod || 'Original'} · ${value(ref)} ${unit(ref)} · ${cost(ref)} ${resource(ref)} · ${cadence(ref)}</p>` : '';
+    const lines = [id === 'roar' ? 'roard' : 's_' + id, 'cd_' + id].flatMap(key =>
+      (now.byKey[key] || []).map(r => ({ ...r, from: r.from + (key.startsWith('cd_') ? ' · cooldown reduction' : '') })));
+    return `<details class="sheet-skill" ${id === focus ? 'open' : ''}><summary>
+      ${skillArt(id)}<span><b>${k.name}</b><small>${s.locked ? 'Level ' + k.lvl : s.mod || 'Original'}</small></span>
+      <span><b>${value(s)} ${d}</b><small>${unit(s)}</small></span>
+      <span class="sheet-cadence">${cost(s)} ${resource(s)} · ${cadence(s)}</span></summary>
+      <div class="sheet-sources">${previous}<p>${single} ${detail}</p>
+        ${lines.length ? '<small>Skill bonuses</small>' + list(lines) : ''}
+      </div></details>`;
+  }).join('');
+  return rows && `<p class="sheet-explain">Average damage before critical hits, conditions and enemy defences. Skill bonuses add to general damage. Extra attacks are separate.</p>
+    <div class="sheet-grid">${rows}</div>`;
+}
+
+function powers(now, old, changes) {
+  const cards = [];
+  for (const id of new Set([...Object.keys(now.powers), ...Object.keys(old?.powers || {})])) {
+    const a = now.powers[id], b = old?.powers[id];
+    if (changes && a && b) continue;
+    const q = a || b;
+    const mark = !a ? '<small class="less">Lose</small>' : old && !b ? '<small class="more">Gain</small>' : '';
+    cards.push(`<div class="sheet-power"><h3>${mark} ${q.name}</h3><p>${q.text}</p></div>`);
+  }
+  return cards.length ? `<div class="sheet-grid">${cards.join('')}</div>` :
+    changes ? '' : '<p class="sheet-explain">Equip a boss rare, trophy, mythic power, set bonus or fragment, or chart a keystone to see it here.</p>';
+}
+
+export function openSheet(g, { candidate, preset, skill } = {}) {
+  if ($('stat-sheet')) return;
+  const hero = g.s;
+  const item = hero.bag.includes(candidate) || hero.parcel.includes(candidate) ? candidate : null;
+  const current = heroSheet(hero, g.threat);
+  const compare = preset ? { ...hero, ...preset.change } : item ? { ...hero, gear: { ...hero.gear, [item.slot]: item } } : null;
+  const preview = compare && heroSheet(compare, g.threat);
+  const name = preset?.name || item?.name;
+  const art = item ? itemArt(item.slot, item.base, item.rarity === 3 && item.myth, item.set) : glyph('gear');
+  const modal = document.createElement('dialog');
+  modal.id = 'stat-sheet';
+  modal.setAttribute('aria-labelledby', 'sheet-title');
+  modal.innerHTML = `<div class="report-top"><h2 id="sheet-title">Gladiator stats</h2>
+    <button id="sheet-close" aria-label="Close stats"></button></div>
+    <div class="sheet-scroll scroll">
+      <div class="sheet-heading">${art}<div>
+        <small>Level ${hero.lvl} · Threat ${g.threat + 1}</small>
+        <h3>${compare ? 'Preview · ' + name : 'Equipped'}</h3></div>
+        ${compare ? `<label><input type="checkbox" id="only-changes"> Changes only</label>` : ''}
+      </div>
+      <div class="sheet-tabs" role="group" aria-label="Stat categories">
+        <button data-sheet="attributes">Attributes</button>
+        <button data-sheet="skills">Skills</button>
+        <button data-sheet="powers">Powers</button>
+      </div>
+      <p class="sheet-explain">${compare ? 'Compared with your current build. Nothing is equipped by this preview.' : 'Permanent bonuses only. Select a stat to see its sources.'}</p>
+      <div id="sheet-rows"></div>
+    </div>`;
+  document.body.append(modal);
+  const options = { attributes, skills, powers };
+  let tab = skill ? 'skills' : 'attributes';
+  const draw = () => {
+    const changes = !!$('only-changes')?.checked;
+    const html = options[tab](preview || current, preview && current, changes, skill);
+    for (const b of modal.querySelectorAll('[data-sheet]')) b.setAttribute('aria-pressed', b.dataset.sheet === tab);
+    $('sheet-rows').innerHTML = html || '<p class="sheet-explain">No changes in this category.</p>';
+  };
+  for (const b of modal.querySelectorAll('[data-sheet]')) b.onclick = () => {
+    tab = b.dataset.sheet;
+    draw();
+  };
+  if (compare) $('only-changes').onchange = draw;
+  $('sheet-close').onclick = () => modal.close();
+  modal.onclose = () => modal.remove();
+  draw();
+  modal.showModal();
+}
