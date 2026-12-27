@@ -5,7 +5,8 @@ import { secretHint } from './sites.js';
 import { BOSSES } from './bosses.js';
 import { COURTS } from './roster.js';
 import { PATRONS, patronFor } from './campaign.js';
-import { regionalPreview } from './hunts.js';
+import { regionalPreview, pinnedLoot, changePin } from './hunts.js';
+import { lootRoute } from './loot_pin.js';
 import { drillVoyage, PACKS, packName } from './practice.js';
 import { compatible, FRAGMENTS, omenName } from './fragments.js';
 import { TROPHIES, TROPHY_MODS } from './trophies.js';
@@ -129,6 +130,7 @@ export function firmament(ui, target, startRelit = true) {
   const root = $('#routes');
   function draw() {
     $('#stay').textContent = g.parked ? 'Crew' : g.docked ? (g.crownLive ? 'Run' : 'Replay') : 'Back';
+    const pin = lootRoute(c, s.lootPin);
     const trials = region === 'beyond', descent = region === 'descent',
       nodes = trials ? TRIALS : REGIONS[region], r = realms.find((r) => r.id === region),
       unlocked = realms.filter((realm) => c.records[realm.id + '.ruler']),
@@ -151,6 +153,7 @@ export function firmament(ui, target, startRelit = true) {
         <p>${g.parked ? 'Your saved voyage is beyond these two realms. Choose a new voyage to replace it.' :
           complete ? 'Florimond has fallen. Explore both realms or Relight a court to hunt for a trophy.' :
           r ? (c.records[r.id + '.ruler'] ? r.end : r.story) : descent ? 'The procession, the Tide, the altar. Every detour costs time.' : 'Six challenges beyond the chart. Their doors stay open once earned.'}</p></div>
+        ${pinnedLoot(g, pin)}
         ${descent ? `<div class="descent-art">${bossArt('lamp')}<h3>Ignace</h3><p>Best depth · ${s.depth}</p></div>` : constellations(c, nodes, chosen)}
         <div class="course-legend"><span>◆ Open</span><span>✓ Cleared</span><span>• Locked</span><span>${visits} / ${total} bosses</span></div>
         </div>
@@ -173,6 +176,21 @@ export function firmament(ui, target, startRelit = true) {
         <button id="socket-link" class="quiet">${s.socket ? omenArt(s.socket.id) + omenName(s.socket.id) + ' · ' + SKILLS[s.socket.skill].name : 'Reliquary · ' + c.fragments.length + ' / 3'}</button>
         ${s.parcel.length ? `<button id="claim">Ship’s hold (${s.parcel.length})</button>` : ''}
       </div>`;
+    if (pin) {
+      root.querySelector('[data-follow]').onclick = () => {
+        chosen = pin.next;
+        region = chosen.key === 'beyond' ? 'beyond' : chosen.realm;
+        relight = pin.relight;
+        draw();
+        root.querySelector('[data-sun][aria-pressed=true]')?.focus({ preventScroll: true });
+        root.querySelector('.course-panel').scrollIntoView({ block: 'nearest' });
+      };
+      root.querySelector('[data-unpin]').onclick = () => {
+        changePin(g);
+        draw();
+        $('#region').focus({ preventScroll: true });
+      };
+    }
     $('#region').onchange = (ev) => {
       if (!realms.some(r => r.id === ev.target.value)) return;
       region = ev.target.value;

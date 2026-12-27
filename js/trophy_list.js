@@ -1,7 +1,8 @@
 // Track any base from a gear card. The chart still checks progression and
 // requires the player to sail. A locked secret keeps its name and face hidden.
 import { TROPHIES, TROPHY_MODS } from './trophies.js';
-import { huntList } from './hunts.js';
+import { huntList, sourceButton, pinnedLoot, changePin } from './hunts.js';
+import { lootRoute } from './loot_pin.js';
 import { NODES, DESCENT, inCampaign, gate, threatLevel } from './atlas.js';
 import { BASES, SLOTS, STAT, itemLevel, baseStats, itemLines } from './items.js';
 import { realmById, OMENS } from './realms.js';
@@ -27,6 +28,7 @@ export function trophyList(ui) {
       realm = n.key === 'beyond' ? 'The Beyond' : realmById[n.realm].name,
       level = itemLevel(threatLevel(n, g.s.difficulty), g.s.lvl) + 1,
       imp = itemLines({ imp: baseStats(t.slot, t.base, level), st: {} }).map((l) => l.text).join(' · ');
+    if (locked && n.key === 'secret') return `<article><h3>Hidden court</h3><div class="source-gate">${locked} to unlock</div></article>`;
     return `<article>
       <div class="source-title">${omenArt(source.omen)}
         <div><small>${realm} · ${n.type}</small><h3>${title}</h3></div></div>
@@ -37,8 +39,7 @@ export function trophyList(ui) {
         <p>+${roll.min}–${roll.max}% ${STAT[roll.stat][0]}</p>
         <p>−${roll.loss}% ${STAT[roll.cost][0]}</p>
       </div>
-      ${locked ? `<div class="source-gate">${locked} to unlock</div>`
-        : `<button class="main" data-track="${n.id}">Show on chart</button>`}
+      ${sourceButton(g, 'trophy', n)}
     </article>`;
   };
   document.getElementById('pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>Find loot`;
@@ -68,9 +69,20 @@ export function trophyList(ui) {
   const draw = () => {
     if (t.kind === 'trophy') trophyRows();
     else root.innerHTML = huntList(g, t);
+    const pin = lootRoute(g.conquest, g.s.lootPin);
     const tabs = { signature: 'Boss rares', trophy: 'Trophies', set: 'Sets', power: 'Mythics' };
     root.insertAdjacentHTML('afterbegin', `<div class="hunt-tabs" role="group" aria-label="Loot source">
-      ${Object.entries(tabs).map(([key, label]) => `<button class="${key === t.kind ? 'main' : ''}" data-hunt="${key}" aria-pressed="${key === t.kind}">${label}</button>`).join('')}</div>`);
+      ${Object.entries(tabs).map(([key, label]) => `<button class="${key === t.kind ? 'main' : ''}" data-hunt="${key}" aria-pressed="${key === t.kind}">${label}</button>`).join('')}</div>${pinnedLoot(g, pin)}`);
+    const follow = root.querySelector('[data-follow]');
+    if (follow) follow.onclick = () => ui.voyage(pin.next, pin.relight);
+    for (const b of root.querySelectorAll('[data-pin], [data-unpin]')) b.onclick = () => {
+      const key = b.dataset.pin;
+      changePin(g, key);
+      draw();
+      const button = key && root.querySelector(`[data-pin="${key}"]`);
+      (button || root.querySelector('[data-hunt][aria-pressed="true"]')).focus({ preventScroll: true });
+      if (button) button.scrollIntoView({ block: 'nearest' });
+    };
     for (const b of root.querySelectorAll('[data-hunt]')) b.onclick = () => {
       t.kind = b.dataset.hunt;
       draw();

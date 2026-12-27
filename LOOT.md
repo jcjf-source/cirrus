@@ -6,6 +6,8 @@ One base can support an ordinary drop, a rare, a mythic, a set piece and several
 
 Choose **Gear → Find loot** to compare boss rares, deathless trophies, featured sets and mythics. **Show on chart** selects the destination and the relevant sun choice. You can still change the tier before departing. A secret court stays hidden until its clue is solved.
 
+Choose **Pin** on a reward to keep one target per hero. **Show route** in Find loot or the Firmament selects the next open destination and sun choice. If you still need to unlock the source, it follows the prerequisites first. For a featured duel set, the route recommends Carry for the guaranteed first win and Relight on rematches. The pin stays after a drop so you can hunt a better roll. It tracks equipment in your bag, on your character and in the hold. Select **Unpin** to clear it.
+
 On a boss voyage, **Carry sun** keeps the patron miracle and gives a 20% chance of a signature rare. The fifth Carry win against the same boss is guaranteed if the previous four missed. Each hero has independent progress for each boss. Winning the item resets only that counter. Relighting, dying and changing tiers leave progress intact. The opening voyage and ordinary missions have no signature roll.
 
 A signature replaces one of the boss’s random rares and arrives directly in the bag or the hold. It drops one level above the local gear level with three forgeable affixes. Its power cannot be removed or imprinted. **Relight** still trades the rare for the existing trophy on a deathless victory. Both paths keep their featured set roll.
@@ -56,7 +58,7 @@ Choose **Gear → Builds** to save up to three named builds per Gladiator. The p
 
 Builds share the actual items. Raising or tempering a sword improves it everywhere you saved it. The **In builds** filter and item cards show which pieces are protected. You can wear them freely. Replace or forget every build that uses a piece before scrapping it or using it as a graft donor.
 
-If the bag is full, spare pieces go to **Claim spoils** on the Firmament. You can equip a saved build directly from the hold. If a saved item is missing, that build stays unavailable until you replace it. The rest of the crew remains playable.
+If the bag is full, spare pieces go to the **Ship’s hold** on the Firmament. You can equip a saved build directly from the hold. If a saved item is missing, that build stays unavailable until you replace it. The rest of the crew remains playable.
 
 The optional build list travels in the existing version 2 save and crew export. Practice keeps builds only while the tab is open. Saving or equipping a build selects **Keep gear** for the next departure.
 
