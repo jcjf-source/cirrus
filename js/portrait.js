@@ -12,12 +12,12 @@ import { V, smooth } from './limbs.js';
    grip where the right hand holds the hilt; point which way, seen from above, the blade runs down to the floor; flat how it is rolled.
    off the left hand; elbow which way each one points; foot [x, z, toes out]; wind how much the cloth is stirred */
 export const STAND = {
-  hip: [0.03, -0.03, 0.02], hips: [0, 0.02, -0.07],
-  chest: [-0.06, 0.2, 0.13], head: [0.1, -0.42, -0.06],
-  grip: [-0.42, 0.97, 0.2], point: -0.36, flat: 0.12,
+  hip: [-0.045, -0.004, 0.02], hips: [0.02, 0.2, 0.085],
+  chest: [-0.05, 0.06, -0.12], head: [0.1, -0.4, 0.05],
+  grip: [-0.47, 0.98, 0.24], point: -0.36, flat: 0.12,
   // low enough that the arms hang nearly straight, with the elbows behind him rather than out to the sides
   off: [0.37, 0.97, 0.08], elbowR: [-0.3, -0.4, -0.85], elbowL: [0.25, -0.2, -0.95],
-  footR: [-0.25, 0.17, -0.3], footL: [0.27, 0.06, 0.3],
+  footR: [-0.15, -0.02, -0.12], footL: [0.17, 0.16, 0.34],
   wind: 0.6,
 };
 // seen from the side the blade comes round towards the viewer, or it would push him out of the picture
@@ -77,7 +77,7 @@ export class Mannequin extends Hero {
     const ends = this.shape(), low = P.grip[1] - 0.01,
       // the broadest are turned a little edge on, or they would hide him
       roll = P.flat + 0.75 * smooth(0.2, 0.42, this.sword.children[0].geometry.userData.broad);
-    let long = ends[0].y + 0.12;
+    let long = ends[0].y + 0.17;
     for (let i = 0; i < 6; i++) {
       const down = Math.min(0.95, low / long), flat = Math.sqrt(1 - down * down);
       aim([Math.sin(P.point) * flat, -down, Math.cos(P.point) * flat], B);
@@ -86,7 +86,7 @@ export class Mannequin extends Hero {
       A.crossVectors(B, C).normalize().applyAxisAngle(B, roll);
       C.crossVectors(A, B);
       this.sword.quaternion.setFromRotationMatrix(R.makeBasis(A, B, C));
-      this.sword.position.copy(G).addScaledVector(B, 0.12);
+      this.sword.position.copy(G).addScaledVector(B, 0.17);
       R.copy(M).invert();
       let y = 9;
       for (const e of ends) y = Math.min(y, H.copy(e).applyQuaternion(this.sword.quaternion).add(this.sword.position).applyMatrix4(R).y);

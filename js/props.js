@@ -3,6 +3,7 @@ import { T, pbr, relief, TAU, lerp, clamp, rng, sph, ico, cyl, cone, box, tor } 
 import { unpack } from './mesh.js';
 import M from './mesh/places.js';
 import CITADEL from './mesh/citadel.js';
+import { standHere } from './stands.js';
 import { TREES } from './mesh/placetrees.js';
 
 /* ---------- painted atlas ---------- */
@@ -512,6 +513,13 @@ export class Kit {
     this.uv = [];
     this.sw = [];
     this.idx = [];
+    this.stands = []; // [kind, matrix]: what has a painting of its own and cannot be part of this mesh
+  }
+  // a statue that was sculpted to its painting (js/stands.js), or `was`, the plain one that stood there before it, if it could not be fetched
+  stand(k, m, was = k) {
+    if (standHere(k)) this.stands.push([k, m.clone()]);
+    else this.put(model(was), m);
+    return this;
   }
   get n() {
     return this.pos.length / 3;
@@ -581,6 +589,7 @@ export class Kit {
       b = hue.b,
       white = 1 - (BAND.plain[0] + BAND.plain[1]) / 2 / SHEET;
     n3.getNormalMatrix(m);
+    if (kit) for (const [k, q] of o.stands) this.stands.push([k, q.clone().premultiply(m)]);
     for (let i = 0; i < n; i++) {
       const j = i * 3,
         y = P[j + 1];
@@ -1050,9 +1059,10 @@ export function saint(K, G, x, z, ry, s = 1) {
   const L = new Kit(),
     g = new Kit();
   plinth(L, 1.35, 0.7, 1.35);
-  L.put(model('saint'), place(0, 0.68, 0));
-  g.add(tor(0.42, 0.035, 22), 0xffd884, { p: [0, 2.82, -0.28] });
-  for (let i = 0; i < 12; i++)
+  L.stand('saint', place(0, 0.68, 0));
+  const plain = !standHere('saint');
+  if (plain) g.add(tor(0.42, 0.035, 22), 0xffd884, { p: [0, 2.82, -0.28] });
+  for (let i = 0; i < 12 && plain; i++)
     g.add(box(0.03, i % 3 ? 0.14 : 0.3, 0.03), 0xffd884, {
       p: [Math.sin((i / 12) * TAU) * (i % 3 ? 0.55 : 0.62), 2.82 + Math.cos((i / 12) * TAU) * (i % 3 ? 0.55 : 0.62), -0.28],
       r: [0, 0, -(i / 12) * TAU],
@@ -1068,13 +1078,13 @@ export function angel(K, G, x, y, z, ry, s = 1) {
   L.add(box(1.7, 0.3, 1.7), C.stone, { p: [0, 0.1, 0] })
     .add(cyl(0.66, 0.78, 1.5, 8), C.pale, { p: [0, 1.0, 0], tex: [C.names, 1.5] })
     .add(cyl(0.9, 0.7, 0.24, 8), C.gold, { p: [0, 1.82, 0] })
-    .put(model('angel'), place(0, 1.9, 0));
-  g.add(tor(0.52, 0.04, 26), 0xffd884, { p: [0, 4.1, -0.4] });
+    .stand('angel', place(0, 1.9, 0));
+  if (!standHere('angel')) g.add(tor(0.52, 0.04, 26), 0xffd884, { p: [0, 4.1, -0.4] });
   const m = place(x, y, z, ry, s);
   K.put(L, m);
   G.put(g, m);
 }
-export const statue = (K, k, m, tint) => K.put(model(k), m, tint);
+export const statue = (K, k, m, tint) => (tint ? K.put(model(k), m, tint) : K.stand(k, m));
 
 /* ---------- trees ---------- */
 const up = new T.Vector3(-0.42, 0.86, 0.3).normalize();
@@ -1120,10 +1130,12 @@ export function blossom(K, R, x, z, leaf, s) {
   K.put(model(k), m);
   canopy(K, R, TREES[k].crown, m, leaf);
 }
-export function elder(K, G, R, x, z, ry, s, leaf) {
+// here: its trunk stands there already (js/stands.js), and only the crown is wanted
+export function elder(K, G, R, x, z, ry, s, leaf, here = false) {
   const m = place(x, 0, z, ry, s);
-  K.put(model('elder'), m);
+  if (!here) K.put(model('elder'), m);
   if (leaf) canopy(K, R, TREES.elder.crown, m, leaf, { flakes: 16, sway: 0.16 });
+  if (here) return;
   const g = new Kit(),
     L = new Kit();
   g.add(sph(0.24, 8), 0xffb765, { p: [0.1, 1.05, 0.42], s: [0.8, 1.4, 0.5] });
