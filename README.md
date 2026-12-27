@@ -12,9 +12,9 @@ Start a web server in the project root. There is no build step.
 python3 -m http.server 8000
 ```
 
-On Windows, use `python -m http.server 8000 --bind 127.0.0.1`. Open http://localhost:8000. An internet connection is needed because three.js (0.170.0) loads from jsDelivr and the fonts from Google Fonts.
+On Windows, use `python -m http.server 8000 --bind 127.0.0.1`. Open http://localhost:8000. The local server now works without internet access. It serves the same Three.js 0.170.0 and Gowun font faces as the Pages build. Opening `index.html` directly cannot load browser modules.
 
-With Node installed, `npx serve . -l 8000` also works from this folder. Use the same browser, host and port each time to see your local saves.
+With Node installed, `npx serve . -l 8000` also works from this folder. Use the same browser, host and port each time to see your local saves. The build ID at the bottom of **Menu** also appears in combat report exports and on startup errors. Compare it with the ID printed by `node tools/preload.mjs` when checking for an older copy.
 
 The title tracks game files, islands and scenery, characters, and lighting and effects. Each bar counts completed files or preparation steps. The caption names the current task. Play becomes available once the starting scene is ready. Other bosses and music can load in the background. If a required file or the 3D renderer fails, **Try again** reloads the page.
 
@@ -130,6 +130,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 
 | File | What it holds |
 | --- | --- |
+| `js/three.js`, `js/vendor/`, `art/fonts/` | Local [Three.js 0.170.0](js/vendor/three.LICENSE.txt) module from the three npm package. Fontsource 6.0.0 supplies the Latin and Latin Extended subsets of [Gowun Batang 700](art/fonts/gowun-batang.OFL.txt) and [Gowun Dodum 400](art/fonts/gowun-dodum.OFL.txt). Keep the notices alongside the files |
 | `js/loading.js`, `js/main.js` | Title progress, starting the saved voyage, graphics recovery and background downloads |
 | `js/data.js` | Everything to tune: skills, modifiers, enemies, island palettes. Also hands on the three files below |
 | `js/items.js` | Bases, affixes, mythics, sets, forge prices and how gear adds up |

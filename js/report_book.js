@@ -133,7 +133,7 @@ function extras(r) {
 }
 
 function download(r, q) {
-  const file = { format: 'cirrus-report-v1', attempt: reportData(r), comparison: q ? reportData(q) : null };
+  const file = { format: 'cirrus-report-v1', build: document.documentElement.dataset.build, attempt: reportData(r), comparison: q ? reportData(q) : null };
   const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a');
   a.download = 'cirrus-' + (r.drill || r.boss || r.node) + '-' + r.result + '.json';
