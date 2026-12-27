@@ -1,6 +1,6 @@
 // The fight with the Kindly Light. Each move is a short script: she takes a pose, the ground says where it will hurt, it hurts,
 // and most of them end with her spent and open. A script stops by itself when she changes phase, prays, or dies.
-import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, tor, disposeTree } from './gfx.js';
+import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, tor, disposeTree, DAY } from './gfx.js';
 import { DANGER, FEATHER } from './fx.js';
 import { QUILL } from './bolts.js';
 import { land, sweep } from './ruler_fx.js';
@@ -59,7 +59,7 @@ export const BossFight = (Base) =>
       this.openRing();
       w.lock = { x: B.x, z: B.z, r: B.r };
       setMood(2, { boss: who });
-      const m = new T.Mesh(new T.CylinderGeometry(B.r + 0.4, B.r + 0.4, 3.4, 60, 1, true), this.fx.beamMat(0xffb58a, 0.5));
+      const m = new T.Mesh(new T.CylinderGeometry(B.r + 0.4, B.r + 0.4, 3.4, 60, 1, true), this.fx.beamMat(DAY.value ? 0xf3dfae : 0xffb58a, DAY.value ? 0.22 : 0.5));
       m.position.set(B.x, 1.7, B.z);
       this.wall = m;
       w.g.add(m);

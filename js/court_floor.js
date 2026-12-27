@@ -1,6 +1,7 @@
 // Draw into a private copy of the existing marble. Keep its cracks, wear,
 // normal map and wet stone lighting. No overlay competes with warning decals.
 import { T } from './gfx.js';
+import { INLAY } from './porcelain.js';
 import { seedRadius, tableWidth, trellisHalf, trellisYaw, windfallRadius } from './arena_plans.js';
 
 const { sin, PI } = Math, tau = 2 * PI;
@@ -17,9 +18,8 @@ export function inlaidFloor(w, base, plan) {
   x.beginPath();
   x.arc(0, 0, r * 1.04, 0, tau);
   x.clip();
-  const gold = '#c69c5a', light = '#f0db9e', umber = '#493634';
-  const ink = orchard ? '#472e43' : '#223343';
-  const inlay = orchard ? '#597361' : '#446b7c';
+  const { gold, light, umber, ink, inlay } = orchard ? INLAY
+    : { gold: '#c69c5a', light: '#f0db9e', umber: '#493634', ink: '#223343', inlay: '#446b7c' };
   const ring = (rad, width, colour) => {
     x.beginPath();
     x.arc(0, 0, rad, 0, tau);
@@ -91,12 +91,8 @@ export function inlaidFloor(w, base, plan) {
   // Keep the floor quieter than an attack warning, even in the darker rooms.
   x.globalAlpha = 0.72;
   if (orchard) {
-    x.fillStyle = '#ffdcef';
-    x.globalAlpha = 0.17;
-    x.fillRect(-18, -18, 36, 36);
-    x.globalAlpha = 0.68;
     border(14.65, 60, inlay);
-    radial(30, () => leaf(13, 1.35, 0.62, '#786049'));
+    radial(30, () => leaf(13, 1.35, 0.62, INLAY.leaf));
   }
   switch (id) {
     case 'pascal':
@@ -165,7 +161,7 @@ export function inlaidFloor(w, base, plan) {
       }
       break;
     case 'pippin':
-      radial(5, i => leaf(1.2, 9.4, 5.3, i % 2 ? '#be8889' : '#d6ad93'));
+      radial(5, i => leaf(1.2, 9.4, 5.3, INLAY.petal[i % 2]));
       radial(5, () => leaf(6.3, 6.7, 2.6, inlay), PI / 5);
       ring(seedRadius(r), 0.12, gold);
       band(1.25, 0.45);
@@ -175,7 +171,7 @@ export function inlaidFloor(w, base, plan) {
       radial(32, () => {
         x.translate(0, -windfallRadius(r));
         x.rotate(1.18);
-        leaf(-0.67, 1.32, 0.54, '#916a45');
+        leaf(-0.67, 1.32, 0.54, INLAY.leaf);
       });
       radial(3, () => {
         strip(0, -13.5, 4.96, 0.8, ink);
@@ -184,7 +180,7 @@ export function inlaidFloor(w, base, plan) {
       break;
     case 'banquet':
       x.globalAlpha = 0.51;
-      strip(0, -r, 2 * r, tableWidth, '#682F47');
+      strip(0, -r, 2 * r, tableWidth, INLAY.blush);
       x.globalAlpha = 0.8;
       for (const d of [-1, 1]) {
         for (let y = -15; y <= 15; y += 0.56) tile(d * 2.78, y, 0.12, 0.24);

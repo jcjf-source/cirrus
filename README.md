@@ -153,6 +153,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
 | `js/halcyon.js` | The first realm, the Halcyon Terraces: marble floors, balustrades, gates, fires, fountains, side gardens |
 | `js/cloister.js` | The Thousand Lamps, after the Cloister of Candles painting: arcades, an apse with its altar, candles everywhere |
+| `js/porcelain.js` | The Painted Orchards, after the Blossom Trellis painting: white glaze, gold-mended cracks and pale court inlays over the same buildings |
 | `js/reliquary.js` | The Choir Stair, after the Rose Window Reliquary painting: stained glass and the light it throws, shrines, lilac trees |
 | `js/gothic.js` | What those two share: candles, wax, candelabra, hanging lamps, censers, pointed arches, pinnacles, altars |
 | `js/lift.js` | Islands at different heights with stairs between them: the game is played flat, and only what is drawn is raised |

@@ -1,8 +1,8 @@
 // The upper terrace uses the same textured marble, cloth and blossom as
 // the rest of the island. Add to its batches, never to the collision list.
-import { cyl, box, tor, sph, rng } from './gfx.js';
+import { T, cyl, box, tor, sph, rng } from './gfx.js';
 import { Kit, place, ribbon } from './props.js';
-import { bloom, cherryTree } from './cherry.js';
+import { bloom, cherryTree, vineLeaves } from './cherry.js';
 import { H, archBay, pillar, brazier, fallenPetals } from './halcyon.js';
 
 const { PI, sin, cos } = Math;
@@ -49,8 +49,8 @@ function pavilion(K) {
 function bower(K) {
   for (const z of [-0.8, 0.8]) {
     for (const d of [-1, 1]) pillar(K, d * 3, z, 3.9, 0.26);
-    for (const [r, k] of [[3, 0.14], [2.72, 0.06]]) {
-      K.add(tor(r, k, 28, PI), H.gold, { p: [0, 3.82, z] });
+    for (const [r, k, c] of [[3, 0.14, H.marble], [2.72, 0.05, H.gold]]) {
+      K.add(tor(r, k, 28, PI), c, { p: [0, 3.82, z] });
     }
   }
   for (let i = 0; i <= 12; i++) {
@@ -59,16 +59,44 @@ function bower(K) {
   }
 }
 
+// Two old stems wind up opposite columns of the bower and meet over the arch.
+const STEMS = [[-1, 0.8], [1, -0.8]].map(([d, z]) => {
+  const stem = [];
+  for (let i = 0; i <= 13; i++) {
+    const a = i * 0.95 + d, r = 0.4 - 0.008 * i;
+    stem.push([d * 3 + r * sin(a), i * 0.3, z + r * cos(a)]);
+  }
+  for (let i = 1; i <= 11; i++) {
+    const a = PI * i / 18, r = 3.17 + 0.1 * sin(i * 2.1);
+    stem.push([d * r * cos(a), 3.82 + r * sin(a), z * cos(i * 0.42)]);
+  }
+  return stem;
+});
+
+function vines(K, rich) {
+  for (const stem of STEMS) {
+    const curve = new T.CatmullRomCurve3(stem.map((p) => new T.Vector3(...p)));
+    K.add(new T.TubeGeometry(curve, rich ? 64 : 40, 0.085, rich ? 6 : 5), H.vine, {});
+  }
+  // golden pears hang where the boughs cross
+  for (const [i, drop] of [[3, 0.5], [6, 0.72], [9, 0.55], [12, 0.8], [15, 0.46]]) {
+    const a = PI * i / 18, x = 2.75 * cos(a), y = 3.82 + 2.75 * sin(a) - drop, z = 0.6 * sin(4 * a);
+    K.add(cyl(0.012, 0.012, drop, 4), H.vine, { p: [x, y + drop / 2, z] })
+      .add(sph(0.17, 8), H.gold, { p: [x, y - 0.2, z] })
+      .add(cyl(0.05, 0.14, 0.2, 8), H.gold, { p: [x, y - 0.02, z] });
+  }
+}
+
 export function furnishGallery(w, p, S, plan, y) {
   // Keep scenery randomness separate from enemy spawns and bridge dressing.
   const R = rng(671 + plan.id.length), pieces = new Map();
   const roses = Array.from({ length: 19 }, (_, i) => {
     const a = PI * i / 18;
-    return [3 * cos(a), 3.82 + 3 * sin(a), 0.8 * sin(4 * a)];
+    return [3.1 * cos(a), 3.82 + 3.1 * sin(a), 0.8 * sin(4 * a), 0.42 + 0.14 * sin(i * 2.4)];
   });
   for (const { kind, x, z, yaw, scale } of plan.gallery) {
     if (kind === 'cherry') {
-      cherryTree(S, w.bloom, R, x, y, z, scale);
+      cherryTree(S, w.bloom, R, x, y, z, scale, H.blossom);
       fallenPetals(S, R, x, y + 0.01, z, 1.85, 33);
     } else if (kind === 'fire') {
       brazier(S, x, y, z, scale);
@@ -78,13 +106,19 @@ export function furnishGallery(w, p, S, plan, y) {
         const K = new Kit();
         if (kind === 'tower') dovecote(K);
         else if (kind === 'pavilion') pavilion(K);
-        else if (kind === 'bower') bower(K);
+        else if (kind === 'bower') {
+          bower(K);
+          if (H.vine) vines(K, w.rich);
+        }
         else archBay(K, 4.45, 6.26, { frieze: true });
         pieces.set(kind, K);
       }
       const m = place(x, y, z, yaw, scale);
       S.put(pieces.get(kind), m);
-      if (kind === 'bower') bloom(w.bloom, R, roses, m, { size: 0.37, thick: w.rich ? 14 : 8 });
+      if (kind === 'bower') {
+        bloom(w.bloom, R, roses, m, { size: 0.37, thick: w.rich ? 14 : 8, tones: H.blossom });
+        if (H.vine) for (const stem of STEMS) vineLeaves(w.bloom, R, stem, m, w.rich ? 46 : 26, H.hedge);
+      }
     }
   }
 }
