@@ -1,6 +1,7 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
 import * as LIFT from './lift.js';
 import { combatTime } from './combat_timing.js';
+import { courtDistance, framePlayer, SIGHT } from './framing.js';
 import { T, DAY, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
@@ -977,7 +978,15 @@ class Core {
         D0 = (V ? V.dist * (1 - near) + port * 3.5 : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : this.outro ? 1.14 : 1),
         pitch = V ? V.pitch : 0.9;
       c.fov = (V ? V.fov : 42) + port * 9;
-      this.camD = lerp(this.camD || D0, D0, 0.05);
+      // Match the old 60 Hz easing at any refresh rate. A turn from
+      // landscape to portrait needs the new distance immediately.
+      const now = this.rt || 0;
+      const elapsed = clamp(now - (this.camAt ?? now), 0, 0.15);
+      const frame = this.ui?.playFrame;
+      const desired = this.in.touch ? courtDistance(D0, frame, this.boss, this.p, pitch, c.fov, asp) : D0;
+      this.camD = this.lastAspect === asp ? damp(this.camD, desired, 3.08, elapsed) : desired;
+      this.camAt = now;
+      this.lastAspect = asp;
       c.updateProjectionMatrix();
       const q = this.shakeV ** 2 * 0.8,
         T1 = (this.rt || 0) * 34,
@@ -987,8 +996,11 @@ class Core {
         minD = this.markSpan > 0.1 ? this.markSpan / (2 * asp * Math.tan(c.fov * Math.PI / 360)) : 0,
         distance = Math.max(minD, this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1)) * (1 - (this.close || 0))),
         D = this.settle === 0 ? distance : entranceDistance(this.boss, distance, this.look.z, pitch, c.fov, innerHeight);
+      if (this.p && !this.p.dead && !this.cine && !this.practice?.wide && frame) {
+        framePlayer(this.look, this.p, frame, D, pitch, c.fov, asp);
+      }
       c.position.set(this.look.x + sx, Math.sin(pitch) * D + sy, this.look.z + Math.cos(pitch) * D + sz);
-      c.lookAt(this.look.x + sx * 0.75, 0.8, this.look.z + sz * 0.75);
+      c.lookAt(this.look.x + sx * 0.75, SIGHT, this.look.z + sz * 0.75);
       c.rotateZ(Math.sin(T1 * 0.9) * q * 0.035);
       if (this.cine) {
         const k = this.cine,
@@ -1000,7 +1012,7 @@ class Core {
           fx = this.look.x,
           fz = this.look.z;
         c.position.lerp(this._c.set(a[0] + sx, a[1] + sy, a[2]), w);
-        this._t.set(fx, 0.8, fz).lerp(this._d.set(a[3], a[4], a[5]), w);
+        this._t.set(fx, SIGHT, fz).lerp(this._d.set(a[3], a[4], a[5]), w);
         c.up.set(0, 1, 0);
         c.lookAt(this._t);
         c.fov = lerp(c.fov, c.aspect < 1 ? 64 : 47, w);

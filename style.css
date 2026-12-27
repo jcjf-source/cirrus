@@ -1364,6 +1364,37 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
   }
 }
 
+/* On compact portrait screens the name and health share one line,
+   leaving the boss's hands and weapon visible below the nameplate. */
+@media (max-height: 700px) and (orientation: portrait) {
+  #boss {
+    padding-left: 40px;
+    top: calc(78px + var(--st));
+  }
+  #boss .face { width: 44px; }
+  #boss > span {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto 40px;
+    font-size: 14px;
+    line-height: 18px;
+    padding: 0;
+    text-shadow: 0 1px 3px black, 0 0 4px #120e13, 0 0 6px #120e13;
+    background: transparent;
+  }
+  #boss .bar { height: 19px; margin: 0; }
+  #boss em { margin-top: 2px; font-size: 12px; gap: 6px; padding: 0 8px; }
+  body.boss:not(.cine) #say { top: calc(115px + var(--st)); bottom: auto; }
+  body.boss:not(.cine) #toast { top: calc(157px + var(--st)); bottom: auto; }
+  body.boss.buffed:not(.cine) #say { top: calc(140px + var(--st)); }
+  body.boss.buffed:not(.cine) #toast { top: calc(182px + var(--st)); }
+  body.boss:not(.cine) :is(#say, #toast) span {
+    font-size: 13px;
+    line-height: 1.25;
+    padding: 3px 12px;
+  }
+}
+
 /* Short landscape. Both bars get the actual space between vitals
    and tabs, including asymmetric notches and either pad position. */
 @media (max-height: 520px) and (min-width: 480px) {

@@ -1,6 +1,7 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
 import { clearActions } from './action_buffer.js';
 import { DODGE_TIME } from './skill_rules.js';
+import { playFrame } from './framing.js';
 import { AUTO_SLAM, GLEAM } from './combat_timing.js';
 import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
@@ -57,7 +58,7 @@ const TOUCH = {
 };
 const LABEL = { attack: 'Attack', dodge: 'Dodge', flask: 'Drink Duskwater' };
 const TABS = { gear: 'Gear', stars: 'Stars', arts: 'Skills', menu: 'Menu' };
-const GUISE = { aurelienne: ['Kindly', 'Unveiled', 'Unforgiving'], other: ['Composed', 'Unmasked', 'Undone'] };
+const GUISE = { aurelienne: ['Veiled', 'Unveiled', 'Unforgiving'], other: ['Composed', 'Unmasked', 'Undone'] };
 // what a run of kills is called, once it is long enough to deserve a name
 const RUNS = [
   [5, 'put out'],
@@ -312,6 +313,13 @@ export class UI {
     this.over.width = innerWidth * d;
     this.over.height = innerHeight * d;
     this.letters = null;
+    const style = getComputedStyle(document.documentElement);
+    const edge = id => parseFloat(style.getPropertyValue('--s' + id)) || 0;
+    this.inset = { top: edge('t'), bottom: edge('b'), left: edge('l'), right: edge('r') };
+    this.frameBounds();
+  }
+  frameBounds() {
+    this.playFrame = playFrame(innerWidth, innerHeight, this.i.touch, this.controls?.left, this.inset);
   }
   // true while a menu hides the island completely, so the frame loop can rest
   get covered() {
@@ -334,6 +342,7 @@ export class UI {
     if (this.i.touch !== t) this._ls = undefined;
     this.i.touch = t;
     document.body.classList.toggle('touch', t);
+    this.frameBounds();
   }
 
   /* ---------- input ---------- */
@@ -341,6 +350,7 @@ export class UI {
     this.controls = controls;
     this.keyActions = keyMap(controls.keys);
     document.body.classList.toggle('left-pad', controls.left);
+    this.frameBounds();
     for (const [id, b] of Object.entries(this.btn)) {
       const badge = b.querySelector('em.key');
       if (badge) badge.textContent = this.shortcut(id);
