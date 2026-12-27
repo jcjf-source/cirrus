@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="b404313787">
+<html lang="en" data-build="477bb42910">
   <head>
     <meta charset="utf-8" />
     <title>Cirrus gladiator prototype</title>
@@ -28,10 +28,11 @@
     {
       "imports": {
         "./js/action_buffer.js": "./js/action_buffer.js?v=0da3554395b4",
-        "./js/ai.js": "./js/ai.js?v=512e834f6db2",
+        "./js/ai.js": "./js/ai.js?v=d818ee05ab31",
         "./js/arena_plans.js": "./js/arena_plans.js?v=0f94d2564c93",
         "./js/atlas.js": "./js/atlas.js?v=60129fc34839",
-        "./js/attack_notes.js": "./js/attack_notes.js?v=efeea8c35183",
+        "./js/attack_notes.js": "./js/attack_notes.js?v=5763f6111649",
+        "./js/attack_shapes.js": "./js/attack_shapes.js?v=468299d55a91",
         "./js/audio.js": "./js/audio.js?v=67ee287bc0c6",
         "./js/bag_plan.js": "./js/bag_plan.js?v=10d69eab6b39",
         "./js/bag_review.js": "./js/bag_review.js?v=db33349b3164",
@@ -63,7 +64,7 @@
         "./js/cloth.js": "./js/cloth.js?v=d88681fbf56e",
         "./js/cloudscape.js": "./js/cloudscape.js?v=f2a442941c70",
         "./js/combat.js": "./js/combat.js?v=6efc8a77b042",
-        "./js/combat_report.js": "./js/combat_report.js?v=c919c3553f28",
+        "./js/combat_report.js": "./js/combat_report.js?v=92eca76fd26e",
         "./js/combat_timing.js": "./js/combat_timing.js?v=f36d23ea699d",
         "./js/comfort.js": "./js/comfort.js?v=2c8699a7a40b",
         "./js/comfort_panel.js": "./js/comfort_panel.js?v=d4c442417614",
@@ -128,7 +129,7 @@
         "./js/host.js": "./js/host.js?v=0f3165b12b22",
         "./js/hostrig.js": "./js/hostrig.js?v=db70aba21b3e",
         "./js/hunts.js": "./js/hunts.js?v=86844ce8b383",
-        "./js/icon_index.js": "./js/icon_index.js?v=8604ce952b7e",
+        "./js/icon_index.js": "./js/icon_index.js?v=1a0d2f20afbf",
         "./js/icons.js": "./js/icons.js?v=a9f22eb26ddb",
         "./js/inventory.js": "./js/inventory.js?v=99a21b4669d4",
         "./js/items.js": "./js/items.js?v=dd6ee813acf9",
@@ -251,7 +252,7 @@
         "./js/shadow.js": "./js/shadow.js?v=f911a9cefab7",
         "./js/sheet.js": "./js/sheet.js?v=c2fb2584e15e",
         "./js/shelf.js": "./js/shelf.js?v=7e8c4748ecea",
-        "./js/shelf_ai.js": "./js/shelf_ai.js?v=cb6ff3dc7721",
+        "./js/shelf_ai.js": "./js/shelf_ai.js?v=83018d472dec",
         "./js/shelfcues.js": "./js/shelfcues.js?v=7078adf404ef",
         "./js/shelfmaps.js": "./js/shelfmaps.js?v=404be130d9ab",
         "./js/shelfrig.js": "./js/shelfrig.js?v=ea53793953bb",
@@ -274,7 +275,7 @@
         "./js/telegraph.js": "./js/telegraph.js?v=9d586af797ec",
         "./js/three.js": "./js/three.js?v=ca4ee09bffdc",
         "./js/thrift.js": "./js/thrift.js?v=78a92ffd31f2",
-        "./js/tide.js": "./js/tide.js?v=6118f9c0394e",
+        "./js/tide.js": "./js/tide.js?v=c7fdcb79239c",
         "./js/tracks.js": "./js/tracks.js?v=96e4714a4988",
         "./js/trellis.js": "./js/trellis.js?v=2e23d8512563",
         "./js/trial_panel.js": "./js/trial_panel.js?v=5abf731f173e",
@@ -322,7 +323,7 @@
     <link rel="modulepreload" href="js/trophies.js?v=36a6b61763f4" />
     <link rel="modulepreload" href="js/realms.js?v=7a3d162ce2a8" />
     <link rel="modulepreload" href="js/roster.js?v=af4a975f6ad5" />
-    <link rel="modulepreload" href="js/icon_index.js?v=8604ce952b7e" />
+    <link rel="modulepreload" href="js/icon_index.js?v=1a0d2f20afbf" />
     <link rel="modulepreload" href="js/thrift.js?v=78a92ffd31f2" />
     <link rel="modulepreload" href="js/parcel.js?v=e4fccbec212a" />
     <link rel="modulepreload" href="js/props.js?v=48f2936f94cf" />
@@ -416,23 +417,24 @@
     <link rel="modulepreload" href="js/bag_plan.js?v=10d69eab6b39" />
     <link rel="modulepreload" href="js/inventory.js?v=99a21b4669d4" />
     <link rel="modulepreload" href="js/hold.js?v=d5ed09e8a1e8" />
-    <link rel="modulepreload" href="js/ai.js?v=512e834f6db2" />
+    <link rel="modulepreload" href="js/ai.js?v=d818ee05ab31" />
     <link rel="modulepreload" href="js/orchard_ai.js?v=925478aff2a9" />
-    <link rel="modulepreload" href="js/shelf_ai.js?v=cb6ff3dc7721" />
+    <link rel="modulepreload" href="js/shelf_ai.js?v=83018d472dec" />
     <link rel="modulepreload" href="js/flock.js?v=0ff24424d1b0" />
+    <link rel="modulepreload" href="js/attack_shapes.js?v=468299d55a91" />
     <link rel="modulepreload" href="js/bossfight.js?v=d8867496d6ee" />
     <link rel="modulepreload" href="js/ruler_fx.js?v=36c735ce465a" />
     <link rel="modulepreload" href="js/encounter.js?v=fa0f803cf702" />
     <link rel="modulepreload" href="js/swarm.js?v=4284a476d4b2" />
-    <link rel="modulepreload" href="js/tide.js?v=6118f9c0394e" />
+    <link rel="modulepreload" href="js/tide.js?v=c7fdcb79239c" />
     <link rel="modulepreload" href="js/campaign.js?v=c14e1e8a0ff7" />
     <link rel="modulepreload" href="js/atlas.js?v=60129fc34839" />
     <link rel="modulepreload" href="js/trials.js?v=b8c51ba48b35" />
     <link rel="modulepreload" href="js/practice.js?v=a7b168977c04" />
     <link rel="modulepreload" href="js/saves.js?v=32ac666a9b5a" />
     <link rel="modulepreload" href="js/crown.js?v=a91ca3ab382c" />
-    <link rel="modulepreload" href="js/combat_report.js?v=c919c3553f28" />
-    <link rel="modulepreload" href="js/attack_notes.js?v=efeea8c35183" />
+    <link rel="modulepreload" href="js/combat_report.js?v=92eca76fd26e" />
+    <link rel="modulepreload" href="js/attack_notes.js?v=5763f6111649" />
     <link rel="modulepreload" href="js/missions.js?v=4fde8f7ed24f" />
     <link rel="modulepreload" href="js/site_events.js?v=48dd2d82bf03" />
     <link rel="modulepreload" href="js/secret_sites.js?v=fe01ed076284" />

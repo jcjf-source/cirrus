@@ -169,7 +169,7 @@ class Attempt {
     // only the keys carried by the hit, never the attacker or its current pose.
     const hit = { id, at: this.seconds, telegraphed: !!tell, raw, damage, before, life, after: before - lost };
     if (move) hit.move = move;
-    if (id !== 'boss' && FOES[src?.kind]) hit.kind = src.kind;
+    if (id !== 'boss' && (FOES[src?.kind] || HORDE[src?.kind])) hit.kind = src.kind;
     this.recent.push(hit);
   }
   // Direct rewards precede the save. Floor rolls come after XP, so only

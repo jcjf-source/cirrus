@@ -9,15 +9,17 @@ import { guardCount } from './shelf.js';
 import { lampAI } from './lamplit_ai.js';
 import { overhear, stairAI } from './stairway_ai.js';
 import { wheel } from './flock.js';
+import { dashMark, dashRadius, follow, votaryHalf, votaryReach, wispRadius } from './attack_shapes.js';
 
-// the great ones. o r R: a blow that comes down lands this far ahead, is shown this wide, and reaches this far. s: how far a sweep is
-// shown to reach. up, down: seconds of warning before either. rest: how long they need after
+// o and r give the offset and radius of the downward blow. s is the
+// sweep radius. up/down are wind-up times and rest is recovery.
 const GREAT = {
-  solarius: { o: 2.7, r: 2.3, R: 2.5, s: 4.4, up: 0.82, down: 1.15, rest: 0.95 },
-  sentinel: { o: 2.9, r: 2.8, R: 3, s: 4.8, up: 1.05, down: 1.15, rest: 1.15 },
-  bellbearer: { o: 3, r: 2.7, R: 2.9, s: 5, up: 1.1, down: 1.2, rest: 1.25 },
+  solarius: { o: 2.7, r: 2.5, s: 4.7, up: 0.82, down: 1.15, rest: 0.95 },
+  sentinel: { o: 2.9, r: 3, s: 5.1, up: 1.05, down: 1.15, rest: 1.15 },
+  bellbearer: { o: 3, r: 2.9, s: 5.3, up: 1.1, down: 1.2, rest: 1.25 },
 };
-const TOLL = 5.4; // how far the bell carries
+const CLEAVE = 0.92;
+const TOLL = 5.5; // how far the bell carries
 
 const SPACE = { wisp: 1.4, choir: 1.9, weaver: 1.9, seraph: 2.2 }; // these like room between them
 
@@ -144,7 +146,7 @@ export const Ai = (Base) =>
             e.thrust = true;
             e.m.move = 'thrust';
             e.face = e.pa + Math.PI;
-            this.wind(e, 0.82, 'cone', { r: 4.7, half: 0.3, yaw: e.face });
+            this.wind(e, 0.82, 'cone', { r: votaryReach(true), half: votaryHalf(true), yaw: e.face, track: follow(e) });
           }),
         );
       }
@@ -573,11 +575,11 @@ export const Ai = (Base) =>
         if (e.leader && wheel(this, e, dt, go)) return;
         if (e.st === 'chase') {
           const turn = e.ph > 4.5 ? 1 : -1;
-          if (d < 1.8 && e.cd <= 0 && this.may(e, 'wisp', 0.06)) this.wind(e, e.weak ? 0.62 : 0.58, 'circle', { r: e.weak ? 1.6 : 1.9 });
+          if (d < 1.8 && e.cd <= 0 && this.may(e, 'wisp', 0.06)) this.wind(e, e.weak ? 0.62 : 0.58, 'circle', { r: wispRadius(e), track: follow(e) });
           else if (d > 3 + (e.ph % 1.4) || (e.cd <= 0 && this.tok.wisp > 0)) go(ang + Math.sin(this.time * 3 + e.ph) * 0.5, sp);
           else go(ang + turn * (1.35 + (d < 2.2 ? 0.6 : 0)), sp * 0.62); // no turn to take yet, so they wheel around you
         } else if (e.w <= 0) {
-          const R = e.weak ? 1.75 : 2.1;
+          const R = wispRadius(e);
           this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg, undefined, 'wisp');
           this.fx.burst(e.x, 0.7, e.z, e.weak ? 8 : 16, [DANGER, 0xffd070, 0xffffff], 8);
           this.fx.ring(e.x, e.z, R, DANGER, 0.3);
@@ -614,7 +616,7 @@ export const Ai = (Base) =>
             e.face = ang;
             e.thrust = false;
             e.m.move = 'blow';
-            this.wind(e, 0.74, 'cone', { r: 3.7 * S, half: 0.62, yaw: ang });
+            this.wind(e, 0.74, 'cone', { r: votaryReach(false, S), half: votaryHalf(false), yaw: ang, track: follow(e) });
           };
           e.set = false;
           if (e.prey) {
@@ -640,8 +642,8 @@ export const Ai = (Base) =>
             }
           }
         } else if (e.w <= 0) {
-          const R = (e.thrust ? 4.9 : 3.7 * S) + 0.3,
-            H = e.thrust ? 0.38 : 0.7,
+          const R = votaryReach(e.thrust, S),
+            H = votaryHalf(e.thrust),
             f = e.face,
             x0 = e.x,
             z0 = e.z;
@@ -685,7 +687,7 @@ export const Ai = (Base) =>
                   x = p.x + Math.sin(b) * r,
                   z = p.z + Math.cos(b) * r,
                   t = e.w0 + i * 0.16;
-                this.fx.decal('circle', x, z, { r: 1.5, dur: t });
+                this.fx.decal('circle', x, z, { r: 1.6, dur: t });
                 this.after(t, () => {
                   if (e.dead || e.stun > 0 || e.fear > 0) return;
                   this.fx.beam(x, z, 0.9, 0xffb868, 0.3);
@@ -713,7 +715,7 @@ export const Ai = (Base) =>
           if (e.cd <= 0 && d < 10 && this.may(e, 'rush', 0.5)) {
             e.face = ang;
             e.again = e.elite ? 1 : 0;
-            this.wind(e, 0.95, 'line', { len: 14, w: 1.9 * S, yaw: ang });
+            this.wind(e, 0.95, 'line', dashMark(e, 13, 24));
           }
         } else if (e.st === 'wind') {
           if (Math.random() < dt * 12) this.fx.dust(e.x - Math.sin(e.face), e.z - Math.cos(e.face), 2, 0.5); // pawing the ground
@@ -730,7 +732,7 @@ export const Ai = (Base) =>
           e.x += Math.sin(e.face) * v;
           e.z += Math.cos(e.face) * v;
           this.fx.mote(e.x, 0.3, e.z, { c: 0xffffff, s: 0.8, l: 0.4, vy: 1 });
-          const R = e.r + 0.8;
+          const R = dashRadius(e);
           if (!e.hitP && this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg, undefined, 'rush')) {
             e.hitP = true;
             const s = Math.sin(e.face) * (p.z - e.z) - Math.cos(e.face) * (p.x - e.x) > 0 ? -1 : 1;
@@ -742,7 +744,7 @@ export const Ai = (Base) =>
               // champions wheel round and come straight back
               e.again--;
               e.face = ang;
-              this.wind(e, 0.7, 'line', { len: 14, w: 1.9 * S, yaw: ang });
+              this.wind(e, 0.7, 'line', dashMark(e, 13, 24));
               return;
             }
             this.land(e, 1.15);
@@ -771,7 +773,7 @@ export const Ai = (Base) =>
               const x = p.x,
                 z = p.z;
               this.wind(e, 0.95);
-              this.fx.decal('circle', x, z, { r: 2.1, dur: 0.95 });
+              this.fx.decal('circle', x, z, { r: 2.3, dur: 0.95 });
               this.after(0.95, () => {
                 this.fx.beam(x, z, 1.5, 0xffb27a, 0.35);
                 this.fx.burst(x, 0.4, z, 10, [DANGER, 0xffe0a0], 6);
@@ -811,7 +813,7 @@ export const Ai = (Base) =>
         if (dive && this.may(e, 'rush', 0.5)) {
           e.face = ang;
           e.m.move = 'charge';
-          this.wind(e, 0.95, 'line', { len: 11.5, w: 1.6 * S, yaw: ang });
+          this.wind(e, 0.95, 'line', dashMark(e, 11, 23));
         } else if (!dive && this.may(e, 'shot', 0.4)) {
           e.m.move = 'blow';
           this.wind(e, 0.95);
@@ -847,7 +849,7 @@ export const Ai = (Base) =>
     }
     dash(e, dt, v, len, rest) {
       const p = this.p,
-        R = e.r + 0.9;
+        R = dashRadius(e);
       e.run += v * dt;
       e.x += Math.sin(e.face) * v * dt;
       e.z += Math.cos(e.face) * v * dt;
@@ -880,12 +882,12 @@ export const Ai = (Base) =>
         sweep = (t) => {
           e.face = ang;
           e.m.move = 'blow';
-          this.wind(e, t, 'cone', { r: G.s * S, half: 0.85, yaw: ang });
+          this.wind(e, t, 'cone', { r: G.s * S, half: CLEAVE, yaw: ang, track: follow(e) });
         },
         // he plants his feet and rings what he carries: all round him, so there is only away
         toll = () => {
           e.m.move = 'toll';
-          this.wind(e, 1.5, 'circle', { r: TOLL * S });
+          this.wind(e, 1.5, 'circle', { r: TOLL * S, track: follow(e) });
         };
       if (e.st === 'chase') {
         const near = 3.3 * S;
@@ -893,7 +895,7 @@ export const Ai = (Base) =>
           e.turns = (e.turns || 0) + 1;
           e.face = ang;
           e.m.move = 'charge';
-          this.wind(e, 0.95, 'line', { len: 9.5, w: 1.7 * S, yaw: ang });
+          this.wind(e, 0.95, 'line', dashMark(e, 9, 19));
         } else if (e.cd <= 0 && d < near && this.may(e, 'melee')) {
           const n = (e.turns = (e.turns || 0) + 1);
           e.combo = sol ? 1 : 0;
@@ -919,7 +921,7 @@ export const Ai = (Base) =>
         const f = e.face;
         if (e.m.move === 'charge') return this.away(e);
         if (e.m.move === 'toll') {
-          const R = (TOLL + 0.1) * S,
+          const R = TOLL * S,
             x0 = e.x,
             z0 = e.z;
           if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R, e.dmg * 0.9, undefined, 'toll')) {
@@ -934,7 +936,7 @@ export const Ai = (Base) =>
         } else if (e.m.move === 'slam') {
           const x = e.sx,
             z = e.sz,
-            R = G.R * S;
+            R = G.r * S;
           if (this.blow(e, (a, b) => Math.hypot(a - x, b - z) < R, e.dmg * 1.15, undefined, 'slam')) {
             p.vx += Math.sin(f) * 7;
             p.vz += Math.cos(f) * 7;
@@ -945,10 +947,10 @@ export const Ai = (Base) =>
           this.shake(0.35);
           sfx('boom', 0.6, this.pan(x));
         } else {
-          const R = (G.s + 0.3) * S,
+          const R = G.s * S,
             x0 = e.x,
             z0 = e.z;
-          if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R && Math.abs(angDiff(f, Math.atan2(x - x0, z - z0))) < 0.92, e.dmg, undefined, 'cleave')) {
+          if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R && Math.abs(angDiff(f, Math.atan2(x - x0, z - z0))) < CLEAVE, e.dmg, undefined, 'cleave')) {
             p.vx += Math.sin(f) * 7;
             p.vz += Math.cos(f) * 7;
           }

@@ -3,6 +3,7 @@
 import { T, TAU, lerp, clamp, rand, pick, angDiff } from './gfx.js';
 import { DANGER, SPARK } from './fx.js';
 import { Horde } from './horde.js';
+import { DIVE, HOUND, PILGRIM, follow, houndHit, laneMark } from './attack_shapes.js';
 import { sfx, setMood } from './audio.js';
 import * as D from './data.js';
 
@@ -820,12 +821,12 @@ export const Tide = (Base) =>
       e.w0 = e.w = t;
       e.aim = q;
       e.face = atan2(q.x - e.x, q.z - e.z);
-      if (e.kind === 'hound') e.tele = this.fx.decal('line', e.x, e.z, { len: e.d.reach + 0.5, w: 0.95, yaw: e.face, dur: t });
-      else if (e.kind === 'pilgrim') e.tele = this.fx.decal('cone', e.x, e.z, { r: e.d.reach + 0.2, half: 0.62, yaw: e.face, dur: t });
+      if (e.kind === 'hound') e.tele = this.fx.decal('line', e.x, e.z, { ...laneMark(e, HOUND.near, HOUND.far, HOUND.half), dur: t });
+      else if (e.kind === 'pilgrim') e.tele = this.fx.decal('cone', e.x, e.z, { ...PILGRIM, yaw: e.face, dur: t, track: follow(e) });
       else {
         e.x1 = q.x + (q === p ? p.mx * 0.25 : 0);
         e.z1 = q.z + (q === p ? p.mz * 0.25 : 0);
-        e.tele = this.fx.decal('circle', e.x1, e.z1, { r: 1.25, dur: t });
+        e.tele = this.fx.decal('circle', e.x1, e.z1, { r: DIVE, dur: t });
       }
       sfx('warn_wisp', t, this.pan(e.x));
     }
@@ -839,21 +840,21 @@ export const Tide = (Base) =>
         c = cos(a),
         D0 = e.dmg * (e.prey?.on ? 0.5 : 1);
       if (e.kind === 'hound') {
-        this.blow(e, (X, Z) => abs((X - x) * c - (Z - z) * s) < 0.85 && (X - x) * s + (Z - z) * c > -0.3 && (X - x) * s + (Z - z) * c < 3.7, D0);
+        this.blow(e, (X, Z) => houndHit(e, X, Z), D0, 'tide', 'pounce');
         e.vx += s * 15;
         e.vz += c * 15;
         e.vy = 3.6;
         e.y = 0.01;
         this.fx.slash(x + s * 1.4, 0.7, z + c * 1.4, a, 1.5, 1, 1, { c: 0xff6a5a, c2: 0xffe0a0, dur: 0.16 });
       } else if (e.kind === 'pilgrim') {
-        this.blow(e, (X, Z) => hypot(X - x, Z - z) < 2.4 && abs(angDiff(a, atan2(X - x, Z - z))) < 0.75, D0);
+        this.blow(e, (X, Z) => hypot(X - x, Z - z) < PILGRIM.r && abs(angDiff(a, atan2(X - x, Z - z))) < PILGRIM.half, D0, 'tide', 'pilgrim');
         e.vx += s * 5;
         e.vz += c * 5;
         this.fx.burst(x + s * 1.3, 1.1, z + c * 1.3, 6, [DANGER, 0xffd070], 5);
       } else {
         const X1 = e.x1,
           Z1 = e.z1;
-        this.blow(e, (X, Z) => hypot(X - X1, Z - Z1) < 1.4, D0);
+        this.blow(e, (X, Z) => hypot(X - X1, Z - Z1) < DIVE, D0, 'tide', 'fledge');
         e.vx += (X1 - x) * 6;
         e.vz += (Z1 - z) * 6;
         this.fx.burst(X1, 0.5, Z1, 6, [DANGER, 0xffffff], 5);
