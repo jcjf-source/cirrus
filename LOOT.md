@@ -25,6 +25,20 @@ A signature replaces one of the boss’s random rares and arrives directly in th
 | The Guest Beneath the Table | An Empty Place · Chest | During Crowd’s Roar a kill gives 6 Umbra and 2% life, once per second. | Guest of Honour |
 | Florimond | The Gilded Bough · Helm | Crowd’s Roar causes four seconds of bleeding within eight metres and grants 5 Umbra per enemy, up to 25. | Heart of the Choir |
 
+## Measuring rematch rewards
+
+Run `node tools/loot-audit.mjs --wins 10000` from the project root. Use `--boss doves` for one court, `--level 11` and `--tier 1` for the player and chart levels, or `--json` for raw counts. The [audit](tools/loot-audit.mjs) runs the campaign clear and the [same drop table](js/drop_table.js) as combat, without a renderer or a player save.
+
+Here are item counts per 100 victories from 10,000 rematches of each of the ten bosses in each mode. Every fight was at level 11, tier 1 with no equipment luck. The simulation keeps one copy of each set piece and remembers mythic powers. Each sample carries forward its dry streaks. It excludes first wins, approach enemies, breakables and time spent fighting. Each boss has equal weight.
+
+| Rematch | All items | Boss rares | Trophies | Featured set pieces | Other set pieces | Mythics |
+|---|---:|---:|---:|---:|---:|---:|
+| Carry | 515.9 | 29.7 | 0 | 15.9 | 42.9 | 31.9 |
+| Relight, deathless | 560.1 | 0 | 100 | 60.1 | 29.3 | 36.6 |
+| Relight, after rising | 560.1 | 0 | 0 | 60.1 | 47.4 | 36.6 |
+
+Each victory gives five items, plus any featured set piece. The fifth-win guarantee lifts the long-run signature rate above the single 20% roll. The longest wait was five wins. A death forfeits the trophy and leaves its rare slot available to roll a random set piece. That produced about 18 extra random set pieces per 100 Relit wins after rising, at the cost of all 100 trophies. This is a useful trade to watch in player tests.
+
 ## Regional pools
 
 The Shelf favours attack speed, dodging and Earthsplitter. The Orchards favour bleeding, sustain and Black Chain. On ordinary gear, the base and the first affix each have a 65% chance to draw from the local list if eligible. Other lines use the full slot pool. Existing level gates, drop counts, rarity chances and dry streak protection still apply.
