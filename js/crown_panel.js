@@ -5,6 +5,8 @@ import { BOSSES } from './bosses.js';
 import { OMENS } from './data.js';
 import { bossArt, omenArt } from './icons.js';
 import { CROWNS, missingCourts, newRun, nextCourt, recordKey, runLive, timeText } from './crown.js';
+import { ranks } from './leaderboard.js';
+import { leaderboardPanel } from './leaderboard_panel.js';
 
 const $ = id => document.getElementById(id);
 const label = id => BOSSES[NODES[id].boss].name.split(', ')[0];
@@ -82,6 +84,7 @@ export function openCrowns(ui, retry) {
       <div class="crown-scroll scroll"></div>`;
   document.body.append(modal);
   const body = modal.querySelector('.crown-scroll');
+  const board = ranks.on && !g.dev ? leaderboardPanel() : null;
   const close = () => {
     modal.close();
     modal.remove();
@@ -162,6 +165,10 @@ export function openCrowns(ui, retry) {
       ui.redrawChart();
       $('crown-open')?.focus({ preventScroll: true });
     };
+    if (board) {
+      body.querySelector('.crown-main').after(board.el);
+      board.show(plan);
+    }
     if (focus) body.querySelector(focus)?.focus({ preventScroll: true });
   }
   $('crown-close').onclick = close;

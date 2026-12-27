@@ -5,3 +5,5 @@ __pycache__
 tools/*.sil
 # Local modeller transfer scripts and review notes
 /handover/
+# Local Worker state and test database
+.wrangler
