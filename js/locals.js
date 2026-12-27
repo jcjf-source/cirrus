@@ -29,7 +29,7 @@ const FETCH = {
 
   seraph: () => Promise.all([import('./mesh/foe_seraph.js'), import('./local_seraph.js')]),
 
-  // hart: to come
+  hart: () => Promise.all([import('./mesh/foe_hart.js'), import('./local_hart.js')]),
 
   keeper: () => import('./mesh/foe_keeper.js'),
   mason: () => import('./mesh/foe_mason.js'),

@@ -294,7 +294,19 @@ export const RIGS = {
     hang: { stR: 'hips', stL: 'hips' },
   },
 
-  // hart: to come
+  // the Dawnhart: as the Grafting Hart below, and what hangs from him. bR, rR, cR, bL, sL, oL, cL: bells and rings from his antlers, wR, wL: the slack chains between two tines; mR, mL: the medals under his saddle;
+  // cnR, cnL, lnR, lnL: what hangs at his haunch and at his shoulder
+  hart: {
+    K: 0.0025, floor: 1430, front: 1343, side: 430, back: 2197,
+    bones: {
+      hips: [0, 862, 225], loin: [0, 862, 385, 'hips'], chest: [0, 862, 540, 'loin'],
+      n1: [0, 815, 690, 'chest'], n2: [0, 725, 730, 'n1'], n3: [0, 635, 765, 'n2'], head: [0, 550, 795, 'n3'], earR: [-66, 492, 786, 'head'], earL: [66, 492, 786, 'head'], tail: [0, 775, 140, 'hips'],
+      sfR: [-88, 930, 640, 'chest'], kfR: [-78, 1178, 658, 'sfR'], ffR: [-81, 1345, 656, 'kfR'], sfL: [88, 930, 640, 'chest'], kfL: [78, 1178, 658, 'sfL'], ffL: [81, 1345, 656, 'kfL'],
+      shR: [-80, 870, 225, 'hips'], khR: [-84, 1000, 262, 'shR'], chR: [-72, 1138, 150, 'khR'], fhR: [-76, 1350, 156, 'chR'], shL: [80, 870, 225, 'hips'], khL: [84, 1000, 262, 'shL'], chL: [72, 1138, 150, 'khL'], fhL: [76, 1350, 156, 'chL'],
+      bR: [-298, 372, 690, 'head'], rR: [-211, 398, 688, 'head'], cR: [-181, 206, 652, 'head'], bL: [360, 290, 480, 'head'], sL: [207, 392, 688, 'head'], oL: [290, 380, 690, 'head'], cL: [181, 206, 652, 'head'], wR: [-332, 339, 605, 'head'], wL: [281, 346, 597, 'head'],
+      mR: [-140, 915, 517, 'loin'], mL: [140, 915, 517, 'loin'], cnR: [-140, 835, 257, 'hips'], cnL: [140, 835, 257, 'hips'], lnR: [-146, 838, 716, 'chest'], lnL: [146, 838, 716, 'chest'],
+    },
+  },
 
   // the Choir Stall: a pew on four legs. h, k, a: hip, knee and ankle, of the fore (F) and the hind (H) ones. sing: what burns in their mouths
   stall: {
