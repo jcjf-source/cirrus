@@ -4,6 +4,7 @@
 import { T, TAU, rand } from './gfx.js';
 import { FEATHER, PETAL, DROP, STRAW, DUST, FLAME, SPARK } from './fx.js';
 import { EARTH, MARBLE } from './fxblows.js';
+import { GLOWDOT } from './fxkit.js';
 
 const { sin, cos, PI, hypot, atan2, max, min, round, abs } = Math;
 const GOLD = 0xffc861,
@@ -13,7 +14,8 @@ const GOLD = 0xffc861,
   BLOSSOM = [0xff9fb8, 0xffd3df, 0xe8638b],
   WATER = [0xbfeeff, 0x7fcbe8, 0xffffff],
   DARK = [0x2b1246, 0x4b2580, 0x9a6fe0];
-const VIOLET = new T.Color(2.1, 0.9, 3.4);
+const VIOLET = new T.Color(2.1, 0.9, 3.4),
+  CHAR = new T.Color(1.6, 1.3, 1.2);
 const along = (a, b) => (q) => [a.x + (b.x - a.x) * q, a.z + (b.z - a.z) * q];
 // around the outside of a sweep, and which way is out
 const rim = (o, yaw, r, half) => (q) => {
@@ -33,12 +35,12 @@ function ground(fx, x, z, r, a, b, o = {}) {
 const KIN = {
   // brass on marble. Everything about him is weight
   pascal: {
-    stuff: 2, a: 0x4a3524, b: 0xffc472, bolt: 0,
+    stuff: 2, bow: null, a: 0x4a3524, b: 0xffc472, bolt: 0,
     land(fx, x, z, r, e, move) {
-      if (e.bow?.it && !e.bow.it.dead) {
+      if (move === 'charge' || e.m?.move === 'charge') {
         // the lane he came down stays ploughed
-        const f = e.bow.yaw, L = 8;
-        fx.lance(x - sin(f) * L, z - cos(f) * L, f, L, r * 1.4, 0x1c120a, 0xc9985a, { dur: 0.55, y: 0.5 });
+        const f = e.face, L = 8;
+        fx.groove(x - sin(f) * L * 0.5, z - cos(f) * L * 0.5, f, r * 0.9, L, 0x1c1410, 0xcbb79c, 3, 1.6);
         fx.ridge(x - sin(f) * L, z - cos(f) * L, f, L, r, { n: 9, s: 0.7, step: 0.008 });
         fx.crack(x - sin(f) * L * 0.5, z - cos(f) * L * 0.5, r, 2, 0.3, 0xc9743a);
       }
@@ -49,7 +51,7 @@ const KIN = {
     },
     sweep(fx, o, yaw, r, half, dir) {
       // a hammer has no edge: a broad dark smear, and the floor coming up behind it
-      fx.arc(o.x, 0.8, o.z, yaw, r, 2 * half, dir, 0x2c1d10, 0xe0a860, { dur: 0.4, inner: 0.12 });
+      fx.arc(o.x, 0.8, o.z, yaw, r, 2 * half, dir, 0x1c120a, 0xffe2b0, { dur: 0.4, inner: 0.25 });
       fx.rise(o, yaw, r * 0.8, half, 1.7, 0x8d765c, 0xe8d3b2, 2, dir, 0.5, 0.5);
       fx.strew(DUST, 18, rim(o, yaw, r * 0.86, half), 0.2, [0xb8a890, 0x8d765c], 1.2, { push: 7, g: 0, up: 0.4, s0: 0.5, s1: 1.1, l0: 0.35, l1: 0.7 });
       for (let i = 0; i < 5; i++) {
@@ -68,7 +70,7 @@ const KIN = {
         fx.ring(x, z, r, 0xffe2c0, 0.36, 0.1, 0.1);
       } else {
         ground(fx, x, z, r, 0x71665a, 0xfff0d0, { heave: 0, cave: move === 'dive' ? 0.7 : 0.25 });
-        if (move === 'dive') for (const s of [-0.5, 0.5]) fx.claws(x + cos(e.face) * s * r, z - sin(e.face) * s * r, e.face + s * 0.4, r * 2.4, r * 0.8, 0x1c1512, 0x9c8a74, 1.3);
+        if (move === 'dive') for (const s of [-0.5, 0.5]) fx.claws(x + cos(e.face) * s * r, z - sin(e.face) * s * r, e.face + s * 0.4, r * 2.4, r * 0.8, 0x3a302a, 0x8a7a68, 1.1);
         if (move === 'dive') fx.strew(FEATHER, 24, rim({ x, z }, 0, r * 1.1, PI), 0.5, IVORY, 3, { push: 9, up: 1.2, g: 1.6, s0: 0.6, s1: 1.2, l0: 0.7, l1: 1.3 });
         else fx.gust(x, z, 0, r * 1.5, TAU, 0xb8ab9b, 0xffffff);
       }
@@ -105,7 +107,7 @@ const KIN = {
       fx.strew(PETAL, 12, along(a, b), 0.8, DARK, 3, { g: 1.5 });
     },
     sweep(fx, o, yaw, r, half, dir) {
-      fx.arc(o.x, 1.2, o.z, yaw, r, 2 * half, dir, 0x2b1246, 0xd3adff, { dur: 0.46 });
+      fx.arc(o.x, 1.2, o.z, yaw, r, 2 * half, dir * 3, 0x3a1a62, 0xd3adff, { dur: 0.5, inner: 0.3 });
       fx.arc(o.x, 0.6, o.z, yaw, r * 0.78, 2 * half, dir, 0x4a2b12, 0xffd890, { dur: 0.36, al: 0.85, inner: 0.7 });
       fx.strew(SPARK, 14, rim(o, yaw, r * 0.95, half), 1, [GOLD, 0xe2ccff], 1.5, { push: 3, g: 2, s0: 0.25, s1: 0.45, l0: 0.3, l1: 0.6 });
     },
@@ -116,7 +118,8 @@ const KIN = {
     land(fx, x, z, r) {
       fx.crest(x, z, r * 0.35, r * 0.98, 2.7, 0x2f6f96, 0xe2f7ff, { dur: 0.7, lean: 0.45 });
       fx.crest(x, z, r * 0.2, r * 0.6, 3.6, 0x4a94bc, 0xffffff, { dur: 0.55, lean: 0.2 });
-      ground(fx, x, z, r, 0x255a7c, 0xd6f3ff, { heave: 5, dust: 0xbfe0ee, glow: 0x8fdcff });
+      ground(fx, x, z, r, 0x1d4a66, 0xbfe8f6, { heave: 0, dust: 0xbfe0ee, glow: 0x1d4a66 });
+      fx.splat(x, z, r * 1.05, 0x2a6a8c, 0xe2f7ff, 1.2);
       fx.scatter(DROP, x, 0.6, z, 34, WATER, 8, { r: r * 0.7, up: 1.5, g: 15, drag: 0.7, s0: 0.14, s1: 0.36, l0: 0.6, l1: 1.1 });
     },
     lane(fx, a, b, w, yaw, len) {
@@ -148,17 +151,23 @@ const KIN = {
         const f = min(len - 0.5, max(0.5, hypot(e.x - a.x, e.z - a.z))),
           sx = sin(yaw), sz = cos(yaw);
         for (const [d, l] of [[0, len - f], [PI, f]]) {
-          fx.lance(a.x + sx * f, a.z + sz * f, yaw + d, l, w, 0x4a2238, 0xffdf9a, { dur: 0.55, y: 0.35 });
+          fx.lance(a.x + sx * f, a.z + sz * f, yaw + d, l * 1.05, w * 2, 0x1c0a18, 0xe9d3e0, { dur: 0.6, y: 0.3 });
+          for (const s of [-1, 1]) fx.lance(a.x + sx * f + sz * s * w * 0.3, a.z + sz * f - sx * s * w * 0.3, yaw + d + s * 0.025, l, 0.42, 0x6a3a58, 0xfff0dc, { dur: 0.45, y: 0.7 + s * 0.25 });
         }
-        fx.groove(a.x + sx * len * 0.5, a.z + sz * len * 0.5, yaw, w * 0.95, len, 0x24121c, 0xffd890, 7, 1.1);
+        fx.groove(a.x + sx * len * 0.5, a.z + sz * len * 0.5, yaw, w * 0.95, len, 0x12060f, 0xfff0dc, 5, 1.2);
         fx.strew(PETAL, 34, along(a, b), 2.6, BLOSSOM, 2, { r: w * 0.5, up: 0.3, g: 2.2, l0: 1, l1: 1.9 });
       } else {
         // a hand of threads pulled tight, and then the claw
-        fx.groove((a.x + b.x) / 2, (a.z + b.z) / 2, yaw, w * 0.95, len, 0x1c0a18, 0xc98a3a, 6, 0.9);
-        fx.lance(a.x, a.z, yaw, len * 1.05, w * 1.5, 0x2a0f24, 0xd99a4a, { dur: 0.6, y: 0.35 });
-        for (let i = -2; i <= 2; i++) fx.lance(a.x + cos(yaw) * i * w * 0.24, a.z - sin(yaw) * i * w * 0.24, yaw - atan2(i * w * 0.24, len), len, 0.75, 0xa8701e, 0xffe9b8, { dur: 0.36 + abs(i) * 0.05, y: 0.8 + (2 - abs(i)) * 0.2 });
+        fx.groove((a.x + b.x) / 2, (a.z + b.z) / 2, yaw, w * 0.95, len, 0x12060f, 0xd9c4cc, 4, 1);
+        fx.lance(a.x, a.z, yaw, len * 1.08, w * 2, 0x1c0a18, 0xb08aa4, { dur: 0.65, y: 0.35 });
+        for (let i = -2; i <= 2; i++) fx.lance(a.x + cos(yaw) * i * w * 0.24, a.z - sin(yaw) * i * w * 0.24, yaw - atan2(i * w * 0.24, len), len, 0.45 + (i & 1) * 0.15, 0x6a3a58, 0xfff0dc, { dur: 0.36 + abs(i) * 0.05, y: 0.8 + (2 - abs(i)) * 0.2 });
         fx.claws(b.x - sin(yaw) * 1.5, b.z - cos(yaw) * 1.5, yaw, 4.4, w * 1.1, 0x140a10, 0xb07a30, 1.8);
-        fx.blast(b.x, b.z, w * 0.9, 0x2a1428, 0xffe2a8, 0.4);
+        fx.blast(b.x - sin(yaw) * 1.6, b.z - cos(yaw) * 1.6, w * 0.7, 0x1c0a18, 0xffe9d8, 0.4);
+        // later there is a second hand, crossing the first
+        if (e.phase > 1) for (const s of [-1, 1]) {
+          const f = yaw + s * 1.15, X = b.x - sin(yaw) * 1.6, Z = b.z - cos(yaw) * 1.6;
+          fx.lance(X - sin(f) * 5, Z - cos(f) * 5, f, 10, 1.2, 0x1c0a18, 0xfff6ea, { dur: 0.6, y: 0.6 });
+        }
         fx.strew(PETAL, 14, along(a, b), 0.5, BLOSSOM, 4, { g: 2 });
       }
     },
@@ -237,7 +246,11 @@ const KIN = {
     stuff: 0, a: 0x6a1230, b: 0xffc9bd, bolt: 0,
     land(fx, x, z, r) {
       fx.splat(x, z, r * 0.85, 0x561440, 0xffb9b0, 1.3);
-      fx.crest(x, z, r, r * 0.35, 1.7, 0x8c1c3c, 0xffe7c2, { dur: 0.36, lean: -0.6 }); // it shuts inwards
+      fx.crest(x, z, r, r * 0.35, 1.7, 0x8c1c3c, 0xffe7c2, { dur: 0.36, lean: -0.6 }); // it shuts inwards, and what was in it goes out
+      fx.blast(x, z, r * 1.9, 0x3f0a24, 0xffe7c2, 0.5);
+      fx.crest(x, z, r * 0.8, r * 1.7, 2.6, 0x6a1238, 0xffc9d6, { dur: 0.6, lean: 0.5 });
+      fx.flash(GLOWDOT, x, 0.8, z, 0, r * 1.5, r * 1.1, 0.14, 0xffb9a0, 0xfff1d6);
+      fx.strew(DROP, 16, rim({ x, z }, 0, r * 0.9, PI), 0.8, [0x8c1c3c, 0xd9647e, 0x561440], 3, { push: 7, up: 1.7, g: 14, drag: 0.7, s0: 0.2, s1: 0.45, l0: 0.5, l1: 0.9 });
       fx.ring(x, z, r, 0xffe0b8, 0.3, 0.1, 0.1);
       fx.shards(x, 0.6, z, 12, [0xfff6e0, 0xffd98a, 0xe9dcc6], 7);
       fx.scatter(DROP, x, 0.5, z, 14, [0x8c1c3c, 0xb93050], 6, { up: 1.3, g: 14, drag: 0.8, s0: 0.16, s1: 0.36, l0: 0.5, l1: 0.8 });
@@ -282,9 +295,10 @@ const KIN = {
   stag: {
     stuff: 2, bow: 5, a: 0xb5476f, b: 0xfff0e4, bolt: 2,
     land(fx, x, z, r, e) {
-      const hot = e.phase > 1;
-      ground(fx, x, z, r, hot ? 0x6b2410 : 0x7a4a4e, hot ? 0xffb45a : 0xffe0d4, { heave: 9, cave: 0.6, dust: 0xd8c2ae, glow: hot ? 0xff7a2a : 0xff9fb8 });
-      fx.crest(x, z, r * 0.4, r, 1.5, hot ? 0xa8401a : 0xc78a86, hot ? 0xffd070 : 0xffeee4, { dur: 0.5, lean: 0.6 });
+      const hot = e.phase > 1; // one big shape, a crack under it, and very little else
+      ground(fx, x, z, r, hot ? 0x6b2410 : 0x7a4a4e, hot ? 0xffb45a : 0xffe0d4, { heave: hot ? 4 : 0, tone: CHAR, cave: 0.6, dust: 0xd8c2ae, glow: hot ? 0xff9a3a : 0xffc9d8 });
+      if (hot) fx.crest(x, z, r * 0.55, r * 0.98, 3, 0x1a0602, 0xff7a1a, { of: 4, dur: 0.65, lean: 0.35 });
+      else fx.crest(x, z, r * 0.4, r, 1.9, 0xc7587f, 0xffeee4, { of: 5, dur: 0.6, lean: 0.6 });
       if (hot) fx.scatter(FLAME, x, 0.4, z, 14, [0xff8a2a, 0xffc45a], 5, { r, up: 1.1, g: -2, l0: 0.35, l1: 0.7, s0: 0.5, s1: 1 });
       else fx.scatter(PETAL, x, 0.6, z, 26, BLOSSOM, 8, { r: r * 0.7, up: 0.9, g: 1.8, s0: 0.35, s1: 0.7 });
     },
@@ -350,7 +364,7 @@ export function wake(g, e, yaw, dt, w = 1) {
   // what he pushes ahead of him, for as long as somebody keeps calling
   const bow = (e.bow ??= { yaw, w });
   Object.assign(bow, { yaw, w, on: g.time });
-  if (!bow.it || bow.it.dead)
+  if (k.bow !== null && (!bow.it || bow.it.dead))
     bow.it = fx.add(null, 1e9, () => {
       const old = g.time - bow.on, q = bow.yaw;
       if (old > 0.25) return fx.kill(bow.it);
@@ -366,7 +380,23 @@ export function wake(g, e, yaw, dt, w = 1) {
   for (const s of [-1, 1])
     fx.mote(e.x + sz * s * w, 0.35, e.z - sx * s * w, { vx: sz * s * 3 - sx * 2, vz: -sx * s * 3 - sz * 2, vy: rand(0.1, 0.5), k: DUST, c: 0xc4b5a4, s: rand(0.8, 1.6), l: rand(0.3, 0.6), al: 0.5, drag: 3 });
   const x = e.x, z = e.z;
+  if (k.bow === null) {
+    fx.shards(x + sx * w, 0.3, z + sz * w, 4, [0xe6dac6, 0xa8977f, 0x6b5a48], 5, sx * 6, sz * 6);
+    for (const s of [-1, 1]) fx.spike(x + sx * w * 0.7 + sz * s * w, z + sz * w * 0.7 - sx * s * w, rand(0.6, 0.9), 0, { slab: 1, yaw: yaw - s * 1.2, lean: 0.6, hold: 0.3, tone: MARBLE });
+    return;
+  }
   fx.lance(x - sx * 2.2, z - sz * 2.2, yaw, 4.4, w * 2, k.a, k.b, { dur: 0.26, y: 0.5 + rand(1), al: 0.75 });
+}
+// the instant a charge is let go: the whole lane goes dark behind them
+export function ram(g, e, yaw, len, w) {
+  const { a, b } = kin(e);
+  g.fx.lance(e.x - sin(yaw), e.z - cos(yaw), yaw, len + 2, w * 1.7, a, b, { dur: 0.6, y: 0.3 });
+}
+// and when it finds somebody
+export function gore(g, e, yaw) {
+  const { a, b } = kin(e), x = e.x + sin(yaw) * 2, z = e.z + cos(yaw) * 2;
+  g.fx.blast(x, z, 3.6, a, b, 0.45);
+  if (e.who === 'banquet') sweep(g, e, e, yaw, 5, 1);
 }
 const BITS = { doves: [FEATHER, IVORY], aurelienne: [FEATHER, IVORY], parasol: [PETAL, DARK], guest: [DROP, WATER], widow: [PETAL, [...BLOSSOM, 0x3a1a34]], pippin: [PETAL, BLOSSOM], gleaner: [STRAW, STRAWS], banquet: [PETAL, [0xfff6e0, 0xffd98a, 0xb93050]], stag: [PETAL, BLOSSOM] };
 // a cloud of what they are made of. big: how much of them there is left to let go
@@ -410,7 +440,7 @@ const LAST = {
   guest(fx, x, z) {
     fx.crest(x, z, 0.5, 5.5, 3.6, 0x2f6f96, 0xe2f7ff, { of: 0, dur: 1, lean: 0.3 });
     fx.crest(x, z, 0.3, 1.6, 6.5, 0x4a94bc, 0xffffff, { of: 0, dur: 0.8, lean: 0.1 });
-    fx.splat(x, z, 6.5, 0x1f4d69, 0xd6f3ff, 1.7); // the whole basin, all at once
+    fx.splat(x, z, 6, 0x2c5a68, 0xd6f3ff, 1.7); // the whole basin, all at once
     for (let i = 0; i < 3; i++) fx.ring(x, z, 5 + i * 3, 0xbfeeff, 0.6 + i * 0.3, 0.06, 0.1);
     fx.scatter(DROP, x, 3, z, 40, WATER, 10, { r: 1, up: 1.1, g: 13, drag: 0.6, s0: 0.2, s1: 0.5, l0: 0.7, l1: 1.3 });
   },
@@ -424,9 +454,13 @@ const LAST = {
     fx.scatter(PETAL, x, 1.2, z, 40, BLOSSOM, 10, { r: 1, up: 1.4, g: 1.6, l0: 1.4, l1: 2.6 });
   },
   gleaner(fx, x, z) {
-    for (let i = 0; i < 3; i++) fx.groove(x, z, i * 1.05, 2, 12, 0x2a1a0a, 0xd2a464, 3, 2);
+    fx.splat(x, z, 4.4, 0x2a1a0a, 0xd2a464, 2); // turned earth, and stubble
+    for (let i = 0; i < 5; i++) {
+      const f = i * 1.26 + rand(0.5), d = rand(2.4, 4);
+      fx.groove(x + sin(f) * d, z + cos(f) * d, f, rand(0.8, 1.7), rand(3, 5.5), 0x2a1a0a, 0xd2a464, 2, 2);
+    }
     fx.crest(x, z, 0.8, 6, 3.4, 0x8a5f1c, 0xffe49a, { of: 1, dur: 0.9, lean: 0.35 });
-    for (let i = 0; i < 3; i++) fx.splat(x + sin(i * 2.1) * 3.4, z + cos(i * 2.1) * 3.4, 1.4, 0xc9720e, 0xfff0b8, 2.2);
+    fx.splat(x, z, 2.2, 0xc9720e, 0xfff0b8, 2.2); // what was in the basket
     for (let i = 0; i < 36; i++) {
       // straw goes up in a screw
       const a = i * 0.7;
@@ -444,6 +478,7 @@ const LAST = {
 // the last of them. It goes up, the ground remembers it, and what they were comes down slowly
 export function pass(g, e) {
   const { a, b, stuff } = kin(e), fx = g.fx, { x, z } = e;
+  fx.flash(GLOWDOT, x, 1.6, z, 0, 7, 6, 0.24, b, 0xffffff); // the body goes under cover of this
   fx.blast(x, z, 7, a, b, 0.9);
   if (LAST[e.who]) LAST[e.who](fx, x, z);
   else {

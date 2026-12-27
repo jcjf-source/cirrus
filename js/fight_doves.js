@@ -215,8 +215,10 @@ function strand(m, f) {
     if (u === 1) {
       g.blow(e, (x, z) => between({ x, z }, a, b, 0.575), e.dmg);
       // it goes off along its whole length, barbs and all
-      g.fx.lance(a.x, a.z, direction(a, b), length, 1.3, 0x5a0f26, 0xffd9c4, { dur: 0.4, y: 0.95 });
-      g.fx.lance(b.x, b.z, direction(b, a), length, 0.9, 0x5a0f26, 0xffd9c4, { dur: 0.3, y: 0.7 });
+      g.fx.lance(a.x, a.z, direction(a, b), length, 0.8, 0x120a10, 0xfff4e4, { dur: 0.5, y: 0.95 });
+      g.fx.lance(b.x, b.z, direction(b, a), length, 1.1, 0x1c0c16, 0xcbb6b0, { dur: 0.42, y: 0.4 });
+      g.fx.groove((a.x + b.x) / 2, (a.z + b.z) / 2, direction(a, b), 0.8, length, 0x120a10, 0xe9dcc6, 1, 1);
+      g.fx.strew(FEATHER, 5, (k) => [a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k], 0.9, [0xfff6e4, 0x2a2024], 5, { up: 0.9, g: 1.4 });
       for (let k = 1; k < 5; k++) g.fx.sparks(a.x + (b.x - a.x) * k / 5, 0.9, a.z + (b.z - a.z) * k / 5, 5, [GOLD, 0xffb0a0, 0xffffff], 9);
       regroup(f, m.q);
     }

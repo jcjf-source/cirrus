@@ -71,7 +71,7 @@ function slam(m) {
   const end = offset(m.e, m.yaw, 9.1);
   m.line(m.e, end, 4, 1.32, 1.2);
   m.at(1.32, () => {
-    m.g.fx.crack(end.x, end.z, 4, 1.8, 0.6, 0x8fdcff);
+    m.g.fx.crack(end.x, end.z, 4, 1.8, 0.6, 0x0f1d28);
     m.g.shake(0.52);
   });
   m.end(1.98);

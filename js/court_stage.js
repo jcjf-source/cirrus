@@ -127,7 +127,7 @@ export function finishFight(g, e, duration) {
     root.scale.setScalar(e.size);
     M.update(g.time + e.ph, dt, 0);
     lastBreath(g, e, t / duration);
-    if (t > duration * 0.6 && t < end - 0.35) gather(g, e);
+    if (t > duration * 0.4 && t < end - 0.35) gather(g, e);
     // Detached props keep moving after the pose finishes. A generic shatter
     // would rebuild the intact model, including Pascal's broken shield.
     if (t < end) return true;
