@@ -38,7 +38,7 @@ function shade(m) {
   } });
   m.at(glide, () => {
     // Freeze the last displayed shadow before signalling the opposite rule.
-    g.blow(e, (x, z) => Math.hypot(x - spot.x, z - spot.z) > r, e.dmg * 1.25);
+    g.blow(e, (x, z) => Math.hypot(x - spot.x, z - spot.z) > r, e.dmg * 1.25, 'boss', 'shade');
     // the sun comes down on everything that was not under her
     g.fx.crest(spot.x, spot.z, B.r, r, 1.5, 0xc98a2c, 0xfff0c4, { of: 1, dur: 0.45, lean: 0.3 });
     // no violet from here on: the shade is about to bite, and only the red may speak
@@ -51,7 +51,7 @@ function shade(m) {
       { yaw: i * TAU / 8, len: r, w: 0.12, dur: tremble, solid: 1 });
     m.at(tremble, () => {
       m.strike();
-      g.blow(e, (x, z) => Math.hypot(x - spot.x, z - spot.z) <= r, e.dmg);
+      g.blow(e, (x, z) => Math.hypot(x - spot.x, z - spot.z) <= r, e.dmg, 'boss', 'snap');
       // the ribs shut: eight blades from the rim to the middle, and a clap of dark
       for (let i = 0; i < 8; i++) {
         const a = i * TAU / 8 + TAU / 16;
@@ -81,13 +81,13 @@ function spin(m) {
   m.mark('circle', m.e.x, m.e.z, { r: 2.5, dur: 0.85 });
   m.at(0.85, () => {
     m.strike();
-    m.g.blow(m.e, (x, z) => Math.hypot(x - m.e.x, z - m.e.z) <= 2.5, m.e.dmg);
+    m.g.blow(m.e, (x, z) => Math.hypot(x - m.e.x, z - m.e.z) <= 2.5, m.e.dmg, 'boss', 'spin');
   });
   for (let i = 0; i < count; i++) m.at(0.85 + i * 0.41, () => {
     // Leave one spoke empty. The gap turns with the parasol.
     const yaw = m.yaw + 0.37 * i;
     for (let spoke = 1; spoke < 10; spoke++) {
-      m.g.shoot(m.e.x, m.e.z, yaw + TAU * spoke / 10, 7, m.e.dmg * 0.63, 0.32, { telegraph: 'boss', look: boltOf(m.e) });
+      m.g.shoot(m.e.x, m.e.z, yaw + TAU * spoke / 10, 7, m.e.dmg * 0.63, 0.32, { telegraph: 'boss', move: 'sparks', look: boltOf(m.e) });
     }
     sweep(m.g, m.e, m.e, yaw, 3, TAU / 2 - 0.01);
     if (!i) m.g.fx.blast(m.e.x, m.e.z, 3.2, 0x5e0f22, 0xffd890);

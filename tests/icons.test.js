@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { ITEM_ART, PORTRAITS, STAGE_ART, TURNAROUNDS } from '../js/icon_index.js';
-import { bossArt, itemArt, isleArt } from '../js/icons.js';
+import { FOE_ART, ITEM_ART, PORTRAITS, STAGE_ART, TURNAROUNDS } from '../js/icon_index.js';
+import { bossArt, foeArt, itemArt, isleArt } from '../js/icons.js';
 import { SETS } from '../js/items.js';
 
 test('each set painting overrides its own slot and leaves the base icon intact', () => {
@@ -15,10 +15,18 @@ test('each set painting overrides its own slot and leaves the base icon intact',
 
 test('the generated index includes the paintings on disk and no missing references', () => {
   const files = readdirSync(new URL('../art/ui/', import.meta.url));
-  for (const [prefix, keys] of [['boss-', PORTRAITS], ['item-', ITEM_ART], ['stage-', STAGE_ART]]) {
+  for (const [prefix, keys] of [['boss-', PORTRAITS], ['foe-', FOE_ART], ['item-', ITEM_ART], ['stage-', STAGE_ART]]) {
     const found = files.filter((f) => f.startsWith(prefix) && f.endsWith('.webp') && f !== 'boss-other.webp');
     assert.deepEqual([...keys].map((id) => prefix + id + '.webp').sort(), found.sort(), 'Run node tools/preload.mjs');
   }
+});
+
+test('regional enemies have distinct portraits and missing paintings make no request', () => {
+  for (const id of ['usher', 'runner', 'keeper', 'mason', 'cherub', 'gardener', 'maw', 'graft']) {
+    assert.ok(foeArt(id).includes('foe-' + id + '.webp'));
+  }
+  assert.equal(foeArt('unknown'), '');
+  assert.equal(foeArt(), '');
 });
 
 test('stage paintings use the same destination ID on the map and in its details', () => {

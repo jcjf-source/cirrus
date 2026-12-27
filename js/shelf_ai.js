@@ -21,7 +21,7 @@ function usher(g, e, dt, d, ang, go, speed) {
     e.sag = 0.4 * sin(PI * e.m.atk);
   } else {
     g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= reach &&
-      Math.abs(angDiff(e.face, atan2(x - e.x, z - e.z))) <= PI / 2, e.dmg);
+      Math.abs(angDiff(e.face, atan2(x - e.x, z - e.z))) <= PI / 2, e.dmg, 'enemy', 'bow');
     g.fx.slash(e.x, 1, e.z, e.face, reach, PI, 1, { c: 0xff684e, c2: 0xffe0a0, dur: 0.26 });
     sfx('swing', 1, g.pan(e.x));
     e.m.atk = 1;
@@ -79,7 +79,7 @@ function keeper(g, e, dt, d, ang, go, speed) {
     e.z = z;
     w.clampPos(e, e.r, false);
     if (hypot(x - e.x, z - e.z) > 0.005) return shatterBasin(g, e);
-    if (!e.hitP && g.blow(e, (px, pz) => inLane(lane, px, pz) && hypot(px - x, pz - z) < lane.w / 2, e.dmg)) {
+    if (!e.hitP && g.blow(e, (px, pz) => inLane(lane, px, pz) && hypot(px - x, pz - z) < lane.w / 2, e.dmg, 'enemy', 'basin')) {
       e.hitP = true;
       g.p.vx += sin(e.face) * 10;
       g.p.vz += cos(e.face) * 10;
@@ -125,7 +125,7 @@ function runner(g, e, dt, d, ang, go, speed) {
         sfx('choir', 0.6, g.pan(e.x));
       }
     } else {
-      for (const a of [-0.18, 0.18]) g.shoot(e.x, e.z, e.face + a, 7, e.dmg, 0.28, { telegraph: 'enemy', shooter: e.kind });
+      for (const a of [-0.18, 0.18]) g.shoot(e.x, e.z, e.face + a, 7, e.dmg, 0.28, { telegraph: 'enemy', shooter: e.kind, move: 'crown' });
       sfx('bolt');
     }
     g.land(e, 0.5);
@@ -158,7 +158,7 @@ function mason(g, e, dt, d, ang, go, speed) {
       waterJet(g, e);
       e.cd = 5.6;
     } else {
-      g.shoot(e.x, e.z, e.face, 8, e.dmg * 0.75, 0.28, { telegraph: 'enemy', shooter: e.kind });
+      g.shoot(e.x, e.z, e.face, 8, e.dmg * 0.75, 0.28, { telegraph: 'enemy', shooter: e.kind, move: 'spray' });
       sfx('bolt');
       e.cd = 1.8;
     }

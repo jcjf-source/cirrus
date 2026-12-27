@@ -411,10 +411,10 @@ export const Combat = (Base) =>
       }
     }
     // Moving boss attacks (waves, dives and rays) resolve their own collision.
-    bossHit(dmg, src) {
-      return this.hurt(dmg, src, 'boss');
+    bossHit(dmg, src, move) {
+      return this.hurt(dmg, src, 'boss', move);
     }
-    hurt(d, src, telegraph) {
+    hurt(d, src, telegraph, move) {
       const p = this.p;
       if (p.dead || this.mode !== 'play' || this.practice?.safe) return false;
       if (p.inv > 0) {
@@ -431,7 +431,7 @@ export const Combat = (Base) =>
       if (p.act?.id === 'leap') d *= 0.5;
       d = this.taken(d);
       d = Math.max(1, Math.round(d));
-      this.report?.wound(this.s, src, telegraph, raw, d, p.hp, s.life);
+      this.report?.wound(this.s, src, telegraph, raw, d, p.hp, s.life, move);
       p.hp -= d;
       this.num({ x: p.x, z: p.z }, '-' + d, 'hurt');
       this.hero.mat.userData.u.uFlashC.value.set(DANGER);
@@ -460,12 +460,12 @@ export const Combat = (Base) =>
       return true;
     }
     // Resolves a blow: inside(x, z) says whether a spot is under it. Slipping out just in time counts for something.
-    blow(e, inside, dmg, telegraph = e?.kind === 'boss' ? 'boss' : e?.horde ? 'tide' : 'enemy') {
+    blow(e, inside, dmg, telegraph = e?.kind === 'boss' ? 'boss' : e?.horde ? 'tide' : 'enemy', move) {
       const p = this.p,
         a = p.act;
       if (e?.emp > 0) dmg *= 1.2;
       if (e?.prey?.on && Math.hypot(e.prey.x - e.x, e.prey.z - e.z) < 2.9) this.scar(e.prey, dmg);
-      if (inside(p.x, p.z)) return this.hurt(dmg, e, telegraph);
+      if (inside(p.x, p.z)) return this.hurt(dmg, e, telegraph, move);
       if (a?.id === 'dodge' && a.t < 0.26 && inside(a.x0, a.z0)) this.perfect();
       return false;
     }

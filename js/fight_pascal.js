@@ -102,7 +102,7 @@ function rush(m) {
         const shield = offset(origin, yaw, Math.min(length, u * length + e.r + 0.35));
         const inside = (x, z) => between({ x, z }, prev, shield, width / 2);
         touched = inside(g.p.x, g.p.z);
-        hit = g.blow(e, inside, e.dmg * 1.2) || (touched && g.practice?.safe && !(g.p.inv > 0));
+        hit = g.blow(e, inside, e.dmg * 1.2, 'boss', 'brace') || (touched && g.practice?.safe && !(g.p.inv > 0));
       }
       if (hit || u === 1) {
         stop(m, hit);

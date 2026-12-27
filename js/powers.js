@@ -197,7 +197,7 @@ export const Powers = (Base) =>
       }
       // omens
       if (this.omen('splinter') && e.dmg && (!e.horde || Math.random() < 0.12))
-        for (let k = 0, n = e.kind === 'wisp' ? 3 : 5, a = rand(TAU); k < n; k++) this.shoot(e.x, e.z, a + (k / n) * TAU, 4.6, e.dmg * 0.5, 0.24);
+        for (let k = 0, n = e.kind === 'wisp' ? 3 : 5, a = rand(TAU); k < n; k++) this.shoot(e.x, e.z, a + (k / n) * TAU, 4.6, e.dmg * 0.5, 0.24, { shooter: e.kind, move: 'shards' });
       if (this.omen('verse') && !e.again && !e.elite && !e.horde && e.pack !== 'boss' && Math.random() < 0.25)
         this.after(0.9, () => {
           this.fx.beam(e.x, e.z, 0.8, 0xffe7a8, 0.6);

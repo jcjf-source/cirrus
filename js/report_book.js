@@ -1,9 +1,10 @@
 // One modal shared by Pause, defeat and the Firmament. Opening it changes
 // neither the selected voyage nor the current attempt.
+import { attackNote } from './attack_notes.js';
 import { BOSSES } from './bosses.js';
 import { NODES, clockTime } from './atlas.js';
 import { SKILLS, PALETTES, FOES } from './data.js';
-import { bossArt, glyph, isleArt, skillArt, omenArt } from './icons.js';
+import { bossArt, foeArt, glyph, isleArt, skillArt, omenArt } from './icons.js';
 import { omenName } from './fragments.js';
 import { comparable, damageRate, frameStats, outcomeName, reportsOf, reportData, sourceName } from './combat_report.js';
 
@@ -11,6 +12,10 @@ const $ = id => document.getElementById(id);
 const n = value => Math.round(value).toLocaleString('en-GB');
 const title = r => BOSSES[r.boss]?.name.split(', ')[0] || r.site;
 const attacker = (r, id) => id === 'boss' ? BOSSES[r.boss]?.name.split(', ')[0] || 'Court attack' : id;
+const hitLabel = (r, w) => {
+  const move = attackNote(r.boss, w);
+  return attacker(r, w.id) + (move ? ' · ' + move.name : '');
+};
 const duration = seconds => seconds < 60 ? seconds.toFixed(1) + 's' : clockTime(seconds);
 const conditions = r => [r.scripted ? 'Scripted Practice' : r.practice ? 'Practice' : '', 'Tier ' + r.tier, 'Threat ' + r.threat, r.sun === 'carry' ? 'Carry' : r.sun === 'relight' ? 'Relight' : '',
   r.crown ? 'Crown Run ' + r.crown.court + '/' + r.crown.total : '',
@@ -20,6 +25,18 @@ const art = id => SKILLS[id] ? skillArt(id) :
   ['ash', 'verse', 'splinter'].includes(id) ? omenArt(id) :
   id === 'borrowed' ? bossArt('guest') : glyph(id === 'thorns' ? 'arm' : 'dps');
 const medal = r => r.boss ? bossArt(r.boss) : isleArt(PALETTES[NODES[r.node].pal], 35, r.node);
+
+// Death and the full report use the same saved hit, even if the actor or
+// projectile has already been removed from the court.
+export function fatalArt(r) {
+  const w = r?.recent.at(-1);
+  if (w?.id === 'boss' && r.boss) return bossArt(r.boss);
+  if (w?.id === 'Eclipse bombardment') return omenArt('ash');
+  if (w?.move === 'shards') return omenArt('splinter');
+  return foeArt(w?.kind) || glyph('arm');
+}
+
+export const fatalMove = r => r?.result === 'death' ? attackNote(r.boss, r.recent.at(-1))?.name : '';
 
 export function lastBlow(r) {
   const w = r?.recent.at(-1);
@@ -43,6 +60,8 @@ const counters = {
 export function retryHint(r) {
   const w = r?.recent.at(-1);
   if (!w || r.result !== 'death') return '';
+  const move = attackNote(r.boss, w);
+  if (move) return move.hint;
   if (w.id === 'boss') {
     if (r.boss === 'aurelienne') return 'Break her halo while she prays. The blast reaches the entire arena.';
     if (r.boss === 'stag') return 'Strike fallen fruit to send it back at Florimond.';
@@ -111,9 +130,9 @@ function outgoing(r, q) {
 
 function incoming(r) {
   const entries = Object.entries(r.incoming).sort((a, b) => b[1].damage - a[1].damage);
-  const final = lastBlow(r);
+  const final = lastBlow(r), move = fatalMove(r);
   return `<div class="report-side"><h4>Life lost <b>${n(r.taken)}</b></h4>
-    ${final ? `<p class="report-fatal">${final}</p><p class="report-lesson">${retryHint(r)}</p>` : ''}
+    ${final ? `<p class="report-fatal">${move ? `<b>${move}</b> · ` : ''}${final}</p><p class="report-lesson">${retryHint(r)}</p>` : ''}
     ${entries.length ? entries.map(([id, row]) => `<div class="report-threat">
       <div class="report-bar-label"><b>${attacker(r, id)}</b><span>${n(row.damage)}</span></div>
       <div class="report-bar"><i style="width:${row.damage / r.taken * 100}%"></i></div>
@@ -125,7 +144,7 @@ function incoming(r) {
     </div>
     ${r.recent.length ? `<details class="report-log" ${final ? 'open' : ''}><summary>Recent hits taken</summary>
       ${r.recent.slice().reverse().map(w => `<div><time>${clockTime(w.at)}</time>
-        <span>${attacker(r, w.id)}<small>${w.telegraphed ? 'Telegraphed · ' : ''}${Math.ceil(w.before)} → ${Math.ceil(w.after)} life</small></span>
+        <span>${hitLabel(r, w)}<small>${w.telegraphed ? 'Telegraphed · ' : ''}${Math.ceil(w.before)} → ${Math.ceil(w.after)} life</small></span>
         <b>−${n(w.damage)}</b></div>`).join('')}</details>` : ''}
   </div>`;
 }

@@ -44,7 +44,7 @@ export const Ai = (Base) =>
         if (Math.hypot(p.x - b.x, p.z - b.z) < b.r + 0.38 && this.hero.lift < 1 && !p.dead) {
           if (p.act?.id === 'dodge' && p.act.t < 0.18) this.perfect();
           else if (p.inv <= 0) {
-            this.hurt(b.dmg, { x: b.x - b.vx, z: b.z - b.vz, kind: b.shooter, projectile: true }, b.telegraph);
+            this.hurt(b.dmg, { x: b.x - b.vx, z: b.z - b.vz, kind: b.shooter, projectile: true }, b.telegraph, b.move);
             b.l = 0;
             this.fx.burst(b.x, y, b.z, 6, [DANGER, 0xffffff], 5);
           }
@@ -388,7 +388,7 @@ export const Ai = (Base) =>
           e.nova = (e.nova ?? 3) - dt;
           if (e.nova < 0) {
             e.nova = 4.5;
-            for (let k = 0; k < 10; k++) this.shoot(e.x, e.z, (k / 10) * TAU, 5.5, e.dmg * 0.5);
+            for (let k = 0; k < 10; k++) this.shoot(e.x, e.z, (k / 10) * TAU, 5.5, e.dmg * 0.5, 0.28, { shooter: e.kind, move: 'blaze' });
             this.fx.ring(e.x, e.z, 2.4, DANGER, 0.4);
             sfx('bolt');
           }
@@ -578,7 +578,7 @@ export const Ai = (Base) =>
           else go(ang + turn * (1.35 + (d < 2.2 ? 0.6 : 0)), sp * 0.62); // no turn to take yet, so they wheel around you
         } else if (e.w <= 0) {
           const R = e.weak ? 1.75 : 2.1;
-          this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg);
+          this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg, undefined, 'wisp');
           this.fx.burst(e.x, 0.7, e.z, e.weak ? 8 : 16, [DANGER, 0xffd070, 0xffffff], 8);
           this.fx.ring(e.x, e.z, R, DANGER, 0.3);
           e.hp = 0;
@@ -601,7 +601,7 @@ export const Ai = (Base) =>
         } else if (e.w <= 0) {
           // singing together they weave a narrow pair each; alone, a fan of three
           for (const k of e.elite ? [-0.5, -0.25, 0, 0.25, 0.5] : e.song >= 0 ? [-0.14, 0.14] : [-0.22, 0, 0.22])
-            this.shoot(e.x, e.z, ang + k, e.song >= 0 ? 7 : 7.6, e.dmg * (e.emp > 0 ? 1.2 : 1), 0.28, { prey: e.prey?.on ? e.prey : null, telegraph: 'enemy', shooter: e.kind });
+            this.shoot(e.x, e.z, ang + k, e.song >= 0 ? 7 : 7.6, e.dmg * (e.emp > 0 ? 1.2 : 1), 0.28, { prey: e.prey?.on ? e.prey : null, telegraph: 'enemy', shooter: e.kind, move: 'choir' });
           sfx('bolt');
           e.vx -= Math.sin(ang) * 2.5;
           e.vz -= Math.cos(ang) * 2.5;
@@ -649,7 +649,7 @@ export const Ai = (Base) =>
             this.blow(
               e,
               (x, z) => Math.hypot(x - x0, z - z0) < R && Math.abs(angDiff(f, Math.atan2(x - x0, z - z0))) < H,
-              e.dmg * (e.thrust ? 0.85 : 1),
+              e.dmg * (e.thrust ? 0.85 : 1), undefined, e.thrust ? 'thrust' : 'slash',
             )
           ) {
             p.vx += Math.sin(f) * 5;
@@ -690,7 +690,7 @@ export const Ai = (Base) =>
                   if (e.dead || e.stun > 0 || e.fear > 0) return;
                   this.fx.beam(x, z, 0.9, 0xffb868, 0.3);
                   this.fx.burst(x, 0.4, z, 7, [DANGER, 0xffe0a0], 5);
-                  this.blow(null, (q, w) => Math.hypot(q - x, w - z) < 1.6, e.dmg * 1.25);
+                  this.blow({ kind: e.kind }, (q, w) => Math.hypot(q - x, w - z) < 1.6, e.dmg * 1.25, 'enemy', 'weaver');
                 });
               }
             }
@@ -699,7 +699,7 @@ export const Ai = (Base) =>
           if (e.m.move === 'blow') {
             // one from each hand; they swing out wide and meet where you stand
             for (const k of e.elite ? [-1.1, -0.75, -0.4, 0.4, 0.75, 1.1] : [-0.95, -0.45, 0.45, 0.95])
-              this.shoot(e.x, e.z, ang + k, 6.4, e.dmg, 0.3, { curl: (2 * k * 6.4) / Math.max(4, d), l: 3.4, telegraph: 'enemy', shooter: e.kind });
+              this.shoot(e.x, e.z, ang + k, 6.4, e.dmg, 0.3, { curl: (2 * k * 6.4) / Math.max(4, d), l: 3.4, telegraph: 'enemy', shooter: e.kind, move: 'weave' });
             sfx('bolt');
           }
           this.land(e, 0.6);
@@ -731,7 +731,7 @@ export const Ai = (Base) =>
           e.z += Math.cos(e.face) * v;
           this.fx.mote(e.x, 0.3, e.z, { c: 0xffffff, s: 0.8, l: 0.4, vy: 1 });
           const R = e.r + 0.8;
-          if (!e.hitP && this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg)) {
+          if (!e.hitP && this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg, undefined, 'rush')) {
             e.hitP = true;
             const s = Math.sin(e.face) * (p.z - e.z) - Math.cos(e.face) * (p.x - e.x) > 0 ? -1 : 1;
             p.vx += Math.sin(e.face) * 9 + Math.cos(e.face) * s * 7;
@@ -775,7 +775,7 @@ export const Ai = (Base) =>
               this.after(0.95, () => {
                 this.fx.beam(x, z, 1.5, 0xffb27a, 0.35);
                 this.fx.burst(x, 0.4, z, 10, [DANGER, 0xffe0a0], 6);
-                this.blow(null, (a, b) => Math.hypot(a - x, b - z) < 2.3, 20 * D.scaleDmg(this.threat));
+                this.blow({ kind: e.kind }, (a, b) => Math.hypot(a - x, b - z) < 2.3, 20 * D.scaleDmg(this.threat), 'enemy', 'candle');
               });
               e.solo = 1;
             }
@@ -825,7 +825,7 @@ export const Ai = (Base) =>
         const f = e.face,
           fan = (n, wide, v) => {
             if (e.dead) return;
-            for (let i = 0; i < n; i++) this.shoot(e.x, e.z, f + (i / (n - 1) - 0.5) * wide, v, e.dmg * 0.8, 0.27, { l: 2.6, telegraph: 'enemy', shooter: e.kind });
+            for (let i = 0; i < n; i++) this.shoot(e.x, e.z, f + (i / (n - 1) - 0.5) * wide, v, e.dmg * 0.8, 0.27, { l: 2.6, telegraph: 'enemy', shooter: e.kind, move: 'seraph' });
             sfx('bolt');
           };
         fan(e.elite ? 9 : 7, 1.9, 7.4);
@@ -852,7 +852,7 @@ export const Ai = (Base) =>
       e.x += Math.sin(e.face) * v * dt;
       e.z += Math.cos(e.face) * v * dt;
       this.fx.mote(e.x, 0.3, e.z, { c: 0xffe2b0, s: 0.7, l: 0.4, vy: 1 });
-      if (!e.hitP && this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg)) {
+      if (!e.hitP && this.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < R, e.dmg, undefined, 'rush')) {
         e.hitP = true;
         p.vx += Math.sin(e.face) * 9;
         p.vz += Math.cos(e.face) * 9;
@@ -922,7 +922,7 @@ export const Ai = (Base) =>
           const R = (TOLL + 0.1) * S,
             x0 = e.x,
             z0 = e.z;
-          if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R, e.dmg * 0.9)) {
+          if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R, e.dmg * 0.9, undefined, 'toll')) {
             const a = Math.atan2(p.x - x0, p.z - z0);
             p.vx += Math.sin(a) * 11;
             p.vz += Math.cos(a) * 11;
@@ -935,7 +935,7 @@ export const Ai = (Base) =>
           const x = e.sx,
             z = e.sz,
             R = G.R * S;
-          if (this.blow(e, (a, b) => Math.hypot(a - x, b - z) < R, e.dmg * 1.15)) {
+          if (this.blow(e, (a, b) => Math.hypot(a - x, b - z) < R, e.dmg * 1.15, undefined, 'slam')) {
             p.vx += Math.sin(f) * 7;
             p.vz += Math.cos(f) * 7;
           }
@@ -948,7 +948,7 @@ export const Ai = (Base) =>
           const R = (G.s + 0.3) * S,
             x0 = e.x,
             z0 = e.z;
-          if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R && Math.abs(angDiff(f, Math.atan2(x - x0, z - z0))) < 0.92, e.dmg)) {
+          if (this.blow(e, (x, z) => Math.hypot(x - x0, z - z0) < R && Math.abs(angDiff(f, Math.atan2(x - x0, z - z0))) < 0.92, e.dmg, undefined, 'cleave')) {
             p.vx += Math.sin(f) * 7;
             p.vz += Math.cos(f) * 7;
           }

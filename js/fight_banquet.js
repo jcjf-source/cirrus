@@ -91,7 +91,7 @@ function course(m, vertical, last) {
     e.row = null;
     m.strike();
     const win = row.open && !swallowed(row, p.x, p.z) && swallowed(row, p.x, p.z, false);
-    g.blow(e, (x, z) => swallowed(row, x, z), e.dmg * 1.25);
+    g.blow(e, (x, z) => swallowed(row, x, z), e.dmg * 1.25, 'boss', vertical ? 'column' : 'row');
     bite(g, e, win);
     g.fx.kill(row.safe);
     g.fx.kill(row.cover);

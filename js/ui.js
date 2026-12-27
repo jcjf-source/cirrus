@@ -9,7 +9,7 @@ import { openHold } from './hold_panel.js';
 import { saveWarnings } from './save_store.js';
 import { isMovement, keyMap, keyText, readControls, updateMovement } from './controls.js';
 import { editControls } from './control_panel.js';
-import { lastBlow, openReport, retryHint } from './report_book.js';
+import { fatalArt, fatalMove, lastBlow, openReport, retryHint } from './report_book.js';
 import { syncLeap } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
 import { bagMatches, crafted, protectedItem } from './inventory.js';
@@ -611,17 +611,21 @@ export class UI {
     this.drop();
     this.clearSpeech();
     $('#toast').classList.remove('show');
-    $('#dead p').textContent = this.g.s.trophyLost
-      ? 'Trophy lost. You can still earn a set piece. Relight the court to try for the trophy again.'
-      : retryHint(this.g.report) || 'Shadows do not stay down.';
-    const run = this.g.report?.crown;
-    if (run && this.g.crown?.state === 'failed') $('#dead p').textContent = 'Crown Run ended at court ' + run.court + '/' + run.total +
-      '. Rise to continue as an ordinary rematch. Your spoils are safe.';
-    const fatal = lastBlow(this.g.report);
+    const r = this.g.report, run = r?.crown, move = fatalMove(r), fatal = lastBlow(r);
+    $('#dead .orb').innerHTML = fatalArt(r);
+    $('#fatal-move').textContent = move || '';
+    $('#fatal-move').hidden = !move;
+    $('#retry-lesson').textContent = retryHint(r) || 'Shadows do not stay down.';
+    const cost = run && this.g.crown?.state === 'failed'
+      ? 'Crown Run ended at court ' + run.court + '/' + run.total + '. Rise for an ordinary rematch. Your spoils are safe.'
+      : this.g.s.trophyLost ? 'Trophy lost. A set piece can still drop. Relight the court to try again.' : '';
+    $('#retry-cost').hidden = !cost;
+    $('#retry-cost').textContent = cost;
     $('#fatal-note').hidden = !fatal;
     $('#fatal-note').textContent = fatal;
-    $('#death-report').hidden = !this.g.report;
+    $('#death-report').hidden = !r;
     $('#dead').hidden = false;
+    $('#dead').scrollTop = 0;
   }
   cine(v) {
     document.body.classList.toggle('cine', v);
