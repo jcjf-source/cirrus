@@ -1,0 +1,146 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { startReport, reportData } from '../js/combat_report.js';
+import { fresh } from '../js/saves.js';
+import { parseReport, mergeReport, summary, groupAttempts, rematches, FILE_LIMIT } from '../tools/report-data.mjs';
+
+const build = '2026122701';
+const single = (attempt, comparison = null) => JSON.stringify({ format: 'cirrus-report-v1', build, attempt, comparison });
+const batch = (...attempts) => JSON.stringify({ format: 'cirrus-reports-v1', build, attempts });
+function fight(result, duration = 12, loss = 20) {
+  const h = Object.assign(fresh(), { first: false, node: 'shelf.b', boss: 'doves', isle: 'The Aviary',
+    length: 0, sun: 'carry', lvl: 11 });
+  const g = { s: h, threat: 0 }, boss = { kind: 'boss', max: 1000, hp: 1000 };
+  startReport(g);
+  const r = g.report;
+  r.advance(3);
+  r.advance(duration, 0, boss, h);
+  boss.hp = 200;
+  r.strike(h, boss, 800, false, { sw: 1 });
+  if (loss) r.wound(h, boss, 'boss', 100, 90, loss, 90);
+  if (result === 'clear') {
+    r.beginPayout(false, h);
+    r.tally({ set: 'storm' }, true);
+    r.tally({ signature: 'doves' }, true);
+    r.stop(result, h);
+    r.finishPayout(h, [{}, { myth: 'grasp' }, {}, { set: 'vigil' }], 1.2);
+  } else if (result !== 'live') r.stop(result, h);
+  return reportData(r);
+}
+
+test('the viewer reads the actual report fields, including an earlier single export without boss timing', () => {
+  const r = fight('clear'), early = fight('death');
+  for (const key of ['attemptId', 'court', 'payout', 'tier', 'practice', 'prologue']) delete early[key];
+  const [row, old] = parseReport(single(r, early));
+  assert.equal(row.name, 'The Nine Doves');
+  assert.equal(row.sample, 'Campaign');
+  assert.equal(row.profile.level, 11);
+  assert.equal(row.payout.items, 6);
+  assert.equal(row.court.seconds, 12);
+  assert.equal(row.seconds, 15);
+  assert.equal(row.court.damage, 800);
+  assert.equal(old.sample, 'Earlier reports');
+  assert.equal(old.court, null);
+  assert.equal(old.payout, null);
+  assert.equal(old.fatal.telegraphed, true);
+  const book = new Map();
+  mergeReport(book, [row, old]);
+  assert.deepEqual(mergeReport(book, parseReport(batch(r, early))), { added: 0, updated: 0, duplicates: 2 });
+  assert.equal(book.size, 2);
+});
+
+test('repeated batches keep the completed attempt regardless of which export arrived first', () => {
+  const live = fight('live'), won = { ...fight('clear'), attemptId: live.attemptId };
+  for (const files of [[live, won], [won, live]]) {
+    const book = new Map();
+    for (const r of files) mergeReport(book, parseReport(single(r)));
+    assert.equal(book.size, 1);
+    assert.equal([...book.values()][0].result, 'clear');
+  }
+});
+
+test('withdrawals, unfinished fights, approach deaths and untimed results never distort court medians', () => {
+  const approach = fight('death');
+  delete approach.court;
+  const rows = parseReport(batch(fight('clear', 10), fight('clear', 30, 0), fight('death', 100),
+    fight('left', 1), fight('live', 11), approach));
+  const s = summary(rows);
+  assert.equal(s.resolved, 4);
+  assert.equal(s.other, 2);
+  assert.equal(s.completed, 23);
+  assert.equal(s.fight, 20);
+  assert.equal(s.taken, 10);
+  assert.equal(s.falls, 1);
+  assert.equal(s.lowest, 0.2);
+  assert.equal(s.unhurt, 1);
+  assert.equal(s.deaths, 2);
+  assert.equal(groupAttempts(rows).length, 1);
+  assert.equal(summary([]).fight, null);
+});
+
+test('rows separate game builds, starting conditions, Practice and invulnerability with an optional gear split', () => {
+  const r = fight('clear');
+  const rows = parseReport(batch(r, { ...r, practice: true }, { ...r, safe: true, practice: true }, { ...r, checkpoint: true },
+    { ...r, length: 5 }, { ...r, threat: 2 }));
+  const other = { ...rows[0], build: 'another' }, kit = { ...rows[0], profile: { ...rows[0].profile, name: 'Another' } };
+  assert.equal(groupAttempts([...rows, other, kit]).length, 7);
+  assert.equal(groupAttempts([...rows, other, kit], true).length, 8);
+  assert.equal(rows[2].sample, 'Invulnerable Practice');
+});
+
+test('rematch totals use complete repeat wins, keeping the sun choice and trophy loss separate', () => {
+  const r = fight('clear');
+  const lost = { ...r, sun: 'relight', payout: { ...r.payout, signature: 0, revived: true } };
+  const kept = { ...lost, payout: { ...lost.payout, trophy: 1, revived: false } };
+  const rows = parseReport(batch(r, lost, kept, { ...r, payout: { ...r.payout, repeat: false } },
+    { ...r, payout: { complete: false } }, fight('death')));
+  const groups = rematches(rows);
+  assert.deepEqual(groups.map(g => [g.mode, g.n, g.signature, g.trophy]),
+    [['Carry', 1, 1, 0], ['Revived Relight', 1, 0, 0], ['Deathless Relight', 1, 0, 1]]);
+  assert.equal(groups[0].otherSet, 1);
+  assert.equal(groups[0].favoured, 1);
+  assert.equal(groups[0].featured, 1);
+});
+
+test('save files, invalid outcomes, impossible totals and oversized or partly damaged imports are rejected', () => {
+  const r = fight('clear');
+  const book = new Map();
+  for (const file of ['{', JSON.stringify({ v: 2, heroes: [fresh()] }), ' '.repeat(FILE_LIMIT + 1),
+    batch(), batch(...Array(7).fill(r)), batch(r, {}), single({ ...r, result: '__proto__' }),
+    single({ ...r, boss: '../menu' }), single({ ...r, damage: -1 }),
+    single({ ...r, court: { ...r.court, seconds: 400 } }),
+    single({ ...r, payout: { ...r.payout, favoured: 3 } })]) {
+    assert.throws(() => mergeReport(book, parseReport(file)));
+  }
+  assert.equal(book.size, 0);
+});
+
+test('revival costs include previous attempts after the visible history rolls over and reset on departure', () => {
+  const h = Object.assign(fresh(), { first: false, node: 'shelf.b', boss: 'doves', isle: 'The Aviary',
+    length: 0, sun: 'carry', lvl: 11 });
+  const g = { s: h, threat: 0 };
+  startReport(g);
+  for (let i = 0; i < 10; i++) {
+    g.report.advance(9);
+    g.report.stop('death', h);
+    startReport(g, null, true);
+  }
+  const r = g.report;
+  r.advance(16);
+  r.beginPayout(false, h);
+  r.stop('clear', h);
+  r.finishPayout(h, [{ signature: 'doves' }], 1);
+  const win = reportData(r);
+  assert.deepEqual(win.retries, { deaths: 10, seconds: 90 });
+  const [group] = rematches(parseReport(single(win)));
+  assert.equal(group.timed, 1);
+  assert.equal(group.seconds, 106);
+  assert.equal(group.attempts, 11);
+  assert.equal(group.signature, 1);
+  assert.equal(rematches(parseReport(single({ ...win, retries: null })))[0].timed, 0);
+  startReport(g);
+  assert.deepEqual(g.report.retries, { deaths: 0, seconds: 0 });
+  h.trophyLost = true;
+  startReport(g);
+  assert.equal(g.report.retries, null);
+});

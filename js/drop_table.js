@@ -61,6 +61,8 @@ export const DropTable = Base =>
     bossDrops(reserved) {
       const lead = this.s.first || Math.random() < 0.25 * Math.sqrt(this.luck()) ? 3 : 2;
       const rarities = reserved ? [lead, 2, 1, 1] : [lead, 2, 2, 1, 1];
-      return rarities.map((rarity, i) => this.make(rarity, i === 1 ? 'sword' : null, 1));
+      const items = rarities.map((rarity, i) => this.make(rarity, i === 1 ? 'sword' : null, 1));
+      if (this.report?.payout) this.report.finishPayout(this.s, items, this.luck());
+      return items;
     }
   };

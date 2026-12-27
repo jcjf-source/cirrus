@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fresh } from '../js/saves.js';
+import { fresh, newAccount } from '../js/saves.js';
+import { NODES, REGIONS, voyage } from '../js/atlas.js';
+import { Campaign } from '../js/campaign.js';
+import { DropTable } from '../js/drop_table.js';
+import { SIGNATURES, SIGNATURE_LIMIT } from '../js/spoils.js';
 import { rememberBuild } from '../js/loadouts.js';
 import { REPORT_LIMIT, comparable, damageRate, frameStats, reportData, reportsOf, startReport } from '../js/combat_report.js';
 
@@ -125,4 +129,87 @@ test('Practice sampling uses real frame durations, excludes invalid intervals an
   assert.ok(Math.abs(f.average - 100 / 1.92) < 0.001);
   assert.ok(!('frames' in reportData(r)));
   assert.equal(frameStats(game(false).report), null);
+});
+
+test('boss time excludes the approach, paused frames and entrances and starts before the first hit', () => {
+  const g = new (Campaign(class { step() {} }))();
+  Object.assign(g, { s: fresh(), mode: 'play' });
+  startReport(g);
+  const a = g.report;
+  g.step(14);
+  a.wound(g.s, null, 'enemy', 25, 23, 100, 100);
+  g.s.lvl++;
+  g.boss = { hp: 1000, max: 1000, kind: 'boss' };
+  for (const prop of ['cine', 'paused', 'leaving', 'bossDead']) {
+    g[prop] = true;
+    g.step(4);
+    g[prop] = false;
+  }
+  assert.equal(a.court, undefined);
+  g.step(0.034, 0.5);
+  assert.equal(a.court.profile.level, 2);
+  assert.equal(a.profile.level, 1);
+  g.boss.hp = 123;
+  a.strike(g.s, g.boss, 877, true, { sw: 1 });
+  g.boss.hp = 600;
+  g.step(2);
+  a.wound(g.s, g.boss, 'boss', 125, 100, 77, 100);
+  a.stop('death', g.s);
+  g.step(4);
+  assert.equal(a.seconds, 16.5);
+  assert.equal(a.court.seconds, 2.5);
+  assert.equal(a.court.lowest, 0.123);
+  assert.equal(a.court.taken, 77);
+  assert.equal(a.taken, 100);
+  assert.equal(a.bossDamage, 877);
+  const key = reportData(a).attemptId;
+  assert.ok(key && reportData(a).attemptId === key);
+  g.beginAttempt(true);
+  assert.notEqual(g.report.attemptId, key);
+  assert.equal(g.report.court, undefined);
+  assert.equal(g.report.checkpoint, true);
+});
+
+test('the recorded payout matches actual direct and floor awards for all ten bosses and both sun choices', () => {
+  class Session extends Campaign(DropTable(class {})) {
+    save() {}
+    after() {}
+    take(it) { this.direct.push(it); }
+  }
+  for (const node of [...REGIONS.shelf, ...REGIONS.orchards].filter(q => q.boss)) {
+    for (const mode of ['first', 'carry', 'relight', 'revived']) {
+      const g = new Session();
+      g.account = newAccount();
+      g.s = g.account.heroes[0];
+      g.p = { dead: false };
+      g.direct = [];
+      for (const id of Object.keys(NODES)) g.conquest.records[id] = 1;
+      if (mode === 'first') delete g.conquest.records[node.id];
+      Object.assign(g.s, voyage(g.conquest, g.s, node, 0, ['relight', 'revived'].includes(mode)), {
+        first: false, trophyLost: mode === 'revived', misses: { [node.boss]: SIGNATURE_LIMIT - 1 },
+      });
+      startReport(g, null, g.s.trophyLost);
+      g.report.strike(g.s, { hp: -10, max: 1000, kind: 'boss' }, 1010, false, 'blade');
+      const reserved = g.onClear();
+      const r = g.report;
+      assert.equal(r.result, 'clear');
+      assert.equal(r.court.lowest, 0);
+      assert.equal(r.payout.complete, false);
+      assert.equal(r.payout.repeat, mode !== 'first');
+      assert.equal(r.payout.revived, mode === 'revived');
+      assert.equal(r.payout.signature, +(['first', 'carry'].includes(mode)));
+      assert.equal(r.payout.trophy, +(mode === 'relight'));
+      const floor = g.bossDrops(reserved);
+      const all = g.direct.concat(floor);
+      assert.equal(r.payout.complete, true);
+      assert.equal(r.payout.items, all.length);
+      assert.equal(r.payout.otherSet, floor.filter(it => it.set).length);
+      assert.equal(r.payout.featured, g.direct.filter(it => it.set).length);
+      assert.equal(r.payout.mythic, all.filter(it => it.myth).length);
+      assert.equal(r.payout.favoured, all.filter(it => it.myth === SIGNATURES[node.boss].myth).length);
+      assert.equal(r.payout.luck, g.luck());
+      r.finishPayout(g.s, all, 0);
+      assert.equal(r.payout.items, all.length);
+    }
+  }
 });

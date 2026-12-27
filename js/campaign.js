@@ -110,7 +110,7 @@ export const Campaign = (Base) =>
     step(dt, elapsed = dt) {
       const r = this.report;
       if (r?.result === 'live' && this.mode === 'play' && !this.paused && !this.cine && !this.bossDead && !this.leaving) {
-        r.advance(elapsed, this.mob?.length || 0);
+        r.advance(elapsed, this.mob?.length || 0, this.boss, this.s);
         r.kills = this.s.kills - r.startKills;
         if (this.practice?.safe) r.safe = true;
       }
@@ -178,6 +178,7 @@ export const Campaign = (Base) =>
     // Guaranteed items wait in the ship's hold if there is no room in the bag.
     reward(item) {
       if (this.report?.result === 'live' && reportsOf(this.s)[0] === this.report) {
+        this.report.tally(item, true);
         this.report.rewards.push({ name: item.name, slot: item.slot, il: item.il, hold: this.s.bag.length >= D.BAG_SIZE });
       }
       if (this.s.bag.length < D.BAG_SIZE) this.take(item);
@@ -193,6 +194,8 @@ export const Campaign = (Base) =>
       this.s.finished = true;
       const s = this.s, { node, first, learned, fast, eclipse } = record(this.conquest, s, this.run),
         ruler = node.key === 'ruler';
+      const report = reportsOf(s)[0];
+      report?.beginPayout(first, s);
       if (ruler && first) {
         s.patron = COURTS[node.realm][4];
         this.reward(this.make(3));
@@ -222,7 +225,6 @@ export const Campaign = (Base) =>
           ? this.ui.banner('Campaign complete', 'Florimond has fallen. Both realms remain open for hunts, secrets and rematches.')
           : this.ui.banner(this.realm().name, this.realm().end));
       }
-      const report = reportsOf(s)[0];
       report?.stop('clear', s);
       if (this.crownLive) finishCourt(this.crown, s, report, this.p.hp, this.st.life, this.dev);
       this.save();

@@ -2,6 +2,7 @@
 // enemy references, no writes to saves. Only the last eight wounds are kept.
 import { FOES, HORDE, SKILLS } from './data.js';
 import { wearingBuild } from './loadouts.js';
+import { SIGNATURES } from './spoils.js';
 
 const history = new WeakMap();
 export const reportsOf = hero => history.get(hero) || [];
@@ -63,13 +64,20 @@ export function frameStats(r) {
 
 export function comparable(a, b) {
   return a.node === b.node && a.boss === b.boss && a.drill === b.drill && a.threat === b.threat &&
-    a.sun === b.sun && a.length === b.length && a.safe === b.safe && a.checkpoint === b.checkpoint &&
+    a.practice === b.practice && a.sun === b.sun && a.length === b.length && a.safe === b.safe && a.checkpoint === b.checkpoint &&
     a.crown?.route === b.crown?.route && a.crown?.court === b.crown?.court;
 }
 
 class Attempt {
   constructor(g, pack, checkpoint) {
     const h = g.s;
+    // One random key per attempt lets overlapping exports agree. It never
+    // identifies a player or touches the game's random sequence.
+    this.attemptId = globalThis.crypto?.randomUUID?.() ||
+      globalThis.crypto?.getRandomValues?.(new Uint32Array(4)).join('-');
+    this.practice = !!g.dev;
+    this.prologue = !!h.first;
+    this.tier = h.tier + 1;
     this.node = h.node;
     this.site = pack || h.isle || g.node.name;
     this.boss = h.boss;
@@ -91,9 +99,20 @@ class Attempt {
     this.rewards = [];
     if (g.dev && !g.testing) this.frames = sample();
   }
-  advance(seconds, crowd = 0) {
+  // Observe the first playable frame in the ring, even if the player has
+  // yet to land a hit. Never keep a reference to the boss or the world.
+  observe(boss, hero) {
+    if (!this.boss || boss?.kind !== 'boss' || !(boss.max > 0)) return;
+    this.court ??= { seconds: 0, max: boss.max, lowest: 1, taken: 0, profile: opening(hero, this.trial) };
+    this.court.lowest = Math.min(this.court.lowest, Math.max(0, boss.hp / boss.max));
+  }
+  advance(seconds, crowd = 0, boss, hero) {
     if (this.result !== 'live' || !(seconds > 0) || !Number.isFinite(seconds)) return;
     this.seconds += seconds;
+    if (boss && !boss.dead) {
+      this.observe(boss, hero);
+      if (this.court) this.court.seconds += seconds;
+    }
     if (!this.frames) return;
     const f = this.frames;
     f.count++;
@@ -125,7 +144,10 @@ class Attempt {
     this.hits++;
     this.biggest = Math.max(this.biggest, landed);
     if (crit) { row.crits++; this.crits++; }
-    if (e.kind === 'boss') this.bossDamage += landed;
+    if (e.kind === 'boss') {
+      this.observe(e, hero);
+      this.bossDamage += landed;
+    }
   }
   wound(hero, src, tell, raw, damage, before, life) {
     if (this.result !== 'live') return;
@@ -137,13 +159,39 @@ class Attempt {
     row.hits++;
     row.biggest = Math.max(row.biggest, lost);
     this.taken += lost;
+    if (this.court) this.court.taken += lost;
     this.prevented += Math.max(0, raw - damage);
     if (this.recent.length === 8) this.recent.shift();
     this.recent.push({ id, at: this.seconds, telegraphed: !!tell, raw, damage, before, life, after: before - lost });
   }
+  // Direct rewards precede the save. Floor rolls come after XP, so only
+  // mark the payout complete when the boss table has actually run.
+  beginPayout(first, hero) {
+    if (this.result !== 'live' || !this.boss || this.node !== hero.node) return;
+    this.payout = { repeat: !first && !this.prologue, revived: this.checkpoint || !!hero.trophyLost, complete: false,
+      items: 0, signature: 0, trophy: 0, featured: 0, otherSet: 0, mythic: 0, favoured: 0 };
+  }
+  tally(item, direct) {
+    const t = this.payout;
+    if (!t || t.complete) return;
+    t.items++;
+    if (item.signature) t.signature++;
+    if (item.trophy) t.trophy++;
+    if (item.set) t[direct ? 'featured' : 'otherSet']++;
+    if (item.myth) {
+      t.mythic++;
+      if (item.myth === SIGNATURES[this.boss]?.myth) t.favoured++;
+    }
+  }
+  finishPayout(hero, drops, luck) {
+    if (!this.payout || this.payout.complete || this.result !== 'clear' || this.node !== hero.node) return;
+    for (const item of drops) this.tally(item, false);
+    Object.assign(this.payout, { complete: true, level: hero.lvl, luck });
+  }
   stop(result, hero) {
     if (this.result !== 'live') return;
     this.result = result;
+    if (this.court && result === 'clear') this.court.lowest = 0;
     // Boss spoils increment the campaign kill counter after paying rewards.
     this.kills = Math.max(0, hero.kills - this.startKills) + (result === 'clear' && this.boss ? 1 : 0);
   }
@@ -155,6 +203,14 @@ export function startReport(g, pack, checkpoint = false) {
   if (h.finished) { g.report = null; return; }
   if (list[0]?.result === 'left' && !list[0].engaged && !list[0].kills) list.shift();
   const r = new Attempt(g, pack, checkpoint);
+  // Keep a running cost across Rise, even after old reports roll out of
+  // the six-attempt book. Lost time from another tab cannot be inferred.
+  const last = list[0];
+  if (!checkpoint) r.retries = h.trophyLost ? null : { deaths: 0, seconds: 0 };
+  else if (last?.result === 'death' && last.node === r.node && last.retries) {
+    r.retries = { deaths: last.retries.deaths + 1, seconds: last.retries.seconds + last.seconds };
+    if (last.safe) r.safe = true;
+  } else r.retries = null;
   list.unshift(r);
   if (list.length > REPORT_LIMIT) list.pop();
   history.set(h, list);
