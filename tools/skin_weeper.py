@@ -153,7 +153,7 @@ def main():
                 w = w * (1 - ss(60, 130, z) * ss(560, 640, Y) * (1 - ss(1000, 1060, Y)))
             up += w * sample(carved[v], v, X, Y, z) * fc
             dn += w
-        return up / dn
+        return up / dn * ss(-2, -12, W.snapped(x, Y, z))  # the break keeps its planes
     F = Vol.__new__(Vol)
     F.lo, F.c = V.lo, CELL
 
@@ -211,9 +211,30 @@ def night(v):
     return cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5))), np.ones((13, 13))).astype(bool)
 
 
+def stone():
+    """the grain of the break, in the light of day"""
+    x, y, w, h = PATCH['stone'][:4]
+    src = pic[y:y + h, x:x + w].astype(np.float32) / 255
+    return np.stack([(src[..., c] / G(src[..., c], 30)) ** .45 * (.70, .665, .60)[c] for c in range(3)], 2).clip(.2, .95)
+
+
+def weep(im, g):
+    """the tear on her left cheek is painted thinner than the other, and lies on the side turned from the lens: a little more gold there"""
+    Y, X = np.mgrid[Y0:Y0 + TALL, 45:685] - np.array([0, 365])[:, None, None]
+    i = np.interp(Y, [745, 760, 800, 860, 930, 985, 1005], [104, 98, 92, 86, 80, 62, 40])  # the way it runs
+    t = ((g > .35) & (np.abs(X - i) < 20) & (Y > 742) & (Y < 1008)).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(t)
+    t = np.isin(lab, [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] > 60]).astype(np.uint8)
+    wide = G(cv2.dilate(t, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(float), .7)
+    im = im + (np.maximum(spread(im, (g > .7) & (t > 0)), im * .9) - im) * wide[..., None]
+    return im, np.maximum(g, wide)
+
+
 def unlit(v, a):
     """the painting without the light that is painted into it; what lies in a hollow stays a little dark"""
     im = np.where(a['shut'][..., None], a['bare'], paint(v)).astype(float) / 255
+    if v == 'front':
+        im, a['g'] = weep(im, a['g'])
     ok = a['ok']
     h = np.where(ok, a['z'] + a['d'], a['z'][ok].min())
     L = G((a['bare'] @ [.3, .59, .11]) / 255, .8)
@@ -241,7 +262,7 @@ def bake(V, F, met, art, share):
     P = P.astype(np.float32)
     N = slope(F, P, 1.5).astype(np.float32)
     # the face is looked at hardest
-    care = 1 + 1.2 * ss(60, 130, P[:, 2]) * ss(560, 600, P[:, 1]) * (1 - ss(980, 1040, P[:, 1])) - .45 * ss(1090, 1130, P[:, 1])
+    care = 1 + 1.2 * ss(60, 130, P[:, 2]) * ss(560, 600, P[:, 1]) * (1 - ss(980, 1040, P[:, 1])) + .5 * ss(-6, 0, W.snapped(*P.T))
     (P / 300).astype(np.float32).tofile(tmp + '/p.f32'), (N * care[:, None]).astype(np.float32).tofile(tmp + '/n.f32'), T.astype(np.uint32).tofile(tmp + '/i.u32')
     subprocess.run(['node', os.path.join(HERE, 'weeper.mjs'), 'thin', tmp, str(TRIS)], check=True)
     J = np.fromfile(tmp + '/j.u32', np.uint32).reshape(-1, 3)
@@ -296,6 +317,13 @@ def bake(V, F, met, art, share):
     deep = sum(k * (1 - F(*(q + n * r).astype(np.float32).T) / r).clip(-.6, 1) for r, k in ((4, .5), (10, .5)))
     sk, ha, ea = W.marble(*q.T, parts=True)
     hair = ss(-1, 5, sk - ha)
+    # the break is raw stone, whatever the painter's three views would lay over it
+    raw = ss(-3.5, -.5, W.snapped(*q.T)) * ss(1000, 1040, q[:, 1])
+    x, Y, z = q.T
+    grain = np.stack([map_coordinates(c, [60 + z * .45 + Y * .3, 160 + x * .7 + z * .3], order=1, mode='mirror') for c in np.moveaxis(stone(), 2, 0)], 1)
+    k = np.stack([W.snapped(*(q + e).T) - W.snapped(*(q - e).T) for e in np.eye(3) * .5], 1)
+    grain = grain * (.86 + .16 * np.sin(k @ [7, 11, 9]))[:, None]  # every plane a little lighter or darker than the next
+    col, gold = col + (grain - col) * raw[:, None], gold * (1 - raw)
     col *= 1 - (hair * (.25 + .75 * hid) * (1.5 * deep).clip(-.12, .5))[:, None] * [.85, 1, 1.18]
     rgb, nor, al = np.zeros((h, w, 3)), np.zeros((h, w, 3)), np.zeros((h, w))
     rgb[on], nor[on], al[on] = col, W.lie(None, n), gold
@@ -303,8 +331,7 @@ def bake(V, F, met, art, share):
     for name, (x, y, pw, ph, u, v, k) in PATCH.items():
         src = pic[y:y + ph, x:x + pw].astype(np.float32) / 255
         if name == 'stone':
-            m = np.zeros(src.shape[:2])  # the grain of the break, in the light of day
-            src = np.stack([(src[..., c] / G(src[..., c], 30)) ** .45 * (.70, .665, .60)[c] for c in range(3)], 2).clip(.2, .95)
+            m, src = np.zeros(src.shape[:2]), stone()
         else:
             lit = src.max(2)
             m = np.ones(src.shape[:2])
