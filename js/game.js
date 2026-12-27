@@ -10,6 +10,7 @@ import { fetchGear, gear } from './gear.js';
 import { bodyOf, fetchRealm } from './locals.js';
 import { fetchProps, propGeo, propHere } from './realmprops.js';
 import { foeModel, shatterGeo, propFragments } from './foes.js';
+import { fetchTide } from './horde.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
 import { Post } from './post.js';
@@ -312,6 +313,7 @@ class Core {
       locals,
       this.loadScenery(v),
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
+      fetchTide().then(() => this.horde.repaint(), console.error), // the plain ones do as well
     ]);
     // Cut the painted breakables once, before the first hit.
     if (kinds.includes('mason') && propHere('masonPanel')) propFragments(propGeo('masonPanel'));

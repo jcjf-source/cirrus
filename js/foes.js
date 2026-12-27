@@ -63,6 +63,7 @@ export function foeModel(kind) {
 
 /* ---------- shattering: the same model, cut into thick pieces that remember where they belonged ---------- */
 const broken = {};
+export const mend = (kind) => delete broken[kind]; // it looks different now: cut it again (js/horde.js)
 export function shatterGeo(kind) {
   if (kind.startsWith('boss:')) kind = BOSSES[kind.slice(5)].body || kind;
   if (kind === 'boss:aurelienne') kind = 'boss'; // she was here first

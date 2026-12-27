@@ -7,7 +7,7 @@ turned round first, and places in it are written as they are after."""
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
-from locals import Skin, fold, grainy, plain, soft
+from locals import Skin, between, fold, grainy, plain, soft
 from gear import healed
 from shelf import grown, opened, picked
 
@@ -366,9 +366,53 @@ def votary():
 # wisp: not yet painted
 
 
-# horde: not yet painted
+def horde():
+    """The three of the Tide on one sheet between them (tools/tide.mjs): they come by the hundred, and are drawn with one picture"""
+    S = Mob('tide', 'turnaround_09_thurible_hound.jpg', wide=960)
+    P, F = Mob('tide', 'turnaround_13_candle_pilgrim.png', gain=1.18, gamma=0.94, large=1), Mob('tide', 'turnaround_14_fledgling.png', large=1)
+    A = S.art
+    # the hound. His censer hangs before his chest and behind his tail: porcelain goes there
+    # his eyes are lit, and are where the front has them
+    S.view('hS', (40, 225, 1355, 1370), 0.35, art=S.cover(A, S.poly([(1176, 325), (1215, 318), (1245, 338), (1243, 364), (1200, 366), (1176, 350)]), (1225, 385, 1255, 410)))
+    plain = (1520, 780, 1570, 850)
+    S.view('hF', (1455, 225, 1850, 1370), 0.34, art=S.cover(S.cover(A, S.poly([(1585, 330), (1720, 330), (1720, 440), (1700, 500), (1606, 500), (1585, 440)]), (1612, 505, 1696, 570)), S.poly([(1575, 800), (1735, 800), (1762, 960), (1762, 1010), (1738, 1095), (1568, 1095), (1546, 1010), (1546, 960)]), plain))
+    S.view('hB', (2075, 235, 2465, 1370), 0.3, art=S.cover(A, S.poly([(2205, 850), (2340, 850), (2360, 960), (2340, 1090), (2200, 1090), (2188, 960)]), (2130, 880, 2180, 950)))
+    S.view('hH', (1562, 235, 1746, 500), 0.6, art=S.pale)
+    S.view('hC', (1540, 820, 1766, 1100), 0.5)
+    S.swatch('chain', between(A, [(957, 412), (984, 470), (1070, 612)], [(921, 432), (950, 494), (1040, 640)], 100, 16).transpose(1, 0, 2) * 0.55)
+    # the pilgrim: whole, and then his skirts, which are torn, without his legs
+    p, s = P.art, P.there
+    P.view('pF', (105, 185, 945, 1430), 0.33, mask=s | P.solid)
+    P.view('pS', (1010, 185, 1570, 1425), 0.3, mask=s | P.solid)
+    P.view('pB', (1590, 185, 2425, 1430), 0.3, mask=s | P.solid)
+    P.view('pH', (425, 335, 600, 535), 0.6, art=P.pale)
+    P.view('pKF', (265, 745, 765, 1310), 0.33, mask=P.solid & P.poly([(330, 745), (670, 745), (690, 880), (735, 1050), (765, 1215), (745, 1215), (712, 1140), (706, 1060), (690, 1010), (650, 1000), (625, 1060), (600, 1080), (600, 1200), (582, 1250), (560, 1215), (510, 1310), (470, 1250), (440, 1232), (420, 1200), (405, 1080), (380, 1060), (350, 1010), (310, 1010), (290, 1090), (290, 1200), (285, 1235), (270, 1215)]))
+    P.view('pKS', (1015, 735, 1365, 1290), 0.33, art=P.cover(p, P.poly([(1215, 735), (1330, 735), (1345, 800), (1300, 830), (1245, 800)]), (1110, 900, 1180, 980)), mask=P.solid & P.poly([(1040, 735), (1330, 735), (1330, 850), (1330, 960), (1365, 1150), (1350, 1290), (1310, 1200), (1330, 1130), (1345, 1090), (1290, 1010), (1262, 1050), (1240, 1120), (1200, 1160), (1160, 1250), (1100, 1210), (1050, 1270), (1018, 1290), (1018, 1000), (1025, 860)]))
+    P.view('pKB', (1765, 735, 2260, 1310), 0.33, mask=P.solid & P.poly([(1860, 735), (2160, 735), (2185, 850), (2215, 1000), (2260, 1240), (2230, 1240), (2195, 1160), (2150, 1160), (2110, 1260), (2020, 1310), (1910, 1250), (1890, 1190), (1850, 1160), (1810, 1190), (1765, 1230), (1775, 1160), (1815, 1000), (1840, 850)]))
+    P.view('pM', (2440, 335, 2625, 1170), 0.32)
+    # the fledgling: whole; four wings, of which the painter shows two best from behind; and what flies after it
+    f = F.art
+    F.view('fF', (405, 430, 690, 1300), 0.4)
+    F.view('fS', (1310, 432, 1660, 1300), 0.38)
+    F.view('fB', (2090, 430, 2270, 1300), 0.34)
+    F.view('fU', (2222, 255, 2690, 680), 0.44, mask=F.there & F.poly([(2252, 545), (2290, 480), (2310, 380), (2470, 325), (2645, 255), (2645, 290), (2690, 320), (2660, 370), (2660, 400), (2595, 460), (2540, 520), (2470, 560), (2440, 600), (2398, 645), (2370, 640), (2335, 680), (2272, 655), (2252, 640)]))
+    F.view('fD', (2235, 585, 2690, 885), 0.44, art=F.cover(f, F.poly([(2230, 560), (2440, 560), (2400, 650), (2340, 690), (2255, 665)]), (2400, 690, 2470, 770), gain=1.1), mask=F.there & F.poly([(2246, 640), (2300, 640), (2395, 592), (2480, 598), (2560, 660), (2690, 800), (2690, 885), (2560, 885), (2440, 800), (2380, 800), (2300, 780), (2256, 750)]))
+    F.view('fK', (1995, 785, 2410, 1240), 0.34, mask=F.solid & F.poly([(2090, 785), (2270, 785), (2300, 900), (2330, 1030), (2410, 1190), (2395, 1200), (2330, 1140), (2310, 1160), (2250, 1060), (2235, 960), (2225, 1020), (2185, 1130), (2130, 1090), (2095, 1200), (2060, 1160), (2010, 1240), (1995, 1230), (2005, 1080), (2060, 950)]))
+    F.view('fL', (500, 830, 595, 1150), 0.36, mask=F.solid & F.poly([(500, 830), (595, 830), (570, 900), (585, 990), (595, 1090), (550, 1150), (520, 1110), (505, 1010), (530, 960)]))
+    F.view('fT', (640, 850, 812, 1125), 0.42, mask=F.solid & F.poly([(640, 850), (668, 850), (760, 960), (780, 990), (812, 1100), (740, 1125), (715, 1040), (665, 945)]))
+    F.view('fR', (2300, 835, 2525, 995), 0.36, mask=F.solid & F.poly([(2300, 835), (2345, 855), (2420, 870), (2460, 930), (2525, 940), (2525, 995), (2420, 985), (2385, 930), (2330, 915), (2300, 875)]))
+    S.flat('gold', (870, 470, 910, 510), 24, 1.05, 0.1)
+    # one sheet, one list of places
+    for o in (P, F):
+        o.box = S.box
+        for w, h, lay in o.jobs:
+            def job(at, o=o, lay=lay):
+                o.px, o.alpha, o.size = S.px, S.alpha, S.size
+                lay(at)
+            S.jobs.append((w, h, job))
+    S.save()
 
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary']:
+    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary', 'horde']:
         globals()[n]()
