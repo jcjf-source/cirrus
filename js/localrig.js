@@ -276,7 +276,23 @@ export const RIGS = {
     hang: { shield: 'torso' },
   },
 
-  // seraph: to come
+  // the Stained Seraph, who floats with his toes down. wm, wi, wk: his upper, middle and lower wings where they leave his back, and wn, wj, wl where they fold.
+  // gear: the grip of his spear, at the height it is painted
+  seraph: {
+    K: 0.002, floor: 1408, front: 555, side: 1290, back: 1923,
+    hips: 790, waist: 718, neck: 440,
+    arm: [[138, 490, 1272], [188, 648, 1250], [218, 795, 1296]], palm: 55,
+    leg: [[66, 850, 1288], [70, 1062, 1298], [70, 1292, 1246]], toe: 0.04, wide: 0.2,
+    skirt: { front: [780, 1376], back: [762, 1216] },
+    gear: [-560, 850, 1290],
+    more: {
+      cape: [0, 540, 1216], train: [0, 760, 1210], stR: [-76, 720, 1362], stL: [76, 720, 1362],
+      wmR: [-76, 503, 1204], wnR: [-184, 370, 1176], wmL: [76, 503, 1204], wnL: [184, 370, 1176],
+      wiR: [-76, 546, 1204], wjR: [-206, 502, 1166], wiL: [76, 546, 1204], wjL: [206, 502, 1166],
+      wkR: [-74, 602, 1204], wlR: [-206, 648, 1164], wkL: [74, 602, 1204], wlL: [206, 648, 1164],
+    },
+    hang: { stR: 'hips', stL: 'hips' },
+  },
 
   // hart: to come
 
