@@ -3,7 +3,7 @@
 // other. Run tools/skin_tiers.py pit first. The measures are explained in tierkit.mjs; his right is s = -1.
 import { Raw, studio, any, plate, only, horn, melt, loft, capsule, ball, line, clamp, step, bump, mix, max, min, abs, hypot, sin, cos, atan2, PI, A, S2, RL, K, smooth, inFrame, hand, armPart, mailArm, mailLegs, shoulder, armLames, hang, thorns, trunkMail, fit } from './tierkit.mjs';
 
-const C = 471.5, B = 2248, T = 1357, SHY = 431.5, st = studio({ floor: 1467, C, B, T }), { form, part, chain, py, my } = st;
+const C = 471.5, B = 2248, T = 1357, SHY = 431.5, st = studio({ floor: 1467, C, B, T, mail: ['mail', 2293, 797, 128, 88] }), { form, part, chain, py, my } = st;
 // what is not steel does not shine: 1 for cloth, less for leather
 const matte = (m, ...Q) => Q.map((q) => ({ ...q, art: (...p) => { const a = q.art(...p); return a && { ...a, matte: a.view === 'palm' ? 0.6 : typeof m === 'function' ? m(...p) : m }; } })),
   iron = (x, y, z, n) => ({ view: 'chain', f: [8, 4 + 54 * clamp(0.45 + 0.45 * n[1] + 0.25 * n[2]) ** 1.3] }),
@@ -94,18 +94,20 @@ function chest() {
   ];
   // the straps over his shoulders, the rings on them, and the chains between those
   const out = (p, s) => { const v = [p[0] - s * 92, p[1] - 445, p[2]], l = hypot(...v); return v.map((c) => c / l); },
-    over = (s, L) => smooth(L.map(([x, y, z]) => [s * x, y, z]), 4).map((p) => [p, out(p, s)]), sArt = (x, y, z) => ({ f: [C + x, y], s: [1312 + z, y], b: [B - x, y] }),
+    over = (s, L) => smooth(L.map(([x, y, z]) => [s * x, y, z]), 4).map((p) => [p, out(p, s)]), sArt = (x, y, z) => ({ f: [C + x, y], s: [1312 + clamp(z, -56, 84), y], b: [B - x, y] }),
     R1 = over(-1, [[76, 446, 108], [90, 425, 104], [106, 396, 90], [120, 368, 62], [127, 355, 24], [128, 353, -14], [121, 365, -58], [106, 394, -94], [86, 423, -112], [68, 448, -118]]),
     pad = (a, b) => R1.slice(a, b);
   P.push(
-    ...matte(0.5, on('shoulder strap', [form(strapOn(R1, 17, 3)), form((x, y, z) => strapOn(pad(5, 16), 24, 3)(x, y, z) - 0), form(strapOn(pad(22, 34), 24, 3))], [-104, 400, 0], 128, 2.8, 1300, { skin: (x, y, z) => A.two('torso', 'shR', step(-95, -135, x) * 0.45), art: sArt })),
+    ...matte(0.5, on('shoulder strap', [form(strapOn(R1, 17, 3)), form((x, y, z) => strapOn(pad(5, 16), 24, 3)(x, y, z) - 0), form(strapOn(pad(22, 34), 24, 3))], [-104, 400, 0], 128, 2.8, 1300, { skin: (x, y, z) => A.two('torso', 'shR', step(-88, -122, x) * 0.92), art: sArt })),
     ...[[66, 452, 112, 116, 392, 92], [66, 456, -118, 108, 394, -98]].map(([a, b, c, d, e, f]) => matte(0.5, on('strap end', [form(strapOn([[[a, b, c], [0.25, -0.1, Math.sign(c)]], [[(a + d) / 2, (b + e) / 2, (c + f) / 2 + Math.sign(c) * 6], [0.4, -0.3, Math.sign(c)]], [[d, e, f], [0.6, -0.6, Math.sign(c)]]], 17, 3))], [(a + d) / 2, (b + e) / 2, (c + f) / 2], 58, 2.8, 160, { skin: only('torso'), art: sArt }))[0]),
   );
   const coat = (x, y, z) => max(jerkin(x, y, z), 0), lie = (x, y, back, up) => { const s = back ? -1 : 1; for (let z = 150; z > 0; z -= 1) if (jerkin(x, y, s * z) < 0) return [x, y, s * (z + up)]; return [x, y, 0]; },
     rings = [[-80, 458, 0, 29], [69, 471, 0, 27], [-69, 473, 1, 25], [66, 472, 1, 25]].map(([x, y, back, r]) => { const c = lie(x, y, back, 9), a = lie(x + 14, y, back, 9), b = lie(x, y + 14, back, 9), u = a.map((v, i) => v - c[i]), w = b.map((v, i) => v - c[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = hypot(...n); return on('ring', [form((X, Y, Z) => { const p = [X - c[0], Y - c[1], Z - c[2]], h = p.reduce((q, v, i) => q + (v * n[i]) / l, 0); return hypot(Math.sqrt(max(0, p.reduce((q, v) => q + v * v, 0) - h * h)) - r, h) - 4.4; })], c, r + 8, 2.4, 240, { skin: only('torso'), art: iron }); });
   P.push(...rings);
   const laid = (Q, back, lift) => { const F = smooth(Q, 6).map(([x, y]) => lie(x, y, back, lift(x))); return F.map((p, i) => (i && i < F.length - 1 ? [p[0], p[1], back ? min(p[2], (F[i - 1][2] + F[i + 1][2]) / 2) : max(p[2], (F[i - 1][2] + F[i + 1][2]) / 2)] : p)); },
-    flank = (s, y) => [[s * 147, y, 40], [s * 151, y + 2, 5], [s * 147, y + 1, -36]],
+    // round his side, close to the leather
+    beside = (s, y, z) => { for (let x = 170; x > 60; x -= 0.5) if (jerkin(s * x, y, z) < 0) return [s * (x + 6), y, z]; return [s * 130, y, z]; },
+    flank = (s, y) => [[y, 52], [y + 2, 26], [y + 2, 0], [y + 2, -26], [y + 1, -52]].map(([v, z]) => beside(s, v, z)),
     low = (x) => 6, high = (x) => 6 + 9 * bump(x - 5, 26);
   P.push(chain('chains', [
     [[...laid([[-62, 482], [-31, 506], [6, 540], [48, 572], [88, 597], [122, 614]], 0, high), ...flank(1, 622), ...laid([[-122, 0], [-84, 0], [-42, 0], [0, 0], [30, 0], [50, 0]].map(([x], i) => [-x, [617, 602, 570, 537, 510, 494][i]]), 1, high)]],
@@ -122,7 +124,7 @@ function chest() {
     // and his left: steel, dented, with spikes, and three lames
     ...(() => { const GY = [[340, 185], [400, 360], [425, 410], [480, 500], [550, 640]], G = (z, y) => ({ sv: 'guard', s: [2385 - 1.7 * z, line(GY, y)] }); return shoulder(st, 1, {
       dome: [-6, 452, 0, 84, 106, 82], side: 0, rim: [[0, 414], [0.5, 424], [0.95, 448], [1.25, 460], [1.62, 456], [2.2, 444], [2.8, 428], [3.2, 426]], wide: 9,
-      guard: (u, y, z) => u - line([[300, -28], [350, -38], [395, -52], [430, -66]], y) + 0.0028 * z * z, guardE: (y, z) => max((hypot(z / 88, (y - 416) / 104) - 1) * 88, y - 430),
+      guard: (u, y, z) => u - line([[300, -28], [350, -38], [395, -52], [430, -66]], y) + 0.0028 * z * z, guardE: (y, z) => max((hypot(z / 88, (y - 416) / 104) - 1) * 88, y - 430, -46 - z),
       face: (x, y, z) => ({ f: [C + x, y], ...G(z, y), b: [B - x, y] }),
       lames: armLames(st, { up: [156, SHY, 0.282, 0.959], side: 0, ends: [26, 56, 91, 127], art: (s, l, u, z, fx, y) => ({ f: [C + fx, y], ...G(z, y), b: [B - fx, y] }) }),
     }); })(),
@@ -144,7 +146,7 @@ function gloves() {
     const arm = armPart(s), under = (l, u) => { const L = clamp(l, 76, 168), t = clamp((u + 44) / 88); return { f: F(L, mix(-line([[70, 46], [110, 38], [186, 30]], L), -8, t)), bv: 'back', b: Bk(L, mix(-line([[70, 44], [110, 36], [186, 26]], L), -8, t)) }; },
       cuff = (L, u, z) => { const a = atan2(z, u), d = hypot(u, z) - 52 - 0.12 * (L - 40) - 1.5 * sin(a * 7), e = max(36 - L, L - 66 - 7 * fray(a, 9)); return max(d, -d - 6, e) * 0.85; };
     P.push(
-      mailArm(s, 52), ...matte(0.3, ...hand(s, {
+      mailArm(st, s, 52), ...matte(0.3, ...hand(s, {
         back: (h, v) => { const w = line([[0, 66], [0.45, 86], [1, 74]], h); return [line([[0, 498], [0.45, 360], [1, 205]], h) + 0.87 * w * v, line([[0, 1116], [0.45, 1160], [1, 1385]], h) + 0.49 * w * v]; },
         thumb: (h, v) => [line([[0, 548], [0.5, 512], [1, 448]], h) + v * 20, line([[0, 1240], [0.5, 1325], [1, 1412]], h) + v * 13],
       })),
@@ -194,4 +196,4 @@ function boots() {
   return P;
 }
 
-fit(import.meta.url, 'pit', { helm0: { main: helm() }, chest0: { main: chest() }, gloves0: { main: gloves() }, boots0: { main: boots() } });
+fit(import.meta.url, 'pit', { helm0: { main: helm() }, chest0: { main: chest() }, gloves0: { main: gloves() }, boots0: { main: boots() } }, { steel: 0.45, soft: { guard: 0.75 } });

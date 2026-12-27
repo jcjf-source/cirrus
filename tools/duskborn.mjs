@@ -3,7 +3,7 @@
 // The measures are explained in tierkit.mjs.
 import { studio, any, plate, only, horn, loft, outline, capsule, ball, line, clamp, step, bump, mix, smooth, max, min, abs, hypot, sin, cos, atan2, PI, A, ell, cap, place, S2, RL, K, inFrame, platedArms, platedLegs, shoulder, armLames, hang, thorns, trunkMail, tassets, belt, fit } from './tierkit.mjs';
 
-const C = 396.5, B = 2357, T = 1336, st = studio({ floor: 1457.5, C, B, T }), { form, part, wrapped, sheet } = st;
+const C = 396.5, B = 2357, T = 1336, st = studio({ floor: 1457.5, C, B, T, mail: ['back', B - 80, 797, 160, 88] }), { form, part, wrapped, sheet } = st;
 // one painted thorn does for all of them: the one at the top of his helm
 const thorn = (t, u) => ({ view: 'helm', f: [310 + 11 * u * (0.15 + 0.85 * t), mix(392, 462, t)] });
 
@@ -58,14 +58,14 @@ function chest() {
     on('scarf', [form((x, y, z) => max(any(...scarf)(x, y, z), -z - 40))], [0, 372, 30], 130, 3.4, 1300, { skin: only('torso'), art: (x, y) => { const q = min(abs(x), 88), lo = line([[0, 374], [45, 344], [70, 334]], q), hi = line([[0, 412], [50, 402], [88, 380]], q), v = lo + abs(y - lo); return { f: [C + Math.sign(x) * q, v > hi ? 2 * hi - v : v], matte: 1 }; } }),
     ...belt(st, body, { y: [[-122, 652], [-40, 668], [0, 680], [40, 686], [122, 650]], half: 15, buckle: -10, strap: [38, 858], art, front: [[0, 740], [70, 712], [130, 694]], back: [[0, 783], [60, 756], [125, 704]] }),
     ...tassets(st, { lows: [780, 820, 870, 928], tops: [690, 768, 810, 858], out: [[690, 141], [745, 150], [780, 161], [815, 171], [865, 182], [925, 191]], inn: [[690, 54], [740, 58], [780, 80], [830, 96], [880, 117]] }),
-    sheet({ name: 'apron', from: -0.62, to: 0.62, n: 26, top: 700, R: [[700, 116], [965, 146]], hem: (a) => { const x = abs(a) * 125; return line([[0, 968], [18, 930], [38, 902], [56, 872], [80, 800]], x) + (x > 4 && x < 60 ? 6 * sin(x * 0.9) : 0); }, bone: () => 'front', art: (x, y) => ({ f: [C + clamp(x, -62, 62), y] }) }),
+    sheet({ name: 'apron', from: -0.62, to: 0.62, n: 26, top: 700, R: [[700, 116], [965, 146]], hem: (a) => { const x = abs(a) * 125; return line([[0, 968], [18, 930], [38, 902], [56, 872], [80, 800]], x) + (x > 4 && x < 60 ? 6 * sin(x * 0.9) : 0); }, bone: () => 'front', art: (x, y) => ({ f: [C + Math.sign(x) * (abs(x) > 54 ? 108 - abs(x) : abs(x)), y], matte: 0.45 }) }),
     // the mail behind. Its upper rows are under the plates in the painting, so they take the rows further down
     ...[[700, 800, 2, 90], [800, 0, 3, 0]].map(([top, low, rows, by]) => sheet({ name: 'skirt', from: PI - 1.15, to: PI + 1.15, n: 44, rows, top, fold: 0, R: [[700, 124], [800, 147], [955, 168]], hem: (a) => low || 922 + 34 * (2 / PI) * Math.asin(sin((a - PI) * 24)) - 22 * abs(a - PI), bone: (a) => (abs(a - PI) < 0.5 ? 'back' : a < PI ? 'skL' : 'skR'), art: (x, y) => ({ view: 'back', f: [B - 0.78 * x, y + by] }) })),
   ];
   for (const s of S2) P.push(
     ...shoulder(st, s, {
       dome: [-4, 450, 0, 94, 104, 84], side: 1289, rim: [[0, 447], [0.6, 453], [1.1, 464], [1.45, 479], [1.62, 481], [2, 468], [2.5, 436], [2.9, 411], [3.2, 408]],
-      guard: (u, y, z) => u - line([[300, -29], [350, -36], [395, -50], [420, -62]], y) + 0.0026 * z * z, guardE: (y, z) => max((hypot(z / 92, (y - 412) / 102) - 1) * 88, y - 418),
+      guard: (u, y, z) => u - line([[300, -29], [350, -36], [395, -50], [420, -62]], y) + 0.0026 * z * z, guardE: (y, z) => max((hypot(z / 92, (y - 412) / 102) - 1) * 88, y - 418, -52 - z),
       lames: armLames(st, { up: [156, 422, 0.282, 0.959], side: 1289, ends: [66, 97, 128] }),
     }),
     thorns(st, 'spikes', () => A.two('sh' + RL(s), 'ua' + RL(s), 0.06), thorn, [[[s * 178, 362, 0], [s * 197, 306, 0], 12], [[s * 219, 392, 0], [s * 257, 356, 0], 12], [[s * 182, 372, -42], [s * 196, 326, -66], 10]], 300),

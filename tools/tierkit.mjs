@@ -23,7 +23,8 @@ export const melt = (u, v, k) => { const t = max(0, k - abs(u - v)) / k; return 
 export const hang = (bone) => (b) => (b > A.HP + 0.07 ? A.spine(0, b) : A.two('hips', bone, step(0, -0.11, b - A.HP)));
 
 // floor: the row his soles stand on. C and B: the middle of him from the front and from behind. T: where Z is 0 from the side, for his head and trunk
-export function studio({ floor, C, B, T }) {
+// mail: where rings enough were painted to cover the rest of him with, [view, x, y, wide, high]
+export function studio({ floor, C, B, T, mail: [mv, mx, my0, mw, mh] }) {
   const py = (y) => floor - (y + 0.049) / K, my = (p) => (floor - p) * K - 0.049;
   const form = (f, o) => sculptField((x, y, z) => f(x / K, py(y), z / K) * K, o),
     // mid: [X, y, Z]; reach and cell in pixels too. art and skin are asked in pixels
@@ -54,7 +55,10 @@ export function studio({ floor, C, B, T }) {
     for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) { m.t(g[i][j], g[i + 1][j + 1], g[i + 1][j]); m.t(g[i][j], g[i][j + 1], g[i + 1][j + 1]); }
     return { name, raw: m.mesh, art: (x, y, z, k) => art(x / K, py(y), z / K, k) };
   };
-  return { floor, C, B, T, py, my, form, part, wrapped, chain, sheet, run };
+  // the painted rings, laid on from whichever side a place faces, there and back again so that no edge shows
+  const back = (v, w) => { const t = v / w, i = Math.floor(t), f = t - i; return [w * (i % 2 ? 1 - f : f), i]; },
+    rings = (x, y, z, n) => { const side = abs(n[0]) > abs(n[2]), [u, i] = back((side ? z : x) / K, mw), [v, j] = back(-y / K, mh); return { tag: `${side} ${i} ${j}`, view: mv, f: [mx + u, my0 + v], matte: 0.45 }; };
+  return { floor, C, B, T, py, my, form, part, wrapped, chain, sheet, run, rings };
 }
 
 /* ==================== HANDS: hide and steel, open on the left and closed on the right ==================== */
@@ -103,8 +107,8 @@ export const armPart = (s) => (name, f, L, reach, cell, tris, art, o = {}) => {
   return { name, cell: cell * K, span: (reach + 5 * cell) * K, center: A.mid(s, EL + L * K), slack: 4 * cell * K, tris, skin: A.armSkin(s), prims: place(FA, f.map((g) => sculptField((x, y, z) => g((-y - EL) / K, (s * x) / K, z / K) * K))),
     art: art && ((x, y, z, m) => { const q = inFrame({ ...FA, o: [0, 0, 0] }, s, ...m); return art(...inArm(s, x, y, z), [-q[1], q[0], q[2]]); }), ...o };
 };
-export const mailArm = (s, to) => ({ ...A.onArm(s, A.foreArm(A.MAIL, 1.05), 0.38, 90, 0.0095, { keep: ([x, y, z]) => A.along(s)(x, y, z) < EL + to * K }), name: 'mail', ao: 0.75 });
-export const mailLegs = (st, r1 = 0.108, r0 = 0.074) => ({ ...st.part({ name: 'mail', mid: [0, 935], reach: 330, cell: 7.4, tris: 190, skin: () => 0, prims: A.inHips([ell(0.172, 0.12, 0.13, { p: [0, -0.02, -0.005], ...A.MAIL }), ell(0.086, 0.09, 0.07, { p: [0.08, -0.07, -0.05], ...A.MAIL, k: 0.04, mirror: true }), cap([0.106, -0.06, 0], [0.118, -0.535, -0.004], r1, r0, { ...A.MAIL, mirror: true, k: 0.03 })]) }), skin: A.legSkin, ao: 0.75 });
+export const mailArm = (st, s, to) => ({ art: st.rings, ...A.onArm(s, A.foreArm(A.MAIL, 1.05), 0.38, 90, 0.0095, { keep: ([x, y, z]) => A.along(s)(x, y, z) < EL + to * K }), name: 'mail', ao: 0.75 });
+export const mailLegs = (st, r1 = 0.108, r0 = 0.074) => ({ ...st.part({ name: 'mail', mid: [0, 935], reach: 330, cell: 7.4, tris: 190, skin: () => 0, prims: A.inHips([ell(0.172, 0.12, 0.13, { p: [0, -0.02, -0.005], ...A.MAIL }), ell(0.086, 0.09, 0.07, { p: [0.08, -0.07, -0.05], ...A.MAIL, k: 0.04, mirror: true }), cap([0.106, -0.06, 0], [0.118, -0.535, -0.004], r1, r0, { ...A.MAIL, mirror: true, k: 0.03 })]) }), art: st.rings, skin: A.legSkin, ao: 0.75 });
 
 /* ==================== PLATED LEGS ==================== */
 // where the ridge down the front of his leg was painted, how far from the middle of him, and its two edges: he stands with his feet turned out
@@ -123,8 +127,8 @@ export function platedLegs(st, { side = 0, dy = 0 } = {}) {
       on = (name, bone, prims, mid, reach, cell, tris, o) => part({ name, prims, mid: [s * (72 + mid[0]), mid[1], mid[2]], reach, cell, tris, skin: typeof bone === 'string' ? only(bone + n) : bone, art: legArt, ...o }),
       ankle = (x, y) => A.two('sn' + n, 'ft' + n, step(1374, 1412, y));
     const thigh = (q, y, z) => { const t = clamp((1100 - y) / 235); return hypot(q + 2.4 * t, z - 6 * t) - mix(50, 78, t ** 0.75) - 7 * max(0, 1 - abs(q) / 16) * step(0, 30, z); },
-      cuisse = (q, y, z) => { let b = 1e9; [878, 920, 965, 1012].forEach((y0, i) => { const up = y0 + 0.72 * hypot(q, 0.35 * max(0, 40 - z)), e = max(up - y, y - up - 66, y - 1054, -z - 12), d = thigh(q, y, z) - 8 * step(60, 0, y - up); b = min(b, max(d - 1.8 * step(7, 4.5, y - up), -d - 5, e * 0.7)); }); return b; },
-      hinder = (q, y, z) => { const d = thigh(q, y, z) + 1, e = max(868 - y, y - 1036 + 0.09 * abs(q), z + 4); return max(d - 2 * step(-6, -4, y - 1036 + 0.09 * abs(q)), -d - 5, e * 0.8); },
+      cuisse = (q, y, z) => { let b = 1e9; [878, 920, 965, 1012].forEach((y0, i) => { const up = y0 + 0.72 * hypot(q, 0.35 * max(0, 40 - z)), e = max(up - y, y - up - 66, y - 1054, -z - 12), d = thigh(q, y, z) - 8 * step(60, 0, y - up); b = min(b, max(d - 1.8 * step(7, 4.5, y - up), -d - 11, e * 0.7)); }); return b; },
+      hinder = (q, y, z) => { const d = thigh(q, y, z) + 1, e = max(868 - y, y - 1036 + 0.09 * abs(q), z + 4); return max(d - 2 * step(-6, -4, y - 1036 + 0.09 * abs(q)), -d - 14, e * 0.8); },
       strap = (dd, y0, h, k, z0) => (q, y, z) => { const d = dd(q, y, z) - 3.4; return max(d, -d - 6, abs(y - y0 - k * q) - h, z - z0); };
     const calf0 = loft([[1110, 0, 50, -58, 44], [1150, 0, 53, -66, 46], [1175, 0, 53, -69, 46], [1200, 0, 50, -67, 45], [1240, 0, 45, -59, 43], [1280, 0, 40, -50, 39], [1310, 0, 38, -45, 38], [1345, 0, 39, -46, 40], [1400, 0, 43, -50, 44]], { soft: 6 }),
       calf = (q, y, z) => calf0(q, y, z) - 5 * max(0, 1 - abs(q) / 11) * step(0, 14, z) - 2.6 * step(-20, -16, z),
@@ -137,7 +141,7 @@ export function platedLegs(st, { side = 0, dy = 0 } = {}) {
       cuff = (q, y, z) => { const e = max(1340 - y, y - line([[-60, 1369], [-34, 1382], [-12, 1399], [44, 1361], [58, 1352]], z) - 0.05 * abs(q)), r = min(shoe(q, y, z), calf0(q, y, z) - 2) - 6 - 4 * max(0, 1 - abs(q) / 12) * step(0, 16, z); return plate(r, e, 6, 2.2, 5); };
     P.push(
       on('cuisse', 'th', [leg(cuisse)], [0, 965, 10], 125, 3, 1300),
-      on('hinder', 'th', [leg(hinder), leg(strap(thigh, 1003, 8, 0.03, -2)), leg(strap(thigh, 938, 8, 0.03, -2))], [0, 952, -25], 118, 3.4, 420),
+      on('hinder', 'th', [leg(hinder), leg(strap(thigh, 1003, 8, 0.03, -2)), leg(strap(thigh, 938, 8, 0.03, -2))], [0, 952, -25], 118, 3.2, 620),
       on('knee mail', (x, y) => A.two('th' + n, 'sn' + n, step(1062, 1112, y)), [leg((q, y, z) => max(hypot(q, z + 3) - 50 - 1.2 * sin(y * 0.6) - 3 * bump(y - 1060, 16) - 3 * bump(y - 1120, 14), 1022 - y, y - 1156))], [0, 1088, 0], 86, 3.6, 260),
       on('greave', ankle, [leg((q, y, z) => max(calf(q, y, z), 1140 + 5 * step(20, 0, abs(q)) - y, y - 1362)), leg(strap(calf, 1197, 8, 0.05, -14)), leg(strap(calf, 1322, 7.5, 0.03, -14))], [0, 1254, -10], 125, 3.1, 1000),
       on('knee lames', 'sn', [leg((q, y, z) => plate(calf(q, y, z) - 4 - 3 * step(1180, 1227, y), vee(1228, 0.86)(q, y, z), 5)), leg((q, y, z) => plate(calf(q, y, z) - 9 - 5 * step(1135, 1185, y), vee(1186, 0.66)(q, y, z), 6))], [0, 1170, 10], 82, 2.7, 820),
@@ -170,7 +174,7 @@ export function platedArms(st, { front, sd, bk, top, back, thumb, more = () => [
       guard = (L, u, z) => { const zz = max(z - line([[20, 47], [62, 50], [114, 42], [173, 38], [188, 42]], L), line([[20, -47], [68, -50], [118, -38], [173, -35], [188, -40]], L) - z), e = max(line(top, abs(z)) - L, L - 190 + 0.3 * abs(z), zz, 2 - u), d = hypot(u, 0.86 * z) - line([[10, 68], [30, 62], [66, 56], [120, 47], [165, 40], [190, 47]], L) - 4 * max(0, 1 - abs(z) / 13); return plate(d * 0.95, e, 5, 2.2, 6); };
     const under = (l, u) => { const L = clamp(l, 52, 170), t = clamp((u + 43) / 86); return { f: fr(L, mix(-line([[40, 44], [110, 37], [186, 30]], L), -10, t)), bv: 'back', b: ba(L, mix(-line([[40, 42], [110, 36], [186, 28]], L), -6, t)) }; };
     P.push(
-      mailArm(s, 60), ...hand(s, { back, thumb }),
+      mailArm(st, s, 60), ...hand(s, { back, thumb }),
       arm('vambrace', [tube, strap(96), strap(146)], 112, 88, 3, 460, under),
       arm('guard', [guard], 102, 104, 2.5, 760, (L, u, z) => ({ f: fr(L, u), sv: 'side', s: si(min(L, 189 - 0.3 * abs(z)), z), b: ba(L, u) })),
       arm('couter', [cup], 0, 88, 2.2, 1300, (L, u, z) => ({ f: fr(L, u), s: u > 0 ? si(L, z) : fr(L, u), sv: u > 0 ? 'side' : 'front', b: ba(L, u) })),
@@ -220,7 +224,7 @@ export function thorns(st, name, skin, art, list, tris = 90 * list.length) {
   return st.part({ name, mid, reach, cell: 2, tris, skin, prims: [st.form(any(...list.map(([a, b, r]) => capsule(a, b, r, 0.5))))], art: (x, y, z, n) => { const [, t] = list.map((q) => on(q, [x, y, z])).sort((a, b) => a[0] - b[0])[0]; return art(1 - t, clamp(0.75 * n[0] + 0.5 * n[2], -0.85, 0.85)); } });
 }
 // mail, wherever the plate d (where e is negative) leaves a gap
-export const trunkMail = (st, d, e, low = 725) => ({ ...st.part({ name: 'mail', mid: [0, 538], reach: 430, cell: 6, tris: 620, skin: () => 0, prims: [...A.inTorso([...A.trunk(A.MAIL), cap([0, 0.52, -0.012], [0, 0.74, 0.004], 0.088, 0.086, { ...A.MAIL, k: 0.02 })]), ...S2.flatMap((s) => place(A.armF(s), A.upperArm(A.MAIL, 1.12)))] }), skin: A.skinned, ao: 0.75, keep: ([a, b, c]) => { const x = a / K, y = st.py(b), z = c / K; return max(d(x, y, z), e(x, y, z)) > -4 && y < low; } });
+export const trunkMail = (st, d, e, low = 725) => ({ ...st.part({ name: 'mail', mid: [0, 538], reach: 430, cell: 6, tris: 620, skin: () => 0, prims: [...A.inTorso([...A.trunk(A.MAIL), cap([0, 0.52, -0.012], [0, 0.74, 0.004], 0.108, 0.09, { ...A.MAIL, k: 0.02 })]), ...S2.flatMap((s) => place(A.armF(s), A.upperArm(A.MAIL, 1.12)))] }), art: st.rings, skin: A.skinned, ao: 0.75, keep: ([a, b, c]) => { const x = a / K, y = st.py(b), z = c / K; return max(d(x, y, z), e(x, y, z)) > -4 && y < low; } });
 // the belt, its buckle, the end of it hanging down in front, and the plate under it. front and back: how low that comes
 export function belt(st, body, { y: Y, half, buckle: X, strap: [sx, low], art, front, back, cloth = 0 }) {
   const { C, form, part } = st, beltY = (x, z) => (z > 0 ? line(Y, x) : Y[0][1]), hips = (x, y, z) => body(x, min(y, 745), z), m = line(Y, X), skin = (x, y, z, a, b) => A.spine(a, b),
@@ -239,7 +243,7 @@ export function tassets(st, { lows, tops, out: OUT, inn: INN, drop = 48, tris = 
   return S2.map((s) => part({ name: 'tassets', mid: [s * 130, (690 + end) / 2], reach: 155, cell: 3.1, tris, skin: (x, y, z, a, b) => hang('sk' + RL(s))(b),
     prims: [form((x, y, z) => {
       const a = abs(atan2(z / SQ, s * x)), h = line(HALF, y), k = a / h, r = hypot(x, z / SQ); let b = 1e9;
-      for (let i = 0; i < n; i++) { const y0 = i < n - 1 ? lows[i] + 9 * k : edge ? edge(k) : end - drop * k ** 1.1, y1 = tops[i], t = clamp((y - y1) / (y0 - y1)), R = line(OUT, y) - 4 + flare * t, e = max(y1 - y, y - y0, (k - 1) * h * 150); b = min(b, max(r - R - 2 * step(-7.5, -4.5, e), R - 5 - r, e) * 0.72); }
+      for (let i = 0; i < n; i++) { const y0 = i < n - 1 ? lows[i] + 9 * k : edge ? edge(k) : end - drop * k ** 1.1, y1 = tops[i], t = clamp((y - y1) / (y0 - y1)), R = line(OUT, y) - 4 + flare * t, e = max(y1 - y, y - y0, (k - 1) * h * 150); b = min(b, max(r - R - 2 * step(-7.5, -4.5, e), R - 10 - r, e) * 0.72); }
       return !straps ? b : min(b, max(r - line(OUT, y) - 5, line(OUT, y) - 6 - r, abs(k - 0.8) * 150 - 13, y - 743, 692 - y) * 0.72);
     })],
     art: (x, y, z) => { const k = min(1, abs(atan2(z / SQ, s * x)) / line(HALF, y)); return { f: [C + s * mix(line(OUT, y) - 5, line(INN, y) + 2, k ** 1.15), y] }; } }));
@@ -247,9 +251,9 @@ export function tassets(st, { lows, tops, out: OUT, inn: INN, drop = 48, tris = 
 
 /* ==================== TO THE GAME ==================== */
 // pieces: { helm1: { main: [parts], glow: [meshes] } }
-// soft: { name of a part: how little of it is metal }, for cloth and leather
-export function fit(url, name, make, { extra, soft = {} } = {}) {
-  for (const g of Object.values(make)) for (const q of g.main) if (soft[q.name]) { const art = q.art; q.art = (...p) => { const a = art(...p); return a && { matte: soft[q.name], ...a }; }; }
+// soft: { name of a part: how little of it shines }, for cloth and leather; steel is for whatever is not named
+export function fit(url, name, make, { extra, soft = {}, steel = 0.35 } = {}) {
+  for (const g of Object.values(make)) for (const q of g.main) if (q.art) { const art = q.art; q.art = (...p) => { const a = art(...p); return a && { matte: soft[q.name] ?? steel, ...a }; }; }
   const low = (L, tris) => { const Q = L.filter((q) => q.prims); return { cell: 0.018, tris, span: 1.25, center: [0, 1.1, 0], slack: 0.05, prims: Q.flatMap((q) => q.prims), skin: (x, y, z) => { let d = 9, s; for (const q of Q) { const e = abs(eval1(q.prims, x, y, z)); if (e < d) [d, s] = [e, q.skin]; } return s(x, y, z); } }; },
     LOW = { helm: 170, chest: 480, gloves: 170, boots: 260 }, only1 = process.argv[2], rough = +process.env.ROUGH || 1, pieces = {}, t = Date.now();
   for (const [k, { main, glow }] of Object.entries(make)) if (!only1 || only1.split(',').includes(k)) pieces[k] = { main: main.map((q) => (q.cell ? { ...q, cell: q.cell * rough } : q)), low: [low(main, LOW[k.slice(0, -1)])], ...(glow && { glow }) };

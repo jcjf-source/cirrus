@@ -128,11 +128,14 @@ const GUST = { swing0: [0.25, 0.7, 1], swing1: [0.25, 0.7, 1], swing2: [0.38, 0.
 
 // What he wears comes in four pieces, each a sculpture of its own; put on together they are one body, drawn at once.
 const SLOTS = ['helm', 'chest', 'gloves', 'boots'],
-  // cape: what his mantle and waistcloth are dyed. bare: painted without a mantle, so that his back shows
+  // cape: what his mantle and waistcloth are dyed. bare: painted without a mantle, so that his back shows. cloth: how much of
+  // the waistcloth he wears (Waistcloth.cover): the pit's suit has rags of its own
+  // the long torn mantle of the early paintings, pinned under the collar plate
+  LONG = { len: 1.24, top: 0.535, back: -0.172, sag: -0.2, lie: 0.165 },
   LOOKS = [
-    { trim: 0x8f7348, vein: 0x000000, bare: true, cape: { dark: 0x2a2319, light: 0x5b4c36, trim: 0x544a41 } },
-    { trim: 0x8f7348, vein: 0x000000, bare: true, cape: { dark: 0x201f21, light: 0x4a4743, trim: 0x544a41 } },
-    { trim: 0xb58a45, vein: 0xffa32e, bare: true, cape: { dark: 0x261f33, light: 0x4c405f, trim: 0x8f7040 } },
+    { trim: 0x8f7348, vein: 0x000000, bare: true, cloth: 'none', cape: { dark: 0x2a2319, light: 0x5b4c36, trim: 0x544a41 } },
+    { trim: 0x8f7348, vein: 0x000000, hang: LONG, cape: { dark: 0x161517, light: 0x211f1e, trim: 0x544a41 } },
+    { trim: 0xb58a45, vein: 0xffa32e, hang: LONG, cape: { dark: 0x19141f, light: 0x261f2e, trim: 0x8f7040 } },
     { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x24252a, light: 0x55534f, trim: 0x4d3b31 } },
     { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
     { trim: 0x9d95ab, vein: 0x000000, cape: { dark: 0x2b2836, light: 0x55506a, trim: 0x6a6472 } },
@@ -187,9 +190,28 @@ const dress = (look, key) => {
   }
   out.setIndex(I);
   if (key === 'main') out.setAttribute('wear', worn(out));
+  tailor(out);
   out.userData.keep = 1;
   return out;
 };
+// Every suit was sculpted on a broader man than the early paintings show. He is made leaner here, under all of them alike, so that any
+// piece still meets any other: `lean` is how thick each bone's part of him is, across and through (its length is never touched), and
+// `tailor` takes the trunk in, most at the waist. Every joint stays where it was.
+const BUILD = { lean: { sh: [0.88, 0.94, 0.9], ua: 0.88, la: 0.9, th: 0.88, sn: 0.9, sk: 0.9, ft: 0.94, head: [0.94, 0.97, 0.94] } },
+  TRUNK = ['hips', 'torso', 'front', 'back'].map((k) => BONES[k]);
+function tailor(g) {
+  const { position: P, skinIndex: I, skinWeight: W } = g.attributes;
+  for (let i = 0; i < P.count; i++) {
+    let w = 0;
+    for (let k = 0; k < 4; k++) if (TRUNK.includes(I.getComponent(i, k))) w += W.getComponent(i, k);
+    if (!w) continue;
+    const y = P.getY(i),
+      // how much of the waist, and how much of the chest, there is at this height
+      waist = smooth(0.86, 1.14, y) * (1 - smooth(1.2, 1.52, y));
+    P.setX(i, P.getX(i) * (1 - w * (0.05 + 0.07 * waist)));
+    P.setZ(i, P.getZ(i) * (1 - w * 0.06 * waist));
+  }
+}
 // How far each point of him stands out from what is round it, 0..1: where hands, straps and blows have rubbed the plates bright. Worked out here
 // rather than in the picture, so that it does not crawl over him as he moves
 function worn(g) {
@@ -324,6 +346,7 @@ export class Hero extends Limbs {
         this.body.add(s);
         return s;
       };
+    for (const [k, l] of Object.entries(BUILD.lean)) for (const n of this.j[k] ? [k] : [k + 'R', k + 'L']) this.j[n].scale.set(...(l.length ? l : [l, 1, l]));
     const far = skin(this.sil, 1);
     far.castShadow = true;
     this.skins = { far, body: skin(mat, 2), glow: skin(this.gems, 2) };
@@ -431,8 +454,10 @@ export class Hero extends Limbs {
     u.uVein.value.set(L.vein).multiplyScalar(1.6);
     // The Butcher's boots include raised copper rims on both thighs.
     this.waist.fitThighs(suitOf(look, 'boots') === 'butcher' && gear('butcher') ? 0.015 : 0);
+    this.waist.cover(L.cloth ?? 'all');
     this.cape.m.visible = !!L.cape;
     this.cape.m.geometry.setDrawRange(0, L.bare ? 0 : Infinity); // the waistcloth hangs from the same mesh and stays
+    this.cape.hang(L.hang);
     if (L.cape) for (const cloth of [this.cape, this.waist]) cloth.dye(L.cape);
   }
   setSword(base, rarity) {
