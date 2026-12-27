@@ -13,7 +13,9 @@ const fromStorage = () => loadAccount({ getItem: key => key === 'cirrus.save.v2'
 
 test('the two-realm playtest crew survives browser load, export and Import copy', () => {
   const loaded = fromStorage();
-  const original = snapshot.heroes[0];
+  // Everything she owns is untouched. Only the sky over the Orchards has changed since.
+  assert.equal(snapshot.heroes[0].pal, 'dawn');
+  const original = { ...snapshot.heroes[0], pal: 'porcelain' };
   assert.equal(loaded.active, snapshot.active);
   assert.deepEqual(loaded.chart, snapshot.chart);
   assert.deepEqual(loaded.heroes[0], original);

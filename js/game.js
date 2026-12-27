@@ -1,6 +1,6 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
 import * as LIFT from './lift.js';
-import { T, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
+import { T, DAY, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
 import { Mannequin, frame } from './portrait.js';
@@ -242,6 +242,7 @@ class Core {
     }
     this.post.grade(pal.grade);
     setShade(pal.away);
+    DAY.value = pal.bright ? 1 : 0;
     this.env?.dispose();
     this.env = mirror(this.r, { top: pal.sky[0], low: pal.sky[1], ground: pal.rock[1], sun: pal.sun, dir: pal.light.dir });
     this.scene.environment = this.env.texture;
@@ -556,7 +557,7 @@ class Core {
     const g = this.s.gear.sword;
     this.hero.wear(D.heroLook(this.s.gear));
     if (g) this.hero.setSword(D.swordLook(g), g.rarity);
-    this.trail.u.b.value.set(this.hero.edge);
+    this.trail.u.b.value.set(this.fx.voice(this.s.gear.sword?.base)[2]);
   }
   stats() {
     const s = (this.st = D.statsOf(this.s.gear, this.s.talents, this.s.lvl));

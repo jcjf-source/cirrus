@@ -16,13 +16,14 @@ const orchardArt = [
   'js/orchardbody.js', 'js/orchardmaps.js', 'js/orchardrig.js', 'js/boss_widow.js', 'js/boss_pippin.js',
   'js/trellis.js', 'js/mesh/trellis.js', 'art/boss/trellis.webp', ...models(orchards),
 ];
-const locals = ['keeper', 'mason', 'usher', 'runner', 'gardener', 'maw', 'cherub', 'graft'];
+const locals = ['keeper', 'mason', 'usher', 'runner', 'gardener', 'maw', 'cherub', 'graft',
+  'porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall'];
 // A loader can name a new creature even while its art is in review. File
 // presence alone is not approval. Keep the gameplay loader and rig together.
 export function localArt(source, available) {
   const offered = new Set([...source.matchAll(/['"]\.\/mesh\/foe_(\w+)\.js['"]/g)].map(m => m[1]));
   if (offered.size !== locals.length || locals.some(id => !offered.has(id))) return [];
-  const files = ['js/creature.js', 'js/local_maw.js', 'js/local_cherub.js', 'js/local_graft.js',
+  const files = ['js/creature.js', 'js/local_maw.js', 'js/local_cherub.js', 'js/local_graft.js', 'js/locals_night.js', 'js/local_stall.js',
     ...locals.flatMap(id => ['js/mesh/foe_' + id + '.js', 'art/foe/' + id + '.webp'])];
   return files.every(available) ? files : [];
 }

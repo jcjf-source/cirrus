@@ -5,7 +5,8 @@
 import { T, TAU, GLOW, clamp, lerp, damp, angDiff, rand, pick, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { sheet } from './painted.js';
-import { DANGER } from './fx.js';
+import { DANGER, FLAME, PETAL as LEAFLET } from './fx.js';
+import { land, shed as shedding, sweep, wake, boltOf } from './ruler_fx.js';
 import { sfx, setMood } from './audio.js';
 import SHAPES, { RIG } from './mesh/boss_stag.js';
 
@@ -688,18 +689,59 @@ const O = new T.Object3D(),
     for (const [x, y] of [[0.17, -0.12], [0.24, 0.12], [0.13, 0.36], [0, 0.24], [-0.13, 0.36], [-0.24, 0.12], [-0.17, -0.12]]) s.lineTo(x, y); // prettier-ignore
     return new T.ShapeGeometry(s).rotateX(-PI / 2);
   })(),
-  FRUIT = new T.IcosahedronGeometry(0.66, 2);
+  FRUIT = fruit();
 PETAL.userData.keep = FRUIT.userData.keep = 1;
-{
-  // round and ripe, lighter underneath
-  const P = FRUIT.attributes.position,
-    c = new Float32Array(P.count * 3),
-    [a, b, q] = [new T.Color(0xff5f4a), new T.Color(0xffd25e), new T.Color()];
+// a peach: a cleft down one side, a dimple where the stem goes in, two leaves. One geometry, so every one of them is one draw
+function fruit() {
+  const body = new T.IcosahedronGeometry(0.66, 3),
+    parts = [],
+    [deep, ripe, pale, bark, leaf, tip] = [0xb5482c, 0xe88a3a, 0xf6cf78, 0x3a2416, 0x3f5a24, 0x8aa04a].map((c) => new T.Color(c)),
+    c = new T.Color();
+  const push = (g, shade) => {
+    g = g.index ? g.toNonIndexed() : g;
+    const P = g.attributes.position,
+      C = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) {
+      shade(P.getX(i), P.getY(i), P.getZ(i));
+      C.set([c.r, c.g, c.b], i * 3);
+    }
+    parts.push([P.array, g.attributes.normal.array, g.attributes.uv.array, C]);
+  };
+  const P = body.attributes.position,
+    N = body.attributes.normal,
+    cleft = (x, y, z) => (z > 0 ? Math.exp(-((x / 0.13) ** 2)) * Math.min(1, z * 3) : 0);
   for (let i = 0; i < P.count; i++) {
-    q.copy(b).lerp(a, clamp(P.getY(i) * 0.9 + 0.55 + P.getX(i) * 0.3, 0, 1));
-    c.set([q.r, q.g, q.b], i * 3);
+    const x = P.getX(i),
+      y = P.getY(i),
+      z = P.getZ(i),
+      k = 1 - 0.13 * cleft(x, y, z) - 0.2 * Math.exp(-(x * x + z * z) / 0.03) * (y > 0 ? 1 : 0.3);
+    N.setXYZ(i, x / 0.66 + (x > 0 ? -0.9 : 0.9) * cleft(x, y, z), y / 0.66, z / 0.66);
+    P.setXYZ(i, x * k, y * k * 0.93, z * k);
   }
-  FRUIT.setAttribute('color', new T.BufferAttribute(c, 3));
+  push(body, (x, y, z) => {
+    const blush = clamp(0.5 + x * 0.55 + y * 0.5 + sin(x * 9 + z * 7) * 0.12, 0, 1);
+    c.copy(pale).lerp(ripe, Math.min(1, blush * 1.7)).lerp(deep, clamp(blush * 1.5 - 0.65, 0, 0.85));
+    c.lerp(deep, 0.6 * cleft(x, y, z));
+  });
+  push(new T.CylinderGeometry(0.035, 0.055, 0.34, 5).rotateZ(-0.25).translate(0.03, 0.62, 0), () => c.copy(bark));
+  for (const s of [-1, 1]) {
+    const g = new T.PlaneGeometry(0.62, 0.3, 4, 2).rotateX(-PI / 2),
+      Q = g.attributes.position;
+    for (let i = 0; i < Q.count; i++) {
+      const u = Q.getX(i) / 0.62 + 0.5;
+      Q.setXYZ(i, u * 0.62, sin(u * PI) * 0.12 - Math.abs(Q.getZ(i)) * -0.25, Q.getZ(i) * Math.max(0.01, sin(u * PI)) ** 0.8);
+    }
+    push(g.rotateY(s * 1.1 + (s > 0 ? 0 : PI * 0.2)).translate(0.02, 0.66, 0), (x, y, z) => c.copy(leaf).lerp(tip, clamp(Math.hypot(x, z) * 1.6, 0, 1)));
+  }
+  const g = new T.BufferGeometry();
+  ['position', 'normal', 'uv', 'color'].forEach((name, k) => {
+    const L = parts.map((p) => p[k]),
+      all = new Float32Array(L.reduce((n, a) => n + a.length, 0));
+    let at = 0;
+    for (const a of L) all.set(a, at), (at += a.length);
+    g.setAttribute(name, new T.BufferAttribute(all, name === 'uv' ? 2 : 3));
+  });
+  return g;
 }
 const PINK = [0xffffff, 0xffc4d8, 0xf58fb0],
   GOLDS = [0xffd36a, 0xffffff, 0xb8741c];
@@ -874,6 +916,7 @@ function moves(g, e) {
     sfx('hoof');
     g.tasks.push((s) => {
       if (!live()) return false;
+      wake(g, e, f, s, 1.5);
       const w = min(l, v * e.sp * s * clamp(l / 2.2, 0.3, 1));
       l -= w;
       e.x += sin(f) * w;
@@ -885,7 +928,8 @@ function moves(g, e) {
         p.vz += cos(f) * 9 - sin(f) * s * 9;
       }
       if (l > 0.05) return true;
-      g.fx.dust(...front(e, 2.5), 14, 3, 0xf2e4ea);
+      g.fx.dust(...front(e, 2.5), 12, 3, 0xd8c2ae);
+      g.fx.claws(...front(e, 0.6), f, 5, 2.6, 0x3a2418, e.phase > 1 ? 0xff8a3a : 0xffc8a8);
       g.shake(0.45);
       done?.();
       return false;
@@ -952,56 +996,25 @@ const clear = (L) => {
 
 // the outside of the floor is his. It fills towards the middle until he sets off
 function band(g, B, r0, lead, dur) {
-  const R = B.r - 0.25,
-    flat = (a, b, o) => {
-      const m = new T.Mesh(
-        new T.RingGeometry(a, b, 72).rotateX(-PI / 2),
-        new T.MeshBasicMaterial({ color: DANGER, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
-      );
-      m.renderOrder = 2;
-      return m;
-    },
-    m = flat(r0, R, 0.2),
-    edge = flat(r0, r0 + 0.13, 0.95),
-    fill = flat(0.999, 1, 0.24),
-    A = fill.geometry.attributes.position;
-  m.add(edge, fill);
-  m.position.set(B.x, 0.07, B.z);
-  const n = A.count / 2;
-  return g.fx.add(m, dur, (k) => {
-    const t = k * dur,
-      u = clamp(t / lead, 0, 1),
-      r = lerp(R, r0, u);
-    for (let i = 0; i < n; i++) {
-      const l = hypot(A.getX(i), A.getZ(i)) || 1;
-      A.setXYZ(i, (A.getX(i) / l) * r, 0, (A.getZ(i) / l) * r);
-      const j = i + n,
-        q = hypot(A.getX(j), A.getZ(j)) || 1;
-      A.setXYZ(j, (A.getX(j) / q) * R, 0, (A.getZ(j) / q) * R);
-    }
-    A.needsUpdate = u < 1;
-    const fade = min(1, t * 6, (dur - t) * 4);
-    m.material.opacity = 0.2 * fade;
-    edge.material.opacity = 0.95 * fade;
-    fill.material.opacity = (0.24 + (u < 1 ? 0 : 0.07 * sin(t * 9))) * fade;
+  const R = B.r - 0.25;
+  return g.fx.add(null, dur, (k) => {
+    const t = k * dur;
+    g.fx.warnings.add(false, B.x, B.z, 0, 0.07, R, 0, 9, min(1, t / lead), DANGER, min(1, t * 6, (dur - t) * 4), 1, r0);
   });
 }
 // a ring of force along the floor: jump it, roll through it, or be far enough away
 function shock(g, x, z, R, v, dmg) {
   const p = g.p,
-    m = new T.Mesh(new T.TorusGeometry(1, 0.02, 5, 56).rotateX(PI / 2), new T.MeshBasicMaterial({ color: DANGER })),
-    lip = new T.Mesh(new T.CylinderGeometry(1, 0.985, 1, 56, 1, true).translate(0, 0.5, 0), g.fx.beamMat(0xff7a58, 0.9));
-  m.add(lip);
+    seed = rand(1);
   let done = false,
     n = 0;
-  return g.fx.add(m, (R - 1) / v, (k) => {
+  return g.fx.add(null, (R - 1) / v, (k) => {
     const r = 1 + (R - 1) * k,
       d = hypot(p.x - x, p.z - z),
       fade = min(1, (1 - k) * 5);
-    m.position.set(x, 0.18, z);
-    m.scale.set(r, 5 / Math.sqrt(r) + 2, r);
-    lip.scale.y = 0.2 * fade;
-    lip.material.uniforms.a.value = 0.9 * fade;
+    // dust and broken paving, low enough to jump, with the red line under it that says so
+    g.fx.wall(x, z, 0, TAU, r, 1.15 * fade, k * 0.5, 0x8d7466, 0xf0dccb, fade, seed, 2);
+    g.fx.wall(x, z, 0, TAU, r + 0.05, 0.4 * fade, k * 0.5, DANGER, 0xffb09a, fade, seed + 0.4);
     if (k * 26 > n) {
       n++;
       for (let i = 0; i < 3; i++) {
@@ -1031,9 +1044,7 @@ const MOVES = {
         sfx('warn', t);
         at(t - 0.13, () => pose('reap', s));
         at(t, () => {
-          g.fx.slash(x, 0.8, z, f, 9.6, 2.3, s ? -1 : 1, { c: two ? 0xff6a2a : 0xf0609a, c2: 0xfff0d0, dur: 0.34 });
-          for (let i = -3; i < 4; i++)
-            g.fx.burst(x + sin(f + i * 0.3) * 7.5, 0.6, z + cos(f + i * 0.3) * 7.5, 3, two ? [0xff8a2a, 0xffd070] : PINK, 6);
+          sweep(g, e, { x, z }, f, 9.6, 1.12, s ? -1 : 1);
           sfx('heavy');
           g.shake(0.45);
           g.blow(e, (X, Z) => g.hero.lift < 1.6 && hypot(X - x, Z - z) < 9.5 && abs(angDiff(f, atan2(X - x, Z - z))) < 1.08, dm * 1.15);
@@ -1076,9 +1087,7 @@ const MOVES = {
         at(t - 0.14, () => pose('slam'));
         at(t, () => {
           g.shake(0.9);
-          g.fx.crack(x, z, 4.4, 5);
-          g.fx.dust(x, z, 18, 3.4, 0xf2e4ea);
-          g.fx.ring(x, z, 5, DANGER, 0.4);
+          land(g, e, x, z, 4.4);
           g.post.wave(x, 0.3, z, 1.2, g.cam);
           sfx('big');
           sfx('hoof');
@@ -1100,7 +1109,7 @@ const MOVES = {
     at(T0 + 0.5, () => pose('rest'));
     const mat = pbr({ roughness: 0.4 }, 'soft'),
       m = new T.InstancedMesh(FRUIT, mat, n);
-    mat.color.setScalar(1.25);
+    mat.color.setScalar(0.95);
     m.frustumCulled = false;
     m.castShadow = true;
     at(T0, () => {
@@ -1118,7 +1127,8 @@ const MOVES = {
           mark('circle', f.x, f.z, { r: f.keep ? 1.5 : 2.2, dur: fall });
           at(fall, () => {
             const r = f.keep ? 1.6 : 2.3;
-            g.fx.dust(f.x, f.z, 6, 1.2, 0xffe0d0);
+            g.fx.dust(f.x, f.z, 5, 1.2, 0xe4cdb8);
+            g.fx.crack(f.x, f.z, 1.5, 1.2);
             sfx('boom', 0.5, g.pan(f.x));
             g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < r, dm * (f.keep ? 0.55 : 0.85));
             if (!f.keep) return pop(f, 2.2);
@@ -1135,8 +1145,11 @@ const MOVES = {
     });
     const pop = (f, r) => {
       f.s = 0;
-      g.fx.burst(f.x, 0.6, f.z, 12, [0xff6a4a, 0xffd25e, 0xffffff], 7);
-      g.fx.ring(f.x, f.z, r, DANGER, 0.35);
+      // it was very ripe
+      g.fx.splat(f.x, f.z, r * 0.95, 0xd9822b, 0xfff0c0, 0.8);
+      g.fx.crest(f.x, f.z, 0.3, r * 0.9, 1.2, 0xc9741e, 0xfff0c0, { dur: 0.4, lean: 0.5, of: 0 });
+      g.fx.scatter(6, f.x, 0.6, f.z, 14, [0xe8892a, 0xffb04a, 0xffe8b0], 6, { up: 1.3, g: 14, drag: 0.8, s0: 0.18, s1: 0.42, l0: 0.5, l1: 0.8 });
+      g.fx.ring(f.x, f.z, r, 0xffc88a, 0.3);
       sfx('shatter');
       g.shake(0.2);
     };
@@ -1231,8 +1244,7 @@ const MOVES = {
       const [x, z] = front(e, 5.6);
       g.shake(0.7);
       sfx('big');
-      g.fx.crack(x, z, 4, 5);
-      g.fx.dust(x, z, 14, 3);
+      land(g, e, x, z, 3.6);
     });
     for (let i = 0; i < N; i++) {
       const a = a0 + (i / N) * TAU,
@@ -1269,8 +1281,8 @@ const MOVES = {
       at(hold, () => {
         g.shake(0.8);
         sfx('big');
-        g.fx.ring(w.x, w.z, R, DANGER, 0.4);
-        g.fx.burst(w.x, 1.4, w.z, 18, two ? [0xff8a2a, 0xffd070] : PINK, 9);
+        g.fx.crest(w.x, w.z, R, 0.4, 2.8, two ? 0x7a2a10 : 0x9c3f63, two ? 0xffc868 : 0xffe9ea, { dur: 0.4, lean: -0.5, of: 5 }); // it shuts
+        land(g, e, w.x, w.z, R * 0.8);
         g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < R, dm * 1.7);
         inside = false;
       });
@@ -1359,6 +1371,7 @@ const MOVES = {
         e.x = B.x + sin(a) * R;
         e.z = B.z + cos(a) * R;
         e.face = a + dir * (PI / 2 + 0.06);
+        wake(g, e, e.face, s, 1.5);
         if (hit <= 0 && g.hero.lift < 2.4 && g.blow(e, (x, z) => under(e, x, z), dm * 1.2)) {
           hit = 0.8;
           p.vx -= sin(a) * 14;
@@ -1367,8 +1380,8 @@ const MOVES = {
         // it comes off him as he goes
         if (k > n * (two ? 0.36 : 0.46)) {
           n++;
-          g.shoot(B.x + sin(a) * (R - 2), B.z + cos(a) * (R - 2), a + PI + rand(-0.45, 0.45), two ? 6.6 : 5.6, dm * 0.5, 0.34, { l: 3.6 });
-          g.fx.burst(e.x, 4.5, e.z, 4, two ? [0xff8a2a, 0xffd070] : PINK, 4);
+          g.shoot(B.x + sin(a) * (R - 2), B.z + cos(a) * (R - 2), a + PI + rand(-0.45, 0.45), two ? 6.6 : 5.6, dm * 0.5, 0.34, { l: 3.6, look: boltOf(e) });
+          shedding(g, e, 4.5, 4, 4);
         }
         return k < TAU;
       });
@@ -1480,7 +1493,8 @@ const MOVES = {
         z = e.z;
       m.add(back);
       m.frustumCulled = back.frustumCulled = false;
-      g.fx.ring(x, z, 3.6, DANGER, 0.4);
+      g.fx.gust(x, z, 0, 4.4, TAU, 0xb5476f, 0xffe9ea, { layers: 3 });
+      g.fx.blast(x, z, 4, 0x9c3f63, 0xffe9ea);
       g.shake(0.4);
       sfx('bolt');
       g.blow(e, (X, Z) => hypot(X - x, Z - z) < 3.5, dm * 0.8);
@@ -1560,7 +1574,8 @@ const MOVES = {
         L[k] = { x: w.x, z: w.z, yaw: rand(TAU), t: 0.4 + k * gap + t };
         at(t, () => {
           g.fx.dust(w.x, w.z, 4, 1);
-          g.fx.burst(w.x, 0.8, w.z, 6, [0xff8a2a, 0xffd070], 6);
+          g.fx.blast(w.x, w.z, 1.7, 0x6b2410, 0xffb45a, 0.4);
+          g.fx.scatter(FLAME, w.x, 0.5, w.z, 5, [0xff8a2a, 0xffd070], 4, { up: 1.1, g: -1.5, l0: 0.3, l1: 0.6, s0: 0.5, s1: 0.9 });
           sfx('boom', 0.7, g.pan(w.x));
           g.shake(0.22);
           if (g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < r + 0.1, dm * 0.95)) p.mx = p.mz = 0;
@@ -1637,6 +1652,9 @@ function burnAway(g, e) {
     g.post.wave(e.x, 6, e.z, 2.2, g.cam);
     g.fx.ring(e.x, e.z, 13, 0xffb060, 0.9);
     g.fx.crack(e.x, e.z, 4.5, 30);
+    land(g, e, e.x, e.z, 6);
+    g.fx.crest(e.x, e.z, 1, 9, 3.2, 0x1a0602, 0xff7a1a, { dur: 0.9, lean: 0.25, of: 4 });
+    g.fx.scatter(LEAFLET, e.x, 4, e.z, 40, [...PINK, 0x3a2018], 10, { r: 2.5, g: 1.6, l0: 1.2, l1: 2.4 });
   });
   on(2.1, () => {
     M.pose('reveal');
@@ -1715,7 +1733,7 @@ export function stagDie(g, e) {
     M.root.scale.setScalar(1);
     const w = clamp((t - END + 0.5) / 0.5, 0, 1);
     M.mat.userData.u.uFlashC.value.set(0xffe2b0).multiplyScalar(1.8);
-    M.mat.userData.u.uFlash.value = w * w * 0.9;
+    M.mat.userData.u.uFlash.value = w ** 5 * 0.6;
     M.update(g.time + e.ph, dt, 0);
     if (Math.random() < 0.5) {
       const a = rand(-3, 3);
@@ -1730,7 +1748,12 @@ export function stagDie(g, e) {
   g.after(0.75, () => {
     sfx('land');
     g.shake(0.7);
-    fx.dust(cx, cz, 20, 4, 0xf2e4ea);
+    fx.dust(cx, cz, 18, 4, 0xd8c2ae);
+    fx.blast(cx, cz, 5, 0x7a4a4e, 0xffe0d4, 0.7);
+    // his knees come down, and the crown lets go of everything on it
+    fx.crack(cx, cz, 5, 4, 0.5, 0xffa040);
+    fx.crest(cx, cz, 1.5, 5.5, 1.8, 0xc7587f, 0xffe9ea, { of: 5, dur: 0.8, lean: 0.7 });
+    fx.scatter(LEAFLET, cx, 5, cz, 46, PINK, 9, { r: 2.6, up: 0.7, g: 1.5, l0: 1.4, l1: 2.6 });
   });
   g.after(1.35, () => M.pose('done'));
   for (const [k, v] of [
@@ -1748,7 +1771,7 @@ export function stagDie(g, e) {
   g.after(END, () => {
     g.slow = 1;
     g.freeze = 0.1;
-    fx.shatter('boss:stag', M.root, 0, 0, 1.7);
+    fx.shatter('boss:stag', M.root, 0, 0, 1.7, 0.45);
     fx.sparks(cx, 2.5, cz, 60, [0xffc45a, 0xfff0c0, 0xb0406f], 22);
     fx.crack(cx, cz, 3.4, 9);
     g.post.wave(cx, 2, cz, 2.4, g.cam);
@@ -1757,6 +1780,10 @@ export function stagDie(g, e) {
     g.shake(1.1);
     g.buzz(120);
     fx.ring(cx, cz, 14, 0x6b2468, 1);
+    fx.blast(cx, cz, 8, 0x4a1c4a, 0xffe9ea, 1.1);
+    fx.crest(cx, cz, 0.8, 8, 3.4, 0xc7587f, 0xffe9ea, { of: 5, dur: 1.1, lean: 0.5 });
+    fx.scatter(LEAFLET, cx, 3.4, cz, 50, PINK, 13, { r: 2, up: 0.9, g: 1.5, l0: 1.4, l1: 2.8 });
+    fx.seal(cx, cz, 5, 2, 0xffd98a);
     petalsDown(g, cx, cz);
     fawn(g, cx, cz, s);
     M.root.visible = false;
