@@ -476,7 +476,7 @@ class Ground {
     // slanted shafts of sun, and the far islands' waterfalls: one additive mesh
     const P = [],
       C = [],
-      c = new T.Color(pal.sun);
+      c = new T.Color(pal.bright ? 0xffdca6 : pal.sun);
     this.lay.P.forEach((p) => {
       for (let i = 0; i < (p.boss ? 5 : 3); i++) {
         const a = R(TAU),
@@ -487,7 +487,7 @@ class Ground {
           h = 15,
           sx = pal.style ? (pal.light.dir[0] / pal.light.dir[1]) * h : -h * 0.53,
           sz = pal.style ? (pal.light.dir[2] / pal.light.dir[1]) * h : h * 0.28,
-          al = R(0.1, 0.2) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : 1);
+          al = R(0.1, 0.2) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.5 : 1);
         P.push(x - w, 0, z, x + w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w * 0.7 + sx, h, z + sz);
         for (const [q, e] of [
           [0, 0],
@@ -541,6 +541,7 @@ class Ground {
       r0 = new T.Color(pal.rock[0]),
       r1 = new T.Color(pal.rock[1]),
       g = this.tone[0].clone().lerp(this.tone[1], 0.6),
+      moss = g.clone().lerp(r1, 0.7),
       lamp = new T.Color(0xffd890).multiplyScalar(1.6),
       ahead = this.lay.P[0],
       put = [];
@@ -574,7 +575,7 @@ class Ground {
         ns = i * 9.1,
         edge = (a) => 11 * (0.8 + noise(Math.cos(a) * 1.6 + ns, Math.sin(a) * 1.6) * 0.45),
         k = s / 11,
-        n = 22,
+        n = pal.bright ? 30 : 22,
         pos = [x, y + 0.5 * k, z],
         col = [g.r * 1.1, g.g * 1.1, g.b * 1.1],
         kk = [0, TURF, 0],
@@ -587,17 +588,18 @@ class Ground {
         ind.push(0, q + 1, ((q + 1) % n) + 1);
       }
       L.grid(pos, col, kk, ind);
-      cliff(L, { edge, ns, depth: 1.1, seg: n, skip: 2, at: [x, y, z], scale: k, grass: g, r0, r1 });
+      // in daylight they are bare crags with a little moss, and long roots of stone
+      cliff(L, { edge, ns, depth: pal.bright ? 1.7 : 1.1, seg: n, skip: pal.bright ? 1 : 2, at: [x, y, z], scale: k, grass: pal.bright ? moss : g, r0, r1 });
       const tall = pal.style || i === 1 || i % 3 === 0;
       for (let q = 0; q < (pal.style ? 3 : 6); q++) {
         const a = R(TAU),
           d = R(0.45, 0.8) * s,
           h = s * R(0.13, 0.24);
         // a tree this far away is a handful of tufts
-        for (let f = 0; f < (pal.style ? 7 : 1); f++) {
-          const w = pal.style ? h * R(0.34, 0.56) : h,
+        for (let f = 0; f < (pal.bright ? 18 : pal.style ? 7 : 1); f++) {
+          const w = pal.bright ? h * R(0.2, 0.38) : pal.style ? h * R(0.34, 0.56) : h,
             u = pal.style ? h * 0.75 : 0;
-          S.add(ico(1, 1), pal.style ? (pal.tufts ?? (near ? [0x1c2418, 0x4a5236] : [0x57343e, 0x96646e])) : pal.leaf, {
+          S.add(ico(1, pal.bright ? 0 : 1), pal.style ? (pal.tufts ?? (near ? [0x1c2418, 0x4a5236] : [0x57343e, 0x96646e])) : pal.leaf, {
             p: [x + Math.sin(a) * d + (u && R(-u, u)), y + h * 0.7 + (u && R(0, u)), z + Math.cos(a) * d + (u && R(-u, u))],
             s: [w, w * 0.8, w],
           });

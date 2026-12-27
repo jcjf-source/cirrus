@@ -21,6 +21,7 @@ export const porcelain = {
     deep: 0xd9b4b4,
     hedge: [0x6f7d5c, 0xb7c39a],
     cypress: [0x66765a, 0xa3b28a],
+    vine: [0x5e4d42, 0xa48f7d],
     iron: [0x6d5836, 0xc2a670],
     water: 0x8fb4bd,
     soil: 0xa7ad8c,
