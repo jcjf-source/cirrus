@@ -24,7 +24,7 @@ K.fog_fragment = `#ifdef USE_FOG
     // a sky that is not violet gives half a metre more to its fog, and gets grey shadows from its clouds
     gl_FragColor.rgb*=mix(vec3(1.),fract(fogFar)>.85?vec3(.9,.91,.93):fract(fogFar)>.25?vec3(.7,.72,.8):vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
   #endif
-  float ff=max(smoothstep(52.,fogFar,vFogDepth),smoothstep(-3.,-26.,vFP.y)*.72); vec3 fc=fogColor;
+  float ff=max(smoothstep(52.,fogFar,vFogDepth),smoothstep(-3.,-26.,vFP.y)*(fract(fogFar)>.85?.4:.72)); vec3 fc=fogColor;
   // over the storm: pale gold mist rising round the cliffs, slate blue below it
   if(fract(fogFar)>.25&&fract(fogFar)<.85){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,fract(fogFar)>.7?vec3(.12,.1,.2):vec3(.13,.145,.19),smoothstep(-9.,-22.,fy)); ff=max(smoothstep(60.,fogFar,vFogDepth),smoothstep(-1.5,-15.,fy)*.62); }
   gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
