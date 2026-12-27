@@ -55,6 +55,8 @@ Florimond’s antlers stand to one side of the far rim. Follow the gold studs on
 
 Each [realm mesh](js/realmprops.js) uses its own texture sheet. Update `js/mesh/props_shelf.js` and `art/prop/shelf.webp` together. Likewise, update `js/mesh/props_orchards.js` and `art/prop/orchards.webp` together. Adding a piece can move the colours for every earlier model on its sheet.
 
+The [fallen weeping head](js/weeper.js) lies in the Hall of Thank-Yous in every realm that has one. It is a single mesh with its own colour sheet and normal map, sculpted from the [turnaround](concept-art/props/turnaround_fallen_weeping_head.jpg) and posed after the [concept](concept-art/props/concept_fallen_weeping_head.jpg). The pose is part of the bake: change `LAY` in `tools/weeper.py` and run `tools/skin_weeper.py` again. In the colour sheet, alpha marks the metal and the gold tears.
+
 ## Boss and equipment icons
 
 The 18 paintings below and [seven new set icons](#art-agent-checklist-for-vigil-and-the-butcher) are in use. They include the eight new portraits for the [Shelf](concept-art/bosses/roster/01_halcyon_shelf/) and [Orchards](concept-art/bosses/roster/02_painted_orchards/), three blades and four sets. The [full-size seals](concept-art/ui/boss-medallions/) and [item paintings](concept-art/items/icons/) live with the concepts. Together with the six original rulers, the game has 14 individual boss portraits.

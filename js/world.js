@@ -2,8 +2,10 @@
 import { T, glowMat, pbr, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
 import { PALETTES, ISLES } from './data.js';
 import { thrift } from './thrift.js';
+import { parcels, lots, fix } from './parcel.js';
+import { propMat } from './props.js';
 import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
-import { skyDome, cloudSea, cumulus, storm, SEA, GAIN } from './sky.js';
+import { skyDome, cloudSea, collar, cumulus, storm, shafts, SEA, GAIN } from './sky.js';
 import { Scenery, chestMesh, pagoda } from './scenery.js';
 import { Halcyon, folly } from './halcyon.js';
 import { galleon } from './galleon.js';
@@ -77,7 +79,7 @@ const ashMat = (uniforms) =>
     vertexShader: `attribute vec4 sd; uniform float t; uniform vec3 c; varying vec2 u; varying float kind,glow,s0;
     void main(){ u=uv*2.-1.; kind=sd.w<.52?0.:sd.w<.88?1.:2.; s0=sd.x*30.; float q=fract(sd.w*37.);
       vec3 B=vec3(40.,14.,36.), go=kind<.5?vec3(.35,.1,.12):kind<1.5?vec3(.9,.28,.3):vec3(1.,-.5,.35); vec3 s=sd.xyz*B+go*t*(.6+q); s.x+=sin(t*.5+sd.z*40.)*.9; s.y+=sin(t*.37+sd.x*50.)*.5;
-      vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.; vec3 e=smoothstep(B*.5,B*.4,abs(w-c)); float in_=e.x*e.z*smoothstep(-1.,.6,w.y)*smoothstep(13.,9.,w.y);
+      vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.; vec3 e=smoothstep(B*.5,B*.4,abs(w-c)); float in_=e.x*e.z*smoothstep(-1.,.6,w.y)*smoothstep(13.,9.,w.y)*smoothstep(4.,10.,distance(w,cameraPosition));
       float a=t*(.7+q)+s0; vec3 p; vec4 v;
       if(kind<.5){ v=viewMatrix*vec4(w,1.); v.xy+=position.xy*(.03+.045*q)*in_; glow=(.45+.55*sin(t*(.8+q)+s0))*in_; }
       else { p=position*(kind<1.5?vec3(.07+.07*q,.05+.04*q,0.):vec3(.085,.06,0.))*in_; p.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.yz; p.xy=mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7))*p.xy; v=viewMatrix*vec4(w+p,1.); glow=smoothstep(.55,1.,sin(t*(.9+q*1.4)+s0*3.)); }
@@ -133,6 +135,7 @@ class Ground {
     stage('Building bridges');
     for (const b of B) this.bridge(b);
     yield;
+    this.g.add(collar(this.pal, this.time, rng(this.lay.seed + 31), P, this.rich));
     stage('Drawing the horizon');
     this.distant();
     yield;
@@ -150,8 +153,10 @@ class Ground {
     yield;
     stage('Assembling the scenery');
     yield* thrift(this.g);
+    yield* parcels(this.g, [propMat(), this.ground]);
     stage('Bringing the ship to dock');
     this.ship = galleon(this.glow);
+    yield* thrift(this.ship);
     this.g.add(this.ship);
     this.dockShip();
     stage();
@@ -163,6 +168,7 @@ class Ground {
   dispose() {
     this.courtSurface?.map.dispose();
     this.courtSurface?.dispose();
+    this.dome.free();
     disposeTree(this.g);
   }
   dockShip() {
@@ -292,7 +298,7 @@ class Ground {
   sky() {
     this.fog = new T.Fog(this.pal.fog, 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
     if (this.pal.bright) this.fog.color.multiplyScalar(GAIN);
-    this.g.add(skyDome(this.pal, this.time));
+    this.g.add((this.dome = skyDome(this.pal, this.time, this.rich)));
   }
   clouds() {
     const B = (this.bounds = { x0: 0, x1: 0, z0: 0, z1: 0 });
@@ -302,13 +308,9 @@ class Ground {
       B.z0 = Math.min(B.z0, p.z);
       B.z1 = Math.max(B.z1, p.z);
     }
-    this.g.add(cloudSea(this.pal, this.time, this.lay.P));
+    this.g.add(cloudSea(this.pal, this.time, this.lay.P, this.rich));
     if (this.pal.style && !this.pal.bright) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich));
-    const im = cumulus(this.pal, this.R, B, this.lay.P, this.rich);
-    this.g.add(im);
-    this.anim.push((t) => {
-      im.position.x = Math.sin(t * 0.03) * 5;
-    });
+    this.g.add(cumulus(this.pal, this.time, this.R, B, this.lay.P, this.rich));
   }
 
   /* ---------- islands ---------- */
@@ -442,7 +444,7 @@ class Ground {
       embers = pal.style && !pal.bright,
       N = this.rich ? (embers ? 260 : 150) : embers ? 120 : 70,
       g = new T.InstancedBufferGeometry(),
-      q = embers ? new T.PlaneGeometry(1, 1) : pal.bright ? petalGeo() : new T.PlaneGeometry(0.17, 0.11);
+      q = embers || pal.mote ? new T.PlaneGeometry(1, 1) : petalGeo();
     g.index = q.index;
     g.setAttribute('position', q.attributes.position);
     const sd = new Float32Array(N * 4);
@@ -457,12 +459,37 @@ class Ground {
     });
     const m = new T.Mesh(
       g,
-      embers ? ashMat(u) : new T.ShaderMaterial({
-        uniforms: u,
-        side: T.DoubleSide,
-        vertexShader: `attribute vec4 sd; uniform float t; uniform vec3 c; varying float k; void main(){ vec3 B=vec3(40.,15.,36.); vec3 s=sd.xyz*B+vec3(t*(1.6+sd.w),-t*(.55+sd.w*.5),t*(.5+sd.w*.4)); s.x+=sin(t*.9+sd.w*40.)*.8; vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.5; float a=t*(1.5+sd.w*2.)+sd.x*30.; vec3 p=position; p.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.yz; p.xy=mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7))*p.xy; k=sd.w; vec3 e=smoothstep(B*.5,B*.42,abs(w-c)); gl_Position=projectionMatrix*viewMatrix*vec4(w+p*min(e.x,e.z)*(1.+sd.z*.7)*smoothstep(3.,9.,distance(w,cameraPosition)),1.);}`,
-        fragmentShader: 'varying float k; uniform vec3 a,b; void main(){gl_FragColor=vec4(mix(a,b,k)*1.1,1.);\n#include <colorspace_fragment>\n}',
-      }),
+      embers
+        ? ashMat(u)
+        : new T.ShaderMaterial({
+            uniforms: u,
+            side: T.DoubleSide,
+            // by night they are fireflies: a soft light with a small bright heart, going out and coming on again
+            ...(pal.mote && { defines: { MOTE: 1 }, transparent: true, depthWrite: false, blending: T.AdditiveBlending }),
+            vertexShader: `attribute vec4 sd; uniform float t; uniform vec3 c; varying float k,l; varying vec2 q; void main(){ vec3 B=vec3(40.,15.,36.); k=sd.w;
+              #ifdef MOTE
+                vec3 s=sd.xyz*B+vec3(t*.35,-t*.1,t*.2)*(.5+sd.w); s.x+=sin(t*.6+sd.w*40.)*1.3; s.y+=sin(t*.43+sd.x*50.)*.8; s.z+=cos(t*.5+sd.y*30.)*1.1;
+              #else
+                vec3 s=sd.xyz*B+vec3(t*(1.6+sd.w),-t*(.55+sd.w*.5),t*(.5+sd.w*.4)); s.x+=sin(t*.9+sd.w*40.)*.8;
+              #endif
+              vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.5; vec3 e=smoothstep(B*.5,B*.42,abs(w-c)); float near=smoothstep(4.,11.,distance(w,cameraPosition)), in_=min(e.x,e.z)*near;
+              #ifdef MOTE
+                q=position.xy*2.; l=in_*smoothstep(-.3,.7,sin(t*(.7+sd.x)+sd.z*40.))*smoothstep(-1.4,0.,w.y); vec4 v=viewMatrix*vec4(w,1.); v.xy+=position.xy*(.34+.3*sd.z); gl_Position=projectionMatrix*v;
+              #else
+                float a=t*(1.5+sd.w*2.)+sd.x*30.; vec3 p=position, n=vec3(0.,0.,1.); mat2 A=mat2(cos(a),-sin(a),sin(a),cos(a)), C=mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7)); p.yz=A*p.yz; p.xy=C*p.xy; n.yz=A*n.yz; n.xy=C*n.xy;
+                // full light when it lies flat to the sky, and some of it comes through when it does not
+                l=.8+.32*abs(n.y); q=vec2(0.); gl_Position=projectionMatrix*viewMatrix*vec4(w+p*in_*(1.+sd.z*.7),1.);
+              #endif
+            }`,
+            fragmentShader: `varying float k,l; varying vec2 q; uniform vec3 a,b; void main(){
+              #ifdef MOTE
+                float r=max(0.,1.-dot(q,q)); gl_FragColor=vec4(mix(a,b,k)*l*(r*r*.3+smoothstep(.9,.97,r)*1.1),1.);
+              #else
+                gl_FragColor=vec4(mix(a,b,k)*l,1.);
+              #endif
+              #include <colorspace_fragment>
+            }`,
+          }),
     );
     m.frustumCulled = false;
     this.g.add(m);
@@ -473,63 +500,22 @@ class Ground {
     this.anim.push((t) => {
       u.t.value = t;
     });
-    // slanted shafts of sun, and the far islands' waterfalls: one additive mesh
-    const P = [],
-      C = [],
-      c = new T.Color(pal.bright ? 0xffdca6 : pal.sun);
-    this.lay.P.forEach((p) => {
+    // slanted shafts of sun, and the far islands' waterfalls
+    const L = [],
+      D = pal.light.dir,
+      h = 15;
+    for (const p of this.lay.P)
       for (let i = 0; i < (p.boss ? 5 : 3); i++) {
         const a = R(TAU),
           d = R(0.35, 0.85) * p.r,
           x = p.x + Math.sin(a) * d,
           z = p.z + Math.cos(a) * d,
-          w = R(0.8, 2),
-          h = 15,
-          sx = pal.style ? (pal.light.dir[0] / pal.light.dir[1]) * h : -h * 0.53,
-          sz = pal.style ? (pal.light.dir[2] / pal.light.dir[1]) * h : h * 0.28,
-          al = R(0.1, 0.2) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.5 : 1);
-        P.push(x - w, 0, z, x + w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w * 0.7 + sx, h, z + sz);
-        for (const [q, e] of [
-          [0, 0],
-          [1, 0],
-          [1, 1],
-          [0, 0],
-          [1, 1],
-          [0, 1],
-        ])
-          C.push(q, e, al);
+          w = R(0.9, 2.1);
+        L.push([x, 0, z, w, x + (pal.style ? D[0] / D[1] : -0.53) * h, h, z + (pal.style ? D[2] / D[1] : 0.28) * h, R(0.13, 0.25) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.25 : 1)]);
       }
-    });
-    for (const [x, y, z, w] of this.falls)
-      for (const [q, e] of [
-        [0, 0],
-        [1, 0],
-        [1, 1],
-        [0, 0],
-        [1, 1],
-        [0, 1],
-      ]) {
-        P.push(x + (q - 0.5) * w * (1.8 - e * 0.8), e ? y : SEA, z + (1 - e) * w * 0.8);
-        C.push(q, e, -1);
-      }
-    const sg = new T.BufferGeometry();
-    sg.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-    sg.setAttribute('q', new T.Float32BufferAttribute(C, 3));
-    const sm = new T.Mesh(
-      sg,
-      new T.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        side: T.DoubleSide,
-        blending: T.AdditiveBlending,
-        uniforms: { c: { value: c }, t: this.time },
-        vertexShader: 'attribute vec3 q; varying vec3 k; void main(){k=q;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader:
-          'varying vec3 k; uniform vec3 c; uniform float t; void main(){float s=sin(k.x*3.1416); if(k.z<0.){ float f=fract(k.y*3.+t*.35+sin(k.x*19.)*.35); gl_FragColor=vec4(c,s*(.22+.3*smoothstep(.5,1.,f))*smoothstep(0.,.35,k.y)); } else gl_FragColor=vec4(c,s*s*(.75+.25*sin(k.x*17.))*smoothstep(0.,.12,k.y)*(1.-k.y)*k.z);}',
-      }),
-    );
-    sm.renderOrder = 7;
-    this.g.add(sm);
+    for (const [x, y, z, w] of this.falls) L.push([x, SEA, z + w * 0.8, w / 2, x, y, z, -1]);
+    // a phone draws every other shaft: they are wide, and each is paid for by the pixel
+    this.g.add(shafts(this.rich ? L : L.filter((q, i) => q[7] < 0 || i % 2), new T.Color(pal.bright ? 0xffdca6 : pal.sun), this.time, this.push));
   }
   distant() {
     // islands nobody has a bridge to, out in the haze: some higher, some half sunk in the cloud
@@ -575,7 +561,7 @@ class Ground {
         ns = i * 9.1,
         edge = (a) => 11 * (0.8 + noise(Math.cos(a) * 1.6 + ns, Math.sin(a) * 1.6) * 0.45),
         k = s / 11,
-        n = pal.bright ? 30 : 22,
+        n = pal.style ? 30 : 22,
         pos = [x, y + 0.5 * k, z],
         col = [g.r * 1.1, g.g * 1.1, g.b * 1.1],
         kk = [0, TURF, 0],
@@ -588,18 +574,18 @@ class Ground {
         ind.push(0, q + 1, ((q + 1) % n) + 1);
       }
       L.grid(pos, col, kk, ind);
-      // in daylight they are bare crags with a little moss, and long roots of stone
-      cliff(L, { edge, ns, depth: pal.bright ? 1.7 : 1.1, seg: n, skip: pal.bright ? 1 : 2, at: [x, y, z], scale: k, grass: pal.bright ? moss : g, r0, r1 });
+      // bare crags with a little moss, and long roots of stone
+      cliff(L, { edge, ns, depth: pal.bright ? 1.7 : 1.1, seg: n, skip: pal.style ? 1 : 2, at: [x, y, z], scale: k, grass: pal.style ? moss : g, r0, r1 });
       const tall = pal.style || i === 1 || i % 3 === 0;
       for (let q = 0; q < (pal.style ? 3 : 6); q++) {
         const a = R(TAU),
           d = R(0.45, 0.8) * s,
           h = s * R(0.13, 0.24);
         // a tree this far away is a handful of tufts
-        for (let f = 0; f < (pal.bright ? 18 : pal.style ? 7 : 1); f++) {
-          const w = pal.bright ? h * R(0.2, 0.38) : pal.style ? h * R(0.34, 0.56) : h,
+        for (let f = 0; f < (pal.style ? 18 : 1); f++) {
+          const w = pal.style ? h * R(0.2, 0.38) : h,
             u = pal.style ? h * 0.75 : 0;
-          S.add(ico(1, pal.bright ? 0 : 1), pal.style ? (pal.tufts ?? (near ? [0x1c2418, 0x4a5236] : [0x57343e, 0x96646e])) : pal.leaf, {
+          S.add(ico(1, pal.style ? 0 : 1), pal.style ? (pal.tufts ?? (near ? [0x1c2418, 0x4a5236] : [0x57343e, 0x96646e])) : pal.leaf, {
             p: [x + Math.sin(a) * d + (u && R(-u, u)), y + h * 0.7 + (u && R(0, u)), z + Math.cos(a) * d + (u && R(-u, u))],
             s: [w, w * 0.8, w],
           });
@@ -758,13 +744,23 @@ export class World extends Halcyon(Scenery(Ground)) {
         m.setMatrixAt(k, M);
         m.setColorAt(k++, this.turf(c, p.x + x, p.z + z).multiplyScalar(R(0.96, 1.1)));
       }
-      l.n = m.count = k;
-      m.position.set(p.x, 0, p.z);
-      m.receiveShadow = true;
-      m.computeBoundingSphere();
-      l.m = m;
-      this.lawns.push(l);
-      this.g.add(m);
+      // in quarters or so, since it is seldom all in view. Each keeps the order in which its tufts were sown
+      const T4 = m.instanceMatrix.array,
+        at = (o) => Float32Array.from({ length: k }, (_, i) => T4[i * 16 + o]);
+      for (const ids of lots(k, at(12), at(14), 700, 90, 9)) {
+        const q = new T.InstancedMesh(tuft, grass, ids.length);
+        q.instanceColor = new T.InstancedBufferAttribute(new Float32Array(ids.length * 3), 3);
+        ids.forEach((id, i) => {
+          for (let e = 0; e < 16; e++) q.instanceMatrix.array[i * 16 + e] = T4[id * 16 + e];
+          for (let e = 0; e < 3; e++) q.instanceColor.array[i * 3 + e] = m.instanceColor.array[id * 3 + e];
+        });
+        q.position.set(p.x, 0, p.z);
+        q.receiveShadow = true;
+        q.computeBoundingSphere();
+        fix(q);
+        this.lawns.push({ p, n: ids.length, m: q });
+        this.g.add(q);
+      }
       yield;
       // flowers come up in drifts of one colour
       const hues = fine ? [0xffffff, 0xfff0c0, 0xf0c94e, 0xffffff] : [this.pal.leaf[1], 0xffffff, this.pal.leaf[0], 0xffd873];

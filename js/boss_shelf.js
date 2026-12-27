@@ -1,6 +1,7 @@
 // The bodies of those who wait on the Halcyon Shelf besides the Kindly Light: Pascal, the Nine Doves, Dame Parasol and the Other Guest, after
 // their turnarounds in concept-art/bosses/roster/01_halcyon_shelf. What they do is in boss_court.js and court_patterns.js.
 import { T, angDiff, charMat, clamp, damp } from './gfx.js';
+import { standIn } from './standin.js';
 import { unpack } from './mesh.js';
 import { sheet } from './painted.js';
 import { REST, hostModel } from './host.js';
@@ -622,8 +623,8 @@ function skeleton(M, who, geo) {
     sk = new T.Skeleton(all, all.map((b) => b.inv));
   mesh.bind(sk, new T.Matrix4());
   mesh.boundingSphere = new T.Sphere(V(0, 1.2, 0), 14); // her crown may be on somebody else's head
-  mesh.castShadow = true;
   M.body.add(mesh);
+  standIn(mesh);
   M.drop = () => sk.dispose();
   return J;
 }

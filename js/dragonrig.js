@@ -68,7 +68,7 @@ function hide(mat) {
          }`,
         )
         .replace(
-          'outgoingLight=mix(outgoingLight,uFlashC,uFlash);',
+          'outgoingLight=mix(outgoingLight,FLASH,uFlash);',
           `{ vec3 q=vB*vec3(.62,.5,.42); float a=tw(q.x+.9*tw(q.y*1.3+q.z*.7)+.3*tw(q.z*3.3+q.x*2.3)), b=tw(q.z*.8+1.1*tw(q.x*1.5-q.y*.9)+.28*tw(q.z*3.7+q.y*2.1)), n=min(a,b);
            // mended with gold; when the sun burns through, the gold is alight
            float w=.008+.02*uCrack, k=1.-smoothstep(w,w+.012+min(px*.35,.012),n), beat=.65+.35*sin(uClock*3.-S*.35);
@@ -78,7 +78,7 @@ function hide(mat) {
            float d=(S-uSun)/2.1, L=exp(-d*d)*uGlow, rb=smoothstep(.1,.22,tw((S+.35*cos(an))/.62))*(.35+.65*smoothstep(3.1,1.2,abs(an-1.75)*1.9));
            vec3 fire=mix(vec3(1.5,.3,.05),vec3(3.4,2.2,.9),clamp(L*1.1-.15,0.,1.));
            outgoingLight=mix(outgoingLight,fire,clamp(L*1.7,0.,1.)*rb*body); outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.35,.95,.7)+vec3(.25,.08,.0),clamp(L*2.,0.,1.)*(1.-rb)*body); }
-         outgoingLight=mix(outgoingLight,uFlashC,uFlash);`,
+         outgoingLight=mix(outgoingLight,FLASH,uFlash);`,
         );
   };
   mat.customProgramCacheKey = () => 'dragon';

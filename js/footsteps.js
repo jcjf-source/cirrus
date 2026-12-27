@@ -39,3 +39,17 @@ export function footing(world, { x, z }, pools) {
   if (p.flags?.some(poly => onFlag(poly, u, v))) return 'stone';
   return 'grass';
 }
+
+// is there anything to drip on? A little in from the rim, so that no puddle hangs over it
+export function grounded({ lay: { P, B } }, x, z, pad = 0.2) {
+  for (const p of P) if (Math.hypot(x - p.x, z - p.z) < p.r - pad) return true;
+  for (const b of B) {
+    const A = P[b.a],
+      C = P[b.b],
+      ex = C.x - A.x,
+      ez = C.z - A.z,
+      t = Math.min(1, Math.max(0, ((x - A.x) * ex + (z - A.z) * ez) / (ex * ex + ez * ez)));
+    if (Math.hypot(x - A.x - ex * t, z - A.z - ez * t) < b.w - pad) return true;
+  }
+  return false;
+}

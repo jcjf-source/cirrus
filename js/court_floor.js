@@ -235,6 +235,7 @@ export function inlaidFloor(w, base, plan) {
   map.anisotropy = base.map.anisotropy;
   const surface = base.clone();
   surface.defines = { ...base.defines };
+  surface.onBeforeCompile = base.onBeforeCompile; // a clone forgets how it was polished
   surface.map = map;
   // The relief belongs to the shared base, but this map has only one owner.
   w.courtSurface = surface;

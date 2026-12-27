@@ -4,6 +4,7 @@
 // from tools/boss_stag.mjs.
 import { T, TAU, GLOW, clamp, lerp, damp, angDiff, rand, pick, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
+import { standIn } from './standin.js';
 import { sheet } from './painted.js';
 import { DANGER, FLAME, PETAL as LEAFLET } from './fx.js';
 import { land, shed as shedding, sweep, wake, boltOf } from './ruler_fx.js';
@@ -390,7 +391,8 @@ export function stagModel({ M, body, add, lit }) {
     bloom = mesh(G.bloom, petal),
     lamps = mesh(G.glow, glow),
     fire = mesh(G.fire, glow);
-  skin.castShadow = bloom.castShadow = true;
+  standIn(skin);
+  standIn(bloom, 16);
   fire.visible = false;
 
   const b = (k) => bones[AT[k]],
