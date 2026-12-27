@@ -4,6 +4,7 @@ import { T, clamp } from './gfx.js';
 import { sfx } from './audio.js';
 import { cue, ease, effect, GOLD, WATER } from './court_stage.js';
 import { direction, offset, point } from './court_moves.js';
+import { strike } from './ruler_fx.js';
 import { hitsKnot } from './court_rules.js';
 import { servingRow, swallowed } from './harvest_rules.js';
 import { cloche, placeSetting, groundBand, mouth, poseBite, BLOOM } from './orchard_props.js';
@@ -97,7 +98,7 @@ function course(m, vertical, last) {
     for (const part of row.parts) {
       if (row.open && part === row.parts[1]) continue;
       const { yaw, len, w } = part;
-      g.fx.decal('line', part.x, part.z, { yaw, len, w, solid: 1, dur: 0.22, c: BLOOM, fade: 1 });
+      strike(g, e, part, offset(part, yaw, len), w);
     }
     sfx('wedge', 1, g.pan(row.bell.x));
     g.shake(0.56);
@@ -140,6 +141,14 @@ function crawl(m) {
   m.wind('crawl', 1.08, 1.92, 'charge');
   const to = g.world.clampPos(offset(m.target, m.yaw, 2.5), e.r + 0.5);
   m.rush(to, 1.08, 4.4, false);
+  m.at(1.6, () => {
+    // the cloth comes over and the plates come with it
+    const at = offset(e, e.face, 1.6);
+    g.fx.blast(at.x, at.z, 5, 0x6a1230, 0xffe7c2);
+    g.fx.gust(at.x, at.z, e.face, 5.5, 2.2, 0xc9a99a, 0xfff6e6);
+    g.fx.shards(at.x, 1.2, at.z, 18, porcelain, 10);
+    g.shake(0.3);
+  });
   m.at(1.78, () => {
     const yaw = e.face = direction(e, m.p);
     m.wind('gnash', 0.92, 1.56, 'slam');

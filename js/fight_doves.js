@@ -1,9 +1,10 @@
 import { T } from './gfx.js';
 import { sfx } from './audio.js';
-import { DANGER } from './fx.js';
+import { DANGER, FEATHER } from './fx.js';
 import { between, direction, distance, offset, point } from './court_moves.js';
 import { gather } from './flock.js';
 import { guardCount } from './shelf.js';
+import { shed } from './ruler_fx.js';
 import { cue, ease, effect, GOLD, scenery, CourtTurn, stage } from './court_stage.js';
 
 const living = (e) => e.flock.filter((f) => !f.dead);
@@ -103,6 +104,7 @@ function pass(m) {
     if (u === 1) {
       crownTo(e, target);
       g.fx.ring(target.x, target.z, 1.9, GOLD);
+      g.fx.sparks(target.x, altitude(target), target.z, 14, [GOLD, 0xfff1d6], 8);
       sfx('ready');
     }
   });
@@ -130,7 +132,7 @@ function diveBird(m, f) {
   f.flight = { dive: true };
   const lane = m.mark('line', start.x, start.z, { yaw: f.face, w: 1.8, len: distance(start, stop), dur: 0.93 });
   let touched = false, struck = false;
-  m.during(1.46, (u) => {
+  m.during(1.46, (u, dt) => {
     if (disabled(f) || !f.flight) {
       g.fx.kill(lane);
       regroup(f, q);
@@ -141,6 +143,9 @@ function diveBird(m, f) {
       struck = true;
       cue(f, 'dive', 0.53 * q);
       sfx('swing', 0.35, g.pan(f.x));
+      const reach = distance(start, stop);
+      g.fx.lance(start.x, start.z, f.face, reach, 1.5, 0x8f8478, 0xfff8ea, { dur: 0.75, y: 1 });
+      g.fx.strew(FEATHER, 9, (k) => [start.x + (stop.x - start.x) * k, start.z + (stop.z - start.z) * k], 1, [0xfff6e4, 0xe9dcc6], 2.5, { g: 1.2 });
     }
     const prev = point(f), t = Math.min(1, (u * 1.46 - 0.93) / 0.53);
     f.x = start.x + (stop.x - start.x) * t;
@@ -209,6 +214,10 @@ function strand(m, f) {
     }
     if (u === 1) {
       g.blow(e, (x, z) => between({ x, z }, a, b, 0.575), e.dmg);
+      // it goes off along its whole length, barbs and all
+      g.fx.lance(a.x, a.z, direction(a, b), length, 1.3, 0x5a0f26, 0xffd9c4, { dur: 0.4, y: 0.95 });
+      g.fx.lance(b.x, b.z, direction(b, a), length, 0.9, 0x5a0f26, 0xffd9c4, { dur: 0.3, y: 0.7 });
+      for (let k = 1; k < 5; k++) g.fx.sparks(a.x + (b.x - a.x) * k / 5, 0.9, a.z + (b.z - a.z) * k / 5, 5, [GOLD, 0xffb0a0, 0xffffff], 9);
       regroup(f, m.q);
     }
   });
@@ -247,6 +256,8 @@ function talons(m) {
 function scream(m) {
   m.wind('scream', 1.18, m.two ? 2.1 : 1.68);
   m.pulse(m.e, 5, 1.18);
+  // the breath before it: the air goes in
+  m.at(0.5, () => m.g.fx.crest(m.e.x, m.e.z, 5, 1, 0.9, 0x9c8f82, 0xffe9d2, { dur: 0.62 * m.q, lean: 0.5 }));
   m.at(1.18, () => m.volley(m.e, 14));
   if (m.two) m.at(1.64, () => m.volley(m.e, 14, m.yaw + Math.PI / 14));
   m.end(m.two ? 2.1 : 1.68, 0.38);
@@ -263,7 +274,10 @@ function crash(g, e) {
   m.at(0.48, () => {
     m.cue('grounded', 2.1);
     m.exposed(2.1 * m.q);
-    g.fx.dust(e.x, e.z, 24, 4);
+    g.fx.blast(e.x, e.z, 5, 0x71665a, 0xfff0d0);
+    g.fx.crack(e.x, e.z, 3.2);
+    g.fx.dust(e.x, e.z, 18, 3.4);
+    shed(g, e, 1.4, 34, 9);
     g.shake(0.7);
     sfx('land');
   });

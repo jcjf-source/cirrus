@@ -1,6 +1,7 @@
 import { T, clamp } from './gfx.js';
 import { sfx } from './audio.js';
-import { DANGER } from './fx.js';
+import { DANGER, DROP } from './fx.js';
+import { shed } from './ruler_fx.js';
 import { distance, offset, point } from './court_moves.js';
 import { aroundBasin, remember, vaultPath } from './court_rules.js';
 import { ease, effect, scenery, CourtTurn, WATER } from './court_stage.js';
@@ -70,7 +71,7 @@ function slam(m) {
   const end = offset(m.e, m.yaw, 9.1);
   m.line(m.e, end, 4, 1.32, 1.2);
   m.at(1.32, () => {
-    m.g.fx.crack(end.x, end.z, 4);
+    m.g.fx.crack(end.x, end.z, 4, 1.8, 0.6, 0x8fdcff);
     m.g.shake(0.52);
   });
   m.end(1.98);
@@ -81,13 +82,19 @@ function slap(m) {
   m.wind('slap', 1.06, 1.78);
   m.pulse(e, 3.6, 1.06);
   m.at(1.06, () => {
-    const wave = new T.Mesh(new T.RingGeometry(0.92, 1, 96),
-      new T.MeshBasicMaterial({ color: DANGER, transparent: true, opacity: 0.78, depthWrite: false }));
-    wave.rotation.x = -Math.PI / 2;
-    wave.position.set(e.x, 0.16, e.z);
     const reach = B.r + distance(e, B) + 1;
     const radius = (u) => 2.8 + (reach - 2.8) * u;
-    effect(m, wave, 1.74, (u) => wave.scale.setScalar(radius(u)));
+    // The water is his. The red line at the foot of it is where it hurts.
+    const { x, z } = e, seed = Math.random();
+    effect(m, null, 1.74, (u) => {
+      const r = radius(u), up = Math.min(1, u * 8 + 0.4) * (1.7 - 0.7 * u);
+      g.fx.wall(x, z, 0, TAU, r * 0.97, up, u * 0.55, 0x2f6f96, 0xe2f7ff, 1, seed);
+      g.fx.wall(x, z, 0, TAU, r, 0.42, u * 0.55, DANGER, 0xffb09a, 1, seed + 0.4);
+      for (let i = 0; i < 2; i++) {
+        const a = Math.random() * TAU;
+        g.fx.mote(x + Math.sin(a) * r, up * 0.8, z + Math.cos(a) * r, { k: DROP, c: i ? 0xffffff : 0x9fdcf5, vx: Math.sin(a) * 5, vz: Math.cos(a) * 5, vy: 2.4, g: 13, s: 0.24, l: 0.6 });
+      }
+    });
     let last = radius(0);
     m.during(1.74, (u) => {
       const r = radius(u), inside = (x, z) => {
@@ -141,7 +148,8 @@ function vault(g, e) {
   e.landing = offset(e.B, m.yaw, clamp(distance(e.B, m.p), 5.7, e.B.r - 3.5));
   m.wind('vault', impact, 2.44, 'slam');
   m.at(impact * 0.43, () => {
-    g.fx.sparks(e.B.x, LEVEL, e.B.z, 42, [WATER, 0xe3f6ff], 14);
+    g.fx.crest(e.B.x, e.B.z, 1, 2.6, 4.2, 0x2f6f96, 0xe2f7ff, { of: 0, dur: 0.75, lean: 0.15, y: LEVEL - 0.1 });
+    g.fx.scatter(DROP, e.B.x, LEVEL + 0.4, e.B.z, 40, [0xbfeeff, 0x7fcbe8, 0xffffff], 10, { r: 2, up: 1.5, g: 14, drag: 0.6, s0: 0.16, s1: 0.4 });
     g.fx.ring(e.B.x, e.B.z, 3, WATER, 0.52, LEVEL + 0.08);
     sfx('heavy');
   });
@@ -155,9 +163,7 @@ function vault(g, e) {
     e.m.level = 0;
     e.notice = '';
     g.world.solids.push(e.basin);
-    g.fx.sparks(e.x, 0.3, e.z, 36, [WATER, 0xffffff], 12);
-    g.fx.ring(e.x, e.z, 4.3, WATER, 0.5);
-    g.fx.crack(e.x, e.z, 3.5);
+    shed(g, e, 0.6, 26, 9);
     g.shake(0.7);
     sfx('land');
   });
@@ -173,7 +179,7 @@ export const guest = {
     go(yaw, e.d.spd * e.sp);
   },
   outro(g, e) {
-    if (e.onFoot) g.fx.pool(e.x, e.z, 4.7, guest.death + guest.settle, WATER);
+    if (e.onFoot) g.fx.splat(e.x, e.z, 4.4, 0x3f86ab, 0xe9faff, guest.death + guest.settle + 1.2);
   },
   start(g, e) {
     e.actions = [];

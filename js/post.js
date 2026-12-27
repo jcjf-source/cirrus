@@ -22,7 +22,7 @@ export class Post {
     this.wash = 0;
     this.dark = 0;
     this.pre = mat(
-      `varying vec2 v; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.); vec3 s=min(texture2D(t,v+o*px).rgb,vec3(3.5)); c+=s*smoothstep(1.3,2.4,max(s.r,max(s.g,s.b))); } gl_FragColor=vec4(c*.25,1.); }`,
+      `varying vec2 v; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.); vec3 s=texture2D(t,v+o*px).rgb; if(!(dot(s,s)<1e7)) s=vec3(0.); /* one broken pixel would bloom into a square */ s=clamp(s,0.,3.5); c+=s*smoothstep(1.3,2.4,max(s.r,max(s.g,s.b))); } gl_FragColor=vec4(c*.25,1.); }`,
       { t: { value: null }, px: { value: new T.Vector2() } },
     );
     this.dn = mat(
@@ -42,7 +42,7 @@ export class Post {
       void main(){ vec2 u=v; for(int i=0;i<3;i++){ if(w[i].w>0.){ vec2 d=(v-w[i].xy)*vec2(asp,1.); float l=length(d), e=(l-w[i].z)/.055; u-=normalize(d+1e-5)*exp(-e*e)*w[i].w*(e<0.?-1.:1.)*.5; } }
         vec2 q=v-.5; vec3 c; if(kick>.05){ vec2 o=q*kick*.009; c=vec3(texture2D(t,u-o).r,texture2D(t,u).g,texture2D(t,u+o).b); } else c=texture2D(t,u).rgb;
         if(om.z>0.){ float o=0.; for(int i=0;i<4;i++) o+=texture2D(oc,u+vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*om.xy).r; o*=.25; c*=mix(vec3(1.),mix(vec3(.32,.33,.41),vec3(1.),o),om.z); }
-        vec3 h=texture2D(b,u).rgb*glow; h=mix(h,dot(h,vec3(.3,.59,.11))*vec3(1.25,.98,.6),.35); /* light spills out warm */ c+=h/(1.+dot(h,vec3(.3))); /* a crowd of lights must not add up to white */ c=film(max(c,0.)); c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
+        vec3 h=texture2D(b,u).rgb*glow; h=mix(h,dot(h,vec3(.3,.59,.11))*vec3(1.25,.98,.6),.35); /* light spills out warm */ c+=h/(1.+dot(h,vec3(.3))); /* a crowd of lights must not add up to white */ c=film(clamp(c,0.,90.)); c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
         float l=dot(c,vec3(.3,.59,.11)), hue=max(c.r,max(c.g,c.b)); hue=(hue-min(c.r,min(c.g,c.b)))/max(hue,.001);
         // the world is muted; what is painted in one pure colour is a sign of something, and stays as loud as it was
         c=mix(vec3(l),c,mix(sat,1.06,smoothstep(.68,.84,hue)*smoothstep(.25,.5,l+hue*.2)));

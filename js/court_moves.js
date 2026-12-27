@@ -1,7 +1,7 @@
 // Shared vocabulary for the courts. All timings go through bossTurn, so Tailwind
 // speeds up the warning and the hit together and a dead boss cannot finish a cast.
 import { sfx } from './audio.js';
-import { DANGER } from './fx.js';
+import { boltOf, land, strike, wake } from './ruler_fx.js';
 
 const { sin, cos, PI, hypot, atan2 } = Math;
 export const point = ({ x, z }) => ({ x, z });
@@ -66,8 +66,7 @@ export class Turn {
     this.mark('circle', x, z, { r, dur: delay });
     this.at(delay, () => {
       this.strike();
-      g.fx.ring(x, z, r, DANGER, 0.32);
-      g.fx.beam(x, z, r * 0.45, GOLD, 0.27, 6);
+      land(g, e, x, z, r);
       sfx('boom', 0.55, g.pan(x));
       const hit = g.blow(e, (a, b) => hypot(a - x, b - z) <= r, e.dmg * damage);
       result?.(hit);
@@ -80,7 +79,7 @@ export class Turn {
     this.at(delay, () => {
       const { g, e } = this;
       this.strike();
-      g.fx.decal('line', a.x, a.z, { w: width, len, yaw, solid: 1, dur: 0.2, c: GOLD, fade: 1 });
+      strike(g, e, a, b, width);
       sfx('swing', 0.55, g.pan(a.x));
       const hit = g.blow(e, (x, z) => between({x, z}, a, b, width / 2), e.dmg * damage);
       result?.(hit);
@@ -99,7 +98,7 @@ export class Turn {
     this.strike();
     for (let i = 0; i < count; i++) {
       const f = yaw + spread * ((i + 0.5) / count - 0.5);
-      g.shoot(from.x, from.z, f, speed, e.dmg * 0.63, 0.32, { curl, telegraph: 'boss' });
+      g.shoot(from.x, from.z, f, speed, e.dmg * 0.63, 0.32, { curl, telegraph: 'boss', look: boltOf(e) });
     }
     sfx('choir', 0.5, g.pan(from.x));
   }
@@ -113,16 +112,16 @@ export class Turn {
       let hit = false, touched = false;
       this.strike();
       sfx('heavy');
-      this.during(0.52, (u) => {
+      this.during(0.52, (u, dt) => {
         e.x = start.x + (stop.x - start.x) * u;
         e.z = start.z + (stop.z - start.z) * u;
+        wake(g, e, yaw, dt, width * 0.36);
         if (!touched && distance(e, g.p) < width * 0.5) {
           touched = true;
           hit = g.bossHit(e.dmg * 1.2, e) || (g.practice?.safe && !(g.p.inv > 0));
         }
         if (u === 1) {
-          g.fx.dust(e.x, e.z, 16, 2);
-          g.fx.ring(e.x, e.z, width, GOLD);
+          land(g, e, e.x, e.z, width);
           g.shake(0.5);
           if (!hit && miss) this.exposed(2.3);
         }

@@ -10,6 +10,7 @@ import {
   Marks,
   Flares,
   Warnings,
+  Strokes,
   SLASH,
   RING,
   SHAFT,
@@ -25,17 +26,25 @@ import {
   dash,
 } from './fxkit.js';
 import { Skills } from './fxskills.js';
+import { Blows } from './fxblows.js';
 export const DANGER = 0xf0302e;
 const COL = '\n#include <colorspace_fragment>\n';
 const O = new T.Object3D(),
   C = new T.Color(),
   HOT = new T.Color(0xff5a34).multiplyScalar(4),
-  COLD = new T.Color(0x140d12);
+  COLD = new T.Color(0x140d12),
+  WHITE = new T.Color(0xffffff),
+  glow = new T.Color();
 // particle shapes
 export const SOFT = 0,
   SPARK = 1,
   FLAME = 2,
-  PUFF = 3;
+  PUFF = 3,
+  FEATHER = 4,
+  PETAL = 5,
+  DROP = 6,
+  DUST = 7,
+  STRAW = 8;
 const INK = 0x100c14;
 
 class Core {
@@ -46,10 +55,11 @@ class Core {
     this.q = 2;
     this.sweeps = new Sweeps(scene);
     this.marks = new Marks(scene);
+    this.strokes = new Strokes(scene);
     this.flares = new Flares(scene);
     this.warnings = new Warnings(scene);
     // motes: soft lights, four-point sparks, little flames and rolling ink
-    const N = (this.N = 420);
+    const N = (this.N = 480);
     this.pt = [];
     this.pi = 0;
     const g = new T.BufferGeometry();
@@ -70,8 +80,15 @@ class Core {
         fragmentShader: `varying vec3 c; varying vec4 k; uniform sampler2D N; void main(){ vec2 p=gl_PointCoord*2.-1.; p.y=-p.y; float r=length(p),al; vec3 q=c;
           if(k.y<.5){ al=pow(max(0.,1.-r),1.3); q=mix(c,vec3(1.),smoothstep(.5,0.,r)*.6); }
           else if(k.y<1.5){ float s=sin(k.z),o=cos(k.z); p=abs(vec2(o*p.x-s*p.y,s*p.x+o*p.y)); float d=min(p.x*4.5+p.y,p.y*4.5+p.x); al=smoothstep(1.,.8,d); q=mix(c*1.35,vec3(2.4),smoothstep(.75,.3,d)); }
-          else if(k.y<2.5){ float n=texture2D(N,p*.16+k.z+vec2(0.,k.w*.5)).r-.5, y=p.y*.5+.5; float w=.42*sqrt(max(0.,y))*(1.-y)*1.9, d=abs(p.x+n*y*1.5)-w; al=smoothstep(.02,-.05,d); q=mix(c*.35,mix(c*1.7,vec3(1.9,.42,.09),step(c.g,.1)*.45*k.w),smoothstep(-.04,-.02-w*.35,d)); }
-          else { float n=texture2D(N,p*.13+k.z).r, e=r*.78+(1.-k.w)*.62; al=smoothstep(e-.17,e+.06,n+.3)*smoothstep(1.,.7,r); q=c*mix(.84,1.12,smoothstep(-.4,.35,p.y-p.x*.5+(n-.5)*1.4)); }
+          else if(k.y<2.5){ float n=texture2D(N,p*.16+k.z+vec2(0.,k.w*.5)).r-.5, y=p.y*.5+.5; float w=.42*sqrt(max(0.,y))*(1.-y)*1.9, d=abs(p.x+n*y*1.5)-w; al=smoothstep(.08,-.16,d); q=mix(c*.35,mix(c*1.7,vec3(1.9,.42,.09),step(c.g,.1)*.45*k.w),smoothstep(-.04,-.02-w*.35,d)); }
+          else if(k.y>3.5){ // light things that turn over as they fall
+            float a=k.z+k.w*5., s=sin(a), o=cos(a), f=.35+.65*abs(cos(k.w*8.+k.z)); vec2 u=vec2(o*p.x-s*p.y,s*p.x+o*p.y);
+            if(k.y<4.5){ u.x/=f; u.x+=u.y*u.y*.16; float y=u.y*.5+.5, w=.34*pow(max(0.,sin(3.1416*pow(y,.75))),.7)*step(.12,y)+.02, d=abs(u.x)-w; al=smoothstep(.03,-.03,d)*step(abs(u.y),.98); float barb=sin((u.y*1.1+abs(u.x)*1.5)*30.); al*=1.-.5*smoothstep(.55,.95,barb)*smoothstep(-.2,-.02,d); q=c*mix(.66,1.12,smoothstep(-.3,.3,u.x)); q=mix(q,c*.5,smoothstep(.05,.02,abs(u.x))); }
+            else if(k.y<5.5){ u.x/=f; float w=.56*sqrt(max(0.,1.-u.y*u.y))*(.72+.3*u.y), d=abs(u.x)-w+.16*smoothstep(.55,1.,u.y)*smoothstep(.22,.0,abs(u.x)); al=smoothstep(.03,-.05,d); q=mix(c*1.12,mix(c,vec3(1.),.45),smoothstep(.2,-.9,u.y)); q*=mix(.72,1.,smoothstep(-.35,.3,u.x)); }
+            else if(k.y<6.5){ float d=r-.62; al=smoothstep(.05,-.04,d); float e=smoothstep(-.4,.0,d); q=mix(c*.55,c*1.25,e); q=mix(q,vec3(2.1),smoothstep(.2,.08,length(p-vec2(-.2,.24)))); }
+            else if(k.y<7.5){ float n=texture2D(N,p*.17+k.z+vec2(0.,k.w*.12)).r, n2=texture2D(N,p*.4+k.z).r; al=smoothstep(1.,.12,r+(n-.5)*.9)*(.45+.55*n2)*smoothstep(1.,.8,r); q=c*mix(.74,1.1,smoothstep(-.5,.5,p.y-p.x*.4+(n-.5))); }
+            else { float d=max(abs(u.x)-.1*(1.-u.y*u.y),abs(u.y)-.85); al=smoothstep(.05,-.03,d); q=c*mix(.7,1.25,smoothstep(-.8,.8,u.y)); } }
+          else { float n=clamp((texture2D(N,p*.3+k.z).r-.5)*1.7+.5,0.,1.), d=n*1.1+.12-r-(1.-k.w)*.6; al=smoothstep(0.,.5,d)*smoothstep(1.,.75,r)*.85; q=c*mix(.84,1.12,smoothstep(-.4,.35,p.y-p.x*.5+(n-.5)*1.4)); }
           al*=k.x; if(al<.01) discard; gl_FragColor=vec4(q,al);${COL}}`,
       }),
     );
@@ -104,7 +121,7 @@ class Core {
     this.ki = 0;
     this.spm = pool(this.K, body, stone, false, true);
     this.vem = pool(this.K, seam, light, true);
-    this.slm = pool(60, slabGeo(), stone, false, true);
+    this.slm = pool(60, slabGeo(), stone, true, true);
     // streaking sparks
     this.Q = 150;
     this.sk = many(this.Q);
@@ -201,25 +218,26 @@ class Core {
   flash(mode, x, y, z, rot, w, h, dur, A, B, al = 1) {
     return this.add(null, dur, (t) => this.flares.add(mode, x, y, z, rot, w, h, t, A, al, B));
   }
-  crack(x, z, r, dur = 2.2, cave = 0, B = 0xa8324e) {
+  crack(x, z, r, dur = 2.2, cave = 0, B = 0xc9743a) {
     const s = rand(1),
+      ember = new T.Color(B),
       yaw = rand(TAU);
-    return this.add(null, dur, (t) => this.marks.add(CRACKS, x, 0.05, z, yaw, r * 1.12, r * 1.12, t, cave, s, 0x0b080f, 0.92, B));
+    return this.add(null, dur, (t) => this.marks.add(CRACKS, x, 0.05, z, yaw, r * 1.12, r * 1.12, t, cave, s, 0x0b080f, 0.92, dur > 3 ? glow.copy(ember).multiplyScalar(Math.max(0, 1 - (t * dur) / 1.6)) : B)); // a crack may stay for half a minute; the fire in it may not
   }
-  dust(x, z, n, r, c = 0xe8dbe0) {
+  dust(x, z, n, r, c = 0xd9cdc6) {
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU + rand(0.3),
-        v = rand(0.7, 1.2) * r * 2.4;
-      this.mote(x + Math.sin(a) * r * 0.3, 0.3, z + Math.cos(a) * r * 0.3, {
+      const a = (i / n) * TAU + rand(0.5),
+        v = rand(0.6, 1.25) * r * 2.4;
+      this.mote(x + Math.sin(a) * r * 0.3, 0.35, z + Math.cos(a) * r * 0.3, {
         vx: Math.sin(a) * v,
         vz: Math.cos(a) * v,
-        vy: rand(0.4, 1.8),
-        s: rand(0.8, 1.5),
-        l: rand(0.4, 0.75),
+        vy: rand(0.3, 1.7),
+        s: rand(1.3, 2.3),
+        l: rand(0.5, 0.95),
         c,
-        k: PUFF,
-        drag: 4.5,
-        al: 0.62,
+        k: DUST,
+        drag: 4.2,
+        al: 0.5,
       });
     }
   }
@@ -278,7 +296,9 @@ class Core {
     p.rz = o.lean === undefined ? rand(-0.3, 0.3) : 0;
     p.hold = o.hold ?? 0.42;
     p.slab = !!o.slab;
+    p.hot = o.hot ?? HOT;
     p.crumb = o.crumb ?? 0;
+    p.tone = o.tone ?? null; // slabs only: lifts the black glass to the stone of the floor they came out of
   }
   // f runs every frame with t from 0 to 1. mesh may be null for effects painted through the batches
   add(mesh, dur, f) {
@@ -309,7 +329,7 @@ class Core {
 
   /* warnings: the fill reaches the edge at the moment it lands */
   decal(kind, x, z, o = {}) {
-    // circle{r} cone{r,half,yaw} line{len,w,yaw}
+    // circle{r} cone{r,half,yaw} line{len,w,yaw}. inner: only the outside of a circle, from there outwards
     const m = new T.Object3D(),
       line = kind === 'line',
       c = o.c ?? DANGER;
@@ -331,6 +351,7 @@ class Core {
         c,
         a,
         o.solid ? 0 : 1,
+        o.inner || 0,
       );
     });
   }
@@ -399,7 +420,7 @@ class Core {
   }
   update(dt) {
     this.now += dt;
-    for (const b of [this.sweeps, this.marks, this.flares, this.warnings]) b.i = 0;
+    for (const b of [this.sweeps, this.marks, this.strokes, this.flares, this.warnings]) b.i = 0;
     this.lkm.count = this.hkm.count = 0;
     for (const i of this.items)
       if (!i.dead) {
@@ -412,6 +433,7 @@ class Core {
     this.drawBeacons(dt);
     this.sweeps.end();
     this.marks.end();
+    this.strokes.end();
     this.flares.end();
     this.warnings.end();
     for (const m of [this.lkm, this.hkm]) if (m.count) m.instanceMatrix.needsUpdate = true;
@@ -437,14 +459,15 @@ class Core {
       p.y += p.vy * dt;
       p.z += p.vz * dt;
       const k = Math.max(0, p.l / p.m),
-        puff = p.k >= PUFF;
+        puff = (p.k >= PUFF && p.k < FEATHER) || (p.k >= DUST && p.k < STRAW);
+      const whole = p.k >= FEATHER && !puff;
       P[j * 3] = p.x;
       P[j * 3 + 1] = p.y;
       P[j * 3 + 2] = p.z;
       K[j * 3] = p.r;
       K[j * 3 + 1] = p.gc;
       K[j * 3 + 2] = p.b;
-      S[j * 4] = p.s * (puff ? 1.5 - k * 0.6 : 0.4 + k * 0.6);
+      S[j * 4] = p.s * (puff ? 1.5 - k * 0.6 : whole ? Math.min(1, k * 4) : 0.4 + k * 0.6);
       S[j * 4 + 1] = Math.min(1, k * 2) * p.al;
       S[j * 4 + 2] = p.k;
       S[j * 4 + 3] = k;
@@ -505,6 +528,7 @@ class Core {
         O.rotation.set(-p.rx * Math.min(1.1, k), p.ry, 0, 'YXZ');
         O.scale.setScalar(p.s);
         O.updateMatrix();
+        this.slm.setColorAt(n, p.tone ?? WHITE);
         this.slm.setMatrixAt(n++, O.matrix);
         continue;
       }
@@ -514,12 +538,12 @@ class Core {
       O.updateMatrix();
       this.spm.setMatrixAt(j, O.matrix);
       this.vem.setMatrixAt(j, O.matrix);
-      this.vem.setColorAt(j++, C.copy(COLD).lerp(HOT, Math.max(0, 1 - t / (p.hold + 0.12)) ** 1.4));
+      this.vem.setColorAt(j++, C.copy(COLD).lerp(p.hot, Math.max(0, 1 - t / (p.hold + 0.12)) ** 1.4));
     }
     this.spm.count = this.vem.count = j;
     this.slm.count = n;
     if (j) this.spm.instanceMatrix.needsUpdate = this.vem.instanceMatrix.needsUpdate = this.vem.instanceColor.needsUpdate = true;
-    if (n) this.slm.instanceMatrix.needsUpdate = true;
+    if (n) this.slm.instanceMatrix.needsUpdate = this.slm.instanceColor.needsUpdate = true;
     O.rotation.order = 'XYZ';
   }
   moveSparks(dt) {
@@ -548,7 +572,7 @@ class Core {
   }
 }
 
-export class FX extends Skills(Core) {}
+export class FX extends Blows(Skills(Core)) {}
 
 // The ribbon the greatsword leaves behind it. The blade can turn a quarter circle between two frames,
 // so the ribbon is bent around the wielder rather than drawn straight from one place to the next.
