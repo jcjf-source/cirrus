@@ -67,14 +67,22 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   atCue(guest, 'column', 0.2);
   check(guest.phase === 2 && guest.row.vertical, 'The table turns in phase two');
   check(shards.dead && !shards.mesh.parent, 'Lid pieces leave the court before the next warning');
+  g.st.myth.husk = 1;
   g.p.inv = 0;
   wait(() => !guest.row, 'vertical bite');
   check(guest.m.jaws < 0.25, 'The jaw closes on the column hit');
-  check(g.p.hp < hp, 'The intact place is swallowed');
+  check(g.p.hp < hp && g.pw.husk > g.time && !g.p.dead, 'Only the Empty Cuirass saves the hero in an intact column');
+  delete g.st.myth.husk;
   g.practice.safe = true;
   atCue(guest, 'row', 0.22);
   check(!guest.row.vertical, 'Missing a counter triggers the crossing row');
+  check(guest.row.parts.every(p => Math.abs(p.floor.t - p.warning.t) < 1e-6),
+    'The crossing teeth rise in time with their warnings');
   place(g.p, -7, -6);
+  atCue(guest, 'crawl', 0.2);
+  const lane = guest.marks.find(m => !m.dead)?.mesh;
+  const back = (guest.x - lane.position.x) * Math.sin(guest.face) + (guest.z - lane.position.z) * Math.cos(guest.face);
+  check(Math.abs(back - 2.2) < 1e-6, 'The lunge warns behind the jaws as well as in front');
   atCue(guest, 'gnash', 0.65);
   wait(() => guest.row, 'second helping');
   const { x, z } = guest.row.bell;

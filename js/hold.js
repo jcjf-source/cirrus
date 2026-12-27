@@ -1,12 +1,13 @@
 // Equipment already rolled on this island stays a single object. Reserve a
-// set piece or mythic for the ship until the hero picks it up. The save sees
+// valuable drop for the ship until the hero picks it up. The save sees
 // the reservation in the ordinary v2 hold, never in a second inventory.
 import { BAG_SIZE } from './items.js';
 
 const pending = new WeakMap();
+export const isKept = it => !!(it.champion || it.set || it.myth);
 export const onIsland = (hero, it) => !!pending.get(hero)?.has(it);
 export function reserveDrop(hero, it) {
-  if (!(it.set || it.myth) || onIsland(hero, it)) return false;
+  if (!isKept(it) || onIsland(hero, it)) return false;
   if (!pending.has(hero)) pending.set(hero, new Set());
   pending.get(hero).add(it);
   return true;
@@ -40,4 +41,34 @@ export function claimItems(hero, selected) {
     return false;
   });
   return taken;
+}
+
+// Only physical drops still on this cleared island can be retrieved.
+// Match by identity. Older saves can contain duplicate item IDs.
+export function islandItems(g) {
+  if (g.mode !== 'play' || g.leaving || !g.paused || !g.s.finished || g.report?.result !== 'clear') return [];
+  return g.loot.filter(l => !l.gone && !l.sift && !l.it.coin && !isKept(l.it))
+    .map(l => l.it).sort((a, b) => b.rarity - a.rarity || b.il - a.il);
+}
+
+export function collectIslandItems(g, selected) {
+  const wanted = new Set(selected), taken = new Set();
+  const h = g.s;
+  for (const it of islandItems(g)) {
+    if (h.bag.length >= BAG_SIZE) break;
+    if (!wanted.delete(it) || h.gear[it.slot] === it || h.bag.includes(it) || h.parcel.includes(it)) continue;
+    h.bag.push(it);
+    it.fresh = 1;
+    g.report.spoils.note(it, 'taken');
+    taken.add(it);
+  }
+  if (taken.size) {
+    g.loot = g.loot.filter(l => {
+      if (!taken.has(l.it)) return true;
+      g.removeDrop(l);
+      return false;
+    });
+    g.clearBagReminder();
+  }
+  return [...taken];
 }

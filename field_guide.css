@@ -1,0 +1,296 @@
+/* The index and the illustrated page share a frame. On a narrow phone the
+   Index button brings back the same search, section and place in the list. */
+#field-guide {
+  width: 966px;
+  height: min(91dvh, 800px);
+  max-height: calc(100dvh - 16px - var(--st) - var(--sb));
+  max-width: calc(100vw - 16px - var(--sl) - var(--sr));
+  inset: var(--st) var(--sr) var(--sb) var(--sl);
+  padding: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(112deg, #211918d9, #100d12d4 56%, #0f0e17bf),
+    var(--marble) 30% 22% / 970px auto, var(--iron);
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / 42px;
+  box-shadow: 0 18px 80px #0009;
+  overflow: hidden;
+  font: 16px/1.4 var(--sans);
+}
+#field-guide[open] { display: flex; flex-direction: column; }
+#field-guide::backdrop { background: #09070bdd; }
+#field-guide .report-top > img { width: 35px; height: 35px; }
+#guide-title, #guide-name { line-height: 1.3; }
+#guide-count { color: #e5cfaa; font-variant-numeric: tabular-nums; }
+#guide-close {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: url('art/ui/close.webp') center / contain no-repeat;
+}
+.guide-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(234px, 32%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  margin: 0 8px 9px;
+}
+.guide-index, .guide-reader { display: flex; flex-direction: column; }
+.guide-index {
+  border-right: 1px solid #d5b57561;
+  background: linear-gradient(90deg, #0b090e66 86%, #0b090ea3);
+}
+.guide-tools {
+  display: grid;
+  gap: 7px;
+  padding: 13px 13px 12px;
+  border-bottom: 1px solid #b59b684f;
+}
+.guide-tools :is(input, select) {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #ad9057;
+  color: var(--ink);
+  border-radius: 0;
+  padding: 6px 10px;
+  font: 16px var(--serif);
+  background: #17131a;
+  touch-action: manipulation;
+}
+#guide-search { user-select: text; -webkit-user-select: text; background: #0c0a0edb; }
+#guide-search::placeholder { color: #b9ab91; opacity: 1; }
+#field-guide :focus-visible { outline: 2px solid #ffe09c; outline-offset: 1px; }
+#field-guide :is(#guide-page, [data-guide]):focus-visible { outline-offset: -3px; }
+#field-guide .scroll { flex: 1; min-height: 0; overflow-wrap: anywhere; }
+#guide-list { padding: 0 0 10px; }
+#guide-list [data-guide] {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 7px 10px;
+  gap: 11px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #dfbf7840;
+  font: 700 16px/1.25 var(--serif);
+}
+#guide-list [data-guide] :is(img, svg) {
+  width: 49px;
+  height: 49px;
+  flex: none;
+  object-fit: contain;
+}
+#guide-list [data-guide] small {
+  display: block;
+  color: #cbb997;
+  font: 14px/1.3 var(--sans);
+  margin-top: 2px;
+}
+#guide-list [aria-pressed="true"] {
+  box-shadow: inset 3px 0 #f8d48e;
+  background: linear-gradient(102deg, #95642c61, #d0993929 75%, #7f592d4a);
+  color: #ffe8bd;
+}
+@media (hover: hover) {
+  #guide-list [data-guide]:hover { background-color: #ac864330; }
+  #field-guide .scroll { scrollbar-width: thin; scrollbar-color: #ac8c56 transparent; }
+  #field-guide .scroll::-webkit-scrollbar { display: block; width: 6px; }
+  #field-guide .scroll::-webkit-scrollbar-thumb { background: #ac8c56; border-radius: 4px; }
+}
+#guide-list > p { margin: 20px 15px 12px; }
+#guide-reset { margin: 0 15px; }
+#field-guide.empty .guide-reader { background: url('art/ui/glyph-bestiary.webp') center / 112px auto no-repeat; }
+#field-guide.empty :is(#guide-page, nav) { display: none; }
+#guide-page {
+  padding: 22px clamp(22px, 4vw, 55px) 28px;
+  background: radial-gradient(ellipse 68% 275px at 50% 12%, #9d73422e, transparent);
+}
+.guide-heading { text-align: center; }
+.guide-heading > :is(img, svg) {
+  margin: 0 auto 12px;
+  width: clamp(110px, 20vh, 177px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 6px #040205a6);
+}
+.guide-heading small, #guide-page dt small {
+  color: #dcbc82;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font: 13px/1.4 var(--sans);
+}
+#guide-name { color: #ffe3ae; font-size: clamp(23px, 3vw, 32px); margin-top: 5px; }
+#guide-name span { display: block; font-size: .68em; margin-top: 4px; }
+.guide-tip {
+  margin: 15px auto 0;
+  text-align: center;
+  text-wrap: pretty;
+  max-width: 47ch;
+  font-size: 17px;
+}
+.guide-tip:not(:last-child)::after {
+  content: '';
+  display: block;
+  margin: 14px auto 4px;
+  height: 30px;
+  background: url('art/ui/divider-fleur.webp') center / contain no-repeat;
+}
+#guide-page dl, #guide-page dd { margin: 0; }
+#guide-page .guide-priority { margin-top: 14px; }
+#guide-page dl > :not(.guide-hit) dt small { letter-spacing: normal; text-transform: none; font-size: 15px; }
+#guide-page dl > div { border-bottom: 1px solid #e4be7738; padding: 11px 0 12px; }
+#guide-page dl > div:last-child { border: 0; }
+#guide-page dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 10px;
+  margin-bottom: 4px;
+  color: #f6d696;
+  font: 700 18px/1.3 var(--serif);
+}
+#guide-page .guide-hit { padding-inline: 10px; background: #81213347; }
+#guide-page .guide-hit :is(dt, small) { color: #ffbab7; }
+/* The crest stays compact to leave room for the trait and the attack
+   that landed. The related portrait leads directly to the other page. */
+.guide-champions .guide-heading { display: flex; align-items: center; justify-content: center; gap: 16px; text-align: left; }
+.guide-champions .guide-heading > img { width: clamp(52px, 8.4vh, 86px); flex: none; margin: 0; }
+.guide-champions .guide-tip { max-width: 44ch; }
+#guide-page .guide-pair { background: #c4933921; }
+#guide-page .guide-trait { position: relative; padding-inline: 64px 9px; }
+.guide-trait dt img { position: absolute; top: 11px; left: 6px; width: 48px; height: 48px; object-fit: contain; }
+#guide-page [data-guide-related] {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 13px auto 0;
+  width: min(100%, 405px);
+  border: 1px solid #b68a4994;
+  padding: 6px 12px 6px 8px;
+  background: linear-gradient(109deg, #b38d4b1f, #51341b1f);
+  color: #ffe4ac;
+  text-align: left;
+  font: 700 17px/1.3 var(--serif);
+}
+[data-guide-related] img { width: 44px; height: 44px; object-fit: contain; }
+[data-guide-related] small { display: block; margin-top: 3px; color: #e8d0a8; font: 14px/1.25 var(--sans); }
+[data-guide-related]::after { content: '›'; margin-left: auto; font: 26px/1 var(--serif); }
+@media (hover: hover) {
+  #guide-page [data-guide-related]:hover { background-color: #bc883220; border-color: #eac27c; }
+}
+.guide-counter { max-width: 405px; margin: 7px auto 0; text-wrap: pretty; }
+@media (min-width: 900px) and (max-height: 850px) {
+  #guide-page.guide-champions { padding-inline: 32px; }
+}
+@media (min-height: 601px) and (max-height: 900px) {
+  #guide-page.guide-champions { padding-block: 11px; }
+  .guide-champions .guide-tip { margin-top: 9px; max-width: none; font-size: 16px; }
+  .guide-champions .guide-tip:not(:last-child)::after { height: 16px; margin-block: 6px 1px; }
+  #guide-page.guide-champions dl > div { padding-block: 5px; }
+  #guide-page.guide-champions .guide-trait img { top: 7px; }
+}
+.guide-reader nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 10px 4px;
+  border-top: 1px solid #c49a5b72;
+  background: #09090b58;
+}
+.guide-reader nav button { min-width: 54px; padding: 4px 10px; }
+#guide-prev, #guide-next { font: 26px/1 var(--serif); }
+#guide-position { color: #e3cca6; min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+#guide-index { display: none; }
+
+@media (max-width: 639px) and (min-height: 441px), (max-width: 559px) {
+  #field-guide { height: 100dvh; }
+  #field-guide .report-top { gap: 6px; }
+  #field-guide .report-top > img { width: 28px; height: 28px; }
+  .guide-body { grid-template-columns: minmax(0, 1fr); }
+  .guide-index { border: 0; }
+  #field-guide.reading .guide-index, #field-guide:not(.reading) .guide-reader { display: none; }
+  #guide-page { padding: 16px 16px 23px; }
+  .guide-reader nav { gap: 5px; }
+  #guide-index { display: block; margin-right: auto; }
+  .guide-tip { font-size: 16px; }
+  .guide-heading > :is(img, svg) { width: clamp(98px, 16vh, 142px); }
+}
+@media (max-height: 600px) {
+  #field-guide { height: 100dvh; }
+  #field-guide .report-top { padding-block: 3px; }
+  .guide-tools { padding: 6px 8px; gap: 4px; }
+  .guide-tools :is(input, select) { min-height: 37px; padding: 4px 7px; }
+  #guide-list [data-guide] { gap: 7px; padding: 5px 8px; }
+  #guide-list [data-guide] :is(img, svg) { width: 42px; height: 42px; }
+  #guide-page { padding: 10px 14px 18px; font-size: 15px; }
+  .guide-heading { display: flex; align-items: center; gap: 11px; text-align: left; }
+  .guide-champions .guide-heading { justify-content: start; gap: 11px; }
+  .guide-heading > :is(img, svg) { width: 65px; flex: none; margin: 0; }
+  #guide-name { font-size: 21px; }
+  .guide-tip { text-align: left; max-width: none; font-size: 15px; margin-top: 10px; }
+  .guide-tip:not(:last-child)::after { margin-block: 5px; height: 19px; }
+  #guide-page .guide-priority { margin-top: 9px; }
+  #guide-page dl > div { padding-block: 7px; }
+  .guide-reader nav { padding-block: 2px; }
+}
+@media (max-width: 400px), (max-height: 600px) {
+  #guide-page .guide-trait { padding-inline: 45px 6px; }
+  .guide-trait dt img { top: 8px; left: 4px; width: 35px; height: 35px; }
+  #guide-page [data-guide-related] { gap: 7px; margin-top: 8px; padding: 5px 8px; font-size: 16px; }
+  [data-guide-related] img { width: 34px; height: 34px; }
+}
+@media (max-height: 440px) {
+  .guide-heading > :is(img, svg) { width: 46px; }
+  #guide-name { margin-top: 0; }
+  #guide-name span, .guide-heading small { display: none; }
+  .guide-heading.guide-near small { display: block; font-size: 12px; letter-spacing: .5px; }
+  #guide-page .guide-priority { margin-top: 6px; }
+  #guide-page dt { font-size: 16px; }
+  #guide-page dt small { font-size: 12px; letter-spacing: .5px; }
+}
+@media (max-height: 360px), (max-width: 360px) {
+  .guide-champions .guide-heading > img { width: 34px; }
+  #guide-page .guide-trait { padding-inline: 7px; }
+  #guide-page .guide-trait dt { justify-content: start; align-items: center; gap: 6px; }
+  .guide-trait dt img { position: static; width: 25px; height: 25px; }
+  .guide-trait dt small { margin-left: auto; }
+}
+@media (min-width: 560px) and (max-width: 699px) and (max-height: 440px) {
+  .guide-body { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); }
+  #guide-list [data-guide] { font-size: 14px; }
+  #guide-list [data-guide] small { font-size: 13px; }
+  .guide-tools :is(input, select) { padding-inline: 5px; }
+}
+
+/* Champion links in the combat report keep the base creature portrait
+   and its incoming damage separate from the last attacker's trait. */
+.report-pair-medal { display: grid; grid-template: 100% / 100%; }
+.report-pair-medal img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; }
+.report-pair-medal img + img { width: 45%; height: 45%; place-self: end; filter: drop-shadow(0 1px 3px #060305); }
+.report-pair-medal + div { min-width: 0; overflow-wrap: anywhere; }
+.report-pair-label { color: #f6d696; margin-bottom: 4px; }
+#report-champion {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 7px;
+  border: 1px solid #b994545e;
+  text-align: left;
+  background: linear-gradient(90deg, #b98f4324, #774c180d);
+}
+#report-champion img { width: 38px; height: 38px; object-fit: contain; }
+#report-champion b { color: #ffe1a5; font: 700 16px/1.24 var(--serif); }
+#report-champion small { display: block; margin-top: 3px; font-size: 14px; color: #e2cea7; }
+#report-champion [role="img"] { color: #ecc681; font: 24px var(--serif); }
+#report-champion:hover, #report-champion:focus-visible { background-color: #cca35e21; border-color: #c4a3619c; }
+@media (max-width: 330px) {
+  #combat-report .report-pair-medal { width: 48px; height: 48px; }
+  .report-pair-medal + div h3 { font-size: 19px; }
+}

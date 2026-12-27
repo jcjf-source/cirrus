@@ -3,7 +3,70 @@
 import { newAccount, decode } from '../js/saves.js';
 import { NODES, REGIONS, voyage } from '../js/atlas.js';
 import { SIGNATURES, SIGNATURE_LIMIT } from '../js/spoils.js';
-import { BAG_SIZE, makeItem, makeSignature, makeTrophy, SETS } from '../js/items.js';
+import { BAG_SIZE, makeItem, makeSignature, makeTrophy, referenceRare, SETS } from '../js/items.js';
+
+// A sword can become an upgrade between landing and pickup. Keep the live
+// loot logic, substituting only the scene objects for this isolated drop.
+function checkDropUpgrade(fixture, check) {
+  const account = newAccount({ practice: true }), s = account.heroes[0], weak = s.gear.sword;
+  const blade = level => referenceRare(level, 'sword', null, ['dmg', 'inc', 'critd']);
+  const it = blade(6), beam = { x: 7, z: 9 };
+  const drop = { it, x0: 0, z0: 0, x: 7, z: 9, down: 1, arc: 1, fly: 0.5, t: 1,
+    g: { userData: { beam }, children: [{ rotation: { y: 0 }, position: {} }], position: { set() {} } } };
+  const g = Object.assign(Object.create(fixture), {
+    account, s, p: { x: 0, z: 0, hp: 100 }, foes: [], loot: [drop], removeDrop() {},
+    fullMessage: '', ui: { got() {}, toast(text) { this.notice = text; },
+      dismissToast(text) { if (this.notice === text) this.notice = ''; } },
+  });
+  s.gear.sword = blade(20);
+  s.bag = [weak];
+  s.sift = 3;
+  const shards = s.shards;
+  g.stats();
+  g.landed(drop);
+  check(drop.sift && !beam.visible, 'the weaker drop was not marked for scrap');
+  Object.assign(drop, { x: 0.3, z: 0.2, pull: 1 });
+  g.equip(weak, true);
+  check(!drop.sift && !drop.pull && beam.visible && beam.x === drop.x && beam.z === drop.z,
+    'changing swords did not restore the upgrade at its current location');
+  // Even a stale mark at the final instant must leave the upgrade intact.
+  while (s.bag.length < BAG_SIZE) s.bag.push(makeItem(1, 0, 'sword'));
+  drop.sift = true;
+  g.updateLoot(0.016);
+  check(!drop.sift && !drop.gone && s.shards === shards, 'a full bag melted the upgrade');
+  s.bag.pop();
+  g.updateLoot(0.016);
+  check(!g.loot.length && s.bag.at(-1) === it && it.fresh && s.shards === shards, 'upgrade lost at pickup');
+  check(!g.ui.notice && !g.fullMessage, 'bag full reminder survived the pickup');
+}
+
+function checkBagReminder(fixture, check) {
+  const notices = [];
+  const g = Object.assign(Object.create(fixture), {
+    ui: { advising: true, toast: text => notices.push(text) },
+    time: 0, cine: null, bagNotice: false, fullNear: false, fullT: 0,
+    loot: [{ down: true, it: {} }],
+  });
+  g.bagReminder(true);
+  check(!notices.length, 'bag reminder interrupted a lesson');
+  g.ui.advising = false;
+  g.bagReminder(false);
+  check(notices[0]?.includes('Gear'), 'missed drop was not explained after walking past');
+  g.bagReminder(true);
+  check(notices.length === 1, 'bag reminders too frequent');
+  g.time = 13;
+  g.bagReminder(true);
+  g.time = 30;
+  g.bagReminder(true);
+  check(notices.length === 2, 'bag reminder repeated while standing still');
+  g.bagReminder(false);
+  g.ui.advising = true;
+  g.bagReminder(true);
+  g.ui.advising = false;
+  g.loot[0].sift = true;
+  g.bagReminder(false);
+  check(notices.length === 2, 'stale reminder after enabling automatic scrap');
+}
 
 export function lootPlaytest() {
   const game = window.cirrus?.game;
@@ -11,10 +74,10 @@ export function lootPlaytest() {
   const check = (ok, why) => { if (!ok) throw Error(why); };
   const g = Object.create(game);
   const account = newAccount({ practice: true }), s = account.heroes[0];
-  Object.assign(g, { account, s, p: { dead: false, hp: 90 }, run: null, ui: { toast() {}, got() {} },
+  Object.assign(g, { account, s, p: { dead: false, hp: 90 }, run: null, loot: [], report: null, ui: { toast() {}, got() {} },
     after() {}, dressHero() {}, pw: { hunger: 0, ward: 0, near: 0, dodged: -9 }, st: null });
   // The fixture has no storage or rendering side effects.
-  g.save = () => { decode(JSON.stringify(account)); return false; };
+  g.save = function () { decode(JSON.stringify(this.account)); return false; };
   Object.assign(s, { lvl: 10, first: false, misses: {}, best: 5 });
   g.stats();
   account.chart.records = Object.fromEntries(Object.keys(NODES).map(id => [id, 1]));
@@ -38,6 +101,8 @@ export function lootPlaytest() {
     check(!g.onClear() && JSON.stringify(s) === paid, 'double payout');
   };
   s.bag = Array.from({ length: BAG_SIZE }, () => makeItem(1, 0, 'sword'));
+  checkBagReminder(g, check);
+  checkDropUpgrade(g, check);
   for (const n of courts) {
     checkDrop(n, true, true);
     checkDrop(n, true, false);

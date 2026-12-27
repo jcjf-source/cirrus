@@ -6,6 +6,7 @@ import { T, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { sheet } from './painted.js';
 import { shatterGeo, mend } from './foes.js';
+import { HordeView, shardIndex } from './horde_geometry.js';
 import mesh from './mesh/horde.js';
 
 export const KINDS = Object.keys(mesh); // hound, pilgrim, fledge
@@ -230,6 +231,7 @@ const FLY = `attribute vec3 ctr,color,lie; varying vec3 vLie; attribute vec4 rnd
 
 export class Horde {
   constructor(scene) {
+    this.view = new HordeView();
     this.L = {};
     let k = 0;
     for (const kind of KINDS) {
@@ -289,19 +291,21 @@ export class Horde {
       const { paint, aB } = own.attributes;
       own.index.array.forEach((v, i) => aB.getX(v) < 6.5 && lie.set([paint.getX(v), paint.getY(v), paint.getZ(v)], i * 3));
     }
+    let skip;
     if (TORN[kind] && this.has) {
       // a torn edge is no thicker than the cloth: only what was solid shows a broken side
-      const at = src.attributes.position.array.slice(),
+      const at = src.attributes.position.array,
         { position, paint } = own.attributes,
         thin = new Set(),
         lift = kind === 'fledge' ? 1.1 : 0, // as it was held up in stillModel
         key = (x, y, z) => [x, y, z].map((v) => Math.round(v * 400)).join();
       for (let i = 0; i < position.count; i++) if (paint.getZ(i) > 0.5) thin.add(key(position.getX(i), position.getY(i) + lift, position.getZ(i)));
+      skip = new Uint8Array(at.length / 9);
       for (let i = own.index.count * 3; i < at.length; i += 18)
-        if (thin.has(key(at[i], at[i + 1], at[i + 2])) && thin.has(key(at[i + 6], at[i + 7], at[i + 8]))) for (let k = 3; k < 18; k++) at[i + k] = at[i + (k % 3)];
-      g.setAttribute('position', new T.BufferAttribute(at, 3));
+        if (thin.has(key(at[i], at[i + 1], at[i + 2])) && thin.has(key(at[i + 6], at[i + 7], at[i + 8]))) skip[i / 9] = skip[i / 9 + 1] = 1;
     }
     g.setAttribute('lie', new T.BufferAttribute(lie, 3));
+    g.setIndex(shardIndex(g.attributes, skip));
     g.setAttribute('iA', new T.InterleavedBufferAttribute(buf, 4, 0));
     g.setAttribute('iD', new T.InterleavedBufferAttribute(buf, 4, 4));
     g.setAttribute('iE', new T.InterleavedBufferAttribute(buf, 2, 8));
@@ -360,10 +364,14 @@ export class Horde {
     }
     L.length = j;
   }
-  begin() {
+  begin(camera, look) {
+    this.trim = !!camera;
+    if (camera) this.view.set(camera, look);
     for (const k of KINDS) this.L[k].n = 0;
   }
   add(kind, x, y, z, face, size, ph, run, atk, flash, tx, tz, tint) {
+    // Includes the raised mace, flame, spread wings and tumbling husks.
+    if (this.trim && !this.view.sees(x, y, z, 3 * size)) return;
     const L = this.L[kind];
     if (L.n >= MAX) return;
     const a = L.a,

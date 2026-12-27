@@ -25,7 +25,7 @@ export class Turn {
     e.fix = true;
     e.m.move = 'blow';
     e.m.atk = 0.15;
-    if (!e.fight) sfx('warn', 0.75, g.pan(e.x));
+    if (!e.fight) sfx('warn', 0.75 * q, g.pan(e.x));
   }
   // Timed moves resolve after the rig update. Leave the release at 1 for
   // the next animation tick, then let the rig finish the selected motion.
@@ -62,26 +62,27 @@ export class Turn {
   }
   // Fixed danger circle, with optional counterplay on impact.
   pulse(position, r = 3, delay = 1, damage = 1, result) {
-    const { g, e } = this, { x, z } = position;
+    const { g, e, move } = this, { x, z } = position;
     this.mark('circle', x, z, { r, dur: delay });
     this.at(delay, () => {
       this.strike();
       land(g, e, x, z, r);
       sfx('boom', 0.55, g.pan(x));
-      const hit = g.blow(e, (a, b) => hypot(a - x, b - z) <= r, e.dmg * damage);
+      const hit = g.blow(e, (a, b) => hypot(a - x, b - z) <= r, e.dmg * damage, 'boss', move);
       result?.(hit);
     });
   }
   line(from, to, width = 3, delay = 1, damage = 1, result) {
     const a = point(from), b = point(to), yaw = direction(a, b), len = distance(a, b);
     if (len < 0.1) return this.pulse(a, width / 2, delay, damage, result);
+    const move = this.move;
     this.mark('line', a.x, a.z, { w: width, len, yaw, dur: delay });
     this.at(delay, () => {
       const { g, e } = this;
       this.strike();
       strike(g, e, a, b, width);
       sfx('swing', 0.55, g.pan(a.x));
-      const hit = g.blow(e, (x, z) => between({x, z}, a, b, width / 2), e.dmg * damage);
+      const hit = g.blow(e, (x, z) => between({x, z}, a, b, width / 2), e.dmg * damage, 'boss', move);
       result?.(hit);
     });
   }
@@ -98,18 +99,22 @@ export class Turn {
     this.strike();
     for (let i = 0; i < count; i++) {
       const f = yaw + spread * ((i + 0.5) / count - 0.5);
-      g.shoot(from.x, from.z, f, speed, e.dmg * 0.63, 0.32, { curl, telegraph: 'boss', look: boltOf(e) });
+      g.shoot(from.x, from.z, f, speed, e.dmg * 0.63, 0.32, { curl, telegraph: 'boss', move: this.move, look: boltOf(e) });
     }
     sfx('choir', 0.5, g.pan(from.x));
   }
   // Run the full length of the marked lane and leave the crown exposed on a miss.
   rush(to, delay = 1, width = 3.6, miss = true) {
-    const { g, e } = this, start = point(e), yaw = e.face = direction(e, to);
+    const { g, e, move } = this, start = point(e), reach = width / 2;
     e.m.move = 'charge';
     const stop = g.world.clampPos(point(to), e.r + 0.2);
-    this.mark('line', start.x, start.z, { len: Math.max(0.1, distance(start, stop)), w: width, yaw, dur: delay });
+    // The moving hit circle reaches behind the first step and beyond
+    // the last. A wall may also have deflected the destination.
+    const yaw = e.face = direction(start, stop), back = offset(start, yaw, -reach);
+    this.mark('line', back.x, back.z, { len: distance(start, stop) + width, w: width, yaw, dur: delay });
     this.at(delay, () => {
       let hit = false, touched = false;
+      const inside = (x, z) => hypot(x - e.x, z - e.z) < reach;
       this.strike();
       ram(g, e, yaw, distance(start, stop), width);
       sfx('heavy');
@@ -117,10 +122,10 @@ export class Turn {
         e.x = start.x + (stop.x - start.x) * u;
         e.z = start.z + (stop.z - start.z) * u;
         wake(g, e, yaw, dt, width * 0.36);
-        if (!touched && distance(e, g.p) < width * 0.5) {
-          touched = true;
-          gore(g, e, yaw);
-          hit = g.bossHit(e.dmg * 1.2, e) || (g.practice?.safe && !(g.p.inv > 0));
+        if (!touched) {
+          touched = inside(g.p.x, g.p.z);
+          if (touched) gore(g, e, yaw);
+          hit = g.blow(e, inside, e.dmg * 1.2, 'boss', move) || (touched && g.practice?.safe && !(g.p.inv > 0));
         }
         if (u === 1) {
           land(g, e, e.x, e.z, width);

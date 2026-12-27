@@ -9,6 +9,7 @@ import { sheet } from './painted.js';
 import { DANGER, FLAME, PETAL as LEAFLET } from './fx.js';
 import { land, shed as shedding, sweep, wake, boltOf } from './ruler_fx.js';
 import { sfx, setMood } from './audio.js';
+import { stagHit, stagLane } from './attack_shapes.js';
 import SHAPES, { RIG } from './mesh/boss_stag.js';
 
 const { sin, cos, atan2, acos, hypot, max, min, abs, PI } = Math;
@@ -750,13 +751,6 @@ const PINK = [0xffffff, 0xffc4d8, 0xf58fb0],
 
 /* ---------- the fight. g is the game ---------- */
 const front = (e, d) => [e.x + sin(e.face) * d, e.z + cos(e.face) * d];
-// is a spot under him, nose to tail?
-const under = (e, x, z, r = 1.95) => {
-  const X = x - e.x,
-    Z = z - e.z,
-    al = clamp(X * sin(e.face) + Z * cos(e.face), -2, 3.1);
-  return hypot(X - sin(e.face) * al, Z - cos(e.face) * al) < r;
-};
 const FIRST = {
   cage: 'Do stay. Everybody stays.',
   stampede: 'Family! Come and say hello.',
@@ -923,7 +917,7 @@ function moves(g, e) {
       l -= w;
       e.x += sin(f) * w;
       e.z += cos(f) * w;
-      if (!hit && g.hero.lift < 2.4 && g.blow(e, (x, z) => under(e, x, z), dmg)) {
+      if (!hit && g.hero.lift < 2.4 && g.blow(e, (x, z) => stagHit(e, x, z), dmg, 'boss', 'cross')) {
         hit = true;
         const s = sin(f) * (p.z - e.z) - cos(f) * (p.x - e.x) > 0 ? -1 : 1;
         p.vx += sin(f) * 9 + cos(f) * s * 9;
@@ -1006,13 +1000,12 @@ function band(g, B, r0, lead, dur) {
 }
 // a ring of force along the floor: jump it, roll through it, or be far enough away
 function shock(g, x, z, R, v, dmg) {
-  const p = g.p,
+  const from = { x, z }, edge = 0.5,
     seed = rand(1);
   let done = false,
     n = 0;
   return g.fx.add(null, (R - 1) / v, (k) => {
     const r = 1 + (R - 1) * k,
-      d = hypot(p.x - x, p.z - z),
       fade = min(1, (1 - k) * 5);
     // dust and broken paving, low enough to jump, with the red line under it that says so
     g.fx.wall(x, z, 0, TAU, r, 1.15 * fade, k * 0.5, 0x8d7466, 0xf0dccb, fade, seed, 2);
@@ -1024,7 +1017,11 @@ function shock(g, x, z, R, v, dmg) {
         g.fx.mote(x + sin(a) * r, 0.2, z + cos(a) * r, { c: pick([0xffe0c0, 0xffffff]), vy: 2.4, s: 0.5, l: 0.35 });
       }
     }
-    if (!done && fade > 0.4 && abs(d - r) < 0.5 && g.hero.lift < 0.7) done = g.bossHit(dmg, { x, z });
+    if (!done && fade > 0.4) {
+      g.fx.warnings.add(false, x, z, 0, 0.075, r + edge, 0, PI, 1, DANGER, fade, 0, r - edge);
+      const inside = (a, b) => abs(hypot(a - x, b - z) - r) < edge;
+      if (g.hero.lift < 0.7) done = g.blow(from, inside, dmg, 'boss', 'shock');
+    }
   });
 }
 
@@ -1038,18 +1035,19 @@ const MOVES = {
         const f = aim(),
           t = 1,
           s = k % 2,
+          r = 9.5, half = 1.08,
           x = e.x,
           z = e.z;
         turn(f, 0.45);
         pose('cock', s);
-        mark('cone', x, z, { r: 9.4, half: 1.05, yaw: f, dur: t });
-        sfx('warn', t);
+        mark('cone', x, z, { r, half, yaw: f, dur: t, tell: 'Antler sweep' });
+        sfx('warn', t / e.sp);
         at(t - 0.13, () => pose('reap', s));
         at(t, () => {
           sweep(g, e, { x, z }, f, 9.6, 1.12, s ? -1 : 1);
           sfx('heavy');
           g.shake(0.45);
-          g.blow(e, (X, Z) => g.hero.lift < 1.6 && hypot(X - x, Z - z) < 9.5 && abs(angDiff(f, atan2(X - x, Z - z))) < 1.08, dm * 1.15);
+          g.blow(e, (X, Z) => g.hero.lift < 1.6 && hypot(X - x, Z - z) < r && abs(angDiff(f, atan2(X - x, Z - z))) < half, dm * 1.15, 'boss', 'reap');
         });
       });
     end(n * beat + 0.1, 1.2);
@@ -1061,12 +1059,11 @@ const MOVES = {
       beat = 2.15;
     for (let k = 0; k < n; k++)
       at(k * beat, () => {
-        const f = aim(),
-          len = max(8, room(f));
+        const f = aim();
         turn(f, 0.55);
         pose('paw');
-        mark('line', e.x, e.z, { len: min(len, room(f)) + 3, w: 4.2, yaw: f, dur: t });
-        sfx('warn', t);
+        mark('line', e.x, e.z, { ...stagLane(e, f, room(f)), dur: t, tell: 'Antler charge' });
+        sfx('warn', t * q);
         at(t - 0.1, () => pose('charge'));
         at(t, () => dash(f, room(f), 27, dm * 1.3, () => pose('skid')));
       });
@@ -1080,12 +1077,13 @@ const MOVES = {
       at(k * beat, () => {
         const f = aim(),
           t = 1.12,
+          r = 4.5,
           x = e.x + sin(f) * 2,
           z = e.z + cos(f) * 2;
         turn(f, 0.4);
         pose('rear');
-        mark('circle', x, z, { r: 4.4, dur: t });
-        sfx('warn', t);
+        mark('circle', x, z, { r, dur: t, tell: 'Hoof slam' });
+        sfx('warn', t / e.sp);
         at(t - 0.14, () => pose('slam'));
         at(t, () => {
           g.shake(0.9);
@@ -1094,8 +1092,8 @@ const MOVES = {
           sfx('big');
           sfx('hoof');
           g.buzz(30);
-          g.blow(e, (X, Z) => hypot(X - x, Z - z) < 4.5, dm * 1.25);
-          shock(g, x, z, two ? 17 : 14, 9.5, dm * 0.6);
+          g.blow(e, (X, Z) => hypot(X - x, Z - z) < r, dm * 1.25, 'boss', 'stamp');
+          e.marks.push(shock(g, x, z, two ? 17 : 14, 9.5, dm * 0.6));
         });
       });
     end(n * beat + 0.25, 1.3);
@@ -1126,16 +1124,16 @@ const MOVES = {
         const f = { x0: cx + rand(-3, 3), z0: cz + rand(-1, 1), x: w.x, z: w.z, keep: i % 2 === 0, t: -i * 0.09, s: 1 };
         L.push(f);
         at(i * 0.09, () => {
-          mark('circle', f.x, f.z, { r: f.keep ? 1.5 : 2.2, dur: fall });
+          const r = f.keep ? 1.6 : 2.3;
+          mark('circle', f.x, f.z, { r, dur: fall, tell: 'Falling fruit' });
           at(fall, () => {
-            const r = f.keep ? 1.6 : 2.3;
             g.fx.dust(f.x, f.z, 5, 1.2, 0xe4cdb8);
             g.fx.crack(f.x, f.z, 1.5, 1.2);
             sfx('boom', 0.5, g.pan(f.x));
-            g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < r, dm * (f.keep ? 0.55 : 0.85));
+            g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < r, dm * (f.keep ? 0.55 : 0.85), 'boss', 'fruit');
             if (!f.keep) return pop(f, 2.2);
             f.low = 1;
-            const warn = mark('circle', f.x, f.z, { r: 2.7, dur: ripe, a: 0.65 });
+            const warn = mark('circle', f.x, f.z, { r: 2.8, dur: ripe, a: 0.65, tell: 'Cut the fruit' });
             f.foe = thing(g, f.x, f.z, 0.75, 1, 'Windfall', () => {
               g.fx.kill(warn);
               serve(f);
@@ -1206,7 +1204,7 @@ const MOVES = {
           clear([f.foe]);
           g.foes = g.foes.filter((k) => k !== f.foe);
           pop(f, 2.7);
-          g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < 2.8, dm * 0.95);
+          g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < 2.8, dm * 0.95, 'boss', 'burst');
         }
         if (f.hit === undefined || !f.s) continue;
         f.hit += s * 2.6;
@@ -1229,6 +1227,7 @@ const MOVES = {
   cage(g, e, { at, end, pose, mark, aim, turn, walk, room, p, dm, two, q }) {
     const N = 12,
       R = 4.1,
+      edge = 0.9,
       t0 = 1.15,
       hold = two ? 3.1 : 3.7,
       w = g.world.clampPos({ x: p.x + g.in.mx * 1.2, z: p.z + g.in.my * 1.2 }, 5),
@@ -1240,7 +1239,7 @@ const MOVES = {
     // room to put his head down
     const need = clamp(9.6 - hypot(w.x - e.x, w.z - e.z), 0, min(6, room(f0 + PI) - 4 + 1e-3));
     if (need > 0.4) walk(e.x - sin(f0) * need, e.z - cos(f0) * need, 0.6, 1);
-    sfx('warn', t0);
+    sfx('warn', t0 * q);
     at(0.5, () => pose('plant'));
     at(0.72, () => {
       const [x, z] = front(e, 5.6);
@@ -1253,8 +1252,9 @@ const MOVES = {
         x = w.x + sin(a) * R,
         z = w.z + cos(a) * R;
       arms.push({ a, x, z, up: 0, k: 0, lean: 0 });
-      mark('circle', x, z, { r: 1, dur: t0, a: 0.9 });
     }
+    // The branches rise as one ring. A gap opens only after a cut.
+    mark('circle', w.x, w.z, { r: R + edge, inner: R - edge, dur: t0, a: 0.9, tell: 'Thorn cage' });
     const m = new Twos('bud', 'open', N);
     m.castShadow = true;
     let t = -t0,
@@ -1266,7 +1266,7 @@ const MOVES = {
       sfx('boom');
       sfx('shatter');
       g.shake(0.6);
-      g.blow(e, (X, Z) => abs(hypot(X - w.x, Z - w.z) - R) < 0.9, dm * 0.5);
+      g.blow(e, (X, Z) => abs(hypot(X - w.x, Z - w.z) - R) < edge, dm * 0.5, 'boss', 'cage');
       inside = hypot(p.x - w.x, p.z - w.z) < R;
       if (inside) g.ui.toast('Cut your way out', 2200);
       for (const o of arms) {
@@ -1278,14 +1278,14 @@ const MOVES = {
           sfx('chain');
         });
       }
-      mark('circle', w.x, w.z, { r: R, dur: hold, a: 0.8 });
+      mark('circle', w.x, w.z, { r: R, dur: hold, a: 0.8, tell: 'Cage closing' });
       at(hold - 0.12, () => (shut = true));
       at(hold, () => {
         g.shake(0.8);
         sfx('big');
         g.fx.crest(w.x, w.z, R, 0.4, 2.8, two ? 0x7a2a10 : 0x9c3f63, two ? 0xffc868 : 0xffe9ea, { dur: 0.4, lean: -0.5, of: 5 }); // it shuts
         land(g, e, w.x, w.z, R * 0.8);
-        g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < R, dm * 1.7);
+        g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < R, dm * 1.7, 'boss', 'close');
         inside = false;
       });
       pose('tug');
@@ -1354,9 +1354,9 @@ const MOVES = {
       turn(a0 + (dir * PI) / 2, 0.45);
       pose('paw');
     });
-    e.marks.push(band(g, B, R - 2.4, lead, lead + dur));
+    e.marks.push(band(g, B, R - 2.4, lead * q, (lead + dur) * q));
     g.ui.toast('Come in from the edge', 2200);
-    sfx('warn', 1.4);
+    sfx('warn', lead * q);
     at(lead, () => {
       pose('charge');
       g.bossHum(e, 'stampede');
@@ -1374,7 +1374,7 @@ const MOVES = {
         e.z = B.z + cos(a) * R;
         e.face = a + dir * (PI / 2 + 0.06);
         wake(g, e, e.face, s, 1.5);
-        if (hit <= 0 && g.hero.lift < 2.4 && g.blow(e, (x, z) => under(e, x, z), dm * 1.2)) {
+        if (hit <= 0 && g.hero.lift < 2.4 && g.blow(e, (x, z) => stagHit(e, x, z), dm * 1.2, 'boss', 'lap')) {
           hit = 0.8;
           p.vx -= sin(a) * 14;
           p.vz -= cos(a) * 14;
@@ -1382,7 +1382,7 @@ const MOVES = {
         // it comes off him as he goes
         if (k > n * (two ? 0.36 : 0.46)) {
           n++;
-          g.shoot(B.x + sin(a) * (R - 2), B.z + cos(a) * (R - 2), a + PI + rand(-0.45, 0.45), two ? 6.6 : 5.6, dm * 0.5, 0.34, { l: 3.6, look: boltOf(e) });
+          g.shoot(B.x + sin(a) * (R - 2), B.z + cos(a) * (R - 2), a + PI + rand(-0.45, 0.45), two ? 6.6 : 5.6, dm * 0.5, 0.34, { l: 3.6, shooter: 'boss', move: 'lapShot', look: boltOf(e) });
           shedding(g, e, 4.5, 4, 4);
         }
         return k < TAU;
@@ -1394,8 +1394,8 @@ const MOVES = {
       const f = aim();
       pose('paw');
       turn(f, 0.4);
-      mark('line', e.x, e.z, { len: room(f) + 3, w: 4.2, yaw: f, dur: t2 });
-      sfx('warn', t2);
+      mark('line', e.x, e.z, { ...stagLane(e, f, room(f)), dur: t2, tell: 'Antler charge' });
+      sfx('warn', t2 * q);
       at(t2 - 0.1, () => pose('charge'));
       at(t2, () => dash(f, room(f), 28, dm * 1.3, () => pose('skid')));
     });
@@ -1437,9 +1437,9 @@ const MOVES = {
               x = B.x + sx * o,
               z = B.z + sz * o;
             L.push([x, z, half, rand(-1.2, 1.2)]);
-            mark('line', x - sin(yaw) * half, z - cos(yaw) * half, { len: half * 2, w: W - 0.25, yaw, dur: t });
+            mark('line', x - sin(yaw) * half, z - cos(yaw) * half, { len: half * 2, w: W - 0.4, yaw, dur: t, tell: 'Stampede' });
           }
-        sfx('warn', t);
+        sfx('warn', t / e.sp);
         at(t - 0.25, () => {
           const m = new Twos('reach', 'tuck', L.length, { glow: 1.15 });
           let done = false;
@@ -1457,13 +1457,11 @@ const MOVES = {
                 m.set(i, X, hop * 0.5, Z, yaw, cos(st * PI * 2) * 0.09, 1.55 * near, 0.5 - 0.5 * cos(st * TAU));
                 if (near > 0.5 && Math.random() < 0.3) g.fx.mote(X, 0.4, Z, { c: 0xffd9a0, s: 0.9, l: 0.4, vy: 1 });
                 if (done || near < 0.6 || g.hero.lift > 1.6) return;
-                const a = (p.x - X) * sin(yaw) + (p.z - Z) * cos(yaw);
-                if (
-                  abs(a) < 2 &&
-                  abs((p.x - X) * cos(yaw) - (p.z - Z) * sin(yaw)) < W / 2 - 0.2 &&
-                  g.bossHit(dm * 1.05, { x: X - sin(yaw) * 3, z: Z - cos(yaw) * 3 })
-                )
-                  done = true;
+                const inside = (a, b) =>
+                  abs((a - X) * sin(yaw) + (b - Z) * cos(yaw)) < 2 &&
+                  abs((a - X) * cos(yaw) - (b - Z) * sin(yaw)) < W / 2 - 0.2;
+                const from = { x: X - sin(yaw) * 3, z: Z - cos(yaw) * 3 };
+                if (g.blow(from, inside, dm * 1.05, 'boss', 'stampede')) done = true;
               });
               m.sent();
             }),
@@ -1486,7 +1484,7 @@ const MOVES = {
       gone = new Uint8Array(n);
     home(0.9);
     pose('shake');
-    at(0.9, () => mark('circle', e.x, e.z, { r: 3.4, dur: 0.8 }));
+    at(0.9, () => mark('circle', e.x, e.z, { r: 3.5, dur: 0.8, tell: 'Shedding petals' }));
     sfx('choir');
     at(t0 + 0.55, () => {
       const m = new T.InstancedMesh(PETAL, new T.MeshBasicMaterial({ color: 0xffd3e2, side: T.DoubleSide }), n),
@@ -1499,7 +1497,7 @@ const MOVES = {
       g.fx.blast(x, z, 4, 0x9c3f63, 0xffe9ea);
       g.shake(0.4);
       sfx('bolt');
-      g.blow(e, (X, Z) => hypot(X - x, Z - z) < 3.5, dm * 0.8);
+      g.blow(e, (X, Z) => hypot(X - x, Z - z) < 3.5, dm * 0.8, 'boss', 'shed');
       e.marks.push(
         g.fx.add(m, T1, (u) => {
           const t = u * T1;
@@ -1522,9 +1520,9 @@ const MOVES = {
             O.position.y -= 0.06;
             O.updateMatrix();
             back.setMatrixAt(i, O.matrix);
-            if (on && hypot(p.x - X, p.z - Z) < 0.72 && g.hero.lift < 1 && !p.dead && p.inv <= 0) {
+            if (on && hypot(p.x - X, p.z - Z) < 0.72 && !g.avoidBolt()) {
               gone[i] = 1;
-              g.hurt(dm * 0.5, { x: X, z: Z });
+              g.hurt(dm * 0.5, { x: X, z: Z, kind: 'boss' }, null, 'return');
               g.fx.burst(X, 1, Z, 6, PINK, 5);
             }
           }
@@ -1570,8 +1568,8 @@ const MOVES = {
             { x: p.x + g.in.mx * 2.4 + (k % 3 ? rand(-1.3, 1.3) : 0), z: p.z + g.in.my * 2.4 + (k % 3 ? rand(-1.3, 1.3) : 0) },
             1,
           ),
-          r = 1.95;
-        mark('circle', w.x, w.z, { r, dur: t });
+          r = 2.05;
+        mark('circle', w.x, w.z, { r, dur: t, tell: 'Grasping hands' });
         if (k % 3 === 0) pose(k % 2 ? 'beckon' : 'reveal');
         L[k] = { x: w.x, z: w.z, yaw: rand(TAU), t: 0.4 + k * gap + t };
         at(t, () => {
@@ -1580,7 +1578,7 @@ const MOVES = {
           g.fx.scatter(FLAME, w.x, 0.5, w.z, 5, [0xff8a2a, 0xffd070], 4, { up: 1.1, g: -1.5, l0: 0.3, l1: 0.6, s0: 0.5, s1: 0.9 });
           sfx('boom', 0.7, g.pan(w.x));
           g.shake(0.22);
-          if (g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < r + 0.1, dm * 0.95)) p.mx = p.mz = 0;
+          if (g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < r, dm * 0.95, 'boss', 'grasp')) p.mx = p.mz = 0;
         });
       });
     end(0.4 + n * gap + t * 0.6, 1.3);

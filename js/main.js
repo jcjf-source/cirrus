@@ -1,16 +1,17 @@
 import { Game } from './game.js';
 import { UI, makeInput } from './ui.js';
-import { start as audioStart, pause, fetchTracks } from './audio.js';
+import { start as audioStart, pause, titleMusic, needsMusicTap } from './audio.js';
 import { veil } from './veil.js';
 import { BOSSES, loadBoss } from './bosses.js';
 import { availableBoss } from './atlas.js';
-import { characters } from './characters.js';
+import { characters, titleLabel } from './characters.js';
 import { SAVE, LEGACY } from './saves.js';
 import { saveWarnings } from './save_store.js';
 const $ = (s) => document.querySelector(s),
   input = makeInput();
 let game, ui;
 const cover = $('#cover'),
+  theme = $('#play-theme'),
   // should the painting not arrive, the ship at the dock is still there to look at
   painted = () => game.mode === 'title' && cover.isConnected && !cover.classList.contains('gone') && cover.lastElementChild.naturalWidth > 0;
 let last = performance.now(),
@@ -47,7 +48,10 @@ export async function start(loading) {
   await Promise.all([game.warm(loading), ui.rehearse().catch(console.warn)]);
   ready = true;
   showControls();
-  fetchTracks();
+  const chart = $('#voyage'), crew = $('#characters');
+  titleMusic(() => !chart.hidden || !!ui.fromChart || crew.open);
+  theme.onclick = audioStart;
+  theme.hidden = !needsMusicTap();
   preloadBosses();
 }
 
@@ -62,6 +66,7 @@ function watchGraphics() {
     lost = true;
     was = game.paused;
     game.paused = true;
+    game.releaseGraphics();
     if (game.p) game.save();
     veil(true, 'The light went out for a moment');
     giveUp = setTimeout(() => veil(true, 'The phone has taken the picture away. ' + recovery(), reload), 6000);
@@ -69,8 +74,13 @@ function watchGraphics() {
   $('#view').addEventListener('webglcontextrestored', async () => {
     clearTimeout(giveUp);
     try {
-      game.resize();
+      game.restoreGraphics();
       await game.prime(true);
+      if (ui.tab === 'gear' && !$('#panel').hidden) {
+        ui.shotK = '';
+        if (ui.buildBook) ui.buildBook.look = '';
+        ui.keep();
+      }
       lost = false;
       game.paused = was && (ui.covered || game.leaving); // a voyage may have ended meanwhile
       last = performance.now();
@@ -95,11 +105,14 @@ function watchGraphics() {
 function watchCrew() {
   if (game.dev) return;
   game.onSaveChange = () => {
+    ui.saveSignal();
     const alert = $('#save-alert');
     if (alert) {
       alert.textContent = saveWarnings[game.saveIssue] || '';
       alert.hidden = !game.saveIssue;
     }
+    // The death card covers toasts, including a conflict from another tab.
+    if (!$('#dead').hidden) ui.retryCost();
     if (!game.readOnly) return;
     if ($('#wipe')) $('#wipe').disabled = true;
     if (game.mode === 'title') playLabel();
@@ -128,11 +141,11 @@ function titlePose() {
 }
 
 function playLabel() {
-  const saved = game.s.finished || game.s.kills > 0 || game.s.clears > 0;
-  if (saved || game.dev || game.readOnly) {
-    $('#play').textContent = game.dev ? 'Practice' : game.readOnly ? 'Play temporarily' : game.crownLive ? 'Resume run' : game.s.finished ? 'Board the ship' : 'Continue';
+  const [label, note] = titleLabel(game);
+  $('#play').textContent = label;
+  if (note) {
     const detail = document.createElement('small');
-    detail.textContent = game.saveIssue === 'conflict' ? 'Newer save · see Characters' : game.readOnly ? 'Save unavailable · original protected' : game.parked ? 'Choose a new voyage' : `Level ${game.s.lvl} · ${game.s.isle}`;
+    detail.textContent = note;
     $('#play').append(detail);
   }
 }
@@ -161,6 +174,7 @@ function showControls() {
 function frame(now) {
   if (window.__hold) return;
   requestAnimationFrame(frame);
+  if (ready && game.mode === 'title') theme.toggleAttribute('hidden', !needsMusicTap());
   const ms = now - last,
     t0 = performance.now();
   last = now;

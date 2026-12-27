@@ -1,5 +1,23 @@
 // Shared inventory rules for the bag, auto-scrap and the forge.
-import { AFF, affixPool, affixRange, canReroll, itemLines } from './items.js';
+import { AFF, BAG_SIZE, affixPool, affixRange, canReroll, itemLines } from './items.js';
+
+// A legacy save can contain two pieces with the same persistent id.
+// Bind cells and keyboard focus to the exact live object without rewriting
+// any ids in the save or in a build that refers to them.
+const keys = new WeakMap();
+let nextKey = 0;
+export function itemKey(it) {
+  if (!keys.has(it)) keys.set(it, String(++nextKey));
+  return keys.get(it);
+}
+
+export function unequip(hero, it) {
+  if (!it || it.slot === 'sword' || hero.gear[it.slot] !== it ||
+      hero.bag.length >= BAG_SIZE || hero.bag.includes(it)) return false;
+  delete hero.gear[it.slot];
+  hero.bag.push(it);
+  return true;
+}
 
 export const inBuild = (hero, it) => hero.builds?.some((b) => b.gear[it.slot] === it.id) || false;
 export const crafted = (it) => it.temper > 0 || it.recut > 0 || !!it.raised || !!it.graft || (it.rarity === 2 && it.myth);
@@ -9,7 +27,7 @@ export const manualOnly = (it) => !!(it?.trophy || it?.locked || it?.signature);
 
 export const BAG_VIEWS = {
   all: 'All items', fresh: 'New', upgrade: 'Upgrades', locked: 'Locked', builds: 'In builds',
-  signature: 'Boss rares', trophy: 'Trophies', set: 'Set pieces', myth: 'Mythic powers',
+  champion: 'Champion prizes', signature: 'Boss rares', trophy: 'Trophies', set: 'Set pieces', myth: 'Mythic powers',
   rare: 'Plain rares', crafted: 'Forged', scrap: 'Scrappable',
 };
 export const plainRare = (it) => it?.rarity === 2 && !it.trophy && !it.signature && !it.set;

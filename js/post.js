@@ -158,13 +158,16 @@ export class Post {
     this.ao = this.fine ? (g.ao ?? 0) : 0;
     if (had !== !!this.ao && this.rt && this.tier === 2) this.size(this.rt.width, this.rt.height);
   }
+  releaseTargets() {
+    for (const q of [this.rt, this.print, this.even, this.z, this.shut, this.shut2, ...(this.m || [])]) q?.dispose();
+  }
   // w, h: how large the scene is drawn. W, H: how large the canvas is, if that is larger
   size(w, h, tier = this.tier, W = this.W || w, H = this.H || h) {
     if (Math.abs(W - w) < 2 && Math.abs(H - h) < 2) [w, h] = [W, H]; // the same size, but for rounding
     this.tier = tier;
     this.W = W;
     this.H = H;
-    for (const q of [this.rt, this.print, this.even, this.z, this.shut, this.shut2, ...(this.m || [])]) q?.dispose();
+    this.releaseTargets();
     this.z = this.shut = this.shut2 = this.even = null;
     const type = this.hdr ? T.HalfFloatType : T.UnsignedByteType;
     this.rt = new T.WebGLRenderTarget(w, h, { type, samples: tier === 2 ? 4 : tier === 1 ? 2 : 0 });
@@ -200,7 +203,7 @@ export class Post {
   }
   // a ripple through the picture, starting at a point in the world
   wave(x, y, z, power, cam) {
-    if (this.tier < 1) return;
+    if (this.steady || this.tier < 1) return;
     const p = new T.Vector3(x, y + rel(x, z), z).project(cam);
     if (Math.abs(p.x) > 1.4 || Math.abs(p.y) > 1.4) return;
     this.waves.push({ x: p.x / 2 + 0.5, y: p.y / 2 + 0.5, p: power, t: 0 });
@@ -265,8 +268,8 @@ export class Post {
     u.t.value = this.rt.texture;
     u.b.value = this.bloom && this.m2 ? this.m2[0].texture : this.black;
     u.asp.value = cam.aspect;
-    u.kick.value = this.kick;
-    u.wash.value = this.wash;
+    u.kick.value = this.steady ? 0 : this.kick;
+    u.wash.value = this.dim ? Math.min(this.wash * 0.2, 0.1) : this.wash;
     u.dark.value = clamp(this.dark, 0, 1);
     for (let i = 0; i < 3; i++) {
       const w = this.waves[i],

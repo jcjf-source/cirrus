@@ -6,12 +6,22 @@ import { FRAGMENTS, omenName } from './fragments.js';
 import { DODGE_TIME, dodgeRate, skillPreview } from './skill_rules.js';
 
 const format = (value, decimals = 1) => Number(value.toFixed(decimals)).toLocaleString('en-GB');
+const places = unit => unit === '×' || unit === 's' ? 2 : 1;
+const visible = (v, unit) => Number((unit === '%' ? v * 100 : v).toFixed(places(unit))) || 0;
+const suffix = unit => unit === '%' || unit === 's' ? unit : '';
 const sources = {
   life: ['life', 'lifep'], roll: ['dmg'], critFactor: ['critd'], reduction: ['armour'],
   recovery: ['regen', 'regenp'], dodge: ['dodger', 'immovable'], flask: ['flaskp'],
 };
-export const statText = (v, unit) => unit === '%' ? format(v * 100) + '%' : unit === '×' ? '×' + format(v, 2) :
-  unit === 's' ? format(v, 2) + 's' : format(v);
+export const statText = (v, unit) => (unit === '×' ? '×' : '') + visible(v, unit).toLocaleString('en-GB') + suffix(unit);
+
+// Subtract the two displayed values, retaining the precision of their unit.
+// A critical multiplier of ×2.13 against ×2.10 should read +0.03.
+export function statDelta(now, old, unit) {
+  if (old == null) return '';
+  const d = visible(now, unit) - visible(old, unit);
+  return d ? (d > 0 ? '+' : '−') + format(Math.abs(d), places(unit)) + suffix(unit) : '';
+}
 
 function breakdown(hero, stats) {
   const byKey = {};
@@ -92,7 +102,8 @@ export function heroSheet(hero, threat) {
     (groups[title] ??= {})[id] = { label, value, unit, note, lines };
   };
   const offence = 'Sword', defence = 'Survival', speed = 'Movement and resources', bonus = 'Conditional damage';
-  row(offence, 'dps', 'Estimated sword DPS', Math.round(s.dps), '', 'Based on average sword damage, attack speed and critical hits. Combos, powers and enemy defences vary in combat.');
+  row(offence, 'dps', 'Estimated sword DPS', Math.round(s.dps), '', 'Based on average sword damage, attack speed and critical hits.' +
+    (s.naked ? ' Includes the 40% bonus from Naked to the Sky.' : '') + ' Combos, powers and enemy defences vary in combat.');
   row(offence, 'roll', 'Average weapon roll', (s.min + s.max) / 2, '', 'Includes flat damage and tempering, before percentage bonuses.');
   row(offence, 'inc', 'Damage bonus');
   row(offence, 'aspd', 'Attack speed bonus');
@@ -105,8 +116,8 @@ export function heroSheet(hero, threat) {
   row(defence, 'reduction', 'Armour reduction', s.armour / (s.armour + armourAt(threat)), '%',
     'At Threat ' + (threat + 1) + ', ' + Math.round(armourAt(threat)) + ' armour halves a hit. Other defences apply separately.');
   row(defence, 'evade', 'Evade chance', s.evade, '%', 'Capped at 35%.');
-  row(defence, 'loh', 'Life per hit', s.loh, '');
-  row(defence, 'recovery', 'Life per second', s.regen + (s.regenp || 0) * s.life, '', 'Excludes automatic recovery between fights.');
+  row(defence, 'loh', 'Life per hit', s.loh, '', 'Direct hits only. During bosses, hit healing and regeneration share a 5% life reserve that refills by 2% of maximum life per second.');
+  row(defence, 'recovery', 'Life per second', s.regen + (s.regenp || 0) * s.life, '', 'Shares the boss healing limit with life per hit. Duskwater and healing on kills are separate.');
   row(defence, 'killheal', 'Life per kill', s.killheal || 0, '%', 'Tide enemies grant a quarter of this.');
   row(defence, 'flask', 'Duskwater healing', s.myth.oath ? 0 : 0.5 * (1 + s.flaskp), '%',
     s.myth.oath ? 'The Broken Oath replaces healing with a damage bonus.' : 'Percentage of maximum life per drink, before omens.');

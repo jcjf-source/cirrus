@@ -1,21 +1,31 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
-import { firmament, reliquary } from './firmament.js';
+import { clearActions } from './action_buffer.js';
+import { DODGE_TIME } from './skill_rules.js';
+import { playFrame } from './framing.js';
+import { placeLoot } from './loot_labels.js';
+import { championCrest, drawChampions, numberRow, warmChampions } from './champion_plates.js';
+import { showNumber } from './comfort.js';
+import { pausePanel, saveNote } from './pause_panel.js';
+import { openingRetryHint, routeStatus } from './mission_status.js';
+import { saveWarnings } from './save_store.js';
+import { AUTO_SLAM, GLEAM } from './combat_timing.js';
+import { firmament } from './firmament.js';
+import { skillPanel } from './skill_panel.js';
+import { announceLevel, gearLabel, newSkill, pickupLabel, seenSkill, skillLabel } from './discovery.js';
+import { starPanel } from './star_panel.js';
 import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
-import { openSheet, skillFacts } from './stat_panel.js';
+import { openSheet } from './stat_panel.js';
 import { openHold } from './hold_panel.js';
-import { saveWarnings } from './save_store.js';
-import { isMovement, keyMap, keyText, readControls, updateMovement } from './controls.js';
-import { editControls } from './control_panel.js';
-import { lastBlow, openReport, retryHint } from './report_book.js';
-import { syncLeap } from './loadouts.js';
+import { isMovement, keyMap, keyText, readControls, updateMouse, updateMovement } from './controls.js';
+import { openGuide } from './field_guide.js';
+import { fatalArt, fatalMove, lastBlow, openReport, retryHint } from './report_book.js';
 import { SIGNATURES } from './spoils.js';
-import { bagMatches, crafted, protectedItem } from './inventory.js';
-import { suggestWear } from './bag_plan.js';
-import { reviewBag } from './bag_review.js';
-import { filters, gearControls, signatureText, tradeoffs, scrapButton, graftPanel, wireGraft } from './gear_actions.js';
+import { itemKey } from './inventory.js';
+import { bagTools, bindBag } from './bag_panel.js';
+import { gearControls, signatureText, tradeoffs, equipButton, scrapButton, forgeNotice, temperPreview, graftPanel, wireForge } from './gear_actions.js';
 import { windup } from './telegraph.js';
 import { DESCENT, objectiveText, clockTime, availableBoss } from './atlas.js';
 import { trophyStats, trophyTarget } from './trophies.js';
@@ -23,9 +33,9 @@ import { guardCount } from './shelf.js';
 import { rel } from './lift.js';
 import { T, clamp } from './gfx.js';
 import * as D from './data.js';
-import { sfx, setOn, isOn, mix, setMix, start as audioStart } from './audio.js';
+import { sfx, setOn, isOn, start as audioStart } from './audio.js';
 import { BOSSES } from './bosses.js';
-import { skillArt, itemArt, glyph, omenArt, buffArt, bossArt, speaker } from './icons.js';
+import { skillArt, itemArt, hasMythArt, glyph, buffArt, bossArt, speaker } from './icons.js';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => document.querySelectorAll(s),
   pc = (v) => Math.round(v * 100) + '%',
@@ -39,7 +49,8 @@ const $ = (s) => document.querySelector(s),
 const brief = (n) => (n < 1e4 ? String(Math.round(n)) : n < 1e6 ? (n / 1e3).toFixed(n < 1e5 ? 1 : 0) + 'k' : (n / 1e6).toFixed(1) + 'm');
 
 // menus sit side by side here, and in one column otherwise; style.css asks the same question
-const WIDE = matchMedia('(min-width: 700px), (min-width: 560px) and (max-height: 520px)');
+// Only the widest layout can show the worn gear, bag and card at the same time.
+const WIDE = matchMedia('(min-width: 951px)');
 // distance of each button from the bottom right corner, and its size: two arcs swept by the thumb around the attack button
 const TOUCH = {
   attack: [66, 70, 88],
@@ -54,7 +65,7 @@ const TOUCH = {
 };
 const LABEL = { attack: 'Attack', dodge: 'Dodge', flask: 'Drink Duskwater' };
 const TABS = { gear: 'Gear', stars: 'Stars', arts: 'Skills', menu: 'Menu' };
-const GUISE = { aurelienne: ['Kindly', 'Unveiled', 'Unforgiving'], other: ['Composed', 'Unmasked', 'Undone'] };
+const GUISE = { aurelienne: ['Veiled', 'Unveiled', 'Unforgiving'], other: ['Composed', 'Unmasked', 'Undone'] };
 // what a run of kills is called, once it is long enough to deserve a name
 const RUNS = [
   [5, 'put out'],
@@ -70,18 +81,18 @@ const LESSONS = [
   {
     id: 'flask',
     on: '.t-flask',
-    when: (g) => g.p.hp < g.st.life * 0.5 && g.p.flasks > 0,
+    when: (g) => g.p.hp < g.st.life * 0.5 && g.p.flasks > 0 && !g.st.myth.oath,
     done: (g) => g.p.drink > 0,
-    say: ['You are bleeding. Drink Duskwater', 'You are bleeding. Press {flask} to drink Duskwater'],
+    say: ['Low life. Tap the flask to heal', 'Low life. Press {flask} to drink Duskwater'],
   },
-  { id: 'move', first: 1, when: () => true, done: (g) => Math.hypot(g.p.x, g.p.z - 2.6) > 2.5, say: ['Drag anywhere to walk', '{up} {left} {down} {right} to walk'] },
+  { id: 'move', first: 1, when: () => true, done: (g) => Math.hypot(g.p.x, g.p.z - 2.6) > 2.5, say: ['Drag to move', 'Move with {up} {left} {down} {right}'] },
   {
     id: 'swing',
     first: 1,
     on: '.t-attack',
     when: () => true,
     done: (g) => g.p.act?.id === 'attack',
-    say: ['Hold the sword to swing. It finds its own way', 'Hold the left mouse button or {attack} to swing'],
+    say: ['Hold the sword to attack', 'Hold {attack} or the left mouse button to swing'],
   },
   {
     id: 'dodge',
@@ -89,36 +100,36 @@ const LESSONS = [
     on: '.t-dodge',
     when: (g) => g.fighting() && (g.p.hp < g.st.life * 0.9 || g.s.kills > 9),
     done: (g) => g.p.act?.id === 'dodge',
-    say: ['Crimson means move. This rolls you clear', 'Crimson means move. {dodge} rolls you clear'],
+    say: ['Tap Dodge to roll clear of red marks', 'Press {dodge} to roll clear of red marks'],
   },
   {
     id: 'skill',
     first: 1,
     on: '.t-fissure',
-    when: (g) => g.s.kills > 4 && g.p.um >= 25 && g.fighting(),
+    when: (g) => g.s.kills > 4 && !g.st.blood && g.p.um >= 25 && g.fighting(),
     done: (g) => !!D.SKILLS[g.p.act?.id],
-    say: ['Swings gather Umbra, the violet ring. Skills spend it', 'Swings gather Umbra. Press {fissure} or hold {whirl} to spend it'],
+    say: ['Swings build Umbra. Tap Earthsplitter to spend it', 'Swings build Umbra. Press {fissure} or hold {whirl} to spend it'],
   },
   {
     id: 'gear',
     on: '[data-open=gear]',
     when: (g) => calm(g) && g.s.bag.some((b) => b.fresh && g.better(b)),
     done: () => false,
-    say: ['There is something better in your bag', 'There is something better in your bag. Press {gear}'],
+    say: ['Tap Gear to compare items', 'Press {gear} to compare your new gear'],
   },
   {
     id: 'star',
     on: '#lvl',
     when: (g) => calm(g) && g.s.pts > 0,
     done: (g) => Object.keys(g.s.talents).length > 1,
-    say: ['You have a star to spend. Tap your level', 'You have a star to spend. Press {stars}'],
+    say: ['Tap your level to spend a star', 'Press {stars} to spend a star'],
   },
   {
     id: 'shape',
     on: '[data-open=arts]',
     when: (g) => calm(g) && g.s.lvl > 2,
     done: (g) => Object.values(g.s.mods).some(Boolean),
-    say: ['Each skill can be shaped one of three ways, for free', 'Each skill can be shaped one of three ways, for free. Press {arts}'],
+    say: ['Tap Skills to shape a move', 'Press {arts} to shape a skill for free'],
   },
 ];
 const SIFT = ['Nothing', 'Common', 'Enchanted', 'Rare'];
@@ -134,6 +145,7 @@ const HAND = {
   '': { size: 26, fill: ['#fbf4e2', '#efe4c8', '#cfbf98'], line: '#16110c', w: 2.6 },
   crit: { size: 41, fill: ['#fff0c0', '#eec056', '#b57a24'], line: '#1c1006', w: 3.2 },
   hurt: { size: 31, fill: ['#ffb9a8', '#e2595a', '#b02c36'], line: '#1a0507', w: 2.8 },
+  ward: { size: 24, fill: ['#efffff', '#a2e3ff', '#7ba6f0'], line: '#0a1728', w: 2.6 },
   heal: { size: 21, fill: ['#e6f0dc', '#93b98e'], line: '#10190f', w: 2.6 },
   dot: { size: 18, fill: ['#e6dcd2', '#ad8a9c'], line: '#170f15', w: 2.4 },
 };
@@ -181,7 +193,7 @@ class Lettering {
     return { c, map, H: c.height, pad };
   }
   // centred on x, y at scale k
-  stamp(x2d, txt, kind, x, y, k) {
+  stamp(x2d, txt, kind, x, y, k, place) {
     let sh = this.sheets[kind] || this.sheets[''],
       word = !/^[-+]?[\d.]+[km]?$/.test(txt);
     if (word) {
@@ -194,6 +206,7 @@ class Lettering {
       list = word ? [txt] : txt;
     let w = 0;
     for (const ch of list) w += sh.map[ch][2];
+    if (place) [x, y] = place(x, y, (w + 2 * sh.pad) * q, sh.H * q);
     let px = x - (w * q) / 2 - sh.pad * q;
     for (const ch of list) {
       const m = sh.map[ch];
@@ -228,6 +241,7 @@ export class UI {
     this.cx = this.over.getContext('2d');
     this.v = new T.Vector3();
     this.tags = new WeakMap();
+    warmChampions();
     $('#hush').innerHTML = speaker;
     $('#hush').onclick = () => this.hush();
     this.hushed();
@@ -261,6 +275,7 @@ export class UI {
     $('#ptabs').innerHTML = Object.entries(TABS)
       .map(([k, n]) => `<button data-t="${k}">${glyph(k)}<span>${n}</span></button>`)
       .join('');
+    this.saveSignal();
     for (const b of $$('#ptabs button'))
       b.onclick = () => {
         this.tab = b.dataset.t;
@@ -270,6 +285,7 @@ export class UI {
         this.render();
       };
     $('#death-report').onclick = () => openReport(this);
+    $('#death-guide').onclick = () => openGuide(this);
     $('#rise').onclick = () => {
       $('#dead').hidden = true;
       game.revive();
@@ -308,10 +324,18 @@ export class UI {
     this.over.width = innerWidth * d;
     this.over.height = innerHeight * d;
     this.letters = null;
+    const style = getComputedStyle(document.documentElement);
+    const edge = id => parseFloat(style.getPropertyValue('--s' + id)) || 0;
+    this.inset = { top: edge('t'), bottom: edge('b'), left: edge('l'), right: edge('r') };
+    this.frameBounds();
+  }
+  frameBounds() {
+    this.padBounds = null;
+    this.playFrame = playFrame(innerWidth, innerHeight, this.i.touch, this.controls?.left, this.inset);
   }
   // true while a menu hides the island completely, so the frame loop can rest
   get covered() {
-    return !$('#panel').hidden || !$('#voyage').hidden || $('#combat-report').open;
+    return !$('#panel').hidden || !$('#voyage').hidden || $('#combat-report').open || !!$('#field-guide')?.open;
   }
   // sound on or off, from the title or with a key
   hush() {
@@ -330,6 +354,7 @@ export class UI {
     if (this.i.touch !== t) this._ls = undefined;
     this.i.touch = t;
     document.body.classList.toggle('touch', t);
+    this.frameBounds();
   }
 
   /* ---------- input ---------- */
@@ -337,6 +362,7 @@ export class UI {
     this.controls = controls;
     this.keyActions = keyMap(controls.keys);
     document.body.classList.toggle('left-pad', controls.left);
+    this.frameBounds();
     for (const [id, b] of Object.entries(this.btn)) {
       const badge = b.querySelector('em.key');
       if (badge) badge.textContent = this.shortcut(id);
@@ -347,14 +373,15 @@ export class UI {
   shortcut(id) {
     return keyText(this.controls.keys[id][0]);
   }
-  down(id, source, holdOnly = false) {
+  down(id, source) {
     const g = this.g;
+    if (g.mode !== 'play' || g.paused || g.leaving || g.p?.dead || g.cine?.lock) return;
     audioStart();
     if (id === 'attack' || id === 'whirl') {
       this.held[id].add(source);
       if (this.i[id]) return;
       this.i[id] = true;
-      if (!holdOnly) g.press(id);
+      g.press(id);
     } else if (id === 'flask') g.flask();
     else g.press(id);
   }
@@ -406,7 +433,8 @@ export class UI {
         }
       } else {
         this.setTouch(false);
-        if (e.button === 0) this.down('attack', 'mouse', true);
+        updateMouse(i, this.g, e, v);
+        if (e.button === 0) this.down('attack', 'mouse');
         if (e.button === 2) this.down('whirl', 'mouse');
       }
     });
@@ -431,11 +459,7 @@ export class UI {
         const q = Math.min(1, l / m);
         i.mx = l > 7 ? (dx / m) * (q > 0.85 ? m / Math.hypot(dx, dy) : 1) : 0;
         i.my = l > 7 ? (dy / m) * (q > 0.85 ? m / Math.hypot(dx, dy) : 1) : 0;
-      } else if (e.pointerType === 'mouse') {
-        i.mouse.x = e.clientX;
-        i.mouse.y = e.clientY;
-        i.seen = true;
-      }
+      } else if (e.pointerType === 'mouse') updateMouse(i, this.g, e, v);
     });
     const end = (e) => {
       if (e.pointerId === sid) {
@@ -453,9 +477,31 @@ export class UI {
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || $('dialog[open]')) return;
+      if (e.key === 'Tab') {
+        // Keyboard focus must stay on the menu or defeat screen, even if a
+        // redraw removed the button that had it. Native dialogs trap their own.
+        const panel = $('#panel:not([hidden]), #dead:not([hidden])');
+        if (!panel) return;
+        const stops = [...panel.querySelectorAll('button:enabled, input:enabled, select:enabled, summary, a[href], [tabindex="0"]')]
+          .filter(b => b.tabIndex >= 0 && b.getClientRects().length);
+        const first = stops[0], last = stops.at(-1);
+        if (first && (!panel.contains(e.target) || e.target === (e.shiftKey ? first : last))) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+        return;
+      }
       if (e.target?.matches?.('input, textarea, select, [contenteditable=true]') && e.code !== 'Escape') return;
       if (e.repeat || i.keys[e.code]) {
         if (i.keys[e.code]) e.preventDefault();
+        return;
+      }
+      if (e.key === '/' && !$('#panel').hidden && $('#bag-search')) {
+        e.preventDefault();
+        const search = $('#bag-search');
+        search.focus({ preventScroll: true });
+        search.select();
+        search.scrollIntoView({ block: 'start' });
         return;
       }
       const action = this.keyActions.get(e.code);
@@ -508,6 +554,7 @@ export class UI {
       i.keys = {};
       i.mx = i.my = 0;
       i.attack = i.whirl = false;
+      clearActions(this.g.p);
       this.held.attack.clear();
       this.held.whirl.clear();
       for (const b of Object.values(this.btn)) b.classList.remove('on');
@@ -546,33 +593,87 @@ export class UI {
     clearTimeout(this.sT);
     $('#say').classList.remove('show');
   }
+  newIsland() {
+    this.clearSpeech();
+    $('#got').replaceChildren();
+    warmChampions();
+    // A failed CSS background can stay missing for the rest of a browser
+    // session. Only install the backdrop once the painting has loaded.
+    if (!this.chamber) {
+      const image = this.chamber = new Image();
+      image.onload = () => $('#panel').style.setProperty('--armoury', 'url("art/ui/armoury.webp")');
+      image.onerror = () => { this.chamber = null; };
+      image.src = 'art/ui/armoury.webp';
+    }
+  }
+  saveSignal() {
+    const message = saveWarnings[this.g.saveIssue];
+    const note = $('#save-note');
+    if (note) note.textContent = saveNote(this.g);
+    if (!message || this.tab === 'menu' && !$('#panel').hidden) this.clearSaveToast();
+    for (const button of $$('#tabs [data-open=menu], #ptabs [data-t=menu]')) {
+      if (message) button.dataset.saveIssue = this.g.saveIssue.startsWith('backup') ? 'Backup' : 'Unsaved';
+      else delete button.dataset.saveIssue;
+      button.setAttribute('aria-label', message ? 'Menu · ' + message : 'Menu');
+      button.title = message || 'Menu';
+    }
+  }
+  clearSaveToast() {
+    const text = $('#toast').textContent;
+    if (Object.values(saveWarnings).includes(text)) this.dismissToast(text);
+  }
+  dismissToast(text) {
+    const toast = $('#toast');
+    if (!toast.classList.contains('show') || toast.textContent !== text) return;
+    clearTimeout(this.tT);
+    toast.classList.remove('show');
+  }
   say(t, entrance = false) {
     sfx('say');
+    // Retire the last room's notice before the boss arrives. New combat
+    // instructions and any active save warning still have priority.
+    if (entrance && !this.g.saveIssue) $('#toast').classList.remove('show');
     $('#say').classList.toggle('entrance', entrance);
     $('#banner').classList.remove('show');
     $('#say').innerHTML = `<span>“${t}”</span>`;
     this.show($('#say'), 3600, 'sT');
+  }
+  get speaking() {
+    return $('#toast').classList.contains('show') || $('#say').classList.contains('show');
+  }
+  get advising() {
+    return !!this._ls || this.speaking;
   }
   toast(t, ms = 1900) {
     $('#toast').innerHTML = `<span>${t}</span>`;
     this.show($('#toast'), ms, 'tT');
   }
   level(l, k) {
-    this.banner(`Level ${l}`, k ? `${D.SKILLS[k].name} is yours` : 'A new star to chart', 'lv');
+    announceLevel(this, l, k);
   }
   got(it, worn) {
     const c = D.colorOf(it),
+      prize = it.champion || it.signature || it.trophy || it.myth || it.set,
       myth = it.signature ? SIGNATURES[it.signature] : it.myth && D.MYTHICS.find((m) => m.id === it.myth),
-      sub = [worn && 'Equipped', it.set ? D.setOf(it).name : it.trophy ? 'Deathless trophy' : it.signature ? 'Boss rare' : it.rarity > 1 && D.RARITY[it.rarity].name].filter(Boolean).join(', '),
+      sub = pickupLabel(it, worn),
       d = el(
-        `r${it.rarity}${it.set ? ' set' : ''}`,
+        `r${it.rarity}${it.set ? ' set' : ''}${prize ? ' prize' : ''}`,
         `<span class="pic">${this.icon(it)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
       ),
       b = $('#got');
     d.style.setProperty('--c', c);
-    b.prepend(d);
+    // A small pickup at the end of a burst must not push the court prize
+    // off a phone. Keep the latest first within each rank.
+    const rank = it.rarity === 3 ? 4 : prize ? 3 : worn ? 2 : it.rarity;
+    d.dataset.rank = rank;
+    b.insertBefore(d, [...b.children].find(q => +q.dataset.rank <= rank) || null);
     while (b.children.length > 3) b.lastChild.remove();
-    setTimeout(() => d.remove(), myth ? 6000 : it.rarity > 1 ? 3600 : 2400);
+    const ms = myth ? 6000 : prize ? 4600 : rank >= 2 ? 3600 : 2400;
+    d.style.setProperty('--linger', ms + 'ms');
+    d.onanimationend = e => { if (e.target === d) d.remove(); };
+    // The animation waits for entrances and speeches. Reduced motion and
+    // old browsers can disable animations altogether.
+    setTimeout(() => d.remove(), ms + 5000);
   }
   pulse(node, v) {
     node.style.transition = 'none';
@@ -587,10 +688,10 @@ export class UI {
   hurt() {
     const b = $('#banner');
     if (!b.classList.contains('lv')) b.classList.remove('show');
-    this.pulse($('#hurt'), 0.7);
+    this.pulse($('#hurt'), this.g.feedback.dim ? 0.2 : 0.7);
   }
   flash() {
-    this.pulse($('#flash'), 0.5);
+    if (!this.g.feedback.dim) this.pulse($('#flash'), 0.5);
   }
   replay(node, cls) {
     node.classList.remove(cls);
@@ -610,18 +711,30 @@ export class UI {
   died() {
     this.drop();
     this.clearSpeech();
+    $('#got').replaceChildren();
     $('#toast').classList.remove('show');
-    $('#dead p').textContent = this.g.s.trophyLost
-      ? 'Trophy lost. You can still earn a set piece. Relight the court to try for the trophy again.'
-      : retryHint(this.g.report) || 'Shadows do not stay down.';
-    const run = this.g.report?.crown;
-    if (run && this.g.crown?.state === 'failed') $('#dead p').textContent = 'Crown Run ended at court ' + run.court + '/' + run.total +
-      '. Rise to continue as an ordinary rematch. Your spoils are safe.';
-    const fatal = lastBlow(this.g.report);
+    const r = this.g.report, move = fatalMove(r), fatal = lastBlow(r);
+    $('#dead .orb').innerHTML = fatalArt(r);
+    $('#fatal-move').textContent = move || '';
+    $('#fatal-move').hidden = !move;
+    $('#retry-lesson').textContent = retryHint(r) || 'Shadows do not stay down.';
+    this.retryCost();
     $('#fatal-note').hidden = !fatal;
     $('#fatal-note').textContent = fatal;
-    $('#death-report').hidden = !this.g.report;
+    $('#death-report').hidden = !r;
     $('#dead').hidden = false;
+    $('#dead').scrollTop = 0;
+  }
+  retryCost() {
+    const run = this.g.report?.crown;
+    const ended = run && this.g.crown?.state === 'failed' ? 'Crown Run ended at court ' + run.court + '/' + run.total + '. ' : '';
+    const cost = this.g.bossDead && this.g.s.boss
+      ? ended + 'You both fell. ' + (this.g.s.trophyLost ? 'Trophy lost. ' : '') + 'Rise to collect your spoils.'
+      : ended ? ended + 'Rise for an ordinary rematch. Your spoils are safe.'
+      : this.g.s.trophyLost ? 'Trophy lost. A set piece can still drop. Relight the court to try again.'
+      : saveWarnings[this.g.saveIssue] || openingRetryHint(this.g, id => this.shortcut(id));
+    $('#retry-cost').hidden = !cost;
+    $('#retry-cost').textContent = cost;
   }
   cine(v) {
     document.body.classList.toggle('cine', v);
@@ -637,7 +750,11 @@ export class UI {
   }
   missionStatus() {
     const g = this.g, { run, objective, shrine, node } = g;
-    if (g.bossDead || g.cine) return '';
+    if (g.cine) return '';
+    if (g.bossDead) {
+      if (!g.s.finished || g.atShip) return '';
+      return g.here === g.bossAt ? 'Airship · Head to the right edge of the court' : 'Follow the gold tip back to the airship';
+    }
     if (run) {
       const timer = 'Depth ' + (g.s.tier + 1) + ' · ' + clockTime(run.seconds) + ' / ' + clockTime(DESCENT.limit) + ' · ';
       if (run.returned) return timer + 'Fire reclaimed';
@@ -653,7 +770,10 @@ export class UI {
     }
     const trophy = trophyTarget(g.s);
     if (trophy) return g.s.trophyLost ? 'Trophy lost · Set still available' : 'Deathless · ' + D.baseName(trophy);
+    if (objective?.comparing) return 'Move or attack to start';
     if (objective?.drill) return g.practice.safe ? 'Practice · Invulnerable' : 'Practice';
+    const route = routeStatus(g);
+    if (route) return route;
     if (objective?.caption) return objective.caption;
     if (objective?.signs) return 'Signs · ' + node.signs.split('').join(' → ') + ' · ' + objective.solved + '/3';
     if (objective?.key === 'watch' && shrine?.on)
@@ -675,6 +795,7 @@ export class UI {
         xp: $('#lvl .v'),
         lvl: $('#lvl b'),
         orbit: $('.orbit .v'),
+        bossBar: $('#boss .bar'),
         bossV: $('#boss .v'),
         bossLag: $('#boss .lag'),
         tide: $('#tide'),
@@ -682,9 +803,11 @@ export class UI {
         tideV: $('#tide .v'),
       }),
       slide = (v) => `translateX(${((clamp(v, 0, 1) - 1) * 100).toFixed(1)}%)`;
-    this.set('_h', Math.max(0, Math.round(p.hp)) * 1e5 + st.life, () => {
+    // Damage and recovery can leave a living hero below half a point.
+    const shownLife = p.hp > 0 ? Math.max(1, Math.round(p.hp)) : 0;
+    this.set('_h', shownLife * 1e5 + st.life, () => {
       E.hp.style.transform = E.lag.style.transform = slide(p.hp / st.life);
-      E.hpn.textContent = `${Math.max(0, Math.round(p.hp))} / ${st.life}`;
+      E.hpn.textContent = `${shownLife} / ${st.life}`;
       this.set('_low', p.hp < st.life * 0.32, (v) => $('.hp').classList.toggle('low', v));
     });
     this.set('_u', Math.round(p.um), (v) => {
@@ -702,9 +825,18 @@ export class UI {
       $('#lvl').classList.toggle('pts', v > 0);
       $('#lvl em').textContent = v || '';
     });
-    let fresh = false;
-    for (const b of s.bag) if (b.fresh) fresh = true;
-    this.set('_f', fresh, (v) => $('[data-open=gear]').classList.toggle('dot', v));
+    let fresh = 0;
+    for (const b of s.bag) if (b.fresh) fresh++;
+    const full = s.bag.length >= D.BAG_SIZE;
+    if (fresh !== this._f || full !== this._bagFull) {
+      this._f = fresh;
+      this._bagFull = full;
+      const b = $('[data-open=gear]');
+      b.classList.toggle('dot', fresh > 0);
+      b.classList.toggle('bag-full', full);
+      b.setAttribute('aria-label', gearLabel(fresh, full));
+    }
+    if (p.act) seenSkill(this, p.act.id);
     for (const id of D.ORDER) {
       const b = this.btn[id],
         k = D.SKILLS[id],
@@ -712,7 +844,9 @@ export class UI {
         two = id === 'leap' && s.mods.leap === 'twice',
         max = g.cdOf(id) || 1,
         cd = lock ? 0 : two ? (p.leaps < 1 ? 1 - p.leapT / max : 0) : clamp((p.cds[id] || 0) / max, 0, 1);
-      this.set('cd' + id, Math.round(cd * 60), (v) => {
+      // The last sliver drives the ready flash and sound. Rounding
+      // Nightfall down to zero can signal before even a buffered tap works.
+      this.set('cd' + id, Math.ceil(cd * 60), (v) => {
         b.style.setProperty('--cd', v / 60);
         if (!v && this['was' + id]) {
           if (max > 1) this.replay(b, 'rdy');
@@ -726,11 +860,14 @@ export class UI {
       this.set('st' + id, lock ? 'lock' : g.canPay(id) ? '' : 'dry', (v) => {
         b.classList.toggle('lock', v === 'lock');
         b.classList.toggle('dry', v === 'dry');
+        b.setAttribute('aria-label', skillLabel(s, id));
       });
     }
-    this.set('_d', p.dodges < 1, (v) => {
-      this.btn.dodge.style.setProperty('--cd', v ? 1 : 0);
+    const remaining = p.dodges < 1 ? clamp(1 - (p.dodgeT || 0) / DODGE_TIME, 0, 1) : 0;
+    this.set('_d', Math.ceil(remaining * 60), (v) => {
+      this.btn.dodge.style.setProperty('--cd', v / 60);
     });
+    this.set('_rolls', st.motion ? String(p.dodges) : '', v => { this.btn.dodge.querySelector('b').textContent = v; });
     this.set('_k', p.flasks, (v) => {
       this.btn.flask.querySelector('em').textContent = v;
       this.btn.flask.classList.toggle('dry', !v);
@@ -741,6 +878,8 @@ export class UI {
       document.body.classList.toggle('boss', !!v);
       this._bp = this._cast = null;
       $('#boss em').classList.remove('winding');
+      this._halo = 0;
+      E.bossBar.style.removeProperty('--ward');
       if (!v) return;
       const id = v.who || 'other',
         cut = [v.notch ?? 0.5].flat();
@@ -762,23 +901,36 @@ export class UI {
         if (v > 1) this.replay($('#boss'), 'turn');
         this._guardLabel = null;
       });
-      if (B.fight) {
-        const guards = guardCount(B), cast = windup(B);
+      if (B.fight || B.who === 'aurelienne' || B.who === 'stag') {
+        const cast = windup(B);
+        const halo = B.halo && B.shield > 0 ? B.shield / B.halo.full : 0;
+        this.set('_halo', Math.ceil(halo * 400), v => E.bossBar.style.setProperty('--ward', v / 400));
         this.set('_cast', cast ? Math.floor(100 * cast.progress) : -1, v => {
           const label = $('#boss em');
           label.classList.toggle('winding', v >= 0);
           if (v >= 0) label.style.setProperty('--wind', v / 100);
         });
-        const status = B.notice || cast?.label || B.fight.status?.(B) || (B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
-          B.who === 'guest' ? (B.onFoot ? 'On foot' : B.actions.length + ' / 3 memories') :
-          B.who === 'parasol' ? (B.phase === 1 ? 'Black sun' : 'Living shadow') :
-          !B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards');
+        let status = B.notice || cast?.label || B.fight?.status?.(B);
+        if (halo) status = 'Break halo · ' + Math.ceil(halo * B.halo.parts) + ' / ' + B.halo.parts;
+        const fatal = cast && (D.lethalMove(B.who, B.cast?.move) ||
+          ['Reach the dark', 'Break halo', 'Hoof slam', 'Cage closing'].includes(cast.label));
+        if (fatal) status = 'LETHAL · ' + status;
+        if (B.vuln > 0 && (!status || status === 'Exposed')) status = 'Exposed · ' + (Math.ceil(B.vuln * 10) / 10).toFixed(1) + 's';
+        if (!status) {
+          const guards = B.flock ? guardCount(B) : 0;
+          status = B.who === 'pascal' ? (B.phase === 1 ? 'Shield up' : 'Two-handed') :
+            B.who === 'guest' ? (B.onFoot ? 'On foot' : B.actions.length + ' / 3 memories') :
+            B.who === 'parasol' ? (B.phase === 1 ? 'Black sun' : 'Living shadow') :
+            B.who === 'doves' ? (!B.flock ? 'Crowned' : !guards || B.vuln > 0 ? 'Crown exposed' : guards + ' / 8 guards') :
+            this.guise[Math.min(B.phase || 1, this.guise.length) - 1];
+        }
         this.set('_guardLabel', status, (text) => { $('#boss em span:last-child').textContent = text; });
       }
     }
     this.tide(g.tide, E, slide);
     this.set('_goal', this.missionStatus(), (v) => {
       $('#mission').classList.toggle('drill', !!g.objective?.drill);
+      $('#mission').classList.toggle('pair', !!g.objective?.comparing);
       $('#mission').textContent = v;
       $('#mission').hidden = !v;
     });
@@ -803,7 +955,7 @@ export class UI {
         if (q.done(g)) s.tips['l_' + q.id] = 1;
         else if (!L && q.when(g)) L = q;
       }
-    if (L) {
+    if (L && !this.speaking) {
       // said once and ignored is an answer too; only the first two insist
       this.told ??= {};
       this.told[L.id] = (this.told[L.id] || 0) + dt;
@@ -919,57 +1071,77 @@ export class UI {
     if (g.mode !== 'play' || !g.p || g.cine || this.covered) return;
     c.setTransform(d, 0, 0, d, 0, 0);
     const many = g.foes.length > 36; // in a swarm only those worth aiming at carry a bar
+    const champions = (this.onScreenChampions ??= []);
+    champions.length = 0;
     for (const e of g.foes) {
       if (many && !e.elite && e.m.swarm) continue;
       const local = (e.st === 'wind' || e.crowned) && e.d?.body;
       if (e.dead || e.kind === 'boss' || (e.hp >= e.max && !e.elite && !local && !(e.shield > 0)) || !e.m.root.visible) continue;
-      this.at(e.x, e.m.h * (e.elite ? 1.35 : 1) + 0.25, e.z);
-      let x = this.px;
-      const y = this.py;
+      if (e.elite) {
+        if (e.m.root.scale.x > e.size * 0.25) champions.push(e);
+        continue;
+      }
+      this.at(e.x, e.m.h + 0.25, e.z);
+      const x = this.px, y = this.py;
       if (x < -60 || x > W + 60 || y < 0 || y > H) continue;
       this.inked = true;
-      const w = e.elite ? 96 : 40,
-        h = e.elite ? 7 : 4;
-      if (e.elite) {
-        x = clamp(x, w / 2 + 12, W - w / 2 - 12);
-        // how close it is to breaking open, and how long it stays so
-        if (e.guard) {
-          const open = e.broke > 0;
-          this.meter(x, y + h + 2, w * 0.8, 4, open ? e.broke / 3.6 : e.pz / e.guard, open ? '#ffe45c' : '#d0c19f', open ? '#fff' : '#e7e0cf');
-          if (open) L.stamp(c, 'Broken', 'dot', x, y + h + 17, 1 + Math.max(0, Math.sin(this.g.rt * 14)) * 0.1);
-        }
-      }
-      this.meter(x, y, w, h, e.hp / e.max, e.elite ? '#c98a34' : '#b8323f', e.elite ? '#ffd9a0' : '#e08a88', e.elite);
+      const w = 40;
+      this.meter(x, y, w, 4, e.hp / e.max, '#b8323f', '#e08a88');
       if (e.shield > 0) {
-        c.fillStyle = '#ffe9a0';
+        c.fillStyle = '#a2e3ff';
         c.fillRect(x - w / 2, y - 4, w * clamp(e.shield / (e.max * 0.35), 0, 1), 2);
       }
-      if (e.elite) this.tag(e, e.elite.name + ' ' + e.name.split(',')[0], '#ffe3b0', x, y - 13, 1);
-      else if (local) {
+      if (local) {
         this.tag(e, e.name, '#ffe3b0', x, y - 13, 1);
         const n = guardCount(e);
         c.fillStyle = '#ffd366';
         for (let j = 0; j < n; j++) c.fillRect(x - n * 5 + j * 10 + 1, y + 4, 8, 3);
       }
     }
+    this.altarBounds = null;
     if (g.shrine?.on) {
       // kept on the screen, so you always know how it is faring
       const A = g.shrine,
-        low = A.hp < A.max * 0.35;
+        low = A.hp < A.max * 0.35, compact = H <= 520, left = Math.ceil(A.left);
       this.at(A.x, 4.3, A.z);
-      const x = clamp(this.px, 76, W - 76),
-        y = clamp(this.py, 150, H * 0.62);
+      const x = clamp(this.px, 76 + this.inset.left, W - 76 - this.inset.right),
+        top = Math.min(150, H * 0.28) + this.inset.top,
+        target = clamp(this.py, top, H * 0.62);
+      // Lift the bar smoothly over the hero when they pass behind the altar.
+      // On short screens keep the countdown beside the title.
+      this.at(g.p.x, 2.45, g.p.z);
+      const clearance = this.py - (compact ? 12 : 40) + Math.max(0, Math.abs(x - this.px) - 90) * 2,
+        y = clamp(clearance, top, target);
       this.inked = true;
       this.meter(x, y, 120, 8, A.hp / A.max, low ? '#ff5c78' : '#b29d70', low ? '#ffc2cc' : '#e4dbc7', true);
-      this.tag(A, 'Keep it dark', '#ffe3b0', x, y - 14, 1);
-      L.stamp(c, String(Math.ceil(A.left)), 'heal', x, y + 24, 1.15);
+      this.tag(A, compact ? 'Keep it dark · ' + left + 's' : 'Keep it dark', '#ffe3b0', x, y - 14, 1);
+      if (!compact) L.stamp(c, String(left), 'heal', x, y + 24, 1.15);
+      this.altarBounds = compact ? [x, y - 8, 148, 36] : [x, y + 6, 126, 64];
     }
-    this.labels(W, H);
+    const blocked = champions.length ? drawChampions(this, champions, W, H) : undefined;
+    this.labels(W, H, blocked);
     for (const n of g.nums) {
+      if (!showNumber(g.feedback.numbers, n.txt, n.kind)) continue;
+      // The plate already says Broken. Keep the damage number readable
+      // and leave the word as a fallback when either would be missing.
+      if (n.txt === 'Broken') {
+        if (n.e.dead || !(n.e.broke > 0)) continue;
+        if (blocked && this.plated.has(n.e)) {
+          if (g.p.act?.id === 'execute' && g.p.act.tgt === n.e) continue;
+          if (g.nums.some(hit => hit.e === n.e && typeof hit.txt === 'number' &&
+              showNumber(g.feedback.numbers, hit.txt, hit.kind))) continue;
+        }
+      }
       this.at(n.x, n.y, n.z);
       if (this.px < -40 || this.px > W + 40 || this.py < -20 || this.py > H) continue;
       this.inked = true;
       if (typeof n.txt === 'string' && n.txt.length > 5) this.px = clamp(this.px, 76, W - 76); // whole words stay in the picture
+      // Keep the centre clear for the blade and its release cue. Pick a
+      // side once, so moving the camera cannot flip a number mid-flight.
+      if (n.kind === 'hurt' && n.txt[0] === '-') {
+        n.side ??= this.px < 108 ? 1 : -1;
+        this.px = clamp(this.px + n.side * 72, 36, W - 36);
+      }
       const k = n.t / 0.85,
         crit = n.kind === 'crit',
         num = typeof n.txt === 'number',
@@ -982,10 +1154,69 @@ export class UI {
         this.norm = this.norm ? this.norm * 0.94 + n.txt * 0.06 : n.txt;
       }
       c.globalAlpha = k > 0.65 ? (1 - k) / 0.35 : 1;
-      if (crit && num && n.t < 0.3) this.burst(this.px, this.py - rise, 30 * big * (0.7 + n.t * 2), 1 - n.t / 0.3);
-      L.stamp(c, num ? brief(n.txt) : String(n.txt), n.kind || '', this.px, this.py - rise, big * pop * small);
+      const flare = crit && num && n.t < 0.3 ? 30 * big * (0.7 + n.t * 2) : 0;
+      // Use the dimensions of the cached lettering. No layout reads or
+      // repeated text measurement in the middle of a crowded fight.
+      const place = blocked && this.plated.size ? (x, y, width, height) => {
+        const margin = Math.min(width / 2, W / 2);
+        if (!num) x = clamp(x, margin, W - margin);
+        y = numberRow(this.plated, n, x, y, Math.max(width, flare * 2.5), Math.max(height, flare * 2), H);
+        if (flare) this.burst(x, y, flare, 1 - n.t / 0.3);
+        return [x, y];
+      } : null;
+      if (flare && !place) this.burst(this.px, this.py - rise, flare, 1 - n.t / 0.3);
+      L.stamp(c, num ? brief(n.txt) : String(n.txt), n.kind || '', this.px, this.py - rise, big * pop * small, place);
     }
+    this.plated?.clear();
     c.globalAlpha = 1;
+    const a = g.p.act;
+    if (a?.id === 'attack' && a.n === 2 && (a.hold || (a.gleam && !a.fired))) {
+      this.at(g.p.x, 2.55, g.p.z);
+      this.inked = true;
+      this.gleam(a, clamp(this.px, 42, W - 42), this.py - 8);
+    }
+  }
+  // The two wings close on the timing diamond. Once it lights, they
+  // count down the time left to release before the automatic slam.
+  gleam(a, x, y) {
+    const c = this.cx, t = a.hold;
+    const gold = a.gleam || t >= GLEAM;
+    const ratio = a.gleam ? 1 : gold ? (AUTO_SLAM - t) / (AUTO_SLAM - GLEAM) : t / GLEAM;
+    const light = gold ? '#ffdc71' : '#cab5f8';
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    c.strokeStyle = '#1b121b';
+    c.lineWidth = 2;
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(-37, 0);
+    c.lineTo(-9, -3);
+    c.lineTo(9, -3);
+    c.lineTo(37, 0);
+    c.lineTo(9, 3);
+    c.lineTo(-9, 3);
+    c.closePath();
+    c.fillStyle = '#2c203b';
+    c.fill();
+    c.stroke();
+    c.fillStyle = light;
+    for (const side of [-1, 1]) {
+      const tip = gold ? 8 : 34 - 26 * ratio;
+      c.fillRect(side * tip, -1.5, side * 26 * ratio, 3);
+    }
+    const r = a.gleam ? 11 : gold ? 9 : 7;
+    c.beginPath();
+    c.moveTo(-r, 0);
+    c.lineTo(0, -r);
+    c.lineTo(r, 0);
+    c.lineTo(0, r);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.rotate(Math.PI / 4);
+    c.fillStyle = gold ? '#fffbe2' : '#362649';
+    c.fillRect(-3, -3, 6, 6);
+    c.restore();
   }
   meter(x, y, w, h, v, col, hi, gilt) {
     const c = this.cx,
@@ -1022,15 +1253,16 @@ export class UI {
     c.globalAlpha = 1;
   }
   // a small plate of lettering, painted once per owner
-  tag(owner, txt, col, x, y, rank) {
+  plate(owner, txt, col, rank) {
+    const badge = owner.champion && championCrest()?.naturalWidth ? championCrest() : null;
     let t = this.tags.get(owner);
-    if (!t || t.d !== this.d) {
+    if (!t || t.d !== this.d || t.txt !== txt || t.col !== col || t.rank !== rank || t.badge !== badge) {
       const c = document.createElement('canvas'),
         q = c.getContext('2d'),
         d = this.d,
         font = `${rank > 0 ? 700 : 400} ${rank > 0 ? 13 : 12.5}px ${rank > 0 ? SERIF : SANS}`;
       q.font = font;
-      const w = Math.ceil(q.measureText(txt).width) + 32,
+      const w = Math.ceil(q.measureText(txt).width) + 32 + (badge ? 22 : 0),
         h = 20;
       c.width = w * d;
       c.height = h * d;
@@ -1057,14 +1289,45 @@ export class UI {
       q.font = font;
       q.textAlign = 'center';
       q.fillStyle = col;
-      q.fillText(txt, w / 2, 14.5);
-      t = { c, w, h, d };
+      if (badge) q.drawImage(badge, 14, 0, 20, 20);
+      q.fillText(txt, w / 2 + (badge ? 11 : 0), 14.5);
+      t = { c, w, h, d, txt, col, rank, badge };
       this.tags.set(owner, t);
     }
-    this.cx.drawImage(t.c, x - t.w / 2, y - t.h / 2, t.w, t.h);
-    return t.w;
+    return t;
   }
-  labels(W, H) {
+  tag(owner, txt, col, x, y, rank) {
+    const t = this.plate(owner, txt, col, rank);
+    this.cx.drawImage(t.c, x - t.w / 2, y - t.h / 2, t.w, t.h);
+  }
+  // The first name drawn must already clear the hero, the gold direction
+  // marker and both hands. Read the stationary controls once per layout.
+  lootObstacles(p) {
+    const rect = el => {
+      const r = el.getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2, r.width, r.height];
+    };
+    this.padBounds ??= [...$$('#skills button, #vitals, #tabs')].map(rect);
+    const blocked = this.padBounds.slice();
+    if (this.altarBounds) blocked.push(this.altarBounds);
+    for (const el of $$('#mission:not([hidden]), #sail:not([hidden]), #stick:not([hidden]), #streak.show, #got > div, #say.show span, #banner.show, #toast.show span, #hint.show span, #tide.show, #boss:not([hidden]), #buffs > div')) {
+      if (getComputedStyle(el).visibility === 'hidden') continue;
+      const r = rect(el);
+      if (r[2] && r[3]) blocked.push(r);
+    }
+    this.at(p.x, 0, p.z);
+    const x = this.px, feet = this.py;
+    this.at(p.x, 2.5, p.z);
+    blocked.push([x, (feet + this.py) / 2, 48, Math.abs(feet - this.py) + 16]);
+    const guide = this.g.eclipse.u;
+    if (guide.on.value > 0.05) {
+      const way = guide.way.value;
+      this.at(p.x + 1.65 * way.x, 0.075, p.z + 1.65 * way.y);
+      blocked.push([(x + this.px) / 2, (feet + this.py) / 2, Math.abs(x - this.px) + 18, Math.abs(feet - this.py) + 18]);
+    }
+    return blocked;
+  }
+  labels(W, H, blocked) {
     const used = (this.used ??= []),
       list = (this.found ??= []);
     used.length = list.length = 0;
@@ -1072,52 +1335,56 @@ export class UI {
     const busy = this.g.foes.some((e) => !e.dead && e.st !== 'idle' && e.st !== 'march');
     for (const l of this.g.loot) if (!l.it.coin && l.down && !l.sift && (l.it.rarity > 1 || !busy)) list.push(l);
     if (!list.length) return;
-    list.sort((a, b) => b.it.rarity - a.it.rarity || a.x - b.x);
-    const p = this.g.p,
-      side = H <= 520,
-      thumbs = this.i.touch,
-      told = document.body.classList,
-      top = W > 1000 && !side ? 90 : told.contains('boss') || told.contains('tide') ? (side ? 80 : 160) : 76;
+    list.sort((a, b) => b.it.rarity - a.it.rarity || +!!b.it.champion - +!!a.it.champion || a.x - b.x);
+    const p = this.g.p, inset = this.inset;
+    const told = document.body.classList;
+    const bounds = {
+      top: inset.top + (W > 1000 && H > 520 ? 90 : told.contains('boss') || told.contains('tide') ? (H <= 520 ? 80 : 160) : 69),
+      bottom: H - inset.bottom - 3, left: inset.left + 3, right: W - inset.right - 3,
+    };
     for (const l of list) {
       this.at(l.x, 1, l.z);
-      const x = this.px;
-      let y = this.py;
-      if (x < 0 || x > W || y < top || y > H || (thumbs && (this.controls.left ? x < 262 : x > W - 262) && y > H - 252)) continue;
-      const w = this.tags.get(l.it)?.w || 90,
-        plain = l.it.rarity < 2 && !l.it.set;
+      const x = this.px, y = this.py;
+      if (x < 0 || x > W || y < bounds.top || y > H) continue;
+      const plain = l.it.rarity < 2 && !l.it.set;
       // after a tide the lawn is covered: plain things speak only when you are near, and never all at once
-      if (used.length > 7 || (plain && (used.length > 4 || Math.hypot(l.x - p.x, l.z - p.z) > 7))) continue;
-      const streakLeft = thumbs && this.controls.left && H <= 520;
-      if (this.run >= 5 && (streakLeft ? x - w / 2 < 110 : x + w / 2 > W - 110) && y < top + 80) continue;
-      for (let k = 0; k < 6 && used.some((u) => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - y) < 20); k++) y -= 21;
-      if (y < top) continue;
+      if (used.length >= 8) break;
+      if (plain && (used.length >= 5 || Math.hypot(l.x - p.x, l.z - p.z) > 7)) continue;
+      blocked ??= this.lootObstacles(p);
+      const t = this.plate(l.it, l.it.name, D.colorOf(l.it), l.it.rarity);
+      const spot = placeLoot(x, y, t.w, bounds, blocked);
+      if (!spot) continue;
       this.inked = true;
-      used.push([x, y, w]);
-      this.tag(l.it, l.it.name, D.colorOf(l.it), x, y, l.it.rarity);
+      used.push(spot);
+      blocked.push(spot);
+      this.cx.drawImage(t.c, spot[0] - t.w / 2, spot[1] - t.h / 2, t.w, t.h);
     }
   }
 
   /* ---------- panels ---------- */
+  resetBag() {
+    this.bagSlot = this.bagSearch = '';
+    this.bagView = 'all';
+  }
   pickSel() {
     this.fitting = this.tracking = this.buildBook = null;
-    this.bagSlot = '';
-    this.bagView = 'all';
+    this.resetBag();
+    this.bagOrder = 'fresh';
     // land on something new if there is any, otherwise leave a phone's small screen clear
     const s = this.g.s;
     if (this.tab === 'gear' && !s.bag.includes(this.sel)) this.sel = WIDE.matches ? s.bag.find((b) => b.fresh) || s.gear.sword : null;
   }
-  openFromChart(tab, trigger, reviewNew = false) {
+  openFromChart(tab, trigger, reviewNew = false, item) {
     if ($('#voyage').hidden || this.g.mode !== 'play' || this.g.leaving) return;
     this.fromChart = { trigger, top: $('#voyage').scrollTop };
     $('#voyage').hidden = true;
-    this.open(tab, reviewNew);
+    this.open(tab, reviewNew, item);
     if (reviewNew && !WIDE.matches) $('#pbody .hold')?.scrollIntoView({ block: 'start' });
-    $('#close').focus({ preventScroll: true });
+    if (!item) $('#close').focus({ preventScroll: true });
   }
-  open(tab, reviewNew = false) {
+  open(tab, reviewNew = false, item) {
     const g = this.g;
     if (g.mode !== 'play' || g.leaving || !$('#voyage').hidden) return;
-    if (tab === 'gear' || tab === 'arts') g.s.tips[tab === 'gear' ? 'l_gear' : 'l_shape'] = 1;
     audioStart();
     sfx('ui');
     this.drop();
@@ -1126,11 +1393,18 @@ export class UI {
     this.forging = false;
     if (reviewNew) this.sel = null;
     this.pickSel();
+    if (item) this.sel = item;
     if (reviewNew) this.bagView = 'fresh';
     $('#toast').classList.remove('show');
     $('#panel').hidden = false;
     document.activeElement?.blur();
     this.render();
+    if (!item) $(tab === 'menu' ? '#back' : '#close').focus({ preventScroll: true });
+    if (item) {
+      const selected = $('#pbody .cell.sel');
+      selected?.scrollIntoView({ block: 'center' });
+      selected?.focus({ preventScroll: true });
+    }
   }
   // Keep unseen item markers across trips to Skills, Pause or the chart.
   // Delay removal until the review ends so selecting a piece never makes
@@ -1155,7 +1429,9 @@ export class UI {
       $('#voyage').hidden = false;
       this.redrawChart();
       $('#voyage').scrollTop = top;
-      (document.getElementById(trigger) || $('#to-gear')).focus({ preventScroll: true });
+      const target = document.getElementById(trigger) || $('#to-gear');
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest' });
     }
   }
   // Behind the loading screen, every page is laid out once where nobody can see it. The first time a browser sets this much type
@@ -1183,12 +1459,13 @@ export class UI {
   render() {
     for (const b of $$('#ptabs button')) {
       b.classList.toggle('on', b.dataset.t === this.tab);
-      b.classList.toggle('dot', b.dataset.t === 'stars' && this.g.s.pts > 0);
+      b.classList.toggle('dot', b.dataset.t === 'stars' && this.g.s.pts > 0 || b.dataset.t === 'arts' && newSkill(this.g.s));
       b.setAttribute('aria-current', b.dataset.t === this.tab ? 'page' : 'false');
     }
     $('#pname').textContent = { gear: 'Gear', stars: 'The star chart', arts: 'Skills', menu: 'Paused' }[this.tab];
     $('#purse').innerHTML =
       this.tab === 'stars' ? `${glyph('stars')}<b>${this.g.s.pts}</b> to chart` : `${glyph('shard')}<b>${brief(this.g.s.shards)}</b>`;
+    $('#panel').dataset.tab = this.tab;
     $('#pbody').className = 'v-' + this.tab;
     this[this.tab]();
   }
@@ -1198,9 +1475,11 @@ export class UI {
       top = box.scrollTop,
       y = [...$$('#pbody .scroll')].map((n) => n.scrollTop),
       a = document.activeElement,
-      field = $('#build-name'),
+      field = $('#build-name') || (a === $('#bag-search') ? a : null),
       draft = field && { value: field.value, start: field.selectionStart, end: field.selectionEnd },
-      k = a?.id ? '#' + a.id : a?.dataset?.id ? `[data-id="${a.dataset.id}"]` : a?.dataset?.k ? `[data-k="${a.dataset.k}"]` : '';
+      key = ['item', 'id', 'k', 'angle'].find(name => a?.dataset?.[name]),
+      target = !$('#panel').contains(a) ? '' : a.id ? '#' + CSS.escape(a.id) :
+        key ? `[data-${key}="${CSS.escape(a.dataset[key])}"]` : '';
     this.render();
     $$('#pbody .scroll').forEach((n, i) => (n.scrollTop = y[i] || 0));
     box.scrollTop = top;
@@ -1211,21 +1490,29 @@ export class UI {
       const over = cell.getBoundingClientRect().bottom + 10 - card.getBoundingClientRect().top;
       if (over > 0) box.scrollTop += over;
     }
-    const input = draft && $('#build-name');
+    const input = draft && document.getElementById(field.id);
     if (input) {
       input.value = draft.value;
       input.setSelectionRange(draft.start, draft.end);
     }
-    if (k && $('#pbody ' + k)) $('#pbody ' + k).focus({ preventScroll: true });
+    let focus = target && $('#panel ' + target);
+    // Short landscape hides the portrait and its controls.
+    if (focus && focus.closest('.wear') && getComputedStyle(focus).visibility === 'hidden')
+      focus = $('#loot-guide');
+    if (focus) {
+      focus.focus({ preventScroll: true });
+      // Respect scroll-padding reserved for the sticky item card on rotation.
+      if (box.contains(focus)) focus.scrollIntoView({ block: 'nearest' });
+    }
   }
   score(it) {
     const s = this.g.s,
       a = this.g.st,
       b = D.statsOf({ ...s.gear, [it.slot]: it }, s.talents, s.lvl);
-    return { b, d: b.dps / a.dps - 1, l: b.life - a.life, r: b.armour - a.armour, v: s.gear[it.slot] ? this.g.worth(it) : 9 };
+    return { b, d: b.dps / a.dps - 1, l: b.life - a.life, r: b.armour - a.armour, v: this.g.worth(it) };
   }
   art(it) {
-    if (it.slot === 'sword' && !it.set && !D.BASES.sword[it.base]?.icon)
+    if (it.slot === 'sword' && !it.set && !D.BASES.sword[it.base]?.icon && !(it.rarity === 3 && hasMythArt(it.slot, it.myth)))
       return `<img alt="" src="${this.g.swordShot(it)}">`;
     return this.icon(it);
   }
@@ -1236,12 +1523,13 @@ export class UI {
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
     const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : it.signature ? 'signature' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${it.fresh ? ', new' : ''}${it.locked ? ', locked' : ''}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.locked ? '<b class="padlock"></b>' : ''}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh && !it.locked ? '<u></u>' : ''}</button>`;
+    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : it.signature ? 'signature' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" data-item="${itemKey(it)}" aria-pressed="${it === this.sel}" aria-label="${it.name}, ${D.SLOTS[it.slot]}, level ${it.il}, ${this.kind(it)}${it.fresh ? ', new' : ''}${it.locked ? ', locked' : ''}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.locked ? '<b class="padlock"></b>' : ''}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh && !it.locked ? '<u></u>' : ''}</button>`;
   }
-  kind(it) {
+  kind(it, includeOrigin = true) {
     if (it.signature) return 'Boss rare';
     if (it.trophy) return it.myth ? 'Imprinted trophy' : 'Trophy';
-    return it.set ? 'Set piece' : it.rarity === 2 && it.myth ? 'Imprinted' : D.RARITY[it.rarity].name;
+    const kind = it.set ? 'Set piece' : it.rarity === 2 && it.myth ? 'Imprinted' : D.RARITY[it.rarity].name;
+    return includeOrigin && it.champion ? 'Champion · ' + kind : kind;
   }
   gear() {
     if (this.buildBook) return buildBook(this);
@@ -1255,45 +1543,37 @@ export class UI {
       this.sel = WIDE.matches ? s.gear.sword : null;
       this.forging = false;
     }
-    if (this.sel?.fresh && s.bag.includes(this.sel)) (this.viewed ??= new Set()).add(this.sel);
+    if (this.sel?.fresh && s.bag.includes(this.sel) && !$('#panel').inert) {
+      (this.viewed ??= new Set()).add(this.sel);
+      if (!s.tips.l_gear && g.better(this.sel)) s.tips.l_gear = 1;
+    }
     if (this.forging) return this.forge(this.sel);
-    const val = new Map(s.bag.map((b) => [b, s.gear[b.slot] ? g.worth(b) : 9])),
-      visible = s.bag.filter(b => bagMatches(s, b, this.bagSlot, this.bagView, val.get(b) > 1.01)),
-      below = this.bagView === 'scrap' ? 3 : Math.max(2, s.sift),
-      junk = visible.filter(b => b.rarity < below && !protectedItem(s, b) && val.get(b) <= 1.01),
-      upgrades = suggestWear(s, visible),
-      side = (l) => l.map((k) => (k in D.SLOTS ? this.cell(s.gear[k], k) : '')).join(''),
+    const side = (l) => l.map((k) => (k in D.SLOTS ? this.cell(s.gear[k], k) : '')).join(''),
       known = ['helm', 'amulet', 'gloves', 'ring', 'sword', 'chest', 'boots'],
-      stat = (k, v, n) => `<div>${glyph(k)}<b>${brief(v)}</b><span>${n}</span></div>`,
-      rank = (b) => b.rarity + (b.set ? 0.5 : 0),
-      bag = visible.sort((a, b) => (b.fresh || 0) - (a.fresh || 0) || rank(b) - rank(a) || b.il - a.il),
-      pad = Math.max(12, Math.ceil(bag.length / 6) * 6) - bag.length;
+      stat = (k, v, n) => `<div>${glyph(k)}<b>${brief(v)}</b><span>${n}</span></div>`;
     $('#pbody').innerHTML =
       `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
       `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>
-      ${s.parcel.length ? `<button class="quiet" id="open-hold">Ship’s hold (${s.parcel.length})</button>` : ''}${filters(this)}
-      <div class="cap"><span>Bag <b>${s.bag.length}</b> / ${D.BAG_SIZE}</span><button id="best" ${upgrades.length ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div>
-      ${this.bagView === 'fresh' ? `<div class="filtered">${visible.length} new
-        ${visible.length ? '<button id="mark-seen" class="quiet" aria-label="Mark the shown items as seen">Mark as seen</button>' : ''}
-        <button id="clear-bag">Show all</button></div>` :
-        visible.length !== s.bag.length ? `<div class="filtered">${visible.length} shown · actions apply to these items <button id="clear-bag">Clear</button></div>` : ''}
-      <div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${s.bag.length ? '' : '<p class="note">Your bag is empty.</p>'}` +
-      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, locked gear, saved builds, sets, mythics and boss rewards. Also keeps raised and tempered items and altered affixes.</p></div></div>` +
+      ${s.parcel.length ? `<button class="quiet" id="open-hold">${glyph('hold')}Ship’s hold (${s.parcel.length})</button>` : ''}${bagTools(this)}` +
+      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, champion prizes, boss rewards, sets and mythics. Also keeps forged gear, locked items and pieces in saved builds.</p></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
         k = worn.map((q) => q.slot + q.base + '_' + q.rarity + (q.set || '')).join(),
         w = Math.max(120, box.clientWidth),
-        h = Math.max(120, box.clientHeight);
+        h = Math.max(120, box.clientHeight),
+        key = k + '/' + w + '/' + h;
       if ($('#panel').inert) this.shot = document.createElement('canvas'); // only a rehearsal
-      else if (this.shotK !== k + w + h) {
-        this.shotK = k + w + h;
+      else if (this.shotK !== key || this.shot?.job?.cancelled) {
+        this.shotK = key;
         this.shot = g.heroShot(w, h);
       }
+      this.shot.setAttribute('role', 'img');
+      this.shot.setAttribute('aria-label', 'Gladiator wearing ' + worn.map(it => it.name).join(', '));
       box.append(this.shot);
     }
-    this.pickCells((it) => (this.sel = it === this.sel && !WIDE.matches ? null : it));
+    bindBag(this, (it) => (this.sel = it === this.sel && !WIDE.matches ? null : it));
     const on = (id, f) => {
       const b = $(id);
       if (b)
@@ -1302,27 +1582,20 @@ export class UI {
         };
     };
     gearControls(this, on);
-    on('#mark-seen', () => {
-      for (const it of visible) delete it.fresh;
-      this.bagView = 'all';
-      g.save();
-      this.keep();
-      $('#bag-view').focus({ preventScroll: true });
-      return false;
-    });
     $('#gear-stats').onclick = () => openSheet(g);
     if ($('#open-hold')) $('#open-hold').onclick = () => openHold(this);
     if ($('#compare-item')) $('#compare-item').onclick = () => openSheet(g, { candidate: this.sel });
-    const toBuild = (index) => {
-      this.buildBook = { index };
+    const toBuild = (index, fromItem = false) => {
+      this.buildBook = { index, fromPreset: fromItem ? index : null };
       this.render();
       $('#pbody').scrollTop = 0;
       $('#fb').focus({ preventScroll: true });
       return false;
     };
     on('#builds', () => toBuild(0));
-    for (const b of $$('#card [data-preset]')) b.onclick = () => toBuild(+b.dataset.preset);
+    for (const b of $$('#card [data-preset]')) b.onclick = () => toBuild(+b.dataset.preset, true);
     const inspect = (item) => {
+      sfx('inspect');
       this.fitting = { item, angle: 'front' };
       this.render();
       $('#pbody').scrollTop = 0;
@@ -1339,26 +1612,21 @@ export class UI {
     });
     on('#inspect', () => inspect(null));
     on('#try-on', () => inspect(this.sel));
-    $('#best').onclick = () => reviewBag(this, upgrades);
-    $('#junk').onclick = () => reviewBag(this, junk.map(it => ({ it })), below);
-    on('#eq', () => g.equip(this.sel));
     on('#fg', () => {
       sfx('ui');
       this.forging = true;
       this.render();
+      $('#pbody').scrollTop = 0;
+      $('#fb').focus({ preventScroll: true });
       return false;
     });
-    on('#sc', (b) => {
-      // the rare things are worth a second tap
-      if ((this.sel.rarity >= 2 || crafted(this.sel)) && !b.dataset.sure) {
-        b.dataset.sure = 1;
-        b.textContent = 'Really?';
-        return false;
-      }
-      this.melt(this.sel);
+    on('#sx', () => {
+      const prev = this.sel;
       this.sel = null;
+      this.keep();
+      $(`#pbody .cell[data-item="${itemKey(prev)}"]`)?.focus({ preventScroll: true });
+      return false;
     });
-    on('#sx', () => (this.sel = null));
     for (const b of $$('.sift button'))
       b.onclick = () => {
         g.setSift(+b.dataset.n);
@@ -1366,25 +1634,26 @@ export class UI {
         this.keep();
       };
   }
-  // A mythic power learned from an individual scrap has its own message.
-  melt(item) {
-    const n = Object.keys(this.g.s.codex).length,
-      v = this.g.scrap([item]);
-    if (!this.g.saveIssue && Object.keys(this.g.s.codex).length === n) this.toast(`+${v} Dusk shards`);
-  }
   pickCells(f) {
     const s = this.g.s;
-    for (const b of $$('#pbody .cell[data-id]'))
+    const pieces = new Map([...s.bag, ...Object.values(s.gear)].filter(Boolean).map(it => [itemKey(it), it]));
+    for (const b of $$('#pbody .cell[data-item]'))
       b.onclick = () => {
-        f([...s.bag, ...Object.values(s.gear)].find((q) => q.id === +b.dataset.id));
-        sfx('ui');
+        const it = pieces.get(b.dataset.item);
+        if (!it || this.g.s !== s || (s.gear[it.slot] !== it && !s.bag.includes(it))) return;
+        f(it);
+        sfx(this.sel ? 'inspect' : 'close');
         this.keep();
+        const card = $('#card');
+        if (card) card.scrollTop = 0;
+        if (b.closest('.wear') && $('#sx')?.offsetWidth) $('#sx').focus({ preventScroll: true });
       };
   }
   head(it) {
     const worn = this.g.s.gear[it.slot] === it, base = D.baseName(it);
     const style = it.name.includes(base) ? '' : base + ' · ';
-    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it)} ${D.SLOTS[it.slot].toLowerCase()} · Lv&nbsp;${it.il}${worn ? ' · worn' : ''}</div>`;
+    const source = it.champion ? `<div class="prize-source">${glyph('champion')}Champion · ${D.FOES[it.champion].name}</div>` : '';
+    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it, false)} ${D.SLOTS[it.slot].toLowerCase()} · Lv&nbsp;${it.il}${worn ? ' · worn' : ''}</div>${source}`;
   }
   trophy(it, lines, compare = () => '') {
     if (!it.trophy) return '';
@@ -1395,7 +1664,7 @@ export class UI {
   // powers and sets, the same on the card and at the forge
   gifts(it) {
     const S = D.setOf(it),
-      gear = Object.values(this.g.s.gear),
+      gear = Object.values({ ...this.g.s.gear, [it.slot]: it }),
       n = S ? new Set(gear.filter((q) => q?.set === it.set).map((q) => q.slot)).size : 0,
       L = D.itemLines(it, n);
     return (
@@ -1432,7 +1701,7 @@ export class UI {
       diff = (v, pct) =>
         worn || !old || Math.abs(v) < (pct ? 0.005 : 0.05) ? '' : `<i class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '▲' : '▼'}${num(v, pct)}</i>`,
       avg = (q) => (q?.dmg ? ((q.dmg[0] + q.dmg[1]) / 2) * D.temperMul(q) : 0),
-      arm = (q) => (q?.arm || 0) * (q ? D.temperMul(q) : 1),
+      arm = (q) => q?.arm ? Math.round(q.arm * D.temperMul(q)) : 0,
       L = D.itemLines(it),
       list = (kind, row) => {
         const l = L.filter((q) => q.kind === kind);
@@ -1444,7 +1713,7 @@ export class UI {
           : [...new Set([...Object.keys(old.imp || {}), ...Object.keys(old.st), ...Object.keys(outgoing)])].filter(
               (k) => !(k in it.st) && !(k in (it.imp || {})) && !(k in incoming) && sum(old, k) !== 0,
             );
-    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''} ${worn ? 'worn' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}<button id="lock-item" aria-pressed="${!!it.locked}">${it.locked ? 'Unlock' : 'Lock'}</button><button id="find-trophy">Find trophies</button>${!worn && (it.set || !['amulet', 'ring'].includes(it.slot)) ? '<button id="try-on">Try on</button>' : ''}</div><button id="sx" aria-label="Put away">×</button></div>${
+    return `<div class="card r${it.rarity} ${it.set ? 'set' : ''} ${worn ? 'worn' : ''}" style="--c:${D.colorOf(it)}"><div class="hd"><span class="pic">${this.art(it)}</span><div>${this.head(it)}<span class="item-tools"><button id="lock-item" aria-pressed="${!!it.locked}">${it.locked ? 'Unlock' : 'Lock'}</button><button id="find-trophy">Find trophies</button>${!worn && (it.set || !['amulet', 'ring'].includes(it.slot)) ? '<button id="try-on">Try on</button>' : ''}</span></div><button id="sx" aria-label="Close item details">×</button></div>${
       f
         ? `<div class="vs">${old ? delta(f.v - 1, 'overall', 1) : ''}${delta(f.d, 'damage', 1)}${delta(f.l, 'life')}${delta(f.r, 'armour')}</div>`
         : ''
@@ -1453,7 +1722,7 @@ export class UI {
       'affix',
       (l) => `<li>${l.text} ${diff(sum(it, l.k) - sum(old, l.k), isPc(l.k))}${this.grade(l)}</li>`,
     )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li class="${sum(old, k) < 0 ? 'good' : ''}">${sum(old, k) < 0 ? 'Restores' : 'Loses'} ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${tradeoffs(g.s, it, old)}${this.gifts(it)}<div class="acts">${
-      worn ? '' : '<button id="eq" class="main">Equip</button>'
+      equipButton(g.s, it)
     }${this.canForge(it) ? `<button id="fg">${glyph('forge')}Forge</button>` : ''}${scrapButton(g.s, it, D.scrapValue(it))}</div></div>`;
   }
   // how good a roll it is, out of what it could have been
@@ -1467,7 +1736,7 @@ export class UI {
       s = g.s,
       hit = this.struck, // what the last blow changed
       L = D.itemLines(it),
-      price = (c) => `<small class="${s.shards < c ? 'poor' : ''}">${glyph('shard')}${brief(c)}</small>`,
+      price = (c) => `<small class="${s.shards < c ? 'poor' : ''}">${glyph('shard')}${c.toLocaleString('en-GB')}</small>`,
       pay = (f, c, n, main) =>
         `<button data-f="${f}" data-k="f-${f}" class="pay ${main ? 'main' : ''}" ${s.shards < c ? 'disabled' : ''}>${n}${price(c)}</button>`,
       il = g.il(),
@@ -1489,9 +1758,9 @@ export class UI {
       )
         .map((l) => `<li class="${l.kind} ${hit && (hit === 'up' || (hit === 'tm' && l.kind === 'base')) ? 'new' : ''}">${l.text}</li>`)
         .join('')}</ul></div><div class="seat">${seat.map((q) => this.cell(q, q.slot)).join('')}</div></div>` +
-      `<div class="scroll works">${signatureText(it)}${this.trophy(it, L)}` +
+      `<div class="scroll works">${forgeNotice(s, it)}${signatureText(it)}${this.trophy(it, L)}` +
       (has
-        ? `<section><div><h4>Temper</h4><div class="pips">${Array.from({ length: D.TEMPER_MAX }, (_, i) => `<i class="${i < t ? 'on' : ''} ${hit === 'tm' && i === t - 1 ? 'new' : ''}"></i>`).join('')}</div><p>${t >= D.TEMPER_MAX ? 'As hard as it will ever be' : `${it.dmg ? 'Damage' : 'Armour'} 8% stronger`}</p></div>${D.canTemper(it) ? pay('tm', D.temperCost(it), 'Temper', 1) : ''}</section>`
+        ? `<section><div><h4>Temper</h4><div class="pips">${Array.from({ length: D.TEMPER_MAX }, (_, i) => `<i class="${i < t ? 'on' : ''} ${hit === 'tm' && i === t - 1 ? 'new' : ''}"></i>`).join('')}</div><p>${temperPreview(it)}</p></div>${D.canTemper(it) ? pay('tm', D.temperCost(it), 'Temper', 1) : ''}</section>`
         : '') +
       (g.canRaise(it)
         ? `<section><div><h4>Raise</h4><p>Raise base stats and affixes from level ${it.il} to <b>${il}</b>.${it.trophy ? ' The trophy roll stays fixed.' : ''}</p></div>${pay('up', D.raiseCost(it, il), 'Raise')}</section>`
@@ -1522,270 +1791,20 @@ export class UI {
       sfx('ui');
       this.forging = false;
       this.render();
+      ($('#fg') || $('#sx') || $('#close')).focus();
     };
-    wireGraft(this, it);
     this.pickCells((q) => (this.sel = q));
-    for (const b of $$('.pay'))
-      b.onclick = () => {
-        const [a, v] = b.dataset.f.split(':'),
-          n = a === 'tm' ? g.temper(it) : a === 'up' ? g.raise(it) : a === 'cut' ? g.reroll(it, v) : g.imprint(it, v);
-        if (!n) return;
-        this.struck = a === 'cut' ? 'cut:' + n : a;
-        this.keep();
-      };
+    wireForge(this, it);
   }
 
   /* ---------- the star chart ---------- */
-
   stars() {
-    const s = this.g.s,
-      T0 = D.TALENTS,
-      can = (k) => this.g.canChart(k);
-    if (!T0[this.star]) this.star = Object.keys(T0).find(can) || 'root';
-    const t = T0[this.star],
-      armKey = this.star === 'root' ? 'root' : { h: 'c', p: 't' }[this.star[0]] || this.star[0],
-      arm = D.ARMS[armKey],
-      crest = t.key ? `art/ui/star-key-${this.star}.webp` : `art/ui/star-arm-${armKey}.webp`,
-      kind = (this.star !== 'root' && arm ? arm + ' · ' : '') + (t.key ? 'Keystone' : t.big ? 'Bright star' : 'Star'),
-      why = s.talents[this.star] ? 'Charted' : can(this.star) ? '' : s.pts < 1 ? 'No stars left to spend' : 'Chart a star next to it first';
-    $('#pbody').innerHTML =
-      `<div class="sky"><svg id="chart" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Star chart"></svg><button id="fit" aria-label="Show the whole chart" hidden>Whole sky</button></div>` +
-      `<aside class="card star ${t.key ? 'key' : ''} ${s.talents[this.star] ? 'on' : can(this.star) ? 'ok' : ''}"><div class="crest"><img src="${crest}" alt="" draggable="false" /></div><div class="sub">${kind}${why ? ' · ' + why : ''}</div><h3>${t.name}</h3><p>${t.text}</p><div class="acts"><button id="tk" class="main" ${can(this.star) ? '' : 'disabled'}>Chart this star</button><button id="rs" ${Object.keys(s.talents).length > 1 ? '' : 'disabled'}>Reset all</button></div></aside>`;
-    this.chart(can);
-    $('#tk').onclick = () => {
-      if (!can(this.star)) return;
-      this.lit = this.star;
-      this.g.chart(this.star);
-      this.keep();
-    };
-    $('#rs').onclick = (e) => {
-      if (!e.currentTarget.dataset.sure) {
-        e.currentTarget.dataset.sure = 1;
-        e.currentTarget.textContent = 'Really?';
-        return;
-      }
-      this.g.resetStars();
-      sfx('ui');
-      this.keep();
-    };
-  }
-  chart(can) {
-    const s = this.g.s,
-      T0 = D.TALENTS,
-      box = $('#chart'),
-      W = box.clientWidth || 360,
-      H = box.clientHeight || 360,
-      V = (this.eye ??= { k: 1, x: 0, y: 0 });
-    let x0 = 99,
-      x1 = 0,
-      y0 = 99,
-      y1 = 0;
-    for (const n of Object.values(T0)) {
-      x0 = Math.min(x0, n.x);
-      x1 = Math.max(x1, n.x);
-      y0 = Math.min(y0, n.y);
-      y1 = Math.max(y1, n.y);
-    }
-    const u = Math.min(W / (x1 - x0 + 14.5), H / (y1 - y0 + 19)),
-      cx = (x0 + x1) / 2,
-      cy = (y0 + y1) / 2 + 2,
-      f = (v) => v.toFixed(2),
-      px = 12.5 / u,
-      R = T0.root || { x: 50, y: 50 };
-    let sky = '',
-      lines = '',
-      nodes = '';
-    for (let i = 0; i < 150; i++) {
-      const x = ((i * 61.803) % 170) - 35,
-        y = ((i * 97.37) % 190) - 45;
-      sky += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.13 + (i % 5) * 0.06)}" fill="${i % 7 ? '#dfd5bd' : '#ffe6b0'}" opacity="${0.25 + (i % 6) * 0.1}" ${i % 9 ? '' : `class="tw" style="animation-delay:${-(i % 11) * 0.6}s"`}/>`;
-    }
-    // an astrolabe behind the constellation: rings, spokes and a graded rim
-    for (const [r, o] of [
-      [14, 0.28],
-      [28, 0.2],
-      [42, 0.16],
-    ])
-      sky += `<circle cx="${R.x}" cy="${R.y}" r="${r}" fill="none" stroke="#e9bd6c" stroke-opacity="${o}" stroke-width=".22"/>`;
-    sky += `<circle cx="${R.x}" cy="${R.y}" r="56" fill="none" stroke="#e9bd6c" stroke-opacity=".3" stroke-width="1.600" stroke-dasharray=".2 1.755"/><circle cx="${R.x}" cy="${R.y}" r="57.500" fill="none" stroke="#e9bd6c" stroke-opacity=".3" stroke-width=".25"/>`;
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI) / 6;
-      sky += `<line x1="${f(R.x + Math.sin(a) * 14)}" y1="${f(R.y + Math.cos(a) * 14)}" x2="${f(R.x + Math.sin(a) * 56)}" y2="${f(R.y + Math.cos(a) * 56)}" stroke="#d8cbaf" stroke-opacity=".12" stroke-width=".2"/>`;
-    }
-    for (const [k, q] of D.STAR_LINKS) {
-      const n = T0[k],
-        m = T0[q],
-        both = s.talents[k] && s.talents[q],
-        open = !both && ((s.talents[k] && can(q)) || (s.talents[q] && can(k))),
-        d = Math.hypot(m.x - n.x, m.y - n.y) || 1,
-        g = 2.4,
-        ax = n.x + ((m.x - n.x) / d) * g,
-        ay = n.y + ((m.y - n.y) / d) * g,
-        bx = m.x - ((m.x - n.x) / d) * g,
-        by = m.y - ((m.y - n.y) / d) * g,
-        back = s.talents[q] && !s.talents[k],
-        path = back ? `M${f(bx)} ${f(by)}L${f(ax)} ${f(ay)}` : `M${f(ax)} ${f(ay)}L${f(bx)} ${f(by)}`;
-      lines += both ? `<path class="l on" d="${path}"/><path class="l run" d="${path}"/>` : `<path class="l ${open ? 'open' : ''}" d="${path}"/>`;
-    }
-    // names go under their star, or over it, or wait until you zoom in
-    const tags = {},
-      taken = Object.values(T0).map((n) => [n.x - 2, n.y - 2, n.x + 2, n.y + 2]);
-    for (const [k, n] of Object.entries(T0).sort((a, b) => (b[1].key || 0) - (a[1].key || 0))) {
-      if (!n.key && !n.big) continue;
-      const w = n.name.length * px * 0.5,
-        l = clamp(n.x - w / 2, x0 - 5, x1 + 5 - w),
-        gap = n.key ? 6.4 : 4.4,
-        spot = [n.y + gap + px, n.y - gap].find((y) => {
-          const b = [l, y - px * 0.85, l + w, y + px * 0.2];
-          return b[1] > cy - H / u / 2 + 0.5 && !taken.some((q) => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1]) && taken.push(b);
-        });
-      tags[k] = `<text x="${f(l + w / 2)}" y="${f(spot || n.y + gap + px)}" text-anchor="middle" ${spot ? '' : 'class="far"'}>${n.name}</text>`;
-    }
-    for (const [k, n] of Object.entries(T0)) {
-      const on = s.talents[k],
-        ok = can(k),
-        big = n.key ? 4.1 : n.big || k === 'root' ? 3.4 : 2.5,
-        sprite = k === 'root' ? 'star-root' : n.key ? 'star-keystone' : n.big ? 'star-bright' : 'star-node',
-        sz = k === 'root' ? 8.8 : n.key ? 11.2 : n.big ? 8.2 : 5.8;
-      nodes +=
-        `<g data-k="${k}" role="button" tabindex="0" aria-label="${n.name}. ${n.text}" class="${on ? 'on' : ok ? 'ok' : ''} ${k === this.lit ? 'lit' : ''} ${k === this.star ? 'sel' : ''}"><circle cx="${n.x}" cy="${n.y}" r="5.200" fill="transparent"/>` +
-        (on || ok ? `<circle class="halo" cx="${n.x}" cy="${n.y}" r="${big * 2.1}" fill="url(#${on ? 'gOn' : 'gOk'})"/>` : '') +
-        `<image class="s" href="art/ui/${sprite}.webp" x="${f(n.x - sz / 2)}" y="${f(n.y - sz / 2)}" width="${f(sz)}" height="${f(sz)}"/>` +
-        (k === this.star ? `<circle class="pick" cx="${n.x}" cy="${n.y}" r="${n.key ? 6.6 : 4.8}"/>` : '') +
-        (tags[k] || '') +
-        `</g>`;
-    }
-    this.lit = null;
-    box.innerHTML = `<defs><radialGradient id="gOn"><stop stop-color="#ffe9b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient><radialGradient id="gOk"><stop stop-color="#d8644a" stop-opacity=".7"/><stop offset="1" stop-color="#a83020" stop-opacity="0"/></radialGradient><radialGradient id="neb"><stop stop-color="#8d784c" stop-opacity=".55"/><stop offset="1" stop-color="#8d784c" stop-opacity="0"/></radialGradient><radialGradient id="neb2"><stop stop-color="#857147" stop-opacity=".32"/><stop offset="1" stop-color="#857147" stop-opacity="0"/></radialGradient></defs><ellipse cx="${R.x}" cy="${R.y - 6}" rx="62" ry="46" fill="url(#neb)"/><ellipse cx="22" cy="76" rx="46" ry="26" fill="url(#neb2)"/><ellipse cx="82" cy="20" rx="42" ry="28" fill="url(#neb2)"/>${sky}<g class="links">${lines}</g>${nodes}`;
-    const aim = () => {
-      const w = W / u / V.k,
-        h = H / u / V.k,
-        mx = Math.max(0, (W / u - w) / 2 + 4 * (V.k - 1)),
-        my = Math.max(0, (H / u - h) / 2 + 4 * (V.k - 1));
-      V.x = clamp(V.x, -mx, mx);
-      V.y = clamp(V.y, -my, my);
-      box.setAttribute('viewBox', `${f(cx + V.x - w / 2)} ${f(cy + V.y - h / 2)} ${f(w)} ${f(h)}`);
-      box.style.setProperty('--t', px / Math.min(V.k, 1.5) + 'px');
-      box.classList.toggle('close', V.k > 1.4);
-      $('#fit').hidden = V.k < 1.05;
-    };
-    aim();
-    const choose = (k) => {
-      this.star = k;
-      sfx('ui');
-      this.keep();
-    };
-    const P = new Map();
-    let moved = 0,
-      gap = 0;
-    box.onpointerdown = (e) => {
-      P.set(e.pointerId, [e.clientX, e.clientY]);
-      if (P.size === 1) moved = 0;
-      gap = 0;
-    };
-    box.onpointermove = (e) => {
-      const o = P.get(e.pointerId);
-      if (!o) return;
-      const dx = e.clientX - o[0],
-        dy = e.clientY - o[1];
-      moved += Math.abs(dx) + Math.abs(dy);
-      P.set(e.pointerId, [e.clientX, e.clientY]);
-      if (P.size === 2) {
-        const [a, b] = [...P.values()],
-          d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (gap) V.k = clamp((V.k * d) / gap, 1, 2.6);
-        gap = d;
-      }
-      const r = (box.getBoundingClientRect().width / W || 1) * u * V.k * P.size; // big screens enlarge the whole menu
-      V.x -= dx / r;
-      V.y -= dy / r;
-      if (moved > 8) aim();
-    };
-    box.onpointerup =
-      box.onpointercancel =
-      box.onpointerleave =
-        (e) => {
-          P.delete(e.pointerId);
-          gap = 0;
-        };
-    box.onwheel = (e) => {
-      e.preventDefault();
-      V.k = clamp(V.k * Math.exp(-e.deltaY * 0.0015), 1, 2.6);
-      aim();
-    };
-    // the closest star to the finger wins, so small stars are still easy to hit
-    box.onclick = (e) => {
-      if (moved > 10) return;
-      const b = box.getBoundingClientRect(),
-        q = u * V.k * (b.width / W || 1),
-        x = cx + V.x + (e.clientX - b.left - b.width / 2) / q,
-        y = cy + V.y + (e.clientY - b.top - b.height / 2) / q;
-      let k = null,
-        r = 30 / q;
-      for (const [id, n] of Object.entries(T0)) {
-        const d = Math.hypot(n.x - x, n.y - y);
-        if (d < r) {
-          r = d;
-          k = id;
-        }
-      }
-      if (k) choose(k);
-    };
-    box.onkeydown = (e) => {
-      const k = e.target.dataset?.k;
-      if (k && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        choose(k);
-      }
-    };
-    $('#fit').onclick = () => {
-      V.k = 1;
-      V.x = V.y = 0;
-      aim();
-    };
+    starPanel(this);
   }
 
   /* ---------- skills ---------- */
   arts() {
-    const s = this.g.s,
-      st = this.g.st,
-      id = (this.skill ??= D.ORDER[0]),
-      k = D.SKILLS[id],
-      off = s.lvl < k.lvl;
-    $('#pbody').innerHTML =
-      `<div class="pick">${D.ORDER.map((q) => {
-        const z = D.SKILLS[q],
-          lk = s.lvl < z.lvl;
-        return `<button data-k="${q}" class="${q === id ? 'on' : ''} ${lk ? 'off' : ''}" aria-label="${z.name}"><span class="art">${skillArt(q)}</span><span class="nm">${lk ? 'Level ' + z.lvl : z.name}</span>${s.mods[q] ? '<i></i>' : ''}</button>`;
-      }).join('')}</div>` +
-      `<div class="scroll book ${off ? 'off' : ''}"><div class="face"><span class="art">${skillArt(id)}</span><div><h3>${k.name}</h3><p>${off ? `Unlocks at level ${k.lvl}. ` : ''}${k.text}</p></div></div>` +
-      skillFacts(st, id, s.mods[id]) +
-      `<h4>${off ? 'What it can become' : 'Shape it one way'}</h4><div class="mods">${k.mods.map((m) => `<button data-k="${id + m.id}" data-s="${id}" data-m="${m.id}" class="${s.mods[id] === m.id ? 'on' : ''}" aria-pressed="${s.mods[id] === m.id}" ${off ? 'disabled' : ''}><b>${m.name}</b><span>${m.text}</span><em>${s.mods[id] === m.id ? 'Chosen' : 'Choose'}</em></button>`).join('')}</div></div>`;
-    $('.book').insertAdjacentHTML('beforeend', reliquary(this.g, id));
-    $('#skill-sheet').onclick = () => openSheet(this.g, { skill: id });
-    for (const b of $$('#reliquary [data-gem]')) b.onclick = () => {
-      const gem = b.dataset.gem;
-      s.socket = b.getAttribute('aria-pressed') === 'true' ? null : { id: gem, skill: id, eclipse: b.dataset.dark === '1' };
-      this.g.save();
-      sfx('ui');
-      this.keep();
-    };
-    for (const b of $$('.pick button'))
-      b.onclick = () => {
-        this.skill = b.dataset.k;
-        sfx('ui');
-        this.keep();
-      };
-    for (const b of $$('.mods button'))
-      b.onclick = () => {
-        const { s: i, m } = b.dataset;
-        const before = s.mods[i];
-        s.mods[i] = before === m ? null : m;
-        if (i === 'leap') syncLeap(this.g.p, before, s.mods[i], this.g.cdOf('leap'));
-        sfx('ui');
-        this.g.save();
-        this.keep();
-      };
+    skillPanel(this);
   }
 
   /* ---------- pause ---------- */
@@ -1797,109 +1816,8 @@ export class UI {
       .join('')}</div>`;
   }
   menu() {
-    const shortcuts = (...ids) => ids.map(id => this.shortcut(id)).join(' ');
-    const t = this.i.touch,
-      on = isOn(),
-      snd = mix(),
-      pic = this.g.fixed ? this.g.quality : 'auto';
-    $('#pbody').innerHTML =
-      `<div class="scroll menu"><button id="back" class="main">Back to the fight</button>
-      ${this.g.report ? `<button class="quiet" id="open-report">${glyph('dps')}Combat report</button>` : ''}
-      <div class="crew-files"><button id="atlas-link">The Firmament</button><button id="crew-link">Characters</button></div>
-      <button id="control-settings" class="quiet">Controls</button>
-      <p id="save-alert" role="alert" ${this.g.saveIssue ? '' : 'hidden'}>${saveWarnings[this.g.saveIssue] || ''}</p>
-      <h4>Picture</h4><div class="seg" id="pic">${[
-        ['auto', 'Auto'],
-        [2, 'High'],
-        [1, 'Balanced'],
-        [0, 'Light'],
-      ]
-        .map(([k, n]) => `<button data-p="${k}" class="${pic === k ? 'on' : ''}" aria-pressed="${pic === k}">${n}</button>`)
-        .join(
-          '',
-        )}</div><h4>Sound</h4><div class="seg" id="snd"><button data-v="1" class="${on ? 'on' : ''}" aria-pressed="${on}">On</button><button data-v="" class="${on ? '' : 'on'}" aria-pressed="${!on}">Off</button></div><div class="levels${on ? '' : ' off'}">${[
-          ['all', 'Everything'],
-          ['music', 'Music'],
-          ['fx', 'Effects'],
-        ]
-          .map(
-            ([k, n]) =>
-              `<label for="vol-${k}">${n}</label><input id="vol-${k}" type="range" min="0" max="100" step="5" value="${snd[k]}" style="--v:${snd[k]}%" /><output>${snd[k]}</output>`,
-          )
-          .join('')}</div><h4>How to fight</h4><dl>${(t
-        ? [
-            ['Move', 'Drag anywhere on the open screen'],
-            ['Attack', 'Hold the big sword. It aims for you'],
-            ['Dodge', 'Roll clear. Just in time is worth more'],
-            ['Whirlwind', 'Hold to keep spinning'],
-            ['Duskwater', 'The red flask. Kills refill it'],
-            ['Umbra', 'The ring around the sword. Swings fill it, skills spend it'],
-            ['Crimson', 'Always means move'],
-          ]
-        : [
-            [shortcuts('up', 'left', 'down', 'right'), 'Move'],
-            [shortcuts('attack'), 'Swing sword'],
-            ['Mouse', 'Aim. Hold left to attack, right to whirl'],
-            [shortcuts(...D.ORDER), 'Skills'],
-            [shortcuts('dodge'), 'Dodge'],
-            ['Umbra', 'Swings gather it. Skills spend it'],
-            [shortcuts('flask'), 'Drink Duskwater. Kills refill it'],
-            [shortcuts('gear', 'stars', 'arts'), 'Gear, stars, skills'],
-            [shortcuts('chart'), 'The Firmament'],
-            [shortcuts('sound'), 'Sound on or off'],
-            ['Crimson', 'Always means move'],
-          ]
-      )
-        .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
-        .join(
-          '',
-        )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.<br>Build ${document.documentElement.dataset.build}</span><button id="wipe">Reset hero</button></div></div>`;
-    $('#back').onclick = () => this.close();
-    if ($('#open-report')) $('#open-report').onclick = () => openReport(this);
-    $('#atlas-link').onclick = () => this.fromChart ? this.close() : this.voyage();
-    $('#crew-link').onclick = () => characters(this.g);
-    $('#control-settings').onclick = () => editControls(this);
-    for (const b of $$('#snd button'))
-      b.onclick = () => {
-        setOn(!!b.dataset.v);
-        this.hushed();
-        this.keep();
-      };
-    for (const q of $$('.levels input')) {
-      const k = q.id.slice(4);
-      q.oninput = () => {
-        q.style.setProperty('--v', q.value + '%');
-        q.nextElementSibling.textContent = q.value;
-        // whoever moves a slider wants to hear something
-        if (!isOn()) {
-          setOn(true);
-          this.hushed();
-          $('.levels').classList.remove('off');
-          for (const b of $$('#snd button')) {
-            b.classList.toggle('on', !!b.dataset.v);
-            b.setAttribute('aria-pressed', !!b.dataset.v);
-          }
-        }
-        setMix({ [k]: +q.value });
-      };
-      if (k !== 'music') q.onchange = () => sfx('swing', 1);
-    }
-    for (const b of $$('#pic button'))
-      b.onclick = () => {
-        const v = b.dataset.p;
-        this.g.picture(v === 'auto' ? v : +v);
-        this.shotK = '';
-        this.keep();
-      };
-    $('#wipe').disabled = !!(this.g.dev || this.g.readOnly);
-    $('#wipe').onclick = (e) => {
-      if (e.target.dataset.sure) {
-        this.g.resetHero();
-      } else {
-        e.target.dataset.sure = 1;
-        e.target.textContent = 'Reset hero and replace recovery copy? Crew unlocks stay';
-      }
-    };
+    this.clearSaveToast();
+    pausePanel(this);
   }
 
   /* ---------- the voyage ---------- */

@@ -20,20 +20,27 @@ export const STAND = {
   footR: [-0.15, -0.02, -0.12], footL: [0.17, 0.16, 0.34],
   wind: 0.6,
 };
-// seen from the side the blade comes round towards the viewer, or it would push him out of the picture
-export const ASIDE = { point: -0.85 };
+// The blade rests on the same narrow dais from every angle. From the
+// side it turns towards the camera to leave a clear view of the armour.
+const ANGLES = { gear: STAND.point, front: -0.16, side: -1.24, back: -0.23 };
+const MANTLES = [
+  { dark: 0x26151b, light: 0x6c3330, trim: 0x955a32 },
+  { dark: 0x350c18, light: 0x9a2433, trim: 0xba843b },
+  { dark: 0x201334, light: 0x684898, trim: 0xdfaa53 },
+];
 const M = new T.Matrix4(), R = new T.Matrix4(), A = V(), B = V(), C = V(), G = V(), H = V(), E = new T.Euler(0, 0, 0, 'YXZ');
 const turned = (o, [x, y, z]) => o.quaternion.setFromEuler(E.set(x, y, z, 'YXZ'));
 
 export class Mannequin extends Hero {
   constructor(scene) {
-    super(scene);
+    super(scene, true);
     // nothing ever hides him here, so there is no silhouette to draw, nor to make a program for
     Object.assign(this.skins.far, { visible: false, material: this.mat });
     // the plain figure that casts his shadow in the world is hidden with the silhouette: here he casts his own
     for (const m of [this.skins.body, this.cape.m, this.waist.m]) m.castShadow = m.receiveShadow = true;
     // and his steel, his sword and his cloth are finished for the closest anyone ever sees them
-    for (const m of [this.mat, this.bladeMat]) finish(m, 'plate');
+    finish(this.mat, 'armour');
+    finish(this.bladeMat, 'plate');
     for (const m of [this.cape.m, this.waist.m]) finish(m.material, 'cloth');
     finish(this.linkMat, 'iron');
     this.mat.userData.u.uRim.value.multiplyScalar(0);
@@ -42,6 +49,13 @@ export class Mannequin extends Hero {
     super.setSword(base, rarity);
     const blade = this.sword.children[0];
     blade.remove(...blade.children.filter((m) => m.userData.sil));
+  }
+  applyLook(look) {
+    super.applyLook(look);
+    // Keep the fine lines of the Sovereign's inlay visible in the studio.
+    this.mat.userData.u.uVein.value.multiplyScalar(0.55);
+    const dye = !look.set && MANTLES[look.chest ?? 0];
+    if (dye) for (const cloth of [this.cape, this.waist]) cloth.dye(dye);
   }
   // the outermost points of the sword he holds, all the way round; the first is the tip
   shape() {
@@ -59,7 +73,7 @@ export class Mannequin extends Hero {
     }
     return g.userData.ends;
   }
-  stand(P) {
+  stand(P, view) {
     this.breath = 0;
     this.body.position.set(0, 0, 0);
     this.body.rotation.set(0, 0, 0);
@@ -77,10 +91,13 @@ export class Mannequin extends Hero {
     const ends = this.shape(), low = P.grip[1] - 0.01,
       // the broadest are turned a little edge on, or they would hide him
       roll = P.flat + 0.75 * smooth(0.2, 0.42, this.sword.children[0].geometry.userData.broad);
-    let long = ends[0].y + 0.17;
-    for (let i = 0; i < 6; i++) {
+    const yaw = VIEW[view][0], cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const back = view === 'back', side = view === 'side';
+    const target = (side ? 0.435 : back ? 0.52 : -0.50) - (P.grip[0] * cos - P.grip[2] * sin);
+    let long = ends[0].y + 0.17, point = ANGLES[view];
+    for (let i = 0; i < 8; i++) {
       const down = Math.min(0.95, low / long), flat = Math.sqrt(1 - down * down);
-      aim([Math.sin(P.point) * flat, -down, Math.cos(P.point) * flat], B);
+      aim([Math.sin(point) * flat, -down, Math.cos(point) * flat], B);
       // the flat of the blade: upright, then rolled about its length
       C.set(0, 1, 0).transformDirection(M);
       A.crossVectors(B, C).normalize().applyAxisAngle(B, roll);
@@ -88,9 +105,21 @@ export class Mannequin extends Hero {
       this.sword.quaternion.setFromRotationMatrix(R.makeBasis(A, B, C));
       this.sword.position.copy(G).addScaledVector(B, 0.17);
       R.copy(M).invert();
-      let y = 9;
-      for (const e of ends) y = Math.min(y, H.copy(e).applyQuaternion(this.sword.quaternion).add(this.sword.position).applyMatrix4(R).y);
-      if (Math.abs(y - 0.01) < 0.002) break;
+      // A crescent or a broad axe may touch the stone at its outer
+      // corner. Turn about the hand using that point of contact.
+      let y = 9, x = 0, z = 0;
+      for (const e of ends) {
+        H.copy(e).applyQuaternion(this.sword.quaternion).add(this.sword.position).applyMatrix4(R);
+        if (H.y >= y) continue;
+        y = H.y;
+        x = H.x - P.grip[0];
+        z = H.z - P.grip[2];
+      }
+      const radius = Math.max(0.1, Math.hypot(x, z));
+      const angle = dx => Math.asin(T.MathUtils.clamp(dx / radius, -1, 1));
+      const turn = (back ? -1 : 1) * (angle(target) - angle(x * cos - z * sin));
+      if (Math.abs(y - 0.01) < 0.002 && Math.abs(turn) < 0.002) break;
+      point += turn;
       long *= (P.grip[1] - y) / low;
     }
     this.arm('R', G, G, 1, A.set(...P.elbowR).normalize(), B);
@@ -109,13 +138,19 @@ export class Mannequin extends Hero {
   }
   // let everything that hangs come to rest in the pose
   settle(view, steps = 60) {
-    const P = view === 'side' ? { ...STAND, ...ASIDE } : STAND;
-    this.stand(P);
+    const P = STAND;
+    // The same angle should look the same when a player toggles Try on.
+    // Let the wool fall from its pins, independent of the previous pose.
+    for (const cloth of [this.cape, this.waist]) {
+      cloth.on = false;
+      cloth.t = 0;
+    }
+    this.stand(P, view ?? 'gear');
     for (let i = 0; i < steps; i++) {
       for (const h of this.hung) h.swing(0.03);
       for (const c of this.trails) c.update(0.03, this.root);
       if (this.cape.m.visible) {
-        this.cape.update(0.03, this.torso, this.root, P.wind, 0);
+        this.cape.update(0.03, this.torso, this.root, P.wind, 0.25);
         this.waist.update(0.03, this.root, P.wind * 0.5, 0);
       }
     }
@@ -124,9 +159,9 @@ export class Mannequin extends Hero {
 
 /* ---------- the camera ---------- */
 // It stands where the view wants it and steps back until he fits, sword and all; every outfit is framed alike.
-export const VIEW = { gear: [-0.3, 1.25, 24], front: [-0.12, 1.35, 20], side: [-1.15, 1.3, 20], back: [2.86, 1.45, 20] };
+export const VIEW = { gear: [-0.37, 0.9, 9], front: [-0.09, 0.95, 9], side: [-1.37, 0.96, 9], back: [2.97, 1.13, 9] };
 const seen = V(), look = V();
-export function frame(cam, q, w, h, view = 'gear', pad = 0.94) {
+export function frame(cam, q, w, h, view = 'gear', pad = view === 'back' ? 0.735 : 0.775) {
   const [yaw, high, fov] = VIEW[view], at = (o, x, y, z) => o.localToWorld(V(x, y, z)), pts = [];
   for (const e of q.shape()) pts.push(at(q.sword, e.x, e.y, e.z));
   for (const s of [-0.13, 0.13]) for (const z of [-0.14, 0.17]) pts.push(at(q.head, s, 0.42, z));
@@ -160,4 +195,10 @@ export function frame(cam, q, w, h, view = 'gear', pad = 0.94) {
     look.y += ((b + t) / 2) * k;
     d *= Math.max((r - l) / 2, (t - b) / 2) / pad;
   }
+  // Put the soles on the painted dais. Centering a box that includes
+  // the tip of a greatsword would make his boots shift on every change.
+  const depth = -seen.set(0, 0, 0).applyMatrix4(cam.matrixWorldInverse).z;
+  const floor = seen.set(0, 0, 0).project(cam).y;
+  cam.translateY((floor + 0.562) * Math.tan((fov * Math.PI) / 360) * depth);
+  cam.updateMatrixWorld(true);
 }
