@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="e1f0416988">
+<html lang="en" data-build="b404313787">
   <head>
     <meta charset="utf-8" />
     <title>Cirrus gladiator prototype</title>
@@ -19,7 +19,7 @@
     <meta property="og:image:alt" content="A gladiator in black armour drags a huge sword towards a winged porcelain angel mended with gold" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="art/ui/glyph-stars.webp" />
-    <link rel="stylesheet" href="style.css?v=c2a93a9f02ca" />
+    <link rel="stylesheet" href="style.css?v=96d42bc9b5f4" />
     <link rel="stylesheet" href="firmament.css?v=f800fecc4ee4" />
     <link rel="preload" as="font" type="font/woff2" href="art/fonts/gowun-batang-latin-700-normal.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="art/fonts/gowun-dodum-latin-400-normal.woff2" crossorigin />
@@ -65,6 +65,8 @@
         "./js/combat.js": "./js/combat.js?v=6efc8a77b042",
         "./js/combat_report.js": "./js/combat_report.js?v=c919c3553f28",
         "./js/combat_timing.js": "./js/combat_timing.js?v=f36d23ea699d",
+        "./js/comfort.js": "./js/comfort.js?v=2c8699a7a40b",
+        "./js/comfort_panel.js": "./js/comfort_panel.js?v=d4c442417614",
         "./js/control_panel.js": "./js/control_panel.js?v=5e4001eabfee",
         "./js/controls.js": "./js/controls.js?v=19a4d214e858",
         "./js/court_feedback.js": "./js/court_feedback.js?v=25dc6d6a87d6",
@@ -108,7 +110,7 @@
         "./js/fxkit.js": "./js/fxkit.js?v=61634ba63b7d",
         "./js/fxskills.js": "./js/fxskills.js?v=90af751decbc",
         "./js/galleon.js": "./js/galleon.js?v=23b6e265e014",
-        "./js/game.js": "./js/game.js?v=4f5e88aeb7c8",
+        "./js/game.js": "./js/game.js?v=bf32351e4219",
         "./js/gear.js": "./js/gear.js?v=1db29e7acc58",
         "./js/gear_actions.js": "./js/gear_actions.js?v=721c33234a96",
         "./js/gfx.js": "./js/gfx.js?v=0013a213b463",
@@ -228,7 +230,7 @@
         "./js/polish.js": "./js/polish.js?v=dddbf1bb98ad",
         "./js/porcelain.js": "./js/porcelain.js?v=e526b8449e10",
         "./js/portrait.js": "./js/portrait.js?v=55c2a5d92b8d",
-        "./js/post.js": "./js/post.js?v=7061e5d5d46c",
+        "./js/post.js": "./js/post.js?v=c5c04533a622",
         "./js/powers.js": "./js/powers.js?v=757cca0f7e8b",
         "./js/practice.js": "./js/practice.js?v=a7b168977c04",
         "./js/props.js": "./js/props.js?v=48f2936f94cf",
@@ -279,7 +281,7 @@
         "./js/trials.js": "./js/trials.js?v=b8c51ba48b35",
         "./js/trophies.js": "./js/trophies.js?v=36a6b61763f4",
         "./js/trophy_list.js": "./js/trophy_list.js?v=2523fea0946b",
-        "./js/ui.js": "./js/ui.js?v=9f8f3996190f",
+        "./js/ui.js": "./js/ui.js?v=327ceeb57722",
         "./js/veil.js": "./js/veil.js?v=3b6ea977a870",
         "./js/vendor/three.module.min.js": "./js/vendor/three.module.min.js?v=08fd7545d13d",
         "./js/wardrobe.js": "./js/wardrobe.js?v=04ef43c8db83",
@@ -298,11 +300,12 @@
     </script>
     <link rel="modulepreload" href="js/loading.js?v=1854b9d79831" />
     <link rel="modulepreload" href="js/main.js?v=84ef38995cce" />
-    <link rel="modulepreload" href="js/game.js?v=4f5e88aeb7c8" />
+    <link rel="modulepreload" href="js/game.js?v=bf32351e4219" />
     <link rel="modulepreload" href="js/lift.js?v=c9530479e4c4" />
     <link rel="modulepreload" href="js/three.js?v=ca4ee09bffdc" />
     <link rel="modulepreload" href="js/vendor/three.module.min.js?v=08fd7545d13d" />
     <link rel="modulepreload" href="js/combat_timing.js?v=f36d23ea699d" />
+    <link rel="modulepreload" href="js/comfort.js?v=2c8699a7a40b" />
     <link rel="modulepreload" href="js/framing.js?v=06667c7d709a" />
     <link rel="modulepreload" href="js/gfx.js?v=0013a213b463" />
     <link rel="modulepreload" href="js/random.js?v=700e5eede1be" />
@@ -389,7 +392,7 @@
     <link rel="modulepreload" href="js/score.js?v=f1adb0b4a3bc" />
     <link rel="modulepreload" href="js/players.js?v=d0b9fdf30abb" />
     <link rel="modulepreload" href="js/bossmusic.js?v=a3614ffc096b" />
-    <link rel="modulepreload" href="js/post.js?v=7061e5d5d46c" />
+    <link rel="modulepreload" href="js/post.js?v=c5c04533a622" />
     <link rel="modulepreload" href="js/shadow.js?v=f911a9cefab7" />
     <link rel="modulepreload" href="js/bolts.js?v=427b9bc1d932" />
     <link rel="modulepreload" href="js/eclipse.js?v=0b440c88f0fa" />
@@ -443,7 +446,8 @@
     <link rel="modulepreload" href="js/veil.js?v=3b6ea977a870" />
     <link rel="modulepreload" href="js/save_store.js?v=c75db5e09357" />
     <link rel="modulepreload" href="js/telegraph.js?v=9d586af797ec" />
-    <link rel="modulepreload" href="js/ui.js?v=9f8f3996190f" />
+    <link rel="modulepreload" href="js/ui.js?v=327ceeb57722" />
+    <link rel="modulepreload" href="js/comfort_panel.js?v=d4c442417614" />
     <link rel="modulepreload" href="js/firmament.js?v=9595d594bf92" />
     <link rel="modulepreload" href="js/hunts.js?v=86844ce8b383" />
     <link rel="modulepreload" href="js/icons.js?v=a9f22eb26ddb" />
