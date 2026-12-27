@@ -500,7 +500,7 @@ export const Combat = (Base) =>
       this.freeze = Math.max(this.freeze, 0.04);
       this.post.kick = Math.max(this.post.kick, 0.6);
       this.buzz(25);
-      sfx('hurt');
+      sfx('hurt', d / s.life);
       this.ui.hurt();
       this.onHurt(d);
       if (p.hp <= 0 && !this.cheat()) this.die();
