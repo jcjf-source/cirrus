@@ -53,7 +53,7 @@ function attempt(a, build) {
     positive(a.crown.court) && positive(a.crown.total) && a.crown.court <= a.crown.total);
   const start = readProfile(a.profile);
   const profile = c ? readProfile(c.profile) : start;
-  if (a.scripted != null) valid(a.practice === true && ['sword', 'skills', 'test'].includes(a.scripted));
+  if (a.scripted != null) valid(a.practice === true && ['sword', 'skills', 'dodge', 'test'].includes(a.scripted));
   const sample = a.scripted ? samples.script : a.safe ? samples.safe : a.practice || a.performance ? samples.practice :
     a.practice === false ? samples.campaign : samples.unknown;
   const prologue = a.prologue === true || (a.node === 'shelf.arrival' && a.boss === 'aurelienne');
@@ -65,16 +65,20 @@ function attempt(a, build) {
   if (a.steering != null) valid(a.scripted && ['target', 'body', 'neutral'].includes(a.steering));
   const route = a.scripted ? [startRoute, a.scripted, a.steering, a.safe && 'Invulnerable'].filter(Boolean).join(' · ') : startRoute;
   const last = Array.isArray(a.recent) && a.recent.at(-1);
-  const fatal = a.result === 'death' && last && string(last.id) && value(last.damage) && value(last.before) ?
+  const fellOnClear = a.fellOnClear === true;
+  if (a.fellOnClear != null) valid(typeof a.fellOnClear === 'boolean' && (!fellOnClear || (boss && a.result === 'clear')));
+  const fatal = (a.result === 'death' || fellOnClear) && last && string(last.id) && value(last.damage) && value(last.before) ?
     { name: last.id === 'boss' ? name : last.id, telegraphed: !!last.telegraphed, damage: last.damage, before: last.before } : null;
   const t = payout(a.payout);
   if (a.retries != null) valid(integer(a.retries.deaths) && value(a.retries.seconds) &&
     (a.checkpoint || (!a.retries.deaths && !a.retries.seconds)));
-  if (t) valid(boss && a.result === 'clear' && (!t.repeat || (!prologue && a.sun)));
+  const descent = a.node === 'lamps.descent' && boss === 'lamp' && a.sun == null;
+  if (t) valid(boss && a.result === 'clear' && (!t.repeat || (!prologue && (a.sun || descent))) &&
+    (!fellOnClear || (t.revived && !t.trophy)));
   const row = {
     build, sample, target, name, boss, profile, route, checkpoint: a.checkpoint ? 'Checkpoint' : 'Fresh start',
     tier: a.tier ?? null, threat: a.threat, sun: a.sun === 'carry' ? 'Carry' : a.sun === 'relight' ? 'Relight' : 'No sun',
-    result: a.result, seconds: a.seconds, damage: a.damage, taken: a.taken, fatal, payout: t,
+    result: a.result, fellOnClear, seconds: a.seconds, damage: a.damage, taken: a.taken, fatal, payout: t,
     court: c ? { seconds: c.seconds, taken: c.taken, damage: a.bossDamage, lowest: c.lowest, max: c.max } : null,
     fps: value(a.performance?.average) ? a.performance.average : null,
     prior: !a.attemptId,
@@ -111,6 +115,8 @@ export function mergeReport(book, rows) {
     const old = book.get(r.key);
     if (!old) result.added++;
     else if (old.result === 'live' && (r.result !== 'live' || r.seconds > old.seconds)) result.updated++;
+    // The defeat screen can open before the boss finishes falling.
+    else if (old.result === 'death' && r.fellOnClear) result.updated++;
     else { result.duplicates++; continue; }
     book.set(r.key, r);
   }
@@ -128,9 +134,13 @@ function median(list) {
 export function summary(rows) {
   const wins = rows.filter(r => r.result === 'clear'), deaths = rows.filter(r => r.result === 'death');
   const kills = wins.filter(r => r.court?.seconds > 0), falls = deaths.filter(r => r.court);
+  // A shared fall is one resolved attempt. Count the hero's death but
+  // keep the boss's zero life out of the median for unsuccessful fights.
+  const shared = wins.filter(r => r.fellOnClear);
   return {
     resolved: wins.length + deaths.length, other: rows.length - wins.length - deaths.length,
-    wins: wins.length, deaths: deaths.length, killCount: kills.length, falls: falls.length,
+    wins: wins.length, deaths: deaths.length + shared.length, ringDeaths: falls.length + shared.filter(r => r.court).length,
+    killCount: kills.length, falls: falls.length,
     completed: median(wins.map(r => r.seconds)), fight: median(kills.map(r => r.court.seconds)),
     dps: median(kills.map(r => r.court.damage / r.court.seconds)), taken: median(kills.map(r => r.court.taken)),
     lowest: median(falls.map(r => r.court.lowest)), unhurt: kills.filter(r => !r.court.taken).length,
@@ -153,7 +163,8 @@ export function groupAttempts(rows, byGear = false) {
 export function rematches(rows) {
   const groups = new Map();
   for (const r of rows) {
-    if (!r.payout?.repeat || r.result !== 'clear') continue;
+    // Practice Descent rematches have no Carry or Relight choice.
+    if (!r.payout?.repeat || r.result !== 'clear' || r.sun === 'No sun') continue;
     const mode = r.sun === 'Carry' ? 'Carry' : r.payout.revived ? 'Revived Relight' : 'Deathless Relight';
     const key = JSON.stringify([r.sample, r.build, mode, r.tier]);
     if (!groups.has(key)) groups.set(key, { mode, build: r.build, tier: r.tier, n: 0,

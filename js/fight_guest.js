@@ -102,7 +102,7 @@ function slap(m) {
         return d >= last * 0.92 && d <= r;
       };
       const contact = inside(m.p.x, m.p.z);
-      g.blow(e, inside, e.dmg);
+      g.blow(e, inside, e.dmg, 'boss', 'wave');
       last = r;
       if (contact) return false;
     });

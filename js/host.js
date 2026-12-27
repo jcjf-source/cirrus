@@ -423,25 +423,34 @@ class Host extends Limbs {
     this.at = { t: 0, x: 0, z: 0, yaw: 0, vx: 0, vz: 0, turn: 0 };
     this.go = 0;
     this.ph = Math.random();
-    this.since = 9;
-    this.was = 0;
+    this.interrupt();
     this.calm = 1;
     this.quiet = 9;
     this.free = !!K.floats;
   }
+  // Breaking guard during the final part of a warning must also arrest
+  // the weapon. Let the pose ease back without carrying swing momentum.
+  interrupt() {
+    this.strike = null;
+    this.since = 9;
+    this.was = 0;
+    this.hot = false;
+    for (const c of PK) this.s[c].v = 0;
+  }
   // what the pose should be now, channel by channel, and how hard to pull towards it
   aim() {
     const { k: K, M, p, since, go } = this,
-      move = K.moves[M.move] ?? K.moves.blow,
+      striking = this.strike && since < this.strike.hold,
+      move = striking ? this.strike : K.moves[M.move] ?? K.moves.blow,
       a = M.atk;
     for (const c of PK) p[c] = lerp(K.rest[c], K.walk[c], go);
-    if (a > 0 && a < 0.9 && since > move.hold) {
+    if (a > 0 && a < 0.9 && !striking) {
       const q = smooth(0, 0.62, a),
         more = 0.08 * smooth(0.6, 0.9, a); // and a little further, just before
       for (const c of PK) p[c] = lerp(p[c], move.wind[c], q) + (c === 'lh' ? 0 : (move.wind[c] - move.hit[c]) * more);
       return 15;
     }
-    if (since < move.hold) {
+    if (striking) {
       const e = 1 - (1 - clamp(since / move.t, 0, 1)) ** 2,
         on = 0.06 * smooth(move.t, move.hold, since);
       for (const c of PK) p[c] = lerp(move.wind[c], move.hit[c], c === 'lh' ? 1 : e + on);
@@ -455,9 +464,12 @@ class Host extends Limbs {
       kk = root.scale.x * K.size;
     // reading the fight: when a wind-up lets go, the blow starts
     // (it starts a tenth of the wind-up early, so that steel and harm arrive together)
-    if (a > 0.9 || (a > 0 && a < this.was && this.was > 0.82)) {
-      if (!this.hot) this.since = 0;
+    // A rush keeps atk at 1 all the way across the floor. Start the clock
+    // only once, and finish the sweep even if a follow-up slam is queued.
+    if (!this.hot && (a > 0.9 || (a > 0 && a < this.was && this.was > 0.82))) {
+      this.since = 0;
       this.hot = true;
+      this.strike = K.moves[M.move] ?? K.moves.blow;
     } else this.since += dt;
     if (a < 0.3) this.hot = false;
     this.was = a;

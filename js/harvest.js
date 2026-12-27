@@ -119,7 +119,7 @@ export function tendOrchard(g, dt) {
     // A hedge is hazardous but never a solid wall. A roll can cross it.
     h.next -= dt;
     if (h.next <= 0 && segmentGap(h.lane, p) <= h.lane.w / 2 && !p.dead) {
-      g.blow(e, (x, z) => segmentGap(h.lane, { x, z }) <= h.lane.w / 2, e.dmg);
+      g.blow(e, (x, z) => segmentGap(h.lane, { x, z }) <= h.lane.w / 2, e.dmg, 'enemy', 'hedge');
       h.next = 1.15;
       g.fx.sparks(p.x, 0.5, p.z, 8, [BLOOM], 5);
     }

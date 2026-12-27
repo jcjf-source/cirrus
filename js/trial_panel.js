@@ -13,12 +13,15 @@ export const kitOptions = value => `${option('', 'Keep gear', value)}${option('r
 
 function preview(hero, state, threat) {
   const t = trialOf(state.kit), level = state.level || hero.lvl;
-  if (!t) return `<div class="trial-intro">${glyph('gear')}<div><h3>${SETS.find(s => s.id === state.kit)?.name ||
+  const il = itemLevel(threat, level);
+  if (!t) return `<div class="trial-intro">${glyph('gear')}<div>
+    ${state.kit ? `<small>Threat ${threat + 1} · Gear Lv ${il}</small>` : ''}
+    <h3>${SETS.find(s => s.id === state.kit)?.name ||
     (state.kit ? 'Rare gear' : 'Keep gear')}</h3>
     <p>${state.kit ? 'Roll a fresh outfit on departure. Save or lock favourites before you leave.' :
     'Use your current equipment, stars, skills and fragment.'}</p></div></div>
     <p>Choose a fixed build for the same rolls every time. Each has its own equipment, star path, skill choices and fragment.</p>`;
-  const il = itemLevel(threat, level), gear = trialGear(state.kit, il);
+  const gear = trialGear(state.kit, il);
   const { talents, mods, pts, socket } = trialChoices(hero, level, t, state.eclipse);
   const st = statsOf(gear, talents, level);
   const pieces = Object.values(gear).map(it => `<span title="${it.name}" aria-label="${it.name}" role="img" class="build-item r2 ${it.set ? 'set' : ''}">
@@ -46,7 +49,7 @@ function preview(hero, state, threat) {
     </details>`;
 }
 
-export function practiceSettings(g, threat, done) {
+export function practiceSettings(g, { course, pack, previewPack }, done) {
   if (!g.dev || !g.practice || $('trial-book')) return;
   const p = g.practice, state = { kit: p.kit, level: p.level || 0, eclipse: !!p.eclipse };
   const modal = document.createElement('dialog');
@@ -62,6 +65,11 @@ export function practiceSettings(g, threat, done) {
           ${Array.from({ length: PRACTICE_MAX }, (_, i) => option(i + 1, 'Fixed · Lv ' + (i + 1), state.level)).join('')}</select></label>
         <div class="trial-face" role="group" aria-label="Fragment face"><button data-trial-face="light">Light</button>
           <button data-trial-face="eclipse">Eclipse</button></div>
+        ${course.threat === pack.threat ? '' : `<label class="trial-target">Preview gear for
+          <select id="trial-target">
+            ${option('course', 'Chart · ' + course.name, previewPack ? '' : 'course')}
+            ${option('pack', 'Pack · ' + pack.name, previewPack ? 'pack' : '')}
+          </select></label>`}
         <div class="trial-buttons"><button data-trial="plain">${glyph('gear')}<span>${BASELINE.name}</span></button>${Object.entries(TRIAL_BUILDS).map(([key, t]) =>
           `<button data-trial="${key}">${skillArt(t.skill)}<span>${t.name}</span></button>`).join('')}</div>
         <p>Fixed levels pause XP. Lower levels remove excess stars and locked skills. Your saved builds stay intact.</p>
@@ -71,6 +79,8 @@ export function practiceSettings(g, threat, done) {
     <div class="trial-actions"><button id="trial-cancel" class="quiet">Cancel</button>
       <button id="trial-apply" class="main">Use on departure</button></div>`;
   document.body.append(modal);
+  const target = $('trial-target');
+  const forPack = () => target ? target.value === 'pack' : previewPack;
   const render = () => {
     $('trial-outfit').value = state.kit;
     for (const button of modal.querySelectorAll('[data-trial-face]')) {
@@ -78,8 +88,10 @@ export function practiceSettings(g, threat, done) {
       button.setAttribute('aria-pressed', !button.disabled && state.eclipse === (button.dataset.trialFace === 'eclipse'));
     }
     for (const b of modal.querySelectorAll('[data-trial]')) b.setAttribute('aria-pressed', b.dataset.trial === state.kit);
-    $('trial-preview').innerHTML = preview(g.s, state, threat);
+    if (target) target.disabled = !state.kit;
+    $('trial-preview').innerHTML = preview(g.s, state, forPack() ? pack.threat : course.threat);
   };
+  if (target) target.onchange = render;
   for (const b of modal.querySelectorAll('[data-trial-face]')) b.onclick = () => {
     state.eclipse = b.dataset.trialFace === 'eclipse';
     render();
@@ -94,7 +106,7 @@ export function practiceSettings(g, threat, done) {
   $('trial-apply').onclick = () => {
     Object.assign(p, state);
     modal.close();
-    done();
+    done(forPack());
   };
   modal.onclose = () => modal.remove();
   render();

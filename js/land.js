@@ -583,13 +583,14 @@ export function landMat(pal) {
 /* ---------- grass and flowers ---------- */
 export const wind = { value: 0 };
 // mown: the tufts are pressed flat, so each axis has a scale of its own and the wind has less to hold
-export function plantMat(push, lit, mown = false) {
+export function plantMat(push, lit, breeze, mown = false) {
   const m = pbr({ side: T.DoubleSide }, 'soft');
   m.onBeforeCompile = (s) => {
     s.uniforms.w = wind;
     s.uniforms.pu = push;
+    s.uniforms.breeze = breeze;
     s.vertexShader =
-      'uniform float w; uniform vec3 pu;\n' +
+      'uniform float w,breeze; uniform vec3 pu;\n' +
       s.vertexShader
         // lit like the ground it grows from, so a field reads as one soft surface
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);')
@@ -600,6 +601,7 @@ export function plantMat(push, lit, mown = false) {
           // gusts roll across the field in bands; the tips turn pale as they bow
           float gu=sin(I.x*.32+I.z*.2-w*1.5+sin(I.z*.17+w*.3)*1.4); gu=gu*gu*gu*.5+.5; vColor.rgb*=1.+gu*${lit}*position.y;
           vec3 bd=vec3(.34*gu+sin(w*2.6+I.x*1.7+I.z)*.09,0.,-.12*gu+cos(w*2.1+I.z*1.9)*.07)*hy;
+          bd+=vec3(.25,-.08,.055)*hy*breeze*(.55+gu);
           vec2 dp=I.xz-pu.xz; float dl=length(dp), f=smoothstep(1.5,.25,dl); bd.xz+=dp/max(dl,.05)*f*position.y*1.4; bd.y-=f*position.y*.6+gu*hy*.12;
           ${mown ? 'mat3 gm=mat3(instanceMatrix); transformed+=bd*.4*gm/vec3(dot(gm[0],gm[0]),dot(gm[1],gm[1]),dot(gm[2],gm[2]));' : 'transformed+=bd*mat3(instanceMatrix)/dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz);'}`,
         );

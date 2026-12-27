@@ -28,6 +28,7 @@ import {
 } from './fxkit.js';
 import { Skills } from './fxskills.js';
 import { Blows } from './fxblows.js';
+import { volleyGuides } from './champion_tells.js';
 export const DANGER = 0xf0302e;
 const COL = '\n#include <colorspace_fragment>\n';
 // only the part of a buffer that is in use goes to the graphics card
@@ -65,6 +66,7 @@ class Core {
     this.strokes = new Strokes(scene);
     this.flares = new Flares(scene);
     this.warnings = new Warnings(scene);
+    this.volleys = [];
     // motes: soft lights, four-point sparks, little flames and rolling ink
     const N = (this.N = 480);
     this.pt = [];
@@ -336,6 +338,7 @@ class Core {
     }
   }
   clear() {
+    this.volleys.length = 0;
     for (const i of this.items) this.kill(i);
     this.items = [];
     this.beacons = [];
@@ -348,11 +351,14 @@ class Core {
     // circle{r} cone{r,half,yaw} line{len,w,yaw}. inner: only the outside of a circle, from there outwards
     const m = new T.Object3D(),
       line = kind === 'line',
-      c = o.c ?? DANGER;
+      c = tint(o.c ?? DANGER),
+      // Match the warning shader's crimson test. Start a live attack
+      // clearly on pale stone, keeping the same rise and peak times.
+      start = !o.solid && c.r >= 0.6 && c.g <= 0.2 ? 0.6 : 0.25;
     m.position.set(x, 0.06, z);
     m.rotation.y = o.yaw || 0;
     return this.add(m, o.dur ?? 1, (t, q) => {
-      const a = (o.a ?? 1) * Math.min(1, 0.25 + t * 9) * (o.fade ? 1 - Math.max(0, (t - 0.7) / 0.3) : 1);
+      const a = (o.a ?? 1) * lerp(start, 1, Math.min(1, t * 12)) * (o.fade ? 1 - Math.max(0, (t - 0.7) / 0.3) : 1);
       o.track?.(q, t);
       this.warnings.add(
         line,
@@ -444,7 +450,8 @@ class Core {
     this.lkm.count = this.hkm.count = 0;
     for (const i of this.items)
       if (!i.dead) {
-        i.t += dt;
+        // Some warnings follow their attacker's clock until release.
+        i.t = i.elapsed?.() ?? i.t + dt;
         if (i.t >= i.dur) this.kill(i);
         else i.f(i.t / i.dur, i.mesh);
       }
@@ -455,6 +462,8 @@ class Core {
     this.marks.end();
     this.strokes.end();
     this.flares.end();
+    for (const e of this.volleys) volleyGuides(this.warnings, e, DANGER);
+    this.volleys.length = 0;
     this.warnings.end();
     if (this.lkm.count) send(this.lkm.instanceMatrix, this.lkm.count);
     if (this.hkm.count) send(this.hkm.instanceMatrix, this.hkm.count);

@@ -2,14 +2,15 @@
 // same mixer as the synthesised effects. The score can stand in for the music tracks.
 import { ac, G, boot as openDesk, prepare, loadBank, play, note, volume, duck, dull, levels } from './synth.js';
 import { BOOTS, TAKES, bootNames } from './footsteps.js';
+import { ISLAND_CUES } from './ambience.js';
 import { ENDINGS } from './endings.js';
-import { roll, unlock, halt, fetchTracks } from './tracks.js';
+import { roll, unlock, halt, fetchTracks, needsGesture } from './tracks.js';
 import { score, listen, state, seek, setMood, resume, key, isBoss, who, beatAt, levelUp, farewell, victory } from './score.js';
 
-export { setMood, score, fetchTracks };
+export { setMood, score };
 // what the player has set, 0 to 100, kept apart from the save so that starting over does not touch it. 70 is as it was mixed
 const KEEP = 'cirrus.sound',
-  SET = { on: true, all: 100, music: 70, fx: 70 },
+  SET = { on: true, all: 40, music: 70, fx: 70 },
   bend = (v, full) => (v / full) ** 2; // ears hear loudness in ratios
 try {
   const s = JSON.parse(globalThis.window?.localStorage.getItem(KEEP) ?? null);
@@ -34,6 +35,24 @@ export function setMix(o) {
   }
 }
 export const setOn = (v) => setMix({ on: !!v });
+// In file order, one half-second per gesture. Gain belongs to the cue,
+// so browsing a full bag stays quieter than opening the chest.
+export const MENU_BANKS = {
+  armoury: { inspect: 0.95, lock: 0.94, unlock: 1.08, hold: 0.86, claim: 0.94, page: 0.72 },
+  charts: { destination: 1.08, carry: 0.96, relight: 0.8, star: 1, socket: 0.98, unsocket: 1.1 },
+  craft: { focusstar: 1.08, refundstars: 1, shape: 0.78, unshape: 1, savebuild: 0.83, wearbuild: 1 },
+  workshop: { pickup: 0.76, prize: 0.92, salvage: 1.1, remember: 1.04, graft: 0.89, imprint: 0.9 },
+};
+export const VICTORY_CUES = {
+  guardbreak: 1.16, execution: 1.05, laurel: 1.04, setdrop: 1.08, mythdrop: 0.96, medal: 1.05,
+};
+// The champion's blade has its own bank. Enemies keep their familiar tells.
+export const GREATSWORD = ['cut0', 'cut1', 'cut2', 'spin0', 'spin1', 'bite0', 'bite1', 'slice'];
+export const hitSound = (crit, o) => crit ? 'crit' : o.sw ? 'hit_blade' : o.src === 'whirl' ? 'hit_spin' : 'hit';
+let swordReady = false, bite = 0;
+export const CHAMPION_CUES = { fuse: 0.92, volley: 0.96, crystal: 0.72, seal: 0.78 };
+export const landingSound = it => it.rarity === 3 ? 'mythdrop' : it.set ? 'setdrop' : it.champion ? 'laurel' : 'loot';
+const recorded = new Set();
 // Keep the synthesised effects until each recording is ready, including
 // when audio is offline. The import map supplies the versioned asset URL.
 function bank(path, names, seconds) {
@@ -46,7 +65,15 @@ export const boot = (ctx) => {
   if (!ctx.startRendering) {
     bank('../sfx/boots.wav', bootNames, 0.25).then(ok => { bootsReady = ok; });
     bank('../sfx/blades.wav', ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'], 0.5);
+    bank('../sfx/greatsword.wav', GREATSWORD, 0.5).then(ok => { swordReady = ok; });
     bank('../sfx/thunder.wav', 'thunder');
+    const effects = { ...MENU_BANKS, victory: VICTORY_CUES, champions: CHAMPION_CUES, islands: ISLAND_CUES };
+    for (const [file, cues] of Object.entries(effects)) {
+      const names = Object.keys(cues);
+      bank('../sfx/' + file + '.wav', names, file === 'islands' ? 2 : 0.5).then(ok => {
+        if (ok) for (const name of names) recorded.add(name);
+      });
+    }
     for (const name of Object.keys(ENDINGS)) bank('../music/' + name + '.mp3', name);
   }
 };
@@ -54,6 +81,13 @@ export const pause = (p) => {
   if (ac?.suspend) p ? ac.suspend() : ac.resume();
   if (p) halt();
 };
+let browsing = () => false;
+export function titleMusic(inMenu) {
+  browsing = inMenu;
+  fetchTracks();
+  if (!ac && on && SET.music && !document.hidden) start();
+}
+export const needsMusicTap = () => !!(on && SET.music && (!ac || ac.state !== 'running' || needsGesture()));
 export function start() {
   if (ac) {
     if (ac.state !== 'running' && !document.hidden) ac.resume?.();
@@ -70,7 +104,7 @@ export function start() {
     if (ac.state === 'running' && !document.hidden && on) {
       resume(ac.currentTime);
       const t = ac.currentTime + 0.26;
-      if (!SET.music || roll(state())) listen(t);
+      if (!SET.music || roll(state(), browsing())) listen(t);
       else score(t);
     }
   };
@@ -81,7 +115,7 @@ export function start() {
 export const beat = () => (ac && on && ac.state === 'running' ? beatAt(ac.currentTime - (ac.outputLatency || ac.baseLatency || 0)) : null);
 if (typeof document !== 'undefined') {
   prepare();
-  // browsers only allow sound after a real touch or key, and phones count the release, not the press
+  // If autoplay is blocked, the first gesture unlocks the same mixer.
   for (const n of ['pointerup', 'touchend', 'keydown']) addEventListener(n, start, { capture: true, passive: true });
 }
 
@@ -102,15 +136,42 @@ const TELL = {
   MARKS = [10, 25, 50, 100, 200];
 const FX = {
   /* the sword */
+  greatsword: (k) => {
+    if (!swordReady) return k === 2 ? FX.heavy() : FX.swing(k);
+    return s(GREATSWORD[k], k === 2 ? 0.58 : 0.5, { rate: jit(0.026), p: 3 });
+  },
+  greatspin: (k) => {
+    if (!swordReady) return FX.whirl(k);
+    const side = k % 2;
+    return s(GREATSWORD[3 + side], 0.38, { rate: jit(0.04), pan: side ? 0.1 : -0.1, p: 2 });
+  },
   swing: (k) => s('swing' + ((k % 3) | 0), 0.34, { rate: jit(0.05), p: 2 }),
   heavy: () => s('swing2', 0.55, { rate: 0.8 * jit(0.04), p: 2 }),
+  guardbreak: () => {
+    FX.shatter();
+    FX.heavy();
+  },
+  execution: () => {
+    FX.boom(1);
+    FX.crit();
+  },
   thunder: (power) => {
     const rate = (1 - 0.08 * power) * jit(0.02);
     duck(0.66 - 0.2 * power, 0.1, 0.22);
-    s('swing2', 0.18, { rate: 0.84 * rate, p: 2 });
     return s('thunder', 0.74 + 0.22 * power, { rate, p: 5 });
   },
   whirl: (k) => s('whirl' + ((k % 2) | 0), 0.42, { rate: jit(0.05) * (1 + Math.min(k, 8) * 0.015), p: 2 }),
+  hit_blade: (v) => {
+    if (!swordReady) return FX.hit(v);
+    const heavy = v > 1.1;
+    duck(heavy ? 0.55 : 0.78, 0.05, 0.16);
+    return s('bite' + (bite++ % 2), heavy ? 0.83 : 0.79, { rate: (heavy ? 0.84 : 1) * jit(0.045), p: 2 });
+  },
+  hit_spin: (v) => {
+    if (!swordReady) return FX.hit(v);
+    duck(0.78, 0.05, 0.16);
+    return s('slice', 0.53, { rate: jit(0.075), p: 2 });
+  },
   hit: (v) => {
     const w = Math.min(1.5, v);
     s(any('hit', 3), 0.85 + 0.5 * w, { rate: (1.12 - w * 0.14) * jit(), p: 2 });
@@ -389,6 +450,34 @@ const FX = {
   deny: () => s('deny', 0.5),
   close: () => s('ui', 0.8, { rate: semi(key() - 5) }),
 };
+const fallback = { wearbuild: FX.equip, salvage: FX.shatter, remember: FX.shatter, graft: FX.forge, imprint: FX.forge };
+for (const cues of Object.values(MENU_BANKS)) {
+  for (const [name, gain] of Object.entries(cues)) {
+    FX[name] = () => recorded.has(name) ? s(name, gain, { p: 2 }) : (fallback[name] || FX.ui)();
+  }
+}
+for (const [name, gain] of Object.entries(VICTORY_CUES)) {
+  const backup = FX[name] || (name === 'medal' ? FX.prize : FX.loot);
+  FX[name] = rank => {
+    if (!recorded.has(name)) return backup(rank);
+    if (name === 'execution') duck(0.45, 0.1, 0.22);
+    // Keep the familiar swell and the shorter court ending for a mythic.
+    if (name === 'mythdrop') FX.loot(3);
+    return s(name, gain, { p: name === 'execution' ? 5 : 4 });
+  };
+}
+// If these recordings are late, the old projectile sound and the timed
+// floor marks still work. A missing shield cue should stay quiet.
+for (const [name, gain] of Object.entries(CHAMPION_CUES)) {
+  FX[name] = () => {
+    if (recorded.has(name)) return s(name, gain, { p: name === 'fuse' ? 5 : 3 });
+    if (name === 'volley') FX.bolt();
+  };
+}
+export function islandSound(name, pan, rate) {
+  if (!ac || !on || !SET.fx || ac.state !== 'running' || !recorded.has(name)) return;
+  return play(name, { v: ISLAND_CUES[name], pan, rate, p: 0 });
+}
 for (const k of ['wisp', 'choir', 'votary', 'hart', 'candle']) {
   FX['warn_' + k] = (a) => s('warn_' + k, { wisp: 0.6, choir: 0.6, votary: 0.7, hart: 0.75, candle: 0.55 }[k], { rate: tell(a), p: 4 });
   FX['alert_' + k] = () => s('voice_' + k, k === 'hart' ? 0.13 : 0.2, { rate: jit(0.08), far: true, p: 2 });
@@ -409,6 +498,21 @@ const tell = (a) => 1 / Math.max(0.4, Math.min(1.6, a));
 
 // the shortest gap between two of the same sound; anything closer is one sound to the ear
 const GAP = {
+    guardbreak: 0.09,
+    execution: 0.12,
+    volley: 0.09,
+    fuse: 0.14,
+    crystal: 0.14,
+    seal: 0.14,
+    laurel: 0.24,
+    setdrop: 0.24,
+    mythdrop: 0.35,
+    medal: 0.18,
+    pickup: 0.12,
+    prize: 0.16,
+    inspect: 0.08,
+    destination: 0.065,
+    focusstar: 0.09,
     hit: 0.05,
     crit: 0.07,
     shatter: 0.05,
@@ -480,7 +584,18 @@ export function sfx(n, a = 1, p = 0) {
     kill(t);
     if (n !== 'shatter_elite' && crowded(MANY.shatter, t)) return;
   }
-  if (n === 'hit' && crowded(MANY.hit, t)) return;
+  // Sword and spell contacts share the crowd limit and minimum interval.
+  if (kin === 'hit') {
+    if (crowded(MANY.hit, t)) return;
+    n = 'hit';
+  }
+  // Let the clasp of a valuable find carry over a pile of lesser items.
+  if (n === 'pickup' || n === 'prize' || n === 'loot') {
+    // A champion's second item and immediate pickups share the first
+    // moment. Leave the prize audible before the usual sounds return.
+    if (t - Math.max(last.laurel ?? -1, last.setdrop ?? -1, last.mythdrop ?? -1, last.medal ?? -1) < 0.25) return;
+    if (n === 'pickup' && t - (last.prize ?? -1) < 0.2) return;
+  }
   if (t - (last[n] ?? -1) < (GAP[n] || GAP[kin] || 0.02)) return;
   last[n] = t;
   return f(a);

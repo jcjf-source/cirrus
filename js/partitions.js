@@ -126,7 +126,7 @@ export function strikeScenery(g, x, z, r, face) {
 export function waterJet(g, e) {
   const lane = e.jet, sx = Math.sin(lane.yaw), sz = Math.cos(lane.yaw);
   e.jet = null;
-  g.blow(e, (x, z) => inLane(lane, x, z), e.dmg);
+  g.blow(e, (x, z) => inLane(lane, x, z), e.dmg, 'enemy', 'water');
   for (let i = 0; i <= 32; i++) {
     const d = i * lane.len / 32;
     g.fx.mote(lane.x + d * sx, 0.55, lane.z + d * sz,

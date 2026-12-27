@@ -1,0 +1,118 @@
+/* The mannequin is decoration. A finger can start scrolling on the figure. */
+#build-portrait canvas { pointer-events: none; touch-action: pan-y; }
+#build-status.build-hint { color: #ffb2a5; }
+#build-status:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+#build-status { scroll-margin-block: 12px; }
+.sheet-source span, .sheet-row b, .sheet-skill span, .build-stats b,
+.v-forge .what, .v-forge .works, #forge-confirm { overflow-wrap: anywhere; }
+.v-forge .bench { touch-action: pan-y; }
+.v-forge .cell:focus-visible { outline: 3px solid #fff3cc; outline-offset: 1px; }
+.works .graft select { font-size: 16px; min-height: 44px; }
+.works .forge-notice, #forge-confirm .forge-notice {
+  color: #ffdda1;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-left: 2px solid #cea465;
+  background: #40291e80;
+}
+.works .forge-spare, #forge-confirm .forge-spare {
+  color: #d6c7ad;
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 8px 11px;
+  background: #0c090d96;
+  border: 1px solid #c79e573d;
+}
+.works .forge-spare b, #forge-confirm .forge-spare b { display: block; color: #f0cc87; }
+#commit-graft { min-width: 120px; }
+
+/* A separate confirmation keeps a second tap in place from consuming
+   a spare, or replacing a line on locked or shared equipment. */
+#forge-confirm {
+  width: min(466px, 94vw);
+  max-height: calc(100dvh - var(--st) - var(--sb) - 16px);
+  inset: var(--st) var(--sr) var(--sb) var(--sl);
+  padding: 0;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / 36px;
+  background: linear-gradient(#161217d9, #0c090ff2), var(--marble) center / 700px, var(--iron);
+  overflow: hidden;
+}
+#forge-confirm[open] { display: flex; flex-direction: column; }
+#forge-confirm::backdrop { background: #09070bdf; }
+#forge-confirm .scroll { padding: 20px 24px 8px; }
+#forge-confirm h2 { font-size: 22px; color: #ffe7b3; }
+#forge-confirm p { margin-block: 10px; line-height: 1.4; text-wrap: pretty; }
+#forge-confirm b { color: #ffe6b7; }
+#forge-confirm [role="alert"], #forge-accept { color: #ffb2a5; }
+.forge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 22px 18px;
+  border-top: 1px solid #c79e573d;
+}
+.forge-actions button { flex: 1 1 90px; padding: 6px 10px; }
+#forge-accept { flex-grow: 1.45; }
+#forge-accept small { display: block; font-size: 14px; color: var(--ink); }
+
+/* A short portrait or split screen leaves almost no room below a fixed
+   anvil. Let the whole forge scroll together, keeping the panel tabs. */
+@media (max-width: 559px) and (max-height: 520px) {
+  #pbody.v-forge { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .v-forge .bench { grid-template-columns: 70px minmax(0,1fr); gap: 2px 10px; }
+  .v-forge .anvil .pic { width: 68px; height: 68px; }
+  .v-forge .seat { margin-top: 4px; }
+  .v-forge .works { flex: none; overflow: visible; }
+}
+@media (max-width: 375px) {
+  .v-forge .bench { padding-inline: 8px; }
+  .v-forge .seat { gap: 3px; }
+  .v-forge .works { padding-inline: 7px; }
+  .v-forge .works section { padding-inline: 13px; gap: 7px; }
+  .v-forge .what h3 { font-size: 18px; }
+  #forge-confirm .scroll { padding-inline: 18px; font-size: 15px; }
+  .forge-actions { padding-inline: 14px; }
+}
+/* Make the first action visible before scrolling on compact screens. */
+@media (max-height: 520px) and (max-width: 699px) {
+  .v-builds .build-info { order: -1; }
+  .v-builds .build-tabs { gap: 4px; }
+  .v-builds .build-tab { padding: 7px; }
+  .v-builds .build-info { padding: 12px 14px; }
+  .v-builds .build-spread { margin-top: 6px; }
+}
+@media (min-width: 430px) and (max-width: 559px) and (max-height: 409px) {
+  #pbody.v-forge {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(150px, .77fr) minmax(0, 1.3fr);
+    overflow: hidden;
+  }
+  .v-forge .bench {
+    padding: 8px;
+    grid-template-columns: 44px minmax(0,1fr);
+    gap: 3px 7px;
+    align-content: start;
+    overflow-y: auto;
+    border-right: 1px solid #e9bd6c66;
+  }
+  .v-forge .anvil { grid-row: 1/3; }
+  .v-forge .anvil .pic { width: 44px; height: 44px; padding: 3px; }
+  .v-forge .what { display: contents; }
+  .v-forge .what h3 { font-size: 16px; }
+  .v-forge .what .sub { font-size: 12px; }
+  .v-forge .what ul { grid-column: 1/-1; margin: 0; font-size: 13px; }
+  .v-forge .seat { display: grid; gap: 4px; grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .v-forge .seat .cell { min-height: 34px; padding: 3px; }
+  .v-forge .works { overflow-y: auto; padding: 7px; gap: 6px; }
+  .v-forge .works section { padding-inline: 12px; gap: 6px; }
+}
+@media (min-width: 560px) and (max-width: 660px) and (max-height: 520px) {
+  .v-forge { grid-template-columns: minmax(176px, .68fr) minmax(0, 1.15fr); }
+  .v-forge .bench { padding-inline: 7px; }
+  .v-forge .seat { gap: 4px; }
+  .v-forge .seat .cell { flex-basis: 42px; }
+  .v-forge .works section { padding-inline: 13px; gap: 7px; }
+  .v-forge .works .lines > div:not(.setof) { gap: 8px; }
+}

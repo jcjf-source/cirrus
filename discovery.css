@@ -1,0 +1,190 @@
+/* The same miniature appears in the level notice and under the new key. */
+#banner.lv p img {
+  display: inline-block;
+  width: 21px;
+  height: 21px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 1px solid #cfad72;
+}
+#skills .new-skill > b::after,
+.pick .new-skill > .art::after {
+  content: 'New';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: #ffefba;
+  background: #641c2a;
+  border: 1px solid #e3bc73;
+  box-shadow: 0 1px 4px #000b;
+  padding: 1px 3px;
+  font: 700 11px/1.1 var(--sans);
+  text-shadow: none;
+  letter-spacing: normal;
+}
+body:not(.touch) #skills .new-skill > b::after {
+  top: 1px;
+  bottom: auto;
+}
+.pick .new-skill > .art { position: relative; }
+#skill-name:focus-visible, #reliquary-title:focus-visible {
+  outline: 1px solid #e3bc73;
+  outline-offset: 2px;
+}
+/* A horizontal picker can leave only one line of the book visible in
+   small landscape windows. Use the two-column shelf here as well. */
+@media (min-width: 390px) and (max-width: 559px) and (max-height: 435px) {
+  .v-arts {
+    display: grid;
+    grid-template: minmax(0, 1fr) / 108px minmax(0, 1fr);
+  }
+  .pick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 2px;
+    padding: 5px;
+    overflow-y: auto;
+    border-bottom: 0;
+    border-right: 1px solid #e9bd6c33;
+  }
+  .pick button { padding: 2px; }
+  .pick .art { width: 40px; height: 40px; }
+  .pick .skill-caption { display: none; }
+  .pick button > i { left: calc(50% + 7px); top: 30px; }
+  .skill-socket { left: calc(50% + 3px); top: 25px; bottom: auto; }
+  .skill-forms .face { gap: 10px; }
+  .skill-forms .face .art { margin-left: 0; }
+  .mods .illustrated span { grid-column: 1 / -1; }
+  .mods .form-art { grid-row: 1; width: 34px; height: 34px; }
+  .gem-fits button { flex-wrap: wrap; }
+}
+/* The painted mobile frame already occupies ::before. Keep it in place
+   and draw the lesson around the touch target, clear of its neighbours. */
+body.touch #hud #skills .look::before {
+  animation: none;
+  border: 0;
+  box-shadow: none;
+}
+body.touch #skills .look > b::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid #ffe79e;
+  border-radius: 50%;
+  box-shadow: 0 0 9px 2px #f8b753, inset 0 0 5px #e59e4b;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.touch #skills .look > b::before {
+    animation: lesson-halo .75s ease-in-out infinite alternate;
+  }
+}
+@keyframes lesson-halo {
+  from { opacity: .65; }
+  to { transform: scale(1.08); }
+}
+#got small { display: block; color: #e2d2b6; }
+#got :is(b, small) { text-shadow: 0 1px 2px #100c14, 0 0 3px #100c14; }
+/* Preserve the pause behind dialogue and other banners even if movement
+   is off. The still pickup leaves after its usual amount of visible time. */
+@media (prefers-reduced-motion: reduce) {
+  #got > div {
+    animation-name: pickup-still;
+    animation-duration: var(--linger, 2.4s) !important;
+  }
+}
+@keyframes pickup-still {
+  from, to { opacity: 1; }
+}
+
+/* Match each action in How to fight to its actual HUD picture and key. */
+#battle-help .fight-move { margin: 0 0 10px; color: #eadac2; }
+#battle-help kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 1px 4px;
+  border: 1px solid #cfad7280;
+  border-radius: 3px;
+  background: #382d25;
+  color: #ffdfa3;
+  font: 700 14px/1.3 var(--sans);
+  text-align: center;
+  white-space: nowrap;
+}
+#battle-help .fight-actions { display: block; }
+.fight-actions > div {
+  position: relative;
+  padding: 8px 0 8px 49px;
+  border-top: 1px solid #d2ad6e38;
+  line-height: 1.35;
+}
+#battle-help dt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+  max-width: none;
+  font-weight: 700;
+}
+.fight-actions dt img {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: 1px solid #c5a568a6;
+  border-radius: 4px;
+}
+.fight-actions small { font-size: 14px; color: #e1ccfa; font-weight: 400; }
+.fight-actions kbd { margin-left: auto; }
+.fight-actions dd { margin-top: 3px; color: #eee2d2; }
+.fight-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #d2ad6e38;
+}
+.fight-tabs span { display: inline-flex; align-items: center; gap: 5px; }
+.fight-tabs:has(kbd) {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  justify-content: space-evenly;
+  column-gap: 6px;
+}
+.fight-tabs img, .fight-tabs b { width: 24px; height: 24px; }
+.fight-tabs b {
+  background: #18151d;
+  border: 1px solid #cfad72;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 22px;
+}
+@media (min-width: 935px) and (min-height: 540px) {
+  .pause-columns:has(#battle-help[open]) .pause-settings {
+    position: sticky;
+    top: 8px;
+    align-self: start;
+  }
+}
+@media (max-width: 360px) {
+  .fight-actions > div { padding-left: 40px; }
+  .fight-actions dt img { width: 33px; height: 33px; }
+  #battle-help dt { gap: 2px 6px; }
+  .fight-tabs { gap: 7px 10px; }
+}
+@media (max-width: 360px) {
+  #battle-help .fight-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: space-evenly;
+  }
+}
+@media (max-width: 450px) {
+  .fight-tabs:has(kbd) { grid-template-columns: repeat(2, max-content); }
+}

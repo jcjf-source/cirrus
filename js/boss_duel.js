@@ -6,6 +6,7 @@ import { unpack } from './mesh.js';
 import { Trail } from './fx.js';
 import { BRILLIANT, ECLIPSE } from './fxkit.js';
 import { sfx, setMood } from './audio.js';
+import { segmentGap } from './orchard.js';
 import { Cape } from './cloth.js';
 import { CLIPS } from './hero.js';
 import { ART, BONES, BOX as BOXES, FLOOR, FRAMES, K as PX, MID, PLUME, SIZE } from './duelrig.js';
@@ -806,14 +807,14 @@ const BOX = box(1, 1, 1).translate(0, 0.5, 0.5);
 BOX.userData.keep = 1;
 
 const inCone = (o, r, half) => (x, z) =>
-    Math.hypot(x - o.x, z - o.z) < r + 0.15 && Math.abs(angDiff(o.f, Math.atan2(x - o.x, z - o.z))) < half + 0.04,
+    Math.hypot(x - o.x, z - o.z) < r && Math.abs(angDiff(o.f, Math.atan2(x - o.x, z - o.z))) < half,
   inLine = (x0, z0, f, len, w) => (x, z) => {
     const X = x - x0,
       Z = z - z0,
       l = X * Math.sin(f) + Z * Math.cos(f);
-    return l > -0.3 && l < len + 0.15 && Math.abs(X * Math.cos(f) - Z * Math.sin(f)) < w / 2 + 0.15;
+    return l >= 0 && l <= len && Math.abs(X * Math.cos(f) - Z * Math.sin(f)) < w / 2;
   },
-  inRound = (X, Z, r) => (x, z) => Math.hypot(x - X, z - Z) < r + 0.15;
+  inRound = (X, Z, r) => (x, z) => Math.hypot(x - X, z - Z) < r;
 const toYou = (g, x, z) => Math.atan2(g.p.x - x, g.p.z - z);
 // keep a spot on the floor
 function onFloor(g, x, z, pad = 1.3) {
@@ -1141,23 +1142,38 @@ const MOVES = {
     const M = e.m,
       p = g.p,
       n = c.two ? 2 : 1,
+      radius = 1.25,
+      // Finish the second throw before the next sidestep changes its launch point.
+      beat = 3.4,
       at = { x: 0, z: 0, f: 0 };
+    const warn = (from, to, dur) => {
+      const yaw = Math.atan2(to.x - from.x, to.z - from.z),
+        len = Math.hypot(to.x - from.x, to.z - from.z) + 2 * radius;
+      c.mark('line', from.x - Math.sin(yaw) * radius, from.z - Math.cos(yaw) * radius, { len, w: 2 * radius, yaw, dur });
+    };
     // carries the sword from one place to another; whoever is under it is cut
     const send = (x0, z0, x1, z1, dur, then) => {
-      const f = Math.atan2(x1 - x0, z1 - z0);
+      const f = Math.atan2(x1 - x0, z1 - z0),
+        length = Math.hypot(x1 - x0, z1 - z0),
+        stride = { x: x0, z: z0, yaw: f, len: 0 },
+        inside = (x, z) => segmentGap(stride, { x, z }) < radius;
       let k = 0,
         done = false;
       sfx('whirl');
       g.tasks.push((s) => {
         if (!c.live()) return false;
+        const last = k;
         k = Math.min(1, k + s / dur);
+        stride.x = lerp(x0, x1, last);
+        stride.z = lerp(z0, z1, last);
+        stride.len = length * (k - last);
         const x = lerp(x0, x1, k),
           z = lerp(z0, z1, k);
         fly(M.sword, x, 1.25, z, f + k * 19);
         g.fx.mote(x, 1.2, z, { c: 0xffb050, s: 0.7, l: 0.3 });
-        if (!done && inRound(x, z, 1.35)(p.x, p.z)) {
-          if (p.act?.id === 'dodge' || p.inv <= 0) done = true;
-          if (g.hero.lift < 1) g.blow(e, inRound(x, z, 1.35), c.dm);
+        if (!done && g.hero.lift < 1) {
+          done = inside(p.x, p.z);
+          if (done || p.act?.id === 'dodge') g.blow(e, inside, c.dm);
         }
         if (k < 1) return true;
         then(f);
@@ -1173,7 +1189,7 @@ const MOVES = {
       Object.assign(at, { x: q.x, z: q.z });
       e.aim = f;
       M.strike('toss', w * c.q);
-      c.mark('line', e.x, e.z, { len: Math.hypot(q.x - e.x, q.z - e.z) + 0.8, w: 2.5, yaw: Math.atan2(q.x - e.x, q.z - e.z), dur: w + 0.2 });
+      warn(e, at, w);
       sfx('warn', w * c.q);
     });
     c.at(w - 0.32, () => glint(g, M));
@@ -1190,7 +1206,7 @@ const MOVES = {
     });
     c.at(w + 0.4, () => M.pose('bare'));
     for (let k = 0; k < n; k++) {
-      const t = w + 1.5 + k * 2.3;
+      const t = w + 1.5 + k * beat;
       // walk round until you stand between the hand and the sword
       c.at(t - 0.75, () => {
         const a = Math.atan2(p.x - at.x, p.z - at.z),
@@ -1205,7 +1221,7 @@ const MOVES = {
         M.pose('call');
         const f = Math.atan2(e.x - at.x, e.z - at.z);
         e.aim = f + PI;
-        c.mark('line', at.x, at.z, { len: Math.hypot(e.x - at.x, e.z - at.z), w: 2.5, yaw: f, dur: 1.15 });
+        warn(at, e, 0.95);
         sfx('warn', c.q);
       });
       c.at(t + 0.7, () => g.fx.star(at.x, 2.5, at.z, 3, 0xffe6a8));
@@ -1222,7 +1238,7 @@ const MOVES = {
           Object.assign(at, { x: q.x, z: q.z, f });
           e.aim = f;
           M.strike('toss', 0.9 * c.q);
-          c.mark('line', e.x, e.z, { len: Math.hypot(q.x - e.x, q.z - e.z) + 0.8, w: 2.5, yaw: Math.atan2(q.x - e.x, q.z - e.z), dur: 1.1 });
+          warn(e, at, 0.9);
           sfx('warn', 0.9 * c.q);
           c.at(0.9, () => {
             M.letGo();
@@ -1237,7 +1253,7 @@ const MOVES = {
         }),
       );
     }
-    c.end(w + 1.5 + (n - 1) * 2.3 + 1.4, 1.1);
+    c.end(w + 1.5 + (n - 1) * beat + 1.4, 1.1);
   },
   // you will know this one
   leap(g, e, c) {
@@ -1408,7 +1424,7 @@ const MOVES = {
           sfx('whirl');
           g.fx.slash(e.x, 1.2, e.z, e.face + M.spin, r, 4.6, 1, { c: 0xff7a30, c2: PALE, dur: 0.24 });
         }
-        if (tk <= 0 && g.blow(e, inRound(e.x, e.z, r - 0.15), c.dm * 0.55)) tk = 0.5;
+        if (tk <= 0 && g.blow(e, inRound(e.x, e.z, r), c.dm * 0.55)) tk = 0.5;
         if (l > 0) return true;
         M.spin = 0;
         return false;

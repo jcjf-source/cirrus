@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SKILLS, ORDER } from '../js/data.js';
-import { CONTROL_KEY, newControls, keyText, allowedKey, readControls, saveControls, keyMap, bindKey, updateMovement } from '../js/controls.js';
+import { CONTROL_KEY, newControls, keyText, allowedKey, readControls, saveControls, keyMap, bindKey, updateMouse, updateMovement } from '../js/controls.js';
 
 test('default keyboard shortcuts still match the six skills, gear aliases and both movement layouts', () => {
   const a = newControls(), { keys } = a, map = keyMap(keys);
@@ -59,6 +59,42 @@ test('storage failures and corrupt or overlapping maps leave a playable default 
   const blocked = { getItem() { throw Error(); }, setItem() { throw Error(); } };
   assert.deepEqual(readControls(blocked), newControls());
   assert.equal(saveControls(newControls(), blocked), false);
+});
+
+test('menu clicks leave keyboard aim free until a pointer returns to the island', () => {
+  const input = { mouse: {} }, game = { mode: 'title' }, surface = {}, menu = {};
+  const point = (target, buttons = 0) => updateMouse(input, game, { target, buttons, clientX: 72, clientY: 99 }, surface);
+  point(menu);
+  assert.equal(input.seen, false);
+  point(surface);
+  assert.equal(input.seen, false);
+  game.mode = 'play';
+  point(surface);
+  assert.equal(input.seen, true);
+  assert.deepEqual(input.mouse, { x: 72, y: 99 });
+  input.ground = { x: 10, z: 12 };
+  game.paused = true;
+  point(menu);
+  assert.equal(input.seen, false);
+  assert.equal(input.ground, null);
+  point(surface);
+  assert.equal(input.seen, false);
+  game.paused = false;
+  point(menu);
+  assert.equal(input.seen, false);
+  point(surface, 1);
+  assert.equal(input.seen, true);
+  input.attack = true;
+  point(menu, 1);
+  assert.equal(input.seen, true);
+  point(menu);
+  assert.equal(input.seen, false);
+  input.whirl = true;
+  point(menu, 2);
+  assert.equal(input.seen, true);
+  game.leaving = true;
+  point(surface);
+  assert.equal(input.seen, false);
 });
 
 test('overlapping movement keys cancel opposites and retain a held alias on release', () => {

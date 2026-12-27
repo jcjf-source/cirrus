@@ -102,7 +102,7 @@ function rush(m) {
         const shield = offset(origin, yaw, Math.min(length, u * length + e.r + 0.35));
         const inside = (x, z) => between({ x, z }, prev, shield, width / 2);
         touched = inside(g.p.x, g.p.z);
-        hit = g.blow(e, inside, e.dmg * 1.2) || (touched && g.practice?.safe && !(g.p.inv > 0));
+        hit = g.blow(e, inside, e.dmg * 1.2, 'boss', 'brace') || (touched && g.practice?.safe && !(g.p.inv > 0));
       }
       if (hit || u === 1) {
         stop(m, hit);
@@ -146,9 +146,9 @@ function slam(m) {
     m.wind('slam', delay, delay + (two ? 0.36 : 0.5), 'slam');
     m.pulse(offset(e, yaw, Math.min(4, distance(e, p))), 3.65, delay, 1.2, () => m.g.shake(0.5));
   };
-  strike(1.08);
-  if (two) m.at(1.44, () => strike(0.88));
-  m.end(two ? 2.82 : 1.58);
+  strike(1.26);
+  if (two) m.at(1.68, () => strike(1.25));
+  m.end(two ? 3.36 : 1.8);
 }
 
 function swing(m) {

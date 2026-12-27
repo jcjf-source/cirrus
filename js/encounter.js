@@ -11,50 +11,11 @@ import { STAIR_FOES, stairApproach } from './stairway.js';
 import { tendOrchard } from './harvest.js';
 import { tendWax } from './lamplit_ai.js';
 import { procession, sentries } from './sites.js';
+import { altarPaused } from './mission_status.js';
+import { packChampion } from './champions.js';
+import { FIRST, WAVES, vaultPack } from './encounter_packs.js';
 import { clearPanels } from './partitions.js';
 
-// "swarm" is a few half-grown wisps at the head of two or three dozen of the horde (tide.js), "crowd" that many asleep on their feet,
-// and { tide: 1 } is everybody at once. how: rise (over the rim), drop (from the sky), beam, vault (a leap from below)
-const FIRST = {
-  meadow: {
-    stand: [
-      { wisp: 4, votary: 1 },
-      { usher: 1, votary: 1, choir: 1 },
-    ],
-    waves: [{ how: 'rise', swarm: 11 }, { tide: 1 }],
-  },
-  ruins: {
-    stand: [{ votary: 3, choir: 1 }],
-    waves: [
-      { how: 'drop', votary: 2, choir: 2, weaver: 1 },
-      { how: 'drop', sentinel: 1, choir: 1 },
-      { how: 'rise', swarm: 16 },
-    ],
-  },
-  grove: {
-    stand: [{ hart: 1, crowd: 26 }],
-    waves: [
-      { how: 'rise', swarm: 12, choir: 3 },
-      { how: 'vault', hart: 2, votary: 1 },
-      { how: 'drop', votary: 3, candle: 1, lead: 1 },
-    ],
-  },
-};
-const WAVES = [
-  { how: 'drop', votary: 4, choir: 1 },
-  { how: 'drop', votary: 3, candle: 1, wisp: 3 },
-  { how: 'vault', hart: 2, choir: 1 },
-  { how: 'beam', choir: 4, candle: 1 },
-  { how: 'vault', hart: 1, votary: 2, choir: 2 },
-  { how: 'rise', swarm: 9, votary: 2 },
-  { how: 'drop', sentinel: 1, votary: 2 },
-  { how: 'beam', weaver: 2, votary: 2 },
-  { how: 'rise', swarm: 8, weaver: 1 },
-  { how: 'drop', solarius: 1, choir: 2 },
-  { how: 'beam', seraph: 1, votary: 2 },
-  { how: 'beam', seraph: 1, wisp: 4 },
-  { how: 'drop', bellbearer: 1, choir: 2 },
-];
 const ALONE = ['candle', 'sentinel', 'solarius', 'bellbearer', 'keeper', 'runner', 'mason', 'gardener', 'maw', 'graft', ...Object.keys(LAMP_FOES), ...Object.keys(STAIR_FOES)]; // keep their authored counts even in larger packs
 const ORDER = [...Object.keys(SHELF_FOES), ...Object.keys(ORCHARD_FOES), ...Object.keys(LAMP_FOES), ...Object.keys(STAIR_FOES), 'votary', 'solarius', 'sentinel', 'bellbearer', 'seraph', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm'];
 const HEAD = { horde: 0.09, swarm: 0.18, wisp: 0.4 }; // how much of a handful each one is
@@ -105,7 +66,7 @@ export const Encounters = (Base) =>
         }
         const plan =
             p.kind === 'vault'
-              ? { stand: [t > 1 ? { solarius: 1, votary: 2, candle: 1, lead: 1 } : { votary: 3, candle: 1, lead: 1 }], waves: [] }
+              ? { stand: [vaultPack(t)], waves: [] }
               : S
                 ? FIRST[p.kind]
                 : {
@@ -159,7 +120,7 @@ export const Encounters = (Base) =>
         mul = this.omen('horde') ? 1.4 : 1,
         pack = o.pack ?? i + '-' + this.packN++,
         out = [];
-      let lead = w.lead || this.omen('elite') || (!this.s.first && !o.pack && !w.swarm && Math.random() < 0.26);
+      const lead = packChampion(w, { first: this.s.first, named: !!o.pack, procession: this.omen('elite') });
       const crew = (n) => Math.round(n * mul * (1 - 0.2 * (this.thin || 0)) * (this.quality > 1 ? 1.15 : 1));
       if (w.crowd)
         out.push(...this.flock(Math.random() < 0.7 ? 'pilgrim' : 'hound', crew(w.crowd), x, z, { plat: o.plat ?? i, home: i, pack, how: 'idle' }));
@@ -180,8 +141,7 @@ export const Encounters = (Base) =>
         let n = Math.max(1, Math.round(w[k] * (weak ? 0.3 : 1) * (ALONE.includes(k) ? 1 : mul) * (weak && !this.quality ? 0.65 : 1)));
         if (w.how) n = Math.min(n, Math.max(1, 45 - this.folk() + this.asleep()));
         for (let j = 0; j < n; j++) {
-          const el = lead && !weak && k !== 'wisp' && !ALONE.includes(k);
-          if (el) lead = false;
+          const el = k === lead && j === 0;
           const a = rand(TAU),
             q = weak ? rand(1, 5) : rand(0.5, 3.2),
             c = { x: x + Math.sin(a) * q, z: z + Math.cos(a) * q };
@@ -303,7 +263,8 @@ export const Encounters = (Base) =>
           } else col = 1;
         }
         sfx('choir');
-        this.ui.toast('A procession. They have not noticed you', 3200);
+        this.ui.toast(this.s.boss && !this.run ? 'Optional · Stop the whole procession for extra loot' :
+          'A procession. They have not noticed you', 3200);
         return;
       }
       let n = 0;
@@ -435,7 +396,9 @@ export const Encounters = (Base) =>
       A.ray.material.uniforms.t.value = this.time * (A.on ? 0.7 : 0.35);
       if (A.done) return;
       if (!A.on) {
-        if (d < 7) this.tip('altar', 'An altar of the old dark. Stand by it to wake it');
+        // Watch already shows a live prompt that changes as soon as the altar wakes.
+        if (d < 7 && this.objective?.key !== 'watch') this.tip('altar', this.s.boss && !this.run ? 'Optional altar · Guard it for ' + ALTAR + ' seconds to earn loot' :
+          'An altar of the old dark. Stand by it to wake it');
         A.wake = d < 2.7 && !p.dead && !this.fighting() ? A.wake + dt : 0;
         if (A.wake > 0 && Math.random() < dt * 30) this.fx.mote(A.x + rand(-1, 1) * A.wide, 0.2 + (A.ring ? 0.3 : 0), A.z + rand(-1, 1) * A.wide, { c: 0xd8452c, vy: 3, s: 0.3 });
         if (A.wake < 0.8) return;
@@ -452,6 +415,9 @@ export const Encounters = (Base) =>
         sfx('roar');
         return;
       }
+      // Leaving the court mustn't run down the clock while the besiegers
+      // are out of range. Resume the same wave when the player returns.
+      if (altarPaused(this)) return;
       A.left -= dt;
       if (Math.random() < dt * 14)
         this.fx.mote(A.x + rand(-0.6, 0.6), 1.2, A.z + rand(-0.6, 0.6), { c: pick([0x6b2468, 0xd8452c]), vy: 2.6, s: 0.35, l: 0.8 });

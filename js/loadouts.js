@@ -42,9 +42,20 @@ export function snapshot(hero, index, name) {
     socket: hero.socket ? { ...hero.socket } : null };
 }
 
+// Old crews may contain two pieces in the same slot with the same id.
+// Keep both pieces intact. A new preset must identify a unique outfit.
+export function buildConflict(hero) {
+  const spares = [...hero.bag, ...hero.parcel];
+  const slot = Object.keys(hero.gear).find(slot =>
+    spares.some(it => it.slot === slot && it.id === hero.gear[slot].id));
+  if (!slot) return '';
+  const action = slot === 'sword' ? 'Equip a different greatsword' : 'Change or unequip this piece';
+  return `${SLOTS[slot]} · Two pieces share the same item number. ${action} before saving the build.`;
+}
+
 export function rememberBuild(hero, index, name) {
   const b = snapshot(hero, index, name);
-  if (!validBuild(b)) return false;
+  if (!validBuild(b) || buildConflict(hero)) return false;
   hero.builds = [...(hero.builds || []).filter(q => q.index !== index), b].sort((a, b) => a.index - b.index);
   return b;
 }
@@ -56,7 +67,7 @@ export function forgetBuild(hero, index) {
 }
 
 export function wearingBuild(hero, build) {
-  if (!build) return false;
+  if (!build || buildConflict(hero)) return false;
   const current = snapshot(hero, build.index, build.name);
   const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => a[k] === b[k]);
   return same(build.gear, current.gear) && same(build.mods, current.mods) &&
@@ -80,7 +91,8 @@ export function planBuild(hero, chart, b) {
   const gear = {};
   for (const [slot, id] of Object.entries(b.gear)) {
     const matches = all.filter(it => it.slot === slot && it.id === id);
-    if (matches.length !== 1) return { reason: `${SLOTS[slot]} unavailable. Save a replacement build.` };
+    if (!matches.length) return { reason: `${SLOTS[slot]} unavailable. Save a replacement build.` };
+    if (matches.length > 1) return { reason: `${SLOTS[slot]} · Two pieces share the saved item number. Choose different gear and replace this build.` };
     gear[slot] = matches[0];
   }
   const left = it => it !== gear[it.slot];

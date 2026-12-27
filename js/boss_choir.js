@@ -7,6 +7,7 @@ import { unpack } from './mesh.js';
 import { standIn } from './standin.js';
 import { PAINT, PORCELAIN, sheet } from './painted.js';
 import { DANGER } from './fx.js';
+import { markedLane } from './marked_lane.js';
 import { shatterGeo } from './foes.js';
 import { sfx, setMood, beat as heard } from './audio.js';
 import big from './mesh/boss_choir.js';
@@ -1336,7 +1337,7 @@ const MOVES = {
           thump(g, x, z, R);
           g.fx.crack(x, z, R * 0.9, 1.6, 0, 0xffa070);
           g.post.wave(x, 0.5, z, 0.9, g.cam);
-          g.blow(e, (X, Z) => hypot(X - x, Z - z) < R + 0.1, dm * 1.25);
+          g.blow(e, (X, Z) => hypot(X - x, Z - z) < R, dm * 1.25);
         });
         if (k < hits - n)
           at(2 * b + 0.22, () => {
@@ -1368,7 +1369,8 @@ const MOVES = {
         M.flock.hot = 0;
         pose('raise');
         set(f - dir * (half + 0.35), 1.8, 8);
-        mark('cone', e.x, e.z, { r, half, yaw: f, dur: 2 * b });
+        const x = e.x, z = e.z;
+        mark('cone', x, z, { r, half, yaw: f, dur: 2 * b });
         sfx('warn', 2 * b);
         at(2 * b - 0.14, () => {
           M.flock.hot = 1;
@@ -1383,7 +1385,7 @@ const MOVES = {
           g.fx.slash(e.x, 1, e.z, f, r, half * 2.1, dir, { c: 0xff6a5a, c2: 0xfff0e0, dur: 0.32 });
           sfx('heavy');
           g.shake(0.5);
-          g.blow(e, (X, Z) => hypot(X - e.x, Z - e.z) < r + 0.1 && abs(angDiff(f, atan2(X - e.x, Z - e.z))) < half + 0.04, dm * 1.2);
+          g.blow(e, (X, Z) => hypot(X - x, Z - z) < r && abs(angDiff(f, atan2(X - x, Z - z))) < half, dm * 1.2);
         });
       });
     } else {
@@ -1393,7 +1395,7 @@ const MOVES = {
           f = (e.face = atan2(x - e.x, z - e.z)),
           a = f + PI / 2,
           len = 9;
-        mark('line', x - sin(a) * (len / 2), z - cos(a) * (len / 2), { len, w: 3.4, yaw: a, dur: 2 * b });
+        const clap = markedLane(mark, x - sin(a) * (len / 2), z - cos(a) * (len / 2), { len, w: 3.4, yaw: a, dur: 2 * b });
         sfx('warn', 2 * b);
         pose('raise');
         M.flock.hot = 0;
@@ -1421,11 +1423,7 @@ const MOVES = {
           thump(g, x, z, 2.6, 0.8);
           sfx('chorus_hit');
           g.fx.sparks(x, 1.5, z, 24, [0xffc45a, 0xffffff], 16);
-          g.blow(e, (X, Z) => {
-            const dx = X - x,
-              dz = Z - z;
-            return abs(dx * sin(a) + dz * cos(a)) < len / 2 + 0.1 && abs(dx * cos(a) - dz * sin(a)) < 1.8;
-          }, dm * 1.3); // prettier-ignore
+          g.blow(e, clap, dm * 1.3);
         });
       });
     }
@@ -1564,7 +1562,7 @@ const MOVES = {
           if (l !== gap && l !== gap + 1)
             mark('line', B.x + l * w, B.z + (south ? 1 : -1) * long(l * w), {
               len: 2 * long(l * w),
-              w: w - 0.25,
+              w: NOTE_WIDTH,
               yaw: south ? PI : 0,
               dur: 2 * b,
               a: 0.55,
@@ -1629,9 +1627,9 @@ const MOVES = {
           len = 9;
         }
         P.push([x + sin(a) * len, z + cos(a) * len]);
-        mark('line', x, z, { len, w: W, yaw: a, dur: 2 * b, a: 0.9 });
+        const lane = markedLane(mark, x, z, { len, w: W, yaw: a, dur: 2 * b, a: 0.9 });
         sfx('warn', 2 * b);
-        at(2 * b - 0.04, () => {
+        at(2 * b, () => {
           M.flock.hot = 1;
           M.beat = 1.5;
           sfx('heavy');
@@ -1647,8 +1645,10 @@ const MOVES = {
               dz = nz - hz,
               l2 = dx * dx + dz * dz || 1,
               s = clamp(((p.x - hx) * dx + (p.z - hz) * dz) / l2, 0, 1);
-            if (done < k && g.hero.lift < 1 && hypot(p.x - hx - dx * s, p.z - hz - dz * s) < W / 2 + 0.15 && g.bossHit(dm * 1.1, { x: hx, z: hz }))
+            if (done < k && g.hero.lift < 1 && lane(p.x, p.z) && hypot(p.x - hx - dx * s, p.z - hz - dz * s) < W / 2) {
               done = k;
+              g.bossHit(dm * 1.1, { x: hx, z: hz });
+            }
             hx = e.x = nx;
             hz = e.z = nz;
             lay(nx, y, nz);
@@ -1702,7 +1702,7 @@ const MOVES = {
         for (const side of [-1, 1]) {
           const o = { len: 1, w: 1, yaw: (side * PI) / 2, dur: (2 * b + travel) * c.q, solid: 1, track: (m) => {
             m.position.set(F.hole + side * half, 0.07, F.z);
-            o.len = max(0.01, sqrt(max(0, R * R - (F.z - B.z) ** 2)) - side * hole - half);
+            o.len = max(0.01, sqrt(max(0, R * R - (F.z - B.z) ** 2)) - side * (F.hole - B.x) - half);
           } }; // prettier-ignore
           e.marks.push(g.fx.decal('line', 0, 0, o));
         }
@@ -1717,7 +1717,10 @@ const MOVES = {
           during(g, c, travel, (t) => {
             const z = B.z - s * Z0 + s * v * t;
             F.z = z;
-            if (!done && abs(p.z - z) < 0.55 && abs(p.x - F.hole) > half + 0.05 && g.hero.lift < 1) done = g.bossHit(dm * 1.15, { x: p.x, z: z - s });
+            if (!done && abs(p.z - z) < 0.55 && abs(p.x - F.hole) > half + 0.05 && g.hero.lift < 1) {
+              done = true;
+              g.bossHit(dm * 1.15, { x: p.x, z: z - s });
+            }
           });
         });
       });
@@ -1782,7 +1785,7 @@ const MOVES = {
         M.face[0].jaw = 0;
         thump(g, B.x, B.z, R, 0.65);
         sfx('chorus_hit');
-        g.blow(e, (x, z) => hypot(x - B.x, z - B.z) < R + 0.1, dm * 1.35);
+        g.blow(e, (x, z) => hypot(x - B.x, z - B.z) < R, dm * 1.35);
         // what she breathes back out
         const m = two ? 14 : 10,
           a = rand(TAU);
@@ -1835,7 +1838,7 @@ const MOVES = {
         f.yaw = a;
         f.len = len;
         stand(i, { yaw: a, jaw: 0.35 });
-        mark('line', f.x, f.z, { len, w, yaw: a, dur: 2 * b });
+        const beam = markedLane(mark, f.x, f.z, { len, w, yaw: a, dur: 2 * b });
         if (k % 2 === 0) sfx('warn', 2 * b);
         at(2 * b - 0.1, () => {
           f.fire = 1;
@@ -1859,12 +1862,7 @@ const MOVES = {
           sfx('boom', 0.6);
           sfx('chorus_hit', 0.7);
           g.shake(0.3);
-          g.blow(e, (X, Z) => {
-            const q = X - f.x,
-              r = Z - f.z,
-              al = q * sin(a) + r * cos(a);
-            return al > 0 && al < len + 0.1 && abs(q * cos(a) - r * sin(a)) < w / 2 + 0.12;
-          }, dm); // prettier-ignore
+          g.blow(e, beam, dm);
         });
         at(2 * b + 0.32, () => (f.fire = 0));
       });
@@ -1877,6 +1875,7 @@ const MOVES = {
 };
 
 // the notes themselves: turned porcelain rollers with a stem and a flag, as wide as the lane they come down
+const NOTE_WIDTH = 2.84;
 let noteGeos;
 const O = new T.Object3D();
 function notes(g, e, L, v, dmg, q) {
@@ -1918,7 +1917,7 @@ function notes(g, e, L, v, dmg, q) {
       O.rotation.x = 0;
       O.updateMatrix();
       H.setMatrixAt(c++, O.matrix);
-      if (s > 0 && abs(p.z - z) < 0.85 && abs(p.x - n.x) < 1.42 && g.hero.lift < 1 && !p.dead && g.bossHit(dmg, { x: n.x, z: z - n.d })) {
+      if (s > 0 && abs(p.z - z) < 0.85 && abs(p.x - n.x) < NOTE_WIDTH / 2 && g.hero.lift < 1 && !p.dead && g.bossHit(dmg, { x: n.x, z: z - n.d })) {
         n.gone = true;
         g.fx.shards(n.x, 0.6, z, 8, [0xffffff, 0xd8344a, 0xf2b24a], 6);
       }
