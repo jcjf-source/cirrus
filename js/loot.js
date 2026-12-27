@@ -4,6 +4,7 @@ import { sfx } from './audio.js';
 import * as D from './data.js';
 import { REGIONAL, mythicFor } from './spoils.js';
 import { applyBuild, syncLeap } from './loadouts.js';
+import { wearSuggested, scrapQuote } from './bag_plan.js';
 import { deliverDrops, onIsland, pickedUp, reserveDrop } from './hold.js';
 import { protectedItem, manualOnly, graft, scrapBag } from './inventory.js';
 
@@ -267,6 +268,14 @@ export const Loot = (Base) =>
       if (old) s.bag.splice(i, 0, old);
       s.gear[it.slot] = it;
       delete it.fresh;
+      this.gearChanged(quiet);
+    }
+    wearSuggested(moves) {
+      if (!wearSuggested(this.s, moves)) return false;
+      this.gearChanged(false);
+      return true;
+    }
+    gearChanged(quiet) {
       const f = this.p ? this.p.hp / this.st.life : 1;
       this.stats();
       if (this.p) this.p.hp = f * this.st.life;
@@ -287,7 +296,8 @@ export const Loot = (Base) =>
       result.persisted = this.dev || this.save();
       return result;
     }
-    scrap(list) {
+    scrap(list, below) {
+      if (below !== undefined && !scrapQuote(this.s, list, below)) return 0;
       const { value: v, learned: id } = scrapBag(this.s, list, D.scrapValue);
       if (!v) return 0;
       const learned = id && D.MYTHICS.find((m) => m.id === id);

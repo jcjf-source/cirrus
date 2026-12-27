@@ -85,6 +85,7 @@ function validItem(it) {
   if (it.trophy !== undefined && !validTrophy(it)) return false;
   if (it.signature !== undefined && !validSignature(it)) return false;
   if (it.graft !== undefined && (it.graft !== true || it.rarity !== 2 || it.trophy || it.set || it.signature)) return false;
+  if (it.raised !== undefined && typeof it.raised !== 'boolean') return false;
   if (it.locked !== undefined && typeof it.locked !== 'boolean') return false;
   if (it.myth && !D.MYTHICS.some((m) => m.id === it.myth)) return false;
   if (!Object.entries({ ...it.imp, ...it.st }).every(([k, v]) => Object.hasOwn(D.STAT, k) && Number.isFinite(v))) return false;

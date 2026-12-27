@@ -163,6 +163,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/crown.js`, `js/crown_panel.js` | Two-realm rematch routes, stop recovery, personal records and next-court previews |
 | `js/hold.js`, `js/hold_panel.js` | Recovery of missed equipment, hold filters, item previews and claims |
 | `js/loot.js`, `js/inventory.js`, `js/gear_actions.js` | Drops, equipping, lock and salvage rules, filters and forge transfers |
+| `js/bag_plan.js`, `js/bag_review.js` | Review equipment swaps and bulk salvage, including set thresholds and power changes |
 | `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js`, `js/loot_pin.js` | Regional pools, signature rewards, combat triggers and pinned loot routes |
 | `js/trophies.js`, `js/trophy_list.js` | Deathless rewards, trade-offs and the boss finder |
 | `js/wardrobe.js`, `js/regalia.js`, `js/gear.js` | The Armoury, practice outfits, set colours and armour shapes |

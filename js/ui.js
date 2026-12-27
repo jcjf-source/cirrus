@@ -10,7 +10,9 @@ import { saveWarnings } from './save_store.js';
 import { lastBlow, openReport, retryHint } from './report_book.js';
 import { syncLeap } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
-import { bagMatches, crafted, manualOnly, protectedItem } from './inventory.js';
+import { bagMatches, crafted, protectedItem } from './inventory.js';
+import { suggestWear } from './bag_plan.js';
+import { reviewBag } from './bag_review.js';
 import { filters, gearControls, signatureText, tradeoffs, scrapButton, graftPanel, wireGraft } from './gear_actions.js';
 import { windup } from './telegraph.js';
 import { DESCENT, objectiveText, clockTime, availableBoss } from './atlas.js';
@@ -1192,26 +1194,6 @@ export class UI {
     if (it.trophy) return it.myth ? 'Imprinted trophy' : 'Trophy';
     return it.set ? 'Set piece' : it.rarity === 2 && it.myth ? 'Imprinted' : D.RARITY[it.rarity].name;
   }
-  // wear whatever improves you, one piece at a time, until nothing does
-  best(visible) {
-    let n = 0;
-    for (; n < 20; n++) {
-      let b = null,
-        bv = 1.01;
-      for (const it of this.g.s.bag) {
-        if ((visible && !visible.has(it)) || manualOnly(it) || manualOnly(this.g.s.gear[it.slot])) continue;
-        const v = this.g.s.gear[it.slot] ? this.g.worth(it) : 9;
-        if (v > bv) {
-          bv = v;
-          b = it;
-        }
-      }
-      if (!b) break;
-      this.g.equip(b, true);
-    }
-    if (n) sfx('equip');
-    return n;
-  }
   gear() {
     if (this.buildBook) return buildBook(this);
     if (this.fitting) return wardrobe(this);
@@ -1229,7 +1211,7 @@ export class UI {
       visible = s.bag.filter(b => bagMatches(s, b, this.bagSlot, this.bagView, val.get(b) > 1.01)),
       below = this.bagView === 'scrap' ? 3 : Math.max(2, s.sift),
       junk = visible.filter(b => b.rarity < below && !protectedItem(s, b) && val.get(b) <= 1.01),
-      ups = visible.some(b => !manualOnly(b) && !manualOnly(s.gear[b.slot]) && val.get(b) > 1.01),
+      upgrades = suggestWear(s, visible),
       side = (l) => l.map((k) => (k in D.SLOTS ? this.cell(s.gear[k], k) : '')).join(''),
       known = ['helm', 'amulet', 'gloves', 'ring', 'sword', 'chest', 'boots'],
       stat = (k, v, n) => `<div>${glyph(k)}<b>${brief(v)}</b><span>${n}</span></div>`,
@@ -1241,10 +1223,10 @@ export class UI {
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
       `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>
       ${s.parcel.length ? `<button class="quiet" id="open-hold">Ship’s hold (${s.parcel.length})</button>` : ''}${filters(this)}
-      <div class="cap"><span>Bag <b>${s.bag.length}</b> / ${D.BAG_SIZE}</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div>
+      <div class="cap"><span>Bag <b>${s.bag.length}</b> / ${D.BAG_SIZE}</span><button id="best" ${upgrades.length ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div>
       ${visible.length !== s.bag.length ? `<div class="filtered">${visible.length} shown · actions apply to these items <button id="clear-bag">Clear</button></div>` : ''}
       <div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${s.bag.length ? '' : '<p class="note">Your bag is empty.</p>'}` +
-      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, locked gear, saved builds, sets, mythics and boss rewards. Also keeps tempered items and altered affixes.</p></div></div>` +
+      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, locked gear, saved builds, sets, mythics and boss rewards. Also keeps raised and tempered items and altered affixes.</p></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
@@ -1295,12 +1277,8 @@ export class UI {
     });
     on('#inspect', () => inspect(null));
     on('#try-on', () => inspect(this.sel));
-    on('#best', () => {
-      const n = this.best(new Set(visible));
-      this.toast(n === 1 ? 'One piece changed' : `${n} pieces changed`);
-      this.sel = null;
-    });
-    on('#junk', () => this.melt(junk, `${junk.length} scrapped for `));
+    $('#best').onclick = () => reviewBag(this, upgrades);
+    $('#junk').onclick = () => reviewBag(this, junk.map(it => ({ it })), below);
     on('#eq', () => g.equip(this.sel));
     on('#fg', () => {
       sfx('ui');
@@ -1315,7 +1293,7 @@ export class UI {
         b.textContent = 'Really?';
         return false;
       }
-      this.melt([this.sel], '+');
+      this.melt(this.sel);
       this.sel = null;
     });
     on('#sx', () => (this.sel = null));
@@ -1326,11 +1304,11 @@ export class UI {
         this.keep();
       };
   }
-  // scrap a list; a mythic power learned on the way has a message of its own
-  melt(list, say) {
+  // A mythic power learned from an individual scrap has its own message.
+  melt(item) {
     const n = Object.keys(this.g.s.codex).length,
-      v = this.g.scrap(list);
-    if (Object.keys(this.g.s.codex).length === n) this.toast(`${say}${v} Dusk shards`);
+      v = this.g.scrap([item]);
+    if (!this.g.saveIssue && Object.keys(this.g.s.codex).length === n) this.toast(`+${v} Dusk shards`);
   }
   pickCells(f) {
     const s = this.g.s;

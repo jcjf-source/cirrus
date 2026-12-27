@@ -53,7 +53,7 @@ function breakdown(hero, stats) {
 
 // Each power has a stable comparison key. Include the trophy roll and
 // fragment face so swapping two copies of the same base can show a change.
-function powers(hero, stats) {
+export function activePowers(hero, stats) {
   const rows = {};
   const add = (id, name, text) => { rows[id] = { name, text }; };
   for (const it of Object.values(hero.gear)) {
@@ -127,5 +127,5 @@ export function heroSheet(hero, threat) {
   row(bonus, 'bleedc', 'Bleed chance');
   row(bonus, 'bleedm', 'Bleed damage bonus');
   row(bonus, 'thorns', 'Thorns', s.thorns, '%', 'Weapon damage to nearby foes when struck.');
-  return { groups, skills, byKey, powers: powers(hero, s) };
+  return { groups, skills, byKey, powers: activePowers(hero, s) };
 }
