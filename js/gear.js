@@ -40,12 +40,31 @@ export function laid(o) {
 // SUIT: what paint2.z says of the second, third and fourth painting he has on. Whatever has more is on the first
 export const SUIT = [0, 0.6, 0.57, 0.54].map((z) => Math.round(z * 65535)),
   PAINTINGS = ['uArt', 'uArt2', 'uArt3', 'uArt4'];
+// The oil that wells up out of his armour (js/stain.js). It comes from under the plates: visor, collar, breast, belt and knees. From each it
+// hangs in fingers that lengthen and draw back, never quite as anything wet should, and what he stands in climbs his boots. How thick it lies, 0..1.
+const OOZE = `
+float lot(float i){ return fract(sin(i*127.1)*43758.5453); }
+float reach(float x,float k){ float i=floor(x), f=x-i; f=f*f*(3.-2.*f); float a=lot(i+k), b=lot(i+1.+k); return mix(a,b,f)+.22*mix(sin(oozeT*.5+a*40.),sin(oozeT*.5+b*40.),f); }
+// one run: a thread that ends in a heavy bead
+float finger(float u,float below,float many,float k,float most,float r){
+  float i=floor(u*many), a=lot(i+k), b=lot(i+k+.5); if(a<.25) return 0.;
+  float l=most*(a-.25)/.75*(.8+.2*sin(oozeT*(.2+.3*b)+b*40.)), x=u-(i+.5+(b-.5)*.3)/many+.005*sin(below*38.+b*20.);
+  float d=length(vec2(x,below-clamp(below,0.,l)))/(r*(.6+.6*b)*mix(.6,1.,smoothstep(-.07,0.,below-l))); return d<1.?sqrt(1.-d*d):0.; }
+float seam(float u,float y,float s,float k,float most){
+  s+=.13*(reach(u*6.,k+3.)-.6); float below=s-y; if(below<-.01||below>most+.12) return 0.;
+  float sheet=.02+.09*reach(u*12.,k)-below;
+  return smoothstep(-.01,.006,below)*max(sheet>0.?sqrt(min(sheet*45.,1.)):0.,max(finger(u,below,9.,k,most,.034),finger(u,below,21.,k+7.,most*.7,.014))); }
+float oozing(vec2 q,float k){
+  return max(max(seam(q.x,q.y,1.99,k,.16),seam(q.x,q.y,1.76,k+17.,.42)),max(max(seam(q.x,q.y,1.4,k+31.,.34),seam(q.x,q.y,1.1,k+47.,.5)),max(seam(q.x,q.y,.6,k+61.,.4),seam(q.x,-q.y,.02,k+83.,.3)))); }
+`;
 let blank;
 export function paints(mat) {
   const base = mat.onBeforeCompile,
     u = mat.userData.u;
   u.uArt = { value: (blank ??= new T.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1)) };
   for (const k of PAINTINGS.slice(1)) u[k] = { value: blank }; // for whoever wears pieces of several suits
+  u.uWet = { value: 0 }; // black, and running down him: see js/stain.js. On a blade (uCoat) it gathers towards the tip
+  u.uCoat = { value: 0 };
   blank.needsUpdate = true;
   mat.onBeforeCompile = (s) => {
     base(s);
@@ -53,7 +72,8 @@ export function paints(mat) {
       'attribute vec4 paint, paint2; varying vec4 vArt, vArt2; varying vec3 vFace;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvArt=paint; vArt2=paint2; vFace=normal;');
     s.fragmentShader =
-      'varying vec4 vArt, vArt2; varying vec3 vFace; uniform sampler2D uArt, uArt2, uArt3, uArt4;\n' +
+      'varying vec4 vArt, vArt2; varying vec3 vFace; uniform sampler2D uArt, uArt2, uArt3, uArt4; uniform float uWet, uCoat; float oozeT=0., ooze=0., thick=0.;\n' +
+      OOZE +
       'vec3 suit(vec2 at){ return vArt2.z>.65?texture2D(uArt,at).rgb:vArt2.z>.585?texture2D(uArt2,at).rgb:vArt2.z>.555?texture2D(uArt3,at).rgb:texture2D(uArt4,at).rgb; }\n' +
       s.fragmentShader
         .replace(
@@ -67,16 +87,35 @@ export function paints(mat) {
           #include <roughnessmap_fragment>`,
         )
         // no hammer marks but the painter's
-        .replace('#include <normal_fragment_begin>', 'gH*=1.-.9*laid;\n#include <normal_fragment_begin>')
+        .replace('#include <normal_fragment_begin>', `gH*=1.-.9*laid;
+          if(uWet>0.){
+            #ifdef USE_FOG
+              oozeT=fogNear;
+            #endif
+            if(uCoat>.5){ float a=texture2D(uGrain,vec2((vBind.x+vBind.z*.7)*1.3,vBind.y*.16+oozeT*.012)).a; ooze=uWet*smoothstep(.75,1.7,vBind.y+(a-.5)*1.8); }
+            else { vec3 f=abs(vFace)+1e-4; float side=f.x/(f.x+f.z);
+              thick=uWet*max(side<.62?oozing(vec2(vBind.x,vBind.y),vFace.z>0.?0.:200.)*smoothstep(.62,.5,side):0.,side>.38?oozing(vec2(vBind.z,vBind.y),vFace.x>0.?400.:600.)*smoothstep(.38,.5,side):0.);
+              ooze=smoothstep(.12,.45,thick); gH=mix(gH,clamp(vec2(dFdx(thick),dFdy(thick)),-.3,.3)*.006,ooze); } }
+          #include <normal_fragment_begin>`)
         // the painter has put in the shine already: it only answers to the light a little more than stone would
         .replace(
           '#include <lights_physical_fragment>',
           `if(laid>.5){ diffuseColor.rgb=skin*mix(vec3(1.36,1.5,1.72),vec3(1.62,1.62,1.62),gilt); metalnessFactor=mix(mix(.22,.5,gilt),.9,vArt2.w)*(1.-dull); roughnessFactor=mix(mix(.46,.38,gilt),.85,dull)+.1*gP; }
+          // where he drips he is black himself, lacquered, and only what is gold on him stays gold
+          float gold=laid>.5?gilt:br, ink=uWet*(1.-uCoat)*(laid>.5?1.:max(plate,mail))*(1.-gold);
+          if(uWet>0.){ diffuseColor.rgb=mix(diffuseColor.rgb*(1.+.25*uWet*(1.-uCoat)*gold),diffuseColor.rgb*.1+.003,ink); metalnessFactor*=1.-ink; roughnessFactor=mix(roughnessFactor,.17+.1*gP,ink); }
+          if(ooze>0.){ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.03+.002,ooze); metalnessFactor*=1.-ooze; roughnessFactor=mix(roughnessFactor,.12,ooze); }
           #include <lights_physical_fragment>`,
         )
         // and the edges are lit in the painting
-        .replace('outgoingLight+=uRim*', 'outgoingLight+=uRim*(1.-.75*laid)*')
-        .replace('#include <opaque_fragment>', 'outgoingLight+=laid*skin*skin*vec3(.3,.34,.4);\n#include <opaque_fragment>');
+        .replace('outgoingLight+=uRim*', 'outgoingLight+=uRim*(1.-.75*laid)*(1.-ooze)*(1.-.6*ink)*')
+        .replace('#include <opaque_fragment>', `outgoingLight+=(1.-ooze)*(1.-ink)*laid*skin*skin*vec3(.3,.34,.4);
+          if(ink>0.){ float gz=1.-saturate(dot(normal,normalize(vViewPosition))), lit=dot(outgoingLight,vec3(.3,.59,.11)); // the shine stays, the grey goes
+            outgoingLight*=mix(1.,.34+.66*smoothstep(.3,1.1,lit),ink); outgoingLight+=ink*(1.-ooze)*gz*gz*gz*vec3(.2,.21,.24); }
+          if(ooze>0.){ // black, whatever the sky is doing: only the sun is let through, and a little of the colour of oil at the edges
+            float gz=1.-saturate(dot(normal,normalize(vViewPosition))), lit=dot(outgoingLight,vec3(.3,.59,.11));
+            outgoingLight*=mix(1.,.16+.84*smoothstep(.55,1.6,lit),ooze); outgoingLight+=ooze*gz*gz*(vec3(.02,.02,.026)+.018*cos(6.283*(gz*1.6+thick*.4)+vec3(0.,2.1,4.2))); }
+#include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => 'plate-art';
   return mat;

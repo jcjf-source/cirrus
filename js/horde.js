@@ -49,11 +49,14 @@ const POSE = {
     bend(p,n,vec3(0.),r*.3-up*.6+dv*.8);
     p*=1.12+up*.22;`,
 };
-const pose = (k) => `${TURN}
+// one program for all of them: which kind it is, is the same for everything in a draw
+const FLIES = KINDS.indexOf('fledge'),
+  ALL = `${TURN}
+uniform int uKind;
 void horde(inout vec3 p, inout vec3 n){
   float b=aB.x, w=aB.y, f=iB.y, r=iB.z, a=iB.w;
-  ${POSE[k]}
-  vec3 mid=vec3(0.,${k === 'fledge' ? '0.' : '.6'},0.);
+  ${KINDS.map((k, i) => `${i ? 'else ' : ''}if(uKind==${i}){ ${POSE[k]} }`).join('\n  ')}
+  vec3 mid=vec3(0.,uKind==${FLIES}?0.:.6,0.);
   if(iC.z!=0.) roll(p,n,mid,iC.z);
   if(iC.y!=0.) bend(p,n,mid,iC.y);
   yaw(p,n,vec3(0.),iA.w);
@@ -63,14 +66,15 @@ void horde(inout vec3 p, inout vec3 n){
 function material(kind) {
   const m = pbr({}, 'figure');
   m.onBeforeCompile = (s) => {
+    s.uniforms.uKind = { value: KINDS.indexOf(kind) };
     s.vertexShader =
       'varying vec3 vH;\n' +
       s.vertexShader
-        .replace('#include <common>', '#include <common>\n' + pose(kind))
+        .replace('#include <common>', '#include <common>\n' + ALL)
         .replace(
           '#include <beginnormal_vertex>',
           `vec3 objectNormal=normal, hp=position; horde(hp,objectNormal);
-          vColor.rgb*=mix(vec3(.62,.52,.44),vec3(1.),smoothstep(${kind === 'fledge' ? '-.25,.1' : '-.05,.85'},position.y));
+          vColor.rgb*=mix(vec3(.62,.52,.44),vec3(1.),uKind==${FLIES}?smoothstep(-.25,.1,position.y):smoothstep(-.05,.85,position.y));
           vColor.rgb*=mix(vec3(.94,.9,.85),vec3(1.05,1.02,.97),iC.w); vH=vec3(max(0.,iC.x),max(0.,-iC.x),step(6.5,aB.x));`,
         )
         .replace('#include <begin_vertex>', 'vec3 transformed=hp;');
@@ -83,7 +87,7 @@ function material(kind) {
         outgoingLight=mix(outgoingLight,vec3(1.,.95,1.),vH.x*.5); outgoingLight=mix(outgoingLight,vec3(1.35,.09,.13),vH.y);\n#include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => 'horde' + kind;
+  m.customProgramCacheKey = () => 'horde';
   return m;
 }
 
