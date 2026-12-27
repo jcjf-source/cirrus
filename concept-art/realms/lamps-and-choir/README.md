@@ -147,7 +147,7 @@ The first two commands require adding the new builder entries above. Run from th
 python tools/skin_props.py lamps stair
 node tools/props.mjs lamps stair
 node tools/preload.mjs
-node --test
+node --test "tests/*.test.js"
 ```
 
 - Rebuild twice with the same inputs and verify repeatable output. Import both new packs beside the two old ones, check unique IDs, finite bounds, UVs, indices, moving parts and socket positions. The existing [scenery tests](../../../tests/realmprops.test.js) illustrate the format.
