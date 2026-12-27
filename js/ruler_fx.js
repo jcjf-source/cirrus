@@ -5,7 +5,7 @@ import { T, TAU, rand } from './gfx.js';
 import { FEATHER, PETAL, DROP, STRAW, DUST, FLAME, SPARK } from './fx.js';
 import { EARTH, MARBLE } from './fxblows.js';
 
-const { sin, cos, PI, hypot, atan2, max, min, round } = Math;
+const { sin, cos, PI, hypot, atan2, max, min, round, abs } = Math;
 const GOLD = 0xffc861,
   CREAM = 0xfff1d6,
   IVORY = [0xfff6e4, 0xe9dcc6, 0xffffff],
@@ -34,16 +34,24 @@ const KIN = {
   // brass on marble. Everything about him is weight
   pascal: {
     stuff: 2, a: 0x4a3524, b: 0xffc472, bolt: 0,
-    land(fx, x, z, r) {
+    land(fx, x, z, r, e, move) {
+      if (e.bow?.it && !e.bow.it.dead) {
+        // the lane he came down stays ploughed
+        const f = e.bow.yaw, L = 8;
+        fx.lance(x - sin(f) * L, z - cos(f) * L, f, L, r * 1.4, 0x1c120a, 0xc9985a, { dur: 0.55, y: 0.5 });
+        fx.ridge(x - sin(f) * L, z - cos(f) * L, f, L, r, { n: 9, s: 0.7, step: 0.008 });
+        fx.crack(x - sin(f) * L * 0.5, z - cos(f) * L * 0.5, r, 2, 0.3, 0xc9743a);
+      }
       ground(fx, x, z, r, 0x57402c, 0xffce86, { heave: 9, cave: 0.7 });
       fx.crest(x, z, r * 0.35, r * 0.95, 1.5, 0x8d765c, 0xe8d3b2, { dur: 0.42, lean: 0.5 });
       fx.sparks(x, 0.4, z, 20, [GOLD, CREAM], 15);
       fx.shards(x, 0.4, z, 12, [0xe6dac6, 0xa8977f, 0x6b5a48], 7);
     },
     sweep(fx, o, yaw, r, half, dir) {
-      fx.arc(o.x, 1.15, o.z, yaw, r, 2 * half, dir, 0x3a2818, 0xffc268);
-      fx.arc(o.x, 0.55, o.z, yaw, r * 0.93, 2 * half, dir, 0x6d553c, 0xf3e0bd, { dur: 0.5, al: 0.7, inner: 0.6 });
-      fx.strew(DUST, 9, rim(o, yaw, r * 0.86, half), 0.3, [0xd9cdc0], 1.6, { push: 4, g: 0, s0: 1, s1: 1.8, l0: 0.4, l1: 0.8 });
+      // a hammer has no edge: a broad dark smear, and the floor coming up behind it
+      fx.arc(o.x, 0.8, o.z, yaw, r, 2 * half, dir, 0x2c1d10, 0xe0a860, { dur: 0.4, inner: 0.12 });
+      fx.rise(o, yaw, r * 0.8, half, 1.7, 0x8d765c, 0xe8d3b2, 2, dir, 0.5, 0.5);
+      fx.strew(DUST, 18, rim(o, yaw, r * 0.86, half), 0.2, [0xb8a890, 0x8d765c], 1.2, { push: 7, g: 0, up: 0.4, s0: 0.5, s1: 1.1, l0: 0.35, l1: 0.7 });
       for (let i = 0; i < 5; i++) {
         const [x, z, dx, dz] = rim(o, yaw, r * 0.92, half)((i + 0.5) / 5);
         fx.sparks(x, 0.3, z, 3, [GOLD, CREAM], 10, dx, dz, 1.3);
@@ -59,14 +67,15 @@ const KIN = {
         fx.blast(x, z, r * 1.2, 0x6b3a3a, 0xffe2c0);
         fx.ring(x, z, r, 0xffe2c0, 0.36, 0.1, 0.1);
       } else {
-        ground(fx, x, z, r, 0x71665a, 0xfff0d0, { heave: move === 'dive' ? 7 : 0, cave: 0.25 });
-        if (move === 'dive') for (const s of [-0.5, 0.5]) fx.claws(x + cos(e.face) * s * r, z - sin(e.face) * s * r, e.face + s * 0.4, r * 1.7, r * 0.55, 0x1c1210, 0xf2dcbc, 1);
+        ground(fx, x, z, r, 0x71665a, 0xfff0d0, { heave: 0, cave: move === 'dive' ? 0.7 : 0.25 });
+        if (move === 'dive') for (const s of [-0.5, 0.5]) fx.claws(x + cos(e.face) * s * r, z - sin(e.face) * s * r, e.face + s * 0.4, r * 2.4, r * 0.8, 0x1c1512, 0x9c8a74, 1.3);
+        if (move === 'dive') fx.strew(FEATHER, 24, rim({ x, z }, 0, r * 1.1, PI), 0.5, IVORY, 3, { push: 9, up: 1.2, g: 1.6, s0: 0.6, s1: 1.2, l0: 0.7, l1: 1.3 });
         else fx.gust(x, z, 0, r * 1.5, TAU, 0xb8ab9b, 0xffffff);
       }
       fx.scatter(FEATHER, x, 1, z, 18, IVORY, 7, { r: r * 0.5, up: 0.8, g: 1.4, s0: 0.5, s1: 1 });
     },
     sweep(fx, o, yaw, r, half) {
-      fx.gust(o.x, o.z, yaw, r, 2 * half, 0x9d958c, 0xffffff, { layers: 3, dur: 0.6 });
+      fx.gust(o.x, o.z, yaw, r, 2 * half, 0x5d564f, 0xffffff, { layers: 3, dur: 0.6, inner: 0.3 });
       const at = rim(o, yaw, 2.4, half * 0.9);
       fx.strew(FEATHER, 20, at, 1.1, IVORY, 1.5, { push: 17, g: 0.8, drag: 1.7, s0: 0.5, s1: 1, l0: 0.7, l1: 1.2 });
       fx.strew(DUST, 8, at, 0.3, [0xe4dacb], 1, { push: 15, g: 0, drag: 2, s0: 1.4, s1: 2.4, l0: 0.5, l1: 0.8 });
@@ -140,14 +149,15 @@ const KIN = {
           sx = sin(yaw), sz = cos(yaw);
         for (const [d, l] of [[0, len - f], [PI, f]]) {
           fx.lance(a.x + sx * f, a.z + sz * f, yaw + d, l, w, 0x4a2238, 0xffdf9a, { dur: 0.55, y: 0.35 });
-          fx.lance(a.x + sx * f, a.z + sz * f, yaw + d, l, w * 0.35, 0xa8701e, 0xfff3cf, { dur: 0.4, y: 1.1 });
         }
         fx.groove(a.x + sx * len * 0.5, a.z + sz * len * 0.5, yaw, w * 0.95, len, 0x24121c, 0xffd890, 7, 1.1);
         fx.strew(PETAL, 34, along(a, b), 2.6, BLOSSOM, 2, { r: w * 0.5, up: 0.3, g: 2.2, l0: 1, l1: 1.9 });
       } else {
-        fx.lance(a.x, a.z, yaw, len, w, 0x3a1a2e, 0xffd98a, { dur: 0.42, y: 0.4 });
-        fx.lance(a.x, a.z, yaw, len, w * 0.3, 0xb07a22, 0xfff6da, { dur: 0.3, y: 0.9 });
-        fx.claws(b.x - sin(yaw) * 1.5, b.z - cos(yaw) * 1.5, yaw, 3.4, w * 0.8, 0x1c1014, 0xffc861, 1.4);
+        // a hand of threads pulled tight, and then the claw
+        fx.groove((a.x + b.x) / 2, (a.z + b.z) / 2, yaw, w * 0.95, len, 0x1c0a18, 0xc98a3a, 6, 0.9);
+        fx.lance(a.x, a.z, yaw, len * 1.05, w * 1.5, 0x2a0f24, 0xd99a4a, { dur: 0.6, y: 0.35 });
+        for (let i = -2; i <= 2; i++) fx.lance(a.x + cos(yaw) * i * w * 0.24, a.z - sin(yaw) * i * w * 0.24, yaw - atan2(i * w * 0.24, len), len, 0.75, 0xa8701e, 0xffe9b8, { dur: 0.36 + abs(i) * 0.05, y: 0.8 + (2 - abs(i)) * 0.2 });
+        fx.claws(b.x - sin(yaw) * 1.5, b.z - cos(yaw) * 1.5, yaw, 4.4, w * 1.1, 0x140a10, 0xb07a30, 1.8);
         fx.blast(b.x, b.z, w * 0.9, 0x2a1428, 0xffe2a8, 0.4);
         fx.strew(PETAL, 14, along(a, b), 0.5, BLOSSOM, 4, { g: 2 });
       }
@@ -160,15 +170,22 @@ const KIN = {
   pippin: {
     stuff: 2, a: 0x54301a, b: 0xffc978, bolt: 2,
     land(fx, x, z, r, e, move) {
-      ground(fx, x, z, r, 0x3a1e10, 0xffcf8c, { heave: 9, tone: EARTH, dust: 0xd9bfa2, cave: 0.6, glow: 0xff9a5a });
-      fx.strew(DUST, 12, rim({ x, z }, 0, r * 0.95, PI), 0.4, [0xd9bfa2, 0xb08a68], 2, { push: 5, g: 0, s0: 1.8, s1: 3.2, l0: 0.5, l1: 0.95 });
-      fx.crest(x, z, r * 0.7, r * 1.08, move === 'slam' ? 1.9 : 1.3, 0x6e452a, 0xe8bd86, { dur: 0.45, lean: 0.6 });
+      // he is as wide as his own crater, so everything starts at the rim of it
+      fx.splat(x, z, r * 1.3, 0x140a05, 0x6e4a2c, 1.5); // the print of him, first and longest
+      fx.blast(x, z, r * 1.9, 0x140a05, 0x9a6a3a, 0.7);
+      fx.crest(x, z, r * 0.9, r * 1.5, 0.35, 0xf0d0a0, 0xfff1d6, { of: 1, dur: 0.16, lean: 2 });
+      fx.crack(x, z, r * 1.55, 1.8, 0.9, 0x5a3018);
+      fx.heave(x, z, r * 1.65, 6, EARTH, 0.27, 0.2);
+      fx.strew(DUST, 30, rim({ x, z }, 0, r * 0.85, PI), 0.25, [0x9a7350, 0x6e4a2c, 0xb89068], 1.2, { push: 11, g: 0, drag: 3.4, up: 0.5, s0: 0.7, s1: 1.5, l0: 0.4, l1: 0.8 });
+      fx.shards(x, 0.6, z, 12, [0x5a3a20, 0x3a2414, 0x8a5a30], 9);
+      fx.crest(x, z, r * 0.8, r * 1.3, move === 'slam' ? 1.9 : 1.3, 0x6e452a, 0xe8bd86, { dur: 0.45, lean: 0.6 });
       if (move === 'split') {
         fx.sparks(x, 2, z, 24, [GOLD, CREAM], 14);
         fx.shards(x, 1.8, z, 14, [0x8a5a30, 0x5a3a20, 0xffc978], 9); // the husk
       }
       fx.scatter(STRAW, x, 0.5, z, 12, [0x6f8f4a, 0x9fbf66, 0x4d3420], 7, { r: r * 0.6, up: 1.1, g: 7 });
-      fx.scatter(PETAL, x, 0.6, z, 16, BLOSSOM, 6, { r: r * 0.6, up: 1, g: 2 });
+      fx.crest(x, z, r * 0.9, r * 1.55, 1.1, 0xc7587f, 0xffd9e4, { of: 5, dur: 0.6, lean: 0.9 });
+      fx.strew(PETAL, 18, rim({ x, z }, 0, r * 0.9, PI), 0.6, BLOSSOM, 3, { push: 6, up: 1.3, g: 2, s0: 0.35, s1: 0.7 });
     },
     sweep(fx, o, yaw, r, half, dir) {
       fx.arc(o.x, 1, o.z, yaw, r, 2 * half, dir, 0x54301a, 0xffc978);
@@ -210,14 +227,14 @@ const KIN = {
       }
     },
     sweep(fx, o, yaw, r, half, dir) {
-      fx.arc(o.x, 1.1, o.z, yaw, r, 2 * half, dir, 0x2a1c0a, 0xffdc8a, { dur: 0.44, inner: 0.5 });
+      fx.arc(o.x, 1.1, o.z, yaw, r, 2 * half, dir, 0x1e1206, 0xffdc8a, { dur: 0.46, inner: 0.35 });
       fx.arc(o.x, 0.5, o.z, yaw, r * 0.95, 2 * half, dir, 0x7d5a1c, 0xe9bd55, { dur: 0.55, al: 0.6, inner: 0.72 });
       fx.strew(STRAW, 34, rim(o, yaw, r * 0.8, half), 0.4, STRAWS, 3.5, { push: 5, up: 1.5, g: 6, r: 1.2, s0: 0.4, s1: 0.8, l0: 0.7, l1: 1.3 });
     },
   },
   // porcelain, wine and appetite
   banquet: {
-    stuff: 3, a: 0x6a1230, b: 0xffe7c2, bolt: 0,
+    stuff: 0, a: 0x6a1230, b: 0xffc9bd, bolt: 0,
     land(fx, x, z, r) {
       fx.splat(x, z, r * 0.85, 0x561440, 0xffb9b0, 1.3);
       fx.crest(x, z, r, r * 0.35, 1.7, 0x8c1c3c, 0xffe7c2, { dur: 0.36, lean: -0.6 }); // it shuts inwards
@@ -240,9 +257,11 @@ const KIN = {
     },
     sweep(fx, o, yaw, r, half) {
       // two rows of teeth meeting in the middle
-      for (const s of [-1, 1]) fx.arc(o.x, 1.2 - s * 0.35, o.z, yaw + s * half * 0.5, r, half * 1.1, -s, 0x5a0f26, 0xffe9c8, { dur: 0.4, inner: 0.45, tilt: s * 0.1 });
+      for (const s of [-1, 1]) fx.arc(o.x, 1.2 - s * 0.35, o.z, yaw + s * half * 0.5, r, half * 1.1, -s, 0x3f0a24, 0xffe9c8, { dur: 0.4, inner: 0.45, tilt: s * 0.1 });
       const x = o.x + sin(yaw) * r * 0.75, z = o.z + cos(yaw) * r * 0.75;
-      fx.blast(x, z, 2.2, 0x6a1230, 0xffe7c2, 0.4);
+      for (const s of [-1, 1]) fx.rise(o, yaw, r * (0.72 + s * 0.12), half * 0.8, 1.5, 0xcbbba6, 0xfff6e0, 2, s, 0.42, -s * 0.5); // teeth, leaning in
+      fx.spill(o.x + sin(yaw) * r * 0.7, o.z + cos(yaw) * r * 0.7, yaw, 2, r * 0.8, 0x561440, 0xffc9bd, 1.2);
+      fx.blast(x, z, 2.6, 0x6a1230, 0xffe7c2, 0.4);
       fx.shards(x, 0.8, z, 12, [0xfff6e0, 0xffd98a], 7);
     },
   },
@@ -255,13 +274,13 @@ const KIN = {
     },
     sweep(fx, o, yaw, r, half, dir) {
       // a wing is not one edge: it is a row of them
-      for (let i = 0; i < 3; i++) fx.arc(o.x, 1.5 - i * 0.45, o.z, yaw, r * (1 - i * 0.13), 2 * half, dir, i ? 0x9a6a2c : 0x6b4216, i ? 0xffe2a0 : 0xfff2cc, { dur: 0.42 + i * 0.07, al: 1 - i * 0.2, inner: 0.5 });
+      for (let i = 0; i < 2; i++) fx.arc(o.x, 1.3 - i * 0.6, o.z, yaw + i * 0.05, r * (1 - i * 0.2), 2 * half, dir * 2, i ? 0x7a4c18 : 0x4a2a0e, i ? 0xffd68a : 0xfff2cc, { dur: 0.46 + i * 0.07, inner: 0.4 });
       fx.strew(FEATHER, 20, rim(o, yaw, r * 0.72, half), 1.2, IVORY, 2, { push: 8, g: 1.2, s0: 0.5, s1: 0.95 });
     },
   },
   // blossom first, and embers once that has gone
   stag: {
-    stuff: 2, a: 0xb5476f, b: 0xfff0e4, bolt: 2,
+    stuff: 2, bow: 5, a: 0xb5476f, b: 0xfff0e4, bolt: 2,
     land(fx, x, z, r, e) {
       const hot = e.phase > 1;
       ground(fx, x, z, r, hot ? 0x6b2410 : 0x7a4a4e, hot ? 0xffb45a : 0xffe0d4, { heave: 9, cave: 0.6, dust: 0xd8c2ae, glow: hot ? 0xff7a2a : 0xff9fb8 });
@@ -273,13 +292,10 @@ const KIN = {
       const hot = e.phase > 1;
       if (hot) {
         // charred wood, and what is eating it
-        fx.arc(o.x, 1.2, o.z, yaw, r, 2 * half, dir, 0x120604, 0xff7a1e, { dur: 0.5, inner: 0.3 });
-        fx.arc(o.x, 0.5, o.z, yaw, r * 0.86, 2 * half, dir, 0x3a0f04, 0xffb347, { dur: 0.62, al: 0.85, inner: 0.5, tilt: 0.05 });
-        // it catches in clumps, big at the root and torn off small
-        const edge = rim(o, yaw, r * 0.88, half),
-          clump = (q) => edge(min(0.98, max(0.02, (Math.floor(q * 7) + 0.5 + (q * 7 - Math.floor(q * 7) - 0.5) * 0.35) / 7)));
-        fx.strew(FLAME, 21, clump, 0.35, [0xff4a0c, 0xff7a1e], 1, { r: 0.35, up: 1.2, g: -2.5, l0: 0.4, l1: 0.8, s0: 1.8, s1: 3 });
-        fx.strew(FLAME, 21, clump, 0.6, [0xff8a2a, 0xffc45a], 2.6, { push: 2.5, up: 1.4, g: -3, l0: 0.3, l1: 0.7, s0: 0.6, s1: 1.4 });
+        fx.arc(o.x, 1.2, o.z, yaw, r, 2 * half, dir, 0x120604, 0xb8420c, { dur: 0.45, inner: 0.4 });
+        fx.arc(o.x, 0.5, o.z, yaw, r * 0.86, 2 * half, dir, 0x1a0602, 0x7a2408, { dur: 0.5, al: 0.7, inner: 0.4, tilt: 0.05 });
+        for (const [q, h, dur] of [[0.95, 3.8, 0.62], [0.74, 2.6, 0.75]]) fx.rise(o, yaw, r * q, half, h, 0x2a0602, 0xff6a14, 4, dir, dur, 0.25);
+        fx.strew(FLAME, 12, rim(o, yaw, r * 0.9, half), 1.4, [0xff8a2a, 0xffc45a], 2.6, { push: 2.5, up: 1.4, g: -3, l0: 0.3, l1: 0.7, s0: 0.3, s1: 0.7 }); // what tears off
         return;
       }
       // tines: several lines, none of them level with another
@@ -331,10 +347,24 @@ export function sweep(g, e, o, yaw, r, half, dir = 1) {
 // What a body leaves behind it while it is thrown across the floor. Call every frame.
 export function wake(g, e, yaw, dt, w = 1) {
   const fx = g.fx, k = kin(e), sx = sin(yaw), sz = cos(yaw);
+  // what he pushes ahead of him, for as long as somebody keeps calling
+  const bow = (e.bow ??= { yaw, w });
+  Object.assign(bow, { yaw, w, on: g.time });
+  if (!bow.it || bow.it.dead)
+    bow.it = fx.add(null, 1e9, () => {
+      const old = g.time - bow.on, q = bow.yaw;
+      if (old > 0.25) return fx.kill(bow.it);
+      fx.wall(e.x + sin(q), e.z + cos(q), q, 2.7, bow.w * 1.4 + 1, 2.5 + 0.25 * sin(g.time * 40), 0.2 + old * 2, k.a, k.b, 1 - old * 4, 0.3, k.bow ?? k.stuff);
+    });
   if ((e.wakeT = (e.wakeT ?? 0) - dt) > 0) return;
   e.wakeT = 0.045;
+  if (e.who === 'stag') {
+    e.hoof = !e.hoof;
+    if (e.hoof) fx.crack(e.x - sx * 2 + sz * rand(-1, 1), e.z - sz * 2 - sx * rand(-1, 1), rand(1, 1.5), 1, 0.2, 0xffb45a);
+    shed(g, e, 2.4, 3, 5);
+  }
   for (const s of [-1, 1])
-    fx.mote(e.x + sz * s * w, 0.35, e.z - sx * s * w, { vx: sz * s * 3 - sx * 2, vz: -sx * s * 3 - sz * 2, vy: rand(0.6, 1.6), k: DUST, c: 0xd9cdc0, s: rand(1.4, 2.3), l: rand(0.45, 0.8), al: 0.55, drag: 3 });
+    fx.mote(e.x + sz * s * w, 0.35, e.z - sx * s * w, { vx: sz * s * 3 - sx * 2, vz: -sx * s * 3 - sz * 2, vy: rand(0.1, 0.5), k: DUST, c: 0xc4b5a4, s: rand(0.8, 1.6), l: rand(0.3, 0.6), al: 0.5, drag: 3 });
   const x = e.x, z = e.z;
   fx.lance(x - sx * 2.2, z - sz * 2.2, yaw, 4.4, w * 2, k.a, k.b, { dur: 0.26, y: 0.5 + rand(1), al: 0.75 });
 }
@@ -344,6 +374,14 @@ export function shed(g, e, y, n, sp = 6, o = {}) {
   const b = BITS[e.who];
   if (b) g.fx.scatter(b[0], e.x, y, e.z, n, b[1], sp, { r: 1.2, g: b[0] === DROP ? 13 : 1.6, s0: b[0] === DROP ? 0.16 : 0.4, s1: b[0] === DROP ? 0.4 : 0.9, l0: 1, l1: 2, ...o });
   else g.fx.sparks(e.x, y, e.z, n, [GOLD, CREAM], sp * 2);
+}
+// just before the end it all runs back to them
+export function gather(g, e, r = 5) {
+  const [k, cols] = BITS[e.who] ?? [SPARK, [GOLD, CREAM]];
+  for (let i = 0; i < 3; i++) {
+    const a = rand(TAU), v = r / 0.55;
+    g.fx.mote(e.x + sin(a) * r, rand(0.2, 1), e.z + cos(a) * r, { k, c: cols[i % cols.length], vx: -sin(a) * v, vz: -cos(a) * v, vy: rand(0.5, 2.5), drag: 0.4, s: k === DROP ? rand(0.2, 0.4) : rand(0.4, 0.8), l: 0.5 });
+  }
 }
 // they come in, or come back angrier
 export function herald(g, e, r = 6) {
@@ -371,7 +409,10 @@ const LAST = {
   },
   guest(fx, x, z) {
     fx.crest(x, z, 0.5, 5.5, 3.6, 0x2f6f96, 0xe2f7ff, { of: 0, dur: 1, lean: 0.3 });
-    fx.crest(x, z, 0.3, 1.6, 5.5, 0x4a94bc, 0xffffff, { of: 0, dur: 0.8, lean: 0.1 });
+    fx.crest(x, z, 0.3, 1.6, 6.5, 0x4a94bc, 0xffffff, { of: 0, dur: 0.8, lean: 0.1 });
+    fx.splat(x, z, 6.5, 0x1f4d69, 0xd6f3ff, 1.7); // the whole basin, all at once
+    for (let i = 0; i < 3; i++) fx.ring(x, z, 5 + i * 3, 0xbfeeff, 0.6 + i * 0.3, 0.06, 0.1);
+    fx.scatter(DROP, x, 3, z, 40, WATER, 10, { r: 1, up: 1.1, g: 13, drag: 0.6, s0: 0.2, s1: 0.5, l0: 0.7, l1: 1.3 });
   },
   widow(fx, x, z) {
     for (let i = 0; i < 7; i++) fx.lance(x, z, i * 0.9 + 0.3, 6.5, 0.55, 0xa8701e, 0xfff3cf, { dur: 0.7 + i * 0.05, y: 0.3 + (i % 3) * 0.6 }); // every thread she had
@@ -383,7 +424,14 @@ const LAST = {
     fx.scatter(PETAL, x, 1.2, z, 40, BLOSSOM, 10, { r: 1, up: 1.4, g: 1.6, l0: 1.4, l1: 2.6 });
   },
   gleaner(fx, x, z) {
-    for (let i = 0; i < 3; i++) fx.groove(x, z, i * 1.05, 2, 11, 0x6e5030, 0xd2a464, 3, 1.6);
+    for (let i = 0; i < 3; i++) fx.groove(x, z, i * 1.05, 2, 12, 0x2a1a0a, 0xd2a464, 3, 2);
+    fx.crest(x, z, 0.8, 6, 3.4, 0x8a5f1c, 0xffe49a, { of: 1, dur: 0.9, lean: 0.35 });
+    for (let i = 0; i < 3; i++) fx.splat(x + sin(i * 2.1) * 3.4, z + cos(i * 2.1) * 3.4, 1.4, 0xc9720e, 0xfff0b8, 2.2);
+    for (let i = 0; i < 36; i++) {
+      // straw goes up in a screw
+      const a = i * 0.7;
+      fx.mote(x + sin(a) * 1.6, i * 0.12, z + cos(a) * 1.6, { k: STRAW, c: STRAWS[i % 3], vx: cos(a) * 6, vz: -sin(a) * 6, vy: 7, g: 3.5, drag: 1.2, s: rand(0.6, 1.1), l: rand(1.2, 2) });
+    }
     fx.gust(x, z, 0, 6.5, TAU, 0xb98a2c, 0xf6dc94, { layers: 3, dur: 0.9 });
     fx.scatter(STRAW, x, 0.8, z, 54, STRAWS, 11, { r: 1.5, up: 1.4, g: 3, l0: 1, l1: 2.2 });
   },

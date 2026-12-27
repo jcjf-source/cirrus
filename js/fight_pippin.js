@@ -41,11 +41,12 @@ function prayer(m) {
   m.at(1.16, () => {
     e.m.hands[4].getWorldPosition(palm);
     g.fx.sparks(palm.x, palm.y, palm.z, 24, [GOLD, 0xffdfe6], 8);
-    g.fx.gust(e.x, e.z, m.yaw, 9, 1.7, 0xb5617a, 0xffe6d2, { layers: 3 });
+    g.fx.gust(e.x, e.z, m.yaw, 10, 1.72, 0x7a2f48, 0xffdccb, { layers: 3, inner: 0.3, dur: 0.6 });
+    for (const [r, h] of [[4, 1.3], [7, 1.7], [9.4, 1.4]]) m.at(1.16 + r * 0.012, () => g.fx.rise(e, m.yaw, r, 0.8, h, 0x5e3a22, 0xffb9c8, 2, 1, 0.42, 0.7));
     g.fx.strew(PETAL, 26, (k) => {
       const a = m.yaw + (k - 0.5) * 1.7;
       return [e.x + Math.sin(a) * 2.6, e.z + Math.cos(a) * 2.6, Math.sin(a), Math.cos(a)];
-    }, 1.2, [0xff9fb8, 0xffd3df, 0xe8638b], 2, { push: 13, g: 1.4, drag: 1.7 });
+    }, 1.2, [0xff9fb8, 0xffd3df, 0xe8638b], 2, { push: 19, g: 1.4, drag: 1.7 });
     m.volley(e, m.two ? 8 : 6, m.yaw, 1.72, 8);
   });
   m.end(1.8);

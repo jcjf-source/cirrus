@@ -811,7 +811,7 @@ export const Combat = (Base) =>
         const rg = 3.5 * Math.sqrt(ar);
         if (a.n < 2) {
           sfx('swing', a.n);
-          this.fx.slash(p.x + sx * 0.2, 1.05, p.z + sz * 0.2, f, rg, 3.1, a.n ? 1 : -1, { c2: h.edge, tilt: a.n ? 0.12 : -0.12 });
+          this.fx.swing(this.s.gear.sword?.base, p.x + sx * 0.2, p.z + sz * 0.2, f, rg, a.n ? 1 : -1);
           strikeScenery(this, p.x, p.z, rg - 0.3, f);
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {

@@ -556,7 +556,7 @@ class Core {
     const g = this.s.gear.sword;
     this.hero.wear(D.heroLook(this.s.gear));
     if (g) this.hero.setSword(D.swordLook(g), g.rarity);
-    this.trail.u.b.value.set(this.hero.edge);
+    this.trail.u.b.value.set(this.fx.voice(this.s.gear.sword?.base)[2]);
   }
   stats() {
     const s = (this.st = D.statsOf(this.s.gear, this.s.talents, this.s.lvl));

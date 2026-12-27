@@ -34,7 +34,19 @@ const O = new T.Object3D(),
 const out3 = (t) => 1 - (1 - t) ** 3;
 const SPARK = 1,
   FLAME = 2,
-  PUFF = 3;
+  PUFF = 3,
+  PETAL = 5,
+  DROP = 6,
+  DUST = 7;
+// one for each kind of greatsword: what flies off it, its body, its edge
+const VOICE = [
+  [DUST, 0x14100e, 0xe8c79a, [0xe0d0ba, 0x8d765c], { g: 2, s0: 0.4, s1: 0.9, l0: 0.3, l1: 0.6 }],
+  [SPARK, 0x06101c, 0x8fd0ff, [0xbfe9ff, 0xffffff], { g: 1, s0: 0.25, s1: 0.5, l0: 0.25, l1: 0.5 }],
+  [FLAME, 0x160603, 0xff8a2a, [0xff7a2a, 0xffc45a], { g: -2, s0: 0.5, s1: 1, l0: 0.3, l1: 0.6 }],
+  [SPARK, 0x1c1004, 0xffd35a, [0xffc861, 0xfff1d6], { g: 5, s0: 0.3, s1: 0.6, l0: 0.35, l1: 0.7 }],
+  [DROP, 0x0b060c, 0xc23a78, [0x1a0612, 0x5a0a28], { g: 9, s0: 0.24, s1: 0.5, l0: 0.35, l1: 0.6 }],
+  [PETAL, 0x0c0620, 0xa877ff, [0xbd87ff, 0xf0e0ff], { g: 1, s0: 0.25, s1: 0.5, l0: 0.5, l1: 0.9 }],
+];
 
 export const Skills = (Base) =>
   class extends Base {
@@ -47,11 +59,11 @@ export const Skills = (Base) =>
       const rot = Math.atan2(-dz * 0.8, dx) + rand(-0.5, 0.5);
       if (crit) {
         this.flash(BRILLIANT, x, y, z, rand(-0.35, 0.35), s * 1.15, s * 1.15, 0.2, 0x3a1500, GOLD);
-        this.flash(CUT, x, y, z, rot, s * 1.9, s * 0.16, 0.17, INK, 0xffe2a0);
+        this.flash(CUT, x, y, z, rot, Math.min(1.5, s * 1.5), s * 0.2, 0.17, INK, 0xffe2a0);
         this.sparks(x, y, z, 12, [GOLD, 0xffffff, edge], 17, dx, dz, 1.3);
         this.shards(x, y, z, 5, [0xffffff, 0xffd98a, 0x2a1420], 4, dx * 4, dz * 4);
       } else {
-        this.flash(CUT, x, y, z, rot, s * 1.35, s * 0.14, 0.13, INK, edge);
+        this.flash(CUT, x, y, z, rot, Math.min(1.3, s * 1.2), s * 0.17, 0.14, INK, edge);
         this.sparks(x, y, z, 5, [edge, 0xffffff], 12, dx, dz);
         this.shards(x, y, z, 1, [0xffffff, 0xffd98a], 4, dx * 3, dz * 3);
       }
@@ -77,6 +89,18 @@ export const Skills = (Base) =>
         this.crack(x, z, 2.4);
       }
     }
+    voice(base) {
+      return VOICE[base] ?? VOICE[0];
+    }
+    // the first two swings: the arc in the blade's own colour, and a little of what it is made of let go
+    swing(base, x, z, f, r, side) {
+      const [k, A, B, cols, o] = this.voice(base);
+      this.slash(x, 1.05, z, f, r, 3.1, side, { c: A, c2: B, tilt: side * 0.12 });
+      this.strew(k, 8, (q) => {
+        const a = f + (q - 0.5) * 2.6;
+        return [x + Math.sin(a) * r * 0.85, z + Math.cos(a) * r * 0.85, Math.sin(a), Math.cos(a)];
+      }, 0.9, cols, 1.6, { push: 4, ...o });
+    }
     // the third blow again, in the voice of the sword it was struck with
     signature(base, x, z, f, r, edge) {
       const sx = Math.sin(f),
@@ -91,7 +115,7 @@ export const Skills = (Base) =>
       else if (base === 1) for (const s of [-1, 1]) this.arc(X, 0.8, Z, f + s * 0.7, r * 1.7, 2.7, s, INK, edge, { dur: 0.42, inner: 0.45, tilt: s * 0.3 });
       else if (base === 2) {
         // thorns, and each of them alight
-        for (const s of [-0.5, 0, 0.5]) this.lance(x, z, f + s, r + 2, 0.8, 0x3a0c30, edge, { dur: 0.4, y: 0.5 });
+        for (const s of [-0.5, 0, 0.5]) this.lance(x, z, f + s, r + 1.4, 1.1, 0x3a0c30, edge, { dur: 0.4, y: 0.5 });
         this.scatter(FLAME, X, 0.4, Z, 20, [edge, VIOLET, 0xffe2c0], 8, { r: r * 0.7, up: 1.1, g: -1.5, s0: 0.7, s1: 1.6, l0: 0.35, l1: 0.8 });
       }
       else if (base === 3) for (let i = 0; i < 3; i++) this.crest(X, Z, 0.4, r * (1.45 - i * 0.3), 0.5 + i * 0.35, 0x8a5a1e, 0xffe6ae, { of: 1, dur: 0.42 + i * 0.13, lean: 0.8 }); // it rings

@@ -2,7 +2,7 @@
 // Nothing here knows who is fighting. js/ruler_fx.js says which of these belongs to whom.
 import { T, TAU, rand } from './gfx.js';
 import { DROP } from './fx.js';
-import { ARC, CREST, GUST, LANCE, BEAM, CLAW, BLAST, SPLAT, FROST, ORB, BOLT, GROOVE } from './fxkit.js';
+import { ARC, CREST, GUST, LANCE, BEAM, CLAW, BLAST, SPLAT, FROST, ORB, BOLT, GROOVE, MIRROR } from './fxkit.js';
 
 const out3 = (t) => 1 - (1 - t) ** 3;
 export const MARBLE = new T.Color(11, 10.2, 9.4), // against the black of a slab
@@ -32,6 +32,18 @@ export const Blows = (Base) =>
     // the same, held by whoever moves it: call each frame
     wall(x, z, yaw, arc, r, h, t, A, B, al = 1, seed = 0, of = 0) {
       this.strokes.add(CREST, x, 0.04, z, yaw, arc, r, r + h * 0.12, 0, h, t, 1, A, al, B, (seed % 0.99) + of);
+    }
+    // the same along the rim of a sweep: rubble behind a hammer, fire behind a branch (of: 4)
+    rise(o, yaw, r, half, h, A, B, of, dir = 1, dur = 0.5, lean = 0.3) {
+      const s = rand(1) * 0.99 + of;
+      return this.add(null, dur, (t) => {
+        const up = h * (of === 4 ? Math.min(1, 0.55 + t * 3) : Math.sin(Math.PI * Math.min(1, t * 0.8 + 0.25)) ** 0.7);
+        this.strokes.add(CREST, o.x, 0.04, o.z, yaw, 2 * half, r, r + up * lean, 0, up, t, dir, A, 1, B, s);
+      });
+    }
+    // still water, drawn for this frame
+    mirror(x, z, r, time, A, B, al = 1) {
+      this.strokes.add(MIRROR, x, 0.066, z, 0, -2 * r, -r, r, 0, 0, time, 1, A, al, B, 0.37);
     }
     gust(x, z, yaw, r, arc, A, B, o = {}) {
       const { dur = 0.55, layers = 2, inner = 0.6 } = o;
@@ -68,9 +80,9 @@ export const Blows = (Base) =>
       return this.add(null, dur, (t) => this.strokes.add(FROST, x, 0.065, z, yaw, -w, -len / 2, len / 2, 0, 0, t, 1, A, 1, B, s));
     }
     // rows cut into the floor, or threads laid along it
-    groove(x, z, yaw, w, len, A, B, rows = 3, dur = 1.2) {
+    groove(x, z, yaw, w, len, A, B, rows = 3, dur = 1.2, y = 0.066) {
       const s = rand(1);
-      return this.add(null, dur, (t) => this.strokes.add(GROOVE, x, 0.066, z, yaw, -w, -len / 2, len / 2, 0, 0, t, rows, A, 1, B, s));
+      return this.add(null, dur, (t) => this.strokes.add(GROOVE, x, y, z, yaw, -w, -len / 2, len / 2, 0, 0, t, rows, A, 1, B, s));
     }
     // something liquid run out along a lane
     spill(x, z, yaw, w, len, A, B, dur = 1.3) {

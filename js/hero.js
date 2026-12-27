@@ -239,9 +239,27 @@ export class Hero extends Limbs {
       // the sword has its own material, so nothing switches between skinned and plain shaders; it flashes and glows with the body
       blade = (this.bladeMat = paints(charMat(RIM, RIM_K, { cut, trim: LOOKS[1].trim, vein: 0, hone: 0.34 }))),
       silhouette = () => {
-        const m = new T.MeshBasicMaterial({ color: 0x7a2a52, depthFunc: T.GreaterDepth, depthWrite: false, side: T.DoubleSide });
+        const m = new T.MeshBasicMaterial({ color: 0x9a7be0, depthFunc: T.GreaterDepth, depthWrite: false, side: T.DoubleSide });
         m.onBeforeCompile = (s) => {
-          s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'if(vFP.y<.55) discard;');
+          s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'if(vFP.y<.55) discard;')
+            // an outline and a few threads of him, not a hole in whoever is in the way
+            .replace('#include <opaque_fragment>', `#include <opaque_fragment>
+              #ifdef USE_SKINNING
+                float edge = 1. - abs(normalize(vSil).z);
+                if (edge < .62 && mod(gl_FragCoord.x + gl_FragCoord.y, 5.) > 1.) discard;
+                gl_FragColor.rgb *= .45 + 1.1 * edge;
+              #else
+                if (mod(gl_FragCoord.x + gl_FragCoord.y, 3.) > 1.) discard;
+              #endif`)
+            .replace('void main() {', 'varying vec3 vSil;\nvoid main() {');
+          s.vertexShader = s.vertexShader
+            .replace('void main() {', 'varying vec3 vSil;\nvoid main() {')
+            .replace('#include <project_vertex>', `#include <project_vertex>
+              #ifdef USE_SKINNING
+                vSil = transformedNormal;
+              #else
+                vSil = vec3(0.);
+              #endif`);
         };
         return m;
       };

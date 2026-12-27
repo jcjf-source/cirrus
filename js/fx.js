@@ -17,7 +17,7 @@ import {
   SMOKE,
   CRACKS,
   POOL,
-  CUT,
+  BRILLIANT,
   stoneGeos,
   slabGeo,
   linkGeo,
@@ -212,7 +212,7 @@ class Core {
   }
   // the flash where steel meets porcelain
   star(x, y, z, s, c = 0xffe6c4) {
-    this.flash(CUT, x, y, z, rand(-0.7, 0.7), s * 1.1, s * 0.16, 0.12, INK, c);
+    this.flash(BRILLIANT, x, y, z, rand(-0.5, 0.5), s * 0.34, s * 0.34, 0.16, INK, c);
   }
   // one flare that plays once
   flash(mode, x, y, z, rot, w, h, dur, A, B, al = 1) {
@@ -241,21 +241,22 @@ class Core {
       });
     }
   }
-  shatter(kind, root, dx, dz, pw = 1) {
-    return this.pieces(shatterGeo(kind), root, dx, dz, pw);
+  // char: how burnt the pieces are
+  shatter(kind, root, dx, dz, pw = 1, char = 0) {
+    return this.pieces(shatterGeo(kind), root, dx, dz, pw, null, char);
   }
   breakProp(root, name) {
     const mesh = root.getObjectByName(name);
     if (!mesh?.material?.map) return false;
     return this.pieces(propFragments(mesh.geometry), root, 0, 0, 0.78, mesh.material.map);
   }
-  pieces(geometry, root, dx, dz, pw, glaze = null) {
+  pieces(geometry, root, dx, dz, pw, glaze = null, char = 0) {
     // One draw call. The cloche lifts during its warning, so its pieces
     // need to fall below their starting point to reach the floor.
     const duration = glaze ? 0.92 : 1.35;
     const u = {
       t: { value: 0 }, D: { value: duration }, dir: { value: new T.Vector3() }, pw: { value: pw },
-      glazed: { value: !!glaze }, glaze: { value: glaze }, floorY: { value: glaze ? -root.position.y : 0 },
+      char: { value: char }, glazed: { value: !!glaze }, glaze: { value: glaze }, floorY: { value: glaze ? -root.position.y : 0 },
     };
     const m = new T.Mesh(
       geometry,
@@ -269,7 +270,7 @@ class Core {
       vec3 p=rot(position-ctr,ax,an)*s*(q<=0.?1.:.97)+o; c=color;
       if(glazed && uv.x>=0.) c*=texture2D(glaze,uv).rgb;
       n=mat3(modelMatrix)*rot(normal,ax,an); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
-        fragmentShader: `varying vec3 c,n; uniform float t; void main(){ float l=dot(normalize(n)*(gl_FrontFacing?1.:-1.),normalize(vec3(-.45,.85,.24))); vec3 k=c*mix(vec3(.62,.55,.85),vec3(1.12),smoothstep(-.05,.1,l)); if(!gl_FrontFacing) k=mix(vec3(2.2,1.05,.4),k,smoothstep(.1,.7,t)); k=mix(vec3(1.7,1.25,.85),k,smoothstep(.0,.1,t)); gl_FragColor=vec4(k,1.);${COL}}`,
+        fragmentShader: `varying vec3 c,n; uniform float t,char; void main(){ float l=dot(normalize(n)*(gl_FrontFacing?1.:-1.),normalize(vec3(-.45,.85,.24))); vec3 k=mix(c,dot(c,vec3(.3,.5,.2))*vec3(.13,.09,.12),char)*mix(vec3(.62,.55,.85),vec3(1.12),smoothstep(-.05,.1,l)); if(!gl_FrontFacing) k=mix(vec3(2.2,1.05,.4),k,smoothstep(.1,.7,t-char*.6)); k=mix(vec3(1.7,1.25,.85),k,smoothstep(.0,.1,t+char*.07)); gl_FragColor=vec4(k,1.);${COL}}`,
       }),
     );
     m.position.copy(root.position);
@@ -617,7 +618,7 @@ export class Trail {
         side: T.DoubleSide,
         uniforms: this.u,
         vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: `varying vec2 v; uniform vec3 b; uniform sampler2D N; void main(){ float k=v.x, n=texture2D(N,vec2(k*.5,v.y*.9)).g, e=n*.7+v.y*.45-(1.-k)*1.05; if(e<0.) discard;
+        fragmentShader: `varying vec2 v; uniform vec3 b; uniform sampler2D N; void main(){ float k=v.x, n=texture2D(N,vec2(k*.5,v.y*.9)).g, e=n*.62+v.y*.75-(1.-k)*1.32; if(e<0.) discard;
           vec3 c=mix(vec3(.012,.008,.014),b,smoothstep(.56,.68,n)*.4*v.y+smoothstep(.84,.92,v.y)*.7); c=mix(c,vec3(1.,.24,.05)*(1.2+k*2.),smoothstep(.63,.7,n)*smoothstep(.45,.8,v.y)*k); c=mix(c,vec3(1.,.72,.42)*(1.+k*1.4),smoothstep(.95,.985,v.y)*k); c=mix(b*2.,c,smoothstep(0.,.1,e)); gl_FragColor=vec4(c,smoothstep(0.,.04,e)*smoothstep(0.,.35,v.y)*.9);${COL}}`,
       }),
     );
@@ -652,13 +653,14 @@ export class Trail {
     if (m < 2) return;
     const P = this.g.attributes.position.array,
       U = this.g.attributes.uv.array;
+    const tail = Math.min(SUB * 7, (m - 1) * SUB * 0.95);
     let r = 0;
     for (let i = 0; i < m - 1; i++) {
       const a = L[i],
         b = L[i + 1];
       for (let k = 0; k < SUB + (i === m - 2 ? 1 : 0); k++, r++) {
         const t = k / SUB,
-          l = Math.max(0, lerp(a[9], b[9], t)),
+          l = Math.max(0, lerp(a[9], b[9], t)) * T.MathUtils.smoothstep(r, 0, tail), // however young it is, it starts as a point
           x = lerp(a[6], b[6], t),
           y = lerp(a[7], b[7], t),
           z = lerp(a[8], b[8], t);
