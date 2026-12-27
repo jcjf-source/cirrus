@@ -7,9 +7,10 @@ import { Mannequin, frame } from './portrait.js';
 import { room, sitting } from './darkroom.js';
 import { PAINTED, swordGeo } from './sword.js';
 import { fetchGear, gear } from './gear.js';
-import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
+import { absent, bodyOf, fetchLocal, fetchRealm, localHere } from './locals.js';
 import { fetchProps, propGeo, propHere } from './realmprops.js';
 import { foeModel, shatterGeo, propFragments } from './foes.js';
+import { fetchTide } from './horde.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
 import { Post } from './post.js';
@@ -26,6 +27,7 @@ import { Ai } from './ai.js';
 import { BossFight } from './bossfight.js';
 import { Encounters } from './encounter.js';
 import { Swarm } from './swarm.js';
+import { fetchWisp } from './wisp.js';
 import { Tide } from './tide.js';
 import { Campaign } from './campaign.js';
 import { Missions } from './missions.js';
@@ -50,6 +52,7 @@ import { practiceCrew } from './practice.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
 const breath = () => new Promise((r) => setTimeout(r)),
+  idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 800 }) : setTimeout(r, 200))),
   hurry = (f, ms) => Promise.race([f, new Promise((r) => setTimeout(r, ms))]);
 
 class Core {
@@ -313,27 +316,39 @@ class Core {
   // A victory must always belong to the named encounter.
   async invite(v = this.s) {
     // Only the Usher is in the opening meadow. Direct boss rematches have
-    // no approach at all, so keep the other local paintings off both paths.
-    const locals = v.first
-      ? fetchLocal('usher').then(() => ['usher'], (error) => { console.warn(error); return []; })
-      : v.boss && v.length === 0 ? [] : fetchRealm(v.node);
+    // no approach at all, so keep the other local paintings off both paths:
+    // who is standing there from the start, or helps a boss. absentees() has the rest.
+    const locals = fetchRealm(v.node, v.first ? ['usher', 'votary', 'choir', 'hart', 'candle'] : v.boss && v.length === 0 ? ['votary', 'choir', 'weaver', 'hart', 'sentinel'] : undefined);
     const [kinds] = await Promise.all([
       locals,
       this.loadScenery(v),
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
+      fetchWisp().then(() => this.swarm.renew(), console.error), // where these do not come, the plain ones do
+      fetchTide().then(() => this.horde.repaint(), console.error),
     ]);
+    if (this.swarm.painted) kinds.push('wisp');
     // Cut the painted breakables once, before the first hit.
     if (kinds.includes('mason') && propHere('masonPanel')) propFragments(propGeo('masonPanel'));
     const breakable = v.boss === 'banquet' ? 'cloche' : !v.first && sceneryRealm(venue(v)) === 'shelf' ? 'blueUrn' : null;
     if (breakable && propHere(breakable)) propFragments(propGeo(breakable));
-    // An optional painting can arrive after its combat type. Prime its
-    // shader and matching shatter once, even on a non-boss mission.
+    for (const kind of kinds) this.settle(kind);
+  }
+  // An optional painting can arrive after its combat type. Prime its
+  // shader and matching shatter once, even on a non-boss mission.
+  settle(kind) {
     this.residents ??= new Map();
-    for (const kind of kinds) if (!this.residents.has(kind)) {
-      const model = foeModel(kind);
-      model.update(0, 0, 0);
-      shatterGeo(kind);
-      this.residents.set(kind, model.root);
+    if (this.residents.has(kind)) return;
+    const model = foeModel(kind);
+    model.update(0, 0, 0);
+    shatterGeo(kind);
+    this.residents.set(kind, model.root);
+  }
+  // whoever the first voyage did not wait for, one at a time while it is under way
+  async absentees() {
+    for (const kind of absent()) {
+      await fetchLocal(kind).catch(console.error);
+      await idle();
+      if (localHere(kind)) this.settle(kind);
     }
   }
   omen(id) {
