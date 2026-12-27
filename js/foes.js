@@ -1,5 +1,5 @@
 // The creatures of light: porcelain, gold leaf, something burning inside.
-import { T, CASTER, glowMat, charMat, part } from './gfx.js';
+import { T, CASTER, clamp, glowMat, charMat, part } from './gfx.js';
 import { wispHere, wispModel } from './wisp.js';
 import { BOSSES } from './bosses.js';
 import { hartModel } from './hart.js';
@@ -90,26 +90,77 @@ export function shatterGeo(kind) {
       // a mirrored part has its triangles inside out
       turn = o.matrixWorld.determinant() < 0 ? [0, 1, -1] : [0, 0, 0];
     n3.getNormalMatrix(o.matrixWorld);
-    for (let j = 0; j < n; j++) {
-      const w = j + turn[j % 3],
-        i = g.index ? g.index.getX(w) : w;
-      if (o.isSkinnedMesh && !posed?.has(o)) {
-        // bend the normal with the bones: move the point and a point just above it
-        o.getVertexPosition(i, v);
-        q.fromBufferAttribute(normal, i).multiplyScalar(0.01).add(_p.fromBufferAttribute(position, i));
-        o.applyBoneTransform(i, q).sub(v).applyMatrix3(n3).normalize();
-      } else {
-        v.fromBufferAttribute(position, i);
-        q.fromBufferAttribute(normal, i).applyMatrix3(n3).normalize();
-      }
-      v.applyMatrix4(o.matrixWorld);
-      P.push(v.x, v.y, v.z);
-      N.push(q.x, q.y, q.z);
-      C.push((color ? color.getX(i) : tint.r) * k, (color ? color.getY(i) : tint.g) * k, (color ? color.getZ(i) : tint.b) * k);
+    const cut = holes(g, ((g.attributes.paint2 && o.material.userData.u?.uArt?.value) || (o.material.alphaTest && o.material.map) || null)?.image),
+      corner = (w) => {
+        const i = g.index ? g.index.getX(w) : w;
+        if (o.isSkinnedMesh && !posed?.has(o)) {
+          // bend the normal with the bones: move the point and a point just above it
+          o.getVertexPosition(i, v);
+          q.fromBufferAttribute(normal, i).multiplyScalar(0.01).add(_p.fromBufferAttribute(position, i));
+          o.applyBoneTransform(i, q).sub(v).applyMatrix3(n3).normalize();
+        } else {
+          v.fromBufferAttribute(position, i);
+          q.fromBufferAttribute(normal, i).applyMatrix3(n3).normalize();
+        }
+        v.applyMatrix4(o.matrixWorld);
+        return [v.x, v.y, v.z, q.x, q.y, q.z, (color ? color.getX(i) : tint.r) * k, (color ? color.getY(i) : tint.g) * k, (color ? color.getZ(i) : tint.b) * k, ...(cut?.at(i, w - (w % 3)) || [])];
+      },
+      lay = (...three) => {
+        for (const c of three) {
+          P.push(c[0], c[1], c[2]);
+          N.push(c[3], c[4], c[5]);
+          C.push(c[6], c[7], c[8]);
+        }
+      };
+    for (let j = 0; j < n; j += 3) {
+      const three = [corner(j + turn[0]), corner(j + 1 + turn[1]), corner(j + 2 + turn[2])];
+      if (three[0].length > 9) cut.lay(three, lay);
+      else lay(...three);
     }
   });
   m.free();
   return (broken[as] = fracture(kind, P, N, C));
+}
+
+// Feathers, lace and torn hems are cut out of flat cloth by the sheet (dress in locals.js), and what the sheet leaves empty is not there to
+// break. at: where a corner of such a triangle lies on the sheet. lay: hands on what there is of it, in smaller triangles along the edge
+const stencils = new WeakMap(),
+  MIDDLES = [[1 / 3, 1 / 3, 1 / 3], [0.7, 0.15, 0.15], [0.15, 0.7, 0.15], [0.15, 0.15, 0.7]],
+  between = (a, b) => a.map((x, i) => (x + b[i]) / 2);
+function holes(g, art) {
+  const { paint, paint2, normal, uv } = g.attributes;
+  if (!art || !(paint2 || uv)) return null;
+  if (!stencils.has(art)) {
+    // a quarter of the size is enough to tell
+    const el = document.createElement('canvas'),
+      w = (el.width = art.width >> 2),
+      h = (el.height = art.height >> 2),
+      c = el.getContext('2d', { willReadFrequently: true });
+    c.drawImage(art, 0, 0, w, h);
+    stencils.set(art, { w, h, px: c.getImageData(0, 0, w, h).data });
+  }
+  const { w, h, px } = stencils.get(art),
+    there = (x, y) => px[(clamp((y * h) | 0, 0, h - 1) * w + clamp((x * w) | 0, 0, w - 1)) * 4 + 3] > 127,
+    lay = (t, out, deep = 0) => {
+      const [a, b, c] = t,
+        n = MIDDLES.reduce((s, [p, q, r]) => s + there(a[9] * p + b[9] * q + c[9] * r, a[10] * p + b[10] * q + c[10] * r), 0),
+        size = Math.max(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]));
+      // four looks at a large one are not enough to call it whole, or empty
+      if (deep < 4 && size > (n % 4 ? 0.14 : 0.3)) {
+        const ab = between(a, b), bc = between(b, c), ca = between(c, a);
+        for (const u of [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]) lay(u, out, deep + 1);
+      } else if (n > 1) out(a, b, c);
+    };
+  return {
+    lay,
+    at(i, first) {
+      if (!paint2) return [uv.getX(i), uv.getY(i)];
+      const f = g.index ? g.index.getX(first) : first; // one side for all three
+      if (paint2.getZ(f) >= 0.85) return null;
+      const x = normal.getX(f), z = normal.getZ(f);
+      return Math.abs(x) > Math.abs(z) ? [paint.getZ(i), paint.getW(i)] : z > 0 ? [paint.getX(i), paint.getY(i)] : [paint2.getX(i), paint2.getY(i)];
+    },
+  };
 }
 
 // A breakable has one stationary painted mesh. Reuse the same cuts and
