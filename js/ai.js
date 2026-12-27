@@ -53,7 +53,9 @@ export const Ai = (Base) =>
         }
       }
       this.bolts = this.bolts.filter((b) => b.l > 0);
-      this.shots.draw(this.bolts, 1, this.time);
+      const more = this.quills?.filter((q) => !q.it.dead); // feathers on a string are flown by their own move, and only drawn here
+      this.quills = more?.length ? more : null;
+      this.shots.draw(more?.length ? this.bolts.concat(...more.map((q) => q.list)) : this.bolts, 1, this.time);
     }
     /* ---------- the crowd as a whole ---------- */
     // Turns are taken: each kind of attack has a few tokens, held from the wind-up to the end of the blow.
@@ -283,7 +285,7 @@ export const Ai = (Base) =>
           e.cue = cue;
           u.uFlashC.value.set(cue ? DANGER : 0xffffff);
         }
-        u.uFlash.value = Math.max(e.flash * (e.kind === 'boss' ? 0.3 : 0.6), cue ? 0.55 : e.broke > 0 ? 0.2 + 0.15 * Math.sin(this.time * 14) : 0);
+        u.uFlash.value = Math.max(e.flash * (e.kind === 'boss' ? 0.11 : 0.6), cue ? 0.55 : e.broke > 0 ? 0.2 + 0.15 * Math.sin(this.time * 14) : 0);
         const blessed = e.emp > 0;
         if (blessed !== !!e.wasBlessed) {
           e.wasBlessed = blessed;
@@ -303,6 +305,7 @@ export const Ai = (Base) =>
           e.bleed -= dt;
           if (Math.floor(e.bleed * 2) < q) {
             this.hit(e, this.bleedMul(), { dot: 1 });
+            this.fx.drip(e.x, e.m?.h ? Math.min(1.5, e.m.h * 0.55) : 1, e.z, e.r);
             if (e.dead) continue;
           }
         }

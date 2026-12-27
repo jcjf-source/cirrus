@@ -3,6 +3,7 @@
 import { sfx, setMood } from './audio.js';
 import { cue, stage, finishFight, CourtTurn, GOLD } from './court_stage.js';
 import { announce } from './court_feedback.js';
+import { herald } from './ruler_fx.js';
 import { pascal } from './fight_pascal.js';
 import { parasol } from './fight_parasol.js';
 import { doves } from './fight_doves.js';
@@ -56,7 +57,7 @@ export function thinkFight(g, e, dt, d, ang, go) {
     e.notice = '';
     e.m.court.phase = 2;
     fight.change?.(g, e);
-    g.fx.ring(e.x, e.z, 7, GOLD);
+    herald(g, e, 7);
     g.shake(0.35);
     setMood(2, { phase: 2 });
     return;

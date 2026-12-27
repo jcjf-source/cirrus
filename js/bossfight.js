@@ -1,17 +1,16 @@
 // The fight with the Kindly Light. Each move is a short script: she takes a pose, the ground says where it will hurt, it hurts,
 // and most of them end with her spent and open. A script stops by itself when she changes phase, prays, or dies.
-import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, box, tor, disposeTree } from './gfx.js';
-import { DANGER } from './fx.js';
+import { T, TAU, clamp, lerp, damp, angDiff, rand, pick, tor, disposeTree } from './gfx.js';
+import { DANGER, FEATHER } from './fx.js';
+import { QUILL } from './bolts.js';
+import { land, sweep } from './ruler_fx.js';
 import { sfx, setMood } from './audio.js';
 import { BOSSES } from './bosses.js';
 import * as D from './data.js';
 
-const O = new T.Object3D(),
-  PI = Math.PI,
+const PI = Math.PI,
   smooth = (k) => k * k * (3 - 2 * k);
-const PLUME = new T.OctahedronGeometry(1).scale(0.17, 0.07, 0.62),
-  QUILL = new T.OctahedronGeometry(1).scale(0.06, 0.09, 0.42);
-PLUME.userData.keep = QUILL.userData.keep = 1;
+const IVORY = [0xfff6e4, 0xffeedd, 0xe9dcc6];
 
 const SEQ = [
   ['sweep', 'clap', 'spears', 'cocoon', 'charge', 'summon', 'rings'],
@@ -269,6 +268,8 @@ export const BossFight = (Base) =>
         this.post.wave(e.x, 3, e.z, 2.4, this.cam);
         this.fx.shards(e.x, 4.6, e.z, 40, [0xffffff, 0xffd98a, 0xffe9e0], 9);
         this.fx.beam(e.x, e.z, 0.7, 0xffa04a, 0.45, 22);
+        this.fx.blast(e.x, e.z, 8, 0x8a5a1e, 0xfff0c4, 0.9);
+        this.fx.crest(e.x, e.z, 1, 9, 3, 0xd99a3e, 0xfff6da, { of: 1, dur: 0.9, lean: 0.25 });
         this.fx.ring(e.x, e.z, 13, 0xffb060, 0.9);
         this.fx.crack(e.x, e.z, 4.5, 30);
         this.snow(e.x, 4, e.z, 34, 8);
@@ -286,81 +287,55 @@ export const BossFight = (Base) =>
       const p = this.p,
         n = list.length,
         dur = Math.max(...list.map((f) => f.t + 19 / f.v)),
-        A = new T.InstancedMesh(PLUME, new T.MeshBasicMaterial({ color: DANGER }), n),
-        C = new T.InstancedMesh(QUILL, new T.MeshBasicMaterial({ color: 0xfff2dc }), n);
-      A.add(C);
-      A.frustumCulled = C.frustumCulled = false;
-      return this.fx.add(A, dur, (k) => {
+        fly = { list: [] },
+        L = list.map((_, i) => ({ r: 0.4, look: QUILL, k: (i * 2.4) % 100 }));
+      (this.quills ??= []).push(fly);
+      return (fly.it = this.fx.add(null, dur, (k) => {
         const T0 = k * dur;
+        fly.list.length = 0;
         for (let i = 0; i < n; i++) {
           const f = list[i],
             t = T0 - f.t,
             r = 1.2 + f.v * t;
-          if (t <= 0 || f.gone || r > 20) O.scale.setScalar(0);
-          else {
+          if (t > 0 && !f.gone && r <= 20) {
             const a = f.a + f.curl * t,
               X = x + Math.sin(a) * r,
               Z = z + Math.cos(a) * r;
-            O.position.set(X, 1, Z);
-            O.rotation.set(0, a + Math.atan2(f.curl * r, f.v), T0 * 5 + i);
-            O.scale.setScalar(Math.min(1.15, 0.3 + t * 4));
+            const h = a + Math.atan2(f.curl * r, f.v),
+              q = L[i];
+            q.x = X;
+            q.z = Z;
+            q.vx = Math.sin(h) * 9;
+            q.vz = Math.cos(h) * 9;
+            q.r = 0.4 * Math.min(1, 0.3 + t * 4);
+            fly.list.push(q);
             if (Math.hypot(p.x - X, p.z - Z) < 0.7 && this.hero.lift < 1 && !p.dead && p.inv <= 0) {
               this.bossHit(dmg);
               f.gone = true;
               this.fx.burst(X, 1, Z, 6, [DANGER, 0xffffff], 5);
             }
           }
-          O.updateMatrix();
-          A.setMatrixAt(i, O.matrix);
-          C.setMatrixAt(i, O.matrix);
         }
-        A.instanceMatrix.needsUpdate = C.instanceMatrix.needsUpdate = true;
-      });
+      }));
     }
     // white ones, only for show, that rock down through the air
     snow(x, y, z, n, dur) {
-      const m = new T.InstancedMesh(PLUME, new T.MeshBasicMaterial({ color: 0xffeedd }), n),
-        L = Array.from({ length: n }, () => [rand(TAU), rand(0.6, 6.5), rand(0, 3), rand(0.45, 0.95), rand(TAU)]);
-      m.frustumCulled = false;
-      return this.fx.add(m, dur, (k) => {
-        const t = k * dur;
-        for (let i = 0; i < n; i++) {
-          const [a, r, h, v, w] = L[i],
-            q = r * (1 - Math.exp(-t * 2.2)),
-            Y = y + h * (1 - Math.exp(-t * 3)) - Math.max(0, t - 0.4) * v * 1.5,
-            on = Y > 0.08 ? 1 : 0;
-          O.position.set(x + Math.sin(a) * q + Math.sin(t * 1.8 + w) * 0.4 * on, Math.max(0.08, Y), z + Math.cos(a) * q);
-          O.rotation.set(Math.sin(t * 1.8 + w) * 0.6 * on, w + t * 0.4 * on, 0);
-          O.scale.setScalar(0.62 * Math.min(1, t * 5) * Math.min(1, (1 - k) * 4));
-          O.updateMatrix();
-          m.setMatrixAt(i, O.matrix);
-        }
-        m.instanceMatrix.needsUpdate = true;
-      });
+      this.fx.scatter(FEATHER, x, y, z, n, IVORY, 9, { up: 0.5, g: 1.1, drag: 1.6, s0: 0.55, s1: 1.15, l0: dur * 0.4, l1: dur * 0.75 });
     }
     // a wall of light that runs out across the floor, with one gap in it
     wave(x, z, gap, half, R, v, dmg) {
       const p = this.p,
-        m = new T.Mesh(new T.CylinderGeometry(1, 1, 2.3, 56, 1, true, gap + half, TAU - half * 2), this.fx.beamMat(0xff5a48));
-      const arc = TAU - half * 2,
-        turn = PI / 2 - gap - half - arc, // torus and ring count their angle from +x, the wall from +z
-        crest = new T.Mesh(new T.TorusGeometry(1, 0.013, 4, 56, arc).rotateX(PI / 2), new T.MeshBasicMaterial({ color: 0xffe2b0 })),
-        foot = new T.Mesh(
-          new T.RingGeometry(0.88, 1, 56, 1, 0, arc).rotateX(PI / 2),
-          new T.MeshBasicMaterial({ color: DANGER, transparent: true, opacity: 0.75, depthWrite: false, side: T.DoubleSide }),
-        );
-      crest.rotation.y = foot.rotation.y = -turn;
-      crest.position.y = -0.6;
-      crest.scale.y = 9;
-      foot.position.y = -1.05;
-      m.add(crest, foot);
+        arc = TAU - half * 2,
+        seed = rand(1);
       let done = false;
-      return this.fx.add(m, (R - 1) / v, (k) => {
+      return this.fx.add(null, (R - 1) / v, (k) => {
         const r = 1 + (R - 1) * k,
           d = Math.hypot(p.x - x, p.z - z);
-        m.position.set(x, 1.15, z);
-        m.scale.set(r, 1, r);
-        m.material.uniforms.a.value = Math.min(1, (1 - k) * 6);
+        // light, standing up. The red line at the foot of it is where it hurts
+        const al = Math.min(1, (1 - k) * 6);
+        this.fx.warnings.add(false, x, z, gap + PI, 0.075, r + 0.12, 0, PI - half, 1, DANGER, al, 0, Math.max(0.05, r - 0.85));
+        this.fx.wall(x, z, gap + PI, arc, r, 1.9, k * 0.5, 0xc9741e, 0xfff0c4, al, seed);
+        this.fx.wall(x, z, gap + PI, arc, r + 0.05, 0.5, k * 0.5, DANGER, 0xffb09a, al, seed + 0.4);
         if (!done && Math.abs(d - r) < 0.5 && this.hero.lift < 1 && Math.abs(angDiff(gap, Math.atan2(p.x - x, p.z - z))) > half + 0.03)
           done = this.bossHit(dmg);
       });
@@ -382,7 +357,7 @@ export const BossFight = (Base) =>
           sfx('warn', t);
           at(t - 0.09, () => pose('strike', s));
           at(t, () => {
-            this.fx.slash(e.x, 1.2, e.z, f, 9, 2.1, s ? -1 : 1, { c: 0xff6a4a, c2: 0xfff0b0, dur: 0.3 });
+            sweep(this, e, e, f, 9.2, 1.05, s ? -1 : 1);
             sfx('heavy');
             this.shake(0.4);
             if (Math.hypot(p.x - e.x, p.z - e.z) < 9.3 && Math.abs(angDiff(f, Math.atan2(p.x - e.x, p.z - e.z))) < 1.05) this.bossHit(dm * 1.25);
@@ -391,7 +366,7 @@ export const BossFight = (Base) =>
       end(n * beat + 0.15, 1.2);
     }
     // a hand up for each one she calls down
-    spearsMove(e, { at, end, pose, mark, p, dm, two }) {
+    spearsMove(e, { at, end, pose, mark, p, dm, two, q }) {
       const n = two ? 10 : 6;
       for (let k = 0; k < n; k++)
         at(0.3 + k * 0.24, () => {
@@ -401,9 +376,11 @@ export const BossFight = (Base) =>
             r = 2.1,
             t = 0.95;
           mark('circle', x, z, { r, dur: t });
+          // it can be seen coming: a blade of light, and then the light it came out of
+          at(t - 0.16, () => this.fx.add(null, 0.16 * q, (u) => this.fx.flares.add(1, x, 9 * (1 - u) + 1.4, z, 0, 0.7, 3.4, 0.15, 0x8a5a1e, 1, 0xfff3cf)));
           at(t, () => {
-            this.fx.beam(x, z, 1.3, 0xffd98a, 0.35);
-            this.fx.burst(x, 0.4, z, 9, [DANGER, 0xffe0a0, 0xffffff], 7);
+            this.fx.beam(x, z, 0.55, 0xffe2a8, 0.4);
+            land(this, e, x, z, r);
             this.shake(0.2);
             sfx('boom');
             if (Math.hypot(p.x - x, p.z - z) < r + 0.2) this.bossHit(dm);
@@ -422,8 +399,9 @@ export const BossFight = (Base) =>
           const n = 20,
             off = k * 0.16,
             gap = rand(n) | 0;
-          for (let j = 0; j < n; j++) if ((j + n - gap) % n > 2) this.shoot(e.x, e.z, off + (j / n) * TAU, 6.2, dm * 0.55, 0.32, { telegraph: 'boss' });
-          this.fx.ring(e.x, e.z, 3, DANGER, 0.4);
+          for (let j = 0; j < n; j++) if ((j + n - gap) % n > 2) this.shoot(e.x, e.z, off + (j / n) * TAU, 6.2, dm * 0.55, 0.32, { telegraph: 'boss', look: QUILL });
+          this.fx.crest(e.x, e.z, 0.6, 3, 1.8, 0xd99a3e, 0xfff6da, { of: 1, dur: 0.45, lean: 0.4 });
+          this.fx.blast(e.x, e.z, 3.6, 0x8a5a1e, 0xfff0c4, 0.45);
           sfx('bolt');
           at(0.12, () => pose('spread'));
         });
@@ -492,8 +470,7 @@ export const BossFight = (Base) =>
         for (let r = 0; r < rows; r++)
           for (let j = 0; j < arms; j++) L.push({ a: a0 + (j / arms) * TAU + r * 0.2 * dir, t: r * 0.17, v: 6.2, curl: 0.42 * dir });
         this.plumes(e.x, e.z, L, dm * 0.55);
-        this.fx.ring(e.x, e.z, 4.2, DANGER, 0.4);
-        this.fx.dust(e.x, e.z, 14, 3.4, 0xfff0d8);
+        land(this, e, e.x, e.z, 3.8);
         this.shake(0.55);
         sfx('big');
         if (Math.hypot(p.x - e.x, p.z - e.z) < 3.8) this.bossHit(dm * 1.2);
@@ -535,6 +512,7 @@ export const BossFight = (Base) =>
           at(t - 0.1, () => pose('dive'));
           at(t, () => {
             let l = 15,
+              lay = 9,
               done = false;
             sfx('heavy');
             this.tasks.push((s) => {
@@ -543,7 +521,11 @@ export const BossFight = (Base) =>
               l -= v;
               e.x += Math.sin(f) * v;
               e.z += Math.cos(f) * v;
-              this.fx.mote(e.x, 1, e.z, { c: 0xffe0a0, s: 1.6, l: 0.5 });
+              if ((lay += v) > 1.6) {
+                lay = 0;
+                this.fx.lance(e.x - Math.sin(f) * 4, e.z - Math.cos(f) * 4, f, 5, 3.4, 0x9a6a2c, 0xfff0c4, { dur: 0.36, y: 1 });
+                this.fx.scatter(FEATHER, e.x, 1.4, e.z, 2, IVORY, 4, { g: 1.4, s0: 0.5, s1: 0.95 });
+              }
               if (!done && Math.hypot(p.x - e.x, p.z - e.z) < 2.5) {
                 done = true;
                 if (this.bossHit(dm * 1.2)) {
@@ -553,8 +535,7 @@ export const BossFight = (Base) =>
               }
               if (l > 0) return true;
               this.shake(0.4);
-              this.fx.ring(e.x, e.z, 4, 0xffd98a, 0.4);
-              this.fx.dust(e.x, e.z, 12, 3);
+              land(this, e, e.x, e.z, 3.4);
               return false;
             });
           });
@@ -583,14 +564,16 @@ export const BossFight = (Base) =>
             track: (m) => {
               m.rotation.y = f;
             },
-          }),
-          core = new T.Mesh(box(1, 1, 1).translate(0, 0, 0.5), new T.MeshBasicMaterial({ color: new T.Color(0xffd890).multiplyScalar(1.7) }));
-        core.position.set(e.x, 1.3, e.z);
+          });
         e.marks.push(
           bm,
-          this.fx.add(core, hold, (z) => {
-            core.rotation.y = f;
-            core.scale.set(0.8 + Math.sin(z * 90) * 0.15, 0.7 + Math.sin(z * 70) * 0.12, len);
+          this.fx.add(null, hold, (z) => {
+            const w = Math.min(1, z * 14) * Math.min(1, (1 - z) * 9);
+            this.fx.beamLane(e.x + Math.sin(f) * 0.8, e.z + Math.cos(f) * 0.8, f, len, 2.9 * w + 0.2, z * hold, 0xc9741e, 0xffe6ae, 1, 1.5);
+            // what it does to the floor on the way
+            const d = rand(2, len - 2),
+              s = rand(-0.7, 0.7);
+            this.fx.mote(e.x + Math.sin(f) * d + Math.cos(f) * s, 0.4, e.z + Math.cos(f) * d - Math.sin(f) * s, { c: 0xffc861, vy: rand(1.5, 4), s: rand(0.2, 0.5), l: 0.5 });
           }),
         );
         sfx('big');
@@ -636,7 +619,9 @@ export const BossFight = (Base) =>
         this.shake(1);
         sfx('big');
         this.ui.flash();
+        this.fx.crest(B.x, B.z, 1, B.r, 3, 0xc9741e, 0xfff0c4, { of: 1, dur: 0.7, lean: 0.15 });
         this.fx.ring(B.x, B.z, B.r, 0xffe0a0, 0.6);
+        for (const s of S) this.fx.crest(s.x, s.z, 3.2, 2.7, 2.2, 0x3a1a78, 0xd3b4ff, { of: 3, dur: 0.6, lean: -0.1 }); // the light breaks round them
         if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < 3)) this.bossHit(dm * 2);
       });
       end(t + 0.35, 1.2);
@@ -704,7 +689,8 @@ export const BossFight = (Base) =>
           e.hp = Math.min(e.max * (e.phase > 1 ? 0.5 : 1), e.hp + e.max * 0.05);
           this.num(e, 'Amen', 'crit');
           this.fx.ring(B.x, B.z, B.r, 0xffd98a, 0.5);
-          this.fx.beam(e.x, e.z, 2.2, 0xffd98a, 0.8, 18);
+          this.fx.beam(e.x, e.z, 1.4, 0xffd98a, 0.8, 18);
+          this.fx.crest(B.x, B.z, 1.5, B.r, 3.2, 0xc9741e, 0xfff0c4, { of: 1, dur: 0.7, lean: 0.15 });
           this.shake(0.9);
           sfx('big');
           this.bossHit(dm * 1.7);
@@ -786,7 +772,7 @@ export const BossFight = (Base) =>
         // the light gets out of her in the last moments
         const w = clamp((t - END + 0.5) / 0.5, 0, 1);
         M.mat.userData.u.uFlashC.value.set(0xffe2b0).multiplyScalar(1.8);
-        M.mat.userData.u.uFlash.value = w * w * 0.9;
+        M.mat.userData.u.uFlash.value = w ** 5 * 0.6;
         M.update(this.time + e.ph, dt, 0);
         if (Math.random() < 0.5)
           this.fx.mote(e.x + rand(-1, 1), rand(0.5, 4.5), e.z + rand(-1, 1), {
@@ -823,7 +809,7 @@ export const BossFight = (Base) =>
       this.after(END, () => {
         this.slow = 1;
         this.freeze = 0.1;
-        this.fx.shatter('boss', M.root, 0, 0, 1.7);
+        this.fx.shatter('boss', M.root, 0, 0, 1.7, 0.9);
         this.fx.sparks(e.x, 2.5, e.z, 60, [0xffc45a, 0xfff0c0, 0xb0406f], 22);
         this.fx.crack(e.x, e.z, 6, 9);
         this.post.wave(e.x, 2, e.z, 2.4, this.cam);
@@ -831,7 +817,10 @@ export const BossFight = (Base) =>
         this.post.kick = 1;
         this.shake(1.1);
         this.buzz(120);
-        this.fx.beam(e.x, e.z, 3, 0x6b2468, 1.4, 26);
+        this.fx.beam(e.x, e.z, 1.1, 0xffe2b0, 1.2, 22);
+        this.fx.blast(e.x, e.z, 8, 0x4a1c4a, 0xfff0d0, 1.1);
+        this.fx.crest(e.x, e.z, 0.8, 8, 3.4, 0x8a5a1e, 0xffe2c4, { of: 1, dur: 1, lean: 0.25 });
+        this.fx.seal(e.x, e.z, 5, 2, 0xffd98a);
         this.fx.ring(e.x, e.z, 14, 0x6b2468, 1);
         this.snow(e.x, 3, e.z, 40, 9);
         this.bossSpoils(e);
