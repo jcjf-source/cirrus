@@ -5,6 +5,7 @@ import { INK, VIOLET, LILAC } from './fxskills.js';
 import { RIM, RIM_K } from './hero.js';
 import { sfx, setMood, step } from './audio.js';
 import { ageActions, clearActions, coolingSoon, queueAction, ROLL_BUFFER } from './action_buffer.js';
+import { FULL_CHARGE, releaseBlow } from './combat_timing.js';
 import { footing } from './footsteps.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
@@ -59,19 +60,19 @@ export const Combat = (Base) =>
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
       if (s.eclipse && p.hp < s.life / 2) d *= 1.35;
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
+      const shield = e.shield;
       d = this.damageFoe(e, d);
       if (!d) return;
       this.report?.strike(this.s, e, d, crit, o);
       if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
+      this.num(e, d, shield >= d ? 'ward' : crit ? 'crit' : o.dot ? 'dot' : '');
       if (e.horde) {
-        this.num(e, d, crit ? 'crit' : o.dot ? 'dot' : '');
         this.alert(e);
         this.strew(e, d, crit, mult, o);
         return d;
       }
       const over = -e.hp / e.max; // how far past dead, for the messier ends
-      this.num(e, d, crit ? 'crit' : o.dot ? 'dot' : '');
       this.alert(e);
       const dx = e.x - p.x,
         dz = e.z - p.z,
@@ -842,6 +843,10 @@ export const Combat = (Base) =>
             }
           });
         } else {
+          if (this.report?.result === 'live') {
+            this.report.slams++;
+            if (a.gleam) this.report.gleams++;
+          }
           const pw = a.pw || 0, // 0 for a quick slam, 1 for one held to the top
             x = p.x + sx * 2.1,
             z = p.z + sz * 2.1,
@@ -1399,13 +1404,7 @@ export const Combat = (Base) =>
         f = a.t / a.dur;
       if (a.fired || f < 0.34 || a.up) return false;
       a.hold = (a.hold || 0) + dt;
-      const full = 0.3,
-        t = a.hold;
-      if (!i.attack || t > full + 0.22) {
-        a.up = true;
-        a.pw = clamp((t - 0.06) / (full - 0.06), 0, 1);
-        a.gleam = !i.attack && t >= full - 0.05;
-        a.hold = 0;
+      if (releaseBlow(a, i.attack)) {
         if (a.gleam) {
           this.fx.star(h.t.x, h.t.y, h.t.z, 3, 0xffe28a);
           sfx('ready');
@@ -1415,13 +1414,13 @@ export const Combat = (Base) =>
       h.ct -= dt; // the pose holds with it
       if (Math.random() < dt * 60)
         this.fx.mote(h.t.x + rand(-0.9, 0.9), h.t.y + rand(-0.7, 0.7), h.t.z + rand(-0.9, 0.9), { c: pick([VIOLET, LILAC]), s: 0.3, l: 0.25 });
-      if (t >= full && !a.lit) {
+      if (a.hold >= FULL_CHARGE && !a.lit) {
         a.lit = true;
         this.fx.star(h.t.x, h.t.y, h.t.z, 2.4, 0xffd9e2);
         this.fx.ring(p.x, p.z, 2.2, LILAC, 0.3);
         this.buzz(10);
         sfx('ready');
-        this.tip('gleam', 'Hold the third blow, and let go on the gleam');
+        this.tip('gleam', 'Hold the third blow. Release when the diamond turns gold.');
       }
       return true;
     }

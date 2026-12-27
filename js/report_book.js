@@ -125,6 +125,7 @@ function outgoing(r, q) {
     <div class="report-pairs"><span>Biggest hit <b>${n(r.biggest)}</b></span>
       ${r.boss ? `<span>Boss damage <b>${n(r.bossDamage)}</b></span>` : ''}
       <span>Critical hits <b>${n(r.crits)} / ${n(r.hits)}</b></span>
+      ${r.slams ? `<span>Perfect releases <b>${n(r.gleams)} / ${n(r.slams)}</b></span>` : ''}
     </div></div>`;
 }
 

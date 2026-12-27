@@ -1,5 +1,6 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
 import * as LIFT from './lift.js';
+import { combatTime } from './combat_timing.js';
 import { T, DAY, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
@@ -538,7 +539,7 @@ class Core {
     this.hero.stop();
     this.mode = 'play';
     this.slow = 1;
-    this.bullet = this.focus = 0;
+    this.freeze = this.bullet = this.focus = 0;
     this.dressHero();
     setMood(0, { pal: this.s.pal });
     this.save();
@@ -628,7 +629,7 @@ class Core {
     // rapid ticks on one target add up in a single number
     if (typeof txt === 'number')
       for (const n of this.nums)
-        if (n.e === e && n.kind === kind && n.t < 0.3 && this.rt - n.at < (kind === 'crit' ? 0.12 : 0.7)) {
+        if (n.e === e && n.kind === kind && typeof n.txt === 'number' && n.t < 0.3 && this.rt - n.at < (kind === 'crit' ? 0.12 : 0.7)) {
           n.txt += txt;
           n.t = Math.min(n.t, 0.05);
           return;
@@ -848,23 +849,9 @@ class Core {
     if (this.paused) return;
     const real = dt;
     if (this.run && !this.bossDead && !this.cine) this.run.seconds += elapsed;
-    if (this.freeze > 0) {
-      this.freeze -= dt;
-      dt *= 0.04;
-    }
-    dt *= this.slow;
-    if (this.bullet > 0) {
-      this.bullet -= real;
-      dt *= 0.28;
-    }
-    let pdt = dt;
-    if (this.focus > 0) {
-      // a perfect dodge: the world wades, you do not
-      this.focus -= real;
-      const k = Math.min(1, this.focus / 0.16);
-      dt *= lerp(1, 0.2, k);
-      pdt *= lerp(1, 0.72, k);
-    }
+    const clock = combatTime(this, real);
+    dt = clock.world;
+    const pdt = clock.player;
     this.time += dt;
     this.rt = (this.rt || 0) + real;
     this.stT = (this.stT || 0) + real;

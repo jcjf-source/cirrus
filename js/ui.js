@@ -1,6 +1,7 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
 import { clearActions } from './action_buffer.js';
 import { DODGE_TIME } from './skill_rules.js';
+import { AUTO_SLAM, GLEAM } from './combat_timing.js';
 import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
@@ -136,6 +137,7 @@ const HAND = {
   '': { size: 26, fill: ['#fbf4e2', '#efe4c8', '#cfbf98'], line: '#16110c', w: 2.6 },
   crit: { size: 41, fill: ['#fff0c0', '#eec056', '#b57a24'], line: '#1c1006', w: 3.2 },
   hurt: { size: 31, fill: ['#ffb9a8', '#e2595a', '#b02c36'], line: '#1a0507', w: 2.8 },
+  ward: { size: 24, fill: ['#efffff', '#a2e3ff', '#7ba6f0'], line: '#0a1728', w: 2.6 },
   heal: { size: 21, fill: ['#e6f0dc', '#93b98e'], line: '#10190f', w: 2.6 },
   dot: { size: 18, fill: ['#e6dcd2', '#ad8a9c'], line: '#170f15', w: 2.4 },
 };
@@ -954,7 +956,7 @@ export class UI {
       }
       this.meter(x, y, w, h, e.hp / e.max, e.elite ? '#c98a34' : '#b8323f', e.elite ? '#ffd9a0' : '#e08a88', e.elite);
       if (e.shield > 0) {
-        c.fillStyle = '#ffe9a0';
+        c.fillStyle = '#a2e3ff';
         c.fillRect(x - w / 2, y - 4, w * clamp(e.shield / (e.max * 0.35), 0, 1), 2);
       }
       if (e.elite) this.tag(e, e.elite.name + ' ' + e.name.split(',')[0], '#ffe3b0', x, y - 13, 1);
@@ -983,6 +985,12 @@ export class UI {
       if (this.px < -40 || this.px > W + 40 || this.py < -20 || this.py > H) continue;
       this.inked = true;
       if (typeof n.txt === 'string' && n.txt.length > 5) this.px = clamp(this.px, 76, W - 76); // whole words stay in the picture
+      // Keep the centre clear for the blade and its release cue. Pick a
+      // side once, so moving the camera cannot flip a number mid-flight.
+      if (n.kind === 'hurt' && n.txt[0] === '-') {
+        n.side ??= this.px < 108 ? 1 : -1;
+        this.px = clamp(this.px + n.side * 72, 36, W - 36);
+      }
       const k = n.t / 0.85,
         crit = n.kind === 'crit',
         num = typeof n.txt === 'number',
@@ -999,6 +1007,54 @@ export class UI {
       L.stamp(c, num ? brief(n.txt) : String(n.txt), n.kind || '', this.px, this.py - rise, big * pop * small);
     }
     c.globalAlpha = 1;
+    const a = g.p.act;
+    if (a?.id === 'attack' && a.n === 2 && (a.hold || (a.gleam && !a.fired))) {
+      this.at(g.p.x, 2.55, g.p.z);
+      this.inked = true;
+      this.gleam(a, clamp(this.px, 42, W - 42), this.py - 8);
+    }
+  }
+  // The two wings close on the timing diamond. Once it lights, they
+  // count down the time left to release before the automatic slam.
+  gleam(a, x, y) {
+    const c = this.cx, t = a.hold;
+    const gold = a.gleam || t >= GLEAM;
+    const ratio = a.gleam ? 1 : gold ? (AUTO_SLAM - t) / (AUTO_SLAM - GLEAM) : t / GLEAM;
+    const light = gold ? '#ffdc71' : '#cab5f8';
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    c.strokeStyle = '#1b121b';
+    c.lineWidth = 2;
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(-37, 0);
+    c.lineTo(-9, -3);
+    c.lineTo(9, -3);
+    c.lineTo(37, 0);
+    c.lineTo(9, 3);
+    c.lineTo(-9, 3);
+    c.closePath();
+    c.fillStyle = '#2c203b';
+    c.fill();
+    c.stroke();
+    c.fillStyle = light;
+    for (const side of [-1, 1]) {
+      const tip = gold ? 8 : 34 - 26 * ratio;
+      c.fillRect(side * tip, -1.5, side * 26 * ratio, 3);
+    }
+    const r = a.gleam ? 11 : gold ? 9 : 7;
+    c.beginPath();
+    c.moveTo(-r, 0);
+    c.lineTo(0, -r);
+    c.lineTo(r, 0);
+    c.lineTo(0, r);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.rotate(Math.PI / 4);
+    c.fillStyle = gold ? '#fffbe2' : '#362649';
+    c.fillRect(-3, -3, 6, 6);
+    c.restore();
   }
   meter(x, y, w, h, v, col, hi, gilt) {
     const c = this.cx,
