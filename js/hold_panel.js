@@ -105,11 +105,8 @@ export function openHold(ui) {
       ui.bagView = 'all';
       ui.sel = last;
     }
-    if (chart && manage) {
-      $('voyage').hidden = true;
-      ui.fromChart = true;
-      ui.open('gear');
-    } else if (chart) ui.redrawChart();
+    if (chart && manage) ui.openFromChart('gear', 'claim');
+    else if (chart) ui.redrawChart();
     else if (last || manage) ui.keep();
   };
   draw();

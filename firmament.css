@@ -224,7 +224,7 @@
 .tier-choice button { width: 38px; padding: 4px; font-size: 19px; }
 .tier-choice b { font-size: 14px; }
 #depart { min-height: 48px; font-size: 18px; flex: 1; }
-.course-tabs:has(#crown-open), .course-foot { flex-wrap: wrap; }
+.course-tabs, .course-foot { flex-wrap: wrap; }
 #crown-open.main { min-width: 132px; }
 #depart[data-end-run] { font-size: 14px; color: #4d1919; }
 @media (max-width: 880px) {

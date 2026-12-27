@@ -478,11 +478,16 @@ export class UI {
       }
       if (action === 'chart') {
         if (!$('#voyage').hidden) $('#stay').click();
+        else if (this.fromChart) this.close();
         else if (!this.g.leaving) this.voyage();
         return;
       }
       if (['gear', 'stars', 'arts'].includes(action)) {
-        if (!$('#panel').hidden && this.tab === action) this.close();
+        if (!$('#voyage').hidden) {
+          if (action === 'gear') $('#to-gear').click();
+          else if (action === 'arts') $('#to-arts').click();
+          else this.openFromChart(action, 'to-gear');
+        } else if (!$('#panel').hidden && this.tab === action) this.close();
         else this.open(action);
         return;
       }
@@ -1102,7 +1107,15 @@ export class UI {
     const s = this.g.s;
     if (this.tab === 'gear' && !s.bag.includes(this.sel)) this.sel = WIDE.matches ? s.bag.find((b) => b.fresh) || s.gear.sword : null;
   }
-  open(tab) {
+  openFromChart(tab, trigger, reviewNew = false) {
+    if ($('#voyage').hidden || this.g.mode !== 'play' || this.g.leaving) return;
+    this.fromChart = { trigger, top: $('#voyage').scrollTop };
+    $('#voyage').hidden = true;
+    this.open(tab, reviewNew);
+    if (reviewNew && !WIDE.matches) $('#pbody .hold')?.scrollIntoView({ block: 'start' });
+    $('#close').focus({ preventScroll: true });
+  }
+  open(tab, reviewNew = false) {
     const g = this.g;
     if (g.mode !== 'play' || g.leaving || !$('#voyage').hidden) return;
     if (tab === 'gear' || tab === 'arts') g.s.tips[tab === 'gear' ? 'l_gear' : 'l_shape'] = 1;
@@ -1112,24 +1125,38 @@ export class UI {
     g.paused = true;
     this.tab = tab;
     this.forging = false;
+    if (reviewNew) this.sel = null;
     this.pickSel();
+    if (reviewNew) this.bagView = 'fresh';
     $('#toast').classList.remove('show');
     $('#panel').hidden = false;
     document.activeElement?.blur();
     this.render();
   }
+  // Keep unseen item markers across trips to Skills, Pause or the chart.
+  // Delay removal until the review ends so selecting a piece never makes
+  // it disappear from the New filter under the player's finger.
+  finishReview() {
+    if (!this.viewed?.size) return false;
+    for (const it of this.viewed) delete it.fresh;
+    this.viewed.clear();
+    return true;
+  }
   close() {
     sfx('close');
     $('#panel').hidden = true;
     this.g.paused = false;
-    for (const b of this.g.s.bag) delete b.fresh;
+    this.finishReview();
     document.activeElement?.blur();
     this.g.save();
     if (this.fromChart) {
+      const { trigger, top } = this.fromChart;
       this.fromChart = false;
       this.g.paused = true;
       $('#voyage').hidden = false;
       this.redrawChart();
+      $('#voyage').scrollTop = top;
+      (document.getElementById(trigger) || $('#to-gear')).focus({ preventScroll: true });
     }
   }
   render() {
@@ -1188,7 +1215,7 @@ export class UI {
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
     const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : it.signature ? 'signature' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${it.locked ? ', locked' : ''}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.locked ? '<b class="padlock"></b>' : ''}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh && !it.locked ? '<u></u>' : ''}</button>`;
+    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : it.signature ? 'signature' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" aria-label="${it.name}, ${this.kind(it)}${it.fresh ? ', new' : ''}${it.locked ? ', locked' : ''}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.locked ? '<b class="padlock"></b>' : ''}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh && !it.locked ? '<u></u>' : ''}</button>`;
   }
   kind(it) {
     if (it.signature) return 'Boss rare';
@@ -1207,6 +1234,7 @@ export class UI {
       this.sel = WIDE.matches ? s.gear.sword : null;
       this.forging = false;
     }
+    if (this.sel?.fresh && s.bag.includes(this.sel)) (this.viewed ??= new Set()).add(this.sel);
     if (this.forging) return this.forge(this.sel);
     const val = new Map(s.bag.map((b) => [b, s.gear[b.slot] ? g.worth(b) : 9])),
       visible = s.bag.filter(b => bagMatches(s, b, this.bagSlot, this.bagView, val.get(b) > 1.01)),
@@ -1225,7 +1253,10 @@ export class UI {
       `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>
       ${s.parcel.length ? `<button class="quiet" id="open-hold">Ship’s hold (${s.parcel.length})</button>` : ''}${filters(this)}
       <div class="cap"><span>Bag <b>${s.bag.length}</b> / ${D.BAG_SIZE}</span><button id="best" ${upgrades.length ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div>
-      ${visible.length !== s.bag.length ? `<div class="filtered">${visible.length} shown · actions apply to these items <button id="clear-bag">Clear</button></div>` : ''}
+      ${this.bagView === 'fresh' ? `<div class="filtered">${visible.length} new
+        ${visible.length ? '<button id="mark-seen" class="quiet" aria-label="Mark the shown items as seen">Mark as seen</button>' : ''}
+        <button id="clear-bag">Show all</button></div>` :
+        visible.length !== s.bag.length ? `<div class="filtered">${visible.length} shown · actions apply to these items <button id="clear-bag">Clear</button></div>` : ''}
       <div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${s.bag.length ? '' : '<p class="note">Your bag is empty.</p>'}` +
       `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, locked gear, saved builds, sets, mythics and boss rewards. Also keeps raised and tempered items and altered affixes.</p></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
@@ -1249,6 +1280,14 @@ export class UI {
         };
     };
     gearControls(this, on);
+    on('#mark-seen', () => {
+      for (const it of visible) delete it.fresh;
+      this.bagView = 'all';
+      g.save();
+      this.keep();
+      $('#bag-view').focus({ preventScroll: true });
+      return false;
+    });
     $('#gear-stats').onclick = () => openSheet(g);
     if ($('#open-hold')) $('#open-hold').onclick = () => openHold(this);
     if ($('#compare-item')) $('#compare-item').onclick = () => openSheet(g, { candidate: this.sel });
@@ -1795,7 +1834,7 @@ export class UI {
         )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.<br>Build ${document.documentElement.dataset.build}</span><button id="wipe">Reset hero</button></div></div>`;
     $('#back').onclick = () => this.close();
     if ($('#open-report')) $('#open-report').onclick = () => openReport(this);
-    $('#atlas-link').onclick = () => this.voyage();
+    $('#atlas-link').onclick = () => this.fromChart ? this.close() : this.voyage();
     $('#crew-link').onclick = () => characters(this.g);
     $('#control-settings').onclick = () => editControls(this);
     for (const b of $$('#snd button'))
@@ -1853,6 +1892,7 @@ export class UI {
     this.drop();
     $('#toast').classList.remove('show');
     this.fromChart = false;
+    if (this.finishReview()) g.save();
     $('#panel').hidden = true;
     g.paused = true;
     if (g.s.finished) g.bankDrops();

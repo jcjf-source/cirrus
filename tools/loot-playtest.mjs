@@ -64,3 +64,48 @@ export function lootPlaytest() {
   check(g.pw.silk === g.time + 3, 'missing silk');
   return { courts: courts.length, awards: rewards.length, saves: 'ok' };
 }
+
+// A UI regression check, run after selecting Practice. Keep the temporary
+// inventory private to this call. The chart stays open after the check.
+export function reviewPlaytest() {
+  const { game: g, ui } = window.cirrus || {};
+  if (!g?.dev || g.mode !== 'play' || g.leaving || g.testing || g.crownLive || document.querySelector('dialog[open]'))
+    throw Error('Open /?dev and select Practice first.');
+  const $ = q => document.querySelector(q);
+  const check = (ok, why) => { if (!ok) throw Error(why); };
+  const h = g.s;
+  if (!$('#panel').hidden) ui.close();
+  const old = { bag: h.bag, tips: h.tips }, sel = ui.sel;
+  const count = () => h.bag.filter(it => it.fresh).length;
+  try {
+    g.paused = true;
+    h.tips = { ...h.tips };
+    h.bag = [makeSignature(10, 'doves'), makeItem(9, 2, 'sword'), makeItem(7, 1, 'sword'),
+      makeItem(6, 1, 'boots'), makeItem(1, 0, 'gloves')];
+    for (const it of h.bag.slice(0, 4)) it.fresh = 1;
+    ui.voyage(NODES['shelf.b'], true);
+    $('#to-arts').click();
+    ui.close();
+    check(count() === 4, 'Skills cleared new gear');
+    $('#to-gear').click();
+    check($('#bag-view')?.value === 'fresh' && document.querySelectorAll('.bag [data-id]').length === 4, 'New filter');
+    $('.bag [data-id]').click();
+    check(count() === 4, 'a marker moved before closing Gear');
+    ui.close();
+    check(count() === 3 && !$('#voyage').hidden, 'unseen gear lost its markers');
+    $('#to-gear').click();
+    $('#bag-slot').value = 'sword';
+    $('#bag-slot').dispatchEvent(new Event('change'));
+    $('#mark-seen').click();
+    check(count() === 1 && h.bag[3].fresh && h.bag.length === 5, 'slot filter leaked');
+    ui.close();
+    check(count() === 1 && $('[data-sun="relight"]')?.getAttribute('aria-pressed') === 'true' &&
+      document.activeElement === $('#to-gear'), 'chart selection lost');
+    return { inspected: 1, marked: 2, unseen: count() };
+  } finally {
+    if (!$('#panel').hidden) ui.close();
+    Object.assign(h, old);
+    ui.sel = sel;
+    ui.redrawChart();
+  }
+}

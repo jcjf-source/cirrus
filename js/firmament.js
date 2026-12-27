@@ -131,6 +131,7 @@ export function firmament(ui, target, startRelit = true) {
   function draw() {
     $('#stay').textContent = g.parked ? 'Crew' : g.docked ? (g.crownLive ? 'Run' : 'Replay') : 'Back';
     const pin = lootRoute(c, s.lootPin);
+    const fresh = s.bag.filter(it => it.fresh).length;
     const trials = region === 'beyond', descent = region === 'descent',
       nodes = trials ? TRIALS : REGIONS[region], r = realms.find((r) => r.id === region),
       unlocked = realms.filter((realm) => c.records[realm.id + '.ruler']),
@@ -141,6 +142,7 @@ export function firmament(ui, target, startRelit = true) {
       (openRealm(c, realm.id) ? '' : '  (locked)'), region)).join('');
     root.innerHTML = `<div class="course-tabs"><select aria-label="Realm" id="region">
         ${r ? '' : '<option value="">Realms</option>'}${options}</select>
+        <button id="to-gear" class="quiet">Gear${fresh ? ' · ' + fresh + ' new' : ''}</button>
         ${g.dev ? button('descent','Descent',descent) + button('beyond','Beyond',trials) : ''}
         ${g.dev ? `<button id="trial-open" class="quiet">Test builds · Lv ${g.practice.level || s.lvl}</button>` : ''}
         ${canSeeRuns(c) ? `<button id="crown-open" class="${g.crownLive ? 'main' : 'quiet'}">${g.crown?.state === 'between' ? 'Next court' : g.crownLive ? 'Run progress' : 'Crown Runs'}</button>` : ''}
@@ -222,14 +224,13 @@ export function firmament(ui, target, startRelit = true) {
     };
     if ($('#chart-report')) $('#chart-report').onclick = () => openReport(ui);
     if ($('#crown-open')) $('#crown-open').onclick = () => openCrowns(ui);
+    $('#to-gear').onclick = () => ui.openFromChart('gear', 'to-gear', !!fresh);
     $('#socket-link').onclick = toSkills;
     if ($('#claim')) $('#claim').onclick = () => openHold(ui);
   }
-  function toSkills() {
-    $('#voyage').hidden = true;
+  function toSkills(e) {
     ui.skill = s.socket?.skill || 'fissure';
-    ui.fromChart = true;
-    ui.open('arts');
+    ui.openFromChart('arts', e.currentTarget.id);
     $('#reliquary')?.scrollIntoView({ block: 'nearest' });
   }
   $('#to-arts').onclick = toSkills;
