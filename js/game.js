@@ -10,6 +10,7 @@ import { fetchGear, gear } from './gear.js';
 import { bodyOf, fetchRealm } from './locals.js';
 import { fetchProps, propGeo, propHere } from './realmprops.js';
 import { foeModel, shatterGeo, propFragments } from './foes.js';
+import { fetchTide } from './horde.js';
 import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
 import { Post } from './post.js';
@@ -314,6 +315,7 @@ class Core {
       this.loadScenery(v),
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
       fetchWisp().then(() => this.swarm.renew(), console.error),
+      fetchTide().then(() => this.horde.repaint(), console.error), // the plain ones do as well
     ]);
     if (this.swarm.painted) kinds.push('wisp');
     // Cut the painted breakables once, before the first hit.
