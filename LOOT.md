@@ -2,6 +2,12 @@
 
 One base can support an ordinary drop, a rare, a mythic, a set piece and several boss trophies. The campaign has **36 bases, four sets and ten trophy sources**. [Practice](README.md#practice-and-artwork) includes all 66 sources. The base supplies its name, silhouette and innate stats. The roll, forge and powers change how the item plays.
 
+## Champion prizes
+
+The crowned fighter in a pack drops two items and six piles of shards. Their prize is always Rare or better. Look for the champion crest above it. The prize lands first and you can collect it from a little farther away. If you leave it behind, it goes to the ship’s hold.
+
+Choose **Champion prizes** in your bag or the hold, or search for the enemy’s name. The item card remembers who dropped it, even after forging. Automatic scrapping on pickup skips these prizes. You can still include an ordinary champion rare in a scrap review or use it at the forge. **Lock** a favourite to keep it safe.
+
 ## Carry rewards
 
 Choose **Gear → Find loot** to compare boss rares, deathless trophies, featured sets and mythics. **Show on chart** selects the destination and the relevant sun choice. You can still change the tier before departing. A secret court stays hidden until its clue is solved.
@@ -61,7 +67,9 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 
 Open **Ship’s hold** from Gear or the Firmament when items are waiting. A full bag sends bonus rewards here. Changing a build can also move spare gear here.
 
-When you open the Firmament after a clear or leave an island, the ship collects missed set pieces and mythics. A save or export keeps the same rolls, even while a boss drop is still falling. Ordinary gear and loose shards still need to be collected on the island.
+When you open the Firmament after a clear or leave an island, the ship collects missed champion prizes, set pieces and mythics. A save or export keeps the same rolls, even while a boss drop is still falling.
+
+After a clear, choose **Review drops** on the Firmament to retrieve ordinary gear still on the island. You can compare individual items or claim the filtered list, highest rarity first. If the bag fills up, choose **Manage bag** and come back before sailing. Leaving the island or reloading ends this opportunity. Pick up loose shards on foot.
 
 Filter by slot or type, compare a piece, then claim one or as many matching items as fit. The first items shown move first. Claiming leaves your equipment, item locks and saved builds unchanged.
 

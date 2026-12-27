@@ -7,6 +7,7 @@ import { unpack } from './mesh.js';
 import { standIn } from './standin.js';
 import { PAINT, sheet } from './painted.js';
 import { DANGER } from './fx.js';
+import { chainCast, snuffRush } from './lamp_attacks.js';
 import { sfx, setMood, step } from './audio.js';
 import mesh from './mesh/boss_lamp.js';
 
@@ -1002,6 +1003,7 @@ const MOVES = {
     e.fix = true;
     const R = 10.2,
       IN = 3,
+      stamp = 4.3,
       swing = (t0, side, half, t) => {
         let f = 0;
         at(t0, () => {
@@ -1023,7 +1025,7 @@ const MOVES = {
             e,
             (x, z) => {
               const d = Math.hypot(x - e.x, z - e.z);
-              return d < R + 0.2 && d > IN && (half > 3 || Math.abs(angDiff(f, Math.atan2(x - e.x, z - e.z))) < half + 0.04);
+              return d < R && d > IN && (half > 3 || Math.abs(angDiff(f, Math.atan2(x - e.x, z - e.z))) < half);
             },
             dm * 1.2,
           );
@@ -1048,7 +1050,7 @@ const MOVES = {
     }
     at(T0, () => {
       pose('heave');
-      mark('circle', e.x, e.z, { r: 4.3, dur: 0.95 });
+      mark('circle', e.x, e.z, { r: stamp, dur: 0.95 });
       sfx('warn', 0.95);
     });
     at(T0 + 0.83, () => pose('thud'));
@@ -1059,20 +1061,21 @@ const MOVES = {
       g.post.wave(e.x, 0.5, e.z, 1, g.cam);
       g.shake(0.7);
       sfx('big');
-      g.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < 4.5, dm * 1.25);
+      g.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < stamp, dm * 1.25);
     });
     spent(T0 + 1.35, 1.35);
   },
 
   // lanterns, thrown underarm like a man feeding ducks
-  plant(g, e, { at, aim, mark, pose, spent, B, p, dm, two }) {
+  plant(g, e, { at, aim, mark, pose, spent, B, p, dm, two, live, q: clock }) {
     e.fix = true;
     const n = two ? 4 : 3,
       a0 = rand(TAU);
     g.ui.say(two ? 'Room for one more. There is always room.' : 'Let us have a little light on you.');
     for (let k = 0; k < n; k++) {
       const t0 = k * 0.5,
-        fly = 1;
+        fly = 1,
+        r = 1.7;
       at(t0, () => {
         pose('toss0');
         aim(0.2);
@@ -1092,23 +1095,24 @@ const MOVES = {
           z0 = e.z + Math.cos(e.face) * 2,
           q = { x: x0, y: 4, z: z0, s: 0.9, r: 0 };
         e.L.loose.push(q);
-        mark('circle', to.x, to.z, { r: 1.7, dur: fly });
-        let u = 0;
+        mark('circle', to.x, to.z, { r, dur: fly });
+        let left = fly * clock;
         g.tasks.push((s) => {
-          if (g.boss !== e || e.dead) return false;
-          u = Math.min(1, u + s / fly);
+          if (!live()) return false;
+          left -= s;
+          const u = 1 - Math.max(0, left) / (fly * clock);
           q.x = lerp(x0, to.x, u);
           q.z = lerp(z0, to.z, u);
           q.y = lerp(4, 0, u) + Math.sin(u * PI) * 3.4;
           q.r = u * 9;
-          if (u < 1) return true;
+          if (left > 0) return true;
           e.L.loose = e.L.loose.filter((v) => v !== q);
           g.fx.sparks(to.x, 0.6, to.z, 14, [0xffc45a, 0xffffff], 10);
           g.fx.dust(to.x, to.z, 6, 1.2);
           g.shake(0.2);
           sfx('boom', 0.6);
           sfx('lampon', 1, g.pan(to.x));
-          g.blow(null, (x, z) => Math.hypot(x - to.x, z - to.z) < 1.9, dm * 0.8, 'boss');
+          g.blow(null, (x, z) => Math.hypot(x - to.x, z - to.z) < r, dm * 0.8, 'boss');
           setLamp(g, e, to.x, to.z, two ? 4.5 : 4.1, two ? 15 : 13);
           return false;
         });
@@ -1126,7 +1130,7 @@ const MOVES = {
       beat = 2.05;
     for (let k = 0; k < n; k++) {
       const t0 = k * beat;
-      let to = null,
+      let chain = null,
         head = null;
       at(t0, () => {
         pose('back');
@@ -1136,14 +1140,16 @@ const MOVES = {
       at(t0 + 0.28, () => {
         const f = (e.face = bearing(e, p)),
           len = clamp(far(e, p) + 0.6, 5, 14);
-        to = { x: e.x + Math.sin(f) * len, z: e.z + Math.cos(f) * len };
-        mark('line', e.x, e.z, { len, w: 1.7, yaw: f, dur: 0.85 });
-        mark('circle', to.x, to.z, { r: 2.6, dur: 0.85 });
+        chain = chainCast(e, f, len);
+        const { out, tip: to } = chain;
+        mark('line', out.x, out.z, { ...out, dur: 0.85 });
+        mark('circle', to.x, to.z, { r: to.r, dur: 0.85 });
         sfx('warn', 0.85);
       });
       at(t0 + 1.0, () => pose('cast'));
       at(t0 + 1.13, () => {
-        const F = V(),
+        const { tip: to, back } = chain,
+          F = V(),
           a = V(),
           b = V();
         head = { x: to.x, y: 0.2, z: to.z, s: 0.85, r: 0, u: 0, home: 0 };
@@ -1179,19 +1185,16 @@ const MOVES = {
         g.fx.ring(to.x, to.z, 2.8, DANGER, 0.35);
         g.shake(0.35);
         sfx('boom');
-        const f = e.face,
-          len = far(e, to);
-        g.blow(e, (x, z) => onLine(e, f, len, 0.95, x, z) || Math.hypot(x - to.x, z - to.z) < 2.75, dm);
+        g.blow(e, chain.strikes, dm);
         // and back again, if you stayed near it
-        mark('line', e.x, e.z, { len: len + 1, w: 2.9, yaw: f, dur: 0.8 });
+        mark('line', back.x, back.z, { ...back, dur: 0.8 });
       });
       at(t0 + 1.84, () => pose('yank'));
       at(t0 + 1.93, () => {
         sfx('heavy');
         g.shake(0.4);
-        const f = bearing(e, to),
-          len = far(e, to) + 1;
-        if (g.blow(e, (x, z) => onLine(e, f, len, 1.55, x, z), dm * 0.9)) {
+        const f = chain.back.yaw;
+        if (g.blow(e, chain.pulls, dm * 0.9)) {
           p.vx -= Math.sin(f) * 16;
           p.vz -= Math.cos(f) * 16;
         }
@@ -1231,21 +1234,21 @@ const MOVES = {
     for (let k = 0; k < n; k++) {
       const t0 = T0 + k * beat,
         t = 0.82,
-        big = k === n - 1;
+        big = k === n - 1,
+        r = big ? 3.1 : 2.2;
       at(t0, () => {
         pose('rear');
         goal = { x: p.x + p.mx * 0.32, z: p.z + p.mz * 0.32 };
-        mark('circle', goal.x, goal.z, { r: big ? 3.1 : 2.2, dur: t });
+        mark('circle', goal.x, goal.z, { r, dur: t });
       });
       at(t0 + t - 0.1, () => pose('sting'));
       at(t0 + t, () => {
-        const { x, z } = goal,
-          r = big ? 3.1 : 2.2;
+        const { x, z } = goal;
         g.fx.sparks(x, 0.4, z, 14, [0xffc45a, 0xffffff], 11);
         g.fx.crack(x, z, r * 0.8, 1.6, 0, 0xffa040);
         g.shake(big ? 0.6 : 0.3);
         sfx(big ? 'big' : 'hit');
-        g.blow(e, (X, Z) => Math.hypot(X - x, Z - z) < r + 0.15, dm * (big ? 1.2 : 0.9));
+        g.blow(e, (X, Z) => Math.hypot(X - x, Z - z) < r, dm * (big ? 1.2 : 0.9));
         goal = null;
       });
     }
@@ -1254,7 +1257,7 @@ const MOVES = {
   },
 
   // Lights out. All you can see of it is its face, which is the wrong way round for a warning but will have to do
-  snuff(g, e, { at, mark, pose, live, dash, spent, B, p, dm, two }) {
+  snuff(g, e, { at, mark, pose, live, dash, spent, B, p, dm, two, q }) {
     e.fix = true;
     pose('hush');
     g.ui.say('Hush now. Eyes shut.');
@@ -1269,7 +1272,7 @@ const MOVES = {
     });
     for (let k = 0; k < n; k++) {
       const t0 = T0 + k * beat;
-      let f = 0;
+      let rush = null;
       at(t0, () => {
         // somewhere else, at a run
         pose('crawl');
@@ -1283,41 +1286,28 @@ const MOVES = {
         }
         dash(to.x, to.z, 0.5, 0xffc060);
         g.tasks.push((s) => {
-          if (!live() || f) return false;
+          if (!live() || rush) return false;
           e.face += angDiff(e.face, bearing(e, p)) * (1 - Math.exp(-12 * s));
           return true;
         });
       });
       at(t0 + 0.52, () => {
         pose('rear');
-        f = e.face = bearing(e, p) || 0.001;
-        mark('line', e.x, e.z, { len: 14, w: 3.6, yaw: f, dur: 0.88 });
+        e.face = bearing(e, p);
+        rush = snuffRush(e, e.face);
+        const { lane } = rush;
+        mark('line', lane.x, lane.z, { ...lane, dur: 0.88 });
         sfx('warn', 0.88);
       });
       at(t0 + 1.32, () => pose('sting'));
       at(t0 + 1.4, () => {
-        let l = 14,
-          done = false;
         sfx('heavy');
         g.shake(0.3);
-        const x0 = e.x,
-          z0 = e.z;
-        if (p.act?.id === 'dodge') g.blow(e, (x, z) => p.inv <= 0 && onLine({ x: x0, z: z0 }, f, 14, 1.9, x, z), 0);
         g.tasks.push((s) => {
           if (!live()) return false;
-          const v = Math.min(l, 46 * s);
-          l -= v;
-          e.x += Math.sin(f) * v;
-          e.z += Math.cos(f) * v;
+          const moving = rush.advance(g, s / q, dm * 1.15);
           g.fx.mote(e.x, 1.4, e.z, { c: 0xffd98a, s: 1.2, l: 0.4 });
-          if (!done && far(e, p) < 2.3 && g.hero.lift < 1.2) {
-            done = true;
-            if (g.bossHit(dm * 1.15, { x: x0, z: z0 })) {
-              p.vx += Math.cos(f) * 11;
-              p.vz -= Math.sin(f) * 11;
-            }
-          }
-          return l > 0;
+          return moving;
         });
       });
     }
@@ -1399,7 +1389,7 @@ const MOVES = {
         m.rotation.y = a + PI;
       };
       mark('circle', B.x, B.z, { r: B.r, dur: warn, a: 0.8 });
-      const floor = { r: B.r, solid: 1, a: 0, dur: warn + burn };
+      const floor = { r: B.r, solid: 1, a: 0, dur: (warn + burn) * q };
       e.marks.push(g.fx.decal('circle', B.x, B.z, floor));
       for (let k = 0; k < 2; k++) mark('line', e.x, e.z, { len: B.r, w: W, yaw: a + PI, dur: warn + burn, c: 0x1c0c54, solid: 1, track });
       let t = 0,
@@ -1620,13 +1610,15 @@ void main(){
   };
   sk.update();
   write();
-  const swing = (kind, x, z, o, inside, mul) => {
+  const swing = (kind, x, z, o, mul) => {
     const m = g.fx.decal(kind, x, z, { ...o, dur: LATE, a: 0.9 });
     e.marks.push(m);
     g.after(LATE, () => {
       if (g.boss !== e || e.L.echo !== it || it.gone) return;
       g.fx.slash(x, 1.1, z, o.yaw || 0, o.r, kind === 'cone' ? 2.2 : 6, 1, { c: 0x1a0b3d, c2: 0xff5a70, dur: 0.26 });
       sfx('whirl');
+      const inside = (X, Z) => Math.hypot(X - x, Z - z) < o.r &&
+        (kind !== 'cone' || Math.abs(angDiff(o.yaw, Math.atan2(X - x, Z - z))) < o.half);
       g.blow(null, inside, dm * mul, 'boss');
     });
   };
@@ -1670,22 +1662,14 @@ void main(){
         const x = p.x,
           z = p.z,
           f = hero.face;
-        if (a.id === 'attack')
-          swing(
-            'cone',
-            x,
-            z,
-            { r: 3.5, half: 1.05, yaw: f },
-            (X0, Z0) => Math.hypot(X0 - x, Z0 - z) < 3.6 && Math.abs(angDiff(f, Math.atan2(X0 - x, Z0 - z))) < 1.1,
-            0.6,
-          );
-        else swing('circle', x, z, { r: 3.3 }, (X0, Z0) => Math.hypot(X0 - x, Z0 - z) < 3.4, 0.75);
+        if (a.id === 'attack') swing('cone', x, z, { r: 3.5, half: 1.05, yaw: f }, 0.6);
+        else swing('circle', x, z, { r: 3.3 }, 0.75);
       }
       if (a?.id === 'whirl' && (spin -= dt) <= 0) {
         spin = 0.75;
         const x = p.x,
           z = p.z;
-        swing('circle', x, z, { r: 3.1 }, (X0, Z0) => Math.hypot(X0 - x, Z0 - z) < 3.2, 0.6);
+        swing('circle', x, z, { r: 3.1 }, 0.6);
       }
     },
   };

@@ -69,7 +69,7 @@ function flock(m) {
     if (f.enter) {
       // They share Wisp movement, but an incidental sweep should not
       // erase the whole court. Preserve threat and Thick Gilding.
-      f.hp = f.max = f.max * 220 / f.d.hp;
+      f.hp = f.max = f.max * 300 / f.d.hp;
       cue(f, 'enter', f.enter.dur);
     }
     f.flight = null;
@@ -150,9 +150,10 @@ function diveBird(m, f) {
     const prev = point(f), t = Math.min(1, (u * 1.46 - 0.93) / 0.53);
     f.x = start.x + (stop.x - start.x) * t;
     f.z = start.z + (stop.z - start.z) * t;
-    if (!touched && between(m.p, prev, f, 0.9)) {
-      touched = true;
-      g.bossHit(e.dmg * 0.63, f);
+    if (!touched) {
+      const inside = (x, z) => between({ x, z }, prev, f, 0.9);
+      touched = inside(m.p.x, m.p.z);
+      g.blow(f, inside, e.dmg * 0.78, 'boss', 'flock');
     }
     if (u === 1) regroup(f, q);
   });
@@ -213,7 +214,7 @@ function strand(m, f) {
       return false;
     }
     if (u === 1) {
-      g.blow(e, (x, z) => between({ x, z }, a, b, 0.575), e.dmg);
+      g.blow(e, (x, z) => between({ x, z }, a, b, 0.575), e.dmg, 'boss', 'wire');
       // it goes off along its whole length, barbs and all
       g.fx.lance(a.x, a.z, direction(a, b), length, 0.8, 0x120a10, 0xfff4e4, { dur: 0.5, y: 0.95 });
       g.fx.lance(b.x, b.z, direction(b, a), length, 1.1, 0x1c0c16, 0xcbb6b0, { dur: 0.42, y: 0.4 });

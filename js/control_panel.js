@@ -27,12 +27,12 @@ export function editControls(ui) {
   modal.innerHTML = `<div class="report-top"><h2 id="controls-title">Controls</h2>
       <button id="keys-close" aria-label="Cancel"></button></div>
     <div class="key-scroll scroll">
-      <h3 id="hand-title">Touch buttons</h3>
+      <h3 id="hand-title">Combat buttons</h3>
       <div class="seg" role="group" aria-labelledby="hand-title">
         <button data-hand="left">Left thumb</button><button data-hand="right">Right thumb</button>
       </div>
-      <p>Drag on the open screen to walk. With a mouse, hold left to swing or right for Whirlwind.</p>
-      <p>Choose a key below, then press its replacement. Two assigned keys swap places. Escape always opens or closes the menu.</p>
+      <p>Drag with your other thumb to move. With a mouse, hold left to swing or right for Whirlwind.</p>
+      <p>Choose a key, then press its replacement. Two assigned keys swap places. Escape cancels a change. Delete clears an alternate.</p>
       ${table}
     </div>
     <p id="key-status" role="status"></p>
@@ -43,6 +43,21 @@ export function editControls(ui) {
   document.body.append(modal);
   const buttons = modal.querySelectorAll('[data-command]');
   const hands = modal.querySelectorAll('[data-hand]');
+  // Rotation and longer prompts can shrink the key list. Keep a visible
+  // keyboard choice in view, but let people scroll away to read the rest.
+  const list = modal.querySelector('.key-scroll');
+  let anchor;
+  const track = () => {
+    const key = list.querySelector('button:focus-visible');
+    const r = key?.getBoundingClientRect(), box = list.getBoundingClientRect();
+    anchor = r && r.bottom > box.top && r.top < box.bottom ? key : null;
+  };
+  list.addEventListener('focusin', track);
+  list.addEventListener('scroll', track);
+  const resize = new ResizeObserver(() => {
+    if (anchor && document.activeElement === anchor) anchor.scrollIntoView({ block: 'nearest' });
+  });
+  resize.observe(list);
   function draw(message) {
     $('key-status').textContent = message;
     for (const b of buttons) {
@@ -101,10 +116,13 @@ export function editControls(ui) {
     const saved = saveControls(draft);
     modal.close();
     ui.keep();
-    $('control-settings')?.focus({ preventScroll: true });
+    $('control-settings')?.focus();
     ui.toast(saved ? 'Controls saved on this device' : 'Controls changed for this tab only. Storage unavailable.');
   };
-  modal.onclose = () => modal.remove();
-  draw('Controls are saved on this device and shared by all heroes.');
+  modal.onclose = () => {
+    resize.disconnect();
+    modal.remove();
+  };
+  draw('Apply changes for all heroes on this device.');
   modal.showModal();
 }

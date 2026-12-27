@@ -4,6 +4,7 @@
 import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, box, pbr } from './gfx.js';
 import { DANGER, FLAME, PUFF } from './fx.js';
 import { sfx, setMood } from './audio.js';
+import { markedLane } from './marked_lane.js';
 import { dragonModel, LONG, STEP, NECK, G, girth } from './dragonrig.js';
 
 export { dragonModel };
@@ -307,12 +308,6 @@ function turn(g, e) {
   e.next = 60;
   return c;
 }
-const crossed = (p, x, z, f, len, w) => {
-  const X = p.x - x,
-    Z = p.z - z,
-    al = X * Math.sin(f) + Z * Math.cos(f);
-  return al > -0.8 && al < len && Math.abs(X * Math.cos(f) - Z * Math.sin(f)) < w;
-};
 // a bar of sunlight from one place to another
 function ray(g, a, b, w, dur) {
   const m = new T.Mesh(box(1, 1, 1).translate(0, 0, 0.5), new T.MeshBasicMaterial({ color: new T.Color(0xffd070).multiplyScalar(1.9) }));
@@ -346,7 +341,7 @@ const MOVES = {
           M.hy = 6;
           M.jawTo = 0.9;
           M.sunTo = 3;
-          c.mark('line', x, z, { len, w: 3.4, yaw: f, dur: warn });
+          const bite = markedLane(c.mark, x, z, { len, w: 3.4, yaw: f, dur: warn });
           sfx('warn', warn);
           c.at(warn - 0.13, () => {
             // as far as his neck will go
@@ -368,7 +363,7 @@ const MOVES = {
           c.at(warn, () => {
             M.jawTo = 0;
             M.sunTo = 6;
-            g.blow(e, (X, Z) => g.hero.lift < 1.2 && crossed({ x: X, z: Z }, x, z, f, len, 1.75), c.dm * 1.15);
+            g.blow(e, (X, Z) => g.hero.lift < 1.2 && bite(X, Z), c.dm * 1.15);
             g.shake(0.5);
             g.fx.dust(M.hx, M.hz, 12, 2.6);
             g.fx.shards(M.hx + Math.sin(f) * 3, 0.6, M.hz + Math.cos(f) * 3, 7, CHIPS, 6);
@@ -397,22 +392,25 @@ const MOVES = {
       s0 = gate(B, k0, 15.5, 0.05),
       s1 = gate(B, k1, 15.5, 0.05),
       X = (x) => B.x + x,
-      len = travel(
-        g,
-        e,
-        k0,
-        [s0, [lerp(s0[0], s1[0], 0.33), 0.05, s0[2]], [lerp(s0[0], s1[0], 0.66), 0.05, s0[2]], s1, gate(B, k1, 19, 0), gate(B, k1, 23, -5), gate(B, k1 + (k1 > 9 ? -1 : 1) * 1.5 * way, 26, -16), gate(B, k1 + (k1 > 9 ? -1 : 1) * 3.4 * way, 26, -20)], // prettier-ignore
-        42,
-      );
-    let shown = false;
-    void len;
+      pace = 42,
+      warn = 0.85;
+    travel(
+      g,
+      e,
+      k0,
+      [s0, [lerp(s0[0], s1[0], 0.33), 0.05, s0[2]], [lerp(s0[0], s1[0], 0.66), 0.05, s0[2]], s1, gate(B, k1, 19, 0), gate(B, k1, 23, -5), gate(B, k1 + (k1 > 9 ? -1 : 1) * 1.5 * way, 26, -16), gate(B, k1 + (k1 > 9 ? -1 : 1) * 3.4 * way, 26, -20)], // prettier-ignore
+      pace,
+    );
+    let lane;
+    // The crossing and dive take about 72 m of track. Lead the head by
+    // one full warning, even if it approaches from a nearby gate.
     c.until(
-      () => M.left() < 66,
+      () => M.left() < 74 + pace * warn,
       () => {
-        shown = true;
         const f = Math.atan2(s1[0] - s0[0], 0);
-        c.mark('line', s0[0], s0[2], { len: 31, w: 3.4, yaw: f, dur: 0.85 });
-        sfx('warn', 0.85);
+        const crossing = markedLane(c.mark, s0[0], s0[2], { len: 31, w: 3.4, yaw: f, dur: warn });
+        c.at(warn, () => (lane = crossing));
+        sfx('warn', warn);
       },
     );
     let hurt = false;
@@ -420,8 +418,10 @@ const MOVES = {
       () => {
         // the head comes through first
         const h = M.head;
-        if (!hurt && shown && Math.abs(h.z - s0[2]) < 1.5 && h.y > -1 && Math.abs(h.x - p.x) < 3 && Math.abs(p.z - s0[2]) < 1.8 && g.hero.lift < 1.2)
-          hurt = g.bossHit(c.dm, { x: h.x, z: h.z });
+        if (!hurt && lane?.(p.x, p.z) && Math.abs(h.z - s0[2]) < 1.5 && h.y > -1 && Math.abs(h.x - p.x) < 3 && g.hero.lift < 1.2) {
+          hurt = true;
+          g.bossHit(c.dm, { x: h.x, z: h.z });
+        }
         return M.left() < 14;
       },
       () => {
@@ -596,7 +596,8 @@ const MOVES = {
           ox = B.x,
           oz = B.z - 6.6;
         c.mark('cone', ox, oz, { r: 30, half: wide + half, yaw: 0, dur: t0, a: 0.8 });
-        c.mark('line', x(-13), B.z + zc + 2.95, { len: 18, w: 3.1, yaw: Math.atan2(-s, 0), dur: t0 + n * (T0 + 0.35), c: SAFE, solid: 1, a: 0.7 }); // prettier-ignore
+        // The marked strip stays safe as the rig turns. His body can shelter you elsewhere too.
+        const shelter = markedLane(c.mark, x(-13), B.z + zc + 2.95, { len: 18, w: 3.1, yaw: Math.atan2(-s, 0), dur: t0 + n * (T0 + 0.35), c: SAFE, solid: 1, a: 0.7 }); // prettier-ignore
         g.ui.toast('Put him between you and the sun', 2600);
         sfx('warn', 1.6);
         sfx('choir');
@@ -638,7 +639,7 @@ const MOVES = {
                 g.fx.mote(ox + Math.sin(a) * d, 0.3, oz + Math.cos(a) * d, { c: pick(SUN), vy: rand(2, 5), s: rand(0.8, 2.2), l: 0.5, k: FLAME, vx: Math.sin(yaw) * 5, vz: Math.cos(yaw) * 5 }); // prettier-ignore
               }
               const a = Math.atan2(p.x - ox, p.z - oz);
-              if (tick <= 0 && Math.abs(angDiff(yaw, a)) < half + 0.02 && !shaded(M, p) && g.bossHit(c.dm * 0.75, { x: ox, z: oz })) tick = 0.35;
+              if (tick <= 0 && Math.abs(angDiff(yaw, a)) < half && !shelter(p.x, p.z) && !shaded(M, p) && g.bossHit(c.dm * 0.75, { x: ox, z: oz })) tick = 0.35;
             });
           });
         c.at(t0 + n * (T0 + 0.35) - 0.25, () => {
@@ -659,6 +660,7 @@ const MOVES = {
       B = e.B,
       n = c.two ? 7 : 5,
       shots = c.two ? 3 : 2,
+      impact = 1.5,
       S = [];
     face(g, e, c, () => {
       const a0 = rand(TAU);
@@ -675,13 +677,13 @@ const MOVES = {
           q.z = B.z + ((q.z - B.z) / d) * 14.5;
         }
         S.push(q);
-        c.at(q.t, () => c.mark('circle', q.x, q.z, { r: 1.5, dur: 0.95 }));
+        c.at(q.t, () => c.mark('circle', q.x, q.z, { r: impact, dur: 0.95 }));
         c.at(q.t + 0.95, () => {
           q.on = 1;
           g.fx.dust(q.x, q.z, 7, 1.4);
           g.shake(0.22);
           sfx('land');
-          g.blow(e, (x, z) => Math.hypot(x - q.x, z - q.z) < 1.65 && g.hero.lift < 1.5, c.dm * 0.7);
+          g.blow(e, (x, z) => Math.hypot(x - q.x, z - q.z) < impact && g.hero.lift < 1.5, c.dm * 0.7);
         });
       }
       c.each(0.9, (k) => (M.roll = Math.sin(k * 26) * 0.35));
@@ -738,7 +740,7 @@ const MOVES = {
               f = Math.atan2(p.x - a.x, p.z - a.z);
             path.push({ x: a.x + Math.sin(f) * 12, z: a.z + Math.cos(f) * 12 });
           }
-          const t = 1.05;
+          const t = 1.05, beams = [];
           M.jawTo = 0.7;
           M.sunTo = 1;
           M.glow = 1.3;
@@ -746,7 +748,7 @@ const MOVES = {
             const a = path[i],
               b = path[i + 1];
             if (i) a.yaw = Math.atan2(b.x - a.x, b.z - a.z);
-            c.mark('line', a.x, a.z, { len: Math.hypot(b.x - a.x, b.z - a.z), w: 1.5, yaw: Math.atan2(b.x - a.x, b.z - a.z), dur: t });
+            beams.push(markedLane(c.mark, a.x, a.z, { len: Math.hypot(b.x - a.x, b.z - a.z), w: 1.5, yaw: Math.atan2(b.x - a.x, b.z - a.z), dur: t }));
           }
           sfx('warn', t);
           c.at(t, () => {
@@ -758,11 +760,9 @@ const MOVES = {
               const a = path[i],
                 b = path[i + 1];
               if (i && !a.on) break; // broken in time
-              const l = Math.hypot(b.x - a.x, b.z - a.z),
-                f = Math.atan2(b.x - a.x, b.z - a.z);
               ray(g, i ? [a.x, 1.3, a.z] : M.mouth(V0).toArray(), [b.x, 1.3, b.z], 0.36, 0.4);
               g.fx.sparks(b.x, 1.3, b.z, 6, SUN, 12);
-              hit ||= crossed(p, a.x, a.z, f, l + 0.3, 1.0);
+              hit ||= beams[i](p.x, p.z);
             }
             g.shake(0.3);
             if (hit && g.hero.lift < 1.6) g.bossHit(c.dm * 0.9);
@@ -850,12 +850,13 @@ const MOVES = {
             for (let i = 0; i < 4; i++)
               c.at(0.2 + i * 0.35, () => {
                 const X = p.x + rand(-2, 2),
-                  Z = p.z + rand(-2, 2);
-                c.mark('circle', X, Z, { r: 1.4, dur: 0.9 });
+                  Z = p.z + rand(-2, 2),
+                  radius = 1.4;
+                c.mark('circle', X, Z, { r: radius, dur: 0.9 });
                 c.at(0.9, () => {
                   ray(g, [X, 15, Z], [X, 0, Z], 0.5, 0.25);
                   g.fx.burst(X, 0.4, Z, 7, SUN, 6);
-                  g.blow(e, (u, v) => Math.hypot(u - X, v - Z) < 1.5, c.dm * 0.5);
+                  g.blow(e, (u, v) => Math.hypot(u - X, v - Z) < radius, c.dm * 0.5);
                 });
               });
           c.at(circle, () => {
@@ -872,7 +873,7 @@ const MOVES = {
               s = uz < 0 && !r ? -1 : 1, // his head comes down on the near side
               F = s > 0 ? f : f + PI;
             lock = { x: ox, z: oz, f: F };
-            c.mark('line', ox - ux * hw, oz - uz * hw, { len: hw * 2, w, yaw: f, dur: t });
+            const shadow = markedLane(c.mark, ox - ux * hw, oz - uz * hw, { len: hw * 2, w, yaw: f, dur: t });
             sfx('warn', t);
             const vx = Math.sin(F),
               vz = Math.cos(F),
@@ -902,7 +903,7 @@ const MOVES = {
                 g.fx.dust(ox + ux * d, oz + uz * d, 8, 3);
                 g.fx.shards(ox + ux * d, 0.5, oz + uz * d, 4, CHIPS, 6);
               }
-              g.blow(e, (X, Z) => Math.abs((X - ox) * uz - (Z - oz) * ux) < w / 2 + 0.2, c.dm * 1.6);
+              g.blow(e, shadow, c.dm * 1.6);
               if (c.two)
                 for (const q of [-1, 1])
                   for (let i = -3; i <= 3; i++) {
@@ -976,7 +977,7 @@ const MOVES = {
             if (last) L.x += i ? 1.2 : -1.2;
           });
           c.at(t, () => {
-            g.blow(e, (X, Z) => Math.hypot(X - x, Z - z) < r + 0.15 && g.hero.lift < 1.2, c.dm * (last ? 1.2 : 0.85));
+            g.blow(e, (X, Z) => Math.hypot(X - x, Z - z) < r && g.hero.lift < 1.2, c.dm * (last ? 1.2 : 0.85));
             g.fx.crack(x, z, r, 1.6, 0, 0xffa040);
             g.fx.dust(x, z, 9, r * 0.8);
             g.fx.burst(x, 0.4, z, 8, SUN, 7);

@@ -2,24 +2,51 @@
 import { BAG_SIZE, SLOTS, SETS, makeItem, itemLevel } from './items.js';
 import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
-import { DRILLS, SHELF_FOES } from './shelf.js';
-import { ORCHARD_DRILLS, ORCHARD_FOES } from './orchard.js';
-import { LAMP_DRILLS, LAMP_FOES } from './lamplit.js';
-import { STAIR_DRILLS, STAIR_FOES } from './stairway.js';
+import { FOES } from './data.js';
+import { DRILLS } from './shelf.js';
+import { ORCHARD_DRILLS } from './orchard.js';
+import { LAMP_DRILLS } from './lamplit.js';
+import { STAIR_DRILLS } from './stairway.js';
+import { CHAMPION_KINDS } from './champions.js';
 import { newAccount } from './saves.js';
 import { crafted, inBuild } from './inventory.js';
 import { trialOf, trialChoices, trialGear } from './trials.js';
 
-export const PACKS = { ...DRILLS, ...ORCHARD_DRILLS, ...LAMP_DRILLS, ...STAIR_DRILLS };
+// A direct comparison uses the same trait every visit. The roster also
+// limits which ?dev links can request a champion instead of an ordinary pack.
+const traits = {
+  votary: 'aegis', choir: 'blaze', hart: 'quick', candle: 'blaze', weaver: 'quick',
+  sentinel: 'aegis', solarius: 'blaze', seraph: 'quick', bellbearer: 'aegis',
+  usher: 'quick', keeper: 'aegis', mason: 'blaze',
+  cherub: 'blaze', gardener: 'aegis', graft: 'quick',
+};
+const pairs = new Map(CHAMPION_KINDS.map(kind => ['champion-' + kind, kind]));
+export const championKind = id => pairs.get(id);
+export const championTrait = id => traits[championKind(id)];
+export const PACKS = {
+  ...DRILLS, ...ORCHARD_DRILLS, ...LAMP_DRILLS, ...STAIR_DRILLS,
+  ...Object.fromEntries([...pairs].map(([id, kind]) => [id, { [kind]: 2 }])),
+};
 const CROWDS = { trellis: 'The Trellis', fountain: 'Fountain Court', waxworks: 'Waxworks', rehearsal: 'The Rehearsal' };
-export const packName = (id) => (SHELF_FOES[id] ?? ORCHARD_FOES[id] ?? LAMP_FOES[id] ?? STAIR_FOES[id])?.name ?? CROWDS[id];
-const drillSite = (id) => NODES[(Object.entries({ orchards: ORCHARD_DRILLS, lamps: LAMP_DRILLS, stair: STAIR_DRILLS }).find(([, d]) => Object.hasOwn(d, id))?.[0] ?? 'shelf') + '.arrival'];
+export function packName(id) {
+  if (!Object.hasOwn(PACKS, id)) return;
+  const kind = championKind(id);
+  return kind ? FOES[kind].name + ' pair' : FOES[id]?.name ?? CROWDS[id];
+}
+export function drillSite(id) {
+  if (!Object.hasOwn(PACKS, id)) return;
+  const kind = championKind(id) || id;
+  const region = Object.entries({ orchards: ORCHARD_DRILLS, lamps: LAMP_DRILLS, stair: STAIR_DRILLS })
+    .find(([, drills]) => Object.hasOwn(drills, kind))?.[0] ?? 'shelf';
+  return NODES[region + '.arrival'];
+}
 
 // A zero-length landing puts a chosen pack in the citadel. Omit omens so
 // the encounter can be repeated with the same enemy count and timing.
 export function drillVoyage(chart, hero, tier, drill) {
-  if (!Object.hasOwn(PACKS, drill)) return null;
-  return { ...voyage(chart, hero, drillSite(drill), tier, false), length: 0, omens: [], drill };
+  const site = drillSite(drill);
+  if (!site) return null;
+  return { ...voyage(chart, hero, site, tier, false), length: 0, omens: [], drill };
 }
 
 export const PRACTICE_MAX = 40;

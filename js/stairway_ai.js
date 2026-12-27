@@ -42,7 +42,7 @@ function prefect(g, e, dt, d, ang, go, speed) {
   if (!c) return;
   if (c.move === 'fork') {
     if (e.w > 0) return;
-    g.blow(e, (x, z) => under('cone', { x: e.x, z: e.z, r: 3.4, half: 0.7, yaw: e.face }, x, z), e.dmg);
+    g.blow(e, (x, z) => under('cone', { x: e.x, z: e.z, r: 3.4, half: 0.7, yaw: e.face }, x, z), e.dmg, undefined, 'fork');
     g.fx.slash(e.x, 1, e.z, e.face, 3.4, 1.4, 1, { c: 0xff684e, c2: GOLD });
     sfx('swing', 1, g.pan(e.x));
     return rest(g, e, 0.9, 1.6);
@@ -63,11 +63,11 @@ function prefect(g, e, dt, d, ang, go, speed) {
     if (f.st === 'wind') g.cancel(f);
     f.face = a;
     f.m.atk = 1;
-    for (const k of [-0.2, 0, 0.2]) g.shoot(f.x, f.z, a + k, 7.4, f.dmg, 0.28, { telegraph: 'enemy', shooter: f.kind });
+    for (const k of [-0.2, 0, 0.2]) g.shoot(f.x, f.z, a + k, 7.4, f.dmg, 0.28, { telegraph: 'enemy', shooter: f.kind, champion: f.elite?.id, move: 'count' });
     g.land(f, 0.5);
     f.cd = 2;
   }
-  if (!choir.length) for (const k of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, ang + k, 7, e.dmg * 0.7, 0.28, { telegraph: 'enemy', shooter: e.kind });
+  if (!choir.length) for (const k of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, ang + k, 7, e.dmg * 0.7, 0.28, { telegraph: 'enemy', shooter: e.kind, champion: e.elite?.id, move: 'count' });
   sfx(choir.length ? 'choir' : 'bolt', 1, g.pan(e.x));
   rest(g, e, 1.1, 2.6);
 }
@@ -101,7 +101,7 @@ function page(g, e, dt, d, ang, go, speed) {
   if (!e.tele && 1 - e.w / e.w0 > 0.28) { const { x, z, ...shape } = c.o; e.tele = g.fx.decal(c.kind, x, z, { ...shape, dur: e.w }); }
   if (e.w > 0) return;
   const { x, z, r, len, yaw, half } = c.o;
-  g.blow(e, (a, b) => under(c.kind, c.o, a, b), c.dmg);
+  g.blow(e, (a, b) => under(c.kind, c.o, a, b), c.dmg, undefined, 'pageEcho');
   if (c.kind === 'line') for (let u = 0.5; u < len; u += 0.8) g.fx.sparks(x + sin(yaw) * u, 0.5, z + cos(yaw) * u, 3, [INK, PALE], 6);
   else if (c.kind === 'cone') g.fx.slash(x, 0.9, z, yaw, r, half * 2, 1, { c: INK, c2: PALE });
   else g.fx.ring(x, z, r, INK, 0.4);
@@ -136,7 +136,7 @@ function imp(g, e, dt, d, ang, go, speed) {
   c.next -= dt;
   for (let i = 1; i <= n; i++) {
     const a = was + ((c.spin - was) * i) / n, x = e.x + sin(a) * c.ring, z = e.z + cos(a) * c.ring;
-    if (c.next <= 0 && g.blow(e, (px, pz) => hypot(px - x, pz - z) < BELL + 0.35, e.dmg)) {
+    if (c.next <= 0 && g.blow(e, (px, pz) => hypot(px - x, pz - z) < BELL + 0.35, e.dmg, undefined, 'bellSpin')) {
       c.next = 0.9;
       g.p.vx += sin(a) * 8;
       g.p.vz += cos(a) * 8;
@@ -212,7 +212,7 @@ function stall(g, e, dt, d, ang, go, speed) {
   if (!c) return e.st === 'charge' ? g.land(e, 0.4) : undefined;
   if (c.move === 'stamp') {
     if (e.w > 0) return;
-    g.blow(e, (x, z) => under('cone', { x: e.x, z: e.z, r: 4.6, half: 0.8, yaw: e.face }, x, z), e.dmg);
+    g.blow(e, (x, z) => under('cone', { x: e.x, z: e.z, r: 4.6, half: 0.8, yaw: e.face }, x, z), e.dmg, undefined, 'stamp');
     g.fx.ring(e.x + sin(e.face) * 1.6, e.z + cos(e.face) * 1.6, 3, DANGER, 0.35);
     g.fx.dust(e.x + sin(e.face) * 1.8, e.z + cos(e.face) * 1.8, 10, 1.6);
     g.shake(0.4);
@@ -230,7 +230,7 @@ function stall(g, e, dt, d, ang, go, speed) {
   e.x += sin(e.face) * v;
   e.z += cos(e.face) * v;
   g.world.clampPos(e, e.r);
-  if (!e.hitP && g.blow(e, (x, z) => hypot(x - e.x, z - e.z) < e.r + 0.7, e.dmg)) {
+  if (!e.hitP && g.blow(e, (x, z) => hypot(x - e.x, z - e.z) < e.r + 0.7, e.dmg, undefined, 'step')) {
     e.hitP = true;
     g.p.vx += sin(e.face) * 9;
     g.p.vz += cos(e.face) * 9;

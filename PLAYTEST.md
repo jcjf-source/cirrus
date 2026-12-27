@@ -20,16 +20,28 @@ The campaign has two realms. After the second ruler falls, you can revisit eithe
 
 **Menu → Controls** lets you reassign keys or move the action buttons to the other thumb.
 
+If you see **Unsaved** on Menu, open it to read the warning. You can export the current session from **Characters** before you close the page.
+
 ## Three things to try
 
 - **Try a fight twice.** If you die, what hit you? Could you tell where to move next time? If you win easily, how long did the boss last and did you have to dodge?
 - **Pick something to hunt.** In Gear, find a reward you’d like to wear. See if you can work out where it comes from and what changes when you choose Carry or Relight.
 - **Change one thing.** Try a different piece of gear, skill or fragment. Replay the same fight at the same tier. Did the change affect how you played?
 
+## Champions and equipment
+
+Look for a larger enemy with a winged helmet on its nameplate. Can you tell it apart from the regulars in a crowd? Fill its thin gold bar and press Attack up close while **Broken** shows. **Menu → Field guide → Champions** explains each symbol.
+
+Try dodging a Radiant champion’s volley once with sound, then again muted. Watch the spokes and the ring on the plate. After the fight, look for the crest over the guaranteed prize. Leave it on the ground and check the ship’s hold after the clear.
+
+If the Firmament shows **Review drops**, compare one leftover item and claim it. Check that it goes straight to the bag and that your worn gear stays in place.
+
+Open **Gear → Inspect** and swipe or drag across the figure. Try on a bag item, then use **Show worn** to compare the two at the same angle. On a phone, **Bag ↓** and **Worn ↑** take you between the inventory and the character. If an item clips through the figure or a button disappears, include the item name, viewing angle and screen orientation.
+
 ## What to share
 
 A sentence or a screenshot is enough. Include the boss or stage, what you tried, what happened and the device you played on. The build ID is at the bottom of Menu. If an attack was hard to read, mention whether you had sound on.
 
-For a fight that felt too easy, impossible or confusing, open **Combat report** from Menu, defeat or the Firmament. Use **Export** for one attempt and its comparison, or scroll down to export the last few together. Do this before closing the tab. Each revive starts another report and the game keeps six per hero.
+For a fight that felt too easy, impossible or confusing, open **Combat report** from Menu, defeat or the Firmament. Use **Export** for one attempt and its comparison, or scroll down to export the last few together. Do this before closing the tab. Reviving to continue a fight starts another report. If you and the boss fall together, the same report records both. The game keeps six per hero.
 
 Reports include build names you entered, equipment and combat numbers. Share a report only if you’re comfortable with that. The game doesn’t send it anywhere. Your crew backup contains your progress and isn’t needed for feedback.

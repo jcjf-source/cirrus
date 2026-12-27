@@ -127,8 +127,10 @@ function bounce(m, i) {
   e.landing = to;
   e.notice = 'Catch ' + (i + 1) + ' / ' + path.length;
   // a gold seal that tightens as it comes down: stand here
-  m.mark('circle', to.x, to.z, { r: CATCH, dur: duration, c: GOLD });
-  m.e.marks.push(g.fx.seal(to.x, to.z, CATCH * 0.94, duration * m.q, GOLD));
+  const mark = m.mark('circle', to.x, to.z, { r: CATCH, dur: duration, c: GOLD });
+  const seal = g.fx.seal(to.x, to.z, CATCH * 0.94, mark.dur, GOLD);
+  seal.elapsed = mark.elapsed;
+  e.marks.push(seal);
   moveSeed(m, duration, (u) => {
     seed.set(lerp(from.x, to.x, u), lerp(from.y, height, u) + 4 * u * (1 - u) * (i ? 2.9 : 3.6), lerp(from.z, to.z, u));
   }, () => {

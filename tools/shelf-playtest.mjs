@@ -3,6 +3,8 @@
 import { practiceCrew } from '../js/practice.js';
 import { guarding } from '../js/shelf.js';
 import { checkHarvest } from './harvest-playtest.mjs';
+import { checkPowers } from './power-playtest.mjs';
+import { checkChampionCombat } from './champion-combat-playtest.mjs';
 import { checkGrove } from './orchard-enemies-playtest.mjs';
 import { checkOrchards } from './orchard-playtest.mjs';
 
@@ -69,10 +71,49 @@ export async function shelfPlaytest() {
       const hp = g.p.hp;
       ready(usher);
       check(usher.m.move === 'blow', 'Bow starts the Usher’s staff sweep');
-      if (behind) place(g.p, 0, -2.5);
+      if (behind) {
+        place(g.p, 0, -2.5);
+        usher.jolt = 0.1;
+        const mark = usher.tele;
+        wait(() => usher.w < 0.08, 'last beat of the sweep');
+        check(!mark.dead && Math.abs(mark.t - (usher.w0 - usher.w)) < 1e-6, 'Staff warning stays in time through hit pause');
+      }
       wait(() => usher.st === 'rest', 'sweep');
       check(behind ? g.p.hp === hp : g.p.hp < hp, behind ? 'Safe behind the bow' : 'Staff hits in front');
     }
+
+    // A brief stun can wear off before the pillar was due. The abandoned
+    // cast must stay cancelled even after its caster starts moving again.
+    usher.stun = 12;
+    for (const kind of ['candle', 'weaver']) {
+      place(g.p, 0, 0);
+      g.p.hp = g.st.life;
+      const caster = g.spawn(kind, B.x, B.z - 6, g.bossAt, kind, false, true);
+      caster.born = 0;
+      caster.sp = 1.2;
+      if (kind === 'weaver') caster.m.move = 'blow';
+      ready(caster);
+      const marks = caster.pillars.map(({ mark }) => mark);
+      check(marks.length === (kind === 'candle' ? 1 : 3) && marks[0].dur === caster.w0,
+        caster.name + ' opens with a pillar on the cast clock');
+      g.cancel(caster);
+      caster.stun = 0.12;
+      caster.cd = 30;
+      ticks(44);
+      check(marks.every(m => m.dead) && g.p.hp === g.st.life, caster.name + ' leaves no hits after a short interrupt');
+      caster.stun = 12;
+    }
+
+    // The damaging rim used to extend beyond the Falling Candles mark.
+    const omens = g.s.omens;
+    g.s.omens = ['ash'];
+    g.pw.ash = g.p.inv = 0;
+    place(g.p, 0, 0);
+    step();
+    place(g.p, 2.1, 0);
+    wait(() => g.p.hp < g.st.life, 'Falling Candles impact', 40);
+    check(g.report.recent.at(-1)?.move === 'ash', 'The Falling Candles omen identifies its own hit');
+    g.s.omens = omens;
 
     const runner = await arena('runner');
     wait(() => runner.crowned && runner.flock.every((f) => guarding(f, runner)), 'crown');
@@ -211,7 +252,7 @@ export async function shelfPlaytest() {
       'The Doves have painted perches and pennants');
     wait(() => ninth.flock?.length === 8 && ninth.flock.every((f) => guarding(f, ninth)), 'eight guards');
     check(Math.abs(ninth.defend() - 0.2) < 0.001, 'All eight Doves protect the ninth');
-    check(ninth.flock.every(f => f.max === 220) && !ninth.cycle, 'All eight guards join before the first turn');
+    check(ninth.flock.every(f => f.max === 300) && !ninth.cycle, 'All eight guards join before the first turn');
     atCue(ninth, 'pass', 0.4);
     check(ninth.passing && !ninth.crownSign.visible, 'No false target while the crown is in flight');
     wait(() => ninth.crownSign.visible, 'mark the new carrier');
@@ -260,6 +301,12 @@ export async function shelfPlaytest() {
       Math.abs(dame.shade.r - dame.m.shadeRadius * dame.size) < 0.01, 'The actual canopy casts the safe circle');
     atCue(dame, 'shade', 0.94);
     const spot = dame.shade;
+    const atLeft = { x: B.x - 11, z: B.z + 2, mx: 0 };
+    const framing = dame.fight.focus(dame, atLeft);
+    const compact = g.cam.aspect < 1 || (g.in.touch && innerHeight <= 520);
+    check(compact ? framing?.span > Math.max(dame.x + dame.r, spot.x + spot.r) - atLeft.x &&
+      framing.x > atLeft.x && Number.isFinite(framing.z) : !framing,
+      'Compact framing includes Parasol and her moving shade');
     g.p.inv = 0;
     g.practice.safe = false;
     const sunHP = g.p.hp;
@@ -268,6 +315,7 @@ export async function shelfPlaytest() {
     check(g.p.hp === sunHP, 'Inside the shade survives the glare');
     place(g.p, 9, 0);
     wait(() => !dame.shade, 'first snap');
+    check(!dame.fight.focus(dame, g.p), 'The camera releases the shade after the snap');
     check(g.p.hp === sunHP, 'Leaving the shade dodges the snap');
     g.practice.safe = true;
     atCue(dame, 'thrust');
@@ -276,13 +324,19 @@ export async function shelfPlaytest() {
     g.practice.safe = false;
     place(g.p, 10, -2);
     g.p.inv = 0;
+    // Deliberately miss this lethal test at full life. The one-use
+    // death save lets us test the following snap in the same fight.
+    g.p.hp = g.st.life;
+    g.st.myth.husk = 1;
+    ui.hud();
+    check(document.querySelector('#boss em span:last-child').textContent.includes('LETHAL'), 'Lethal glare is announced');
     const outsideHP = g.p.hp;
     atCue(dame, 'tremble');
     check(g.p.hp < outsideHP, 'Uncovered ground burns at the end of the glide');
     atCue(dame, 'snap', 0.31);
-    // These are independent collision checks. Two deliberate mistakes in
-    // succession can kill a level-eight practice hero before the next cue.
-    check(!g.p.dead, 'A single missed glide is survivable in the practice kit');
+    check(!g.p.dead && g.pw.husk > g.time && g.report.recent.at(-1).damage >= outsideHP,
+      'Only the Empty Cuirass saved a full-life hero from the glare');
+    delete g.st.myth.husk;
     g.p.hp = g.st.life;
     const snapHP = g.p.hp;
     place(g.p, dame.shade.x - B.x, dame.shade.z - B.z);
@@ -371,6 +425,8 @@ export async function shelfPlaytest() {
     g.practice.safe = true;
     await arena('pascal');
     check(!g.world.solids.includes(rematch.basin) && !rematch.m.root.parent, 'Restarting practice retires the abandoned fountain');
+    await checkPowers({ g, arena, place, wait, step, check });
+    await checkChampionCombat({ g, arena, place, wait, check, ticks, step });
     await checkGrove({ g, arena, ready, place, wait, check, ticks, step, painted });
     await checkOrchards({ g, arena, place, wait, check, step, ticks, atCue });
     await checkHarvest({ g, arena, place, wait, atCue, check, step, ticks });
@@ -380,10 +436,32 @@ export async function shelfPlaytest() {
     check(g.world.g.getObjectByName('coals')?.count === 2 && fires.length === 2, 'Both flames sit in Aurelienne’s painted braziers');
     saint.hp = saint.max * 0.75;
     wait(() => saint.shield > 0, 'first prayer', 420);
+    const advice = document.getElementById('toast'), instruction = advice.textContent;
+    check(advice.classList.contains('show') && instruction.includes('Break the halo'), 'Prayer announces how to interrupt it');
+    const framesCourt = () => {
+      const rim = { x: B.x + B.r - 0.8, z: B.z };
+      const first = saint.frameTarget?.(rim);
+      ticks(16);
+      const target = saint.frameTarget?.(rim);
+      return g.cam.aspect < 1 ? first?.span < target?.span && Math.abs(target.x - B.x) < 0.001 &&
+        target.z === B.z && target.span >= B.r + 6 : !first && !target;
+    };
+    check(framesCourt(), 'Prayer keeps the halo in view from the edge on portrait');
     const beforePrayer = saint.hp;
     check(saint.shield === saint.max / 4 * 0.055, 'The timed halo retains its original break requirement');
+    g.damageFoe(saint, saint.shield * 0.43);
+    step();
+    ui.hud();
+    const prayerLabel = document.querySelector('#boss em');
+    check(prayerLabel.classList.contains('winding') && prayerLabel.textContent.includes('6 / 10'),
+      'The prayer shows the remaining halo segments as they break');
     g.damageFoe(saint, saint.shield);
     wait(() => saint.vuln > 0, 'broken halo');
+    check(!saint.frameTarget, 'Breaking the halo releases the camera');
+    check(!advice.classList.contains('show'), 'An early halo break also retires its instruction');
+    ui.hud();
+    check(!prayerLabel.classList.contains('winding') && prayerLabel.textContent.includes('Exposed'),
+      'Breaking the halo retires its warning and reveals the counter window');
     check(saint.shield === 0 && saint.hp === beforePrayer, 'Breaking the halo exposes Aurelienne without draining her health');
     saint.hp = saint.max * 0.26;
     wait(() => saint.phase === 2 && saint.shield > 0, 'second prayer', 420);
@@ -392,17 +470,128 @@ export async function shelfPlaytest() {
     // prayer should be able to hit the player in this check.
     const halo = saint.marks[0];
     wait(() => halo.dur - halo.t < 0.12, 'halo about to burst', 360);
+    g.p.hp = g.st.life;
     const rimHP = g.p.hp, prayingHP = saint.hp;
+    g.st.myth.husk = 1;
     g.practice.safe = false;
     g.p.inv = 0;
     wait(() => !saint.shield, 'prayer burst');
-    check(Math.hypot(g.p.x - B.x, g.p.z - B.z) > B.r - 1.5 && g.p.hp < rimHP,
+    check(g.pw.husk > g.time && g.report.recent.at(-1).damage >= rimHP, 'An intact halo is lethal even at full health');
+    delete g.st.myth.husk;
+    check(!g.p.dead && Math.hypot(g.p.x - B.x, g.p.z - B.z) > B.r - 1.5 && g.p.hp < rimHP,
       'An unbroken halo hits all the way to the arena wall');
     check(saint.hp === prayingHP + saint.max * 0.05, 'Only a completed prayer heals Aurelienne');
+    const feathers = g.quills.filter(f => !f.it.dead);
+    g.bossDrop(saint);
+    check(feathers.length && feathers.every(f => f.it.dead), 'Retiring a prayer also retires its flying feathers');
+    place(saint, 0, -5);
+    place(g.p, 0, 0);
+    g.p.hp = g.st.life;
+    g.p.inv = 0;
+    g.spearsMove(saint, g.bossTurn(saint));
+    wait(() => saint.marks.length, 'first spear');
+    const spear = saint.marks[0], previousHit = g.report.recent.at(-1);
+    wait(() => spear.dead || g.report.recent.at(-1) !== previousHit, 'spear impact');
+    const spearHit = g.report.recent.at(-1);
+    check(spear.dead && spearHit !== previousHit && spearHit?.move === 'spears' && spearHit.damage > 0,
+      'The spear warning lasts right up to the hit');
+    g.bossDrop(saint);
+    place(saint, 0, 0);
+    place(g.p, 0, 3.4);
+    g.cocoonMove(saint, g.bossTurn(saint));
+    const opening = saint.marks[0];
+    wait(() => opening.dur - opening.t < 0.19, 'wings about to open');
+    g.hero.face = 0;
+    g.p.dodges = 1;
+    g.p.cleanT = 0;
+    g.press('dodge');
+    wait(() => opening.dead, 'wings open');
+    check(g.p.act?.clean && Math.hypot(g.p.x - saint.x, g.p.z - saint.z) > 3.8,
+      'A late roll clear of the opening wings earns Perfect');
+    g.bossDrop(saint);
+    wait(() => !g.p.act, 'roll recovery');
+    place(saint, 0, -5);
+    place(g.p, 0, 0);
+    g.p.hp = g.st.life;
+    g.p.inv = 12;
+    g.beamMove(saint, g.bossTurn(saint));
+    wait(() => saint.marks.length === 3, 'tracking beam starts');
+    const beam = saint.marks[1];
+    wait(() => beam.dead, 'tracking beam ends');
+    g.p.inv = 0;
+    step();
+    check(g.p.hp === g.st.life, 'No invisible beam can hit after the line disappears');
     g.practice.safe = true;
-    await arena('stag');
+    g.bossDrop(saint);
+    g.clapMove(saint, g.bossTurn(saint));
+    check(framesCourt(), 'Clap keeps the origin of its wedge visible on portrait');
+    g.bossDrop(saint);
+    check(!saint.frameTarget, 'An interrupted clap releases the camera');
+    g.judgeMove(saint, g.bossTurn(saint));
+    ui.dismissToast(instruction);
+    check(advice.classList.contains('show') && advice.textContent === 'Hide in the dark',
+      'An earlier instruction cannot dismiss the next one');
+    const judgement = saint.marks[0];
+    check(framesCourt(), 'Judgement frames the court without choosing a shelter');
+    wait(() => judgement.dead, 'Judgement resolves');
+    check(!saint.frameTarget, 'Judgement releases the camera on impact');
+
+    // A bleed can take her with you. Keep the fatal attempt even when
+    // the player rises before her halo lands.
+    const attempt = g.report, clears = g.s.clears;
+    g.practice.safe = false;
+    g.st.thorns = g.p.inv = g.pw.ward = 0;
+    g.p.hp = saint.hp = 1;
+    saint.bleed = 4;
+    g.bossHit(800, saint, 'judge');
+    wait(() => g.mode === 'dead' && g.bossDead, 'shared fall');
+    check(g.p.hp === 0 && !g.s.finished && document.getElementById('retry-cost').textContent.includes('both fell'),
+      'Both deaths are visible before the clear payout');
+    document.getElementById('rise').click();
+    wait(() => g.s.finished, 'shared fall rewards');
+    check(g.report === attempt && attempt.fellOnClear && attempt.result === 'clear' && attempt.payout?.complete &&
+      attempt.recent.at(-1)?.after === 0 && g.s.clears === clears + 1,
+      'Rising during the outro keeps one report with both the fatal hit and the clear');
+
+    const stag = await arena('stag');
+    stag.force = 'reap';
+    wait(() => stag.marks.some(m => m.tell === 'Antler sweep'), 'antler sweep', 420);
+    ui.hud();
+    check(prayerLabel.textContent.includes('Antler sweep') && prayerLabel.classList.contains('winding'),
+      'Florimond announces the antler sweep on his own clock');
     check(g.world.g.getObjectByName('antlers')?.children[0]?.material.map && !g.world.g.getObjectByName('coals'),
       'Florimond’s antlers replace the Shelf decorations');
+    place(g.p, 0, 3);
+    stag.force = 'cage';
+    wait(() => stag.marks.some(m => m.tell === 'Thorn cage'), 'rising boughs');
+    const cage = stag.marks.filter(m => m.tell === 'Thorn cage');
+    check(cage.length === 1 && Math.hypot(cage[0].mesh.position.x - g.p.x, cage[0].mesh.position.z - g.p.z) < 0.01,
+      'The rising boughs mark one continuous ring around the player');
+    g.practice.safe = false;
+    const beforeCage = g.p.hp;
+    g.p.inv = 0;
+    place(g.p, 4.1, 3);
+    wait(() => cage[0].dead, 'boughs rise');
+    check(g.p.hp < beforeCage && g.foes.filter(f => f.name === 'Bough').length === 12,
+      'The ring strikes before the twelve boughs can be cut');
+    // A shielded player at one life must survive a fully absorbed hit.
+    g.p.hp = 1;
+    g.p.inv = 0;
+    g.pw.gift = { id: 'aegis', name: 'Hallowed', t: 20 };
+    g.pw.giftT = 0;
+    g.useGift(1 / 30);
+    const ward = g.pw.ward;
+    g.blow(stag, () => true, 1, 'boss', 'cage');
+    check(g.p.hp >= 1 && !g.p.dead && g.p.inv > 0 && g.pw.ward < ward && g.report.recent.at(-1).damage === 0,
+      'A stolen shield can stop a blow completely at one life');
+    g.practice.safe = true;
+    g.p.dodges = 1;
+    g.p.cleanT = 0;
+    g.press('dodge');
+    step();
+    const safeHp = g.p.hp;
+    g.blow(stag, () => true, stag.dmg, 'boss', 'close');
+    check(g.p.act?.clean && g.p.hp === safeHp, 'Invulnerable practice rewards a timed roll through a hit');
     return results;
   } finally {
     Object.assign(g.practice, original);

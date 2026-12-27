@@ -152,10 +152,10 @@ const NOTHING = new T.BufferGeometry();
 for (const [k, w] of Object.entries({ position: 3, normal: 3, color: 3, skinIndex: 4, skinWeight: 4 }))
   NOTHING.setAttribute(k, new T.BufferAttribute(new Float32Array(3 * w), w));
 NOTHING.userData.keep = 1;
-const dress = (look, key) => {
+const dress = (look, key, fitting = false) => {
   const on = suits(look),
     // the whole Regalia of the Storm on him: the ring as well
-    G = [...SLOTS.map((s) => [piece(s, look[s])[key], suitOf(look, s)]), look.set === 'storm' && [gear('storm')?.mesh.ring[key], 'storm']].filter((q) => q?.[0]),
+    G = [...SLOTS.map((s) => [piece(s, look[s])[key], suitOf(look, s), look[s]]), look.set === 'storm' && [gear('storm')?.mesh.ring[key], 'storm']].filter((q) => q?.[0]),
     U = G.map(([m]) => laid(m)),
     n = U.reduce((a, g) => a + g.attributes.position.count, 0),
     out = new T.BufferGeometry();
@@ -183,12 +183,18 @@ const dress = (look, key) => {
     out.setAttribute(k, new T.BufferAttribute(a, w, !!norm));
   }
   const I = [];
+  // A single draw may include pieces from different suits. Only the
+  // close-up needs the per-piece metal finish from the Armoury.
+  const finish = fitting ? new Uint8Array(n) : null;
   let o = 0;
-  for (const g of U) {
+  for (let j = 0; j < U.length; j++) {
+    const g = U[j];
+    if (finish) finish.fill(G[j][2] || 0, o, o + g.attributes.position.count);
     for (const i of g.index.array) I.push(i + o);
     o += g.attributes.position.count;
   }
   out.setIndex(I);
+  if (finish) out.setAttribute('finishTier', new T.BufferAttribute(finish, 1));
   if (key === 'main') out.setAttribute('wear', worn(out));
   tailor(out);
   out.userData.keep = 1;
@@ -292,8 +298,9 @@ export function pendingOutfit(look, sword) {
 }
 
 export class Hero extends Limbs {
-  constructor(scene) {
+  constructor(scene, fitting = false) {
     super();
+    this.fitting = fitting;
     this.root = new T.Group();
     this.body = new T.Group();
     this.root.add(this.body);
@@ -430,7 +437,7 @@ export class Hero extends Limbs {
   }
   applyLook(look) {
     const S = this.skins,
-      body = dress(look, 'main'),
+      body = dress(look, 'main', this.fitting),
       low = dress(look, 'low'),
       glow = dress(look, 'glow'),
       dye = REGALIA[look.set],

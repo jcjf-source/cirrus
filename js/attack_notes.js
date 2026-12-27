@@ -1,0 +1,171 @@
+// Advice belongs to the blow, not to whatever the attacker is doing when
+// the death screen opens. Only the recorded keys cross the report boundary.
+import { SKILLS } from './data.js';
+
+const notes = {
+  pascal: {
+    brace: ['Shield rush', 'Step out of the lane as he charges. A miss sends him over the rim.'],
+    steps: ['Rippling steps', 'Move sideways off the stairs or roll towards Pascal through a rising step.'],
+    slam: ['Overhead slam', 'Leave the circle as the mace rises. He can aim the next slam again.'],
+    swing: ['Mace sweep', 'Get behind the mace. When the shield breaks, watch for a second sweep.'],
+  },
+  doves: {
+    pass: ['Crown volley', 'Follow the flying crown. The bird that catches it fires a fan of feathers.'],
+    scatter: ['Scatter', 'Leave the circle beneath the queen when the flock breaks formation.'],
+    flock: ['Flock dive', 'Cross the dive lanes sideways. The birds strike one after another.'],
+    wire: ['Thorn wire', 'Kill or displace a bird to break its wire before the strands tighten.'],
+    gust: ['Wing gust', 'Circle behind the queen as she spreads her wings.'],
+    dive: ['Talon dive', 'Move out of the landing circle while the queen is overhead.'],
+    scream: ['Scream', 'Leave the inner circle, then slip between the feathers flying out.'],
+  },
+  parasol: {
+    shade: ['Black sun', 'Follow the moving shadow. Stay inside it until the ribs start to shake.'],
+    snap: ['Canopy snap', 'Leave the shadow when the ribs tremble and the canopy turns red.'],
+    thrust: ['Lance', 'Sidestep the narrow line before the tip reaches you.'],
+    spin: ['Spark wheel', 'Back away from the spinning canopy and watch for the sparks.'],
+    sparks: ['Flying sparks', 'Move between the spokes. The next volley turns with the canopy.'],
+    curtsey: ['Curtsey sweep', 'The curtsey leads into a sweep. Roll behind her as she rises.'],
+    sweep: ['Wide sweep', 'Roll behind the canopy as she finishes her curtsey.'],
+    tendrils: ['Grasping shadow', 'Leave the marked circle. Roll or leap to escape a grasp.'],
+  },
+  guest: {
+    sweep: ['Wide sweep', 'Stay beyond the sword tip or dodge through the blade.'],
+    slam: ['Overhead slam', 'Step to the side of the sword line before it falls.'],
+    slap: ['Palm strike', 'Back away from his open hand, then roll through the wave.'],
+    wave: ['Rising wave', 'Roll towards the hand through the red edge of the wave.'],
+    vault: ['Over the rim', 'Leave the landing circle. He can chase you once he leaves the pool.'],
+  },
+  aurelienne: {
+    sweep: ['Wing sweep', 'Get behind her raised wing. Watch which wing she draws back next.'],
+    spears: ['Spears of light', 'Keep moving out of each new circle as she raises her hand.'],
+    rings: ['Feather rings', 'Watch for the gap in each ring. There is more room away from her wings.'],
+    clap: ['Wall of light', 'Move into the violet wedge before her hands meet.'],
+    cocoon: ['Opening wings', 'Clear the circle around her and face the feathers as they spread.'],
+    plumes: ['Curving plumes', 'Step between the curving feathers as her wings open.'],
+    charge: ['Winged rush', 'Move across the marked lane. Wait for each new direction before dodging.'],
+    beam: ['Tracking beam', 'Circle close to her to outrun the beam as it turns.'],
+    judge: ['Judgement', 'Reach a violet pool before the floor burns.'],
+    quills: ['Prayer feathers', 'Slip between the feathers while you strike the halo.'],
+    pray: ['Halo burst', 'Break the gold halo before she finishes praying. The blast fills the room.'],
+  },
+  widow: {
+    drop: ['Falling Widow', 'Back away after the last cut. Strike once she lands.'],
+    travel: ['Silk lash', 'Step off the strand or cut a gold knot before she pulls it tight.'],
+    lash: ['Whip', 'Step across the marked line. Cut a gold knot to interrupt the lash.'],
+  },
+  pippin: {
+    hop: ['Hop', 'Step out of his shadow before he lands.'],
+    slam: ['Overhead slam', 'Leave the wide landing circle while he is in the air.'],
+    pray: ['Prayer', 'Slip between the thorns as they fan out from his hands.'],
+    scatter: ['Scatter', 'Find a gap in the ring of thorns. A second ring can follow.'],
+    split: ['Splitting husk', 'Step away as the husk opens, then look for the gold landing circle.'],
+    empty: ['Seed thorns', 'Stand in the gold circle as the seed lands. A missed catch sprays thorns.'],
+  },
+  gleaner: {
+    reap: ['Reaping sweep', 'Move behind the scythe and watch for its return.'],
+    return: ['Backswing', 'The blade comes back. Dodge the second arc before closing in.'],
+    furrow: ['Furrows', 'Step across the cut and watch for another line across the floor.'],
+    thorn: ['Thorns', 'Slip through the turning gaps. Reach the red fruit first to deny this attack.'],
+    honey: ['Honey', 'Keep moving as each new circle forms. Take the gold fruit before the Gleaner.'],
+    frost: ['Frost', 'Step diagonally out of the cross. Reach the blue fruit first.'],
+  },
+  banquet: {
+    row: ['Rising row', 'Leave the raised row or break the gold lid and stand in the blue gap.'],
+    column: ['Rising column', 'Move sideways out of the column or wedge the jaws in the blue gap.'],
+    crawl: ['Lunge', 'Cross the marked lane before the mouth lunges.'],
+    gnash: ['Gnash', 'Move behind the jaws as the teeth open.'],
+    crumbs: ['Feeding trail', 'Keep moving. Each small mouth bites where you just stood.'],
+  },
+  stag: {
+    reap: ['Antler sweep', 'Slip behind his head or leap over the low sweep.'],
+    cross: ['Antler charge', 'Move across the marked lane. He can turn for a second pass.'],
+    stamp: ['Hoof slam', 'Leave the landing circle, then watch the shockwave at your feet.'],
+    shock: ['Hoof shockwave', 'Leap over the ring or roll through its red edge.'],
+    fruit: ['Falling fruit', 'Step out of the circles. Strike the fruit that stays on the floor.'],
+    burst: ['Ripe fruit', 'Hit the fallen fruit back at Florimond before it bursts.'],
+    cage: ['Rising boughs', 'Move clear of the ring where the branches rise.'],
+    close: ['Closing cage', 'Break a bough and leave through the opening before the branches close.'],
+    lap: ['Rim charge', 'Move away from the outer edge, then sidestep the charge through the middle.'],
+    lapShot: ['Inward volley', 'Watch the rim for shots as he circles the court.'],
+    stampede: ['Stampede', 'Stand between the marked lanes. Watch for a new opening on each pass.'],
+    shed: ['Shedding', 'Give him room as he shakes. Watch for the spiral coming back.'],
+    return: ['Returning spiral', 'Follow a gap in the spiral until it returns to him.'],
+    grasp: ['Grasping hands', 'Keep moving across the circles as the hands reach up.'],
+  },
+};
+
+const threats = {
+  pounce: ['Porcelain pounce', 'Step across the narrow lane. The Hound commits as soon as it crouches.'],
+  pilgrim: ['Candle sweep', 'Move behind the raised candle or back out of the short fan.'],
+  fledge: ['Diving strike', 'The Fledgling aims ahead of you. Change direction when the circle appears.'],
+  wisp: ['Light burst', 'Leave the small circle as the Wisp swells.'],
+  choir: ['Choir volley', 'Step sideways as the singers fire together.'],
+  thrust: ['Sword thrust', 'Move across the narrow mark before the Votary steps forward.'],
+  slash: ['Sword sweep', 'Dodge behind the Votary as the sword comes across.'],
+  weaver: ['Halo strike', 'Keep moving. A new ring forms beyond the first one.'],
+  weave: ['Curving bolts', 'Watch the curve and cross the pattern between shots.'],
+  rush: ['Charge', 'Sidestep the charge and strike as the enemy recovers.'],
+  candle: ['Pillar of light', 'Leave the marked circle before the light strikes.'],
+  seraph: ['Glass volley', 'Back away until you can step between the shards.'],
+  toll: ['Bell toll', 'Step outside the marked ring or roll as the bell sounds.'],
+  slam: ['Heavy slam', 'Step away from the impact circle in front of the weapon.'],
+  cleave: ['Heavy sweep', 'Get behind the raised weapon before it sweeps across.'],
+  blaze: ['Blazing volley', 'Step between the bolts as the ring expands.'],
+  shards: ['Shrapnel Saints', 'Leave room around fallen enemies until the sparks pass.'],
+  ash: ['Falling Candles', 'Move out of the circle that forms under your feet. The light falls where you were.'],
+  bow: ['Staff sweep', 'Step behind the Usher as he bows. Strike while the staff is low.'],
+  basin: ['Basin rush', 'Sidestep near a wall and strike after the basin shatters.'],
+  crown: ['Crown volley', 'Move between the two shots. Pull the Runner away from its Wisps.'],
+  spray: ['Water bolt', 'Sidestep the shot and close on the Mason between casts.'],
+  water: ['Wall jet', 'Cross through the middle or break a panel before the water fires.'],
+  fruit: ['Falling pear', 'Lead the pear over an enemy, then step out of its shadow.'],
+  hedge: ['Thorn hedge', 'Cut a gold stake before the hedge grows. Roll through a grown hedge.'],
+  thorn: ['Thorn volley', 'Step between the three thorns or circle behind the Gardener.'],
+  bite: ['Orchard bite', 'Leave the moving petals. Cross while the Maw is chewing.'],
+  graftSwing: ['Grafted antlers', 'Stay close under the antlers during the swing or move beyond their reach.'],
+  graftCharge: ['Grafted charge', 'Step off the marked lane as the Hart lowers its head.'],
+  spill: ['Wax spill', 'Get behind the raised vat. Stagger the Porter as it tips to drench it in wax and leave it exposed.'],
+  shove: ['Vat shove', 'At close range, step behind the Porter or back out of the short fan.'],
+  wick: ['Burning wick', 'Move clear of the black line as the Runner turns. The flame travels back to the start of the run.'],
+  waxFire: ['Burning wax', 'Leave the burning pools. Lure a Wax Knight through the flames to soften its shield.'],
+  waxGuard: ['Wax shield', 'Lead the Knight through a burning wick or pool. Land the third swing of your sword while the wax is soft to break the shield.'],
+  mace: ['Mace sweep', 'Dodge behind the Knight when the fan appears. Strike as the mace comes down.'],
+  light: ['Stolen flame', 'Stun the Thief to make it drop the flame. Otherwise it strengthens a nearby ally or itself.'],
+  claws: ['Claw swipe', 'Stay outside the short fan, then close in before the next flame drops.'],
+  count: ['Counted volley', 'Stagger the Prefect during the count. If the third ring appears, move sideways as the bolts fly.'],
+  fork: ['Fork sweep', 'Slip behind the Prefect when the fork rises. It swings in a short fan.'],
+  pageEcho: ['Echoed mark', 'Watch for a pale flash on the floor. Stay clear when the same outline appears again.'],
+  bellSpin: ['Swinging bell', 'Step inside the widening ring just after the bell passes. It can hit again on the next turn.'],
+  stamp: ['Stall stamp', 'Circle behind the Stall as it lifts its feet. Stay out of the fan in front.'],
+  step: ['Lurching step', 'Sidestep the marked lane, then hit the exposed legs as the Stall goes by.'],
+  jet: ['Fountain jet', 'Leave the line before the water fires. Lure a guard into its path.'],
+  pear: ['Windfall', 'Step out of the shadow, then collect the fallen pear.'],
+  reflection: ['False reflection', 'Stand still and watch for the reflection that draws first.'],
+};
+
+const echo = {
+  attack: 'Sword swing', execute: 'Execution', heavy: 'Heavy swing',
+  chain: SKILLS.chain.name, roar: SKILLS.roar.name, leap: SKILLS.leap.name,
+  night: SKILLS.night.name, whirl: SKILLS.whirl.name, fissure: SKILLS.fissure.name,
+};
+const reflection = 'The doubles repeat your last three moves. Mix a roll into the sequence to leave a safe beat.';
+
+// Enumerate the same counters used by defeat and combat reports. Reflections
+// share one instruction, so give the Guest a single entry for all his doubles.
+export function courtNotes(boss) {
+  const list = Object.entries(notes[boss] || {}).map(([move, [name, hint]]) => ({ move, name, hint }));
+  if (boss === 'guest') list.push({ move: 'echo', name: 'Reflected attacks', hint: reflection });
+  return list;
+}
+
+export function attackNote(boss, hit) {
+  const move = hit?.move;
+  if (typeof move !== 'string' || !move) return;
+  const court = hit.id === 'boss';
+  if (court && boss === 'guest' && move.startsWith('echo-')) {
+    const id = move.slice(5);
+    if (Object.hasOwn(echo, id)) return { name: 'Reflected ' + echo[id], hint: reflection };
+  }
+  const pair = (court ? notes[boss] : threats)?.[move];
+  if (Array.isArray(pair)) return { name: pair[0], hint: pair[1] };
+}

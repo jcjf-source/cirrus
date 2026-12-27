@@ -92,6 +92,8 @@ export async function checkOrchards({ g, arena, place, wait, check, step, ticks,
   check(near(centre, p.m.seedAt), 'The visible seed keeps up with its world-space catch point');
   g.harm(p, 1e8);
   check(p.hp === p.max, 'An empty husk shrugs off damage');
+  const [catchMark, seal] = p.marks.slice(-2);
+  check(!seal.dead && Math.abs(catchMark.t - seal.t) < 1e-6, 'The gold seal and the catch circle close together');
   standBySeed(1.99);
   wait(() => p.landing !== p.bounces[0], 'first seed impact');
   check(p.m.court.move === 'grounded' && !p.landing, 'One centimetre inside the ring catches the seed');

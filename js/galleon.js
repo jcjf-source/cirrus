@@ -4,6 +4,7 @@
 import { T, TAU, lerp, clamp, pbr, sph, cyl, cone, box } from './gfx.js';
 import { Kit, seeThrough, lathe, sheet as surface } from './props.js';
 import { sheet as picture } from './painted.js';
+import { sceneryBundle } from './scenery_load.js';
 import { AT, CARVE } from './mesh/unlit.js';
 
 const M = 70,
@@ -30,7 +31,7 @@ const U = { uArt: { value: flat(80, 60, 45, 128) }, uSlope: { value: flat(128, 1
 let asked = null;
 // true once the painting is here. Until then the ship is plain dark wood and brass; no need to wait, but nobody minds if you do
 export const fetchUnlit = () =>
-  (asked ??= Promise.all([picture(ART), picture(SLOPE)]).then(
+  (asked ??= sceneryBundle([picture(ART), picture(SLOPE)],
     ([a, n]) => {
       n.colorSpace = T.NoColorSpace;
       n.needsUpdate = true;

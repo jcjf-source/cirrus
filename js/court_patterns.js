@@ -26,6 +26,17 @@ function shield(m, kind, count, r, factor = 0.25) {
   m.e.defend = () => standing() ? factor : 1;
   return standing;
 }
+// A late kill on the far side of the ring used to leave no time to
+// reach the boss. Pay out the opening once, including between volleys.
+function breakGuard(m, standing) {
+  m.during(4.1, () => {
+    if (standing()) return;
+    const duration = Math.max(m.e.next, 2.8 * m.q);
+    m.e.next = duration;
+    m.exposed(duration);
+    return false;
+  });
+}
 function intercept(m, miss, at = closeTo(m), delay = 1.9) {
   m.offering(at, delay, () => m.exposed(), miss);
   m.end(delay + 1.5);
@@ -237,8 +248,9 @@ export const patterns = {
   },
   oria(m) {
     const wings = shield(m, 'seraph', 2, 8, 0.55);
+    breakGuard(m, wings);
     for (let i = 0; i < 3; i++) m.at(1.3 * i, () => {
-      if (!wings()) return m.exposed();
+      if (!wings()) return;
       for (const f of m.g.foes) if (!f.dead && f.pack === 'boss' && f !== m.e) {
         m.line(f, offset(f, direction(f, m.p), 24), 3.2, 1.1);
       }
@@ -359,8 +371,9 @@ export const patterns = {
   // The Beyond
   collector(m) {
     const sockets = shield(m, 'candle', 3, 7, 0.7);
+    breakGuard(m, sockets);
     for (let i = 0; i < 3; i++) m.at(i * 1.2, () => {
-      if (!sockets()) return m.exposed();
+      if (!sockets()) return;
       m.volley(m.B, sockets() * 4, i, PI * 2, 6, 0.3);
       m.pulse(m.p, 3, 1.1);
     });

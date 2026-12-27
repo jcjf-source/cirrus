@@ -4,6 +4,10 @@
   touch-action: pan-y;
   padding: calc(10px + var(--st)) calc(25px + var(--sr)) calc(22px + var(--sb)) calc(25px + var(--sl));
   font-size: 15px;
+  background:
+    radial-gradient(ellipse 75% 80% at 53% 0, #13191e3d, #0b0b12b0),
+    var(--marble) center 30% / clamp(900px, 110%, 1620px) auto, #0d0d12;
+  scroll-padding-block: calc(12px + var(--st)) calc(14px + var(--sb));
 }
 #voyage > * { width: min(100%, 1390px); margin-inline: auto; }
 .skybar {
@@ -16,31 +20,54 @@
 .skybar button { justify-self: start; }
 #to-arts { justify-self: end; }
 #routes { flex: 1 0 auto; display: flex; flex-direction: column; }
-.course-tabs, .course-foot, .course-foot label, #socket-link, .tier-choice, .sail-row, .course-legend {
+.course-tabs, .course-tools, .course-foot, .course-foot label, .course-tools button,
+.course-foot button, .sun-choice button, .tier-choice, .sail-row, .course-legend {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
+.course-tools button, .course-foot button, .sun-choice button {
+  gap: 6px;
+  padding-inline: 12px;
+  line-height: 1.2;
+}
+.course-tools img, .course-foot img, .sun-choice img {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  margin-block: -4px;
+  filter: drop-shadow(0 2px 2px #030205);
+}
+.sun-choice button { padding-block: 5px; }
+.sun-choice small { display: block; color: #cdbd9f; font-size: 12px; }
+.sun-choice [aria-pressed=true] small { color: #ffe4b4; }
+#to-gear small { color: #ffcf79; font-size: inherit; }
+.practice-foot { margin-top: 8px; }
+.course-foot label { text-shadow: 0 1px 4px #000, 0 0 8px #000; }
 #voyage select {
   padding: 6px 12px;
   min-height: 44px;
   touch-action: manipulation;
   border: 1px solid #93703e;
-  background: #19171b;
+  background: linear-gradient(#292326, #151317);
+  background-color: #19171b;
   color: #ffe4b5;
   font: 700 16px/1.3 var(--serif);
   cursor: pointer;
 }
-#voyage select:focus-visible { outline: 2px solid var(--rose); }
-#voyage button.quiet[aria-pressed=true], .faces-choice [aria-pressed=true] {
+#voyage :is(select, button):focus-visible, #crown-book :is(select, button):focus-visible {
+  outline: 2px solid #ffe6a1;
+  outline-offset: 2px;
+}
+#voyage button.quiet[aria-pressed=true] {
   color: #ffe49b;
   border-image-source: url('art/ui/tab.webp');
   background: #55432e66;
 }
 .course-grid {
   display: grid;
-  grid-template-columns: minmax(0,1fr) clamp(330px, 28vw, 400px);
+  grid-template-columns: minmax(0,1fr) clamp(350px, 32vw, 424px);
   flex: 1;
   align-items: stretch;
   margin: 16px 0;
@@ -58,8 +85,12 @@
   flex-direction: column;
   padding: 20px 12px;
   overflow: hidden;
-  background: radial-gradient(ellipse at 51% 52%, #45304955, transparent 58%),
-    radial-gradient(ellipse at 25% 80%, #263d5355, transparent 63%), #0c0c13ba;
+  background: radial-gradient(ellipse at 58% 55%, #5234576b, transparent 60%),
+    radial-gradient(ellipse at 18% 70%, #36557661, transparent 64%), #0b0c14f2;
+}
+.route-view[data-realm=orchards] {
+  background: radial-gradient(ellipse at 54% 56%, #78463558, transparent 58%),
+    radial-gradient(ellipse at 80% 27%, #29595f78, transparent 66%), #100d16f2;
 }
 .route-view::before, .route-view::after {
   position: absolute;
@@ -94,7 +125,7 @@
   letter-spacing: 1.7px;
   text-transform: uppercase;
 }
-.region-title p, .course-help, .course-desc, .course-legend, #characters p, .gem-row p, #reliquary > p {
+.region-title p, .course-help, .course-desc, .course-legend, #characters p {
   color: #c3b9aa;
   font-size: 14px;
   line-height: 1.35;
@@ -111,6 +142,7 @@
   stroke-linecap: round;
 }
 .constellation path.lit { stroke: #efbf68; stroke-width: 2.3; }
+.constellation path.course { stroke: #ffe6a5; stroke-width: 2.8; stroke-dasharray: 6 5; }
 .high-chart { display: none; }
 .destination {
   position: absolute;
@@ -123,6 +155,7 @@
   border: 0;
   background: none;
   overflow: visible;
+  scroll-margin-block: 12px 60px;
 }
 .destination > span { display: block; width: 100%; height: 100%; }
 .destination img, .destination svg {
@@ -139,9 +172,18 @@
   width: max-content;
   max-width: clamp(88px, 8.5vw, 132px);
   transform: translateX(-50%);
-  text-shadow: 0 1px 3px #000, 0 1px 6px #000;
+  text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 8px #000;
   font: 700 14px/1.14 var(--serif);
   text-wrap: balance;
+}
+.destination b::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #0d0c13b8;
+  border-radius: 50%;
+  filter: blur(3px);
 }
 .destination i {
   position: absolute;
@@ -155,10 +197,12 @@
   border: 1px solid currentColor;
   color: #ffcf71;
 }
-.destination.locked { color: #aaa3a0; }
+.destination.locked { color: #c0b6ae; }
 .destination.locked img, .destination.locked svg { opacity: .57; filter: grayscale(1); }
 .destination.locked i { color: #918785; }
 .destination.won i { color: #9de8c8; background: #152d2d; }
+.destination.available i { background: #42251c; color: #ffe7a4; }
+.destination.available { color: #ffdc91; }
 .destination[aria-pressed=true], .destination:hover { color: #ffe6a6; z-index: 1; }
 .destination[aria-pressed=true]::before {
   content: '';
@@ -170,7 +214,15 @@
   box-shadow: inset 0 0 20px #ffc46444, 0 0 16px #ffca664f, 0 0 0 4px #c49b5330;
 }
 .destination[aria-pressed=true] b { top: 114%; }
-.destination:hover img, .destination:hover svg { transform: scale(1.07); }
+.destination:focus-visible { border-radius: 50%; }
+@media (hover: hover) {
+  .destination:hover img, .destination:hover svg { transform: scale(1.07); }
+  #voyage button:not(:disabled):hover { filter: brightness(1.17); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .destination img, .destination svg { transition: none; }
+}
+body.steady .destination :is(img,svg) { transition: none; }
 .course-legend { flex-wrap: wrap; font-size: 12px; gap: 8px 18px; }
 .course-legend span:first-child { color: #ffe199; }
 .course-legend span:nth-child(2) { color: #9de8c8; }
@@ -178,10 +230,25 @@
 .descent-art { text-align: center; margin: auto; padding: 40px; }
 .descent-art img { margin: auto; width: min(180px, 48vw); }
 .descent-art h3 { font-size: 24px; color: #ffdf99; margin-block: 8px; }
-.course-panel { display: flex; flex-direction: column; padding: clamp(16px, 2vw, 28px); gap: 13px; }
+.course-panel {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 2vw, 28px);
+  gap: 12px;
+  background:
+    linear-gradient(120deg, #18141ae5, #0d0c12f5 63%, #14131ced),
+    var(--marble) 60% 20% / 840px auto, #100f15;
+}
 .course-title { display: flex; align-items: center; gap: 12px; }
 .course-title :is(img,svg) { width: 68px; height: 68px; flex: none; }
-.course-title h3 { color: #ffe6b0; font-size: 23px; }
+.course-title h3 { color: #ffe6b0; font-size: 23px; margin-block: 2px; outline: none; overflow-wrap: anywhere; }
+.course-title h3:focus-visible { text-decoration: underline 1px #efc587a0; text-underline-offset: 3px; }
+.course-title span { color: #d5c7b3; font-size: 13px; }
+.course-opens { margin-top: -6px; font-size: 14px; color: #cdc3b1; }
+.course-opens b { color: #f7d99e; font-weight: 400; }
+.sailing-note, .crown-plan p.sailing-note {
+  color: #f2c2a1; font-size: 13px; line-height: 1.3;
+}
 .course-lock, .course-loot {
   padding-block: 12px;
   border-block: 1px solid #d7aa6233;
@@ -219,26 +286,39 @@
 .omen img { width: 37px; height: 37px; flex: none; }
 .omen b { color: #ffca99; }
 .sun-choice { display: grid; grid-template-columns: 1fr 1fr; margin-top: auto; gap: 4px; }
-.course-help { font-size: 13px; }
+.course-help { font-size: 13px; color: #d8cfbf; }
 .sail-row { justify-content: space-between; }
-.tier-choice button { width: 38px; padding: 4px; font-size: 19px; }
-.tier-choice b { font-size: 14px; }
+.tier-choice button { width: 44px; padding: 4px; font-size: 19px; }
+.tier-choice b { font-size: 14px; white-space: nowrap; }
 #depart { min-height: 48px; font-size: 18px; flex: 1; }
 .course-tabs, .course-foot { flex-wrap: wrap; }
-#crown-open.main { min-width: 132px; }
 #depart[data-end-run] { font-size: 14px; color: #4d1919; }
-@media (max-width: 880px) {
-  .course-tabs { flex-wrap: wrap; }
-  .course-tabs:has(#trial-open) #region { flex: 1 1 48%; }
-  .course-tabs:has(#trial-open) :is(#trial-open, #chart-report) { flex: 1 0 40%; }
-  .course-tabs:not(:has(#trial-open)) #region { flex: 1 1 53%; }
-}
 .drill-controls { display: flex; align-items: center; gap: 4px; max-width: 100%; }
 #practice-pack { min-width: 0; }
 #start-pack { flex: none; }
+.trial-target { grid-column: 1 / -1; min-width: 0; }
+@media (max-width: 364px) {
+  #start-pack img { display: none; }
+}
 .course-foot label { color: #dac398; font-size: 14px; }
-#route-back { display: none; }
+#course-preview, #route-back { display: none; }
 #socket-link img { width: 30px; margin-block: -6px; }
+#crown-book {
+  background:
+    linear-gradient(110deg, #1d181bef, #0d0c11ed 60%, #18141bdf),
+    var(--marble) 42% 45% / 1040px auto, #100d12;
+}
+#crown-title { display: flex; align-items: center; gap: 8px; }
+#crown-title img { width: 34px; height: 34px; }
+.crown-select :is(.crown-sun, select) { flex: 1 1 50%; }
+.crown-sun { position: relative; }
+.crown-sun img {
+  position: absolute; left: 7px; top: 50%; width: 28px; height: 28px;
+  transform: translateY(-50%); pointer-events: none;
+}
+.crown-sun select { width: 100%; padding-left: 38px; }
+#crown-find { width: 100%; color: #ffde97; }
+.crown-stops li b { overflow-wrap: anywhere; }
 #mission {
   position: absolute;
   pointer-events: none;
@@ -256,8 +336,23 @@
 }
 body:has(#banner.show) #mission { visibility: hidden; }
 body.boss #mission { top: calc(135px + var(--st)); }
-body:has(#tide.show) #mission { top: calc(130px + var(--st)); }
+body.tide #mission { top: calc(130px + var(--st)); }
 body.boss:has(#say.show) #mission { visibility: hidden; }
+/* On phones the active instruction takes the Tide's subtitle line.
+   An encounter with no instruction keeps its usual progress message. */
+@media (max-width: 1000px), (max-height: 520px) {
+  body.tide #mission:not([hidden]) ~ #tide span { display: none; }
+  /* The last guard's instruction immediately occupies this space. */
+  #mission:not([hidden]) ~ #tide:not(.show) { transition: none; }
+  body.tide #mission { line-height: 1.2; padding: 2px 8px; text-wrap: balance; }
+  body.tide.buffed #mission { top: calc(153px + var(--st)); }
+  body.tide #streak { text-shadow: 0 1px 2px #100f16, 0 0 4px #100f16, 0 0 8px #100f16; }
+}
+@media (max-width: 1000px) and (min-height: 521px), (max-width: 479px) {
+  body.tide #tide .bar { max-width: min(300px, 100vw - 204px - var(--sl) - var(--sr)); }
+  body.tide #streak { top: calc(74px + var(--st)); line-height: 1.1; }
+  body.tide.buffed #streak { top: calc(98px + var(--st)); }
+}
 /* Keep the practice label beside the action. The enemy already has a name
    above its head, directly under the usual mission banner. */
 #mission.drill, #banner.drill {
@@ -291,6 +386,22 @@ body.buffed :is(#mission, #banner).drill { top: calc(100px + var(--st)); }
   background: none;
 }
 #banner.drill p { color: #f6eedb; font-size: 12px; }
+/* Pairs land on either side. The taller fighter starts on the left. */
+@media (orientation: portrait) {
+  #mission.drill.pair { left: auto; right: calc(10px + var(--sr)); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body.touch :is(#banner, #mission).drill {
+    left: calc(10px + var(--sl));
+    right: auto;
+    max-width: min(25vw, 206px);
+    padding-inline: 8px;
+  }
+  body.touch.left-pad :is(#banner, #mission).drill {
+    left: auto;
+    right: calc(10px + var(--sr));
+  }
+}
 /* On short portrait screens the space above the thumb buttons is also
    where the stakes and attack warnings land. Share the label slot. */
 @media (orientation: portrait) and (max-height: 720px) {
@@ -361,37 +472,30 @@ body.buffed :is(#mission, #banner).drill { top: calc(100px + var(--st)); }
   #characters button { font-size: 14px; padding-inline: 10px; }
   .crew-list span { font-size: 13px; }
 }
-#reliquary { margin-top: 18px; }
-#reliquary > p { margin-block: 8px; }
-.gem-row {
-  display: grid;
-  grid-template-columns: 54px 1fr 124px;
-  align-items: center;
-  padding: 10px;
-  gap: 12px;
-  border-top: 1px solid #b8915e55;
-}
-.gem-row.bound { background: #a6793024; }
-.gem-row b { color: #f6d390; font-family: var(--serif); }
-.gem-row img { width: 100%; }
-.gem-row p + p { color: #c6a9ea; margin-top: 3px; }
-.faces-choice { display: grid; gap: 3px; font-size: 14px; }
-.faces-choice button { padding: 6px 8px; }
 @media (max-width: 1130px) {
-  .course-grid { grid-template-columns: minmax(0,1fr) 305px; gap: 10px; }
+  .course-grid { grid-template-columns: minmax(0,1fr) clamp(350px, 33vw, 370px); gap: 10px; }
   .destination { width: 48px; }
   .destination b { font-size: 12.5px; max-width: 78px; }
   .course-panel { padding: 16px; }
+  .course-tabs, .course-tools { gap: 5px; }
+  .course-tabs button, .sun-choice button { padding-inline: 8px; font-size: 14px; }
+}
+@media (min-width: 931px) and (max-width: 1130px) {
+  #voyage { padding-inline: calc(14px + var(--sl)) calc(14px + var(--sr)); }
 }
 @media (max-width: 930px) {
   #voyage { padding-inline: calc(13px + var(--sl)) calc(13px + var(--sr)); }
   .course-grid { grid-template-columns: 1fr; margin-block: 10px; }
   .course-tabs select { min-width: 0; }
-  #route-back { display: block; margin: 0 auto; }
-  .course-panel { scroll-margin: 12px; }
+  #course-preview { display: block; align-self: center; margin-top: 6px; color: #ffdf98; }
+  #route-back { display: block; margin-left: auto; flex: none; padding-inline: 10px; font-size: 14px; }
+  .course-title { gap: 8px; }
   .skybar h2 { max-width: 305px; }
   .course-panel { gap: 9px; }
   .course-tabs button, .skybar button { font-size: 14px; padding-inline: 10px; }
+  .course-tools { flex: 1 1 auto; }
+  .course-tools button { flex: 1 1 auto; }
+  #region { flex: 1 1 auto; }
   #voyage select { font-size: 14px; }
   .course-title h3 { font-size: 19px; }
   .course-title :is(img,svg) { width: 48px; height: 48px; }
@@ -411,29 +515,144 @@ body.buffed :is(#mission, #banner).drill { top: calc(100px + var(--st)); }
   .destination { left: var(--u); top: var(--v); }
   .destination b { max-width: 94px; }
   .region-title h3 { font-size: 19px; }
+  .course-tools { flex-basis: 100%; }
+  .course-tools button { flex: 1 1 0; padding: 6px 4px; }
+  .course-tabs:has([data-view]) #region { flex: 1 1 42%; }
+  .course-foot button { padding-inline: 10px; }
+  #course-preview { padding-block: 5px; font-size: 14px; }
   .skybar { min-height: 46px; }
   .skybar h2 { width: min(100%, 244px); }
   #mission { top: calc(115px + var(--st)); font-size: 12px; }
-  .gem-row { grid-template-columns: 40px 1fr; gap: 8px; text-align: left; }
-  .faces-choice { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 400px) {
   .skybar { grid-template-columns: 60px 1fr 60px; }
   .skybar h2 { font-size: 14px; }
-  .course-tabs { gap: 4px; }
-  .course-tabs button { flex: none; }
-  .course-tabs button, .skybar button { padding-inline: 6px; }
+  .course-tabs, .course-tools { gap: 4px; }
+  .course-tabs > button, .skybar button { padding-inline: 6px; flex: none; }
   #voyage select { padding-inline: 4px; }
+  .sun-choice button { padding-inline: 4px; }
+  .tier-choice { gap: 4px; }
+  .tier-choice button { width: 39px; }
+  .course-foot { gap: 5px; }
 }
-@media (min-width: 931px) and (max-height: 840px) {
+@media (max-width: 500px) {
+  .course-tools button { flex-direction: column; gap: 5px; padding-block: 10px; font-size: 13px; }
+  .course-tools img { width: 25px; height: 25px; }
+  .course-tools:has(:nth-child(4)) button { text-wrap: balance; }
+}
+@media (max-width: 360px) {
+  .course-title :is(img,svg) { width: 44px; height: 44px; }
+  .course-title h3 { font-size: 18px; }
+  .course-title small { letter-spacing: 1px; }
+  .crown-sun select { padding-inline: 33px 4px; font-size: 15px; }
+  .crown-sun img { width: 24px; height: 24px; }
+  .sail-row { flex-wrap: wrap; }
+}
+@media (min-width: 931px) and (max-height: 900px) {
   #voyage { padding-block: calc(8px + var(--st)) calc(12px + var(--sb)); }
-  .skybar { grid-template-columns: 1fr minmax(0, 330px) 1fr; margin-bottom: 0; }
+  .skybar { grid-template-columns: 1fr minmax(0, 285px) 1fr; margin-bottom: 0; }
   .skybar h2 { font-size: 21px; }
-  .course-grid { margin-block: 10px; }
-  .course-panel { padding-block: 16px; gap: 9px; }
-  .route-view { padding-block: 16px; }
-  .constellation { min-height: 350px; }
+  .course-grid { margin-block: 8px; }
+  .course-panel { padding: 14px 18px; gap: 7px; }
+  .route-view { padding-block: 14px; }
+  .constellation { min-height: 324px; margin-bottom: 18px; }
   .destination { width: 54px; }
-  .course-loot { padding-block: 8px; }
+  .course-loot { padding-block: 6px; }
+  .course-loot > small { letter-spacing: 1px; }
+  .court-trophy { padding-block: 5px; margin-top: 5px; }
+  .local-loot, .trophy-hint { margin-top: 4px; }
+  .omen { margin-bottom: 1px; }
+  .omen img { width: 32px; height: 32px; }
   .course-title h3 { font-size: 20px; }
+  .course-title { gap: 9px; }
+  .course-title :is(img,svg) { width: 58px; height: 58px; }
+}
+@media (min-width: 560px) and (max-height: 520px) {
+  .skybar h2 { width: min(100%, 220px); }
+  .skybar { min-height: 44px; }
+  .region-title { max-width: none; }
+  .region-title h3 { font-size: 19px; margin-block: 3px; }
+  .long-chart { display: block; }
+  .high-chart { display: none; }
+  .constellation { min-height: 300px; margin-block: 4px 18px; }
+  .destination { left: var(--x); top: var(--y); width: 46px; }
+  .destination b { max-width: 76px; font-size: 12px; }
+  .course-tabs, .course-tools { gap: 4px; }
+  .course-tools { flex-basis: auto; }
+  .course-tools button, .course-tabs > button { padding-inline: 6px; }
+}
+@media (min-width: 931px) and (max-height: 768px) {
+  .skybar { grid-template-columns: 1fr minmax(0, 236px) 1fr; }
+  .skybar h2 { font-size: 17px; }
+  .course-grid { margin-block: 6px; }
+}
+
+/* A short landscape viewport has a free line between life and the tabs.
+   Keep the travelling instruction off the character and thumb buttons. */
+@media (min-width: 480px) and (max-height: 520px) {
+  body:not(.boss, .tide) #mission:not(.drill),
+  body:not(.boss, .tide) #banner:not(.drill),
+  body.tide #mission {
+    left: calc(22px + var(--life-width, min(236px, 32vw)) + var(--sl));
+    right: calc(var(--tabs-space, 162px) + var(--sr));
+    width: auto;
+    max-width: none;
+    top: calc(10px + var(--st));
+    transform: none;
+    padding: 5px 6px;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
+  body:not(.boss, .tide) #mission:not(.drill) { max-width: 420px; margin-inline: auto; }
+  body:not(.boss, .tide) #banner:not(.drill) { max-width: 430px; margin-inline: auto; }
+  body:not(.boss, .tide) #banner:not(.drill) h2 { font-size: clamp(13px, 2.35vw, 17px); }
+  /* A single row for the number and meter keeps both the character and
+     the falling pear in view. */
+  body.tide #tide {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    align-items: center;
+    column-gap: 10px;
+    max-width: 360px;
+    margin-inline: auto;
+  }
+  body.tide #tide b { font-size: 22px; }
+  body.tide #tide .bar { width: 100%; margin: 0; }
+  body.tide #tide span { grid-column: 1 / -1; }
+  body.tide #mission, body.tide.buffed #mission {
+    top: calc(31px + var(--st));
+    max-width: 360px;
+    margin-inline: auto;
+    padding: 1px 4px;
+    font-size: 12px;
+  }
+  /* The tabs leave space for a single line above either thumb layout. */
+  body.tide #streak, body.tide.buffed #streak, body.touch.tide.left-pad #streak {
+    left: auto;
+    right: calc(10px + var(--sr));
+    top: calc(59px + var(--st));
+    text-align: right;
+    line-height: 1;
+  }
+  body.tide #streak b { font-size: 20px; margin-right: 4px; }
+  body.tide #streak span { font-size: 12px; }
+  body.tide:not(.buffed) #got { top: calc(84px + var(--st)); }
+}
+@media (max-width: 479px) and (max-height: 610px), (min-width: 480px) and (min-height: 521px) and (max-height: 620px) {
+  body:not(.boss, .tide) #banner:not(.drill) {
+    top: calc(77px + var(--st));
+    padding: 4px 12px;
+    background: linear-gradient(90deg, transparent, #121017eb 16% 84%, transparent);
+  }
+  body.buffed:not(.boss, .tide) #banner:not(.drill) { top: calc(100px + var(--st)); }
+  body:not(.boss, .tide) #banner:not(.drill) h2 {
+    display: block;
+    aspect-ratio: auto;
+    width: auto;
+    padding: 0;
+    white-space: normal;
+    background: none;
+    font-size: 16px;
+  }
+  body:not(.boss, .tide) #banner:not(.drill) p { margin-top: 2px; padding: 1px; font-size: 13px; line-height: 1.23; }
 }
