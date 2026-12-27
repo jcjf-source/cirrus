@@ -3,6 +3,7 @@
 import { T, TAU, rand, pick, ico, pbr } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+import { BLOOD_COST, dodgeRate, nightPower, passiveFactor, skillCooldown, skillCost } from './skill_rules.js';
 import { VIOLET, LILAC } from './fxskills.js';
 import { signatureDamage, signatureHit, signatureKill, signatureFire, signatureLand, signatureBuffs } from './signature_powers.js';
 
@@ -32,33 +33,27 @@ export const Powers = (Base) =>
 
     /* ---------- paying for skills ---------- */
     costOf(id) {
-      const s = this.st;
-      let c = D.SKILLS[id].cost;
-      if (id === 'whirl' && s.stormeye) c *= 0.6;
-      if (id === 'chain' && s.myth.catcher) c *= 3;
-      if (id === 'night' && this.worn('vigil', 2)) c *= 0.5;
-      return c;
+      return skillCost(this.st, id);
     }
     cdOf(id) {
-      if (id === 'chain' && this.st.myth.catcher) return 0;
-      return D.SKILLS[id].cd * (1 - this.st.cdr) * (1 - (this.st['cd_' + id] || 0));
+      return skillCooldown(this.st, id);
     }
     canPay(id) {
       const c = this.costOf(id);
-      return this.st.blood ? this.p.hp > c * 0.003 * this.st.life + 1 : this.p.um >= c;
+      return this.st.blood ? this.p.hp > c * BLOOD_COST * this.st.life + 1 : this.p.um >= c;
     }
     pay(id, dt = 1) {
       const c = this.costOf(id) * dt,
         p = this.p;
       if (dt === 1) this.pw.full = p.um >= 99;
-      if (this.st.blood) p.hp = Math.max(1, p.hp - c * 0.003 * this.st.life);
+      if (this.st.blood) p.hp = Math.max(1, p.hp - c * BLOOD_COST * this.st.life);
       else p.um -= c;
     }
     spent() {
       return this.st.blood ? this.p.hp <= this.st.life * 0.04 : this.p.um <= 0;
     }
     dodgeRate() {
-      return (1 + (this.st.dodger || 0)) * (this.st.immovable ? 0.5 : 1) * (this.omen('breath') ? 2 / 3 : 1);
+      return dodgeRate(this.st, this.omen('breath'));
     }
     flaskMul() {
       return (1 + this.st.flaskp) * (this.omen('dry') ? 0.5 : 1);
@@ -77,10 +72,9 @@ export const Powers = (Base) =>
       if (s.afterd && this.time - w.dodged < 3) m += s.afterd;
       if (s.crowd) m += s.crowd * Math.min(6, w.near);
       if (s.headsman && e.hp >= e.max * 0.3) m *= 0.9;
-      if (s.naked) m *= 1.4;
+      m *= passiveFactor(s, skill);
       if (s.perfect && o.sw > 1.5) m *= 2.5;
       if (s.darling && !(p.roar > 0)) m *= 0.85;
-      if (s.blood && skill) m *= 1.4;
       if (s.myth.wager) m *= rand(0, 3);
       if (s.myth.hunger) m *= 1 + w.hunger * 0.04;
       if (w.still >= 1 && s.myth.still) m *= 1.35;
@@ -278,6 +272,7 @@ export const Powers = (Base) =>
       if (a.id === 'roar') {
         if (md === 'encore') {
           p.cds.fissure = p.cds.leap = p.cds.chain = 0;
+          if (this.s.mods.leap === 'twice') p.leaps = Math.max(p.leaps, 1);
           this.num(p, 'Encore', 'heal');
         }
         if (s.myth.soloist) for (let k = 0; k < 6; k++) this.fissure(f + (k * TAU) / 6, 1, p.x, p.z);
@@ -289,7 +284,7 @@ export const Powers = (Base) =>
               x: p.x + rand(-5, 5),
               z: p.z + rand(-5, 5),
             };
-            this.skySword(e.x, e.z, 2.4, 3 * Math.sqrt(1 + s.area), 1.35, 0.32);
+            this.skySword(e.x, e.z, 2.4, 3 * Math.sqrt(1 + s.area), nightPower('rain') * 0.5, 0.32);
           });
     }
     onLand() {

@@ -36,6 +36,12 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 - **Forge → Graft a line** transfers one affix from a spare rare of the same slot. Pick the spare, the line to replace and the new line. Check the exact result and confirm the sacrifice. A higher-level spare carries its roll quality across to the receiving item’s level.
 - A plain rare, including an imprinted rare, can receive one graft for 75 shards plus 12 per item level. Choose an unlocked plain rare without an imprint or graft as the spare. Equipped gear, saved builds, sets, signatures and trophies are protected from sacrifice. You can still temper, raise and swap individual affixes afterwards.
 
+## Comparing equipment
+
+Open **Gear → Stats** to inspect your Gladiator. Expand a stat to see the items, stars and set bonuses behind it. Armour reduction uses the current threat. **Compare stats and powers** on an item or build shows what you would gain and lose. Turn on **Changes only** to see which skills change or which set bonuses would break. Close the preview to go back without swapping gear.
+
+**Skills → Skill details** shows the average direct hit, damage range, cost and cooldown. Three Roads shows one of its three lines. Rain of Swords shows one of seven impacts. An enemy might only be hit once. Bonuses to general and skill damage add together before the skill multiplier. The preview excludes critical hits, temporary effects, extra attacks and target-specific bonuses. Use **Combat report** for actual damage in a fight.
+
 ## Saved builds
 
 Choose **Gear → Builds** to save up to three named builds per Gladiator. The preview shows the outfit, permanent stat changes, active sets, stars, skill modifiers and fragment face. Equipping a build preserves your current life percentage, Umbra and cooldowns. Points earned since you saved it remain available.

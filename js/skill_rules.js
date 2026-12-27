@@ -1,0 +1,42 @@
+// Shared by damage resolution, the Skills book and gear comparisons. All
+// per-target, timed and random multipliers stay in the combat loop.
+import { SKILLS } from './data.js';
+
+export const FORK_SCALE = 0.65;
+export const DODGE_TIME = 1.1;
+export const BLOOD_COST = 0.003;
+export const passiveFactor = (s, skill) => (s.naked ? 1.4 : 1) * (s.blood && skill ? 1.4 : 1);
+export const swingFactor = (s, src) => 1 + s.inc + (src ? s['s_' + src] || 0 : 0);
+export const whirlInterval = (s, roar) => 0.23 / (1 + s.aspd) / (roar ? 1.2 : 1);
+export const roarTime = s => 8 * (1 + s.roard);
+export const nightPower = mod => mod === 'rain' ? 2.7 : mod === 'hole' ? 9.5 : SKILLS.night.mult;
+export const dodgeRate = (s, breath) => (1 + (s.dodger || 0)) * (s.immovable ? 0.5 : 1) * (breath ? 2 / 3 : 1);
+
+export function skillCost(s, id) {
+  let c = SKILLS[id].cost;
+  if (id === 'whirl' && s.stormeye) c *= 0.6;
+  if (id === 'chain' && s.myth.catcher) c *= 3;
+  if (id === 'night' && s.sets.vigil >= 2) c *= 0.5;
+  return c;
+}
+export function skillCooldown(s, id) {
+  if (id === 'chain' && s.myth.catcher) return 0;
+  return SKILLS[id].cd * (1 - s.cdr) * (1 - (s['cd_' + id] || 0));
+}
+
+export function skillPreview(s, id, mod) {
+  const fork = id === 'fissure' && mod === 'fork', rain = id === 'night' && mod === 'rain';
+  const mult = id === 'night' ? nightPower(mod) : SKILLS[id].mult * (fork ? FORK_SCALE : 1);
+  const scale = mult * swingFactor(s, id) * passiveFactor(s, true);
+  const rawCost = skillCost(s, id);
+  return {
+    hit: ((s.min + s.max) / 2) * scale, low: s.min * scale, high: s.max * scale,
+    unit: fork ? 'per line' : rain ? 'per sword' : id === 'whirl' ? 'per hit' : 'base hit',
+    repeat: rain ? 7 : fork ? 3 : 1,
+    interval: id === 'whirl' ? whirlInterval(s, false) : 0,
+    duration: id === 'roar' ? roarTime(s) : 0,
+    charges: id === 'leap' && mod === 'twice' ? 2 : 1,
+    cd: skillCooldown(s, id), life: !!s.blood && !!rawCost,
+    cost: s.blood ? rawCost * (BLOOD_COST * 100) : rawCost,
+  };
+}
