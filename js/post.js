@@ -200,7 +200,7 @@ export class Post {
   }
   // a ripple through the picture, starting at a point in the world
   wave(x, y, z, power, cam) {
-    if (this.tier < 1) return;
+    if (this.steady || this.tier < 1) return;
     const p = new T.Vector3(x, y + rel(x, z), z).project(cam);
     if (Math.abs(p.x) > 1.4 || Math.abs(p.y) > 1.4) return;
     this.waves.push({ x: p.x / 2 + 0.5, y: p.y / 2 + 0.5, p: power, t: 0 });
@@ -265,8 +265,8 @@ export class Post {
     u.t.value = this.rt.texture;
     u.b.value = this.bloom && this.m2 ? this.m2[0].texture : this.black;
     u.asp.value = cam.aspect;
-    u.kick.value = this.kick;
-    u.wash.value = this.wash;
+    u.kick.value = this.steady ? 0 : this.kick;
+    u.wash.value = this.dim ? Math.min(this.wash * 0.2, 0.1) : this.wash;
     u.dark.value = clamp(this.dark, 0, 1);
     for (let i = 0; i < 3; i++) {
       const w = this.waves[i],

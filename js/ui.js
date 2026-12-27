@@ -2,6 +2,8 @@
 import { clearActions } from './action_buffer.js';
 import { DODGE_TIME } from './skill_rules.js';
 import { playFrame } from './framing.js';
+import { showNumber } from './comfort.js';
+import { bindComfort, comfortMenu } from './comfort_panel.js';
 import { AUTO_SLAM, GLEAM } from './combat_timing.js';
 import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
@@ -606,10 +608,10 @@ export class UI {
   hurt() {
     const b = $('#banner');
     if (!b.classList.contains('lv')) b.classList.remove('show');
-    this.pulse($('#hurt'), 0.7);
+    this.pulse($('#hurt'), this.g.feedback.dim ? 0.2 : 0.7);
   }
   flash() {
-    this.pulse($('#flash'), 0.5);
+    if (!this.g.feedback.dim) this.pulse($('#flash'), 0.5);
   }
   replay(node, cls) {
     node.classList.remove(cls);
@@ -1003,6 +1005,7 @@ export class UI {
     }
     this.labels(W, H);
     for (const n of g.nums) {
+      if (!showNumber(g.feedback.numbers, n.txt, n.kind)) continue;
       this.at(n.x, n.y, n.z);
       if (this.px < -40 || this.px > W + 40 || this.py < -20 || this.py > H) continue;
       this.inked = true;
@@ -1892,6 +1895,7 @@ export class UI {
     const t = this.i.touch,
       on = isOn(),
       snd = mix(),
+      effectsOpen = $('#combat-options')?.open,
       pic = this.g.fixed ? this.g.quality : 'auto';
     $('#pbody').innerHTML =
       `<div class="scroll menu"><button id="back" class="main">Back to the fight</button>
@@ -1908,7 +1912,7 @@ export class UI {
         .map(([k, n]) => `<button data-p="${k}" class="${pic === k ? 'on' : ''}" aria-pressed="${pic === k}">${n}</button>`)
         .join(
           '',
-        )}</div><h4>Sound</h4><div class="seg" id="snd"><button data-v="1" class="${on ? 'on' : ''}" aria-pressed="${on}">On</button><button data-v="" class="${on ? '' : 'on'}" aria-pressed="${!on}">Off</button></div><div class="levels${on ? '' : ' off'}">${[
+        )}</div>${comfortMenu(this.g, effectsOpen)}<h4>Sound</h4><div class="seg" id="snd"><button data-v="1" class="${on ? 'on' : ''}" aria-pressed="${on}">On</button><button data-v="" class="${on ? '' : 'on'}" aria-pressed="${!on}">Off</button></div><div class="levels${on ? '' : ' off'}">${[
           ['all', 'Everything'],
           ['music', 'Music'],
           ['fx', 'Effects'],
@@ -1950,6 +1954,7 @@ export class UI {
     $('#atlas-link').onclick = () => this.fromChart ? this.close() : this.voyage();
     $('#crew-link').onclick = () => characters(this.g);
     $('#control-settings').onclick = () => editControls(this);
+    bindComfort(this.g, $('#combat-options'));
     for (const b of $$('#snd button'))
       b.onclick = () => {
         setOn(!!b.dataset.v);

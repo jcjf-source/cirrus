@@ -1,6 +1,7 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
 import * as LIFT from './lift.js';
 import { combatTime } from './combat_timing.js';
+import { feedback, readComfort } from './comfort.js';
 import { courtDistance, framePlayer, SIGHT } from './framing.js';
 import { T, DAY, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
@@ -63,6 +64,10 @@ class Core {
     this.maxPR = Math.min(devicePixelRatio || 1, 2);
     this.pr = Math.min(this.maxPR, input.touch ? 1.6 : 2);
     this.post = new Post(r);
+    this.preferences = readComfort();
+    this.motion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.motion.addEventListener?.('change', () => this.applyFeedback());
+    this.applyFeedback();
     this.quality = input.touch ? 1 : 2;
     try {
       const q = localStorage.getItem('cirrus.picture');
@@ -703,8 +708,17 @@ class Core {
     sfx('finish');
   }
 
+  applyFeedback() {
+    this.feedback = feedback(this.preferences, this.motion.matches);
+    this.post.steady = this.feedback.steady;
+    this.post.dim = this.feedback.dim;
+    this.settle = this.feedback.steady ? 0 : 1;
+    if (this.feedback.steady) this.post.waves.length = 0;
+    document.body.classList.toggle('steady', this.feedback.steady);
+    document.body.classList.toggle('dim-flash', this.feedback.dim);
+  }
   buzz(ms) {
-    if (this.in.touch && isOn())
+    if (this.in.touch && this.feedback.vibrate && isOn())
       try {
         navigator.vibrate?.(ms);
       } catch {
@@ -956,12 +970,11 @@ class Core {
       asp = c.aspect;
     if (this.mode === 'title') {
       // the gladiator near, the airship behind; tall screens look up to leave the logo its sky
-      const t = this.time * 0.3,
+      const t = this.feedback.steady ? 0 : this.time * 0.3,
         s = this.world.shipAt,
         x = s[0] - 13.7,
         z = s[2] - 1.5,
         tall = clamp((1.2 - asp) / 0.6, 0, 1);
-      this.settle ??= matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
       const q = this.settle * Math.exp(-this.time * 0.85);
       c.fov = clamp((Math.atan((0.38 + (1 - tall) * 0.08) / asp) * 360) / Math.PI, 44, 79);
       c.updateProjectionMatrix();
@@ -988,13 +1001,15 @@ class Core {
       this.camAt = now;
       this.lastAspect = asp;
       c.updateProjectionMatrix();
-      const q = this.shakeV ** 2 * 0.8,
+      const steady = this.feedback.steady,
+        q = steady ? 0 : this.shakeV ** 2 * 0.8,
         T1 = (this.rt || 0) * 34,
-        sx = (Math.sin(T1 * 1.1) + Math.sin(T1 * 2.3 + 1)) * 0.5 * q + (this.kickX || 0),
+        sx = steady ? 0 : (Math.sin(T1 * 1.1) + Math.sin(T1 * 2.3 + 1)) * 0.5 * q + (this.kickX || 0),
         sy = (Math.sin(T1 * 1.4 + 2) + Math.sin(T1 * 2.7)) * 0.5 * q,
-        sz = this.kickZ || 0,
+        sz = steady ? 0 : this.kickZ || 0,
         minD = this.markSpan > 0.1 ? this.markSpan / (2 * asp * Math.tan(c.fov * Math.PI / 360)) : 0,
-        distance = Math.max(minD, this.camD * (1 + (this.zp || 0)) * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1)) * (1 - (this.close || 0))),
+        punch = steady ? 1 : (1 + (this.zp || 0)) * (1 - (this.close || 0)),
+        distance = Math.max(minD, this.camD * punch * (this.calm ?? 1) * (1 + (this.crowd || 0) * (V ? 0.4 : 1))),
         D = this.settle === 0 ? distance : entranceDistance(this.boss, distance, this.look.z, pitch, c.fov, innerHeight);
       if (this.p && !this.p.dead && !this.cine && !this.practice?.wide && frame) {
         framePlayer(this.look, this.p, frame, D, pitch, c.fov, asp);
