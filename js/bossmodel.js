@@ -351,7 +351,7 @@ function crackle(mat) {
           gH+=vec2(dFdx(high),dFdy(high))*laid*.02;`,
         )
         .replace(
-        'outgoingLight=mix(outgoingLight,uFlashC,uFlash);',
+        'outgoingLight=mix(outgoingLight,FLASH,uFlash);',
         `if(uEmber>0.) outgoingLight*=mix(vec3(1.),vec3(1.2,.58,.42),uEmber*smoothstep(1.3,3.3,abs(vB.x)));
          if(uCrack>0.){ vec3 q=vB*vec3(.85,.62,.85);
            float a=tw(q.x+.95*tw(q.y*1.3+q.z*.7)+.3*tw(q.y*4.3+q.x*2.3)), b=tw(q.y*.8+1.1*tw(q.x*1.5-q.z*.9)+.28*tw(q.x*4.7+q.y*2.1));
@@ -359,7 +359,7 @@ function crackle(mat) {
            float rv=smoothstep(0.,.5,uCrack*4.6-length((vB-vec3(0.,4.1,.16))*vec3(1.,.95,1.)))*(1.-.92*smoothstep(1.1,1.9,abs(vB.x))*step(vB.z,-.3)), w=.008+.026*rv;
            outgoingLight+=vec3(.3,.05,.0)*(1.-smoothstep(w,w*4.,n))*rv;
            outgoingLight=mix(outgoingLight,vec3(2.1,.62,.1),(1.-smoothstep(w*.45,w,n))*rv); }
-         outgoingLight=mix(outgoingLight,uFlashC,uFlash);`,
+         outgoingLight=mix(outgoingLight,FLASH,uFlash);`,
       );
   };
   mat.customProgramCacheKey = () => 'boss';
@@ -445,7 +445,7 @@ export function bossModel({ M, body, add, lit }) {
     body.add(m);
     m.bind(skel, skin.matrixWorld);
   }
-  skin.castShadow = true;
+  skin.castShadow = true; // no plain copy for her: it closes the light between her feathers
   const [root, hem, chest, head, hair, mL, mR] = bones,
     L = lamps(),
     lamp = (k, on, x, y, z) => {

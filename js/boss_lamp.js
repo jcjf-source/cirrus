@@ -4,6 +4,7 @@
 // The fight is about light: what it lights burns you, and what you put out is yours.
 import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, sph, cyl, cone, pbr, glowMat } from './gfx.js';
 import { unpack } from './mesh.js';
+import { standIn } from './standin.js';
 import { PAINT, sheet } from './painted.js';
 import { DANGER } from './fx.js';
 import { sfx, setMood, step } from './audio.js';
@@ -280,7 +281,8 @@ export function lampModel({ M, body }) {
     tending = [skin(unpack(mesh.tend), M.mat), skin(unpack(mesh.tendGlow), glass)],
     opened = [skin(unpack(mesh.open), M.mat), skin(unpack(mesh.openGlow), glass)],
     fire = blaze();
-  tending[0].castShadow = opened[0].castShadow = true;
+  standIn(tending[0]);
+  standIn(opened[0]);
   body.add(fire);
   const wear = (o) => {
     for (const m of tending) m.visible = !o;

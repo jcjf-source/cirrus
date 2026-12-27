@@ -220,110 +220,6 @@ const angel = [
   },
 ];
 
-/* ---------- the colossus: a fallen face, still pleased to see you ---------- */
-const hairRow = (y, r, n, s, z = -0.1) =>
-  Array.from({ length: n }, (_, i) =>
-    sphere(s, { p: [sin((i / (n - 1) - 0.5) * 3.3) * r, y, z + cos((i / (n - 1) - 0.5) * 3.3) * r * 0.85], color: MARBLE, k: 0.03 }),
-  );
-const broken = (o) =>
-  field((x, y, z) => -(x * 0.72 + y * 0.6 - 0.56 + sin(z * 7) * 0.05 + sin(y * 9 + z * 4) * 0.04) * 0.9, [-1, 1], { sub: true, ...o });
-const faceSkin = [
-  ell(0.82, 1.05, 0.82, { color: PALE }),
-  ell(0.5, 0.35, 0.42, { p: [0, -0.62, 0.32], color: PALE, k: 0.3 }),
-  cap([0, 0.22, 0.8], [0, -0.16, 0.98], 0.07, 0.115, { color: PALE, k: 0.12 }),
-  ell(0.24, 0.12, 0.13, mir({ p: [0.33, 0.17, 0.66], color: PALE, k: 0.1 })),
-  ell(0.3, 0.07, 0.12, mir({ p: [0.34, 0.38, 0.66], r: [0, 0, 0.12], color: PALE, k: 0.12 })),
-  ell(0.26, 0.06, 0.1, { p: [0, -0.39, 0.76], color: PALE, k: 0.05 }),
-  ell(0.2, 0.065, 0.1, { p: [0, -0.52, 0.72], color: PALE, k: 0.05 }),
-  ell(0.18, 0.2, 0.16, mir({ p: [0.5, -0.24, 0.5], color: PALE, k: 0.2 })),
-  ell(0.1, 0.34, 0.16, mir({ p: [0.83, -0.05, 0.02], color: PALE, k: 0.06 })),
-];
-const face = [
-  {
-    cell: 0.035,
-    tris: 1000,
-    span: 1.6,
-    seam: 0.03,
-    prims: [...faceSkin, ell(0.7, 0.9, 0.7, { sub: true }), broken({ k: 0.02 })],
-  },
-  {
-    cell: 0.045,
-    tris: 760,
-    span: 1.7,
-    prims: [
-      ell(0.86, 0.95, 0.86, { p: [0, 0.16, -0.12], color: MARBLE }),
-      ell(0.72, 1.0, 0.6, { p: [0, -0.18, 0.55], sub: true }),
-      ...hairRow(0.6, 0.86, 9, 0.15),
-      ...hairRow(0.84, 0.68, 7, 0.15),
-      ...hairRow(1.05, 0.42, 5, 0.14),
-      ell(0.7, 0.9, 0.7, { sub: true }),
-      broken({ k: 0.02 }),
-    ],
-  },
-  { cell: 0.06, tris: 110, span: 1.5, ao: 0, prims: [ell(0.52, 0.72, 0.52, { color: [0xd8892e, 0xffe08a] })] },
-  {
-    cell: 0.03,
-    tris: 120,
-    span: 0.7,
-    center: [0, 0.1, 0.7],
-    ao: 0,
-    prims: drape(
-      faceSkin,
-      [
-        [0.12, 0.13],
-        [0.24, 0.085],
-        [0.37, 0.08],
-        [0.5, 0.12],
-      ],
-      0.035,
-      0.024,
-      mir({ color: 0x5a4a86 }),
-    ),
-  },
-  {
-    cell: 0.03,
-    tris: 120,
-    span: 0.8,
-    center: [0, -0.4, 0.7],
-    ao: 0,
-    prims: drape(
-      faceSkin,
-      [
-        [-0.45, -0.3],
-        [-0.32, -0.41],
-        [-0.15, -0.46],
-        [0, -0.465],
-        [0.15, -0.46],
-        [0.32, -0.41],
-        [0.45, -0.3],
-      ],
-      0.032,
-      0.032,
-      { color: 0x93406a },
-    ),
-  },
-  {
-    cell: 0.03,
-    tris: 110,
-    span: 1,
-    center: [0, -0.3, 0.6],
-    ao: 0,
-    prims: drape(
-      faceSkin,
-      [
-        [0.33, 0.06],
-        [0.37, -0.15],
-        [0.36, -0.4],
-        [0.33, -0.62],
-        [0.3, -0.8],
-      ],
-      0.026,
-      0.045,
-      mir({ color: 0xf0b450 }),
-    ),
-  },
-];
-
 /* ---------- the Petting Lawn's hart ---------- */
 const hartTint = (x, y, z) =>
   z > 1.52 && y > 1.32 && y < 1.62
@@ -682,7 +578,6 @@ const puff = (seed) => [
 sculpt('places', {
   saint,
   angel,
-  face,
   hart,
   haetae,
   dragon,

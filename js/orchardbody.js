@@ -1,6 +1,7 @@
 // What those who wait in the Painted Orchards have in common (js/boss_widow.js, js/boss_pippin.js, js/trellis.js): what they are made of, their bones,
 // arms that find their own way to a place, and threads. Sculpted by tools/orchard.mjs. How a fight tells them what to act is in js/shelfcues.js.
 import { T, angDiff, clamp, damp, pbr } from './gfx.js';
+import { standIn } from './standin.js';
 import { sheet } from './painted.js';
 import { STUFF, rigOf } from './orchardrig.js';
 
@@ -85,8 +86,8 @@ export function skeleton(M, who, geo) {
     sk = new T.Skeleton(all, all.map((b) => b.inv));
   mesh.bind(sk, new T.Matrix4());
   mesh.boundingSphere = new T.Sphere(V(0, 1.4, 0), 9);
-  mesh.castShadow = true;
   M.body.add(mesh);
+  standIn(mesh);
   const drop = M.drop;
   M.drop = () => (drop?.(), sk.dispose());
   return J;

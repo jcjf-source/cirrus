@@ -20,12 +20,14 @@ function blot(S, R, x, y, z, r) {
   }
   S.add(new T.ShapeGeometry(s, 1).rotateX(-Math.PI / 2), POOLED, { p: [x, y, z] });
 }
+// a flame on a wick; js/firelight.js draws every one of them together
+const light = (w, p, x, y, z, s = 0.2) => (w.wicks ||= []).push([p.x + x, y, p.z + z, s]);
 // one fat candle and its flame
-function taper(S, G, x, y, z, r, h) {
+function taper(w, p, S, G, x, y, z, r, h) {
   S.add(cyl(r * 0.94, r * 1.08, h, 7), WAX, { p: [x, y + h / 2, z] });
   // the wax glows for a little way under the flame
   G.add(cyl(r * 0.97, r * 0.98, Math.min(h * 0.4, 0.13), 7, true), [0x8a5a28, 0xe8b878], { p: [x, y + h - Math.min(h * 0.4, 0.13) / 2 + 0.002, z] });
-  G.add(cone(r * 0.5 + 0.012, 0.19, 5), FLAME, { p: [x, y + h + 0.105, z] });
+  light(w, p, x, y + h, z, 0.17 + r * 0.55);
 }
 // n of them in a drift, tallest in the middle, standing in what they have shed. along: spread out on a line that way
 export function tapers(w, p, S, G, R, x, z, n, { y = 0, along = null, wide = 0.55, tall = 1, lamp = 0, pool = 0.42 } = {}) {
@@ -45,7 +47,7 @@ export function tapers(w, p, S, G, R, x, z, n, { y = 0, along = null, wide = 0.5
       if (put.every((q) => Math.hypot(q[0] - X, q[1] - Z) > 0.21)) break;
     }
     put.push([X, Z]);
-    taper(S, G, X, y, Z, R(0.07, 0.125), tall * (0.16 + m * R(0.16, 0.72)));
+    taper(w, p, S, G, X, y, Z, R(0.07, 0.125), tall * (0.16 + m * R(0.16, 0.72)));
   }
   if (y < 0.2) for (let i = 0; i < Math.ceil(n / 3); i++) blot(S, R, put[i][0] + R(-0.1, 0.1), y + 0.034 + i * 0.002, put[i][1] + R(-0.1, 0.1), R(0.2, 0.46));
   w.halos.push([p.x + x, y + 0.5 * tall, p.z + z, 0.9 + n * 0.09]);
@@ -107,13 +109,9 @@ export function candelabrum(w, p, S, G, x, z, { y = 0, s = 1, lamp = 0.75, ry = 
     }),
     place(x, y, z, ry, s),
   );
-  G.put(
-    once('candelabrumLight', (K) => {
-      for (const [n, r, h] of arms) for (let i = 0; i < n; i++) K.add(cone(0.036, 0.17, 5), FLAME, { p: [Math.sin((i / n) * TAU) * r, h + 0.31, Math.cos((i / n) * TAU) * r] });
-      K.add(cone(0.045, 0.2, 5), FLAME, { p: [0, 2.91, 0] });
-    }),
-    place(x, y, z, ry, s),
-  );
+  const lit = (X, Y, Z, k) => light(w, p, x + (X * Math.cos(ry) + Z * Math.sin(ry)) * s, y + Y * s, z + (Z * Math.cos(ry) - X * Math.sin(ry)) * s, k * s);
+  for (const [n, r, h] of arms) for (let i = 0; i < n; i++) lit(Math.sin((i / n) * TAU) * r, h + 0.215, Math.cos((i / n) * TAU) * r, 0.19);
+  lit(0, 2.81, 0, 0.23);
   w.halos.push([p.x + x, y + 2.15 * s, p.z + z, 2.7 * s]);
   w.lamps.push([p.x + x, y + 2.0 * s, p.z + z, lamp, 0, CANDLE]);
 }
@@ -340,13 +338,11 @@ export function bearer(w, p, S, G, R, x, y, z, ry, s = 1, foot = 1.0) {
     }),
     m,
   );
-  const lit = once('bearerLight' + foot, (K) => {
-    for (let i = 0; i < 6; i++) {
-      const a = i * 2.4,
-        d = i ? 0.13 + i * 0.026 : 0;
-      K.add(cone(0.04, 0.17, 5), FLAME, { p: [Math.sin(a) * d, foot + 1.92 - (i % 3) * 0.09, 0.8 + Math.cos(a) * d] });
-    }
-  });
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.4 + ry,
+      d = i ? 0.13 + i * 0.026 : 0;
+    light(w, p, x + (Math.sin(a) * d + Math.sin(ry) * 0.8) * s, y + (foot + 1.835 - (i % 3) * 0.09) * s, z + (Math.cos(a) * d + Math.cos(ry) * 0.8) * s, 0.19 * s);
+  }
   const wax = once('bearerWax' + foot, (K) => {
     for (let i = 0; i < 6; i++) {
       const a = i * 2.4,
@@ -356,7 +352,6 @@ export function bearer(w, p, S, G, R, x, y, z, ry, s = 1, foot = 1.0) {
     }
   });
   S.put(wax, m);
-  G.put(lit, m);
   w.halos.push([p.x + x + Math.sin(ry) * 0.8 * s, y + (foot + 1.85) * s, p.z + z + Math.cos(ry) * 0.8 * s, 1.7 * s]);
   w.lamps.push([p.x + x + Math.sin(ry) * 1.1 * s, y + (foot + 2) * s, p.z + z + Math.cos(ry) * 1.1 * s, 0.5, 0, CANDLE]);
   void R;

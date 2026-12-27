@@ -1,10 +1,10 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
 import * as LIFT from './lift.js';
-import { T, DAY, castApart, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
+import { T, DAY, glowMat, pbr, mirror, setShade, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
 import { World, layout, chestMesh } from './world.js';
 import { Hero, pendingOutfit } from './hero.js';
 import { Mannequin, frame } from './portrait.js';
-import { expose, room } from './darkroom.js';
+import { room, sitting } from './darkroom.js';
 import { PAINTED, swordGeo } from './sword.js';
 import { fetchGear, gear } from './gear.js';
 import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
@@ -14,8 +14,12 @@ import { FX, Trail, DANGER } from './fx.js';
 import { sfx, setMood, isOn } from './audio.js';
 import { Post } from './post.js';
 import { FireLight } from './firelight.js';
+import { Shade } from './shadow.js';
 import { Bolts } from './bolts.js';
 import { Eclipse } from './eclipse.js';
+import { Stain } from './stain.js';
+import { Mirror } from './polish.js';
+import { GAIN } from './sky.js';
 import { Combat } from './combat.js';
 import { Loot } from './loot.js';
 import { Ai } from './ai.js';
@@ -33,6 +37,7 @@ import * as D from './data.js';
 import { SAVE, fresh, loadAccount, newAccount, dockForCampaign, withParkedVoyage } from './saves.js';
 import { actorFocus, entranceDistance } from './telegraph.js';
 import { venue, sceneryRealm } from './arena_plans.js';
+import { fetchWeeper } from './weeper.js';
 import { scatterRelics } from './relics.js';
 import { closeSite } from './secret_sites.js';
 import { NODES, objectiveText, playableVoyage } from './atlas.js';
@@ -75,16 +80,10 @@ class Core {
     this.sun = new T.DirectionalLight(0xffffff, 2.45);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.setScalar([1024, 1536, 2048][this.quality]);
-    const c = this.sun.shadow.camera;
-    c.left = c.bottom = -19;
-    c.right = c.top = 19;
-    c.near = 1;
-    c.far = 90;
     // the sun stands low, so its shadows need a little more room before they start
-    this.sun.shadow.radius = 3.4;
-    this.sun.shadow.bias = -0.0008;
-    this.sun.shadow.normalBias = 0.055;
-    castApart(this.scene, this.sun);
+    this.sun.shadow.bias = -0.0004;
+    this.sun.shadow.normalBias = 0.04;
+    this.shade = new Shade(r, this.sun);
     this.scene.add(this.hemi, this.sun, this.sun.target);
     this.lamps = new FireLight(this.scene, input.touch ? 3 : 5);
     this.fx = new FX(this.scene);
@@ -94,6 +93,8 @@ class Core {
     this.bolts = [];
     this.shots = new Bolts(this.scene);
     this.eclipse = new Eclipse(this.scene);
+    this.stain = new Stain(this.scene, { touch: input.touch, hdr: this.post.hdr });
+    this.mirror = new Mirror(this.post.hdr);
     {
       const c = document.createElement('canvas');
       c.width = c.height = 64;
@@ -169,7 +170,9 @@ class Core {
   // Both the normal crossing and a direct Practice visit need the same scenery.
   // A failed painting leaves the original props in play until the next visit.
   loadScenery(v) {
-    return fetchProps(sceneryRealm(venue(v)));
+    // the fallen head lies in the Hall of Thank-Yous, and only where nobody else has furnished it
+    const hall = !['cloister', 'reliquary'].includes(D.PALETTES[v.pal].style) && layout(v.seed, v.first, 0, v.length, venue(v)).P.some((p) => p.kind === 'ruins');
+    return Promise.all([fetchProps(sceneryRealm(venue(v))), hall && fetchWeeper()]);
   }
   // makes the next world a little at a time while something else is on the screen. build() then only has to take it
   async raiseWorld(v = this.s, progress) {
@@ -221,6 +224,9 @@ class Core {
     }
     this.world = w;
     w.show();
+    this.stain.enter(w);
+    this.mirror.on = !!w.glaze;
+    if (w.glaze) this.mirror.light(w.pal, GAIN);
     LIFT.raise(w.zone && w.lay);
     const lay = w.lay,
       pal = D.PALETTES[s.pal];
@@ -232,14 +238,7 @@ class Core {
     this.sun.intensity = pal.light.sun;
     this.sunAt = pal.light.dir;
     this.hang = pal.view;
-    {
-      // the shadow map covers what the camera can see, and no more
-      const c = this.sun.shadow.camera,
-        w = pal.view ? (this.in.touch ? 22 : 26) : 19;
-      c.left = c.bottom = -w;
-      c.right = c.top = w;
-      c.updateProjectionMatrix();
-    }
+    this.shade.open(...(pal.view ? [0.0254, 0.086] : [0.0205, 0.063]));
     this.post.grade(pal.grade);
     setShade(pal.away);
     DAY.value = pal.bright ? 1 : 0;
@@ -445,7 +444,8 @@ class Core {
       const done = r.extensions.has('KHR_parallel_shader_compile') ? r.compileAsync(S, this.cam) : r.compile(S, this.cam);
       r.setRenderTarget(on);
       set.removeFromParent();
-      await hurry(done, 9000);
+      const den = (this.warmed ??= this.warmPortraits().catch(console.warn));
+      await hurry(Promise.all([done, den]), 9000);
       if (loading) {
         loading.effects(3, 4, 'Drawing the first frame');
         await breath();
@@ -457,6 +457,8 @@ class Core {
       o.visible = true;
       o.frustumCulled = false;
     });
+    this.stain.warm(r);
+    this.shade.whole();
     r.setRenderTarget(small);
     r.render(S, this.cam);
     r.setRenderTarget(on);
@@ -855,6 +857,7 @@ class Core {
       }
     }
     this.updatePlayer(pdt);
+    this.stain.update(pdt, this.hero, this.p, this.objective?.pools);
     this.updateEncounter(dt);
     this.updateFoes(dt);
     if (!this.boss) setMood(this.fighting() ? 1 : 0);
@@ -1022,7 +1025,18 @@ class Core {
     if (this.mode === 'title') LIFT.look(0, 0);
     else LIFT.look(this.look.x, this.look.z);
     LIFT.send();
-    this.post.render(this.scene, c, this.time);
+    this.shade.aim(c, this.mode === 'title' ? this.sun.target.position : this.look);
+    // everything is where it will be drawn; once is enough, however many times it is drawn
+    this.scene.updateMatrixWorld();
+    this.scene.matrixWorldAutoUpdate = false;
+    this.stain.draw(this.r, this.look.x, this.look.z);
+    const { sil, bladeSil } = this.hero,
+      flat = sil.colorWrite;
+    sil.colorWrite = bladeSil.colorWrite = false; // nothing is seen through the floor
+    this.mirror.draw(this.r, this.scene, c, [this.stain.ground.m]);
+    sil.colorWrite = bladeSil.colorWrite = flat;
+    this.post.render(this.scene, c);
+    this.scene.matrixWorldAutoUpdate = true;
   }
   blobs() {
     let i = 0;
@@ -1154,11 +1168,7 @@ class Core {
     return [Math.min(this.pr, small ? 1.25 : 1.6), this.quality];
   }
   shadowSize(n) {
-    const m = this.sun.shadow;
-    if (m.mapSize.x === n) return;
-    m.mapSize.set(n, n);
-    m.map?.dispose();
-    m.map = null;
+    this.shade.size(n);
   }
   picture(v) {
     try {
@@ -1174,10 +1184,9 @@ class Core {
     this.pace = null;
     this.resize();
   }
-  studio(w, h, place, height) {
-    // draws a small set and hands back a cut-out of it, smoothed over four passes
-    const r = this.r,
-      S = (this.set ??= (() => {
+  studioSet() {
+    const r = this.r;
+    return (this.set ??= (() => {
         const s = new T.Scene(),
           a = new T.HemisphereLight(0xdcdde8, 0x3a3634, 0.4),
           b = new T.DirectionalLight(0xf8f0ec, 1.2),
@@ -1189,8 +1198,14 @@ class Core {
         s.environment = mirror(r).texture;
         s.environmentIntensity = 0.45;
         return s;
-      })()),
-      dpr = Math.min(2, (innerWidth * this.pr) / w, (innerHeight * this.pr) / h),
+      })());
+  }
+  studio(w, h, place, height) {
+    // draws a small set and hands back a cut-out of it, smoothed over four passes
+    const r = this.r,
+      S = this.studioSet(),
+      pr = r.getPixelRatio(),
+      dpr = Math.min(2, (innerWidth * pr) / w, (innerHeight * pr) / h),
       W = Math.round(w * dpr),
       H = Math.round(h * dpr),
       half = height * w / h / 2,
@@ -1199,12 +1214,14 @@ class Core {
         : new T.PerspectiveCamera(30, w / h, 0.1, 100);
     const back = place(S, cam),
       u = this.hero.mat.userData.u,
-      was = u.uFlash.value;
-    u.uFlash.value = 0; // or a portrait taken after a blow comes out red
+      was = u.uFlash.value,
+      wet = u.uWet.value;
+    const stairs = LIFT.ground();
+    u.uFlash.value = u.uWet.value = 0; // or a portrait taken after a blow comes out red
     r.shadowMap.autoUpdate = false;
     r.setRenderTarget(null);
-    r.setViewport(0, 0, W / this.pr, H / this.pr);
-    r.setScissor(0, 0, W / this.pr, H / this.pr);
+    r.setViewport(0, 0, W / pr, H / pr);
+    r.setScissor(0, 0, W / pr, H / pr);
     r.setScissorTest(true);
     // once over black and once over white: the difference is how solid each pixel is
     const pics = [0, 0xffffff].map((ground) => {
@@ -1221,6 +1238,7 @@ class Core {
       });
       return { c, x, im: x.getImageData(0, 0, W, H) };
     });
+    stairs();
     r.setScissorTest(false);
     r.setViewport(0, 0, innerWidth, innerHeight);
     r.shadowMap.autoUpdate = true;
@@ -1236,37 +1254,106 @@ class Core {
     x.globalAlpha = 1; // finish supersampling before the loaded gear repaints this canvas
     back();
     u.uFlash.value = was;
+    u.uWet.value = wet;
     return c;
   }
-  // The gladiator himself, at every pixel the screen has: js/darkroom.js takes its time over him
-  portrait(w, h, place, height) {
-    const S = (this.den ??= room(this.r)),
-      page = document.querySelector('#pbody'),
+  // The gladiator himself, at every pixel the screen has. js/darkroom.js takes its time over him, so he is handed over as an empty
+  // canvas, which has a first print of him a moment later and the finished one when it is done. Nothing waits for it.
+  portrait(w, h, place, height, canvas = document.createElement('canvas')) {
+    const page = document.querySelector('#pbody'),
       // the panel is enlarged on a big screen, and the picture with it
       zoom = page?.offsetWidth ? clamp(page.getBoundingClientRect().width / page.offsetWidth, 1, 2) : 1,
       most = Math.sqrt((this.in.touch ? 1.1e6 : 3.2e6) / (w * h)),
       dpr = Math.min(zoom * (window.devicePixelRatio || 1), 3, most),
-      half = height * w / h / 2,
-      cam = height
-        ? new T.OrthographicCamera(-half, half, height / 2, -height / 2, 0.1, 100)
-        : new T.PerspectiveCamera(30, w / h, 0.1, 100),
-      back = place(S, cam);
-    // Aim for 200 ms per portrait. The first also compiles the shaders,
-    // so keep the initial sample count until the second picture finishes.
-    const first = this.portraitSamples == null,
-      n = this.portraitSamples ?? (this.in.touch ? 24 : [32, 64, 96][this.quality]),
-      t = performance.now();
+      W = Math.round(w * dpr),
+      H = Math.round(h * dpr);
+    if (canvas.width !== W || canvas.height !== H) Object.assign(canvas, { width: W, height: H });
+    const job = (canvas.job = {}), // a later one for the same canvas takes its place
+      wanted = () => canvas.job === job && (canvas.isConnected || this.ui?.shot === canvas),
+      next = () => new Promise((f) => requestAnimationFrame(f));
+    // one at a time: there is only one of him, and one room
+    this.sittings = (this.sittings ?? Promise.resolve()).then(async () => {
+      await this.warmed;
+      if (!wanted()) return;
+      const S = this.darkroom(),
+        half = (height * w) / h / 2,
+        cam = height ? new T.OrthographicCamera(-half, half, height / 2, -height / 2, 0.1, 100) : new T.PerspectiveCamera(30, w / h, 0.1, 100),
+        n = this.in.touch ? 24 : [32, 64, 96][this.quality],
+        back = place(S, cam),
+        film = sitting(this.r, S, cam, W, H, n);
+      try {
+        let k = this.in.touch ? 2 : 6, // as many exposures to a frame as go by unnoticed
+          first = true,
+          t = performance.now();
+        while (film.left && wanted()) {
+          if (document.querySelector('#panel')?.hidden) {
+            // nobody is looking, and there may be a fight on
+            await next();
+            t = performance.now();
+            continue;
+          }
+          film.shoot(k);
+          if (first) await film.print(canvas);
+          first = false;
+          await next();
+          const now = performance.now();
+          k = now - t > 34 ? Math.max(1, k >> 1) : now - t < 21 ? Math.min(12, k + 2) : k;
+          t = now;
+        }
+        if (wanted()) await film.print(canvas);
+      } finally {
+        film.free();
+        back();
+      }
+    }).catch(console.warn);
+    return canvas;
+  }
+  darkroom() {
+    return (this.den ??= room(this.r));
+  }
+  // Everything the Gear screen will want to draw with, made while the loading screen is up: opening it used to stop the game for seconds
+  async warmPortraits() {
+    const r = this.r,
+      S = this.darkroom(),
+      cam = new T.PerspectiveCamera(30, 1, 0.1, 100),
+      q = (this.mannequin ??= new Mannequin(S)),
+      tiny = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }),
+      look = D.swordLook(this.s.gear.sword),
+      g = swordGeo(look, this.s.gear.sword.rarity),
+      set = this.studioSet(),
+      blade = new T.Group(),
+      ask = (scene, to) => {
+        const on = r.getRenderTarget();
+        r.setRenderTarget(to);
+        const done = r.extensions.has('KHR_parallel_shader_compile') ? r.compileAsync(scene, cam) : r.compile(scene, cam);
+        r.setRenderTarget(on);
+        return done;
+      };
+    q.wear(D.heroLook(this.s.gear));
+    q.setSword(look, this.s.gear.sword.rarity);
+    S.add(q.root, q.cape.m);
+    q.settle(null, 1);
+    frame(cam, q, 1, 1, 'gear');
+    blade.add(new T.Mesh(g.s, this.hero.bladeMat), new T.Mesh(g.g, glowMat(1.2)));
+    set.add(blade);
     try {
-      const canvas = expose(this.r, S, cam, Math.round(w * dpr), Math.round(h * dpr), n);
-      this.portraitSamples = first ? n : Math.round(clamp((n * 200) / (performance.now() - t), 16, this.in.touch ? 48 : 96));
-      return canvas;
+      const both = Promise.all([ask(S, tiny), ask(set, null)]);
+      blade.removeFromParent();
+      await both;
+      // and one very small picture of him, for what is only made when something is drawn
+      const film = sitting(r, S, cam, 16, 16, 1);
+      film.shoot(1);
+      await film.print(Object.assign(document.createElement('canvas'), { width: 16, height: 16 }));
+      film.free();
+      for (const it of [this.s.gear.sword, ...this.s.bag]) if (it?.slot === 'sword' && !it.set && !D.BASES.sword[it.base]?.icon) this.swordShot(it);
     } finally {
-      back();
+      tiny.dispose();
+      S.remove(q.root, q.cape.m);
     }
   }
   // Keep a separate mannequin so inspecting a drop can't change a live
   // attack, cloth simulation or cooldown. Only one is needed for every kit.
-  heroShot(w, h, gear = this.s.gear, view = null) {
+  heroShot(w, h, gear = this.s.gear, view = null, onto) {
     const blade = view === 'blade', look = D.heroLook(gear), sword = D.swordLook(gear.sword);
     const ready = pendingOutfit(look, sword);
     const canvas = this.portrait(w, h, (S, cam) => {
@@ -1292,15 +1379,12 @@ class Core {
       q.settle(view);
       frame(cam, q, w, h, view ?? 'gear');
       return () => S.remove(q.root, q.cape.m);
-    }, blade ? 3.75 : 0);
+    }, blade ? 3.75 : 0, onto);
     if (ready) {
       const kit = { ...gear };
       ready.then(() => {
         // A different Try On selection may have replaced this canvas already.
-        if (!canvas.isConnected && this.ui?.shot !== canvas) return;
-        const final = this.heroShot(w, h, kit, view), ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(final, 0, 0, canvas.width, canvas.height);
+        if (canvas.isConnected || this.ui?.shot === canvas) this.heroShot(w, h, kit, view, canvas);
       }, console.warn);
     }
     return canvas;
@@ -1341,13 +1425,17 @@ class Core {
   resize() {
     const w = innerWidth,
       h = innerHeight;
-    this.r.setPixelRatio(this.pr);
+    // the canvas keeps the pixels of the screen, up to a sensible number; pr is only how large the scene is drawn, and post.js enlarges it
+    const show = Math.max(this.pr, Math.min(this.maxPR, Math.sqrt((this.in.touch || !this.quality ? 2.6e6 : 4.2e6) / (w * h))));
+    this.r.setPixelRatio(show < this.pr * 1.04 ? this.pr : show);
     this.r.setSize(w, h, false);
-    this.post.size(Math.round(w * this.pr), Math.round(h * this.pr), this.quality);
+    this.post.size(Math.round(w * this.pr), Math.round(h * this.pr), this.quality, this.r.domElement.width, this.r.domElement.height);
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
     this.fx.pts.material.uniforms.h.value = h * this.pr * 1.05;
     this.fx.q = this.quality;
+    this.stain.size(this.quality);
+    this.mirror.size(Math.round(w * this.pr), Math.round(h * this.pr), this.quality);
   }
 }
 

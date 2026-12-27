@@ -2,6 +2,7 @@
 // the shutter opens many times, each time with the lamp and the sky in a slightly different place, and what falls on the film adds up to
 // soft shadows, dark hollows and clean edges. The game itself uses none of this.
 import { T, rng } from './gfx.js';
+import * as LIFT from './lift.js';
 
 const K = T.ShaderChunk;
 
@@ -202,6 +203,7 @@ export function finish(mat, kind) {
     s.fragmentShader = f;
   };
   mat.customProgramCacheKey = () => key + '-portrait-' + kind;
+  mat.fog = false;
 }
 
 /* ---------- the room ---------- */
@@ -260,6 +262,7 @@ export function room(r, L = LIGHT) {
   // the edges are lit from behind, and the first two lamps are the ones the shader knows by number
   lamp(0x9db8ff, L.cold, 4.5, 3.5, -4.5);
   lamp(0xffb070, L.warm, -5, 2.4, -3.6);
+  s.fog = new T.Fog(0, 0, 900); // too far off to be seen: with it what glows on him is drawn as it is in the world, by the programs already there
   s.environment = reflections(r);
   s.environmentIntensity = L.room;
   const floor = new T.Mesh(new T.PlaneGeometry(9, 9), new T.ShadowMaterial({ opacity: 0.72 }));
@@ -304,17 +307,17 @@ const kit = () =>
   (lab ??= {
     add: pass('varying vec2 u; uniform sampler2D t; uniform float k; void main(){ gl_FragColor=min(texture2D(t,u),vec4(24.))*k; }', { t: { value: null }, k: { value: 1 } }, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor }),
     glow: pass(
-      `varying vec2 u; uniform sampler2D t; uniform vec2 d; uniform float cut; void main(){ vec4 c=vec4(0.); float w=0.;
-        for(int i=-12;i<=12;i++){ float q=float(i), g=exp(-q*q/50.); vec4 s=texture2D(t,u+d*q); s.rgb=min(max(s.rgb-cut,0.),vec3(3.5)); c+=s*g; w+=g; } gl_FragColor=c/w; }`,
-      { t: { value: null }, d: { value: new T.Vector2() }, cut: { value: 0 } },
+      `varying vec2 u; uniform sampler2D t; uniform vec2 d; uniform float cut, share; void main(){ vec4 c=vec4(0.); float w=0.;
+        for(int i=-12;i<=12;i++){ float q=float(i), g=exp(-q*q/50.); vec4 s=texture2D(t,u+d*q)*share; s.rgb=min(max(s.rgb-cut,0.),vec3(3.5)); c+=s*g; w+=g; } gl_FragColor=c/w; }`,
+      { t: { value: null }, d: { value: new T.Vector2() }, cut: { value: 0 }, share: { value: 1 } },
     ),
     print: pass(
-      `varying vec2 u; uniform sampler2D t, g; uniform float light, bloom; uniform vec2 px;
+      `varying vec2 u; uniform sampler2D t, g; uniform float light, bloom, share; uniform vec2 px; vec2 v;
       // a film's shoulder and toe, with the colours kept clean in the highlights
       vec3 film(vec3 x){ x*=light; vec3 a=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); float l=dot(a,vec3(.2126,.7152,.0722)); return clamp(mix(vec3(l),a,1.1),0.,1.); }
       vec3 code(vec3 c){ return mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c)); }
-      vec4 at(vec2 o){ vec4 c=texture2D(t,u+o*px); return vec4(c.rgb/max(c.a,1e-4),c.a); }
-      void main(){ vec4 c=at(vec2(0.)); vec3 b=texture2D(g,u).rgb*bloom; b=mix(b,vec3(dot(b,vec3(.33))),.45);
+      vec4 at(vec2 o){ vec4 c=texture2D(t,v+o*px)*share; return vec4(c.rgb/max(c.a,1e-4),c.a); }
+      void main(){ v=vec2(u.x,1.-u.y); /* a canvas starts at the top */ vec4 c=at(vec2(0.)); vec3 b=texture2D(g,v).rgb*bloom; b=mix(b,vec3(dot(b,vec3(.33))),.45);
         vec3 p=code(film(c.rgb+b));
         // a little sharper than the lens
         vec3 n=vec3(0.); float w=0.; for(int i=0;i<4;i++){ vec4 q=at(i==0?vec2(1.,0.):i==1?vec2(-1.,0.):i==2?vec2(0.,1.):vec2(0.,-1.)); n+=code(film(q.rgb+b))*q.a; w+=q.a; }
@@ -322,12 +325,13 @@ const kit = () =>
         // the glow reaches past his outline
         vec3 h=code(film(b)); float a=clamp(c.a+(1.-c.a)*max(h.r,max(h.g,h.b))*.14,0.,1.); p=mix(h/max(max(h.r,max(h.g,h.b)),1e-3),p,clamp(c.a/max(a,1e-4),0.,1.));
         gl_FragColor=vec4(p+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,a); }`,
-      { t: { value: null }, g: { value: null }, light: { value: 1 }, bloom: { value: 1 }, px: { value: new T.Vector2() } },
+      { t: { value: null }, g: { value: null }, light: { value: 1 }, bloom: { value: 1 }, share: { value: 1 }, px: { value: new T.Vector2() } },
     ),
   });
 export const FILM = { light: 1.05, bloom: 0.4, glare: 1.7 };
-// W by H real pixels, n exposures; hands back a canvas
-export function expose(r, S, cam, W, H, n) {
+// A picture of W by H real pixels that takes n exposures, as many at a time as there is time for: shoot(k) takes the next k, print()
+// develops what there is so far onto a canvas of that size, free() has to be called at the end. The renderer is left as it was found
+export function sitting(r, S, cam, W, H, n) {
   const { add, glow, print } = kit(),
     type = r.extensions.has('EXT_color_buffer_float') && r.extensions.has('EXT_float_blend') ? T.FloatType : T.HalfFloatType,
     rt = (w, h, o) => new T.WebGLRenderTarget(w, h, { depthBuffer: false, magFilter: T.NearestFilter, minFilter: T.NearestFilter, ...o }),
@@ -339,58 +343,84 @@ export function expose(r, S, cam, W, H, n) {
     A = rt(gw, gh, soft),
     B = rt(gw, gh, soft),
     out = rt(W, H, { type: T.UnsignedByteType }),
-    was = { t: r.getRenderTarget(), c: r.getClearColor(new T.Color()), a: r.getClearAlpha(), clear: r.autoClear, up: r.shadowMap.autoUpdate, back: S.background };
-  r.setClearColor(0, 0);
-  r.shadowMap.autoUpdate = false;
-  S.background = null;
-  r.setRenderTarget(film);
-  r.clear();
-  const draw = (p, to) => {
-    r.setRenderTarget(to);
-    r.render(p.s, flat);
+    ink = new T.Color(),
+    draw = (p, to) => {
+      r.setRenderTarget(to);
+      r.render(p.s, flat);
+    },
+    // the world goes on being drawn between one lot of exposures and the next
+    alone = (f) => {
+      const was = { t: r.getRenderTarget(), a: r.getClearAlpha(), clear: r.autoClear, up: r.shadowMap.autoUpdate, back: S.background };
+      const stairs = LIFT.ground();
+      r.getClearColor(ink);
+      r.setClearColor(0, 0);
+      r.shadowMap.autoUpdate = false;
+      S.background = null;
+      try {
+        return f();
+      } finally {
+        r.setClearColor(ink, was.a);
+        r.autoClear = was.clear;
+        r.shadowMap.autoUpdate = was.up;
+        S.background = was.back;
+        r.setRenderTarget(was.t);
+        stairs();
+      }
+    };
+  let taken = 0;
+  return {
+    get left() {
+      return n - taken;
+    },
+    shoot(k) {
+      alone(() => {
+        if (!taken) {
+          r.setRenderTarget(film);
+          r.clear();
+        }
+        add.u.t.value = one.texture;
+        add.u.k.value = 1;
+        for (; k > 0 && taken < n; k--, taken++) {
+          S.userData.expose(taken, n);
+          // a pixel is a little soft-edged square
+          cam.setViewOffset(W, H, (((taken + 0.5) * 0.618034) % 1) * 1.3 - 0.65, ((taken + 0.5) / n) * 1.3 - 0.65, W, H);
+          r.autoClear = true;
+          r.shadowMap.needsUpdate = true;
+          r.setRenderTarget(one);
+          r.render(S, cam);
+          r.autoClear = false;
+          draw(add, film);
+        }
+        cam.clearViewOffset();
+      });
+    },
+    async print(canvas) {
+      const raw = new Uint8Array(W * H * 4);
+      const read = alone(() => {
+        r.autoClear = false;
+        glow.u.share.value = print.u.share.value = 1 / taken;
+        glow.u.cut.value = FILM.glare;
+        glow.u.t.value = film.texture;
+        glow.u.d.value.set(1.5 / gw, 0);
+        draw(glow, A);
+        glow.u.share.value = 1;
+        glow.u.cut.value = 0;
+        glow.u.t.value = A.texture;
+        glow.u.d.value.set(0, 1.5 / gh);
+        draw(glow, B);
+        Object.assign(print.u.px.value, { x: 1 / W, y: 1 / H });
+        print.u.t.value = film.texture;
+        print.u.g.value = B.texture;
+        print.u.light.value = FILM.light;
+        print.u.bloom.value = FILM.bloom;
+        draw(print, out);
+        return r.readRenderTargetPixelsAsync(out, 0, 0, W, H, raw);
+      });
+      await read;
+      canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(raw.buffer), W, H), 0, 0);
+    },
+    free() {
+      for (const t of [one, film, A, B, out]) t.dispose();
+    },
   };
-  add.u.t.value = one.texture;
-  add.u.k.value = 1 / n;
-  for (let i = 0; i < n; i++) {
-    S.userData.expose(i, n);
-    // a pixel is a little soft-edged square
-    cam.setViewOffset(W, H, (((i + 0.5) * 0.618034) % 1) * 1.3 - 0.65, ((i + 0.5) / n) * 1.3 - 0.65, W, H);
-    r.autoClear = true;
-    r.shadowMap.needsUpdate = true;
-    r.setRenderTarget(one);
-    r.render(S, cam);
-    r.autoClear = false;
-    draw(add, film);
-  }
-  cam.clearViewOffset();
-  glow.u.cut.value = FILM.glare;
-  glow.u.t.value = film.texture;
-  glow.u.d.value.set(1.5 / gw, 0);
-  draw(glow, A);
-  glow.u.cut.value = 0;
-  glow.u.t.value = A.texture;
-  glow.u.d.value.set(0, 1.5 / gh);
-  draw(glow, B);
-  Object.assign(print.u.px.value, { x: 1 / W, y: 1 / H });
-  print.u.t.value = film.texture;
-  print.u.g.value = B.texture;
-  print.u.light.value = FILM.light;
-  print.u.bloom.value = FILM.bloom;
-  draw(print, out);
-  const raw = new Uint8Array(W * H * 4),
-    c = document.createElement('canvas');
-  r.readRenderTargetPixels(out, 0, 0, W, H, raw);
-  c.width = W;
-  c.height = H;
-  const x = c.getContext('2d'),
-    im = x.createImageData(W, H);
-  for (let y = 0; y < H; y++) im.data.set(raw.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4);
-  x.putImageData(im, 0, 0);
-  for (const t of [one, film, A, B, out]) t.dispose();
-  r.setClearColor(was.c, was.a);
-  r.autoClear = was.clear;
-  r.shadowMap.autoUpdate = was.up;
-  S.background = was.back;
-  r.setRenderTarget(was.t);
-  return c;
 }

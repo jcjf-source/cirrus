@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { footing } from '../js/footsteps.js';
+import { footing, grounded } from '../js/footsteps.js';
 
 function floor(platform, B = []) {
   const p = { x: 35, z: -11, r: 12, ...platform };
@@ -41,4 +41,14 @@ test('only the span and width of actual timber planks override a stone bridge or
   assert.equal(deck(15.2, -11.4), 'marble');
   assert.equal(deck(13.8, -6.6), 'marble');
   assert.equal(floor({}, [{ a: 0 }])(12, -9), 'marble');
+});
+
+test('oil lands on islands and bridges, never on the air beside them', () => {
+  const world = { lay: { P: [{ x: 0, z: 0, r: 8 }, { x: 0, z: -30, r: 10 }], B: [{ a: 0, b: 1, w: 1.9 }] } };
+  assert.ok(grounded(world, 7.5, 0));
+  assert.ok(!grounded(world, 7.9, 0), 'a puddle would hang over the rim');
+  assert.ok(grounded(world, 1.5, -14));
+  assert.ok(!grounded(world, 2.4, -14));
+  assert.ok(!grounded(world, 0, 9));
+  assert.ok(!grounded(world, 0, -40.1));
 });

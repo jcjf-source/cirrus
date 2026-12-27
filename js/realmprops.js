@@ -8,6 +8,7 @@
 import { T, pbr } from './gfx.js';
 import { sheet } from './painted.js';
 import { seeThrough, wind } from './props.js';
+import { lots } from './parcel.js';
 
 const FETCH = { shelf: () => import('./mesh/props_shelf.js'), orchards: () => import('./mesh/props_orchards.js') };
 const asked = {}, here = {}, mats = {};
@@ -168,15 +169,19 @@ export function scatter(name, places, only) {
   g.name = name;
   for (const part in parts) {
     if (only && !only.includes(part)) continue;
-    const m = dressed(new T.InstancedMesh(propGeo(name, part), propMat(realm), places.length), name, part);
-    places.forEach(({ x = 0, y = 0, z = 0, yaw = 0, scale = 1, scaleX = scale }, i) => {
-      Q.setFromAxisAngle(UP, yaw);
-      S.set(scaleX, scale, scale);
-      OFF.fromArray(parts[part].at ?? [0, 0, 0]).multiply(S).applyQuaternion(Q);
-      m.setMatrixAt(i, M.compose(O.set(x, y, z).add(OFF), Q, S));
-    });
-    m.computeBoundingSphere();
-    g.add(m);
+    const geo = propGeo(name, part);
+    // a long rail is hung in lengths, so that the far side of an island need not be drawn
+    for (const ids of lots(places.length, places.map((p) => p.x ?? 0), places.map((p) => p.z ?? 0), Math.max(8, 40000 / geo.index.count))) {
+      const m = dressed(new T.InstancedMesh(geo, propMat(realm), ids.length), name, part);
+      Array.from(ids, (i) => places[i]).forEach(({ x = 0, y = 0, z = 0, yaw = 0, scale = 1, scaleX = scale }, i) => {
+        Q.setFromAxisAngle(UP, yaw);
+        S.set(scaleX, scale, scale);
+        OFF.fromArray(parts[part].at ?? [0, 0, 0]).multiply(S).applyQuaternion(Q);
+        m.setMatrixAt(i, M.compose(O.set(x, y, z).add(OFF), Q, S));
+      });
+      m.computeBoundingSphere();
+      g.add(m);
+    }
   }
   return g;
 }
