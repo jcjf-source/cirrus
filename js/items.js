@@ -532,6 +532,7 @@ export function raiseItem(it, il) {
   if (it.dmg) it.dmg = it.dmg.map((v) => Math.round(v * g));
   if (it.arm) it.arm = Math.round(it.arm * g);
   it.il = il;
+  it.raised = true;
 }
 
 // a mythic you broke down teaches its power; a plain rare of the same slot can carry it

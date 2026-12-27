@@ -2,7 +2,7 @@
 import { AFF, affixPool, affixRange, canReroll, itemLines } from './items.js';
 
 export const inBuild = (hero, it) => hero.builds?.some((b) => b.gear[it.slot] === it.id) || false;
-export const crafted = (it) => it.temper > 0 || it.recut > 0 || !!it.graft || (it.rarity === 2 && it.myth);
+export const crafted = (it) => it.temper > 0 || it.recut > 0 || !!it.raised || !!it.graft || (it.rarity === 2 && it.myth);
 export const protectedItem = (hero, it) => !!(it.locked || inBuild(hero, it) || it.rarity === 3 ||
   it.set || it.trophy || it.signature || crafted(it));
 export const manualOnly = (it) => !!(it?.trophy || it?.locked || it?.signature);

@@ -34,7 +34,8 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 ## Protecting and improving gear
 
 - **Lock** protects an item from scrapping, sacrifice and automatic equipment changes. You can still equip it by hand. Wear best skips boss rewards and leaves equipped boss rewards alone.
-- Bag filters limit Wear best and bulk scrap to visible items. Automatic scrap protects upgrades, sets, mythics, imprints, boss rewards, locked items, tempered gear and gear with altered affixes.
+- **Wear best** checks individual upgrades and combinations of visible pieces from one set. Review the suggested changes, gains and losses. Untick any you want to skip. The estimate favours general combat stats. It cannot judge your timing or which powers you enjoy using.
+- Bag filters limit Wear best and bulk scrap to visible items. Review the exact shard total and untick anything you want to keep before confirming. Automatic scrap protects upgrades, sets, mythics, imprints, boss rewards, locked items, items you raise or temper and gear with altered affixes. Older saves did not mark an item that had only been raised. Lock any favourites from those saves.
 - **Forge → Graft a line** transfers one affix from a spare rare of the same slot. Pick the spare, the line to replace and the new line. Check the exact result and confirm the sacrifice. A higher-level spare carries its roll quality across to the receiving item’s level.
 - A plain rare, including an imprinted rare, can receive one graft for 75 shards plus 12 per item level. Choose an unlocked plain rare without an imprint or graft as the spare. Equipped gear, saved builds, sets, signatures and trophies are protected from sacrifice. You can still temper, raise and swap individual affixes afterwards.
 

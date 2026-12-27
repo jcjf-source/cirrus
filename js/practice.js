@@ -53,7 +53,7 @@ export function practiceKit(hero, kit, options = {}) {
   for (const slot of Object.keys(SLOTS)) {
     const piece = set?.pieces.find((p) => p.slot === slot);
     const old = hero.gear[slot];
-    if (old && (old.locked || inBuild(hero, old) || crafted(old) || old.trophy || old.rarity === 3)) {
+    if (old && (old.locked || inBuild(hero, old) || crafted(old) || old.trophy || old.signature || old.rarity === 3)) {
       (hero.bag.length < BAG_SIZE ? hero.bag : hero.parcel).push(old);
     }
     hero.gear[slot] = fixed ? fixed[slot] : makeItem(level, 2, slot, null, piece);
