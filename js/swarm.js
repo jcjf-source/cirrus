@@ -1,6 +1,7 @@
 // Dozens of wisps for the price of one: every wisp is drawn from a single instanced copy of the model in foes.js.
 import { T } from './gfx.js';
 import { foeModel } from './foes.js';
+import { wispHere } from './wisp.js';
 
 const M = new T.Matrix4(),
   W = new T.Color();
@@ -10,7 +11,13 @@ export class Swarm {
     this.scene = scene;
     this.kind = kind;
     this.max = max;
-    const t = (this.t = foeModel(kind));
+    this.cast();
+  }
+  // makes the one that all of them are drawn from
+  cast() {
+    this.painted = wispHere();
+    const { scene, max } = this,
+      t = (this.t = foeModel(this.kind));
     t.root.updateMatrixWorld(true);
     this.parts = [];
     t.root.traverse((o) => {
@@ -24,6 +31,16 @@ export class Swarm {
       scene.add(im);
       this.parts.push([o, im]);
     });
+  }
+  // the painting has come (js/wisp.js): from now on they are drawn from that, those already about as well
+  renew() {
+    if (this.painted || !wispHere()) return;
+    for (const [, im] of this.parts) {
+      im.removeFromParent();
+      im.dispose();
+    }
+    this.t.free();
+    this.cast();
   }
   // stands in for a foeModel: same fields, nothing to draw
   model() {

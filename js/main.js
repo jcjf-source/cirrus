@@ -181,6 +181,7 @@ function frame(now) {
 
 // the other bosses come aboard one by one while nobody is waiting for them
 async function preloadBosses() {
+  await game.absentees();
   for (const id in BOSSES) {
     if (BOSSES[id].body || !availableBoss(game.conquest, id)) continue;
     await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 800 }) : setTimeout(r, 200)));

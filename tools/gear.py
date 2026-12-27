@@ -37,9 +37,12 @@ def remember(name, entry):
 
 
 class Sheet:
-    def __init__(self, name, file, size, even=0.25, night=13, reach=60, lift=1.0):
+    def __init__(self, name, file, size, even=0.25, night=13, reach=60, lift=1.0, large=1):
+        """large: how many times to enlarge a painting that is smaller than the rest, so that places in it are as fine"""
         self.name, self.size = name, size
         im = Image.open(f'{ROOT}/concept-art/{file}').convert('RGB')
+        if large != 1:
+            im = im.resize((im.width * large, im.height * large), Image.LANCZOS)
         self.raw = np.asarray(im).astype(np.float32)
         back = np.median(np.concatenate([self.raw[:, :24], self.raw[:, -24:]], 1), 1)
         dark = np.abs(self.raw - back[:, None]).max(2) < night
