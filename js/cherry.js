@@ -253,4 +253,6 @@ export function vineLeaves(K, R, stem, m, n, tone) {
     leaf(K, R, v.x + a * 0.2 * k, v.y + b * 0.16 * k, v.z + c * 0.2 * k, a, b, c, R(0.14, 0.23) * k, tone, R(0.3, 0.9));
   }
 }
-export const elderBloom = (B, R, m, tones) => bloom(B, R, TREES.elder.crown, m, { size: 0.62, thick: 22, tones });
+// the oldest tree has all but lost its colour
+const ELDER = [0x6a474e, 0xad8389, 0xd9b0b2, 0xf3ddd4].map((h) => new T.Color(h));
+export const elderBloom = (B, R, m, tones = ELDER) => bloom(B, R, TREES.elder.crown, m, { size: 0.6, thick: 20, tones });

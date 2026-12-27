@@ -1,7 +1,8 @@
 // What the Cloister of Candles and the Rose Window Reliquary have in common: pointed arches, wax and flame, robed saints that hold
 // a bowl, lamps on chains, and the soft light round all of it. Colours come from H, so everything here is made inside a zone.
 import { T, TAU, sph, cyl, cone, box, tor } from './gfx.js';
-import { Kit, place, lathe, model } from './props.js';
+import { Kit, place, lathe } from './props.js';
+import { standHere } from './stands.js';
 import { CANDLE } from './firelight.js';
 import { H, IRON, FLAME, once, bent, chain } from './halcyon.js';
 
@@ -305,16 +306,21 @@ export function spill(S, R, x, z, n, wide, y = 0) {
 /* ---------- those who hold the light ---------- */
 // a hooded saint with a bowl of candles, on a plinth or on the floor
 export function bearer(w, p, S, G, R, x, y, z, ry, s = 1, foot = 1.0) {
-  const m = place(x, y, z, ry, s);
+  const m = place(x, y, z, ry, s),
+    praying = standHere('saint'), // her hands are together, so the bowl stands at her feet: half as large, by its own middle
+    by = praying ? 0.02 : 1.36,
+    bz = praying ? 0.62 : 0.8,
+    bk = praying ? 0.52 : 1,
+    up = (h) => foot + by + (h - 1.36) * bk; // a height above her feet, as it was when she held it
   S.put(
-    once('bearer' + foot, (K) => {
+    once('bearer' + foot + praying, (K) => {
       if (foot)
         K.add(box(1.36, 0.22, 1.36), H.stone, { p: [0, 0.11, 0] })
           .add(box(1.06, foot - 0.36, 1.06), H.marble, { p: [0, foot / 2 + 0.04, 0], tex: ['vein', 0.2] })
           .add(box(0.72, foot * 0.44, 1.1), H.gold, { p: [0, foot / 2 + 0.03, 0] })
           .add(box(0.62, foot * 0.36, 1.13), H.pale, { p: [0, foot / 2 + 0.03, 0] })
           .add(box(1.28, 0.16, 1.28), H.pale, { p: [0, foot - 0.08, 0] });
-      K.put(model('saint'), place(0, foot, 0));
+      K.stand('saint', place(0, foot, 0));
       K.add(
         lathe(
           [
@@ -328,32 +334,32 @@ export function bearer(w, p, S, G, R, x, y, z, ry, s = 1, foot = 1.0) {
           14,
         ),
         H.gold,
-        { p: [0, foot + 1.36, 0.8] },
+        { p: [0, up(1.36), bz], s: bk },
       );
-      K.add(cyl(0.4, 0.36, 0.08, 10), POOLED, { p: [0, foot + 1.5, 0.8] });
+      K.add(cyl(0.4, 0.36, 0.08, 10), POOLED, { p: [0, up(1.5), bz], s: bk });
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * TAU;
-        K.add(new T.ConeGeometry(0.04, 0.2 + (i % 3) * 0.14, 4, 1, true), WAX, { p: [Math.sin(a) * 0.49, foot + 1.44 - (i % 3) * 0.07, 0.8 + Math.cos(a) * 0.49], r: [Math.PI, 0, 0] });
+        K.add(new T.ConeGeometry(0.04, 0.2 + (i % 3) * 0.14, 4, 1, true), WAX, { p: [Math.sin(a) * 0.49 * bk, up(1.44 - (i % 3) * 0.07), bz + Math.cos(a) * 0.49 * bk], r: [Math.PI, 0, 0], s: bk });
       }
     }),
     m,
   );
   for (let i = 0; i < 6; i++) {
     const a = i * 2.4 + ry,
-      d = i ? 0.13 + i * 0.026 : 0;
-    light(w, p, x + (Math.sin(a) * d + Math.sin(ry) * 0.8) * s, y + (foot + 1.835 - (i % 3) * 0.09) * s, z + (Math.cos(a) * d + Math.cos(ry) * 0.8) * s, 0.19 * s);
+      d = (i ? 0.13 + i * 0.026 : 0) * bk;
+    light(w, p, x + (Math.sin(a) * d + Math.sin(ry) * bz) * s, y + up(1.835 - (i % 3) * 0.09) * s, z + (Math.cos(a) * d + Math.cos(ry) * bz) * s, 0.19 * s * (praying ? 0.7 : 1));
   }
-  const wax = once('bearerWax' + foot, (K) => {
+  const wax = once('bearerWax' + foot + praying, (K) => {
     for (let i = 0; i < 6; i++) {
       const a = i * 2.4,
         d = i ? 0.13 + i * 0.026 : 0,
         h = 0.32 - (i % 3) * 0.09;
-      K.add(cyl(0.05, 0.058, h, 6), WAX, { p: [Math.sin(a) * d, foot + 1.52 + h / 2, 0.8 + Math.cos(a) * d] });
+      K.add(cyl(0.05, 0.058, h, 6), WAX, { p: [Math.sin(a) * d * bk, up(1.52 + h / 2), bz + Math.cos(a) * d * bk], s: bk });
     }
   });
   S.put(wax, m);
-  w.halos.push([p.x + x + Math.sin(ry) * 0.8 * s, y + (foot + 1.85) * s, p.z + z + Math.cos(ry) * 0.8 * s, 1.7 * s]);
-  w.lamps.push([p.x + x + Math.sin(ry) * 1.1 * s, y + (foot + 2) * s, p.z + z + Math.cos(ry) * 1.1 * s, 0.5, 0, CANDLE]);
+  w.halos.push([p.x + x + Math.sin(ry) * bz * s, y + up(1.85) * s, p.z + z + Math.cos(ry) * bz * s, 1.7 * s]);
+  w.lamps.push([p.x + x + Math.sin(ry) * 1.1 * s, y + up(2) * s, p.z + z + Math.cos(ry) * 1.1 * s, 0.5, 0, CANDLE]);
   void R;
 }
 // a chest of dark wood and gilt that nobody will open

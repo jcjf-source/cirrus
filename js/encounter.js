@@ -1,5 +1,6 @@
 // Who is waiting on each island, what comes after them, and two things that may be going on when you arrive.
 import { T, Geo, TAU, lerp, clamp, rand, pick, cone, cyl, box, ico, tor, glowMat, pbr, angDiff } from './gfx.js';
+import { stand, standAt, standHere } from './stands.js';
 import { DANGER } from './fx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
@@ -58,6 +59,29 @@ const ALONE = ['candle', 'sentinel', 'solarius', 'bellbearer', 'keeper', 'runner
 const ORDER = [...Object.keys(SHELF_FOES), ...Object.keys(ORCHARD_FOES), ...Object.keys(LAMP_FOES), ...Object.keys(STAIR_FOES), 'votary', 'solarius', 'sentinel', 'bellbearer', 'seraph', 'hart', 'choir', 'weaver', 'candle', 'wisp', 'swarm'];
 const HEAD = { horde: 0.09, swarm: 0.18, wisp: 0.4 }; // how much of a handful each one is
 const ALTAR = 28; // seconds
+// the crystal over the altar: as it was painted, but lit from inside, most where the paint is hottest, and violet along its rim
+function crystal() {
+  const gem = stand('altar', 'gem'),
+    paint = gem.material,
+    m = pbr({}, 'soft'),
+    lit = (m.userData.lit = { value: 1 });
+  m.onBeforeCompile = (s) => {
+    paint.onBeforeCompile(s);
+    s.uniforms.uLit = lit;
+    s.fragmentShader =
+      'uniform float uLit;\n' +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `{ vec3 c=texture2D(uArt,vPaint.xy).rgb; float hot=smoothstep(.3,.95,max(c.r,c.b)), rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+          outgoingLight=outgoingLight*.55+(c*c*(1.2+3.*hot)+c*vec3(.3,.1,.5)+vec3(.2,.04,.42)*rim)*uLit; }
+#include <opaque_fragment>`,
+      );
+  };
+  m.customProgramCacheKey = () => 'altar crystal';
+  gem.material = m;
+  gem.castShadow = false;
+  return gem;
+}
 
 export const Encounters = (Base) =>
   class extends Base {
@@ -320,15 +344,17 @@ export const Encounters = (Base) =>
       let x = P.x,
         z = P.z,
         best = -1;
-      for (let k = 0; k < 60; k++) {
+      const big = standHere('altar'), // the sculpted one: 3.5 m across its steps, 3 m to the tips of its horns
+        wide = big ? 1.75 : 0.95;
+      for (let k = 0; k < (big ? 90 : 60); k++) {
         const a = rand(TAU),
           d = rand(2, P.r - 5),
           X = P.x + Math.sin(a) * d,
           Z = P.z + Math.cos(a) * d;
-        let room = 5;
+        let room = 4 + wide;
         for (const s of w.solids) {
           room = Math.min(room, Math.hypot(s.x - X, s.z - Z) - s.r);
-          if (s.z > Z && s.z < Z + 7 && Math.abs(s.x - X) < 2.6) room = Math.min(room, 1); // a tree between it and the camera
+          if (s.z > Z && s.z < Z + 6 + wide && Math.abs(s.x - X) < 1.65 + wide) room = Math.min(room, 1); // a tree between it and the camera
         }
         for (const b of lay.B)
           if (b.a === i || b.b === i) {
@@ -344,40 +370,52 @@ export const Encounters = (Base) =>
           z = Z;
         }
       }
-      const S = new Geo(),
-        G = new Geo(),
-        g = new T.Group();
-      const stone = [0x141217, 0x4a434a],
-        gold = [0xb98a42, 0xffe0a0];
-      S.add(cyl(1.05, 1.25, 0.26, 8), stone, { p: [0, 0.13, 0], flat: true })
-        .add(cyl(0.72, 0.95, 0.24, 8), stone, { p: [0, 0.38, 0], flat: true })
-        .add(tor(0.86, 0.035, 24), gold, { p: [0, 0.29, 0], r: [1.57, 0, 0] });
-      for (let k = 0; k < 4; k++) {
-        const a = (k / 4) * TAU + 0.785;
-        // four horns leaning in over the stone
-        S.add(cone(0.17, 1.5, 5), stone, {
-          p: [Math.sin(a) * 0.68, 1.15, Math.cos(a) * 0.68],
-          r: [-Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32],
-          flat: true,
-        })
-          .add(cone(0.05, 0.34, 5), gold, { p: [Math.sin(a) * 0.45, 1.95, Math.cos(a) * 0.45], r: [-Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32] })
-          .add(box(0.3, 0.5, 0.06), [0x2a0d18, 0x7a2434], {
-            p: [Math.sin(a + 0.785) * 0.84, 0.36, Math.cos(a + 0.785) * 0.84],
-            r: [0, a + 0.785, 0],
-          });
+      const g = new T.Group();
+      let gem,
+        ring = null;
+      if (big) {
+        gem = crystal();
+        ring = stand('altar', 'ring');
+        gem.position.fromArray(standAt('altar', 'gem'));
+        ring.position.copy(gem.position);
+        g.add(stand('altar'), gem, ring);
+      } else {
+        const S = new Geo(),
+          G = new Geo();
+        const stone = [0x141217, 0x4a434a],
+          gold = [0xb98a42, 0xffe0a0];
+        S.add(cyl(1.05, 1.25, 0.26, 8), stone, { p: [0, 0.13, 0], flat: true })
+          .add(cyl(0.72, 0.95, 0.24, 8), stone, { p: [0, 0.38, 0], flat: true })
+          .add(tor(0.86, 0.035, 24), gold, { p: [0, 0.29, 0], r: [1.57, 0, 0] });
+        for (let k = 0; k < 4; k++) {
+          const a = (k / 4) * TAU + 0.785;
+          // four horns leaning in over the stone
+          S.add(cone(0.17, 1.5, 5), stone, {
+            p: [Math.sin(a) * 0.68, 1.15, Math.cos(a) * 0.68],
+            r: [-Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32],
+            flat: true,
+          })
+            .add(cone(0.05, 0.34, 5), gold, { p: [Math.sin(a) * 0.45, 1.95, Math.cos(a) * 0.45], r: [-Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32] })
+            .add(box(0.3, 0.5, 0.06), [0x2a0d18, 0x7a2434], {
+              p: [Math.sin(a + 0.785) * 0.84, 0.36, Math.cos(a + 0.785) * 0.84],
+              r: [0, a + 0.785, 0],
+            });
+        }
+        G.add(ico(0.42, 0), [0x3a0f3c, 0xd8452c], { s: [0.8, 1.5, 0.8], flat: true });
+        const m = new T.Mesh(S.build(), pbr({}, 'metal'));
+        m.castShadow = m.receiveShadow = true;
+        gem = new T.Mesh(G.build(), glowMat(1.2));
+        gem.position.y = 1.55;
+        g.add(m, gem);
       }
-      G.add(ico(0.42, 0), [0x3a0f3c, 0xd8452c], { s: [0.8, 1.5, 0.8], flat: true });
-      const m = new T.Mesh(S.build(), pbr({}, 'metal'));
-      m.castShadow = m.receiveShadow = true;
-      const gem = new T.Mesh(G.build(), glowMat(1.2));
-      gem.position.y = 1.55;
-      const ray = new T.Mesh(new T.CylinderGeometry(0.75, 0.42, 7, 14, 1, true), this.fx.smokeMat(0.85));
-      ray.position.y = 4.6;
-      g.add(m, gem, ray);
+      // smoke: round the old crystal, but only off the tip of the new one, which is worth seeing
+      const ray = new T.Mesh(new T.CylinderGeometry(big ? 0.6 : 0.75, big ? 0.1 : 0.42, big ? 6.2 : 7, 14, 1, true), this.fx.smokeMat(big ? 0.7 : 0.85));
+      ray.position.y = big ? 5.1 : 4.6;
+      g.add(ray);
       g.position.set(x, 0, z);
       w.g.add(g);
-      w.solids.push({ x, z, r: 0.95 });
-      this.shrine = { i, x, z, g, gem, ray, on: false, done: false, hp: 1, max: 1, left: ALTAR, wake: 0, next: 0, n: 0 };
+      w.solids.push({ x, z, r: wide });
+      this.shrine = { i, x, z, g, gem, ring, hang: gem.position.y, wide, ray, on: false, done: false, hp: 1, max: 1, left: ALTAR, wake: 0, next: 0, n: 0 };
     }
     updateAltar(dt) {
       const A = this.shrine,
@@ -385,7 +423,13 @@ export const Encounters = (Base) =>
         d = Math.hypot(p.x - A.x, p.z - A.z);
       A.pulse = Math.max(0, (A.pulse || 0) - dt * 4);
       A.gem.rotation.y += dt * (A.on ? 3 : 0.8);
-      A.gem.position.y = 1.55 + Math.sin(this.time * 2) * 0.08;
+      A.gem.position.y = A.hang + Math.sin(this.time * 2) * 0.08;
+      if (A.ring) {
+        // each ring keeps its slant and the pair of them goes round, the other way from the crystal
+        if (A.done !== 'lost') A.ring.rotation.y -= dt * (A.on ? 1.1 : 0.35);
+        A.ring.position.y = A.hang + Math.sin(this.time * 2 - 0.6) * 0.05;
+        A.gem.material.userData.lit.value = (A.on ? 1.35 : 1) + Math.sin(this.time * 1.7) * 0.15 + A.pulse * 1.5;
+      }
       A.gem.scale.setScalar(A.done === 'lost' ? 0.001 : (A.on ? 0.5 + 0.6 * (A.hp / A.max) : 1) * (1 + A.pulse * 0.25));
       A.ray.visible = !A.done;
       A.ray.material.uniforms.t.value = this.time * (A.on ? 0.7 : 0.35);
@@ -393,7 +437,7 @@ export const Encounters = (Base) =>
       if (!A.on) {
         if (d < 7) this.tip('altar', 'An altar of the old dark. Stand by it to wake it');
         A.wake = d < 2.7 && !p.dead && !this.fighting() ? A.wake + dt : 0;
-        if (A.wake > 0 && Math.random() < dt * 30) this.fx.mote(A.x + rand(-1, 1), 0.2, A.z + rand(-1, 1), { c: 0xd8452c, vy: 3, s: 0.3 });
+        if (A.wake > 0 && Math.random() < dt * 30) this.fx.mote(A.x + rand(-1, 1) * A.wide, 0.2 + (A.ring ? 0.3 : 0), A.z + rand(-1, 1) * A.wide, { c: 0xd8452c, vy: 3, s: 0.3 });
         if (A.wake < 0.8) return;
         A.on = true;
         A.left = ALTAR;
