@@ -264,7 +264,17 @@ export const RIGS = {
     hang: { halo: 'torso', slR: 'torso', slL: 'torso' },
   },
 
-  // bellbearer: to come
+  // the Bellbearer. cape: where the bell is chained to his back; shield: where its clapper hangs in it. gear: the grip of his mace, at the height it is painted
+  bellbearer: {
+    K: 0.002, floor: 1408, front: 455, side: 1262, back: 1867,
+    hips: 800, waist: 730, neck: 435,
+    arm: [[192, 475, 1222], [246, 655, 1198], [312, 818, 1250]], palm: 60,
+    leg: [[90, 880, 1262], [120, 1098, 1274], [132, 1335, 1212]], toe: 0.36, wide: 0.27,
+    skirt: { front: [795, 1375], back: [790, 1160] },
+    gear: [-600, 760, 1262],
+    more: { cape: [0, 420, 1200], shield: [0, 394, 1098] },
+    hang: { shield: 'torso' },
+  },
 
   // seraph: to come
 
