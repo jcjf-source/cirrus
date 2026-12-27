@@ -1,5 +1,5 @@
 // The locals: enemies who belong to one realm, each sculpted to a turnaround in concept-art/enemies/turnarounds (tools/locals.mjs) and fetched when
-// their realm is. They stand, walk and strike as everybody with hands does (js/host.js); what differs is in KINDS.
+// their realm is; and the Gilded Votary, made the same way (concept-art/mobs/turnarounds), who belongs to none and is fetched for all of them. They stand, walk and strike as everybody with hands does (js/host.js); what differs is in KINDS.
 //   await fetchRealm('shelf.gate')      before anybody there asks for one: which of them are here now
 //   bodyOf('keeper', D.FOES.keeper)     'keeper' once he is here, and until then whoever stands in for him
 //   localModel(M, mat, glow, 'keeper')  wherever a host's body would be built
@@ -14,6 +14,7 @@ import { sheet } from './painted.js';
 const { sin, cos, max, min, abs } = Math;
 const night = (shape) => Promise.all([shape, import('./locals_night.js')]);
 const FETCH = {
+  votary: () => import('./mesh/foe_votary.js'),
   keeper: () => import('./mesh/foe_keeper.js'),
   mason: () => import('./mesh/foe_mason.js'),
   usher: () => import('./mesh/foe_usher.js'),
@@ -33,6 +34,8 @@ const FETCH = {
   imp: () => night(import('./mesh/foe_imp.js')),
   stall: () => night(import('./mesh/foe_stall.js')),
 };
+// whom every voyage meets, and then whoever belongs to its realm
+const EVERYWHERE = ['votary'];
 const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'], orchards: ['gardener', 'maw', 'cherub', 'graft'], lamps: ['porter', 'wickrunner', 'waxknight', 'lampthief'], stair: ['prefect', 'page', 'imp', 'stall'] };
 const got = {}, asked = {}, skinOf = (kind) => `art/foe/${kind}.webp`;
 export const localHere = (kind) => !!got[kind];
@@ -111,6 +114,21 @@ const QB = new T.Quaternion(), QG = new T.Quaternion(), E = new T.Euler(), A = V
 export const chestward = (h, v) => v.applyQuaternion(QG.copy(h.hips.quaternion).invert()).sub(h.torso.position).applyQuaternion(QG.copy(h.torso.quaternion).invert());
 
 const KINDS = {
+  votary: (() => {
+    // the axe of his halberd looks ahead of him, clear of his halo
+    const rest = pose({ st: 0.09, a: -1.5 }), walk = pose({ ln: 0.1, pz: 0.28, p: 1.4, fy: -0.1, a: -1.5 });
+    return {
+      size: 0.96, h: 2.75, odd: 1, look: { trim: 0xc08d38, vein: 0, hone: 0.42 }, rest, walk,
+      moves: {
+        blow: { wind: pose({ px: -0.34, py: 0.3, pz: 0.12, a: -2.15, p: 0.34, lo: -0.44, lh: 1, tw: -0.85, ln: 0.02, sd: -0.1, cr: 0.13, hz: -0.11, hx: -0.05, st: 0.27, w: 0.75, hd: 0.08 }), hit: pose({ px: 0.02, py: 0.2, pz: 0.46, a: 1.25, p: -0.16, lo: -0.4, lh: 1, tw: 0.72, ln: 0.34, sd: 0.1, cr: 0.2, hz: 0.18, hx: 0.05, st: 0.3, w: -0.25 }), t: 0.14, hold: 0.42 },
+        thrust: { wind: pose({ px: -0.34, py: 0.2, pz: -0.1, a: 0.12, p: 0.02, lo: 0.5, lh: 1, tw: -0.6, ln: 0.06, cr: 0.15, hz: -0.13, st: 0.28, w: 0.6 }), hit: pose({ px: -0.16, py: 0.22, pz: 0.44, a: 0.02, p: -0.02, lo: 0.32, lh: 1, tw: 0.32, ln: 0.38, cr: 0.21, hz: 0.2, st: 0.34, w: -0.2 }), t: 0.11, hold: 0.34 },
+      },
+      // his tabard is long and heavy: it hangs straight while he stands
+      last({ j: J, go }) {
+        J.front.rotation.x *= 0.3 + 0.7 * go;
+      },
+    };
+  })(),
   // px py pz: the basin, from the middle of his hips, whichever way he leans. p: how far its rim is tipped back towards him; r: to his side
   keeper: (() => {
     const base = pose({ a: 0, p: 0, r: 0, lh: 0 }),
@@ -322,8 +340,9 @@ const KINDS = {
 export const LOCALS = Object.keys(FETCH);
 export const bodyOf = (kind, d) => (got[kind] ? kind : d?.body || kind);
 // one that cannot be fetched leaves its stand-in; the next landing asks again
-export const fetchRealm = async (node = '') => {
-  const all = REALMS[node.split('.')[0]] ?? [];
+// only: of those who belong somewhere, just these
+export const fetchRealm = async (node = '', only) => {
+  const all = [...EVERYWHERE, ...(only ?? REALMS[node.split('.')[0]] ?? [])];
   await Promise.all(all.map((k) => fetchLocal(k).catch(console.error)));
   return all.filter(localHere);
 };

@@ -2,7 +2,7 @@
 
 **Sixteen regional enemies are playable and 32 more are proposed.** The [shared roster](#shared-roster-in-the-game) brings the current total to **29 non-boss types**. Four locals per realm would bring it to 61. The [66 boss encounters](BOSSES.md), elite variants and summoned hazards are counted separately.
 
-All sixteen regional enemies have painted models. The Thousand Lamps and Choir Stair are only open in practice for now. The [Orchard Maw](js/local_maw.js) emerges from the floor to bite and keeps chewing while its mouth is full. A failed painting falls back to the original body for that voyage. Keep the combat IDs in [shelf.js](js/shelf.js), [orchard.js](js/orchard.js), [lamplit.js](js/lamplit.js) and [stairway.js](js/stairway.js) when changing the artwork. The enemies in realms 5–12 are concepts.
+All sixteen regional enemies have painted models, and so does the Gilded Votary, who comes along on every voyage. The Thousand Lamps and Choir Stair are only open in practice for now. The [Orchard Maw](js/local_maw.js) emerges from the floor to bite and keeps chewing while its mouth is full. A failed painting falls back to the original body for that voyage. Keep the combat IDs in [shelf.js](js/shelf.js), [orchard.js](js/orchard.js), [lamplit.js](js/lamplit.js) and [stairway.js](js/stairway.js) when changing the artwork. The enemies in realms 5–12 are concepts.
 
 ## Where to start
 
