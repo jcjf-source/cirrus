@@ -357,6 +357,8 @@ const KINDS = {
 };
 export const HOSTS = Object.keys(KINDS);
 export const hostLook = (kind) => KINDS[kind].look;
+// all that is particular to one of them, for whoever has a newer body for it (js/locals.js)
+export const hostKind = (kind) => KINDS[kind];
 
 const Y = V(),
   X = V(),

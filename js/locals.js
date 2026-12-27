@@ -15,6 +15,22 @@ const { sin, cos, max, min, abs } = Math;
 const night = (shape) => Promise.all([shape, import('./locals_night.js')]);
 const FETCH = {
   votary: () => import('./mesh/foe_votary.js'),
+  // solarius: to come
+
+  // sentinel: to come
+
+  // weaver: to come
+
+  // choir: to come
+
+  // candle: to come
+
+  // bellbearer: to come
+
+  // seraph: to come
+
+  // hart: to come
+
   keeper: () => import('./mesh/foe_keeper.js'),
   mason: () => import('./mesh/foe_mason.js'),
   usher: () => import('./mesh/foe_usher.js'),
