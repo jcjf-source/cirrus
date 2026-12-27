@@ -113,7 +113,7 @@ export function skyDome(pal, time) {
         #endif
         c=mix(c,mix(shade,lit*1.08,.55+.45*near),w*.55);
         // cumulus standing on the horizon, two ranges deep
-        float az=dot(d.xz,vec2(dir.z,-dir.x))/(length(d.xz)+.4)*2.; if(dot(d.xz,dir.xz)<0.) az=3.-az;
+        float az=dot(d.xz,vec2(dir.z,-dir.x))/(length(d.xz)+.4)*2.; if(dot(d.xz,dir.xz)<0.) az=sign(az)*4.*length(d.xz)/(length(d.xz)+.4)-az;
         for(int i=0;i<2;i++){ float g=float(i); vec4 k=textureLod(n,vec2(az*(.55+g*.3)+g*.37+t*.0006*(1.+g),h*1.9+.08+g*.4),0.); float top=(.0+.15*textureLod(n,vec2(az*.21+g*.4+t*.0004,.3+g*.33),3.).r)*(1.15-g*.5)+(k.r-.45)*.09;
           float m=smoothstep(top,top-.012,h); vec2 sl=k.gb*2.-1.; float l=smoothstep(-.35,.5,-sl.y*.4+(h/top-.55)*.9+(near-.6)*.5);
           vec3 cc=mix(mix(shade,hor,.35),lit*1.06,l); cc=mix(cc,hor,(.55-g*.32)*(1.-h/max(top,.01)*.55)); c=mix(c,cc,m*step(0.,h+.05)); }
