@@ -7,6 +7,7 @@ import { sfx, setMood, step } from './audio.js';
 import { footing } from './footsteps.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
+import { DODGE_TIME, FORK_SCALE, nightPower, roarTime, swingFactor, whirlInterval } from './skill_rules.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
 import { cancelOrchard } from './harvest.js';
 import { cancelLamp, lampAI } from './lamplit_ai.js';
@@ -49,7 +50,7 @@ export const Combat = (Base) =>
       const s = this.st,
         p = this.p;
       let crit = o.crit || (!o.dot && Math.random() < s.crit),
-        d = rand(s.min, s.max) * mult * (1 + s.inc + (o.src ? s['s_' + o.src] || 0 : 0));
+        d = rand(s.min, s.max) * mult * swingFactor(s, o.src);
       if (p.roar > 0) d *= 1.3;
       if (crit) d *= 1.5 + s.critd;
       if (e.vuln > 0) d *= 1.35;
@@ -59,6 +60,7 @@ export const Combat = (Base) =>
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
       d = this.damageFoe(e, d);
       if (!d) return;
+      this.report?.strike(this.s, e, d, crit, o);
       if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
       if (e.horde) {
@@ -172,7 +174,9 @@ export const Combat = (Base) =>
     heal(v, quiet) {
       const p = this.p;
       if (p.dead) return;
+      const prior = p.hp;
       p.hp = Math.min(this.st.life, p.hp + v);
+      if (this.report?.result === 'live') this.report.healing += Math.max(0, p.hp - prior);
       if (!quiet) this.num({ x: p.x, z: p.z }, '+' + Math.round(v), 'heal');
     }
     cancel(e) {
@@ -319,7 +323,7 @@ export const Combat = (Base) =>
       p.sip += (e.elite ? 6 : e.weak ? 0.35 : 1) * (1 + (this.st.sipx || 0));
       if (p.sip >= 12) {
         p.sip -= 12;
-        if (p.flasks < 3) {
+        if (p.flasks < 3 && !this.crownLive) {
           p.flasks++;
           this.ui.toast('Duskwater refilled');
         }
@@ -391,6 +395,7 @@ export const Combat = (Base) =>
       }
     }
     xp(v) {
+      if (this.practice?.fixedLevel) return;
       const s = this.s;
       s.xp += v;
       while (s.xp >= D.xpFor(s.lvl) && s.lvl < 40) {
@@ -419,12 +424,14 @@ export const Combat = (Base) =>
       if (this.slip()) return false;
       const s = this.st;
       d *= D.telegraphScale(telegraph, this.s.first);
+      const raw = d;
       d *= 1 - s.armour / (s.armour + D.armourAt(this.threat));
       if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
       if (s.eclipse && p.hp < s.life / 2) d *= 0.8;
       if (p.act?.id === 'leap') d *= 0.5;
       d = this.taken(d);
       d = Math.max(1, Math.round(d));
+      this.report?.wound(this.s, src, telegraph, raw, d, p.hp, s.life);
       p.hp -= d;
       this.num({ x: p.x, z: p.z }, '-' + d, 'hurt');
       this.hero.mat.userData.u.uFlashC.value.set(DANGER);
@@ -465,6 +472,7 @@ export const Combat = (Base) =>
     perfect() {
       const p = this.p;
       if (p.act.clean || p.cleanT > 0) return;
+      if (this.report?.result === 'live') this.report.perfects++;
       p.act.clean = true;
       p.cleanT = 0.9;
       p.inv = Math.max(p.inv, 0.5);
@@ -485,6 +493,7 @@ export const Combat = (Base) =>
       this.tip('perfect', 'A perfect dodge. Your next blow is a certain critical');
     }
     die() {
+      this.report?.stop('death', this.s);
       const p = this.p;
       p.hp = 0;
       p.dead = 1;
@@ -592,6 +601,7 @@ export const Combat = (Base) =>
         max = this.st.motion ? 2 : 1;
       p.dodges = Math.min(p.dodges, max);
       if (p.dodges < 1 || p.act?.id === 'leap') return false;
+      if (this.report?.result === 'live') this.report.dodges++;
       p.dodges--;
       const i = this.in,
         m = Math.hypot(i.mx, i.my) > 0.2,
@@ -847,7 +857,7 @@ export const Combat = (Base) =>
       }
       if (a.id === 'fissure') {
         const go = (m) => {
-          for (const d of md === 'fork' ? [-0.42, 0, 0.42] : [0]) this.fissure(f + d, m * (md === 'fork' ? 0.65 : 1), p.x, p.z, a.gem);
+          for (const d of md === 'fork' ? [-0.42, 0, 0.42] : [0]) this.fissure(f + d, m * (md === 'fork' ? FORK_SCALE : 1), p.x, p.z, a.gem);
         };
         go(1);
         echo(this, a, f, p.x, p.z);
@@ -860,7 +870,7 @@ export const Combat = (Base) =>
       if (a.id === 'chain') this.chain(f, md, a.gem);
       if (a.id === 'roar') {
         sfx('roar');
-        p.roar = 8 * (1 + s.roard);
+        p.roar = roarTime(s);
         p.um = Math.min(100, p.um + 40);
         this.shake(0.6);
         this.fx.roar(p.x, p.z, 8);
@@ -899,7 +909,7 @@ export const Combat = (Base) =>
             this.after(k * 0.13, () => {
               const e = L[k % (L.length || 1)],
                 q = e && !e.dead ? e : { x: x + rand(-4, 4), z: z + rand(-4, 4) };
-              this.skySword(q.x + rand(-0.5, 0.5), q.z + rand(-0.5, 0.5), 2.4, 3 * ar ** 0.5, 2.7, 0.32);
+              this.skySword(q.x + rand(-0.5, 0.5), q.z + rand(-0.5, 0.5), 2.4, 3 * ar ** 0.5, nightPower('rain'), 0.32);
             });
         } else if (md === 'hole') {
           this.fx.pool(x, z, 6.4 * ar, 1.7);
@@ -919,9 +929,9 @@ export const Combat = (Base) =>
             });
             return l > 0;
           });
-          this.after(0.75, () => this.skySword(x, z, 6, 5.6 * ar, 9.5, 0.5));
+          this.after(0.75, () => this.skySword(x, z, 6, 5.6 * ar, nightPower('hole'), 0.5));
         } else {
-          this.skySword(x, z, 6, 5.4 * ar, 9, 0.6);
+          this.skySword(x, z, 6, 5.4 * ar, nightPower(md), 0.6);
         }
       }
       this.onFire(a);
@@ -967,7 +977,7 @@ export const Combat = (Base) =>
         }
       });
     }
-    fissure(f, mult, x = this.p.x, z = this.p.z, gem) {
+    fissure(f, mult, x = this.p.x, z = this.p.z, gem, credit) {
       const sx = Math.sin(f),
         sz = Math.cos(f),
         L = 10 * (1 + this.st.area),
@@ -991,7 +1001,7 @@ export const Combat = (Base) =>
         this.near(x + sx * d, z + sz * d, 1.35 * (1 + this.st.area), (e) => {
           if (!hit.has(e)) {
             hit.add(e);
-            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4, gem });
+            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4, gem, credit });
           }
         });
         return d < L;
@@ -1050,14 +1060,14 @@ export const Combat = (Base) =>
       const ml = Math.min(1, Math.hypot(i.mx, i.my));
       for (const k in p.cds) if (p.cds[k] > 0) p.cds[k] -= dt;
       p.leapT = (p.leapT || 0) + (p.leaps < 2 ? dt : 0);
-      if (p.leapT > 5 * (1 - s.cdr)) {
+      if (p.leapT > this.cdOf('leap')) {
         p.leapT = 0;
         p.leaps++;
       }
       const md = this.st.motion ? 2 : 1;
       if (p.dodges < md) {
         p.dodgeT = (p.dodgeT || 0) + dt * this.dodgeRate();
-        if (p.dodgeT > 1.1) {
+        if (p.dodgeT > DODGE_TIME) {
           p.dodgeT = 0;
           p.dodges++;
         }
@@ -1083,7 +1093,7 @@ export const Combat = (Base) =>
         if (Math.random() < 0.4) this.fx.mote(p.x + rand(-0.5, 0.5), rand(0.2, 1.5), p.z + rand(-0.5, 0.5), { vy: 2, c: VIOLET, s: 0.3 });
       }
       p.um = Math.min(100, p.um + dt * 2.5);
-      if (!s.eclipse && !this.fighting()) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
+      if (!s.eclipse && !this.crownLive && !this.fighting()) p.hp = Math.min(s.life, p.hp + dt * s.life * 0.02);
       if (p.roar > 0 && Math.random() < 0.35)
         this.fx.mote(p.x + rand(-0.6, 0.6), rand(0, 1), p.z + rand(-0.6, 0.6), {
           vy: rand(1.5, 3),
@@ -1186,7 +1196,7 @@ export const Combat = (Base) =>
                 tk -= q;
                 if (tk <= 0) {
                   tk = 0.5;
-                  this.near(x, z, r, (e) => this.hit(e, 0.55, { dot: 1 }));
+                  this.near(x, z, r, (e) => this.hit(e, 0.55, { dot: 1, credit: 'leap' }));
                 }
                 return l > 0;
               });
@@ -1212,7 +1222,7 @@ export const Combat = (Base) =>
             });
           this.fx.whirl(p.x, p.z, r, h.face + h.spin, h.edge);
           if (a.tick <= 0) {
-            a.tick = 0.23 / (1 + s.aspd) / (p.roar > 0 ? 1.2 : 1);
+            a.tick = whirlInterval(s, p.roar > 0);
             a.n++;
             sfx('whirl', a.n);
             strikeScenery(this, p.x, p.z, r);

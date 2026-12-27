@@ -1,0 +1,131 @@
+// Derive the same permanent sheet for worn gear, one candidate or a saved
+// build. Never swap the live character just to get a comparison.
+import { SETS, ORDER, SKILLS, STAT, MYTHICS, TALENTS, itemLines, levelStats, statsOf, temperMul, armourAt } from './data.js';
+import { SIGNATURES } from './spoils.js';
+import { FRAGMENTS, omenName } from './fragments.js';
+import { DODGE_TIME, dodgeRate, skillPreview } from './skill_rules.js';
+
+const format = (value, decimals = 1) => Number(value.toFixed(decimals)).toLocaleString('en-GB');
+const sources = {
+  life: ['life', 'lifep'], roll: ['dmg'], critFactor: ['critd'], reduction: ['armour'],
+  recovery: ['regen', 'regenp'], dodge: ['dodger', 'immovable'], flask: ['flaskp'],
+};
+export const statText = (v, unit) => unit === '%' ? format(v * 100) + '%' : unit === '×' ? '×' + format(v, 2) :
+  unit === 's' ? format(v, 2) + 's' : format(v);
+
+function breakdown(hero, stats) {
+  const byKey = {};
+  function add(key, from, value, unit) {
+    if (!value) return;
+    const signed = (unit === '×' ? '' : value > 0 ? '+' : '−') + statText(Math.abs(value), unit || (STAT[key]?.[1] ? '%' : ''));
+    (byKey[key] ??= []).push({ from, text: signed });
+  }
+  function collect(q, name) {
+    for (const [key, v] of Object.entries(q || {})) {
+      if (key === 'immovable') add(key, name, -0.5, '%');
+      else add(key, name, v, ['regenp', 'dodger', 'killheal', 'bleedm', 'crowd', 'sipx', 'cd_roar', 'cd_chain'].includes(key) ? '%' : '');
+    }
+  }
+  const base = levelStats(hero.lvl);
+  add('life', 'Level ' + hero.lvl, base.life);
+  add('inc', 'Level ' + hero.lvl, base.inc);
+  add('crit', 'Gladiator', base.crit);
+  add('critd', 'Base multiplier', 1.5 + base.critd, '×');
+  for (const item of Object.values(hero.gear)) {
+    for (const line of itemLines(item)) {
+      if (line.k) {
+        const suffix = line.kind === 'imp' ? ' · base' : line.kind === 'trophy' ? ' · trophy' : '';
+        add(line.k, item.name + suffix, line.v);
+      }
+    }
+    if (item.arm) add('armour', item.name + ' · base', Math.round(item.arm * temperMul(item)));
+    if (item.dmg) {
+      const text = item.dmg.map(v => format(v * temperMul(item))).join('–');
+      (byKey.dmg ??= []).unshift({ from: item.name + ' · blade', text });
+    }
+  }
+  for (const set of SETS) for (const row of set.rows) {
+    if (stats.sets[set.id] >= row.n) collect(row.st, set.name + ' (' + row.n + ')');
+  }
+  for (const k of Object.keys(hero.talents)) collect(TALENTS[k].st, TALENTS[k].name);
+  return byKey;
+}
+
+// Each power has a stable comparison key. Include the trophy roll and
+// fragment face so swapping two copies of the same base can show a change.
+export function activePowers(hero, stats) {
+  const rows = {};
+  const add = (id, name, text) => { rows[id] = { name, text }; };
+  for (const it of Object.values(hero.gear)) {
+    if (it.signature) add('sig.' + it.signature, it.name, SIGNATURES[it.signature].text);
+    if (it.myth) {
+      const myth = MYTHICS.find(m => m.id === it.myth);
+      add('myth.' + it.myth, myth.name, myth.text);
+    }
+    if (it.trophy) add('trophy.' + it.trophy.boss + '.' + it.trophy.roll, it.name,
+      itemLines(it).filter(line => line.kind === 'trophy').map(line => line.text).join(' · '));
+  }
+  for (const set of SETS) for (const row of set.rows) {
+    if (stats.sets[set.id] >= row.n) add(set.id + '.' + row.n, set.name + ' (' + row.n + ')', row.text);
+  }
+  for (const k of Object.keys(hero.talents)) {
+    const t = TALENTS[k];
+    if (t.key || t.st?.stormeye) add('star.' + k, t.name, t.text);
+  }
+  const gem = hero.socket;
+  if (gem) add([gem.id, gem.skill, gem.eclipse].join('.'), omenName(gem.id) + ' · ' +
+    (gem.eclipse ? 'Eclipse' : 'Light') + ' · ' + SKILLS[gem.skill].name, FRAGMENTS[gem.id][gem.eclipse ? 'dark' : 'light']);
+  return rows;
+}
+
+export function heroSheet(hero, threat) {
+  const s = statsOf(hero.gear, hero.talents, hero.lvl);
+  const byKey = breakdown(hero, s);
+  const skills = Object.fromEntries(ORDER.map(key => {
+    const id = hero.mods[key], ability = SKILLS[key];
+    return [key, { ...skillPreview(s, key, id), mod: ability.mods.find(m => m.id === id)?.name,
+      locked: hero.lvl < ability.lvl }];
+  }));
+  const groups = {};
+  const row = (title, id, label, value = s[id] || 0, unit = '%', note = '') => {
+    const lines = (sources[id] || [id]).flatMap(k => byKey[k] || []);
+    (groups[title] ??= {})[id] = { label, value, unit, note, lines };
+  };
+  const offence = 'Sword', defence = 'Survival', speed = 'Movement and resources', bonus = 'Conditional damage';
+  row(offence, 'dps', 'Estimated sword DPS', Math.round(s.dps), '', 'Based on average sword damage, attack speed and critical hits. Combos, powers and enemy defences vary in combat.');
+  row(offence, 'roll', 'Average weapon roll', (s.min + s.max) / 2, '', 'Includes flat damage and tempering, before percentage bonuses.');
+  row(offence, 'inc', 'Damage bonus');
+  row(offence, 'aspd', 'Attack speed bonus');
+  row(offence, 'crit', 'Critical chance', s.crit, '%', s.perfect ? 'One Perfect Blow sets random critical chance to zero.' : 'Capped at 80%.');
+  row(offence, 'critFactor', 'Critical multiplier', 1.5 + s.critd, '×');
+  row(offence, 'echo', 'Double swing chance');
+  row(offence, 'area', 'Area bonus');
+  row(defence, 'life', 'Maximum life', s.life, '', 'Flat bonuses apply before percentage bonuses.');
+  row(defence, 'armour', 'Armour', s.armour, '', s.naked ? 'Naked to the Sky removes all armour.' : '');
+  row(defence, 'reduction', 'Armour reduction', s.armour / (s.armour + armourAt(threat)), '%',
+    'At Threat ' + (threat + 1) + ', ' + Math.round(armourAt(threat)) + ' armour halves a hit. Other defences apply separately.');
+  row(defence, 'evade', 'Evade chance', s.evade, '%', 'Capped at 35%.');
+  row(defence, 'loh', 'Life per hit', s.loh, '');
+  row(defence, 'recovery', 'Life per second', s.regen + (s.regenp || 0) * s.life, '', 'Excludes automatic recovery between fights.');
+  row(defence, 'killheal', 'Life per kill', s.killheal || 0, '%', 'Tide enemies grant a quarter of this.');
+  row(defence, 'flask', 'Duskwater healing', s.myth.oath ? 0 : 0.5 * (1 + s.flaskp), '%',
+    s.myth.oath ? 'The Broken Oath replaces healing with a damage bonus.' : 'Percentage of maximum life per drink, before omens.');
+  row(defence, 'sipx', 'Duskwater refill bonus', s.sipx || 0, '%', 'Extra refill progress from kills.');
+  row(speed, 'ms', 'Movement speed bonus');
+  row(speed, 'rush', 'Speed after a kill', s.rush, '%', 'Lasts three seconds.');
+  row(speed, 'dodge', 'Dodge recovery', DODGE_TIME / dodgeRate(s, false), 's', s.motion ? 'Two charges. Time per charge, before omens.' : 'Time per charge, before omens.');
+  row(speed, 'cdr', 'Cooldown reduction', s.cdr, '%', 'Capped at 50%. Individual skill modifiers apply separately.');
+  row(speed, 'gain', 'Umbra gain bonus');
+  row(speed, 'umr', 'Umbra per second', s.umr, '');
+  row(speed, 'luck', 'Better loot');
+  row(speed, 'shards', 'Extra shards');
+  row(bonus, 'bossd', 'Champions and bosses');
+  row(bonus, 'full', 'Opening damage', s.full, '%', 'Applies while a target has at least 95% life.');
+  row(bonus, 'execute', 'Below 30% enemy life');
+  row(bonus, 'afterd', 'After dodging', s.afterd, '%', 'Lasts three seconds.');
+  row(bonus, 'crowd', 'Per nearby enemy', s.crowd || 0, '%', 'Counts up to six enemies within six metres.');
+  row(bonus, 'bleedc', 'Bleed chance');
+  row(bonus, 'bleedm', 'Bleed damage bonus');
+  row(bonus, 'thorns', 'Thorns', s.thorns, '%', 'Weapon damage to nearby foes when struck.');
+  return { groups, skills, byKey, powers: activePowers(hero, s) };
+}

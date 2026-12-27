@@ -12,9 +12,9 @@ Start a web server in the project root. There is no build step.
 python3 -m http.server 8000
 ```
 
-On Windows, use `python -m http.server 8000 --bind 127.0.0.1`. Open http://localhost:8000. An internet connection is needed because three.js (0.170.0) loads from jsDelivr and the fonts from Google Fonts.
+On Windows, use `python -m http.server 8000 --bind 127.0.0.1`. Open http://localhost:8000. The local server now works without internet access. It serves the same Three.js 0.170.0 and Gowun font faces as the Pages build. Opening `index.html` directly cannot load browser modules.
 
-With Node installed, `npx serve . -l 8000` also works from this folder. Use the same browser, host and port each time to see your local saves.
+With Node installed, `npx serve . -l 8000` also works from this folder. Use the same browser, host and port each time to see your local saves. The build ID at the bottom of **Menu** also appears in combat report exports and on startup errors. Compare it with the ID printed by `node tools/preload.mjs` when checking for an older copy.
 
 The title tracks game files, islands and scenery, characters, and lighting and effects. Each bar counts completed files or preparation steps. The caption names the current task. Play becomes available once the starting scene is ready. Other bosses and music can load in the background. If a required file or the 3D renderer fails, **Try again** reloads the page.
 
@@ -31,11 +31,23 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Voyage length** — The Shelf has three approach islands for a mission, four for a first duel and five for its ruler. The Orchards add one to each. Hunts, secrets and boss rematches go straight to the arena. Voyages already in a save keep their original length.
 - **Hidden packs** wait on the first approach island of both realms. Break all three blue urns or golden boughs to summon the guardians. Urns stun nearby enemies. The pears from cut boughs can restore Umbra. Direct rematches skip the approach.
 - **Threat** rises as you cross realms. Gates, rulers, hunts and secrets add a level. Your tier raises it further. The chart previews the resulting gear level.
+- **Gear → Stats** breaks each bonus down by source. **Compare stats and powers** on a bag item or saved build previews its effect on skills, active sets and powers. Tick **Changes only** to focus on the difference.
+- **Gear → Builds** saves three named configurations per Gladiator. Preview the outfit and stat changes before equipping it. Open a saved item’s card to jump straight to its [build](LOOT.md#saved-builds).
+- **Gear → Find loot** shows the [ten signature rares and regional pools](LOOT.md#carry-rewards). Carry the sun to hunt a boss power. Four misses against the same boss guarantee it on the next Carry victory. Pin a reward to follow its route from the Firmament, even while unlocking the source. Filter your bag, lock favourites, or graft one line between rares at the forge.
 - **Deathless trophies** are available from all ten campaign bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
+- **Ship’s hold** opens from Gear or the Firmament when you have items waiting. Compare a piece, claim it individually or filter the list and claim as many as fit. Uncollected set pieces and mythics follow you to the ship. Pick up other floor loot before leaving.
 - **Farming sets** — The crew’s first win in each branch duel guarantees a featured set piece with either sun choice. Ordinary duel rematches have a 40% chance. All other Relit clears, including rematches, have a 60% chance. Missing pieces come first. The Firmament counts equipped items, the bag and the ship’s hold.
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and offers the featured set bonus. If the bag is full, the ship’s hold stores the bonus and any trophy.
 
 All ten campaign bosses have individual fights, models, portraits and arena layouts. All eight regional enemies have their own models too. The [court decorations](ART_DIRECTION.md#models-for-the-first-two-realms) include banners, braziers, seed pods and Florimond’s antlers. Across the full roster, 22 bosses have original models and 44 use borrowed rigs. Timing, rewards and balance are provisional.
+
+### Crown Runs
+
+After defeating a realm ruler, choose **Crown Runs** in the Firmament. Beat both branch duellists and the ruler to open that realm’s three-court run. Defeat every boss in both realms to unlock **Ten Crowns**, which alternates between the Shelf and the Orchards. All fights are direct rematches.
+
+Choose one tier and sun for the run. **One life and three drinks** must last the whole route. The Broken Oath spends a drink too. The percentage of life left when a court falls carries to the next one. Automatic healing between fights is off. Healing from gear and skills still works. The usual drops, trophies, XP and Carry progress apply to each victory. A death ends the run. Rise to continue that court as a normal rematch.
+
+The game saves completed stops. **Resume run** on the title screen restores your place, life and drinks. The next departure consumes that stop once the court loads. Reloading mid-fight or switching to an ordinary voyage ends the run. Each hero records separate Carry and Relight victories, fastest time at the highest cleared tier, highest tier without drinking and highest tier without taking a hit. Practice keeps no records.
 
 ### Combat playtest
 
@@ -43,9 +55,76 @@ Bosses start with **four times their original health** after threat, omens and t
 
 [Combat scaling](js/realms.js) increases damage from telegraphed attacks before armour. Regular enemies deal 2.25×, swarms 2× and bosses 4.5× their previous damage on those attacks. The opening voyage uses 1.6× for all three. Unmarked hits and damage to the altar are unchanged.
 
+Open **Combat report** from Pause, defeat or the Firmament. The last six attempts are available in the current tab. A revive starts another attempt. Select a previous attempt to compare damage sources, time, incoming hits, dodges and healing. The opening build is captured at first contact. A change mid-fight leaves earlier damage in the same report.
+
+DPS uses elapsed time in control of the character. Menus and cinematics are excluded. Enemy shields count towards damage, overkill and protected phase health do not. Life lost caps each hit at the life available. Recent hits show the full blow after defences. The boss timer starts on the first playable frame in the ring. It records boss damage, life lost and the lowest boss health reached. Boss spoils include direct rewards and every floor roll, including items left behind. In Practice the report also includes active frame times and the peak Tide crowd.
+
+**Export** downloads the selected attempt and comparison as JSON. **Export last attempts** at the bottom includes up to six attempts for this hero. These files include build names, gear, stars and skill choices. They omit crew data and item IDs.
+
+### Reviewing playtests
+
+The short [playtester handout](PLAYTEST.md) covers controls, protecting a crew, things to try and how to share a combat report without giving away the fights.
+
+Open [Court records](http://localhost:8000/tools/reports.html) on your local server. The [viewer](tools/reports.html) is a development tool, excluded from the Pages deployment. Drop one or more combat report files onto it. It reads them in memory. Refresh or choose **Clear reports** to start over.
+
+- Choose the play mode first. Campaign, Practice, invulnerable runs, scripted checks and older files with unknown mode stay separate. Repeated exports count once. A completed result replaces a snapshot taken mid-fight.
+- Sort by **Fastest boss kills**, choose the Nine Doves, then filter to hero level 11 and zero stars to check the gear-only case. The level and stars come from entering the ring or, for missions and deaths on the approach, the opening build. Expand a row to inspect individual attempts. **Split by loadout** groups named builds or sword names and the fragment. Compare the gear itself before attributing a difference to a power.
+- Outcomes include clears and deaths. Boss timing uses the median among victories with a measured boss fight. Defeats before the ring count against the overall clear rate and stay out of boss health figures.
+- Under **Rematch rewards**, compare counts, observed rates, active play time and attempts per item with the [simulated rates](LOOT.md#measuring-rematch-rewards). Timed costs include earlier deaths on the same completed voyage. They exclude abandoned voyages and any time a previous session could not supply.
+
+### Fighting without a dodge
+
+The [combat check](tools/pressure-playtest.mjs) asks a narrow question. Can a level 11 Gladiator chase targets, ignore warnings and still win? Start a fresh [Practice](http://localhost:8000/?dev) tab, select **Practice** and run the command in the browser console. This replaces the temporary Practice equipment. Keep the tab open for the run.
+
+```js
+const { pressurePlaytest } = await import('./tools/pressure-playtest.mjs')
+const sample = await pressurePlaytest({ runs: 10, limit: 180 })
+console.table(sample.summary)
+```
+
+On build `157fbf5125`, ten trials per court per strategy gave 200 attempts. Every fight was a direct Carry rematch at tier 1. **Rares only** gives three midpoint rolls per piece, no stars, no skill modifiers and no fragment. Gear level follows the court’s threat. The check pairs layouts and leaves critical hits and other chance rolls alone.
+
+- **Sword** closes to melee range and holds attack. It never drinks and lost all 100 fights.
+- **Skills** adds Crowd’s Roar, Nightfall, Black Chain, Eclipse Leap and Earthsplitter as range, cooldowns and Umbra allow. It drinks at 42% life or lower. The script never presses dodge. Leap can still avoid damage.
+- Both use ordinary targeting, movement and damage at 30 simulation steps per second. The driver steers towards the game’s preferred target, which can include a boss counter. It never edits life or forces a kill. These are scripted behaviours. Use players to judge how clear, fair or enjoyable an attack feels.
+
+Times are medians in the ring, split by outcome. The final column is the median lowest boss life on failed Skills attempts. No fight in this sample reached the three-minute limit.
+
+| Boss | Sword defeat | Skills wins | Skills clear | Skills defeat | Boss life on loss |
+|---|---:|---:|---:|---:|---:|
+| Pascal | 18.0 s | 0 / 10 | – | 57.6 s | 53.4% |
+| The Nine Doves | 23.3 s | 1 / 10 | 59.7 s | 52.0 s | 7.8% |
+| Dame Parasol | 11.4 s | 0 / 10 | – | 32.6 s | 61.5% |
+| The Other Guest | 20.6 s | 0 / 10 | – | 31.7 s | 67.0% |
+| Aurelienne | 13.1 s | 0 / 10 | – | 32.8 s | 80.7% |
+| The Orchard Widow | 42.1 s | 10 / 10 | 118.5 s | – | – |
+| Pippin | 26.8 s | 0 / 10 | – | 78.0 s | 48.7% |
+| The Gleaner | 16.5 s | 0 / 10 | – | 33.9 s | 70.4% |
+| The Guest Beneath the Table | 11.0 s | 0 / 10 | – | 34.1 s | 70.2% |
+| Florimond | 12.3 s | 0 / 10 | – | 30.1 s | 81.3% |
+
+**The Nine Doves.** The one winning Skills run used all three drinks. Compare player exports at the same level, tier and star count. Check weapon level and individual powers before changing health again.
+
+**The Orchard Widow.** In a separate test of the Skills strategy, steering to the preferred target won five of five and cut a median of 24 strands. Chasing the body lost all five and cut 19. Leaving the stick neutral lost all five and cut 18. Attack aim stayed enabled in every case. Watch where players try to move after each cut. To repeat, pass `{ boss: 'widow', runs: 5, steer: 'target' }`, then change `steer` to `'body'` or `'neutral'`. Use a fresh Practice tab for each check.
+
 ### Practice and artwork
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
+
+Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick a fixed outfit and choose the Light or Eclipse face. Changes apply on departure. Fixed levels pause XP. Choose **Earn XP** to resume. The level determines how many stars are assigned and which skills can be used. Each preset spends up to 12 points and leaves the rest for you. Lowering the level removes excess stars and skill choices from the active setup. Saved builds stay intact.
+
+These links start the Nine Doves at level 11. All six use the same gear scaling and three midpoint rolls per item. Encounters and critical hits still vary.
+
+| Practice link | What to try |
+|---|---|
+| [Rares only](http://localhost:8000/?dev=doves&level=11&kit=plain) | A baseline with no stars, skill choices or fragment. |
+| [Perfect finishers](http://localhost:8000/?dev=doves&level=11&kit=finish) | Time the third blow for Borrowed Hands and The Broken Hour. |
+| [Leap and split](http://localhost:8000/?dev=doves&level=11&kit=quake) | Trigger four lines on landing. Cast Earthsplitter yourself to echo it. |
+| [Whirlwind](http://localhost:8000/?dev=doves&level=11&kit=spin) | Use Black Chain and Silken Vow to set up a long spin. |
+| [Bleeding chains](http://localhost:8000/?dev=doves&level=11&kit=bleed) | Link the flock and hit bleeding enemies to regain life spent on skills. |
+| [Nightfall](http://localhost:8000/?dev=doves&level=11&kit=night) | Use critical hits to shorten the wait between double sword drops. |
+
+Change `dev=doves` to `dev=fountain` for a mixed pack, or append `&face=eclipse` to test the other face. Only URLs with `dev` activate these controls. Practice crews cannot be imported into the campaign through these settings.
 
 The full prototype remains available here, including 12 realms, 144 sites and all 66 bosses. The following modes are exclusive to Practice in this build.
 
@@ -93,11 +172,15 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 
 ## Controls
 
+**Menu → Controls** lets you change the primary and alternate keys for movement, combat and menus. Assigning an occupied key swaps the two assignments when both have a key. Delete or Backspace clears an alternate. Escape cancels a pending edit. **Defaults** prepares the original layout and **Apply** saves it.
+
+For touch, choose **Left thumb** or **Right thumb** to put the action buttons on that side. Use the open side to move. These settings belong to this browser and stay separate from character saves. The table shows the defaults.
+
 | | Mouse and keyboard | Touch |
 | --- | --- | --- |
-| Move | WASD | Drag on the open screen |
-| Attack | Hold left mouse | Hold the big sword |
-| Skills | Q E R F C X (right mouse also whirls) | Skill buttons |
+| Move | WASD or arrow keys | Drag on the open screen |
+| Attack | Hold left mouse or J | Hold the big sword |
+| Skills | Q E R F C X or 1–6 (right mouse also whirls) | Skill buttons |
 | Heavy finisher | Keep holding through the third blow, let go on the gleam | The same |
 | Dodge | Space | Dodge button |
 | Heal | V | Flask button |
@@ -109,6 +192,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 
 | File | What it holds |
 | --- | --- |
+| `js/three.js`, `js/vendor/`, `art/fonts/` | Local [Three.js 0.170.0](js/vendor/three.LICENSE.txt) module from the three npm package. Fontsource 6.0.0 supplies the Latin and Latin Extended subsets of [Gowun Batang 700](art/fonts/gowun-batang.OFL.txt) and [Gowun Dodum 400](art/fonts/gowun-dodum.OFL.txt). Keep the notices alongside the files |
 | `js/loading.js`, `js/main.js` | Title progress, starting the saved voyage, graphics recovery and background downloads |
 | `js/data.js` | Everything to tune: skills, modifiers, enemies, island palettes. Also hands on the three files below |
 | `js/items.js` | Bases, affixes, mythics, sets, forge prices and how gear adds up |
@@ -132,14 +216,24 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/boss_lamps.js`, `js/boss_stair.js`, `js/night*.js` | Bodies and attack poses for the eight painted bosses of the Thousand Lamps and the Choir Stair |
 | `js/realmprops.js`, `js/mesh/props_*.js`, `art/prop/` | Scenery loaded per realm, shared materials, batched placements and animated water |
 | `js/weeper.js`, `js/mesh/weeper.js` | The colossal weeping marble head in the Hall of Thank-Yous, with the stones and the length of gold ring that broke off with it. Loaded only for a voyage that passes it |
-| `js/saves.js`, `js/characters.js`, `js/practice.js` | Crew storage, character selection, migration, import and practice |
+| `js/saves.js`, `js/save_store.js`, `js/characters.js`, `js/practice.js` | Save compatibility, tab checks, recovery, character selection, import and practice |
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
 | `js/encounter.js` | Who waits on each island, the waves that follow, the altar and the procession |
 | `js/swarm.js` | Draws every wisp from one instanced model |
 | `js/tide.js`, `js/horde.js` | The horde: hundreds of hounds, pilgrims and fledglings, how they move and fall, and the Tide; how they are drawn |
-| `js/loot.js` | Drops, equipping, the forge |
+| `js/combat_report.js`, `js/report_book.js` | Per-attempt damage, defeat advice, comparisons, performance sampling and report export |
+| `tools/reports.html`, `tools/reports.mjs`, `tools/reports.css`, `tools/report-data.mjs` | Local playtest viewer, encounter comparisons and rematch costs |
+| `js/skill_rules.js`, `js/sheet.js`, `js/stat_panel.js` | Shared combat rules, stat sources and comparisons for gear, skills and builds |
+| `js/trials.js`, `js/trial_panel.js` | Repeatable Practice builds, level controls and previews |
+| `js/loadouts.js`, `js/build_book.js` | Saved builds, inventory checks, stat comparisons and outfit previews |
+| `js/crown.js`, `js/crown_panel.js` | Two-realm rematch routes, stop recovery, personal records and next-court previews |
+| `js/hold.js`, `js/hold_panel.js` | Recovery of missed equipment, hold filters, item previews and claims |
+| `js/loot.js`, `js/inventory.js`, `js/gear_actions.js` | Drops, equipping, lock and salvage rules, filters and forge transfers |
+| `js/drop_table.js`, `tools/loot-audit.mjs` | Shared reward rolls and repeatable [boss payout measurements](LOOT.md#measuring-rematch-rewards) |
+| `js/bag_plan.js`, `js/bag_review.js` | Review equipment swaps and bulk salvage, including set thresholds and power changes |
+| `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js`, `js/loot_pin.js` | Regional pools, signature rewards, combat triggers and pinned loot routes |
 | `js/trophies.js`, `js/trophy_list.js` | Deathless rewards, trade-offs and the boss finder |
 | `js/wardrobe.js`, `js/regalia.js`, `js/gear.js` | The Armoury, practice outfits, set colours and armour shapes |
 | `js/world.js` | Island generation, where you can walk, lawns, drifting petals |
@@ -178,6 +272,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/ruler_fx.js` | What each ruler's blows are made of, and how each one ends |
 | `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves, then edge smoothing and a sharp enlargement to the size of the screen |
 | `js/ui.js` | HUD, menus, input |
+| `js/controls.js`, `js/control_panel.js` | Device settings, keyboard shortcuts and touch layout |
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |
 | `js/footsteps.js`, `sfx/boots.wav` | The planted boot picks marble, turf, rough paving, timber or shallow water. The mono WAV holds six quarter-second takes per surface in that order. The effects mixer uses synthesised steps while it loads or if it is unavailable. |
 | `sfx/blades.wav`, `js/bake.js` | Two sword cuts, a heavy swing and two short Whirlwind passes. Each has a half-second slot. Filtered air provides the fallback while the recording loads. |
@@ -221,9 +316,13 @@ The current boss loads first. The six original fights also load in idle time. Th
 
 The game reads the old `cirrus.save.v1` key when no `cirrus.save.v2` crew exists. It leaves the old key intact. A crew shares the chart, patrons and fragment unlocks. Each Gladiator keeps individual gear, skills, equipped fragment, tier and Descent records. An unfinished voyage restarts on load.
 
-**Playtest saves** stay in the current browser profile and site. Use the regular game URL. Practice (`?dev`) never saves. To keep a backup or move from localhost to GitHub Pages, choose **Characters → Export crew** on the title or pause screen. Keep `cirrus-crew.json` and use **Characters → Import copy** at the destination. Import adds heroes and merges the strongest shared records. Importing the same crew twice creates duplicate heroes. An unreadable save opens a temporary session with autosave disabled.
+**Playtest saves** stay in the current browser profile and site. Use the regular game URL. Practice (`?dev`) never saves. To keep a backup or move from localhost to GitHub Pages, choose **Characters → Export crew** on the title or pause screen. Keep `cirrus-crew.json` and use **Characters → Import copy** at the destination. Review the whole crew or select a single hero. Confirm to add a copy and merge the strongest shared records. Importing the same hero twice creates two copies.
 
-The [playtest compatibility checks](tests/playtest-compatibility.test.js) use a [fixed example crew](tests/playtest-v2.json) exported after clearing both realms. Keep that sample for future migration tests. Existing items need their original slot and base, power IDs and trophy rolls to remain readable when new drops change.
+**Local recovery** keeps one copy in `cirrus.backup.v1`. On the first changed save of an existing crew, the game tries to keep its previous contents if the recovery slot is empty. A hero reset backs up the crew first and replaces that slot. Open **Characters → Review recovery copy** to add back a hero, export the backup or replace it with the current crew. Clearing browser data can remove both copies. Keep a separate exported file before changing devices or clearing storage.
+
+**If another tab saves**, earlier tabs stop saving when they detect a change. Choose **Characters → Export session** to keep unsaved progress, then **Reload saved crew**. Import the exported hero separately if needed. An unreadable or newer save opens a temporary session. **Export original** downloads its untouched contents.
+
+The [playtest compatibility checks](tests/playtest-compatibility.test.js) use a [fixed example crew](tests/playtest-v2.json) exported after clearing both realms. Keep that sample for future migration tests. A [longer inventory check](tests/loot_lifecycle.test.js) carries the same crew through 70 rematches, reloads with rewards still falling, swaps builds and checks every item ID after salvage. Existing items need their original slot and base, power IDs and trophy rolls to remain readable when new drops change.
 
 Run `node --test` from the root to check routes, unlocks, save migration, items and fragment triggers. No package installation is needed.
 
@@ -239,7 +338,12 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 
 | Check | Browser console |
 |---|---|
+| Regular sword, skill and flask inputs against the ten early bosses without dodging or invulnerability | `console.table((await (await import('./tools/pressure-playtest.mjs')).pressurePlaytest({ boss: 'doves', runs: 5, limit: 180 })).summary)` |
+| Both ten-court routes, shared life, drinks and deathless rewards | `await (await import('./tools/crown-playtest.mjs')).crownPlaytest()` |
+| Six fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
+| Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
 | Deathless rewards for all courts, including overflow into the hold | `await (await import('./tools/playtest.mjs')).playtest({ relight: true })` |
+| Review new gear, preserve unseen markers and return to a selected Relight court | `(await import('./tools/loot-playtest.mjs')).reviewPlaytest()` |
 | All 14 early missions plus three later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
 | Eight local enemies, the eight early branch, hunt and secret bosses, touch aiming, interruptions and cleanup | `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` |
 | The eight Thousand Lamps and Choir Stair enemies. Pass an enemy ID to check just one | `await (await import('./tools/lamps-stair-playtest.mjs')).lampsStairPlaytest()` |

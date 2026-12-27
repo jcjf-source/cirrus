@@ -1,58 +1,15 @@
 // What falls, what you wear, and the forge.
-import { T, Geo, TAU, lerp, rand, pick, ico, pbr } from './gfx.js';
+import { T, Geo, TAU, lerp, rand, ico, pbr } from './gfx.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
+import { DropTable } from './drop_table.js';
+import { applyBuild, syncLeap } from './loadouts.js';
+import { wearSuggested, scrapQuote } from './bag_plan.js';
+import { deliverDrops, onIsland, pickedUp, reserveDrop } from './hold.js';
+import { protectedItem, manualOnly, graft, scrapBag } from './inventory.js';
 
 export const Loot = (Base) =>
-  class extends Base {
-    /* ---------- loot ---------- */
-    il() {
-      return D.itemLevel(this.threat, this.s.lvl);
-    }
-    luck() {
-      return (
-        this.s.omens.reduce((a, o) => a * (D.OMENS.find((q) => q.id === o)?.loot || 1), 1) * (1 + this.threat * 0.06) * (1 + (this.st?.luck || 0))
-      );
-    }
-    // every mythic power the player owns or has learned
-    known() {
-      const s = this.s;
-      return new Set([...Object.values(s.gear), ...s.bag, ...s.parcel].map((i) => i?.myth).concat(Object.keys(s.codex)));
-    }
-    // makes one item. No rarity given: luck decides, and luck remembers how long it has been unkind
-    make(r, slot, up = 0) {
-      const s = this.s,
-        dry = s.dry,
-        luck = this.luck(),
-        il = this.il() + up;
-      if (r === undefined) {
-        r = D.rollRarity(luck);
-        if (r < 2 && dry.r >= 11) r = 2;
-      }
-      if (r < 3 && (dry.m >= 110 || Math.random() < (dry.m - 60) * 0.004)) r = 3;
-      dry.r = r >= 2 ? 0 : dry.r + 1;
-      dry.m = r === 3 ? 0 : dry.m + 1;
-      if (r === 3) {
-        const own = this.known(),
-          all = D.MYTHICS.filter((m) => !slot || m.slot === slot),
-          fresh = all.filter((m) => !own.has(m.id));
-        return D.makeItem(il, 3, null, pick(fresh.length && Math.random() < 0.85 ? fresh : all));
-      }
-      if (r === 2 && Math.random() < 0.18) {
-        const piece = this.setPiece(slot);
-        if (piece) return D.makeItem(il, 2, null, null, piece);
-      }
-      return D.makeItem(il, r, slot);
-    }
-    // sets you have begun come up more often than sets you have not
-    setPiece(slot) {
-      const s = this.s,
-        own = [...Object.values(s.gear), ...s.bag, ...s.parcel].filter((i) => i?.set),
-        has = (S, p) => own.some((i) => i.set === S.id && i.slot === p.slot),
-        all = D.SETS.flatMap((S) => S.pieces.map((p) => ({ S, p }))).filter((q) => !slot || q.p.slot === slot),
-        want = all.filter((q) => !has(q.S, q.p) && own.some((i) => i.set === q.S.id));
-      return pick(want.length && Math.random() < 0.6 ? want : all)?.p;
-    }
+  class extends DropTable(Base) {
     drop(e) {
       if (e.again) return;
       if (e.elite) {
@@ -70,7 +27,31 @@ export const Loot = (Base) =>
     coins(x, z, n) {
       for (let i = 0; i < n; i++) this.toss({ coin: Math.round(rand(2, 5) * (1 + this.threat * 0.35) * (1 + (this.st.shards || 0))) }, x, z);
     }
+    // Pay out boss rolls now. Only the existing animation waits. A fast
+    // departure or reload will still find the actual rarest rolls on the ship.
+    tossLater(it, x, z, delay) {
+      const owner = this.s;
+      const reserved = reserveDrop(owner, it);
+      this.after(delay, () => {
+        if (!reserved || onIsland(owner, it)) this.toss(it, x, z);
+      });
+    }
+    bankDrops() {
+      const sent = deliverDrops(this.s);
+      if (!sent) return;
+      this.loot = this.loot.filter(l => {
+        if (!sent.has(l.it)) return true;
+        this.removeDrop(l);
+        return false;
+      });
+      this.save();
+    }
+    removeDrop(l) {
+      l.g.removeFromParent();
+      l.g.userData.beam?.off();
+    }
     toss(it, x, z) {
+      if (reserveDrop(this.s, it)) this.save();
       const a = rand(TAU),
         r = it.coin ? 0 : it.rarity,
         d = it.coin ? rand(0.6, 2) : rand(1, 2.4),
@@ -144,7 +125,7 @@ export const Loot = (Base) =>
     }
     // s.sift: break down on pick-up everything below this rarity (0 = nothing). Keep upgrades, sets, trophies and mythics
     sifts(it) {
-      return it.rarity < (this.s.sift || 0) && it.rarity < 3 && !it.set && !it.trophy && !this.better(it);
+      return it.rarity < (this.s.sift || 0) && !protectedItem(this.s, it) && !this.better(it);
     }
     setSift(n) {
       this.s.sift = Math.max(0, Math.min(3, n | 0));
@@ -157,7 +138,7 @@ export const Loot = (Base) =>
     }
     // the same rule for what is already in the bag; returns the items, so the interface can show how many
     weaker(below = 3) {
-      return this.s.bag.filter((b) => b.rarity < below && !b.set && !b.trophy && !this.better(b));
+      return this.s.bag.filter((b) => b.rarity < below && !protectedItem(this.s, b) && !this.better(b));
     }
     updateLoot(dt) {
       const p = this.p,
@@ -213,20 +194,18 @@ export const Loot = (Base) =>
           l.gone = 1;
           left.push(l.it);
         }
-        if (l.gone) {
-          l.g.removeFromParent();
-          l.g.userData.beam?.off();
-        }
+        if (l.gone) this.removeDrop(l);
       }
       this.loot = this.loot.filter((l) => !l.gone);
       for (const it of left) this.toss(it, p.x, p.z);
     }
     take(it) {
+      pickedUp(this.s, it);
       this.s.bag.push(it);
       it.fresh = 1;
       sfx('ui');
-      // A drawback always needs an explicit decision, even for an empty slot.
-      const bare = !it.trophy && !this.s.gear[it.slot];
+      // Special boss rewards and locked items are always equipped by hand.
+      const bare = !manualOnly(it) && !this.s.gear[it.slot];
       this.ui.got(it, bare);
       if (bare) this.equip(it, true);
     }
@@ -239,6 +218,14 @@ export const Loot = (Base) =>
       if (old) s.bag.splice(i, 0, old);
       s.gear[it.slot] = it;
       delete it.fresh;
+      this.gearChanged(quiet);
+    }
+    wearSuggested(moves) {
+      if (!wearSuggested(this.s, moves)) return false;
+      this.gearChanged(false);
+      return true;
+    }
+    gearChanged(quiet) {
       const f = this.p ? this.p.hp / this.st.life : 1;
       this.stats();
       if (this.p) this.p.hp = f * this.st.life;
@@ -246,25 +233,32 @@ export const Loot = (Base) =>
       if (!quiet) sfx('equip');
       this.save();
     }
-    scrap(list) {
-      let v = 0,
-        learned = null;
-      for (const it of list) {
-        const i = this.s.bag.indexOf(it);
-        if (i >= 0) {
-          this.s.bag.splice(i, 1);
-          v += D.scrapValue(it);
-          if (it.rarity === 3 && it.myth && !this.s.codex[it.myth]) {
-            this.s.codex[it.myth] = 1;
-            learned = D.MYTHICS.find((m) => m.id === it.myth);
-          }
-        }
-      }
-      this.s.shards += v;
+    wearBuild(index) {
+      const fraction = this.p ? this.p.hp / this.st.life : 1;
+      const leap = this.s.mods.leap;
+      const result = applyBuild(this.s, this.conquest, index);
+      if (!result.change) return result;
+      this.stats();
+      if (this.p) this.p.hp = Math.min(1, fraction) * this.st.life;
+      syncLeap(this.p, leap, this.s.mods.leap, this.cdOf('leap'));
+      if (this.practice) this.practice.kit = '';
+      this.dressHero();
+      result.persisted = this.dev || this.save();
+      return result;
+    }
+    scrap(list, below) {
+      if (below !== undefined && !scrapQuote(this.s, list, below)) return 0;
+      const { value: v, learned: id } = scrapBag(this.s, list, D.scrapValue);
+      if (!v) return 0;
+      const learned = id && D.MYTHICS.find((m) => m.id === id);
       sfx('shatter');
       if (learned) this.ui.toast(`You remember the power of ${learned.name}`, 3200);
       this.save();
       return v;
+    }
+    graft(it, donor, out, incoming) {
+      if (!graft(this.s, it, donor, out, incoming)) return false;
+      return this.forged();
     }
     temper(it) {
       if (!D.canTemper(it) || !this.spend(D.temperCost(it))) return false;
@@ -277,7 +271,9 @@ export const Loot = (Base) =>
       return true;
     }
     forged() {
+      const fraction = this.p ? this.p.hp / this.st.life : 1;
       this.stats();
+      if (this.p) this.p.hp = Math.min(1, fraction) * this.st.life;
       sfx('forge');
       this.save();
       return true;

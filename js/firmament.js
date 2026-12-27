@@ -1,15 +1,22 @@
-import { SETS, SLOTS, STAT, baseName, missingSetPieces, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
+import { SETS, SLOTS, STAT, baseName, missingSetPieces, PALETTES, OMENS, SKILLS, itemLevel } from './data.js';
 import { REGIONS, TRIALS, DESCENT, NODES, objectiveText, nextNode, gate, voyage, openRealm, clockTime, setChance, threatLevel,
   realmsFor, inCampaign, availableBoss, finalRealm, campaignComplete } from './atlas.js';
 import { secretHint } from './sites.js';
 import { BOSSES } from './bosses.js';
 import { COURTS } from './roster.js';
 import { PATRONS, patronFor } from './campaign.js';
+import { regionalPreview, pinnedLoot, changePin } from './hunts.js';
+import { lootRoute } from './loot_pin.js';
 import { drillVoyage, PACKS, packName } from './practice.js';
 import { compatible, FRAGMENTS, omenName } from './fragments.js';
 import { TROPHIES, TROPHY_MODS } from './trophies.js';
 import { bossArt, omenArt, isleArt, itemArt } from './icons.js';
 import { sfx } from './audio.js';
+import { openReport } from './report_book.js';
+import { openHold } from './hold_panel.js';
+import { canSeeRuns } from './crown.js';
+import { openCrowns } from './crown_panel.js';
+import { kitOptions, practiceSettings } from './trial_panel.js';
 
 const $ = (s) => document.querySelector(s);
 const short = (node) => node.boss ? BOSSES[node.boss].name.split(', ')[0] : node.name;
@@ -93,10 +100,10 @@ function detail(g, node, tier, relight) {
     <h3>${hidden ? 'Hidden court' : boss?.name || node.name}</h3></div></div><p class="course-desc">${desc}</p>`;
   if (locked) return heading + `<p class="course-lock">${locked} to unlock</p>`;
   const v = voyage(c, g.s, node, tier, relight, 1);
-  const threat = threatLevel(node, v.tier), il = itemLevel(threat, g.s.lvl);
+  const threat = threatLevel(node, v.tier), il = itemLevel(threat, g.practice?.level || g.s.lvl);
   const omens = v.omens.map((id) => OMENS.find((o) => o.id === id));
   const luck = Math.round((omens.reduce((n, o) => n * o.loot, 1) - 1) * 100);
-  return heading + `<div class="course-loot"><small>Threat ${threat + 1} · Gear Lv ${il} · +${luck}% omen bonus</small><p>${rewards(node, g, relight)}</p>${trophyPreview(node, relight, il)}</div>
+  return heading + `<div class="course-loot"><small>Threat ${threat + 1} · Gear Lv ${il} · +${luck}% omen bonus</small><p>${rewards(node, g, relight)}</p>${regionalPreview(g.s, node, relight, il)}${trophyPreview(node, relight, il)}</div>
     <div class="course-omens">${omens.map((o) => `<div class="omen">${omenArt(o.id)}<span><b>${o.name}</b> ${o.text}</span></div>`).join('')}</div>
     ${descent ? '' : `<div class="sun-choice">
       <button class="quiet" data-sun="carry" aria-pressed="${!relight}">Carry sun</button>
@@ -111,18 +118,20 @@ function detail(g, node, tier, relight) {
     </div>`;
 }
 
-export function firmament(ui, target) {
+export function firmament(ui, target, startRelit = true) {
   const g = ui.g, c = g.conquest, s = g.s;
   const realms = realmsFor(c), repeat = g.dev && !s.first;
   const total = Object.keys(BOSSES).filter(id => availableBoss(c, id)).length;
   target = inCampaign(c, target) ? NODES[target.id] : null;
   let chosen = target || (repeat ? g.node : nextNode(c, s.realm)),
     region = chosen === DESCENT ? 'descent' : chosen.key === 'beyond' ? 'beyond' : chosen.realm,
-    tier = s.difficulty, depth = s.depth, relight = !!target,
+    tier = s.difficulty, depth = s.depth, relight = !!target && startRelit,
     pack = g.practice?.drill || 'usher';
   const root = $('#routes');
-  $('#stay').textContent = g.parked ? 'Crew' : g.docked ? 'Replay' : 'Back';
   function draw() {
+    $('#stay').textContent = g.parked ? 'Crew' : g.docked ? (g.crownLive ? 'Run' : 'Replay') : 'Back';
+    const pin = lootRoute(c, s.lootPin);
+    const fresh = s.bag.filter(it => it.fresh).length;
     const trials = region === 'beyond', descent = region === 'descent',
       nodes = trials ? TRIALS : REGIONS[region], r = realms.find((r) => r.id === region),
       unlocked = realms.filter((realm) => c.records[realm.id + '.ruler']),
@@ -133,7 +142,12 @@ export function firmament(ui, target) {
       (openRealm(c, realm.id) ? '' : '  (locked)'), region)).join('');
     root.innerHTML = `<div class="course-tabs"><select aria-label="Realm" id="region">
         ${r ? '' : '<option value="">Realms</option>'}${options}</select>
-        ${g.dev ? button('descent','Descent',descent) + button('beyond','Beyond',trials) : ''}</div>
+        <button id="to-gear" class="quiet">Gear${fresh ? ' · ' + fresh + ' new' : ''}</button>
+        ${g.dev ? button('descent','Descent',descent) + button('beyond','Beyond',trials) : ''}
+        ${g.dev ? `<button id="trial-open" class="quiet">Test builds · Lv ${g.practice.level || s.lvl}</button>` : ''}
+        ${canSeeRuns(c) ? `<button id="crown-open" class="${g.crownLive ? 'main' : 'quiet'}">${g.crown?.state === 'between' ? 'Next court' : g.crownLive ? 'Run progress' : 'Crown Runs'}</button>` : ''}
+        ${g.report ? '<button class="quiet" id="chart-report">Combat report</button>' : ''}
+      </div>
       <div class="course-grid">
         <div class="route-view"><div class="region-title"><small>${g.dev ? 'Practice · ' : complete ? 'Campaign complete · ' : ''}${descent ? 'Trial of the Lamplighter' :
           count + ' / ' + nodes.length + ' cleared'}</small>
@@ -141,6 +155,7 @@ export function firmament(ui, target) {
         <p>${g.parked ? 'Your saved voyage is beyond these two realms. Choose a new voyage to replace it.' :
           complete ? 'Florimond has fallen. Explore both realms or Relight a court to hunt for a trophy.' :
           r ? (c.records[r.id + '.ruler'] ? r.end : r.story) : descent ? 'The procession, the Tide, the altar. Every detour costs time.' : 'Six challenges beyond the chart. Their doors stay open once earned.'}</p></div>
+        ${pinnedLoot(g, pin)}
         ${descent ? `<div class="descent-art">${bossArt('lamp')}<h3>Ignace</h3><p>Best depth · ${s.depth}</p></div>` : constellations(c, nodes, chosen)}
         <div class="course-legend"><span>◆ Open</span><span>✓ Cleared</span><span>• Locked</span><span>${visits} / ${total} bosses</span></div>
         </div>
@@ -152,8 +167,7 @@ export function firmament(ui, target) {
           <select id="practice-pack" aria-label="Practice enemy pack">
           ${Object.keys(PACKS).map((id) => option(id, packName(id), pack)).join('')}</select>
           <button id="start-pack" class="quiet">Fight pack</button></div>
-          <label>Practice kit<select id="kit">${option('', 'Keep gear', g.practice.kit)}
-          ${option('rare', 'Rare gear', g.practice.kit)}${SETS.map((set) => option(set.id, set.name, g.practice.kit)).join('')}</select></label>
+          <label>Practice kit<select id="kit" aria-label="Practice kit">${kitOptions(g.practice.kit)}</select></label>
           <button id="safe" class="quiet" aria-pressed="${g.practice.safe}">Invulnerable · ${g.practice.safe ? 'On' : 'Off'}</button>
           <button id="wide" class="quiet" aria-pressed="${!!g.practice.wide}">Wide view · ${g.practice.wide ? 'On' : 'Off'}</button>` : ''}
         <label>Patron<select id="patron" aria-label="Patron">${option('', 'Stolen light', s.patron || '')}
@@ -162,8 +176,23 @@ export function firmament(ui, target) {
           return option(id, BOSSES[id].name.split(', ')[0], s.patron);
         }).join('')}</select></label>
         <button id="socket-link" class="quiet">${s.socket ? omenArt(s.socket.id) + omenName(s.socket.id) + ' · ' + SKILLS[s.socket.skill].name : 'Reliquary · ' + c.fragments.length + ' / 3'}</button>
-        ${s.parcel.length ? `<button id="claim">Claim spoils (${s.parcel.length})</button>` : ''}
+        ${s.parcel.length ? `<button id="claim">Ship’s hold (${s.parcel.length})</button>` : ''}
       </div>`;
+    if (pin) {
+      root.querySelector('[data-follow]').onclick = () => {
+        chosen = pin.next;
+        region = chosen.key === 'beyond' ? 'beyond' : chosen.realm;
+        relight = pin.relight;
+        draw();
+        root.querySelector('[data-sun][aria-pressed=true]')?.focus({ preventScroll: true });
+        root.querySelector('.course-panel').scrollIntoView({ block: 'nearest' });
+      };
+      root.querySelector('[data-unpin]').onclick = () => {
+        changePin(g);
+        draw();
+        $('#region').focus({ preventScroll: true });
+      };
+    }
     $('#region').onchange = (ev) => {
       if (!realms.some(r => r.id === ev.target.value)) return;
       region = ev.target.value;
@@ -175,6 +204,10 @@ export function firmament(ui, target) {
     if (g.dev) {
       $('#practice-pack').onchange = (ev) => { pack = ev.target.value; };
       $('#kit').onchange = (ev) => { g.practice.kit = ev.target.value; };
+      $('#trial-open').onclick = () => practiceSettings(g, threatLevel(chosen, descent ? depth : tier), () => {
+        draw();
+        $('#trial-open').focus({ preventScroll: true });
+      });
       for (const id of ['safe', 'wide']) {
         $('#' + id).onclick = () => {
           g.practice[id] = !g.practice[id];
@@ -189,22 +222,15 @@ export function firmament(ui, target) {
       g.save();
       draw();
     };
+    if ($('#chart-report')) $('#chart-report').onclick = () => openReport(ui);
+    if ($('#crown-open')) $('#crown-open').onclick = () => openCrowns(ui);
+    $('#to-gear').onclick = () => ui.openFromChart('gear', 'to-gear', !!fresh);
     $('#socket-link').onclick = toSkills;
-    if ($('#claim')) $('#claim').onclick = () => {
-      if (s.bag.length >= BAG_SIZE) {
-        $('#claim').textContent = 'Bag full · free a slot';
-        return;
-      }
-      g.take(s.parcel.shift());
-      g.save();
-      draw();
-    };
+    if ($('#claim')) $('#claim').onclick = () => openHold(ui);
   }
-  function toSkills() {
-    $('#voyage').hidden = true;
+  function toSkills(e) {
     ui.skill = s.socket?.skill || 'fissure';
-    ui.fromChart = true;
-    ui.open('arts');
+    ui.openFromChart('arts', e.currentTarget.id);
     $('#reliquary')?.scrollIntoView({ block: 'nearest' });
   }
   $('#to-arts').onclick = toSkills;
@@ -216,6 +242,11 @@ export function firmament(ui, target) {
       const v = b.id === 'start-pack' ? drillVoyage(c, s, tier, pack) :
         voyage(c, s, chosen, chosen === DESCENT ? depth : tier, relight);
       if (!v || g.leaving) return;
+      if (g.crownLive && !b.dataset.endRun) {
+        b.dataset.endRun = '1';
+        b.textContent = 'End run and sail';
+        return;
+      }
       $('#voyage').hidden = true;
       ui.fromChart = false;
       if (await g.depart(v) === false) {
@@ -246,8 +277,13 @@ export function firmament(ui, target) {
   ui.redrawChart = draw;
   draw();
   $('#voyage').scrollTop = 0;
+  const run = g.crown;
+  if (!target && run && ['between', 'complete'].includes(run.state) && run.presented !== run.splits.length) {
+    run.presented = run.splits.length;
+    openCrowns(ui);
+  }
   if (target) {
-    root.querySelector('[data-sun="relight"]')?.focus({ preventScroll: true });
+    root.querySelector('[data-sun][aria-pressed="true"]')?.focus({ preventScroll: true });
     if (matchMedia('(max-width: 930px)').matches) root.querySelector('.course-panel').scrollIntoView();
   }
 }

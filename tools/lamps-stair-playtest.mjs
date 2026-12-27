@@ -117,6 +117,7 @@ export async function lampsStairPlaytest(only) {
       check(!g.bolts.length, 'Nobody sings before the third finger');
       wait(() => boss.st === 'rest', 'the choir');
       check(g.bolts.length === 9, 'All three Choirlings fire together');
+      check(g.bolts.every(b => b.shooter === 'choir'), 'The volley identifies the Choirlings for the combat report');
       ticks(70);
       count();
       wait(() => boss.m.count === 2, 'two fingers');
