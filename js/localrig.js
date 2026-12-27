@@ -204,7 +204,17 @@ export const RIGS = {
 
   // choir: to come
 
-  // candle: to come
+  // the Candlemother. halo: the ring behind her hood; slR, slL: what droops of her sleeves. cape, train: her cloak, which is in two halves. gear: where she grips her candlestick
+  candle: {
+    K: 0.002, floor: 1471, front: 610, side: 1310, back: 1968,
+    hips: 790, waist: 690, neck: 405,
+    arm: [[150, 470, 1298], [255, 635, 1322], [333, 775, 1385]], palm: 56,
+    leg: [[74, 870, 1310], [90, 1150, 1318], [95, 1412, 1282]], toe: 0.08, wide: 0.2,
+    skirt: { front: [800, 1430], back: [800, 1205] },
+    gear: [-560, 655, 1310],
+    more: { cape: [0, 560, 1210], train: [0, 860, 1150], halo: [0, 420, 1262], slR: [-255, 635, 1322], slL: [255, 635, 1322] },
+    hang: { halo: 'torso', slR: 'torso', slL: 'torso' },
+  },
 
   // bellbearer: to come
 
