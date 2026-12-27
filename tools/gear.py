@@ -101,10 +101,13 @@ class Sheet:
         self.px[at[1] : at[1] + 64, at[0] : at[0] + 16] = np.array([q.mean(0) for q in np.array_split(a, 64)])[:, None]
         self.box['chain'] = [*at, 16, 64, 0, 0, 1]
 
-    def save(self, **more):
+    def save(self, black=0, **more):
+        """black: how much darker its bare steel is laid on him than it was painted, 0..1. Gold keeps its brightness, and what the tools sculpt from stays as it was"""
         os.makedirs(ROOT + '/art/gear', exist_ok=True)
         im = Image.fromarray(np.clip(self.px, 0, 255).astype(np.uint8))
-        im.save(f'{ROOT}/art/gear/{self.name}.webp', quality=88, method=4)
+        hue = (self.px.max(2) - self.px.min(2)) / np.maximum(self.px.max(2), 1)
+        worn = self.px * (1 - black * np.clip((0.62 - hue) / 0.25, 0, 1))[..., None]
+        Image.fromarray(np.clip(worn, 0, 255).astype(np.uint8)).save(f'{ROOT}/art/gear/{self.name}.webp', quality=88, method=4)
         open(f'{ROOT}/tools/{self.name}.rgb', 'wb').write(im.filter(ImageFilter.GaussianBlur(1.4)).tobytes())
         remember(self.name, {'size': self.size, 'box': self.box, **more})
         print(self.name, os.path.getsize(f'{ROOT}/art/gear/{self.name}.webp') // 1024, 'KB')

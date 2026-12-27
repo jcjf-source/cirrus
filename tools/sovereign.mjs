@@ -3,7 +3,7 @@
 // The measures are explained in tierkit.mjs.
 import { studio, any, plate, only, horn, melt, loft, outline, capsule, ball, line, clamp, step, bump, mix, max, min, abs, hypot, sin, cos, atan2, PI, A, S2, RL, hang, platedArms, platedLegs, armLames, trunkMail, tassets, fit } from './tierkit.mjs';
 
-const C = 418, B = 2298, T = 1343, SH = 156, st = studio({ floor: 1460, C, B, T }), { form, part, wrapped, sheet } = st;
+const C = 418, B = 2298, T = 1343, SH = 156, st = studio({ floor: 1460, C, B, T, mail: ['back', B - 80, 800, 160, 88] }), { form, part, wrapped, sheet } = st;
 
 /* ==================== HELM ==================== */
 function helm() {
@@ -49,6 +49,15 @@ function helm() {
     ...tines.map((P) => on('tine', [horn(P, 3)], [P[1][0], (P[0][1] + P[3][1]) / 2, P[1][2]], 56, 1.9, 104, { art: tineArt(P) })),
   ];
 }
+
+// the eclipse he carries behind him: a black disc clear of the crown, and what burns round its edge
+const HALO = [0, 236, -138], RIMH = 114, halo = {
+  main: [part({ name: 'disc', mid: HALO, reach: 120, cell: 5, tris: 130, ao: 0, line: false, skin: only('head'), prims: [form((x, y, z) => max(hypot(x, y - HALO[1]) - RIMH, abs(z - HALO[2]) - 4), { color: 0x000000 })] })],
+  glow: [part({ name: 'corona', mid: HALO, reach: 180, cell: 3, tris: 420, ao: 0, skin: only('head'), prims: [form((x, y, z) => {
+    const v = y - HALO[1], r = hypot(x, v), t = atan2(x, v), k = min(abs(x), abs(v)), ray = max(k - 4 * clamp((174 - r) / 64) ** 1.4, RIMH - 4 - r);
+    return max(min(max(r - RIMH - 1.6 - 2.4 * sin(t * 3 + 1) ** 2, RIMH - 2.5 - r), ray), abs(z - HALO[2]) - 3.2);
+  }, { color: 0xffb13c })] })],
+};
 
 /* ==================== CHEST ==================== */
 const body = loft([[340, 0, 80, -64, 56], [370, 0, 105, -84, 78], [400, 0, 124, -98, 98], [440, 0, 137, -106, 113], [480, 0, 142, -108, 119], [520, 0, 140, -104, 119], [560, 0, 135, -94, 115], [600, 0, 127, -82, 109], [640, 0, 123, -74, 104], [690, 0, 131, -78, 104], [745, 0, 149, -90, 116]], { soft: 9 }),
@@ -128,6 +137,6 @@ const arms = platedArms(st, {
     back: (h, v) => [line([[0, 2151], [1, 2152]], h) + v * line([[0, 70], [0.45, 84], [1, 72]], h), line([[0, 790], [0.45, 905], [1, 1090]], h)],
     thumb: (h, v) => [line([[0, 2262], [0.5, 2280], [1, 2289]], h) + v * 15, line([[0, 825], [0.5, 890], [1, 985]], h)],
   }),
-  legs = platedLegs(studio({ floor: 1457.5, C, B, T }), { side: 7, dy: 3 }),
+  legs = platedLegs(studio({ floor: 1457.5, C, B, T, mail: ['back', B - 80, 800, 160, 88] }), { side: 7, dy: 3 }),
   lighter = (P, k) => P.map((q) => (q.tris ? { ...q, tris: Math.round(q.tris * k) } : q));
-fit(import.meta.url, 'sovereign', { helm2: { main: helm() }, chest2: { main: chest(), glow }, gloves2: { main: lighter(arms, 0.85) }, boots2: { main: lighter(legs, 0.8) } }, { soft: { sash: 1, strips: 0.6, girdle: 0.6, 'knee strap': 0.6 } });
+fit(import.meta.url, 'sovereign', { helm2: { main: [...helm(), ...halo.main], glow: halo.glow }, chest2: { main: chest(), glow }, gloves2: { main: lighter(arms, 0.85) }, boots2: { main: lighter(legs, 0.8) } }, { soft: { sash: 1, strips: 0.6, girdle: 0.6, 'knee strap': 0.6 } });

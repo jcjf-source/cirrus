@@ -102,7 +102,7 @@ All 14 set pieces have distinct inventory icons. See the turnarounds for [The Co
 | Vigil of the Long Night | Helm, chest | Amulet, ring | Violet and pearl |
 | The Butcher’s Due | Gloves, boots | Amulet | Oxblood and copper |
 
-The Condemned has a painted helm, chest and boots with moving chains, plus its own sword, Condemned Man’s Answer. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination. The three base chests are painted without a mantle, so his back shows (`bare` in [hero.js](js/hero.js)). Set chests keep it, and so does a complete set.
+The Condemned has a painted helm, chest and boots with moving chains, plus its own sword, Condemned Man’s Answer. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination. The pit's chest has no mantle, so his back shows (`bare` in [hero.js](js/hero.js)), and none of the waistcloth, because its suit has rags of its own (`cloth`). The other two base chests hang a longer mantle from under the collar (`hang`). `BUILD` in the same file makes every suit leaner than it was sculpted, all by the same amount, so that any piece still fits any other.
 
 ## Featured set rewards
 
