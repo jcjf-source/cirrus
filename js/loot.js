@@ -4,6 +4,7 @@ import { sfx } from './audio.js';
 import * as D from './data.js';
 import { REGIONAL, mythicFor } from './spoils.js';
 import { applyBuild, syncLeap } from './loadouts.js';
+import { deliverDrops, onIsland, pickedUp, reserveDrop } from './hold.js';
 import { protectedItem, manualOnly, graft, scrapBag } from './inventory.js';
 
 export const Loot = (Base) =>
@@ -75,7 +76,31 @@ export const Loot = (Base) =>
     coins(x, z, n) {
       for (let i = 0; i < n; i++) this.toss({ coin: Math.round(rand(2, 5) * (1 + this.threat * 0.35) * (1 + (this.st.shards || 0))) }, x, z);
     }
+    // Pay out boss rolls now. Only the existing animation waits. A fast
+    // departure or reload will still find the actual rarest rolls on the ship.
+    tossLater(it, x, z, delay) {
+      const owner = this.s;
+      const reserved = reserveDrop(owner, it);
+      this.after(delay, () => {
+        if (!reserved || onIsland(owner, it)) this.toss(it, x, z);
+      });
+    }
+    bankDrops() {
+      const sent = deliverDrops(this.s);
+      if (!sent) return;
+      this.loot = this.loot.filter(l => {
+        if (!sent.has(l.it)) return true;
+        this.removeDrop(l);
+        return false;
+      });
+      this.save();
+    }
+    removeDrop(l) {
+      l.g.removeFromParent();
+      l.g.userData.beam?.off();
+    }
     toss(it, x, z) {
+      if (reserveDrop(this.s, it)) this.save();
       const a = rand(TAU),
         r = it.coin ? 0 : it.rarity,
         d = it.coin ? rand(0.6, 2) : rand(1, 2.4),
@@ -218,15 +243,13 @@ export const Loot = (Base) =>
           l.gone = 1;
           left.push(l.it);
         }
-        if (l.gone) {
-          l.g.removeFromParent();
-          l.g.userData.beam?.off();
-        }
+        if (l.gone) this.removeDrop(l);
       }
       this.loot = this.loot.filter((l) => !l.gone);
       for (const it of left) this.toss(it, p.x, p.z);
     }
     take(it) {
+      pickedUp(this.s, it);
       this.s.bag.push(it);
       it.fresh = 1;
       sfx('ui');

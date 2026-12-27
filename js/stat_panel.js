@@ -91,12 +91,12 @@ function powers(now, old, changes) {
 export function openSheet(g, { candidate, preset, skill } = {}) {
   if ($('stat-sheet')) return;
   const hero = g.s;
-  const item = hero.bag.includes(candidate) ? candidate : null;
+  const item = hero.bag.includes(candidate) || hero.parcel.includes(candidate) ? candidate : null;
   const current = heroSheet(hero, g.threat);
   const compare = preset ? { ...hero, ...preset.change } : item ? { ...hero, gear: { ...hero.gear, [item.slot]: item } } : null;
   const preview = compare && heroSheet(compare, g.threat);
   const name = preset?.name || item?.name;
-  const art = item ? itemArt(item.slot, item.base, item.myth, item.set) : glyph('gear');
+  const art = item ? itemArt(item.slot, item.base, item.rarity === 3 && item.myth, item.set) : glyph('gear');
   const modal = document.createElement('dialog');
   modal.id = 'stat-sheet';
   modal.setAttribute('aria-labelledby', 'sheet-title');

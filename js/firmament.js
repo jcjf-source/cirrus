@@ -1,4 +1,4 @@
-import { SETS, SLOTS, STAT, baseName, missingSetPieces, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
+import { SETS, SLOTS, STAT, baseName, missingSetPieces, PALETTES, OMENS, SKILLS, itemLevel } from './data.js';
 import { REGIONS, TRIALS, DESCENT, NODES, objectiveText, nextNode, gate, voyage, openRealm, clockTime, setChance, threatLevel,
   realmsFor, inCampaign, availableBoss, finalRealm, campaignComplete } from './atlas.js';
 import { secretHint } from './sites.js';
@@ -12,6 +12,7 @@ import { TROPHIES, TROPHY_MODS } from './trophies.js';
 import { bossArt, omenArt, isleArt, itemArt } from './icons.js';
 import { sfx } from './audio.js';
 import { openReport } from './report_book.js';
+import { openHold } from './hold_panel.js';
 import { kitOptions, practiceSettings } from './trial_panel.js';
 
 const $ = (s) => document.querySelector(s);
@@ -167,7 +168,7 @@ export function firmament(ui, target, startRelit = true) {
           return option(id, BOSSES[id].name.split(', ')[0], s.patron);
         }).join('')}</select></label>
         <button id="socket-link" class="quiet">${s.socket ? omenArt(s.socket.id) + omenName(s.socket.id) + ' · ' + SKILLS[s.socket.skill].name : 'Reliquary · ' + c.fragments.length + ' / 3'}</button>
-        ${s.parcel.length ? `<button id="claim">Claim spoils (${s.parcel.length})</button>` : ''}
+        ${s.parcel.length ? `<button id="claim">Ship’s hold (${s.parcel.length})</button>` : ''}
       </div>`;
     $('#region').onchange = (ev) => {
       if (!realms.some(r => r.id === ev.target.value)) return;
@@ -200,15 +201,7 @@ export function firmament(ui, target, startRelit = true) {
     };
     if ($('#chart-report')) $('#chart-report').onclick = () => openReport(ui);
     $('#socket-link').onclick = toSkills;
-    if ($('#claim')) $('#claim').onclick = () => {
-      if (s.bag.length >= BAG_SIZE) {
-        $('#claim').textContent = 'Bag full · free a slot';
-        return;
-      }
-      g.take(s.parcel.shift());
-      g.save();
-      draw();
-    };
+    if ($('#claim')) $('#claim').onclick = () => openHold(ui);
   }
   function toSkills() {
     $('#voyage').hidden = true;
