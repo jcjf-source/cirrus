@@ -1,4 +1,4 @@
-"""The skins of the locals of the Thousand Lamps and the Choir Stair, cut from their turnarounds as tools/locals.py cuts those of the first two
+"""The skins of the locals of the Thousand Lamps and the Choir Stair, and of the Gilded Votary, cut from their turnarounds as tools/locals.py cuts those of the first two
 realms, onto sheets that are packed as small as they will go: many of these stand about at once, and on a telephone. Run it before
 tools/<name>.mjs: python tools/pages.py [name ...] (Pillow, numpy).
 
@@ -6,6 +6,7 @@ Places are written in the painting's own pixels, 2720 across, here and in the sc
 turned round first, and places in it are written as they are after."""
 import sys
 import numpy as np
+from PIL import Image, ImageFilter
 from locals import Skin, fold, grainy, plain, soft
 from gear import healed
 from shelf import grown, opened, picked
@@ -289,6 +290,46 @@ def stall():
     S.save()
 
 
+def votary():
+    """One of those who are met everywhere. His painting is half as large as the others: places are written as if it had been drawn at twice its size"""
+    S = Page('votary', 'turnaround_03_gilded_votary.jpg', folder='mobs/turnarounds/', large=2, even=0.12, lift=0.98)
+    porcelain = S.art * 0.94
+    # he is painted under a stronger light than the rest, and would come out white all over
+    A = S.art = 255 * (S.art / 255) ** 1.32
+    # what is there, and what is only seen through him
+    glow = np.abs(S.raw - np.median(S.raw[:, :24], 1)[:, None]).max(2)
+    there = np.asarray(Image.fromarray(np.clip(glow, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32) > 24
+    S.view('front', (158, 200, 910, 1482), 0.58)
+    S.view('side', (1190, 205, 1475, 1482), 0.6)
+    # wings hide much of his back, his arm his flank, and his hand the plate on his hip
+    steel = (1276, 856, 1300, 884)
+    wings = S.poly([(1700, 380), (1905, 425), (1935, 440), (1948, 490), (1915, 562), (1840, 556), (1780, 600), (1700, 600)], [(2258, 380), (2053, 425), (2023, 440), (2010, 490), (2043, 562), (2118, 556), (2178, 600), (2258, 600)])
+    S.view('back', (1675, 205, 2285, 1482), 0.5, art=S.cover(A, wings, steel))
+    S.view('flank', (1190, 390, 1470, 700), 0.45, art=S.cover(A, S.poly([(1180, 330), (1395, 400), (1385, 520), (1345, 585), (1340, 700), (1180, 700)]), steel), shrink=-99)
+    S.view('hip', (1230, 700, 1460, 950), 0.5, art=S.cover(A, S.poly([(1230, 690), (1345, 690), (1362, 770), (1405, 860), (1400, 890), (1370, 922), (1300, 918), (1290, 800)]), steel), shrink=-99)
+    S.view('mask', (470, 208, 598, 392), 0.9, art=porcelain)
+    # what hangs on him
+    S.view('tabard', (456, 785, 612, 1355), 0.62, mask=S.solid & S.poly([(462, 785), (606, 785), (606, 1312), (596, 1300), (570, 1310), (550, 1330), (528, 1352), (505, 1310), (466, 1345), (460, 1300)]))
+    S.view('clothF', (238, 850, 420, 1368), 0.6, mask=S.solid & S.poly([(330, 850), (415, 850), (405, 900), (365, 1000), (332, 1100), (307, 1200), (295, 1300), (294, 1366), (272, 1330), (262, 1290), (238, 1318), (246, 1265), (295, 1100), (327, 1000)]))
+    side = S.cover(A, S.poly([(1200, 690), (1400, 690), (1460, 940), (1346, 948), (1268, 890), (1240, 800), (1190, 830)]), (1235, 930, 1290, 1010))
+    S.view('clothS', (1120, 790, 1352, 1348), 0.6, art=side, mask=S.poly([(1230, 790), (1350, 790), (1340, 950), (1318, 1050), (1300, 1150), (1291, 1250), (1293, 1345), (1270, 1318), (1250, 1318), (1234, 1342), (1224, 1300), (1220, 1262), (1186, 1288), (1165, 1328), (1155, 1312), (1144, 1300), (1126, 1342), (1134, 1298), (1159, 1200), (1200, 1000), (1220, 890)]))
+    back = S.cover(A, S.poly([(1760, 720), (1880, 720), (1862, 885), (1770, 945)]), (1815, 930, 1860, 1010))
+    S.view('clothB', (1678, 790, 1910, 1362), 0.6, art=back, mask=S.poly([(1790, 790), (1907, 790), (1892, 900), (1870, 1000), (1840, 1095), (1810, 1200), (1787, 1300), (1786, 1340), (1764, 1300), (1752, 1255), (1742, 1300), (1736, 1358), (1722, 1330), (1708, 1322), (1706, 1282), (1685, 1310), (1690, 1290), (1712, 1200), (1747, 1100), (1777, 1000), (1800, 900)]) & ~S.dim)
+    S.view('cape', (1008, 500, 1220, 1240), 0.6, art=S.cover(A, S.poly([(1100, 480), (1200, 480), (1172, 600), (1100, 640)]), (1160, 660, 1190, 720)), mask=(there | (S.yy < 700)) & S.poly([(1170, 500), (1216, 500), (1204, 650), (1196, 760), (1182, 800), (1156, 905), (1134, 1000), (1121, 1060), (1112, 1160), (1098, 1100), (1085, 1110), (1078, 1180), (1066, 1238), (1050, 1160), (1034, 1140), (1030, 1080), (1008, 1100), (1040, 1000), (1084, 900), (1122, 800), (1145, 700), (1165, 600)]))
+    S.view('wing', (1506, 270, 1950, 752), 0.66, mask=S.solid & S.poly([(1500, 740), (1500, 640), (1580, 260), (1780, 260), (1815, 310), (1814, 342), (1796, 356), (1793, 372), (1812, 400), (1850, 424), (1885, 440), (1900, 422), (1915, 420), (1940, 445), (1948, 490), (1936, 530), (1916, 558), (1900, 535), (1890, 503), (1884, 520), (1872, 554), (1856, 546), (1849, 524), (1842, 550), (1828, 542), (1816, 549), (1803, 536), (1799, 553), (1786, 548), (1777, 580), (1763, 574), (1752, 606), (1742, 604), (1736, 600), (1728, 636), (1711, 648), (1704, 620), (1694, 655), (1668, 692), (1650, 680), (1608, 729), (1580, 712), (1524, 752)]))
+    halo = np.hypot((S.xx - 534) / 61, (S.yy - 292) / 88) > 1
+    S.view('halo', (334, 46, 734, 330), 0.8, mask=there & halo & (S.yy < 328) & ~((np.abs(S.xx - 534) > 162) & (S.yy > 275)) & ~((np.abs(S.xx - 534) < 66) & (S.yy > 285)))
+    # his halberd, and the openwork of its head
+    S.view('halberd', (2350, 48, 2640, 1482), 0.6)
+    S.view('open', (2425, 210, 2612, 480), 0.8, mask=there & S.poly([(2425, 262), (2470, 290), (2560, 210), (2592, 260), (2606, 330), (2600, 400), (2578, 475), (2540, 455), (2515, 400), (2460, 400), (2440, 330)]))
+    S.stuff('mail', (1940, 846, 2020, 926), 150, 1.05)
+    S.flat('steel', steel, 60, 1.0, 0.06)
+    S.flat('gold', (1905, 480, 1925, 510), 60, 0.95, 0.16)
+    S.flat('iron', (1950, 230, 1970, 300), 60, 0.9, 0.2)
+    S.flat('hide', (1930, 674, 2030, 686), 60, 1, 0.14)
+    S.save()
+
+
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall']:
+    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary']:
         globals()[n]()

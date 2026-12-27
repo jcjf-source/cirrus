@@ -186,6 +186,16 @@ export const RIGS = {
     more: { cape: [0, 480, 1215], train: [0, 600, 1190], r1: [-560, 640, 1318], r2: [-560, 780, 1318], r3: [-560, 920, 1318], bell: [-560, 1060, 1318] },
     hang: { r1: 'torso', r2: 'torso', r3: 'torso', bell: 'torso' },
   },
+  // the Gilded Votary, who is met in every realm. wi, wj: his wings, at the back plate and where they fold. gear: the grip of his halberd, at the height it is painted
+  votary: {
+    K: 0.002, floor: 1474, front: 534, side: 1315, back: 1979,
+    hips: 790, waist: 715, neck: 395,
+    arm: [[172, 445, 1294], [236, 634, 1272], [319, 782, 1326]], palm: 58,
+    leg: [[90, 870, 1318], [121, 1105, 1342], [134, 1392, 1290]], toe: 0.24, wide: 0.24,
+    skirt: { front: [800, 1450], back: [800, 1220] },
+    gear: [-560, 985, 1315],
+    more: { cape: [0, 520, 1205], train: [0, 800, 1160], wiR: [-70, 480, 1205], wjR: [-180, 400, 1165], wiL: [70, 480, 1205], wjL: [180, 400, 1165] },
+  },
   // the Choir Stall: a pew on four legs. h, k, a: hip, knee and ankle, of the fore (F) and the hind (H) ones. sing: what burns in their mouths
   stall: {
     K: 0.002, floor: 1350, front: 1359, side: 460, back: 2247,

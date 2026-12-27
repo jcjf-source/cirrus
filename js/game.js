@@ -7,7 +7,7 @@ import { Mannequin, frame } from './portrait.js';
 import { room, sitting } from './darkroom.js';
 import { PAINTED, swordGeo } from './sword.js';
 import { fetchGear, gear } from './gear.js';
-import { bodyOf, fetchLocal, fetchRealm } from './locals.js';
+import { bodyOf, fetchRealm } from './locals.js';
 import { fetchProps, propGeo, propHere } from './realmprops.js';
 import { foeModel, shatterGeo, propFragments } from './foes.js';
 import { FX, Trail, DANGER } from './fx.js';
@@ -306,9 +306,8 @@ class Core {
   async invite(v = this.s) {
     // Only the Usher is in the opening meadow. Direct boss rematches have
     // no approach at all, so keep the other local paintings off both paths.
-    const locals = v.first
-      ? fetchLocal('usher').then(() => ['usher'], (error) => { console.warn(error); return []; })
-      : v.boss && v.length === 0 ? [] : fetchRealm(v.node);
+    // The Votary comes to all of them, a boss's helpers included.
+    const locals = fetchRealm(v.node, v.first ? ['usher'] : v.boss && v.length === 0 ? [] : undefined);
     const [kinds] = await Promise.all([
       locals,
       this.loadScenery(v),

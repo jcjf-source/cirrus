@@ -17,7 +17,7 @@ const orchardArt = [
   'js/trellis.js', 'js/mesh/trellis.js', 'art/boss/trellis.webp', ...models(orchards),
 ];
 const locals = ['keeper', 'mason', 'usher', 'runner', 'gardener', 'maw', 'cherub', 'graft',
-  'porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall'];
+  'porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary'];
 // A loader can name a new creature even while its art is in review. File
 // presence alone is not approval. Keep the gameplay loader and rig together.
 export function localArt(source, available) {
