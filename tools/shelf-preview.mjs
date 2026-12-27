@@ -29,6 +29,7 @@ export function localArt(source, available) {
 const types = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav', '.woff2': 'font/woff2',
 };
 
 export function preview(artDir) {
@@ -50,7 +51,7 @@ export function preview(artDir) {
     if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end();
     const url = req.url.split('?')[0], name = url === '/' ? 'index.html' : url.slice(1);
     const type = types[extname(name)];
-    if (!type || !/^(index\.html|style\.css|firmament\.css|concept-art\/(?:items\/turnaround_sword|hero\/turnaround_set)_[a-z0-9_-]+\.jpg|(?:art|music|js|tools)\/[a-z0-9_./-]+)$/i.test(name)
+    if (!type || !/^(index\.html|style\.css|firmament\.css|concept-art\/(?:items\/turnaround_sword|hero\/turnaround_set)_[a-z0-9_-]+\.jpg|(?:art|music|sfx|js|tools)\/[a-z0-9_./-]+)$/i.test(name)
         || name.split('/').some((p) => p.startsWith('.'))) return res.writeHead(404).end();
     const dir = useArt.has(name) ? art : game;
     let file;

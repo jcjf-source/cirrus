@@ -1810,7 +1810,7 @@ export class UI {
         .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
         .join(
           '',
-        )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Reset hero</button></div></div>`;
+        )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.<br>Build ${document.documentElement.dataset.build}</span><button id="wipe">Reset hero</button></div></div>`;
     $('#back').onclick = () => this.close();
     if ($('#open-report')) $('#open-report').onclick = () => openReport(this);
     $('#atlas-link').onclick = () => this.voyage();

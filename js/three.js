@@ -1,1 +1,2 @@
-export * from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+// Same runtime in local previews and the Pages build. See vendor/three.LICENSE.txt.
+export * from './vendor/three.module.min.js';
