@@ -202,7 +202,18 @@ export const RIGS = {
 
   // weaver: to come
 
-  // choir: to come
+  // it floats, and its legs hang. wi, wj: the upper wings, at the back and where they fold; wk, wl: the lower ones. gear: the knot its censer hangs from.
+  // slR, slL: what droops of the sleeves; chR, chL: the chain from each wrist; stR, stL: the torn ends of its sash
+  choir: {
+    K: 0.002, floor: 1362, front: 534, side: 1385, back: 2153,
+    hips: 800, waist: 770, neck: 535,
+    arm: [[148, 590, 1358], [213, 715, 1336], [262, 822, 1418]], palm: 50,
+    leg: [[60, 860, 1385], [68, 1096, 1462], [56, 1265, 1345]], toe: 0.06, wide: 0.12,
+    skirt: { front: [815, 1500], back: [815, 1290] },
+    gear: [78, 834, 1526],
+    more: { wiR: [-54, 575, 1288], wjR: [-160, 430, 1238], wiL: [54, 575, 1288], wjL: [160, 430, 1238], wkR: [-54, 665, 1288], wlR: [-215, 640, 1212], wkL: [54, 665, 1288], wlL: [215, 640, 1212], halo: [0, 244, 1365], slR: [-213, 715, 1336], slL: [213, 715, 1336], chR: [-262, 836, 1416], chL: [262, 836, 1416], stR: [-124, 826, 1330], stL: [124, 826, 1330] },
+    hang: { gear: 'hips', halo: 'head', slR: 'torso', slL: 'torso', chR: 'torso', chL: 'torso', stR: 'hips', stL: 'hips' },
+  },
 
   // candle: to come
 
