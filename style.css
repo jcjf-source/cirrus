@@ -2287,6 +2287,39 @@ div.sheet-row::before { content: ''; }
 .crown-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-block: 8px; }
 .crown-result b, .crown-numbers b { display: block; color: #f3dcae; font-size: 17px; }
 .crown-help { font-size: 14px; margin-top: 6px; color: #bcaf99; }
+.crown-ranks {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid #c79e5759;
+  background: linear-gradient(125deg,#7e542424,#16101bcc);
+}
+.crown-ranks h3 { font-size: 17px; color: #ffe7b3; }
+.crown-ranks p { font-size: 14px; margin: 6px 0; color: #d1c3ad; overflow-wrap: anywhere; }
+.crown-ranks p:empty { display: none; }
+.crown-ranks-status { color: #a2ddd4 !important; }
+.crown-ranks table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.crown-ranks th { text-align: left; font: 13px/1.3 var(--sans); color: #b9aa92; }
+.crown-ranks :is(th, td) { padding: 6px 8px 6px 0; border-bottom: 1px solid #a07b4640; }
+.crown-ranks td { color: #e0d3bb; }
+.crown-ranks td:nth-child(2) { font: 700 16px/1.25 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
+.crown-ranks td:nth-child(4) { color: #f3dcae; }
+.crown-ranks td:last-child { font-size: 13px; color: #b9aa92; }
+.crown-ranks .mine td { background: #c0933f26; }
+.crown-ranks .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.crown-ranks form { border-top: 1px solid #b3824952; margin-top: 12px; padding-top: 12px; }
+.crown-ranks label { color: #ffe4aa; }
+.crown-ranks form > div { display: flex; gap: 8px; margin-top: 6px; }
+.crown-ranks form button { min-width: 84px; }
+.crown-ranks input {
+  flex: 1; min-width: 0; min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #b4985e80;
+  background: #100f12;
+  color: #ffe6b0;
+  font: 16px var(--serif);
+  user-select: text;
+}
+.crown-ranks input:focus-visible { outline: 2px solid var(--rose); }
 @media (max-width: 770px) {
   .crown-routes { gap: 3px; align-items: stretch; }
   .crown-routes button { font-size: 15px; padding-inline: 3px; }

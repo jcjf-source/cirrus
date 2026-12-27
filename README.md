@@ -49,6 +49,22 @@ Choose one tier and sun for the run. **One life and three drinks** must last the
 
 The game saves completed stops. **Resume run** on the title screen restores your place, life and drinks. The next departure consumes that stop once the court loads. Reloading mid-fight or switching to an ordinary voyage ends the run. Each hero records separate Carry and Relight victories, fastest time at the highest cleared tier, highest tier without drinking and highest tier without taking a hit. Practice keeps no records.
 
+**Leaderboards** sit under each route in the Crown Runs panel, with separate Carry and Relight boards. They rank by tier, then time, and keep each player's best run. Starting a run sends a random player key, the route and the tier to the leaderboard server. Nothing appears publicly until the player saves a leaderboard name. A run started without a connection still counts as a personal record, but is not ranked. Finished runs that could not be sent wait in the browser and go out when Crown Runs is next opened.
+
+### Leaderboard server
+
+The boards run on a Cloudflare Worker with a D1 database, in [server/](server/). Pages does not publish that folder. The address is `SERVER` in [js/leaderboard.js](js/leaderboard.js). Leave it empty to turn the boards off. Run these from `server/`:
+
+```sh
+npx wrangler d1 execute cirrus-scores --local --file=schema.sql   # once, for a local test database
+npx wrangler dev                                                  # local server on port 8787
+npx wrangler deploy                                               # publish changes to the server
+```
+
+On `localhost` and `127.0.0.1` the game always uses the local server, so test runs never reach the public boards. Deploy again after changing `server/` or [js/player_name.js](js/player_name.js). If a Crown Run route changes in `js/crown.js`, update `ROUTES` in [server/scores.js](server/scores.js) too. A test compares them.
+
+To remove a player from every board, set `hidden` to 1 on their row in the `players` table in the Cloudflare dashboard. The server refuses impossible runs, but the game runs in the browser, so a determined cheat can still post a false time.
+
 ### Combat playtest
 
 Bosses start with **four times their original health** after threat, omens and the opening voyage modifier. Timed shields, breakable parts and interrupts keep their original damage requirements. At base threat, the Nine Doves have 17,200 HP. Watch the gold crown, get clear of the queen when she scatters the flock, and expect the flock to regroup at half health.
@@ -229,6 +245,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/trials.js`, `js/trial_panel.js` | Repeatable Practice builds, level controls and previews |
 | `js/loadouts.js`, `js/build_book.js` | Saved builds, inventory checks, stat comparisons and outfit previews |
 | `js/crown.js`, `js/crown_panel.js` | Two-realm rematch routes, stop recovery, personal records and next-court previews |
+| `js/leaderboard.js`, `js/leaderboard_panel.js`, `js/player_name.js` | Online Crown Run boards: tickets, unsent runs, the player's name and the table |
 | `js/hold.js`, `js/hold_panel.js` | Recovery of missed equipment, hold filters, item previews and claims |
 | `js/loot.js`, `js/inventory.js`, `js/gear_actions.js` | Drops, equipping, lock and salvage rules, filters and forge transfers |
 | `js/drop_table.js`, `tools/loot-audit.mjs` | Shared reward rolls and repeatable [boss payout measurements](LOOT.md#measuring-rematch-rewards) |

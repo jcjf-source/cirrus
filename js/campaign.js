@@ -12,6 +12,7 @@ import { winSignature } from './spoils.js';
 import * as D from './data.js';
 import { deliverDrops } from './hold.js';
 import { CROWNS, runLive, startCourt, finishCourt, loseRun } from './crown.js';
+import { ranks } from './leaderboard.js';
 
 export const PATRONS = {
   stolen: 'Fire a ray along your blade',
@@ -123,6 +124,7 @@ export const Campaign = (Base) =>
       if (crown && (drill || (this.crownLive && this.crown !== crown) ||
           !startCourt(this.conquest, this.s, crown, v))) return false;
       this.crown = crown;
+      if (crown && !this.dev && !crown.splits.length) ranks.start(crown);
       // Committed by begin() only after the next destination has loaded.
       delete this.s.crownStop;
       if (this.practice) {
@@ -226,7 +228,10 @@ export const Campaign = (Base) =>
           : this.ui.banner(this.realm().name, this.realm().end));
       }
       report?.stop('clear', s);
-      if (this.crownLive) finishCourt(this.crown, s, report, this.p.hp, this.st.life, this.dev);
+      if (this.crownLive) {
+        finishCourt(this.crown, s, report, this.p.hp, this.st.life, this.dev);
+        if (!this.dev) ranks.finish(this.crown);
+      }
       this.save();
       return reserved;
     }
