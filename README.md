@@ -114,11 +114,15 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 
 ## Controls
 
+**Menu → Controls** lets you change the primary and alternate keys for movement, combat and menus. Assigning an occupied key swaps the two assignments when both have a key. Delete or Backspace clears an alternate. Escape cancels a pending edit. **Defaults** prepares the original layout and **Apply** saves it.
+
+For touch, choose **Left thumb** or **Right thumb** to put the action buttons on that side. Use the open side to move. These settings belong to this browser and stay separate from character saves. The table shows the defaults.
+
 | | Mouse and keyboard | Touch |
 | --- | --- | --- |
-| Move | WASD | Drag on the open screen |
-| Attack | Hold left mouse | Hold the big sword |
-| Skills | Q E R F C X (right mouse also whirls) | Skill buttons |
+| Move | WASD or arrow keys | Drag on the open screen |
+| Attack | Hold left mouse or J | Hold the big sword |
+| Skills | Q E R F C X or 1–6 (right mouse also whirls) | Skill buttons |
 | Heavy finisher | Keep holding through the third blow, let go on the gleam | The same |
 | Dodge | Space | Dodge button |
 | Heal | V | Flask button |
@@ -199,6 +203,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/fxskills.js` | How each skill, blow and reward looks |
 | `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves |
 | `js/ui.js` | HUD, menus, input |
+| `js/controls.js`, `js/control_panel.js` | Device settings, keyboard shortcuts and touch layout |
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |
 | `js/footsteps.js`, `sfx/boots.wav` | The planted boot picks marble, turf, rough paving, timber or shallow water. The mono WAV holds six quarter-second takes per surface in that order. The effects mixer uses synthesised steps while it loads or if it is unavailable. |
 | `sfx/blades.wav`, `js/bake.js` | Two sword cuts, a heavy swing and two short Whirlwind passes. Each has a half-second slot. Filtered air provides the fallback while the recording loads. |

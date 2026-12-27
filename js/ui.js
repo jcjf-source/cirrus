@@ -7,6 +7,8 @@ import { buildBook, buildLinks } from './build_book.js';
 import { openSheet, skillFacts } from './stat_panel.js';
 import { openHold } from './hold_panel.js';
 import { saveWarnings } from './save_store.js';
+import { isMovement, keyMap, keyText, readControls, updateMovement } from './controls.js';
+import { editControls } from './control_panel.js';
 import { lastBlow, openReport, retryHint } from './report_book.js';
 import { syncLeap } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
@@ -51,7 +53,6 @@ const TOUCH = {
   night: [104, 217, 54],
   flask: [32, 206, 48],
 };
-const KEYS = { dodge: 'Space', flask: 'V' };
 const LABEL = { attack: 'Attack', dodge: 'Dodge', flask: 'Drink Duskwater' };
 const TABS = { gear: 'Gear', stars: 'Stars', arts: 'Skills', menu: 'Menu' };
 const GUISE = { aurelienne: ['Kindly', 'Unveiled', 'Unforgiving'], other: ['Composed', 'Unmasked', 'Undone'] };
@@ -72,16 +73,16 @@ const LESSONS = [
     on: '.t-flask',
     when: (g) => g.p.hp < g.st.life * 0.5 && g.p.flasks > 0,
     done: (g) => g.p.drink > 0,
-    say: ['You are bleeding. Drink Duskwater', 'You are bleeding. Press V to drink Duskwater'],
+    say: ['You are bleeding. Drink Duskwater', 'You are bleeding. Press {flask} to drink Duskwater'],
   },
-  { id: 'move', first: 1, when: () => true, done: (g) => Math.hypot(g.p.x, g.p.z - 2.6) > 2.5, say: ['Drag anywhere to walk', 'W A S D to walk'] },
+  { id: 'move', first: 1, when: () => true, done: (g) => Math.hypot(g.p.x, g.p.z - 2.6) > 2.5, say: ['Drag anywhere to walk', '{up} {left} {down} {right} to walk'] },
   {
     id: 'swing',
     first: 1,
     on: '.t-attack',
     when: () => true,
     done: (g) => g.p.act?.id === 'attack',
-    say: ['Hold the sword to swing. It finds its own way', 'Hold the left mouse button to swing'],
+    say: ['Hold the sword to swing. It finds its own way', 'Hold the left mouse button or {attack} to swing'],
   },
   {
     id: 'dodge',
@@ -89,7 +90,7 @@ const LESSONS = [
     on: '.t-dodge',
     when: (g) => g.fighting() && (g.p.hp < g.st.life * 0.9 || g.s.kills > 9),
     done: (g) => g.p.act?.id === 'dodge',
-    say: ['Crimson means move. This rolls you clear', 'Crimson means move. Space rolls you clear'],
+    say: ['Crimson means move. This rolls you clear', 'Crimson means move. {dodge} rolls you clear'],
   },
   {
     id: 'skill',
@@ -97,28 +98,28 @@ const LESSONS = [
     on: '.t-fissure',
     when: (g) => g.s.kills > 4 && g.p.um >= 25 && g.fighting(),
     done: (g) => !!D.SKILLS[g.p.act?.id],
-    say: ['Swings gather Umbra, the violet ring. Skills spend it', 'Swings gather Umbra. Skills spend it: Q, or hold E'],
+    say: ['Swings gather Umbra, the violet ring. Skills spend it', 'Swings gather Umbra. Press {fissure} or hold {whirl} to spend it'],
   },
   {
     id: 'gear',
     on: '[data-open=gear]',
     when: (g) => calm(g) && g.s.bag.some((b) => b.fresh && g.better(b)),
     done: () => false,
-    say: ['There is something better in your bag', 'There is something better in your bag. Press I'],
+    say: ['There is something better in your bag', 'There is something better in your bag. Press {gear}'],
   },
   {
     id: 'star',
     on: '#lvl',
     when: (g) => calm(g) && g.s.pts > 0,
     done: (g) => Object.keys(g.s.talents).length > 1,
-    say: ['You have a star to spend. Tap your level', 'You have a star to spend. Press T'],
+    say: ['You have a star to spend. Tap your level', 'You have a star to spend. Press {stars}'],
   },
   {
     id: 'shape',
     on: '[data-open=arts]',
     when: (g) => calm(g) && g.s.lvl > 2,
     done: (g) => Object.values(g.s.mods).some(Boolean),
-    say: ['Each skill can be shaped one of three ways, for free', 'Each skill can be shaped one of three ways, for free. Press K'],
+    say: ['Each skill can be shaped one of three ways, for free', 'Each skill can be shaped one of three ways, for free. Press {arts}'],
   },
 ];
 const SIFT = ['Nothing', 'Common', 'Enchanted', 'Rare'];
@@ -237,12 +238,13 @@ export class UI {
     }
     $('#lvl').onclick = () => this.open('stars');
     this.btn = {};
+    this.held = { attack: new Set(), whirl: new Set() };
     const box = $('#skills');
     for (const id of ['attack', 'fissure', 'whirl', 'leap', 'chain', 'roar', 'night', 'dodge', 'flask']) {
       const k = D.SKILLS[id],
         b = el('t-' + id, '', 'button');
       b.setAttribute('aria-label', k?.name || LABEL[id]);
-      b.innerHTML = `<span class="art">${skillArt(id)}</span><i></i><b></b>${id === 'attack' ? '' : `<em class="${id === 'flask' ? 'n' : 'key'}">${k?.key || KEYS[id]}</em>`}`;
+      b.innerHTML = `<span class="art">${skillArt(id)}</span><i></i><b></b>${id === 'attack' ? '' : `<em class="${id === 'flask' ? 'n' : 'key'}"></em>`}`;
       if (id === 'attack')
         b.innerHTML +=
           '<svg class="orbit" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="v" cx="50" cy="50" r="46" pathLength="100" transform="rotate(-90 50 50)"/></svg>';
@@ -252,6 +254,7 @@ export class UI {
       this.btn[id] = b;
       this.bindBtn(b, id);
     }
+    this.setControls(readControls());
     // the painted frames of the menus, fetched before the first menu is opened
     for (const k of ['panel', 'btn-main', 'btn-iron', 'btn-quiet', 'divider-sun', 'divider-fleur', 'banner', 'close', 'tab', 'wax']) new Image().src = `art/ui/${k}.webp`;
     if (input.touch) for (const k of ['touch-attack', 'touch-quatrefoil', 'touch-arch', 'touch-arch-ult', 'touch-flask', 'touch-stick']) new Image().src = `art/ui/${k}.webp`;
@@ -325,26 +328,41 @@ export class UI {
     b.setAttribute('aria-pressed', !on);
   }
   setTouch(t) {
+    if (this.i.touch !== t) this._ls = undefined;
     this.i.touch = t;
     document.body.classList.toggle('touch', t);
   }
 
   /* ---------- input ---------- */
-  down(id) {
+  setControls(controls) {
+    this.controls = controls;
+    this.keyActions = keyMap(controls.keys);
+    document.body.classList.toggle('left-pad', controls.left);
+    for (const [id, b] of Object.entries(this.btn)) {
+      const badge = b.querySelector('em.key');
+      if (badge) badge.textContent = this.shortcut(id);
+      b.title = (D.SKILLS[id]?.name || LABEL[id]) + ' · ' + controls.keys[id].filter(Boolean).map(keyText).join(' / ');
+    }
+    this._ls = undefined;
+  }
+  shortcut(id) {
+    return keyText(this.controls.keys[id][0]);
+  }
+  down(id, source, holdOnly = false) {
     const g = this.g;
     audioStart();
-    if (id === 'attack') {
-      this.i.attack = true;
-      g.press('attack');
-    } else if (id === 'whirl') {
-      this.i.whirl = true;
-      g.press('whirl');
+    if (id === 'attack' || id === 'whirl') {
+      this.held[id].add(source);
+      if (this.i[id]) return;
+      this.i[id] = true;
+      if (!holdOnly) g.press(id);
     } else if (id === 'flask') g.flask();
     else g.press(id);
   }
-  up(id) {
-    if (id === 'attack') this.i.attack = false;
-    if (id === 'whirl') this.i.whirl = false;
+  up(id, source) {
+    if (id !== 'attack' && id !== 'whirl') return;
+    this.held[id].delete(source);
+    this.i[id] = !!this.held[id].size;
   }
   bindBtn(b, id) {
     b.addEventListener('pointerdown', (e) => {
@@ -357,11 +375,11 @@ export class UI {
         /* synthetic pointer */
       }
       b.classList.add('on');
-      this.down(id);
+      this.down(id, e.pointerId);
     });
-    const off = () => {
+    const off = e => {
       b.classList.remove('on');
-      this.up(id);
+      this.up(id, e.pointerId);
     };
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, off);
     b.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -389,8 +407,8 @@ export class UI {
         }
       } else {
         this.setTouch(false);
-        if (e.button === 0) i.attack = true;
-        if (e.button === 2) this.down('whirl');
+        if (e.button === 0) this.down('attack', 'mouse', true);
+        if (e.button === 2) this.down('whirl', 'mouse');
       }
     });
     addEventListener('pointermove', (e) => {
@@ -427,51 +445,21 @@ export class UI {
         i.mx = i.my = 0;
       }
       if (e.pointerType === 'mouse') {
-        if (e.button === 0) i.attack = false;
-        if (e.button === 2) i.whirl = false;
+        if (e.button === 0 || e.type === 'pointercancel') this.up('attack', 'mouse');
+        if (e.button === 2 || e.type === 'pointercancel') this.up('whirl', 'mouse');
       }
     };
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
     addEventListener('contextmenu', (e) => e.preventDefault());
-    const K = {
-        KeyQ: 'fissure',
-        KeyE: 'whirl',
-        KeyR: 'leap',
-        KeyF: 'chain',
-        KeyC: 'roar',
-        KeyX: 'night',
-        Digit1: 'fissure',
-        Digit2: 'whirl',
-        Digit3: 'leap',
-        Digit4: 'chain',
-        Digit5: 'roar',
-        Digit6: 'night',
-        Space: 'dodge',
-        KeyV: 'flask',
-        KeyJ: 'attack',
-      },
-      P = { KeyI: 'gear', KeyB: 'gear', KeyT: 'stars', KeyK: 'arts' };
-    const mv = () => {
-      const k = i.keys,
-        x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0),
-        y = (k.KeyS || k.ArrowDown ? 1 : 0) - (k.KeyW || k.ArrowUp ? 1 : 0),
-        l = Math.hypot(x, y) || 1;
-      i.mx = x / l;
-      i.my = y / l;
-    };
     addEventListener('keydown', (e) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || $('dialog[open]')) return;
-      if (e.target?.matches?.('input, textarea, select') && e.code !== 'Escape') return;
-      if (e.code === 'KeyO' && this.g.dev && this.g.mode === 'play' && !this.covered) {
-        this.g.practice.wide = !this.g.practice.wide;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || $('dialog[open]')) return;
+      if (e.target?.matches?.('input, textarea, select, [contenteditable=true]') && e.code !== 'Escape') return;
+      if (e.repeat || i.keys[e.code]) {
+        if (i.keys[e.code]) e.preventDefault();
         return;
       }
-      if (e.code === 'KeyG' && this.g.mode === 'play') {
-        if (!$('#voyage').hidden) $('#stay').click();
-        else if (!this.g.leaving) this.voyage();
-        return;
-      }
+      const action = this.keyActions.get(e.code);
       if (e.code === 'Escape') {
         if (!$('#panel').hidden && (this.forging || this.tracking || this.fitting || this.buildBook)) $('#fb').click();
         else if (!$('#panel').hidden) this.close();
@@ -479,34 +467,46 @@ export class UI {
         else if (this.g.mode === 'play') this.open('menu');
         return;
       }
-      if (e.code === 'KeyM') return this.hush();
-      if (P[e.code] && this.g.mode === 'play') {
-        if (!$('#panel').hidden && this.tab === P[e.code]) this.close();
-        else this.open(P[e.code]);
+      if (!action) return;
+      // Leave native Space and arrow navigation alone inside menus.
+      if ((this.covered || this.g.mode !== 'play') && (e.code === 'Space' || e.code.startsWith('Arrow'))) return;
+      if (action === 'sound') return this.hush();
+      if (this.g.mode !== 'play') return;
+      if (action === 'wide') {
+        if (this.g.dev && !this.covered) this.g.practice.wide = !this.g.practice.wide;
         return;
       }
-      if (this.g.mode !== 'play' || this.g.paused) return;
-      if (/^(Key[WASD]|Arrow)/.test(e.code)) {
-        i.keys[e.code] = 1;
-        mv();
-        this.setTouch(false);
-        e.preventDefault();
+      if (action === 'chart') {
+        if (!$('#voyage').hidden) $('#stay').click();
+        else if (!this.g.leaving) this.voyage();
+        return;
       }
-      if (K[e.code]) {
-        e.preventDefault();
-        this.setTouch(false);
-        this.down(K[e.code]);
+      if (['gear', 'stars', 'arts'].includes(action)) {
+        if (!$('#panel').hidden && this.tab === action) this.close();
+        else this.open(action);
+        return;
       }
+      if (this.g.paused || this.g.leaving) return;
+      e.preventDefault();
+      this.setTouch(false);
+      i.keys[e.code] = action;
+      if (isMovement(action)) updateMovement(i);
+      else this.down(action, e.code);
     });
     addEventListener('keyup', (e) => {
+      const action = i.keys[e.code];
+      if (!action) return;
       delete i.keys[e.code];
-      if (/^(Key[WASD]|Arrow)/.test(e.code)) mv();
-      if (K[e.code]) this.up(K[e.code]);
+      if (isMovement(action)) updateMovement(i);
+      else this.up(action, e.code);
     });
     const drop = () => {
       i.keys = {};
       i.mx = i.my = 0;
       i.attack = i.whirl = false;
+      this.held.attack.clear();
+      this.held.whirl.clear();
+      for (const b of Object.values(this.btn)) b.classList.remove('on');
       sid = null;
       st.hidden = true;
     };
@@ -809,7 +809,7 @@ export class UI {
       for (const n of $$('.look')) n.classList.remove('look');
       $('#hint').classList.toggle('show', !!L);
       if (!L) return;
-      $('#hint span').textContent = L.say[this.i.touch ? 0 : 1];
+      $('#hint span').textContent = L.say[this.i.touch ? 0 : 1].replace(/\{(\w+)\}/g, (_, id) => this.shortcut(id));
       if (L.on) $(L.on).classList.add('look');
     });
   }
@@ -1078,12 +1078,13 @@ export class UI {
       this.at(l.x, 1, l.z);
       const x = this.px;
       let y = this.py;
-      if (x < 0 || x > W || y < top || y > H || (thumbs && x > W - 262 && y > H - 252)) continue;
+      if (x < 0 || x > W || y < top || y > H || (thumbs && (this.controls.left ? x < 262 : x > W - 262) && y > H - 252)) continue;
       const w = this.tags.get(l.it)?.w || 90,
         plain = l.it.rarity < 2 && !l.it.set;
       // after a tide the lawn is covered: plain things speak only when you are near, and never all at once
       if (used.length > 7 || (plain && (used.length > 4 || Math.hypot(l.x - p.x, l.z - p.z) > 7))) continue;
-      if (this.run >= 5 && x + w / 2 > W - 110 && y < top + 80) continue;
+      const streakLeft = thumbs && this.controls.left && H <= 520;
+      if (this.run >= 5 && (streakLeft ? x - w / 2 < 110 : x + w / 2 > W - 110) && y < top + 80) continue;
       for (let k = 0; k < 6 && used.some((u) => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - y) < 20); k++) y -= 21;
       if (y < top) continue;
       this.inked = true;
@@ -1735,6 +1736,7 @@ export class UI {
       .join('')}</div>`;
   }
   menu() {
+    const shortcuts = (...ids) => ids.map(id => this.shortcut(id)).join(' ');
     const t = this.i.touch,
       on = isOn(),
       snd = mix(),
@@ -1743,6 +1745,7 @@ export class UI {
       `<div class="scroll menu"><button id="back" class="main">Back to the fight</button>
       ${this.g.report ? `<button class="quiet" id="open-report">${glyph('dps')}Combat report</button>` : ''}
       <div class="crew-files"><button id="atlas-link">The Firmament</button><button id="crew-link">Characters</button></div>
+      <button id="control-settings" class="quiet">Controls</button>
       <p id="save-alert" role="alert" ${this.g.saveIssue ? '' : 'hidden'}>${saveWarnings[this.g.saveIssue] || ''}</p>
       <h4>Picture</h4><div class="seg" id="pic">${[
         ['auto', 'Auto'],
@@ -1773,15 +1776,16 @@ export class UI {
             ['Crimson', 'Always means move'],
           ]
         : [
-            ['W A S D', 'Move'],
+            [shortcuts('up', 'left', 'down', 'right'), 'Move'],
+            [shortcuts('attack'), 'Swing sword'],
             ['Mouse', 'Aim. Hold left to attack, right to whirl'],
-            ['Q E R F C X', 'Skills'],
-            ['Space', 'Dodge'],
+            [shortcuts(...D.ORDER), 'Skills'],
+            [shortcuts('dodge'), 'Dodge'],
             ['Umbra', 'Swings gather it. Skills spend it'],
-            ['V', 'Drink Duskwater. Kills refill it'],
-            ['I T K', 'Gear, stars, skills'],
-            ['G', 'The Firmament'],
-            ['M', 'Sound on or off'],
+            [shortcuts('flask'), 'Drink Duskwater. Kills refill it'],
+            [shortcuts('gear', 'stars', 'arts'), 'Gear, stars, skills'],
+            [shortcuts('chart'), 'The Firmament'],
+            [shortcuts('sound'), 'Sound on or off'],
             ['Crimson', 'Always means move'],
           ]
       )
@@ -1793,6 +1797,7 @@ export class UI {
     if ($('#open-report')) $('#open-report').onclick = () => openReport(this);
     $('#atlas-link').onclick = () => this.voyage();
     $('#crew-link').onclick = () => characters(this.g);
+    $('#control-settings').onclick = () => editControls(this);
     for (const b of $$('#snd button'))
       b.onclick = () => {
         setOn(!!b.dataset.v);

@@ -646,6 +646,7 @@ button:disabled {
     0 1px 2px #0d0c10;
 }
 #skills em {
+  white-space: nowrap;
   position: absolute;
   right: -4px;
   bottom: -5px;
@@ -775,6 +776,18 @@ body.touch #skills button {
   background: none;
   box-shadow: none;
   overflow: visible;
+}
+/* Only the pad changes sides. The art, timers and text stay upright. */
+body.touch.left-pad #skills { left: var(--sl); right: auto; }
+body.touch.left-pad #skills button {
+  right: auto;
+  left: calc(var(--x) * 1px);
+  margin-right: 0;
+  margin-left: calc(var(--s) * -0.5px);
+}
+/* Keep Nightfall below the life bar in the shortest landscape view. */
+@media (max-height: 335px) {
+  body.touch.left-pad #skills { transform: scale(.93); transform-origin: bottom left; }
 }
 /* Gothic cathedral frames painted over each mobile button: rose window, quatrefoils, lancet arches */
 body.touch #skills button::before {
@@ -1436,6 +1449,12 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
   body.touch:has(#toast.show) #say {
     bottom: calc(68px + var(--sb));
   }
+  body.touch.left-pad:not(.cine) :is(#say, #toast, #hint) {
+    left: auto;
+    right: calc(24px + var(--sr));
+  }
+  body.touch.left-pad #got { left: auto; right: calc(10px + var(--sr)); justify-items: end; }
+  body.touch.left-pad #streak { right: auto; left: calc(12px + var(--sl)); text-align: left; }
   body.touch.cine #say {
     left: 0;
     width: 100vw;
@@ -1583,6 +1602,10 @@ body > section {
     left: calc(3vw + var(--sl));
     right: auto;
     width: min(38vw, 420px);
+  }
+  body.touch.left-pad.boss:not(.cine) #say.entrance {
+    right: calc(3vw + var(--sr));
+    left: auto;
   }
 }
 /* held upright: the name has the sky to itself, and the angel comes below it */
@@ -1827,7 +1850,7 @@ body > section {
 }
 
 /* ---------- combat report ---------- */
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review) {
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book) {
   max-height: calc(100dvh - 20px - var(--st) - var(--sb));
   max-width: calc(100vw - 16px - var(--sl) - var(--sr));
   width: 950px;
@@ -1844,8 +1867,8 @@ body > section {
   font: 15px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review)[open] { display: flex; flex-direction: column; }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review)::backdrop { background: #09070be0; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book)[open] { display: flex; flex-direction: column; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book)::backdrop { background: #09070be0; }
 .report-top {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 8px 24px;
@@ -1922,7 +1945,7 @@ body > section {
 .rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rise-actions #rise { min-width: 150px; }
 @media (max-width: 680px) {
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review) { height: 100dvh; font-size: 14px; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book) { height: 100dvh; font-size: 14px; }
   .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
   .report-top h2 { font-size: 19px; }
   #save-report { padding-inline: 10px; }
@@ -1945,7 +1968,7 @@ body > section {
   #dead .orb { display: none; }
   #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
   .report-top { padding-block: 4px; }
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review) { height: 100dvh; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book) { height: 100dvh; }
 }
 
 /* ---------- Practice build chooser ---------- */
@@ -2410,7 +2433,7 @@ body:has(#dead:not([hidden])) #hud {
 #purse b {
   font: 700 17px/1 var(--serif);
 }
-#close, #close-report, #trial-close, #sheet-close, #hold-close, #crown-close, #review-close {
+#close, #close-report, #trial-close, #sheet-close, #hold-close, #crown-close, #review-close, #keys-close {
   width: 44px;
   height: 44px;
   padding: 0;
@@ -4212,6 +4235,48 @@ h4 {
   .review-footer { padding: 6px 10px 10px; }
 }
 
+/* Device controls */
+#control-settings { width: 100%; margin-top: 8px; }
+#controls-book { width: 670px; }
+.key-scroll { padding: 15px 22px; flex: 1; }
+.key-scroll h3 { font-size: 19px; color: #ffde9f; }
+.key-scroll .seg { margin-top: 8px; }
+.key-scroll .seg [aria-pressed="true"] {
+  color: #181318;
+  border: 1px solid transparent;
+  border-image: url('art/ui/btn-main.webp') 36 44 fill / 14px 17px;
+}
+.key-scroll p { font-size: 14px; color: #d2c6b4; margin: 10px 0; text-wrap: pretty; }
+.key-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(90px, 29%));
+  gap: 5px 9px;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid #c7a05269;
+}
+.key-group small { text-align: center; color: #cbb694; font-size: 14px; }
+.key-group span { line-height: 1.22; overflow-wrap: anywhere; }
+.key-group button { font-size: 15px; padding: 5px; min-height: 41px; }
+.key-group button[aria-pressed="true"] { color: #ffe5ad; outline: 2px solid var(--gold); outline-offset: -3px; }
+#key-status {
+  text-align: center;
+  color: #a2ddd4;
+  background: #110d13ad;
+  padding: 9px 16px;
+  border-top: 1px solid #d6b87655;
+  text-wrap: balance;
+}
+@media (max-width: 500px) {
+  .key-scroll { padding: 10px 12px; }
+  .key-group { gap: 6px 4px; grid-template-columns: 1fr repeat(2, 28%); }
+  .key-group h3 { font-size: 16px; }
+  .key-group button, .key-group small { font-size: 14px; }
+  .key-group span { font-size: 13px; }
+  #key-status { padding-inline: 10px; }
+}
+
 /* pause */
 .v-menu {
   display: grid;
@@ -4315,6 +4380,7 @@ h4 {
   font-size: 15px;
 }
 .menu dt {
+  max-width: 10em;
   color: #ffd87e;
 }
 .menu dd {
