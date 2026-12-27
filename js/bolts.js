@@ -5,8 +5,8 @@ export const BEAD = 0,
   SEED = 2,
   STAR = 3,
   THORN = 4;
-import { T } from './gfx.js';
-import { DANGER } from './fx.js';
+import { T, DAY } from './gfx.js';
+import { DANGER, send } from './fx.js';
 
 const MOST = 220;
 export class Bolts {
@@ -22,31 +22,33 @@ export class Bolts {
     this.m = new T.Mesh(
       g,
       new T.ShaderMaterial({
-        uniforms: { red: { value: new T.Color(DANGER) }, time: { value: 0 } },
+        uniforms: { red: { value: new T.Color(DANGER) }, time: { value: 0 }, day: DAY },
         transparent: true,
         depthWrite: false,
         blending: T.CustomBlending,
         blendSrc: T.OneFactor,
         blendDst: T.OneMinusSrcAlphaFactor,
         // p counts in radii, along the flight and across it; the tail shortens as it flies towards the eye
-        vertexShader: `attribute vec4 at,go; varying vec2 p; varying float k,len,kind;
+        vertexShader: `attribute vec4 at,go; varying vec2 p; varying float up; flat varying float k,len,kind;
           void main(){ vec4 c=viewMatrix*vec4(at.xyz,1.); vec3 d=(viewMatrix*vec4(go.x,0.,go.y,0.)).xyz; float l=length(d.xy); vec2 a=l>.001?d.xy/l:vec2(1.,0.);
-            len=2.+2.6*l*go.z; p=vec2(position.x>0.?2.:-len,position.y*2.); kind=floor(go.w/100.+.001); k=go.w-kind*100.; c.xy+=(a*p.x+vec2(-a.y,a.x)*p.y)*at.w; gl_Position=projectionMatrix*c; }`,
-        fragmentShader: `varying vec2 p; varying float k,len,kind; uniform vec3 red; uniform float time;
+            len=2.+2.6*l*go.z; p=vec2(position.x>0.?2.:-len,position.y*2.); up=a.y*p.x+a.x*p.y; kind=floor(go.w/100.+.001); k=go.w-kind*100.; c.xy+=(a*p.x+vec2(-a.y,a.x)*p.y)*at.w; gl_Position=projectionMatrix*c; }`,
+        fragmentShader: `varying vec2 p; varying float up; flat varying float k,len,kind; uniform vec3 red; uniform float time,day;
           void main(){ float r=length(p), t=clamp(-p.x/len,0.,1.), beat=1.+.07*sin(time*21.+k);
-            float skin=smoothstep(1.02,.9,r), rim=smoothstep(.45,.98,r)*skin, heart=smoothstep(.56*beat,.06,r);
+            float edge=r, skin=smoothstep(1.02,.9,r), rim=smoothstep(.45,.98,r)*skin, heart=smoothstep(.56*beat,.06,r);
             // the tail: two licks that part and close
             float w=(1.-t)*.86, y=p.y+.16*sin(p.x*2.6+time*17.+k)*t*2., tail=p.x<0.?smoothstep(w,w*.2,abs(y))*pow(1.-t,1.3):0.;
             float halo=pow(clamp(1.-r/2.,0.,1.),2.)*.5;
             vec3 c=red*mix(.95,.62,rim)*skin+vec3(2.2,1.15,.5)*heart;
             if(kind>.5){ float f; vec3 in_; vec2 q=p;
               if(kind<1.5){ q.y+=.2*(q.x*q.x*.4-.35)*sin(k*7.); float u=clamp((q.x+1.8)/3.75,0.,1.), wd=.7*pow(u,.95)*pow(1.-u,.55)*2.05+.015, y=abs(q.y); f=max(y/wd,(abs(q.x-.05)-.1)/1.8); float cut=smoothstep(.16,.02,abs(fract(q.x*1.15-y*1.1+k)-.5))*step(.22,y/wd); f+=cut*.16; in_=mix(vec3(.98,.84,.68),vec3(.55,.36,.24),cut*.3+smoothstep(.1,.05,y)*.8)*(1.15-.3*y/wd); }
-              else if(kind<2.5){ float w2=.78*sqrt(max(0.,1.-pow((q.x-.2)/1.05,2.)))*mix(.45,1.,smoothstep(-.9,.4,q.x)); f=abs(q.y)/max(w2,.02); in_=mix(vec3(1.9,.95,.28),vec3(2.6,2.,1.1),smoothstep(.5,.1,length(q-vec2(.35,.22)))); }
+              else if(kind<2.5){ float w2=.78*sqrt(max(0.,1.-pow((q.x-.2)/1.05,2.)))*mix(.45,1.,smoothstep(-.9,.4,q.x)); f=abs(q.y)/max(w2,.02)+smoothstep(-.85,-1.,q.x)*2.+smoothstep(1.24,1.26,q.x)*2.; in_=mix(vec3(1.9,.95,.28),vec3(2.6,2.,1.1),smoothstep(.5,.1,length(q-vec2(.35,.22)))); }
               else if(kind<3.5){ float an=time*7.+k; q=mat2(cos(an),-sin(an),sin(an),cos(an))*p; f=pow(pow(abs(q.x)/1.35,.62)+pow(abs(q.y)/1.35,.62),1.6)*.98; f=min(f,r/.52); in_=mix(vec3(1.3,.75,2.4),vec3(2.6,2.3,2.8),smoothstep(.55,.1,f)); }
               else { f=abs(q.x+.1)/1.75+abs(q.y)/.6; in_=mix(vec3(1.7,1.,.3),vec3(2.7,2.2,1.3),step(q.y,0.)); }
-              skin=smoothstep(1.05,.93,f); c=mix(in_*vec3(1.1,.8,.62),red,smoothstep(.12,.46,f))*skin; }
+              edge=f; skin=smoothstep(1.05,.93,f); c=mix(in_*vec3(1.1,.8,.62),red,smoothstep(.12,.46,f))*skin; }
+            // it has a body: lit from above, darker beneath, and a deep lip that holds the outline on any ground
+            float skinned=smoothstep(.2,.5,edge); c*=mix(1.,(.86+.3*clamp(up,-1.,1.))*mix(1.12,mix(.5,.4,day),smoothstep(.72,.96,edge)),skinned); c*=1.-.25*day*skinned;
             float a=max(skin,tail*.85*(1.-skin)); c+=red*(tail*(1.-skin)*.8+halo*(1.-skin)*.8);
-            gl_FragColor=vec4(c,a*.96+halo*.25*(1.-a)); }`,
+            gl_FragColor=vec4(c,a*mix(.96,1.,day)+halo*mix(.25,.8,day)*(1.-a)); if(gl_FragColor.a<.004) discard; }`,
       }),
     );
     this.m.frustumCulled = false;
@@ -75,6 +77,9 @@ export class Bolts {
     this.m.geometry.instanceCount = n;
     this.m.visible = n > 0;
     this.m.material.uniforms.time.value = time % 100;
-    if (n) this.at.needsUpdate = this.go.needsUpdate = true;
+    if (n) {
+      send(this.at, n);
+      send(this.go, n);
+    }
   }
 }

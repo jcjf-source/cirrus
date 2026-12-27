@@ -2,6 +2,7 @@
 // of its own, in js/localrig.js: { K, floor, front, side, back, bones: { name: [x, y, z in the painting's pixels, whose it is] } }. This stands
 // them up, and keeps count of the blow and of the ground covered; how it moves is its own `move(h, t, dt, a)`.
 import { T, CASTER, angDiff, clamp, damp } from './gfx.js';
+import { standIn } from './standin.js';
 
 const HERE = new T.Matrix4();
 export class Creature {
@@ -29,9 +30,12 @@ export class Creature {
       },
       main = (this.main = skin(shape.main, mat));
     if (shape.glow) skin(shape.glow, glow);
-    const low = shape.low ? skin(shape.low, mat) : main; // a plain figure casts the shadow
-    low.castShadow = true;
-    if (shape.low) low.layers.set(CASTER);
+    // a plain figure casts the shadow
+    if (shape.low) {
+      const low = skin(shape.low, mat);
+      low.castShadow = true;
+      low.layers.set(CASTER);
+    } else standIn(main);
     M.drop = () => sk.dispose();
     M.h = K.h;
     M.host = this;

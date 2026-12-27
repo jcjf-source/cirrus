@@ -98,7 +98,8 @@ function sprigs() {
 let mat = null;
 export function bloomMat() {
   if (mat) return mat;
-  mat = pbr({ map: sprigs(), alphaTest: 0.42, shadowSide: T.DoubleSide }, 'soft');
+  // where the picture has several samples to a pixel, a petal's edge is as soft as anything else's
+  mat = pbr({ map: sprigs(), alphaTest: 0.36, alphaToCoverage: true, shadowSide: T.DoubleSide }, 'soft');
   mat.onBeforeCompile = (s) => {
     seeThrough(s);
     // from further off petals melt into the clear between them; this gives them back what they lost

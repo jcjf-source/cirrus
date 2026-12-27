@@ -2,6 +2,7 @@
 // the Candlemother, the Bellbearer and the Stained Seraph. One skeleton and one way of moving for them all; what differs is in KINDS. Their shapes are sculpted in tools/host.mjs.
 import { T, clamp, lerp, damp, angDiff, TAU, CASTER, GLOW } from './gfx.js';
 import { unpack } from './mesh.js';
+import { standIn } from './standin.js';
 import { BONES, FRAMES, LOW } from './hostrig.js';
 import { Feet, Limbs, V, frame, glide, smooth, spring } from './limbs.js';
 import mesh from './mesh/host.js';
@@ -399,9 +400,11 @@ class Host extends Limbs {
     const main = (this.main = skin(shape.main, mat));
     if (shape.glow) skin(shape.glow, glow);
     // a plain figure casts the shadow
-    const low = shape.low ? skin(shape.low, mat) : main;
-    low.castShadow = true;
-    if (shape.low) low.layers.set(CASTER);
+    if (shape.low) {
+      const low = skin(shape.low, mat);
+      low.castShadow = true;
+      low.layers.set(CASTER);
+    } else standIn(main);
     this.sh.R2 = V(...LOW.R);
     this.sh.L2 = V(...LOW.L);
     M.drop = () => sk.dispose();

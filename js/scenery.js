@@ -1,5 +1,6 @@
 // What stands on the islands: plazas, gates, trees, bridges.
 import { T, pbr, Geo, TAU, rng, lerp, sph, ico, cyl, cone, box, tor } from './gfx.js';
+import { weeper } from './weeper.js';
 import {
   Kit,
   C,
@@ -477,13 +478,9 @@ export const Scenery = (Base) =>
     ruins(p, { S, G, R, solid, free, niche, claim, rim, roads }) {
       const a = niche(Math.PI + 0.62, 0.6),
         [x, z] = claim(a, p.r - 2.1, 5.2);
-      statue(S, 'face', new T.Matrix4().multiplyMatrices(place(x, 1.15, z, southward(a, 0.35)), place(0, 0, 0, 0, 2.15, -0.42, 0.38)));
+      this.g.add(weeper(p.x + x, p.z + z, southward(a, 0.35)));
       solid(x, z, 2.15, 3.4);
-      G.add(sph(0.55, 8), 0xffc062, { p: [x + Math.sin(a) * 0.4, 2.0, z + Math.cos(a) * 0.4] });
-      for (let i = 0; i < 4; i++) {
-        const b = a + Math.PI + (i - 1.5) * 0.62;
-        rock(S, x + Math.sin(b) * R(2.3, 2.9), 0.08, z + Math.cos(b) * R(2.3, 2.9), R(0.28, 0.5), R(TAU));
-      }
+      for (let i = 0; i < 16; i++) R(); // boulders lay here until she brought her own; the dice go on as before
       candles(S, G, x + Math.sin(a + Math.PI) * 2.7, z + Math.cos(a + Math.PI) * 2.7, 7, R);
       // two stretches of colonnade along the rim, still carrying their lintels, and the wall of names between
       const n = 16,

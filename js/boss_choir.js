@@ -4,6 +4,7 @@
 // The fight keeps time. Every move starts on a beat and every blow lands on one.
 import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, sph, cyl, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
+import { standIn } from './standin.js';
 import { PAINT, PORCELAIN, sheet } from './painted.js';
 import { DANGER } from './fx.js';
 import { shatterGeo } from './foes.js';
@@ -760,9 +761,9 @@ function skinned(mat) {
           gH+=vec2(dFdx(high),dFdy(high))*laid*.02;`,
         )
         .replace(
-          'outgoingLight=mix(outgoingLight,uFlashC,uFlash);',
+          'outgoingLight=mix(outgoingLight,FLASH,uFlash);',
           `outgoingLight+=vec3(1.5,.55,.1)*br*plate*uGild*smoothstep(.12,.4,high)*laid;
-          outgoingLight=mix(outgoingLight,uFlashC,uFlash);`,
+          outgoingLight=mix(outgoingLight,FLASH,uFlash);`,
         );
   };
   mat.customProgramCacheKey = () => 'choir';
@@ -793,7 +794,7 @@ export function choirModel({ M, body, add, lit }) {
     m.frustumCulled = false;
     world.add(m);
     m.bind(skel, faces.matrixWorld);
-    m.castShadow = true;
+    standIn(m);
   }
   const crowns = FACE.map((b, i) => {
       const m = lit(lamps.halos[i], bones[b]);

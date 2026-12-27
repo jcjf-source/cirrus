@@ -53,12 +53,13 @@ function shade(g) {
 // slung: how much it sags between two shoulders at the top.
 export function rags(m, slung = 1) {
   const was = m.onBeforeCompile;
+  m.userData.u.uWet = { value: 0 }; // soaked black, from js/stain.js: matt, and only shining where it is heavy with it
   m.onBeforeCompile = (s) => {
     was(s);
     s.uniforms.uSlung = { value: slung };
     s.vertexShader = 'attribute vec4 weave; varying vec4 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=weave;');
     s.fragmentShader =
-      `varying vec4 vW; uniform float uSlung;
+      `varying vec4 vW; uniform float uSlung, uWet;
       float hs(float n){ return fract(sin(n*91.7)*4375.5); }
       float tear(float u){ float i=floor(u), f=fract(u), h=hs(i); return abs(f-(.25+.5*h))*(1.+h); }\n` +
       s.fragmentShader.replace(
@@ -77,7 +78,12 @@ export function rags(m, slung = 1) {
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.118,.08)*(.95+.1*t),.62*smoothstep(.55,1.02,vW.y+.13*sin(vW.x*13.)*sin(vW.y*17.+vW.x*5.))); }`,
       )
       // near-black wool must not be taken for near-black steel
-      .replace('#include <metalnessmap_fragment>', 'vec3 wool=diffuseColor.rgb;\n#include <metalnessmap_fragment>\ndiffuseColor.rgb=wool; metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.92);');
+      .replace('#include <metalnessmap_fragment>', `vec3 wool=diffuseColor.rgb;\n#include <metalnessmap_fragment>\ndiffuseColor.rgb=wool; metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.92);
+        if(uWet>0.){ float l=dot(wool,vec3(.3,.59,.11)), au=smoothstep(.5,.75,(vColor.r-vColor.b)/max(vColor.r,.001))*smoothstep(.35,.7,vColor.r)*(1.-smoothstep(.7,.95,vW.y));
+          float sod=smoothstep(.45,1.,vW.y+.16*sin(vW.x*23.+sin(vW.y*9.))); // from the hem up
+          diffuseColor.rgb=mix(wool,vec3(.0035,.003,.004)+l*vec3(.075,.07,.085),uWet*(1.-au)); roughnessFactor=mix(roughnessFactor,.34,uWet*sod*(1.-au)); }`)
+      // nor may a white sky turn it grey: only its folds and a blow may show
+      .replace('#include <opaque_fragment>', 'outgoingLight*=1.-.66*uWet*(1.-uFlash);\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'rags';
   return m;
