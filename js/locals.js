@@ -19,7 +19,7 @@ const FETCH = {
 
   // sentinel: to come
 
-  // weaver: to come
+  weaver: () => Promise.all([import('./mesh/foe_weaver.js'), import('./local_weaver.js')]),
 
   // choir: to come
 
