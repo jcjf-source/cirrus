@@ -4,6 +4,7 @@ import { DANGER, SPARK, FLAME, PUFF, FEATHER } from './fx.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
 import { RIM, RIM_K } from './hero.js';
 import { sfx, setMood, step } from './audio.js';
+import { ageActions, clearActions, coolingSoon, queueAction, ROLL_BUFFER } from './action_buffer.js';
 import { footing } from './footsteps.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
@@ -493,6 +494,7 @@ export const Combat = (Base) =>
       this.tip('perfect', 'A perfect dodge. Your next blow is a certain critical');
     }
     die() {
+      clearActions(this.p);
       this.report?.stop('death', this.s);
       const p = this.p;
       p.hp = 0;
@@ -520,6 +522,7 @@ export const Combat = (Base) =>
       const p = this.p,
         L = this.world.lay;
       this.bolts = [];
+      clearActions(p);
       if (this.cine) {
         this.cine = null;
         this.ui.cine(false);
@@ -583,9 +586,13 @@ export const Combat = (Base) =>
       return '';
     }
     press(id) {
-      if (this.mode !== 'play' || !this.p || this.p.dead) return;
-      this.p.buf = id;
-      this.p.bufT = id === 'dodge' ? 0.3 : 0.45;
+      const p = this.p;
+      if (this.mode !== 'play' || !p || p.dead || this.cine?.lock || this.paused || this.leaving) return;
+      if (id === 'dodge' && p.dodges < 1 && DODGE_TIME - (p.dodgeT || 0) > ROLL_BUFFER * this.dodgeRate()) {
+        this.ui.deny('dodge', 'cd');
+        return;
+      }
+      queueAction(p, id);
     }
     flask() {
       const p = this.p;
@@ -1049,7 +1056,7 @@ export const Combat = (Base) =>
       if (this.cine?.lock) {
         this.lk ??= { mx: 0, my: 0, attack: false, whirl: false, touch: this.in.touch };
         this.focus = 0;
-        this.p.buf = null;
+        clearActions(this.p);
         this.p.inv = Math.max(this.p.inv, 0.3);
       }
       const p = this.p,
@@ -1082,11 +1089,6 @@ export const Combat = (Base) =>
       p.cleanT = (p.cleanT || 0) - dt;
       if (p.sure && (p.sureT -= dt) <= 0) p.sure = false;
       if (p.sure && Math.random() < dt * 22) this.fx.mote(h.t.x, h.t.y, h.t.z, { vy: 0.8, c: 0xffd9e2, s: 0.34, l: 0.4 });
-      // a tap is remembered even if it falls in the middle of a swing
-      if (i.attack && !p.held) this.press('attack');
-      p.held = i.attack;
-      p.bufT -= dt;
-      if (p.bufT <= 0) p.buf = null;
       if (p.drink > 0) {
         p.drink -= dt;
         this.heal(((s.life * 0.5) / 0.7) * dt * this.flaskMul(), 1);
@@ -1127,8 +1129,8 @@ export const Combat = (Base) =>
         spd = 6.1 * (1 + s.ms) * (w.wax?.wade ? WADE : 1),
         mv = 1;
       // a dodge cuts through anything; skills cut through a swing that has already landed
-      if (p.buf === 'dodge' && a?.id !== 'dodge' && a?.id !== 'arrive' && this.startDodge()) {
-        p.buf = null;
+      if (p.rollBuffer > 0 && a?.id !== 'dodge' && a?.id !== 'arrive' && this.startDodge()) {
+        p.rollBuffer = 0;
         a = p.act;
       }
       if (a) {
@@ -1138,7 +1140,7 @@ export const Combat = (Base) =>
         if (a.id === 'attack' || a.id === 'execute') this.stalk(a, charging ? 0 : dt);
         if (a.id === 'arrive') {
           mv = 0;
-          p.buf = null;
+          clearActions(p);
           const k = clamp((a.t - 0.62) / 0.78, 0, 1);
           if (k > 0 && !a.j) {
             a.j = 1;
@@ -1254,11 +1256,13 @@ export const Combat = (Base) =>
             : a.fired && q > ({ attack: a.n === 2 ? 0.7 : 0.6, fissure: 0.7, chain: 0.62, roar: 0.6, night: 0.68 }[a.id] ?? 1)),
         busy = a && !late;
       let want = p.buf;
+      const waiting = p.rollBuffer > 0 || (p.buf && want !== 'attack' && this.boss?.sealed !== want &&
+        coolingSoon(p, want, this.s.mods.leap === 'twice', want === 'leap' ? this.cdOf('leap') : 0));
       if (!want && i.whirl && (!a || a.id !== 'whirl') && !this.can('whirl')) want = 'whirl';
       if (!want && i.attack) want = 'attack';
       if (
         want &&
-        want !== 'dodge' &&
+        !waiting &&
         (!busy ||
           (a.id === 'attack' && want !== 'attack' && (a.fired || q < 0.2 || a.hold > 0)) ||
           (a.id === 'whirl' && want !== 'whirl' && want !== 'attack'))
@@ -1277,6 +1281,7 @@ export const Combat = (Base) =>
         p.act = null;
         h.stop();
       }
+      ageActions(p, dt);
       // weight without mush: quick to start, quicker to stop, quickest to turn round
       {
         const vx = i.mx * spd * mv,
