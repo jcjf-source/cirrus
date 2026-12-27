@@ -10,7 +10,7 @@ import { score, listen, state, seek, setMood, resume, key, isBoss, who, beatAt, 
 export { setMood, score };
 // what the player has set, 0 to 100, kept apart from the save so that starting over does not touch it. 70 is as it was mixed
 const KEEP = 'cirrus.sound',
-  SET = { on: true, all: 40, music: 70, fx: 70 },
+  SET = { on: true, all: 25, music: 50, fx: 25 },
   bend = (v, full) => (v / full) ** 2; // ears hear loudness in ratios
 try {
   const s = JSON.parse(globalThis.window?.localStorage.getItem(KEEP) ?? null);

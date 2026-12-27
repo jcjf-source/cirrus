@@ -52,8 +52,8 @@ function monoTakes(bank, names, seconds, { min = 10000, max = 32767, onset = 0 }
   return { rate, pcm: file.subarray(44) };
 }
 
-test('the first session starts at 40% master with the original music and effects balance', () => {
-  assert.deepEqual(mix(), { on: true, all: 40, music: 70, fx: 70 });
+test('the first session starts at 25% overall, with music at 50% and effects at 25%', () => {
+  assert.deepEqual(mix(), { on: true, all: 25, music: 50, fx: 25 });
 });
 
 test('menu recordings have six distinct half-second cues with headroom and silent tails', () => {
