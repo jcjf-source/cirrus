@@ -6,7 +6,7 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 ## Where we are
 
-The [player campaign](README.md#try-the-campaign) ends at Florimond in the Painted Orchards. Players can revisit all 24 sites and ten bosses. [Practice](README.md#practice-and-artwork) keeps all 144 sites, six Beyond trials and the repeatable Descent available for development. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, models, medallions and arena plans. Across the full roster, 14 bosses have original models and 52 borrow rigs.
+The [player campaign](README.md#try-the-campaign) ends at Florimond in the Painted Orchards. Players can revisit all 24 sites and ten bosses. [Practice](README.md#practice-and-artwork) keeps all 144 sites, six Beyond trials and the repeatable Descent available for development. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, models, medallions and arena plans. Across the full roster, 22 bosses have original models and 44 borrow rigs.
 
 The [eight regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 21. All eight have painted models. [Practice](README.md#practice-and-artwork) includes each enemy, two mixed packs, direct links to all 14 early missions and an optional full view of the court.
 
