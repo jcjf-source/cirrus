@@ -26,6 +26,7 @@ import { Ai } from './ai.js';
 import { BossFight } from './bossfight.js';
 import { Encounters } from './encounter.js';
 import { Swarm } from './swarm.js';
+import { fetchWisp } from './wisp.js';
 import { Tide } from './tide.js';
 import { Campaign } from './campaign.js';
 import { Missions } from './missions.js';
@@ -312,7 +313,9 @@ class Core {
       locals,
       this.loadScenery(v),
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
+      fetchWisp().then(() => this.swarm.renew(), console.error),
     ]);
+    if (this.swarm.painted) kinds.push('wisp');
     // Cut the painted breakables once, before the first hit.
     if (kinds.includes('mason') && propHere('masonPanel')) propFragments(propGeo('masonPanel'));
     const breakable = v.boss === 'banquet' ? 'cloche' : !v.first && sceneryRealm(venue(v)) === 'shelf' ? 'blueUrn' : null;

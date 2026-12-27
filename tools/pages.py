@@ -935,12 +935,36 @@ def hart():
     S.save()
 
 
-# wisp: not yet painted
+def wisp():
+    # not a body but a cage of hoops: what is cut here are its wings, and what its smiths used
+    S = Mob('wisp', 'turnaround_01_lumen_wisp.jpg', even=0)
+    A, there = S.art, S.there
+    S.view('great', (38, 472, 356, 808), 0.86, mask=S.solid & S.poly([(30, 465), (100, 465), (210, 545), (222, 550), (300, 620), (304, 680), (330, 694), (331, 712), (337, 730), (346, 746), (351, 758), (344, 775), (330, 800), (240, 812), (30, 700)]))
+    S.view('crown', (298, 384, 428, 628), 0.86, mask=S.solid & S.poly([(298, 384), (345, 384), (430, 520), (428, 612), (405, 621), (380, 628), (298, 560)]))
+    S.view('low', (72, 850, 358, 1028), 0.86, mask=S.solid & S.poly([(72, 1028), (72, 980), (180, 885), (255, 850), (318, 850), (322, 870), (330, 888), (342, 904), (357, 917), (358, 935), (330, 965), (250, 1028)]))
+    # the engraved ring he shows from behind, unrolled; and the same without the engraving, worn smooth
+    v, u = np.mgrid[0:42, 0:280].astype(np.float32)
+    a, r = (u - 139.5) / 279 * 1.2, 239 - v
+    band = picked(A, 2146 + np.sin(a) * r, 762 - np.cos(a) * r)
+    band = band * (band @ np.array([0.3, 0.59, 0.11], np.float32)).mean() / (band @ np.array([0.3, 0.59, 0.11], np.float32)).mean(0)[None, :, None]
+    band = np.clip(band.mean((0, 1)) * np.array([0.88, 0.82, 0.72], np.float32) + (band - band.mean((0, 1))) * 1.3, 8, 255)
+    S.swatch('band', band)
+    S.swatch('worn', np.repeat(band.mean(1, keepdims=True), 60, 1) * 1.12 * (1 + 0.07 * grainy((42, 60), 3, 4))[..., None])
+    S.view('clasp', (1903, 746, 1947, 780), 1.0, art=A * 0.78, shrink=-99)
+    # and what hangs on it, or under it
+    S.view('chain', (1172, 902, 1193, 1024), 0.9, art=A * 1.35, mask=there & S.poly([(1172, 902), (1193, 902), (1193, 1024), (1172, 1024)]))
+    S.view('wheel', (366, 1032, 440, 1094), 1.2, mask=there)
+    S.view('curl', (442, 978, 480, 1024), 1.0, mask=there & S.poly([(442, 978), (464, 978), (480, 996), (480, 1010), (464, 1024), (442, 1024)]))
+    S.view('foot', (508, 1034, 602, 1092), 1.0, mask=there)
+    S.view('spear', (700, 966, 730, 1052), 1.0, mask=there)
+    S.view('diamond', (340, 940, 364, 1024), 1.0, art=A * 1.3, mask=there)
+    S.view('point', (540, 1070, 574, 1140), 1.0, mask=there)
+    S.save()
 
 
 # horde: not yet painted
 
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary', 'solarius', 'sentinel', 'weaver', 'choir', 'candle', 'bellbearer', 'seraph', 'hart']:
+    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary', 'solarius', 'sentinel', 'weaver', 'choir', 'candle', 'bellbearer', 'seraph', 'hart', 'wisp']:
         globals()[n]()
