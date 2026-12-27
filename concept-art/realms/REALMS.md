@@ -2,6 +2,8 @@
 
 All 33 isometric 2K concept proposals (3 per realm, excluding *Halcyon Shelf*) are kept in this directory for reference. Chosen art directions are marked below.
 
+For realms 3 and 4, see the [scenery modelling brief](lamps-and-choir/README.md), [in-game comparisons](lamps-and-choir/REFERENCE.md) and [60-model checklist](lamps-and-choir/models.csv).
+
 ## Locked Selections
 
 | # | Realm | Ruler | Chosen Concept(s) | Selected File(s) |

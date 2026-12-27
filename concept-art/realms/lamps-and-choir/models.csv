@@ -1,0 +1,61 @@
+batch,realm,prop_id,model,width_m,height_m,depth_m,boss,boss_id,direction
+A,lamps,lampShrine,The thousand-wick shrine,6,5.8,1.55,,,"Three recessed round bays. One has almost disappeared under a leaning tower of fused votives. Chisel steps, recesses and bronze ladders into the lower third. Mark the primary wick tips."
+A,lamps,lampBank,Votive bank,2,1.15,0.85,,,"A dense stepped bank with one low end, uneven collars, visible hollow tops and a joined skirt of cooled wax. Mark three wick tips."
+A,lamps,lampArcade,Cloister bay,4,3.6,1.2,,,"Low semicircular arch, thick joints, soot beneath the crown and a sagging chain. Keep the central opening clear. Repeatable span."
+A,lamps,lampRail,Wax-buried parapet,2,0.65,0.44,,,Bronze loops half lost in a broken wave of ivory wax. Model both sides and its top. Expose both join planes.
+A,lamps,lampApron,Overflowing stair lip,2,0.55,0.48,,,"Edge mount. Rounded lobes spill down the vertical face, leaving the dark step visible between trails. One heavy drip hangs clear."
+A,lamps,lampChandelier,Processional corona,3.4,2.5,3.4,,,Top mount. Three chains hold a tilted wide ring with many empty cups and a few tall candles. Mark the cup centres.
+A,stair,stairRose,Freestanding rose window,7.2,8.8,1.45,,,"Stand on two pierced feet. A ruby wheel with deep radial tracery, nested petals, real holes and a damaged outer sector. Separate panes from stone for later lighting."
+A,stair,stairPipes,Stepped organ rank,3,6,1.15,,,"Graduated flues with bevelled mouths, cutaways, braces and a carved wind chest. Keep the rise visibly asymmetric so two banks can frame the rose."
+A,stair,stairLancet,Open nave bay,4,6.4,1.1,,,Narrow clustered ribs split into two pointed openings under an open trefoil. A slim finial breaks the skyline. Repeatable span.
+A,stair,stairRail,Choir screen rail,2,0.68,0.36,,,Slotted black stone with brass uprights and a thin stepped cap. Leave air between the uprights. Show the rhythm from above.
+A,stair,stairApron,Glass stair lip,2,0.5,0.4,,,Edge mount. Long dark flutes alternate with recessed leaded lozenges. Chips expose the pale stone core. No light band across the tread.
+A,stair,stairWreck,Fallen pipe bundle,2.15,0.56,0.8,,,"Three crushed pipes in a loose strap. Open bells, torn metal and dark hollow ends point different ways. Strong diagonal in plan view."
+B,lamps,lampGate,Processional gate,5.6,4.7,1.5,,,Flared round arch wrapped with scalloped votive shelves. Leave at least 3 m of clear width and 3 m of headroom between the wax.
+B,lamps,lampPier,Corner pier,0.85,2.4,0.85,,,Square courses cap a swollen bronze waist. Eyelets on two faces take chains. Use at arcade ends.
+B,lamps,lampAlcove,Hooded lamp niche,2,2.8,0.9,,,Deep shell-shaped reflector in masonry. Make the articulated hood lid pivot over a single wick.
+B,lamps,lampBridge,Bridge undercarriage,4,1.65,1.5,,,"Edge mount. Shallow corbelled arch with bronze braces, old chain eyes and wax stalactites. Joins under either side of the deck."
+B,lamps,lampAnchor,Chain bollard,0.7,0.67,0.7,,,"Squat worn bronze cleat sunk in tallow. Two large opposing holes, a broken chain link and a broad readable top."
+B,lamps,lampCascade,Hanging wax shelf,2.5,3.1,1.1,,,"Edge mount. A dislodged slab trapped in a deep curtain of cooled wax, threads breaking into detached-looking tips. Readable from below."
+B,lamps,lampWheel,Chain hoist,2.4,2.6,1.4,,,"Broad timber axle in iron cheeks, thick chain and a winding handle. Separate wheel at its horizontal axle."
+B,lamps,lampBowl,Suspended oil bowl,1.35,2.1,1.35,,,Top mount. Low hammered bowl on three converging chains with a dark oil surface. Mark the flame socket.
+B,stair,stairPortal,Divided choir door,5.6,7.8,1.35,,,Tapered archivolts peel apart above a 3 m wide and 3 m high clear opening. Recessed pinions at the shoulders.
+B,stair,stairSpire,Pinnacle pier,1.2,8,1.2,,,Open belfry needles around a much taller central dart. Deep undercuts throw narrow shadows down its shaft.
+B,stair,stairButtress,Flying buttress,4,4.5,1.15,,,One directional strut with a second thin support below. Leave a large cutout against the sky. Put the tall end on the left in front view.
+B,stair,stairBridge,Underslung organ bridge,4,2.25,1.2,,,Edge mount. Descending lengths of hollow resonator tube in a pointed truss. Give each bottom opening a lip and a dark interior.
+B,stair,stairNewel,Tuning fork post,0.5,0.7,0.5,,,Split brass tines caught in a lead clamp. Align with the screen rail and leave an obvious fork in plan view.
+B,stair,stairBalcony,Cantor balcony,3.8,2.3,1.5,,,Edge mount. A faceted underside converges on a long drop finial. Empty slots pick up the pattern in the rail above.
+B,stair,stairPendulum,Suspended metronome,1.15,3.7,0.7,,,"Top mount. A thin rod ends in a pierced brass diamond. Keep arm separate, pivoted at its pin with room to swing."
+B,stair,stairCenser,Pierced incense tower,0.8,2.1,0.8,,,"A tall narrow brazier with stepped vents, a cage and a pointed cap. Mark the upper smoke outlet."
+C,lamps,lampMoulds,Candle maker’s bench,2.2,1.25,0.9,,,"A row of taper moulds, a pair left open and pale wax squeezed from a seam. Ragged legs and a worn hand rest."
+C,lamps,lampVat,Melting cauldron,1.45,1.1,1.35,,,"Cast belly on a squat trivet, thick pouring spout, hardened skin across the surface and a ladle laid diagonally."
+C,lamps,lampTapers,Bound tapers,1.25,0.48,0.75,,,A tied bundle split at one end. Several snapped lengths reveal dark cores. Broad wax paper band around the middle.
+C,lamps,lampLadder,Keeper’s ladder,1.1,3.1,1,,,"Bowed leaning rails, wax crust on the lower rungs, an iron hook and a tiny hanging tool bucket. Feet at the origin plane."
+C,lamps,lampLantern,Hand lantern,0.48,0.85,0.48,,,"Curved protective ribs, one missing panel, soot clouding the cap and a thick carrying loop. Mark its wick."
+C,lamps,lampRemains,Spent offering,1.35,0.32,0.84,,,"A shallow cracked tray, blackened stumps, curled wick ends and a wax seal impressed into the cooled pool."
+C,stair,stairPew,Carved choir stall,2,1.7,0.9,,,"Hinged-looking seat with an exposed underside, exaggerated end carving and a narrow void behind the backrest. Repeats in banks."
+C,stair,stairFolio,Unbound choir book,0.95,0.22,0.68,,,"Fat split binding, stepped parchment and a ribbon over one corner. Abstract ruled marks only."
+C,stair,stairTools,Glazier’s tray,1.1,0.23,0.7,,,"Fan of blue, violet and pearl glass offcuts beside lead strips and running pliers. Chips sit inside a dark tray."
+C,stair,stairShard,Broken tracery,1.65,0.62,0.92,,,A fallen curved stone rib holding a few teeth of lead and one intact petal of glass. The missing sector matters.
+C,stair,stairBellows,Organ bellows,1.9,1.12,1.1,,,Leather folds in a wedge between boards. A broad bronze duct at the low end gives it a direction.
+C,stair,stairFlowers,Hanging wallflowers,1.2,1.8,0.62,,,Edge mount. A narrow asymmetrical fall of lilac flowers rooted in cracked stone. Clumps and trailing gaps keep the silhouette fine.
+D,lamps,lampSpindle,Wick winder,2.8,2.3,1.35,Sister Wick,wick,A giant spool unravelling a black braid. Separate spool on its axle. End the braid at a metal guide.
+D,lamps,lampBraids,Drying frame,3.8,3.3,1.1,Sister Wick,wick,"An uneven curtain of dipped wicks in bundles. Half have burned short, leaving an arch of absence."
+D,lamps,lampPress,Judgement press,3,4.5,1.55,The Wax Bailiff,bailiff,"A monumental screw and seal, thick shoulders and deep impression bed. Separate stamp for vertical travel."
+D,lamps,lampCasting,Armour casting trough,2.5,0.95,1.35,The Wax Bailiff,bailiff,A half-extracted wax pauldron in a cracked two-part mould. Turn the concave half towards the camera.
+D,lamps,lampHood,Extinguisher gantry,3.4,4,1.5,The Snuffer,snuffer,"A black conical snuffer on a short lift chain. Keep the sliding hood separate, with a blackened hollow mouth."
+D,lamps,lampCradle,Sheltered wick,0.9,0.95,0.85,The Snuffer,snuffer,A tiny pale cup inside two shielding hands of brass. Mark the wick for a carried flame. Supply it unlit.
+D,lamps,lampProjector,Shuttered lantern,1.4,2.15,1.3,The Uncounted Soul,uncounted,A battered lantern with a single huge lens in a yoke. Pivot head at the trunnions. Mark the lens centre and forward axis.
+D,lamps,lampScreen,Wax shadow screen,4,3.15,0.8,The Uncounted Soul,uncounted,A broad pale stretched membrane on two crooked posts. A smooth empty centre receives live shadows.
+D,lamps,lampHalo,Keeper’s halo,6.8,6.5,1.55,Ignace,lamp,A fan of concentric bronze arms carrying a broken procession of lanterns. Echo the opened cloak. Mark a small set of principal lights.
+D,lamps,lampFurnace,Last-light furnace,3.2,2.6,1.55,Ignace,lamp,A spent-ash catchment under heavy jaws. Recess a cold firebox and mark its centre. Keep the hinged grille separate.
+D,stair,stairLectern,Conductor’s rostrum,2.6,2.3,1.5,The Precentor,precentor,"Two flared desks at different angles, open folios and a brass baton rest. Striking silhouette from above."
+D,stair,stairBeat,Beat indicator,1.55,3.8,0.9,The Precentor,precentor,A brass fan with a broad ivory needle turning at the bottom of the scale. Leave beat marks unlit.
+D,stair,stairBell,Empty belfry,3.6,4.8,1.55,The Bell Without a Tongue,clapper,Side frame and a hollow cracked bell with a conspicuously empty throat. Separate bell on the transverse axle.
+D,stair,stairTongue,Retired clapper,2.3,1.15,1.1,The Bell Without a Tongue,clapper,The weight lies diagonally on worn trestles with a snapped shackle and a few heavy links. This stays in the gallery.
+D,stair,stairMirror,Solo pane,1.55,3.2,0.65,The Glass Soloist,soloist,"A tall, two-sided faceted mirror on a narrow foot. Separate pane about its vertical axis. Leave the reflection and shadow to the renderer."
+D,stair,stairFrames,Vacant triptych,4.5,4.25,1.1,The Glass Soloist,soloist,Three empty splintered surrounds with lead curls gripping the corners. Leave open sky behind the middle frame.
+D,stair,stairDrum,Pinned music cylinder,3.6,2.1,1.55,The Rest,rest,"Short pins arranged in interrupted rows, a large winding key and a toothed comb. Separate drum on its horizontal axle."
+D,stair,stairKeys,Silent keyboard,2.6,1.15,1.05,The Rest,rest,"A broken keyboard carved as steps, dark gaps where keys are gone. Separate one key hinged at the back."
+D,stair,stairVoices,Three speaking mouths,6.9,7.2,1.5,Evensong,choir,Three offset organ towers open into flared acoustic horns of different lengths. Mark each throat. Keep the three profiles legible in silhouette.
+D,stair,stairThrones,Choir of empty seats,4.8,3.1,1.4,Evensong,choir,Three high stalls share one plinth. The centre back has split down the middle and the outer two lean away. Echo the broken triad above.
