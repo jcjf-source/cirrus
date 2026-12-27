@@ -14,6 +14,8 @@ const GOLD = 0xffc861,
   BLOSSOM = [0xff9fb8, 0xffd3df, 0xe8638b],
   WATER = [0xbfeeff, 0x7fcbe8, 0xffffff],
   DARK = [0x2b1246, 0x4b2580, 0x9a6fe0];
+const CLOTH = [0x2a0a12, 0x6b1024, 0xc23a3a],
+  EMBER = new T.Color(3.2, 1.0, 0.5);
 const VIOLET = new T.Color(2.1, 0.9, 3.4),
   CHAR = new T.Color(1.6, 1.3, 1.2);
 const along = (a, b) => (q) => [a.x + (b.x - a.x) * q, a.z + (b.z - a.z) * q];
@@ -84,32 +86,33 @@ const KIN = {
     },
   },
   // shadow cut to a pattern, stitched with gold
+  // violet is her shade, and the shade is safe: nothing of hers that hurts may wear it
   parasol: {
-    stuff: 3, a: 0x2b1246, b: 0xc9a2ff, bolt: 3,
+    stuff: 3, a: 0x5e0f22, b: 0xffb48a, bolt: 3,
     land(fx, x, z, r, e, move) {
       if (move === 'tendrils') {
         // hands of shade: up, and shut
         for (let i = 0; i < 7; i++) {
           const a = (i / 7) * TAU + 0.3;
-          fx.spike(x + sin(a) * r * 0.62, z + cos(a) * r * 0.62, 0.95, i * 0.008, { yaw: a + PI, lean: 0.55, hold: 0.42, hot: VIOLET });
+          fx.spike(x + sin(a) * r * 0.62, z + cos(a) * r * 0.62, 0.95, i * 0.008, { yaw: a + PI, lean: 0.55, hold: 0.42, hot: EMBER });
         }
-        fx.crest(x, z, r, r * 0.55, 1.5, 0x2b1246, 0x9a6fe0, { dur: 0.5, lean: -0.5 });
-        fx.blast(x, z, r * 1.15, 0x1a0a2e, 0xa77bf0);
-        fx.ring(x, z, r, 0xb48cf5, 0.32, 0.1, 0.1);
-      } else ground(fx, x, z, r, 0x2b1246, 0xd9b8ff, { heave: 0 });
-      fx.burst(x, 0.5, z, 12, [0x1a0a2e, 0x9a6fe0, 0xe2ccff], 5);
+        fx.crest(x, z, r, r * 0.55, 1.5, 0x5e0f22, 0xe0624a, { dur: 0.5, lean: -0.5 });
+        fx.blast(x, z, r * 1.15, 0x2a0a12, 0xf08a5a);
+        fx.ring(x, z, r, 0xffa06a, 0.32, 0.1, 0.1);
+      } else ground(fx, x, z, r, 0x5e0f22, 0xffc9a0, { heave: 0 });
+      fx.burst(x, 0.5, z, 12, [0x2a0a12, 0xc23a3a, 0xffd9b0], 5);
     },
     lane(fx, a, b, w, yaw, len) {
-      fx.lance(a.x, a.z, yaw, len, w, 0x321457, 0xd9bcff, { dur: 0.5, y: 1.1 });
+      fx.lance(a.x, a.z, yaw, len, w, 0x5e0f22, 0xffc9a0, { dur: 0.5, y: 1.1 });
       fx.lance(a.x, a.z, yaw, len, w * 0.42, 0x8a5a20, 0xffe2a0, { dur: 0.3, y: 1.25 });
-      fx.groove(a.x + sin(yaw) * len * 0.5, a.z + cos(yaw) * len * 0.5, yaw, w * 0.5, len * 0.98, 0x0e0618, 0x9a6fe0, 1, 1.1); // the marble splits under it
-      fx.sparks(b.x, 1, b.z, 18, [GOLD, 0xe2ccff], 13, -sin(yaw), -cos(yaw));
-      fx.strew(PETAL, 12, along(a, b), 0.8, DARK, 3, { g: 1.5 });
+      fx.groove(a.x + sin(yaw) * len * 0.5, a.z + cos(yaw) * len * 0.5, yaw, w * 0.5, len * 0.98, 0x14060a, 0xe0624a, 1, 1.1); // the marble splits under it
+      fx.sparks(b.x, 1, b.z, 18, [GOLD, 0xffd9b0], 13, -sin(yaw), -cos(yaw));
+      fx.strew(PETAL, 12, along(a, b), 0.8, CLOTH, 3, { g: 1.5 });
     },
     sweep(fx, o, yaw, r, half, dir) {
-      fx.arc(o.x, 1.2, o.z, yaw, r, 2 * half, dir * 3, 0x3a1a62, 0xd3adff, { dur: 0.5, inner: 0.3 });
+      fx.arc(o.x, 1.2, o.z, yaw, r, 2 * half, dir * 3, 0x6b1024, 0xffb48a, { dur: 0.5, inner: 0.3 });
       fx.arc(o.x, 0.6, o.z, yaw, r * 0.78, 2 * half, dir, 0x4a2b12, 0xffd890, { dur: 0.36, al: 0.85, inner: 0.7 });
-      fx.strew(SPARK, 14, rim(o, yaw, r * 0.95, half), 1, [GOLD, 0xe2ccff], 1.5, { push: 3, g: 2, s0: 0.25, s1: 0.45, l0: 0.3, l1: 0.6 });
+      fx.strew(SPARK, 14, rim(o, yaw, r * 0.95, half), 1, [GOLD, 0xffd9b0], 1.5, { push: 3, g: 2, s0: 0.25, s1: 0.45, l0: 0.3, l1: 0.6 });
     },
   },
   // quicksilver, and a great deal of it
