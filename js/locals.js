@@ -17,7 +17,7 @@ const FETCH = {
   votary: () => import('./mesh/foe_votary.js'),
   solarius: () => Promise.all([import('./mesh/foe_solarius.js'), import('./local_solarius.js')]),
 
-  // sentinel: to come
+  sentinel: () => Promise.all([import('./mesh/foe_sentinel.js'), import('./local_sentinel.js')]),
 
   // weaver: to come
 
