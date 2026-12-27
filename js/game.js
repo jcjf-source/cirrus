@@ -522,6 +522,7 @@ class Core {
       dead: 0,
       buf: null,
       bufT: 0,
+      rollBuffer: 0,
       moving: 0,
       hold: 0,
       mx: 0,

@@ -1,4 +1,6 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
+import { clearActions } from './action_buffer.js';
+import { DODGE_TIME } from './skill_rules.js';
 import { firmament, reliquary } from './firmament.js';
 import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
@@ -347,14 +349,15 @@ export class UI {
   shortcut(id) {
     return keyText(this.controls.keys[id][0]);
   }
-  down(id, source, holdOnly = false) {
+  down(id, source) {
     const g = this.g;
+    if (g.mode !== 'play' || g.paused || g.leaving || g.p?.dead || g.cine?.lock) return;
     audioStart();
     if (id === 'attack' || id === 'whirl') {
       this.held[id].add(source);
       if (this.i[id]) return;
       this.i[id] = true;
-      if (!holdOnly) g.press(id);
+      g.press(id);
     } else if (id === 'flask') g.flask();
     else g.press(id);
   }
@@ -406,7 +409,10 @@ export class UI {
         }
       } else {
         this.setTouch(false);
-        if (e.button === 0) this.down('attack', 'mouse', true);
+        i.mouse.x = e.clientX;
+        i.mouse.y = e.clientY;
+        i.seen = true;
+        if (e.button === 0) this.down('attack', 'mouse');
         if (e.button === 2) this.down('whirl', 'mouse');
       }
     });
@@ -508,6 +514,7 @@ export class UI {
       i.keys = {};
       i.mx = i.my = 0;
       i.attack = i.whirl = false;
+      clearActions(this.g.p);
       this.held.attack.clear();
       this.held.whirl.clear();
       for (const b of Object.values(this.btn)) b.classList.remove('on');
@@ -732,9 +739,11 @@ export class UI {
         b.classList.toggle('dry', v === 'dry');
       });
     }
-    this.set('_d', p.dodges < 1, (v) => {
-      this.btn.dodge.style.setProperty('--cd', v ? 1 : 0);
+    const remaining = p.dodges < 1 ? clamp(1 - (p.dodgeT || 0) / DODGE_TIME, 0, 1) : 0;
+    this.set('_d', Math.ceil(remaining * 60), (v) => {
+      this.btn.dodge.style.setProperty('--cd', v / 60);
     });
+    this.set('_rolls', st.motion ? String(p.dodges) : '', v => { this.btn.dodge.querySelector('b').textContent = v; });
     this.set('_k', p.flasks, (v) => {
       this.btn.flask.querySelector('em').textContent = v;
       this.btn.flask.classList.toggle('dry', !v);
