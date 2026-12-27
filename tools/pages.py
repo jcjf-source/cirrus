@@ -858,7 +858,81 @@ def seraph():
     S.save()
 
 
-# hart: not yet painted
+def hart():
+    S = Mob('hart', 'turnaround_04_dawnhart.jpg')
+    A, shape = S.art, S.night.shape
+    tone = lambda a: a @ LUM
+    # his chains, the lanterns and the medal are things of their own: his coat runs on under them
+    side = [[(500, 790), (478, 805), (440, 818), (415, 822), (330, 800)], [(530, 835), (520, 835)], [(268, 812), (245, 850), (200, 872), (150, 872), (124, 868)], [(262, 830), (235, 870), (200, 912), (170, 935), (138, 946)],
+            [(290, 838), (310, 870), (350, 890), (390, 886), (430, 860), (448, 826)], [(322, 806), (350, 820), (385, 820), (412, 802)], [(552, 822), (575, 848), (610, 858), (650, 852), (676, 828)], [(556, 838), (585, 880), (615, 896), (655, 888), (690, 846)],
+            [(256, 830), (258, 925)], [(716, 850), (716, 860)], [(504, 925), (504, 1070)], [(531, 925), (531, 1070)], [(752, 655), (790, 688), (830, 722), (850, 745)], [(745, 690), (752, 720)]]
+    hole = np.zeros(shape, bool)
+    for q in side:
+        hole |= path(q, 30, shape)
+    hole |= S.poly([(236, 912), (278, 912), (272, 950), (257, 978), (242, 950)], [(692, 886), (742, 886), (732, 925), (715, 950), (698, 925)], [(701, 850), (730, 850), (730, 900), (701, 900)], [(478, 1058), (558, 1058), (550, 1108), (520, 1152), (488, 1110)])
+    hole |= np.hypot(S.xx - 264, S.yy - 822) < 27
+    front = [[(1262, 690), (1290, 712), (1318, 730), (1343, 738), (1368, 730), (1396, 712), (1424, 690)]]
+    for q in front:
+        hole |= path(q, 27, shape)
+    hole |= S.poly([(1343, 702), (1375, 738), (1343, 776), (1311, 738)])
+    back = [[(2076, 840), (2100, 868), (2130, 876), (2170, 868)], [(2318, 840), (2294, 868), (2264, 876), (2224, 868)], [(2076, 850), (2088, 900), (2130, 936), (2197, 948), (2264, 936), (2306, 900), (2318, 850)]]
+    for q in back:
+        hole |= path(q, 25, shape)
+    coat = healed(A, hole)
+    m = soft(hole, 2)
+    coat = coat * (1 - m) + np.asarray(Image.fromarray(np.clip(coat, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(np.float32) * m
+    # and under his tail
+    coat = S.cover(coat, S.poly([(2166, 756), (2228, 756), (2236, 840), (2224, 875), (2197, 908), (2170, 875), (2158, 840)]), (2112, 832, 2160, 862), r=4)
+    S.view('front', (1190, 440, 1496, 1435), 0.72, art=coat)
+    S.view('side', (75, 445, 1000, 1435), 0.68, art=coat)
+    S.view('back', (2055, 440, 2340, 1435), 0.6, art=coat)
+    # his armour is blackened, and the gold on it is gold: apart, or both would be the grey of old silver on a sunny island
+    dark = np.clip(A * 0.8, 0, 255)
+    leaf = np.clip(((dark[..., 0] - dark[..., 2]) / np.maximum(dark[..., 0], 1) - 0.2) / 0.2, 0, 1)[..., None]
+    dark = dark * (1 - leaf) * 0.86 + leaf * dark * np.array([1.12, 0.98, 0.72], np.float32)
+    S.view('plate', (130, 520, 850, 1055), 0.85, art=np.where(hole[..., None] & ((S.yy > 780) & (S.xx < 330))[..., None], coat, dark))
+    S.view('chest', (1235, 700, 1452, 1062), 0.85, art=dark)
+    S.view('nape', (2050, 520, 2344, 820), 0.7, art=dark)
+    S.view('tail', (2150, 742, 2244, 905), 0.8)
+    S.view('medal', (480, 1056, 560, 1148), 0.8, mask=S.there & S.poly([(480, 1056), (560, 1056), (560, 1110), (520, 1150), (480, 1110)]))
+    S.flat('gold', (1262, 580, 1276, 590), 60, 1.35, 0.16)
+    S.flat('coat', (330, 720, 400, 740), 60, 0.96, 0.05)
+    S.swatch('eye', plain((12, 12), np.array([255, 240, 205], np.float32), 3, rough=0.01))
+    S.swatch('halo', plain((12, 12), np.array([224, 150, 54], np.float32), 3, rough=0.01))
+
+    # horn that was gilded: along it to the right from root to tip, half the way round it down
+    def streaks(n, seed, wide=1.8, far=30, wave=5):
+        q, p = np.mgrid[0 : n[0], 0 : n[1]].astype(np.float32)
+        rng, out = np.random.default_rng(seed), 0
+        for r, l, a in ((wide, far, 1.0), (wide * 2.6, far * 2.2, 0.9)):
+            g = rng.normal(0, 1, (int(n[0] / r) + 24, int(n[1] / l) + 4)).astype(np.float32)[..., None]
+            out = out + a * picked(g, p / l + 1 + 0.4 * np.sin(q), (q + wave * np.sin(p * 0.017 + seed)) / r + 10)[..., 0]
+        return out / out.std()
+
+    n = (64, 320)
+    f, g = streaks(n, 31), streaks(n, 32, 6, 60)
+    t = np.linspace(0, 1, n[1])[None] + 0.06 * g
+    stops = [(0, (92, 58, 28)), (0.3, (134, 88, 40)), (0.65, (176, 124, 56)), (0.9, (212, 162, 86)), (1, (232, 192, 122))]
+    horn = np.dstack([np.interp(t, [e[0] for e in stops], [e[1][i] for e in stops]) for i in range(3)]).astype(np.float32)
+    # with a margin, for where one tine runs into another
+    S.swatch('horn', np.pad(np.clip(horn * (1 + 0.2 * np.clip(f, -2.2, 1.8))[..., None], 0, 255), ((36, 36), (32, 32), (0, 0)), 'reflect'))
+
+    # a chain, flat: every other link lies on its edge
+    m = 4
+    q, p = np.mgrid[0 : 24 * m, 0 : 480 * m].astype(np.float32) / m
+    u, v = (p % 40) - 20, q - 11.5
+    ring = np.abs(np.hypot(np.maximum(np.abs(u) - 8, 0), v) - 7) < 2.3
+    on = ring | ((np.abs(v) < 2.6) & (np.abs(u) > 10))
+    lit = np.where(ring, 1 + 0.35 * np.clip(-v / 9, -1, 1), 1.1 - 0.2 * np.abs(v) / 2.6)
+    small = lambda e: np.asarray(Image.fromarray(np.clip(e, 0, 255).astype(np.uint8)).resize((480, 24), Image.LANCZOS)).astype(np.float32)
+    links = np.repeat(small(lit * 200)[..., None], 3, 2) / 200 * np.array([176, 138, 84], np.float32)
+
+    def chained(at):
+        Skin.tile(S, 'chain', links, at, (0, 12))
+        S.alpha[at[1] : at[1] + 24, at[0] : at[0] + 480] = small(on * 255.0).astype(np.uint8)
+
+    S.jobs.append((480, 24, chained))
+    S.save()
 
 
 # wisp: not yet painted
@@ -868,5 +942,5 @@ def seraph():
 
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary', 'solarius', 'sentinel', 'weaver', 'choir', 'candle', 'bellbearer', 'seraph']:
+    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary', 'solarius', 'sentinel', 'weaver', 'choir', 'candle', 'bellbearer', 'seraph', 'hart']:
         globals()[n]()
