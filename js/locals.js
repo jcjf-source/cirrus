@@ -23,7 +23,7 @@ const FETCH = {
 
   choir: () => Promise.all([import('./mesh/foe_choir.js'), import('./local_choir.js')]),
 
-  // candle: to come
+  candle: () => Promise.all([import('./mesh/foe_candle.js'), import('./local_candle.js')]),
 
   // bellbearer: to come
 
