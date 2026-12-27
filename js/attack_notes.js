@@ -95,6 +95,9 @@ const notes = {
 };
 
 const threats = {
+  pounce: ['Porcelain pounce', 'Step across the narrow lane. The Hound commits as soon as it crouches.'],
+  pilgrim: ['Candle sweep', 'Move behind the raised candle or back out of the short fan.'],
+  fledge: ['Diving strike', 'The Fledgling aims ahead of you. Change direction when the circle appears.'],
   wisp: ['Light burst', 'Leave the small circle as the Wisp swells.'],
   choir: ['Choir volley', 'Step sideways as the singers fire together.'],
   thrust: ['Sword thrust', 'Move across the narrow mark before the Votary steps forward.'],

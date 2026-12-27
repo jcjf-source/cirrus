@@ -2,10 +2,10 @@ import { angDiff } from './gfx.js';
 import { sfx } from './audio.js';
 import { inLane, partitionPlan, releaseFlock } from './shelf.js';
 import { gather } from './flock.js';
+import { follow } from './attack_shapes.js';
 import { raisePanels, removePanel, waterJet } from './partitions.js';
 
 const { sin, cos, hypot, PI, atan2 } = Math;
-const follow = (e) => (m) => { m.position.x = e.x; m.position.z = e.z; };
 
 function usher(g, e, dt, d, ang, go, speed) {
   const reach = 3.9 * e.size;

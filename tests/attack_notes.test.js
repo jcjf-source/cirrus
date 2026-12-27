@@ -4,6 +4,18 @@ import { attackNote } from '../js/attack_notes.js';
 import { reportData, startReport } from '../js/combat_report.js';
 import { fresh } from '../js/saves.js';
 
+test('the Tide identifies all three attackers and preserves a counter after they are gone', () => {
+  const g = { s: fresh(), threat: 0, node: { name: 'The Tide' } };
+  startReport(g);
+  for (const [kind, move] of [['hound', 'pounce'], ['pilgrim', 'pilgrim'], ['fledge', 'fledge']]) {
+    g.report.wound(g.s, { kind }, 'tide', 10, 8, 100, 100, move);
+    const hit = reportData(g.report).recent.at(-1);
+    assert.equal(hit.kind, kind);
+    assert.equal(hit.attack, attackNote(null, hit).name);
+    assert.ok(attackNote(null, hit).hint);
+  }
+});
+
 test('the move travels with a hit instead of following a later pose', () => {
   const g = { s: fresh(), threat: 0, node: { name: 'The Nine Doves' } };
   g.s.boss = 'doves';
