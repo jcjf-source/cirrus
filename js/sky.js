@@ -64,7 +64,9 @@ export function billowTex() {
   return t;
 }
 
-const col = (h) => ({ value: new T.Color(h) });
+// a bright sky is a good deal brighter than white paper
+const col = (h, k = 1) => ({ value: new T.Color(h).multiplyScalar(k) });
+export const GAIN = 1.45;
 
 export function skyDome(pal, time) {
   const o = pal.orb,
@@ -75,12 +77,12 @@ export function skyDome(pal, time) {
       uniforms: {
         n: { value: billowTex() },
         t: time,
-        zen: col(pal.sky[0]),
-        hor: col(pal.sky[1]),
-        mid: col(pal.sky[2]),
+        zen: col(pal.sky[0], pal.bright ? GAIN : 1),
+        hor: col(pal.sky[1], pal.bright ? GAIN : 1),
+        mid: col(pal.sky[2], pal.bright ? GAIN : 1),
         sun: col(pal.sun),
-        lit: col(pal.cloud[0]),
-        shade: col(pal.cloud[1]),
+        lit: col(pal.cloud[0], pal.bright ? GAIN : 1),
+        shade: col(pal.cloud[1], pal.bright ? GAIN : 1),
         dir: { value: new T.Vector3(...o.dir).normalize() },
         size: { value: o.size },
       },
@@ -138,14 +140,14 @@ export function cloudSea(pal, time, isles) {
     L = new T.Vector3(...pal.light.dir).normalize(),
     m = new T.ShaderMaterial({
       fog: false,
-      defines: { ...(pal.style && { STORM: 1 }), ...(pal.stars && { STARS: 1 }) },
+      defines: { ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.stars && { STARS: 1 }) },
       uniforms: {
         n: { value: billowTex() },
         t: time,
-        lit: col(pal.cloud[0]),
-        shade: col(pal.cloud[1]),
-        deep: col(pal.cloud[2]),
-        hor: col(pal.sky[1]),
+        lit: col(pal.cloud[0], pal.bright ? GAIN : 1),
+        shade: col(pal.cloud[1], pal.bright ? GAIN : 1),
+        deep: col(pal.cloud[2], pal.bright ? GAIN : 1),
+        hor: col(pal.sky[1], pal.bright ? GAIN : 1),
         I: { value: I },
         L: { value: L },
       },
@@ -212,10 +214,10 @@ export function cumulus(pal, R, B, isles, rich) {
         fog: false,
         uniforms: {
           n: { value: billowTex() },
-          lit: col(pal.cloud[0]),
-          shade: col(pal.cloud[1]),
-          sea: col(pal.sea),
-          hor: col(pal.sky[1]),
+          lit: col(pal.cloud[0], pal.bright ? GAIN : 1),
+          shade: col(pal.cloud[1], pal.bright ? GAIN : 1),
+          sea: col(pal.sea, pal.bright ? GAIN : 1),
+          hor: col(pal.sky[1], pal.bright ? GAIN : 1),
           L: { value: new T.Vector3(...pal.light.dir).normalize() },
           G: { value: new T.Vector3(...pal.orb.dir).normalize() },
         },
@@ -343,7 +345,7 @@ export function storm(pal, time, R, isles, rich) {
         ];
       },
       soft({
-        uniforms: { n: { value: bankTex() }, t: time, lit: col(pal.cloud[0]), shade: col(pal.cloud[1]), deep: col(pal.cloud[2]) },
+        uniforms: { n: { value: bankTex() }, t: time, lit: col(pal.cloud[0], pal.bright ? GAIN : 1), shade: col(pal.cloud[1], pal.bright ? GAIN : 1), deep: col(pal.cloud[2], pal.bright ? GAIN : 1) },
         fragmentShader: `varying vec2 u; varying vec4 k; varying vec3 w; uniform sampler2D n; uniform float t; uniform vec3 lit,shade,deep;
         void main(){ vec2 q=vec2(fract(k.x*7.)>.5?u.x:1.-u.x,(1.-u.y)*.5+step(.5,k.x)*.5); q.y=clamp(q.y,step(.5,k.x)*.5+.004,step(.5,k.x)*.5+.496); vec4 d=texture2D(n,q); vec2 s=(d.rg*2.-1.)*vec2(fract(k.x*7.)>.5?1.:-1.,1.);
           float a=smoothstep(.0,.75,d.b)*k.w; if(a<.004) discard;

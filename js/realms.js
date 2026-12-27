@@ -16,7 +16,7 @@ const ROUTE = [
     name: 'The Painted Orchards',
     story: 'Everything here ripens at once. The Dawnharts are fed by hand, and nobody will say whose.',
     end: 'The harts have stopped coming when they are called.',
-    pals: ['amber', 'dawn'],
+    pals: ['porcelain'],
     omens: ['swift', 'splinter', 'elite', 'breath'],
     packs: [
       { hart: 2, wisp: 3 },
