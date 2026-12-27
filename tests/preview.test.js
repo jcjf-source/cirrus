@@ -23,10 +23,10 @@ test('preview serves the local renderer, fonts and effects while keeping saves p
   assert.equal((await fetch(base + 'tests/playtest-v2.json', { method: 'HEAD' })).status, 404);
 });
 
-test('only the sixteen released locals and the Votary can be previewed with the gameplay rig', () => {
+test('only the sixteen released locals and the nine who go everywhere can be previewed with the gameplay rig', () => {
   const files = localArt(source, () => true);
-  assert.equal(files.length, 40);
-  assert.deepEqual(Object.keys(RIGS).sort(), ['banquet', 'cherub', 'gardener', 'gleaner', 'graft', 'imp', 'keeper', 'lampthief', 'mason', 'maw', 'page', 'porter', 'prefect', 'runner', 'stall', 'usher', 'votary', 'waxknight', 'wickrunner']);
+  assert.equal(files.length, 64);
+  assert.deepEqual(Object.keys(RIGS).sort(), ['banquet', 'bellbearer', 'candle', 'cherub', 'choir', 'gardener', 'gleaner', 'graft', 'hart', 'imp', 'keeper', 'lampthief', 'mason', 'maw', 'page', 'porter', 'prefect', 'runner', 'sentinel', 'seraph', 'solarius', 'stall', 'usher', 'votary', 'waxknight', 'weaver', 'wickrunner']);
   assert.ok(rigOf('graft').BONES.cradle >= 0 && rigOf('cherub').BONES.pear >= 0);
   for (const name of files) {
     assert.deepEqual(localArt(source, path => path !== name), []);
