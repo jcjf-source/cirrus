@@ -196,7 +196,17 @@ export const RIGS = {
     gear: [-560, 985, 1315],
     more: { cape: [0, 520, 1205], train: [0, 800, 1160], wiR: [-70, 480, 1205], wjR: [-180, 400, 1165], wiL: [70, 480, 1205], wjL: [180, 400, 1165] },
   },
-  // solarius: to come
+  // the Solarius Champion. gear: the grip of his halberd, at the height it is painted. shield: the middle of the cross on it
+  solarius: {
+    K: 0.002, floor: 1455, front: 470, side: 1160, back: 1722,
+    hips: 800, waist: 725, neck: 400,
+    arm: [[186, 478, 1140], [226, 652, 1120], [304, 798, 1178]], palm: 60,
+    leg: [[92, 880, 1165], [118, 1105, 1184], [126, 1385, 1138]], toe: 0.3, wide: 0.24,
+    skirt: { front: [810, 1272], back: [810, 1074] },
+    gear: [-560, 985, 1160],
+    more: { wiR: [-60, 500, 1050], wjR: [-190, 390, 1005], wiL: [60, 500, 1050], wjL: [190, 390, 1005], shield: [760, 1000, 1160] },
+    hang: { shield: 'torso' },
+  },
 
   // sentinel: to come
 
