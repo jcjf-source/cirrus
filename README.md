@@ -39,7 +39,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Farming sets** — The crew’s first win in each branch duel guarantees a featured set piece with either sun choice. Ordinary duel rematches have a 40% chance. All other Relit clears, including rematches, have a 60% chance. Missing pieces come first. The Firmament counts equipped items, the bag and the ship’s hold.
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and offers the featured set bonus. If the bag is full, the ship’s hold stores the bonus and any trophy.
 
-All ten campaign bosses have individual fights, models, portraits and arena layouts. All eight regional enemies have their own models too. The [court decorations](ART_DIRECTION.md#models-for-the-first-two-realms) include banners, braziers, seed pods and Florimond’s antlers. Across the full roster, 14 bosses have original models and 52 use borrowed rigs. Timing, rewards and balance are provisional.
+All ten campaign bosses have individual fights, models, portraits and arena layouts. All eight regional enemies have their own models too. The [court decorations](ART_DIRECTION.md#models-for-the-first-two-realms) include banners, braziers, seed pods and Florimond’s antlers. Across the full roster, 22 bosses have original models and 44 use borrowed rigs. Timing, rewards and balance are provisional.
 
 ### Crown Runs
 
@@ -149,6 +149,16 @@ Choose a Shelf or Orchard pack at the foot of the Firmament and click **Fight pa
 | [Orchard Maw](http://localhost:8000/?dev=maw) | Painted Maw | Escape its bite or give it something to chew on. |
 | [Grafting Hart](http://localhost:8000/?dev=graft) | Painted Hart | Steal its graft or step inside the antler swing. |
 | [The Trellis](http://localhost:8000/?dev=trellis) | Mixed pack | Make a Cherub bomb the Gardener. Lure the Gardener into the Maw. |
+| [Tallow Porter](http://localhost:8000/?dev=porter) | Painted Porter | Circle behind the vat. Stagger it to tip the wax back. |
+| [Wick Runner](http://localhost:8000/?dev=wickrunner) | Painted Runner | Cross the wick before the spark or interrupt it. |
+| [Wax Knight](http://localhost:8000/?dev=waxknight) | Painted Knight | Lead it through fire, then land a heavy blow on the soft shield. |
+| [Lamp Thief](http://localhost:8000/?dev=lampthief) | Painted Thief | Stop the handoff and walk over the dropped flame. |
+| [Waxworks](http://localhost:8000/?dev=waxworks) | Mixed pack | Let the Wick Runner light the Porter’s pool under the Knight. |
+| [Choir Prefect](http://localhost:8000/?dev=prefect) | Painted Prefect | Stagger it during the count or step across the volley. |
+| [Echo Page](http://localhost:8000/?dev=page) | Painted Page | Double back once the copied attack lands. |
+| [Clapper Imp](http://localhost:8000/?dev=imp) | Painted Imp | Get inside the swing or lead it into something large. |
+| [Choir Stall](http://localhost:8000/?dev=stall) | Painted Stall | Flank it while planted. Strike the legs as it steps. |
+| [The Rehearsal](http://localhost:8000/?dev=rehearsal) | Mixed pack | Lead the Imp’s weight across the Stall. |
 
 Use `?dev=<realm>.<site>` for a mission without the approach. The seven site IDs are `arrival`, `west`, `watch`, `east`, `tide`, `gate` and `clue`. Try [Still Water](http://localhost:8000/?dev=shelf.clue), [the Grafting Stone](http://localhost:8000/?dev=orchards.watch) and [A Place for Three](http://localhost:8000/?dev=orchards.clue). Sail from the chart to include the approach.
 
@@ -196,10 +206,12 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/arena_plans.js`, `js/court_floor.js`, `js/court_props.js`, `js/court_gallery.js` | Floor patterns, arena landmarks and attachment positions |
 | `js/sites.js`, `js/site_events.js`, `js/secret_sites.js`, `js/relics.js` | Early missions, hazards, hidden packs and riddle courts |
 | `js/shelf_ai.js`, `js/partitions.js`, `js/orchard_ai.js`, `js/harvest.js` | Local attacks, breakables, hedges, bites and harvests |
-| `js/locals.js`, `js/localrig.js`, `art/foe/` | Painted regional enemies and fallback selection |
+| `js/locals.js`, `js/locals_night.js`, `js/localrig.js`, `art/foe/` | Painted regional enemies and fallback selection |
+| `js/lamplit.js`, `js/lamplit_ai.js`, `js/stairway.js`, `js/stairway_ai.js` | Rules and behaviour of the Thousand Lamps and Choir Stair enemies |
 | `js/boss_shelf.js`, `js/shelfcues.js`, `js/shelfrig.js`, `js/shelfmaps.js` | Painted models, poses and rig attachments for the four Shelf bosses |
 | `js/boss_widow.js`, `js/boss_pippin.js`, `js/orchard*.js`, `js/trellis.js` | Widow and Pippin, breakable trellises, strands and the detachable seed |
 | `js/boss_gleaner.js`, `js/boss_banquet.js`, `js/local_maw.js` | The Gleaner’s harvest, the Guest’s jaws and the Maw’s bite and chew poses |
+| `js/boss_lamps.js`, `js/boss_stair.js`, `js/night*.js` | Bodies and attack poses for the eight painted bosses of the Thousand Lamps and the Choir Stair |
 | `js/realmprops.js`, `js/mesh/props_*.js`, `art/prop/` | Scenery loaded per realm, shared materials, batched placements and animated water |
 | `js/saves.js`, `js/save_store.js`, `js/characters.js`, `js/practice.js` | Save compatibility, tab checks, recovery, character selection, import and practice |
 | `js/game.js` | The frame, islands, camera, travel, saving |
@@ -235,6 +247,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/scenery.js` | Plazas, gates, bridges, and what makes each kind of island itself |
 | `js/halcyon.js` | The first realm, the Halcyon Terraces: marble floors, balustrades, gates, fires, fountains, side gardens |
 | `js/cloister.js` | The Thousand Lamps, after the Cloister of Candles painting: arcades, an apse with its altar, candles everywhere |
+| `js/porcelain.js` | The Painted Orchards, after the Blossom Trellis painting: white glaze, gold-mended cracks and pale court inlays over the same buildings |
 | `js/reliquary.js` | The Choir Stair, after the Rose Window Reliquary painting: stained glass and the light it throws, shrines, lilac trees |
 | `js/gothic.js` | What those two share: candles, wax, candelabra, hanging lamps, censers, pointed arches, pinnacles, altars |
 | `js/lift.js` | Islands at different heights with stairs between them: the game is played flat, and only what is drawn is raised |
@@ -250,7 +263,9 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/bolts.js` | What the foes throw |
 | `js/thrift.js` | Gives large scenery plainer figures to cast its shadows |
 | `js/fx.js`, `js/fxkit.js` | Particles, stone, shattering, attack warnings; the shared effect shaders and their batches |
+| `js/fxblows.js` | The brushes every blow is painted with: arcs, crests, lances, claws, blasts, spills, broken ground |
 | `js/fxskills.js` | How each skill, blow and reward looks |
+| `js/ruler_fx.js` | What each ruler's blows are made of, and how each one ends |
 | `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves |
 | `js/ui.js` | HUD, menus, input |
 | `js/controls.js`, `js/control_panel.js` | Device settings, keyboard shortcuts and touch layout |
@@ -274,10 +289,11 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `art/boss/evensong.webp` | Evensong's skin, cut from `concept-art/bosses/evensong_option_b_shattered_unison.jpg` by `tools/evensong.py`. Run it before `tools/boss_choir.mjs`, which sculpts all of Evensong; name some of its parts (`calm laugh weep arm leg gown necks small`) to remake only those. `tools/painted.py` and `tools/wings.mjs` are what both bosses share |
 | `art/boss/ignace.webp` | Ignace's skin, cut from both of his paintings, `concept-art/bosses/ignace_option_a_tending.jpg` and `ignace_option_b_open.jpg`, by `tools/ignace.py`. Run it before `tools/boss_lamp.mjs`, which sculpts him twice: as he starts, and as he is once he opens |
 | `art/boss/sorrel.webp` | Sorrel's skin, cut from `concept-art/bosses/turnaround_sorrel_cracked_champion.png` by `tools/sorrel.py`. Run it before `tools/boss_duel.mjs`, which sculpts him standing as he is painted, so that the front, the side and the back of the painting can be laid on him at once (`js/duelrig.js` knows where each lies) |
+| `art/boss/florimond.webp` | Florimond's skin, cut from `concept-art/bosses/turnaround_florimond_bare_hands.png` by `tools/florimond.py`, with the gold on his forehead from `florimond_option_a_in_blossom.jpg`. `tools/boss_stag.mjs` sculpts him standing as he is painted and says where on the sheet each part lies, and `js/boss_stag.js` lays it on him |
 | `art/boss/pascal.webp`, `doves.webp`, `parasol.webp`, `guest.webp` | Cut the Halcyon Shelf skins from the roster turnarounds with `tools/shelf.py <name>`, then run `node tools/<name>.mjs`. The shared mesh tools are in `tools/turnaround.mjs`. |
 | `art/boss/widow.webp`, `pippin.webp`, `trellis.webp` | Run `tools/orchard.py <name>` on the Painted Orchards paintings before `node tools/<name>.mjs`. The shared mesh tools are in `tools/orchard.mjs`. |
 | `art/boss/gleaner.webp`, `banquet.webp` | Run `tools/skin_gleaner.py` or `tools/skin_banquet.py` on the corresponding turnaround, then `node tools/gleaner.mjs` or `node tools/banquet.mjs`. |
-| `art/foe/` | The Keeper, Mason, Usher, Runner and Gardener use `tools/locals.py <name>`. The others use `tools/skin_maw.py`, `tools/skin_cherub.py` or `tools/skin_graft.py`. Run the corresponding `node tools/<name>.mjs` after painting. |
+| `art/foe/` | The Keeper, Mason, Usher, Runner and Gardener use `tools/locals.py <name>`. The others use `tools/skin_maw.py`, `tools/skin_cherub.py` or `tools/skin_graft.py`. The eight from the Thousand Lamps and Choir Stair use `tools/pages.py <name>` and share `tools/mobkit.mjs`. Run the corresponding `node tools/<name>.mjs` after painting. |
 | `art/gear/` | Use `tools/gear.py <name>` for Bellringer, Answer and Condemned, `tools/skin_storm.py` for Headsman, Moonhook and Storm, and `tools/skin_butcher.py` for Butcher. Run `node tools/<name>.mjs` afterwards. For Vigil, run `node tools/vigil.mjs bake`, then `tools/skin_vigil.py`, then `node tools/vigil.mjs`. |
 | `art/prop/` | `tools/skin_props.py` prepares the scenery paintings for `tools/props.mjs`. Later batches use `tools/props_shelf2.mjs`, `tools/props_shelf3.mjs`, `tools/props_orchards2.mjs` and `tools/props_orchards3.mjs`. |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs`, `sculpt.mjs`, `armour.mjs` and `many.mjs` are shared by the others. `hero.mjs` and `host.mjs` hold many pieces: name some after the command to remake only those |
@@ -322,3 +338,4 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 | Review new gear, preserve unseen markers and return to a selected Relight court | `(await import('./tools/loot-playtest.mjs')).reviewPlaytest()` |
 | All 14 early missions plus three later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
 | Eight local enemies, the eight early branch, hunt and secret bosses, touch aiming, interruptions and cleanup | `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` |
+| The eight Thousand Lamps and Choir Stair enemies. Pass an enemy ID to check just one | `await (await import('./tools/lamps-stair-playtest.mjs')).lampsStairPlaytest()` |

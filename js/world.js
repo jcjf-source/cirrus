@@ -3,7 +3,7 @@ import { T, glowMat, pbr, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } fr
 import { PALETTES, ISLES } from './data.js';
 import { thrift } from './thrift.js';
 import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
-import { skyDome, cloudSea, cumulus, storm, SEA } from './sky.js';
+import { skyDome, cloudSea, cumulus, storm, SEA, GAIN } from './sky.js';
 import { Scenery, chestMesh, pagoda } from './scenery.js';
 import { Halcyon, folly } from './halcyon.js';
 import { galleon } from './galleon.js';
@@ -60,6 +60,14 @@ export function layout(seed, first, turn = 0, length = null, venue = null) {
 }
 
 // Over a storm the air is full of things that burned: gold dust hanging in the light, flakes of ash with an ember still in them, and now and then a petal
+// one petal, cupped, broad at one end and nicked there
+const petalGeo = () => {
+  const g = new T.BufferGeometry(),
+    P = [[-0.1, 0, 0.012], [-0.03, 0.05, 0.03], [-0.03, -0.05, 0.03], [0.07, 0.056, 0.03], [0.07, -0.056, 0.03], [0.055, 0, 0], [-0.02, 0, 0]];
+  g.setAttribute('position', new T.Float32BufferAttribute(P.flat(), 3));
+  g.setIndex([0, 6, 1, 0, 2, 6, 6, 3, 1, 6, 5, 3, 6, 2, 4, 6, 4, 5]);
+  return g;
+};
 const ashMat = (uniforms) =>
   new T.ShaderMaterial({
     uniforms,
@@ -136,6 +144,8 @@ class Ground {
     this.fires?.();
     this.haze?.();
     const lit = [...this.lamps, ...this.glints];
+    // in broad daylight a fire lights very little
+    if (this.pal.bright) for (const l of this.lamps) (l[3] *= 0.3), (l[4] ??= 0), (l[5] ??= 0xffdcae);
     if (lit.length) this.g.add(pools(lit, this.time));
     yield;
     stage('Assembling the scenery');
@@ -280,7 +290,8 @@ class Ground {
 
   /* ---------- sky ---------- */
   sky() {
-    this.fog = new T.Fog(this.pal.fog, 48, this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
+    this.fog = new T.Fog(this.pal.fog, 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
+    if (this.pal.bright) this.fog.color.multiplyScalar(GAIN);
     this.g.add(skyDome(this.pal, this.time));
   }
   clouds() {
@@ -292,7 +303,7 @@ class Ground {
       B.z1 = Math.max(B.z1, p.z);
     }
     this.g.add(cloudSea(this.pal, this.time, this.lay.P));
-    if (this.pal.style) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich));
+    if (this.pal.style && !this.pal.bright) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich));
     const im = cumulus(this.pal, this.R, B, this.lay.P, this.rich);
     this.g.add(im);
     this.anim.push((t) => {
@@ -428,9 +439,10 @@ class Ground {
   air() {
     const R = this.R,
       pal = this.pal,
-      N = this.rich ? (pal.style ? 260 : 150) : pal.style ? 120 : 70,
+      embers = pal.style && !pal.bright,
+      N = this.rich ? (embers ? 260 : 150) : embers ? 120 : 70,
       g = new T.InstancedBufferGeometry(),
-      q = pal.style ? new T.PlaneGeometry(1, 1) : new T.PlaneGeometry(0.17, 0.11);
+      q = embers ? new T.PlaneGeometry(1, 1) : pal.bright ? petalGeo() : new T.PlaneGeometry(0.17, 0.11);
     g.index = q.index;
     g.setAttribute('position', q.attributes.position);
     const sd = new Float32Array(N * 4);
@@ -445,7 +457,7 @@ class Ground {
     });
     const m = new T.Mesh(
       g,
-      pal.style ? ashMat(u) : new T.ShaderMaterial({
+      embers ? ashMat(u) : new T.ShaderMaterial({
         uniforms: u,
         side: T.DoubleSide,
         vertexShader: `attribute vec4 sd; uniform float t; uniform vec3 c; varying float k; void main(){ vec3 B=vec3(40.,15.,36.); vec3 s=sd.xyz*B+vec3(t*(1.6+sd.w),-t*(.55+sd.w*.5),t*(.5+sd.w*.4)); s.x+=sin(t*.9+sd.w*40.)*.8; vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.5; float a=t*(1.5+sd.w*2.)+sd.x*30.; vec3 p=position; p.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.yz; p.xy=mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7))*p.xy; k=sd.w; vec3 e=smoothstep(B*.5,B*.42,abs(w-c)); gl_Position=projectionMatrix*viewMatrix*vec4(w+p*min(e.x,e.z)*(1.+sd.z*.7)*smoothstep(3.,9.,distance(w,cameraPosition)),1.);}`,
@@ -464,7 +476,7 @@ class Ground {
     // slanted shafts of sun, and the far islands' waterfalls: one additive mesh
     const P = [],
       C = [],
-      c = new T.Color(pal.sun);
+      c = new T.Color(pal.bright ? 0xffdca6 : pal.sun);
     this.lay.P.forEach((p) => {
       for (let i = 0; i < (p.boss ? 5 : 3); i++) {
         const a = R(TAU),
@@ -475,7 +487,7 @@ class Ground {
           h = 15,
           sx = pal.style ? (pal.light.dir[0] / pal.light.dir[1]) * h : -h * 0.53,
           sz = pal.style ? (pal.light.dir[2] / pal.light.dir[1]) * h : h * 0.28,
-          al = R(0.1, 0.2) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : 1);
+          al = R(0.1, 0.2) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.5 : 1);
         P.push(x - w, 0, z, x + w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w, 0, z, x + w * 0.7 + sx, h, z + sz, x - w * 0.7 + sx, h, z + sz);
         for (const [q, e] of [
           [0, 0],
@@ -529,6 +541,7 @@ class Ground {
       r0 = new T.Color(pal.rock[0]),
       r1 = new T.Color(pal.rock[1]),
       g = this.tone[0].clone().lerp(this.tone[1], 0.6),
+      moss = g.clone().lerp(r1, 0.7),
       lamp = new T.Color(0xffd890).multiplyScalar(1.6),
       ahead = this.lay.P[0],
       put = [];
@@ -562,7 +575,7 @@ class Ground {
         ns = i * 9.1,
         edge = (a) => 11 * (0.8 + noise(Math.cos(a) * 1.6 + ns, Math.sin(a) * 1.6) * 0.45),
         k = s / 11,
-        n = 22,
+        n = pal.bright ? 30 : 22,
         pos = [x, y + 0.5 * k, z],
         col = [g.r * 1.1, g.g * 1.1, g.b * 1.1],
         kk = [0, TURF, 0],
@@ -575,17 +588,18 @@ class Ground {
         ind.push(0, q + 1, ((q + 1) % n) + 1);
       }
       L.grid(pos, col, kk, ind);
-      cliff(L, { edge, ns, depth: 1.1, seg: n, skip: 2, at: [x, y, z], scale: k, grass: g, r0, r1 });
+      // in daylight they are bare crags with a little moss, and long roots of stone
+      cliff(L, { edge, ns, depth: pal.bright ? 1.7 : 1.1, seg: n, skip: pal.bright ? 1 : 2, at: [x, y, z], scale: k, grass: pal.bright ? moss : g, r0, r1 });
       const tall = pal.style || i === 1 || i % 3 === 0;
       for (let q = 0; q < (pal.style ? 3 : 6); q++) {
         const a = R(TAU),
           d = R(0.45, 0.8) * s,
           h = s * R(0.13, 0.24);
         // a tree this far away is a handful of tufts
-        for (let f = 0; f < (pal.style ? 7 : 1); f++) {
-          const w = pal.style ? h * R(0.34, 0.56) : h,
+        for (let f = 0; f < (pal.bright ? 18 : pal.style ? 7 : 1); f++) {
+          const w = pal.bright ? h * R(0.2, 0.38) : pal.style ? h * R(0.34, 0.56) : h,
             u = pal.style ? h * 0.75 : 0;
-          S.add(ico(1, 1), pal.style ? (pal.tufts ?? (near ? [0x1c2418, 0x4a5236] : [0x57343e, 0x96646e])) : pal.leaf, {
+          S.add(ico(1, pal.bright ? 0 : 1), pal.style ? (pal.tufts ?? (near ? [0x1c2418, 0x4a5236] : [0x57343e, 0x96646e])) : pal.leaf, {
             p: [x + Math.sin(a) * d + (u && R(-u, u)), y + h * 0.7 + (u && R(0, u)), z + Math.cos(a) * d + (u && R(-u, u))],
             s: [w, w * 0.8, w],
           });

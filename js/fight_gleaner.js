@@ -4,6 +4,7 @@ import { T, clamp, lerp } from './gfx.js';
 import { sfx } from './audio.js';
 import { direction, distance, point, offset } from './court_moves.js';
 import { cue, ease, effect, GOLD, WATER } from './court_stage.js';
+import { PETAL } from './fx.js';
 import { dropFruit, pickFruit } from './harvest.js';
 import { pear, BLOOM, LEAF } from './orchard_props.js';
 import { windfalls } from './harvest_rules.js';
@@ -21,7 +22,11 @@ function release(m, f) {
   if (f.skin === 'thorn') {
     // A radial pinwheel, with a second wave through the gaps in phase two.
     const n = 14;
-    m.at(hit, () => m.volley(f, n, aim, 2 * PI, 7, 0.12));
+    m.at(hit, () => {
+      m.volley(f, n, aim, 2 * PI, 7, 0.12);
+      g.fx.crest(f.x, f.z, 0.4, 2.6, 1.3, 0x7a1f3c, 0xffc2cf, { dur: 0.5, of: 5 });
+      g.fx.scatter(PETAL, f.x, 0.8, f.z, 18, [BLOOM, 0xffc2cf, 0x6f8f4a], 7, { g: 2.4 });
+    });
     if (m.two) m.at(hit + 0.42, () => m.volley(f, n, aim + PI / n, 2 * PI, 8, -0.12));
   } else if (f.skin === 'honey') {
     // Successive drops pin the path the player takes between fruit.
@@ -33,7 +38,10 @@ function release(m, f) {
     for (const a of [aim, aim + PI / 2]) {
       m.line(offset(centre, a, -17), offset(centre, a, 17), 2.65, hit);
     }
-    m.at(hit, () => g.fx.shards(centre.x, 0.8, centre.z, 22, [WATER, 0xffffff], 8));
+    m.at(hit, () => {
+      g.fx.shards(centre.x, 0.8, centre.z, 22, [WATER, 0xffffff], 8);
+      g.fx.blast(centre.x, centre.z, 3.4, 0x4a9cc4, 0xf2fcff);
+    });
   }
 }
 
@@ -95,12 +103,12 @@ function scatter(m) {
         model.position.set(lerp(from.x, f.x, u), from.y * (1 - u) + 3.8 * sin(PI * u), lerp(from.z, f.z, u));
         model.rotation.z = PI * 2 * u;
       });
-      m.mark('circle', f.x, f.z, { r: 1.16, dur: 0.62, c: colours[f.skin] });
+      m.mark('circle', f.x, f.z, { r: 1.16, dur: 0.62, c: GOLD });
     }
   });
   m.at(1.4, () => {
     e.windfalls = route.map(pos => dropFruit(g, pos, 24 * m.q, {
-      boss: e, skin: pos.skin, colour: colours[pos.skin], ripe: 0,
+      boss: e, skin: pos.skin, colour: GOLD, ripe: 0,
       picked(taker, f) {
         if (taker !== g.p) return;
         if (e.harvest === f) e.notice = 'Stolen';

@@ -81,9 +81,12 @@ test('targeted mythics preserve slot requests and can still find the last unseen
   }
 });
 
-test('old crews stay byte-for-byte equivalent as data, added items and hunt progress survive reload and malformed data is rejected', () => {
+test('the old crew keeps its loot under Orchard daylight and new drops and streaks reload safely', () => {
   const raw = readFileSync(new URL('./playtest-v2.json', import.meta.url), 'utf8');
-  assert.deepEqual(decode(raw), JSON.parse(raw));
+  const expected = JSON.parse(raw);
+  assert.equal(expected.heroes[0].pal, 'dawn');
+  expected.heroes[0].pal = 'porcelain';
+  assert.deepEqual(decode(raw), expected);
   const a = newAccount(), h = a.heroes[0];
   h.misses = { pascal: 4, doves: 1 };
   h.bag = courts.map(n => makeSignature(4, n.boss));

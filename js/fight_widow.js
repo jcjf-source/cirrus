@@ -5,6 +5,7 @@ import { sfx } from './audio.js';
 import { direction, distance, offset, point } from './court_moves.js';
 import { hitsKnot, toRim } from './court_rules.js';
 import { CourtTurn, ease, GOLD, scenery } from './court_stage.js';
+import { PETAL } from './fx.js';
 import { trellisHalf, trellisYaw } from './arena_plans.js';
 import { Trellis, Strand, loadTrellis } from './trellis.js';
 
@@ -98,7 +99,6 @@ function drop(g, e) {
     e.hanging = e.immune = false;
     e.down = true;
     e.notice = 'Exposed';
-    g.fx.dust(e.x, e.z, 22, 3);
     g.shake(0.52);
     m.exposed((land - hit + open) * m.q);
     sfx('land');
@@ -134,6 +134,8 @@ function cut(g, e, x, z, radius, face) {
     sever(s, i, { x, z });
     const pos = s.ends[i].knot;
     g.fx.sparks(pos.x, 1.18, pos.z, 20, [GOLD, 0xffc3b1], 9);
+    g.fx.scatter(PETAL, pos.x, 1.6, pos.z, 16, [0xff9fb8, 0xffd3df, 0xe8638b], 6, { g: 2 });
+    g.fx.flash(1, pos.x, 1.2, pos.z, 0.5, 1.7, 1.7, 0.24, 0x4a2a08, 0xfff0c4);
     g.fx.ring(pos.x, pos.z, 2.2, GOLD);
     sfx('snap', 0.82, g.pan(pos.x));
     const [next] = live(e);
@@ -203,8 +205,8 @@ function travel(m) {
   m.line(a.knot, b.knot, 2.4, 1.08, 1, () => {
     s.silk.strum(2);
     for (const end of s.ends) end.frame.shake(0.8);
-    for (let j = 0; j <= 12; j++) {
-      const q = j / 12;
+    for (let j = 0; j <= 6; j++) {
+      const q = j / 6;
       g.fx.sparks(lerp(a.knot.x, b.knot.x, q), 0.15, lerp(a.knot.z, b.knot.z, q), 3, [GOLD, 0xffdea1], 6);
     }
     sfx('heavy');

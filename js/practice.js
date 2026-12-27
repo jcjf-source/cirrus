@@ -4,13 +4,16 @@ import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
 import { DRILLS, SHELF_FOES } from './shelf.js';
 import { ORCHARD_DRILLS, ORCHARD_FOES } from './orchard.js';
+import { LAMP_DRILLS, LAMP_FOES } from './lamplit.js';
+import { STAIR_DRILLS, STAIR_FOES } from './stairway.js';
 import { newAccount } from './saves.js';
 import { crafted, inBuild } from './inventory.js';
 import { trialOf, trialChoices, trialGear } from './trials.js';
 
-export const PACKS = { ...DRILLS, ...ORCHARD_DRILLS };
-export const packName = (id) => SHELF_FOES[id]?.name ?? ORCHARD_FOES[id]?.name ?? (id === 'trellis' ? 'The Trellis' : 'Fountain Court');
-const drillSite = (id) => NODES[Object.hasOwn(ORCHARD_DRILLS, id) ? 'orchards.arrival' : 'shelf.arrival'];
+export const PACKS = { ...DRILLS, ...ORCHARD_DRILLS, ...LAMP_DRILLS, ...STAIR_DRILLS };
+const CROWDS = { trellis: 'The Trellis', fountain: 'Fountain Court', waxworks: 'Waxworks', rehearsal: 'The Rehearsal' };
+export const packName = (id) => (SHELF_FOES[id] ?? ORCHARD_FOES[id] ?? LAMP_FOES[id] ?? STAIR_FOES[id])?.name ?? CROWDS[id];
+const drillSite = (id) => NODES[(Object.entries({ orchards: ORCHARD_DRILLS, lamps: LAMP_DRILLS, stair: STAIR_DRILLS }).find(([, d]) => Object.hasOwn(d, id))?.[0] ?? 'shelf') + '.arrival'];
 
 // A zero-length landing puts a chosen pack in the citadel. Omit omens so
 // the encounter can be repeated with the same enemy count and timing.

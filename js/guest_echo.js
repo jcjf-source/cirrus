@@ -4,7 +4,7 @@ import { T, clamp } from './gfx.js';
 import { Hero } from './hero.js';
 import { heroLook, swordLook } from './items.js';
 import { sfx } from './audio.js';
-import { DANGER } from './fx.js';
+import { DROP } from './fx.js';
 import { direction, offset } from './court_moves.js';
 import { echoShape, inFan } from './court_rules.js';
 import { inLane } from './shelf.js';
@@ -50,7 +50,7 @@ function perform(m, a, index) {
   const start = a.id === 'leap' ? 0.44 : a.id === 'dodge' ? 0.56 : a.id === 'whirl' ? 0.42 : 0.68;
   const duration = a.id === 'dodge' ? 0.44 : a.id === 'leap' ? 0.78 : a.id === 'whirl' ? 1.1 : 0.7;
   let played = false;
-  m.e.marks.push(g.fx.pool(a.x, a.z, 1.85, 1.68 * m.q, WATER));
+  m.e.marks.push(g.fx.splat(a.x, a.z, 1.75, 0x3f86ab, 0xe9faff, 1.68 * m.q));
   m.during(1.68, (u, dt) => {
     const time = u * 1.68;
     if (!played && time >= start) {
@@ -85,19 +85,23 @@ export function echo(m, a, index, result) {
     let inside;
     if (kind === 'cone') {
       inside = (x, z) => inFan(at, size.yaw, size.r, size.half, x, z);
-      g.fx.slash(at.x, 1, at.z, size.yaw, size.r, size.half * 2, a.n ? 1 : -1, { c: WATER, c2: DANGER });
+      g.fx.arc(at.x, 1, at.z, size.yaw, size.r, size.half * 2, a.n ? 1 : -1, 0x2a688e, 0xeafaff);
     } else if (kind === 'line') {
       const lane = { ...size, x: at.x, z: at.z };
       inside = (x, z) => inLane(lane, x, z);
       for (let i = 1; i < size.len; i++) {
         const pos = offset(at, size.yaw, i);
-        g.fx.spike(pos.x, pos.z, 0.8, 0.012 * i);
+        if (i % 2) g.fx.scatter(DROP, pos.x, 0.4, pos.z, 2, [WATER, 0xffffff], 5, { up: 1.4, g: 13, s0: 0.14, s1: 0.3 });
       }
+      g.fx.lance(at.x, at.z, size.yaw, size.len, size.w ?? 2, 0x2f6f96, 0xeafaff, { dur: 0.45, y: 0.7 });
+      g.fx.ridge(at.x, at.z, size.yaw, size.len, size.w ?? 2, { n: 6, s: 0.55 });
     } else {
       inside = (x, z) => Math.hypot(x - at.x, z - at.z) <= size.r;
-      g.fx.ring(at.x, at.z, size.r, DANGER, 0.3);
-      if (a.id === 'night') g.fx.beam(at.x, at.z, 1.2, WATER, 0.35, 10);
-      if (a.id === 'whirl') g.fx.slash(at.x, 1.1, at.z, a.face, size.r, Math.PI * 2, 1, { c: WATER, c2: DANGER });
+      g.fx.crest(at.x, at.z, size.r * 0.3, size.r * 0.96, a.id === 'night' ? 3 : 1.7, 0x2f6f96, 0xe2f7ff, { of: 0, lean: 0.4 });
+      g.fx.blast(at.x, at.z, size.r * 1.2, 0x255a7c, 0xd6f3ff);
+      g.fx.ring(at.x, at.z, size.r, 0xbfeeff, 0.3);
+      if (a.id === 'night') g.fx.beam(at.x, at.z, 0.7, WATER, 0.35, 10);
+      if (a.id === 'whirl') g.fx.arc(at.x, 1.1, at.z, a.face, size.r, Math.PI * 2, 1, 0x2a688e, 0xeafaff);
     }
     sfx(kind === 'circle' ? 'boom' : 'swing', 0.7, g.pan(at.x));
     const hit = g.blow(at, inside, e.dmg, 'boss');
