@@ -66,23 +66,24 @@ function skin(k, bright) {
           '#include <color_fragment>',
           `{ vec4 a=texture2D(uArt,vPaint.xy); ore=smoothstep(.62,.92,a.a); vec3 c=a.rgb; float l=dot(c,vec3(.3,.59,.11));
             gilt=ore*smoothstep(.3,.55,(c.r-c.b)/max(c.r,.001));
-            c=mix(c,mix(c*2.1,vec3(2.9,1.9,.7)*l,.4),gilt); c=mix(c,c*1.3+.012,ore-gilt); diffuseColor.rgb*=c*vColor; }`,
+            c=mix(c,mix(c*2.1,vec3(2.9,1.9,.7)*l,.4),gilt); c=mix(c,c*1.3+.012,ore-gilt); diffuseColor.rgb*=c*mix(vec3(1.),vColor,.7); }`,
         )
         .replace(
           '#include <roughnessmap_fragment>',
-          `#include <roughnessmap_fragment>\n{ float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)); roughnessFactor=mix(mix(.72,.4,smoothstep(.12,.55,l))+${rough.toFixed(2)},mix(.42,.27,gilt),ore); }`,
+          `#include <roughnessmap_fragment>\n{ float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)); roughnessFactor=mix(mix(.8,.56,smoothstep(.12,.55,l))+${rough.toFixed(2)},mix(.42,.27,gilt),ore); }`,
         )
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(.6*ore,.82,gilt);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(vPaint.z>.5) normal=normalize(vTurn*(texture2D(uSlope,vPaint.xy).xyz*2.-1.));')
-        // light sinks a little way into marble, and gold never quite goes out
+        // Light sinks a little way into marble, and gold never quite goes out. The sun stands in the north and the camera in the south: what it
+        // sees of a statue is mostly the side turned from the sun, which the pale floor lights from below, most of all where all is white
         .replace(
           '#include <opaque_fragment>',
-          `outgoingLight+=diffuseColor.rgb*(1.-ore)*vec3(.05,.045,.04)+diffuseColor.rgb*gilt*(vPaint.z>.5?.3:.09);
+          `outgoingLight+=diffuseColor.rgb*(1.-ore)*${bright ? 'vec3(.62,.62,.64)' : 'vec3(.21,.195,.18)'}+diffuseColor.rgb*gilt*(vPaint.z>.5?.3:.09);
           ${warm ? `{ vec3 c=texture2D(uArt,vPaint.xy).rgb; outgoingLight+=c*smoothstep(.45,.9,c.r)*smoothstep(.35,.7,(c.r-c.b)/max(c.r,.001))*${warm.toFixed(2)}; }` : ''}
 #include <opaque_fragment>`,
         );
   };
-  m.customProgramCacheKey = () => 'stand' + warm + rough;
+  m.customProgramCacheKey = () => 'stand' + warm + rough + key;
   return m;
 }
 export function stand(k, part = 'main', bright = false) {
