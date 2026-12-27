@@ -63,7 +63,18 @@ const orchard = async (who, body, sculpture) => {
   await m.painted(who);
   return m[who](mesh);
 };
+// Those in the Thousand Lamps and on the Choir Stair bring a body, and keep the fights they have
+const lamps = (who, sculpture) => orchard(who, import('./boss_lamps.js'), sculpture);
+const stair = (who, sculpture) => orchard(who, import('./boss_stair.js'), sculpture);
 const FETCH = {
+    wick: () => lamps('wick', import('./mesh/boss_wick.js')),
+    bailiff: () => lamps('bailiff', import('./mesh/boss_bailiff.js')),
+    snuffer: () => lamps('snuffer', import('./mesh/boss_snuffer.js')),
+    uncounted: () => lamps('uncounted', import('./mesh/boss_uncounted.js')),
+    precentor: () => stair('precentor', import('./mesh/boss_precentor.js')),
+    soloist: () => stair('soloist', import('./mesh/boss_soloist.js')),
+    rest: () => stair('rest', import('./mesh/boss_rest.js')),
+    clapper: () => stair('clapper', import('./mesh/boss_clapper.js')),
     gleaner: async () => {
       const [body, { gleaner }] = await Promise.all([
         orchard('gleaner', import('./boss_gleaner.js'), import('./mesh/boss_gleaner.js')),
