@@ -13,6 +13,8 @@ import { bossArt, omenArt, isleArt, itemArt } from './icons.js';
 import { sfx } from './audio.js';
 import { openReport } from './report_book.js';
 import { openHold } from './hold_panel.js';
+import { canSeeRuns } from './crown.js';
+import { openCrowns } from './crown_panel.js';
 import { kitOptions, practiceSettings } from './trial_panel.js';
 
 const $ = (s) => document.querySelector(s);
@@ -125,8 +127,8 @@ export function firmament(ui, target, startRelit = true) {
     tier = s.difficulty, depth = s.depth, relight = !!target && startRelit,
     pack = g.practice?.drill || 'usher';
   const root = $('#routes');
-  $('#stay').textContent = g.parked ? 'Crew' : g.docked ? 'Replay' : 'Back';
   function draw() {
+    $('#stay').textContent = g.parked ? 'Crew' : g.docked ? (g.crownLive ? 'Run' : 'Replay') : 'Back';
     const trials = region === 'beyond', descent = region === 'descent',
       nodes = trials ? TRIALS : REGIONS[region], r = realms.find((r) => r.id === region),
       unlocked = realms.filter((realm) => c.records[realm.id + '.ruler']),
@@ -139,6 +141,7 @@ export function firmament(ui, target, startRelit = true) {
         ${r ? '' : '<option value="">Realms</option>'}${options}</select>
         ${g.dev ? button('descent','Descent',descent) + button('beyond','Beyond',trials) : ''}
         ${g.dev ? `<button id="trial-open" class="quiet">Test builds · Lv ${g.practice.level || s.lvl}</button>` : ''}
+        ${canSeeRuns(c) ? `<button id="crown-open" class="${g.crownLive ? 'main' : 'quiet'}">${g.crown?.state === 'between' ? 'Next court' : g.crownLive ? 'Run progress' : 'Crown Runs'}</button>` : ''}
         ${g.report ? '<button class="quiet" id="chart-report">Combat report</button>' : ''}
       </div>
       <div class="course-grid">
@@ -200,6 +203,7 @@ export function firmament(ui, target, startRelit = true) {
       draw();
     };
     if ($('#chart-report')) $('#chart-report').onclick = () => openReport(ui);
+    if ($('#crown-open')) $('#crown-open').onclick = () => openCrowns(ui);
     $('#socket-link').onclick = toSkills;
     if ($('#claim')) $('#claim').onclick = () => openHold(ui);
   }
@@ -219,6 +223,11 @@ export function firmament(ui, target, startRelit = true) {
       const v = b.id === 'start-pack' ? drillVoyage(c, s, tier, pack) :
         voyage(c, s, chosen, chosen === DESCENT ? depth : tier, relight);
       if (!v || g.leaving) return;
+      if (g.crownLive && !b.dataset.endRun) {
+        b.dataset.endRun = '1';
+        b.textContent = 'End run and sail';
+        return;
+      }
       $('#voyage').hidden = true;
       ui.fromChart = false;
       if (await g.depart(v) === false) {
@@ -249,6 +258,11 @@ export function firmament(ui, target, startRelit = true) {
   ui.redrawChart = draw;
   draw();
   $('#voyage').scrollTop = 0;
+  const run = g.crown;
+  if (!target && run && ['between', 'complete'].includes(run.state) && run.presented !== run.splits.length) {
+    run.presented = run.splits.length;
+    openCrowns(ui);
+  }
   if (target) {
     root.querySelector('[data-sun][aria-pressed="true"]')?.focus({ preventScroll: true });
     if (matchMedia('(max-width: 930px)').matches) root.querySelector('.course-panel').scrollIntoView();

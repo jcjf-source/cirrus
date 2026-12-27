@@ -11,6 +11,7 @@ import { trophyTarget } from './trophies.js';
 import { winSignature } from './spoils.js';
 import * as D from './data.js';
 import { deliverDrops } from './hold.js';
+import { CROWNS, runLive, startCourt, finishCourt, loseRun } from './crown.js';
 
 export const PATRONS = {
   stolen: 'Fire a ray along your blade',
@@ -41,6 +42,9 @@ export const Campaign = (Base) =>
     get threat() {
       return threatLevel(this.node, this.s.tier);
     }
+    get crownLive() {
+      return runLive(this.crown);
+    }
     get conquest() {
       return this.account.chart;
     }
@@ -62,6 +66,10 @@ export const Campaign = (Base) =>
         p.trialName = trialOf(p.kit)?.name;
       }
       super.begin();
+      if (this.crown?.state === 'active') {
+        this.p.flasks = this.crown.flasks;
+        this.p.hp = Math.max(1, Math.round(this.st.life * this.crown.health));
+      }
       this.beginAttempt(false);
       if (this.practice?.preview === this.node && this.s.length === 0) {
         // Direct links put the camera on the chosen encounter immediately.
@@ -76,6 +84,24 @@ export const Campaign = (Base) =>
     beginAttempt(checkpoint) {
       const drill = this.practice?.drill;
       startReport(this, drill && packName(drill), checkpoint);
+      const run = this.crown;
+      if (run?.state === 'active' && this.report) {
+        this.report.crown = { route: run.key, court: run.splits.length + 1,
+          total: CROWNS[run.key].stops.length, health: run.health, flasks: run.flasks };
+      }
+    }
+    die() {
+      loseRun(this.crown);
+      super.die();
+    }
+    // Both a normal drink and The Broken Oath consume a real charge.
+    // Failed attempts and the walk back to the ship cost nothing.
+    flask() {
+      if (!this.crownLive) return super.flask();
+      if (this.crown.state !== 'active') return;
+      this.p.flasks = this.crown.flasks;
+      super.flask();
+      this.crown.flasks = this.p.flasks;
     }
     revive() {
       super.revive();
@@ -89,9 +115,16 @@ export const Campaign = (Base) =>
         if (this.practice?.safe) r.safe = true;
       }
       super.step(dt, elapsed);
+      // No refills from enemies, the Tide or a cleared court during a run.
+      if (this.p && this.crownLive) this.p.flasks = this.crown.flasks;
     }
-    sail({ drill = null, ...v }) {
+    sail({ drill = null, crown = null, ...v }) {
       if (!playableVoyage(this.conquest, v)) return false;
+      if (crown && (drill || (this.crownLive && this.crown !== crown) ||
+          !startCourt(this.conquest, this.s, crown, v))) return false;
+      this.crown = crown;
+      // Committed by begin() only after the next destination has loaded.
+      delete this.s.crownStop;
       if (this.practice) {
         this.practice.drill = drill;
         if (drill) this.practice.preview = NODES[v.node];
@@ -189,7 +222,9 @@ export const Campaign = (Base) =>
           ? this.ui.banner('Campaign complete', 'Florimond has fallen. Both realms remain open for hunts, secrets and rematches.')
           : this.ui.banner(this.realm().name, this.realm().end));
       }
-      reportsOf(s)[0]?.stop('clear', s);
+      const report = reportsOf(s)[0];
+      report?.stop('clear', s);
+      if (this.crownLive) finishCourt(this.crown, s, report, this.p.hp, this.st.life, this.dev);
       this.save();
       return reserved;
     }

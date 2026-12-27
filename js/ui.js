@@ -274,6 +274,7 @@ export class UI {
     $('#stay').onclick = () => {
       // A parked hero has no local island to replay. Only Set sail may replace the saved voyage.
       if (game.parked) return characters(game);
+      if (game.docked && game.crownLive) return $('#crown-open').click();
       $('#voyage').hidden = true;
       if (game.docked) {
         game.docked = game.s.finished = false;
@@ -607,6 +608,9 @@ export class UI {
     $('#dead p').textContent = this.g.s.trophyLost
       ? 'Trophy lost. You can still earn a set piece. Relight the court to try for the trophy again.'
       : retryHint(this.g.report) || 'Shadows do not stay down.';
+    const run = this.g.report?.crown;
+    if (run && this.g.crown?.state === 'failed') $('#dead p').textContent = 'Crown Run ended at court ' + run.court + '/' + run.total +
+      '. Rise to continue as an ordinary rematch. Your spoils are safe.';
     const fatal = lastBlow(this.g.report);
     $('#fatal-note').hidden = !fatal;
     $('#fatal-note').textContent = fatal;
@@ -635,6 +639,11 @@ export class UI {
       if (g.boss) return timer + (run.stolen ? 'Flame stolen' : 'Defeat Ignace');
       if (run.ebb) return timer + (run.stolen && !shrine?.done ? 'Bind the flame or face Ignace' : 'Defeat Ignace');
       return timer + (g.parade?.done || g.tide ? 'Break the Tide' : 'Ambush the procession');
+    }
+    if (g.crownLive && g.report?.crown) {
+      const c = g.report.crown;
+      return 'Crown Run ' + c.court + '/' + c.total + ' · ' + clockTime(g.crown.ms / 1000 + g.report.seconds) +
+        (g.s.sun === 'relight' ? ' · Relit' : '');
     }
     const trophy = trophyTarget(g.s);
     if (trophy) return g.s.trophyLost ? 'Trophy lost · Set still available' : 'Deathless · ' + D.baseName(trophy);

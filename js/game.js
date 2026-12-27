@@ -33,6 +33,7 @@ import * as D from './data.js';
 import { fresh, newAccount, dockForCampaign, withParkedVoyage } from './saves.js';
 import { CrewStore, saveWarnings } from './save_store.js';
 import { withHold } from './hold.js';
+import { resumeCrown } from './crown.js';
 import { actorFocus, entranceDistance } from './telegraph.js';
 import { venue, sceneryRealm } from './arena_plans.js';
 import { scatterRelics } from './relics.js';
@@ -142,6 +143,7 @@ class Core {
     }
     this.s = this.account.heroes[this.account.active];
     this.parked = dockForCampaign(this.account.chart, this.s);
+    if (!this.dev && !this.parked) this.crown = resumeCrown(this.account.chart, this.s);
     this.resize();
   }
   /* ---------- save ---------- */
@@ -721,8 +723,13 @@ class Core {
         this.next = null;
         return false;
       }
-      if (v) this.sail(v);
-      else this.begin();
+      if (v) {
+        if (this.sail(v) === false) {
+          this.next?.dispose();
+          this.next = null;
+          return false;
+        }
+      } else this.begin();
       this.paused = true;
       await breath();
       this.summon();
