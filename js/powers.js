@@ -2,7 +2,7 @@
 // dealt, onHit, onSlay, taken, slip, onHurt, cheat, onDodge, onSkill, onFire, onLand, onCaught, onNight.
 import { TAU, rand, pick } from './gfx.js';
 import { DROP, FLAME, SPARK } from './fx.js';
-import { ARC } from './fxkit.js';
+import { ARC, BRILLIANT, CUT } from './fxkit.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
@@ -151,6 +151,9 @@ export const Powers = (Base) =>
       if (!(e.bleed > 0)) {
         // the cut that opens it goes one way, and so does what comes out
         const a = Math.atan2(e.x - this.p.x, e.z - this.p.z);
+        const c = this.cam.position, cl = Math.hypot(c.x - e.x, c.z - e.z) || 1;
+        for (let i = 0; i < 3; i++) this.fx.flash(CUT, e.x + (i - 1) * 0.3, 1.5 + (i - 1) * 0.35, e.z, -0.9, 1.15 - Math.abs(i - 1) * 0.2, 0.2, 0.3 + i * 0.05, 0x3a0418, 0xe39ab2);
+        this.fx.scatter(DROP, e.x + ((c.x - e.x) / cl) * e.r, 1.5, e.z + ((c.z - e.z) / cl) * e.r, 10, [0x5a0a28, 0x8e1646, 0xe39ab2], 3, { dx: ((c.x - e.x) / cl) * 6, dz: ((c.z - e.z) / cl) * 6, up: 1.1, g: 11, drag: 0.8, s0: 0.26, s1: 0.6, l0: 0.45, l1: 0.8 });
         this.fx.scatter(DROP, e.x, 1.1, e.z, 12, [0x5a0a28, 0x8e1646, 0xe39ab2], 3, { dx: Math.sin(a) * 8, dz: Math.cos(a) * 8, up: 1.1, g: 11, drag: 0.8, s0: 0.24, s1: 0.55, l0: 0.45, l1: 0.8 });
         this.fx.spill(e.x + Math.sin(a) * (e.r + 0.9), e.z + Math.cos(a) * (e.r + 0.9), a, 0.6, 1.9, 0x5a0a28, 0xe39ab2, 2);
       }
@@ -274,6 +277,22 @@ export const Powers = (Base) =>
     onDodge() {
       this.pw.dodged = this.time;
       this.pw.cut = this.st.myth.blink ? new Set() : null;
+      if (this.pw.cut) {
+        // the air is opened where you leave it, and again where you come out
+        const { x, z } = this.p;
+        this.fx.arc(x, 1.1, z, rand(TAU), 1.6, 2.6, 1, INK, 0xc9a2ff, { dur: 0.32, inner: 0.2, tilt: 0.5 });
+        this.after(0.2, () => {
+          const q = this.p,
+            l = Math.hypot(q.x - x, q.z - z);
+          if (l < 0.8) return;
+          const f = Math.atan2(q.x - x, q.z - z);
+          this.fx.lance(x, z, f, l + 1, 2.6, 0x1c0f3a, 0xd9b8ff, { dur: 0.5, y: 0.9 });
+          this.fx.crest(x, z, 0.3, 1.3, 2.2, INK, 0x9a6fe0, { of: 3, dur: 0.45, lean: 0.1 });
+          this.fx.flash(BRILLIANT, q.x, 1.3, q.z, 0.3, 0.9, 0.9, 0.22, 0x1c0f3a, 0xc9a2ff);
+          this.fx.arc(q.x, 1.1, q.z, f, 1.8, 2.8, -1, INK, 0xc9a2ff, { dur: 0.36, inner: 0.2, tilt: -0.5 });
+          this.fx.strew(SPARK, 10, (k) => [x + (q.x - x) * k, z + (q.z - z) * k], 1, [0xc9a2ff, 0xf0e0ff], 2, { s0: 0.2, s1: 0.4, l0: 0.25, l1: 0.5 });
+        });
+      }
     }
     onSkill(id) {
       const s = this.st,
@@ -452,9 +471,19 @@ export const Powers = (Base) =>
             this.fx.seal(p.x, p.z, 2, 0.9, LILAC);
             this.fx.crest(p.x, p.z, 2.1, 1.7, 0.9, INK, LILAC, { dur: 0.6, lean: 0 });
           }
-          this.fx.pool(p.x, p.z, 2.1, 1.1);
           this.fx.scatter(DROP, p.x, 0.1, p.z, 3, [LILAC, 0x5a35d0], 2, { r: 1.7, up: 0.9, g: -0.6, s0: 0.14, s1: 0.26 }); // still water, falling upwards
         }
+      }
+      if (w.still >= 1 && s.myth.still && !(w.pond && !w.pond.dead)) {
+        let al = 0.01, X = p.x, Z = p.z, was = this.time;
+        const it = (w.pond = this.fx.add(null, 1e9, () => {
+          const on = w.still >= 1 && this.st.myth.still && !this.p.dead, step = Math.min(0.1, this.time - was);
+          was = this.time;
+          if (on) (X = this.p.x), (Z = this.p.z);
+          al += ((on ? 1 : 0) - al) * Math.min(1, step * 7);
+          if (!on && al < 0.03) return this.fx.kill(it);
+          this.fx.mirror(X, Z, 2.2, this.time % 100, 0x05030c, 0xb79bff, al);
+        }));
       }
       if (w.cut && p.act?.id === 'dodge')
         this.near(p.x, p.z, 1, (e) => {
@@ -486,7 +515,10 @@ export const Powers = (Base) =>
         if (w.treadT <= 0 && p.moving > 0.4) {
           w.treadT = 0.32;
           w.zones.push({ x: p.x, z: p.z, r: 1.25, l: 2.4 });
-          this.fx.pool(p.x, p.z, 1.25, 2.4);
+          // one foot and then the other, in ink that dries from the edge
+          const side = (w.foot = -(w.foot || 1)) * 0.28, h = this.hero.face, fx = p.x + Math.cos(h) * side, fz = p.z - Math.sin(h) * side;
+          this.fx.blast(p.x, p.z, 1.5, 0x3a1470, 0xb79bff, 1.6);
+          this.fx.spill(fx, fz, h, 0.95, 1.9, 0x0c0616, 0x8a5ad0, 2.4);
           this.fx.scatter(FLAME, p.x, 0.15, p.z, 3, [VIOLET, LILAC], 1.2, { r: 0.8, up: 1.2, g: -0.8, s0: 0.3, s1: 0.6 });
         }
       }
@@ -525,14 +557,16 @@ export const Powers = (Base) =>
       }
       // it burns at your feet for as long as you have it
       if ((this.pw.giftFx = (this.pw.giftFx || 0) - dt) <= 0) {
-        this.pw.giftFx = 0.9;
+        this.pw.giftFx = 0.45;
+        this.fx.crest(p.x, p.z, 0.95, 1.15, 0.8, g.id === 'blaze' ? 0x2a0a02 : 0x5a3a08, g.id === 'blaze' ? 0xff8a2a : 0xffc861, { of: 4, dur: 0.62, lean: 0.1 });
         this.fx.seal(p.x, p.z, 1.3, 0.95, g.id === 'blaze' ? 0xffb070 : 0xffe9a0);
         this.fx.scatter(FLAME, p.x, 0.2, p.z, 4, g.id === 'blaze' ? EMBER : GILT, 1.4, { r: 0.8, up: 1.4, g: -0.8, s0: 0.5, s1: 0.9 });
       }
       if (this.pw.giftT > 0) return;
       if (g.id === 'blaze') {
         this.pw.giftT = 1;
-        this.fx.crest(p.x, p.z, 0.8, 4.4, 1.2, 0x9c3f0c, 0xffd08a, { of: 1, dur: 0.5, lean: 0.3 });
+        this.fx.crest(p.x, p.z, 0.8, 4.4, 2.2, 0x2a0a02, 0xff8a2a, { of: 4, dur: 0.6, lean: 0.3 });
+        this.fx.blast(p.x, p.z, 4.6, 0x2a0f04, 0xffb060, 0.5);
         this.fx.scatter(FLAME, p.x, 0.4, p.z, 12, EMBER, 8, { r: 1, up: 0.5, g: -1, s0: 0.4, s1: 0.8, l0: 0.3, l1: 0.6 });
         this.near(p.x, p.z, 4.4, (e) => this.hit(e, 0.8, { proc: 1, knock: 1 }));
       } else if (g.id !== 'quick') {

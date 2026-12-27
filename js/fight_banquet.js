@@ -4,7 +4,7 @@ import { T, clamp } from './gfx.js';
 import { sfx } from './audio.js';
 import { cue, ease, effect, GOLD, WATER } from './court_stage.js';
 import { direction, offset, point } from './court_moves.js';
-import { strike } from './ruler_fx.js';
+import { strike, sweep } from './ruler_fx.js';
 import { hitsKnot } from './court_rules.js';
 import { servingRow, swallowed } from './harvest_rules.js';
 import { cloche, placeSetting, groundBand, mouth, poseBite, BLOOM } from './orchard_props.js';
@@ -144,6 +144,7 @@ function crawl(m) {
   m.at(1.6, () => {
     // the cloth comes over and the plates come with it
     const at = offset(e, e.face, 1.6);
+    sweep(g, e, e, e.face, 5, 0.9);
     g.fx.blast(at.x, at.z, 5, 0x6a1230, 0xffe7c2);
     g.fx.gust(at.x, at.z, e.face, 5.5, 2.2, 0xc9a99a, 0xfff6e6);
     g.fx.shards(at.x, 1.2, at.z, 18, porcelain, 10);

@@ -773,7 +773,7 @@ export const BossFight = (Base) =>
         // the light gets out of her in the last moments
         const w = clamp((t - END + 0.5) / 0.5, 0, 1);
         M.mat.userData.u.uFlashC.value.set(0xffe2b0).multiplyScalar(1.8);
-        M.mat.userData.u.uFlash.value = w * w * 0.9;
+        M.mat.userData.u.uFlash.value = w ** 5 * 0.6;
         M.update(this.time + e.ph, dt, 0);
         if (Math.random() < 0.5)
           this.fx.mote(e.x + rand(-1, 1), rand(0.5, 4.5), e.z + rand(-1, 1), {
@@ -810,7 +810,7 @@ export const BossFight = (Base) =>
       this.after(END, () => {
         this.slow = 1;
         this.freeze = 0.1;
-        this.fx.shatter('boss', M.root, 0, 0, 1.7);
+        this.fx.shatter('boss', M.root, 0, 0, 1.7, 0.9);
         this.fx.sparks(e.x, 2.5, e.z, 60, [0xffc45a, 0xfff0c0, 0xb0406f], 22);
         this.fx.crack(e.x, e.z, 6, 9);
         this.post.wave(e.x, 2, e.z, 2.4, this.cam);
@@ -820,7 +820,7 @@ export const BossFight = (Base) =>
         this.buzz(120);
         this.fx.beam(e.x, e.z, 1.1, 0xffe2b0, 1.2, 22);
         this.fx.blast(e.x, e.z, 8, 0x4a1c4a, 0xfff0d0, 1.1);
-        this.fx.crest(e.x, e.z, 0.8, 8, 3.4, 0x6b2468, 0xffe2c4, { of: 1, dur: 1, lean: 0.25 });
+        this.fx.crest(e.x, e.z, 0.8, 8, 3.4, 0x8a5a1e, 0xffe2c4, { of: 1, dur: 1, lean: 0.25 });
         this.fx.seal(e.x, e.z, 5, 2, 0xffd98a);
         this.fx.ring(e.x, e.z, 14, 0x6b2468, 1);
         this.snow(e.x, 3, e.z, 40, 9);

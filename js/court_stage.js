@@ -3,7 +3,7 @@
 import { lastBreath } from './court_feedback.js';
 import { sfx } from './audio.js';
 import { Turn, point } from './court_moves.js';
-import { herald, pass, sweep } from './ruler_fx.js';
+import { gather, herald, pass, sweep } from './ruler_fx.js';
 import { HIT } from './shelfcues.js';
 import { inFan, cueProgress } from './court_rules.js';
 
@@ -118,6 +118,7 @@ export function finishFight(g, e, duration) {
   herald(g, e, 6);
   g.shake(0.7);
   g.freeze = 0.1;
+  const end = duration + (e.fight.settle ?? 0.55);
   let t = 0;
   g.tasks.push((dt) => {
     t += dt;
@@ -126,9 +127,10 @@ export function finishFight(g, e, duration) {
     root.scale.setScalar(e.size);
     M.update(g.time + e.ph, dt, 0);
     lastBreath(g, e, t / duration);
+    if (t > duration * 0.6 && t < end - 0.35) gather(g, e);
     // Detached props keep moving after the pose finishes. A generic shatter
     // would rebuild the intact model, including Pascal's broken shield.
-    if (t < duration + (e.fight.settle ?? 0.55)) return true;
+    if (t < end) return true;
     pass(g, e);
     g.bossSpoils(e);
     return false;

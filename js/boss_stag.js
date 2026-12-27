@@ -689,18 +689,59 @@ const O = new T.Object3D(),
     for (const [x, y] of [[0.17, -0.12], [0.24, 0.12], [0.13, 0.36], [0, 0.24], [-0.13, 0.36], [-0.24, 0.12], [-0.17, -0.12]]) s.lineTo(x, y); // prettier-ignore
     return new T.ShapeGeometry(s).rotateX(-PI / 2);
   })(),
-  FRUIT = new T.IcosahedronGeometry(0.66, 2);
+  FRUIT = fruit();
 PETAL.userData.keep = FRUIT.userData.keep = 1;
-{
-  // round and ripe, lighter underneath
-  const P = FRUIT.attributes.position,
-    c = new Float32Array(P.count * 3),
-    [a, b, q] = [new T.Color(0xff5f4a), new T.Color(0xffd25e), new T.Color()];
+// a peach: a cleft down one side, a dimple where the stem goes in, two leaves. One geometry, so every one of them is one draw
+function fruit() {
+  const body = new T.IcosahedronGeometry(0.66, 3),
+    parts = [],
+    [deep, ripe, pale, bark, leaf, tip] = [0xb5482c, 0xe88a3a, 0xf6cf78, 0x3a2416, 0x3f5a24, 0x8aa04a].map((c) => new T.Color(c)),
+    c = new T.Color();
+  const push = (g, shade) => {
+    g = g.index ? g.toNonIndexed() : g;
+    const P = g.attributes.position,
+      C = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) {
+      shade(P.getX(i), P.getY(i), P.getZ(i));
+      C.set([c.r, c.g, c.b], i * 3);
+    }
+    parts.push([P.array, g.attributes.normal.array, g.attributes.uv.array, C]);
+  };
+  const P = body.attributes.position,
+    N = body.attributes.normal,
+    cleft = (x, y, z) => (z > 0 ? Math.exp(-((x / 0.13) ** 2)) * Math.min(1, z * 3) : 0);
   for (let i = 0; i < P.count; i++) {
-    q.copy(b).lerp(a, clamp(P.getY(i) * 0.9 + 0.55 + P.getX(i) * 0.3, 0, 1));
-    c.set([q.r, q.g, q.b], i * 3);
+    const x = P.getX(i),
+      y = P.getY(i),
+      z = P.getZ(i),
+      k = 1 - 0.13 * cleft(x, y, z) - 0.2 * Math.exp(-(x * x + z * z) / 0.03) * (y > 0 ? 1 : 0.3);
+    N.setXYZ(i, x / 0.66 + (x > 0 ? -0.9 : 0.9) * cleft(x, y, z), y / 0.66, z / 0.66);
+    P.setXYZ(i, x * k, y * k * 0.93, z * k);
   }
-  FRUIT.setAttribute('color', new T.BufferAttribute(c, 3));
+  push(body, (x, y, z) => {
+    const blush = clamp(0.5 + x * 0.55 + y * 0.5 + sin(x * 9 + z * 7) * 0.12, 0, 1);
+    c.copy(pale).lerp(ripe, Math.min(1, blush * 1.7)).lerp(deep, clamp(blush * 1.5 - 0.65, 0, 0.85));
+    c.lerp(deep, 0.6 * cleft(x, y, z));
+  });
+  push(new T.CylinderGeometry(0.035, 0.055, 0.34, 5).rotateZ(-0.25).translate(0.03, 0.62, 0), () => c.copy(bark));
+  for (const s of [-1, 1]) {
+    const g = new T.PlaneGeometry(0.62, 0.3, 4, 2).rotateX(-PI / 2),
+      Q = g.attributes.position;
+    for (let i = 0; i < Q.count; i++) {
+      const u = Q.getX(i) / 0.62 + 0.5;
+      Q.setXYZ(i, u * 0.62, sin(u * PI) * 0.12 - Math.abs(Q.getZ(i)) * -0.25, Q.getZ(i) * Math.max(0.01, sin(u * PI)) ** 0.8);
+    }
+    push(g.rotateY(s * 1.1 + (s > 0 ? 0 : PI * 0.2)).translate(0.02, 0.66, 0), (x, y, z) => c.copy(leaf).lerp(tip, clamp(Math.hypot(x, z) * 1.6, 0, 1)));
+  }
+  const g = new T.BufferGeometry();
+  ['position', 'normal', 'uv', 'color'].forEach((name, k) => {
+    const L = parts.map((p) => p[k]),
+      all = new Float32Array(L.reduce((n, a) => n + a.length, 0));
+    let at = 0;
+    for (const a of L) all.set(a, at), (at += a.length);
+    g.setAttribute(name, new T.BufferAttribute(all, name === 'uv' ? 2 : 3));
+  });
+  return g;
 }
 const PINK = [0xffffff, 0xffc4d8, 0xf58fb0],
   GOLDS = [0xffd36a, 0xffffff, 0xb8741c];
@@ -1068,7 +1109,7 @@ const MOVES = {
     at(T0 + 0.5, () => pose('rest'));
     const mat = pbr({ roughness: 0.4 }, 'soft'),
       m = new T.InstancedMesh(FRUIT, mat, n);
-    mat.color.setScalar(1.25);
+    mat.color.setScalar(0.95);
     m.frustumCulled = false;
     m.castShadow = true;
     at(T0, () => {
@@ -1240,7 +1281,7 @@ const MOVES = {
       at(hold, () => {
         g.shake(0.8);
         sfx('big');
-        g.fx.crest(w.x, w.z, R, 0.4, 2.8, two ? 0x7a2a10 : 0x9c3f63, two ? 0xffc868 : 0xffe9ea, { dur: 0.4, lean: -0.5, of: 3 }); // it shuts
+        g.fx.crest(w.x, w.z, R, 0.4, 2.8, two ? 0x7a2a10 : 0x9c3f63, two ? 0xffc868 : 0xffe9ea, { dur: 0.4, lean: -0.5, of: 5 }); // it shuts
         land(g, e, w.x, w.z, R * 0.8);
         g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < R, dm * 1.7);
         inside = false;
@@ -1692,7 +1733,7 @@ export function stagDie(g, e) {
     M.root.scale.setScalar(1);
     const w = clamp((t - END + 0.5) / 0.5, 0, 1);
     M.mat.userData.u.uFlashC.value.set(0xffe2b0).multiplyScalar(1.8);
-    M.mat.userData.u.uFlash.value = w * w * 0.9;
+    M.mat.userData.u.uFlash.value = w ** 5 * 0.6;
     M.update(g.time + e.ph, dt, 0);
     if (Math.random() < 0.5) {
       const a = rand(-3, 3);
@@ -1709,6 +1750,10 @@ export function stagDie(g, e) {
     g.shake(0.7);
     fx.dust(cx, cz, 18, 4, 0xd8c2ae);
     fx.blast(cx, cz, 5, 0x7a4a4e, 0xffe0d4, 0.7);
+    // his knees come down, and the crown lets go of everything on it
+    fx.crack(cx, cz, 5, 4, 0.5, 0xffa040);
+    fx.crest(cx, cz, 1.5, 5.5, 1.8, 0xc7587f, 0xffe9ea, { of: 5, dur: 0.8, lean: 0.7 });
+    fx.scatter(LEAFLET, cx, 5, cz, 46, PINK, 9, { r: 2.6, up: 0.7, g: 1.5, l0: 1.4, l1: 2.6 });
   });
   g.after(1.35, () => M.pose('done'));
   for (const [k, v] of [
@@ -1726,7 +1771,7 @@ export function stagDie(g, e) {
   g.after(END, () => {
     g.slow = 1;
     g.freeze = 0.1;
-    fx.shatter('boss:stag', M.root, 0, 0, 1.7);
+    fx.shatter('boss:stag', M.root, 0, 0, 1.7, 0.9);
     fx.sparks(cx, 2.5, cz, 60, [0xffc45a, 0xfff0c0, 0xb0406f], 22);
     fx.crack(cx, cz, 3.4, 9);
     g.post.wave(cx, 2, cz, 2.4, g.cam);
@@ -1736,7 +1781,8 @@ export function stagDie(g, e) {
     g.buzz(120);
     fx.ring(cx, cz, 14, 0x6b2468, 1);
     fx.blast(cx, cz, 8, 0x4a1c4a, 0xffe9ea, 1.1);
-    fx.crest(cx, cz, 0.8, 8, 3.4, 0x9c3f63, 0xffe9ea, { dur: 1, lean: 0.25 });
+    fx.crest(cx, cz, 0.8, 8, 3.4, 0xc7587f, 0xffe9ea, { of: 5, dur: 1.1, lean: 0.5 });
+    fx.scatter(LEAFLET, cx, 3.4, cz, 50, PINK, 13, { r: 2, up: 0.9, g: 1.5, l0: 1.4, l1: 2.8 });
     fx.seal(cx, cz, 5, 2, 0xffd98a);
     petalsDown(g, cx, cz);
     fawn(g, cx, cz, s);

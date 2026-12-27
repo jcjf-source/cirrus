@@ -24,7 +24,7 @@ function release(m, f) {
     const n = 14;
     m.at(hit, () => {
       m.volley(f, n, aim, 2 * PI, 7, 0.12);
-      g.fx.crest(f.x, f.z, 0.4, 2.6, 1.3, 0x7a1f3c, 0xffc2cf, { dur: 0.45 });
+      g.fx.crest(f.x, f.z, 0.4, 2.6, 1.3, 0x7a1f3c, 0xffc2cf, { dur: 0.5, of: 5 });
       g.fx.scatter(PETAL, f.x, 0.8, f.z, 18, [BLOOM, 0xffc2cf, 0x6f8f4a], 7, { g: 2.4 });
     });
     if (m.two) m.at(hit + 0.42, () => m.volley(f, n, aim + PI / n, 2 * PI, 8, -0.12));
