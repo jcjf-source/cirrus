@@ -290,15 +290,24 @@ def stall():
     S.save()
 
 
+class Mob(Page):
+    """One of those who are met in every realm. Their paintings are half as large as the others: places are written as if they had been drawn at twice
+    that size, 2688 across. large=1 for one that is not"""
+
+    def __init__(self, name, file, gain=1.12, gamma=0.96, large=2, even=0.12, **o):
+        super().__init__(name, file, folder='mobs/turnarounds/', large=large, even=even, **o)
+        # for porcelain, which is as light as anything can be
+        self.pale = self.art * 0.92
+        # white plate has to stay white on a dark island: a little brighter than it is painted
+        self.art = np.clip(255 * (self.art / 255) ** gamma * gain, 0, 255)
+        # what is there, and what is only seen through it: `solid` counts the holes in openwork as part of it
+        seen = np.abs(self.raw - np.median(self.raw[:, :24], 1)[:, None]).max(2)
+        self.there = np.asarray(Image.fromarray(np.clip(seen, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32) > 24
+
+
 def votary():
-    """One of those who are met everywhere. His painting is half as large as the others: places are written as if it had been drawn at twice its size"""
-    S = Page('votary', 'turnaround_03_gilded_votary.jpg', folder='mobs/turnarounds/', large=2, even=0.12, lift=1.0)
-    porcelain = S.art * 0.92
-    # white plate has to stay white on a dark island: a little brighter than it is painted
-    A = S.art = np.clip(255 * (S.art / 255) ** 0.96 * 1.12, 0, 255)
-    # what is there, and what is only seen through him
-    glow = np.abs(S.raw - np.median(S.raw[:, :24], 1)[:, None]).max(2)
-    there = np.asarray(Image.fromarray(np.clip(glow, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32) > 24
+    S = Mob('votary', 'turnaround_03_gilded_votary.jpg')
+    A, there = S.art, S.there
     S.view('front', (158, 200, 910, 1482), 0.58)
     S.view('side', (1190, 205, 1475, 1482), 0.6)
     # wings hide much of his back, his arm his flank, and his hand the plate on his hip
@@ -307,7 +316,7 @@ def votary():
     S.view('back', (1675, 205, 2285, 1482), 0.5, art=S.cover(A, wings, steel))
     S.view('flank', (1190, 390, 1470, 700), 0.45, art=S.cover(A, S.poly([(1180, 330), (1395, 400), (1385, 520), (1345, 585), (1340, 700), (1180, 700)]), steel), shrink=-99)
     S.view('hip', (1230, 700, 1460, 950), 0.5, art=S.cover(A, S.poly([(1230, 690), (1345, 690), (1362, 770), (1405, 860), (1400, 890), (1370, 922), (1300, 918), (1290, 800)]), steel), shrink=-99)
-    S.view('mask', (470, 208, 598, 392), 0.9, art=porcelain)
+    S.view('mask', (470, 208, 598, 392), 0.9, art=S.pale)
     # what hangs on him
     S.view('tabard', (456, 785, 612, 1355), 0.62, mask=S.solid & S.poly([(462, 785), (606, 785), (606, 1312), (596, 1300), (570, 1310), (550, 1330), (528, 1352), (505, 1310), (466, 1345), (460, 1300)]))
     S.view('clothF', (238, 850, 420, 1368), 0.6, mask=S.solid & S.poly([(330, 850), (415, 850), (405, 900), (365, 1000), (332, 1100), (307, 1200), (295, 1300), (294, 1366), (272, 1330), (262, 1290), (238, 1318), (246, 1265), (295, 1100), (327, 1000)]))
@@ -328,6 +337,36 @@ def votary():
     S.flat('iron', (1950, 230, 1970, 300), 60, 0.9, 0.2)
     S.flat('hide', (1930, 674, 2030, 686), 60, 1, 0.14)
     S.save()
+
+
+# solarius: not yet painted
+
+
+# sentinel: not yet painted
+
+
+# weaver: not yet painted
+
+
+# choir: not yet painted
+
+
+# candle: not yet painted
+
+
+# bellbearer: not yet painted
+
+
+# seraph: not yet painted
+
+
+# hart: not yet painted
+
+
+# wisp: not yet painted
+
+
+# horde: not yet painted
 
 
 if __name__ == '__main__':

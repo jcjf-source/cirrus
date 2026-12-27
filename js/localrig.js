@@ -196,6 +196,22 @@ export const RIGS = {
     gear: [-560, 985, 1315],
     more: { cape: [0, 520, 1205], train: [0, 800, 1160], wiR: [-70, 480, 1205], wjR: [-180, 400, 1165], wiL: [70, 480, 1205], wjL: [180, 400, 1165] },
   },
+  // solarius: to come
+
+  // sentinel: to come
+
+  // weaver: to come
+
+  // choir: to come
+
+  // candle: to come
+
+  // bellbearer: to come
+
+  // seraph: to come
+
+  // hart: to come
+
   // the Choir Stall: a pew on four legs. h, k, a: hip, knee and ankle, of the fore (F) and the hind (H) ones. sing: what burns in their mouths
   stall: {
     K: 0.002, floor: 1350, front: 1359, side: 460, back: 2247,
