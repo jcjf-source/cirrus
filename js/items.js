@@ -565,8 +565,10 @@ export function itemLines(it, worn = 0) {
 }
 
 /* ---------- what it all adds up to ---------- */
+export const levelStats = lvl => ({ life: 120 + 14 * (lvl - 1), inc: 0.03 * (lvl - 1), crit: 0.06, critd: 0.6 });
+
 export function statsOf(gear, talents, lvl) {
-  const s = { life: 120 + 14 * (lvl - 1), inc: 0.03 * (lvl - 1), crit: 0.06, critd: 0.6, dmg: 0, myth: {}, sets: {}, signature: {} };
+  const s = { ...levelStats(lvl), dmg: 0, myth: {}, sets: {}, signature: {} };
   for (const k in STAT) s[k] ??= 0;
   const add = (st) => {
     for (const k in st) s[k] = (s[k] || 0) + st[k];

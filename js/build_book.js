@@ -5,6 +5,7 @@ import { ARMS, ORDER, SETS, SKILLS, SLOTS, TALENTS, statsOf } from './data.js';
 import { omenName } from './fragments.js';
 import { glyph, omenArt, skillArt } from './icons.js';
 import { sfx } from './audio.js';
+import { openSheet } from './stat_panel.js';
 
 const $ = (id) => document.getElementById(id);
 const numerals = ['I', 'II', 'III'];
@@ -113,6 +114,7 @@ export function buildBook(ui) {
         <h3>${title}</h3>
         ${hint && !replace ? `<p class="build-hint">${hint}</p>` : ''}
         ${unavailable ? '' : numbers(s, preview)}
+        ${!editor && !unavailable ? `<button id="compare-build" class="quiet">${current ? 'View stats and powers' : 'Compare stats and powers'}</button>` : ''}
         <div class="build-actions-wrap">${action}</div>
         <div id="build-status" role="status">${state.status || ''}</div>
         ${unavailable ? '' : choices(preview)}
@@ -157,6 +159,8 @@ export function buildBook(ui) {
     change({ edit }, edit === 'forget' ? 'cancel-build' : 'build-name');
     $('build-name')?.select();
   };
+  if ($('compare-build')) $('compare-build').onclick = () =>
+    openSheet(g, current ? {} : { preset: { name: b.name, change: plan.change } });
   if ($('cancel-build')) $('cancel-build').onclick = () => change({});
   if ($('build-edit')) $('build-edit').onsubmit = (event) => {
     event.preventDefault();

@@ -1796,7 +1796,7 @@ section {
 }
 
 /* ---------- combat report ---------- */
-#combat-report, #trial-book {
+#combat-report, #trial-book, #stat-sheet {
   max-height: calc(100dvh - 20px - var(--st) - var(--sb));
   max-width: calc(100vw - 16px - var(--sl) - var(--sr));
   width: 950px;
@@ -1813,8 +1813,8 @@ section {
   font: 15px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-#combat-report[open], #trial-book[open] { display: flex; flex-direction: column; }
-#combat-report::backdrop, #trial-book::backdrop { background: #09070be0; }
+#combat-report[open], #trial-book[open], #stat-sheet[open] { display: flex; flex-direction: column; }
+#combat-report::backdrop, #trial-book::backdrop, #stat-sheet::backdrop { background: #09070be0; }
 .report-top {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 8px 24px;
@@ -1891,7 +1891,7 @@ section {
 .rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rise-actions #rise { min-width: 150px; }
 @media (max-width: 680px) {
-  #combat-report, #trial-book { height: 100dvh; font-size: 14px; }
+  #combat-report, #trial-book, #stat-sheet { height: 100dvh; font-size: 14px; }
   .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
   .report-top h2 { font-size: 19px; }
   #save-report { padding-inline: 10px; }
@@ -1914,7 +1914,7 @@ section {
   #dead .orb { display: none; }
   #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
   .report-top { padding-block: 4px; }
-  #combat-report, #trial-book { height: 100dvh; }
+  #combat-report, #trial-book, #stat-sheet { height: 100dvh; }
 }
 
 /* ---------- Practice build chooser ---------- */
@@ -1970,6 +1970,113 @@ section {
   .trial-actions { justify-content: center; padding: 7px 14px 13px; }
   .trial-actions button { min-width: 0; }
   .trial-actions button.main { flex: 1; }
+}
+
+/* ---------- character sheet and comparisons ---------- */
+#compare-item, #compare-build, #skill-sheet {
+  width: 100%;
+  min-height: 38px;
+  margin: 6px 0 0;
+  padding: 5px 10px;
+  font-size: 14px;
+  color: #f6d290;
+}
+#compare-build { margin-top: 12px; }
+#compare-build + .build-actions-wrap { margin-top: 8px; }
+.sheet-scroll { padding: 14px clamp(18px,3vw,40px) 32px; outline-offset: -6px; }
+.sheet-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 12px;
+}
+.sheet-heading > :is(img,svg) { width: 52px; height: 52px; object-fit: contain; }
+.sheet-heading > div { flex: 1 1 170px; }
+.sheet-heading h3 { color: #ffe6b0; margin-top: 3px; overflow-wrap: anywhere; font-size: 21px; }
+.sheet-heading small, .sheet-sources small { color: var(--soft); }
+.sheet-heading label {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: #f3d39e;
+}
+#only-changes { accent-color: #e3c183; width: 19px; height: 19px; margin: 0; }
+.sheet-tabs { display: flex; gap: 5px; }
+.sheet-tabs button { flex: 1; padding: 6px; }
+.sheet-tabs [aria-pressed="true"] {
+  color: #ffe6b0;
+  font-weight: bold;
+  box-shadow: inset 0 -3px #d6ae67;
+}
+.sheet-explain { margin: 10px 0; color: #c5b89f; font-size: 14px; }
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 22px;
+  align-items: start;
+}
+.sheet-group, .sheet-skill, .sheet-power {
+  background: linear-gradient(140deg,#90653d20,#1b171faa);
+  border: 1px solid #c79e5752;
+  border-radius: 3px;
+}
+.sheet-group h3, .sheet-power h3 { color: #f5d291; font-size: 18px; padding: 12px 14px; }
+.sheet-row, .sheet-skill summary, .sheet-source {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  min-height: 39px;
+}
+.sheet-row { border-top: 1px solid #c79e572e; }
+.sheet-row b, .sheet-source b { margin-left: auto; text-align: right; }
+.sheet-row b, .sheet-skill b { font-variant-numeric: tabular-nums; color: #f8edcd; }
+.sheet-row > span, .sheet-source span { flex: 1; }
+#stat-sheet summary { list-style: none; cursor: pointer; touch-action: manipulation; }
+#stat-sheet summary::-webkit-details-marker { display: none; }
+#stat-sheet summary:focus-visible { outline: 2px solid var(--rose); outline-offset: -2px; }
+#stat-sheet summary::before, div.sheet-row::before {
+  content: '+';
+  width: 12px;
+  flex-shrink: 0;
+  font: 17px/1 var(--sans);
+  color: #c89d5e;
+}
+div.sheet-row::before { content: ''; }
+#stat-sheet details[open] summary::before { content: '−'; }
+#stat-sheet details[open] { background: #100c1099; }
+#stat-sheet .more, #stat-sheet .less { white-space: nowrap; display: inline-block; font: bold 14px/1.2 var(--sans); }
+#stat-sheet .more { color: var(--good); }
+#stat-sheet .less { color: var(--bad); }
+.sheet-sources { font-size: 14px; padding: 3px 16px 12px 29px; }
+.sheet-source { color: #e1c394; font-size: 13px; padding: 0; min-height: 24px; }
+.sheet-source b { font-weight: 400; }
+.sheet-sources p, .sheet-power p { color: #cec0ac; line-height: 1.45; }
+.sheet-sources p + p, .sheet-sources small { display: block; margin-top: 6px; }
+.sheet-skill summary { display: grid; grid-template-columns: 12px 44px 1fr auto; gap: 3px 8px; padding-block: 10px; }
+.sheet-skill summary img { width: 44px; height: 44px; object-fit: contain; }
+.sheet-skill summary small { display: block; font-size: 13px; color: var(--soft); }
+.sheet-skill summary span:nth-of-type(2) { text-align: right; }
+.sheet-cadence { grid-column: 2 / -1; color: #d8bd8a; font-size: 13px; }
+.sheet-power p { font-size: 14px; padding: 0 14px 14px; }
+@media (max-width: 750px) {
+  .sheet-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .sheet-heading h3 { font-size: 18px; }
+  .sheet-heading > :is(img,svg) { width: 42px; height: 42px; }
+  .sheet-scroll { padding-top: 10px; }
+  .sheet-heading { gap: 3px 8px; margin-bottom: 6px; }
+  .sheet-heading label { min-height: 36px; }
+  .sheet-row { min-height: 42px; padding-inline: 8px; }
+  .sheet-row b { max-width: 44%; }
+  .sheet-skill summary { grid-template-columns: 10px 36px 1fr auto; gap: 4px; padding-inline: 8px; }
+  .sheet-skill summary img { width: 36px; height: 36px; }
+  #stat-sheet .sheet-skill summary span:nth-of-type(2) i { display: block; }
+  .sheet-cadence { text-align: left; }
+  .sheet-sources { padding-left: 23px; }
+  .sheet-tabs button { font-size: 14px; padding-inline: 1px; }
 }
 
 /* ---------- defeat ---------- */
@@ -2100,7 +2207,7 @@ body:has(#dead:not([hidden])) #hud {
 #purse b {
   font: 700 17px/1 var(--serif);
 }
-#close, #close-report, #trial-close {
+#close, #close-report, #trial-close, #sheet-close {
   width: 44px;
   height: 44px;
   padding: 0;

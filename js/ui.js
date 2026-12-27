@@ -4,6 +4,7 @@ import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
+import { openSheet, skillFacts } from './stat_panel.js';
 import { lastBlow, openReport, retryHint } from './report_book.js';
 import { syncLeap } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
@@ -692,7 +693,7 @@ export class UI {
         k = D.SKILLS[id],
         lock = s.lvl < k.lvl,
         two = id === 'leap' && s.mods.leap === 'twice',
-        max = (two ? k.cd * (1 - st.cdr) : g.cdOf(id)) || 1,
+        max = g.cdOf(id) || 1,
         cd = lock ? 0 : two ? (p.leaps < 1 ? 1 - p.leapT / max : 0) : clamp((p.cds[id] || 0) / max, 0, 1);
       this.set('cd' + id, Math.round(cd * 60), (v) => {
         b.style.setProperty('--cd', v / 60);
@@ -1135,6 +1136,8 @@ export class UI {
       top = box.scrollTop,
       y = [...$$('#pbody .scroll')].map((n) => n.scrollTop),
       a = document.activeElement,
+      field = $('#build-name'),
+      draft = field && { value: field.value, start: field.selectionStart, end: field.selectionEnd },
       k = a?.id ? '#' + a.id : a?.dataset?.id ? `[data-id="${a.dataset.id}"]` : a?.dataset?.k ? `[data-k="${a.dataset.k}"]` : '';
     this.render();
     $$('#pbody .scroll').forEach((n, i) => (n.scrollTop = y[i] || 0));
@@ -1145,6 +1148,11 @@ export class UI {
     if (cell && card && getComputedStyle(card).position === 'sticky') {
       const over = cell.getBoundingClientRect().bottom + 10 - card.getBoundingClientRect().top;
       if (over > 0) box.scrollTop += over;
+    }
+    const input = draft && $('#build-name');
+    if (input) {
+      input.value = draft.value;
+      input.setSelectionRange(draft.start, draft.end);
     }
     if (k && $('#pbody ' + k)) $('#pbody ' + k).focus({ preventScroll: true });
   }
@@ -1220,7 +1228,7 @@ export class UI {
     $('#pbody').innerHTML =
       `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
-      `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button></div>${filters(this)}
+      `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>${filters(this)}
       <div class="cap"><span>Bag <b>${s.bag.length}</b> / ${D.BAG_SIZE}</span><button id="best" ${ups ? '' : 'disabled'}>Wear best</button><button id="junk" ${junk.length ? '' : 'disabled'}>Scrap ${junk.length || 'none'}</button></div>
       ${visible.length !== s.bag.length ? `<div class="filtered">${visible.length} shown · actions apply to these items <button id="clear-bag">Clear</button></div>` : ''}
       <div class="bag">${bag.map((b) => this.cell(b, b.slot, val.get(b))).join('')}${'<i class="cell"></i>'.repeat(pad)}</div>${s.bag.length ? '' : '<p class="note">Your bag is empty.</p>'}` +
@@ -1246,6 +1254,8 @@ export class UI {
         };
     };
     gearControls(this, on);
+    $('#gear-stats').onclick = () => openSheet(g);
+    if ($('#compare-item')) $('#compare-item').onclick = () => openSheet(g, { candidate: this.sel });
     const toBuild = (index) => {
       this.buildBook = { index };
       this.render();
@@ -1385,7 +1395,7 @@ export class UI {
       f
         ? `<div class="vs">${old ? delta(f.v - 1, 'overall', 1) : ''}${delta(f.d, 'damage', 1)}${delta(f.l, 'life')}${delta(f.r, 'armour')}</div>`
         : ''
-    }${buildLinks(g.s, it)}${signatureText(it)}${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st || l.k in incoming ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${this.trophy(it, L,
+    }${worn ? '' : '<button id="compare-item" class="quiet">Compare stats and powers</button>'}${buildLinks(g.s, it)}${signatureText(it)}${list('base', (l) => `<li>${l.text} ${it.dmg ? diff(avg(it) - avg(old)) : diff(arm(it) - arm(old))}</li>`)}${list('imp', (l) => `<li>${l.text} ${l.k in it.st || l.k in incoming ? '' : diff(l.v - sum(old, l.k), isPc(l.k))}</li>`)}${this.trophy(it, L,
       (l) => l.k in it.st ? '' : diff(sum(it, l.k) - sum(old, l.k), isPc(l.k)))}${list(
       'affix',
       (l) => `<li>${l.text} ${diff(sum(it, l.k) - sum(old, l.k), isPc(l.k))}${this.grade(l)}</li>`,
@@ -1686,14 +1696,9 @@ export class UI {
   arts() {
     const s = this.g.s,
       st = this.g.st,
-      avg = ((st.min + st.max) / 2) * (1 + st.inc),
       id = (this.skill ??= D.ORDER[0]),
       k = D.SKILLS[id],
-      off = s.lvl < k.lvl,
-      cost = this.g.costOf(id),
-      cd = this.g.cdOf(id),
-      hit = k.mult ? Math.round(avg * k.mult * (1 + (st['s_' + id] || 0))) : 0,
-      fact = (v, n) => `<div><b>${v}</b>${n}</div>`;
+      off = s.lvl < k.lvl;
     $('#pbody').innerHTML =
       `<div class="pick">${D.ORDER.map((q) => {
         const z = D.SKILLS[q],
@@ -1701,9 +1706,10 @@ export class UI {
         return `<button data-k="${q}" class="${q === id ? 'on' : ''} ${lk ? 'off' : ''}" aria-label="${z.name}"><span class="art">${skillArt(q)}</span><span class="nm">${lk ? 'Level ' + z.lvl : z.name}</span>${s.mods[q] ? '<i></i>' : ''}</button>`;
       }).join('')}</div>` +
       `<div class="scroll book ${off ? 'off' : ''}"><div class="face"><span class="art">${skillArt(id)}</span><div><h3>${k.name}</h3><p>${off ? `Unlocks at level ${k.lvl}. ` : ''}${k.text}</p></div></div>` +
-      `<div class="facts">${hit ? fact(brief(hit), 'damage') : ''}${fact(cost ? (st.blood ? Math.round(cost * 3) / 10 + '%' : Math.round(cost)) : 'Free', cost ? `${st.blood ? 'of your life' : 'Umbra'}${k.hold ? ' a second' : ''}` : 'no Umbra')}${cd > 1 ? fact(cd.toFixed(1) + 's', 'cooldown') : fact(k.hold ? 'Hold' : 'None', k.hold ? 'to keep going' : 'no cooldown')}</div>` +
+      skillFacts(st, id, s.mods[id]) +
       `<h4>${off ? 'What it can become' : 'Shape it one way'}</h4><div class="mods">${k.mods.map((m) => `<button data-k="${id + m.id}" data-s="${id}" data-m="${m.id}" class="${s.mods[id] === m.id ? 'on' : ''}" aria-pressed="${s.mods[id] === m.id}" ${off ? 'disabled' : ''}><b>${m.name}</b><span>${m.text}</span><em>${s.mods[id] === m.id ? 'Chosen' : 'Choose'}</em></button>`).join('')}</div></div>`;
     $('.book').insertAdjacentHTML('beforeend', reliquary(this.g, id));
+    $('#skill-sheet').onclick = () => openSheet(this.g, { skill: id });
     for (const b of $$('#reliquary [data-gem]')) b.onclick = () => {
       const gem = b.dataset.gem;
       s.socket = b.getAttribute('aria-pressed') === 'true' ? null : { id: gem, skill: id, eclipse: b.dataset.dark === '1' };

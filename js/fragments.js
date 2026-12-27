@@ -1,4 +1,5 @@
 import { SKILLS, OMENS } from './data.js';
+import { FORK_SCALE } from './skill_rules.js';
 
 export const FRAGMENTS = {
   verse: {
@@ -45,7 +46,7 @@ export function echo(g, a, face, x, z) {
     g.after(0.42, () => {
       for (const offset of fork ? [-0.42, 0, 0.42] : [0]) {
         const f = face + offset, d = gem.eclipse ? 10 * area : 0;
-        g.fissure(f + (gem.eclipse ? Math.PI : 0), scale * (fork ? 0.65 : 1), x + Math.sin(f) * d, z + Math.cos(f) * d, undefined, 'verse');
+        g.fissure(f + (gem.eclipse ? Math.PI : 0), scale * (fork ? FORK_SCALE : 1), x + Math.sin(f) * d, z + Math.cos(f) * d, undefined, 'verse');
       }
     });
   }
