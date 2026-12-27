@@ -1653,7 +1653,7 @@ function burnAway(g, e) {
     g.fx.ring(e.x, e.z, 13, 0xffb060, 0.9);
     g.fx.crack(e.x, e.z, 4.5, 30);
     land(g, e, e.x, e.z, 6);
-    g.fx.crest(e.x, e.z, 1, 9, 3.2, 0xa8401a, 0xffd070, { dur: 0.9, lean: 0.25, of: 2 });
+    g.fx.crest(e.x, e.z, 1, 9, 3.2, 0x1a0602, 0xff7a1a, { dur: 0.9, lean: 0.25, of: 4 });
     g.fx.scatter(LEAFLET, e.x, 4, e.z, 40, [...PINK, 0x3a2018], 10, { r: 2.5, g: 1.6, l0: 1.2, l1: 2.4 });
   });
   on(2.1, () => {
@@ -1771,7 +1771,7 @@ export function stagDie(g, e) {
   g.after(END, () => {
     g.slow = 1;
     g.freeze = 0.1;
-    fx.shatter('boss:stag', M.root, 0, 0, 1.7, 0.9);
+    fx.shatter('boss:stag', M.root, 0, 0, 1.7, 0.45);
     fx.sparks(cx, 2.5, cz, 60, [0xffc45a, 0xfff0c0, 0xb0406f], 22);
     fx.crack(cx, cz, 3.4, 9);
     g.post.wave(cx, 2, cz, 2.4, g.cam);

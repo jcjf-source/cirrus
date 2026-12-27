@@ -1,6 +1,6 @@
 // What mythics, sets, keystones, affixes, third modifiers and omens do. Combat, ai and loot call in through single lines:
 // dealt, onHit, onSlay, taken, slip, onHurt, cheat, onDodge, onSkill, onFire, onLand, onCaught, onNight.
-import { TAU, rand, pick } from './gfx.js';
+import { T, TAU, rand, pick } from './gfx.js';
 import { DROP, FLAME, SPARK } from './fx.js';
 import { ARC, BRILLIANT, CUT } from './fxkit.js';
 import { sfx } from './audio.js';
@@ -8,6 +8,7 @@ import * as D from './data.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
 
 // what the four sets add to a skill they change, so that a set shows before the numbers do
+const OATH = new T.Color(2.4, 0.8, 3.8);
 const EMBER = [0xffa855, 0xffd98a, 0xff7a3a],
   STORM = [0x76e5fd, 0xe6fbff, 0x9a8bff],
   MOON = [0xbd87ff, 0xf0e0ff, 0x5a35d0],
@@ -268,8 +269,11 @@ export const Powers = (Base) =>
       sfx('drink');
       sfx('roar');
       this.fx.shards(p.x, 1.6, p.z, 10, [0xbfa4ff, 0xffffff, 0xffd98a], 6); // the glass
-      this.fx.crest(p.x, p.z, 0.4, 3.6, 2.2, INK, LILAC, { dur: 0.6, lean: 0.3 });
-      this.fx.blast(p.x, p.z, 4, INK, LILAC, 0.6);
+      // the circle he swore in, and it breaking
+      this.fx.seal(p.x, p.z, 3.6, 1.4, 0xc060ff);
+      this.fx.crack(p.x, p.z, 3.2, 1.6, 0.3, 0x9a4bff);
+      this.fx.crest(p.x, p.z, 0.8, 2.6, 2.4, 0x14061c, 0xb060ff, { of: 4, dur: 0.7, lean: 0.25 });
+      for (let i = 0; i < 7; i++) this.fx.spike(p.x + Math.sin(i * 0.9) * 2.9, p.z + Math.cos(i * 0.9) * 2.9, 0.55, i * 0.02, { yaw: i * 0.9, lean: 0.35, hold: 0.4, hot: OATH });
       this.num(p, 'Oath broken', 'heal');
     }
 
@@ -316,6 +320,7 @@ export const Powers = (Base) =>
         md = this.s.mods[a.id];
       if (a.id === 'attack' && a.n < 2 && s.myth.horizon) this.crescent(f, a.n ? 1 : -1);
       if (a.id === 'fissure' && this.worn('condemned', 2)) this.embers(p.x, p.z, f, 9);
+      if (a.id === 'chain' && this.worn('butcher', 2)) this.fx.arc(p.x + Math.sin(f) * 1.6, 1.2, p.z + Math.cos(f) * 1.6, f, 4.6, 2.5, -1, 0x1c030e, 0xff9dbb, { dur: 0.5, inner: 0.05, tilt: 0.3 }); // one hook, all the way through
       if (a.id === 'chain' && this.worn('butcher', 2)) this.fx.claws(p.x + Math.sin(f) * 3.4, p.z + Math.cos(f) * 3.4, f, 5.5, 2.6, 0x2a0614, 0xe39ab2, 1.5);
       if (a.id === 'chain' && this.worn('butcher', 2)) this.fx.spill(p.x + Math.sin(f) * 4, p.z + Math.cos(f) * 4, f, 1.6, 5, 0x5a0a28, 0xe39ab2, 1.6);
       if (a.id === 'fissure' && md === 'stones') this.stones(p.x, p.z, f);

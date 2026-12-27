@@ -1,7 +1,7 @@
 // Shared vocabulary for the courts. All timings go through bossTurn, so Tailwind
 // speeds up the warning and the hit together and a dead boss cannot finish a cast.
 import { sfx } from './audio.js';
-import { boltOf, land, strike, wake } from './ruler_fx.js';
+import { boltOf, gore, land, ram, strike, wake } from './ruler_fx.js';
 
 const { sin, cos, PI, hypot, atan2 } = Math;
 export const point = ({ x, z }) => ({ x, z });
@@ -111,6 +111,7 @@ export class Turn {
     this.at(delay, () => {
       let hit = false, touched = false;
       this.strike();
+      ram(g, e, yaw, distance(start, stop), width);
       sfx('heavy');
       this.during(0.52, (u, dt) => {
         e.x = start.x + (stop.x - start.x) * u;
@@ -118,6 +119,7 @@ export class Turn {
         wake(g, e, yaw, dt, width * 0.36);
         if (!touched && distance(e, g.p) < width * 0.5) {
           touched = true;
+          gore(g, e, yaw);
           hit = g.bossHit(e.dmg * 1.2, e) || (g.practice?.safe && !(g.p.inv > 0));
         }
         if (u === 1) {

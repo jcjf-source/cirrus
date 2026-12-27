@@ -58,7 +58,7 @@ export const Skills = (Base) =>
       // the cut lies across the blow, as the camera sees it
       const rot = Math.atan2(-dz * 0.8, dx) + rand(-0.5, 0.5);
       if (crit) {
-        this.flash(BRILLIANT, x, y, z, rand(-0.35, 0.35), s * 1.15, s * 1.15, 0.2, 0x3a1500, GOLD);
+        this.flash(BRILLIANT, x, y, z, rand(-0.35, 0.35), s * 0.8, s * 0.8, 0.2, 0x3a1500, GOLD);
         this.flash(CUT, x, y, z, rot, Math.min(1.5, s * 1.5), s * 0.2, 0.17, INK, 0xffe2a0);
         this.sparks(x, y, z, 12, [GOLD, 0xffffff, edge], 17, dx, dz, 1.3);
         this.shards(x, y, z, 5, [0xffffff, 0xffd98a, 0x2a1420], 4, dx * 4, dz * 4);
