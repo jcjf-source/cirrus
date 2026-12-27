@@ -455,7 +455,7 @@ export class UI {
       i.my = y / l;
     };
     addEventListener('keydown', (e) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || $('#characters').open || $('#combat-report').open) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || $('dialog[open]')) return;
       if (e.target?.matches?.('input, textarea, select') && e.code !== 'Escape') return;
       if (e.code === 'KeyO' && this.g.dev && this.g.mode === 'play' && !this.covered) {
         this.g.practice.wide = !this.g.practice.wide;

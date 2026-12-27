@@ -446,15 +446,27 @@ export function baseStats(slot, base, il) {
   return imp;
 }
 
-function rollBase(il, rarity, slot, base, n, region) {
+// Practice comparisons use exactly the same bases, scaling and affix pools.
+// Midpoint rolls isolate a build change without seeding the combat RNG.
+export function referenceRare(il, slot, template, priority) {
+  const mid = (a, b) => (a + b) / 2;
+  const it = rollBase(il, 2, slot, template?.base ?? 0, 0, null, mid);
+  if (template) it.name = template.name;
+  const pool = affixPool(slot);
+  const lines = [...new Set([...priority, ...pool])].filter(k => pool.includes(k)).slice(0, 3);
+  for (const k of lines) it.st[k] = scaled(k, mid(AFF[k][0], AFF[k][1]), il);
+  return it;
+}
+
+function rollBase(il, rarity, slot, base, n, region, draw = rand) {
   const b = BASES[slot][base],
     g = grow(il),
     q = 1 + rarity * 0.06;
   const it = { id: ++uid, slot, base, rarity, il, st: {}, imp: baseStats(slot, base, il), temper: 0, name: b.name };
   if (slot === 'sword') {
     const f = 9 * g * q * (b.dm || 1);
-    it.dmg = [Math.round(f * rand(0.92, 1.08)), Math.round((f * 14 * rand(0.95, 1.12)) / 9)];
-  } else if (ARM[slot]) it.arm = Math.round(ARM[slot] * g * q * rand(0.9, 1.15));
+    it.dmg = [Math.round(f * draw(0.92, 1.08)), Math.round((f * 14 * draw(0.95, 1.12)) / 9)];
+  } else if (ARM[slot]) it.arm = Math.round(ARM[slot] * g * q * draw(0.9, 1.15));
   const pool = affixPool(slot);
   for (let i = 0; i < n && pool.length; i++) {
     const k = i === 0 ? prefer(pool, region?.affixes) : pick(pool);

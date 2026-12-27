@@ -40,7 +40,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
 2. Playtest the [Carry rewards and regional pools](LOOT.md#carry-rewards). Check that players can find a target, explain the difference between the two sun choices and identify a useful affix to graft.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
-4. Compare five Gladiator builds against packs and mobile rulers, then test the two Descent routes with ordinary gear. Record damage sources and whether both faces of each fragment earn a place.
+4. Compare five Gladiator builds and a gear-only control against packs and mobile rulers, then test both Descent routes with ordinary gear. Use **Combat report** to compare sources and export attempts. The [scripted input check](tools/trial-playtest.mjs) covers both fragment faces against Fountain Court and the Nine Doves. Player trials still need to establish whether both faces earn a place.
 5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.
 
 **Before expanding**, check whether players can explain where a power came from, predict how it behaves and find a reason to swap it. If one face wins every encounter, change its targeting or timing before adding sockets.
@@ -53,7 +53,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 - [ ] Identify class-specific nodes on the existing star chart.
 - [x] Add practice controls for bosses, gear, tiers and invulnerability.
 - [x] Add practice controls for the eight regional enemies, Fountain Court, the Trellis and individual mission links.
-- [ ] Add level controls, damage breakdown and horde performance measurements.
+- [x] Add level controls, six [repeatable Practice kits](README.md#practice-and-artwork), damage breakdowns and horde performance measurements.
 
 **Ready when** an old save survives a round trip, a second character can start cleanly and replaying an earlier realm leaves campaign progress intact.
 

@@ -126,7 +126,7 @@ class Core {
     try {
       const params = new URLSearchParams(location.search);
       this.dev = params.has('dev');
-      if (this.dev) this.practice = { ...practiceCrew(params.get('dev')), wide: params.has('wide') };
+      if (this.dev) this.practice = { ...practiceCrew(params.get('dev'), params), wide: params.has('wide') };
       this.account = this.practice?.account ?? loadAccount(localStorage);
     } catch {
       // An unreadable or newer save must never be replaced by the autosave.

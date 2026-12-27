@@ -53,6 +53,21 @@ DPS uses elapsed time in control of the character. Menus and cinematics are excl
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
 
+Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick a fixed outfit and choose the Light or Eclipse face. Changes apply on departure. Fixed levels pause XP. Choose **Earn XP** to resume. The level determines how many stars are assigned and which skills can be used. Each preset spends up to 12 points and leaves the rest for you. Lowering the level removes excess stars and skill choices from the active setup. Saved builds stay intact.
+
+These links start the Nine Doves at level 11. All six use the same gear scaling and three midpoint rolls per item. Encounters and critical hits still vary.
+
+| Practice link | What to try |
+|---|---|
+| [Rares only](http://localhost:8000/?dev=doves&level=11&kit=plain) | A baseline with no stars, skill choices or fragment. |
+| [Perfect finishers](http://localhost:8000/?dev=doves&level=11&kit=finish) | Time the third blow for Borrowed Hands and The Broken Hour. |
+| [Leap and split](http://localhost:8000/?dev=doves&level=11&kit=quake) | Trigger four lines on landing. Cast Earthsplitter yourself to echo it. |
+| [Whirlwind](http://localhost:8000/?dev=doves&level=11&kit=spin) | Use Black Chain and Silken Vow to set up a long spin. |
+| [Bleeding chains](http://localhost:8000/?dev=doves&level=11&kit=bleed) | Link the flock and hit bleeding enemies to regain life spent on skills. |
+| [Nightfall](http://localhost:8000/?dev=doves&level=11&kit=night) | Use critical hits to shorten the wait between double sword drops. |
+
+Change `dev=doves` to `dev=fountain` for a mixed pack, or append `&face=eclipse` to test the other face. Only URLs with `dev` activate these controls. Practice crews cannot be imported into the campaign through these settings.
+
 The full prototype remains available here, including 12 realms, 144 sites and all 66 bosses. The following modes are exclusive to Practice in this build.
 
 - **The Descent** takes you to the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
@@ -131,6 +146,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/swarm.js` | Draws every wisp from one instanced model |
 | `js/tide.js`, `js/horde.js` | The horde: hundreds of hounds, pilgrims and fledglings, how they move and fall, and the Tide; how they are drawn |
 | `js/combat_report.js`, `js/report_book.js` | Per-attempt damage, defeat advice, comparisons, performance sampling and report export |
+| `js/trials.js`, `js/trial_panel.js` | Repeatable Practice builds, level controls and previews |
 | `js/loadouts.js`, `js/build_book.js` | Saved builds, inventory checks, stat comparisons and outfit previews |
 | `js/loot.js`, `js/inventory.js`, `js/gear_actions.js` | Drops, equipping, lock and salvage rules, filters and forge transfers |
 | `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js` | Regional pools, signature rewards, combat triggers and the loot guide |
@@ -224,6 +240,7 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 
 | Check | Browser console |
 |---|---|
+| Six fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
 | Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
 | Deathless rewards for all courts, including overflow into the hold | `await (await import('./tools/playtest.mjs')).playtest({ relight: true })` |
 | All 14 early missions plus three later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
