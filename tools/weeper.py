@@ -206,18 +206,33 @@ def _facets():
 facets = _facets()
 
 
+# the planes it broke along: a place on each, and which way it faces. The first goes right through, a column's whole thickness;
+# the others knocked the near corners off, so that whoever stands before her sees into the break
+SNAP = [((0, 1168, -40), (0, 1, -.3)), ((102, 1102, 70), (.6, .52, .6)), ((-50, 1158, 60), (-.24, .7, .67)), ((-165, 1092, -10), (-.72, .66, .2)), ((165, 1078, -60), (.86, .5, .06))]
+
+
+def snapped(x, Y, z):
+    """how far a place is outside what is left of the neck"""
+    chips = facets(x, z).astype(f32)
+    o = None
+    for i, (p, n) in enumerate(SNAP):
+        n = np.array(n) / np.linalg.norm(n)
+        k = (x - p[0]) * n[0] + (Y - p[1]) * n[1] + (z - p[2]) * n[2] - chips * (1.5, 1.25, 1.25, 1, 1)[i]
+        o = k if o is None else np.maximum(o, k)
+    return o * .85
+
+
 def neck(x, Y, z):
     s = np.abs(x)
-    W = tab(Y, (860, 128), (940, 137), (1000, 137), (1040, 141), (1062, 160), (1082, 188), (1100, 207), (1130, 214))
-    zf = tab(Y, (860, 60), (980, 95), (1025, 93), (1080, 76), (1130, 66), (1180, 78), (1230, 92))
+    W = tab(Y, (860, 128), (940, 137), (1000, 138), (1040, 144), (1062, 158), (1082, 176), (1100, 188), (1130, 192))
+    zf = tab(Y, (860, 60), (980, 95), (1025, 95), (1080, 90), (1130, 90), (1180, 96), (1230, 100))
     zb = tab(Y, (860, -120), (940, -153), (1020, -173), (1050, -194), (1078, -226), (1120, -245))
     c, D = (zf + zb) / 2, (zf - zb) / 2
     p = 2.1
     k = (np.abs(x / W) ** p + np.abs((z - c) / D) ** p + 1e-9) ** (1 / p)
     d = (k - 1) * np.minimum(W, D) * .9
     d = smax(d, (840 - Y) * .8, 30)
-    cut = Y - (1082 + .5 * (z + 225) - .3 * s + facets(x, z).astype(f32))
-    return smax(d, cut * .8, 3)
+    return smax(d, snapped(x, Y, z), 1.2)
 
 
 def marble(x, Y, z, parts=False):
@@ -514,7 +529,7 @@ def metal(front_z, back_z, F3):
 
 
 # ---------- how she lies: metres on the floor of the hall, y up, z towards whoever looks at her ----------
-LAY = dict(turn=.05, back=-.6, over=.95, size=.58, up=1.44)
+LAY = dict(turn=.05, back=-.5, over=.93, size=.58, up=1.54)
 
 
 def lie(P, N=None):
@@ -553,7 +568,7 @@ def rock(rng, r):
 
 
 # where the pieces of her shoulders lie: x, z, how large, how far sunk
-ROCKS = [(-1.22, .62, .46, .1), (-.62, 1.12, .4, .08), (-.98, 1.3, .2, .05), (-.12, 1.36, .2, .05), (1.86, .72, .36, .08), (1.5, 1.42, .24, .06), (1.98, -.35, .3, .06), (-1.72, .98, .17, .04), (.82, 1.66, .15, .03),
+ROCKS = [(-1.22, .62, .46, .1), (-.62, 1.12, .4, .08), (-.98, 1.3, .2, .05), (-.12, 1.36, .2, .05), (1.8, .66, .36, .2), (1.5, 1.42, .24, .11), (1.98, -.35, .3, .15), (-1.72, .98, .17, .04), (.82, 1.66, .15, .03),
          (-1.55, 1.62, .085, .02), (.12, 1.85, .07, .01), (1.1, 1.98, .08, .02), (2.12, 1.4, .1, .02), (-2.1, .35, .1, .02), (1.75, 1.95, .055, .01), (-1.15, 1.85, .05, .01), (2.35, .3, .07, .01), (-2.25, 1.15, .06, .01)]
 
 
