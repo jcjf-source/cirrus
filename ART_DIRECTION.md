@@ -85,7 +85,7 @@ The six original rulers now have home realms on the [Firmament](README.md#try-th
 | Realm | Boss reference | Environment |
 |---|---|---|
 | Halcyon Shelf | [Aurelienne, the Kindly Light](concept-art/mobs/turnarounds/turnaround_06_aurelienne_boss.jpg) | [Halcyon Terraces](concept-art/zones/zone_01_halcyon_terraces.png) |
-| Painted Orchards | [Florimond, the Well Fed](concept-art/bosses/turnaround_florimond_bare_hands.png) | Uses existing skies. Open for concepts |
+| Painted Orchards | [Florimond, the Well Fed](concept-art/bosses/turnaround_florimond_bare_hands.png) | Follows [Blossom Trellis](concept-art/realms/02_painted_orchards/option_a_blossom_trellis.jpg): white daylight and white porcelain, from `js/porcelain.js` and the `porcelain` palette |
 | Thousand Lamps | [Ignace, the Lamplighter](concept-art/bosses/turnaround_ignace_open.png) | [Cloister of Candles](concept-art/zones/zone_02_cloister_of_candles.png) |
 | Choir Stair | [Evensong, the Voice of All](concept-art/bosses/turnaround_evensong_shattered_unison.png) | [Rose Window Reliquary](concept-art/zones/zone_03_rose_window_reliquary.png) |
 | Ivory Throne | [Sorrel, the First to Kneel](concept-art/bosses/turnaround_sorrel_cracked_champion.png) | Uses existing skies. Open for concepts |

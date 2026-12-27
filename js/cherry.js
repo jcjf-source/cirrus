@@ -242,4 +242,14 @@ export function cypressLeaves(K, R, x, y, z, h, tone) {
 export function bedLeaves(K, R, x, y, z, tone) {
   leaf(K, R, x, y + R(0.06, 0.16), z, R(-0.3, 0.3), 1, R(-0.3, 0.3), R(0.12, 0.19), tone, R(0.2, 0.8));
 }
+// leaves along a climbing stem. m: where the thing it climbs has been put
+export function vineLeaves(K, R, stem, m, n, tone) {
+  const v = new T.Vector3(),
+    k = m.getMaxScaleOnAxis();
+  for (let i = 0; i < n; i++) {
+    v.fromArray(R.pick(stem)).applyMatrix4(m);
+    const [a, b, c] = [R(-1, 1), R(-0.4, 1), R(-0.3, 1)];
+    leaf(K, R, v.x + a * 0.2 * k, v.y + b * 0.16 * k, v.z + c * 0.2 * k, a, b, c, R(0.14, 0.23) * k, tone, R(0.3, 0.9));
+  }
+}
 export const elderBloom = (B, R, m, tones) => bloom(B, R, TREES.elder.crown, m, { size: 0.62, thick: 22, tones });

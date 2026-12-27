@@ -6,6 +6,8 @@ import * as D from './data.js';
 import { orchardAI, poseOrchard } from './orchard_ai.js';
 import { shelfAI } from './shelf_ai.js';
 import { guardCount } from './shelf.js';
+import { lampAI } from './lamplit_ai.js';
+import { overhear, stairAI } from './stairway_ai.js';
 import { wheel } from './flock.js';
 
 // the great ones. o r R: a blow that comes down lands this far ahead, is shown this wide, and reaches this far. s: how far a sweep is
@@ -53,7 +55,9 @@ export const Ai = (Base) =>
         }
       }
       this.bolts = this.bolts.filter((b) => b.l > 0);
-      this.shots.draw(this.bolts, 1, this.time);
+      const more = this.quills?.filter((q) => !q.it.dead); // feathers on a string are flown by their own move, and only drawn here
+      this.quills = more?.length ? more : null;
+      this.shots.draw(more?.length ? this.bolts.concat(...more.map((q) => q.list)) : this.bolts, 1, this.time);
     }
     /* ---------- the crowd as a whole ---------- */
     // Turns are taken: each kind of attack has a few tokens, held from the wind-up to the end of the blow.
@@ -149,7 +153,8 @@ export const Ai = (Base) =>
     chorus(dt) {
       this.songCd ??= new Map();
       for (const [id, k] of this.packs) {
-        if (k.choir.length < 3) continue;
+        // a Prefect counts them in
+        if (k.choir.length < 3 || k.all.some((e) => e.kind === 'prefect' && !e.dead)) continue;
         const c = (this.songCd.get(id) ?? 1.4) - dt;
         this.songCd.set(id, c);
         const L = k.choir.filter((e) => !e.dead && e.st === 'chase' && !(e.stun > 0) && !(e.fear > 0) && e.pd < 12);
@@ -283,7 +288,7 @@ export const Ai = (Base) =>
           e.cue = cue;
           u.uFlashC.value.set(cue ? DANGER : 0xffffff);
         }
-        u.uFlash.value = Math.max(e.flash * (e.kind === 'boss' ? 0.3 : 0.6), cue ? 0.55 : e.broke > 0 ? 0.2 + 0.15 * Math.sin(this.time * 14) : 0);
+        u.uFlash.value = Math.max(e.flash * (e.kind === 'boss' ? 0.11 : 0.6), cue ? 0.55 : e.broke > 0 ? 0.2 + 0.15 * Math.sin(this.time * 14) : 0);
         const blessed = e.emp > 0;
         if (blessed !== !!e.wasBlessed) {
           e.wasBlessed = blessed;
@@ -303,6 +308,7 @@ export const Ai = (Base) =>
           e.bleed -= dt;
           if (Math.floor(e.bleed * 2) < q) {
             this.hit(e, this.bleedMul(), { dot: 1 });
+            this.fx.drip(e.x, e.m?.h ? Math.min(1.5, e.m.h * 0.55) : 1, e.z, e.r);
             if (e.dead) continue;
           }
         }
@@ -403,7 +409,7 @@ export const Ai = (Base) =>
         if (kv > 7.5 && this.mob.length) this.shove(e.x, e.z, e.r + 0.9, 8);
         if (!rushing) {
           if (kv > 5.5 && !e.dead) this.crash(e, kv);
-          else if (e.st === 'charge') this.gore(e);
+          else if (e.st === 'charge' && e.kind !== 'stall') this.gore(e);
           else w.clampPos(e, e.r);
         }
         if (e.dead) continue;
@@ -540,6 +546,7 @@ export const Ai = (Base) =>
       e.st = 'wind';
       e.w0 = e.w = t / e.sp;
       if (kind) e.tele = this.fx.decal(kind, e.x, e.z, { dur: e.w, ...o });
+      if (kind && this.node?.realm === 'stair') overhear(this, e, kind, o);
       e.hush = sfx('warn_' + (e.d.voice || e.kind), e.w, this.pan(e.x));
     }
     land(e, t) {
@@ -559,6 +566,8 @@ export const Ai = (Base) =>
         e.m.atk = clamp(1 - e.w / e.w0, 0, 0.98);
       }
       if (orchardAI[e.kind]) return orchardAI[e.kind](this, e, dt, d, ang, go, sp);
+      const own = lampAI[e.kind] ?? stairAI[e.kind];
+      if (own) return own(this, e, dt, d, ang, go, sp);
       if (shelfAI[e.kind]) return shelfAI[e.kind](this, e, dt, d, ang, go, sp);
       if (e.kind === 'wisp') {
         if (e.leader && wheel(this, e, dt, go)) return;

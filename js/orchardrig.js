@@ -1,8 +1,11 @@
 // The bones of those who wait in the Painted Orchards, standing as they are painted in concept-art/bosses/roster/02_painted_orchards, and what they
 // are made of (js/orchardmaps.js, by tools/orchard.py). Joints are written in the painting's own pixels: [out from the middle, down the page, forward].
 // Shared by js/orchardbody.js and the scripts that sculpt them (tools/orchard.mjs).
-import MAPS from './orchardmaps.js';
+import ORCHARD from './orchardmaps.js';
+import NIGHT from './nightmaps.js';
+import { NIGHTS } from './nightrigs.js';
 
+const MAPS = { ...ORCHARD, ...NIGHT };
 const { hypot, sin, cos, PI } = Math;
 const unit = (v) => {
     const l = hypot(...v) || 1;
@@ -81,6 +84,7 @@ const RIGS = {
       blossom: { tile: 'blossom', cut: 1, rough: 0.75, dim: 0.82 }, leaf: { tile: 'leaf', cut: 1, rough: 0.7 },
     },
   },
+  ...NIGHTS, // the Thousand Lamps and the Choir Stair
 };
 export const ARMS = 10;
 // how high each of a trellis's columns snaps, in millimetres, his left and his right
@@ -97,7 +101,7 @@ export function rigOf(name) {
     up = {},
     at = ([x, y, z], s = 1) => [x * K * s, (R.floor - y) * K, z * K];
   for (const [name, over, p, to, back] of R.tree)
-    for (const [n, s] of name.includes('*') ? [['L', 1], ['R', -1]] : [['', 1]]) {
+    for (const [n, s] of name.includes('*') ? [['L', 1], ['R', -1]] : [['', /^[kjt]\d*R$/.test(name) ? -1 : 1]]) {
       const id = name.replace('*', n),
         from = over?.replace('*', n);
       let f;
