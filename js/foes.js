@@ -1,6 +1,6 @@
 // The creatures of light: porcelain, gold leaf, something burning inside.
 import { T, CASTER, glowMat, charMat, part } from './gfx.js';
-import { wispModel } from './wisp.js';
+import { wispHere, wispModel } from './wisp.js';
 import { BOSSES } from './bosses.js';
 import { hartModel } from './hart.js';
 import { stillModel, KINDS } from './horde.js';
@@ -66,7 +66,8 @@ const broken = {};
 export function shatterGeo(kind) {
   if (kind.startsWith('boss:')) kind = BOSSES[kind.slice(5)].body || kind;
   if (kind === 'boss:aurelienne') kind = 'boss'; // she was here first
-  if (broken[kind]) return broken[kind];
+  const as = kind === 'wisp' && wispHere() ? 'wisp:painted' : kind; // cut again once its painting has come
+  if (broken[as]) return broken[as];
   const m = foeModel(kind);
   m.update(0, 0, 0);
   const posed = m.bake?.(); // a skinned model hands over its own frozen shape
@@ -107,7 +108,7 @@ export function shatterGeo(kind) {
     }
   });
   m.free();
-  return (broken[kind] = fracture(kind, P, N, C));
+  return (broken[as] = fracture(kind, P, N, C));
 }
 
 // A breakable has one stationary painted mesh. Reuse the same cuts and
