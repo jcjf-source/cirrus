@@ -27,7 +27,7 @@ const FETCH = {
 
   // bellbearer: to come
 
-  // seraph: to come
+  seraph: () => Promise.all([import('./mesh/foe_seraph.js'), import('./local_seraph.js')]),
 
   // hart: to come
 
