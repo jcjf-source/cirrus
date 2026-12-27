@@ -7,6 +7,7 @@
 // Metres, from the middle of what it stands on; +z looks at the middle of the court. Geometry and material are shared: dispose of neither.
 import { T, pbr } from './gfx.js';
 import { sheet } from './painted.js';
+import { sceneryBundle } from './scenery_load.js';
 import { seeThrough, wind } from './props.js';
 import { lots } from './parcel.js';
 
@@ -16,7 +17,7 @@ export const PROP_REALMS = Object.keys(FETCH);
 export const fetchProps = (realm) =>
   !FETCH[realm]
     ? Promise.resolve(false)
-    : (asked[realm] ??= Promise.all([FETCH[realm](), sheet(`art/prop/${realm}.webp`)]).then(
+    : (asked[realm] ??= sceneryBundle([FETCH[realm](), sheet(`art/prop/${realm}.webp`)],
         ([m]) => {
           for (const [name, parts] of Object.entries(m.default)) here[name] = { realm, parts, geo: {} };
           return true;

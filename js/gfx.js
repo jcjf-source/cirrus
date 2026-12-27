@@ -483,10 +483,24 @@ export const puff = (col) =>
     x.fillRect(0, 0, 128, 128);
     return c;
   })());
+// The island and the portrait studio share a generator and its blur targets.
+// Each call still owns a separate reflection map.
+const generators = new WeakMap();
+export function reflections(r, scene, blur) {
+  if (!generators.has(r)) {
+    const generator = new T.PMREMGenerator(r);
+    generators.set(r, generator);
+    r.domElement.addEventListener('webglcontextlost', () => {
+      generator.dispose();
+      generators.delete(r);
+    }, { once: true });
+  }
+  return generators.get(r).fromScene(scene, blur);
+}
+
 // The sky as metal sees it: a wide warm light on one side, a pale band low down, dark cloud above and stone below.
-let pmrem, dome;
+let dome;
 export function mirror(r, { top = 0x262b3a, low = 0xe2c184, ground = 0x6b5a4c, sun = 0xfff6e6, dir = [-22, 19, 13] } = {}) {
-  pmrem ??= new T.PMREMGenerator(r);
   if (!dome) {
     dome = new T.Scene();
     dome.add(
@@ -525,7 +539,7 @@ export function mirror(r, { top = 0x262b3a, low = 0xe2c184, ground = 0x6b5a4c, s
   u.gr.value.set(ground);
   u.sun.value.set(sun);
   u.d.value.set(...dir).normalize();
-  return pmrem.fromScene(dome, 0.02);
+  return reflections(r, dome, 0.02);
 }
 // Real armour, for the hero alone. `mark` says where: x y a place in the engravings, z how much of it is metal (half: mail).
 const PLATE = {
@@ -642,6 +656,26 @@ export function part(geo, mat) {
   m.castShadow = true;
   return m;
 }
+// On context loss the CPU models stay intact. Let Three drop the old GPU
+// handles and their disposal callbacks now, before the restored renderer
+// uploads the same geometry. Shared pieces are released only once.
+export function releaseMeshes(...roots) {
+  const resources = new Set();
+  const add = m => {
+    if (!m) return;
+    resources.add(m);
+    if (m.map && !m.map.isRenderTargetTexture) resources.add(m.map);
+  };
+  for (const root of roots) root?.traverse(o => {
+    if (o.geometry) resources.add(o.geometry);
+    if (o.isInstancedMesh) resources.add(o);
+    if (o.skeleton?.boneTexture) resources.add(o.skeleton.boneTexture);
+    if (Array.isArray(o.material)) o.material.forEach(add);
+    else add(o.material);
+  });
+  for (const resource of resources) resource.dispose();
+}
+
 export function disposeTree(o) {
   o.traverse((m) => {
     if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose();

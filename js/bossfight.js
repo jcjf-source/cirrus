@@ -6,6 +6,7 @@ import { QUILL } from './bolts.js';
 import { land, sweep } from './ruler_fx.js';
 import { sfx, setMood } from './audio.js';
 import { BOSSES } from './bosses.js';
+import { syncWarning, warningTime } from './attack_shapes.js';
 import * as D from './data.js';
 
 const PI = Math.PI,
@@ -54,7 +55,7 @@ export const BossFight = (Base) =>
       e.marks = [];
       e.immune = true;
       e.B = B;
-      Object.assign(e, D.bossLife(e.max, this.s.first));
+      Object.assign(e, D.bossLife(e.max, this.s.first, this.threat));
       this.boss = e;
       this.openRing();
       w.lock = { x: B.x, z: B.z, r: B.r };
@@ -122,6 +123,7 @@ export const BossFight = (Base) =>
       e.turnId++;
       for (const m of e.marks) this.fx.kill(m);
       e.marks = [];
+      e.frameTarget = null;
       e.fix = false;
       e.shield = 0;
     }
@@ -183,9 +185,26 @@ export const BossFight = (Base) =>
           pose: (n, flip) => M.pose(n, flip),
           mark: (kind, x, z, o) => {
             const m = this.fx.decal(kind, x, z, { ...o, dur: o.dur * q });
+            syncWarning(this.tasks, m);
             if (o.tell) m.tell = o.tell;
             e.marks.push(m);
             return m;
+          },
+          // During the Saint's arena-wide tests, show the middle of the
+          // floor on narrow screens. Leave the choice of refuge to the player.
+          frameCourt: (t) => {
+            const start = this.rt;
+            e.frameTarget = (player) => {
+              if (this.cam.aspect >= 1 || player.dead || !live()) return;
+              // Ease out from the rim with the camera clock. Leave four
+              // metres on each side for the halo or the gap.
+              const u = clamp((this.rt - start) / 0.45, 0, 1);
+              return {
+                x: lerp(player.x, B.x, u), z: lerp(player.z, B.z, u),
+                span: u * Math.hypot(player.x - B.x, player.z - B.z) + 8,
+              };
+            };
+            c.at(t, () => { e.frameTarget = null; });
           },
           // the end of a move: she sags for `open` seconds, then gathers herself
           end: (t, open = 0) => {
@@ -302,6 +321,10 @@ export const BossFight = (Base) =>
             const a = f.a + f.curl * t,
               X = x + Math.sin(a) * r,
               Z = z + Math.cos(a) * r;
+            if (this.swatBolt(X, Z)) {
+              f.gone = true;
+              continue;
+            }
             const h = a + Math.atan2(f.curl * r, f.v),
               q = L[i];
             q.x = X;
@@ -310,7 +333,7 @@ export const BossFight = (Base) =>
             q.vz = Math.cos(h) * 9;
             q.r = 0.4 * Math.min(1, 0.3 + t * 4);
             fly.list.push(q);
-            if (Math.hypot(p.x - X, p.z - Z) < 0.7 && this.hero.lift < 1 && !p.dead && p.inv <= 0) {
+            if (Math.hypot(p.x - X, p.z - Z) < 0.7 && !this.avoidBolt()) {
               this.bossHit(dmg, null, move);
               f.gone = true;
               this.fx.burst(X, 1, Z, 6, [DANGER, 0xffffff], 5);
@@ -325,20 +348,22 @@ export const BossFight = (Base) =>
     }
     // a wall of light that runs out across the floor, with one gap in it
     wave(x, z, gap, half, R, v, dmg) {
-      const p = this.p,
-        arc = TAU - half * 2,
+      const arc = TAU - half * 2,
+        edge = 0.5,
         seed = rand(1);
       let done = false;
       return this.fx.add(null, (R - 1) / v, (k) => {
-        const r = 1 + (R - 1) * k,
-          d = Math.hypot(p.x - x, p.z - z);
+        const r = 1 + (R - 1) * k;
         // light, standing up. The red line at the foot of it is where it hurts
         const al = Math.min(1, (1 - k) * 6);
-        this.fx.warnings.add(false, x, z, gap + PI, 0.075, r + 0.12, 0, PI - half, 1, DANGER, al, 0, Math.max(0.05, r - 0.85));
+        this.fx.warnings.add(false, x, z, gap + PI, 0.075, r + edge, 0, PI - half, 1, DANGER, al, 0, r - edge);
         this.fx.wall(x, z, gap + PI, arc, r, 1.9, k * 0.5, 0xc9741e, 0xfff0c4, al, seed);
         this.fx.wall(x, z, gap + PI, arc, r + 0.05, 0.5, k * 0.5, DANGER, 0xffb09a, al, seed + 0.4);
-        if (!done && Math.abs(d - r) < 0.5 && this.hero.lift < 1 && Math.abs(angDiff(gap, Math.atan2(p.x - x, p.z - z))) > half + 0.03)
-          done = this.bossHit(dmg, null, 'clap');
+        if (!done && this.hero.lift < 1) {
+          const inside = (a, b) => Math.abs(Math.hypot(a - x, b - z) - r) < edge &&
+            Math.abs(angDiff(gap, Math.atan2(a - x, b - z))) > half;
+          done = this.blow(null, inside, dmg, 'boss', 'clap');
+        }
       });
     }
 
@@ -357,13 +382,14 @@ export const BossFight = (Base) =>
             s = k % 2;
           pose('cock', s);
           mark('cone', e.x, e.z, { r, half, yaw: f, dur: t, tell: 'Wing sweep' });
-          sfx('warn', t);
+          sfx('warn', t / e.sp);
           at(t - 0.09, () => pose('strike', s));
           at(t, () => {
             sweep(this, e, e, f, r, half, s ? -1 : 1);
             sfx('heavy');
             this.shake(0.4);
-            if (Math.hypot(p.x - e.x, p.z - e.z) < r && Math.abs(angDiff(f, Math.atan2(p.x - e.x, p.z - e.z))) < half) this.bossHit(dm * 1.25, null, 'sweep');
+            this.blow(null, (x, z) => Math.hypot(x - e.x, z - e.z) < r &&
+              Math.abs(angDiff(f, Math.atan2(x - e.x, z - e.z))) < half, dm * 1.25, 'boss', 'sweep');
           });
         });
       end(n * beat + 0.15, 1.2);
@@ -386,7 +412,7 @@ export const BossFight = (Base) =>
             land(this, e, x, z, r);
             this.shake(0.2);
             sfx('boom');
-            if (Math.hypot(p.x - x, p.z - z) < r) this.bossHit(dm, null, 'spears');
+            this.blow(null, (X, Z) => Math.hypot(X - x, Z - z) < r, dm, 'boss', 'spears');
           });
         });
       end(n * 0.24 + 0.95, 0.75);
@@ -412,14 +438,16 @@ export const BossFight = (Base) =>
       end(2.5, 1);
     }
     // hands wide, hands together: a wall goes out from between them, and the gap is where she lets you live
-    clapMove(e, { at, end, pose, mark, home, p, B, dm, two }) {
+    clapMove(e, { at, end, pose, mark, home, frameCourt, p, B, dm, two }) {
       e.fix = true;
       home(0.65);
       pose('spread');
       sfx('choir');
       const n = two ? 3 : 1,
-        half = 0.46,
+        half = 0.49,
         dir = Math.random() < 0.5 ? 1 : -1;
+      const duration = 0.45 + n * 1.25 + 0.25;
+      frameCourt(duration);
       let gap = 0;
       for (let k = 0; k < n; k++) {
         const t0 = 0.45 + k * 1.25,
@@ -429,11 +457,11 @@ export const BossFight = (Base) =>
           pose('spread');
           mark('cone', B.x, B.z, { r: B.r, half: PI - half, yaw: gap + PI, dur: t, a: 0.8, tell: 'Find the wedge' });
           mark('cone', B.x, B.z, { r: B.r, half, yaw: gap, dur: t + 0.5, c: 0x5a35d0, solid: 1, a: 0.55 });
-          sfx('warn', t);
+          sfx('warn', t / e.sp);
         });
         at(t0 + t - 0.12, () => pose('clap'));
         at(t0 + t, () => {
-          this.wave(B.x, B.z, gap, half, B.r, 12.5, dm * 1.1);
+          e.marks.push(this.wave(B.x, B.z, gap, half, B.r, 12.5, dm * 1.1));
           this.fx.sparks(e.x + Math.sin(e.face) * 1.8, 2.6, e.z + Math.cos(e.face) * 1.8, 24, [0xffc45a, 0xffffff], 16);
           this.post.wave(e.x, 2, e.z, 1.4, this.cam);
           this.shake(0.5);
@@ -441,10 +469,10 @@ export const BossFight = (Base) =>
           sfx('heavy');
         });
       }
-      end(0.45 + n * 1.25 + 0.25, 1.3);
+      end(duration, 1.3);
     }
     // she folds herself up like something asleep, then opens
-    cocoonMove(e, { at, end, pose, mark, p, dm, two }) {
+    cocoonMove(e, { at, end, pose, mark, dm, two }) {
       e.fix = true;
       pose('cocoon');
       sfx('choir');
@@ -473,11 +501,11 @@ export const BossFight = (Base) =>
         const L = [];
         for (let r = 0; r < rows; r++)
           for (let j = 0; j < arms; j++) L.push({ a: a0 + (j / arms) * TAU + r * 0.2 * dir, t: r * 0.17, v: 6.2, curl: 0.42 * dir });
-        this.plumes(e.x, e.z, L, dm * 0.55, 'plumes');
+        e.marks.push(this.plumes(e.x, e.z, L, dm * 0.55, 'plumes'));
         land(this, e, e.x, e.z, radius);
         this.shake(0.55);
         sfx('big');
-        if (Math.hypot(p.x - e.x, p.z - e.z) < radius) this.bossHit(dm * 1.2, null, 'cocoon');
+        this.blow(null, (x, z) => Math.hypot(x - e.x, z - e.z) < radius, dm * 1.2, 'boss', 'cocoon');
         for (let r = 1; r < rows; r += 3) at(r * 0.17, () => sfx('bolt'));
       });
       at(t + 0.35, () => pose('spread'));
@@ -516,12 +544,13 @@ export const BossFight = (Base) =>
           mark('line', e.x - Math.sin(f) * reach, e.z - Math.cos(f) * reach, {
             len: travel + 2 * reach, w: 2 * reach, yaw: f, dur: t, tell: 'Winged rush',
           });
-          sfx('warn', t);
+          sfx('warn', t * q);
           at(t - 0.1, () => pose('dive'));
           at(t, () => {
             let l = travel,
               lay = 9,
               done = false;
+            const inside = (x, z) => Math.hypot(x - e.x, z - e.z) < reach;
             sfx('heavy');
             this.tasks.push((s) => {
               if (!live()) return false;
@@ -534,9 +563,9 @@ export const BossFight = (Base) =>
                 this.fx.lance(e.x - Math.sin(f) * 4, e.z - Math.cos(f) * 4, f, 5, 3.4, 0x9a6a2c, 0xfff0c4, { dur: 0.36, y: 1 });
                 this.fx.scatter(FEATHER, e.x, 1.4, e.z, 2, IVORY, 4, { g: 1.4, s0: 0.5, s1: 0.95 });
               }
-              if (!done && Math.hypot(p.x - e.x, p.z - e.z) < reach) {
-                done = true;
-                if (this.bossHit(dm * 1.2, null, 'charge')) {
+              if (!done) {
+                done = inside(p.x, p.z);
+                if (this.blow(null, inside, dm * 1.2, 'boss', 'charge')) {
                   p.vx += Math.cos(f) * 12;
                   p.vz -= Math.sin(f) * 12;
                 }
@@ -561,31 +590,35 @@ export const BossFight = (Base) =>
         width = 2.7,
         hold = 2.8;
       mark('line', e.x, e.z, { len, w: width, yaw: f, dur: t, tell: 'Tracking beam' });
-      sfx('warn', t);
+      sfx('warn', t / e.sp);
       at(t, () => {
         let l = hold,
           tk = 0;
         const bm = this.fx.decal('line', e.x, e.z, {
-            len,
-            w: width,
-            yaw: f,
-            dur: hold,
-            solid: 1,
-            track: (m) => {
-              m.rotation.y = f;
-            },
-          });
-        e.marks.push(
-          bm,
-          this.fx.add(null, hold, (z) => {
-            const w = Math.min(1, z * 14) * Math.min(1, (1 - z) * 9);
-            this.fx.beamLane(e.x + Math.sin(f) * 0.8, e.z + Math.cos(f) * 0.8, f, len, 2.9 * w + 0.2, z * hold, 0xc9741e, 0xffe6ae, 1, 1.5);
-            // what it does to the floor on the way
-            const d = rand(2, len - 2),
-              s = rand(-0.7, 0.7);
-            this.fx.mote(e.x + Math.sin(f) * d + Math.cos(f) * s, 0.4, e.z + Math.cos(f) * d - Math.sin(f) * s, { c: 0xffc861, vy: rand(1.5, 4), s: rand(0.2, 0.5), l: 0.5 });
-          }),
-        );
+          len,
+          w: width,
+          yaw: f,
+          dur: hold,
+          solid: 1,
+          track: (m) => {
+            m.rotation.y = f;
+          },
+        });
+        const ray = this.fx.add(null, hold, (z) => {
+          const w = Math.min(1, z * 14) * Math.min(1, (1 - z) * 9);
+          this.fx.beamLane(e.x + Math.sin(f) * 0.8, e.z + Math.cos(f) * 0.8, f, len, 2.9 * w + 0.2, z * hold, 0xc9741e, 0xffe6ae, 1, 1.5);
+          // what it does to the floor on the way
+          const d = rand(2, len - 2),
+            s = rand(-0.7, 0.7);
+          this.fx.mote(e.x + Math.sin(f) * d + Math.cos(f) * s, 0.4, e.z + Math.cos(f) * d - Math.sin(f) * s, { c: 0xffc861, vy: rand(1.5, 4), s: rand(0.2, 0.5), l: 0.5 });
+        });
+        bm.elapsed = ray.elapsed = () => warningTime(hold, l);
+        e.marks.push(bm, ray);
+        const inside = (x, z) => {
+          const X = x - e.x, Z = z - e.z;
+          const along = X * Math.sin(f) + Z * Math.cos(f);
+          return along > 0 && along < len && Math.abs(X * Math.cos(f) - Z * Math.sin(f)) < width / 2;
+        };
         sfx('big');
         this.tasks.push((s) => {
           if (!live()) return false;
@@ -594,18 +627,14 @@ export const BossFight = (Base) =>
           f += clamp(angDiff(f, Math.atan2(p.x - e.x, p.z - e.z)), -0.62 * s * e.sp, 0.62 * s * e.sp);
           e.face = f;
           this.shake(0.15);
-          const X = p.x - e.x,
-            Z = p.z - e.z,
-            al = X * Math.sin(f) + Z * Math.cos(f),
-            ac = Math.abs(X * Math.cos(f) - Z * Math.sin(f));
-          if (al > 0 && al < len && ac < width / 2 && tk <= 0 && this.bossHit(dm * 0.6, null, 'beam')) tk = 0.35;
+          if (tk <= 0 && this.blow(null, inside, dm * 0.6, 'boss', 'beam')) tk = 0.35;
           return l > 0;
         });
       });
       end(t + hold * e.sp + 0.05, 1.3);
     }
     // the whole floor burns; only the dark is safe
-    judgeMove(e, { at, end, pose, mark, home, p, B, dm, q }) {
+    judgeMove(e, { at, end, pose, mark, home, frameCourt, B, dm, q }) {
       e.fix = true;
       home(0.8);
       pose('judge');
@@ -619,6 +648,7 @@ export const BossFight = (Base) =>
           r = rand(5, 9);
         S.push({ x: B.x + Math.sin(f) * r, z: B.z + Math.cos(f) * r });
       }
+      frameCourt(t);
       mark('circle', B.x, B.z, { r: B.r, dur: t, a: 0.8, tell: 'Reach the dark' });
       for (const s of S) {
         e.marks.push(this.fx.pool(s.x, s.z, safe, t * q + 0.7));
@@ -633,22 +663,24 @@ export const BossFight = (Base) =>
         this.fx.crest(B.x, B.z, 1, B.r, 3, 0xc9741e, 0xfff0c4, { of: 1, dur: 0.7, lean: 0.15 });
         this.fx.ring(B.x, B.z, B.r, 0xffe0a0, 0.6);
         for (const s of S) this.fx.crest(s.x, s.z, 3.2, 2.7, 2.2, 0x3a1a78, 0xd3b4ff, { of: 3, dur: 0.6, lean: -0.1 }); // the light breaks round them
-        if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < safe)) this.bossHit(dm * 2, null, 'judge');
+        this.blow(null, (x, z) => !S.some((s) => Math.hypot(x - s.x, z - s.z) < safe), dm * 2, 'boss', 'judge');
       });
       end(t + 0.35, 1.2);
     }
     // she prays inside a halo. Break it and she falls open; let her finish and it bursts and mends her
-    pray(e, { at, end, pose, mark, home, live, B, dm, q }) {
+    pray(e, { at, end, pose, mark, home, frameCourt, live, B, dm, q }) {
       const T0 = 6.6,
         R = 2.35,
         N = 10,
         full = (e.shield = e.baseLife * 0.055);
       e.fix = true;
       home(0.7);
+      frameCourt(T0);
       pose('pray');
       sfx('choir');
       this.ui.say('Hush. I am praying for you.');
-      this.ui.toast('Break the halo or the arena burns', 2600);
+      const instruction = 'Break the halo or the arena burns';
+      this.ui.toast(instruction, 2600);
       const G = new T.Group(),
         mat = new T.MeshBasicMaterial({ color: new T.Color(0xffa030).multiplyScalar(1.8) }),
         arc = new T.TorusGeometry(R, 0.13, 6, 6, (TAU / N) * 0.86).rotateX(PI / 2),
@@ -674,12 +706,12 @@ export const BossFight = (Base) =>
       for (let i = 0; i < 2; i++)
         at(2.3 + i * 2, () => {
           const a = rand(TAU);
-          this.plumes(
+          e.marks.push(this.plumes(
             e.x,
             e.z,
             Array.from({ length: 9 }, (_, j) => ({ a: a + (j / 9) * TAU, t: 0, v: 5, curl: i ? -0.2 : 0.2 })),
             dm * 0.5, 'quills',
-          );
+          ));
           sfx('bolt');
         });
       this.tasks.push((s) => {
@@ -715,6 +747,7 @@ export const BossFight = (Base) =>
         e.vuln = 3;
         e.next = 3.6 * q;
         pose('spent');
+        this.ui.dismissToast(instruction);
         this.ui.say('No… I had not finished…');
         sfx('shatter');
         sfx('finish');
@@ -845,7 +878,11 @@ export const BossFight = (Base) =>
       e.dead = true;
       this.bossHush(e);
       this.tasks = [];
-      if (this.p.dead) this.after(0.55, () => this.over()); // you took each other with you
+      if (this.p.dead) {
+        // A lingering effect can finish the fight after the defeat panel opened.
+        if (this.mode === 'dead') this.ui.retryCost();
+        else this.after(0.55, () => this.over());
+      }
       for (const it of this.fx.items) this.fx.kill(it);
       for (const f of [...this.foes])
         if (f !== e && f.pack === 'boss') {

@@ -2,6 +2,12 @@
 
 One base can support an ordinary drop, a rare, a mythic, a set piece and several boss trophies. The campaign has **36 bases, four sets and ten trophy sources**. [Practice](README.md#practice-and-artwork) includes all 66 sources. The base supplies its name, silhouette and innate stats. The roll, forge and powers change how the item plays.
 
+## Champion prizes
+
+The crowned fighter in a pack drops two items and six piles of shards. Their prize is always Rare or better. Look for the champion crest above it. The prize lands first and you can collect it from a little farther away. If you leave it behind, it goes to the ship’s hold.
+
+Choose **Champion prizes** in your bag or the hold, or search for the enemy’s name. The item card remembers who dropped it, even after forging. Automatic scrapping on pickup skips these prizes. You can still include an ordinary champion rare in a scrap review or use it at the forge. **Lock** a favourite to keep it safe.
+
 ## Carry rewards
 
 Choose **Gear → Find loot** to compare boss rares, deathless trophies, featured sets and mythics. **Show on chart** selects the destination and the relevant sun choice. You can still change the tier before departing. A secret court stays hidden until its clue is solved.
@@ -61,7 +67,9 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 
 Open **Ship’s hold** from Gear or the Firmament when items are waiting. A full bag sends bonus rewards here. Changing a build can also move spare gear here.
 
-When you open the Firmament after a clear or leave an island, the ship collects missed set pieces and mythics. A save or export keeps the same rolls, even while a boss drop is still falling. Ordinary gear and loose shards still need to be collected on the island.
+When you open the Firmament after a clear or leave an island, the ship collects missed champion prizes, set pieces and mythics. A save or export keeps the same rolls, even while a boss drop is still falling.
+
+After a clear, choose **Review drops** on the Firmament to retrieve ordinary gear still on the island. You can compare individual items or claim the filtered list, highest rarity first. If the bag fills up, choose **Manage bag** and come back before sailing. Leaving the island or reloading ends this opportunity. Pick up loose shards on foot.
 
 Filter by slot or type, compare a piece, then claim one or as many matching items as fit. The first items shown move first. Claiming leaves your equipment, item locks and saved builds unchanged.
 
@@ -102,7 +110,7 @@ All 14 set pieces have distinct inventory icons. See the turnarounds for [The Co
 | Vigil of the Long Night | Helm, chest | Amulet, ring | Violet and pearl |
 | The Butcher’s Due | Gloves, boots | Amulet | Oxblood and copper |
 
-The Condemned has a painted helm, chest and boots with moving chains, plus its own sword, Condemned Man’s Answer. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination.
+The Condemned has a painted helm, chest and boots with moving chains, plus its own sword, Condemned Man’s Answer. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination. The pit's chest has no mantle, so his back shows (`bare` in [hero.js](js/hero.js)), and none of the waistcloth, because its suit has rags of its own (`cloth`). The other two base chests hang a longer mantle from under the collar (`hang`). `BUILD` in the same file makes every suit leaner than it was sculpted, all by the same amount, so that any piece still fits any other.
 
 ## Featured set rewards
 
@@ -113,7 +121,7 @@ Each branch duel guarantees one piece on the crew’s first win, with either sun
 | Asset | Current coverage | Where to hook it up |
 |---|---|---|
 | Weapon silhouettes | Six base profiles and one set blade | [Blade geometry](js/sword.js) and [guards and grips](tools/swords.mjs). The blade runs up +Y with the cutting edge across X. `swordLook` in [items.js](js/items.js) selects the model independently of the saved base. [Gear](js/gear.js) fetches the painted models on demand. |
-| Wearable armour | Three base looks per slot plus painted pieces from all four sets | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
+| Wearable armour | Three painted base looks per slot (Pit Gladiator, Duskborn Champion, Eclipse Sovereign) plus painted pieces from all four sets | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
 | Jewellery | Five ring and five amulet icons | [Icons](js/icons.js) cover every piece. The full Storm set also shows the ring on the Gladiator. |
 | Painted icons | 54 paintings covering 36 bases, 14 set pieces and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Named blades use the `icon` in [items.js](js/items.js). Other items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
 

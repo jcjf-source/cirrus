@@ -108,20 +108,25 @@ const quietly = (r, f) => {
     layer = r.getActiveCubeFace(),
     clear = r.autoClear;
   r.autoClear = false;
-  f();
-  r.autoClear = clear;
-  r.setRenderTarget(on, layer);
+  try {
+    f();
+  } finally {
+    r.autoClear = clear;
+    r.setRenderTarget(on, layer);
+  }
 };
+// Keep one material for each pass, like the shared triangle. Releasing a
+// program while its draw is still queued can race parallel shader compilation.
+// A new island changes the sky uniforms, never the underlying shaders.
+const density = paint(NOISE, { z: { value: 0 } });
 function noiseTex(r) {
   if (noise && !blank(r, noise)) return noise.texture;
   noise ??= new T.WebGL3DRenderTarget(N3, N3, N3, { depthBuffer: false });
   Object.assign(noise.texture, { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, wrapR: T.RepeatWrapping, minFilter: T.LinearFilter, magFilter: T.LinearFilter });
-  const m = paint(NOISE, { z: { value: 0 } });
   for (let i = 0; i < N3; i++) {
-    m.uniforms.z.value = (i + 0.5) / N3;
-    shoot(r, m, noise, i);
+    density.uniforms.z.value = (i + 0.5) / N3;
+    shoot(r, density, noise, i);
   }
-  m.dispose();
   noise.done = true;
   return noise.texture;
 }
@@ -129,6 +134,11 @@ function noiseTex(r) {
 /* ---------- the three pictures ---------- */
 // where the sun stands over the cloud sea: ahead of the camera, up and to the right, as in every painting of these islands
 export const HIGH = new T.Vector3(0.52, 0.62, -0.62).normalize();
+const sea = paint(TILE, { N: { value: null }, L: { value: HIGH } });
+const puff = paint(PUFFS, { N: { value: null }, L: { value: HIGH }, id: { value: new T.Vector2() } });
+const light = { value: new T.Vector3() };
+const sky = paint(SKY, { N: { value: null }, L: light, seed: { value: 0 }, open: { value: 1 } });
+const rays = paint(RAYS, { src: { value: null }, L: light });
 let tile, puffs;
 export const seaTile = (rich) => (tile ??= target(rich ? 2048 : 1024, rich ? 2048 : 1024));
 export const puffSheet = (rich) => (puffs ??= target(rich ? 2048 : 1024, rich ? 1024 : 512, { wrapS: T.ClampToEdgeWrapping, wrapT: T.ClampToEdgeWrapping }));
@@ -137,38 +147,41 @@ export const skyPicture = (rich) => target(rich ? 4096 : 2048, rich ? 768 : 384,
 export function bakeSea(r) {
   if (!tile || !blank(r, tile)) return;
   quietly(r, () => {
-    const m = paint(TILE, { N: { value: noiseTex(r) }, L: { value: HIGH } });
-    strips(r, m, tile, 8);
-    m.dispose();
+    sea.uniforms.N.value = noiseTex(r);
+    strips(r, sea, tile, 8);
     tile.done = true;
   });
 }
 export function bakePuffs(r) {
   if (!puffs || !blank(r, puffs)) return;
   quietly(r, () => {
-    const m = paint(PUFFS, { N: { value: noiseTex(r) }, L: { value: HIGH }, id: { value: new T.Vector2() } });
+    puff.uniforms.N.value = noiseTex(r);
     puffs.scissorTest = true;
     for (let i = 0; i < 8; i++) {
-      m.uniforms.id.value.set(i % 4, i >> 2);
+      puff.uniforms.id.value.set(i % 4, i >> 2);
       puffs.scissor.set(((i % 4) * puffs.width) / 4, ((i >> 2) * puffs.height) / 2, puffs.width / 4, puffs.height / 2);
-      shoot(r, m, puffs);
+      shoot(r, puff, puffs);
     }
     puffs.scissorTest = false;
-    m.dispose();
     puffs.done = true;
   });
 }
 export function bakeSky(r, pic, dir, { seed = 0, open = 1 } = {}) {
   if (!blank(r, pic)) return;
   quietly(r, () => {
-    const raw = target(pic.width, pic.height, { generateMipmaps: false, minFilter: T.LinearFilter, wrapT: T.ClampToEdgeWrapping }),
-      m = paint(SKY, { N: { value: noiseTex(r) }, L: { value: dir }, seed: { value: seed }, open: { value: open } }),
-      k = paint(RAYS, { src: { value: raw.texture }, L: { value: dir } });
-    strips(r, m, raw, 16);
-    strips(r, k, pic, 4);
-    m.dispose();
-    k.dispose();
-    raw.dispose();
-    pic.done = true;
+    const raw = target(pic.width, pic.height, { generateMipmaps: false, minFilter: T.LinearFilter, wrapT: T.ClampToEdgeWrapping });
+    try {
+      light.value.copy(dir);
+      sky.uniforms.N.value = noiseTex(r);
+      sky.uniforms.seed.value = seed;
+      sky.uniforms.open.value = open;
+      rays.uniforms.src.value = raw.texture;
+      strips(r, sky, raw, 16);
+      strips(r, rays, pic, 4);
+      pic.done = true;
+    } finally {
+      rays.uniforms.src.value = null;
+      raw.dispose();
+    }
   });
 }

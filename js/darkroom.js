@@ -1,10 +1,18 @@
 // How the portrait on the Gear screen and in the Armoury is taken. He stands still and is drawn once, so nothing here has to be fast:
 // the shutter opens many times, each time with the lamp and the sky in a slightly different place, and what falls on the film adds up to
 // soft shadows, dark hollows and clean edges. The game itself uses none of this.
-import { T, rng } from './gfx.js';
+import { T, rng, reflections } from './gfx.js';
+import { sheet } from './painted.js';
 import * as LIFT from './lift.js';
 
 const K = T.ShaderChunk;
+
+// The cloth is fully usable with or without the thread painting. Both
+// panels share the same optional texture, even across a context restore.
+const thread = { value: null };
+export function warmThread() {
+  if (!thread.value) return sheet('art/gear/gladiator-thread.webp').then(t => thread.value = t, () => null);
+}
 
 /* ---------- surfaces ---------- */
 // What years of blows do to steel. red: height. green: how rubbed it is. blue: the dirt that stays in the hollows
@@ -136,7 +144,14 @@ export function finish(mat, kind) {
     put('void main() {', COMMON + 'void main() {');
     put('#include <lights_physical_pars_fragment>', TRUE_FALL());
     put('#include <aomap_fragment>', OPEN);
-    if (kind === 'plate') {
+    if (kind === 'armour') {
+      // The underlying rig and outfit are the same ones used in combat.
+      // Carry the finish of each equipped slot into the close-up.
+      s.vertexShader = 'attribute float finishTier; varying float vTier;\n' +
+        s.vertexShader.replace('void main() {', 'void main() { vTier=finishTier;');
+      f = '#define FITTING\nvarying float vTier;\n' + f;
+    }
+    if (kind === 'plate' || kind === 'armour') {
       put(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
@@ -174,10 +189,24 @@ export function finish(mat, kind) {
             vec3 st=mix(vec3(.185,.19,.205),vec3(.50,.505,.52),smoothstep(.3,.8,rubbed))*clamp(.6+tone*1.5,.5,1.2);
             st=mix(st,vec3(.075,.058,.045),soil*.7);
             vec3 bz=mix(vec3(.80,.47,.18),vec3(.98,.69,.34),smoothstep(.35,.75,rubbed)); bz=mix(bz,vec3(.17,.10,.045),soil*.5);
+            #ifdef FITTING
+              // Soot-blackened steel and copper, blued steel and gilt,
+              // black enamel with the bright high edges of a sovereign.
+              float pit=1.-step(.5,vTier), crown=step(1.5,vTier);
+              vec3 temper=mix(vec3(.56,.73,.86),vec3(.41,.40,.4),pit);
+              temper=mix(temper,vec3(.24,.205,.33),crown);
+              float edge=smoothstep(.3,.98,vWear)*(.42+.36*rubbed);
+              st*=mix(temper,vec3(1.08),edge);
+              bz*=mix(vec3(1.,.95,.76),vec3(.65,.54,.49),pit);
+              bz*=1.+.28*crown;
+            #endif
             diffuseColor.rgb=mix(diffuseColor.rgb,st,iron); diffuseColor.rgb=mix(diffuseColor.rgb,bz,plate*br);
             diffuseColor.rgb*=1.-.6*plate*cut.g*(1.-smoothstep(.2,.5,cut.r));
             metalnessFactor=mix(metalnessFactor,1.,plate); metalnessFactor*=1.-.5*soil*plate;
             roughnessFactor=mix(roughnessFactor,mix(.46,.2,smoothstep(.3,.8,rubbed))+.34*soil-.03*br,plate);
+            #ifdef FITTING
+              roughnessFactor+=plate*(.12*pit-.025*crown)*(1.-edge);
+            #endif
             // leather and cloth: worn smooth on top, dark in the grain
             float soft=1.-max(plate,mail); diffuseColor.rgb*=mix(1.,.72+.42*smoothstep(.3,.7,w0.r),soft); roughnessFactor=mix(roughnessFactor,.72-.24*rubbed,soft);
           } else {
@@ -189,6 +218,8 @@ export function finish(mat, kind) {
         #include <lights_physical_fragment>`,
       );
     } else if (kind === 'cloth') {
+      s.uniforms.uThread = thread;
+      f = 'uniform sampler2D uThread;\n' + f;
       put(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
@@ -198,6 +229,22 @@ export function finish(mat, kind) {
           // creases, and the nap of old wool
           vec3 p=vec3(vW.xy*vec2(1.6,1.1),0.), px=dFdx(p), py=dFdy(p), z=vec3(0.,0.,1.); float h=wornAt(p,z).r; dh+=vec2(wornAt(p+px,z).r-h,wornAt(p+py,z).r-h)*.012;
           normal=bent(normal,dh); diffuseColor.rgb*=1.5+.5*smoothstep(.35,.7,h); }`,
+      );
+      put(
+        '#include <lights_physical_fragment>',
+        `{ // uSlung distinguishes the mantle from the three panels of the waistcloth.
+           // Follow the woven coordinates so the thread wraps round the folds.
+           float u=vW.z/max(vW.w,.001);
+           vec2 xy=mix(vec2((u-.5)*1.04+.5,(vW.y-.458)*2.44+.5),
+                       vec2((u-.5)*1.52+.5,(vW.y-.445)*1.97+.5),uSlung);
+           vec4 stitch=texture2D(uThread,xy);
+           float k=stitch.a*(1.-step(2.,vW.x))*.93;
+           normal=bent(normal,vec2(dFdx(k),dFdy(k))*.0004);
+           diffuseColor.rgb=mix(diffuseColor.rgb,stitch.rgb*.85,k);
+           metalnessFactor=mix(metalnessFactor,.24,k);
+           roughnessFactor=mix(roughnessFactor,.55,k);
+         }
+         #include <lights_physical_fragment>`,
       );
     }
     s.fragmentShader = f;
@@ -217,28 +264,24 @@ export const PANES = [
   [0xffffff, 4, [0, 7, 0.4], 5, 2.4],
   [0xb08a66, 0.7, [0, -4, 3], 9, 7],
 ];
-function reflections(r) {
-  const s = new T.Scene(), made = [];
+// Keep the seven light cards for the renderer's lifetime, like the sky dome.
+// The backdrop also shares a shader with the next PMREM bake. Disposing it
+// between bakes can race parallel shader compilation on mobile.
+let windows;
+function lightCards() {
+  const s = new T.Scene();
   const hall = new T.Mesh(new T.SphereGeometry(20, 32, 16), new T.MeshBasicMaterial({ color: new T.Color(0.055, 0.058, 0.075), side: T.BackSide }));
   s.add(hall);
-  made.push(hall);
   for (const [c, k, at, w, h] of PANES) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide }));
     m.position.set(...at);
     m.lookAt(0, 1.2, 0);
     s.add(m);
-    made.push(m);
   }
-  const gen = new T.PMREMGenerator(r), t = gen.fromScene(s, 0.012).texture;
-  gen.dispose();
-  for (const m of made) {
-    m.geometry.dispose();
-    m.material.dispose();
-  }
-  return t;
+  return s;
 }
 
-export const LIGHT = { key: 3.4, cold: 2.6, warm: 1.9, sky: 1.15, room: 0.9, soft: 0.95 };
+export const LIGHT = { key: 2.3, cold: 1.5, warm: 1.65, sky: 0.86, room: 0.51, soft: 1.1 };
 export function room(r, L = LIGHT) {
   const s = new T.Scene(),
     lamp = (c, k, x, y, z) => {
@@ -263,7 +306,7 @@ export function room(r, L = LIGHT) {
   lamp(0x9db8ff, L.cold, 4.5, 3.5, -4.5);
   lamp(0xffb070, L.warm, -5, 2.4, -3.6);
   s.fog = new T.Fog(0, 0, 900); // too far off to be seen: with it what glows on him is drawn as it is in the world, by the programs already there
-  s.environment = reflections(r);
+  s.environment = reflections(r, windows ??= lightCards(), 0.012).texture;
   s.environmentIntensity = L.room;
   const floor = new T.Mesh(new T.PlaneGeometry(9, 9), new T.ShadowMaterial({ opacity: 0.72 }));
   // only near him, so that no shadow is cut off by the edge of the picture
@@ -328,7 +371,7 @@ const kit = () =>
       { t: { value: null }, g: { value: null }, light: { value: 1 }, bloom: { value: 1 }, share: { value: 1 }, px: { value: new T.Vector2() } },
     ),
   });
-export const FILM = { light: 1.05, bloom: 0.4, glare: 1.7 };
+export const FILM = { light: 0.93, bloom: 0.17, glare: 1.7 };
 // A picture of W by H real pixels that takes n exposures, as many at a time as there is time for: shoot(k) takes the next k, print()
 // develops what there is so far onto a canvas of that size, free() has to be called at the end. The renderer is left as it was found
 export function sitting(r, S, cam, W, H, n) {

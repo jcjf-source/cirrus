@@ -1,12 +1,16 @@
 // The pictures of the menus. All are paintings, cut from concept-art/ by tools/uikit.py, but for the islands and the loudspeaker, which are drawn here as SVG.
 import { BASES } from './items.js';
-import { PORTRAITS, FOE_ART, ITEM_ART, STAGE_ART } from './icon_index.js';
+import { PORTRAITS, FOE_ART, ITEM_ART, STAGE_ART, FORM_ART } from './icon_index.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
 export const skillArt = (id) => pic(id);
+export const formArt = id => FORM_ART.has(id) ? pic('form-' + id, 'form-art') : '';
 export const glyph = (id) => pic('glyph-' + id);
 export const omenArt = (id) => pic('omen-' + id);
 // what is running on you: a skill, or a state with a picture of its own
-export const buffArt = (id) => pic(['hunger', 'oath', 'gift', 'still', 'husk'].includes(id) ? 'buff-' + id : id);
+export function buffArt(id) {
+  if (id === 'riposte') return skillArt('attack');
+  return pic(['hunger', 'oath', 'gift', 'still', 'husk'].includes(id) ? 'buff-' + id : id);
+}
 // who waits at the end. met: false shows only that somebody is there
 export function bossArt(id, met = true) {
   const key = id === 'banquet' && !PORTRAITS.has(id) ? 'table' : id;
@@ -18,12 +22,11 @@ export const foeArt = id => FOE_ART.has(id) ? pic('foe-' + id, 'emblem') : '';
 
 /* ---------- what can be worn ---------- */
 // A base can get its own icon before the matching blade or set model is ready.
-// mythics with a painting of their own
-const MYTHIC = { crown: 'helm-crown', grasp: 'gloves-grasp', wing: 'boots-wing', heart: 'amulet-heart' };
+export const hasMythArt = (slot, myth) => !!myth && ITEM_ART.has(slot + '-' + myth);
 export function itemArt(slot, base = 0, myth, set) {
   const piece = set + '-' + slot, direct = BASES[slot]?.[base]?.icon ?? slot + '-' + base;
   if (set && ITEM_ART.has(piece)) return pic('item-' + piece);
-  if (myth && ITEM_ART.has(MYTHIC[myth])) return pic('item-' + MYTHIC[myth]);
+  if (hasMythArt(slot, myth)) return pic('item-' + slot + '-' + myth);
   const key = slot === 'sword' && !ITEM_ART.has(direct) ? 'sword-' + (BASES.sword[base]?.look ?? base) : direct;
   return pic('item-' + key);
 }

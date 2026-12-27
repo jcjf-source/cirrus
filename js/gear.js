@@ -6,6 +6,9 @@ import { sheet } from './painted.js';
 
 const FETCH = {
   bellringer: () => import('./mesh/blade_bellringer.js'),
+  pit: () => import('./mesh/pit.js'),
+  duskborn: () => import('./mesh/duskborn.js'),
+  sovereign: () => import('./mesh/sovereign.js'),
   condemned: () => import('./mesh/condemned.js'),
   answer: () => import('./mesh/blade_answer.js'),
   headsman: () => import('./mesh/blade_headsman.js'),
@@ -100,12 +103,13 @@ export function paints(mat) {
         // the painter has put in the shine already: it only answers to the light a little more than stone would
         .replace(
           '#include <lights_physical_fragment>',
-          `if(laid>.5){ diffuseColor.rgb=skin*mix(vec3(1.36,1.5,1.72),vec3(1.62,1.62,1.62),gilt); metalnessFactor=mix(mix(.22,.5,gilt),.9,vArt2.w)*(1.-dull); roughnessFactor=mix(mix(.46,.38,gilt),.85,dull)+.1*gP; }
+          `float cloth=0.; if(laid>.5){ diffuseColor.rgb=skin*mix(vec3(1.36,1.5,1.72),vec3(1.62,1.62,1.62),gilt); cloth=(1.-step(.015,abs(vColor.r-.2)+abs(vColor.g-.2)))*(1.-clamp(vColor.b*5.05,0.,1.)); metalnessFactor=mix(mix(.22,.5,gilt),.9,vArt2.w)*(1.-dull)*(1.-cloth); roughnessFactor=mix(mix(mix(.46,.38,gilt),.85,dull),.95,cloth)+.1*gP; diffuseColor.rgb*=mix(vec3(1.),vec3(1.16,1.04,.9),cloth); }
           // where he drips he is black himself, lacquered, and only what is gold on him stays gold
           float gold=laid>.5?gilt:br, ink=uWet*(1.-uCoat)*(laid>.5?1.:max(plate,mail))*(1.-gold);
           if(uWet>0.){ diffuseColor.rgb=mix(diffuseColor.rgb*(1.+.25*uWet*(1.-uCoat)*gold),diffuseColor.rgb*.1+.003,ink); metalnessFactor*=1.-ink; roughnessFactor=mix(roughnessFactor,.17+.1*gP,ink); }
           if(ooze>0.){ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.03+.002,ooze); metalnessFactor*=1.-ooze; roughnessFactor=mix(roughnessFactor,.12,ooze); }
-          #include <lights_physical_fragment>`,
+          #include <lights_physical_fragment>
+          material.specularColor*=1.-cloth; material.specularF90*=1.-cloth;`,
         )
         // and the edges are lit in the painting
         .replace('outgoingLight+=uRim*', 'outgoingLight+=uRim*(1.-.75*laid)*(1.-ooze)*(1.-.6*ink)*')

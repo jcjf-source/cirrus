@@ -1,6 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ageActions, clearActions, coolingSoon, queueAction, ATTACK_BUFFER, ROLL_BUFFER } from '../js/action_buffer.js';
+import { ageActions, canBufferRoll, clearActions, consumeRoll, coolingSoon, queueAction, ATTACK_BUFFER, ROLL_BUFFER } from '../js/action_buffer.js';
+import { recoverSkills } from '../js/combat_timing.js';
+import { DODGE_TIME } from '../js/skill_rules.js';
+
+test('a dodge at the recharge boundary still has time for one follow-up', () => {
+  for (const hz of [15, 20, 24, 30, 45, 60, 90, 120, 144]) {
+    const dt = Math.min(0.034, 1 / hz);
+    for (const rate of [0.5, 1, 1.25]) {
+      const p = { dodges: 0, dodgeT: DODGE_TIME - ROLL_BUFFER * rate, leaps: 2, cds: {} };
+      assert.ok(canBufferRoll(p, rate));
+      assert.ok(!canBufferRoll({ ...p, dodgeT: p.dodgeT - 0.001 }, rate));
+      queueAction(p, 'dodge');
+      queueAction(p, 'fissure');
+      for (let i = 0; i < hz && !p.dodges; i++) {
+        recoverSkills(p, dt, 4, 1, rate);
+        if (p.dodges) {
+          assert.ok(p.rollBuffer > 0);
+          consumeRoll(p);
+        }
+        ageActions(p, dt);
+      }
+      assert.equal(p.dodges, 1);
+      assert.equal(p.rollBuffer, 0);
+      ageActions(p, 0.3); // reached the cancel window
+      assert.equal(p.buf, 'fissure');
+      ageActions(p, 0.16);
+      assert.equal(p.buf, null);
+    }
+  }
+});
 
 test('presses keep a roll and one follow-up, and an ordinary swing cannot erase a skill', () => {
   const p = {};

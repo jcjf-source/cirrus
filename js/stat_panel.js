@@ -2,8 +2,9 @@
 // this dialog, with the selected item or preset still in place on return.
 import { ORDER, SKILLS } from './data.js';
 import { glyph, skillArt, itemArt } from './icons.js';
-import { heroSheet, statText } from './sheet.js';
+import { heroSheet, statDelta, statText } from './sheet.js';
 import { skillPreview } from './skill_rules.js';
+import { islandItems } from './hold.js';
 
 const $ = id => document.getElementById(id);
 const number = n => Math.round(n).toLocaleString('en-GB');
@@ -13,6 +14,7 @@ const unit = s => s.repeat > 1 ? s.unit + ' (×' + s.repeat + ')' : s.duration ?
 const cadence = s => s.interval ? statText(1 / s.interval) + ' hits/s' :
   s.cd ? statText(s.cd, 's') + (s.charges > 1 ? ' × ' + s.charges + ' charges' : ' cooldown') : 'No cooldown';
 const resource = s => s.cost ? (s.life ? 'life' : 'Umbra') + (s.interval ? '/s' : '') : '';
+const range = s => s.duration ? '' : number(s.low) + '–' + number(s.high);
 
 export function skillFacts(st, id, mod) {
   const s = skillPreview(st, id, mod);
@@ -24,10 +26,8 @@ export function skillFacts(st, id, mod) {
 }
 
 function delta(a, b, unit, reverse = false) {
-  if (b == null || statText(a, unit) === statText(b, unit)) return '';
-  const d = a - b;
-  const text = unit === '×' ? statText(Math.abs(d)) : statText(Math.abs(d), unit);
-  return `<i class="${(d > 0) !== reverse ? 'more' : 'less'}">${d > 0 ? '+' : '−'}${text}</i>`;
+  const text = statDelta(a, b, unit);
+  return text && `<i class="${(a > b) !== reverse ? 'more' : 'less'}">${text}</i>`;
 }
 const list = rows => rows.map(r => `<div class="sheet-source"><span>${r.from}</span><b>${r.text}</b></div>`).join('');
 
@@ -54,18 +54,19 @@ function skills(now, old, changes, focus) {
     const s = now.skills[id], k = SKILLS[id], ref = old?.skills[id];
     const d = s.duration ? delta(s.duration, ref?.duration, 's') :
       delta(Math.round(s.hit), ref && Math.round(ref.hit));
-    const changed = ref && (d || s.mod !== ref.mod || s.cost !== ref.cost || s.life !== ref.life ||
-      s.cd !== ref.cd || s.interval !== ref.interval || s.charges !== ref.charges);
+    const differentRoll = ref && range(s) !== range(ref);
+    const changed = ref && (d || differentRoll || s.mod !== ref.mod || unit(s) !== unit(ref) ||
+      cost(s) !== cost(ref) || resource(s) !== resource(ref) || cadence(s) !== cadence(ref));
     if (changes && !changed) return '';
     const single = s.duration ? 'Gain 40 Umbra, 30% damage and 20% attack speed.' :
-      'Roll ' + number(s.low) + '–' + number(s.high) + (s.repeat > 1 ? ' ' + s.unit : ' per hit') + '.';
+      'Roll ' + range(s) + (s.repeat > 1 ? ' ' + s.unit : ' per hit') + '.';
     const detail = s.mod ? k.mods.find(m => m.name === s.mod).text : '';
-    const previous = changed ? `<p>Equipped · ${ref.mod || 'Original'} · ${value(ref)} ${unit(ref)} · ${cost(ref)} ${resource(ref)} · ${cadence(ref)}</p>` : '';
+    const previous = changed ? `<p>Equipped · ${ref.mod || 'Original'} · ${value(ref)} ${unit(ref)}${differentRoll ? ' · Roll ' + range(ref) : ''} · ${cost(ref)} ${resource(ref)} · ${cadence(ref)}</p>` : '';
     const lines = [id === 'roar' ? 'roard' : 's_' + id, 'cd_' + id].flatMap(key =>
       (now.byKey[key] || []).map(r => ({ ...r, from: r.from + (key.startsWith('cd_') ? ' · cooldown reduction' : '') })));
     return `<details class="sheet-skill" ${id === focus ? 'open' : ''}><summary>
       ${skillArt(id)}<span><b>${k.name}</b><small>${s.locked ? 'Level ' + k.lvl : s.mod || 'Original'}</small></span>
-      <span><b>${value(s)} ${d}</b><small>${unit(s)}</small></span>
+      <span><b>${value(s)} ${d}</b><small>${unit(s)}</small>${differentRoll && !d ? '<small>Roll ' + range(s) + '</small>' : ''}</span>
       <span class="sheet-cadence">${cost(s)} ${resource(s)} · ${cadence(s)}</span></summary>
       <div class="sheet-sources">${previous}<p>${single} ${detail}</p>
         ${lines.length ? '<small>Skill bonuses</small>' + list(lines) : ''}
@@ -88,10 +89,11 @@ function powers(now, old, changes) {
     changes ? '' : '<p class="sheet-explain">Equip a boss rare, trophy, mythic power, set bonus or fragment, or chart a keystone to see it here.</p>';
 }
 
-export function openSheet(g, { candidate, preset, skill } = {}) {
+export function openSheet(g, { candidate, preset, skill, island = false } = {}) {
   if ($('stat-sheet')) return;
+  const trigger = document.activeElement?.id;
   const hero = g.s;
-  const item = hero.bag.includes(candidate) || hero.parcel.includes(candidate) ? candidate : null;
+  const item = hero.bag.includes(candidate) || hero.parcel.includes(candidate) || (island && islandItems(g).includes(candidate)) ? candidate : null;
   const current = heroSheet(hero, g.threat);
   const compare = preset ? { ...hero, ...preset.change } : item ? { ...hero, gear: { ...hero.gear, [item.slot]: item } } : null;
   const preview = compare && heroSheet(compare, g.threat);
@@ -131,7 +133,13 @@ export function openSheet(g, { candidate, preset, skill } = {}) {
   };
   if (compare) $('only-changes').onchange = draw;
   $('sheet-close').onclick = () => modal.close();
-  modal.onclose = () => modal.remove();
+  modal.onclose = () => {
+    modal.remove();
+    // A resized Gear or Skills panel replaced the opener while Stats was up.
+    const target = trigger && $(trigger);
+    if (target && document.activeElement === document.body) target.focus({ preventScroll: true });
+    if (target && document.activeElement === target) target.scrollIntoView({ block: 'nearest' });
+  };
   draw();
   modal.showModal();
 }

@@ -1,19 +1,22 @@
 // A short, per-hero history for this tab. No snapshots of the world, no
 // enemy references, no writes to saves. Only the last eight wounds are kept.
 import { attackNote } from './attack_notes.js';
-import { FOES, HORDE, SKILLS } from './data.js';
+import { CHAMPION_KINDS } from './champions.js';
+import { FOES, HORDE, MYTHICS, SKILLS, TRAITS } from './data.js';
 import { wearingBuild } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
+import { VoyageSpoils } from './voyage_spoils.js';
 
 const history = new WeakMap();
 export const reportsOf = hero => history.get(hero) || [];
 export const REPORT_LIMIT = 6;
 const labels = {
   blade: 'Sword swings', heavy: 'Heavy swings', execute: 'Executions', bleed: 'Bleeding',
-  effects: 'Other effects', blink: 'Dodge strike', slam: 'Wall impacts', shard: 'Shrapnel',
-  borrowed: 'Borrowed Hands', applause: 'The Late Applause', link: 'Shared Suffering',
+  effects: 'Other effects', slam: 'Wall impacts', shard: 'Shrapnel',
+  borrowed: 'Borrowed Hands', link: 'Shared Suffering',
   verse: 'Second Verse', splinter: 'Shrapnel Saints', ash: 'Falling Candles', miracle: 'Patron miracle',
-  thorns: 'Thorns', cascade: 'Tide bursts', echo: 'Sword echoes',
+  thorns: 'Thorns', cascade: 'Tide bursts', echo: 'Sword echoes', riposte: 'Riposte',
+  ...Object.fromEntries(MYTHICS.map(m => [m.id, m.name])),
 };
 export const sourceName = id => SKILLS[id]?.name || labels[id] || labels.effects;
 export const outcomeName = { live: 'Under way', clear: 'Cleared', death: 'Defeated', left: 'Withdrew' };
@@ -28,6 +31,7 @@ function sourceOf(o) {
 
 function attacker(src, tell) {
   if (src?.self === 'ash') return 'Eclipse bombardment';
+  if (src?.omen === 'ash') return 'Falling Candles';
   if (tell === 'boss' || src?.kind === 'boss') return 'boss';
   const name = FOES[src?.kind]?.name || HORDE[src?.kind]?.name;
   if (name) return name;
@@ -100,6 +104,7 @@ class Attempt {
     this.incoming = Object.create(null);
     this.recent = [];
     this.rewards = [];
+    this.spoils = new VoyageSpoils();
     if (g.dev && !g.testing) this.frames = sample();
   }
   // Observe the first playable frame in the ring, even if the player has
@@ -132,7 +137,9 @@ class Attempt {
     this.engaged = true;
   }
   strike(hero, e, d, crit, o) {
-    if (this.result !== 'live' || e.snap) return;
+    // A final bleed or delayed strike can kill the boss while the hero falls.
+    const mutual = this.result === 'death' && e.kind === 'boss' && e.hp <= 0;
+    if (e.snap || (this.result !== 'live' && !mutual)) return;
     // damageFoe has already applied shields and phase floors. Negative HP
     // is kept for the knockback code, but overkill earns no damage here.
     const landed = d + Math.min(0, e.hp);
@@ -170,13 +177,23 @@ class Attempt {
     const hit = { id, at: this.seconds, telegraphed: !!tell, raw, damage, before, life, after: before - lost };
     if (move) hit.move = move;
     if (id !== 'boss' && (FOES[src?.kind] || HORDE[src?.kind])) hit.kind = src.kind;
+    const trait = src?.elite?.id ?? src?.champion;
+    if (trait && CHAMPION_KINDS.includes(hit.kind) && TRAITS.some(t => t.id === trait)) hit.champion = trait;
     this.recent.push(hit);
   }
   // Direct rewards precede the save. Floor rolls come after XP, so only
   // mark the payout complete when the boss table has actually run.
   beginPayout(first, hero) {
-    if (this.result !== 'live' || !this.boss || this.node !== hero.node) return;
-    this.payout = { repeat: !first && !this.prologue, revived: this.checkpoint || !!hero.trophyLost, complete: false,
+    if (!this.boss || this.node !== hero.node) return;
+    // Only the committed clear can turn a death into a shared fall. Reopen
+    // this same attempt for the reward transaction and keep its fatal hit.
+    if (this.result === 'death' && hero.finished) {
+      this.fellOnClear = true;
+      this.result = 'live';
+    }
+    if (this.result !== 'live') return;
+    const revived = this.checkpoint || !!hero.trophyLost || !!this.fellOnClear;
+    this.payout = { repeat: !first && !this.prologue, revived, complete: false,
       items: 0, signature: 0, trophy: 0, featured: 0, otherSet: 0, mythic: 0, favoured: 0 };
   }
   tally(item, direct) {
@@ -227,7 +244,7 @@ export function startReport(g, pack, checkpoint = false) {
 
 // Deliberately omit internal counters, frame bins, item ids and crew data.
 export function reportData(r) {
-  const { frames, startKills, engaged, ...data } = r;
+  const { frames, startKills, engaged, spoils, ...data } = r;
   const recent = r.recent.map(w => {
     const move = attackNote(r.boss, w);
     return move ? { ...w, attack: move.name } : w;

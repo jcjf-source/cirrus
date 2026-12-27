@@ -1,7 +1,7 @@
 // Three named builds per hero. The preview uses the existing Gear mannequin
 // and compares permanent stats only, so temporary combat buffs cannot skew it.
-import { BUILD_SLOTS, buildAt, buildName, forgetBuild, planBuild, rememberBuild, wearingBuild } from './loadouts.js';
-import { ARMS, ORDER, SETS, SKILLS, SLOTS, TALENTS, statsOf } from './data.js';
+import { BUILD_SLOTS, buildAt, buildConflict, buildName, forgetBuild, planBuild, rememberBuild, wearingBuild } from './loadouts.js';
+import { ARMS, ORDER, SETS, SKILLS, SLOTS, TALENTS, starArm, statsOf } from './data.js';
 import { omenName } from './fragments.js';
 import { glyph, omenArt, skillArt } from './icons.js';
 import { sfx } from './audio.js';
@@ -13,7 +13,7 @@ const number = n => Math.round(n).toLocaleString('en-GB');
 const label = (hero, i) => buildAt(hero, i)?.name || 'Save current';
 const slots = (hero, current) => Array.from({ length: BUILD_SLOTS }, (_, i) => {
   const b = buildAt(hero, i);
-  return `<button class="build-tab" data-build="${i}" aria-pressed="${i === current}">
+  return `<button class="build-tab" data-build="${i}" data-k="build-slot-${i}" aria-pressed="${i === current}">
     <b>${numerals[i]}</b><span>${label(hero, i)}
       <small>${!b ? 'Open slot' : wearingBuild(hero, b) ? 'Equipped' : 'Saved'}</small></span></button>`;
 }).join('');
@@ -22,7 +22,7 @@ export function buildLinks(hero, item) {
   const builds = hero.builds?.filter(b => b.gear[item.slot] === item.id);
   if (!builds?.length) return '';
   return `<div class="build-links">Saved in ${builds.map(b =>
-    `<button data-preset="${b.index}">${b.name}</button>`).join('')}</div>`;
+    `<button data-preset="${b.index}" data-k="build-link-${b.index}">${b.name}</button>`).join('')}</div>`;
 }
 
 function suggested(hero, i) {
@@ -47,7 +47,7 @@ function choices(view) {
   const stars = Object.keys(talents).filter(k => k !== 'root');
   const keys = stars.filter(k => TALENTS[k].key).map(k => TALENTS[k].name);
   const paths = Object.entries(ARMS).map(([key, name]) => {
-    const n = stars.filter(k => k[0] === key).length;
+    const n = stars.filter(k => starArm(k) === key).length;
     return n ? name + ' ' + n : '';
   }).filter(Boolean);
   const sets = SETS.map(set => {
@@ -70,9 +70,9 @@ function choices(view) {
 const actions = (b, current, reason) => !b ? '' :
   `<div class="build-actions">
     <button class="main" id="wear-build" ${current || reason ? 'disabled' : ''}>${current ? 'Equipped' : 'Equip build'}</button>
-    <button data-edit="rename">Rename</button>
-    <button data-edit="replace">Replace</button>
-    <button data-edit="forget">Forget</button>
+    <button data-edit="rename" data-k="build-rename">Rename</button>
+    <button data-edit="replace" data-k="build-replace">Replace</button>
+    <button data-edit="forget" data-k="build-forget">Forget</button>
   </div>`;
 
 export function buildBook(ui) {
@@ -99,7 +99,7 @@ export function buildBook(ui) {
     `<form id="build-edit" class="build-edit">
       <label for="build-name">${replace ? 'Replace ' + b.name + ' with your current build' : b ? 'Rename build' : 'Name this build'}</label>
       <div class="build-input"><input id="build-name" maxlength="26" placeholder="${suggested(s, i)}" autocomplete="off" value="${b?.name || ''}">
-      <button class="main" type="submit">${replace ? 'Replace build' : b ? 'Rename' : 'Save build'}</button>
+      <button class="main" type="submit" data-k="build-submit">${replace ? 'Replace build' : b ? 'Rename' : 'Save build'}</button>
       ${b ? '<button type="button" id="cancel-build">Cancel</button>' : ''}</div>
     </form>`;
   $('pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>Builds`;
@@ -116,7 +116,7 @@ export function buildBook(ui) {
         ${unavailable ? '' : numbers(s, preview)}
         ${!editor && !unavailable ? `<button id="compare-build" class="quiet">${current ? 'View stats and powers' : 'Compare stats and powers'}</button>` : ''}
         <div class="build-actions-wrap">${action}</div>
-        <div id="build-status" role="status">${state.status || ''}</div>
+        <div id="build-status" role="status" ${state.status ? 'tabindex="0"' : ''} ${state.error ? 'class="build-hint"' : ''}>${state.status || ''}</div>
         ${unavailable ? '' : choices(preview)}
         <p class="build-foot">Gear, stars, skills and the fragment travel together. Saved items stay protected from scrap. Forging changes the original item in every build.${g.dev ? ' Practice builds last for this session.' : ''}</p>
       </div>
@@ -125,49 +125,70 @@ export function buildBook(ui) {
   if (portrait) {
     const w = Math.max(108, portrait.clientWidth), h = Math.max(122, portrait.clientHeight);
     const key = w + '/' + h + '/' + Object.values(preview.gear).map(q => q.slot + q.id).join('/');
-    if (state.look !== key) {
+    if (state.look !== key || state.shot?.job?.cancelled) {
       state.look = key;
       state.shot = g.heroShot(w, h, preview.gear, 'front');
     }
     portrait.append(state.shot);
   }
 
-  const change = (props, focus) => {
+  const change = (props, selector) => {
     const top = root.scrollTop;
-    Object.assign(state, { edit: null, status: '' }, props);
+    Object.assign(state, { edit: null, status: '', error: false }, props);
     buildBook(ui);
     root.scrollTop = top;
-    const next = focus ? $(focus) : root.querySelector('[aria-pressed="true"]');
+    const next = root.querySelector(selector || (props.status ? '#build-status' : '[aria-pressed="true"]'));
     next?.focus({ preventScroll: true });
-    if (focus) next?.scrollIntoView({ block: 'nearest' });
+    next?.scrollIntoView({ block: 'nearest' });
   };
   const saved = text => {
     if (g.practice) g.practice.kit = '';
     const success = g.dev || g.save();
-    sfx('ui');
-    change({ status: success ? text : 'Changes are temporary. Export your crew to keep them.' });
+    if (success && !g.dev && (editor === 'save' || replace)) sfx('savebuild');
+    else sfx('ui');
+    change({ status: success ? text : 'Changes are temporary. Export your crew to keep them.', error: !success });
   };
   $('fb').onclick = () => {
     ui.buildBook = null;
     ui.render();
-    $('builds')?.focus({ preventScroll: true });
+    // A replacement or deletion may have removed this particular link.
+    const link = state.fromPreset != null && root.querySelector(`[data-preset="${state.fromPreset}"]`);
+    const target = link || $('builds');
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: link ? 'nearest' : 'start' });
   };
-  for (const button of root.querySelectorAll('[data-build]')) button.onclick = () =>
-    change({ index: +button.dataset.build });
+  for (const button of root.querySelectorAll('[data-build]')) button.onclick = () => {
+    const index = +button.dataset.build;
+    // Tapping the active slot must not throw away a name in progress.
+    if (index !== i) change({ index });
+    else $('build-name')?.focus();
+  };
   for (const button of root.querySelectorAll('[data-edit]')) button.onclick = () => {
     const edit = button.dataset.edit;
-    change({ edit }, edit === 'forget' ? 'cancel-build' : 'build-name');
+    change({ edit }, edit === 'forget' ? '#cancel-build' : '#build-name');
     $('build-name')?.select();
   };
   if ($('compare-build')) $('compare-build').onclick = () =>
     openSheet(g, current ? {} : { preset: { name: b.name, change: plan.change } });
-  if ($('cancel-build')) $('cancel-build').onclick = () => change({});
+  if ($('cancel-build')) {
+    $('cancel-build').onclick = () => change({}, `[data-edit="${editor}"]`);
+    root.querySelector('.build-edit').onkeydown = event => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      $('cancel-build').click();
+    };
+  }
   if ($('build-edit')) $('build-edit').onsubmit = (event) => {
     event.preventDefault();
     const name = buildName($('build-name').value) || buildName(suggested(s, i));
     if (editor === 'rename') b.name = name;
     else if (!rememberBuild(s, i, name)) {
-      $('build-status').textContent = 'Check your stars and gear before saving.';
+      const status = $('build-status');
+      status.textContent = buildConflict(s) || 'Check your stars and gear before saving.';
+      status.className = 'build-hint';
+      status.tabIndex = 0;
+      status.focus();
       return;
     }
     saved(name + (editor === 'rename' ? ' renamed' : ' saved'));
@@ -177,11 +198,11 @@ export function buildBook(ui) {
   };
   if ($('wear-build')) $('wear-build').onclick = () => {
     const result = g.wearBuild(i);
-    if (result.reason) return change({ status: result.reason });
+    if (result.reason) return change({ status: result.reason, error: true });
     ui.sel = s.gear.sword;
-    ui.bagView = 'all';
-    ui.bagSlot = '';
-    sfx('equip');
-    change({ status: result.persisted ? b.name + ' equipped' : 'Equipped for this session. Export your crew to keep changes.' });
+    ui.resetBag();
+    if (result.persisted && !g.dev) sfx('wearbuild');
+    else sfx('equip');
+    change({ status: result.persisted ? b.name + ' equipped' : 'Equipped for this session. Export your crew to keep changes.', error: !result.persisted });
   };
 }

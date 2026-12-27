@@ -6,6 +6,7 @@ import { Turn, point } from './court_moves.js';
 import { gather, herald, pass, sweep } from './ruler_fx.js';
 import { HIT } from './shelfcues.js';
 import { inFan, cueProgress } from './court_rules.js';
+import { syncWarning } from './attack_shapes.js';
 
 export const GOLD = 0xffc859, WATER = 0x86dfff, SHADE = 0x4e2a9c;
 export const ease = (t) => t * t * (3 - 2 * t);
@@ -63,6 +64,7 @@ export function scenery(g, e, group) {
 // A prop bound to a single turn. Interrupting a cast retires it and its warning.
 export function effect(m, mesh, duration, tick) {
   const it = m.g.fx.add(mesh, duration * m.q, tick);
+  syncWarning(m.g.tasks, it);
   m.e.marks.push(it);
   return it;
 }

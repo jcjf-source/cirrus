@@ -5,7 +5,7 @@ import { NODES, DESCENT, voyage } from '../js/atlas.js';
 import { decode } from '../js/saves.js';
 import { earlyMissions, checkRelics, checkSite } from './site-playtest.mjs';
 import { BOSSES } from '../js/bosses.js';
-import { scaleHp } from '../js/realms.js';
+import { bossLife, scaleHp } from '../js/realms.js';
 
 export async function playtest({ relight = false, sitesOnly = false } = {}) {
   const { game: g, ui } = window.cirrus || {};
@@ -53,6 +53,7 @@ export async function playtest({ relight = false, sitesOnly = false } = {}) {
     if (g.boss) {
       g.boss.hp = 0;
       g.slay(g.boss);
+      if (!g.s.finished) check(!g.guide(), 'the tip must wait for the ship to leave its old dock');
     }
     until(() => g.s.finished, 'reward');
     ui.hud();
@@ -78,7 +79,7 @@ export async function playtest({ relight = false, sitesOnly = false } = {}) {
       check(e?.who === node.boss, 'wrong fight');
       const life = e.d.hp * scaleHp(g.threat) * (g.omen('tough') ? 1.35 : 1);
       check(Math.abs(e.baseLife - life) < 0.001, 'wrong health for breakable parts');
-      check(e.max === e.baseLife * 4 && e.hp === e.max, 'boss life did not scale exactly once');
+      check(e.max === bossLife(life, false, g.threat).max && e.hp === e.max, 'boss life did not scale exactly once');
       for (let frame = 0; frame < 730; frame++) {
         if (frame === 280) e.hp = e.max * 0.43;
         if (frame % 135 === 0) walk(court, frame % 2 ? 7 : -2);

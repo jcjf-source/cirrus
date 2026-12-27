@@ -1,47 +1,66 @@
 // One modal shared by Pause, defeat and the Firmament. Opening it changes
 // neither the selected voyage nor the current attempt.
 import { attackNote } from './attack_notes.js';
+import { sfx } from './audio.js';
+import { openGuide } from './field_guide.js';
+import { guideEntries } from './guide_entries.js';
+import { championScale } from './champions.js';
+import { championKind, championTrait } from './practice.js';
+import { openHold } from './hold_panel.js';
+import { isKept, islandItems } from './hold.js';
 import { BOSSES } from './bosses.js';
 import { NODES, clockTime } from './atlas.js';
-import { SKILLS, PALETTES, FOES } from './data.js';
-import { bossArt, foeArt, glyph, isleArt, skillArt, omenArt } from './icons.js';
+import { SKILLS, PALETTES, FOES, MYTHICS, colorOf, SLOTS, TRAITS } from './data.js';
+import { bossArt, foeArt, glyph, isleArt, skillArt, omenArt, itemArt } from './icons.js';
 import { omenName } from './fragments.js';
 import { comparable, damageRate, frameStats, outcomeName, reportsOf, reportData, sourceName } from './combat_report.js';
 
 const $ = id => document.getElementById(id);
 const n = value => Math.round(value).toLocaleString('en-GB');
+const fell = r => r?.result === 'death' || r?.fellOnClear;
+const verdict = r => r.fellOnClear ? 'Cleared · Both fell' : outcomeName[r.result];
 const title = r => BOSSES[r.boss]?.name.split(', ')[0] || r.site;
 const attacker = (r, id) => id === 'boss' ? BOSSES[r.boss]?.name.split(', ')[0] || 'Court attack' : id;
+const traitName = id => id && TRAITS.find(t => t.id === id)?.name;
+const hitSource = (r, w) => {
+  const trait = traitName(w.champion);
+  return attacker(r, w.id) + (trait ? ' (' + trait + ' champion)' : '');
+};
 const hitLabel = (r, w) => {
   const move = attackNote(r.boss, w);
-  return attacker(r, w.id) + (move ? ' · ' + move.name : '');
+  const who = hitSource(r, w);
+  return move && move.name !== who ? who + ' · ' + move.name : who;
 };
 const duration = seconds => seconds < 60 ? seconds.toFixed(1) + 's' : clockTime(seconds);
-const conditions = r => [r.scripted ? 'Scripted Practice' : r.practice ? 'Practice' : '', 'Tier ' + r.tier, 'Threat ' + r.threat, r.sun === 'carry' ? 'Carry' : r.sun === 'relight' ? 'Relight' : '',
+const conditions = r => [r.scripted ? 'Scripted Practice' : r.practice ? 'Practice' : '', 'Tier\u00a0' + r.tier, 'Threat\u00a0' + r.threat, r.sun === 'carry' ? 'Carry' : r.sun === 'relight' ? 'Relight' : '',
   r.crown ? 'Crown Run ' + r.crown.court + '/' + r.crown.total : '',
   r.checkpoint ? 'Checkpoint' : '', r.safe ? 'Invulnerable' : ''].filter(Boolean).join(' · ');
-const build = p => p.name + ' · Lv ' + p.level;
-const art = id => SKILLS[id] ? skillArt(id) :
-  ['ash', 'verse', 'splinter'].includes(id) ? omenArt(id) :
-  id === 'borrowed' ? bossArt('guest') : glyph(id === 'thorns' ? 'arm' : 'dps');
-const medal = r => r.boss ? bossArt(r.boss) : isleArt(PALETTES[NODES[r.node].pal], 35, r.node);
+const build = p => 'Hero Lv\u00a0' + p.level + ' · ' + p.name;
+function art(id) {
+  if (SKILLS[id]) return skillArt(id);
+  if (['ash', 'verse', 'splinter'].includes(id)) return omenArt(id);
+  const myth = MYTHICS.find(m => m.id === id);
+  if (myth) return itemArt(myth.slot, myth.base, id);
+  return id === 'borrowed' ? bossArt('guest') : glyph(id === 'thorns' ? 'arm' : 'dps');
+}
+const medal = r => (r.drill && foeArt(r.drill)) || (r.boss ? bossArt(r.boss) : isleArt(PALETTES[NODES[r.node].pal], 35, r.node));
 
 // Death and the full report use the same saved hit, even if the actor or
 // projectile has already been removed from the court.
 export function fatalArt(r) {
   const w = r?.recent.at(-1);
   if (w?.id === 'boss' && r.boss) return bossArt(r.boss);
-  if (w?.id === 'Eclipse bombardment') return omenArt('ash');
+  if (w?.id === 'Eclipse bombardment' || w?.id === 'Falling Candles') return omenArt('ash');
   if (w?.move === 'shards') return omenArt('splinter');
   return foeArt(w?.kind) || glyph('arm');
 }
 
-export const fatalMove = r => r?.result === 'death' ? attackNote(r.boss, r.recent.at(-1))?.name : '';
+export const fatalMove = r => fell(r) ? attackNote(r.boss, r.recent.at(-1))?.name : '';
 
 export function lastBlow(r) {
   const w = r?.recent.at(-1);
-  if (!w || r.result !== 'death') return '';
-  return `${attacker(r, w.id)} dealt ${n(w.damage)} damage. You had ${Math.ceil(w.before)} life.`;
+  if (!w || !fell(r)) return '';
+  return `${hitSource(r, w)} dealt ${n(w.damage)} damage. You had ${Math.ceil(w.before)} life.`;
 }
 
 // Reuse the court's own lesson where it is an instruction. Two rulers
@@ -59,7 +78,7 @@ const counters = {
 
 export function retryHint(r) {
   const w = r?.recent.at(-1);
-  if (!w || r.result !== 'death') return '';
+  if (!w || !fell(r)) return '';
   const move = attackNote(r.boss, w);
   if (move) return move.hint;
   if (w.id === 'boss') {
@@ -94,13 +113,20 @@ function bossTime(r, q) {
   </div>`;
 }
 
+function heading(r) {
+  const kind = championKind(r.drill);
+  const portrait = kind ? `<span class="report-pair-medal">${foeArt(kind)}${glyph('champion')}</span>` : medal(r);
+  const pair = kind ? `<p class="report-pair-label">${traitName(championTrait(r.drill))} champion · ${championScale(kind)}× size</p>` : '';
+  return `<div class="report-head voyage-scene" data-realm="${NODES[r.node]?.realm}">
+    ${portrait}<div><small class="result-${r.result}">${verdict(r)} · ${conditions(r)}</small>
+      <h3>${title(r)}</h3>${pair}<p>${build(r.profile)}</p></div></div>`;
+}
+
 function overview(r, q) {
   const fact = (caption, value, delta = '') => `<div><span>${caption}</span><b>${value}</b>${delta}</div>`;
   const same = q && comparable(r, q);
-  return `<div class="report-head">${medal(r)}
-      <div><small class="result-${r.result}">${outcomeName[r.result]} · ${conditions(r)}</small>
-        <h3>${title(r)}</h3><p>${build(r.profile)}</p></div></div>
-    ${q ? `<div class="report-vs">Compared with <b>${build(q.profile)}</b> · ${title(q)} · ${outcomeName[q.result]} · ${duration(q.seconds)}
+  return `${heading(r)}
+    ${q ? `<div class="report-vs">Compared with <b>${build(q.profile)}</b> · ${title(q)} · ${verdict(q)} · ${duration(q.seconds)}
         ${!same ? '<small>Different encounter conditions</small>' : ''}</div>` : ''}
     <div class="report-numbers">
       ${fact('Total time', duration(r.seconds))}
@@ -129,24 +155,47 @@ function outgoing(r, q) {
     </div></div>`;
 }
 
-function incoming(r) {
+function incoming(g, r) {
   const entries = Object.entries(r.incoming).sort((a, b) => b[1].damage - a[1].damage);
   const final = lastBlow(r), move = fatalMove(r);
+  const guide = entries.length ? guideEntries(g, r) : [];
+  // The aggregate includes ordinary and champion versions of the same
+  // creature. Only a recorded hit can tell us which one struck last.
+  const champion = guide.find(e => e.id === 'champions' && e.last);
+  const trait = champion?.moves.find(m => m.last);
+  function threat([id, row], i) {
+    // A practice boss and an ordinary creature may share an internal ID.
+    // Only offer pages this crew can see, and keep a generic hazard unlinked.
+    const page = guide.find(e => id === 'boss' ? e.group === 'court' && e.id === r.boss :
+      e.group !== 'court' && e.name === id);
+    const portrait = id === 'boss' ? bossArt(r.boss) : id === 'Falling Candles' || id === 'Eclipse bombardment'
+      ? omenArt('ash') : foeArt(page?.id) || glyph('arm');
+    const describe = `<span>
+      <span class="report-bar-label"><b>${attacker(r, id)}</b><span>${row.damage ? n(row.damage) : 'Warded'}</span></span>
+      <span class="report-bar"><i style="width:${r.taken ? row.damage / r.taken * 100 : 0}%"></i></span>
+      <small>${row.hits} ${row.hits === 1 ? 'hit' : 'hits'} · ${row.damage ? `Largest loss ${n(row.biggest)} life` : 'No life lost'}</small>
+    </span>`;
+    if (!page) return `<div class="report-threat">${portrait}${describe}</div>`;
+    return `<button id="report-foe-${i}" class="report-threat" data-guide-entry="${page.id}" title="Open in the Field guide">
+      ${portrait}${describe}<span role="img" aria-label="Open in the Field guide">›</span></button>`;
+  }
   return `<div class="report-side"><h4>Life lost <b>${n(r.taken)}</b></h4>
     ${final ? `<p class="report-fatal">${move ? `<b>${move}</b> · ` : ''}${final}</p><p class="report-lesson">${retryHint(r)}</p>` : ''}
-    ${entries.length ? entries.map(([id, row]) => `<div class="report-threat">
-      <div class="report-bar-label"><b>${attacker(r, id)}</b><span>${n(row.damage)}</span></div>
-      <div class="report-bar"><i style="width:${row.damage / r.taken * 100}%"></i></div>
-      <small>${row.hits} ${row.hits === 1 ? 'hit' : 'hits'} · Largest loss ${n(row.biggest)} life</small></div>`).join('') :
+    ${trait ? `<button id="report-champion" data-guide-entry="champions" title="Open the champion counter in the Field guide">
+      ${glyph('champion-' + trait.move)}
+      <span><b>${trait.name} champion</b><small>${final ? trait.hint : 'Last hit · ' + champion.source.name}</small></span>
+      <span role="img" aria-label="Open in the Field guide">›</span></button>` : ''}
+    ${entries.length ? entries.map(threat).join('') :
     `<p class="report-empty">${r.safe ? 'Invulnerability was on in Practice.' : 'No hits taken.'}</p>`}
     <div class="report-pairs">
       <span>Damage prevented <b>${n(r.prevented)}</b></span><span>Active healing <b>${n(r.healing)}</b></span>
       <span>Perfect dodges <b>${r.perfects} / ${r.dodges}</b></span>
     </div>
+    <button class="quiet" id="report-guide">${glyph('bestiary')}Field guide</button>
     ${r.recent.length ? `<details class="report-log" ${final ? 'open' : ''}><summary>Recent hits taken</summary>
       ${r.recent.slice().reverse().map(w => `<div><time>${clockTime(w.at)}</time>
         <span>${hitLabel(r, w)}<small>${w.telegraphed ? 'Telegraphed · ' : ''}${Math.ceil(w.before)} → ${Math.ceil(w.after)} life</small></span>
-        <b>−${n(w.damage)}</b></div>`).join('')}</details>` : ''}
+        <b>${w.damage ? '−' + n(w.damage) : 'Warded'}</b></div>`).join('')}</details>` : ''}
   </div>`;
 }
 
@@ -181,6 +230,46 @@ function extras(r) {
     <p class="report-foot">Damage counts shields and excludes overkill. Time excludes menus, entrances and victory scenes. Active healing excludes passive recovery and levelling up. The last six attempts stay in this tab. Exports include build names and gear, with no crew or item IDs.</p>`;
 }
 
+const held = place => ['bag', 'worn', 'hold'].includes(place);
+const where = {
+  worn: 'Wearing', bag: 'In bag', hold: 'Ship’s hold', island: 'On island',
+  left: 'Left behind', gone: 'No longer held', scrap: 'Auto-scrapped',
+};
+
+function spoilsPage(ui, r, rows, available) {
+  const s = r.spoils;
+  const kept = rows.filter(row => held(row.place)).length;
+  const lost = rows.some(row => row.place === 'left' || row.place === 'island');
+  const fact = (label, value) => `<div><span>${label}</span><b>${n(value)}</b></div>`;
+  const power = (art, title, text) => `<div class="spoils-power">${art}<div><small>${title}</small><b>${text}</b></div></div>`;
+  return `${heading(r)}
+    <div class="report-numbers">
+      ${fact('XP earned', s.xp)}${fact('Shards', s.shards)}${fact('Gear found', rows.length)}${fact('Still held', kept)}
+    </div>
+    <div class="spoils-powers">
+      ${s.learned ? power(omenArt(s.learned), 'Fragment stolen', omenName(s.learned)) : ''}
+      ${s.eclipse ? power(omenArt(s.eclipse), 'Eclipse unlocked', omenName(s.eclipse)) : ''}
+      ${s.patron ? power(bossArt(s.patron), 'New patron', BOSSES[s.patron].name.split(', ')[0]) : ''}
+    </div>
+    ${available.size ? `<button id="review-island" class="quiet">${glyph('gear')}Review island loot (${available.size})</button>` : ''}
+    ${rows.length ? `<div class="spoils-list">${rows.map(({ drop, place, item }, i) => {
+      const loose = available.has(item);
+      const canView = loose || ui.g.mode === 'play' && held(place);
+      const status = place === 'island' && isKept(drop) ? 'Reserved for ship' : where[place];
+      const tag = canView ? 'button' : 'div';
+      return `<${tag} class="spoils-item ${canView ? 'quiet' : 'past'}" style="--c:${colorOf(drop)}"
+        ${canView ? `data-spoil="${i}" title="Inspect in ${loose ? 'island loot' : place === 'hold' ? 'the hold' : 'Gear'}"` : ''}>
+        ${ui.icon(drop)}
+        <span><b>${drop.name}</b><small>${ui.kind(drop)} · ${SLOTS[drop.slot]} · Lv ${drop.il}</small></span>
+        <span class="spoils-place">${status}${drop.scrap ? `<small>+${n(drop.scrap)} shards</small>` : ''}</span>
+      </${tag}>`;
+    }).join('')}</div>` :
+    `<p class="report-empty">${r.result === 'live' ? 'Equipment will appear here as it drops.' : 'No equipment dropped on this attempt.'}</p>`}
+    ${payout(r)}
+    <p class="report-foot">Gear is shown as it dropped, with its location now. Shards include pickups, hunt rewards and auto-scrap.
+      ${lost ? 'The ship saves missed champion prizes, set pieces and mythics. Pick up other drops before you sail.' : ''}</p>`;
+}
+
 function download(r, q, recent) {
   const { build } = document.documentElement.dataset;
   const file = recent ? { format: 'cirrus-reports-v1', build, attempts: recent.map(reportData) } :
@@ -193,32 +282,62 @@ function download(r, q, recent) {
   setTimeout(() => URL.revokeObjectURL(url), 15000);
 }
 
-export function openReport(ui) {
+export function openReport(ui, section = 'combat') {
   const g = ui.g, list = reportsOf(g.s), dialog = $('combat-report');
   if (!list.length || dialog.open) return;
   const wasPaused = g.paused;
   g.paused = true;
   ui.drop();
-  let index = 0, against = -1;
+  let index = 0, against = -1, spoils = section === 'spoils';
+  const chart = !$('voyage').hidden;
+  const trigger = document.activeElement?.id || (spoils ? 'chart-spoils' : 'chart-report');
   const suggest = () => list.findIndex((other, i) => i > index && comparable(list[index], other));
   const options = skip => list.map((r, i) => i === skip ? '' :
-    `<option value="${i}">${i ? '#' + (list.length - i) : 'Latest'} · ${title(r)} · ${outcomeName[r.result]} · ${duration(r.seconds)}</option>`).join('');
+    `<option value="${i}">${i ? '#' + (list.length - i) : 'Latest'} · ${title(r)} · ${verdict(r)} · ${duration(r.seconds)}</option>`).join('');
   const render = (focus) => {
     const r = list[index], q = list[against];
+    const rows = spoils && r.spoils.rows(g.s, g.loot, r === g.report);
+    const available = new Set(spoils && chart && r === g.report ? islandItems(g) : []);
+    if (rows) rows.sort((a, b) => held(b.place) - held(a.place) || b.drop.rarity - a.drop.rarity || b.drop.il - a.drop.il);
     dialog.innerHTML = `<div class="report-top">
-        <h2 id="report-title">Combat report</h2>
-        <button class="quiet" id="save-report" title="Download report as JSON">Export</button>
+        <h2 id="report-title">${spoils ? 'Voyage spoils' : 'Combat report'}</h2>
+        <div class="report-pages" role="group" aria-label="Report pages">
+          <button id="show-combat" aria-pressed="${!spoils}">${glyph('report')}<span>Combat<span> report</span></span></button>
+          <button id="show-spoils" aria-pressed="${spoils}">${glyph('spoils')}Spoils</button>
+        </div>
+        ${spoils ? '' : '<button class="quiet" id="save-report" title="Download report as JSON">Export</button>'}
         <button id="close-report" aria-label="Close combat report" autofocus></button>
-      </div><div class="report-body scroll ${r.result === 'death' ? 'fell' : ''}" tabindex="0">
+      </div><div class="report-body scroll ${fell(r) ? 'fell' : ''}" tabindex="0">
         <div class="report-pickers">
           <label>Attempt<select id="report-attempt">${options(-1)}</select></label>
-          ${list.length > 1 ? `<label>Compare with<select id="report-compare"><option value="-1">No comparison</option>${options(index)}</select></label>` : ''}
+          ${!spoils && list.length > 1 ? `<label>Compare with<select id="report-compare"><option value="-1">No comparison</option>${options(index)}</select></label>` : ''}
         </div>
-        ${overview(r, q)}
-        <div class="report-spread">${outgoing(r, q)}${incoming(r)}</div>
+        ${spoils ? spoilsPage(ui, r, rows, available) : `${overview(r, q)}
+        <div class="report-spread">${outgoing(r, q)}${incoming(g, r)}</div>
         ${extras(r)}
         ${list.length > 1 ? `<button id="save-recent" class="quiet">Export last ${list.length} attempts</button>` : ''}
+        `}
       </div>`;
+    for (const id of ['show-combat', 'show-spoils']) $(id).onclick = () => {
+      if (spoils === (id === 'show-spoils')) return;
+      spoils = !spoils;
+      sfx('page');
+      render(id);
+    };
+    if ($('review-island')) $('review-island').onclick = () => {
+      dialog.close();
+      openHold(ui, undefined, true);
+    };
+    for (const button of dialog.querySelectorAll('[data-spoil]')) button.onclick = () => {
+      const { place, item } = rows[+button.dataset.spoil];
+      dialog.close();
+      if (available.has(item)) openHold(ui, item, true);
+      else if (place === 'hold') {
+        if (!chart) ui.open('gear');
+        openHold(ui, item);
+      } else if (chart) ui.openFromChart('gear', trigger, false, item);
+      else ui.open('gear', false, item);
+    };
     $('report-attempt').value = index;
     $('report-attempt').onchange = e => {
       index = Number(e.target.value);
@@ -233,7 +352,10 @@ export function openReport(ui) {
       };
     }
     $('close-report').onclick = () => dialog.close();
-    $('save-report').onclick = () => download(r, q);
+    if ($('report-guide')) $('report-guide').onclick = () => openGuide(ui, r);
+    for (const button of dialog.querySelectorAll('[data-guide-entry]'))
+      button.onclick = () => openGuide(ui, r, button.dataset.guideEntry);
+    if ($('save-report')) $('save-report').onclick = () => download(r, q);
     if ($('save-recent')) $('save-recent').onclick = () => download(r, q, list);
     if (focus) $(focus).focus({ preventScroll: true });
   };
@@ -244,4 +366,5 @@ export function openReport(ui) {
     dialog.replaceChildren();
   };
   dialog.showModal();
+  sfx('page');
 }

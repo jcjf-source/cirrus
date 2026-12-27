@@ -12,6 +12,7 @@ export const saveWarnings = {
   storage: 'The browser could not save. Check free space or export your crew from Characters.',
   invalid: 'This session could not be verified. The last readable save is intact.',
   backup: 'Could not make a recovery copy. The hero was not reset.',
+  backupChanged: 'The recovery copy changed. Nothing was replaced. Review the latest copy in Characters.',
 };
 
 export function readBackup(raw) {
@@ -49,25 +50,31 @@ export class CrewStore {
       return 'storage';
     }
   }
+  // A preview or reset can stay open while another tab replaces only the
+  // recovery slot. Remember its exact contents, even if absent or damaged.
+  backupVersion() {
+    return this.storage.getItem(BACKUP);
+  }
   backup() {
-    return readBackup(this.storage.getItem(BACKUP));
+    return readBackup(this.backupVersion());
   }
   putCopy(raw, reason) {
     this.storage.setItem(BACKUP, JSON.stringify({ v: 1, at: Date.now(), reason, raw }));
   }
-  keep(account, reason = 'manual') {
+  keep(account, reason = 'manual', version) {
     const issue = this.check();
     if (issue) return issue;
     try {
       const raw = JSON.stringify(account);
       decode(raw);
+      if (version !== undefined && this.backupVersion() !== version) return 'backupChanged';
       this.putCopy(raw, reason);
       return '';
     } catch {
       return 'backup';
     }
   }
-  save(account, beforeReset) {
+  save(account, beforeReset, version) {
     const issue = this.check();
     if (issue) return issue;
     let raw;
@@ -80,7 +87,7 @@ export class CrewStore {
       return 'invalid';
     }
     if (beforeReset) {
-      const error = this.keep(beforeReset, 'reset');
+      const error = this.keep(beforeReset, 'reset', version);
       if (error) return error;
     }
     const changed = this.check();

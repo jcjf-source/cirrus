@@ -4,6 +4,7 @@ import { BITE, PEAR_RADIUS, HOOK, REACH, gap, hedgePlan, meal, nearest, graftHit
 import { grove, dropFruit, pickFruit, plantHedge, removeHedge } from './harvest.js';
 import { pear, bramble, mouth, poseBite, graftRing, HONEY, BLOOM, LEAF } from './orchard_props.js';
 import { inLane } from './shelf.js';
+import { follow } from './attack_shapes.js';
 
 const { sin, cos, PI, atan2 } = Math;
 const aim = (a, b) => atan2(b.x - a.x, b.z - a.z);
@@ -95,7 +96,7 @@ function gardener(g, e, dt, d, ang, go, speed) {
     } else {
       e.crop = { move: 'thorn' };
       e.m.move = 'blow';
-      g.wind(e, 0.9, 'cone', { r: 11, half: 0.36, yaw: ang });
+      g.wind(e, 0.9, 'cone', { r: 11, half: 0.36, yaw: ang, track: follow(e) });
     }
     return;
   }
@@ -108,7 +109,7 @@ function gardener(g, e, dt, d, ang, go, speed) {
     }
     recover(g, e, 0.65, 2.9);
   } else {
-    for (const dir of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, e.face + dir, 9, e.dmg * 0.75, 0.28, { telegraph: 'enemy', shooter: e.kind, move: 'thorn' });
+    for (const dir of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, e.face + dir, 9, e.dmg * 0.75, 0.28, { telegraph: 'enemy', shooter: e.kind, champion: e.elite?.id, move: 'thorn' });
     sfx('bolt', 0.7, g.pan(e.x));
     recover(g, e, 0.72, 2.15);
   }

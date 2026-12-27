@@ -4,12 +4,13 @@
 import { T, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { sheet } from './painted.js';
+import { sceneryBundle } from './scenery_load.js';
 import { seeThrough } from './props.js';
 
 const SKIN = 'art/prop/weeper.webp', SLOPE = 'art/prop/weeper_n.webp';
 let asked, here;
 export const fetchWeeper = () =>
-  (asked ??= Promise.all([import('./mesh/weeper.js'), sheet(SKIN), sheet(SLOPE)]).then(
+  (asked ??= sceneryBundle([import('./mesh/weeper.js'), sheet(SKIN), sheet(SLOPE)],
     ([m, skin, slope]) => {
       slope.colorSpace = T.NoColorSpace;
       here = { head: m.default.head, skin, slope, mats: {} };

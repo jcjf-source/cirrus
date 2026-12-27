@@ -5,12 +5,20 @@ import { ARMOUR } from './regalia.js';
 import { glyph, itemArt } from './icons.js';
 import { TURNAROUNDS } from './icon_index.js';
 
+// Practice can isolate any one of the three base looks while keeping the
+// same blade and viewing angle. These are display items only.
+const tiers = ['pit', 'duskborn', 'sovereign'];
+
 export function fittings(gear, { item, set, sword, compare }) {
   if (compare) return gear;
   const kit = { ...gear };
   if (item) kit[item.slot] = item;
-  const sample = SETS.find((s) => s.id === set);
-  if (sample) {
+  const sample = SETS.find((s) => s.id === set), tier = tiers.indexOf(set);
+  if (tier >= 0) {
+    const rarity = [0, 2, 3][tier];
+    for (const slot of ['helm', 'chest', 'gloves', 'boots'])
+      kit[slot] = { slot, base: tier, rarity };
+  } else if (sample) {
     // Use a consistent background outfit to compare the same set on different
     // characters. Every sample includes exactly the pieces of its own set.
     for (const slot of Object.keys(SLOTS)) {
@@ -27,20 +35,66 @@ export function fittings(gear, { item, set, sword, compare }) {
 const $ = (sel) => document.querySelector(sel);
 const views = { front: 'Front', side: 'Side', back: 'Back', blade: 'Blade' };
 const option = (id, name) => `<option value="${id}">${name}</option>`;
+
+// Only ask the renderer for a finished view on release. Vertical gestures
+// stay with the panel so the rest of the outfit is easy to reach on a phone.
+function turntable(root, fitting, draw) {
+  const angles = [...root.querySelectorAll('[data-angle]')], figure = root.querySelector('#portrait');
+  function turn(button) {
+    if (fitting.angle === button.dataset.angle) return;
+    fitting.angle = button.dataset.angle;
+    draw();
+  }
+  const next = (i, step) => angles[(i + step + angles.length) % angles.length];
+  for (const [i, button] of angles.entries()) {
+    button.onclick = () => turn(button);
+    button.onkeydown = e => {
+      if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+      const to = { ArrowLeft: next(i, -1), ArrowRight: next(i, 1), Home: angles[0], End: angles.at(-1) }[e.key];
+      if (!to) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      to.focus({ preventScroll: true });
+      turn(to);
+    };
+  }
+  let start;
+  figure.title = 'Drag left or right to change view';
+  figure.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    figure.setPointerCapture(e.pointerId);
+    start = e;
+  };
+  figure.onlostpointercapture = figure.onpointercancel = e => {
+    if (start?.pointerId === e.pointerId) start = null;
+  };
+  figure.onpointerup = e => {
+    if (start?.pointerId !== e.pointerId) return;
+    const dx = e.clientX - start.clientX, dy = e.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) < Math.max(30, Math.abs(dy) * 1.4)) return;
+    turn(next(angles.findIndex(b => b.dataset.angle === fitting.angle), dx < 0 ? 1 : -1));
+  };
+}
+
 export function wardrobe(ui) {
   const { g, fitting: f } = ui, root = $('#pbody');
   $('#pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>Armoury`;
   root.className = 'v-armoury scroll';
   root.innerHTML = `<div class="fitting">
     <div class="turntable"><div id="portrait"></div></div>
-    <div class="fitting-controls">
+    <div class="fitting-controls scroll">
       <div class="angle-picker" role="group" aria-label="Viewing angle">
       ${Object.entries(views).map(([id, name]) => `<button data-angle="${id}">${name}</button>`).join('')}
       </div>
       <div class="fitting-caption" aria-live="polite"></div>
       ${f.item ? '<button id="compare-look" class="quiet"></button>' : ''}
       ${g.dev ? `<div class="sample-kit">
-        <label>Practice outfit<select id="sample-set">${option('', 'Current outfit')}${SETS.map((s) => option(s.id, s.name)).join('')}</select></label>
+        <label>Practice outfit<select id="sample-set">${option('', 'Current outfit')}
+          <optgroup label="Gladiator armour">${tiers.map((id, i) => option(id, ARMOUR[i])).join('')}</optgroup>
+          <optgroup label="Sets">${SETS.map((s) => option(s.id, s.name)).join('')}</optgroup>
+        </select></label>
         <label>Practice blade<select id="sample-sword">${option('', 'Outfit blade')}${BASES.sword.map((b, i) => option(i, b.name)).join('')}</select></label>
         <a id="set-sheet" target="_blank" rel="noopener" hidden>Outfit turnaround ↗</a>
         <a id="sword-sheet" target="_blank" rel="noopener" hidden>Blade turnaround ↗</a>
@@ -65,13 +119,17 @@ export function wardrobe(ui) {
     }
     if (g.dev) {
       $('#sample-set').value = f.set || '';
-      const lock = !!f.set && !!kit.sword.set;
+      const lock = !!f.set && kit.sword.set === f.set;
       $('#sample-sword').value = lock ? '' : (f.sword ?? '');
       $('#sample-sword').disabled = lock;
+      // A Gladiator sample can keep a set blade. The outfit link follows
+      // the chosen armour, even when the sword belongs to another set.
+      const tier = tiers.includes(f.set) && (f.set === 'sovereign' ? 'eclipse' : f.set);
       const outfit = set?.id || kit.sword.set || (!sample && !f.compare && f.item?.set);
+      const outfitKey = tier ? 'tier_' + tier : outfit && 'set_' + outfit;
       const bladeId = !kit.sword.set && BASES.sword[kit.sword.base].icon;
-      for (const [type, id] of [['set', outfit], ['sword', bladeId]]) {
-        const link = $('#' + type + '-sheet'), path = id && TURNAROUNDS[type + '_' + id];
+      for (const [type, key] of [['set', outfitKey], ['sword', bladeId && 'sword_' + bladeId]]) {
+        const link = $('#' + type + '-sheet'), path = key && TURNAROUNDS[key];
         link.hidden = !path;
         if (path) link.href = path;
         else link.removeAttribute('href');
@@ -84,16 +142,13 @@ export function wardrobe(ui) {
       return `<div>${itemArt(slot, it?.base, it?.rarity === 3 && it.myth, it?.set)}<span>${SLOTS[slot]}</span><b>${style}</b></div>`;
     }).join('');
     const box = $('#portrait'), w = Math.max(1, Math.round(box.clientWidth)), h = Math.max(1, Math.round(box.clientHeight));
+    box.classList.toggle('blade', f.angle === 'blade');
     const canvas = g.heroShot(w, h, kit, f.angle);
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', title + ' · ' + views[f.angle]);
     box.replaceChildren(canvas);
   }
-  for (const b of root.querySelectorAll('[data-angle]')) b.onclick = () => {
-    if (f.angle === b.dataset.angle) return;
-    f.angle = b.dataset.angle;
-    draw();
-  };
+  turntable(root, f, draw);
   if (compare) compare.onclick = () => { f.compare = !f.compare; draw(); };
   if (g.dev) {
     $('#sample-set').onchange = (ev) => { f.compare = false; f.set = ev.target.value; draw(); };
@@ -106,9 +161,11 @@ export function wardrobe(ui) {
   $('#fb').onclick = () => {
     ui.fitting = null;
     ui.render();
-    const focus = $(f.item ? '#try-on' : '#inspect');
-    focus?.focus({ preventScroll: true });
-    focus?.scrollIntoView({ block: 'nearest' });
+    // A card can replace the worn column when the phone turns sideways.
+    const original = $(f.item ? '#try-on' : '#inspect');
+    const focus = original && getComputedStyle(original).visibility !== 'hidden' ? original : $('#loot-guide');
+    focus.focus({ preventScroll: true });
+    focus.scrollIntoView({ block: 'nearest' });
   };
   draw();
 }

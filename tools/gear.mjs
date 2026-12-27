@@ -47,6 +47,20 @@ function divide(g, art, uv, copy) {
     });
   }
 }
+// Where a sheet is folded onto itself the two sides cancel out and a point is left facing nowhere, which is black on the screen: it faces as
+// the first of its triangles does
+function upright(g) {
+  const lost = new Set();
+  for (let v = 0; v < g.n.length / 3; v++) if (!(hypot(g.n[v * 3], g.n[v * 3 + 1], g.n[v * 3 + 2]) > 0.05)) lost.add(v);
+  for (let t = 0; lost.size && t < g.i.length; t += 3) {
+    const at = [g.i[t], g.i[t + 1], g.i[t + 2]];
+    if (!at.some((v) => lost.has(v))) continue;
+    const [a, b, c] = at.map((v) => [g.p[v * 3], g.p[v * 3 + 1], g.p[v * 3 + 2]]), u = b.map((e, i) => e - a[i]), w = c.map((e, i) => e - a[i]),
+      n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = hypot(...n);
+    if (l > 1e-9) for (const v of at) if (lost.delete(v)) n.forEach((e, i) => (g.n[v * 3 + i] = e / l));
+  }
+  for (const v of lost) [0, 1, 0].forEach((e, i) => (g.n[v * 3 + i] = e)); // no more than a point, or a line
+}
 export function finish(name, parts, skinned, tone) {
   const m = name && maps(name), [W, H] = m?.size ?? [1, 1],
     uv = (view, p, free) => { const [l, t, w, h, x0, y0, k] = m.box[view]; return free ? [(l + (p[0] - x0) * k) / W, (t + (p[1] - y0) * k) / H] : [Math.max(l + 0.6, Math.min(l + w - 0.6, l + (p[0] - x0) * k)) / W, Math.max(t + 0.6, Math.min(t + h - 0.6, t + (p[1] - y0) * k)) / H]; },
@@ -54,6 +68,7 @@ export function finish(name, parts, skinned, tone) {
   for (const q of parts) {
     const g = q.raw ?? meshPart({ ao: 0, ...q }, q.near ?? ((x, y, z) => eval1(q.prims, x, y, z))), base = M.p.length / 3, { k = [1, 1, 1], o = [0, 0, 0] } = q.map ?? {};
     if (!g.i.length) console.warn(`${q.name ?? 'a part'} is empty`);
+    upright(g);
     for (let v = 0; v < g.p.length / 3; v++) {
       const p = g.p.slice(v * 3, v * 3 + 3), n = g.n.slice(v * 3, v * 3 + 3), a = q.art?.(...p, n, v), l = n.map((e, i) => e / k[i]), s = hypot(...l) || 1;
       M.p.push(...p.map((e, i) => e * k[i] + o[i]));
@@ -62,7 +77,8 @@ export function finish(name, parts, skinned, tone) {
         const f = uv(a.view ?? 'front', a.f);
         M.t.push(...f, ...(a.s ? uv(a.sv ?? 'side', a.s) : f));
         two.push(...(a.b ? uv(a.bv ?? 'back', a.b) : f), q.cut ? 0.7 : q.hot ? 0.9 : 1, a.shine ?? q.shine ?? 0);
-        M.c.push(...(tone?.(a, n) ?? [0.2, 0.2, 0.2])); M.m.push(0, 0, 0);
+        M.c.push(...(tone?.(a, n) ?? [0.2, 0.2, 0.2]).map((v) => Math.max(v, 0.0005))); // none at all means it is not to be seen (js/gfx.js)
+        M.m.push(0, 0, 0);
       } else {
         M.t.push(0, 0, 0, 0); two.push(0, 0, 0, 0);
         M.c.push(...g.c.slice(v * 3, v * 3 + 3)); M.m.push(...(g.m?.length ? g.m.slice(v * 3, v * 3 + 3) : [0, 0, 0]));
@@ -99,7 +115,7 @@ export async function forge(url, pieces, done) {
   let left = jobs.length;
   jobs.sort((a, b) => cost(b) - cost(a));
   if (left) await new Promise((ok, no) => {
-    for (let i = 0; i < Math.min(left, Math.max(1, os.availableParallelism() - 4)); i++) {
+    for (let i = 0; i < Math.min(left, +process.env.THREADS || Math.max(1, os.availableParallelism() - 4)); i++) {
       const w = new Worker(fileURLToPath(url)), next = () => (jobs.length ? w.postMessage(jobs.shift()) : w.terminate());
       w.on('message', ([n, k, j, m]) => { pieces[n][k][j].raw = m; next(); if (!--left) ok(); });
       w.on('error', no);

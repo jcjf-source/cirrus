@@ -73,6 +73,20 @@ export function saveControls(value, storage) {
   } catch { return false; }
 }
 
+// Moving over Play or a panel must not aim the next keyboard swing at a
+// menu button. Keep an ongoing mouse attack aimed while crossing the HUD.
+export function updateMouse(input, game, event, surface) {
+  const dragging = (event.buttons & 1 && input.attack) || (event.buttons & 2 && input.whirl);
+  input.seen = game.mode === 'play' && !game.paused && !game.leaving && !game.p?.dead &&
+    (event.target === surface || !!dragging);
+  if (!input.seen) {
+    input.ground = null;
+    return;
+  }
+  input.mouse.x = event.clientX;
+  input.mouse.y = event.clientY;
+}
+
 export const isMovement = id => ['left', 'right', 'up', 'down'].includes(id);
 export function updateMovement(input) {
   const held = new Set(Object.values(input.keys));

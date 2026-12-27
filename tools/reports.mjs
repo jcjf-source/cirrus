@@ -79,12 +79,13 @@ function stats(rows) {
   const s = summary(rows);
   $('totals').replaceChildren(
     metric('Cleared', s.wins + ' / ' + s.resolved, s.resolved ? percent(s.wins / s.resolved) + ' of outcomes' : 'No outcomes yet'),
-    metric('Defeats', s.deaths, s.falls + ' in the ring'),
+    metric('Deaths', s.deaths, s.ringDeaths + ' in the ring'),
     metric('Boss time', time(s.fight), 'Median · ' + plural(s.killCount, 'timed kill')),
     metric('Untouched', s.killCount ? s.unhurt + ' / ' + s.killCount : '–', 'Boss kills with no life lost')
   );
   $('definitions').textContent = 'Time and DPS use medians from victories. Boss figures cover only time in the ring. ' +
     'Lowest life shows how far players brought the boss down on failed fights, using the median. Defeats on the approach still count in outcomes. ' +
+    (rows.some(r => r.fellOnClear) ? 'When both fell, one attempt counts as a clear and a death. ' : '') +
     (s.other ? plural(s.other, 'withdrawn or unfinished attempt') + ' excluded from the figures. ' : '') +
     (rows.some(r => r.prior) ? 'Earlier files lack boss timing and unique attempt keys. Matching observations count once.' : '');
 }
@@ -103,11 +104,12 @@ function details(r) {
     facts.push(n(r.court.taken) + ' life lost in the ring', n(r.court.max) + ' boss life');
     if (r.result !== 'clear') facts.push(percent(r.court.lowest) + ' lowest boss life');
   }
+  if (r.fellOnClear) facts.push('You and the boss both fell');
   if (r.fps != null) facts.push(n(r.fps) + ' FPS');
   box.append(el('p', '', facts.join(' · ')));
   if (r.fatal) {
     const f = r.fatal;
-    box.append(el('p', 'death', f.name + ' dealt ' + n(f.damage) + ' damage with ' + n(f.before) + ' life left.' +
+    box.append(el('p', 'death', f.name + ' dealt ' + n(f.damage) + ' damage with ' + n(Math.ceil(f.before)) + ' life left.' +
       (f.telegraphed ? ' The hit was telegraphed.' : '')));
   }
   if (r.payout) {
@@ -142,7 +144,7 @@ function encounter(group) {
     'Threat ' + r.threat, r.sun].join(' · ')));
   main.append(el('small', '', [r.build, r.route, r.checkpoint].join(' · ')));
   const values = el('div', 'values');
-  const cleared = metric('Cleared', group.wins + ' / ' + group.resolved, plural(group.deaths, 'defeat'));
+  const cleared = metric('Cleared', group.wins + ' / ' + group.resolved, plural(group.deaths, 'death'));
   const other = group.other ? ' · ' + group.other + ' unfinished' : '';
   cleared.lastChild.textContent += other;
   values.append(cleared, metric(r.boss ? 'Boss time' : 'Clear time', time(r.boss ? group.fight : group.completed),
@@ -187,8 +189,8 @@ function rewards(rows) {
     counts.forEach((k, i) => line.append(metric(countLabels[i], show(k))));
     $('loot').append(line);
   }
-  $('loot-note').textContent = plural(samples, 'rematch') + ' with complete rolls. Favoured mythics also count towards mythics. ' +
-    'First victories and earlier files without drop counts are excluded. Open an attempt to check its level and luck.';
+  $('loot-note').textContent = plural(samples, 'rematch', 'rematches') + ' with complete rolls. Favoured mythics also count towards mythics. ' +
+    'Only Carry and Relight rematches count. Open an attempt to check its level and luck.';
 }
 
 function draw() {

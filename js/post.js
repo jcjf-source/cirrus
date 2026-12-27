@@ -158,13 +158,16 @@ export class Post {
     this.ao = this.fine ? (g.ao ?? 0) : 0;
     if (had !== !!this.ao && this.rt && this.tier === 2) this.size(this.rt.width, this.rt.height);
   }
+  releaseTargets() {
+    for (const q of [this.rt, this.print, this.even, this.z, this.shut, this.shut2, ...(this.m || [])]) q?.dispose();
+  }
   // w, h: how large the scene is drawn. W, H: how large the canvas is, if that is larger
   size(w, h, tier = this.tier, W = this.W || w, H = this.H || h) {
     if (Math.abs(W - w) < 2 && Math.abs(H - h) < 2) [w, h] = [W, H]; // the same size, but for rounding
     this.tier = tier;
     this.W = W;
     this.H = H;
-    for (const q of [this.rt, this.print, this.even, this.z, this.shut, this.shut2, ...(this.m || [])]) q?.dispose();
+    this.releaseTargets();
     this.z = this.shut = this.shut2 = this.even = null;
     const type = this.hdr ? T.HalfFloatType : T.UnsignedByteType;
     this.rt = new T.WebGLRenderTarget(w, h, { type, samples: tier === 2 ? 4 : tier === 1 ? 2 : 0 });
