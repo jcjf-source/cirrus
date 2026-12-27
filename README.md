@@ -57,7 +57,18 @@ Bosses start with **four times their original health** after threat, omens and t
 
 Open **Combat report** from Pause, defeat or the Firmament. The last six attempts are available in the current tab. A revive starts another attempt. Select a previous attempt to compare damage sources, time, incoming hits, dodges and healing. The opening build is captured at first contact. A change mid-fight leaves earlier damage in the same report.
 
-DPS uses elapsed time in control of the character. Menus and cinematics are excluded. Enemy shields count towards damage, overkill and protected phase health do not. Life lost caps each hit at the life available. Recent hits show the full blow after defences. **Export** downloads a separate JSON report with the selected comparison, without crew data or item IDs. In Practice it includes active frame times and the peak Tide crowd.
+DPS uses elapsed time in control of the character. Menus and cinematics are excluded. Enemy shields count towards damage, overkill and protected phase health do not. Life lost caps each hit at the life available. Recent hits show the full blow after defences. The boss timer starts on the first playable frame in the ring. It records boss damage, life lost and the lowest boss health reached. Boss spoils include direct rewards and every floor roll, including items left behind. In Practice the report also includes active frame times and the peak Tide crowd.
+
+**Export** downloads the selected attempt and comparison as JSON. **Export last attempts** at the bottom includes up to six attempts for this hero. These files include build names, gear, stars and skill choices. They omit crew data and item IDs.
+
+### Reviewing playtests
+
+Open [Court records](http://localhost:8000/tools/reports.html) on your local server. The [viewer](tools/reports.html) is a development tool, excluded from the Pages deployment. Drop one or more combat report files onto it. It reads them in memory. Refresh or choose **Clear reports** to start over.
+
+- Choose the play mode first. Campaign, Practice, invulnerable runs and older files with unknown mode stay separate. Repeated exports count once. A completed result replaces a snapshot taken mid-fight.
+- Sort by **Fastest boss kills**, choose the Nine Doves, then filter to hero level 11 and zero stars to check the gear-only case. The level and stars come from entering the ring or, for missions and deaths on the approach, the opening build. Expand a row to inspect individual attempts. **Split by loadout** groups named builds or sword names and the fragment. Compare the gear itself before attributing a difference to a power.
+- Outcomes include clears and deaths. Boss timing uses the median among victories with a measured boss fight. Defeats before the ring count against the overall clear rate and stay out of boss health figures.
+- Under **Rematch rewards**, compare counts, observed rates, active play time and attempts per item with the [simulated rates](LOOT.md#measuring-rematch-rewards). Timed costs include earlier deaths on the same completed voyage. They exclude abandoned voyages and any time a previous session could not supply.
 
 ### Practice and artwork
 
@@ -161,6 +172,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/swarm.js` | Draws every wisp from one instanced model |
 | `js/tide.js`, `js/horde.js` | The horde: hundreds of hounds, pilgrims and fledglings, how they move and fall, and the Tide; how they are drawn |
 | `js/combat_report.js`, `js/report_book.js` | Per-attempt damage, defeat advice, comparisons, performance sampling and report export |
+| `tools/reports.html`, `tools/reports.mjs`, `tools/reports.css`, `tools/report-data.mjs` | Local playtest viewer, encounter comparisons and rematch costs |
 | `js/skill_rules.js`, `js/sheet.js`, `js/stat_panel.js` | Shared combat rules, stat sources and comparisons for gear, skills and builds |
 | `js/trials.js`, `js/trial_panel.js` | Repeatable Practice builds, level controls and previews |
 | `js/loadouts.js`, `js/build_book.js` | Saved builds, inventory checks, stat comparisons and outfit previews |

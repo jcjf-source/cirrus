@@ -1899,6 +1899,10 @@ body > section {
   border-block: 1px solid #dabc764f; padding: 13px 0;
 }
 .report-numbers > div { padding-left: 12px; }
+.report-court { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding-block: 11px; color: #d9c9a9; border-bottom: 1px solid #dabc764f; }
+.report-court b { color: #ffe3ab; }
+.report-court i { font-size: 14px; }
+#save-recent { margin-top: 14px; }
 .report-numbers > div + div { border-left: 1px solid #dabc764f; }
 .report-numbers span { display: block; font-size: 14px; color: #cfbf9d; }
 .report-numbers b { color: #ffe3ab; font: 700 25px var(--serif); }

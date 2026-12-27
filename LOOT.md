@@ -39,6 +39,8 @@ Here are item counts per 100 victories from 10,000 rematches of each of the ten 
 
 Each victory gives five items, plus any featured set piece. The fifth-win guarantee lifts the long-run signature rate above the single 20% roll. The longest wait was five wins. A death forfeits the trophy and leaves its rare slot available to roll a random set piece. That produced about 18 extra random set pieces per 100 Relit wins after rising, at the cost of all 100 trophies. This is a useful trade to watch in player tests.
 
+For observations from the game, use [Court records](README.md#reviewing-playtests) and select the same boss, tier and level. Check **Time per item** and **Attempts per item** alongside **Items per 100 wins**. A Relight victory after rising can cost several attempts, even with a high set rate. The viewer counts previous attempts on the completed voyage once, including deaths that have rolled out of the last six reports.
+
 ## Regional pools
 
 The Shelf favours attack speed, dodging and Earthsplitter. The Orchards favour bleeding, sustain and Black Chain. On ordinary gear, the base and the first affix each have a 65% chance to draw from the local list if eligible. Other lines use the full slot pool. Existing level gates, drop counts, rarity chances and dry streak protection still apply.

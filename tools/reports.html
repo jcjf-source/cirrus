@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Court records · Cirrus</title>
+  <link rel="icon" href="../art/ui/sun.webp">
+  <link rel="stylesheet" href="reports.css">
+  <script type="module" src="reports.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="title">
+        <img src="../art/ui/sun.webp" alt="" width="76" height="76">
+        <div><span class="kicker">Cirrus &nbsp; / &nbsp; Playtest</span><h1>Court records</h1></div>
+      </div>
+      <div class="actions">
+        <input hidden type="file" id="files" accept=".json,application/json" multiple>
+        <button id="clear" class="subtle" hidden>Clear reports</button>
+        <button id="add">Open reports</button>
+      </div>
+    </header>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <noscript>Enable JavaScript to read reports.</noscript>
+    <section id="welcome">
+      <div class="welcome-copy">
+        <h2>How long did the boss last?</h2>
+        <p>Compare clear times, defeats and rewards across playtests. See how much time players spent on the approach and how much they spent in the ring.</p>
+        <button id="drop">Drop report files here or choose JSON</button>
+        <p class="hint">Use the game’s Combat report export. Crew saves stay separate.</p>
+      </div>
+    </section>
+    <section id="guide" aria-label="Getting started">
+      <div><h3>1. Play a court</h3><p><a href="../?dev=doves&amp;level=11&amp;kit=plain" target="_blank" rel="noopener">Try the Nine Doves</a> at level 11 with gear alone, or play a regular campaign voyage.</p></div>
+      <div><h3>2. Export your attempts</h3><p>Open <b>Combat report</b> from Menu, defeat or the Firmament. Export a comparison or up to six recent attempts before closing the game.</p></div>
+      <div><h3>3. Compare the results</h3><p>Add files from several players. Repeated attempts count once. Campaign and Practice results stay separate.</p></div>
+    </section>
+    <div id="results" hidden>
+      <section class="filters" aria-label="Report filters">
+        <div class="picks" id="main-filters"></div>
+        <details id="advanced">
+          <summary>More filters <span id="active-count"></span></summary>
+          <div class="picks" id="more-filters"></div>
+        </details>
+        <div class="matches"><span id="count" role="status"></span><button id="reset" class="text">Reset filters</button></div>
+      </section>
+      <p id="nothing" hidden>No attempts match. Reset the filters to see this group again.</p>
+      <div id="analysis">
+        <section id="totals" aria-label="Selected attempts"></section>
+        <section id="encounters">
+          <div class="section-heading">
+            <h2>Encounters</h2>
+            <div class="actions">
+              <label class="split"><input id="split" type="checkbox"> Split by loadout</label>
+              <label>Sort
+                <select id="sort">
+                  <option value="name">Encounter</option>
+                  <option value="quick">Fastest boss kills</option>
+                  <option value="slow">Slowest boss kills</option>
+                  <option value="deaths">Most defeats</option>
+                  <option value="mass">Most attempts</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <p class="hint">Open a row for individual attempts. Each row matches the game build, route, starting point, sun, tier, threat, level and star count. A loadout split uses the build or weapon name and fragment.</p>
+          <div id="groups"></div>
+          <button id="more" class="subtle" hidden>Show more encounters</button>
+          <p class="hint" id="definitions"></p>
+        </section>
+        <section id="rewards" hidden>
+          <div class="section-heading">
+            <h2>Rematch rewards</h2>
+            <label>Show
+              <select id="unit">
+                <option value="rate">Items per 100 wins</option>
+                <option value="raw">Items rolled</option>
+                <option value="time">Time per item</option>
+                <option value="attempts">Attempts per item</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint" id="loot-unit"></p>
+          <div id="loot"></div>
+          <p class="hint" id="loot-note"></p>
+        </section>
+      </div>
+    </div>
+    <footer>Files are read in this tab only. Closing or refreshing clears the results. No uploads or access to your saves.</footer>
+  </main>
+  <div id="drag" hidden>Drop combat reports to add them</div>
+</body>
+</html>

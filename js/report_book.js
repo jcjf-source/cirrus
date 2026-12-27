@@ -12,7 +12,7 @@ const n = value => Math.round(value).toLocaleString('en-GB');
 const title = r => BOSSES[r.boss]?.name.split(', ')[0] || r.site;
 const attacker = (r, id) => id === 'boss' ? BOSSES[r.boss]?.name.split(', ')[0] || 'Court attack' : id;
 const duration = seconds => seconds < 60 ? seconds.toFixed(1) + 's' : clockTime(seconds);
-const conditions = r => ['Threat ' + r.threat, r.sun === 'carry' ? 'Carry' : r.sun === 'relight' ? 'Relight' : '',
+const conditions = r => [r.practice ? 'Practice' : '', 'Tier ' + r.tier, 'Threat ' + r.threat, r.sun === 'carry' ? 'Carry' : r.sun === 'relight' ? 'Relight' : '',
   r.crown ? 'Crown Run ' + r.crown.court + '/' + r.crown.total : '',
   r.checkpoint ? 'Checkpoint' : '', r.safe ? 'Invulnerable' : ''].filter(Boolean).join(' · ');
 const build = p => p.name + ' · Lv ' + p.level;
@@ -60,6 +60,21 @@ function diff(value, reference, invert = false) {
   return `<i class="${(d > 0) !== invert ? 'more' : 'less'}">${d > 0 ? '+' : '−'}${n(Math.abs(d))}</i>`;
 }
 
+function bossTime(r, q) {
+  const c = r.court;
+  if (!c) return r.boss && r.result === 'death' ?
+    '<p class="report-court">Defeated on the approach to the boss.</p>' : '';
+  const against = q?.court && comparable(r, q) && r.result === 'clear' && q.result === 'clear';
+  const delta = against ? c.seconds - q.court.seconds : 0;
+  const verdict = Math.abs(delta) >= 0.05 ? `<i class="${delta < 0 ? 'more' : 'less'}">${duration(Math.abs(delta))} ${delta < 0 ? 'faster' : 'slower'}</i>` : '';
+  const low = c.lowest > 0 && c.lowest < 0.01 ? 'under 1%' : Math.round(100 * c.lowest) + '%';
+  return `<div class="report-court"><span>Boss fight <b>${duration(c.seconds)}</b> ${verdict}</span>
+    <span>${c.seconds ? n(r.bossDamage / c.seconds) : '–'} boss DPS</span><span>${n(c.taken)} life lost</span>
+    ${r.result === 'clear' ? '' : `<span>Lowest boss life <b>${low}</b></span>`}
+    ${r.seconds - c.seconds >= 1 ? `<span>Approach ${duration(r.seconds - c.seconds)}</span>` : ''}
+  </div>`;
+}
+
 function overview(r, q) {
   const fact = (caption, value, delta = '') => `<div><span>${caption}</span><b>${value}</b>${delta}</div>`;
   const same = q && comparable(r, q);
@@ -69,11 +84,11 @@ function overview(r, q) {
     ${q ? `<div class="report-vs">Compared with <b>${build(q.profile)}</b> · ${title(q)} · ${outcomeName[q.result]} · ${duration(q.seconds)}
         ${!same ? '<small>Different encounter conditions</small>' : ''}</div>` : ''}
     <div class="report-numbers">
-      ${fact('Time', duration(r.seconds))}
+      ${fact('Total time', duration(r.seconds))}
       ${fact('DPS', n(damageRate(r)), q ? diff(damageRate(r), damageRate(q)) : '')}
       ${fact('Life lost', n(r.taken), diff(r.taken, q?.taken, true))}
       ${fact('Kills', n(r.kills), diff(r.kills, q?.kills))}
-    </div>`;
+    </div>${bossTime(r, q)}`;
 }
 
 function outgoing(r, q) {
@@ -115,6 +130,18 @@ function incoming(r) {
   </div>`;
 }
 
+function payout(r) {
+  const t = r.payout;
+  if (!t?.complete) return '';
+  const count = (value, label) => value ? value + ' ' + label + (value > 1 ? 's' : '') : '';
+  const special = [count(t.signature, 'signature'), count(t.trophy, 'trophy'),
+    count(t.featured, 'featured set piece'), count(t.otherSet, 'random set piece'), count(t.mythic, 'mythic')].filter(Boolean);
+  return `<details class="report-context"><summary>Boss spoils · ${t.items} items rolled</summary>
+    <p>${special.join(' · ') || 'Ordinary equipment'}${t.favoured ? ' · Favoured mythic' : ''}</p>
+    ${r.retries?.deaths ? `<p>${duration(r.retries.seconds + r.seconds)} of play across ${r.retries.deaths + 1} attempts.</p>` : ''}
+    <p>Includes the gear dropped on the floor and any delivered rewards. Items left behind still count here.</p></details>`;
+}
+
 function extras(r) {
   const p = r.profile, f = frameStats(r);
   const mods = Object.entries(p.mods).filter(([, m]) => m).map(([id, m]) => SKILLS[id].mods.find(q => q.id === m).name);
@@ -122,21 +149,25 @@ function extras(r) {
     ' · ' + SKILLS[p.socket.skill].name : 'No fragment';
   return `${r.rewards.length ? `<div class="report-delivered"><h4>Delivered rewards</h4>
       ${r.rewards.map(it => `<p>${it.name} · Lv ${it.il}${it.hold ? ' · Sent to the hold' : ''}</p>`).join('')}</div>` : ''}
+    ${payout(r)}
     <details class="report-context"><summary>Opening build · ${p.stars.length} ${p.stars.length === 1 ? 'star' : 'stars'}</summary>
+      ${r.court ? `<p>At the boss · ${build(r.court.profile)} · ${r.court.profile.stars.length} stars</p>` : ''}
       <p>${gem}</p><p>${mods.join(' · ') || 'Original skill forms'}</p>
       <p>${p.equipment.map(it => it.name + (it.temper ? ' +' + it.temper : '') + ' (Lv ' + it.il + ')').join(' · ')}</p>
     </details>
     ${f ? `<details class="report-context"><summary>Practice performance · ${n(f.average)} FPS</summary>
       <p>${n(f.count)} active frames · ${n(f.slow)} slower than 30 FPS · 95th percentile ${f.p95 === 251 ? 'over 250' : f.p95} ms · Peak Tide crowd ${n(f.peak)}</p>
       <p>These numbers reflect this device and its current picture settings.</p></details>` : ''}
-    <p class="report-foot">Damage counts shields and excludes overkill. Time excludes menus, entrances and victory scenes. Active healing excludes passive recovery and levelling up. The last six attempts stay in this tab.</p>`;
+    <p class="report-foot">Damage counts shields and excludes overkill. Time excludes menus, entrances and victory scenes. Active healing excludes passive recovery and levelling up. The last six attempts stay in this tab. Exports include build names and gear, with no crew or item IDs.</p>`;
 }
 
-function download(r, q) {
-  const file = { format: 'cirrus-report-v1', build: document.documentElement.dataset.build, attempt: reportData(r), comparison: q ? reportData(q) : null };
+function download(r, q, recent) {
+  const { build } = document.documentElement.dataset;
+  const file = recent ? { format: 'cirrus-reports-v1', build, attempts: recent.map(reportData) } :
+    { format: 'cirrus-report-v1', build, attempt: reportData(r), comparison: q ? reportData(q) : null };
   const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a');
-  a.download = 'cirrus-' + (r.drill || r.boss || r.node) + '-' + r.result + '.json';
+  a.download = recent ? 'cirrus-reports-' + build + '.json' : 'cirrus-' + (r.drill || r.boss || r.node) + '-' + r.result + '.json';
   a.href = url;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 15000);
@@ -166,6 +197,7 @@ export function openReport(ui) {
         ${overview(r, q)}
         <div class="report-spread">${outgoing(r, q)}${incoming(r)}</div>
         ${extras(r)}
+        ${list.length > 1 ? `<button id="save-recent" class="quiet">Export last ${list.length} attempts</button>` : ''}
       </div>`;
     $('report-attempt').value = index;
     $('report-attempt').onchange = e => {
@@ -182,6 +214,7 @@ export function openReport(ui) {
     }
     $('close-report').onclick = () => dialog.close();
     $('save-report').onclick = () => download(r, q);
+    if ($('save-recent')) $('save-recent').onclick = () => download(r, q, list);
     if (focus) $(focus).focus({ preventScroll: true });
   };
   against = suggest();
