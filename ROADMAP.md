@@ -160,4 +160,4 @@ Keep the four Gladiator sets for the current campaign. Grow variety through base
 
 Core systems owns save and progression contracts. Combat owns skill triggers and fragments. World owns mission definitions and encounters. UI owns presentation and input. Agree on IDs and example data before parallel implementation.
 
-Keep moving eclipses, playable boss forms, Endless Night survival, a fourth class and larger territory wars for later evaluation. Multiplayer, trading, seasons and online rankings are outside this release plan.
+Keep moving eclipses, playable boss forms, Endless Night survival, a fourth class and larger territory wars for later evaluation. Multiplayer, trading and seasons are outside this release plan. Online rankings cover Crown Runs only.
