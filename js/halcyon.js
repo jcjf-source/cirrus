@@ -619,13 +619,41 @@ export function frieze(K, w, y, z) {
     });
   }
 }
-// a smooth shaft with a gilded crown
+// The flowered capital from the old colonnades, recut in the stone and gold of whichever realm is being built.
+const crown = () =>
+  once('crown', (K) => {
+    const [stone, gilt] = [H.pale, H.gold].map((c) => [c].flat().map((h) => new T.Color(h)));
+    K.put(model('capital'), place(0, 0, 0), (n, y, c) => {
+      const l = Math.min(1, (c.r * 0.3 + c.g * 0.59 + c.b * 0.11) * 1.12),
+        to = c.b > c.g * 1.02 ? stone : gilt;
+      c.copy(to[0]).lerp(to.at(-1), l);
+    });
+  });
+const TURNED = [[1.42, 0], [1.48, 0.2], [1.4, 0.4], [1.17, 0.52], [1.17, 0.64], [1.29, 0.78], [1.04, 1]];
+const FLUTED = 0.16; // any thinner and the flutes are too fine to see from where the camera stands
+function shaft(r, h) {
+  const n = 24,
+    g = new T.CylinderGeometry(1, 1, h, n, 2, true),
+    P = g.attributes.position;
+  for (let i = 0; i < P.count; i++) {
+    const t = P.getY(i) / h + 0.5,
+      q = r * (lerp(1, 0.88, t) + Math.sin(t * Math.PI) * 0.03 - ((i % (n + 1)) % 2 ? 0.12 : 0));
+    P.setXYZ(i, P.getX(i) * q, P.getY(i), P.getZ(i) * q);
+  }
+  return g;
+}
+// a marble shaft on a turned foot, under a flowered capital and a slab. h is its height, slab and all
 export function pillar(K, x, z, h, r = 0.3, y = 0) {
+  const top = h - 0.18 - r * 2.3, // where the capital begins
+    H0 = top - 0.38,
+    thick = r >= FLUTED;
   K.add(box(r * 3, 0.22, r * 3), H.stone, { p: [x, y + 0.11, z] })
-    .add(cyl(r * 1.15, r * 1.4, 0.16, 12), H.pale, { p: [x, y + 0.3, z] })
-    .add(cyl(r * 0.88, r, h - 0.95, 12, true), H.marble, { p: [x, y + 0.38 + (h - 0.95) / 2, z], tex: ['vein', 0.35] })
-    .add(tor(r * 0.92, 0.035, 12), H.gold, { p: [x, y + h - 0.55, z], r: [Math.PI / 2, 0, 0] })
-    .add(cyl(r * 1.45, r * 0.9, 0.4, 8), H.gold, { p: [x, y + h - 0.34, z] })
+    .add(lathe(TURNED.map(([a, b]) => [a * r, b * 0.18]), 12), H.pale, { p: [x, y + 0.21, z] })
+    // cut with hard edges: smoothed over, a groove is lit just as the ridge beside it is
+    .add(thick ? shaft(r, H0) : cyl(r * 0.88, r, H0, 12, true), H.marble, { p: [x, y + 0.38 + H0 / 2, z], tex: ['vein', 0.35], flat: thick })
+    .add(tor(r * 0.94, r * 0.13, 12), H.gold, { p: [x, y + top, z], r: [Math.PI / 2, 0, 0] })
+    .put(crown(), place(x, y + top, z, 0, [r * 2.1, (r * 2.3) / 0.66, r * 2.1]))
+    .add(box(r * 2.75, 0.05, r * 2.75), H.gold, { p: [x, y + h - 0.16, z] })
     .add(box(r * 3.1, 0.14, r * 3.1), H.pale, { p: [x, y + h - 0.07, z] });
 }
 // one bay of an arcade, w wide, standing across x. broken: how much of it is still up, 0 to 1

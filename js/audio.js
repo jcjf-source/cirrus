@@ -48,8 +48,9 @@ export const VICTORY_CUES = {
 };
 // The champion's blade has its own bank. Enemies keep their familiar tells.
 export const GREATSWORD = ['cut0', 'cut1', 'cut2', 'spin0', 'spin1', 'bite0', 'bite1', 'slice'];
+export const HURT = ['hurt0', 'hurt1', 'hurt2'];
 export const hitSound = (crit, o) => crit ? 'crit' : o.sw ? 'hit_blade' : o.src === 'whirl' ? 'hit_spin' : 'hit';
-let swordReady = false, bite = 0;
+let swordReady = false, bite = 0, wound = 0;
 export const CHAMPION_CUES = { fuse: 0.92, volley: 0.96, crystal: 0.72, seal: 0.78 };
 export const landingSound = it => it.rarity === 3 ? 'mythdrop' : it.set ? 'setdrop' : it.champion ? 'laurel' : 'loot';
 const recorded = new Set();
@@ -66,6 +67,7 @@ export const boot = (ctx) => {
     bank('../sfx/boots.wav', bootNames, 0.25).then(ok => { bootsReady = ok; });
     bank('../sfx/blades.wav', ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'], 0.5);
     bank('../sfx/greatsword.wav', GREATSWORD, 0.5).then(ok => { swordReady = ok; });
+    bank('../sfx/wounds.wav', [...HURT, 'heart'], 0.5);
     bank('../sfx/thunder.wav', 'thunder');
     const effects = { ...MENU_BANKS, victory: VICTORY_CUES, champions: CHAMPION_CUES, islands: ISLAND_CUES };
     for (const [file, cues] of Object.entries(effects)) {
@@ -218,12 +220,16 @@ const FX = {
     duck(0.3, 0.4, 0.4);
   },
   /* you */
-  hurt: () => {
-    s('hurt', 1.1, { rate: jit(0.05), p: 5 });
+  hurt: (lifeLost) => {
+    // A blow worth half a life gets the full weight, even with gear upgrades.
+    const weight = Math.min(1, 2 * lifeLost);
+    s(HURT[wound++ % HURT.length], 0.87 + 0.36 * weight, { rate: (1.04 - 0.15 * weight) * jit(0.03), p: 5 });
     duck(0.45, 0.1, 0.25);
   },
   heart: () => {
-    s('heart', 0.9, { p: 5 });
+    // Crossing the low-health threshold can also start a pulse on the hit frame.
+    const t = Math.max(0, (last.hurt ?? -1) + 0.12 - ac.currentTime);
+    s('heart', 0.86, { t, p: 5 });
     dull(1300, 0.7);
   },
   drink: () => {

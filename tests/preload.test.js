@@ -30,7 +30,7 @@ test('preloads and imports identify the same local modules on a subpath, includi
     const module = imports['./js/mesh/' + tier + '.js'];
     assert.ok(module && !links.includes(module.slice(2)), tier + ' should load on demand');
   }
-  const effects = ['boots', 'blades', 'greatsword', 'thunder', 'armoury', 'charts', 'craft', 'workshop', 'islands', 'champions', 'victory'].map(name => 'sfx/' + name + '.wav');
+  const effects = ['boots', 'blades', 'greatsword', 'wounds', 'thunder', 'armoury', 'charts', 'craft', 'workshop', 'islands', 'champions', 'victory'].map(name => 'sfx/' + name + '.wav');
   const music = ['cathedral-of-ash', 'crown', 'steel', 'organists-boss-1', 'organists-boss-2', 'glass-cathedral', ...Object.keys(ENDINGS)];
   for (const clip of [...effects, ...music.map(name => 'music/' + name + '.mp3')]) {
     assert.ok(imports['./' + clip], clip);

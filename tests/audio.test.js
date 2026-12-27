@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MENU_BANKS, VICTORY_CUES, CHAMPION_CUES, GREATSWORD, hitSound, landingSound, mix } from '../js/audio.js';
+import { MENU_BANKS, VICTORY_CUES, CHAMPION_CUES, GREATSWORD, HURT, hitSound, landingSound, mix } from '../js/audio.js';
 import { ISLAND_CUES } from '../js/ambience.js';
 import { BOOTS, TAKES, bootNames } from '../js/footsteps.js';
 import { bake } from '../js/bake.js';
@@ -107,6 +107,33 @@ test('only direct blade and Whirlwind hits use the new contacts and critical hit
     assert.equal(hitSound(false, options), name);
     assert.equal(hitSound(true, options), 'crit');
   }
+});
+
+test('incoming hits have immediate, distinct impacts and the low-life pulse has two beats, even offline', () => {
+  assert.equal(HURT.length, 3);
+  const cues = [...HURT, 'heart'];
+  const { rate, pcm } = monoTakes('wounds', cues, 0.5);
+  assert.equal(rate, 24000);
+  const backups = new Set();
+  for (const [i, name] of cues.entries()) {
+    const { sr, ch: [backup] } = bake(name);
+    backups.add(Buffer.from(backup.buffer).toString('base64'));
+    const slot = pcm.subarray(i * rate, (i + 1) * rate);
+    assert.ok(slot.subarray(-480).every(x => !x), name);
+    const samples = Float32Array.from({ length: rate / 2 }, (_, j) => slot.readInt16LE(j * 2) / 32768);
+    for (const [hz, x] of [[rate, samples], [sr, backup]]) {
+      const peak = (from, to) => Math.max(...x.subarray(Math.round(from * hz), Math.round(to * hz)).map(Math.abs));
+      assert.ok(x.every(Number.isFinite) && peak(0, 0.5) < 0.95, name);
+      if (name === 'heart') {
+        assert.ok(peak(0, 0.1) > 0.2 && peak(0.18, 0.28) > 0.1, name);
+        assert.ok(peak(0.13, 0.16) < 0.05, 'space between beats');
+      } else {
+        assert.ok(peak(0, 0.02) > 0.3, name);
+        assert.ok(peak(0.28, 0.35) < 0.05, 'fades before the next possible hit');
+      }
+    }
+  }
+  assert.equal(backups.size, cues.length);
 });
 
 test('the greatsword keeps its low end and each spin clears before the next normal strike', () => {

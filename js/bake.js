@@ -374,6 +374,14 @@ const hit = (d) => {
   air(d, { f: 1300, to: 480, len: 0.2, v: 2.1, q: 0.8 });
   for (let i = 0; i < 3; i++) chip(d, 0.003 + rnd() * 0.03, 0.16);
 };
+// Fallback for a missing wounds bank. Each take uses its own noise seed.
+// A padded thump and a short rattle leave the pitched sounds to enemy tells.
+const hurt = one(0.35, (d) => {
+  air(d, { f: 119, len: 0.32, v: 6, q: 1.3, fall: 3.65 });
+  air(d, { f: 352, len: 0.19, v: 1.9, q: 0.85 });
+  air(d, { f: 1820, len: 0.105, v: 0.84, q: 0.7 });
+  rubble(d, 0.032, 0.12, 5, 0.28);
+}, { peak: 0.82, drive: 1.4 });
 const shatter = (n, spread, lo, hi, body) => (d) => {
   air(d, { f: 5200, to: 2400, len: 0.05, v: 0.9, q: 0.6 });
   air(d, { f: 2600, to: 1500, len: spread * 0.8, v: 0.35, q: 0.7 });
@@ -467,26 +475,9 @@ const R = {
     air(d, { t: 0.24, f: 900, to: 400, len: 0.12, v: 0.5 });
     for (let i = 0; i < 3; i++) ring(d, rr(2600, 4200), CHINA, { t: 0.24 + i * 0.03, v: 0.06 });
   }),
-  hurt: one(
-    0.4,
-    (d) => {
-      drop(d, { f: 520, to: 150, len: 0.28, v: 1, drive: 2.4 });
-      air(d, { f: 1700, to: 450, len: 0.22, v: 2, q: 0.8 });
-      ring(
-        d,
-        233,
-        STEEL.map(([r, a, s]) => [r, a, s * 0.25]),
-        { v: 0.4 },
-      );
-      ring(
-        d,
-        247,
-        STEEL.map(([r, a, s]) => [r, a, s * 0.2]),
-        { v: 0.3 },
-      );
-    },
-    { drive: 2, thin: 0.5 },
-  ),
+  hurt0: hurt,
+  hurt1: hurt,
+  hurt2: hurt,
   // the wind-ups
   warn_wisp: tell((d) => {
     for (const f of [1240, 1320, 1975])
@@ -588,14 +579,10 @@ const R = {
     drop(d, { f: 330, to: 230, len: 0.08, v: 0.8, drive: 1.4 });
     drop(d, { t: 0.07, f: 260, to: 190, len: 0.1, v: 0.8, drive: 1.4 });
   }),
-  heart: one(
-    0.5,
-    (d) => {
-      drop(d, { f: 230, to: 78, len: 0.17, v: 1, drive: 4 });
-      drop(d, { t: 0.2, f: 190, to: 66, len: 0.2, v: 0.75, drive: 4 });
-    },
-    { thin: 0.7 },
-  ),
+  heart: one(0.4, (d) => {
+    air(d, { f: 90, len: 0.13, q: 1.5, peak: 0.32 });
+    air(d, { t: 0.18, f: 109, len: 0.12, v: 0.72, q: 1.5, peak: 0.28 });
+  }, { peak: 0.56 }),
   // the first instruments, so music can begin early
   silk62: () => silk(62),
   silk74: () => silk(74),
