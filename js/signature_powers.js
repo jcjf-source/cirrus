@@ -16,7 +16,7 @@ export function signatureDamage(g, e, hit) {
 export function signatureHit(g, e, damage, hit) {
   // Echo the resolved damage once. harm() can't generate another swing or skill.
   if (g.st.signature.guest && hit.sw > 1.5 && !hit.proc && !hit.dot) {
-    g.after(0.6, () => g.harm(e, damage * 0.45));
+    g.after(0.6, () => g.harm(e, damage * 0.45, 'borrowed'));
   }
 }
 

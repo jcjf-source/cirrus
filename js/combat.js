@@ -56,6 +56,7 @@ export const Combat = (Base) =>
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
       d = this.damageFoe(e, d);
       if (!d) return;
+      this.report?.strike(this.s, e, d, crit, o);
       if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
       if (e.horde) {
@@ -169,7 +170,9 @@ export const Combat = (Base) =>
     heal(v, quiet) {
       const p = this.p;
       if (p.dead) return;
+      const prior = p.hp;
       p.hp = Math.min(this.st.life, p.hp + v);
+      if (this.report?.result === 'live') this.report.healing += Math.max(0, p.hp - prior);
       if (!quiet) this.num({ x: p.x, z: p.z }, '+' + Math.round(v), 'heal');
     }
     cancel(e) {
@@ -413,12 +416,14 @@ export const Combat = (Base) =>
       if (this.slip()) return false;
       const s = this.st;
       d *= D.telegraphScale(telegraph, this.s.first);
+      const raw = d;
       d *= 1 - s.armour / (s.armour + D.armourAt(this.threat));
       if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
       if (s.eclipse && p.hp < s.life / 2) d *= 0.8;
       if (p.act?.id === 'leap') d *= 0.5;
       d = this.taken(d);
       d = Math.max(1, Math.round(d));
+      this.report?.wound(this.s, src, telegraph, raw, d, p.hp, s.life);
       p.hp -= d;
       this.num({ x: p.x, z: p.z }, '-' + d, 'hurt');
       this.hero.mat.userData.u.uFlashC.value.set(DANGER);
@@ -459,6 +464,7 @@ export const Combat = (Base) =>
     perfect() {
       const p = this.p;
       if (p.act.clean || p.cleanT > 0) return;
+      if (this.report?.result === 'live') this.report.perfects++;
       p.act.clean = true;
       p.cleanT = 0.9;
       p.inv = Math.max(p.inv, 0.5);
@@ -479,6 +485,7 @@ export const Combat = (Base) =>
       this.tip('perfect', 'A perfect dodge. Your next blow is a certain critical');
     }
     die() {
+      this.report?.stop('death', this.s);
       const p = this.p;
       p.hp = 0;
       p.dead = 1;
@@ -586,6 +593,7 @@ export const Combat = (Base) =>
         max = this.st.motion ? 2 : 1;
       p.dodges = Math.min(p.dodges, max);
       if (p.dodges < 1 || p.act?.id === 'leap') return false;
+      if (this.report?.result === 'live') this.report.dodges++;
       p.dodges--;
       const i = this.in,
         m = Math.hypot(i.mx, i.my) > 0.2,
@@ -957,7 +965,7 @@ export const Combat = (Base) =>
         }
       });
     }
-    fissure(f, mult, x = this.p.x, z = this.p.z, gem) {
+    fissure(f, mult, x = this.p.x, z = this.p.z, gem, credit) {
       const sx = Math.sin(f),
         sz = Math.cos(f),
         L = 10 * (1 + this.st.area),
@@ -981,7 +989,7 @@ export const Combat = (Base) =>
         this.near(x + sx * d, z + sz * d, 1.35 * (1 + this.st.area), (e) => {
           if (!hit.has(e)) {
             hit.add(e);
-            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4, gem });
+            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4, gem, credit });
           }
         });
         return d < L;
@@ -1176,7 +1184,7 @@ export const Combat = (Base) =>
                 tk -= q;
                 if (tk <= 0) {
                   tk = 0.5;
-                  this.near(x, z, r, (e) => this.hit(e, 0.55, { dot: 1 }));
+                  this.near(x, z, r, (e) => this.hit(e, 0.55, { dot: 1, credit: 'leap' }));
                 }
                 return l > 0;
               });

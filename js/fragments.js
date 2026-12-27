@@ -39,25 +39,25 @@ export function echo(g, a, face, x, z) {
   if (a.id === 'leap') {
     if (gem.eclipse) { x = a.x0; z = a.z0; }
     g.fx.decal('circle', x, z, { r: 3.5 * area, dur: 0.45, c: 0xac78ff });
-    g.after(0.45, () => g.boom(x, z, 3.5 * area, SKILLS.leap.mult * scale, { src: 'leap', proc: 1 }));
+    g.after(0.45, () => g.boom(x, z, 3.5 * area, SKILLS.leap.mult * scale, { src: 'leap', proc: 1, credit: 'verse' }));
   } else {
     const fork = g.s.mods.fissure === 'fork';
     g.after(0.42, () => {
       for (const offset of fork ? [-0.42, 0, 0.42] : [0]) {
         const f = face + offset, d = gem.eclipse ? 10 * area : 0;
-        g.fissure(f + (gem.eclipse ? Math.PI : 0), scale * (fork ? 0.65 : 1), x + Math.sin(f) * d, z + Math.cos(f) * d);
+        g.fissure(f + (gem.eclipse ? Math.PI : 0), scale * (fork ? 0.65 : 1), x + Math.sin(f) * d, z + Math.cos(f) * d, undefined, 'verse');
       }
     });
   }
 }
 
-export function bombard(g, x, z, dark = false) {
+export function bombard(g, x, z, dark = false, credit = 'miracle') {
   const r = dark ? 4.6 : 2.6, t = dark ? 0.95 : 0.5;
   g.fx.decal('circle', x, z, { r, dur: t, c: dark ? 0xee2745 : 0xffca71 });
   g.after(t, () => {
     g.fx.beam(x, z, r * 0.7, 0xffb150, 0.42);
-    g.boom(x, z, r, dark ? 3.5 : 1.4, { proc: 1, c: 0xffbd5a });
-    if (dark && !g.p.dead && Math.hypot(g.p.x - x, g.p.z - z) < r) g.hurt(g.st.life * 0.12);
+    g.boom(x, z, r, dark ? 3.5 : 1.4, { proc: 1, c: 0xffbd5a, credit });
+    if (dark && !g.p.dead && Math.hypot(g.p.x - x, g.p.z - z) < r) g.hurt(g.st.life * 0.12, { self: 'ash' });
   });
 }
 
@@ -65,7 +65,7 @@ export function fragmentHit(g, e, gem) {
   if (!gem || gem.fired || gem.id === 'verse' || (gem.id === 'splinter' && e.hp > 0)) return;
   gem.fired = true;
   const { x, z } = gem.id === 'ash' && gem.eclipse ? g.p : e;
-  if (gem.id === 'ash') return bombard(g, x, z, gem.eclipse);
+  if (gem.id === 'ash') return bombard(g, x, z, gem.eclipse, 'ash');
   // Resolve after the killing blow has finished removing its victim.
   g.after(0.06, () => {
     const targets = [], d = (f) => Math.hypot(f.x - x, f.z - z);
@@ -75,7 +75,7 @@ export function fragmentHit(g, e, gem) {
     g.fx.sparks(x, 1, z, 22, [0xffd475, 0xfff9d4], 13);
     for (const f of targets.sort((a, b) => d(a) - d(b)).slice(0, gem.eclipse ? 1 : 8)) {
       g.fx.chainTo({ x, z }, f.x, f.z, f, targets.length);
-      g.hit(f, gem.eclipse ? 4.2 : 0.85, { proc: 1, knock: 3 });
+      g.hit(f, gem.eclipse ? 4.2 : 0.85, { proc: 1, knock: 3, credit: 'splinter' });
     }
   });
 }

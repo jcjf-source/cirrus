@@ -1795,6 +1795,128 @@ section {
   }
 }
 
+/* ---------- combat report ---------- */
+#combat-report {
+  max-height: calc(100dvh - 20px - var(--st) - var(--sb));
+  max-width: calc(100vw - 16px - var(--sl) - var(--sr));
+  width: 950px;
+  height: min(90dvh, 830px);
+  padding: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 30% 0, #573b2e66, #0c0a10e6 85%),
+    linear-gradient(#121115bc,#131116cc), url('art/ui/marble.webp') 0 0 / 640px, var(--iron);
+  border: 1px solid transparent;
+  border-image: url('art/ui/panel.webp') 114 / 42px;
+  box-shadow: 0 18px 80px #0009;
+  overflow: hidden;
+  font: 15px/1.35 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+#combat-report[open] { display: flex; flex-direction: column; }
+#combat-report::backdrop { background: #09070be0; }
+.report-top {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px 8px 24px;
+  border-bottom: 1px solid #dfb46373;
+}
+.report-top h2 { flex: 1; font-size: 23px; color: #ffe7b3; }
+.report-body { padding: 16px clamp(18px,3vw,42px) 30px; outline-offset: -6px; }
+.report-pickers { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.report-pickers label { display: grid; gap: 3px; color: var(--soft); flex: 1 1 280px; font-size: 13px; }
+.report-pickers select {
+  width: 100%; border: 1px solid #896c3a; padding: 7px 12px;
+  background: #100e14; color: var(--ink); font: 16px var(--serif);
+  min-height: 42px; text-overflow: ellipsis; touch-action: manipulation;
+}
+.report-pickers select:focus-visible { outline: 2px solid var(--rose); }
+.report-head { display: flex; gap: 15px; align-items: center; margin: 18px 0 10px; }
+.report-head > :first-child { width: 88px; height: 88px; flex: none; object-fit: contain; }
+.report-head h3 { font-size: clamp(21px, 3vw, 30px); line-height: 1.14; color: #ffe2a6; margin-block: 5px; }
+.report-head p { overflow-wrap: anywhere; }
+.report-head small { color: #dcbf87; font-size: 13px; letter-spacing: .8px; text-transform: uppercase; }
+.report-head .result-death, .report-fatal, #fatal-note { color: #ffaba9; }
+.report-head .result-clear { color: #a9ddbb; }
+.report-vs { color: #c5b699; margin-bottom: 8px; overflow-wrap: anywhere; }
+.report-vs b { color: var(--ink); }
+.report-vs small { color: #f6bf8e; display: block; font-size: 14px; }
+.report-numbers {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px;
+  border-block: 1px solid #dabc764f; padding: 13px 0;
+}
+.report-numbers > div { padding-left: 12px; }
+.report-numbers > div + div { border-left: 1px solid #dabc764f; }
+.report-numbers span { display: block; font-size: 14px; color: #cfbf9d; }
+.report-numbers b { color: #ffe3ab; font: 700 25px var(--serif); }
+.report-numbers i, .report-bar-label i { font: 14px var(--sans); margin-left: 5px; color: var(--soft); }
+#combat-report .more { color: var(--good); }
+#combat-report .less { color: var(--bad); }
+.report-spread { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(18px,3vw,36px); margin-block: 17px; }
+.report-side h4, .report-delivered h4 {
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid #987e485c; padding-block: 5px 9px;
+  color: #ffe0a2; font: 700 18px var(--serif);
+}
+.report-source { display: grid; grid-template-columns: 40px minmax(0,1fr); gap: 10px; align-items: center; }
+.report-source img { width: 40px; height: 40px; }
+.report-source, .report-threat, .report-empty, .report-pairs, .report-fatal { margin-top: 14px; }
+.report-bar-label, .report-pairs > span { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+.report-bar-label b { font: 700 16px var(--serif); }
+.report-bar-label span { font-size: 16px; }
+.report-bar { height: 6px; background: #bca77626; margin: 4px 0 2px; }
+.report-bar i { display: block; height: 100%; background: linear-gradient(90deg,#9c6730,#f5ce77); }
+.report-threat .report-bar i { background: linear-gradient(90deg,#841e33,#ea887a); }
+.report-side small { color: #c9b996; font-size: 13px; }
+.report-empty, .report-foot { color: var(--soft); }
+.report-pairs { display: grid; gap: 5px; border-top: 1px solid #be9e5738; padding-block: 10px; color: #cfbf9d; }
+.report-pairs b { color: var(--ink); }
+.report-side details, .report-context { margin-top: 10px; border-top: 1px solid #ad90554f; padding-top: 4px; }
+#combat-report summary { color: #edd4a7; padding-block: 9px; cursor: pointer; font: 16px/1.4 var(--serif); }
+#combat-report summary::marker { color: var(--gilt); }
+.report-log > div { display: grid; align-items: center; grid-template-columns: auto 1fr auto; column-gap: 10px; margin-bottom: 8px; }
+.report-log time { color: var(--soft); font-size: 13px; }
+.report-log b { color: #ffaba9; }
+.report-log small { display: block; }
+.report-lesson { margin-top: 6px; color: #e0c79a; }
+.report-body { scrollbar-width: thin; scrollbar-color: #94713e #151219; margin-bottom: 12px; }
+.report-body::-webkit-scrollbar { display: block; width: 5px; }
+.report-body::-webkit-scrollbar-thumb { background: #94713e; }
+.report-context p, .report-delivered p { margin: 6px 0; }
+.report-foot { margin-top: 12px; font-size: 14px; }
+#open-report { display: flex; width: 100%; gap: 9px; justify-content: center; margin-top: 10px; align-items: center; }
+#open-report img { width: 26px; height: 26px; }
+#dead { overflow-y: auto; touch-action: pan-y; }
+#dead .plate { margin-block: auto; }
+#fatal-note { font: 16px/1.4 var(--sans); }
+.rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.rise-actions #rise { min-width: 150px; }
+@media (max-width: 680px) {
+  #combat-report { height: 100dvh; font-size: 14px; }
+  .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
+  .report-top h2 { font-size: 19px; }
+  #save-report { padding-inline: 10px; }
+  .report-body { padding: 10px 17px 25px; }
+  .report-head > :first-child { width: 65px; height: 65px; }
+  .report-head { gap: 10px; margin-block: 14px; }
+  .report-head small { letter-spacing: .4px; font-size: 12px; }
+  .report-numbers { gap: 4px; }
+  .report-numbers > div { padding-left: 5px; }
+  .report-numbers span { font-size: 12px; }
+  .report-numbers b { display: block; font-size: clamp(15px,4.3vw,20px); overflow-wrap: anywhere; }
+  .report-numbers i { margin: 0; font-size: 12px; }
+  .report-spread { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .report-body.fell .report-side:last-child { grid-row: 1; }
+  .rise-actions button, .rise-actions #rise { font-size: 16px; min-height: 46px; min-width: 112px; padding-inline: 12px; }
+}
+@media (max-height: 510px) {
+  #dead { display: block; }
+  #dead .plate { margin: auto; }
+  #dead .orb { display: none; }
+  #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
+  .report-top { padding-block: 4px; }
+  #combat-report { height: 100dvh; }
+}
+
 /* ---------- defeat ---------- */
 #dead {
   align-items: center;
@@ -1864,6 +1986,9 @@ section {
   }
 }
 
+body:has(#dead:not([hidden])) :is(#say, #hint, #banner, #toast) {
+  visibility: hidden;
+}
 body:has(#dead:not([hidden])) #hud {
   opacity: 0;
 }
@@ -1920,7 +2045,7 @@ body:has(#dead:not([hidden])) #hud {
 #purse b {
   font: 700 17px/1 var(--serif);
 }
-#close {
+#close, #close-report {
   width: 44px;
   height: 44px;
   padding: 0;

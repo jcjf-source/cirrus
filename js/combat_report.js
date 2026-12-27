@@ -1,0 +1,166 @@
+// A short, per-hero history for this tab. No snapshots of the world, no
+// enemy references, no writes to saves. Only the last eight wounds are kept.
+import { FOES, HORDE, SKILLS } from './data.js';
+import { wearingBuild } from './loadouts.js';
+
+const history = new WeakMap();
+export const reportsOf = hero => history.get(hero) || [];
+export const REPORT_LIMIT = 6;
+const labels = {
+  blade: 'Sword swings', heavy: 'Heavy swings', execute: 'Executions', bleed: 'Bleeding',
+  effects: 'Other effects', blink: 'Dodge strike', slam: 'Wall impacts', shard: 'Shrapnel',
+  borrowed: 'Borrowed Hands', applause: 'The Late Applause', link: 'Shared Suffering',
+  verse: 'Second Verse', splinter: 'Shrapnel Saints', ash: 'Falling Candles', miracle: 'Patron miracle',
+  thorns: 'Thorns', cascade: 'Tide bursts', echo: 'Sword echoes',
+};
+export const sourceName = id => SKILLS[id]?.name || labels[id] || labels.effects;
+export const outcomeName = { live: 'Under way', clear: 'Cleared', death: 'Defeated', left: 'Withdrew' };
+export const damageRate = r => r.seconds > 0 ? r.damage / r.seconds : 0;
+
+function sourceOf(o) {
+  if (o?.credit) return o.credit;
+  if (o?.sw) return o.proc ? 'echo' : o.sw > 1.5 ? 'heavy' : 'blade';
+  if (o?.src && (Object.hasOwn(SKILLS, o.src) || Object.hasOwn(labels, o.src))) return o.src;
+  return 'effects';
+}
+
+function attacker(src, tell) {
+  if (src?.self === 'ash') return 'Eclipse bombardment';
+  if (tell === 'boss' || src?.kind === 'boss') return 'boss';
+  const name = FOES[src?.kind]?.name || HORDE[src?.kind]?.name;
+  if (name) return name;
+  if (src?.projectile) return 'Projectile';
+  return tell === 'tide' ? 'The Tide' : tell === 'enemy' ? 'Enemy attack' : 'Hazard';
+}
+
+function opening(hero) {
+  const pieces = Object.values(hero.gear);
+  const b = hero.builds?.find(q => wearingBuild(hero, q));
+  return {
+    name: b?.name || hero.gear.sword.name, level: hero.lvl,
+    equipment: pieces.map(it => ({ slot: it.slot, name: it.name, il: it.il, temper: it.temper || 0 })),
+    stars: Object.keys(hero.talents).filter(k => k !== 'root' && hero.talents[k]),
+    mods: { ...hero.mods }, socket: hero.socket ? { ...hero.socket } : null, patron: hero.patron,
+  };
+}
+
+// Frame times are a fixed histogram in Practice only. A slow hitch belongs
+// in the budget even though simulation steps are capped at 34 ms.
+function sample() {
+  return { bins: new Uint32Array(252), count: 0, elapsed: 0, slow: 0, peak: 0 };
+}
+
+export function frameStats(r) {
+  const f = r.frames;
+  if (!f?.count) return null;
+  let n = Math.ceil(f.count * 0.95), p95 = 0;
+  for (let i = 0; i < f.bins.length; i++) {
+    n -= f.bins[i];
+    if (n <= 0) { p95 = i; break; }
+  }
+  return { count: f.count, average: f.count / f.elapsed, p95, slow: f.slow, peak: f.peak };
+}
+
+export function comparable(a, b) {
+  return a.node === b.node && a.boss === b.boss && a.drill === b.drill && a.threat === b.threat &&
+    a.sun === b.sun && a.length === b.length && a.safe === b.safe && a.checkpoint === b.checkpoint;
+}
+
+class Attempt {
+  constructor(g, pack, checkpoint) {
+    const h = g.s;
+    this.node = h.node;
+    this.site = pack || h.isle || g.node.name;
+    this.boss = h.boss;
+    this.drill = g.practice?.drill || null;
+    this.safe = !!g.practice?.safe;
+    this.sun = h.sun;
+    this.threat = g.threat + 1;
+    this.length = h.length;
+    this.checkpoint = checkpoint;
+    this.profile = opening(h);
+    this.startKills = h.kills;
+    this.result = 'live';
+    this.seconds = this.damage = this.taken = this.prevented = this.hits = this.crits = 0;
+    this.perfects = this.dodges = this.kills = this.biggest = this.bossDamage = this.healing = 0;
+    this.outgoing = Object.create(null);
+    this.incoming = Object.create(null);
+    this.recent = [];
+    this.rewards = [];
+    if (g.dev) this.frames = sample();
+  }
+  advance(seconds, crowd = 0) {
+    if (this.result !== 'live' || !(seconds > 0) || !Number.isFinite(seconds)) return;
+    this.seconds += seconds;
+    if (!this.frames) return;
+    const f = this.frames;
+    f.count++;
+    f.elapsed += seconds;
+    f.bins[Math.min(251, Math.round(seconds * 1000))]++;
+    if (seconds > 1 / 30) f.slow++;
+    f.peak = Math.max(f.peak, crowd);
+  }
+  // Keep pre-fight gear changes in the opening snapshot. Switching mid-fight
+  // must never rewrite the build credited for earlier damage.
+  engage(hero) {
+    if (this.engaged) return;
+    this.profile = opening(hero);
+    this.engaged = true;
+  }
+  strike(hero, e, d, crit, o) {
+    if (this.result !== 'live' || e.snap) return;
+    // damageFoe has already applied shields and phase floors. Negative HP
+    // is kept for the knockback code, but overkill earns no damage here.
+    const landed = d + Math.min(0, e.hp);
+    if (!(landed > 0)) return;
+    this.engage(hero);
+    const id = typeof o === 'string' ? o : sourceOf(o);
+    const row = this.outgoing[id] ??= { damage: 0, hits: 0, crits: 0, biggest: 0 };
+    row.damage += landed;
+    row.hits++;
+    row.biggest = Math.max(row.biggest, landed);
+    this.damage += landed;
+    this.hits++;
+    this.biggest = Math.max(this.biggest, landed);
+    if (crit) { row.crits++; this.crits++; }
+    if (e.kind === 'boss') this.bossDamage += landed;
+  }
+  wound(hero, src, tell, raw, damage, before, life) {
+    if (this.result !== 'live') return;
+    this.engage(hero);
+    const id = attacker(src, tell);
+    const row = this.incoming[id] ??= { damage: 0, hits: 0, biggest: 0 };
+    const lost = Math.min(before, damage);
+    row.damage += lost;
+    row.hits++;
+    row.biggest = Math.max(row.biggest, lost);
+    this.taken += lost;
+    this.prevented += Math.max(0, raw - damage);
+    if (this.recent.length === 8) this.recent.shift();
+    this.recent.push({ id, at: this.seconds, telegraphed: !!tell, raw, damage, before, life, after: before - lost });
+  }
+  stop(result, hero) {
+    if (this.result !== 'live') return;
+    this.result = result;
+    // Boss spoils increment the campaign kill counter after paying rewards.
+    this.kills = Math.max(0, hero.kills - this.startKills) + (result === 'clear' && this.boss ? 1 : 0);
+  }
+}
+
+export function startReport(g, pack, checkpoint = false) {
+  const h = g.s, list = reportsOf(h);
+  list[0]?.stop('left', h);
+  if (h.finished) { g.report = null; return; }
+  if (list[0]?.result === 'left' && !list[0].engaged && !list[0].kills) list.shift();
+  const r = new Attempt(g, pack, checkpoint);
+  list.unshift(r);
+  if (list.length > REPORT_LIMIT) list.pop();
+  history.set(h, list);
+  g.report = r;
+}
+
+// Deliberately omit internal counters, frame bins, item ids and crew data.
+export function reportData(r) {
+  const { frames, startKills, engaged, ...data } = r;
+  return { ...data, dps: damageRate(r), performance: frameStats(r) };
+}

@@ -400,9 +400,10 @@ export const Tide = (Base) =>
         done++;
         if (done < 3) this.fx.ring(q.x, q.z, q.r * 1.2, 0xffb040, 0.25);
         this.near(q.x, q.z, q.r, (e) => {
-          if (q.dmg) return this.hit(e, q.dmg, { proc: 1, dot: 1 });
+          if (q.dmg) return this.hit(e, q.dmg, { proc: 1, dot: 1, credit: 'cascade' });
           if (!e.horde || e.born > 0.2) return;
           e.hp -= e.max * q.share;
+          this.report?.strike(this.s, e, e.max * q.share, false, 'cascade');
           e.flash = 1;
           const l = hypot(e.x - q.x, e.z - q.z) || 1;
           e.vx += ((e.x - q.x) / l) * 3;
@@ -612,7 +613,7 @@ export const Tide = (Base) =>
           const q = Math.floor(e.bleed * 2);
           e.bleed -= dt;
           if (Math.floor(e.bleed * 2) < q) {
-            this.hit(e, this.bleedMul(), { dot: 1 });
+            this.hit(e, this.bleedMul(), { dot: 1, credit: 'bleed' });
             if (e.dead) continue;
           }
         }
