@@ -9,6 +9,7 @@
 import { T, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { sheet } from './painted.js';
+import { sceneryBundle } from './scenery_load.js';
 import { seeThrough } from './props.js';
 
 const MESH = {
@@ -24,7 +25,7 @@ export const STANDS = Object.keys(MESH);
 const LOOK = { elder: { warm: 1.6, rough: 0.12 } };
 const asked = {}, here = {};
 const one = (k) =>
-  (asked[k] ??= Promise.all([MESH[k](), sheet(`art/prop/stand_${k}.webp`), sheet(`art/prop/stand_${k}_n.webp`)]).then(
+  (asked[k] ??= sceneryBundle([MESH[k](), sheet(`art/prop/stand_${k}.webp`), sheet(`art/prop/stand_${k}_n.webp`)],
     ([m, skin, slope]) => {
       slope.colorSpace = T.NoColorSpace;
       here[k] = { parts: m.default, skin, slope, mats: {} };
@@ -36,7 +37,7 @@ const one = (k) =>
       return false;
     },
   ));
-export const fetchStands = (kinds) => Promise.all(kinds.map(one)).then((a) => a.every(Boolean));
+export const fetchStands = (kinds) => sceneryBundle(kinds.map(one), (a) => a.every(Boolean));
 export const standHere = (k) => !!here[k];
 export const standAt = (k, part) => here[k].parts[part].at ?? [0, 0, 0];
 

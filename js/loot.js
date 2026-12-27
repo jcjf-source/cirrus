@@ -1,19 +1,33 @@
 // What falls, what you wear, and the forge.
 import { T, Geo, TAU, lerp, rand, ico, pbr } from './gfx.js';
-import { sfx } from './audio.js';
+import { landingSound, sfx } from './audio.js';
 import * as D from './data.js';
 import { DropTable } from './drop_table.js';
 import { applyBuild, syncLeap } from './loadouts.js';
 import { wearSuggested, scrapQuote } from './bag_plan.js';
 import { deliverDrops, onIsland, pickedUp, reserveDrop } from './hold.js';
-import { protectedItem, manualOnly, graft, scrapBag } from './inventory.js';
+import { protectedItem, manualOnly, graft, scrapBag, unequip } from './inventory.js';
+
+function setDropSift(drop, sift) {
+  drop.sift = sift;
+  if (!sift) drop.pull = 0;
+  // A pull may already have moved the drop away from its landing spot.
+  const beam = drop.g.userData.beam;
+  if (beam) {
+    beam.x = drop.x;
+    beam.z = drop.z;
+    beam.visible = !sift;
+  }
+}
 
 export const Loot = (Base) =>
   class extends DropTable(Base) {
     drop(e) {
       if (e.again) return;
       if (e.elite) {
-        this.toss(this.make(Math.random() < 0.06 * Math.sqrt(this.luck()) ? 3 : 2), e.x, e.z);
+        const prize = this.make(Math.random() < 0.06 * Math.sqrt(this.luck()) ? 3 : 2);
+        prize.champion = e.kind;
+        this.toss(prize, e.x, e.z);
         this.toss(this.make(1), e.x, e.z);
         this.coins(e.x, e.z, 6);
         return;
@@ -31,6 +45,7 @@ export const Loot = (Base) =>
     // departure or reload will still find the actual rarest rolls on the ship.
     tossLater(it, x, z, delay) {
       const owner = this.s;
+      this.report?.spoils?.note(it);
       const reserved = reserveDrop(owner, it);
       this.after(delay, () => {
         if (!reserved || onIsland(owner, it)) this.toss(it, x, z);
@@ -51,24 +66,27 @@ export const Loot = (Base) =>
       l.g.userData.beam?.off();
     }
     toss(it, x, z) {
+      this.report?.spoils?.note(it);
       if (reserveDrop(this.s, it)) this.save();
       const a = rand(TAU),
         r = it.coin ? 0 : it.rarity,
-        d = it.coin ? rand(0.6, 2) : rand(1, 2.4),
+        d = it.coin ? rand(0.6, 2) : rand(1, it.champion ? 1.6 : 2.4),
         q = this.world.clampPos({ x: x + Math.sin(a) * d, z: z + Math.cos(a) * d }, 0.8),
         g = new T.Group(),
-        l = { it, g, x0: x, z0: z, x: q.x, z: q.z, t: 0, fly: 0.45 + r * 0.13, arc: 1.7 + r * 0.7 };
+        // Give the prize first chance at the last bag space, ahead of
+        // its companion drop. Its rarity and both rolls stay unchanged.
+        l = { it, g, x0: x, z0: z, x: q.x, z: q.z, t: 0, fly: it.champion ? 0.49 : 0.45 + r * 0.13, arc: 1.7 + r * 0.7 };
       this.lg ??= {
         coin: new Geo().add(ico(0.15, 0), [0x3a2088, 0x9a6bff], { s: [0.8, 1.4, 0.8] }).build(),
         gem: new T.OctahedronGeometry(0.3),
+        facets: new Map(),
       };
       if (it.coin) g.add(new T.Mesh(this.lg.coin, this.world.mat));
       else {
-        const c = D.colorOf(it),
-          m = new T.Mesh(
-            this.lg.gem,
-            pbr({ color: c, emissive: c, emissiveIntensity: 0.35, roughness: 0.3, vertexColors: false }, 'soft'),
-          );
+        const c = D.colorOf(it), facets = this.lg.facets;
+        if (!facets.has(c)) facets.set(c,
+          pbr({ color: c, emissive: c, emissiveIntensity: 0.35, roughness: 0.3, vertexColors: false }, 'soft'));
+        const m = new T.Mesh(this.lg.gem, facets.get(c));
         m.scale.set(0.8, 1.2, 0.8).multiplyScalar(1 + r * 0.12);
         m.castShadow = true;
         g.add(m);
@@ -85,10 +103,9 @@ export const Loot = (Base) =>
       const { it, x, z } = l,
         r = it.rarity,
         c = D.colorOf(it);
-      l.sift = this.sifts(it);
-      if (l.g.userData.beam) l.g.userData.beam.visible = !l.sift;
+      setDropSift(l, this.sifts(it));
       if (l.sift) return;
-      sfx('loot', r);
+      sfx(landingSound(it), r, this.pan(x));
       if (r > 1) {
         this.fx.ring(x, z, 1.8 + r * 0.4, c, 0.6);
         this.fx.burst(x, 0.4, z, 8 + r * 3, [c, 0xffffff], 5, { vy: 3 });
@@ -123,16 +140,26 @@ export const Loot = (Base) =>
     better(it) {
       return !this.s.gear[it.slot] || this.worth(it) > 1.01;
     }
-    // s.sift: break down on pick-up everything below this rarity (0 = nothing). Keep upgrades, sets, trophies and mythics
+    stats() {
+      const stats = super.stats();
+      // A menu can change equipment or stars while the world is paused.
+      // Show newly useful drops before the chart counts what gets left
+      // behind. Only an explicit filter change may hide a visible piece.
+      for (const l of this.loot) {
+        if (l.sift && !l.gone && !this.sifts(l.it)) setDropSift(l, false);
+      }
+      return stats;
+    }
+    // Give the player a look at each champion prize before they decide
+    // whether to scrap it. Ordinary bag and forge rules still apply.
     sifts(it) {
-      return it.rarity < (this.s.sift || 0) && !protectedItem(this.s, it) && !this.better(it);
+      return !it.champion && it.rarity < (this.s.sift || 0) && !protectedItem(this.s, it) && !this.better(it);
     }
     setSift(n) {
       this.s.sift = Math.max(0, Math.min(3, n | 0));
       for (const l of this.loot) {
         if (l.it.coin || !l.down) continue;
-        l.sift = this.sifts(l.it);
-        if (l.g.userData.beam) l.g.userData.beam.visible = !l.sift;
+        setDropSift(l, this.sifts(l.it));
       }
       this.save();
     }
@@ -144,11 +171,11 @@ export const Loot = (Base) =>
       const p = this.p,
         calm = !this.foes.some((e) => !e.dead && e.st !== 'idle'),
         left = [];
+      let blocked = false;
       for (const l of this.loot) {
         l.t += dt;
         const k = Math.min(1, l.t / l.fly),
-          b = l.g.children[0],
-          own = l.it.coin || l.sift;
+          b = l.g.children[0];
         if (!l.pull) {
           // up, down, then one small bounce that dies away
           const h = l.t - l.fly,
@@ -162,6 +189,10 @@ export const Loot = (Base) =>
         }
         b.rotation.y += dt * (k < 1 ? 11 : 2.4);
         const d = Math.hypot(p.x - l.x, p.z - l.z);
+        // Gear, stars or a build can change between landing and pickup.
+        // Recheck before destroying a piece that may now be an upgrade.
+        if (l.sift && d < 0.8 && !this.sifts(l.it)) setDropSift(l, false);
+        const own = l.it.coin || l.sift;
         if (l.t > l.fly + 0.05 && !p.dead) {
           if (own) {
             // shards come to you: at once when near, from anywhere once the fight is over
@@ -173,17 +204,15 @@ export const Loot = (Base) =>
               l.g.position.set(l.x, 0.8, l.z);
               if (d < 0.8) {
                 l.gone = 1;
-                this.s.shards += l.it.coin || D.scrapValue(l.it);
+                const value = l.it.coin || D.scrapValue(l.it);
+                this.s.shards += value;
+                this.report?.spoils?.collect(l.it, value);
                 sfx('coin');
               }
             }
-          } else if (d < 2.1) {
-            if (this.s.bag.length >= D.BAG_SIZE) {
-              if (!this.fullT || this.time - this.fullT > 4) {
-                this.fullT = this.time;
-                this.ui.toast('Your bag is full. Scrap something', 2600);
-              }
-            } else {
+          } else if (d < (l.it.champion ? 3.5 : 2.1)) {
+            if (this.s.bag.length >= D.BAG_SIZE) blocked = true;
+            else {
               l.gone = 1;
               this.take(l.it);
             }
@@ -198,16 +227,43 @@ export const Loot = (Base) =>
       }
       this.loot = this.loot.filter((l) => !l.gone);
       for (const it of left) this.toss(it, p.x, p.z);
+      this.bagReminder(blocked);
+    }
+    // One reminder per visit to a pile. Wait out lessons and speeches
+    // even if the player has already stepped past the missed drop.
+    bagReminder(blocked) {
+      if (this.fullMessage && this.s.bag.length < D.BAG_SIZE) this.clearBagReminder();
+      if (blocked && !this.fullNear) this.bagNotice = true;
+      this.fullNear = blocked;
+      if (!this.bagNotice) return;
+      if (this.s.bag.length < D.BAG_SIZE || !this.loot.some(l => l.down && !l.it.coin && !l.sift)) {
+        this.bagNotice = false;
+        return;
+      }
+      if (this.time < (this.fullT || 0) || this.cine || this.p.dead || this.ui.advising) return;
+      this.fullT = this.time + 12;
+      this.bagNotice = false;
+      const secured = this.loot.some(l => l.down && l.it.champion && onIsland(this.s, l.it));
+      this.fullMessage = secured ? 'Bag full · Your champion prize will go to the hold' : 'Bag full · Open Gear to scrap extras';
+      this.ui.toast(this.fullMessage, 2600);
+    }
+    clearBagReminder() {
+      if (this.fullMessage) this.ui.dismissToast(this.fullMessage);
+      this.fullMessage = '';
     }
     take(it) {
+      this.clearBagReminder();
+      this.report?.spoils?.note(it, 'taken');
+      const reserved = onIsland(this.s, it);
       pickedUp(this.s, it);
       this.s.bag.push(it);
       it.fresh = 1;
-      sfx('ui');
+      sfx(it.signature || it.trophy ? 'medal' : it.rarity === 3 || it.champion || it.set ? 'prize' : 'pickup');
       // Special boss rewards and locked items are always equipped by hand.
       const bare = !manualOnly(it) && !this.s.gear[it.slot];
       this.ui.got(it, bare);
       if (bare) this.equip(it, true);
+      else if (reserved) this.save(); // Move the saved copy from the hold to the bag immediately.
     }
     equip(it, quiet) {
       const s = this.s,
@@ -219,6 +275,11 @@ export const Loot = (Base) =>
       s.gear[it.slot] = it;
       delete it.fresh;
       this.gearChanged(quiet);
+    }
+    unequip(it) {
+      if (!unequip(this.s, it)) return false;
+      this.gearChanged(false);
+      return true;
     }
     wearSuggested(moves) {
       if (!wearSuggested(this.s, moves)) return false;
@@ -251,14 +312,14 @@ export const Loot = (Base) =>
       const { value: v, learned: id } = scrapBag(this.s, list, D.scrapValue);
       if (!v) return 0;
       const learned = id && D.MYTHICS.find((m) => m.id === id);
-      sfx('shatter');
+      sfx(learned ? 'remember' : 'salvage');
       if (learned) this.ui.toast(`You remember the power of ${learned.name}`, 3200);
       this.save();
       return v;
     }
     graft(it, donor, out, incoming) {
       if (!graft(this.s, it, donor, out, incoming)) return false;
-      return this.forged();
+      return this.forged('graft');
     }
     temper(it) {
       if (!D.canTemper(it) || !this.spend(D.temperCost(it))) return false;
@@ -270,11 +331,11 @@ export const Loot = (Base) =>
       this.s.shards -= c;
       return true;
     }
-    forged() {
+    forged(sound = 'forge') {
       const fraction = this.p ? this.p.hp / this.st.life : 1;
       this.stats();
       if (this.p) this.p.hp = Math.min(1, fraction) * this.st.life;
-      sfx('forge');
+      sfx(sound);
       this.save();
       return true;
     }
@@ -302,6 +363,6 @@ export const Loot = (Base) =>
     imprint(it, id) {
       if (!this.imprints(it).some((m) => m.id === id) || !this.spend(D.imprintCost(it))) return false;
       it.myth = id;
-      return this.forged();
+      return this.forged('imprint');
     }
   };

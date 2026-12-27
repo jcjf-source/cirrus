@@ -47,7 +47,7 @@ export const SKILLS = {
     cost: 20,
     cd: 5,
     mult: 2.7,
-    text: 'Leap up to 9 metres and crash down, stunning everything beneath you. Crosses gaps between islands.',
+    text: 'Leap up to 9 metres, even across gaps. The landing stuns nearby foes except bosses.',
     mods: [
       { id: 'crater', name: 'Lightless Crater', text: 'Leaves a pool of darkness that burns enemies for 4 seconds.' },
       { id: 'twice', name: 'Second Fall', text: 'Holds two charges.' },
@@ -62,7 +62,7 @@ export const SKILLS = {
     cost: 10,
     cd: 6,
     mult: 1.2,
-    text: 'Hurl a hooked chain in a wide arc and haul every enemy it catches to your feet.',
+    text: 'Hurl a hooked chain in a wide arc. It pulls foes into sword range. Bosses take the hit but stand their ground.',
     mods: [
       { id: 'barbed', name: 'Barbed Hooks', text: 'Caught enemies bleed for 300% damage over 4 seconds.' },
       { id: 'round', name: 'Full Circle', text: 'Sweeps all the way around you.' },
@@ -81,9 +81,9 @@ export const SKILLS = {
     cost: 0,
     cd: 16,
     mult: 0,
-    text: 'The old arena answers. Gain 40 Umbra, 30% damage and 20% attack speed for 8 seconds.',
+    text: 'The old arena answers. Gain 40 Umbra instantly.',
     mods: [
-      { id: 'blood', name: 'Bloodlust', text: 'Your hits also heal you while it lasts.' },
+      { id: 'blood', name: 'Bloodlust', text: 'Your direct hits heal you while it lasts. Shares the life per hit limit during boss fights.' },
       { id: 'dread', name: 'Dread', text: 'Enemies who hear it take 35% more damage.' },
       { id: 'encore', name: 'Encore', text: 'Earthsplitter, Eclipse Leap and Black Chain are ready again at once.' },
     ],
@@ -98,7 +98,7 @@ export const SKILLS = {
     mult: 9,
     text: 'Call down a colossal sword from the dark side of the sky.',
     mods: [
-      { id: 'rain', name: 'Rain of Swords', text: 'Seven smaller swords hunt down separate targets.' },
+      { id: 'rain', name: 'Rain of Swords', text: 'Seven smaller swords seek nearby foes. Several can strike the same target.' },
       { id: 'hole', name: 'Event Horizon', text: 'The impact point drags enemies in before the sword lands.' },
       {
         id: 'stand',

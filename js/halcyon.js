@@ -6,7 +6,7 @@ import { sceneryRealm } from './arena_plans.js';
 import { weeper } from './weeper.js';
 import { raiseStands, stand, standHere } from './stands.js';
 import { puff, T, pbr, relief, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
-import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, statue, elder, shrub, canopy, candles, fallen } from './props.js';
+import { Kit, C, propMat, seeThrough, wind, hero, place, sheet, rail, lathe, model, toned, statue, elder, shrub, canopy, candles, fallen } from './props.js';
 import { cherryTree, elderBloom, bloomMat, hedgeLeaves, cypressLeaves, bedLeaves } from './cherry.js';
 import { Land, TURF, ROCK, cliff, hangings, landMat, paving as crazy } from './land.js';
 import { crate, heap, paving, southward } from './scenery.js';
@@ -949,7 +949,94 @@ export function hedge(S, B, R, x0, z0, x1, z1, y = 0, h = 0.62, w = 0.62) {
   g.computeVertexNormals();
   S.add(g, H.hedge.map((q) => new T.Color(q).multiplyScalar(0.7).getHex()), { p: [(x0 + x1) / 2, y + h / 2, (z0 + z1) / 2], r: [0, flat(x1 - x0, z1 - z0), 0], tex: ['bough', L / 3], sway: 0.01 });
 }
-function fountain(S, G, x, y, z, s = 1, tiers = 2) {
+// All the garden fountains on an island share one lit draw. Keep each
+// bowl's own coordinates for the seven points where the streams fall.
+let spring;
+function springMat() {
+  if (spring) return spring;
+  spring = pbr({ roughness: 0.16, metalness: 0.18 }, 'soft');
+  spring.userData.keep = true;
+  spring.customProgramCacheKey = () => 'garden-water';
+  spring.onBeforeCompile = shader => {
+    seeThrough(shader);
+    shader.vertexShader = 'attribute vec4 basin; varying vec4 vBasin; varying float vFlow;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        vBasin = basin;
+        vFlow = w + dot(position.xz, vec2(.13,.09));
+        if (basin.w > .5) transformed.xz += .004 * sin(12. * w + 25. * basin.y) * basin.xz;
+      `);
+    shader.fragmentShader = 'varying vec4 vBasin; varying float vFlow;\n' + shader.fragmentShader
+      .replace('#include <normal_fragment_maps>', `
+        #include <normal_fragment_maps>
+        vec2 pool = vBasin.xz;
+        float radius = length(pool), pulse = 0., froth = 0.;
+        if (vBasin.w > .5) {
+          // Narrow, bright strands run down the clear side of a stream.
+          float rush = vBasin.y * 34. + vFlow * 11. + dot(pool, vec2(8., 12.));
+          pulse = .18 + .62 * smoothstep(.1, 1., sin(rush) * .65 + sin(1.7 * rush) * .35);
+          diffuseColor.rgb = vec3(.18,.46,.51);
+        } else {
+          bool upper = vBasin.y > .8;
+          float turn = upper ? .4 : 0., sector = 6.2831853 / 7.;
+          float angle = floor((atan(pool.x, pool.y) - turn) / sector + .5) * sector + turn;
+          vec2 splash = pool - vec2(sin(angle), cos(angle)) * (upper ? .43 : .96);
+          float dist = length(splash), unit = upper ? .6 : 1.;
+          float d = dist / unit;
+          // Different phases break up the rings. Fade each train before
+          // the next stream takes over, and the finer crests at a distance.
+          vec2 drift = sin(pool * vec2(22.,13.) + pool.yx * vec2(11.,-18.) + vFlow * vec2(2.,-2.3));
+          float phase = d * 44. - vFlow * 5.7 + 2.8 * sin(3. * angle) + dot(drift, vec2(.82,.53));
+          float wave = sin(phase), reach = 1. - smoothstep(.04, upper ? .30 : .40, d);
+          float detail = 1. - smoothstep(.045, .11, length(fwidth(pool)) / unit);
+          vec2 slope = .075 * drift + .18 * wave * reach * splash / max(.02, dist);
+          normal = normalize(normal + mat3(viewMatrix) * vec3(slope.x, 0., slope.y));
+          float depth = ((upper ? .65 : 1.36) - radius) / unit;
+          float shallow = .72 * (1. - smoothstep(0., .34, depth)) + .08 * drift.x * drift.y;
+          diffuseColor.rgb = .085 * diffuseColor.rgb + mix(vec3(.018,.099,.105), vec3(.17,.34,.30), shallow);
+          // Shade from the rim and the marble pedestal.
+          diffuseColor.rgb *= (.4 + .6 * smoothstep(0.,.09,depth)) * (.48 + .52 * smoothstep(.08,.54,radius / unit));
+          float churn = sin(phase * 1.3 + drift.x * 3.) * sin(dot(pool, vec2(47.,63.)) + 2. * drift.y - vFlow * 3.);
+          froth = (1. - smoothstep(.026,.125 + .023 * detail * churn,d)) * (.61 + .18 * detail * churn);
+          pulse = detail * (.18 * reach * (.75 + .25 * drift.x) * smoothstep(.44, 1., wave)
+                  + .10 * (1. - smoothstep(0.,.018,abs(depth - .047))));
+        }
+      `)
+      .replace('#include <opaque_fragment>', `
+        float glancing = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
+        outgoingLight += vec3(.47,.69,.78) * (froth + pulse + .38 * glancing * glancing);
+        #include <opaque_fragment>
+      `);
+  };
+  return spring;
+}
+
+function springWater(K, tiers) {
+  const Y = tiers > 1 ? 1.15 : .62;
+  if (tiers > 1) K.add(new T.RingGeometry(.18, 1.36, 18).rotateX(-Math.PI / 2), H.water, { p: [0, .66, 0] });
+  K.add(new T.RingGeometry(.08, .65, 14).rotateX(-Math.PI / 2), H.water, { p: [0, Y + .30, 0] });
+  K.streamStart = K.n;
+  // Start just inside the lip. The water arcs over the stone, narrows
+  // as it falls and ends below the receiving surface.
+  function spill(angle, high, low, source, landing, width, arch) {
+    const stream = new T.CylinderGeometry(width, width * .63, 1, 6, 8, true);
+    const P = stream.attributes.position;
+    for (let i = 0; i < P.count; i++) {
+      const t = .5 - P.getY(i), r = lerp(source, landing, t * (1.5 - .5 * t));
+      const y = lerp(high, low, t * t) + arch * t * (1 - t);
+      P.setXYZ(i, P.getX(i) + Math.sin(angle) * r, y, P.getZ(i) + Math.cos(angle) * r);
+    }
+    stream.computeVertexNormals();
+    K.add(stream, 0xffffff);
+  }
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7 * TAU;
+    if (tiers > 1) spill(a, Y + .29, .65, .56, .96, .027, .61);
+    spill(a + .4, Y + .73, Y + .29, .22, .43, .019, .28);
+  }
+}
+
+function fountain(S, x, y, z, s = 1, tiers = 2) {
   const m = place(x, y, z, 0, s);
   S.put(
     once('fountain' + tiers, (K) => {
@@ -1032,19 +1119,11 @@ function fountain(S, G, x, y, z, s = 1, tiers = 2) {
     }),
     m,
   );
-  G.put(
-    once('water' + tiers, (K) => {
-      const Y = tiers > 1 ? 1.15 : 0.62;
-      if (tiers > 1) K.add(new T.RingGeometry(0.2, 1.36, 18).rotateX(-Math.PI / 2), H.water, { p: [0, 0.66, 0] });
-      K.add(new T.RingGeometry(0.1, 0.6, 14).rotateX(-Math.PI / 2), 0x4a6c72, { p: [0, Y + 0.28, 0] });
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * TAU;
-        if (tiers > 1) K.add(cyl(0.012, 0.03, 0.78, 3, true), 0x7d9698, { p: [Math.sin(a) * 0.76, Y - 0.1, Math.cos(a) * 0.76] });
-        K.add(cyl(0.008, 0.018, 0.4, 3, true), 0x93a8a8, { p: [Math.sin(a + 0.4) * 0.32, Y + 0.48, Math.cos(a + 0.4) * 0.32] });
-      }
-    }),
-    m,
-  );
+  const water = once('water' + tiers, K => springWater(K, tiers));
+  const batch = S.water ??= new Kit(), local = batch.local ??= [];
+  batch.put(water, m);
+  for (let i = 0; i < water.n; i++)
+    local.push(water.pos[i * 3], water.pos[i * 3 + 1], water.pos[i * 3 + 2], i >= water.streamStart ? 1 : 0);
 }
 export function seat(S, x, y, z, ry) {
   S.put(
@@ -1652,7 +1731,7 @@ export const Halcyon = (Base) =>
       for (let i = 0; i < n; i++) side((i + 0.04) / n, (i + 0.96) / n, 0.16);
       if (kind === 'fountain') {
         const [x, z] = spot(0.5, 0.58);
-        fountain(S, G, x, LOW, z, 0.72, 2);
+        fountain(S, x, LOW, z, 0.72, 2);
         tree(R() < 0.5 ? 0.12 : 0.88, 0.62, 0.85);
         bed(0.22, 0.38, 0.35, 0.85, hues, 26);
         bed(0.62, 0.78, 0.35, 0.85, hues, 26);
@@ -1739,6 +1818,15 @@ export const Halcyon = (Base) =>
       m.castShadow = m.receiveShadow = true;
       this.g.add(m);
       raiseStands(S, m, this.g, !!this.glaze);
+      if (S.water) {
+        const g = S.water.build();
+        g.setAttribute('basin', new T.Float32BufferAttribute(S.water.local, 4));
+        const n = new T.Mesh(g, springMat());
+        n.name = 'garden-water';
+        n.receiveShadow = true;
+        n.position.copy(m.position);
+        this.g.add(n);
+      }
       if (G.n) {
         const n = new T.Mesh(G.build(), this.glow);
         n.position.copy(m.position);
@@ -1903,7 +1991,7 @@ export const Halcyon = (Base) =>
       for (const d of [-1, -0.05, 0.9]) solid(x + Math.sin(face) * d, z + Math.cos(face) * d, 1.45);
       const w = free(p.r * 0.52, p.r - 2.4, 5, 4.4);
       if (w) {
-        fountain(S, G, w[0], 0, w[1], 0.95, 2);
+        fountain(S, w[0], 0, w[1], 0.95, 2);
         solid(w[0], w[1], 1.7, 2.6);
       }
       this.cherries(p, 4, o);
@@ -2021,7 +2109,7 @@ export const Halcyon = (Base) =>
       }
       const w = free(p.r * 0.5, p.r - 2, 3.6);
       if (w) {
-        fountain(S, G, w[0], 0, w[1], 1.15, 1);
+        fountain(S, w[0], 0, w[1], 1.15, 1);
         solid(w[0], w[1], 0.8);
       }
       this.benches(p, 2, o);

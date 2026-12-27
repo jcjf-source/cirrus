@@ -89,13 +89,15 @@ function sever(s, i, source) {
 
 function drop(g, e) {
   g.bossDrop(e);
-  const m = new CourtTurn(g, e), hit = 0.69, land = 1.12, open = 3.4;
+  // A cut drops her where she hangs. Give the landing a readable beat
+  // and enough reach to punish rushing in before the silk goes slack.
+  const m = new CourtTurn(g, e), hit = 1.24, land = 1.58, open = m.two ? 3 : 3.25;
   targets(e, false);
   e.m.strand = e.m.lashAt = e.line = null;
   e.fromY = Math.max(0, e.m.root.position.y);
   e.notice = 'Stand clear';
   m.wind('drop', hit, land, 'slam');
-  m.pulse(e, 3.25, hit, 1, () => {
+  m.pulse(e, m.two ? 5.4 : 4.6, hit, m.two ? 1.6 : 1.4, () => {
     e.hanging = e.immune = false;
     e.down = true;
     e.notice = 'Exposed';

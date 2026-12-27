@@ -6,6 +6,7 @@ import { Turn, point } from './court_moves.js';
 import { gather, herald, pass, sweep } from './ruler_fx.js';
 import { HIT } from './shelfcues.js';
 import { inFan, cueProgress } from './court_rules.js';
+import { syncWarning } from './attack_shapes.js';
 
 export const GOLD = 0xffc859, WATER = 0x86dfff, SHADE = 0x4e2a9c;
 export const ease = (t) => t * t * (3 - 2 * t);
@@ -63,12 +64,14 @@ export function scenery(g, e, group) {
 // A prop bound to a single turn. Interrupting a cast retires it and its warning.
 export function effect(m, mesh, duration, tick) {
   const it = m.g.fx.add(mesh, duration * m.q, tick);
+  syncWarning(m.g.tasks, it);
   m.e.marks.push(it);
   return it;
 }
 
 export class CourtTurn extends Turn {
   cue(move, duration, legacy, wind) {
+    this.move = move;
     cue(this.e, move, duration * this.q, legacy, wind);
   }
   // The painted strike keys are at 60%. Keep the key in sync with the
@@ -92,11 +95,11 @@ export class CourtTurn extends Turn {
   }
   // Snapshot the same sector for the floor, the weapon trail and the hit test.
   fan(from, yaw, r, half, delay, result, dir = 1) {
-    const { e, g } = this, q = point(from);
+    const { e, g, move } = this, q = point(from);
     this.mark('cone', q.x, q.z, { yaw, r, half, dur: delay });
     this.at(delay, () => {
       this.strike();
-      const hit = g.blow(e, (x, z) => inFan(q, yaw, r, half, x, z), e.dmg);
+      const hit = g.blow(e, (x, z) => inFan(q, yaw, r, half, x, z), e.dmg, 'boss', move);
       sweep(g, e, q, yaw, r, half, dir);
       sfx('swing', 0.9, g.pan(q.x));
       result?.(hit);

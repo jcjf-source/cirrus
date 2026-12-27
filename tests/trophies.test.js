@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   SETS, BASES, MYTHICS, STAT, makeItem, makeTrophy, itemLevel, itemLines, canImprint, canReroll, rerollAffix,
   raiseItem, heroLook, swordLook, baseName, statsOf,
@@ -13,9 +13,22 @@ import { practiceCrew, practiceKit } from '../js/practice.js';
 import { sourcesFor } from '../js/trophy_list.js';
 import { fittings } from '../js/wardrobe.js';
 import { ARMOUR, REGALIA } from '../js/regalia.js';
-import { itemArt } from '../js/icons.js';
+import { hasMythArt, itemArt } from '../js/icons.js';
 
 const courts = Object.values(NODES).filter((n) => n.boss && n !== DESCENT);
+
+test('each mythic has a distinct painting and unknown powers keep their base', () => {
+  const paths = new Set();
+  for (const m of MYTHICS) {
+    const own = 'art/ui/item-' + m.slot + '-' + m.id + '.webp';
+    assert.ok(hasMythArt(m.slot, m.id), m.name);
+    assert.ok(itemArt(m.slot, m.base, m.id).includes(own), m.name);
+    assert.equal(itemArt(m.slot, m.base, 'unknown'), itemArt(m.slot, m.base));
+    assert.equal(readFileSync(new URL('../' + own, import.meta.url)).toString('ascii', 8, 12), 'WEBP');
+    paths.add(own);
+  }
+  assert.equal(paths.size, MYTHICS.length);
+});
 const nearly = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' != ' + b);
 
 test('realm threat raises enemy stats and gear without granting tiers, records or Descent skips', () => {
@@ -169,7 +182,6 @@ test('fixed silhouettes, icons and full-set colours work without changing the so
       }
     }
   }
-  for (const m of MYTHICS) hasIcon(m.slot, m.base, m.id);
   for (const set of SETS) {
     for (const { slot, base } of set.pieces) {
       const own = 'art/ui/item-' + set.id + '-' + slot + '.webp';

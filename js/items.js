@@ -596,7 +596,8 @@ export function statsOf(gear, talents, lvl) {
   s.evade = Math.min(0.35, s.evade);
   if (s.naked) s.armour = 0;
   s.life = Math.round(s.life * (1 + s.lifep));
-  s.dps = ((s.min + s.max) / 2) * (1 + s.inc) * (1 + s.crit * (0.5 + s.critd)) * (1 + s.aspd) * 2.2;
+  // Naked to the Sky always multiplies sword hits, including outside a combo.
+  s.dps = ((s.min + s.max) / 2) * (1 + s.inc) * (1 + s.crit * (0.5 + s.critd)) * (1 + s.aspd) * 2.2 * (s.naked ? 1.4 : 1);
   // a single figure for comparing sets of gear, counting what the damage number cannot show
   let pw = 1 + 0.35 * s.bossd + 0.2 * s.full + 0.25 * s.execute + 0.4 * s.afterd + s.bleedc * 0.8 + s.echo + 0.12 * s.thorns;
   for (const k of ['fissure', 'whirl', 'leap', 'chain', 'night']) pw += 0.15 * s['s_' + k];

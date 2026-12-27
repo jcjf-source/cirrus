@@ -49,7 +49,7 @@ function setMirrors(g, o) {
     g.after(1.03, () => {
       if (g.objective !== o || g.p.dead || o.solved) return;
       g.fx.ring(wrong.x, wrong.z, 3.9, WATER, 0.4);
-      g.blow(wrong, (x, z) => gap(wrong, { x, z }) <= 3.9, 26 * scaleDmg(g.threat));
+      g.blow(wrong, (x, z) => gap(wrong, { x, z }) <= 3.9, 26 * scaleDmg(g.threat), 'enemy', 'reflection');
     });
     sfx('deny');
   };

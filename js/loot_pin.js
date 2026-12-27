@@ -18,7 +18,7 @@ export function powerSource(c, id) {
 
 // Only use prerequisites from the chart. A bounty needs both branches,
 // whereas the gate accepts whichever duel the crew can reach more quickly.
-function pathTo(c, node) {
+export function pathTo(c, node) {
   if (!gate(c, node)) return [node];
   if (!node.prev) return [];
   if (!openRealm(c, node.realm)) {

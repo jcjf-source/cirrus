@@ -129,7 +129,7 @@ export function tendWax(g, dt) {
       for (const b of q.blobs) if (random() < dt * 9 * b.r) blaze(g, b.x, b.z, b.r, 1);
       if ((q.beat -= dt) <= 0) {
         q.beat = 0.55;
-        if (wading(q.blobs, p)) g.blow(null, (x, z) => wading(q.blobs, { x, z }), q.dmg ?? 10, 'enemy');
+        if (wading(q.blobs, p)) g.blow(null, (x, z) => wading(q.blobs, { x, z }), q.dmg ?? 10, 'enemy', 'waxFire');
         // it burns them as gladly as you
         for (const e of [...g.foes]) if (!e.dead && !e.enter && !e.horde && e.kind !== 'boss' && wading(q.blobs, e)) { soften(g, e); if (e.kind !== 'waxknight') g.harm(e, e.max * 0.05); }
       }
@@ -149,7 +149,7 @@ export function tendWax(g, dt) {
     const at = (u) => ({ x: w.x1 + ((w.x0 - w.x1) * u) / L.l, z: w.z1 + ((w.z0 - w.z1) * u) / L.l });
     for (let u = was; u < w.burn; u += 0.4) { const q = at(u); blaze(g, q.x, q.z, 0.4, 2); for (const s of W.pools) if (!s.gone && wading(s.blobs, q, 0.3)) ignite(g, s); }
     const caught = (o) => { const a = along(w, o), u = a.l - a.u; return a.d < WICK && u >= was - 0.6 && u <= w.burn + 0.6; };
-    if (!w.hit && g.blow(w.e, (x, z) => caught({ x, z }), w.dmg)) w.hit = true;
+    if (!w.hit && g.blow(w.e, (x, z) => caught({ x, z }), w.dmg, undefined, 'wick')) w.hit = true;
     for (const e of g.foes) if (e.kind === 'waxknight' && !e.dead && caught(e)) soften(g, e);
     if (w.burn >= L.l) { g.fx.kill(w.fx); w.gone = true; }
   }
@@ -190,7 +190,7 @@ function porter(g, e, dt, d, ang, go, speed) {
   }
   if (e.w > 0 || !e.deed) return;
   const far = e.deed.move === 'spill', r = far ? SPILL : 3, half = far ? SPREAD : 0.7;
-  g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= r && Math.abs(((atan2(x - e.x, z - e.z) - e.face + PI * 3) % (PI * 2)) - PI) <= half, e.dmg * (far ? 0.7 : 1));
+  g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= r && Math.abs(((atan2(x - e.x, z - e.z) - e.face + PI * 3) % (PI * 2)) - PI) <= half, e.dmg * (far ? 0.7 : 1), undefined, e.deed.move);
   if (far) {
     pour(g, spill(e.x, e.z, e.face)).dmg = e.dmg * 0.4;
     for (let i = 0; i < 16; i++) { const a = e.face + rnd(-SPREAD, SPREAD), v = rnd(4, 11); g.fx.mote(e.x + sin(a), 1.7, e.z + cos(a), { c: TALLOW, vx: sin(a) * v, vz: cos(a) * v, vy: 1.5, g: 9, s: rnd(0.5, 0.9), l: 0.6, k: PUFF, al: 0.9 }); }
@@ -299,7 +299,7 @@ function waxknight(g, e, dt, d, ang, go, speed) {
     return rest(g, e, 0.5, 0.9);
   }
   if (e.w > 0) return;
-  g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= reach && Math.abs(((atan2(x - e.x, z - e.z) - e.face + PI * 3) % (PI * 2)) - PI) <= 0.75, e.dmg);
+  g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= reach && Math.abs(((atan2(x - e.x, z - e.z) - e.face + PI * 3) % (PI * 2)) - PI) <= 0.75, e.dmg, undefined, 'mace');
   g.fx.slash(e.x, 1, e.z, e.face, reach, 1.5, 1, { c: 0xff684e, c2: HOT, dur: 0.26 });
   g.shake(0.25);
   sfx('swing', 1, g.pan(e.x));
@@ -360,7 +360,7 @@ function lampthief(g, e, dt, d, ang, go, speed) {
     }
     return rest(g, e, 0.5, 1.6);
   }
-  g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= 2.9 && Math.abs(((atan2(x - e.x, z - e.z) - e.face + PI * 3) % (PI * 2)) - PI) <= 0.7, e.dmg);
+  g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= 2.9 && Math.abs(((atan2(x - e.x, z - e.z) - e.face + PI * 3) % (PI * 2)) - PI) <= 0.7, e.dmg, undefined, 'claws');
   g.fx.slash(e.x, 0.9, e.z, e.face, 2.9, 1.3, -1, { c: 0xff684e, c2: HOT, dur: 0.22 });
   sfx('swing', 0.8, g.pan(e.x));
   rest(g, e, 0.7, 1.7);
