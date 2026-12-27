@@ -3,6 +3,7 @@
 import { T, TAU, lerp, noise, pbr, relief, rng, cyl, cone, box, tor } from './gfx.js';
 import { Kit, place, lathe, model, seeThrough } from './props.js';
 import { cherryTree, elderBloom, LILAC } from './cherry.js';
+import { stand, standHere } from './stands.js';
 import { H, HOLLOW, GOLD, IRON, FLAME, GW, balustrade, bent, fallenPetals, frieze, once, pier } from './halcyon.js';
 import { altar, censer, crook, curve, lancet, pierced, pinnacle, spill } from './gothic.js';
 
@@ -279,14 +280,14 @@ function inlayMat() {
 // a gilded house for a small saint
 function shrine(S, x, y, z, ry, s = 1) {
   S.put(
-    once('shrine', (K) => {
+    once('shrine' + standHere('saint'), (K) => {
       K.add(box(1.3, 0.2, 1.0), H.stone, { p: [0, 0.1, 0] })
         .add(box(1.12, 0.62, 0.86), H.gold, { p: [0, 0.5, 0] })
         .add(box(0.86, 0.42, 0.9), H.stone, { p: [0, 0.5, 0] })
         .add(tor(0.13, 0.03, 10), H.gold, { p: [0, 0.5, 0.46] })
         .add(box(1.24, 0.1, 0.98), H.gold, { p: [0, 0.86, 0] })
         .add(box(1.0, 1.7, 0.12), H.hollow, { p: [0, 1.75, -0.34] })
-        .put(model('saint'), place(0, 0.9, -0.06, 0, 0.56));
+        .stand('saint', place(0, 0.9, -0.06, 0, 0.56));
       for (const q of [-1, 1]) {
         for (const d of [-0.36, 0.36]) K.add(cyl(0.055, 0.065, 1.4, 7), H.gold, { p: [q * 0.5, 1.6, d] }).add(cone(0.09, 0.62, 4), H.gold, { p: [q * 0.5, 2.78, d], r: [0, Math.PI / 4, 0] });
         K.add(box(0.94, 0.09, 0.98), H.gold, { p: [q * 0.29, 2.86, 0], r: [0, 0, -q * 1.02] });
@@ -313,12 +314,24 @@ function firebowl(w, p, S, x, z, s = 1, y = 0) {
 }
 // a lilac tree with its roots over the edge
 function lilac(w, p, S, R, x, z, s, old) {
+  const here = old && standHere('elder');
   if (old) {
-    const m = place(x, 0, z, R(TAU), s);
-    S.put(model('elder'), m);
+    const turn = R(TAU);
+    let m = place(x, 0, z, turn, s);
+    if (here) {
+      // it is broader than the rest, and its shrine looks inland
+      const t = stand('elder'),
+        b = Math.atan2(-x, -z);
+      s *= 0.76;
+      m = place(x, 0, z, b, s);
+      t.position.set(p.x + x, 0, p.z + z);
+      t.rotation.y = b;
+      t.scale.setScalar(s);
+      w.g.add(t);
+    } else S.put(model('elder'), m);
     elderBloom(w.bloom, R, m, LILAC);
   } else cherryTree(S, w.bloom, R, x, 0, z, s, LILAC);
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 7 && !here; i++) {
     const a = (i / 7) * TAU + R(0.6),
       l = s * R(0.7, 1.5),
       f = (d, y, o) => [x + Math.sin(a + o) * d, y, z + Math.cos(a + o) * d];

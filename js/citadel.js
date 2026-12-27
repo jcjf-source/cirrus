@@ -6,7 +6,7 @@ import { inlaidFloor } from './court_floor.js';
 import { setPieces } from './court_props.js';
 import { furnishGallery } from './court_gallery.js';
 import { courtFloor } from './porcelain.js';
-import { Kit, place, statue, column, fallen } from './props.js';
+import { Kit, place, column, fallen } from './props.js';
 import { rain } from './sky.js';
 import { H, HOLLOW, GOLD, archBay, balustrade, brazier, chain, masonry, pier } from './halcyon.js';
 
@@ -496,7 +496,8 @@ function watchers(w, p, S, r) {
       side = i % 2 ? -1 : 1,
       s = 2.75;
     plinth(S, 3.3, high, 3.6, m4);
-    statue(S, who, new T.Matrix4().multiplyMatrices(m4, place(0, high, -0.35, 0, [side * s, s, s])));
+    // the guards are the angel of the painting; the others are still the plain ones
+    S.stand(who === 'guard' ? 'angel' : who, new T.Matrix4().multiplyMatrices(m4, place(0, high, -0.35, 0, [side * s, s, s])), who);
     const f = new T.Vector3(side * 1.12, high, 1.25).applyMatrix4(m4);
     brazier(S, f.x, f.y, f.z, 0.62);
     w.fire(p.x + f.x, high + 0.72, p.z + f.z, 1.0);
