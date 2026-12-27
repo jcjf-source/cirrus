@@ -1,5 +1,5 @@
 // The locals: enemies who belong to one realm, each sculpted to a turnaround in concept-art/enemies/turnarounds (tools/locals.mjs) and fetched when
-// their realm is; and the Gilded Votary, made the same way (concept-art/mobs/turnarounds), who belongs to none and is fetched for all of them. They stand, walk and strike as everybody with hands does (js/host.js); what differs is in KINDS.
+// their realm is; and the older ones, made the same way (concept-art/mobs/turnarounds), who belong to none and are fetched for all of them. They stand, walk and strike as everybody with hands does (js/host.js); what differs is in KINDS.
 //   await fetchRealm('shelf.gate')      before anybody there asks for one: which of them are here now
 //   bodyOf('keeper', D.FOES.keeper)     'keeper' once he is here, and until then whoever stands in for him
 //   localModel(M, mat, glow, 'keeper')  wherever a host's body would be built
@@ -16,21 +16,13 @@ const night = (shape) => Promise.all([shape, import('./locals_night.js')]);
 const FETCH = {
   votary: () => import('./mesh/foe_votary.js'),
   solarius: () => Promise.all([import('./mesh/foe_solarius.js'), import('./local_solarius.js')]),
-
   sentinel: () => Promise.all([import('./mesh/foe_sentinel.js'), import('./local_sentinel.js')]),
-
   weaver: () => Promise.all([import('./mesh/foe_weaver.js'), import('./local_weaver.js')]),
-
   choir: () => Promise.all([import('./mesh/foe_choir.js'), import('./local_choir.js')]),
-
   candle: () => Promise.all([import('./mesh/foe_candle.js'), import('./local_candle.js')]),
-
   bellbearer: () => Promise.all([import('./mesh/foe_bellbearer.js'), import('./local_bellbearer.js')]),
-
   seraph: () => Promise.all([import('./mesh/foe_seraph.js'), import('./local_seraph.js')]),
-
   hart: () => Promise.all([import('./mesh/foe_hart.js'), import('./local_hart.js')]),
-
   keeper: () => import('./mesh/foe_keeper.js'),
   mason: () => import('./mesh/foe_mason.js'),
   usher: () => import('./mesh/foe_usher.js'),
@@ -50,8 +42,8 @@ const FETCH = {
   imp: () => night(import('./mesh/foe_imp.js')),
   stall: () => night(import('./mesh/foe_stall.js')),
 };
-// whom every voyage meets, and then whoever belongs to its realm
-const EVERYWHERE = ['votary'];
+// whom any voyage may meet, and then whoever belongs to its realm
+const EVERYWHERE = ['votary', 'choir', 'hart', 'candle', 'sentinel', 'weaver', 'solarius', 'seraph', 'bellbearer'];
 const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'], orchards: ['gardener', 'maw', 'cherub', 'graft'], lamps: ['porter', 'wickrunner', 'waxknight', 'lampthief'], stair: ['prefect', 'page', 'imp', 'stall'] };
 const got = {}, asked = {}, skinOf = (kind) => `art/foe/${kind}.webp`;
 export const localHere = (kind) => !!got[kind];
@@ -356,12 +348,14 @@ const KINDS = {
 export const LOCALS = Object.keys(FETCH);
 export const bodyOf = (kind, d) => (got[kind] ? kind : d?.body || kind);
 // one that cannot be fetched leaves its stand-in; the next landing asks again
-// only: of those who belong somewhere, just these
+// only: just these, where it is known who will be met
 export const fetchRealm = async (node = '', only) => {
-  const all = [...EVERYWHERE, ...(only ?? REALMS[node.split('.')[0]] ?? [])];
+  const all = only ?? [...EVERYWHERE, ...(REALMS[node.split('.')[0]] ?? [])];
   await Promise.all(all.map((k) => fetchLocal(k).catch(console.error)));
   return all.filter(localHere);
 };
+// the rest of those who are met everywhere, for later
+export const absent = () => EVERYWHERE.filter((k) => !got[k]);
 export const localLook = (kind) => KINDS[kind].look;
 export function localModel(M, mat, glow, kind = M.kind) {
   const k = KINDS[kind], rig = rigOf(kind), shape = got[kind];
