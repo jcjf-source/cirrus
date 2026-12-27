@@ -1477,8 +1477,8 @@ body.cine #banner {
   opacity: 0;
 }
 
-/* ---------- title ---------- */
-section {
+/* ---------- full-screen menus ---------- */
+body > section {
   position: fixed;
   inset: 0;
   display: flex;
@@ -2761,6 +2761,38 @@ body:has(#dead:not([hidden])) #hud {
 .hunt-tabs { max-width: 680px; margin-bottom: 18px; }
 .hunt-tabs button[aria-pressed=true] { border-image-width: 13px 15px; }
 .works > .boss-gift { margin: 0 0 8px; }
+.source-actions, .pin-buttons { display: flex; gap: 6px; }
+.source-actions > .main { flex: 1; }
+.source-actions button, .pin-buttons button {
+  min-height: 42px;
+  padding: 5px 13px;
+  font-size: 15px;
+}
+.source-actions [aria-pressed="true"] { color: #a2ddd4; border-image-source: url('art/ui/tab.webp'); }
+.loot-pin {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  width: 100%;
+  max-width: 710px;
+  margin-bottom: 16px;
+  padding: 9px 14px;
+  border-block: 1px solid #ca9d5a63;
+  background: linear-gradient(95deg, #60422e52, #20161944);
+  text-align: left;
+}
+.route-view .loot-pin { margin: 10px auto 0; }
+.loot-pin img { width: 42px; height: 42px; }
+.loot-pin b, .loot-pin small, .loot-pin span { display: block; }
+.loot-pin b { color: #ffe0a3; font: 700 16px/1.3 var(--serif); }
+.loot-pin small { color: #addfd2; font: 700 12px/1.35 var(--sans); }
+.loot-pin span { color: #e6d8c3; font: 14px/1.35 var(--sans); }
+@media (max-width: 650px) {
+  .loot-pin { grid-template-columns: auto minmax(0, 1fr); padding-inline: 8px; }
+  .loot-pin .pin-buttons { grid-column: 1/-1; }
+  .loot-pin button { flex: 1; }
+}
 .hunt-picker { grid-template-columns: repeat(auto-fit, minmax(min(134px, 100%), 235px)); }
 .hunts article { gap: 11px; }
 .hunts article > p { font: 14px/1.42 var(--sans); }
