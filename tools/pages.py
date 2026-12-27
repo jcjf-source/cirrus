@@ -292,10 +292,10 @@ def stall():
 
 def votary():
     """One of those who are met everywhere. His painting is half as large as the others: places are written as if it had been drawn at twice its size"""
-    S = Page('votary', 'turnaround_03_gilded_votary.jpg', folder='mobs/turnarounds/', large=2, even=0.12, lift=0.98)
-    porcelain = S.art * 0.94
-    # he is painted under a stronger light than the rest, and would come out white all over
-    A = S.art = 255 * (S.art / 255) ** 1.32
+    S = Page('votary', 'turnaround_03_gilded_votary.jpg', folder='mobs/turnarounds/', large=2, even=0.12, lift=1.0)
+    porcelain = S.art * 0.92
+    # white plate has to stay white on a dark island: a little brighter than it is painted
+    A = S.art = np.clip(255 * (S.art / 255) ** 0.96 * 1.12, 0, 255)
     # what is there, and what is only seen through him
     glow = np.abs(S.raw - np.median(S.raw[:, :24], 1)[:, None]).max(2)
     there = np.asarray(Image.fromarray(np.clip(glow, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32) > 24
