@@ -128,19 +128,21 @@ const GUST = { swing0: [0.25, 0.7, 1], swing1: [0.25, 0.7, 1], swing2: [0.38, 0.
 
 // What he wears comes in four pieces, each a sculpture of its own; put on together they are one body, drawn at once.
 const SLOTS = ['helm', 'chest', 'gloves', 'boots'],
+  // cape: what his mantle and waistcloth are dyed. bare: painted without a mantle, so that his back shows
   LOOKS = [
-    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
-    { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
-    { trim: 0xb58a45, vein: 0xffa32e, cape: { dark: 0x2c2638, light: 0x55496a, trim: 0x8f7040 } },
+    { trim: 0x8f7348, vein: 0x000000, bare: true, cape: { dark: 0x2a2319, light: 0x5b4c36, trim: 0x544a41 } },
+    { trim: 0x8f7348, vein: 0x000000, bare: true, cape: { dark: 0x201f21, light: 0x4a4743, trim: 0x544a41 } },
+    { trim: 0xb58a45, vein: 0xffa32e, bare: true, cape: { dark: 0x261f33, light: 0x4c405f, trim: 0x8f7040 } },
     { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x24252a, light: 0x55534f, trim: 0x4d3b31 } },
     { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
     { trim: 0x9d95ab, vein: 0x000000, cape: { dark: 0x2b2836, light: 0x55506a, trim: 0x6a6472 } },
     { trim: 0x8f7348, vein: 0x000000, cape: { dark: 0x3b3a43, light: 0x625f69, trim: 0x544a41 } },
   ],
   // looks that were sculpted to a painting (js/gear.js), and are only fetched for whoever wears them. What there is none of is as it was
-  WORN = { 3: 'condemned', 4: 'storm', 5: 'vigil', 6: 'butcher' },
+  WORN = ['pit', 'duskborn', 'sovereign', 'condemned', 'storm', 'vigil', 'butcher'],
+  suitOf = (look, s) => WORN[look[s] ?? 0],
   // which paintings he has on: one for each slot at the most
-  suits = (look) => [...new Set(SLOTS.map((s) => WORN[look[s]]).filter((k) => k && gear(k)))],
+  suits = (look) => [...new Set(SLOTS.map((s) => suitOf(look, s)).filter((k) => k && gear(k)))],
   piece = (s, k = 0) => (WORN[k] ? gear(WORN[k])?.mesh[s + k] : mesh[s + k]) ?? mesh[s + '0'];
 // a look with nothing that glows still needs a mesh to draw: one triangle without size
 const NOTHING = new T.BufferGeometry();
@@ -150,7 +152,7 @@ NOTHING.userData.keep = 1;
 const dress = (look, key) => {
   const on = suits(look),
     // the whole Regalia of the Storm on him: the ring as well
-    G = [...SLOTS.map((s) => [piece(s, look[s])[key], WORN[look[s]]]), look.set === 'storm' && [gear('storm')?.mesh.ring[key], 'storm']].filter((q) => q?.[0]),
+    G = [...SLOTS.map((s) => [piece(s, look[s])[key], suitOf(look, s)]), look.set === 'storm' && [gear('storm')?.mesh.ring[key], 'storm']].filter((q) => q?.[0]),
     U = G.map(([m]) => laid(m)),
     n = U.reduce((a, g) => a + g.attributes.position.count, 0),
     out = new T.BufferGeometry();
@@ -262,7 +264,7 @@ for (const c of Object.values(CLIPS))
 // A live character swaps in a finished model on arrival. A portrait is
 // drawn only once, so its owner also needs to know when to redraw it.
 export function pendingOutfit(look, sword) {
-  const keys = new Set([PAINTED[sword], ...SLOTS.map((s) => WORN[look[s]])]);
+  const keys = new Set([PAINTED[sword], ...SLOTS.map((s) => suitOf(look, s))]);
   const missing = [...keys].filter((key) => key && !gear(key));
   return missing.length ? Promise.all(missing.map(fetchGear)) : null;
 }
@@ -392,7 +394,7 @@ export class Hero extends Limbs {
     this.worn = key;
     this.retryOutfit = false;
     // Each suit can finish independently. An old request cannot change a newer outfit.
-    for (const suit of new Set(SLOTS.map(s => WORN[look[s]]))) {
+    for (const suit of new Set(SLOTS.map(s => suitOf(look, s)))) {
       if (suit && !gear(suit)) fetchGear(suit).then(() => {
         if (this.worn === key) this.applyLook(look);
       }, (error) => {
@@ -423,13 +425,14 @@ export class Hero extends Limbs {
       c.removeFromParent();
       c.dispose(); // instance buffer only, shared link geometry stays cached
     }
-    const { link, trails } = gear(WORN[look.boots])?.mesh ?? {};
+    const { link, trails } = gear(suitOf(look, 'boots'))?.mesh ?? {};
     this.trails = (trails ?? []).map(([bone, at]) => new Trail(unpack(link), this.chrome ?? this.linkMat, this.j[bone], at));
     if (trails) this.root.add(...this.trails);
     u.uVein.value.set(L.vein).multiplyScalar(1.6);
     // The Butcher's boots include raised copper rims on both thighs.
-    this.waist.fitThighs(WORN[look.boots] === 'butcher' && gear('butcher') ? 0.015 : 0);
+    this.waist.fitThighs(suitOf(look, 'boots') === 'butcher' && gear('butcher') ? 0.015 : 0);
     this.cape.m.visible = !!L.cape;
+    this.cape.m.geometry.setDrawRange(0, L.bare ? 0 : Infinity); // the waistcloth hangs from the same mesh and stays
     if (L.cape) for (const cloth of [this.cape, this.waist]) cloth.dye(L.cape);
   }
   setSword(base, rarity) {

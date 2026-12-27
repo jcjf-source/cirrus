@@ -99,7 +99,7 @@ export async function forge(url, pieces, done) {
   let left = jobs.length;
   jobs.sort((a, b) => cost(b) - cost(a));
   if (left) await new Promise((ok, no) => {
-    for (let i = 0; i < Math.min(left, Math.max(1, os.availableParallelism() - 4)); i++) {
+    for (let i = 0; i < Math.min(left, +process.env.THREADS || Math.max(1, os.availableParallelism() - 4)); i++) {
       const w = new Worker(fileURLToPath(url)), next = () => (jobs.length ? w.postMessage(jobs.shift()) : w.terminate());
       w.on('message', ([n, k, j, m]) => { pieces[n][k][j].raw = m; next(); if (!--left) ok(); });
       w.on('error', no);

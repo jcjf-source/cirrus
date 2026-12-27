@@ -102,7 +102,7 @@ All 14 set pieces have distinct inventory icons. See the turnarounds for [The Co
 | Vigil of the Long Night | Helm, chest | Amulet, ring | Violet and pearl |
 | The Butcher’s Due | Gloves, boots | Amulet | Oxblood and copper |
 
-The Condemned has a painted helm, chest and boots with moving chains, plus its own sword, Condemned Man’s Answer. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination.
+The Condemned has a painted helm, chest and boots with moving chains, plus its own sword, Condemned Man’s Answer. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination. The three base chests are painted without a mantle, so his back shows (`bare` in [hero.js](js/hero.js)). Set chests keep it, and so does a complete set.
 
 ## Featured set rewards
 
@@ -113,7 +113,7 @@ Each branch duel guarantees one piece on the crew’s first win, with either sun
 | Asset | Current coverage | Where to hook it up |
 |---|---|---|
 | Weapon silhouettes | Six base profiles and one set blade | [Blade geometry](js/sword.js) and [guards and grips](tools/swords.mjs). The blade runs up +Y with the cutting edge across X. `swordLook` in [items.js](js/items.js) selects the model independently of the saved base. [Gear](js/gear.js) fetches the painted models on demand. |
-| Wearable armour | Three base looks per slot plus painted pieces from all four sets | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
+| Wearable armour | Three painted base looks per slot (Pit Gladiator, Duskborn Champion, Eclipse Sovereign) plus painted pieces from all four sets | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
 | Jewellery | Five ring and five amulet icons | [Icons](js/icons.js) cover every piece. The full Storm set also shows the ring on the Gladiator. |
 | Painted icons | 54 paintings covering 36 bases, 14 set pieces and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Named blades use the `icon` in [items.js](js/items.js). Other items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
 
