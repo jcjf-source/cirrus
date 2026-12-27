@@ -199,6 +199,16 @@ export function setChance(node, cleared, relight) {
   return duel ? 0.4 : 0;
 }
 
+// Where the chart sets the tier when a site is picked. New ground keeps the
+// hero's own choice, since threat already rises along the campaign. A beaten
+// boss starts one tier above the best clear, unless this hero has just been
+// replaying it lower than that on purpose.
+export function startTier(c, hero, node) {
+  const next = Math.min(hero.best, c.records[node.id] || 0);
+  if (!node.boss || node === DESCENT || (hero.node === node.id && hero.tier + 1 < next)) return hero.difficulty;
+  return Math.max(hero.difficulty, next);
+}
+
 // Called once, when rewards are paid. A rematch may improve a record but never closes a path.
 export function record(c, hero, run) {
   if (!playableVoyage(c, hero)) return null;
@@ -215,6 +225,7 @@ export function record(c, hero, run) {
     if (eclipse) c.eclipses.push(eclipse);
     return { node, first, fast, eclipse };
   }
+  const opened = hero.tier + 1 > hero.best ? hero.tier + 2 : 0; // the tier this win unlocks, as shown on screen
   hero.best = Math.max(hero.best, hero.tier + 1);
   if (hero.sun === 'carry') add(c.carried, node.realm);
   if (node.key === 'hunt') add(c.hunts, node.id);
@@ -222,5 +233,5 @@ export function record(c, hero, run) {
   const discovered = fragment && !c.fragments.includes(fragment);
   if (fragment) add(c.fragments, fragment);
   if (eclipse) add(c.eclipses, eclipse);
-  return { node, first, learned: discovered ? fragment : null };
+  return { node, first, opened, learned: discovered ? fragment : null };
 }

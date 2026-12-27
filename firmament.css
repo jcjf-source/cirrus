@@ -287,10 +287,12 @@ body.steady .destination :is(img,svg) { transition: none; }
 .omen b { color: #ffca99; }
 .sun-choice { display: grid; grid-template-columns: 1fr 1fr; margin-top: auto; gap: 4px; }
 .course-help { font-size: 13px; color: #d8cfbf; }
-.sail-row { justify-content: space-between; }
+.tier-hint { font-size: 13px; line-height: 1.3; color: #a2ddd4; }
+.sail-row { justify-content: space-between; flex-wrap: wrap; }
+#tier-next { padding-inline: 10px; font-size: 14px; color: #a2ddd4; white-space: nowrap; }
 .tier-choice button { width: 44px; padding: 4px; font-size: 19px; }
 .tier-choice b { font-size: 14px; white-space: nowrap; }
-#depart { min-height: 48px; font-size: 18px; flex: 1; }
+#depart { min-height: 48px; font-size: 18px; flex: 1 0 120px; }
 .course-tabs, .course-foot { flex-wrap: wrap; }
 #depart[data-end-run] { font-size: 14px; color: #4d1919; }
 .drill-controls { display: flex; align-items: center; gap: 4px; max-width: 100%; }

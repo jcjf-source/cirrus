@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { COURTS, BEYOND, PROTOTYPES, PORTRAITS } from '../js/roster.js';
 import { BOSSES } from '../js/bosses.js';
 import { REALMS, OMENS, PALETTES, SETS, FOES, HORDE } from '../js/data.js';
-import { REGIONS, NODES, TRIALS, DESCENT, gate, nextNode, voyage, record } from '../js/atlas.js';
+import { REGIONS, NODES, TRIALS, DESCENT, gate, nextNode, voyage, startTier, record } from '../js/atlas.js';
 import { decode, newAccount } from '../js/saves.js';
 import { practiceCrew, practiceKit } from '../js/practice.js';
 
@@ -129,6 +129,32 @@ test('Practice can still traverse the full prototype, including every endgame un
   win(TRIALS.at(-1).id);
   win(DESCENT.id);
   assert.equal(Object.keys(c.records).length, Object.keys(NODES).length);
+});
+
+test('a win names the tier it unlocks once, rematches start higher and new ground keeps the chosen tier', () => {
+  const { c, s, win } = progress();
+  const boss = NODES['shelf.a'], fresh = NODES['shelf.ruler'];
+  assert.equal(startTier(c, s, boss), 0);
+  for (let i = 0; gate(c, boss) && i < 9; i++) win(nextNode(c, 'shelf').id);
+  const before = s.best;
+  assert.equal(win(boss.id, before).opened, before + 2);
+  assert.equal(win(boss.id, before).opened, 0, 'only the first time');
+  s.difficulty = 0;
+  assert.equal(startTier(c, s, boss), before + 1);
+  assert.equal(startTier(c, s, fresh), 0, 'unbeaten boss');
+  assert.equal(startTier(c, s, DESCENT), 0);
+  // The chart is shared, but a hero can only sail at a tier they have unlocked.
+  c.records[boss.id] = 9;
+  assert.equal(startTier(c, s, boss), s.best);
+  // Someone farming well below their best is not pushed back up each time.
+  Object.assign(s, { best: 9, node: boss.id, tier: 2, difficulty: 2 });
+  assert.equal(startTier(c, s, boss), 2);
+  s.node = fresh.id;
+  assert.equal(startTier(c, s, boss), 9);
+  // A higher choice is never lowered.
+  Object.assign(c.records, { [boss.id]: 1 });
+  s.difficulty = 5;
+  assert.equal(startTier(c, s, boss), 5);
 });
 
 test('relighting, return trips, best clears and Descent depth are independent', () => {

@@ -200,7 +200,7 @@ export const Campaign = (Base) =>
         ? D.makeTrophy(this.il() + 1, this.s.boss) : null;
       this.s.finished = true;
       const s = this.s, oldEclipses = this.conquest.eclipses.length,
-        { node, first, learned, fast, eclipse } = record(this.conquest, s, this.run),
+        { node, first, learned, opened, fast, eclipse } = record(this.conquest, s, this.run),
         ruler = node.key === 'ruler';
       const report = reportsOf(s)[0];
       report?.beginPayout(first, s);
@@ -235,6 +235,9 @@ export const Campaign = (Base) =>
           (eclipse ? ' · Eclipse unlocked · ' + omenName(eclipse) : ''), 4500));
       } else if (learned) {
         this.after(1.6, () => this.ui.toast(omenName(learned) + ' stolen · Open Skills to equip it', 5000));
+      }
+      if (opened) {
+        this.after(learned ? 6.8 : 1.6, () => this.ui.toast('Tier ' + opened + ' unlocked · Tougher enemies, better gear', 5000));
       }
       if (ruler && first) {
         const last = node.realm === finalRealm && campaignComplete(this.conquest);
