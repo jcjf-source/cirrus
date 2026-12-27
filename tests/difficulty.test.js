@@ -1,25 +1,66 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bossLife, scaleHp, telegraphScale } from '../js/realms.js';
+import { bossImpact, bossLife, bossRecovery, lethalMove, riposteDamage, scaleHp, telegraphScale } from '../js/realms.js';
 import { BOSSES } from '../js/bosses.js';
 import { FOES } from '../js/data.js';
 
-test('boss life is four times the original encounter including the first voyage', () => {
-  assert.equal(bossLife(FOES.boss.hp, true).hp, 24928);
+test('life climbs with threat while timed checks keep their original targets', () => {
+  assert.deepEqual(bossLife(FOES.boss.hp, true), { baseLife: 6232, max: 21812, hp: 21812 });
   assert.equal(bossLife(BOSSES.doves.hp, false).hp, 17200);
   for (const { hp = FOES.boss.hp } of Object.values(BOSSES)) {
-    for (const first of [true, false]) for (const tier of [0, 1, 5]) {
-      const base = hp * scaleHp(tier) * 1.35;
-      const original = base * (first ? 0.76 : 1);
-      assert.deepEqual(bossLife(base, first), { baseLife: original, max: original * 4, hp: original * 4 });
+    let prior = 0;
+    for (let tier = 0; tier <= 24; tier++) {
+      const base = hp * scaleHp(tier) * 1.35, b = bossLife(base, false, tier);
+      assert.equal(b.baseLife, base);
+      assert.equal(b.hp, b.max);
+      assert.ok(b.max > prior);
+      assert.ok(Math.abs(b.max / base - ([4, 4, 4, 3.6, 3.2][tier] ?? 2.8)) < 1e-9);
+      prior = b.max;
     }
   }
 });
 
 test('only warned attacks get extra damage, including on the opening voyage', () => {
-  for (const [kind, factor] of Object.entries({ enemy: 2.25, tide: 2, boss: 4.5 })) {
+  for (const [kind, factor] of Object.entries({ enemy: 2.5, tide: 2.2, boss: 5 })) {
     assert.equal(telegraphScale(kind, false), factor);
-    assert.equal(telegraphScale(kind, true), 1.6);
+    assert.equal(telegraphScale(kind, true), kind === 'boss' ? 1.6 : 1.8);
   }
   for (const first of [true, false]) assert.equal(telegraphScale(undefined, first), 1);
+});
+
+test('two clean boss hits kill while small projectiles keep their own damage', () => {
+  for (const life of [120, 268, 1900, 18000]) {
+    const d = bossImpact(life * 0.18, life, 1);
+    assert.ok(d > life / 2 && d < life);
+    assert.equal(bossImpact(life * 0.1, life, 0.5), life * 0.1);
+    assert.ok(bossImpact(life * 0.1, life, 1) < life / 2);
+    assert.equal(bossImpact(0, life, 1), 0);
+  }
+  assert.ok(lethalMove('pascal', 'slam') && lethalMove('stag', 'close') && lethalMove('aurelienne', 'judge'));
+  assert.ok(!lethalMove('aurelienne', 'beam') && !lethalMove('doves', 'flock') && !lethalMove('pippin', 'hop'));
+});
+
+test('a riposte needs a direct sword hit, respects the guard and is spent once', () => {
+  const boss = { max: 10000, riposte: 3 };
+  for (const hit of [{ sw: 1, proc: true }, { dot: 1 }, { src: 'whirl' }])
+    assert.equal(riposteDamage(boss, 100, hit), 0);
+  assert.equal(riposteDamage(boss, 0, { sw: 1 }), 0);
+  assert.equal(riposteDamage(boss, 100, { sw: 1 }), 120);
+  assert.equal(riposteDamage(boss, 100, { sw: 1 }), 0);
+  boss.riposte = 1;
+  assert.equal(riposteDamage(boss, 3, { sw: 1.75 }), 18);
+});
+
+test('hit healing shares one reserve across targets, gear changes and frame rates', () => {
+  const boss = {};
+  assert.equal(bossRecovery(boss, 2, 1000, 500), 50);
+  assert.equal(bossRecovery(boss, 2, 2000, 500), 0);
+  assert.equal(bossRecovery(boss, 3, 2000, 500), 40);
+  assert.equal(bossRecovery(boss, 20, 1000, 500), 50);
+  for (const hz of [20, 30, 60, 120]) {
+    const b = {};
+    let total = 0;
+    for (let f = 0; f <= 10 * hz; f++) total += bossRecovery(b, f / hz, 1000, 500);
+    assert.ok(Math.abs(total - 250) < 1e-8);
+  }
 });

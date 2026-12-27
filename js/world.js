@@ -76,9 +76,10 @@ const ashMat = (uniforms) =>
     side: T.DoubleSide,
     transparent: true,
     depthWrite: false,
-    vertexShader: `attribute vec4 sd; uniform float t; uniform vec3 c; varying vec2 u; varying float kind,glow,s0;
+    vertexShader: `attribute vec4 sd; uniform float t,drift; uniform vec3 c; varying vec2 u; varying float kind,glow,s0;
     void main(){ u=uv*2.-1.; kind=sd.w<.52?0.:sd.w<.88?1.:2.; s0=sd.x*30.; float q=fract(sd.w*37.);
       vec3 B=vec3(40.,14.,36.), go=kind<.5?vec3(.35,.1,.12):kind<1.5?vec3(.9,.28,.3):vec3(1.,-.5,.35); vec3 s=sd.xyz*B+go*t*(.6+q); s.x+=sin(t*.5+sd.z*40.)*.9; s.y+=sin(t*.37+sd.x*50.)*.5;
+      s.xz+=vec2(1.,.22)*drift*(.35+.65*q);
       vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.; vec3 e=smoothstep(B*.5,B*.4,abs(w-c)); float in_=e.x*e.z*smoothstep(-1.,.6,w.y)*smoothstep(13.,9.,w.y)*smoothstep(4.,10.,distance(w,cameraPosition));
       float a=t*(.7+q)+s0; vec3 p; vec4 v;
       if(kind<.5){ v=viewMatrix*vec4(w,1.); v.xy+=position.xy*(.03+.045*q)*in_; glow=(.45+.55*sin(t*(.8+q)+s0))*in_; }
@@ -110,6 +111,7 @@ class Ground {
     this.ground = landMat(this.pal);
     this.tone = [new T.Color(this.pal.grass[0]), new T.Color(this.pal.grass[1])];
     this.time = { value: 0 };
+    this.breeze = { value: 0 };
     this.lamps = []; // whatever burns: [x, y, z, strength, height of the floor]
     this.glints = []; // the same, for those too small to be given a real lamp: only a pool on the floor
     this.halos = []; // [x, y, z, size, colour]: soft light round a flame
@@ -453,6 +455,7 @@ class Ground {
     g.instanceCount = N;
     const u = (this.petal = {
       t: { value: 0 },
+      drift: { value: 0 },
       c: { value: new T.Vector3() },
       a: { value: new T.Color(pal.leaf[0]) },
       b: { value: new T.Color(pal.leaf[1]) },
@@ -466,12 +469,13 @@ class Ground {
             side: T.DoubleSide,
             // by night they are fireflies: a soft light with a small bright heart, going out and coming on again
             ...(pal.mote && { defines: { MOTE: 1 }, transparent: true, depthWrite: false, blending: T.AdditiveBlending }),
-            vertexShader: `attribute vec4 sd; uniform float t; uniform vec3 c; varying float k,l; varying vec2 q; void main(){ vec3 B=vec3(40.,15.,36.); k=sd.w;
+            vertexShader: `attribute vec4 sd; uniform float t,drift; uniform vec3 c; varying float k,l; varying vec2 q; void main(){ vec3 B=vec3(40.,15.,36.); k=sd.w;
               #ifdef MOTE
                 vec3 s=sd.xyz*B+vec3(t*.35,-t*.1,t*.2)*(.5+sd.w); s.x+=sin(t*.6+sd.w*40.)*1.3; s.y+=sin(t*.43+sd.x*50.)*.8; s.z+=cos(t*.5+sd.y*30.)*1.1;
               #else
                 vec3 s=sd.xyz*B+vec3(t*(1.6+sd.w),-t*(.55+sd.w*.5),t*(.5+sd.w*.4)); s.x+=sin(t*.9+sd.w*40.)*.8;
               #endif
+              s.xz+=vec2(1.,.22)*drift*(.4+sd.w*.6);
               vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.5; vec3 e=smoothstep(B*.5,B*.42,abs(w-c)); float near=smoothstep(4.,11.,distance(w,cameraPosition)), in_=min(e.x,e.z)*near;
               #ifdef MOTE
                 q=position.xy*2.; l=in_*smoothstep(-.3,.7,sin(t*(.7+sd.x)+sd.z*40.))*smoothstep(-1.4,0.,w.y); vec4 v=viewMatrix*vec4(w,1.); v.xy+=position.xy*(.34+.3*sd.z); gl_Position=projectionMatrix*v;
@@ -623,8 +627,10 @@ class Ground {
     m.renderOrder = 3;
     this.g.add(m);
   }
-  update(t, dt, cam) {
+  update(t, dt, cam, ambience) {
     this.time.value = wind.value = t;
+    this.breeze.value = ambience?.breeze ?? 0;
+    this.petal.drift.value = ambience?.drift ?? 0;
     for (const f of this.anim) f(t);
     // far lawns grow thinner; nobody can tell
     for (const l of this.lawns) {
@@ -640,7 +646,7 @@ class Ground {
       s.position.z += (a[2] - s.position.z) * k;
       s.position.y += (a[1] + Math.sin(t * 0.8) * 0.22 - s.position.y) * k;
     }
-    s.rotation.z = Math.sin(t * 0.6) * 0.018;
+    s.rotation.z = Math.sin(t * 0.6) * 0.018 - 0.014 * this.breeze.value;
   }
 }
 
@@ -656,9 +662,9 @@ export class World extends Halcyon(Scenery(Ground)) {
       S = new T.Vector3(),
       c = new T.Color(),
       push = (this.push = { value: new T.Vector3(0, 0, 99) }),
-      grass = plantMat(push, '.55', !!this.pal.style);
+      grass = plantMat(push, '.55', this.breeze, !!this.pal.style);
     const flowers = flowerGeo(),
-      petals = plantMat(push, '.1');
+      petals = plantMat(push, '.1', this.breeze);
     // a bed belongs to the island it lies on
     const beds = this.lay.P.map(() => []);
     for (const b of this.beds || []) {

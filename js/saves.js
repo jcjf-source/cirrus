@@ -5,6 +5,7 @@ import { BOSSES } from './bosses.js';
 import { chart, NODES, finalRealm, openRealm, playableVoyage, voyage } from './atlas.js';
 import { FRAGMENTS, compatible } from './fragments.js';
 import { COURTS } from './roster.js';
+import { CHAMPION_KINDS } from './champions.js';
 import { validTrophy } from './trophies.js';
 import { validBuilds } from './loadouts.js';
 import { validCrowns } from './crown.js';
@@ -84,6 +85,7 @@ function validItem(it) {
   if (it.set && !D.setOf(it)) return false;
   if (it.trophy !== undefined && !validTrophy(it)) return false;
   if (it.signature !== undefined && !validSignature(it)) return false;
+  if (it.champion !== undefined && (!CHAMPION_KINDS.includes(it.champion) || it.rarity < 2 || it.signature || it.trophy)) return false;
   if (it.graft !== undefined && (it.graft !== true || it.rarity !== 2 || it.trophy || it.set || it.signature)) return false;
   if (it.raised !== undefined && typeof it.raised !== 'boolean') return false;
   if (it.locked !== undefined && typeof it.locked !== 'boolean') return false;

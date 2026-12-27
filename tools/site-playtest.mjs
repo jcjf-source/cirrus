@@ -28,8 +28,52 @@ export function checkRelics(g, check) {
   check(n >= 3 && ambush() === n && props.every(q => q.fx.dead), 'hidden guardians must spawn once');
 }
 
+// The same charge can test several substeps per frame. Keep both the
+// actual shrine obstacle and the mandatory court pause in this check.
+function checkAltarContacts(g, walk, check, previous) {
+  const a = g.shrine, p = g.p;
+  const e = g.spawn('keeper', a.x, a.z + 3.4, -6, 'altar-test', false, true);
+  const think = dt => g.think(e, dt, 3, Math.PI, () => {});
+  for (const hz of [15, 30, 60, 144]) {
+    const dt = Math.min(0.034, 1 / hz), hp = a.hp;
+    walk(a, -2);
+    Object.assign(e, { x: a.x, z: a.z + 3.4, st: 'chase', cd: 0, born: 0, stun: 0, prey: a, dmg: 5 });
+    g.tokens();
+    g.nextGo = 0;
+    think(dt);
+    e.w = 0;
+    think(dt);
+    let leftCourt = false;
+    for (let i = 0; i < hz && e.st === 'charge'; i++) {
+      think(dt);
+      if (!leftCourt && a.hp < hp) {
+        walk(previous);
+        g.updateAltar(dt);
+        walk(a, -2);
+        leftCourt = true;
+      }
+    }
+    check(leftCourt && e.st === 'rest' && hp - a.hp === 5, 'Keeper rush must hit the altar once at ' + hz + ' FPS');
+
+    // At contact this shot overlaps both the hero and the shrine. A roll
+    // lets the bolt pass through. Standing in its way absorbs it.
+    const bolt = () => {
+      g.shoot(a.x, a.z + 1.14, Math.PI, 7.6, 3, 0.28, { prey: a, shooter: 'choir', move: 'choir' });
+      g.updateBolts(dt);
+    };
+    walk(a, 1.38);
+    p.inv = 0;
+    bolt();
+    check(hp - a.hp === 5, 'intercepted bolt also hit altar at ' + hz + ' FPS');
+    p.inv = 120;
+    bolt();
+    check(hp - a.hp === 8, 'unblocked bolt missed altar at ' + hz + ' FPS');
+  }
+}
+
 export function checkSite({ g, node, walk, until, check, step }) {
   const o = g.objective;
+  const previous = g.world.lay.P[g.bossAt - 1];
   const cut = q => strikeScenery(g, q.x, q.z, 0.4);
   function swing(q) {
     walk(q, 2.5);
@@ -45,13 +89,22 @@ export function checkSite({ g, node, walk, until, check, step }) {
     check(o.plots.length === 2 && o.locked, 'landing needs both props');
     until(() => o.quiet > 1.24, 'landing guards');
     check(!g.s.finished && g.objectiveTarget() === o.goal, 'landing awarded before collection');
+    walk(previous);
+    const tip = g.guide();
+    check(tip && Math.abs(Math.hypot(tip.x - previous.x, tip.z - previous.z) - previous.r) < 1e-6,
+      'the gold tip must lead back to the bridge');
+    walk(o.B);
+    check(g.guide() === o.goal, 'the gold tip must find the first required prop in the court');
     if (!o.shelf) {
       const plot = o.plots[0];
       cut(plot);
       const fruit = plot.fruit;
+      Object.assign(g.p, { leaps: 0, leapT: 0.3, dodges: 0, dodgeT: 0.1, roar: 5, sure: true, sureT: 2 });
       g.die();
       step();
       g.revive();
+      check(g.p.leaps === 2 && !g.p.leapT && g.p.dodges === (g.st.motion ? 2 : 1) && !g.p.dodgeT &&
+        !g.p.sure && !g.p.roar, 'Rise restores charges and ends buffs from the previous attempt');
       walk(o.B);
       step();
       check(fruit.fx.dead && !plot.done && !plot.item.fx.dead && !plot.fruit, 'missing bough on revival');
@@ -78,8 +131,18 @@ export function checkSite({ g, node, walk, until, check, step }) {
     check(kinds.length === 2 && kinds.includes(o.shelf ? 'keeper' : 'graft'), 'wrong champions');
   } else if (node.key === 'watch') {
     const a = g.shrine;
+    walk(a, 3.6);
+    const toward = Math.atan2(a.x - g.p.x, a.z - g.p.z);
+    for (let frame = 0; frame < 3; frame++)
+      check(Math.cos(g.around(a, frame ? 1 / 30 : 1) - toward) > 0.9999, 'gold tip bends around its altar destination');
     walk(a);
     until(() => a.on, 'first altar');
+    const { left, next, n } = a;
+    walk(previous);
+    g.updateAltar(1 / 30);
+    check(a.left === left && a.next === next && a.n === n, 'leaving a mandatory altar advanced the defense');
+    if (o.shelf) checkAltarContacts(g, walk, check, previous);
+    walk(a);
     const props = [...o.props];
     g.scar(a, 1e8);
     step();
@@ -103,9 +166,21 @@ export function checkSite({ g, node, walk, until, check, step }) {
     until(() => g.parade.on, 'procession');
     check(g.foes.some(f => f.pack === 'parade' && f.kind === (o.shelf ? 'runner' : 'graft')), 'wrong escort');
   } else if (node.key === 'tide') {
+    check(g.cine?.tide && g.tide.intro, 'Tide introduction waits until the controls return');
+    const inv = g.p.inv, hp = g.p.hp;
+    g.p.inv = 0;
+    g.tokens();
+    check(!g.tok.melee && !g.tok.shot && !g.tok.rush && !g.tok.wisp, 'an attack began behind the Tide film');
+    check(!g.hurt(10, o.B, 'enemy') && g.p.hp === hp, 'a blow landed while Tide controls were hidden');
+    g.p.inv = inv;
+    until(() => !g.cine, 'Tide introduction');
+    check(!g.tide.intro && g.tok.melee > 0, 'the Tide must hand control back with its banner and attack turns');
     until(() => o.traps.length, 'Tide hazard');
     const hazard = o.traps[0];
     check(o.shelf ? !!hazard.lane : !!hazard.model, 'wrong Tide hazard');
+    until(() => hazard.left < 0.08, 'Tide warning nearly full');
+    check(!hazard.warning.dead && !hazard.model?.dead &&
+      Math.abs(hazard.warning.t + hazard.left - hazard.warning.dur) < 1e-6, 'Tide hazard stays marked until impact');
     until(() => hazard.cancelled, 'Tide hazard resolves');
     check(hazard.warning.dead && (o.shelf || g.world.harvests.fruit.length), 'hazard did not resolve');
   } else if (node.key === 'clue' && o.shelf) {

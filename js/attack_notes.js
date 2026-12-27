@@ -112,6 +112,7 @@ const threats = {
   cleave: ['Heavy sweep', 'Get behind the raised weapon before it sweeps across.'],
   blaze: ['Blazing volley', 'Step between the bolts as the ring expands.'],
   shards: ['Shrapnel Saints', 'Leave room around fallen enemies until the sparks pass.'],
+  ash: ['Falling Candles', 'Move out of the circle that forms under your feet. The light falls where you were.'],
   bow: ['Staff sweep', 'Step behind the Usher as he bows. Strike while the staff is low.'],
   basin: ['Basin rush', 'Sidestep near a wall and strike after the basin shatters.'],
   crown: ['Crown volley', 'Move between the two shots. Pull the Runner away from its Wisps.'],
@@ -123,6 +124,20 @@ const threats = {
   bite: ['Orchard bite', 'Leave the moving petals. Cross while the Maw is chewing.'],
   graftSwing: ['Grafted antlers', 'Stay close under the antlers during the swing or move beyond their reach.'],
   graftCharge: ['Grafted charge', 'Step off the marked lane as the Hart lowers its head.'],
+  spill: ['Wax spill', 'Get behind the raised vat. Stagger the Porter as it tips to drench it in wax and leave it exposed.'],
+  shove: ['Vat shove', 'At close range, step behind the Porter or back out of the short fan.'],
+  wick: ['Burning wick', 'Move clear of the black line as the Runner turns. The flame travels back to the start of the run.'],
+  waxFire: ['Burning wax', 'Leave the burning pools. Lure a Wax Knight through the flames to soften its shield.'],
+  waxGuard: ['Wax shield', 'Lead the Knight through a burning wick or pool. Land the third swing of your sword while the wax is soft to break the shield.'],
+  mace: ['Mace sweep', 'Dodge behind the Knight when the fan appears. Strike as the mace comes down.'],
+  light: ['Stolen flame', 'Stun the Thief to make it drop the flame. Otherwise it strengthens a nearby ally or itself.'],
+  claws: ['Claw swipe', 'Stay outside the short fan, then close in before the next flame drops.'],
+  count: ['Counted volley', 'Stagger the Prefect during the count. If the third ring appears, move sideways as the bolts fly.'],
+  fork: ['Fork sweep', 'Slip behind the Prefect when the fork rises. It swings in a short fan.'],
+  pageEcho: ['Echoed mark', 'Watch for a pale flash on the floor. Stay clear when the same outline appears again.'],
+  bellSpin: ['Swinging bell', 'Step inside the widening ring just after the bell passes. It can hit again on the next turn.'],
+  stamp: ['Stall stamp', 'Circle behind the Stall as it lifts its feet. Stay out of the fan in front.'],
+  step: ['Lurching step', 'Sidestep the marked lane, then hit the exposed legs as the Stall goes by.'],
   jet: ['Fountain jet', 'Leave the line before the water fires. Lure a guard into its path.'],
   pear: ['Windfall', 'Step out of the shadow, then collect the fallen pear.'],
   reflection: ['False reflection', 'Stand still and watch for the reflection that draws first.'],
@@ -133,6 +148,15 @@ const echo = {
   chain: SKILLS.chain.name, roar: SKILLS.roar.name, leap: SKILLS.leap.name,
   night: SKILLS.night.name, whirl: SKILLS.whirl.name, fissure: SKILLS.fissure.name,
 };
+const reflection = 'The doubles repeat your last three moves. Mix a roll into the sequence to leave a safe beat.';
+
+// Enumerate the same counters used by defeat and combat reports. Reflections
+// share one instruction, so give the Guest a single entry for all his doubles.
+export function courtNotes(boss) {
+  const list = Object.entries(notes[boss] || {}).map(([move, [name, hint]]) => ({ move, name, hint }));
+  if (boss === 'guest') list.push({ move: 'echo', name: 'Reflected attacks', hint: reflection });
+  return list;
+}
 
 export function attackNote(boss, hit) {
   const move = hit?.move;
@@ -140,10 +164,7 @@ export function attackNote(boss, hit) {
   const court = hit.id === 'boss';
   if (court && boss === 'guest' && move.startsWith('echo-')) {
     const id = move.slice(5);
-    if (Object.hasOwn(echo, id)) return {
-      name: 'Reflected ' + echo[id],
-      hint: 'The doubles repeat your last three moves. Mix a roll into the sequence to leave a safe beat.',
-    };
+    if (Object.hasOwn(echo, id)) return { name: 'Reflected ' + echo[id], hint: reflection };
   }
   const pair = (court ? notes[boss] : threats)?.[move];
   if (Array.isArray(pair)) return { name: pair[0], hint: pair[1] };

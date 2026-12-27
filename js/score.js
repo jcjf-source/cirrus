@@ -117,6 +117,7 @@ const PALS = {
 /* ---------- state ---------- */
 const S = {
   mood: 3,
+  encounter: 0,
   phase: 1,
   pal: PALS.dawn,
   song: '',
@@ -157,7 +158,12 @@ export function setMood(m, o) {
     S.stale = true;
   }
   if (m === 2) {
-    if (o?.boss || S.mood !== 2) S.boss = Object.hasOwn(PIECES, o?.boss) ? o.boss : HERS;
+    // A retry can enter the same arena between two ticks of the audio clock.
+    // Phase changes keep the encounter and its recording.
+    if (o?.boss || S.mood !== 2) {
+      S.encounter++;
+      S.boss = Object.hasOwn(PIECES, o?.boss) ? o.boss : HERS;
+    }
     S.phase = o?.phase || (S.mood === 2 && !o?.boss ? S.phase : 1);
     S.tideTo = S.tide = 0;
     S.crest = false;

@@ -106,6 +106,27 @@ test('a reset keeps the exact running equipment and never discards another hero 
   assert.deepEqual(new CrewStore(storage).open(), restored);
 });
 
+test('manual replacement and reset check the exact recovery slot shown at confirmation', () => {
+  const storage = memory(), tab = new CrewStore(storage), crew = tab.open();
+  const next = { ...crew, heroes: [fresh()] };
+  const copy = raw => JSON.stringify({ v: 1, at: 42, reason: 'manual', raw });
+  const old = copy(fixture), newer = copy(JSON.stringify(next));
+  for (const [previous, current] of [[null, old], [old, newer], [old, null], ['bad', 'changed'], ['bad', newer]]) {
+    storage.values.set(BACKUP, previous);
+    const version = tab.backupVersion();
+    storage.values.set(BACKUP, current);
+    assert.equal(tab.keep(crew, 'manual', version), 'backupChanged');
+    assert.equal(tab.save(next, crew, version), 'backupChanged');
+    assert.equal(tab.backupVersion(), current);
+    assert.equal(storage.getItem(SAVE), fixture);
+    assert.deepEqual(storage.writes, []);
+  }
+  // Reviewing the updated copy permits the original action to be retried.
+  assert.equal(tab.save(next, crew, tab.backupVersion()), '');
+  assert.deepEqual(storage.writes, [BACKUP, SAVE]);
+  assert.deepEqual(tab.backup().account, crew);
+});
+
 test('failed writes keep the last readable crew, failed optional backups allow normal saving', () => {
   const storage = memory(), tab = new CrewStore(storage), crew = tab.open();
   crew.heroes[0].shards++;

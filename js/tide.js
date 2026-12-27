@@ -3,8 +3,10 @@
 import { T, TAU, lerp, clamp, rand, pick, angDiff } from './gfx.js';
 import { DANGER, SPARK } from './fx.js';
 import { Horde } from './horde.js';
-import { DIVE, HOUND, PILGRIM, follow, houndHit, laneMark } from './attack_shapes.js';
-import { sfx, setMood } from './audio.js';
+import { bleedTick } from './combat_timing.js';
+import { CHASE_RANGE, updateCrowdRange } from './foe_range.js';
+import { DIVE, HOUND, PILGRIM, follow, houndHit, laneMark, syncWindup } from './attack_shapes.js';
+import { hitSound, sfx, setMood } from './audio.js';
 import * as D from './data.js';
 
 const { hypot, sin, cos, atan2, sqrt, exp, min, max, abs, random, PI } = Math,
@@ -240,7 +242,10 @@ export const Tide = (Base) =>
         kn = (o.knock ?? 4) * 1.5 * rand(0.75, 1.2);
         e.vx += (kx / kl) * kn;
         e.vz += (kz / kl) * kn;
-        if (kn > 1) e.kb = 0.4;
+        if (kn > 1) {
+          e.kb = 0.4;
+          e.kbSrc = o.src;
+        }
         if (o.lift && e.kind !== 'fledge') {
           e.vy = max(e.vy, o.lift * rand(0.9, 1.3));
           e.y = max(e.y, 0.01);
@@ -249,7 +254,7 @@ export const Tide = (Base) =>
         if (e.st === 'wind') this.cancel(e);
         if (loud) {
           this.fx.impact(e.x - ux * 0.3, y, e.z - uz * 0.3, ux, uz, { crit, power: min(1.2, mult), edge: this.hero.edge });
-          sfx(crit ? 'crit' : 'hit', min(1.2, mult), this.pan(e.x));
+          sfx(hitSound(crit, o), min(1.2, mult), this.pan(e.x));
           this.camKick(ux, uz, 0.06);
           this.shake(0.12 + min(0.2, this.loud * 0.03));
           this.freeze = max(this.freeze, o.src === 'whirl' ? 0.006 : min(0.07, 0.022 + min(3, mult) * 0.012 + (crit ? 0.014 : 0)));
@@ -257,8 +262,6 @@ export const Tide = (Base) =>
       }
       // powers that answer every blow answer the first few of a frame, however many it struck
       if ((this.procs = (this.procs || 0) + 1) < 7) {
-        if (!o.dot && this.st.loh) this.heal(this.st.loh, 1);
-        if (!o.dot && p.roar > 0 && this.s.mods.roar === 'blood') this.heal(d * 0.06 + 2, 1);
         this.onHit(e, d, crit, o);
       } else if (e.leash > 0 && this.procs < 20) this.onHit(e, d, crit, { ...o, proc: 1 });
       if (e.hp <= 0 && !e.dead) this.reap(e, over, kn, o);
@@ -280,7 +283,7 @@ export const Tide = (Base) =>
       if (this.tide && e.pack === 'tide') this.tide.left = max(0, this.tide.left - 1);
       this.streak();
       if (this.fallen < 5) {
-        this.onSlay(e);
+        this.onSlay(e, o.src);
         if (this.st.killheal) this.heal(this.st.life * this.st.killheal * 0.25, 1);
         if (this.st.myth.crown && p.cds.night > 0) p.cds.night -= 0.25;
         if (this.st.myth.heart) this.pop(e.x, e.z, 2.6, 0.9, 1);
@@ -337,7 +340,7 @@ export const Tide = (Base) =>
     quiet(e) {
       this.cleared[e.plat] = 1;
       if (this.world.lay.P[e.plat].kind === 'dock' || this.boss) return;
-      if (!(this.time - this.ebbT < 5)) this.ui.toast('The light here is out');
+      if (e.plat !== this.bossAt && !(this.time - this.ebbT < 5)) this.ui.toast('The light here is out');
       this.p.flasks = min(3, this.p.flasks + 1);
     }
     // counting out loud
@@ -401,7 +404,7 @@ export const Tide = (Base) =>
         done++;
         if (done < 3) this.fx.ring(q.x, q.z, q.r * 1.2, 0xffb040, 0.25);
         this.near(q.x, q.z, q.r, (e) => {
-          if (q.dmg) return this.hit(e, q.dmg, { proc: 1, dot: 1, credit: 'cascade' });
+          if (q.dmg) return this.hit(e, q.dmg, { proc: 1, dot: 1, credit: 'heart' });
           if (!e.horde || e.born > 0.2) return;
           e.hp -= e.max * q.share;
           this.report?.strike(this.s, e, e.max * q.share, false, 'cascade');
@@ -417,7 +420,7 @@ export const Tide = (Base) =>
       L.length = j;
     }
     // pushes the crowd back without hurting it
-    shove(x, z, r, v) {
+    shove(x, z, r, v, src) {
       for (const e of this.mob) {
         if (e.dead || e.enter) continue;
         const X = e.x - x,
@@ -428,13 +431,14 @@ export const Tide = (Base) =>
         e.vx += (X / d) * k;
         e.vz += (Z / d) * k;
         e.kb = max(e.kb, 0.1);
+        e.kbSrc = src;
         e.stun = max(e.stun, 0.2);
         if (e.st === 'wind') this.cancel(e);
       }
     }
     boom(x, z, r, mult, o) {
       super.boom(x, z, r, mult, o);
-      if (this.mob.length) this.shove(x, z, r + 2.4, 8);
+      if (this.mob.length) this.shove(x, z, r + 2.4, 8, o?.src);
     }
 
     /* ---------- every frame ---------- */
@@ -527,7 +531,8 @@ export const Tide = (Base) =>
         N[i] = H[c];
         H[c] = i;
       }
-      /* nobody stands inside anybody */
+      // Each cell was filled from the front, so its links run in descending
+      // index order. Stop at i to visit each pair once, in the same order.
       for (let i = 0; i < n; i++) {
         const a = M[i];
         if (a.enter) continue;
@@ -536,17 +541,16 @@ export const Tide = (Base) =>
           air = a.kind === 'fledge';
         for (let X = cx - 1; X <= cx + 1; X++)
           for (let Z = cz - 1; Z <= cz + 1; Z++)
-            for (let k = H[((X & (GRID - 1)) << 6) | (Z & (GRID - 1))]; k >= 0; k = N[k]) {
-              if (k <= i) continue;
+            for (let k = H[((X & (GRID - 1)) << 6) | (Z & (GRID - 1))]; k > i; k = N[k]) {
               const b = M[k];
               if ((b.kind === 'fledge') !== air) continue;
               const x = a.x - b.x,
                 z = a.z - b.z,
-                q = x * x + z * z,
-                m = (a.r + b.r) * 1.02;
+                q = x * x + z * z;
               if (q > 2.2 || q < 1e-6) continue;
               a.dens++;
               b.dens++;
+              const m = (a.r + b.r) * 1.02;
               if (q > m * m) continue;
               const l = sqrt(q),
                 s = ((m - l) / l) * 0.32,
@@ -568,11 +572,13 @@ export const Tide = (Base) =>
         for (let X = cx - q; X <= cx + q; X++)
           for (let Z = cz - q; Z <= cz + q; Z++)
             for (let k = H[((X & (GRID - 1)) << 6) | (Z & (GRID - 1))]; k >= 0; k = N[k]) {
-              const b = M[k],
-                x = b.x - e.x,
-                z = b.z - e.z,
-                l = hypot(x, z) || 0.01;
-              if (l > R || b.kind === 'fledge') continue;
+              const b = M[k];
+              if (b.kind === 'fledge') continue;
+              const x = b.x - e.x,
+                z = b.z - e.z;
+              if (abs(x) > R || abs(z) > R) continue;
+              const l = hypot(x, z) || 0.01;
+              if (l > R) continue;
               b.x += (x / l) * (R - l) * 0.5;
               b.z += (z / l) * (R - l) * 0.5;
             }
@@ -610,15 +616,12 @@ export const Tide = (Base) =>
         e.cd -= dt * e.sp;
         if (e.emp > 0) e.emp -= dt;
         if (e.strike > 0) e.strike = max(0, e.strike - dt * 3.2);
-        if (e.bleed > 0) {
-          const q = Math.floor(e.bleed * 2);
-          e.bleed -= dt;
-          if (Math.floor(e.bleed * 2) < q) {
-            this.hit(e, this.bleedMul(), { dot: 1, credit: 'bleed' });
-            if (e.dead) continue;
-          }
+        if (e.bleed > 0 && bleedTick(e, dt)) {
+          this.hit(e, this.bleedMul(), { dot: 1, credit: 'bleed' });
+          if (e.dead) continue;
         }
         const fly = e.kind === 'fledge';
+        if (e.far || (d > CHASE_RANGE && e.st === 'chase')) updateCrowdRange(this, e, dt);
         if (e.stun > 0) {
           e.stun -= dt;
           e.wx = e.wz = 0;
@@ -685,7 +688,7 @@ export const Tide = (Base) =>
         }
       }
       /* taking turns: only a few may be about to strike */
-      if (ripe && blows < most && !p.dead && this.mode === 'play' && T0 > (this.nextBlow || 0) && !this.cine?.lock) {
+      if (ripe && blows < most && !p.dead && this.mode === 'play' && T0 > (this.nextBlow || 0) && !this.cine?.lock && !this.cine?.tide) {
         this.nextBlow = T0 + max(0.16, 0.34 - this.threat * 0.02) * rand(0.8, 1.2);
         this.windup(ripe);
       }
@@ -772,7 +775,7 @@ export const Tide = (Base) =>
             this.fellT = this.time;
             super.num(e, pick(['Mind the step', 'Overboard', 'Man the rails', 'Long way down']), 'crit');
           }
-          this.reap(e, 0, 9);
+          this.reap(e, 0, 9, { src: e.kb > 0 ? e.kbSrc : null });
         }
         return;
       }
@@ -828,6 +831,7 @@ export const Tide = (Base) =>
         e.z1 = q.z + (q === p ? p.mz * 0.25 : 0);
         e.tele = this.fx.decal('circle', e.x1, e.z1, { r: DIVE, dur: t });
       }
+      syncWindup(e, e.tele);
       sfx('warn_wisp', t, this.pan(e.x));
     }
     swing(e, dt) {
@@ -900,7 +904,9 @@ export const Tide = (Base) =>
         cx = this.look.x,
         cz = this.look.z,
         t = this.time;
-      H.begin();
+      // A live marble reflection has a second view of the crowd.
+      const trim = this.mode === 'play' && !(this.mirror.on && this.mirror.rt) && (this.mob.length || this.husks.length);
+      H.begin(trim ? this.cam : null, this.look);
       for (const e of this.foes) {
         if (!e.horde || e.dead || (e.enter && e.et <= 0)) continue;
         const X = abs(e.x - cx),
@@ -965,20 +971,17 @@ export const Tide = (Base) =>
         foes: 0,
         big: first ? 2 : 2 + min(4, 1 + (this.threat >> 1)),
         done: 0,
-      };
-      this.ui.banner(
-        'The Tide',
-        first
+        intro: first
           ? 'You were one too many. They have sent all of the small ones.'
           : pick(['They have sent everyone.', 'All of the small ones, at once.', 'It is coming in. Stand your ground.']),
-      );
+      };
       sfx('tide');
       this.dawnline(P, a);
       const x = p.x,
         z = p.z,
         fx = sin(a),
         fz = cos(a);
-      if (p.act?.id !== 'leap')
+      if (p.act?.id !== 'leap') {
         this.film(
           2.5,
           (k) => {
@@ -989,6 +992,8 @@ export const Tide = (Base) =>
           0.6,
           0.8,
         );
+        this.cine.tide = true;
+      }
     }
     // a second sunrise, on the wrong side of the sky
     dawnline(P, a) {
@@ -1021,6 +1026,10 @@ export const Tide = (Base) =>
       if (this.boss) return void (this.tide = null);
       const by = this.here === V.i || hypot(p.x - P.x, p.z - P.z) < P.r + 9;
       if (p.dead || !by) return;
+      if (V.intro && !this.cine) {
+        this.ui.banner('The Tide', V.intro);
+        V.intro = null;
+      }
       V.t += dt;
       let alive = V.left - V.store; // on their feet now
       for (const f of V.fronts) alive -= f.n;
@@ -1126,7 +1135,8 @@ export const Tide = (Base) =>
       sfx('tide_break');
       sfx('big');
       this.after(0.35, () => {
-        this.ui.banner('The tide is out', pick(['Look what it left behind.', 'Mind your feet. It is all sharp.', 'Quiet. You had forgotten quiet.']));
+        // At the final court the boarding directions are already on screen.
+        if (!this.bossDead) this.ui.banner('The tide is out', pick(['Look what it left behind.', 'Mind your feet. It is all sharp.', 'Quiet. You had forgotten quiet.']));
         sfx('loot', 2);
       });
       const at = this.world.clampPos({ x: lerp(p.x, P.x, 0.35), z: lerp(p.z, P.z, 0.35) - 1.5 }, 2);

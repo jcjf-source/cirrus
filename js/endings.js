@@ -12,13 +12,18 @@ export const ENDINGS = {
   halo: { rest: 6.1, chords: [[0, 5.12, [28, 40, 52, 59, 64, 66, 67, 71, 76]]] },
 };
 
-// Play every ending once before refilling. The last one played cannot
-// start the next group, even on consecutive rematches of the same boss.
+// Each playlist has its own shuffle. Never start a new group with the
+// previous track unless it is the only playable recording left.
 export function endingRotation(random = Math.random) {
+  return musicRotation(Object.keys(ENDINGS), random);
+}
+export function musicRotation(names, random = Math.random) {
   let last, bag = [];
-  return () => {
-    if (!bag.length) bag = Object.keys(ENDINGS);
-    const choices = bag.filter(name => name !== last);
+  return (available = () => true) => {
+    bag = bag.filter(available);
+    if (!bag.length) bag = names.filter(available);
+    if (!bag.length) return null;
+    const choices = bag.length === 1 ? bag : bag.filter(name => name !== last);
     last = choices[Math.floor(random() * choices.length)];
     bag.splice(bag.indexOf(last), 1);
     return last;

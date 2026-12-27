@@ -18,9 +18,13 @@ function shade(m) {
   const { g, e, B, origin, target } = m;
   const r = e.m.shadeRadius ? e.m.shadeRadius * e.size : 0.68 * (5.25 / 2.6);
   const glide = 2.65, tremble = 0.95;
-  const spot = e.shade = { ...shadow(g, e), r };
+  const frame = () => {
+    if (m.live() && (g.cam.aspect < 1 || (g.in.touch && innerHeight <= 520))) return g.ui.playFrame;
+  };
+  const spot = e.shade = { ...shadow(g, e), r, frame };
   e.notice = 'Follow the shade';
   m.cue('shade', glide);
+  m.warn(glide);
   // Glide the canopy so its projected shadow crosses the player's last
   // position. Leave enough room at the boundary to escape the closing ribs.
   const aim = offset(B, direction(B, target), Math.min(B.r * 0.38, distance(B, target)));
@@ -139,6 +143,21 @@ function tendrils(m) {
 
 export const parasol = {
   death: 2,
+  // On narrow screens the shadow can travel outside the view. The
+  // camera aims between the hero and its target, so return the point
+  // opposite the hero across the outline of all three. Allow for the
+  // camera's lead while sprinting and two metres of margin on each side.
+  focus(e, p) {
+    const s = e.shade, frame = s?.frame();
+    if (!frame || p.dead) return;
+    const left = Math.min(e.x - e.r, s.x - s.r, p.x - 0.6);
+    const right = Math.max(e.x + e.r, s.x + s.r, p.x + 0.6);
+    // A landscape pad reserves one side of the view. Shift away from
+    // it and make room for the whole disc, even with mirrored controls.
+    const pad = 1 - frame.left - frame.right;
+    const span = (right - left + 4) / Math.max(0.5, 1 - 2 * Math.abs(pad));
+    return { x: left + right - p.x - p.mx * 0.25 + pad * span, z: (e.z + s.z) / 2, span };
+  },
   turn(m, n) {
     const moves = m.two ? [shade, tendrils, spin, shade, curtsey, thrust] : [shade, thrust, spin, shade, curtsey, tendrils];
     moves[n % moves.length](m);

@@ -146,9 +146,9 @@ function slam(m) {
     m.wind('slam', delay, delay + (two ? 0.36 : 0.5), 'slam');
     m.pulse(offset(e, yaw, Math.min(4, distance(e, p))), 3.65, delay, 1.2, () => m.g.shake(0.5));
   };
-  strike(1.08);
-  if (two) m.at(1.44, () => strike(0.88));
-  m.end(two ? 2.82 : 1.58);
+  strike(1.26);
+  if (two) m.at(1.68, () => strike(1.25));
+  m.end(two ? 3.36 : 1.8);
 }
 
 function swing(m) {

@@ -1,6 +1,67 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dashMark, dashRadius, follow, laneMark, HOUND, houndHit, votaryHalf, votaryReach, wispRadius } from '../js/attack_shapes.js';
+import { dashHit, dashMark, dashRadius, follow, laneMark, HOUND, houndHit, stagHit, stagLane, syncWarning, syncWindup, votaryHalf, votaryReach, wispRadius } from '../js/attack_shapes.js';
+
+test('warnings stay visible through a local hit pause and release their props on impact', () => {
+  const e = { st: 'wind', w: 1, w0: 1 };
+  const mark = { dur: 1 }, jaw = { dur: 1.25 };
+  syncWindup(e, mark);
+  syncWindup(e, jaw);
+  assert.equal(mark.elapsed(), 0);
+  e.w -= 0.25;
+  const late = { dur: e.w };
+  syncWindup(e, late);
+  assert.equal(late.elapsed(), 0);
+  e.w -= 0.125 * 0.12;
+  assert.equal(mark.elapsed(), 0.265);
+  assert.equal(jaw.elapsed(), mark.elapsed());
+  assert.ok(Math.abs(late.elapsed() - 0.015) < 1e-9);
+  e.w = 1e-17;
+  assert.ok(mark.elapsed() < mark.dur);
+  e.st = 'rest';
+  assert.equal(jaw.elapsed(), undefined);
+  e.dead = true;
+  assert.equal(mark.elapsed(), mark.dur);
+});
+
+test('a queued boss warning begins and ends on the same frames as its hit timer', () => {
+  for (const hz of [15, 20, 24, 30, 45, 60, 90, 120, 144]) {
+    for (const speed of [1, 1.2]) {
+      const dt = Math.min(0.034, 1 / hz), tasks = [];
+      const mark = { dur: 0.95 / speed };
+      syncWarning(tasks, mark);
+      assert.equal(mark.elapsed(), 0);
+      let remaining = mark.dur;
+      while (remaining > 0) {
+        assert.ok(mark.elapsed() < mark.dur);
+        remaining -= dt;
+        assert.equal(tasks[0](dt), remaining > 0);
+      }
+      assert.equal(mark.elapsed(), mark.dur);
+      const cancelled = { dur: 1 };
+      syncWarning(tasks, cancelled);
+      cancelled.dead = true;
+      assert.equal(tasks[1](dt), false);
+    }
+  }
+});
+
+test('staggered beams strike on the unspent part of their warning and respect interruption', () => {
+  const tasks = [], beam = { dur: 1.16, t: 0.98 }, late = { dur: 1.32, t: 0.98 };
+  const hits = [];
+  syncWarning(tasks, beam, () => hits.push('second'));
+  syncWarning(tasks, late, () => hits.push('third'));
+  for (let frame = 0; frame < 5; frame++) {
+    assert.ok(tasks[0](0.034));
+    assert.ok(tasks[1](0.034));
+  }
+  assert.ok(Math.abs(beam.elapsed() - 1.15) < 1e-9);
+  assert.deepEqual(hits, []);
+  assert.equal(tasks[0](0.034), false);
+  late.dead = true;
+  assert.equal(tasks[1](0.2), false);
+  assert.deepEqual(hits, ['second']);
+});
 
 test('a pounce stays in its lane after a shove, including the corners of the warning', () => {
   for (const face of [0, 1, Math.PI * 0.5, Math.PI, -2.3]) {
@@ -34,6 +95,40 @@ test('charge paths account for the physical attacker and the last step before re
     assert.ok(m.position.z + mark.len >= length + 0.034 * speed + dashRadius(e) - 1e-10);
     follow(e)(m);
     assert.deepEqual(m.position, { x: 5, z: 0 });
+  }
+});
+
+test('crowd pressure cannot shift a charge outside its final warning', () => {
+  for (const face of [0, Math.PI / 2, -0.72]) {
+    const e = { x: 3, z: -4, kind: 'hart', face, r: 1.36 };
+    const lane = e.rushLane = dashMark(e, 13, 24);
+    const mark = { position: {} };
+    lane.track(mark);
+    e.x += 1.25;
+    lane.track(mark);
+    const dx = Math.sin(face), dz = Math.cos(face);
+    const spot = (side) => [e.x + 5 * dx + side * dz, e.z + 5 * dz - side * dx];
+    const centre = spot(0), inner = spot(lane.w / 2 - 0.1), outer = spot(lane.w / 2 + 0.1);
+    assert.equal(dashHit(e, ...centre), false, 'the attacker must arrive at the spot');
+    [e.x, e.z] = spot(0.5);
+    assert.equal(dashHit(e, ...inner), true);
+    assert.equal(dashHit(e, ...outer), false);
+  }
+});
+
+test('Florimond warns behind his tail and beyond his nose before the first stride', () => {
+  for (const yaw of [0, Math.PI / 2, Math.PI, -0.73]) {
+    const e = { x: 3, z: -4, face: yaw + 0.8 }, length = 21;
+    const mark = stagLane(e, yaw, length), m = { position: {} };
+    mark.track(m);
+    assert.equal(mark.yaw, yaw);
+    const sx = Math.sin(yaw), sz = Math.cos(yaw);
+    const start = (m.position.x - e.x) * sx + (m.position.z - e.z) * sz;
+    assert.ok(start < -3.94 && start + mark.len > length + 5.04);
+    assert.ok(mark.w >= 3.9);
+    e.face = yaw;
+    for (const d of [-3.94, -2.72, 5.04]) assert.ok(stagHit(e, e.x + sx * d, e.z + sz * d));
+    for (const d of [-3.96, 5.06]) assert.ok(!stagHit(e, e.x + sx * d, e.z + sz * d));
   }
 });
 

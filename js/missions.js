@@ -1,13 +1,12 @@
 // A mission without a ruler uses the same citadel, ship and reward path. Its final
 // encounter is driven by the existing waves, altar, procession or Tide.
 import { pick } from './random.js';
-import { objectiveText } from './atlas.js';
 import { localWaves, champions } from './sites.js';
 import { startSite, tendSite } from './site_events.js';
 import { solveLocal, closeSite } from './secret_sites.js';
 import { sfx } from './audio.js';
 import { fountainWave } from './shelf.js';
-import { PACKS, packName } from './practice.js';
+import { PACKS, packName, championKind, championTrait } from './practice.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -27,11 +26,27 @@ export const Missions = (Base) =>
       const drill = this.practice?.preview === this.node && this.s.length === 0 && this.practice.drill;
       if (drill) {
         this.objective.drill = drill;
+        const kind = championKind(drill);
+        if (kind) {
+          this.objective.comparing = true;
+          // Match depth, facing and entrance timing so the two sizes are
+          // easy to compare. Leave space for the champion's name above
+          // the taller bodies on a short portrait display.
+          const z = B.z + (this.cam.aspect < 1 && innerHeight <= 700 ? 5 : 3.5);
+          for (const dir of [-1, 1]) {
+            const e = this.spawn(kind, B.x + dir * 2.55, z, this.bossAt, 'court', dir < 0 && championTrait(drill));
+            e.home = this.bossAt;
+            e.xpk = 0.7;
+            e.immune = true; // A passive Moon on a Leash can otherwise kill the regular during inspection.
+            this.entrance(e, 'beam', 0.15);
+          }
+          return;
+        }
         this.ui.banner(packName(drill), 'Gear and exit in the Firmament', 'drill');
         this.muster({ ...PACKS[drill], how: 'beam' }, this.bossAt, B.x, B.z - 2, { pack: 'court' });
         return;
       }
-      this.ui.banner(this.node.name, objectiveText(this.node));
+      // Game.enter already announced the objective on the final bridge.
       startSite(this, this.objective);
       if (key === 'tide') this.startTide(this.bossAt);
       else if (key === 'east') this.parade = { i: this.bossAt, t: 0.8, lost: 0 };
@@ -104,6 +119,10 @@ export const Missions = (Base) =>
       if (this.p.dead || this.bossDead) return;
       if (this.run) this.updateDescent();
       const o = this.objective;
+      if (o?.comparing && (this.in.mx || this.in.my || this.p.act)) {
+        o.comparing = false;
+        for (const e of this.foes) if (e.pack === 'court') e.immune = false;
+      }
       if (!o || distance(this.p, o.B) > o.B.r + 1) return;
       if (o.key === 'tide') {
         if (this.tide) return;

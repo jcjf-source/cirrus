@@ -25,7 +25,7 @@ export class Turn {
     e.fix = true;
     e.m.move = 'blow';
     e.m.atk = 0.15;
-    if (!e.fight) sfx('warn', 0.75, g.pan(e.x));
+    if (!e.fight) sfx('warn', 0.75 * q, g.pan(e.x));
   }
   // Timed moves resolve after the rig update. Leave the release at 1 for
   // the next animation tick, then let the rig finish the selected motion.
@@ -105,12 +105,16 @@ export class Turn {
   }
   // Run the full length of the marked lane and leave the crown exposed on a miss.
   rush(to, delay = 1, width = 3.6, miss = true) {
-    const { g, e, move } = this, start = point(e), yaw = e.face = direction(e, to);
+    const { g, e, move } = this, start = point(e), reach = width / 2;
     e.m.move = 'charge';
     const stop = g.world.clampPos(point(to), e.r + 0.2);
-    this.mark('line', start.x, start.z, { len: Math.max(0.1, distance(start, stop)), w: width, yaw, dur: delay });
+    // The moving hit circle reaches behind the first step and beyond
+    // the last. A wall may also have deflected the destination.
+    const yaw = e.face = direction(start, stop), back = offset(start, yaw, -reach);
+    this.mark('line', back.x, back.z, { len: distance(start, stop) + width, w: width, yaw, dur: delay });
     this.at(delay, () => {
       let hit = false, touched = false;
+      const inside = (x, z) => hypot(x - e.x, z - e.z) < reach;
       this.strike();
       ram(g, e, yaw, distance(start, stop), width);
       sfx('heavy');
@@ -118,10 +122,10 @@ export class Turn {
         e.x = start.x + (stop.x - start.x) * u;
         e.z = start.z + (stop.z - start.z) * u;
         wake(g, e, yaw, dt, width * 0.36);
-        if (!touched && distance(e, g.p) < width * 0.5) {
-          touched = true;
-          gore(g, e, yaw);
-          hit = g.bossHit(e.dmg * 1.2, e, move) || (g.practice?.safe && !(g.p.inv > 0));
+        if (!touched) {
+          touched = inside(g.p.x, g.p.z);
+          if (touched) gore(g, e, yaw);
+          hit = g.blow(e, inside, e.dmg * 1.2, 'boss', move) || (touched && g.practice?.safe && !(g.p.inv > 0));
         }
         if (u === 1) {
           land(g, e, e.x, e.z, width);

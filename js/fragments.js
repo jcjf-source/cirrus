@@ -1,5 +1,6 @@
 import { SKILLS, OMENS } from './data.js';
 import { FORK_SCALE } from './skill_rules.js';
+import { syncWarning } from './attack_shapes.js';
 
 export const FRAGMENTS = {
   verse: {
@@ -25,6 +26,17 @@ export const omenName = (id) => OMENS.find((q) => q.id === id)?.name;
 export const compatible = (id, skill) =>
   Object.hasOwn(FRAGMENTS, id) && Object.hasOwn(SKILLS, skill) && FRAGMENTS[id].accepts.some((t) => SKILLS[skill].tags.includes(t));
 
+// One socket follows the hero, including when a fragment moves to another
+// skill. Invalid choices leave it alone. Only the bound face removes it.
+export function chooseFragment(hero, chart, id, skill, eclipse) {
+  if (!compatible(id, skill) || !chart.fragments.includes(id) || hero.lvl < SKILLS[skill].lvl ||
+      typeof eclipse !== 'boolean' || (eclipse && !chart.eclipses.includes(id))) return false;
+  const before = hero.socket;
+  const remove = before?.id === id && before.skill === skill && before.eclipse === eclipse;
+  hero.socket = remove ? null : { id, skill, eclipse };
+  return true;
+}
+
 // The token is created by a manual cast, then shared by all its lines, targets and ticks.
 // A triggered fissure (set, echo, aftershock or basic attack) never receives a token.
 export function armFragment(s, act) {
@@ -40,13 +52,13 @@ export function echo(g, a, face, x, z) {
   if (a.id === 'leap') {
     if (gem.eclipse) { x = a.x0; z = a.z0; }
     g.fx.decal('circle', x, z, { r: 3.5 * area, dur: 0.45, c: 0xac78ff });
-    g.after(0.45, () => g.boom(x, z, 3.5 * area, SKILLS.leap.mult * scale, { src: 'leap', proc: 1, credit: 'verse' }));
+    g.after(0.45, () => g.boom(x, z, 3.5 * area, SKILLS.leap.mult * scale, { src: 'leap', proc: 1, credit: 'verse', debt: a.debt }));
   } else {
     const fork = g.s.mods.fissure === 'fork';
     g.after(0.42, () => {
       for (const offset of fork ? [-0.42, 0, 0.42] : [0]) {
         const f = face + offset, d = gem.eclipse ? 10 * area : 0;
-        g.fissure(f + (gem.eclipse ? Math.PI : 0), scale * (fork ? FORK_SCALE : 1), x + Math.sin(f) * d, z + Math.cos(f) * d, undefined, 'verse');
+        g.fissure(f + (gem.eclipse ? Math.PI : 0), scale * (fork ? FORK_SCALE : 1), x + Math.sin(f) * d, z + Math.cos(f) * d, undefined, 'verse', a.debt);
       }
     });
   }
@@ -54,8 +66,8 @@ export function echo(g, a, face, x, z) {
 
 export function bombard(g, x, z, dark = false, credit = 'miracle') {
   const r = dark ? 4.6 : 2.6, t = dark ? 0.95 : 0.5;
-  g.fx.decal('circle', x, z, { r, dur: t, c: dark ? 0xee2745 : 0xffca71 });
-  g.after(t, () => {
+  const mark = g.fx.decal('circle', x, z, { r, dur: t, c: dark ? 0xee2745 : 0xffca71 });
+  syncWarning(g.tasks, mark, () => {
     g.fx.beam(x, z, r * 0.7, 0xffb150, 0.42);
     g.boom(x, z, r, dark ? 3.5 : 1.4, { proc: 1, c: 0xffbd5a, credit });
     if (dark && !g.p.dead && Math.hypot(g.p.x - x, g.p.z - z) < r) g.hurt(g.st.life * 0.12, { self: 'ash' });

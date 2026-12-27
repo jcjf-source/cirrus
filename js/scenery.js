@@ -1,6 +1,7 @@
 // What stands on the islands: plazas, gates, trees, bridges.
 import { T, pbr, Geo, TAU, rng, lerp, sph, ico, cyl, cone, box, tor } from './gfx.js';
 import { weeper } from './weeper.js';
+import { raiseStands, stand, standHere } from './stands.js';
 import {
   Kit,
   C,
@@ -330,6 +331,7 @@ export const Scenery = (Base) =>
       m.position.set(p.x, 0, p.z);
       m.castShadow = m.receiveShadow = true;
       this.g.add(m);
+      raiseStands(S, m, this.g);
       if (G.n) {
         const n = new T.Mesh(G.build(), this.glow);
         n.position.copy(m.position);
@@ -427,7 +429,7 @@ export const Scenery = (Base) =>
         .add(box(2.5, 0.75, 4.0), C.pale, { p: [0, 0.6, 0], tex: [C.names, 1] })
         .add(box(2.7, 0.16, 4.2), C.marble, { p: [0, 1.03, 0] });
       statue(L, 'hart', place(0, 1.08, -0.2, 0, 1.5));
-      l.add(tor(0.5, 0.035, 22), 0xffd884, { p: [0, 3.65, 0.85], r: [0.2, 0, 0] });
+      if (!standHere('hart')) l.add(tor(0.5, 0.035, 22), 0xffd884, { p: [0, 3.65, 0.85], r: [0.2, 0, 0] });
       // the shoes, in pairs, smallest first
       for (let i = 0; i < 9; i++)
         for (const s of [-1, 1])
@@ -533,9 +535,17 @@ export const Scenery = (Base) =>
     /* ---------- the Quiet Orchard: the oldest tree, and what it was fed ---------- */
     grove(p, { S, G, R, pal, solid, free, niche, claim, walls, roads }) {
       const a = niche(Math.PI - 0.55, 0.55),
-        [x, z] = claim(a, p.r - 1.6, 5.6);
-      elder(S, G, R, x, z, a + Math.PI, 1.12, pal.leaf);
-      solid(x, z, 1.15, 4.6);
+        [x, z] = claim(a, p.r - 1.6, 5.6),
+        here = standHere('elder');
+      elder(S, G, R, x, z, a + Math.PI, 1.12, pal.leaf, here);
+      if (here) {
+        const t = stand('elder');
+        t.position.set(p.x + x, 0, p.z + z);
+        t.rotation.y = a + Math.PI;
+        t.scale.setScalar(1.12);
+        this.g.add(t);
+      }
+      solid(x, z, here ? 1.75 : 1.15, 4.6);
       // cords of prayers run from it to two posts
       for (const s of [-1, 1]) {
         const b = a + (s * 4.1) / p.r,
@@ -546,8 +556,9 @@ export const Scenery = (Base) =>
         solid(X, Z, 0.25, 0.7);
         ribbons(S, [x + Math.cos(a) * s * 0.55, 2.3, z - Math.sin(a) * s * 0.55], [X, 2.35, Z], 8, R, { sag: 0.45, len: 0.75 });
       }
-      for (const s of [-0.8, 0, 0.8]) bowl(S, G, x - Math.sin(a) * 1.75 + Math.cos(a) * s, 0.02, z - Math.cos(a) * 1.75 - Math.sin(a) * s, 0.9, !s);
-      candles(S, G, x - Math.sin(a) * 1.5 + Math.cos(a) * 1.5, z - Math.cos(a) * 1.5 - Math.sin(a) * 1.5, 6, R);
+      const out = here ? 2.2 : 1.75; // clear of its steps
+      for (const s of [-0.8, 0, 0.8]) bowl(S, G, x - Math.sin(a) * out + Math.cos(a) * s, 0.02, z - Math.cos(a) * out - Math.sin(a) * s, 0.9, !s);
+      if (!here) candles(S, G, x - Math.sin(a) * 1.5 + Math.cos(a) * 1.5, z - Math.cos(a) * 1.5 - Math.sin(a) * 1.5, 6, R);
       walls(2.0, 4.6, 0.6);
       this.orchard(p, 7, { S, R, pal, solid, free });
       const q = free(p.r * 0.6, p.r - 1.6, 3.6);

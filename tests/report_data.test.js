@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startReport, reportData } from '../js/combat_report.js';
-import { pressureSummary } from '../tools/pressure-playtest.mjs';
+import { pressureSummary, rollDirection } from '../tools/pressure-playtest.mjs';
 import { fresh } from '../js/saves.js';
 import { parseReport, mergeReport, summary, groupAttempts, rematches, FILE_LIMIT } from '../tools/report-data.mjs';
 
@@ -60,6 +60,29 @@ test('repeated batches keep the completed attempt regardless of which export arr
   }
 });
 
+test('a shared fall replaces the earlier defeat export and counts as one outcome', () => {
+  const defeat = fight('death'), won = fight('clear');
+  const shared = { ...won, attemptId: defeat.attemptId, fellOnClear: true,
+    payout: { ...won.payout, revived: true } };
+  for (const files of [[defeat, shared], [shared, defeat]]) {
+    const book = new Map();
+    for (const r of files) mergeReport(book, parseReport(single(r)));
+    const rows = [...book.values()], s = summary(rows);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].fatal.damage, 90);
+    assert.equal(rows[0].cost.attempts, 1);
+    assert.equal(s.wins, 1);
+    assert.equal(s.deaths, 1);
+    assert.equal(s.ringDeaths, 1);
+    assert.equal(s.resolved, 1);
+    assert.equal(s.other, 0);
+    assert.equal(s.lowest, null);
+    assert.equal(summary([...rows, ...parseReport(single(fight('death')))]).lowest, 0.2);
+  }
+  assert.throws(() => parseReport(single({ ...defeat, fellOnClear: true })));
+  assert.throws(() => parseReport(single({ ...shared, payout: { ...shared.payout, signature: 0, trophy: 1 } })));
+});
+
 test('withdrawals, unfinished fights, approach deaths and untimed results never distort court medians', () => {
   const approach = fight('death');
   delete approach.court;
@@ -101,6 +124,16 @@ test('rematch totals use complete repeat wins, keeping the sun choice and trophy
   assert.equal(groups[0].otherSet, 1);
   assert.equal(groups[0].favoured, 1);
   assert.equal(groups[0].featured, 1);
+});
+
+test('a Descent repeat can be inspected without counting as a deathless Relight', () => {
+  const r = { ...fight('clear'), node: 'lamps.descent', boss: 'lamp', sun: null, length: 3 };
+  const rows = parseReport(single(r));
+  assert.equal(summary(rows).wins, 1);
+  assert.equal(rows[0].sun, 'No sun');
+  assert.deepEqual(rematches(rows), []);
+  assert.throws(() => parseReport(single({ ...r, node: 'lamps.ruler' })));
+  assert.throws(() => parseReport(single({ ...r, boss: 'doves' })));
 });
 
 test('save files, invalid outcomes, impossible totals and oversized or partly damaged imports are rejected', () => {
@@ -151,7 +184,27 @@ test('scripted checks cannot be mistaken for ordinary player attempts, even with
   const rows = parseReport(batch(attempt, { ...attempt, scripted: 'sword' }, { ...attempt, scripted: 'skills' }));
   assert.deepEqual(rows.map(r => r.sample), ['Practice', 'Scripted Practice', 'Scripted Practice']);
   assert.equal(groupAttempts(rows).length, 3);
+  assert.equal(parseReport(single({ ...attempt, scripted: 'dodge' }))[0].sample, 'Scripted Practice');
   assert.throws(() => parseReport(single({ ...attempt, scripted: 'unknown' })));
+});
+
+test('pressure comparisons separate forge levels and react to marks near impact only', () => {
+  const row = { policy: 'dodge', result: 'death', seconds: 20, lowest: 0.5, drinks: 3, ripostes: 2 };
+  const groups = pressureSummary([row, { ...row, ripostes: 6 }, { ...row, weapon: 3, armour: 2 }]);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[0].ripostes, 4);
+  assert.equal(groups[1].weapon, 3);
+  const origin = { x: 0, z: 0 }, hero = { x: 0, z: 3 };
+  const mark = { t: 0.6, dur: 1, mesh: { position: origin, rotation: { y: 0 } } };
+  const line = { len: 5, w: 2 };
+  assert.equal(rollDirection(hero, origin, mark, 'line', line), undefined);
+  mark.t = 0.89;
+  assert.equal(rollDirection(hero, origin, mark, 'line', line), Math.PI / 2);
+  assert.equal(rollDirection(hero, origin, mark, 'circle', { r: 6, inner: 4 }), undefined);
+  assert.equal(rollDirection(hero, origin, mark, 'circle', { r: 5 }), Math.PI);
+  mark.mesh.rotation.y = Math.PI / 2;
+  assert.equal(rollDirection(hero, origin, mark, 'cone', { r: 5, half: 1 }), undefined);
+  assert.equal(rollDirection(hero, origin, mark, 'line', line), undefined);
 });
 
 test('the no-dodge baseline reports time limits separately from clears and defeats', () => {

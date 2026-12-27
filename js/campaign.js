@@ -105,11 +105,14 @@ export const Campaign = (Base) =>
     }
     revive() {
       super.revive();
-      this.beginAttempt(true);
+      // If a final hit took the boss too, Rise is just the walk back
+      // to the ship. Keep that fight even if its payout is still pending.
+      if (!this.bossDead || !this.report?.boss) this.beginAttempt(true);
     }
     step(dt, elapsed = dt) {
       const r = this.report;
-      if (r?.result === 'live' && this.mode === 'play' && !this.paused && !this.cine && !this.bossDead && !this.leaving) {
+      if (r?.result === 'live' && this.mode === 'play' && !this.paused && !this.cine && !this.bossDead && !this.leaving &&
+        !this.objective?.comparing) {
         r.advance(elapsed, this.mob?.length || 0, this.boss, this.s);
         r.kills = this.s.kills - r.startKills;
         if (this.practice?.safe) r.safe = true;
@@ -179,11 +182,13 @@ export const Campaign = (Base) =>
     reward(item) {
       if (this.report?.result === 'live' && reportsOf(this.s)[0] === this.report) {
         this.report.tally(item, true);
+        this.report.spoils.note(item, 'reward');
         this.report.rewards.push({ name: item.name, slot: item.slot, il: item.il, hold: this.s.bag.length >= D.BAG_SIZE });
       }
       if (this.s.bag.length < D.BAG_SIZE) this.take(item);
       else {
         this.s.parcel.push(item);
+        if (item.signature || item.trophy) sfx('medal');
         this.ui.toast('Bag full. Claim your spoils from the Firmament.');
       }
     }
@@ -192,12 +197,19 @@ export const Campaign = (Base) =>
       const trophy = trophyTarget(this.s) && !this.s.trophyLost && !this.p.dead
         ? D.makeTrophy(this.il() + 1, this.s.boss) : null;
       this.s.finished = true;
-      const s = this.s, { node, first, learned, fast, eclipse } = record(this.conquest, s, this.run),
+      const s = this.s, oldEclipses = this.conquest.eclipses.length,
+        { node, first, learned, fast, eclipse } = record(this.conquest, s, this.run),
         ruler = node.key === 'ruler';
       const report = reportsOf(s)[0];
       report?.beginPayout(first, s);
+      if (report) {
+        report.firstClear = first;
+        if (learned) report.spoils.learned = learned;
+        if (oldEclipses < this.conquest.eclipses.length) report.spoils.eclipse = eclipse || node.eclipse;
+      }
       if (ruler && first) {
         s.patron = COURTS[node.realm][4];
+        if (report) report.spoils.patron = s.patron;
         this.reward(this.make(3));
       }
       const chance = setChance(node, !first, s.sun === 'relight');
@@ -210,7 +222,10 @@ export const Campaign = (Base) =>
       // Award it before saving so a full bag, reload or fast departure cannot lose it.
       const reserved = trophy || (winSignature(s, node) ? D.makeSignature(this.il() + 1, node.boss) : null);
       if (reserved) this.reward(reserved);
-      if (node.key === 'hunt') s.shards += 100;
+      if (node.key === 'hunt') {
+        s.shards += 100;
+        if (report) report.spoils.shards += 100;
+      }
       if (node.key === 'beyond' && first) this.reward(this.make(3));
       if (this.run) {
         const time = clockTime(Math.ceil(this.run.seconds));
@@ -236,19 +251,26 @@ export const Campaign = (Base) =>
       const t = this.s.talents;
       return !t[k] && this.s.pts > 0 && D.starNear(k).some((q) => t[q]);
     }
+    refreshStarStats() {
+      // Keep the same life fraction through both directions of a respec.
+      // Rounding in here would let repeated refunds heal a wounded hero.
+      const fraction = this.p ? Math.min(1, this.p.hp / this.st.life) : 1;
+      this.stats();
+      if (this.p) this.p.hp = fraction * this.st.life;
+    }
     chart(k) {
       if (!this.canChart(k)) return false;
       this.s.talents[k] = 1;
       this.s.pts--;
-      this.stats();
-      sfx('loot', D.TALENTS[k].key ? 3 : 2);
+      this.refreshStarStats();
+      sfx('star');
       this.save();
       return true;
     }
     resetStars() {
       this.s.pts += Object.keys(this.s.talents).filter((k) => k !== 'root').length;
       this.s.talents = { root: 1 };
-      this.stats();
+      this.refreshStarStats();
       this.save();
     }
   };

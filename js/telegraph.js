@@ -4,7 +4,7 @@ const moves = {
   brace: 'Shield rush', steps: 'Rippling steps', swing: 'Mace sweep', slam: 'Overhead slam',
   gust: 'Wing gust', dive: 'Talon dive', scream: 'Scream', wire: 'Thorn wire',
   sweep: 'Wide sweep', slap: 'Rising wave', vault: 'Over the rim',
-  snap: 'Leave the shade', thrust: 'Lance', spin: 'Spark wheel', tendrils: 'Grasping shadow',
+  shade: 'Follow the shade', snap: 'Leave the shade', thrust: 'Lance', spin: 'Spark wheel', tendrils: 'Grasping shadow',
   drop: 'Falling Widow', travel: 'Silk lash', lash: 'Whip',
   hop: 'Hop', pray: 'Prayer', scatter: 'Scatter', split: 'Watch the seed',
   reap: 'Reaping sweep', return: 'Backswing', furrow: 'Furrows',
@@ -30,27 +30,21 @@ export function windup(e) {
   return next ? { label: next.tell, progress: next.t / next.dur } : null;
 }
 
-// Pull back just enough for the top of the arriving model to clear the
-// nameplate. Use its posed height, so a submerged Guest stays close. Ease
-// out before the first attack and leave any wider objective shot alone.
-export function entranceDistance(e, distance, focusZ, pitch, fov, height) {
-  if (!e?.fight || e.cycle || e.phase !== 1 || e.dead || !(e.next > 0)) return distance;
-  const t = Math.min(1, e.next / 0.86, e.m.court.move === 'enter' ? e.poseElapsed / 0.44 : 1);
-  const above = Math.max(0, e.m.root.position.y + e.m.h * e.size - 0.8);
-  const ahead = focusZ - e.z;
-  const top = Math.min(0.31, Math.max(0.17, (height <= 520 ? 92 : 154) / height));
-  const slope = (1 - 2 * top) * Math.tan(fov * Math.PI / 360);
-  const s = Math.sin(pitch), c = Math.cos(pitch);
-  const need = (above * c + ahead * s) / slope + above * s - ahead * c;
-  const extra = Math.max(0, Math.min(distance * 0.78, need + 1.8 - distance));
-  return distance + t * t * (3 - 2 * t) * extra;
+// Keep the arriving actor below the nameplate until the player closes in.
+// Reserve room for the visible height only: the Guest can be submerged.
+export function entranceDistance(e, distance, p, pitch, fov, frame) {
+  if (!e?.fight || e.dead || !frame || !p || e.z >= p.z) return distance;
+  const above = Math.min(6, Math.max(0, e.m.root.position.y + e.m.h * e.size));
+  const rise = above * Math.cos(pitch) + (p.z - e.z) * Math.sin(pitch);
+  const room = Math.min(0.73, frame.bottom) - frame.title;
+  return Math.max(distance, Math.min(distance * 2, rise / (2 * Math.tan(fov * Math.PI / 360) * room)));
 }
 
 // Frame the entrance and final pose without locking player movement. Limit
 // the pull on the camera when the player is at the far edge of the court.
 export function actorFocus(e, p) {
   if (!e) return;
-  const focus = e.fight?.focus?.(e);
+  const focus = e.fight?.focus?.(e, p) ?? e.frameTarget?.(p);
   if (focus) return focus;
   if (!e.fight || !['enter', 'death'].includes(e.m.court.move)) return;
   const dx = e.x - p.x, dz = e.z - p.z;

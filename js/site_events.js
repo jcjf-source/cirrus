@@ -5,6 +5,7 @@ import { scaleDmg } from './realms.js';
 import { freeSpace, siteObjective } from './sites.js';
 import { gap } from './orchard.js';
 import { inLane } from './shelf.js';
+import { warningTime } from './attack_shapes.js';
 import { HONEY, BLOOM, pear } from './orchard_props.js';
 import { dropFruit } from './harvest.js';
 import { breakable, WATER } from './site_pieces.js';
@@ -66,11 +67,20 @@ export function startSite(g, o) {
   if (!siteObjective(g.node)) return;
   Object.assign(o, { local: true, shelf: g.node.realm === 'shelf', plots: [], props: [], pieces: [], traps: [], next: 2.3, index: 0 });
   if (o.key === 'arrival' || o.key === 'gate' || (o.shelf && o.key === 'west')) placeProps(g, o, o.shelf);
-  if (o.key === 'tide') o.caption = o.shelf ? 'Draw the Tide into the jets' : 'Lead falling pears into the Tide';
+  if (o.key === 'tide') o.caption = o.shelf ? 'Lure foes into jets · Step clear' : 'Lure foes under pears · Step clear';
+}
+
+// Newly placed traps start counting on the next encounter update.
+function arm(g, o, t) {
+  t.warning.elapsed = () => warningTime(t.warning.dur, t.left);
+  if (t.model) t.model.elapsed = t.warning.elapsed;
+  t.hush = sfx('warn', t.left, g.pan(t.from.x));
+  o.traps.push(t);
 }
 
 function disarm(g, t) {
   t.cancelled = true;
+  t.hush?.();
   g.fx.kill(t.warning);
   g.fx.kill(t.model);
 }
@@ -84,8 +94,7 @@ function jet(g, o, from, target) {
   const lane = { x: from.x, z: from.z, yaw, w: 3.1, len };
   const left = 1.8;
   const warning = g.fx.decal('line', from.x, from.z, { ...lane, dur: left });
-  o.traps.push({ from, lane, left, warning });
-  sfx('warn', 0.55, g.pan(from.x));
+  arm(g, o, { from, lane, left, warning });
 }
 
 function fallingPear(g, o, p) {
@@ -96,8 +105,7 @@ function fallingPear(g, o, p) {
     m.scale.setScalar(1.24);
   });
   const warning = g.fx.decal('circle', x, z, { r, dur: left });
-  o.traps.push({ from: { x, z }, r, left, warning, model });
-  sfx('warn', 0.55, g.pan(x));
+  arm(g, o, { from: { x, z }, r, left, warning, model });
 }
 
 function strike(g, o, t) {

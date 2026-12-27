@@ -3,12 +3,13 @@ import { sfx } from './audio.js';
 import { inLane, partitionPlan, releaseFlock } from './shelf.js';
 import { gather } from './flock.js';
 import { follow } from './attack_shapes.js';
+import { championReach } from './champions.js';
 import { raisePanels, removePanel, waterJet } from './partitions.js';
 
 const { sin, cos, hypot, PI, atan2 } = Math;
 
 function usher(g, e, dt, d, ang, go, speed) {
-  const reach = 3.9 * e.size;
+  const reach = 3.9 * championReach(e);
   if (e.st === 'chase') {
     if (d > reach * 0.77) go(ang, speed);
     else if (e.cd <= 0 && g.may(e, 'melee')) {
@@ -51,7 +52,7 @@ function keeper(g, e, dt, d, ang, go, speed) {
     if (d < 10.5 && e.cd <= 0 && g.may(e, 'rush', 0.55)) {
       e.face = ang;
       e.m.move = 'charge';
-      e.lane = { yaw: ang, len: 14, w: 2.6 * e.size };
+      e.lane = { yaw: ang, len: 14, w: 2.6 * championReach(e) };
       g.wind(e, 1.15, 'line', { ...e.lane, track: follow(e) });
       g.tip('keeper', 'Dodge the Keeper’s rush near a wall to shatter its basin.');
     } else if (d > 7) go(ang, speed);
@@ -115,7 +116,7 @@ function runner(g, e, dt, d, ang, go, speed) {
       e.face = ang;
       e.m.move = 'blow';
       g.wind(e, 0.77);
-      g.fx.add(g.halo(e), e.w, (t, m) => m.scale.setScalar(0.5 + t));
+      g.warnShot(e, 0.5, 1);
     }
   } else if (e.w <= 0) {
     if (e.m.move === 'crown') {
@@ -125,7 +126,7 @@ function runner(g, e, dt, d, ang, go, speed) {
         sfx('choir', 0.6, g.pan(e.x));
       }
     } else {
-      for (const a of [-0.18, 0.18]) g.shoot(e.x, e.z, e.face + a, 7, e.dmg, 0.28, { telegraph: 'enemy', shooter: e.kind, move: 'crown' });
+      for (const a of [-0.18, 0.18]) g.shoot(e.x, e.z, e.face + a, 7, e.dmg, 0.28, { telegraph: 'enemy', shooter: e.kind, champion: e.elite?.id, move: 'crown' });
       sfx('bolt');
     }
     g.land(e, 0.5);
@@ -149,7 +150,7 @@ function mason(g, e, dt, d, ang, go, speed) {
         // No room to build here. Fire a single bolt and try another spot.
         e.m.move = 'blow';
         g.wind(e, 0.85);
-        g.fx.add(g.halo(e), e.w, (t, m) => m.scale.setScalar(0.4 + t));
+        g.warnShot(e, 0.9, 0.5); // start outside the chest plate
       }
     } else if (d < 5) go(ang + PI, speed);
     else go(ang + 1.57, speed * 0.38);
@@ -158,7 +159,7 @@ function mason(g, e, dt, d, ang, go, speed) {
       waterJet(g, e);
       e.cd = 5.6;
     } else {
-      g.shoot(e.x, e.z, e.face, 8, e.dmg * 0.75, 0.28, { telegraph: 'enemy', shooter: e.kind, move: 'spray' });
+      g.shoot(e.x, e.z, e.face, 8, e.dmg * 0.75, 0.28, { telegraph: 'enemy', shooter: e.kind, champion: e.elite?.id, move: 'spray' });
       sfx('bolt');
       e.cd = 1.8;
     }

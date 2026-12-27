@@ -58,7 +58,7 @@ export const TALENTS = {
     x: 93,
     y: 45,
     key: 1,
-    text: 'Dodge holds two charges, and your next attack after a dodge always crits. You have 10% less life',
+    text: 'Dodge holds two charges. Your next sword swing within 3 seconds of a dodge always crits. You have 10% less life',
     st: { motion: 1, lifep: -0.1 },
     to: [],
   },
@@ -67,7 +67,7 @@ export const TALENTS = {
     x: 92,
     y: 85,
     key: 1,
-    text: 'The third blow of every combo deals 150% more damage. Your critical chance is zero',
+    text: 'The third blow of every combo deals 150% more damage. You lose all random critical chance',
     st: { perfect: 1 },
     to: [],
   },
@@ -138,7 +138,7 @@ export const TALENTS = {
     x: 82,
     y: 11,
     key: 1,
-    text: 'Each kill keeps Crowd’s Roar going a second longer. While it is silent you deal 15% less damage',
+    text: 'Kills extend Crowd’s Roar by 1 second, up to 12 seconds remaining. While it is silent you deal 15% less damage',
     st: { darling: 1 },
     to: [],
   },
@@ -162,3 +162,46 @@ export const TALENTS = {
 // each pair of joined stars once, for drawing; walking the chart works both ways
 export const STAR_LINKS = Object.entries(TALENTS).flatMap(([a, n]) => n.to.map((b) => [a, b]));
 export const starNear = (k) => STAR_LINKS.filter((l) => l.includes(k)).map(([a, b]) => (a === k ? b : a));
+
+export function starArm(k) {
+  return k === 'root' ? k : k === 'hK' ? 'c' : k === 'pK' ? 't' : k[0];
+}
+
+// Follow links in both directions. Starting at the destination makes ties
+// depend on the map itself, never the order stars were bought or loaded.
+// A route contains only stars still to buy, in purchase order.
+export function starPath(talents, target) {
+  if (!Object.hasOwn(TALENTS, target) || talents[target]) return [];
+  const queue = [target], toward = new Map([[target, null]]);
+  for (const k of queue) {
+    for (const next of starNear(k)) {
+      if (talents[next]) {
+        const path = [];
+        for (let step = k; step; step = toward.get(step)) path.push(step);
+        return path;
+      }
+      if (toward.has(next)) continue;
+      toward.set(next, k);
+      queue.push(next);
+    }
+  }
+  return [];
+}
+
+// Arrow keys move across the drawing. Prefer a nearby star in the requested
+// direction to a distant one that happens to be exactly in line.
+export function starStep(from, dx, dy) {
+  const here = TALENTS[from];
+  let pick = from, best = Infinity;
+  for (const [k, n] of Object.entries(TALENTS)) {
+    const x = n.x - here.x, y = n.y - here.y;
+    const ahead = dx * x + dy * y, across = Math.abs(dx * y - dy * x);
+    if (ahead <= 0 || across > ahead * 1.5) continue;
+    const weight = ahead + 1.65 * across;
+    if (weight < best) {
+      best = weight;
+      pick = k;
+    }
+  }
+  return pick;
+}

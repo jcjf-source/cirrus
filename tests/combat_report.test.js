@@ -6,7 +6,8 @@ import { Campaign } from '../js/campaign.js';
 import { DropTable } from '../js/drop_table.js';
 import { SIGNATURES, SIGNATURE_LIMIT } from '../js/spoils.js';
 import { rememberBuild } from '../js/loadouts.js';
-import { REPORT_LIMIT, comparable, damageRate, frameStats, reportData, reportsOf, startReport } from '../js/combat_report.js';
+import { MYTHICS } from '../js/items.js';
+import { REPORT_LIMIT, comparable, damageRate, frameStats, reportData, reportsOf, sourceName, startReport } from '../js/combat_report.js';
 
 function game(dev = false) {
   const g = { s: fresh(), threat: 0, node: { name: 'Halcyon Steps' }, dev };
@@ -42,6 +43,36 @@ test('echoes, skills, fragments and bleeds keep distinct credit even when they s
   }
   assert.deepEqual(Object.keys(r.outgoing), ['blade', 'echo', 'chain', 'verse', 'miracle', 'bleed', 'effects', 'execute']);
   assert.equal(r.damage, 120);
+});
+
+test('damage triggered by mythic items retains the item name in the report', () => {
+  const { report: r, s } = game();
+  for (const m of MYTHICS) {
+    r.strike(s, { hp: 10 }, 12, false, { src: 'night', credit: m.id });
+    assert.equal(r.outgoing[m.id].damage, 12);
+    assert.equal(sourceName(m.id), m.name);
+  }
+  assert.equal(sourceName('verdict'), 'The Final Word');
+  assert.equal(sourceName('unknown'), 'Other effects');
+});
+
+test('a warded hit records prevention without a fictional loss of life', () => {
+  const { report: r, s } = game();
+  r.wound(s, { kind: 'boss' }, 'boss', 38, 0, 1, 210);
+  assert.equal(r.taken, 0);
+  assert.equal(r.prevented, 38);
+  assert.equal(r.incoming.boss.hits, 1);
+  assert.equal(r.incoming.boss.damage, 0);
+  assert.equal(r.recent.at(-1).after, 1);
+});
+
+test('an enemy omen and a socketed Eclipse have different damage sources', () => {
+  const { report: r, s } = game();
+  r.wound(s, { self: 'ash' }, 'enemy', 12, 12, 100, 100);
+  r.wound(s, { omen: 'ash' }, 'enemy', 18, 18, 88, 100, 'ash');
+  assert.equal(r.incoming['Eclipse bombardment'].damage, 12);
+  assert.equal(r.incoming['Falling Candles'].damage, 18);
+  assert.equal(reportData(r).recent.at(-1).attack, 'Falling Candles');
 });
 
 test('only the last eight blows are retained, with attempted damage separate from life lost', () => {
@@ -170,6 +201,51 @@ test('boss time excludes the approach, paused frames and entrances and starts be
   assert.equal(g.report.checkpoint, true);
 });
 
+test('a final bleed keeps the fatal encounter and pays once before or after Rise', () => {
+  class Session extends Campaign(DropTable(class { revive() { this.p.dead = false; } })) {
+    save() {}
+    after() {}
+    take(it) { this.s.bag.push(it); }
+  }
+  for (const quick of [true, false]) {
+    const g = new Session(), node = NODES['shelf.ruler'];
+    g.account = newAccount();
+    g.s = g.account.heroes[0];
+    g.conquest.records[node.id] = 1;
+    Object.assign(g.s, voyage(g.conquest, g.s, node, 0, true), { first: false });
+    startReport(g);
+    const r = g.report, target = { kind: 'boss', hp: 1, max: 1000 };
+    r.advance(23, 0, target, g.s);
+    r.strike(g.s, target, 999, false, 'blade');
+    r.wound(g.s, target, 'boss', 77, 72, 6, 100);
+    r.stop('death', g.s);
+    g.p = { dead: true };
+    g.s.trophyLost = true;
+    target.hp = -14;
+    r.strike(g.s, target, 15, false, { dot: 1, credit: 'bleed' });
+    g.bossDead = true;
+    if (quick) g.revive();
+    const floor = g.bossDrops(g.onClear());
+    if (!quick) g.revive();
+    assert.equal(g.report, r);
+    assert.equal(reportsOf(g.s).length, 1);
+    assert.equal(r.result, 'clear');
+    assert.equal(r.fellOnClear, true);
+    assert.equal(r.seconds, 23);
+    assert.equal(r.bossDamage, 1000);
+    assert.equal(r.outgoing.bleed.damage, 1);
+    assert.equal(r.recent.at(-1).after, 0);
+    assert.equal(r.kills, 1);
+    assert.equal(r.payout.complete, true);
+    assert.equal(r.payout.revived, true);
+    assert.equal(r.payout.trophy, 0);
+    const earned = g.s.bag.length;
+    g.onClear();
+    assert.equal(g.s.bag.length, earned);
+    assert.equal(r.payout.items, floor.length + r.rewards.length);
+  }
+});
+
 test('the recorded payout matches actual direct and floor awards for all ten bosses and both sun choices', () => {
   class Session extends Campaign(DropTable(class {})) {
     save() {}
@@ -201,6 +277,12 @@ test('the recorded payout matches actual direct and floor awards for all ten bos
       assert.equal(r.payout.trophy, +(mode === 'relight'));
       const floor = g.bossDrops(reserved);
       const all = g.direct.concat(floor);
+      assert.equal(r.spoils.items.size, g.direct.length);
+      for (const it of g.direct) assert.ok(r.spoils.items.get(it.id).reward);
+      assert.equal(r.spoils.shards, node.key === 'hunt' ? 100 : 0);
+      assert.equal(r.spoils.patron, node.key === 'ruler' && mode === 'first' ? node.boss : undefined);
+      assert.equal(r.spoils.learned, node.fragment);
+      assert.equal(r.spoils.eclipse, node.eclipse);
       assert.equal(r.payout.complete, true);
       assert.equal(r.payout.items, all.length);
       assert.equal(r.payout.otherSet, floor.filter(it => it.set).length);

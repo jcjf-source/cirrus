@@ -40,11 +40,13 @@ test('equipment turnarounds are discoverable without fetching the image', () => 
   const files = {};
   for (const dir of ['hero', 'items']) {
     for (const name of readdirSync(new URL('../concept-art/' + dir + '/', import.meta.url))) {
-      const match = /^turnaround_((set|sword)_[a-z0-9_-]+)\.jpg$/.exec(name);
-      if (match && dir === (match[2] === 'set' ? 'hero' : 'items')) files[match[1]] = 'concept-art/' + dir + '/' + name;
+      const match = /^turnaround_((set|tier|sword)_[a-z0-9_-]+)\.jpg$/.exec(name);
+      if (match && dir === (match[2] === 'sword' ? 'items' : 'hero')) files[match[1]] = 'concept-art/' + dir + '/' + name;
     }
   }
   assert.deepEqual(TURNAROUNDS, files, 'Run node tools/preload.mjs');
+  for (const tier of ['pit', 'duskborn', 'eclipse'])
+    assert.equal(TURNAROUNDS['tier_' + tier], 'concept-art/hero/turnaround_tier_' + tier + '.jpg');
   for (const id of [...SETS.map(s => 'set_' + s.id), 'sword_bellringer', 'sword_headsman', 'sword_moonhook']) assert.ok(TURNAROUNDS[id]);
 });
 

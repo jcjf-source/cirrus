@@ -186,6 +186,128 @@ export const RIGS = {
     more: { cape: [0, 480, 1215], train: [0, 600, 1190], r1: [-560, 640, 1318], r2: [-560, 780, 1318], r3: [-560, 920, 1318], bell: [-560, 1060, 1318] },
     hang: { r1: 'torso', r2: 'torso', r3: 'torso', bell: 'torso' },
   },
+  // the Gilded Votary, who is met in every realm. wi, wj: his wings, at the back plate and where they fold. gear: the grip of his halberd, at the height it is painted
+  votary: {
+    K: 0.002, floor: 1474, front: 534, side: 1315, back: 1979,
+    hips: 790, waist: 715, neck: 395,
+    arm: [[172, 445, 1294], [236, 634, 1272], [319, 782, 1326]], palm: 58,
+    leg: [[90, 870, 1318], [121, 1105, 1342], [134, 1392, 1290]], toe: 0.24, wide: 0.24,
+    skirt: { front: [800, 1450], back: [800, 1220] },
+    gear: [-560, 985, 1315],
+    more: { cape: [0, 520, 1205], train: [0, 800, 1160], wiR: [-70, 480, 1205], wjR: [-180, 400, 1165], wiL: [70, 480, 1205], wjL: [180, 400, 1165] },
+  },
+  // the Solarius Champion. gear: the grip of his halberd, at the height it is painted. shield: the middle of the cross on it
+  solarius: {
+    K: 0.002, floor: 1455, front: 470, side: 1160, back: 1722,
+    hips: 800, waist: 725, neck: 400,
+    arm: [[186, 478, 1140], [226, 652, 1120], [304, 798, 1178]], palm: 60,
+    leg: [[92, 880, 1165], [118, 1105, 1184], [126, 1385, 1138]], toe: 0.3, wide: 0.24,
+    skirt: { front: [810, 1272], back: [810, 1074] },
+    gear: [-560, 985, 1160],
+    more: { wiR: [-60, 500, 1050], wjR: [-190, 390, 1005], wiL: [60, 500, 1050], wjL: [190, 390, 1005], shield: [760, 1000, 1160] },
+    hang: { shield: 'torso' },
+  },
+
+  // the Weeping Sentinel. wi, wj: his wings, the right one of marble and the left one of light. gear: the grip of his column, at the height it is painted.
+  // cR, cL 1 to 4: the chains from his back to his wrists, sculpted hanging straight down; dg: the end that hangs from the left one. tr: what is made fast
+  // to his ankles, and fl the rest of it, that lies on the ground
+  sentinel: {
+    K: 0.002, floor: 1428, front: 456, side: 1235, back: 1836,
+    hips: 785, waist: 700, neck: 400,
+    arm: [[140, 445, 1195], [196, 632, 1190], [256, 752, 1230]], palm: 60,
+    leg: [[90, 870, 1240], [98, 1072, 1230], [111, 1350, 1203]], toe: 0.24, wide: 0.23,
+    skirt: { front: [790, 1335], back: [790, 1130] },
+    gear: [-560, 540, 1235],
+    more: {
+      wiR: [-55, 440, 1125], wjR: [-190, 330, 1065], wiL: [55, 440, 1125], wjL: [190, 330, 1065],
+      ...Object.fromEntries([['R', -1], ['L', 1]].flatMap(([n, s]) => [...[0, 1, 2, 3].map((i) => [`c${n}${i + 1}`, [s * 121, 612 + i * 100, 1142]]), ['tr' + n, [s * 156, 1322, 1190]], ['fl' + n, [s * 205, 1418, 1140]]])),
+      dg: [229, 790, 1240],
+    },
+    hang: { cR1: 'torso', cR2: 'torso', cR3: 'torso', cR4: 'torso', cL1: 'torso', cL2: 'torso', cL3: 'torso', cL4: 'torso', dg: 'torso', trR: 'hips', trL: 'hips', flR: 'hips', flL: 'hips' },
+  },
+
+  // the Halo Weaver, who floats. low, palm2: her second pair of arms. fold: all four are folded the way they are painted. wi, wj: her stoles, from the shoulder
+  // and from the knee; cape, train: the rags behind her
+  weaver: {
+    K: 0.002, floor: 1445, front: 530, side: 1345, back: 2157,
+    hips: 740, waist: 690, neck: 400,
+    arm: [[108, 470, 1328], [232, 545, 1312], [342, 468, 1398]], palm: 45, fold: true,
+    low: [[106, 548, 1326], [187, 622, 1312], [302, 698, 1380]], palm2: 40,
+    leg: [[45, 800, 1330], [42, 1055, 1338], [38, 1312, 1312]], toe: 0, wide: 0.12,
+    skirt: { front: [740, 1440], back: [740, 1286] },
+    gear: [-560, 1000, 1345],
+    more: { cape: [0, 500, 1264], train: [0, 790, 1235], wiR: [-85, 490, 1414], wjR: [-165, 800, 1412], wiL: [85, 490, 1414], wjL: [165, 800, 1412] },
+  },
+
+  // it floats, and its legs hang. wi, wj: the upper wings, at the back and where they fold; wk, wl: the lower ones. gear: the knot its censer hangs from.
+  // slR, slL: what droops of the sleeves; chR, chL: the chain from each wrist; stR, stL: the torn ends of its sash
+  choir: {
+    K: 0.002, floor: 1362, front: 534, side: 1385, back: 2153,
+    hips: 800, waist: 770, neck: 535,
+    arm: [[148, 590, 1358], [213, 715, 1336], [262, 822, 1418]], palm: 50,
+    leg: [[60, 860, 1385], [68, 1096, 1462], [56, 1265, 1345]], toe: 0.06, wide: 0.12,
+    skirt: { front: [815, 1500], back: [815, 1290] },
+    gear: [78, 834, 1526],
+    more: { wiR: [-54, 575, 1288], wjR: [-160, 430, 1238], wiL: [54, 575, 1288], wjL: [160, 430, 1238], wkR: [-54, 665, 1288], wlR: [-215, 640, 1212], wkL: [54, 665, 1288], wlL: [215, 640, 1212], halo: [0, 244, 1365], slR: [-213, 715, 1336], slL: [213, 715, 1336], chR: [-262, 836, 1416], chL: [262, 836, 1416], stR: [-124, 826, 1330], stL: [124, 826, 1330] },
+    hang: { gear: 'hips', halo: 'head', slR: 'torso', slL: 'torso', chR: 'torso', chL: 'torso', stR: 'hips', stL: 'hips' },
+  },
+
+  // the Candlemother. halo: the ring behind her hood; slR, slL: what droops of her sleeves. cape, train: her cloak, which is in two halves. gear: where she grips her candlestick
+  candle: {
+    K: 0.002, floor: 1471, front: 610, side: 1310, back: 1968,
+    hips: 790, waist: 690, neck: 405,
+    arm: [[150, 470, 1298], [255, 635, 1322], [333, 775, 1385]], palm: 56,
+    leg: [[74, 870, 1310], [90, 1150, 1318], [95, 1412, 1282]], toe: 0.08, wide: 0.2,
+    skirt: { front: [800, 1430], back: [800, 1205] },
+    gear: [-560, 655, 1310],
+    more: { cape: [0, 560, 1210], train: [0, 860, 1150], halo: [0, 420, 1262], slR: [-255, 635, 1322], slL: [255, 635, 1322] },
+    hang: { halo: 'torso', slR: 'torso', slL: 'torso' },
+  },
+
+  // the Bellbearer. cape: where the bell is chained to his back; shield: where its clapper hangs in it. gear: the grip of his mace, at the height it is painted
+  bellbearer: {
+    K: 0.002, floor: 1408, front: 455, side: 1262, back: 1867,
+    hips: 800, waist: 730, neck: 435,
+    arm: [[192, 475, 1222], [246, 655, 1198], [312, 818, 1250]], palm: 60,
+    leg: [[90, 880, 1262], [120, 1098, 1274], [132, 1335, 1212]], toe: 0.36, wide: 0.27,
+    skirt: { front: [795, 1375], back: [790, 1160] },
+    gear: [-600, 760, 1262],
+    more: { cape: [0, 420, 1200], shield: [0, 394, 1098] },
+    hang: { shield: 'torso' },
+  },
+
+  // the Stained Seraph, who floats with his toes down. wm, wi, wk: his upper, middle and lower wings where they leave his back, and wn, wj, wl where they fold.
+  // gear: the grip of his spear, at the height it is painted
+  seraph: {
+    K: 0.002, floor: 1408, front: 555, side: 1290, back: 1923,
+    hips: 790, waist: 718, neck: 440,
+    arm: [[138, 490, 1272], [188, 648, 1250], [218, 795, 1296]], palm: 55,
+    leg: [[66, 850, 1288], [70, 1062, 1298], [70, 1292, 1246]], toe: 0.04, wide: 0.2,
+    skirt: { front: [780, 1376], back: [762, 1216] },
+    gear: [-560, 850, 1290],
+    more: {
+      cape: [0, 540, 1216], train: [0, 760, 1210], stR: [-76, 720, 1362], stL: [76, 720, 1362],
+      wmR: [-76, 503, 1204], wnR: [-184, 370, 1176], wmL: [76, 503, 1204], wnL: [184, 370, 1176],
+      wiR: [-76, 546, 1204], wjR: [-206, 502, 1166], wiL: [76, 546, 1204], wjL: [206, 502, 1166],
+      wkR: [-74, 602, 1204], wlR: [-206, 648, 1164], wkL: [74, 602, 1204], wlL: [206, 648, 1164],
+    },
+    hang: { stR: 'hips', stL: 'hips' },
+  },
+
+  // the Dawnhart: as the Grafting Hart below, and what hangs from him. bR, rR, cR, bL, sL, oL, cL: bells and rings from his antlers, wR, wL: the slack chains between two tines; mR, mL: the medals under his saddle;
+  // cnR, cnL, lnR, lnL: what hangs at his haunch and at his shoulder
+  hart: {
+    K: 0.0025, floor: 1430, front: 1343, side: 430, back: 2197,
+    bones: {
+      hips: [0, 862, 225], loin: [0, 862, 385, 'hips'], chest: [0, 862, 540, 'loin'],
+      n1: [0, 815, 690, 'chest'], n2: [0, 725, 730, 'n1'], n3: [0, 635, 765, 'n2'], head: [0, 550, 795, 'n3'], earR: [-66, 492, 786, 'head'], earL: [66, 492, 786, 'head'], tail: [0, 775, 140, 'hips'],
+      sfR: [-88, 930, 640, 'chest'], kfR: [-78, 1178, 658, 'sfR'], ffR: [-81, 1345, 656, 'kfR'], sfL: [88, 930, 640, 'chest'], kfL: [78, 1178, 658, 'sfL'], ffL: [81, 1345, 656, 'kfL'],
+      shR: [-80, 870, 225, 'hips'], khR: [-84, 1000, 262, 'shR'], chR: [-72, 1138, 150, 'khR'], fhR: [-76, 1350, 156, 'chR'], shL: [80, 870, 225, 'hips'], khL: [84, 1000, 262, 'shL'], chL: [72, 1138, 150, 'khL'], fhL: [76, 1350, 156, 'chL'],
+      bR: [-298, 372, 690, 'head'], rR: [-211, 398, 688, 'head'], cR: [-181, 206, 652, 'head'], bL: [360, 290, 480, 'head'], sL: [207, 392, 688, 'head'], oL: [290, 380, 690, 'head'], cL: [181, 206, 652, 'head'], wR: [-332, 339, 605, 'head'], wL: [281, 346, 597, 'head'],
+      mR: [-140, 915, 517, 'loin'], mL: [140, 915, 517, 'loin'], cnR: [-140, 835, 257, 'hips'], cnL: [140, 835, 257, 'hips'], lnR: [-146, 838, 716, 'chest'], lnL: [146, 838, 716, 'chest'],
+    },
+  },
+
   // the Choir Stall: a pew on four legs. h, k, a: hip, knee and ankle, of the fore (F) and the hind (H) ones. sing: what burns in their mouths
   stall: {
     K: 0.002, floor: 1350, front: 1359, side: 460, back: 2247,
@@ -254,13 +376,24 @@ export function rigOf(name) {
   put('head', flat([0, (R.floor - R.neck) * K, 0]));
   for (const [n, s] of [['R', -1], ['L', 1]]) {
     // an arm hangs along its own -Y and folds towards its own +Z. The hand: Y runs up the hilt, Z from the wrist to the knuckles
-    const [a, b, c] = R.arm.map((p) => at(p, s)), want = [-s * 0.5, 0.1, 0.85],
-      up = frame(a, unit(minus(a, b)), want), low = frame(b, unit(minus(b, c)), want), d = low.y.map((v) => -v),
+    // (or, where a rig says fold, as it is painted: from the elbow to the line between the ends)
+    const reach = (A, palm) => {
+      const [a, b, c] = A.map((p) => at(p, s)), l = minus(c, a), k = minus(b, a).reduce((e, v, i) => e + v * l[i], 0) / (l[0] ** 2 + l[1] ** 2 + l[2] ** 2), want = R.fold ? a.map((v, i) => v + l[i] * k - b[i]) : [-s * 0.5, 0.1, 0.85],
+        up = frame(a, unit(minus(a, b)), want), low = frame(b, unit(minus(b, c)), want), d = low.y.map((v) => -v);
+      return [up, low, { o: c.map((v, i) => v + d[i] * palm * K), y: low.z, z: d, x: cross(low.z, d) }];
+    }, [up, low, end] = reach(R.arm, R.palm),
       [h, k, f] = R.leg.map((p) => at(p, s)), t = R.toe;
     put('sh' + n, up);
     put('ua' + n, up);
     put('la' + n, low);
-    put('ha' + n, { o: c.map((v, i) => v + d[i] * R.palm * K), y: low.z, z: d, x: cross(low.z, d) });
+    put('ha' + n, end);
+    // a second pair, with a length of its own: SIZE.low
+    if (R.low) {
+      reach(R.low, R.palm2).forEach((f, i) => put(['ua', 'la', 'ha'][i] + n + '2', f));
+      const [a, b, c] = R.low.map((p) => at(p, s));
+      SIZE['sh' + n + '2'] = [a[0], a[1] - waist, a[2]];
+      SIZE.low = { arm: far(a, b), fore: far(b, c), palm: R.palm2 * K };
+    }
     put('th' + n, frame(h, unit(minus(h, k)), [0, 0, 1]));
     put('sn' + n, frame(k, unit(minus(k, f)), [0, 0, 1]));
     put('ft' + n, { o: f, x: [cos(t), 0, -s * sin(t)], y: [0, 1, 0], z: [s * sin(t), 0, cos(t)] });
