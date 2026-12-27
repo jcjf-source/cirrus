@@ -1038,18 +1038,19 @@ const MOVES = {
         const f = aim(),
           t = 1,
           s = k % 2,
+          r = 9.5, half = 1.08,
           x = e.x,
           z = e.z;
         turn(f, 0.45);
         pose('cock', s);
-        mark('cone', x, z, { r: 9.4, half: 1.05, yaw: f, dur: t });
+        mark('cone', x, z, { r, half, yaw: f, dur: t, tell: 'Antler sweep' });
         sfx('warn', t);
         at(t - 0.13, () => pose('reap', s));
         at(t, () => {
           sweep(g, e, { x, z }, f, 9.6, 1.12, s ? -1 : 1);
           sfx('heavy');
           g.shake(0.45);
-          g.blow(e, (X, Z) => g.hero.lift < 1.6 && hypot(X - x, Z - z) < 9.5 && abs(angDiff(f, atan2(X - x, Z - z))) < 1.08, dm * 1.15, 'boss', 'reap');
+          g.blow(e, (X, Z) => g.hero.lift < 1.6 && hypot(X - x, Z - z) < r && abs(angDiff(f, atan2(X - x, Z - z))) < half, dm * 1.15, 'boss', 'reap');
         });
       });
     end(n * beat + 0.1, 1.2);
@@ -1065,7 +1066,7 @@ const MOVES = {
           len = max(8, room(f));
         turn(f, 0.55);
         pose('paw');
-        mark('line', e.x, e.z, { len: min(len, room(f)) + 3, w: 4.2, yaw: f, dur: t });
+        mark('line', e.x, e.z, { len: min(len, room(f)) + 5, w: 4.2, yaw: f, dur: t, tell: 'Antler charge' });
         sfx('warn', t);
         at(t - 0.1, () => pose('charge'));
         at(t, () => dash(f, room(f), 27, dm * 1.3, () => pose('skid')));
@@ -1080,11 +1081,12 @@ const MOVES = {
       at(k * beat, () => {
         const f = aim(),
           t = 1.12,
+          r = 4.5,
           x = e.x + sin(f) * 2,
           z = e.z + cos(f) * 2;
         turn(f, 0.4);
         pose('rear');
-        mark('circle', x, z, { r: 4.4, dur: t });
+        mark('circle', x, z, { r, dur: t, tell: 'Hoof slam' });
         sfx('warn', t);
         at(t - 0.14, () => pose('slam'));
         at(t, () => {
@@ -1094,7 +1096,7 @@ const MOVES = {
           sfx('big');
           sfx('hoof');
           g.buzz(30);
-          g.blow(e, (X, Z) => hypot(X - x, Z - z) < 4.5, dm * 1.25, 'boss', 'stamp');
+          g.blow(e, (X, Z) => hypot(X - x, Z - z) < r, dm * 1.25, 'boss', 'stamp');
           shock(g, x, z, two ? 17 : 14, 9.5, dm * 0.6);
         });
       });
@@ -1126,16 +1128,16 @@ const MOVES = {
         const f = { x0: cx + rand(-3, 3), z0: cz + rand(-1, 1), x: w.x, z: w.z, keep: i % 2 === 0, t: -i * 0.09, s: 1 };
         L.push(f);
         at(i * 0.09, () => {
-          mark('circle', f.x, f.z, { r: f.keep ? 1.5 : 2.2, dur: fall });
+          const r = f.keep ? 1.6 : 2.3;
+          mark('circle', f.x, f.z, { r, dur: fall, tell: 'Falling fruit' });
           at(fall, () => {
-            const r = f.keep ? 1.6 : 2.3;
             g.fx.dust(f.x, f.z, 5, 1.2, 0xe4cdb8);
             g.fx.crack(f.x, f.z, 1.5, 1.2);
             sfx('boom', 0.5, g.pan(f.x));
             g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < r, dm * (f.keep ? 0.55 : 0.85), 'boss', 'fruit');
             if (!f.keep) return pop(f, 2.2);
             f.low = 1;
-            const warn = mark('circle', f.x, f.z, { r: 2.7, dur: ripe, a: 0.65 });
+            const warn = mark('circle', f.x, f.z, { r: 2.8, dur: ripe, a: 0.65, tell: 'Cut the fruit' });
             f.foe = thing(g, f.x, f.z, 0.75, 1, 'Windfall', () => {
               g.fx.kill(warn);
               serve(f);
@@ -1253,7 +1255,7 @@ const MOVES = {
         x = w.x + sin(a) * R,
         z = w.z + cos(a) * R;
       arms.push({ a, x, z, up: 0, k: 0, lean: 0 });
-      mark('circle', x, z, { r: 1, dur: t0, a: 0.9 });
+      mark('circle', x, z, { r: 1, dur: t0, a: 0.9, tell: 'Thorn cage' });
     }
     const m = new Twos('bud', 'open', N);
     m.castShadow = true;
@@ -1278,7 +1280,7 @@ const MOVES = {
           sfx('chain');
         });
       }
-      mark('circle', w.x, w.z, { r: R, dur: hold, a: 0.8 });
+      mark('circle', w.x, w.z, { r: R, dur: hold, a: 0.8, tell: 'Cage closing' });
       at(hold - 0.12, () => (shut = true));
       at(hold, () => {
         g.shake(0.8);
@@ -1394,7 +1396,7 @@ const MOVES = {
       const f = aim();
       pose('paw');
       turn(f, 0.4);
-      mark('line', e.x, e.z, { len: room(f) + 3, w: 4.2, yaw: f, dur: t2 });
+      mark('line', e.x, e.z, { len: room(f) + 5, w: 4.2, yaw: f, dur: t2, tell: 'Antler charge' });
       sfx('warn', t2);
       at(t2 - 0.1, () => pose('charge'));
       at(t2, () => dash(f, room(f), 28, dm * 1.3, () => pose('skid')));
@@ -1437,7 +1439,7 @@ const MOVES = {
               x = B.x + sx * o,
               z = B.z + sz * o;
             L.push([x, z, half, rand(-1.2, 1.2)]);
-            mark('line', x - sin(yaw) * half, z - cos(yaw) * half, { len: half * 2, w: W - 0.25, yaw, dur: t });
+            mark('line', x - sin(yaw) * half, z - cos(yaw) * half, { len: half * 2, w: W - 0.4, yaw, dur: t, tell: 'Stampede' });
           }
         sfx('warn', t);
         at(t - 0.25, () => {
@@ -1486,7 +1488,7 @@ const MOVES = {
       gone = new Uint8Array(n);
     home(0.9);
     pose('shake');
-    at(0.9, () => mark('circle', e.x, e.z, { r: 3.4, dur: 0.8 }));
+    at(0.9, () => mark('circle', e.x, e.z, { r: 3.5, dur: 0.8, tell: 'Shedding petals' }));
     sfx('choir');
     at(t0 + 0.55, () => {
       const m = new T.InstancedMesh(PETAL, new T.MeshBasicMaterial({ color: 0xffd3e2, side: T.DoubleSide }), n),
@@ -1570,8 +1572,8 @@ const MOVES = {
             { x: p.x + g.in.mx * 2.4 + (k % 3 ? rand(-1.3, 1.3) : 0), z: p.z + g.in.my * 2.4 + (k % 3 ? rand(-1.3, 1.3) : 0) },
             1,
           ),
-          r = 1.95;
-        mark('circle', w.x, w.z, { r, dur: t });
+          r = 2.05;
+        mark('circle', w.x, w.z, { r, dur: t, tell: 'Grasping hands' });
         if (k % 3 === 0) pose(k % 2 ? 'beckon' : 'reveal');
         L[k] = { x: w.x, z: w.z, yaw: rand(TAU), t: 0.4 + k * gap + t };
         at(t, () => {
@@ -1580,7 +1582,7 @@ const MOVES = {
           g.fx.scatter(FLAME, w.x, 0.5, w.z, 5, [0xff8a2a, 0xffd070], 4, { up: 1.1, g: -1.5, l0: 0.3, l1: 0.6, s0: 0.5, s1: 0.9 });
           sfx('boom', 0.7, g.pan(w.x));
           g.shake(0.22);
-          if (g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < r + 0.1, dm * 0.95, 'boss', 'grasp')) p.mx = p.mz = 0;
+          if (g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < r, dm * 0.95, 'boss', 'grasp')) p.mx = p.mz = 0;
         });
       });
     end(0.4 + n * gap + t * 0.6, 1.3);

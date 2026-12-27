@@ -382,8 +382,17 @@ export async function shelfPlaytest() {
     wait(() => saint.shield > 0, 'first prayer', 420);
     const beforePrayer = saint.hp;
     check(saint.shield === saint.max / 4 * 0.055, 'The timed halo retains its original break requirement');
+    g.damageFoe(saint, saint.shield * 0.43);
+    step();
+    ui.hud();
+    const prayerLabel = document.querySelector('#boss em');
+    check(prayerLabel.classList.contains('winding') && prayerLabel.textContent.includes('6 / 10'),
+      'The prayer shows the remaining halo segments as they break');
     g.damageFoe(saint, saint.shield);
     wait(() => saint.vuln > 0, 'broken halo');
+    ui.hud();
+    check(!prayerLabel.classList.contains('winding') && prayerLabel.textContent.includes('Exposed'),
+      'Breaking the halo retires its warning and reveals the counter window');
     check(saint.shield === 0 && saint.hp === beforePrayer, 'Breaking the halo exposes Aurelienne without draining her health');
     saint.hp = saint.max * 0.26;
     wait(() => saint.phase === 2 && saint.shield > 0, 'second prayer', 420);
@@ -400,7 +409,12 @@ export async function shelfPlaytest() {
       'An unbroken halo hits all the way to the arena wall');
     check(saint.hp === prayingHP + saint.max * 0.05, 'Only a completed prayer heals Aurelienne');
     g.practice.safe = true;
-    await arena('stag');
+    const stag = await arena('stag');
+    stag.force = 'reap';
+    wait(() => stag.marks.some(m => m.tell === 'Antler sweep'), 'antler sweep', 420);
+    ui.hud();
+    check(prayerLabel.textContent.includes('Antler sweep') && prayerLabel.classList.contains('winding'),
+      'Florimond announces the antler sweep on his own clock');
     check(g.world.g.getObjectByName('antlers')?.children[0]?.material.map && !g.world.g.getObjectByName('coals'),
       'Florimond’s antlers replace the Shelf decorations');
     return results;

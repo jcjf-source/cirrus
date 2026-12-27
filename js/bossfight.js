@@ -183,6 +183,7 @@ export const BossFight = (Base) =>
           pose: (n, flip) => M.pose(n, flip),
           mark: (kind, x, z, o) => {
             const m = this.fx.decal(kind, x, z, { ...o, dur: o.dur * q });
+            if (o.tell) m.tell = o.tell;
             e.marks.push(m);
             return m;
           },
@@ -351,16 +352,18 @@ export const BossFight = (Base) =>
         at(k * beat, () => {
           const f = (e.face = Math.atan2(p.x - e.x, p.z - e.z)),
             t = 0.92,
+            r = 9.3,
+            half = 1.05,
             s = k % 2;
           pose('cock', s);
-          mark('cone', e.x, e.z, { r: 9, half: 1, yaw: f, dur: t });
+          mark('cone', e.x, e.z, { r, half, yaw: f, dur: t, tell: 'Wing sweep' });
           sfx('warn', t);
           at(t - 0.09, () => pose('strike', s));
           at(t, () => {
-            sweep(this, e, e, f, 9.2, 1.05, s ? -1 : 1);
+            sweep(this, e, e, f, r, half, s ? -1 : 1);
             sfx('heavy');
             this.shake(0.4);
-            if (Math.hypot(p.x - e.x, p.z - e.z) < 9.3 && Math.abs(angDiff(f, Math.atan2(p.x - e.x, p.z - e.z))) < 1.05) this.bossHit(dm * 1.25, null, 'sweep');
+            if (Math.hypot(p.x - e.x, p.z - e.z) < r && Math.abs(angDiff(f, Math.atan2(p.x - e.x, p.z - e.z))) < half) this.bossHit(dm * 1.25, null, 'sweep');
           });
         });
       end(n * beat + 0.15, 1.2);
@@ -373,9 +376,9 @@ export const BossFight = (Base) =>
           if (k % 2 === 0) pose('bless', (k / 2) % 2);
           const x = p.x + this.in.mx * 1.6 + (k % 3 ? rand(-1.6, 1.6) : 0),
             z = p.z + this.in.my * 1.6 + (k % 3 ? rand(-1.6, 1.6) : 0),
-            r = 2.1,
+            r = 2.3,
             t = 0.95;
-          mark('circle', x, z, { r, dur: t });
+          mark('circle', x, z, { r, dur: t, tell: 'Spears of light' });
           // it can be seen coming: a blade of light, and then the light it came out of
           at(t - 0.16, () => this.fx.add(null, 0.16 * q, (u) => this.fx.flares.add(1, x, 9 * (1 - u) + 1.4, z, 0, 0.7, 3.4, 0.15, 0x8a5a1e, 1, 0xfff3cf)));
           at(t, () => {
@@ -383,7 +386,7 @@ export const BossFight = (Base) =>
             land(this, e, x, z, r);
             this.shake(0.2);
             sfx('boom');
-            if (Math.hypot(p.x - x, p.z - z) < r + 0.2) this.bossHit(dm, null, 'spears');
+            if (Math.hypot(p.x - x, p.z - z) < r) this.bossHit(dm, null, 'spears');
           });
         });
       end(n * 0.24 + 0.95, 0.75);
@@ -393,7 +396,7 @@ export const BossFight = (Base) =>
       e.fix = true;
       pose('spread');
       for (let k = 0; k < 3; k++) {
-        at(k * 0.8, () => mark('circle', e.x, e.z, { r: 2.6, dur: 0.6, a: 0.7 }));
+        at(k * 0.8, () => mark('circle', e.x, e.z, { r: 2.6, dur: 0.6, a: 0.7, tell: 'Feather rings' }));
         at(0.5 + k * 0.8, () => pose('burst'));
         at(0.6 + k * 0.8, () => {
           const n = 20,
@@ -424,7 +427,7 @@ export const BossFight = (Base) =>
         at(t0, () => {
           gap = (k ? gap : Math.atan2(p.x - B.x, p.z - B.z)) + dir * (k ? 0.95 : 0.75);
           pose('spread');
-          mark('cone', B.x, B.z, { r: B.r, half: PI - half, yaw: gap + PI, dur: t, a: 0.8 });
+          mark('cone', B.x, B.z, { r: B.r, half: PI - half, yaw: gap + PI, dur: t, a: 0.8, tell: 'Find the wedge' });
           mark('cone', B.x, B.z, { r: B.r, half, yaw: gap, dur: t + 0.5, c: 0x5a35d0, solid: 1, a: 0.55 });
           sfx('warn', t);
         });
@@ -446,12 +449,13 @@ export const BossFight = (Base) =>
       pose('cocoon');
       sfx('choir');
       const t = 1.35,
+        radius = 3.8,
         arms = two ? 5 : 4,
         rows = two ? 10 : 7,
         dir = Math.random() < 0.5 ? 1 : -1,
         a0 = rand(TAU),
         spin = 0.9 * dir;
-      mark('circle', e.x, e.z, { r: 3.6, dur: t });
+      mark('circle', e.x, e.z, { r: radius, dur: t, tell: 'Opening wings' });
       for (let j = 0; j < arms; j++)
         mark('line', e.x, e.z, {
           len: 6.5,
@@ -470,10 +474,10 @@ export const BossFight = (Base) =>
         for (let r = 0; r < rows; r++)
           for (let j = 0; j < arms; j++) L.push({ a: a0 + (j / arms) * TAU + r * 0.2 * dir, t: r * 0.17, v: 6.2, curl: 0.42 * dir });
         this.plumes(e.x, e.z, L, dm * 0.55, 'plumes');
-        land(this, e, e.x, e.z, 3.8);
+        land(this, e, e.x, e.z, radius);
         this.shake(0.55);
         sfx('big');
-        if (Math.hypot(p.x - e.x, p.z - e.z) < 3.8) this.bossHit(dm * 1.2, null, 'cocoon');
+        if (Math.hypot(p.x - e.x, p.z - e.z) < radius) this.bossHit(dm * 1.2, null, 'cocoon');
         for (let r = 1; r < rows; r += 3) at(r * 0.17, () => sfx('bolt'));
       });
       at(t + 0.35, () => pose('spread'));
@@ -502,16 +506,20 @@ export const BossFight = (Base) =>
       e.fix = true;
       const n = two ? 2 : 1,
         t = 1,
-        beat = 1.75;
+        beat = 1.75,
+        reach = 2.5,
+        travel = 15;
       for (let k = 0; k < n; k++)
         at(k * beat, () => {
           const f = (e.face = Math.atan2(p.x - e.x, p.z - e.z));
           pose('stoop');
-          mark('line', e.x, e.z, { len: 15, w: 4, yaw: f, dur: t });
+          mark('line', e.x - Math.sin(f) * reach, e.z - Math.cos(f) * reach, {
+            len: travel + 2 * reach, w: 2 * reach, yaw: f, dur: t, tell: 'Winged rush',
+          });
           sfx('warn', t);
           at(t - 0.1, () => pose('dive'));
           at(t, () => {
-            let l = 15,
+            let l = travel,
               lay = 9,
               done = false;
             sfx('heavy');
@@ -526,7 +534,7 @@ export const BossFight = (Base) =>
                 this.fx.lance(e.x - Math.sin(f) * 4, e.z - Math.cos(f) * 4, f, 5, 3.4, 0x9a6a2c, 0xfff0c4, { dur: 0.36, y: 1 });
                 this.fx.scatter(FEATHER, e.x, 1.4, e.z, 2, IVORY, 4, { g: 1.4, s0: 0.5, s1: 0.95 });
               }
-              if (!done && Math.hypot(p.x - e.x, p.z - e.z) < 2.5) {
+              if (!done && Math.hypot(p.x - e.x, p.z - e.z) < reach) {
                 done = true;
                 if (this.bossHit(dm * 1.2, null, 'charge')) {
                   p.vx += Math.cos(f) * 12;
@@ -543,21 +551,23 @@ export const BossFight = (Base) =>
       end((n - 1) * beat + t + 0.6 / q, 1.3);
     }
     // the robes open and everything inside looks at you
-    beamMove(e, { at, end, pose, mark, live, p, dm }) {
+    beamMove(e, { at, end, pose, mark, live, p, dm, B }) {
       e.fix = true;
       pose('reveal');
       let f = (e.face = Math.atan2(p.x - e.x, p.z - e.z));
       const t = 1.15,
-        len = 24,
+        // The beam reaches the far wall even when she starts at the rim.
+        len = Math.max(24, B.r + Math.hypot(e.x - B.x, e.z - B.z)),
+        width = 2.7,
         hold = 2.8;
-      mark('line', e.x, e.z, { len, w: 2.2, yaw: f, dur: t });
+      mark('line', e.x, e.z, { len, w: width, yaw: f, dur: t, tell: 'Tracking beam' });
       sfx('warn', t);
       at(t, () => {
         let l = hold,
           tk = 0;
         const bm = this.fx.decal('line', e.x, e.z, {
             len,
-            w: 2.2,
+            w: width,
             yaw: f,
             dur: hold,
             solid: 1,
@@ -588,7 +598,7 @@ export const BossFight = (Base) =>
             Z = p.z - e.z,
             al = X * Math.sin(f) + Z * Math.cos(f),
             ac = Math.abs(X * Math.cos(f) - Z * Math.sin(f));
-          if (al > 0 && ac < 1.35 && tk <= 0 && this.bossHit(dm * 0.6, null, 'beam')) tk = 0.35;
+          if (al > 0 && al < len && ac < width / 2 && tk <= 0 && this.bossHit(dm * 0.6, null, 'beam')) tk = 0.35;
           return l > 0;
         });
       });
@@ -602,16 +612,17 @@ export const BossFight = (Base) =>
       sfx('choir');
       const S = [],
         t = 3.1,
+        safe = 3,
         a0 = rand(1);
       for (let k = 0; k < 3; k++) {
         const f = a0 + (k * TAU) / 3,
           r = rand(5, 9);
         S.push({ x: B.x + Math.sin(f) * r, z: B.z + Math.cos(f) * r });
       }
-      mark('circle', B.x, B.z, { r: B.r, dur: t, a: 0.8 });
+      mark('circle', B.x, B.z, { r: B.r, dur: t, a: 0.8, tell: 'Reach the dark' });
       for (const s of S) {
-        e.marks.push(this.fx.pool(s.x, s.z, 2.9, t * q + 0.7));
-        mark('circle', s.x, s.z, { r: 2.9, dur: t, c: 0x3a16a0, solid: 1 }); // over the burning floor, so the dark looks dark
+        e.marks.push(this.fx.pool(s.x, s.z, safe, t * q + 0.7));
+        mark('circle', s.x, s.z, { r: safe, dur: t, c: 0x3a16a0, solid: 1 }); // over the burning floor, so the dark looks dark
       }
       this.ui.toast('Hide in the dark', 2600);
       at(t - 0.12, () => pose('clap'));
@@ -622,7 +633,7 @@ export const BossFight = (Base) =>
         this.fx.crest(B.x, B.z, 1, B.r, 3, 0xc9741e, 0xfff0c4, { of: 1, dur: 0.7, lean: 0.15 });
         this.fx.ring(B.x, B.z, B.r, 0xffe0a0, 0.6);
         for (const s of S) this.fx.crest(s.x, s.z, 3.2, 2.7, 2.2, 0x3a1a78, 0xd3b4ff, { of: 3, dur: 0.6, lean: -0.1 }); // the light breaks round them
-        if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < 3)) this.bossHit(dm * 2, null, 'judge');
+        if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < safe)) this.bossHit(dm * 2, null, 'judge');
       });
       end(t + 0.35, 1.2);
     }
@@ -651,13 +662,14 @@ export const BossFight = (Base) =>
       let left = N,
         pulse = 0,
         k = 0;
-      e.marks.push(
-        this.fx.add(G, T0 * q, (u) => {
-          G.position.set(e.x, 1.35 + Math.sin(u * 30) * 0.08, e.z);
-          G.rotation.y = u * 7;
-          G.scale.setScalar(Math.min(1, u * 12) * (1 + pulse * 0.12));
-        }),
-      );
+      const halo = this.fx.add(G, T0 * q, (u) => {
+        G.position.set(e.x, 1.35 + Math.sin(u * 30) * 0.08, e.z);
+        G.rotation.y = u * 7;
+        G.scale.setScalar(Math.min(1, u * 12) * (1 + pulse * 0.12));
+      });
+      halo.tell = 'Break halo';
+      e.halo = { full, parts: N };
+      e.marks.push(halo);
       at(0.75, () => mark('circle', B.x, B.z, { r: B.r, dur: T0 - 0.75, a: 0.75 }));
       for (let i = 0; i < 2; i++)
         at(2.3 + i * 2, () => {
