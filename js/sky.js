@@ -64,7 +64,9 @@ export function billowTex() {
   return t;
 }
 
-const col = (h) => ({ value: new T.Color(h) });
+// a bright sky is a good deal brighter than white paper
+const col = (h, k = 1) => ({ value: new T.Color(h).multiplyScalar(k) });
+export const GAIN = 1.45;
 
 export function skyDome(pal, time) {
   const o = pal.orb,
@@ -75,16 +77,16 @@ export function skyDome(pal, time) {
       uniforms: {
         n: { value: billowTex() },
         t: time,
-        zen: col(pal.sky[0]),
-        hor: col(pal.sky[1]),
-        mid: col(pal.sky[2]),
+        zen: col(pal.sky[0], pal.bright ? GAIN : 1),
+        hor: col(pal.sky[1], pal.bright ? GAIN : 1),
+        mid: col(pal.sky[2], pal.bright ? GAIN : 1),
         sun: col(pal.sun),
-        lit: col(pal.cloud[0]),
-        shade: col(pal.cloud[1]),
+        lit: col(pal.cloud[0], pal.bright ? GAIN : 1),
+        shade: col(pal.cloud[1], pal.bright ? GAIN : 1),
         dir: { value: new T.Vector3(...o.dir).normalize() },
         size: { value: o.size },
       },
-      defines: o.moon ? { MOON: 1 } : pal.stars ? { STARS: 1 } : {},
+      defines: o.moon ? { MOON: 1 } : pal.stars ? { STARS: 1 } : pal.bright ? { BRIGHT: 1 } : {},
       vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
       fragmentShader: `varying vec3 v; uniform sampler2D n; uniform float t,size; uniform vec3 zen,hor,mid,sun,lit,shade,dir;
       void main(){
@@ -95,6 +97,9 @@ export function skyDome(pal, time) {
         // high streaks, thinner towards the zenith
         vec2 s=d.xz/(max(h,0.)+.22); vec4 a=textureLod(n,s*vec2(.16,.34)+vec2(t*.0011,0.),0.), b=textureLod(n,s*vec2(.37,.8)-vec2(t*.0017,.3),1.);
         float w=smoothstep(.42,.95,a.a*.75+b.a*.4)*smoothstep(.04,.24,h);
+        #ifdef BRIGHT
+          float ray;
+        #endif
         #ifdef MOON
           vec2 u=q*.17; float e=textureLod(n,u+.12,2.5).r*.65+textureLod(n,u*2.3+.4,1.).r*.35;
           float disc=smoothstep(1.,.985,r)*f, limb=sqrt(max(0.,1.-r*r));
@@ -108,15 +113,35 @@ export function skyDome(pal, time) {
             vec2 g=d.xz/(h+.35)*34.; vec2 id=floor(g); float k=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.));
             c+=vec3(1.3,1.25,1.4)*smoothstep(.09,.0,length(o))*step(.84,k)*smoothstep(.1,.36,h)*(.55+.45*sin(t*2.+k*60.));
           #endif
+          #ifdef BRIGHT
+            // a sun behind thin cloud, and the shafts that fan out from it
+            ray=(.5+.5*sin(textureLod(n,q/max(r,.001)*.3+vec2(.13+t*.0004,.4),2.5).r*30.))*.7+(.5+.5*sin(textureLod(n,q/max(r,.001)*.5+vec2(.6,t*.0006),2.5).r*38.))*.3;
+            c=mix(c,sun*2.2+.2,exp(-r*r*.7)*f*.85);
+          #else
           // a brushed disc: hard core, two loose rings of pigment
           float br=(a.r-.4)*.12; c=mix(c,sun*vec3(1.5,1.42,1.3)+.25,smoothstep(2.35+br*4.,2.1,r)*f*.22); c=mix(c,sun*1.6+.2,smoothstep(1.55+br*3.,1.42,r)*f*.35); c=mix(c,sun*3.+.4,smoothstep(1.,.95,r)*f);
+          #endif
         #endif
         c=mix(c,mix(shade,lit*1.08,.55+.45*near),w*.55);
         // cumulus standing on the horizon, two ranges deep
         float az=dot(d.xz,vec2(dir.z,-dir.x))/(length(d.xz)+.4)*2.; if(dot(d.xz,dir.xz)<0.) az=sign(az)*4.*length(d.xz)/(length(d.xz)+.4)-az;
         for(int i=0;i<2;i++){ float g=float(i); vec4 k=textureLod(n,vec2(az*(.55+g*.3)+g*.37+t*.0006*(1.+g),h*1.9+.08+g*.4),0.); float top=(.0+.15*textureLod(n,vec2(az*.21+g*.4+t*.0004,.3+g*.33),3.).r)*(1.15-g*.5)+(k.r-.45)*.09;
+          #ifdef BRIGHT
+            top=top*2.4+.02; // great white heaps, with blue in their shade
+          #endif
+         
           float m=smoothstep(top,top-.012,h); vec2 sl=k.gb*2.-1.; float l=smoothstep(-.35,.5,-sl.y*.4+(h/top-.55)*.9+(near-.6)*.5);
-          vec3 cc=mix(mix(shade,hor,.35),lit*1.06,l); cc=mix(cc,hor,(.55-g*.32)*(1.-h/max(top,.01)*.55)); c=mix(c,cc,m*step(0.,h+.05)); }
+          
+          #ifdef BRIGHT
+            l=smoothstep(.2,1.25,l+(k.r-.5)*1.4); vec3 cc=mix(shade*.72,lit*.94,l); cc=mix(cc,hor,(.45-g*.3)*(1.-h/max(top,.01)*.8));
+          #else
+            vec3 cc=mix(mix(shade,hor,.35),lit*1.06,l); cc=mix(cc,hor,(.55-g*.32)*(1.-h/max(top,.01)*.55));
+          #endif
+          c=mix(c,cc,m*step(0.,h+.05)); }
+        #ifdef BRIGHT
+          // white cannot be lit any whiter, so it is the air between the shafts that is dimmed
+          c*=mix(vec3(1.),mix(vec3(.52,.57,.62),vec3(1.2,1.05,.82),smoothstep(.25,.85,ray)),pow(near,2.)*smoothstep(1.,6.,r)*smoothstep(-.02,.12,h));
+        #endif
         c=mix(c,hor,smoothstep(.035,-.03,h));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -138,14 +163,14 @@ export function cloudSea(pal, time, isles) {
     L = new T.Vector3(...pal.light.dir).normalize(),
     m = new T.ShaderMaterial({
       fog: false,
-      defines: { ...(pal.style && { STORM: 1 }), ...(pal.stars && { STARS: 1 }) },
+      defines: { ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.stars && { STARS: 1 }) },
       uniforms: {
         n: { value: billowTex() },
         t: time,
-        lit: col(pal.cloud[0]),
-        shade: col(pal.cloud[1]),
-        deep: col(pal.cloud[2]),
-        hor: col(pal.sky[1]),
+        lit: col(pal.cloud[0], pal.bright ? GAIN : 1),
+        shade: col(pal.cloud[1], pal.bright ? GAIN : 1),
+        deep: col(pal.cloud[2], pal.bright ? GAIN : 1),
+        hor: col(pal.sky[1], pal.bright ? GAIN : 1),
         I: { value: I },
         L: { value: L },
       },
@@ -212,10 +237,10 @@ export function cumulus(pal, R, B, isles, rich) {
         fog: false,
         uniforms: {
           n: { value: billowTex() },
-          lit: col(pal.cloud[0]),
-          shade: col(pal.cloud[1]),
-          sea: col(pal.sea),
-          hor: col(pal.sky[1]),
+          lit: col(pal.cloud[0], pal.bright ? GAIN : 1),
+          shade: col(pal.cloud[1], pal.bright ? GAIN : 1),
+          sea: col(pal.sea, pal.bright ? GAIN : 1),
+          hor: col(pal.sky[1], pal.bright ? GAIN : 1),
           L: { value: new T.Vector3(...pal.light.dir).normalize() },
           G: { value: new T.Vector3(...pal.orb.dir).normalize() },
         },
@@ -241,7 +266,7 @@ export function cumulus(pal, R, B, isles, rich) {
       d = far ? R(120, 230) : R(24, 110),
       x = cx + Math.sin(a) * d,
       z = cz + Math.cos(a) * d * 1.2,
-      s = far ? R(13, 26) : R(4, 9),
+      s = (far ? R(13, 26) : R(4, 9)) * (pal.bright ? 1.25 : 1),
       y = far ? SEA + s * 0.1 : R(-25, -13);
     if (isles.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s * 1.5 + 2)) continue;
     M.compose(v.set(x, y, z), q.setFromAxisAngle(up, R(-0.6, 0.6) + (R() < 0.5 ? Math.PI : 0)), S.set(s, s * R(0.6, 0.95), s));
@@ -343,7 +368,7 @@ export function storm(pal, time, R, isles, rich) {
         ];
       },
       soft({
-        uniforms: { n: { value: bankTex() }, t: time, lit: col(pal.cloud[0]), shade: col(pal.cloud[1]), deep: col(pal.cloud[2]) },
+        uniforms: { n: { value: bankTex() }, t: time, lit: col(pal.cloud[0], pal.bright ? GAIN : 1), shade: col(pal.cloud[1], pal.bright ? GAIN : 1), deep: col(pal.cloud[2], pal.bright ? GAIN : 1) },
         fragmentShader: `varying vec2 u; varying vec4 k; varying vec3 w; uniform sampler2D n; uniform float t; uniform vec3 lit,shade,deep;
         void main(){ vec2 q=vec2(fract(k.x*7.)>.5?u.x:1.-u.x,(1.-u.y)*.5+step(.5,k.x)*.5); q.y=clamp(q.y,step(.5,k.x)*.5+.004,step(.5,k.x)*.5+.496); vec4 d=texture2D(n,q); vec2 s=(d.rg*2.-1.)*vec2(fract(k.x*7.)>.5?1.:-1.,1.);
           float a=smoothstep(.0,.75,d.b)*k.w; if(a<.004) discard;

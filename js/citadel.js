@@ -5,6 +5,7 @@ import { courtLayout } from './arena_plans.js';
 import { inlaidFloor } from './court_floor.js';
 import { setPieces } from './court_props.js';
 import { furnishGallery } from './court_gallery.js';
+import { courtFloor } from './porcelain.js';
 import { Kit, place, statue, column, fallen } from './props.js';
 import { H, HOLLOW, GOLD, archBay, balustrade, brazier, chain, masonry, pier } from './halcyon.js';
 
@@ -353,7 +354,7 @@ export function brokenRail(S, R, e, i) {
 
 export function arena(w, p, { S, G, R, roads }) {
   const plan = w.courtLayout = courtLayout(w.lay.venue, p.r, roads);
-  const floor = inlaidFloor(w, floorMat(!w.rich), plan);
+  const floor = inlaidFloor(w, (w.glaze ? courtFloor : floorMat)(!w.rich), plan);
   const m = new T.Mesh(new T.CircleGeometry(p.r * 1.07, 72).rotateX(-Math.PI / 2), floor);
   setPieces(w, p, plan);
   m.position.set(p.x, 0.032, p.z);

@@ -12,6 +12,7 @@ import { arena, brokenRail, onTiers, reach, BASE } from './citadel.js';
 import { halos, smokes } from './gothic.js';
 import { cloister } from './cloister.js';
 import { reliquary } from './reliquary.js';
+import { porcelain } from './porcelain.js';
 
 /* ---------- colours ---------- */
 export const H = {
@@ -33,11 +34,15 @@ export const H = {
   vein: 'vein', // the paint plain marble wears
   deep: 0xa88088,
   bough: 'bough',
+  iron: [0x14110f, 0x3a322c],
+  water: 0x1a2c33,
+  hedge: [0x181f15, 0x525c3c],
+  cypress: [0x0f150e, 0x33402a],
+  soil: 0x2f3b2c, // what blossom is planted in
+  earth: 0x1f1a14,
+  petals: [0xb87c86, 0x865260],
 };
-export const IRON = [0x14110f, 0x3a322c],
-  HEDGE = [0x181f15, 0x525c3c],
-  CYPRESS = [0x0f150e, 0x33402a],
-  WATER = 0x1a2c33,
+export const IRON = H.iron,
   FLAME = [0xff9a3c, 0xffe9a8];
 // old sculptures were painted lavender; pale stone turns ivory and dark bark turns brown, anything truly coloured is left alone
 const DARK = new T.Color(0x23170f),
@@ -50,6 +55,8 @@ const ivory = (c) => {
 // Other zones are built with the same tools in other stone. A zone says what differs: its colours (look), its floor (flags), how deep
 // its walls go, and how it furnishes each kind of island. Whatever it leaves out is as it is here
 const ZONES = { cloister, reliquary };
+// A glaze only changes what the terraces are made of: they keep their shape and their furniture
+const GLAZES = { porcelain };
 let worn = 'halcyon';
 function dressed(zone, work) {
   const was = { ...H },
@@ -93,6 +100,7 @@ function flagMat(small, zone) {
     c = document.createElement('canvas'),
     x = c.getContext('2d'),
     R = rng(404),
+    worn = 1 - (look.clean ?? 0),
     N = 11,
     q = 2048 / N;
   c.width = c.height = S;
@@ -137,7 +145,7 @@ function flagMat(small, zone) {
       // clouds in the stone, then hairline veins, all leaning one way within a flag
       const lean = R(3);
       for (let n = 0; n < 11; n++) {
-        x.fillStyle = n % 2 ? `rgba(236,232,224,${R(0.06, 0.17) * (look.clouds ?? 1)})` : `rgba(84,84,92,${R(0.05, 0.14)})`;
+        x.fillStyle = n % 2 ? `rgba(236,232,224,${R(0.06, 0.17) * (look.clouds ?? 1)})` : `rgba(84,84,92,${R(0.05, 0.14) * worn})`;
         x.beginPath();
         x.ellipse(X + R(W), Y + R(Q), R(30, 100), R(12, 40), lean + R(-0.3, 0.3), 0, TAU);
         x.fill();
@@ -146,7 +154,7 @@ function flagMat(small, zone) {
         let a = X + R(W),
           b = Y + R(Q),
           d = lean + R(-0.4, 0.4);
-        x.strokeStyle = `rgba(84,82,86,${R(0.16, 0.42)})`;
+        x.strokeStyle = `rgba(84,82,86,${R(0.16, 0.42) * worn})`;
         x.lineWidth = R(0.8, 2.2);
         x.beginPath();
         x.moveTo(a, b);
@@ -161,7 +169,7 @@ function flagMat(small, zone) {
         [X + W - 34, Y, 34, Q, X + W, Y, X + W - 34, Y],
       ]) {
         const g = x.createLinearGradient(a, b, c2, d);
-        g.addColorStop(0, `rgba(68,63,60,${R(0.05, 0.22)})`);
+        g.addColorStop(0, `rgba(68,63,60,${R(0.05, 0.22) * worn})`);
         g.addColorStop(1, 'rgba(68,63,60,0)');
         x.fillStyle = g;
         x.fillRect(gx, gy, gw, gh);
@@ -172,14 +180,14 @@ function flagMat(small, zone) {
         [4, 0.05],
         [2, 0.08],
       ]) {
-        x.strokeStyle = `rgba(66,61,58,${a})`;
+        x.strokeStyle = `rgba(66,61,58,${a * worn})`;
         x.lineWidth = e * 2;
         x.strokeRect(X, Y, W, Q);
       }
       // a corner gone here and there
       if (R() < 0.3) {
         const e = R(14, 40);
-        x.fillStyle = 'rgba(74,69,66,.5)';
+        x.fillStyle = `rgba(74,69,66,${0.5 * worn})`;
         x.beginPath();
         x.moveTo(X, Y);
         x.lineTo(X + e, Y);
@@ -194,7 +202,7 @@ function flagMat(small, zone) {
     const X = R(2048),
       Y = R(2048),
       r = R(50, 260),
-      a = R(0.07, 0.22);
+      a = R(0.07, 0.22) * worn;
     wrap(() => {
       const g = x.createRadialGradient(X, Y, 0, X, Y, r);
       g.addColorStop(0, `rgba(54,53,60,${a})`);
@@ -509,10 +517,10 @@ const piers = {
       .add(cone(0.14, 0.42, 6), H.gold, { p: [0, 1.7, 0] }),
   bare: () => {},
   bowl: (K) =>
-    K.add(cyl(0.3, 0.12, 0.24, 8, true), IRON, { p: [0, 1.32, 0] })
+    K.add(cyl(0.3, 0.12, 0.24, 8, true), H.iron, { p: [0, 1.32, 0] })
       .add(new T.CircleGeometry(0.27, 8).rotateX(-Math.PI / 2), 0x2a1c14, { p: [0, 1.4, 0] })
       .add(tor(0.3, 0.03, 10), H.gold, { p: [0, 1.44, 0], r: [Math.PI / 2, 0, 0] })
-      .add(cyl(0.09, 0.16, 0.14, 8), IRON, { p: [0, 1.17, 0] }),
+      .add(cyl(0.09, 0.16, 0.14, 8), H.iron, { p: [0, 1.17, 0] }),
 };
 export function pier(S, x, z, y, ry, top = 'ball') {
   if (S.rails && (top === 'bare' || top === 'ball')) {
@@ -650,7 +658,7 @@ export function archBay(K, w, h, { d = 0.7, broken = 1, frieze: gilt = false } =
 }
 
 /* ---------- iron and fire ---------- */
-export const bent = (K, pts, r, col = IRON, n = 8) =>
+export const bent = (K, pts, r, col = H.iron, n = 8) =>
   K.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n, r, 5), col);
 export function lampPost(S, G, x, z, ry, s = 1) {
   const m = place(x, 0, z, ry, s);
@@ -672,7 +680,7 @@ export function lampPost(S, G, x, z, ry, s = 1) {
             ],
             8,
           ),
-          IRON,
+          H.iron,
           { p: [0, 0.14, 0] },
         );
       for (const q of [-1, 1])
@@ -691,10 +699,10 @@ export function lampPost(S, G, x, z, ry, s = 1) {
         [0.46, 2.2],
         [0, 2.62],
       ]) {
-        K.add(cyl(0.11, 0.05, 0.07, 4), IRON, { p: [X, Y + 0.03, 0], r: [0, Math.PI / 4, 0] })
-          .add(cone(0.2, 0.18, 4), IRON, { p: [X, Y + 0.45, 0], r: [0, Math.PI / 4, 0] })
+        K.add(cyl(0.11, 0.05, 0.07, 4), H.iron, { p: [X, Y + 0.03, 0], r: [0, Math.PI / 4, 0] })
+          .add(cone(0.2, 0.18, 4), H.iron, { p: [X, Y + 0.45, 0], r: [0, Math.PI / 4, 0] })
           .add(sph(0.035, 5), H.gold, { p: [X, Y + 0.57, 0] });
-        for (let i = 0; i < 4; i++) K.add(box(0.022, 0.32, 0.022), IRON, { p: [X + (i & 1 ? 0.11 : -0.11), Y + 0.21, i & 2 ? 0.11 : -0.11] });
+        for (let i = 0; i < 4; i++) K.add(box(0.022, 0.32, 0.022), H.iron, { p: [X + (i & 1 ? 0.11 : -0.11), Y + 0.21, i & 2 ? 0.11 : -0.11] });
       }
     }),
     m,
@@ -714,24 +722,24 @@ export function lampPost(S, G, x, z, ry, s = 1) {
 export function brazier(S, x, y, z, s = 1) {
   S.put(
     once('brazier', (K) => {
-      K.add(cyl(0.5, 0.2, 0.42, 12, true), IRON, { p: [0, 1.0, 0], s: [1, 1, 1] })
+      K.add(cyl(0.5, 0.2, 0.42, 12, true), H.iron, { p: [0, 1.0, 0], s: [1, 1, 1] })
         .add(new T.CircleGeometry(0.46, 12).rotateX(-Math.PI / 2), 0xff7a26, { p: [0, 1.12, 0] })
-        .add(tor(0.62, 0.035, 18), IRON, { p: [0, 1.38, 0], r: [Math.PI / 2, 0, 0] })
+        .add(tor(0.62, 0.035, 18), H.iron, { p: [0, 1.38, 0], r: [Math.PI / 2, 0, 0] })
         .add(tor(0.52, 0.045, 16), H.gold, { p: [0, 1.17, 0], r: [Math.PI / 2, 0, 0] })
-        .add(sph(0.16, 8), IRON, { p: [0, 0.76, 0] })
-        .add(tor(0.34, 0.03, 12), IRON, { p: [0, 0.34, 0], r: [Math.PI / 2, 0, 0] });
+        .add(sph(0.16, 8), H.iron, { p: [0, 0.76, 0] })
+        .add(tor(0.34, 0.03, 12), H.iron, { p: [0, 0.34, 0], r: [Math.PI / 2, 0, 0] });
       for (let i = 0; i < 9; i++) {
         const a = (i / 9) * TAU;
-        K.add(box(0.045, 0.42, 0.045), IRON, { p: [Math.sin(a) * 0.59, 1.3, Math.cos(a) * 0.59], r: [Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25] }).add(
+        K.add(box(0.045, 0.42, 0.045), H.iron, { p: [Math.sin(a) * 0.59, 1.3, Math.cos(a) * 0.59], r: [Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25] }).add(
           cone(0.05, 0.16, 4),
-          IRON,
+          H.iron,
           { p: [Math.sin(a) * 0.65, 1.58, Math.cos(a) * 0.65] },
         );
       }
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * TAU + 0.4,
           f = (d, Y) => [Math.sin(a) * d, Y, Math.cos(a) * d];
-        bent(K, [f(0.3, 0.92), f(0.12, 0.66), f(0.4, 0.3), f(0.52, 0.04), f(0.66, 0.1)], 0.045, IRON, 9);
+        bent(K, [f(0.3, 0.92), f(0.12, 0.66), f(0.4, 0.3), f(0.52, 0.04), f(0.66, 0.1)], 0.045, H.iron, 9);
       }
     }),
     place(x, y, z, 0, s),
@@ -746,7 +754,7 @@ export function chain(S, a, b, sag, r = 0.12) {
     n = Math.round(c.getLength() / (r * 1.75)),
     q = new T.Quaternion(),
     m = new T.Matrix4(),
-    link = once('link', (K) => K.add(new T.TorusGeometry(1, 0.27, 4, 8), IRON, { s: [0.72, 1.12, 1] }));
+    link = once('link', (K) => K.add(new T.TorusGeometry(1, 0.27, 4, 8), H.iron, { s: [0.72, 1.12, 1] }));
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
     q.setFromUnitVectors(new T.Vector3(0, 1, 0), c.getTangentAt(t));
@@ -757,9 +765,9 @@ export function chain(S, a, b, sag, r = 0.12) {
 function anchor(S, x, y, z, ry, s = 1, lean = 0.35) {
   S.put(
     once('anchor', (K) => {
-      K.add(cyl(0.08, 0.13, 2.1, 7), IRON, { p: [0, 1.25, 0] })
-        .add(tor(0.2, 0.055, 12), IRON, { p: [0, 2.46, 0] })
-        .add(cyl(0.06, 0.06, 1.1, 6), IRON, { p: [0, 2.08, 0], r: [Math.PI / 2, 0, 0] });
+      K.add(cyl(0.08, 0.13, 2.1, 7), H.iron, { p: [0, 1.25, 0] })
+        .add(tor(0.2, 0.055, 12), H.iron, { p: [0, 2.46, 0] })
+        .add(cyl(0.06, 0.06, 1.1, 6), H.iron, { p: [0, 2.08, 0], r: [Math.PI / 2, 0, 0] });
       bent(
         K,
         [
@@ -770,12 +778,12 @@ function anchor(S, x, y, z, ry, s = 1, lean = 0.35) {
           [0.82, 0.86, 0],
         ],
         0.11,
-        IRON,
+        H.iron,
         12,
       );
       for (const q of [-1, 1]) {
-        K.add(cone(0.24, 0.5, 4), IRON, { p: [q * 0.84, 0.98, 0], r: [0, 0, q * 0.25], s: [1, 1, 0.5] });
-        K.add(sph(0.09, 6), IRON, { p: [0, 2.08, q * 0.55] });
+        K.add(cone(0.24, 0.5, 4), H.iron, { p: [q * 0.84, 0.98, 0], r: [0, 0, q * 0.25], s: [1, 1, 0.5] });
+        K.add(sph(0.09, 6), H.iron, { p: [0, 2.08, q * 0.55] });
       }
     }),
     place(x, y, z, ry, s, lean, 0),
@@ -784,9 +792,9 @@ function anchor(S, x, y, z, ry, s = 1, lean = 0.35) {
 const bollard = (S, x, y, z) =>
   S.put(
     once('bollard', (K) =>
-      K.add(cyl(0.36, 0.42, 0.14, 8), IRON, { p: [0, 0.07, 0] })
-        .add(cyl(0.2, 0.26, 0.6, 8), IRON, { p: [0, 0.42, 0] })
-        .add(cyl(0.32, 0.24, 0.16, 8), IRON, { p: [0, 0.78, 0] })
+      K.add(cyl(0.36, 0.42, 0.14, 8), H.iron, { p: [0, 0.07, 0] })
+        .add(cyl(0.2, 0.26, 0.6, 8), H.iron, { p: [0, 0.42, 0] })
+        .add(cyl(0.32, 0.24, 0.16, 8), H.iron, { p: [0, 0.78, 0] })
         .add(tor(0.25, 0.03, 10), H.gold, { p: [0, 0.64, 0], r: [Math.PI / 2, 0, 0] }),
     ),
     place(x, y, z),
@@ -813,10 +821,10 @@ function ironGate(S, G, tall = 0) {
     for (let i = 0; i <= 7; i++) {
       const x = 0.08 + (i / 7) * w,
         t = 2.1 + tall * 0.5 + Math.sin((i / 7) * Math.PI * 0.5) * 0.45;
-      L.add(box(0.045, t, 0.045), IRON, { p: [x, t / 2 + 0.08, 0] }).add(cone(0.05, 0.18, 4), IRON, { p: [x, t + 0.16, 0] });
+      L.add(box(0.045, t, 0.045), H.iron, { p: [x, t / 2 + 0.08, 0] }).add(cone(0.05, 0.18, 4), H.iron, { p: [x, t + 0.16, 0] });
     }
-    for (const y of [0.24, 1.0, 1.95]) L.add(box(w + 0.1, 0.06, 0.06), IRON, { p: [w / 2 + 0.08, y, 0] });
-    for (let i = 0; i < 3; i++) L.add(tor(0.17, 0.025, 10), IRON, { p: [0.4 + i * 0.5, 1.22, 0] });
+    for (const y of [0.24, 1.0, 1.95]) L.add(box(w + 0.1, 0.06, 0.06), H.iron, { p: [w / 2 + 0.08, y, 0] });
+    for (let i = 0; i < 3; i++) L.add(tor(0.17, 0.025, 10), H.iron, { p: [0.4 + i * 0.5, 1.22, 0] });
     S.put(L, place(s * (GW - 0.36), 0, 0.1, s > 0 ? -Math.PI / 2 - 0.12 : -Math.PI / 2 + 0.12));
   }
   const y = 2.75 + tall,
@@ -832,14 +840,14 @@ function ironGate(S, G, tall = 0) {
         return [Math.cos(a) * r * (0.12 + 0.88 * (k + 0.2 * (1 - Math.sin(a)) * (1 - k) * 5)), y + Math.sin(a) * 1.05 * k, 0];
       }),
       w,
-      IRON,
+      H.iron,
       16,
     );
   for (let i = 1; i < 8; i++) {
     const a = Math.PI - (i / 8) * Math.PI,
       X = Math.cos(a) * r,
       Y = y + Math.sin(a) * 1.05;
-    S.add(tor(0.1, 0.02, 8), i % 2 ? IRON : H.gold, { p: [X * 0.9, Y - 0.12 * Math.sin(a), 0] }).add(cone(0.045, 0.3, 4), IRON, {
+    S.add(tor(0.1, 0.02, 8), i % 2 ? H.iron : H.gold, { p: [X * 0.9, Y - 0.12 * Math.sin(a), 0] }).add(cone(0.045, 0.3, 4), H.iron, {
       p: [X * 1.04, Y + 0.18, 0],
       r: [0, 0, -Math.cos(a) * 0.6],
     });
@@ -883,7 +891,7 @@ function triumph(S, G) {
 
 /* ---------- the garden ---------- */
 export function cypress(S, B, R, x, y, z, h = 2.6) {
-  cypressLeaves(B, R, x, y, z, h, CYPRESS);
+  cypressLeaves(B, R, x, y, z, h, H.cypress);
   canopy(
     S,
     R,
@@ -894,13 +902,13 @@ export function cypress(S, B, R, x, y, z, h = 2.6) {
       [0, 2.45, 0, 0.24],
     ],
     place(x, y, z, R(TAU), [h * 0.17, h * 0.38, h * 0.17]),
-    CYPRESS.map((q) => new T.Color(q).multiplyScalar(0.7).getHex()),
+    H.cypress.map((q) => new T.Color(q).multiplyScalar(0.7).getHex()),
     { flakes: 0, sway: 0.05 },
   );
 }
 // a clipped hedge between two points: a dark body in S, its leaves in B
 export function hedge(S, B, R, x0, z0, x1, z1, y = 0, h = 0.62, w = 0.62) {
-  hedgeLeaves(B, R, x0, z0, x1, z1, y, h, w, HEDGE);
+  hedgeLeaves(B, R, x0, z0, x1, z1, y, h, w, H.hedge);
   const L = Math.hypot(x1 - x0, z1 - z0),
     g = new T.BoxGeometry(L, h, w, Math.max(2, Math.round(L * 2.5)), 2, 2),
     P = g.attributes.position,
@@ -914,7 +922,7 @@ export function hedge(S, B, R, x0, z0, x1, z1, y = 0, h = 0.62, w = 0.62) {
     P.setXYZ(i, X + n * 0.1, Y + (Y > 0 ? n * 0.16 : 0), Z * top * (1 + n * 0.3));
   }
   g.computeVertexNormals();
-  S.add(g, HEDGE.map((q) => new T.Color(q).multiplyScalar(0.7).getHex()), { p: [(x0 + x1) / 2, y + h / 2, (z0 + z1) / 2], r: [0, flat(x1 - x0, z1 - z0), 0], tex: ['bough', L / 3], sway: 0.01 });
+  S.add(g, H.hedge.map((q) => new T.Color(q).multiplyScalar(0.7).getHex()), { p: [(x0 + x1) / 2, y + h / 2, (z0 + z1) / 2], r: [0, flat(x1 - x0, z1 - z0), 0], tex: ['bough', L / 3], sway: 0.01 });
 }
 function fountain(S, G, x, y, z, s = 1, tiers = 2) {
   const m = place(x, y, z, 0, s);
@@ -1002,7 +1010,7 @@ function fountain(S, G, x, y, z, s = 1, tiers = 2) {
   G.put(
     once('water' + tiers, (K) => {
       const Y = tiers > 1 ? 1.15 : 0.62;
-      if (tiers > 1) K.add(new T.RingGeometry(0.2, 1.36, 18).rotateX(-Math.PI / 2), WATER, { p: [0, 0.66, 0] });
+      if (tiers > 1) K.add(new T.RingGeometry(0.2, 1.36, 18).rotateX(-Math.PI / 2), H.water, { p: [0, 0.66, 0] });
       K.add(new T.RingGeometry(0.1, 0.6, 14).rotateX(-Math.PI / 2), 0x4a6c72, { p: [0, Y + 0.28, 0] });
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * TAU;
@@ -1035,7 +1043,7 @@ function saintly(S, x, y, z, ry, s = 1) {
   K.add(tor(0.34, 0.03, 18), H.gold, { p: [0, 3.3, -0.24] });
   S.put(K, place(x, y, z, ry, s));
 }
-export const fallenPetals = (S, R, x, y, z, r, n = 34, hues = [0xb87c86, 0x865260]) => {
+export const fallenPetals = (S, R, x, y, z, r, n = 34, hues = H.petals) => {
   for (let i = 0; i < n; i++) {
     const a = R(TAU),
       d = Math.sqrt(R()) * r;
@@ -1240,6 +1248,9 @@ export const Halcyon = (Base) =>
     get zone() {
       return ZONES[this.pal.style];
     }
+    get glaze() {
+      return GLAZES[this.pal.style];
+    }
     path(roads, x, z, wob = 0) {
       if (!this.pal.style) return super.path(roads, x, z, wob);
       let w = Math.hypot(x, z) < 3.9 ? 1 : 0;
@@ -1269,7 +1280,7 @@ export const Halcyon = (Base) =>
         zone = p.boss ? null : this.zone, // the arena at the end is the same one everywhere
         roads = this.roadsOf(idx),
         R0 = p.r + (p.boss ? 1.9 : 0.35),
-        paved = (p.paved = p.boss || !!zone || p.kind === 'dock' || p.kind === 'ruins' || p.kind === 'vault'),
+        paved = (p.paved = p.boss || !!zone || !!this.glaze || p.kind === 'dock' || p.kind === 'ruins' || p.kind === 'vault'),
         links = this.lay.B.filter((b) => b.a === idx || b.b === idx),
         ways = links.map((b, i) => ({ kind: b.a === idx ? 'gate' : 'way', to: this.lay.P[b.a === idx ? b.b : b.a], a: Math.atan2(roads[i][0], roads[i][1]), h: GW }));
       if (p.kind === 'dock') ways.push({ kind: 'quay', a: Math.PI / 2, h: 3.45 });
@@ -1382,7 +1393,7 @@ export const Halcyon = (Base) =>
         G = new Kit();
       p.lawns = [];
       this.beds ||= [];
-      dressed(zone, () => {
+      dressed(zone ?? this.glaze, () => {
         if (paved) F.fan(out.V.map((v) => [v.x, v.z]));
         else this.avenues(p, F, S, roads, R0);
         this.edging(p, S, G, F);
@@ -1399,7 +1410,7 @@ export const Halcyon = (Base) =>
       m.position.set(p.x, 0, p.z);
       m.receiveShadow = true;
       m.renderOrder = 3;
-      const f = F.mesh(flagMat(!this.rich, zone));
+      const f = F.mesh(flagMat(!this.rich, zone ?? this.glaze));
       f.position.set(p.x, 0, p.z);
       f.renderOrder = 2;
       this.g.add(m, f);
@@ -1602,7 +1613,7 @@ export const Halcyon = (Base) =>
           for (let i = 0; i < m * 3.4; i++) {
             const [x, z] = spot(R(u0, u1), R(v0, v1));
             if (i % 3) this.beds.push([p.x + x, p.z + z, R.pick(hues), LOW]);
-            else bedLeaves(this.bloom, R, x, LOW, z, HEDGE);
+            else bedLeaves(this.bloom, R, x, LOW, z, H.hedge);
           }
         },
         side = (u0, u1, v) => hedge(S, this.bloom, R, ...spot(u0, v), ...spot(u1, v), LOW);
@@ -1610,7 +1621,7 @@ export const Halcyon = (Base) =>
         kind = south > 0.45 ? 'fountain' : R() < 0.5 ? 'tree' : 'saint',
         tree = (u, v, s) => {
           const [x, z] = spot(u, v);
-          cherryTree(S, this.bloom, R, x, LOW, z, s);
+          cherryTree(S, this.bloom, R, x, LOW, z, s, H.blossom);
           fallenPetals(S, R, x, LOW, z, 1.9);
         };
       for (let i = 0; i < n; i++) side((i + 0.04) / n, (i + 0.96) / n, 0.16);
@@ -1685,7 +1696,7 @@ export const Halcyon = (Base) =>
         };
       const o = { S, G, R, F, pal, solid, free, niche, claim, roads, spots };
       for (const a of p.bast) solid(Math.sin(a) * (p.r + 0.75), Math.cos(a) * (p.r + 0.75), 2.1, 3.1);
-      dressed(zone, () => {
+      dressed(zone ?? this.glaze, () => {
         if (zone) zone.furnish(this, p, o);
         else this['terrace_' + (p.boss ? 'sanctum' : p.kind)](p, o);
         // lamps just inside the rail
@@ -1731,6 +1742,7 @@ export const Halcyon = (Base) =>
       }
     }
     medal(p, r, kind, turn = 0) {
+      if (this.glaze) return; // on white, a gold ring would look like a place to stand
       const m = new T.Mesh(new T.CircleGeometry(r, 48).rotateX(-Math.PI / 2), inlayMat(kind));
       m.position.set(p.x, 0.032, p.z);
       m.rotation.y = turn;
@@ -1746,7 +1758,7 @@ export const Halcyon = (Base) =>
         const a = this.R(TAU),
           d = Math.sqrt(this.R()) * r;
         if (i % 3) this.beds.push([p.x + x + Math.sin(a) * d, p.z + z + Math.cos(a) * d, this.R.pick(hues), 0.04]);
-        else bedLeaves(this.bloom, this.R, x + Math.sin(a) * d, 0.04, z + Math.cos(a) * d, HEDGE);
+        else bedLeaves(this.bloom, this.R, x + Math.sin(a) * d, 0.04, z + Math.cos(a) * d, H.hedge);
       }
     }
     benches(p, n, { S, R, solid, free }, r0 = 0.6) {
@@ -1763,12 +1775,12 @@ export const Halcyon = (Base) =>
         const q = free(p.r * r0, p.r - 0.9, 4.2),
           s = R(0.95, 1.25);
         if (!q) continue;
-        cherryTree(S, this.bloom, R, q[0], 0, q[1], s);
+        cherryTree(S, this.bloom, R, q[0], 0, q[1], s, H.blossom);
         fallenPetals(S, R, q[0], 0, q[1], 2.3 * s, 44);
         solid(q[0], q[1], 0.45, 1.7 * s);
         if (!p.paved) continue;
         this.kerb(S, q[0], q[1], 0.95);
-        S.add(new T.CircleGeometry(0.95, 18).rotateX(-Math.PI / 2), 0x2f3b2c, { p: [q[0], 0.06, q[1]] });
+        S.add(new T.CircleGeometry(0.95, 18).rotateX(-Math.PI / 2), H.soil, { p: [q[0], 0.06, q[1]] });
         this.planted(p, q[0], q[1], 0.8, 16, pick3(pal));
       }
     }
@@ -1793,7 +1805,7 @@ export const Halcyon = (Base) =>
       for (const z of [-1.75, 1.95]) {
         bollard(S, X - 0.65, y, z);
         chain(S, [X - 0.65, y + 0.5, z], [X + 0.85, 1.5, z * 1.55 + 0.6], 0.55, 0.1);
-        for (let i = 0; i < 2; i++) S.add(tor(0.34 - i * 0.04, 0.05, 12), IRON, { p: [X - 1.25, y + 0.06 + i * 0.09, z * 1.02], r: [Math.PI / 2, 0, 0] });
+        for (let i = 0; i < 2; i++) S.add(tor(0.34 - i * 0.04, 0.05, 12), H.iron, { p: [X - 1.25, y + 0.06 + i * 0.09, z * 1.02], r: [Math.PI / 2, 0, 0] });
       }
       // up to the deck
       const g = new Kit(),
@@ -1830,7 +1842,7 @@ export const Halcyon = (Base) =>
           [0.17, 0.27],
         ])
           k.add(cyl(e > 0.3 ? 0.27 : 0.23 + 0.04 * (u > 0.25), u, 0.34, 9), H.wood, { p: [0.75, e, 0.35], tex: ['plank', 1] });
-        k.add(cyl(0.285, 0.285, 0.06, 9, true), IRON, { p: [0.75, 0.34, 0.35] });
+        k.add(cyl(0.285, 0.285, 0.06, 9, true), H.iron, { p: [0.75, 0.34, 0.35] });
         S.put(k, place(q[0], 0, q[1], R(TAU)));
         solid(q[0], q[1], 0.75);
       }
@@ -1877,6 +1889,7 @@ export const Halcyon = (Base) =>
     }
     // a walk of odd stones round the lawn
     stepping(p, { S, R, roads }) {
+      if (p.paved) return;
       const L = new Land(),
         r = p.r * 0.7,
         base = new T.Color(0xaca79e),
@@ -1907,7 +1920,7 @@ export const Halcyon = (Base) =>
         this.planted(p, q[0], q[1], r, 40, i % 2 ? pick3(pal) : [0xdad5cc, 0x8a3a4e, 0xb08c3c]);
         // a low kerb, and dark earth inside it
         S.add(new T.TorusGeometry(r + 0.13, 0.14, 4, 8), H.pale, { p: [q[0], 0.06, q[1]], r: [Math.PI / 2, 0, R(1)] });
-        S.add(new T.CircleGeometry(r + 0.08, 8).rotateX(-Math.PI / 2), 0x1f1a14, { p: [q[0], 0.045, q[1]] });
+        S.add(new T.CircleGeometry(r + 0.08, 8).rotateX(-Math.PI / 2), H.earth, { p: [q[0], 0.045, q[1]] });
         this.ao(p.x + q[0], p.z + q[1], r + 0.7, 0.4);
       }
     }
@@ -1953,7 +1966,7 @@ export const Halcyon = (Base) =>
         g = new Kit();
       this.medal(p, 3.2, 'ring', 0.4);
       elder(K, g, R, 0, 0, 0, 1.12);
-      elderBloom(this.bloom, R, place(x, 0, z, a + Math.PI, 1.12));
+      elderBloom(this.bloom, R, place(x, 0, z, a + Math.PI, 1.12), H.blossom);
       S.put(K, place(x, 0, z, a + Math.PI));
       G.put(g, place(x, 0, z, a + Math.PI));
       fallenPetals(S, R, x, 0, z, 4.2, 120);
@@ -2055,11 +2068,11 @@ export const Halcyon = (Base) =>
         zone = this.zone;
       const up = zone && flight(this.lay, b);
       if (up) {
-        dressed(zone, () => this.stairs({ S, G, F, w, s0, s1, L, up, boss: B.boss, zone }));
+        dressed(zone ?? this.glaze, () => this.stairs({ S, G, F, w, s0, s1, L, up, boss: B.boss, zone }));
         const at = (X, Z) => [A.x + X * Math.cos(a) + Z * Math.sin(a), A.z - X * Math.sin(a) + Z * Math.cos(a)];
-        dressed(zone, () => zone.span?.(this, { S, G, R: this.R, w, s0, s1, at, up }));
+        dressed(zone ?? this.glaze, () => zone.span?.(this, { S, G, R: this.R, w, s0, s1, at, up }));
       } else
-      dressed(zone, () => {
+      dressed(zone ?? this.glaze, () => {
         F.fan([[-w, s0 - 0.1], [w, s0 - 0.1], [w, s1 + 0.1], [-w, s1 + 0.1]], 0.015, 0.99);
         for (const s of [-1, 1]) {
           // rail in stretches, with a pier between; the first pier stands clear of the gate
@@ -2104,7 +2117,7 @@ export const Halcyon = (Base) =>
             }
       });
       placeRails(this, S, A, a);
-      const f = F.mesh(flagMat(!this.rich, this.zone)),
+      const f = F.mesh(flagMat(!this.rich, this.zone ?? this.glaze)),
         m = new T.Mesh(S.build(), propMat()),
         out = [f, m];
       if (G.n) out.push(new T.Mesh(G.build(), this.glow));

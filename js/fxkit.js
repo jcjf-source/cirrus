@@ -1,5 +1,5 @@
 // The brushes behind the effects: a few shared shaders, each drawn as one instanced batch that is refilled every frame.
-import { T, Geo, TAU, rand, rng, tor, cone, cyl } from './gfx.js';
+import { T, DAY, Geo, TAU, rand, rng, tor, cone, cyl } from './gfx.js';
 const COL = '\n#include <colorspace_fragment>\n';
 
 const colours = new Map();
@@ -543,7 +543,7 @@ export class Warnings extends Batch {
       `attribute vec4 iT,iD,iA,iB; varying vec2 m; varying vec4 D,A; varying vec4 B;
       void main(){ float e=.34; vec2 q; if(iB.x>.5) q=vec2((position.x-.5)*(iD.x+e*2.),mix(-e,iD.y+e,position.y)); else { float h=min(3.14159,iD.z+.6*step(iD.z,3.1)), a=(position.x-.5)*2.*h, R=position.y*(iD.x+e)/cos(h/56.); q=vec2(sin(a),cos(a))*R; }
         m=q; D=iD; A=iA; B=iB; float c=cos(iT.z),s=sin(iT.z); gl_Position=projectionMatrix*viewMatrix*vec4(iT.x+q.x*c+q.y*s,iT.w,iT.y-q.x*s+q.y*c,1.); }`,
-      `varying vec2 m; varying vec4 D,A,B; uniform sampler2D N;
+      `varying vec2 m; varying vec4 D,A,B; uniform sampler2D N; uniform float day;
       float bar(float d,float w){ float f=fwidth(d)+.004; return smoothstep(w+f,w,abs(d)); }
       // a letter nobody can read: a stave, and two of six strokes
       float rune(vec2 q,float id){ float h=fract(sin(id*78.233+1.7)*43758.5), g=fract(h*17.3), o=bar(q.x,.05)*step(abs(q.y),.42);
@@ -562,9 +562,16 @@ export class Warnings extends Batch {
         vec3 c=mix(deep,gold,clamp(exp(-max(d,0.)*3.2)*.5+front*.8+spill,0.,1.)); float lines=max(thread,max(inner,rn)*in_); c=mix(c,gold*(1.15+.9*late),lines); c+=gold*front*.6;
         float al=max(max(body,spill),max(front*.72,lines*.9))+late*.1*in_;
         // violet that does not run is shelter: a piece of night, laid on the floor
-        float safe=(1.-foe)*(1.-B.y)*step(A.g*1.4,A.b)*step(A.r,A.b*.9); if(safe>.5){ float q=1.-smoothstep(0.,.9,d), st=texture2D(N,m*.16).a+texture2D(N,m*.31+.4).a*.6; vec3 nt=mix(vec3(.018,.008,.05),A.rgb*.5,q*.6+n*.16)+vec3(.85,.78,1.)*st*st*2.2; vec3 lip=mix(A.rgb,vec3(.85,.72,1.),.55)*1.5; c=mix(nt,lip,max(lines,exp(-max(d,0.)*9.)*.5)); al=max(in_*.84,max(lines,spill)); }
+        float safe=(1.-foe)*(1.-B.y)*step(A.g*1.4,A.b)*step(A.r,A.b*.9); if(safe>.5){ float q=1.-smoothstep(0.,.9,d), st=texture2D(N,m*.16).a+texture2D(N,m*.31+.4).a*.6; vec3 nt=mix(vec3(.018,.008,.05),A.rgb*.5,q*.6+n*.16)+vec3(.85,.78,1.)*st*st*2.2; vec3 lip=mix(A.rgb,vec3(.85,.72,1.),.55)*1.5; c=mix(nt,lip,max(lines,exp(-max(d,0.)*9.)*.5)); al=max(in_*.84,max(lines,spill));
+          if(day>.5){ float rim=smoothstep(-.1-w,-.1+w,d)*(1.-in_); c=mix(c,A.rgb*.1,rim); al=max(al*in_,rim*.95); } }
+        else if(day>.5){
+          // on white ground light does not show. The shape is filled with solid ink, and a dark line runs round the outside of where it hurts
+          vec3 pure=mix(pow(A.rgb,vec3(1.7))*.62,vec3(.7,.01,.018),foe), dark=mix(pure*.13,vec3(.1,.0,.006),foe);
+          float rim=smoothstep(-.1-w,-.1+w,d)*(1.-in_), fill=in_*(mix(.36,.42,foe)+f*mix(.12,.28,foe)+chev*.1+exp(-max(d,0.)*2.6)*.3)*(.82+.36*n)*wide;
+          c=mix(pure,mix(pure*1.5,vec3(1.,.3,.04),foe),front*.8); c=mix(c,mix(dark,vec3(1.,.8,.55),foe),max(inner,rn)*in_*.8); c=mix(c,dark,rim);
+          al=max(max(fill,front*.7),max(rim*.95,lines*.9*in_))+late*.12*in_; }
         al*=A.a; if(al<.01) discard; gl_FragColor=vec4(c,min(al,.95));${COL}}`,
-      { polygonOffset: true, polygonOffsetFactor: -2 },
+      { polygonOffset: true, polygonOffsetFactor: -2, uniforms: { N: NOISE, day: DAY } },
     );
   }
   // kind line{w,len} or fan{r,half}; timer 0 hides the running front (for things that already burn)
