@@ -1,8 +1,8 @@
 # Cirrus · Enemy concepts
 
-**Eight regional enemies are playable and 40 more are proposed.** The [shared roster](#shared-roster-in-the-game) brings the current total to **21 non-boss types**. Four locals per realm would bring it to 61. The [66 boss encounters](BOSSES.md), elite variants and summoned hazards are counted separately.
+**Sixteen regional enemies are playable and 32 more are proposed.** The [shared roster](#shared-roster-in-the-game) brings the current total to **29 non-boss types**. Four locals per realm would bring it to 61. The [66 boss encounters](BOSSES.md), elite variants and summoned hazards are counted separately.
 
-All eight regional enemies have painted models. The [Orchard Maw](js/local_maw.js) emerges from the floor to bite and keeps chewing while its mouth is full. A failed painting falls back to the original body for that voyage. Keep the combat IDs in [shelf.js](js/shelf.js) and [orchard.js](js/orchard.js) when changing the artwork. The enemies in realms 3–12 are concepts.
+All sixteen regional enemies have painted models. The Thousand Lamps and Choir Stair are only open in practice for now. The [Orchard Maw](js/local_maw.js) emerges from the floor to bite and keeps chewing while its mouth is full. A failed painting falls back to the original body for that voyage. Keep the combat IDs in [shelf.js](js/shelf.js), [orchard.js](js/orchard.js), [lamplit.js](js/lamplit.js) and [stairway.js](js/stairway.js) when changing the artwork. The enemies in realms 5–12 are concepts.
 
 ## Where to start
 
@@ -50,6 +50,8 @@ Fire passes from hand to hand. A flame on the floor is a resource for whoever re
 | **Lamp Thief** | Support | Scoops up a loose flame and runs to light the weapon of the nearest champion. | Intercept the handoff. Walk over the dropped flame to empower your next strike. |
 
 **Waxworks pack** — A Porter lays wax ahead of a Wax Knight. Keep the Wick Runner alive long enough to set the pool alight and strip the Knight’s guard.
+
+The [Lamps and Stair checks](tools/lamps-stair-playtest.mjs) stage every signature move and its answer in both realms, one enemy at a time.
 
 ## 4. Choir Stair
 

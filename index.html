@@ -28,7 +28,7 @@
     <script type="importmap">
     {
       "imports": {
-        "./js/ai.js": "./js/ai.js?v=674c9b73862b",
+        "./js/ai.js": "./js/ai.js?v=de343198530b",
         "./js/arena_plans.js": "./js/arena_plans.js?v=0f94d2564c93",
         "./js/atlas.js": "./js/atlas.js?v=60129fc34839",
         "./js/audio.js": "./js/audio.js?v=23123611ddfa",
@@ -55,7 +55,7 @@
         "./js/citadel.js": "./js/citadel.js?v=ed386145b5a6",
         "./js/cloister.js": "./js/cloister.js?v=1cb93a184e7d",
         "./js/cloth.js": "./js/cloth.js?v=22eb38595fbb",
-        "./js/combat.js": "./js/combat.js?v=52688ea62944",
+        "./js/combat.js": "./js/combat.js?v=066ef708edf5",
         "./js/court_feedback.js": "./js/court_feedback.js?v=a1dec9cc560c",
         "./js/court_fights.js": "./js/court_fights.js?v=7e65815ce9d3",
         "./js/court_floor.js": "./js/court_floor.js?v=a9680dbcf0de",
@@ -67,11 +67,11 @@
         "./js/court_stage.js": "./js/court_stage.js?v=ed649ad5b368",
         "./js/creature.js": "./js/creature.js?v=db6b74f2a27f",
         "./js/darkroom.js": "./js/darkroom.js?v=d75236eb1809",
-        "./js/data.js": "./js/data.js?v=c1ac620c8c9f",
+        "./js/data.js": "./js/data.js?v=2b3ff5824946",
         "./js/dragonrig.js": "./js/dragonrig.js?v=0edcfb527a61",
         "./js/duelrig.js": "./js/duelrig.js?v=1917efae182f",
         "./js/eclipse.js": "./js/eclipse.js?v=0b440c88f0fa",
-        "./js/encounter.js": "./js/encounter.js?v=6306dcea535c",
+        "./js/encounter.js": "./js/encounter.js?v=64eeb88782c2",
         "./js/endings.js": "./js/endings.js?v=98fbdaaf5971",
         "./js/fight_banquet.js": "./js/fight_banquet.js?v=1673ee99f553",
         "./js/fight_doves.js": "./js/fight_doves.js?v=9c077810dc96",
@@ -109,6 +109,8 @@
         "./js/icon_index.js": "./js/icon_index.js?v=75ebb222c088",
         "./js/icons.js": "./js/icons.js?v=c5d51bf7f1db",
         "./js/items.js": "./js/items.js?v=9f3e4f13687e",
+        "./js/lamplit.js": "./js/lamplit.js?v=0be91acaf822",
+        "./js/lamplit_ai.js": "./js/lamplit_ai.js?v=dc325349c951",
         "./js/land.js": "./js/land.js?v=36c49067ac3e",
         "./js/lift.js": "./js/lift.js?v=4d0d6c48382a",
         "./js/limbs.js": "./js/limbs.js?v=5652aa3718c1",
@@ -116,8 +118,10 @@
         "./js/local_cherub.js": "./js/local_cherub.js?v=56686f329336",
         "./js/local_graft.js": "./js/local_graft.js?v=4bae8e637f26",
         "./js/local_maw.js": "./js/local_maw.js?v=47cb552ceb05",
-        "./js/localrig.js": "./js/localrig.js?v=4d0f0e8b496b",
-        "./js/locals.js": "./js/locals.js?v=16b2527a2a36",
+        "./js/local_stall.js": "./js/local_stall.js?v=f779647cb11d",
+        "./js/localrig.js": "./js/localrig.js?v=d93b2523f6f9",
+        "./js/locals.js": "./js/locals.js?v=1296eda58e79",
+        "./js/locals_night.js": "./js/locals_night.js?v=297fa25bd80a",
         "./js/loot.js": "./js/loot.js?v=6306491e79ea",
         "./js/main.js": "./js/main.js?v=a0e529608843",
         "./js/mesh.js": "./js/mesh.js?v=571c1888fe75",
@@ -149,11 +153,19 @@
         "./js/mesh/foe_cherub.js": "./js/mesh/foe_cherub.js?v=fa56726860b1",
         "./js/mesh/foe_gardener.js": "./js/mesh/foe_gardener.js?v=7fc82b5e8c90",
         "./js/mesh/foe_graft.js": "./js/mesh/foe_graft.js?v=08e6345107aa",
+        "./js/mesh/foe_imp.js": "./js/mesh/foe_imp.js?v=138a4e1fb58b",
         "./js/mesh/foe_keeper.js": "./js/mesh/foe_keeper.js?v=c78faf3f1553",
+        "./js/mesh/foe_lampthief.js": "./js/mesh/foe_lampthief.js?v=d1b052c85a17",
         "./js/mesh/foe_mason.js": "./js/mesh/foe_mason.js?v=cf65e94f0257",
         "./js/mesh/foe_maw.js": "./js/mesh/foe_maw.js?v=ae71f4b57bc9",
+        "./js/mesh/foe_page.js": "./js/mesh/foe_page.js?v=ee5fed1017b6",
+        "./js/mesh/foe_porter.js": "./js/mesh/foe_porter.js?v=71341b00110b",
+        "./js/mesh/foe_prefect.js": "./js/mesh/foe_prefect.js?v=748dbccfa7d6",
         "./js/mesh/foe_runner.js": "./js/mesh/foe_runner.js?v=df35bad231bc",
+        "./js/mesh/foe_stall.js": "./js/mesh/foe_stall.js?v=988ebffa5d79",
         "./js/mesh/foe_usher.js": "./js/mesh/foe_usher.js?v=ecdd14617648",
+        "./js/mesh/foe_waxknight.js": "./js/mesh/foe_waxknight.js?v=73c567f5922c",
+        "./js/mesh/foe_wickrunner.js": "./js/mesh/foe_wickrunner.js?v=207e08539e2b",
         "./js/mesh/hart.js": "./js/mesh/hart.js?v=594c00289b2f",
         "./js/mesh/hero.js": "./js/mesh/hero.js?v=ddd446ff3eab",
         "./js/mesh/horde.js": "./js/mesh/horde.js?v=cab4175bee11",
@@ -181,7 +193,7 @@
         "./js/portrait.js": "./js/portrait.js?v=75003e976d3a",
         "./js/post.js": "./js/post.js?v=2ba4240fdb2a",
         "./js/powers.js": "./js/powers.js?v=bbc6c428e431",
-        "./js/practice.js": "./js/practice.js?v=da7f9931ed73",
+        "./js/practice.js": "./js/practice.js?v=d355c0565bff",
         "./js/props.js": "./js/props.js?v=48f2936f94cf",
         "./js/random.js": "./js/random.js?v=700e5eede1be",
         "./js/realmprops.js": "./js/realmprops.js?v=e14535f780f9",
@@ -203,6 +215,8 @@
         "./js/site_pieces.js": "./js/site_pieces.js?v=4b1eab5e3b8c",
         "./js/sites.js": "./js/sites.js?v=e59a8135ce0c",
         "./js/sky.js": "./js/sky.js?v=1e36469e0c80",
+        "./js/stairway.js": "./js/stairway.js?v=e277b3255f8d",
+        "./js/stairway_ai.js": "./js/stairway_ai.js?v=aef0d829d70c",
         "./js/stars.js": "./js/stars.js?v=25ed6ba4e1d7",
         "./js/swarm.js": "./js/swarm.js?v=4284a476d4b2",
         "./js/sword.js": "./js/sword.js?v=768b87416f52",
@@ -215,7 +229,7 @@
         "./js/trellis.js": "./js/trellis.js?v=2e23d8512563",
         "./js/trophies.js": "./js/trophies.js?v=36a6b61763f4",
         "./js/trophy_list.js": "./js/trophy_list.js?v=0f982a2e8801",
-        "./js/ui.js": "./js/ui.js?v=79070ada0038",
+        "./js/ui.js": "./js/ui.js?v=0aae2ff85a65",
         "./js/veil.js": "./js/veil.js?v=3b6ea977a870",
         "./js/wardrobe.js": "./js/wardrobe.js?v=04ef43c8db83",
         "./js/wisp.js": "./js/wisp.js?v=92f9d0fba204",
@@ -239,9 +253,11 @@
     <link rel="modulepreload" href="js/gfx.js?v=2b16e9e06c67" />
     <link rel="modulepreload" href="js/random.js?v=700e5eede1be" />
     <link rel="modulepreload" href="js/world.js?v=5ba60e173b2c" />
-    <link rel="modulepreload" href="js/data.js?v=c1ac620c8c9f" />
+    <link rel="modulepreload" href="js/data.js?v=2b3ff5824946" />
     <link rel="modulepreload" href="js/orchard.js?v=4a74e2591576" />
     <link rel="modulepreload" href="js/shelf.js?v=7e8c4748ecea" />
+    <link rel="modulepreload" href="js/lamplit.js?v=0be91acaf822" />
+    <link rel="modulepreload" href="js/stairway.js?v=e277b3255f8d" />
     <link rel="modulepreload" href="js/items.js?v=9f3e4f13687e" />
     <link rel="modulepreload" href="js/regalia.js?v=aeaff3346571" />
     <link rel="modulepreload" href="js/stars.js?v=25ed6ba4e1d7" />
@@ -286,12 +302,12 @@
     <link rel="modulepreload" href="js/mesh/hero.js?v=ddd446ff3eab" />
     <link rel="modulepreload" href="js/portrait.js?v=75003e976d3a" />
     <link rel="modulepreload" href="js/darkroom.js?v=d75236eb1809" />
-    <link rel="modulepreload" href="js/locals.js?v=16b2527a2a36" />
+    <link rel="modulepreload" href="js/locals.js?v=1296eda58e79" />
     <link rel="modulepreload" href="js/creature.js?v=db6b74f2a27f" />
     <link rel="modulepreload" href="js/host.js?v=f487b614b9f4" />
     <link rel="modulepreload" href="js/hostrig.js?v=db70aba21b3e" />
     <link rel="modulepreload" href="js/mesh/host.js?v=42190c74c07e" />
-    <link rel="modulepreload" href="js/localrig.js?v=4d0f0e8b496b" />
+    <link rel="modulepreload" href="js/localrig.js?v=d93b2523f6f9" />
     <link rel="modulepreload" href="js/foes.js?v=af51c5cf6bf5" />
     <link rel="modulepreload" href="js/wisp.js?v=92f9d0fba204" />
     <link rel="modulepreload" href="js/mesh/wisp.js?v=4130fdee2413" />
@@ -315,27 +331,29 @@
     <link rel="modulepreload" href="js/post.js?v=2ba4240fdb2a" />
     <link rel="modulepreload" href="js/bolts.js?v=86813b9b5397" />
     <link rel="modulepreload" href="js/eclipse.js?v=0b440c88f0fa" />
-    <link rel="modulepreload" href="js/combat.js?v=52688ea62944" />
+    <link rel="modulepreload" href="js/combat.js?v=066ef708edf5" />
     <link rel="modulepreload" href="js/fragments.js?v=0373cd9a846a" />
     <link rel="modulepreload" href="js/harvest.js?v=975324c40b58" />
     <link rel="modulepreload" href="js/court_rules.js?v=1d7d04475fec" />
     <link rel="modulepreload" href="js/orchard_props.js?v=b8ce2765e0bb" />
+    <link rel="modulepreload" href="js/lamplit_ai.js?v=dc325349c951" />
+    <link rel="modulepreload" href="js/stairway_ai.js?v=aef0d829d70c" />
     <link rel="modulepreload" href="js/partitions.js?v=11095c830344" />
     <link rel="modulepreload" href="js/relics.js?v=0d6a90f0b393" />
     <link rel="modulepreload" href="js/site_pieces.js?v=4b1eab5e3b8c" />
     <link rel="modulepreload" href="js/sites.js?v=e59a8135ce0c" />
     <link rel="modulepreload" href="js/loot.js?v=6306491e79ea" />
-    <link rel="modulepreload" href="js/ai.js?v=674c9b73862b" />
+    <link rel="modulepreload" href="js/ai.js?v=de343198530b" />
     <link rel="modulepreload" href="js/orchard_ai.js?v=97dd2223bed7" />
     <link rel="modulepreload" href="js/shelf_ai.js?v=935e3e8e265e" />
     <link rel="modulepreload" href="js/flock.js?v=0ff24424d1b0" />
     <link rel="modulepreload" href="js/bossfight.js?v=e26bdf2840fd" />
-    <link rel="modulepreload" href="js/encounter.js?v=6306dcea535c" />
+    <link rel="modulepreload" href="js/encounter.js?v=64eeb88782c2" />
     <link rel="modulepreload" href="js/swarm.js?v=4284a476d4b2" />
     <link rel="modulepreload" href="js/tide.js?v=ea9bf6475788" />
     <link rel="modulepreload" href="js/campaign.js?v=ad36b98d296c" />
     <link rel="modulepreload" href="js/atlas.js?v=60129fc34839" />
-    <link rel="modulepreload" href="js/practice.js?v=da7f9931ed73" />
+    <link rel="modulepreload" href="js/practice.js?v=d355c0565bff" />
     <link rel="modulepreload" href="js/saves.js?v=0cedde7699d7" />
     <link rel="modulepreload" href="js/missions.js?v=4fde8f7ed24f" />
     <link rel="modulepreload" href="js/site_events.js?v=4fa89b10e660" />
@@ -348,7 +366,7 @@
     <link rel="modulepreload" href="js/powers.js?v=bbc6c428e431" />
     <link rel="modulepreload" href="js/veil.js?v=3b6ea977a870" />
     <link rel="modulepreload" href="js/telegraph.js?v=9ad33a36ce79" />
-    <link rel="modulepreload" href="js/ui.js?v=79070ada0038" />
+    <link rel="modulepreload" href="js/ui.js?v=0aae2ff85a65" />
     <link rel="modulepreload" href="js/firmament.js?v=12cf3b2939fd" />
     <link rel="modulepreload" href="js/icons.js?v=c5d51bf7f1db" />
     <link rel="modulepreload" href="js/characters.js?v=64fab483516c" />
