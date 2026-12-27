@@ -379,7 +379,7 @@ export const cloister = {
         side = i % 2 === 1;
       pierced(K, wide, H0, { w: mid ? 0.72 : 0.62, y0: mid ? 1.5 : 0.5, spring: mid ? 3.5 : Math.min(2.5, H0 - 1.4), rise: mid ? 1.3 : 0.8, d: 0.62, top, open: !side });
       frieze(K, wide * 0.94, H0 * 0.78 > 4 ? 0.95 : 0.3, 0.3);
-      if (side) K.add(box(1.0, 0.34, 0.5), H.pale, { p: [0, 0.34, 0.24] }).put(model('saint'), place(0, 0.5, 0.05, 0, 0.92));
+      if (side) K.add(box(1.0, 0.34, 0.5), H.pale, { p: [0, 0.34, 0.24] }).stand('saint', place(0, 0.5, 0.05, 0, 0.92));
       for (const q of [-1, 1]) {
         const c = Math.min(H0 * 0.72, 4.2);
         K.add(cyl(0.12, 0.14, c, 8, true), H.pale, { p: [q * (wide / 2 - 0.04), c / 2, 0.36], tex: ['vein', 0.2] }).add(cyl(0.24, 0.13, 0.3, 8), H.gold, { p: [q * (wide / 2 - 0.04), c, 0.36] });

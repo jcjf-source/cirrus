@@ -113,6 +113,7 @@ export class Cape {
     this.heavy = torn ? WOOL.heavy : 18;
     this.lift = torn ? WOOL.lift : 1;
     this.torn = torn;
+    this.lie = 0.17;
     this.spread = torn ? 10 : 0; // how hard it is drawn out towards its corners
     this.sag = torn ? -0.24 : 0.2; // his is slung between the shoulder plates and dips in the middle
     g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage));
@@ -153,6 +154,11 @@ export class Cape {
         C.setXYZ(j * W + i, c.r, c.g, c.b);
       }
     C.needsUpdate = true;
+  }
+  // how it hangs from this suit: how long it is, how high and how far back its top edge is pinned, how much its corners rise, and how
+  // far behind him it lies
+  hang({ len = 0.98, top = 0.578, back = -0.182, sag = -0.24, lie = 0.17 } = {}) {
+    Object.assign(this, { len, top, back, sag, lie });
   }
   update(dt, torso, root, wind, gale = 0) {
     const { W, H, U, R, p, v, o, a, pin } = this,
@@ -259,7 +265,7 @@ export class Cape {
           // it may billow, but never folds up over his head
           const roof = pin[1] + 0.3 * s * R[(k / 3 / W) | 0];
           if (p[k + 1] > roof) p[k + 1] = roof;
-          const fw = -(dx * bx + dz * bz) + (y > 1.1 * s ? 0.17 : 0.14) * s * (1 + (thick - 1) * (up > 0 ? 1 : 0));
+          const fw = -(dx * bx + dz * bz) + (y > 1.1 * s ? this.lie : 0.14) * s * (1 + (thick - 1) * (up > 0 ? 1 : 0));
           if (fw > 0) {
             p[k] += bx * fw * 0.6;
             p[k + 2] += bz * fw * 0.6;
@@ -361,6 +367,13 @@ export class Waistcloth {
     this.m.castShadow = true;
     this.m.frustumCulled = false;
     this.m.renderOrder = 2;
+  }
+  // how much of him it covers: 'all' round, only the 'front', or 'none'
+  cover(how) {
+    if (how === this.covers) return;
+    this.covers = how;
+    const quads = PANELS.map((cols) => (cols.length - 1) * (ROWS - 1) * 6);
+    this.g.setDrawRange(0, { all: Infinity, front: quads[0], none: 0 }[how]);
   }
   fitThighs(padding) {
     if (padding === this.padding) return;
