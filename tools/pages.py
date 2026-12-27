@@ -6,7 +6,7 @@ Places are written in the painting's own pixels, 2720 across, here and in the sc
 turned round first, and places in it are written as they are after."""
 import sys
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 from locals import Skin, fold, grainy, plain, soft
 from gear import healed
 from shelf import grown, opened, picked
@@ -354,7 +354,78 @@ def votary():
 # candle: not yet painted
 
 
-# bellbearer: not yet painted
+def bellbearer():
+    S = Mob('bellbearer', 'turnaround_07_bellbearer.jpg')
+    A, C, B = S.art, 455, 1867
+    # old bronze is no porcelain: it stays as deep as it is painted
+    bronze = np.clip(S.raw * np.array([0.9, 0.84, 0.76], np.float32), 0, 255)
+
+    def line(pts, w):
+        """a stroke w wide through places"""
+        im = Image.new('L', S.solid.shape[::-1], 0)
+        ImageDraw.Draw(im).line([tuple(p) for p in pts], fill=255, width=w, joint='curve')
+        return np.asarray(im) > 0
+
+    def clear(art, hole, box, mirror=None):
+        """What lies under a chain or a candle: the other half of the thing where that can be seen, and else what is round it"""
+        l, t, r, b = box
+        a, h = art[t:b, l:r].copy(), hole[t:b, l:r].copy()
+        if mirror:
+            x = np.clip(2 * mirror - np.arange(l, r), l, r - 1) - l
+            free = h & ~grown(h, 2)[:, x]
+            a[free] = a[:, x][free]
+            h &= ~free
+        out = art.copy()
+        out[t:b, l:r] = healed(a, h)
+        return out
+    # his chains hang before his breast, and are things of their own; so are the candles
+    chains = line([(425, 210), (375, 250), (345, 290), (336, 330), (345, 400), (352, 490), (380, 525), (412, 550)], 36) | line([(490, 210), (535, 235), (565, 285), (576, 330), (566, 400), (558, 490), (530, 525), (500, 550)], 36)
+    wax = S.poly([(208, 350), (262, 350), (290, 380), (290, 425), (262, 432), (208, 440)], [(632, 350), (680, 360), (708, 400), (706, 445), (650, 436), (632, 425)])
+    front = clear(A, chains | wax, (190, 180, 730, 600))
+    S.view('front', (90, 360, 822, 1415), 0.56, art=front)
+    # his right arm hides his flank, the stole what is before that
+    steel = (1240, 1230, 1262, 1290)
+    top = clear(A, S.poly([(1175, 340), (1285, 340), (1285, 442), (1175, 442)]), (1090, 330, 1360, 590))
+    S.view('side', (1098, 350, 1392, 1412), 0.6, art=top)
+    S.view('flank', (1180, 440, 1425, 830), 0.42, art=S.cover(A, S.poly([(1100, 300), (1340, 420), (1392, 560), (1372, 840), (1100, 840)]) | line([(1360, 500), (1385, 545)], 40), steel), shrink=-99)
+    S.view('hip', (1155, 745, 1360, 970), 0.6, art=clear(A, S.poly([(1190, 690), (1290, 690), (1296, 800), (1318, 880), (1325, 960), (1300, 965), (1262, 945), (1230, 925), (1205, 850), (1205, 790)]), (1150, 680, 1365, 975)), shrink=-99)
+    S.view('back', (1505, 360, 1735, 1412), 0.52, art=clear(A, S.poly([(1605, 340), (1690, 340), (1690, 432), (1650, 442), (1605, 445)]), (1505, 340, 1735, 600)))
+    # the head, and what is wound about it
+    S.view('mask', (393, 278, 518, 452), 1.0, art=S.pale)
+    S.view('maskS', (1256, 278, 1406, 455), 0.9, art=S.cover(S.pale, S.poly([(1320, 260), (1352, 260), (1352, 338), (1320, 338)]), (1290, 296, 1316, 324)))
+    r = np.hypot(S.xx - C, S.yy - 322)
+    ring = clear(A, chains | ((r < 57) & (S.yy < 420)) | ((np.abs(S.xx - C) < 64) & (S.yy > 322)), (330, 180, 582, 440))
+    rays = S.poly([(449, 260), (461, 260), (458, 184), (452, 184)], [(334, 316), (576, 316), (576, 328), (334, 328)], [(372, 240), (384, 236), (425, 278), (415, 288)], [(538, 240), (526, 236), (485, 278), (495, 288)])
+    S.view('halo', (332, 182, 580, 404), 0.9, art=ring, mask=(r < 91) & (S.yy < 330) | rays | S.poly([(368, 320), (542, 320), (546, 360), (532, 402), (378, 402), (364, 360)]))
+    # the bell: from behind, and from his right
+    hangs = line([(1838, 200), (1790, 232), (1755, 262), (1727, 300), (1714, 330), (1740, 352), (1800, 385), (1867, 425), (1930, 452), (1980, 487), (2020, 525), (2050, 585)], 38) | line([(1960, 262), (1992, 290), (2008, 320), (1994, 345), (1940, 378), (1867, 420), (1800, 460), (1745, 497), (1700, 535), (1688, 600)], 38) | S.poly([(1885, 185), (1980, 180), (1990, 318), (1920, 318), (1870, 270)])
+    S.view('bellB', (1640, 140, 2094, 800), 0.62, art=clear(bronze, hangs, (1640, 135, 2100, 800), B))
+    off = line([(950, 345), (922, 395), (935, 430), (975, 470), (1020, 512), (1060, 552), (1100, 588), (1160, 620)], 46) | line([(1125, 195), (1080, 212)], 30) | S.poly([(1010, 170), (1100, 180), (1100, 240), (1128, 256), (1110, 345), (1040, 330), (1012, 262)])
+    S.view('bellS', (780, 200, 1150, 770), 0.62, art=clear(bronze, off, (770, 140, 1190, 790)))
+    # cloth
+    S.view('stole', (268, 572, 352, 1080), 0.62, mask=S.solid & S.poly([(296, 572), (346, 572), (342, 900), (338, 1040), (326, 1010), (318, 1052), (304, 1045), (292, 1062), (270, 1078), (285, 800)]))
+    tab = S.poly([(412, 790), (498, 790), (512, 900), (522, 1100), (512, 1185), (494, 1160), (482, 1212), (470, 1215), (454, 1262), (440, 1215), (425, 1175), (412, 1222), (398, 1225), (392, 1090), (398, 900)])
+    S.view('tabard', (388, 785, 526, 1264), 0.62, art=S.cover(A, S.poly([(395, 780), (515, 780), (508, 950), (455, 1012), (402, 950)]), (430, 1015, 480, 1075)), mask=tab & S.solid)
+    ragged = S.poly([(1755, 765), (1980, 765), (2065, 960), (2128, 1250), (2095, 1262), (1868, 1268), (1640, 1262), (1610, 1230), (1668, 960)]) & ~S.poly([(1672, 1135), (1800, 1150), (1800, 1420), (1672, 1420)], [(1932, 1150), (2055, 1135), (2055, 1420), (1932, 1420)])
+    rag = S.cover(A, S.poly([(1640, 760), (1768, 760), (1745, 880), (1722, 925), (1655, 965)], [(2094, 760), (1966, 760), (1989, 880), (2012, 925), (2079, 965)], [(1810, 740), (1920, 740), (1920, 815), (1810, 815)]), (1820, 830, 1900, 900))
+    legs = (S.yy > 1135) & (np.abs(np.abs(S.xx - B) - 122) < 66) & ((S.art @ LUM) > 78)
+    # what shows of his calves between the rags is dyed as they are, and the rags cut again
+    rag = S.cover(rag, grown(legs, 5), (1850, 1100, 1900, 1180), 2)
+    teeth = S.poly(*[[(B + d * x, y) for x, y in [(60, 1000), (190, 1000), (200, 1205), (178, 1180), (166, 1158), (158, 1122), (146, 1138), (139, 1168), (124, 1198), (113, 1212), (103, 1172), (90, 1118), (82, 1152), (72, 1205), (60, 1180)]] for d in (-1, 1)])
+    calf = (S.yy > 1112) & (np.abs(np.abs(S.xx - B) - 128) < 60)
+    S.view('clothB', (1608, 765, 2130, 1268), 0.55, art=rag, mask=np.where(calf, teeth, (S.solid | (S.yy < 1000)) & ragged))
+    S.view('clothS', (1088, 765, 1292, 1255), 0.6, art=S.cover(A, S.poly([(1160, 740), (1400, 740), (1400, 900), (1282, 965), (1240, 966), (1160, 920)]), (1190, 980, 1250, 1040)), mask=(~S.dim | (S.yy < 1100)) & S.poly([(1150, 765), (1292, 765), (1280, 900), (1268, 980), (1254, 1100), (1243, 1242), (1234, 1235), (1204, 1205), (1180, 1215), (1158, 1240), (1144, 1200), (1130, 1215), (1112, 1200), (1096, 1252), (1090, 1235), (1108, 1080), (1130, 900)]))
+    # his lantern of a mace
+    burns = S.poly([(2315, 380), (2400, 380), (2400, 470), (2388, 520), (2374, 520), (2366, 580), (2325, 580)], [(2550, 380), (2475, 380), (2475, 470), (2488, 520), (2502, 520), (2510, 580), (2550, 580)])
+    S.view('mace', (2302, 142, 2562, 1424), 0.56, art=clear(np.clip(bronze * 1.1, 0, 255), burns, (2300, 280, 2565, 600)))
+    S.stuff('mail', (218, 622, 262, 654), 130, 1.0)
+    S.stuff('dim', (1720, 705, 1800, 740), 90, 0.75)
+    S.flat('hide', (384, 786, 400, 800), 60, 1.0, 0.14)
+    S.flat('steel', steel, 60, 1.08, 0.06)
+    S.flat('gold', (604, 420, 612, 470), 60, 0.95, 0.14)
+    S.flat('link', (940, 430, 990, 480), 60, 0.5, 0.3)
+    S.flat('wax', (2330, 415, 2350, 435), 60, 1.05, 0.05)
+    S.save()
 
 
 # seraph: not yet painted
@@ -370,5 +441,5 @@ def votary():
 
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary']:
+    for n in sys.argv[1:] or ['porter', 'wickrunner', 'waxknight', 'lampthief', 'prefect', 'page', 'imp', 'stall', 'votary', 'bellbearer']:
         globals()[n]()
