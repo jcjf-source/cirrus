@@ -1,6 +1,6 @@
 // Freestanding pieces are shared by local enemies, offerings and the hunt.
 // Painted props share their materials. Fallback shapes only share geometry.
-import { T, Geo, sph, tor, cone, cyl, ico, box, pbr } from './gfx.js';
+import { T, DAY, Geo, sph, tor, cone, cyl, ico, box, pbr } from './gfx.js';
 import { BITE, HOOK, REACH } from './orchard.js';
 import { propHere, prop } from './realmprops.js';
 
@@ -67,6 +67,16 @@ export function bramble() {
 export function groundBand(r, inner, colour, opacity = 0.86) {
   const mesh = new T.Mesh(new T.RingGeometry(inner, r, 56),
     new T.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false, opacity, side: T.DoubleSide, toneMapped: false }));
+  // on white ground a thin band is drawn wider and in deeper ink, with a dark line down each side
+  if (inner > r * 0.7) mesh.material.onBeforeCompile = (s) => {
+    s.uniforms.day = DAY;
+    s.uniforms.rim = { value: new T.Vector2(inner / r - (1 - inner / r) * 0.6, 1) };
+    s.vertexShader = 'varying vec2 vRim; uniform float day; uniform vec2 rim;\n' + s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvRim=uv*2.-1.; if(day>.5&&length(vRim)<.999){ float k=rim.x/length(vRim); vRim*=k; transformed.xy*=k; }');
+    s.fragmentShader = 'varying vec2 vRim; uniform float day; uniform vec2 rim;\n' + s.fragmentShader.replace('#include <opaque_fragment>',
+      `if(day>.5){ float l=length(vRim), e=min(l-rim.x,rim.y-l)/(rim.y-rim.x); vec3 k=pow(outgoingLight,vec3(1.7))*.62; outgoingLight=mix(k*.16,k,smoothstep(.16,.26,e)); }
+      #include <opaque_fragment>`);
+  };
   mesh.rotation.x = -PI / 2;
   mesh.position.y = 0.115;
   return mesh;

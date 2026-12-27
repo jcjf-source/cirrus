@@ -49,8 +49,8 @@ function pavilion(K) {
 function bower(K) {
   for (const z of [-0.8, 0.8]) {
     for (const d of [-1, 1]) pillar(K, d * 3, z, 3.9, 0.26);
-    for (const [r, k] of [[3, 0.14], [2.72, 0.06]]) {
-      K.add(tor(r, k, 28, PI), H.gold, { p: [0, 3.82, z] });
+    for (const [r, k, c] of [[3, 0.14, H.marble], [2.72, 0.05, H.gold]]) {
+      K.add(tor(r, k, 28, PI), c, { p: [0, 3.82, z] });
     }
   }
   for (let i = 0; i <= 12; i++) {
@@ -68,7 +68,7 @@ export function furnishGallery(w, p, S, plan, y) {
   });
   for (const { kind, x, z, yaw, scale } of plan.gallery) {
     if (kind === 'cherry') {
-      cherryTree(S, w.bloom, R, x, y, z, scale);
+      cherryTree(S, w.bloom, R, x, y, z, scale, H.blossom);
       fallenPetals(S, R, x, y + 0.01, z, 1.85, 33);
     } else if (kind === 'fire') {
       brazier(S, x, y, z, scale);
@@ -84,7 +84,7 @@ export function furnishGallery(w, p, S, plan, y) {
       }
       const m = place(x, y, z, yaw, scale);
       S.put(pieces.get(kind), m);
-      if (kind === 'bower') bloom(w.bloom, R, roses, m, { size: 0.37, thick: w.rich ? 14 : 8 });
+      if (kind === 'bower') bloom(w.bloom, R, roses, m, { size: 0.37, thick: w.rich ? 14 : 8, tones: H.blossom });
     }
   }
 }

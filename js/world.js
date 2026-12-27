@@ -3,7 +3,7 @@ import { T, glowMat, pbr, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } fr
 import { PALETTES, ISLES } from './data.js';
 import { thrift } from './thrift.js';
 import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
-import { skyDome, cloudSea, cumulus, storm, SEA } from './sky.js';
+import { skyDome, cloudSea, cumulus, storm, SEA, GAIN } from './sky.js';
 import { Scenery, chestMesh, pagoda } from './scenery.js';
 import { Halcyon, folly } from './halcyon.js';
 import { galleon } from './galleon.js';
@@ -60,6 +60,14 @@ export function layout(seed, first, turn = 0, length = null, venue = null) {
 }
 
 // Over a storm the air is full of things that burned: gold dust hanging in the light, flakes of ash with an ember still in them, and now and then a petal
+// one petal, cupped, broad at one end and nicked there
+const petalGeo = () => {
+  const g = new T.BufferGeometry(),
+    P = [[-0.1, 0, 0.012], [-0.03, 0.05, 0.03], [-0.03, -0.05, 0.03], [0.07, 0.056, 0.03], [0.07, -0.056, 0.03], [0.055, 0, 0], [-0.02, 0, 0]];
+  g.setAttribute('position', new T.Float32BufferAttribute(P.flat(), 3));
+  g.setIndex([0, 6, 1, 0, 2, 6, 6, 3, 1, 6, 5, 3, 6, 2, 4, 6, 4, 5]);
+  return g;
+};
 const ashMat = (uniforms) =>
   new T.ShaderMaterial({
     uniforms,
@@ -136,6 +144,8 @@ class Ground {
     this.fires?.();
     this.haze?.();
     const lit = [...this.lamps, ...this.glints];
+    // in broad daylight a fire lights very little
+    if (this.pal.bright) for (const l of this.lamps) (l[3] *= 0.3), (l[4] ??= 0), (l[5] ??= 0xffdcae);
     if (lit.length) this.g.add(pools(lit, this.time));
     yield;
     stage('Assembling the scenery');
@@ -280,7 +290,8 @@ class Ground {
 
   /* ---------- sky ---------- */
   sky() {
-    this.fog = new T.Fog(this.pal.fog, 48, this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
+    this.fog = new T.Fog(this.pal.fog, 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
+    if (this.pal.bright) this.fog.color.multiplyScalar(GAIN);
     this.g.add(skyDome(this.pal, this.time));
   }
   clouds() {
@@ -292,7 +303,7 @@ class Ground {
       B.z1 = Math.max(B.z1, p.z);
     }
     this.g.add(cloudSea(this.pal, this.time, this.lay.P));
-    if (this.pal.style) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich));
+    if (this.pal.style && !this.pal.bright) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich));
     const im = cumulus(this.pal, this.R, B, this.lay.P, this.rich);
     this.g.add(im);
     this.anim.push((t) => {
@@ -428,9 +439,10 @@ class Ground {
   air() {
     const R = this.R,
       pal = this.pal,
-      N = this.rich ? (pal.style ? 260 : 150) : pal.style ? 120 : 70,
+      embers = pal.style && !pal.bright,
+      N = this.rich ? (embers ? 260 : 150) : embers ? 120 : 70,
       g = new T.InstancedBufferGeometry(),
-      q = pal.style ? new T.PlaneGeometry(1, 1) : new T.PlaneGeometry(0.17, 0.11);
+      q = embers ? new T.PlaneGeometry(1, 1) : pal.bright ? petalGeo() : new T.PlaneGeometry(0.17, 0.11);
     g.index = q.index;
     g.setAttribute('position', q.attributes.position);
     const sd = new Float32Array(N * 4);
@@ -445,7 +457,7 @@ class Ground {
     });
     const m = new T.Mesh(
       g,
-      pal.style ? ashMat(u) : new T.ShaderMaterial({
+      embers ? ashMat(u) : new T.ShaderMaterial({
         uniforms: u,
         side: T.DoubleSide,
         vertexShader: `attribute vec4 sd; uniform float t; uniform vec3 c; varying float k; void main(){ vec3 B=vec3(40.,15.,36.); vec3 s=sd.xyz*B+vec3(t*(1.6+sd.w),-t*(.55+sd.w*.5),t*(.5+sd.w*.4)); s.x+=sin(t*.9+sd.w*40.)*.8; vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.5; float a=t*(1.5+sd.w*2.)+sd.x*30.; vec3 p=position; p.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.yz; p.xy=mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7))*p.xy; k=sd.w; vec3 e=smoothstep(B*.5,B*.42,abs(w-c)); gl_Position=projectionMatrix*viewMatrix*vec4(w+p*min(e.x,e.z)*(1.+sd.z*.7)*smoothstep(3.,9.,distance(w,cameraPosition)),1.);}`,
