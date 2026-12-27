@@ -79,43 +79,39 @@
   background-color: #110f16c9;
 }
 .route-view {
+  --chart-bg: url('art/ui/chart-firmament.webp');
+  --chart-base: #0b0c14;
   isolation: isolate;
   position: relative;
   display: flex;
   flex-direction: column;
   padding: 20px 12px;
   overflow: hidden;
-  background: radial-gradient(ellipse at 58% 55%, #5234576b, transparent 60%),
-    radial-gradient(ellipse at 18% 70%, #36557661, transparent 64%), #0b0c14f2;
+  background-color: var(--chart-base);
+}
+.route-view[data-realm=shelf] {
+  --chart-bg: url('art/ui/chart-shelf.webp');
+  --chart-base: #0b0c14;
 }
 .route-view[data-realm=orchards] {
-  background: radial-gradient(ellipse at 54% 56%, #78463558, transparent 58%),
-    radial-gradient(ellipse at 80% 27%, #29595f78, transparent 66%), #100d16f2;
+  --chart-bg: url('art/ui/chart-orchards.webp');
+  --chart-base: #100d16;
 }
 .route-view::before, .route-view::after {
   position: absolute;
+  inset: 0;
   content: '';
-  z-index: -1;
   pointer-events: none;
 }
 .route-view::before {
-  inset: 0;
-  opacity: .55;
-  background-image: radial-gradient(1px at 33px 86px, #f6d786, transparent),
-    radial-gradient(1px at 80px 29px, #fbe3ab, transparent),
-    radial-gradient(1.5px at 41px 13px, #fbe3ab, transparent);
-  background-size: 68px 106px, 135px 93px, 198px 152px;
+  z-index: -2;
+  background: var(--chart-bg) center 52% / cover no-repeat;
+  opacity: .9;
 }
 .route-view::after {
-  width: min(65%, 580px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  top: 54%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: repeating-conic-gradient(from 8deg, #cfac7845 0 .28deg, transparent .35deg 4deg);
-  mask: radial-gradient(closest-side, transparent 56%, black 56% 59%, transparent 59% 93%, black 93%);
-  opacity: .75;
+  z-index: -1;
+  background: linear-gradient(to bottom, #0b0c14cc 0%, transparent 19%, transparent 84%, #0b0c14cc 100%),
+    radial-gradient(ellipse at 50% 52%, transparent 48%, #0b0c1499 100%);
 }
 .region-title { margin-inline: auto; text-align: center; max-width: 540px; }
 .region-title h3 { margin: 4px 0 7px; font-size: clamp(21px, 2vw, 30px); color: #ffebc2; }
