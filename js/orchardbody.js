@@ -16,6 +16,7 @@ export function dress(mat, who) {
     all = STUFF(who).map((n) => rig.stuff[n]),
     n = all.length,
     { size } = rig.maps,
+    lift = (rig.lift ?? 0).toFixed(2), // how much of itself it shows where no light falls
     base = mat.onBeforeCompile,
     u = mat.userData.u;
   u.uRim.value.multiplyScalar(0.4); // most of it is black
@@ -54,9 +55,9 @@ export function dress(mat, who) {
           `diffuseColor.rgb=skin*mix(1.28,1.6,max(gilt,vShine.x)); metalnessFactor=max(mix(.06,.66,gilt)*(1.-dull),vShine.x); roughnessFactor=mix(mix(.4,.36,gilt),.84,dull)+.1*gP; if(vShine.x>.01) roughnessFactor=vShine.y+.08*gP;
           #include <lights_physical_fragment>`,
         )
-        .replace('#include <opaque_fragment>', 'outgoingLight+=skin*skin*.28*(1.-vShine.x); outgoingLight*=1.-.7*uGone; outgoingLight+=skin*vShine.w*uHeat*3.;\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', `outgoingLight+=skin*(skin*.28+${lift})*(1.-vShine.x); outgoingLight*=1.-.7*uGone; outgoingLight+=skin*vShine.w*uHeat*3.;\n#include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'orchard' + n;
+  mat.customProgramCacheKey = () => 'orchard' + n + '_' + lift;
   return u;
 }
 
@@ -158,6 +159,7 @@ export class Hung {
     this.r = [...this.b.map((b) => at(b.inv.clone().invert())), end.clone().applyMatrix4(I)]; // where each stood
     this.by = by;
     this.f = by && this.r.map((p) => p.clone().applyMatrix4(this.up.inv.clone().invert()).applyMatrix4(by.inv));
+    this.q = this.b.map((b) => new T.Quaternion().setFromRotationMatrix(I.clone().multiply(b.inv.clone().invert()))); // and which way it was turned
     this.l = this.r.slice(1).map((p, i) => p.distanceTo(this.r[i]));
     this.x = this.r.map((p) => p.clone());
     this.o = this.r.map((p) => p.clone());
@@ -205,6 +207,7 @@ export class Hung {
       A.subVectors(r[i + 1], r[i]).normalize().applyQuaternion(QP);
       B.subVectors(x[i + 1], x[i]).normalize();
       QW.setFromUnitVectors(A, B).multiply(QP);
+      QW.multiply(this.q[i]);
       this.b[i].quaternion.copy(QL).invert().multiply(QW);
       QL.copy(QW);
     }

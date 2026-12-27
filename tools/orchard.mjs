@@ -99,7 +99,7 @@ export async function sculpted(url, name, groups, file = 'boss_' + name) {
   let left = jobs.length;
   if (left) await new Promise((ok, no) => {
     // leave the machine some room
-    for (let i = 0; i < min(jobs.length, max(1, os.availableParallelism() - 5)); i++) {
+    for (let i = 0; i < min(jobs.length, +process.env.THREADS || max(1, os.availableParallelism() - 5)); i++) {
       const w = new Worker(fileURLToPath(url)),
         next = () => (jobs.length ? w.postMessage(jobs.shift()) : w.terminate());
       w.on('message', ([j, m]) => ((done[j] = m), next(), --left || ok()));
