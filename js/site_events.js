@@ -104,7 +104,7 @@ function strike(g, o, t) {
   const { from, lane, r } = t;
   const inside = lane ? (x, z) => inLane(lane, x, z) : (x, z) => Math.hypot(x - from.x, z - from.z) <= r;
   const dmg = scaleDmg(g.threat) * 28;
-  g.blow(from, inside, dmg);
+  g.blow(from, inside, dmg, 'enemy', lane ? 'jet' : 'pear');
   // Only an active altar can be scarred. A vessel broken before the end
   // of its warning cannot finish the shot.
   if (o.key === 'watch' && g.shrine.on && inside(g.shrine.x, g.shrine.z)) g.scar(g.shrine, dmg);

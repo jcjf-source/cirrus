@@ -283,7 +283,7 @@ export const BossFight = (Base) =>
 
     /* ---------- things she throws ---------- */
     // feathers that fly in a curve. list: { a: angle, t: when it leaves, v: speed, curl: radians a second }
-    plumes(x, z, list, dmg) {
+    plumes(x, z, list, dmg, move) {
       const p = this.p,
         n = list.length,
         dur = Math.max(...list.map((f) => f.t + 19 / f.v)),
@@ -310,7 +310,7 @@ export const BossFight = (Base) =>
             q.r = 0.4 * Math.min(1, 0.3 + t * 4);
             fly.list.push(q);
             if (Math.hypot(p.x - X, p.z - Z) < 0.7 && this.hero.lift < 1 && !p.dead && p.inv <= 0) {
-              this.bossHit(dmg);
+              this.bossHit(dmg, null, move);
               f.gone = true;
               this.fx.burst(X, 1, Z, 6, [DANGER, 0xffffff], 5);
             }
@@ -337,7 +337,7 @@ export const BossFight = (Base) =>
         this.fx.wall(x, z, gap + PI, arc, r, 1.9, k * 0.5, 0xc9741e, 0xfff0c4, al, seed);
         this.fx.wall(x, z, gap + PI, arc, r + 0.05, 0.5, k * 0.5, DANGER, 0xffb09a, al, seed + 0.4);
         if (!done && Math.abs(d - r) < 0.5 && this.hero.lift < 1 && Math.abs(angDiff(gap, Math.atan2(p.x - x, p.z - z))) > half + 0.03)
-          done = this.bossHit(dmg);
+          done = this.bossHit(dmg, null, 'clap');
       });
     }
 
@@ -360,7 +360,7 @@ export const BossFight = (Base) =>
             sweep(this, e, e, f, 9.2, 1.05, s ? -1 : 1);
             sfx('heavy');
             this.shake(0.4);
-            if (Math.hypot(p.x - e.x, p.z - e.z) < 9.3 && Math.abs(angDiff(f, Math.atan2(p.x - e.x, p.z - e.z))) < 1.05) this.bossHit(dm * 1.25);
+            if (Math.hypot(p.x - e.x, p.z - e.z) < 9.3 && Math.abs(angDiff(f, Math.atan2(p.x - e.x, p.z - e.z))) < 1.05) this.bossHit(dm * 1.25, null, 'sweep');
           });
         });
       end(n * beat + 0.15, 1.2);
@@ -383,7 +383,7 @@ export const BossFight = (Base) =>
             land(this, e, x, z, r);
             this.shake(0.2);
             sfx('boom');
-            if (Math.hypot(p.x - x, p.z - z) < r + 0.2) this.bossHit(dm);
+            if (Math.hypot(p.x - x, p.z - z) < r + 0.2) this.bossHit(dm, null, 'spears');
           });
         });
       end(n * 0.24 + 0.95, 0.75);
@@ -399,7 +399,7 @@ export const BossFight = (Base) =>
           const n = 20,
             off = k * 0.16,
             gap = rand(n) | 0;
-          for (let j = 0; j < n; j++) if ((j + n - gap) % n > 2) this.shoot(e.x, e.z, off + (j / n) * TAU, 6.2, dm * 0.55, 0.32, { telegraph: 'boss', look: QUILL });
+          for (let j = 0; j < n; j++) if ((j + n - gap) % n > 2) this.shoot(e.x, e.z, off + (j / n) * TAU, 6.2, dm * 0.55, 0.32, { telegraph: 'boss', look: QUILL, move: 'rings' });
           this.fx.crest(e.x, e.z, 0.6, 3, 1.8, 0xd99a3e, 0xfff6da, { of: 1, dur: 0.45, lean: 0.4 });
           this.fx.blast(e.x, e.z, 3.6, 0x8a5a1e, 0xfff0c4, 0.45);
           sfx('bolt');
@@ -469,11 +469,11 @@ export const BossFight = (Base) =>
         const L = [];
         for (let r = 0; r < rows; r++)
           for (let j = 0; j < arms; j++) L.push({ a: a0 + (j / arms) * TAU + r * 0.2 * dir, t: r * 0.17, v: 6.2, curl: 0.42 * dir });
-        this.plumes(e.x, e.z, L, dm * 0.55);
+        this.plumes(e.x, e.z, L, dm * 0.55, 'plumes');
         land(this, e, e.x, e.z, 3.8);
         this.shake(0.55);
         sfx('big');
-        if (Math.hypot(p.x - e.x, p.z - e.z) < 3.8) this.bossHit(dm * 1.2);
+        if (Math.hypot(p.x - e.x, p.z - e.z) < 3.8) this.bossHit(dm * 1.2, null, 'cocoon');
         for (let r = 1; r < rows; r += 3) at(r * 0.17, () => sfx('bolt'));
       });
       at(t + 0.35, () => pose('spread'));
@@ -528,7 +528,7 @@ export const BossFight = (Base) =>
               }
               if (!done && Math.hypot(p.x - e.x, p.z - e.z) < 2.5) {
                 done = true;
-                if (this.bossHit(dm * 1.2)) {
+                if (this.bossHit(dm * 1.2, null, 'charge')) {
                   p.vx += Math.cos(f) * 12;
                   p.vz -= Math.sin(f) * 12;
                 }
@@ -588,7 +588,7 @@ export const BossFight = (Base) =>
             Z = p.z - e.z,
             al = X * Math.sin(f) + Z * Math.cos(f),
             ac = Math.abs(X * Math.cos(f) - Z * Math.sin(f));
-          if (al > 0 && ac < 1.35 && tk <= 0 && this.bossHit(dm * 0.6)) tk = 0.35;
+          if (al > 0 && ac < 1.35 && tk <= 0 && this.bossHit(dm * 0.6, null, 'beam')) tk = 0.35;
           return l > 0;
         });
       });
@@ -622,7 +622,7 @@ export const BossFight = (Base) =>
         this.fx.crest(B.x, B.z, 1, B.r, 3, 0xc9741e, 0xfff0c4, { of: 1, dur: 0.7, lean: 0.15 });
         this.fx.ring(B.x, B.z, B.r, 0xffe0a0, 0.6);
         for (const s of S) this.fx.crest(s.x, s.z, 3.2, 2.7, 2.2, 0x3a1a78, 0xd3b4ff, { of: 3, dur: 0.6, lean: -0.1 }); // the light breaks round them
-        if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < 3)) this.bossHit(dm * 2);
+        if (!S.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < 3)) this.bossHit(dm * 2, null, 'judge');
       });
       end(t + 0.35, 1.2);
     }
@@ -666,7 +666,7 @@ export const BossFight = (Base) =>
             e.x,
             e.z,
             Array.from({ length: 9 }, (_, j) => ({ a: a + (j / 9) * TAU, t: 0, v: 5, curl: i ? -0.2 : 0.2 })),
-            dm * 0.5,
+            dm * 0.5, 'quills',
           );
           sfx('bolt');
         });
@@ -693,7 +693,7 @@ export const BossFight = (Base) =>
           this.fx.crest(B.x, B.z, 1.5, B.r, 3.2, 0xc9741e, 0xfff0c4, { of: 1, dur: 0.7, lean: 0.15 });
           this.shake(0.9);
           sfx('big');
-          this.bossHit(dm * 1.7);
+          this.bossHit(dm * 1.7, null, 'pray');
           return false;
         }
         // broken in time

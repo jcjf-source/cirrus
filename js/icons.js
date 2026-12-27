@@ -1,6 +1,6 @@
 // The pictures of the menus. All are paintings, cut from concept-art/ by tools/uikit.py, but for the islands and the loudspeaker, which are drawn here as SVG.
 import { BASES } from './items.js';
-import { PORTRAITS, ITEM_ART, STAGE_ART } from './icon_index.js';
+import { PORTRAITS, FOE_ART, ITEM_ART, STAGE_ART } from './icon_index.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
 export const skillArt = (id) => pic(id);
 export const glyph = (id) => pic('glyph-' + id);
@@ -12,6 +12,9 @@ export function bossArt(id, met = true) {
   const key = id === 'banquet' && !PORTRAITS.has(id) ? 'table' : id;
   return pic('boss-' + (met && PORTRAITS.has(key) ? key : 'other'), 'emblem ' + (met ? '' : 'unmet'));
 }
+
+// Artists can deliver portraits in batches. Never request a missing painting.
+export const foeArt = id => FOE_ART.has(id) ? pic('foe-' + id, 'emblem') : '';
 
 /* ---------- what can be worn ---------- */
 // A base can get its own icon before the matching blade or set model is ready.

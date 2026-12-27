@@ -923,7 +923,7 @@ function moves(g, e) {
       l -= w;
       e.x += sin(f) * w;
       e.z += cos(f) * w;
-      if (!hit && g.hero.lift < 2.4 && g.blow(e, (x, z) => under(e, x, z), dmg)) {
+      if (!hit && g.hero.lift < 2.4 && g.blow(e, (x, z) => under(e, x, z), dmg, 'boss', 'cross')) {
         hit = true;
         const s = sin(f) * (p.z - e.z) - cos(f) * (p.x - e.x) > 0 ? -1 : 1;
         p.vx += sin(f) * 9 + cos(f) * s * 9;
@@ -1024,7 +1024,7 @@ function shock(g, x, z, R, v, dmg) {
         g.fx.mote(x + sin(a) * r, 0.2, z + cos(a) * r, { c: pick([0xffe0c0, 0xffffff]), vy: 2.4, s: 0.5, l: 0.35 });
       }
     }
-    if (!done && fade > 0.4 && abs(d - r) < 0.5 && g.hero.lift < 0.7) done = g.bossHit(dmg, { x, z });
+    if (!done && fade > 0.4 && abs(d - r) < 0.5 && g.hero.lift < 0.7) done = g.bossHit(dmg, { x, z }, 'shock');
   });
 }
 
@@ -1049,7 +1049,7 @@ const MOVES = {
           sweep(g, e, { x, z }, f, 9.6, 1.12, s ? -1 : 1);
           sfx('heavy');
           g.shake(0.45);
-          g.blow(e, (X, Z) => g.hero.lift < 1.6 && hypot(X - x, Z - z) < 9.5 && abs(angDiff(f, atan2(X - x, Z - z))) < 1.08, dm * 1.15);
+          g.blow(e, (X, Z) => g.hero.lift < 1.6 && hypot(X - x, Z - z) < 9.5 && abs(angDiff(f, atan2(X - x, Z - z))) < 1.08, dm * 1.15, 'boss', 'reap');
         });
       });
     end(n * beat + 0.1, 1.2);
@@ -1094,7 +1094,7 @@ const MOVES = {
           sfx('big');
           sfx('hoof');
           g.buzz(30);
-          g.blow(e, (X, Z) => hypot(X - x, Z - z) < 4.5, dm * 1.25);
+          g.blow(e, (X, Z) => hypot(X - x, Z - z) < 4.5, dm * 1.25, 'boss', 'stamp');
           shock(g, x, z, two ? 17 : 14, 9.5, dm * 0.6);
         });
       });
@@ -1132,7 +1132,7 @@ const MOVES = {
             g.fx.dust(f.x, f.z, 5, 1.2, 0xe4cdb8);
             g.fx.crack(f.x, f.z, 1.5, 1.2);
             sfx('boom', 0.5, g.pan(f.x));
-            g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < r, dm * (f.keep ? 0.55 : 0.85));
+            g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < r, dm * (f.keep ? 0.55 : 0.85), 'boss', 'fruit');
             if (!f.keep) return pop(f, 2.2);
             f.low = 1;
             const warn = mark('circle', f.x, f.z, { r: 2.7, dur: ripe, a: 0.65 });
@@ -1206,7 +1206,7 @@ const MOVES = {
           clear([f.foe]);
           g.foes = g.foes.filter((k) => k !== f.foe);
           pop(f, 2.7);
-          g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < 2.8, dm * 0.95);
+          g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < 2.8, dm * 0.95, 'boss', 'burst');
         }
         if (f.hit === undefined || !f.s) continue;
         f.hit += s * 2.6;
@@ -1266,7 +1266,7 @@ const MOVES = {
       sfx('boom');
       sfx('shatter');
       g.shake(0.6);
-      g.blow(e, (X, Z) => abs(hypot(X - w.x, Z - w.z) - R) < 0.9, dm * 0.5);
+      g.blow(e, (X, Z) => abs(hypot(X - w.x, Z - w.z) - R) < 0.9, dm * 0.5, 'boss', 'cage');
       inside = hypot(p.x - w.x, p.z - w.z) < R;
       if (inside) g.ui.toast('Cut your way out', 2200);
       for (const o of arms) {
@@ -1285,7 +1285,7 @@ const MOVES = {
         sfx('big');
         g.fx.crest(w.x, w.z, R, 0.4, 2.8, two ? 0x7a2a10 : 0x9c3f63, two ? 0xffc868 : 0xffe9ea, { dur: 0.4, lean: -0.5, of: 5 }); // it shuts
         land(g, e, w.x, w.z, R * 0.8);
-        g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < R, dm * 1.7);
+        g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < R, dm * 1.7, 'boss', 'close');
         inside = false;
       });
       pose('tug');
@@ -1374,7 +1374,7 @@ const MOVES = {
         e.z = B.z + cos(a) * R;
         e.face = a + dir * (PI / 2 + 0.06);
         wake(g, e, e.face, s, 1.5);
-        if (hit <= 0 && g.hero.lift < 2.4 && g.blow(e, (x, z) => under(e, x, z), dm * 1.2)) {
+        if (hit <= 0 && g.hero.lift < 2.4 && g.blow(e, (x, z) => under(e, x, z), dm * 1.2, 'boss', 'lap')) {
           hit = 0.8;
           p.vx -= sin(a) * 14;
           p.vz -= cos(a) * 14;
@@ -1382,7 +1382,7 @@ const MOVES = {
         // it comes off him as he goes
         if (k > n * (two ? 0.36 : 0.46)) {
           n++;
-          g.shoot(B.x + sin(a) * (R - 2), B.z + cos(a) * (R - 2), a + PI + rand(-0.45, 0.45), two ? 6.6 : 5.6, dm * 0.5, 0.34, { l: 3.6, look: boltOf(e) });
+          g.shoot(B.x + sin(a) * (R - 2), B.z + cos(a) * (R - 2), a + PI + rand(-0.45, 0.45), two ? 6.6 : 5.6, dm * 0.5, 0.34, { l: 3.6, shooter: 'boss', move: 'lapShot', look: boltOf(e) });
           shedding(g, e, 4.5, 4, 4);
         }
         return k < TAU;
@@ -1461,7 +1461,7 @@ const MOVES = {
                 if (
                   abs(a) < 2 &&
                   abs((p.x - X) * cos(yaw) - (p.z - Z) * sin(yaw)) < W / 2 - 0.2 &&
-                  g.bossHit(dm * 1.05, { x: X - sin(yaw) * 3, z: Z - cos(yaw) * 3 })
+                  g.bossHit(dm * 1.05, { x: X - sin(yaw) * 3, z: Z - cos(yaw) * 3 }, 'stampede')
                 )
                   done = true;
               });
@@ -1499,7 +1499,7 @@ const MOVES = {
       g.fx.blast(x, z, 4, 0x9c3f63, 0xffe9ea);
       g.shake(0.4);
       sfx('bolt');
-      g.blow(e, (X, Z) => hypot(X - x, Z - z) < 3.5, dm * 0.8);
+      g.blow(e, (X, Z) => hypot(X - x, Z - z) < 3.5, dm * 0.8, 'boss', 'shed');
       e.marks.push(
         g.fx.add(m, T1, (u) => {
           const t = u * T1;
@@ -1524,7 +1524,7 @@ const MOVES = {
             back.setMatrixAt(i, O.matrix);
             if (on && hypot(p.x - X, p.z - Z) < 0.72 && g.hero.lift < 1 && !p.dead && p.inv <= 0) {
               gone[i] = 1;
-              g.hurt(dm * 0.5, { x: X, z: Z });
+              g.hurt(dm * 0.5, { x: X, z: Z, kind: 'boss' }, null, 'return');
               g.fx.burst(X, 1, Z, 6, PINK, 5);
             }
           }
@@ -1580,7 +1580,7 @@ const MOVES = {
           g.fx.scatter(FLAME, w.x, 0.5, w.z, 5, [0xff8a2a, 0xffd070], 4, { up: 1.1, g: -1.5, l0: 0.3, l1: 0.6, s0: 0.5, s1: 0.9 });
           sfx('boom', 0.7, g.pan(w.x));
           g.shake(0.22);
-          if (g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < r + 0.1, dm * 0.95)) p.mx = p.mz = 0;
+          if (g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < r + 0.1, dm * 0.95, 'boss', 'grasp')) p.mx = p.mz = 0;
         });
       });
     end(0.4 + n * gap + t * 0.6, 1.3);

@@ -1,5 +1,6 @@
 // A short, per-hero history for this tab. No snapshots of the world, no
 // enemy references, no writes to saves. Only the last eight wounds are kept.
+import { attackNote } from './attack_notes.js';
 import { FOES, HORDE, SKILLS } from './data.js';
 import { wearingBuild } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
@@ -150,7 +151,7 @@ class Attempt {
       this.bossDamage += landed;
     }
   }
-  wound(hero, src, tell, raw, damage, before, life) {
+  wound(hero, src, tell, raw, damage, before, life, move) {
     if (this.result !== 'live') return;
     this.engage(hero);
     const id = attacker(src, tell);
@@ -163,7 +164,12 @@ class Attempt {
     if (this.court) this.court.taken += lost;
     this.prevented += Math.max(0, raw - damage);
     if (this.recent.length === 8) this.recent.shift();
-    this.recent.push({ id, at: this.seconds, telegraphed: !!tell, raw, damage, before, life, after: before - lost });
+    // A projectile can land after its owner has changed phase or died. Keep
+    // only the keys carried by the hit, never the attacker or its current pose.
+    const hit = { id, at: this.seconds, telegraphed: !!tell, raw, damage, before, life, after: before - lost };
+    if (move) hit.move = move;
+    if (id !== 'boss' && FOES[src?.kind]) hit.kind = src.kind;
+    this.recent.push(hit);
   }
   // Direct rewards precede the save. Floor rolls come after XP, so only
   // mark the payout complete when the boss table has actually run.
@@ -221,5 +227,9 @@ export function startReport(g, pack, checkpoint = false) {
 // Deliberately omit internal counters, frame bins, item ids and crew data.
 export function reportData(r) {
   const { frames, startKills, engaged, ...data } = r;
-  return { ...data, dps: damageRate(r), performance: frameStats(r) };
+  const recent = r.recent.map(w => {
+    const move = attackNote(r.boss, w);
+    return move ? { ...w, attack: move.name } : w;
+  });
+  return { ...data, recent, dps: damageRate(r), performance: frameStats(r) };
 }

@@ -57,7 +57,7 @@ function cherub(g, e, dt, d, ang, go, speed) {
   if (e.w > 0) return;
   const q = c.at;
   recover(g, e, 0.85, 3.2);
-  g.blow(e, (x, z) => Math.hypot(x - q.x, z - q.z) <= PEAR_RADIUS, e.dmg);
+  g.blow(e, (x, z) => Math.hypot(x - q.x, z - q.z) <= PEAR_RADIUS, e.dmg, 'enemy', 'fruit');
   g.fx.shards(q.x, 0.58, q.z, 20, [BLOOM, LEAF, HONEY], 7);
   g.fx.ring(q.x, q.z, PEAR_RADIUS, BLOOM, 0.31);
   sfx('boom', 0.72, g.pan(q.x));
@@ -108,7 +108,7 @@ function gardener(g, e, dt, d, ang, go, speed) {
     }
     recover(g, e, 0.65, 2.9);
   } else {
-    for (const dir of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, e.face + dir, 9, e.dmg * 0.75, 0.28, { telegraph: 'enemy', shooter: e.kind });
+    for (const dir of [-0.3, 0, 0.3]) g.shoot(e.x, e.z, e.face + dir, 9, e.dmg * 0.75, 0.28, { telegraph: 'enemy', shooter: e.kind, move: 'thorn' });
     sfx('bolt', 0.7, g.pan(e.x));
     recover(g, e, 0.72, 2.15);
   }
@@ -141,7 +141,7 @@ function maw(g, e, dt, d, ang, go, speed) {
   g.fx.shards(q.x, 0.4, q.z, 20, [0xffefcb, 0x9b2946, BLOOM], 7);
   sfx('heavy', 1, g.pan(q.x));
   if (!food) {
-    g.blow(e, (x, z) => Math.hypot(x - q.x, z - q.z) <= BITE, e.dmg);
+    g.blow(e, (x, z) => Math.hypot(x - q.x, z - q.z) <= BITE, e.dmg, 'enemy', 'bite');
     g.shake(0.35);
     return;
   }
@@ -215,12 +215,12 @@ function graft(g, e, dt, d, ang, go, speed) {
     return;
   }
   if (c.move === 'swing') {
-    g.blow(e, (x, z) => graftHit(Math.hypot(x - e.x, z - e.z)), e.dmg);
+    g.blow(e, (x, z) => graftHit(Math.hypot(x - e.x, z - e.z)), e.dmg, 'enemy', 'graftSwing');
     g.fx.slash(e.x, 1.1, e.z, e.face, REACH, PI * 2, 1, { c: BLOOM, c2: HONEY });
     g.fx.ring(e.x, e.z, HOOK, HONEY);
     g.fx.shards(e.x, 1.8, e.z, 16, [BLOOM, LEAF], 9);
   } else {
-    g.blow(e, (x, z) => inLane(c.lane, x, z), e.dmg);
+    g.blow(e, (x, z) => inLane(c.lane, x, z), e.dmg, 'enemy', 'graftCharge');
     g.fx.slash(e.x, 0.85, e.z, e.face, 3, 1.4, 1, { c: BLOOM, c2: HONEY });
   }
   sfx('swing', 1, g.pan(e.x));
