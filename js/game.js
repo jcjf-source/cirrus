@@ -1092,7 +1092,7 @@ class Core {
         V = this.hang,
         // from further off everyone is smaller: a phone on its side cannot afford that, and a duel does not need it
         near = V ? Math.max(this.in.touch ? clamp((620 - innerHeight) / 260, 0, 1) * 0.24 : 0, this.boss ? 0.22 : 0) : 0,
-        D0 = (V ? V.dist * (1 - near) + port * 3.5 : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : this.outro ? 1.14 : 1),
+        D0 = (V ? V.dist * (1 - near) + port * ((this.boss && V.duel) || 3.5) : 15.8 + port * 10.5) * (this.boss ? 1.14 * (this.boss.d.zoom || 1) : this.outro ? 1.14 : 1),
         pitch = V ? V.pitch : 0.9;
       c.fov = (V ? V.fov : 42) + port * 9;
       // Match the old 60 Hz easing at any refresh rate. A turn from

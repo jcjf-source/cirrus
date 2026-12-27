@@ -226,6 +226,8 @@ export const PALETTES = {
     style: 'porcelain',
     bright: true,
     turn: -0.7,
+    // As on the Shelf. duel: how much further back an upright phone stands in a boss fight, where the Orchards' lanes run wide
+    view: { pitch: 0.76, dist: 22, fov: 40, duel: 10.2 },
     sky: [0x9db3c1, 0xfaf0da, 0xc3d1d8],
     fog: 0xf1ede2,
     sea: 0xe6e8e6,

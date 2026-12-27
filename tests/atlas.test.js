@@ -157,6 +157,11 @@ test('a win names the tier it unlocks once, rematches start higher and new groun
   assert.equal(startTier(c, s, boss), 5);
 });
 
+test('the camera hangs over the Orchards as it does over the Shelf', () => {
+  const [shelf, orchards] = ['shelf', 'orchards'].map(id => PALETTES[NODES[id + '.arrival'].pal].view);
+  for (const k of ['pitch', 'dist', 'fov']) assert.equal(orchards[k], shelf[k], k);
+});
+
 test('relighting, return trips, best clears and Descent depth are independent', () => {
   const { c, s, win } = progress(true);
   win('shelf.arrival', 99, true);
