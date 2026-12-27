@@ -555,7 +555,7 @@ class Host extends Limbs {
     for (let i = 0; i < 2; i++) {
       const q = i ? -1 : 1,
         F = this.feet.f[i];
-      if (this.free) H.set(q * 0.09, hy - (K.legs?.[0] ?? 0.93) + (i ? 0.03 : 0), (K.legs?.[1] ?? -0.12) - 0.16 * go + 0.03 * sin(t * 1.3 + i));
+      if (this.free) H.set(q * (K.legs?.[2] ?? 0.09), hy - (K.legs?.[0] ?? 0.93) + (i ? 0.03 : 0), (K.legs?.[1] ?? -0.12) - 0.16 * go + 0.03 * sin(t * 1.3 + i));
       else H.set(F.lx, this.size.ankle + F.y, F.lz);
       const phi = this.leg(i ? 'R' : 'L', q, H, this.free ? 0.95 : F.pitch, 0);
       up = max(up, phi);
