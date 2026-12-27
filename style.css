@@ -2394,6 +2394,11 @@ body:has(#dead:not([hidden])) #hud {
     url('art/ui/marble.webp') 0 0 / 780px auto,
     #0e0d12;
 }
+/* laid out once behind the loading screen: see rehearse in js/ui.js. Any fainter and the browser would not paint it at all */
+#panel.rehearse {
+  opacity: 0.02;
+  pointer-events: none;
+}
 #panel {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);

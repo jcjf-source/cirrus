@@ -1,7 +1,9 @@
 // The Painted Orchards, after concept-art/realms/02_painted_orchards/option_a_blossom_trellis.jpg: white porcelain in plain daylight,
 // laid in broad square tiles and mended with thin gold. Halcyon builds the islands; this only says what they are made of.
 import { T, pbr, relief, TAU, rng, lerp, noise } from './gfx.js';
+import { polish } from './polish.js';
 
+const slabs = [];
 export const porcelain = {
   id: 'porcelain',
   look: {
@@ -32,9 +34,25 @@ export const porcelain = {
   // the tiles of the approach islands: see flagMat in halcyon.js. clean: how much of the usual wear is left out
   flags: {
     ground: '#aaa59a',
-    tint: (v, warm) => [241 + v * 0.3 + warm * 0.25, 237 + v * 0.3, 228 + v * 0.3 - warm * 0.3],
+    tint: (v, warm) => [246 + v * 0.3 + warm * 0.2, 243 + v * 0.3, 237 + v * 0.3 - warm * 0.25],
     clean: 0.72,
     mended: true,
+    // each slab with nothing but its edges, and the marble in it afterwards
+    slab: (x, R, ...at) => {
+      for (const [w, k] of [[9, 0.05], [4, 0.09]]) {
+        x.strokeStyle = `rgba(120,112,100,${k})`;
+        x.lineWidth = w;
+        x.strokeRect(...at);
+      }
+      return slabs.push(at);
+    },
+    finish: (m) => {
+      const x = m.map.image.getContext('2d'),
+        R = rng(97);
+      for (const at of slabs.splice(0)) marbling(x, R, ...at);
+      m.map.needsUpdate = true;
+      return polish(m);
+    },
     breaks: [6, 8, 0.72],
   },
 };
@@ -45,6 +63,41 @@ export const INLAY = {
   gold: '#c19a4c', light: '#fffaf0', umber: '#cbc1b0', ink: '#d8d5cd', inlay: '#d8dccf',
   leaf: '#ded3b8', petal: ['#ecd3d1', '#f0dcd6'], blush: '#e6d0cc',
 };
+
+// What lies in the marble and under its polish: clouds, a hairline, and the grey that runs through it, a soft smoke with a fine dark
+// thread. It is painted once the relief has been taken from the picture, because none of it can be felt: only joints and gold can
+function marbling(x, R, X, Y, W, Q) {
+  const lean = R(3),
+    walk = (a, b, d, n, l, bend) => {
+      const P = [[a, b]];
+      for (let m = 0; m < n; m++) P.push([(a += Math.cos((d += R(-bend, bend))) * l), (b += Math.sin(d) * l)]);
+      return P;
+    },
+    draw = (P, w, col) => {
+      x.strokeStyle = col;
+      x.lineWidth = w;
+      x.beginPath();
+      P.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b)));
+      x.stroke();
+    };
+  x.save();
+  x.beginPath();
+  x.rect(X, Y, W, Q);
+  x.clip();
+  for (let n = 0; n < 6; n++) {
+    x.fillStyle = n % 2 ? `rgba(255,255,253,${R(0.12, 0.32)})` : `rgba(150,154,164,${R(0.03, 0.08)})`;
+    x.beginPath();
+    x.ellipse(X + R(W), Y + R(Q), R(24, 80), R(9, 30), lean, 0, TAU);
+    x.fill();
+  }
+  draw(walk(X + R(W), Y + R(Q), lean, 6, 22, 0.5), R(0.7, 1.4), `rgba(146,147,154,${R(0.12, 0.3)})`);
+  for (let n = R() < 0.35 ? 2 : R() < 0.8 ? 1 : 0; n--; ) {
+    const d = lean + R(-0.3, 0.3),
+      P = walk(X + R(W) - Math.cos(d) * W * 0.9, Y + R(Q) - Math.sin(d) * W * 0.9, d, 16, W * 0.12, 0.42);
+    for (const [w, k] of [[24, 0.035], [12, 0.05], [5, 0.07], [1.1, 0.24]]) draw(P, w * R(0.7, 1.2), `rgba(112,116,130,${k})`);
+  }
+  x.restore();
+}
 
 /* ---------- the floor of a court ---------- */
 let floor;
@@ -59,31 +112,17 @@ export function courtFloor(small) {
   x.beginPath();
   x.arc(0, 0, U, 0, TAU);
   x.clip();
-  x.fillStyle = '#b4aea2';
+  x.fillStyle = '#b9b5ad';
   x.fillRect(-U, -U, 2 * U, 2 * U);
   for (let j = 0; j < N; j++)
     for (let i = 0; i < N; i++) {
-      const X = i * q - U + 1.3, Y = j * q - U + 1.3, W = q - 2.6, v = R(-9, 3), warm = R(-2, 4), lean = R(3);
+      const X = i * q - U + 1.3, Y = j * q - U + 1.3, W = q - 2.6, v = R(-9, 3), warm = R(-2, 4);
       x.save();
       x.beginPath();
       x.rect(X, Y, W, W);
       x.clip();
-      x.fillStyle = `rgb(${246 + v + warm * 0.5},${240 + v},${228 + v - warm * 0.6})`;
+      x.fillStyle = `rgb(${248 + v + warm * 0.4},${245 + v},${239 + v - warm * 0.5})`;
       x.fillRect(X, Y, W, W);
-      // clouds under the glaze, and a hairline or two
-      for (let n = 0; n < 6; n++) {
-        x.fillStyle = n % 2 ? `rgba(255,254,249,${R(0.1, 0.3)})` : `rgba(158,160,164,${R(0.04, 0.1)})`;
-        x.beginPath();
-        x.ellipse(X + R(W), Y + R(W), R(24, 80), R(9, 30), lean, 0, TAU);
-        x.fill();
-      }
-      let a = X + R(W), b = Y + R(W), d = lean;
-      x.strokeStyle = `rgba(146,145,148,${R(0.12, 0.3)})`;
-      x.lineWidth = R(0.7, 1.4);
-      x.beginPath();
-      x.moveTo(a, b);
-      for (let m = 0; m < 6; m++) x.lineTo((a += Math.cos((d += R(-0.5, 0.5))) * 22), (b += Math.sin(d) * 22));
-      x.stroke();
       // its edges are rounded, and lie a little in shade
       for (const [w, k] of [[9, 0.05], [4, 0.09]]) {
         x.strokeStyle = `rgba(120,112,100,${k})`;
@@ -131,8 +170,13 @@ export function courtFloor(small) {
     x.arc(0, 0, r * U, 0, TAU);
     x.stroke();
   }
+  const normalMap = relief(c, 0.55, S / 2, S / 2);
+  x.beginPath();
+  x.arc(0, 0, U * 0.92, 0, TAU);
+  x.clip();
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) marbling(x, R, i * q - U + 1.3, j * q - U + 1.3, q - 2.6, q - 2.6);
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
-  return (floor = pbr({ map: t, normalMap: relief(c, 0.55, S / 2, S / 2), alphaTest: 0.5, vertexColors: false, roughness: 0.82 }, 'inlay'));
+  return (floor = polish(pbr({ map: t, normalMap, alphaTest: 0.5, vertexColors: false, roughness: 0.82 }, 'inlay'), [2048 / q, U / q]));
 }

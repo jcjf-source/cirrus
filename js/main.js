@@ -44,7 +44,7 @@ export async function start(loading) {
   titlePose();
   last = performance.now();
   requestAnimationFrame(frame);
-  await game.warm(loading);
+  await Promise.all([game.warm(loading), ui.rehearse().catch(console.warn)]);
   ready = true;
   showControls();
   fetchTracks();

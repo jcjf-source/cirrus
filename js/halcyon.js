@@ -3,12 +3,14 @@
 import { flight } from './lift.js';
 import { propHere, scatter } from './realmprops.js';
 import { sceneryRealm } from './arena_plans.js';
-import { T, pbr, relief, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
+import { weeper } from './weeper.js';
+import { puff, T, pbr, relief, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
 import { Kit, C, propMat, wind, hero, place, sheet, rail, lathe, model, toned, statue, elder, shrub, canopy, candles, fallen } from './props.js';
 import { cherryTree, elderBloom, bloomMat, hedgeLeaves, cypressLeaves, bedLeaves } from './cherry.js';
 import { Land, TURF, ROCK, cliff, hangings, landMat, paving as crazy } from './land.js';
 import { crate, heap, paving, southward } from './scenery.js';
 import { arena, brokenRail, onTiers, reach, BASE } from './citadel.js';
+import { flames, wicks } from './firelight.js';
 import { halos, smokes } from './gothic.js';
 import { cloister } from './cloister.js';
 import { reliquary } from './reliquary.js';
@@ -111,7 +113,7 @@ function flagMat(small, zone) {
       for (const b of [-2048, 0, 2048]) {
         x.save();
         x.translate(a, b);
-        f();
+        f(a, b);
         x.restore();
       }
   };
@@ -145,21 +147,34 @@ function flagMat(small, zone) {
       // clouds in the stone, then hairline veins, all leaning one way within a flag
       const lean = R(3);
       for (let n = 0; n < 11; n++) {
-        x.fillStyle = n % 2 ? `rgba(236,232,224,${R(0.06, 0.17) * (look.clouds ?? 1)})` : `rgba(84,84,92,${R(0.05, 0.14) * worn})`;
-        x.beginPath();
-        x.ellipse(X + R(W), Y + R(Q), R(30, 100), R(12, 40), lean + R(-0.3, 0.3), 0, TAU);
-        x.fill();
+        // without an edge: stone is looked into, not drawn on
+        const [col, a] = n % 2 ? ['240,236,228', R(0.1, 0.28) * (look.clouds ?? 1)] : [n % 4 ? '84,84,92' : '112,98,82', R(0.08, 0.22) * worn],
+          px = X + R(W),
+          py = Y + R(Q),
+          r = R(45, 130);
+        x.save();
+        x.translate(px, py);
+        x.rotate(lean + R(-0.3, 0.3));
+        x.scale(1, R(0.3, 0.5));
+        x.globalAlpha = a;
+        x.drawImage(puff(col), -r, -r, 2 * r, 2 * r);
+        x.restore();
       }
       for (let n = 0; n < 3; n++) {
         let a = X + R(W),
           b = Y + R(Q),
           d = lean + R(-0.4, 0.4);
-        x.strokeStyle = `rgba(84,82,86,${R(0.16, 0.42) * worn})`;
-        x.lineWidth = R(0.8, 2.2);
+        // a thread, and the smoke round it
+        const ink = R(0.16, 0.42) * worn,
+          wide = R(0.8, 1.8);
         x.beginPath();
         x.moveTo(a, b);
-        for (let m = 0; m < 8; m++) x.lineTo((a += Math.cos((d += R(-0.4, 0.4))) * 26), (b += Math.sin(d) * 26));
-        x.stroke();
+        for (let m = 0; m < 13; m++) x.lineTo((a += Math.cos((d += R(-0.42, 0.42))) * 16), (b += Math.sin(d) * 16));
+        for (const [w, k] of [[8, 0.13], [3.6, 0.2], [0.8, 0.8]]) {
+          x.strokeStyle = `rgba(86,82,84,${ink * k})`;
+          x.lineWidth = wide * w;
+          x.stroke();
+        }
       }
       // rain has stood along the joints
       for (const [gx, gy, gw, gh, a, b, c2, d] of [
@@ -220,7 +235,19 @@ function flagMat(small, zone) {
       P.push([(X += Math.cos(d) * l), (Y += Math.sin(d) * l)]);
       if (w > 2.6 && i > 1 && R() < 0.3) crack(X, Y, d + (R() < 0.5 ? 1 : -1) * R(0.7, 1.3), 2 + R(5), w * 0.55, out);
     }
-    out.push([P, w]);
+    // no break runs straight from one bend to the next
+    const Q = [];
+    P.forEach(([a, b], i) => {
+      const [c2, e] = P[i + 1] || [a, b],
+        n = Math.ceil(Math.hypot(c2 - a, e - b) / 7) || 1;
+      for (let j = 0; j < n; j++) {
+        const u = lerp(a, c2, j / n),
+          v = lerp(b, e, j / n);
+        Q.push([u + (noise(u * 0.07, v * 0.07) - 0.5) * 17 + (noise(u * 0.23, v * 0.23) - 0.5) * 6, v + (noise(v * 0.07 + 40, u * 0.07) - 0.5) * 17 + (noise(v * 0.23 + 40, u * 0.23) - 0.5) * 6]);
+      }
+    });
+    const far = (k, s) => Math[s](...Q.map((p) => p[k]));
+    out.push([Q, w, [far(0, 'min') - 20, far(1, 'min') - 20, far(0, 'max') + 20, far(1, 'max') + 20]]);
   };
   const all = [];
   const [long, short, thin] = look.breaks || [9, 15, 1];
@@ -243,10 +270,11 @@ function flagMat(small, zone) {
   });
   const fill = look.mended ? GOLD : [[0.8, 0, look.crack]];
   // first the hollow the stone falls away into, then the gold in it, never quite the same width twice
-  wrap(() => {
+  wrap((ox, oy) => {
     x.lineCap = x.lineJoin = 'round';
+    const here = all.filter(([, , b]) => b[2] + ox > 0 && b[0] + ox < 2048 && b[3] + oy > 0 && b[1] + oy < 2048);
     for (const [k, grow, col] of [...HOLLOW, ...fill])
-      for (const [P, w] of all) {
+      for (const [P, w] of here) {
         x.strokeStyle = col;
         if (grow > 0) {
           x.lineWidth = w + grow;
@@ -256,17 +284,12 @@ function flagMat(small, zone) {
           continue;
         }
         for (let i = 1; i < P.length; i++) {
-          const [[a, b], [c2, d]] = [P[i - 1], P[i]],
-            n = Math.ceil(Math.hypot(c2 - a, d - b) / 5);
-          for (let j = 0; j < n; j++) {
-            const X = lerp(a, c2, j / n),
-              Y = lerp(b, d, j / n);
-            x.lineWidth = Math.max(0.7, w * k * (0.55 + 0.75 * noise(X * 0.016, Y * 0.016)));
-            x.beginPath();
-            x.moveTo(X, Y);
-            x.lineTo(lerp(a, c2, (j + 1) / n), lerp(b, d, (j + 1) / n));
-            x.stroke();
-          }
+          const [X, Y] = P[i - 1];
+          x.lineWidth = Math.max(0.7, w * k * (0.55 + 0.75 * noise(X * 0.016, Y * 0.016)));
+          x.beginPath();
+          x.moveTo(X, Y);
+          x.lineTo(...P[i]);
+          x.stroke();
         }
       }
   });
@@ -274,7 +297,8 @@ function flagMat(small, zone) {
   t.colorSpace = T.SRGBColorSpace;
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.anisotropy = 8;
-  return (flags[id] = pbr({ map: t, normalMap: relief(c, look.mended ? 0.9 : 1.2) }, look.kind || 'inlay'));
+  const m = pbr({ map: t, normalMap: relief(c, look.mended ? 1.05 : 1.35, S / 2, S / 2, true) }, look.kind || 'inlay');
+  return (flags[id] = look.finish?.(m) ?? m);
 }
 // Flat stone to walk on, painted by where it lies. shapes are lists of [x, z] going round; turn and slip keep neighbours from matching
 class Floor {
@@ -1931,7 +1955,7 @@ export const Halcyon = (Base) =>
         a = niche(Math.PI + 0.62, 0.6),
         [x, z] = claim(a, p.r - 2.1, 5.2);
       this.medal(p, p.r * 0.7, 'ring', R(TAU));
-      statue(S, 'face', new T.Matrix4().multiplyMatrices(place(x, 1.15, z, southward(a, 0.35)), place(0, 0, 0, 0, 2.15, -0.42, 0.38)));
+      this.g.add(weeper(p.x + x, p.z + z, southward(a, 0.35), !!this.glaze));
       solid(x, z, 2.15, 3.4);
       candles(S, G, x + Math.sin(a + Math.PI) * 2.7, z + Math.cos(a + Math.PI) * 2.7, 9, R);
       this.lamps.push([p.x + x - Math.sin(a) * 2.7, 0.8, p.z + z - Math.cos(a) * 2.7, 0.5, 0]);
@@ -2195,45 +2219,8 @@ export const Halcyon = (Base) =>
 
     /* ---------- fire ---------- */
     fires() {
-      const Q = this.flames;
-      if (!Q?.length) return;
-      const g = new T.InstancedBufferGeometry(),
-        q = new T.PlaneGeometry(1, 1.6).translate(0, 0.62, 0);
-      g.index = q.index;
-      g.setAttribute('position', q.attributes.position);
-      g.setAttribute('uv', q.attributes.uv);
-      g.setAttribute('at', new T.InstancedBufferAttribute(new Float32Array(Q.flat()), 4));
-      g.instanceCount = Q.length;
-      const m = new T.Mesh(
-        g,
-        new T.ShaderMaterial({
-          transparent: true,
-          depthWrite: false,
-          blending: T.CustomBlending,
-          blendSrc: T.OneFactor,
-          blendDst: T.OneMinusSrcAlphaFactor,
-          uniforms: { t: this.time },
-          vertexShader: `attribute vec4 at; varying vec2 u; varying float s; void main(){ u=uv; s=at.x*3.1+at.z; vec4 p=viewMatrix*vec4(at.xyz,1.); vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); up=normalize(vec3(up.xy,up.z*.35)); p.xyz+=vec3(1.,0.,0.)*position.x*at.w+up*position.y*at.w+vec3(0.,0.,.35); gl_Position=projectionMatrix*p; }`,
-          fragmentShader: `varying vec2 u; varying float s; uniform float t;
-          float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
-          float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
-          void main(){
-            float T=t*1.9+s; vec2 q=vec2(u.x*2.-1.,u.y);
-            q.x+=(n(vec2(q.y*3.-T*1.3,s))-.5)*.7*q.y; float w=n(vec2(q.x*3.2+s,q.y*3.2-T*2.))*.62+n(vec2(q.x*7.,q.y*6.5-T*3.4+s))*.38;
-            // three flat tongues of colour, the way fire is painted
-            float f=(1.-abs(q.x)*(1.25+q.y*1.5))*smoothstep(0.,.1,q.y)-q.y*.92+(w-.42)*.95*(.25+q.y);
-            float a=smoothstep(.02,.07,f), b=smoothstep(.2,.26,f), d=smoothstep(.42,.5,f);
-            vec3 c=mix(vec3(1.25,.2,.02),vec3(1.9,.62,.09),b); c=mix(c,vec3(2.3,1.35,.42),d);
-            // sparks
-            vec2 e=vec2(u.x*7.,u.y*9.-t*2.6-s); vec2 id=floor(e); float k=h(id+s); vec2 o=fract(e)-.5-.3*vec2(sin(k*50.+t*2.),cos(k*31.)); float sp=smoothstep(.13,.04,length(o))*step(.86,k)*smoothstep(1.,.5,u.y)*smoothstep(1.,.55,abs(u.x*2.-1.));
-            float A=a*.92; gl_FragColor=vec4(c*A+vec3(2.4,1.2,.35)*sp*(1.-A),A);
-            #include <colorspace_fragment>
-          }`,
-        }),
-      );
-      m.frustumCulled = false;
-      m.renderOrder = 8;
-      this.g.add(m);
+      if (this.flames?.length) this.g.add(flames(this.flames, this.time));
+      if (this.wicks?.length) this.g.add(wicks(this.wicks, this.time));
     }
   };
 export { GW };

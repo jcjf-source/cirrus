@@ -367,7 +367,7 @@ export const Skills = (Base) =>
         const R = r * 1.25 * out3(t);
         this.sweeps.add(RING, x, 0.2, z, 0, 0, TAU, R * 0.86, R, 0, 0.9 * (1 - t), t, 1, INK, 0.95, GOLD, s);
       });
-      this.flash(GLOWDOT, x, 0.6, z, 0, r * 1.1, r * 0.8, 0.14, VIOLET, 0xffffff, 0.75);
+      this.flash(GLOWDOT, x, 0.6, z, 0, r * 1.1, r * 0.8, 0.16, LILAC, GOLD, 0.85);
       for (let i = 0; i < 9; i++) {
         const a = rand(TAU);
         this.mote(x + Math.sin(a) * r * 0.5, 0.4, z + Math.cos(a) * r * 0.5, {

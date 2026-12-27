@@ -1158,6 +1158,28 @@ export class UI {
       (document.getElementById(trigger) || $('#to-gear')).focus({ preventScroll: true });
     }
   }
+  // Behind the loading screen, every page is laid out once where nobody can see it. The first time a browser sets this much type
+  // and unpacks the carved frames takes a third of a second, and it used to take it when somebody opened their bag
+  async rehearse() {
+    const p = $('#panel'),
+      was = this.tab;
+    if (!p.hidden || !this.g.st) return;
+    p.classList.add('rehearse');
+    p.inert = true;
+    p.hidden = false;
+    try {
+      for (this.tab of ['gear', 'arts', 'stars', 'menu']) {
+        this.render();
+        for (let i = 0; i < 2; i++) await new Promise((f) => requestAnimationFrame(f));
+      }
+    } finally {
+      p.hidden = true;
+      p.inert = false;
+      p.classList.remove('rehearse');
+      $('#pbody').innerHTML = '';
+      this.tab = was;
+    }
+  }
   render() {
     for (const b of $$('#ptabs button')) {
       b.classList.toggle('on', b.dataset.t === this.tab);
@@ -1264,7 +1286,8 @@ export class UI {
         k = worn.map((q) => q.slot + q.base + '_' + q.rarity + (q.set || '')).join(),
         w = Math.max(120, box.clientWidth),
         h = Math.max(120, box.clientHeight);
-      if (this.shotK !== k + w + h) {
+      if ($('#panel').inert) this.shot = document.createElement('canvas'); // only a rehearsal
+      else if (this.shotK !== k + w + h) {
         this.shotK = k + w + h;
         this.shot = g.heroShot(w, h);
       }
