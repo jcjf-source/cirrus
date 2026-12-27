@@ -97,7 +97,7 @@ export class Land {
   }
   // a chipped boulder that bobs in the air
   boulder(x, y, z, s, R, top, low, moss) {
-    const g = new T.IcosahedronGeometry(1, 0),
+    const g = new T.IcosahedronGeometry(1, 1),
       P = g.attributes.position,
       ph = R(0.1, 6),
       q = new T.Euler(R(3), R(3), 0),
@@ -105,7 +105,7 @@ export class Land {
       f = [];
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i);
-      v.multiplyScalar(0.8 + 0.4 * noise(v.x * 3 + ph, v.y * 3 + v.z * 5)).applyEuler(q);
+      v.multiplyScalar(0.62 + 0.5 * noise(v.x * 1.3 + ph, v.y * 1.3 + v.z * 1.9) + 0.26 * noise(v.x * 3.4 + ph * 2, v.y * 3.1 - v.z * 3.7)).applyEuler(q);
       f.push([x + v.x * s, y + v.y * s * (v.y < 0 ? 1.35 : 0.8), z + v.z * s]);
     }
     const c = new T.Color();

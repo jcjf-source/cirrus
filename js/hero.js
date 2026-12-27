@@ -184,9 +184,49 @@ const dress = (look, key) => {
     o += g.attributes.position.count;
   }
   out.setIndex(I);
+  if (key === 'main') out.setAttribute('wear', worn(out));
   out.userData.keep = 1;
   return out;
 };
+// How far each point of him stands out from what is round it, 0..1: where hands, straps and blows have rubbed the plates bright. Worked out here
+// rather than in the picture, so that it does not crawl over him as he moves
+function worn(g) {
+  const P = g.attributes.position.array,
+    N = g.attributes.normal.array,
+    I = g.index.array,
+    n = P.length / 3,
+    one = new Uint32Array(n), // points in the same place count as one, whichever plate they belong to
+    seen = new Map(),
+    B = new Float32Array(n * 3),
+    sum = new Float32Array(n),
+    len = new Float32Array(n),
+    out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const k = Math.round(P[i * 3] * 2000) * 4e8 + Math.round(P[i * 3 + 1] * 2000) * 2e4 + Math.round(P[i * 3 + 2] * 2000),
+      j = seen.get(k) ?? (seen.set(k, i), i);
+    one[i] = j;
+    for (let a = 0; a < 3; a++) B[j * 3 + a] += N[i * 3 + a];
+  }
+  for (let i = 0; i < n; i++) {
+    const l = Math.hypot(B[i * 3], B[i * 3 + 1], B[i * 3 + 2]) || 1;
+    for (let a = 0; a < 3; a++) B[i * 3 + a] /= l;
+  }
+  const along = (i, j) => {
+    const x = P[j * 3] - P[i * 3], y = P[j * 3 + 1] - P[i * 3 + 1], z = P[j * 3 + 2] - P[i * 3 + 2], d = Math.sqrt(x * x + y * y + z * z);
+    if (d < 1e-5) return;
+    // the slope down to its neighbour; long edges say more than short ones
+    sum[i] -= x * B[i * 3] + y * B[i * 3 + 1] + z * B[i * 3 + 2];
+    len[i] += d;
+  };
+  for (let t = 0; t < I.length; t += 3)
+    for (let e = 0; e < 3; e++) {
+      const i = one[I[t + e]], j = one[I[t + ((e + 1) % 3)]];
+      along(i, j);
+      along(j, i);
+    }
+  for (let i = 0; i < n; i++) out[i] = 255 * smooth(0.1, 0.42, sum[one[i]] / (len[one[i]] || 1));
+  return new T.BufferAttribute(out, 1, true);
+}
 
 const M = new T.Matrix4(),
   X = V(),
@@ -263,7 +303,9 @@ export class Hero extends Limbs {
         };
         return m;
       };
-    for (const k of ['uFlash', 'uFlashC', 'uRim']) blade.userData.u[k] = mat.userData.u[k];
+    for (const k of ['uFlash', 'uFlashC', 'uRim', 'uWet']) blade.userData.u[k] = mat.userData.u[k];
+    blade.userData.u.uCoat.value = 1;
+    this.wet = mat.userData.u.uWet;
     const iron = (this.linkMat = charMat(RIM, 0.05));
     for (const k of ['uFlash', 'uFlashC']) iron.userData.u[k] = mat.userData.u[k];
     this.sil = silhouette();
@@ -288,6 +330,7 @@ export class Hero extends Limbs {
     this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 0.98, wide: 0.42, flare: 0.44, torn: 1 });
     // it hangs on the mantle's mesh, which stands still in the world, so that they are always shown together
     this.waist = new Waistcloth(charMat(RIM, 0.07), this.j, Object.fromEntries(Object.entries(BONES).map(([k, i]) => [k, FRAMES[i].o])));
+    for (const cloth of [this.cape, this.waist]) cloth.m.material.userData.u.uWet = this.wet; // one tide for all of him
     this.cape.m.add(this.waist.m);
     this.gale = 0;
     this.wear({});
@@ -446,6 +489,26 @@ export class Hero extends Limbs {
     s.hx.v += x * 1.1 * k;
     s.hz.v += z * 1.1 * k;
     s.hip.v -= 1.1 * k;
+  }
+  // 0..1: how far the black has run down him (js/stain.js)
+  soak(k) {
+    this.mat.userData.u.uWet.value = k;
+  }
+  // somewhere under the edge of a plate, for oil to hang from: writes where that is now into a vector
+  seep() {
+    const m = this.skins.body,
+      g = m.geometry;
+    if (this.under?.of !== g) {
+      const P = g.attributes.position,
+        N = g.attributes.normal,
+        at = [];
+      for (let i = 0; P && i < P.count; i++) if (N.getY(i) < -0.45 && P.getY(i) > 0.5 && P.getY(i) < 2) at.push(i);
+      this.under = { of: g, at };
+    }
+    const { at } = this.under,
+      i = at[(Math.random() * at.length) | 0];
+    if (i === undefined) return null;
+    return (v) => (m.geometry === g ? m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld) : v.setFromMatrixPosition(this.torso.matrixWorld));
   }
   // the clip at f, for one channel
   key(k, f) {

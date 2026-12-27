@@ -28,7 +28,8 @@ const turned = (o, [x, y, z]) => o.quaternion.setFromEuler(E.set(x, y, z, 'YXZ')
 export class Mannequin extends Hero {
   constructor(scene) {
     super(scene);
-    this.sil.visible = this.bladeSil.visible = false;
+    // nothing ever hides him here, so there is no silhouette to draw, nor to make a program for
+    Object.assign(this.skins.far, { visible: false, material: this.mat });
     // the plain figure that casts his shadow in the world is hidden with the silhouette: here he casts his own
     for (const m of [this.skins.body, this.cape.m, this.waist.m]) m.castShadow = m.receiveShadow = true;
     // and his steel, his sword and his cloth are finished for the closest anyone ever sees them
@@ -36,6 +37,11 @@ export class Mannequin extends Hero {
     for (const m of [this.cape.m, this.waist.m]) finish(m.material, 'cloth');
     finish(this.linkMat, 'iron');
     this.mat.userData.u.uRim.value.multiplyScalar(0);
+  }
+  setSword(base, rarity) {
+    super.setSword(base, rarity);
+    const blade = this.sword.children[0];
+    blade.remove(...blade.children.filter((m) => m.userData.sil));
   }
   // the outermost points of the sword he holds, all the way round; the first is the tip
   shape() {

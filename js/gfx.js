@@ -24,15 +24,19 @@ K.fog_fragment = `#ifdef USE_FOG
     // a sky that is not violet gives half a metre more to its fog, and gets grey shadows from its clouds
     gl_FragColor.rgb*=mix(vec3(1.),fract(fogFar)>.85?vec3(.9,.91,.93):fract(fogFar)>.25?vec3(.7,.72,.8):vec3(.66,.68,.90),cloudShade(vFP.xz)*smoothstep(-4.,0.,vFP.y));
   #endif
-  float ff=max(smoothstep(52.,fogFar,vFogDepth),smoothstep(-3.,-26.,vFP.y)*(fract(fogFar)>.85?.4:.72)); vec3 fc=fogColor;
+  // nothing on the island he stands on is touched, and beyond it every ten metres count
+  float air=1.-exp(-max(vFogDepth-50.,0.)*.0095), ff=max(air,smoothstep(-3.,-26.,vFP.y)*(fract(fogFar)>.85?.4:.72)); vec3 fc=fogColor;
   // over the storm: pale gold mist rising round the cliffs, slate blue below it
-  if(fract(fogFar)>.25&&fract(fogFar)<.85){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,fract(fogFar)>.7?vec3(.12,.1,.2):vec3(.13,.145,.19),smoothstep(-9.,-22.,fy)); ff=max(smoothstep(60.,fogFar,vFogDepth),smoothstep(-1.5,-15.,fy)*.62); }
+  if(fract(fogFar)>.25&&fract(fogFar)<.85){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,mix(fogColor*.6,fract(fogFar)>.7?vec3(.045,.04,.085):vec3(.055,.06,.08),.75),smoothstep(-9.,-22.,fy)); ff=max(air,smoothstep(-5.,-20.,fy)*.55+smoothstep(-15.,-27.,fy)*.25); }
+  // the air is brighter and warmer on the side where the sun stands (orb.dir in data.js: ahead, and to the right)
+  { float fs=max(dot(normalize(vFP-cameraPosition),vec3(.36,.2,-.91)),0.); fs*=fs; fc*=1.+vec3(.42,.32,.14)*fs*fs*fs; }
   gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);
 #endif`;
 // a shadow falls where the thing is drawn, not where it stands (lift.js)
 K.shadowmap_vertex = K.shadowmap_vertex.replace(/(vDirectionalShadowCoord\[ i \] = directionalShadowMatrix\[ i \] \* shadowWorldPosition;)/, '#ifdef LIFT\n shadowWorldPosition.y+=liftAt(worldPosition.xz);\n#endif\n$1');
 // Shadows with a wide, soft edge. Four looks at the rim of the blur and one in the middle first: where all five agree, and
 // that is nearly everywhere, there is no edge to soften. Only the edge itself pays for twelve more, turned at every pixel.
+// The picture is a depth the card compares by itself, smoothly between four points (js/shadow.js); at its rim the shadows fade out.
 {
   const s = K.shadowmap_pars_fragment,
     a = s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'),
@@ -42,15 +46,17 @@ K.shadowmap_vertex = K.shadowmap_vertex.replace(/(vDirectionalShadowCoord\[ i \]
       s.slice(0, a) +
       `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
       vec2 sr=shadowRadius/shadowMapSize; float z=shadowCoord.z;
-      #define LOOK(o) texture2DCompare(shadowMap,shadowCoord.xy+(o)*sr,z)
+      #define LOOK(o) textureLod(shadowMap,vec3(shadowCoord.xy+(o)*sr,z),0.)
       shadow=LOOK(vec2(0.))+LOOK(vec2(.38,.92))+LOOK(vec2(-.92,.38))+LOOK(vec2(-.38,-.92))+LOOK(vec2(.92,-.38));
-      if(shadow>.5&&shadow<4.5){
+      if(shadow>.02&&shadow<4.98){
         float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
         for(int i=0;i<12;i++){ float f=float(i)+.5, q=f*2.39996+g; shadow+=LOOK(vec2(cos(q),sin(q))*sqrt(f/12.)); }
         shadow/=17.;
       } else shadow*=.2;
+      vec2 rim=min(shadowCoord.xy,1.-shadowCoord.xy); shadow=mix(1.,shadow,smoothstep(0.,.03,min(rim.x,rim.y)));
     ` +
       s.slice(b);
+  K.shadowmap_pars_fragment = K.shadowmap_pars_fragment.replace('uniform sampler2D directionalShadowMap', 'uniform sampler2DShadow directionalShadowMap').replace('float getShadow( sampler2D ', 'float getShadow( sampler2DShadow ');
 }
 // 1 where the ground is white: what is drawn on it then needs ink, not light
 export const DAY = { value: 0 };
@@ -170,6 +176,9 @@ export const tor = (r, t, n = 24, a = TAU) => new T.TorusGeometry(r, t, 6, n, a)
 // mirror. Light turns away in a single long slope, without steps.
 const SHADE = new T.Color(0.34, 0.36, 0.47); // what is left of a light on the side that faces away from it
 export const setShade = (c = [0.34, 0.36, 0.47]) => SHADE.setRGB(...c);
+// x: 1 while a picture is drawn that is only ever seen blurred in a floor. Grain, soot and lamplight are then left out, by the
+// same programs, so nothing has to be compiled twice
+export const EASY = new T.Vector2();
 // red, green: slope. blue: how clean, dark in the pits. alpha: patina, in large soft clouds
 function grain() {
   const S = 512,
@@ -270,7 +279,8 @@ function grain() {
   const tex = grain();
   tex.clone = () => tex;
   SHADE.clone = () => SHADE;
-  Object.assign(T.ShaderLib.physical.uniforms, { uGrain: { value: tex }, uShade: { value: SHADE } });
+  EASY.clone = () => EASY;
+  Object.assign(T.ShaderLib.physical.uniforms, { uGrain: { value: tex }, uShade: { value: SHADE }, uEasy: { value: EASY } });
 }
 const pars = '\n#ifdef STANDARD\n varying vec3 vGp; varying vec3 vGn;\n#endif\n';
 K.displacementmap_pars_vertex += pars;
@@ -283,19 +293,31 @@ K.displacementmap_vertex += `
 #endif`;
 // GRAIN: how many times the picture repeats in a metre. METAL: 1 goes by strong gold and near-black steel, 2 finds the
 // thinner gold laid in a floor.
-K.roughnessmap_pars_fragment += pars + 'uniform sampler2D uGrain; vec2 gH=vec2(0.); vec4 gA=vec4(.5,.5,1.,.5); float gP=.5, wetness=0.;\n';
+K.roughnessmap_pars_fragment += pars + 'uniform sampler2D uGrain; uniform vec2 uEasy; vec2 gH=vec2(0.); vec4 gA=vec4(.5,.5,1.,.5); float gP=.5, wetness=0.;\n';
 K.roughnessmap_fragment += `
+#if defined( FLAT ) && defined( USE_NORMALMAP_TANGENTSPACE )
+  vec4 laid=texture2D(normalMap,vNormalMapUv); // see relief(): how a floor lies, and how much of its polish it has kept
+#endif
 #if defined( STANDARD ) && defined( GRAIN )
-  { vec3 a=abs(vGn), dx=dFdx(vGp), dy=dFdy(vGp); vec2 q,x,y;
-    // from whichever side the surface faces most
-    if(a.y>max(a.x,a.z)){ q=vGp.xz; x=dx.xz; y=dy.xz; } else if(a.x>a.z){ q=vGp.zy; x=dx.zy; y=dy.zy; } else { q=vGp.xy; x=dx.xy; y=dy.xy; }
-    gA=textureGrad(uGrain,q*GRAIN,x*GRAIN,y*GRAIN); vec4 b=textureGrad(uGrain,q.yx*GRAIN*.23+.37,x.yx*GRAIN*.23,y.yx*GRAIN*.23); gP=b.a;
+  if(uEasy.x<.5){
+    // from whichever side the surface faces most. All four pixels of a block ask for the middle of the block and so agree on it,
+    // or the ones along the seam would read the picture at a wrong size; that is cheaper than telling the card the size
+    vec2 mid=.5-step(.5,fract(gl_FragCoord.xy*.5)); vec3 a=abs(vGn+dFdx(vGn)*mid.x+dFdy(vGn)*mid.y);
+    vec2 q=a.y>max(a.x,a.z)?vGp.xz:a.x>a.z?vGp.zy:vGp.xy, x=dFdx(q), y=dFdy(q);
+    gA=texture2D(uGrain,q*GRAIN); vec4 b=texture2D(uGrain,q.yx*GRAIN*.23+.37); gP=b.a;
     vec2 s=(gA.rg*2.-1.)*BUMP, w=(b.gr*2.-1.)*BUMP*.8; gH=vec2(dot(s+w,x),dot(s+w,y));
     float pit=1.-gA.b; roughnessFactor=mix(.65,.92,clamp(gP*.8+pit*.6-.1,0.,1.))*roughness;
+    #if defined( FLAT ) && defined( USE_NORMALMAP_TANGENTSPACE )
+      // polished in the middle of a slab, worn dull along its joints and breaks
+      roughnessFactor=mix(.4,.95,clamp((1.-laid.a)*1.15+pit*.35+gP*.5-.2,0.,1.))*roughness;
+    #endif
     diffuseColor.rgb*=mix(vec3(.9,.905,.93),vec3(1.1,1.085,1.05),smoothstep(.25,.75,gP))*(1.04-.3*pit);
+    #ifndef FLAT
     // how the surface bends: soot gathers where it folds in, and what stands out is rubbed pale
     vec3 px=dFdx(vViewPosition), py=dFdy(vViewPosition); float cv=-dot(dFdx(vNormal),px)/max(dot(px,px),1e-7)-dot(dFdy(vNormal),py)/max(dot(py,py),1e-7);
-    diffuseColor.rgb*=1.-.42*smoothstep(1.,14.,-cv)+.16*smoothstep(5.,22.,cv); }
+    diffuseColor.rgb*=1.-.42*smoothstep(1.,14.,-cv)+.16*smoothstep(5.,22.,cv);
+    #endif
+  }
 #endif`;
 K.metalnessmap_fragment += `
 #if defined( STANDARD ) && defined( METAL )
@@ -310,32 +332,64 @@ K.metalnessmap_fragment += `
     diffuseColor.rgb=mix(gc+steel*.05,mix(gc*1.85,vec3(2.5,1.6,.55)*l,.25)*(.74+.4*gA.b),gold); gH*=1.-.65*gold;
     #ifdef WET
       // rain stands in the hollows, and there the stone is dark and the sky is in it
-      float pool=smoothstep(.42,.6,textureGrad(uGrain,vGp.xz*.021+.13,dFdx(vGp.xz)*.021,dFdy(vGp.xz)*.021).a*.72+gP*.28);
-      diffuseColor.rgb*=1.-.3*pool; roughnessFactor=mix(roughnessFactor*.72,.1,pool); gH*=1.-.93*pool; wetness=pool;
+      float pool=smoothstep(.585,.655,texture2D(uGrain,vGp.xz*.021+.13).a*.68+gP*.26+.05*gA.a+.06*(1.-laid.a));
+      diffuseColor.rgb*=1.-.45*pool; roughnessFactor=mix(roughnessFactor*.72,.1,pool); gH*=1.-.93*pool; wetness=pool;
     #endif
   }
 #endif`;
 K.normal_fragment_maps += `
+#ifdef WET
+  normal=normalize(mix(normal,nonPerturbedNormal,wetness*.92)); // water lies level over whatever is laid under it
+#endif
 #if defined( STANDARD ) && defined( GRAIN )
   { vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float d=dot(sx,r1);
     normal=normalize(abs(d)*normal-sign(d)*(gH.x*r1+gH.y*r2)+normal*1e-9); }
 #endif`;
+// A lamp that does not reach this far has nothing to add
+K.lights_fragment_begin = K.lights_fragment_begin.replace(
+  /(getPointLightInfo\([\s\S]*?)(RE_Direct\([^;]*;)/,
+  '$1\n#ifdef STANDARD\n if(directLight.visible&&uEasy.x<.5)\n#endif\n $2\n#ifdef WET\n if(directLight.visible&&wetness>.01) reflectedLight.directSpecular+=pointLight.color*wetness*smoothstep(1.,.55,pointLight.distance>0.?length(pointLight.position-geometryPosition)/pointLight.distance:0.)*flame(pointLight.position,geometryPosition,reflect(-geometryViewDir,geometryNormal));\n#endif\n',
+);
+// Gold in a floor used to sparkle as he walked: where the relief turns faster than the pixels can follow, one pixel in ten meets the
+// light by chance. What a pixel cannot show of the slope is counted as roughness instead, both what was lost between it and the
+// next (Tokuyoshi and Kaplanyan) and what was lost when the relief was made small (Toksvig: normals that disagree average short)
+K.lights_physical_fragment = K.lights_physical_fragment.replace(
+  /vec3 dxy = [\s\S]*?material\.roughness = min\( material\.roughness, 1\.0 \);/,
+  `vec3 nX=dFdx(normal), nY=dFdy(normal); float vary=.25*(dot(nX,nX)+dot(nY,nY)), geometryRoughness=0.;
+  #ifdef USE_NORMALMAP_TANGENTSPACE
+    vary+=.5*(1.-wetness)*max(0.,1./max(slope,.3)-1.01); // water hides the relief under it
+  #endif
+  material.roughness=max(roughnessFactor,.0525); material.roughness=sqrt(sqrt(min(1.,pow4(material.roughness)+min(2.*vary,.18))));`,
+);
+K.normal_fragment_maps = K.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz', '#ifndef FLAT\n vec4 laid=texture2D(normalMap,vNormalMapUv);\n#endif\n vec3 mapN = laid.xyz').replace(
+  'mapN.xy *= normalScale;',
+  'float slope=length(mapN); mapN.xy *= normalScale;',
+);
 // the sky is mirrored, but the hemisphere light already fills the shade, so nothing is lit by the sky twice
 K.lights_fragment_maps = K.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '');
 K.lights_physical_pars_fragment =
-  'uniform vec3 uShade;\n' +
+  `uniform vec3 uShade;
+  #ifdef WET
+    // A fire is no point: it stands a metre high, and that is how standing water shows it. How near does the way the eye goes on from the water come to it?
+    float flame(vec3 at, vec3 p, vec3 r){ vec3 up=viewMatrix[1].xyz, w=p-at; float b=dot(r,up), d=dot(r,w), e=dot(up,w), s=clamp((e-b*d)/max(1.-b*b,.01),-.15,1.1);
+      vec3 to=w-up*s; float t=max(-dot(to,r),0.), l=length(to+r*t)/((.3-.13*s)+.035*t); return .1*exp(-l*l); }
+  #endif
+` +
   K.lights_physical_pars_fragment.replace(
     'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}',
     `reflectedLight.directDiffuse += directLight.color*mix(uShade,vec3(1.),smoothstep(-.3,.86,dot(geometryNormal,directLight.direction)))*BRDF_Lambert(material.diffuseColor);\n}`,
   );
+
+// a painter gives standing water more sky than physics would, or from above it is only a stain
+K.lights_fragment_end += '\n#ifdef WET\n reflectedLight.indirectSpecular*=1.+10.*wetness*(1.-metalnessFactor)*(.3+.7*smoothstep(.01,.14,diffuseColor.g));\n#endif\n';
 
 // kind: 'stone' for what is built, 'metal' for what may be gilded, 'inlay' for gold in a floor, 'wet' for one it has rained on, 'figure' for what lives
 // (finer grain), 'soft' for leaves, grass and cloth, which have none
 const KIND = {
   stone: { GRAIN: '.4', BUMP: '.36' },
   metal: { GRAIN: '.4', BUMP: '.36', METAL: 1 },
-  inlay: { GRAIN: '.4', BUMP: '.4', METAL: 2 },
-  wet: { GRAIN: '.4', BUMP: '.4', METAL: 2, WET: 1 },
+  inlay: { GRAIN: '.4', BUMP: '.24', METAL: 2, FLAT: 1 },
+  wet: { GRAIN: '.4', BUMP: '.24', METAL: 2, FLAT: 1, WET: 1 },
   figure: { GRAIN: '1.1', BUMP: '.32', METAL: 1 },
   soft: {},
 };
@@ -344,8 +398,9 @@ export const pbr = (o = {}, kind = 'stone') => {
   Object.assign(m.defines, KIND[kind]);
   return m;
 };
-// a normal map read off a painting: what is dark lies deep, what is bright stands proud
-export function relief(pic, k = 1, w = pic.width / 2, h = pic.height / 2) {
+// A normal map read off a painting: what is dark lies deep, what is bright stands proud. Its fourth channel says how much polish is
+// left, all of it on an even slab and none along an edge. soft: thin lines are rounded first, or slanting ones look like rope
+export function relief(pic, k = 1, w = pic.width / 2, h = pic.height / 2, soft = false) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -355,6 +410,24 @@ export function relief(pic, k = 1, w = pic.width / 2, h = pic.height / 2) {
     L = new Float32Array(w * h),
     out = new Uint8Array(w * h * 4);
   for (let i = 0, o = 0; i < L.length; i++, o += 4) L[i] = ((s[o] * 0.35 + s[o + 1] * 0.5 + s[o + 2] * 0.15) * s[o + 3]) / 255;
+  if (soft) {
+    const up = L.slice(0, w);
+    for (let j = 0, i = 0; j < h; j++) {
+      let was = L[i];
+      for (let q = 0; q < w; q++, i++) {
+        const v = L[i],
+          down = j < h - 1 ? L[i + w] : v;
+        // the row above has been done already, so what it was is kept
+        L[i] = (up[q] + was + 2 * v + (q < w - 1 ? L[i + 1] : v) + down) / 6;
+        up[q] = was = v;
+      }
+    }
+  }
+  // how broken the ground is, over blocks of eight
+  const B = 8,
+    gw = Math.ceil(w / B),
+    gh = Math.ceil(h / B),
+    rough = new Float32Array(gw * gh);
   for (let j = 0, i = 0; j < h; j++) {
     const up = ((j + h - 1) % h) * w,
       dn = ((j + 1) % h) * w;
@@ -366,17 +439,50 @@ export function relief(pic, k = 1, w = pic.width / 2, h = pic.height / 2) {
         a = ((2 * (L[m + l] - L[m + r]) + L[up + l] - L[up + r] + L[dn + l] - L[dn + r]) * k) / 240,
         b = ((2 * (L[dn + q] - L[up + q]) + L[dn + l] - L[up + l] + L[dn + r] - L[up + r]) * k) / 240,
         n = 127 / Math.sqrt(a * a + b * b + 1);
+      rough[(j >> 3) * gw + (q >> 3)] += Math.min(1, Math.abs(a) + Math.abs(b));
       out[i * 4] = 128 + a * n;
       out[i * 4 + 1] = 128 + b * n;
       out[i * 4 + 2] = 128 + n;
-      out[i * 4 + 3] = 255;
     }
   }
-  const t = new T.CanvasTexture(new ImageData(new Uint8ClampedArray(out.buffer), w, h));
+  for (let j = 0, o = 3; j < h; j++) {
+    const y = (j + 0.5) / B - 0.5,
+      y0 = Math.max(0, Math.floor(y)),
+      y1 = Math.min(gh - 1, y0 + 1) * gw,
+      v = Math.max(0, y - y0);
+    for (let q = 0; q < w; q++, o += 4) {
+      const e = (q + 0.5) / B - 0.5,
+        x0 = e < 0 ? 0 : e | 0,
+        x1 = x0 < gw - 1 ? x0 + 1 : x0,
+        u = e < 0 ? 0 : e - x0,
+        p = rough[y0 * gw + x0],
+        r = rough[y1 + x0];
+      out[o] = 255 * Math.max(0, 1 - (0.05 * ((p + (rough[y0 * gw + x1] - p) * u) * (1 - v) + (r + (rough[y1 + x1] - r) * u) * v)));
+    }
+  }
+  const t = new T.DataTexture(out, w, h);
+  t.magFilter = T.LinearFilter;
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.generateMipmaps = t.flipY = t.needsUpdate = true;
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.anisotropy = 4;
   return t;
 }
+// a smudge without an edge, to be drawn at any size; making a new gradient for every cloud in a stone takes far longer
+const puffs = {};
+export const puff = (col) =>
+  (puffs[col] ??= (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d'),
+      g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, `rgba(${col},1)`);
+    g.addColorStop(0.5, `rgba(${col},.5)`);
+    g.addColorStop(1, `rgba(${col},0)`);
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+    return c;
+  })());
 // The sky as metal sees it: a wide warm light on one side, a pale band low down, dark cloud above and stone below.
 let pmrem, dome;
 export function mirror(r, { top = 0x262b3a, low = 0xe2c184, ground = 0x6b5a4c, sun = 0xfff6e6, dir = [-22, 19, 13] } = {}) {
@@ -391,8 +497,23 @@ export function mirror(r, { top = 0x262b3a, low = 0xe2c184, ground = 0x6b5a4c, s
           depthWrite: false,
           uniforms: { top: { value: new T.Color() }, low: { value: new T.Color() }, gr: { value: new T.Color() }, sun: { value: new T.Color() }, d: { value: new T.Vector3() } },
           vertexShader: NOLIFT + 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-          fragmentShader: `varying vec3 v; uniform vec3 top,low,gr,sun,d; void main(){ vec3 n=normalize(v); float s=max(0.,dot(n,d));
-            vec3 c=mix(low*.95,top*1.5+.06,smoothstep(.04,.62,n.y)); c=mix(gr*.32,c,smoothstep(-.22,.1,n.y)); c*=.62+.5*smoothstep(-.9,.9,dot(n,d));
+          fragmentShader: `varying vec3 v; uniform vec3 top,low,gr,sun,d;
+            float h(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+            float N(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+            float fbm(vec3 p){ return N(p)*.5+N(p*2.1+3.)*.27+N(p*4.3+7.)*.15+N(p*8.9+1.)*.08; }
+            void main(){ vec3 n=normalize(v); float s=max(0.,dot(n,d)), side=smoothstep(-.9,.9,dot(n,d));
+            vec3 c=mix(low*.95,top*1.5+.06,smoothstep(.04,.62,n.y));
+            // banks of cloud: gaps of light between them, their undersides dark, their edges lit on the side of the sun
+            vec3 p=vec3(n.x,n.y*1.7,n.z)*2.3; p+=.7*vec3(N(p+5.),N(p+9.),N(p+13.)); float q=fbm(p), lit=fbm(p+d*.35), up=smoothstep(.02,.3,n.y);
+            c*=mix(1.,.5+1.05*smoothstep(.34,.66,q),up); c+=(low*.55+sun*.12)*up*smoothstep(.02,.16,q-lit)*(.35+.65*side);
+            c=mix(gr*.32,c,smoothstep(-.22,.1,n.y)); c*=.62+.5*side;
+            // a hard bright line along the horizon is what tells the eye that a thing is metal
+            c+=low*.55*exp(-pow(abs(n.y-.03)*17.,2.));
+            // The clouds part once more over the far rim, where the eye goes on to from any floor he walks on: gold in the paving and
+            // rain standing on it have something to show
+            float night=1.-smoothstep(.06,.3,dot(top,vec3(.3,.6,.1))); c+=(low*.5+sun*.5)*mix(.3,1.,night)*(.03+.6*smoothstep(.42,.58,q))*pow(max(0.,dot(n,normalize(vec3(.24,.74,-.63)))),7.);
+            // and under a dark sky fires burn all round, low down
+            float a=atan(n.z,n.x); c+=night*vec3(1.5,.52,.12)*pow(.5+.5*sin(a*5.+1.+1.3*sin(a*2.)),7.)*exp(-pow((n.y+.09)*8.5,2.));
             c+=sun*(1.5*pow(s,5.)+5.*pow(s,48.)); gl_FragColor=vec4(c,1.); }`,
         }),
       ),
@@ -408,8 +529,8 @@ export function mirror(r, { top = 0x262b3a, low = 0xe2c184, ground = 0x6b5a4c, s
 }
 // Real armour, for the hero alone. `mark` says where: x y a place in the engravings, z how much of it is metal (half: mail).
 const PLATE = {
-    vs: 'attribute vec3 mark; varying vec3 vMark; varying vec3 vBind;\n',
-    fs: 'varying vec3 vMark; varying vec3 vBind; uniform sampler2D uCut; uniform vec3 uTrim; uniform vec3 uVein; uniform float uHone; uniform float uMail;\n',
+    vs: 'attribute vec3 mark; attribute float wear; varying vec3 vMark; varying vec3 vBind; varying float vWear;\n',
+    fs: 'varying vec3 vMark; varying vec3 vBind; varying float vWear; uniform sampler2D uCut; uniform vec3 uTrim; uniform vec3 uVein; uniform float uHone; uniform float uMail;\n',
     // bronze laid into the plate, a dark line round it, and rings where there is mail
     paint: `#include <color_fragment>
       float plate=smoothstep(.62,.9,vMark.z), mail=smoothstep(.3,.45,vMark.z)*(1.-plate); vec3 cut=texture2D(uCut,vMark.xy).rgb;
@@ -423,8 +544,43 @@ const PLATE = {
 #include <metalnessmap_fragment>
       { diffuseColor.rgb=raw; gH=rawH; metalnessFactor=plate*mix(.85,.82,br)+mail*.6; // cloth and leather do not shine
         roughnessFactor=mix(max(roughnessFactor,.86),mix(uHone,.36,br)+.14*gP+.12*(1.-gA.b),max(plate,mail*.8));
-        diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*1.7+vec3(.095,.093,.102),diffuseColor.rgb*2.,br),plate+mail*.6); gH*=1.-.7*plate; }`,
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*1.8+vec3(.152,.149,.163),diffuseColor.rgb*2.,br),plate+mail*.6); gH*=1.-.7*plate;
+        // the soot is rubbed off wherever a plate stands out, and there it is bright steel
+        float bare=vWear*plate*(1.-br)*(.4+.6*smoothstep(.3,.7,gP))*.7;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.42,.445),bare); roughnessFactor=mix(roughnessFactor,.33,bare); }`,
   };
+// What everybody who fights has besides: `edge` is how far a place turns away from whoever is looking, `lit` how much of the sun gets there.
+const LIT = {
+  fs: `uniform float uFlash; uniform vec3 uFlashC; uniform vec3 uRim;
+  // a blow whitens him, but as a lamp would: he keeps his planes and his outline
+  #define FLASH (uFlashC*(low+.8*pow2(saturate(dot(normal,vec3(-.36,.72,.6))))+.7*edge*edge))
+`,
+  // An engraved plate a few pixels wide holds more slopes than one pixel can show, and glitters as he moves. How much the normal turns from
+  // one pixel to the next goes into the roughness instead (Tokuyoshi and Kaplanyan), which also keeps the plates crisper than three's own guess.
+  // Only where there is a sky: the portrait (js/darkroom.js) has none, and all the exposures it wants
+  smooth: `#include <lights_physical_fragment>
+  float steady=1.;
+  #if NUM_HEMI_LIGHTS > 0
+    { vec3 nx=dFdx(nonPerturbedNormal), ny=dFdy(nonPerturbedNormal); steady=1./(1.+40.*(dot(nx,nx)+dot(ny,ny))); nx=dFdx(normal); ny=dFdy(normal); float a=max(roughnessFactor,.0525); a*=a; material.roughness=sqrt(sqrt(min(1.,a*a+min((dot(nx,nx)+dot(ny,ny)),.35)))); }
+  #endif`,
+  // His outline takes its light from the place he stands in: the sky from above, the floor from below, the sun on its own side and
+  // whatever burns nearby. uRim is how much of it he gives back
+  rim: `float low=.32;
+  #ifdef USE_FOG
+    if(fract(fogFar)>.85) low=.05; // on white ground white alone would hide him: there it is his shading that jumps
+  #endif
+  vec3 about=vec3(1.); float edge=1.-saturate(dot(normal,geometryViewDir)), rim=1.-saturate(dot(nonPerturbedNormal,geometryViewDir));
+  #if NUM_HEMI_LIGHTS > 0
+    { vec3 sun=directionalLights[0].color, by=directLight.color; float nl=dot(normal,directionalLights[0].direction), lit=by.g/max(sun.g,1e-4);
+      about=mix(hemisphereLights[0].groundColor*.5,hemisphereLights[0].skyColor,.5+.5*dot(normal,hemisphereLights[0].direction))*2.6/(.4+hemisphereLights[0].skyColor.g)+by*smoothstep(-.1,.75,nl)*1.1;
+      #if NUM_POINT_LIGHTS > 0
+        for(int i=0;i<NUM_POINT_LIGHTS;i++){ getPointLightInfo(pointLights[i],geometryPosition,directLight); about+=directLight.color*smoothstep(-.2,.7,dot(normal,directLight.direction))*.5; }
+      #endif
+      // wax, petals and thin porcelain: where the sun leaves them it comes through in their own colour
+      vec3 pc=diffuseColor.rgb; outgoingLight+=pc*pc*sun*(.25+.75*lit)*(1.-metalnessFactor)*smoothstep(.12,.5,dot(pc,vec3(.3,.59,.11)))*smoothstep(-.55,-.05,nl)*smoothstep(.5,.05,nl)*.1; }
+  #endif
+`,
+};
 // With a faint sheen at grazing angles and a hit-flash uniform, for anything that fights. armour: { cut, trim, vein } turns on the plate above; mail is how fine its rings are.
 export function charMat(rim = 0xffffff, strength = 0.5, armour = null) {
   const m = pbr({ side: T.DoubleSide }, 'figure');
@@ -437,16 +593,16 @@ export function charMat(rim = 0xffffff, strength = 0.5, armour = null) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     if (armour) {
-      s.vertexShader = PLATE.vs + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMark=mark; vBind=position;');
+      s.vertexShader = PLATE.vs + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMark=mark; vWear=wear; vBind=position;');
       s.fragmentShader = PLATE.fs + s.fragmentShader.replace('#include <color_fragment>', PLATE.paint).replace('#include <metalnessmap_fragment>', PLATE.metal);
     }
     s.fragmentShader =
-      'uniform float uFlash; uniform vec3 uFlashC; uniform vec3 uRim;\n' +
-      s.fragmentShader.replace(
+      LIT.fs +
+      s.fragmentShader.replace('#include <lights_physical_fragment>', LIT.smooth).replace(
         '#include <opaque_fragment>',
-        `${armour ? 'float seen=(1.-cut.g)*smoothstep(0.,.0008,vColor.r+vColor.g+vColor.b); outgoingLight=outgoingLight*seen+uVein*cut.b; { vec3 pc=diffuseColor.rgb; outgoingLight+=pc*.16*smoothstep(.35,.7,dot(pc,vec3(.3,.59,.11)))*(1.-metalnessFactor)*(1.-plate); }' : '{ vec3 pc=diffuseColor.rgb; float pl=dot(pc,vec3(.3,.59,.11)); outgoingLight+=pc*.16*smoothstep(.35,.7,pl)*smoothstep(.45,.2,(pc.r-pc.b)/max(pc.r,.001)); } // porcelain lets a little light through'}
-       { float rm=1.-saturate(dot(normal,normalize(vViewPosition))); outgoingLight+=uRim*${armour ? 'seen*' : ''}rm*rm*rm*(.5+.5*smoothstep(-.35,.45,normal.y)); }
-       outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`,
+        `${LIT.rim}${armour ? 'float seen=(1.-cut.g)*smoothstep(0.,.0008,vColor.r+vColor.g+vColor.b); outgoingLight=outgoingLight*seen+uVein*cut.b; { vec3 pc=diffuseColor.rgb; outgoingLight+=pc*.16*smoothstep(.35,.7,dot(pc,vec3(.3,.59,.11)))*(1.-metalnessFactor)*(1.-plate); }' : '{ vec3 pc=diffuseColor.rgb; float pl=dot(pc,vec3(.3,.59,.11)); outgoingLight+=pc*.16*smoothstep(.35,.7,pl)*smoothstep(.45,.2,(pc.r-pc.b)/max(pc.r,.001)); } // porcelain lets a little light through'}
+       outgoingLight+=uRim*${armour ? 'seen*' : ''}about*rim*rim*rim*steady;
+       outgoingLight=mix(outgoingLight,FLASH,uFlash);\n#include <opaque_fragment>`,
       );
   };
   m.customProgramCacheKey = () => (armour ? 'plate' : 'char');
@@ -458,39 +614,29 @@ export const glowMat = (k = GLOW) => {
   return m;
 };
 // Three.js draws every shadow with one material and looks its program up again whenever a plain mesh follows an instanced
-// or a skinned one. A material for each sort keeps that, and the garbage it makes, out of the frame.
+// or a skinned one. A material for each sort keeps that, and the garbage it makes, out of the frame. Only the depth is kept (js/shadow.js).
 {
-  const d = () => new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }),
-    many = d(),
-    tinted = d(),
-    boned = d();
-  for (const [C, get] of [
-    [T.InstancedMesh, (m) => (m.instanceColor ? tinted : many)],
-    [T.SkinnedMesh, () => boned],
-  ])
-    Object.defineProperty(C.prototype, 'customDepthMaterial', {
-      configurable: true,
-      get() {
-        return get(this);
-      },
-      set(value) {
-        Object.defineProperty(this, 'customDepthMaterial', { value, writable: true, configurable: true });
-      },
-    });
+  const d = () => Object.assign(new T.MeshDepthMaterial(), { colorWrite: false }),
+    sorts = [d(), d(), d(), d()], // plain, many, many in their own colours, boned
+    cut = sorts.map(() => new WeakMap()), // leaves and railings are cut out by their own picture
+    sort = (m) => (m.isSkinnedMesh ? 3 : m.isInstancedMesh ? (m.instanceColor ? 2 : 1) : 0);
+  Object.defineProperty(T.Mesh.prototype, 'customDepthMaterial', {
+    configurable: true,
+    get() {
+      const k = sort(this),
+        m = this.material;
+      if (!(m.alphaTest > 0 && (m.map || m.alphaMap))) return sorts[k];
+      let q = cut[k].get(m);
+      if (!q) cut[k].set(m, (q = d()));
+      return q;
+    },
+    set(value) {
+      Object.defineProperty(this, 'customDepthMaterial', { value, writable: true, configurable: true });
+    },
+  });
 }
 // Layer 1 is for the sun alone: plain figures that cast the shadows of finer ones and are never seen themselves.
 export const CASTER = 1;
-export function castApart(scene, sun) {
-  let cam;
-  const sh = sun.shadow,
-    was = sh.updateMatrices;
-  scene.onBeforeRender = (r, s, c) => (cam = c).layers.disable(CASTER);
-  // three.js has listed what it will draw by the time it asks for this, and asks the camera again who casts
-  sh.updateMatrices = function (l, ...o) {
-    cam?.layers.enable(CASTER);
-    was.call(this, l, ...o);
-  };
-}
 export function part(geo, mat) {
   const m = new T.Mesh(geo, mat);
   m.castShadow = true;

@@ -52,6 +52,11 @@ export function install(renderer) {
     was(s, src);
   };
   send(); // a shader that asks for the block must always find one
+  // the graphics may be taken away and given back, and the block with them. (Asking the card each frame whether it still has it made us wait for its answer.)
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    buf = null;
+    send();
+  });
   // what is drawn elsewhere must also be looked for elsewhere
   const F = T.Frustum.prototype,
     sees = F.intersectsSphere,
@@ -84,6 +89,8 @@ export function height(x, z) {
 }
 // the same, from the ground the camera looks at: how much higher a thing is drawn than it stands
 export const rel = (x, z) => (at ? height(x, z) - height(ref[0], ref[1]) : 0);
+// and that ground itself
+export const level = () => height(ref[0], ref[1]);
 export function look(x, z) {
   ref[0] = x;
   ref[1] = z;
@@ -124,9 +131,22 @@ export function raise(lay) {
   }
   dirty = true;
 }
+// for a picture of something that stands on no island at all: a portrait, or a sword. Hands back how to undo it
+export function ground() {
+  const was = at;
+  if (!was) return () => {};
+  at = null;
+  dirty = true;
+  send();
+  return () => {
+    at = was;
+    dirty = true;
+    send();
+  };
+}
 // once a frame, before anything is drawn
 export function send() {
-  if (!gl || (!dirty && buf && gl.isBuffer(buf))) return;
+  if (!gl || (!dirty && buf)) return;
   dirty = false;
   data.fill(0);
   const C = MAX * 8 + 8;
@@ -141,7 +161,7 @@ export function send() {
     data[C] = height(ref[0], ref[1]);
     data[C + 1] = at.flights.length;
   }
-  if (!buf || !gl.isBuffer(buf)) buf = gl.createBuffer(); // the graphics may have been taken away and given back
+  buf ??= gl.createBuffer();
   gl.bindBuffer(gl.UNIFORM_BUFFER, buf);
   gl.bufferData(gl.UNIFORM_BUFFER, data, gl.DYNAMIC_DRAW);
   gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, buf);

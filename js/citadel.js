@@ -1,12 +1,13 @@
 // The Sky Citadel: the last floor of every voyage, after concept-art/zones/zone_04_sky_citadel_sanctum.png. A round of wet marble inlaid
 // with gold, five colossi, and what is left of an arcade on the steps behind them. The side the camera looks from stays low and open.
-import { T, pbr, relief, TAU, rng, lerp, box, cyl, tor } from './gfx.js';
+import { T, pbr, puff, relief, TAU, rng, lerp, noise, box, cyl, tor } from './gfx.js';
 import { courtLayout } from './arena_plans.js';
 import { inlaidFloor } from './court_floor.js';
 import { setPieces } from './court_props.js';
 import { furnishGallery } from './court_gallery.js';
 import { courtFloor } from './porcelain.js';
 import { Kit, place, statue, column, fallen } from './props.js';
+import { rain } from './sky.js';
 import { H, HOLLOW, GOLD, archBay, balustrade, brazier, chain, masonry, pier } from './halcyon.js';
 
 /* ---------- where things stand ---------- */
@@ -113,22 +114,80 @@ function floorMat(small) {
         for (const [a, b] of [[0, -s * 1.5], [s * 1.5, 0], [0, s * 1.5], [-s * 1.5, 0], [0, -s * 1.5]]) x.lineTo(a, y + b);
       });
     };
-  // one great sheet of marble, clouded and veined
+  // Marble is not drawn on, it is looked into: clouds without an edge, and veins that are a wide smoke with a thread in it, all of
+  // them running one way through a slab and another way through the next
+  const cloud = (X, Y, r, flat, lean, col, a) => {
+      x.save();
+      x.translate(X, Y);
+      x.rotate(lean);
+      x.scale(1, flat);
+      x.globalAlpha = a;
+      x.drawImage(puff(col), -r, -r, 2 * r, 2 * r);
+      x.restore();
+    },
+    vein = (X, Y, d, n, w, warm) => {
+      const P = walk(X, Y, d, n, 17, 0.42),
+        ink = warm ? '112,88,60' : '84,86,96';
+      for (const [k, a] of [[15, 0.035], [7, 0.055], [2.6, 0.1], [0.75, 0.34]]) line(P, w * k, `rgba(${ink},${a})`);
+      if (w > 0.9) for (let i = 2; i < n; i += 3 + ((R() * 4) | 0)) if (R() < 0.6) vein(...P[i], d + (R() < 0.5 ? 1 : -1) * R(0.4, 0.95), 3 + (R(7) | 0), w * R(0.4, 0.7), warm);
+    },
+    // one slab: outline is a path, X Y its middle, r how far it reaches
+    slab = (outline, X, Y, r, veins, tone = R(-1, 1)) => {
+      const lean = R(3);
+      x.save();
+      x.beginPath();
+      outline();
+      x.clip();
+      x.fillStyle = tone > 0 ? `rgba(240,234,222,${0.34 * tone})` : R() < 0.5 ? `rgba(112,108,112,${-0.19 * tone})` : `rgba(136,116,92,${-0.19 * tone})`;
+      x.fillRect(X - 2 * r, Y - 2 * r, 4 * r, 4 * r);
+      for (let i = 0; i < 5; i++) cloud(X + R(-r, r), Y + R(-r, r), r * R(0.45, 0.95), R(0.25, 0.6), lean + R(-0.3, 0.3), i % 2 ? '246,241,231' : R() < 0.5 ? '104,102,110' : '142,120,92', R(0.1, 0.26));
+      for (let i = 0; i < veins; i++) vein(X + R(-r, r) - Math.cos(lean) * r * 0.7, Y + R(-r, r) - Math.sin(lean) * r * 0.7, lean + R(-0.35, 0.35), 10 + (R(12) | 0), R(0.6, 1.7), R() < 0.55);
+      x.restore();
+    },
+    // where two slabs meet: dirt in the joint, and beside it the edge that stands against the sun
+    joint = (P, w) => {
+      line(P, w * 3.4, 'rgba(70,60,50,.1)');
+      line(P.map(([a, b]) => [a + w * 0.62, b - w * 0.62]), w * 0.8, 'rgba(255,250,238,.42)');
+      line(P, w, 'rgba(66,58,52,.62)');
+    },
+    // Stone breaks along no ruler. It gapes where it began and closes to a hair; one lip of it is in the light
+    crack = (X, Y, d, n, w) => {
+      const P = [[X, Y]];
+      let kinks = d;
+      for (let i = 0; i < n; i++) {
+        if (R() < 0.16) kinks = d + R(-0.85, 0.85);
+        const a = kinks + R(-0.5, 0.5),
+          l = R(6, 15);
+        P.push([(X += Math.cos(a) * l), (Y += Math.sin(a) * l)]);
+        if (w > 1.3 && i > 3 && i < n - 4 && R() < 0.07) crack(X, Y, a + (R() < 0.5 ? 1 : -1) * R(0.5, 1.1), (n * R(0.2, 0.5)) | 0, w * 0.6);
+      }
+      const at = (i) => w * Math.pow(1 - i / P.length, 0.6) * (0.55 + 0.9 * noise(P[i][0] * 0.05, P[i][1] * 0.05));
+      line(P, w * 5, 'rgba(84,68,50,.07)');
+      for (const [k, off2, col] of [[1, 0.8, 'rgba(255,250,238,.22)'], [1.5, 0, 'rgba(92,78,64,.4)'], [0.8, 0, 'rgba(44,37,33,.88)']])
+        for (let i = 1; i < P.length; i++) {
+          const q = at(i),
+            o = q * off2;
+          line([[P[i - 1][0] + o, P[i - 1][1] - o], [P[i][0] + o, P[i][1] - o]], Math.max(0.5, q * k), col);
+        }
+    };
   disc(1, '#c9c2b6');
   x.save();
   x.beginPath();
   x.arc(0, 0, U, 0, TAU);
   x.clip();
-  for (let i = 0; i < 420; i++) {
-    x.fillStyle = i % 2 ? `rgba(232,227,218,${R(0.05, 0.16)})` : `rgba(96,92,92,${R(0.04, 0.12)})`;
-    x.beginPath();
-    x.ellipse(R(-U, U), R(-U, U), R(40, 170), R(14, 60), R(3), 0, TAU);
-    x.fill();
-  }
-  for (let i = 0; i < 90; i++) line(walk(R(-U, U), R(-U, U), R(TAU), 12, 34, 0.45), R(0.8, 2.6), `rgba(92,86,82,${R(0.12, 0.34)})`);
+  for (let i = 0; i < 70; i++) cloud(R(-U, U), R(-U, U), R(90, 260), R(0.3, 0.7), R(3), i % 2 ? '236,230,219' : '112,104,100', R(0.1, 0.24));
   x.restore();
+  // the middle is one stone, and the finest
+  slab(() => x.arc(0, 0, 0.205 * U, 0, TAU), 0, 0, 0.2 * U, 9, 0.6);
   // big slabs round the outside, their joints pointing at the middle
-  turn(28, (i) => line([pol(0, 0.93), pol(i % 2 ? 1.2 : 0, 1)], 3, 'rgba(58,52,48,.55)'));
+  turn(28, (i) => {
+    const w = 180 / 28;
+    slab(() => {
+      x.arc(0, 0, U, ((-90 - w) * Math.PI) / 180, ((w - 90) * Math.PI) / 180);
+      x.arc(0, 0, 0.93 * U, ((w - 90) * Math.PI) / 180, ((-90 - w) * Math.PI) / 180, true);
+    }, 0, -0.965 * U, 110, 2);
+  }, 0.5);
+  turn(28, (i) => joint([pol(0, 0.93), pol(i % 2 ? 1.2 : 0, 1)], 2.6));
   turn(8, () => gild(6, () => [pol(0, 0.93), pol(0, 1)].forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p)))), 0.5);
   // eight petals, and leaves in the corners between them
   const petal = () => {
@@ -141,13 +200,27 @@ function floorMat(small) {
     x.quadraticCurveTo(...pol(0, 0.325), ...pol(-18.5, 0.345));
   };
   turn(8, (i) => {
-    x.fillStyle = i % 2 ? 'rgba(92,94,100,.2)' : 'rgba(238,233,224,.2)';
+    x.fillStyle = i % 2 ? 'rgba(92,94,100,.16)' : 'rgba(238,233,224,.2)';
     x.beginPath();
     petal();
     x.fill();
-    // each cut from three or four slabs
-    for (const [a, b] of [[-19.8, 0.5], [19.8, 0.47], [-4, 0.715], [3, 0.335]])
-      line([pol(R(-3, 3), 0.53), pol(a * 0.5 + R(-2, 2), (b + 0.53) / 2), pol(a, b)], 2.6, 'rgba(64,58,54,.5)');
+    // each laid from four slabs of its own
+    const J = [[-4, 0.715], [19.8, 0.47], [3, 0.335], [-19.8, 0.5]].map(([a, b]) => [pol(R(-3, 3), 0.53), pol(a * 0.5 + R(-2, 2), (b + 0.53) / 2), pol(a, b)]),
+      far = [pol(26, 0.76), pol(26, 0.3), pol(-26, 0.3), pol(-26, 0.76)];
+    x.save();
+    x.beginPath();
+    petal();
+    x.clip();
+    J.forEach(([, m, e], j) => {
+      const [, m2, e2] = J[(j + 1) % 4],
+        c = pol(0, 0.53);
+      slab(() => {
+        for (const p of [c, m, e, far[j], e2, m2]) x.lineTo(...p);
+        x.closePath();
+      }, (c[0] + far[j][0]) / 2, (c[1] + far[j][1]) / 2, 150, 4);
+    });
+    for (const P of J) joint(P, 2.2);
+    x.restore();
     gild(6, petal);
     diamond(0.53, 15);
   });
@@ -231,32 +304,25 @@ function floorMat(small) {
   // what has happened to it since: long breaks, and places where it has gone altogether
   const breakUp = (deg, r, s) => {
     const [X, Y] = pol(deg, r);
-    for (let i = 0; i < 5; i++) {
-      const P = walk(X, Y, R(TAU), 6 + R(7), 46 * s, 0.7);
-      line(P, 6 * s, 'rgba(60,52,46,.16)');
-      line(P, 1.7 * s, 'rgba(47,42,39,.85)');
-    }
+    for (let i = 0; i < 5; i++) crack(X, Y, i * 1.26 + R(-0.4, 0.4), (R(16, 34) * s) | 0, 3 * s);
     for (let i = 0; i < 9; i++) {
       const a = X + R(-62, 62) * s,
         b = Y + R(-44, 44) * s,
         q = R(16, 40) * s,
         o = R(TAU),
-        cut = Array.from({ length: 5 }, (_, j) => [o + j * 1.26 + R(-0.42, 0.42), R(0.55, 1.2)]);
-      for (const [k, col] of [[1.16, '#37302b'], [1, ['#a79f92', '#8f887d', '#beb6a8'][i % 3]]]) {
+        n = 6 + (i % 3),
+        cut = Array.from({ length: n }, (_, j) => [o + (j * TAU) / n + R(-0.3, 0.3), R(0.62, 1.12)]);
+      // the hole it lies in, the edge that takes the light, and the piece itself
+      for (const [k, d, col] of [[1.2, -1.5, 'rgba(52,44,38,.8)'], [1.02, 2.2, 'rgba(238,230,214,.75)'], [1, 0, ['#a79f92', '#938b7f', '#b6ad9e'][i % 3]]]) {
         x.fillStyle = col;
         x.beginPath();
-        for (const [e, l] of cut) x.lineTo(a + Math.cos(e) * q * l * k, b + Math.sin(e) * q * l * k);
+        for (const [e, l] of cut) x.lineTo(a + d + Math.cos(e) * q * l * k, b - d + Math.sin(e) * q * l * k);
         x.fill();
       }
     }
   };
   for (const [d, r, s] of [[152, 0.87, 1.5], [251, 0.86, 1.2], [18, 0.95, 1.1], [205, 0.97, 1.2], [310, 0.96, 0.9]]) breakUp(d, r, s);
-  for (let i = 0; i < 11; i++) {
-    const [X, Y] = pol(R(360), R(0.15, 0.9)),
-      P = walk(X, Y, R(TAU), 5 + R(7), 40, 0.8);
-    line(P, 5, 'rgba(60,52,46,.14)');
-    line(P, R(0.9, 1.7), 'rgba(58,51,47,.8)');
-  }
+  for (let i = 0; i < 13; i++) crack(...pol(R(360), R(0.15, 0.9)), R(TAU), 12 + (R(20) | 0), R(1.2, 2.3));
   // grime, thicker towards the edge
   for (let i = 0; i < 70; i++) {
     const [X, Y] = pol(R(360), Math.sqrt(R(0.2, 1.1))),
@@ -275,7 +341,7 @@ function floorMat(small) {
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 8;
-  floor = pbr({ map: t, normalMap: relief(c, 0.8, S / 2, S / 2), alphaTest: 0.5, vertexColors: false }, 'wet');
+  floor = pbr({ map: t, normalMap: relief(c, 0.95, S / 2, S / 2, true), alphaTest: 0.5, vertexColors: false }, 'wet');
   return floor;
 }
 
@@ -396,7 +462,7 @@ export function arena(w, p, { S, G, R, roads }) {
     w.fire(p.x + x, 1.3, p.z + z, 1.4);
   }
   if (!plan) hangChains(S, out);
-  if (!plan || plan.id === 'guest') rain(w, p);
+  if (!plan || plan.id === 'guest') w.g.add(rain(p, w.time, w.rich));
   void G;
 }
 
@@ -449,33 +515,4 @@ function hangChains(S, out) {
     const q = at(o, 18.8, -1.1);
     S.add(tor(0.4, 0.1, 12), [0x14110f, 0x3a322c], { p: q, r: [0, Math.PI + o, 0] }).add(cyl(0.34, 0.34, 0.2, 10), H.gold, { p: at(o, 18.65, -0.75), r: [Math.PI / 2, 0, -(Math.PI + o)] });
   }
-}
-
-/* ---------- rain ---------- */
-function rain(w, p) {
-  const N = w.rich ? 260 : 110,
-    R = rng(5),
-    g = new T.InstancedBufferGeometry(),
-    q = new T.PlaneGeometry(1, 1),
-    sd = new Float32Array(N * 4).map(() => R());
-  g.index = q.index;
-  g.setAttribute('position', q.attributes.position);
-  g.setAttribute('sd', new T.InstancedBufferAttribute(sd, 4));
-  g.instanceCount = N;
-  const m = new T.Mesh(
-    g,
-    new T.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: { t: w.time },
-      vertexShader: `attribute vec4 sd; uniform float t; varying float a; void main(){
-        vec3 o=vec3((sd.x-.5)*52.,fract(sd.y-t*(1.15+sd.w*.35))*20.-3.,(sd.z-.5)*52.); vec4 c=modelViewMatrix*vec4(o,1.), e=modelViewMatrix*vec4(o+vec3(.16,1.25+sd.w*.8,.05),1.);
-        vec4 v=mix(c,e,position.y+.5); vec2 d=normalize((e.xy/e.z-c.xy/c.z)+1e-5); v.xy+=vec2(-d.y,d.x)*position.x*.018*max(1.,-v.z*.05); a=smoothstep(4.,11.,-v.z)*(1.-smoothstep(38.,58.,-v.z)); gl_Position=projectionMatrix*v; }`,
-      fragmentShader: 'varying float a; void main(){ gl_FragColor=vec4(.86,.88,.9,a*.26);\n#include <colorspace_fragment>\n}',
-    }),
-  );
-  m.position.set(p.x, 0, p.z);
-  m.frustumCulled = false;
-  m.renderOrder = 9;
-  w.g.add(m);
 }

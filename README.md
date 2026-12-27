@@ -206,6 +206,8 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/arena_plans.js`, `js/court_floor.js`, `js/court_props.js`, `js/court_gallery.js` | Floor patterns, arena landmarks and attachment positions |
 | `js/sites.js`, `js/site_events.js`, `js/secret_sites.js`, `js/relics.js` | Early missions, hazards, hidden packs and riddle courts |
 | `js/shelf_ai.js`, `js/partitions.js`, `js/orchard_ai.js`, `js/harvest.js` | Local attacks, breakables, hedges, bites and harvests |
+| `js/polish.js` | The polish on the white marble of the Painted Orchards: a mirrored pass of the scene on the best picture setting, a painted sky on the others |
+| `js/stain.js` | The black oil the Gladiator drips in the Painted Orchards: puddles, creeping veins, falling drops and drying. Visual only. `DRY` and `LIFE` set how long it lasts |
 | `js/locals.js`, `js/locals_night.js`, `js/localrig.js`, `art/foe/` | Painted regional enemies and fallback selection |
 | `js/lamplit.js`, `js/lamplit_ai.js`, `js/stairway.js`, `js/stairway_ai.js` | Rules and behaviour of the Thousand Lamps and Choir Stair enemies |
 | `js/boss_shelf.js`, `js/shelfcues.js`, `js/shelfrig.js`, `js/shelfmaps.js` | Painted models, poses and rig attachments for the four Shelf bosses |
@@ -213,6 +215,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/boss_gleaner.js`, `js/boss_banquet.js`, `js/local_maw.js` | The Gleaner’s harvest, the Guest’s jaws and the Maw’s bite and chew poses |
 | `js/boss_lamps.js`, `js/boss_stair.js`, `js/night*.js` | Bodies and attack poses for the eight painted bosses of the Thousand Lamps and the Choir Stair |
 | `js/realmprops.js`, `js/mesh/props_*.js`, `art/prop/` | Scenery loaded per realm, shared materials, batched placements and animated water |
+| `js/weeper.js`, `js/mesh/weeper.js` | The colossal weeping marble head in the Hall of Thank-Yous, with the stones and the length of gold ring that broke off with it. Loaded only for a voyage that passes it |
 | `js/saves.js`, `js/save_store.js`, `js/characters.js`, `js/practice.js` | Save compatibility, tab checks, recovery, character selection, import and practice |
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
@@ -236,6 +239,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/world.js` | Island generation, where you can walk, lawns, drifting petals |
 | `js/land.js` | Turf, paving, cliffs, vines, grass and flowers, and their paint |
 | `js/sky.js` | The sky, sun and moon, the sea of cloud, the storm under the Halcyon Terraces |
+| `js/cloudscape.js` | The clouds themselves: ray-marched once on the graphics card into three pictures that `js/sky.js` colours and moves |
 | `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
 | `js/campaign.js`, `js/missions.js`, `js/fragments.js` | Clear rewards, patrons, objectives, Descent events, fragment effects and passive stars |
 | `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the swords. He is never seen: every helm is shut and no look shows skin. His armour follows `concept-art/hero/gladiator_01_turnaround_sleek.jpg` and is made by `tools/knight.mjs` and `tools/hero.mjs`. Each visible slot has three base looks and can use a set model. `heroLook` in `js/items.js` selects each piece independently |
@@ -266,7 +270,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/fxblows.js` | The brushes every blow is painted with: arcs, crests, lances, claws, blasts, spills, broken ground |
 | `js/fxskills.js` | How each skill, blow and reward looks |
 | `js/ruler_fx.js` | What each ruler's blows are made of, and how each one ends |
-| `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves |
+| `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves, then edge smoothing and a sharp enlargement to the size of the screen |
 | `js/ui.js` | HUD, menus, input |
 | `js/controls.js`, `js/control_panel.js` | Device settings, keyboard shortcuts and touch layout |
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |
@@ -283,6 +287,9 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/veil.js` | The curtain of cloud while an island is made |
 | `js/icons.js` | Selects paintings for items, skills, menus, omens, buffs, stages and bosses. Stages without a painting use the original SVG islands. |
 | `art/ui/` | Skill and item icons, menu glyphs, omen seals, buffs, rarity frames, the boss bar, the sun round the level, the painting behind the main menu, and the menu kit (panel frame, buttons, dividers, plaque, seals, medallions), cut from `concept-art/` by `tools/uikit.py` (needs Python with Pillow) |
+| `js/shadow.js` | The sun's shadow: what stands still is kept in a depth picture, only what moves is drawn each frame, and the picture moves in whole points so that no edge crawls |
+| `js/parcel.js` | Big still meshes and instanced props laid out in lots, so that the camera leaves out what it does not see |
+| `js/standin.js` | Plain copies of the big figures that only the shadow pass draws |
 | `js/gfx.js` | Shared rendering helpers and the one physically based material: stone grain, gold and iron, soft shadows, the sky metal mirrors |
 | `js/mesh/`, `js/mesh.js` | Sculpted models, packed, and the code that unpacks them |
 | `art/boss/` | Aurelienne's skin, cut from `concept-art/mobs/mob_06_aurelienne_boss.png` and its turnaround by `tools/saint.py` (needs Python with Pillow and NumPy). Run it before `tools/boss.mjs`, which lays the painting on her |
@@ -296,6 +303,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `art/foe/` | The Keeper, Mason, Usher, Runner and Gardener use `tools/locals.py <name>`. The others use `tools/skin_maw.py`, `tools/skin_cherub.py` or `tools/skin_graft.py`. The eight from the Thousand Lamps and Choir Stair use `tools/pages.py <name>` and share `tools/mobkit.mjs`. Run the corresponding `node tools/<name>.mjs` after painting. |
 | `art/gear/` | Use `tools/gear.py <name>` for Bellringer, Answer and Condemned, `tools/skin_storm.py` for Headsman, Moonhook and Storm, and `tools/skin_butcher.py` for Butcher. Run `node tools/<name>.mjs` afterwards. For Vigil, run `node tools/vigil.mjs bake`, then `tools/skin_vigil.py`, then `node tools/vigil.mjs`. |
 | `art/prop/` | `tools/skin_props.py` prepares the scenery paintings for `tools/props.mjs`. Later batches use `tools/props_shelf2.mjs`, `tools/props_shelf3.mjs`, `tools/props_orchards2.mjs` and `tools/props_orchards3.mjs`. |
+| `art/prop/weeper.webp`, `weeper_n.webp` | Run `python tools/skin_weeper.py`. It sculpts the head in `tools/weeper.py`, carves it until it matches the turnaround under the painter’s light, bakes both sheets, and calls `tools/weeper.mjs` to pack the mesh. Allow about five minutes. |
 | `tools/` | The sculpting scripts that make `js/mesh/`. Only needed to change a model: `cd tools && npm install`, then `node <model>.mjs`. `raw.mjs`, `sculpt.mjs`, `armour.mjs` and `many.mjs` are shared by the others. `hero.mjs` and `host.mjs` hold many pieces: name some after the command to remake only those |
 
 After editing game scripts, styles, `sfx/` recordings or organ endings in `music/`, run `node tools/preload.mjs` before sharing the build. It updates the module list and gives each changed file a new URL in `index.html`. This keeps imported files, including on-demand bosses, in sync for returning players. Only the startup modules are preloaded.
