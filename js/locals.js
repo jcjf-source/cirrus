@@ -21,7 +21,7 @@ const FETCH = {
 
   weaver: () => Promise.all([import('./mesh/foe_weaver.js'), import('./local_weaver.js')]),
 
-  // choir: to come
+  choir: () => Promise.all([import('./mesh/foe_choir.js'), import('./local_choir.js')]),
 
   // candle: to come
 
