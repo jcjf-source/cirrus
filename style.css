@@ -386,7 +386,7 @@ button:disabled {
 #buffs {
   position: absolute;
   left: calc(94px + var(--sl));
-  top: calc(58px + var(--st));
+  top: calc(65px + var(--st));
   display: flex;
   gap: 5px;
 }
@@ -802,9 +802,11 @@ body.touch.left-pad #skills button {
   margin-right: 0;
   margin-left: calc(var(--s) * -0.5px);
 }
-/* Keep Nightfall below the life bar in the shortest landscape view. */
-@media (max-height: 335px) {
-  body.touch.left-pad #skills { transform: scale(.93); transform-origin: bottom left; }
+/* Leave a lane between the gladiator and the pad on short phones.
+   The smallest button (the flask) stays at least 44 px across. */
+@media (max-height: 350px), (max-width: 540px) and (orientation: landscape) {
+  body.touch #skills { transform: scale(.92); transform-origin: bottom right; }
+  body.touch.left-pad #skills { transform-origin: bottom left; }
 }
 /* Gothic cathedral frames painted over each mobile button: rose window, quatrefoils, lancet arches */
 body.touch #skills button::before {
@@ -1271,11 +1273,11 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
 /* narrow: everything stacks under the vitals */
 @media (max-width: 1000px) {
   #boss {
-    top: calc(74px + var(--st));
+    top: calc(80px + var(--st));
     width: min(440px, calc(100vw - 32px));
   }
   #tide {
-    top: calc(68px + var(--st));
+    top: calc(78px + var(--st));
     width: min(330px, calc(100vw - 32px));
   }
   #banner,
@@ -1324,10 +1326,10 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
   body.boss:not(.cine) #say,
   body.boss:not(.cine) #toast {
     bottom: auto;
-    top: calc(136px + var(--st));
+    top: calc(145px + var(--st));
   }
   body.boss:not(.cine) #toast {
-    top: calc(188px + var(--st));
+    top: calc(197px + var(--st));
   }
   body.boss:not(.cine) #say span {
     padding: 4px 18px 5px;
@@ -1362,10 +1364,15 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
   }
 }
 
-/* short: a phone on its side */
-@media (max-height: 520px) {
+/* Short landscape. Both bars get the actual space between vitals
+   and tabs, including asymmetric notches and either pad position. */
+@media (max-height: 520px) and (min-width: 480px) {
+  #hud {
+    --life-width: min(236px, 32vw);
+    --tabs-space: 162px;
+  }
   #vitals {
-    width: min(236px, 32vw);
+    width: var(--life-width);
   }
   #boss,
   #tide,
@@ -1374,7 +1381,7 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
   body.buffed #tide,
   body.buffed #banner {
     top: calc(8px + var(--st));
-    width: calc(100vw - 440px - var(--sl) - var(--sr));
+    width: min(380px, 58vw);
   }
   #say,
   body.touch #say {
@@ -1386,8 +1393,10 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
   #tide,
   body.buffed #boss,
   body.buffed #tide {
-    left: calc(50% + 52px);
-    width: calc(100vw - 424px - var(--sl) - var(--sr));
+    left: calc(22px + var(--life-width) + var(--sl));
+    right: calc(var(--tabs-space) + var(--sr));
+    transform: none;
+    width: auto;
   }
   #boss {
     padding-left: 38px;
@@ -1500,6 +1509,25 @@ body:has(#panel:not([hidden]), #voyage:not([hidden])) #hint {
   body:has(#say.show) #got > div:nth-child(n + 2) {
     display: none;
   }
+}
+
+@media (max-height: 520px) and (min-width: 480px) and (max-width: 760px) {
+  #boss em {
+    gap: 6px;
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  #boss em span:first-child:not(:last-child) { display: none; }
+  #boss > span { font-size: clamp(12px, 2.3vw, 15px); }
+  #banner p { padding: 2px 8px; }
+}
+@media (max-height: 520px) and (min-width: 480px) and (max-width: 625px) {
+  #boss { padding-left: 0; }
+  #boss .face { display: none; }
+  #hud { --tabs-space: 141px; }
+  #tabs { gap: 4px; }
+  #tabs button { width: 38px; height: 40px; }
+  #boss em { gap: 4px; padding: 0 5px; }
 }
 
 /* ---------- letterbox for scripted shots ---------- */
