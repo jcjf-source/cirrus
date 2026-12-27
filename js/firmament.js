@@ -1,5 +1,5 @@
 import { SETS, SLOTS, STAT, baseName, missingSetPieces, PALETTES, OMENS, SKILLS, BAG_SIZE, itemLevel } from './data.js';
-import { REGIONS, TRIALS, DESCENT, NODES, objectiveText, nextNode, gate, voyage, openRealm, clockTime, setChance, threatLevel,
+import { REGIONS, TRIALS, DESCENT, NODES, objectiveText, nextNode, gate, voyage, startTier, openRealm, clockTime, setChance, threatLevel,
   realmsFor, inCampaign, availableBoss, finalRealm, campaignComplete } from './atlas.js';
 import { secretHint } from './sites.js';
 import { BOSSES } from './bosses.js';
@@ -124,7 +124,7 @@ function sailingNote(g) {
   return `You’ll leave ${left} ${left === 1 ? 'piece' : 'pieces'} of gear behind. ${tip}`;
 }
 
-function detail(g, node, tier, relight) {
+function detail(g, node, tier, relight, raised) {
   const c = g.conquest, locked = gate(c, node), descent = node === DESCENT;
   const best = descent ? g.s.times[tier + 1] : c.records[node.id];
   const boss = BOSSES[node.boss], hidden = locked && node.key === 'secret';
@@ -157,12 +157,14 @@ function detail(g, node, tier, relight) {
       <button class="quiet" data-sun="relight" aria-pressed="${relight}">${glyph('relight')}<span>Relight<small>+1 omen</small></span></button></div>
       <p class="course-help" role="status">${relight ? (TROPHIES[node.boss] ? 'One extra omen. Win without dying to turn one rare into the trophy.' : 'One extra omen. If a set piece drops, missing slots come first.') : PATRONS[patronFor(c, g.s.patron)] + ' on a perfect finisher.'}</p>`}
     ${warning ? `<p class="sailing-note" id="sailing-note">${warning}</p>` : ''}
+    ${raised ? '<p class="tier-hint">One tier above your best here. Lower it if you like.</p>' : ''}
     ${sailingError('depart')}
     <div class="sail-row">
       <div class="tier-choice">
         <button aria-label="Lower ${descent ? 'depth' : 'tier'}" data-step="-1" ${tier === 0 ? 'disabled' : ''}>−</button>
         <b role="status">${descent ? 'Depth' : 'Tier'} ${tier + 1}</b>
         <button aria-label="Raise ${descent ? 'depth' : 'tier'}" data-step="1" ${tier >= (descent ? g.s.depth : g.s.best) ? 'disabled' : ''}>+</button></div>
+      ${!g.dev && !descent && tier < g.s.best ? `<button id="tier-next" class="quiet" data-step="${g.s.best - tier}">Try Tier ${g.s.best + 1}</button>` : ''}
       <button id="depart" class="main" ${warning ? 'aria-describedby="sailing-note"' : ''}>${v.length === 0 && best ? 'Rematch' : 'Set sail'}</button>
     </div>`;
 }
@@ -174,15 +176,17 @@ export function firmament(ui, target, startRelit = true) {
   target = inCampaign(c, target) ? NODES[target.id] : null;
   let chosen = target || (repeat ? g.node : suggestedCourse(c, s, g.report)),
     region = chosen === DESCENT ? 'descent' : chosen.key === 'beyond' ? 'beyond' : chosen.realm,
-    tier = s.difficulty, depth = s.depth, relight = !!target && startRelit,
+    // Until the player sets a tier, each site suggests its own. Practice stays where it was put.
+    picked = !!g.dev, tier = picked ? s.difficulty : startTier(c, s, chosen), depth = s.depth, relight = !!target && startRelit,
     pack = g.practice?.drill || 'usher', previewPack = !!g.practice?.drill && !target;
   function selectSite(node) {
     chosen = node;
+    if (!picked) tier = startTier(c, s, node);
     previewPack = false;
   }
   const root = $('#routes'), chart = $('#voyage');
   const selected = () => root.querySelector('.destination[aria-pressed=true]');
-  const panel = () => detail(g, chosen, chosen === DESCENT ? depth : tier, relight);
+  const panel = () => detail(g, chosen, chosen === DESCENT ? depth : tier, relight, !picked && tier > s.difficulty);
   function inspect() {
     $('#course-name').focus({ preventScroll: true });
     $('#course-details').scrollIntoView({ block: stacked.matches ? 'start' : 'nearest' });
@@ -331,7 +335,7 @@ export function firmament(ui, target, startRelit = true) {
     if (expanded) box.querySelector('details')?.setAttribute('open', '');
     if (!control) return;
     const { sun, step } = control.dataset;
-    const next = box.querySelector(sun ? `[data-sun="${sun}"]` : `[data-step="${step}"]`);
+    const next = box.querySelector(sun ? `[data-sun="${sun}"]` : `[data-step="${step}"]`) || box.querySelector('[data-step]:enabled');
     chart.scrollTop += next.getBoundingClientRect().top - top;
     const focus = next.disabled ? box.querySelector('[data-step]:enabled') : next;
     focus?.focus({ preventScroll: true });
@@ -382,6 +386,8 @@ export function firmament(ui, target, startRelit = true) {
       const v = b.id === 'start-pack' ? drillVoyage(c, s, tier, pack) :
         voyage(c, s, chosen, chosen === DESCENT ? depth : tier, relight);
       if (!v || g.leaving) return;
+      // A suggested tier is for this rematch only. It never follows the hero to new ground.
+      if (!picked && chosen !== DESCENT) v.difficulty = s.difficulty;
       if (g.crownLive && !b.dataset.endRun) {
         b.dataset.endRun = '1';
         b.textContent = 'End run and sail';
@@ -417,7 +423,10 @@ export function firmament(ui, target, startRelit = true) {
     } else if (sun || step) {
       if (sun) relight = sun === 'relight';
       else if (chosen === DESCENT) depth = Math.min(s.depth, Math.max(0, depth + Number(step)));
-      else tier = Math.min(s.best, Math.max(0, tier + Number(step)));
+      else {
+        picked = true;
+        tier = Math.min(s.best, Math.max(0, tier + Number(step)));
+      }
       sfx(sun || 'ui');
       updatePanel(b);
     }
