@@ -94,6 +94,7 @@ class Attempt {
     this.startKills = h.kills;
     this.result = 'live';
     this.seconds = this.damage = this.taken = this.prevented = this.hits = this.crits = 0;
+    this.slams = this.gleams = 0;
     this.perfects = this.dodges = this.kills = this.biggest = this.bossDamage = this.healing = 0;
     this.outgoing = Object.create(null);
     this.incoming = Object.create(null);
