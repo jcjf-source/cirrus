@@ -77,6 +77,31 @@ export const Skills = (Base) =>
         this.crack(x, z, 2.4);
       }
     }
+    // the third blow again, in the voice of the sword it was struck with
+    signature(base, x, z, f, r, edge) {
+      const sx = Math.sin(f),
+        sz = Math.cos(f),
+        X = x + sx * 2.1,
+        Z = z + sz * 2.1;
+      if (base === 0) {
+        // the slab: it brings the floor with it
+        this.heave(X, Z, r * 1.1, 14, undefined, 0.24, 0.45);
+        this.crest(X, Z, r * 0.4, r * 1.1, 1.2, 0x8d765c, 0xe8d3b2, { of: 2, dur: 0.45, lean: 0.6 });
+      }
+      else if (base === 1) for (const s of [-1, 1]) this.arc(X, 0.8, Z, f + s * 0.7, r * 1.7, 2.7, s, INK, edge, { dur: 0.42, inner: 0.45, tilt: s * 0.3 });
+      else if (base === 2) {
+        // thorns, and each of them alight
+        for (const s of [-0.5, 0, 0.5]) this.lance(x, z, f + s, r + 2, 0.8, 0x3a0c30, edge, { dur: 0.4, y: 0.5 });
+        this.scatter(FLAME, X, 0.4, Z, 20, [edge, VIOLET, 0xffe2c0], 8, { r: r * 0.7, up: 1.1, g: -1.5, s0: 0.7, s1: 1.6, l0: 0.35, l1: 0.8 });
+      }
+      else if (base === 3) for (let i = 0; i < 3; i++) this.crest(X, Z, 0.4, r * (1.45 - i * 0.3), 0.5 + i * 0.35, 0x8a5a1e, 0xffe6ae, { of: 1, dur: 0.42 + i * 0.13, lean: 0.8 }); // it rings
+      else if (base === 4) {
+        // the argument: one line, straight through
+        this.lance(x, z, f, r + 4.5, 2, 0x1a0612, edge, { dur: 0.5, y: 0.5 });
+        this.groove(x + sx * (r + 3) * 0.6, z + sz * (r + 3) * 0.6, f, 0.9, r + 4, 0x120610, edge, 1, 1.1);
+      }
+      else if (base === 5) this.claws(X, Z, f + 0.35, r * 2, r * 1.1, INK, edge, 1);
+    }
     // a drawn circle of moons
     seal(x, z, r, dur, c = LILAC, dir = 1) {
       const a = rand(TAU),

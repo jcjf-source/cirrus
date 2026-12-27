@@ -4,6 +4,9 @@ import { T, clamp, lerp } from './gfx.js';
 import { sfx } from './audio.js';
 import { direction, distance, point } from './court_moves.js';
 import { ease, GOLD } from './court_stage.js';
+import { PETAL } from './fx.js';
+import { EARTH } from './fxblows.js';
+import { land } from './ruler_fx.js';
 import { seedRoute } from './court_rules.js';
 
 const CATCH = 2;
@@ -25,11 +28,7 @@ function leap(m, high) {
   });
   m.pulse(to, high ? 4.2 : 2.8, hit, high ? 1.2 : 1, () => {
     e.airborne = false;
-    g.fx.dust(to.x, to.z, 18, 2.8);
-    if (high) {
-      g.fx.crack(to.x, to.z, 4.2);
-      g.shake(0.6);
-    }
+    if (high) g.shake(0.6);
     sfx('land');
   });
   m.end(end, 0.5);
@@ -42,13 +41,26 @@ function prayer(m) {
   m.at(1.16, () => {
     e.m.hands[4].getWorldPosition(palm);
     g.fx.sparks(palm.x, palm.y, palm.z, 24, [GOLD, 0xffdfe6], 8);
+    g.fx.gust(e.x, e.z, m.yaw, 9, 1.7, 0xb5617a, 0xffe6d2, { layers: 3 });
+    g.fx.strew(PETAL, 26, (k) => {
+      const a = m.yaw + (k - 0.5) * 1.7;
+      return [e.x + Math.sin(a) * 2.6, e.z + Math.cos(a) * 2.6, Math.sin(a), Math.cos(a)];
+    }, 1.2, [0xff9fb8, 0xffd3df, 0xe8638b], 2, { push: 13, g: 1.4, drag: 1.7 });
     m.volley(e, m.two ? 8 : 6, m.yaw, 1.72, 8);
   });
   m.end(1.8);
 }
 function scatter(m) {
   m.wind('scatter', 1.02, 1.82);
-  m.at(1.02, () => m.volley(m.e, 12));
+  // he shakes, and the bed he grew in comes up round him
+  m.at(1.02, () => {
+    const { g, e } = m;
+    m.volley(e, 12);
+    g.fx.blast(e.x, e.z, 4.6, 0x3a2010, 0xffd9a0);
+    g.fx.crest(e.x, e.z, 1.8, 4.2, 2.1, 0x4a2a16, 0xffdca0, { of: 2, dur: 0.5, lean: 0.7 });
+    g.fx.heave(e.x, e.z, 3.2, 8, EARTH);
+    g.fx.scatter(PETAL, e.x, 2.4, e.z, 20, [0xff9fb8, 0x9fbf66, 0xe8638b], 8, { r: 1.2, g: 2 });
+  });
   if (m.two) m.at(1.49, () => m.volley(m.e, 12, m.yaw + Math.PI / 12));
   m.end(1.82);
 }
@@ -70,8 +82,7 @@ function regrow(m, fresh) {
     const before = e.hp;
     e.hp = Math.min(e.max, before + e.max * 0.04);
     if (e.hp > before) g.num(e, '+' + Math.round(e.hp - before), 'heal');
-    g.fx.ring(e.x, e.z, 4, GOLD);
-    g.fx.dust(e.x, e.z, 22, 3);
+    land(g, e, e.x, e.z, 3.4);
   });
   m.at(duration * 0.6, () => {
     e.immune = false;
@@ -113,12 +124,16 @@ function bounce(m, i) {
   const duration = i ? 1.04 : 1.48;
   e.landing = to;
   e.notice = 'Catch ' + (i + 1) + ' / ' + path.length;
-  m.mark('circle', to.x, to.z, { r: CATCH, dur: duration, solid: 1, c: GOLD, a: 0.76 });
+  // a gold seal that tightens as it comes down: stand here
+  m.mark('circle', to.x, to.z, { r: CATCH, dur: duration, c: GOLD });
+  m.e.marks.push(g.fx.seal(to.x, to.z, CATCH * 0.94, duration * m.q, GOLD));
   moveSeed(m, duration, (u) => {
     seed.set(lerp(from.x, to.x, u), lerp(from.y, height, u) + 4 * u * (1 - u) * (i ? 2.9 : 3.6), lerp(from.z, to.z, u));
   }, () => {
     e.landing = null;
     g.fx.sparks(to.x, 0.45, to.z, 12, [GOLD, 0xffeed8], 6);
+    g.fx.blast(to.x, to.z, 2.2, 0x5a3a20, 0xffe2a0, 0.45);
+    g.fx.heave(to.x, to.z, 1.7, 5, EARTH);
     // The visible seed squashes on landing. Test its unsquashed world point.
     if (!p.dead && distance(p, seed) <= CATCH) return caught(m);
     sfx('land', 0.65, g.pan(to.x));

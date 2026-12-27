@@ -168,6 +168,7 @@ class Batch {
   }
   end() {
     this.g.instanceCount = this.i;
+    this.m.visible = this.i > 0; // an idle batch costs no draw
     if (this.i)
       for (const a of this.a) {
         a.clearUpdateRanges();
@@ -230,7 +231,7 @@ export class Sweeps extends Batch {
       void main(){ float m=k.x, t=k.y, al=0.; vec3 c=A.rgb, hot=mix(B.rgb,vec3(1.,.6,.3),.7);
         if(m<.5){ // a cut: pointed at the front, fat behind it, eaten away from the tail
           float u=k.z>0.?v.x:1.-v.x, h=(1.-pow(1.-min(t*2.3,1.),2.4))*1.04, s=h-u; if(s<0.) discard;
-          float q=min(s/.86,1.), W=pow(min(min(s,1.02-u)/.2,1.),.6)*pow(1.-q,.62)*.94, x=(v.y-1.+W)/max(W,.001); if(x<0.) discard;
+          float q=min(s/.86,1.), W=pow(min(min(s,min(1.02-u,u*1.2+.012))/.2,1.),.6)*pow(1.-q,.62)*.94, x=(v.y-1.+W)/max(W,.001); if(x<0.) discard;
           float n=texture2D(N,vec2(u*.75-t*.5+B.a,v.y*.8+B.a)).g, e=max(0.,t*1.75-.55)+q*.4-.12, r=n*.72+x*.34-e;
           float st=smoothstep(.5,.64,texture2D(N,vec2(u*.5+B.a,v.y*1.25)).g);
           c=mix(A.rgb,mix(A.rgb,B.rgb,.5),st*smoothstep(.15,.7,x)); c=mix(c,vec3(1.,.2,.04)*2.2,smoothstep(.66,.74,texture2D(N,vec2(u*.5+B.a,v.y*1.25)).g)*smoothstep(.3,.7,x)*(1.-q)); c=mix(c,B.rgb*1.2,smoothstep(.76,.88,x)*.8);
@@ -238,7 +239,8 @@ export class Sweeps extends Batch {
           c=mix(B.rgb*2.,c,smoothstep(.0,.1,r)); al=smoothstep(.0,.035,r)*smoothstep(0.,.1,x+st*.1)*(.62+.38*smoothstep(.1,.6,x)); }
         else if(m<1.5){ // a shock front: hard outside, torn inside
           float n=texture2D(N,vec2(v.x*6.,v.y*.35-t*.25+B.a)).r, e=v.y*v.y*1.15-n*.62-t*.62+.12;
-          c=mix(A.rgb,B.rgb*1.6,smoothstep(.72,.95,v.y)); al=max(smoothstep(0.,.16,e)*.75,smoothstep(.86,.93,v.y)*(1.-t))*smoothstep(1.,.965,v.y)*min(1.,(1.-t)*3.); }
+          float gap=texture2D(N,vec2(v.x*3.+B.a,B.a)).r, whole=smoothstep(t*.75+.12,t*.75+.26,gap), thin=mix(.8,.93,min(1.,t*1.6+(.6-gap)*.5)); // it thins as it goes, and breaks
+          c=mix(A.rgb,B.rgb*1.5,smoothstep(.72,.95,v.y)); al=max(smoothstep(0.,.16,e)*.75,smoothstep(thin,thin+.05,v.y)*(1.-t))*smoothstep(1.,.965,v.y)*min(1.,(1.-t)*3.)*whole; }
         else if(m<2.5){ // a spin: two blades of ink that follow the sword around
           float s=fract(t-v.x), s2=fract(s+.5), arm=max(pow(1.-s,2.2)*smoothstep(0.,.13,s),.62*pow(1.-s2,3.)*smoothstep(0.,.13,s2));
           float n=texture2D(N,vec2(v.x*2.-t*2.,v.y*.9+B.a)).g, st=smoothstep(.42,.6,n), ed=smoothstep(.86,.95,v.y);
@@ -262,6 +264,112 @@ export class Sweeps extends Batch {
   }
   // tilt leans the plane, seed varies the noise
   add(mode, x, y, z, yaw, tilt, arc, r0, r1, y0, y1, t, dir, A, al, B, seed = 0, pitch = 0) {
+    const i = this.slot(),
+      a = this.a;
+    if (i < 0) return;
+    place(a[0], i, x, y, z, yaw, pitch, tilt, 1, 1, 1);
+    put(a[1], i, arc, r0, r1, mode);
+    put(a[2], i, y0, y1, t, dir);
+    putC(a[3], i, tint(A), al);
+    putC(a[4], i, tint(B), seed);
+  }
+}
+
+/* ---------- strokes: what a ruler leaves in the air and on the stone when a blow lands. One batch, laid out either around a centre or along a lane ---------- */
+export const ARC = 0,
+  CREST = 1,
+  GUST = 2,
+  LANCE = 3,
+  BEAM = 4,
+  CLAW = 5,
+  BLAST = 6,
+  SPLAT = 7,
+  FROST = 8,
+  ORB = 9,
+  BOLT = 10,
+  GROOVE = 11;
+export class Strokes extends Batch {
+  constructor(scene) {
+    super(
+      scene,
+      strip(48),
+      [
+        ['iM', 16],
+        ['iG', 4],
+        ['iY', 4],
+        ['iA', 4],
+        ['iB', 4],
+      ],
+      72,
+      4,
+      // iG: angle (or, below nought, the width of a lane), inner and outer radius (or where the lane starts and ends), mode. iY: foot, top, time, direction
+      `attribute mat4 iM; attribute vec4 iG,iY,iA,iB; varying vec2 v,sz; varying vec4 A,B; varying vec3 k;
+      void main(){ vec3 q; if(iG.x>0.){ float a=(position.x-.5)*iG.x, R=mix(iG.y,iG.z,position.y); q=vec3(sin(a)*R,mix(iY.x,iY.y,position.y),cos(a)*R); sz=vec2(iG.x,iG.z); }
+        else { q=vec3((position.x-.5)*-iG.x,mix(iY.x,iY.y,position.y),mix(iG.y,iG.z,position.y)); sz=vec2(-iG.x,iG.z-iG.y); }
+        v=position.xy; A=iA; B=iB; k=vec3(iG.w,iY.z,iY.w); gl_Position=projectionMatrix*viewMatrix*iM*vec4(q,1.); }`,
+      `varying vec2 v,sz; varying vec4 A,B; varying vec3 k; uniform sampler2D N;
+      void main(){ float m=k.x, t=k.y, al=0., s=B.a; vec3 c=A.rgb;
+        if(m<.5){ // a sweep: many thin edges chasing one bright one
+          float u=k.z>0.?v.x:1.-v.x, h=(1.-pow(1.-min(t*2.5,1.),2.2))*1.06, d=h-u; if(d<0.) discard;
+          float q=min(d/.95,1.), W=pow(min(min(d,min(1.03-u,u*1.15+.012))/.18,1.),.55)*(1.-q*.55), x=(v.y-1.+W)/max(W,.001); if(x<0.) discard;
+          float st=texture2D(N,vec2(u*.32+s-t*.12,v.y*1.7+s)).g, th=smoothstep(.44,.66,st+x*.16), wear=st*.6+x*.5-q*.55-max(0.,t-.28)*1.35;
+          float rim=smoothstep(.9,.955,x)*smoothstep(1.,.985,x), head=exp(-d*8.)*(1.-t);
+          float band=smoothstep(.52,.72,x)*smoothstep(.9,.84,x), burn=1.45+1.3*smoothstep(.2,.05,t); al=max(max(th*x*.8,band*.74),max(rim,head*.6*x))*smoothstep(-.08,.1,wear+rim*.12); c=mix(A.rgb,B.rgb,(th*x*x*.6+head*.45)*(1.-band*.75)); c=mix(c,B.rgb*burn,max(rim*(1.-q*.6),head*head*x)); }
+        else if(m<1.5){ // something thrown up in a wall: water, light, earth. Torn along the top
+          // the whole part of the seed says what it is made of: 0 water, 1 light, 2 stone and earth, 3 cloth and shadow
+          float of=floor(s), z=fract(s), seam=6.*max(1.,floor(sz.y*.22+.5)), top, y;
+          if(of<.5){ float j=texture2D(N,vec2(v.x*seam*.34,t*.5+z)).r; top=.42+j*.72; y=v.y/top; if(y>1.) discard;
+            float fall=texture2D(N,vec2(v.y*.22-t*.8+z,v.x*seam)).g, foam=smoothstep(.62,.95,y+(fall-.5)*.5);
+            al=(.24+.5*smoothstep(.35,.65,fall))*(1.-y*.45)+foam*.75*smoothstep(1.,.93,y); al=max(al,smoothstep(.09,.0,v.y)*.9);
+            c=mix(A.rgb*(.55+.6*y),B.rgb,smoothstep(.5,.72,fall)*.5+foam*.7); c+=B.rgb*foam*.7; }
+          else if(of<1.5){ float j=texture2D(N,vec2(v.x*seam*1.1,z+t*.16)).g, j2=texture2D(N,vec2(v.x*seam*2.7,z+.5)).r; top=.25+smoothstep(.35,.75,j)*.8; y=v.y/top; if(y>1.) discard;
+            float ray=smoothstep(.38,.72,j)*(.55+.45*smoothstep(.3,.7,j2)), up=1.-y; al=max((.32+.68*ray)*pow(up,.8)*.95,smoothstep(.2,.02,v.y)*.85); c=mix(A.rgb*1.1,B.rgb*1.6,ray*(.25+.75*up)+smoothstep(.12,.0,v.y)*.5); }
+          else if(of<2.5){ float cell=v.x*seam*9., i=floor(cell), f=fract(cell), h1=fract(sin(i*12.99+z*78.2)*43758.5), h2=fract(h1*37.7); top=.28+.72*h1; y=v.y/top; float tooth=(f-.5+(h2-.5)*.5*(1.-y)); if(y>1.||abs(tooth)>.5*(1.-y*(.35+.4*h2))) discard;
+            float n=texture2D(N,vec2(v.x*seam*2.,v.y*.7+z)).r, lit=step(0.,tooth); al=.96*smoothstep(t*1.3-.35,t*1.3-.2,n+.2*(1.-y)); c=A.rgb*(.45+.5*y+.35*lit)*(.75+.5*n); c=mix(c,B.rgb,smoothstep(.86,.95,y)*.65+smoothstep(.1,.0,v.y)*.3); }
+          else { float w=texture2D(N,vec2(v.x*seam*.22,z+t*.2)).r, fold=.5+.5*sin(v.x*seam*26.+w*9.+v.y*2.); top=.62+.3*w+.08*fold; y=v.y/top; if(y>1.) discard;
+            float hem=smoothstep(.9,.965,y), tear=texture2D(N,vec2(v.x*seam*.9,v.y*.6+z)).g; al=max((.58+.24*fold)*smoothstep(t*1.35-.5,t*1.35-.35,tear),hem*.95)*smoothstep(0.,.3,v.y); c=mix(A.rgb*(.4+.9*fold*y),B.rgb,hem*.9); c+=B.rgb*hem*.5; }
+          if(sz.x<6.2) al*=smoothstep(0.,.03,v.x)*smoothstep(1.,.97,v.x); al*=min(1.,(1.-t)*2.6); }
+        else if(m<2.5){ // air on the move, seen by what it carries
+          float l=texture2D(N,vec2(v.y*.42-t*1.15+s,v.x*sz.x*.62+s)).g, f=t*1.45, line=smoothstep(.55,.72,l), band=smoothstep(f+.02,f-.12,v.y)*smoothstep(f-.95,f-.3,v.y);
+          al=(line*.85+.1)*band*smoothstep(0.,.12,v.y)*smoothstep(1.,.86,v.y); if(sz.x<6.2) al*=smoothstep(0.,.1,v.x)*smoothstep(1.,.9,v.x); c=mix(A.rgb,B.rgb*1.35,line*line); }
+        else if(m<3.5){ // a thrust: it is there and gone, and the air closes behind it in threads
+          float h=1.-pow(1.-min(t*3.4,1.),2.), d=h-v.y; if(d<0.) discard; float x=v.x*2.-1., n=texture2D(N,vec2(v.y*sz.y*.055-t*.7+s,x*.42+s)).g;
+          float w=pow(min(d*sz.y/1.6,1.),.7)*pow(1.-t,.55)*min(1.,v.y*9.)*.96, e=abs(x+(n-.5)*.22)/max(w,.001), core=smoothstep(.26,.03,e)*(1.-t);
+          float th=smoothstep(1.,.55,e)*smoothstep(.46,.62,n+(1.-e)*.12); al=max(core,th*.85)*smoothstep(t*1.25-.45,t*1.25-.2,n); c=mix(A.rgb*.8,B.rgb,th*smoothstep(.75,.2,e)*.8); c=mix(c,B.rgb*(1.4+1.4*smoothstep(.22,.05,t)),core); }
+        else if(m<4.5){ // light that stays open
+          float x=abs(v.x*2.-1.), L=v.y*sz.y, n=texture2D(N,vec2(L*.07-t*2.1,v.x*.55+s)).g, n2=texture2D(N,vec2(L*.11-t*3.2,v.x*1.3+.4)).g, q=x+(n-.5)*.42;
+          float core=smoothstep(.2,.02,q), sheath=smoothstep(.72,.24,q)*(.4+.6*n2), fil=smoothstep(.56,.68,n2)*smoothstep(1.,.55,x); al=max(core,max(sheath*.8,fil*.75))*smoothstep(0.,.9,L)*smoothstep(0.,1.6,sz.y-L);
+          c=mix(A.rgb,B.rgb*1.5,sheath*.7+fil*.3); c=mix(c,mix(B.rgb,vec3(1.),.45)*2.3,core); al*=.92; }
+        else if(m<5.5){ // three talons dragged through marble
+          float i=floor(v.x*3.), x=fract(v.x*3.)*2.-1., y=(v.y-(abs(i-1.)*.09))/(1.-abs(i-1.)*.16); if(y<0.||y>1.) discard; float h=min(1.,t*9.); if(y>h) discard;
+          float n=texture2D(N,vec2(y*.9+i*.37+s,x*.1)).r, w=pow(sin(3.1416*pow(y,.7)),.8)*(.38+n*.4), e=abs(x+(n-.5)*.5)/max(w,.001), heat=max(0.,1.-t*2.2);
+          al=smoothstep(1.,.82,e)*min(1.,(1.-t)*3.); c=mix(A.rgb,B.rgb*(.5+2.*heat),smoothstep(.55,.95,e)*step(0.,x)*(.25+.75*heat)); c=mix(c,B.rgb*2.4*heat,smoothstep(.4,.0,e)*heat*heat); }
+        else if(m<6.5){ // the print of an impact: everything points away from it
+          vec2 p=v*2.-1.; float r=length(p), a=atan(p.x,p.y)/6.2832, g=1.-pow(1.-min(1.,t*3.2),3.); float ray=texture2D(N,vec2(r*.26-t*.22+s,a*2.)).g, ray2=texture2D(N,vec2(r*.5+s,a*5.)).g;
+          float R=g*(.62+.38*smoothstep(.35,.65,ray)); al=smoothstep(R,R-.2,r)*smoothstep(.44,.62,ray2*.6+ray*.5+(1.-r)*.2-t*.22)*(1.-t); float hot=smoothstep(.62,.0,r)*pow(1.-t,3.);
+          al=max(al*.82,hot*.85); c=mix(A.rgb,B.rgb,smoothstep(.55,.75,ray2)*.6*(1.-t)); c=mix(c,B.rgb*2.4,hot); }
+        else if(m<7.5){ // something thick, spilt
+          vec2 p=v*2.-1.; float r=length(p), a=atan(p.x,p.y), n=texture2D(N,p*.23+s).r, e=(.72+.07*sin(a*3.+s*19.)+.05*sin(a*7.+s*7.)+(n-.5)*.26)*(1.-pow(1.-min(1.,t*7.),3.)), h=smoothstep(e,e-.34,r); al=smoothstep(e,e-.035,r)*.92*min(1.,(1.-t)*3.);
+          vec2 g=normalize(p+1e-4)*(1.-h)+vec2(n-.5,texture2D(N,p*.23+s+.31).r-.5)*1.1; float sp=smoothstep(.55,.95,dot(g,vec2(-.6,-.8)))*smoothstep(e-.03,e-.12,r); c=A.rgb*(.5+.62*h); c=mix(c,B.rgb*1.9,sp*(1.-h*.55)*.85); c+=B.rgb*smoothstep(.05,.0,abs(r-e+.08))*.14; }
+        else if(m<8.5){ // frost running through the paving
+          vec2 q=(v-.5)*sz; float d=min(sz.x*.5-abs(q.x),sz.y*.5-abs(q.y)), n=texture2D(N,q*.085+s).r, b=texture2D(N,q*.21+s).b, b2=texture2D(N,q*.47+s).b, f=min(1.,t*7.)*length(sz)*.55; float in_=smoothstep(0.,.35,d-(n-.4)*.55)*smoothstep(f,f-1.2,length(q)); if(in_<=0.) discard;
+          float vein=max(smoothstep(.14,.03,b),smoothstep(.12,.03,b2)*.55), sheet=.34+.4*smoothstep(.35,.7,n); al=max(vein,sheet)*in_*min(1.,(1.-t)*2.4)*.92; c=mix(A.rgb,B.rgb,sheet*.6); c=mix(c,B.rgb*(1.25+1.3*(1.-t)),vein); }
+        else if(m>10.5){ // scored along its length: a ploughed row, or a sheet of threads. iY.w is how many
+          vec2 q=v*vec2(1.,sz.y); float n=texture2D(N,vec2(q.y*.09+s,v.x*.5)).r, x=(v.x+(n-.5)*.09)*k.z, i=floor(x), f=abs(fract(x)-.5)*2., h1=fract(sin(i*17.3+s*9.)*4375.5), grow=min(1.,t*5.);
+          float open_=smoothstep(grow+.02,grow-.05,v.y)*smoothstep(0.,.05+.12*h1,v.y)*smoothstep(1.,.95-.14*h1,v.y), cut=smoothstep(.62,.25,f+(n-.5)*1.1+(h1-.5)*.3)*(.62+.3*n), lip=smoothstep(.55,.8,f)*smoothstep(1.,.86,f); float side=min(v.x,1.-v.x);
+          al=max(cut*.92,lip*.75)*open_*smoothstep(0.,.05,side)*min(1.,(1.-t)*2.6); c=mix(A.rgb*(.5+n),B.rgb*(1.+.8*max(0.,1.-t*3.)),lip); }
+        else if(m>9.5){ // lightning, one frame of it and then another
+          float j=floor(t*3.), h=v.y, n=texture2D(N,vec2(h*.55+s+j*.37,s*3.+j*.21)).r-.5, n2=texture2D(N,vec2(h*2.1+j*.13,s+.6)).r-.5, x=(v.x-.5)*2.2-(n*1.5+n2*.45)*smoothstep(0.,.25,h); float core=smoothstep(.06,.015,abs(x)), halo=smoothstep(.5,0.,abs(x));
+          al=max(core,halo*halo*.55)*smoothstep(1.,.8,h)*(1.-t*t); c=mix(A.rgb,B.rgb*2.8,core); }
+        else { // a black sun on a string: hung facing the camera
+          vec2 p=v*2.-1.; float r=length(p), a=atan(p.y,p.x)/6.2832, D=.5, n=texture2D(N,vec2(a*3.,r*.2-t*.16)).r, ray=smoothstep(.46,.0,(r-D)/(.16+n*.7)), in_=smoothstep(D+.02,D-.02,r), rim=smoothstep(.09,.0,abs(r-D));
+          float lit=smoothstep(.62,1.,dot(p/D,vec2(cos(s),sin(s)))*.8+r*.35)*in_; c=mix(B.rgb*1.2,A.rgb,in_); c=mix(c,B.rgb*2.3,max(rim*.85,lit)); al=max(max(ray*ray*.7,rim),in_)*smoothstep(1.,.86,r); }
+        al*=A.a; if(al<.012) discard; gl_FragColor=vec4(c,min(al,1.));${COL}}`,
+      { polygonOffset: true, polygonOffsetFactor: -3 },
+    );
+  }
+  // around x, y, z. arc in radians
+  add(mode, x, y, z, yaw, arc, r0, r1, y0, y1, t, dir, A, al, B, seed = 0, tilt = 0, pitch = 0) {
     const i = this.slot(),
       a = this.a;
     if (i < 0) return;
@@ -421,7 +529,7 @@ export class Warnings extends Batch {
       float rune(vec2 q,float id){ float h=fract(sin(id*78.233+1.7)*43758.5), g=fract(h*17.3), o=bar(q.x,.05)*step(abs(q.y),.42);
         float y=(h-.5)*.4; o=max(o,bar((q.y-y)-(g<.5?1.:-1.)*abs(q.x)*.9,.05)*step(abs(q.x),.3)); o=max(o,h<.4?bar(length(q-vec2(0.,.2))-.17,.045):h<.7?bar(q.y+.28,.045)*step(abs(q.x),.24):bar(abs(q.x)-.24,.04)*step(abs(q.y+.1),.28)); return o; }
       void main(){ float d,e,sz,s,r=length(m); // d: metres inside the edge, e: how far along the timer runs, s: metres along the edge
-        if(B.x>.5){ float a=D.x*.5-abs(m.x), b=min(m.y,D.y-m.y); d=min(a,b); s=a<b?m.y:m.x; e=m.y; sz=D.y; } else { float an=atan(m.x,m.y); d=D.x-r; s=an*D.x; e=r; sz=D.x; if(D.z<3.1){ float q=D.z-abs(an), b=q<1.57?r*sin(q):r; if(b<d){ d=b; s=r; } } }
+        if(B.x>.5){ float a=D.x*.5-abs(m.x), b=min(m.y,D.y-m.y); d=min(a,b); s=a<b?m.y:m.x; e=m.y; sz=D.y; } else { float an=atan(m.x,m.y); d=D.x-r; s=an*D.x; e=r; sz=D.x; if(B.z>0.){ d=min(d,r-B.z); e=D.x-r; sz=D.x-B.z; } if(D.z<3.1){ float q=D.z-abs(an), b=q<1.57?r*sin(q):r; if(b<d){ d=b; s=r; } } }
         if(d<-.32) discard;
         // crimson at heart, amber where it burns; a warning in another ink keeps to its own
         float foe=step(.6,A.r)*step(A.g,.2), k=D.w, late=smoothstep(.72,1.,k)*B.y, w=fwidth(d)+.004, in_=smoothstep(-w,w,d), n=texture2D(N,m*.11+vec2(0.,-k*.35)).r;
@@ -433,19 +541,21 @@ export class Warnings extends Batch {
         float thread=bar(d-.035,.022)*(.62+.38*late), inner=bar(d-.47,.012)*.42, cell=s/.4, rn=rune(vec2(fract(cell)-.5,(d-.255)/.3),floor(cell)+floor(D.x*7.))*step(.09,d)*step(d,.42)*step(1.6,sz)*(.4+.4*f);
         vec3 c=mix(deep,gold,clamp(exp(-max(d,0.)*3.2)*.5+front*.8+spill,0.,1.)); float lines=max(thread,max(inner,rn)*in_); c=mix(c,gold*(1.15+.9*late),lines); c+=gold*front*.6;
         float al=max(max(body,spill),max(front*.72,lines*.9))+late*.1*in_;
+        // violet that does not run is shelter: a piece of night, laid on the floor
+        float safe=(1.-foe)*(1.-B.y)*step(A.g*1.4,A.b)*step(A.r,A.b*.9); if(safe>.5){ float q=1.-smoothstep(0.,.9,d), st=texture2D(N,m*.16).a+texture2D(N,m*.31+.4).a*.6; vec3 nt=mix(vec3(.018,.008,.05),A.rgb*.5,q*.6+n*.16)+vec3(.85,.78,1.)*st*st*2.2; vec3 lip=mix(A.rgb,vec3(.85,.72,1.),.55)*1.5; c=mix(nt,lip,max(lines,exp(-max(d,0.)*9.)*.5)); al=max(in_*.84,max(lines,spill)); }
         al*=A.a; if(al<.01) discard; gl_FragColor=vec4(c,min(al,.95));${COL}}`,
       { polygonOffset: true, polygonOffsetFactor: -2 },
     );
   }
   // kind line{w,len} or fan{r,half}; timer 0 hides the running front (for things that already burn)
-  add(line, x, z, yaw, y, a, len, half, k, c, al, timer) {
+  add(line, x, z, yaw, y, a, len, half, k, c, al, timer, inner = 0) {
     const i = this.slot(),
       A = this.a;
     if (i < 0) return;
     put(A[0], i, x, z, yaw, y);
     put(A[1], i, a, len, half, k);
     putC(A[2], i, tint(c), al);
-    put(A[3], i, line ? 1 : 0, timer, 0, 0);
+    put(A[3], i, line ? 1 : 0, timer, inner, 0);
   }
 }
 

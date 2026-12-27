@@ -2,6 +2,7 @@
 // particular, a shield spark must not cancel the wind-up it describes.
 import { sfx } from './audio.js';
 import { guardCount } from './shelf.js';
+import { land, shed } from './ruler_fx.js';
 
 const gold = 0xffcd60, cream = 0xfff1cc, water = 0x82e5ff, petal = 0xff919e;
 const accents = {
@@ -62,7 +63,12 @@ export function lastBreath(g, e, u) {
     e.fellSound = true;
     sfx(a.sound, 0.78, g.pan(x));
     g.fx.shards(x, 1.1, z, 12, a.colours, 5);
-    g.fx.ring(x, z, 4.1, a.colours[0], 0.85);
+    land(g, e, x, z, 3.2);
+  }
+  // it has already started to come off them
+  if (u < 0.95 && g.time > (e.shedT ?? 0)) {
+    e.shedT = g.time + 0.09;
+    shed(g, e, 1 + 1.6 * (1 - u), 2, 3, { r: 1.5 });
   }
   if (u >= 0.8 && !e.dissolved) {
     e.dissolved = true;

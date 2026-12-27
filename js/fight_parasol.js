@@ -1,8 +1,9 @@
 import { T, clamp } from './gfx.js';
 import { sfx } from './audio.js';
-import { DANGER } from './fx.js';
+import { DROP, PETAL } from './fx.js';
 import { direction, distance, offset, point } from './court_moves.js';
 import { groundShadow } from './court_rules.js';
+import { land, sweep, boltOf } from './ruler_fx.js';
 import { ease, effect, GOLD, SHADE } from './court_stage.js';
 
 const V = new T.Vector3(), TAU = 2 * Math.PI;
@@ -38,7 +39,10 @@ function shade(m) {
   m.at(glide, () => {
     // Freeze the last displayed shadow before signalling the opposite rule.
     g.blow(e, (x, z) => Math.hypot(x - spot.x, z - spot.z) > r, e.dmg * 1.25);
-    g.fx.ring(spot.x, spot.z, r, SHADE);
+    // the sun comes down on everything that was not under her
+    g.fx.crest(spot.x, spot.z, B.r, r, 1.5, 0xc98a2c, 0xfff0c4, { of: 1, dur: 0.45, lean: 0.3 });
+    g.fx.blast(spot.x, spot.z, r * 1.25, 0x2b1246, 0xd3adff, 0.8);
+    g.fx.ring(spot.x, spot.z, r, 0xb48cf5);
     e.notice = 'Leave the shade';
     m.cue('tremble', 0.47, 'blow', true);
     m.at(0.47, () => m.wind('snap', tremble - 0.47, 0.93));
@@ -49,8 +53,15 @@ function shade(m) {
     m.at(tremble, () => {
       m.strike();
       g.blow(e, (x, z) => Math.hypot(x - spot.x, z - spot.z) <= r, e.dmg);
-      g.fx.ring(spot.x, spot.z, r, DANGER, 0.3);
-      g.fx.sparks(spot.x, 0.2, spot.z, 25, [DANGER, GOLD], 11);
+      // the ribs shut: eight blades from the rim to the middle, and a clap of dark
+      for (let i = 0; i < 8; i++) {
+        const a = i * TAU / 8 + TAU / 16;
+        g.fx.lance(spot.x + Math.sin(a) * r, spot.z + Math.cos(a) * r, a + Math.PI, r, 0.8, 0x2b1246, i % 2 ? 0xffe2a0 : 0xe2ccff, { dur: 0.42, y: 0.7 });
+      }
+      g.fx.crest(spot.x, spot.z, r, 0.5, 2.6, 0x2b1246, 0xc9a2ff, { dur: 0.42, lean: -0.5 });
+      land(g, e, spot.x, spot.z, r * 0.8);
+      g.fx.sparks(spot.x, 0.4, spot.z, 26, [GOLD, 0xe2ccff], 14);
+      g.fx.scatter(PETAL, spot.x, 0.8, spot.z, 18, [0x2b1246, 0x4b2580, 0x9a6fe0], 8, { r: 1, g: 2 });
       g.shake(0.6);
       sfx('big');
       e.shade = null;
@@ -77,9 +88,10 @@ function spin(m) {
     // Leave one spoke empty. The gap turns with the parasol.
     const yaw = m.yaw + 0.37 * i;
     for (let spoke = 1; spoke < 10; spoke++) {
-      m.g.shoot(m.e.x, m.e.z, yaw + TAU * spoke / 10, 7, m.e.dmg * 0.63, 0.32, { telegraph: 'boss' });
+      m.g.shoot(m.e.x, m.e.z, yaw + TAU * spoke / 10, 7, m.e.dmg * 0.63, 0.32, { telegraph: 'boss', look: boltOf(m.e) });
     }
-    m.g.fx.slash(m.e.x, 1.55, m.e.z, yaw, 2.5, TAU, 1, { c: DANGER, c2: GOLD });
+    sweep(m.g, m.e, m.e, yaw, 3, TAU / 2 - 0.01);
+    if (!i) m.g.fx.blast(m.e.x, m.e.z, 3.2, 0x2b1246, 0xffd890);
     sfx('swing', 0.6, m.g.pan(m.e.x));
   });
   m.end(0.9 + count * 0.41);
@@ -105,7 +117,7 @@ function tendril(m, from, to, side) {
     const end = Math.min(30, Math.floor(54 * u)), start = Math.max(0, Math.floor((u - 0.65) * 86));
     vein.geometry.setDrawRange(start * 36, (end - start) * 36);
   });
-  g.fx.pool(to.x, to.z, 2.65, 1.9 * m.q, SHADE);
+  g.fx.pool(to.x, to.z, 2.65, 1.9 * m.q, 0x140a22);
   m.pulse(to, 2.65, 1.15, 1, (hit) => {
     if (!hit) return;
     e.notice = 'Roll free';
@@ -114,7 +126,7 @@ function tendril(m, from, to, side) {
       const a = direction(p, e);
       p.vx = Math.sin(a) * 8;
       p.vz = Math.cos(a) * 8;
-      g.fx.mote(p.x, 0.25, p.z, { c: SHADE, s: 0.3, l: 0.35, vy: 1 });
+      g.fx.mote(p.x, 0.25, p.z, { k: DROP, c: 0x4b2580, s: 0.3, l: 0.45, vy: 1.5 });
     });
   });
 }

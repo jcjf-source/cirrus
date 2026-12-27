@@ -156,7 +156,9 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/bolts.js` | What the foes throw |
 | `js/thrift.js` | Gives large scenery plainer figures to cast its shadows |
 | `js/fx.js`, `js/fxkit.js` | Particles, stone, shattering, attack warnings; the shared effect shaders and their batches |
+| `js/fxblows.js` | The brushes every blow is painted with: arcs, crests, lances, claws, blasts, spills, broken ground |
 | `js/fxskills.js` | How each skill, blow and reward looks |
+| `js/ruler_fx.js` | What each ruler's blows are made of, and how each one ends |
 | `js/post.js` | Bloom, contact shade, tone curve and colour grade (`GRADE`; a palette in `js/data.js` can override it), shockwaves |
 | `js/ui.js` | HUD, menus, input |
 | `js/audio.js` | Every sound effect, by name, and its level in the mix |

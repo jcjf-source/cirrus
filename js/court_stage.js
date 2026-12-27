@@ -2,8 +2,8 @@
 // and props. Here we move the whole actor, even with a stand-in body.
 import { lastBreath } from './court_feedback.js';
 import { sfx } from './audio.js';
-import { DANGER } from './fx.js';
 import { Turn, point } from './court_moves.js';
+import { herald, pass, sweep } from './ruler_fx.js';
 import { HIT } from './shelfcues.js';
 import { inFan, cueProgress } from './court_rules.js';
 
@@ -97,7 +97,7 @@ export class CourtTurn extends Turn {
     this.at(delay, () => {
       this.strike();
       const hit = g.blow(e, (x, z) => inFan(q, yaw, r, half, x, z), e.dmg);
-      g.fx.slash(q.x, 1, q.z, yaw, r, 2 * half, dir, { c: DANGER, c2: GOLD });
+      sweep(g, e, q, yaw, r, half, dir);
       sfx('swing', 0.9, g.pan(q.x));
       result?.(hit);
     });
@@ -115,7 +115,7 @@ export function finishFight(g, e, duration) {
   cue(e, 'death', duration);
   // The painted crown drops from the queen during her death cue.
   M.court.crowned = e.who === 'doves';
-  g.fx.ring(e.x, e.z, 7, GOLD, 0.65);
+  herald(g, e, 6);
   g.shake(0.7);
   g.freeze = 0.1;
   let t = 0;
@@ -129,7 +129,7 @@ export function finishFight(g, e, duration) {
     // Detached props keep moving after the pose finishes. A generic shatter
     // would rebuild the intact model, including Pascal's broken shield.
     if (t < duration + (e.fight.settle ?? 0.55)) return true;
-    g.fx.sparks(e.x, 1.5, e.z, 28, [GOLD, 0xfff1c8], 11);
+    pass(g, e);
     g.bossSpoils(e);
     return false;
   });

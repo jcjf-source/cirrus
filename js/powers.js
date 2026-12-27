@@ -1,11 +1,17 @@
 // What mythics, sets, keystones, affixes, third modifiers and omens do. Combat, ai and loot call in through single lines:
 // dealt, onHit, onSlay, taken, slip, onHurt, cheat, onDodge, onSkill, onFire, onLand, onCaught, onNight.
-import { T, TAU, rand, pick, ico, pbr } from './gfx.js';
+import { TAU, rand, pick } from './gfx.js';
+import { DROP, FLAME, SPARK } from './fx.js';
+import { ARC } from './fxkit.js';
 import { sfx } from './audio.js';
 import * as D from './data.js';
-import { VIOLET, LILAC } from './fxskills.js';
+import { INK, VIOLET, LILAC } from './fxskills.js';
 
-let crescent = null;
+// what the four sets add to a skill they change, so that a set shows before the numbers do
+const EMBER = [0xffa855, 0xffd98a, 0xff7a3a],
+  STORM = [0x76e5fd, 0xe6fbff, 0x9a8bff],
+  MOON = [0xbd87ff, 0xf0e0ff, 0x5a35d0],
+  GILT = [0xffe9a0, 0xffffff, 0xffc861];
 
 export const Powers = (Base) =>
   class extends Base {
@@ -106,7 +112,14 @@ export const Powers = (Base) =>
       if (!o.sw) return;
       if (s.myth.plague) this.bleed(e);
       if (s.echo && Math.random() < s.echo) this.after(0.13, () => this.hit(e, o.sw, { proc: 1, sw: o.sw, knock: 1 }));
-      if (s.myth.applause) this.after(0.5, () => this.harm(e, d * 0.4));
+      if (s.myth.applause)
+        this.after(0.5, () => {
+          if (e.dead) return;
+          // the same cut again, by nobody
+          this.fx.arc(e.x, 1.1, e.z, rand(TAU), e.r + 0.9, 2.2, o.side || 1, VIOLET, 0xfff0c4, { dur: 0.3, inner: 0.2, tilt: rand(-0.4, 0.4) });
+          this.fx.sparks(e.x, 1.1, e.z, 5, GILT, 8);
+          this.harm(e, d * 0.4);
+        });
       if (crit && s.myth.verdict && this.time > (w.verdict || 0)) {
         w.verdict = this.time + 1;
         this.skySword(e.x, e.z, 2.4, 2.4, 2, 0.3);
@@ -129,11 +142,18 @@ export const Powers = (Base) =>
         if (f !== e && f.leash > 0 && !f.dead && Math.hypot(f.x - e.x, f.z - e.z) < 16) {
           this.harm(f, d * 0.4);
           this.fx.sparks(f.x, 1, f.z, 2, [LILAC], 5);
+          this.fx.lance(e.x, e.z, Math.atan2(f.x - e.x, f.z - e.z), Math.hypot(f.x - e.x, f.z - e.z), 0.5, INK, LILAC, { dur: 0.22 });
         }
       this.pw.src = src;
     }
     bleed(e) {
       if (e.dead) return;
+      if (!(e.bleed > 0)) {
+        // the cut that opens it goes one way, and so does what comes out
+        const a = Math.atan2(e.x - this.p.x, e.z - this.p.z);
+        this.fx.scatter(DROP, e.x, 1.1, e.z, 12, [0x5a0a28, 0x8e1646, 0xe39ab2], 3, { dx: Math.sin(a) * 8, dz: Math.cos(a) * 8, up: 1.1, g: 11, drag: 0.8, s0: 0.24, s1: 0.55, l0: 0.45, l1: 0.8 });
+        this.fx.spill(e.x + Math.sin(a) * (e.r + 0.9), e.z + Math.cos(a) * (e.r + 0.9), a, 0.6, 1.9, 0x5a0a28, 0xe39ab2, 2);
+      }
       e.bleed = Math.max(e.bleed, 4);
     }
     bleedMul() {
@@ -169,6 +189,7 @@ export const Powers = (Base) =>
         for (const f of L) {
           this.bleed(f);
           this.fx.sparks(f.x, 1, f.z, 6, [0xff9df0, LILAC], 7);
+          this.fx.lance(e.x, e.z, Math.atan2(f.x - e.x, f.z - e.z), Math.hypot(f.x - e.x, f.z - e.z), 0.7, 0x4a0820, 0xff9df0, { dur: 0.35 });
         }
       }
       // omens
@@ -199,7 +220,8 @@ export const Powers = (Base) =>
         const a = Math.min(w.ward, d);
         w.ward -= a;
         d -= a;
-        this.fx.ring(this.p.x, this.p.z, 1.6, 0xffe9a0, 0.3);
+        this.fx.crest(this.p.x, this.p.z, 1, 1.7, 1.5, 0x8a5a1e, 0xffe9a0, { of: 1, dur: 0.35 });
+        this.fx.shards(this.p.x, 1.1, this.p.z, 6, GILT, 5);
       }
       return d;
     }
@@ -228,7 +250,9 @@ export const Powers = (Base) =>
       p.hp = Math.round(this.st.life / 3);
       p.inv = Math.max(p.inv, 1.5);
       this.freeze = Math.max(this.freeze, 0.25);
-      this.fx.beam(p.x, p.z, 1.4, VIOLET, 0.9);
+      this.fx.beam(p.x, p.z, 0.8, VIOLET, 0.9);
+      this.fx.crest(p.x, p.z, 0.5, 6, 2.6, INK, LILAC, { dur: 0.8 });
+      this.fx.shards(p.x, 1.2, p.z, 24, [0x2a1a44, 0x6a5a8a, 0xffd98a], 9); // the cuirass, not you
       this.boom(p.x, p.z, 6, 4, { proc: 1 });
       this.ui.toast('The Empty Cuirass took that one');
       return true;
@@ -240,7 +264,9 @@ export const Powers = (Base) =>
       this.pw.oath = this.time + 6;
       sfx('drink');
       sfx('roar');
-      this.fx.ring(p.x, p.z, 4, LILAC, 0.5);
+      this.fx.shards(p.x, 1.6, p.z, 10, [0xbfa4ff, 0xffffff, 0xffd98a], 6); // the glass
+      this.fx.crest(p.x, p.z, 0.4, 3.6, 2.2, INK, LILAC, { dur: 0.6, lean: 0.3 });
+      this.fx.blast(p.x, p.z, 4, INK, LILAC, 0.6);
       this.num(p, 'Oath broken', 'heal');
     }
 
@@ -255,7 +281,11 @@ export const Powers = (Base) =>
         p = this.p;
       if (id === 'whirl') w.full = p.um >= 99;
       w.debt = s.myth.debt && w.full ? { id, act: p.act, t: this.time + 3 } : null;
-      if (w.debt) this.fx.ring(p.x, p.z, 2.6, LILAC, 0.4);
+      if (w.debt) {
+        // everything you had, all at once: it comes in before it goes out
+        this.fx.crest(p.x, p.z, 3.2, 0.6, 1.7, VIOLET, 0xffe6b0, { dur: 0.34, lean: -0.4 });
+        this.fx.sparks(p.x, 1.2, p.z, 16, GILT, 13);
+      }
       w.full = false;
       if (s.myth.hourglass && id !== 'whirl') for (const k in p.cds) if (k !== id && p.cds[k] > 0) p.cds[k] -= 1;
     }
@@ -266,6 +296,9 @@ export const Powers = (Base) =>
         s = this.st,
         md = this.s.mods[a.id];
       if (a.id === 'attack' && a.n < 2 && s.myth.horizon) this.crescent(f, a.n ? 1 : -1);
+      if (a.id === 'fissure' && this.worn('condemned', 2)) this.embers(p.x, p.z, f, 9);
+      if (a.id === 'chain' && this.worn('butcher', 2)) this.fx.claws(p.x + Math.sin(f) * 3.4, p.z + Math.cos(f) * 3.4, f, 5.5, 2.6, 0x2a0614, 0xe39ab2, 1.5);
+      if (a.id === 'chain' && this.worn('butcher', 2)) this.fx.spill(p.x + Math.sin(f) * 4, p.z + Math.cos(f) * 4, f, 1.6, 5, 0x5a0a28, 0xe39ab2, 1.6);
       if (a.id === 'fissure' && md === 'stones') this.stones(p.x, p.z, f);
       if (a.id === 'roar') {
         if (md === 'encore') {
@@ -284,8 +317,19 @@ export const Powers = (Base) =>
             this.skySword(e.x, e.z, 2.4, 3 * Math.sqrt(1 + s.area), 1.35, 0.32);
           });
     }
+    // the condemned walk on coals
+    embers(x, z, f, L) {
+      const sx = Math.sin(f),
+        sz = Math.cos(f);
+      this.fx.lance(x, z, f, L, 2, 0x5a2408, 0xffc270, { dur: 0.45, y: 0.4 });
+      this.fx.strew(FLAME, 16, (q) => [x + sx * (1 + q * L), z + sz * (1 + q * L)], 0.3, EMBER, 2, { r: 0.7, up: 1.3, g: -2, s0: 0.35, s1: 0.8, l0: 0.4, l1: 0.9 });
+    }
     onLand() {
       const p = this.p;
+      if (this.worn('condemned', 2)) {
+        this.fx.crest(p.x, p.z, 0.8, 3.4, 1.4, 0x7a2f0a, 0xffd08a, { of: 2, dur: 0.5, lean: 0.5 });
+        this.fx.scatter(FLAME, p.x, 0.4, p.z, 16, EMBER, 6, { r: 2, up: 1, g: -1.5, s0: 0.4, s1: 0.9, l0: 0.4, l1: 0.9 });
+      }
       if (this.worn('condemned', 4)) for (let k = 0; k < 4; k++) this.fissure(this.hero.face + (k * TAU) / 4, 0.6, p.x, p.z);
     }
     onCaught(e, md) {
@@ -293,6 +337,12 @@ export const Powers = (Base) =>
       if (this.worn('butcher', 3)) this.bleed(e);
     }
     onNight(x, z, r, mult) {
+      if (this.worn('vigil', 2)) {
+        // the watch is kept: a ring of moons, and the light standing up round it
+        this.fx.seal(x, z, r, 1.8, MOON[0]);
+        this.fx.crest(x, z, r * 0.5, r, 2.6, MOON[2], MOON[1], { of: 1, dur: 0.8, lean: 0.15 });
+        this.fx.scatter(SPARK, x, 0.6, z, 16, MOON, 5, { r: r * 0.7, up: 1.2, g: -0.5, s0: 0.25, s1: 0.5 });
+      }
       if (this.worn('vigil', 4)) this.after(0.9, () => this.skySword(x, z, 4, r * 0.8, mult * 0.5, 0.45));
       if (this.s.mods.night !== 'stand') return;
       let l = 6,
@@ -310,25 +360,22 @@ export const Powers = (Base) =>
       });
     }
     crescent(f, side) {
-      crescent ??= (() => {
-        const g = new T.TorusGeometry(1.15, 0.16, 4, 14, 2.3).rotateZ(Math.PI / 2 - 1.15).rotateX(Math.PI / 2);
-        g.scale(1, 0.35, 1);
-        g.userData.keep = 1;
-        return g;
-      })();
-      const m = new T.Mesh(crescent, new T.MeshBasicMaterial({ color: LILAC })),
-        hit = new Set(),
+      const hit = new Set(),
         x = this.p.x,
         z = this.p.z,
         sx = Math.sin(f),
-        sz = Math.cos(f);
-      m.rotation.set(0, f, side * 0.18);
-      this.fx.add(m, 0.5, (t, q) => {
+        sz = Math.cos(f),
+        seed = rand(1),
+        S = this.fx.strokes;
+      this.fx.add(null, 0.5, (t) => {
         const d = 1 + t * 8,
           X = x + sx * d,
-          Z = z + sz * d;
-        q.position.set(X, 1, Z);
-        q.scale.setScalar(t > 0.8 ? Math.max(0.05, (1 - t) * 5) : 1);
+          Z = z + sz * d,
+          al = Math.min(1, (1 - t) * 4);
+        // the edge of the swing, still going: a bow of light with a darker one inside it
+        S.add(ARC, X - sx * 1.5, 1.05, Z - sz * 1.5, f, 2.1, 0.7, 2.5, 0, 0, 0.3 + t * 0.3, side, VIOLET, al, 0xf0e4ff, seed, side * 0.16);
+        S.add(ARC, X - sx * 1.9, 1, Z - sz * 1.9, f, 1.7, 0.7, 2.3, 0, 0, 0.36 + t * 0.4, side, INK, al * 0.8, LILAC, seed + 0.3, side * 0.16);
+        if (Math.random() < 0.5) this.fx.mote(X + rand(-1, 1) * sz, 1, Z - rand(-1, 1) * sx, { c: LILAC, k: SPARK, s: 0.3, l: 0.3 });
         this.near(X, Z, 1.1, (e) => {
           if (hit.has(e)) return;
           hit.add(e);
@@ -401,7 +448,12 @@ export const Powers = (Base) =>
         w.still = calm ? w.still + dt / 0.7 : 0;
         if (w.still >= 1 && (w.stillT = (w.stillT || 0) - dt) <= 0) {
           w.stillT = 0.7;
+          if (w.still < 1.1) {
+            this.fx.seal(p.x, p.z, 2, 0.9, LILAC);
+            this.fx.crest(p.x, p.z, 2.1, 1.7, 0.9, INK, LILAC, { dur: 0.6, lean: 0 });
+          }
           this.fx.pool(p.x, p.z, 2.1, 1.1);
+          this.fx.scatter(DROP, p.x, 0.1, p.z, 3, [LILAC, 0x5a35d0], 2, { r: 1.7, up: 0.9, g: -0.6, s0: 0.14, s1: 0.26 }); // still water, falling upwards
         }
       }
       if (w.cut && p.act?.id === 'dodge')
@@ -410,6 +462,17 @@ export const Powers = (Base) =>
           w.cut.add(e);
           this.hit(e, 1.8, { proc: 1, src: 'blink', knock: 2 });
         });
+      if (p.act?.id === 'whirl' && this.worn('storm', 2) && (w.stormT = (w.stormT || 0) - dt) <= 0) {
+        // the eye of it: wind the colour of lightning, and now and then the lightning
+        w.stormT = 0.17;
+        const r = 3.6 * (1 + s.area),
+          a = rand(TAU);
+        this.fx.arc(p.x, rand(0.5, 1.9), p.z, a, r, 2.4, 1, 0x2a5a9c, 0xc9f6ff, { dur: 0.3, inner: 0.72 });
+        this.fx.bolt(p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, 0x3f7fd0, 0xe6fbff);
+        this.fx.scatter(SPARK, p.x + Math.sin(a) * r, 0.3, p.z + Math.cos(a) * r, 3, STORM, 5, { s0: 0.2, s1: 0.4, l0: 0.2, l1: 0.45 });
+      }
+      if (w.oath > this.time && Math.random() < dt * 34) this.fx.mote(p.x + rand(-0.6, 0.6), rand(0.1, 1.5), p.z + rand(-0.6, 0.6), { k: FLAME, c: pick([0x9a4bff, LILAC, 0xf0e0ff]), vy: 2.4, s: rand(0.8, 1.5), l: 0.5 });
+      if (s.myth.hunger && w.hunger > 4 && Math.random() < dt * w.hunger * 0.5) this.fx.mote(p.x + rand(-0.6, 0.6), 0.2, p.z + rand(-0.6, 0.6), { k: SPARK, c: 0xffd98a, vy: 1.8, s: 0.28, l: 0.7 });
       if (p.act?.id === 'whirl' && this.worn('storm', 3)) {
         const r = 3.5 * (1 + s.area);
         for (const b of this.bolts)
@@ -424,6 +487,7 @@ export const Powers = (Base) =>
           w.treadT = 0.32;
           w.zones.push({ x: p.x, z: p.z, r: 1.25, l: 2.4 });
           this.fx.pool(p.x, p.z, 1.25, 2.4);
+          this.fx.scatter(FLAME, p.x, 0.15, p.z, 3, [VIOLET, LILAC], 1.2, { r: 0.8, up: 1.2, g: -0.8, s0: 0.3, s1: 0.6 });
         }
       }
       if (w.zones.length) {
@@ -459,41 +523,42 @@ export const Powers = (Base) =>
         this.stats();
         return;
       }
+      // it burns at your feet for as long as you have it
+      if ((this.pw.giftFx = (this.pw.giftFx || 0) - dt) <= 0) {
+        this.pw.giftFx = 0.9;
+        this.fx.seal(p.x, p.z, 1.3, 0.95, g.id === 'blaze' ? 0xffb070 : 0xffe9a0);
+        this.fx.scatter(FLAME, p.x, 0.2, p.z, 4, g.id === 'blaze' ? EMBER : GILT, 1.4, { r: 0.8, up: 1.4, g: -0.8, s0: 0.5, s1: 0.9 });
+      }
       if (this.pw.giftT > 0) return;
       if (g.id === 'blaze') {
         this.pw.giftT = 1;
-        this.fx.ring(p.x, p.z, 4.4, 0xffb070, 0.45);
+        this.fx.crest(p.x, p.z, 0.8, 4.4, 1.2, 0x9c3f0c, 0xffd08a, { of: 1, dur: 0.5, lean: 0.3 });
+        this.fx.scatter(FLAME, p.x, 0.4, p.z, 12, EMBER, 8, { r: 1, up: 0.5, g: -1, s0: 0.4, s1: 0.8, l0: 0.3, l1: 0.6 });
         this.near(p.x, p.z, 4.4, (e) => this.hit(e, 0.8, { proc: 1, knock: 1 }));
       } else if (g.id !== 'quick') {
         this.pw.giftT = 4;
         this.pw.ward = this.st.life * 0.25;
-        this.fx.ring(p.x, p.z, 1.8, 0xffe9a0, 0.5);
+        this.fx.seal(p.x, p.z, 1.8, 1, 0xffe9a0);
+        this.fx.crest(p.x, p.z, 1.6, 1.4, 1.9, 0x8a5a1e, 0xffe9a0, { of: 1, dur: 0.7, lean: 0 });
       }
     }
     moon(dt, on) {
-      if (!on) {
-        if (this.moonM) this.moonM.visible = false;
-        return;
-      }
-      if (!this.moonM) {
-        const g = ico(0.42, 1),
-          c = new Float32Array(g.attributes.position.count * 3);
-        for (let k = 0; k < c.length; k += 3) c.set(g.attributes.position.array[k + 1] > 0.05 ? [0.13, 0.06, 0.34] : [0.03, 0.01, 0.09], k);
-        g.setAttribute('color', new T.BufferAttribute(c, 3));
-        this.moonM = new T.Mesh(g, pbr());
-        this.moonM.castShadow = true;
-        this.scene.add(this.moonM);
-      }
+      if (!on) return;
       const p = this.p,
-        w = this.pw,
-        m = this.moonM;
+        w = this.pw;
       w.moonA += dt * 3.6;
       const x = p.x + Math.sin(w.moonA) * 2.7,
         z = p.z + Math.cos(w.moonA) * 2.7;
-      m.visible = true;
-      m.position.set(x, 1.15 + Math.sin(w.moonA * 2) * 0.15, z);
-      m.rotation.y -= dt * 2;
-      if (Math.random() < dt * 14) this.fx.mote(x, 1.1, z, { c: VIOLET, s: 0.4, l: 0.35, vy: 0.2 });
+      // a small eclipse, the light going round it as it goes round you, and the leash it swings on
+      if (!w.moonFx || w.moonFx.dead)
+        w.moonFx = this.fx.add(null, 1e9, () => {
+          const a = w.moonA,
+            q = this.p;
+          if (q.dead || !this.st.myth.moon) return;
+          this.fx.strokes.add(ARC, q.x, 0.95, q.z, a - 0.95, 1.9, 2.25, 3.05, 0, 0, 0.32, 1, INK, 0.85, LILAC, 0.4);
+          this.fx.orb(q.x + Math.sin(a) * 2.7, 1.15 + Math.sin(a * 2) * 0.15, q.z + Math.cos(a) * 2.7, 1.15, this.time % 60, 0x0c0418, 0xd9b8ff, a);
+        });
+      if (Math.random() < dt * 14) this.fx.mote(x, 1.1, z, { c: LILAC, k: SPARK, s: 0.3, l: 0.4, vy: 0.2 });
       this.near(x, z, 0.65, (e) => {
         if ((w.moonHit.get(e) || 0) > this.time) return;
         if (w.moonHit.size > 400) w.moonHit.clear();
