@@ -225,6 +225,12 @@
 .tier-choice b { font-size: 14px; }
 #depart { min-height: 48px; font-size: 18px; flex: 1; }
 .course-foot { flex-wrap: wrap; }
+@media (max-width: 880px) {
+  .course-tabs { flex-wrap: wrap; }
+  .course-tabs:has(#trial-open) #region { flex: 1 1 48%; }
+  .course-tabs:has(#trial-open) :is(#trial-open, #chart-report) { flex: 1 0 40%; }
+  .course-tabs:not(:has(#trial-open)) #region { flex: 1 1 53%; }
+}
 .drill-controls { display: flex; align-items: center; gap: 4px; max-width: 100%; }
 #practice-pack { min-width: 0; }
 #start-pack { flex: none; }

@@ -12,6 +12,7 @@ import { TROPHIES, TROPHY_MODS } from './trophies.js';
 import { bossArt, omenArt, isleArt, itemArt } from './icons.js';
 import { sfx } from './audio.js';
 import { openReport } from './report_book.js';
+import { kitOptions, practiceSettings } from './trial_panel.js';
 
 const $ = (s) => document.querySelector(s);
 const short = (node) => node.boss ? BOSSES[node.boss].name.split(', ')[0] : node.name;
@@ -95,7 +96,7 @@ function detail(g, node, tier, relight) {
     <h3>${hidden ? 'Hidden court' : boss?.name || node.name}</h3></div></div><p class="course-desc">${desc}</p>`;
   if (locked) return heading + `<p class="course-lock">${locked} to unlock</p>`;
   const v = voyage(c, g.s, node, tier, relight, 1);
-  const threat = threatLevel(node, v.tier), il = itemLevel(threat, g.s.lvl);
+  const threat = threatLevel(node, v.tier), il = itemLevel(threat, g.practice?.level || g.s.lvl);
   const omens = v.omens.map((id) => OMENS.find((o) => o.id === id));
   const luck = Math.round((omens.reduce((n, o) => n * o.loot, 1) - 1) * 100);
   return heading + `<div class="course-loot"><small>Threat ${threat + 1} · Gear Lv ${il} · +${luck}% omen bonus</small><p>${rewards(node, g, relight)}</p>${regionalPreview(g.s, node, relight, il)}${trophyPreview(node, relight, il)}</div>
@@ -135,7 +136,10 @@ export function firmament(ui, target, startRelit = true) {
       (openRealm(c, realm.id) ? '' : '  (locked)'), region)).join('');
     root.innerHTML = `<div class="course-tabs"><select aria-label="Realm" id="region">
         ${r ? '' : '<option value="">Realms</option>'}${options}</select>
-        ${g.dev ? button('descent','Descent',descent) + button('beyond','Beyond',trials) : ''}</div>
+        ${g.dev ? button('descent','Descent',descent) + button('beyond','Beyond',trials) : ''}
+        ${g.dev ? `<button id="trial-open" class="quiet">Test builds · Lv ${g.practice.level || s.lvl}</button>` : ''}
+        ${g.report ? '<button class="quiet" id="chart-report">Combat report</button>' : ''}
+      </div>
       <div class="course-grid">
         <div class="route-view"><div class="region-title"><small>${g.dev ? 'Practice · ' : complete ? 'Campaign complete · ' : ''}${descent ? 'Trial of the Lamplighter' :
           count + ' / ' + nodes.length + ' cleared'}</small>
@@ -150,13 +154,11 @@ export function firmament(ui, target, startRelit = true) {
           <button id="route-back" class="quiet">Return to chart</button></aside>
       </div>
       <div class="course-foot">
-        ${g.report ? '<button class="quiet" id="chart-report">Combat report</button>' : ''}
         ${g.dev ? `<div class="drill-controls">
           <select id="practice-pack" aria-label="Practice enemy pack">
           ${Object.keys(PACKS).map((id) => option(id, packName(id), pack)).join('')}</select>
           <button id="start-pack" class="quiet">Fight pack</button></div>
-          <label>Practice kit<select id="kit">${option('', 'Keep gear', g.practice.kit)}
-          ${option('rare', 'Rare gear', g.practice.kit)}${SETS.map((set) => option(set.id, set.name, g.practice.kit)).join('')}</select></label>
+          <label>Practice kit<select id="kit" aria-label="Practice kit">${kitOptions(g.practice.kit)}</select></label>
           <button id="safe" class="quiet" aria-pressed="${g.practice.safe}">Invulnerable · ${g.practice.safe ? 'On' : 'Off'}</button>
           <button id="wide" class="quiet" aria-pressed="${!!g.practice.wide}">Wide view · ${g.practice.wide ? 'On' : 'Off'}</button>` : ''}
         <label>Patron<select id="patron" aria-label="Patron">${option('', 'Stolen light', s.patron || '')}
@@ -178,6 +180,10 @@ export function firmament(ui, target, startRelit = true) {
     if (g.dev) {
       $('#practice-pack').onchange = (ev) => { pack = ev.target.value; };
       $('#kit').onchange = (ev) => { g.practice.kit = ev.target.value; };
+      $('#trial-open').onclick = () => practiceSettings(g, threatLevel(chosen, descent ? depth : tier), () => {
+        draw();
+        $('#trial-open').focus({ preventScroll: true });
+      });
       for (const id of ['safe', 'wide']) {
         $('#' + id).onclick = () => {
           g.practice[id] = !g.practice[id];

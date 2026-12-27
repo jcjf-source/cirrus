@@ -1796,7 +1796,7 @@ section {
 }
 
 /* ---------- combat report ---------- */
-#combat-report {
+#combat-report, #trial-book {
   max-height: calc(100dvh - 20px - var(--st) - var(--sb));
   max-width: calc(100vw - 16px - var(--sl) - var(--sr));
   width: 950px;
@@ -1813,8 +1813,8 @@ section {
   font: 15px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-#combat-report[open] { display: flex; flex-direction: column; }
-#combat-report::backdrop { background: #09070be0; }
+#combat-report[open], #trial-book[open] { display: flex; flex-direction: column; }
+#combat-report::backdrop, #trial-book::backdrop { background: #09070be0; }
 .report-top {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 8px 24px;
@@ -1891,7 +1891,7 @@ section {
 .rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rise-actions #rise { min-width: 150px; }
 @media (max-width: 680px) {
-  #combat-report { height: 100dvh; font-size: 14px; }
+  #combat-report, #trial-book { height: 100dvh; font-size: 14px; }
   .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
   .report-top h2 { font-size: 19px; }
   #save-report { padding-inline: 10px; }
@@ -1914,7 +1914,62 @@ section {
   #dead .orb { display: none; }
   #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
   .report-top { padding-block: 4px; }
-  #combat-report { height: 100dvh; }
+  #combat-report, #trial-book { height: 100dvh; }
+}
+
+/* ---------- Practice build chooser ---------- */
+.trial-scroll {
+  display: grid;
+  grid-template-columns: minmax(230px,.8fr) minmax(300px,1.2fr);
+  gap: clamp(15px,3vw,36px);
+  padding: 18px clamp(18px,3vw,38px);
+  flex: 1;
+  min-height: 0;
+}
+.trial-options { display: flex; flex-direction: column; gap: 10px; }
+.trial-options label { display: grid; gap: 3px; font-size: 14px; color: #d0b48b; }
+.trial-options select {
+  width: 100%; min-height: 44px; border: 1px solid var(--gilt); padding: 6px 10px;
+  background: #16121a; color: var(--ink); font: 16px var(--serif); text-overflow: ellipsis;
+}
+.trial-options select:focus-visible { outline: 2px solid var(--rose); }
+.trial-face, .trial-actions { display: flex; gap: 6px; }
+.trial-face button { flex: 1; }
+.trial-buttons { display: grid; gap: 3px; }
+.trial-buttons button { display: flex; align-items: center; gap: 10px; padding: 6px 14px; font: 16px var(--serif); }
+.trial-buttons img { width: 33px; height: 33px; }
+.trial-options button[aria-pressed="true"] { border-image-source: url('art/ui/tab.webp'); color: #ffe3a4; }
+.trial-options p { color: #c5b495; font-size: 14px; }
+.trial-actions { justify-content: end; padding: 8px 18px 15px; border-top: 1px solid #cca75f47; }
+.trial-actions button { min-width: 130px; }
+.trial-intro { display: flex; align-items: center; gap: 14px; margin-block: 7px; }
+.trial-intro > img { width: 66px; height: 66px; }
+#trial-preview { align-self: start; padding: 16px; background: #100e1499; border: 1px solid #caab6557; }
+#trial-preview h3 { color: #ffe1ab; font-size: clamp(21px,2.5vw,28px); }
+#trial-preview small { display: block; color: #cbb594; font-size: 14px; }
+#trial-preview p, #trial-preview .build-items { margin-block: 12px; }
+#trial-preview .trial-warning { color: #ffa395; }
+.trial-line { display: flex; align-items: center; gap: 9px; margin-block: 6px; }
+.trial-line img { width: 32px; height: 32px; flex: none; }
+.trial-facts {
+  display: grid; grid-template-columns: repeat(3,1fr); padding: 8px 0;
+  border-block: 1px solid #b39f7044;
+}
+.trial-facts b { font: 700 20px var(--serif); }
+#trial-preview summary { cursor: pointer; padding: 10px 0; color: #e8cb9a; }
+#trial-preview details p { margin-block: 6px; }
+@media (max-width: 680px) {
+  .trial-scroll { display: block; padding: 10px 16px; }
+  .trial-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+  .trial-options select { font-size: 15px; padding-inline: 5px; }
+  .trial-face, .trial-options p { grid-column: 1/-1; }
+  .trial-buttons { display: none; }
+  .trial-options p { font-size: 13px; }
+  #trial-preview { margin-top: 10px; padding: 10px; }
+  .trial-intro img { width: 46px; height: 46px; }
+  .trial-actions { justify-content: center; padding: 7px 14px 13px; }
+  .trial-actions button { min-width: 0; }
+  .trial-actions button.main { flex: 1; }
 }
 
 /* ---------- defeat ---------- */
@@ -2045,7 +2100,7 @@ body:has(#dead:not([hidden])) #hud {
 #purse b {
   font: 700 17px/1 var(--serif);
 }
-#close, #close-report {
+#close, #close-report, #trial-close {
   width: 44px;
   height: 44px;
   padding: 0;

@@ -4,6 +4,7 @@ import { pick } from './random.js';
 import { COURTS } from './roster.js';
 import { NODES, record, DESCENT, clockTime, setChance, threatLevel, availableBoss, playableVoyage, finalRealm, campaignComplete } from './atlas.js';
 import { bombard, omenName } from './fragments.js';
+import { trialOf } from './trials.js';
 import { practiceKit, packName } from './practice.js';
 import { startReport, reportsOf } from './combat_report.js';
 import { trophyTarget } from './trophies.js';
@@ -53,7 +54,12 @@ export const Campaign = (Base) =>
     }
     begin() {
       this.run = this.node === DESCENT ? { seconds: 0, stolen: false, bound: false, returned: false } : null;
-      if (this.practice) practiceKit(this.s, this.practice.kit);
+      if (this.practice) {
+        const p = this.practice;
+        practiceKit(this.s, p.kit, p);
+        p.fixedLevel = p.level;
+        p.trialName = trialOf(p.kit)?.name;
+      }
       super.begin();
       this.beginAttempt(false);
       if (this.practice?.preview === this.node && this.s.length === 0) {

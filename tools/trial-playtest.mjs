@@ -1,0 +1,73 @@
+// In an isolated Practice tab, run the same inputs against a pack and
+// a mobile boss. This is a wiring check. Neither the inputs nor the frame
+// durations stand in for a player's timing or a real device's performance.
+import { practiceCrew } from '../js/practice.js';
+import { TRIAL_BUILDS, trialOf } from '../js/trials.js';
+import { decode } from '../js/saves.js';
+
+const rotation = {
+  plain: [], finish: ['roar'], quake: ['leap', 'fissure'], spin: ['chain', 'roar', 'whirl'],
+  bleed: ['roar', 'chain', 'whirl'], night: ['roar', 'chain', 'night'],
+};
+
+export async function trialPlaytest({ eclipse = false } = {}) {
+  const { game: g, ui } = window.cirrus || {};
+  if (!g?.dev || g.mode !== 'play' || g.leaving || g.testing) throw Error('Open /?dev and select Practice first.');
+  const original = { ...g.practice }, input = g.in, results = [];
+  g.in = { ...input, mx: 0, my: 0, attack: false, whirl: false, touch: true, ground: null, keys: {} };
+  g.testing = true;
+  const step = () => g.step(1 / 30);
+  try {
+    for (const target of ['fountain', 'doves']) {
+      for (const kit of ['plain', ...Object.keys(TRIAL_BUILDS)]) {
+        const check = (ok, message) => { if (!ok) throw Error(kit + ' / ' + target + ' · ' + message); };
+        const { preview, drill, account: { heroes: [hero] } } = practiceCrew(target);
+        g.paused = true;
+        await new Promise(resolve => setTimeout(resolve));
+        Object.assign(g.practice, { preview, drill, safe: true, kit, level: 11, eclipse });
+        await g.invite(hero);
+        g.sail({ ...hero, drill });
+        g.summon();
+        g.paused = false;
+        Object.assign(g.in, { attack: false, whirl: false, mx: 0, my: 0 });
+        const r = g.report;
+        check(g.s.lvl === 11 && r.profile.name === trialOf(kit).name, 'wrong build');
+        if (kit !== 'plain') check(g.s.socket?.eclipse === eclipse, 'wrong fragment face');
+        for (let i = 0; i < 160; i++) {
+          step();
+          if (!g.cine && g.foes.some(e => !e.dead && !e.enter && !e.immune && !(e.born > 0))) break;
+        }
+        const queue = [...rotation[kit]];
+        let spinUntil = 0;
+        for (let i = 0; i < 315 && r.result === 'live'; i++) {
+          const p = g.p, t = g.target(30);
+          const dx = t ? t.x - p.x : 0, dz = t ? t.z - p.z : 0;
+          const d = Math.hypot(dx, dz);
+          g.in.mx = d > 1.85 ? dx / d : 0;
+          g.in.my = d > 1.85 ? dz / d : 0;
+          if (!p.act && queue.length && t && d < 5) {
+            const id = queue.shift();
+            if (id === 'whirl') spinUntil = i + 70;
+            else g.press(id);
+          }
+          g.in.whirl = i < spinUntil;
+          g.in.attack = !g.in.whirl && !queue.length && !p.buf && d < 3;
+          step();
+          check(Number.isFinite(p.hp + p.x + p.z + r.damage + r.seconds), 'invalid actor or report');
+        }
+        check(r.hits > 0 && r.damage > 0 && !g.p.dead, 'no damage landed');
+        check(g.s.lvl === 11 && g.s.xp === 0, 'fixed level drift');
+        check(Math.abs(Object.values(r.outgoing).reduce((sum, q) => sum + q.damage, 0) - r.damage) < 0.001, 'credit mismatch');
+        decode(JSON.stringify(g.account));
+        results.push({ target, kit, hits: r.hits, sources: Object.keys(r.outgoing) });
+      }
+    }
+    return results;
+  } finally {
+    g.paused = true;
+    g.testing = false;
+    g.in = input;
+    Object.assign(g.practice, original);
+    ui.voyage();
+  }
+}

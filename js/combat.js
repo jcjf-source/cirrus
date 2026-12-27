@@ -388,6 +388,7 @@ export const Combat = (Base) =>
       }
     }
     xp(v) {
+      if (this.practice?.fixedLevel) return;
       const s = this.s;
       s.xp += v;
       while (s.xp >= D.xpFor(s.lvl) && s.lvl < 40) {

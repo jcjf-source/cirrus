@@ -33,11 +33,11 @@ function attacker(src, tell) {
   return tell === 'tide' ? 'The Tide' : tell === 'enemy' ? 'Enemy attack' : 'Hazard';
 }
 
-function opening(hero) {
+function opening(hero, trial) {
   const pieces = Object.values(hero.gear);
   const b = hero.builds?.find(q => wearingBuild(hero, q));
   return {
-    name: b?.name || hero.gear.sword.name, level: hero.lvl,
+    name: b?.name || trial || hero.gear.sword.name, level: hero.lvl,
     equipment: pieces.map(it => ({ slot: it.slot, name: it.name, il: it.il, temper: it.temper || 0 })),
     stars: Object.keys(hero.talents).filter(k => k !== 'root' && hero.talents[k]),
     mods: { ...hero.mods }, socket: hero.socket ? { ...hero.socket } : null, patron: hero.patron,
@@ -78,7 +78,8 @@ class Attempt {
     this.threat = g.threat + 1;
     this.length = h.length;
     this.checkpoint = checkpoint;
-    this.profile = opening(h);
+    this.trial = g.practice?.trialName;
+    this.profile = opening(h, this.trial);
     this.startKills = h.kills;
     this.result = 'live';
     this.seconds = this.damage = this.taken = this.prevented = this.hits = this.crits = 0;
@@ -87,7 +88,7 @@ class Attempt {
     this.incoming = Object.create(null);
     this.recent = [];
     this.rewards = [];
-    if (g.dev) this.frames = sample();
+    if (g.dev && !g.testing) this.frames = sample();
   }
   advance(seconds, crowd = 0) {
     if (this.result !== 'live' || !(seconds > 0) || !Number.isFinite(seconds)) return;
@@ -104,7 +105,7 @@ class Attempt {
   // must never rewrite the build credited for earlier damage.
   engage(hero) {
     if (this.engaged) return;
-    this.profile = opening(hero);
+    this.profile = opening(hero, this.trial);
     this.engaged = true;
   }
   strike(hero, e, d, crit, o) {
