@@ -32,7 +32,7 @@ function paint() {
   if (atlas) return atlas;
   const S = 1024,
     c = document.createElement('canvas'),
-    x = c.getContext('2d'),
+    x = c.getContext('2d', { willReadFrequently: true }),
     R = rng(77);
   c.width = S;
   c.height = SHEET;

@@ -3,7 +3,7 @@ import { clearActions } from './action_buffer.js';
 import { DODGE_TIME } from './skill_rules.js';
 import { playFrame } from './framing.js';
 import { placeLoot } from './loot_labels.js';
-import { championCrest, drawChampions, numberRow, warmChampions } from './champion_plates.js';
+import { championCrest, drawChampions, numberRow, repaintChampions, warmChampions } from './champion_plates.js';
 import { showNumber } from './comfort.js';
 import { pausePanel, saveNote } from './pause_panel.js';
 import { openingRetryHint, routeStatus } from './mission_status.js';
@@ -328,6 +328,12 @@ export class UI {
     const edge = id => parseFloat(style.getPropertyValue('--s' + id)) || 0;
     this.inset = { top: edge('t'), bottom: edge('b'), left: edge('l'), right: edge('r') };
     this.frameBounds();
+  }
+  // a graphics reset wipes the lettering and plates painted so far, so paint them again
+  repaint() {
+    this.letters = null;
+    this.tags = new WeakMap();
+    repaintChampions();
   }
   frameBounds() {
     this.padBounds = null;

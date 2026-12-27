@@ -116,7 +116,7 @@ class Core {
     {
       const c = document.createElement('canvas');
       c.width = c.height = 64;
-      const x = c.getContext('2d'),
+      const x = c.getContext('2d', { willReadFrequently: true }),
         g = x.createRadialGradient(32, 32, 2, 32, 32, 32);
       g.addColorStop(0, 'rgba(8,6,14,.78)');
       g.addColorStop(0.5, 'rgba(8,6,14,.46)');

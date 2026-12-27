@@ -75,6 +75,7 @@ function watchGraphics() {
     clearTimeout(giveUp);
     try {
       game.restoreGraphics();
+      ui.repaint();
       await game.prime(true);
       if (ui.tab === 'gear' && !$('#panel').hidden) {
         ui.shotK = '';

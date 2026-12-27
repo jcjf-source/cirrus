@@ -474,7 +474,7 @@ export const puff = (col) =>
   (puffs[col] ??= (() => {
     const c = document.createElement('canvas');
     c.width = c.height = 128;
-    const x = c.getContext('2d'),
+    const x = c.getContext('2d', { willReadFrequently: true }),
       g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
     g.addColorStop(0, `rgba(${col},1)`);
     g.addColorStop(0.5, `rgba(${col},.5)`);
