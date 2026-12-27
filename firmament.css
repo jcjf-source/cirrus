@@ -313,7 +313,7 @@ body.buffed :is(#mission, #banner).drill { top: calc(100px + var(--st)); }
 #voyage #kit { max-width: 185px; }
 #characters {
   width: min(94vw, 490px);
-  max-height: 90dvh;
+  max-height: calc(96dvh - var(--st) - var(--sb));
   touch-action: pan-y;
   padding: 20px;
   background-color: #141318;
@@ -322,13 +322,43 @@ body.buffed :is(#mission, #banner).drill { top: calc(100px + var(--st)); }
   overflow: auto;
 }
 #characters::backdrop { background: #050407dc; }
-#characters h2 { font-size: clamp(16px, 5vw, 24px); }
+#characters h2 { font-size: clamp(16px, 5vw, 24px); outline: none; }
+#characters #duplicate-heroes { padding: 6px 10px; background: #48322378; border: 1px solid #cd915b52; color: #f1cea1; }
 #characters p { margin-block: 10px; }
 .crew-list { display: grid; gap: 6px; margin: 16px auto; }
 .crew-list button { display: grid; grid-template-columns: 1fr auto; text-align: left; }
 .crew-list span { font: 14px/1.5 var(--sans); }
-.crew-list small { grid-area: 1 / 2 / 3; align-self: center; }
+.crew-list small { grid-area: 1 / 2 / 4; align-self: center; padding-left: 8px; }
+.crew-list :is(span,strong), .crew-hero { overflow-wrap: anywhere; }
+.crew-list span + span { font-size: 12px; opacity: .85; }
 .crew-files { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; gap: 8px; }
+#characters .crew-files button { padding-inline: 8px; }
+#characters .crew-files button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#characters .crew-files button:last-child:nth-child(3) { justify-self: center; }
+#characters [role=status], #save-alert { color: #f2d8a2; }
+#save-alert { margin-top: 8px; font-size: 14px; line-height: 1.4; }
+.crew-recovery { padding-top: 12px; margin-top: 14px; border-top: 1px solid #e4bc614d; }
+.crew-recovery small { display: block; margin-top: 5px; color: var(--soft); }
+.crew-hero {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid #d5aa5d59;
+  background: linear-gradient(130deg,#99754927,#110c1680);
+  font-size: 14px;
+}
+.crew-hero strong { font: 700 17px var(--serif); color: #ffdc9a; }
+.crew-hero small { color: #cab89a; font-size: 13px; }
+#review-heroes { display: grid; gap: 6px; margin: 12px 0; }
+.crew-choice { display: grid; gap: 3px; text-align: left; font-size: 14px; }
+#import-choice { min-height: 44px; border: 1px solid #d5aa5d59; padding-inline: 10px; background: #221b20; color: inherit; font: inherit; }
+#keep-crew { margin-top: 12px; }
+@media (max-width: 420px) {
+  #characters { padding: 16px; }
+  #characters button { font-size: 14px; padding-inline: 10px; }
+  .crew-list span { font-size: 13px; }
+}
 #reliquary { margin-top: 18px; }
 #reliquary > p { margin-block: 8px; }
 .gem-row {

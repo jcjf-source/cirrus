@@ -30,7 +30,8 @@ import { BOSSES, loadBoss } from './bosses.js';
 import { veil } from './veil.js';
 import * as D from './data.js';
 
-import { SAVE, fresh, loadAccount, newAccount, dockForCampaign, withParkedVoyage } from './saves.js';
+import { fresh, newAccount, dockForCampaign, withParkedVoyage } from './saves.js';
+import { CrewStore, saveWarnings } from './save_store.js';
 import { actorFocus, entranceDistance } from './telegraph.js';
 import { venue, sceneryRealm } from './arena_plans.js';
 import { scatterRelics } from './relics.js';
@@ -127,10 +128,15 @@ class Core {
       const params = new URLSearchParams(location.search);
       this.dev = params.has('dev');
       if (this.dev) this.practice = { ...practiceCrew(params.get('dev'), params), wide: params.has('wide') };
-      this.account = this.practice?.account ?? loadAccount(localStorage);
+      if (this.practice) this.account = this.practice.account;
+      else {
+        this.store = new CrewStore(localStorage);
+        this.account = this.store.open();
+      }
     } catch {
       // An unreadable or newer save must never be replaced by the autosave.
       this.readOnly = true;
+      this.saveIssue = this.store?.original != null ? 'protected' : 'unavailable';
       this.account = newAccount();
     }
     this.s = this.account.heroes[this.account.active];
@@ -141,24 +147,32 @@ class Core {
   resetHero() {
     const next = { ...this.account, heroes: this.account.heroes.slice() };
     next.heroes[next.active] = fresh();
-    if (!this.save(next)) return;
+    if (!this.save(next, this.crewSnapshot())) return;
     this.account = next;
     location.reload();
   }
   crewSnapshot(account = this.account) {
     return withParkedVoyage(account, this.s, this.parked);
   }
-  save(account = this.account) {
+  saveStatus(issue) {
+    if (issue !== (this.saveIssue || '')) {
+      this.saveIssue = issue;
+      if (issue === 'conflict') this.readOnly = true;
+      if (issue) this.ui?.toast(saveWarnings[issue], 6500);
+      this.onSaveChange?.();
+    }
+    return !issue;
+  }
+  checkSave() {
+    if (this.readOnly || this.dev) return;
+    const issue = this.store.check();
+    if (issue) this.saveStatus(issue);
+  }
+  save(account = this.account, beforeReset) {
     if (this.readOnly || this.dev) return false;
     if (!this.s.finished) this.parked = null;
-    try {
-      localStorage.setItem(SAVE, JSON.stringify(this.crewSnapshot(account)));
-      return true;
-    } catch {
-      if (!this.warned) this.ui?.toast('Cannot save here. Export your characters from the menu.', 5000);
-      this.warned = true;
-      return false;
-    }
+    const issue = this.store.save(this.crewSnapshot(account), beforeReset);
+    return this.saveStatus(issue);
   }
 
   /* ---------- islands ---------- */

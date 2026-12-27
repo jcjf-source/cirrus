@@ -5,6 +5,8 @@ import { veil } from './veil.js';
 import { BOSSES, loadBoss } from './bosses.js';
 import { availableBoss } from './atlas.js';
 import { characters } from './characters.js';
+import { SAVE, LEGACY } from './saves.js';
+import { saveWarnings } from './save_store.js';
 const $ = (s) => document.querySelector(s),
   input = makeInput();
 let game, ui;
@@ -23,6 +25,7 @@ export async function start(loading) {
   ui = new UI(game, input);
   $('#hush').hidden = false;
   watchGraphics();
+  watchCrew();
   game.stats();
 
   // Only this voyage's cast gates Play. Optional enemies keep their stand-ins.
@@ -52,6 +55,7 @@ export async function start(loading) {
 function watchGraphics() {
   const reload = ['Start again', () => location.reload()];
   let giveUp, was;
+  const recovery = () => game.dev ? 'Practice is temporary.' : game.saveIssue ? 'Recent changes may be unsaved.' : 'Your progress is safe.';
   $('#view').addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     if (lost) return;
@@ -60,7 +64,7 @@ function watchGraphics() {
     game.paused = true;
     if (game.p) game.save();
     veil(true, 'The light went out for a moment');
-    giveUp = setTimeout(() => veil(true, 'The phone has taken the picture away. Your progress is safe.', reload), 6000);
+    giveUp = setTimeout(() => veil(true, 'The phone has taken the picture away. ' + recovery(), reload), 6000);
   });
   $('#view').addEventListener('webglcontextrestored', async () => {
     clearTimeout(giveUp);
@@ -72,7 +76,7 @@ function watchGraphics() {
       last = performance.now();
       veil(false);
     } catch {
-      veil(true, 'The picture would not come back. Your progress is safe.', reload);
+      veil(true, 'The picture would not come back. ' + recovery(), reload);
     }
   });
   document.addEventListener('visibilitychange', () => {
@@ -84,6 +88,27 @@ function watchGraphics() {
     last = performance.now();
   });
   addEventListener('pagehide', () => game.p && game.save());
+}
+
+// A background or restored tab may be showing an older copy of the crew.
+// Recheck at write time too, as events can arrive after a final pagehide.
+function watchCrew() {
+  if (game.dev) return;
+  game.onSaveChange = () => {
+    const alert = $('#save-alert');
+    if (alert) {
+      alert.textContent = saveWarnings[game.saveIssue] || '';
+      alert.hidden = !game.saveIssue;
+    }
+    if (!game.readOnly) return;
+    if ($('#wipe')) $('#wipe').disabled = true;
+    if (game.mode === 'title') playLabel();
+    if ($('#characters').open) characters(game);
+  };
+  addEventListener('storage', e => {
+    if (e.key === null || e.key === SAVE || e.key === LEGACY) game.checkSave();
+  });
+  addEventListener('pageshow', () => game.checkSave());
 }
 
 function titlePose() {
@@ -102,17 +127,21 @@ function titlePose() {
   game.hero.root.position.set(at[0], 0.1, at[1]);
 }
 
-function showControls() {
+function playLabel() {
   const saved = game.s.finished || game.s.kills > 0 || game.s.clears > 0;
-  $('#load').hidden = true;
-  $('#play').hidden = false;
-  $('#again').hidden = false;
   if (saved || game.dev || game.readOnly) {
     $('#play').textContent = game.dev ? 'Practice' : game.readOnly ? 'Play temporarily' : game.s.finished ? 'Board the ship' : 'Continue';
     const detail = document.createElement('small');
-    detail.textContent = game.readOnly ? 'Save unavailable · original protected' : game.parked ? 'Choose a new voyage' : `Level ${game.s.lvl} · ${game.s.isle}`;
+    detail.textContent = game.saveIssue === 'conflict' ? 'Newer save · see Characters' : game.readOnly ? 'Save unavailable · original protected' : game.parked ? 'Choose a new voyage' : `Level ${game.s.lvl} · ${game.s.isle}`;
     $('#play').append(detail);
   }
+}
+
+function showControls() {
+  $('#load').hidden = true;
+  $('#play').hidden = false;
+  $('#again').hidden = false;
+  playLabel();
   const play = () => {
     audioStart();
     // the painting gives way once the island behind it has been drawn

@@ -139,7 +139,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/boss_widow.js`, `js/boss_pippin.js`, `js/orchard*.js`, `js/trellis.js` | Widow and Pippin, breakable trellises, strands and the detachable seed |
 | `js/boss_gleaner.js`, `js/boss_banquet.js`, `js/local_maw.js` | The Gleaner’s harvest, the Guest’s jaws and the Maw’s bite and chew poses |
 | `js/realmprops.js`, `js/mesh/props_*.js`, `art/prop/` | Scenery loaded per realm, shared materials, batched placements and animated water |
-| `js/saves.js`, `js/characters.js`, `js/practice.js` | Crew storage, character selection, migration, import and practice |
+| `js/saves.js`, `js/save_store.js`, `js/characters.js`, `js/practice.js` | Save compatibility, tab checks, recovery, character selection, import and practice |
 | `js/game.js` | The frame, islands, camera, travel, saving |
 | `js/combat.js` | Damage, the player, every skill |
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
@@ -224,7 +224,11 @@ The current boss loads first. The six original fights also load in idle time. Th
 
 The game reads the old `cirrus.save.v1` key when no `cirrus.save.v2` crew exists. It leaves the old key intact. A crew shares the chart, patrons and fragment unlocks. Each Gladiator keeps individual gear, skills, equipped fragment, tier and Descent records. An unfinished voyage restarts on load.
 
-**Playtest saves** stay in the current browser profile and site. Use the regular game URL. Practice (`?dev`) never saves. To keep a backup or move from localhost to GitHub Pages, choose **Characters → Export crew** on the title or pause screen. Keep `cirrus-crew.json` and use **Characters → Import copy** at the destination. Import adds heroes and merges the strongest shared records. Importing the same crew twice creates duplicate heroes. An unreadable save opens a temporary session with autosave disabled.
+**Playtest saves** stay in the current browser profile and site. Use the regular game URL. Practice (`?dev`) never saves. To keep a backup or move from localhost to GitHub Pages, choose **Characters → Export crew** on the title or pause screen. Keep `cirrus-crew.json` and use **Characters → Import copy** at the destination. Review the whole crew or select a single hero. Confirm to add a copy and merge the strongest shared records. Importing the same hero twice creates two copies.
+
+**Local recovery** keeps one copy in `cirrus.backup.v1`. On the first changed save of an existing crew, the game tries to keep its previous contents if the recovery slot is empty. A hero reset backs up the crew first and replaces that slot. Open **Characters → Review recovery copy** to add back a hero, export the backup or replace it with the current crew. Clearing browser data can remove both copies. Keep a separate exported file before changing devices or clearing storage.
+
+**If another tab saves**, earlier tabs stop saving when they detect a change. Choose **Characters → Export session** to keep unsaved progress, then **Reload saved crew**. Import the exported hero separately if needed. An unreadable or newer save opens a temporary session. **Export original** downloads its untouched contents.
 
 The [playtest compatibility checks](tests/playtest-compatibility.test.js) use a [fixed example crew](tests/playtest-v2.json) exported after clearing both realms. Keep that sample for future migration tests. Existing items need their original slot and base, power IDs and trophy rolls to remain readable when new drops change.
 
