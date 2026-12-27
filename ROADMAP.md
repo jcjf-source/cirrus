@@ -39,7 +39,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 ## Next sprint
 
 1. Have players follow both paths without hints on desktop and phone. Check whether they can find the Reliquary, follow a crown pass, interrupt a Gardener, catch Pippin’s seed and wedge the jaws. Record the first point of confusion, especially with sound off.
-2. Playtest the [Carry rewards and regional pools](LOOT.md#carry-rewards). Check that players can find a target, explain the difference between the two sun choices and identify a useful affix to graft.
+2. Playtest the [Carry rewards and regional pools](LOOT.md#carry-rewards). Compare actual attempts and time per drop with the [rematch simulation](LOOT.md#measuring-rematch-rewards). Check whether the restored rare roll after dying makes players prefer a failed trophy attempt. Check that players can find a target, explain the difference between the two sun choices and identify a useful affix to graft.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
 4. Compare five Gladiator builds and a gear-only control against packs and mobile rulers, then test both Descent routes with ordinary gear. Use **Combat report** to compare sources and export attempts. The [scripted input check](tools/trial-playtest.mjs) covers both fragment faces against Fountain Court and the Nine Doves. Player trials still need to establish whether both faces earn a place.
 5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.

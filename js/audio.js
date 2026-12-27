@@ -12,7 +12,7 @@ const KEEP = 'cirrus.sound',
   SET = { on: true, all: 100, music: 70, fx: 70 },
   bend = (v, full) => (v / full) ** 2; // ears hear loudness in ratios
 try {
-  const s = JSON.parse(localStorage.getItem(KEEP));
+  const s = JSON.parse(globalThis.window?.localStorage.getItem(KEEP) ?? null);
   for (const k in SET) if (typeof s?.[k] === typeof SET[k]) SET[k] = k === 'on' ? s.on : Math.max(0, Math.min(100, s[k]));
 } catch {
   /* nothing kept, or nothing that can be read */
