@@ -1,6 +1,8 @@
 // Everything a designer would tune: skills, modifiers, enemies, islands. Items, stars and realms have files of their own.
 import { ORCHARD_FOES } from './orchard.js';
 import { SHELF_FOES } from './shelf.js';
+import { LAMP_FOES } from './lamplit.js';
+import { STAIR_FOES } from './stairway.js';
 export * from './items.js';
 export * from './stars.js';
 export * from './realms.js';
@@ -112,7 +114,7 @@ export const CLASSES = {
 export const ORDER = CLASSES.gladiator.skills;
 
 export const FOES = {
-  ...SHELF_FOES, ...ORCHARD_FOES,
+  ...SHELF_FOES, ...ORCHARD_FOES, ...LAMP_FOES, ...STAIR_FOES,
   wisp: { name: 'Lumen Wisp', hp: 17, dmg: 18, spd: 5, r: 0.4, xp: 4, light: 1, drop: 0.12 },
   choir: { name: 'Choirling', hp: 38, dmg: 13, spd: 3.2, r: 0.5, xp: 9, light: 1, drop: 0.28 },
   votary: { name: 'Gilded Votary', hp: 82, dmg: 25, spd: 3.1, r: 0.62, xp: 14, drop: 0.36 },
@@ -142,7 +144,8 @@ export const ELITE_NAMES = ['Mercy', 'Grace', 'Patience', 'Comfort', 'Clemency',
 // light: where the key light stands relative to the player, its strength, the strength of the sky fill.
 // orb: where the sun (or moon) hangs, and its size. grade: shadow tint and highlight tint of the whole picture.
 // turn: how far the chain of islands swings round, so that its roads run slantwise. view: how the camera hangs over it.
-// style: which builder raises the islands (none is the old silk-and-lacquer one). away: how much sun is left on what faces away from it.
+// style: which builder raises the islands (none is the old silk-and-lacquer one). bright: white ground under a white sky (porcelain.js);
+// warnings on it are drawn in stronger ink, and it has petals and heaps of cloud where the other styles have embers and a storm. away: how much sun is left on what faces away from it.
 export const PALETTES = {
   halcyon: {
     style: 'halcyon',
@@ -217,6 +220,30 @@ export const PALETTES = {
     grade: { ao: 1.1, low: [0.98, 0.96, 1.05], high: [1.04, 0.995, 0.965], sat: 0.96 },
     away: [0.19, 0.17, 0.25],
     shade: [0.03, 0.025, 0.05],
+  },
+  // the Painted Orchards: white porcelain at midday, mist lit from inside, and nothing darker than a grey shadow
+  porcelain: {
+    style: 'porcelain',
+    bright: true,
+    turn: -0.7,
+    sky: [0x9db3c1, 0xfaf0da, 0xc3d1d8],
+    fog: 0xf1ede2,
+    sea: 0xe6e8e6,
+    cloud: [0xfffcf2, 0xafbbc2, 0x95a3ac],
+    grass: [0xa3ab90, 0xced5b9],
+    path: 0xe4dfd3,
+    leaf: [0xe9a9b4, 0xfbdadd],
+    tufts: [0xd99aa6, 0xf8d6d9],
+    ruins: [[0xb3b1ab, 0xf0ece2], 0xf6f2e8, 0xf6f2e8],
+    rock: [0x77777a, 0xc4c0b8],
+    crystal: 0xf0c060,
+    sun: 0xfff4e2,
+    hemi: [0xf4f7fb, 0xe9e2d6],
+    light: { dir: [-20, 26, 11], sun: 2.2, sky: 1.5 },
+    orb: { dir: [0.3, 0.3, -0.9], size: 0.05 },
+    grade: { low: [0.985, 0.995, 1.02], high: [1.01, 1.0, 0.975], vig: [0.93, 0.93, 0.94], sat: 1, expo: 1.0, con: 1.05 },
+    away: [0.55, 0.56, 0.6],
+    shade: [0.42, 0.42, 0.46],
   },
   dawn: {
     sky: [0x232f4c, 0xc79a84, 0x5f6684],

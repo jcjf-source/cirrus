@@ -1,6 +1,6 @@
 // Dealing and taking damage, the player, and every skill.
 import { T, glowMat, pbr, TAU, clamp, lerp, damp, angDiff, rand, pick } from './gfx.js';
-import { DANGER, SPARK, FLAME, PUFF } from './fx.js';
+import { DANGER, SPARK, FLAME, PUFF, FEATHER } from './fx.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
 import { RIM, RIM_K } from './hero.js';
 import { sfx, setMood, step } from './audio.js';
@@ -10,11 +10,14 @@ import * as D from './data.js';
 import { DODGE_TIME, FORK_SCALE, nightPower, roarTime, swingFactor, whirlInterval } from './skill_rules.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
 import { cancelOrchard } from './harvest.js';
+import { cancelLamp, lampAI } from './lamplit_ai.js';
+import { cancelStair, stairAI } from './stairway_ai.js';
+import { WADE } from './lamplit.js';
 import { clearPanels, strikeScenery, swingTargets } from './partitions.js';
 import { trophyTarget } from './trophies.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
-const WEIGHT = { cherub: 0.8, gardener: 1, maw: 1.8, graft: 1.5, wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
+const WEIGHT = { cherub: 0.8, gardener: 1, maw: 1.8, graft: 1.5, porter: 1.6, wickrunner: 0.85, waxknight: 1.5, lampthief: 0.9, prefect: 1.1, page: 0.8, imp: 0.8, stall: 2.4, wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
 const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No railing'];
 
 export const Combat = (Base) =>
@@ -178,6 +181,8 @@ export const Combat = (Base) =>
     }
     cancel(e) {
       if (e.crop || e.hedge) cancelOrchard(this, e);
+      if (lampAI[e.kind]) cancelLamp(this, e);
+      else if (stairAI[e.kind]) cancelStair(this, e);
       if (e.flock) releaseFlock(e);
       if (e.kind === 'mason' && (e.jet || e.dead)) {
         e.jet = null;
@@ -328,8 +333,9 @@ export const Combat = (Base) =>
         const x = e.x,
           z = e.z;
         this.after(0.12, () => {
-          this.fx.ring(x, z, 3.2, VIOLET, 0.4);
-          this.fx.burst(x, 1, z, 12, [INK, VIOLET], 7);
+          this.fx.blast(x, z, 3.6, INK, LILAC, 0.45);
+          this.fx.crest(x, z, 0.5, 3, 1.5, INK, LILAC, { dur: 0.45, lean: 0.4 });
+          this.fx.burst(x, 1, z, 10, [INK, VIOLET], 7);
           this.near(x, z, 3, (f) => {
             f.chainKill = true;
             this.hit(f, 0.9, { knock: 5 });
@@ -616,7 +622,10 @@ export const Combat = (Base) =>
         const x = p.x,
           z = p.z;
         this.fx.pool(x, z, 1.6, 0.6);
+        this.fx.scatter(FEATHER, x, 1, z, 9, [INK, 0x4b2580, LILAC], 4, { g: 1.2, s0: 0.45, s1: 0.85 });
         this.after(0.5, () => {
+          this.fx.scatter(FEATHER, x, 0.6, z, 14, [INK, 0x4b2580, LILAC], 9, { g: 1.4, s0: 0.45, s1: 0.9 });
+          this.fx.gust(x, z, 0, 3.6, TAU, VIOLET, 0xe2ccff);
           this.boom(x, z, 3, 1.6, { src: null });
         });
       }
@@ -817,7 +826,7 @@ export const Combat = (Base) =>
         const rg = 3.5 * Math.sqrt(ar);
         if (a.n < 2) {
           sfx('swing', a.n);
-          this.fx.slash(p.x + sx * 0.2, 1.05, p.z + sz * 0.2, f, rg, 3.1, a.n ? 1 : -1, { c2: h.edge, tilt: a.n ? 0.12 : -0.12 });
+          this.fx.swing(this.s.gear.sword?.base, p.x + sx * 0.2, p.z + sz * 0.2, f, rg, a.n ? 1 : -1);
           strikeScenery(this, p.x, p.z, rg - 0.3, f);
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {
@@ -833,6 +842,7 @@ export const Combat = (Base) =>
           sfx('thunder', pw);
           strikeScenery(this, x, z, r);
           this.fx.slam(p.x, p.z, f, r, h.edge);
+          this.fx.signature(this.s.gear.sword?.base, p.x, p.z, f, r, h.edge);
           this.shake(0.42 + pw * 0.2);
           if (pw > 0.5) this.punch(a.gleam ? 0.9 : 0.5);
           this.post.wave(x, 0.3, z, 0.55 + pw * 0.45, this.cam);
@@ -1114,7 +1124,7 @@ export const Combat = (Base) =>
         return;
       }
       let a = p.act,
-        spd = 6.1 * (1 + s.ms),
+        spd = 6.1 * (1 + s.ms) * (w.wax?.wade ? WADE : 1),
         mv = 1;
       // a dodge cuts through anything; skills cut through a swing that has already landed
       if (p.buf === 'dodge' && a?.id !== 'dodge' && a?.id !== 'arrive' && this.startDodge()) {

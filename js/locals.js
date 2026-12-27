@@ -12,6 +12,7 @@ import { rigOf } from './localrig.js';
 import { sheet } from './painted.js';
 
 const { sin, cos, max, min, abs } = Math;
+const night = (shape) => Promise.all([shape, import('./locals_night.js')]);
 const FETCH = {
   keeper: () => import('./mesh/foe_keeper.js'),
   mason: () => import('./mesh/foe_mason.js'),
@@ -22,15 +23,24 @@ const FETCH = {
   maw: () => Promise.all([import('./mesh/foe_maw.js'), import('./local_maw.js')]),
   cherub: () => Promise.all([import('./mesh/foe_cherub.js'), import('./local_cherub.js')]),
   graft: () => Promise.all([import('./mesh/foe_graft.js'), import('./local_graft.js')]),
+  // the Thousand Lamps and the Choir Stair: how these move is written together
+  porter: () => night(import('./mesh/foe_porter.js')),
+  wickrunner: () => night(import('./mesh/foe_wickrunner.js')),
+  waxknight: () => night(import('./mesh/foe_waxknight.js')),
+  lampthief: () => night(import('./mesh/foe_lampthief.js')),
+  prefect: () => night(import('./mesh/foe_prefect.js')),
+  page: () => night(import('./mesh/foe_page.js')),
+  imp: () => night(import('./mesh/foe_imp.js')),
+  stall: () => night(import('./mesh/foe_stall.js')),
 };
-const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'], orchards: ['gardener', 'maw', 'cherub', 'graft'] };
+const REALMS = { shelf: ['keeper', 'mason', 'usher', 'runner'], orchards: ['gardener', 'maw', 'cherub', 'graft'], lamps: ['porter', 'wickrunner', 'waxknight', 'lampthief'], stair: ['prefect', 'page', 'imp', 'stall'] };
 const got = {}, asked = {}, skinOf = (kind) => `art/foe/${kind}.webp`;
 export const localHere = (kind) => !!got[kind];
 export const fetchLocal = (kind) =>
   (asked[kind] ??= Promise.all([FETCH[kind](), sheet(skinOf(kind))]).then(
     ([m]) => {
       const [shape, own] = [m].flat();
-      if (own) KINDS[kind] = { ...own.default, loosePear: own.loosePear };
+      if (own) KINDS[kind] = own.default[kind] ?? { ...own.default, loosePear: own.loosePear };
       return (got[kind] = shapeOf(shape.default));
     },
     (e) => {
@@ -322,6 +332,7 @@ export function localModel(M, mat, glow, kind = M.kind) {
   const k = KINDS[kind], rig = rigOf(kind), shape = got[kind];
   if (!shape) throw new Error(kind + ' was not fetched');
   dress(mat, kind);
+  if (k.rim) mat.userData.u.uRim.value.multiplyScalar(k.rim); // less of an edge of light, on wide dark cloth
   if (rig.bones) {
     new Creature(M, mat, glow, k, shape, rig);
     // FX disposes its materials. The projectile can share geometry and the

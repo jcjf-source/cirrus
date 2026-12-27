@@ -1,13 +1,17 @@
 // Florimond, the Well Fed. The first Dawnhart, as large as a house, with an orchard for antlers.
-// First his body: one skeleton that walks, gallops, rears and bows. Then the fight. Shapes come from tools/boss_stag.mjs.
+// He looks as he is painted in concept-art/bosses: in blossom (florimond_option_a) and, from the middle of the fight, bare-handed
+// (turnaround_florimond_bare_hands). First his body: one skeleton that walks, gallops, rears and bows. Then the fight. Shapes come
+// from tools/boss_stag.mjs.
 import { T, TAU, GLOW, clamp, lerp, damp, angDiff, rand, pick, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
-import { DANGER } from './fx.js';
+import { sheet } from './painted.js';
+import { DANGER, FLAME, PETAL as LEAFLET } from './fx.js';
+import { land, shed as shedding, sweep, wake, boltOf } from './ruler_fx.js';
 import { sfx, setMood } from './audio.js';
 import SHAPES, { RIG } from './mesh/boss_stag.js';
 
 const { sin, cos, atan2, acos, hypot, max, min, abs, PI } = Math;
-const SIZE = 2.25; // how many times the size of a common hart
+const SIZE = 2.55; // how many times the size of a common hart
 const smooth = (a, b, v) => {
   const t = clamp((v - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
@@ -22,11 +26,14 @@ const ATTR = [
   ['color', 3],
   ['skinIndex', 4],
   ['skinWeight', 4],
+  ['mark', 3],
+  ['paint', 4],
 ];
 function join(list) {
   const g = new T.BufferGeometry(),
     idx = [];
   for (const [n, k] of ATTR) {
+    if (!list[0][0].attributes[n]) continue;
     const A = new Float32Array(list.reduce((a, [q]) => a + q.attributes.position.count, 0) * k);
     let o = 0;
     for (const [q, flip] of list) {
@@ -34,7 +41,7 @@ function join(list) {
       for (let i = 0; i < s.count; i++)
         for (let c = 0; c < k; c++) {
           let v = s.array[i * k + c];
-          if (s.normalized) v /= 255;
+          if (s.normalized) v /= n === 'paint' ? 65535 : 255;
           if (flip && c === 0 && (n === 'position' || n === 'normal')) v = -v;
           if (flip && n === 'skinIndex') v = RIG.twin[v];
           A[o++] = v;
@@ -60,7 +67,7 @@ function flowers() {
     J = [],
     I = [],
     [o, n, u, v, q, m] = Array.from({ length: 6 }, () => new T.Vector3()),
-    heart = new T.Color(0xff6f9f),
+    heart = new T.Color(0xd8566c),
     [tip, side] = [new T.Color(), new T.Color()];
   const put = (a, r, h, s, c) => {
     q.copy(o)
@@ -86,13 +93,14 @@ function flowers() {
     v.crossVectors(n, u);
     tip.set(c0);
     side.set(c1);
-    const h = put(0, 0, 0.12, s, heart);
+    const h = put(0, 0, 0.1, s, heart);
     for (let i = 0; i < 5; i++) {
+      // broad, with the notch at the tip that makes it cherry
       const e = turn + (i / 5) * TAU,
-        l = put(e - 0.52, 0.74, 0.22, s, side),
-        r = put(e + 0.52, 0.74, 0.22, s, side),
-        t = put(e, 1.05, 0.32, s, tip);
-      I.push(h, l, t, h, t, r);
+        [l, r] = [-0.56, 0.56].map((q) => put(e + q, 0.62, 0.16, s, side)),
+        [tl, tr] = [-0.27, 0.27].map((q) => put(e + q, 1.04, 0.32, s, tip)),
+        t = put(e, 0.9, 0.24, s, tip);
+      I.push(h, l, t, h, t, r, l, tl, t, t, tr, r);
     }
   }
   const g = new T.BufferGeometry(),
@@ -143,8 +151,89 @@ function patch(m, key, u, { vert = '', frag = '', head = '' } = {}) {
   m.customProgramCacheKey = () => 'stag' + key;
   return m;
 }
-const NOISE = `uniform float uBurn,uCrack; float tw(float x){return abs(fract(x)-.5);}
+const NOISE = `uniform float uBurn,uCrack;
   float ash(vec3 p){ return (sin(p.x*9.+sin(p.y*7.)*1.7)+sin(p.y*11.+sin(p.z*8.)*1.9)+sin(p.z*10.+sin(p.x*6.)*1.5))/6.+.5; }`;
+
+// the turnaround he is made from (tools/florimond.py). It has to be here before he is
+const SKIN = 'art/boss/florimond.webp';
+export const painted = () => sheet(SKIN);
+const { K: PX, FLOOR, MID, VIEW, SHEET, size: SHEETS } = RIG.art,
+  f4 = (v) => v.toFixed(6),
+  // a line of GLSL: where a point of one view of him lies on the sheet
+  spot = (view, x, y) => {
+    const [l, t, a, b] = VIEW[view];
+    return `vec2((${x}-${f4(l)})*${f4(1.36 / SHEETS[0])}+${f4(a / SHEETS[0])},(${y}-${f4(t)})*${f4(1.36 / SHEETS[1])}+${f4(b / SHEETS[1])})`;
+  },
+  // a patch that repeats; q runs from 0 to 1 across it
+  again = (k) => {
+    const [x, y, w, h] = SHEET[k];
+    return `textureGrad(uArt,(fract(q)*vec2(${f4(w - 2)},${f4(h - 2)})+vec2(${f4(x + 1)},${f4(y + 1)}))/vec2(${f4(SHEETS[0])},${f4(SHEETS[1])}),dFdx(q)*${f4(w / SHEETS[0])},dFdy(q)*${f4(h / SHEETS[1])}).rgb`;
+  };
+// Lays the painting over him. \`paint\`: a place on the sheet, how much of it shows, and how it lies (LAY in tools/boss_stag.mjs).
+// uBurn: 0 in blossom, 1 bare. Until then his mane is white and his eyes are shut. uCrack: how hard the gold in his cracks burns
+function dress(mat) {
+  const u = mat.userData.u,
+    base = mat.onBeforeCompile;
+  Object.assign(u, { uArt: { value: sheet.now(SKIN) }, uBurn: { value: 0 }, uCrack: { value: 0 }, uLamp: { value: 1 }, uSee: SEE });
+  mat.onBeforeCompile = (s, r) => {
+    base(s, r);
+    s.vertexShader = 'attribute vec4 paint; varying vec4 vPaint; varying vec3 vB; varying vec3 vBn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB=position; vBn=normal; vPaint=paint;');
+    s.fragmentShader =
+      `varying vec4 vPaint; varying vec3 vB; varying vec3 vBn; uniform sampler2D uArt; uniform float uBurn,uCrack,uLamp; uniform vec4 uSee;
+      vec3 mossAt(vec2 q){ return ${again('moss')}; }
+      vec3 leafAt(vec2 q){ return ${again('leaf')}; }\n` +
+      s.fragmentShader
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `float hot=0., gilt=0., soft=0., lit=0., sheer=0.; vec3 skin=diffuseColor.rgb;
+          { vec3 bn=normalize(vBn), a=abs(bn), w=a*a*a; int lay=int(vPaint.w*4.+.5); vec3 tint=vColor.rgb;
+            if(lay==4){ // the turnaround, from three sides at once, each where he faces it
+              float py=${f4(FLOOR)}-vB.y*${f4(1 / PX)}, nose=smoothstep(.98,1.16,vB.z); w.y*=.08; w.z*=1.+1.6*step(0.,bn.z)*smoothstep(.72,.9,vB.z); w/=w.x+w.y+w.z; // of his face, the front counts for more
+              vec3 sd=texture2D(uArt,${spot('side', `(${f4(MID.side)}+vB.z*${f4(1 / PX)})`, 'py')}).rgb,
+                fr=texture2D(uArt,bn.z>0.||vB.z>.86?${spot('front', `(${f4(MID.front)}+vB.x*${f4(1 / PX)})`, 'mix(py,py<458.?py+8.:476.+(py-458.)*.45,nose)')}:${spot('back', `(${f4(MID.back)}-vB.x*${f4(1 / PX)})`, 'py')}).rgb;
+              vec3 art=(sd*w.x+fr*w.z)/max(w.x+w.z,.001); float sure=smoothstep(.01,.08,w.x+w.z);
+              float high=dot(art,vec3(.3,.59,.11)), warm=(art.r-art.b)/max(art.r,.001);
+              skin=mix(tint,art,sure); gilt=smoothstep(.5,.72,warm)*smoothstep(.05,.16,high)*sure;
+              hot=gilt*step(vB.y,1.72+step(.62,vB.z)); sheer=1.-gilt;
+              // under the mane, where only a bent neck shows it, the moss goes on
+              float nape=smoothstep(1.86,1.96,vB.y)*step(vB.y,2.3)*step(.1,vB.z)*step(vB.z,.78); if(nape>0.){ vec3 q=vB*1.7; skin=mix(skin,(mossAt(q.zy)*w.x+mossAt(q.xz)*(1.-w.x))*vec3(.8,.95,.45)*2.2,nape); soft=nape; gilt*=1.-nape; hot*=1.-nape; sheer*=1.-nape; }
+              // his eyes are shut while all is well
+              vec3 e=(vec3(abs(vB.x),vB.yz)-vec3(${RIG.eye.map(f4).join(',')}))/vec3(.08,.045,.068); float lid=smoothstep(1.,.62,length(e))*(1.-uBurn)*smoothstep(-.05,.12,e.y);
+              skin=mix(skin,vec3(.62,.58,.54)*(.8+.35*e.y),lid); lit=smoothstep(.75,.35,length(e))*smoothstep(.5,.85,high)*(1.-lid);
+              // the gold on his forehead goes with the blossom
+              vec2 bz=vec2(.5-vB.x*7.6,(py-347.)/92.); if(vB.z>.86&&bz.x>0.&&bz.x<1.&&bz.y>0.&&bz.y<1.&&uBurn<1.){
+                vec3 g=texture2D(uArt,(vec2(${f4(SHEET.blaze[0])},${f4(SHEET.blaze[1])})+bz*vec2(${f4(SHEET.blaze[2])},${f4(SHEET.blaze[3])}))/vec2(${f4(SHEETS[0])},${f4(SHEETS[1])})).rgb;
+                float on=smoothstep(.3,.5,(g.r-g.b)/max(g.r,.001))*(1.-smoothstep(.2,.6,uBurn)); skin=mix(skin,g*1.1,on); gilt=max(gilt,on); } }
+            else if(lay==1){ w/=w.x+w.y+w.z; vec3 q=vB*2.6; skin=(leafAt(q.zy)*w.x+leafAt(q.xz)*w.y+leafAt(q.xy)*w.z)*(.4+1.1*dot(tint,vec3(.4,.5,.1)))*1.5; gilt=1.; }
+            else if(lay==2){ w/=w.x+w.y+w.z; vec3 q=vB*1.7; skin=(mossAt(q.zy)*w.x+mossAt(q.xz)*w.y+mossAt(q.xy)*w.z)*tint*2.4; soft=1.; }
+            else if(lay==3){ skin=texture2D(uArt,vPaint.xy).rgb; float l=dot(skin,vec3(.3,.59,.11)); vec3 white=vec3(1.04,.92,.75)*(.2+1.35*l);
+              skin=mix(white,skin*vec3(1.3,1.1,.84),smoothstep(.25,.75,uBurn*1.5-.5*fract(vB.y*1.3)))*tint; soft=.72; }
+            else if(vPaint.z>.5){ skin=texture2D(uArt,vPaint.xy).rgb; float warm=(skin.r-skin.b)/max(skin.r,.001);
+              if(vPaint.x<${f4((SHEET.lamp[0] + SHEET.lamp[2] + 1) / SHEETS[0])}){ float v=(vPaint.y*${f4(SHEETS[1])}-${f4(SHEET.lamp[1])})/${f4(SHEET.lamp[3])}; lit=smoothstep(.3,.31,v)*smoothstep(.665,.655,v)*smoothstep(.09,.3,skin.r); }
+              gilt=1.-lit; skin*=mix(1.05,1.25,lit); }
+            else soft=smoothstep(.02,.08,max(abs(tint.r-tint.g),abs(tint.g-tint.b)))*.9; // moss, rope, bark and petals, but not his hands
+          }
+          diffuseColor.rgb=skin;
+          #include <roughnessmap_fragment>`,
+        )
+        // the painter has already said how it shines
+        .replace(
+          '#include <lights_physical_fragment>',
+          `float sm=max(soft,lit); diffuseColor.rgb=skin*mix(1.12,1.5,gilt); metalnessFactor=mix(mix(.0,.72,gilt),0.,sm); roughnessFactor=mix(mix(.4,.34,gilt),.86,sm)+.1*gP;
+          #include <lights_physical_fragment>`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `${HOLE}
+          outgoingLight+=skin*skin*.22*sheer;
+          outgoingLight=mix(outgoingLight,(skin*vec3(1.5,1.1,.85)+skin*skin*vec3(1.1,.75,.4))*uLamp,lit);
+          { float h=hot*uCrack; outgoingLight=mix(outgoingLight,vec3(1.9,.72,.12)*(.35+1.6*dot(skin,vec3(.5))),clamp(h,0.,1.)*.9); }
+          #include <opaque_fragment>`,
+        );
+  };
+  mat.customProgramCacheKey = () => 'stag';
+  return u;
+}
 
 /* ---------- movement ---------- */
 const { bones: BONES, at: AT } = RIG,
@@ -190,8 +279,8 @@ const WALK = [0.25, 0.75, 0.5, 0], // left fore, right fore, left hind, right hi
 
 /* ---------- poses: numbers laid over the walk. Angles in radians, lengths in hart sizes ---------- */
 const REST = {
-  neck: 0.22, // down and forward
-  head: -0.12, // the face on top of that; negative looks up
+  neck: 0, // down and forward from how he is painted
+  head: 0, // the face on top of that; negative looks up
   yaw: 0, // neck to his left
   roll: 0,
   body: 0, // the whole trunk turns to his left
@@ -210,29 +299,29 @@ const REST = {
 };
 const POSES = {
   rest: {},
-  bow: { neck: 0.95, head: 0.25, low: 0.24, back: 0.12, ear: 0.3, k: 3 },
+  bow: { neck: 1.15, head: 0.25, low: 0.3, back: 0.12, ear: 0.3, k: 3 },
   // the reap: antlers laid along the floor to one side, then carried across
-  cock: { neck: 1.42, head: 0.3, yaw: 0.85, body: 0.28, roll: -0.35, low: 0.2, back: 0.14, ear: 1, k: 7 },
-  reap: { neck: 1.5, head: 0.32, yaw: -0.95, body: -0.34, roll: 0.4, low: 0.24, back: -0.12, ear: 1, k: 17 },
+  cock: { neck: 2.0, head: 0.5, yaw: 0.85, body: 0.28, roll: -0.35, low: 0.42, back: 0.14, ear: 1, k: 7 },
+  reap: { neck: 2.05, head: 0.55, yaw: -0.95, body: -0.34, roll: 0.4, low: 0.5, back: -0.12, ear: 1, k: 17 },
   // head down and one hoof raking
-  paw: { neck: 1.25, head: 0.42, back: 0.22, low: 0.1, paw: 1, ear: 1, k: 7 },
-  charge: { neck: 1.05, head: 0.5, ear: 1, k: 12 },
+  paw: { neck: 1.6, head: 0.45, back: 0.22, low: 0.2, paw: 1, ear: 1, k: 7 },
+  charge: { neck: 1.45, head: 0.5, ear: 1, k: 12 },
   skid: { neck: -0.15, head: -0.25, back: 0.2, low: -0.12, ear: 0.6, k: 9 },
   rear: { neck: -0.1, head: 0.3, rear: 0.95, tuck: 1, spread: 0.15, ear: 1, jaw: 0.25, k: 5.5 },
-  slam: { neck: 0.75, head: 0.05, low: 0.24, back: -0.14, spread: 0.25, k: 20 },
+  slam: { neck: 1.1, head: 0.2, low: 0.34, back: -0.14, spread: 0.25, k: 20 },
   bellow: { neck: -0.42, head: -0.55, back: 0.1, jaw: 0.5, spread: 0.2, ear: 1, k: 6 },
   shake: { neck: 0.35, head: 0.1, shake: 1, spread: 0.1, ear: 0.4, k: 8 },
   // antlers driven into the ground
   lift: { neck: -0.3, head: -0.2, rear: 0.22, tuck: 0.3, spread: 0.1, k: 7 },
-  plant: { neck: 1.62, head: 0.75, low: 0.44, back: 0.18, spread: 0.3, ear: 1, k: 16 },
-  tug: { neck: 1.5, head: 0.7, low: 0.38, back: 0.34, spread: 0.24, ear: 1, shake: 0.25, k: 6 },
-  spent: { neck: 0.92, head: 0.12, low: 0.18, drop: 0.1, jaw: 0.22, ear: 0.7, curl: 0.15, k: 4 },
+  plant: { neck: 2.3, head: 0.85, low: 0.72, back: 0.18, spread: 0.3, ear: 1, k: 16 },
+  tug: { neck: 2.2, head: 0.75, low: 0.64, back: 0.34, spread: 0.24, ear: 1, shake: 0.25, k: 6 },
+  spent: { neck: 1.3, head: 0.15, low: 0.28, drop: 0.1, jaw: 0.22, ear: 0.7, curl: 0.15, k: 4 },
   // the blossom goes
   burn: { neck: 0.25, head: -0.35, shake: 0.32, back: 0.16, jaw: 0.4, spread: 0.3, ear: 1, curl: 1.25, k: 6 },
   reveal: { neck: 0.12, head: 0.3, spread: 0.42, curl: -0.12, ear: 0.2, k: 2.6 },
   beckon: { neck: 0.3, head: 0.25, spread: 0.36, curl: 1.0, rear: 0.12, k: 6 },
-  kneel: { neck: 0.62, head: 0.3, low: 0.5, drop: 0.5, tuck: 0.55, jaw: 0.12, spread: 0.1, ear: 0.8, curl: -0.2, k: 2.4 },
-  done: { neck: 1.15, head: 0.15, low: 0.62, drop: 0.66, tuck: 0.7, ear: 1, curl: -0.3, k: 1.8 },
+  kneel: { neck: 0.85, head: 0.3, low: 0.5, drop: 0.5, tuck: 0.55, jaw: 0.12, spread: 0.1, ear: 0.8, curl: -0.2, k: 2.4 },
+  done: { neck: 1.55, head: 0.3, low: 0.62, drop: 0.66, tuck: 0.7, ear: 1, curl: -0.3, k: 1.8 },
 };
 const KEYS = Object.keys(REST).filter((k) => k !== 'k'),
   MIRROR = KEYS.map((k) => (/yaw|roll|body/.test(k) ? -1 : 1)),
@@ -258,23 +347,11 @@ const qa = new T.Quaternion(),
 
 export function stagModel({ M, body, add, lit }) {
   const G = parts(),
-    u = M.mat.userData.u;
-  u.uBurn = { value: 0 };
-  u.uCrack = { value: 0 };
+    u = dress(M.mat);
   // borrow the glow material foes.js made, so it can dispose of it
   const spark = lit(new T.BufferGeometry()),
     glow = spark.material;
   spark.removeFromParent();
-  patch(M.mat, '', u, {
-    head: NOISE,
-    frag: `{ float mo=smoothstep(.0,.05,vColor.g-max(vColor.r,vColor.b)), n=ash(vB*1.4), on=smoothstep(n,n+.12,uBurn*1.15);
-      vec3 ch=vec3(.07,.045,.085)*(.6+outgoingLight.g*1.6)+vec3(1.5,.34,.05)*smoothstep(.09,.0,abs(n-.5+.12*sin(fogNear*1.3+vB.z*3.)))*.55;
-      ch=mix(ch,vec3(2.3,.9,.2),smoothstep(.16,.0,abs(uBurn*1.15-n-.06))*(1.-uBurn));
-      outgoingLight=mix(outgoingLight,ch,mo*on);
-      if(uCrack>0.){ vec3 q=vB*vec3(1.5,1.15,1.5); float a=tw(q.x+.95*tw(q.y*1.3+q.z*.7)+.3*tw(q.y*4.3+q.x*2.3)), b=tw(q.y*.8+1.1*tw(q.x*1.5-q.z*.9)+.28*tw(q.x*4.7+q.y*2.1));
-        float rv=smoothstep(0.,.5,uCrack*3.6-length((vB-vec3(0.,1.35,.4))*vec3(1.,1.,.8)))*(1.-mo)*step(vB.y,2.62), w=.013+.03*rv, m=min(a,b);
-        outgoingLight=mix(outgoingLight,vec3(2.1,.62,.1),(1.-smoothstep(w*.4,w,m))*rv); } }`,
-  });
   patch(glow, 'glow', {});
   const petal = patch(
       pbr({ side: T.DoubleSide }, 'soft'),
@@ -283,6 +360,7 @@ export function stagModel({ M, body, add, lit }) {
       {
         head: NOISE + ' uniform float uFlash; uniform vec3 uFlashC;',
         frag: `{ float n=ash(vB*2.3)*.75+.25*fract(sin(dot(floor(vB*22.),vec3(12.9,78.2,37.7)))*43758.5), e=n-uBurn*1.12; if(e<0.) discard;
+        outgoingLight+=diffuseColor.rgb*vec3(.34,.27,.24); // the light comes through them
         outgoingLight=mix(outgoingLight,vec3(.16,.03,.05),smoothstep(.22,.08,e)*step(.001,uBurn)); outgoingLight=mix(outgoingLight,vec3(2.6,.9,.16),smoothstep(.09,.02,e)*step(.001,uBurn));
         outgoingLight=mix(outgoingLight,uFlashC,uFlash*.6); }`,
       },
@@ -323,6 +401,7 @@ export function stagModel({ M, body, add, lit }) {
     fringe = [b('frl'), b('frr')],
     legs = ['fl', 'fr', 'hl', 'hr'].map((n) => [0, 1, 2, 3].map((i) => b(n + i))),
     hands = RIG.hands.map(([i, w]) => [bones[i], new T.Vector3(...w)]),
+    [palms, horns, clings] = [RIG.palms, RIG.horns, RIG.clings].map((L) => L.map((i) => bones[i])),
     hung = RIG.lamps.map((i) => bones[i]),
     was = [0, 0, 0, 0],
     cur = POSE.rest[0].v.slice();
@@ -348,7 +427,7 @@ export function stagModel({ M, body, add, lit }) {
   M.crack = 0;
   M.burn = 0; // 0 in blossom, 1 bare
   M.hot = 0; // extra fire in whatever burns
-  M.eyes = 0.45; // how far they are open
+  M.eyes = 0.7; // how far they are open
   M.now = () => cur;
   M.pose = (n, flip = 0, snap) => {
     want = POSE[n][flip ? 1 : 0];
@@ -425,10 +504,10 @@ export function stagModel({ M, body, add, lit }) {
     for (let i = 0; i < 2; i++) {
       const p = stride(ph + 1 - lerp(WALK[i], RUN[i], g), duty, reach, lerp(0.17, 0.42, g) * go),
         L = legs[i];
-      if (p < was[i] - 0.3 && go > 0.5) M.step?.(i ? -0.23 : 0.23, 0.47 + step.z, g);
+      if (p < was[i] - 0.3 && go > 0.5) M.step?.(i ? -0.175 : 0.175, 0.48 + step.z, g);
       was[i] = p;
-      let fz = 0.47 + step.z + 0.2 * g,
-        fy = 0.17 + step.y,
+      let fz = at('fl2')[3] + step.z + 0.2 * g,
+        fy = at('fl2')[2] + step.y,
         fold = step.fold * go;
       if (i) {
         // the scrape: lift, reach, rake
@@ -453,13 +532,13 @@ export function stagModel({ M, body, add, lit }) {
     for (let i = 0; i < 2; i++) {
       const p = stride(ph + 1 - lerp(WALK[i + 2], RUN[i + 2], g), duty, reach * 1.05, lerp(0.15, 0.34, g) * go),
         L = legs[i + 2];
-      if (p < was[i + 2] - 0.3 && go > 0.5) M.step?.(i ? -0.23 : 0.23, -0.83 + step.z, g);
+      if (p < was[i + 2] - 0.3 && go > 0.5) M.step?.(i ? -0.195 : 0.195, -0.88 + step.z, g);
       was[i + 2] = p;
       const tilt = (lerp(-0.22, 0.5, step.push) + step.fold * 0.55) * go * lerp(0.7, 1.1, g) + P('back') * 0.6 + P('drop') * 0.7 + rear * 0.25,
         c = cos(tilt),
         s = sin(tilt),
-        hy = 0.17 + step.y - (CANNON[0] * c - CANNON[1] * s),
-        hz = -0.835 + step.z + 0.16 * g - (CANNON[0] * s + CANNON[1] * c),
+        hy = at('hl3')[2] + step.y - (CANNON[0] * c - CANNON[1] * s),
+        hz = at('hl3')[3] + step.z + 0.16 * g - (CANNON[0] * s + CANNON[1] * c),
         sy = pel.position.y - 0.12 * cos(rp) + 0.05 * sin(rp),
         sz = pel.position.z - 0.12 * sin(rp) - 0.05 * cos(rp);
       reachFor(hy - sy, hz - sz, HIND);
@@ -514,16 +593,23 @@ export function stagModel({ M, body, add, lit }) {
     qa.multiply(head.quaternion);
     hung.forEach((h, i) => {
       qb.copy(qa)
-        .multiply(ant[i < 3 ? 0 : 1].quaternion)
+        .multiply(ant[i < hung.length / 2 ? 0 : 1].quaternion)
         .invert();
       h.quaternion.setFromEuler(ea.set(swing * (1 + 0.15 * i) + sin(t * 1.1 + i) * 0.04, 0, side + sin(t * 1.3 + i * 2) * 0.05)).premultiply(qb);
     });
     // the hands are never all still at once
-    grow = damp(grow, burn > 0.6 ? 1 : 0, 2.5, dt);
+    grow = dt ? damp(grow, burn > 0.6 ? 1 : 0, 2.5, dt) : M.burn > 0.6 ? 1 : 0;
     hands.forEach(([h, w], i) => {
-      const c = P('curl') + (1 - grow) * 0.85 + (0.06 + 0.26 * grow) * sin(t * 1.4 + i * 2.1) + wag * 0.1;
+      const c = (P('curl') - 0.35) * 0.8 + 0.09 * sin(t * 1.4 + i * 2.1) + wag * 0.1;
       h.quaternion.setFromAxisAngle(va.copy(w), c);
     });
+    // where every horn was, a hand opens
+    for (const [L, k] of [
+      [palms, grow],
+      [horns, 1 - grow],
+      [clings, 1 - grow],
+    ])
+      L.forEach((q, i) => q.scale.setScalar(max(0.001, smooth(0, 1, clamp(k * 1.5 - ((i * 0.37) % 1) * 0.5, 0, 1)))));
 
     burn = dt ? damp(burn, M.burn, 30, dt) : M.burn;
     crack = damp(crack, M.crack, 3, dt);
@@ -549,7 +635,9 @@ export function stagModel({ M, body, add, lit }) {
     for (let i = 0; i < A.count; i++) {
       skin.applyBoneTransform(i, p.fromBufferAttribute(A, i));
       A.setXYZ(i, p.x, p.y, p.z);
-      if (C.getY(i) > max(C.getX(i), C.getZ(i)) + 0.03) C.setXYZ(i, 0.13, 0.07, 0.12); // the moss is ash by now
+      // the pieces have no painting on them, so what it said goes into their colours: gold leaf, moss, hair
+      const c = [, [1.1, 0.8, 0.4], [0.5, 0.62, 0.2], [0.8, 0.45, 0.12]][Math.round(o.attributes.paint.getW(i) * 4)];
+      if (c) C.setXYZ(i, C.getX(i) * c[0], C.getY(i) * c[1], C.getZ(i) * c[2]);
     }
     const q = o.toNonIndexed();
     q.computeVertexNormals();
@@ -601,18 +689,59 @@ const O = new T.Object3D(),
     for (const [x, y] of [[0.17, -0.12], [0.24, 0.12], [0.13, 0.36], [0, 0.24], [-0.13, 0.36], [-0.24, 0.12], [-0.17, -0.12]]) s.lineTo(x, y); // prettier-ignore
     return new T.ShapeGeometry(s).rotateX(-PI / 2);
   })(),
-  FRUIT = new T.IcosahedronGeometry(0.66, 2);
+  FRUIT = fruit();
 PETAL.userData.keep = FRUIT.userData.keep = 1;
-{
-  // round and ripe, lighter underneath
-  const P = FRUIT.attributes.position,
-    c = new Float32Array(P.count * 3),
-    [a, b, q] = [new T.Color(0xff5f4a), new T.Color(0xffd25e), new T.Color()];
+// a peach: a cleft down one side, a dimple where the stem goes in, two leaves. One geometry, so every one of them is one draw
+function fruit() {
+  const body = new T.IcosahedronGeometry(0.66, 3),
+    parts = [],
+    [deep, ripe, pale, bark, leaf, tip] = [0xb5482c, 0xe88a3a, 0xf6cf78, 0x3a2416, 0x3f5a24, 0x8aa04a].map((c) => new T.Color(c)),
+    c = new T.Color();
+  const push = (g, shade) => {
+    g = g.index ? g.toNonIndexed() : g;
+    const P = g.attributes.position,
+      C = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) {
+      shade(P.getX(i), P.getY(i), P.getZ(i));
+      C.set([c.r, c.g, c.b], i * 3);
+    }
+    parts.push([P.array, g.attributes.normal.array, g.attributes.uv.array, C]);
+  };
+  const P = body.attributes.position,
+    N = body.attributes.normal,
+    cleft = (x, y, z) => (z > 0 ? Math.exp(-((x / 0.13) ** 2)) * Math.min(1, z * 3) : 0);
   for (let i = 0; i < P.count; i++) {
-    q.copy(b).lerp(a, clamp(P.getY(i) * 0.9 + 0.55 + P.getX(i) * 0.3, 0, 1));
-    c.set([q.r, q.g, q.b], i * 3);
+    const x = P.getX(i),
+      y = P.getY(i),
+      z = P.getZ(i),
+      k = 1 - 0.13 * cleft(x, y, z) - 0.2 * Math.exp(-(x * x + z * z) / 0.03) * (y > 0 ? 1 : 0.3);
+    N.setXYZ(i, x / 0.66 + (x > 0 ? -0.9 : 0.9) * cleft(x, y, z), y / 0.66, z / 0.66);
+    P.setXYZ(i, x * k, y * k * 0.93, z * k);
   }
-  FRUIT.setAttribute('color', new T.BufferAttribute(c, 3));
+  push(body, (x, y, z) => {
+    const blush = clamp(0.5 + x * 0.55 + y * 0.5 + sin(x * 9 + z * 7) * 0.12, 0, 1);
+    c.copy(pale).lerp(ripe, Math.min(1, blush * 1.7)).lerp(deep, clamp(blush * 1.5 - 0.65, 0, 0.85));
+    c.lerp(deep, 0.6 * cleft(x, y, z));
+  });
+  push(new T.CylinderGeometry(0.035, 0.055, 0.34, 5).rotateZ(-0.25).translate(0.03, 0.62, 0), () => c.copy(bark));
+  for (const s of [-1, 1]) {
+    const g = new T.PlaneGeometry(0.62, 0.3, 4, 2).rotateX(-PI / 2),
+      Q = g.attributes.position;
+    for (let i = 0; i < Q.count; i++) {
+      const u = Q.getX(i) / 0.62 + 0.5;
+      Q.setXYZ(i, u * 0.62, sin(u * PI) * 0.12 - Math.abs(Q.getZ(i)) * -0.25, Q.getZ(i) * Math.max(0.01, sin(u * PI)) ** 0.8);
+    }
+    push(g.rotateY(s * 1.1 + (s > 0 ? 0 : PI * 0.2)).translate(0.02, 0.66, 0), (x, y, z) => c.copy(leaf).lerp(tip, clamp(Math.hypot(x, z) * 1.6, 0, 1)));
+  }
+  const g = new T.BufferGeometry();
+  ['position', 'normal', 'uv', 'color'].forEach((name, k) => {
+    const L = parts.map((p) => p[k]),
+      all = new Float32Array(L.reduce((n, a) => n + a.length, 0));
+    let at = 0;
+    for (const a of L) all.set(a, at), (at += a.length);
+    g.setAttribute(name, new T.BufferAttribute(all, name === 'uv' ? 2 : 3));
+  });
+  return g;
 }
 const PINK = [0xffffff, 0xffc4d8, 0xf58fb0],
   GOLDS = [0xffd36a, 0xffffff, 0xb8741c];
@@ -689,7 +818,7 @@ function tread(g, e, x, z, hard) {
 function drift(g, e, dt) {
   if (Math.random() > dt * 14) return;
   const h = e.m.now(),
-    low = clamp(h[K.neck] / 1.5, 0, 1),
+    low = clamp(h[K.neck] / 2, 0, 1),
     [x, z] = front(e, 2.6 + low * 3),
     a = rand(-3.4, 3.4);
   g.fx.mote(x + cos(e.face) * a, 8.2 - low * 5.4 + rand(-1, 1), z - sin(e.face) * a, {
@@ -725,7 +854,7 @@ export function stagThink(g, e, dt, d, ang, go) {
     off = angDiff(e.face, ang);
   M.look = damp(M.look, e.show ? 0.35 : p.dead ? 0 : clamp(off, -0.85, 0.85), 3.5, dt); // in his film he plays to the camera
   M.crack = e.phase === 1 ? (1 - f) * 0.3 : 0.45 + (0.5 - f) * 0.9;
-  M.eyes = damp(M.eyes, e.phase > 1 ? 1.25 : 0.45, 3, dt);
+  M.eyes = damp(M.eyes, e.phase > 1 ? 1.25 : 0.7, 3, dt);
   if (p.dead) return;
   if (e.phase === 1 && f < 0.5) return burnAway(g, e);
   if (!e.busy) {
@@ -787,6 +916,7 @@ function moves(g, e) {
     sfx('hoof');
     g.tasks.push((s) => {
       if (!live()) return false;
+      wake(g, e, f, s, 1.5);
       const w = min(l, v * e.sp * s * clamp(l / 2.2, 0.3, 1));
       l -= w;
       e.x += sin(f) * w;
@@ -798,7 +928,8 @@ function moves(g, e) {
         p.vz += cos(f) * 9 - sin(f) * s * 9;
       }
       if (l > 0.05) return true;
-      g.fx.dust(...front(e, 2.5), 14, 3, 0xf2e4ea);
+      g.fx.dust(...front(e, 2.5), 12, 3, 0xd8c2ae);
+      g.fx.claws(...front(e, 0.6), f, 5, 2.6, 0x3a2418, e.phase > 1 ? 0xff8a3a : 0xffc8a8);
       g.shake(0.45);
       done?.();
       return false;
@@ -865,56 +996,25 @@ const clear = (L) => {
 
 // the outside of the floor is his. It fills towards the middle until he sets off
 function band(g, B, r0, lead, dur) {
-  const R = B.r - 0.25,
-    flat = (a, b, o) => {
-      const m = new T.Mesh(
-        new T.RingGeometry(a, b, 72).rotateX(-PI / 2),
-        new T.MeshBasicMaterial({ color: DANGER, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
-      );
-      m.renderOrder = 2;
-      return m;
-    },
-    m = flat(r0, R, 0.2),
-    edge = flat(r0, r0 + 0.13, 0.95),
-    fill = flat(0.999, 1, 0.24),
-    A = fill.geometry.attributes.position;
-  m.add(edge, fill);
-  m.position.set(B.x, 0.07, B.z);
-  const n = A.count / 2;
-  return g.fx.add(m, dur, (k) => {
-    const t = k * dur,
-      u = clamp(t / lead, 0, 1),
-      r = lerp(R, r0, u);
-    for (let i = 0; i < n; i++) {
-      const l = hypot(A.getX(i), A.getZ(i)) || 1;
-      A.setXYZ(i, (A.getX(i) / l) * r, 0, (A.getZ(i) / l) * r);
-      const j = i + n,
-        q = hypot(A.getX(j), A.getZ(j)) || 1;
-      A.setXYZ(j, (A.getX(j) / q) * R, 0, (A.getZ(j) / q) * R);
-    }
-    A.needsUpdate = u < 1;
-    const fade = min(1, t * 6, (dur - t) * 4);
-    m.material.opacity = 0.2 * fade;
-    edge.material.opacity = 0.95 * fade;
-    fill.material.opacity = (0.24 + (u < 1 ? 0 : 0.07 * sin(t * 9))) * fade;
+  const R = B.r - 0.25;
+  return g.fx.add(null, dur, (k) => {
+    const t = k * dur;
+    g.fx.warnings.add(false, B.x, B.z, 0, 0.07, R, 0, 9, min(1, t / lead), DANGER, min(1, t * 6, (dur - t) * 4), 1, r0);
   });
 }
 // a ring of force along the floor: jump it, roll through it, or be far enough away
 function shock(g, x, z, R, v, dmg) {
   const p = g.p,
-    m = new T.Mesh(new T.TorusGeometry(1, 0.02, 5, 56).rotateX(PI / 2), new T.MeshBasicMaterial({ color: DANGER })),
-    lip = new T.Mesh(new T.CylinderGeometry(1, 0.985, 1, 56, 1, true).translate(0, 0.5, 0), g.fx.beamMat(0xff7a58, 0.9));
-  m.add(lip);
+    seed = rand(1);
   let done = false,
     n = 0;
-  return g.fx.add(m, (R - 1) / v, (k) => {
+  return g.fx.add(null, (R - 1) / v, (k) => {
     const r = 1 + (R - 1) * k,
       d = hypot(p.x - x, p.z - z),
       fade = min(1, (1 - k) * 5);
-    m.position.set(x, 0.18, z);
-    m.scale.set(r, 5 / Math.sqrt(r) + 2, r);
-    lip.scale.y = 0.2 * fade;
-    lip.material.uniforms.a.value = 0.9 * fade;
+    // dust and broken paving, low enough to jump, with the red line under it that says so
+    g.fx.wall(x, z, 0, TAU, r, 1.15 * fade, k * 0.5, 0x8d7466, 0xf0dccb, fade, seed, 2);
+    g.fx.wall(x, z, 0, TAU, r + 0.05, 0.4 * fade, k * 0.5, DANGER, 0xffb09a, fade, seed + 0.4);
     if (k * 26 > n) {
       n++;
       for (let i = 0; i < 3; i++) {
@@ -944,9 +1044,7 @@ const MOVES = {
         sfx('warn', t);
         at(t - 0.13, () => pose('reap', s));
         at(t, () => {
-          g.fx.slash(x, 0.8, z, f, 9.6, 2.3, s ? -1 : 1, { c: two ? 0xff6a2a : 0xf0609a, c2: 0xfff0d0, dur: 0.34 });
-          for (let i = -3; i < 4; i++)
-            g.fx.burst(x + sin(f + i * 0.3) * 7.5, 0.6, z + cos(f + i * 0.3) * 7.5, 3, two ? [0xff8a2a, 0xffd070] : PINK, 6);
+          sweep(g, e, { x, z }, f, 9.6, 1.12, s ? -1 : 1);
           sfx('heavy');
           g.shake(0.45);
           g.blow(e, (X, Z) => g.hero.lift < 1.6 && hypot(X - x, Z - z) < 9.5 && abs(angDiff(f, atan2(X - x, Z - z))) < 1.08, dm * 1.15);
@@ -989,9 +1087,7 @@ const MOVES = {
         at(t - 0.14, () => pose('slam'));
         at(t, () => {
           g.shake(0.9);
-          g.fx.crack(x, z, 4.4, 5);
-          g.fx.dust(x, z, 18, 3.4, 0xf2e4ea);
-          g.fx.ring(x, z, 5, DANGER, 0.4);
+          land(g, e, x, z, 4.4);
           g.post.wave(x, 0.3, z, 1.2, g.cam);
           sfx('big');
           sfx('hoof');
@@ -1013,7 +1109,7 @@ const MOVES = {
     at(T0 + 0.5, () => pose('rest'));
     const mat = pbr({ roughness: 0.4 }, 'soft'),
       m = new T.InstancedMesh(FRUIT, mat, n);
-    mat.color.setScalar(1.25);
+    mat.color.setScalar(0.95);
     m.frustumCulled = false;
     m.castShadow = true;
     at(T0, () => {
@@ -1031,7 +1127,8 @@ const MOVES = {
           mark('circle', f.x, f.z, { r: f.keep ? 1.5 : 2.2, dur: fall });
           at(fall, () => {
             const r = f.keep ? 1.6 : 2.3;
-            g.fx.dust(f.x, f.z, 6, 1.2, 0xffe0d0);
+            g.fx.dust(f.x, f.z, 5, 1.2, 0xe4cdb8);
+            g.fx.crack(f.x, f.z, 1.5, 1.2);
             sfx('boom', 0.5, g.pan(f.x));
             g.blow(e, (X, Z) => hypot(X - f.x, Z - f.z) < r, dm * (f.keep ? 0.55 : 0.85));
             if (!f.keep) return pop(f, 2.2);
@@ -1048,8 +1145,11 @@ const MOVES = {
     });
     const pop = (f, r) => {
       f.s = 0;
-      g.fx.burst(f.x, 0.6, f.z, 12, [0xff6a4a, 0xffd25e, 0xffffff], 7);
-      g.fx.ring(f.x, f.z, r, DANGER, 0.35);
+      // it was very ripe
+      g.fx.splat(f.x, f.z, r * 0.95, 0xd9822b, 0xfff0c0, 0.8);
+      g.fx.crest(f.x, f.z, 0.3, r * 0.9, 1.2, 0xc9741e, 0xfff0c0, { dur: 0.4, lean: 0.5, of: 0 });
+      g.fx.scatter(6, f.x, 0.6, f.z, 14, [0xe8892a, 0xffb04a, 0xffe8b0], 6, { up: 1.3, g: 14, drag: 0.8, s0: 0.18, s1: 0.42, l0: 0.5, l1: 0.8 });
+      g.fx.ring(f.x, f.z, r, 0xffc88a, 0.3);
       sfx('shatter');
       g.shake(0.2);
     };
@@ -1144,8 +1244,7 @@ const MOVES = {
       const [x, z] = front(e, 5.6);
       g.shake(0.7);
       sfx('big');
-      g.fx.crack(x, z, 4, 5);
-      g.fx.dust(x, z, 14, 3);
+      land(g, e, x, z, 3.6);
     });
     for (let i = 0; i < N; i++) {
       const a = a0 + (i / N) * TAU,
@@ -1182,8 +1281,8 @@ const MOVES = {
       at(hold, () => {
         g.shake(0.8);
         sfx('big');
-        g.fx.ring(w.x, w.z, R, DANGER, 0.4);
-        g.fx.burst(w.x, 1.4, w.z, 18, two ? [0xff8a2a, 0xffd070] : PINK, 9);
+        g.fx.crest(w.x, w.z, R, 0.4, 2.8, two ? 0x7a2a10 : 0x9c3f63, two ? 0xffc868 : 0xffe9ea, { dur: 0.4, lean: -0.5, of: 5 }); // it shuts
+        land(g, e, w.x, w.z, R * 0.8);
         g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < R, dm * 1.7);
         inside = false;
       });
@@ -1272,6 +1371,7 @@ const MOVES = {
         e.x = B.x + sin(a) * R;
         e.z = B.z + cos(a) * R;
         e.face = a + dir * (PI / 2 + 0.06);
+        wake(g, e, e.face, s, 1.5);
         if (hit <= 0 && g.hero.lift < 2.4 && g.blow(e, (x, z) => under(e, x, z), dm * 1.2)) {
           hit = 0.8;
           p.vx -= sin(a) * 14;
@@ -1280,8 +1380,8 @@ const MOVES = {
         // it comes off him as he goes
         if (k > n * (two ? 0.36 : 0.46)) {
           n++;
-          g.shoot(B.x + sin(a) * (R - 2), B.z + cos(a) * (R - 2), a + PI + rand(-0.45, 0.45), two ? 6.6 : 5.6, dm * 0.5, 0.34, { l: 3.6 });
-          g.fx.burst(e.x, 4.5, e.z, 4, two ? [0xff8a2a, 0xffd070] : PINK, 4);
+          g.shoot(B.x + sin(a) * (R - 2), B.z + cos(a) * (R - 2), a + PI + rand(-0.45, 0.45), two ? 6.6 : 5.6, dm * 0.5, 0.34, { l: 3.6, look: boltOf(e) });
+          shedding(g, e, 4.5, 4, 4);
         }
         return k < TAU;
       });
@@ -1393,7 +1493,8 @@ const MOVES = {
         z = e.z;
       m.add(back);
       m.frustumCulled = back.frustumCulled = false;
-      g.fx.ring(x, z, 3.6, DANGER, 0.4);
+      g.fx.gust(x, z, 0, 4.4, TAU, 0xb5476f, 0xffe9ea, { layers: 3 });
+      g.fx.blast(x, z, 4, 0x9c3f63, 0xffe9ea);
       g.shake(0.4);
       sfx('bolt');
       g.blow(e, (X, Z) => hypot(X - x, Z - z) < 3.5, dm * 0.8);
@@ -1473,7 +1574,8 @@ const MOVES = {
         L[k] = { x: w.x, z: w.z, yaw: rand(TAU), t: 0.4 + k * gap + t };
         at(t, () => {
           g.fx.dust(w.x, w.z, 4, 1);
-          g.fx.burst(w.x, 0.8, w.z, 6, [0xff8a2a, 0xffd070], 6);
+          g.fx.blast(w.x, w.z, 1.7, 0x6b2410, 0xffb45a, 0.4);
+          g.fx.scatter(FLAME, w.x, 0.5, w.z, 5, [0xff8a2a, 0xffd070], 4, { up: 1.1, g: -1.5, l0: 0.3, l1: 0.6, s0: 0.5, s1: 0.9 });
           sfx('boom', 0.7, g.pan(w.x));
           g.shake(0.22);
           if (g.blow(e, (X, Z) => hypot(X - w.x, Z - w.z) < r + 0.1, dm * 0.95)) p.mx = p.mz = 0;
@@ -1550,6 +1652,9 @@ function burnAway(g, e) {
     g.post.wave(e.x, 6, e.z, 2.2, g.cam);
     g.fx.ring(e.x, e.z, 13, 0xffb060, 0.9);
     g.fx.crack(e.x, e.z, 4.5, 30);
+    land(g, e, e.x, e.z, 6);
+    g.fx.crest(e.x, e.z, 1, 9, 3.2, 0x1a0602, 0xff7a1a, { dur: 0.9, lean: 0.25, of: 4 });
+    g.fx.scatter(LEAFLET, e.x, 4, e.z, 40, [...PINK, 0x3a2018], 10, { r: 2.5, g: 1.6, l0: 1.2, l1: 2.4 });
   });
   on(2.1, () => {
     M.pose('reveal');
@@ -1628,7 +1733,7 @@ export function stagDie(g, e) {
     M.root.scale.setScalar(1);
     const w = clamp((t - END + 0.5) / 0.5, 0, 1);
     M.mat.userData.u.uFlashC.value.set(0xffe2b0).multiplyScalar(1.8);
-    M.mat.userData.u.uFlash.value = w * w * 0.9;
+    M.mat.userData.u.uFlash.value = w ** 5 * 0.6;
     M.update(g.time + e.ph, dt, 0);
     if (Math.random() < 0.5) {
       const a = rand(-3, 3);
@@ -1643,7 +1748,12 @@ export function stagDie(g, e) {
   g.after(0.75, () => {
     sfx('land');
     g.shake(0.7);
-    fx.dust(cx, cz, 20, 4, 0xf2e4ea);
+    fx.dust(cx, cz, 18, 4, 0xd8c2ae);
+    fx.blast(cx, cz, 5, 0x7a4a4e, 0xffe0d4, 0.7);
+    // his knees come down, and the crown lets go of everything on it
+    fx.crack(cx, cz, 5, 4, 0.5, 0xffa040);
+    fx.crest(cx, cz, 1.5, 5.5, 1.8, 0xc7587f, 0xffe9ea, { of: 5, dur: 0.8, lean: 0.7 });
+    fx.scatter(LEAFLET, cx, 5, cz, 46, PINK, 9, { r: 2.6, up: 0.7, g: 1.5, l0: 1.4, l1: 2.6 });
   });
   g.after(1.35, () => M.pose('done'));
   for (const [k, v] of [
@@ -1661,7 +1771,7 @@ export function stagDie(g, e) {
   g.after(END, () => {
     g.slow = 1;
     g.freeze = 0.1;
-    fx.shatter('boss:stag', M.root, 0, 0, 1.7);
+    fx.shatter('boss:stag', M.root, 0, 0, 1.7, 0.45);
     fx.sparks(cx, 2.5, cz, 60, [0xffc45a, 0xfff0c0, 0xb0406f], 22);
     fx.crack(cx, cz, 3.4, 9);
     g.post.wave(cx, 2, cz, 2.4, g.cam);
@@ -1670,6 +1780,10 @@ export function stagDie(g, e) {
     g.shake(1.1);
     g.buzz(120);
     fx.ring(cx, cz, 14, 0x6b2468, 1);
+    fx.blast(cx, cz, 8, 0x4a1c4a, 0xffe9ea, 1.1);
+    fx.crest(cx, cz, 0.8, 8, 3.4, 0xc7587f, 0xffe9ea, { of: 5, dur: 1.1, lean: 0.5 });
+    fx.scatter(LEAFLET, cx, 3.4, cz, 50, PINK, 13, { r: 2, up: 0.9, g: 1.5, l0: 1.4, l1: 2.8 });
+    fx.seal(cx, cz, 5, 2, 0xffd98a);
     petalsDown(g, cx, cz);
     fawn(g, cx, cz, s);
     M.root.visible = false;

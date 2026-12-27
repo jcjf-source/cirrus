@@ -145,6 +145,8 @@ export function decode(raw) {
     if (s.first && (s.boss !== 'aurelienne' || s.node !== 'shelf.arrival' || s.length !== null)) invalid();
     if (node.key === 'descent' && s.length !== 3) invalid();
     if (s.patron !== null && !Object.values(COURTS).some((row) => row[4] === s.patron)) invalid();
+    // The Orchards had the Shelf's skies before they had daylight of their own.
+    if (s.realm === 'orchards') s.pal = D.realmById.orchards.pals[0];
     if (s.socket !== null && (!obj(s.socket) || typeof s.socket.eclipse !== 'boolean' || !c.fragments.includes(s.socket.id) ||
         !D.ORDER.includes(s.socket.skill) || !compatible(s.socket.id, s.socket.skill) ||
         (s.socket.eclipse && !c.eclipses.includes(s.socket.id)))) invalid();

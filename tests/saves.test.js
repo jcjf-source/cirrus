@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SAVE, LEGACY, loadAccount, mergeAccount, newAccount, fresh, decode } from '../js/saves.js';
 import { SETS, MYTHICS, makeItem, raiseItem, rerollAffix, statsOf } from '../js/data.js';
-import { record } from '../js/atlas.js';
+import { NODES, record } from '../js/atlas.js';
 
 // Shape captured from the original game on its first departure.
 const original = {
@@ -105,4 +105,13 @@ test('reject malformed imports before touching an existing crew', () => {
     mutate(a, a.heroes[0]);
     assert.throws(() => roundtrip(a));
   }
+});
+
+test('voyages in the Orchards take on its daylight and the rest keep their sky', () => {
+  for (const [node, pal, now] of [['orchards.arrival', 'amber', 'porcelain'], ['shelf.arrival', 'dusk', 'dusk']]) {
+    const a = newAccount(), s = a.heroes[0], realm = node.split('.')[0];
+    Object.assign(s, { first: false, realm, node, boss: NODES[node].boss || null, length: 0, pal });
+    assert.equal(roundtrip(a).heroes[0].pal, now);
+  }
+  assert.ok(Object.values(NODES).filter((n) => n.realm === 'orchards').every((n) => n.pal === 'porcelain'));
 });
