@@ -6,7 +6,8 @@ export const FILE_LIMIT = 2 * 1024 * 1024;
 export const BOOK_LIMIT = 5000;
 export const counts = ['items', 'signature', 'trophy', 'featured', 'otherSet', 'mythic', 'favoured'];
 export const outcome = { clear: 'Cleared', death: 'Defeated', left: 'Withdrew', live: 'In progress' };
-const samples = { safe: 'Invulnerable Practice', practice: 'Practice', campaign: 'Campaign', unknown: 'Earlier reports' };
+const samples = { safe: 'Invulnerable Practice', practice: 'Practice', campaign: 'Campaign', unknown: 'Earlier reports',
+  script: 'Scripted Practice' };
 const runs = { shelf: 'Shelf', orchards: 'Orchards', ten: 'Ten Crowns' };
 const valid = predicate => { if (!predicate) throw Error('Incomplete combat report'); };
 const object = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -52,14 +53,17 @@ function attempt(a, build) {
     positive(a.crown.court) && positive(a.crown.total) && a.crown.court <= a.crown.total);
   const start = readProfile(a.profile);
   const profile = c ? readProfile(c.profile) : start;
-  const safe = a.safe, sample = safe ? samples.safe : a.practice || a.performance ? samples.practice :
+  if (a.scripted != null) valid(a.practice === true && ['sword', 'skills', 'test'].includes(a.scripted));
+  const sample = a.scripted ? samples.script : a.safe ? samples.safe : a.practice || a.performance ? samples.practice :
     a.practice === false ? samples.campaign : samples.unknown;
   const prologue = a.prologue === true || (a.node === 'shelf.arrival' && a.boss === 'aurelienne');
   const boss = a.boss || null, target = a.drill ? 'drill.' + a.drill : prologue ? 'prologue' : a.node;
   const name = boss && Object.hasOwn(BOSSES, boss) ? BOSSES[boss].name.split(', ')[0] : a.site;
-  const route = a.crown ? runs[a.crown.route] + ' ' + a.crown.court + '/' + a.crown.total :
+  const startRoute = a.crown ? runs[a.crown.route] + ' ' + a.crown.court + '/' + a.crown.total :
     prologue ? 'Prologue' : a.drill ? 'Drill' : a.length === 0 ? 'Direct' :
     a.length == null ? 'Original route' : a.length + (a.length === 1 ? ' island' : ' islands');
+  if (a.steering != null) valid(a.scripted && ['target', 'body', 'neutral'].includes(a.steering));
+  const route = a.scripted ? [startRoute, a.scripted, a.steering, a.safe && 'Invulnerable'].filter(Boolean).join(' · ') : startRoute;
   const last = Array.isArray(a.recent) && a.recent.at(-1);
   const fatal = a.result === 'death' && last && string(last.id) && value(last.damage) && value(last.before) ?
     { name: last.id === 'boss' ? name : last.id, telegraphed: !!last.telegraphed, damage: last.damage, before: last.before } : null;

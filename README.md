@@ -63,12 +63,49 @@ DPS uses elapsed time in control of the character. Menus and cinematics are excl
 
 ### Reviewing playtests
 
+The short [playtester handout](PLAYTEST.md) covers controls, protecting a crew, things to try and how to share a combat report without giving away the fights.
+
 Open [Court records](http://localhost:8000/tools/reports.html) on your local server. The [viewer](tools/reports.html) is a development tool, excluded from the Pages deployment. Drop one or more combat report files onto it. It reads them in memory. Refresh or choose **Clear reports** to start over.
 
-- Choose the play mode first. Campaign, Practice, invulnerable runs and older files with unknown mode stay separate. Repeated exports count once. A completed result replaces a snapshot taken mid-fight.
+- Choose the play mode first. Campaign, Practice, invulnerable runs, scripted checks and older files with unknown mode stay separate. Repeated exports count once. A completed result replaces a snapshot taken mid-fight.
 - Sort by **Fastest boss kills**, choose the Nine Doves, then filter to hero level 11 and zero stars to check the gear-only case. The level and stars come from entering the ring or, for missions and deaths on the approach, the opening build. Expand a row to inspect individual attempts. **Split by loadout** groups named builds or sword names and the fragment. Compare the gear itself before attributing a difference to a power.
 - Outcomes include clears and deaths. Boss timing uses the median among victories with a measured boss fight. Defeats before the ring count against the overall clear rate and stay out of boss health figures.
 - Under **Rematch rewards**, compare counts, observed rates, active play time and attempts per item with the [simulated rates](LOOT.md#measuring-rematch-rewards). Timed costs include earlier deaths on the same completed voyage. They exclude abandoned voyages and any time a previous session could not supply.
+
+### Fighting without a dodge
+
+The [combat check](tools/pressure-playtest.mjs) asks a narrow question. Can a level 11 Gladiator chase targets, ignore warnings and still win? Start a fresh [Practice](http://localhost:8000/?dev) tab, select **Practice** and run the command in the browser console. This replaces the temporary Practice equipment. Keep the tab open for the run.
+
+```js
+const { pressurePlaytest } = await import('./tools/pressure-playtest.mjs')
+const sample = await pressurePlaytest({ runs: 10, limit: 180 })
+console.table(sample.summary)
+```
+
+On build `157fbf5125`, ten trials per court per strategy gave 200 attempts. Every fight was a direct Carry rematch at tier 1. **Rares only** gives three midpoint rolls per piece, no stars, no skill modifiers and no fragment. Gear level follows the court’s threat. The check pairs layouts and leaves critical hits and other chance rolls alone.
+
+- **Sword** closes to melee range and holds attack. It never drinks and lost all 100 fights.
+- **Skills** adds Crowd’s Roar, Nightfall, Black Chain, Eclipse Leap and Earthsplitter as range, cooldowns and Umbra allow. It drinks at 42% life or lower. The script never presses dodge. Leap can still avoid damage.
+- Both use ordinary targeting, movement and damage at 30 simulation steps per second. The driver steers towards the game’s preferred target, which can include a boss counter. It never edits life or forces a kill. These are scripted behaviours. Use players to judge how clear, fair or enjoyable an attack feels.
+
+Times are medians in the ring, split by outcome. The final column is the median lowest boss life on failed Skills attempts. No fight in this sample reached the three-minute limit.
+
+| Boss | Sword defeat | Skills wins | Skills clear | Skills defeat | Boss life on loss |
+|---|---:|---:|---:|---:|---:|
+| Pascal | 18.0 s | 0 / 10 | – | 57.6 s | 53.4% |
+| The Nine Doves | 23.3 s | 1 / 10 | 59.7 s | 52.0 s | 7.8% |
+| Dame Parasol | 11.4 s | 0 / 10 | – | 32.6 s | 61.5% |
+| The Other Guest | 20.6 s | 0 / 10 | – | 31.7 s | 67.0% |
+| Aurelienne | 13.1 s | 0 / 10 | – | 32.8 s | 80.7% |
+| The Orchard Widow | 42.1 s | 10 / 10 | 118.5 s | – | – |
+| Pippin | 26.8 s | 0 / 10 | – | 78.0 s | 48.7% |
+| The Gleaner | 16.5 s | 0 / 10 | – | 33.9 s | 70.4% |
+| The Guest Beneath the Table | 11.0 s | 0 / 10 | – | 34.1 s | 70.2% |
+| Florimond | 12.3 s | 0 / 10 | – | 30.1 s | 81.3% |
+
+**The Nine Doves.** The one winning Skills run used all three drinks. Compare player exports at the same level, tier and star count. Check weapon level and individual powers before changing health again.
+
+**The Orchard Widow.** In a separate test of the Skills strategy, steering to the preferred target won five of five and cut a median of 24 strands. Chasing the body lost all five and cut 19. Leaving the stick neutral lost all five and cut 18. Attack aim stayed enabled in every case. Watch where players try to move after each cut. To repeat, pass `{ boss: 'widow', runs: 5, steer: 'target' }`, then change `steer` to `'body'` or `'neutral'`. Use a fresh Practice tab for each check.
 
 ### Practice and artwork
 
@@ -261,7 +298,7 @@ The game reads the old `cirrus.save.v1` key when no `cirrus.save.v2` crew exists
 
 **If another tab saves**, earlier tabs stop saving when they detect a change. Choose **Characters → Export session** to keep unsaved progress, then **Reload saved crew**. Import the exported hero separately if needed. An unreadable or newer save opens a temporary session. **Export original** downloads its untouched contents.
 
-The [playtest compatibility checks](tests/playtest-compatibility.test.js) use a [fixed example crew](tests/playtest-v2.json) exported after clearing both realms. Keep that sample for future migration tests. Existing items need their original slot and base, power IDs and trophy rolls to remain readable when new drops change.
+The [playtest compatibility checks](tests/playtest-compatibility.test.js) use a [fixed example crew](tests/playtest-v2.json) exported after clearing both realms. Keep that sample for future migration tests. A [longer inventory check](tests/loot_lifecycle.test.js) carries the same crew through 70 rematches, reloads with rewards still falling, swaps builds and checks every item ID after salvage. Existing items need their original slot and base, power IDs and trophy rolls to remain readable when new drops change.
 
 Run `node --test` from the root to check routes, unlocks, save migration, items and fragment triggers. No package installation is needed.
 
@@ -277,6 +314,7 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 
 | Check | Browser console |
 |---|---|
+| Regular sword, skill and flask inputs against the ten early bosses without dodging or invulnerability | `console.table((await (await import('./tools/pressure-playtest.mjs')).pressurePlaytest({ boss: 'doves', runs: 5, limit: 180 })).summary)` |
 | Both ten-court routes, shared life, drinks and deathless rewards | `await (await import('./tools/crown-playtest.mjs')).crownPlaytest()` |
 | Six fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
 | Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
