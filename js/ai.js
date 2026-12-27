@@ -42,7 +42,7 @@ export const Ai = (Base) =>
         if (Math.hypot(p.x - b.x, p.z - b.z) < b.r + 0.38 && this.hero.lift < 1 && !p.dead) {
           if (p.act?.id === 'dodge' && p.act.t < 0.18) this.perfect();
           else if (p.inv <= 0) {
-            this.hurt(b.dmg, { x: b.x - b.vx, z: b.z - b.vz }, b.telegraph);
+            this.hurt(b.dmg, { x: b.x - b.vx, z: b.z - b.vz, kind: b.shooter, projectile: true }, b.telegraph);
             b.l = 0;
             this.fx.burst(b.x, y, b.z, 6, [DANGER, 0xffffff], 5);
           }
@@ -302,7 +302,7 @@ export const Ai = (Base) =>
           const q = Math.floor(e.bleed * 2);
           e.bleed -= dt;
           if (Math.floor(e.bleed * 2) < q) {
-            this.hit(e, this.bleedMul(), { dot: 1 });
+            this.hit(e, this.bleedMul(), { dot: 1, credit: 'bleed' });
             if (e.dead) continue;
           }
         }
@@ -592,7 +592,7 @@ export const Ai = (Base) =>
         } else if (e.w <= 0) {
           // singing together they weave a narrow pair each; alone, a fan of three
           for (const k of e.elite ? [-0.5, -0.25, 0, 0.25, 0.5] : e.song >= 0 ? [-0.14, 0.14] : [-0.22, 0, 0.22])
-            this.shoot(e.x, e.z, ang + k, e.song >= 0 ? 7 : 7.6, e.dmg * (e.emp > 0 ? 1.2 : 1), 0.28, { prey: e.prey?.on ? e.prey : null, telegraph: 'enemy' });
+            this.shoot(e.x, e.z, ang + k, e.song >= 0 ? 7 : 7.6, e.dmg * (e.emp > 0 ? 1.2 : 1), 0.28, { prey: e.prey?.on ? e.prey : null, telegraph: 'enemy', shooter: e.kind });
           sfx('bolt');
           e.vx -= Math.sin(ang) * 2.5;
           e.vz -= Math.cos(ang) * 2.5;
@@ -690,7 +690,7 @@ export const Ai = (Base) =>
           if (e.m.move === 'blow') {
             // one from each hand; they swing out wide and meet where you stand
             for (const k of e.elite ? [-1.1, -0.75, -0.4, 0.4, 0.75, 1.1] : [-0.95, -0.45, 0.45, 0.95])
-              this.shoot(e.x, e.z, ang + k, 6.4, e.dmg, 0.3, { curl: (2 * k * 6.4) / Math.max(4, d), l: 3.4, telegraph: 'enemy' });
+              this.shoot(e.x, e.z, ang + k, 6.4, e.dmg, 0.3, { curl: (2 * k * 6.4) / Math.max(4, d), l: 3.4, telegraph: 'enemy', shooter: e.kind });
             sfx('bolt');
           }
           this.land(e, 0.6);
@@ -816,7 +816,7 @@ export const Ai = (Base) =>
         const f = e.face,
           fan = (n, wide, v) => {
             if (e.dead) return;
-            for (let i = 0; i < n; i++) this.shoot(e.x, e.z, f + (i / (n - 1) - 0.5) * wide, v, e.dmg * 0.8, 0.27, { l: 2.6, telegraph: 'enemy' });
+            for (let i = 0; i < n; i++) this.shoot(e.x, e.z, f + (i / (n - 1) - 0.5) * wide, v, e.dmg * 0.8, 0.27, { l: 2.6, telegraph: 'enemy', shooter: e.kind });
             sfx('bolt');
           };
         fan(e.elite ? 9 : 7, 1.9, 7.4);

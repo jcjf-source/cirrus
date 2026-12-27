@@ -45,6 +45,10 @@ Bosses start with **four times their original health** after threat, omens and t
 
 [Combat scaling](js/realms.js) increases damage from telegraphed attacks before armour. Regular enemies deal 2.25×, swarms 2× and bosses 4.5× their previous damage on those attacks. The opening voyage uses 1.6× for all three. Unmarked hits and damage to the altar are unchanged.
 
+Open **Combat report** from Pause, defeat or the Firmament. The last six attempts are available in the current tab. A revive starts another attempt. Select a previous attempt to compare damage sources, time, incoming hits, dodges and healing. The opening build is captured at first contact. A change mid-fight leaves earlier damage in the same report.
+
+DPS uses elapsed time in control of the character. Menus and cinematics are excluded. Enemy shields count towards damage, overkill and protected phase health do not. Life lost caps each hit at the life available. Recent hits show the full blow after defences. **Export** downloads a separate JSON report with the selected comparison, without crew data or item IDs. In Practice it includes active frame times and the peak Tide crowd.
+
 ### Practice and artwork
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
@@ -126,6 +130,7 @@ Keep the encounter ID when replacing assets. Add a portrait as `art/ui/boss-<id>
 | `js/encounter.js` | Who waits on each island, the waves that follow, the altar and the procession |
 | `js/swarm.js` | Draws every wisp from one instanced model |
 | `js/tide.js`, `js/horde.js` | The horde: hundreds of hounds, pilgrims and fledglings, how they move and fall, and the Tide; how they are drawn |
+| `js/combat_report.js`, `js/report_book.js` | Per-attempt damage, defeat advice, comparisons, performance sampling and report export |
 | `js/loadouts.js`, `js/build_book.js` | Saved builds, inventory checks, stat comparisons and outfit previews |
 | `js/loot.js`, `js/inventory.js`, `js/gear_actions.js` | Drops, equipping, lock and salvage rules, filters and forge transfers |
 | `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js` | Regional pools, signature rewards, combat triggers and the loot guide |

@@ -4,7 +4,8 @@ import { pick } from './random.js';
 import { COURTS } from './roster.js';
 import { NODES, record, DESCENT, clockTime, setChance, threatLevel, availableBoss, playableVoyage, finalRealm, campaignComplete } from './atlas.js';
 import { bombard, omenName } from './fragments.js';
-import { practiceKit } from './practice.js';
+import { practiceKit, packName } from './practice.js';
+import { startReport, reportsOf } from './combat_report.js';
 import { trophyTarget } from './trophies.js';
 import { winSignature } from './spoils.js';
 import * as D from './data.js';
@@ -54,6 +55,7 @@ export const Campaign = (Base) =>
       this.run = this.node === DESCENT ? { seconds: 0, stolen: false, bound: false, returned: false } : null;
       if (this.practice) practiceKit(this.s, this.practice.kit);
       super.begin();
+      this.beginAttempt(false);
       if (this.practice?.preview === this.node && this.s.length === 0) {
         // Direct links put the camera on the chosen encounter immediately.
         const court = this.world.lay.P[this.bossAt];
@@ -63,6 +65,23 @@ export const Campaign = (Base) =>
         this.hero.lift = 0;
         this.look.set(this.p.x, 0, this.p.z);
       }
+    }
+    beginAttempt(checkpoint) {
+      const drill = this.practice?.drill;
+      startReport(this, drill && packName(drill), checkpoint);
+    }
+    revive() {
+      super.revive();
+      this.beginAttempt(true);
+    }
+    step(dt, elapsed = dt) {
+      const r = this.report;
+      if (r?.result === 'live' && this.mode === 'play' && !this.paused && !this.cine && !this.bossDead && !this.leaving) {
+        r.advance(elapsed, this.mob?.length || 0);
+        r.kills = this.s.kills - r.startKills;
+        if (this.practice?.safe) r.safe = true;
+      }
+      super.step(dt, elapsed);
     }
     sail({ drill = null, ...v }) {
       if (!playableVoyage(this.conquest, v)) return false;
@@ -83,16 +102,16 @@ export const Campaign = (Base) =>
       const patron = run ? 'lamp' : patronFor(this.conquest, s.patron);
       this.fx.ring(x, z, 2.1, 0xffdf88);
       switch (patron) {
-        case 'stag': return this.boom(x, z, 6, 1, { stun: 2, proc: 1 });
+        case 'stag': return this.boom(x, z, 6, 1, { stun: 2, proc: 1, credit: 'miracle' });
         case 'lamp': {
           const t = this.target(12) || p;
           return bombard(this, t.x, t.z);
         }
         case 'choir':
-          for (const t of [0.28, 0.58]) this.after(t, () => this.boom(x, z, 4, 0.95, { proc: 1 }));
+          for (const t of [0.28, 0.58]) this.after(t, () => this.boom(x, z, 4, 0.95, { proc: 1, credit: 'miracle' }));
           return;
         case 'vesper':
-          for (const d of [-1, 1]) this.fissure(a + d * Math.PI / 2, 1, x, z);
+          for (const d of [-1, 1]) this.fissure(a + d * Math.PI / 2, 1, x, z, undefined, 'miracle');
           return;
         case 'meridian':
           for (const id in p.cds) p.cds[id] = Math.max(0, p.cds[id] - 2);
@@ -102,7 +121,7 @@ export const Campaign = (Base) =>
           p.sureT = 4;
           p.dodges = Math.min(st.motion ? 2 : 1, p.dodges + 1);
           return;
-        case 'oria': return this.boom(x, z, 5, 1.5, { lift: 8, proc: 1 });
+        case 'oria': return this.boom(x, z, 5, 1.5, { lift: 8, proc: 1, credit: 'miracle' });
         case 'redactor': p.um = Math.min(100, p.um + 20); return;
         case 'yselle': this.pw.ward = Math.max(this.pw.ward, st.life * 0.12); return;
         case 'gardeners': return this.near(x, z, 6, (e) => { this.bleed(e); e.vuln = 4; });
@@ -110,13 +129,16 @@ export const Campaign = (Base) =>
           for (const d of [3, 6, 9]) bombard(this, x + Math.sin(a) * d, z + Math.cos(a) * d);
           return;
         case 'aurelienne':
-          for (const d of [-0.42, 0, 0.42]) this.fissure(a + d, 0.48, x, z);
+          for (const d of [-0.42, 0, 0.42]) this.fissure(a + d, 0.48, x, z, undefined, 'miracle');
           return;
-        default: this.fissure(a, 0.75, x, z);
+        default: this.fissure(a, 0.75, x, z, undefined, 'miracle');
       }
     }
     // Guaranteed items wait in the ship's hold if there is no room in the bag.
     reward(item) {
+      if (this.report?.result === 'live' && reportsOf(this.s)[0] === this.report) {
+        this.report.rewards.push({ name: item.name, slot: item.slot, il: item.il, hold: this.s.bag.length >= D.BAG_SIZE });
+      }
       if (this.s.bag.length < D.BAG_SIZE) this.take(item);
       else {
         this.s.parcel.push(item);
@@ -159,6 +181,7 @@ export const Campaign = (Base) =>
           ? this.ui.banner('Campaign complete', 'Florimond has fallen. Both realms remain open for hunts, secrets and rematches.')
           : this.ui.banner(this.realm().name, this.realm().end));
       }
+      reportsOf(s)[0]?.stop('clear', s);
       this.save();
       return reserved;
     }

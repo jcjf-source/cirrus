@@ -11,6 +11,7 @@ import { compatible, FRAGMENTS, omenName } from './fragments.js';
 import { TROPHIES, TROPHY_MODS } from './trophies.js';
 import { bossArt, omenArt, isleArt, itemArt } from './icons.js';
 import { sfx } from './audio.js';
+import { openReport } from './report_book.js';
 
 const $ = (s) => document.querySelector(s);
 const short = (node) => node.boss ? BOSSES[node.boss].name.split(', ')[0] : node.name;
@@ -149,6 +150,7 @@ export function firmament(ui, target, startRelit = true) {
           <button id="route-back" class="quiet">Return to chart</button></aside>
       </div>
       <div class="course-foot">
+        ${g.report ? '<button class="quiet" id="chart-report">Combat report</button>' : ''}
         ${g.dev ? `<div class="drill-controls">
           <select id="practice-pack" aria-label="Practice enemy pack">
           ${Object.keys(PACKS).map((id) => option(id, packName(id), pack)).join('')}</select>
@@ -190,6 +192,7 @@ export function firmament(ui, target, startRelit = true) {
       g.save();
       draw();
     };
+    if ($('#chart-report')) $('#chart-report').onclick = () => openReport(ui);
     $('#socket-link').onclick = toSkills;
     if ($('#claim')) $('#claim').onclick = () => {
       if (s.bag.length >= BAG_SIZE) {

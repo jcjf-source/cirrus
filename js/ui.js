@@ -4,6 +4,7 @@ import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
+import { lastBlow, openReport, retryHint } from './report_book.js';
 import { syncLeap } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
 import { bagMatches, crafted, manualOnly, protectedItem } from './inventory.js';
@@ -261,6 +262,7 @@ export class UI {
         sfx('ui');
         this.render();
       };
+    $('#death-report').onclick = () => openReport(this);
     $('#rise').onclick = () => {
       $('#dead').hidden = true;
       game.revive();
@@ -272,6 +274,7 @@ export class UI {
       $('#voyage').hidden = true;
       if (game.docked) {
         game.docked = game.s.finished = false;
+        game.beginAttempt(false);
         delete game.s.trophyLost;
         game.save();
       }
@@ -300,7 +303,7 @@ export class UI {
   }
   // true while a menu hides the island completely, so the frame loop can rest
   get covered() {
-    return !$('#panel').hidden || !$('#voyage').hidden;
+    return !$('#panel').hidden || !$('#voyage').hidden || $('#combat-report').open;
   }
   // sound on or off, from the title or with a key
   hush() {
@@ -452,7 +455,7 @@ export class UI {
       i.my = y / l;
     };
     addEventListener('keydown', (e) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || $('#characters').open) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || $('#characters').open || $('#combat-report').open) return;
       if (e.target?.matches?.('input, textarea, select') && e.code !== 'Escape') return;
       if (e.code === 'KeyO' && this.g.dev && this.g.mode === 'play' && !this.covered) {
         this.g.practice.wide = !this.g.practice.wide;
@@ -596,9 +599,15 @@ export class UI {
   }
   died() {
     this.drop();
+    this.clearSpeech();
+    $('#toast').classList.remove('show');
     $('#dead p').textContent = this.g.s.trophyLost
       ? 'Trophy lost. You can still earn a set piece. Relight the court to try for the trophy again.'
-      : 'Shadows do not stay down.';
+      : retryHint(this.g.report) || 'Shadows do not stay down.';
+    const fatal = lastBlow(this.g.report);
+    $('#fatal-note').hidden = !fatal;
+    $('#fatal-note').textContent = fatal;
+    $('#death-report').hidden = !this.g.report;
     $('#dead').hidden = false;
   }
   cine(v) {
@@ -1735,6 +1744,7 @@ export class UI {
       pic = this.g.fixed ? this.g.quality : 'auto';
     $('#pbody').innerHTML =
       `<div class="scroll menu"><button id="back" class="main">Back to the fight</button>
+      ${this.g.report ? `<button class="quiet" id="open-report">${glyph('dps')}Combat report</button>` : ''}
       <div class="crew-files"><button id="atlas-link">The Firmament</button><button id="crew-link">Characters</button></div>
       <h4>Picture</h4><div class="seg" id="pic">${[
         ['auto', 'Auto'],
@@ -1782,6 +1792,7 @@ export class UI {
           '',
         )}</dl><h4>Faces you have met</h4>${this.faces()}<div class="foot"><span>Progress is saved in this browser only.</span><button id="wipe">Reset hero</button></div></div>`;
     $('#back').onclick = () => this.close();
+    if ($('#open-report')) $('#open-report').onclick = () => openReport(this);
     $('#atlas-link').onclick = () => this.voyage();
     $('#crew-link').onclick = () => characters(this.g);
     for (const b of $$('#snd button'))

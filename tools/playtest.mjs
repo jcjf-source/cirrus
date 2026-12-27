@@ -59,6 +59,11 @@ export async function playtest({ relight = false, sitesOnly = false } = {}) {
     ui.draw();
     decode(JSON.stringify(g.account));
     check(g.bossDead && g.conquest.records[g.s.node], 'missing clear');
+    const r = g.report;
+    check(r.node === g.s.node && r.result === 'clear' && r.seconds > 0, 'missing combat report');
+    check(r.kills === g.s.kills - r.startKills, 'report kill count');
+    const sum = rows => Object.values(rows).reduce((a, b) => a + b.damage, 0);
+    check(Math.abs(r.damage - sum(r.outgoing)) < 0.001 && Math.abs(r.taken - sum(r.incoming)) < 0.001, 'damage breakdown');
     g.paused = true;
   }
   const fights = Object.values(NODES).filter((node) => node.boss && node !== DESCENT);

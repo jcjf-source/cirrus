@@ -108,17 +108,19 @@ export const Powers = (Base) =>
       signatureHit(this, e, d, o);
       if (s.myth.plague) this.bleed(e);
       if (s.echo && Math.random() < s.echo) this.after(0.13, () => this.hit(e, o.sw, { proc: 1, sw: o.sw, knock: 1 }));
-      if (s.myth.applause) this.after(0.5, () => this.harm(e, d * 0.4));
+      if (s.myth.applause) this.after(0.5, () => this.harm(e, d * 0.4, 'applause'));
       if (crit && s.myth.verdict && this.time > (w.verdict || 0)) {
         w.verdict = this.time + 1;
         this.skySword(e.x, e.z, 2.4, 2.4, 2, 0.3);
       }
     }
     // damage already worked out, so nothing multiplies it a second time
-    harm(e, d) {
+    harm(e, d, credit) {
       if (e.dead || e.immune || e.born > 0.2) return;
       d = this.damageFoe(e, Math.max(1, Math.round(d)));
       if (!d) return;
+      // Environmental and enemy-on-enemy damage carries no player credit.
+      if (credit) this.report?.strike(this.s, e, d, false, credit);
       e.flash = Math.max(e.flash, 0.6);
       this.num(e, d, 'dot');
       this.alert(e);
@@ -129,7 +131,7 @@ export const Powers = (Base) =>
       const src = this.pw.src;
       for (const f of [...this.foes])
         if (f !== e && f.leash > 0 && !f.dead && Math.hypot(f.x - e.x, f.z - e.z) < 16) {
-          this.harm(f, d * 0.4);
+          this.harm(f, d * 0.4, 'link');
           this.fx.sparks(f.x, 1, f.z, 2, [LILAC], 5);
         }
       this.pw.src = src;
@@ -216,7 +218,7 @@ export const Powers = (Base) =>
       if (s.immovable) w.hold = [p.vx, p.vz];
       if (s.thorns)
         this.near(p.x, p.z, 4, (e) => {
-          this.hit(e, s.thorns, { proc: 1, knock: 2 });
+          this.hit(e, s.thorns, { proc: 1, knock: 2, credit: 'thorns' });
         });
       if (s.myth.martyr && this.time > (w.martyr || 0)) {
         w.martyr = this.time + 1;
