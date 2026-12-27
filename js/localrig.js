@@ -198,7 +198,23 @@ export const RIGS = {
   },
   // solarius: to come
 
-  // sentinel: to come
+  // the Weeping Sentinel. wi, wj: his wings, the right one of marble and the left one of light. gear: the grip of his column, at the height it is painted.
+  // cR, cL 1 to 4: the chains from his back to his wrists, sculpted hanging straight down; dg: the end that hangs from the left one. tr: what is made fast
+  // to his ankles, and fl the rest of it, that lies on the ground
+  sentinel: {
+    K: 0.002, floor: 1428, front: 456, side: 1235, back: 1836,
+    hips: 785, waist: 700, neck: 400,
+    arm: [[140, 445, 1195], [196, 632, 1190], [256, 752, 1230]], palm: 60,
+    leg: [[90, 870, 1240], [98, 1072, 1230], [111, 1350, 1203]], toe: 0.24, wide: 0.23,
+    skirt: { front: [790, 1335], back: [790, 1130] },
+    gear: [-560, 540, 1235],
+    more: {
+      wiR: [-55, 440, 1125], wjR: [-190, 330, 1065], wiL: [55, 440, 1125], wjL: [190, 330, 1065],
+      ...Object.fromEntries([['R', -1], ['L', 1]].flatMap(([n, s]) => [...[0, 1, 2, 3].map((i) => [`c${n}${i + 1}`, [s * 121, 612 + i * 100, 1142]]), ['tr' + n, [s * 156, 1322, 1190]], ['fl' + n, [s * 205, 1418, 1140]]])),
+      dg: [229, 790, 1240],
+    },
+    hang: { cR1: 'torso', cR2: 'torso', cR3: 'torso', cR4: 'torso', cL1: 'torso', cL2: 'torso', cL3: 'torso', cL4: 'torso', dg: 'torso', trR: 'hips', trL: 'hips', flR: 'hips', flL: 'hips' },
+  },
 
   // weaver: to come
 
