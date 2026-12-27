@@ -41,6 +41,8 @@ import { resumeCrown } from './crown.js';
 import { actorFocus, entranceDistance } from './telegraph.js';
 import { venue, sceneryRealm } from './arena_plans.js';
 import { fetchWeeper } from './weeper.js';
+import { fetchStands } from './stands.js';
+import { fetchUnlit } from './galleon.js';
 import { scatterRelics } from './relics.js';
 import { closeSite } from './secret_sites.js';
 import { NODES, objectiveText, playableVoyage } from './atlas.js';
@@ -188,8 +190,14 @@ class Core {
   // A failed painting leaves the original props in play until the next visit.
   loadScenery(v) {
     // the fallen head lies in the Hall of Thank-Yous, and only where nobody else has furnished it
-    const hall = !['cloister', 'reliquary'].includes(D.PALETTES[v.pal].style) && layout(v.seed, v.first, 0, v.length, venue(v)).P.some((p) => p.kind === 'ruins');
-    return Promise.all([fetchProps(sceneryRealm(venue(v))), hall && fetchWeeper()]);
+    const style = D.PALETTES[v.pal].style,
+      kinds = layout(v.seed, v.first, 0, v.length, venue(v)).P.map((p) => (p.boss ? 'boss' : p.kind)),
+      own = ['cloister', 'reliquary'].includes(style),
+      hall = !own && kinds.includes('ruins'),
+      // the statues that stand on each kind of island; saints and the altar may turn up on any
+      of = own ? { boss: 'angel' } : { boss: 'angel', meadow: 'hart', vault: 'haetae', grove: 'elder' },
+      stands = ['saint', 'altar', ...new Set(kinds.map((k) => of[k]).filter(Boolean)), ...(style === 'reliquary' ? ['elder'] : [])];
+    return Promise.all([fetchProps(sceneryRealm(venue(v))), hall && fetchWeeper(), fetchStands(stands), fetchUnlit()]);
   }
   // makes the next world a little at a time while something else is on the screen. build() then only has to take it
   async raiseWorld(v = this.s, progress) {

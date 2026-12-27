@@ -4,7 +4,8 @@
 //   standHere('saint')                        until then, whatever stood in for it
 //   stand('altar', 'gem', bright)             a mesh of one part of it; geometry and material are shared: dispose of neither
 //   standAt('altar', 'gem')                   where that part is hung
-//   new Stands().put('saint', matrix)         many of them; .into(group, bright) makes one instanced mesh for each kind
+//   kit.stand('saint', matrix)                puts one where a Kit is being built (js/props.js); raiseStands(kit, mesh, group, bright) brings
+//                                             them all into the world once that kit has become a mesh
 import { T, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { sheet } from './painted.js';
@@ -50,16 +51,13 @@ function skin(k, bright) {
     seeThrough(s);
     s.uniforms.uArt = { value: H.skin };
     s.uniforms.uSlope = { value: H.slope };
-    // slopes are kept as they lie on the statue, so they turn with it, wherever in a crowd of them it stands
+    // slopes are kept as they lie on the statue, so they turn with it
     s.vertexShader =
       'attribute vec4 paint; varying vec4 vPaint; varying mat3 vTurn;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-        vPaint=paint; vTurn=normalMatrix;
-        #ifdef USE_INSTANCING
-          { mat3 im=mat3(instanceMatrix); vTurn=normalMatrix*mat3(im[0]/dot(im[0],im[0]),im[1]/dot(im[1],im[1]),im[2]/dot(im[2],im[2])); }
-        #endif`,
+        vPaint=paint; vTurn=normalMatrix;`,
       );
     s.fragmentShader =
       'varying vec4 vPaint; varying mat3 vTurn; uniform sampler2D uArt; uniform sampler2D uSlope; float gilt=0., ore=0.;\n' +
@@ -93,22 +91,13 @@ export function stand(k, part = 'main', bright = false) {
   m.castShadow = m.receiveShadow = true;
   return m;
 }
-export class Stands {
-  constructor() {
-    this.of = {};
-  }
-  put(k, m) {
-    (this.of[k] ??= []).push(m.clone());
-  }
-  into(group, bright = false) {
-    for (const [k, at] of Object.entries(this.of)) {
-      const o = new T.InstancedMesh(unpack(here[k].parts.main), skin(k, bright), at.length);
-      at.forEach((m, i) => o.setMatrixAt(i, m));
-      o.computeBoundingSphere();
-      o.name = k;
-      o.castShadow = o.receiveShadow = true;
-      group.add(o);
-    }
-    this.of = {};
+const FIT = { saint: 1.06, angel: 1.08 }; // as tall as those whose places they took
+export function raiseStands(kit, mesh, group, bright = false) {
+  mesh.updateMatrix();
+  for (const [k, m] of kit.stands) {
+    const o = stand(k, 'main', bright);
+    m.clone().premultiply(mesh.matrix).decompose(o.position, o.quaternion, o.scale);
+    o.scale.multiplyScalar(FIT[k] ?? 1);
+    group.add(o);
   }
 }
