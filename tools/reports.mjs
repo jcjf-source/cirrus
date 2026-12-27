@@ -10,7 +10,7 @@ const time = x => x == null ? '–' : x < 60 ? x.toFixed(1) + 's' : Math.floor(x
 const percent = x => x == null ? '–' : x > 0 && x < 0.001 ? 'Below 0.1%' : n(x * 100) + '%';
 const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 const collate = new Intl.Collator('en-GB', { numeric: true });
-const order = ['Campaign', 'Practice', 'Invulnerable Practice', 'Earlier reports'];
+const order = ['Campaign', 'Practice', 'Invulnerable Practice', 'Earlier reports', 'Scripted Practice'];
 
 // File content is only ever passed to text nodes. Selectors, classes and
 // image paths are controlled by the page or the game's known icon list.

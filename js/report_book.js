@@ -12,7 +12,7 @@ const n = value => Math.round(value).toLocaleString('en-GB');
 const title = r => BOSSES[r.boss]?.name.split(', ')[0] || r.site;
 const attacker = (r, id) => id === 'boss' ? BOSSES[r.boss]?.name.split(', ')[0] || 'Court attack' : id;
 const duration = seconds => seconds < 60 ? seconds.toFixed(1) + 's' : clockTime(seconds);
-const conditions = r => [r.practice ? 'Practice' : '', 'Tier ' + r.tier, 'Threat ' + r.threat, r.sun === 'carry' ? 'Carry' : r.sun === 'relight' ? 'Relight' : '',
+const conditions = r => [r.scripted ? 'Scripted Practice' : r.practice ? 'Practice' : '', 'Tier ' + r.tier, 'Threat ' + r.threat, r.sun === 'carry' ? 'Carry' : r.sun === 'relight' ? 'Relight' : '',
   r.crown ? 'Crown Run ' + r.crown.court + '/' + r.crown.total : '',
   r.checkpoint ? 'Checkpoint' : '', r.safe ? 'Invulnerable' : ''].filter(Boolean).join(' · ');
 const build = p => p.name + ' · Lv ' + p.level;

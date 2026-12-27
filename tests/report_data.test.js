@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startReport, reportData } from '../js/combat_report.js';
+import { pressureSummary } from '../tools/pressure-playtest.mjs';
 import { fresh } from '../js/saves.js';
 import { parseReport, mergeReport, summary, groupAttempts, rematches, FILE_LIMIT } from '../tools/report-data.mjs';
 
@@ -143,4 +144,28 @@ test('revival costs include previous attempts after the visible history rolls ov
   h.trophyLost = true;
   startReport(g);
   assert.equal(g.report.retries, null);
+});
+
+test('scripted checks cannot be mistaken for ordinary player attempts, even with matching conditions', () => {
+  const attempt = { ...fight('clear'), practice: true };
+  const rows = parseReport(batch(attempt, { ...attempt, scripted: 'sword' }, { ...attempt, scripted: 'skills' }));
+  assert.deepEqual(rows.map(r => r.sample), ['Practice', 'Scripted Practice', 'Scripted Practice']);
+  assert.equal(groupAttempts(rows).length, 3);
+  assert.throws(() => parseReport(single({ ...attempt, scripted: 'unknown' })));
+});
+
+test('the no-dodge baseline reports time limits separately from clears and defeats', () => {
+  const a = { level: 11, policy: 'sword', boss: 'doves', steer: 'target', firstWound: 3, drinks: 0, result: 'death', seconds: 12, lowest: 0.4 };
+  const rows = [a, { ...a, seconds: 22, lowest: 0.7 }, { ...a, result: 'timeout', firstWound: null, seconds: 120 },
+    { ...a, result: 'clear', seconds: 28, lowest: 0 }, { ...a, policy: 'skills', seconds: 9 },
+    { ...a, boss: 'guest' }, { ...a, level: 5 }];
+  const groups = pressureSummary(rows);
+  assert.equal(groups.length, 4);
+  assert.deepEqual(groups[0], { boss: 'doves', policy: 'sword', level: 11, steer: 'target', cuts: null, runs: 4, clears: 1, deaths: 2,
+    timeouts: 1, clearSeconds: 28, deathSeconds: 17, bossPercentAtDefeat: 55, firstLossSeconds: 3, drinks: 0 });
+  assert.equal(groups[1].clearSeconds, null);
+  assert.deepEqual(pressureSummary([]), []);
+  const w = { ...a, boss: 'widow', cuts: 18 };
+  const sections = pressureSummary([w, { ...w, cuts: 22 }, { ...w, steer: 'body' }, { ...w, steer: 'neutral' }]);
+  assert.deepEqual(sections.map(r => [r.steer, r.cuts]), [['target', 20], ['body', 18], ['neutral', 18]]);
 });
