@@ -226,7 +226,18 @@ export const RIGS = {
     hang: { cR1: 'torso', cR2: 'torso', cR3: 'torso', cR4: 'torso', cL1: 'torso', cL2: 'torso', cL3: 'torso', cL4: 'torso', dg: 'torso', trR: 'hips', trL: 'hips', flR: 'hips', flL: 'hips' },
   },
 
-  // weaver: to come
+  // the Halo Weaver, who floats. low, palm2: her second pair of arms. fold: all four are folded the way they are painted. wi, wj: her stoles, from the shoulder
+  // and from the knee; cape, train: the rags behind her
+  weaver: {
+    K: 0.002, floor: 1445, front: 530, side: 1345, back: 2157,
+    hips: 740, waist: 690, neck: 400,
+    arm: [[108, 470, 1328], [232, 545, 1312], [342, 468, 1398]], palm: 45, fold: true,
+    low: [[106, 548, 1326], [187, 622, 1312], [302, 698, 1380]], palm2: 40,
+    leg: [[45, 800, 1330], [42, 1055, 1338], [38, 1312, 1312]], toe: 0, wide: 0.12,
+    skirt: { front: [740, 1440], back: [740, 1286] },
+    gear: [-560, 1000, 1345],
+    more: { cape: [0, 500, 1264], train: [0, 790, 1235], wiR: [-85, 490, 1414], wjR: [-165, 800, 1412], wiL: [85, 490, 1414], wjL: [165, 800, 1412] },
+  },
 
   // choir: to come
 
@@ -306,13 +317,24 @@ export function rigOf(name) {
   put('head', flat([0, (R.floor - R.neck) * K, 0]));
   for (const [n, s] of [['R', -1], ['L', 1]]) {
     // an arm hangs along its own -Y and folds towards its own +Z. The hand: Y runs up the hilt, Z from the wrist to the knuckles
-    const [a, b, c] = R.arm.map((p) => at(p, s)), want = [-s * 0.5, 0.1, 0.85],
-      up = frame(a, unit(minus(a, b)), want), low = frame(b, unit(minus(b, c)), want), d = low.y.map((v) => -v),
+    // (or, where a rig says fold, as it is painted: from the elbow to the line between the ends)
+    const reach = (A, palm) => {
+      const [a, b, c] = A.map((p) => at(p, s)), l = minus(c, a), k = minus(b, a).reduce((e, v, i) => e + v * l[i], 0) / (l[0] ** 2 + l[1] ** 2 + l[2] ** 2), want = R.fold ? a.map((v, i) => v + l[i] * k - b[i]) : [-s * 0.5, 0.1, 0.85],
+        up = frame(a, unit(minus(a, b)), want), low = frame(b, unit(minus(b, c)), want), d = low.y.map((v) => -v);
+      return [up, low, { o: c.map((v, i) => v + d[i] * palm * K), y: low.z, z: d, x: cross(low.z, d) }];
+    }, [up, low, end] = reach(R.arm, R.palm),
       [h, k, f] = R.leg.map((p) => at(p, s)), t = R.toe;
     put('sh' + n, up);
     put('ua' + n, up);
     put('la' + n, low);
-    put('ha' + n, { o: c.map((v, i) => v + d[i] * R.palm * K), y: low.z, z: d, x: cross(low.z, d) });
+    put('ha' + n, end);
+    // a second pair, with a length of its own: SIZE.low
+    if (R.low) {
+      reach(R.low, R.palm2).forEach((f, i) => put(['ua', 'la', 'ha'][i] + n + '2', f));
+      const [a, b, c] = R.low.map((p) => at(p, s));
+      SIZE['sh' + n + '2'] = [a[0], a[1] - waist, a[2]];
+      SIZE.low = { arm: far(a, b), fore: far(b, c), palm: R.palm2 * K };
+    }
     put('th' + n, frame(h, unit(minus(h, k)), [0, 0, 1]));
     put('sn' + n, frame(k, unit(minus(k, f)), [0, 0, 1]));
     put('ft' + n, { o: f, x: [cos(t), 0, -s * sin(t)], y: [0, 1, 0], z: [s * sin(t), 0, cos(t)] });
