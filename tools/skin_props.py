@@ -1,5 +1,5 @@
 """The skins of the props that belong to one realm, cut from concept-art/props. Writes art/prop/<realm>.webp, tools/propmaps.json (where each piece lies
-on its sheet). Run it before tools/props.mjs: python tools/skin_props.py [shelf orchards].
+on its sheet). Run it before tools/props.mjs: python tools/skin_props.py [shelf orchards lamps stair].
 
 The paintings look down on everything at an angle, so a face is cut out by its four corners and squared up. Corners go top left, top right, bottom
 right, bottom left, in the painting's own pixels, 2720 across. Plain marble, bark, briar, rope and water are painted here instead, in the same colours."""
@@ -878,6 +878,273 @@ def orchards():
     S.save()
 
 
+# ------------------------------------------------ the Thousand Lamps and the Choir Stair
+# Nothing here is cut from a painting: both realms were painted from far off, and at night. Their colours are read off
+# concept-art/realms/03_thousand_lamps/option_a_candle_cloister.jpg and 04_choir_stair/option_a_rose_window_nave.jpg.
+# js/gfx.js takes a strong yellow for gold and what is nearly black for steel, so stone and wax stay on the grey side of that.
+def rgb(*c):
+    return np.array(c, float)
+
+
+def ramp(t, *stops):
+    """From one colour to the next, t 0..1"""
+    t = np.clip(t, 0, 1) * (len(stops) - 1)
+    i = np.minimum(t.astype(int), len(stops) - 2)
+    f = (t - i)[..., None]
+    q = np.array(stops, float)
+    return q[i] * (1 - f) + q[i + 1] * f
+
+
+def lamplight(h, k=1.0, side=0.35):
+    """How a raised pattern catches light from above: h is its height in pixels. About 1 where it lies flat"""
+    gy, gx = np.gradient(h)
+    return np.clip(1 + k * (gy + side * gx), 0.35, 1.7)
+
+
+def rock(size, seed, *stops, chips=0.5, cracks=3, grit=0.06, broad=30):
+    """Dressed stone gone old: broad cloudy stains, chisel marks, flakes off it with a lit edge, and cracks"""
+    w, h = size
+    rng = np.random.default_rng(seed)
+    t = 0.5 + 0.19 * cloud((h, w), broad, seed) + 0.1 * cloud((h, w), 7, seed + 1) + grit * cloud((h, w), 1.1, seed + 2)
+    a = ramp(t, *stops)
+    flake = np.clip((cloud((h, w), 9, seed + 3) + 0.35 * cloud((h, w), 3, seed + 4) - 1.25) * 5, 0, 1) * chips
+    a = a * (1 - 0.22 * flake[..., None]) * lamplight(-5 * soft(flake, 0.8), 0.32)[..., None]
+    n = rng.normal(size=(h, w))
+    fy, fx = np.fft.fftfreq(h)[:, None], np.fft.fftfreq(w)[None]
+    tool = np.fft.ifft2(np.fft.fft2(n) * np.exp(-2 * np.pi**2 * (((fx + fy) * 9) ** 2 + ((fx - fy) * 0.9) ** 2))).real
+    a = a * (1 + 0.035 * np.clip(tool / tool.std(), -2, 2))[..., None]
+    q = []
+    for _ in range(cracks):
+        q += [(p, 1.3) for p, _ in crack(rng, rng.uniform(0, w), rng.uniform(0, h), rng.uniform(0, 6.3), 11, w / 24)]
+    m = lines(w, h, q)
+    return a * (1 - 0.62 * m[..., None]) * lamplight(-2.4 * m, 0.16)[..., None]
+
+
+def tallow(size, seed, *stops, layers=0.0, runs=0.5, specks=0.5):
+    """Wax: soft and cloudy, with long runs down it; layers: how plainly it shows that it set a little at a time"""
+    w, h = size
+    y = np.mgrid[0:h, 0:w][0]
+    big = cloud((h, w), 26, seed)
+    t = 0.56 + 0.15 * big + 0.05 * cloud((h, w), 5, seed + 1)
+    s = streaks((w, h), seed + 2, (0, 0, 0), (1, 1, 1), 34, 3.2)[..., 0] - 0.5
+    ring = 0.5 + 0.5 * np.sin((y + 9 * big) / 5.2 + 1.4 * cloud((h, w), 12, seed + 3))
+    a = ramp(t + runs * 0.5 * s - layers * 0.3 * ring**4, *stops)
+    a = a * lamplight(1.6 * soft(s, 1.2) * runs + layers * 1.1 * ring, 0.13)[..., None]
+    bead = np.clip(cloud((h, w), 2.0, seed + 5) - 2.7, 0, 1)[..., None]
+    return a * (1 - specks * bead)
+
+
+def worked(h, w, seed, low, mid, high, relief_, k=0.3):
+    """Beaten metal with something raised on it"""
+    a = gilt((w, h), seed, (low, mid, high))
+    return a * lamplight(relief_, k)[..., None] * (0.62 + 0.38 * np.clip(relief_ / max(relief_.max(), 1e-6), 0, 1))[..., None]
+
+
+UMBER = (58, 49, 43), (98, 85, 74), (138, 122, 107), (170, 154, 136)
+BRONZE = (52, 38, 27), (120, 88, 54), (184, 142, 92)
+NIGHT = (44, 46, 57), (72, 75, 89), (102, 105, 120), (138, 140, 152)
+BRASS = (84, 56, 26), (178, 130, 62), (246, 208, 132)
+
+
+def lamps():
+    S = Sheet('lamps', '../realms/03_thousand_lamps/option_a_candle_cloister.jpg', (1024, 768))
+    S.put('stone', rock((250, 250), 101, *UMBER))
+    S.put('worn', rock((200, 200), 117, (92, 80, 69), (134, 119, 104), (172, 156, 138), (196, 181, 162), chips=0.8, cracks=4))
+    S.put('soot', rock((150, 150), 131, (27, 24, 23), (48, 41, 37), (74, 64, 56), chips=0.25, cracks=2))
+    S.put('wax', tallow((250, 250), 141, (206, 184, 146), (230, 214, 182), (243, 232, 208), (250, 243, 226)))
+    S.put('oldwax', tallow((200, 200), 153, (142, 122, 98), (186, 165, 134), (214, 196, 164), (229, 215, 188), layers=1.0, runs=0.3))
+    S.put('bronze', gilt((130, 130), 161, BRONZE))
+    S.put('handled', gilt((90, 90), 163, ((132, 92, 48), (212, 164, 98), (252, 220, 160))))
+    S.put('green', ramp(0.5 + 0.2 * cloud((130, 130), 11, 165) + 0.1 * cloud((130, 130), 3, 166), (30, 48, 44), (58, 88, 78), (96, 122, 100), (150, 120, 76)))
+    S.put('iron', gilt((110, 110), 167, ((38, 35, 34), (72, 67, 64), (124, 115, 108))))
+    S.put('char', gilt((60, 60), 169, ((15, 13, 13), (30, 26, 25), (56, 48, 44))))
+    S.put('ash', ramp(0.5 + 0.2 * cloud((90, 90), 6, 171) + 0.12 * cloud((90, 90), 1.2, 172), (62, 57, 54), (118, 110, 104), (176, 168, 160)))
+    S.put('wood', streaks((120, 200), 173, (48, 36, 28), (124, 98, 76), 30, 1.7))
+    S.put('oil', ramp(0.45 + 0.16 * cloud((90, 90), 14, 175), (16, 13, 14), (42, 32, 30), (92, 74, 62)))
+    S.put('paper', streaks((90, 90), 177, (170, 148, 116), (222, 204, 170), 5, 5) * (1 - 0.18 * (np.mgrid[0:90, 0:90][1] % 15 < 1.5))[..., None])
+    # a thousand scales of beaten bronze, overlapping: the band that runs round everything old here
+    w, h = 256, 64
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    up = np.zeros((h, w))
+    for row in range(3, -1, -1):
+        d = np.hypot((x + (row % 2) * 16) % 32 - 16, (y - row * 16 + 8) * 1.05)
+        on = (d < 17) & (y > row * 16 - 8)
+        up = np.where(on, 1.5 + 5.5 * np.sqrt(np.clip(1 - (d / 17.5) ** 2, 0, 1)) + row * 0.4, up)
+    S.put('scales', worked(h, w, 179, *BRONZE, soft(up, 0.7), 0.26))
+    # a row of little flames in round niches
+    w, h = 240, 60
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = x % 30 - 14.5
+    hole = np.clip((np.minimum(np.where(y > 26, 10.5 - np.abs(u), 10.5 - np.hypot(u, y - 26)), 51 - y)) / 2, 0, 1)
+    fl = np.clip((6.2 * np.clip((y - 18) / 24, 0, 1) ** 0.8 * np.where(y > 42, np.sqrt(np.clip(1 - ((y - 42) / 7) ** 2, 0, 1)), 1) - np.abs(u)) / 1.5, 0, 1)
+    rail = np.clip(np.minimum(y - 1, 7 - y), 0, 2) + np.clip(np.minimum(y - 53, 59 - y), 0, 2)
+    S.put('niches', worked(h, w, 181, *BRONZE, soft(4 - 4 * hole + 4.5 * fl + 1.4 * rail, 0.8), 0.24))
+    # the seal of the house pressed into wax: a lamp with rays round it
+    n = 150
+    y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1
+    r, th = np.hypot(x, y), np.arctan2(x, -y)
+    ray = np.clip((0.5 + 0.5 * np.cos(th * 12)) * 3 - 1.4, 0, 1) * (r > 0.42) * (r < 0.76)
+    lampy = np.clip((0.2 * np.clip((y + 0.34) / 0.4, 0, 1) - np.abs(x)) * 18, 0, 1) * (y < 0.2) + np.clip((0.3 - np.hypot(x, (y - 0.12) * 1.6)) * 14, 0, 1) * (y > 0.1)
+    up = np.exp(-(((r - 0.88) / 0.05) ** 2)) + ray * 0.7 + np.clip(lampy, 0, 1)
+    S.put('seal', tallow((n, n), 183, (176, 152, 116), (212, 192, 158), (236, 222, 194), runs=0.2) * lamplight(5 * soft(up, 1.3), 0.2)[..., None])
+    # a skin of wax drawn thin: nothing on it, so that a shadow may be
+    a = tallow((200, 160), 187, (222, 204, 170), (236, 222, 194), (244, 234, 212), runs=0.35, specks=0)
+    y, x = np.mgrid[0:160, 0:200]
+    e = np.clip(1 - np.minimum(np.minimum(x, 199 - x), np.minimum(y, 159 - y)) / 30.0, 0, 1)[..., None]
+    S.put('skin', a * (1 - 0.3 * e**1.6 * rgb(0.6, 0.9, 1.3)))
+    # black wick, plaited
+    w, h = 64, 160
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    up = np.zeros((h, w))
+    for s in (-1, 0, 1):
+        ph = y / 40 * 2 * np.pi + s * 2 * np.pi / 3
+        cx, z = 31.5 + 17 * np.sin(ph), np.cos(ph * 2)
+        up = np.maximum(up, np.sqrt(np.clip(1 - ((x - cx) / 13) ** 2, 0, 1)) * 9 + 3 * z)
+    strand = 0.86 + 0.14 * np.sin((x * 1.1 + y * 0.8) * 1.3)
+    S.put('braid', np.clip(ramp(0.42 + 0.09 * cloud((h, w), 4, 189), (24, 21, 22), (62, 54, 51), (112, 98, 90)) * (lamplight(soft(up, 0.7), 0.17) * strand)[..., None], 0, 255))
+    # smoked glass, rings ground into it
+    n = 140
+    y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1
+    r = np.hypot(x, y)
+    a = ramp(0.62 - 0.42 * r + 0.12 * (x * -0.7 - y), (58, 54, 56), (118, 110, 104), (178, 168, 152), (232, 224, 204))
+    S.put('lens', a * lamplight(3.2 * np.abs((r * 5.5) % 1 - 0.5), 0.16)[..., None])
+    S.save()
+
+
+def pane(size, seed, deep, mid, high, lead=None):
+    """Old glass: seeds and reams in it, darker where it meets the lead, a slant of light across"""
+    w, h = size
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    t = 0.45 + 0.14 * cloud((h, w), w / 7, seed) + 0.05 * cloud((h, w), 2.5, seed + 1) + 0.09 * np.sin((x * 0.7 + y) / 11.0 + 1.6 * cloud((h, w), 16, seed + 2))
+    a = ramp(t, deep, mid, high)
+    seeds = np.clip(cloud((h, w), 1.5, seed + 3) - 2.4, 0, 1)[..., None]
+    a = a * (1 - seeds) + np.array(high, float) * 1.05 * seeds
+    e = np.clip(1 - np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / (w * 0.11), 0, 1)[..., None]
+    a = a * (1 - 0.5 * e)
+    if lead:
+        m = lines(w, h, [(p, 5) for p in lead])
+        up = soft(m, 1.0)
+        a = a * (1 - m[..., None]) * (1 - 0.35 * np.clip(soft(m, 4) * 2, 0, 1))[..., None] + rgb(66, 67, 78) * (lamplight(3 * up, 0.5) * m)[..., None]
+    return a
+
+
+RUBY = (78, 8, 20), (168, 22, 40), (232, 70, 66)
+ROSE = (112, 18, 42), (206, 58, 82), (246, 142, 138)
+AMBER = (138, 62, 24), (220, 138, 58), (250, 214, 136)
+VIOLET = (46, 28, 88), (98, 66, 152), (168, 134, 206)
+BLUE = (20, 38, 92), (50, 86, 156), (128, 164, 214)
+PEARL = (128, 130, 148), (186, 186, 200), (232, 230, 234)
+
+
+def stair():
+    S = Sheet('stair', '../realms/04_choir_stair/option_a_rose_window_nave.jpg', (1024, 832))
+    S.put('stone', rock((250, 250), 201, *NIGHT, chips=0.35, cracks=2, broad=36))
+    # the same with gold run into its cracks
+    a = rock((200, 200), 211, *NIGHT, chips=0.2, cracks=0, broad=36)
+    rng = np.random.default_rng(213)
+    q = [p for _ in range(4) for p, _ in crack(rng, rng.uniform(20, 180), rng.uniform(0, 60), rng.uniform(0.9, 2.2), 13, 13, 0.3)]
+    m = lines(200, 200, [(p, 2.0) for p in q])[..., None]
+    a = a * (1 - 0.5 * lines(200, 200, [(p, 4.2) for p in q])[..., None])
+    S.put('veined', a * (1 - m) + gilt((200, 200), 215, BRASS) * m)
+    S.put('core', rock((180, 180), 221, (98, 95, 100), (136, 132, 134), (168, 164, 162), (192, 188, 184), chips=0.9, cracks=3))
+    S.put('brass', gilt((130, 130), 231, BRASS))
+    S.put('oldbrass', gilt((120, 120), 233, ((58, 40, 24), (126, 92, 50), (196, 154, 92))))
+    # the metal of the pipes: grey tin, drawn upwards, with a bloom on it
+    a = streaks((130, 220), 235, (96, 98, 112), (188, 188, 196), 60, 2.6)
+    S.put('tin', a * (0.92 + 0.07 * cloud((220, 130), 18, 236))[..., None])
+    a = streaks((110, 200), 234, (112, 84, 56), (222, 182, 120), 60, 2.6)
+    S.put('gilttin', a * (0.92 + 0.07 * cloud((200, 110), 18, 238))[..., None])
+    S.put('lead', gilt((90, 90), 237, ((44, 45, 54), (82, 84, 96), (138, 140, 152))))
+    S.put('hollow', gilt((60, 60), 239, ((12, 12, 18), (22, 22, 30), (36, 35, 46))))
+    S.put('ruby', pane((120, 120), 241, *RUBY))
+    S.put('rose', pane((110, 110), 243, *ROSE))
+    S.put('amber', pane((90, 90), 245, *AMBER))
+    S.put('violet', pane((90, 90), 247, *VIOLET))
+    S.put('blue', pane((90, 90), 249, *BLUE))
+    S.put('pearl', pane((100, 100), 251, *PEARL))
+    # leaded lozenges, dark enough to lie underfoot
+    w, h = 200, 120
+    q = [[(x, 0), (x + d * 60, h)] for d in (-1, 1) for x in range(-60, 261, 40)]
+    y, x = np.mgrid[0:h, 0:w]
+    k = np.floor((x + y / 2) / 40) * 3 + np.floor((x - y / 2) / 40) * 5
+    pick = np.stack([np.array(c, float) for c in ((44, 34, 74), (30, 46, 88), (72, 26, 52), (52, 52, 84), (36, 34, 58))])[(k.astype(int) % 5)]
+    a = pick * (1 + 0.2 * cloud((h, w), 9, 253) + 0.1 * cloud((h, w), 2, 254))[..., None]
+    m = lines(w, h, [(p, 4.5) for p in q])
+    S.put('lozenge', a * (1 - m[..., None]) * (1 - 0.4 * np.clip(soft(m, 3) * 2, 0, 1))[..., None] + rgb(104, 98, 96) * (lamplight(3 * soft(m, 0.9), 0.5) * m)[..., None])
+    # parchment, ruled; what is written on it says nothing
+    w, h = 180, 130
+    a = streaks((w, h), 255, (196, 178, 146), (232, 220, 194), 9, 9)
+    rng = np.random.default_rng(257)
+    q, blots = [], np.zeros((h, w))
+    yy, xx = np.mgrid[0:h, 0:w]
+    for s in range(4):
+        top = 14 + s * 29
+        q += [([(12, top + i * 4.4), (w - 12, top + i * 4.4)], 0.8) for i in range(4)]
+        for _ in range(11):
+            cx, cy = rng.uniform(16, w - 16), top + rng.integers(0, 7) * 2.2
+            blots = np.maximum(blots, np.clip(3.0 - np.maximum(np.abs(xx - cx), np.abs(yy - cy) * 1.1), 0, 1) * rng.uniform(0.7, 1))
+    m = lines(w, h, q)
+    a = a * (1 - 0.5 * m[..., None]) + rgb(120, 52, 48) * 0.5 * m[..., None]
+    a = a * (1 - 0.8 * blots[..., None]) + rgb(44, 34, 36) * 0.8 * blots[..., None]
+    S.put('score', a)
+    S.put('leaves', streaks((60, 90), 259, (168, 148, 116), (232, 218, 188), 1.0, 26))
+    S.put('leather', ramp(0.5 + 0.17 * cloud((130, 130), 14, 261) + 0.13 * cloud((130, 130), 2, 262), (44, 26, 32), (86, 52, 56), (128, 84, 80)))
+    S.put('oak', streaks((130, 200), 263, (38, 30, 34), (104, 82, 76), 34, 1.8))
+    S.put('ivory', streaks((90, 130), 265, (196, 184, 164), (238, 230, 214), 40, 2.4))
+    S.put('ribbon', streaks((40, 90), 267, (92, 16, 34), (168, 44, 58), 3, 12))
+    # bell metal gone green, a line of raised leaves round it
+    w, h = 220, 200
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    k = np.clip(0.5 + 0.3 * cloud((h, w), 15, 271) + 0.12 * cloud((h, w), 3, 272), 0, 1)
+    a = ramp(k, (62, 82, 76), (98, 104, 80), (150, 116, 66), (206, 166, 100))
+    up = sum(2.2 * np.exp(-(((y - c) / 1.8) ** 2)) for c in (6, 11, 52, 58, 142, 148, 189, 194))
+    u = x % 27.5 - 13.75
+    for c, s in ((31, 1), (168, 1)):
+        up = up + 3.4 * np.sqrt(np.clip(1 - (u / (8.5 * np.clip((y - c + 16) / 24, 0.05, 1))) ** 2, 0, 1)) * (np.abs(y - c) < 15) * (1 - 0.6 * np.exp(-((u / 1.2) ** 2)))
+    S.put('bell', a * lamplight(soft(up, 0.8), 0.34)[..., None])
+    # brass tracery on black, pointed: the band of this house, as the scales are of the other
+    w, h = 240, 60
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    q = []
+    for i in range(-1, 9):
+        c = 30 * i
+        for d in (-1, 1):
+            q.append(([(c + 15 + d * (15 - 15 * np.sin(t)), 54 - 44 * (1 - np.cos(t)) ** 0.75) for t in np.linspace(0, np.pi / 2, 12)], 3.4))
+            q.append(([(c + d * (15 - 15 * np.sin(t)), 54 - 25 * (1 - np.cos(t)) ** 0.75) for t in np.linspace(0, np.pi / 2, 10)], 2.4))
+    q += [([(0, 3), (w, 3)], 4), ([(0, 57), (w, 57)], 4)]
+    m = lines(w, h, q)
+    a = rock((w, h), 273, (22, 23, 32), (38, 40, 54), (54, 57, 72), cracks=0, chips=0)
+    S.put('tracery', a * (1 - m[..., None]) + gilt((w, h), 275, BRASS) * (lamplight(3 * soft(m, 0.9), 0.35) * m)[..., None])
+    # a mirror that has seen too much
+    w, h = 130, 200
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    t = 0.5 + 0.1 * cloud((h, w), 24, 277) + 0.2 * np.sin((x * 0.8 + y * 0.6) / 34.0) + 0.05 * cloud((h, w), 3, 278)
+    S.put('mirror', ramp(t, (62, 66, 90), (128, 134, 158), (196, 200, 214), (236, 236, 240)))
+    # wallflowers: heads of four petals, and leaves behind them
+    rng = np.random.default_rng(281)
+    n, k = 150, 3
+    for key, count, spread, green in (('bloom', 46, 0.8, 26), ('bloom2', 30, 0.7, 34), ('leafage', 0, 0.8, 90)):
+        im = Image.new('RGBA', (n * k, n * k), (96, 74, 128, 0))
+        d = ImageDraw.Draw(im)
+        for _ in range(green):
+            a, r = rng.uniform(0, 6.283), np.sqrt(rng.uniform(0, 1)) * spread * 0.98
+            cx, cy, l, b = (1 + r * np.cos(a)) * n * k / 2, (1 + r * np.sin(a)) * n * k / 2, rng.uniform(9, 15) * k, rng.uniform(0, 6.283)
+            c, s = np.cos(b), np.sin(b)
+            g = rng.uniform(0.7, 1.25)
+            d.polygon([(cx - c * l / 2, cy - s * l / 2), (cx - s * l * 0.2, cy + c * l * 0.2), (cx + c * l / 2, cy + s * l / 2), (cx + s * l * 0.2, cy - c * l * 0.2)], fill=(int(70 * g), int(86 * g), int(70 * g), 255))
+        for i in range(count):
+            a, r = rng.uniform(0, 6.283), np.sqrt(rng.uniform(0, 1)) * spread * 0.92
+            cx, cy, R, g = (1 + r * np.cos(a)) * n * k / 2, (1 + r * np.sin(a)) * n * k / 2, rng.uniform(4.2, 6.4) * k, 0.72 + 0.42 * i / count
+            b = rng.uniform(0, 6.283)
+            for j in range(4):
+                px, py = cx + np.cos(b + j * np.pi / 2) * R * 0.78, cy + np.sin(b + j * np.pi / 2) * R * 0.78
+                d.ellipse([px - R * 0.72, py - R * 0.72, px + R * 0.72, py + R * 0.72], fill=tuple(int(min(255, v * g * rng.uniform(0.94, 1.06))) for v in (182, 150, 220)) + (255,))
+            d.ellipse([cx - R * 0.3, cy - R * 0.3, cx + R * 0.3, cy + R * 0.3], fill=(240, 214, 160, 255))
+        q = np.asarray(im.resize((n, n), Image.LANCZOS)).astype(np.float32)
+        S.put(key, S.run(q[..., :3], q[..., 3] > 200), q[..., 3] / 255)
+    S.save()
+
+
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['shelf', 'orchards']:
+    for n in sys.argv[1:] or ['shelf', 'orchards', 'lamps', 'stair']:
         globals()[n]()
