@@ -13,11 +13,11 @@ import { note } from './propkit2.mjs';
 const SET = { shelf: {}, orchards: {}, lamps: {}, stair: {} };
 // a prop, or a part of one: its own pivot, if it is to move by itself, is where its parent's middle is told to be
 const ONLY = process.env.ONLY?.split(','); // some names, to try those again and leave the others as they were built last
-const make = (realm, name, work, { part = 'main', at, seed = 7, axis, range, origin, ...dusk } = {}) => {
+const make = (realm, name, work, { part = 'main', at, seed = 7, axis, range, slide, origin, ...dusk } = {}) => {
   if (ONLY && !ONLY.includes(name)) return;
   const g = new Prop(realm, seed + name.length * 31 + part.length);
   work(g);
-  ((SET[realm][name] ??= {})[part] = { g, at, dusk, axis, range, origin });
+  ((SET[realm][name] ??= {})[part] = { g, at, dusk, axis, range, slide, origin });
   return g;
 };
 const both = (f) => { f(-1); f(1); };

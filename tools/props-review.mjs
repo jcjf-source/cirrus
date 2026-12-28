@@ -1,5 +1,6 @@
 // Pictures of the props of a realm, in the game's own light: every one from the front, from behind and from the height the game looks from; or a scene.
 //   node tools/props-review.mjs sheet lamps A out.jpg             one batch, labelled (or a list of names: lampBank,lampRail)
+//   node tools/props-review.mjs moves lamps B out.jpg             what moves by itself: at one end of its range, at rest, at the other
 //   node tools/props-review.mjs scene lamps-a out.jpg [390x844]   one of tools/props_scenes.mjs
 // js/realmprops.js does not know the new realms yet, so it is served here with them added; the file itself is left alone. Needs Playwright and its Chromium.
 import http from 'node:http';
@@ -28,13 +29,16 @@ export async function open() {
 }
 const file = (data, out) => { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, Buffer.from(data.split(',')[1], 'base64')); };
 
-async function sheet(realm, which, out, { cols = 3, cell = [900, 340] } = {}) {
+async function sheet(realm, which, out, { cols = 3, cell = [900, 340], moves = false, views } = {}) {
   const rows = fs.readFileSync(root + '/concept-art/realms/lamps-and-choir/models.csv', 'utf8').split('\n').slice(1).map((l) => l.split(',')).filter((r) => r[1] === realm), names = /^[A-D]$/.test(which) ? rows.filter((r) => r[0] === which).map((r) => r[2]) : which.split(','),
     data = JSON.parse(fs.readFileSync(`${root}/tools/propsockets_${realm}.json`)), R = await open(), shots = [];
   for (const name of names) {
+    if (moves && !data[name]?.moving) continue;
     const { size: [w, h, d], origin } = data[name], mid = origin === 'base' ? h / 2 : -h / 2, k = Math.max(h * 1.1, w * 1.02, d * 1.2), it = { name, y: origin === 'base' ? 0 : h + 0.02 }, S = [Math.round(cell[0] / 3), cell[1] - 28], row = [];
-    for (const v of [{ pitch: 0.2, yaw: 0.38 }, { pitch: 0.63, yaw: 0 }, { pitch: 0.5, yaw: Math.PI - 0.5 }]) row.push(await R.shot({ realm, w: S[0] * 2, h: S[1] * 2, items: [it], view: { ...v, look: [0, origin === 'base' ? mid : h + mid, 0], dist: k * 1.62 + d * 0.6, fov: 34, ...(v.yaw > 1 ? { sun: [12, 20, -16] } : {}) }, plain: realm === 'lamps' ? 0x5a5450 : 0x6a6878 }));
-    shots.push([name, `${name}   ${data[name].size.join(' × ')} m   ${data[name].tris} triangles`, row]);
+    const [part, m] = Object.entries(data[name].moving ?? {})[0] ?? [], by = moves && [m.range[0], 0, m.range[1]], full = moves && m.range[1] - m.range[0] > 6;
+    if (full) by.splice(0, 3, 0, 0.8, 1.6);
+    for (const v of moves ? by.map((k) => ({ pitch: 0.3, yaw: 0.3, turn: { [part]: { [m.slide ? 'p' : 'r']: m.axis.map((a) => a * k) } } })) : views ?? [{ pitch: 0.2, yaw: 0.38 }, { pitch: 0.63, yaw: 0 }, { pitch: 0.5, yaw: Math.PI - 0.5 }]) row.push(await R.shot({ realm, w: S[0] * 2, h: S[1] * 2, items: [{ ...it, turn: v.turn }], view: { ...v, look: [0, origin === 'base' ? mid : h + mid, 0], dist: k * 1.62 + d * 0.6, fov: 34, ...(v.yaw > 1 ? { sun: [12, 20, -16] } : {}) }, plain: realm === 'lamps' ? 0x5a5450 : 0x6a6878 }));
+    shots.push([name, moves ? `${name} · ${part}   ${full ? 'turns all the way round' : by.map((v) => +v.toFixed(2)).join(' / ') + (m.slide ? ' m' : ' rad')}` : `${name}   ${data[name].size.join(' × ')} m   ${data[name].tris} triangles`, row]);
   }
   const jpg = await R.page.evaluate(async ([shots, cols, [cw, ch]]) => {
     const n = Math.ceil(shots.length / cols), c = document.createElement('canvas'); c.width = cols * cw; c.height = n * ch; const x = c.getContext('2d'); x.fillStyle = '#17161c'; x.fillRect(0, 0, c.width, c.height); x.font = '17px sans-serif';
@@ -49,4 +53,4 @@ async function scene(id, out, size = '1366x768', grey) {
   if (grey) jpg = await R.page.evaluate(async (u) => { const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = Math.round(im.height * 0.68); const x = c.getContext('2d'); x.filter = 'grayscale(1)'; x.drawImage(im, 0, c.height - im.height); return c.toDataURL('image/jpeg', 0.92); }, jpg);
   file(jpg, out); await R.close();
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) { const [what, a, b, c, d] = process.argv.slice(2); await (what === 'sheet' ? sheet(a, b, c, d ? { cols: +d } : {}) : scene(a, b, c, d)); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const [what, a, b, c, d] = process.argv.slice(2); await (what === 'below' ? sheet(a, b, c, { cols: +d || 3, views: [{ pitch: -0.05, yaw: 0 }, { pitch: -0.25, yaw: 0.4 }, { pitch: 0.12, yaw: -0.5 }] }) : what === 'moves' ? sheet(a, b, c, { cols: +d || 2, moves: true }) : what === 'sheet' ? sheet(a, b, c, d ? { cols: +d } : {}) : scene(a, b, c, d)); }
