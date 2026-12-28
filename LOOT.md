@@ -65,6 +65,8 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 
 ## Managing duplicate gear
 
+Try a [full bag in Practice](http://localhost:8000/?dev=gear) with the local game running. Choose **Practice → Review spares** to see how many slots you would free. Check which pieces the four saved builds need. You can undo the scrap while the manager stays open, or reload to reset the temporary crew.
+
 Open **Gear → Manage gear** or **Ship’s hold → Manage gear**. You can dress straight from the hold with a full bag. Your previous piece takes the new item’s place. Use **To hold** to put gear away without losing it. A group moves back to the bag only when all of it fits.
 
 To sort a single run, choose an attempt in **Combat report → Spoils → Manage voyage gear**. Only its finds in your bag and hold appear. **Better rolls** looks for replacements among those finds. It can compare them against your worn gear or any saved build. Spare checks still include everything you own. Close the manager to see where each piece ended up.

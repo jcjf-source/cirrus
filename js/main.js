@@ -1,5 +1,6 @@
 import { Game } from './game.js';
 import { UI, makeInput } from './ui.js';
+import { manageGear } from './gear_manager.js';
 import { start as audioStart, pause, titleMusic, needsMusicTap } from './audio.js';
 import { veil } from './veil.js';
 import { BOSSES, loadBoss } from './bosses.js';
@@ -167,6 +168,10 @@ function showControls() {
     if (game.staged()) game.begin();
     else game.depart();
     if (game.docked || (game.dev && !game.practice.preview)) ui.voyage();
+    if (game.practice?.gearDemo) {
+      ui.openFromChart('gear', 'to-gear');
+      manageGear(ui);
+    }
   };
   $('#play').onclick = play;
   $('#again').onclick = () => characters(game);

@@ -191,6 +191,8 @@ Times are medians in the ring, split by outcome. The final column is the median 
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
 
+To try [endgame inventory management](http://localhost:8000/?dev=gear), choose **Practice**. You start in **Copies** at level 40 with all 23 mythics learned, a full bag, 104 items in the hold and four saved builds. Try **Better rolls**, pick the Horizon rule and swap swords. **Undo** restores the original. Close the manager and Gear to take a build out on the Firmament. Reload the page to start over.
+
 Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick a fixed outfit, temper its sword and armour up to +6 and choose the Light or Eclipse face. When the selected pack and chart destination have different threat levels, **Preview gear for** switches between their rolls. This only changes the preview. Changes to your build apply on departure. Fixed levels pause XP. Choose **Earn XP** to resume. The level determines how many stars are assigned and which skills can be used. The rare builds spend up to 12 points. The mythic builds have a full 40-point path. Lowering the level removes excess stars and skill choices from the active setup. Saved builds stay intact.
 
 Fixed pieces are on loan. Changing outfits returns unmodified loan gear you are wearing. Lock a favourite, modify it at the forge or save it in a build to keep it. **Keep gear** leaves your worn equipment and its temper levels alone.
