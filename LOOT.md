@@ -127,6 +127,8 @@ Open **Gear → Stats** to inspect your Gladiator. Expand a stat to see the item
 
 Choose **Gear → Builds** to save up to six named builds per Gladiator. The preview shows the outfit, permanent stat changes, active sets, stars, skill modifiers and fragment face. Equipping a build preserves your current life percentage, Umbra and cooldowns. Points earned since you saved it remain available.
 
+Once you’ve saved a build, the Firmament shows your outfit beside the voyage controls. **Gear from** means your stars, skills or fragment differ from that build. Select **Builds** to compare or edit an outfit. **Equip & return** takes you back to your chosen site, sun and tier. In Practice, this selects **Keep gear** and raises a lower fixed level to your current level so the full build can travel.
+
 **Full build** restores all four parts. **Gear** changes just your outfit. **Stars** tries a route on your current gear. **Skills** switches skill modifiers and the fragment together. Check the preview before equipping. **Copy** starts a separate version in the first open slot.
 
 **Equip** applies the selected section to your hero. **Replace** goes the other way. It saves your current choices into that section of the named build. Select **Full build** first to replace everything.

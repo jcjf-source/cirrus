@@ -18,6 +18,7 @@ import { openReport } from './report_book.js';
 import { islandItems, isKept } from './hold.js';
 import { openGuide } from './field_guide.js';
 import { openHold } from './hold_panel.js';
+import { buildSelection } from './loadouts.js';
 import { canSeeRuns } from './crown.js';
 import { openCrowns } from './crown_panel.js';
 import { kitOptions, practiceSettings } from './trial_panel.js';
@@ -125,6 +126,14 @@ function sailingNote(g) {
   return `You’ll leave ${left} ${left === 1 ? 'piece' : 'pieces'} of gear behind. ${tip}`;
 }
 
+function buildLink(g) {
+  if (!g.s.builds?.length) return '';
+  const { title, label } = buildSelection(g.s);
+  const later = g.practice?.kit ? ' · Practice kit on departure' : '';
+  return `<button id="course-builds" class="quiet">${glyph('outfit')}
+    <span><small>${label}${later}</small><b>${title}</b></span><span>Builds ›</span></button>`;
+}
+
 function detail(g, node, tier, relight, raised) {
   const c = g.conquest, locked = gate(c, node), descent = node === DESCENT;
   const best = descent ? g.s.times[tier + 1] : c.records[node.id];
@@ -157,6 +166,7 @@ function detail(g, node, tier, relight, raised) {
       <button class="quiet" data-sun="carry" aria-pressed="${!relight}">${glyph('carry')}<span>Carry sun<small>Miracle</small></span></button>
       <button class="quiet" data-sun="relight" aria-pressed="${relight}">${glyph('relight')}<span>Relight<small>+1 omen</small></span></button></div>
       <p class="course-help" role="status">${relight ? (TROPHIES[node.boss] ? 'One extra omen. Win without dying to turn one rare into the trophy.' : 'One extra omen. If a set piece drops, missing slots come first.') : PATRONS[patronFor(c, g.s.patron)] + ' on a perfect finisher.'}</p>`}
+    ${buildLink(g)}
     ${warning ? `<p class="sailing-note" id="sailing-note">${warning}</p>` : ''}
     ${raised ? '<p class="tier-hint">One tier above your best here. Lower it if you like.</p>' : ''}
     ${sailingError('depart')}
@@ -295,7 +305,7 @@ export function firmament(ui, target, startRelit = true) {
       $('#kit').onchange = ev => {
         const previous = g.practice.level;
         chooseTrial(g.practice, ev.target.value, s.lvl);
-        if (previous !== g.practice.level) {
+        if (previous !== g.practice.level || s.builds?.length) {
           draw();
           $('#kit').focus({ preventScroll: true });
         }
@@ -388,6 +398,7 @@ export function firmament(ui, target, startRelit = true) {
     if (!b || !root.contains(b)) return;
     const { view, node, sun, step, route } = b.dataset;
     if (b.id === 'route-back') return backToMap();
+    if (b.id === 'course-builds') return ui.openFromChart('builds', b.id);
     if (b.id === 'review-loot') return openHold(ui, undefined, true);
     if (route) return showCourse(NODES[route]);
     if (b.id === 'depart' || (g.dev && b.id === 'start-pack')) {
@@ -441,7 +452,9 @@ export function firmament(ui, target, startRelit = true) {
   };
   ui.redrawChart = () => {
     const was = root.contains(document.activeElement) && document.activeElement.id;
+    const expanded = root.querySelector('#course-details details[open]');
     draw();
+    if (expanded) root.querySelector('#course-details details')?.setAttribute('open', '');
     if (was) (document.getElementById(was) || $('#to-gear')).focus({ preventScroll: true });
   };
   draw();

@@ -4,7 +4,7 @@ import { decode, mergeAccount, newAccount } from '../js/saves.js';
 import { BAG_SIZE, makeItem, SLOTS, starter, scrapValue } from '../js/items.js';
 import { donors, inBuild, protectedItem, scrapBag } from '../js/inventory.js';
 import { practiceCrew, practiceKit } from '../js/practice.js';
-import { applyBuild, buildAt, buildName, copyBuild, forgetBuild, planBuild, rememberBuild, syncLeap, wearingBuild } from '../js/loadouts.js';
+import { applyBuild, buildAt, buildName, buildSelection, copyBuild, forgetBuild, planBuild, rememberBuild, syncLeap, wearingBuild } from '../js/loadouts.js';
 
 function fixture() {
   const crew = newAccount(), h = crew.heroes[0], c = crew.chart;
@@ -16,6 +16,22 @@ function fixture() {
   const b = rememberBuild(h, 0, 'Second Fall');
   return { h, c, b, crew };
 }
+
+test('the Firmament identifies a full build first, then an unambiguous gear match', () => {
+  const { h } = fixture();
+  h.socket.eclipse = false;
+  assert.deepEqual(buildSelection(h), { index: 0, title: 'Second Fall', label: 'Gear from' });
+  rememberBuild(h, 4, 'Return');
+  assert.deepEqual(buildSelection(h), { index: 4, title: 'Return', label: 'Equipped' });
+  h.mods.leap = null;
+  assert.equal(buildSelection(h).title, 'Custom outfit');
+  forgetBuild(h, 0);
+  assert.deepEqual(buildSelection(h), { index: 4, title: 'Return', label: 'Gear from' });
+  h.bag.push({ ...h.gear.sword });
+  assert.equal(buildSelection(h).title, 'Custom outfit');
+  forgetBuild(h, 4);
+  assert.equal(buildSelection(h).index, 0);
+});
 
 test('saved builds share real gear, copy choices and only spend the saved points after levelling', () => {
   const { h, c, b } = fixture(), sword = h.gear.sword;
