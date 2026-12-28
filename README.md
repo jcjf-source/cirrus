@@ -102,7 +102,9 @@ Select a previous attempt to compare damage sources, time, incoming hits, dodges
 
 Watch for your keystone crests during combat. **One Perfect Blow** marks the third swing with **III** through its charge. **Severance** marks Black Chain when a bleeding target is in reach with time for another tick. Aim, movement and guards can still change the outcome. **Midnight Toll** shows the seconds taken off Nightfall and **Bottled Thunder** shows the time added to Roar, including partial gains near the cap.
 
-After you equip a keystone, open **Combat report → Stars**. Compare the effects of two attempts, including life spent on Blood Price, dodges refunded by Thread the Needle, Nightfall cooldown saved and bleeds consumed by Black Chain. **How it works** shows the trade-off. The star chart also shows the leading measurement from the last completed attempt with that keystone.
+Open **Combat report → Stars** to see up to three **Keystones to try**. A suggestion points to something you did during the selected attempt, such as landing perfect dodges or hooking a bleeding enemy. Select **View path** to see the cost and trade-off before spending any points. **Stars → Keystones** puts suggestions from your last completed fight first. The game skips stars you already have or used in that fight. Suggestions stay in this tab.
+
+After you equip a keystone, compare the effects of two attempts, including life spent on Blood Price, dodges refunded by Thread the Needle, Nightfall cooldown saved and bleeds consumed by Black Chain. **How it works** shows the trade-off. The star chart also shows the leading measurement from the last completed attempt with that keystone.
 
 Each damage figure counts actual hits while that effect applied. One sword strike may qualify for several keystones, so the numbers overlap. The critical hit counter for Perpetual Motion skips swings already guaranteed by a perfect dodge or perfectly timed release. Cooldown totals count only the remaining time on the affected skills. The tab keeps the same six attempts as the rest of the report.
 
@@ -379,6 +381,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/combat_report.js`, `js/report_book.js` | Per-attempt damage, defeat advice, comparisons, performance sampling and report export |
 | `js/star_record.js`, `js/star_results.js` | Keystone events, per-attempt effects and suggestions for unused bonuses |
 | `js/star_cues.js` | Keystone readiness and time gains on the combat controls |
+| `js/star_suggestions.js` | Evidence from a single attempt for paths to consider |
 | `js/voyage_spoils.js` | Drop history and current item locations for report links |
 | `tools/reports.html`, `tools/reports.mjs`, `tools/reports.css`, `tools/report-data.mjs` | Local playtest viewer, encounter comparisons and rematch costs |
 | `js/skill_rules.js`, `js/sheet.js`, `js/stat_panel.js` | Shared combat rules, stat sources and comparisons for gear, skills and builds |

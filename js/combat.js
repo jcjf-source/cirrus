@@ -64,7 +64,7 @@ export const Combat = (Base) =>
       if (e.broke > 0) d *= 1.25;
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
-      const shield = e.shield, lowTarget = s.headsman && finishing(e);
+      const shield = e.shield, lowTarget = finishing(e);
       d = this.damageFoe(e, d);
       if (!d) return;
       this.report?.strike(this.s, e, d, crit, o, s, p, lowTarget);

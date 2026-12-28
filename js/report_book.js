@@ -13,6 +13,7 @@ import { storedFinds } from './voyage_spoils.js';
 import { isKept, islandItems } from './hold.js';
 import { starRows } from './star_record.js';
 import { starResults } from './star_results.js';
+import { suggestStars } from './star_suggestions.js';
 import { BOSSES } from './bosses.js';
 import { NODES, clockTime } from './atlas.js';
 import { SKILLS, PALETTES, FOES, MYTHICS, colorOf, SLOTS, TRAITS } from './data.js';
@@ -305,7 +306,8 @@ export function openReport(ui, section = 'combat') {
   const wasPaused = g.paused;
   g.paused = true;
   ui.drop();
-  const hasStars = list.some(r => Object.keys(starRows(r)).length);
+  const ideas = list.map(r => suggestStars(g.s, r));
+  const hasStars = list.some((r, i) => ideas[i].length || Object.keys(starRows(r)).length);
   let index = 0, against = -1, page = section === 'stars' && !hasStars ? 'combat' : section;
   const chart = !$('voyage').hidden;
   const trigger = document.activeElement?.id || (page === 'spoils' ? 'chart-spoils' : 'chart-report');
@@ -335,7 +337,7 @@ export function openReport(ui, section = 'combat') {
           ${!spoils && list.length > 1 ? `<label>Compare with<select id="report-compare"><option value="-1">No comparison</option>${options(index)}</select></label>` : ''}
         </div>
         ${spoils ? spoilsPage(ui, r, rows, available, finds) : `${overview(r, q, stars)}
-        ${stars ? starResults(r, q, attemptLabel(index), attemptLabel(against)) : `<div class="report-spread">${outgoing(r, q)}${incoming(g, r)}</div>
+        ${stars ? starResults(r, q, attemptLabel(index), attemptLabel(against), ideas[index], g.mode === 'play') : `<div class="report-spread">${outgoing(r, q)}${incoming(g, r)}</div>
         ${extras(r)}`}
         ${list.length > 1 ? `<button id="save-recent" class="quiet">Export last ${list.length} attempts</button>` : ''}
         `}
@@ -346,6 +348,13 @@ export function openReport(ui, section = 'combat') {
       page = next;
       sfx('page');
       render(id);
+    };
+    for (const b of dialog.querySelectorAll('[data-star-idea]')) b.onclick = () => {
+      dialog.close();
+      ui.star = ui.starGoal = b.dataset.starIdea;
+      if (chart) ui.openFromChart('stars', trigger);
+      else ui.open('stars');
+      document.querySelector('#chart .sel')?.focus({ preventScroll: true });
     };
     if ($('review-island')) $('review-island').onclick = () => {
       dialog.close();
@@ -397,6 +406,9 @@ export function openReport(ui, section = 'combat') {
   against = suggest();
   render();
   dialog.onclose = () => {
+    // A native close event can run on the frame after the player has
+    // already reopened the same dialog. Leave the new contents intact.
+    if (dialog.open) return;
     if (!wasPaused && g.mode === 'dead') g.paused = false;
     dialog.replaceChildren();
   };

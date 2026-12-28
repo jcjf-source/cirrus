@@ -21,6 +21,9 @@ const empty = {
 export const keystones = Object.keys(empty);
 
 export class StarRecord {
+  // Read only by the in-game guide. Keep these observations separate
+  // from equipped effects so they never count as uses or enter exports.
+  observed = { hooks: 0, nightSpend: 0, flasks: 0, ordinary: 0, low: 0, roar: 0, finish: 0, skills: 0 };
   // Register a new setup mid-attempt without discarding earlier actions.
   wear(talents) {
     for (const k of keystones) if (talents[k]) this.row(k);
@@ -28,7 +31,13 @@ export class StarRecord {
   row(k) {
     return this[k] ??= { ...empty[k] };
   }
-  strike(s, p, o, lowTarget, landed) {
+  strike(s, p, o, lowTarget, landed, foe) {
+    const seen = this.observed, low = lowLife(s, p);
+    if (lowTarget) seen.finish += landed;
+    if (low) seen.low += landed;
+    if (p.roar > 0) seen.roar += landed;
+    if (SKILLS[o.src]) seen.skills += landed;
+    if (o.src === 'chain' && !o.proc && !o.dot && foe?.hp > 0 && foe.bleed >= 0.5) seen.hooks++;
     if (s.headsman) {
       const row = this.row('cK');
       row.hits++;
@@ -43,7 +52,7 @@ export class StarRecord {
       row.heavy++;
       row.damage += landed;
     }
-    if (s.eclipse && lowLife(s, p)) {
+    if (s.eclipse && low) {
       const row = this.row('eK');
       row.boosted++;
       row.damage += landed;
@@ -61,6 +70,7 @@ export class StarRecord {
     if (s.naked) this.row('dK').lost += Math.min(damage, p.hp);
     // Lethal moves bypass both forms of damage mitigation.
     if (lethal) return;
+    if (damage > 0) this.observed.ordinary++;
     if (s.immovable) {
       const row = this.row('hK');
       row.softened++;
@@ -78,11 +88,14 @@ export class StarRecord {
     row.charges += charges;
     row.saved += seconds;
   }
-  paid(life, seconds) {
+  paid(life, seconds, duringNight = 0) {
+    this.observed.nightSpend += duringNight;
     if (life > 0) this.row('bK').paid += life;
     if (seconds > 0) this.row('eK2').saved += seconds;
   }
-  drink(seconds) {
+  drink(seconds, before) {
+    if (before <= 7) this.observed.flasks++;
+    if (seconds == null) return;
     const row = this.row('wK2');
     row.drinks++;
     row.granted += seconds;

@@ -63,7 +63,7 @@ export const Powers = (Base) =>
       if (this.st.blood) p.hp = Math.max(1, p.hp - paid * BLOOD_COST * this.st.life);
       else p.um -= paid;
       payToll(this.st, p, id, paid);
-      this.report?.starLog?.paid(hp - p.hp, night - (p.cds.night || 0));
+      this.report?.starLog?.paid(hp - p.hp, night - (p.cds.night || 0), id !== 'night' && night > 0 ? paid : 0);
     }
     spent() {
       return this.st.blood ? this.p.hp <= this.st.life * 0.04 : this.p.um <= 0;
@@ -80,7 +80,7 @@ export const Powers = (Base) =>
         this.fx.roar(this.p.x, this.p.z, 4);
         sfx('roar', 0.65);
       }
-      if (this.st.bottled) this.report?.starLog?.drink(this.p.roar - roar);
+      this.report?.starLog?.drink(this.st.bottled ? this.p.roar - roar : null, roar);
     }
 
     /* ---------- dealing ---------- */

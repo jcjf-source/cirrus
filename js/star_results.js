@@ -1,7 +1,7 @@
 // Summaries use only the attempt. Looking at yesterday’s loadout with a
 // different set of stars today must never reinterpret an earlier result.
 import { TALENTS } from './stars.js';
-import { starCrest } from './star_preview.js';
+import { starCount, starCrest } from './star_preview.js';
 import { keystones, starRows } from './star_record.js';
 
 const n = value => Math.round(value).toLocaleString('en-GB');
@@ -53,10 +53,24 @@ export function lastStarResult(history, key) {
   return '';
 }
 
-export function starResults(r, against, currentLabel = 'Attempt', otherLabel = 'Other') {
+function ideas(picks, playable) {
+  if (!picks.length) return '';
+  return `<div class="report-keystones">
+    <h3>Keystones to try</h3>
+    <p>Based on this attempt. ${playable ? 'Preview a path without spending points.' : 'Find these in Stars after you rise.'}</p>
+    <div class="key-grid star-ideas">${picks.map(({ k, why, cost }) => `<section class="star-performance star-idea">
+      <div class="key-heading"><img src="${starCrest(k)}" alt="" draggable="false">
+        <h4>${TALENTS[k].name}</h4></div>
+      <p>${why}</p><p>${TALENTS[k].text}.</p>
+      ${playable ? `<button data-star-idea="${k}" class="quiet" aria-label="View path to ${TALENTS[k].name} · ${starCount(cost)}">View path · ${starCount(cost)}</button>` : ''}
+    </section>`).join('')}</div></div>`;
+}
+
+export function starResults(r, against, currentLabel = 'Attempt', otherLabel = 'Other', picks = [], playable = false) {
   const current = starRows(r), prior = starRows(against);
   const keys = [...Object.keys(current), ...keystones.filter(k => !current[k] && prior[k])];
-  if (!keys.length) return '<p class="report-empty">No keystones used. Choose another attempt to see its effects.</p>';
+  const suggestions = ideas(picks, playable);
+  if (!keys.length) return suggestions || '<p class="report-empty">No keystones used. Choose another attempt to see its effects.</p>';
   const card = k => {
     const x = current[k], y = prior[k];
     const rows = starMetrics[k](x || y), comparison = y && starMetrics[k](y);
@@ -78,5 +92,5 @@ export function starResults(r, against, currentLabel = 'Attempt', otherLabel = '
     <p>Damage shows what landed while a keystone applied. Several stars can affect one hit.${against ? ' A dash means the star was absent.' : ''}</p>
     <div class="key-grid">${keys.map(card).join('')}</div>
     <p class="report-foot">Only the time actually restored counts, across all affected skills. A blow that kills outright ignores damage reduction. Switching stars during a fight keeps the earlier results.</p>
-  </div>`;
+  </div>${suggestions}`;
 }

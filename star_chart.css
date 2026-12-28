@@ -137,6 +137,8 @@
 .guide-star.on strong { color: #ffdb91; }
 .guide-star b, .route-body b { color: #ffe6ae; font: 700 20px/1.2 var(--serif); }
 .guide-star em { color: #b6dddb; font: 14px/1.4 var(--sans); }
+.guide-star:has(.star-reason) { border-color: #82bfb4; }
+.guide-star .star-reason { color: #a7ebd9; font-weight: 600; }
 .guide-empty {
   display: grid; justify-items: center; align-content: center; gap: 10px;
   grid-column: 1 / -1; padding: 20px 0;
