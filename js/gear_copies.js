@@ -3,6 +3,7 @@
 // distinct pieces in older saves. Use the live objects throughout.
 import { MYTHICS, raiseItem, statsOf } from './items.js';
 import { crafted, inBuild } from './inventory.js';
+import { wanted } from './wanted.js';
 
 const powers = new Map(MYTHICS.map(m => [m.id, m]));
 
@@ -38,9 +39,10 @@ export function gearCopies(hero) {
     const locked = !!(wearing || it.locked || build);
     const value = wearing ? 1 : rate(it);
     const upgrade = !wearing && (!hero.gear[it.slot] || value > 1.01);
-    const preserving = !!(locked || crafted(it) || it.champion || it.signature || it.trophy || upgrade);
+    const match = wanted(hero, it);
+    const preserving = !!(locked || crafted(it) || it.champion || it.signature || it.trophy || upgrade || match);
     const learn = it.rarity === 3 && !hero.codex[it.myth] ? powers.get(it.myth) : null;
-    const row = { it, place, group, build, locked, value, upgrade, preserving, learn };
+    const row = { it, place, group, build, locked, value, upgrade, preserving, learn, match };
     group.rows.push(row);
     group.level = Math.max(group.level, it.il);
     byItem.set(it, row);

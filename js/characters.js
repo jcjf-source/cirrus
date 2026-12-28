@@ -53,8 +53,8 @@ export function switchWarning(g) {
   if (g.mode !== 'play' || g.docked) return '';
   const messages = [];
   if (!g.s.finished) messages.push('Switching ends this attempt. You keep your gear and experience but restart this voyage at the landing.');
-  if (g.loot?.some(l => !l.gone && !isKept(l.it)))
-    messages.push('Collect any loose drops you want to keep. Only champion prizes, set pieces and mythics go to the hold automatically.');
+  if (g.loot?.some(l => !l.gone && !isKept(l.it, g.s)))
+    messages.push('Collect any loose drops you want to keep. The ship keeps champion prizes, set pieces, mythics and wanted rolls automatically.');
   return messages.join(' ');
 }
 

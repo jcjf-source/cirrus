@@ -1,5 +1,6 @@
 // Shared inventory rules for the bag, auto-scrap and the forge.
 import { AFF, BAG_SIZE, affixPool, affixRange, canReroll, itemLines } from './items.js';
+import { wanted } from './wanted.js';
 
 // A legacy save can contain two pieces with the same persistent id.
 // Bind cells and keyboard focus to the exact live object without rewriting
@@ -36,11 +37,11 @@ export function equipStored(hero, it, place = 'bag') {
 export const inBuild = (hero, it) => hero.builds?.some((b) => b.gear[it.slot] === it.id) || false;
 export const crafted = (it) => it.temper > 0 || it.recut > 0 || !!it.raised || !!it.graft || (it.rarity === 2 && it.myth);
 export const protectedItem = (hero, it) => !!(it.locked || inBuild(hero, it) || it.rarity === 3 ||
-  it.set || it.trophy || it.signature || crafted(it));
+  it.set || it.trophy || it.signature || crafted(it) || wanted(hero, it));
 export const manualOnly = (it) => !!(it?.trophy || it?.locked || it?.signature);
 
 export const BAG_VIEWS = {
-  all: 'All items', fresh: 'New', upgrade: 'Upgrades', locked: 'Locked', builds: 'In builds',
+  all: 'All items', fresh: 'New', upgrade: 'Upgrades', wanted: 'Wanted rolls', locked: 'Locked', builds: 'In builds',
   champion: 'Champion prizes', signature: 'Boss rares', trophy: 'Trophies', set: 'Set pieces', myth: 'Mythic powers',
   rare: 'Plain rares', crafted: 'Forged', scrap: 'Scrappable',
 };
@@ -51,6 +52,7 @@ export function bagMatches(hero, it, slot, view, better) {
   switch (view) {
     case 'all': return true;
     case 'upgrade': return better;
+    case 'wanted': return wanted(hero, it);
     case 'scrap': return !protectedItem(hero, it) && !better;
     case 'rare': return plainRare(it) && !it.myth;
     case 'builds': return inBuild(hero, it);

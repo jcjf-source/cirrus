@@ -8,6 +8,7 @@ import { wearSuggested, scrapQuote } from './bag_plan.js';
 import { deliverDrops, onIsland, pickedUp, reserveDrop } from './hold.js';
 import { protectedItem, manualOnly, graft, scrapBag, equipStored, unequip } from './inventory.js';
 import { stowDrop } from './gear_copies.js';
+import { wanted, readWanted } from './wanted.js';
 
 function setDropSift(drop, sift) {
   drop.sift = sift;
@@ -154,7 +155,7 @@ export const Loot = (Base) =>
     // Give the player a look at each champion prize before they decide
     // whether to scrap it. Ordinary bag and forge rules still apply.
     sifts(it) {
-      return !it.champion && it.rarity < (this.s.sift || 0) && !protectedItem(this.s, it) && !this.better(it);
+      return !it.champion && it.rarity < (this.s.sift || 0) && !onIsland(this.s, it) && !protectedItem(this.s, it) && !this.better(it);
     }
     setSift(n) {
       this.s.sift = Math.max(0, Math.min(3, n | 0));
@@ -168,6 +169,24 @@ export const Loot = (Base) =>
       this.s.stowCopies = !!enabled;
       for (const drop of this.loot) delete drop.bagBlocked;
       this.save();
+    }
+    setWanted(rule) {
+      if (rule === null) delete this.s.wanted;
+      else {
+        const next = readWanted(rule);
+        if (!next) return false;
+        this.s.wanted = next;
+      }
+      // A new preference can rescue a drop already drifting towards the
+      // player as shards. Never hide it again if the rule changes.
+      for (const l of this.loot) {
+        if (l.gone || l.it.coin || !wanted(this.s, l.it)) continue;
+        reserveDrop(this.s, l.it);
+        if (l.sift) setDropSift(l, false);
+        delete l.bagBlocked;
+      }
+      this.save();
+      return true;
     }
     // the same rule for what is already in the bag; returns the items, so the interface can show how many
     weaker(below = 3) {
@@ -261,7 +280,7 @@ export const Loot = (Base) =>
       this.fullMessage = '';
     }
     take(it) {
-      const stow = stowDrop(this.s, it);
+      const stow = this.s.bag.length >= D.BAG_SIZE && wanted(this.s, it) || stowDrop(this.s, it);
       if (!stow && this.s.bag.length >= D.BAG_SIZE) return false;
       this.clearBagReminder();
       this.report?.spoils?.note(it, 'taken');

@@ -13,7 +13,7 @@ function contents(s) {
 // and two different items can have identical rolls or identical old IDs.
 function checkpoint(s) {
   const items = contents(s);
-  const state = () => JSON.stringify([s.gear, s.bag, s.parcel, s.shards, s.codex, s.builds, s.lvl, s.talents]);
+  const state = () => JSON.stringify([s.gear, s.bag, s.parcel, s.shards, s.codex, s.builds, s.lvl, s.talents, s.wanted]);
   const stamp = state();
   return hero => hero === s && stamp === state() && contents(s).every((it, i) => it === items[i]);
 }
@@ -46,7 +46,7 @@ export function reviewStoredScrap(s, items) {
   for (const row of rows) {
     const { group, it } = row;
     if (!all.has(group)) all.set(group, group.rows.every(r => wanted.has(r.it)));
-    row.caution = caution(row, all.get(group));
+    row.caution = [row.match && 'Wanted roll', caution(row, all.get(group))].filter(Boolean).join(' · ');
     if (row.caution) risks++;
     if (row.learn) powers.add(row.learn);
     if (row.place === 'bag') freed++;

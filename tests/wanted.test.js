@@ -1,0 +1,134 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { AFF, BAG_SIZE, MYTHICS, affixRange, makeItem, scrapValue } from '../js/items.js';
+import { newAccount, decode } from '../js/saves.js';
+import { matchesRoll, possibleSlots, quality, readWanted, wanted, wantedLine } from '../js/wanted.js';
+import { protectedItem, bagMatches } from '../js/inventory.js';
+import { scrapQuote } from '../js/bag_plan.js';
+import { gearCopies, stowDrop, toLearn } from '../js/gear_copies.js';
+import { reviewStoredScrap } from '../js/gear_scrap.js';
+import { isKept, reserveDrop, pickedUp, deliverDrops, withHold, islandItems, collectIslandItems } from '../js/hold.js';
+import { pickupLabel } from '../js/discovery.js';
+
+const target = { stats: ['crit', 'aspd', 'bossd'], slot: '', rarity: 2, minimum: 75, needed: 2 };
+const top = (k, il) => affixRange(k, il)[1];
+function rolled(il, rarity = 2) {
+  const item = makeItem(il, rarity, 'sword', rarity === 3 ? MYTHICS.find(m => m.id === 'horizon') : null);
+  item.st = { crit: top('crit', il), aspd: top('aspd', il) };
+  return item;
+}
+const reload = a => decode(JSON.stringify(a));
+
+test('every roll uses the displayed range at its own level, including rounded small percentages', () => {
+  for (const k in AFF) for (const il of [1, 3, 8, 17, 26, 38, 53]) {
+    const slot = AFF[k][2].split(' ')[0];
+    const [low, high] = affixRange(k, il);
+    const stat = value => ({ il, rarity: 2, slot, st: { [k]: value } });
+    assert.equal(quality(stat(high), k).percent, 100, k);
+    assert.equal(quality(stat(low), k).percent, high === low ? 100 : 0, k);
+    const rule = { ...target, needed: 1, stats: [k] };
+    for (const fraction of [0, 0.5, 0.75, 1]) {
+      const item = stat(low + (high - low) * fraction);
+      assert.equal(matchesRoll(rule, item), fraction >= 0.75 || high === low);
+      assert.equal(matchesRoll({ ...rule, minimum: 100 }, item), fraction === 1 || high === low);
+    }
+  }
+  const it = rolled(1);
+  it.st.crit = 0.06;
+  assert.equal(quality(it, 'crit').percent, 75);
+  assert.ok(wantedLine(target, it, 'crit'));
+  assert.ok(matchesRoll(target, it));
+  it.imp = { crit: 0.1 };
+  delete it.st.crit;
+  assert.equal(matchesRoll(target, it), false);
+  assert.equal(matchesRoll(target, { ...it, slot: 'boots', st: { crit: 1, aspd: 1 } }), false);
+  assert.equal(matchesRoll(target, { coin: 2 }), false);
+});
+
+test('only attainable combinations and valid slots, rarities and thresholds survive import', () => {
+  assert.deepEqual(possibleSlots(target.stats, 3), ['sword']);
+  assert.deepEqual(possibleSlots(['s_chain', 'ms'], 2), []);
+  const crew = newAccount(), h = crew.heroes[0];
+  for (const bad of [
+    null, 1, 'crit', [], {}, { stats: [] }, { stats: ['crit', 'crit'] }, { stats: ['crit', 'toString'] },
+    { stats: ['crit', 'constructor'] }, { stats: ['crit', 'ms', 'inc', 'area', 'loh'] },
+    { stats: ['s_chain', 'ms'] }, { needed: -1 }, { needed: 0 }, { needed: 3.5 }, { needed: 4 },
+    { slot: 'boots' }, { slot: 'staff' }, { minimum: 10 }, { rarity: 99 }, { rarity: '2' },
+  ]) {
+    h.wanted = bad && bad.constructor === Object && Object.keys(bad).length ? { ...target, ...bad } : bad;
+    assert.equal(readWanted(h.wanted), undefined);
+    assert.equal(reload(crew).heroes[0].wanted, undefined);
+  }
+  h.wanted = { ...target, slot: 'sword', extra: 13 };
+  const saved = reload(crew).heroes[0].wanted;
+  assert.deepEqual(saved, { ...target, slot: 'sword' });
+  assert.ok(matchesRoll(saved, rolled(4)));
+  assert.equal(matchesRoll(saved, rolled(4, 1)), false);
+  assert.equal(matchesRoll({ ...saved, slot: 'ring' }, rolled(4)), false);
+  assert.equal(matchesRoll({ ...saved, rarity: 3 }, rolled(4)), false);
+});
+
+test('wanted affixes survive bulk scrap, automatic stow and duplicate selection even at the lowest gear score', () => {
+  const h = newAccount().heroes[0];
+  h.gear.sword = rolled(30, 3);
+  h.stowCopies = true;
+  const low = rolled(1, 3), rare = rolled(1), plain = rolled(1);
+  low.dmg = [1, 1];
+  plain.st = { life: 1 };
+  h.bag.push(rare, plain);
+  h.parcel.push(low);
+  assert.ok(gearCopies(h).byItem.get(low).spare);
+  h.wanted = target;
+  const group = gearCopies(h);
+  assert.ok(group.byItem.get(low).match);
+  assert.ok(!group.byItem.get(low).spare);
+  assert.deepEqual(toLearn(group.stored), []);
+  assert.ok(!stowDrop(h, low));
+  assert.ok(wanted(h, rare) && protectedItem(h, rare));
+  assert.ok(bagMatches(h, rare, '', 'wanted', false));
+  assert.ok(!bagMatches(h, rare, '', 'scrap', false));
+  assert.equal(scrapQuote(h, [rare], 3), null);
+  assert.equal(scrapQuote(h, [plain], 3), scrapValue(plain));
+  assert.equal(pickupLabel(rare, false, true, true), 'Wanted · In hold · Rare');
+  const plan = reviewStoredScrap(h, [low, rare]);
+  assert.equal(plan.risks, 2);
+  assert.ok(plan.rows.every(r => r.caution.startsWith('Wanted roll')));
+  const last = rolled(2, 3);
+  last.myth = 'daybreak';
+  h.bag.push(last);
+  assert.equal(reviewStoredScrap(h, [last]).rows[0].caution, 'Wanted roll · Last copy');
+  h.bag.pop();
+  assert.equal(plan.apply(h), null);
+  const undo = plan.apply(h, true);
+  assert.ok(undo(h));
+  assert.ok(h.parcel.includes(low) && h.bag.includes(rare));
+  const stale = reviewStoredScrap(h, [plain]);
+  delete h.wanted;
+  assert.equal(stale.apply(h), null);
+});
+
+test('a reserved wanted drop never duplicates or becomes loose when changing preferences, sailing or reloading', () => {
+  const crew = newAccount(), h = crew.heroes[0];
+  h.finished = true;
+  const it = rolled(7), other = rolled(9);
+  assert.equal(reserveDrop(h, it), false);
+  h.wanted = target;
+  assert.ok(reserveDrop(h, it) && reserveDrop(h, other));
+  assert.ok(!reserveDrop(h, other));
+  assert.equal(withHold(crew, h).heroes[0].parcel.length, 2);
+  delete h.wanted;
+  assert.ok(isKept(it, h));
+  assert.ok(!isKept(it, newAccount().heroes[0]));
+  const g = { mode: 'play', paused: true, s: h, report: { result: 'clear' }, loot: [{ it }] };
+  assert.deepEqual(islandItems(g), []);
+  assert.deepEqual(collectIslandItems(g, [it]), []);
+  pickedUp(h, it);
+  h.bag.push(it);
+  while (h.bag.length < BAG_SIZE) h.bag.push(makeItem(1, 1, 'helm'));
+  const saved = reload(withHold(crew, h)).heroes[0];
+  assert.equal(saved.bag.length, BAG_SIZE);
+  assert.deepEqual(saved.parcel.map(o => o.id), [other.id]);
+  assert.deepEqual([...deliverDrops(h)], [other]);
+  assert.equal(deliverDrops(h), null);
+  assert.deepEqual(reload(crew).heroes[0], saved);
+});

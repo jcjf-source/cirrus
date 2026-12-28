@@ -113,7 +113,7 @@ function sailingNote(g) {
   if (g.dev) return '';
   if (!g.s.finished) return g.s.first ? 'Back returns to the opening fight. Sailing replaces it.' :
     'Sailing now leaves your current fight.';
-  const left = g.loot?.filter(l => !l.sift && !l.it.coin && !isKept(l.it)).length;
+  const left = g.loot?.filter(l => !l.sift && !l.it.coin && !isKept(l.it, g.s)).length;
   if (!left) return '';
   if (islandItems(g).length) {
     const full = g.s.bag.length >= BAG_SIZE ? 'Bag full · ' : '';

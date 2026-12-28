@@ -6,6 +6,7 @@ import { matchingItems } from './bag_query.js';
 import { gearCopies, toLearn } from './gear_copies.js';
 import { compareRolls, copyDetails, copyTag, number, placeName, rollOptions } from './gear_compare.js';
 import { reviewGear } from './gear_review.js';
+import { editWanted } from './wanted_panel.js';
 import { moveStored } from './hold.js';
 import { openSheet } from './stat_panel.js';
 import { sfx } from './audio.js';
@@ -16,6 +17,7 @@ const tabs = {
   copies: ['Copies', row => row.group.rows.length > 1],
   learn: ['To learn', row => row.learn],
   better: ['Upgrades', row => row.upgrade],
+  wanted: ['Wanted', row => row.match],
 };
 const count = n => n === 1 ? '1 item' : n + ' items';
 const option = ([k, v]) => `<option value="${k}">${v}</option>`;
@@ -27,7 +29,10 @@ function layout() {
     </div>
     <div class="sort-bar">
       <div class="bag-filter">
-        <input id="sort-search" type="search" maxlength="80" class="item-search" placeholder="Search gear, powers, stats…" aria-label="Search gear, powers or stats" autocomplete="off" spellcheck="false">
+        <div class="sort-find">
+          <input id="sort-search" type="search" maxlength="80" class="item-search" placeholder="Search gear, powers, stats…" aria-label="Search gear, powers or stats" autocomplete="off" spellcheck="false">
+          <button class="quiet" id="sort-wanted" aria-label="Choose wanted rolls">Wanted rolls</button>
+        </div>
         <select id="sort-slot" aria-label="Equipment slot">${[['', 'All slots'], ...Object.entries(SLOTS)].map(option).join('')}</select>
         <select id="sort-place" aria-label="Storage location"><option value="">Bag + hold</option><option value="bag">Bag</option><option value="hold">Hold</option></select>
       </div>
@@ -42,7 +47,7 @@ function layout() {
           <button class="quiet" id="sort-spares">Select spares</button>
           <button id="sort-help" aria-label="How are spares chosen?" aria-expanded="false" aria-controls="sort-hint">?</button>
         </div>
-        <div id="sort-hint" hidden>Spares are duplicate mythics or set pieces. We keep the best gear score now and at equal level before tempering. We also keep worn gear, upgrades, champion prizes, forged pieces, locks and saved builds. Percentages compare each item with what you wear. Use ↑ and ↓ to inspect, Space to select and Tab to reach the actions.</div>
+        <div id="sort-hint" hidden>Spares are duplicate mythics or set pieces. We keep the best gear score now and at equal level before tempering. We also keep worn gear, upgrades, wanted rolls, champion prizes, forged pieces, locks and saved builds. Percentages compare each item with what you wear. Use ↑ and ↓ to inspect, Space to select and Tab to reach the actions.</div>
         <div id="sort-list" class="scroll" role="group" aria-label="Stored items"></div>
       </section>
       <section class="sort-right">
@@ -102,7 +107,7 @@ export function manageGear(ui, { start, closed } = {}) {
   const list = $('sort-list'), info = $('sort-info'), search = $('sort-search');
   const views = [...modal.querySelectorAll('[data-view]')], picked = new Set();
   let stock = gearCopies(hero), visible, free, spares, focus = start, view = 'all';
-  let dirty = false, undo = null;
+  let dirty = false, undo = null, ranges = false;
   const compact = matchMedia('(max-width: 720px)');
   const single = () => compact.matches && modal.classList.contains('detail') && !picked.size;
 
@@ -150,6 +155,8 @@ export function manageGear(ui, { start, closed } = {}) {
     info.scrollTop = 0;
     function compare(nextFocus) {
       $('roll-facts').innerHTML = compareRolls(hero, row, choices, other, equal);
+      $('show-ranges').checked = ranges;
+      $('show-ranges').onchange = e => { ranges = e.target.checked; };
       if (!choices.length) return;
       $('compare-copy').onchange = e => { other = Number(e.target.value); compare('compare-copy'); };
       $('base-roll').onchange = e => { equal = e.target.checked; compare('base-roll'); };
@@ -231,11 +238,14 @@ export function manageGear(ui, { start, closed } = {}) {
     $('sort-space').textContent = `Bag ${hero.bag.length}/${BAG_SIZE} · Hold ${hero.parcel.length}`;
     const known = MYTHICS.filter(m => hero.codex[m.id]).length;
     $('known-powers').textContent = `${known}/${MYTHICS.length} powers remembered`;
+    $('sort-wanted').textContent = hero.wanted ? 'Edit wanted' : 'Wanted rolls';
     const place = $('sort-place').value;
     const items = stock.stored.filter(row => !place || place === row.place).map(r => r.it);
     const filtered = matchingItems(hero, items, { slot: $('sort-slot').value, search: search.value })
       .map(it => stock.byItem.get(it));
     for (const b of views) {
+      b.hidden = b.dataset.view === 'wanted' && !hero.wanted ||
+        b.dataset.view === 'learn' && known === MYTHICS.length && view !== 'learn';
       b.setAttribute('aria-pressed', String(view === b.dataset.view));
       const match = filtered.filter(tabs[b.dataset.view][1]);
       b.querySelector('b').textContent = b.dataset.view === 'learn' ? new Set(match.map(r => r.learn.id)).size : match.length;
@@ -315,6 +325,14 @@ export function manageGear(ui, { start, closed } = {}) {
   };
   for (const b of views) b.onclick = () => { view = b.dataset.view; draw(true); };
   $('sort-place').onchange = $('sort-slot').onchange = search.oninput = () => draw(true);
+  $('sort-wanted').onclick = () => editWanted(ui, () => {
+    if (g.s !== hero || !modal.open) return;
+    view = hero.wanted ? 'wanted' : 'all';
+    $('sort-place').value = $('sort-slot').value = search.value = '';
+    list.scrollTop = 0;
+    changed(hero.wanted ? '' : 'Wanted rolls turned off.', null, null, true);
+    $('sort-wanted').focus({ preventScroll: true });
+  });
   search.onkeydown = e => {
     if ((e.key === 'ArrowDown' || e.key === 'Enter') && !e.isComposing) {
       e.preventDefault();
