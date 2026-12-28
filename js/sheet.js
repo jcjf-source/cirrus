@@ -3,7 +3,7 @@
 import { SETS, ORDER, SKILLS, STAT, MYTHICS, TALENTS, itemLines, levelStats, statsOf, temperMul, armourAt } from './data.js';
 import { SIGNATURES } from './spoils.js';
 import { FRAGMENTS, omenName } from './fragments.js';
-import { DODGE_TIME, dodgeRate, skillPreview } from './skill_rules.js';
+import { DODGE_TIME, dodgeRate, flaskFactor, skillPreview } from './skill_rules.js';
 
 const format = (value, decimals = 1) => Number(value.toFixed(decimals)).toLocaleString('en-GB');
 const places = unit => unit === '×' || unit === 's' ? 2 : 1;
@@ -11,7 +11,7 @@ const visible = (v, unit) => Number((unit === '%' ? v * 100 : v).toFixed(places(
 const suffix = unit => unit === '%' || unit === 's' ? unit : '';
 const sources = {
   life: ['life', 'lifep'], roll: ['dmg'], critFactor: ['critd'], reduction: ['armour'],
-  recovery: ['regen', 'regenp'], dodge: ['dodger', 'immovable'], flask: ['flaskp'],
+  recovery: ['regen', 'regenp'], dodge: ['dodger', 'immovable', 'thread'], flask: ['flaskp', 'bottled'], skillcrit: ['crit'],
 };
 export const statText = (v, unit) => (unit === '×' ? '×' : '') + visible(v, unit).toLocaleString('en-GB') + suffix(unit);
 
@@ -32,8 +32,11 @@ function breakdown(hero, stats) {
   }
   function collect(q, name) {
     for (const [key, v] of Object.entries(q || {})) {
-      if (key === 'immovable') add(key, name, -0.5, '%');
-      else add(key, name, v, ['regenp', 'dodger', 'killheal', 'bleedm', 'crowd', 'sipx', 'cd_roar', 'cd_chain'].includes(key) ? '%' : '');
+      if (key === 'immovable') add(key, name + ' · recharge time', 0.5, '%');
+      else if (key === 'thread') add(key, name + ' · recharge time', 0.25, '%');
+      else if (key === 'bottled') add(key, name + ' · total healing', -0.2, '%');
+      else add(key, name, v, ['regenp', 'dodger', 'killheal', 'bleedm', 'crowd', 'sipx', 'cd_roar', 'cd_chain',
+        'cd_leap', 'charged', 'duel', 'twist', 'lastdrop'].includes(key) ? '%' : '');
     }
   }
   const base = levelStats(hero.lvl);
@@ -80,7 +83,9 @@ export function activePowers(hero, stats) {
   }
   for (const k of Object.keys(hero.talents)) {
     const t = TALENTS[k];
-    if (t.key || t.st?.stormeye) add('star.' + k, t.name, t.text);
+    if (t.key || t.st?.stormeye || t.st?.payback || t.st?.moonlit || t.st?.footfall ||
+        t.st?.secondwind || t.st?.deepcut || t.st?.lifeline || t.st?.rollgain || t.st?.toast || t.st?.roargain || t.st?.combo)
+      add('star.' + k, t.name, t.text);
   }
   const gem = hero.socket;
   if (gem) add([gem.id, gem.skill, gem.eclipse].join('.'), omenName(gem.id) + ' · ' +
@@ -107,7 +112,8 @@ export function heroSheet(hero, threat) {
   row(offence, 'roll', 'Average weapon roll', (s.min + s.max) / 2, '', 'Includes flat damage and tempering, before percentage bonuses.');
   row(offence, 'inc', 'Damage bonus');
   row(offence, 'aspd', 'Attack speed bonus');
-  row(offence, 'crit', 'Critical chance', s.crit, '%', s.perfect ? 'One Perfect Blow sets random critical chance to zero.' : 'Capped at 80%.');
+  row(offence, 'crit', 'Sword critical chance', s.crit, '%', s.perfect ? 'One Perfect Blow removes random sword criticals. Guaranteed criticals still work.' : 'Capped at 80%.');
+  row(offence, 'skillcrit', 'Skill critical chance', s.skillcrit, '%', 'Direct skill hits only. Capped at 80%.');
   row(offence, 'critFactor', 'Critical multiplier', 1.5 + s.critd, '×');
   row(offence, 'echo', 'Double swing chance');
   row(offence, 'area', 'Area bonus');
@@ -119,8 +125,9 @@ export function heroSheet(hero, threat) {
   row(defence, 'loh', 'Life per hit', s.loh, '', 'Direct hits only. During bosses, hit healing and regeneration share a 5% life reserve that refills by 2% of maximum life per second.');
   row(defence, 'recovery', 'Life per second', s.regen + (s.regenp || 0) * s.life, '', 'Shares the boss healing limit with life per hit. Duskwater and healing on kills are separate.');
   row(defence, 'killheal', 'Life per kill', s.killheal || 0, '%', 'Tide enemies grant a quarter of this.');
-  row(defence, 'flask', 'Duskwater healing', s.myth.oath ? 0 : 0.5 * (1 + s.flaskp), '%',
-    s.myth.oath ? 'The Broken Oath replaces healing with a damage bonus.' : 'Percentage of maximum life per drink, before omens.');
+  row(defence, 'flask', 'Duskwater healing', s.myth.oath ? 0 : 0.5 * flaskFactor(s), '%',
+    s.myth.oath ? 'The Broken Oath replaces healing with a damage bonus.' :
+      'Percentage of maximum life per drink, before omens.' + (s.bottled ? ' Half arrives immediately.' : ''));
   row(defence, 'sipx', 'Duskwater refill bonus', s.sipx || 0, '%', 'Extra refill progress from kills.');
   row(speed, 'ms', 'Movement speed bonus');
   row(speed, 'rush', 'Speed after a kill', s.rush, '%', 'Lasts three seconds.');
@@ -135,6 +142,10 @@ export function heroSheet(hero, threat) {
   row(bonus, 'execute', 'Below 30% enemy life');
   row(bonus, 'afterd', 'After dodging', s.afterd, '%', 'Lasts three seconds.');
   row(bonus, 'crowd', 'Per nearby enemy', s.crowd || 0, '%', 'Counts up to six enemies within six metres.');
+  row(bonus, 'duel', 'Single opponent', s.duel || 0, '%', 'Exactly one foe within six metres.');
+  row(bonus, 'charged', 'Charged third swing');
+  row(bonus, 'twist', 'Sword vs bleeding');
+  row(bonus, 'lastdrop', 'Sword with no flasks');
   row(bonus, 'bleedc', 'Bleed chance');
   row(bonus, 'bleedm', 'Bleed damage bonus');
   row(bonus, 'thorns', 'Thorns', s.thorns, '%', 'Weapon damage to nearby foes when struck.');

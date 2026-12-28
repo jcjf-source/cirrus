@@ -6,7 +6,10 @@ import { DropTable } from './drop_table.js';
 import { applyBuild, syncLeap } from './loadouts.js';
 import { wearSuggested, scrapQuote } from './bag_plan.js';
 import { deliverDrops, onIsland, pickedUp, reserveDrop } from './hold.js';
-import { protectedItem, manualOnly, graft, scrapBag, unequip } from './inventory.js';
+import { protectedItem, manualOnly, graft, scrapBag, equipStored, unequip } from './inventory.js';
+import { stowDrop } from './gear_copies.js';
+import { wanted, readWanted, wantedRules } from './wanted.js';
+import { lootRoute } from './loot_pin.js';
 
 function setDropSift(drop, sift) {
   drop.sift = sift;
@@ -153,7 +156,7 @@ export const Loot = (Base) =>
     // Give the player a look at each champion prize before they decide
     // whether to scrap it. Ordinary bag and forge rules still apply.
     sifts(it) {
-      return !it.champion && it.rarity < (this.s.sift || 0) && !protectedItem(this.s, it) && !this.better(it);
+      return !it.champion && it.rarity < (this.s.sift || 0) && !onIsland(this.s, it) && !protectedItem(this.s, it) && !this.better(it);
     }
     setSift(n) {
       this.s.sift = Math.max(0, Math.min(3, n | 0));
@@ -162,6 +165,33 @@ export const Loot = (Base) =>
         setDropSift(l, this.sifts(l.it));
       }
       this.save();
+    }
+    setStowCopies(enabled) {
+      this.s.stowCopies = !!enabled;
+      for (const drop of this.loot) delete drop.bagBlocked;
+      this.save();
+    }
+    setWanted(rule, piece) {
+      const next = rule === null ? null : readWanted(rule);
+      if (rule !== null && !next) return false;
+      if (piece !== undefined) {
+        if (!wantedRules(next).some(r => r.piece === piece)) return false;
+        const pin = lootRoute(this.conquest, 'piece/' + piece);
+        if (!pin) return false;
+        this.s.lootPin = pin.key;
+      }
+      if (rule === null) delete this.s.wanted;
+      else this.s.wanted = next;
+      // A new preference can rescue a drop already drifting towards the
+      // player as shards. Never hide it again if the rule changes.
+      for (const l of this.loot) {
+        if (l.gone || l.it.coin || !wanted(this.s, l.it)) continue;
+        reserveDrop(this.s, l.it);
+        if (l.sift) setDropSift(l, false);
+        delete l.bagBlocked;
+      }
+      this.save();
+      return true;
     }
     // the same rule for what is already in the bag; returns the items, so the interface can show how many
     weaker(below = 3) {
@@ -211,11 +241,14 @@ export const Loot = (Base) =>
               }
             }
           } else if (d < (l.it.champion ? 3.5 : 2.1)) {
-            if (this.s.bag.length >= D.BAG_SIZE) blocked = true;
-            else {
-              l.gone = 1;
-              this.take(l.it);
-            }
+            // Avoid rescoring a blocked item every frame. Emptying a slot,
+            // changing worn stats or toggling the rule retries the pickup.
+            const full = this.s.bag.length >= D.BAG_SIZE;
+            if (full && l.bagBlocked && l.bagBlocked === this.st) blocked = true;
+            else if (this.take(l.it) === false) {
+              l.bagBlocked = this.st;
+              blocked = true;
+            } else l.gone = 1;
           }
         }
         // once the island is dark, spoils left far behind find their way to you
@@ -252,10 +285,19 @@ export const Loot = (Base) =>
       this.fullMessage = '';
     }
     take(it) {
+      const stow = this.s.bag.length >= D.BAG_SIZE && wanted(this.s, it) || stowDrop(this.s, it, this.il());
+      if (!stow && this.s.bag.length >= D.BAG_SIZE) return false;
       this.clearBagReminder();
       this.report?.spoils?.note(it, 'taken');
       const reserved = onIsland(this.s, it);
       pickedUp(this.s, it);
+      if (stow) {
+        this.s.parcel.push(it);
+        sfx('prize');
+        this.ui.got(it, false, true);
+        this.save();
+        return true;
+      }
       this.s.bag.push(it);
       it.fresh = 1;
       sfx(it.signature || it.trophy ? 'medal' : it.rarity === 3 || it.champion || it.set ? 'prize' : 'pickup');
@@ -264,17 +306,12 @@ export const Loot = (Base) =>
       this.ui.got(it, bare);
       if (bare) this.equip(it, true);
       else if (reserved) this.save(); // Move the saved copy from the hold to the bag immediately.
+      return true;
     }
-    equip(it, quiet) {
-      const s = this.s,
-        old = s.gear[it.slot],
-        i = s.bag.indexOf(it);
-      if (i < 0) return;
-      s.bag.splice(i, 1);
-      if (old) s.bag.splice(i, 0, old);
-      s.gear[it.slot] = it;
-      delete it.fresh;
+    equip(it, quiet, place = 'bag') {
+      if (!equipStored(this.s, it, place)) return false;
       this.gearChanged(quiet);
+      return true;
     }
     unequip(it) {
       if (!unequip(this.s, it)) return false;
@@ -294,14 +331,15 @@ export const Loot = (Base) =>
       if (!quiet) sfx('equip');
       this.save();
     }
-    wearBuild(index) {
+    wearBuild(index, part) {
       const fraction = this.p ? this.p.hp / this.st.life : 1;
       const leap = this.s.mods.leap;
-      const result = applyBuild(this.s, this.conquest, index);
+      const result = applyBuild(this.s, this.conquest, index, part);
       if (!result.change) return result;
       this.stats();
       if (this.p) this.p.hp = Math.min(1, fraction) * this.st.life;
       syncLeap(this.p, leap, this.s.mods.leap, this.cdOf('leap'));
+      D.syncStarEffects(this.p, this.st, this.pw);
       if (this.practice) this.practice.kit = '';
       this.dressHero();
       result.persisted = this.dev || this.save();

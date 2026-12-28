@@ -28,7 +28,7 @@ test('all six kits use the equipped stats and stay unchanged when inspecting the
       const s = skills[key];
       assert.equal(s.locked, lvl < SKILLS[key].lvl);
       assert.equal(s.cd, skillCooldown(stats, key));
-      near(s.cost, skillCost(stats, key) * (s.life ? 0.3 : 1));
+      near(s.cost, skillCost(stats, key) * (s.life ? 0.2 : 1));
       near(s.hit, (s.low + s.high) / 2);
       assert.ok(!/NaN|Infinity|undefined/.test(skillFacts(stats, key, h.mods[key])));
     }
@@ -98,8 +98,8 @@ test('recharge, reduced costs and resource swaps stay explicit for each skill', 
   assert.equal(skillPreview(s, 'night').cost, 30);
   s.blood = 1;
   assert.equal(skillPreview(s, 'night').life, true);
-  assert.equal(skillPreview(s, 'night').cost, 9);
-  assert.match(skillFacts(s, 'whirl'), /2\.7%.*life\/s/);
+  assert.equal(skillPreview(s, 'night').cost, 6);
+  assert.match(skillFacts(s, 'whirl'), /1\.8%.*life\/s/);
   const roar = skillPreview(s, 'roar');
   near(roar.cd, 9.6);
   assert.equal(roar.duration, 10);
@@ -117,8 +117,9 @@ test('caps and keystones are applied even when there are conflicting item lines'
   assert.equal(groups.Survival.evade.value, 0.35);
   assert.equal(groups.Sword.crit.value, 0.8);
   assert.equal(groups['Movement and resources'].cdr.value, 0.5);
-  near(groups['Movement and resources'].dodge.value, 1.1 / 1.25 * 2);
-  near(dodgeRate({ immovable: 1, dodger: 0.25 }, true), 1.25 / 3);
+  near(groups['Movement and resources'].dodge.value, 1.1 / 1.25 * 1.5);
+  near(dodgeRate({ immovable: 1, dodger: 0.25 }, true), 1.25 / 1.5 * 2 / 3);
   h.talents.pK = 1;
   assert.equal(heroSheet(h, 6).groups.Sword.crit.value, 0);
+  assert.equal(heroSheet(h, 6).groups.Sword.skillcrit.value, 0.8);
 });

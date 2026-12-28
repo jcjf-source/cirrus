@@ -340,6 +340,41 @@ const COMMON = {
   },
 };
 
+// Warm wax, paper, brass and cold glass share the same impact time and
+// footprint as the common moves. Keep their debris clear of the next cue.
+function material(a, b, stuff, particle, bolt = 0) {
+  const colours = [b, CREAM, a];
+  return {
+    ...COMMON, a, b, stuff, bolt, bits: [particle, colours],
+    land(fx, x, z, r) {
+      if (stuff === 2) ground(fx, x, z, r, a, b, { heave: 4, dust: b });
+      else {
+        fx.blast(x, z, r, a, b);
+        fx.ring(x, z, r, b, 0.38);
+      }
+      fx.scatter(particle, x, 0.3, z, 13, colours, 4, { r: r * 0.64, l0: 0.26, l1: 0.72, up: 1.3 });
+    },
+    lane(fx, from, to, width, yaw, len) {
+      fx.lance(from.x, from.z, yaw, len, width, a, b, { dur: 0.36 });
+      fx.strew(particle, 17, along(from, to), 0.45, colours, 3, { r: width * 0.4, l0: 0.28, l1: 0.72 });
+    },
+    sweep(fx, o, yaw, r, half, dir) {
+      fx.arc(o.x, 1.1, o.z, yaw, r, 2 * half, dir, a, b);
+      fx.strew(particle, 14, rim(o, yaw, r, half), 1, colours, 3, { push: 3, l0: 0.27, l1: 0.61 });
+    },
+  };
+}
+Object.assign(KIN, {
+  wick: material(0x641c0e, 0xff9844, 0, FLAME),
+  bailiff: material(0x58340c, 0xffcc76, 2, DROP),
+  snuffer: material(0x46362f, 0xff9659, 2, SPARK),
+  uncounted: material(0x422049, 0xf8d6ab, 1, FEATHER),
+  precentor: material(0x2e326b, 0x93e4ff, 1, SPARK),
+  clapper: material(0x543026, 0xffc263, 2, SPARK),
+  soloist: material(0x2b125a, 0xa8caff, 3, DROP, 3),
+  rest: material(0x281945, 0xc6a7ff, 3, PETAL),
+});
+
 const kin = (e) => KIN[e.who] ?? COMMON,
   move = (e) => e.m?.court?.move;
 export const boltOf = (e) => kin(e).bolt;
@@ -404,13 +439,13 @@ export function gore(g, e, yaw) {
 const BITS = { doves: [FEATHER, IVORY], aurelienne: [FEATHER, IVORY], parasol: [PETAL, DARK], guest: [DROP, WATER], widow: [PETAL, [...BLOSSOM, 0x3a1a34]], pippin: [PETAL, BLOSSOM], gleaner: [STRAW, STRAWS], banquet: [PETAL, [0xfff6e0, 0xffd98a, 0xb93050]], stag: [PETAL, BLOSSOM] };
 // a cloud of what they are made of. big: how much of them there is left to let go
 export function shed(g, e, y, n, sp = 6, o = {}) {
-  const b = BITS[e.who];
+  const b = BITS[e.who] ?? kin(e).bits;
   if (b) g.fx.scatter(b[0], e.x, y, e.z, n, b[1], sp, { r: 1.2, g: b[0] === DROP ? 13 : 1.6, s0: b[0] === DROP ? 0.16 : 0.4, s1: b[0] === DROP ? 0.4 : 0.9, l0: 1, l1: 2, ...o });
   else g.fx.sparks(e.x, y, e.z, n, [GOLD, CREAM], sp * 2);
 }
 // just before the end it all runs back to them
 export function gather(g, e, r = 5) {
-  const [k, cols] = BITS[e.who] ?? [SPARK, [GOLD, CREAM]];
+  const [k, cols] = BITS[e.who] ?? kin(e).bits ?? [SPARK, [GOLD, CREAM]];
   for (let i = 0; i < 3; i++) {
     const a = rand(TAU), v = r / 0.55;
     g.fx.mote(e.x + sin(a) * r, rand(0.2, 1), e.z + cos(a) * r, { k, c: cols[i % cols.length], vx: -sin(a) * v, vz: -cos(a) * v, vy: rand(0.5, 2.5), drag: 0.4, s: k === DROP ? rand(0.2, 0.4) : rand(0.4, 0.8), l: 0.5 });

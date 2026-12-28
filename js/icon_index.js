@@ -1,7 +1,7 @@
 // Generated from art/ui/ and concept-art/ by node tools/preload.mjs.
-export const PORTRAITS = new Set(["aurelienne","choir","doves","dragon","duel","gleaner","guest","lamp","parasol","pascal","pippin","stag","table","widow"]);
+export const PORTRAITS = new Set(["aurelienne","bailiff","choir","clapper","doves","dragon","duel","gleaner","guest","lamp","parasol","pascal","pippin","precentor","rest","snuffer","soloist","stag","table","uncounted","wick","widow"]);
 export const FOE_ART = new Set(["bellbearer","candle","cherub","choir","fledge","gardener","graft","hart","hound","imp","keeper","lampthief","mason","maw","page","pilgrim","porter","prefect","runner","sentinel","seraph","solarius","stall","usher","votary","waxknight","weaver","wickrunner","wisp"]);
-export const STAGE_ART = new Set(["orchards-arrival","orchards-clue","orchards-east","orchards-gate","orchards-tide","orchards-watch","orchards-west","shelf-arrival","shelf-clue","shelf-east","shelf-gate","shelf-tide","shelf-watch","shelf-west"]);
+export const STAGE_ART = new Set(["lamps-arrival","lamps-clue","lamps-east","lamps-gate","lamps-tide","lamps-watch","lamps-west","orchards-arrival","orchards-clue","orchards-east","orchards-gate","orchards-tide","orchards-watch","orchards-west","shelf-arrival","shelf-clue","shelf-east","shelf-gate","shelf-tide","shelf-watch","shelf-west","stair-arrival","stair-clue","stair-east","stair-gate","stair-tide","stair-watch","stair-west"]);
 export const FORM_ART = new Set(["after","barbed","blades","blood","crater","dread","encore","fork","grind","hole","hunt","leash","pull","rain","round","stand","stones","twice"]);
 export const ITEM_ART = new Set([
   "amulet-0",

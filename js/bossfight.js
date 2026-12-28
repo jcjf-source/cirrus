@@ -55,13 +55,18 @@ export const BossFight = (Base) =>
       e.marks = [];
       e.immune = true;
       e.B = B;
-      Object.assign(e, D.bossLife(e.max, this.s.first, this.threat));
+      Object.assign(e, D.bossLife(e.max, this.s.first, this.threat, this.s.tier));
       this.boss = e;
       this.openRing();
       w.lock = { x: B.x, z: B.z, r: B.r };
       setMood(2, { boss: who });
-      const m = new T.Mesh(new T.CylinderGeometry(B.r + 0.4, B.r + 0.4, 3.4, 60, 1, true), this.fx.beamMat(DAY.value ? 0xf3dfae : 0xffb58a, DAY.value ? 0.22 : 0.5));
-      m.position.set(B.x, 1.7, B.z);
+      // The near edge of the gallery holds candles and instruments a metre
+      // high. Mark the ring at their feet so the whole first row stays visible.
+      const height = w.night ? 0.92 : 3.4;
+      const colour = w.night ? (w.night.realm === 'stair' ? 0x9da9ea : 0xffb75a) : DAY.value ? 0xf3dfae : 0xffb58a;
+      const m = new T.Mesh(new T.CylinderGeometry(B.r + 0.4, B.r + 0.4, height, 60, 1, true),
+        this.fx.beamMat(colour, w.night ? 0.36 : DAY.value ? 0.22 : 0.5));
+      m.position.set(B.x, height / 2, B.z);
       this.wall = m;
       w.g.add(m);
       this.p.act = null;
@@ -107,8 +112,8 @@ export const BossFight = (Base) =>
       this.buzz(35);
     }
     // a long sound that belongs to a move, and stops when the move does
-    bossHum(e, name) {
-      const stop = sfx(name, 1, this.pan(e.x));
+    bossHum(e, name, strength = 1) {
+      const stop = sfx(name, strength, this.pan(e.x));
       if (stop) e.hums = [...(e.hums || []).slice(-2), stop];
     }
     bossHush(e) {
@@ -187,6 +192,7 @@ export const BossFight = (Base) =>
             const m = this.fx.decal(kind, x, z, { ...o, dur: o.dur * q });
             syncWarning(this.tasks, m);
             if (o.tell) m.tell = o.tell;
+            if (o.attack) m.attack = o.attack;
             e.marks.push(m);
             return m;
           },

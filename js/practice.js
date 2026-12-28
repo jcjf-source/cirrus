@@ -1,5 +1,5 @@
 // A throwaway crew. The selected boss can be previewed even if the real crew has never met it.
-import { BAG_SIZE, SLOTS, SETS, makeItem, itemLevel } from './items.js';
+import { BAG_SIZE, SLOTS, SETS, MYTHICS, makeItem, itemLevel, referenceMythic, referenceRare, affixRange } from './items.js';
 import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
 import { FOES } from './data.js';
@@ -10,7 +10,8 @@ import { STAIR_DRILLS } from './stairway.js';
 import { CHAMPION_KINDS } from './champions.js';
 import { newAccount } from './saves.js';
 import { crafted, inBuild } from './inventory.js';
-import { trialOf, trialChoices, trialGear } from './trials.js';
+import { snapshot } from './loadouts.js';
+import { trialOf, trialChoices, trialGear, trialTemper, chooseTrial, SOLO_LEVEL } from './trials.js';
 
 // A direct comparison uses the same trait every visit. The roster also
 // limits which ?dev links can request a champion instead of an ordinary pack.
@@ -19,6 +20,8 @@ const traits = {
   sentinel: 'aegis', solarius: 'blaze', seraph: 'quick', bellbearer: 'aegis',
   usher: 'quick', keeper: 'aegis', mason: 'blaze',
   cherub: 'blaze', gardener: 'aegis', graft: 'quick',
+  porter: 'aegis', wickrunner: 'quick', waxknight: 'blaze', lampthief: 'quick',
+  prefect: 'blaze', page: 'aegis', imp: 'quick', stall: 'aegis',
 };
 const pairs = new Map(CHAMPION_KINDS.map(kind => ['champion-' + kind, kind]));
 export const championKind = id => pairs.get(id);
@@ -57,6 +60,10 @@ export function practiceCrew(target, params = new URLSearchParams()) {
   chart.fragments = Object.keys(FRAGMENTS);
   chart.eclipses = [...chart.fragments];
   Object.assign(hero, { lvl: 8, pts: 8, best: 12, shards: 5000 });
+  if (target === 'gear') {
+    fillCollection(hero, chart);
+    return { account, gearDemo: true, drill: null, level: 0, kit: '', temper: 0, safe: false, eclipse: false };
+  }
   const kit = params.get('kit'), level = practiceLevel(Number(params.get('level')));
   const pack = Object.hasOwn(PACKS, target);
   const site = Object.hasOwn(NODES, target) && !NODES[target].boss && NODES[target];
@@ -66,26 +73,86 @@ export function practiceCrew(target, params = new URLSearchParams()) {
     preview ? voyage(chart, hero, preview, 0, false) : {};
   if (site) route.length = 0;
   if (preview) Object.assign(hero, route, { first: false });
-  return { account, preview, drill, level, eclipse: params.get('face') === 'eclipse',
-    kit: trialOf(kit) || SETS.some(s => s.id === kit) ? kit : 'rare', safe: !!drill };
+  const state = { account, preview, drill, level, eclipse: params.get('face') === 'eclipse',
+    temper: trialTemper(Number(params.get('temper'))), safe: !!drill };
+  chooseTrial(state, trialOf(kit) || SETS.some(s => s.id === kit) ? kit : 'rare', hero.lvl);
+  return state;
+}
+
+// Build the collection only when creating this temporary crew. Sailing
+// with Keep gear preserves edits, scrap decisions and the player's finds.
+function fillCollection(hero, chart) {
+  const node = NODES['shelf.arrival'];
+  Object.assign(hero, voyage(chart, hero, node, hero.best, false), {
+    lvl: PRACTICE_MAX, first: false, finished: true, isle: node.name, builds: [], stowCopies: true,
+    codex: Object.fromEntries(MYTHICS.map(m => [m.id, 1])),
+    wanted: {
+      piece: 'myth.horizon', slot: 'sword', rarity: 3, stats: ['crit', 'critd', 'aspd', 'bossd'], needed: 2, minimum: 75,
+      also: [{ slot: '', rarity: 3, stats: ['life', 'armour'], needed: 2, minimum: 50 }],
+    },
+  });
+  const level = tier => itemLevel(threatLevel(node, tier), hero.lvl);
+  const saved = [], sword = MYTHICS.find(m => m.id === 'horizon');
+  for (const id of ['solo-tK', 'sever', 'toll', 'thunder']) {
+    const trial = trialOf(id), gear = trialGear(id, level(hero.builds.length ? 9 : 11), 2);
+    const outfit = { gear, ...trialChoices(hero, hero.lvl, trial, false) };
+    if (!hero.builds.length) {
+      gear.sword = referenceMythic(level(11), sword, trial.lines.split(' '));
+      Object.assign(hero, outfit);
+    } else saved.push(...Object.values(gear));
+    hero.builds.push(snapshot(outfit, hero.builds.length, trial.name));
+  }
+  // Different priorities give each family a real choice between rolls.
+  // The bag holds older drops. The best sword and armour start in the hold.
+  const stock = [];
+  const batches = [[4, 'luck shards regen'], [6, 'ms loh gain'], [7, 'life armour cdr'],
+    [8, 's_chain s_night area s_leap cdr aspd bossd crit']];
+  for (const [tier, lines] of batches) {
+    const priority = lines.split(' ');
+    for (const myth of MYTHICS) stock.push(referenceMythic(level(tier), myth, priority));
+  }
+  stock.push(...saved);
+  for (const set of SETS) for (const piece of set.pieces) {
+    const it = referenceRare(level(8), piece.slot, piece, ['inc', 'aspd', 'life']);
+    it.set = set.id;
+    stock.push(it);
+  }
+  const finds = trialGear('thread', level(11));
+  finds.sword = referenceMythic(level(11), sword, hero.wanted.stats);
+  for (const k of ['critd', 'bossd']) finds.sword.st[k] = affixRange(k, finds.sword.il)[1];
+  stock.push(...Object.values(finds));
+  hero.bag = stock.slice(0, BAG_SIZE);
+  hero.parcel = stock.slice(BAG_SIZE);
+}
+
+// Fixed outfits are loans. An unchanged reissued item should never bury
+// actual drops under stacks of identical mythics. Keep the receipt outside
+// the item, so it cannot be copied to a drop, a save or another crew.
+const loans = new WeakMap();
+function keepItem(hero, old) {
+  if (old.locked || inBuild(hero, old)) return true;
+  if (loans.has(old)) return loans.get(old) !== JSON.stringify(old);
+  return crafted(old) || old.trophy || old.signature || old.rarity === 3;
 }
 
 // Only run on departure. Picking "Keep gear" lets a tester use their own drops and upgrades.
 export function practiceKit(hero, kit, options = {}) {
   const trial = trialOf(kit);
-  const lvl = practiceLevel(options.level);
+  const requested = practiceLevel(options.level);
+  const lvl = trial?.solo ? Math.max(SOLO_LEVEL, requested || hero.lvl) : requested;
   if (lvl) { hero.lvl = lvl; hero.xp = 0; }
   if (lvl || trial) Object.assign(hero, trialChoices(hero, hero.lvl, trial, options.eclipse));
   if (!kit) return;
   const set = SETS.find((s) => s.id === kit);
   const level = itemLevel(threatLevel(NODES[hero.node], hero.tier), hero.lvl);
-  const fixed = trial && trialGear(kit, level);
+  const fixed = trial && trialGear(kit, level, options.temper);
   for (const slot of Object.keys(SLOTS)) {
     const piece = set?.pieces.find((p) => p.slot === slot);
     const old = hero.gear[slot];
-    if (old && (old.locked || inBuild(hero, old) || crafted(old) || old.trophy || old.signature || old.rarity === 3)) {
+    if (old && keepItem(hero, old)) {
       (hero.bag.length < BAG_SIZE ? hero.bag : hero.parcel).push(old);
     }
     hero.gear[slot] = fixed ? fixed[slot] : makeItem(level, 2, slot, null, piece);
+    if (fixed) loans.set(fixed[slot], JSON.stringify(fixed[slot]));
   }
 }

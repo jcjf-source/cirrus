@@ -2,6 +2,7 @@
 import { baseName, itemLines, MYTHICS, RARITY, SLOTS, setOf } from './items.js';
 import { bagMatches, protectedItem } from './inventory.js';
 import { suggestWear } from './bag_plan.js';
+import { wanted } from './wanted.js';
 import { BOSSES } from './bosses.js';
 import { FOES } from './data.js';
 
@@ -19,6 +20,7 @@ function searchText(hero, it) {
   return normal([
     it.name, it.slot, SLOTS[it.slot], baseName(it), RARITY[it.rarity].name,
     it.locked && 'locked', it.fresh && 'new', builds?.length && 'saved build ' + builds.join(' '),
+    wanted(hero, it) && 'wanted roll',
     it.temper && 'forged tempered', it.raised && 'forged raised', it.recut && 'forged swapped',
     it.graft && 'forged grafted', it.myth && it.rarity === 2 && 'forged imprinted mythic',
     it.set && 'set', setOf(it)?.name, it.myth && MYTHICS.find(m => m.id === it.myth)?.name,
@@ -28,12 +30,18 @@ function searchText(hero, it) {
   ].filter(Boolean).join(' '));
 }
 
-export function matchingItems(hero, items, { slot, view = 'all', search = '' }, values) {
+// A large, stable stock can reuse the description across keystrokes.
+// The caller discards the index along with its inventory snapshot.
+export function matchingItems(hero, items, { slot, view = 'all', search = '', descriptions }, values) {
   const words = terms(search);
   return items.filter(it => {
     if (!bagMatches(hero, it, slot, view, (hero.gear && !hero.gear[it.slot]) || values?.get(it) > 1.01)) return false;
     if (!words.length) return true;
-    const haystack = searchText(hero, it);
+    let haystack = descriptions?.get(it);
+    if (haystack === undefined) {
+      haystack = searchText(hero, it);
+      descriptions?.set(it, haystack);
+    }
     return words.every(word => haystack.includes(word));
   });
 }

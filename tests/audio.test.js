@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MENU_BANKS, VICTORY_CUES, CHAMPION_CUES, GREATSWORD, HURT, hitSound, landingSound, mix } from '../js/audio.js';
+import { MENU_BANKS, VICTORY_CUES, CHAMPION_CUES, RITUAL_CUES, NIGHT_CUES, GREATSWORD, HURT, hitSound, landingSound, mix } from '../js/audio.js';
 import { ISLAND_CUES } from '../js/ambience.js';
 import { BOOTS, TAKES, bootNames } from '../js/footsteps.js';
 import { bake } from '../js/bake.js';
@@ -79,7 +79,12 @@ test('combat, reward and island recordings have distinct takes, headroom and qui
   assert.deepEqual(traits, ['fuse', 'volley', 'crystal', 'seal']);
   assert.deepEqual(names, ['guardbreak', 'execution', 'laurel', 'setdrop', 'mythdrop', 'medal']);
   assert.deepEqual(places, ['fountain', 'leaves', 'wick', 'arch', 'timber', 'gust']);
-  for (const [file, cues, span] of [['victory', names, 0.5], ['champions', traits, 0.5], ['islands', places, 2]]) {
+  const rituals = Object.keys(RITUAL_CUES);
+  assert.deepEqual(rituals, ['flint', 'kindle', 'snuff', 'bronze', 'pendulum', 'latch']);
+  const night = Object.keys(NIGHT_CUES);
+  assert.deepEqual(night, ['fireTrail', 'meltWax', 'ironCap', 'paperGale', 'batonSnap', 'clapperHit', 'paneBreak', 'shutterStop']);
+  for (const [file, cues, span] of [['victory', names, 0.5], ['champions', traits, 0.5],
+    ['islands', places, 2], ['rituals', rituals, 0.5], ['night-courts', night, 0.75]]) {
     const { rate, pcm } = monoTakes(file, cues, span, { min: 4000, max: 16424 });
     assert.equal(rate, 24000);
     for (const [i, name] of cues.entries()) {

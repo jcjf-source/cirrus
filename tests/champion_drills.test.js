@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { CHAMPION_KINDS } from '../js/champions.js';
 import { FOES, TRAITS } from '../js/data.js';
 import { ORCHARD_FOES } from '../js/orchard.js';
+import { LAMP_FOES } from '../js/lamplit.js';
+import { STAIR_FOES } from '../js/stairway.js';
 import { championKind, championTrait, PACKS, packName, drillVoyage, practiceCrew, practiceKit } from '../js/practice.js';
 import { decode } from '../js/saves.js';
 
@@ -14,7 +16,8 @@ test('every champion link opens a safe comparison on its home landing and leaves
     const kind = championKind(id), p = practiceCrew(id);
     assert.equal(p.drill, id);
     assert.equal(p.safe, true);
-    assert.equal(p.preview.id, ORCHARD_FOES[kind] ? 'orchards.arrival' : 'shelf.arrival');
+    const home = LAMP_FOES[kind] ? 'lamps' : STAIR_FOES[kind] ? 'stair' : ORCHARD_FOES[kind] ? 'orchards' : 'shelf';
+    assert.equal(p.preview.id, home + '.arrival');
     assert.deepEqual(PACKS[id], { [kind]: 2 });
     assert.ok(packName(id).includes(FOES[kind].name));
     const [hero] = decode(JSON.stringify(p.account)).heroes;

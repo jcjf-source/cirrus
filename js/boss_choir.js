@@ -1083,7 +1083,7 @@ function ticks(e, dt, b) {
 function limb(g, e, x, z, r, pool, snap) {
   const root = new T.Group(),
     u = { uFlash: { value: 0 }, uFlashC: { value: new T.Color(0xffffff) }, uRim: { value: new T.Color(0) } },
-    f = { ...e, limb: snap, x, z, r, hp: pool, max: pool, last: pool, marks: [], y: 0, vx: 0, vz: 0, vuln: 0, bleed: 0, shield: 0, jolt: 0, fix: true, immune: false }; // prettier-ignore
+    f = { ...e, limb: snap, x, z, r, hp: pool, max: pool, last: pool, phaseFloor: 0, marks: [], y: 0, vx: 0, vz: 0, vuln: 0, bleed: 0, shield: 0, jolt: 0, fix: true, immune: false }; // prettier-ignore
   f.m = { root, h: 1.8, mat: { userData: { u } }, update() {}, pose() {}, free: () => root.removeFromParent() };
   g.foes.push(f);
   e.limbs.push(f);
@@ -1107,7 +1107,7 @@ function start(g, B) {
     M = e.m,
     F = M.flock;
   shatterGeo('boss:choir'); // cut now, under the film, rather than in the middle of her death
-  Object.assign(e, { last: e.hp, clock: 0, since: 9, n: 0, limbs: [], said: 0 });
+  Object.assign(e, { last: e.hp, clock: 0, since: 9, n: 0, limbs: [], said: 0, timed: true, phaseFloor: e.max / 2 });
   sfx('choir');
   M.name = 'sing';
   M.root.position.set(e.x, 0, e.z);
@@ -1190,7 +1190,7 @@ function think(g, e, dt, d, ang, go) {
     if (f.hp < f.last && !e.immune) {
       const v = f.last - max(0, f.hp);
       f.last = max(0, f.hp);
-      e.hp -= v;
+      e.hp = max(e.phaseFloor, e.hp - v);
       F.push(f.x + (p.x - f.x) * 0.3, 0.6, f.z + (p.z - f.z) * 0.3, 2, 8);
     }
   if (e.hp <= 0) return g.slay(e);
@@ -1207,7 +1207,7 @@ function think(g, e, dt, d, ang, go) {
   if (F.alive() > N * lerp(0.6, 1, f)) F.lose(3, p.x, p.z);
   if (e.immune) return;
   if (!e.fix && d > 5) go(ang, e.d.spd * e.sp * (e.phase > 1 ? 1.2 : 1));
-  if (e.phase === 1 && f < 0.5) return divide(g, e);
+  if (e.phase === 1 && f <= 0.5) return divide(g, e);
   e.next -= dt;
   if (!ticks(e, dt, b)) return;
   e.n++;
@@ -1222,7 +1222,7 @@ function think(g, e, dt, d, ang, go) {
 // a limb of the flock is cut through: they scatter, and the faces come down
 function broken(g, e, f) {
   if (g.boss !== e || e.dead) return;
-  e.hp -= max(0, f.last);
+  e.hp = max(e.phaseFloor, e.hp - max(0, f.last));
   e.last = e.hp;
   const M = e.m;
   hush(g, e);
@@ -1322,8 +1322,8 @@ const MOVES = {
         const x = p.x + g.in.mx * 0.8,
           z = p.z + g.in.my * 0.8,
           f = (e.face = atan2(x - e.x, z - e.z));
-        mark('circle', x, z, { r: R, dur: 2 * b });
-        sfx('warn', 2 * b);
+        mark('circle', x, z, { r: R, dur: 2 * b, attack: 'palm' });
+        sfx('warn', 2 * b * c.q);
         h.rate = 8;
         h.to = { x: x - sin(f) * 0.9 * s, y: 4.6, z: z - cos(f) * 0.9 * s, yaw: h.yaw + angDiff(h.yaw, f), pitch: 1.2, roll: 0, curl: -0.16 };
         at(2 * b - 0.2, () => {
@@ -1337,7 +1337,7 @@ const MOVES = {
           thump(g, x, z, R);
           g.fx.crack(x, z, R * 0.9, 1.6, 0, 0xffa070);
           g.post.wave(x, 0.5, z, 0.9, g.cam);
-          g.blow(e, (X, Z) => hypot(X - x, Z - z) < R, dm * 1.25);
+          g.blow(e, (X, Z) => hypot(X - x, Z - z) < R, dm * 1.25, 'boss', 'palm');
         });
         if (k < hits - n)
           at(2 * b + 0.22, () => {
@@ -1370,8 +1370,8 @@ const MOVES = {
         pose('raise');
         set(f - dir * (half + 0.35), 1.8, 8);
         const x = e.x, z = e.z;
-        mark('cone', x, z, { r, half, yaw: f, dur: 2 * b });
-        sfx('warn', 2 * b);
+        mark('cone', x, z, { r, half, yaw: f, dur: 2 * b, attack: 'handSweep' });
+        sfx('warn', 2 * b * c.q);
         at(2 * b - 0.14, () => {
           M.flock.hot = 1;
           M.flock.k = 420;
@@ -1385,7 +1385,7 @@ const MOVES = {
           g.fx.slash(e.x, 1, e.z, f, r, half * 2.1, dir, { c: 0xff6a5a, c2: 0xfff0e0, dur: 0.32 });
           sfx('heavy');
           g.shake(0.5);
-          g.blow(e, (X, Z) => hypot(X - x, Z - z) < r && abs(angDiff(f, atan2(X - x, Z - z))) < half, dm * 1.2);
+          g.blow(e, (X, Z) => hypot(X - x, Z - z) < r && abs(angDiff(f, atan2(X - x, Z - z))) < half, dm * 1.2, 'boss', 'handSweep');
         });
       });
     } else {
@@ -1395,8 +1395,8 @@ const MOVES = {
           f = (e.face = atan2(x - e.x, z - e.z)),
           a = f + PI / 2,
           len = 9;
-        const clap = markedLane(mark, x - sin(a) * (len / 2), z - cos(a) * (len / 2), { len, w: 3.4, yaw: a, dur: 2 * b });
-        sfx('warn', 2 * b);
+        const clap = markedLane(mark, x - sin(a) * (len / 2), z - cos(a) * (len / 2), { len, w: 3.4, yaw: a, dur: 2 * b, attack: 'clap' });
+        sfx('warn', 2 * b * c.q);
         pose('raise');
         M.flock.hot = 0;
         H.forEach((h, i) => {
@@ -1423,7 +1423,7 @@ const MOVES = {
           thump(g, x, z, 2.6, 0.8);
           sfx('chorus_hit');
           g.fx.sparks(x, 1.5, z, 24, [0xffc45a, 0xffffff], 16);
-          g.blow(e, clap, dm * 1.3);
+          g.blow(e, clap, dm * 1.3, 'boss', 'clap');
         });
       });
     }
@@ -1482,9 +1482,9 @@ const MOVES = {
         F.r = out ? 1.6 : R0;
         F.lift = 0.3;
         const side = PI / 2 - half;
-        for (const a of [gap + PI / 2, gap - PI / 2]) mark('cone', B.x, B.z, { r: B.r, half: side, yaw: a, dur: 2 * b, a: 0.62 });
+        for (const a of [gap + PI / 2, gap - PI / 2]) mark('cone', B.x, B.z, { r: B.r, half: side, yaw: a, dur: 2 * b, a: 0.62, attack: 'refrain' });
         for (const a of G) mark('cone', B.x, B.z, { r: B.r, half, yaw: a, dur: 2 * b + (R0 - 1.5) / v, c: GAP, solid: 1, a: 0.5 });
-        sfx('warn', 2 * b);
+        sfx('warn', 2 * b * c.q);
         at(2 * b, () => {
           M.flock.hot = 1;
           M.beat = 1.6;
@@ -1510,7 +1510,7 @@ const MOVES = {
               foot.position.set(B.x, 0.12, B.z);
               foot.scale.set(r, 1, r);
               const way = min(...G.map((a) => abs(angDiff(a, atan2(dx, dz)))));
-              if (!done && u > 0 && abs(hypot(dx, dz) - r) < 0.5 && way > half + 0.02 && g.hero.lift < 1) done = g.bossHit(dm, { x: B.x, z: B.z });
+              if (!done && u > 0 && abs(hypot(dx, dz) - r) < 0.5 && way > half + 0.02 && g.hero.lift < 1) done = g.bossHit(dm, B, 'refrain');
             }),
           );
         });
@@ -1563,12 +1563,13 @@ const MOVES = {
             mark('line', B.x + l * w, B.z + (south ? 1 : -1) * long(l * w), {
               len: 2 * long(l * w),
               w: NOTE_WIDTH,
+              attack: 'stave',
               yaw: south ? PI : 0,
               dur: 2 * b,
               a: 0.55,
             });
         M.beat = 1.5;
-        if (k % 2 === 0) sfx('warn', 2 * b);
+        if (k % 2 === 0) sfx('warn', 2 * b * c.q);
       });
       at(t0 + 2 * b, () => {
         M.beat = 1.6;
@@ -1627,8 +1628,8 @@ const MOVES = {
           len = 9;
         }
         P.push([x + sin(a) * len, z + cos(a) * len]);
-        const lane = markedLane(mark, x, z, { len, w: W, yaw: a, dur: 2 * b, a: 0.9 });
-        sfx('warn', 2 * b);
+        const lane = markedLane(mark, x, z, { len, w: W, yaw: a, dur: 2 * b, a: 0.9, attack: 'serpent' });
+        sfx('warn', 2 * b * c.q);
         at(2 * b, () => {
           M.flock.hot = 1;
           M.beat = 1.5;
@@ -1647,7 +1648,7 @@ const MOVES = {
               s = clamp(((p.x - hx) * dx + (p.z - hz) * dz) / l2, 0, 1);
             if (done < k && g.hero.lift < 1 && lane(p.x, p.z) && hypot(p.x - hx - dx * s, p.z - hz - dz * s) < W / 2) {
               done = k;
-              g.bossHit(dm * 1.1, { x: hx, z: hz });
+              g.bossHit(dm * 1.1, { x: hx, z: hz }, 'serpent');
             }
             hx = e.x = nx;
             hz = e.z = nz;
@@ -1695,9 +1696,9 @@ const MOVES = {
         F.z = B.z - s * Z0;
         if (!two && k) M.flock.form([F], { k: 110, wob: 0.5, spread: 0.45, face: 0, lead: 1 });
         const l = sqrt(B.r * B.r - hole * hole);
-        mark('circle', B.x, B.z, { r: B.r, dur: 2 * b, a: 0.6 });
+        mark('circle', B.x, B.z, { r: B.r, dur: 2 * b, a: 0.6, attack: 'wall' });
         mark('line', F.hole, B.z - s * l, { len: 2 * l, w: half * 2, yaw: s > 0 ? 0 : PI, dur: 2 * b + travel, c: GAP, solid: 1, a: 0.62 });
-        sfx('warn', 2 * b);
+        sfx('warn', 2 * b * c.q);
         // a red foot under each half of it
         for (const side of [-1, 1]) {
           const o = { len: 1, w: 1, yaw: (side * PI) / 2, dur: (2 * b + travel) * c.q, solid: 1, track: (m) => {
@@ -1719,7 +1720,7 @@ const MOVES = {
             F.z = z;
             if (!done && abs(p.z - z) < 0.55 && abs(p.x - F.hole) > half + 0.05 && g.hero.lift < 1) {
               done = true;
-              g.bossHit(dm * 1.15, { x: p.x, z: z - s });
+              g.bossHit(dm * 1.15, { x: p.x, z: z - s }, 'wall');
             }
           });
         });
@@ -1769,38 +1770,44 @@ const MOVES = {
     );
     for (let k = 0; k < bites; k++) {
       const t0 = T0 + k * every;
+      // Hold for a third beat on the final, lethal breath. Its bolts
+      // keep their own identity, including while another bite is marked.
+      const last = k === bites - 1, lead = (last ? 3 : 2) * b;
+      const attack = last ? 'lastBite' : 'bite';
       at(t0, () => {
-        mark('circle', B.x, B.z, { r: R, dur: 2 * b });
-        sfx('warn', 2 * b);
+        mark('circle', B.x, B.z, { r: R, dur: lead, attack });
+        g.bossHum(e, 'court', lead * c.q);
         F.to = { lip: R + 0.3 };
         F.rate = 6;
       });
-      at(t0 + 2 * b - 0.12, () => {
+      at(t0 + lead - 0.12, () => {
         M.flock.hot = 1;
         M.flock.k = 300;
         F.to = { lip: 0.9 };
         F.rate = 26;
       });
-      at(t0 + 2 * b, () => {
+      at(t0 + lead, () => {
         M.face[0].jaw = 0;
         thump(g, B.x, B.z, R, 0.65);
         sfx('chorus_hit');
-        g.blow(e, (x, z) => hypot(x - B.x, z - B.z) < R, dm * 1.35);
+        g.blow(e, (x, z) => hypot(x - B.x, z - B.z) < R, dm * 1.35, 'boss', attack);
+        if (!c.live()) return;
         // what she breathes back out
         const m = two ? 14 : 10,
           a = rand(TAU);
         for (let j = 0; j < m; j++)
-          g.shoot(B.x + sin(a + (j / m) * TAU) * 3, B.z + cos(a + (j / m) * TAU) * 3, a + (j / m) * TAU, 5.4, dm * 0.5, 0.34, { curl: 0.35 });
+          g.shoot(B.x + sin(a + (j / m) * TAU) * 3, B.z + cos(a + (j / m) * TAU) * 3, a + (j / m) * TAU, 5.4, dm * 0.5, 0.34,
+            { curl: 0.35, telegraph: 'boss', move: 'exhale' });
         sfx('bolt');
       });
-      at(t0 + 2 * b + 0.25, () => {
+      at(t0 + lead + 0.25, () => {
         M.flock.hot = 0;
         M.flock.k = 70;
         F.to = { lip: R + 0.6 };
         F.rate = 5;
       });
     }
-    end(T1 - 0.3, 1.5);
+    end(T1 + b - 0.3, 1.5);
   },
 
   // the same line of music from three places, one voice after another
@@ -1838,8 +1845,8 @@ const MOVES = {
         f.yaw = a;
         f.len = len;
         stand(i, { yaw: a, jaw: 0.35 });
-        const beam = markedLane(mark, f.x, f.z, { len, w, yaw: a, dur: 2 * b });
-        if (k % 2 === 0) sfx('warn', 2 * b);
+        const beam = markedLane(mark, f.x, f.z, { len, w, yaw: a, dur: 2 * b, attack: 'canon' });
+        if (k % 2 === 0) sfx('warn', 2 * b * c.q);
         at(2 * b - 0.1, () => {
           f.fire = 1;
           M.flock.k = 260;
@@ -1862,7 +1869,7 @@ const MOVES = {
           sfx('boom', 0.6);
           sfx('chorus_hit', 0.7);
           g.shake(0.3);
-          g.blow(e, beam, dm);
+          g.blow(e, beam, dm, 'boss', 'canon');
         });
         at(2 * b + 0.32, () => (f.fire = 0));
       });
@@ -1917,7 +1924,7 @@ function notes(g, e, L, v, dmg, q) {
       O.rotation.x = 0;
       O.updateMatrix();
       H.setMatrixAt(c++, O.matrix);
-      if (s > 0 && abs(p.z - z) < 0.85 && abs(p.x - n.x) < NOTE_WIDTH / 2 && g.hero.lift < 1 && !p.dead && g.bossHit(dmg, { x: n.x, z: z - n.d })) {
+      if (s > 0 && abs(p.z - z) < 0.85 && abs(p.x - n.x) < NOTE_WIDTH / 2 && g.hero.lift < 1 && !p.dead && g.bossHit(dmg, { x: n.x, z: z - n.d }, 'stave')) {
         n.gone = true;
         g.fx.shards(n.x, 0.6, z, 8, [0xffffff, 0xd8344a, 0xf2b24a], 6);
       }
@@ -1934,7 +1941,7 @@ function divide(g, e) {
   const M = e.m,
     F = M.flock;
   hush(g, e);
-  Object.assign(e, { phase: 2, immune: true, fix: true, next: 0.4, i: 0, vuln: 0, clock: 0 });
+  Object.assign(e, { phase: 2, phaseFloor: 0, immune: true, fix: true, next: 0.4, i: 0, vuln: 0, clock: 0 });
   g.bolts = [];
   e.face = 0;
   const q = g.cam.aspect < 1 ? 1.35 : 1,

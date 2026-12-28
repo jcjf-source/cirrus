@@ -7,7 +7,7 @@ import { caption, championPage, filterGuide, guideEntries, guideLead, markNearby
 
 function picture(entry, index = false) {
   if (entry.group === 'champions') return glyph('champion');
-  if (entry.group === 'court') return bossArt(entry.id);
+  if (entry.group === 'court') return bossArt(entry.boss);
   if (entry.group !== 'hazard') return foeArt(entry.id) || glyph('bestiary');
   if (entry.id === 'ash') return omenArt('ash');
   const site = NODES[entry.id];
@@ -40,7 +40,7 @@ function page(entry, query) {
     const featured = entry.source?.nearby ? 'Nearby' : 'Practice pair';
     const badge = m.last ? entry.last : m.featured ? featured : m.warning && '“' + m.warning + '”';
     return `<div class="${m.last ? 'guide-hit' : m.featured ? 'guide-pair' : ''}${m.trait ? ' guide-trait' : ''}">
-      <dt>${m.trait ? glyph('champion-' + m.move) : ''}${m.name}${badge ? '<small>' + badge + '</small>' : ''}</dt>
+      <dt>${m.trait ? glyph('champion-' + m.move) : ''}${m.name}${m.lethal ? '<small class="guide-lethal">Lethal</small>' : ''}${badge ? '<small>' + badge + '</small>' : ''}</dt>
       <dd>${m.hint}</dd></div>`;
   };
   // Put the exact counter above the general advice on a return from defeat.

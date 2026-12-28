@@ -5,9 +5,10 @@ import { DROP, FLAME, SPARK } from './fx.js';
 import { ARC, BRILLIANT, CUT } from './fxkit.js';
 import { sfx } from './audio.js';
 import { syncWarning } from './attack_shapes.js';
-import { pulses, recoverLeap } from './combat_timing.js';
+import { pulses } from './combat_timing.js';
 import * as D from './data.js';
-import { BLOOD_COST, dodgeRate, nightPower, passiveFactor, skillCooldown, skillCost } from './skill_rules.js';
+import { BLOOD_COST, dodgeRate, flaskFactor, nightPower, passiveFactor, skillCooldown, skillCost } from './skill_rules.js';
+import { bleedPower, drinkStars, extendRoar, lowLife, payToll, restoreDodge, severBleed, shortenSkills, starFactor, sureSwing } from './star_combat.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
 import { signatureDamage, signatureHit, signatureKill, signatureFire, signatureLand, signatureBuffs } from './signature_powers.js';
 
@@ -35,6 +36,7 @@ export const Powers = (Base) =>
         s.ms += 0.3;
       }
       if (w?.rush) s.ms += s.rush;
+      if (this.report?.engaged) this.report.starLog?.wear(this.s.talents);
       return s;
     }
     worn(id, n) {
@@ -50,13 +52,18 @@ export const Powers = (Base) =>
     }
     canPay(id) {
       const c = this.costOf(id);
-      return this.st.blood ? this.p.hp > c * BLOOD_COST * this.st.life + 1 : this.p.um >= c;
+      return !c || (this.st.blood ? this.p.hp > c * BLOOD_COST * this.st.life + 1 : this.p.um >= c);
     }
     pay(id, dt = 1) {
       const c = this.costOf(id) * dt,
         p = this.p;
-      if (this.st.blood) p.hp = Math.max(1, p.hp - c * BLOOD_COST * this.st.life);
-      else p.um = Math.max(0, p.um - c);
+      if (!c) return;
+      const hp = p.hp, night = p.cds.night || 0;
+      const paid = this.st.blood ? Math.min(c, Math.max(0, p.hp - 1) / (BLOOD_COST * this.st.life)) : Math.min(c, p.um);
+      if (this.st.blood) p.hp = Math.max(1, p.hp - paid * BLOOD_COST * this.st.life);
+      else p.um -= paid;
+      payToll(this.st, p, id, paid);
+      this.report?.starLog?.paid(hp - p.hp, night - (p.cds.night || 0), id !== 'night' && night > 0 ? paid : 0);
     }
     spent() {
       return this.st.blood ? this.p.hp <= this.st.life * 0.04 : this.p.um <= 0;
@@ -65,7 +72,15 @@ export const Powers = (Base) =>
       return dodgeRate(this.st, this.omen('breath'));
     }
     flaskMul() {
-      return (1 + this.st.flaskp) * (this.omen('dry') ? 0.5 : 1);
+      return flaskFactor(this.st) * (this.omen('dry') ? 0.5 : 1);
+    }
+    onDrink() {
+      const roar = this.p.roar || 0;
+      if (drinkStars(this.st, this.p)) {
+        this.fx.roar(this.p.x, this.p.z, 4);
+        sfx('roar', 0.65);
+      }
+      this.report?.starLog?.drink(this.st.bottled ? this.p.roar - roar : null, roar);
     }
 
     /* ---------- dealing ---------- */
@@ -79,10 +94,9 @@ export const Powers = (Base) =>
       if (s.full && e.hp >= e.max * 0.95) m += s.full;
       if (s.afterd && this.time - w.dodged < 3) m += s.afterd;
       if (s.crowd) m += s.crowd * Math.min(6, w.near);
-      if (s.headsman && e.hp >= e.max * 0.3) m *= 0.9;
-      m *= passiveFactor(s, skill);
-      if (s.perfect && o.sw > 1.5) m *= 2.5;
-      if (s.darling && !(p.roar > 0)) m *= 0.85;
+      if (s.duel && w.near === 1) m += s.duel;
+      m *= passiveFactor(s, skill && o.src);
+      m *= starFactor(s, p, w, e, o, this.time);
       if (s.myth.wager) m *= rand(0, 3);
       if (s.myth.hunger) m *= 1 + w.hunger * 0.04;
       if (w.still >= 1 && s.myth.still) m *= 1.35;
@@ -106,13 +120,25 @@ export const Powers = (Base) =>
       if (o.proc) return;
       // Both the Tide and individual foes reach this point. Reflections
       // and echoes never heal the player or refresh a life-on-hit effect.
-      const recovery = s.loh + (p.roar > 0 && p.roarMod === 'blood' ? d * 0.06 + 2 : 0)
+      const recovery = s.loh + (s.lifeline && lowLife(s, p) ? s.lifeline : 0)
+        + (p.roar > 0 && p.roarMod === 'blood' ? d * 0.06 + 2 : 0)
         + (e.bleed > 0 && this.worn('butcher', 3) ? s.life * 0.005 : 0);
       if (recovery > 0) this.mend(recovery);
+      // Only a landed hook can cash in a wound. Resolve its last pulse
+      // after the hook, without using a fresh bleed applied by this hit.
+      if (s.sever && o.src === 'chain' && e.hp > 0) {
+        const pulse = severBleed(s, e);
+        if (pulse) this.after(0, () => {
+          if (e.dead) return;
+          if (this.hit(e, pulse, { dot: 1, credit: 'severance' })) {
+            this.fx.sparks(e.x, 1, e.z, 8, [0x8e1646, 0xff9dbb], 7);
+          }
+        });
+      }
       if (s.bleedc && Math.random() < s.bleedc) this.bleed(e);
       if (!o.sw) return;
       signatureHit(this, e, d, o);
-      if (s.myth.plague) this.bleed(e);
+      if (s.myth.plague || (s.deepcut && o.sw > 1.5)) this.bleed(e);
       if (s.echo && Math.random() < s.echo) this.after(0.13, () => this.hit(e, o.sw, { proc: 1, sw: o.sw, knock: 1 }));
       if (s.myth.applause)
         this.after(0.5, () => {
@@ -161,7 +187,7 @@ export const Powers = (Base) =>
       e.bleed = Math.max(e.bleed, 4);
     }
     bleedMul() {
-      return 0.375 * (1 + (this.st.bleedm || 0));
+      return bleedPower(this.st);
     }
     // Refund only the blow that killed this enemy, including a throw over the edge.
     onSlay(e, src) {
@@ -171,19 +197,17 @@ export const Powers = (Base) =>
         m = this.s.mods;
       signatureKill(this);
       if (s.myth.hunger) w.hunger = Math.min(25, w.hunger + (e.horde ? 0.25 : 1));
-      // The extension caps at 12 seconds. A longer cast keeps all its time.
-      if (s.darling && p.roar > 0 && p.roar < 12) p.roar = Math.min(12, p.roar + 1);
+      const roar = p.roar;
+      extendRoar(s, p);
+      const log = this.report?.starLog;
+      if (log && p.roar > roar) log.row('wK').extended += p.roar - roar;
       if (s.rush) {
         const had = w.rush;
         w.rush = 3;
         if (!had) this.stats();
       }
       if (src === 'leap' && m.leap === 'hunt') p.cds.leap = 0;
-      if (src === 'blink') {
-        const max = s.motion ? 2 : 1;
-        p.dodges = Math.min(max, p.dodges + 1);
-        if (p.dodges === max) p.dodgeT = 0;
-      }
+      if (src === 'blink') restoreDodge(s, p);
       if (p.act?.id === 'whirl' && this.worn('storm', 3)) p.um = Math.min(100, p.um + (e.horde ? 1.5 : 10));
       if (e.elite && s.myth.gifts) {
         w.gift = { id: e.elite.id, name: e.elite.name, t: 20 };
@@ -244,13 +268,14 @@ export const Powers = (Base) =>
       }
       return d;
     }
-    onHurt() {
+    onHurt(damage) {
       const s = this.st,
         w = this.pw,
         p = this.p;
       if (w.hunger > 4) this.num(p, 'Lost', 'hurt');
       w.hunger = 0;
       if (s.immovable) w.hold = [p.vx, p.vz];
+      if (damage > 0 && s.payback) w.payback = this.time + 4;
       if (s.thorns)
         this.near(p.x, p.z, 4, (e) => {
           this.hit(e, s.thorns, { proc: 1, knock: 2, credit: 'thorns' });
@@ -281,8 +306,9 @@ export const Powers = (Base) =>
       if (p.dead || p.flasks < 1 || this.pw.oath > this.time) return sfx('deny');
       p.flasks--;
       this.pw.oath = this.time + 6;
+      this.onDrink();
       sfx('drink');
-      sfx('roar');
+      if (!this.st.bottled) sfx('roar');
       this.fx.shards(p.x, 1.6, p.z, 10, [0xbfa4ff, 0xffffff, 0xffd98a], 6); // the glass
       // the circle he swore in, and it breaking
       this.fx.seal(p.x, p.z, 3.6, 1.4, 0xc060ff);
@@ -295,6 +321,7 @@ export const Powers = (Base) =>
     /* ---------- moving and casting ---------- */
     onDodge() {
       this.pw.dodged = this.time;
+      if (this.st.rollgain) this.p.um = Math.min(100, this.p.um + this.st.rollgain);
       if (this.st.signature.parasol) this.pw.shade = this.time + 1.5;
       this.pw.cut = this.st.myth.blink ? new Set() : null;
       if (this.pw.cut) {
@@ -316,14 +343,15 @@ export const Powers = (Base) =>
     }
     onSkill(id) {
       const s = this.st, p = this.p;
+      const log = this.report?.starLog;
+      if (log && s.toll && id === 'night') log.row('eK2').casts++;
       if (p.act?.debt) {
         // everything you had, all at once: it comes in before it goes out
         this.fx.crest(p.x, p.z, 3.2, 0.6, 1.7, VIOLET, 0xffe6b0, { dur: 0.34, lean: -0.4 });
         this.fx.sparks(p.x, 1.2, p.z, 16, GILT, 13);
       }
       if (s.myth.hourglass && id !== 'whirl') {
-        for (const k in p.cds) if (k !== id && p.cds[k] > 0) p.cds[k] = Math.max(0, p.cds[k] - 1);
-        if (id !== 'leap' && this.s.mods.leap === 'twice') recoverLeap(p, 1, this.cdOf('leap'));
+        shortenSkills(p, id, this.s.mods.leap === 'twice' && this.cdOf('leap'));
       }
     }
     onFire(a) {
@@ -340,6 +368,7 @@ export const Powers = (Base) =>
       if (a.id === 'chain' && this.worn('butcher', 2)) this.fx.spill(p.x + Math.sin(f) * 4, p.z + Math.cos(f) * 4, f, 1.6, 5, 0x5a0a28, 0xe39ab2, 1.6);
       if (a.id === 'fissure' && md === 'stones') this.stones(p.x, p.z, f, a.debt);
       if (a.id === 'roar') {
+        if (s.secondwind) restoreDodge(s, p);
         if (md === 'encore') {
           p.cds.fissure = p.cds.leap = p.cds.chain = 0;
           if (this.s.mods.leap === 'twice') p.leaps = Math.max(p.leaps, 1);
@@ -347,6 +376,7 @@ export const Powers = (Base) =>
         }
         if (s.myth.soloist) for (let k = 0; k < 6; k++) this.fissure(f + (k * TAU) / 6, 1, p.x, p.z, undefined, 'soloist');
       }
+      if (a.id === 'night' && s.moonlit) this.pw.moonlit = this.time + 5;
       if (a.id === 'night' && md === 'rain' && this.worn('vigil', 4))
         for (let k = 0; k < 7; k++)
           this.after(1.2 + k * 0.13, () => {
@@ -367,6 +397,7 @@ export const Powers = (Base) =>
     onLand() {
       signatureLand(this);
       const p = this.p;
+      if (this.st.footfall) sureSwing(p, 'footfall');
       if (this.worn('condemned', 2)) {
         this.fx.crest(p.x, p.z, 0.8, 3.4, 1.4, 0x7a2f0a, 0xffd08a, { of: 2, dur: 0.5, lean: 0.5 });
         this.fx.scatter(FLAME, p.x, 0.4, p.z, 16, EMBER, 6, { r: 2, up: 1, g: -1.5, s0: 0.4, s1: 0.9, l0: 0.4, l1: 0.9 });
@@ -463,7 +494,7 @@ export const Powers = (Base) =>
       const mendFoes = this.omen('mend');
       for (const e of this.foes) {
         if (e.dead) continue;
-        if ((s.crowd || s.signature.doves) && Math.hypot(e.x - p.x, e.z - p.z) < 6 + e.r) w.near++;
+        if ((s.crowd || s.duel || s.signature.doves) && Math.hypot(e.x - p.x, e.z - p.z) < 6 + e.r) w.near++;
         if (e.st !== 'idle') awake = true;
         if (e.leash > 0) {
           e.leash -= dt;
@@ -613,8 +644,13 @@ export const Powers = (Base) =>
         p = this.p;
       if (!w || !p) return L;
       if (this.boss?.riposte > 0) L.push({ id: 'riposte', name: 'Riposte', t: this.boss.riposte });
+      else if (p.sure && p.sureT > 0) L.push({ id: 'attack', name: 'Next sword swing is critical', t: p.sureT });
+      if (this.st.thread && p.cleanT > 0) L.push({ id: 'star-key-dK2', name: 'Dodge refunded', n: '+1' });
       signatureBuffs(this, L);
       if (p.roar > 0) L.push({ id: 'roar', name: 'Crowd’s Roar', t: p.roar });
+      if (this.st.payback && w.payback > this.time) L.push({ id: 'star-arm-c', name: 'Payback', t: w.payback - this.time });
+      if (this.st.moonlit && w.moonlit > this.time) L.push({ id: 'star-arm-e', name: 'Moonlit Steel', t: w.moonlit - this.time });
+      if (this.st.eclipse && lowLife(this.st, p)) L.push({ id: 'star-key-eK', name: 'Total Eclipse' });
       if (this.st.myth.hunger && w.hunger) L.push({ id: 'hunger', name: 'Guest of Honour', n: `+${Math.round(w.hunger * 4)}%` });
       if (this.st.myth.oath && w.oath > this.time) L.push({ id: 'oath', name: 'Oath broken', t: w.oath - this.time });
       if (w.gift) L.push({ id: 'gift', name: w.gift.name, t: w.gift.t });

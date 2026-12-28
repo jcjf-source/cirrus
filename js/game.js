@@ -36,6 +36,7 @@ import { fetchWisp } from './wisp.js';
 import { Tide } from './tide.js';
 import { Campaign } from './campaign.js';
 import { Missions } from './missions.js';
+import { prepareSites } from './site_events.js';
 import { Powers } from './powers.js';
 import { BOSSES, loadBoss } from './bosses.js';
 import { beginCrossing } from './veil.js';
@@ -342,6 +343,7 @@ class Core {
     const [kinds] = await Promise.all([
       locals,
       this.loadScenery(v),
+      prepareSites(v),
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
       fetchWisp().then(() => this.swarm.renew(), console.error), // where these do not come, the plain ones do
       fetchTide().then(() => this.horde.repaint(), console.error),
@@ -746,11 +748,12 @@ class Core {
     }
     return b;
   }
-  aim(candidates) {
+  aim(candidates, remember = true) {
     const p = this.p,
       i = this.in;
     if (!i.touch && i.ground) return Math.atan2(i.ground.x - p.x, i.ground.z - p.z);
-    const t = (p.tgt = this.target(9, candidates));
+    const t = this.target(9, candidates);
+    if (remember) p.tgt = t;
     if (t) return Math.atan2(t.x - p.x, t.z - p.z);
     return Math.hypot(i.mx, i.my) > 0.2 ? Math.atan2(i.mx, i.my) : this.hero.face;
   }
@@ -992,8 +995,8 @@ class Core {
     this.tasks = this.wipeTasks ? [] : [...keep, ...this.tasks];
     this.updatePowers(dt);
     this.updateLoot(dt);
-    this.fx.update(dt);
-    this.world.update(this.time, dt, this.cam, this.ambience);
+    this.fx.update(dt, this.objective?.lightPuzzle);
+    this.world.update(this.time, dt, this.cam, this.ambience, this.feedback.steady);
     for (const n of this.nums) n.t += real;
     this.nums = this.nums.filter((n) => n.t < 0.85);
     const p = this.p,
@@ -1175,6 +1178,7 @@ class Core {
     else LIFT.look(this.look.x, this.look.z);
     LIFT.send();
     this.shade.aim(c, this.mode === 'title' ? this.sun.target.position : this.look);
+    this.world.night?.prepare(c);
     // everything is where it will be drawn; once is enough, however many times it is drawn
     this.scene.updateMatrixWorld();
     this.scene.matrixWorldAutoUpdate = false;

@@ -164,7 +164,7 @@ const approaches = {
   shelf:    { mission: 3, duel: 4, ruler: 5 },
   orchards: { mission: 4, duel: 5, ruler: 6 },
 };
-function approachLength(c, node) {
+export function approachLength(c, node) {
   if (node === DESCENT) return 3;
   if (node.boss && (c.records[node.id] || ['hunt', 'secret', 'beyond'].includes(node.key))) return 0;
   const lengths = approaches[node.realm];

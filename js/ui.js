@@ -1,6 +1,8 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
 import { clearActions } from './action_buffer.js';
 import { DODGE_TIME } from './skill_rules.js';
+import { finishing } from './star_combat.js';
+import { canSever, thirdBlow, TimeCue } from './star_cues.js';
 import { playFrame } from './framing.js';
 import { placeLoot } from './loot_labels.js';
 import { championCrest, drawChampions, numberRow, repaintChampions, warmChampions } from './champion_plates.js';
@@ -17,7 +19,11 @@ import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
+import { buildSelection } from './loadouts.js';
+import { assignBuilds } from './build_assign.js';
 import { openSheet } from './stat_panel.js';
+import { openUpgrades, upgradesAvailable } from './forge_book.js';
+import { canImprove } from './forge_plan.js';
 import { openHold } from './hold_panel.js';
 import { isMovement, keyMap, keyText, readControls, updateMouse, updateMovement } from './controls.js';
 import { openGuide } from './field_guide.js';
@@ -25,6 +31,9 @@ import { fatalArt, fatalMove, lastBlow, openReport, retryHint } from './report_b
 import { SIGNATURES } from './spoils.js';
 import { itemKey } from './inventory.js';
 import { bagTools, bindBag } from './bag_panel.js';
+import { manageGear } from './gear_manager.js';
+import { wanted } from './wanted.js';
+import { describeWanted, editWanted } from './wanted_panel.js';
 import { gearControls, signatureText, tradeoffs, equipButton, scrapButton, forgeNotice, temperPreview, graftPanel, wireForge } from './gear_actions.js';
 import { windup } from './telegraph.js';
 import { DESCENT, objectiveText, clockTime, availableBoss } from './atlas.js';
@@ -267,6 +276,19 @@ export class UI {
       this.btn[id] = b;
       this.bindBtn(b, id);
     }
+    this.tollCue = new TimeCue();
+    this.roarCue = new TimeCue();
+    const crest = (button, key) => {
+      const badge = el('star-signal', buffArt('star-key-' + key) + '<span></span>', 'span');
+      badge.setAttribute('aria-hidden', 'true');
+      badge.hidden = true;
+      button.append(badge);
+      return badge;
+    };
+    this.crests = {
+      attack: crest(this.btn.attack, 'pK'), sword: crest(box, 'pK'), chain: crest(this.btn.chain, 'bK2'),
+      night: crest(this.btn.night, 'eK2'), roar: crest(this.btn.roar, 'wK2'),
+    };
     this.setControls(readControls());
     // the painted frames of the menus, fetched before the first menu is opened
     for (const k of ['panel', 'btn-main', 'btn-iron', 'btn-quiet', 'divider-sun', 'divider-fleur', 'banner', 'close', 'tab', 'wax']) new Image().src = `art/ui/${k}.webp`;
@@ -601,6 +623,10 @@ export class UI {
   }
   newIsland() {
     this.clearSpeech();
+    if (!this.g.saveIssue) {
+      clearTimeout(this.tT);
+      $('#toast').classList.remove('show');
+    }
     $('#got').replaceChildren();
     warmChampions();
     // A failed CSS background can stay missing for the rest of a browser
@@ -657,11 +683,11 @@ export class UI {
   level(l, k) {
     announceLevel(this, l, k);
   }
-  got(it, worn) {
+  got(it, worn, stowed = false) {
     const c = D.colorOf(it),
       prize = it.champion || it.signature || it.trophy || it.myth || it.set,
       myth = it.signature ? SIGNATURES[it.signature] : it.myth && D.MYTHICS.find((m) => m.id === it.myth),
-      sub = pickupLabel(it, worn),
+      sub = pickupLabel(it, worn, stowed, wanted(this.g.s, it)),
       d = el(
         `r${it.rarity}${it.set ? ' set' : ''}${prize ? ' prize' : ''}`,
         `<span class="pic">${this.icon(it)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
@@ -754,6 +780,27 @@ export class UI {
     this[k] = v;
     f(v);
   }
+  starSignals() {
+    const { g } = this, { p, st, rt = 0 } = g;
+    const log = !p.dead && g.report?.starLog;
+    const saved = this.tollCue.read(st.toll && log, log?.eK2?.saved || 0, rt);
+    const granted = this.roarCue.read(st.bottled && log, log?.wK2?.granted || 0, rt);
+    const show = (id, text, meaning) => {
+      const badge = this.crests[id], button = this.btn[id];
+      badge.hidden = !meaning;
+      badge.lastChild.textContent = meaning ? text : '';
+      if (!button) return;
+      if (meaning) button.setAttribute('aria-description', meaning);
+      else button.removeAttribute('aria-description');
+    };
+    this.set('_third', thirdBlow(g), ready => {
+      show('attack', 'III', ready && 'One Perfect Blow ready');
+      show('sword', 'Swing III', ready);
+    });
+    this.set('_sever', canSever(g), ready => show('chain', '', ready && 'Severance · bleed in reach'));
+    this.set('_toll', saved, n => show('night', '−' + n + 's', n && 'Midnight Toll saved ' + n + 's'));
+    this.set('_bottled', granted, n => show('roar', '+' + n + 's', n && 'Bottled Thunder added ' + n + 's'));
+  }
   missionStatus() {
     const g = this.g, { run, objective, shrine, node } = g;
     if (g.cine) return '';
@@ -783,7 +830,7 @@ export class UI {
     if (objective?.caption) return objective.caption;
     if (objective?.signs) return 'Signs · ' + node.signs.split('').join(' → ') + ' · ' + objective.solved + '/3';
     if (objective?.key === 'watch' && shrine?.on)
-      return 'Keep it dark · ' + Math.ceil(shrine.left) + 's · ' + Math.ceil(shrine.hp / shrine.max * 100) + '%';
+      return 'Guard the altar · ' + Math.ceil(shrine.left) + 's · ' + Math.ceil(shrine.hp / shrine.max * 100) + '%';
     if (objective?.key === 'west') return node.name + ' · Wave ' + objective.wave + ' of 2';
     return !g.s.boss && !g.tide ? objectiveText(node) : '';
   }
@@ -878,6 +925,7 @@ export class UI {
       this.btn.flask.querySelector('em').textContent = v;
       this.btn.flask.classList.toggle('dry', !v);
     });
+    this.starSignals();
     const B = g.boss;
     this.set('_b', B, (v) => {
       $('#boss').hidden = !v;
@@ -896,6 +944,10 @@ export class UI {
       this.cuts = cut.length;
     });
     if (B) {
+      this.set('_executioner', !st.headsman ? 0 : finishing(B) ? 2 : 1, v => {
+        E.bossBar.classList.toggle('executioner', v > 0);
+        E.bossBar.classList.toggle('finish', v === 2);
+      });
       this.set('_bh', Math.ceil((B.hp / B.max) * 400), (v) => {
         E.bossV.style.transform = E.bossLag.style.transform = slide(v / 400);
       });
@@ -907,7 +959,7 @@ export class UI {
         if (v > 1) this.replay($('#boss'), 'turn');
         this._guardLabel = null;
       });
-      if (B.fight || B.who === 'aurelienne' || B.who === 'stag') {
+      if (B.fight || B.timed || B.who === 'aurelienne' || B.who === 'stag') {
         const cast = windup(B);
         const halo = B.halo && B.shield > 0 ? B.shield / B.halo.full : 0;
         this.set('_halo', Math.ceil(halo * 400), v => E.bossBar.style.setProperty('--ward', v / 400));
@@ -918,7 +970,7 @@ export class UI {
         });
         let status = B.notice || cast?.label || B.fight?.status?.(B);
         if (halo) status = 'Break halo · ' + Math.ceil(halo * B.halo.parts) + ' / ' + B.halo.parts;
-        const fatal = cast && (D.lethalMove(B.who, B.cast?.move) ||
+        const fatal = cast && (D.lethalMove(B.who, cast.move ?? B.cast?.move) ||
           ['Reach the dark', 'Break halo', 'Hoof slam', 'Cage closing'].includes(cast.label));
         if (fatal) status = 'LETHAL · ' + status;
         if (B.vuln > 0 && (!status || status === 'Exposed')) status = 'Exposed · ' + (Math.ceil(B.vuln * 10) / 10).toFixed(1) + 's';
@@ -1120,12 +1172,15 @@ export class UI {
         y = clamp(clearance, top, target);
       this.inked = true;
       this.meter(x, y, 120, 8, A.hp / A.max, low ? '#ff5c78' : '#b29d70', low ? '#ffc2cc' : '#e4dbc7', true);
-      this.tag(A, compact ? 'Keep it dark · ' + left + 's' : 'Keep it dark', '#ffe3b0', x, y - 14, 1);
+      this.tag(A, compact ? 'Altar · ' + left + 's' : 'Guard the altar', '#ffe3b0', x, y - 14, 1);
       if (!compact) L.stamp(c, String(left), 'heal', x, y + 24, 1.15);
       this.altarBounds = compact ? [x, y - 8, 148, 36] : [x, y + 6, 126, 64];
     }
     const blocked = champions.length ? drawChampions(this, champions, W, H) : undefined;
     this.labels(W, H, blocked);
+    // A roll and a drink can land on the same frame. Keep those words
+    // apart, and stop boss damage from obscuring a guard or phase cue.
+    const heroRows = this.heroRows ??= new Map(), bossRows = this.bossRows ??= new Map();
     for (const n of g.nums) {
       if (!showNumber(g.feedback.numbers, n.txt, n.kind)) continue;
       // The plate already says Broken. Keep the damage number readable
@@ -1153,7 +1208,7 @@ export class UI {
         num = typeof n.txt === 'number',
         big = num && this.norm ? clamp(0.86 + 0.16 * Math.log2(1 + n.txt / this.norm), 0.86, 1.3) : 1,
         small = many && !crit && num ? 0.76 : 1, // a swarm makes enough noise already
-        pop = 1 + Math.max(0, 1 - n.t / 0.14) ** 2 * (crit ? 0.9 : 0.35),
+        pop = 1 + Math.max(0, 1 - n.t / 0.14) ** 2 * (crit && num ? 0.9 : 0.35),
         rise = (1 - (1 - k) ** 3) * (crit ? 40 : 30);
       if (num && !n.seen) {
         n.seen = 1;
@@ -1163,10 +1218,16 @@ export class UI {
       const flare = crit && num && n.t < 0.3 ? 30 * big * (0.7 + n.t * 2) : 0;
       // Use the dimensions of the cached lettering. No layout reads or
       // repeated text measurement in the middle of a crowded fight.
-      const place = blocked && this.plated.size ? (x, y, width, height) => {
+      const rows = n.e === g.p ? heroRows : n.e === g.boss ? bossRows : null;
+      const place = rows || (blocked && this.plated.size) ? (x, y, width, height) => {
         const margin = Math.min(width / 2, W / 2);
         if (!num) x = clamp(x, margin, W - margin);
-        y = numberRow(this.plated, n, x, y, Math.max(width, flare * 2.5), Math.max(height, flare * 2), H);
+        if (rows) {
+          n.above ??= rows === bossRows;
+          y = numberRow(rows, n, x, y, width, height * 0.72, H);
+        }
+        if (blocked && this.plated.size) y = numberRow(this.plated, n, x, y, Math.max(width, flare * 2.5), Math.max(height, flare * 2), H);
+        if (rows && rows.size < 4) rows.set(n, [x, y, width, height * 0.72]);
         if (flare) this.burst(x, y, flare, 1 - n.t / 0.3);
         return [x, y];
       } : null;
@@ -1174,6 +1235,8 @@ export class UI {
       L.stamp(c, num ? brief(n.txt) : String(n.txt), n.kind || '', this.px, this.py - rise, big * pop * small, place);
     }
     this.plated?.clear();
+    heroRows.clear();
+    bossRows.clear();
     c.globalAlpha = 1;
     const a = g.p.act;
     if (a?.id === 'attack' && a.n === 2 && (a.hold || (a.gleam && !a.fired))) {
@@ -1316,6 +1379,19 @@ export class UI {
     this.padBounds ??= [...$$('#skills button, #vitals, #tabs')].map(rect);
     const blocked = this.padBounds.slice();
     if (this.altarBounds) blocked.push(this.altarBounds);
+    const riddle = this.g.objective;
+    if (riddle?.lightPuzzle) {
+      // The picture and the active key are clues. A drop behind them
+      // can wait for a free label position until the puzzle is over.
+      const reserve = (q, width, height) => {
+        this.at(q.x, 0, q.z);
+        const x = this.px, base = this.py;
+        this.at(q.x + width / 2, height, q.z);
+        blocked.push([x, (base + this.py) / 2, Math.abs(x - this.px) * 2 + 12, Math.abs(base - this.py) + 14]);
+      };
+      if (riddle.screen) reserve(riddle.screen, riddle.screen.width, 3.6);
+      for (const q of riddle.plots) reserve(q, 2 * q.radius, 2.1);
+    }
     for (const el of $$('#mission:not([hidden]), #sail:not([hidden]), #stick:not([hidden]), #streak.show, #got > div, #say.show span, #banner.show, #toast.show span, #hint.show span, #tide.show, #boss:not([hidden]), #buffs > div')) {
       if (getComputedStyle(el).visibility === 'hidden') continue;
       const r = rect(el);
@@ -1339,9 +1415,18 @@ export class UI {
     used.length = list.length = 0;
     // lesser finds keep quiet while there is something to fight
     const busy = this.g.foes.some((e) => !e.dead && e.st !== 'idle' && e.st !== 'march');
-    for (const l of this.g.loot) if (!l.it.coin && l.down && !l.sift && (l.it.rarity > 1 || !busy)) list.push(l);
+    const rule = this.g.s.wanted;
+    for (const l of this.g.loot) {
+      if (l.it.coin || !l.down || l.sift) continue;
+      // A roll stays fixed on the ground. Only the rule can change.
+      if (l.rule !== rule) {
+        l.rule = rule;
+        l.wanted = wanted(this.g.s, l.it);
+      }
+      if (l.it.rarity > 1 || l.wanted || !busy) list.push(l);
+    }
     if (!list.length) return;
-    list.sort((a, b) => b.it.rarity - a.it.rarity || +!!b.it.champion - +!!a.it.champion || a.x - b.x);
+    list.sort((a, b) => +!!b.wanted - +!!a.wanted || b.it.rarity - a.it.rarity || +!!b.it.champion - +!!a.it.champion || a.x - b.x);
     const p = this.g.p, inset = this.inset;
     const told = document.body.classList;
     const bounds = {
@@ -1352,12 +1437,12 @@ export class UI {
       this.at(l.x, 1, l.z);
       const x = this.px, y = this.py;
       if (x < 0 || x > W || y < bounds.top || y > H) continue;
-      const plain = l.it.rarity < 2 && !l.it.set;
+      const plain = l.it.rarity < 2 && !l.it.set && !l.wanted;
       // after a tide the lawn is covered: plain things speak only when you are near, and never all at once
       if (used.length >= 8) break;
       if (plain && (used.length >= 5 || Math.hypot(l.x - p.x, l.z - p.z) > 7)) continue;
       blocked ??= this.lootObstacles(p);
-      const t = this.plate(l.it, l.it.name, D.colorOf(l.it), l.it.rarity);
+      const t = this.plate(l.it, (l.wanted ? '✦ ' : '') + l.it.name, D.colorOf(l.it), l.it.rarity);
       const spot = placeLoot(x, y, t.w, bounds, blocked);
       if (!spot) continue;
       this.inked = true;
@@ -1395,10 +1480,13 @@ export class UI {
     sfx('ui');
     this.drop();
     g.paused = true;
-    this.tab = tab;
+    this.tab = tab === 'builds' ? 'gear' : tab;
     this.forging = false;
     if (reviewNew) this.sel = null;
     this.pickSel();
+    // Go straight to the outfit preview. Rendering the bag first could
+    // mark an unrelated new drop as seen before the player ever saw it.
+    if (tab === 'builds') this.buildBook = { index: buildSelection(g.s).index, course: true };
     if (item) this.sel = item;
     if (reviewNew) this.bagView = 'fresh';
     $('#toast').classList.remove('show');
@@ -1423,6 +1511,7 @@ export class UI {
   }
   close() {
     sfx('close');
+    this.starUndo = null;
     $('#panel').hidden = true;
     this.g.paused = false;
     this.finishReview();
@@ -1463,6 +1552,7 @@ export class UI {
     }
   }
   render() {
+    if (this.tab !== 'stars') this.starUndo = null;
     for (const b of $$('#ptabs button')) {
       b.classList.toggle('on', b.dataset.t === this.tab);
       b.classList.toggle('dot', b.dataset.t === 'stars' && this.g.s.pts > 0 || b.dataset.t === 'arts' && newSkill(this.g.s));
@@ -1528,8 +1618,8 @@ export class UI {
   }
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
-    const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : it.signature ? 'signature' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" data-item="${itemKey(it)}" aria-pressed="${it === this.sel}" aria-label="${it.name}, ${D.SLOTS[it.slot]}, level ${it.il}, ${this.kind(it)}${it.fresh ? ', new' : ''}${it.locked ? ', locked' : ''}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.locked ? '<b class="padlock"></b>' : ''}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh && !it.locked ? '<u></u>' : ''}</button>`;
+    const up = v > 1.01, match = wanted(this.g.s, it);
+    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : it.signature ? 'signature' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" data-item="${itemKey(it)}" aria-pressed="${it === this.sel}" aria-label="${it.name}, ${D.SLOTS[it.slot]}, level ${it.il}, ${this.kind(it)}${match ? ', wanted roll' : ''}${it.fresh ? ', new' : ''}${it.locked ? ', locked' : ''}${up ? ', better than what you wear' : ''}">${this.icon(it)}${match ? '<i class="wanted-mark" aria-hidden="true">✦</i>' : ''}${it.locked ? '<b class="padlock"></b>' : ''}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh && !it.locked ? '<u></u>' : ''}</button>`;
   }
   kind(it, includeOrigin = true) {
     if (it.signature) return 'Boss rare';
@@ -1561,8 +1651,13 @@ export class UI {
       `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
       `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>
-      ${s.parcel.length ? `<button class="quiet" id="open-hold">${glyph('hold')}Ship’s hold (${s.parcel.length})</button>` : ''}${bagTools(this)}` +
-      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, champion prizes, boss rewards, sets and mythics. Also keeps forged gear, locked items and pieces in saved builds.</p></div></div>` +
+      ${s.parcel.length || s.bag.length ? `<div class="storage-actions">
+        <button id="manage-gear" class="quiet">${glyph('copies')}Manage gear</button>
+        ${s.parcel.length ? `<button class="quiet" id="open-hold">${glyph('hold')}Ship’s hold (${s.parcel.length})</button>` : ''}</div>` : ''}${bagTools(this)}` +
+      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, champion prizes, boss rewards, sets and mythics. Also keeps forged gear, locked items and pieces in saved builds.</p>
+      <label class="auto-stow"><input type="checkbox" id="stow-copies" ${s.stowCopies ? 'checked' : ''}>Send spare copies to the hold</label>
+      <p>Store weaker duplicate mythics and set pieces when picked up. First copies, upgrades and champion prizes still go into the bag.</p>
+      <button id="bag-wanted" class="quiet">${glyph('spoils')}<span>Wanted rolls<small>${describeWanted(s.wanted)}</small></span></button></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
@@ -1589,6 +1684,16 @@ export class UI {
     };
     gearControls(this, on);
     $('#gear-stats').onclick = () => openSheet(g);
+    $('#stow-copies').onchange = e => {
+      g.setStowCopies(e.target.checked);
+      sfx('ui');
+    };
+    if ($('#manage-gear')) $('#manage-gear').onclick = () => manageGear(this, { start: this.sel });
+    $('#bag-wanted').onclick = () => editWanted(this, feedback => {
+      this.keep();
+      if (feedback && (g.dev || !g.saveIssue)) this.toast(feedback);
+      $('#bag-wanted')?.focus({ preventScroll: true });
+    });
     if ($('#open-hold')) $('#open-hold').onclick = () => openHold(this);
     if ($('#compare-item')) $('#compare-item').onclick = () => openSheet(g, { candidate: this.sel });
     const toBuild = (index, fromItem = false) => {
@@ -1600,6 +1705,11 @@ export class UI {
     };
     on('#builds', () => toBuild(0));
     for (const b of $$('#card [data-preset]')) b.onclick = () => toBuild(+b.dataset.preset, true);
+    if ($('#assign-piece')) $('#assign-piece').onclick = () => assignBuilds(this, this.sel, text => {
+      this.keep();
+      this.toast(text);
+      ($('#assign-piece') || $('#builds'))?.focus({ preventScroll: true });
+    });
     const inspect = (item) => {
       sfx('inspect');
       this.fitting = { item, angle: 'front' };
@@ -1633,7 +1743,7 @@ export class UI {
       $(`#pbody .cell[data-item="${itemKey(prev)}"]`)?.focus({ preventScroll: true });
       return false;
     });
-    for (const b of $$('.sift button'))
+    for (const b of $$('.sift button[data-n]'))
       b.onclick = () => {
         g.setSift(+b.dataset.n);
         sfx('ui');
@@ -1657,9 +1767,10 @@ export class UI {
   }
   head(it) {
     const worn = this.g.s.gear[it.slot] === it, base = D.baseName(it);
+    const match = wanted(this.g.s, it) ? '<div class="wanted-tag">✦ Wanted roll</div>' : '';
     const style = it.name.includes(base) ? '' : base + ' · ';
     const source = it.champion ? `<div class="prize-source">${glyph('champion')}Champion · ${D.FOES[it.champion].name}</div>` : '';
-    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it, false)} ${D.SLOTS[it.slot].toLowerCase()} · Lv&nbsp;${it.il}${worn ? ' · worn' : ''}</div>${source}`;
+    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it, false)} ${D.SLOTS[it.slot].toLowerCase()} · Lv&nbsp;${it.il}${worn ? ' · worn' : ''}</div>${source}${match}`;
   }
   trophy(it, lines, compare = () => '') {
     if (!it.trophy) return '';
@@ -1764,7 +1875,11 @@ export class UI {
       )
         .map((l) => `<li class="${l.kind} ${hit && (hit === 'up' || (hit === 'tm' && l.kind === 'base')) ? 'new' : ''}">${l.text}</li>`)
         .join('')}</ul></div><div class="seat">${seat.map((q) => this.cell(q, q.slot)).join('')}</div></div>` +
-      `<div class="scroll works">${forgeNotice(s, it)}${signatureText(it)}${this.trophy(it, L)}` +
+      `<div class="scroll works"><div class="forge-plans">
+        ${canImprove(it, il) ? `<button id="plan-upgrades" class="quiet">${glyph('forge')}Plan upgrades</button>` : ''}
+        ${upgradesAvailable(s.gear, il) && (it !== s.gear[it.slot] || Object.keys(s.gear).length > 1) ?
+          `<button id="plan-outfit" class="quiet">${glyph('outfit')}Worn outfit</button>` : ''}
+      </div>${forgeNotice(s, it)}${signatureText(it)}${this.trophy(it, L)}` +
       (has
         ? `<section><div><h4>Temper</h4><div class="pips">${Array.from({ length: D.TEMPER_MAX }, (_, i) => `<i class="${i < t ? 'on' : ''} ${hit === 'tm' && i === t - 1 ? 'new' : ''}"></i>`).join('')}</div><p>${temperPreview(it)}</p></div>${D.canTemper(it) ? pay('tm', D.temperCost(it), 'Temper', 1) : ''}</section>`
         : '') +
@@ -1801,6 +1916,8 @@ export class UI {
     };
     this.pickCells((q) => (this.sel = q));
     wireForge(this, it);
+    if ($('#plan-upgrades')) $('#plan-upgrades').onclick = () => openUpgrades(this, { item: it });
+    if ($('#plan-outfit')) $('#plan-outfit').onclick = () => openUpgrades(this);
   }
 
   /* ---------- the star chart ---------- */

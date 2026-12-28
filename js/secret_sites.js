@@ -127,6 +127,7 @@ function table(g, o) {
 }
 
 export function solveLocal(g, o, dt) {
+  if (o.night) return o.night.solve(g, o, dt);
   if (g.node.id === 'shelf.clue') return mirrors(g, o, dt);
   if (g.node.id === 'orchards.clue') return table(g, o);
   return g.readSigns(o, dt);
@@ -137,6 +138,7 @@ export function closeSite(g, o) {
   for (const it of o?.pieces ?? []) g.fx.kill(it);
   for (const q of o?.props ?? []) g.fx.kill(q.fx);
   for (const q of o?.traps ?? []) {
+    q.hush?.();
     g.fx.kill(q.warning);
     g.fx.kill(q.model);
   }

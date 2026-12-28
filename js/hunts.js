@@ -7,7 +7,7 @@ import { realmById } from './realms.js';
 import { BOSSES } from './bosses.js';
 import { itemArt, bossArt, isleArt } from './icons.js';
 import { PALETTES } from './data.js';
-import { localNodes, hiddenCourt as hidden, localPool, powerSource, lootRoute, pinProgress } from './loot_pin.js';
+import { localNodes, hiddenCourt as hidden, localPool, powerSource, lootRoute, pinProgress, piecePool } from './loot_pin.js';
 
 const regions = Object.keys(REGIONAL);
 const courts = localNodes.filter(n => SIGNATURES[n.boss]);
@@ -39,13 +39,16 @@ export function pinnedLoot(g, pin) {
   const { item, set, myth, title, status } = pinProgress(g.s, pin);
   const locked = next !== source;
   const rate = kind === 'set' ? setChance(source, g.conquest.records[source.id], relight) : 0;
+  const pool = piecePool(g.s, pin.piece);
+  const missing = pool && !pool.eligible ? ` · ${pool.count} missing ${pool.count === 1 ? 'piece' : 'pieces'} first` : '';
   const note = locked ? 'Next · ' + name(next) : [name(source), relight ? 'Relight' : 'Carry sun',
     kind === 'signature' ? carryProgress(g.s, source.boss) : kind === 'trophy' ? 'Deathless' :
-      rate ? Math.round(100 * rate) + '%' : source.boss ? 'Favoured mythic' : 'Regional pool'].join(' · ');
+      rate ? Math.round(100 * rate) + (pin.piece ? '% for a set piece' : '%') :
+        source.boss ? 'Favoured mythic' : 'Regional pool'].join(' · ');
   return `<section class="loot-pin" aria-label="Pinned loot">
     ${itemArt(item.slot, item.base, myth, set)}<div>
-      <small>Pinned · ${locked ? name(source) : status || SLOTS[item.slot]}</small>
-      <b>${title}</b><span>${note}</span></div>
+      <small>Pinned · ${locked && !pin.piece ? name(source) : status || SLOTS[item.slot]}</small>
+      <b>${title}</b><span>${note}${missing}</span></div>
     <div class="pin-buttons"><button class="quiet" data-follow>Show route</button>
       <button class="quiet" data-unpin>Unpin</button></div>
   </section>`;

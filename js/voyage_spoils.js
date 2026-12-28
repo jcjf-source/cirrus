@@ -3,6 +3,12 @@
 // A drop can bounce twice, fly back to the ship or survive a checkpoint.
 const seen = new WeakMap();
 
+// A review may follow a find between stores. Never widen it to include
+// unrelated gear, even if older items have the same persistent number.
+export function storedFinds(rows) {
+  return new Set(rows.filter(({ place, item }) => item && (place === 'bag' || place === 'hold')).map(r => r.item));
+}
+
 export class VoyageSpoils {
   xp = 0;
   shards = 0;

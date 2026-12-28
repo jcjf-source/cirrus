@@ -4,7 +4,29 @@ import { fresh } from '../js/saves.js';
 import { makeItem, scrapValue } from '../js/items.js';
 import { claimItems, deliverDrops, pickedUp, reserveDrop } from '../js/hold.js';
 import { reportData, startReport } from '../js/combat_report.js';
-import { VoyageSpoils } from '../js/voyage_spoils.js';
+import { VoyageSpoils, storedFinds } from '../js/voyage_spoils.js';
+
+test('manage only this voyage’s stored finds, even with repeated IDs across reports', () => {
+  const h = fresh(), first = new VoyageSpoils(), second = new VoyageSpoils();
+  const item = makeItem(12, 3), old = structuredClone(item), lost = structuredClone(item);
+  const held = structuredClone(item), worn = structuredClone(h.gear.sword);
+  first.note(old, 'taken');
+  for (const it of [item, held, worn]) second.note(it, 'taken');
+  second.note(lost);
+  h.gear.sword = worn;
+  h.bag = [item, old];
+  h.parcel = [held];
+  const finds = () => storedFinds(second.rows(h, [{ it: lost }], true));
+  assert.deepEqual([...finds()], [item, held]);
+  assert.ok(!finds().has(old));
+  assert.ok(!finds().has(worn));
+  assert.ok(!finds().has(lost));
+  h.parcel = [h.bag.shift()];
+  assert.deepEqual([...finds()], [item]);
+  assert.ok(storedFinds(first.rows(h, [], false)).has(old));
+  h.parcel[0] = structuredClone(item);
+  assert.equal(finds().size, 0);
+});
 
 test('a delayed, retossed and finally collected drop counts exactly once', () => {
   const hero = fresh(), it = makeItem(4, 2, 'sword'), spoils = new VoyageSpoils();

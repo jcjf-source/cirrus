@@ -41,12 +41,6 @@ function intercept(m, miss, at = closeTo(m), delay = 1.9) {
   m.offering(at, delay, () => m.exposed(), miss);
   m.end(delay + 1.5);
 }
-function bait(m, start, end, width) {
-  m.line(start, end, width, 1.35, 1.2, () => {
-    if (between(m.e, start, end, width / 2 + m.e.r)) m.exposed(2.6);
-  });
-  m.end(1.6, 1.4);
-}
 function lure(m, r, duration) {
   const target = point(m.p);
   m.mark('circle', target.x, target.z, { r, c: 0xc4823c, dur: duration, solid: 1, a: 0.65 });
@@ -71,62 +65,6 @@ function chase(m, start, end, n) {
 }
 
 export const patterns = {
-  // The Thousand Lamps
-  wick(m) { rain(m, m.e.path.slice(m.two ? -8 : -5), 2.8, 0.22); },
-  bailiff(m) {
-    lure(m, 4.2, 3.6);
-    m.pulse(m.target, 3.7, 1.15);
-    m.end(3.85);
-  },
-  snuffer(m) {
-    const q = closeTo(m, 5);
-    m.offering(q, 1.7, () => {
-      m.exposed();
-      m.offering(m.B, 1.5, () => m.exposed(2.7), () => m.pulse(m.p, 3));
-    }, () => m.pulse(m.p, 5, 1.15));
-    m.end(4.45);
-  },
-  uncounted(m) {
-    const q = offset(m.e, m.yaw, 2.5);
-    m.mark('circle', q.x, q.z, { r: 3.7, dur: 3.4, c: 0xffcf65, solid: 1 });
-    m.e.defend = () => distance(q, m.p) < 3.7 ? 1.6 : 0.2;
-    m.at(1.7, () => m.pulse(q, 2.4, 1.35));
-    m.at(3.4, () => { m.e.defend = null; });
-    m.end(3.55);
-  },
-
-  // The Choir Stair
-  precentor(m) {
-    const before = m.e.hp;
-    m.mark('circle', m.e.x, m.e.z, { r: 4, dur: 1.8, c: 0xffc859 });
-    m.at(1.8, () => {
-      if (before - m.e.hp > 0.025 * m.e.baseLife) return m.exposed(2.5);
-      m.guards('choir', 3);
-      m.volley(m.e, 12);
-    });
-    m.end(2.35);
-  },
-  clapper(m) {
-    const source = offset(m.B, direction(m.B, m.e), -13);
-    bait(m, source, offset(source, direction(source, m.target), 30), 4);
-  },
-  soloist(m) {
-    const q = closeTo(m, 6);
-    m.shelter(q, 3.25, 2.1);
-    for (const a of [2.1, -2.1]) {
-      const f = offset(m.B, direction(m.B, q) + a, 6);
-      m.mark('circle', f.x, f.z, { r: 3.25, dur: 2.1, c: 0xffc859 });
-      m.at(2.15, () => m.volley(f, 5, direction(f, q), 1.2));
-    }
-    m.end(2.5);
-  },
-  rest(m) {
-    const n = Math.min(8, 1 + m.e.strikes);
-    m.e.strikes = 0;
-    for (let i = 0; i < n; i++) m.at(i * 0.32, () => m.pulse(m.p, 2.2, 0.86, 0.7));
-    m.end(1.2 + 0.32 * n);
-  },
-
   // The Silent Sea
   anchorite(m) {
     const post = offset(m.e, m.yaw, 4);

@@ -1,5 +1,6 @@
 import { statsOf, SLOTS, colorOf, scrapValue, itemLines, MYTHICS } from './items.js';
 import { crafted, inBuild } from './inventory.js';
+import { wanted } from './wanted.js';
 import { gearPreview, scrapQuote } from './bag_plan.js';
 import { activePowers } from './sheet.js';
 import { openSheet } from './stat_panel.js';
@@ -23,7 +24,7 @@ const canScrap = (hero, it) => hero.bag.includes(it) && !it.locked && !inBuild(h
 export function scrapItem(ui, it) {
   const g = ui.g;
   if (!canScrap(g.s, it)) return;
-  if (it.rarity >= 2 || crafted(it)) return reviewBag(ui, [{ it }], undefined, true);
+  if (it.rarity >= 2 || crafted(it) || wanted(g.s, it)) return reviewBag(ui, [{ it }], undefined, true);
   const index = [...document.querySelectorAll('#bag-results .cell[data-id]')].findIndex(c => c.classList.contains('sel'));
   const value = g.scrap([it]);
   if (!value) return;
@@ -82,7 +83,7 @@ export function reviewBag(ui, rows, below, single = false) {
   modal.innerHTML = `<div class="report-top"><h2 id="review-title">${single ? 'Scrap this item?' : scrap ? 'Review scrap' : 'Wear best'}</h2>
       <button id="review-close" aria-label="Cancel"></button></div>
     <div id="review-info" class="review-scroll scroll">
-      <p>${single ? 'This destroys the piece permanently.' + (learn ? ' You will remember ' + learn.name + ' at the forge.' : '') :
+      <p>${single ? (wanted(s, item) ? 'This is a wanted roll. ' : '') + 'This destroys the piece permanently.' + (learn ? ' You will remember ' + learn.name + ' at the forge.' : '') :
         scrap ? 'Checked pieces will be destroyed. Untick any you want to keep.' :
         'Suggested upgrades from the visible bag. The estimate includes set bonuses. Locked pieces and boss rewards stay put.'}</p>
       ${single ? '' : `<div class="review-tools"><button id="review-toggle" class="quiet">Clear selection</button>

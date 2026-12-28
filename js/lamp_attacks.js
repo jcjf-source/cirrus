@@ -36,7 +36,7 @@ export function snuffRush(e, yaw) {
         // invulnerability ends before Ignace is clear of the player.
         const p = g.p;
         touched = inside(p.x, p.z);
-        if ((touched || p.act?.id === 'dodge') && g.blow(origin, inside, damage, 'boss')) {
+        if ((touched || p.act?.id === 'dodge') && g.blow(origin, inside, damage, 'boss', 'darkRush')) {
           p.vx += dz * 11;
           p.vz -= dx * 11;
         }

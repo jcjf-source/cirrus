@@ -3,7 +3,8 @@
 import { SLOTS, BAG_SIZE, SKILLS, TALENTS, starNear } from './data.js';
 import { compatible } from './fragments.js';
 
-export const BUILD_SLOTS = 3;
+export const BUILD_SLOTS = 6;
+export const BUILD_PARTS = { all: 'Full build', gear: 'Gear', stars: 'Stars', skills: 'Skills' };
 const object = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const slotOK = index => Number.isInteger(index) && index >= 0 && index < BUILD_SLOTS;
 export const buildAt = (hero, index) => hero.builds?.find(b => b.index === index);
@@ -60,39 +61,78 @@ export function rememberBuild(hero, index, name) {
   return b;
 }
 
+export function copyBuild(hero, source, index, name) {
+  if (buildAt(hero, index) || !validBuild(source) || buildAt(hero, source.index) !== source) return false;
+  const copy = { index, name: buildName(name) || 'Build ' + (index + 1), gear: { ...source.gear },
+    stars: [...source.stars], mods: { ...source.mods }, socket: source.socket && { ...source.socket } };
+  if (!validBuild(copy)) return false;
+  hero.builds = [...hero.builds, copy].sort((a, b) => a.index - b.index);
+  return copy;
+}
+
 export function forgetBuild(hero, index) {
   if (!buildAt(hero, index)) return false;
   hero.builds = hero.builds.filter(b => b.index !== index);
   return true;
 }
 
-export function wearingBuild(hero, build) {
-  if (!build || buildConflict(hero)) return false;
+const includes = (part, key) => part === 'all' || part === key;
+const partOK = part => typeof part === 'string' && Object.hasOwn(BUILD_PARTS, part);
+
+export function wearingBuild(hero, build, part = 'all') {
+  if (!build || !partOK(part)) return false;
   const current = snapshot(hero, build.index, build.name);
   const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => a[k] === b[k]);
-  return same(build.gear, current.gear) && same(build.mods, current.mods) &&
-    same(build.socket || {}, current.socket || {}) && current.stars.length === build.stars.length &&
-    current.stars.every(k => build.stars.includes(k));
+  return (!includes(part, 'gear') || same(build.gear, current.gear) && !buildConflict(hero)) &&
+    (!includes(part, 'skills') || same(build.mods, current.mods) && same(build.socket || {}, current.socket || {})) &&
+    (!includes(part, 'stars') || current.stars.length === build.stars.length && current.stars.every(k => build.stars.includes(k)));
 }
 
-// Resolve everything before moving anything. Missing or ambiguous items make
-// only this preset unavailable. They must never strand the rest of a crew.
-export function planBuild(hero, chart, b) {
-  if (!validBuild(b)) return { reason: 'Choose a saved build.' };
-  const pts = hero.pts + selected(hero).length - b.stars.length;
-  if (pts < 0) return { reason: 'Needs ' + (-pts) + ' more star points.' };
+// A single outfit can be saved with several different charts. Only
+// attribute the gear to a particular build when the choice is unambiguous.
+export function buildSelection(hero) {
+  const builds = hero.builds || [];
+  const full = builds.find(b => wearingBuild(hero, b));
+  if (full) return { index: full.index, title: full.name, label: 'Equipped' };
+  const gear = builds.filter(b => wearingBuild(hero, b, 'gear'));
+  if (gear.length === 1) return { index: gear[0].index, title: gear[0].name, label: 'Gear from' };
+  return { index: builds[0]?.index ?? 0, title: 'Custom outfit', label: 'Equipped' };
+}
+
+function skillIssue(hero, chart, b) {
   for (const id of [...Object.keys(b.mods), b.socket?.skill].filter(Boolean)) {
-    if (hero.lvl < SKILLS[id].lvl) return { reason: SKILLS[id].name + ' unlocks at level ' + SKILLS[id].lvl + '.' };
+    if (hero.lvl < SKILLS[id].lvl) return SKILLS[id].name + ' unlocks at level ' + SKILLS[id].lvl + '.';
   }
   if (b.socket && (!chart.fragments.includes(b.socket.id) || (b.socket.eclipse && !chart.eclipses.includes(b.socket.id)))) {
-    return { reason: 'Unlock the saved fragment face first.' };
+    return 'Unlock the saved fragment face first.';
   }
+}
+
+// Only resolve the selected sections. A missing ring should never prevent
+// trying out a saved path through the star chart.
+export function planBuild(hero, chart, b, part = 'all') {
+  if (!validBuild(b) || !partOK(part)) return { reason: 'Choose a saved build.' };
+  const change = { gear: hero.gear, bag: hero.bag, parcel: hero.parcel, pts: hero.pts,
+    talents: hero.talents, mods: hero.mods, socket: hero.socket };
+  if (includes(part, 'stars')) {
+    change.pts += selected(hero).length - b.stars.length;
+    if (change.pts < 0) return { reason: 'Needs ' + (-change.pts) + ' more star points.' };
+    change.talents = { root: 1 };
+    for (const k of b.stars) change.talents[k] = 1;
+  }
+  if (includes(part, 'skills')) {
+    const reason = skillIssue(hero, chart, b);
+    if (reason) return { reason };
+    change.mods = { ...b.mods };
+    change.socket = b.socket ? { ...b.socket } : null;
+  }
+  if (!includes(part, 'gear')) return { overflow: 0, change };
   const all = [...Object.values(hero.gear), ...hero.bag, ...hero.parcel];
   const gear = {};
   for (const [slot, id] of Object.entries(b.gear)) {
     const matches = all.filter(it => it.slot === slot && it.id === id);
-    if (!matches.length) return { reason: `${SLOTS[slot]} unavailable. Save a replacement build.` };
-    if (matches.length > 1) return { reason: `${SLOTS[slot]} · Two pieces share the saved item number. Choose different gear and replace this build.` };
+    if (!matches.length) return { reason: `${SLOTS[slot]} unavailable. Choose a replacement in Edit gear.` };
+    if (matches.length > 1) return { reason: `${SLOTS[slot]} · Two pieces share the saved item number. Choose a replacement in Edit gear.` };
     gear[slot] = matches[0];
   }
   const left = it => it !== gear[it.slot];
@@ -100,10 +140,7 @@ export function planBuild(hero, chart, b) {
   const parcel = hero.parcel.filter(left);
   const before = parcel.length;
   for (const it of Object.values(hero.gear).filter(left)) (bag.length < BAG_SIZE ? bag : parcel).push(it);
-  const talents = { root: 1 };
-  for (const k of b.stars) talents[k] = 1;
-  return { overflow: parcel.length - before, change: { gear, bag, parcel, pts, talents,
-    mods: { ...b.mods }, socket: b.socket ? { ...b.socket } : null } };
+  return { overflow: parcel.length - before, change: { ...change, gear, bag, parcel } };
 }
 
 // Leap has separate cooldown and charge timers. Crossing between the two
@@ -120,10 +157,10 @@ export function syncLeap(p, before, after, interval) {
   }
 }
 
-export function applyBuild(hero, chart, index) {
-  const plan = planBuild(hero, chart, buildAt(hero, index));
+export function applyBuild(hero, chart, index, part = 'all') {
+  const plan = planBuild(hero, chart, buildAt(hero, index), part);
   if (!plan.change) return plan;
   Object.assign(hero, plan.change);
-  for (const it of Object.values(hero.gear)) delete it.fresh;
+  if (includes(part, 'gear')) for (const it of Object.values(hero.gear)) delete it.fresh;
   return plan;
 }

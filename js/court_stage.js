@@ -102,7 +102,7 @@ export class CourtTurn extends Turn {
       const hit = g.blow(e, (x, z) => inFan(q, yaw, r, half, x, z), e.dmg, 'boss', move);
       sweep(g, e, q, yaw, r, half, dir);
       sfx('swing', 0.9, g.pan(q.x));
-      result?.(hit);
+        if (result && this.live()) result(hit);
     });
   }
 }

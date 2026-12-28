@@ -4,6 +4,8 @@
 import { angDiff, clamp } from './gfx.js';
 import { sfx } from './audio.js';
 import { DANGER } from './fx.js';
+import { championReach } from './champions.js';
+import { dashHit, follow } from './attack_shapes.js';
 import { groundBand } from './orchard_props.js';
 import { RING1, BELL, ROW, SHELTER, fingers, under, noted, swing, fronted, sheltered } from './stairway.js';
 
@@ -20,12 +22,13 @@ const hover = (e, d, ang, go, speed, near, far) => {
 const singers = (g, e) => g.foes.filter((f) => f.kind === 'choir' && f.pack === e.pack && !f.dead && !f.enter && !(f.stun > 0) && gap(f, e) < 14);
 
 function prefect(g, e, dt, d, ang, go, speed) {
+  const reach = 3.4 * championReach(e);
   if (e.st === 'chase') {
-    if (d < 2.8 && e.cd <= 0 && g.may(e, 'melee')) {
+    if (d < reach - 0.6 && e.cd <= 0 && g.may(e, 'melee')) {
       e.face = ang;
       e.m.move = 'blow';
       e.deed = { move: 'fork' };
-      return g.wind(e, 0.8, 'cone', { r: 3.4, half: 0.7, yaw: ang });
+      return g.wind(e, 0.8, 'cone', { r: reach, half: 0.7, yaw: ang, track: follow(e) });
     }
     hover(e, d, ang, go, speed, 5, 9);
     if (d < 12 && e.cd <= 0 && g.may(e, 'shot', 0.5)) {
@@ -42,8 +45,8 @@ function prefect(g, e, dt, d, ang, go, speed) {
   if (!c) return;
   if (c.move === 'fork') {
     if (e.w > 0) return;
-    g.blow(e, (x, z) => under('cone', { x: e.x, z: e.z, r: 3.4, half: 0.7, yaw: e.face }, x, z), e.dmg, undefined, 'fork');
-    g.fx.slash(e.x, 1, e.z, e.face, 3.4, 1.4, 1, { c: 0xff684e, c2: GOLD });
+    g.blow(e, (x, z) => under('cone', { x: e.x, z: e.z, r: reach, half: 0.7, yaw: e.face }, x, z), e.dmg, undefined, 'fork');
+    g.fx.slash(e.x, 1, e.z, e.face, reach, 1.4, 1, { c: 0xff684e, c2: GOLD });
     sfx('swing', 1, g.pan(e.x));
     return rest(g, e, 0.9, 1.6);
   }
@@ -111,13 +114,14 @@ function page(g, e, dt, d, ang, go, speed) {
 
 const BIG = (f) => !f.dead && !f.enter && !f.horde && !(f.born > 0) && f.kind !== 'boss' && f.kind !== 'imp' && f.r >= 0.7;
 function imp(g, e, dt, d, ang, go, speed) {
+  const scale = championReach(e);
   if (e.st === 'chase') {
     if (d > 4.4) return go(ang + 0.3 * sin(g.time * 2 + e.ph), speed);
     if (e.cd > 0 || !g.may(e, 'melee', 0.3)) return void (d < 3 ? go(ang + PI, speed * 0.7) : go(ang + PI / 2, speed * 0.4));
     e.m.move = 'whirl';
     const side = e.ph > 4.5 ? 1 : -1;
     // it starts on the far side of the Imp from you
-    e.deed = { move: 'whirl', side, spin: ang + PI, ring: swing(0), band: groundBand(1.012, 0.988, DANGER, 0.7), next: 0 };
+    e.deed = { move: 'whirl', side, spin: ang + PI, ring: swing(0) * scale, band: groundBand(1.012, 0.988, DANGER, 0.7), next: 0 };
     g.wind(e, 4.2);
     e.m.whirl = 1;
     e.tele = g.fx.add(e.deed.band, e.w + 0.1, (t, m) => { m.position.set(e.x, 0.1, e.z); m.scale.setScalar(e.deed?.ring ?? 1); });
@@ -127,7 +131,7 @@ function imp(g, e, dt, d, ang, go, speed) {
   const c = e.deed;
   if (!c) return;
   const t = 1 - e.w / e.w0, was = c.spin;
-  c.ring = swing(clamp(t, 0, 1));
+  c.ring = swing(clamp(t, 0, 1)) * scale;
   c.spin += c.side * dt * (3.2 + 2.2 * t);
   e.face += angDiff(e.face, c.spin + PI) * dt * 5;
   Object.assign(e.m, { spin: c.spin, ring: c.ring });
@@ -160,12 +164,13 @@ function imp(g, e, dt, d, ang, go, speed) {
   if (random() < dt * 30) g.fx.mote(e.x + sin(c.spin) * c.ring, 1.1, e.z + cos(c.spin) * c.ring, { c: GOLD, s: 0.5, l: 0.3 });
   if (e.w > 0) return;
   e.m.whirl = 0;
-  g.fx.ring(e.x, e.z, RING1, DANGER, 0.3);
+  g.fx.ring(e.x, e.z, RING1 * scale, DANGER, 0.3);
   rest(g, e, 1.7, 2.4); // giddy
   e.vuln = 1.2;
 }
 
 function stall(g, e, dt, d, ang, go, speed) {
+  const reach = 4.6 * championReach(e), stride = 6.5;
   if (!e.ward) {
     e.fix = true;
     // carved oak in front, and nothing behind. Its legs are bare while it is on its way
@@ -196,14 +201,14 @@ function stall(g, e, dt, d, ang, go, speed) {
     e.face += clamp(angDiff(e.face, ang), -1.1 * dt, 1.1 * dt);
     const ahead = abs(angDiff(e.face, ang));
     if (d > 12) { M.plant = 0; e.bare = true; return go(e.face, speed); }
-    if (d < 4.2 && ahead < 0.8 && e.cd <= 0 && g.may(e, 'melee')) {
+    if (d < reach - 0.4 && ahead < 0.8 && e.cd <= 0 && g.may(e, 'melee')) {
       M.move = 'blow';
       e.deed = { move: 'stamp' };
-      g.wind(e, 1.15, 'cone', { r: 4.6, half: 0.8, yaw: e.face });
+      g.wind(e, 1.15, 'cone', { r: reach, half: 0.8, yaw: e.face, track: follow(e) });
     } else if (e.sat <= 0 && d > 3 && ahead < 0.4 && g.may(e, 'rush', 0.4)) {
       M.move = 'step';
       e.deed = { move: 'step' };
-      g.wind(e, 0.9, 'line', { len: ROW + 1.4, w: 3, yaw: e.face });
+      g.windRush(e, 0.9, ROW, stride);
       g.tip('stall', 'The Stall turns every blow from the front. Go round it, or strike its legs while it steps.');
     }
     return;
@@ -212,8 +217,8 @@ function stall(g, e, dt, d, ang, go, speed) {
   if (!c) return e.st === 'charge' ? g.land(e, 0.4) : undefined;
   if (c.move === 'stamp') {
     if (e.w > 0) return;
-    g.blow(e, (x, z) => under('cone', { x: e.x, z: e.z, r: 4.6, half: 0.8, yaw: e.face }, x, z), e.dmg, undefined, 'stamp');
-    g.fx.ring(e.x + sin(e.face) * 1.6, e.z + cos(e.face) * 1.6, 3, DANGER, 0.35);
+    g.blow(e, (x, z) => under('cone', { x: e.x, z: e.z, r: reach, half: 0.8, yaw: e.face }, x, z), e.dmg, undefined, 'stamp');
+    g.fx.ring(e.x + sin(e.face) * 1.6, e.z + cos(e.face) * 1.6, reach - 1.6, DANGER, 0.35);
     g.fx.dust(e.x + sin(e.face) * 1.8, e.z + cos(e.face) * 1.8, 10, 1.6);
     g.shake(0.4);
     sfx('heavy', 1, g.pan(e.x));
@@ -225,12 +230,12 @@ function stall(g, e, dt, d, ang, go, speed) {
     if (e.w > 0) return;
     g.away(e);
   }
-  const v = 6.5 * dt;
+  const v = stride * dt;
   e.run += v;
   e.x += sin(e.face) * v;
   e.z += cos(e.face) * v;
   g.world.clampPos(e, e.r);
-  if (!e.hitP && g.blow(e, (x, z) => hypot(x - e.x, z - e.z) < e.r + 0.7, e.dmg, undefined, 'step')) {
+  if (!e.hitP && g.blow(e, (x, z) => dashHit(e, x, z), e.dmg, undefined, 'step')) {
     e.hitP = true;
     g.p.vx += sin(e.face) * 9;
     g.p.vz += cos(e.face) * 9;

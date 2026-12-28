@@ -1,9 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startReport, reportData } from '../js/combat_report.js';
-import { pressureSummary, rollDirection } from '../tools/pressure-playtest.mjs';
+import { matchedRolls, pressureKits, pressureSummary, rollDirection, warningReader } from '../tools/pressure-playtest.mjs';
 import { fresh } from '../js/saves.js';
-import { parseReport, mergeReport, summary, groupAttempts, rematches, FILE_LIMIT } from '../tools/report-data.mjs';
+import { parseReport, mergeReport, summary, groupAttempts, rematches, starTotals, FILE_LIMIT } from '../tools/report-data.mjs';
+
+test('paired checks isolate frame rolls and restore the real generator even on failure', () => {
+  const original = Math.random;
+  const run = (n, extra) => matchedRolls('doves', n, next => {
+    const first = Math.random();
+    next();
+    const second = Math.random();
+    for (let i = 0; i < extra; i++) Math.random();
+    next();
+    return [first, second, Math.random()];
+  });
+  assert.deepEqual(run(1, 0), run(1, 19));
+  assert.notDeepEqual(run(1, 0), run(2, 0));
+  assert.equal(Math.random, original);
+  assert.throws(() => matchedRolls('pascal', 1, () => { throw Error('stopped'); }));
+  assert.equal(Math.random, original);
+});
+
+test('paired keystone checks use one control per sample, admit only known keys and keep ordinary pairs intact', () => {
+  const all = pressureKits('plain', true);
+  assert.equal(all.length, 13);
+  assert.equal(all[0].kit, 'solo-none');
+  assert.ok(all.every(row => row.policy === 'dodge'));
+  assert.deepEqual(pressureKits('plain', ['cK', 'tK', 'cK']).map(x => x.kit), ['solo-none', 'solo-cK', 'solo-tK']);
+  for (const bad of [[], ['none'], ['root'], ['toString'], [['tK']], 'cK']) {
+    assert.throws(() => pressureKits('plain', bad));
+  }
+  assert.deepEqual(pressureKits('solo-bK2', false, true).map(x => x.policy), ['skills', 'dodge']);
+  assert.deepEqual(pressureKits('plain').map(x => x.policy), ['sword', 'skills']);
+  assert.throws(() => pressureKits('solo-b9'));
+});
 
 const build = '2026122701';
 const single = (attempt, comparison = null) => JSON.stringify({ format: 'cirrus-report-v1', build, attempt, comparison });
@@ -48,6 +79,33 @@ test('the viewer reads the actual report fields, including an earlier single exp
   mergeReport(book, [row, old]);
   assert.deepEqual(mergeReport(book, parseReport(batch(r, early))), { added: 0, updated: 0, duplicates: 2 });
   assert.equal(book.size, 2);
+});
+
+test('keystone filters distinguish missing measurements from zero and split otherwise identical builds', () => {
+  const a = fight('clear'), b = fight('death'), old = fight('clear');
+  a.keystones = { bK: { paid: 2.1, damage: 555 }, cK: { hits: 6, finishing: 3, damage: 1 } };
+  b.keystones = { cK: { hits: 2, finishing: 0, damage: 0 } };
+  delete old.keystones;
+  old.court.profile.stars = ['cK'];
+  const [first, second, earlier] = parseReport(batch(a, b, old));
+  assert.deepEqual(earlier.keystones, { cK: null });
+  assert.deepEqual(starTotals([first, second, earlier, { ...second, result: 'left' }]), {
+    cK: { attempts: 2, values: { hits: 8, finishing: 3, damage: 1 } },
+    bK: { attempts: 1, values: { paid: 2.1, damage: 555 } },
+  });
+  assert.equal(groupAttempts([first, second]).length, 1);
+  assert.equal(groupAttempts([first, second], true).length, 2);
+});
+
+test('report files accept only known measurements with numeric and consistent counters', () => {
+  const r = fight('clear');
+  for (const keystones of [
+    [], 'wrong', { tK: { dodges: 3, last: 4, criticals: 0 } }, { pK: { heavy: 0.5, damage: 4 } },
+    { eK: {} }, { eK2: { saved: -1, casts: 0 } }, { bK: { paid: '0', damage: 140 } },
+    { hK: { softened: 0, braced: 1 } }, { cK: { hits: 1, finishing: 2, damage: 10 } },
+  ]) assert.throws(() => parseReport(single({ ...r, keystones })), /Incomplete/);
+  const [ok] = parseReport(single({ ...r, keystones: { constructor: 8, bK: { paid: 1, damage: 2, extra: 'skip' } } }));
+  assert.deepEqual(ok.keystones, { bK: { paid: 1, damage: 2 } });
 });
 
 test('repeated batches keep the completed attempt regardless of which export arrived first', () => {
@@ -186,6 +244,33 @@ test('scripted checks cannot be mistaken for ordinary player attempts, even with
   assert.equal(groupAttempts(rows).length, 3);
   assert.equal(parseReport(single({ ...attempt, scripted: 'dodge' }))[0].sample, 'Scripted Practice');
   assert.throws(() => parseReport(single({ ...attempt, scripted: 'unknown' })));
+});
+
+test('missed warnings vary by encounter and sample and use an independent repeatable sequence', () => {
+  const attempts = (boss, sample, missChance = 0.3) => {
+    const reader = warningReader(boss, sample, missChance);
+    const seq = Array.from({ length: 50 }, () => reader.skip());
+    assert.equal(reader.missed, seq.filter(Boolean).length);
+    return seq;
+  };
+  assert.deepEqual(attempts('widow', 4), attempts('widow', 4));
+  assert.notDeepEqual(attempts('widow', 4), attempts('widow', 5));
+  assert.notDeepEqual(attempts('widow', 4), attempts('pascal', 4));
+  assert.ok(!attempts('doves', 2, 0).some(Boolean));
+  assert.ok(attempts('doves', 2, 1).every(Boolean));
+  const row = { policy: 'dodge', result: 'clear', seconds: 25, ripostes: 2, drinks: 1 };
+  const groups = pressureSummary([row, { ...row, missChance: 0.3, missed: 3 }, { ...row, missChance: 0.3, missed: 2 }]);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[1].missed, 2.5);
+});
+
+test('pressure comparisons separate outfits and tiers and keep old plain runs comparable', () => {
+  const row = { policy: 'skills', result: 'death', seconds: 20, lowest: 0.5, drinks: 2, wounds: 2 };
+  const groups = pressureSummary([row, { ...row, kit: 'plain', tier: 1, wounds: 4 },
+    { ...row, kit: 'thread' }, { ...row, kit: 'thread', tier: 8 }, { ...row, kit: 'toll', tier: 8 }]);
+  assert.deepEqual(groups.map(g => [g.kit ?? 'plain', g.tier ?? 1, g.runs, g.wounds]), [
+    ['plain', 1, 2, 3], ['thread', 1, 1, 2], ['thread', 8, 1, 2], ['toll', 8, 1, 2],
+  ]);
 });
 
 test('pressure comparisons separate forge levels and react to marks near impact only', () => {

@@ -31,7 +31,7 @@ function delta(a, b, unit, reverse = false) {
 }
 const list = rows => rows.map(r => `<div class="sheet-source"><span>${r.from}</span><b>${r.text}</b></div>`).join('');
 
-function attributes(now, old, changes) {
+function attributes(now, old, changes, focus, previousLabel) {
   const groups = Object.entries(now.groups).map(([group, stats]) => {
     const rows = Object.entries(stats).map(([key, s]) => {
       const ref = old?.groups[group][key];
@@ -40,7 +40,7 @@ function attributes(now, old, changes) {
       const line = `<span>${s.label}</span><b>${statText(s.value, s.unit)} ${d}</b>`;
       if (!s.lines.length && !s.note && !ref?.lines.length) return `<div class="sheet-row">${line}</div>`;
       return `<details><summary class="sheet-row">${line}</summary><div class="sheet-sources">
-        ${ref && d ? `<p>Equipped · ${statText(ref.value, s.unit)}</p>` : ''}
+        ${ref && d ? `<p>${previousLabel} · ${statText(ref.value, s.unit)}</p>` : ''}
         ${list(s.lines)}${s.note ? `<p>${s.note}</p>` : ''}</div></details>`;
     }).join('');
     return rows ? `<div class="sheet-group"><h3>${group}</h3>${rows}</div>` : '';
@@ -48,7 +48,7 @@ function attributes(now, old, changes) {
   return groups && `<div class="sheet-grid">${groups}</div>`;
 }
 
-function skills(now, old, changes, focus) {
+function skills(now, old, changes, focus, previousLabel) {
   const order = focus ? [focus, ...ORDER.filter(key => key !== focus)] : ORDER;
   const rows = order.map(id => {
     const s = now.skills[id], k = SKILLS[id], ref = old?.skills[id];
@@ -61,7 +61,7 @@ function skills(now, old, changes, focus) {
     const single = s.duration ? 'Gain 40 Umbra, 30% damage and 20% attack speed.' :
       'Roll ' + range(s) + (s.repeat > 1 ? ' ' + s.unit : ' per hit') + '.';
     const detail = s.mod ? k.mods.find(m => m.name === s.mod).text : '';
-    const previous = changed ? `<p>Equipped · ${ref.mod || 'Original'} · ${value(ref)} ${unit(ref)}${differentRoll ? ' · Roll ' + range(ref) : ''} · ${cost(ref)} ${resource(ref)} · ${cadence(ref)}</p>` : '';
+    const previous = changed ? `<p>${previousLabel} · ${ref.mod || 'Original'} · ${value(ref)} ${unit(ref)}${differentRoll ? ' · Roll ' + range(ref) : ''} · ${cost(ref)} ${resource(ref)} · ${cadence(ref)}</p>` : '';
     const lines = [id === 'roar' ? 'roard' : 's_' + id, 'cd_' + id].flatMap(key =>
       (now.byKey[key] || []).map(r => ({ ...r, from: r.from + (key.startsWith('cd_') ? ' · cooldown reduction' : '') })));
     return `<details class="sheet-skill" ${id === focus ? 'open' : ''}><summary>
@@ -94,7 +94,7 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
   const trigger = document.activeElement?.id;
   const hero = g.s;
   const item = hero.bag.includes(candidate) || hero.parcel.includes(candidate) || (island && islandItems(g).includes(candidate)) ? candidate : null;
-  const current = heroSheet(hero, g.threat);
+  const current = heroSheet(preset?.original ? { ...hero, ...preset.original } : hero, g.threat);
   const compare = preset ? { ...hero, ...preset.change } : item ? { ...hero, gear: { ...hero.gear, [item.slot]: item } } : null;
   const preview = compare && heroSheet(compare, g.threat);
   const name = preset?.name || item?.name;
@@ -107,7 +107,7 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
     <div class="sheet-scroll scroll">
       <div class="sheet-heading">${art}<div>
         <small>Level ${hero.lvl} · Threat ${g.threat + 1}</small>
-        <h3>${compare ? 'Preview · ' + name : 'Equipped'}</h3></div>
+        <h3>${compare ? 'Preview · ' + name : g.draftName ? 'Draft · ' + g.draftName : 'Equipped'}</h3></div>
         ${compare ? `<label><input type="checkbox" id="only-changes"> Changes only</label>` : ''}
       </div>
       <div class="sheet-tabs" role="group" aria-label="Stat categories">
@@ -115,7 +115,10 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
         <button data-sheet="skills">Skills</button>
         <button data-sheet="powers">Powers</button>
       </div>
-      <p class="sheet-explain">${compare ? 'Compared with your current build. Nothing is equipped by this preview.' : 'Permanent bonuses only. Select a stat to see its sources.'}</p>
+      <p class="sheet-explain">${preset?.forge ? 'Compares the same outfit before and after these upgrades. No shards spent.' :
+        preset?.original ? 'Compared with this saved build before your edits. Your worn gear stays in place.' :
+        g.draftName ? 'Using the draft of ' + g.draftName + '. Your active build stays the same.' :
+        compare ? 'Compared with your current build. Nothing is equipped by this preview.' : 'Permanent bonuses only. Select a stat to see its sources.'}</p>
       <div id="sheet-rows"></div>
     </div>`;
   document.body.append(modal);
@@ -123,7 +126,8 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
   let tab = skill ? 'skills' : 'attributes';
   const draw = () => {
     const changes = !!$('only-changes')?.checked;
-    const html = options[tab](preview || current, preview && current, changes, skill);
+    const previous = preset?.forge ? 'Before' : preset?.original ? 'Saved' : g.draftName ? 'Draft' : 'Equipped';
+    const html = options[tab](preview || current, preview && current, changes, skill, previous);
     for (const b of modal.querySelectorAll('[data-sheet]')) b.setAttribute('aria-pressed', b.dataset.sheet === tab);
     $('sheet-rows').innerHTML = html || '<p class="sheet-explain">No changes in this category.</p>';
   };

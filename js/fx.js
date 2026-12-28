@@ -444,7 +444,7 @@ class Core {
         c=mix(c,vec3(.147,.018,.138)*1.6,sm); c=mix(c,vec3(1.,.16,.05)*3.,em); al*=a*smoothstep(0.,.07,v.y+(n0-.5)*.16); if(al<.012) discard; gl_FragColor=vec4(c,al);${COL}}`,
     });
   }
-  update(dt) {
+  update(dt, lowLoot = false) {
     this.now += dt;
     for (const b of [this.sweeps, this.marks, this.strokes, this.flares, this.warnings]) b.i = 0;
     this.lkm.count = this.hkm.count = 0;
@@ -457,7 +457,7 @@ class Core {
       }
     if (this.items.some((i) => i.dead)) this.items = this.items.filter((i) => !i.dead);
     this.drawWhirl(dt);
-    this.drawBeacons(dt);
+    this.drawBeacons(dt, lowLoot);
     this.sweeps.end();
     this.marks.end();
     this.strokes.end();

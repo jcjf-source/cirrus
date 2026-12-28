@@ -30,7 +30,7 @@ test('regional enemies have distinct portraits and missing paintings make no req
 });
 
 test('stage paintings use the same destination ID on the map and in its details', () => {
-  for (const realm of ['shelf', 'orchards']) for (const key of ['arrival', 'west', 'watch', 'east', 'tide', 'gate', 'clue']) {
+  for (const realm of ['shelf', 'orchards', 'lamps', 'stair']) for (const key of ['arrival', 'west', 'watch', 'east', 'tide', 'gate', 'clue']) {
     const node = realm + '.' + key;
     for (const kind of [0, 20]) assert.ok(isleArt(null, kind, node).includes('stage-' + realm + '-' + key + '.webp'), node);
   }

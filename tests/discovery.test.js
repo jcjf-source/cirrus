@@ -85,8 +85,8 @@ test('the fighting lesson matches the unlocked HUD buttons and active skill cost
   assert.equal(actions().roar.cost, 'Free');
   assert.equal(actions().night.cost, '30 Umbra');
   stats.blood = 1;
-  assert.equal(actions().whirl.cost, '2.7% life/s');
-  assert.equal(actions().fissure.cost, '7.5% life');
+  assert.equal(actions().whirl.cost, '1.8% life/s');
+  assert.equal(actions().fissure.cost, '5% life');
   assert.equal(actions().roar.cost, 'Free');
   h.mods.night = 'rain';
   h.mods.fissure = 'fork';

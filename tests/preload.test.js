@@ -26,9 +26,13 @@ test('preloads and imports identify the same local modules on a subpath, includi
     assert.ok(links.includes(imports['./js/' + file + '.js'].slice(2)), file);
   }
   assert.ok(imports['./js/mesh/foe_usher.js']);
-  for (const tier of ['pit', 'duskborn', 'sovereign']) {
+  for (const tier of ['pit', 'duskborn', 'sovereign', 'props_lamps', 'props_stair', 'sockets_lamps', 'sockets_stair']) {
     const module = imports['./js/mesh/' + tier + '.js'];
     assert.ok(module && !links.includes(module.slice(2)), tier + ' should load on demand');
+  }
+  for (const part of ['stage', 'floor', 'motion', 'path', 'visibility']) {
+    const module = imports['./js/night_' + part + '.js'];
+    assert.ok(module && !links.includes(module.slice(2)), part + ' should wait for a night realm');
   }
   const effects = ['boots', 'blades', 'greatsword', 'wounds', 'thunder', 'armoury', 'charts', 'craft', 'workshop', 'islands', 'champions', 'victory'].map(name => 'sfx/' + name + '.wav');
   const music = ['cathedral-of-ash', 'crown', 'steel', 'organists-boss-1', 'organists-boss-2', 'glass-cathedral', ...Object.keys(ENDINGS)];
@@ -93,7 +97,7 @@ test('playtest build IDs follow the page and every version in its import map', (
 
 test('import map and stylesheet versions match their contents', () => {
   const styles = [...html.matchAll(/rel="stylesheet" href="([^"]+\.css\?v=[^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(styles.map(s => s.split('?')[0]), ['style.css', 'discovery.css', 'firmament.css', 'crew.css', 'field_guide.css', 'forge.css']);
+  assert.deepEqual(styles.map(s => s.split('?')[0]), ['style.css', 'discovery.css', 'firmament.css', 'crew.css', 'field_guide.css', 'forge.css', 'gear_sort.css', 'builds.css', 'star_chart.css']);
   for (const [file, url] of [...Object.entries(imports), ...styles.map(s => [s.split('?')[0], s])]) {
     const bytes = readFileSync(new URL(file, root));
     const source = /\.(wav|mp3)$/.test(file) ? bytes : bytes.toString('utf8').replace(/\r\n/g, '\n');

@@ -4,7 +4,7 @@ import { decode, mergeAccount, newAccount } from '../js/saves.js';
 import { BAG_SIZE, makeItem, SLOTS, starter, scrapValue } from '../js/items.js';
 import { donors, inBuild, protectedItem, scrapBag } from '../js/inventory.js';
 import { practiceCrew, practiceKit } from '../js/practice.js';
-import { applyBuild, buildAt, buildName, forgetBuild, planBuild, rememberBuild, syncLeap, wearingBuild } from '../js/loadouts.js';
+import { applyBuild, buildAt, buildName, buildSelection, copyBuild, forgetBuild, planBuild, rememberBuild, syncLeap, wearingBuild } from '../js/loadouts.js';
 
 function fixture() {
   const crew = newAccount(), h = crew.heroes[0], c = crew.chart;
@@ -16,6 +16,22 @@ function fixture() {
   const b = rememberBuild(h, 0, 'Second Fall');
   return { h, c, b, crew };
 }
+
+test('the Firmament identifies a full build first, then an unambiguous gear match', () => {
+  const { h } = fixture();
+  h.socket.eclipse = false;
+  assert.deepEqual(buildSelection(h), { index: 0, title: 'Second Fall', label: 'Gear from' });
+  rememberBuild(h, 4, 'Return');
+  assert.deepEqual(buildSelection(h), { index: 4, title: 'Return', label: 'Equipped' });
+  h.mods.leap = null;
+  assert.equal(buildSelection(h).title, 'Custom outfit');
+  forgetBuild(h, 0);
+  assert.deepEqual(buildSelection(h), { index: 4, title: 'Return', label: 'Gear from' });
+  h.bag.push({ ...h.gear.sword });
+  assert.equal(buildSelection(h).title, 'Custom outfit');
+  forgetBuild(h, 4);
+  assert.equal(buildSelection(h).index, 0);
+});
 
 test('saved builds share real gear, copy choices and only spend the saved points after levelling', () => {
   const { h, c, b } = fixture(), sword = h.gear.sword;
@@ -113,7 +129,7 @@ test('imports leave legacy characters alone, keep names safe and resolve items w
   assert.equal(Array.from(buildName('⭐'.repeat(50))).length, 26);
   rememberBuild(h, 1, '');
   assert.equal(buildAt(h, 1).name, 'Build 2');
-  assert.equal(rememberBuild(h, 3, 'Too many'), false);
+  assert.equal(rememberBuild(h, 6, 'Too many'), false);
   const merged = decode(JSON.stringify(mergeAccount(decode(JSON.stringify(legacy)), decode(JSON.stringify(crew)))));
   assert.equal(merged.heroes[0].builds, undefined);
   assert.deepEqual(merged.heroes[1], h);
@@ -124,7 +140,7 @@ test('imports leave legacy characters alone, keep names safe and resolve items w
 
 test('malformed preset data cannot sneak unknown stars, powers, fragments or unsafe names into a save', () => {
   const { crew, h, b } = fixture();
-  for (const bad of [{ index: -1 }, { index: 3 }, { name: ' ' }, { name: '<img>' }, { gear: {} },
+  for (const bad of [{ index: -1 }, { index: 6 }, { name: ' ' }, { name: '<img>' }, { gear: {} },
     { gear: { sword: '1' } }, { gear: { sword: 1, tail: 2 } }, { stars: ['c3'] }, { stars: ['c1', 'c1'] },
     { stars: ['root'] }, { stars: ['unknown'] }, { mods: { leap: 'grind' } },
     { socket: { ...b.socket, skill: 'whirl' } }, { socket: { ...b.socket, eclipse: 1 } }]) {
@@ -133,6 +149,90 @@ test('malformed preset data cannot sneak unknown stars, powers, fragments or uns
   }
   h.builds = [b, b];
   assert.throws(() => decode(JSON.stringify(crew)), /readable/);
+});
+
+test('three original presets survive filling, renaming and editing the extra three', () => {
+  const { h, crew, c } = fixture();
+  for (const i of [1, 2]) rememberBuild(h, i, 'Old ' + i);
+  const legacy = decode(JSON.stringify(crew)).heroes[0], b = legacy.builds[0];
+  for (const i of [5, 3, 4]) {
+    const copy = copyBuild(legacy, b, i, '<Variant> ' + i);
+    assert.equal(copy.name, 'Variant ' + i);
+    for (const k of ['gear', 'stars', 'mods', 'socket']) {
+      assert.deepEqual(copy[k], b[k]);
+      assert.notEqual(copy[k], b[k]);
+    }
+    copy.stars.pop();
+    copy.socket.eclipse = false;
+    delete copy.mods.leap;
+  }
+  assert.equal(copyBuild(legacy, b, 2, 'Overwrite'), false);
+  assert.equal(copyBuild(legacy, b, 6, 'Extra'), false);
+  assert.equal(copyBuild(legacy, h.builds[0], 3, 'Other'), false);
+  crew.heroes[0] = legacy;
+  const reloaded = decode(JSON.stringify(crew)).heroes[0];
+  assert.deepEqual(reloaded.builds.slice(0, 3), h.builds);
+  assert.deepEqual(reloaded.builds.map(b => b.index), [0, 1, 2, 3, 4, 5]);
+  for (const i of [5, 1, 2, 4, 3, 0]) assert.ok(applyBuild(reloaded, c, i).change);
+});
+
+test('stars alone work on the current outfit with missing saved equipment or fragment', () => {
+  const { h, c, b } = fixture();
+  c.fragments.pop();
+  h.socket = null;
+  h.gear.sword = starter();
+  h.gear.sword.fresh = true;
+  h.parcel.push({ ...h.gear.sword });
+  h.pts = 5;
+  h.talents = { root: 1, d1: 1 };
+  const before = { ...h };
+  assert.equal(wearingBuild(h, b, 'stars'), false);
+  assert.ok(planBuild(h, c, b).reason);
+  assert.equal(applyBuild(h, c, b.index, 'stars').overflow, 0);
+  assert.equal(h.pts, 3);
+  assert.deepEqual(h.talents, { root: 1, c1: 1, c3: 1, c5: 1 });
+  assert.equal(wearingBuild(h, b, 'stars'), true);
+  assert.equal(wearingBuild(h, b), false);
+  for (const k of ['socket', 'gear', 'bag', 'parcel', 'mods']) assert.equal(h[k], before[k]);
+  assert.equal(h.gear.sword.fresh, true);
+});
+
+test('skills and fragment travel together, preserving gear, unspent stars and the exact bag', () => {
+  const { h, c, b } = fixture();
+  h.gear.sword = starter();
+  h.socket = null;
+  h.mods = {};
+  h.talents = { root: 1 };
+  h.pts = 1;
+  const original = { ...h };
+  assert.equal(wearingBuild(h, b, 'skills'), false);
+  assert.ok(applyBuild(h, c, b.index, 'skills').change);
+  assert.equal(wearingBuild(h, b, 'skills'), true);
+  assert.deepEqual(h.socket, b.socket);
+  assert.deepEqual(h.mods, b.mods);
+  for (const k of ['talents', 'pts', 'gear', 'bag', 'parcel']) assert.equal(h[k], original[k]);
+  c.eclipses.length = 0;
+  const before = structuredClone(h);
+  for (const part of ['skills', 'stars', 'gear', 'all', 'constructor', 'unknown', null, ['all']]) {
+    assert.ok(applyBuild(h, c, b.index, part).reason);
+    assert.deepEqual(h, before);
+  }
+});
+
+test('gear alone can change while the original star route and skills are beyond reach', () => {
+  const { h, c, b } = fixture(), sword = h.gear.sword;
+  h.parcel.push(sword);
+  h.gear.sword = starter();
+  h.bag = Array.from({ length: BAG_SIZE }, starter);
+  sword.fresh = true;
+  Object.assign(h, { talents: { root: 1 }, mods: { leap: null }, pts: 0, socket: null, lvl: 1 });
+  const before = { ...h };
+  assert.equal(applyBuild(h, c, b.index, 'gear').overflow, 1);
+  assert.equal(h.gear.sword, sword);
+  assert.ok(!sword.fresh);
+  assert.equal(h.parcel[0], before.gear.sword);
+  assert.ok(wearingBuild(h, b, 'gear'));
+  for (const k of ['talents', 'pts', 'mods', 'socket']) assert.equal(h[k], before[k]);
 });
 
 test('switching Leap forms never refreshes a spent charge', () => {

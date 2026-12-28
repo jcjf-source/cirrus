@@ -2,15 +2,17 @@
 // bag without auto-equipping, melting or changing any saved build.
 import { BAG_SIZE, SLOTS, colorOf, itemLines, setOf } from './items.js';
 import { BAG_VIEWS, inBuild, itemKey } from './inventory.js';
+import { wanted } from './wanted.js';
 import { matchingItems } from './bag_query.js';
 import { signatureText, tradeoffs } from './gear_actions.js';
 import { claimItems, collectIslandItems, islandItems } from './hold.js';
 import { openSheet } from './stat_panel.js';
+import { manageGear } from './gear_manager.js';
 import { sfx } from './audio.js';
 
 const $ = id => document.getElementById(id);
 const options = entries => entries.map(([key, label]) => `<option value="${key}">${label}</option>`).join('');
-const show = ['all', 'champion', 'set', 'myth', 'signature', 'trophy', 'locked', 'builds', 'crafted', 'rare'];
+const show = ['all', 'wanted', 'champion', 'set', 'myth', 'signature', 'trophy', 'locked', 'builds', 'crafted', 'rare'];
 const describe = (ui, it) => {
   const h = ui.g.s, worn = h.gear[it.slot], set = setOf(it);
   const labels = [it.locked && 'Locked', inBuild(h, it) && 'Saved in a build', set?.name].filter(Boolean);
@@ -33,7 +35,7 @@ export function openHold(ui, inspect, island = false) {
   if (island && (!chart || !islandItems(g).length)) return;
   const source = island ? 'Island loot' : 'Ship’s hold';
   const search = island ? 'Search island loot' : 'Search the hold';
-  const types = island ? ['all', 'rare'] : show;
+  const types = island ? ['all', 'rare'] : show.filter(k => k !== 'wanted' || hero.wanted);
   const trigger = document.activeElement?.id;
   const modal = document.createElement('dialog');
   modal.id = 'ship-hold';
@@ -41,7 +43,9 @@ export function openHold(ui, inspect, island = false) {
   modal.innerHTML = `<div class="report-top"><h2 id="hold-title">${source}</h2>
       <button id="hold-close" aria-label="Close ${source.toLowerCase()}"></button></div>
     <div class="cargo-scroll scroll">
-      <div class="cargo-space"><span id="hold-capacity"></span><button class="quiet" id="hold-gear">Manage bag</button></div>
+      <div class="cargo-space"><span id="hold-capacity"></span>
+        ${island ? '' : '<button id="hold-sort">Manage gear</button>'}
+        <button class="quiet" id="hold-gear">${island ? 'Manage bag' : 'Gear'}</button></div>
       <input id="hold-search" type="search" class="item-search" placeholder="${search}" aria-label="${search}" maxlength="80" spellcheck="false" autocomplete="off">
       <div class="cargo-controls"><div class="bag-filter">
         <select id="hold-slot" aria-label="Filter by slot">${options([['', 'All slots'], ...Object.entries(SLOTS)])}</select>
@@ -51,10 +55,11 @@ export function openHold(ui, inspect, island = false) {
       <div class="cargo-body"><div id="cargo-picks" class="scroll" role="group" aria-label="${source}"></div>
         <div id="cargo-details"></div></div>
       <p class="cargo-help">${island ? 'These drops stay on this island when you sail. Claiming puts them in your bag, with the highest rarity first. Your equipped gear stays in place.' :
-        'The ship keeps missed champion prizes, set pieces and mythics, plus bonus rewards and build overflow. Claimed items go into your bag.'}</p>
+        'The ship keeps missed champion prizes, set pieces, mythics and wanted rolls, plus bonus rewards and build overflow. Claimed items go into your bag.'}</p>
     </div>`;
   document.body.append(modal);
-  let last, selected = inspect, manage = false;
+  const descriptions = new Map(), picks = $('cargo-picks'), input = $('hold-search');
+  let last, selected = inspect, chosen = !!inspect, manage = false, updated = false;
   function claim(items) {
     if (g.s !== hero || (island && $('voyage').hidden)) return;
     const taken = island ? collectIslandItems(g, items) : claimItems(hero, items);
@@ -71,27 +76,57 @@ export function openHold(ui, inspect, island = false) {
   function draw(message) {
     const slot = $('hold-slot').value, type = $('hold-type').value;
     const stock = island ? islandItems(g) : hero.parcel;
-    const list = matchingItems(hero, stock, { slot, view: type, search: $('hold-search').value });
+    const list = matchingItems(hero, stock, { slot, view: type, search: input.value, descriptions });
     const free = Math.max(0, BAG_SIZE - hero.bag.length);
     const n = Math.min(free, list.length);
-    if (!list.includes(selected)) selected = list[0];
+    if (!list.includes(selected)) {
+      selected = list[0];
+      chosen = false;
+    }
     $('hold-capacity').textContent = (island ? 'Island ' : 'Hold ') + stock.length + ' · Bag ' + hero.bag.length + ' / ' + BAG_SIZE;
     $('claim-matching').disabled = !n;
     $('claim-matching').textContent = !free ? 'Bag full' : !list.length ? 'None shown' :
       n < list.length ? 'Claim first ' + n : 'Claim shown (' + n + ')';
     $('cargo-note').textContent = message || (!stock.length ? (island ? 'Nothing left to collect.' : 'The hold is empty.') :
-      !list.length ? 'Nothing matches these filters.' : !free ? 'Make room in your bag before claiming more.' :
+      !list.length ? 'Nothing matches these filters.' : !free ? (island ? 'Make room in your bag before claiming more.' :
+        'Bag full. Open Manage gear to equip, store or scrap items directly.') :
       list.length + ' shown · ' + free + ' free in your bag');
-    const picks = $('cargo-picks');
-    picks.innerHTML = list.map((it, i) => `<button data-held="${i}" class="quiet" aria-pressed="${it === selected}"
-      aria-label="${it.name}, level ${it.il}" title="${it.name}" style="--c:${colorOf(it)}">
-      ${ui.icon(it)}<span>${it.name}<small>${ui.kind(it)} · Lv ${it.il}</small></span>
-    </button>`).join('');
-    for (const b of picks.querySelectorAll('button')) b.onclick = () => {
-      selected = list[+b.dataset.held];
+    picks.innerHTML = list.map((it, i) => {
+      const match = wanted(hero, it);
+      return `<button data-held="${i}" class="quiet" aria-pressed="${it === selected}" tabindex="${it === selected ? 0 : -1}"
+        aria-label="${it.name}, level ${it.il}${match ? ', wanted roll' : ''}${it.locked ? ', locked' : ''}" title="${it.name}" style="--c:${colorOf(it)}">
+        ${ui.icon(it)}${match ? '<i class="wanted-mark" aria-hidden="true">✦</i>' : ''}${it.locked ? '<b class="padlock" aria-hidden="true"></b>' : ''}
+        <span>${it.name}<small>${ui.kind(it)} · Lv ${it.il}</small></span>
+      </button>`;
+    }).join('');
+    let active = picks.querySelector('[aria-pressed=true]');
+    function select(b) {
+      if (!b) return;
+      if (active) {
+        active.tabIndex = -1;
+        active.setAttribute('aria-pressed', 'false');
+      }
+      active = b;
+      b.tabIndex = 0;
+      b.setAttribute('aria-pressed', 'true');
+      selected = list[Number(b.dataset.held)];
+      chosen = true;
       sfx('inspect');
-      for (const item of picks.children) item.setAttribute('aria-pressed', item === b);
       detail();
+    }
+    picks.onclick = e => select(e.target.closest('[data-held]'));
+    picks.onkeydown = e => {
+      if (!active || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+      const i = Number(active.dataset.held), last = list.length - 1;
+      const columns = getComputedStyle(picks).gridTemplateColumns.split(' ').length;
+      const next = { ArrowLeft: i - 1, ArrowRight: i + 1, ArrowUp: i - columns,
+        ArrowDown: i + columns, Home: 0, End: last }[e.key];
+      if (!Number.isInteger(next)) return;
+      e.preventDefault();
+      const target = picks.children[Math.min(last, Math.max(0, next))];
+      if (target !== active) select(target);
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest' });
     };
     function detail() {
       $('cargo-details').innerHTML = selected ? describe(ui, selected) : '';
@@ -104,8 +139,19 @@ export function openHold(ui, inspect, island = false) {
     $('claim-matching').onclick = () => claim(list);
     detail();
   }
-  $('hold-search').oninput = () => draw();
-  $('hold-search').onkeydown = e => {
+  input.oninput = () => draw();
+  modal.onkeydown = e => {
+    if (e.key !== '/' || e.target === input || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    e.preventDefault();
+    input.focus();
+    input.select();
+  };
+  input.onkeydown = e => {
+    if ((e.key === 'ArrowDown' || e.key === 'Enter') && !e.isComposing) {
+      e.preventDefault();
+      picks.querySelector('[tabindex="0"]')?.focus();
+      return;
+    }
     if (e.key !== 'Escape' || !e.currentTarget.value || e.isComposing) return;
     e.preventDefault();
     e.currentTarget.value = '';
@@ -113,6 +159,20 @@ export function openHold(ui, inspect, island = false) {
   };
   $('hold-slot').onchange = $('hold-type').onchange = () => { selected = null; draw(); };
   $('hold-close').onclick = () => modal.close();
+  if (!island) $('hold-sort').onclick = () => manageGear(ui, {
+    start: selected,
+    autoSelected: !chosen && !input.value.trim() && !$('hold-slot').value && $('hold-type').value === 'all',
+    closed(changed) {
+      if (!changed) return;
+      descriptions.clear();
+      const view = $('hold-type').value;
+      $('hold-type').innerHTML = options(show.filter(k => k !== 'wanted' || hero.wanted).map(k => [k, BAG_VIEWS[k]]));
+      $('hold-type').value = view === 'wanted' && !hero.wanted ? 'all' : view;
+      updated = true;
+      if (!hero.bag.includes(last)) last = null;
+      draw();
+    },
+  });
   $('hold-gear').onclick = () => {
     manage = true;
     modal.close();
@@ -132,7 +192,7 @@ export function openHold(ui, inspect, island = false) {
       if (!target || !$('voyage').contains(target)) target = (island ? $('review-loot') || $('chart-spoils') : $('claim')) || $('to-gear');
     } else {
       if (chart) ui.openFromChart('gear', island ? 'review-loot' : 'claim', false, last);
-      else if (last || manage) ui.keep();
+      else if (last || manage || updated) ui.keep();
       const cell = last && document.querySelector(`#bag-results [data-item="${itemKey(last)}"]`);
       target = cell || (!manage && $('open-hold')) || $('bag-slot');
     }
