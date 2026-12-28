@@ -41,6 +41,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Gear → Inspect** shows the worn outfit. Select **Try on** on a bag item and use **Show worn** to compare at the same angle. Swipe or drag across the portrait, select a view, or focus a view button and use the arrow keys. On a phone, **Bag ↓** and **Worn ↑** jump between equipment and inventory.
 - **Bag search** accepts several words together, including stats, slots, sets, powers, saved builds and the boss that awarded a trophy. Press **/** to search. Down enters the results. Use arrows, Home or End to choose a piece, then Enter to focus its action. Review **Wear best** and **Scrap** against the filtered selection before confirming.
 - **Stars** highlights the path to a selected star and shows how many points it costs. Drag to pan, pinch or scroll to zoom, or focus the map and use the arrow keys. Home returns to the centre. Press Enter to move to the next action.
+- **Reassign stars** appears when you can reach a star by moving points. Pick stars to give up. The preview lists disconnected branches, names any keystones at risk and lets you compare stats. Review the route and apply it in one step. **Undo** restores the previous chart. Saved builds stay intact.
 - **Gear → Stats** breaks each bonus down by source. **Compare stats and powers** on a bag item or saved build previews its effect on skills, active sets and powers. Tick **Changes only** to focus on the difference.
 - **Gear → Manage gear** compares [duplicate mythics and set pieces](LOOT.md#managing-duplicate-gear) across the bag and hold. Review spare rolls, learn several powers together or equip straight from the hold. You can send spare copies there automatically under Gear’s pickup rules.
 - **Gear → Wanted rolls** lets each hero [pick affixes to keep](LOOT.md#wanted-rolls). See matches in both stores, compare the actual roll ranges and protect promising pieces from automatic scrap.
@@ -319,7 +320,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/loading.js`, `js/main.js` | Title progress, starting the saved voyage, graphics recovery and background downloads |
 | `js/data.js` | Everything to tune: skills, modifiers, enemies, island palettes. Also hands on the three files below |
 | `js/items.js` | Bases, affixes, mythics, sets, forge prices and how gear adds up |
-| `js/stars.js`, `js/star_panel.js` | Star routes, point costs, zoom and keyboard navigation |
+| `js/stars.js`, `js/star_panel.js`, `js/star_exchange.js` | Star routes, point costs, branch exchanges, zoom and keyboard navigation |
 | `js/skill_panel.js`, `js/discovery.js`, `discovery.css` | Skill forms, fragment choices, first pickups and unread unlocks |
 | `js/field_guide.js`, `js/guide_entries.js`, `js/attack_notes.js`, `field_guide.css` | Searchable attacks, nearby enemies and advice after a hit |
 | `js/scenery_load.js` | Shared scenery downloads and per-file progress before the island is assembled |
