@@ -18,6 +18,7 @@ import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
+import { assignBuilds } from './build_assign.js';
 import { openSheet } from './stat_panel.js';
 import { openHold } from './hold_panel.js';
 import { isMovement, keyMap, keyText, readControls, updateMouse, updateMovement } from './controls.js';
@@ -1661,6 +1662,11 @@ export class UI {
     };
     on('#builds', () => toBuild(0));
     for (const b of $$('#card [data-preset]')) b.onclick = () => toBuild(+b.dataset.preset, true);
+    if ($('#assign-piece')) $('#assign-piece').onclick = () => assignBuilds(this, this.sel, text => {
+      this.keep();
+      this.toast(text);
+      ($('#assign-piece') || $('#builds'))?.focus({ preventScroll: true });
+    });
     const inspect = (item) => {
       sfx('inspect');
       this.fitting = { item, angle: 'front' };

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="9e6ce257ef">
+<html lang="en" data-build="0ce81c011a">
   <head>
     <meta charset="utf-8" />
     <title>Cirrus</title>
@@ -20,13 +20,14 @@
     <meta property="og:image:alt" content="A gladiator in black armour drags a huge sword towards a winged porcelain angel mended with gold" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="art/ui/glyph-stars.webp" />
-    <link rel="stylesheet" href="style.css?v=3d3b0f5ca1f4" />
+    <link rel="stylesheet" href="style.css?v=471c929ec3bd" />
     <link rel="stylesheet" href="discovery.css?v=08190eab51ee" />
     <link rel="stylesheet" href="firmament.css?v=245a385d39ef" />
     <link rel="stylesheet" href="crew.css?v=6f134504da70" />
     <link rel="stylesheet" href="field_guide.css?v=fd2c0ac86d6f" />
     <link rel="stylesheet" href="forge.css?v=c5373d2cc9c5" />
     <link rel="stylesheet" href="gear_sort.css?v=0dbde2279a2c" />
+    <link rel="stylesheet" href="builds.css?v=bdc4c5489a85" />
     <link rel="stylesheet" href="star_chart.css?v=55967c9dcdde" />
     <link rel="preload" as="font" type="font/woff2" href="art/fonts/gowun-batang-latin-700-normal.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="art/fonts/gowun-dodum-latin-400-normal.woff2" crossorigin />
@@ -70,7 +71,10 @@
         "./js/bossfight.js": "./js/bossfight.js?v=1e3d125c63ba",
         "./js/bossmodel.js": "./js/bossmodel.js?v=45f30efa176a",
         "./js/bossmusic.js": "./js/bossmusic.js?v=a3614ffc096b",
-        "./js/build_book.js": "./js/build_book.js?v=082e4beaac25",
+        "./js/build_assign.js": "./js/build_assign.js?v=940f7fd78891",
+        "./js/build_book.js": "./js/build_book.js?v=44ee7b0fcd98",
+        "./js/build_draft.js": "./js/build_draft.js?v=e5c00cdf05a1",
+        "./js/build_editor.js": "./js/build_editor.js?v=d4aab9e488c6",
         "./js/campaign.js": "./js/campaign.js?v=283b5c4cbe4f",
         "./js/champion_plates.js": "./js/champion_plates.js?v=13b65f2b1c77",
         "./js/champion_tells.js": "./js/champion_tells.js?v=64c16f819be4",
@@ -138,10 +142,10 @@
         "./js/galleon.js": "./js/galleon.js?v=3d120f3800ad",
         "./js/game.js": "./js/game.js?v=3c893a3e2eac",
         "./js/gear.js": "./js/gear.js?v=e3a0fb0cdc81",
-        "./js/gear_actions.js": "./js/gear_actions.js?v=5c0f41538fdc",
-        "./js/gear_compare.js": "./js/gear_compare.js?v=bbc4fcdfd76b",
+        "./js/gear_actions.js": "./js/gear_actions.js?v=3e75e857aae9",
+        "./js/gear_compare.js": "./js/gear_compare.js?v=6f8e5511df06",
         "./js/gear_copies.js": "./js/gear_copies.js?v=4523aade8d03",
-        "./js/gear_manager.js": "./js/gear_manager.js?v=3ff08fac059f",
+        "./js/gear_manager.js": "./js/gear_manager.js?v=92aa15f197a7",
         "./js/gear_review.js": "./js/gear_review.js?v=e559245f885f",
         "./js/gear_scrap.js": "./js/gear_scrap.js?v=0a693a94aa9f",
         "./js/gfx.js": "./js/gfx.js?v=aaae694e210e",
@@ -174,7 +178,7 @@
         "./js/lift.js": "./js/lift.js?v=c9530479e4c4",
         "./js/limbs.js": "./js/limbs.js?v=5652aa3718c1",
         "./js/loading.js": "./js/loading.js?v=1854b9d79831",
-        "./js/loadouts.js": "./js/loadouts.js?v=aab2704223b0",
+        "./js/loadouts.js": "./js/loadouts.js?v=702f23c64de8",
         "./js/local_bellbearer.js": "./js/local_bellbearer.js?v=a24663663b0a",
         "./js/local_candle.js": "./js/local_candle.js?v=43bc19a5da0d",
         "./js/local_cherub.js": "./js/local_cherub.js?v=56686f329336",
@@ -190,7 +194,7 @@
         "./js/localrig.js": "./js/localrig.js?v=6b16acc2931b",
         "./js/locals.js": "./js/locals.js?v=5211273df19c",
         "./js/locals_night.js": "./js/locals_night.js?v=297fa25bd80a",
-        "./js/loot.js": "./js/loot.js?v=9f6e3aeea2b7",
+        "./js/loot.js": "./js/loot.js?v=5df66cabbad5",
         "./js/loot_labels.js": "./js/loot_labels.js?v=752577b6e6f1",
         "./js/loot_pin.js": "./js/loot_pin.js?v=8e24c681b321",
         "./js/main.js": "./js/main.js?v=2cc06eca39ca",
@@ -363,7 +367,7 @@
         "./js/star_record.js": "./js/star_record.js?v=b50c640d8730",
         "./js/star_results.js": "./js/star_results.js?v=0dfa185aa9c6",
         "./js/stars.js": "./js/stars.js?v=5d2f0a3a958b",
-        "./js/stat_panel.js": "./js/stat_panel.js?v=957607e79184",
+        "./js/stat_panel.js": "./js/stat_panel.js?v=88c29e5fa6d1",
         "./js/swarm.js": "./js/swarm.js?v=fe27caa5c7d5",
         "./js/sword.js": "./js/sword.js?v=768b87416f52",
         "./js/synth.js": "./js/synth.js?v=da100a85986c",
@@ -377,7 +381,7 @@
         "./js/trials.js": "./js/trials.js?v=e3f02d8c6c45",
         "./js/trophies.js": "./js/trophies.js?v=36a6b61763f4",
         "./js/trophy_list.js": "./js/trophy_list.js?v=2523fea0946b",
-        "./js/ui.js": "./js/ui.js?v=5645c1c80b9c",
+        "./js/ui.js": "./js/ui.js?v=7786d7ba0793",
         "./js/veil.js": "./js/veil.js?v=cd081466248b",
         "./js/vendor/three.module.min.js": "./js/vendor/three.module.min.js?v=08fd7545d13d",
         "./js/voyage_spoils.js": "./js/voyage_spoils.js?v=96eb917048fd",
@@ -537,9 +541,9 @@
     <link rel="modulepreload" href="js/relics.js?v=0d6a90f0b393" />
     <link rel="modulepreload" href="js/site_pieces.js?v=4b1eab5e3b8c" />
     <link rel="modulepreload" href="js/sites.js?v=4ce16419cd53" />
-    <link rel="modulepreload" href="js/loot.js?v=9f6e3aeea2b7" />
+    <link rel="modulepreload" href="js/loot.js?v=5df66cabbad5" />
     <link rel="modulepreload" href="js/drop_table.js?v=58f1e140be95" />
-    <link rel="modulepreload" href="js/loadouts.js?v=aab2704223b0" />
+    <link rel="modulepreload" href="js/loadouts.js?v=702f23c64de8" />
     <link rel="modulepreload" href="js/bag_plan.js?v=10d69eab6b39" />
     <link rel="modulepreload" href="js/inventory.js?v=b6f0834fbc9e" />
     <link rel="modulepreload" href="js/wanted.js?v=c979f7933e31" />
@@ -581,7 +585,7 @@
     <link rel="modulepreload" href="js/veil.js?v=cd081466248b" />
     <link rel="modulepreload" href="js/save_store.js?v=21c860ce5cb1" />
     <link rel="modulepreload" href="js/telegraph.js?v=da7d6d02709f" />
-    <link rel="modulepreload" href="js/ui.js?v=5645c1c80b9c" />
+    <link rel="modulepreload" href="js/ui.js?v=7786d7ba0793" />
     <link rel="modulepreload" href="js/loot_labels.js?v=752577b6e6f1" />
     <link rel="modulepreload" href="js/champion_plates.js?v=13b65f2b1c77" />
     <link rel="modulepreload" href="js/pause_panel.js?v=fad1694b093e" />
@@ -595,15 +599,17 @@
     <link rel="modulepreload" href="js/report_book.js?v=42816d84799b" />
     <link rel="modulepreload" href="js/hold_panel.js?v=493b9fec05e8" />
     <link rel="modulepreload" href="js/bag_query.js?v=89cf6e74d619" />
-    <link rel="modulepreload" href="js/gear_actions.js?v=5c0f41538fdc" />
+    <link rel="modulepreload" href="js/gear_actions.js?v=3e75e857aae9" />
     <link rel="modulepreload" href="js/bag_review.js?v=025451878881" />
     <link rel="modulepreload" href="js/sheet.js?v=4a576fc781e4" />
-    <link rel="modulepreload" href="js/stat_panel.js?v=957607e79184" />
-    <link rel="modulepreload" href="js/gear_manager.js?v=3ff08fac059f" />
-    <link rel="modulepreload" href="js/gear_compare.js?v=bbc4fcdfd76b" />
+    <link rel="modulepreload" href="js/stat_panel.js?v=88c29e5fa6d1" />
+    <link rel="modulepreload" href="js/gear_manager.js?v=92aa15f197a7" />
+    <link rel="modulepreload" href="js/gear_compare.js?v=6f8e5511df06" />
     <link rel="modulepreload" href="js/gear_review.js?v=e559245f885f" />
     <link rel="modulepreload" href="js/gear_scrap.js?v=0a693a94aa9f" />
     <link rel="modulepreload" href="js/wanted_panel.js?v=4b7cf853d801" />
+    <link rel="modulepreload" href="js/build_assign.js?v=940f7fd78891" />
+    <link rel="modulepreload" href="js/build_draft.js?v=e5c00cdf05a1" />
     <link rel="modulepreload" href="js/star_results.js?v=0dfa185aa9c6" />
     <link rel="modulepreload" href="js/star_preview.js?v=3e1c4e039711" />
     <link rel="modulepreload" href="js/discovery.js?v=77c61fcd362c" />
@@ -619,7 +625,8 @@
     <link rel="modulepreload" href="js/star_book.js?v=bdea761b78ec" />
     <link rel="modulepreload" href="js/wardrobe.js?v=59629c2f74c4" />
     <link rel="modulepreload" href="js/trophy_list.js?v=2523fea0946b" />
-    <link rel="modulepreload" href="js/build_book.js?v=082e4beaac25" />
+    <link rel="modulepreload" href="js/build_book.js?v=44ee7b0fcd98" />
+    <link rel="modulepreload" href="js/build_editor.js?v=d4aab9e488c6" />
     <link rel="modulepreload" href="js/bag_panel.js?v=d75b02689aff" />
     <!-- /modules -->
   </head>

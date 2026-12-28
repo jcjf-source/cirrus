@@ -7,6 +7,7 @@ import { gearCopies, toLearn } from './gear_copies.js';
 import { compareRolls, copyDetails, copyTag, number, placeName, rollOptions } from './gear_compare.js';
 import { reviewGear } from './gear_review.js';
 import { editWanted } from './wanted_panel.js';
+import { assignBuilds } from './build_assign.js';
 import { moveStored } from './hold.js';
 import { openSheet } from './stat_panel.js';
 import { sfx } from './audio.js';
@@ -185,6 +186,14 @@ export function manageGear(ui, { start, closed } = {}) {
       returnToList();
     };
     $('store-stats').onclick = () => { if (current(row)) openSheet(g, { candidate: it }); };
+    if ($('store-assign')) $('store-assign').onclick = () => {
+      if (!current(row)) return;
+      assignBuilds(ui, it, text => {
+        if (g.s !== hero || !modal.open) return;
+        changed(text, null, null, true);
+        ($('store-assign') || search).focus({ preventScroll: true });
+      });
+    };
   }
 
   function syncPicks(refreshRows = true) {

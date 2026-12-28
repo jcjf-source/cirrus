@@ -1,28 +1,33 @@
-// Three named builds per hero. The preview uses the existing Gear mannequin
+// Six named builds per hero. The preview uses the existing Gear mannequin
 // and compares permanent stats only, so temporary combat buffs cannot skew it.
-import { BUILD_SLOTS, buildAt, buildConflict, buildName, forgetBuild, planBuild, rememberBuild, wearingBuild } from './loadouts.js';
+import { BUILD_PARTS, BUILD_SLOTS, buildAt, buildConflict, buildName, copyBuild, forgetBuild, planBuild, rememberBuild, wearingBuild } from './loadouts.js';
 import { ARMS, ORDER, SETS, SKILLS, SLOTS, TALENTS, starArm, statsOf } from './data.js';
 import { omenName } from './fragments.js';
-import { glyph, omenArt, skillArt } from './icons.js';
+import { glyph, itemArt, omenArt, skillArt } from './icons.js';
+import { numerals } from './build_assign.js';
+import { editBuildGear } from './build_editor.js';
+import { starCrest } from './star_preview.js';
 import { sfx } from './audio.js';
 import { openSheet } from './stat_panel.js';
 
 const $ = (id) => document.getElementById(id);
-const numerals = ['I', 'II', 'III'];
 const number = n => Math.round(n).toLocaleString('en-GB');
-const label = (hero, i) => buildAt(hero, i)?.name || 'Save current';
+const label = (hero, i) => buildAt(hero, i)?.name || 'Save';
 const slots = (hero, current) => Array.from({ length: BUILD_SLOTS }, (_, i) => {
   const b = buildAt(hero, i);
-  return `<button class="build-tab" data-build="${i}" data-k="build-slot-${i}" aria-pressed="${i === current}">
-    <b>${numerals[i]}</b><span>${label(hero, i)}
-      <small>${!b ? 'Open slot' : wearingBuild(hero, b) ? 'Equipped' : 'Saved'}</small></span></button>`;
+  const key = b?.stars.find(k => TALENTS[k].key);
+  const status = !b ? 'Open slot' : wearingBuild(hero, b) ? 'Equipped' : 'Saved';
+  return `<button class="build-tab" data-build="${i}" data-k="build-slot-${i}" aria-pressed="${i === current}" title="${label(hero, i)}">
+    <b>${numerals[i]}</b><span><span>${label(hero, i)}${b ? '' : '<i> current</i>'}</span>
+      <small>${status}</small></span>${key ? `<img src="${starCrest(key)}" alt="${TALENTS[key].name}">` : ''}</button>`;
 }).join('');
 
 export function buildLinks(hero, item) {
+  if (!hero.builds?.length) return '';
   const builds = hero.builds?.filter(b => b.gear[item.slot] === item.id);
-  if (!builds?.length) return '';
-  return `<div class="build-links">Saved in ${builds.map(b =>
-    `<button data-preset="${b.index}" data-k="build-link-${b.index}">${b.name}</button>`).join('')}</div>`;
+  return `<div class="build-links">${builds.length ? 'Saved in ' : ''}${builds.map(b =>
+    `<button data-preset="${b.index}" data-k="build-link-${b.index}">${b.name}</button>`).join('')}
+    ${builds.length < hero.builds.length ? '<button id="assign-piece" class="quiet">Use in builds…</button>' : ''}</div>`;
 }
 
 function suggested(hero, i) {
@@ -67,9 +72,16 @@ function choices(view) {
   </div>`;
 }
 
-const actions = (b, current, reason) => !b ? '' :
+const targets = { all: 'build', gear: 'gear', stars: 'stars', skills: 'skills' };
+const notes = { all: '', gear: 'Keep your stars, skills and fragment.', stars: 'Keep your gear, skills and fragment.',
+  skills: 'Skill choices and the fragment switch together. Keep your gear and stars.' };
+const actions = (current, reason, part, free) =>
   `<div class="build-actions">
-    <button class="main" id="wear-build" ${current || reason ? 'disabled' : ''}>${current ? 'Equipped' : 'Equip build'}</button>
+    <button class="main" id="wear-build" ${current || reason ? 'disabled' : ''}>${current ? 'Equipped' : 'Equip ' + targets[part]}</button>
+    ${part === 'all' || part === 'gear' ? '<button id="edit-pieces">Edit gear</button>' : ''}
+  </div>
+  <div class="build-manage">
+    ${free >= 0 ? '<button data-edit="copy" data-k="build-copy">Copy</button>' : ''}
     <button data-edit="rename" data-k="build-rename">Rename</button>
     <button data-edit="replace" data-k="build-replace">Replace</button>
     <button data-edit="forget" data-k="build-forget">Forget</button>
@@ -77,29 +89,34 @@ const actions = (b, current, reason) => !b ? '' :
 
 export function buildBook(ui) {
   const g = ui.g, s = g.s, state = ui.buildBook, i = state.index;
-  const b = buildAt(s, i), current = wearingBuild(s, b);
-  const plan = b && planBuild(s, g.conquest, b);
+  const b = buildAt(s, i), part = state.part || 'all', current = wearingBuild(s, b, part);
+  const free = numerals.findIndex((_, k) => !buildAt(s, k));
+  const plan = b && planBuild(s, g.conquest, b, part);
   const view = plan?.change || s;
   const editor = state.edit || (!b ? 'save' : '');
-  const replace = editor === 'replace', remove = editor === 'forget';
+  const replace = editor === 'replace', remove = editor === 'forget', copy = editor === 'copy';
   const preview = replace ? s : view;
   const reason = plan?.reason;
   const unavailable = reason && !replace;
   const spill = plan?.overflow || 0;
   const hint = reason || (spill ? `Equipping moves ${spill} ${spill === 1 ? 'item' : 'items'} to the hold.` : '');
   const title = replace || !b ? 'Current equipment' : b.name;
+  const editable = !editor && (part === 'all' || part === 'gear');
+  const tag = editable ? 'button' : 'span';
   const art = Object.keys(SLOTS).map(slot => {
     const it = preview.gear[slot];
-    return it ? `<span title="${it.name}" aria-label="${it.name}" role="img" class="build-item r${it.rarity} ${it.set ? 'set' : ''}">${ui.icon(it)}</span>` :
-      `<span title="Empty ${SLOTS[slot]}" class="build-item empty"></span>`;
+    const name = (editable ? 'Edit ' : '') + SLOTS[slot] + ' · ' + (it?.name || 'Empty');
+    return `<${tag} title="${name}" aria-label="${name}" ${editable ? `data-slot-edit="${slot}" data-k="edit-${slot}"` : 'role="img"'}
+      class="build-item ${it ? 'r' + it.rarity + (it.set ? ' set' : '') : 'empty'}">${it ? ui.icon(it) : itemArt(slot)}</${tag}>`;
   }).join('');
-  const action = !editor ? actions(b, current, reason) :
+  const action = !editor ? actions(current, reason, part, free) :
     remove ? `<div class="build-edit"><p>Forget ${b.name}? You keep every item.</p>
       <div class="build-actions"><button id="forget-build">Forget build</button><button id="cancel-build">Cancel</button></div></div>` :
     `<form id="build-edit" class="build-edit">
-      <label for="build-name">${replace ? 'Replace ' + b.name + ' with your current build' : b ? 'Rename build' : 'Name this build'}</label>
-      <div class="build-input"><input id="build-name" maxlength="26" placeholder="${suggested(s, i)}" autocomplete="off" value="${b?.name || ''}">
-      <button class="main" type="submit" data-k="build-submit">${replace ? 'Replace build' : b ? 'Rename' : 'Save build'}</button>
+      <label for="build-name">${replace ? 'Replace ' + b.name + ' with your current build' :
+        copy ? 'Copy this build to slot ' + numerals[free] : b ? 'Rename build' : 'Name this build'}</label>
+      <div class="build-input"><input id="build-name" maxlength="26" placeholder="${copy ? 'Build ' + (free + 1) : suggested(s, i)}" autocomplete="off" value="${copy ? buildName('Copy of ' + b.name) : b?.name || ''}">
+      <button class="main" type="submit" data-k="build-submit">${replace ? 'Replace build' : copy ? 'Save copy' : b ? 'Rename' : 'Save build'}</button>
       ${b ? '<button type="button" id="cancel-build">Cancel</button>' : ''}</div>
     </form>`;
   $('pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>Builds`;
@@ -112,13 +129,16 @@ export function buildBook(ui) {
       <div class="build-info">
         <small>${replace || !b ? 'Gladiator' : 'Build ' + numerals[i]} · Level ${s.lvl} · ${preview.pts} unspent ${preview.pts === 1 ? 'star' : 'stars'}</small>
         <h3>${title}</h3>
+        ${!editor ? `<div class="build-parts" role="group" aria-label="Equip which parts of the build">
+          ${Object.entries(BUILD_PARTS).map(([k, name]) => `<button data-part="${k}" data-k="part-${k}" aria-pressed="${k === part}">${name}</button>`).join('')}
+        </div>${notes[part] ? `<p class="build-part-note">${notes[part]}</p>` : ''}` : ''}
         ${hint && !replace ? `<p class="build-hint">${hint}</p>` : ''}
         ${unavailable ? '' : numbers(s, preview)}
         ${!editor && !unavailable ? `<button id="compare-build" class="quiet">${current ? 'View stats and powers' : 'Compare stats and powers'}</button>` : ''}
         <div class="build-actions-wrap">${action}</div>
         <div id="build-status" role="status" ${state.status ? 'tabindex="0"' : ''} ${state.error ? 'class="build-hint"' : ''}>${state.status || ''}</div>
         ${unavailable ? '' : choices(preview)}
-        <p class="build-foot">Gear, stars, skills and the fragment travel together. Saved items stay protected from scrap. Forging changes the original item in every build.${g.dev ? ' Practice builds last for this session.' : ''}</p>
+        <p class="build-foot">Saved items stay protected from scrap. Forging changes the original item in every build.${g.dev ? ' Practice builds last for this session.' : ''}</p>
       </div>
     </div>`;
   const portrait = $('build-portrait');
@@ -144,7 +164,7 @@ export function buildBook(ui) {
   const saved = text => {
     if (g.practice) g.practice.kit = '';
     const success = g.dev || g.save();
-    if (success && !g.dev && (editor === 'save' || replace)) sfx('savebuild');
+    if (success && !g.dev && (editor === 'save' || replace || copy || !editor)) sfx('savebuild');
     else sfx('ui');
     change({ status: success ? text : 'Changes are temporary. Export your crew to keep them.', error: !success });
   };
@@ -160,16 +180,22 @@ export function buildBook(ui) {
   for (const button of root.querySelectorAll('[data-build]')) button.onclick = () => {
     const index = +button.dataset.build;
     // Tapping the active slot must not throw away a name in progress.
-    if (index !== i) change({ index });
+    if (index !== i) change({ index, part: 'all' });
     else $('build-name')?.focus();
   };
+  for (const button of root.querySelectorAll('[data-part]')) button.onclick = () => {
+    const part = button.dataset.part;
+    change({ part }, `[data-part="${part}"]`);
+  };
+  for (const button of root.querySelectorAll('#edit-pieces, [data-slot-edit]')) button.onclick = () =>
+    editBuildGear(ui, b, button.dataset.slotEdit, saved);
   for (const button of root.querySelectorAll('[data-edit]')) button.onclick = () => {
     const edit = button.dataset.edit;
-    change({ edit }, edit === 'forget' ? '#cancel-build' : '#build-name');
+    change({ edit, part: 'all' }, edit === 'forget' ? '#cancel-build' : '#build-name');
     $('build-name')?.select();
   };
   if ($('compare-build')) $('compare-build').onclick = () =>
-    openSheet(g, current ? {} : { preset: { name: b.name, change: plan.change } });
+    openSheet(g, current ? {} : { preset: { name: b.name + (part === 'all' ? '' : ' · ' + BUILD_PARTS[part]), change: plan.change } });
   if ($('cancel-build')) {
     $('cancel-build').onclick = () => change({}, `[data-edit="${editor}"]`);
     root.querySelector('.build-edit').onkeydown = event => {
@@ -181,7 +207,12 @@ export function buildBook(ui) {
   }
   if ($('build-edit')) $('build-edit').onsubmit = (event) => {
     event.preventDefault();
-    const name = buildName($('build-name').value) || buildName(suggested(s, i));
+    const name = buildName($('build-name').value) || (copy ? 'Build ' + (free + 1) : buildName(suggested(s, i)));
+    if (copy) {
+      if (!copyBuild(s, b, free, name)) return change({ error: true, status: 'Choose an open slot and try again.' });
+      state.index = free;
+      return saved(name + ' saved');
+    }
     if (editor === 'rename') b.name = name;
     else if (!rememberBuild(s, i, name)) {
       const status = $('build-status');
@@ -197,12 +228,15 @@ export function buildBook(ui) {
     if (forgetBuild(s, i)) saved('Build removed. Your items are safe.');
   };
   if ($('wear-build')) $('wear-build').onclick = () => {
-    const result = g.wearBuild(i);
+    const result = g.wearBuild(i, part);
     if (result.reason) return change({ status: result.reason, error: true });
-    ui.sel = s.gear.sword;
-    ui.resetBag();
+    if (part === 'all' || part === 'gear') {
+      ui.sel = s.gear.sword;
+      ui.resetBag();
+    }
     if (result.persisted && !g.dev) sfx('wearbuild');
     else sfx('equip');
-    change({ status: result.persisted ? b.name + ' equipped' : 'Equipped for this session. Export your crew to keep changes.', error: !result.persisted });
+    const name = b.name + (part === 'all' ? '' : ' · ' + BUILD_PARTS[part]);
+    change({ status: result.persisted ? name + ' equipped' : 'Equipped for this session. Export your crew to keep changes.', error: !result.persisted });
   };
 }

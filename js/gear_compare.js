@@ -32,7 +32,7 @@ export function rollOptions(s, stock, row) {
 }
 
 const difference = (left, right) => left === right ? '' : left > right ? 'higher' : 'lower';
-function comparisonRows(hero, a, b) {
+export function comparisonRows(hero, a, b) {
   const rows = [];
   const add = (label, va, vb, show = number) => {
     const cell = (it, v, c = '') => `<td class="${c}">${v === undefined ? '—' : show(v, it)}</td>`;
@@ -105,6 +105,7 @@ export function copyDetails(ui, row) {
       <button id="store-move" class="quiet" ${place === 'hold' && full ? 'disabled' : ''}>${place === 'bag' ? 'To hold' : full ? 'Bag full' : 'To bag'}</button>
       <button id="store-stats" class="quiet">Stats</button>
     </div>
+    ${h.builds?.length ? '<button id="store-assign" class="quiet">Use in builds…</button>' : ''}
     <div class="roll-effects">${effect}${signatureText(it)}${ui.trophy(it, lines)}${tradeoffs(h, it, worn)}</div>
     <div id="roll-facts"></div>`;
 }

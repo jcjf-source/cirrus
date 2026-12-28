@@ -44,7 +44,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Gear → Stats** breaks each bonus down by source. **Compare stats and powers** on a bag item or saved build previews its effect on skills, active sets and powers. Tick **Changes only** to focus on the difference.
 - **Gear → Manage gear** compares [duplicate mythics and set pieces](LOOT.md#managing-duplicate-gear) across the bag and hold. Review spare rolls, learn several powers together or equip straight from the hold. You can send spare copies there automatically under Gear’s pickup rules.
 - **Gear → Wanted rolls** lets each hero [pick affixes to keep](LOOT.md#wanted-rolls). See matches in both stores, compare the actual roll ranges and protect promising pieces from automatic scrap.
-- **Gear → Builds** saves three named configurations per Gladiator. Preview the outfit and stat changes before equipping it. Open a saved item’s card to jump straight to its [build](LOOT.md#saved-builds).
+- **Gear → Builds** saves six named configurations per Gladiator. Copy a build, change individual pieces or try just its stars. **Use in builds** on an item card lets you update several [builds](LOOT.md#saved-builds) at once.
 - **Gear → Find loot** shows the [ten signature rares and regional pools](LOOT.md#carry-rewards). Carry the sun to hunt a boss power. Four misses against the same boss guarantee it on the next Carry victory. Pin a reward to follow its route from the Firmament, even while unlocking the source. Filter your bag, lock favourites, or graft one line between rares at the forge.
 - **Deathless trophies** are available from all ten campaign bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
 - **Ship’s hold** opens from Gear or the Firmament when you have items waiting. Compare a piece, claim it individually or filter the list and claim as many as fit. Uncollected [champion prizes](LOOT.md#champion-prizes), set pieces and mythics follow you to the ship.
@@ -359,7 +359,8 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/skill_rules.js`, `js/sheet.js`, `js/stat_panel.js` | Shared combat rules, stat sources and comparisons for gear, skills and builds |
 | `js/champions.js`, `js/champion_plates.js` | Champion sizes, reach and onscreen plates |
 | `js/practice.js`, `js/trials.js`, `js/trial_panel.js` | Practice links, enemy packs, champion comparisons, fixed builds and previews |
-| `js/loadouts.js`, `js/build_book.js` | Saved builds, inventory checks, stat comparisons and outfit previews |
+| `js/loadouts.js`, `js/build_book.js` | Six build slots, full and partial equip, stat comparisons and outfit previews |
+| `js/build_draft.js`, `js/build_editor.js`, `js/build_assign.js` | Gear edits, missing pieces and shared items across multiple saved builds |
 | `js/crown.js`, `js/crown_panel.js` | Two-realm rematch routes, stop recovery, personal records and next-court previews |
 | `js/leaderboard.js`, `js/leaderboard_panel.js`, `js/player_name.js` | Online Crown Run boards: tickets, unsent runs, the player's name and the table |
 | `js/hold.js`, `js/hold_panel.js` | Recovery of missed equipment, hold filters, item previews and claims |
@@ -372,6 +373,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/wanted.js`, `js/wanted_panel.js` | Affix ranges, slot compatibility and each hero’s preferred rolls |
 | `forge.css` | Forge layouts and comparisons for each possible transfer |
 | `gear_sort.css` | Shared bag and hold manager, roll comparisons and scrap review |
+| `builds.css` | Build slots, gear edits and shared item comparisons |
 | `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js`, `js/loot_pin.js` | Regional pools, signature rewards, combat triggers and pinned loot routes |
 | `js/trophies.js`, `js/trophy_list.js` | Deathless rewards, trade-offs and the boss finder |
 | `js/wardrobe.js`, `js/regalia.js`, `js/gear.js` | The Armoury, practice outfits, set colours and armour shapes |
@@ -494,6 +496,7 @@ This runs all 66 fights, 30 missions and both Descent routes using scripted move
 | All 23 champion comparisons, correct traits, inspection before combat and release by movement or attack | `await (await import('./tools/champion-playtest.mjs')).championPlaytest()` |
 | All 81 armour combinations across the first three tiers, sword placement in 336 views, outfit changes and interrupted previews | `await (await import('./tools/armoury-playtest.mjs')).armouryPlaytest()` |
 | Gear navigation, unique mythic art, build edits, Graft, star routes and skill forms | `(await import('./tools/menu-playtest.mjs')).menuPlaytest()` |
+| Six build slots, independent gear changes, partial equip, missing items and multi-build protection | `await (await import('./tools/build-playtest.mjs')).buildPlaytest()` |
 | Field guide search, report history and returning to the right control | `await (await import('./tools/guide-playtest.mjs')).guidePlaytest()` |
 | Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
 | Mark a drop for collection during automatic scrap, fill a bag and reload the hold | `(await import('./tools/wanted-playtest.mjs')).wantedPlaytest()` |
