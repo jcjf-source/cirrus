@@ -3,6 +3,8 @@
 import { ARMS, TALENTS, STAR_LINKS, starArm, starNear, starPath, starPlan, starStep } from './stars.js';
 import { starCrest, starCount as points, starReading } from './star_preview.js';
 import { starBook, reviewStars } from './star_book.js';
+import { reportsOf } from './combat_report.js';
+import { lastStarResult } from './star_results.js';
 import { openSheet } from './stat_panel.js';
 import { sfx } from './audio.js';
 import { clamp } from './gfx.js';
@@ -25,6 +27,7 @@ function finder(s) {
 function details(ui, goal, path, plan) {
   const { s } = ui.g, k = ui.star, t = TALENTS[k], arm = starArm(k), owned = s.talents[k];
   const reading = starReading(s, k);
+  const previous = t.key && lastStarResult(reportsOf(s), k);
   const kind = (ARMS[arm] ? ARMS[arm] + ' · ' : '') + (t.key ? 'Keystone' : t.big ? 'Bright star' : 'Star');
   const onward = path.length && path[0] !== k;
   const spent = Object.keys(s.talents).length - 1;
@@ -46,6 +49,7 @@ function details(ui, goal, path, plan) {
     </div>
     <p>${t.text}</p>
     ${reading ? `<p class="star-reading">${reading}</p>` : ''}
+    ${previous ? `<p class="star-previous">${previous}</p>` : ''}
     <div class="star-status" aria-live="polite">${[state, price].filter(Boolean).join(' · ')}</div>
     ${plan && k === goal ? `<button id="star-stats" class="quiet">${owned ? 'Stats after refund' : 'Compare stats'}</button>` : ''}
     ${goal !== k && path.length ? `<button id="star-goal" class="quiet">To ${TALENTS[goal].name}</button>` : ''}

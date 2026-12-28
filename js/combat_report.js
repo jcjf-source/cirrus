@@ -6,6 +6,7 @@ import { FOES, HORDE, MYTHICS, SKILLS, TRAITS } from './data.js';
 import { wearingBuild } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
 import { VoyageSpoils } from './voyage_spoils.js';
+import { StarRecord, starRows } from './star_record.js';
 
 const history = new WeakMap();
 export const reportsOf = hero => history.get(hero) || [];
@@ -95,6 +96,7 @@ class Attempt {
     this.checkpoint = checkpoint;
     this.trial = g.practice?.trialName;
     this.profile = opening(h, this.trial);
+    this.keystones = new StarRecord();
     this.startKills = h.kills;
     this.result = 'live';
     this.seconds = this.damage = this.taken = this.prevented = this.hits = this.crits = 0;
@@ -134,9 +136,13 @@ class Attempt {
   engage(hero) {
     if (this.engaged) return;
     this.profile = opening(hero, this.trial);
+    this.keystones.wear(hero.talents);
     this.engaged = true;
   }
-  strike(hero, e, d, crit, o) {
+  get starLog() {
+    return this.result === 'live' ? this.keystones : null;
+  }
+  strike(hero, e, d, crit, o, stats, player, lowTarget) {
     // A final bleed or delayed strike can kill the boss while the hero falls.
     const mutual = this.result === 'death' && e.kind === 'boss' && e.hp <= 0;
     if (e.snap || (this.result !== 'live' && !mutual)) return;
@@ -145,6 +151,7 @@ class Attempt {
     const landed = d + Math.min(0, e.hp);
     if (!(landed > 0)) return;
     this.engage(hero);
+    if (stats) this.keystones.strike(stats, player, o, lowTarget, landed);
     const id = typeof o === 'string' ? o : sourceOf(o);
     const row = this.outgoing[id] ??= { damage: 0, hits: 0, crits: 0, biggest: 0 };
     row.damage += landed;
@@ -249,5 +256,5 @@ export function reportData(r) {
     const move = attackNote(r.boss, w);
     return move ? { ...w, attack: move.name } : w;
   });
-  return { ...data, recent, dps: damageRate(r), performance: frameStats(r) };
+  return { ...data, keystones: starRows(r), recent, dps: damageRate(r), performance: frameStats(r) };
 }

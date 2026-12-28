@@ -4,6 +4,7 @@
 import { practiceCrew } from '../js/practice.js';
 import { TRIAL_BUILDS, MYTHIC_BUILDS, trialOf } from '../js/trials.js';
 import { decode } from '../js/saves.js';
+import { keystones, starRows } from '../js/star_record.js';
 
 const rotation = {
   plain: [], finish: ['roar'], quake: ['leap', 'fissure'], spin: ['chain', 'roar', 'whirl'],
@@ -65,6 +66,11 @@ export async function trialPlaytest({ eclipse = false } = {}) {
         check(r.hits > 0 && r.damage > 0 && !g.p.dead, 'no damage landed');
         check(g.s.lvl === level && g.s.xp === 0, 'fixed level drift');
         check(Math.abs(Object.values(r.outgoing).reduce((sum, q) => sum + q.damage, 0) - r.damage) < 0.001, 'credit mismatch');
+        const keys = starRows(r);
+        for (const id of keystones) check(!!keys[id] === !!g.s.talents[id],
+          'keystone mismatch ' + id);
+        check(Object.values(keys).every(fields => Object.values(fields).every(n => Number.isFinite(n) && n >= 0)), 'invalid keystone count');
+        if (keys.bK2) check(keys.bK2.damage === (r.outgoing.severance?.damage || 0), 'Severance damage drift');
         decode(JSON.stringify(g.account));
         results.push({ target, kit, hits: r.hits, sources: Object.keys(r.outgoing) });
       }

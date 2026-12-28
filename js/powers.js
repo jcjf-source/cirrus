@@ -36,6 +36,7 @@ export const Powers = (Base) =>
         s.ms += 0.3;
       }
       if (w?.rush) s.ms += s.rush;
+      if (this.report?.engaged) this.report.starLog?.wear(this.s.talents);
       return s;
     }
     worn(id, n) {
@@ -57,10 +58,12 @@ export const Powers = (Base) =>
       const c = this.costOf(id) * dt,
         p = this.p;
       if (!c) return;
+      const hp = p.hp, night = p.cds.night || 0;
       const paid = this.st.blood ? Math.min(c, Math.max(0, p.hp - 1) / (BLOOD_COST * this.st.life)) : Math.min(c, p.um);
       if (this.st.blood) p.hp = Math.max(1, p.hp - paid * BLOOD_COST * this.st.life);
       else p.um -= paid;
       payToll(this.st, p, id, paid);
+      this.report?.starLog?.paid(hp - p.hp, night - (p.cds.night || 0));
     }
     spent() {
       return this.st.blood ? this.p.hp <= this.st.life * 0.04 : this.p.um <= 0;
@@ -72,10 +75,12 @@ export const Powers = (Base) =>
       return flaskFactor(this.st) * (this.omen('dry') ? 0.5 : 1);
     }
     onDrink() {
+      const roar = this.p.roar || 0;
       if (drinkStars(this.st, this.p)) {
         this.fx.roar(this.p.x, this.p.z, 4);
         sfx('roar', 0.65);
       }
+      if (this.st.bottled) this.report?.starLog?.drink(this.p.roar - roar);
     }
 
     /* ---------- dealing ---------- */
@@ -192,7 +197,10 @@ export const Powers = (Base) =>
         m = this.s.mods;
       signatureKill(this);
       if (s.myth.hunger) w.hunger = Math.min(25, w.hunger + (e.horde ? 0.25 : 1));
+      const roar = p.roar;
       extendRoar(s, p);
+      const log = this.report?.starLog;
+      if (log && p.roar > roar) log.row('wK').extended += p.roar - roar;
       if (s.rush) {
         const had = w.rush;
         w.rush = 3;
@@ -335,6 +343,8 @@ export const Powers = (Base) =>
     }
     onSkill(id) {
       const s = this.st, p = this.p;
+      const log = this.report?.starLog;
+      if (log && s.toll && id === 'night') log.row('eK2').casts++;
       if (p.act?.debt) {
         // everything you had, all at once: it comes in before it goes out
         this.fx.crest(p.x, p.z, 3.2, 0.6, 1.7, VIOLET, 0xffe6b0, { dur: 0.34, lean: -0.4 });

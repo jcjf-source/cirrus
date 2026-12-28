@@ -12,7 +12,7 @@ import { rel } from './lift.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
 import { FORK_SCALE, nightPower, roarGain, roarTime, swingFactor, whirlInterval } from './skill_rules.js';
-import { lowLife, perfectStars, sureSwing } from './star_combat.js';
+import { finishing, lowLife, perfectStars, sureSwing } from './star_combat.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
 import { cancelOrchard } from './harvest.js';
 import { cancelLamp, lampAI } from './lamplit_ai.js';
@@ -64,10 +64,10 @@ export const Combat = (Base) =>
       if (e.broke > 0) d *= 1.25;
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
-      const shield = e.shield;
+      const shield = e.shield, lowTarget = s.headsman && finishing(e);
       d = this.damageFoe(e, d);
       if (!d) return;
-      this.report?.strike(this.s, e, d, crit, o);
+      this.report?.strike(this.s, e, d, crit, o, s, p, lowTarget);
       if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
       this.num(e, d, shield >= d ? 'ward' : crit ? 'crit' : o.dot ? 'dot' : '');
@@ -473,6 +473,7 @@ export const Combat = (Base) =>
       // A ward can absorb a whole blow. The minimum one life applies
       // only to damage that gets through. Contact still triggers thorns.
       if (d > 0) d = Math.max(1, Math.round(d));
+      this.report?.starLog?.wound(s, p, src, d, lethal);
       this.report?.wound(this.s, src, telegraph, raw, d, p.hp, s.life, move);
       // Give a struck hero time to leave a beam or overlapping volleys.
       p.inv = Math.max(p.inv, telegraph === 'boss' ? 0.44 : 0.28);
@@ -530,7 +531,11 @@ export const Combat = (Base) =>
       p.cleanT = 0.9;
       p.inv = Math.max(p.inv, 0.5);
       sureSwing(p);
-      perfectStars(this.st, p, this.s.mods.leap === 'twice' && this.cdOf('leap'));
+      const rolls = p.dodges, roar = p.roar;
+      const saved = perfectStars(this.st, p, this.s.mods.leap === 'twice' && this.cdOf('leap'));
+      const log = this.report?.starLog;
+      if (log && this.st.thread) log.refund(p.dodges - rolls, saved);
+      if (log && p.roar > roar) log.row('wK').extended += p.roar - roar;
       if (this.boss) this.boss.riposte = 3;
       p.um = Math.min(100, p.um + 18);
       this.focus = 0.75;
@@ -679,6 +684,7 @@ export const Combat = (Base) =>
       if (interrupted?.id === 'execute' && !interrupted.fired && interrupted.extension > 0 && !interrupted.tgt.dead)
         interrupted.tgt.broke = Math.max(0, interrupted.tgt.broke - interrupted.extension);
       if (this.report?.result === 'live') this.report.dodges++;
+      if (this.st.motion) this.report?.starLog?.roll(p.dodges);
       p.dodges--;
       consumeRoll(p);
       const i = this.in,
@@ -941,6 +947,7 @@ export const Combat = (Base) =>
       if (a.id === 'attack') {
         let n = 0;
         const crit = p.sure || a.gleam;
+        const motion = p.sure && p.sureFrom === 'motion' && !a.gleam;
         p.sure = false;
         const rg = 3.5 * Math.sqrt(ar);
         if (a.n < 2) {
@@ -948,7 +955,7 @@ export const Combat = (Base) =>
           strikeScenery(this, p.x, p.z, rg - 0.3, f);
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {
-              this.hit(e, 1, { crit, sw: 1, side: a.n ? -1 : 1, knock: 4.2 });
+              this.hit(e, 1, { crit, motion, sw: 1, side: a.n ? -1 : 1, knock: 4.2 });
               n++;
             }
           });
@@ -970,7 +977,7 @@ export const Combat = (Base) =>
           this.post.wave(x, 0.3, z, 0.55 + pw * 0.45, this.cam);
           this.camKick(sx, sz, 0.3);
           this.near(x, z, r, (e) => {
-            this.hit(e, 1.75 + pw * 1.25, { crit, charged: pw === 1, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75 });
+            this.hit(e, 1.75 + pw * 1.25, { crit, motion, charged: pw === 1, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75 });
             n++;
           });
           if (s.myth.daybreak) this.fissure(f, 0.5, p.x, p.z, undefined, 'daybreak');

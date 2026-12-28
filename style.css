@@ -2109,6 +2109,44 @@ body > section {
 .report-pages img { width: 34px; height: 34px; }
 .report-pages button[aria-pressed="true"] { border-color: var(--gilt); color: #ffe7b3; }
 .report-pages button:hover { color: var(--ink); }
+.report-keystones { margin-top: 18px; }
+.report-keystones h3 { color: #ffe2a1; font-size: 21px; }
+.report-keystones > p { color: #d4c6b1; line-height: 1.45; margin: 6px 0 14px; }
+.key-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(340px,100%),1fr)); }
+.star-performance {
+  min-width: 0; padding: 12px 16px; color: #e5d7c3; font-size: 14px;
+  background: linear-gradient(135deg,#442d215c,transparent 50%), #0c0b128a;
+  border: 1px solid #dab16e61; box-shadow: inset 0 0 0 3px #0b091152;
+}
+.key-heading { display: flex; align-items: center; gap: 10px; }
+.key-heading img { width: 48px; height: 48px; }
+.key-heading h4 { color: #ffe4ad; font: 19px/1.2 var(--serif); }
+.star-performance table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 8px 0 5px; }
+.star-performance th, .star-performance td { text-align: right; padding: 5px 1px 5px 8px; font-weight: 400; }
+.star-performance th:first-child { text-align: left; padding-left: 1px; }
+.star-performance thead { font-size: 13px; color: #cdbd9d; }
+.star-performance tbody tr { border-top: 1px solid #ddba7842; }
+.star-performance td { white-space: nowrap; color: #ffdc98; font-weight: 700; }
+.star-performance td:nth-child(3) { color: #c2d6de; font-weight: 400; }
+.star-performance p { margin: 6px 0; color: #f1d4ac; font-size: 14px; line-height: 1.45; }
+.star-performance details { line-height: 1.45; color: #cfc4b3; }
+.star-performance summary { padding-block: 7px; color: #e3be81; cursor: pointer; }
+.star-performance summary:focus-visible { outline: 2px solid var(--rose); }
+@media (max-width: 650px) {
+  .report-pages:has(#show-stars) button span span { display: none; }
+}
+@media (max-width: 461px) {
+  .report-pages:has(#show-stars) img { display: none; }
+  .report-pages:has(#show-stars) button { padding-block: 8px; }
+  .star-performance { padding: 9px 11px; }
+  .key-heading h4 { font-size: 17px; }
+  .key-heading img { width: 41px; height: 41px; }
+}
+@media (max-width: 364px) {
+  #combat-report:has(#show-stars) .report-top { padding-inline: 10px; }
+  #combat-report:has(#show-stars) #save-report { padding-inline: 5px; font-size: 14px; }
+  .star-performance, .star-performance p { font-size: 13px; }
+}
 .report-body { padding: 16px clamp(18px,3vw,42px) 30px; outline-offset: -6px; }
 .report-pickers { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .report-pickers label { display: grid; gap: 3px; min-width: 0; color: var(--soft); flex: 1 1 280px; font-size: 13px; }

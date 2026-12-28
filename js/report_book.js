@@ -8,6 +8,8 @@ import { championScale } from './champions.js';
 import { championKind, championTrait } from './practice.js';
 import { openHold } from './hold_panel.js';
 import { isKept, islandItems } from './hold.js';
+import { starRows } from './star_record.js';
+import { starResults } from './star_results.js';
 import { BOSSES } from './bosses.js';
 import { NODES, clockTime } from './atlas.js';
 import { SKILLS, PALETTES, FOES, MYTHICS, colorOf, SLOTS, TRAITS } from './data.js';
@@ -122,13 +124,14 @@ function heading(r) {
       <h3>${title(r)}</h3>${pair}<p>${build(r.profile)}</p></div></div>`;
 }
 
-function overview(r, q) {
+function overview(r, q, compact = false) {
   const fact = (caption, value, delta = '') => `<div><span>${caption}</span><b>${value}</b>${delta}</div>`;
   const same = q && comparable(r, q);
-  return `${heading(r)}
+  const profile = `${heading(r)}
     ${q ? `<div class="report-vs">Compared with <b>${build(q.profile)}</b> · ${title(q)} · ${verdict(q)} · ${duration(q.seconds)}
-        ${!same ? '<small>Different encounter conditions</small>' : ''}</div>` : ''}
-    <div class="report-numbers">
+        ${!same ? '<small>Different encounter conditions</small>' : ''}</div>` : ''}`;
+  if (compact) return profile;
+  return `${profile}<div class="report-numbers">
       ${fact('Total time', duration(r.seconds))}
       ${fact('DPS', n(damageRate(r)), q ? diff(damageRate(r), damageRate(q)) : '')}
       ${fact('Life lost', n(r.taken), diff(r.taken, q?.taken, true))}
@@ -288,21 +291,25 @@ export function openReport(ui, section = 'combat') {
   const wasPaused = g.paused;
   g.paused = true;
   ui.drop();
-  let index = 0, against = -1, spoils = section === 'spoils';
+  const hasStars = list.some(r => Object.keys(starRows(r)).length);
+  let index = 0, against = -1, page = section === 'stars' && !hasStars ? 'combat' : section;
   const chart = !$('voyage').hidden;
-  const trigger = document.activeElement?.id || (spoils ? 'chart-spoils' : 'chart-report');
+  const trigger = document.activeElement?.id || (page === 'spoils' ? 'chart-spoils' : 'chart-report');
   const suggest = () => list.findIndex((other, i) => i > index && comparable(list[index], other));
+  const attemptLabel = i => i ? '#' + (list.length - i) : 'Latest';
   const options = skip => list.map((r, i) => i === skip ? '' :
-    `<option value="${i}">${i ? '#' + (list.length - i) : 'Latest'} · ${title(r)} · ${verdict(r)} · ${duration(r.seconds)}</option>`).join('');
+    `<option value="${i}">${attemptLabel(i)} · ${title(r)} · ${verdict(r)} · ${duration(r.seconds)}</option>`).join('');
   const render = (focus) => {
     const r = list[index], q = list[against];
+    const spoils = page === 'spoils', stars = page === 'stars';
     const rows = spoils && r.spoils.rows(g.s, g.loot, r === g.report);
     const available = new Set(spoils && chart && r === g.report ? islandItems(g) : []);
     if (rows) rows.sort((a, b) => held(b.place) - held(a.place) || b.drop.rarity - a.drop.rarity || b.drop.il - a.drop.il);
     dialog.innerHTML = `<div class="report-top">
-        <h2 id="report-title">${spoils ? 'Voyage spoils' : 'Combat report'}</h2>
+        <h2 id="report-title">${spoils ? 'Voyage spoils' : stars ? 'Keystone effects' : 'Combat report'}</h2>
         <div class="report-pages" role="group" aria-label="Report pages">
-          <button id="show-combat" aria-pressed="${!spoils}">${glyph('report')}<span>Combat<span> report</span></span></button>
+          <button id="show-combat" aria-pressed="${page === 'combat'}">${glyph('report')}<span>Combat<span> report</span></span></button>
+          ${hasStars ? `<button id="show-stars" aria-pressed="${stars}">${glyph('stars')}Stars</button>` : ''}
           <button id="show-spoils" aria-pressed="${spoils}">${glyph('spoils')}Spoils</button>
         </div>
         ${spoils ? '' : '<button class="quiet" id="save-report" title="Download report as JSON">Export</button>'}
@@ -312,15 +319,16 @@ export function openReport(ui, section = 'combat') {
           <label>Attempt<select id="report-attempt">${options(-1)}</select></label>
           ${!spoils && list.length > 1 ? `<label>Compare with<select id="report-compare"><option value="-1">No comparison</option>${options(index)}</select></label>` : ''}
         </div>
-        ${spoils ? spoilsPage(ui, r, rows, available) : `${overview(r, q)}
-        <div class="report-spread">${outgoing(r, q)}${incoming(g, r)}</div>
-        ${extras(r)}
+        ${spoils ? spoilsPage(ui, r, rows, available) : `${overview(r, q, stars)}
+        ${stars ? starResults(r, q, attemptLabel(index), attemptLabel(against)) : `<div class="report-spread">${outgoing(r, q)}${incoming(g, r)}</div>
+        ${extras(r)}`}
         ${list.length > 1 ? `<button id="save-recent" class="quiet">Export last ${list.length} attempts</button>` : ''}
         `}
       </div>`;
-    for (const id of ['show-combat', 'show-spoils']) $(id).onclick = () => {
-      if (spoils === (id === 'show-spoils')) return;
-      spoils = !spoils;
+    for (const button of dialog.querySelectorAll('.report-pages button')) button.onclick = () => {
+      const id = button.id, next = id.slice('show-'.length);
+      if (page === next) return;
+      page = next;
       sfx('page');
       render(id);
     };
