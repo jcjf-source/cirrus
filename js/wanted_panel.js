@@ -1,5 +1,6 @@
 import { AFF, SLOTS, RARITY } from './items.js';
-import { affixName, possibleSlots, MAX_WANTED, MAX_RULES, rollsOn, wantedCounts, wantedDraft, wantedRules } from './wanted.js';
+import { affixName, possibleSlots, MAX_WANTED, MAX_RULES, rollsOn, wantedCounts, wantedDraft, wantedRules, wantedTemplate } from './wanted.js';
+import { ROLL_TARGETS } from './gear_family.js';
 import { glyph } from './icons.js';
 import { sfx } from './audio.js';
 
@@ -11,28 +12,44 @@ const sets = {
 const floors = { 0: 'Any roll', 50: 'Top half', 75: 'Top quarter', 100: 'Maximum' };
 const options = list => Object.entries(list).map(([key, text]) => `<option value="${key}">${text}</option>`).join('');
 const pick = (id, title, list) => `<label>${title}<select id="want-${id}">${options(list)}</select></label>`;
+function catalogue() {
+  const groups = new Map();
+  for (const [key, piece] of ROLL_TARGETS) {
+    if (!groups.has(piece.group)) groups.set(piece.group, []);
+    groups.get(piece.group).push([key, piece.name]);
+  }
+  return [...groups].map(([name, items]) => {
+    items.sort((a, b) => a[1].localeCompare(b[1]));
+    return `<optgroup label="${name}">${options(Object.fromEntries(items))}</optgroup>`;
+  }).join('');
+}
 
 export function describeWanted(rule) {
   if (!rule) return 'Off';
   if (rule.also?.length) return `${rule.also.length + 1} active rules · Keep a match for any rule`;
+  const piece = ROLL_TARGETS.get(rule.piece)?.name;
+  if (piece && !rule.stats.length) return piece + ' · Any copy';
   const what = rule.stats.map(affixName);
   const type = RARITY[rule.rarity].name + (rule.rarity === 3 ? '' : '+');
   const count = rule.needed < what.length ? `${rule.needed} of ${what.length} · ` : '';
-  return [rule.slot && SLOTS[rule.slot], type, floors[rule.minimum], count + what.join(', ')].filter(Boolean).join(' · ');
+  return [piece || (rule.slot && SLOTS[rule.slot]), !piece && type, floors[rule.minimum], count + what.join(', ')].filter(Boolean).join(' · ');
 }
 
 export function ruleTitle(rule, index) {
   const prefix = 'Rule ' + (index + 1) + ' · ';
-  if (!rule.stats.length) return prefix + 'Choose affixes';
+  const piece = ROLL_TARGETS.get(rule.piece)?.name;
+  if (!rule.stats.length) return prefix + (piece ? piece + ' · Any copy' : 'Choose affixes');
   const preset = Object.keys(sets).find(k => sets[k].length === rule.stats.length && sets[k].every(id => rule.stats.includes(id)));
   const name = preset || rule.stats.map(affixName).join(', ');
-  return prefix + [rule.slot && SLOTS[rule.slot], name, rule.stats.length > 1 && rule.needed + ' of ' + rule.stats.length,
-    floors[rule.minimum], RARITY[rule.rarity].name + (rule.rarity === 3 ? '' : '+')].filter(Boolean).join(' · ');
+  return prefix + [piece || (rule.slot && SLOTS[rule.slot]), name, rule.stats.length > 1 && rule.needed + ' of ' + rule.stats.length,
+    floors[rule.minimum], !piece && RARITY[rule.rarity].name + (rule.rarity === 3 ? '' : '+')].filter(Boolean).join(' · ');
 }
 
-export function editWanted(ui, onSave) {
+export function editWanted(ui, onSave, { source = ui.sel, initial = 0 } = {}) {
   if (document.getElementById('gear-wanted')) return;
   const g = ui.g, hero = g.s, saved = hero.wanted;
+  const template = wantedTemplate(source);
+  const example = template && ROLL_TARGETS.get(template.piece).name;
   const dialog = document.createElement('dialog');
   dialog.id = 'gear-wanted';
   dialog.setAttribute('aria-labelledby', 'want-title');
@@ -40,21 +57,27 @@ export function editWanted(ui, onSave) {
   dialog.innerHTML = `<div class="report-top">${glyph('spoils')}<h2 id="want-title">Wanted rolls</h2>
       <button id="want-close" aria-label="Cancel"></button></div>
     <div class="want-body scroll">
-      <p>Keep a match for any rule. Matches skip automatic scrap and spare selection. The ship saves any you leave behind.</p>
+      <p>Matches skip automatic scrap and spare selection. The ship saves any you leave behind.</p>
       <div class="want-rules">
         <select id="want-rule" aria-label="Rule to edit"></select>
         <button id="want-add" class="quiet">+ Rule</button>
         <button id="want-remove" class="quiet" aria-label="Remove selected rule" hidden>Remove</button>
       </div>
       <p id="want-summary" class="want-note"></p>
+      <div class="want-rules want-target">
+        <select id="want-piece" aria-label="Specific mythic or set piece">
+          <option value="">Any item</option>${catalogue()}
+        </select>
+        ${template ? `<button id="want-use" class="quiet" title="Copy this piece and its affixes into this rule">Use ${example}</button>` : ''}
+      </div>
       <div class="want-presets"><span>Try</span>${Object.keys(sets).map(key => `<button class="quiet" data-set="${key}">${key}</button>`).join('')}</div>
       <div class="want-limits report-pickers">
         ${pick('slot', 'Slot', { '': 'All slots', ...SLOTS })}
         ${pick('rarity', 'Rarity', { 1: 'Enchanted +', 2: 'Rare +', 3: 'Mythic' })}
-        ${pick('needed', 'Match', { 1: 'At least 1', 2: 'At least 2', 3: 'At least 3', 4: 'All 4' })}
+        ${pick('needed', 'Match', { 0: 'Any copy', 1: 'At least 1', 2: 'At least 2', 3: 'At least 3', 4: 'All 4' })}
         ${pick('minimum', 'Per affix', floors)}
       </div>
-      <p class="want-note">Rolls use the range at the item’s level. Base stats and powers are separate.</p>
+      <p class="want-note" id="want-info"></p>
       <div class="want-chosen" id="want-chosen" aria-label="Selected affixes"></div>
       <p class="want-note" id="want-note"></p>
       <div class="want-filter bag-filter">
@@ -83,6 +106,7 @@ export function editWanted(ui, onSave) {
     index = i;
     const active = rules[i];
     chosen = new Set(active.stats);
+    $('piece').value = active.piece || '';
     for (const id of controls) $(id).value = active[id];
     $('search').value = '';
     render();
@@ -100,7 +124,19 @@ export function editWanted(ui, onSave) {
   };
   function render() {
     cancelOff();
-    const stats = [...chosen], slot = $('slot').value;
+    const piece = $('piece').value, target = ROLL_TARGETS.get(piece);
+    const stats = [...chosen], anyCopy = !!target && !stats.length;
+    if (target) {
+      $('slot').value = target.slot;
+      $('rarity').value = target.rarity;
+    }
+    $('slot').disabled = $('rarity').disabled = !!target;
+    $('rarity').querySelector('[value="2"]').textContent = target ? 'Set piece' : 'Rare +';
+    const slot = $('slot').value;
+    $('piece').title = target?.name || 'Choose an original mythic or set piece';
+    $('info').textContent = anyCopy ? `Any copy of ${target.name} qualifies. Add affixes below to narrow the search.` :
+      target ? `${target.name} only. Clear the affixes to keep any copy.` :
+      'Rolls use the range at the item’s level. Base stats and powers are separate.';
     for (const input of boxes) {
       input.checked = chosen.has(input.dataset.stat);
       input.disabled = chosen.size === MAX_WANTED && !input.checked;
@@ -111,10 +147,16 @@ export function editWanted(ui, onSave) {
       return `<button class="quiet ${state}" data-remove="${k}" aria-label="Remove ${affixName(k)}">${affixName(k)} ×</button>`;
     }).join('');
     $('clear').disabled = !stats.length;
-    const count = $('needed');
-    if (+count.value > stats.length) count.value = Math.max(1, stats.length);
-    for (const option of count.options) option.disabled = +option.value > Math.max(1, stats.length);
+    const count = $('needed'), max = Math.max(1, Math.min(stats.length, target?.lines || MAX_WANTED));
+    count.options[0].hidden = !anyCopy;
+    count.disabled = $('minimum').disabled = anyCopy;
+    if (anyCopy) {
+      count.value = 0;
+      $('minimum').value = 0;
+    } else count.value = Math.max(1, Math.min(+count.value, max));
+    for (const option of count.options) option.disabled = +option.value > max;
     rules[index] = { stats, slot, rarity: +$('rarity').value, minimum: +$('minimum').value, needed: +count.value };
+    if (target) rules[index].piece = piece;
     const { rule, error, index: invalid } = wantedDraft(rules);
     $('rule').innerHTML = rules.map((r, i) => `<option value="${i}">${ruleTitle(r, i)}</option>`).join('');
     $('rule').value = index;
@@ -132,8 +174,10 @@ export function editWanted(ui, onSave) {
     note.hidden = !note.textContent;
     let message;
     if (!rule && invalid !== index) message = error;
-    else if (!stats.length) message = 'Select an affix to begin';
-    else if (!rule) {
+    else if (!stats.length && !target) message = 'Select a piece or an affix to begin';
+    else if (target && !slots.includes(SLOTS[slot])) {
+      message = 'Choose affixes for this piece or select Any item';
+    } else if (!rule) {
       message = slots.length && (!slot || slots.includes(SLOTS[slot])) ? error :
         slots.length && slot ? 'Try ' + slots.join(' or ') : 'No slot can roll that combination';
     } else {
@@ -148,6 +192,18 @@ export function editWanted(ui, onSave) {
     search();
   }
   $('rule').onchange = e => load(+e.target.value);
+  $('piece').onchange = () => {
+    if (!$('piece').value) {
+      $('slot').value = '';
+      $('rarity').value = 2;
+    }
+    $('search').value = '';
+    render();
+  };
+  if (template) $('use').onclick = () => {
+    rules[index] = template;
+    load(index);
+  };
   $('add').onclick = () => {
     if (rules.length >= MAX_RULES) return;
     rules.push(blank());
@@ -230,6 +286,6 @@ export function editWanted(ui, onSave) {
     dialog.remove();
     if (g.s === hero && dialog.returnValue === 'saved') onSave();
   };
-  load(0);
+  load(rules[initial] ? initial : 0);
   dialog.showModal();
 }

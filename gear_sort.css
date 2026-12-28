@@ -37,6 +37,9 @@
 .want-rules select:disabled { opacity: 1; }
 .want-rules select:focus-visible, #sort-rule:focus-visible { outline: 2px solid var(--rose); }
 .want-rules button { padding: 6px 12px; min-height: 42px; font-size: 15px; }
+.want-target { margin-bottom: 12px; }
+#want-use { max-width: 50%; line-height: 1.2; white-space: normal; }
+.want-limits select:disabled { opacity: 1; color: #c0b29e; border-color: #645441; cursor: default; }
 #want-summary { color: #b7ddd2; }
 #sort-rule { flex: 0 1 116px; min-width: 79px; padding-inline: 4px; min-height: 37px; font-size: 14px; }
 .want-presets, .want-chosen, .want-foot, .sort-find { display: flex; gap: 7px; align-items: center; }
