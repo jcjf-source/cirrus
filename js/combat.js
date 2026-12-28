@@ -20,6 +20,7 @@ import { cancelStair, stairAI } from './stairway_ai.js';
 import { WADE } from './lamplit.js';
 import { clearPanels, strikeScenery, swingTargets } from './partitions.js';
 import { trophyTarget } from './trophies.js';
+import { bowSlot } from './hunting_skills.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
 const WEIGHT = { cherub: 0.8, gardener: 1, maw: 1.8, graft: 1.5, porter: 1.6, wickrunner: 0.85, waxknight: 1.5, lampthief: 0.9, prefect: 1.1, page: 0.8, imp: 0.8, stall: 2.4, wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
@@ -78,8 +79,9 @@ export const Combat = (Base) =>
       }
       const over = -e.hp / e.max; // how far past dead, for the messier ends
       this.alert(e);
-      const dx = e.x - p.x,
-        dz = e.z - p.z,
+      const source = o.launch || p,
+        dx = e.x - source.x,
+        dz = e.z - source.z,
         l = Math.hypot(dx, dz) || 1,
         big = e.kind === 'boss',
         wt = WEIGHT[e.kind] || 1,
@@ -120,15 +122,15 @@ export const Combat = (Base) =>
           e.stun = Math.max(e.stun, 0.55);
           this.cancel(e);
         }
-        this.camKick(dx / l, dz / l, crit ? 0.22 : 0.08);
+        this.camKick(dx / l, dz / l, o.arrow ? (crit ? .065 : .022) : crit ? 0.22 : 0.08);
         {
           const bite = 0.7 + wt * 0.35 + (e.elite ? 0.2 : 0);
           this.freeze = Math.max(
             this.freeze,
-            o.src === 'whirl' ? (crit ? 0.024 : 0.008) * bite : Math.min(0.13, (0.026 + Math.min(3, mult) * 0.016 + (crit ? 0.034 : 0)) * bite),
+            o.arrow ? (crit ? .026 : .009) : o.src === 'whirl' ? (crit ? 0.024 : 0.008) * bite : Math.min(0.13, (0.026 + Math.min(3, mult) * 0.016 + (crit ? 0.034 : 0)) * bite),
           );
         }
-        this.shake(crit ? 0.3 : 0.14);
+        this.shake(o.arrow ? (crit ? .12 : .045) : crit ? 0.3 : 0.14);
         if (crit) this.post.kick = Math.max(this.post.kick, big ? 0.4 : 0.25);
       }
       if (o.stun && !big) {
@@ -142,7 +144,7 @@ export const Combat = (Base) =>
       }
       if (e.hp <= 0) {
         if (!e.dead) this.slay(e, over, o.src);
-      } else if (!o.dot && e.guard) this.batter(e, mult * (crit ? 1.4 : 1) * (o.src === 'whirl' ? 1.15 : 1));
+      } else if (!o.dot && e.guard) this.batter(e, mult * (crit ? 1.4 : 1) * (o.guard ?? (o.src === 'whirl' ? 1.15 : 1)));
       return d;
     }
     // Every blow chips at a creature's balance. Lesser ones reel; champions crack open and wait for the end.
@@ -549,10 +551,11 @@ export const Combat = (Base) =>
       this.buzz(16);
       sfx('ready');
       sfx('finish');
-      if (this.boss) this.tip('riposte', 'Perfect dodge. Hit the boss with your sword within 3 seconds to riposte.');
-      else this.tip('perfect', 'Perfect dodge. Swing within 3 seconds for a critical hit');
+      if (this.boss) this.tip('riposte', this.quiver ? 'Perfect dodge. Shoot the boss within 3 seconds to riposte.' : 'Perfect dodge. Hit the boss with your sword within 3 seconds to riposte.');
+      else this.tip('perfect', this.quiver ? 'Perfect dodge. Shoot within 3 seconds for a critical hit' : 'Perfect dodge. Swing within 3 seconds for a critical hit');
     }
     die() {
+      this.quiver?.clear();
       clearActions(this.p);
       this.report?.stop('death', this.s);
       const p = this.p;
@@ -645,15 +648,19 @@ export const Combat = (Base) =>
 
     /* ---------- player ---------- */
     can(id) {
+      if (this.quiver) id = bowSlot(id);
       const p = this.p,
         k = D.SKILLS[id];
       if (this.boss?.sealed === id) return 'cd';
       if (this.s.lvl < k.lvl) return 'lvl';
+      if (this.quiver && id === 'fissure' && !this.quiver.callable) return this.quiver.count ? 'cage' : 'arrows';
+      if (this.quiver && id === 'leap' && this.s.mods.leap === 'grapnel' && !this.quiver.chains.hook) return 'grapnel';
       if (id === 'leap' && this.s.mods.leap === 'twice' ? p.leaps < 1 : p.cds[id] > 0) return 'cd';
       if (!this.canPay(id)) return this.st.blood ? 'hp' : 'um';
       return '';
     }
     press(id) {
+      if (this.quiver) id = bowSlot(id);
       const p = this.p;
       if (this.mode !== 'play' || !p || p.dead || this.cine?.lock || this.paused || this.leaving) return;
       if (id === 'dodge' && !canBufferRoll(p, this.dodgeRate())) {
@@ -723,12 +730,14 @@ export const Combat = (Base) =>
       sfx('boom', 1, this.pan(x));
     }
     start(id) {
+      if (this.quiver) id = bowSlot(id);
       const p = this.p,
         h = this.hero,
         s = this.st,
         sp = (1 + s.aspd) * (p.roar > 0 ? 1.2 : 1),
         k = D.SKILLS[id];
       if (id === 'attack') {
+        if (this.quiver) return this.quiver.start(id, sp, false);
         const candidates = swingTargets(this),
           assisted = this.aim(candidates),
           t = this.reach(assisted, candidates),
@@ -768,6 +777,7 @@ export const Combat = (Base) =>
       // A Debt Remembered belongs to this cast, including delayed
       // impacts. A later cast must neither cancel it nor borrow it.
       const debt = s.myth.debt && p.um >= 99;
+      if (this.quiver) return this.quiver.start(id, sp, debt);
       if (id !== 'whirl') {
         this.pay(id);
         if (id === 'leap' && this.s.mods.leap === 'twice') {
@@ -909,11 +919,13 @@ export const Combat = (Base) =>
       p.inv = Math.max(p.inv, 0.95);
       p.combo = 0;
       e.broke += extension;
-      h.play('swing2', 0.72);
+      if (this.quiver) h.drawBow(p.act);
+      else h.play('swing2', 0.72);
       this.closeT = 0.6;
       this.fx.ring(e.x, e.z, 2.6, LILAC, 0.4);
     }
     fire(a) {
+      if (a.bow) return this.quiver.fire(a);
       const p = this.p,
         h = this.hero,
         s = this.st,
@@ -1246,10 +1258,11 @@ export const Combat = (Base) =>
       if (a) {
         const charging = a.id === 'attack' && a.n === 2 && this.charge(a, i, dt);
         if (!charging) a.t += dt;
-        const pass = swordPass(a);
+        if (a.bow) this.quiver.aim(a);
+        const pass = this.quiver ? -1 : swordPass(a);
         if (pass >= 0) sfx('greatsword', pass);
         const f = a.t / a.dur;
-        if (a.id === 'attack' || a.id === 'execute') this.stalk(a, charging ? 0 : dt);
+        if ((a.id === 'attack' && !a.bow) || a.id === 'execute') this.stalk(a, charging ? 0 : dt);
         if (a.id === 'arrive') {
           mv = 0;
           clearActions(p);
@@ -1277,7 +1290,8 @@ export const Combat = (Base) =>
           a.fired = true;
           this.fire(a);
         }
-        if (a.id === 'dodge') {
+        if (a.bow) mv = this.quiver.move(a, f);
+        else if (a.id === 'dodge') {
           mv = 0;
           const travel = dodgeTravel(a, dt);
           p.x += Math.sin(a.a) * travel;
@@ -1371,7 +1385,7 @@ export const Combat = (Base) =>
         !waiting &&
         (!busy ||
           (a.id === 'attack' && want !== 'attack' && (a.fired || q < 0.2 || a.hold > 0)) ||
-          (a.id === 'whirl' && want !== 'whirl' && want !== 'attack'))
+          (a.id === 'whirl' && !a.bow && want !== 'whirl' && want !== 'attack'))
       ) {
         if (a?.id === 'whirl') {
           h.face += h.spin;
@@ -1434,6 +1448,7 @@ export const Combat = (Base) =>
       p.moving = damp(p.moving, p.act?.id === 'dodge' || p.act?.id === 'leap' || p.act?.id === 'arrive' ? 0 : ml * Math.min(1, mv * 1.2), 12, dt);
       const la = Math.atan2(i.mx, i.my) - h.face - h.spin;
       h.root.position.set(p.x, 0, p.z);
+      if (h.bowAction && h.bowAction !== p.act) h.bowAction = null;
       h.update(dt, this.time, p.moving, { x: ml ? Math.sin(la) : 0, z: ml ? Math.cos(la) : 1 });
       const foot = h.feet.landed;
       if (foot >= 0 && p.moving > 0.3 && h.go > 0.5 && h.lift < 0.02 && !p.act) {
@@ -1442,9 +1457,10 @@ export const Combat = (Base) =>
       }
       const c = h.cname,
         f = h.clip ? h.ct / h.cd : 0;
-      this.trail.update(dt, !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t, h.root.position);
+      this.trail.update(dt, !this.quiver && !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t, h.root.position);
       if (p.moving > 0.5 && Math.random() < dt * 9)
         this.fx.mote(p.x + rand(-0.2, 0.2), 0.1, p.z + rand(-0.2, 0.2), { vy: 0.6, c: 0xffffff, s: 0.35, l: 0.4 });
+      if (this.exploring) return;
       const B = w.lay.P[this.bossAt],
         on = w.platformAt(p.x, p.z);
       if (a?.id !== 'arrive' && !(p.act?.id === 'arrive'))
@@ -1516,7 +1532,7 @@ export const Combat = (Base) =>
         }
         return false;
       }
-      h.ct -= dt; // the pose holds with it
+      if (!a.bow) h.ct -= dt; // the pose holds with it
       if (Math.random() < dt * 60)
         this.fx.mote(h.t.x + rand(-0.9, 0.9), h.t.y + rand(-0.7, 0.7), h.t.z + rand(-0.9, 0.9), { c: pick([VIOLET, LILAC]), s: 0.3, l: 0.25 });
       if (a.hold >= FULL_CHARGE && !a.lit) {
@@ -1525,7 +1541,7 @@ export const Combat = (Base) =>
         this.fx.ring(p.x, p.z, 2.2, LILAC, 0.3);
         this.buzz(10);
         sfx('ready');
-        this.tip('gleam', 'Hold the third blow. Release when the diamond turns gold.');
+        this.tip('gleam', a.bow ? 'Hold the third shot. Release when the diamond turns gold.' : 'Hold the third blow. Release when the diamond turns gold.');
       }
       return true;
     }

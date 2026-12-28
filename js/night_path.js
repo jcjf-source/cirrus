@@ -1,12 +1,23 @@
 // All the positions in this file sit on existing perimeter walls and decks.
 // The crowns, crooks and hanging lamps project outward, over open air.
-import { T, pbr, relief } from './gfx.js';
+import { T, pbr, relief, box } from './gfx.js';
+import { rim as distanceToDoor } from './footprint.js';
 import { crook } from './gothic.js';
 import { chain } from './halcyon.js';
+import { candlelit } from './candle_field.js';
+import { landing } from './night_inlays.js';
+import { medallion, release } from './terrace_parts.js';
 
-const { sin, cos, PI, ceil, hypot } = Math;
+const { sin, cos, PI, ceil, hypot, abs } = Math;
 const paving = {};
-function flags(realm, tile) {
+// The stones of the walk take the light of the candles beside it.
+function lightFloor(m) {
+  const before = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => { before.call(m, s, r); candlelit(s, .8, [1.75, 1.13, .52]); };
+  m.customProgramCacheKey = () => 'candlelit floor';
+  return m;
+}
+export function flags(realm, tile) {
   if (paving[realm]) return paving[realm];
   const normalMap = relief(tile.image, 0.64, 768, 768, true);
   normalMap.wrapS = normalMap.wrapT = T.RepeatWrapping;
@@ -15,7 +26,11 @@ function flags(realm, tile) {
   tile.repeat.setScalar(14 / 6);
   normalMap.repeat.copy(tile.repeat);
   const m = paving[realm] = pbr({ map: tile, normalMap, roughness: 0.8 }, 'inlay');
-  m.color.setScalar(realm === 'lamps' ? 1.42 : 1.78);
+  if (realm === 'lamps') {
+    m.color.setRGB(1.3, 1.29, 1.24);
+    lightFloor(m);
+  }
+  else m.color.setScalar(1.78);
   return m;
 }
 
@@ -24,6 +39,7 @@ export function nightPath(w, realm, place, tile) {
   const rail = lamps ? 'lampRail' : 'stairRail';
   const end = lamps ? 'lampAnchor' : 'stairNewel';
   const zone = w.zone;
+  const floors = {};
   // Keep the old cloister masonry available to the other palettes that borrow it.
   const stone = lamps ? { ...zone, id: 'tallow', wear: {
     dirt: '56,40,34', bed: '77,57,44', chip: [116, 101, 86],
@@ -31,11 +47,115 @@ export function nightPath(w, realm, place, tile) {
     ...zone.look,
     marble: [0x463b38, 0x977963], pale: [0x655244, 0xbaa287],
     wall: [0x493934, 0x846c59], stone: [0x342a28, 0x70584b],
+    gold: [0x32271e, 0x8c7050],
   } } : zone;
 
-  function gateway(p, a) {
-    const r = p.r + 0.34;
-    place(lamps ? 'lampGate' : 'stairPortal', p.x + r * sin(a), p.z + r * cos(a), a + PI);
+  function gateway(p, a, width) {
+    const r = distanceToDoor(p), x = p.x + r * sin(a), z = p.z + r * cos(a), fit = (2 * width + 1.6) / 5.54;
+    if (!lamps) return place('stairPortal', x, z, a + PI, 0.96, 0, fit);
+    // The arch keeps its shape. It fills a narrow way, and in a broad one it
+    // stands by itself with room to pass on either side, between two piers.
+    if (width < 4.8) return place('lampGate', x, z, a + PI, fit);
+    const k = Math.min(1.35, (width - 1.6) / 2.72);
+    place('lampGate', x, z, a + PI, k);
+    for (const s of [-1, 1]) {
+      place('lampPier', x + s * width * cos(a), z - s * width * sin(a), a + PI, 1.3);
+      for (const t of [1.98, 2.36]) w.solids.push({ x: x + s * t * k * cos(a), z: z - s * t * k * sin(a), r: 0.42 * k });
+    }
+  }
+
+  // The hall continues across several rooms. Align the brasswork with
+  // the long axis, leaving the crossing to the side chapel open.
+  function aisle(p, { S, F, solid, spots, roads }) {
+    if (p.kind === 'vault') return;
+    const r = distanceToDoor(p), a = p.axis;
+    const stage = p.kind === 'dock' ? 0 : (w.lay.P.indexOf(p) - 1) % 3 + 1;
+    if (stage && (lamps || stage > 1)) {
+      const floor = floors[stage] ??= lamps ? lightFloor(landing(lamps, stage)) : landing(lamps, stage);
+      const centre = medallion(w, p, floor, lamps ? Math.min(r - .16, 12) : p.r * .605, .042);
+      centre.rotation.order = 'YXZ';
+      centre.rotation.y = -a;
+      centre.renderOrder = -1;
+      p.inlaid = true;
+    }
+    if (!lamps) {
+      if (!stage) return;
+      // Follow the outer curve of the fan beside the chapel. Empty
+      // stalls, a swinging bell and a rank of pipes mark successive turns.
+      const [name, size] = [['stairPew', 1.36], ['stairBell', 1.23], ['stairPipes', 1.59]][stage - 1];
+      const edges = p.out.E.filter(e => !e.way && cos(e.n) < .45)
+        .sort((l, r) => cos(r.mid - p.balcony) - cos(l.mid - p.balcony));
+      for (const { n, A, B } of edges) {
+        const x = (A.x + B.x) / 2 - 2.38 * sin(n), z = (A.z + B.z) / 2 - 2.38 * cos(n);
+        if (w.onRoad(roads, x, z, 3.65) || spots.some(([u, v, k]) => hypot(u - x, v - z) < k + 3)) continue;
+        for (const t of stage === 1 ? [-1, 0, 1] : [0]) {
+          const u = x + t * 2.76 * cos(n), v = z - t * 2.76 * sin(n);
+          place(name, p.x + u, p.z + v, n + PI, size);
+          solid(u, v, stage === 1 ? 1.07 : 1.72, 2.4);
+          spots.push([u, v, 3.62]);
+        }
+        break;
+      }
+      return;
+    }
+    const xy = (x, z) => [cos(a) * x - sin(a) * z, sin(a) * x + cos(a) * z];
+    const points = d => [[-d, -r], [d, -r], [d, r], [-d, r]].map(q => xy(...q));
+    F.fan(points(3.86), 0.023, 0.65);
+    F.fan(points(3.05), 0.025, 0.94);
+    const brass = [0x2b2220, 0x5b4838], stone = [0x282123, 0x564138];
+    const bar = (x, z, width, length, colour, angle = 0) => {
+      const [u, v] = xy(x, z);
+      S.add(box(width, 0.021, length), colour, { p: [u, 0.024, v], r: [0, angle - a, 0] });
+    };
+    for (const s of [-1, 1]) {
+      for (const t of [3.85, 3.23, 3.04]) bar(t * s, 0, 0.064, 2 * r, brass);
+      const n = Math.round(r / 1.3);
+      for (let k = 1; k < n; k++) {
+        const t = -r + k * 2 * r / n;
+        bar(3.54 * s, t, 0.27, 0.27, brass, PI / 4);
+      }
+      if (p.kind === 'dock') continue;
+      // A colonnade with enough room for a flanking path behind it.
+      const x = 8.55 * s;
+      for (const t of [-1, 1]) {
+        const z = t * (r - 5.3), [u, v] = xy(x, z);
+        place('lampPier', p.x + u, p.z + v, -a - s * PI / 2, 1.54);
+        bar(x, z, 1.95, 1.95, stone);
+        solid(u, v, 0.64, 1.6);
+        spots.push([u, v, 2.6]);
+        if (stage === 3) {
+          const side = xy(x - 1.49 * s, z);
+          place('lampBank', p.x + side[0], p.z + side[1], -a - s * PI / 2, 1.12);
+          solid(...side, .57, 1.95);
+        }
+      }
+      const [u, v] = xy(x, 0);
+      const face = -a - s * PI / 2;
+      if (stage === 1 && !w.onRoad(roads, u, v, 3.1)) {
+        const span = r - 5.3;
+        for (const t of [-1, 1]) {
+          const [cx, cz] = xy(x, span * .5 * t);
+          place('lampArcade', p.x + cx, p.z + cz, face, 1.79, 0, span / 4);
+          place('lampBowl', p.x + cx, p.z + cz, face, 1.11, 4.88);
+        }
+        solid(u, v, .8, 2.1);
+        spots.push([u, v, 2.8]);
+      } else if (stage === 2) {
+        // Leave the flanking route beneath the corona open.
+        const [lx, lz] = xy(x, 5.3 - r), [rx, rz] = xy(x, r - 5.3);
+        // Two chains hang between the piers. The corona has its weight on the
+        // heavy one, and wax has run off both.
+        chain(S, [lx, 3.95, lz], [rx, 3.95, rz], 1.36, .17);
+        chain(S, [lx, 3.72, lz], [rx, 3.72, rz], 2.5, .1);
+        for (let k = 1; k < 20; k++) {
+          const q = k / 20, lower = k % 3 === 0, drop = (lower ? 5 : 2.72) * q * (1 - q);
+          if (k % 5 === 0 || abs(k - 10) < 2) continue;
+          const size = .16 + .3 * abs(sin(k * 2.7)), y = (lower ? 3.66 : 3.84) - drop;
+          S.add(new T.ConeGeometry(.05 + size * .09, size, 6), [0x9c8d74, 0xd8ccb2], { p: [lx + (rx - lx) * q, y - size / 2, lz + (rz - lz) * q], r: [PI, 0, 0] });
+        }
+        place('lampChandelier', p.x + u, p.z + v, face, .81, 3.24);
+      }
+    }
   }
 
   // Replace the contents of the three cargo spots, keeping their original
@@ -99,12 +219,14 @@ export function nightPath(w, realm, place, tile) {
       if (i % 2 === 1) at(end, 0, a);
     } else if (lamps) {
       if (i % 3 === 0) {
-        const chandelier = cos(a) < 0.15 && i % 2 === 0;
+        // The great coronas hang out on the walls. Here there are only bowls.
+        const chandelier = false;
         const [x, y, z] = crook(S, A.x, A.z, a, chandelier ? 5.1 : 3.8, chandelier ? 2.2 : 1.2);
         place(chandelier ? 'lampChandelier' : 'lampBowl', p.x + x, p.z + z, a + PI, chandelier ? 0.87 : 1, y);
       } else at('lampPier', 0, a + PI);
     } else if (i % 3 === 0) at('stairCenser', 0, a + PI, 0.87);
     else at(end, 0, a);
   }
-  return { stone, flags: flags(realm, tile), gateway, cargo, rim, span };
+  return { stone, flags: flags(realm, tile), gateway, cargo, rim, span, aisle,
+    dispose: () => release(...Object.values(floors)) };
 }

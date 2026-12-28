@@ -34,7 +34,7 @@ export async function nightRulerPlaytest() {
     id = who;
     g.paused = true;
     await new Promise(resolve => setTimeout(resolve));
-    const { account, preview, drill } = practiceCrew(id), [hero] = account.heroes;
+    const { account, preview, drill } = practiceCrew(id, new URLSearchParams({ class: g.s.job })), [hero] = account.heroes;
     Object.assign(g.practice, { preview, drill, safe: true, kit: 'rare', wide: false });
     await Promise.all([g.invite(hero), g.loadScenery(hero)]);
     g.sail({ ...hero, drill });

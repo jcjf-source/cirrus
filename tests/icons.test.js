@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { FOE_ART, ITEM_ART, PORTRAITS, STAGE_ART, TURNAROUNDS } from '../js/icon_index.js';
+import { FOE_ART, HUNT_ART, HUNT_AUDIO, ITEM_ART, PORTRAITS, STAGE_ART, TURNAROUNDS } from '../js/icon_index.js';
 import { bossArt, foeArt, itemArt, isleArt } from '../js/icons.js';
 import { SETS } from '../js/items.js';
 
@@ -15,10 +15,12 @@ test('each set painting overrides its own slot and leaves the base icon intact',
 
 test('the generated index includes the paintings on disk and no missing references', () => {
   const files = readdirSync(new URL('../art/ui/', import.meta.url));
-  for (const [prefix, keys] of [['boss-', PORTRAITS], ['foe-', FOE_ART], ['item-', ITEM_ART], ['stage-', STAGE_ART]]) {
+  for (const [prefix, keys] of [['boss-', PORTRAITS], ['foe-', FOE_ART], ['item-', ITEM_ART], ['stage-', STAGE_ART], ['hunt-', HUNT_ART]]) {
     const found = files.filter((f) => f.startsWith(prefix) && f.endsWith('.webp') && f !== 'boss-other.webp');
     assert.deepEqual([...keys].map((id) => prefix + id + '.webp').sort(), found.sort(), 'Run node tools/preload.mjs');
   }
+  const banks = readdirSync(new URL('../sfx/', import.meta.url));
+  assert.deepEqual([...HUNT_AUDIO], ['huntsman','iron-hunt'].filter(id => banks.includes(id + '.wav')));
 });
 
 test('regional enemies have distinct portraits and missing paintings make no request', () => {

@@ -1,4 +1,4 @@
-// The Guest's doubles are real copies of the equipped Gladiator, animated
+// The Guest's doubles are real copies of the equipped hero, animated
 // with the same clips. They never become foes and never call player skills.
 import { T, clamp } from './gfx.js';
 import { Hero } from './hero.js';
@@ -19,7 +19,7 @@ export function double(g, index) {
   // keep the Armoury's mannequin, removing both from the scene between casts.
   g.doubles ??= [];
   if (!g.doubles[index]) {
-    const h = new Hero(new T.Group());
+    const h = new Hero(new T.Group(), false, !!g.quiver);
     h.chrome = new T.MeshStandardMaterial({
       color: 0xcce8ff, emissive: 0x233d65, metalness: 0.86, roughness: 0.18, side: T.DoubleSide,
     });
@@ -46,7 +46,7 @@ function perform(m, a, index) {
   h.px = a.x;
   h.pz = a.z;
   h.root.position.set(a.x, -2.5, a.z);
-  const travel = a.id === 'dodge' || a.id === 'leap' || a.id === 'whirl';
+  const travel = a.id === 'dodge' || a.id === 'leap' || (a.id === 'whirl' && !a.bow);
   const start = a.id === 'leap' ? 0.44 : a.id === 'dodge' ? 0.56 : a.id === 'whirl' ? 0.42 : 0.68;
   const duration = a.id === 'dodge' ? 0.44 : a.id === 'leap' ? 0.78 : a.id === 'whirl' ? 1.1 : 0.7;
   let played = false;
@@ -55,7 +55,12 @@ function perform(m, a, index) {
     const time = u * 1.68;
     if (!played && time >= start) {
       played = true;
-      h.play(a.clip, duration * m.q);
+      if (a.bow) h.drawBow({ id:a.id, at:(1-start)/duration, dur:duration, t:0, fired:false });
+      else h.play(a.clip, duration * m.q);
+    }
+    if (a.bow && h.bowAction) {
+      h.bowAction.t = time - start;
+      h.bowAction.fired = time >= 1;
     }
     const v = clamp((time - start) / (1 - start), 0, 1);
     if (travel) {
@@ -63,9 +68,9 @@ function perform(m, a, index) {
       h.root.position.z = a.z + (a.to.z - a.z) * v;
     }
     h.root.position.y = -2.65 * (1 - ease(clamp(time / 0.52, 0, 1)) + ease(clamp((time - 1.24) / 0.44, 0, 1)));
-    if (a.id === 'leap') h.lift = 3.3 * Math.sin(Math.PI * v);
+    if (a.id === 'leap' && !a.bow) h.lift = 3.3 * Math.sin(Math.PI * v);
     if (a.id === 'dodge') h.tumble = ease(v) * 2 * Math.PI;
-    if (a.id === 'whirl') h.spin = Math.max(0, time - start) * 17;
+    if (a.id === 'whirl' && !a.bow) h.spin = Math.max(0, time - start) * 17;
     h.update(dt, g.time, 0);
     if (u === 1) h.root.removeFromParent();
   });
@@ -80,6 +85,17 @@ export function echo(m, a, index, result) {
     return;
   }
   const { kind, at, ...size } = shape;
+  if (kind === 'arrows') {
+    for (const {x,z,len,w,yaw} of shape.lanes) m.mark('line', x, z, { len, w, yaw, dur: 1 });
+    m.at(1, () => {
+      for (const {x,z,len,w,yaw} of shape.lanes)
+        g.fx.lance(x, z, yaw, len, w, 0x2f6f96, 0xeafaff, { dur: .38, y: 1.1 });
+      sfx('bow', a.id === 'fissure' ? 3 : 0, g.pan(a.x));
+      result(g.blow(a, (x,z) => shape.lanes.some(l => inLane(l,x,z)), e.dmg, 'boss', 'echo-' +
+        (a.id === 'attack' && a.n === 2 ? 'heavy' : a.id)));
+    });
+    return;
+  }
   m.mark(kind, at.x, at.z, { ...size, dur: 1 });
   m.at(1, () => {
     let inside;

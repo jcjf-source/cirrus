@@ -35,7 +35,7 @@ export async function nightDuelPlaytest() {
     id = who;
     g.paused = true;
     await new Promise(resolve => setTimeout(resolve));
-    const { account, preview, drill } = practiceCrew(id), [hero] = account.heroes;
+    const { account, preview, drill } = practiceCrew(id, new URLSearchParams({ class: g.s.job })), [hero] = account.heroes;
     // Falling Candles can land just before a lethal cast and grant
     // post-hit invulnerability. Keep the omen in both normal rotations.
     if (isolateHit) hero.omens = hero.omens.filter(omen => omen !== 'ash');

@@ -13,10 +13,16 @@ const paints = (pal) => {
   const k = pal.bright ? GAIN : 1;
   return { lit: col(pal.cloud[0], k), shade: col(pal.cloud[1], k), deep: col(pal.cloud[2], k), hor: col(pal.sky[1], k), sun: col(pal.sun), G: { value: orbOf(pal) } };
 };
-const flags = (pal) => ({ ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.style && pal.plain && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }) });
-const PAINT = `uniform vec3 lit,shade,deep,hor,sun,G;
-// the air at the horizon, warmer towards the sun. The sky ends in it and the sea runs out into it, so that there is no line between them
-vec3 airAt(vec3 V){ float n=max(dot(V,G),0.), m=n*n; m*=m*m*n; return hor+sun*(m*.16+pow(n,60.)*.2); }
+const flags = (pal) => ({ ...(pal.style && !pal.bright && { STORM: 1 }), ...(pal.style && pal.plain && { NIGHT: 1 }), ...(pal.stars && { STARS: 1 }), ...(pal.milky && { MILKY: 1 }), ...(pal.bright && { BRIGHT: 1 }), ...(pal.orb.moon && { MOON: 1 }) });
+// Water, ink and clouds all fade into the same sunlit air as the dome.
+export const AIR = `uniform vec3 hor,sun,G;
+vec3 airAt(vec3 V){ float n=max(dot(V,G),0.), m=n*n; m*=m*m*n; return hor+sun*(m*.16+pow(n,60.)*.2); }`;
+export function horizonLight(dome) {
+  const { hor, sun, G } = dome.material.uniforms;
+  return { hor, sun, G };
+}
+const PAINT = `${AIR}
+uniform vec3 lit,shade,deep;
 vec3 cloudAt(float S,float A){
   #ifdef BRIGHT
     S=S*S*(1.5-.5*S)*.95; A*=A; // white can only be seen against what is not quite white
@@ -72,6 +78,13 @@ export function skyDome(pal, time, rich) {
         #else
           #ifdef STARS
             c+=stars(d);
+            #ifdef MILKY
+              // a river of small stars from one side of the night to the other, with dark in the middle of it
+              { vec3 B=normalize(vec3(.52,.5,.69)); float b=dot(d,B)+.05*sin(d.x*5.+d.y*7.), n1=textureLod(pic,vec2(d.x*.9+.2,d.y*.8+.3),2.).r, n2=textureLod(pic,vec2(d.y*1.7+.6,d.x*1.3+.1),1.).g;
+                float way=exp(-b*b*26.)*smoothstep(.06,.4,h), dust=smoothstep(.2,.75,n2)*exp(-b*b*190.);
+                c+=vec3(.1,.115,.19)*way*(.35+1.1*n1)*(1.-.75*dust)+vec3(.1,.06,.08)*way*way*n1;
+                vec2 g=d.xz/(max(d.y,0.)+.35)*92., id=floor(g); float k=cell(id+7.); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.75,.8,1.)*smoothstep(.16,0.,length(o))*step(.66-.3*way,k)*(.12+.85*way)*smoothstep(.05,.25,h); }
+            #endif
           #endif
           #ifdef BRIGHT
             c=mix(c,sun*2.2+.2,exp(-r*r*.7)*.85);
@@ -92,7 +105,7 @@ export function skyDome(pal, time, rich) {
           k+=mix(hor,sun,.35)*ray*.08;
         #endif
         c=mix(c,k,p.a);
-        c=mix(c,airAt(d),smoothstep(.022,-.012,h));
+        c=mix(airAt(d),c,smoothstep(.0,.088,h));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
@@ -198,15 +211,21 @@ const quads = (n, put, m, order) => {
     #endif
     gl_Position=projectionMatrix*p; }`,
   soft = (o) => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, vertexShader: UPRIGHT, ...o }),
-  clouds = (pal, time, rich) =>
+  clouds = (pal, time, rich, more) =>
     soft({
       vertexShader: NOLIFT + UPRIGHT,
-      defines: flags(pal),
+      defines: { ...flags(pal), ...more },
       uniforms: { ...paints(pal), n: { value: puffSheet(rich).texture }, t: time },
       fragmentShader: `varying vec2 u; varying vec3 k,w; uniform sampler2D n; uniform float t; ${PAINT}
       void main(){ vec4 d=texture2D(n,u); float a=d.a*k.y*k.z*smoothstep(${SEA.toFixed(1)},${(SEA + 7).toFixed(1)},w.y); if(a<.006) discard; vec3 V=w-cameraPosition; float D=length(V); V/=D; float near=max(dot(V,G),0.), open=openAt(V,w,t);
         // thin at its edge, where the sun behind it comes through
-        float S=d.r*d.r*(.16+1.1*open)+(1.-d.a)*near*near*.8*open; vec3 c=cloudAt(S,d.g*d.g); c=mix(c,airAt(V),smoothstep(50.,300.,D)*.85); gl_FragColor=vec4(c,a);
+        float S=d.r*d.r*(.16+1.1*open)+(1.-d.a)*near*near*.8*open; vec3 c=cloudAt(S,d.g*d.g);
+        #ifdef HEAP
+          c=c*1.16+lit*.07*smoothstep(.1,.8,S); c=mix(c,airAt(V),.36); a*=.86;
+        #else
+          c=mix(c,airAt(V),smoothstep(50.,300.,D)*.85);
+        #endif
+        gl_FragColor=vec4(c,a);
         #include <colorspace_fragment>
       }`,
     }),
@@ -337,7 +356,14 @@ export function storm(pal, time, R, isles, rich) {
       }),
       7,
     );
-  return [baked(banks), beams];
+  if (!pal.milky) return [baked(banks), beams];
+  // Great heaps of it stand all round the edge of a clear night, with dice of their own.
+  const Q = rng(613), mid = isles.reduce((o, p) => [o[0] + p.x / isles.length, o[1] + p.z / isles.length], [0, 0]), n = rich ? 34 : 24;
+  const heaps = quads(n, (i) => {
+    const a = (i + Q(-0.3, 0.3)) / n * TAU, d = Q(165, 235), s = Q(64, 128);
+    return [[mid[0] + Math.sin(a) * d, Q(-26, -9) + (i % 4 ? 0 : 13), mid[1] + Math.cos(a) * d, s], [Q(), HIGHT * Q(0.55, 0.85), Q(-0.06, 0.06), Q(0.7, 1)]];
+  }, clouds(pal, time, rich, { HEAP: 1 }), 5.4);
+  return [baked(heaps), baked(banks), beams];
 }
 
 /* ---------- in the air ---------- */

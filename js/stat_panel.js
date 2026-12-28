@@ -2,6 +2,7 @@
 // this dialog, with the selected item or preset still in place on return.
 import { ORDER, SKILLS } from './data.js';
 import { glyph, skillArt, itemArt } from './icons.js';
+import { huntIcon } from './hunt_icons.js';
 import { heroSheet, statDelta, statText } from './sheet.js';
 import { skillPreview } from './skill_rules.js';
 import { islandItems } from './hold.js';
@@ -15,6 +16,7 @@ const cadence = s => s.interval ? statText(1 / s.interval) + ' hits/s' :
   s.cd ? statText(s.cd, 's') + (s.charges > 1 ? ' × ' + s.charges + ' charges' : ' cooldown') : 'No cooldown';
 const resource = s => s.cost ? (s.life ? 'life' : 'Umbra') + (s.interval ? '/s' : '') : '';
 const range = s => s.duration ? '' : number(s.low) + '–' + number(s.high);
+const focusLabel = s => s.focus ? ' · ' + statText(s.focus, 's') + ' Focus' : '';
 
 export function skillFacts(st, id, mod) {
   const s = skillPreview(st, id, mod);
@@ -55,19 +57,21 @@ function skills(now, old, changes, focus, previousLabel) {
     const d = s.duration ? delta(s.duration, ref?.duration, 's') :
       delta(Math.round(s.hit), ref && Math.round(ref.hit));
     const differentRoll = ref && range(s) !== range(ref);
-    const changed = ref && (d || differentRoll || s.mod !== ref.mod || unit(s) !== unit(ref) ||
+    const changed = ref && (d || differentRoll || s.focus !== ref.focus || s.restores !== ref.restores ||
+      s.mod !== ref.mod || unit(s) !== unit(ref) ||
       cost(s) !== cost(ref) || resource(s) !== resource(ref) || cadence(s) !== cadence(ref));
     if (changes && !changed) return '';
-    const single = s.duration ? 'Gain 40 Umbra, 30% damage and 20% attack speed.' :
-      'Roll ' + range(s) + (s.repeat > 1 ? ' ' + s.unit : ' per hit') + '.';
+    const single = s.duration ? 'Gain ' + s.restores + ' Umbra, 30% damage and 20% attack speed.' :
+      'Roll ' + range(s) + (s.repeat > 1 ? ' ' + s.unit : ' per hit') + (s.focus ?
+        ' before Focus. Gain ' + s.restores + ' Umbra and ' + statText(s.focus, 's') + ' of Focus for 30% more damage and 20% faster shots.' : '.');
     const detail = s.mod ? k.mods.find(m => m.name === s.mod).text : '';
-    const previous = changed ? `<p>${previousLabel} · ${ref.mod || 'Original'} · ${value(ref)} ${unit(ref)}${differentRoll ? ' · Roll ' + range(ref) : ''} · ${cost(ref)} ${resource(ref)} · ${cadence(ref)}</p>` : '';
+    const previous = changed ? `<p>${previousLabel} · ${ref.mod || 'Original'} · ${value(ref)} ${unit(ref)}${differentRoll ? ' · Roll ' + range(ref) : ''} · ${cost(ref)} ${resource(ref)} · ${cadence(ref)}${focusLabel(ref)}${ref.restores !== s.restores ? ' · +' + ref.restores + ' Umbra' : ''}</p>` : '';
     const lines = [id === 'roar' ? 'roard' : 's_' + id, 'cd_' + id].flatMap(key =>
       (now.byKey[key] || []).map(r => ({ ...r, from: r.from + (key.startsWith('cd_') ? ' · cooldown reduction' : '') })));
     return `<details class="sheet-skill" ${id === focus ? 'open' : ''}><summary>
-      ${skillArt(id)}<span><b>${k.name}</b><small>${s.locked ? 'Level ' + k.lvl : s.mod || 'Original'}</small></span>
+      ${s.technique ? huntIcon(s.technique) : skillArt(id)}<span><b>${k.name}</b><small>${s.locked ? 'Level ' + k.lvl : s.mod || 'Original'}</small></span>
       <span><b>${value(s)} ${d}</b><small>${unit(s)}</small>${differentRoll && !d ? '<small>Roll ' + range(s) + '</small>' : ''}</span>
-      <span class="sheet-cadence">${cost(s)} ${resource(s)} · ${cadence(s)}</span></summary>
+      <span class="sheet-cadence">${cost(s)} ${resource(s)} · ${cadence(s)}${focusLabel(s)}</span></summary>
       <div class="sheet-sources">${previous}<p>${single} ${detail}</p>
         ${lines.length ? '<small>Skill bonuses</small>' + list(lines) : ''}
       </div></details>`;
@@ -102,7 +106,7 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
   const modal = document.createElement('dialog');
   modal.id = 'stat-sheet';
   modal.setAttribute('aria-labelledby', 'sheet-title');
-  modal.innerHTML = `<div class="report-top"><h2 id="sheet-title">Gladiator stats</h2>
+  modal.innerHTML = `<div class="report-top"><h2 id="sheet-title">${hero.job === 'huntsman' ? 'Huntsman' : 'Gladiator'} stats</h2>
     <button id="sheet-close" aria-label="Close stats"></button></div>
     <div class="sheet-scroll scroll">
       <div class="sheet-heading">${art}<div>

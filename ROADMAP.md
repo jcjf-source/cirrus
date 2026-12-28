@@ -8,9 +8,9 @@ These versions are planning milestones. Checkboxes track work still to verify or
 
 The [player campaign](README.md#try-the-campaign) ends at Florimond in the Painted Orchards. Players can revisit all 24 sites and ten bosses. [Practice](README.md#practice-and-artwork) keeps all 144 sites, six Beyond trials and the repeatable Descent available for development. All ten encounters on the [Halcyon Shelf](BOSSES.md#playing-the-shelf) and in the [Painted Orchards](BOSSES.md#playing-the-orchard-branches) have individual fights, models, medallions and arena plans. Across the full roster, 22 bosses have original models and 44 borrow rigs.
 
-The [sixteen regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 29. All have painted models. Those of the Thousand Lamps and Choir Stair are open in practice only. [Practice](README.md#practice-and-artwork) includes each enemy, four mixed packs, direct links to all 14 early missions and an optional full view of the court.
+The [sixteen regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 29. All have painted models. Those of the Thousand Lamps and Choir Stair are open in practice only. [Practice](README.md#practice-and-artwork) includes each enemy, five mixed packs, direct links to all 14 early missions and an optional full view of the court.
 
-The Gladiator is the only playable class. The first three fragments share one socket. Aurelienne and Florimond can lend a miracle in the campaign. Practice includes all 12 rulers. The forge, four sets, mythics, passive stars and six skills are available for build tests. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. Difficulty and pacing still need human playtesting.
+The Gladiator and [Huntsman](README.md#the-huntsman) are playable. Each has six skills, eighteen regular forms, a star chart and one fragment socket. The Huntsman also has eight chained arrow techniques and three paths. Aurelienne and Florimond can lend a miracle in the campaign. Practice includes all 12 rulers, the forge, four sets and mythics. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. The [Huntsman playtest](tools/huntsman-playtest.mjs) uses combat inputs and checks projectile paths, saved crews and report totals. Difficulty and pacing still need human playtesting.
 
 ### Difficulty and equipment
 
@@ -43,7 +43,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 2. Playtest the [Carry rewards and regional pools](LOOT.md#carry-rewards). Compare actual attempts and time per drop with the [rematch simulation](LOOT.md#measuring-rematch-rewards). Check whether the restored rare roll after dying makes players prefer a failed trophy attempt. Check that players can find a target, explain the difference between the two sun choices and identify a useful affix to graft.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
 4. Compare five Gladiator builds and a gear-only control against packs and mobile rulers, then test both Descent routes with ordinary gear. Use **Combat report** to compare sources and export attempts. Open the files in [Court records](README.md#reviewing-playtests) to separate boss time from approaches and compare rematch costs. The [scripted input check](tools/trial-playtest.mjs) covers both fragment faces against Fountain Court and the Nine Doves. The [no-dodge comparison](README.md#fighting-without-a-dodge) measures both a held sword and skill use without forced damage. Check how players choose which Widow strand to cut and whether the Doves are still unusually fast with their own gear. Player trials still need to establish whether both fragment faces earn a place.
-5. Take the lessons into the Thousand Lamps and Choir Stair. Aim for four complete realms before recruiting a second class.
+5. Take the lessons into the Thousand Lamps and Choir Stair. Check both classes against the new enemies and objectives.
 
 **Before expanding**, check whether players can explain where a power came from, predict how it behaves and find a reason to swap it. If one face wins every encounter, change its targeting or timing before adding sockets.
 
@@ -53,7 +53,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 - [x] Protect the crew from stale autosaves, keep a local recovery copy before reset and preview individual characters before importing. [Storage checks](tests/save_store.test.js) cover legacy keys, conflicting tabs and failed writes.
 - [x] Track persistent node IDs, completed realms, equipment level, mission difficulty and Descent depth independently.
 - [x] Define the Gladiator, weapon type, skill tags and fragment compatibility.
-- [ ] Identify class-specific nodes on the existing star chart.
+- [x] Identify class-specific nodes on the existing star chart. The Huntsman can take False Home and Deep Quiver.
 - [x] Add practice controls for bosses, gear, tiers and invulnerability.
 - [x] Add practice controls for the eight regional enemies, Fountain Court, the Trellis and individual mission links.
 - [x] Add level controls, six [repeatable Practice kits](README.md#practice-and-artwork), damage breakdowns and horde performance measurements.
@@ -151,7 +151,7 @@ Keep the four Gladiator sets for the current campaign. Grow variety through base
 
 | Version | Deliverable | Acceptance check |
 |---|---|---|
-| 0.7 The Huntsman | Prototype bow, Recall and Phantom Step early. Expand to six skills, eighteen modifiers, a tree, signature gear, weapons, rig and animations. | Repositioning changes arrow return paths. Ranged targeting works on touch and mouse. |
+| 0.7 The Huntsman | Playable from Characters with a rigged archer, signature gear, six skills, eighteen regular forms, eight techniques and three paths. Dedicated paintings and bow and chain recordings are pending. | Moving tightens chains and changes return paths. The Chain Yard shows off pulls, guard breaks and grappling on touch and mouse. |
 | 0.8 The Black Galleon | Helm, forge, Reliquary, armoury, throne, observatory, archive, anchor and character hall. Start with menus. Add Dominion Rank and Book of Heresies challenges. | Shared discoveries survive character swaps and each hero keeps its loadout. |
 | 0.9 The Penitent | Collect souls to summon, heal, curse or detonate. Add life sacrifice, six skills, eighteen modifiers, a tree and signature gear. | Summons remain readable and performant during the Tide. |
 | 1.0 The Unsetting | Finish twelve realms and the 66-encounter roster, campaign ending, secrets, three classes, post-campaign difficulty, audio, accessibility, controllers, mobile optimisation and balance. | Regression-test saves, controls, all campaign routes and endgame on each class. |

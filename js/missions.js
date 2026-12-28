@@ -6,7 +6,7 @@ import { startSite, tendSite } from './site_events.js';
 import { solveLocal, closeSite } from './secret_sites.js';
 import { sfx } from './audio.js';
 import { fountainWave } from './shelf.js';
-import { PACKS, packName, championKind, championTrait } from './practice.js';
+import { CHAIN_YARD, PACKS, packName, championKind, championTrait } from './practice.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -26,6 +26,18 @@ export const Missions = (Base) =>
       const drill = this.practice?.preview === this.node && this.s.length === 0 && this.practice.drill;
       if (drill) {
         this.objective.drill = drill;
+        if (drill === 'yard') {
+          this.p.um = 100;
+          this.ui.banner(packName(drill), 'Training pack · Extra life · Full Umbra', 'drill');
+          for (const [kind, x, z, trait] of CHAIN_YARD) {
+            const e = this.spawn(kind, B.x + x, B.z + z, this.bossAt, 'court', trait);
+            e.home = this.bossAt;
+            e.xpk = 0;
+            e.hp = e.max = Math.round(e.max * (trait ? 5 : 14));
+            this.entrance(e, 'beam', .15);
+          }
+          return;
+        }
         const kind = championKind(drill);
         if (kind) {
           this.objective.comparing = true;

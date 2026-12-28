@@ -15,7 +15,7 @@ import { CROWNS, runLive, startCourt, finishCourt, loseRun } from './crown.js';
 import { ranks } from './leaderboard.js';
 
 export const PATRONS = {
-  stolen: 'Fire a ray along your blade',
+  stolen: 'Fire a ray straight ahead',
   aurelienne: 'Send three rays through the crowd',
   stag: 'Stun enemies in a wide circle',
   lamp: 'Call down fire on the nearest enemy',
@@ -27,7 +27,7 @@ export const PATRONS = {
   redactor: 'Recover 20 Umbra',
   yselle: 'Gain a ward for 12% of your life',
   gardeners: 'Bleed and weaken nearby enemies',
-  dragon: 'Lay three blasts along your blade',
+  dragon: 'Lay three blasts in a line',
 };
 
 export const patronFor = (c, id) => id && availableBoss(c, id) ? id : 'stolen';
@@ -67,6 +67,15 @@ export const Campaign = (Base) =>
         p.trialName = trialName(p.kit);
       }
       super.begin();
+      if (this.exploring) {
+        this.cine = null;
+        this.ui.cine(false);
+        Object.assign(this.p, { x: 0, z: 2.5, act: null });
+        this.hero.lift = 0;
+        this.hero.face = Math.PI;
+        this.look.set(0, 0, 0);
+        return;
+      }
       if (this.crown?.state === 'active') {
         this.p.flasks = this.crown.flasks;
         this.p.hp = Math.max(1, Math.round(this.st.life * this.crown.health));

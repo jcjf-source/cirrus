@@ -41,70 +41,61 @@ const diamond = (x, y, w, h, c) => {
   x.fill();
 };
 
-// A wick winds in from each workshop station. Only the outermost flags
-// are buried in old wax. Lit pools of wax in a fight always sit above this.
+// Each workshop leaves its plan in darker flags, with no gilding and no wax
+// on them: whatever is bright on this floor is about to hurt somebody.
 function tallow(x, id, R) {
-  const rays = ({ wick: 5, bailiff: 4, snuffer: 8, uncounted: 3, lamp: 12 })[id] || 6;
-  const brass = 'rgba(175,139,83,.69)', dark = 'rgba(42,29,23,.60)';
-  arc(x, 13.62, 0.83, dark);
-  arc(x, 13.28, 0.085, brass);
-  arc(x, 13.97, 0.078, brass);
-  arc(x, 14.2, 0.034, brass);
-  spoke(x, 84, i => {
-    diamond(x, -13.63, i % 3 ? 0.086 : 0.19, 0.21, i % 3 ? '#927248' : '#bda378');
-    if (i % 3 === 0) diamond(x, -13.63, 0.086, 0.11, '#473023');
+  const worn = 'rgba(24,18,20,.17)', joint = 'rgba(18,13,14,.24)';
+  const wedge = (r0, r1, half) => {
+    x.beginPath();
+    x.arc(0, 0, r1, -PI / 2 - half, -PI / 2 + half);
+    x.arc(0, 0, r0, -PI / 2 + half, -PI / 2 - half, true);
+    x.closePath();
+    x.fillStyle = worn;
+    x.fill();
+    x.strokeStyle = joint;
+    x.lineWidth = 0.05;
+    x.stroke();
+  };
+  if (id === 'wick') spoke(x, 5, () => {
+    const strand = new Path2D();
+    strand.moveTo(0, -13);
+    strand.bezierCurveTo(-4.4, -10, 3.5, -6.3, 0, -3.4);
+    x.strokeStyle = worn;
+    x.lineWidth = 0.7;
+    x.stroke(strand);
   });
-  spoke(x, rays, i => {
-    const path = new Path2D(), slope = 6 / rays;
-    path.moveTo(0, -3.45);
-    path.bezierCurveTo(-2.2 * slope, -5.6, 3 * slope, -9.4, 0, -13.35);
-    path.bezierCurveTo(0.5 * slope, -9.4, -4.6 * slope, -7.5, 0, -3.45);
-    x.fillStyle = 'rgba(41,28,21,.16)';
-    x.fill(path);
-    cut(x, path, 0.046, brass, dark);
-    diamond(x, -11.54, 0.15, 0.41, brass);
-    if (id === 'wick' || id === 'lamp') {
-      const twist = new Path2D();
-      twist.moveTo(0, -13.24);
-      twist.bezierCurveTo(-3.7 * slope, -10, 2.9 * slope, -6.3, 0, -3.45);
-      cut(x, twist, 0.042, brass, dark);
-    }
-    if (id === 'bailiff') {
-      x.rotate(PI / 4);
-      for (const d of [7, 7.34, 9.3]) {
-        x.fillStyle = brass;
-        x.fillRect(-1.2, -d, 2.4, 0.075);
-      }
-      diamond(x, -8.32, 0.47, 0.78, dark);
-      diamond(x, -8.32, 0.33, 0.58, brass);
-    }
-    if (id === 'snuffer' && i % 2) arc(x, 8.7, 0.35, dark, -1.76, -1.38);
+  else if (id === 'bailiff') spoke(x, 4, () => {
+    x.fillStyle = worn;
+    x.fillRect(-9.35, -9.35, 18.7, 0.76);
   });
-  for (const r of [3.18, 3.42]) arc(x, r, 0.073, brass);
-  spoke(x, rays, () => diamond(x, -3.3, 0.16, 0.31, '#a58657'));
-  // Cooled tallow sinks into the seams in irregular ribbons.
-  for (let i = 0; i < 24; i++) {
-    x.save();
-    x.rotate(R(0, TAU));
-    const length = R(1, 3.4);
-    const pool = new Path2D();
-    for (let j = 0; j < 28; j++) {
-      const u = R(-1, 1), r = R(0.08, 0.53);
-      const px = u * length, z = R(-17.7, -15.4 - 1.3 * u * u);
-      pool.moveTo(px + r, z);
-      pool.arc(px, z, r, 0, TAU);
+  else if (id === 'snuffer') spoke(x, 8, () => {
+    x.translate(0, -8.93);
+    arc(x, 2.85, 0.8, worn, PI * 0.12, PI * 1.51);
+  }, PI / 8);
+  else if (id === 'uncounted') spoke(x, 3, () => {
+    for (let i = 0; i < 5; i += 2) {
+      x.save();
+      x.rotate(i * PI / 13);
+      wedge(3.6, 13, PI / 40);
+      x.restore();
     }
-    x.fillStyle = '#d5b98d4c';
-    x.fill(pool);
-    x.restore();
+  });
+  // The lamplighter's own court is bare flags from step to step.
+  if (id !== 'lamp' && id !== 'lamps') arc(x, 13.62, 0.6, worn);
+  // Soot has gathered under the steps, where nobody sweeps.
+  for (let i = 0; i < 26; i++) {
+    const a = R(0, TAU), r = R(15.3, 17.6), k = R(0.7, 1.9);
+    const smoke = x.createRadialGradient(r * cos(a), r * sin(a), 0, r * cos(a), r * sin(a), k);
+    smoke.addColorStop(0, 'rgba(20,14,15,.34)');
+    smoke.addColorStop(1, 'rgba(20,14,15,0)');
+    x.fillStyle = smoke;
+    x.fillRect(r * cos(a) - k, r * sin(a) - k, 2 * k, 2 * k);
   }
 }
 
 // Brass courses pick out a central aisle. Thin lead lines separate the panes
 // in an offset, foreshortened reflection, broken where the stone is rough.
 function choir(x, id, R) {
-  const rays = ({ precentor: 6, clapper: 8, soloist: 5, rest: 4, choir: 12 })[id] || 8;
-  const brass = 'rgba(171,144,92,.73)', lead = 'rgba(20,21,39,.78)';
   for (const sign of [-1, 1]) {
     x.save();
     x.scale(sign, 1);
@@ -132,7 +123,25 @@ function choir(x, id, R) {
   }
 
   x.save();
-  x.translate(id === 'soloist' ? -1 : 0, id === 'clapper' ? -2 : -4.1);
+  if (id === 'precentor') beatScale(x);
+  else if (id === 'clapper') emptyBell(x);
+  else if (id === 'soloist') soloPane(x);
+  else if (id === 'rest') windingKey(x);
+  else roseWindow(x);
+  x.restore();
+  // A border of alternating narrow and broad teeth cut into the dark stone.
+  arc(x, 14.91, 0.79, lead);
+  for (const r of [14.47, 15.34]) arc(x, r, 0.058, brass);
+  spoke(x, 140, i => {
+    const width = i % 7 === 0 ? 0.32 : 0.1;
+    x.fillStyle = i % 7 === 0 ? brass : 'rgba(131,136,168,.54)';
+    x.fillRect(-width / 2, -15.22, width, R(0.43, 0.63));
+  });
+}
+
+function roseWindow(x) {
+  const rays = 12;
+  x.translate(0, -4.1);
   x.scale(1, 1.24);
   x.rotate(PI / rays);
   const glass = ['#515091', '#654671', '#465b9a', '#796097', '#304d76', '#97688c'];
@@ -145,7 +154,7 @@ function choir(x, id, R) {
   };
   const tracery = pane(1.75, 8.45, 13 / rays), nave = pane(3, 7.53, 7.7 / rays);
   x.globalCompositeOperation = 'screen';
-  x.globalAlpha = 0.24;
+  x.globalAlpha = 0.3;
   spoke(x, rays, i => {
     x.fillStyle = glass[i % 6];
     x.fill(tracery);
@@ -171,15 +180,79 @@ function choir(x, id, R) {
     }
   });
   for (const r of [1.46, 1.65, 8.64, 8.94]) arc(x, r, 0.085, '#b99fce');
-  x.restore();
-  // A border of alternating narrow and broad teeth cut into the dark stone.
-  arc(x, 14.91, 0.79, lead);
-  for (const r of [14.47, 15.34]) arc(x, r, 0.058, brass);
-  spoke(x, 140, i => {
-    const width = i % 7 === 0 ? 0.32 : 0.1;
-    x.fillStyle = i % 7 === 0 ? brass : 'rgba(131,136,168,.54)';
-    x.fillRect(-width / 2, -15.22, width, R(0.43, 0.63));
-  });
+}
+
+// Ivory, lead and cloudy glass. The coloured panes stay well below the
+// brightness of the encounter's moving lights and telegraphs.
+const lead = '#141629d4', brass = '#c4ad78bb';
+function inlay(x, d, color, metal = brass, thickness = .14) {
+  const shape = new Path2D(d);
+  if (color) { x.fillStyle = color; x.fill(shape); }
+  cut(x, shape, thickness, metal, lead);
+}
+
+function beatScale(x) {
+  x.translate(0, 6);
+  const end = 1.036;
+  for (let j = -6; j <= 6; j++) {
+    x.save(); x.rotate(j * end / 6.54);
+    inlay(x, 'M0-1.4L-1.24-15.7L0-17.05L1.24-15.7Z', j % 2 ? '#532e605c' : '#35396296', '#c1a1cb94', .083);
+    diamond(x, -14.7, .51, 1.22, j % 2 ? '#837498ac' : brass);
+    x.restore();
+  }
+  for (const r of [11.4, 11.86, 17.62]) arc(x, r, .132, brass, -PI / 2 - end, -PI / 2 + end);
+  x.rotate(.318);
+  inlay(x, 'M0-17.3L.67-1.7L0 3.9L-.67-1.7Z', '#cdc4aeb0');
+  arc(x, .97, 1.94, lead); arc(x, 1.89, .15, brass); arc(x, .79, .38, brass);
+}
+
+function emptyBell(x) {
+  x.translate(0, -.36);
+  arc(x, 11.4, .091, brass); arc(x, 11.93, .13, brass);
+  x.save(); x.translate(0, -9); arc(x, 1.45, .54, lead); arc(x, 1.45, .25, brass); x.restore();
+  inlay(x, 'M-8 5C-3 1-7-8.5 0-8.5S3 1 8 5Z', '#93634969');
+  for (const y of [-5, -4.55, 1.43, 2.26]) {
+    x.save(); x.translate(0, y); x.scale(y < 0 ? .85 : 1, 1);
+    inlay(x, 'M-5 0Q0-1.8 5 0', null);
+    x.restore();
+  }
+  inlay(x, 'M.7-3.1L-.9.1L1.3-.35L-.49 5.7', null, '#242037', .29);
+  x.beginPath(); x.ellipse(0, 5.17, 8.1, 2.32, 0, 0, TAU);
+  x.fillStyle = lead; x.fill(); x.strokeStyle = brass; x.lineWidth = .27; x.stroke();
+}
+
+function soloPane(x) {
+  const glass = ['#47829d99', '#446885ad', '#66878e96', '#807eb083', '#254166a8'];
+  for (const s of [-1, 1]) {
+    x.save(); x.scale(s, 1);
+    for (let i = 0; i < 5; i++) {
+      const y = i * 3.3 - 8.2;
+      x.save(); x.translate(0, y);
+      x.scale(1 - Math.abs(2 - i) * .099, 1);
+      inlay(x, 'M2.2 2.3L13.1-3.6L9 .86L4.9 2.23Z', glass[(i + s + 5) % 5], '#a1ced8bb', .12);
+      inlay(x, 'M3.3 2.08L8.4-.44L13.1-3.6', null, '#cadde4bc', .075);
+      x.restore();
+    }
+    x.restore();
+  }
+  inlay(x, 'M0-12L3.25-3L2.61 2L0 8.4L-2.61 2L-3.25-3Z', glass[4], '#b0c6dcce');
+  inlay(x, 'M0-12L-1.64-1.8L0 8.4L1.61-1.8Z', glass[2], '#99c8d9b8');
+}
+
+function windingKey(x) {
+  arc(x, 10.47, 1.31, lead); arc(x, 9.79, .115, brass); arc(x, 11.1, .125, brass);
+  spoke(x, 42, i => diamond(x, -10.44, .31, .61, i % 3 ? '#86758e' : brass));
+  x.rotate(.66);
+  for (const s of [-1, 1]) {
+    x.save(); x.translate(s * 3.17, -3.87);
+    arc(x, 3.14, 1.09, lead); arc(x, 3.14, .71, '#ab97afba');
+    for (const r of [2.67, 3.6]) arc(x, r, .1, brass);
+    x.restore();
+  }
+  inlay(x, 'M-1-3H1V3.6H4.2V4.9H2.7V6.1H4.2V7.75H-1Z', '#846b8e93');
+  for (const z of [-1.87, 1.46]) {
+    x.fillStyle = brass; x.fillRect(-1.7, z, 3.4, .33);
+  }
 }
 
 export function nightFloor(w, plan, tile) {
@@ -196,12 +269,17 @@ export function nightFloor(w, plan, tile) {
   x.fillRect(-3 * tile.image.width, -3 * tile.image.height, 6 * tile.image.width, 6 * tile.image.height);
   x.restore();
 
+  if (lamps) {
+    // Cool the umber towards slate, and take the edge off each separate flag.
+    x.fillStyle = 'rgba(74,66,68,.30)';
+    x.fillRect(-18, -18, 36, 36);
+  }
   const R = rng(278 + plan.id.charCodeAt(0));
   (lamps ? tallow : choir)(x, plan.id, R);
   const light = x.createRadialGradient(0, -1, 1, 0, -1, plan.radius + 1);
-  light.addColorStop(0, lamps ? '#f9dcaa3b' : '#c9cfed29');
-  light.addColorStop(0.72, lamps ? '#f7cb8c0c' : '#c2caf80d');
-  light.addColorStop(1, lamps ? '#25170755' : '#140c255c');
+  light.addColorStop(0, lamps ? '#d9c8b41f' : '#c9cfed29');
+  light.addColorStop(0.72, lamps ? '#d9b48a08' : '#c2caf80d');
+  light.addColorStop(1, lamps ? '#1c121466' : '#140c255c');
   x.fillStyle = light;
   x.fillRect(-18, -18, 36, 36);
 
@@ -209,7 +287,7 @@ export function nightFloor(w, plan, tile) {
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 8;
   const normalMap = relief(canvas, 0.73, size / 2, size / 2, true);
-  const material = pbr({ map, normalMap, vertexColors: false, roughness: lamps ? 0.79 : 0.55 }, 'inlay');
+  const material = pbr({ map, normalMap, vertexColors: false, roughness: lamps ? 0.93 : 0.55 }, 'inlay');
   // Ignace can put out almost the entire sun. Keep a little reflected
   // lamplight under the hero without lifting the darkness of the sky.
   if (plan.id === 'lamp') {

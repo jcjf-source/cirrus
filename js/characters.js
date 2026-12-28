@@ -5,9 +5,10 @@ import { saveWarnings, backupLabels, readBackup } from './save_store.js';
 import { CLASSES, SETS, TRAITS } from './data.js';
 import { playableVoyage } from './atlas.js';
 import { bossArt, foeArt, glyph } from './icons.js';
+import { huntIcon } from './hunt_icons.js';
 import { BOSSES } from './bosses.js';
 import { championKind, championTrait, packName } from './practice.js';
-import { trialName } from './trials.js';
+import { trialName, trialOf } from './trials.js';
 import { isKept } from './hold.js';
 
 function download(raw, name) {
@@ -41,11 +42,11 @@ export function titleLabel(g) {
       g.saveIssue === 'protected' ? 'Original save protected' : 'Storage unavailable';
     return ['Play temporarily', detail];
   }
-  if (g.dev) return ['Practice', practiceDetail(g, true)];
+  if (g.dev) return ['Practice', (s.job === 'huntsman' ? 'Huntsman · ' : '') + practiceDetail(g, true)];
   if (!g.store?.original) return ['Set sail'];
-  const hero = g.account.heroes.length > 1 ? 'Hero ' + (g.account.active + 1) + ' · ' : '';
+  const hero = s.job === 'huntsman' ? 'Huntsman · ' : g.account.heroes.length > 1 ? 'Hero ' + (g.account.active + 1) + ' · ' : '';
   const label = g.crownLive ? 'Resume run' : s.finished ? 'Board the ship' : 'Continue';
-  return [label, hero + (g.parked ? 'Choose a new voyage' : 'Level ' + s.lvl + (hero ? ', ' : ' · ') + s.isle)];
+  return [label, hero + (g.parked ? 'Choose a new voyage' : 'Level ' + s.lvl + (hero ? ', ' : ' · ') + (s.isle || 'Halcyon Steps'))];
 }
 
 // A switch reloads the world. Checkpoints and unclaimed ordinary drops live
@@ -120,7 +121,7 @@ export function characters(g) {
   const choose = (next, selector) => {
     if (!warning) return switchTo(next);
     const adding = next.heroes.length > a.heroes.length;
-    view(adding ? 'New Gladiator?' : 'Switch hero?', `
+    view(adding ? 'New ' + CLASSES[next.heroes[next.active].job].name + '?' : 'Switch hero?', `
       ${reviewHero(next.heroes[next.active], next.active)}
       <p class="crew-warning">${warning}</p>
       <button class="main" id="switch-confirm">${adding ? 'Create and switch' : 'Save and switch'}</button>`,
@@ -205,13 +206,18 @@ export function characters(g) {
       const kit = trialName(p.kit) || SETS.find(set => set.id === p.kit)?.name || 'Rare gear';
       const detail = preview && p.gearDemo ? 'All mythics learned · ' + count(g.s.builds.length, 'build') :
         preview ? kit : g.s.gear.sword.name;
-      return view('Practice crew', `<div class="crew-practice">${portrait}<div>
+      view('Practice crew', `<div class="crew-practice">${portrait}<div>
         <strong>${practiceDetail(g, preview)}</strong>
         <span>${detail}</span><span>Invulnerable · ${p.safe ? 'On' : 'Off'}</span>
       </div></div>
       ${trait ? `<p>Compare the ordinary foe with its ${trait.name} champion.</p>` : ''}
-      <p>Use the Firmament to change your kit, enemies or invulnerability.</p>`,
+      ${g.quiver && p.kit === 'quake' ? '<p>Aim In Flight at your quarry, then use Phantom Step. Recall within two seconds to pull the arrows back to your feather.</p>' : ''}
+      ${g.quiver && trialOf(p.kit)?.huntPath ? `<p>${trialOf(p.kit).tip}</p>` : ''}
+      <p>Use the Firmament to change your kit, enemies or invulnerability.</p>
+      <button id="back-to-crew" class="quiet">Exit practice</button>`,
       'Practice is temporary. Your saved crew stays unchanged.');
+      bind('back-to-crew', () => location.replace(location.pathname));
+      return;
     }
     let copy, damaged;
     version = undefined;
@@ -231,7 +237,16 @@ export function characters(g) {
         `<button data-hero="${i}" class="${i === a.active ? 'main' : 'quiet'}" aria-current="${i === a.active}" ${canSwitch ? '' : 'disabled'}>
         <strong>${heroLabel(s, i)}</strong><span>Level ${s.lvl} · ${!s.finished && playableVoyage(a.chart, s) ? s.isle || 'Halcyon Steps' : 'Aboard the ship'}</span>
         <span>${s.gear.sword.name}${builds(s)}</span><small>${i === a.active ? 'Active' : 'Switch'}</small></button>`).join('')}</div>
-      <button id="recruit" ${canSwitch ? '' : 'disabled'}>New Gladiator</button>`;
+      <div class="crew-recruits">
+        <button id="recruit" ${canSwitch ? '' : 'disabled'}><img alt="" src="art/ui/attack.webp">
+          <strong>New Gladiator</strong><span>Greatsword · Close combat</span></button>
+        <button id="recruit-huntsman" ${canSwitch ? '' : 'disabled'}>${huntIcon('bowshot')}
+          <strong>New Huntsman</strong><span>War bow · Chained arrows</span></button>
+      </div>
+      ${g.mode === 'title' ? `<div class="bow-drills">
+        <button class="quiet" id="try-chains">Try chained arrows <span>The Gaoler · Pack · No save</span></button>
+        <button class="quiet" id="try-huntsman">Practise as the Huntsman <span>False Home · Pascal · No save</span></button>
+      </div>` : ''}`;
     const files = `
       <div class="crew-files">
         <button id="export" class="quiet">${g.readOnly ? 'Export session' : 'Export crew'}</button>
@@ -251,6 +266,9 @@ export function characters(g) {
       choose({ ...a, active }, '[data-hero="' + active + '"]');
     };
     bind('recruit', () => choose({ ...a, active: a.heroes.length, heroes: [...a.heroes, fresh()] }, '#recruit'));
+    bind('recruit-huntsman', () => choose({ ...a, active: a.heroes.length, heroes: [...a.heroes, fresh('huntsman')] }, '#recruit-huntsman'));
+    bind('try-huntsman', () => location.assign('?dev=huntsman'));
+    bind('try-chains', () => location.assign('?dev=chains'));
     bind('export', () => download(JSON.stringify(g.crewSnapshot(a)), 'crew'));
     bind('export-original', () => download(g.store.original, 'original'));
     bind('recovery', () => copy ? review(copy.account, copy) : damaged ? confirmCopy(null) : keep());

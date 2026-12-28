@@ -32,6 +32,22 @@ export function skillCooldown(s, id) {
 }
 
 export function skillPreview(s, id, mod) {
+  if (SKILLS[id].action) {
+    const volley = id === 'whirl', crown = id === 'night', recall = id === 'fissure';
+    const mult = SKILLS[id].mult * (volley && mod === 'flock' ? .75 : 1);
+    const scale = mult * swingFactor(s, id) * passiveFactor(s, id);
+    const rawCost = skillCost(s, id);
+    return {
+      hit: ((s.min + s.max) / 2) * scale, low: s.min * scale, high: s.max * scale,
+      unit: recall ? 'per return' : crown ? 'landing hit' : id === 'chain' ? 'wire hit' :
+        mod === 'grapnel' ? 'per foe' : mod === 'lostfalcon' ? 'per pass' : 'per arrow',
+      repeat: volley ? mod === 'flock' ? 5 : 3 : 1, interval: 0, duration: 0,
+      focus: id === 'roar' ? roarTime(s) : 0, restores: id === 'roar' ? roarGain(s) : 0,
+      charges: id === 'leap' && mod === 'twice' ? 2 : 1,
+      cd: skillCooldown(s, id), life: !!s.blood && !!rawCost,
+      cost: s.blood ? rawCost * BLOOD_COST * 100 : rawCost,
+    };
+  }
   const fork = id === 'fissure' && mod === 'fork', rain = id === 'night' && mod === 'rain';
   const mult = id === 'night' ? nightPower(mod) : SKILLS[id].mult * (fork ? FORK_SCALE : 1);
   const scale = mult * swingFactor(s, id) * passiveFactor(s, id);
@@ -41,7 +57,7 @@ export function skillPreview(s, id, mod) {
     unit: fork ? 'per line' : rain ? 'per sword' : id === 'whirl' ? 'per hit' : 'base hit',
     repeat: rain ? 7 : fork ? 3 : 1,
     interval: id === 'whirl' ? whirlInterval(s, false) : 0,
-    duration: id === 'roar' ? roarTime(s) : 0,
+    duration: id === 'roar' ? roarTime(s) : 0, restores: id === 'roar' ? roarGain(s) : 0,
     charges: id === 'leap' && mod === 'twice' ? 2 : 1,
     cd: skillCooldown(s, id), life: !!s.blood && !!rawCost,
     cost: s.blood ? rawCost * (BLOOD_COST * 100) : rawCost,

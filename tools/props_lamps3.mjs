@@ -1,7 +1,8 @@
 // The Thousand Lamps, batch C: who lived here. Benches, pots, bundles, what was left at the shrines. The brief is in concept-art/realms/lamps-and-choir.
 import { PI, TAU, abs, add, cos, curve, hypot, max, min, mix, sin, unit } from './propkit.mjs';
-import { Lump, RIB, SQUARE, both, candle, chain, crowd, ears, ease, fold, hoop, joined, plate, ring, rivet, sag, skin, socket, sweep, times, waxed } from './propkit2.mjs';
-import { BR, FE, eye } from './props_lamps.mjs';
+import { Lump, both, ears, fold, hoop, joined, ring, skin, times, waxed } from './propkit2.mjs';
+import { BR, FE } from './props_lamps.mjs';
+import { lantern, moulds, vat } from './props_lamps7.mjs';
 
 const WOOD = { tile: 'wood', T: 0.9 };
 // a taper lying about: whole, or snapped so that its dark core shows. a to b
@@ -13,52 +14,7 @@ export function taper(g, a, b, r, { n = 7, snap = false, wick = true, c = 1, til
   } else if (wick) g.tube([b, add(b, D, r * 1.1), add(add(b, D, r * 1.9), [0, r * 0.5, 0])], r * 0.16, { n: 3, tile: 'char' });
 }
 
-function moulds(make) {
-  make('lamps', 'lampMoulds', (g) => {
-    // legs that were never the same length, wrapped at the foot where the wax has got at them
-    for (const [x, z, a] of [[-0.92, 0.3, 0.05], [0.9, 0.32, -0.07], [-0.9, -0.32, 0.03], [0.93, -0.3, -0.04]]) sweep(g, [[x + a, 0, z * 1.12], [x, 0.36, z], [x - a * 0.5, 0.74, z * 0.96]], SQUARE(0.12, 0.11), { ...WOOD, up: [0, 0, 1], size: (t) => mix(0.82, 1.05, t) });
-    g.box([0, 0.24, -0.3], [1.8, 0.09, 0.07], { ...WOOD, bevel: 0.015 }); both((s) => g.box([s * 0.9, 0.3, 0], [0.07, 0.09, 0.6], { ...WOOD, bevel: 0.015 }));
-    for (const [z, w, y] of [[-0.29, 0.29, 0], [0.0, 0.27, 0.01], [0.27, 0.26, -0.005]]) g.box([0.01 * z, 0.78 + y, z], [2.14, 0.08, w - 0.012], { ...WOOD, bevel: 0.016, c: g.R(0.9, 1.1) });
-    // the rest for the hand: polished by a hundred years of the same sleeve
-    g.at({ p: [0, 0.815, 0.425], r: [0, 0, PI / 2] }, () => g.lathe([[0, -0.62], [0.04, -0.6], [0.05, -0.4], [0.038, 0], [0.05, 0.4], [0.04, 0.6], [0, 0.62]], { n: 8, tile: 'handled', T: 0.6 })); both((s) => g.box([s * 0.5, 0.79, 0.4], [0.05, 0.05, 0.09], { ...FE, bevel: 0.01 }));
-    // the moulds: two halves of bronze each, on end in a rack
-    g.box([-0.12, 0.85, -0.17], [1.7, 0.07, 0.3], { ...BR, bevel: 0.018 }); g.box([-0.12, 1.1, -0.17], [1.66, 0.045, 0.24], { ...FE, bevel: 0.012 });
-    const half = (x, y, z, yaw, wax) => g.at({ p: [x, y, z], r: [0, yaw, 0] }, () => { // half a tube: outside, inside, and the flat edge
-      const h = 0.385, R = [0.072, 0.045]; g.lathe([[R[0], 0], [R[0], h * 0.86], [R[0] * 0.8, h]], { n: 6, ...BR, arc: PI, turn: PI / 2 });
-      skin(g, 2, 7, (i, j) => { const a = PI / 2 + (j / 6) * PI; return [sin(a) * R[1], i * h * 0.95, cos(a) * R[1]]; }, { tile: 'soot', T: 0.5, out: (p) => [-p[0], 0, -p[2]] }); both((s) => g.quad([[s * R[1], 0, 0], [s * R[0], 0, 0], [s * R[0], h * 0.86, 0], [s * R[1], h * 0.95, 0]], g.patch('handled', 0.03, h, 0.6), { n: [0, 0, 1] })); g.quad([[-R[0], 0, 0], [R[0], 0, 0], [R[0] * 0.7, 0, -R[0] * 0.7], [-R[0] * 0.7, 0, -R[0] * 0.7]], g.patch('bronze', 0.1, 0.1), { n: [0, -1, 0] });
-      if (wax) taper(g, [0, 0.01, 0.002], [0, h * 0.98, 0.002], 0.043, { n: 7, thin: 0.9 });
-    });
-    times(7, (i) => { const x = -0.86 + i * 0.235; if (i === 4) return; g.at({ p: [x, 0.885, -0.17] }, () => { g.lathe([[0.078, 0], [0.078, 0.29], [0.06, 0.345], [0.032, 0.352], [0.032, 0.3], [0, 0.3]], { n: 9, ...BR, c: 1 + 0.1 * (i % 2) }); g.lathe([[0.079, 0.1], [0.09, 0.115], [0.079, 0.13]], { n: 9, ...FE }); both((s) => g.box([s * 0.082, 0.17, 0], [0.022, 0.3, 0.035], { tile: 'handled', T: 0.4, bevel: 0.006 })); g.tube([[0, 0.3, 0], [0.004, 0.375, 0], [0.018, 0.4, 0]], 0.007, { n: 3, tile: 'char' }); }); });
-    // the pair that was left open, its taper still in one side
-    half(0.77, 0.825, 0.09, -0.35, true); half(0.94, 0.825, 0.15, -0.9, false);
-    // tools of the trade, finished ones laid across
-    taper(g, [-0.9, 0.855, 0.16], [-0.42, 0.85, 0.22], 0.032); taper(g, [-0.86, 0.855, 0.24], [-0.4, 0.85, 0.14], 0.032, { c: 0.95 }); taper(g, [-0.92, 0.91, 0.2], [-0.45, 0.905, 0.19], 0.032); g.box([0.18, 0.845, 0.2], [0.26, 0.045, 0.15], { tile: 'oldwax', bevel: 0.015, T: 0.7 }); g.at({ p: [0.36, 0.835, 0.27], r: [0, 0.5, 0] }, () => { g.box([0, 0, 0], [0.2, 0.012, 0.035], { ...FE, bevel: 0.004 }); g.box([0.15, 0.004, 0], [0.12, 0.028, 0.035], { tile: 'handled', T: 0.4, bevel: 0.01 }); });
-    const L = new Lump(131); // squeezed out of a seam, and over the edge
-    L.blob([0.02, 0.93, -0.06], [0.05, 0.12, 0.04], 0.04).run([[0.02, 0.93, -0.05], [0.05, 0.85, 0.02], [0.03, 0.835, 0.2], [0.0, 0.835, 0.36]], (t) => mix(0.045, 0.07, t), 0.05).blob([-0.02, 0.83, 0.34], [0.2, 0.035, 0.1], 0.04).drip([-0.1, 0.82, 0.435], 0.24, 0.03).drip([-0.02, 0.82, 0.437], 0.42, 0.038).drip([0.07, 0.82, 0.435], 0.16, 0.026).blob([-0.02, 0.01, 0.4], [0.17, 0.035, 0.05], 0.03).blob([-0.5, 0.885, -0.05], [0.13, 0.03, 0.05], 0.03);
-    for (const [x, z] of [[-0.88, 0.33], [0.84, 0.35]]) L.blob([x, 0.02, z], [0.14, 0.06, 0.1], 0.04).run([[x, 0.02, z], [x + 0.01, 0.12, z]], 0.075, 0.04);
-    L.cut([0, 0, 0], [0, -1, 0]).cut([0, 0, 0.462], [0, 0, 1]).cast(g, { cell: 0.026, tris: 900, look: waxed(0, 0.8, 0.25), T: 0.6 });
-  }, { origin: 'base', reach: 0.35, deep: 0.55 });
-}
 
-function vat(make) {
-  make('lamps', 'lampVat', (g) => {
-    // three short legs with feet like paws, and a cold hearth of ash between them
-    for (let k = 0; k < 3; k++) { const a = (k / 3) * TAU + PI / 3, q = (r, y) => [sin(a) * r, y, cos(a) * r]; g.tube(curve([q(0.64, 0.035), q(0.56, 0.05), q(0.45, 0.16), q(0.46, 0.4)], 3), (t) => mix(0.05, 0.085, t), { n: 7, ...FE, cap: true }); }
-    ring(g, hoop(0.5, 0.16, 18), 0.032, { n: 5, ...FE }); g.lathe([[0.46, 0], [0.36, 0.05], [0.2, 0.075], [0, 0.085]], { n: 12, tile: 'ash', T: 0.9 }); for (const [x, z, a] of [[-0.12, 0.22, 0.4], [0.16, 0.12, 1.4], [0, -0.1, 2.3]]) g.at({ p: [x, 0.09, z], r: [0, a, 0.06] }, () => g.box([0, 0, 0], [0.32, 0.055, 0.06], { tile: 'char', T: 0.6, bevel: 0.015 }));
-    // the pot
-    const B = [[0, 0.17], [0.22, 0.18], [0.42, 0.26], [0.55, 0.4], [0.6, 0.56], [0.57, 0.72], [0.49, 0.84], [0.485, 0.88], [0.55, 0.92], [0.565, 0.95], [0.54, 0.975], [0.475, 0.965], [0.45, 0.9], [0.46, 0.84]]; g.lathe(B, { n: 20, ...FE, T: 1.1 }); g.lathe([[0.585, 0.64], [0.605, 0.655], [0.605, 0.675], [0.578, 0.69]], { n: 20, ...BR });
-    both((s) => { ring(g, hoop(0.095, 0, 10, 'x').map((p) => add(p, [s * 0.645, 0.66, 0])), 0.024, { n: 5, tile: 'handled', T: 0.5 }); g.box([s * 0.605, 0.76, 0], [0.09, 0.07, 0.12], { ...FE, bevel: 0.02 }); });
-    // a spout as thick as an arm: a trough let through the rim
-    const lip = (k) => (i, j) => { const t = i / 3, a = (j / 6) * PI, w = mix(0.17, 0.11, t) * k; return [-cos(a) * w, mix(0.93, 0.965, t) - sin(a) * w * 1.05, mix(0.4, 0.715, t)]; }; skin(g, 4, 7, lip(1.25), { ...FE, out: (p) => [p[0], p[1] - 0.95, 0] }); skin(g, 4, 7, lip(0.86), { tile: 'soot', T: 0.7, out: (p) => [-p[0], 0.99 - p[1], 0] }); skin(g, 2, 7, (i, j) => lip(i ? 0.86 : 1.25)(3, j), { tile: 'handled', T: 0.5, out: () => [0, 0, 1] }); both((s) => skin(g, 4, 2, (i, j) => lip(j ? 0.86 : 1.25)(i, s > 0 ? 6 : 0), { ...FE, out: () => [0, 1, 0] }));
-    // the skin that has set across it, sunk in the middle and split; it went over the edge more than once
-    const L = new Lump(137); L.put((x, y, z) => max(hypot(x, z) - 0.465, abs(y - 0.89) - 0.035 - 0.012 * sin(x * 9 + z * 4)), [-0.47, 0.84, -0.47], [0.47, 0.95, 0.47], 0.03); L.blob([0.13, 1.0, -0.05], [0.2, 0.09, 0.17], 0.05, true).run([[-0.34, 0.95, 0.1], [-0.1, 0.955, 0.0], [0.12, 0.95, -0.02]], 0.014, 0.01, true);
-    L.run([[0, 0.9, 0.34], [0, 0.88, 0.55], [0, 0.89, 0.7]], (t) => mix(0.1, 0.075, t), 0.05).drip([0, 0.88, 0.725], 0.62, 0.06, 0.04).drip([0.07, 0.88, 0.7], 0.3, 0.04, 0.04).blob([0.02, 0.01, 0.66], [0.2, 0.06, 0.1], 0.06);
-    for (const [a, l, r] of [[-1.1, 0.5, 0.055], [-0.85, 0.3, 0.045], [-1.35, 0.36, 0.045], [2.2, 0.4, 0.05]]) L.run([[sin(a) * 0.42, 0.94, cos(a) * 0.42], [sin(a) * 0.55, 0.97, cos(a) * 0.55], [sin(a) * 0.6, 0.9, cos(a) * 0.6], [sin(a) * 0.63, 0.96 - l, cos(a) * 0.63]], (t) => r * mix(1, 0.8, t), 0.05);
-    L.cut([0, 0, 0], [0, -1, 0]).cut([0, 0, 0.77], [0, 0, 1]).cast(g, { cell: 0.03, tris: 1100, look: waxed(0.1, 0.8, 0.22), T: 0.8, tile: 'oldwax' });
-    // the ladle, laid across from rim to rim
-    g.tube([[-0.2, 0.96, -0.12], [0.1, 1.005, -0.29], [0.42, 1.03, -0.47], [0.56, 1.06, -0.55], [0.6, 1.02, -0.575]], (t) => mix(0.022, 0.03, t), { n: 6, tile: 'handled', T: 0.5, cap: true }); g.at({ p: [-0.29, 0.955, -0.07], r: [0.15, 0, 0.3] }, () => g.lathe([[0, -0.075], [0.075, -0.05], [0.115, 0.015], [0.12, 0.05], [0.104, 0.05], [0.07, -0.015], [0, -0.035]], { n: 11, ...BR }));
-  }, { origin: 'base', reach: 0.4, deep: 0.55 });
-}
 
 function tapers(make) {
   make('lamps', 'lampTapers', (g) => {
@@ -88,21 +44,6 @@ function keepersLadder(make) {
   }, { origin: 'base', reach: 0.35, deep: 0.5 });
 }
 
-function lantern(make) {
-  make('lamps', 'lampLantern', (g) => {
-    const n = 6, at = (r, y, k) => { const a = (k / n) * TAU + PI / 6; return [sin(a) * r, y, cos(a) * r]; };
-    g.lathe(joined('bronze', [[0.0, 0], [0.19, 0], [0.225, 0.02], [0.23, 0.05, 'handled'], [0.2, 0.075, 'handled'], [0.165, 0.09], [0.15, 0.11], [0, 0.11]]), { n: 12, ...BR });
-    // ribs that belly out round the light, and between them oiled paper. One side has none
-    for (let k = 0; k < n; k++) { g.tube(curve([at(0.16, 0.1, k), at(0.222, 0.2, k), at(0.225, 0.36, k), at(0.165, 0.49, k), at(0.13, 0.54, k)], 3), 0.017, { n: 5, ...BR }); if (k === 5) continue; skin(g, 5, 3, (i, j) => { const y = [0.105, 0.2, 0.31, 0.42, 0.5][i], r = [0.15, 0.2, 0.212, 0.19, 0.14][i], a = at(r, y, k), b = at(r, y, k + 1), m = j / 2; return [mix(a[0], b[0], m) * (j === 1 ? 1.04 : 1), y, mix(a[2], b[2], m) * (j === 1 ? 1.04 : 1)]; }, { uv: (i, j) => g.uv('paper', mix(0.08, 0.92, j / 2), 1 - i / 4), out: (p) => [p[0], 0, p[2]], thin: 1, c: (i) => mix(1.08, 0.72, i / 4) }); }
-    ring(g, hoop(0.236, 0.29, 12), 0.013, { ...BR });
-    const a = (5.5 / n) * TAU + PI / 6; g.tube([[sin(a) * 0.14, 0.115, cos(a) * 0.14], [sin(a) * 0.17, 0.2, cos(a) * 0.17 + 0.01], [sin(a) * 0.15, 0.26, cos(a) * 0.17]], 0.007, { n: 3, ...FE });
-    // the cap, black with it
-    g.lathe(joined('soot', [[0.13, 0.52], [0.205, 0.535, 'bronze'], [0.21, 0.555, 'bronze'], [0.16, 0.6], [0.12, 0.63], [0.12, 0.63], [0.085, 0.635], [0.085, 0.68], [0.12, 0.69, 'bronze'], [0.115, 0.71, 'bronze'], [0.05, 0.745], [0, 0.75]]), { n: 12, tile: 'soot', T: 0.7, c: 1.1 });
-    // and a loop thick enough for a gloved hand
-    g.tube(curve([[-0.1, 0.665, 0], [-0.145, 0.73, 0], [-0.09, 0.815, 0], [0, 0.832, 0], [0.09, 0.815, 0], [0.145, 0.73, 0], [0.1, 0.665, 0]], 3), 0.019, { n: 6, tile: 'handled', T: 0.5 });
-    candle(g, [0, 0.105, 0], { r: 0.062, h: 0.17, n: 8, lit: {}, runs: 2 }); const L = new Lump(149); L.blob([0, 0.11, 0], [0.12, 0.03, 0.12], 0.02).run([[sin(a) * 0.1, 0.11, cos(a) * 0.1], [sin(a) * 0.2, 0.09, cos(a) * 0.2], [sin(a) * 0.235, 0.05, cos(a) * 0.235]], 0.026, 0.03).cut([0, 0.004, 0], [0, -1, 0]).cast(g, { cell: 0.018, tris: 170, look: waxed(0, 0.12, 0.2), T: 0.4 });
-  }, { origin: 'base', reach: 0.22, deep: 0.5 });
-}
 
 function remains(make) {
   make('lamps', 'lampRemains', (g) => {

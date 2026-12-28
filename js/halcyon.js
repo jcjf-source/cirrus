@@ -1,8 +1,12 @@
 // The Halcyon Terraces: ivory marble mended with gold, balustrades, sunken gardens, iron and fire over a storm.
 // Worlds whose palette carries a style are raised by this builder; where feet may go is the same as anywhere else.
 import { flight } from './lift.js';
+import { avenueWidth, perimeter, reachAt, rim } from './footprint.js';
+import { verandas, depth as DEEP } from './verandas.js';
+import { shadowCopies } from './thrift.js';
 import { propHere, scatter, nightStage } from './realmprops.js';
 import { sceneryRealm } from './arena_plans.js';
+import { courtEdge } from './court_edge.js';
 import { weeper } from './weeper.js';
 import { raiseStands, stand, standHere } from './stands.js';
 import { puff, T, pbr, relief, TAU, rng, lerp, noise, sph, cyl, cone, box, tor } from './gfx.js';
@@ -69,6 +73,9 @@ function dressed(zone, work) {
   try {
     return toned(zone?.tone || ivory, H, work);
   } finally {
+    // A glaze can introduce new keys (notably blossom and vine). Restoring
+    // only existing values left the Orchards' pinks on the next Shelf.
+    if (zone) for (const key of Object.keys(zone.look)) if (!(key in was)) delete H[key];
     Object.assign(H, was);
     worn = before;
   }
@@ -488,6 +495,7 @@ function placeRails(w, S, p, yaw = 0) {
   for (const [name, spans] of Object.entries(S.rails)) {
     if (!spans.length) continue;
     const group = scatter(name, spans);
+    for (const m of [...group.children]) shadowCopies(m);
     group.position.set(p.x, 0, p.z);
     group.rotation.y = yaw;
     w.g.add(group);
@@ -1064,7 +1072,7 @@ function springWater(K, tiers) {
   }
 }
 
-function fountain(S, x, y, z, s = 1, tiers = 2) {
+export function fountain(S, x, y, z, s = 1, tiers = 2) {
   const m = place(x, y, z, 0, s);
   S.put(
     once('fountain' + tiers, (K) => {
@@ -1190,11 +1198,15 @@ export const fallenPetals = (S, R, x, y, z, r, n = 34, hues = H.petals) => {
 const turnTo = (a) => ((a % TAU) + TAU) % TAU;
 // Straight runs between corners, fitted round the circle people walk in. ways: [{ a, h, ... }], openings left in it
 function outline(R0, ways) {
-  const W = ways.map((w) => ({ ...w, a: turnTo(w.a), d: Math.asin(Math.min(0.9, w.h / R0)) })).sort((a, b) => a.a - b.a),
+  const W = ways.map((w) => ({ ...w, a: turnTo(w.a), d: Math.atan2(w.h, R0) })).sort((a, b) => a.a - b.a),
     Rc = R0 * 1.013,
     V = [],
     E = [];
-  const corner = (a) => V.push({ a, x: Math.sin(a) * Rc, z: Math.cos(a) * Rc }) - 1;
+  // A tangential threshold meets the whole width of a broad landing.
+  const corner = (a, way) => {
+    const r = way ? Math.hypot(R0, way.h) : Rc;
+    return V.push({ a, x: Math.sin(a) * r, z: Math.cos(a) * r }) - 1;
+  };
   W.forEach((w, i) => {
     const o = W[(i + 1) % W.length],
       a0 = w.a + w.d,
@@ -1203,7 +1215,7 @@ function outline(R0, ways) {
     E.push({ way: w, a0: w.a - w.d, a1: a0 });
     for (let k = 0; k < n; k++) E.push({ a0: lerp(a0, a1, k / n), a1: lerp(a0, a1, (k + 1) / n) });
   });
-  E.forEach((e) => (e.i = corner(e.a0)));
+  E.forEach((e, i) => (e.i = corner(e.a0, e.way || E[(i + E.length - 1) % E.length].way)));
   E.forEach((e, i) => {
     e.A = V[e.i];
     e.B = V[E[(i + 1) % E.length].i];
@@ -1213,78 +1225,14 @@ function outline(R0, ways) {
   const rad = (a) => {
     for (const e of E) {
       const d = Math.atan2(Math.sin(a - e.mid), Math.cos(a - e.mid));
-      if (Math.abs(d) <= e.half + 1e-4) return (Rc * Math.cos(e.half)) / Math.cos(d);
+      if (Math.abs(d) <= e.half + 1e-4) {
+        const { A, B } = e;
+        return (A.x * B.z - A.z * B.x) / (Math.sin(a) * (B.z - A.z) - Math.cos(a) * (B.x - A.x));
+      }
     }
     return Rc;
   };
   return { V, E, rad, Rc };
-}
-// The same for the ruined zones, as a broad eight-sided court: long straight walls that touch the circle people walk in, one
-// square to every way out, and corners beyond it. Long walls are cut into bays. e.n: which way its wall faces
-function court(R0, ways) {
-  const W = ways.map((w) => ({ ...w, a: turnTo(w.a) })).sort((a, b) => a.a - b.a),
-    on = (n, t) => ({ a: n, x: Math.sin(n) * R0 + Math.cos(n) * t, z: Math.cos(n) * R0 - Math.sin(n) * t }),
-    V = [],
-    E = [],
-    // walls between two corners, or between a corner and an opening
-    run = (n, A, B) => {
-      const l = Math.hypot(B.x - A.x, B.z - A.z),
-        k = Math.max(1, Math.round(l / 3.3));
-      let u = A;
-      for (let i = 1; i <= k; i++) {
-        const v = i === k ? B : { a: n, x: lerp(A.x, B.x, i / k), z: lerp(A.z, B.z, i / k) };
-        E.push({ n, A: u, B: v });
-        u = v;
-      }
-    };
-  const legs = W.map((w, i) => {
-    const o = W[(i + 1) % W.length],
-      gap = o.a - w.a + (i === W.length - 1 ? TAU : 0),
-      need = Math.max(w.h, o.h) + 0.45;
-    let m = Math.max(1, Math.round(gap / (TAU / 8)));
-    while (m > 1 && R0 * Math.tan(gap / m / 2) < need) m--;
-    return { m, d: gap / m, cut: R0 * Math.tan(Math.min(1.2, gap / m / 2)) < need, gap };
-  });
-  const corner = (n, d) => ({ ...on(n, R0 * Math.tan(d / 2)), a: n + d / 2 });
-  W.forEach((w, i) => {
-    const b = legs[i],
-      z = legs[(i + W.length - 1) % W.length],
-      A = on(w.a, -w.h),
-      B = on(w.a, w.h);
-    if (!z.cut) run(w.a, corner(w.a - z.d, z.d), A);
-    E.push({ n: w.a, way: w, A, B });
-    if (b.cut) {
-      const o = W[(i + 1) % W.length];
-      run(w.a + b.gap / 2, B, on(w.a + b.gap, -o.h));
-      return;
-    }
-    run(w.a, B, corner(w.a, b.d));
-    for (let k = 1; k < b.m; k++) run(w.a + k * b.d, corner(w.a + (k - 1) * b.d, b.d), corner(w.a + k * b.d, b.d));
-  });
-  // one object for every corner, whichever wall it was reached by
-  E.forEach((e, i) => (e.B = E[(i + 1) % E.length].A));
-  E.forEach((e, i) => {
-    e.i = V.push(e.A) - 1;
-    e.mid = Math.atan2(e.A.x + e.B.x, e.A.z + e.B.z);
-    e.a0 = Math.atan2(e.A.x, e.A.z);
-    e.a1 = Math.atan2(e.B.x, e.B.z);
-    e.turns = E[(i + E.length - 1) % E.length].n !== e.n; // a corner of the court, not a joint in a wall
-  });
-  const rad = (a) => {
-    const x = Math.sin(a),
-      z = Math.cos(a);
-    for (const { A, B } of E) {
-      const p = x * A.z - z * A.x,
-        q = x * B.z - z * B.x;
-      if (p >= -1e-6 !== q >= -1e-6 || Math.abs(q) < 1e-6) {
-        const t = p / (p - q || 1),
-          r = x * lerp(A.x, B.x, t) + z * lerp(A.z, B.z, t);
-        if (r > 0) return r;
-      }
-    }
-    return R0;
-  };
-  return { V, E, rad };
 }
 // What time has done to a whole floor, laid over the flags of an island: soot and dirt along the walls, flags gone to
 // pieces and some gone altogether, with the bed of the floor showing. One picture for a zone, turned differently on every island
@@ -1372,8 +1320,7 @@ function wornMat(zone) {
   return (worns[zone.id] = pbr({ map: t, transparent: true, depthWrite: false, vertexColors: false, polygonOffset: true, polygonOffsetFactor: -1 }, 'inlay'));
 }
 const LOW = -1.25, // how far the side gardens lie below the terrace
-  FOOT = -2.75, // where the masonry gives way to rock
-  DEEP = 2.9; // how far a side garden reaches out
+  FOOT = -2.75; // where the masonry gives way to rock
 
 export const Halcyon = (Base) =>
   class extends Base {
@@ -1388,83 +1335,45 @@ export const Halcyon = (Base) =>
       let w = Math.hypot(x, z) < 3.9 ? 1 : 0;
       for (const d of roads) {
         const t = x * d[0] + z * d[1];
-        if (t > 0 && Math.abs(x * d[1] - z * d[0]) < 2.25) w = 1;
+        if (t > 0 && Math.abs(x * d[1] - z * d[0]) < avenueWidth(d, t) + 0.12) w = 1;
       }
       return w;
     }
     island(p, idx) {
       return this.pal.style || p.boss ? this.terrace(p, idx) : super.island(p, idx);
     }
-    // where a side garden can go without touching a bridge, another island or the ship
-    openAir(p, a) {
-      const d = p.r + DEEP + 0.6,
-        x = p.x + Math.sin(a) * d,
-        z = p.z + Math.cos(a) * d,
-        dock = this.lay.P[0],
-        boss = this.lay.P.find((q) => q.boss);
-      for (const q of [dock, boss]) if (Math.abs(x - (q.x + q.r + 5.2)) < 4.6 && Math.abs(z - q.z - 1) < 9) return false;
-      return this.lay.P.every((q) => q === p || Math.hypot(q.x - x, q.z - z) > q.r + 3.2);
-    }
     *terrace(p, idx) {
       if (!idx) this.night = nightStage(this, sceneryRealm(this.lay.venue));
+      if (p.boss) p.gallery = courtEdge(this.lay.venue);
       const R = this.R,
         pal = this.pal,
         ns = idx * 17.3,
         zone = p.boss ? null : this.zone, // the round fight uses the citadel outline
         roads = this.roadsOf(idx),
-        R0 = p.r + (p.boss ? 1.9 : 0.35),
-        paved = (p.paved = p.boss || !!zone || !!this.glaze || p.kind === 'dock' || p.kind === 'ruins' || p.kind === 'vault'),
+        R0 = rim(p),
+        paved = (p.paved = p.boss || !!zone || p.kind === 'dock' || p.kind === 'ruins' || p.kind === 'vault'),
         links = this.lay.B.filter((b) => b.a === idx || b.b === idx),
-        ways = links.map((b, i) => ({ kind: b.a === idx ? 'gate' : 'way', to: this.lay.P[b.a === idx ? b.b : b.a], a: Math.atan2(roads[i][0], roads[i][1]), h: GW }));
+        ways = links.map((b, i) => ({ kind: b.a === idx ? 'gate' : 'way', to: this.lay.P[b.a === idx ? b.b : b.a],
+          a: Math.atan2(roads[i][0], roads[i][1]), h: b.w + 0.32, joined: b.joined }));
       if (p.kind === 'dock') ways.push({ kind: 'quay', a: Math.PI / 2, h: 3.45 });
       if (p.boss) ways.push({ kind: 'berth', a: Math.PI / 2, h: 1.6 });
-      const clear = (a, room) => ways.every((w) => Math.cos(a - w.a) < Math.cos(Math.asin(Math.min(0.9, w.h / R0)) + room));
-      // bastions with a fire on each, as near as they can be to where a painter would want them
-      p.bast = [];
-      p.chapel = null;
-      if (zone?.chapel[p.kind]) {
-        // a chapel hangs on the far side, where the camera can see into it
-        const h = zone.chapel[p.kind];
-        for (let k = 0; k < 40 && !p.chapel; k++) {
-          const a = Math.PI + 0.12 + Math.ceil(k / 2) * 0.07 * (k % 2 ? 1 : -1);
-          if (!clear(a, (h + 0.5) / R0) || !this.openAir(p, a)) continue;
-          ways.push({ kind: 'chapel', a, h });
-          p.chapel = { a, h };
-        }
-      }
-      const want = { dock: [Math.PI + 0.8, Math.PI - 0.62], ruins: [Math.PI + 1.25, Math.PI - 1.25], vault: [], meadow: [], grove: [], sanctum: [] }[p.kind] || [];
-      for (const w of p.boss ? [] : want)
-        for (let k = 0; k < 26; k++) {
-          const a = w + Math.ceil(k / 2) * 0.09 * (k % 2 ? 1 : -1);
-          if (!clear(a, 2.3 / R0) || !this.openAir(p, a)) continue;
-          ways.push({ kind: 'bastion', a, h: 1.95 });
-          p.bast.push(a);
-          break;
-        }
-      const out = (p.out = (zone ? court : outline)(R0, ways)),
-        { E, rad } = out,
-        N = E.length;
-      // side gardens hang on runs of two or three edges
-      const bays = (p.bays = []);
-      if (!p.boss && !zone)
-        for (let i = 0; i < N && bays.length < 5; i++) {
-          const run = [];
-          while (run.length < 3 && run.length + i < N) {
-            const e = E[i + run.length];
-            if (e.way || !this.openAir(p, e.mid) || !this.openAir(p, e.a0) || !this.openAir(p, e.a1)) break;
-            run.push(e);
-          }
-          if (run.length < 2) continue;
-          i += run.length; // always one plain run of rail between two gardens
-          bays.push({ run, a0: run[0].a0, a1: run[run.length - 1].a1, r: R0 + DEEP });
-        }
+      const out = p.out = p.hull ? perimeter(p, ways) : outline(R0, ways);
+      const { rad } = out;
+      verandas(this.lay, p, zone);
+      const { bays } = p;
       const bayAt = (a) =>
           bays.find((b) => {
             const m = (b.a0 + b.a1) / 2;
             return Math.abs(Math.atan2(Math.sin(a - m), Math.cos(a - m))) <= (b.a1 - b.a0) / 2 + 0.02;
           }),
         foot = (p.foot = p.boss ? BASE : (zone?.foot ?? FOOT)),
-        edge = (a) => (p.boss && onTiers(a) ? reach : bayAt(a) ? R0 + DEEP + 0.35 : rad(a) + 0.3 + (p.chapel ? 2.2 * Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(a - p.chapel.a), Math.cos(a - p.chapel.a))) * (p.r / 5.5)) : 0)) + (noise(Math.cos(a) * 2.6 + ns, Math.sin(a) * 2.6) - 0.35) * 0.5;
+        edge = (a) => {
+          const bay = bayAt(a), chapel = p.chapel;
+          const base = p.boss && onTiers(a) ? reach(p, a) : bay ? bay.r + .35 : rad(a) + .3;
+          const extension = chapel ? Math.max(0, 2.2 - .4 * Math.hypot(
+            chapel.x - base * Math.sin(a), chapel.z - base * Math.cos(a))) : 0;
+          return base + extension + (noise(Math.cos(a) * 2.6 + ns, Math.sin(a) * 2.6) - .35) * .5;
+        };
 
       this.bloom = new Kit(); // the blossom of this island
       const L = new Land(),
@@ -1504,7 +1413,7 @@ export const Halcyon = (Base) =>
       if (!zone) hangings(
         L,
         R,
-        (a) => (p.boss && onTiers(a) ? reach - 0.1 : bayAt(a) ? R0 + DEEP + 0.1 : rad(a) + 0.12),
+        (a) => (p.boss && onTiers(a) ? reach(p, a) - 0.1 : (bayAt(a)?.r ?? rad(a)) + 0.12),
         (a, y) => {
           const q = on(a, Math.min(-0.3, y - foot - 0.55));
           return [q[0], y, q[2]];
@@ -1570,25 +1479,26 @@ export const Halcyon = (Base) =>
     }
     // marble ways across the grass, edged in gold, meeting in a round
     avenues(p, F, S, roads, R0) {
-      const r = 3.7,
-        w = 1.95;
-      p.avenues = { roads, radius: r, width: w };
+      const r = 4.1;
+      p.avenues = { roads, radius: r };
       F.fan(
         Array.from({ length: 28 }, (_, i) => [Math.sin((i / 28) * TAU) * r, Math.cos((i / 28) * TAU) * r]),
         0.03,
       );
-      for (const [dx, dz] of roads) {
+      for (const road of roads) {
+        const [dx, dz] = road;
         const at = (t, s) => [dx * t + dz * s, dz * t - dx * s],
-          ry = Math.atan2(dx, dz);
-        F.fan([at(1, -w), at(1, w), at(R0 + 0.1, w), at(R0 + 0.1, -w)], 0.024);
+          edge = (t, s, inset = 0) => at(t, s * (avenueWidth(road, t) - inset));
+        F.fan([edge(1, -1), edge(1, 1), edge(R0, 1), edge(R0, -1)], 0.024);
         for (const s of [-1, 1]) {
-          const t0 = Math.sqrt(r * r - w * w),
-            l = R0 - t0;
-          S.add(box(0.2, 0.1, l), H.pale, { p: [...at(t0 + l / 2, s * (w + 0.06))].toSpliced(1, 0, 0.02), r: [0, ry, 0], tex: ['vein', 1] }).add(
-            box(0.07, 0.03, l),
-            H.gold,
-            { p: [...at(t0 + l / 2, s * (w - 0.3))].toSpliced(1, 0, 0.022), r: [0, ry, 0] },
-          );
+          const strip = (start, inset, width, height, color) => {
+            const [x, z] = edge(start, s, inset), [u, v] = edge(R0, s, inset);
+            S.add(box(width, height, Math.hypot(u - x, v - z)), color, {
+              p: [(x + u) / 2, 0.023, (z + v) / 2], r: [0, Math.atan2(u - x, v - z), 0],
+            });
+          };
+          strip(3.2, -0.06, 0.2, 0.1, H.pale);
+          strip(3, 0.32, 0.07, 0.03, H.gold);
         }
       }
       S.add(paving(r - 0.42, r - 0.34, 40), 0xd09c3e, { p: [0, 0.04, 0] });
@@ -1616,7 +1526,7 @@ export const Halcyon = (Base) =>
       // on the lawns a hedge follows it round, with a gap now and then
       if (!p.paved)
         E.forEach((e, i) => {
-          if (e.way || i % 4 === 3) return;
+          if (e.way || i % 4 === 3 || Math.hypot(e.A.x - e.B.x, e.A.z - e.B.z) < 0.65) return;
           const k = 1 - 0.42 / Math.hypot(e.A.x, e.A.z),
             t = [0.06, 0.94].map((f) => [lerp(e.A.x, e.B.x, f) * k, lerp(e.A.z, e.B.z, f) * k]);
           hedge(S, this.bloom, R, ...t[0], ...t[1], 0, 0.5, 0.5);
@@ -1626,7 +1536,11 @@ export const Halcyon = (Base) =>
           kind = e.way?.kind,
           a = [A.x, A.z],
           b = [B.x, B.z];
-        if (p.boss && onTiers(e.mid)) return;
+        if (this.night && kind === 'gate' && (e.way.to.kind === 'vault' || e.way.to.boss))
+          this.night.gateway(p, e.way.a, e.way.h);
+        if (e.way?.joined || (p.boss && onTiers(e.mid))) return;
+        const small = Math.hypot(A.x - B.x, A.z - B.z) < 0.85;
+        if (small) return masonry(S, a, b, 0, p.foot, false, false);
         if (p.boss) masonry(S, a, b, 0, BASE, true, true);
         else masonry(S, a, b, 0, inBay(e) ? LOW : p.foot, !inBay(e) && kind !== 'bastion' && kind !== 'chapel' && Math.cos(e.mid) > -0.35, !!zone);
         if (!e.way) {
@@ -1652,8 +1566,16 @@ export const Halcyon = (Base) =>
             void s;
             pier(S, v.x, v.z, 0, e.way.a, 'flame');
           }
-        if (kind === 'gate') {
-          if (this.night) return this.night.gateway(p, e.way.a);
+        if (kind === 'gate' && this.night && (e.way.to.kind === 'vault' || e.way.to.boss)) return;
+        if (kind === 'gate' && e.way.h > GW + 0.3) {
+          for (const v of [A, B]) {
+            if (this.night) {
+              const post = this.night.realm === 'lamps' ? 'lampPier' : 'stairNewel';
+              this.night.place(post, p.x + v.x, p.z + v.z, e.way.a, 1.1);
+            } else pier(S, v.x, v.z, 0, e.way.a, 'flame');
+          }
+        } else if (kind === 'gate') {
+          if (this.night) return this.night.gateway(p, e.way.a, e.way.h);
           const d = p.r + 0.3,
             m = place(Math.sin(e.way.a) * d, 0, Math.cos(e.way.a) * d, e.way.a),
             g = new Kit(),
@@ -1668,11 +1590,8 @@ export const Halcyon = (Base) =>
       if (p.chapel) zone.raise(this, p, { S, G, R, F });
     }
     // a round tower that carries a fire above the rim
-    bastion(p, S, a, G) {
-      const d = p.r + 0.75,
-        r = 2.05,
-        x = Math.sin(a) * d,
-        z = Math.cos(a) * d,
+    bastion(p, S, { x, z, a }, G) {
+      const r = 2.05,
         h = -p.foot + 0.2;
       S.add(cyl(r + 0.06, r + 0.2, h, 20, true), H.wall, { p: [x, -h / 2, z], tex: ['ashlar', 2] })
         .add(cyl(r + 0.2, r + 0.12, 0.2, 20, true), H.pale, { p: [x, -0.1, z] })
@@ -1737,7 +1656,10 @@ export const Halcyon = (Base) =>
         if (i) pier(S, ...u, LOW, lerp(a0, a1, (i - 1) / n), i % 2 ? 'ball' : 'urn');
       }
       // u runs along the garden from 0 to 1, v from the wall to the outer rail
-      const spot = (u, v) => at(lerp(a0, a1, u), lerp(p.r + 0.6, b.r, v)),
+      const spot = (u, v) => {
+          const a = lerp(a0, a1, u);
+          return at(a, lerp(p.out.rad(a) + .25, b.r, v));
+        },
         grass = (area) => {
           for (let i = 0; i < area; i++) {
             const [x, z] = spot(R(0.03, 0.97), R(0.02, 0.96));
@@ -1796,9 +1718,9 @@ export const Halcyon = (Base) =>
         },
         spots = [],
         zone = p.boss ? null : this.zone,
-        busy = p.bast.map((a) => [Math.sin(a) * p.r, Math.cos(a) * p.r, 3.4]);
+        busy = p.bast.map(({ x, z }) => [x, z, 3.4]);
       spots.push(...busy);
-      if (p.chapel) spots.push([Math.sin(p.chapel.a) * p.r, Math.cos(p.chapel.a) * p.r, p.chapel.h + 2]);
+      if (p.chapel) spots.push([p.chapel.x, p.chapel.z, p.chapel.h + 2]);
       if (!idx)
         this.anim.push((t) => {
           wind.value = t;
@@ -1807,7 +1729,8 @@ export const Halcyon = (Base) =>
       const free = (rmin, rmax, gap, rw = 3) => {
           for (let k = 0; k < 40; k++) {
             const a = R(TAU),
-              d = R(rmin, rmax),
+              edge = p.hull ? reachAt(p, Math.sin(a), Math.cos(a)) - rim(p) : 0,
+              d = R(rmin + (rmin / p.r) * edge, rmax + edge),
               x = Math.sin(a) * d,
               z = Math.cos(a) * d;
             if (this.onRoad(roads, x, z, rw) || spots.some((s) => Math.hypot(s[0] - x, s[1] - z) < Math.max(gap, s[2] || 0))) continue;
@@ -1819,7 +1742,7 @@ export const Halcyon = (Base) =>
         niche = (want, room) => {
           for (let k = 0; k < 40; k++) {
             const a = want + Math.ceil(k / 2) * 0.12 * (k % 2 ? 1 : -1);
-            if (roads.every((d) => Math.cos(a - Math.atan2(d[0], d[1])) < Math.cos(room)) && p.bast.every((b) => Math.cos(a - b) < Math.cos(room * 0.8)))
+            if (roads.every((d) => Math.cos(a - Math.atan2(d[0], d[1])) < Math.cos(room)) && p.bast.every((b) => Math.cos(a - b.a) < Math.cos(room * 0.8)))
               return a;
           }
           return want;
@@ -1830,8 +1753,9 @@ export const Halcyon = (Base) =>
           return q;
         };
       const o = { S, G, R, F, pal, solid, free, niche, claim, roads, spots };
-      for (const a of p.bast) solid(Math.sin(a) * (p.r + 0.75), Math.cos(a) * (p.r + 0.75), 2.1, 3.1);
+      for (const { x, z } of p.bast) solid(x, z, 2.1, 3.1);
       dressed(zone ?? (this.night ? this.zone : this.glaze), () => {
+        if (zone) this.night?.aisle(p, o);
         if (zone) zone.furnish(this, p, o);
         else this['terrace_' + (p.boss ? 'sanctum' : p.kind)](p, o);
         // lamps just inside the rail
@@ -2299,7 +2223,8 @@ export const Halcyon = (Base) =>
         n = Math.round(rise / 0.17),
         dy = rise / n,
         ds = (u1 - u0) / n,
-        cuts = [s0, u0, u1, s1];
+        cuts = [s0, u0, u1, s1],
+        [riser, nosing] = this.night?.realm === 'lamps' ? [0x5a4e46, 0x7a6b5e] : [H.pale, H.pale];
       F.fan([[-w, s0 - 0.1], [w, s0 - 0.1], [w, u0], [-w, u0]], 0.015, 0.99);
       F.fan([[-w, u1], [w, u1], [w, s1 + 0.1], [-w, s1 + 0.1]], 0.015, 0.99);
       for (let i = 0; i < n; i++) {
@@ -2307,7 +2232,7 @@ export const Halcyon = (Base) =>
           // up to the edge of the next step, which is drawn level with the end of this one
           q = [[-w, z, dy], [w, z, dy], [w, z + ds, 0], [-w, z + ds, 0]].map(([x, z1, y]) => F.point(x, y + 0.012, z1, 0.97));
         F.i.push(q[0], q[2], q[1], q[0], q[3], q[2]);
-        S.add(new T.PlaneGeometry(2 * w, dy).rotateY(Math.PI), H.pale, { p: [0, dy / 2 + 0.01, z], tex: ['vein', 0.6] }).add(box(2 * w, 0.045, 0.06), H.pale, { p: [0, dy - 0.01, z - 0.01] });
+        S.add(new T.PlaneGeometry(2 * w, dy).rotateY(Math.PI), riser, { p: [0, dy / 2 + 0.01, z], tex: ['vein', 0.6] }).add(box(2 * w, 0.045, 0.06), nosing, { p: [0, dy - 0.01, z - 0.01] });
       }
       for (const s of [-1, 1]) {
         // rail and kerb, broken where the slope begins and ends

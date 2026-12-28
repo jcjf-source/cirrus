@@ -3,6 +3,7 @@
 import { TALENTS } from './stars.js';
 import { starCount, starCrest } from './star_preview.js';
 import { keystones, starRows } from './star_record.js';
+import { bowText } from './hunting_skills.js';
 
 const n = value => Math.round(value).toLocaleString('en-GB');
 const seconds = value => value > 0 && value < 0.05 ? '<0.1s' : Number(value.toFixed(1)) + 's';
@@ -12,20 +13,31 @@ const ratio = (a, b) => n(a) + ' / ' + n(b);
 // The first measurement also appears on the star’s own detail card.
 export const starMetrics = {
   cK: x => [['Hits below 40%', ratio(x.finishing, x.hits)], ['Finishing damage', n(x.damage)]],
-  hK: x => [['Hits softened', n(x.softened)], ['Knockbacks resisted', n(x.braced)]],
+  hK: x => 'calls' in x ? [['Extra arrows recalled', n(x.calls)], ['Extra arrow hits', n(x.hits)], ['Damage from extra arrows', n(x.damage)]] :
+    [['Hits softened', n(x.softened)], ['Knockbacks resisted', n(x.braced)]],
   tK: x => [['Last charge used', ratio(x.last, x.dodges)], ['Critical hits from Motion', n(x.criticals)]],
-  pK: x => [['Third swing damage', n(x.damage)], ['Hits including echoes', n(x.heavy)]],
+  pK: x => [[TALENTS.hK.st.quiver ? 'Third shot damage' : 'Third swing damage', n(x.damage)], ['Hits including echoes', n(x.heavy)]],
   eK: x => [['Damage below 60%', n(x.damage)], ['Boosted hits', n(x.boosted)], ['Hits softened', n(x.softened)]],
-  eK2: x => [['Nightfall cooldown saved', seconds(x.saved)], ['Nightfalls started', n(x.casts)]],
+  eK2: x => TALENTS.hK.st.quiver ? [['Royal Hunt cooldown saved', seconds(x.saved)], ['Royal Hunts started', n(x.casts)]] :
+    [['Nightfall cooldown saved', seconds(x.saved)], ['Nightfalls started', n(x.casts)]],
   bK: x => [['Life spent', amount(x.paid)], ['Skill damage', n(x.damage)]],
   bK2: x => [['Bleeds consumed', n(x.bleeds)], ['Burst damage', n(x.damage)]],
-  wK: x => [['Damage in Roar', n(x.loud)], ['Damage in silence', n(x.quiet)], ['Roar extended', seconds(x.extended)]],
-  wK2: x => [['Roar granted', seconds(x.granted)], ['Drinks', n(x.drinks)]],
-  dK: x => [['Damage dealt', n(x.damage)], ['Life lost to hits', n(x.lost)]],
+  wK: x => TALENTS.hK.st.quiver ? [['Damage during Focus', n(x.loud)], ['Damage outside Focus', n(x.quiet)], ['Focus extended', seconds(x.extended)]] :
+    [['Damage in Roar', n(x.loud)], ['Damage in silence', n(x.quiet)], ['Roar extended', seconds(x.extended)]],
+  wK2: x => [[TALENTS.hK.st.quiver ? 'Focus granted' : 'Roar granted', seconds(x.granted)], ['Drinks', n(x.drinks)]],
+  dK: x => 'calls' in x ? [['Recalls to the feather', n(x.calls)], ['Feather hits', n(x.hits)], ['Damage on the way to the feather', n(x.damage)]] :
+    [['Damage dealt', n(x.damage)], ['Life lost to hits', n(x.lost)]],
   dK2: x => [['Dodges refunded', n(x.charges)], ['Skill recovery saved', seconds(x.saved)]],
 };
 
 function advice(k, x) {
+  if (TALENTS.hK.st.quiver) {
+    if (k === 'dK') return !x.hits && 'Plant arrows beyond your quarry. Stand in line with it, use Phantom Step, then Recall within two seconds.';
+    if (k === 'hK') return !x.hits && 'Fire at least four ordinary arrows before Recall. Land the oldest arrows beyond your target.';
+    if (k === 'eK2') return !x.saved && 'Use The Royal Hunt before spending Umbra on a volley or Recall.';
+    if (k === 'bK2') return !x.bleeds && 'Place Fowler’s Knot across a bleeding enemy before the wound closes.';
+    if (k === 'wK') return x.quiet > x.loud && 'Try Draw Dead before your hardest hits. Kills and perfect dodges extend Focus.';
+  }
   switch (k) {
     case 'cK': return !x.finishing && 'The enemy must already be below 40% when the hit lands. Try saving Nightfall for the finish.';
     case 'hK': return !x.softened && 'Heavy lethal blows bypass damage reduction. Save a dodge for those attacks.';
@@ -74,7 +86,8 @@ export function starResults(r, against, currentLabel = 'Attempt', otherLabel = '
   const card = k => {
     const x = current[k], y = prior[k];
     const rows = starMetrics[k](x || y), comparison = y && starMetrics[k](y);
-    const tip = x && advice(k, x);
+    const text = x && advice(k, x);
+    const tip = text && TALENTS.hK.st.quiver ? bowText(text) : text;
     return `<section class="star-performance" data-result="${k}">
       <div class="key-heading">
         <img src="${starCrest(k)}" alt="" draggable="false">

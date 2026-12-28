@@ -89,15 +89,27 @@ export function inlaidFloor(w, base, plan) {
     }
   };
   // Keep the floor quieter than an attack warning, even in the darker rooms.
-  x.globalAlpha = 0.72;
+  x.globalAlpha = orchard ? .81 : .72;
   if (orchard) {
+    // The glaze blows out pale seams in full sun. Seat the gold in jade
+    // and shade the outer tiles with the colour of the flowering bank.
+    const falloff = x.createRadialGradient(0, 0, 7, 0, 0, r);
+    falloff.addColorStop(0, '#f3efe000');
+    falloff.addColorStop(0.76, '#abbea633');
+    falloff.addColorStop(1, '#6b907950');
+    x.fillStyle = falloff;
+    x.fillRect(-r, -r, 2 * r, 2 * r);
     border(14.65, 60, inlay);
-    radial(30, () => leaf(13, 1.35, 0.62, INLAY.leaf));
+    radial(30, i => {
+      leaf(13, 1.35, 0.62, i % 2 ? INLAY.leaf : INLAY.petal[0]);
+      x.rotate(PI / 30);
+      leaf(14.98, 1.15, 0.77, inlay);
+    });
   }
   switch (id) {
     case 'pascal':
       radial(12, i => {
-        strip(0, -r, 5.5, 4.4, i % 2 ? '#958471' : '#6c655d');
+        strip(0, -r, 5.5, 4.4, i % 2 ? '#8c877b' : '#445965');
         for (let j = 0; j < 7; j++) {
           const z = -r + 0.71 * j;
           line([-2.18, z], [2.18, z], 0.12, ink);
@@ -109,7 +121,7 @@ export function inlaidFloor(w, base, plan) {
       break;
     case 'doves':
       radial(8, () => {
-        leaf(4.85, 10, 3.6, '#8b857e');
+        leaf(4.85, 10, 3.6, '#637586');
         for (const side of [-1, 1]) for (let j = 0; j < 8; j++) {
           const z = -6 - 0.94 * j;
           line([0, z], [side * (0.62 + sin(j * 0.45) * 0.97), z - 0.88], 0.055, light);
@@ -123,8 +135,8 @@ export function inlaidFloor(w, base, plan) {
         x.moveTo(0, 0);
         x.arc(0, 0, 15.2, -PI / 2, -PI / 2 + PI / 8);
         x.closePath();
-        x.fillStyle = i % 2 ? '#b7997d' : '#605267';
-        x.globalAlpha = 0.29;
+        x.fillStyle = i % 2 ? '#c9af87' : '#57426e';
+        x.globalAlpha = 0.48;
         x.fill();
         x.globalAlpha = 0.74;
         line([0, -3.4], [0, -15.2], 0.11, gold);
@@ -143,7 +155,7 @@ export function inlaidFloor(w, base, plan) {
       for (const d of [3.6, 6.8, 11.2]) band(d, 0.19, inlay);
       break;
     case 'aurelienne':
-      radial(24, i => leaf(4.42, i % 2 ? 6.2 : 10.3, i % 2 ? 0.82 : 1.42, i % 2 ? '#92734c' : '#e5c388'));
+      radial(24, i => leaf(4.42, i % 2 ? 6.2 : 10.3, i % 2 ? 0.82 : 1.42, i % 2 ? '#644c68' : '#e5c388'));
       border(4.6, 48, ink);
       break;
     case 'widow':
@@ -152,6 +164,14 @@ export function inlaidFloor(w, base, plan) {
         x.rotate(-d * trellisYaw);
         x.rotate(PI / 2);
         strip(0, -15, 30, 0.52, inlay);
+        for (let i = -7; i <= 7; i++) {
+          if (!i || Math.abs(i) === 4) continue;
+          x.save();
+          x.translate(0, i * 1.76);
+          x.rotate((i % 2 ? 1 : -1) * 0.96);
+          leaf(0.24, 1.56, 0.62, i % 2 ? INLAY.petal[1] : INLAY.leaf);
+          x.restore();
+        }
         radial(2, () => {
           x.translate(0, -trellisHalf(r));
           band(1.96, 0.28);
@@ -167,7 +187,7 @@ export function inlaidFloor(w, base, plan) {
       band(1.25, 0.45);
       break;
     case 'gleaner':
-      band(windfallRadius(r), 1.7, inlay);
+      band(windfallRadius(r), 1.7, ink);
       radial(32, () => {
         x.translate(0, -windfallRadius(r));
         x.rotate(1.18);
@@ -228,7 +248,14 @@ export function inlaidFloor(w, base, plan) {
       break;
     }
     case 'shelf': border(12.6, 48, inlay); break;
-    case 'orchards': radial(12, () => leaf(9.4, 3.1, 1.1, inlay)); break;
+    case 'orchards':
+      radial(12, () => leaf(9.4, 3.1, 1.1, inlay));
+      radial(6, () => {
+        leaf(0.6, 5.9, 4.4, INLAY.petal[1]);
+        leaf(2.3, 2.8, 1.1, INLAY.petal[0]);
+      });
+      band(0.84, 0.32);
+      break;
   }
   const map = new T.CanvasTexture(paper);
   map.colorSpace = T.SRGBColorSpace;

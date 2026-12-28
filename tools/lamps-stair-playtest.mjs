@@ -21,7 +21,7 @@ export async function lampsStairPlaytest(only) {
     who = id;
     g.paused = true;
     await new Promise((done) => setTimeout(done));
-    const { account, preview, drill } = practiceCrew(id), [hero] = account.heroes;
+    const { account, preview, drill } = practiceCrew(id, new URLSearchParams({ class: g.s.job })), [hero] = account.heroes;
     Object.assign(g.practice, { preview, drill, safe: true, kit: 'rare' });
     await g.invite(hero);
     g.sail({ ...hero, drill });

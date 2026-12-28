@@ -3,6 +3,7 @@
 import { T } from './gfx.js';
 import { finish } from './darkroom.js';
 import { Hero } from './hero.js';
+import { poseBow } from './warbow.js';
 import { SIZE } from './herorig.js';
 import { V, smooth } from './limbs.js';
 
@@ -32,8 +33,8 @@ const M = new T.Matrix4(), R = new T.Matrix4(), A = V(), B = V(), C = V(), G = V
 const turned = (o, [x, y, z]) => o.quaternion.setFromEuler(E.set(x, y, z, 'YXZ'));
 
 export class Mannequin extends Hero {
-  constructor(scene) {
-    super(scene, true);
+  constructor(scene, archer = false) {
+    super(scene, true, archer);
     // nothing ever hides him here, so there is no silhouette to draw, nor to make a program for
     Object.assign(this.skins.far, { visible: false, material: this.mat });
     // the plain figure that casts his shadow in the world is hidden with the silhouette: here he casts his own
@@ -52,6 +53,7 @@ export class Mannequin extends Hero {
   }
   applyLook(look) {
     super.applyLook(look);
+    if (this.archer) return;
     // Keep the fine lines of the Sovereign's inlay visible in the studio.
     this.mat.userData.u.uVein.value.multiplyScalar(0.55);
     const dye = !look.set && MANTLES[look.chest ?? 0];
@@ -81,50 +83,53 @@ export class Mannequin extends Hero {
     turned(this.hips, P.hips);
     turned(this.torso, P.chest);
     turned(this.head, P.head);
-    // the hands are placed in the world, and the arms reckon from the chest
-    this.torso.updateMatrix();
-    this.hips.updateMatrix();
-    M.multiplyMatrices(this.hips.matrix, this.torso.matrix).invert();
-    const aim = (v, to) => to.set(...v).transformDirection(M);
-    G.set(...P.grip).applyMatrix4(M);
-    // whatever its length and curve, the blade comes down to the floor: first a guess, then by as much as the guess was out
-    const ends = this.shape(), low = P.grip[1] - 0.01,
-      // the broadest are turned a little edge on, or they would hide him
-      roll = P.flat + 0.75 * smooth(0.2, 0.42, this.sword.children[0].geometry.userData.broad);
-    const yaw = VIEW[view][0], cos = Math.cos(yaw), sin = Math.sin(yaw);
-    const back = view === 'back', side = view === 'side';
-    const target = (side ? 0.435 : back ? 0.52 : -0.50) - (P.grip[0] * cos - P.grip[2] * sin);
-    let long = ends[0].y + 0.17, point = ANGLES[view];
-    for (let i = 0; i < 8; i++) {
-      const down = Math.min(0.95, low / long), flat = Math.sqrt(1 - down * down);
-      aim([Math.sin(point) * flat, -down, Math.cos(point) * flat], B);
-      // the flat of the blade: upright, then rolled about its length
-      C.set(0, 1, 0).transformDirection(M);
-      A.crossVectors(B, C).normalize().applyAxisAngle(B, roll);
-      C.crossVectors(A, B);
-      this.sword.quaternion.setFromRotationMatrix(R.makeBasis(A, B, C));
-      this.sword.position.copy(G).addScaledVector(B, 0.17);
-      R.copy(M).invert();
-      // A crescent or a broad axe may touch the stone at its outer
-      // corner. Turn about the hand using that point of contact.
-      let y = 9, x = 0, z = 0;
-      for (const e of ends) {
-        H.copy(e).applyQuaternion(this.sword.quaternion).add(this.sword.position).applyMatrix4(R);
-        if (H.y >= y) continue;
-        y = H.y;
-        x = H.x - P.grip[0];
-        z = H.z - P.grip[2];
+    if (this.archer) poseBow(this, 0, 0, 0, 0, view);
+    else {
+      // the hands are placed in the world, and the arms reckon from the chest
+      this.torso.updateMatrix();
+      this.hips.updateMatrix();
+      M.multiplyMatrices(this.hips.matrix, this.torso.matrix).invert();
+      const aim = (v, to) => to.set(...v).transformDirection(M);
+      G.set(...P.grip).applyMatrix4(M);
+      // whatever its length and curve, the blade comes down to the floor: first a guess, then by as much as the guess was out
+      const ends = this.shape(), low = P.grip[1] - 0.01,
+        // the broadest are turned a little edge on, or they would hide him
+        roll = P.flat + 0.75 * smooth(0.2, 0.42, this.sword.children[0].geometry.userData.broad);
+      const yaw = VIEW[view][0], cos = Math.cos(yaw), sin = Math.sin(yaw);
+      const back = view === 'back', side = view === 'side';
+      const target = (side ? 0.435 : back ? 0.52 : -0.50) - (P.grip[0] * cos - P.grip[2] * sin);
+      let long = ends[0].y + 0.17, point = ANGLES[view];
+      for (let i = 0; i < 8; i++) {
+        const down = Math.min(0.95, low / long), flat = Math.sqrt(1 - down * down);
+        aim([Math.sin(point) * flat, -down, Math.cos(point) * flat], B);
+        // the flat of the blade: upright, then rolled about its length
+        C.set(0, 1, 0).transformDirection(M);
+        A.crossVectors(B, C).normalize().applyAxisAngle(B, roll);
+        C.crossVectors(A, B);
+        this.sword.quaternion.setFromRotationMatrix(R.makeBasis(A, B, C));
+        this.sword.position.copy(G).addScaledVector(B, 0.17);
+        R.copy(M).invert();
+        // A crescent or a broad axe may touch the stone at its outer
+        // corner. Turn about the hand using that point of contact.
+        let y = 9, x = 0, z = 0;
+        for (const e of ends) {
+          H.copy(e).applyQuaternion(this.sword.quaternion).add(this.sword.position).applyMatrix4(R);
+          if (H.y >= y) continue;
+          y = H.y;
+          x = H.x - P.grip[0];
+          z = H.z - P.grip[2];
+        }
+        const radius = Math.max(0.1, Math.hypot(x, z));
+        const angle = dx => Math.asin(T.MathUtils.clamp(dx / radius, -1, 1));
+        const turn = (back ? -1 : 1) * (angle(target) - angle(x * cos - z * sin));
+        if (Math.abs(y - 0.01) < 0.002 && Math.abs(turn) < 0.002) break;
+        point += turn;
+        long *= (P.grip[1] - y) / low;
       }
-      const radius = Math.max(0.1, Math.hypot(x, z));
-      const angle = dx => Math.asin(T.MathUtils.clamp(dx / radius, -1, 1));
-      const turn = (back ? -1 : 1) * (angle(target) - angle(x * cos - z * sin));
-      if (Math.abs(y - 0.01) < 0.002 && Math.abs(turn) < 0.002) break;
-      point += turn;
-      long *= (P.grip[1] - y) / low;
+      this.arm('R', G, G, 1, A.set(...P.elbowR).normalize(), B);
+      H.set(...P.off).applyMatrix4(M);
+      this.arm('L', H, H, 0, A.set(...P.elbowL).normalize(), B);
     }
-    this.arm('R', G, G, 1, A.set(...P.elbowR).normalize(), B);
-    H.set(...P.off).applyMatrix4(M);
-    this.arm('L', H, H, 0, A.set(...P.elbowL).normalize(), B);
     let fore = 0, aft = 0;
     for (const [n, s] of [['R', -1], ['L', 1]]) {
       const [x, z, out] = P['foot' + n];

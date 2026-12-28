@@ -21,6 +21,9 @@ const art = fs.readdirSync(path.join(root, 'art/ui')).sort();
 const keys = (prefix) => art.filter((f) => f.startsWith(prefix) && /^[a-z0-9-]+\.webp$/.test(f) && f !== 'boss-other.webp')
   .map((f) => f.slice(prefix.length, -5));
 const portraits = keys('boss-'), foes = keys('foe-'), items = keys('item-'), stages = keys('stage-'), forms = keys('form-');
+// The bow paintings and two banks can arrive independently. Never ask a
+// player's browser to probe the server for work that is still in production.
+const huntAudio = ['huntsman','iron-hunt'].filter(name => fs.existsSync(path.join(root, 'sfx', name + '.wav')));
 // Reference sheets open on demand from Practice. No full-sized JPEG is
 // fetched during normal play or when just selecting a sample outfit.
 const sheets = {};
@@ -37,6 +40,8 @@ export const PORTRAITS = new Set(${JSON.stringify(portraits)});
 export const FOE_ART = new Set(${JSON.stringify(foes)});
 export const STAGE_ART = new Set(${JSON.stringify(stages)});
 export const FORM_ART = new Set(${JSON.stringify(forms)});
+export const HUNT_ART = new Set(${JSON.stringify(keys('hunt-'))});
+export const HUNT_AUDIO = new Set(${JSON.stringify(huntAudio)});
 export const ITEM_ART = new Set(${JSON.stringify(items, null, 2)});
 export const TURNAROUNDS = ${JSON.stringify(sheets, null, 2)};
 `;

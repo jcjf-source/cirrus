@@ -3,6 +3,7 @@
 import { ac, G, boot as openDesk, prepare, loadBank, play, note, volume, duck, dull, levels } from './synth.js';
 import { BOOTS, TAKES, bootNames } from './footsteps.js';
 import { ISLAND_CUES } from './ambience.js';
+import { HUNT_AUDIO } from './icon_index.js';
 import { ENDINGS } from './endings.js';
 import { roll, unlock, halt, fetchTracks, needsGesture } from './tracks.js';
 import { score, listen, state, seek, setMood, resume, key, isBoss, who, beatAt, levelUp, farewell, victory } from './score.js';
@@ -49,7 +50,7 @@ export const VICTORY_CUES = {
 // The champion's blade has its own bank. Enemies keep their familiar tells.
 export const GREATSWORD = ['cut0', 'cut1', 'cut2', 'spin0', 'spin1', 'bite0', 'bite1', 'slice'];
 export const HURT = ['hurt0', 'hurt1', 'hurt2'];
-export const hitSound = (crit, o) => crit ? 'crit' : o.sw ? 'hit_blade' : o.src === 'whirl' ? 'hit_spin' : 'hit';
+export const hitSound = (crit, o) => crit ? 'crit' : o.arrow ? 'hit' : o.sw ? 'hit_blade' : o.src === 'whirl' ? 'hit_spin' : 'hit';
 let swordReady = false, bite = 0, wound = 0;
 export const CHAMPION_CUES = { fuse: 0.92, volley: 0.96, crystal: 0.72, seal: 0.78 };
 export const RITUAL_CUES = { flint: 0.92, kindle: 1.06, snuff: 0.88, bronze: 1.1, pendulum: 1.05, latch: 0.97 };
@@ -82,6 +83,12 @@ function onVisit(path, cues, duration) {
 }
 export const loadRituals = onVisit('../sfx/rituals.wav', RITUAL_CUES, 0.5);
 export const loadNightCourts = onVisit('../sfx/night-courts.wav', NIGHT_CUES, 0.75);
+const huntCues = {
+  huntsman: { bow0:.8, bow1:.8, bow2:.94, bow3:.86, bow4:.88, bow5:.8, bow6:.83, bow7:.9 },
+  'iron-hunt': { iron0:.47, iron1:.52, iron2:.64, iron3:.71, iron4:.8, iron5:.75, iron6:.84, iron7:.65 },
+};
+const bowVisits = [...HUNT_AUDIO].map(file => onVisit('../sfx/' + file + '.wav', huntCues[file], .75));
+export const loadHuntSounds = () => { for (const load of bowVisits) load(); };
 export const boot = (ctx) => {
   levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
   openDesk(ctx, loud());
@@ -160,6 +167,42 @@ const TELL = {
   VOICE = { stag: 0.72, lamp: 1.18, choir: 1.55, duel: 0.8, dragon: 0.56 },
   MARKS = [10, 25, 50, 100, 200];
 const FX = {
+  // Layer short, pitched chain samples under the bow. One cue per cast
+  // keeps a shower of twenty-four points from burying an enemy tell.
+  iron: k => {
+    const cue = 'iron' + k;
+    if (recorded.has(cue)) return s(cue,huntCues['iron-hunt'][cue],{ rate: jit(.035), p: 2 });
+    if (k === 7) {
+      s('dodge', .36, { rate: 1.66 * jit(), p: 2 });
+      return s('swing1', .22, { rate: 1.3, t: .16 });
+    }
+    if (k === 6) {
+      s('crack', .47, { rate: .74, p: 3 });
+      s('clang1', .3, { rate: .81, t: .04 });
+    } else if (k === 4 || k === 5) {
+      s('swing2', .39, { rate: k === 4 ? .88 : 1.19, p: 3 });
+      s('chain', .2, { rate: 1.43, t: .16 });
+    } else if (k === 2) {
+      return s('clang0', .22, { rate: 1.31 * jit(), p: 2 });
+    }
+    const speed = [1.46, .93, 1, 1.16, .82, 1.37, .72][k];
+    return s('chain', k === 0 ? .19 : k === 1 ? .34 : .44, { rate: speed * jit(.045), p: 2 });
+  },
+  // Reuse the current effects bank when the dedicated takes aren't loaded.
+  bow: k => {
+    const cue = 'bow' + k;
+    if (recorded.has(cue)) return s(cue,huntCues.huntsman[cue],{ rate: jit(.026), p: 3 });
+    if (k === 5) return FX.dodge();
+    if (k === 6) return FX.chain();
+    if (k === 3) {
+      s('dodge', .41, { rate: 1.48 * jit(.035), p: 3 });
+      return s('tick', .31, { rate: .68, t: .15 });
+    }
+    const power = k === 2 || k === 7;
+    s('crack', power ? .56 : .4, { rate: (power ? .86 : 1.28 + k * .035) * jit(.055), p: 3 });
+    s('swing0', .23, { rate: 1.68 * jit(), t: .015 });
+    if (k >= 4) for (const t of [.045,.095]) s('crack', .24, { rate: 1.35 * jit(), t });
+  },
   /* the sword */
   greatsword: (k) => {
     if (!swordReady) return k === 2 ? FX.heavy() : FX.swing(k);
@@ -535,6 +578,7 @@ const tell = (a) => 1 / Math.max(0.4, Math.min(1.6, a));
 
 // the shortest gap between two of the same sound; anything closer is one sound to the ear
 const GAP = {
+    iron: .06,
     guardbreak: 0.09,
     execution: 0.12,
     volley: 0.09,

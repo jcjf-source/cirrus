@@ -71,20 +71,8 @@ export const angDiff = (a, b) => {
   if (d < -Math.PI) d += TAU;
   return d;
 };
-export { rand, pick } from './random.js';
-
-export function rng(seed) {
-  let s = seed >>> 0 || 1;
-  const f = (a = 1, b) => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    const v = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    return b === undefined ? v * a : a + v * (b - a);
-  };
-  f.pick = (arr) => arr[Math.floor(f() * arr.length)];
-  return f;
-}
+import { rng } from './random.js';
+export { rand, pick, rng } from './random.js';
 const hash = (x, y) => {
   const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return h - Math.floor(h);
@@ -651,6 +639,9 @@ export const glowMat = (k = GLOW) => {
 }
 // Layer 1 is for the sun alone: plain figures that cast the shadows of finer ones and are never seen themselves.
 export const CASTER = 1;
+// A repeated object can have a simpler silhouette in a blurred reflection.
+// Ordinary meshes on layer zero stay visible in both cameras.
+export const DIRECT = 2, REFLECTED = 3;
 export function part(geo, mat) {
   const m = new T.Mesh(geo, mat);
   m.castShadow = true;

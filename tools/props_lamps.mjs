@@ -1,11 +1,11 @@
 // The Thousand Lamps, batch A: what makes the place. After concept-art/realms/03_thousand_lamps/option_a_candle_cloister.jpg and the brief in
 // concept-art/realms/lamps-and-choir. Everything here is round, low and heavy: umber stone in thick courses, dull bronze, and wax that ran wherever down is.
-import { PI, TAU, abs, add, cos, curve, hypot, max, min, mix, sin } from './propkit.mjs';
-import { Lump, RIB, SQUARE, both, candle, chain, clamp, crowd, ease, fold, hoop, plate, ring, rivet, round, sag, skin, socket, sweep, times, voussoirs, waxed } from './propkit2.mjs';
+import { PI, abs, add, cos, curve, max, min, mix, sin } from './propkit.mjs';
+import { Lump, both, candle, chain, clamp, crowd, ease, fold, hoop, ring, round, sag, skin, times, voussoirs, waxed } from './propkit2.mjs';
+import { corona } from './props_lamps7.mjs';
 
 export const BR = { tile: 'bronze', T: 0.7 }, FE = { tile: 'iron', T: 0.6 };
 // a flat face with a round-headed way through it: an outline from one foot round to the other
-const archway = (half, spring, y0, n = 12) => [[-half, y0], ...times(n + 1, (i) => { const a = PI - (i / n) * PI; return [cos(a) * half, spring + sin(a) * half]; }), [half, y0]];
 // the wall over a round arch, up to a level top
 export function spandrel(g, r, spring, w, top, z0, z1, { tile = 'stone', T = 1.6, c = 1 } = {}) {
   const n = Math.max(8, Math.round(w * 4)), low = (x) => spring + Math.sqrt(max(0, r * r - x * x)), at = (z) => (i, j) => { const x = (j / n - 0.5) * w; return [x, mix(min(top, low(x)), top, i / 2), z]; };
@@ -167,29 +167,5 @@ function apron(make) {
   }, { origin: 'edge', ground: false, reach: 0.35, deep: 0.5 });
 }
 
-function corona(make) {
-  make('lamps', 'lampChandelier', (g) => {
-    const CUPS = 12, r = 1.55, tilt = { p: [0, -1.84, 0], r: [0.1, 0, -0.085] }, on = ([x, y, z]) => { const [a, , c] = tilt.r, X = x * cos(c) - y * sin(c), Y = x * sin(c) + y * cos(c); return [X, Y * cos(a) - z * sin(a) + tilt.p[1], Y * sin(a) + z * cos(a)]; };
-    g.lathe([[0, -0.36], [0.05, -0.33], [0.11, -0.26], [0.13, -0.18], [0.07, -0.12], [0.05, -0.08]], { n: 8, ...BR }); ring(g, hoop(0.075, 0, 10, 'z').map((p) => add(p, [0, -0.09, 0])), 0.02, { ...FE });
-    for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.35, b = on([sin(a) * r, 0.16, cos(a) * r]); chain(g, [[sin(a) * 0.1, -0.24, cos(a) * 0.1], [0, 1, 2].map((k) => mix([sin(a) * 0.1, -0.24, cos(a) * 0.1][k], b[k], 0.5) - (k === 1 ? 0.05 : 0)), b], { L: 0.23, r: 0.025 }); }
-    g.at(tilt, () => {
-      // the ring: a broad band of scales between two rolls, open inside
-      const n = 30, wall = (rad, key, s) => skin(g, 2, n + 1, (i, j) => { const a = (j / n) * TAU; return [sin(a) * rad, i ? 0.1 : -0.1, cos(a) * rad]; }, { uv: (i, j) => g.uv(key, fold(j / 6), 1 - i), out: (p) => [p[0] * s, 0, p[2] * s], c: s > 0 ? 1.15 : 0.7 });
-      wall(r + 0.045, 'scales', 1); wall(r - 0.045, 'bronze', -1);
-      for (const y of [-0.1, 0.1]) ring(g, hoop(r, y, n), 0.062, { n: 5, ...BR });
-      ring(g, hoop(0.56, -0.12, 16), 0.036, { n: 4, ...BR });
-      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.35, q = (d, y) => [sin(a) * d, y, cos(a) * d]; g.tube(curve([q(0.1, -0.24), q(0.34, -0.14), q(0.56, -0.12), q(0.98, -0.2), q(1.3, -0.12), q(r - 0.02, -0.04)], 2), 0.03, { n: 5, ...BR }); }
-      g.lathe([[0, -0.5], [0.05, -0.45], [0.035, -0.4], [0.1, -0.33], [0.15, -0.25], [0.12, -0.17], [0.05, -0.12], [0, -0.1]], { n: 10, ...BR });
-      for (let i = 0; i < CUPS; i++) {
-        const a = (i / CUPS) * TAU + 0.08, p = [sin(a) * r, 0.14, cos(a) * r], full = [0, 3, 4, 7, 10].includes(i), stub = i === 6;
-        g.at({ p }, () => { g.lathe([[0.03, 0], [0.05, 0.03], [0.1, 0.055], [0.125, 0.11], [0.125, 0.11], [0.105, 0.11], [0.06, 0.07], [0, 0.065]], { n: 8, tile: i % 5 ? 'bronze' : 'handled', T: 0.5 }); });
-        socket(g, 'cup', add(p, [0, 0.07, 0]));
-        if (full || stub) candle(g, add(p, [0, 0.06, 0]), { r: 0.066, h: stub ? 0.09 : [0.44, 0, 0, 0.6, 0.36, 0, 0, 0.52, 0, 0, 0.3][i], dead: stub, lit: full && {}, runs: 2, n: 8 });
-      }
-      const L = new Lump(61); for (const [i, k] of [[0, 1], [3, 1.3], [4, 1.1], [7, 1], [10, 0.8]]) { const a0 = (i / CUPS) * TAU + 0.08; L.run(times(5, (j) => { const a = a0 + (j - 2) * 0.09 * k; return [sin(a) * r, 0.13, cos(a) * r]; }), (t) => 0.075 * sin(PI * mix(0.2, 0.8, t)), 0.05); for (let j = 0; j < 4; j++) { const a = a0 + (j - 1.5) * 0.11 * k, d = r + 0.085; L.drip([sin(a) * d, 0.12, cos(a) * d], [0.3, 0.52, 0.38, 0.24][j] * k, 0.036, 0.045); } }
-      L.cast(g, { cell: 0.036, tris: 1150, look: waxed(-0.6, 0, 0.05), T: 0.7 });
-    });
-  }, { origin: 'top', ground: false, reach: 0.5, deep: 0.4 });
-}
 
 export const LAMPS_A = [shrine, bank, arcade, rail, apron, corona];

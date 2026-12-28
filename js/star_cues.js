@@ -3,11 +3,14 @@
 import { CHAIN_CAST, CHAIN_RELEASE, CHAIN_TRAVEL } from './combat_timing.js';
 
 // Allow a frame at each boundary and leave one whole tick to cash in.
-const timeNeeded = CHAIN_CAST * CHAIN_RELEASE + CHAIN_TRAVEL + 0.04 + 0.5;
-const openWound = e => !e.dead && !e.immune && !(e.born > 0.2) && e.hp > 0 && e.bleed >= timeNeeded;
+const chainTime = CHAIN_CAST * CHAIN_RELEASE + CHAIN_TRAVEL;
 
 export function canSever(g) {
-  if (!g.st.sever || g.p.dead || g.p.act?.id === 'chain' || g.can('chain') || !g.foes.some(openWound)) return false;
+  if (!g.st.sever || g.p.dead || g.p.act?.id === 'chain' || g.can('chain')) return false;
+  const timeNeeded = (g.quiver?.wireTime ?? chainTime) + 0.04 + 0.5;
+  const openWound = e => !e.dead && !e.immune && !(e.born > 0.2) && e.hp > 0 && e.bleed >= timeNeeded;
+  if (!g.foes.some(openWound)) return false;
+  if (g.quiver) return g.quiver.canSnare(openWound);
   const md = g.s.mods.chain;
   return g.chainTargets(md === 'round' ? 0 : g.aim(undefined, false), md).got.some(openWound);
 }

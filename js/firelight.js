@@ -19,7 +19,7 @@ export class FireLight {
     this.near = [];
     this.far = [];
   }
-  // lamps: [x, y, z, strength, height of the floor, colour if it is not a plain flame]
+  // lamps: [x, y, z, strength, height of the floor, colour if it is not a plain flame, how far it reaches if that is not far]
   update(lamps, x, z, t, dt) {
     // the nearest few, put in order as they come: this runs every frame and may leave nothing behind to be cleared away
     const near = this.near,
@@ -58,9 +58,11 @@ export class FireLight {
         if (u.at) {
           l.position.set(u.at[0], u.at[1], u.at[2]);
           l.color.set(u.at[5] ?? EMBER);
+          l.distance = u.at[6] ?? 10;
+          l.decay = u.at[6] ? 2 : 1.5;
         }
       }
-      l.intensity = u.at ? 9.5 * u.at[3] * u.on * flick(t, u.at[0] + u.at[2]) : 0;
+      l.intensity = u.at ? (u.at[6] ? 4.4 : 9.5) * u.at[3] * u.on * flick(t, u.at[0] + u.at[2]) : 0;
     }
   }
 }
@@ -73,6 +75,7 @@ export function pools(lamps, time) {
   g.setAttribute('at', new T.InstancedBufferAttribute(new Float32Array(lamps.flatMap((l) => [l[0], (l[4] || 0) + 0.06, l[2], clamp(l[3], 0.2, 1.7)])), 4));
   const c = new T.Color();
   g.setAttribute('hue', new T.InstancedBufferAttribute(new Float32Array(lamps.flatMap((l) => c.set(l[5] ?? EMBER).toArray())), 3));
+  g.setAttribute('reach', new T.InstancedBufferAttribute(new Float32Array(lamps.flatMap((l) => [l[6] ?? 1.3 + clamp(l[3], 0.2, 1.7) * 2.7, l[7] ?? 1])), 2));
   g.instanceCount = lamps.length;
   const m = new T.Mesh(
     g,
@@ -85,7 +88,7 @@ export function pools(lamps, time) {
       blendSrc: T.DstColorFactor,
       blendDst: T.OneFactor,
       uniforms: { t: time },
-      vertexShader: `attribute vec4 at; attribute vec3 hue; uniform float t; varying vec2 u; varying float k; varying vec3 c; void main(){ c=hue; u=position.xz; k=at.w*(.88+.08*sin(t*7.1+at.x*5.3)+.06*sin(t*12.7+at.z*9.1)); gl_Position=projectionMatrix*viewMatrix*vec4(at.xyz+position*(1.3+at.w*2.7),1.); }`,
+      vertexShader: `attribute vec4 at; attribute vec3 hue; attribute vec2 reach; uniform float t; varying vec2 u; varying float k; varying vec3 c; void main(){ c=hue*reach.y; u=position.xz; k=at.w*(.88+.08*sin(t*7.1+at.x*5.3)+.06*sin(t*12.7+at.z*9.1)); gl_Position=projectionMatrix*viewMatrix*vec4(at.xyz+position*reach.x,1.); }`,
       fragmentShader: `varying vec2 u; varying float k; varying vec3 c; void main(){ float d=dot(u,u); if(d>1.) discard; float f=1.-d; gl_FragColor=vec4(c*f*f*(.35+.65*f*f)*(.62+k*.52),1.); }`,
     }),
   );

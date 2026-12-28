@@ -3,6 +3,7 @@
 import { T, Geo, box, cyl, pbr, angDiff } from './gfx.js';
 import { sfx } from './audio.js';
 import { strikeRelics } from './relics.js';
+import { BOW_RANGE } from './arrow_paths.js';
 import { cutHedges } from './harvest.js';
 import { inLane } from './shelf.js';
 import { prop, propHere } from './realmprops.js';
@@ -86,10 +87,11 @@ export function clearPanels(g, owner) {
 export function swingTargets(g) {
   const { boss, foes, objective: o, world: w, p, in: input } = g;
   if (boss?.aimPoints) return boss.aimPoints;
-  if (g.bossDead || (!input.touch && input.ground)) return foes;
+  if (g.bossDead || (!g.quiver && !input.touch && input.ground)) return foes;
+  const reach = g.quiver ? BOW_RANGE : input.touch ? 5.6 : 4.2;
   let choices = foes;
   const offer = (q) => {
-    if (q.fx?.dead || Math.hypot(q.x - p.x, q.z - p.z) > q.r + (input.touch ? 5.6 : 4.2)) return;
+    if (q.fx?.dead || Math.hypot(q.x - p.x, q.z - p.z) > q.r + reach) return;
     if (choices === foes) choices = [...foes];
     choices.push(q);
   };

@@ -1,6 +1,8 @@
 // One modal shared by Pause, defeat and the Firmament. Opening it changes
 // neither the selected voyage nor the current attempt.
 import { attackNote } from './attack_notes.js';
+import { HUNT_PATHS, TECHNIQUES } from './hunting_skills.js';
+import { huntIcon } from './hunt_icons.js';
 import { sfx } from './audio.js';
 import { openGuide } from './field_guide.js';
 import { guideEntries } from './guide_entries.js';
@@ -44,6 +46,9 @@ const conditions = r => [r.scripted ? 'Scripted Practice' : r.practice ? 'Practi
 const build = p => 'Hero Lv\u00a0' + p.level + ' · ' + p.name;
 function art(id) {
   if (SKILLS[id]) return skillArt(id);
+  if (SKILLS.fissure.action && Object.hasOwn(TECHNIQUES,id)) return huntIcon(id);
+  if (SKILLS.fissure.action && ['links','sentence','hawks','splitshot'].includes(id))
+    return huntIcon({ links:'dragnet', sentence:'gallows', hawks:'lostfalcon', splitshot:'deadeye' }[id]);
   if (['ash', 'verse', 'splinter'].includes(id)) return omenArt(id);
   const myth = MYTHICS.find(m => m.id === id);
   if (myth) return itemArt(myth.slot, myth.base, id);
@@ -228,7 +233,7 @@ function extras(r) {
     ${payout(r)}
     <details class="report-context"><summary>Opening build · ${p.stars.length} ${p.stars.length === 1 ? 'star' : 'stars'}</summary>
       ${r.court ? `<p>At the boss · ${build(r.court.profile)} · ${r.court.profile.stars.length} stars</p>` : ''}
-      <p>${gem}</p><p>${mods.join(' · ') || 'Original skill forms'}</p>
+      <p>${p.huntPath ? HUNT_PATHS[p.huntPath].name + ' · ' : ''}${gem}</p><p>${mods.join(' · ') || 'Original skill forms'}</p>
       <p>${p.equipment.map(it => it.name + (it.temper ? ' +' + it.temper : '') + ' (Lv ' + it.il + ')').join(' · ')}</p>
     </details>
     ${f ? `<details class="report-context"><summary>Practice performance · ${n(f.average)} FPS</summary>

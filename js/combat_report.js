@@ -7,6 +7,7 @@ import { wearingBuild } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
 import { VoyageSpoils } from './voyage_spoils.js';
 import { StarRecord, starRows } from './star_record.js';
+import { savedPath, TECHNIQUES } from './hunting_skills.js';
 
 const history = new WeakMap();
 export const reportsOf = hero => history.get(hero) || [];
@@ -19,7 +20,10 @@ const labels = {
   thorns: 'Thorns', cascade: 'Tide bursts', echo: 'Sword echoes', riposte: 'Riposte',
   ...Object.fromEntries(MYTHICS.map(m => [m.id, m.name])),
 };
-export const sourceName = id => SKILLS[id]?.name || labels[id] || labels.effects;
+const bowLabels = { blade: 'Bow shots', heavy: 'Third shots', echo: 'Bow echoes', daybreak: 'The Empty Perch',
+  links: 'Taut chains', sentence: 'Sentence', hawks: 'Spectral hawks', splitshot: 'Split the Reed',
+  ...Object.fromEntries(Object.entries(TECHNIQUES).map(([id, m]) => [id, m.name])) };
+export const sourceName = id => SKILLS[id]?.name || (SKILLS.fissure.action && bowLabels[id]) || labels[id] || labels.effects;
 export const outcomeName = { live: 'Under way', clear: 'Cleared', death: 'Defeated', left: 'Withdrew' };
 export const damageRate = r => r.seconds > 0 ? r.damage / r.seconds : 0;
 
@@ -47,7 +51,7 @@ function opening(hero, trial) {
     name: b?.name || trial || hero.gear.sword.name, level: hero.lvl,
     equipment: pieces.map(it => ({ slot: it.slot, name: it.name, il: it.il, temper: it.temper || 0 })),
     stars: Object.keys(hero.talents).filter(k => k !== 'root' && hero.talents[k]),
-    mods: { ...hero.mods }, socket: hero.socket ? { ...hero.socket } : null, patron: hero.patron,
+    mods: { ...hero.mods }, ...savedPath(hero), socket: hero.socket ? { ...hero.socket } : null, patron: hero.patron,
   };
 }
 

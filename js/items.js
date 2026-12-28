@@ -3,6 +3,7 @@ import { rand, pick } from './random.js';
 import { SIGNATURES, prefer } from './spoils.js';
 import { REGALIA } from './regalia.js';
 import { TALENTS } from './stars.js';
+import { BOW_BASES, BOW_STARTER, bowText } from './hunting_skills.js';
 import { TROPHIES, TROPHY_MODS, trophyStats } from './trophies.js';
 
 export const RARITY = [
@@ -13,12 +14,12 @@ export const RARITY = [
 ];
 export const SET_COLOR = '#d08aa8';
 export const colorOf = (it) => it.signature ? '#e9bb79' : it.set ? SET_COLOR : RARITY[it.rarity].color;
-export const SLOTS = { sword: 'Greatsword', helm: 'Helm', chest: 'Chest', gloves: 'Gloves', boots: 'Boots', amulet: 'Amulet', ring: 'Ring' };
+export let SLOTS = { sword: 'Greatsword', helm: 'Helm', chest: 'Chest', gloves: 'Gloves', boots: 'Boots', amulet: 'Amulet', ring: 'Ring' };
 export const BAG_SIZE = 30;
 export const itemLevel = (tier, lvl) => Math.max(1, Math.round(1 + tier * 2.4 + Math.min(3, (lvl - 1) * 0.35)));
 
 // min = item level from which a base can drop, imp = what the base always grants, dm = sword damage factor, look = which blade is drawn
-export const BASES = {
+export let BASES = {
   sword: [
     { name: 'Arena Slab', imp: { inc: 0.05 } },
     { name: 'Crescent Reaver', imp: { aspd: 0.05 } },
@@ -71,7 +72,7 @@ export const BASES = {
   ],
 };
 
-export const STAT = {
+export let STAT = {
   // label, percent?
   dmg: ['to sword damage', 0],
   inc: ['damage', 1],
@@ -143,7 +144,7 @@ export const AFF = {
 };
 
 // w = roughly how much stronger the power makes you, so the game can tell a mythic from scrap
-export const MYTHICS = [
+export let MYTHICS = [
   {
     id: 'daybreak',
     slot: 'sword',
@@ -310,7 +311,7 @@ export const MYTHICS = [
 ];
 
 // rows: pieces worn, what it says, stats if it is only that
-export const SETS = [
+export let SETS = [
   {
     id: 'condemned',
     name: 'The Condemned',
@@ -368,6 +369,36 @@ export const SETS = [
     ],
   },
 ];
+// The serialized weapon slot stays 'sword' in both classes. Inventory is
+// personal, so the same base index has a class-specific name and model.
+const blades = { SLOTS, BASES, STAT, MYTHICS, SETS };
+const bowPowers = {
+  daybreak: { name: 'The Empty Perch', text: 'Hit one foe with three ordinary returns in a single Recall to leave a ghost arrow. It joins the next Recall and cannot copy itself.' },
+  horizon: { text: 'The first two shots of your sequence also loose a crescent at half damage.' },
+  verdict: { text: 'Critical shots call a falling broadhead onto the target for 200% damage, at most once a second.' },
+  soloist: { text: 'Draw Dead sends six spectral arrows out in all directions.' },
+  grasp: { text: 'In Flight fires broadheads that strike in a 60% wider path.' },
+  hourglass: { text: 'Every skill you use takes one second off your other skill cooldowns.' },
+};
+const bowSets = {
+  condemned: [null, 'Returning arrows stun ordinary foes for a second', 'Phantom Step sends four spectral arrows from the landing'],
+  storm: ['Run at full speed during In Flight. +25% In Flight damage', 'In Flight swats nearby bolts away. Kills with the volley restore 10 Umbra, or 1.5 for the small ones'],
+  vigil: [null, null, 'The Royal Hunt strikes its landing area again at half damage'],
+};
+const bows = {
+  SLOTS: { ...SLOTS, sword: 'War bow' },
+  BASES: { ...BASES, sword: BASES.sword.map((b, i) => ({ ...b, name: BOW_BASES[i] })) },
+  STAT: Object.fromEntries(Object.entries(STAT).map(([id, [name, ...info]]) =>
+    [id, [id === 'roard' ? 'Focus duration' : bowText(name), ...info]])),
+  MYTHICS: MYTHICS.map(m => ({ ...m, text: bowText(m.text), ...bowPowers[m.id] })),
+  SETS: SETS.map(s => ({ ...s,
+    pieces: s.pieces.map(p => p.slot === 'sword' ? { ...p, name: BOW_BASES[6] } : p),
+    rows: s.rows.map((r, i) => ({ ...r, text: bowSets[s.id]?.[i] || bowText(r.text) })),
+  })),
+};
+export function dressGear(bow) {
+  ({ SLOTS, BASES, STAT, MYTHICS, SETS } = bow ? bows : blades);
+}
 export const setOf = (it) => SETS.find((s) => s.id === it?.set);
 
 // Use this hero's inventory, including rewards still waiting in the ship's hold.
@@ -491,7 +522,7 @@ export const rollRarity = (luck) => {
   // mythics feel luck less, so they stay an event at any height
   return r < 0.009 * Math.sqrt(luck) ? 3 : r < 0.11 * luck ? 2 : r < 0.42 * luck ? 1 : 0;
 };
-export const starter = () => ({ id: ++uid, slot: 'sword', base: 0, rarity: 0, il: 1, st: {}, temper: 0, name: 'Condemned Man’s Slab', dmg: [9, 13] });
+export const starter = job => ({ id: ++uid, slot: 'sword', base: 0, rarity: 0, il: 1, st: {}, temper: 0, name: job === 'huntsman' ? BOW_STARTER : 'Condemned Man’s Slab', dmg: [9, 13] });
 // A painted mesh is a visual override. Old rolls and trophies keep the
 // same base, level, stats and fallback icon, including the starter slab.
 export const swordLook = (it) => it.set === 'condemned' ? 6 : BASES.sword[it.base]?.model ?? BASES.sword[it.base]?.look ?? it.base;
@@ -555,7 +586,7 @@ const say = (k, v) => `${v < 0 ? '−' : '+'}${STAT[k][1] ? Math.round(Math.abs(
 export function itemLines(it, worn = 0) {
   const m = temperMul(it),
     L = [];
-  if (it.dmg) L.push({ kind: 'base', text: `${Math.round(it.dmg[0] * m)} to ${Math.round(it.dmg[1] * m)} sword damage` });
+  if (it.dmg) L.push({ kind: 'base', text: `${Math.round(it.dmg[0] * m)} to ${Math.round(it.dmg[1] * m)} ${SLOTS === bows.SLOTS ? 'bow' : 'sword'} damage` });
   if (it.arm) L.push({ kind: 'base', text: `${Math.round(it.arm * m)} armour` });
   for (const k in it.imp || {}) L.push({ kind: 'imp', k, v: it.imp[k], text: say(k, it.imp[k]) });
   if (it.trophy) {
@@ -659,7 +690,7 @@ function finishStats(s, blade, lvl, factors) {
   if (s.naked) s.armour = 0;
   s.life = Math.round(s.life * (1 + s.lifep));
   // Naked to the Sky always multiplies sword hits, including outside a combo.
-  s.dps = ((s.min + s.max) / 2) * (1 + s.inc) * (1 + s.crit * (0.5 + s.critd)) * (1 + s.aspd) * 2.2 * (s.naked ? 1.4 : 1);
+  s.dps = ((s.min + s.max) / 2) * (1 + s.inc) * (1 + s.crit * (0.5 + s.critd)) * (1 + s.aspd) * 2.2 * (s.naked ? 1.4 : 1) * (s.quiver ? .8 : 1);
   // a single figure for comparing sets of gear, counting what the damage number cannot show
   let pw = 1 + 0.35 * s.bossd + 0.2 * s.full + 0.25 * s.execute + 0.4 * s.afterd + s.bleedc * 0.8 + s.echo + 0.12 * s.thorns;
   if (s.perfect) pw += 0.35 * s.skillcrit * (0.5 + s.critd);

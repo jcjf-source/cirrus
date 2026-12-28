@@ -3,6 +3,7 @@
 import { BUILD_PARTS, BUILD_SLOTS, buildAt, buildConflict, buildName, copyBuild, forgetBuild, planBuild, rememberBuild, wearingBuild } from './loadouts.js';
 import { ARMS, ORDER, SETS, SKILLS, SLOTS, TALENTS, starArm, statsOf } from './data.js';
 import { omenName } from './fragments.js';
+import { HUNT_PATHS } from './hunting_skills.js';
 import { glyph, itemArt, omenArt, skillArt } from './icons.js';
 import { numerals } from './build_assign.js';
 import { editBuildGear } from './build_editor.js';
@@ -38,7 +39,7 @@ export function buildLinks(hero, item) {
 function suggested(hero, i) {
   const worn = Object.values(hero.gear);
   const set = SETS.find(s => worn.filter(it => it.set === s.id).length >= 2);
-  return set?.name || worn.find(it => it.signature || it.myth)?.name || 'Gladiator ' + numerals[i];
+  return set?.name || worn.find(it => it.signature || it.myth)?.name || (hero.job === 'huntsman' ? 'Huntsman ' : 'Gladiator ') + numerals[i];
 }
 
 function numbers(hero, view) {
@@ -49,7 +50,7 @@ function numbers(hero, view) {
     const diff = d ? `<i class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : '−'}${number(Math.abs(d))}</i>` : '';
     return `<div>${glyph(id)}<span>${text}<b>${number(n)} ${diff}</b></span></div>`;
   };
-  return `<div class="build-stats">${stat('dps', 'Sword DPS', 'dps')}${stat('life', 'Life', 'life')}${stat('arm', 'Armour', 'armour')}</div>`;
+  return `<div class="build-stats">${stat('dps', hero.job === 'huntsman' ? 'Bow DPS' : 'Sword DPS', 'dps')}${stat('life', 'Life', 'life')}${stat('arm', 'Armour', 'armour')}</div>`;
 }
 
 function choices(view) {
@@ -66,11 +67,11 @@ function choices(view) {
   }).filter(Boolean);
   const skills = ORDER.filter(id => mods[id]).map(id => {
     const m = SKILLS[id].mods.find(q => q.id === mods[id]);
-    return `<span>${skillArt(id)}<span><small>${SKILLS[id].name}</small>${m.name}</span></span>`;
+    return `<span>${m.technique ? skillArt(id,{job:'huntsman',mods}) : skillArt(id)}<span><small>${SKILLS[id].name}</small>${m.name}</span></span>`;
   }).join('');
   return `<div class="build-notes">
     ${sets.length ? `<div>${glyph('gear')}<span>${sets.join(' · ')}</span></div>` : ''}
-    <div>${glyph('stars')}<span>${paths.join(' · ') || 'No stars assigned'}${keys.length ? `<b>${keys.join(' · ')}</b>` : ''}</span></div>
+    <div>${glyph('stars')}<span>${view.huntPath ? HUNT_PATHS[view.huntPath].name + ' · ' : ''}${paths.join(' · ') || 'No stars assigned'}${keys.length ? `<b>${keys.join(' · ')}</b>` : ''}</span></div>
     <div>${socket ? omenArt(socket.id) : glyph('arts')}<span>${socket ?
       omenName(socket.id) + ' · ' + (socket.eclipse ? 'Eclipse' : 'Light') + ' · ' + SKILLS[socket.skill].name : 'No fragment equipped'}</span></div>
     ${skills ? `<div class="build-skills">${skills}</div>` : '<p>Skills use their original forms.</p>'}
@@ -148,7 +149,7 @@ export function buildBook(ui) {
       ${unavailable ? `<div class="build-unavailable">${glyph('gear')}Outfit unavailable</div>` :
         `<div class="build-model"><div id="build-portrait"></div><div class="build-items">${art}</div></div>`}
       <div class="build-info">
-        <small>${section ? 'Preview · ' + BUILD_PARTS[part] : replace || !b ? 'Gladiator' : 'Build ' + numerals[i]} · Level ${s.lvl} · ${preview.pts} unspent ${preview.pts === 1 ? 'star' : 'stars'}</small>
+        <small>${section ? 'Preview · ' + BUILD_PARTS[part] : replace || !b ? (s.job === 'huntsman' ? 'Huntsman' : 'Gladiator') : 'Build ' + numerals[i]} · Level ${s.lvl} · ${preview.pts} unspent ${preview.pts === 1 ? 'star' : 'stars'}</small>
         <h3>${title}</h3>
         ${!editor ? `<div class="build-parts" role="group" aria-label="Build section to equip or replace">
           ${Object.entries(BUILD_PARTS).map(([k, name]) => `<button data-part="${k}" data-k="part-${k}" aria-pressed="${k === part}">${name}</button>`).join('')}

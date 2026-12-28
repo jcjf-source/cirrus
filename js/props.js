@@ -487,6 +487,7 @@ export const toned = (f, C2, work) => {
     tone = null;
     bough = 'leaf';
     vein = 'vein';
+    for (const key of Object.keys(C2)) if (!(key in was)) delete C[key];
     Object.assign(C, was);
   }
 };

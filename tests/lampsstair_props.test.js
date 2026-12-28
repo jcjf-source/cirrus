@@ -14,7 +14,7 @@ const MOVING = {
   lampAlcove: 'lid', lampWheel: 'wheel', stairPendulum: 'arm', lampSpindle: 'spool', lampPress: 'stamp', lampHood: 'hood', lampProjector: 'head', lampFurnace: 'grille',
   stairBeat: 'needle', stairBell: 'bell', stairMirror: 'pane', stairDrum: 'drum', stairKeys: 'key',
 };
-const EDGE = ['lampApron', 'lampBridge', 'lampCascade', 'stairApron', 'stairBridge', 'stairBalcony', 'stairFlowers'], TOP = ['lampChandelier', 'lampBowl', 'stairPendulum'];
+const EDGE = ['lampApron', 'lampBridge', 'lampCascade', 'lampWeep', 'stairApron', 'stairBridge', 'stairBalcony', 'stairFlowers'], TOP = ['lampChandelier', 'lampBowl', 'stairPendulum'];
 const bounds = (parts) => { const lo = [9, 9, 9].map((v) => v * 11), hi = lo.map((v) => -v); for (const o of Object.values(parts)) for (let k = 0; k < 3; k++) { const at = o.at?.[k] ?? 0; lo[k] = Math.min(lo[k], o.lo[k] + at); hi[k] = Math.max(hi[k], o.hi[k] + at); } return { lo, hi }; };
 
 test('all four scenery packs share one set of names, and the new two hold what the brief lists', () => {
@@ -45,7 +45,7 @@ for (const { realm, id, size } of brief.filter((b) => packs[b.realm][b.id])) tes
 });
 
 test('lengths that repeat meet at their ends', () => {
-  for (const [realm, id, half] of [['lamps', 'lampRail', 1], ['stair', 'stairRail', 1], ['lamps', 'lampApron', 1], ['stair', 'stairApron', 1], ['lamps', 'lampArcade', 2], ['stair', 'stairLancet', 2], ['lamps', 'lampBridge', 2], ['stair', 'stairBridge', 2]]) {
+  for (const [realm, id, half] of [['lamps', 'lampRail', 1], ['stair', 'stairRail', 1], ['lamps', 'lampApron', 1], ['lamps', 'lampDrift', 1], ['stair', 'stairApron', 1], ['lamps', 'lampArcade', 2], ['stair', 'stairLancet', 2], ['lamps', 'lampBridge', 2], ['stair', 'stairBridge', 2]]) {
     if (!packs[realm][id]) continue;
     const { lo, hi } = bounds(packs[realm][id]);
     assert.ok(Math.abs(hi[0] - half) < 0.02 && Math.abs(lo[0] + half) < 0.02, `${id} ${lo[0]} ${hi[0]}`);

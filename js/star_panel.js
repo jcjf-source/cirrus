@@ -3,6 +3,7 @@
 import { ARMS, TALENTS, STAR_LINKS, starArm, starNear, starPath, starPlan, starStep } from './stars.js';
 import { starCrest, starCount as points, starReading } from './star_preview.js';
 import { starBook, reviewStars } from './star_book.js';
+import { bindPath, pathButton } from './hunt_path_panel.js';
 import { reassignStars } from './star_exchange.js';
 import { reportsOf } from './combat_report.js';
 import { lastStarResult } from './star_results.js';
@@ -10,10 +11,11 @@ import { openSheet } from './stat_panel.js';
 import { sfx } from './audio.js';
 import { clamp } from './gfx.js';
 
-const entries = Object.entries(TALENTS);
+
 const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 function finder(s) {
+  const entries = Object.entries(TALENTS);
   const option = ([k, n]) => `<option value="${k}">${n.name}${s.talents[k] ? ' · Charted' : ''}</option>`;
   const group = (name, list) => `<optgroup label="${name}">${list.map(option).join('')}</optgroup>`;
   return `<select id="find-star" aria-label="Find a star">
@@ -75,6 +77,7 @@ export function starPanel(ui, body = document.getElementById('pbody')) {
     `<div class="star-space">
       <div class="sky">
         <svg id="chart" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Star chart" aria-describedby="star-help"></svg>
+        ${pathButton(s)}
         ${ui.starUndo ? `<button id="star-undo" class="quiet" aria-label="Undo last star change">Undo <small>${ui.starUndo.kind === 'trade' ? 'Reassignment' :
           Math.abs(ui.starUndo.cost) + (ui.starUndo.cost > 0 ? ' spent' : ' back')}</small></button>` : ''}
       </div>
@@ -88,6 +91,7 @@ export function starPanel(ui, body = document.getElementById('pbody')) {
     </div>
     <aside class="card star" aria-labelledby="star-name"></aside>`;
   const box = $('#chart'), card = $('.star');
+  bindPath(ui, body);
   const choose = (k, follow = false) => {
     if (!TALENTS[k]) return;
     ui.star = k;
@@ -170,6 +174,7 @@ export function starPanel(ui, body = document.getElementById('pbody')) {
 }
 
 function drawChart(ui, box, can, choose, $) {
+  const entries = Object.entries(TALENTS);
   const s = ui.g.s,
     T0 = TALENTS,
     W = box.clientWidth || 360,

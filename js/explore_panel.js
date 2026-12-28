@@ -1,0 +1,248 @@
+// Exploration runs once per tab in its own Practice crew. Moving between
+// these realms uses the regular crossing, keeping the renderer and hero.
+import { BOSSES } from './bosses.js';
+import { REGIONS } from './atlas.js';
+import { bendAt } from './promenade.js';
+import { walksInOrder, walkRealm, walkSite, walkVoyage, walkUrl, walkStop, stopName } from './explore.js';
+import { lookout } from './lookout.js';
+
+const $ = id => document.getElementById(id);
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const symbol = i => `<span class="walk-number">${i + 1}</span>`;
+
+// North is at the top. Use the running world's actual outlines and
+// widths, so a fork or a side chapel can be recognised from either view.
+function floorPlan({ world: { lay: { P, B } }, p, s }, yaw) {
+  const bound = q => q.bound ?? q.r;
+  const limits = key => [Math.min(...P.map(q => q[key] - bound(q))) - 3, Math.max(...P.map(q => q[key] + bound(q))) + 3];
+  const [x, u] = limits('x'), [z, v] = limits('z');
+  const path = B.map(b => {
+    const a = P[b.a], c = P[b.b];
+    const curve = b.bend ? Array.from({ length: 15 }, (_, i) => {
+      const { x, z } = bendAt(b.bend, i / 14);
+      return `L${x} ${z}`;
+    }).join(' ') : '';
+    return `<path d="M${a.x} ${a.z} ${curve} L${c.x} ${c.z}" stroke-width="${2 * b.w}"/>`;
+  }).join('');
+  const rooms = P.map((q, i) => {
+    const shape = q.hull ?
+      `<polygon points="${q.hull.map(s => [s.nx * s.d + s.nz * s.lo, s.nz * s.d - s.nx * s.lo].join(',')).join(' ')}"/>` :
+      `<circle r="${q.r}"/>`;
+    const near = Math.abs(p.x - q.x) < 8 && Math.abs(p.z - q.z) < 6;
+    const baseline = near ? p.z < q.z ? 7.2 : -2.8 : 2.4;
+    return `<g transform="translate(${q.x} ${q.z})" data-step="${i}">
+      <title>${stopName(s.realm, q, i)}</title>${shape}<text y="${baseline}">${i + 1}</text></g>`;
+  }).join('');
+  // The arrow shows screen-up in world space. Looking from +X means looking west.
+  return `<svg class="walk-map" aria-hidden="true" viewBox="${x} ${z} ${u - x} ${v - z}">
+    ${path}${rooms}<g class="walk-you" transform="translate(${p.x} ${p.z}) rotate(${-yaw * 180 / Math.PI})">
+      <circle r="2.95"/><path d="M0 -2.35L1.97 1.68L0 .82L-1.97 1.68Z"/></g></svg>`;
+}
+
+function moveTo(g, ui, index) {
+  const p = g.world.lay.P[index];
+  if (!p || !g.p) return;
+  ui.drop();
+  ui.walk.camera.jump();
+  g.hero.stop();
+  const at = g.world.clampPos({ x: p.x, z: p.z + (p.boss ? 3.5 : 1.2) });
+  Object.assign(g.p, at, { vx: 0, vz: 0, mx: 0, mz: 0, act: null, moving: 0 });
+  g.look.set(at.x, 0, at.z - 1.5);
+  g.hero.root.position.set(at.x, 0, at.z);
+  g.hero.face = Math.PI;
+  g.hero.lift = g.hero.spin = g.leadX = g.leadZ = 0;
+  g.stood = g.here = index;
+}
+
+export function explorePanel(g, ui) {
+  const book = $('walk-book'), inside = $('walk-pages'), bar = $('walk-tools');
+  let paused = false, last, timer, hidden = false;
+  const caption = $('walk-caption');
+  function hint(label, force = false) {
+    if (!label || hidden && !force) return;
+    clearTimeout(timer);
+    caption.textContent = label;
+    caption.classList.add('show');
+    timer = setTimeout(() => caption.classList.remove('show'), 2800);
+  }
+  const camera = g.exploring && lookout(g, ui, $('walk-look'), hint, () => setUrl());
+  const atTitle = () => g.mode === 'title';
+  const here = () => g.world.platformAt(g.p.x, g.p.z);
+  const close = () => {
+    book.close();
+    if (g.exploring && !g.leaving) g.paused = paused;
+  };
+  const hideKey = !ui.keyActions.has('KeyH');
+  function controls(hide) {
+    hidden = hide;
+    document.body.classList.toggle('walk-clear', hide);
+    if (hide) hint(ui.i.touch ? 'Tap to show controls' : hideKey ? 'Click or press H to show controls' : 'Click to show controls', true);
+    else caption.classList.remove('show');
+  }
+  const updateBar = () => {
+    const realm = walkRealm(g.s.realm);
+    $('walk-name').textContent = realm.name;
+    $('walk-view').setAttribute('aria-pressed', g.practice.wide);
+    $('walk-view').textContent = g.practice.wide ? 'Close view' : 'Wide view';
+  };
+  const setUrl = (index = g.world.lay.P.indexOf(last)) => {
+    const at = index === g.bossAt ? 'arena' : index > 0 ? index + 1 : undefined;
+    history.replaceState(null, '', walkUrl(g.s.realm, g.s.boss, at, g.practice.wide, camera.active, g.s.job));
+  };
+  const update = () => {
+    if (g.leaving || g.paused || g.mode !== 'play') return;
+    const i = here(), stop = g.world.lay.P[i];
+    if (!stop || stop === last) return;
+    last = stop;
+    hint(stop.boss ? BOSSES[g.s.boss].name : stopName(g.s.realm, stop, i));
+  };
+  async function change(node, arena) {
+    if (!node || g.leaving) return;
+    if (!g.exploring || atTitle()) {
+      location.assign(walkUrl(node.realm, node.boss, null, false, false, g.s.job));
+      return;
+    }
+    close();
+    ui.drop();
+    if (g.s.node !== node.id) {
+      // Keep the same framing when comparing a realm's five arenas.
+      const entering = g.s.realm !== node.realm;
+      const ready = await g.depart(walkVoyage(g.account, node));
+      if (!ready) {
+        hint('Could not load this realm. Try again.');
+        return;
+      }
+      if (entering) camera.reset();
+      g.practice.preview = node;
+    }
+    const index = arena ? g.bossAt : 0;
+    moveTo(g, ui, index);
+    updateBar();
+    update();
+    setUrl(index);
+  }
+  function realms() {
+    const active = g.exploring && !atTitle();
+    return `<div class="walk-grid">${walksInOrder.map((r, i) => `<button data-realm="${r.id}"
+        ${active && r.id === g.s.realm ? 'aria-current="true"' : ''}>
+        <img src="art/ui/walk-${r.id}.jpg" alt=""><small>${roman[i]}</small><span>${r.name}</span>
+      </button>`).join('')}</div>
+      <footer><span>Explore without enemies. Your campaign stays as you left it.</span>
+        ${active ? '<a href="./">Main menu</a>' : '<span class="walk-motion">Move with ' +
+          ['up', 'left', 'down', 'right'].map(id => ui.shortcut(id)).join(' ') + ' · Drag to look around</span>'}</footer>`;
+  }
+  function map() {
+    const i = here(), { P } = g.world.lay;
+    return `<div class="walk-guide">
+        ${floorPlan(g, camera.yaw)}
+        <section><h3>Travel to</h3>
+          ${P.map((p, k) => `<button data-step="${k}" ${k === i ? 'aria-current="location"' : ''}>
+            ${symbol(k)}${stopName(g.s.realm, p, k)}</button>`).join('')}
+        </section>
+        <section><h3>Boss arenas</h3>
+          ${REGIONS[g.s.realm].filter(n => n.boss).map(n => `<button data-court="${n.boss}"
+            ${n.id === g.s.node ? 'aria-current="true"' : ''}>${BOSSES[n.boss].name}</button>`).join('')}
+        </section>
+      </div>
+      <footer><span class="walk-tip">Choose a stop to jump there. The blue dot is you.</span>
+        <button data-hide>Hide controls${hideKey && !ui.i.touch ? ' · H' : ''}</button>
+        <button data-realms>All realms</button></footer>`;
+  }
+  function open(page = 'realms') {
+    if (g.leaving) return;
+    if (hidden) controls(false);
+    const isMap = page === 'map' && g.exploring && !atTitle();
+    $('walk-heading').textContent = isMap ? walkRealm(g.s.realm).name : 'Explore realms';
+    inside.innerHTML = isMap ? map() : realms();
+    if (isMap) {
+      const guide = inside.querySelector('.walk-guide');
+      const mark = e => {
+        const item = e.target.closest('[data-step]');
+        for (const el of guide.querySelectorAll('[data-step]'))
+          el.classList.toggle('marked', item?.dataset.step === el.dataset.step);
+      };
+      guide.onpointerover = guide.onfocusin = mark;
+      guide.onpointerleave = guide.onfocusout = () => guide.querySelectorAll('.marked').forEach(el => el.classList.remove('marked'));
+    }
+    if (!book.open) {
+      paused = g.paused;
+      ui.drop();
+      if (!atTitle()) g.paused = true;
+      book.showModal();
+    }
+    book.scrollTop = 0;
+    $('walk-close').focus({ preventScroll: true });
+  }
+  $('explore-realms').onclick = () => open();
+  $('walk-close').onclick = close;
+  book.oncancel = e => { e.preventDefault(); close(); };
+  book.onclick = e => {
+    if (e.target === book) return close();
+    if (e.target.closest('[data-hide]')) {
+      close();
+      controls(true);
+      return;
+    }
+    const item = e.target.closest('[data-step], [data-realm], [data-court], [data-realms]');
+    if (!item) return;
+    const { step, realm, court } = item.dataset;
+    if (realm && g.exploring && g.s.realm === realm) close();
+    else if (realm) change(walkSite(realm), false);
+    else if (court) change(walkSite(g.s.realm, court), true);
+    else if (step !== undefined) {
+      moveTo(g, ui, Number(step));
+      setUrl(Number(step));
+      close();
+      update();
+    } else open();
+  };
+  if (!g.exploring) return;
+  document.body.classList.add('exploring');
+  book.onkeydown = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || ui.keyActions.get(e.code) !== 'chart') return;
+    // Keep native keyboard navigation in the dialog for rebound controls.
+    if (e.code === 'Space' || e.code.startsWith('Arrow')) return;
+    e.stopPropagation();
+    e.preventDefault();
+    if (e.repeat) return;
+    if (inside.querySelector('.walk-map')) close();
+    else open('map');
+  };
+  // One tap restores a clean view. A drag can still steer or turn the camera.
+  const view = g.r.domElement;
+  let tap;
+  view.addEventListener('pointerdown', e => {
+    if (hidden && e.isPrimary) tap = e;
+  });
+  view.addEventListener('pointerup', e => {
+    if (hidden && tap?.pointerId === e.pointerId && Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) < 5)
+      controls(false);
+    if (e.isPrimary) tap = null;
+  });
+  addEventListener('keydown', e => { if (hidden && e.key === 'Tab') controls(false); });
+  $('walk-name').onclick = () => open();
+  $('walk-name').title = 'Explore realms · Esc';
+  $('walk-chart').title = 'Map · ' + ui.shortcut('chart');
+  $('walk-view').title = 'Change view · ' + ui.shortcut('wide');
+  $('walk-look').title = 'Look around' + (ui.keyActions.has('KeyL') ? '' : ' · L');
+  $('walk-chart').onclick = () => open('map');
+  $('walk-view').onclick = () => {
+    camera.reset();
+    g.practice.wide = !g.practice.wide;
+    updateBar();
+    setUrl();
+  };
+  return {
+    open, camera, update, toggleView: () => $('walk-view').click(),
+    toggleControls() { if (!g.leaving && !g.paused && !atTitle()) controls(!hidden); },
+    start() {
+      bar.hidden = false;
+      updateBar();
+      const params = new URLSearchParams(location.search);
+      const index = walkStop(params.get('at'), g.world.lay.P);
+      if (index >= 0) moveTo(g, ui, index);
+      update();
+      if (params.has('look')) camera.start();
+    },
+  };
+}

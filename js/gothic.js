@@ -420,18 +420,28 @@ export const halos = (list, time) =>
     }),
     7.5,
   );
+const VIOLET = new T.Color(0.72, 0.6, 0.86).getHex(); // smoke against an ordinary night sky
 export const smokes = (list, time) =>
   boards(
-    list,
+    list.map((l) => (l[4] === undefined ? [l[0], l[1], l[2], l[3], VIOLET] : l)),
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       fog: false,
       uniforms: { t: time },
-      vertexShader: `attribute vec4 at; varying vec2 u; varying float s; void main(){ u=uv; s=at.x*1.7+at.z; vec4 v=viewMatrix*vec4(at.xyz+vec3(.35*at.w,0.,0.),1.); v.xy+=vec2(position.x*1.25,position.y+.5)*at.w*1.7; gl_Position=projectionMatrix*v; }`,
-      fragmentShader: `varying vec2 u; varying float s; uniform float t; void main(){ float y=u.y, a=0.;
-        for(int i=0;i<3;i++){ float k=float(i); float x=.22+y*.34+sin(y*5.2-t*.8+s+k*1.9)*.13*y+sin(y*11.-t*1.3+k*2.6+s)*.045*y; float w=.022+y*.085; a+=exp(-pow((u.x-x)/w,2.))*(.5-.1*k); }
-        a*=smoothstep(0.,.07,y)*pow(1.-y,1.3)*smoothstep(1.,.8,u.x); gl_FragColor=vec4(mix(vec3(1.,.62,.3),vec3(.72,.6,.86),smoothstep(0.,.55,y)),a*.55);
+      vertexShader: `attribute vec4 at; attribute vec3 hue; varying vec2 u; varying float s; varying vec3 c; void main(){ u=uv; c=hue; s=at.x*1.7+at.z; vec4 v=viewMatrix*vec4(at.xyz+vec3(.35*at.w,0.,0.),1.); v.xy+=vec2(position.x*1.25,position.y+.5)*at.w*1.7; gl_Position=projectionMatrix*v; }`,
+      fragmentShader: `varying vec2 u; varying float s; varying vec3 c; uniform float t; void main(){
+        // The top row may interpolate just beyond the sprite. Keep the
+        // fractional power defined even on a distant, subpixel plume.
+        float y=clamp(u.y,0.,1.), a=0.;
+        for(int i=0;i<3;i++){
+          float k=float(i);
+          float x=.22+y*.34+sin(y*5.2-t*.8+s+k*1.9)*.13*y+sin(y*11.-t*1.3+k*2.6+s)*.045*y;
+          float d=(u.x-x)/(.022+y*.085);
+          a+=exp(-d*d)*(.5-.1*k);
+        }
+        a*=smoothstep(0.,.07,y)*pow(1.-y,1.3)*(1.-smoothstep(.8,1.,u.x));
+        gl_FragColor=vec4(mix(vec3(1.,.62,.3),c,smoothstep(0.,.55,y)),a*.55);
         #include <colorspace_fragment>
       }`,
     }),

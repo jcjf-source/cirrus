@@ -2,8 +2,9 @@
 // no world drops, account unlocks or combat rolls.
 import { SLOTS, SETS, SKILLS, MYTHICS, TEMPER_MAX, TALENTS, referenceRare, referenceMythic, starNear } from './data.js';
 import { SIGNATURES } from './spoils.js';
+import { savedPath, HUNT_PATHS } from './hunting_skills.js';
 
-export const TRIAL_BUILDS = {
+export let TRIAL_BUILDS = {
   finish: {
     name: 'Perfect finishers', skill: 'roar', signature: ['aurelienne', 'guest', 'parasol', 'pascal'],
     lines: 'afterd echo aspd bossd', stars: 't1 t2 t4 t7 pK c1 c3 c5 c6 cK d1 d2',
@@ -43,7 +44,7 @@ export const TRIAL_BUILDS = {
 
 // Each path starts with its signature keystone and grows one point at a
 // time. A low-level preview therefore has the same core as the full outfit.
-export const MYTHIC_BUILDS = {
+export let MYTHIC_BUILDS = {
   sever: {
     key: 'bK2', skill: 'chain',
     powers: 'daybreak soloist martyr applause blink hourglass plague',
@@ -115,7 +116,7 @@ const tips = {
   dK2: 'Spend a skill, then roll just before impact. Watch both timers.',
 };
 const soloGear = 'daybreak soloist martyr applause wing hourglass plague'.split(' ').map(id => MYTHICS.find(m => m.id === id));
-export const SOLO_BUILDS = Object.fromEntries(['none', ...Object.keys(tips)].map(id => {
+export let SOLO_BUILDS = Object.fromEntries(['none', ...Object.keys(tips)].map(id => {
   const key = id === 'none' ? null : id;
   return ['solo-' + id, {
     solo: true, key, name: key ? TALENTS[key].name : 'No keystone',
@@ -126,6 +127,55 @@ export const SOLO_BUILDS = Object.fromEntries(['none', ...Object.keys(tips)].map
     tip: tips[id] || 'One star stays unspent. Try the same fight with a keystone, then compare the two attempts in Combat report.',
   }];
 }));
+
+const swordKits = [TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS];
+const schools = {
+  gaoler: {
+    skill: 'whirl', lines: 's_fissure s_chain area gain', stars: 'c1 c3 c5 c6 c11 hK t1 t3 t5 tK e1 e2',
+    mods: { fissure: 'reaper', whirl: 'dragnet', leap: 'grapnel', chain: 'gallows', roar: 'harpoon', night: 'maiden' },
+    fragment: 'verse', socket: 'fissure', signature: ['pippin'],
+    tip: 'Fire Dragnet through the pack. Step back to tighten the chains, then use Reaper’s Sweep to gather the survivors. Grapnel rides a planted arrow.',
+  },
+  marksman: {
+    skill: 'roar', lines: 'aspd bossd echo critd', stars: 't1 t2 t4 t7 pK c1 c3 c8 c5 c6 e1 e2',
+    mods: { fissure: 'quarry', whirl: 'pinion', leap: 'twice', chain: 'cut', roar: 'dread', night: 'command' },
+    fragment: 'verse', socket: 'leap', signature: ['guest','pascal'],
+    tip: 'Keep seven metres away. Mark the target with Draw Dead, then release the third shot on the gold diamond to fire two ghost arrows.',
+  },
+  falconer: {
+    skill: 'whirl', lines: 's_whirl s_night cdr gain', stars: 'e1 e3 e5 e2 e4 t1 t2 t4 e6 eK w1 w2',
+    mods: { fissure: 'plume', whirl: 'lostfalcon', leap: 'parting', chain: 'gallows', roar: 'harpoon', night: 'greathunt' },
+    fragment: 'ash', socket: 'whirl', set: 'vigil', signature: ['aurelienne'],
+    tip: 'Loose The Lost Falcon, then Recall its three points to summon the hawks. The Great Hunt calls its own arrows home.',
+  },
+};
+const bowKits = {
+  finish: ['Third shot', 'Loose three shots in quick succession. Draw Dead before the third to give it Focus.', { fissure: 'barbs', leap: 'hunt', roar: 'encore', night: 'command' }],
+  quake: ['False Home', 'Fire In Flight, then Phantom Step to leave a feather. Recall through the quarry to the feather before it fades.', { leap: 'twice', fissure: 'quarry', whirl: 'pinion', chain: 'bells', roar: 'blood', night: 'coronet' }],
+  spin: ['Black Flock', 'Fire five arrows through the front rank, move to one side and Recall. Watch for bolts as you fire.', { whirl: 'flock', chain: 'net', roar: 'dread', leap: 'parting' }],
+  bleed: ['Razor Silk', 'Set a wire across the pack. Let them bleed before pulling the arrows back. Blood Price spends life on skills.', { chain: 'cut', roar: 'blood', leap: 'parting', whirl: 'repel' }],
+  night: ['The Royal Hunt', 'Surround the enemy, then call your royal arrows home through the pack.', { night: 'ring', chain: 'net', whirl: 'pinion', roar: 'dread' }],
+  sever: [null, 'Use your bow to cause bleeding, then cash in the wound with a wire across the pack.'],
+  toll: [null, 'Start with The Royal Hunt. Use your skills to bring the next crown of arrows back sooner.'],
+  thunder: [null, 'Drink to gain Focus before you call your arrows back.'],
+  thread: [null, 'Perfect dodge to recover your roll. Shoot, Phantom Step and shoot again for a critical hit.'],
+};
+export function dressTrials(bow) {
+  [TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS] = !bow ? swordKits : swordKits.map(list =>
+    Object.fromEntries(Object.entries(list).map(([id, t]) => {
+      const [name, tip, mods] = bowKits[id] || [];
+      const node = TALENTS[t.key];
+      const kit = { ...t, name: name || node?.name || t.name, tip: tip || node?.text || t.tip,
+        mods: mods || { fissure: 'quarry', whirl: 'pinion', leap: 'hunt', chain: 'cut', roar: 'encore', night: 'command' } };
+      if (t.powers) kit.powers = t.powers.map(m => MYTHICS.find(item => item.id === m.id));
+      if (id === 'quake') kit.stars = 'd1 d2 d4 dK c1 c3 c5 t1 d7 c6 cK t2';
+      return [id, kit];
+    })));
+  if (bow) {
+    const paths = Object.entries(schools).map(([id, kit]) => [id, { ...kit, name: HUNT_PATHS[id].name, huntPath: id }]);
+    TRIAL_BUILDS = { ...Object.fromEntries(paths), ...TRIAL_BUILDS };
+  }
+}
 
 export const BASELINE = {
   name: 'Rares only', signature: [], lines: 'life armour inc dmg', stars: '', mods: {},
@@ -178,5 +228,5 @@ export function trialChoices(hero, level, trial, eclipse) {
   const unlocked = key => SKILLS[key].lvl <= level;
   const mods = Object.fromEntries(Object.entries(trial?.mods || hero.mods).filter(([key]) => unlocked(key)));
   const socket = trial === BASELINE ? null : trial ? { id: trial.fragment, skill: trial.socket, eclipse: !!eclipse } : hero.socket;
-  return { pts, talents, mods, socket: socket && unlocked(socket.skill) ? { ...socket } : null };
+  return { pts, talents, mods, ...savedPath(hero, trial || hero), socket: socket && unlocked(socket.skill) ? { ...socket } : null };
 }

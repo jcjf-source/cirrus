@@ -7,6 +7,8 @@ import { unpack } from './mesh.js';
 import { engraving } from './filigree.js';
 import { BONES, FRAMES, SIZE } from './herorig.js';
 import { Cape, Waistcloth, rags } from './cloth.js';
+import { fitFalconer } from './falconer.js';
+import { equipBow, poseBow } from './warbow.js';
 import { Feet, Limbs, V, glide, row, smooth, spring } from './limbs.js';
 import { ELBOW, RUN as GAIT, STEP, TURN } from './moves.js';
 import mesh from './mesh/hero.js';
@@ -298,8 +300,9 @@ export function pendingOutfit(look, sword) {
 }
 
 export class Hero extends Limbs {
-  constructor(scene, fitting = false) {
+  constructor(scene, fitting = false, archer = false) {
     super();
+    this.archer = archer;
     this.fitting = fitting;
     this.root = new T.Group();
     this.body = new T.Group();
@@ -353,13 +356,14 @@ export class Hero extends Limbs {
         this.body.add(s);
         return s;
       };
-    for (const [k, l] of Object.entries(BUILD.lean)) for (const n of this.j[k] ? [k] : [k + 'R', k + 'L']) this.j[n].scale.set(...(l.length ? l : [l, 1, l]));
+    if (!archer) for (const [k, l] of Object.entries(BUILD.lean)) for (const n of this.j[k] ? [k] : [k + 'R', k + 'L']) this.j[n].scale.set(...(l.length ? l : [l, 1, l]));
     const far = skin(this.sil, 1);
     far.castShadow = true;
     this.skins = { far, body: skin(mat, 2), glow: skin(this.gems, 2) };
+    if (archer) this.skins.glow.geometry = NOTHING; // warm-up draws even hidden effects
     far.userData.sil = 1;
 
-    this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), { len: 0.98, wide: 0.42, flare: 0.44, torn: 1 });
+    this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), archer ? { len: .85, wide: .35, flare: .32, torn: 1 } : { len: 0.98, wide: 0.42, flare: 0.44, torn: 1 });
     // it hangs on the mantle's mesh, which stands still in the world, so that they are always shown together
     this.waist = new Waistcloth(charMat(RIM, 0.07), this.j, Object.fromEntries(Object.entries(BONES).map(([k, i]) => [k, FRAMES[i].o])));
     for (const cloth of [this.cape, this.waist]) cloth.m.material.userData.u.uWet = this.wet; // one tide for all of him
@@ -423,6 +427,7 @@ export class Hero extends Limbs {
     if (key === this.worn && !this.retryOutfit) return;
     this.worn = key;
     this.retryOutfit = false;
+    if (this.archer) return this.applyLook(look);
     // Each suit can finish independently. An old request cannot change a newer outfit.
     for (const suit of new Set(SLOTS.map(s => suitOf(look, s)))) {
       if (suit && !gear(suit)) fetchGear(suit).then(() => {
@@ -436,6 +441,7 @@ export class Hero extends Limbs {
     this.applyLook(look);
   }
   applyLook(look) {
+    if (this.archer) return fitFalconer(this, look);
     const S = this.skins,
       body = dress(look, 'main', this.fitting),
       low = dress(look, 'low'),
@@ -468,6 +474,7 @@ export class Hero extends Limbs {
     if (L.cape) for (const cloth of [this.cape, this.waist]) cloth.dye(L.cape);
   }
   setSword(base, rarity) {
+    if (this.archer) return equipBow(this, base, rarity);
     const g = swordGeo(base, rarity),
       key = (this.held = base + '_' + rarity);
     // one that has to be fetched first: a plain one until then
@@ -489,6 +496,7 @@ export class Hero extends Limbs {
     this.bladeMat.userData.u.uVein.value.set(EDGE[rarity]).multiplyScalar(1.5);
   }
   play(name, dur) {
+    this.bowAction = null;
     const c = (this.clip = CLIPS[name]),
       F = this.from;
     this.cname = name;
@@ -506,6 +514,14 @@ export class Hero extends Limbs {
   }
   stop() {
     this.clip = null;
+    this.bowAction = null;
+  }
+  drawBow(action) {
+    this.clip = null;
+    this.cname = 'bow';
+    this.bowAction = action;
+    this.ct = 0;
+    this.cd = action.dur;
   }
   // A blow lands: rock back along (dirX, dirZ), the world direction the blow travels. power 1 is an ordinary hit, 2 a heavy one.
   // Purely visual, works on top of any action, never changes a clip's timing.
@@ -594,7 +610,7 @@ export class Hero extends Limbs {
       O.x = this.tumble;
     } else if (O.x > 0 && (glide(O, TAU, 24, dt), O.x > TAU - 0.03)) O.x = O.v = 0;
     const over = O.x;
-    const act = this.clip ? 1 : 0,
+    const act = this.clip || this.bowAction ? 1 : 0,
       idle = (1 - spd) * (1 - this.wide);
     this.wide = glide((this.s.wide ??= { x: 0, v: 0 }), act, act ? 22 : 12, dt);
 
@@ -696,44 +712,47 @@ export class Hero extends Limbs {
     );
     this.head.quaternion.slerp(q0.setFromEuler(EU.set(mo.nP + s.nod.x - s.push.x * 0.4, mo.nY, mo.nR - (s.roll.x + s.side.x) * 0.6)), g);
 
-    // blade frame
-    const own = (q) => P[q] + (mo[q] - RUN[q]) * g,
-      ya = own('a'),
-      pp = own('p') + (act ? 0 : br * 0.012 * idle - s.push.x * 0.4),
-      ca = Math.cos(ya),
-      sa = Math.sin(ya),
-      cp = Math.cos(pp),
-      sp = Math.sin(pp),
-      cr = Math.cos(own('r')),
-      sr = Math.sin(own('r'));
-    Y.set(sa * cp, sp, ca * cp);
-    X.set(ca * cr - sa * sp * sr, cp * sr, -sa * cr - ca * sp * sr).normalize();
-    if (round) {
-      Y.lerp(H.set(row(TURN.byx, A.u), row(TURN.byy, A.u), row(TURN.byz, A.u)), round * g).normalize();
-      X.lerp(H.set(row(TURN.bxx, A.u), row(TURN.bxy, A.u), row(TURN.bxz, A.u)), round * g);
-      X.addScaledVector(Y, -X.dot(Y)).normalize();
+    if (this.archer) poseBow(this, dt, t, spd, over);
+    else {
+      // blade frame
+      const own = (q) => P[q] + (mo[q] - RUN[q]) * g,
+        ya = own('a'),
+        pp = own('p') + (act ? 0 : br * 0.012 * idle - s.push.x * 0.4),
+        ca = Math.cos(ya),
+        sa = Math.sin(ya),
+        cp = Math.cos(pp),
+        sp = Math.sin(pp),
+        cr = Math.cos(own('r')),
+        sr = Math.sin(own('r'));
+      Y.set(sa * cp, sp, ca * cp);
+      X.set(ca * cr - sa * sp * sr, cp * sr, -sa * cr - ca * sp * sr).normalize();
+      if (round) {
+        Y.lerp(H.set(row(TURN.byx, A.u), row(TURN.byy, A.u), row(TURN.byz, A.u)), round * g).normalize();
+        X.lerp(H.set(row(TURN.bxx, A.u), row(TURN.bxy, A.u), row(TURN.bxz, A.u)), round * g);
+        X.addScaledVector(Y, -X.dot(Y)).normalize();
+      }
+      Z.crossVectors(X, Y);
+      this.sword.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z));
+      this.sword.position.set(
+        lerp(sa * P.rc * cp, own('px'), P.rs),
+        lerp(0.36 + sp * P.rc * 0.8, own('py') + this.breath, P.rs),
+        lerp(ca * P.rc * cp + 0.1, own('pz'), P.rs),
+      );
+      // never further from his shoulder than his arm is long
+      H.copy(this.sword.position).addScaledVector(Y, -0.12).sub(this.sh.R);
+      const far = H.length(),
+        most = (SIZE.arm + SIZE.fore + SIZE.palm * 0.6);
+      if (far > most) this.sword.position.addScaledVector(H, most / far - 1);
+      this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE.lerpVectors(TUCK_R, POLE_R, this.wide).lerp(RUN_R, g), Y);
+      // the free hand pumps against the leading leg
+      const pump = -swing * spd;
+      H.set(
+        0.385 + this.wide * 0.01 - Math.max(0, pump) * 0.1,
+        lerp(-0.212, -0.03, this.wide) + spd * 0.2 + pump * 0.13 + this.breath,
+        0.05 + spd * 0.05 + pump * 0.33 - this.wide * 0.05,
+      );
+      this.arm('L', G.copy(this.sword.position).addScaledVector(Y, lerp(-0.5, mo.lo, g)), G2.copy(H), P.lh, POLE.lerpVectors(TUCK_L, POLE_L, Math.max(this.wide, P.lh)).lerp(RUN_L, g), Y);
     }
-    Z.crossVectors(X, Y);
-    this.sword.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z));
-    this.sword.position.set(
-      lerp(sa * P.rc * cp, own('px'), P.rs),
-      lerp(0.36 + sp * P.rc * 0.8, own('py') + this.breath, P.rs),
-      lerp(ca * P.rc * cp + 0.1, own('pz'), P.rs),
-    );
-    // never further from his shoulder than his arm is long
-    H.copy(this.sword.position).addScaledVector(Y, -0.12).sub(this.sh.R);
-    const far = H.length(),
-      most = (SIZE.arm + SIZE.fore + SIZE.palm * 0.6);
-    if (far > most) this.sword.position.addScaledVector(H, most / far - 1);
-    this.arm('R', G.copy(this.sword.position).addScaledVector(Y, -0.12), G, 1, POLE.lerpVectors(TUCK_R, POLE_R, this.wide).lerp(RUN_R, g), Y);
-    // the free hand pumps against the leading leg
-    const pump = -swing * spd;
-    H.set(
-      0.385 + this.wide * 0.01 - Math.max(0, pump) * 0.1,
-      lerp(-0.212, -0.03, this.wide) + spd * 0.2 + pump * 0.13 + this.breath,
-      0.05 + spd * 0.05 + pump * 0.33 - this.wide * 0.05,
-    );
-    this.arm('L', G.copy(this.sword.position).addScaledVector(Y, lerp(-0.5, mo.lo, g)), G2.copy(H), P.lh, POLE.lerpVectors(TUCK_L, POLE_L, Math.max(this.wide, P.lh)).lerp(RUN_L, g), Y);
 
     // Feet: planted in the world, and lifted by his stride, by a new stance, or because he has turned too far over them. In the air
     // or spinning they go with him.
@@ -798,6 +817,6 @@ export class Hero extends Limbs {
       this.waist.update(dt, this.root, spd * 5, this.gale * 0.8);
     }
     this.b.set(0, 0.45, 0).applyMatrix4(this.sword.matrixWorld);
-    this.t.set(0, 2.4, 0).applyMatrix4(this.sword.matrixWorld);
+    this.t.set(0, this.archer ? 1.02 : 2.4, 0).applyMatrix4(this.sword.matrixWorld);
   }
 }

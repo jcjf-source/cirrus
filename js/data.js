@@ -3,11 +3,16 @@ import { ORCHARD_FOES } from './orchard.js';
 import { SHELF_FOES } from './shelf.js';
 import { LAMP_FOES } from './lamplit.js';
 import { STAIR_FOES } from './stairway.js';
+import { skies } from './realm_skies.js';
+import { HUNT } from './hunting_skills.js';
+import { dressSpoils } from './spoils.js';
+import { dressStars } from './stars.js';
+import { dressGear } from './items.js';
 export * from './items.js';
 export * from './stars.js';
 export * from './realms.js';
 
-export const SKILLS = {
+const GLADIATOR = {
   fissure: {
     tags: ['Strike', 'Area', 'Line'],
     name: 'Earthsplitter',
@@ -109,9 +114,21 @@ export const SKILLS = {
   },
 };
 export const CLASSES = {
-  gladiator: { name: 'Gladiator', weapon: 'sword', skills: ['fissure', 'whirl', 'leap', 'chain', 'roar', 'night'] },
+  gladiator: { name: 'Gladiator', weapon: 'sword', skills: Object.keys(GLADIATOR), book: GLADIATOR },
+  huntsman: { name: 'Huntsman', weapon: 'bow', skills: Object.values(HUNT).map(s => s.action), book: HUNT },
 };
 export const ORDER = CLASSES.gladiator.skills;
+// The combat bar and the inventory describe the single hero loaded into this
+// page. Recruitment, imports and recovery can read many different heroes at
+// once, and always resolve their books by job, independently of this view.
+export let SKILLS = GLADIATOR;
+export const skillsFor = hero => hero?.job === 'huntsman' ? HUNT : GLADIATOR;
+export function selectClass(hero) {
+  SKILLS = skillsFor(hero);
+  dressStars(SKILLS === HUNT);
+  dressGear(SKILLS === HUNT);
+  dressSpoils(SKILLS === HUNT);
+}
 
 export const FOES = {
   ...SHELF_FOES, ...ORCHARD_FOES, ...LAMP_FOES, ...STAIR_FOES,
@@ -147,6 +164,7 @@ export const ELITE_NAMES = ['Mercy', 'Grace', 'Patience', 'Comfort', 'Clemency',
 // style: which builder raises the islands (none is the old silk-and-lacquer one). bright: white ground under a white sky (porcelain.js);
 // warnings on it are drawn in stronger ink, and it has petals and heaps of cloud where the other styles have embers and a storm. away: how much sun is left on what faces away from it.
 export const PALETTES = {
+  ...skies,
   halcyon: {
     style: 'halcyon',
     turn: -0.7,
@@ -168,17 +186,18 @@ export const PALETTES = {
     away: [0.165, 0.172, 0.21],
     shade: [0.055, 0.06, 0.082],
   },
-  // the Cloister of Candles: worn marble under a night sky, lit from below by gold cloud and from everywhere by wax
+  // the Cloister of Candles: soot and umber stone under a charcoal sky. Only wax and flame are bright, and the last warmth lies low in the cloud
   cloister: {
     style: 'cloister',
     plain: true,
     turn: -0.7,
     view: { pitch: 0.63, dist: 24, fov: 43 },
-    sky: [0x080c1a, 0x3c3a46, 0x161c2e],
+    sky: [0x060b16, 0x323d49, 0x121b28],
     stars: true,
-    fog: 0x7d6350,
-    sea: 0x2b2420,
-    cloud: [0xeeb268, 0x4c4a55, 0x0c111f],
+    milky: true,
+    fog: 0x2a3340,
+    sea: 0x1b222d,
+    cloud: [0x8290a2, 0x303c4c, 0x0d141e],
     grass: [0x2c2822, 0x575040],
     path: 0xa89c86,
     leaf: [0xc8842c, 0xf0c070],
@@ -186,13 +205,14 @@ export const PALETTES = {
     ruins: [[0x4d463c, 0xb0a48e], 0xa89c86, 0xb8ab94],
     rock: [0x2b2724, 0x7d7264],
     crystal: 0xe8b04a,
-    sun: 0xffeed2,
-    hemi: [0xb4b6c4, 0x7c6048],
-    light: { dir: [-11, 20, 19], sun: 2.2, sky: 0.92 },
-    orb: { dir: [0.36, 0.2, -0.91], size: 0.03 },
-    grade: { ao: 1.15, low: [0.97, 0.97, 1.04], high: [1.04, 1.0, 0.93], sat: 0.94 },
+    sun: 0xf3e6da,
+    hemi: [0x8596c0, 0x574e4b],
+    light: { dir: [-11, 20, 19], sun: 1.3, sky: 0.9 },
+    mist: 40, // how near the night air begins to take the colour out of things
+    orb: { dir: [0.86, 0.42, -0.3], size: 0.026 },
+    grade: { ao: 1.15, low: [0.94, 0.97, 1.06], high: [1.06, 1.0, 0.9], sat: 1, glow: 0.34 },
     away: [0.17, 0.16, 0.19],
-    shade: [0.07, 0.055, 0.045],
+    shade: [0.045, 0.047, 0.07],
   },
   // the Rose Window Reliquary: black stone under a violet sky, and red glass with something burning behind it
   reliquary: {
@@ -229,9 +249,9 @@ export const PALETTES = {
     // As on the Shelf. duel: how much further back an upright phone stands in a boss fight, where the Orchards' lanes run wide
     view: { pitch: 0.76, dist: 22, fov: 40, duel: 10.2 },
     sky: [0x9db3c1, 0xfaf0da, 0xc3d1d8],
-    fog: 0xf1ede2,
-    sea: 0xe6e8e6,
-    cloud: [0xfffcf2, 0xafbbc2, 0x95a3ac],
+    fog: 0xeee7da,
+    sea: 0xd2dee0,
+    cloud: [0xfffcf2, 0x9eacb7, 0x74869b],
     grass: [0xa3ab90, 0xced5b9],
     path: 0xe4dfd3,
     leaf: [0xe9a9b4, 0xfbdadd],
@@ -240,12 +260,12 @@ export const PALETTES = {
     rock: [0x77777a, 0xc4c0b8],
     crystal: 0xf0c060,
     sun: 0xfff4e2,
-    hemi: [0xf4f7fb, 0xe9e2d6],
-    light: { dir: [-20, 26, 11], sun: 2.2, sky: 1.5 },
+    hemi: [0xe3f1fb, 0xded2c0],
+    light: { dir: [-23, 21, 11], sun: 2.43, sky: 1.12 },
     orb: { dir: [0.3, 0.3, -0.9], size: 0.05 },
-    grade: { low: [0.985, 0.995, 1.02], high: [1.01, 1.0, 0.975], vig: [0.93, 0.93, 0.94], sat: 1, expo: 1.0, con: 1.05 },
-    away: [0.55, 0.56, 0.6],
-    shade: [0.42, 0.42, 0.46],
+    grade: { low: [0.985, 0.995, 1.03], high: [1.01, 1.0, 0.975], vig: [0.9, 0.91, 0.94], sat: 1.07, expo: .96, con: 1.055, ao: 1.18 },
+    away: [0.415, 0.44, 0.5],
+    shade: [0.25, 0.27, 0.345],
   },
   dawn: {
     sky: [0x232f4c, 0xc79a84, 0x5f6684],
@@ -262,6 +282,50 @@ export const PALETTES = {
     light: { dir: [-23, 23, 9], sun: 3.3, sky: 0.55 },
     orb: { dir: [0.3, 0.14, -0.94], size: 0.045 },
     grade: { low: [0.95, 0.96, 1.08], high: [1.025, 0.995, 0.96] },
+  },
+  salt: {
+    style: 'salt',
+    turn: 0,
+    view: { pitch: 0.68, dist: 24, fov: 43 },
+    sky: [0x2a3944, 0xa9bebc, 0x637b81],
+    fog: 0x9db7ba,
+    sea: 0x354e57,
+    cloud: [0xd5e1de, 0x738c90, 0x2a3a48],
+    grass: [0x817972, 0xc9c0ab],
+    path: 0xd5ccba,
+    leaf: [0xacc7ce, 0xd2e7dd],
+    mote: [0x92c2c9, 0xcfdfdc],
+    rock: [0x27363a, 0x807e78],
+    crystal: 0xc7a161,
+    sun: 0xfff2d8,
+    hemi: [0xc1d4df, 0x566665],
+    light: { dir: [-26, 25, -9], sun: 2.26, sky: 1.22 },
+    orb: { dir: [-0.62, 0.35, -0.69], size: 0.036 },
+    grade: { ao: 1.12, low: [0.94, 1, 1.04], high: [1.03, 1, 0.96], sat: 0.94, con: 1.045 },
+    away: [0.16, 0.21, 0.24],
+    shade: [0.04, 0.052, 0.065],
+  },
+  meridian: {
+    style: 'meridian',
+    turn: 0,
+    view: { pitch: 0.71, dist: 25, fov: 43 },
+    sky: [0x384658, 0xffe3a9, 0xa49e98],
+    fog: 0xe7caa3,
+    sea: 0x575866,
+    cloud: [0xffe6af, 0xb0a08b, 0x424759],
+    grass: [0x594835, 0xa88d65],
+    path: 0xe3d2ae,
+    leaf: [0xe1b475, 0xf9d093],
+    mote: [0xdb9141, 0xffe5ad],
+    rock: [0x383137, 0x887864],
+    crystal: 0xd39436,
+    sun: 0xffeed3,
+    hemi: [0xc3cbe5, 0xaa8973],
+    light: { dir: [25, 23, -14], sun: 2.9, sky: 0.91 },
+    orb: { dir: [0.76, 0.27, -0.59], size: 0.066 },
+    grade: { ao: 1.13, low: [0.99, 0.985, 1.055], high: [1.03, 1.0, 0.955], con: 1.05, sat: 0.98 },
+    away: [0.185, 0.174, 0.19],
+    shade: [0.068, 0.052, 0.046],
   },
   noon: {
     sky: [0x173250, 0xa9b4a6, 0x4a6c84],

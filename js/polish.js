@@ -1,7 +1,7 @@
 // Polished marble. A floor made with polish() has the world in it: on the best picture the scene is drawn once more from under the
 // floor and laid into the stone, and on the others the stone is given a sky to shine with. Every tile is set a hair out of true,
 // so that what is mirrored breaks at the joints and the light runs over the floor as he walks. Looks only, no rules.
-import { T, EASY } from './gfx.js';
+import { T, EASY, REFLECTED } from './gfx.js';
 import { rel } from './lift.js';
 import { NOISE } from './fxkit.js';
 
@@ -18,6 +18,10 @@ const U = {
   uGleam: { value: new T.Color() },
   uVeil: NOISE,
 };
+
+// The sea samples the same reflection as glazed stone, with a different
+// normal and a moving shoreline. Low graphics settings keep the sky only.
+export const reflection = { uMirror: U.uMirror, uMirrorM: U.uMirrorM, uMirrorOn: U.uMirrorOn };
 
 // tiles: how many of them the picture is wide, and how far the first is moved over
 export function polish(m, tiles) {
@@ -36,7 +40,9 @@ export function polish(m, tiles) {
               vec2 id=floor((vMapUv-.5)*TILES.x+TILES.y); up.xz+=(fract(sin(vec2(dot(id,vec2(12.9898,78.233)),dot(id,vec2(39.346,11.135))))*43758.5453)-.5)*.018;
             #endif
             up=normalize(up);
-            float veil=texture2D(uVeil,vFP.xz*.05).r, away=1.-max(dot(up,look),0.), F=.5+.45*away*away*away*away;
+            // Let the veins and coloured inlays read from above. The
+            // glaze still catches a full reflection at a grazing angle.
+            float veil=texture2D(uVeil,vFP.xz*.05).r, away=1.-max(dot(up,look),0.), F=.22+.73*away*away*away;
             vec3 to=reflect(-look,up), seen=mix(uLow,uTop,smoothstep(.1,.9,to.y));
             float level=uMirrorOn*smoothstep(.16,.08,abs(vFP.y))*smoothstep(.8,.95,vGn.y);
             if(level>0.){ vec4 q=uMirrorM*vec4(vFP,1.); seen=mix(seen,min(textureLod(uMirror,q.xy/q.w+up.xz*.14,.05+veil).rgb,vec3(2.4)),level); }
@@ -65,7 +71,7 @@ const V = () => new T.Vector3(),
 
 // Half of what the camera finds lies on the floor or under it and could never show in it: lawns, joints, rings, the sea of clouds.
 // While the mirror is drawn nothing gets past that does not reach above the floor. Whatever moves by its own shader is left be.
-let easy = false;
+let easy = false, cutoff = NEAR;
 {
   const F = T.Frustum.prototype,
     sees = F.intersectsObject,
@@ -79,7 +85,7 @@ let easy = false;
         wide = Math.max(max.x - min.x, max.z - min.z);
       if (o.material.isShaderMaterial) return wide > 400 && max.y + e[13] < 5;
       b.addVectors(min, max).multiplyScalar(0.5);
-      if (e[13] + e[1] * b.x + e[5] * b.y + e[9] * b.z + (Math.abs(e[1]) * (max.x - min.x) + Math.abs(e[5]) * (max.y - min.y) + Math.abs(e[9]) * (max.z - min.z)) / 2 >= NEAR) return false;
+      if (e[13] + e[1] * b.x + e[5] * b.y + e[9] * b.z + (Math.abs(e[1]) * (max.x - min.x) + Math.abs(e[5]) * (max.y - min.y) + Math.abs(e[9]) * (max.z - min.z)) / 2 >= cutoff) return false;
       // nor may the stairs carry any corner of it up into sight (lift.js)
       for (const x of [min.x, b.x, max.x])
         for (const z of [min.z, b.z, max.z]) if (rel(e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]) > 0.1) return false;
@@ -94,6 +100,7 @@ export class Mirror {
   constructor(hdr) {
     this.hdr = hdr;
     this.cam = new T.PerspectiveCamera();
+    this.cam.layers.enable(REFLECTED);
     this.on = false;
   }
   // the sky of a new island
@@ -121,26 +128,28 @@ export class Mirror {
     }
   }
   // hide: what must not be seen in the floor
-  draw(r, scene, cam, hide = []) {
+  draw(r, scene, cam, hide = [], level = 0) {
     U.uMirrorOn.value = 0;
     if (!this.rt || !this.on) return;
     cam.updateMatrixWorld();
     const c = this.cam;
     eye.setFromMatrixPosition(cam.matrixWorld);
-    if (eye.y < 0.5) return;
-    // the same view, stood on its head under the floor
+    if (eye.y < level + 0.5) return;
+    // Reflect about the actual surface. The ink lies a storey below
+    // the press, while polished tile lies on the floor itself.
     at.set(0, 0, -1).transformDirection(cam.matrixWorld).add(eye);
     up.set(0, 1, 0).transformDirection(cam.matrixWorld).reflect(G);
-    c.position.set(eye.x, -eye.y, eye.z);
+    c.position.set(eye.x, 2 * level - eye.y, eye.z);
     c.up.copy(up);
-    c.lookAt(at.x, -at.y, at.z);
+    c.lookAt(at.x, 2 * level - at.y, at.z);
     c.near = cam.near;
     c.far = cam.far;
     c.updateMatrixWorld();
     c.projectionMatrix.copy(cam.projectionMatrix);
     U.uMirrorM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
     // everything under the floor is cut away by leaning the near plane onto it (Lengyel)
-    plane.setFromNormalAndCoplanarPoint(G, up.set(0, NEAR, 0)).applyMatrix4(c.matrixWorldInverse);
+    cutoff = level + NEAR;
+    plane.setFromNormalAndCoplanarPoint(G, up.set(0, cutoff, 0)).applyMatrix4(c.matrixWorldInverse);
     clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
     const e = c.projectionMatrix.elements;
     q.set((Math.sign(clip.x) + e[8]) / e[0], (Math.sign(clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]);

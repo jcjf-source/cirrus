@@ -1,10 +1,34 @@
-// Keep one draw per mesh part. A long rail can wind around five islands,
-// so a single bounding sphere is a poor test for which bays to submit.
+// A long rail can wind around five islands. Keep a batch for the bays
+// close to the camera and at most one more for those in the distance.
 import { T } from './gfx.js';
 import { height, level } from './lift.js';
+import { distantModel, detailDistance } from './thrift.js';
 
 const matrix = new T.Matrix4(), eye = new T.Frustum(), bound = new T.Sphere();
 const small = /(?:Rail|Bridge|Apron|Newel|Anchor|Cascade|Balcony|Flowers|Tools|Folio|Tapers|Remains|Shard|Wreck)$/;
+
+function batch(mesh, src) {
+  const seen = new Int32Array(mesh.count).fill(-1);
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  mesh.frustumCulled = false;
+  let n = 0, changed = false;
+  return {
+    add(i) {
+      if (seen[n] !== i) {
+        seen[n] = i;
+        mesh.instanceMatrix.array.set(src.subarray(i * 16, i * 16 + 16), n * 16);
+        changed = true;
+      }
+      n++;
+    },
+    finish() {
+      if (changed) mesh.instanceMatrix.needsUpdate = true;
+      mesh.visible = (mesh.count = n) > 0;
+      n = 0;
+      changed = false;
+    },
+  };
+}
 
 function visibleInstances(mesh, name) {
   const geometry = mesh.geometry;
@@ -13,33 +37,39 @@ function visibleInstances(mesh, name) {
   // full-resolution pass for the trim on those walls adds little.
   if (small.test(name)) mesh.castShadow = false;
   const margin = mesh.castShadow ? 2.5 : 0.22;
-  const src = mesh.instanceMatrix.array.slice(), seen = new Int32Array(mesh.count).fill(-1);
+  const src = mesh.instanceMatrix.array.slice(), near = batch(mesh, src);
+  const low = !mesh.castShadow && mesh.count > 12 && distantModel(geometry);
+  let far;
+  if (low) {
+    const copy = new T.InstancedMesh(low, mesh.material, mesh.count);
+    copy.name = name + '-far';
+    copy.receiveShadow = mesh.receiveShadow;
+    mesh.parent.add(copy);
+    far = batch(copy, src);
+  }
   const volumes = Array.from({ length: mesh.count }, (_, i) => {
     mesh.getMatrixAt(i, matrix);
     const sphere = geometry.boundingSphere.clone().applyMatrix4(matrix);
     // Stair bridges bend with the floor, up to half a metre per metre.
     if (name.endsWith('Bridge') || name.endsWith('Rail')) sphere.radius *= 1.15;
     sphere.radius += margin;
-    return sphere;
+    return { sphere, scale: Math.max(1, matrix.getMaxScaleOnAxis()), far: false };
   });
-  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  mesh.frustumCulled = false;
-  return offset => {
-    let n = 0, changed = false;
-    for (let i = 0; i < volumes.length; i++) {
-      bound.copy(volumes[i]);
+  return (offset, position, limit) => {
+    instance: for (let i = 0; i < volumes.length; i++) {
+      const item = volumes[i];
+      bound.copy(item.sphere);
       const c = bound.center;
       c.y += height(c.x, c.z) - offset;
-      if (!eye.intersectsSphere(bound)) continue;
-      if (seen[n] !== i) {
-        seen[n] = i;
-        mesh.instanceMatrix.array.set(src.subarray(i * 16, i * 16 + 16), n * 16);
-        changed = true;
-      }
-      n++;
+      // These centres are already lifted. The general sphere test in
+      // lift.js would move them up a second time on the high balconies.
+      for (const plane of eye.planes)
+        if (plane.distanceToPoint(c) < -bound.radius) continue instance;
+      if (far) item.far = position.distanceTo(c) > limit * item.scale + (item.far ? -2 : 2);
+      (item.far ? far : near).add(i);
     }
-    if (changed) mesh.instanceMatrix.needsUpdate = true;
-    mesh.visible = (mesh.count = n) > 0;
+    near.finish();
+    far?.finish();
   };
 }
 
@@ -47,14 +77,14 @@ export function nightVisibility() {
   const batches = [];
   return {
     track(group) {
-      for (const m of group.children) batches.push(visibleInstances(m, group.name));
+      for (const m of [...group.children]) batches.push(visibleInstances(m, group.name));
     },
     prepare(camera) {
       camera.updateMatrixWorld();
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       eye.setFromProjectionMatrix(matrix);
-      const offset = level();
-      for (const draw of batches) draw(offset);
+      const offset = level(), limit = detailDistance(camera);
+      for (const draw of batches) draw(offset, camera.position, limit);
     },
   };
 }

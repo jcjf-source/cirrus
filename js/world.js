@@ -1,64 +1,42 @@
 // The sky, the floating islands, and where feet may go.
 import { T, glowMat, pbr, Geo, rng, noise, TAU, clamp, at, ico, disposeTree } from './gfx.js';
-import { PALETTES, ISLES } from './data.js';
-import { thrift } from './thrift.js';
+import { PALETTES } from './data.js';
+import { clampToLand, floorAt, reachAt, rim } from './footprint.js';
+import { exitDirection } from './promenade.js';
+import { thrift, sceneryDetail } from './thrift.js';
 import { parcels, lots, fix } from './parcel.js';
-import { propMat } from './props.js';
+import { propMat, hero } from './props.js';
 import { Land, TURF, PLAIN, GLOW, cliff, hangings, paving, landMat, plantMat, tuftGeo, flowerGeo, wind, smooth } from './land.js';
 import { skyDome, cloudSea, collar, cumulus, storm, shafts, SEA, GAIN } from './sky.js';
 import { Scenery, chestMesh, pagoda } from './scenery.js';
 import { Halcyon, folly } from './halcyon.js';
 import { galleon } from './galleon.js';
 import { pools } from './firelight.js';
+import { sceneryBundle } from './scenery_load.js';
+import { sheet } from './painted.js';
 
-/* ---------- layout ---------- */
-export function layout(seed, first, turn = 0, length = null, venue = null) {
-  const R = rng(seed),
-    P = [{ x: 0, z: 0, r: 8.5, kind: 'dock', a: 0 }],
-    B = [];
-  const n = first ? 3 : (length ?? 3 + ((R() * 2) | 0)),
-    kinds = first ? ['meadow', 'ruins', 'grove'] : [];
-  let ang = R(-0.35, 0.35);
-  const place = (from, r, a, kind) => {
-    const f = P[from],
-      d = f.r + r + R(5, 7.5);
-    P.push({ x: f.x + Math.sin(a) * d, z: f.z - Math.cos(a) * d, r, kind, a });
-    B.push({ a: from, b: P.length - 1, w: 1.9 });
-    return P.length - 1;
-  };
-  let last = 0;
-  for (let i = 0; i < n; i++) {
-    last = place(last, R(12, 14), ang, kinds[i] || R.pick(['meadow', 'ruins', 'grove']));
-    ang = clamp(ang + R(0.35, 0.8) * (ang > 0 ? -1 : 1), -0.8, 0.8);
-  }
-  place(last, 16.5, ang * 0.4, 'sanctum');
-  P[P.length - 1].boss = true;
-  // a side island with a guarded chest, on whichever side has the most room
-  let best = null;
-  for (let i = 1; i <= n; i++)
-    for (const s of [-1, 1]) {
-      const f = P[i],
-        a = f.a + s * 1.45,
-        r = 8,
-        d = f.r + r + 6,
-        x = f.x + Math.sin(a) * d,
-        z = f.z - Math.cos(a) * d;
-      const gap = Math.min(...P.map((q, j) => (j === i ? 99 : Math.hypot(q.x - x, q.z - z) - q.r - r)));
-      if (!best || gap > best.gap) best = { gap, i, x, z, r, a };
-    }
-  if (best && best.gap > 2.5) {
-    P.push({ x: best.x, z: best.z, r: best.r, kind: 'vault', a: best.a });
-    B.push({ a: best.i, b: P.length - 1, w: 1.5 });
-  }
-  // the whole chain swings round the dock; what faces the camera on each island goes on facing it
-  if (turn)
-    for (const p of P) {
-      const { x, z } = p;
-      p.x = x * Math.cos(turn) - z * Math.sin(turn);
-      p.z = x * Math.sin(turn) + z * Math.cos(turn);
-      p.a += turn;
-    }
-  return { P, B, seed, venue, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
+export { layout } from './realm_layout.js';
+
+// The larger sets have their own floor, crossings and horizon. Fetch their
+// builders only when visiting, including a direct visit from Practice.
+const builders = {
+  salt: ['sea', () => import('./silent_sea.js')],
+  meridian: ['hours', () => import('./court_of_hours.js')],
+  ivory: ['ivory', () => import('./ivory_throne.js'), 'runner-ivory'],
+  foundry: ['foundry', () => import('./foundry.js')],
+  archive: ['archive', () => import('./archive.js'), 'scroll-archive'],
+  winter: ['winter', () => import('./winter.js'), 'glass-winter'],
+  garden: ['garden', () => import('./garden.js')],
+  unsetting: ['unsetting', () => import('./unsetting.js')],
+};
+const settings = new Map();
+export function loadSetting(style) {
+  if (!Object.hasOwn(builders, style)) return null;
+  const [id, source, ...optional] = builders[style];
+  const tiles = ['floor-' + id, ...optional].map(name => sheet('art/prop/' + name + '.jpg', true).catch(() => null));
+  return sceneryBundle([source(), ...tiles], ([{ build }, ...textures]) => {
+    settings.set(style, w => build(w, ...textures.map(t => t?.image)));
+  });
 }
 
 // Over a storm the air is full of things that burned: gold dust hanging in the light, flakes of ash with an ember still in them, and now and then a petal
@@ -128,22 +106,36 @@ class Ground {
     const stage = (next) => progress?.(done++, P.length + 7, next);
     stage('Painting the sky');
     this.sky();
-    this.clouds();
+    const set = this.setting = settings.get(this.pal.style)?.(this);
+    if (!set?.ocean) this.clouds();
     yield;
     for (let i = 0; i < P.length; i++) {
       stage('Raising island ' + (i + 1) + ' of ' + P.length);
-      yield* this.island(P[i], i);
+      if (set) {
+        set.island(P[i], i);
+        yield;
+      } else yield* this.island(P[i], i);
     }
     stage('Building bridges');
-    for (const b of B) this.bridge(b);
+    for (const b of B) if (!b.joined) {
+      if (set) set.bridge(b);
+      else this.bridge(b);
+    }
     this.night?.flush();
     yield;
-    this.g.add(collar(this.pal, this.time, rng(this.lay.seed + 31), P, this.rich));
+    if (!set?.ocean) this.g.add(collar(this.pal, this.time, rng(this.lay.seed + 31), P, this.rich));
     stage('Drawing the horizon');
-    this.distant();
+    if (set) set.horizon();
+    else this.distant();
     yield;
-    stage('Growing the gardens');
-    yield* this.foliage();
+    stage(set ? 'Setting the landmarks' : 'Growing the gardens');
+    if (set) {
+      this.falls = [];
+      this.lawns = [];
+      this.push = { value: new T.Vector3(0, 0, 99) };
+      this.anim.push(() => hero.value.copy(this.push.value));
+      yield;
+    } else yield* this.foliage();
     stage('Lighting the lamps');
     this.contact();
     this.air();
@@ -157,6 +149,7 @@ class Ground {
     stage('Assembling the scenery');
     yield* thrift(this.g);
     yield* parcels(this.g, [propMat(), this.ground]);
+    if (!set) this.detail = sceneryDetail(this.g);
     stage('Bringing the ship to dock');
     this.ship = galleon(this.glow);
     yield* thrift(this.ship);
@@ -169,6 +162,8 @@ class Ground {
     this.scene.add(this.g);
   }
   dispose() {
+    this.setting?.dispose();
+    this.night?.dispose();
     this.courtSurface?.map.dispose();
     this.courtSurface?.dispose();
     this.dome.free();
@@ -197,58 +192,8 @@ class Ground {
         o.x = this.lock.x + (dx / d) * m;
         o.z = this.lock.z + (dz / d) * m;
       }
-    } else {
-      let bd = Infinity,
-        bx = o.x,
-        bz = o.z,
-        ok = false;
-      for (let i = 0; i < L.P.length; i++) {
-        const p = L.P[i];
-        const dx = o.x - p.x,
-          dz = o.z - p.z,
-          m = p.r - pad,
-          d2 = dx * dx + dz * dz;
-        if (m > 0 && d2 <= m * m) {
-          ok = true;
-          break;
-        }
-        const d = Math.sqrt(d2);
-        if (d - m < bd) {
-          bd = d - m;
-          bx = p.x + (dx / d) * m;
-          bz = p.z + (dz / d) * m;
-        }
-      }
-      if (!ok)
-        for (let i = 0; i < L.B.length; i++) {
-          const b = L.B[i];
-          const A = L.P[b.a],
-            C = L.P[b.b],
-            ex = C.x - A.x,
-            ez = C.z - A.z,
-            t = clamp(((o.x - A.x) * ex + (o.z - A.z) * ez) / (ex * ex + ez * ez), 0, 1);
-          const qx = A.x + ex * t,
-            qz = A.z + ez * t,
-            dx = o.x - qx,
-            dz = o.z - qz,
-            d = Math.sqrt(dx * dx + dz * dz),
-            m = b.w - pad * 0.8;
-          if (d <= m) {
-            ok = true;
-            break;
-          }
-          if (d - m < bd) {
-            bd = d - m;
-            bx = qx + (dx / d) * m;
-            bz = qz + (dz / d) * m;
-          }
-        }
-      if (!ok) {
-        o.x = bx;
-        o.z = bz;
-      }
-    }
-    const near = solids && this.rocksBy(o.x, o.z, pad);
+    } else clampToLand(L, o, pad);
+    const x = o.x, z = o.z, near = solids && this.rocksBy(x, z, pad);
     if (near)
       for (let i = 0; i < near.length; i++) {
         const s = near[i],
@@ -262,6 +207,9 @@ class Ground {
           o.z = s.z + (dz / d) * m;
         }
       }
+    // A pillar beside a railing may push the body out over the edge.
+    // Reapply the floor limit only after actual contact.
+    if (o.x !== x || o.z !== z) return this.clampPos(o, pad, false);
     return o;
   }
   // the solids that could touch a body of this size here; undefined when there are none. Sorted into squares of six,
@@ -287,19 +235,12 @@ class Ground {
     return this.rocks.get(Math.floor(x / 6) * 1000 + Math.floor(z / 6));
   }
   platformAt(x, z) {
-    const P = this.lay.P;
-    for (let i = 0; i < P.length; i++) {
-      const p = P[i],
-        dx = x - p.x,
-        dz = z - p.z;
-      if (dx * dx + dz * dz < p.r * p.r) return i;
-    }
-    return -1;
+    return floorAt(this.lay.P, x, z);
   }
 
   /* ---------- sky ---------- */
   sky() {
-    this.fog = new T.Fog(this.pal.fog, 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
+    this.fog = new T.Fog(this.pal.fog, this.pal.mist ?? 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
     if (this.pal.bright) this.fog.color.multiplyScalar(GAIN);
     this.g.add((this.dome = skyDome(this.pal, this.time, this.rich)));
   }
@@ -326,9 +267,8 @@ class Ground {
     const L = this.lay,
       p = L.P[idx];
     return L.B.filter((b) => b.a === idx || b.b === idx).map((b) => {
-      const o = L.P[b.a === idx ? b.b : b.a],
-        d = Math.hypot(o.x - p.x, o.z - p.z);
-      return [(o.x - p.x) / d, (o.z - p.z) / d];
+      const { x, z } = exitDirection(L.P, b, idx);
+      return [x, z, b.w + 0.28, rim(p)];
     });
   }
   // 1 on a path, fading to 0 beside it
@@ -346,7 +286,7 @@ class Ground {
       seg = 72,
       rings = p.boss ? 20 : 15,
       ns = idx * 17.3;
-    const edge = (a) => p.r + 0.55 + noise(Math.cos(a) * 2 + ns, Math.sin(a) * 2 + ns) * 1.5;
+    const edge = (a) => (p.hull ? reachAt(p, Math.sin(a), Math.cos(a)) : p.r) + 0.55 + noise(Math.cos(a) * 2 + ns, Math.sin(a) * 2 + ns) * 1.5;
     const roads = this.roadsOf(idx),
       marble = p.boss || p.kind === 'ruins' || p.kind === 'dock',
       plaza = !marble ? 0 : p.r * (p.boss ? 0.95 : p.kind === 'dock' ? 0.63 : 0.71),
@@ -444,8 +384,8 @@ class Ground {
   air() {
     const R = this.R,
       pal = this.pal,
-      embers = pal.style && !pal.bright,
-      N = this.rich ? (embers ? 260 : 150) : embers ? 120 : 70,
+      embers = pal.style && !pal.bright && !pal.mote,
+      N = this.setting ? (this.rich ? 48 : 27) : this.rich ? (embers ? 260 : 150) : embers ? 120 : 70,
       g = new T.InstancedBufferGeometry(),
       q = embers || pal.mote ? new T.PlaneGeometry(1, 1) : petalGeo();
     g.index = q.index;
@@ -549,7 +489,7 @@ class Ground {
         const p = this.lay.P[i % this.lay.P.length],
           s = R(2.8, 4.6),
           b = R(-2.3, 2.3) + Math.PI,
-          e = p.r + s + R(6.5, 13);
+          e = (p.bound ?? p.r) + s + R(6.5, 13);
         spots.push([p.x + Math.sin(b) * e, R(-11, -4), p.z + Math.cos(b) * e, s]);
       }
       spots.push([(B.x0 + B.x1) / 2 + Math.sin(a) * d, R(-19, 7), (B.z0 + B.z1) / 2 + Math.cos(a) * d * 1.3, R(3.5, 8)]);
@@ -561,7 +501,7 @@ class Ground {
       if (near && this.lay.P.some((p) => (p.boss || p === ahead) && x > p.x && Math.abs(z - p.z) < 17)) continue; // the ship's own water
       // nothing drifts between the opening view and the dock
       if (y > -10 && z > ahead.z - 6 && z < ahead.z + 60 && Math.abs(x - ahead.x) < 45) continue;
-      if (this.lay.P.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + s + (near ? 6 : 11)) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < (near ? 11 : 20))) continue;
+      if (this.lay.P.some((p) => Math.hypot(p.x - x, p.z - z) < (p.bound ?? p.r) + s + (near ? 6 : 11)) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < (near ? 11 : 20))) continue;
       const i = put.push([x, z]),
         ns = i * 9.1,
         edge = (a) => 11 * (0.8 + noise(Math.cos(a) * 1.6 + ns, Math.sin(a) * 1.6) * 0.45),
@@ -613,6 +553,9 @@ class Ground {
         this.falls.push([x + Math.sin(a) * edge(a) * k, y - 0.2 * k, z + Math.cos(a) * edge(a) * k + 0.1, s * 0.22]);
       }
     }
+    // On a clear night they are shapes in the haze, no brighter than the sky.
+    if (pal.milky) for (const list of [L.col, S.col]) for (let i = 0; i < list.length; i += 3)
+      [.052, .068, .108].forEach((v, k) => { list[i + k] += (v * .5 - list[i + k]) * .8; });
     // trees and towers join the same mesh as the rock
     const b = L.pos.length / 3;
     for (let i = 0; i < S.pos.length; i++) {
@@ -633,10 +576,10 @@ class Ground {
     this.night?.update(t, cam, steady);
     this.breeze.value = ambience?.breeze ?? 0;
     this.petal.drift.value = ambience?.drift ?? 0;
-    for (const f of this.anim) f(t);
+    for (const f of this.anim) f(t, steady);
     // far lawns grow thinner; nobody can tell
     for (const l of this.lawns) {
-      const d = Math.hypot(cam.position.x - l.p.x, cam.position.z - 14 - l.p.z) - l.p.r;
+      const d = Math.hypot(cam.position.x - l.p.x, cam.position.z - 14 - l.p.z) - (l.p.bound ?? l.p.r);
       l.m.count = Math.round(l.n * clamp(1.15 - d / 32, 0.3, 1));
     }
     this.fog.near = t % 1000;
@@ -673,7 +616,7 @@ export class World extends Halcyon(Scenery(Ground)) {
       let k = 0,
         best = Infinity;
       this.lay.P.forEach((p, i) => {
-        const d = Math.hypot(p.x - b[0], p.z - b[1]) - p.r;
+        const d = Math.hypot(p.x - b[0], p.z - b[1]) - (p.bound ?? p.r);
         if (d < best) [best, k] = [d, i];
       });
       beds[k].push(b);
@@ -718,7 +661,8 @@ export class World extends Halcyon(Scenery(Ground)) {
       let k = 0;
       for (let g = 0; k < n && g < n * 3; g++) {
         const a = R(TAU),
-          rim = p.r + 0.4 + noise(Math.cos(a) * 2 + ns, Math.sin(a) * 2 + ns) * 1.5,
+          rim = p.hull ? reachAt(p, Math.sin(a), Math.cos(a)) - 0.12 :
+            p.r + 0.4 + noise(Math.cos(a) * 2 + ns, Math.sin(a) * 2 + ns) * 1.5,
           d = g % 9 === 0 ? rim - R(0.02, 0.4) : Math.sqrt(R()) * rim,
           x = Math.sin(a) * d,
           z = Math.cos(a) * d,
@@ -774,7 +718,7 @@ export class World extends Halcyon(Scenery(Ground)) {
       const hues = fine ? [0xffffff, 0xfff0c0, 0xf0c94e, 0xffffff] : [this.pal.leaf[1], 0xffffff, this.pal.leaf[0], 0xffd873];
       for (let i = 0, f = Math.round(area / (fine ? 20 : 14)); i < f; i++) {
         const a = R(TAU),
-          d = Math.sqrt(R()) * p.r,
+          d = Math.sqrt(R()) * (p.hull ? reachAt(p, Math.sin(a), Math.cos(a)) : p.r),
           hue = R.pick(hues),
           m = 5 + R(12),
           sp = R(0.5, 1.5) * (fine ? 1.5 : 1);
@@ -783,7 +727,8 @@ export class World extends Halcyon(Scenery(Ground)) {
             u = Math.sqrt(R()) * sp,
             x = Math.sin(a) * d + Math.sin(b) * u,
             z = Math.cos(a) * d + Math.cos(b) * u * 0.7;
-          if (Math.hypot(x, z) < p.r + 0.3 && room(l, x, z) > 0.55) blooms.push([p.x + x, p.z + z, hue, 0]);
+          if ((p.hull ? reachAt(p, x, z) > 1.01 : Math.hypot(x, z) < p.r + 0.3) && room(l, x, z) > 0.55)
+            blooms.push([p.x + x, p.z + z, hue, 0]);
         }
       }
     }

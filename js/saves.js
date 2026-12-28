@@ -8,20 +8,21 @@ import { COURTS } from './roster.js';
 import { CHAMPION_KINDS } from './champions.js';
 import { validTrophy } from './trophies.js';
 import { validBuilds } from './loadouts.js';
+import { huntsman, savedPath, validPath } from './hunting_skills.js';
 import { readWanted } from './wanted.js';
 import { validCrowns } from './crown.js';
 import { SIGNATURES, SIGNATURE_LIMIT, validSignature } from './spoils.js';
 
 export const SAVE = 'cirrus.save.v2', LEGACY = 'cirrus.save.v1';
-export const fresh = () => ({
-  job: 'gladiator', lvl: 1, xp: 0, pts: 1, shards: 0,
-  gear: { sword: D.starter() }, bag: [], talents: { root: 1 }, mods: {},
+export const fresh = (job = 'gladiator') => ({
+  job, ...savedPath({ job }), lvl: 1, xp: 0, pts: 1, shards: 0,
+  gear: { sword: D.starter(job) }, bag: [], talents: { root: 1 }, mods: {},
   tier: 0, seed: 11, pal: 'halcyon', omens: [], isle: '', kills: 0, first: true,
   clears: 0, tips: {}, boss: 'aurelienne', faced: [], dry: { r: 0, m: 0 }, codex: {}, sift: 0,
   realm: 'shelf', node: 'shelf.arrival', best: 0, depth: 0, sun: null, socket: null, patron: null,
   length: null, finished: false, parcel: [], difficulty: 0, times: {},
 });
-export const newAccount = (options) => ({ v: 2, active: 0, heroes: [fresh()], chart: chart(options) });
+export const newAccount = (options) => ({ v: 2, active: 0, heroes: [fresh(options?.job)], chart: chart(options) });
 
 // Display an out-of-range voyage at the ship. Keep its exact navigation
 // fields for autosave and export until the player chooses to sail or replay.
@@ -120,10 +121,14 @@ export function decode(raw) {
     if (!obj(s) || !obj(s.gear) || !s.gear.sword || !Array.isArray(s.bag) || !Array.isArray(s.parcel)) invalid();
     if (!Object.entries(s.gear).every(([key, it]) => it?.slot === key && validItem(it)) ||
         !s.bag.every(validItem) || !s.parcel.every(validItem)) invalid();
-    if (s.job !== 'gladiator' || !['talents', 'tips', 'mods', 'codex', 'dry'].every((k) => obj(s[k]))) invalid();
+    if (typeof s.job !== 'string' || !Object.hasOwn(D.CLASSES, s.job) ||
+        !['talents', 'tips', 'mods', 'codex', 'dry'].every((k) => obj(s[k]))) invalid();
+    const skills = D.skillsFor(s);
+    if (!validPath(s, huntsman(s))) invalid();
+    if (huntsman(s)) s.huntPath ??= 'gaoler';
     if (!['lvl', 'tier', 'best', 'depth', 'seed', 'sift', 'pts', 'kills', 'clears'].every((k) => natural(s[k])) ||
         !s.lvl || !Number.isFinite(s.xp) || !Number.isFinite(s.shards) || !natural(s.dry.r) || !natural(s.dry.m)) invalid();
-    if (s.builds !== undefined && !validBuilds(s.builds)) invalid();
+    if (s.builds !== undefined && !validBuilds(s.builds, s)) invalid();
     if (s.stowCopies !== undefined && typeof s.stowCopies !== 'boolean') delete s.stowCopies;
     if (s.wanted !== undefined) {
       const rule = readWanted(s.wanted);
@@ -157,10 +162,10 @@ export function decode(raw) {
     // The Orchards had the Shelf's skies before they had daylight of their own.
     if (s.realm === 'orchards') s.pal = D.realmById.orchards.pals[0];
     if (s.socket !== null && (!obj(s.socket) || typeof s.socket.eclipse !== 'boolean' || !c.fragments.includes(s.socket.id) ||
-        !D.ORDER.includes(s.socket.skill) || !compatible(s.socket.id, s.socket.skill) ||
+        !D.ORDER.includes(s.socket.skill) || !compatible(s.socket.id, s.socket.skill, s) ||
         (s.socket.eclipse && !c.eclipses.includes(s.socket.id)))) invalid();
     if (!Object.keys(s.talents).every((k) => Object.hasOwn(D.TALENTS, k))) invalid();
-    if (!Object.entries(s.mods).every(([k, v]) => D.ORDER.includes(k) && (!v || D.SKILLS[k].mods.some((m) => m.id === v)))) invalid();
+    if (!Object.entries(s.mods).every(([k, v]) => D.ORDER.includes(k) && (!v || skills[k].mods.some((m) => m.id === v)))) invalid();
   }
   return a;
 }

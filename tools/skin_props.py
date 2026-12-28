@@ -941,7 +941,8 @@ def worked(h, w, seed, low, mid, high, relief_, k=0.3):
 
 
 UMBER = (58, 49, 43), (98, 85, 74), (138, 122, 107), (170, 154, 136)
-BRONZE = (52, 38, 27), (120, 88, 54), (184, 142, 92)
+# tarnished: only a flame is allowed to be gold here
+BRONZE = (36, 30, 26), (86, 68, 50), (144, 116, 84)
 NIGHT = (44, 46, 57), (72, 75, 89), (102, 105, 120), (138, 140, 152)
 BRASS = (84, 56, 26), (178, 130, 62), (246, 208, 132)
 
@@ -954,7 +955,7 @@ def lamps():
     S.put('wax', tallow((250, 250), 141, (206, 184, 146), (230, 214, 182), (243, 232, 208), (250, 243, 226)))
     S.put('oldwax', tallow((200, 200), 153, (142, 122, 98), (186, 165, 134), (214, 196, 164), (229, 215, 188), layers=1.0, runs=0.3))
     S.put('bronze', gilt((130, 130), 161, BRONZE))
-    S.put('handled', gilt((90, 90), 163, ((132, 92, 48), (212, 164, 98), (252, 220, 160))))
+    S.put('handled', gilt((90, 90), 163, ((76, 59, 41), (130, 104, 74), (186, 156, 114))))
     S.put('green', ramp(0.5 + 0.2 * cloud((130, 130), 11, 165) + 0.1 * cloud((130, 130), 3, 166), (30, 48, 44), (58, 88, 78), (96, 122, 100), (150, 120, 76)))
     S.put('iron', gilt((110, 110), 167, ((38, 35, 34), (72, 67, 64), (124, 115, 108))))
     S.put('char', gilt((60, 60), 169, ((15, 13, 13), (30, 26, 25), (56, 48, 44))))
@@ -971,6 +972,52 @@ def lamps():
         on = (d < 17) & (y > row * 16 - 8)
         up = np.where(on, 1.5 + 5.5 * np.sqrt(np.clip(1 - (d / 17.5) ** 2, 0, 1)) + row * 0.4, up)
     S.put('scales', worked(h, w, 179, *BRONZE, soft(up, 0.7), 0.26))
+    S.put('copper', gilt((130, 130), 191, ((46, 32, 26), (102, 70, 51), (166, 122, 92))))
+    # pointed arches cut in stone, their ribs picked out in dull bronze
+    w, h = 240, 96
+    paths, ribs = [], []
+    for i in range(-1, 5):
+        x0, m = i * 60 + 2, i * 60 + 32
+        for s in (-1, 1):
+            edge = m + s * 26
+            side = [(edge, 92), (edge, 48)] + [(m - s * 26 + s * 52 * np.cos(a), 48 - 52 * np.sin(a) * 0.76) for a in np.linspace(0, np.pi / 3, 9)]
+            paths.append((side, 5.5))
+            foil = [(m + s * (9 + 11 * np.sin(a)), 46 - 13 * np.cos(a) + 13) for a in np.linspace(0.2, np.pi, 9)]
+            ribs.append((foil, 3))
+            ribs.append(([(m + s * 9, 59), (m + s * 9, 92)], 3))
+    big, fine = lines(w, h, paths), lines(w, h, ribs)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    rail = np.clip(np.minimum(y, 7 - y), 0, 2) / 2 + np.clip(np.minimum(y - 89, 96 - y), 0, 2) / 2
+    up = np.clip(big + 0.7 * fine + rail, 0, 1.2)
+    stone = rock((w, h), 193, *UMBER, chips=0.2, cracks=0) * 0.62
+    metal = gilt((w, h), 194, BRONZE) * 1.12
+    k = np.clip(big * 0.75 + rail, 0, 1)[..., None]
+    S.put('tracery', (stone * (0.66 + 0.5 * np.clip(up, 0, 1))[..., None] * (1 - k) + metal * k) * lamplight(5 * soft(up, 0.8), 0.32)[..., None])
+    # a band of scrolls
+    w, h = 240, 48
+    paths = [([(0, 5), (w, 5)], 3), ([(0, 43), (w, 43)], 3)]
+    for i in range(-1, 5):
+        for s, o in ((1, 0), (-1, 30)):
+            c = i * 60 + 15 + o
+            paths.append(([(c + (13 - 1.55 * a) * np.cos(a * s + (0 if s > 0 else np.pi)), 24 + s * (13 - 1.55 * a) * np.sin(a * s + (0 if s > 0 else np.pi))) for a in np.linspace(0, 7, 22)], 3.2))
+    up = lines(w, h, paths)
+    S.put('frieze', worked(h, w, 195, (44, 37, 31), (104, 84, 62), (158, 130, 96), soft(4 + 6 * up, 0.7), 0.3))
+    # new rope, not yet dipped
+    w, h = 64, 160
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    lay = np.abs(((y + x * 0.62) / 16) % 1 - 0.5) * 2
+    S.put('rope', ramp(0.62 + 0.09 * cloud((h, w), 3, 197) - 0.3 * lay**3, (92, 76, 56), (170, 148, 112), (214, 196, 158)) * lamplight(5 * (1 - lay**2), 0.13)[..., None])
+    # a frosted pane in a pointed frame, a flame somewhere behind it
+    w, h = 80, 150
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = np.abs(x - 39.5)
+    leaf = [(40 + 31 * np.sin(a) * (1 + 0.13 * np.cos(6 * a)), 78 - 62 * np.cos(a) * (1 + 0.07 * np.cos(6 * a))) for a in np.linspace(0, 2 * np.pi, 60)]
+    m = np.clip(lines(w, h, [(leaf, 4), ([(2, 0), (2, h)], 5), ([(w - 2, 0), (w - 2, h)], 5), ([(0, 2), (w, 2)], 6), ([(0, h - 3), (w, h - 3)], 6)]), 0, 1)
+    out = np.clip((np.hypot(u / 31, (y - 78) / 62) - 0.98) * 12, 0, 1)
+    glow = np.exp(-(((x - 40) / 26) ** 2 + ((y - 98) / 38) ** 2))
+    a = ramp(0.3 + 0.62 * glow + 0.05 * cloud((h, w), 8, 199), (118, 106, 92), (206, 180, 138), (255, 232, 184))
+    a = a * (1 - 0.6 * out[..., None])
+    S.put('pane', a * (1 - m[..., None]) + gilt((w, h), 200, BRONZE) * lamplight(4 * soft(m, 0.8), 0.3)[..., None] * m[..., None])
     # a row of little flames in round niches
     w, h = 240, 60
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)

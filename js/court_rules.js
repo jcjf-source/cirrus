@@ -45,9 +45,18 @@ export function remember(e, a, p, face, area) {
       x: a.x0 ?? p.x, z: a.z0 ?? p.z,
       to: a.impact ? { ...a.impact } : { x: a.x1 ?? p.x, z: a.z1 ?? p.z },
     };
+    if (a.bow) {
+      move.bow = true;
+      move.paths = a.paths || [];
+      if (a.id === 'leap') {
+        move.x = a.origin.x;
+        move.z = a.origin.z;
+        move.to = { ...a.exit };
+      }
+    }
     e.actions.push(move);
     if (e.actions.length > 3) e.actions.shift();
-  } else if (a.id === 'dodge' || a.id === 'whirl') {
+  } else if (a.id === 'dodge' || (a.id === 'whirl' && !a.bow) || (a.id === 'leap' && a.bow)) {
     e.actions.at(-1).to = { x: p.x, z: p.z };
   }
 }
@@ -56,6 +65,18 @@ export function echoShape(a) {
   const ar = 1 + a.area;
   const circle = (at, r) => ({ kind: 'circle', at, r });
   const cone = (r, half) => ({ kind: 'cone', at: a, yaw: a.face, r, half });
+  if (a.bow) {
+    if (a.id === 'night') return circle(a.to, 4.5 * Math.sqrt(ar));
+    const lanes = [];
+    for (const { from, to, width } of a.paths) {
+      const dx = to.x - from.x, dz = to.z - from.z, len = Math.hypot(dx,dz);
+      // Stacked pins are one readable lane. All lines share one impact.
+      if (len < .06 || lanes.some(l => Math.hypot(l.x - from.x, l.z - from.z) < .32 &&
+        Math.hypot(l.end.x - to.x, l.end.z - to.z) < .32)) continue;
+      lanes.push({ ...from, end: to, yaw: Math.atan2(dx,dz), len, w: 2 * width * Math.sqrt(ar) + .5 });
+    }
+    return lanes.length ? { kind: 'arrows', at: a, lanes } : null;
+  }
   switch (a.id) {
     case 'attack':
       if (a.n < 2) return cone(3.5 * Math.sqrt(ar) - 0.3, 1.45);

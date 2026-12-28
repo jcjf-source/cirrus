@@ -1005,12 +1005,12 @@ const MOVES = {
     e.slow = 2.1;
     M.pose('guard');
     sfx('equip');
-    g.tip('duelguard', 'Heavy blows break a guard. So does walking round it');
+    g.tip('duelguard', g.quiver ? 'Shoot past the guard, then Recall from behind' : 'Heavy blows break a guard. So does walking round it');
     e.ward = (mult, o) => {
       if (o.dot) return mult;
-      const a = Math.atan2(p.x - e.x, p.z - e.z);
+      const from = o.launch || p, a = Math.atan2(from.x - e.x, from.z - e.z);
       if (o.src !== 'night' && Math.abs(angDiff(e.face, a)) > 1.15) return mult * 1.25;
-      left -= o.src === 'night' ? 9 : mult;
+      left -= o.src === 'night' ? 9 : mult * (o.chainGuard ? o.guard : 1);
       M.jab(Math.min(1.4, mult * 0.7));
       const x = e.x + Math.sin(a) * 1.1,
         z = e.z + Math.cos(a) * 1.1;
@@ -1312,7 +1312,7 @@ const MOVES = {
   clash(g, e, c) {
     const p = g.p,
       i = g.in;
-    g.tip('duelclash', 'Swing into the great blow to lock blades');
+    g.tip('duelclash', g.quiver ? 'Hold attack in the path of the blow to brace with your bow' : 'Swing into the great blow to lock blades');
     hits(g, e, c, [
       {
         b: 'over',

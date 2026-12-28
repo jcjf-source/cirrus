@@ -23,7 +23,7 @@ function downbeat(m, state) {
     burst(m, e, 5, GOLD, 'batonSnap');
     stagger(m, 3.2);
   };
-  e.notice = 'Land third swing';
+  e.notice = g.quiver ? 'Land third shot' : 'Land third swing';
   for (let i = 0; i < 3; i++) m.at(delay * i / 3, () => {
     g.num(e, String(3 - i), 'crit');
     g.fx.ring(e.x, e.z, 3.8, GOLD, 0.6);

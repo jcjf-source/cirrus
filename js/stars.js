@@ -1,8 +1,9 @@
 // Six arms of thirteen stars around Duskborn. Each link is stored once and
 // can be followed in either direction. IDs and existing links are part of
 // saved builds. A keystone trades one advantage for another.
-export const ARMS = { c: 'The Brute', t: 'The Storm', e: 'The Eclipse', b: 'The Butcher', w: 'The Crowd', d: 'The Road' };
-export const TALENTS = {
+import { bowText } from './hunting_skills.js';
+export let ARMS = { c: 'The Brute', t: 'The Storm', e: 'The Eclipse', b: 'The Butcher', w: 'The Crowd', d: 'The Road' };
+export let TALENTS = {
   root: { name: 'Duskborn', x: 70, y: 70, text: 'Where every gladiator begins.', to: ['c1', 't1', 'e1', 'b1', 'w1', 'd1'] },
 
   c1: { name: 'Broad Back', x: 59.6, y: 76, text: '+10% damage', st: { inc: 0.1 }, to: ['c2', 'c3'] },
@@ -197,6 +198,29 @@ export const TALENTS = {
     st: { thread: 1 }, to: [],
   },
 };
+
+// The constellations keep their links, including paths saved in builds.
+// The two classes have separate keystones at the ends of the same paths.
+const arena = { arms: ARMS, stars: TALENTS };
+const falconry = {
+  root: { name: 'The Falconer', text: 'Where every Huntsman begins.' },
+  c3: { name: 'Straight Flight' }, c8: { name: 'Steel Nocks', text: '+25% damage on fully drawn third shots' },
+  c11: { name: 'Whistle' },
+  hK: { name: 'Deep Quiver', text: 'Keep five ordinary arrows for Recall instead of three. Your basic shots deal 20% less damage.', st: { quiver: 1 } },
+  t3: { name: 'Under Cover', text: 'In Flight costs 40% less. Take 20% less damage while firing it.' },
+  t5: { name: 'Hungry Bow' }, pK: { name: 'One Perfect Shot' },
+  b3: { name: 'Trapper' }, b9: { name: 'Twist the Barb' },
+  w1: { name: 'Far Sight', text: 'Focus lasts 25% longer' }, w6: { name: 'Steady Hand' },
+  wK: { name: 'The King’s Favourite', text: 'Deal 15% more damage during Focus and 10% less outside it. Kills and perfect dodges extend Focus by 1 second, up to 12 seconds remaining' },
+  dK: { name: 'False Home', text: 'Phantom Step leaves a feather for 2 seconds. Your arrows return to the feather instead of your glove while it lasts.', st: { falseHome: 1 } },
+};
+const bowStars = Object.fromEntries(Object.entries(TALENTS).map(([id, node]) =>
+  [id, { ...node, text: bowText(node.text), ...falconry[id] }]));
+const bowArms = { ...ARMS, c: 'The Quiver', t: 'The Flight', b: 'The Trapper', w: 'The Court' };
+export function dressStars(bow) {
+  TALENTS = bow ? bowStars : arena.stars;
+  ARMS = bow ? bowArms : arena.arms;
+}
 
 // each pair of joined stars once, for drawing; walking the chart works both ways
 export const STAR_LINKS = Object.entries(TALENTS).flatMap(([a, n]) => n.to.map((b) => [a, b]));

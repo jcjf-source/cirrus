@@ -4,6 +4,7 @@ import { T, TAU, lerp, noise, pbr, relief, rng, cyl, cone, box, tor } from './gf
 import { Kit, place, lathe, model, seeThrough } from './props.js';
 import { cherryTree, elderBloom, LILAC } from './cherry.js';
 import { stand, standHere } from './stands.js';
+import { onCrossing } from './footprint.js';
 import { H, HOLLOW, GOLD, IRON, FLAME, GW, balustrade, bent, fallenPetals, frieze, once, pier } from './halcyon.js';
 import { altar, censer, crook, curve, lancet, pierced, pinnacle, spill } from './gothic.js';
 
@@ -468,11 +469,9 @@ export const reliquary = {
     if (R() < 0.7) fallenPetals(S, R, mx * 0.93, 0, mz * 0.93, 1.5, 34, PETAL);
   },
   raise(w, p, { S, G, R, F }) {
-    const { a, h } = p.chapel,
+    const { a, h, x: ox, z: oz } = p.chapel,
       grand = p.kind === 'ruins',
       ry = a + Math.PI,
-      ox = Math.sin(a) * p.r,
-      oz = Math.cos(a) * p.r,
       at = (x, z) => [ox + Math.cos(ry) * x + Math.sin(ry) * z, oz - Math.sin(ry) * x + Math.cos(ry) * z],
       m = place(ox, 0, oz, ry),
       put = (K, x, y, z, r = 0, s = 1) => S.put(K, new T.Matrix4().multiplyMatrices(m, place(x, y, z, r, s))),
@@ -671,19 +670,23 @@ export const reliquary = {
       w.terrace_vault(p, o);
       grow(1);
     } else {
-      const r = p.r * 0.6,
-        m = new T.Mesh(new T.CircleGeometry(r, 8, TAU / 16).rotateX(-Math.PI / 2), inlayMat());
-      m.position.set(p.x, 0.032, p.z);
-      m.rotation.y = roads[0] ? Math.atan2(roads[0][0], roads[0][1]) : 0;
-      m.receiveShadow = true;
-      m.renderOrder = -1;
-      w.g.add(m);
+      const r = p.r * 0.6;
+      if (!p.inlaid) {
+        const m = new T.Mesh(new T.CircleGeometry(r, 8, TAU / 16).rotateX(-Math.PI / 2), inlayMat());
+        m.position.set(p.x, 0.032, p.z);
+        m.rotation.y = roads[0] ? Math.atan2(roads[0][0], roads[0][1]) : 0;
+        m.receiveShadow = true;
+        m.renderOrder = -1;
+        w.g.add(m);
+      }
       // gold along the ways to the gates
-      for (const [dx, dz] of roads)
-        for (const s of [-1.95, 1.95]) {
-          const l = p.r - r + 0.6,
-            t = r - 0.35 + l / 2;
-          S.add(box(0.11, 0.03, l), H.gold, { p: [dx * t + dz * s, 0.024, dz * t - dx * s], r: [0, Math.atan2(dx, dz), 0] });
+      for (const [dx, dz, width, end] of roads)
+        for (const s of [-1, 1]) {
+          const side = s * (width - 0.5), start = r - 0.35;
+          const x = dx * start + dz * s * 1.95, z = dz * start - dx * s * 1.95;
+          const u = dx * end + dz * side, v = dz * end - dx * side;
+          S.add(box(0.11, 0.03, Math.hypot(u - x, v - z)), H.gold,
+            { p: [(x + u) / 2, 0.024, (z + v) / 2], r: [0, Math.atan2(u - x, v - z), 0] });
         }
       grow({ meadow: 3, ruins: 2, grove: 5 }[p.kind], p.kind !== 'ruins');
       stumps({ meadow: 2, ruins: 4, grove: 1 }[p.kind]);
@@ -698,9 +701,11 @@ export const reliquary = {
     const F0 = new Kit();
     for (let i = 0; i < 9; i++) {
       const b = Math.PI + R(-1.9, 1.9),
-        d = p.r + R(5.5, 11),
+        d = p.out.rad(b) + R(5.5, 11),
         s = R(0.3, 1.1);
-      if (w.lay.P.some((q) => q !== p && Math.hypot(q.x - p.x - Math.sin(b) * d, q.z - p.z - Math.cos(b) * d) < q.r + 2)) continue;
+      const x = p.x + Math.sin(b) * d, z = p.z + Math.cos(b) * d;
+      if (onCrossing(w.lay, x, z, -2) ||
+          w.lay.P.some(q => q !== p && Math.hypot(q.x - x, q.z - z) < (q.bound ?? q.r) + 2)) continue;
       if (p.kind === 'dock' && Math.sin(b) > 0) continue; // the ship's own water
       F0.add(box(s * 1.7, s, s * 1.1), H.wall, { p: [Math.sin(b) * d, R(-3, 3.5), Math.cos(b) * d], r: [R(3), R(3), R(3)], tex: ['ashlar', 0.2] });
     }
