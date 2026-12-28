@@ -2,7 +2,7 @@
 // whole route, including any price or recovery changes along the way.
 import { ARMS, TALENTS, starArm, starPath } from './stars.js';
 import { statsOf } from './items.js';
-import { bleedPower } from './star_combat.js';
+import { bleedPower, SEVER_SCALE } from './star_combat.js';
 import { DODGE_TIME, dodgeRate, flaskFactor, roarTime, skillCooldown, skillCost, skillPreview } from './skill_rules.js';
 
 export const starCount = n => n + (n === 1 ? ' star' : ' stars');
@@ -24,13 +24,14 @@ export function starReading(hero, k) {
     case 'pK': return number(s.skillcrit * 100) + '% skill critical chance. Guaranteed sword criticals still work.';
     case 'bK': return 'Earthsplitter · ' + amount(preview('fissure')) + ' · Nightfall · ' + amount(preview('night'));
     case 'bK2': return 'Black Chain · ' + amount(preview('chain')) + '. Each remaining tick adds ' +
-      number(bleedPower(s) * 200) + '% weapon damage.';
+      number(bleedPower(s) * SEVER_SCALE * 100) + '% weapon damage.';
     case 'eK': return 'Active below ' + number(s.life * 0.6) + ' life. Heavy boss blows can still kill in one hit.';
     case 'eK2': return 'Earthsplitter saves ' + number(skillCost(s, 'fissure') / 10) + 's. Whirlwind saves ' +
       number(skillCost(s, 'whirl') / 10) + 's per second.';
     case 'wK': return 'Roar · ' + number(roarTime(s)) + 's base duration · ' + number(skillCooldown(s, 'roar')) + 's cooldown';
     case 'wK2': return s.myth.oath ? 'The Broken Oath still replaces healing. You gain both bonuses.' :
-      'Duskwater heals ' + number(flaskFactor(s) * 50) + '% life. Drinking never triggers cast effects.';
+      'Duskwater heals ' + number(flaskFactor(s) * 50) + '% life, including ' +
+        number(flaskFactor(s) * 25) + '% right away. Drinking never triggers cast effects.';
     case 'dK': {
       delete talents.dK;
       return 'Armour · ' + number(statsOf(hero.gear, talents, hero.lvl).armour) + ' → 0. Evade still works.';

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { statsOf } from '../js/items.js';
 import { sourceName } from '../js/combat_report.js';
-import { bleedTick, recoverSkills } from '../js/combat_timing.js';
+import { bleedTick, drinkPortion, recoverSkills, startDrink } from '../js/combat_timing.js';
 import { dodgeRate, flaskFactor, passiveFactor, roarGain, skillCost, skillPreview } from '../js/skill_rules.js';
 import { bleedPower, drinkStars, extendRoar, payToll, perfectStars, restoreDodge, severBleed, starFactor, sureSwing } from '../js/star_combat.js';
 import { syncStarEffects } from '../js/stars.js';
@@ -66,7 +66,7 @@ test('Severance only pays remaining bleed ticks, before applying a fresh wound',
       let paid = 0;
       for (let i = 0; i < hz * elapsed; i++) if (bleedTick(e, 1 / hz)) paid++;
       const pulse = severBleed(s, e);
-      near(pulse, (8 - paid) * 2 * bleedPower(s));
+      near(pulse, (8 - paid) * 3 * bleedPower(s));
       assert.equal(e.bleed, 0);
       assert.equal(severBleed(s, e), 0);
     }
@@ -94,12 +94,13 @@ test('Midnight Toll uses the final price, skips Nightfall itself, and spends cha
   payToll(s, p, 'chain', 300);
   assert.equal(p.cds.night, 0);
   const blade = (s.min + s.max) / 2 * (1 + s.inc);
-  near(skillPreview(s, 'night').hit, blade * 9);
+  near(skillPreview(s, 'night').hit, blade * 9 * 1.35);
+  near(skillPreview(s, 'night', 'rain').hit, blade * 2.7 * 1.35);
   near(skillPreview(s, 'fissure').hit, blade * 2.1 * 0.9);
   s.blood = s.naked = 1;
   near(skillPreview(s, 'night').cost, 4);
   near(skillPreview(s, 'whirl').cost, 1.8);
-  near(skillPreview(s, 'night').hit, blade * 9 * 1.4 * 1.4);
+  near(skillPreview(s, 'night').hit, blade * 9 * 1.35 * 1.4 * 1.4);
   near(skillPreview(s, 'fissure').hit, blade * 2.1 * 0.9 * 1.4 * 1.4);
   near(passiveFactor(s, null), 1.4);
 });
@@ -107,7 +108,7 @@ test('Midnight Toll uses the final price, skips Nightfall itself, and spends cha
 test('Bottled Thunder grants a short basic aura without faking a cast or cutting short a real Roar', () => {
   const s = stats('w8 w9 w11 wK2 d3');
   assert.equal(roarGain(s), 60);
-  near(flaskFactor(s), 1.3 * 0.6);
+  near(flaskFactor(s), 1.3 * 0.8);
   const p = { um: 84, roar: 0, roarMod: 'blood', dodges: 0, cds: { roar: 2 } };
   assert.equal(drinkStars(s, p), true);
   assert.equal(p.roar, 5);
@@ -116,10 +117,29 @@ test('Bottled Thunder grants a short basic aura without faking a cast or cutting
   assert.equal(p.dodges, 0);
   assert.equal(p.cds.roar, 2);
   Object.assign(p, { roar: 9, roarMod: 'blood', um: 0 });
-  assert.equal(drinkStars(s, p), false);
-  assert.equal(p.roar, 9);
+  assert.equal(drinkStars(s, p), true);
+  assert.equal(p.roar, 12);
   assert.equal(p.roarMod, 'blood');
   assert.equal(p.um, 30);
+  p.roar = 14;
+  assert.equal(drinkStars(s, p), false);
+  assert.equal(p.roar, 14);
+  p.roar = 4;
+  assert.equal(drinkStars(s, p), true);
+  assert.equal(p.roar, 9);
+});
+
+test('Bottled Thunder pays half the reduced healing immediately and never twice, including with dry omens', () => {
+  for (const hz of [15, 30, 60, 144]) for (const omen of [1, 0.5]) for (const bottled of [true, false]) {
+    const p = {}, s = stats(bottled ? 'wK2' : 'root');
+    const upfront = 0.5 * startDrink(p, flaskFactor(s) * omen, s.bottled);
+    near(upfront, bottled ? 0.2 * omen : 0);
+    s.bottled = !bottled;
+    let total = upfront;
+    for (let frame = 0; frame < hz && p.drink > 0; frame++) total += 0.5 * p.drinkScale * drinkPortion(p, 1 / hz);
+    near(total, (bottled ? 0.4 : 0.5) * omen);
+    assert.equal(p.drink, 0);
+  }
 });
 
 test('Thread the Needle restores only one charge, respects double Leap and leaves unused recharge time alone', () => {

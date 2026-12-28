@@ -63,6 +63,14 @@ export function dodgeTravel(a, dt) {
 }
 
 export const DRINK_TIME = 0.7;
+// Split a single healing budget at the moment of the drink. Swapping
+// stars during the sip cannot restore the part that already arrived.
+export function startDrink(p, scale, bottled) {
+  p.drink = DRINK_TIME;
+  const upfront = bottled ? scale / 2 : 0;
+  p.drinkScale = scale - upfront;
+  return upfront;
+}
 export function drinkPortion(p, dt) {
   const sip = Math.min(p.drink, dt);
   p.drink -= sip;

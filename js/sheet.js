@@ -34,7 +34,7 @@ function breakdown(hero, stats) {
     for (const [key, v] of Object.entries(q || {})) {
       if (key === 'immovable') add(key, name + ' · recharge time', 0.5, '%');
       else if (key === 'thread') add(key, name + ' · recharge time', 0.25, '%');
-      else if (key === 'bottled') add(key, name + ' · total healing', -0.4, '%');
+      else if (key === 'bottled') add(key, name + ' · total healing', -0.2, '%');
       else add(key, name, v, ['regenp', 'dodger', 'killheal', 'bleedm', 'crowd', 'sipx', 'cd_roar', 'cd_chain',
         'cd_leap', 'charged', 'duel', 'twist', 'lastdrop'].includes(key) ? '%' : '');
     }
@@ -126,7 +126,8 @@ export function heroSheet(hero, threat) {
   row(defence, 'recovery', 'Life per second', s.regen + (s.regenp || 0) * s.life, '', 'Shares the boss healing limit with life per hit. Duskwater and healing on kills are separate.');
   row(defence, 'killheal', 'Life per kill', s.killheal || 0, '%', 'Tide enemies grant a quarter of this.');
   row(defence, 'flask', 'Duskwater healing', s.myth.oath ? 0 : 0.5 * flaskFactor(s), '%',
-    s.myth.oath ? 'The Broken Oath replaces healing with a damage bonus.' : 'Percentage of maximum life per drink, before omens.');
+    s.myth.oath ? 'The Broken Oath replaces healing with a damage bonus.' :
+      'Percentage of maximum life per drink, before omens.' + (s.bottled ? ' Half arrives immediately.' : ''));
   row(defence, 'sipx', 'Duskwater refill bonus', s.sipx || 0, '%', 'Extra refill progress from kills.');
   row(speed, 'ms', 'Movement speed bonus');
   row(speed, 'rush', 'Speed after a kill', s.rush, '%', 'Lasts three seconds.');

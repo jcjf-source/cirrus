@@ -110,7 +110,7 @@ const tips = {
   bK: 'Watch the life cost before a skill. Sword swings and Duskwater can make room for another cast.',
   bK2: 'Kiss of Ash makes every swing bleed. Hook the target with Black Chain while the wound is fresh.',
   wK: 'Roar before your hardest hits, then dodge through a blow to extend it.',
-  wK2: 'Drink when Roar is about to fade to keep the bonus going.',
+  wK2: 'Drink after a hit for immediate healing. With seven seconds or less of Roar left, you gain all five extra seconds.',
   dK: 'You have no armour. Try to end the fight before the boss can hit you.',
   dK2: 'Spend a skill, then roll just before impact. Watch both timers.',
 };
