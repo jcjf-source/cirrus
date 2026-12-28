@@ -1,5 +1,5 @@
 // A throwaway crew. The selected boss can be previewed even if the real crew has never met it.
-import { BAG_SIZE, SLOTS, SETS, makeItem, itemLevel } from './items.js';
+import { BAG_SIZE, SLOTS, SETS, MYTHICS, makeItem, itemLevel, referenceMythic, referenceRare, affixRange } from './items.js';
 import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
 import { FOES } from './data.js';
@@ -10,6 +10,7 @@ import { STAIR_DRILLS } from './stairway.js';
 import { CHAMPION_KINDS } from './champions.js';
 import { newAccount } from './saves.js';
 import { crafted, inBuild } from './inventory.js';
+import { snapshot } from './loadouts.js';
 import { trialOf, trialChoices, trialGear, trialTemper, chooseTrial, SOLO_LEVEL } from './trials.js';
 
 // A direct comparison uses the same trait every visit. The roster also
@@ -59,6 +60,10 @@ export function practiceCrew(target, params = new URLSearchParams()) {
   chart.fragments = Object.keys(FRAGMENTS);
   chart.eclipses = [...chart.fragments];
   Object.assign(hero, { lvl: 8, pts: 8, best: 12, shards: 5000 });
+  if (target === 'gear') {
+    fillCollection(hero, chart);
+    return { account, gearDemo: true, drill: null, level: 0, kit: '', temper: 0, safe: false, eclipse: false };
+  }
   const kit = params.get('kit'), level = practiceLevel(Number(params.get('level')));
   const pack = Object.hasOwn(PACKS, target);
   const site = Object.hasOwn(NODES, target) && !NODES[target].boss && NODES[target];
@@ -72,6 +77,52 @@ export function practiceCrew(target, params = new URLSearchParams()) {
     temper: trialTemper(Number(params.get('temper'))), safe: !!drill };
   chooseTrial(state, trialOf(kit) || SETS.some(s => s.id === kit) ? kit : 'rare', hero.lvl);
   return state;
+}
+
+// Build the collection only when creating this temporary crew. Sailing
+// with Keep gear preserves edits, scrap decisions and the player's finds.
+function fillCollection(hero, chart) {
+  const node = NODES['shelf.arrival'];
+  Object.assign(hero, voyage(chart, hero, node, hero.best, false), {
+    lvl: PRACTICE_MAX, first: false, finished: true, isle: node.name, builds: [], stowCopies: true,
+    codex: Object.fromEntries(MYTHICS.map(m => [m.id, 1])),
+    wanted: {
+      piece: 'myth.horizon', slot: 'sword', rarity: 3, stats: ['crit', 'critd', 'aspd', 'bossd'], needed: 2, minimum: 75,
+      also: [{ slot: '', rarity: 3, stats: ['life', 'armour'], needed: 2, minimum: 50 }],
+    },
+  });
+  const level = tier => itemLevel(threatLevel(node, tier), hero.lvl);
+  const saved = [], sword = MYTHICS.find(m => m.id === 'horizon');
+  for (const id of ['solo-tK', 'sever', 'toll', 'thunder']) {
+    const trial = trialOf(id), gear = trialGear(id, level(hero.builds.length ? 9 : 11), 2);
+    const outfit = { gear, ...trialChoices(hero, hero.lvl, trial, false) };
+    if (!hero.builds.length) {
+      gear.sword = referenceMythic(level(11), sword, trial.lines.split(' '));
+      Object.assign(hero, outfit);
+    } else saved.push(...Object.values(gear));
+    hero.builds.push(snapshot(outfit, hero.builds.length, trial.name));
+  }
+  // Different priorities give each family a real choice between rolls.
+  // The bag holds older drops. The best sword and armour start in the hold.
+  const stock = [];
+  const batches = [[4, 'luck shards regen'], [6, 'ms loh gain'], [7, 'life armour cdr'],
+    [8, 's_chain s_night area s_leap cdr aspd bossd crit']];
+  for (const [tier, lines] of batches) {
+    const priority = lines.split(' ');
+    for (const myth of MYTHICS) stock.push(referenceMythic(level(tier), myth, priority));
+  }
+  stock.push(...saved);
+  for (const set of SETS) for (const piece of set.pieces) {
+    const it = referenceRare(level(8), piece.slot, piece, ['inc', 'aspd', 'life']);
+    it.set = set.id;
+    stock.push(it);
+  }
+  const finds = trialGear('thread', level(11));
+  finds.sword = referenceMythic(level(11), sword, hero.wanted.stats);
+  for (const k of ['critd', 'bossd']) finds.sword.st[k] = affixRange(k, finds.sword.il)[1];
+  stock.push(...Object.values(finds));
+  hero.bag = stock.slice(0, BAG_SIZE);
+  hero.parcel = stock.slice(BAG_SIZE);
 }
 
 // Fixed outfits are loans. An unchanged reissued item should never bury

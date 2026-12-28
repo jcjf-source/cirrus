@@ -26,6 +26,7 @@ const heroLabel = (s, i) => (i + 1) + ' · ' + CLASSES[s.job].name;
 // landing with other packs, so the island alone cannot identify the target.
 function practiceDetail(g, preview) {
   const p = g.practice;
+  if (preview && p?.gearDemo) return 'Level ' + g.s.lvl + ' · Full bag · ' + g.s.parcel.length + ' in hold';
   const target = packName(p?.drill) || (preview ?
     BOSSES[p?.preview?.boss]?.name.split(',')[0] || p?.preview?.name || 'Choose a voyage' : g.s.isle);
   const level = preview && p?.level || g.s.lvl;
@@ -202,7 +203,8 @@ export function characters(g) {
       const boss = preview && p.preview?.boss;
       const portrait = foeArt(kind || p.drill) || (boss ? bossArt(boss) : glyph('voyage'));
       const kit = trialName(p.kit) || SETS.find(set => set.id === p.kit)?.name || 'Rare gear';
-      const detail = preview ? kit : g.s.gear.sword.name;
+      const detail = preview && p.gearDemo ? 'All mythics learned · ' + count(g.s.builds.length, 'build') :
+        preview ? kit : g.s.gear.sword.name;
       return view('Practice crew', `<div class="crew-practice">${portrait}<div>
         <strong>${practiceDetail(g, preview)}</strong>
         <span>${detail}</span><span>Invulnerable · ${p.safe ? 'On' : 'Off'}</span>
