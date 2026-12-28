@@ -161,6 +161,11 @@ export function checkNightSite({ g, node, walk, until, step, check }) {
     check(kinds('court').includes('prefect') && kinds('court').includes('stall'), 'missing choir');
   } else if (node.key === 'clue' && lamps) {
     until(() => o.screen, 'screen');
+    const figures = [];
+    for (const it of o.pieces) it.mesh?.traverse(m => {
+      if (m.material?.map?.image?.src?.endsWith('shadow-play.webp')) figures.push(m);
+    });
+    check(o.lightPuzzle && (!figures.length || figures.length === 3) && figures.every(m => !m.visible), 'shadows visible before first strike');
     const a = o.plots[0];
     check(!a.aim.aligned, 'first lens did not start outside');
     strike(a);
@@ -171,11 +176,14 @@ export function checkNightSite({ g, node, walk, until, step, check }) {
       strike(q);
       strike(q);
       check(q.done && o.solved === q.i + 1, 'projector counted twice');
+      until(() => g.time - q.litAt >= 0.4, 'shadow settling');
+      check(figures.every((m, i) => i <= q.i ? m.visible && m.material.opacity === 1 : !m.visible), 'wrong silhouette revealed');
     }
     until(() => g.s.finished, 'screen complete');
     check(o.pieces.every(it => it.dead), 'screen or beams persisted');
   } else if (node.key === 'clue') {
     until(() => o.order, 'console');
+    check(o.lightPuzzle, 'keys obscured by loot');
     walk(o.plots[o.order[0]]);
     until(() => o.show === null, 'rehearsal');
     check(!o.solved && !g.s.finished, 'first key pressed during playback');

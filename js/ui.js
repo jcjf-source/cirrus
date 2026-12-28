@@ -1339,6 +1339,19 @@ export class UI {
     this.padBounds ??= [...$$('#skills button, #vitals, #tabs')].map(rect);
     const blocked = this.padBounds.slice();
     if (this.altarBounds) blocked.push(this.altarBounds);
+    const riddle = this.g.objective;
+    if (riddle?.lightPuzzle) {
+      // The picture and the active key are clues. A drop behind them
+      // can wait for a free label position until the puzzle is over.
+      const reserve = (q, width, height) => {
+        this.at(q.x, 0, q.z);
+        const x = this.px, base = this.py;
+        this.at(q.x + width / 2, height, q.z);
+        blocked.push([x, (base + this.py) / 2, Math.abs(x - this.px) * 2 + 12, Math.abs(base - this.py) + 14]);
+      };
+      if (riddle.screen) reserve(riddle.screen, riddle.screen.width, 3.6);
+      for (const q of riddle.plots) reserve(q, 2 * q.radius, 2.1);
+    }
     for (const el of $$('#mission:not([hidden]), #sail:not([hidden]), #stick:not([hidden]), #streak.show, #got > div, #say.show span, #banner.show, #toast.show span, #hint.show span, #tide.show, #boss:not([hidden]), #buffs > div')) {
       if (getComputedStyle(el).visibility === 'hidden') continue;
       const r = rect(el);
@@ -1362,9 +1375,18 @@ export class UI {
     used.length = list.length = 0;
     // lesser finds keep quiet while there is something to fight
     const busy = this.g.foes.some((e) => !e.dead && e.st !== 'idle' && e.st !== 'march');
-    for (const l of this.g.loot) if (!l.it.coin && l.down && !l.sift && (l.it.rarity > 1 || !busy)) list.push(l);
+    const rule = this.g.s.wanted;
+    for (const l of this.g.loot) {
+      if (l.it.coin || !l.down || l.sift) continue;
+      // A roll stays fixed on the ground. Only the rule can change.
+      if (l.rule !== rule) {
+        l.rule = rule;
+        l.wanted = wanted(this.g.s, l.it);
+      }
+      if (l.it.rarity > 1 || l.wanted || !busy) list.push(l);
+    }
     if (!list.length) return;
-    list.sort((a, b) => b.it.rarity - a.it.rarity || +!!b.it.champion - +!!a.it.champion || a.x - b.x);
+    list.sort((a, b) => +!!b.wanted - +!!a.wanted || b.it.rarity - a.it.rarity || +!!b.it.champion - +!!a.it.champion || a.x - b.x);
     const p = this.g.p, inset = this.inset;
     const told = document.body.classList;
     const bounds = {
@@ -1375,12 +1397,12 @@ export class UI {
       this.at(l.x, 1, l.z);
       const x = this.px, y = this.py;
       if (x < 0 || x > W || y < bounds.top || y > H) continue;
-      const plain = l.it.rarity < 2 && !l.it.set;
+      const plain = l.it.rarity < 2 && !l.it.set && !l.wanted;
       // after a tide the lawn is covered: plain things speak only when you are near, and never all at once
       if (used.length >= 8) break;
       if (plain && (used.length >= 5 || Math.hypot(l.x - p.x, l.z - p.z) > 7)) continue;
       blocked ??= this.lootObstacles(p);
-      const t = this.plate(l.it, l.it.name, D.colorOf(l.it), l.it.rarity);
+      const t = this.plate(l.it, (l.wanted ? '✦ ' : '') + l.it.name, D.colorOf(l.it), l.it.rarity);
       const spot = placeLoot(x, y, t.w, bounds, blocked);
       if (!spot) continue;
       this.inked = true;
