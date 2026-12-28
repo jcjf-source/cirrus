@@ -1,4 +1,4 @@
-// The props that belong to one realm, built to concept-art/props: node tools/props.mjs [shelf orchards]  -> js/mesh/props_<realm>.js, for js/realmprops.js
+// The props that belong to one realm, built to concept-art/props: node tools/props.mjs [shelf orchards lamps stair]  -> js/mesh/props_<realm>.js, for js/realmprops.js
 // Run tools/skin_props.py first. Metres, from the middle of whatever each stands on; +z faces the middle of the court.
 import fs from 'fs';
 import { Prop, TAU, abs, add, curve, max, min, mix, rng, sin, cos, PI, spiral } from './propkit.mjs';
@@ -6,13 +6,18 @@ import { guestBasin, masonPanel } from './props_shelf2.mjs';
 import { floor as biteFloor, petals as bitePetals, teeth as biteTeeth } from './props_orchards2.mjs';
 import { brazier, standard } from './props_shelf3.mjs';
 import { antlers, seedPod } from './props_orchards3.mjs';
+import { LAMPS } from './props_lamps4.mjs';
+import { STAIR } from './props_stair4.mjs';
+import { note } from './propkit2.mjs';
 
-const SET = { shelf: {}, orchards: {} };
+const SET = { shelf: {}, orchards: {}, lamps: {}, stair: {} };
 // a prop, or a part of one: its own pivot, if it is to move by itself, is where its parent's middle is told to be
-const make = (realm, name, work, { part = 'main', at, seed = 7, ...dusk } = {}) => {
+const ONLY = process.env.ONLY?.split(','); // some names, to try those again and leave the others as they were built last
+const make = (realm, name, work, { part = 'main', at, seed = 7, axis, range, origin, ...dusk } = {}) => {
+  if (ONLY && !ONLY.includes(name)) return;
   const g = new Prop(realm, seed + name.length * 31 + part.length);
   work(g);
-  ((SET[realm][name] ??= {})[part] = { g, at, dusk });
+  ((SET[realm][name] ??= {})[part] = { g, at, dusk, axis, range, origin });
   return g;
 };
 const both = (f) => { f(-1); f(1); };
@@ -678,12 +683,13 @@ function feast() {
   make('orchards', 'bitePetals', bitePetals, { deep: 0 });
 }
 
-const BUILD = { shelf: [fountain, stairs, rail, gate, secrets, perch, screen, orrery, () => guestBasin(make), () => masonPanel(make), () => standard(make), () => brazier(make)], orchards: [tree, bough, thorns, altar, table, feast, () => seedPod(make), () => antlers(make)] };
+const BUILD = { shelf: [fountain, stairs, rail, gate, secrets, perch, screen, orrery, () => guestBasin(make), () => masonPanel(make), () => standard(make), () => brazier(make)], orchards: [tree, bough, thorns, altar, table, feast, () => seedPod(make), () => antlers(make)], lamps: LAMPS.map((f) => () => f(make)), stair: STAIR.map((f) => () => f(make)) };
 for (const realm of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BUILD)) {
-  const t0 = Date.now(), out = {};
+  const t0 = Date.now(), out = ONLY ? (await import(`../js/mesh/props_${realm}.js`)).default : {};
   for (const f of BUILD[realm]) f();
   for (const [name, parts] of Object.entries(SET[realm])) {
     const said = [];
+    if (out[name]) out[name] = {};
     for (const [part, { g, at, dusk }] of Object.entries(parts)) {
       const near = Object.entries(parts).filter(([k, q]) => k !== part && !q.at && !at && k !== 'water').map(([, q]) => q.g);
       if (part !== 'water' && dusk.deep !== 0) g.dusk({ ...dusk, ground: dusk.ground ?? true, others: near });
@@ -694,6 +700,7 @@ for (const realm of process.argv.slice(2).length ? process.argv.slice(2) : Objec
     }
     console.log(name.padEnd(12), said.join('  '));
   }
+  if (realm === 'lamps' || realm === 'stair') note(realm, SET[realm], out, !!ONLY);
   const file = `js/mesh/props_${realm}.js`, text = `// Made by tools/props.mjs. Do not edit.\nexport default ${JSON.stringify(out)};\n`;
   fs.writeFileSync(new URL('../' + file, import.meta.url), text);
   console.log(file, Math.round(text.length / 1024), 'KB in', ((Date.now() - t0) / 1000).toFixed(1) + 's');

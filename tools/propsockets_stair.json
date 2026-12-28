@@ -1,0 +1,8 @@
+{
+ "stairRose": {"origin":"base","size":[7.17,8.85,1.45],"lo":[-3.586,0,-0.725],"hi":[3.586,8.854,0.725],"tris":9883,"sockets":[{"kind":"light","at":[0,5.06,0.2],"axis":[0,0,1],"radius":3.2,"part":"panes"}]},
+ "stairPipes": {"origin":"base","size":[2.99,6,1.15],"lo":[-1.496,0,-0.575],"hi":[1.496,6,0.575],"tris":6799},
+ "stairLancet": {"origin":"base","size":[4,6.4,1.1],"lo":[-2,0,-0.55],"hi":[2,6.4,0.55],"tris":4076},
+ "stairRail": {"origin":"base","size":[2,0.68,0.36],"lo":[-1,0,-0.18],"hi":[1,0.68,0.18],"tris":1268},
+ "stairApron": {"origin":"edge","size":[2.01,0.5,0.38],"lo":[-1.01,-0.5,0],"hi":[1,0,0.38],"tris":1702},
+ "stairWreck": {"origin":"base","size":[2.13,0.55,0.82],"lo":[-1.043,-0.012,-0.408],"hi":[1.092,0.536,0.415],"tris":1236}
+}
