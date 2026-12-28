@@ -38,6 +38,12 @@
 .want-rules select:focus-visible, #sort-rule:focus-visible { outline: 2px solid var(--rose); }
 .want-rules button { padding: 6px 12px; min-height: 42px; font-size: 15px; }
 .want-target { margin-bottom: 12px; }
+#want-route { margin: -4px 0 12px; background: #11101b88; border: 1px solid #73634670; }
+#want-route summary { cursor: pointer; padding: 10px; font: 15px/1.3 var(--serif); color: #edd095; }
+#want-route summary:focus-visible { outline: 2px solid var(--rose); }
+#want-route > div { padding: 0 10px 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+#want-hunt { font: 13px/1.4 var(--sans); margin: 0; flex: 1 0 min(100%, 275px); }
+#want-pin { padding: 7px 12px; min-height: 42px; font-size: 15px; }
 #want-use { max-width: 50%; line-height: 1.2; white-space: normal; }
 .want-limits select:disabled { opacity: 1; color: #c0b29e; border-color: #645441; cursor: default; }
 #want-summary { color: #b7ddd2; }

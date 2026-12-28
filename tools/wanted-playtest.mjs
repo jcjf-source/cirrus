@@ -86,6 +86,15 @@ export function wantedPlaytest() {
     g.bankDrops();
     check(!g.loot.length && !g.scene.children.length && s.parcel.length === 2 && s.parcel[1] === missed, 'banking must be idempotent');
     check(JSON.stringify(reload()) === JSON.stringify(before), 'saved inventory changed when sailing');
+    const horizon = { ...rule, rarity: 3, piece: 'myth.horizon' };
+    s.lootPin = 'signature/shelf.a';
+    const previous = s.wanted;
+    check(!g.setWanted(horizon, 'myth.daybreak') && s.lootPin === 'signature/shelf.a' && previous === s.wanted,
+      'a mismatched pin partially saved a rule');
+    check(g.setWanted({ ...helmet, also: [horizon] }, horizon.piece), 'could not pin the second rule');
+    const pinned = reload();
+    check(pinned.lootPin === 'piece/myth.horizon' && pinned.wanted.also[0].piece === horizon.piece, 'pin lost on reload');
+    check(g.setWanted(null) && reload().lootPin === pinned.lootPin && !s.wanted, 'disabling rules changed the pin');
     return { picked: receipts.length, bag: s.bag.length, hold: s.parcel.length, scraps: 1, saves: 'ok' };
   } finally {
     for (const l of g.loot) g.removeDrop(l);
