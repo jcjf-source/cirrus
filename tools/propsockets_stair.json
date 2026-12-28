@@ -4,5 +4,13 @@
  "stairLancet": {"origin":"base","size":[4,6.4,1.1],"lo":[-2,0,-0.55],"hi":[2,6.4,0.55],"tris":4076},
  "stairRail": {"origin":"base","size":[2,0.68,0.36],"lo":[-1,0,-0.18],"hi":[1,0.68,0.18],"tris":1268},
  "stairApron": {"origin":"edge","size":[2.01,0.5,0.38],"lo":[-1.01,-0.5,0],"hi":[1,0,0.38],"tris":1702},
- "stairWreck": {"origin":"base","size":[2.13,0.55,0.82],"lo":[-1.043,-0.012,-0.408],"hi":[1.092,0.536,0.415],"tris":1236}
+ "stairWreck": {"origin":"base","size":[2.13,0.55,0.82],"lo":[-1.043,-0.012,-0.408],"hi":[1.092,0.536,0.415],"tris":1236},
+ "stairPortal": {"origin":"base","size":[5.55,7.76,1.35],"lo":[-2.776,0,-0.675],"hi":[2.776,7.761,0.675],"tris":6132},
+ "stairSpire": {"origin":"base","size":[1.2,8,1.2],"lo":[-0.6,0,-0.6],"hi":[0.6,8,0.6],"tris":3134},
+ "stairButtress": {"origin":"base","size":[4,4.6,1.15],"lo":[-2,0,-0.575],"hi":[2,4.597,0.575],"tris":2440},
+ "stairBridge": {"origin":"edge","size":[4,2.22,1.25],"lo":[-2,-2.22,-1.145],"hi":[2,0,0.105],"tris":4410},
+ "stairNewel": {"origin":"base","size":[0.5,0.7,0.5],"lo":[-0.25,0,-0.25],"hi":[0.25,0.7,0.25],"tris":840},
+ "stairBalcony": {"origin":"edge","size":[3.8,2.3,1.55],"lo":[-1.9,-2.3,-0.05],"hi":[1.9,0,1.5],"tris":2244},
+ "stairPendulum": {"origin":"top","size":[1.21,3.77,0.7],"lo":[-0.606,-3.768,-0.35],"hi":[0.606,0,0.35],"tris":1026,"moving":{"arm":{"at":[0,-0.42,0.06],"axis":[0,0,1],"range":[-0.5,0.5]}},"sockets":[{"kind":"tip","at":[0,-3.28,0],"part":"arm"}]},
+ "stairCenser": {"origin":"base","size":[0.81,2.1,0.81],"lo":[-0.406,-0.003,-0.406],"hi":[0.406,2.1,0.406],"tris":2878,"sockets":[{"kind":"smoke","at":[0,1.88,0],"out":[0,1,0],"part":"main"}]}
 }

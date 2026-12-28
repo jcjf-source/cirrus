@@ -55,5 +55,7 @@ test('lengths that repeat meet at their ends', () => {
 for (const realm of ['lamps', 'stair']) test(realm + ' has its own painting, and every corner lies inside a piece of it', () => {
   const sheet = readFileSync(new URL(`../art/prop/${realm}.webp`, import.meta.url)), { size: [W, H], box } = JSON.parse(read('../tools/propmaps.json'))[realm], B = Object.values(box);
   assert.equal(sheet.toString('ascii', 8, 12), 'WEBP');
-  for (const [id, parts] of Object.entries(packs[realm])) for (const o of Object.values(parts)) { const t = Buffer.from(o.t, 'base64'); for (let i = 0; i < t.length; i += 4) { const x = (t.readUInt16LE(i) / 65535) * W, y = (t.readUInt16LE(i + 2) / 65535) * H; assert.ok(B.some(([l, u, w, h]) => x >= l - 0.1 && x <= l + w + 0.1 && y >= u - 0.1 && y <= u + h + 0.1), id); } }
+  for (const [id, parts] of Object.entries(packs[realm])) for (const o of Object.values(parts)) { const t = Buffer.from(o.t, 'base64'); for (let i = 0; i < t.length; i += 4) { const x = (t.readUInt16LE(i) / 65535) * W, y = (t.readUInt16LE(i + 2) / 65535) * H; assert.ok(B.some(([l, u, w, h]) => x >= l - 0.1 && x <= l + w + 0.1 && y >= u - 0.1 && y <= u + h + 0.1), id); }
+    const I = Buffer.from(o.i, 'base64'), at = (k) => B.findIndex(([l, u, w, h]) => { const x = (t.readUInt16LE(k * 4) / 65535) * W, y = (t.readUInt16LE(k * 4 + 2) / 65535) * H; return x >= l - 0.1 && x <= l + w + 0.1 && y >= u - 0.1 && y <= u + h + 0.1; });
+    for (let k = 0; k < I.length; k += 6) assert.ok(at(I.readUInt16LE(k)) === at(I.readUInt16LE(k + 2)) && at(I.readUInt16LE(k)) === at(I.readUInt16LE(k + 4)), id + ' is stretched between two pieces'); }
 });

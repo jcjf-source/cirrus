@@ -17,6 +17,8 @@ export const world = (g, p) => [0, 1, 2].map((i) => g.m[i * 4] * p[0] + g.m[i * 
 export const socket = (g, kind, p, more = {}) => { (g.sockets ??= []).push({ kind, at: world(g, p).map((v) => +v.toFixed(3)), ...more }); };
 
 /* ---------- surfaces ---------- */
+// For a lathe that goes from one piece of the sheet to another on its way up: where it changes, the row is said twice, so that nothing is stretched between two pieces
+export const joined = (tile, rows) => rows.flatMap((r, i) => { const was = rows[i - 1]; return i && (was[2] || tile) !== (r[2] || tile) ? [[r[0], r[1], was[2], r[3] ?? 1, r[4]], r] : [r]; });
 // A skin over a grid of places. out(p): roughly which way it faces. sharp: every face has a light of its own
 export function skin(g, rows, cols, at, { tile = 'wax', T = 1, uv, out, c = 1, thin = 0, sharp = false } = {}) {
   const Q = times(rows, (i) => times(cols, (j) => at(i, j))), u0 = g.R(2), v0 = g.R(2),
@@ -207,7 +209,7 @@ export function note(realm, set, out, some) {
   const file = new URL(`./propsockets_${realm}.json`, import.meta.url), r3 = (v) => +v.toFixed(3), all = some ? JSON.parse(fs.readFileSync(file)) : {};
   Object.assign(all, Object.fromEntries(Object.entries(set).map(([name, parts]) => {
     const lo = [99, 99, 99], hi = [-99, -99, -99], moving = {}, sockets = []; let tris = 0;
-    for (const [part, { g, at, axis, range }] of Object.entries(parts)) { const o = out[name][part], p = at ?? [0, 0, 0]; for (let k = 0; k < 3; k++) { lo[k] = min(lo[k], o.lo[k] + p[k]); hi[k] = max(hi[k], o.hi[k] + p[k]); } tris += Buffer.from(o.i, 'base64').length / 6; if (at) moving[part] = { at: at.map(r3), axis, range }; for (const s of g.sockets ?? []) sockets.push({ ...s, part }); }
+    for (const [part, { g, at, axis, range, slide }] of Object.entries(parts)) { const o = out[name][part], p = at ?? [0, 0, 0]; for (let k = 0; k < 3; k++) { lo[k] = min(lo[k], o.lo[k] + p[k]); hi[k] = max(hi[k], o.hi[k] + p[k]); } tris += Buffer.from(o.i, 'base64').length / 6; if (at) moving[part] = { at: at.map(r3), axis, range, ...(slide ? { slide } : {}) }; for (const s of g.sockets ?? []) sockets.push({ ...s, part }); }
     return [name, { origin: parts.main.origin, size: hi.map((v, k) => +(v - lo[k]).toFixed(2)), lo: lo.map(r3), hi: hi.map(r3), tris, ...(Object.keys(moving).length ? { moving } : {}), ...(sockets.length ? { sockets } : {}) }];
   })));
   fs.writeFileSync(file, '{\n' + Object.entries(all).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
