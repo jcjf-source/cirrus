@@ -3589,7 +3589,6 @@ body:has(#dead:not([hidden])) #hud {
 .fitting-caption h3 { color: #ffe2a2; margin: 3px 0; font-size: 24px; }
 .fitting-caption p { font: 15px/1.3 var(--serif); color: var(--soft); }
 .sample-kit { display: grid; gap: 9px; }
-.sample-kit a { grid-column: 1 / -1; color: #ffe2a2; font: 16px var(--serif); padding: 5px 0; text-underline-offset: 3px; }
 .sample-kit label { font-size: 13px; color: var(--soft); display: grid; gap: 4px; }
 .sample-kit select { width: 100%; background-color: #191419; color: var(--ink); border: 1px solid #ac9056; }
 .fitting-parts { border-top: 1px solid #d7aa6244; padding-top: 9px; }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { FOE_ART, HUNT_ART, HUNT_AUDIO, ITEM_ART, PORTRAITS, STAGE_ART, TURNAROUNDS } from '../js/icon_index.js';
+import { FOE_ART, HUNT_ART, HUNT_AUDIO, ITEM_ART, PORTRAITS, STAGE_ART } from '../js/icon_index.js';
 import { bossArt, foeArt, itemArt, isleArt } from '../js/icons.js';
 import { SETS } from '../js/items.js';
 
@@ -38,16 +38,9 @@ test('stage paintings use the same destination ID on the map and in its details'
   }
 });
 
-test('equipment turnarounds are discoverable without fetching the image', () => {
-  const files = {};
-  for (const name of readdirSync(new URL('../art/turnarounds/', import.meta.url))) {
-    const match = /^turnaround_((?:set|tier|sword)_[a-z0-9_-]+)\.jpg$/.exec(name);
-    if (match) files[match[1]] = 'art/turnarounds/' + name;
-  }
-  assert.deepEqual(TURNAROUNDS, files, 'Run node tools/preload.mjs');
-  for (const tier of ['pit', 'duskborn', 'eclipse'])
-    assert.equal(TURNAROUNDS['tier_' + tier], 'art/turnarounds/turnaround_tier_' + tier + '.jpg');
-  for (const id of [...SETS.map(s => 'set_' + s.id), 'sword_bellringer', 'sword_headsman', 'sword_moonhook']) assert.ok(TURNAROUNDS[id]);
+test('equipment reference sheets stay outside the published art directory', () => {
+  const files = readdirSync(new URL('../art/', import.meta.url), { recursive: true });
+  assert.deepEqual(files.filter(name => /(^|[\\/])turnaround_(set|tier|sword)_/i.test(name)), []);
 });
 
 test('individual paintings override fallbacks and unseen opponents stay hidden', () => {

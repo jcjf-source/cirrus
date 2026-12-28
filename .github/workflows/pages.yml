@@ -2,7 +2,7 @@ name: Deploy Cirrus to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [live]
   workflow_dispatch:
 
 permissions:
@@ -10,12 +10,13 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   deploy:
+    # Manual retries must use the release branch too.
+    if: github.ref == 'refs/heads/live'
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

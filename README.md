@@ -4,13 +4,15 @@ A dark baroque action RPG prototype among floating islands. Fight the creatures 
 
 See the [development roadmap](ROADMAP.md), [enemy concepts by realm](ENEMIES.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
 
-## Working on second
+## Development and releases
 
-The live game deploys from `main`. Use `second` for second-wave development. Start new branches from `second` and set the base of each pull request to `second`. The [realm guide](docs/realms/REALMS.md) lists the selected designs, model briefs and checklists.
+Start work from `main` and target `main` in pull requests. It includes the second wave of development from `second`. The [realm guide](docs/realms/REALMS.md) lists the selected designs, model briefs and checklists.
 
-The game, tests and Pages build work from a clean checkout. Published images live under `art/`, including the [equipment references](art/turnarounds/) that players can open in Practice. Run `node tools/preload.mjs` after changing scripts, styles or the asset index, then `node --test "tests/*.test.js"`.
+Only `live` publishes the [public game](https://jcjf-source.github.io/cirrus/). For a release, review the changes from `main` into `live`, test that build, then merge into `live`. [The Pages workflow](.github/workflows/pages.yml) publishes the runtime files on that push. To retry a deployment manually, select `live` in GitHub Actions. Check the build ID in the game’s menu against the tested build.
 
-The original paintings and review images live in a separate archive. To rebuild a model that needs one, place the relevant files under the ignored `concept-art/` directory at the project root, preserving their archive paths. Older branches still track this directory. Keep a separate backup and use a separate checkout for those branches.
+The game, tests and Pages build work from a clean checkout. Published images live under `art/`. The Armoury uses the game’s models and textures for every preview. Run `node tools/preload.mjs` after changing scripts, styles or the asset index, then `node --test "tests/*.test.js"`.
+
+The original paintings and review images live in a separate archive. To rebuild a model that needs one, place the relevant files under the ignored `concept-art/` directory at the project root, preserving their archive paths. Keep an independent backup. For equipment, the skin tools read armour and set sheets from `concept-art/hero/` and sword sheets from `concept-art/items/`.
 
 ## Run it
 
@@ -357,7 +359,7 @@ The two regions have 14 missions of their own in Practice. Use [the Tithe Door](
 To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Front, side, back and blade views use a separate mannequin.
 
 - Set **Practice blade** to Arena Slab. Under **Practice outfit**, switch between Pit Gladiator, Duskborn Champion and Eclipse Sovereign to compare all three at the same angle. **Current outfit** restores the original preview.
-- Open **Outfit turnaround** for the three Gladiator suits and the four sets, or **Blade turnaround** for Bellringer, Headsman’s Argument or Moonhook. The full-size painting loads in a separate tab only when you open the link.
+- Choose **Blade** to inspect Bellringer, Headsman’s Argument or Moonhook on its own.
 - All four sets can mix on one Gladiator. Try a Condemned helm, Vigil chest, Storm gloves and Butcher boots. The complete Storm set adds a ring. All 14 set pieces have individual inventory icons. The Condemned has moving chains and its own sword, Condemned Man’s Answer.
 - On a normal crew, select a bag item and press **Try on** to compare without equipping it.
 
@@ -510,7 +512,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
 | `js/campaign.js`, `js/fragments.js` | Clear rewards, patrons, fragment effects and passive stars |
 | `js/missions.js`, `js/mission_status.js` | Court objectives, approach directions, mandatory altar defence and Descent events |
-| `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the swords. He is never seen: every helm is shut and no look shows skin. His three base suits follow `art/turnarounds/turnaround_tier_*.jpg`: the Pit Gladiator (`tools/pit.mjs`), the Duskborn Champion (`tools/duskborn.mjs`) and the Eclipse Sovereign (`tools/sovereign.mjs`), over the shared `tools/tierkit.mjs`. `js/mesh/hero.js`, from `tools/hero.mjs`, is the plain suit he stands in until a painted one has been fetched. Each visible slot has three base looks and can use a set model. `heroLook` in `js/items.js` selects each piece independently |
+| `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the swords. He is never seen: every helm is shut and no look shows skin. His three base suits follow `concept-art/hero/turnaround_tier_*.jpg`: the Pit Gladiator (`tools/pit.mjs`), the Duskborn Champion (`tools/duskborn.mjs`) and the Eclipse Sovereign (`tools/sovereign.mjs`), over the shared `tools/tierkit.mjs`. `js/mesh/hero.js`, from `tools/hero.mjs`, is the plain suit he stands in until a painted one has been fetched. Each visible slot has three base looks and can use a set model. `heroLook` in `js/items.js` selects each piece independently |
 | `js/portrait.js` | Standing poses and camera framing for both heroes in Gear and the Armoury. Each weapon is measured from its mesh. |
 | `art/ui/armoury.webp`, `art/gear/gladiator-thread.webp` | The armoury backdrop and embroidered crest on the simulated mantle and waistcloth |
 | `js/darkroom.js` | Portrait lighting, soft shadows, reflections and surface detail. Combines several exposures for each view, including Blade. Sword thumbnails still use `studio()` in `js/game.js`. |
