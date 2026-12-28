@@ -91,7 +91,7 @@ export const TALENTS = {
   },
   eK2: {
     name: 'Midnight Toll', x: 82, y: 7, key: 1,
-    text: 'Every 10 Umbra other skills cost cuts 1 second from Nightfall’s cooldown, even if paid in life. Those skills deal 10% less damage',
+    text: 'Nightfall hits 35% harder. Other skills deal 10% less damage and cut its cooldown by 1 second per 10 Umbra spent, even when paid in life',
     st: { toll: 1 }, to: [],
   },
 
@@ -125,7 +125,7 @@ export const TALENTS = {
   },
   bK2: {
     name: 'Severance', x: 21.4, y: 28.1, key: 1,
-    text: 'Black Chain consumes existing bleeds to deal twice their remaining damage at once. It costs 10 more Umbra',
+    text: 'Black Chain consumes existing bleeds to deal triple their remaining damage at once. It costs 10 more Umbra',
     st: { sever: 1 }, to: [],
   },
 
@@ -163,7 +163,7 @@ export const TALENTS = {
   },
   wK2: {
     name: 'Bottled Thunder', x: 118.6, y: 28.1, key: 1,
-    text: 'Drinking a flask grants at least 5 seconds of Roar’s damage and attack speed bonuses. Duskwater heals 40% less',
+    text: 'Drinking adds 5 seconds of Roar, up to 12 seconds. Duskwater heals 20% less, with half the healing immediate',
     st: { bottled: 1 }, to: [],
   },
 

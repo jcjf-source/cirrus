@@ -36,7 +36,7 @@ function advice(k, x) {
     case 'bK': return !x.paid && 'Try a skill with an Umbra cost. You need enough life to pay and survive.';
     case 'bK2': return !x.bleeds && 'Apply a bleed first, then hook that enemy with Black Chain while the wound is fresh.';
     case 'wK': return x.quiet > x.loud && 'More damage landed in silence. Try Roar just before your hardest hits, then extend it with kills or perfect dodges.';
-    case 'wK2': return !x.granted && 'Drink with fewer than five seconds of Roar left to gain extra time.';
+    case 'wK2': return !x.granted && 'Drink with seven seconds of Roar or less left to gain the full five seconds.';
     case 'dK': return x.lost > 0 && 'Armour is inactive. Evade, wards and perfect dodges can still protect you.';
     case 'dK2': return !x.charges && 'Roll just before impact to earn a refund. A perfect dodge with both charges full cannot add another.';
   }

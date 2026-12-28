@@ -24,11 +24,12 @@ export function starFactor(s, p, w, e, hit, time) {
 // A fresh four-second bleed has eight half-second ticks. The first is
 // paid immediately by bleedTick. Never pay spent ticks a second time.
 export const bleedPower = s => 0.375 * (1 + (s.bleedm || 0));
+export const SEVER_SCALE = 3;
 export function severBleed(s, e) {
   if (!s.sever || !(e.bleed > 0)) return 0;
   const ticks = Math.floor(e.bleed * 2);
   e.bleed = 0;
-  return 2 * ticks * bleedPower(s);
+  return SEVER_SCALE * ticks * bleedPower(s);
 }
 
 // A continuous channel pays fractions of its listed price every frame.
@@ -83,8 +84,8 @@ export function perfectStars(s, p, doubleLeapTime) {
 // Encore, trigger a mythic, restore another dodge or cost a cooldown.
 export function drinkStars(s, p) {
   if (s.toast) p.um = Math.min(100, p.um + s.toast);
-  if (!s.bottled || p.roar >= 5) return false;
+  if (!s.bottled || p.roar >= 12) return false;
   if (!(p.roar > 0)) p.roarMod = null;
-  p.roar = 5;
+  p.roar = Math.min(12, Math.max(0, p.roar || 0) + 5);
   return true;
 }

@@ -40,11 +40,11 @@ test('reviews reflect equipment effects on the final skill price and healing', (
   const hero = fresh();
   assert.match(starReading(hero, 'bK2'), /20 Umbra/);
   assert.match(starReading(hero, 'bK'), /5% life.*12% life/);
-  assert.match(starReading(hero, 'wK2'), /30% life/);
+  assert.match(starReading(hero, 'wK2'), /40% life.*20% right away/);
   Object.assign(hero.talents, { bK: 1, d3: 1 });
   hero.gear.gloves = { slot: 'gloves', myth: 'catcher', st: {} };
   assert.match(starReading(hero, 'bK2'), /8% life/);
-  assert.match(starReading(hero, 'wK2'), /39% life/);
+  assert.match(starReading(hero, 'wK2'), /52% life.*26% right away/);
   hero.gear.gloves.myth = 'oath';
   assert.match(starReading(hero, 'wK2'), /Broken Oath/);
 });

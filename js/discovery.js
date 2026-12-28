@@ -65,7 +65,7 @@ export function skillDescription(stats, id, mod) {
   if (id === 'night' && mod === 'rain') return 'Call down seven smaller swords on nearby foes.';
   if (id === 'chain') {
     const text = mod === 'round' ? 'Sweep your chain all around you. It pulls foes into sword range. Bosses stand their ground.' : SKILLS.chain.text;
-    return text + (stats.sever ? ' Severance bursts existing bleeds for double their remaining damage.' : '');
+    return text + (stats.sever ? ' Severance bursts existing bleeds for triple their remaining damage.' : '');
   }
   if (id === 'roar') {
     const time = roarTime(stats).toLocaleString('en-GB', { maximumFractionDigits: 2 });
@@ -85,7 +85,8 @@ export function fightActions(hero, stats, crown) {
   const rows = [
     { id: 'attack', name: 'Attack', hint: 'Hold to swing. Release on the gold diamond for a critical third blow.' },
     { id: 'dodge', name: 'Dodge', hint: 'Roll just before impact to gain Umbra. Your next sword swing within 3s is critical.' },
-    { id: 'flask', name: 'Duskwater', hint: flask + (stats.bottled ? ' Gain at least 5s of Roar.' : '') +
+    { id: 'flask', name: 'Duskwater', hint: flask + (stats.bottled ? ' Add 5s of Roar, up to 12s.' +
+      (stats.myth.oath ? '' : ' Half the healing arrives immediately.') : '') +
       (stats.toast ? ' Restore 30 Umbra.' : '') },
   ];
   const how = {

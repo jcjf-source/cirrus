@@ -6,12 +6,12 @@ export const FORK_SCALE = 0.65;
 export const DODGE_TIME = 1.1;
 export const BLOOD_COST = 0.002;
 export const passiveFactor = (s, skill) => (s.naked ? 1.4 : 1) * (s.blood && skill ? 1.4 : 1) *
-  (s.toll && skill && skill !== 'night' ? 0.9 : 1);
+  (s.toll && skill ? (skill === 'night' ? 1.35 : 0.9) : 1);
 export const swingFactor = (s, src) => 1 + s.inc + (src ? s['s_' + src] || 0 : 0);
 export const whirlInterval = (s, roar) => 0.23 / (1 + s.aspd) / (roar ? 1.2 : 1);
 export const roarTime = s => 8 * (1 + s.roard);
 export const roarGain = s => 40 + (s.roargain || 0);
-export const flaskFactor = s => (1 + s.flaskp) * (s.bottled ? 0.6 : 1);
+export const flaskFactor = s => (1 + s.flaskp) * (s.bottled ? 0.8 : 1);
 export const nightPower = mod => mod === 'rain' ? 2.7 : mod === 'hole' ? 9.5 : SKILLS.night.mult;
 export const dodgeRate = (s, breath) => (1 + (s.dodger || 0)) / (s.immovable ? 1.5 : 1) /
   (s.thread ? 1.25 : 1) * (breath ? 2 / 3 : 1);
