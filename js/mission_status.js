@@ -27,7 +27,7 @@ export function altarPaused(g) {
 export function routeStatus(g) {
   const { node, objective, shrine, parade, bossAt, world } = g;
   if (g.bossDead || g.boss || g.cine || g.run ||
-      (node.realm !== 'shelf' && node.realm !== 'orchards')) return '';
+      !['shelf', 'orchards', 'lamps', 'stair'].includes(node.realm)) return '';
   // The Tide counts the small creatures. Its guards can still be fighting
   // after the counter disappears and must fall before the island clears.
   if (g.tide) {
@@ -42,8 +42,9 @@ export function routeStatus(g) {
     return '';
   }
   if (objective) {
-    if (objective.drill || objective.caption) return '';
+    if (objective.drill) return '';
     if (altarPaused(g)) return 'Return to the altar · Timer paused';
+    if (objective.caption) return '';
     if (objective.key === 'watch' && shrine?.done === 'lost')
       return 'Return to the altar to try again';
     if (objective.key === 'watch' && shrine && !shrine.on && !shrine.done)

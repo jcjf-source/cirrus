@@ -2,12 +2,15 @@
 // valuable drop for the ship until the hero picks it up. The save sees
 // the reservation in the ordinary v2 hold, never in a second inventory.
 import { BAG_SIZE } from './items.js';
+import { wanted } from './wanted.js';
 
 const pending = new WeakMap();
-export const isKept = it => !!(it.champion || it.set || it.myth);
 export const onIsland = (hero, it) => !!pending.get(hero)?.has(it);
+// Changing a preference cannot revoke a reservation already made for
+// this physical item. That reservation still travels with the ship.
+export const isKept = (it, hero) => !!(it.champion || it.set || it.myth || onIsland(hero, it));
 export function reserveDrop(hero, it) {
-  if (!isKept(it) || onIsland(hero, it)) return false;
+  if (onIsland(hero, it) || !isKept(it) && !wanted(hero, it)) return false;
   if (!pending.has(hero)) pending.set(hero, new Set());
   pending.get(hero).add(it);
   return true;
@@ -43,11 +46,31 @@ export function claimItems(hero, selected) {
   return taken;
 }
 
+// Unlike "claim first", a hand-picked group moves together or stays
+// where it is. Preserve storage order, locks and build references.
+export function moveStored(hero, items, to) {
+  const source = to === 'hold' ? 'bag' : to === 'bag' ? 'parcel' : null;
+  const target = to === 'hold' ? 'parcel' : 'bag';
+  const wanted = new Set(items);
+  if (!source || !items.length || wanted.size !== items.length ||
+      (to === 'bag' && items.length + hero.bag.length > BAG_SIZE)) return false;
+  const moving = [], left = [];
+  for (const it of hero[source]) (wanted.has(it) ? moving : left).push(it);
+  if (moving.length !== items.length || new Set(moving).size !== items.length ||
+      hero[target].some(it => wanted.has(it)) || Object.values(hero.gear).some(it => wanted.has(it))) return false;
+  hero[source] = left;
+  for (const it of moving) {
+    if (to === 'bag') it.fresh = 1;
+    hero[target].push(it);
+  }
+  return true;
+}
+
 // Only physical drops still on this cleared island can be retrieved.
 // Match by identity. Older saves can contain duplicate item IDs.
 export function islandItems(g) {
   if (g.mode !== 'play' || g.leaving || !g.paused || !g.s.finished || g.report?.result !== 'clear') return [];
-  return g.loot.filter(l => !l.gone && !l.sift && !l.it.coin && !isKept(l.it))
+  return g.loot.filter(l => !l.gone && !l.sift && !l.it.coin && !isKept(l.it, g.s))
     .map(l => l.it).sort((a, b) => b.rarity - a.rarity || b.il - a.il);
 }
 

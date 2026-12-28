@@ -27,6 +27,10 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
     check(f.gone && chase.taken.includes(f.skin), 'Gleaner collects and releases ' + f.skin);
   }
   atCue(chase, 'furrow', 0.65);
+  atCue(chase, 'reap', 0.15);
+  g.ui.hud();
+  check(document.querySelector('#boss em').textContent.includes('LETHAL') && chase.cast.duration > 1,
+    'The committed reaping sweep gives a full lethal warning');
   atCue(chase, 'return', 0.65);
   wait(() => chase.harvest, 'another picking');
   const basket = [...chase.windfalls];
@@ -45,6 +49,8 @@ export async function checkHarvest({ g, arena, place, wait, atCue, check, step, 
   check(glass?.isSkinnedMesh && glass.material.transparent && !glass.castShadow && !glass.material.depthWrite,
     'The broken wineglass follows the table and lets the background through');
   const table = guest.row;
+  check(Math.hypot(g.p.x - table.bell.x, g.p.z - table.bell.z) > 2.25,
+    'The first lid demands a sidestep even if an attack breaks it');
   const lid = table.cover.mesh.getObjectByName('cloche');
   check(lid?.material.map && table.parts.every(p => p.floor.mesh.getObjectByName('biteRow')),
     'The breakable cloche and all three banks of teeth are painted');

@@ -403,11 +403,14 @@ button:disabled {
   top: calc(65px + var(--st));
   display: flex;
   gap: 5px;
+  max-width: min(362px, 100vw - 150px - var(--sl) - var(--sr));
 }
 #buffs > div {
   position: relative;
   width: 32px;
-  height: 32px;
+  aspect-ratio: 1;
+  min-width: 0;
+  align-self: start;
   padding: 0;
   background: var(--iron);
   box-shadow:
@@ -523,6 +526,16 @@ button:disabled {
 #boss .v {
   background: linear-gradient(90deg, #0000 calc(100% - 3px), #fff 0), linear-gradient(#e2c37c, #b3863a 45%, #6e4418);
 }
+#boss .executioner .cuts::before {
+  content: '';
+  position: absolute;
+  inset: 0 60% 0 0;
+  border-right: 2px solid #ffad93;
+  background: linear-gradient(0deg, #bc2c40bb, #8b152800 52%);
+}
+#boss .executioner.finish .v {
+  background: linear-gradient(90deg, #0000 calc(100% - 3px), #fff 0), linear-gradient(#ffae8f, #dc4445 45%, #931c3c);
+}
 #boss em {
   display: inline-flex;
   align-items: center;
@@ -571,7 +584,14 @@ button:disabled {
   background: #ff8f5c;
 }
 #boss.turn em span:last-child {
-  animation: turn 1.2s ease-out;
+  animation: phase-light 1.2s ease-out;
+}
+/* Keep the phase diamonds separate from a newly announced attack. */
+@keyframes phase-light {
+  0% {
+    color: #fff;
+    text-shadow: 0 0 4px #ffcb65, 0 0 9px #ec661e;
+  }
 }
 #boss.turn .face {
   animation: turn 0.9s ease-out;
@@ -940,6 +960,39 @@ body.touch #skills em {
 body:not(.touch) #skills .t-attack {
   display: none;
 }
+/* Read-only crests leave the painted button, the key and its timer free. */
+#skills .star-signal {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  left: 50%;
+  top: -19px;
+  transform: translateX(-50%);
+  background: #130f18f7;
+  color: #ffedbd;
+  font: 700 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  border-radius: 16px;
+  border: 1px solid #d9b571;
+  box-shadow: 0 1px 5px #080508, inset 0 0 4px #795a40;
+  white-space: nowrap;
+}
+#skills .star-signal:not([hidden]) { display: flex; align-items: center; }
+#skills .star-signal img { width: 23px; height: 23px; filter: brightness(1.75); }
+#skills .star-signal span:not(:empty) { padding: 0 6px 0 1px; }
+#skills > .star-signal { left: 7%; }
+@media (min-width: 800px) {
+  #skills > .star-signal { left: -10px; top: 50%; transform: translate(-100%, -50%); }
+  #skills > .star-signal img { width: 30px; height: 30px; }
+}
+body.touch #skills > .star-signal { display: none; }
+body.touch #skills .t-attack .star-signal { left: 72%; top: -10px; }
+body.touch.left-pad #skills .t-attack .star-signal { left: 28%; }
+body.touch #skills .t-chain .star-signal { left: 18%; top: -12px; }
+body.touch.left-pad #skills .t-chain .star-signal { left: 82%; }
+body.touch #skills .t-roar .star-signal { left: 29%; top: -16px; }
+body.touch.left-pad #skills .t-roar .star-signal { left: 71%; }
+body.touch #skills .t-night .star-signal { top: -10px; }
 #stick {
   position: absolute;
   width: 138px;
@@ -2058,7 +2111,7 @@ body > section {
 }
 
 /* ---------- combat report ---------- */
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book) {
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book) {
   max-height: calc(100dvh - 20px - var(--st) - var(--sb));
   max-width: calc(100vw - 16px - var(--sl) - var(--sr));
   width: 950px;
@@ -2075,8 +2128,8 @@ body > section {
   font: 15px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book)[open] { display: flex; flex-direction: column; }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book)::backdrop { background: #09070be0; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book)[open] { display: flex; flex-direction: column; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book)::backdrop { background: #09070be0; }
 .report-top {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 8px 24px;
@@ -2096,6 +2149,49 @@ body > section {
 .report-pages img { width: 34px; height: 34px; }
 .report-pages button[aria-pressed="true"] { border-color: var(--gilt); color: #ffe7b3; }
 .report-pages button:hover { color: var(--ink); }
+.report-keystones { margin-top: 18px; }
+.report-keystones h3 { color: #ffe2a1; font-size: 21px; }
+.report-keystones > p { color: #d4c6b1; line-height: 1.45; margin: 6px 0 14px; }
+.key-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(340px,100%),1fr)); }
+.star-performance {
+  min-width: 0; padding: 12px 16px; color: #e5d7c3; font-size: 14px;
+  background: linear-gradient(135deg,#442d215c,transparent 50%), #0c0b128a;
+  border: 1px solid #dab16e61; box-shadow: inset 0 0 0 3px #0b091152;
+}
+.key-heading { display: flex; align-items: center; gap: 10px; }
+.key-heading img { width: 48px; height: 48px; }
+.key-heading h4 { color: #ffe4ad; font: 19px/1.2 var(--serif); }
+.star-performance table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 8px 0 5px; }
+.star-performance th, .star-performance td { text-align: right; padding: 5px 1px 5px 8px; font-weight: 400; }
+.star-performance th:first-child { text-align: left; padding-left: 1px; }
+.star-performance thead { font-size: 13px; color: #cdbd9d; }
+.star-performance tbody tr { border-top: 1px solid #ddba7842; }
+.star-performance td { white-space: nowrap; color: #ffdc98; font-weight: 700; }
+.star-performance td:nth-child(3) { color: #c2d6de; font-weight: 400; }
+.star-performance p { margin: 6px 0; color: #f1d4ac; font-size: 14px; line-height: 1.45; }
+.star-performance details { line-height: 1.45; color: #cfc4b3; }
+.star-performance summary { padding-block: 7px; color: #e3be81; cursor: pointer; }
+.star-performance summary:focus-visible { outline: 2px solid var(--rose); }
+.star-ideas { grid-template-columns: repeat(auto-fit, minmax(min(266px,100%),1fr)); }
+.star-idea { display: flex; flex-direction: column; align-items: stretch; }
+.star-idea p:first-of-type { color: #a7ebd9; font-weight: 600; }
+.star-idea p + p { color: #e2d7c8; margin: 0 0 12px; }
+.star-idea button { margin-top: auto; font-size: 15px; }
+@media (max-width: 650px) {
+  .report-pages:has(#show-stars) button span span { display: none; }
+}
+@media (max-width: 461px) {
+  .report-pages:has(#show-stars) img { display: none; }
+  .report-pages:has(#show-stars) button { padding-block: 8px; }
+  .star-performance { padding: 9px 11px; }
+  .key-heading h4 { font-size: 17px; }
+  .key-heading img { width: 41px; height: 41px; }
+}
+@media (max-width: 364px) {
+  #combat-report:has(#show-stars) .report-top { padding-inline: 10px; }
+  #combat-report:has(#show-stars) #save-report { padding-inline: 5px; font-size: 14px; }
+  .star-performance, .star-performance p { font-size: 13px; }
+}
 .report-body { padding: 16px clamp(18px,3vw,42px) 30px; outline-offset: -6px; }
 .report-pickers { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .report-pickers label { display: grid; gap: 3px; min-width: 0; color: var(--soft); flex: 1 1 280px; font-size: 13px; }
@@ -2107,11 +2203,13 @@ body > section {
 .report-pickers select:focus-visible { outline: 2px solid var(--rose); }
 .voyage-scene[data-realm="shelf"] { --scene: url('art/ui/banner-shelf.webp'); }
 .voyage-scene[data-realm="orchards"] { --scene: url('art/ui/banner-orchards.webp'); }
+.voyage-scene[data-realm="lamps"] { --scene: url('art/ui/banner-lamps.webp'); }
+.voyage-scene[data-realm="stair"] { --scene: url('art/ui/banner-stair.webp'); --scene-y: 17%; }
 .voyage-scene {
   background:
     linear-gradient(90deg, #100e15ee 0%, #120e16dc 27%, #170f18c9 44%, #170f1825 78%),
     linear-gradient(0deg, #100c1380, transparent 60%),
-    var(--scene, none) 64% 33% / cover no-repeat, #292127;
+    var(--scene, none) 64% var(--scene-y, 33%) / cover no-repeat, #292127;
   border-block: 1px solid #e7bf7166; text-shadow: 0 1px 4px #08050d;
 }
 .report-head { display: flex; gap: 15px; align-items: center; margin: 16px 0 10px; padding: 14px 16px; }
@@ -2194,17 +2292,17 @@ button.report-threat:hover, button.report-threat:focus-visible { background: #cc
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 10px;
 }
 .spoils-list { margin-top: 15px; }
-#review-island {
+.spoils-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.spoils-actions button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
+  flex: 1 1 240px;
   min-height: 42px;
-  margin-top: 12px;
   color: #ffe2a7;
 }
-#review-island img { width: 24px; height: 24px; }
+.spoils-actions img { width: 24px; height: 24px; }
 #sailing-note:has(#review-loot) {
   display: flex;
   align-items: center;
@@ -2225,6 +2323,8 @@ button.spoils-item:hover { filter: brightness(1.22); }
 button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .past .spoils-place { color: var(--soft); }
 .spoils-place small { display: block; }
+.spoils-place .spoil-note { color: #d9c6ad; }
+.spoils-place .spoil-note.better { color: var(--good); }
 .spoils-power { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 6px; }
 @media (max-width: 910px) {
   .spoils-list { grid-template-columns: minmax(0, 1fr); }
@@ -2298,7 +2398,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rise-actions #rise { min-width: 150px; }
 @media (max-width: 680px) {
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book) { height: 100dvh; font-size: 14px; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book) { height: 100dvh; font-size: 14px; }
   .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
   .report-top h2 { font-size: 19px; }
   #save-report { padding-inline: 10px; }
@@ -2321,7 +2421,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
   #dead .orb { display: none; }
   #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
   .report-top { padding-block: 4px; }
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book) { height: 100dvh; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book) { height: 100dvh; }
 }
 
 /* ---------- Practice build chooser ---------- */
@@ -2333,8 +2433,30 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
   flex: 1;
   min-height: 0;
 }
-.trial-options { display: flex; flex-direction: column; gap: 10px; }
-.trial-options label { display: grid; gap: 3px; font-size: 14px; color: #d0b48b; }
+.trial-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; align-content: start; }
+.trial-options label { display: grid; min-width: 0; gap: 3px; font-size: 14px; color: #d0b48b; }
+.trial-mode, .trial-outfit, .trial-face, .trial-target, .trial-buttons, .trial-options p, #trial-solo { grid-column: 1/-1; }
+.trial-mode { display: grid; grid-template-columns: 1fr 1.12fr; gap: 4px; }
+.trial-mode button { display: flex; gap: 4px; align-items: center; justify-content: center; font: 16px/1.08 var(--serif); padding: 5px; }
+.trial-mode img { width: 26px; height: 26px; }
+#trial-solo > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+#trial-solo button {
+  display: flex; align-items: center; justify-content: center; padding: 2px; gap: 6px;
+  background: #18121b; border: 1px solid #debf8452; font: 16px/1.1 var(--serif);
+}
+#trial-solo button:first-child { grid-column: 1 / -1; }
+#trial-solo button[aria-pressed="true"] { background: #61442e99; border-color: #ffda91; }
+#trial-solo button:hover { border-color: #fed698; }
+#trial-solo img { width: min(100%, 44px); height: auto; }
+#trial-solo button:first-child img { width: 34px; }
+#trial-solo p { margin: 7px 0 0; }
+.trial-options .trial-loans { margin-block: 3px; }
+@media (min-width: 681px) and (max-width: 870px), (max-width: 374px) {
+  .trial-mode button { font-size: 15px; }
+  .trial-mode img { display: none; }
+  #trial-solo > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #trial-solo img { width: min(100%, 38px); }
+}
 .trial-options select {
   width: 100%; min-height: 44px; border: 1px solid var(--gilt); padding: 6px 10px;
   background: #16121a; color: var(--ink); font: 16px var(--serif); text-overflow: ellipsis;
@@ -2342,9 +2464,12 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .trial-options select:focus-visible { outline: 2px solid var(--rose); }
 .trial-face, .trial-actions { display: flex; gap: 6px; }
 .trial-face button { flex: 1; }
-.trial-buttons { display: grid; gap: 3px; }
-.trial-buttons button { display: flex; align-items: center; gap: 10px; padding: 6px 14px; font: 16px var(--serif); }
-.trial-buttons img { width: 33px; height: 33px; }
+.trial-buttons { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 3px; }
+.trial-buttons button {
+  display: flex; align-items: center; justify-content: start; gap: 5px; min-height: 48px; white-space: normal;
+  padding: 5px 8px; font: 15px/1.03 var(--serif); text-align: left;
+}
+.trial-buttons img { width: 30px; height: 30px; }
 .trial-options button[aria-pressed="true"] { border-image-source: url('art/ui/tab.webp'); color: #ffe3a4; }
 .trial-options p { color: #c5b495; font-size: 14px; }
 .trial-actions { justify-content: end; padding: 8px 18px 15px; border-top: 1px solid #cca75f47; }
@@ -2352,10 +2477,12 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .trial-intro { display: flex; align-items: center; gap: 14px; margin-block: 7px; }
 .trial-intro > img { width: 66px; height: 66px; }
 #trial-preview { align-self: start; padding: 16px; background: #100e1499; border: 1px solid #caab6557; }
-#trial-preview h3 { color: #ffe1ab; font-size: clamp(21px,2.5vw,28px); }
+#trial-preview h3 { color: #ffe1ab; font-size: clamp(21px,2.5vw,28px); line-height: 1.23; }
 #trial-preview small { display: block; color: #cbb594; font-size: 14px; }
 #trial-preview p, #trial-preview .build-items { margin-block: 12px; }
+#trial-preview .build-items { grid-template-columns: repeat(7,minmax(0,1fr)); }
 #trial-preview .trial-warning { color: #ffa395; }
+#trial-preview .trial-key { color: #efcc90; }
 .trial-line { display: flex; align-items: center; gap: 9px; margin-block: 6px; }
 .trial-line img { width: 32px; height: 32px; flex: none; }
 .trial-facts {
@@ -2365,15 +2492,20 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .trial-facts b { font: 700 20px var(--serif); }
 #trial-preview summary { cursor: pointer; padding: 10px 0; color: #e8cb9a; }
 #trial-preview details p { margin-block: 6px; }
+@media (min-width: 681px) and (max-width: 780px) {
+  .trial-options select { padding-inline: 4px; font-size: 15px; }
+  .trial-buttons img { display: none; }
+  .trial-buttons button { justify-content: center; text-align: center; }
+}
 @media (max-width: 680px) {
   .trial-scroll { display: block; padding: 10px 16px; }
-  .trial-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+  .trial-options { gap: 7px; }
   .trial-options select { font-size: 15px; padding-inline: 5px; }
-  .trial-face, .trial-options p { grid-column: 1/-1; }
   .trial-buttons { display: none; }
   .trial-options p { font-size: 13px; }
   #trial-preview { margin-top: 10px; padding: 10px; }
-  .trial-intro img { width: 46px; height: 46px; }
+  #trial-preview p, #trial-preview .build-items { margin-block: 8px; }
+  .trial-intro img { width: 46px; height: 46px; flex-shrink: 0; }
   .trial-actions { justify-content: center; padding: 7px 14px 13px; }
   .trial-actions button { min-width: 0; }
   .trial-actions button.main { flex: 1; }
@@ -2506,6 +2638,9 @@ div.sheet-row::before { content: ''; }
 .cargo-body { display: grid; grid-template-columns: minmax(216px,38%) 1fr; gap: 18px; align-items: start; }
 #cargo-picks { display: grid; gap: 4px; max-height: min(52dvh,490px); }
 #cargo-picks button {
+  position: relative;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 46px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -2516,6 +2651,7 @@ div.sheet-row::before { content: ''; }
   overflow-wrap: anywhere;
   color: var(--c);
 }
+#cargo-picks .wanted-mark { left: 31px; }
 #cargo-picks button[aria-pressed=true] {
   border: 1px solid #f4d6a2;
   background: linear-gradient(130deg,#72533299,#372f28aa);
@@ -2552,6 +2688,7 @@ div.sheet-row::before { content: ''; }
   .cargo-controls button { flex: 1 1 110px; }
   #cargo-picks { grid-template-columns: repeat(auto-fill,minmax(53px,1fr)); max-height: 122px; }
   #cargo-picks span { display: none; }
+  #cargo-picks .wanted-mark { left: 50%; }
   #cargo-picks button { justify-content: center; height: 56px; padding: 3px; }
   #cargo-picks img { width: 44px; height: 44px; }
   #cargo-details:not(:empty) { padding: 10px 12px; }
@@ -2817,7 +2954,7 @@ body:has(#dead:not([hidden])) #hud {
   box-shadow: 0 0 14px #ffd69052;
 }
 .v-gear .cell:focus-visible { outline: 3px solid #fff3cc; outline-offset: 1px; }
-:is(#ship-hold, #stat-sheet, #bag-review) {
+:is(#ship-hold, #stat-sheet, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan) {
   background:
     linear-gradient(112deg, #0c0b11bd, #100f15db 57%, #101019a6),
     var(--marble) 22% 21% / 940px auto, var(--iron);
@@ -2891,7 +3028,7 @@ body:has(#dead:not([hidden])) #hud {
   #purse:has(#jump-bag) b { font-size: 15px; }
   #jump-bag { min-width: 68px; font-size: 15px; margin-right: 5px; padding-inline: 4px; }
 }
-#close, #close-report, #trial-close, #sheet-close, #hold-close, #crown-close, #review-close, #keys-close {
+#close, #close-report, #trial-close, #sheet-close, #hold-close, #crown-close, #review-close, #sort-close, #want-close, #store-cancel, #keys-close, .star-dismiss, .build-dismiss {
   width: 44px;
   height: 44px;
   padding: 0;

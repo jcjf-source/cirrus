@@ -1,6 +1,21 @@
 // Reuse the Practice harness so these exercise the same targets, attacks,
 // interrupted turns and final payouts as a normal run.
 export async function checkOrchards({ g, arena, place, wait, check, step, ticks, atCue }) {
+  // The chest retaliates synchronously, inside the lash's own damage
+  // callback. The interrupted lash must never act on the next strand.
+  const counter = await arena('widow');
+  atCue(counter, 'hang', 0.1);
+  const victim = counter.line, end = victim.ends[0].knot;
+  g.s.gear.chest.myth = 'martyr';
+  g.stats().evade = 0;
+  g.p.hp = g.st.life;
+  g.practice.safe = false;
+  place(g.p, end.x - counter.B.x, end.z - counter.B.z);
+  atCue(counter, 'lash');
+  wait(() => victim.cut, 'the retaliatory blast cuts the strand');
+  check(g.p.hp < g.st.life && !counter.line && counter.m.court.move === 'drop',
+    'A retaliatory blast can drop the Widow during the hit that triggers it');
+
   const w = await arena('widow');
   const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 0.04;
   const swing = (knot, face) => {

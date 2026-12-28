@@ -7,7 +7,13 @@ import { guideEntries } from './guide_entries.js';
 import { championScale } from './champions.js';
 import { championKind, championTrait } from './practice.js';
 import { openHold } from './hold_panel.js';
+import { manageGear } from './gear_manager.js';
+import { gearCopies } from './gear_copies.js';
+import { storedFinds } from './voyage_spoils.js';
 import { isKept, islandItems } from './hold.js';
+import { starRows } from './star_record.js';
+import { starResults } from './star_results.js';
+import { suggestStars } from './star_suggestions.js';
 import { BOSSES } from './bosses.js';
 import { NODES, clockTime } from './atlas.js';
 import { SKILLS, PALETTES, FOES, MYTHICS, colorOf, SLOTS, TRAITS } from './data.js';
@@ -122,13 +128,14 @@ function heading(r) {
       <h3>${title(r)}</h3>${pair}<p>${build(r.profile)}</p></div></div>`;
 }
 
-function overview(r, q) {
+function overview(r, q, compact = false) {
   const fact = (caption, value, delta = '') => `<div><span>${caption}</span><b>${value}</b>${delta}</div>`;
   const same = q && comparable(r, q);
-  return `${heading(r)}
+  const profile = `${heading(r)}
     ${q ? `<div class="report-vs">Compared with <b>${build(q.profile)}</b> · ${title(q)} · ${verdict(q)} · ${duration(q.seconds)}
-        ${!same ? '<small>Different encounter conditions</small>' : ''}</div>` : ''}
-    <div class="report-numbers">
+        ${!same ? '<small>Different encounter conditions</small>' : ''}</div>` : ''}`;
+  if (compact) return profile;
+  return `${profile}<div class="report-numbers">
       ${fact('Total time', duration(r.seconds))}
       ${fact('DPS', n(damageRate(r)), q ? diff(damageRate(r), damageRate(q)) : '')}
       ${fact('Life lost', n(r.taken), diff(r.taken, q?.taken, true))}
@@ -166,7 +173,7 @@ function incoming(g, r) {
   function threat([id, row], i) {
     // A practice boss and an ordinary creature may share an internal ID.
     // Only offer pages this crew can see, and keep a generic hazard unlinked.
-    const page = guide.find(e => id === 'boss' ? e.group === 'court' && e.id === r.boss :
+    const page = guide.find(e => id === 'boss' ? e.group === 'court' && e.boss === r.boss :
       e.group !== 'court' && e.name === id);
     const portrait = id === 'boss' ? bossArt(r.boss) : id === 'Falling Candles' || id === 'Eclipse bombardment'
       ? omenArt('ash') : foeArt(page?.id) || glyph('arm');
@@ -236,8 +243,16 @@ const where = {
   left: 'Left behind', gone: 'No longer held', scrap: 'Auto-scrapped',
 };
 
-function spoilsPage(ui, r, rows, available) {
+function gearNote(row) {
+  if (!row) return '';
+  const tag = row.match ? 'Wanted' : row.upgrade ? 'Upgrade' : row.betterFor ? 'Build upgrade' :
+    row.it.locked ? 'Locked' : row.build ? 'In build' : row.spare ? 'Spare' : row.learn ? 'To learn' : '';
+  return tag ? `<small class="spoil-note${row.match || row.upgrade || row.betterFor ? ' better' : ''}">${tag}</small>` : '';
+}
+
+function spoilsPage(ui, r, rows, available, finds) {
   const s = r.spoils;
+  const stock = finds.size && gearCopies(ui.g.s, ui.g.il(), { finds });
   const kept = rows.filter(row => held(row.place)).length;
   const lost = rows.some(row => row.place === 'left' || row.place === 'island');
   const fact = (label, value) => `<div><span>${label}</span><b>${n(value)}</b></div>`;
@@ -251,23 +266,26 @@ function spoilsPage(ui, r, rows, available) {
       ${s.eclipse ? power(omenArt(s.eclipse), 'Eclipse unlocked', omenName(s.eclipse)) : ''}
       ${s.patron ? power(bossArt(s.patron), 'New patron', BOSSES[s.patron].name.split(', ')[0]) : ''}
     </div>
-    ${available.size ? `<button id="review-island" class="quiet">${glyph('gear')}Review island loot (${available.size})</button>` : ''}
+    ${available.size || finds.size ? `<div class="spoils-actions">
+      ${finds.size ? `<button id="review-finds" class="quiet">${glyph('copies')}Manage voyage gear (${finds.size})</button>` : ''}
+      ${available.size ? `<button id="review-island" class="quiet">${glyph('gear')}Review island loot (${available.size})</button>` : ''}
+    </div>` : ''}
     ${rows.length ? `<div class="spoils-list">${rows.map(({ drop, place, item }, i) => {
       const loose = available.has(item);
       const canView = loose || ui.g.mode === 'play' && held(place);
-      const status = place === 'island' && isKept(drop) ? 'Reserved for ship' : where[place];
+      const status = place === 'island' && (isKept(drop) || item && isKept(item, ui.g.s)) ? 'Reserved for ship' : where[place];
       const tag = canView ? 'button' : 'div';
       return `<${tag} class="spoils-item ${canView ? 'quiet' : 'past'}" style="--c:${colorOf(drop)}"
         ${canView ? `data-spoil="${i}" title="Inspect in ${loose ? 'island loot' : place === 'hold' ? 'the hold' : 'Gear'}"` : ''}>
         ${ui.icon(drop)}
         <span><b>${drop.name}</b><small>${ui.kind(drop)} · ${SLOTS[drop.slot]} · Lv ${drop.il}</small></span>
-        <span class="spoils-place">${status}${drop.scrap ? `<small>+${n(drop.scrap)} shards</small>` : ''}</span>
+        <span class="spoils-place">${finds.has(item) ? gearNote(stock.byItem.get(item)) : ''}${status}${drop.scrap ? `<small>+${n(drop.scrap)} shards</small>` : ''}</span>
       </${tag}>`;
     }).join('')}</div>` :
     `<p class="report-empty">${r.result === 'live' ? 'Equipment will appear here as it drops.' : 'No equipment dropped on this attempt.'}</p>`}
     ${payout(r)}
     <p class="report-foot">Gear is shown as it dropped, with its location now. Shards include pickups, hunt rewards and auto-scrap.
-      ${lost ? 'The ship saves missed champion prizes, set pieces and mythics. Pick up other drops before you sail.' : ''}</p>`;
+      ${lost ? 'The ship saves missed champion prizes, set pieces, mythics and wanted rolls. Pick up other drops before you sail.' : ''}</p>`;
 }
 
 function download(r, q, recent) {
@@ -288,21 +306,27 @@ export function openReport(ui, section = 'combat') {
   const wasPaused = g.paused;
   g.paused = true;
   ui.drop();
-  let index = 0, against = -1, spoils = section === 'spoils';
+  const ideas = list.map(r => suggestStars(g.s, r));
+  const hasStars = list.some((r, i) => ideas[i].length || Object.keys(starRows(r)).length);
+  let index = 0, against = -1, page = section === 'stars' && !hasStars ? 'combat' : section;
   const chart = !$('voyage').hidden;
-  const trigger = document.activeElement?.id || (spoils ? 'chart-spoils' : 'chart-report');
+  const trigger = document.activeElement?.id || (page === 'spoils' ? 'chart-spoils' : 'chart-report');
   const suggest = () => list.findIndex((other, i) => i > index && comparable(list[index], other));
+  const attemptLabel = i => i ? '#' + (list.length - i) : 'Latest';
   const options = skip => list.map((r, i) => i === skip ? '' :
-    `<option value="${i}">${i ? '#' + (list.length - i) : 'Latest'} · ${title(r)} · ${verdict(r)} · ${duration(r.seconds)}</option>`).join('');
+    `<option value="${i}">${attemptLabel(i)} · ${title(r)} · ${verdict(r)} · ${duration(r.seconds)}</option>`).join('');
   const render = (focus) => {
     const r = list[index], q = list[against];
+    const spoils = page === 'spoils', stars = page === 'stars';
     const rows = spoils && r.spoils.rows(g.s, g.loot, r === g.report);
+    const finds = rows && g.mode === 'play' ? storedFinds(rows) : new Set();
     const available = new Set(spoils && chart && r === g.report ? islandItems(g) : []);
     if (rows) rows.sort((a, b) => held(b.place) - held(a.place) || b.drop.rarity - a.drop.rarity || b.drop.il - a.drop.il);
     dialog.innerHTML = `<div class="report-top">
-        <h2 id="report-title">${spoils ? 'Voyage spoils' : 'Combat report'}</h2>
+        <h2 id="report-title">${spoils ? 'Voyage spoils' : stars ? 'Keystone effects' : 'Combat report'}</h2>
         <div class="report-pages" role="group" aria-label="Report pages">
-          <button id="show-combat" aria-pressed="${!spoils}">${glyph('report')}<span>Combat<span> report</span></span></button>
+          <button id="show-combat" aria-pressed="${page === 'combat'}">${glyph('report')}<span>Combat<span> report</span></span></button>
+          ${hasStars ? `<button id="show-stars" aria-pressed="${stars}">${glyph('stars')}Stars</button>` : ''}
           <button id="show-spoils" aria-pressed="${spoils}">${glyph('spoils')}Spoils</button>
         </div>
         ${spoils ? '' : '<button class="quiet" id="save-report" title="Download report as JSON">Export</button>'}
@@ -312,22 +336,42 @@ export function openReport(ui, section = 'combat') {
           <label>Attempt<select id="report-attempt">${options(-1)}</select></label>
           ${!spoils && list.length > 1 ? `<label>Compare with<select id="report-compare"><option value="-1">No comparison</option>${options(index)}</select></label>` : ''}
         </div>
-        ${spoils ? spoilsPage(ui, r, rows, available) : `${overview(r, q)}
-        <div class="report-spread">${outgoing(r, q)}${incoming(g, r)}</div>
-        ${extras(r)}
+        ${spoils ? spoilsPage(ui, r, rows, available, finds) : `${overview(r, q, stars)}
+        ${stars ? starResults(r, q, attemptLabel(index), attemptLabel(against), ideas[index], g.mode === 'play') : `<div class="report-spread">${outgoing(r, q)}${incoming(g, r)}</div>
+        ${extras(r)}`}
         ${list.length > 1 ? `<button id="save-recent" class="quiet">Export last ${list.length} attempts</button>` : ''}
         `}
       </div>`;
-    for (const id of ['show-combat', 'show-spoils']) $(id).onclick = () => {
-      if (spoils === (id === 'show-spoils')) return;
-      spoils = !spoils;
+    for (const button of dialog.querySelectorAll('.report-pages button')) button.onclick = () => {
+      const id = button.id, next = id.slice('show-'.length);
+      if (page === next) return;
+      page = next;
       sfx('page');
       render(id);
+    };
+    for (const b of dialog.querySelectorAll('[data-star-idea]')) b.onclick = () => {
+      dialog.close();
+      ui.star = ui.starGoal = b.dataset.starIdea;
+      if (chart) ui.openFromChart('stars', trigger);
+      else ui.open('stars');
+      document.querySelector('#chart .sel')?.focus({ preventScroll: true });
     };
     if ($('review-island')) $('review-island').onclick = () => {
       dialog.close();
       openHold(ui, undefined, true);
     };
+    if ($('review-finds')) $('review-finds').onclick = () => manageGear(ui, {
+      finds,
+      closed(changed) {
+        if (!dialog.open || !changed) return;
+        if (chart) ui.redrawChart();
+        else if (!$('panel').hidden) ui.keep();
+        const y = dialog.querySelector('.report-body').scrollTop;
+        render();
+        dialog.querySelector('.report-body').scrollTop = y;
+        ($('review-finds') || $('review-island') || $('report-attempt')).focus({ preventScroll: true });
+      },
+    });
     for (const button of dialog.querySelectorAll('[data-spoil]')) button.onclick = () => {
       const { place, item } = rows[+button.dataset.spoil];
       dialog.close();
@@ -362,6 +406,9 @@ export function openReport(ui, section = 'combat') {
   against = suggest();
   render();
   dialog.onclose = () => {
+    // A native close event can run on the frame after the player has
+    // already reopened the same dialog. Leave the new contents intact.
+    if (dialog.open) return;
     if (!wasPaused && g.mode === 'dead') g.paused = false;
     dialog.replaceChildren();
   };

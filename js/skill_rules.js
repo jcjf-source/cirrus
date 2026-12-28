@@ -4,20 +4,27 @@ import { SKILLS } from './data.js';
 
 export const FORK_SCALE = 0.65;
 export const DODGE_TIME = 1.1;
-export const BLOOD_COST = 0.003;
-export const passiveFactor = (s, skill) => (s.naked ? 1.4 : 1) * (s.blood && skill ? 1.4 : 1);
+export const BLOOD_COST = 0.002;
+export const passiveFactor = (s, skill) => (s.naked ? 1.4 : 1) * (s.blood && skill ? 1.4 : 1) *
+  (s.toll && skill ? (skill === 'night' ? 1.35 : 0.9) : 1);
 export const swingFactor = (s, src) => 1 + s.inc + (src ? s['s_' + src] || 0 : 0);
 export const whirlInterval = (s, roar) => 0.23 / (1 + s.aspd) / (roar ? 1.2 : 1);
 export const roarTime = s => 8 * (1 + s.roard);
+export const roarGain = s => 40 + (s.roargain || 0);
+export const flaskFactor = s => (1 + s.flaskp) * (s.bottled ? 0.8 : 1);
 export const nightPower = mod => mod === 'rain' ? 2.7 : mod === 'hole' ? 9.5 : SKILLS.night.mult;
-export const dodgeRate = (s, breath) => (1 + (s.dodger || 0)) * (s.immovable ? 0.5 : 1) * (breath ? 2 / 3 : 1);
+export const dodgeRate = (s, breath) => (1 + (s.dodger || 0)) / (s.immovable ? 1.5 : 1) /
+  (s.thread ? 1.25 : 1) * (breath ? 2 / 3 : 1);
 
 export function skillCost(s, id) {
   let c = SKILLS[id].cost;
   if (id === 'whirl' && s.stormeye) c *= 0.6;
   if (id === 'chain' && s.myth.catcher) c *= 3;
   if (id === 'night' && s.sets.vigil >= 2) c *= 0.5;
-  return c;
+  // Flat price changes follow the equipment multiplier. A cheaper Nightfall
+  // saves the same 10 Umbra with or without the Vigil set.
+  if (id === 'chain' && s.sever) c += 10;
+  return Math.max(0, c - (s['less_' + id] || 0));
 }
 export function skillCooldown(s, id) {
   if (id === 'chain' && s.myth.catcher) return 0;
@@ -27,7 +34,7 @@ export function skillCooldown(s, id) {
 export function skillPreview(s, id, mod) {
   const fork = id === 'fissure' && mod === 'fork', rain = id === 'night' && mod === 'rain';
   const mult = id === 'night' ? nightPower(mod) : SKILLS[id].mult * (fork ? FORK_SCALE : 1);
-  const scale = mult * swingFactor(s, id) * passiveFactor(s, true);
+  const scale = mult * swingFactor(s, id) * passiveFactor(s, id);
   const rawCost = skillCost(s, id);
   return {
     hit: ((s.min + s.max) / 2) * scale, low: s.min * scale, high: s.max * scale,

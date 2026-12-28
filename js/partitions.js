@@ -102,6 +102,7 @@ export function swingTargets(g) {
   // Keep ordinary melee on a nearby enemy unless the player steers away.
   if (Math.hypot(input.mx, input.my) < 0.25 && foes.some((e) =>
       !e.dead && !e.enter && Math.hypot(e.x - p.x, e.z - p.z) < e.r + 3.2)) return choices;
+  if (o?.strikeTargets) for (const q of o.strikeTargets) if (!q.rest && !q.done) offer(q);
   if (w.relics) for (const q of w.relics) offer(q);
   if (w.panels) for (const panel of w.panels) for (const stone of panel.stones) offer(stone);
   if (w.harvests) for (const h of w.harvests.hedges) if (!h.gone) for (const q of h.ends) offer(q);

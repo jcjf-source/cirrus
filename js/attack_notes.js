@@ -3,6 +3,76 @@
 import { SKILLS } from './data.js';
 
 const notes = {
+  wick: {
+    kindling: ['Fire trail', 'Keep walking in a wide curve. Each spark lands where your feet were a moment ago.'],
+    braids: ['Burning braids', 'Get behind Wick as she swings her hair. She turns before the second sweep.'],
+    pyre: ['Funeral pyre', 'Run out of the large circle as soon as the braid appears.'],
+    sparks: ['Sparks', 'Back away to open the gaps between sparks. The next fan curls the other way.'],
+  },
+  bailiff: {
+    bailiffRush: ['Wax charge', 'Aim the gold line through the wax, then leave the red lane. Hit him while his armour melts.'],
+    irons: ['Hot irons', 'Step across each line as it appears. The second one turns across your new position.'],
+    waxPress: ['Wax press', 'Move behind the Bailiff. The press lands a few steps in front of him.'],
+  },
+  snuffer: {
+    lastLight: ['Last flame', 'Touch the little gold flame before time runs out. In the second half, catch both flames in order.'],
+    hood: ['Falling hood', 'Move off the circle under the falling bell and keep moving for a second drop.'],
+    shears: ['Shears', 'Run into a gap between the two blades of the cross.'],
+  },
+  uncounted: {
+    blackout: ['Blackout', 'Fight in the gold light, then step out as soon as the lamp turns red.'],
+    paperCut: ['Paper rush', 'Cross the marked lane before the Soul flies past.'],
+    shroud: ['Shroud', 'Stand in the empty centre of the ring or move beyond its outer edge.'],
+    shroudCore: ['Closing shroud', 'The eye closes after the outer ring hits. Move into the space the ring left.'],
+  },
+  precentor: {
+    downbeat: ['Downbeat', 'Land the third swing of your sword combination before the count ends to interrupt the blast.'],
+    baton: ['Baton sweep', 'Dodge behind the raised baton. The Precentor turns for a second sweep.'],
+    staves: ['Staves', 'Slip into a gap between the lines and watch for a second set crossing the first.'],
+  },
+  clapper: {
+    bellTongue: ['Iron clapper', 'Get the bell between you and the clapper. Once the line turns red, stay clear of it.'],
+    toll: ['Toll', 'Leave the wide circle as the bell rises. It strikes where you stood.'],
+    peal: ['Near peal', 'Step away from the bell, just beyond the first circle.'],
+    afterPeal: ['Far peal', 'The second peal strikes the outer ring. Step back in beside the bell.'],
+  },
+  soloist: {
+    shatter: ['Shattering panes', 'Stand in the dark violet shadow of the real pane until the glass breaks.'],
+    glassFan: ['Glass fan', 'Step between the shards. More glass can fly through the first gaps.'],
+    facets: ['Cut glass', 'Move off the line, then turn to avoid the second cut.'],
+  },
+  rest: {
+    reply: ['Reply', 'Stop attacking while the Rest listens. Each extra attack calls down another strike. Keep moving.'],
+    shutters: ['Shutters', 'Move into the narrow gap between the two red shutters.'],
+    hush: ['Hush', 'Get well behind the Rest or roll through its sweeping arms.'],
+    quiet: ['Last word', 'After the sweep, leave the small circle that forms at your feet.'],
+  },
+  lamp: {
+    pole: ['Pole sweep', 'Close in under the pole. Leave the inner circle when Ignace raises his foot.'],
+    lampStamp: ['Lantern stamp', 'After the last sweep, step well away from Ignace before the stamp lands.'],
+    throwLamp: ['Falling lantern', 'Move off each landing circle. Strike the lantern once it touches down.'],
+    lamplight: ['Lamplight', 'Put out a lantern with one hit. Its violet pool blocks light and gives you Umbra.'],
+    chainCast: ['Chain throw', 'Move to the side of the straight line and clear the round lantern at its tip.'],
+    yank: ['Chain return', 'Wait for the chain to come back before crossing the second line. It pulls you in.'],
+    sting: ['Sting', 'Change direction as each circle appears. The final stab covers a wider area.'],
+    darkRush: ['Dark rush', 'Follow the moving lantern in the dark. Cross the red lane before Ignace charges.'],
+    waxRing: ['Closing wax', 'Keep inside the shrinking ring. The pale wax near the edge burns until it cools.'],
+    eclipse: ['Turning light', 'Walk with the turning violet lane. A dark pool left by a lantern also shelters you.'],
+    double: ['Your shadow', 'Your shadow copies your attacks a moment later. Step away from the spot where you swung.'],
+  },
+  choir: {
+    palm: ['Palm slam', 'Step off the circle beneath the hand. Strike the hand when it lies still.'],
+    handSweep: ['Hand sweep', 'Move behind the open palm as the flock forms a hand.'],
+    clap: ['Clap', 'Step off the strip between the two hands before they meet.'],
+    refrain: ['Ring of voices', 'Stay in either violet wedge until the ring passes. You can also leap its edge.'],
+    stave: ['Falling notes', 'Walk between the red lanes. Watch for the next row and a shift in the gap.'],
+    serpent: ['Serpent', 'Leave the red strip at the head of the flock. Each new strip can turn towards you.'],
+    wall: ['Wall of voices', 'Stand in the violet opening as the wall crosses the floor. The opening can move for the next pass.'],
+    bite: ['Bite', 'Keep walking away from the open mouth in the middle. Each breath pulls you closer.'],
+    lastBite: ['Last breath', 'Keep clear of the mouth until the long final bite. The pull lasts through the count.'],
+    exhale: ['Spiralling voices', 'Step between the curving shots after each bite. Stay clear of the centre as you move.'],
+    canon: ['Voice beam', 'Each face aims a line in turn. Cross the lines after they lock onto the ground.'],
+  },
   pascal: {
     brace: ['Shield rush', 'Step out of the lane as he charges. A miss sends him over the rim.'],
     steps: ['Rippling steps', 'Move sideways off the stairs or roll towards Pascal through a rising step.'],
@@ -62,7 +132,7 @@ const notes = {
     empty: ['Seed thorns', 'Stand in the gold circle as the seed lands. A missed catch sprays thorns.'],
   },
   gleaner: {
-    reap: ['Reaping sweep', 'Move behind the scythe and watch for its return.'],
+    reap: ['Reaping sweep', 'The first sweep kills in one hit. Get behind the Gleaner and watch for the backswing.'],
     return: ['Backswing', 'The blade comes back. Dodge the second arc before closing in.'],
     furrow: ['Furrows', 'Step across the cut and watch for another line across the floor.'],
     thorn: ['Thorns', 'Slip through the turning gaps. Reach the red fruit first to deny this attack.'],
@@ -141,6 +211,9 @@ const threats = {
   jet: ['Fountain jet', 'Leave the line before the water fires. Lure a guard into its path.'],
   pear: ['Windfall', 'Step out of the shadow, then collect the fallen pear.'],
   reflection: ['False reflection', 'Stand still and watch for the reflection that draws first.'],
+  vat: ['Hot wax', 'Step clear of the red circle. Leave a Wax Knight inside to soften its shield.'],
+  spindle: ['Spindle fire', 'Cross the line before it fills. Lead the Tide across the burning wick.'],
+  pendulum: ['Pendulum', 'Leave the short red strip. The pendulum swings across the whole strip as it fills.'],
 };
 
 const echo = {

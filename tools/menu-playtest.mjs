@@ -143,7 +143,58 @@ function stars(ui, hero) {
   check(hero.pts === points - 1, 'Refund kept a stale confirmation');
   click('#rs');
   check(hero.pts === points && Object.keys(hero.talents).length === 1, 'Refund did not restore the exact balance');
+  click('#star-book');
+  check(document.querySelectorAll('#star-guide [data-star]').length === 12, 'Keystones missing from the index');
+  click('#star-guide [data-star="bK2"]');
+  const route = starPath(hero.talents, 'bK2');
+  click('#chart-route');
+  check($('#star-review').open && hero.pts === points, 'Opening a route spent points');
+  click('#star-route-apply');
+  check(hero.pts === points - route.length && hero.talents.bK2, 'Wrong route price');
+  click('#refund-star');
+  check(!hero.talents.bK2 && hero.pts === points - route.length + 1, 'Leaf refund cut the wrong path');
+  click('#star-undo');
+  check(hero.talents.bK2 && hero.pts === points - route.length, 'Undo failed to restore the keystone');
+  click('#rs');
+  click('#rs');
+  check(hero.pts === points && Object.keys(hero.talents).length === 1, 'Route left a star behind');
+  exchange(ui, hero, points);
   return path.length;
+}
+
+function exchange(ui, hero, points) {
+  hero.talents = Object.fromEntries('root c1 c3 c5 c6 t1 t3 t5 tK b1 b2 b3 b6'.split(' ').map(k => [k, 1]));
+  hero.pts = 0;
+  ui.g.stats();
+  ui.render();
+  const find = $('#find-star');
+  find.value = 'eK';
+  find.dispatchEvent(new Event('change'));
+  click('#reassign-stars');
+  check($('#trade-next').disabled && $('#trade-apply').hidden, 'Unconfirmed swap can be applied');
+  click('[data-release="c6"]');
+  click('#trade-next');
+  check($('#trade-apply').disabled && !hero.talents.eK, 'Overspend was offered');
+  click('#trade-back');
+  click('#trade-clear');
+  const search = $('#trade-search');
+  search.value = 'wrist';
+  search.dispatchEvent(new Event('input'));
+  check(document.querySelectorAll('[data-release]').length === 1, 'Charted star search failed');
+  click('[data-release="t1"]');
+  check($('#trade-status .trade-risk').textContent.includes('Perpetual Motion'), 'A keystone was lost without warning');
+  click('#trade-next');
+  check($('#trade-review').textContent.includes('Disconnected') && hero.talents.tK, 'Missing branch warning');
+  click('#trade-stats');
+  check($('#stat-sheet').open && hero.talents.tK, 'Preview changed live stars');
+  click('#sheet-close');
+  click('#trade-apply');
+  check(hero.talents.eK && !hero.talents.tK && hero.pts === 2, 'Trade miscounted the bridge to Total Eclipse');
+  click('#star-undo');
+  check(hero.talents.tK && !hero.talents.eK && hero.pts === 0, 'Trade undo failed');
+  click('#rs');
+  click('#rs');
+  check(hero.pts === points, 'Trade created or lost points');
 }
 
 function forms(ui, hero) {

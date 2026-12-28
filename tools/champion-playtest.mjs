@@ -16,7 +16,7 @@ export async function championPlaytest() {
       const check = (ok, msg) => { if (!ok) throw Error(id + ' · ' + msg); };
       const v = drillVoyage(g.conquest, g.s, 0, id);
       g.paused = true;
-      await g.invite(v);
+      await Promise.all([g.loadScenery(v), g.invite(v)]);
       Object.assign(g.practice, { safe: true, level: 11, kit, eclipse: true });
       check(g.sail(v) !== false, 'drill refused');
       g.summon();

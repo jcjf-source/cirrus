@@ -2,7 +2,7 @@
 // Loading another hero, a practice kit or a build never marks their skills new.
 import { ORDER, RARITY, SKILLS, SLOTS, setOf } from './data.js';
 import { skillArt } from './icons.js';
-import { roarTime, skillPreview } from './skill_rules.js';
+import { roarGain, roarTime, skillPreview } from './skill_rules.js';
 
 const pending = new WeakMap();
 
@@ -51,10 +51,10 @@ export function gearLabel(fresh, full) {
   return ['Gear', full && 'Bag full', fresh && fresh + (fresh === 1 ? ' new item' : ' new items')].filter(Boolean).join(' · ');
 }
 
-export function pickupLabel(it, worn) {
+export function pickupLabel(it, worn, stowed = false, match = false) {
   const detail = it.set ? setOf(it)?.name : it.trophy ? 'Deathless trophy' : it.signature ? 'Boss rare' :
     it.rarity > 1 ? RARITY[it.rarity].name : SLOTS[it.slot];
-  return [it.champion && 'Champion', worn ? 'Equipped' : 'In bag', detail].filter(Boolean).join(' · ');
+  return [match && 'Wanted', it.champion && 'Champion', stowed ? match ? 'In hold' : 'Spare in hold' : worn ? 'Equipped' : 'In bag', detail].filter(Boolean).join(' · ');
 }
 
 // The skill book describes the equipped form. The figures below it and
@@ -63,10 +63,15 @@ export function skillDescription(stats, id, mod) {
   if (id === 'whirl' && stats.blood) return 'Hold to spin through the crowd. Blood Price drains life every second.';
   if (id === 'fissure' && mod === 'fork') return 'Drive the blade into the ground and send three lines of black stone tearing forward.';
   if (id === 'night' && mod === 'rain') return 'Call down seven smaller swords on nearby foes.';
-  if (id === 'chain' && mod === 'round') return 'Sweep your chain all around you. It pulls foes into sword range. Bosses stand their ground.';
+  if (id === 'chain') {
+    const text = mod === 'round' ? 'Sweep your chain all around you. It pulls foes into sword range. Bosses stand their ground.' : SKILLS.chain.text;
+    return text + (stats.sever ? ' Severance bursts existing bleeds for triple their remaining damage.' : '');
+  }
   if (id === 'roar') {
     const time = roarTime(stats).toLocaleString('en-GB', { maximumFractionDigits: 2 });
-    return SKILLS[id].text + ' Deal 30% more damage and attack 20% faster for ' + time + ' seconds.';
+    return 'Gain ' + roarGain(stats) + ' Umbra instantly. Deal 30% more damage and attack 20% faster for ' + time + ' seconds.' +
+      (stats.secondwind ? ' Restore one dodge charge.' : '') +
+      (stats.darling ? ' The Crowd’s Darling adds 15% more damage during Roar.' : '');
   }
   return SKILLS[id].text;
 }
@@ -80,14 +85,16 @@ export function fightActions(hero, stats, crown) {
   const rows = [
     { id: 'attack', name: 'Attack', hint: 'Hold to swing. Release on the gold diamond for a critical third blow.' },
     { id: 'dodge', name: 'Dodge', hint: 'Roll just before impact to gain Umbra. Your next sword swing within 3s is critical.' },
-    { id: 'flask', name: 'Duskwater', hint: flask },
+    { id: 'flask', name: 'Duskwater', hint: flask + (stats.bottled ? ' Add 5s of Roar, up to 12s.' +
+      (stats.myth.oath ? '' : ' Half the healing arrives immediately.') : '') +
+      (stats.toast ? ' Restore 30 Umbra.' : '') },
   ];
   const how = {
     fissure: hero.mods.fissure === 'fork' ? 'Send three lines of stone through the foes ahead.' : 'Send a line of stone through the foes ahead.',
     whirl: 'Hold to spin through a crowd.',
     leap: 'Cross gaps and stun nearby foes except bosses.',
     chain: 'Pull foes into sword range. Bosses resist the pull.',
-    roar: 'Gain 40 Umbra and strike faster and harder.',
+    roar: 'Gain ' + roarGain(stats) + ' Umbra and strike faster and harder.',
     night: hero.mods.night === 'rain' ? 'Drop seven swords on nearby foes.' : 'Call down a giant sword after a delay.',
   };
   for (const id of ORDER) {

@@ -31,7 +31,10 @@ export function servingRow(B, p, vertical = false) {
   const y = clamp(p[normal] - B[normal], B.r - w / 2);
   const reach = sqrt(B.r ** 2 - Math.max(0, abs(y) - w / 2) ** 2);
   const limit = Math.min(reach - pocket - 1.25, sqrt((B.r - 1.6) ** 2 - y ** 2));
-  const cover = clamp(p[axis] - B[axis], limit);
+  // Give the player time to run to a lid, but make them step into the
+  // gap. A lid aimed at their feet let a stationary swing win the course.
+  const start = p[axis] - B[axis];
+  const cover = clamp(start + (start < 0 ? 3.2 : -3.2), limit);
   const at = (x) => ({ [axis]: B[axis] + x, [normal]: B[normal] + y });
   const edges = [-reach, cover - pocket, cover + pocket, reach];
   const parts = edges.slice(1).map((end, i) => ({

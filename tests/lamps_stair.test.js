@@ -4,6 +4,23 @@ import { LAMP_FOES, LAMP_DRILLS, SPILL, SPREAD, lampApproach, spill, wading, alo
 import { STAIR_FOES, STAIR_DRILLS, RING0, RING1, stairApproach, fingers, under, noted, swing, fronted, sheltered } from '../js/stairway.js';
 import { PACKS, practiceCrew, packName } from '../js/practice.js';
 import { NODES } from '../js/atlas.js';
+import { dashHit, dashMark } from '../js/attack_shapes.js';
+
+test('the Page remembers the entire Stall step, including the back edge of its champion', () => {
+  for (const r of [1.15, 1.5]) for (const face of [0, 0.42, Math.PI, 5.2]) {
+    const e = { x: 2, z: 4, kind: 'stall', face, r, dmg: 30 };
+    const lane = e.rushLane = dashMark(e, 2.6, 6.5);
+    const copy = noted(e, 'line', lane);
+    const at = (along, side) => [2 + Math.sin(face) * along + Math.cos(face) * side,
+      4 + Math.cos(face) * along - Math.sin(face) * side];
+    assert.ok(under('line', copy.o, ...at(-r - 0.69, 0)));
+    assert.ok(under('line', copy.o, ...at(2.6 + r + 0.7, 0)));
+    assert.ok(dashHit(e, ...at(0, r + 0.69)));
+    [e.x, e.z] = at(1, 0.5);
+    assert.ok(!dashHit(e, ...at(1, r + 0.71)));
+    assert.ok(!under('line', copy.o, ...at(1, r + 0.71)));
+  }
+});
 
 test('each pack of the Lamps and the Stair has a drill, a name and a place on the chart', () => {
   for (const [realm, foes, drills, approach] of [['lamps', LAMP_FOES, LAMP_DRILLS, lampApproach], ['stair', STAIR_FOES, STAIR_DRILLS, stairApproach]]) {

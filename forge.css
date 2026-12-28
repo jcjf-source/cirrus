@@ -116,3 +116,135 @@
   .v-forge .works section { padding-inline: 13px; gap: 7px; }
   .v-forge .works .lines > div:not(.setof) { gap: 8px; }
 }
+
+/* One quote covers a single item, the current outfit or a saved build.
+   The bill remains visible while inspecting the individual pieces. */
+.forge-plans, .forge-plans button, .upgrade-head, .bill-price, #upgrade-shortcuts, #upgrade-shortcuts button,
+.bill-title, .bill-controls label, .upgrade-foot {
+  display: flex; align-items: center; gap: 8px;
+}
+.forge-plans:not(:has(button)) { display: none; }
+.forge-plans button, #upgrade-shortcuts button, .upgrade-head button, .upgrade-foot button {
+  min-height: 42px; padding: 6px 12px; font: 15px/1.2 var(--serif);
+}
+.forge-plans button { flex: 1; color: #f3d7a3; padding-inline: 6px; justify-content: center; }
+.forge-plans button img, #upgrade-shortcuts img { width: 26px; height: 26px; }
+#upgrade-plan {
+  --edge: 1px solid #dfb97452; --inset: clamp(13px,2.4vw,28px);
+  width: 844px; height: auto; max-height: min(94dvh, 930px);
+}
+#upgrade-plan .report-top > img { width: 36px; height: 36px; }
+#upgrade-plan .report-top span { color: #edcc92; }
+.upgrade-scroll { flex: auto; min-height: 0; padding: 12px var(--inset); }
+.upgrade-head { justify-content: space-between; margin: 0 0 8px; }
+.upgrade-head h3 { font-size: 21px; overflow-wrap: anywhere; color: #fee1a9; }
+.upgrade-head button { flex-shrink: 0; min-height: 38px; }
+#upgrade-plan .higher { color: var(--good); }
+#upgrade-plan .lower { color: var(--bad); }
+#upgrade-hint { padding: 10px 0; font-size: 14px; color: #d5c7b4; }
+#upgrade-hint strong { color: #e9c580; }
+#upgrade-budget { padding: 0 0 9px; }
+#upgrade-budget summary {
+  cursor: pointer; color: #efc78a; font: 16px var(--serif); padding: 7px 0; border-block: var(--edge);
+}
+#upgrade-budget summary img { display: inline-block; width: 22px; height: 22px; vertical-align: middle; margin-right: 4px; }
+#budget-label { color: #ffdfad; padding-left: 8px; font: 14px var(--sans); }
+#budget-form { display: flex; gap: 9px; align-items: center; padding-top: 10px; }
+#budget-form input {
+  width: 152px; padding: 6px 10px; min-height: 40px; color: #ffdda3; font: 17px var(--serif);
+  background: #110d11; border: 1px solid #eabe6f80; touch-action: manipulation; user-select: text;
+}
+#budget-form input:invalid { border-color: var(--bad); }
+#upgrade-budget :is(input,summary):focus-visible, .bill-facts summary:focus-visible { outline: 2px solid var(--rose); }
+#budget-form button { padding-inline: 12px; font-family: var(--serif); }
+#upgrade-budget p { color: #d9c6a9; font-size: 14px; margin: 8px 0; }
+#upgrade-budget #budget-note { color: #97decc; }
+#budget-note:empty { display: none; }
+@media (max-width: 518px) {
+  #budget-form { flex-wrap: wrap; gap: 4px; }
+  #budget-form label { flex-basis: 100%; }
+  #budget-form input { width: 0; flex: 1; min-width: 92px; }
+  #budget-form button { padding-inline: 8px; }
+}
+#upgrade-shortcuts { margin-bottom: 10px; flex-wrap: wrap; }
+#upgrade-shortcuts button { color: #f8dfaf; gap: 5px; }
+#upgrade-reset { margin-left: auto; }
+#upgrade-items { display: grid; gap: 6px; }
+.bill-piece { padding: 9px 14px; border: 1px solid #dfb97838; background: #0b090fa6; }
+.bill-piece.changing { border-color: #dfb97878; background: #2b211c99; }
+.bill-main { display: grid; grid-template-columns: minmax(0, 1fr) auto 86px; align-items: center; gap: 7px; }
+.bill-title img { width: 48px; height: 48px; flex: none; }
+.bill-title b { font: bold 18px/1.2 var(--serif); color: var(--c); overflow-wrap: anywhere; }
+.bill-title small, .bill-steps { color: #dccdb7; display: block; font-size: 14px; }
+.bill-title strong { color: #ffdf94; }
+.bill-price { display: inline-flex; gap: 3px; color: #ffdb90; white-space: nowrap; }
+.bill-price img { width: 18px; height: 18px; }
+.bill-main > .bill-price { justify-self: end; font: bold 17px var(--serif); }
+.bill-no-cost, .bill-max { color: #cabda8; text-align: right; }
+.bill-controls.bag-filter { gap: 13px; justify-content: flex-end; flex-wrap: nowrap; margin: 0; }
+.bill-controls label { cursor: pointer; gap: 6px; font-size: 14px; }
+.bill-controls select { width: 120px; min-height: 40px; }
+.bill-controls input { width: 21px; height: 21px; margin: 0; accent-color: #f0bd6f; }
+.bill-controls small { display: block; font-size: 13px; }
+.bill-links { margin: 6px 0 0; color: #edc07c; font-size: 13px; overflow-wrap: anywhere; }
+.bill-facts { margin-top: 6px; }
+.bill-facts summary { color: #e0c59a; cursor: pointer; padding-block: 4px; font-size: 14px; }
+.bill-facts .roll-table { margin: 4px 0; }
+.bill-facts td { white-space: nowrap; }
+.bill-facts th { overflow-wrap: anywhere; }
+.bill-facts .roll-bar { display: none; }
+.upgrade-foot { padding: 12px var(--inset) 16px; border-top: var(--edge); justify-content: flex-end; }
+.upgrade-foot button { min-width: 107px; }
+#upgrade-bill { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 16px; color: #e4c896; align-items: center; }
+#upgrade-bill strong { font: 17px var(--serif); color: #ffe6b9; }
+#upgrade-bill strong .bill-price { vertical-align: middle; }
+#upgrade-bill > span { color: #d8cfbc; font-size: 14px; }
+@media (hover:hover) {
+  .upgrade-scroll { scrollbar-width: thin; scrollbar-color: #96714566 transparent; }
+  .upgrade-scroll::-webkit-scrollbar { display: block; width: 6px; }
+  .upgrade-scroll::-webkit-scrollbar-thumb { background: #96714566; }
+}
+@media (max-width: 760px) {
+  .bill-piece { padding: 10px; }
+  .bill-main { grid-template-columns: minmax(0,1fr) auto; }
+  .bill-title { grid-area: 1 / 1; }
+  .bill-main > .bill-price, .bill-no-cost { grid-area: 1 / 2; }
+  .bill-title b { font-size: 17px; }
+  .bill-title img { width: 41px; height: 41px; }
+  .bill-controls.bag-filter, .bill-max, .bill-steps { justify-content: flex-start; grid-column: 1 / -1; text-align: left; }
+  .bill-controls label:first-child:has(select) { flex: 1; max-width: 205px; }
+  .bill-controls select { width: 0; font-size: 16px; padding-left: 5px; }
+  .forge-plans button { font-size: 14px; gap: 4px; }
+  #upgrade-plan .report-top > img { display: none; }
+  .upgrade-head h3 { font-size: 18px; }
+  #upgrade-shortcuts { gap: 4px; }
+  #upgrade-shortcuts button { padding-inline: 6px; gap: 4px; }
+  .upgrade-foot { gap: 6px; }
+  .upgrade-foot button { min-width: 88px; }
+}
+@media (max-width: 500px) {
+  .upgrade-foot { flex-wrap: wrap; padding-block: 8px 12px; }
+  .upgrade-foot button { flex: 1; }
+  #upgrade-bill { flex: none; width: 100%; gap: 4px 8px; }
+  #upgrade-bill strong { font-size: 16px; }
+  .bill-title small, .bill-controls label { font-size: 13px; }
+  .bill-controls.bag-filter { gap: 8px; }
+  .bill-controls select { min-width: 100px; }
+  #upgrade-plan .report-top h2 { font-size: 18px; }
+  #upgrade-shortcuts button { font-size: 14px; }
+  #upgrade-shortcuts img { width: 20px; height: 20px; }
+  #upgrade-plan .report-top span { font-size: 13px; }
+  .upgrade-head button { font-size: 14px; padding-inline: 9px; }
+}
+@media (max-width: 360px) {
+  #upgrade-shortcuts button { padding-inline: 5px; }
+  #upgrade-shortcuts img, .forge-plans button img { display: none; }
+  #upgrade-plan .report-top h2 { font-size: 16px; }
+  .bill-controls.bag-filter { gap: 5px; }
+  .bill-controls select { font-size: 14px; min-width: 90px; }
+}
+@media (max-height: 520px) {
+  .upgrade-scroll { padding-block: 6px; }
+  .upgrade-foot { padding-block: 7px 10px; }
+  .upgrade-foot button { min-height: 36px; }
+}

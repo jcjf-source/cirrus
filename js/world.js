@@ -136,6 +136,7 @@ class Ground {
     }
     stage('Building bridges');
     for (const b of B) this.bridge(b);
+    this.night?.flush();
     yield;
     this.g.add(collar(this.pal, this.time, rng(this.lay.seed + 31), P, this.rich));
     stage('Drawing the horizon');
@@ -627,8 +628,9 @@ class Ground {
     m.renderOrder = 3;
     this.g.add(m);
   }
-  update(t, dt, cam, ambience) {
+  update(t, dt, cam, ambience, steady = false) {
     this.time.value = wind.value = t;
+    this.night?.update(t, cam, steady);
     this.breeze.value = ambience?.breeze ?? 0;
     this.petal.drift.value = ambience?.drift ?? 0;
     for (const f of this.anim) f(t);

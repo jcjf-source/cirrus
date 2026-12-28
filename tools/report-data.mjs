@@ -1,6 +1,7 @@
 // Read only fields used by the local playtest viewer. In particular this
 // tool has no save decoder, no account access and no dependency on the game loop.
 import { BOSSES } from '../js/bosses.js';
+import { keystones, starRows } from '../js/star_record.js';
 
 export const FILE_LIMIT = 2 * 1024 * 1024;
 export const BOOK_LIMIT = 5000;
@@ -16,6 +17,50 @@ const code = x => string(x, 80) && /^[a-zA-Z0-9_.-]+$/.test(x);
 const value = n => Number.isFinite(n) && n >= 0;
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 const positive = n => integer(n) && n > 0;
+const baseline = starRows({ profile: { stars: keystones } });
+const whole = new Set(['hits', 'finishing', 'softened', 'braced', 'dodges', 'last', 'criticals', 'heavy',
+  'boosted', 'casts', 'bleeds', 'drinks', 'charges']);
+
+// Earlier files identify the charted stars but have no event counters.
+// Unknown future stars and measurements cannot introduce arbitrary labels.
+function readStars(a) {
+  const events = a.keystones;
+  if (events != null) valid(object(events));
+  const results = {};
+  for (const k of keystones) {
+    if (!events || !Object.hasOwn(events, k)) {
+      if (a.profile.stars.includes(k) || a.court?.profile.stars.includes(k)) results[k] = null;
+      continue;
+    }
+    const fields = {};
+    valid(object(events[k]));
+    for (const field of Object.keys(baseline[k])) {
+      const x = events[k][field];
+      valid(whole.has(field) ? integer(x) : value(x) && x <= Number.MAX_SAFE_INTEGER);
+      fields[field] = x;
+    }
+    results[k] = fields;
+  }
+  if (results.cK) valid(results.cK.finishing <= results.cK.hits);
+  if (results.tK) valid(results.tK.last <= results.tK.dodges);
+  if (results.hK) valid(results.hK.braced <= results.hK.softened);
+  return results;
+}
+
+export function starTotals(rows) {
+  const totals = {};
+  for (const row of rows) {
+    if (row.result !== 'clear' && row.result !== 'death') continue;
+    for (const [k, values] of Object.entries(row.keystones || {})) {
+      if (!values) continue;
+      const group = totals[k] ??= { attempts: 0, values: { ...baseline[k] } };
+      group.attempts++;
+      for (const field of Object.keys(group.values)) group.values[field] += values[field];
+    }
+  }
+  return totals;
+}
+
 const readProfile = p => {
   valid(object(p) && string(p.name) && positive(p.level) && Array.isArray(p.stars) && p.stars.length <= 256);
   valid(Array.isArray(p.equipment) && p.equipment.length <= 20);
@@ -76,7 +121,7 @@ function attempt(a, build) {
   if (t) valid(boss && a.result === 'clear' && (!t.repeat || (!prologue && (a.sun || descent))) &&
     (!fellOnClear || (t.revived && !t.trophy)));
   const row = {
-    build, sample, target, name, boss, profile, route, checkpoint: a.checkpoint ? 'Checkpoint' : 'Fresh start',
+    build, sample, target, name, boss, profile, keystones: readStars(a), route, checkpoint: a.checkpoint ? 'Checkpoint' : 'Fresh start',
     tier: a.tier ?? null, threat: a.threat, sun: a.sun === 'carry' ? 'Carry' : a.sun === 'relight' ? 'Relight' : 'No sun',
     result: a.result, fellOnClear, seconds: a.seconds, damage: a.damage, taken: a.taken, fatal, payout: t,
     court: c ? { seconds: c.seconds, taken: c.taken, damage: a.bossDamage, lowest: c.lowest, max: c.max } : null,
@@ -153,7 +198,8 @@ export function groupAttempts(rows, byGear = false) {
   const groups = new Map();
   for (const r of rows) {
     const key = JSON.stringify([r.sample, r.build, r.target, r.boss, r.route, r.checkpoint, r.sun, r.tier,
-      r.threat, r.profile.level, r.profile.stars, byGear && r.profile.name, byGear && r.profile.fragment]);
+      r.threat, r.profile.level, r.profile.stars, byGear && r.profile.name, byGear && r.profile.fragment,
+      byGear && Object.keys(r.keystones || {})]);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
   }

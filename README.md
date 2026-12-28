@@ -37,12 +37,18 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Altar defence** begins when you stand beside the altar after clearing its guards. In a mandatory defence, leaving the court pauses the defence and its timer. Return to continue. If the altar falls you can try again on the same island.
 - **Threat** rises as you cross realms. Gates, rulers, hunts and secrets add a level. Your tier raises it further. The chart previews the resulting gear level. Winning at your highest tier unlocks the next one, and **Try Tier** jumps to it. Rematches start one tier above your best on that boss. New missions keep the tier you last chose.
 - **Champions** stand 50–100% taller than regular members of the same pack. The winged helm marks their plate. Swift champions attack sooner, Hallowed champions renew their shields and Radiant champions fire bursts of bolts. Fill the thin gold bar, then face the broken champion up close and press Attack. See [Compare champions](#compare-champions) to rehearse a pair.
-- **Menu → Field guide** opens the attacks and counters for the current voyage. Use **Nearby** during a fight, or follow a hit in the combat report to see the warning for that move. Search by creature, champion name, trait or attack.
+- **Menu → Field guide** opens the attacks and counters for the current voyage. Use **Nearby** during a fight, or follow a hit in the combat report to see the warning for that move. Search by creature, champion name, trait or attack. Search **lethal** to bring up moves that can kill at full life. Practice includes the courts of the Thousand Lamps and the Choir Stair.
 - **Gear → Inspect** shows the worn outfit. Select **Try on** on a bag item and use **Show worn** to compare at the same angle. Swipe or drag across the portrait, select a view, or focus a view button and use the arrow keys. On a phone, **Bag ↓** and **Worn ↑** jump between equipment and inventory.
 - **Bag search** accepts several words together, including stats, slots, sets, powers, saved builds and the boss that awarded a trophy. Press **/** to search. Down enters the results. Use arrows, Home or End to choose a piece, then Enter to focus its action. Review **Wear best** and **Scrap** against the filtered selection before confirming.
 - **Stars** highlights the path to a selected star and shows how many points it costs. Drag to pan, pinch or scroll to zoom, or focus the map and use the arrow keys. Home returns to the centre. Press Enter to move to the next action.
+- **Reassign stars** appears when you can reach a star by moving points. Pick stars to give up. The preview lists disconnected branches, names any keystones at risk and lets you compare stats. Review the route and apply it in one step. **Undo** restores the previous chart. Saved builds stay intact.
 - **Gear → Stats** breaks each bonus down by source. **Compare stats and powers** on a bag item or saved build previews its effect on skills, active sets and powers. Tick **Changes only** to focus on the difference.
-- **Gear → Builds** saves three named configurations per Gladiator. Preview the outfit and stat changes before equipping it. Open a saved item’s card to jump straight to its [build](LOOT.md#saved-builds).
+- **Gear → Manage gear** compares [duplicate mythics and set pieces](LOOT.md#managing-duplicate-gear) across the bag and hold. Review spare rolls, learn several powers together or equip straight from the hold. You can send spare copies there automatically under Gear’s pickup rules.
+- **Gear → Wanted rolls** lets each hero [save up to six rules](LOOT.md#wanted-rolls). Pick a named mythic or set piece, copy a selected item’s affixes, protect matches from automatic scrap and look for upgrades that meet any one rule. **Where to hunt** lets you pin a source and count matching copies on the Firmament.
+- **Gear → Builds** saves six named configurations per Gladiator. Copy a build or edit its gear, stars, skill forms and fragment without equipping it. **Replace** updates just the selected section. **Use in builds** on an item card lets you update several [builds](LOOT.md#saved-builds) at once.
+- **Firmament → Builds** shows the outfit you’re wearing before you sail. Choose a saved build, compare it and select **Equip & return** to keep the same destination, sun and tier.
+- **Plan upgrades** previews forge costs for one item or a whole outfit. [Set a shard limit](LOOT.md#planning-upgrades) and compare a suggested plan with your current gear before spending.
+- **Better rolls** checks for [stronger copies of the same mythics and set pieces](LOOT.md#finding-better-rolls). Compare the whole outfit for a particular skill or stat. Apply the swaps to worn gear or one saved build.
 - **Gear → Find loot** shows the [ten signature rares and regional pools](LOOT.md#carry-rewards). Carry the sun to hunt a boss power. Four misses against the same boss guarantee it on the next Carry victory. Pin a reward to follow its route from the Firmament, even while unlocking the source. Filter your bag, lock favourites, or graft one line between rares at the forge.
 - **Deathless trophies** are available from all ten campaign bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
 - **Ship’s hold** opens from Gear or the Firmament when you have items waiting. Compare a piece, claim it individually or filter the list and claim as many as fit. Uncollected [champion prizes](LOOT.md#champion-prizes), set pieces and mythics follow you to the ship.
@@ -78,9 +84,11 @@ To remove a player from every board, set `hidden` to 1 on their row in the `play
 
 ### Combat playtest
 
-**Voyage spoils** in the report tracks drops through the bag, equipped slots and ship’s hold for the last six attempts. Open a piece to review it where it is now. Items already scrapped or left behind stay in the record.
+**Voyage spoils** tracks drops through the bag, equipped slots and ship’s hold for the last six attempts. Open a piece to review it where it is now. **Manage voyage gear** opens only the stored finds from the selected attempt. You can compare them with your other gear, check a saved build for better rolls and review the spares before scrapping. Items already scrapped or left behind stay in the record.
 
-Aurelienne has 21,812 HP on the opening voyage. At the first three threat levels, campaign bosses have four times their base life after threat and omens. The multiplier eases to 3.6, 3.2 and then 2.8 at higher threats. Total life still increases with every tier. Timed shields, breakable parts and interrupts keep their original damage requirements. Gear upgrades never raise an enemy’s stats.
+Aurelienne has 21,812 HP on the opening voyage. At the first three threat levels, campaign bosses start with four times their base life after threat and omens. The multiplier eases to 3.6, 3.2 and then 2.8 at higher threats.
+
+Choosing **Tier 3 or higher** on the chart adds life for late builds. The extra starts at 6% at Tier 3, reaches 54% at Tier 5 and peaks at 216% at Tier 8. Above threat 10, this bonus tapers while total life continues to rise. Timed shields, breakable parts and interrupts keep their original damage requirements. Gear upgrades never raise an enemy’s stats.
 
 **Watch for LETHAL on the boss bar.** A direct hit from one of these attacks kills even at full life. Roll through it, move clear, reach shelter or break the halo as indicated. Armour and wards cannot save you from a lethal impact. A ready Empty Cuirass can. Two ordinary direct boss hits will usually kill. Smaller projectiles, lingering hazards and beam ticks deal less. Armour, active defences and well-timed healing can buy another chance.
 
@@ -91,6 +99,14 @@ During a boss fight, regeneration and direct hit healing share a reserve of 5% o
 Open **Combat report** from Pause, defeat or the Firmament. The last six attempts are available in the current tab. Reviving to continue a fight starts another attempt. If your last hit or a lingering effect kills the boss as you fall, the report keeps the death and the victory together. That win still costs you the deathless trophy.
 
 Select a previous attempt to compare damage sources, time, incoming hits, dodges and healing. The opening build is captured at first contact. A change mid-fight leaves earlier damage in the same report.
+
+Watch for your keystone crests during combat. **One Perfect Blow** marks the third swing with **III** through its charge. **Severance** marks Black Chain when a bleeding target is in reach with time for another tick. Aim, movement and guards can still change the outcome. **Midnight Toll** shows the seconds taken off Nightfall and **Bottled Thunder** shows the time added to Roar, including partial gains near the cap.
+
+Open **Combat report → Stars** to see up to three **Keystones to try**. A suggestion points to something you did during the selected attempt, such as landing perfect dodges or hooking a bleeding enemy. Select **View path** to see the cost and trade-off before spending any points. **Stars → Keystones** puts suggestions from your last completed fight first. The game skips stars you already have or used in that fight. Suggestions stay in this tab.
+
+After you equip a keystone, compare the effects of two attempts, including life spent on Blood Price, dodges refunded by Thread the Needle, Nightfall cooldown saved and bleeds consumed by Black Chain. **How it works** shows the trade-off. The star chart also shows the leading measurement from the last completed attempt with that keystone.
+
+Each damage figure counts actual hits while that effect applied. One sword strike may qualify for several keystones, so the numbers overlap. The critical hit counter for Perpetual Motion skips swings already guaranteed by a perfect dodge or perfectly timed release. Cooldown totals count only the remaining time on the affected skills. The tab keeps the same six attempts as the rest of the report.
 
 DPS uses elapsed time in control of the character. Menus and cinematics are excluded. Enemy shields count towards damage, overkill and protected phase health do not. Life lost caps each hit at the life available. Recent hits show the full blow after defences. The boss timer starts on the first playable frame in the ring. It records boss damage, life lost and the lowest boss health reached. Boss spoils include direct rewards and every floor roll, including items left behind. In Practice the report also includes active frame times and the peak Tide crowd.
 
@@ -103,7 +119,8 @@ The short [playtester handout](PLAYTEST.md) covers controls, protecting a crew, 
 Open [Court records](http://localhost:8000/tools/reports.html) on your local server. The [viewer](tools/reports.html) is a development tool, excluded from the Pages deployment. Drop one or more combat report files onto it. It reads them in memory. Refresh or choose **Clear reports** to start over.
 
 - Choose the play mode first. Campaign, Practice, invulnerable runs, scripted checks and older files with unknown mode stay separate. Repeated exports count once. A completed result replaces a snapshot taken mid-fight.
-- Sort by **Fastest boss kills**, choose the Nine Doves, then filter to hero level 11 and zero stars to check the gear-only case. The level and stars come from entering the ring or, for missions and deaths on the approach, the opening build. Expand a row to inspect individual attempts. **Split by loadout** groups named builds or sword names and the fragment. Compare the gear itself before attributing a difference to a power.
+- Sort by **Fastest boss kills**, choose the Nine Doves, then filter to hero level 11 and zero stars to check the gear-only case. The level and stars come from entering the ring or, for missions and deaths on the approach, the opening build. Expand a row to inspect individual attempts. **Split by loadout** groups named builds or sword names, the fragment and keystones. Compare the gear itself before attributing a difference to a power.
+- Under **More filters**, choose **Keystone** to find the attempts that used it. **Keystone effects** totals the measured effects across clears and defeats. Older exports can identify stars in the opening build but lack counters, so those attempts stay out of the totals.
 - Outcomes include clears and deaths. Boss timing uses the median among victories with a measured boss fight. Defeats before the ring count against the overall clear rate and stay out of boss health figures.
 - Under **Rematch rewards**, compare counts, observed rates, active play time and attempts per item with the [simulated rates](LOOT.md#measuring-rematch-rewards). Timed costs include earlier deaths on the same completed voyage. They exclude abandoned voyages and any time a previous session could not supply.
 
@@ -117,7 +134,23 @@ const paired = await pressurePlaytest({ boss: 'pascal', level: 10, weapon: 4, ar
 console.table(paired.summary)
 ```
 
-The dodge driver reads the filling floor marks and uses real dodge charges. It cannot interpret moving cover, projectiles or every scripted mechanic. Both strategies use skills and flasks. Results compare specific tactics and gear. They do not predict human win rates.
+Add `kit: 'thread', tier: 8, level: 40` to test a full keystone path. Use a fixed kit ID from [Practice and artwork](#practice-and-artwork) and the tier number printed on the chart. The default is `plain` at tier 1. Each row includes incoming hit count and the name of the fatal move when available. Summaries keep different kits and tiers separate.
+
+The dodge driver reads the filling floor marks and uses real dodge charges. It cannot interpret moving cover, projectiles or every scripted mechanic. Set `missChance: 0.3` to skip roughly three in ten threatening marks. Each mark gets a single decision using a separate, repeatable sequence per boss and run. Both strategies use skills and flasks. Results compare specific tactics and gear. They do not predict human win rates.
+
+### Endgame balance check
+
+Five level 40 builds with seven mythics, 40 spent stars and +6 equipment ran four rematches apiece against each of the ten campaign bosses. Four builds used Tier 8 and the fifth used Tier 13. These were custom builds, including a defensive Night build, a double dodge build and two different greatsword paths.
+
+| Driver | Before tier tuning | After tier tuning | After keystone changes | Latest median winning time |
+| --- | ---: | ---: | ---: | ---: |
+| Skills and flasks, no dodge | 101/200 | 21/200 | 37/200 | 17s |
+| React to floor warnings, skip about 30% | — | 89/200 | 98/200 | 28s |
+| React to every readable floor warning when able | 198/200 | 170/200 | 175/200 | 32s |
+
+The last two runs include the Gleaner’s lethal first swing and the Banquet lid appearing a short step away. The latest run also includes the changes to Midnight Toll, Severance and Bottled Thunder. The Nightfall build wore the Empty Cuirass and took at most two boss hits in each of its 20 wins without dodging. The Stillwater Plate build won another 13. Gear rolls and fight sequences vary. These results compare batches of fights and cannot isolate a single talent’s effect.
+
+Four other loadouts ran three rematches per boss at levels 11, 22, 35 and 40, on tiers 1, 4, 6 and 8 respectively. They used +0, +3, +4 and +0 equipment. They cleared 0/120 without dodging, 40/120 when skipping some warnings and 97/120 when responding to every readable one. A player can learn mechanics the driver misses. The driver can time rolls with unusual precision.
 
 ### Historical baseline without a dodge
 
@@ -158,7 +191,36 @@ Times are medians in the ring, split by outcome. The final column is the median 
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
 
-Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick a fixed outfit and choose the Light or Eclipse face. When the selected pack and chart destination have different threat levels, **Preview gear for** switches between their rolls. This only changes the preview. Changes to your build apply on departure. Fixed levels pause XP. Choose **Earn XP** to resume. The level determines how many stars are assigned and which skills can be used. Each preset spends up to 12 points and leaves the rest for you. Lowering the level removes excess stars and skill choices from the active setup. Saved builds stay intact.
+To try [endgame inventory management](http://localhost:8000/?dev=gear), choose **Practice**. You start in **Copies** at level 40 with all 23 mythics learned, a full bag, 104 items in the hold and four saved builds. Try **Better rolls**, pick the Horizon rule and swap swords. **Undo** restores the original. Close the manager and Gear to take a build out on the Firmament. Reload the page to start over.
+
+Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick a fixed outfit, temper its sword and armour up to +6 and choose the Light or Eclipse face. When the selected pack and chart destination have different threat levels, **Preview gear for** switches between their rolls. This only changes the preview. Changes to your build apply on departure. Fixed levels pause XP. Choose **Earn XP** to resume. The level determines how many stars are assigned and which skills can be used. The rare builds spend up to 12 points. The mythic builds have a full 40-point path. Lowering the level removes excess stars and skill choices from the active setup. Saved builds stay intact.
+
+Fixed pieces are on loan. Changing outfits returns unmodified loan gear you are wearing. Lock a favourite, modify it at the forge or save it in a build to keep it. **Keep gear** leaves your worn equipment and its temper levels alone.
+
+**Test builds → One keystone** lets you swap just one point. Start with [no keystone](http://localhost:8000/?dev=doves&level=21&kit=solo-none&temper=4). Replay the same encounter with [Perpetual Motion](http://localhost:8000/?dev=doves&level=21&kit=solo-tK&temper=4) or any of the other 11 choices. The controls start at level 21 because twenty supporting stars put every keystone within reach. At higher levels both builds take the same extra stars. **No keystone** always leaves one point unused. Both outfits use identical mythic rolls, skills and a fragment. The ring, Kiss of Ash, lets you try Severance immediately.
+
+For a comparison within one session, switch the keystone from the Firmament between attempts and keep the same encounter, tier, level, temper and fragment face. Open **Combat report → Stars** to compare the results. Normal combat rolls still vary.
+
+For a scripted check in an isolated Practice tab, run this after entering the island. Pass `true` for `compareKeystones` to check all twelve, or list IDs to test a subset. Each sample includes the same build with one spare point. The bot tries to dodge marked attacks and misses a proportion set by `missChance`. Effects and timing can change the sequence of later rolls, even with the same starting seed.
+
+```js
+const { pressurePlaytest } = await import('./tools/pressure-playtest.mjs')
+const test = await pressurePlaytest({
+  boss: 'doves', level: 21, tier: 4, runs: 3, weapon: 4, armour: 4,
+  compareKeystones: ['tK', 'dK2'], missChance: 0.3
+})
+console.table(test.summary)
+console.table(test.rows.map(({ kit, sample, result, effects }) => ({ kit, sample, result, ...effects })))
+```
+
+These four links use seven mythics with four fixed affixes each. Change `level=40` or `temper=6` to compare the same rolls at a different level of investment.
+
+| Practice link | What to try |
+|---|---|
+| [Severance](http://localhost:8000/?dev=widow&level=40&kit=sever&temper=6) | Swing to start a bleed. Cash it in with Black Chain. Use Encore for another chain. |
+| [Midnight Toll](http://localhost:8000/?dev=pascal&level=40&kit=toll&temper=6) | Cast Nightfall, then pay for skills with life to shorten its cooldown. |
+| [Bottled Thunder](http://localhost:8000/?dev=stag&level=40&kit=thunder&temper=6) | Drink before attacking. The Broken Oath trades flask healing for double damage. |
+| [Thread the Needle](http://localhost:8000/?dev=doves&level=40&kit=thread&temper=6) | Time a perfect roll to recover your only dodge and shorten skill cooldowns. |
 
 These links start the Nine Doves at level 11. All six use the same gear scaling and three midpoint rolls per item. Encounters and critical hits still vary.
 
@@ -177,6 +239,28 @@ The full prototype remains available here, including 12 realms, 144 sites and al
 
 - **The Descent** takes you to the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
 - **Beyond** contains six optional trials. All six are unlocked for testing.
+
+The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the [scenery packs](concept-art/realms/lamps-and-choir/README.md) include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
+
+Each of the eight lesser courts changes at half life. A **LETHAL** warning means a direct hit can kill at full health.
+
+| The Thousand Lamps | The Choir Stair |
+| --- | --- |
+| [Sister Wick](http://localhost:8000/?dev=wick) lights a fuse in your footsteps. Walk in a wide curve. | [The Precentor](http://localhost:8000/?dev=precentor) counts to a downbeat. Land the third sword swing before the count ends. |
+| [The Wax Bailiff](http://localhost:8000/?dev=bailiff) charges through his own wax. Aim the gold line and step away when it turns red. | [The Bell Without a Tongue](http://localhost:8000/?dev=clapper) can block its own clapper. Get behind it before the shot locks in. |
+| [The Snuffer](http://localhost:8000/?dev=snuffer) threatens the last flame. Grab it before the snuffer falls. Watch for a second one. | [The Glass Soloist](http://localhost:8000/?dev=soloist) raises three panes. Stand in the violet shadow until the glass breaks. |
+| [The Uncounted Soul](http://localhost:8000/?dev=uncounted) takes extra damage when you stand in gold. Leave as soon as the lamp goes dark. | [The Rest](http://localhost:8000/?dev=rest) answers every attack it hears. Stop swinging while it listens. You can still move and roll. |
+
+The two regions have 14 missions of their own in Practice. Use [the Tithe Door](http://localhost:8000/?dev=lamps.arrival) to learn how to carry a flame. [First Breath](http://localhost:8000/?dev=stair.arrival) introduces the bells. The same gestures can interrupt an escort, repair an altar or soften up a champion. Both riddles have visual cues and work with muted sound.
+
+| Mission | The Thousand Lamps | The Choir Stair |
+| --- | --- | --- |
+| Two waves | [Waxworks](http://localhost:8000/?dev=lamps.west) | [The Rehearsal](http://localhost:8000/?dev=stair.west) |
+| Altar | [The Last Taper](http://localhost:8000/?dev=lamps.watch) | [The Open Book](http://localhost:8000/?dev=stair.watch) |
+| Procession | [The Vigil](http://localhost:8000/?dev=lamps.east) | [The Bell Walk](http://localhost:8000/?dev=stair.east) |
+| The Tide | [The Spindle](http://localhost:8000/?dev=lamps.tide) | [The Pendulum](http://localhost:8000/?dev=stair.tide) |
+| Champions | [The Unlit Nave](http://localhost:8000/?dev=lamps.gate) | [Final Refrain](http://localhost:8000/?dev=stair.gate) |
+| Riddle | [The Shadow Play](http://localhost:8000/?dev=lamps.clue) | [The Silent Keys](http://localhost:8000/?dev=stair.clue) |
 
 **Wide view** in the Firmament keeps the whole court in frame during a fight. Press **O** to switch cameras while playing, or add `&wide` to a Practice link such as [the Nine Doves](http://localhost:8000/?dev=doves&wide) or [the banquet](http://localhost:8000/?dev=banquet&wide). Both views use the same controls, timings and collision.
 
@@ -262,7 +346,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/loading.js`, `js/main.js` | Title progress, starting the saved voyage, graphics recovery and background downloads |
 | `js/data.js` | Everything to tune: skills, modifiers, enemies, island palettes. Also hands on the three files below |
 | `js/items.js` | Bases, affixes, mythics, sets, forge prices and how gear adds up |
-| `js/stars.js`, `js/star_panel.js` | Star routes, point costs, zoom and keyboard navigation |
+| `js/stars.js`, `js/star_panel.js`, `js/star_exchange.js` | Star routes, point costs, branch exchanges, zoom and keyboard navigation |
 | `js/skill_panel.js`, `js/discovery.js`, `discovery.css` | Skill forms, fragment choices, first pickups and unread unlocks |
 | `js/field_guide.js`, `js/guide_entries.js`, `js/attack_notes.js`, `field_guide.css` | Searchable attacks, nearby enemies and advice after a hit |
 | `js/scenery_load.js` | Shared scenery downloads and per-file progress before the island is assembled |
@@ -283,7 +367,9 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/boss_shelf.js`, `js/shelfcues.js`, `js/shelfrig.js`, `js/shelfmaps.js` | Painted models, poses and rig attachments for the four Shelf bosses |
 | `js/boss_widow.js`, `js/boss_pippin.js`, `js/orchard*.js`, `js/trellis.js` | Widow and Pippin, breakable trellises, strands and the detachable seed |
 | `js/boss_gleaner.js`, `js/boss_banquet.js`, `js/local_maw.js` | The Gleaner’s harvest, the Guest’s jaws and the Maw’s bite and chew poses |
-| `js/boss_lamps.js`, `js/boss_stair.js`, `js/night*.js` | Bodies and attack poses for the eight painted bosses of the Thousand Lamps and the Choir Stair |
+| `js/boss_lamps.js`, `js/boss_stair.js` | Bodies and attack poses for the eight painted bosses of the Thousand Lamps and the Choir Stair |
+| `js/fight_lamps.js`, `js/fight_stair.js`, `js/night_duels.js`, `js/night_duel_rules.js` | Fights, counters, props and safe positions in those eight Practice courts |
+| `js/night_sites.js`, `js/night_traps.js`, `js/night_riddles.js`, `js/night_rules.js`, `js/ritual_props.js` | Lamps, bells, hazards and riddle courts for the two Practice regions |
 | `js/realmprops.js`, `js/mesh/props_*.js`, `art/prop/` | Scenery loaded per realm, shared materials, batched placements and animated water |
 | `js/stands.js`, `js/mesh/stand_*.js`, `art/prop/stand_*.webp` | The saint, the guardian angel, the haetae, the hart, the elder tree and the altar of the old dark, each sculpted to its own painting. Loaded only for the islands that show them |
 | `js/weeper.js`, `js/mesh/weeper.js` | The colossal weeping marble head in the Hall of Thank-Yous, with the stones and the length of gold ring that broke off with it. Loaded only for a voyage that passes it |
@@ -295,12 +381,16 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/swarm.js` | Draws every wisp from one instanced model |
 | `js/tide.js`, `js/horde.js` | The horde: hundreds of hounds, pilgrims and fledglings, how they move and fall, and the Tide; how they are drawn |
 | `js/combat_report.js`, `js/report_book.js` | Per-attempt damage, defeat advice, comparisons, performance sampling and report export |
+| `js/star_record.js`, `js/star_results.js` | Keystone events, per-attempt effects and suggestions for unused bonuses |
+| `js/star_cues.js` | Keystone readiness and time gains on the combat controls |
+| `js/star_suggestions.js` | Evidence from a single attempt for paths to consider |
 | `js/voyage_spoils.js` | Drop history and current item locations for report links |
 | `tools/reports.html`, `tools/reports.mjs`, `tools/reports.css`, `tools/report-data.mjs` | Local playtest viewer, encounter comparisons and rematch costs |
 | `js/skill_rules.js`, `js/sheet.js`, `js/stat_panel.js` | Shared combat rules, stat sources and comparisons for gear, skills and builds |
 | `js/champions.js`, `js/champion_plates.js` | Champion sizes, reach and onscreen plates |
 | `js/practice.js`, `js/trials.js`, `js/trial_panel.js` | Practice links, enemy packs, champion comparisons, fixed builds and previews |
-| `js/loadouts.js`, `js/build_book.js` | Saved builds, inventory checks, stat comparisons and outfit previews |
+| `js/loadouts.js`, `js/build_book.js` | Six build slots, full and partial equip, stat comparisons and outfit previews |
+| `js/build_draft.js`, `js/build_editor.js`, `js/build_assign.js` | Gear edits, missing pieces and shared items across multiple saved builds |
 | `js/crown.js`, `js/crown_panel.js` | Two-realm rematch routes, stop recovery, personal records and next-court previews |
 | `js/leaderboard.js`, `js/leaderboard_panel.js`, `js/player_name.js` | Online Crown Run boards: tickets, unsent runs, the player's name and the table |
 | `js/hold.js`, `js/hold_panel.js` | Recovery of missed equipment, hold filters, item previews and claims |
@@ -308,7 +398,14 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/drop_table.js`, `tools/loot-audit.mjs` | Shared reward rolls and repeatable [boss payout measurements](LOOT.md#measuring-rematch-rewards) |
 | `js/bag_plan.js`, `js/bag_review.js` | Review equipment swaps and bulk salvage, including set thresholds and power changes |
 | `js/bag_panel.js`, `js/bag_query.js` | Bag filters, search, sorting, keyboard selection and the single-column shortcut |
+| `js/gear_copies.js`, `js/gear_scrap.js` | Compare rolls at equal level, identify spares, review and undo scrap |
+| `js/forge_plan.js`, `js/forge_budget.js`, `js/forge_book.js` | Price, compare and review single-piece or outfit upgrades under a shard limit |
+| `js/gear_manager.js`, `js/gear_compare.js`, `js/gear_review.js` | Manage gear across the bag and hold |
+| `js/gear_family.js`, `js/gear_rolls.js`, `js/roll_finder.js` | Original items, duplicate identity and better copies across current and saved builds |
+| `js/wanted.js`, `js/wanted_panel.js` | Affix ranges, slot compatibility, exact pieces and each hero’s preferred rolls |
 | `forge.css` | Forge layouts and comparisons for each possible transfer |
+| `gear_sort.css` | Shared bag and hold manager, roll comparisons and scrap review |
+| `builds.css` | Build slots, gear edits and shared item comparisons |
 | `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js`, `js/loot_pin.js` | Regional pools, signature rewards, combat triggers and pinned loot routes |
 | `js/trophies.js`, `js/trophy_list.js` | Deathless rewards, trade-offs and the boss finder |
 | `js/wardrobe.js`, `js/regalia.js`, `js/gear.js` | The Armoury, practice outfits, set colours and armour shapes |
@@ -421,20 +518,25 @@ For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) s
 await (await import('./tools/playtest.mjs')).playtest()
 ```
 
-This runs all 66 fights, 17 missions and both Descent routes using scripted movement and damage. Reload Practice between runs. Use ordinary play to judge pacing, readability and balance.
+This runs all 66 fights, 30 missions and both Descent routes using scripted movement and damage. Reload Practice between runs. Use ordinary play to judge pacing, readability and balance.
 
 | Check | Browser console |
 |---|---|
 | Regular sword, skill and flask inputs against the ten early bosses without dodging or invulnerability | `console.table((await (await import('./tools/pressure-playtest.mjs')).pressurePlaytest({ boss: 'doves', runs: 5, limit: 180 })).summary)` |
 | Both ten-court routes, shared life, drinks and deathless rewards | `await (await import('./tools/crown-playtest.mjs')).crownPlaytest()` |
-| Six fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
-| All 15 champion comparisons, correct traits, inspection before combat and release by movement or attack | `await (await import('./tools/champion-playtest.mjs')).championPlaytest()` |
+| 23 fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
+| All 23 champion comparisons, correct traits, inspection before combat and release by movement or attack | `await (await import('./tools/champion-playtest.mjs')).championPlaytest()` |
 | All 81 armour combinations across the first three tiers, sword placement in 336 views, outfit changes and interrupted previews | `await (await import('./tools/armoury-playtest.mjs')).armouryPlaytest()` |
 | Gear navigation, unique mythic art, build edits, Graft, star routes and skill forms | `(await import('./tools/menu-playtest.mjs')).menuPlaytest()` |
+| Six build slots, missing items, partial equip, shared gear, forge budgets and stale payments | `await (await import('./tools/build-playtest.mjs')).buildPlaytest()` |
 | Field guide search, report history and returning to the right control | `await (await import('./tools/guide-playtest.mjs')).guidePlaytest()` |
 | Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
+| Mark a drop for collection during automatic scrap, fill a bag and reload the hold | `(await import('./tools/wanted-playtest.mjs')).wantedPlaytest()` |
 | Deathless rewards for all courts, including overflow into the hold | `await (await import('./tools/playtest.mjs')).playtest({ relight: true })` |
 | Review new gear, preserve unseen markers and return to a selected Relight court | `(await import('./tools/loot-playtest.mjs')).reviewPlaytest()` |
-| All 14 early missions plus three later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
+| All 14 campaign missions, the 14 Lamps and Stair missions and two later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
 | Eight local enemies, the eight early branch, hunt and secret bosses, touch aiming, interruptions and cleanup | `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` |
 | The eight Thousand Lamps and Choir Stair enemies. Pass an enemy ID to check just one | `await (await import('./tools/lamps-stair-playtest.mjs')).lampsStairPlaytest()` |
+| Both phases, counters, lethal wounds, reporting and rewards in the eight Practice courts | `await (await import('./tools/night-duel-playtest.mjs')).nightDuelPlaytest()` |
+| Ignace and Evensong under Tailwind, including lamps, breakable hands, timing and lethal counters | `await (await import('./tools/night-ruler-playtest.mjs')).nightRulerPlaytest()` |
+| Read the rendered warning lanes over a solid floor at three aspect ratios and two camera pitches | `(await import('./tools/warning-playtest.mjs')).warningPlaytest()` |

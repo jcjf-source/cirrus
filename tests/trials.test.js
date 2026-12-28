@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TRIAL_BUILDS, trialGear } from '../js/trials.js';
+import { TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_CONTROL, SOLO_LEVEL, SOLO_BUILDS,
+  trialGear, chooseTrial, trialName, trialOf } from '../js/trials.js';
 import { PRACTICE_MAX, practiceCrew, practiceKit } from '../js/practice.js';
 import { decode } from '../js/saves.js';
 import { SIGNATURES } from '../js/spoils.js';
-import { SLOTS, SKILLS, affixPool, affixRange, statsOf } from '../js/data.js';
+import { SLOTS, SKILLS, MYTHICS, TALENTS, TEMPER_MAX, affixPool, affixRange, makeItem, statsOf } from '../js/data.js';
 import { rememberBuild, snapshot, validBuild, applyBuild } from '../js/loadouts.js';
 
 function testCrew(kit, level, eclipse = false) {
@@ -99,4 +100,131 @@ test('invalid Practice links keep the normal starting level and rare outfit', ()
     assert.equal(h.lvl, 8);
     assert.ok(Object.values(h.gear).every(it => !it.set && !it.signature));
   }
+});
+
+test('every mythic preset has a legal 40-point path and four native rolls per item', () => {
+  assert.deepEqual(new Set(Object.values(MYTHIC_BUILDS).map(t => t.key)), new Set(['eK2', 'bK2', 'dK2', 'wK2']));
+  for (const [id, t] of Object.entries(MYTHIC_BUILDS)) {
+    const path = t.stars.split(' ');
+    assert.equal(path.length, PRACTICE_MAX);
+    assert.equal(t.name, TALENTS[t.key].name);
+    assert.ok(path.indexOf(t.key) >= 0 && path.indexOf(t.key) < 5);
+    for (let level = 1; level <= PRACTICE_MAX; level++) {
+      const { h, p } = testCrew(id, level, level % 2 === 0);
+      assert.equal(p.kit, id);
+      assert.equal(h.pts, 0);
+      assert.deepEqual(Object.keys(h.talents), ['root', ...path.slice(0, level)], id + ' Lv ' + level);
+      assert.ok(validBuild(snapshot(h, 0, id)));
+      for (const key of Object.keys(h.mods)) assert.ok(SKILLS[key].lvl <= h.lvl);
+      if (level < SKILLS[t.socket].lvl) assert.equal(h.socket, null);
+      else assert.deepEqual(h.socket, { id: t.fragment, skill: t.socket, eclipse: p.eclipse });
+      assert.deepEqual(Object.keys(h.gear), Object.keys(SLOTS));
+      for (const [slot, item] of Object.entries(h.gear)) {
+        const myth = MYTHICS.find(m => m.id === item.myth);
+        assert.equal(item.rarity, 3);
+        assert.equal(slot, myth.slot);
+        assert.equal(item.base, myth.base);
+        assert.equal(item.name, myth.name);
+        assert.equal(Object.keys(item.st).length, 4);
+        for (const [k, v] of Object.entries(item.st)) {
+          assert.ok(affixPool(slot).includes(k));
+          const [lo, hi] = affixRange(k, item.il);
+          assert.ok(v >= lo && v <= hi);
+        }
+      }
+      assert.deepEqual(decode(JSON.stringify(p.account)), p.account);
+    }
+  }
+});
+
+test('single-keystone comparisons always use the same gear, skills, fragment and supporting stars', () => {
+  const keys = Object.keys(TALENTS).filter(k => TALENTS[k].key);
+  assert.equal(SOLO_LEVEL, 21);
+  assert.equal(Object.keys(SOLO_BUILDS).length, keys.length + 1);
+  const rolls = h => Object.values(h.gear).map(({ id, ...piece }) => piece);
+  for (let level = SOLO_LEVEL; level <= PRACTICE_MAX; level++) {
+    const eclipse = level % 2 === 0;
+    const { h: base } = testCrew(SOLO_CONTROL, level, eclipse);
+    assert.equal(Object.keys(base.talents).length, level);
+    assert.equal(base.pts, 1);
+    assert.ok(keys.every(k => !base.talents[k]));
+    assert.ok(validBuild(snapshot(base, 0, 'Control')));
+    for (const key of keys) {
+      const id = 'solo-' + key;
+      const { p, h } = testCrew(id, level, eclipse);
+      assert.equal(p.kit, id);
+      assert.equal(h.pts, 0);
+      assert.deepEqual(h.talents, { ...base.talents, [key]: 1 });
+      assert.deepEqual(rolls(h), rolls(base));
+      assert.deepEqual(h.mods, base.mods);
+      assert.deepEqual(h.socket, base.socket);
+      assert.equal(h.socket.eclipse, eclipse);
+      assert.ok(validBuild(snapshot(h, 0, id)));
+      assert.deepEqual(decode(JSON.stringify(p.account)), p.account);
+    }
+  }
+});
+
+test('direct links and the chart agree on the minimum level for testing a keystone', () => {
+  assert.equal(trialOf('solo-root'), null);
+  assert.equal(trialOf('solo-toString'), null);
+  assert.equal(trialName('solo-tK'), 'Test · Perpetual Motion');
+  assert.notEqual(trialName('solo-bK2'), trialName('sever'));
+  for (const level of [0, 4, 20, 21, 25, 40, 41, -1, NaN]) {
+    const { h, p } = testCrew('solo-tK', level);
+    const expected = level <= PRACTICE_MAX && level >= SOLO_LEVEL ? level : SOLO_LEVEL;
+    assert.equal(p.level, expected);
+    assert.equal(h.lvl, expected);
+    assert.equal(h.talents.tK, 1);
+    assert.equal(Object.keys(h.talents).length, expected + 1);
+  }
+  const state = { level: 0 };
+  chooseTrial(state, SOLO_CONTROL, 32);
+  assert.equal(state.level, 32);
+  chooseTrial(state, 'solo-cK', 8);
+  assert.equal(state.level, 32);
+  const { h, p } = testCrew(SOLO_CONTROL, 21);
+  const original = structuredClone(h.bag);
+  for (const id of Object.keys(SOLO_BUILDS)) practiceKit(h, id, p);
+  assert.deepEqual(h.bag, original);
+  assert.equal(h.parcel.length, 0);
+});
+
+test('a fixed practice temper changes only eligible slots and matches the preview', () => {
+  for (const kit of ['plain', 'night', ...Object.keys(MYTHIC_BUILDS)]) {
+    for (const temper of [0, 2, TEMPER_MAX, -1, 1.5, TEMPER_MAX + 1, 'NaN']) {
+      const p = practiceCrew('doves', new URLSearchParams({ kit, level: 40, temper }));
+      const h = p.account.heroes[0], legal = [2, TEMPER_MAX].includes(temper) ? temper : 0;
+      assert.equal(p.temper, legal);
+      practiceKit(h, p.kit, p);
+      const gear = trialGear(kit, h.gear.sword.il, p.temper);
+      for (const [slot, item] of Object.entries(h.gear)) {
+        assert.equal(item.temper, item.dmg || item.arm ? legal : 0);
+        assert.deepEqual(item, { ...gear[slot], id: item.id });
+      }
+      assert.deepEqual(statsOf(h.gear, h.talents, h.lvl), statsOf(gear, h.talents, h.lvl));
+    }
+  }
+});
+
+test('repeated loan outfits keep the bag clear without losing edits, locks, saved outfits or drops', () => {
+  const { h, p } = testCrew('sever', 40);
+  p.temper = 5;
+  const before = [...h.bag];
+  for (let i = 0; i < 5; i++) for (const id of ['quake', 'sever', 'thunder', 'toll', 'thread']) practiceKit(h, id, p);
+  assert.deepEqual(h.bag, before);
+  assert.equal(h.parcel.length, 0);
+  const { sword, boots } = h.gear, helm = h.gear.helm = makeItem(10, 3, 'helm');
+  sword.locked = true;
+  boots.temper++;
+  practiceKit(h, 'plain', p);
+  assert.deepEqual(h.bag.slice(before.length), [sword, helm, boots]);
+  const saved = { ...h.gear };
+  rememberBuild(h, 0, 'Alloy');
+  practiceKit(h, 'toll', p);
+  for (const it of Object.values(saved)) assert.ok(h.bag.includes(it));
+  const gear = { ...h.gear };
+  practiceKit(h, '', { level: 5, temper: 0 });
+  assert.deepEqual(h.gear, gear);
+  assert.equal(h.gear.sword.temper, 5);
 });

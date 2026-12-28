@@ -1,5 +1,6 @@
 // Shared inventory rules for the bag, auto-scrap and the forge.
 import { AFF, BAG_SIZE, affixPool, affixRange, canReroll, itemLines } from './items.js';
+import { wanted } from './wanted.js';
 
 // A legacy save can contain two pieces with the same persistent id.
 // Bind cells and keyboard focus to the exact live object without rewriting
@@ -19,14 +20,39 @@ export function unequip(hero, it) {
   return true;
 }
 
+// A deliberate swap always returns the old piece to the same place.
+// This lets a full bag stay full when dressing directly from the hold.
+export function equipStored(hero, it, place = 'bag') {
+  const store = place === 'bag' ? hero.bag : place === 'hold' ? hero.parcel : null;
+  const slot = it?.slot, worn = hero.gear[slot], i = store?.indexOf(it) ?? -1;
+  if (i < 0 || !slot || worn === it || store.lastIndexOf(it) !== i ||
+      (store === hero.bag ? hero.parcel : hero.bag)?.includes(it)) return false;
+  if (worn) store[i] = worn;
+  else store.splice(i, 1);
+  hero.gear[slot] = it;
+  delete it.fresh;
+  return true;
+}
+
 export const inBuild = (hero, it) => hero.builds?.some((b) => b.gear[it.slot] === it.id) || false;
+
+// Both identity and values matter. An item may be forged in place. Two
+// separate items may also have identical old numbers or identical rolls.
+export function gearCheckpoint(hero) {
+  const contents = () => [...Object.values(hero.gear), ...hero.bag, ...hero.parcel];
+  const items = contents();
+  const state = () => JSON.stringify([hero.gear, hero.bag, hero.parcel, hero.shards, hero.codex, hero.builds,
+    hero.lvl, hero.talents, hero.mods, hero.socket, hero.wanted]);
+  const stamp = state();
+  return current => current === hero && stamp === state() && contents().every((it, i) => it === items[i]);
+}
 export const crafted = (it) => it.temper > 0 || it.recut > 0 || !!it.raised || !!it.graft || (it.rarity === 2 && it.myth);
 export const protectedItem = (hero, it) => !!(it.locked || inBuild(hero, it) || it.rarity === 3 ||
-  it.set || it.trophy || it.signature || crafted(it));
+  it.set || it.trophy || it.signature || crafted(it) || wanted(hero, it));
 export const manualOnly = (it) => !!(it?.trophy || it?.locked || it?.signature);
 
 export const BAG_VIEWS = {
-  all: 'All items', fresh: 'New', upgrade: 'Upgrades', locked: 'Locked', builds: 'In builds',
+  all: 'All items', fresh: 'New', upgrade: 'Upgrades', wanted: 'Wanted rolls', locked: 'Locked', builds: 'In builds',
   champion: 'Champion prizes', signature: 'Boss rares', trophy: 'Trophies', set: 'Set pieces', myth: 'Mythic powers',
   rare: 'Plain rares', crafted: 'Forged', scrap: 'Scrappable',
 };
@@ -37,6 +63,7 @@ export function bagMatches(hero, it, slot, view, better) {
   switch (view) {
     case 'all': return true;
     case 'upgrade': return better;
+    case 'wanted': return wanted(hero, it);
     case 'scrap': return !protectedItem(hero, it) && !better;
     case 'rare': return plainRare(it) && !it.myth;
     case 'builds': return inBuild(hero, it);

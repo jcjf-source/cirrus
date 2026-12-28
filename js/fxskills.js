@@ -646,7 +646,7 @@ export const Skills = (Base) =>
       this.beacons.push(b);
       return b;
     }
-    drawBeacons(dt) {
+    drawBeacons(dt, lowLoot) {
       for (const b of this.beacons) {
         if (!b.visible) continue;
         b.t += dt;
@@ -657,6 +657,8 @@ export const Skills = (Base) =>
           h = [0, 2.6, 4.6, 7.2][n] * k,
           w = [0, 0.2, 0.27, 0.36][n] * over;
         this.marks.add(HALO, b.x, 0.065, b.z, 0, 0.9 + n * 0.42, 0.9 + n * 0.42, t, n, b.s, b.c, 0.55 + 0.15 * n, b.hi);
+        // Keep the halo while a puzzle uses light beams as instructions.
+        if (lowLoot) continue;
         this.sweeps.add(SHAFT, b.x, 0, b.z, t * 0.4, 0, TAU, w, w * 0.45, 0, h, t * 0.5, 1, b.c, 0.62 + n * 0.12, b.hi, b.s);
         if (n > 2)
           for (let i = 0; i < 2; i++) {

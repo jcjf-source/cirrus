@@ -68,10 +68,10 @@ test('the guide covers the two playable realms with painted portraits and the ex
 
 test('the eight later creatures, drill names and floor hazard stay in Practice even with a completed chart', () => {
   const g = game(true), entries = guideEntries(g);
-  assert.equal(entries.length, 40);
-  assert.equal(new Set(entries.map(e => e.id)).size, 40);
+  assert.equal(entries.length, 50);
+  assert.equal(new Set(entries.map(e => e.id)).size, 50);
   for (const [group, roster] of [['lamps', LAMP_FOES], ['stair', STAIR_FOES]]) {
-    const pages = filterGuide(entries, group, '');
+    const pages = filterGuide(entries, group, '').filter(e => e.group !== 'court');
     assert.deepEqual(pages.map(e => e.id), Object.keys(roster));
     for (const page of pages) {
       assert.match(caption(page), /Practice/);
@@ -84,7 +84,7 @@ test('the eight later creatures, drill names and floor hazard stay in Practice e
       }
     }
   }
-  assert.equal(filterGuide(entries, 'all', 'Practice').length, 8);
+  assert.equal(filterGuide(entries, 'all', 'Practice').length, 18);
   assert.equal(filterGuide(entries, 'all', 'Waxworks').length, 3);
   assert.equal(filterGuide(entries, 'all', 'Rehearsal').length, 4);
   assert.equal(guideLead(entries, { drill: 'waxworks' }).id, 'porter');
@@ -98,6 +98,56 @@ test('the eight later creatures, drill names and floor hazard stay in Practice e
     assert.equal(guideLead(normal, { drill: 'rehearsal' }), undefined);
     for (const query of ['practice', 'wick runner', 'clapper imp', 'waxworks', 'rehearsal', 'prefect'])
       assert.deepEqual(filterGuide(normal, 'all', query), []);
+  }
+});
+
+test('all ten Practice courts have portraits, searchable warning text and precise fatal counters', () => {
+  const g = game(true), entries = guideEntries(g);
+  for (const realm of ['lamps', 'stair']) {
+    const pages = filterGuide(entries, realm, '').filter(e => e.group === 'court');
+    assert.deepEqual(new Set(pages.map(e => e.boss)), new Set(COURTS[realm]));
+    for (const e of pages) {
+      assert.match(caption(e), /Practice/);
+      assert.ok(!bossArt(e.boss).includes('boss-other') && e.tip);
+      const lethal = e.moves.filter(m => m.lethal);
+      assert.equal(lethal.length, 1);
+      for (const { move, name, hint } of e.moves) {
+        assert.deepEqual(attackNote(e.boss, { id: 'boss', move }), { name, hint });
+        const report = { boss: e.boss, result: 'death', recent: [{ id: 'boss', move }] };
+        const lead = guideLead(guideEntries(g, report), report);
+        assert.equal(lead.boss, e.boss);
+        assert.equal(orderedMoves(lead, '')[0].move, move);
+        assert.equal(lead.last, 'Killing blow');
+      }
+      assert.equal(orderedMoves(e, 'lethal')[0].move, lethal[0].move);
+    }
+  }
+  assert.equal(filterGuide(entries, 'court', 'lethal').length, 20);
+  assert.equal(filterGuide(entries, 'all', 'Land third swing')[0].id, 'precentor');
+  assert.equal(filterGuide(entries, 'all', 'Find the shadow')[0].id, 'soloist');
+  assert.equal(guideLead(entries, { boss: 'choir', court: {} }).id, 'court-choir');
+  const choir = { boss: 'choir', recent: [{ kind: 'choir', move: 'count' }] };
+  assert.equal(guideLead(guideEntries(g, choir), choir).id, 'choir');
+  g.dev = false;
+  g.conquest.records = Object.fromEntries(Object.keys(NODES).map(id => [id, 1]));
+  g.s.faced.push(...COURTS.lamps, ...COURTS.stair);
+  const campaign = guideEntries(g, { boss: 'choir', recent: [{ id: 'boss', move: 'lastBite' }] });
+  assert.equal(campaign.length, 32);
+  assert.ok(!campaign.some(e => e.last));
+  assert.equal(filterGuide(campaign, 'court', 'lethal').length, 10);
+  assert.deepEqual(filterGuide(campaign, 'all', 'Evensong'), []);
+});
+
+test('the three new site hazards explain the killing blow only in Practice', () => {
+  for (const [move, node] of [['vat', 'lamps.west'], ['spindle', 'lamps.tide'], ['pendulum', 'stair.tide']]) {
+    const report = { node, result: 'death', recent: [{ move }] };
+    const page = guideEntries(game(true), report)[0];
+    assert.equal(page.id, node);
+    assert.equal(page.name, NODES[node].name);
+    assert.equal(page.last, 'Killing blow');
+    assert.ok(page.tip && page.moves[0].hint && page.moves[0].last);
+    assert.equal(page.moves[0].name, attackNote(null, { move }).name);
+    assert.ok(!guideEntries(game(false), report).some(e => e.group === 'hazard' || e.last));
   }
 });
 
@@ -212,7 +262,10 @@ test('shots, extra attacks and hazards on the approach are never credited to the
   assert.equal(candles.moves[0].name, 'Falling Candles');
   assert.equal(candles.moves[0].last, true);
   assert.match(candles.tip, /omen/);
-  assert.equal(last({ id: 'boss', move: 'choir' }, 'choir'), undefined);
+  const unknown = last({ id: 'boss', move: 'choir' }, 'choir');
+  assert.equal(unknown.id, 'court-choir');
+  assert.ok(!unknown.moves.some(m => m.last));
+  assert.equal(last({ id: 'boss', move: 'choir' }, 'dragon'), undefined);
   assert.equal(last({ id: 'Hazard' }), undefined);
   assert.equal(last({ id: 'Hazard', move: 'toString' }), undefined);
   const jet = guideEntries(g, { node: 'shelf.watch', recent: [{ move: 'jet' }] })[0];

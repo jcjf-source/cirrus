@@ -1,5 +1,7 @@
 import { PORTRAITS, STAGE_ART } from '../js/icon_index.js';
-import { FILE_LIMIT, counts, groupAttempts, mergeReport, outcome, parseReport, rematches, summary } from './report-data.mjs';
+import { FILE_LIMIT, counts, groupAttempts, mergeReport, outcome, parseReport, rematches, summary, starTotals } from './report-data.mjs';
+import { TALENTS } from '../js/stars.js';
+import { starMetrics } from '../js/star_results.js';
 
 const $ = id => document.getElementById(id);
 const book = new Map(), selectors = [];
@@ -59,12 +61,19 @@ filter('tier', 'Tier', r => r.tier ?? 'Unknown', true);
 filter('threat', 'Threat', r => r.threat, true);
 filter('level', 'Hero level', r => r.profile.level, true);
 filter('stars', 'Stars', r => r.profile.stars, true);
+filter('keystone', 'Keystone', r => Object.keys(r.keystones), true, k => TALENTS[k].name);
 filter('name', 'Build or sword', r => r.profile.name, true);
 filter('fragment', 'Fragment', r => r.profile.fragment, true);
 
 function updateFilters() {
   for (const { id, read, label, select } of selectors) {
-    const options = new Map([...book.values()].map(r => [String(read(r)), String(label(r))]));
+    const options = new Map();
+    for (const r of book.values()) {
+      const values = read(r);
+      if (Array.isArray(values)) {
+        for (const key of values) options.set(key, label(key));
+      } else options.set(String(values), String(label(r)));
+    }
     const old = select.value;
     const modes = id === 'sample';
     const values = [...options].sort((a, b) => modes ? order.indexOf(a[0]) - order.indexOf(b[0]) : collate.compare(a[1], b[1]));
@@ -90,6 +99,28 @@ function stats(rows) {
     (rows.some(r => r.prior) ? 'Earlier files lack boss timing and unique attempt keys. Matching observations count once.' : '');
 }
 
+function starLine(k, fields) {
+  const line = el('p', 'star-line');
+  const icon = el('img');
+  icon.alt = '';
+  icon.loading = 'lazy';
+  icon.src = '../art/ui/star-key-' + k + '.webp';
+  const labels = fields ? starMetrics[k](fields).map(([name, result]) => name + ' ' + result).join(' · ') :
+    'Earlier export without measurements';
+  line.append(icon, el('b', '', TALENTS[k].name), el('span', '', labels));
+  return line;
+}
+
+function stars(rows) {
+  const list = Object.entries(starTotals(rows)).sort((a, b) => b[1].attempts - a[1].attempts);
+  $('star-totals').hidden = !list.length;
+  $('star-lines').replaceChildren(...list.map(([key, { attempts, values }]) => {
+    const line = starLine(key, values);
+    line.append(el('small', '', plural(attempts, 'attempt')));
+    return line;
+  }));
+}
+
 function details(r) {
   const box = el('details', 'attempt'), head = el('summary');
   const p = r.profile;
@@ -107,6 +138,7 @@ function details(r) {
   if (r.fellOnClear) facts.push('You and the boss both fell');
   if (r.fps != null) facts.push(n(r.fps) + ' FPS');
   box.append(el('p', '', facts.join(' · ')));
+  for (const [k, fields] of Object.entries(r.keystones)) box.append(starLine(k, fields));
   if (r.fatal) {
     const f = r.fatal;
     box.append(el('p', 'death', f.name + ' dealt ' + n(f.damage) + ' damage with ' + n(Math.ceil(f.before)) + ' life left.' +
@@ -139,7 +171,8 @@ function encounter(group) {
   const card = el('details', 'group'), head = el('summary');
   const main = el('div', 'name');
   main.append(el('h3', '', r.name));
-  if ($('split').checked) main.append(el('b', '', p.name + ' · ' + p.fragment));
+  if ($('split').checked) main.append(el('b', '',
+    [p.name, p.fragment, ...Object.keys(r.keystones).map(k => TALENTS[k].name)].join(' · ')));
   main.append(el('p', '', ['Lv ' + p.level, plural(p.stars, 'star'), 'Tier ' + n(r.tier),
     'Threat ' + r.threat, r.sun].join(' · ')));
   main.append(el('small', '', [r.build, r.route, r.checkpoint].join(' · ')));
@@ -194,7 +227,11 @@ function rewards(rows) {
 }
 
 function draw() {
-  const rows = [...book.values()].filter(r => selectors.every(({ select, read }) => !select.value || String(read(r)) === select.value));
+  const rows = [...book.values()].filter(r => selectors.every(({ select, read }) => {
+    if (!select.value) return true;
+    const values = read(r);
+    return Array.isArray(values) ? values.includes(select.value) : String(values) === select.value;
+  }));
   const active = selectors.filter(f => f.more && f.select.value).length;
   $('active-count').textContent = active ? '(' + active + ')' : '';
   $('count').textContent = rows.length + ' of ' + plural(book.size, 'attempt');
@@ -202,6 +239,7 @@ function draw() {
   $('analysis').hidden = !rows.length;
   if (!rows.length) return;
   stats(rows);
+  stars(rows);
   const groups = groupAttempts(rows, $('split').checked);
   const compare = {
     name: () => 0, deaths: (a, b) => b.deaths - a.deaths, mass: (a, b) => b.items.length - a.items.length,

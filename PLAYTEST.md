@@ -38,6 +38,17 @@ If the Firmament shows **Review drops**, compare one leftover item and claim it.
 
 Open **Gear → Inspect** and swipe or drag across the figure. Try on a bag item, then use **Show worn** to compare the two at the same angle. On a phone, **Bag ↓** and **Worn ↑** take you between the inventory and the character. If an item clips through the figure or a button disappears, include the item name, viewing angle and screen orientation.
 
+## Two optional endgame tests
+
+These use temporary heroes. Add the query to the end of the game address in a new tab, then choose **Practice**. Reloading that tab resets the test.
+
+**A full bag** — `?dev=gear` opens a level 40 collection with every mythic learned. Try to make room for ten drops without losing anything you want for one of the four saved builds.
+
+- Try **Better rolls**. Under **Copies**, choose the Horizon rule. Compare the swords, equip the one in the hold and undo the swap.
+- Close Better rolls and choose **Review spares**. Check the number of bag slots you will free. Confirm the scrap, then undo it before closing the manager. Was there a piece you expected the game to keep?
+
+**A different keystone** — `?dev=doves&level=21&kit=solo-tK&temper=4` starts a Nine Doves rematch with Perpetual Motion. On the Firmament, open **Test builds → One keystone** and replace it with **Thread the Needle**. Keep the same boss, tier, level and equipment. Try rolling through an attack to get the charge back. **Combat report → Stars** shows what each keystone did. Which would you keep for the next fight?
+
 ## What to share
 
 A sentence or a screenshot is enough. Include the boss or stage, what you tried, what happened and the device you played on. The build ID is at the bottom of Menu. If an attack was hard to read, mention whether you had sound on.

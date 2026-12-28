@@ -5,13 +5,14 @@ import { INK, VIOLET, LILAC } from './fxskills.js';
 import { RIM, RIM_K } from './hero.js';
 import { hitSound, sfx, setMood, step } from './audio.js';
 import { ageActions, canBufferRoll, clearActions, consumeRoll, coolingSoon, queueAction } from './action_buffer.js';
-import { DRINK_TIME, dodgeTravel, drinkPortion, FULL_CHARGE, pulses, recoverSkills, releaseBlow, swordPass, WHIRL_TAP, whirlStrike, whirlTime } from './combat_timing.js';
+import { CHAIN_CAST, CHAIN_RELEASE, CHAIN_TRAVEL, dodgeTravel, drinkPortion, FULL_CHARGE, pulses, recoverSkills, releaseBlow, startDrink, swordPass, WHIRL_TAP, whirlStrike, whirlTime } from './combat_timing.js';
 import { footing } from './footsteps.js';
 import { altarPaused } from './mission_status.js';
 import { rel } from './lift.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
-import { FORK_SCALE, nightPower, roarTime, swingFactor, whirlInterval } from './skill_rules.js';
+import { FORK_SCALE, nightPower, roarGain, roarTime, swingFactor, whirlInterval } from './skill_rules.js';
+import { finishing, lowLife, perfectStars, sureSwing } from './star_combat.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
 import { cancelOrchard } from './harvest.js';
 import { cancelLamp, lampAI } from './lamplit_ai.js';
@@ -53,7 +54,8 @@ export const Combat = (Base) =>
       if (e.ward && !(mult = e.ward(mult, o))) return; // a guard or a parry has its say first
       const s = this.st,
         p = this.p;
-      let crit = o.crit || (!o.dot && Math.random() < s.crit),
+      const chance = s.perfect && D.SKILLS[o.src] ? s.skillcrit : s.crit;
+      let crit = o.crit || (!o.dot && Math.random() < chance),
         d = rand(s.min, s.max) * mult * swingFactor(s, o.src);
       if (p.roar > 0) d *= 1.3;
       if (crit) d *= 1.5 + s.critd;
@@ -61,12 +63,11 @@ export const Combat = (Base) =>
       else if (e.dreadUntil > this.time) d *= 1.35;
       if (e.broke > 0) d *= 1.25;
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
-      if (s.eclipse && p.hp < s.life / 2) d *= 1.35;
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
-      const shield = e.shield;
+      const shield = e.shield, lowTarget = finishing(e);
       d = this.damageFoe(e, d);
       if (!d) return;
-      this.report?.strike(this.s, e, d, crit, o);
+      this.report?.strike(this.s, e, d, crit, o, s, p, lowTarget);
       if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
       this.num(e, d, shield >= d ? 'ward' : crit ? 'crit' : o.dot ? 'dot' : '');
@@ -465,13 +466,14 @@ export const Combat = (Base) =>
         d *= 1 - s.armour / (s.armour + D.armourAt(this.threat));
         if (boss) d = D.bossImpact(d, s.life, power);
         if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
-        if (s.eclipse && p.hp < s.life / 2) d *= 0.8;
+        if (s.eclipse && lowLife(s, p)) d *= 0.8;
         if (p.act?.id === 'leap') d *= 0.5;
         d = this.taken(d);
       }
       // A ward can absorb a whole blow. The minimum one life applies
       // only to damage that gets through. Contact still triggers thorns.
       if (d > 0) d = Math.max(1, Math.round(d));
+      this.report?.starLog?.wound(s, p, src, d, lethal);
       this.report?.wound(this.s, src, telegraph, raw, d, p.hp, s.life, move);
       // Give a struck hero time to leave a beam or overlapping volleys.
       p.inv = Math.max(p.inv, telegraph === 'boss' ? 0.44 : 0.28);
@@ -528,12 +530,16 @@ export const Combat = (Base) =>
       p.act.clean = true;
       p.cleanT = 0.9;
       p.inv = Math.max(p.inv, 0.5);
-      p.sure = true;
-      p.sureT = 3;
+      sureSwing(p);
+      const rolls = p.dodges, roar = p.roar;
+      const saved = perfectStars(this.st, p, this.s.mods.leap === 'twice' && this.cdOf('leap'));
+      const log = this.report?.starLog;
+      if (log && this.st.thread) log.refund(p.dodges - rolls, saved);
+      if (log && p.roar > roar) log.row('wK').extended += p.roar - roar;
       if (this.boss) this.boss.riposte = 3;
       p.um = Math.min(100, p.um + 18);
       this.focus = 0.75;
-      this.num({ x: p.x, z: p.z }, 'Perfect', 'crit');
+      this.num(p, 'Perfect', 'crit');
       this.fx.ring(p.x, p.z, 4.2, LILAC, 0.45);
       this.fx.sparks(p.x, 1, p.z, 16, [LILAC, 0xffffff], 13);
       this.fx.burst(p.x, 0.9, p.z, 12, [INK, VIOLET, 0xffffff], 6);
@@ -661,9 +667,11 @@ export const Combat = (Base) =>
       if (p && this.st.myth.oath) return this.drinkOath();
       if (!p || p.dead || p.flasks < 1 || p.drink > 0 || p.hp >= this.st.life) return sfx('deny');
       p.flasks--;
-      p.drink = DRINK_TIME;
+      const upfront = startDrink(p, this.flaskMul(), this.st.bottled);
+      if (upfront) this.heal(this.st.life * 0.5 * upfront, 1);
+      this.onDrink();
       sfx('drink');
-      this.num({ x: p.x, z: p.z }, 'Duskwater', 'heal');
+      this.num(p, 'Duskwater', 'heal');
     }
     startDodge() {
       const p = this.p,
@@ -676,6 +684,7 @@ export const Combat = (Base) =>
       if (interrupted?.id === 'execute' && !interrupted.fired && interrupted.extension > 0 && !interrupted.tgt.dead)
         interrupted.tgt.broke = Math.max(0, interrupted.tgt.broke - interrupted.extension);
       if (this.report?.result === 'live') this.report.dodges++;
+      if (this.st.motion) this.report?.starLog?.roll(p.dodges);
       p.dodges--;
       consumeRoll(p);
       const i = this.in,
@@ -687,10 +696,7 @@ export const Combat = (Base) =>
       this.hero.spin = 0;
       this.hero.play('roll', 0.44);
       sfx('dodge');
-      if (this.st.motion) {
-        p.sure = true;
-        p.sureT = 3;
-      }
+      if (this.st.motion) sureSwing(p, 'motion');
       this.onDodge();
       this.fx.dashAway(p.x, p.z, a);
       if (this.st.myth.wing) {
@@ -737,7 +743,7 @@ export const Combat = (Base) =>
         p.act = { id, n, t: 0, dur, at: n === 2 ? 0.53 : 0.4, fired: false, tgt: t, face: t0 };
         h.play('swing' + n, dur);
         p.combo = (n + 1) % 3;
-        p.comboT = dur + 0.6;
+        p.comboT = dur + 0.6 + (s.combo || 0);
         // with nobody to step to, the swing still carries you forward
         if (!t) {
           const v = n === 2 ? 5.5 : 3.6;
@@ -803,8 +809,8 @@ export const Combat = (Base) =>
         this.fx.eclipse(p, g.x, g.z, 3.5 * (1 + s.area), 0.56);
       }
       if (id === 'chain') {
-        p.act = { id, t: 0, dur: 0.5, at: 0.42 };
-        h.play('throw', 0.5);
+        p.act = { id, t: 0, dur: CHAIN_CAST, at: CHAIN_RELEASE };
+        h.play('throw', CHAIN_CAST);
       }
       if (id === 'roar') {
         p.act = { id, t: 0, dur: 0.62, at: 0.42 };
@@ -941,6 +947,7 @@ export const Combat = (Base) =>
       if (a.id === 'attack') {
         let n = 0;
         const crit = p.sure || a.gleam;
+        const motion = p.sure && p.sureFrom === 'motion' && !a.gleam;
         p.sure = false;
         const rg = 3.5 * Math.sqrt(ar);
         if (a.n < 2) {
@@ -948,7 +955,7 @@ export const Combat = (Base) =>
           strikeScenery(this, p.x, p.z, rg - 0.3, f);
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {
-              this.hit(e, 1, { crit, sw: 1, side: a.n ? -1 : 1, knock: 4.2 });
+              this.hit(e, 1, { crit, motion, sw: 1, side: a.n ? -1 : 1, knock: 4.2 });
               n++;
             }
           });
@@ -970,7 +977,7 @@ export const Combat = (Base) =>
           this.post.wave(x, 0.3, z, 0.55 + pw * 0.45, this.cam);
           this.camKick(sx, sz, 0.3);
           this.near(x, z, r, (e) => {
-            this.hit(e, 1.75 + pw * 1.25, { crit, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75 });
+            this.hit(e, 1.75 + pw * 1.25, { crit, motion, charged: pw === 1, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75 });
             n++;
           });
           if (s.myth.daybreak) this.fissure(f, 0.5, p.x, p.z, undefined, 'daybreak');
@@ -992,7 +999,7 @@ export const Combat = (Base) =>
         sfx('roar');
         p.roar = roarTime(s);
         p.roarMod = md;
-        p.um = Math.min(100, p.um + 40);
+        p.um = Math.min(100, p.um + roarGain(s));
         this.shake(0.6);
         this.fx.roar(p.x, p.z, 8);
         this.near(p.x, p.z, 8, (e) => {
@@ -1131,23 +1138,25 @@ export const Combat = (Base) =>
         return d < L;
       });
     }
-    chain(f, md, gem, debt) {
+    chainTargets(f, md) {
       const p = this.p,
         round = md === 'round',
         R = (round ? 7 : 9.5) * (1 + this.st.area * 0.5);
       let got = [];
-      sfx('chain');
       this.near(p.x, p.z, R, (e) => {
         if (round || Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 0.62 || Math.hypot(e.x - p.x, e.z - p.z) < 1.6) got.push(e);
       });
-      if (round) {
-        this.fx.chainSweep(p.x, p.z, f, R);
-      }
       if (got.length > 14) got = got.sort((a, b) => !!a.horde - !!b.horde || a.pd - b.pd).slice(0, 14);
+      return { round, R, got };
+    }
+    chain(f, md, gem, debt) {
+      sfx('chain');
+      const p = this.p, { round, R, got } = this.chainTargets(f, md);
+      if (round) this.fx.chainSweep(p.x, p.z, f, R);
       if (!got.length && !round) this.fx.chainTo(p, p.x + Math.sin(f) * R, p.z + Math.cos(f) * R);
       got.forEach((e, i) => {
         this.fx.chainTo(p, e.x, e.z, e, got.length);
-        this.after(0.13, () => {
+        this.after(CHAIN_TRAVEL, () => {
           if (e.dead) return;
           this.hit(e, D.SKILLS.chain.mult, { src: 'chain', knock: 0, stun: 0.8, gem, debt });
           if (md === 'barbed' && !e.dead) {
@@ -1195,7 +1204,7 @@ export const Combat = (Base) =>
       if (this.boss?.riposte > 0) this.boss.riposte -= dt;
       if (p.sure && Math.random() < dt * 22) this.fx.mote(h.t.x, h.t.y, h.t.z, { vy: 0.8, c: 0xffd9e2, s: 0.34, l: 0.4 });
       if (p.drink > 0) {
-        this.heal(s.life * 0.5 * drinkPortion(p, dt) * this.flaskMul(), 1);
+        this.heal(s.life * 0.5 * drinkPortion(p, dt) * (p.drinkScale ?? this.flaskMul()), 1);
         if (Math.random() < 0.4) this.fx.mote(p.x + rand(-0.5, 0.5), rand(0.2, 1.5), p.z + rand(-0.5, 0.5), { vy: 2, c: VIOLET, s: 0.3 });
       }
       p.um = Math.min(100, p.um + dt * 2.5);

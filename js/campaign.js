@@ -4,7 +4,7 @@ import { pick } from './random.js';
 import { COURTS } from './roster.js';
 import { NODES, record, DESCENT, clockTime, setChance, threatLevel, availableBoss, playableVoyage, finalRealm, campaignComplete } from './atlas.js';
 import { bombard, omenName } from './fragments.js';
-import { trialOf } from './trials.js';
+import { trialName } from './trials.js';
 import { practiceKit, packName } from './practice.js';
 import { startReport, reportsOf } from './combat_report.js';
 import { trophyTarget } from './trophies.js';
@@ -64,7 +64,7 @@ export const Campaign = (Base) =>
         const p = this.practice;
         practiceKit(this.s, p.kit, p);
         p.fixedLevel = p.level;
-        p.trialName = trialOf(p.kit)?.name;
+        p.trialName = trialName(p.kit);
       }
       super.begin();
       if (this.crown?.state === 'active') {
@@ -163,6 +163,7 @@ export const Campaign = (Base) =>
           for (const id in p.cds) p.cds[id] = Math.max(0, p.cds[id] - 2);
           return;
         case 'duel':
+          p.sureFrom = '';
           p.sure = true;
           p.sureT = 4;
           p.dodges = Math.min(st.motion ? 2 : 1, p.dodges + 1);
@@ -182,13 +183,17 @@ export const Campaign = (Base) =>
     }
     // Guaranteed items wait in the ship's hold if there is no room in the bag.
     reward(item) {
+      let reward;
       if (this.report?.result === 'live' && reportsOf(this.s)[0] === this.report) {
         this.report.tally(item, true);
         this.report.spoils.note(item, 'reward');
-        this.report.rewards.push({ name: item.name, slot: item.slot, il: item.il, hold: this.s.bag.length >= D.BAG_SIZE });
+        reward = { name: item.name, slot: item.slot, il: item.il, hold: this.s.bag.length >= D.BAG_SIZE };
+        this.report.rewards.push(reward);
       }
-      if (this.s.bag.length < D.BAG_SIZE) this.take(item);
-      else {
+      if (this.s.bag.length < D.BAG_SIZE) {
+        this.take(item);
+        if (reward && this.s.parcel.includes(item)) reward.hold = true;
+      } else {
         this.s.parcel.push(item);
         if (item.signature || item.trophy) sfx('medal');
         this.ui.toast('Bag full. Claim your spoils from the Firmament.');
@@ -256,8 +261,7 @@ export const Campaign = (Base) =>
 
     /* ---------- the star chart ---------- */
     canChart(k) {
-      const t = this.s.talents;
-      return !t[k] && this.s.pts > 0 && D.starNear(k).some((q) => t[q]);
+      return D.canChartStar(this.s, k);
     }
     refreshStarStats() {
       // Keep the same life fraction through both directions of a respec.
@@ -265,20 +269,20 @@ export const Campaign = (Base) =>
       const fraction = this.p ? Math.min(1, this.p.hp / this.st.life) : 1;
       this.stats();
       if (this.p) this.p.hp = fraction * this.st.life;
+      D.syncStarEffects(this.p, this.st, this.pw);
     }
     chart(k) {
       if (!this.canChart(k)) return false;
-      this.s.talents[k] = 1;
-      this.s.pts--;
+      return this.applyStarPlan(D.starPlan(this.s, 'route', k));
+    }
+    applyStarPlan(plan, undo = false) {
+      if (!plan || !(undo ? plan.undo(this.s) : plan.apply(this.s))) return false;
       this.refreshStarStats();
-      sfx('star');
+      sfx((undo ? plan.removed : plan.gained).length ? 'star' : 'refundstars');
       this.save();
       return true;
     }
     resetStars() {
-      this.s.pts += Object.keys(this.s.talents).filter((k) => k !== 'root').length;
-      this.s.talents = { root: 1 };
-      this.refreshStarStats();
-      this.save();
+      return this.applyStarPlan(D.starPlan(this.s, 'reset'));
     }
   };

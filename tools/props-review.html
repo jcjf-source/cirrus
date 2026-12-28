@@ -1,0 +1,75 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>Props</title>
+<style>body{margin:0;background:#111}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// Stands the props of one realm in the game's own light, material and film: driven by tools/props-review.mjs
+import { T, pbr, mirror } from '/js/gfx.js';
+import { Post } from '/js/post.js';
+import { Shade } from '/js/shadow.js';
+import * as LIFT from '/js/lift.js';
+import { PALETTES } from '/js/data.js';
+import { unpack } from '/js/mesh.js';
+import heroMesh from '/js/mesh/hero.js';
+import { fetchProps, prop, propGeo } from '/js/realmprops.js';
+
+const r = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false, preserveDrawingBuffer: true });
+LIFT.install(r); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.setPixelRatio(1);
+const post = new Post(r), scene = new T.Scene(), hemi = new T.HemisphereLight(), sun = new T.DirectionalLight(), cam = new T.PerspectiveCamera(43, 1, 0.3, 420);
+sun.castShadow = true; sun.shadow.mapSize.setScalar(2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+const shade = new Shade(r, sun), stage = new T.Group(), warm = Array.from({ length: 6 }, () => new T.PointLight(0xffbd6c, 0, 9, 1.5));
+scene.add(hemi, sun, sun.target, stage, ...warm);
+let W = 0, H = 0, sockets;
+const size = (w, h) => { if (w === W && h === H) return; W = w; H = h; r.setSize(w, h); post.size(w, h, 2, w, h); };
+const paint = (g, hex) => { const c = new T.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); if (!g.attributes.sway) g.setAttribute('sway', new T.BufferAttribute(new Float32Array(n), 1)); return g; };
+const mesh = (g, m) => { const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; return q; };
+const textures = {}, tex = async (url) => (textures[url] ??= new T.TextureLoader().loadAsync(url).then((t) => { t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; }));
+let hero;
+// The Gladiator's plate as it was sculpted, two metres and five high: only there to measure by
+const man = () => {
+  hero ??= ['helm0', 'chest0', 'gloves0', 'boots0'].map((k) => unpack(heroMesh[k].main ?? heroMesh[k]).clone()); const b = new T.Box3(), g = new T.Group();
+  for (const q of hero) { q.deleteAttribute('skinIndex'); q.deleteAttribute('skinWeight'); q.computeBoundingBox(); b.union(q.boundingBox); g.add(mesh(paint(q, 0x55545e), pbr({ side: T.DoubleSide }, 'figure'))); }
+  const k = 2.05 / (b.max.y - b.min.y); for (const m of g.children) { m.scale.setScalar(k); m.position.y = -b.min.y * k; } return g;
+};
+const flame = (() => { const g = paint(new T.SphereGeometry(0.03, 6, 6).scale(0.75, 2.1, 0.75), 0xffffff), m = new T.MeshBasicMaterial({ color: new T.Color(0xffb04a).multiplyScalar(3.4), fog: false }); return () => new T.Mesh(g, m); })();
+const flat = (hex) => pbr({ color: hex, vertexColors: false });
+
+window.review = async ({ realm, w = 640, h = 480, items = [], view, floor, plain, lit = false, walk = false, char: chars = [], back = 0x2a2833, exposure }) => {
+  size(w, h); await fetchProps(realm); sockets = (review.sockets ??= {})[realm] ??= await (await fetch(`/tools/propsockets_${realm}.json`)).json();
+  const pal = PALETTES[realm === 'lamps' ? 'cloister' : realm === 'stair' ? 'reliquary' : 'halcyon'];
+  stage.clear();
+  hemi.color.set(pal.hemi[0]); hemi.groundColor.set(pal.hemi[1]); hemi.intensity = pal.light.sky; sun.color.set(pal.sun); sun.intensity = pal.light.sun;
+  scene.background = new T.Color(back); scene.fog = new T.Fog(pal.fog, 48, realm === 'stair' ? 215.75 : 215.5);
+  scene.environment = (review.env ??= {})[realm] ??= mirror(r, { top: pal.sky[0], low: pal.sky[1], ground: pal.rock[1], sun: pal.sun, dir: pal.light.dir }).texture;
+  post.grade(exposure ? { ...pal.grade, expo: exposure } : pal.grade); shade.open(floor ? 0.0254 : 0.012, floor ? 0.086 : 0.05);
+  const wicks = [];
+  for (const it of items) {
+    const g = prop(it.name); g.position.set(it.x ?? 0, it.y ?? 0, it.z ?? 0); g.rotation.y = it.yaw ?? 0; g.scale.setScalar(it.scale ?? 1);
+    for (const [part, a] of Object.entries(it.turn ?? {})) { const m = g.children.find((c) => c.name === part); if (a.r) m.rotation.set(...a.r); if (a.p) m.position.add(new T.Vector3(...a.p)); }
+    g.updateMatrixWorld(true);
+    if (lit && it.lit !== false) for (const s of sockets[it.name]?.sockets ?? []) if (['wick', 'lamp'].includes(s.kind) && !s.unlit) { const f = flame(), m = g.children.find((c) => c.name === (s.part === 'main' ? it.name : s.part)); f.position.set(...s.at); f.position.y += 0.05; m.add(f); f.scale.setScalar(s.size ?? 1); wicks.push(f); }
+    stage.add(g);
+  }
+  if (floor) {
+    const t = await tex(floor.url); const g = new T.CircleGeometry(16.5, 96).rotateX(-Math.PI / 2), uv = g.attributes.uv, P = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, P.getX(i) / floor.metres, -P.getZ(i) / floor.metres);
+    const m = mesh(paint(g, 0xffffff), pbr({ map: t })); m.material.color.setScalar(1.1); stage.add(m);
+  } else if (plain !== false) { const m = mesh(paint(new T.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), plain ?? 0x4a4750), flat(plain ?? 0x4a4750)); m.position.y = plain?.y ?? 0; stage.add(m); }
+  if (walk) { // the raised walk the gallery stands on, and the three steps up to it
+    const hex = realm === 'lamps' ? 0x6a5c50 : 0x3c4152;
+    for (let i = 0; i < 3; i++) { const g = new T.CylinderGeometry(17.4 + i * 0.7, 17.4 + i * 0.7, 0.48, 96, 1, true, Math.PI * 0.55, Math.PI * 0.9), a = mesh(paint(g, hex), flat(hex)); a.material.side = T.BackSide; a.position.y = 0.24 + i * 0.48; const b = mesh(paint(new T.RingGeometry(17.4 + i * 0.7, i === 2 ? 25 : 18.1 + i * 0.7, 96, 1, Math.PI * 0.05, Math.PI * 0.9).rotateX(-Math.PI / 2), hex), flat(hex)); b.position.y = (i + 1) * 0.48; stage.add(a, b); }
+    const a = mesh(paint(new T.RingGeometry(16.5, 17.4, 96, 1, Math.PI * 0.05, Math.PI * 0.9).rotateX(-Math.PI / 2), hex), flat(hex)); stage.add(a);
+  }
+  for (const c of chars) { const m = man(); m.position.x += c.x; m.position.z += c.z; m.rotation.y = c.yaw ?? 0; stage.add(m); }
+  // a few real lights by the wicks nearest to the middle, as the game would hang them
+  stage.updateMatrixWorld(true);
+  const at = wicks.map((f) => f.getWorldPosition(new T.Vector3())), used = [];
+  warm.forEach((l) => { let best, d = -1; for (const p of at) { const q = Math.min(...used.map((u) => u.distanceTo(p)), 99); if (q > d) { d = q; best = p; } } l.intensity = 0; if (best && d > 1.6) { used.push(best); l.position.copy(best).add(new T.Vector3(0, 0.25, 0.45)); l.intensity = 7; } });
+  cam.fov = view.fov ?? 43; cam.aspect = w / h; cam.near = 0.3;
+  const look = new T.Vector3(...(view.look ?? [0, 1, 0])), D = view.dist, p = view.pitch ?? 0.63, a = view.yaw ?? 0;
+  cam.position.set(look.x + Math.sin(a) * Math.cos(p) * D, look.y + Math.sin(p) * D, look.z + Math.cos(a) * Math.cos(p) * D); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  const sd = view.sun ?? pal.light.dir; sun.position.set(look.x + sd[0], sd[1], look.z + sd[2]); sun.target.position.set(look.x, 0, look.z); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
+  shade.box = null; shade.moved = true; shade.whole(); shade.aim(cam, look);
+  post.render(scene, cam); post.render(scene, cam);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.93);
+};
+window.bounds = async (realm, name) => { await fetchProps(realm); const b = new T.Box3(); const g = prop(name); g.updateMatrixWorld(true); b.setFromObject(g); return [b.min.toArray(), b.max.toArray()]; };
+window.ready = true;
+</script>

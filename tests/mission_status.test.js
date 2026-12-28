@@ -90,7 +90,11 @@ test('the vault is a detour, the prologue waits for the first fight, and rematch
   g.chest.open = true;
   assert.match(routeStatus(g), /bridge/);
   assert.equal(routeStatus(trip('orchards.a', 0)), '');
-  assert.equal(routeStatus(trip('lamps.west', 1)), '');
+  for (const realm of ['lamps', 'stair']) {
+    assert.match(routeStatus(trip(realm + '.west', 1)), /gold tip/);
+    assert.equal(routeStatus(trip(realm + '.west', 0)), '');
+  }
+  assert.equal(routeStatus(trip('sea.west', 1)), '');
 });
 
 test('optional encounters only invite the player while still on the island and able to earn the reward', () => {

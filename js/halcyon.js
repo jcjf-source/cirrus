@@ -1,7 +1,7 @@
 // The Halcyon Terraces: ivory marble mended with gold, balustrades, sunken gardens, iron and fire over a storm.
 // Worlds whose palette carries a style are raised by this builder; where feet may go is the same as anywhere else.
 import { flight } from './lift.js';
-import { propHere, scatter } from './realmprops.js';
+import { propHere, scatter, nightStage } from './realmprops.js';
 import { sceneryRealm } from './arena_plans.js';
 import { weeper } from './weeper.js';
 import { raiseStands, stand, standHere } from './stands.js';
@@ -1378,7 +1378,7 @@ const LOW = -1.25, // how far the side gardens lie below the terrace
 export const Halcyon = (Base) =>
   class extends Base {
     get zone() {
-      return ZONES[this.pal.style];
+      return this.night?.stone ?? ZONES[this.pal.style];
     }
     get glaze() {
       return GLAZES[this.pal.style];
@@ -1406,10 +1406,11 @@ export const Halcyon = (Base) =>
       return this.lay.P.every((q) => q === p || Math.hypot(q.x - x, q.z - z) > q.r + 3.2);
     }
     *terrace(p, idx) {
+      if (!idx) this.night = nightStage(this, sceneryRealm(this.lay.venue));
       const R = this.R,
         pal = this.pal,
         ns = idx * 17.3,
-        zone = p.boss ? null : this.zone, // the arena at the end is the same one everywhere
+        zone = p.boss ? null : this.zone, // the round fight uses the citadel outline
         roads = this.roadsOf(idx),
         R0 = p.r + (p.boss ? 1.9 : 0.35),
         paved = (p.paved = p.boss || !!zone || !!this.glaze || p.kind === 'dock' || p.kind === 'ruins' || p.kind === 'vault'),
@@ -1525,7 +1526,7 @@ export const Halcyon = (Base) =>
         G = new Kit();
       p.lawns = [];
       this.beds ||= [];
-      dressed(zone ?? this.glaze, () => {
+      dressed(zone ?? (this.night ? this.zone : this.glaze), () => {
         if (paved) F.fan(out.V.map((v) => [v.x, v.z]));
         else this.avenues(p, F, S, roads, R0);
         this.edging(p, S, G, F);
@@ -1542,7 +1543,7 @@ export const Halcyon = (Base) =>
       m.position.set(p.x, 0, p.z);
       m.receiveShadow = true;
       m.renderOrder = 3;
-      const f = F.mesh(flagMat(!this.rich, zone ?? this.glaze));
+      const f = F.mesh(this.night?.flags ?? flagMat(!this.rich, zone ?? this.glaze));
       f.position.set(p.x, 0, p.z);
       f.renderOrder = 2;
       this.g.add(m, f);
@@ -1630,7 +1631,8 @@ export const Halcyon = (Base) =>
         else masonry(S, a, b, 0, inBay(e) ? LOW : p.foot, !inBay(e) && kind !== 'bastion' && kind !== 'chapel' && Math.cos(e.mid) > -0.35, !!zone);
         if (!e.way) {
           const pre = E[(i + E.length - 1) % E.length];
-          if (zone) zone.rim(this, p, e, i, { S, G, R, north: north(e), first: !!pre.way, top: tops[i % tops.length] });
+          if (this.night) this.night.rim(p, e, i, S);
+          else if (zone) zone.rim(this, p, e, i, { S, G, R, north: north(e), first: !!pre.way, top: tops[i % tops.length] });
           else if (p.kind === 'ruins' && north(e)) {
             const L = Math.hypot(B.x - A.x, B.z - A.z),
               K = new Kit();
@@ -1651,6 +1653,7 @@ export const Halcyon = (Base) =>
             pier(S, v.x, v.z, 0, e.way.a, 'flame');
           }
         if (kind === 'gate') {
+          if (this.night) return this.night.gateway(p, e.way.a);
           const d = p.r + 0.3,
             m = place(Math.sin(e.way.a) * d, 0, Math.cos(e.way.a) * d, e.way.a),
             g = new Kit(),
@@ -1828,7 +1831,7 @@ export const Halcyon = (Base) =>
         };
       const o = { S, G, R, F, pal, solid, free, niche, claim, roads, spots };
       for (const a of p.bast) solid(Math.sin(a) * (p.r + 0.75), Math.cos(a) * (p.r + 0.75), 2.1, 3.1);
-      dressed(zone ?? this.glaze, () => {
+      dressed(zone ?? (this.night ? this.zone : this.glaze), () => {
         if (zone) zone.furnish(this, p, o);
         else this['terrace_' + (p.boss ? 'sanctum' : p.kind)](p, o);
         // lamps just inside the rail
@@ -1840,7 +1843,7 @@ export const Halcyon = (Base) =>
           solid(q[0], q[1], 0.2, 0.9);
         }
       });
-      if (!zone) this.vigil(p, S, G, roads);
+      if (!zone && !this.night) this.vigil(p, S, G, roads);
       const m = new T.Mesh(S.build(), propMat());
       m.position.set(p.x, 0, p.z);
       m.castShadow = m.receiveShadow = true;
@@ -1976,6 +1979,11 @@ export const Halcyon = (Base) =>
       for (let i = 0; i < 3; i++) {
         const q = free(5.6, p.r - 1, 3.2);
         if (!q) continue;
+        if (this.night) {
+          this.night.cargo(p, i, q[0], q[1], R(-0.3, 0.3));
+          solid(q[0], q[1], 0.75);
+          continue;
+        }
         const k = new Kit();
         crate(k, 0, 0, 0, 0.85);
         if (i < 2) crate(k, 0.08, 0.85, 0.04, 0.55, 0.5);
@@ -2221,6 +2229,7 @@ export const Halcyon = (Base) =>
         F = new Floor(0, b.b * 0.21),
         zone = this.zone;
       const up = zone && flight(this.lay, b);
+      if (this.night) this.night.span(A, a, w, s0, s1, S);
       if (up) {
         dressed(zone ?? this.glaze, () => this.stairs({ S, G, F, w, s0, s1, L, up, boss: B.boss, zone }));
         const at = (X, Z) => [A.x + X * Math.cos(a) + Z * Math.sin(a), A.z - X * Math.sin(a) + Z * Math.cos(a)];
@@ -2231,7 +2240,7 @@ export const Halcyon = (Base) =>
         for (const s of [-1, 1]) {
           // rail in stretches, with a pier between; the first pier stands clear of the gate
           const n = Math.max(1, Math.round((L - 1) / 2.8));
-          for (let i = 0; i < n; i++) {
+          for (let i = 0; !this.night && i < n; i++) {
             const z0 = lerp(s0 + 0.5, s1 - 0.3, i / n),
               z1 = lerp(s0 + 0.5, s1 - 0.3, (i + 1) / n);
             balustrade(S, s * w, z0, s * w, z1);
@@ -2271,7 +2280,7 @@ export const Halcyon = (Base) =>
             }
       });
       placeRails(this, S, A, a);
-      const f = F.mesh(flagMat(!this.rich, this.zone ?? this.glaze)),
+      const f = F.mesh(this.night?.flags ?? flagMat(!this.rich, this.zone ?? this.glaze)),
         m = new T.Mesh(S.build(), propMat()),
         out = [f, m];
       if (G.n) out.push(new T.Mesh(G.build(), this.glow));
@@ -2308,11 +2317,11 @@ export const Halcyon = (Base) =>
           for (let j = 0; j < k; j++) {
             const e0 = lerp(z0, z1, j / k),
               e1 = lerp(z0, z1, (j + 1) / k);
-            if (i || !boss) balustrade(S, s * w, e0, s * w, e1);
+            if (!this.night && (i || !boss)) balustrade(S, s * w, e0, s * w, e1);
           }
           S.add(box(0.26, 0.2, z1 - z0), H.pale, { p: [s * (w + 0.24), -0.08, (z0 + z1) / 2] }).add(box(0.2, 0.12, z1 - z0), H.gold, { p: [s * (w + 0.22), -0.42, (z0 + z1) / 2] });
         }
-        for (const z of [u0, u1]) pier(S, s * w, z, 0, 0, boss ? 'flame' : zone.tops[0]);
+        if (!this.night) for (const z of [u0, u1]) pier(S, s * w, z, 0, 0, boss ? 'flame' : zone.tops[0]);
         // the wall under it, open in one tall arch
         const sh = new T.Shape(),
           f = -3.6;
