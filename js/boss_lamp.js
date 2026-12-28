@@ -8,6 +8,7 @@ import { standIn } from './standin.js';
 import { PAINT, sheet } from './painted.js';
 import { DANGER } from './fx.js';
 import { chainCast, snuffRush } from './lamp_attacks.js';
+import { syncWarning } from './attack_shapes.js';
 import { sfx, setMood, step } from './audio.js';
 import mesh from './mesh/boss_lamp.js';
 
@@ -743,6 +744,8 @@ export function lampStart(g, B) {
     g.fx.dust(x, z, hand ? 4 : 2, 0.5);
     if (hand) g.shake(0.12);
   };
+  e.phaseFloor = e.max / 2;
+  e.timed = true;
   daylight(g, e, 10);
   g.tasks.push((dt) => {
     if (g.boss !== e) return false;
@@ -856,7 +859,7 @@ function tend(g, e, dt) {
     if (Math.random() < dt * 5) g.fx.mote(l.x + rand(-0.3, 0.3), 1.5, l.z, { c: AMBER, vy: 1.8, s: 0.2, l: 0.8 });
     if (!safe && L.burn <= 0 && !p.dead && Math.hypot(p.x - l.x, p.z - l.z) < l.o.r && g.hero.lift < 1.2 && l.t > 0.8) {
       L.burn = 0.7;
-      g.hurt(e.dmg * 0.36);
+      g.bossHit(e.dmg * 0.36, l, 'lamplight');
     }
   }
   if (L.lamps.some((l) => l.out)) L.lamps = L.lamps.filter((l) => !l.out);
@@ -939,7 +942,7 @@ export function lampThink(g, e, dt, d, ang, go) {
   e.next -= dt;
   M.look = damp(M.look, p.dead || g.cine ? 0 : clamp(angDiff(e.face, ang), -1.1, 1.1), 5, dt);
   if (p.dead) return;
-  if (e.phase === 1 && f < 0.5 && !e.immune) return lampOpen(g, e);
+  if (e.phase === 1 && f <= 0.5 && !e.immune) return lampOpen(g, e);
   // it never hurries, until it does
   if (!e.fix && d > 4.6 && !e.immune) go(ang, e.d.spd * 0.72 * e.sp * (e.phase > 1 ? 1.25 : 1));
   if (e.next > 0) return;
@@ -999,11 +1002,11 @@ function tools(g, e) {
 /* ---------- moves ---------- */
 const MOVES = {
   // The pole goes round at the full length of it. Close in, under its arms, there is nothing. So then it stamps.
-  sweep(g, e, { at, aim, mark, pose, spent, p, dm, two }) {
+  sweep(g, e, { at, aim, mark, pose, spent, p, dm, two, q, live }) {
     e.fix = true;
     const R = 10.2,
       IN = 3,
-      stamp = 4.3,
+      stamp = 4.3, lead = 1.62,
       swing = (t0, side, half, t) => {
         let f = 0;
         at(t0, () => {
@@ -1012,9 +1015,9 @@ const MOVES = {
         });
         at(t0 + 0.24, () => {
           f = e.face = bearing(e, p);
-          mark('cone', e.x, e.z, { r: R, half, yaw: f, dur: t });
+          mark('cone', e.x, e.z, { r: R, half, yaw: f, dur: t, attack: 'pole' });
           mark('circle', e.x, e.z, { r: IN, dur: t, c: DARK, solid: 1, a: 0.85 });
-          sfx('warn', t);
+          sfx('warn', t * q);
         });
         at(t0 + 0.24 + t - 0.13, () => pose(side ? 'passR' : 'passL'));
         at(t0 + 0.24 + t, () => {
@@ -1027,7 +1030,7 @@ const MOVES = {
               const d = Math.hypot(x - e.x, z - e.z);
               return d < R && d > IN && (half > 3 || Math.abs(angDiff(f, Math.atan2(x - e.x, z - e.z))) < half);
             },
-            dm * 1.2,
+            dm * 1.2, 'boss', 'pole',
           );
         });
       };
@@ -1041,7 +1044,8 @@ const MOVES = {
         const f0 = e.face;
         let k = 0;
         g.tasks.push((s) => {
-          k = Math.min(1, k + s / 0.42);
+          if (!live()) return false;
+          k = Math.min(1, k + s / (0.42 * q));
           e.face = f0 + smooth(k) * TAU;
           return k < 1 && !e.dead;
         });
@@ -1050,20 +1054,20 @@ const MOVES = {
     }
     at(T0, () => {
       pose('heave');
-      mark('circle', e.x, e.z, { r: stamp, dur: 0.95 });
-      sfx('warn', 0.95);
+      mark('circle', e.x, e.z, { r: stamp, dur: lead, attack: 'lampStamp' });
+      g.bossHum(e, 'court', lead * q);
     });
-    at(T0 + 0.83, () => pose('thud'));
-    at(T0 + 0.95, () => {
+    at(T0 + lead - 0.12, () => pose('thud'));
+    at(T0 + lead, () => {
       g.fx.crack(e.x, e.z, 3.6, 2.4);
       g.fx.ring(e.x, e.z, 4.6, DANGER, 0.4);
       g.fx.dust(e.x, e.z, 14, 3.4);
       g.post.wave(e.x, 0.5, e.z, 1, g.cam);
       g.shake(0.7);
       sfx('big');
-      g.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < stamp, dm * 1.25);
+      g.blow(e, (x, z) => Math.hypot(x - e.x, z - e.z) < stamp, dm * 1.25, 'boss', 'lampStamp');
     });
-    spent(T0 + 1.35, 1.35);
+    spent(T0 + lead + 0.4, 1.35);
   },
 
   // lanterns, thrown underarm like a man feeding ducks
@@ -1095,7 +1099,7 @@ const MOVES = {
           z0 = e.z + Math.cos(e.face) * 2,
           q = { x: x0, y: 4, z: z0, s: 0.9, r: 0 };
         e.L.loose.push(q);
-        mark('circle', to.x, to.z, { r, dur: fly });
+        mark('circle', to.x, to.z, { r, dur: fly, attack: 'throwLamp' });
         let left = fly * clock;
         g.tasks.push((s) => {
           if (!live()) return false;
@@ -1112,7 +1116,8 @@ const MOVES = {
           g.shake(0.2);
           sfx('boom', 0.6);
           sfx('lampon', 1, g.pan(to.x));
-          g.blow(null, (x, z) => Math.hypot(x - to.x, z - to.z) < r, dm * 0.8, 'boss');
+          g.blow(null, (x, z) => Math.hypot(x - to.x, z - to.z) < r, dm * 0.8, 'boss', 'throwLamp');
+          if (!live()) return false;
           setLamp(g, e, to.x, to.z, two ? 4.5 : 4.1, two ? 15 : 13);
           return false;
         });
@@ -1142,9 +1147,9 @@ const MOVES = {
           len = clamp(far(e, p) + 0.6, 5, 14);
         chain = chainCast(e, f, len);
         const { out, tip: to } = chain;
-        mark('line', out.x, out.z, { ...out, dur: 0.85 });
+        mark('line', out.x, out.z, { ...out, dur: 0.85, attack: 'chainCast' });
         mark('circle', to.x, to.z, { r: to.r, dur: 0.85 });
-        sfx('warn', 0.85);
+        sfx('warn', 0.85 * q);
       });
       at(t0 + 1.0, () => pose('cast'));
       at(t0 + 1.13, () => {
@@ -1185,16 +1190,17 @@ const MOVES = {
         g.fx.ring(to.x, to.z, 2.8, DANGER, 0.35);
         g.shake(0.35);
         sfx('boom');
-        g.blow(e, chain.strikes, dm);
+        g.blow(e, chain.strikes, dm, 'boss', 'chainCast');
+        if (!live()) return;
         // and back again, if you stayed near it
-        mark('line', back.x, back.z, { ...back, dur: 0.8 });
+        mark('line', back.x, back.z, { ...back, dur: 0.8, attack: 'yank' });
       });
       at(t0 + 1.84, () => pose('yank'));
       at(t0 + 1.93, () => {
         sfx('heavy');
         g.shake(0.4);
         const f = chain.back.yaw;
-        if (g.blow(e, chain.pulls, dm * 0.9)) {
+        if (g.blow(e, chain.pulls, dm * 0.9, 'boss', 'yank') && live()) {
           p.vx -= Math.sin(f) * 16;
           p.vz -= Math.cos(f) * 16;
         }
@@ -1239,7 +1245,7 @@ const MOVES = {
       at(t0, () => {
         pose('rear');
         goal = { x: p.x + p.mx * 0.32, z: p.z + p.mz * 0.32 };
-        mark('circle', goal.x, goal.z, { r, dur: t });
+        mark('circle', goal.x, goal.z, { r, dur: t, attack: 'sting' });
       });
       at(t0 + t - 0.1, () => pose('sting'));
       at(t0 + t, () => {
@@ -1248,7 +1254,7 @@ const MOVES = {
         g.fx.crack(x, z, r * 0.8, 1.6, 0, 0xffa040);
         g.shake(big ? 0.6 : 0.3);
         sfx(big ? 'big' : 'hit');
-        g.blow(e, (X, Z) => Math.hypot(X - x, Z - z) < r, dm * (big ? 1.2 : 0.9));
+        g.blow(e, (X, Z) => Math.hypot(X - x, Z - z) < r, dm * (big ? 1.2 : 0.9), 'boss', 'sting');
         goal = null;
       });
     }
@@ -1296,8 +1302,8 @@ const MOVES = {
         e.face = bearing(e, p);
         rush = snuffRush(e, e.face);
         const { lane } = rush;
-        mark('line', lane.x, lane.z, { ...lane, dur: 0.88 });
-        sfx('warn', 0.88);
+        mark('line', lane.x, lane.z, { ...lane, dur: 0.88, attack: 'darkRush' });
+        sfx('warn', 0.88 * q);
       });
       at(t0 + 1.32, () => pose('sting'));
       at(t0 + 1.4, () => {
@@ -1388,7 +1394,7 @@ const MOVES = {
         m.position.z = e.z;
         m.rotation.y = a + PI;
       };
-      mark('circle', B.x, B.z, { r: B.r, dur: warn, a: 0.8 });
+      mark('circle', B.x, B.z, { r: B.r, dur: warn, a: 0.8, attack: 'eclipse' });
       const floor = { r: B.r, solid: 1, a: 0, dur: (warn + burn) * q };
       e.marks.push(g.fx.decal('circle', B.x, B.z, floor));
       for (let k = 0; k < 2; k++) mark('line', e.x, e.z, { len: B.r, w: W, yaw: a + PI, dur: warn + burn, c: 0x1c0c54, solid: 1, track });
@@ -1412,7 +1418,7 @@ const MOVES = {
         tk -= s;
         if (on && tk <= 0 && !p.dead && g.hero.lift < 1.2) {
           const cover = onLine(e, a + PI, B.r * 2, W / 2 + 0.15, p.x, p.z) || far(e, p) < 2.2 || inDark(e.L, p.x, p.z);
-          if (!cover && g.bossHit(dm * 0.62)) tk = 0.55;
+          if (!cover && g.bossHit(dm * 0.62, null, 'eclipse')) tk = 0.55;
         }
         if (t < (warn + burn) * q) return true;
         e.L.loose = e.L.loose.filter((v) => v !== sun);
@@ -1519,7 +1525,7 @@ function waxRing(g, e, B, R1, hold, dm) {
           const dx = p.x - B.x,
             dz = p.z - B.z,
             d = Math.hypot(dx, dz);
-          if (d > r + 0.25 && g.bossHit(dm * 0.5)) {
+          if (d > r + 0.25 && g.bossHit(dm * 0.5, null, 'waxRing')) {
             tk = 0.7;
             p.vx -= (dx / d) * 9;
             p.vz -= (dz / d) * 9;
@@ -1612,14 +1618,15 @@ void main(){
   write();
   const swing = (kind, x, z, o, mul) => {
     const m = g.fx.decal(kind, x, z, { ...o, dur: LATE, a: 0.9 });
+    m.attack = 'double';
     e.marks.push(m);
-    g.after(LATE, () => {
+    syncWarning(g.tasks, m, () => {
       if (g.boss !== e || e.L.echo !== it || it.gone) return;
       g.fx.slash(x, 1.1, z, o.yaw || 0, o.r, kind === 'cone' ? 2.2 : 6, 1, { c: 0x1a0b3d, c2: 0xff5a70, dur: 0.26 });
       sfx('whirl');
       const inside = (X, Z) => Math.hypot(X - x, Z - z) < o.r &&
         (kind !== 'cone' || Math.abs(angDiff(o.yaw, Math.atan2(X - x, Z - z))) < o.half);
-      g.blow(null, inside, dm * mul, 'boss');
+      g.blow(null, inside, dm * mul, 'boss', 'double');
     });
   };
   const it = {
@@ -1684,6 +1691,7 @@ function lampOpen(g, e) {
   clearLamps(g, e);
   L.wax?.free();
   e.phase = 2;
+  e.phaseFloor = 0;
   e.immune = e.fix = true;
   e.next = 4.5;
   e.i = 0;

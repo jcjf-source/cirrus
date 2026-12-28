@@ -81,6 +81,13 @@ export async function guidePlaytest() {
     check(!g.paused, 'Guide left the game paused');
 
     g.dev = true;
+    // A ruler and an ordinary enemy share a key in different catalogues.
+    // Both must stay reachable from the same session's damage reports.
+    Object.assign(g.s, { node: 'stair.ruler', boss: 'choir', finished: false });
+    g.practice = { safe: false };
+    startReport(g, 'Evensong');
+    g.report.wound(g.s, null, 'boss', 110, 110, 100, 100, 'lastBite');
+    g.report.stop('death', g.s);
     const ordinary = ['votary', 'slash'], champion = ['votary', 'slash', 'aegis'];
     attempt(g, 'champion-choir', []);
     attempt(g, 'rehearsal', [['choir', 'count']]);
@@ -111,9 +118,18 @@ export async function guidePlaytest() {
     click('#report-guide');
     check(text('.guide-pair dt')?.includes('Radiant') && !$('.guide-hit'), 'Unread drill has a false wound');
     await back('#report-guide');
+    choose(4);
+    click('#report-foe-0');
+    check(text('#guide-name').includes('Evensong') && text('.guide-hit dt').includes('Last breath') &&
+      $('.guide-hit .guide-lethal') && $('.guide-heading img[src$="boss-choir.webp"]'), 'Wrong ruler counter or portrait');
+    search('lethal');
+    check(text('#guide-count').includes('20'), 'Could not find the twenty courts');
+    search('Land third swing');
+    check(text('#guide-name').includes('Precentor') && text('#guide-page dt').includes('Downbeat'), 'Could not find a timed counter');
+    await back('#report-foe-0');
     await close('#combat-report', '#close-report');
     check(!g.paused, 'Report left the game paused');
-    return { campaignSearch: 'ok', attempts: 4, nestedReturns: 4 };
+    return { campaignSearch: 'ok', attempts: 5, nestedReturns: 5 };
   } finally {
     await close('#field-guide');
     await close('#combat-report');

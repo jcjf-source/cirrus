@@ -5,7 +5,7 @@ import { NODES, openRealm, REGIONS } from './atlas.js';
 import { BOSSES } from './bosses.js';
 import { CHAMPION_KINDS, championScale } from './champions.js';
 import { BOLT_COUNT, TELL_SECONDS } from './champion_tells.js';
-import { ELITE_NAMES, FOES, HORDE, realmById, TRAITS } from './data.js';
+import { ELITE_NAMES, FOES, HORDE, lethalMove, realmById, TRAITS } from './data.js';
 import { SHELF_FOES } from './shelf.js';
 import { ORCHARD_FOES } from './orchard.js';
 import { LAMP_FOES } from './lamplit.js';
@@ -87,6 +87,16 @@ const courts = {
   gleaner: 'Follow the gold path to the next fruit. Each theft denies one attack. Steal the whole crop to leave the Gleaner exposed.',
   banquet: 'Break the lid or run. Aim for the gold lid in the middle of the teeth. Stand in blue as the jaws close to wedge them open.',
   stag: 'Strike ripe fruit back at Florimond to expose him. If the boughs rise around you, cut one down and step through the gap.',
+  wick: 'Walk around Wick so the fuse follows a wide curve. Turn back to strike after the final spark lands.',
+  bailiff: 'The wax pot breaks his armour. Put it between you and the Bailiff, then step out of his way once the lane turns red.',
+  snuffer: 'Collect the gold flame to stop the blast and expose the Snuffer. At half life, a second flame appears the instant you catch the first.',
+  uncounted: 'Gold light lets your sword reach the shadow. Strike from the pool and leave it when it turns red.',
+  lamp: 'One hit shatters a standing lantern. Its dark pool shields you from burning light and fills your Umbra. Watch the edge for wax.',
+  precentor: 'Start a sword combination as the count begins. Land the third swing to break the baton and expose the Precentor.',
+  clapper: 'Follow the gold circle behind the bell. The clapper stops at the bell if you line it up before the shot locks.',
+  soloist: 'The violet floor under one pane gives it away, even with shadows turned off. Stay there until all three panes break.',
+  rest: 'Move and dodge while the Rest listens. Silence leaves it exposed. Attacks and skills draw a string of replies.',
+  choir: 'When a hand rests on the floor, cut it. The flock takes the damage too. Breaking a hand scatters the flock and exposes Evensong.',
 };
 
 // Players often remember the words on the HUD rather than the name in the
@@ -100,6 +110,16 @@ const warnings = {
   widow: { drop: 'Stand clear' },
   pippin: { split: 'Watch the seed' },
   stag: { burst: 'Cut the fruit', cage: 'Thorn cage', shed: 'Shedding petals' },
+  wick: { kindling: 'Keep moving' },
+  bailiff: { bailiffRush: 'Aim through the wax' },
+  snuffer: { lastLight: 'Catch the flame' },
+  uncounted: { blackout: 'Leave the light' },
+  lamp: { double: 'Your shadow', eclipse: 'Follow shade' },
+  precentor: { downbeat: 'Land third swing' },
+  clapper: { bellTongue: 'Get behind bell' },
+  soloist: { shatter: 'Find the shadow' },
+  rest: { reply: 'Hold your attack' },
+  choir: { stave: 'Find the gap', wall: 'Cross the wall' },
   porter: { spill: 'Drenched' },
   waxknight: { waxGuard: 'Softened' },
   lampthief: { light: 'Lit' },
@@ -158,19 +178,23 @@ export function guideEntries(g, report = g.report) {
   // just below it, even on a new hero's chart.
   const champions = championPage();
   entries.splice(1, 0, champions);
-  for (const realm of ['shelf', 'orchards']) {
+  for (const realm of ['shelf', 'orchards', 'lamps', 'stair']) {
+    if (practiceSection(realm) && !g.dev) continue;
     if (!open(realm)) continue;
     for (const { id: node, boss: id, type } of REGIONS[realm]) {
       if (!id || !(g.dev || g.s.faced.includes(id) || g.conquest.records[node])) continue;
-      const moves = courtNotes(id).map(m => ({ ...m, warning: warnings[id]?.[m.move] }));
-      entries.push({ id, group: 'court', realm, type, name: BOSSES[id].name, tip: courts[id], moves });
+      const moves = courtNotes(id).map(m => ({ ...m, warning: warnings[id]?.[m.move], lethal: lethalMove(id, m.move) }));
+      // Evensong and a regular enemy both use "choir". Namespace the
+      // page link, keeping the original boss key for portraits and reports.
+      const link = FOES[id] || HORDE[id] ? 'court-' + id : id;
+      entries.push({ id: link, boss: id, group: 'court', realm, type, name: BOSSES[id].name, tip: courts[id], moves });
     }
   }
   const hit = report?.recent?.at(-1);
   if (!g.dev && (report?.practice || ['waxFire', 'count', 'vat', 'spindle', 'pendulum'].includes(hit?.move))) return entries;
   // A destination boss can be present in the report even on the approach.
   const boss = hit?.id === 'boss';
-  let page = hit && entries.find(e => e !== champions && (e.group === 'court') === boss && e.id === (boss ? report.boss : hit.kind));
+  let page = hit && entries.find(e => e !== champions && (e.group === 'court') === boss && (boss ? e.boss === report.boss : e.id === hit.kind));
   if (hit && !page && !boss && !hit.kind) {
     page = hazard(hit, report.node);
     if (page) entries.unshift(page);
@@ -232,7 +256,7 @@ export function guideLead(entries, report) {
   const champions = entries.find(e => e.id === 'champions');
   const hit = champions?.last ? champions : entries.find(e => e.last);
   if (hit || !report) return hit;
-  if (report.court) return entries.find(e => e.group === 'court' && e.id === report.boss);
+  if (report.court) return entries.find(e => e.group === 'court' && e.boss === report.boss);
   if (!report.drill) return filterGuide(entries, 'nearby', '')[0];
   if (champions?.drill === report.drill) return champions;
   const pair = championKind(report.drill);
@@ -246,11 +270,12 @@ export const sections = {
   lamps: realmById.lamps.name, stair: realmById.stair.name,
 };
 export const practiceSection = key => key === 'lamps' || key === 'stair';
-export const caption = e => e.group === 'champions' ? e.type : e.realm ? sections[e.realm] + ' · ' + e.type :
+export const caption = e => e.group === 'champions' ? e.type : e.realm ? sections[e.realm] + ' · ' + e.type + (practiceSection(e.realm) ? ' · Practice' : '') :
   (e.nearby ? 'Nearby · ' : '') + sections[e.group] + (practiceSection(e.group) ? ' · Practice' : '');
 const normal = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '');
 const terms = text => normal(text).split(/\s+/).filter(Boolean);
 function moveScore(m, word) {
+  if (m.lethal && 'lethal'.includes(word)) return 2;
   if (normal(m.name).includes(word) || normal(m.warning || '').includes(word) || (m.trait && m.move.includes(word))) return 2;
   return normal(m.hint).includes(word) || (m.aliases && normal(m.aliases).includes(word)) ? 1 : 0;
 }

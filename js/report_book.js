@@ -169,7 +169,7 @@ function incoming(g, r) {
   function threat([id, row], i) {
     // A practice boss and an ordinary creature may share an internal ID.
     // Only offer pages this crew can see, and keep a generic hazard unlinked.
-    const page = guide.find(e => id === 'boss' ? e.group === 'court' && e.id === r.boss :
+    const page = guide.find(e => id === 'boss' ? e.group === 'court' && e.boss === r.boss :
       e.group !== 'court' && e.name === id);
     const portrait = id === 'boss' ? bossArt(r.boss) : id === 'Falling Candles' || id === 'Eclipse bombardment'
       ? omenArt('ash') : foeArt(page?.id) || glyph('arm');

@@ -919,7 +919,7 @@ export class UI {
         if (v > 1) this.replay($('#boss'), 'turn');
         this._guardLabel = null;
       });
-      if (B.fight || B.who === 'aurelienne' || B.who === 'stag') {
+      if (B.fight || B.timed || B.who === 'aurelienne' || B.who === 'stag') {
         const cast = windup(B);
         const halo = B.halo && B.shield > 0 ? B.shield / B.halo.full : 0;
         this.set('_halo', Math.ceil(halo * 400), v => E.bossBar.style.setProperty('--ward', v / 400));
@@ -930,7 +930,7 @@ export class UI {
         });
         let status = B.notice || cast?.label || B.fight?.status?.(B);
         if (halo) status = 'Break halo · ' + Math.ceil(halo * B.halo.parts) + ' / ' + B.halo.parts;
-        const fatal = cast && (D.lethalMove(B.who, B.cast?.move) ||
+        const fatal = cast && (D.lethalMove(B.who, cast.move ?? B.cast?.move) ||
           ['Reach the dark', 'Break halo', 'Hoof slam', 'Cage closing'].includes(cast.label));
         if (fatal) status = 'LETHAL · ' + status;
         if (B.vuln > 0 && (!status || status === 'Exposed')) status = 'Exposed · ' + (Math.ceil(B.vuln * 10) / 10).toFixed(1) + 's';

@@ -1,5 +1,7 @@
 // The HUD uses the same elapsed seconds as the animated pose. No wall
 // clock timeout can release a warning through pause, slow motion or a cut.
+import { lethalMove } from './realms.js';
+
 const moves = {
   brace: 'Shield rush', steps: 'Rippling steps', swing: 'Mace sweep', slam: 'Overhead slam',
   gust: 'Wing gust', dive: 'Talon dive', scream: 'Scream', wire: 'Thorn wire',
@@ -18,6 +20,10 @@ const moves = {
   bellTongue: 'Iron clapper', toll: 'Toll', peal: 'Near peal', afterPeal: 'Far peal',
   shatter: 'Find the shadow', glassFan: 'Glass fan', facets: 'Cut glass',
   reply: 'Reply', shutters: 'Shutters', hush: 'Hush', quiet: 'Last word',
+  pole: 'Pole sweep', lampStamp: 'Lantern stamp', throwLamp: 'Falling lantern', chainCast: 'Chain throw',
+  yank: 'Chain return', sting: 'Sting', darkRush: 'Dark rush', double: 'Your shadow', eclipse: 'Follow shade',
+  palm: 'Palm slam', handSweep: 'Hand sweep', clap: 'Clap', refrain: 'Ring of voices',
+  stave: 'Find the gap', serpent: 'Serpent', wall: 'Cross the wall', bite: 'Bite', lastBite: 'Last breath', canon: 'Voice beam',
 };
 
 export function windup(e) {
@@ -27,14 +33,19 @@ export function windup(e) {
     if (e.poseElapsed >= mark.duration || e.m.court.move !== mark.move) return null;
     return { label: moves[mark.move], progress: e.poseElapsed / mark.duration };
   }
-  // The two rulers use timed ground marks rather than the court pose rig.
-  // Several spears or windfalls can overlap. Keep the soonest impact visible.
+  // A ruler can have several ground warnings at once. Give a lethal
+  // cast priority over an echo and otherwise show the soonest impact.
   if (!e.marks?.length) return null;
-  let next;
+  let next, fatal = false;
   for (const m of e.marks) {
-    if (!m.tell || m.dead || m.t >= m.dur) continue;
-    if (!next || m.dur - m.t < next.dur - next.t) next = m;
+    if (!(m.tell || moves[m.attack]) || m.dead || m.t >= m.dur) continue;
+    const lethal = !!m.attack && lethalMove(e.who, m.attack);
+    if (!next || (lethal && !fatal) || (lethal === fatal && m.dur - m.t < next.dur - next.t)) {
+      next = m;
+      fatal = lethal;
+    }
   }
+  if (next?.attack) return { move: next.attack, label: moves[next.attack], progress: next.t / next.dur };
   return next ? { label: next.tell, progress: next.t / next.dur } : null;
 }
 

@@ -77,6 +77,21 @@ test('Focus is scoped to a live player and a present target', () => {
   assert.equal(duelFocus(e, { ...p, dead: true }), undefined);
   assert.equal(duelFocus({}, p), undefined);
 });
+
+test('a lethal ruler mark takes priority over a faster echo and relinquishes the HUD on cancellation', () => {
+  const slower = { attack: 'lampStamp', t: 0.4, dur: 1.6 };
+  const faster = { attack: 'double', t: 0.9, dur: 1 };
+  const e = { who: 'lamp', marks: [faster, slower] };
+  assert.deepEqual(windup(e), { move: 'lampStamp', label: 'Lantern stamp', progress: 0.25 });
+  slower.dead = true;
+  assert.equal(windup(e).move, 'double');
+  assert.ok(!lethalMove('lamp', 'double'));
+  assert.ok(!lethalMove('choir', 'exhale'));
+  assert.ok(!lethalMove('choir', 'bite'));
+  assert.ok(lethalMove('choir', 'lastBite'));
+  faster.t = 1;
+  assert.equal(windup(e), null);
+});
 test('Each new boss labels exactly one lethal move, every hit has a timed cue and advice', () => {
   const fatal = { wick: 'pyre', bailiff: 'waxPress', snuffer: 'lastLight', uncounted: 'blackout',
     precentor: 'downbeat', clapper: 'toll', soloist: 'shatter', rest: 'shutters' };

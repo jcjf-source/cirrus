@@ -112,8 +112,8 @@ export const BossFight = (Base) =>
       this.buzz(35);
     }
     // a long sound that belongs to a move, and stops when the move does
-    bossHum(e, name) {
-      const stop = sfx(name, 1, this.pan(e.x));
+    bossHum(e, name, strength = 1) {
+      const stop = sfx(name, strength, this.pan(e.x));
       if (stop) e.hums = [...(e.hums || []).slice(-2), stop];
     }
     bossHush(e) {
@@ -192,6 +192,7 @@ export const BossFight = (Base) =>
             const m = this.fx.decal(kind, x, z, { ...o, dur: o.dur * q });
             syncWarning(this.tasks, m);
             if (o.tell) m.tell = o.tell;
+            if (o.attack) m.attack = o.attack;
             e.marks.push(m);
             return m;
           },
