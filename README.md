@@ -179,6 +179,8 @@ The full prototype remains available here, including 12 realms, 144 sites and al
 - **The Descent** takes you to the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
 - **Beyond** contains six optional trials. All six are unlocked for testing.
 
+The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the [scenery packs](concept-art/realms/lamps-and-choir/README.md) include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
+
 **Wide view** in the Firmament keeps the whole court in frame during a fight. Press **O** to switch cameras while playing, or add `&wide` to a Practice link such as [the Nine Doves](http://localhost:8000/?dev=doves&wide) or [the banquet](http://localhost:8000/?dev=banquet&wide). Both views use the same controls, timings and collision.
 
 To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Front, side, back and blade views use a separate mannequin.

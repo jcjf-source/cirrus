@@ -11,15 +11,31 @@ import { sceneryBundle } from './scenery_load.js';
 import { seeThrough, wind } from './props.js';
 import { lots } from './parcel.js';
 
-const FETCH = { shelf: () => import('./mesh/props_shelf.js'), orchards: () => import('./mesh/props_orchards.js') };
-const asked = {}, here = {}, mats = {};
+const FETCH = {
+  shelf: () => import('./mesh/props_shelf.js'),
+  orchards: () => import('./mesh/props_orchards.js'),
+  lamps: () => import('./mesh/props_lamps.js'),
+  stair: () => import('./mesh/props_stair.js'),
+};
+const SOCKETS = {
+  lamps: () => import('./mesh/sockets_lamps.js'),
+  stair: () => import('./mesh/sockets_stair.js'),
+};
+const asked = {}, here = {}, mats = {}, stages = {};
+// A borrowed palette never opts a voyage into the architecture of another realm.
+// Leave a failed bundle entirely on the original scenery until the next load.
+const stageFiles = realm => SOCKETS[realm] ? [
+  import('./night_stage.js'), SOCKETS[realm](), sheet(`art/prop/floor-${realm}.jpg`, true),
+] : [];
+export const nightStage = (world, realm) => stages[realm]?.(world);
 export const PROP_REALMS = Object.keys(FETCH);
 export const fetchProps = (realm) =>
   !FETCH[realm]
     ? Promise.resolve(false)
-    : (asked[realm] ??= sceneryBundle([FETCH[realm](), sheet(`art/prop/${realm}.webp`)],
-        ([m]) => {
+    : (asked[realm] ??= sceneryBundle([FETCH[realm](), sheet(`art/prop/${realm}.webp`), ...stageFiles(realm)],
+        ([m, , stage, sockets, floor]) => {
           for (const [name, parts] of Object.entries(m.default)) here[name] = { realm, parts, geo: {} };
+          if (stage) stages[realm] = world => stage.nightStage(world, realm, sockets.default, floor);
           return true;
         },
         (e) => {
@@ -165,14 +181,15 @@ export function prop(name) {
   return g;
 }
 const M = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), O = new T.Vector3(), S = new T.Vector3(), OFF = new T.Vector3();
-export function scatter(name, places, only) {
+export function scatter(name, places, only, perBatch) {
   const { realm, parts } = here[name], g = new T.Group();
   g.name = name;
   for (const part in parts) {
     if (only && !only.includes(part)) continue;
     const geo = propGeo(name, part);
     // a long rail is hung in lengths, so that the far side of an island need not be drawn
-    for (const ids of lots(places.length, places.map((p) => p.x ?? 0), places.map((p) => p.z ?? 0), Math.max(8, 40000 / geo.index.count))) {
+    const limit = perBatch ?? Math.max(8, 40000 / geo.index.count);
+    for (const ids of lots(places.length, places.map((p) => p.x ?? 0), places.map((p) => p.z ?? 0), limit)) {
       const m = dressed(new T.InstancedMesh(geo, propMat(realm), ids.length), name, part);
       Array.from(ids, (i) => places[i]).forEach(({ x = 0, y = 0, z = 0, yaw = 0, scale = 1, scaleX = scale }, i) => {
         Q.setFromAxisAngle(UP, yaw);

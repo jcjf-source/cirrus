@@ -1,19 +1,20 @@
 // Local coordinates in metres, relative to the centre of the court. The
 // model sockets can take painted replacements without changing hit tests.
+import { COURTS } from './roster.js';
+import { nightCourt } from './night_plans.js';
+
 const { PI, sin, cos } = Math;
-const shelf = ['pascal', 'doves', 'guest', 'parasol', 'aurelienne'];
-const orchards = ['widow', 'pippin', 'gleaner', 'banquet', 'stag'];
+const { orchards } = COURTS;
+const painted = ['shelf', 'orchards', 'lamps', 'stair'];
 export function venue(v) {
   if (v.first) return 'aurelienne';
-  if (shelf.includes(v.boss) || orchards.includes(v.boss)) return v.boss;
-  return !v.boss && ['shelf', 'orchards'].includes(v.realm) ? v.realm : null;
+  if (v.boss) return painted.some(id => COURTS[id].includes(v.boss)) ? v.boss : null;
+  return painted.includes(v.realm) ? v.realm : null;
 }
 
-// Trial arenas borrow palettes. Only a real Shelf or Orchard venue loads its scenery.
+// Trials and later realms can borrow a palette without borrowing the models.
 export function sceneryRealm(place) {
-  if (place === 'shelf' || shelf.includes(place)) return 'shelf';
-  if (place === 'orchards' || orchards.includes(place)) return 'orchards';
-  return null;
+  return painted.find(id => place === id || COURTS[id].includes(place)) ?? null;
 }
 
 export const tableWidth = 6.2;
@@ -52,6 +53,8 @@ function gallery(id, roads) {
 
 export function courtLayout(id, radius, roads = []) {
   if (!id) return null;
+  const realm = sceneryRealm(id);
+  if (realm === 'lamps' || realm === 'stair') return nightCourt(realm, id, radius, roads);
   const anchors = [], orchard = orchards.includes(id) || id === 'orchards';
   const add = (kind, x, z, yaw, scale = 1) => {
     // Tall pieces stay behind the players. Neither the bridge nor the

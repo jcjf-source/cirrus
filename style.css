@@ -2120,11 +2120,13 @@ body > section {
 .report-pickers select:focus-visible { outline: 2px solid var(--rose); }
 .voyage-scene[data-realm="shelf"] { --scene: url('art/ui/banner-shelf.webp'); }
 .voyage-scene[data-realm="orchards"] { --scene: url('art/ui/banner-orchards.webp'); }
+.voyage-scene[data-realm="lamps"] { --scene: url('art/ui/banner-lamps.webp'); }
+.voyage-scene[data-realm="stair"] { --scene: url('art/ui/banner-stair.webp'); --scene-y: 17%; }
 .voyage-scene {
   background:
     linear-gradient(90deg, #100e15ee 0%, #120e16dc 27%, #170f18c9 44%, #170f1825 78%),
     linear-gradient(0deg, #100c1380, transparent 60%),
-    var(--scene, none) 64% 33% / cover no-repeat, #292127;
+    var(--scene, none) 64% var(--scene-y, 33%) / cover no-repeat, #292127;
   border-block: 1px solid #e7bf7166; text-shadow: 0 1px 4px #08050d;
 }
 .report-head { display: flex; gap: 15px; align-items: center; margin: 16px 0 10px; padding: 14px 16px; }
