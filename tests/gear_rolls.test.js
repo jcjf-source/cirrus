@@ -134,6 +134,38 @@ test('a weaker roll that would improve a saved build is never suggested for scra
   assert.equal(gearCopies(h, 25).byItem.get(it).spare, true);
 });
 
+test('the pickup shortcut agrees with full spare evaluation across builds, tied rolls and wanted targets', () => {
+  const h = hero();
+  h.gear.helm = myth('gifts');
+  h.gear.chest = myth('husk');
+  const first = snapshot(h, 0, 'Third swing');
+  first.stars = ['t1', 't2', 't4', 't7', 'pK'];
+  h.parcel = Object.values(h.gear);
+  h.gear = { sword: myth('horizon', { crit: 0.7 }), helm: myth('gifts', { life: 100 }), chest: myth('husk') };
+  const second = snapshot(h, 1, 'Last light');
+  h.builds = [first, second];
+  h.bag.push(myth('daybreak', {}, 145), myth('horizon', {}, 88), myth('gifts', { armour: 40 }));
+  h.stowCopies = true;
+  const watched = { slot: 'sword', rarity: 3, stats: ['crit'], needed: 1, minimum: 0, piece: 'myth.horizon' };
+  const original = structuredClone(h);
+  let held = 0;
+  for (const wanted of [undefined, watched]) for (const forge of [10, 32]) {
+    const hero = { ...h, wanted };
+    for (const key of ['daybreak', 'horizon', 'gifts', 'husk']) for (const mod of [
+      { st: {} }, { st: { crit: 0.15 } }, { st: { life: 10 } }, { locked: true }, { temper: 1 },
+      { il: 1 }, { champion: 'cherub' }, { il: 37 }, { recut: 1 },
+    ]) {
+      const it = Object.assign(myth(key), mod);
+      const full = gearCopies({ ...hero, parcel: [...hero.parcel, it] }, forge);
+      const actual = stowDrop(hero, it, forge);
+      assert.equal(actual, full.byItem.get(it).spare, key + ' ' + JSON.stringify(mod));
+      held += Number(actual);
+    }
+  }
+  assert.ok(held > 0 && held < 144);
+  assert.deepEqual(h, original);
+});
+
 test('a voyage never widens roll swaps, scavenging or review to include older gear', () => {
   const h = hero(), better = myth('horizon', {}, 120), old = myth('horizon', {}, 200);
   const spare = myth('horizon', {}, 60);

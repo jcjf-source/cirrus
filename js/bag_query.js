@@ -30,12 +30,18 @@ function searchText(hero, it) {
   ].filter(Boolean).join(' '));
 }
 
-export function matchingItems(hero, items, { slot, view = 'all', search = '' }, values) {
+// A large, stable stock can reuse the description across keystrokes.
+// The caller discards the index along with its inventory snapshot.
+export function matchingItems(hero, items, { slot, view = 'all', search = '', descriptions }, values) {
   const words = terms(search);
   return items.filter(it => {
     if (!bagMatches(hero, it, slot, view, (hero.gear && !hero.gear[it.slot]) || values?.get(it) > 1.01)) return false;
     if (!words.length) return true;
-    const haystack = searchText(hero, it);
+    let haystack = descriptions?.get(it);
+    if (haystack === undefined) {
+      haystack = searchText(hero, it);
+      descriptions?.set(it, haystack);
+    }
     return words.every(word => haystack.includes(word));
   });
 }

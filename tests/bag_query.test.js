@@ -22,6 +22,23 @@ test('search combines boss, skill, stat, set and slot words with the existing fi
   assert.deepEqual(find('['), []);
 });
 
+test('a search index follows item identity and refreshes on the next stock snapshot', () => {
+  const a = makeItem(21, 3, 'sword'), b = { ...a, locked: true };
+  const h = { bag: [a, b] }, descriptions = new Map();
+  const find = search => matchingItems(h, h.bag, { search, descriptions });
+  assert.deepEqual(find(''), h.bag);
+  assert.equal(descriptions.size, 0);
+  assert.deepEqual(find('locked'), [b]);
+  assert.equal(descriptions.size, 2);
+  assert.deepEqual(find('greatsword locked'), [b]);
+  assert.deepEqual(find('wanted'), []);
+  descriptions.clear();
+  delete b.locked;
+  h.wanted = { piece: 'myth.' + a.myth, slot: 'sword', rarity: 3, stats: [], minimum: 0, needed: 0 };
+  assert.deepEqual(find('locked'), []);
+  assert.deepEqual(find('wanted'), h.bag);
+});
+
 test('bag sorting is stable and never reorders stored items or mutates the filtered list', () => {
   const high = { rarity: 1, il: 12, slot: 'helm' };
   const fresh = { rarity: 0, il: 4, slot: 'sword', fresh: true };

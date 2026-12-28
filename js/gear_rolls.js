@@ -45,11 +45,12 @@ function suggestions(stock, index, goal, wantedOnly, finds) {
   if (goal === 'armour' && before.naked) return { reason: 'Naked to the Sky removes all armour. Choose another stat.' };
   if (hits.includes(goal) && SKILLS[goal].lvl > hero.lvl) return { reason: SKILLS[goal].name + ' unlocks at level ' + SKILLS[goal].lvl + '.' };
   const groups = new Map();
+  const keys = Object.fromEntries(Object.entries(outfit.gear).map(([slot, it]) => [slot, copyKey(it)]));
   let locked = 0, ambiguous = 0, excluded = 0, copies = 0;
   for (const { it, slot, place } of stock.rows.values()) {
     if (finds && (place === 'worn' || !finds.has(it))) continue;
     const old = outfit.gear[slot];
-    if (!old || old === it || !copyKey(old) || copyKey(it) !== copyKey(old)) continue;
+    if (!old || old === it || !keys[slot] || copyKey(it) !== keys[slot]) continue;
     copies++;
     if (old.locked || it.locked) { locked++; continue; }
     if (!canStage(stock, old) || !canStage(stock, it)) { ambiguous++; continue; }
