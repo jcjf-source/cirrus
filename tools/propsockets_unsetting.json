@@ -1,0 +1,3 @@
+{
+ "unsettingRing": {"origin":"base","size":[8.48,8.49,3.02],"lo":[-4.239,-0.101,-1.05],"hi":[4.239,8.389,1.966],"tris":14131,"moving":{"inner":{"at":[0,4.15,0],"axis":[1,0,0],"range":[-3.141592653589793,3.141592653589793]}},"sockets":[{"kind":"ember","at":[-0.1,1,0.5],"radius":0.5,"part":"main"},{"kind":"ember","at":[-2.515,2.46,0.25],"radius":0.3,"part":"main"},{"kind":"ember","at":[0.664,1.194,0.25],"radius":0.3,"part":"main"},{"kind":"sun","at":[0,4.15,0],"radius":2.72,"part":"main"},{"kind":"smoke","at":[-1.4,1.45,0],"part":"main"}]}
+}
