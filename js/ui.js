@@ -25,6 +25,7 @@ import { fatalArt, fatalMove, lastBlow, openReport, retryHint } from './report_b
 import { SIGNATURES } from './spoils.js';
 import { itemKey } from './inventory.js';
 import { bagTools, bindBag } from './bag_panel.js';
+import { manageGear } from './gear_manager.js';
 import { gearControls, signatureText, tradeoffs, equipButton, scrapButton, forgeNotice, temperPreview, graftPanel, wireForge } from './gear_actions.js';
 import { windup } from './telegraph.js';
 import { DESCENT, objectiveText, clockTime, availableBoss } from './atlas.js';
@@ -657,11 +658,11 @@ export class UI {
   level(l, k) {
     announceLevel(this, l, k);
   }
-  got(it, worn) {
+  got(it, worn, stowed = false) {
     const c = D.colorOf(it),
       prize = it.champion || it.signature || it.trophy || it.myth || it.set,
       myth = it.signature ? SIGNATURES[it.signature] : it.myth && D.MYTHICS.find((m) => m.id === it.myth),
-      sub = pickupLabel(it, worn),
+      sub = pickupLabel(it, worn, stowed),
       d = el(
         `r${it.rarity}${it.set ? ' set' : ''}${prize ? ' prize' : ''}`,
         `<span class="pic">${this.icon(it)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
@@ -1561,8 +1562,12 @@ export class UI {
       `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
       `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>
-      ${s.parcel.length ? `<button class="quiet" id="open-hold">${glyph('hold')}Ship’s hold (${s.parcel.length})</button>` : ''}${bagTools(this)}` +
-      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, champion prizes, boss rewards, sets and mythics. Also keeps forged gear, locked items and pieces in saved builds.</p></div></div>` +
+      ${s.parcel.length || s.bag.length ? `<div class="storage-actions">
+        <button id="manage-gear" class="quiet">${glyph('copies')}Manage gear</button>
+        ${s.parcel.length ? `<button class="quiet" id="open-hold">${glyph('hold')}Ship’s hold (${s.parcel.length})</button>` : ''}</div>` : ''}${bagTools(this)}` +
+      `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, champion prizes, boss rewards, sets and mythics. Also keeps forged gear, locked items and pieces in saved builds.</p>
+      <label class="auto-stow"><input type="checkbox" id="stow-copies" ${s.stowCopies ? 'checked' : ''}>Send spare copies to the hold</label>
+      <p>Store weaker duplicate mythics and set pieces when picked up. First copies, upgrades and champion prizes still go into the bag.</p></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
@@ -1589,6 +1594,11 @@ export class UI {
     };
     gearControls(this, on);
     $('#gear-stats').onclick = () => openSheet(g);
+    $('#stow-copies').onchange = e => {
+      g.setStowCopies(e.target.checked);
+      sfx('ui');
+    };
+    if ($('#manage-gear')) $('#manage-gear').onclick = () => manageGear(this, { start: this.sel });
     if ($('#open-hold')) $('#open-hold').onclick = () => openHold(this);
     if ($('#compare-item')) $('#compare-item').onclick = () => openSheet(g, { candidate: this.sel });
     const toBuild = (index, fromItem = false) => {

@@ -182,13 +182,17 @@ export const Campaign = (Base) =>
     }
     // Guaranteed items wait in the ship's hold if there is no room in the bag.
     reward(item) {
+      let reward;
       if (this.report?.result === 'live' && reportsOf(this.s)[0] === this.report) {
         this.report.tally(item, true);
         this.report.spoils.note(item, 'reward');
-        this.report.rewards.push({ name: item.name, slot: item.slot, il: item.il, hold: this.s.bag.length >= D.BAG_SIZE });
+        reward = { name: item.name, slot: item.slot, il: item.il, hold: this.s.bag.length >= D.BAG_SIZE };
+        this.report.rewards.push(reward);
       }
-      if (this.s.bag.length < D.BAG_SIZE) this.take(item);
-      else {
+      if (this.s.bag.length < D.BAG_SIZE) {
+        this.take(item);
+        if (reward && this.s.parcel.includes(item)) reward.hold = true;
+      } else {
         this.s.parcel.push(item);
         if (item.signature || item.trophy) sfx('medal');
         this.ui.toast('Bag full. Claim your spoils from the Firmament.');

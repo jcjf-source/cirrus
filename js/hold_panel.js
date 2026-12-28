@@ -6,6 +6,7 @@ import { matchingItems } from './bag_query.js';
 import { signatureText, tradeoffs } from './gear_actions.js';
 import { claimItems, collectIslandItems, islandItems } from './hold.js';
 import { openSheet } from './stat_panel.js';
+import { manageGear } from './gear_manager.js';
 import { sfx } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -41,7 +42,9 @@ export function openHold(ui, inspect, island = false) {
   modal.innerHTML = `<div class="report-top"><h2 id="hold-title">${source}</h2>
       <button id="hold-close" aria-label="Close ${source.toLowerCase()}"></button></div>
     <div class="cargo-scroll scroll">
-      <div class="cargo-space"><span id="hold-capacity"></span><button class="quiet" id="hold-gear">Manage bag</button></div>
+      <div class="cargo-space"><span id="hold-capacity"></span>
+        ${island ? '' : '<button id="hold-sort">Manage gear</button>'}
+        <button class="quiet" id="hold-gear">${island ? 'Manage bag' : 'Gear'}</button></div>
       <input id="hold-search" type="search" class="item-search" placeholder="${search}" aria-label="${search}" maxlength="80" spellcheck="false" autocomplete="off">
       <div class="cargo-controls"><div class="bag-filter">
         <select id="hold-slot" aria-label="Filter by slot">${options([['', 'All slots'], ...Object.entries(SLOTS)])}</select>
@@ -54,7 +57,7 @@ export function openHold(ui, inspect, island = false) {
         'The ship keeps missed champion prizes, set pieces and mythics, plus bonus rewards and build overflow. Claimed items go into your bag.'}</p>
     </div>`;
   document.body.append(modal);
-  let last, selected = inspect, manage = false;
+  let last, selected = inspect, manage = false, updated = false;
   function claim(items) {
     if (g.s !== hero || (island && $('voyage').hidden)) return;
     const taken = island ? collectIslandItems(g, items) : claimItems(hero, items);
@@ -80,7 +83,8 @@ export function openHold(ui, inspect, island = false) {
     $('claim-matching').textContent = !free ? 'Bag full' : !list.length ? 'None shown' :
       n < list.length ? 'Claim first ' + n : 'Claim shown (' + n + ')';
     $('cargo-note').textContent = message || (!stock.length ? (island ? 'Nothing left to collect.' : 'The hold is empty.') :
-      !list.length ? 'Nothing matches these filters.' : !free ? 'Make room in your bag before claiming more.' :
+      !list.length ? 'Nothing matches these filters.' : !free ? (island ? 'Make room in your bag before claiming more.' :
+        'Bag full. Open Manage gear to equip, store or scrap items directly.') :
       list.length + ' shown · ' + free + ' free in your bag');
     const picks = $('cargo-picks');
     picks.innerHTML = list.map((it, i) => `<button data-held="${i}" class="quiet" aria-pressed="${it === selected}"
@@ -113,6 +117,15 @@ export function openHold(ui, inspect, island = false) {
   };
   $('hold-slot').onchange = $('hold-type').onchange = () => { selected = null; draw(); };
   $('hold-close').onclick = () => modal.close();
+  if (!island) $('hold-sort').onclick = () => manageGear(ui, {
+    start: selected,
+    closed(changed) {
+      if (!changed) return;
+      updated = true;
+      if (!hero.bag.includes(last)) last = null;
+      draw();
+    },
+  });
   $('hold-gear').onclick = () => {
     manage = true;
     modal.close();
@@ -132,7 +145,7 @@ export function openHold(ui, inspect, island = false) {
       if (!target || !$('voyage').contains(target)) target = (island ? $('review-loot') || $('chart-spoils') : $('claim')) || $('to-gear');
     } else {
       if (chart) ui.openFromChart('gear', island ? 'review-loot' : 'claim', false, last);
-      else if (last || manage) ui.keep();
+      else if (last || manage || updated) ui.keep();
       const cell = last && document.querySelector(`#bag-results [data-item="${itemKey(last)}"]`);
       target = cell || (!manage && $('open-hold')) || $('bag-slot');
     }
