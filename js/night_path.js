@@ -13,7 +13,7 @@ const paving = {};
 // The stones of the walk take the light of the candles beside it.
 function lightFloor(m) {
   const before = m.onBeforeCompile;
-  m.onBeforeCompile = (s, r) => { before.call(m, s, r); candlelit(s, .8, [1.75, 1.13, .52]); };
+  m.onBeforeCompile = (s, r) => { before.call(m, s, r); candlelit(s, 1, [1.9, 1.14, .52], .34); };
   m.customProgramCacheKey = () => 'candlelit floor';
   return m;
 }
@@ -27,7 +27,8 @@ export function flags(realm, tile) {
   normalMap.repeat.copy(tile.repeat);
   const m = paving[realm] = pbr({ map: tile, normalMap, roughness: 0.8 }, 'inlay');
   if (realm === 'lamps') {
-    m.color.setRGB(1.3, 1.29, 1.24);
+    m.color.setRGB(1.36, 1.48, 1.54);
+    m.normalScale.setScalar(1.4);
     lightFloor(m);
   }
   else m.color.setScalar(1.78);
@@ -44,7 +45,7 @@ export function nightPath(w, realm, place, tile) {
   const stone = lamps ? { ...zone, id: 'tallow', wear: {
     dirt: '56,40,34', bed: '77,57,44', chip: [116, 101, 86],
   }, look: {
-    ...zone.look,
+    ...zone?.look,
     marble: [0x463b38, 0x977963], pale: [0x655244, 0xbaa287],
     wall: [0x493934, 0x846c59], stone: [0x342a28, 0x70584b],
     gold: [0x32271e, 0x8c7050],
@@ -53,15 +54,38 @@ export function nightPath(w, realm, place, tile) {
   function gateway(p, a, width) {
     const r = distanceToDoor(p), x = p.x + r * sin(a), z = p.z + r * cos(a), fit = (2 * width + 1.6) / 5.54;
     if (!lamps) return place('stairPortal', x, z, a + PI, 0.96, 0, fit);
-    // The arch keeps its shape. It fills a narrow way, and in a broad one it
-    // stands by itself with room to pass on either side, between two piers.
+    // The arch keeps its shape. It fills a narrow way. A broad one has as many
+    // of them side by side as it holds, all open, between two piers.
     if (width < 4.8) return place('lampGate', x, z, a + PI, fit);
-    const k = Math.min(1.35, (width - 1.6) / 2.72);
-    place('lampGate', x, z, a + PI, k);
-    for (const s of [-1, 1]) {
-      place('lampPier', x + s * width * cos(a), z - s * width * sin(a), a + PI, 1.3);
-      for (const t of [1.98, 2.36]) w.solids.push({ x: x + s * t * k * cos(a), z: z - s * t * k * sin(a), r: 0.42 * k });
+    const across = t => [x + t * cos(a), z - t * sin(a)];
+    // At the foot of the great stair one gate spans it all, on four piers. Its arch
+    // is higher than the camera, so it hides very little of the floor behind it.
+    if (width > 8) {
+      const k = Math.min(1.05, (width - 0.9) / 8.2), post = (t, d, r) => {
+        const [u, v] = across(t * k); w.solids.push({ x: u + d * k * sin(a), z: v + d * k * cos(a), r: r * k });
+      };
+      place('lampPortal', x, z, a + PI, k);
+      for (const s of [-1, 1]) {
+        for (const d of [-0.55, 0.55]) { post(s * 3.3, d, 0.8); post(s * 3.75, d, 0.76); post(s * 7.24, d * 0.6, 0.78); }
+        // Both sides of each pier have their own candles, and their own light.
+        for (const d of [-1.6, 1.6]) { const [u, v] = across(s * 2.9 * k); w.glints.push([u + d * k * sin(a), 0.7, v + d * k * cos(a), 0.62, 0, 0xffcb84]); }
+        const [u, v] = across(s * (width - 0.3));
+        place('lampCandle', u, v, a + PI + s * 0.5, 1.2);
+        w.solids.push({ x: u, z: v, r: 0.95 });
+      }
+      return;
     }
+    const arch = 5.66, room = 2 * width - 1.6, n = Math.max(1, Math.floor(room / (arch * 1.1)));
+    const k = Math.min(1.35, n > 1 ? room / n / arch : (width - 1.6) / 2.72);
+    for (let i = 0; i < n; i++) {
+      const mid = (i - (n - 1) / 2) * arch * k;
+      place('lampGate', ...across(mid), a + PI, k);
+      for (const t of [-2.36, -1.98, 1.98, 2.36]) {
+        const [u, v] = across(mid + t * k);
+        w.solids.push({ x: u, z: v, r: 0.42 * k });
+      }
+    }
+    for (const s of [-1, 1]) place('lampPier', ...across(s * width), a + PI, 1.3);
   }
 
   // The hall continues across several rooms. Align the brasswork with
@@ -119,14 +143,16 @@ export function nightPath(w, realm, place, tile) {
       const x = 8.55 * s;
       for (const t of [-1, 1]) {
         const z = t * (r - 5.3), [u, v] = xy(x, z);
-        place('lampPier', p.x + u, p.z + v, -a - s * PI / 2, 1.54);
-        bar(x, z, 1.95, 1.95, stone);
+        // The last hall before the stair has candles as tall as its pillars were.
+        if (stage === 3) place('lampCandle', p.x + u, p.z + v, -a - s * PI / 2 + t * 0.7, 1.14);
+        else place('lampPier', p.x + u, p.z + v, -a - s * PI / 2, 1.54);
+        if (stage !== 3) bar(x, z, 1.95, 1.95, stone);
         solid(u, v, 0.64, 1.6);
         spots.push([u, v, 2.6]);
         if (stage === 3) {
-          const side = xy(x - 1.49 * s, z);
-          place('lampBank', p.x + side[0], p.z + side[1], -a - s * PI / 2, 1.12);
-          solid(...side, .57, 1.95);
+          const side = xy(x - 1.75 * s, z + t * .35);
+          place('lampCandelabra', p.x + side[0], p.z + side[1], -a + s * t * .4, 1.06);
+          solid(...side, .46, 1.5);
         }
       }
       const [u, v] = xy(x, 0);

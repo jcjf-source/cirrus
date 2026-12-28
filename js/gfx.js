@@ -36,7 +36,10 @@ K.fog_fragment = `#ifdef USE_FOG
 K.shadowmap_vertex = K.shadowmap_vertex.replace(/(vDirectionalShadowCoord\[ i \] = directionalShadowMatrix\[ i \] \* shadowWorldPosition;)/, '#ifdef LIFT\n shadowWorldPosition.y+=liftAt(worldPosition.xz);\n#endif\n$1');
 // Shadows with a wide, soft edge. Four looks at the rim of the blur and one in the middle first: where all five agree, and
 // that is nearly everywhere, there is no edge to soften. Only the edge itself pays for twelve more, turned at every pixel.
-// The picture is a depth the card compares by itself, smoothly between four points (js/shadow.js); at its rim the shadows fade out.
+// The picture is a depth the card compares by itself, smoothly between four points (js/shadow.js). At its rim the shadows fade out,
+// or into the picture of the whole level where there is one (js/shadow_far.js).
+// Every material is handed these same two, by reference: a copy of the uniforms leaves alone what is no array and no texture.
+export const FARSHADE = { map: { length: 1, 0: null }, fit: new Float32Array(12) };
 {
   const s = K.shadowmap_pars_fragment,
     a = s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'),
@@ -45,18 +48,33 @@ K.shadowmap_vertex = K.shadowmap_vertex.replace(/(vDirectionalShadowCoord\[ i \]
     K.shadowmap_pars_fragment =
       s.slice(0, a) +
       `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
-      vec2 sr=shadowRadius/shadowMapSize; float z=shadowCoord.z;
-      #define LOOK(o) textureLod(shadowMap,vec3(shadowCoord.xy+(o)*sr,z),0.)
-      shadow=LOOK(vec2(0.))+LOOK(vec2(.38,.92))+LOOK(vec2(-.92,.38))+LOOK(vec2(-.38,-.92))+LOOK(vec2(.92,-.38));
-      if(shadow>.02&&shadow<4.98){
-        float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
-        for(int i=0;i<12;i++){ float f=float(i)+.5, q=f*2.39996+g; shadow+=LOOK(vec2(cos(q),sin(q))*sqrt(f/12.)); }
-        shadow/=17.;
-      } else shadow*=.2;
-      vec2 rim=min(shadowCoord.xy,1.-shadowCoord.xy); shadow=mix(1.,shadow,smoothstep(0.,.03,min(rim.x,rim.y)));
+      shadow=soften(shadowMap,shadowCoord.xyz,shadowRadius/shadowMapSize);
+      vec2 rim=min(shadowCoord.xy,1.-shadowCoord.xy); nigh=smoothstep(0.,.03,min(rim.x,rim.y));
     ` +
       s.slice(b);
-  K.shadowmap_pars_fragment = K.shadowmap_pars_fragment.replace('uniform sampler2D directionalShadowMap', 'uniform sampler2DShadow directionalShadowMap').replace('float getShadow( sampler2D ', 'float getShadow( sampler2DShadow ');
+  K.shadowmap_pars_fragment = K.shadowmap_pars_fragment.replace('uniform sampler2D directionalShadowMap', 'uniform sampler2DShadow directionalShadowMap').replace(
+    /float getShadow\( sampler2D ([\s\S]*?)float shadow = 1\.0;([\s\S]*?)return mix\( 1\.0, shadow, shadowIntensity \);/,
+    (_, head, body) => `uniform sampler2DShadow farShadow[1]; uniform vec4 farFit[3];
+    float soften(sampler2DShadow map,vec3 at,vec2 sr){
+      #define LOOK(o) textureLod(map,vec3(at.xy+(o)*sr,at.z),0.)
+      float s=LOOK(vec2(0.))+LOOK(vec2(.38,.92))+LOOK(vec2(-.92,.38))+LOOK(vec2(-.38,-.92))+LOOK(vec2(.92,-.38));
+      if(s>.02&&s<4.98){
+        float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;
+        for(int i=0;i<12;i++){ float f=float(i)+.5, q=f*2.39996+g; s+=LOOK(vec2(cos(q),sin(q))*sqrt(f/12.)); }
+        s/=17.;
+      } else s*=.2;
+      return s;
+    }
+    float farShade(vec3 c){
+      vec3 p=vec3(dot(farFit[0].xyz,vec3(c.xy,1.)),dot(farFit[1].xyz,vec3(c.xy,1.)),c.z*farFit[2].x+farFit[2].y);
+      vec2 rim=min(p.xy,1.-p.xy); float s=1., k=p.z>1.?0.:farFit[0].w*smoothstep(0.,.01,min(rim.x,rim.y));
+      if(k>0.) s=mix(1.,soften(farShadow[0],p,farFit[2].zw),k);
+      return s;
+    }
+    float getShadow( sampler2DShadow ${head}float shadow = 1.0; float nigh = 0.0;${body}if(nigh<1.) shadow=mix(farShade(shadowCoord.xyz),shadow,nigh);
+    return mix( 1.0, shadow, shadowIntensity );`,
+  );
+  for (const { uniforms: u } of Object.values(T.ShaderLib)) if (u.directionalShadowMap) Object.assign(u, { farShadow: { value: FARSHADE.map }, farFit: { value: FARSHADE.fit } });
 }
 // 1 where the ground is white: what is drawn on it then needs ink, not light
 export const DAY = { value: 0 };

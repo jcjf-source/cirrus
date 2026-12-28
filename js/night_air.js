@@ -11,14 +11,21 @@ export function nightAir(w, court, tower) {
   // [place, width, height, what it is: 0 warm haze, 1 smoke, 2 ember, how thick or how high]
   const add = (x, y, z, width, height, kind, much) => { at.push(x, y, z, width); look.push(R(), kind, much, height); };
   if (court) {
-    // Behind the court and before the tower, brightest where most of the candles are.
+    // Behind the tower and its arches, so their stone stays clear, brightest where most of the candles are.
     for (let i = 0; i < (rich ? 15 : 9); i++) {
       const s = i / (rich ? 14 : 8) * 2 - 1;
-      add(court.x + s * 29 + R(-2, 2), court.y + 3 + 5 * (1 - s * s) + R(-2, 3), tower.z + (Math.abs(s) < .45 ? -17 : 13) + R(-3, 5), R(9, 14), R(6, 10), 0, .125 * (1.15 - .6 * s * s));
+      add(court.x + s * 19 + R(-2, 2), court.y + 3 + 5 * (1 - s * s) + R(-2, 3), tower.z - 17 + R(-3, 5), R(10, 15), R(7, 12), 0, .125 * (1.1 - .2 * s * s));
     }
+    // Tallow smoke rolls off both sides of its foot, and the wind takes most of it to the right, greyer as it climbs.
+    for (const s of [-1, 1]) for (let i = 0; i < (rich ? 7 : 4) - (s < 0 ? 2 : 0); i++) { const up = R(); add(court.x + s * R(8, 13) + up * (s < 0 ? -1 : 6), court.y + 7 + up * (s < 0 ? 13 : 20), tower.z + R(10, 14), R(5, 8), R(6, 10), 0, s < 0 ? .115 : .14 - .068 * up); }
     // and a little of it low across the foot of the tower itself
-    for (let i = 0; i < (rich ? 5 : 3); i++) add(court.x + (i - 2) * 6 + R(-2, 2), court.y + R(1, 4), tower.z + 17, R(9, 12), R(4, 6), 0, .085);
-    for (let i = 0; i < (rich ? 7 : 4); i++) add(court.x + R(-9, 9), court.y + R(9, 21), tower.z - 17, R(6, 10), R(7, 11), 0, .13);
+    for (let i = 0; i < (rich ? 5 : 3); i++) add(court.x + (i - 2) * 6 + R(-2, 2), court.y + R(1, 4), tower.z + 17, R(9, 13), R(4, 7), 0, .07);
+    for (let i = 0; i < (rich ? 7 : 4); i++) add(court.x + R(-9, 9), court.y + R(9, 21), tower.z - 17, R(8, 13), R(8, 13), 0, .2);
+  }
+  // Off the greatest candles of the tower it rises in long threads.
+  if (court) for (const [x, y, much] of [[0, 56, .5], [4.6, 40, .5], [-5.4, 34, .4], [6.6, 30, .55], [-8.6, 24, .45], [10.5, 21.5, .6], [-12.4, 14.5, .4], [12.4, 14.5, .5]]) {
+    const h = R(8, 12);
+    add(court.x + x, y, tower.z + 9, h * R(.55, .8), h, 1, .75 * much * (rich ? 1 : .8));
   }
   // Every cluster beside the walk gives off a wisp, and now and then a spark.
   const halls = w.lay.P.filter(p => !p.boss);
@@ -57,10 +64,10 @@ export function nightAir(w, court, tower) {
         else if(k.z>.5){ float y=clamp(u.y*.5+.5,0.,1.), a=0.; // a thread that parts in two as it rises, and curls
           for(int i=0;i<2;i++){ float j=float(i), n=texture2D(N,vec2(y*.3+s+j*.4,s*.7-t*.018)).r-.5, x=.62*y*sin(y*5.2-t*.5+s+j*2.1)+.24*y*sin(y*11.-t*.8+s*1.7+j)+n*1.1*y+.15*y, w=(u.x-x)/(.045+.22*y); a+=exp(-w*w)*(.62-.2*j); }
           a*=smoothstep(0.,.12,y)*pow(1.-y,1.4)*(1.-smoothstep(.7,1.,abs(u.x)))*(.55+.9*texture2D(N,vec2(u.x*.25+s,y*.4-t*.05)).r)*k.w;
-          gl_FragColor=vec4(mix(vec3(.62,.36,.16),vec3(.17,.18,.215),smoothstep(0.,.4,y))*a,a*.7); }
+          gl_FragColor=vec4(mix(vec3(.44,.29,.17),vec3(.17,.18,.215),smoothstep(0.,.22,y))*a,a*.7); }
         else { if(d>1.) discard; vec2 q=u*vec2(.3,.19)+vec2(s,s*.7); float n=texture2D(N,q+vec2(t*.006,-t*.004)).r*.62+texture2D(N,q*2.1-vec2(t*.009,0.)).r*.38;
-          float a=smoothstep(.22,.8,n+.22*(1.-d))*(1.-d)*(1.-d)*(k.w<.051?.13:k.w)*1.6; float warm=smoothstep(.0,.05,k.w-.05);
-          gl_FragColor=vec4(mix(vec3(.10,.125,.18),vec3(.46,.245,.105),warm)*a,a*.62); }
+          float warm=smoothstep(.0,.05,k.w-.05), a=smoothstep(.22+.16*warm,.8,n+.22*(1.-d))*(1.-d)*(1.-d*(1.-.4*warm))*(k.w<.051?.13:k.w)*(1.6+.6*warm);
+          gl_FragColor=vec4(mix(vec3(.10,.125,.18),vec3(.4,.27,.17),warm)*a,a*.62); }
         #include <colorspace_fragment>
       }`,
   }));

@@ -28,7 +28,7 @@ export function walkVoyage(account, node) {
   const length = plan ? plan.stops.length - 3 : walks[route.realm].length - 2;
   const v = voyage(account.chart, account.heroes[account.active], route, 0, false, seed);
   if (!v) return null;
-  return { ...v, walk: true, length, first: false, omens: [] };
+  return { ...v, hall: null, walk: true, length, first: false, omens: [] };
 }
 
 export function stopName(id, p, index) {
@@ -44,11 +44,12 @@ export function walkStop(at, platforms) {
   return /^[1-9]\d*$/.test(at) && +at <= platforms.length ? +at - 1 : -1;
 }
 
-export function walkUrl(realm, court, at, wide = false, look = false, job) {
+export function walkUrl(realm, court, at, wide = false, look = false, job, stage) {
   const node = walkSite(realm, court);
   if (!node) return './';
   const query = new URLSearchParams({ explore: realm });
-  if (node.key !== 'ruler') query.set('court', node.boss);
+  if (stage) query.set('stage', stage);
+  else if (node.key !== 'ruler') query.set('court', node.boss);
   if (at === 'arena' || Number.isInteger(at) && at > 0) query.set('at', at);
   if (wide) query.set('wide', '');
   if (look) query.set('look', '');

@@ -59,11 +59,11 @@ export function nightCourt(realm, id, radius, roads) {
 
 // What stands in the cloud beside the walk. Counted back from the court, one
 // hall has a tall arcade on either hand and the next a shrine, with open sky
-// between. Along the edge, across it and up, in metres. The arm has its root,
-// the corona it carries and the height of both.
+// between. Along the edge, across it and up, in metres. The arm comes straight
+// out of the wall towards the walk: its root, what hangs from it, how far along, how high.
 const BESIDE = {
-  lampRuin: { out: 1.95, along: 4.5, from: -4.9, to: 13.9, near: .55, far: 3.35, top: 17.5, clear: 5, arm: [2.7, -4.05, -8.25, 11.2] },
-  lampNiche: { out: 1.75, along: -4, from: -7, to: -1, near: -.3, far: 3.7, top: 18.6, clear: 2, arm: [2.9, -5.85, -10.05, 11.6] },
+  lampRuin: { out: 2.6, along: -1, from: -12.9, to: 10.9, near: .45, far: 4.75, top: 15.6, clear: 5, arm: [1.5, -2.7, -10.4, 11.3] },
+  lampNiche: { out: 2.35, along: -6.2, from: -9.9, to: -2.5, near: .3, far: 7, top: 18.2, clear: 2, arm: [4.18, -.02, -6.2, 13.7] },
 };
 const FURTHEST = 9;
 // Nothing above the camera can come between it and the floor.
@@ -102,9 +102,8 @@ export function skylinePlan(lay) {
         while (edge <= rim + FURTHEST && hidesFloor(lay, m, at, edge)) edge += .75;
         const q = at(edge + m.out, m.along);
         if (edge > rim + FURTHEST || !free(q, m.clear)) continue;
-        const [u, root, end, top] = m.arm, hang = at(edge + u, end);
-        const corona = { from: end - 2.5, to: end + 2.5, near: u - 2.5, far: u + 2.5, top };
-        const arm = free(hang, 2.4) && !hidesFloor(lay, corona, at, edge) ? { root: at(edge + u, root), hang, top } : null;
+        const [root, end, along, top] = m.arm, hang = at(edge + end, along);
+        const arm = free(hang, 2.4) ? { root: at(edge + root, along), hang, top } : null;
         out.push({ kind, ...q, face: -a - side * Math.PI / 2, side, p, edge, at, arm });
       }
     }

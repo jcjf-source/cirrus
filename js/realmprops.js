@@ -16,6 +16,7 @@ const FETCH = {
   shelf: () => import('./mesh/props_shelf.js'),
   orchards: () => import('./mesh/props_orchards.js'),
   lamps: () => import('./mesh/props_lamps.js'),
+  halls: () => Promise.all([import('./mesh/props_halls.js'), import('./mesh/sockets_halls.js')]).then(([m, s]) => ((NIGHT_RECORDS.halls = s.default), m)), // the eleven stages of the lamps (lamp_halls.js)
   stair: () => import('./mesh/props_stair.js'),
   sea: () => import('./mesh/props_sea.js'),
   hours: () => import('./mesh/props_hours.js'),
@@ -30,21 +31,23 @@ const SOCKETS = {
   lamps: () => import('./mesh/sockets_lamps.js'),
   stair: () => import('./mesh/sockets_stair.js'),
 };
+export const NIGHT_RECORDS = {}; // the sockets of a set that is built with another realm's stage
+const PAINT = { halls: 'lamps' }; // whose painting a set is cut from, where it has none of its own
 const asked = {}, here = {}, mats = {}, stages = {};
 // A borrowed palette never opts a voyage into the architecture of another realm.
 // Leave a failed bundle entirely on the original scenery until the next load.
 const stageFiles = realm => SOCKETS[realm] ? [
   import('./night_stage.js'), SOCKETS[realm](), sheet(`art/prop/floor-${realm}.jpg`, true),
 ] : [];
-export const nightStage = (world, realm) => stages[realm]?.(world);
+export const nightStage = (world, realm, more) => stages[realm]?.(world, more);
 export const PROP_REALMS = Object.keys(FETCH);
 export const fetchProps = (realm) =>
   !FETCH[realm]
     ? Promise.resolve(false)
-    : (asked[realm] ??= sceneryBundle([FETCH[realm](), sheet(`art/prop/${realm}.webp`), ...stageFiles(realm)],
+    : (asked[realm] ??= sceneryBundle([FETCH[realm](), sheet(`art/prop/${PAINT[realm] ?? realm}.webp`), ...stageFiles(realm)],
         ([m, , stage, sockets, floor]) => {
-          for (const [name, parts] of Object.entries(m.default)) here[name] = { realm, parts, geo: {} };
-          if (stage) stages[realm] = world => stage.nightStage(world, realm, sockets.default, floor);
+          for (const [name, parts] of Object.entries(m.default)) here[name] = { realm: PAINT[realm] ?? realm, parts, geo: {} };
+          if (stage) stages[realm] = (world, more) => stage.nightStage(world, realm, more ? { ...sockets.default, ...more } : sockets.default, floor);
           return true;
         },
         (e) => {
@@ -84,7 +87,7 @@ export function propMat(realm, solid = false) {
   mat.onBeforeCompile = (s) => {
     if (solid) s.vertexShader = 'attribute float sway;\n' + s.vertexShader;
     else seeThrough(s);
-    if (realm === 'lamps') candlelit(s);
+    if (realm === 'lamps') candlelit(s, s.wide ? .7 : 1.05, s.wide ? [1.8, 1.05, .5] : [1.95, 1.06, .44], s.wide);
     // Blossom in the shade keeps its own pink: as dark as the shadow makes it, but not as blue
     s.vertexShader = 'varying float vPetal;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPetal=step(.001,sway);');
     s.fragmentShader = 'varying float vPetal;\n' + s.fragmentShader;

@@ -3,14 +3,18 @@
 // stone, wax and bronze can be lit by all of the flames beside them for a single look-up.
 import { T } from './gfx.js';
 
-const CELL = 0.5, REACH = 3.1; // metres. The light is gone three steps from its flame
+// Metres. Where he walks the light is gone three steps from its flame. The walls that
+// stand out over the drop take a second, wider and weaker one, as nobody fights there.
+const NEAR = [0.5, 3.1], WIDE = [1, 8.5];
 const blank = new T.DataTexture(new Uint16Array(4), 1, 1, T.RGBAFormat, T.HalfFloatType);
 blank.needsUpdate = true;
-const field = { value: blank }, box = { value: new T.Vector4(0, 0, 0, 0) };
+const maps = [NEAR, WIDE].map(([cell, reach]) => ({ cell, reach, field: { value: blank }, box: { value: new T.Vector4(0, 0, 0, 0) } }));
 
 // flames: [x, y, z, size]
 export function layCandlelight(w, flames) {
-  if (!flames?.length) return;
+  if (flames?.length) for (const m of maps) lay(w, flames, m);
+}
+function lay(w, flames, { cell: CELL, reach: REACH, field, box }) {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const [x, , z] of flames) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
   x0 -= REACH + 1; z0 -= REACH + 1;
@@ -34,23 +38,35 @@ export function layCandlelight(w, flames) {
 }
 
 // Called from a material's onBeforeCompile. `share`: how strongly it takes the light.
-export function candlelit(s, share = 1, hue = [1.9, 1.02, .4]) {
-  s.uniforms.candleField = field;
-  s.uniforms.candleBox = box;
+// wide: what the scenery takes of the wider light, if any.
+export function candlelit(s, share = 1, hue = [1.9, 1.02, .4], wide = 0) {
+  s.uniforms.candleField = maps[0].field;
+  s.uniforms.candleBox = maps[0].box;
+  if (wide) {
+    s.uniforms.candleWide = maps[1].field;
+    s.uniforms.candleWideBox = maps[1].box;
+  }
   s.vertexShader = 'varying vec3 vCandle;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
     { vec4 cw = vec4(transformed, 1.);
       #ifdef USE_INSTANCING
         cw = instanceMatrix * cw;
       #endif
       vCandle = (modelMatrix * cw).xyz; }`);
-  s.fragmentShader = 'varying vec3 vCandle; uniform sampler2D candleField; uniform vec4 candleBox;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
+  s.fragmentShader = 'varying vec3 vCandle; uniform sampler2D candleField; uniform vec4 candleBox;\n' + (wide ? 'uniform sampler2D candleWide; uniform vec4 candleWideBox;\n' : '') + s.fragmentShader.replace('#include <opaque_fragment>', `
     { vec4 cf = texture2D(candleField, (vCandle.xz - candleBox.xy) * candleBox.zw);
       if (cf.z > .002) {
         vec3 to = vec3(cf.x, cf.w - vCandle.y * cf.z, cf.y) / cf.z;
         float up = to.y / (to.y > 0. ? 1.9 : 2.7); // it climbs a wall further than it falls
         float facing = max(0., dot(normal, normalize((viewMatrix * vec4(to.x, to.y * .6, to.z, 0.)).xyz + vec3(1e-4))));
         float much = cf.z / (1. + .55 * cf.z) * exp(-up * up) * (.24 + .76 * facing);
-        outgoingLight += diffuseColor.rgb * vec3(${hue.map(v => v.toFixed(2))}) * (much * ${share.toFixed(2)});
-      } }
+        outgoingLight += diffuseColor.rgb * vec3(${hue.map(v => v.toFixed(2))}) * (much * ${share.toFixed(2)} * (1. - .45 * smoothstep(.35, .8, diffuseColor.g))); // wax has enough of its own
+      }
+      ${wide ? `cf = texture2D(candleWide, (vCandle.xz - candleWideBox.xy) * candleWideBox.zw);
+      if (cf.z > .002) {
+        vec3 to = vec3(cf.x, cf.w - vCandle.y * cf.z, cf.y) / cf.z;
+        float up = to.y / (to.y > 0. ? 3.4 : 5.);
+        float facing = max(0., dot(normal, normalize((viewMatrix * vec4(to, 0.)).xyz + vec3(1e-4))));
+        outgoingLight += diffuseColor.rgb * vec3(1.6, 1.02, .58) * (cf.z / (1.2 + cf.z) * exp(-up * up) * (.12 + .88 * facing) * ${wide.toFixed(2)} * (1. - .75 * smoothstep(.35, .8, diffuseColor.g)));
+      }` : ''} }
     #include <opaque_fragment>`);
 }
