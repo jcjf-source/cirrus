@@ -20,6 +20,8 @@ import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
 import { assignBuilds } from './build_assign.js';
 import { openSheet } from './stat_panel.js';
+import { openUpgrades, upgradesAvailable } from './forge_book.js';
+import { canImprove } from './forge_plan.js';
 import { openHold } from './hold_panel.js';
 import { isMovement, keyMap, keyText, readControls, updateMouse, updateMovement } from './controls.js';
 import { openGuide } from './field_guide.js';
@@ -1832,7 +1834,11 @@ export class UI {
       )
         .map((l) => `<li class="${l.kind} ${hit && (hit === 'up' || (hit === 'tm' && l.kind === 'base')) ? 'new' : ''}">${l.text}</li>`)
         .join('')}</ul></div><div class="seat">${seat.map((q) => this.cell(q, q.slot)).join('')}</div></div>` +
-      `<div class="scroll works">${forgeNotice(s, it)}${signatureText(it)}${this.trophy(it, L)}` +
+      `<div class="scroll works"><div class="forge-plans">
+        ${canImprove(it, il) ? `<button id="plan-upgrades" class="quiet">${glyph('forge')}Plan upgrades</button>` : ''}
+        ${upgradesAvailable(s.gear, il) && (it !== s.gear[it.slot] || Object.keys(s.gear).length > 1) ?
+          `<button id="plan-outfit" class="quiet">${glyph('outfit')}Worn outfit</button>` : ''}
+      </div>${forgeNotice(s, it)}${signatureText(it)}${this.trophy(it, L)}` +
       (has
         ? `<section><div><h4>Temper</h4><div class="pips">${Array.from({ length: D.TEMPER_MAX }, (_, i) => `<i class="${i < t ? 'on' : ''} ${hit === 'tm' && i === t - 1 ? 'new' : ''}"></i>`).join('')}</div><p>${temperPreview(it)}</p></div>${D.canTemper(it) ? pay('tm', D.temperCost(it), 'Temper', 1) : ''}</section>`
         : '') +
@@ -1869,6 +1875,8 @@ export class UI {
     };
     this.pickCells((q) => (this.sel = q));
     wireForge(this, it);
+    if ($('#plan-upgrades')) $('#plan-upgrades').onclick = () => openUpgrades(this, { item: it });
+    if ($('#plan-outfit')) $('#plan-outfit').onclick = () => openUpgrades(this);
   }
 
   /* ---------- the star chart ---------- */

@@ -25,6 +25,93 @@ async function dismiss(selector) {
   if (dialog.isConnected) await new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));
 }
 
+async function upgrades(g, view, copy, results) {
+  const s = g.s;
+  Object.assign(s, { tier: 14, shards: 22000 });
+  view.render();
+  const before = JSON.stringify(s);
+  const health = g.p.hp / g.st.life;
+  const balance = v => {
+    const input = $('#shard-limit');
+    input.value = v;
+    input.dispatchEvent(new Event('input'));
+  };
+  click('#builds');
+  click(`[data-build="${copy.index}"]`);
+  click('#upgrade-build');
+  click('#upgrade-raise');
+  click('#upgrade-temper');
+  check($('#upgrade-review').disabled && $('#upgrade-bill').textContent.includes('more'), 'An unaffordable outfit reached review');
+  click('#upgrade-budget summary');
+  for (const invalid of ['', '3.4', '-1', '22001']) {
+    balance(invalid);
+    check($('#budget-suggest').disabled && $('#upgrade-review').disabled, 'Invalid limit accepted');
+  }
+  balance('10000');
+  click('#budget-suggest');
+  check(!$('#upgrade-review').disabled && $('#budget-note').textContent.includes('score'), 'No affordable suggestion');
+  click('#upgrade-stats');
+  check($('.sheet-explain').textContent.includes('before and after'), 'Forge compared with the wrong gear');
+  await dismiss('#stat-sheet');
+  click('#upgrade-review');
+  check(document.activeElement === $('#upgrade-back'), 'A second tap could spend shards');
+  click('#upgrade-back');
+  click('#upgrade-temper');
+  check($('#upgrade-review').disabled, 'Manually exceeded the limit');
+  click('#upgrade-reset');
+  check($('#shard-limit').valueAsNumber === s.shards && $('#upgrade-review').disabled, 'Reset left a stale cap');
+  click('#upgrade-back');
+  await dismiss('#upgrade-plan');
+  check(JSON.stringify(s) === before, 'Preview spent something');
+  results.push('forge limits and cancellation');
+
+  click('#upgrade-build');
+  click('#upgrade-budget summary');
+  balance('10000');
+  click('#budget-suggest');
+  click('#upgrade-review');
+  s.shards--;
+  click('#upgrade-confirm');
+  check($('#upgrade-bill').textContent.includes('Nothing was spent') && $('#upgrade-confirm').hidden, 'Spent an old quote');
+  s.shards++;
+  check(JSON.stringify(s) === before, 'Rejected upgrade affected saved gear');
+  await dismiss('#upgrade-plan');
+  click('#upgrade-build');
+  click('#upgrade-budget summary');
+  balance('10000');
+  click('#budget-suggest');
+  click('#upgrade-review');
+  const amount = +$('#upgrade-confirm').textContent.replace(/\D/g, '');
+  const inventory = () => [ids(s.bag), ids(s.parcel), ids(Object.values(s.gear))].join(':');
+  const prior = inventory();
+  click('#upgrade-confirm');
+  await dismiss('#upgrade-plan');
+  check(amount > 0 && amount <= 10000 && s.shards === 22000 - amount, 'Budget or shard mismatch');
+  check(prior === inventory() && Math.abs(g.p.hp / g.st.life - health) < 1e-6, 'Forge healed or moved an item');
+  results.push('stale payment protection and multi-piece forge');
+
+  click('#fb');
+  click('#manage-gear');
+  const it = s.bag[0];
+  click(`#sort-list [data-item="${itemKey(it)}"]`);
+  click('#base-roll');
+  check($('.roll-hint').textContent.includes('without tempering'), 'Missing base comparison');
+  click('#forge-roll');
+  check($('.roll-cost') && $('#forge-roll').checked, 'Missing projected prices');
+  const temper = it.temper, shards = s.shards;
+  click('#store-upgrade');
+  click('#upgrade-temper');
+  click('#upgrade-review');
+  const cost = +$('#upgrade-confirm').textContent.replace(/\D/g, '');
+  click('#upgrade-confirm');
+  await dismiss('#upgrade-plan');
+  check(it.temper === 6 && temper < 6 && s.shards === shards - cost && $('#sort-message').textContent.includes('upgraded'),
+    'Stored item failed to update in the manager');
+  check(prior === inventory(), 'Stored upgrade moved gear');
+  await dismiss('#gear-manager');
+  results.push('direct forge and roll comparison from storage');
+}
+
 export async function buildPlaytest() {
   const { game, ui } = window.cirrus || {};
   if (!game?.dev || game.mode !== 'play' || game.testing || game.leaving || game.crownLive || !$('#panel').hidden || $('dialog[open]'))
@@ -175,9 +262,11 @@ export async function buildPlaytest() {
     await dismiss('#gear-manager');
     check(decode(JSON.stringify(account)).heroes[0].builds.length === 5, 'Round trip lost a build');
     results.push('multi-build assignment, scrap protection and export');
+    await upgrades(g, view, copy, results);
+    check(decode(JSON.stringify(account)).heroes[0].shards === s.shards, 'Upgraded character could not be reloaded');
     return results;
   } finally {
-    for (const id of ['#stat-sheet', '#build-pieces', '#build-assign', '#gear-manager']) await dismiss(id);
+    for (const id of ['#stat-sheet', '#upgrade-plan', '#build-pieces', '#build-assign', '#gear-manager']) await dismiss(id);
     if (!$('#panel').hidden) view.close();
     $('#pbody').replaceChildren();
     chart.hidden = hidden;

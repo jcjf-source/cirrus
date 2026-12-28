@@ -115,7 +115,8 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
         <button data-sheet="skills">Skills</button>
         <button data-sheet="powers">Powers</button>
       </div>
-      <p class="sheet-explain">${preset?.original ? 'Compared with this saved build before your edits. Your worn gear stays in place.' :
+      <p class="sheet-explain">${preset?.forge ? 'Compares the same outfit before and after these upgrades. No shards spent.' :
+        preset?.original ? 'Compared with this saved build before your edits. Your worn gear stays in place.' :
         compare ? 'Compared with your current build. Nothing is equipped by this preview.' : 'Permanent bonuses only. Select a stat to see its sources.'}</p>
       <div id="sheet-rows"></div>
     </div>`;
@@ -124,7 +125,8 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
   let tab = skill ? 'skills' : 'attributes';
   const draw = () => {
     const changes = !!$('only-changes')?.checked;
-    const html = options[tab](preview || current, preview && current, changes, skill, preset?.original ? 'Saved' : 'Equipped');
+    const previous = preset?.forge ? 'Before' : preset?.original ? 'Saved' : 'Equipped';
+    const html = options[tab](preview || current, preview && current, changes, skill, previous);
     for (const b of modal.querySelectorAll('[data-sheet]')) b.setAttribute('aria-pressed', b.dataset.sheet === tab);
     $('sheet-rows').innerHTML = html || '<p class="sheet-explain">No changes in this category.</p>';
   };

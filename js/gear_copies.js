@@ -4,6 +4,7 @@
 import { MYTHICS, raiseItem, statsOf } from './items.js';
 import { crafted, inBuild } from './inventory.js';
 import { wanted } from './wanted.js';
+import { temperLimit } from './forge_plan.js';
 
 const powers = new Map(MYTHICS.map(m => [m.id, m]));
 
@@ -25,7 +26,7 @@ export function baseRoll(it, level) {
 const best = (rows, key) => rows.reduce((highest, r) =>
   r[key] > highest[key] || r[key] === highest[key] && r.preserving && !highest.preserving ? r : highest);
 
-export function gearCopies(hero) {
+export function gearCopies(hero, forgeLevel = 0) {
   const score = gear => statsOf(gear, hero.talents, hero.lvl).worth;
   const worn = score(hero.gear);
   const rate = it => score({ ...hero.gear, [it.slot]: it }) / worn;
@@ -56,12 +57,22 @@ export function gearCopies(hero) {
     if (rows.length < 2) continue;
     // Don't throw out a fine low-level find just because the player has
     // already paid to raise or temper another. Use the real forge formula.
-    for (const row of rows) row.potential = rate(baseRoll(row.it, group.level));
+    for (const row of rows) {
+      const base = baseRoll(row.it, group.level);
+      row.potential = rate(base);
+      // The best untempered roll can change at +6. The real forge may
+      // also have a different ceiling than the strongest drop on hand.
+      const level = forgeLevel || group.level;
+      const ready = level === group.level ? base : baseRoll(row.it, level);
+      ready.temper = temperLimit(ready);
+      row.forged = rate(ready);
+    }
     group.best = best(rows, 'value');
     group.roll = best(rows, 'potential');
+    group.peak = best(rows, 'forged');
     for (const row of rows) {
-      row.spare = !row.preserving && row !== group.best && row !== group.roll &&
-        Number.isFinite(row.value) && Number.isFinite(row.potential);
+      row.spare = !row.preserving && row !== group.best && row !== group.roll && row !== group.peak &&
+        Number.isFinite(row.value) && Number.isFinite(row.potential) && Number.isFinite(row.forged);
     }
   }
   return { stored, byItem, groups };
@@ -83,7 +94,7 @@ export function toLearn(rows) {
 // A pickup may skip the bag, never the player's ownership. Include only
 // matching rolls in this check, in their usual worn → bag → hold order.
 // The new piece comes last so it cannot displace a tie.
-export function stowDrop(hero, it) {
+export function stowDrop(hero, it, forgeLevel) {
   if (hero.stowCopies !== true || it.champion || !hero.gear[it.slot]) return false;
   const key = copyKey(it);
   if (!key) return false;
@@ -91,5 +102,5 @@ export function stowDrop(hero, it) {
   const bag = hero.bag.filter(match), parcel = hero.parcel.filter(match);
   if (!bag.length && !parcel.length && !match(hero.gear[it.slot])) return false;
   parcel.push(it);
-  return !!gearCopies({ ...hero, bag, parcel }).byItem.get(it).spare;
+  return !!gearCopies({ ...hero, bag, parcel }, forgeLevel).byItem.get(it).spare;
 }

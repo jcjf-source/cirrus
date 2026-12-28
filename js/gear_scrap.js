@@ -28,13 +28,14 @@ function caution(row, last) {
   if (upgrade) return 'Upgrade';
   if (group.best === row) return 'Best now';
   if (group.roll === row) return 'Best base roll';
+  if (group.peak === row) return 'Best after forging';
   return '';
 }
 
-export function reviewStoredScrap(s, items) {
+export function reviewStoredScrap(s, items, forgeLevel) {
   const wanted = new Set(items);
   if (!items.length || wanted.size !== items.length) return null;
-  const stock = gearCopies(s);
+  const stock = gearCopies(s, forgeLevel);
   if (stock.byItem.size !== contents(s).length) return null;
   // Keep the comparison order from the manager, including adjacent copies.
   const rows = items.map(it => stock.byItem.get(it));
