@@ -25,6 +25,53 @@ async function dismiss(selector) {
   if (dialog.isConnected) await new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));
 }
 
+async function editChoices(g, results) {
+  const hero = g.s;
+  const active = () => JSON.stringify([{ ...hero, builds: [] }, g.p.hp, g.p.cds, g.p.leaps, g.p.flasks]);
+  const before = active(), old = buildAt(hero, 5);
+  click('[data-part=stars]');
+  click('#edit-section');
+  click('#star-book');
+  click('[data-star=wK2]');
+  await dismiss('#star-guide');
+  click('#chart-route');
+  click('#star-route-apply');
+  await dismiss('#star-review');
+  click('#choice-preview');
+  check($('.sheet-explain').textContent.includes('before your edits'), 'Star comparison lost the saved outfit');
+  await dismiss('#stat-sheet');
+  click('#star-undo');
+  check($('#choice-save').disabled, 'Undo left a changed draft');
+  click('#chart-route');
+  click('#star-route-apply');
+  await dismiss('#star-review');
+  click('#choice-close');
+  check($('#choice-page').inert && !$('#choice-discard').hidden, 'Closed an unsaved chart');
+  click('#choice-cancel');
+  click('#choice-save');
+  await dismiss('#build-choices');
+  const saved = buildAt(hero, 5);
+  check(!old.stars.includes('wK2') && saved.stars.includes('wK2') && active() === before, 'Chart draft changed the active hero');
+  results.push('draft a route, compare, undo and save a chart');
+
+  click('[data-part=skills]');
+  click('#edit-section');
+  click('#choice-page .pick [data-k=leap]');
+  click('#choice-page [data-m=twice]');
+  click('#choice-page [data-gem=verse][data-dark="0"]');
+  check(active() === before && !saved.socket, 'A draft applied Leap early');
+  click('#choice-save');
+  await dismiss('#build-choices');
+  click('[data-part=stars]');
+  click('[data-edit=replace]');
+  click('#save-section');
+  const next = buildAt(hero, 5);
+  check(active() === before && wearingBuild(hero, next, 'stars') && next.mods.leap === 'twice' &&
+    next.socket?.skill === 'leap' && next.socket.id === 'verse' && next.name === old.name &&
+    JSON.stringify(next.gear) === JSON.stringify(old.gear), 'Replacing stars overwrote another section');
+  results.push('draft a socket and form, then replace only stars');
+}
+
 async function upgrades(g, view, copy, results) {
   const s = g.s;
   Object.assign(s, { tier: 14, shards: 22000 });
@@ -270,6 +317,7 @@ export async function buildPlaytest() {
     check(!$('#wear-build').disabled && !missing.gear.boots && missing.gear.helm === worn.helm.id, 'Broken slots failed to repair');
     stillWorn();
     results.push('repair unavailable gear');
+    await editChoices(g, results);
 
     click('[data-build="2"]');
     click('[data-part=stars]');
@@ -316,7 +364,8 @@ export async function buildPlaytest() {
     check(decode(JSON.stringify(account)).heroes[0].shards === s.shards, 'Upgraded character could not be reloaded');
     return results;
   } finally {
-    for (const id of ['#stat-sheet', '#roll-finder', '#upgrade-plan', '#build-pieces', '#build-assign', '#gear-manager']) await dismiss(id);
+    for (const id of ['#stat-sheet', '#star-review', '#star-guide', '#build-choices', '#roll-finder', '#upgrade-plan',
+      '#build-pieces', '#build-assign', '#gear-manager']) await dismiss(id);
     if (!$('#panel').hidden) view.close();
     $('#pbody').replaceChildren();
     chart.hidden = hidden;

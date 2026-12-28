@@ -208,6 +208,9 @@ for (const [a, b] of STAR_LINKS) {
 for (const list of neighbours.values()) Object.freeze(list);
 export const starNear = k => neighbours.get(k) || [];
 
+export const canChartStar = (hero, key) =>
+  !hero.talents[key] && hero.pts > 0 && starNear(key).some(k => hero.talents[k]);
+
 export function starArm(k) {
   return k === 'root' ? k : k === 'hK' ? 'c' : k === 'pK' ? 't' : k[0];
 }

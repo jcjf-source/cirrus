@@ -261,8 +261,7 @@ export const Campaign = (Base) =>
 
     /* ---------- the star chart ---------- */
     canChart(k) {
-      const t = this.s.talents;
-      return !t[k] && this.s.pts > 0 && D.starNear(k).some((q) => t[q]);
+      return D.canChartStar(this.s, k);
     }
     refreshStarStats() {
       // Keep the same life fraction through both directions of a respec.

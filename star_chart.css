@@ -61,6 +61,19 @@
 @media (max-width: 439px) and (min-height: 625px) {
   .v-stars { grid-template-rows: minmax(0, 1fr) clamp(225px, 33vh, 272px); }
 }
+@media (max-width: 439px) and (max-height: 435px) {
+  .v-stars { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 43%; }
+  .star.card { border-top: none; border-left: 1px solid #e9bd6c66; }
+}
+@container (max-width: 213px) {
+  .star-tools { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .star-tools button, #find-star { min-height: 30px; grid-column: span 2; }
+  #find-star, #star-book { grid-column: span 3; }
+  .star-actions { gap: 3px; }
+  .star-actions button { padding-inline: 3px; font-size: 13px; }
+  .star-story h3 { overflow-wrap: anywhere; font-size: 17px; }
+  .star-actions.route button { overflow-wrap: anywhere; }
+}
 @media (max-height: 520px) {
   #star-undo { min-height: 34px; font-size: 14px; padding: 5px 7px; }
   #star-undo small { display: none; }
