@@ -3,6 +3,7 @@
 import { ARMS, TALENTS, STAR_LINKS, starArm, starNear, starPath, starPlan, starStep } from './stars.js';
 import { starCrest, starCount as points, starReading } from './star_preview.js';
 import { starBook, reviewStars } from './star_book.js';
+import { reassignStars } from './star_exchange.js';
 import { reportsOf } from './combat_report.js';
 import { lastStarResult } from './star_results.js';
 import { openSheet } from './stat_panel.js';
@@ -32,13 +33,15 @@ function details(ui, goal, path, plan) {
   const onward = path.length && path[0] !== k;
   const spent = Object.keys(s.talents).length - 1;
   const left = path.length - s.pts;
-  const state = owned ? 'Charted' : !onward ? (s.pts ? 'Costs 1 star' : 'Earn a star to chart this') : '';
+  const trade = !owned && k === goal && spent && left > 0 && starPath({ root: 1 }, k).length <= spent + s.pts;
+  const state = owned ? 'Charted' : !onward ? (s.pts || trade ? 'Costs 1 star' : 'Earn a star to chart this') : '';
   const price = path.length > 1 || (path.length && goal !== k)
     ? 'Path costs ' + points(path.length) + (left > 0 ? ' · Need ' + left + ' more' : '') : '';
   const next = onward && k === goal;
   const action = k === 'root' ? '<button class="main" id="star-browse">Browse stars</button>' :
     owned && onward ? '<button class="main" id="next-star">Show next star</button>' :
     owned ? `<button id="refund-star" class="main">${plan.cost === -1 ? 'Refund star' : 'Refund ' + points(-plan.cost)}</button>` :
+    trade ? `<button class="main" id="reassign-stars" aria-haspopup="dialog">Reassign stars</button>${next ? '<button class="quiet" id="chart-route">View path</button>' : ''}` :
     onward ? `${next ? `<button id="chart-route" class="${left > 0 ? 'quiet' : 'main'}">${left > 0 ? 'View path' : 'Chart ' + points(path.length)}</button>` : ''}
       <button class="${!next || left > 0 ? 'main' : 'quiet'}" id="next-star" aria-label="Show next star, ${TALENTS[path[0]].name}">${next ? 'Next star' : 'Show next star'}</button>` :
     `<button id="tk" class="main" ${ui.g.canChart(k) ? '' : 'disabled'}>Chart this star</button>`;
@@ -72,7 +75,8 @@ export function starPanel(ui) {
     `<div class="star-space">
       <div class="sky">
         <svg id="chart" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Star chart" aria-describedby="star-help"></svg>
-        ${ui.starUndo ? `<button id="star-undo" class="quiet" aria-label="Undo last star change">Undo <small>${Math.abs(ui.starUndo.cost)} ${ui.starUndo.cost > 0 ? 'spent' : 'back'}</small></button>` : ''}
+        ${ui.starUndo ? `<button id="star-undo" class="quiet" aria-label="Undo last star change">Undo <small>${ui.starUndo.kind === 'trade' ? 'Reassignment' :
+          Math.abs(ui.starUndo.cost) + (ui.starUndo.cost > 0 ? ' spent' : ' back')}</small></button>` : ''}
       </div>
       <div class="star-tools" role="group" aria-label="Chart controls">
         ${finder(s)}
@@ -97,7 +101,7 @@ export function starPanel(ui) {
   function commit(plan, undo = false) {
     if (!ui.g.applyStarPlan(plan, undo)) return false;
     ui.starUndo = undo ? null : plan;
-    ui.lit = (plan.cost > 0) !== undo ? plan.keys : null;
+    ui.lit = undo ? plan.removed : plan.gained;
     ui.render();
     $('#chart .sel').focus({ preventScroll: true });
     return true;
@@ -125,6 +129,7 @@ export function starPanel(ui) {
     if ($('#star-goal')) $('#star-goal').onclick = () => choose(goal);
     for (const step of card.querySelectorAll('[data-step]')) step.onclick = () => choose(step.dataset.step, true);
     if ($('#tk')) $('#tk').onclick = () => commit(plan);
+    if ($('#reassign-stars')) $('#reassign-stars').onclick = () => reassignStars(ui, k, commit);
     if ($('#star-stats')) $('#star-stats').onclick = () =>
       openSheet(ui.g, { preset: { name: (plan.cost < 0 ? 'Refund ' : 'Path to ') + TALENTS[k].name, change: { talents: plan.after } } });
     if ($('#star-browse')) $('#star-browse').onclick = () => starBook(ui, choose, 'all');

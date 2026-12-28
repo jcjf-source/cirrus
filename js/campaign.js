@@ -279,7 +279,7 @@ export const Campaign = (Base) =>
     applyStarPlan(plan, undo = false) {
       if (!plan || !(undo ? plan.undo(this.s) : plan.apply(this.s))) return false;
       this.refreshStarStats();
-      sfx((plan.cost > 0) !== undo ? 'star' : 'refundstars');
+      sfx((undo ? plan.removed : plan.gained).length ? 'star' : 'refundstars');
       this.save();
       return true;
     }

@@ -244,11 +244,55 @@ export function starRefund(talents, target) {
   return [target, ...Object.keys(talents).filter(k => k !== target && talents[k] && !connected.has(k))];
 }
 
+// While trading, an existing star can be reconnected from the opposite
+// side of a loop. Count only new purchases, then favour the shorter route.
+// Do not introduce a second keystone to reach the one the player chose.
+function tradeRoute(before, target, cuts, maxPoints) {
+  const pending = [{ k: target, path: [target], added: 1 }];
+  const seen = new Map();
+  while (pending.length) {
+    pending.sort((a, b) => a.added - b.added || a.path.length - b.path.length);
+    const { k, path, added } = pending.shift();
+    if (seen.get(k) <= path.length) continue;
+    seen.set(k, path.length);
+    for (const next of starNear(k)) {
+      if (next === 'root') return path;
+      if (path.length >= maxPoints || cuts.has(next) || (TALENTS[next].key && !before[next])) continue;
+      if (seen.get(next) <= path.length + 1) continue;
+      pending.push({ k: next, path: [next, ...path], added: added + (before[next] ? 0 : 1) });
+    }
+  }
+  return null;
+}
+
+export function tradeStars(hero, target, release = []) {
+  const before = hero.talents;
+  if (!before.root || typeof target !== 'string' || !Object.hasOwn(TALENTS, target) ||
+      before[target] || !Array.isArray(release)) return null;
+  const cuts = new Set(release);
+  if (cuts.size !== release.length || release.some(k =>
+    typeof k !== 'string' || k === 'root' || !Object.hasOwn(TALENTS, k) || !before[k])) return null;
+  const owned = Object.keys(before).filter(k => before[k] && k !== 'root');
+  const total = hero.pts + owned.length;
+  if (!total) return null;
+  const path = tradeRoute(before, target, cuts, total);
+  if (!path) return null;
+  const keep = new Set([...path, ...owned.filter(k => !cuts.has(k))]);
+  const reached = new Set(['root']);
+  for (const k of reached) for (const next of starNear(k)) if (keep.has(next)) reached.add(next);
+  const removed = owned.filter(k => !reached.has(k));
+  const gained = path.filter(k => !before[k]);
+  const after = { ...before };
+  for (const k of removed) delete after[k];
+  for (const k of gained) after[k] = 1;
+  return changeStars(hero, 'trade', target, gained, removed, after);
+}
+
 // Preview the entire change, even if the player has too few points.
 // The confirmation and one-shot undo both require the original hero and
 // expected allocation. A save, build swap or level up cannot mint points.
 export function starPlan(hero, kind, target) {
-  const before = { ...hero.talents }, pts = hero.pts;
+  const before = hero.talents;
   const keys = kind === 'route' ? starPath(before, target) :
     kind === 'refund' ? starRefund(before, target) :
     kind === 'reset' ? Object.keys(before).filter(k => k !== 'root' && before[k]) : [];
@@ -258,13 +302,21 @@ export function starPlan(hero, kind, target) {
     if (kind === 'route') after[k] = 1;
     else delete after[k];
   }
-  const cost = (kind === 'route' ? 1 : -1) * keys.length;
+  return changeStars(hero, kind, target, kind === 'route' ? keys : [], kind === 'route' ? [] : keys, after);
+}
+
+function changeStars(hero, kind, target, gained, removed, after) {
+  const before = { ...hero.talents }, pts = hero.pts;
+  const cost = gained.length - removed.length;
+  const keys = gained.length ? gained : removed;
   const matches = (s, talents, points) => s === hero && s.pts === points &&
     Object.keys(s.talents).length === Object.keys(talents).length &&
     Object.keys(talents).every(k => s.talents[k] === talents[k]);
   let pending = true, active = false;
   return {
-    kind, target, keys, cost, after: Object.freeze(after), affordable: pts >= cost,
+    kind, target, keys, cost, gained: Object.freeze(gained), removed: Object.freeze(removed),
+    after: Object.freeze(after), affordable: pts >= cost,
+    current: s => pending && matches(s, before, pts),
     apply(s) {
       if (!pending || pts < cost || !matches(s, before, pts)) return false;
       s.talents = { ...after };

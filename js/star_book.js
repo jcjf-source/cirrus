@@ -7,7 +7,7 @@ import { openSheet } from './stat_panel.js';
 const scopes = { keys: 'Keystones', bright: 'Bright', all: 'All', owned: 'Charted' };
 const crest = k => `<img src="${starCrest(k)}" alt="" draggable="false">`;
 
-function dialog(id, title, content) {
+export function starDialog(id, title, content) {
   const box = document.createElement('dialog');
   box.id = id;
   box.setAttribute('aria-labelledby', id + '-title');
@@ -23,7 +23,7 @@ export function starBook(ui, choose, initial = 'keys') {
   if (document.getElementById('star-guide')) return;
   const hero = ui.g.s;
   let scope = initial;
-  const box = dialog('star-guide', 'Find a star', `
+  const box = starDialog('star-guide', 'Find a star', `
     <div class="guide-controls">
       <div class="guide-query">
         <input type="search" id="star-search" maxlength="64" aria-label="Search stars by name, skill or effect"
@@ -107,7 +107,7 @@ export function reviewStars(ui, plan, commit) {
   const title = (refund ? 'Refund ' : 'Path to ') + name;
   const reason = refund ? 'These stars would lose their connection to Duskborn. Connected stars and saved builds stay in place.' :
     'Chart the shortest path in one go. Each star costs one point.';
-  const box = dialog('star-review', title, `
+  const box = starDialog('star-review', title, `
     <div class="route-body scroll"><p>${reason}</p>
       <ol>${keys.map(k => `<li class="${TALENTS[k].key ? 'major' : ''}">${crest(k)}
         <div><b>${TALENTS[k].name}</b> <small>${ARMS[starArm(k)]}</small><p>${TALENTS[k].text}</p></div></li>`).join('')}</ol>
