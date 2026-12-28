@@ -125,7 +125,11 @@ Open **Gear → Stats** to inspect your Gladiator. Expand a stat to see the item
 
 Choose **Gear → Builds** to save up to six named builds per Gladiator. The preview shows the outfit, permanent stat changes, active sets, stars, skill modifiers and fragment face. Equipping a build preserves your current life percentage, Umbra and cooldowns. Points earned since you saved it remain available.
 
-**Full build** restores all four parts. **Gear** changes just your outfit. **Stars** tries a route on your current gear. **Skills** switches skill modifiers and the fragment together. Check the preview before equipping. **Copy** starts a separate version in the first open slot. **Replace** overwrites the entire saved build with what you are wearing.
+**Full build** restores all four parts. **Gear** changes just your outfit. **Stars** tries a route on your current gear. **Skills** switches skill modifiers and the fragment together. Check the preview before equipping. **Copy** starts a separate version in the first open slot.
+
+**Equip** applies the selected section to your hero. **Replace** goes the other way. It saves your current choices into that section of the named build. Select **Full build** first to replace everything.
+
+**Stars → Edit stars** opens the saved chart. Try a different keystone, reassign points, refund a branch or undo the last change. **Skills → Edit skills** lets you change the forms and fragment in the saved build. **Compare stats** shows the difference from that saved build. Saving the draft leaves your active hero untouched. If an unrelated section is unavailable, the editor tells you which current choices it used for the preview.
 
 **Edit gear** or tap a saved piece to choose a replacement from your bag, the hold or your current outfit. Search by name, power or affix. The percentages estimate the change against your draft. **Compare stats** checks all your edits against the original build, including its stars and set bonuses. Save to update the build while keeping your current outfit. A missing piece or a duplicate item number can be fixed here without redoing the whole build.
 

@@ -7,6 +7,7 @@ import { glyph, itemArt, omenArt, skillArt } from './icons.js';
 import { numerals } from './build_assign.js';
 import { editBuildGear } from './build_editor.js';
 import { draftSection } from './build_sections.js';
+import { editBuildChoices } from './build_choices.js';
 import { openUpgrades, upgradesAvailable } from './forge_book.js';
 import { canFindRolls } from './gear_rolls.js';
 import { rollFinder } from './roll_finder.js';
@@ -82,7 +83,8 @@ const notes = { all: '', gear: 'Keep your stars, skills and fragment.', stars: '
 const actions = (current, reason, part, free, upgrades) =>
   `<div class="build-actions">
     <button class="main" id="wear-build" ${current || reason ? 'disabled' : ''}>${current ? 'Equipped' : 'Equip ' + targets[part]}</button>
-    ${part === 'all' || part === 'gear' ? '<button id="edit-pieces">Edit gear</button>' : ''}
+    ${part === 'all' || part === 'gear' ? '<button id="edit-pieces">Edit gear</button>' :
+      `<button id="edit-section" aria-haspopup="dialog" ${reason ? 'disabled' : ''}>Edit ${part}</button>`}
     ${upgrades ? '<button id="upgrade-build">Upgrade</button>' : ''}
   </div>
   <div class="build-manage">
@@ -206,6 +208,7 @@ export function buildBook(ui) {
   };
   for (const button of root.querySelectorAll('#edit-pieces, [data-slot-edit]')) button.onclick = () =>
     editBuildGear(ui, b, button.dataset.slotEdit, saved);
+  if ($('edit-section')) $('edit-section').onclick = () => editBuildChoices(ui, b, part, saved);
   if ($('better-build')) $('better-build').onclick = () =>
     rollFinder(ui, { index: i, done: text => {
       ui.keep();

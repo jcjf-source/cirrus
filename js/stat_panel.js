@@ -107,7 +107,7 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
     <div class="sheet-scroll scroll">
       <div class="sheet-heading">${art}<div>
         <small>Level ${hero.lvl} · Threat ${g.threat + 1}</small>
-        <h3>${compare ? 'Preview · ' + name : 'Equipped'}</h3></div>
+        <h3>${compare ? 'Preview · ' + name : g.draftName ? 'Draft · ' + g.draftName : 'Equipped'}</h3></div>
         ${compare ? `<label><input type="checkbox" id="only-changes"> Changes only</label>` : ''}
       </div>
       <div class="sheet-tabs" role="group" aria-label="Stat categories">
@@ -117,6 +117,7 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
       </div>
       <p class="sheet-explain">${preset?.forge ? 'Compares the same outfit before and after these upgrades. No shards spent.' :
         preset?.original ? 'Compared with this saved build before your edits. Your worn gear stays in place.' :
+        g.draftName ? 'Using the draft of ' + g.draftName + '. Your active build stays the same.' :
         compare ? 'Compared with your current build. Nothing is equipped by this preview.' : 'Permanent bonuses only. Select a stat to see its sources.'}</p>
       <div id="sheet-rows"></div>
     </div>`;
@@ -125,7 +126,7 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
   let tab = skill ? 'skills' : 'attributes';
   const draw = () => {
     const changes = !!$('only-changes')?.checked;
-    const previous = preset?.forge ? 'Before' : preset?.original ? 'Saved' : 'Equipped';
+    const previous = preset?.forge ? 'Before' : preset?.original ? 'Saved' : g.draftName ? 'Draft' : 'Equipped';
     const html = options[tab](preview || current, preview && current, changes, skill, previous);
     for (const b of modal.querySelectorAll('[data-sheet]')) b.setAttribute('aria-pressed', b.dataset.sheet === tab);
     $('sheet-rows').innerHTML = html || '<p class="sheet-explain">No changes in this category.</p>';

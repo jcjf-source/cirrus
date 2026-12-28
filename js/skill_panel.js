@@ -160,13 +160,13 @@ function showSocket(id) {
   active?.scrollIntoView({ block: 'nearest' });
 }
 
-export function skillPanel(ui) {
+export function skillPanel(ui, { body = $('#pbody'), purse = $('#purse'), draft = false } = {}) {
   const g = ui.g, h = g.s, id = (ui.skill ??= ORDER[0]);
-  $('#purse').innerHTML = `<button id="jump-reliquary" class="quiet" aria-controls="reliquary">
+  purse.innerHTML = `<button id="jump-reliquary" class="quiet" aria-controls="reliquary">
     ${h.socket ? omenArt(h.socket.id) : glyph('reliquary')}Reliquary<span> · ${g.conquest.fragments.length} / ${Object.keys(FRAGMENTS).length}</span></button>`;
-  $('#pbody').innerHTML = skills(ui, id) +
+  body.innerHTML = skills(ui, id) +
     `<div class="scroll book">${forms(ui, id)}${reliquary(g, id)}</div>`;
-  if (!$('#panel').inert && newSkill(h, id)) {
+  if (!draft && !$('#panel').inert && newSkill(h, id)) {
     $('.pick .on').scrollIntoView({ block: 'nearest' });
     seenSkill(ui, id);
   }
@@ -187,11 +187,14 @@ export function skillPanel(ui) {
     focusSection($('#skill-sheet'), '#skill-name');
   };
   $('#skill-sheet').onclick = () => openSheet(g, { skill: id });
-  for (const b of $$('#reliquary [data-site]')) b.onclick = () => ui.voyage(NODES[b.dataset.site], false);
+  for (const b of $$('#reliquary [data-site]')) {
+    if (draft) b.remove();
+    else b.onclick = () => ui.voyage(NODES[b.dataset.site], false);
+  }
   for (const b of $$('#reliquary [data-fit]')) b.onclick = () => pick(b.dataset.fit, b.dataset.fragment);
   for (const b of $$('#reliquary [data-gem]')) b.onclick = () => {
     if (!chooseFragment(h, g.conquest, b.dataset.gem, id, b.dataset.dark === '1')) return;
-    g.save();
+    if (!draft) g.save();
     sfx(h.socket ? 'socket' : 'unsocket');
     ui.keep();
     $('#reliquary [data-k="' + b.dataset.k + '"]')?.scrollIntoView({ block: 'nearest' });
@@ -208,10 +211,12 @@ export function skillPanel(ui) {
   for (const b of $$('.mods button')) b.onclick = () => {
     const before = h.mods[id], mod = b.dataset.m;
     h.mods[id] = before === mod ? null : mod;
-    h.tips.l_shape = 1;
-    if (id === 'leap') syncLeap(g.p, before, h.mods[id], g.cdOf('leap'));
+    if (!draft) {
+      h.tips.l_shape = 1;
+      if (id === 'leap') syncLeap(g.p, before, h.mods[id], g.cdOf('leap'));
+      g.save();
+    }
     sfx(h.mods[id] ? 'shape' : 'unshape');
-    g.save();
     ui.keep();
   };
 }

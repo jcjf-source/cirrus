@@ -10,7 +10,6 @@ import { openSheet } from './stat_panel.js';
 import { sfx } from './audio.js';
 import { clamp } from './gfx.js';
 
-const $ = s => document.querySelector(s);
 const entries = Object.entries(TALENTS);
 const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
@@ -66,12 +65,13 @@ function details(ui, goal, path, plan) {
   </div>`;
 }
 
-export function starPanel(ui) {
+export function starPanel(ui, body = document.getElementById('pbody')) {
+  const $ = selector => body.querySelector(selector);
   const { s } = ui.g;
   const can = k => ui.g.canChart(k);
   if (!TALENTS[ui.star]) ui.star = Object.keys(TALENTS).find(can) || 'root';
   if (!TALENTS[ui.starGoal] || s.talents[ui.starGoal]) ui.starGoal = ui.star;
-  $('#pbody').innerHTML =
+  body.innerHTML =
     `<div class="star-space">
       <div class="sky">
         <svg id="chart" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Star chart" aria-describedby="star-help"></svg>
@@ -87,7 +87,7 @@ export function starPanel(ui) {
       </div>
     </div>
     <aside class="card star" aria-labelledby="star-name"></aside>`;
-  const box = $('#chart'), card = $('#pbody .star');
+  const box = $('#chart'), card = $('.star');
   const choose = (k, follow = false) => {
     if (!TALENTS[k]) return;
     ui.star = k;
@@ -96,7 +96,7 @@ export function starPanel(ui) {
     update();
     box.querySelector('.sel').focus({ preventScroll: true });
   };
-  const panTo = drawChart(ui, box, can, choose);
+  const panTo = drawChart(ui, box, can, choose, $);
   if (box.clientWidth < 286) $('#find-star').options[0].textContent = 'Find';
   function commit(plan, undo = false) {
     if (!ui.g.applyStarPlan(plan, undo)) return false;
@@ -169,7 +169,7 @@ export function starPanel(ui) {
   update();
 }
 
-function drawChart(ui, box, can, choose) {
+function drawChart(ui, box, can, choose, $) {
   const s = ui.g.s,
     T0 = TALENTS,
     W = box.clientWidth || 360,
