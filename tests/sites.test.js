@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { NODES, REGIONS, OBJECTIVES, objectiveText } from '../js/atlas.js';
 import { practiceCrew } from '../js/practice.js';
 import { FOES } from '../js/data.js';
-import { siteObjective, freeSpace, secretHint, localWaves, champions, procession, sentries } from '../js/sites.js';
+import { siteObjective, freeSpace, secretHint, localWaves, champions, procession, sentries, tideGuards } from '../js/sites.js';
 
-test('14 local missions keep their IDs and use direct practice without changing the crew', () => {
-  const sites = [...REGIONS.shelf, ...REGIONS.orchards].filter(n => !n.boss);
-  assert.equal(sites.length, 14);
-  assert.equal(new Set(sites.map(objectiveText)).size, 14);
+const local = ['shelf', 'orchards', 'lamps', 'stair'];
+test('28 local missions keep their IDs and use direct practice without changing the crew', () => {
+  const sites = local.flatMap(id => REGIONS[id]).filter(n => !n.boss);
+  assert.equal(sites.length, 28);
+  assert.equal(new Set(sites.map(objectiveText)).size, 28);
+  assert.equal(new Set(sites.map(n => n.name)).size, 28);
   for (const n of sites) {
     assert.ok(siteObjective(n));
     assert.notEqual(objectiveText(n), OBJECTIVES[n.key]);
@@ -19,13 +21,14 @@ test('14 local missions keep their IDs and use direct practice without changing 
     assert.equal(account.heroes[0].node, n.id);
   }
   assert.equal(objectiveText(NODES['sea.clue']), OBJECTIVES.clue);
-  assert.notEqual(secretHint('shelf'), secretHint('orchards'));
+  assert.equal(new Set(local.map(secretHint)).size, 4);
   assert.equal(secretHint('sea'), 'Seek the three signs.');
 });
 
 test('local landing parties, champions and escorts all use existing combat types', () => {
-  for (const realm of ['shelf', 'orchards']) {
+  for (const realm of local) {
     for (const k of [...champions[realm], ...procession(realm + '.east')]) assert.ok(FOES[k]);
+    for (const k of tideGuards[realm + '.tide'] ?? []) assert.ok(FOES[k]);
     for (let i = 0; i < 9; i++) {
       const { how, swarm, ...pack } = sentries(realm + '.watch', i);
       assert.ok(how);

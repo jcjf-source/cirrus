@@ -208,6 +208,17 @@ The full prototype remains available here, including 12 realms, 144 sites and al
 
 The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the [scenery packs](concept-art/realms/lamps-and-choir/README.md) include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
 
+The two regions have 14 missions of their own in Practice. Use [the Tithe Door](http://localhost:8000/?dev=lamps.arrival) to learn how to carry a flame. [First Breath](http://localhost:8000/?dev=stair.arrival) introduces the bells. The same gestures can interrupt an escort, repair an altar or soften up a champion. Both riddles have visual cues and work with muted sound.
+
+| Mission | The Thousand Lamps | The Choir Stair |
+| --- | --- | --- |
+| Two waves | [Waxworks](http://localhost:8000/?dev=lamps.west) | [The Rehearsal](http://localhost:8000/?dev=stair.west) |
+| Altar | [The Last Taper](http://localhost:8000/?dev=lamps.watch) | [The Open Book](http://localhost:8000/?dev=stair.watch) |
+| Procession | [The Vigil](http://localhost:8000/?dev=lamps.east) | [The Bell Walk](http://localhost:8000/?dev=stair.east) |
+| The Tide | [The Spindle](http://localhost:8000/?dev=lamps.tide) | [The Pendulum](http://localhost:8000/?dev=stair.tide) |
+| Champions | [The Unlit Nave](http://localhost:8000/?dev=lamps.gate) | [Final Refrain](http://localhost:8000/?dev=stair.gate) |
+| Riddle | [The Shadow Play](http://localhost:8000/?dev=lamps.clue) | [The Silent Keys](http://localhost:8000/?dev=stair.clue) |
+
 **Wide view** in the Firmament keeps the whole court in frame during a fight. Press **O** to switch cameras while playing, or add `&wide` to a Practice link such as [the Nine Doves](http://localhost:8000/?dev=doves&wide) or [the banquet](http://localhost:8000/?dev=banquet&wide). Both views use the same controls, timings and collision.
 
 To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Front, side, back and blade views use a separate mannequin.
@@ -313,7 +324,8 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/boss_shelf.js`, `js/shelfcues.js`, `js/shelfrig.js`, `js/shelfmaps.js` | Painted models, poses and rig attachments for the four Shelf bosses |
 | `js/boss_widow.js`, `js/boss_pippin.js`, `js/orchard*.js`, `js/trellis.js` | Widow and Pippin, breakable trellises, strands and the detachable seed |
 | `js/boss_gleaner.js`, `js/boss_banquet.js`, `js/local_maw.js` | The Gleaner’s harvest, the Guest’s jaws and the Maw’s bite and chew poses |
-| `js/boss_lamps.js`, `js/boss_stair.js`, `js/night*.js` | Bodies and attack poses for the eight painted bosses of the Thousand Lamps and the Choir Stair |
+| `js/boss_lamps.js`, `js/boss_stair.js` | Bodies and attack poses for the eight painted bosses of the Thousand Lamps and the Choir Stair |
+| `js/night_sites.js`, `js/night_traps.js`, `js/night_riddles.js`, `js/night_rules.js`, `js/ritual_props.js` | Lamps, bells, hazards and riddle courts for the two Practice regions |
 | `js/realmprops.js`, `js/mesh/props_*.js`, `art/prop/` | Scenery loaded per realm, shared materials, batched placements and animated water |
 | `js/stands.js`, `js/mesh/stand_*.js`, `art/prop/stand_*.webp` | The saint, the guardian angel, the haetae, the hart, the elder tree and the altar of the old dark, each sculpted to its own painting. Loaded only for the islands that show them |
 | `js/weeper.js`, `js/mesh/weeper.js` | The colossal weeping marble head in the Hall of Thank-Yous, with the stones and the length of gold ring that broke off with it. Loaded only for a voyage that passes it |
@@ -454,7 +466,7 @@ For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) s
 await (await import('./tools/playtest.mjs')).playtest()
 ```
 
-This runs all 66 fights, 17 missions and both Descent routes using scripted movement and damage. Reload Practice between runs. Use ordinary play to judge pacing, readability and balance.
+This runs all 66 fights, 30 missions and both Descent routes using scripted movement and damage. Reload Practice between runs. Use ordinary play to judge pacing, readability and balance.
 
 | Check | Browser console |
 |---|---|
@@ -468,6 +480,6 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 | Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
 | Deathless rewards for all courts, including overflow into the hold | `await (await import('./tools/playtest.mjs')).playtest({ relight: true })` |
 | Review new gear, preserve unseen markers and return to a selected Relight court | `(await import('./tools/loot-playtest.mjs')).reviewPlaytest()` |
-| All 14 early missions plus three later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
+| All 14 campaign missions, the 14 Lamps and Stair missions and two later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
 | Eight local enemies, the eight early branch, hunt and secret bosses, touch aiming, interruptions and cleanup | `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` |
 | The eight Thousand Lamps and Choir Stair enemies. Pass an enemy ID to check just one | `await (await import('./tools/lamps-stair-playtest.mjs')).lampsStairPlaytest()` |

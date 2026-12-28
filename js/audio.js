@@ -52,6 +52,7 @@ export const HURT = ['hurt0', 'hurt1', 'hurt2'];
 export const hitSound = (crit, o) => crit ? 'crit' : o.sw ? 'hit_blade' : o.src === 'whirl' ? 'hit_spin' : 'hit';
 let swordReady = false, bite = 0, wound = 0;
 export const CHAMPION_CUES = { fuse: 0.92, volley: 0.96, crystal: 0.72, seal: 0.78 };
+export const RITUAL_CUES = { flint: 0.92, kindle: 1.06, snuff: 0.88, bronze: 1.1, pendulum: 1.05, latch: 0.97 };
 export const landingSound = it => it.rarity === 3 ? 'mythdrop' : it.set ? 'setdrop' : it.champion ? 'laurel' : 'loot';
 const recorded = new Set();
 // Keep the synthesised effects until each recording is ready, including
@@ -60,10 +61,22 @@ function bank(path, names, seconds) {
   const url = import.meta.resolve?.(path) ?? new URL(path, import.meta.url);
   return loadBank(url, names, seconds).catch(() => false);
 }
+// Load the six gestures only when a Lamps or Stair site needs them.
+let rituals, ritualVisit = false;
+export function loadRituals() {
+  ritualVisit = true;
+  if (!ac || ac.startRendering || rituals) return;
+  const names = Object.keys(RITUAL_CUES);
+  rituals = bank('../sfx/rituals.wav', names, 0.5).then(ok => {
+    if (ok) for (const name of names) recorded.add(name);
+    else rituals = null;
+  });
+}
 export const boot = (ctx) => {
   levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
   openDesk(ctx, loud());
   if (!ctx.startRendering) {
+    if (ritualVisit) loadRituals();
     bank('../sfx/boots.wav', bootNames, 0.25).then(ok => { bootsReady = ok; });
     bank('../sfx/blades.wav', ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'], 0.5);
     bank('../sfx/greatsword.wav', GREATSWORD, 0.5).then(ok => { swordReady = ok; });
@@ -479,6 +492,10 @@ for (const [name, gain] of Object.entries(CHAMPION_CUES)) {
     if (recorded.has(name)) return s(name, gain, { p: name === 'fuse' ? 5 : 3 });
     if (name === 'volley') FX.bolt();
   };
+}
+const gestures = { flint: FX.snap, kindle: FX.spill, snuff: FX.spill, bronze: FX.forge, pendulum: FX.heavy, latch: FX.snap };
+for (const [name, gain] of Object.entries(RITUAL_CUES)) {
+  FX[name] = () => recorded.has(name) ? s(name, gain, { p: 3 }) : gestures[name](0.68);
 }
 export function islandSound(name, pan, rate) {
   if (!ac || !on || !SET.fx || ac.state !== 'running' || !recorded.has(name)) return;

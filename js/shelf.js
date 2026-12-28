@@ -81,6 +81,15 @@ export function partitionPlan(e, target, island, solids) {
 }
 
 // The same dimensions drive the warning and collision, including at diagonal angles.
+// A fountain or spool near the rim aims at the player's last position.
+// The far end stops at the actual edge of the court.
+export function acrossCourt(B, from, target, w) {
+  const yaw = Math.atan2(target.x - from.x, target.z - from.z);
+  const dx = B.x - from.x, dz = B.z - from.z;
+  const along = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+  const len = along + Math.sqrt(Math.max(0, B.r ** 2 - dx ** 2 - dz ** 2 + along ** 2));
+  return { x: from.x, z: from.z, yaw, w, len };
+}
 export function inLane(lane, x, z) {
   const dx = x - lane.x, dz = z - lane.z, s = Math.sin(lane.yaw), c = Math.cos(lane.yaw);
   const ahead = dx * s + dz * c;

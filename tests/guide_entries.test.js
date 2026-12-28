@@ -101,6 +101,19 @@ test('the eight later creatures, drill names and floor hazard stay in Practice e
   }
 });
 
+test('the three new site hazards explain the killing blow only in Practice', () => {
+  for (const [move, node] of [['vat', 'lamps.west'], ['spindle', 'lamps.tide'], ['pendulum', 'stair.tide']]) {
+    const report = { node, result: 'death', recent: [{ move }] };
+    const page = guideEntries(game(true), report)[0];
+    assert.equal(page.id, node);
+    assert.equal(page.name, NODES[node].name);
+    assert.equal(page.last, 'Killing blow');
+    assert.ok(page.tip && page.moves[0].hint && page.moves[0].last);
+    assert.equal(page.moves[0].name, attackNote(null, { move }).name);
+    assert.ok(!guideEntries(game(false), report).some(e => e.group === 'hazard' || e.last));
+  }
+});
+
 test('Practice status messages and visual cues lead to the exact counter', () => {
   const entries = guideEntries(game(true));
   for (const [text, id, move] of [

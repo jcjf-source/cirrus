@@ -111,7 +111,10 @@ const warnings = {
 // A trap has no creature portrait. Only include its page when it was the
 // last hit, so the index cannot give away a riddle or an unopened site.
 function hazard(hit, node) {
-  const fallback = { jet: 'shelf.tide', pear: 'orchards.tide', reflection: 'shelf.clue', waxFire: 'lamps.west' }[hit.move];
+  const fallback = {
+    jet: 'shelf.tide', pear: 'orchards.tide', reflection: 'shelf.clue',
+    waxFire: 'lamps.west', vat: 'lamps.west', spindle: 'lamps.tide', pendulum: 'stair.tide',
+  }[hit.move];
   const site = NODES[fallback];
   if (site) {
     const tip = {
@@ -119,6 +122,9 @@ function hazard(hit, node) {
       pear: 'Falling pears hit everyone underneath them. Draw the crowd into the shadow and collect the fruit after impact.',
       reflection: 'The wrong reflection strikes back. The pretender changes pools after a mistake.',
       waxFire: 'A Wick Runner can ignite the Porter’s spill. Pale wax slows you. Burning wax hurts you and nearby foes.',
+      vat: 'The second shift pours a wider circle of wax. Follow up with the third sword swing while a Knight’s shield is soft.',
+      spindle: 'The two spools take turns firing across the room. Lure the crowd onto the strip and step sideways.',
+      pendulum: 'The pendulum alternates between two directions. The weight crushes anyone in the marked strip, including the Tide.',
     }[hit.move];
     const where = NODES[node]?.realm === site.realm ? NODES[node] : site;
     return { id: where.id, group: 'hazard', name: where.name, tip, moves: [{ ...attackNote(null, hit), move: hit.move }] };
@@ -161,7 +167,7 @@ export function guideEntries(g, report = g.report) {
     }
   }
   const hit = report?.recent?.at(-1);
-  if (!g.dev && (report?.practice || hit?.move === 'waxFire' || hit?.move === 'count')) return entries;
+  if (!g.dev && (report?.practice || ['waxFire', 'count', 'vat', 'spindle', 'pendulum'].includes(hit?.move))) return entries;
   // A destination boss can be present in the report even on the approach.
   const boss = hit?.id === 'boss';
   let page = hit && entries.find(e => e !== champions && (e.group === 'court') === boss && e.id === (boss ? report.boss : hit.kind));

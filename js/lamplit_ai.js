@@ -105,14 +105,14 @@ function take(g, f) {
 }
 
 // lights whatever of it the fire has come to
-function ignite(g, pool) {
+export function ignite(g, pool) {
   if (pool.lit > 0) return;
   pool.lit = 2.8;
   pool.beat = 0;
   for (const b of pool.blobs) blaze(g, b.x, b.z, b.r, 9);
   sfx('boom', 0.5, g.pan(pool.blobs[0].x));
 }
-function soften(g, e) {
+export function soften(g, e) {
   if (e.kind !== 'waxknight' || e.dead) return;
   if (!(e.soft > 0) && e.shield > 0) {
     g.num(e, 'Softened', 'crit');

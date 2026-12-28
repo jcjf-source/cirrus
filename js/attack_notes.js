@@ -141,6 +141,9 @@ const threats = {
   jet: ['Fountain jet', 'Leave the line before the water fires. Lure a guard into its path.'],
   pear: ['Windfall', 'Step out of the shadow, then collect the fallen pear.'],
   reflection: ['False reflection', 'Stand still and watch for the reflection that draws first.'],
+  vat: ['Hot wax', 'Step clear of the red circle. Leave a Wax Knight inside to soften its shield.'],
+  spindle: ['Spindle fire', 'Cross the line before it fills. Lead the Tide across the burning wick.'],
+  pendulum: ['Pendulum', 'Leave the short red strip. The pendulum swings across the whole strip as it fills.'],
 };
 
 const echo = {
