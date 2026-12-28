@@ -154,6 +154,16 @@
 }
 #guide-page .guide-hit { padding-inline: 10px; background: #81213347; }
 #guide-page .guide-hit :is(dt, small) { color: #ffbab7; }
+#guide-page dl dt small.guide-lethal {
+  padding: 1px 6px;
+  border: 1px solid #df786766;
+  border-radius: 3px;
+  color: #ffc0a9;
+  background: #6d172844;
+  text-transform: uppercase;
+  font: 700 11px/1.4 var(--sans);
+  letter-spacing: .06em;
+}
 /* The crest stays compact to leave room for the trait and the attack
    that landed. The related portrait leads directly to the other page. */
 .guide-champions .guide-heading { display: flex; align-items: center; justify-content: center; gap: 16px; text-align: left; }
