@@ -27,7 +27,7 @@ export function gearCopies(hero, forgeLevel = 0, pickup = null) {
   function add(it, place) {
     if (!it) return;
     const key = copyKey(it) ?? it;
-    if (!groups.has(key)) groups.set(key, { rows: [], level: it.il });
+    if (!groups.has(key)) groups.set(key, { key, rows: [], level: it.il });
     const group = groups.get(key);
     const wearing = place === 'worn', build = inBuild(hero, it);
     const locked = !!(wearing || it.locked || build);
@@ -77,6 +77,28 @@ export function gearCopies(hero, forgeLevel = 0, pickup = null) {
     }
   }
   return { stored, byItem, groups };
+}
+
+// Sort the matching rows within each family, keeping the comparisons made
+// against the full stock. A held piece can be the winner in a bag-only view.
+export function groupedGear(filtered) {
+  const groups = new Map();
+  for (const row of filtered) {
+    const { key } = row.group;
+    if (!groups.has(key)) groups.set(key, { key, rows: [], spares: 0, bag: 0, hold: 0 });
+    const group = groups.get(key);
+    group.rows.push(row);
+    if (row.spare) group.spares++;
+    if (row.place === 'bag' || row.place === 'hold') group[row.place]++;
+  }
+  for (const group of groups.values()) {
+    group.rows.sort((a, b) => b.value - a.value);
+    group.free = group.rows.filter(row => !row.locked);
+    group.first = group.rows[0];
+    group.rank = group.spares ? 0 : group.first.upgrade ? 1 : group.first.group.rows.length > 1 ? 2 : 3;
+  }
+  return [...groups.values()].sort((a, b) => a.rank - b.rank ||
+    b.first.it.rarity - a.first.it.rarity || a.first.it.name.localeCompare(b.first.it.name));
 }
 
 // Learning only takes one copy. Keep a high-potential spare over a

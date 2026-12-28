@@ -5,7 +5,7 @@ import { BAG_SIZE, MYTHICS, SETS, makeItem, makeSignature, makeTrophy, raiseItem
 import { snapshot, planBuild } from '../js/loadouts.js';
 import { equipStored } from '../js/inventory.js';
 import { moveStored } from '../js/hold.js';
-import { baseRoll, copyKey, gearCopies, stowDrop, toLearn } from '../js/gear_copies.js';
+import { baseRoll, copyKey, gearCopies, groupedGear, stowDrop, toLearn } from '../js/gear_copies.js';
 import { pickupLabel } from '../js/discovery.js';
 import { reviewStoredScrap } from '../js/gear_scrap.js';
 
@@ -37,6 +37,53 @@ test('groups only actual copies, independently of name, item ID, lock, location 
   for (const it of [makeSignature(10, 'guest'), makeTrophy(10, 'pippin')]) assert.equal(copyKey(it), null);
   assert.equal(byItem.get(rare).group.rows.length, 1);
   assert.equal(byItem.get(c).group.rows.length, 1);
+});
+
+test('collapse stored copies by power across both stores without redefining spares on filter', () => {
+  const h = veteran();
+  const held = sword('daybreak', 90), low = sword('daybreak', 5), favourite = sword('daybreak', 9);
+  favourite.locked = true;
+  const one = sword('horizon', 2);
+  h.bag.push(low, one, favourite);
+  h.parcel.push(held);
+  const { stored } = gearCopies(h);
+  const keys = stored.map(row => row.it);
+  const all = groupedGear(stored);
+  assert.equal(all.length, 2);
+  const copies = all.find(g => g.key === copyKey(held));
+  assert.deepEqual(copies.rows.map(r => r.it), [held, favourite, low]);
+  assert.deepEqual(copies.free.map(r => r.it), [held, low]);
+  assert.deepEqual([copies.bag, copies.hold, copies.spares], [2, 1, 1]);
+  assert.deepEqual(stored.map(r => r.it), keys);
+  const bag = groupedGear(stored.filter(r => r.place === 'bag'));
+  const shown = bag.find(g => g.key === copies.key);
+  assert.equal(shown.first.it, favourite);
+  assert.equal(shown.first.group.best.it, held);
+  assert.deepEqual([shown.bag, shown.hold, shown.spares], [2, 0, 1]);
+  assert.deepEqual(shown.free.map(r => r.it), [low]);
+  const worn = bag.find(g => g.key === copyKey(one));
+  assert.equal(worn.first.group.rows.length, 2);
+  assert.equal(worn.rows.length, 1);
+  assert.equal(worn.spares, 1);
+  assert.equal(groupedGear(gearCopies(h).stored).find(g => g.first.it === held).key, shown.key);
+});
+
+test('group only real copies and preserve unique items, upgrades and ties', () => {
+  const h = veteran();
+  const a = sword('daybreak', 600), b = structuredClone(a);
+  const rare = makeItem(10, 2, 'sword');
+  const set = makeItem(10, 2, null, null, SETS[0].pieces[0]);
+  const locked = { ...set, locked: true };
+  h.bag.push(rare, structuredClone(rare), a, b, set, locked);
+  const { stored } = gearCopies(h);
+  const all = groupedGear(stored);
+  assert.equal(all.length, 4);
+  assert.equal(all.filter(g => g.rows.length === 1).length, 2);
+  assert.equal(all[0].key, copyKey(set));
+  assert.equal(all[0].spares, 1);
+  assert.equal(all[1].first.it, a);
+  assert.equal(all[1].spares, 0);
+  assert.deepEqual(groupedGear([]), []);
 });
 
 test('keep the best roll now and at equal level before tempering without mutating either piece', () => {
