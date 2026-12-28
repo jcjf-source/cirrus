@@ -106,7 +106,7 @@ function groupCard(ui, { first, rows, free, bag, hold }, i, active) {
     </button></div>`;
 }
 
-export function manageGear(ui, { start, closed, finds } = {}) {
+export function manageGear(ui, { start, autoSelected = false, closed, finds } = {}) {
   if (document.getElementById('gear-manager')) return;
   const g = ui.g, hero = g.s;
   const modal = document.createElement('dialog');
@@ -122,12 +122,13 @@ export function manageGear(ui, { start, closed, finds } = {}) {
   }
   const list = $('sort-list'), info = $('sort-info'), search = $('sort-search');
   const views = [...modal.querySelectorAll('[data-view]')], picked = new Set();
+  const descriptions = new Map();
   let stock = gearCopies(hero, g.il(), { finds }), visible, free, spares, focus = start, view = 'all';
   let dirty = false, undo = null, ranges = false, projection = 'now';
   let groupKey = null, lastGroup = null, groups, overview = false;
   // Respect a bag or hold selection. Once a collection is complete, a
   // large store dominated by duplicates is easier to open by family.
-  if (!finds && (!start || stock.byItem.get(start)?.place === 'worn') && stock.stored.length >= 2 * BAG_SIZE &&
+  if (!finds && (autoSelected || !start || stock.byItem.get(start)?.place === 'worn') && stock.stored.length >= 2 * BAG_SIZE &&
       MYTHICS.every(m => hero.codex[m.id]) && stock.stored.filter(tabs.copies[1]).length > stock.stored.length / 2) {
     view = 'copies';
   }
@@ -146,6 +147,7 @@ export function manageGear(ui, { start, closed, finds } = {}) {
     const ok = g.dev || (alreadySaved ? !g.saveIssue : g.save());
     if (hero.bag.length < BAG_SIZE) g.clearBagReminder?.();
     stock = gearCopies(hero, g.il(), { finds });
+    descriptions.clear();
     picked.clear();
     message(ok ? text : 'Changes are in this session only. Export your crew to keep them.');
     draw();
@@ -303,7 +305,7 @@ export function manageGear(ui, { start, closed, finds } = {}) {
     $('sort-wanted').textContent = hero.wanted ? 'Edit wanted' : 'Wanted rolls';
     const place = $('sort-place').value;
     const items = stock.stored.filter(row => !place || place === row.place).map(r => r.it);
-    const filtered = matchingItems(hero, items, { slot: $('sort-slot').value, search: search.value })
+    const filtered = matchingItems(hero, items, { slot: $('sort-slot').value, search: search.value, descriptions })
       .map(it => stock.byItem.get(it));
     for (const b of views) {
       b.hidden = b.dataset.view === 'wanted' && !hero.wanted ||

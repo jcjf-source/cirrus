@@ -19,7 +19,7 @@ export function baseRoll(it, level) {
 const best = (rows, key) => rows.reduce((highest, r) =>
   r[key] > highest[key] || r[key] === highest[key] && r.preserving && !highest.preserving ? r : highest);
 
-export function gearCopies(hero, forgeLevel = 0, { owner = hero, it: pickup, finds } = {}) {
+export function gearCopies(hero, forgeLevel = 0, { finds } = {}) {
   const score = gear => statsOf(gear, hero.talents, hero.lvl).worth;
   const worn = score(hero.gear);
   const rate = it => score({ ...hero.gear, [it.slot]: it }) / worn;
@@ -46,7 +46,7 @@ export function gearCopies(hero, forgeLevel = 0, { owner = hero, it: pickup, fin
   for (const it of hero.bag) add(it, 'bag');
   for (const it of hero.parcel) add(it, 'hold');
   if (hero.builds?.length && stored.some(r => r.group.rows.length > 1)) {
-    for (const [it, builds] of buildUpgrades(owner, pickup, finds)) {
+    for (const [it, builds] of buildUpgrades(hero, null, finds)) {
       const row = byItem.get(it);
       if (!row || row.place === 'worn') continue;
       row.betterFor = builds;
@@ -119,14 +119,19 @@ export function toLearn(rows) {
 // matching rolls in this check, in their usual worn → bag → hold order.
 // The new piece comes last so it cannot displace a tie.
 export function stowDrop(hero, it, forgeLevel) {
-  if (hero.stowCopies !== true || it.champion || !hero.gear[it.slot]) return false;
+  if (hero.stowCopies !== true || it.champion || it.locked || !hero.gear[it.slot]) return false;
   const key = copyKey(it);
-  if (!key) return false;
+  if (!key || crafted(it) || inBuild(hero, it) || wanted(hero, it)) return false;
   const match = item => copyKey(item) === key;
   const bag = hero.bag.filter(match), parcel = hero.parcel.filter(match);
   if (!bag.length && !parcel.length && !match(hero.gear[it.slot])) return false;
   parcel.push(it);
+  // The new piece is last and unprotected, so ties always favour an
+  // existing copy. Only a spare here needs the full saved-build scan.
+  const group = gearCopies({ ...hero, bag, parcel, builds: [] }, forgeLevel);
+  if (!group.byItem.get(it).spare) return false;
+  if (!hero.builds?.length) return true;
   // The rest of a saved outfit may live outside the comparison group.
-  const full = hero.builds?.length ? { ...hero, parcel: [...hero.parcel, it] } : hero;
-  return !!gearCopies({ ...hero, bag, parcel }, forgeLevel, { owner: full, it }).byItem.get(it).spare;
+  const full = { ...hero, parcel: [...hero.parcel, it] };
+  return !buildUpgrades(full, it).has(it);
 }

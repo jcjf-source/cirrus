@@ -70,7 +70,7 @@ Open **Gear → Manage gear** or **Ship’s hold → Manage gear**. You can dres
 To sort a single run, choose an attempt in **Combat report → Spoils → Manage voyage gear**. Only its finds in your bag and hold appear. **Better rolls** looks for replacements among those finds. It can compare them against your worn gear or any saved build. Spare checks still include everything you own. Close the manager to see where each piece ended up.
 
 1. Choose **Copies** to group matching mythics and set pieces. The number on the tab counts groups. Each group shows the total number of copies, including worn gear and both stores. Its checkbox selects the unprotected items matching your filters. Open the group to compare individual rolls or review just its spares. **‹ Groups** takes you back. An imprinted rare stays separate from an original mythic.
-   Once you’ve learned every mythic, Manage opens in Copies when most of at least 60 stored items are duplicates. A bag or hold selection still opens on that item. **All** always shows individual pieces.
+   Once you’ve learned every mythic, Manage opens in Copies when most of at least 60 stored items are duplicates. Choosing an item in the bag or hold first still opens on that item. **All** always shows individual pieces.
    Select a piece, then choose another roll under **Against**. The percentage beside each name estimates the change in your current outfit’s score.
 2. **Now** compares each piece as it is. **Equal level** brings both to the highest level in the comparison and strips tempering from the preview. **After forge** shows the best available upgrade for each piece and its separate shard price. Higher-level drops keep their level. All previews are free.
 3. **Review spares** groups weaker copies from the visible results. It keeps the best score in each comparison, even when the winner sits outside the filter. Suggestions skip upgrades, worn items, locks, saved builds, wanted rolls, champion prizes, forged gear, boss rares and trophies. They also skip the gear score upgrades suggested for any complete saved build. A piece marked **Build upgrade** can improve another outfit even when it scores below what you wear. Choose a build name on its card to review the swaps.
@@ -116,6 +116,8 @@ Open **Wanted rolls** under Gear’s pickup rules or in **Manage gear**. Each he
 ## Ship’s hold
 
 Open **Ship’s hold** from Gear or the Firmament when items are waiting. A full bag sends bonus rewards here. Changing a build can also move spare gear here.
+
+Gold stars mark wanted rolls and padlocks mark locked pieces. Press **/** to search and **Down** or **Enter** to focus a result. Use the arrows, **Home** and **End** to inspect items. Open **Manage gear** to continue with the selected item. On a phone, tap an icon to inspect the same details.
 
 When you open the Firmament after a clear or leave an island, the ship collects missed champion prizes, set pieces, mythics and wanted rolls. A save or export keeps the same rolls, even while a boss drop is still falling.
 

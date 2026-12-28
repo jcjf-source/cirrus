@@ -105,6 +105,7 @@ export function editBuildGear(ui, build, requestedSlot, saved) {
   if (document.getElementById('build-pieces')) return;
   const draft = draftGear(gearIndex(hero), build);
   if (!draft) return;
+  const descriptions = new Map();
   const modal = document.createElement('dialog');
   modal.id = 'build-pieces';
   modal.setAttribute('aria-labelledby', 'pieces-title');
@@ -161,7 +162,7 @@ export function editBuildGear(ui, build, requestedSlot, saved) {
     }
   }
   function show(first) {
-    const items = matchingItems(hero, rows.map(r => r.it), { view: filter.value, search: search.value });
+    const items = matchingItems(hero, rows.map(r => r.it), { view: filter.value, search: search.value, descriptions });
     const found = new Set(items);
     visible = rows.filter(r => found.has(r.it));
     if (first || !found.has(focus)) focus = items[0];

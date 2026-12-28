@@ -2638,6 +2638,9 @@ div.sheet-row::before { content: ''; }
 .cargo-body { display: grid; grid-template-columns: minmax(216px,38%) 1fr; gap: 18px; align-items: start; }
 #cargo-picks { display: grid; gap: 4px; max-height: min(52dvh,490px); }
 #cargo-picks button {
+  position: relative;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 46px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -2648,6 +2651,7 @@ div.sheet-row::before { content: ''; }
   overflow-wrap: anywhere;
   color: var(--c);
 }
+#cargo-picks .wanted-mark { left: 31px; }
 #cargo-picks button[aria-pressed=true] {
   border: 1px solid #f4d6a2;
   background: linear-gradient(130deg,#72533299,#372f28aa);
@@ -2684,6 +2688,7 @@ div.sheet-row::before { content: ''; }
   .cargo-controls button { flex: 1 1 110px; }
   #cargo-picks { grid-template-columns: repeat(auto-fill,minmax(53px,1fr)); max-height: 122px; }
   #cargo-picks span { display: none; }
+  #cargo-picks .wanted-mark { left: 50%; }
   #cargo-picks button { justify-content: center; height: 56px; padding: 3px; }
   #cargo-picks img { width: 44px; height: 44px; }
   #cargo-details:not(:empty) { padding: 10px 12px; }
