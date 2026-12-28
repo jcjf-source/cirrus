@@ -603,6 +603,10 @@ export class UI {
   }
   newIsland() {
     this.clearSpeech();
+    if (!this.g.saveIssue) {
+      clearTimeout(this.tT);
+      $('#toast').classList.remove('show');
+    }
     $('#got').replaceChildren();
     warmChampions();
     // A failed CSS background can stay missing for the rest of a browser
@@ -785,7 +789,7 @@ export class UI {
     if (objective?.caption) return objective.caption;
     if (objective?.signs) return 'Signs · ' + node.signs.split('').join(' → ') + ' · ' + objective.solved + '/3';
     if (objective?.key === 'watch' && shrine?.on)
-      return 'Keep it dark · ' + Math.ceil(shrine.left) + 's · ' + Math.ceil(shrine.hp / shrine.max * 100) + '%';
+      return 'Guard the altar · ' + Math.ceil(shrine.left) + 's · ' + Math.ceil(shrine.hp / shrine.max * 100) + '%';
     if (objective?.key === 'west') return node.name + ' · Wave ' + objective.wave + ' of 2';
     return !g.s.boss && !g.tide ? objectiveText(node) : '';
   }
@@ -1126,7 +1130,7 @@ export class UI {
         y = clamp(clearance, top, target);
       this.inked = true;
       this.meter(x, y, 120, 8, A.hp / A.max, low ? '#ff5c78' : '#b29d70', low ? '#ffc2cc' : '#e4dbc7', true);
-      this.tag(A, compact ? 'Keep it dark · ' + left + 's' : 'Keep it dark', '#ffe3b0', x, y - 14, 1);
+      this.tag(A, compact ? 'Altar · ' + left + 's' : 'Guard the altar', '#ffe3b0', x, y - 14, 1);
       if (!compact) L.stamp(c, String(left), 'heal', x, y + 24, 1.15);
       this.altarBounds = compact ? [x, y - 8, 148, 36] : [x, y + 6, 126, 64];
     }

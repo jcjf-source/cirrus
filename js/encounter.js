@@ -10,7 +10,7 @@ import { LAMP_FOES, lampApproach } from './lamplit.js';
 import { STAIR_FOES, stairApproach } from './stairway.js';
 import { tendOrchard } from './harvest.js';
 import { tendWax } from './lamplit_ai.js';
-import { procession, sentries } from './sites.js';
+import { procession, sentries, siteObjective } from './sites.js';
 import { altarPaused } from './mission_status.js';
 import { packChampion } from './champions.js';
 import { FIRST, WAVES, vaultPack } from './encounter_packs.js';
@@ -245,7 +245,7 @@ export const Encounters = (Base) =>
         let row = 0,
           col = 0;
         for (const k of line) {
-          const one = k === 'graft' || k === 'keeper' || k === 'runner' || k === 'candle' || k === 'hart' || k === 'sentinel' || k === 'bellbearer';
+          const one = ['graft', 'keeper', 'runner', 'candle', 'hart', 'sentinel', 'bellbearer', 'porter', 'waxknight', 'stall'].includes(k);
           if (one && col) {
             row++;
             col = 0;
@@ -407,7 +407,8 @@ export const Encounters = (Base) =>
         A.n = 0;
         A.next = 1.2;
         A.max = A.hp = 240 * D.scaleDmg(this.threat);
-        this.ui.banner('Keep It Dark', 'Guard the altar until the light gives up. It will not give up quietly.');
+        if (this.objective?.key === 'watch' && this.objective.local) this.ui.banner(this.node.name, siteObjective(this.node));
+        else this.ui.banner('Keep It Dark', 'Guard the altar until the light gives up. It will not give up quietly.');
         this.fx.ring(A.x, A.z, 9, 0x6b2468, 0.8);
         this.fx.beam(A.x, A.z, 1.4, 0x6b2468, 1);
         this.post.wave(A.x, 1, A.z, 1.4, this.cam);

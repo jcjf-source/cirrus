@@ -4,13 +4,21 @@ import { sfx } from './audio.js';
 import { scaleDmg } from './realms.js';
 import { freeSpace, siteObjective } from './sites.js';
 import { gap } from './orchard.js';
-import { inLane } from './shelf.js';
+import { acrossCourt, inLane } from './shelf.js';
 import { warningTime } from './attack_shapes.js';
 import { HONEY, BLOOM, pear } from './orchard_props.js';
 import { dropFruit } from './harvest.js';
 import { breakable, WATER } from './site_pieces.js';
 
-const { sin, cos, PI, atan2 } = Math;
+const { sin, cos, PI } = Math;
+
+let night;
+export async function prepareSites(v) {
+  if (!v.boss && (v.realm === 'lamps' || v.realm === 'stair')) {
+    night ??= await import('./night_sites.js');
+    night.loadSounds();
+  }
+}
 
 function feed(g, o, plot, taker) {
   if (taker !== g.p || g.objective !== o) return;
@@ -66,19 +74,23 @@ function placeProps(g, o, shelf) {
 export function startSite(g, o) {
   if (!siteObjective(g.node)) return;
   Object.assign(o, { local: true, shelf: g.node.realm === 'shelf', plots: [], props: [], pieces: [], traps: [], next: 2.3, index: 0 });
+  if (g.node.realm === 'lamps' || g.node.realm === 'stair') {
+    o.night = night;
+    return night.start(g, o);
+  }
   if (o.key === 'arrival' || o.key === 'gate' || (o.shelf && o.key === 'west')) placeProps(g, o, o.shelf);
   if (o.key === 'tide') o.caption = o.shelf ? 'Lure foes into jets · Step clear' : 'Lure foes under pears · Step clear';
 }
 
 // Newly placed traps start counting on the next encounter update.
-function arm(g, o, t) {
+export function arm(g, o, t) {
   t.warning.elapsed = () => warningTime(t.warning.dur, t.left);
   if (t.model) t.model.elapsed = t.warning.elapsed;
   t.hush = sfx('warn', t.left, g.pan(t.from.x));
   o.traps.push(t);
 }
 
-function disarm(g, t) {
+export function disarm(g, t) {
   t.cancelled = true;
   t.hush?.();
   g.fx.kill(t.warning);
@@ -86,12 +98,7 @@ function disarm(g, t) {
 }
 
 function jet(g, o, from, target) {
-  const { B } = o;
-  const yaw = atan2(target.x - from.x, target.z - from.z);
-  const dx = B.x - from.x, dz = B.z - from.z;
-  const along = dx * sin(yaw) + dz * cos(yaw);
-  const len = along + Math.sqrt(Math.max(0, B.r ** 2 - dx ** 2 - dz ** 2 + along ** 2));
-  const lane = { x: from.x, z: from.z, yaw, w: 3.1, len };
+  const lane = acrossCourt(o.B, from, target, 3.1);
   const left = 1.8;
   const warning = g.fx.decal('line', from.x, from.z, { ...lane, dur: left });
   arm(g, o, { from, lane, left, warning });
@@ -168,6 +175,7 @@ export function resetSite(g, o) {
 // freezes a time bomb on an otherwise clear floor.
 export function tendSite(g, o, dt) {
   if (!o.local) return;
+  if (o.night) return o.night.update(g, o, dt);
   const { key } = o;
   if (g.p.dead || (key === 'watch' && !g.shrine.on) || (key === 'tide' && !g.tide)) {
     if (o.traps.length || key === 'watch' && o.props.length) resetSite(g, o);

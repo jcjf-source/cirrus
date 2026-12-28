@@ -4,6 +4,7 @@
 import { NODES, DESCENT, voyage } from '../js/atlas.js';
 import { decode } from '../js/saves.js';
 import { earlyMissions, checkRelics, checkSite } from './site-playtest.mjs';
+import { nightMissions, checkNightSite } from './night-site-playtest.mjs';
 import { BOSSES } from '../js/bosses.js';
 import { bossLife, scaleHp } from '../js/realms.js';
 
@@ -68,7 +69,7 @@ export async function playtest({ relight = false, sitesOnly = false } = {}) {
     g.paused = true;
   }
   const fights = Object.values(NODES).filter((node) => node.boss && node !== DESCENT);
-  const missions = [...earlyMissions, 'sea.arrival', 'lamps.gate', 'unsetting.clue'];
+  const missions = [...earlyMissions, ...nightMissions, 'sea.arrival', 'unsetting.clue'];
   try {
     check(fights.length === Object.keys(BOSSES).length, 'incomplete boss roster');
     if (!sitesOnly) for (const [i, node] of fights.entries()) {
@@ -107,6 +108,7 @@ export async function playtest({ relight = false, sitesOnly = false } = {}) {
       walk(court);
       step();
       if (earlyMissions.includes(id)) checkSite({ g, node, walk, until, step, check });
+      else if (nightMissions.includes(id)) checkNightSite({ g, node, walk, until, step, check });
       else if (node.key === 'clue') {
         until(() => g.objective.signs, 'signs');
         for (const digit of node.signs) {

@@ -36,6 +36,7 @@ import { fetchWisp } from './wisp.js';
 import { Tide } from './tide.js';
 import { Campaign } from './campaign.js';
 import { Missions } from './missions.js';
+import { prepareSites } from './site_events.js';
 import { Powers } from './powers.js';
 import { BOSSES, loadBoss } from './bosses.js';
 import { beginCrossing } from './veil.js';
@@ -342,6 +343,7 @@ class Core {
     const [kinds] = await Promise.all([
       locals,
       this.loadScenery(v),
+      prepareSites(v),
       v.boss ? loadBoss(v.first ? 'aurelienne' : v.boss) : null,
       fetchWisp().then(() => this.swarm.renew(), console.error), // where these do not come, the plain ones do
       fetchTide().then(() => this.horde.repaint(), console.error),

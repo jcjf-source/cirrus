@@ -3,6 +3,7 @@
 import { T, TAU, lerp, clamp, rand, pick, angDiff } from './gfx.js';
 import { DANGER, SPARK } from './fx.js';
 import { Horde } from './horde.js';
+import { tideGuards } from './sites.js';
 import { bleedTick } from './combat_timing.js';
 import { CHASE_RANGE, updateCrowdRange } from './foe_range.js';
 import { DIVE, HOUND, PILGRIM, follow, houndHit, laneMark, syncWindup } from './attack_shapes.js';
@@ -1088,10 +1089,11 @@ export const Tide = (Base) =>
       // champions wade in once it is well under way
       const gone = 1 - V.left / V.total;
       if (V.foes < V.big && gone > 0.22 + (V.foes / V.big) * 0.55) {
-        const lead = V.foes++ % 2 === 1 || !this.s.first,
+        const guards = this.objective?.key === 'tide' && tideGuards[this.node.id],
+          lead = V.foes++ % 2 === 1 || !this.s.first,
           a = V.a + rand(-0.7, 0.7),
           e = this.spawn(
-            pick(lead ? ['votary', 'hart'] : ['votary']),
+            guards ? guards[(V.foes - 1) % guards.length] : pick(lead ? ['votary', 'hart'] : ['votary']),
             P.x + sin(a) * P.r * 0.6,
             P.z + cos(a) * P.r * 0.6,
             V.i,
