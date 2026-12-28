@@ -151,7 +151,7 @@ class Attempt {
     const landed = d + Math.min(0, e.hp);
     if (!(landed > 0)) return;
     this.engage(hero);
-    if (stats) this.keystones.strike(stats, player, o, lowTarget, landed);
+    if (stats) this.keystones.strike(stats, player, o, lowTarget, landed, e);
     const id = typeof o === 'string' ? o : sourceOf(o);
     const row = this.outgoing[id] ??= { damage: 0, hits: 0, crits: 0, biggest: 0 };
     row.damage += landed;

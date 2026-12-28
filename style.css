@@ -2172,6 +2172,11 @@ body > section {
 .star-performance details { line-height: 1.45; color: #cfc4b3; }
 .star-performance summary { padding-block: 7px; color: #e3be81; cursor: pointer; }
 .star-performance summary:focus-visible { outline: 2px solid var(--rose); }
+.star-ideas { grid-template-columns: repeat(auto-fit, minmax(min(266px,100%),1fr)); }
+.star-idea { display: flex; flex-direction: column; align-items: stretch; }
+.star-idea p:first-of-type { color: #a7ebd9; font-weight: 600; }
+.star-idea p + p { color: #e2d7c8; margin: 0 0 12px; }
+.star-idea button { margin-top: auto; font-size: 15px; }
 @media (max-width: 650px) {
   .report-pages:has(#show-stars) button span span { display: none; }
 }

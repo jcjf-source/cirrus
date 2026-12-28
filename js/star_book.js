@@ -3,6 +3,8 @@
 import { ARMS, TALENTS, starArm, starPath } from './stars.js';
 import { matchingStars, starCount, starCrest, starReading } from './star_preview.js';
 import { openSheet } from './stat_panel.js';
+import { reportsOf } from './combat_report.js';
+import { recentSuggestions } from './star_suggestions.js';
 
 const scopes = { keys: 'Keystones', bright: 'Bright', all: 'All', owned: 'Charted' };
 const crest = k => `<img src="${starCrest(k)}" alt="" draggable="false">`;
@@ -22,6 +24,7 @@ export function starDialog(id, title, content) {
 export function starBook(ui, choose, initial = 'keys') {
   if (document.getElementById('star-guide')) return;
   const hero = ui.g.s;
+  const picks = recentSuggestions(hero, reportsOf(hero));
   let scope = initial;
   const box = starDialog('star-guide', 'Find a star', `
     <div class="guide-controls">
@@ -45,9 +48,11 @@ export function starBook(ui, choose, initial = 'keys') {
     if (cards.has(k)) return cards.get(k);
     const t = TALENTS[k], n = starPath(hero.talents, k).length, on = hero.talents[k];
     const note = starReading(hero, k);
+    const pick = picks.find(p => p.k === k);
     const state = on ? 'Charted' : starCount(n);
     const html = `<button data-star="${k}" class="guide-star${on ? ' on' : n <= hero.pts ? ' ready' : ''}">
       ${crest(k)}<span><small>${ARMS[starArm(k)]}<strong>${state}</strong></small><b>${t.name}</b>
+        ${pick ? `<span class="star-reason">Last fight · ${pick.why}</span>` : ''}
         <span>${t.text}</span>${note ? `<em>${note}</em>` : ''}</span></button>`;
     cards.set(k, html);
     return html;
@@ -55,6 +60,10 @@ export function starBook(ui, choose, initial = 'keys') {
   function draw() {
     const get = key => matchingStars(hero.talents, { scope: key, search: search.value, arm: arm.value });
     const matches = get(scope);
+    if (scope === 'keys' && picks.length) {
+      const rank = k => picks.findIndex(p => p.k === k) + 1 || picks.length + 1;
+      matches.sort((a, b) => rank(a) - rank(b));
+    }
     for (const b of filters) {
       const id = b.dataset.scope;
       b.setAttribute('aria-pressed', String(scope === id));
