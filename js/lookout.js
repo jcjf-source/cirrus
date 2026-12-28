@@ -36,7 +36,8 @@ export function lookout(g, ui, button, hint, changed) {
   let active = false, yaw = 0, pitch, radius, drag, distance, last;
   // The tower over the Thousand Lamps needs more room and more sky than most.
   const tower = () => g.world.night?.realm === 'lamps';
-  const above = () => tower() ? 4.9 * Math.max(0, 1 - pitch / .9) : 0;
+  const hall = () => g.world.lay.view; // a painted stage has a view of its own
+  const above = () => tower() && !hall() ? 4.9 * Math.max(0, 1 - pitch / .9) : 0;
   const ready = () => g.mode === 'play' && !g.leaving && !g.paused;
   const stop = () => {
     drag = null;
@@ -45,9 +46,10 @@ export function lookout(g, ui, button, hint, changed) {
   function set(on, scenic = true) {
     stop();
     turnInput(g.in, -yaw);
-    yaw = 0;
-    pitch = scenic ? tower() ? .1 : .29 : g.practice.wide ? 1.06 : .8;
-    radius = scenic ? tower() ? 21 : 17 : g.practice.wide ? 40 : 19;
+    yaw = scenic && hall()?.yaw || 0;
+    turnInput(g.in, yaw);
+    pitch = scenic ? hall() ? hall().pitch : tower() ? .1 : .29 : g.practice.wide ? 1.06 : .8;
+    radius = scenic ? hall() ? hall().radius : tower() ? 21 : 17 : g.practice.wide ? 40 : 19;
     distance = null;
     active = on;
     button.setAttribute('aria-pressed', on);

@@ -1,8 +1,8 @@
 # Cirrus | Scenery for The Thousand Lamps and The Choir Stair
 
-**73 models · 43 for the Thousand Lamps and 30 for the Choir Stair**
+**76 models · 46 for the Thousand Lamps and 30 for the Choir Stair**
 
-The original brief covers batches A–D. The later Lamps additions are listed in E–G. References to paintings and review captures use paths inside the private `concept-art/` archive.
+The original brief covers batches A–D. The later Lamps additions are listed in E–H. References to paintings and review captures use paths inside the private `concept-art/` archive.
 
 Work in `jcjf-source/cirrus`. Build the environments for realms 3 and 4 in the existing scenery pipeline. Start with A, render both sets from the play camera, refine them, then continue through B, C and D in separately reviewable commits. If the session only fits one batch, finish A end to end and identify the next unbuilt IDs. A pivot, a palette swap or a mirrored copy never counts as another model.
 
@@ -137,18 +137,51 @@ Added for the candle cloister keyframe. Wax gathers on the steps, the rail and t
 | `lampBell` | Passing bell | 4.39 × 3.23 × 2.02 | Two carved piers and an iron beam. A bronze bell hangs over a low table with candles. |
 | `lampVotive` | Votive steps | 2.5 × 1.76 × 1.58 | Three tiers of stone with pointed arches on their fronts, candles lit and burnt out. |
 
-## G · Raise the Lamps skyline | 6 models
+## G · Raise the Lamps skyline | 7 models
 
 Added for the bold promenade mockup (`realms/03_thousand_lamps/mockup_promenade_bold.jpg`). All of it stands out over open air. Nothing here casts a shadow on the walk or takes room from a fight.
 
 | ID | Model | W × H × D | Form and function |
 | --- | --- | --- | --- |
-| `lampTower` | Tower of candles | 14.76 × 24.49 × 14.76 | Built at about a third of its size. A ledge of wax winds up a dark drum of deep pointed niches, stone ribs and bronze gallery rings to a crown of tall candles. No two storeys match and the whole of it leans. Thin strands of ivory wax hang in layers between the niches, and small bronze lanterns off the upper ledges. |
-| `lampRuin` | Broken cloister wall | 18.4 × 29.61 × 2.8 | Three pointed arches on slender columns 10 m high, under a blind gallery whose far end has fallen. Large blocks, stepped cornices over bands of bronze, and soot under the crowns. The sky shows through them. Stands 12 m below the walk on two piers. Votives on the sill. Never within reach. |
-| `lampFlyer` | Broken buttress | 13.55 × 16.74 × 4 | Half an arch that comes down from the tower to a broken pier, with candles all the way up its coping. The high end is at -x. |
+| `lampTower` | Tower of candles | 18.8 × 28.6 × 18.6 | Built at a little under half its size, after `props/turnaround_candle_tower.jpg`. A ledge under thick wax winds three and a half turns up a stone tower of deep blind arches, each with a panel, a sill, two orders of moulding and a column with a carved head, under stepped bands; a few hold saints and a few are open and dark. It ends in an eight-sided top storey, an open belfry and one great candle. A shrine of three arches at its foot (+z), and a fall of wax on either side of it. Its buttresses are lampFlank. Its ground is 4 m above the foot of the model. In three parts: `main`, `stone`, `wax`. |
+| `lampFlank` | Tower buttress | 12.64 × 14.77 × 4.8 | After `props/turnaround_tower_buttress.jpg`, at the tower’s scale. A half arch climbs from a tall broken pier (+x) to the tower (-x), with candles and wax along its coping, ringed iron plates and chains on the pier, and an iron stand under the arch. Stands on both sides of the tower. The game hangs a small `lampChandelier` from the stand. |
+| `lampRuin` | Broken cloister | 23.69 × 27.56 × 4.33 | After `props/turnaround_cloister_arcade.jpg`. Three pointed arches of two rounds on drum pillars with carved capitals, under a blind gallery. One end pier is whole (-x). The other has come down in steps, with the foot of a fourth arch. A saint in a gabled niche over an altar of candles on each face of both end piers. Stands 12 m below the walk on two piers and an arch. In two parts: `main`, `over`. |
 | `lampCrane` | Builder’s hoist | 10.56 × 7.06 × 1.7 | An iron jib of lattice on a turntable, with a hook on its cable. On top of a wall or out over the drop. |
 | `lampArm` | Wall arm | 4.7 × 3.59 × 0.5 | An iron arm on a curved brace. What hangs from it has its top 4.2 m out, level with the foot of the model. |
-| `lampNiche` | Saint’s shrine | 6.04 × 26.05 × 4.05 | A pier with a hooded saint in a gabled niche, cornices banded in bronze, half an arch broken off its head, and a shelf of candles under wax with soot above it. Stands 8 m below the walk. |
+| `lampNiche` | Saint’s niche | 5.3 × 8.21 × 4.3 | After `props/turnaround_saint_niche.jpg`. A hooded saint with a dove in a round-headed niche under a gable, on an altar with a deep moulding, candles and long tongues of wax. Stands level with the walk, on the ledge of `lampButtress`. |
+| `lampButtress` | Framing pier | 7.27 × 26.95 × 6.81 | A pier of the cloister’s masonry, 18 m above the walk, with corner pillars, a blind lancet and the feet of two arches broken off its head. The ledge in front of it (+z) carries `lampNiche`. Stands 8 m below the walk. |
+
+## H · Rebuild the foot of the stair | 3 models
+
+The chancel, the last hall before the great stair. The hall’s pedestals and wax banks and the row of small arches gave way to these.
+
+| ID | Model | W × H × D | Form and function |
+| --- | --- | --- | --- |
+| `lampPortal` | Flying gate | 16.2 × 14.34 × 3.55 | After `props/turnaround_lamps_flying_gate.jpg`. One pointed arch of two rounds, 4.5 m wide and 11.5 m high, with what is left of its cusped tracery, under a ruined gable. A saint in a niche over each main pier (+z only, the niches behind are empty). A half arch with four pinnacles flies from each to an outer pier. The spire on one of those is whole (-x), the other is broken and its shaft has lost a corner. Candles on the plinths, at the foot and on iron brackets, front and back. Stands across the foot of the great stair. In two parts: `main`, `wax`. |
+| `lampCandle` | Great candle | 1.89 × 2.69 × 1.89 | After `props/turnaround_lamps_giant_candle.jpg`. A candle as thick as a pillar, burnt down in the middle, higher at the back, on a chipped block of two courses. Wax hangs from its rim, stands in ropes at its foot and runs over the block to the floor. One large flame. |
+| `lampCandelabra` | Bronze candelabrum | 1.02 × 2.81 × 1.02 | After `props/turnaround_lamps_candelabra.jpg`. Three lion-footed legs with scrolls, a fluted and twisted stem, eight arms below, four above and one candle over them all. Takes the place of the black iron one in this realm. |
+
+## I · The eleven painted stages | 44 models
+
+Every painting in `concept-art/realms/03_thousand_lamps/stages` can be walked in Explore. Go to The Thousand Lamps and choose one from the stage list at the top of the screen, or from the Map. A stage also has an address of its own, such as `?explore=lamps&stage=waxworks`. Missions still use the realm's usual walk and courts.
+
+| Stage | Address | Made for it |
+| --- | --- | --- |
+| The Tithe Door | `tithe-door` | bronze screen and gate, a fire at its foot |
+| The Waxworks | `waxworks` | cauldrons, pouring troughs, tubs, channels of molten wax |
+| The Last Taper | `last-taper` | one great candle in a bronze lotus |
+| Sister Wick's Court | `sister-wick` | wick winch under its frame |
+| The Vigil | `vigil` | processional bridge with standing lanterns |
+| The Spindle | `spindle` | crossing of four ways, spools and burning wicks |
+| Wax-Bailiff's Court | `wax-bailiff` | screw press, hanging bell, casting basins |
+| The Unlit Nave | `unlit-nave` | screen lit from behind, two lines of small candles |
+| The Snuffer's Court | `snuffer` | gantry and the great snuffer over its fire |
+| The Shadow Play | `shadow-play` | apse, silk and three projectors |
+| The Uncounted Soul's Court | `uncounted-soul` | round library and the lantern shrine |
+
+- Floor plans are in [lamp_stages.js](../../../js/lamp_stages.js) and the dressing of each in [lamp_halls.js](../../../js/lamp_halls.js). A floor is a set of straight-sided rooms and paths. [hall_edges.js](../../../js/hall_edges.js) joins them into one outline, and every edge of it becomes a rail, a wall in bays of 6.7 m, or a raised landing.
+- The landings and their steps are scenery. The floor is flat, and the hero is held to it.
+- The models are in `tools/props_halls1.mjs` and `tools/props_halls2.mjs`. They use the lamps texture sheet and load only for these stages. Rebuild a few at a time: `ONLY=hallBell,hallPress node tools/props.mjs halls`, then `node tools/dress_night.mjs` and `node tools/preload.mjs`. They are not in [models.csv](models.csv), which covers batches A to H.
 
 ## Build and delivery
 

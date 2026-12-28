@@ -149,10 +149,10 @@ export class Prop {
     return this;
   }
   // A ring of stone blocks: its top, its outside and the joints between them
-  course(r0, r1, y0, y1, count, { segs = 3, off = 0, tile = 'marble', T = 1.6 } = {}) {
+  course(r0, r1, y0, y1, count, { segs = 3, off = 0, tile = 'marble', T = 1.6, odd = 'mended' } = {}) {
     const b = 0.022, at = (r, a, y) => [sin(a) * r, y, cos(a) * r];
     for (let i = 0; i < count; i++) {
-      const a0 = off + (i / count) * TAU, w = TAU / count, g = 0.011 / r1, key = this.R() < 0.17 ? 'mended' : tile, c = this.R(0.94, 1.03), len = w * r1, U = min(1, len / T), u0 = this.R(1 - U + 1e-9), v0 = this.R(1 - min(1, (r1 - r0 + y1 - y0) / T) + 1e-9);
+      const a0 = off + (i / count) * TAU, w = TAU / count, g = 0.011 / r1, key = this.R() < 0.17 ? odd : tile, c = this.R(0.94, 1.03), len = w * r1, U = min(1, len / T), u0 = this.R(1 - U + 1e-9), v0 = this.R(1 - min(1, (r1 - r0 + y1 - y0) / T) + 1e-9);
       const row = (r, y, n, d, k = 1) => Array.from({ length: segs + 1 }, (_, j) => { const a = a0 + g + (j / segs) * (w - 2 * g); return this.v(at(r, a, y), [sin(a) * n[0], n[1], cos(a) * n[0]], this.uv(key, u0 + (j / segs) * U, v0 + d / T), { c: c * k }); }),
         R = [row(r0, y1, [0, 1], 0), row(r1 - b, y1, [0, 1], r1 - r0), row(r1, y1 - b, [1, 0], r1 - r0 + b, 1.05), row(r1, y0, [1, 0], r1 - r0 + y1 - y0)];
       for (let k = 0; k < 3; k++) for (let j = 0; j < segs; j++) { this.tri(R[k][j], R[k + 1][j], R[k + 1][j + 1]); this.tri(R[k][j], R[k + 1][j + 1], R[k][j + 1]); }

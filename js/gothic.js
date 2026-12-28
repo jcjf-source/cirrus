@@ -68,6 +68,8 @@ export function drip(S, R, x, y, z, ry, w = 0.7) {
 }
 // a black iron tree of candles, two tiers of arms and one on top
 export function candelabrum(w, p, S, G, x, z, { y = 0, s = 1, lamp = 0.75, ry = 0 } = {}) {
+  // the Thousand Lamps has one of its own, in bronze
+  if (w.night?.realm === 'lamps') return void w.night.place('lampCandelabra', p.x + x, p.z + z, ry, s, y);
   const arms = [
     [7, 0.62, 1.72],
     [5, 0.36, 2.2],

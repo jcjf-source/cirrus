@@ -55,7 +55,7 @@ function visibleInstances(mesh, name) {
     sphere.radius += margin;
     return { sphere, scale: Math.max(1, matrix.getMaxScaleOnAxis()), far: false };
   });
-  return (offset, position, limit) => {
+  return (offset, position, limit, all) => {
     instance: for (let i = 0; i < volumes.length; i++) {
       const item = volumes[i];
       bound.copy(item.sphere);
@@ -63,7 +63,7 @@ function visibleInstances(mesh, name) {
       c.y += height(c.x, c.z) - offset;
       // These centres are already lifted. The general sphere test in
       // lift.js would move them up a second time on the high balconies.
-      for (const plane of eye.planes)
+      if (!all) for (const plane of eye.planes)
         if (plane.distanceToPoint(c) < -bound.radius) continue instance;
       if (far) item.far = position.distanceTo(c) > limit * item.scale + (item.far ? -2 : 2);
       (item.far ? far : near).add(i);
@@ -79,12 +79,13 @@ export function nightVisibility() {
     track(group) {
       for (const m of [...group.children]) batches.push(visibleInstances(m, group.name));
     },
-    prepare(camera) {
+    // all: everything is wanted once, seen or not, for the shadows of the whole level
+    prepare(camera, all = false) {
       camera.updateMatrixWorld();
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       eye.setFromProjectionMatrix(matrix);
       const offset = level(), limit = detailDistance(camera);
-      for (const draw of batches) draw(offset, camera.position, limit);
+      for (const draw of batches) draw(offset, camera.position, limit, all);
     },
   };
 }
