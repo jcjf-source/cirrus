@@ -42,6 +42,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Bag search** accepts several words together, including stats, slots, sets, powers, saved builds and the boss that awarded a trophy. Press **/** to search. Down enters the results. Use arrows, Home or End to choose a piece, then Enter to focus its action. Review **Wear best** and **Scrap** against the filtered selection before confirming.
 - **Stars** highlights the path to a selected star and shows how many points it costs. Drag to pan, pinch or scroll to zoom, or focus the map and use the arrow keys. Home returns to the centre. Press Enter to move to the next action.
 - **Gear → Stats** breaks each bonus down by source. **Compare stats and powers** on a bag item or saved build previews its effect on skills, active sets and powers. Tick **Changes only** to focus on the difference.
+- **Gear → Manage gear** compares [duplicate mythics and set pieces](LOOT.md#managing-duplicate-gear) across the bag and hold. Review spare rolls, learn several powers together or equip straight from the hold. You can send spare copies there automatically under Gear’s pickup rules.
 - **Gear → Builds** saves three named configurations per Gladiator. Preview the outfit and stat changes before equipping it. Open a saved item’s card to jump straight to its [build](LOOT.md#saved-builds).
 - **Gear → Find loot** shows the [ten signature rares and regional pools](LOOT.md#carry-rewards). Carry the sun to hunt a boss power. Four misses against the same boss guarantee it on the next Carry victory. Pin a reward to follow its route from the Firmament, even while unlocking the source. Filter your bag, lock favourites, or graft one line between rares at the forge.
 - **Deathless trophies** are available from all ten campaign bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
@@ -308,7 +309,10 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/drop_table.js`, `tools/loot-audit.mjs` | Shared reward rolls and repeatable [boss payout measurements](LOOT.md#measuring-rematch-rewards) |
 | `js/bag_plan.js`, `js/bag_review.js` | Review equipment swaps and bulk salvage, including set thresholds and power changes |
 | `js/bag_panel.js`, `js/bag_query.js` | Bag filters, search, sorting, keyboard selection and the single-column shortcut |
+| `js/gear_copies.js`, `js/gear_scrap.js` | Compare rolls at equal level, identify spares, review and undo scrap |
+| `js/gear_manager.js`, `js/gear_compare.js`, `js/gear_review.js` | Manage gear across the bag and hold |
 | `forge.css` | Forge layouts and comparisons for each possible transfer |
+| `gear_sort.css` | Shared bag and hold manager, roll comparisons and scrap review |
 | `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js`, `js/loot_pin.js` | Regional pools, signature rewards, combat triggers and pinned loot routes |
 | `js/trophies.js`, `js/trophy_list.js` | Deathless rewards, trade-offs and the boss finder |
 | `js/wardrobe.js`, `js/regalia.js`, `js/gear.js` | The Armoury, practice outfits, set colours and armour shapes |

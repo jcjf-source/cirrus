@@ -63,6 +63,18 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 - **Forge → Graft a line** transfers one affix from a spare rare of the same slot. Pick the spare, the line to replace and the new line. Check the exact result and confirm the sacrifice. A higher-level spare carries its roll quality across to the receiving item’s level.
 - A plain rare, including an imprinted rare, can receive one graft for 75 shards plus 12 per item level. Choose an unlocked plain rare without an imprint or graft as the spare. Equipped gear, saved builds, sets, signatures and trophies are protected from sacrifice. You can still temper, raise and swap individual affixes afterwards.
 
+## Managing duplicate gear
+
+Open **Gear → Manage gear** or **Ship’s hold → Manage gear**. You can dress straight from the hold with a full bag. Your previous piece takes the new item’s place. Use **To hold** to put gear away without losing it. A group moves back to the bag only when all of it fits.
+
+1. Choose **Copies** to see matching mythics and set pieces. The copy count includes what you wear. An imprinted rare stays separate from an original mythic. Choose a piece to inspect, then choose another roll under **Against**. The percentage beside each name estimates the change in your current outfit’s score.
+2. Tick **Compare both at Lv…** to bring the items to the highest level in the comparison and remove tempering from both previews. This costs nothing. The best roll after raising can be on a lower-level item.
+3. **Review spares** groups weaker copies from the visible results. It keeps the best current score and the best score at equal level, even when those items are outside the filter. Suggestions skip upgrades, worn items, locks, saved builds, champion prizes, forged gear, boss rares and trophies. Check the actual affixes for your play style.
+4. **To learn** counts distinct powers you can still learn from stored mythics. **One each** selects at most one eligible spare for each power. Expand the list in the review to see every power you’ll gain. You can imprint it onto a suitable rare at the forge.
+5. To choose manually, tick pieces in either store. Locks and build items cannot be scrapped. Review the shard total, untick any exceptions and confirm. Scrapping a last copy or other valuable piece takes a second explicit check. **Undo scrap** restores the most recent batch, shards and learned powers until you change gear again or leave the manager.
+
+Turn on **Send spare copies to the hold** under Gear’s pickup rules to keep weaker duplicate mythics and set pieces from filling your bag. Each hero starts with this off. A pickup marked **Spare in hold** is still yours. Scrapping it always takes your approval.
+
 ## Ship’s hold
 
 Open **Ship’s hold** from Gear or the Firmament when items are waiting. A full bag sends bonus rewards here. Changing a build can also move spare gear here.

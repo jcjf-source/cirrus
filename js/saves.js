@@ -123,6 +123,7 @@ export function decode(raw) {
     if (!['lvl', 'tier', 'best', 'depth', 'seed', 'sift', 'pts', 'kills', 'clears'].every((k) => natural(s[k])) ||
         !s.lvl || !Number.isFinite(s.xp) || !Number.isFinite(s.shards) || !natural(s.dry.r) || !natural(s.dry.m)) invalid();
     if (s.builds !== undefined && !validBuilds(s.builds)) invalid();
+    if (s.stowCopies !== undefined && typeof s.stowCopies !== 'boolean') delete s.stowCopies;
     if (s.lootPin !== undefined && typeof s.lootPin !== 'string') delete s.lootPin;
     if (s.crowns !== undefined && !validCrowns(s.crowns)) invalid();
     if (s.misses !== undefined && (!obj(s.misses) || !Object.entries(s.misses).every(([id, n]) =>

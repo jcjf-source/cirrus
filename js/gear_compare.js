@@ -1,0 +1,102 @@
+// The two columns use actual rolled numbers. Normalising copies applies
+// the same forge raise on disposable items and removes both temper bonuses.
+import { BAG_SIZE, STAT, colorOf, itemLines, statsOf, temperMul } from './items.js';
+import { crafted } from './inventory.js';
+import { baseRoll } from './gear_copies.js';
+import { signatureText, tradeoffs } from './gear_actions.js';
+import { glyph } from './icons.js';
+
+export const placeName = { bag: 'Bag', hold: 'Hold', worn: 'Worn' };
+export const number = n => Math.round(n).toLocaleString('en-GB');
+
+export function copyTag(row) {
+  if (row.it.locked) return 'Locked';
+  if (row.build) return 'In build';
+  if (row.it.trophy) return 'Trophy';
+  if (row.it.signature) return 'Boss rare';
+  if (row.spare) return 'Spare';
+  if (row.it.champion) return 'Champion';
+  if (crafted(row.it)) return 'Forged';
+  if (row.group.best === row) return 'Best now';
+  if (row.group.roll === row) return 'Best roll';
+  if (row.upgrade) return 'Upgrade';
+  return '';
+}
+
+export function rollOptions(s, stock, row) {
+  const { it, group } = row;
+  const worn = stock.byItem.get(s.gear[it.slot]);
+  return [...new Set([group.best, group.roll, worn, ...group.rows])].filter(r => r && r !== row);
+}
+
+const difference = (left, right) => left === right ? '' : left > right ? 'higher' : 'lower';
+const word = key => STAT[key][0].replace(/^./, c => c.toUpperCase());
+const lineValue = (k, v) => STAT[k][1] ? Math.round(v * 100) + '%' : v.toLocaleString('en-GB');
+
+function comparisonRows(a, b) {
+  const rows = [];
+  const add = (label, va, vb, show = number) => {
+    const cell = (v, c = '') => `<td class="${c}">${v === undefined ? '—' : show(v)}</td>`;
+    rows.push(`<tr><th scope="row">${label}</th>${cell(va, b ? difference(va || 0, vb || 0) : '')}${b ? cell(vb) : ''}</tr>`);
+  };
+  if (a.dmg) {
+    for (const i of [0, 1]) add(i ? 'Max damage' : 'Min damage', Math.round(a.dmg[i] * temperMul(a)),
+      b && Math.round(b.dmg[i] * temperMul(b)));
+  }
+  if (a.arm || b?.arm) add('Base armour', a.arm && Math.round(a.arm * temperMul(a)), b?.arm && Math.round(b.arm * temperMul(b)));
+  for (const key of ['imp', 'st']) {
+    const A = a[key] || {}, B = b?.[key] || {};
+    for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+      add(word(k) + (key === 'imp' ? ' · base' : ''), A[k], B[k], v => lineValue(k, v));
+    }
+  }
+  return rows.join('');
+}
+
+function optionLabel(other, i) {
+  const { it, place } = other;
+  const tag = copyTag(other);
+  return `${i + 1}. ${placeName[place]} · Lv ${it.il}${it.temper ? ' +' + it.temper : ''} · ${it.name}${tag ? ' · ' + tag : ''}`;
+}
+
+export function compareRolls(hero, row, options, selected, equal) {
+  const other = options[selected], a = row.it, b = other?.it;
+  const level = Math.max(row.group.level, b?.il || 0);
+  const left = equal && b ? baseRoll(a, level) : a;
+  const right = equal && b ? baseRoll(b, level) : b;
+  const stats = it => statsOf({ ...hero.gear, [a.slot]: it }, hero.talents, hero.lvl);
+  const A = stats(left), B = stats(right || hero.gear[a.slot]);
+  const change = (key, label) => {
+    const diff = Math.round(A[key]) - Math.round(B[key]);
+    return `<span>${label}<b class="${difference(diff, 0)}">${diff > 0 ? '+' : ''}${number(diff)}</b></span>`;
+  };
+  return `${other ? `<div class="roll-compare bag-filter"><label for="compare-copy">Against</label>
+      <select id="compare-copy">${options.map((r, i) =>
+        `<option value="${i}" ${i === selected ? 'selected' : ''}>${optionLabel(r, i)}</option>`).join('')}</select></div>
+    <label class="roll-level"><input id="base-roll" type="checkbox" ${equal ? 'checked' : ''}> Compare both at Lv ${level} without tempering</label>` : ''}
+    <div class="roll-delta">${change('dps', 'Damage/s')}${change('life', 'Life')}${change('armour', 'Armour')}</div>
+    <table class="roll-table"><thead><tr><th scope="col">${equal && b ? 'Base rolls' : 'Item stats'}</th>
+      <th scope="col">Chosen</th>${b ? `<th scope="col">${placeName[other.place]}</th>` : ''}</tr></thead>
+      <tbody>${comparisonRows(left, right)}</tbody></table>`;
+}
+
+export function copyDetails(ui, row) {
+  const { it, place, group, learn, build } = row;
+  const h = ui.g.s, worn = h.gear[it.slot], full = h.bag.length >= BAG_SIZE;
+  const n = it.set ? Object.values(h.gear).filter(w => w.set === it.set && w.slot !== it.slot).length + 1 : 0;
+  const lines = itemLines(it, n);
+  const effect = lines.filter(l => l.kind === 'set' || l.kind === 'power')
+    .map(l => `<p class="${l.kind}${l.on ? ' on' : ''}">${l.text}</p>`).join('');
+  const tags = [placeName[place], group.rows.length > 1 && group.rows.length + ' copies',
+    build && 'In build', it.locked && 'Locked', learn ? 'Learn on scrap' : it.myth && h.codex[it.myth] && 'Remembered'].filter(Boolean);
+  return `<div class="roll-head" style="--c:${colorOf(it)}">${ui.icon(it)}
+      <div><span>${tags.join(' · ')}</span>${ui.head(it)}</div></div>
+    <div class="roll-tools">
+      <button id="store-equip">Equip</button>
+      <button id="store-lock" class="quiet">${glyph('lock')}${it.locked ? 'Unlock' : 'Lock'}</button>
+      <button id="store-move" class="quiet" ${place === 'hold' && full ? 'disabled' : ''}>${place === 'bag' ? 'To hold' : full ? 'Bag full' : 'To bag'}</button>
+      <button id="store-stats" class="quiet">Stats</button>
+    </div>
+    <div class="roll-effects">${effect}${signatureText(it)}${ui.trophy(it, lines)}${tradeoffs(h, it, worn)}</div>
+    <div id="roll-facts"></div>`;
+}

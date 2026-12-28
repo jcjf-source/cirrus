@@ -19,6 +19,20 @@ export function unequip(hero, it) {
   return true;
 }
 
+// A deliberate swap always returns the old piece to the same place.
+// This lets a full bag stay full when dressing directly from the hold.
+export function equipStored(hero, it, place = 'bag') {
+  const store = place === 'bag' ? hero.bag : place === 'hold' ? hero.parcel : null;
+  const slot = it?.slot, worn = hero.gear[slot], i = store?.indexOf(it) ?? -1;
+  if (i < 0 || !slot || worn === it || store.lastIndexOf(it) !== i ||
+      (store === hero.bag ? hero.parcel : hero.bag)?.includes(it)) return false;
+  if (worn) store[i] = worn;
+  else store.splice(i, 1);
+  hero.gear[slot] = it;
+  delete it.fresh;
+  return true;
+}
+
 export const inBuild = (hero, it) => hero.builds?.some((b) => b.gear[it.slot] === it.id) || false;
 export const crafted = (it) => it.temper > 0 || it.recut > 0 || !!it.raised || !!it.graft || (it.rarity === 2 && it.myth);
 export const protectedItem = (hero, it) => !!(it.locked || inBuild(hero, it) || it.rarity === 3 ||

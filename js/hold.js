@@ -43,6 +43,26 @@ export function claimItems(hero, selected) {
   return taken;
 }
 
+// Unlike "claim first", a hand-picked group moves together or stays
+// where it is. Preserve storage order, locks and build references.
+export function moveStored(hero, items, to) {
+  const source = to === 'hold' ? 'bag' : to === 'bag' ? 'parcel' : null;
+  const target = to === 'hold' ? 'parcel' : 'bag';
+  const wanted = new Set(items);
+  if (!source || !items.length || wanted.size !== items.length ||
+      (to === 'bag' && items.length + hero.bag.length > BAG_SIZE)) return false;
+  const moving = [], left = [];
+  for (const it of hero[source]) (wanted.has(it) ? moving : left).push(it);
+  if (moving.length !== items.length || new Set(moving).size !== items.length ||
+      hero[target].some(it => wanted.has(it)) || Object.values(hero.gear).some(it => wanted.has(it))) return false;
+  hero[source] = left;
+  for (const it of moving) {
+    if (to === 'bag') it.fresh = 1;
+    hero[target].push(it);
+  }
+  return true;
+}
+
 // Only physical drops still on this cleared island can be retrieved.
 // Match by identity. Older saves can contain duplicate item IDs.
 export function islandItems(g) {

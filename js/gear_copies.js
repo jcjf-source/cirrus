@@ -1,0 +1,93 @@
+// Evaluate all the hero's copies together, before filtering by location,
+// slot or search. Matching rolls by persistent item ID would conflate
+// distinct pieces in older saves. Use the live objects throughout.
+import { MYTHICS, raiseItem, statsOf } from './items.js';
+import { crafted, inBuild } from './inventory.js';
+
+const powers = new Map(MYTHICS.map(m => [m.id, m]));
+
+// An imprinted rare, a trophy and an original mythic can carry the
+// same power. Only the original mythic belongs to its duplicate group.
+export function copyKey(it) {
+  if (!it || it.trophy || it.signature) return null;
+  if (it.set && !it.myth) return 'set.' + it.set + '.' + it.slot + '.' + it.base;
+  const m = powers.get(it.myth);
+  return it.rarity === 3 && m?.slot === it.slot && m.base === it.base && !it.set ? 'myth.' + m.id : null;
+}
+
+export function baseRoll(it, level) {
+  const copy = { ...it, temper: 0, st: { ...it.st }, imp: it.imp && { ...it.imp } };
+  if (copy.il < level) raiseItem(copy, level);
+  return copy;
+}
+
+const best = (rows, key) => rows.reduce((highest, r) =>
+  r[key] > highest[key] || r[key] === highest[key] && r.preserving && !highest.preserving ? r : highest);
+
+export function gearCopies(hero) {
+  const score = gear => statsOf(gear, hero.talents, hero.lvl).worth;
+  const worn = score(hero.gear);
+  const rate = it => score({ ...hero.gear, [it.slot]: it }) / worn;
+  const groups = new Map(), byItem = new Map(), stored = [];
+  function add(it, place) {
+    if (!it) return;
+    const key = copyKey(it) ?? it;
+    if (!groups.has(key)) groups.set(key, { rows: [], level: it.il });
+    const group = groups.get(key);
+    const wearing = place === 'worn', build = inBuild(hero, it);
+    const locked = !!(wearing || it.locked || build);
+    const value = wearing ? 1 : rate(it);
+    const upgrade = !wearing && (!hero.gear[it.slot] || value > 1.01);
+    const preserving = !!(locked || crafted(it) || it.champion || it.signature || it.trophy || upgrade);
+    const learn = it.rarity === 3 && !hero.codex[it.myth] ? powers.get(it.myth) : null;
+    const row = { it, place, group, build, locked, value, upgrade, preserving, learn };
+    group.rows.push(row);
+    group.level = Math.max(group.level, it.il);
+    byItem.set(it, row);
+    if (!wearing) stored.push(row);
+  }
+  for (const it of Object.values(hero.gear)) add(it, 'worn');
+  for (const it of hero.bag) add(it, 'bag');
+  for (const it of hero.parcel) add(it, 'hold');
+  for (const group of groups.values()) {
+    const rows = group.rows;
+    if (rows.length < 2) continue;
+    // Don't throw out a fine low-level find just because the player has
+    // already paid to raise or temper another. Use the real forge formula.
+    for (const row of rows) row.potential = rate(baseRoll(row.it, group.level));
+    group.best = best(rows, 'value');
+    group.roll = best(rows, 'potential');
+    for (const row of rows) {
+      row.spare = !row.preserving && row !== group.best && row !== group.roll &&
+        Number.isFinite(row.value) && Number.isFinite(row.potential);
+    }
+  }
+  return { stored, byItem, groups };
+}
+
+// Learning only takes one copy. Keep a high-potential spare over a
+// weaker one, even when the weaker one has been found at a higher level.
+export function toLearn(rows) {
+  const chosen = new Map();
+  for (const row of rows) {
+    if (!row.learn || !row.spare) continue;
+    const old = chosen.get(row.learn.id);
+    if (!old || row.potential < old.potential ||
+        (row.potential === old.potential && row.value < old.value)) chosen.set(row.learn.id, row);
+  }
+  return [...chosen.values()];
+}
+
+// A pickup may skip the bag, never the player's ownership. Include only
+// matching rolls in this check, in their usual worn → bag → hold order.
+// The new piece comes last so it cannot displace a tie.
+export function stowDrop(hero, it) {
+  if (hero.stowCopies !== true || it.champion || !hero.gear[it.slot]) return false;
+  const key = copyKey(it);
+  if (!key) return false;
+  const match = item => copyKey(item) === key;
+  const bag = hero.bag.filter(match), parcel = hero.parcel.filter(match);
+  if (!bag.length && !parcel.length && !match(hero.gear[it.slot])) return false;
+  parcel.push(it);
+  return !!gearCopies({ ...hero, bag, parcel }).byItem.get(it).spare;
+}

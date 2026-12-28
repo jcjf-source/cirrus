@@ -6,7 +6,8 @@ import { DropTable } from './drop_table.js';
 import { applyBuild, syncLeap } from './loadouts.js';
 import { wearSuggested, scrapQuote } from './bag_plan.js';
 import { deliverDrops, onIsland, pickedUp, reserveDrop } from './hold.js';
-import { protectedItem, manualOnly, graft, scrapBag, unequip } from './inventory.js';
+import { protectedItem, manualOnly, graft, scrapBag, equipStored, unequip } from './inventory.js';
+import { stowDrop } from './gear_copies.js';
 
 function setDropSift(drop, sift) {
   drop.sift = sift;
@@ -163,6 +164,11 @@ export const Loot = (Base) =>
       }
       this.save();
     }
+    setStowCopies(enabled) {
+      this.s.stowCopies = !!enabled;
+      for (const drop of this.loot) delete drop.bagBlocked;
+      this.save();
+    }
     // the same rule for what is already in the bag; returns the items, so the interface can show how many
     weaker(below = 3) {
       return this.s.bag.filter((b) => b.rarity < below && !protectedItem(this.s, b) && !this.better(b));
@@ -211,11 +217,14 @@ export const Loot = (Base) =>
               }
             }
           } else if (d < (l.it.champion ? 3.5 : 2.1)) {
-            if (this.s.bag.length >= D.BAG_SIZE) blocked = true;
-            else {
-              l.gone = 1;
-              this.take(l.it);
-            }
+            // Avoid rescoring a blocked item every frame. Emptying a slot,
+            // changing worn stats or toggling the rule retries the pickup.
+            const full = this.s.bag.length >= D.BAG_SIZE;
+            if (full && l.bagBlocked && l.bagBlocked === this.st) blocked = true;
+            else if (this.take(l.it) === false) {
+              l.bagBlocked = this.st;
+              blocked = true;
+            } else l.gone = 1;
           }
         }
         // once the island is dark, spoils left far behind find their way to you
@@ -252,10 +261,19 @@ export const Loot = (Base) =>
       this.fullMessage = '';
     }
     take(it) {
+      const stow = stowDrop(this.s, it);
+      if (!stow && this.s.bag.length >= D.BAG_SIZE) return false;
       this.clearBagReminder();
       this.report?.spoils?.note(it, 'taken');
       const reserved = onIsland(this.s, it);
       pickedUp(this.s, it);
+      if (stow) {
+        this.s.parcel.push(it);
+        sfx('prize');
+        this.ui.got(it, false, true);
+        this.save();
+        return true;
+      }
       this.s.bag.push(it);
       it.fresh = 1;
       sfx(it.signature || it.trophy ? 'medal' : it.rarity === 3 || it.champion || it.set ? 'prize' : 'pickup');
@@ -264,17 +282,12 @@ export const Loot = (Base) =>
       this.ui.got(it, bare);
       if (bare) this.equip(it, true);
       else if (reserved) this.save(); // Move the saved copy from the hold to the bag immediately.
+      return true;
     }
-    equip(it, quiet) {
-      const s = this.s,
-        old = s.gear[it.slot],
-        i = s.bag.indexOf(it);
-      if (i < 0) return;
-      s.bag.splice(i, 1);
-      if (old) s.bag.splice(i, 0, old);
-      s.gear[it.slot] = it;
-      delete it.fresh;
+    equip(it, quiet, place = 'bag') {
+      if (!equipStored(this.s, it, place)) return false;
       this.gearChanged(quiet);
+      return true;
     }
     unequip(it) {
       if (!unequip(this.s, it)) return false;

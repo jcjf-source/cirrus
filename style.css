@@ -2058,7 +2058,7 @@ body > section {
 }
 
 /* ---------- combat report ---------- */
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book) {
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-review, #controls-book) {
   max-height: calc(100dvh - 20px - var(--st) - var(--sb));
   max-width: calc(100vw - 16px - var(--sl) - var(--sr));
   width: 950px;
@@ -2075,8 +2075,8 @@ body > section {
   font: 15px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book)[open] { display: flex; flex-direction: column; }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book)::backdrop { background: #09070be0; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-review, #controls-book)[open] { display: flex; flex-direction: column; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-review, #controls-book)::backdrop { background: #09070be0; }
 .report-top {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 8px 24px;
@@ -2298,7 +2298,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rise-actions #rise { min-width: 150px; }
 @media (max-width: 680px) {
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book) { height: 100dvh; font-size: 14px; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-review, #controls-book) { height: 100dvh; font-size: 14px; }
   .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
   .report-top h2 { font-size: 19px; }
   #save-report { padding-inline: 10px; }
@@ -2321,7 +2321,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
   #dead .orb { display: none; }
   #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
   .report-top { padding-block: 4px; }
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #controls-book) { height: 100dvh; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-review, #controls-book) { height: 100dvh; }
 }
 
 /* ---------- Practice build chooser ---------- */
@@ -2817,7 +2817,7 @@ body:has(#dead:not([hidden])) #hud {
   box-shadow: 0 0 14px #ffd69052;
 }
 .v-gear .cell:focus-visible { outline: 3px solid #fff3cc; outline-offset: 1px; }
-:is(#ship-hold, #stat-sheet, #bag-review) {
+:is(#ship-hold, #stat-sheet, #bag-review, #gear-manager, #gear-review) {
   background:
     linear-gradient(112deg, #0c0b11bd, #100f15db 57%, #101019a6),
     var(--marble) 22% 21% / 940px auto, var(--iron);
@@ -2891,7 +2891,7 @@ body:has(#dead:not([hidden])) #hud {
   #purse:has(#jump-bag) b { font-size: 15px; }
   #jump-bag { min-width: 68px; font-size: 15px; margin-right: 5px; padding-inline: 4px; }
 }
-#close, #close-report, #trial-close, #sheet-close, #hold-close, #crown-close, #review-close, #keys-close {
+#close, #close-report, #trial-close, #sheet-close, #hold-close, #crown-close, #review-close, #sort-close, #store-cancel, #keys-close {
   width: 44px;
   height: 44px;
   padding: 0;
