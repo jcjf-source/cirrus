@@ -920,7 +920,7 @@ def rock(size, seed, *stops, chips=0.5, cracks=3, grit=0.06, broad=30):
     return a * (1 - 0.62 * m[..., None]) * lamplight(-2.4 * m, 0.16)[..., None]
 
 
-def tallow(size, seed, *stops, layers=0.0, runs=0.5):
+def tallow(size, seed, *stops, layers=0.0, runs=0.5, specks=0.5):
     """Wax: soft and cloudy, with long runs down it; layers: how plainly it shows that it set a little at a time"""
     w, h = size
     y = np.mgrid[0:h, 0:w][0]
@@ -931,7 +931,7 @@ def tallow(size, seed, *stops, layers=0.0, runs=0.5):
     a = ramp(t + runs * 0.5 * s - layers * 0.3 * ring**4, *stops)
     a = a * lamplight(1.6 * soft(s, 1.2) * runs + layers * 1.1 * ring, 0.13)[..., None]
     bead = np.clip(cloud((h, w), 2.0, seed + 5) - 2.7, 0, 1)[..., None]
-    return a * (1 - 0.5 * bead)
+    return a * (1 - specks * bead)
 
 
 def worked(h, w, seed, low, mid, high, relief_, k=0.3):
@@ -988,7 +988,7 @@ def lamps():
     up = np.exp(-(((r - 0.88) / 0.05) ** 2)) + ray * 0.7 + np.clip(lampy, 0, 1)
     S.put('seal', tallow((n, n), 183, (176, 152, 116), (212, 192, 158), (236, 222, 194), runs=0.2) * lamplight(5 * soft(up, 1.3), 0.2)[..., None])
     # a skin of wax drawn thin: nothing on it, so that a shadow may be
-    a = tallow((200, 160), 187, (222, 204, 170), (236, 222, 194), (244, 234, 212), runs=0.35)
+    a = tallow((200, 160), 187, (222, 204, 170), (236, 222, 194), (244, 234, 212), runs=0.35, specks=0)
     y, x = np.mgrid[0:160, 0:200]
     e = np.clip(1 - np.minimum(np.minimum(x, 199 - x), np.minimum(y, 159 - y)) / 30.0, 0, 1)[..., None]
     S.put('skin', a * (1 - 0.3 * e**1.6 * rgb(0.6, 0.9, 1.3)))
