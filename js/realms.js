@@ -1,5 +1,6 @@
 // Presentation and population are independent of mission IDs and difficulty.
 import { COURTS } from './roster.js';
+import { grow, itemLevel } from './items.js';
 
 const ROUTE = [
   {
@@ -158,12 +159,10 @@ export function bossLife(scaled, first, threat = 0, tier = 0) {
   // life multiplier over the next three steps, then let gear and threat
   // climb together. Equipping a better sword never raises a boss's life.
   const bars = first ? 3.5 : 4 - 0.4 * Math.min(3, Math.max(0, threat - 2));
-  // Gear and star combinations come online over several rematches. Let
-  // the player choose that extra pressure on the chart. Tier is zero
-  // based. Keep tiers 1 and 2 intact, then ease the bonus back down as
-  // the underlying health curve starts to outgrow equipment after 10.
+  // Keep the first two tiers intact. Ease the rematch bonus for five
+  // steps, then hold it steady once base life is tracking gear.
   const steps = first ? 0 : Math.min(6, Math.max(0, tier - 1));
-  const bonus = 0.06 * steps ** 2 / 1.1 ** Math.max(0, threat - 10);
+  const bonus = 0.06 * steps ** 2 / 1.1 ** Math.min(5, Math.max(0, threat - 10));
   const max = baseLife * bars * (1 + bonus);
   return { baseLife, max, hp: max };
 }
@@ -209,10 +208,15 @@ export function bossRecovery(boss, time, life, amount) {
   return paid;
 }
 
-// steep at first, then settling to a pace that gear of the same tier can match for as long as you care to climb
 const climb = (t, first, later) => Math.pow(first, Math.min(t, 4)) * Math.pow(later, Math.max(0, t - 4));
-export const scaleHp = (t) => climb(t, 1.8, 1.4),
-  scaleDmg = (t) => climb(t, 1.5, 1.265),
+// Threat is zero based. After Threat 10, match the flat power of a drop
+// for a level 40 hero. Equipping or tempering gear never raises enemy life.
+const hpAnchor = 9;
+const openingHp = (t) => climb(t, 1.8, 1.4);
+const dropPower = (t) => grow(itemLevel(t, 40));
+const hpPerPower = openingHp(hpAnchor) / dropPower(hpAnchor);
+export const scaleHp = (t) => t <= hpAnchor ? openingHp(t) : hpPerPower * dropPower(t);
+export const scaleDmg = (t) => climb(t, 1.5, 1.265),
   scaleXp = (t) => climb(t, 1.33, 1.25),
   // how much armour it takes to halve a blow
   armourAt = (t) => 95 * climb(t, 1.17, 1.265);

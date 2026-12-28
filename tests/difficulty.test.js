@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import { bossImpact, bossLife, bossRecovery, lethalMove, riposteDamage, scaleHp, telegraphScale } from '../js/realms.js';
 import { BOSSES } from '../js/bosses.js';
 import { FOES } from '../js/data.js';
+import { grow, itemLevel } from '../js/items.js';
+
+const dropPower = threat => grow(itemLevel(threat, 40));
+
+test('base life keeps the opening ten threats, then follows same-threat drops', () => {
+  for (let t = 0; t <= 9; t++) {
+    assert.equal(scaleHp(t), 1.8 ** Math.min(t, 4) * 1.4 ** Math.max(0, t - 4));
+  }
+  for (let t = 10; t <= 80; t++) {
+    assert.ok(scaleHp(t) > scaleHp(t - 1));
+    assert.ok(Math.abs(scaleHp(t) / scaleHp(t - 1) - dropPower(t) / dropPower(t - 1)) < 1e-10);
+  }
+});
+
+test('a 3.4M crit takes about 5.2% off Tier 25 Pascal and equivalent hits keep their value', () => {
+  const hp = t => bossLife(BOSSES.pascal.hp * scaleHp(t), false, t, t).max;
+  const share = 3400000 / hp(24);
+  assert.ok(share > 0.052 && share < 0.053);
+  for (const t of [15, 16, 39, 59, 79]) {
+    const crit = 3400000 * dropPower(t) / dropPower(24);
+    assert.ok(Math.abs(crit / hp(t) - share) < 1e-10);
+  }
+});
 
 test('life climbs with threat while timed checks keep their original targets', () => {
   assert.deepEqual(bossLife(FOES.boss.hp, true), { baseLife: 6232, max: 21812, hp: 21812 });
@@ -33,7 +56,10 @@ test('higher rematches add pressure without changing low tiers, timing targets o
       assert.ok(high.hp <= standard.hp * 3.161);
       if (tier <= 1) assert.deepEqual(high, standard);
       if (tier === 7 && threat <= 10) assert.ok(high.hp > standard.hp * 3);
-      if (tier >= 60) assert.ok(high.hp < standard.hp * 1.02);
+      if (tier >= 7 && threat >= 15) {
+        const plateau = bossLife(1, false, 15, 7).hp / bossLife(1, false, 15).hp;
+        assert.ok(Math.abs(high.hp / standard.hp - plateau) < 1e-10);
+      }
       assert.deepEqual(bossLife(scaled, true, threat, tier), bossLife(scaled, true, threat));
       last = high.hp;
     }
