@@ -1,6 +1,6 @@
 // Compare copies in the actual outfit. The same drop can help a saved
 // build while doing nothing for the gear the player currently wears.
-import { SLOTS, SKILLS, statsOf } from './data.js';
+import { SLOTS, SKILLS, statsOf, compareCopies } from './data.js';
 import { copyKey } from './gear_family.js';
 export { copyKey };
 import { skillPreview } from './skill_rules.js';
@@ -63,12 +63,19 @@ function suggestions(stock, index, goal, wantedOnly, finds) {
   // Optimise one slot at a time. Revisit the earlier ones when a later
   // choice reaches a cap. Equal outcomes favour keeping the old piece.
   const picks = { ...outfit.gear }, slots = Object.keys(SLOTS).filter(k => groups.has(k));
-  for (let pass = 0; pass < slots.length; pass++) {
-    let changed = false;
+  let lastChange;
+  search: for (let pass = 0; pass < slots.length; pass++) {
     for (const slot of slots) {
+      // The other slots are identical to the last time we scored this
+      // one. Another lap would select exactly the same pieces.
+      if (lastChange === slot) break search;
+      const variants = groups.get(slot);
+      // Small groups cost less to evaluate directly.
+      const evaluate = variants.length > 8 && compareCopies(picks, slot, outfit.talents, hero.lvl);
       let best = outfit.gear[slot], top = -Infinity, worth = -Infinity;
-      for (const candidate of groups.get(slot)) {
-        const st = stats({ ...picks, [slot]: candidate }), n = measure(st);
+      for (const candidate of variants) {
+        const st = evaluate ? evaluate(candidate) : stats({ ...picks, [slot]: candidate });
+        const n = measure(st);
         if (!Number.isFinite(n)) continue;
         if (top === -Infinity || above(n, top) || best !== outfit.gear[slot] && n === top && st.worth > worth) {
           best = candidate;
@@ -76,10 +83,10 @@ function suggestions(stock, index, goal, wantedOnly, finds) {
           worth = st.worth;
         }
       }
-      if (picks[slot] !== best) changed = true;
+      if (picks[slot] !== best) lastChange = slot;
       picks[slot] = best;
     }
-    if (!changed) break;
+    if (!lastChange) break;
   }
   const rows = slots.filter(slot => picks[slot] !== outfit.gear[slot]).map(slot => {
     const it = picks[slot], old = outfit.gear[slot], place = stock.rows.get(it).place;

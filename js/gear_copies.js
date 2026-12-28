@@ -1,7 +1,7 @@
 // Evaluate all the hero's copies together, before filtering by location,
 // slot or search. Matching rolls by persistent item ID would conflate
 // distinct pieces in older saves. Use the live objects throughout.
-import { MYTHICS, raiseItem, statsOf } from './items.js';
+import { MYTHICS, compareCopies, raiseItem, statsOf } from './items.js';
 import { crafted, inBuild } from './inventory.js';
 import { wanted } from './wanted.js';
 import { temperLimit } from './forge_plan.js';
@@ -22,7 +22,17 @@ const best = (rows, key) => rows.reduce((highest, r) =>
 export function gearCopies(hero, forgeLevel = 0, { finds } = {}) {
   const score = gear => statsOf(gear, hero.talents, hero.lvl).worth;
   const worn = score(hero.gear);
-  const rate = it => score({ ...hero.gear, [it.slot]: it }) / worn;
+  const batches = new Map();
+  function rate(it, group) {
+    // Three scores per copy. Reuse the fixed part of the outfit across
+    // the current, equal-level and fully forged comparisons.
+    if (group.rows.length < 3) return score({ ...hero.gear, [it.slot]: it }) / worn;
+    if (!batches.has(group)) {
+      const gear = { ...hero.gear, [it.slot]: it };
+      batches.set(group, compareCopies(gear, it.slot, hero.talents, hero.lvl));
+    }
+    return batches.get(group)(it).worth / worn;
+  }
   const groups = new Map(), byItem = new Map(), stored = [];
   function add(it, place) {
     if (!it) return;
@@ -31,7 +41,7 @@ export function gearCopies(hero, forgeLevel = 0, { finds } = {}) {
     const group = groups.get(key);
     const wearing = place === 'worn', build = inBuild(hero, it);
     const locked = !!(wearing || it.locked || build);
-    const value = wearing ? 1 : rate(it);
+    const value = wearing ? 1 : rate(it, group);
     const upgrade = !wearing && (!hero.gear[it.slot] || value > 1.01);
     const match = wanted(hero, it);
     const preserving = !!(locked || crafted(it) || it.champion || it.signature || it.trophy || upgrade || match);
@@ -60,13 +70,13 @@ export function gearCopies(hero, forgeLevel = 0, { finds } = {}) {
     // already paid to raise or temper another. Use the real forge formula.
     for (const row of rows) {
       const base = baseRoll(row.it, group.level);
-      row.potential = rate(base);
+      row.potential = rate(base, group);
       // The best untempered roll can change at +6. The real forge may
       // also have a different ceiling than the strongest drop on hand.
       const level = forgeLevel || group.level;
       const ready = level === group.level ? base : baseRoll(row.it, level);
       ready.temper = temperLimit(ready);
-      row.forged = rate(ready);
+      row.forged = rate(ready, group);
     }
     group.best = best(rows, 'value');
     group.roll = best(rows, 'potential');

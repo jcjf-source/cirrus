@@ -578,29 +578,80 @@ export function itemLines(it, worn = 0) {
 /* ---------- what it all adds up to ---------- */
 export const levelStats = lvl => ({ life: 120 + 14 * (lvl - 1), inc: 0.03 * (lvl - 1), crit: 0.06, critd: 0.6 });
 
-export function statsOf(gear, talents, lvl) {
+// Sum gear in equipment order. When comparing many copies of one piece,
+// skip its variable stats but keep the power and set membership. Remember
+// the contributions on either side so precomputing never changes a tie.
+function addGear(gear, talents, lvl, batch) {
   const s = { ...levelStats(lvl), dmg: 0, myth: {}, sets: {}, signature: {} };
   for (const k in STAT) s[k] ??= 0;
-  const add = (st) => {
-    for (const k in st) s[k] = (s[k] || 0) + st[k];
+  let tail, blade;
+  const add = st => {
+    for (const k in st) {
+      if (tail) (tail[k] ??= []).push(st[k]);
+      s[k] = (s[k] || 0) + st[k];
+    }
   };
-  let d = [4, 6];
   for (const it of Object.values(gear)) {
     if (!it) continue;
-    add(it.st);
-    if (it.imp) add(it.imp);
-    if (it.trophy) add(trophyStats(it));
-    const m = temperMul(it);
-    if (it.dmg) d = it.dmg.map((v) => v * m);
-    if (it.arm) s.armour += Math.round(it.arm * m);
     if (it.myth) s.myth[it.myth] = 1;
     if (it.signature) s.signature[it.signature] = 1;
     if (it.set) s.sets[it.set] = (s.sets[it.set] || 0) + 1;
+    if (batch?.piece === it) {
+      batch.before = { ...s };
+      tail = batch.after;
+      continue;
+    }
+    add(it.st);
+    if (it.imp) add(it.imp);
+    if (it.trophy) add(trophyStats(it));
+    if (it.dmg) blade = it;
+    if (it.arm) add({ armour: Math.round(it.arm * temperMul(it)) });
   }
   for (const S of SETS) for (const r of S.rows) if (r.st && s.sets[S.id] >= r.n) add(r.st);
   for (const k in talents) if (TALENTS[k]?.st) add(TALENTS[k].st);
-  s.min = d[0] + s.dmg;
-  s.max = d[1] + s.dmg;
+  return { s, blade };
+}
+
+function eachPowerFactor(s, apply) {
+  for (const m of MYTHICS) if (s.myth[m.id]) apply(1 + m.w);
+  for (const id in s.signature) apply(1 + SIGNATURES[id].weight);
+  for (const S of SETS) for (const r of S.rows) if (s.sets[S.id] >= r.n) apply(1.16);
+}
+
+export function statsOf(gear, talents, lvl) {
+  const { s, blade } = addGear(gear, talents, lvl);
+  return finishStats(s, blade, lvl);
+}
+
+// Only for a single family of original mythics or set pieces. Rebuild
+// the evaluator on every change to the other slots or the star chart.
+export function compareCopies(gear, slot, talents, lvl) {
+  const batch = { piece: gear[slot], after: Object.create(null) }, factors = [];
+  const { s: fixed, blade } = addGear(gear, talents, lvl, batch);
+  const { before, after } = batch;
+  eachPowerFactor(fixed, factor => factors.push(factor));
+  function update(it, k) {
+    let v = before[k] || 0;
+    if (it.st?.[k]) v += it.st[k];
+    if (it.imp?.[k]) v += it.imp[k];
+    if (k === 'armour' && it.arm) v += Math.round(it.arm * temperMul(it));
+    const tail = after[k];
+    if (tail) for (const n of tail) v += n;
+    return v;
+  }
+  return it => {
+    const s = { ...fixed };
+    for (const k in it.st) s[k] = update(it, k);
+    for (const k in it.imp) s[k] = update(it, k);
+    if (it.arm) s.armour = update(it, 'armour');
+    return finishStats(s, it.dmg ? it : blade, lvl, factors);
+  };
+}
+
+function finishStats(s, blade, lvl, factors) {
+  const m = blade ? temperMul(blade) : 1;
+  s.min = (blade ? blade.dmg[0] * m : 4) + s.dmg;
+  s.max = (blade ? blade.dmg[1] * m : 6) + s.dmg;
   s.cdr = Math.min(0.5, s.cdr);
   s.skillcrit = Math.min(0.8, s.crit);
   s.crit = s.perfect ? 0 : s.skillcrit;
@@ -614,9 +665,8 @@ export function statsOf(gear, talents, lvl) {
   if (s.perfect) pw += 0.35 * s.skillcrit * (0.5 + s.critd);
   for (const k of ['fissure', 'whirl', 'leap', 'chain', 'night']) pw += 0.15 * s['s_' + k];
   pw += 0.3 * s.area + 0.4 * s.cdr + 0.25 * s.gain + 0.03 * s.umr + 0.1 * (s.roard + s.luck + s.flaskp) + 0.5 * s.ms + 0.15 * s.rush;
-  for (const m of MYTHICS) if (s.myth[m.id]) pw *= 1 + m.w;
-  for (const id in s.signature) pw *= 1 + SIGNATURES[id].weight;
-  for (const S of SETS) for (const r of S.rows) if (s.sets[S.id] >= r.n) pw *= 1.16;
+  if (factors) for (const factor of factors) pw *= factor;
+  else eachPowerFactor(s, factor => { pw *= factor; });
   s.worth = s.dps * pw * Math.sqrt((s.life * (1 + s.armour / (95 + 6 * lvl))) / (1 - s.evade) + (s.loh * 12 + s.regen * 8));
   return s;
 }
