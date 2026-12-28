@@ -15,14 +15,14 @@ const signed = value => (value > 0 ? '+' : '') + value.toLocaleString('en-GB', {
 const qty = n => n === 1 ? '1 copy' : n + ' copies';
 const amount = n => n.toLocaleString('en-GB', { maximumFractionDigits: 1 });
 
-function row(ui, offer, saved) {
+function row(ui, offer, saved, single) {
   const { it, slot, old, place, match } = offer;
   const tags = [placeName[place], match && 'Wanted', inBuild(ui.g.s, it) && 'In build', it.champion && 'Champion'].filter(Boolean);
   return `<article class="finder-row" style="--c:${colorOf(it)}">
       <label><input type="checkbox" checked data-swap="${slot}">${ui.icon(it)}
         <span><b>${it.name}</b><small>${SLOTS[slot]} · ${tags.join(' · ')}</small>
         <small>${level(old)} → ${level(it)}</small></span></label>
-      <details><summary>Compare rolls</summary>
+      <details${single ? ' open' : ''}><summary>Compare rolls</summary>
         <table class="roll-table"><thead><tr><th scope="col">Item stats</th>
           <th scope="col">New</th><th scope="col">${saved ? 'Saved' : 'Worn'}</th>
         </tr></thead><tbody>${comparisonRows(ui.g.s, it, old)}</tbody></table>
@@ -129,7 +129,7 @@ export function rollFinder(ui, { index = null, done, finds, filter = '' } = {}) 
     const empty = plan.rows.length || !plan.copies ? '' :
       `<p class="finder-empty">No ${rule ? 'wanted ' : ''}copies improve ${ROLL_GOALS[plan.goal].toLowerCase()}. Try another stat or outfit.</p>`;
     list.innerHTML = `<p class="finder-hint">${finds ? 'Checking only stored finds from this attempt. ' : ''}${explain} ${metric} Your powers and sets stay the same.</p>
-      ${empty}<div class="finder-grid">${plan.rows.map(r => row(ui, r, !!plan.build)).join('')}</div>`;
+      ${empty}<div class="finder-grid">${plan.rows.map(r => row(ui, r, !!plan.build, plan.rows.length === 1)).join('')}</div>`;
     price();
   }
   function save(revert) {
