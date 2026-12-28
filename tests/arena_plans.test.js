@@ -7,7 +7,7 @@ import { COURTS } from '../js/roster.js';
 test('painted scenery follows the venue even for prologues and borrowed arenas', () => {
   assert.equal(sceneryRealm(venue({ first: true })), 'shelf');
   for (const n of Object.values(NODES)) {
-    const realm = n.key !== 'beyond' && ['shelf', 'orchards'].includes(n.realm) ? n.realm : null;
+    const realm = n.key !== 'beyond' && ['shelf', 'orchards', 'lamps', 'stair'].includes(n.realm) ? n.realm : null;
     assert.equal(sceneryRealm(venue(n)), realm, n.id);
   }
   assert.equal(sceneryRealm('unknown'), null);

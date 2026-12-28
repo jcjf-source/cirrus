@@ -419,10 +419,12 @@ export function brokenRail(S, R, e, i) {
 }
 
 export function arena(w, p, { S, G, R, roads }) {
-  const plan = w.courtLayout = courtLayout(w.lay.venue, p.r, roads);
-  const floor = inlaidFloor(w, (w.glaze ? courtFloor : floorMat)(!w.rich), plan);
+  const layout = courtLayout(w.lay.venue, p.r, roads);
+  const plan = w.courtLayout = layout?.realm && !w.night ? null : layout;
+  const floor = w.night ? w.night.floor(plan) : inlaidFloor(w, (w.glaze ? courtFloor : floorMat)(!w.rich), plan);
   const m = new T.Mesh(new T.CircleGeometry(p.r * 1.07, 72).rotateX(-Math.PI / 2), floor);
-  setPieces(w, p, plan);
+  if (w.night) w.night.court(p, plan);
+  else setPieces(w, p, plan);
   m.position.set(p.x, 0.032, p.z);
   m.receiveShadow = true;
   m.renderOrder = -1;
@@ -430,15 +432,18 @@ export function arena(w, p, { S, G, R, roads }) {
 
   // steps nobody sits on any more, up to a walk behind them
   const { from, to, r, tread, rise, n, out } = TIER;
-  for (let i = 0; i < n; i++) step(S, from, to, r + i * tread, i < n - 1 ? r + (i + 1) * tread : out, i * rise, (i + 1) * rise, i % 2 ? H.marble : H.pale);
+  const stone = w.night ? (plan.realm === 'lamps' ? [0x665144, 0x786557] : [0x343343, 0x464558]) : [H.pale, H.marble];
+  for (let i = 0; i < n; i++) step(S, from, to, r + i * tread, i < n - 1 ? r + (i + 1) * tread : out, i * rise, (i + 1) * rise, stone[i % 2]);
   // its outer wall, and its two ends
   const N = 17;
   for (let i = 0; i < N; i++) {
     const a = at(lerp(to, from, i / N), out),
       b = at(lerp(to, from, (i + 1) / N), out);
     masonry(S, [a[0], a[2]], [b[0], b[2]], TOP, BASE, true, true);
-    if (i % 3 !== 1) balustrade(S, a[0], a[2], b[0], b[2], TOP);
-    pier(S, a[0], a[2], TOP, Math.PI + lerp(to, from, i / N), i % 3 ? 'bare' : 'ball');
+    if (!w.night) {
+      if (i % 3 !== 1) balustrade(S, a[0], a[2], b[0], b[2], TOP);
+      pier(S, a[0], a[2], TOP, Math.PI + lerp(to, from, i / N), i % 3 ? 'bare' : 'ball');
+    }
   }
   for (const o of [from, to]) {
     const a = at(o, r - 0.1),
@@ -452,6 +457,7 @@ export function arena(w, p, { S, G, R, roads }) {
     S.add(box(0.5, TOP + 0.5, 1.8), H.marble, { p: [q[0], TOP / 2 + 0.25, q[2]], r: [0, Math.PI + o, 0], tex: ['vein', 0.3] });
   }
 
+  if (w.night) return;
   if (plan) furnishGallery(w, p, S, plan, TOP);
   else ruinedArcade(S, R, out);
   if (!plan || plan.id === 'aurelienne') watchers(w, p, S, r);

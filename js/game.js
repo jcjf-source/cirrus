@@ -993,7 +993,7 @@ class Core {
     this.updatePowers(dt);
     this.updateLoot(dt);
     this.fx.update(dt);
-    this.world.update(this.time, dt, this.cam, this.ambience);
+    this.world.update(this.time, dt, this.cam, this.ambience, this.feedback.steady);
     for (const n of this.nums) n.t += real;
     this.nums = this.nums.filter((n) => n.t < 0.85);
     const p = this.p,
@@ -1175,6 +1175,7 @@ class Core {
     else LIFT.look(this.look.x, this.look.z);
     LIFT.send();
     this.shade.aim(c, this.mode === 'title' ? this.sun.target.position : this.look);
+    this.world.night?.prepare(c);
     // everything is where it will be drawn; once is enough, however many times it is drawn
     this.scene.updateMatrixWorld();
     this.scene.matrixWorldAutoUpdate = false;
