@@ -8,6 +8,7 @@ import { COURTS } from './roster.js';
 import { CHAMPION_KINDS } from './champions.js';
 import { validTrophy } from './trophies.js';
 import { validBuilds } from './loadouts.js';
+import { readWanted } from './wanted.js';
 import { validCrowns } from './crown.js';
 import { SIGNATURES, SIGNATURE_LIMIT, validSignature } from './spoils.js';
 
@@ -124,6 +125,11 @@ export function decode(raw) {
         !s.lvl || !Number.isFinite(s.xp) || !Number.isFinite(s.shards) || !natural(s.dry.r) || !natural(s.dry.m)) invalid();
     if (s.builds !== undefined && !validBuilds(s.builds)) invalid();
     if (s.stowCopies !== undefined && typeof s.stowCopies !== 'boolean') delete s.stowCopies;
+    if (s.wanted !== undefined) {
+      const rule = readWanted(s.wanted);
+      if (rule) s.wanted = rule;
+      else delete s.wanted;
+    }
     if (s.lootPin !== undefined && typeof s.lootPin !== 'string') delete s.lootPin;
     if (s.crowns !== undefined && !validCrowns(s.crowns)) invalid();
     if (s.misses !== undefined && (!obj(s.misses) || !Object.entries(s.misses).every(([id, n]) =>

@@ -255,7 +255,7 @@ function spoilsPage(ui, r, rows, available) {
     ${rows.length ? `<div class="spoils-list">${rows.map(({ drop, place, item }, i) => {
       const loose = available.has(item);
       const canView = loose || ui.g.mode === 'play' && held(place);
-      const status = place === 'island' && isKept(drop) ? 'Reserved for ship' : where[place];
+      const status = place === 'island' && (isKept(drop) || item && isKept(item, ui.g.s)) ? 'Reserved for ship' : where[place];
       const tag = canView ? 'button' : 'div';
       return `<${tag} class="spoils-item ${canView ? 'quiet' : 'past'}" style="--c:${colorOf(drop)}"
         ${canView ? `data-spoil="${i}" title="Inspect in ${loose ? 'island loot' : place === 'hold' ? 'the hold' : 'Gear'}"` : ''}>

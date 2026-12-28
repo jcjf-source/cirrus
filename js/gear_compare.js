@@ -1,6 +1,7 @@
 // The two columns use actual rolled numbers. Normalising copies applies
 // the same forge raise on disposable items and removes both temper bonuses.
-import { BAG_SIZE, STAT, colorOf, itemLines, statsOf, temperMul } from './items.js';
+import { BAG_SIZE, colorOf, itemLines, statsOf, temperMul } from './items.js';
+import { affixName, affixNumber, quality, wantedLine } from './wanted.js';
 import { crafted } from './inventory.js';
 import { baseRoll } from './gear_copies.js';
 import { signatureText, tradeoffs } from './gear_actions.js';
@@ -12,6 +13,7 @@ export const number = n => Math.round(n).toLocaleString('en-GB');
 export function copyTag(row) {
   if (row.it.locked) return 'Locked';
   if (row.build) return 'In build';
+  if (row.match) return 'Wanted';
   if (row.it.trophy) return 'Trophy';
   if (row.it.signature) return 'Boss rare';
   if (row.spare) return 'Spare';
@@ -30,14 +32,11 @@ export function rollOptions(s, stock, row) {
 }
 
 const difference = (left, right) => left === right ? '' : left > right ? 'higher' : 'lower';
-const word = key => STAT[key][0].replace(/^./, c => c.toUpperCase());
-const lineValue = (k, v) => STAT[k][1] ? Math.round(v * 100) + '%' : v.toLocaleString('en-GB');
-
-function comparisonRows(a, b) {
+function comparisonRows(hero, a, b) {
   const rows = [];
   const add = (label, va, vb, show = number) => {
-    const cell = (v, c = '') => `<td class="${c}">${v === undefined ? '—' : show(v)}</td>`;
-    rows.push(`<tr><th scope="row">${label}</th>${cell(va, b ? difference(va || 0, vb || 0) : '')}${b ? cell(vb) : ''}</tr>`);
+    const cell = (it, v, c = '') => `<td class="${c}">${v === undefined ? '—' : show(v, it)}</td>`;
+    rows.push(`<tr><th scope="row">${label}</th>${cell(a, va, b ? difference(va || 0, vb || 0) : '')}${b ? cell(b, vb) : ''}</tr>`);
   };
   if (a.dmg) {
     for (const i of [0, 1]) add(i ? 'Max damage' : 'Min damage', Math.round(a.dmg[i] * temperMul(a)),
@@ -47,7 +46,15 @@ function comparisonRows(a, b) {
   for (const key of ['imp', 'st']) {
     const A = a[key] || {}, B = b?.[key] || {};
     for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
-      add(word(k) + (key === 'imp' ? ' · base' : ''), A[k], B[k], v => lineValue(k, v));
+      add(affixName(k) + (key === 'imp' ? ' · base' : ''), A[k], B[k], (v, it) => {
+        const value = affixNumber(k, v);
+        const q = key === 'st' && quality(it, k);
+        if (!q) return value;
+        const star = wantedLine(hero.wanted, it, k) ? '<span class="wanted-tag" aria-label="Wanted affix">✦ </span>' : '';
+        const range = affixNumber(k, q.low) + '–' + affixNumber(k, q.high);
+        return `${star}${value}<span class="roll-bar" role="img" aria-label="Range ${range}" title="${range}" style="--roll:${q.percent}%"></span>
+          <small class="roll-range">${range}</small>`;
+      });
     }
   }
   return rows.join('');
@@ -77,7 +84,8 @@ export function compareRolls(hero, row, options, selected, equal) {
     <div class="roll-delta">${change('dps', 'Damage/s')}${change('life', 'Life')}${change('armour', 'Armour')}</div>
     <table class="roll-table"><thead><tr><th scope="col">${equal && b ? 'Base rolls' : 'Item stats'}</th>
       <th scope="col">Chosen</th>${b ? `<th scope="col">${placeName[other.place]}</th>` : ''}</tr></thead>
-      <tbody>${comparisonRows(left, right)}</tbody></table>`;
+      <tbody>${comparisonRows(hero, left, right)}</tbody></table>
+    <label class="roll-level roll-ranges"><input id="show-ranges" type="checkbox"> Show affix ranges</label>`;
 }
 
 export function copyDetails(ui, row) {

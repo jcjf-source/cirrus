@@ -27,6 +27,8 @@ import { SIGNATURES } from './spoils.js';
 import { itemKey } from './inventory.js';
 import { bagTools, bindBag } from './bag_panel.js';
 import { manageGear } from './gear_manager.js';
+import { wanted } from './wanted.js';
+import { describeWanted, editWanted } from './wanted_panel.js';
 import { gearControls, signatureText, tradeoffs, equipButton, scrapButton, forgeNotice, temperPreview, graftPanel, wireForge } from './gear_actions.js';
 import { windup } from './telegraph.js';
 import { DESCENT, objectiveText, clockTime, availableBoss } from './atlas.js';
@@ -667,7 +669,7 @@ export class UI {
     const c = D.colorOf(it),
       prize = it.champion || it.signature || it.trophy || it.myth || it.set,
       myth = it.signature ? SIGNATURES[it.signature] : it.myth && D.MYTHICS.find((m) => m.id === it.myth),
-      sub = pickupLabel(it, worn, stowed),
+      sub = pickupLabel(it, worn, stowed, wanted(this.g.s, it)),
       d = el(
         `r${it.rarity}${it.set ? ' set' : ''}${prize ? ' prize' : ''}`,
         `<span class="pic">${this.icon(it)}</span><span><b>${it.name}</b>${sub ? `<small>${sub}</small>` : ''}${myth ? `<q>${myth.text}</q>` : ''}</span>`,
@@ -1551,8 +1553,8 @@ export class UI {
   }
   cell(it, slot, v) {
     if (!it) return `<button class="cell empty" disabled aria-label="Empty ${D.SLOTS[slot]}">${itemArt(slot)}</button>`;
-    const up = v > 1.01;
-    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : it.signature ? 'signature' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" data-item="${itemKey(it)}" aria-pressed="${it === this.sel}" aria-label="${it.name}, ${D.SLOTS[it.slot]}, level ${it.il}, ${this.kind(it)}${it.fresh ? ', new' : ''}${it.locked ? ', locked' : ''}${up ? ', better than what you wear' : ''}">${this.icon(it)}${it.locked ? '<b class="padlock"></b>' : ''}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh && !it.locked ? '<u></u>' : ''}</button>`;
+    const up = v > 1.01, match = wanted(this.g.s, it);
+    return `<button class="cell r${it.rarity} ${it.set ? 'set' : it.trophy ? 'trophy' : it.signature ? 'signature' : ''} ${this.sel === it ? 'sel' : ''} ${up ? 'up' : ''}" style="--c:${D.colorOf(it)}" data-id="${it.id}" data-item="${itemKey(it)}" aria-pressed="${it === this.sel}" aria-label="${it.name}, ${D.SLOTS[it.slot]}, level ${it.il}, ${this.kind(it)}${match ? ', wanted roll' : ''}${it.fresh ? ', new' : ''}${it.locked ? ', locked' : ''}${up ? ', better than what you wear' : ''}">${this.icon(it)}${match ? '<i class="wanted-mark" aria-hidden="true">✦</i>' : ''}${it.locked ? '<b class="padlock"></b>' : ''}${it.temper ? `<em>+${it.temper}</em>` : ''}${it.fresh && !it.locked ? '<u></u>' : ''}</button>`;
   }
   kind(it, includeOrigin = true) {
     if (it.signature) return 'Boss rare';
@@ -1589,7 +1591,8 @@ export class UI {
         ${s.parcel.length ? `<button class="quiet" id="open-hold">${glyph('hold')}Ship’s hold (${s.parcel.length})</button>` : ''}</div>` : ''}${bagTools(this)}` +
       `<div class="sift"><h4 id="sfl">Scrap on pick-up, up to</h4><div class="seg" role="group" aria-labelledby="sfl">${SIFT.map((n, i) => `<button data-k="sf${i}" data-n="${i}" class="${s.sift === i ? 'on' : ''}" aria-pressed="${s.sift === i}">${n}</button>`).join('')}</div><p>Keeps upgrades, champion prizes, boss rewards, sets and mythics. Also keeps forged gear, locked items and pieces in saved builds.</p>
       <label class="auto-stow"><input type="checkbox" id="stow-copies" ${s.stowCopies ? 'checked' : ''}>Send spare copies to the hold</label>
-      <p>Store weaker duplicate mythics and set pieces when picked up. First copies, upgrades and champion prizes still go into the bag.</p></div></div>` +
+      <p>Store weaker duplicate mythics and set pieces when picked up. First copies, upgrades and champion prizes still go into the bag.</p>
+      <button id="bag-wanted" class="quiet">${glyph('spoils')}<span>Wanted rolls<small>${describeWanted(s.wanted)}</small></span></button></div></div>` +
       `<aside id="card" class="scroll">${this.card(this.sel)}</aside>`;
     {
       const box = $('#shot'),
@@ -1621,6 +1624,10 @@ export class UI {
       sfx('ui');
     };
     if ($('#manage-gear')) $('#manage-gear').onclick = () => manageGear(this, { start: this.sel });
+    $('#bag-wanted').onclick = () => editWanted(this, () => {
+      this.keep();
+      $('#bag-wanted')?.focus({ preventScroll: true });
+    });
     if ($('#open-hold')) $('#open-hold').onclick = () => openHold(this);
     if ($('#compare-item')) $('#compare-item').onclick = () => openSheet(g, { candidate: this.sel });
     const toBuild = (index, fromItem = false) => {
@@ -1665,7 +1672,7 @@ export class UI {
       $(`#pbody .cell[data-item="${itemKey(prev)}"]`)?.focus({ preventScroll: true });
       return false;
     });
-    for (const b of $$('.sift button'))
+    for (const b of $$('.sift button[data-n]'))
       b.onclick = () => {
         g.setSift(+b.dataset.n);
         sfx('ui');
@@ -1689,9 +1696,10 @@ export class UI {
   }
   head(it) {
     const worn = this.g.s.gear[it.slot] === it, base = D.baseName(it);
+    const match = wanted(this.g.s, it) ? '<div class="wanted-tag">✦ Wanted roll</div>' : '';
     const style = it.name.includes(base) ? '' : base + ' · ';
     const source = it.champion ? `<div class="prize-source">${glyph('champion')}Champion · ${D.FOES[it.champion].name}</div>` : '';
-    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it, false)} ${D.SLOTS[it.slot].toLowerCase()} · Lv&nbsp;${it.il}${worn ? ' · worn' : ''}</div>${source}`;
+    return `<h3>${it.name}${it.temper ? ' +' + it.temper : ''}</h3><div class="sub">${style}${this.kind(it, false)} ${D.SLOTS[it.slot].toLowerCase()} · Lv&nbsp;${it.il}${worn ? ' · worn' : ''}</div>${source}${match}`;
   }
   trophy(it, lines, compare = () => '') {
     if (!it.trophy) return '';

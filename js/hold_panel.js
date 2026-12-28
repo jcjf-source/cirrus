@@ -2,6 +2,7 @@
 // bag without auto-equipping, melting or changing any saved build.
 import { BAG_SIZE, SLOTS, colorOf, itemLines, setOf } from './items.js';
 import { BAG_VIEWS, inBuild, itemKey } from './inventory.js';
+import { wanted } from './wanted.js';
 import { matchingItems } from './bag_query.js';
 import { signatureText, tradeoffs } from './gear_actions.js';
 import { claimItems, collectIslandItems, islandItems } from './hold.js';
@@ -11,7 +12,7 @@ import { sfx } from './audio.js';
 
 const $ = id => document.getElementById(id);
 const options = entries => entries.map(([key, label]) => `<option value="${key}">${label}</option>`).join('');
-const show = ['all', 'champion', 'set', 'myth', 'signature', 'trophy', 'locked', 'builds', 'crafted', 'rare'];
+const show = ['all', 'wanted', 'champion', 'set', 'myth', 'signature', 'trophy', 'locked', 'builds', 'crafted', 'rare'];
 const describe = (ui, it) => {
   const h = ui.g.s, worn = h.gear[it.slot], set = setOf(it);
   const labels = [it.locked && 'Locked', inBuild(h, it) && 'Saved in a build', set?.name].filter(Boolean);
@@ -34,7 +35,7 @@ export function openHold(ui, inspect, island = false) {
   if (island && (!chart || !islandItems(g).length)) return;
   const source = island ? 'Island loot' : 'Ship’s hold';
   const search = island ? 'Search island loot' : 'Search the hold';
-  const types = island ? ['all', 'rare'] : show;
+  const types = island ? ['all', 'rare'] : show.filter(k => k !== 'wanted' || hero.wanted);
   const trigger = document.activeElement?.id;
   const modal = document.createElement('dialog');
   modal.id = 'ship-hold';
@@ -88,7 +89,7 @@ export function openHold(ui, inspect, island = false) {
       list.length + ' shown · ' + free + ' free in your bag');
     const picks = $('cargo-picks');
     picks.innerHTML = list.map((it, i) => `<button data-held="${i}" class="quiet" aria-pressed="${it === selected}"
-      aria-label="${it.name}, level ${it.il}" title="${it.name}" style="--c:${colorOf(it)}">
+      aria-label="${it.name}, level ${it.il}${wanted(hero, it) ? ', wanted roll' : ''}" title="${it.name}" style="--c:${colorOf(it)}">
       ${ui.icon(it)}<span>${it.name}<small>${ui.kind(it)} · Lv ${it.il}</small></span>
     </button>`).join('');
     for (const b of picks.querySelectorAll('button')) b.onclick = () => {
@@ -121,6 +122,9 @@ export function openHold(ui, inspect, island = false) {
     start: selected,
     closed(changed) {
       if (!changed) return;
+      const view = $('hold-type').value;
+      $('hold-type').innerHTML = options(show.filter(k => k !== 'wanted' || hero.wanted).map(k => [k, BAG_VIEWS[k]]));
+      $('hold-type').value = view === 'wanted' && !hero.wanted ? 'all' : view;
       updated = true;
       if (!hero.bag.includes(last)) last = null;
       draw();

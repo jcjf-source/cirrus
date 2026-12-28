@@ -51,10 +51,10 @@ export function gearLabel(fresh, full) {
   return ['Gear', full && 'Bag full', fresh && fresh + (fresh === 1 ? ' new item' : ' new items')].filter(Boolean).join(' · ');
 }
 
-export function pickupLabel(it, worn, stowed = false) {
+export function pickupLabel(it, worn, stowed = false, match = false) {
   const detail = it.set ? setOf(it)?.name : it.trophy ? 'Deathless trophy' : it.signature ? 'Boss rare' :
     it.rarity > 1 ? RARITY[it.rarity].name : SLOTS[it.slot];
-  return [it.champion && 'Champion', stowed ? 'Spare in hold' : worn ? 'Equipped' : 'In bag', detail].filter(Boolean).join(' · ');
+  return [match && 'Wanted', it.champion && 'Champion', stowed ? match ? 'In hold' : 'Spare in hold' : worn ? 'Equipped' : 'In bag', detail].filter(Boolean).join(' · ');
 }
 
 // The skill book describes the equipped form. The figures below it and

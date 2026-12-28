@@ -43,6 +43,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Stars** highlights the path to a selected star and shows how many points it costs. Drag to pan, pinch or scroll to zoom, or focus the map and use the arrow keys. Home returns to the centre. Press Enter to move to the next action.
 - **Gear → Stats** breaks each bonus down by source. **Compare stats and powers** on a bag item or saved build previews its effect on skills, active sets and powers. Tick **Changes only** to focus on the difference.
 - **Gear → Manage gear** compares [duplicate mythics and set pieces](LOOT.md#managing-duplicate-gear) across the bag and hold. Review spare rolls, learn several powers together or equip straight from the hold. You can send spare copies there automatically under Gear’s pickup rules.
+- **Gear → Wanted rolls** lets each hero [pick affixes to keep](LOOT.md#wanted-rolls). See matches in both stores, compare the actual roll ranges and protect promising pieces from automatic scrap.
 - **Gear → Builds** saves three named configurations per Gladiator. Preview the outfit and stat changes before equipping it. Open a saved item’s card to jump straight to its [build](LOOT.md#saved-builds).
 - **Gear → Find loot** shows the [ten signature rares and regional pools](LOOT.md#carry-rewards). Carry the sun to hunt a boss power. Four misses against the same boss guarantee it on the next Carry victory. Pin a reward to follow its route from the Firmament, even while unlocking the source. Filter your bag, lock favourites, or graft one line between rares at the forge.
 - **Deathless trophies** are available from all ten campaign bosses. In **Gear**, select any item, then **Find trophies**. Choose a base and **Show on chart**. Clear the Relit voyage without dying to trade a random rare for the displayed trophy. [Equipment and art coverage](LOOT.md) lists the shared shapes and the four sets.
@@ -352,6 +353,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/bag_panel.js`, `js/bag_query.js` | Bag filters, search, sorting, keyboard selection and the single-column shortcut |
 | `js/gear_copies.js`, `js/gear_scrap.js` | Compare rolls at equal level, identify spares, review and undo scrap |
 | `js/gear_manager.js`, `js/gear_compare.js`, `js/gear_review.js` | Manage gear across the bag and hold |
+| `js/wanted.js`, `js/wanted_panel.js` | Affix ranges, slot compatibility and each hero’s preferred rolls |
 | `forge.css` | Forge layouts and comparisons for each possible transfer |
 | `gear_sort.css` | Shared bag and hold manager, roll comparisons and scrap review |
 | `js/spoils.js`, `js/signature_powers.js`, `js/hunts.js`, `js/loot_pin.js` | Regional pools, signature rewards, combat triggers and pinned loot routes |
@@ -478,6 +480,7 @@ This runs all 66 fights, 30 missions and both Descent routes using scripted move
 | Gear navigation, unique mythic art, build edits, Graft, star routes and skill forms | `(await import('./tools/menu-playtest.mjs')).menuPlaytest()` |
 | Field guide search, report history and returning to the right control | `await (await import('./tools/guide-playtest.mjs')).guidePlaytest()` |
 | Carry rewards, deathless trophies, full bags and save checks for the ten campaign courts | `(await import('./tools/loot-playtest.mjs')).lootPlaytest()` |
+| Mark a drop for collection during automatic scrap, fill a bag and reload the hold | `(await import('./tools/wanted-playtest.mjs')).wantedPlaytest()` |
 | Deathless rewards for all courts, including overflow into the hold | `await (await import('./tools/playtest.mjs')).playtest({ relight: true })` |
 | Review new gear, preserve unseen markers and return to a selected Relight court | `(await import('./tools/loot-playtest.mjs')).reviewPlaytest()` |
 | All 14 campaign missions, the 14 Lamps and Stair missions and two later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |

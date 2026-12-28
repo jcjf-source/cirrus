@@ -75,11 +75,21 @@ Open **Gear → Manage gear** or **Ship’s hold → Manage gear**. You can dres
 
 Turn on **Send spare copies to the hold** under Gear’s pickup rules to keep weaker duplicate mythics and set pieces from filling your bag. Each hero starts with this off. A pickup marked **Spare in hold** is still yours. Scrapping it always takes your approval.
 
+## Wanted rolls
+
+Open **Wanted rolls** under Gear’s pickup rules or in **Manage gear**. Each hero can save one preference. It starts off. Pick up to four affixes and how many must match. For example, choose **Boss damage**, set **Per affix** to **Top quarter**, and leave **Match** at **At least 2**. A sword with great critical chance and attack speed now qualifies even if you already own a stronger sword.
+
+- The slot list tells you where a combination can drop. Selecting a slot narrows the available affixes. The preview counts matches in your bag, the hold and on your character before you commit.
+- Only rolled affixes count. The thresholds use the displayed range at each item’s level. Choose **Maximum** for a perfect roll. A base stat, set bonus or mythic power cannot satisfy the rule.
+- A gold star marks matches. Choose **Wanted** in the bag, hold or manager to find them. In the manager, **Show affix ranges** reveals each line’s minimum and maximum alongside the comparison.
+- The game skips matches when scrapping on pickup, suggesting spares or scrapping weaker items in bulk. Manual scrap still works after review. Lock a piece to keep it safe even after you change preferences.
+- A full bag sends a match straight to the hold. The ship also keeps matches left on the island, including drops already on the ground when you save a new preference. Turning the rule off leaves those reservations in place.
+
 ## Ship’s hold
 
 Open **Ship’s hold** from Gear or the Firmament when items are waiting. A full bag sends bonus rewards here. Changing a build can also move spare gear here.
 
-When you open the Firmament after a clear or leave an island, the ship collects missed champion prizes, set pieces and mythics. A save or export keeps the same rolls, even while a boss drop is still falling.
+When you open the Firmament after a clear or leave an island, the ship collects missed champion prizes, set pieces, mythics and wanted rolls. A save or export keeps the same rolls, even while a boss drop is still falling.
 
 After a clear, choose **Review drops** on the Firmament to retrieve ordinary gear still on the island. You can compare individual items or claim the filtered list, highest rarity first. If the bag fills up, choose **Manage bag** and come back before sailing. Leaving the island or reloading ends this opportunity. Pick up loose shards on foot.
 
