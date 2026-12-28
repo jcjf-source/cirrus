@@ -21,6 +21,8 @@ button.build-item:not(.empty) { border: none; }
 .build-part-note { color: #d6c6ac; font-size: 14px; padding: 0 0 10px; }
 .build-manage { margin-top: 6px; }
 .build-manage button { border: 0; color: #efca92; }
+.build-manage [data-edit="replace"] { flex: 1.55; }
+.build-manage [data-edit="replace"]:disabled { color: #baad98; }
 .build-info > h3 { margin-bottom: 5px; }
 .build-unavailable { margin-top: 3rem; }
 #build-status.build-hint { color: var(--bad); }

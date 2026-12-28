@@ -6,6 +6,7 @@ import { omenName } from './fragments.js';
 import { glyph, itemArt, omenArt, skillArt } from './icons.js';
 import { numerals } from './build_assign.js';
 import { editBuildGear } from './build_editor.js';
+import { draftSection } from './build_sections.js';
 import { openUpgrades, upgradesAvailable } from './forge_book.js';
 import { canFindRolls } from './gear_rolls.js';
 import { rollFinder } from './roll_finder.js';
@@ -87,7 +88,7 @@ const actions = (current, reason, part, free, upgrades) =>
   <div class="build-manage">
     ${free >= 0 ? '<button data-edit="copy" data-k="build-copy">Copy</button>' : ''}
     <button data-edit="rename" data-k="build-rename">Rename</button>
-    <button data-edit="replace" data-k="build-replace">Replace</button>
+    <button data-edit="replace" data-k="build-replace" ${part !== 'all' && current ? 'disabled' : ''}>Replace${part === 'all' ? '' : ' ' + part}</button>
     <button data-edit="forget" data-k="build-forget">Forget</button>
   </div>`;
 
@@ -99,12 +100,14 @@ export function buildBook(ui) {
   const view = plan?.change || s;
   const editor = state.edit || (!b ? 'save' : '');
   const replace = editor === 'replace', remove = editor === 'forget', copy = editor === 'copy';
-  const preview = replace ? s : view;
+  const section = replace && part !== 'all' ? draftSection(s, g.conquest, b, part, true) : null;
+  const preview = section?.draft || (replace ? s : view);
+  const original = section?.draft && planBuild(s, g.conquest, b).change;
   const reason = plan?.reason;
   const unavailable = reason && !replace;
   const spill = plan?.overflow || 0;
   const hint = reason || (spill ? `Equipping moves ${spill} ${spill === 1 ? 'item' : 'items'} to the hold.` : '');
-  const title = replace || !b ? 'Current equipment' : b.name;
+  const title = section ? b.name : replace || !b ? 'Current equipment' : b.name;
   const editable = !editor && (part === 'all' || part === 'gear');
   const rolls = editable && b && !reason && canFindRolls(s);
   const tag = editable ? 'button' : 'span';
@@ -117,6 +120,12 @@ export function buildBook(ui) {
   const action = !editor ? actions(current, reason, part, free, editable && !reason && upgradesAvailable(view.gear, g.il())) :
     remove ? `<div class="build-edit"><p>Forget ${b.name}? You keep every item.</p>
       <div class="build-actions"><button id="forget-build">Forget build</button><button id="cancel-build">Cancel</button></div></div>` :
+    section ? `<div class="build-edit">
+      <p>${section.reason || `Use your current ${part === 'skills' ? 'skill forms and fragment' : part} in ${b.name}? All other saved choices stay the same. ${original ? 'Stats compare against this saved build.' : section.note}`}</p>
+      <div class="build-actions">
+        <button id="save-section" class="main" ${section.reason ? 'disabled' : ''}>Replace ${part}</button>
+        <button id="cancel-build">Cancel</button>
+      </div></div>` :
     `<form id="build-edit" class="build-edit">
       <label for="build-name">${replace ? 'Replace ' + b.name + ' with your current build' :
         copy ? 'Copy this build to slot ' + numerals[free] : b ? 'Rename build' : 'Name this build'}</label>
@@ -132,13 +141,13 @@ export function buildBook(ui) {
       ${unavailable ? `<div class="build-unavailable">${glyph('gear')}Outfit unavailable</div>` :
         `<div class="build-model"><div id="build-portrait"></div><div class="build-items">${art}</div></div>`}
       <div class="build-info">
-        <small>${replace || !b ? 'Gladiator' : 'Build ' + numerals[i]} · Level ${s.lvl} · ${preview.pts} unspent ${preview.pts === 1 ? 'star' : 'stars'}</small>
+        <small>${section ? 'Preview · ' + BUILD_PARTS[part] : replace || !b ? 'Gladiator' : 'Build ' + numerals[i]} · Level ${s.lvl} · ${preview.pts} unspent ${preview.pts === 1 ? 'star' : 'stars'}</small>
         <h3>${title}</h3>
-        ${!editor ? `<div class="build-parts" role="group" aria-label="Equip which parts of the build">
+        ${!editor ? `<div class="build-parts" role="group" aria-label="Build section to equip or replace">
           ${Object.entries(BUILD_PARTS).map(([k, name]) => `<button data-part="${k}" data-k="part-${k}" aria-pressed="${k === part}">${name}</button>`).join('')}
         </div>${notes[part] ? `<p class="build-part-note">${notes[part]}</p>` : ''}` : ''}
         ${hint && !replace ? `<p class="build-hint">${hint}</p>` : ''}
-        ${unavailable ? '' : numbers(s, preview)}
+        ${unavailable ? '' : numbers(original ? { ...s, ...original } : s, preview)}
         ${rolls ? `<div class="build-comparisons">
           <button id="compare-build" class="quiet">${current ? 'Stats and powers' : 'Compare stats'}</button>
           <button id="better-build" class="quiet" aria-haspopup="dialog">Better rolls</button></div>` :
@@ -209,7 +218,8 @@ export function buildBook(ui) {
     } });
   for (const button of root.querySelectorAll('[data-edit]')) button.onclick = () => {
     const edit = button.dataset.edit;
-    change({ edit, part: 'all' }, edit === 'forget' ? '#cancel-build' : '#build-name');
+    const scope = edit === 'replace' ? part : 'all';
+    change({ edit, part: scope }, edit === 'forget' || scope !== 'all' ? '#cancel-build' : '#build-name');
     $('build-name')?.select();
   };
   if ($('compare-build')) $('compare-build').onclick = () =>
@@ -223,6 +233,11 @@ export function buildBook(ui) {
       $('cancel-build').click();
     };
   }
+  if ($('save-section')) $('save-section').onclick = () => {
+    const result = section.save(g.s, g.conquest);
+    if (result.reason) return change({ status: result.reason, error: true });
+    saved(b.name + ' · ' + BUILD_PARTS[part] + ' saved');
+  };
   if ($('build-edit')) $('build-edit').onsubmit = (event) => {
     event.preventDefault();
     const name = buildName($('build-name').value) || (copy ? 'Build ' + (free + 1) : buildName(suggested(s, i)));
