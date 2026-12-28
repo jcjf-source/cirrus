@@ -45,7 +45,7 @@ window.review = async ({ realm, w = 640, h = 480, items = [], view, floor, plain
     const g = prop(it.name); g.position.set(it.x ?? 0, it.y ?? 0, it.z ?? 0); g.rotation.y = it.yaw ?? 0; g.scale.setScalar(it.scale ?? 1);
     for (const [part, a] of Object.entries(it.turn ?? {})) { const m = g.children.find((c) => c.name === part); if (a.r) m.rotation.set(...a.r); if (a.p) m.position.add(new T.Vector3(...a.p)); }
     g.updateMatrixWorld(true);
-    if (lit && it.lit !== false) for (const s of sockets[it.name]?.sockets ?? []) if (['wick', 'lamp'].includes(s.kind)) { const f = flame(), m = g.children.find((c) => c.name === (s.part === 'main' ? it.name : s.part)); f.position.set(...s.at); f.position.y += 0.05; m.add(f); f.scale.setScalar(s.size ?? 1); wicks.push(f); }
+    if (lit && it.lit !== false) for (const s of sockets[it.name]?.sockets ?? []) if (['wick', 'lamp'].includes(s.kind) && !s.unlit) { const f = flame(), m = g.children.find((c) => c.name === (s.part === 'main' ? it.name : s.part)); f.position.set(...s.at); f.position.y += 0.05; m.add(f); f.scale.setScalar(s.size ?? 1); wicks.push(f); }
     stage.add(g);
   }
   if (floor) {
