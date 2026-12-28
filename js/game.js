@@ -748,11 +748,12 @@ class Core {
     }
     return b;
   }
-  aim(candidates) {
+  aim(candidates, remember = true) {
     const p = this.p,
       i = this.in;
     if (!i.touch && i.ground) return Math.atan2(i.ground.x - p.x, i.ground.z - p.z);
-    const t = (p.tgt = this.target(9, candidates));
+    const t = this.target(9, candidates);
+    if (remember) p.tgt = t;
     if (t) return Math.atan2(t.x - p.x, t.z - p.z);
     return Math.hypot(i.mx, i.my) > 0.2 ? Math.atan2(i.mx, i.my) : this.hero.face;
   }

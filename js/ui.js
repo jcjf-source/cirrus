@@ -2,6 +2,7 @@
 import { clearActions } from './action_buffer.js';
 import { DODGE_TIME } from './skill_rules.js';
 import { finishing } from './star_combat.js';
+import { canSever, thirdBlow, TimeCue } from './star_cues.js';
 import { playFrame } from './framing.js';
 import { placeLoot } from './loot_labels.js';
 import { championCrest, drawChampions, numberRow, repaintChampions, warmChampions } from './champion_plates.js';
@@ -274,6 +275,19 @@ export class UI {
       this.btn[id] = b;
       this.bindBtn(b, id);
     }
+    this.tollCue = new TimeCue();
+    this.roarCue = new TimeCue();
+    const crest = (button, key) => {
+      const badge = el('star-signal', buffArt('star-key-' + key) + '<span></span>', 'span');
+      badge.setAttribute('aria-hidden', 'true');
+      badge.hidden = true;
+      button.append(badge);
+      return badge;
+    };
+    this.crests = {
+      attack: crest(this.btn.attack, 'pK'), sword: crest(box, 'pK'), chain: crest(this.btn.chain, 'bK2'),
+      night: crest(this.btn.night, 'eK2'), roar: crest(this.btn.roar, 'wK2'),
+    };
     this.setControls(readControls());
     // the painted frames of the menus, fetched before the first menu is opened
     for (const k of ['panel', 'btn-main', 'btn-iron', 'btn-quiet', 'divider-sun', 'divider-fleur', 'banner', 'close', 'tab', 'wax']) new Image().src = `art/ui/${k}.webp`;
@@ -765,6 +779,27 @@ export class UI {
     this[k] = v;
     f(v);
   }
+  starSignals() {
+    const { g } = this, { p, st, rt = 0 } = g;
+    const log = !p.dead && g.report?.starLog;
+    const saved = this.tollCue.read(st.toll && log, log?.eK2?.saved || 0, rt);
+    const granted = this.roarCue.read(st.bottled && log, log?.wK2?.granted || 0, rt);
+    const show = (id, text, meaning) => {
+      const badge = this.crests[id], button = this.btn[id];
+      badge.hidden = !meaning;
+      badge.lastChild.textContent = meaning ? text : '';
+      if (!button) return;
+      if (meaning) button.setAttribute('aria-description', meaning);
+      else button.removeAttribute('aria-description');
+    };
+    this.set('_third', thirdBlow(g), ready => {
+      show('attack', 'III', ready && 'One Perfect Blow ready');
+      show('sword', 'Swing III', ready);
+    });
+    this.set('_sever', canSever(g), ready => show('chain', '', ready && 'Severance · bleed in reach'));
+    this.set('_toll', saved, n => show('night', '−' + n + 's', n && 'Midnight Toll saved ' + n + 's'));
+    this.set('_bottled', granted, n => show('roar', '+' + n + 's', n && 'Bottled Thunder added ' + n + 's'));
+  }
   missionStatus() {
     const g = this.g, { run, objective, shrine, node } = g;
     if (g.cine) return '';
@@ -889,6 +924,7 @@ export class UI {
       this.btn.flask.querySelector('em').textContent = v;
       this.btn.flask.classList.toggle('dry', !v);
     });
+    this.starSignals();
     const B = g.boss;
     this.set('_b', B, (v) => {
       $('#boss').hidden = !v;

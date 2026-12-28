@@ -2,6 +2,9 @@
 // against the frame clock, even while the world itself is slowed.
 import { DODGE_TIME } from './skill_rules.js';
 
+// Black Chain picks its targets at release, then takes a moment to land.
+export const CHAIN_CAST = 0.5, CHAIN_RELEASE = 0.42, CHAIN_TRAVEL = 0.13;
+
 const EASE_OUT = 0.16;
 export function combatTime(g, frame) {
   let world = 0, player = 0;
