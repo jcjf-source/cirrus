@@ -34,7 +34,7 @@ export function canFindRolls(hero) {
   return false;
 }
 
-function suggestions(stock, index, goal, wantedOnly) {
+function suggestions(stock, index, goal, wantedOnly, finds) {
   const { hero } = stock;
   if (typeof goal !== 'string' || !Object.hasOwn(ROLL_GOALS, goal)) return null;
   if (stock.rows.size !== Object.keys(hero.gear).length + hero.bag.length + hero.parcel.length) return null;
@@ -54,7 +54,8 @@ function suggestions(stock, index, goal, wantedOnly) {
   if (hits.includes(goal) && SKILLS[goal].lvl > hero.lvl) return { reason: SKILLS[goal].name + ' unlocks at level ' + SKILLS[goal].lvl + '.' };
   const groups = new Map();
   let locked = 0, ambiguous = 0, copies = 0;
-  for (const { it, slot } of stock.rows.values()) {
+  for (const { it, slot, place } of stock.rows.values()) {
+    if (finds && (place === 'worn' || !finds.has(it))) continue;
     const old = outfit.gear[slot];
     if (!old || old === it || !copyKey(old) || copyKey(it) !== copyKey(old)) continue;
     copies++;
@@ -95,7 +96,7 @@ function suggestions(stock, index, goal, wantedOnly) {
 // A lower-scoring item in the current outfit can be a winner for a
 // different saved allocation. Protect exactly what Better rolls offers
 // on its default setting, including the effect of simultaneous swaps.
-export function buildUpgrades(hero, pickup) {
+export function buildUpgrades(hero, pickup, finds) {
   const upgrades = new Map();
   if (!hero.builds?.length) return upgrades;
   const stock = gearIndex(hero), seen = new Map();
@@ -108,8 +109,14 @@ export function buildUpgrades(hero, pickup) {
     // Builds that differ only in their skill forms or fragment have the
     // same gear score. Rate their slots once and retain every build name.
     const signature = JSON.stringify([build.gear, build.stars]);
-    if (!seen.has(signature)) seen.set(signature, suggestions(stock, build.index, 'worth', false)?.rows || []);
-    for (const { it } of seen.get(signature)) {
+    if (!seen.has(signature)) {
+      const best = suggestions(stock, build.index, 'worth', false)?.rows || [];
+      // The best of one voyage can still be useful to a saved outfit
+      // when the hold contains an even stronger copy from an earlier run.
+      const recent = finds ? suggestions(stock, build.index, 'worth', false, finds)?.rows || [] : [];
+      seen.set(signature, new Set([...best, ...recent].map(row => row.it)));
+    }
+    for (const it of seen.get(signature)) {
       if (!upgrades.has(it)) upgrades.set(it, []);
       upgrades.get(it).push(build);
     }
@@ -117,8 +124,8 @@ export function buildUpgrades(hero, pickup) {
   return upgrades;
 }
 
-export function findRolls(hero, index = null, goal = 'worth', wantedOnly = false) {
-  const result = suggestions(gearIndex(hero), index, goal, wantedOnly);
+export function findRolls(hero, index = null, goal = 'worth', wantedOnly = false, finds) {
+  const result = suggestions(gearIndex(hero), index, goal, wantedOnly, finds);
   if (!result || result.reason) return result;
   const { outfit, rows, copies, locked, ambiguous, before, start, build, draft, stats, measure } = result;
   const unchanged = gearCheckpoint(hero);

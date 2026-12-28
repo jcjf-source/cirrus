@@ -5,6 +5,8 @@ import { makeItem, BAG_SIZE, MYTHICS, SLOTS } from '../js/items.js';
 import { starPath } from '../js/stars.js';
 import { buildAt, rememberBuild, wearingBuild } from '../js/loadouts.js';
 import { inBuild, itemKey } from '../js/inventory.js';
+import { startReport } from '../js/combat_report.js';
+import { openReport } from '../js/report_book.js';
 
 const $ = selector => document.querySelector(selector);
 const key = (el, key) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
@@ -208,6 +210,42 @@ async function matchingRolls(g, view, results) {
   results.push('matching rolls in a saved build and stale review');
 }
 
+async function voyageGear(g, view, results) {
+  const s = g.s;
+  const sword = power => ({ ...myth('horizon'), st: {}, imp: {}, dmg: [power, power * 2] });
+  const old = sword(200), small = sword(10), strong = sword(130);
+  Object.assign(s, { builds: [], gear: { sword: sword(80) }, bag: [old, small], parcel: [strong] });
+  g.stats();
+  startReport(g, 'Gear review');
+  g.report.spoils.note(small, 'taken');
+  g.report.spoils.note(strong, 'taken');
+  view.open('menu');
+  openReport(view, 'spoils');
+  click('#review-finds');
+  check(document.querySelectorAll('[data-roll]').length === 2, 'An unrelated item entered the voyage review');
+  click('[data-view=copies]');
+  check(document.querySelectorAll('[data-group]').length === 1, 'Matching swords split across stores');
+  click('[data-group]');
+  click('#sort-all');
+  click('#sort-review');
+  check($('#store-confirm').disabled && !$('.store-risk').hidden, 'No warning for a useful roll');
+  click('#store-keep');
+  click('#store-confirm');
+  await dismiss('#gear-review');
+  check(s.bag.length === 1 && s.bag[0] === old && s.parcel[0] === strong, 'Kept the wrong roll');
+  click('#sort-undo');
+  check(s.bag[1] === small && s.parcel[0] === strong, 'Undo changed storage order');
+  click('#sort-groups');
+  click('#sort-better');
+  click('#finder-apply');
+  check(s.gear.sword === strong && s.bag[0] === old, 'Equipped a piece from a different voyage');
+  await dismiss('#roll-finder');
+  await dismiss('#gear-manager');
+  check($('#review-finds').textContent.includes('(1)'), 'The return to Spoils lost its current item count');
+  await dismiss('#combat-report');
+  results.push('voyage scope, grouped copies, keep warnings, undo and equip');
+}
+
 export async function buildPlaytest() {
   const { game, ui } = window.cirrus || {};
   if (!game?.dev || game.mode !== 'play' || game.testing || game.leaving || game.crownLive || !$('#panel').hidden || $('dialog[open]'))
@@ -362,10 +400,11 @@ export async function buildPlaytest() {
     await upgrades(g, view, copy, results);
     await matchingRolls(g, view, results);
     check(decode(JSON.stringify(account)).heroes[0].shards === s.shards, 'Upgraded character could not be reloaded');
+    await voyageGear(g, view, results);
     return results;
   } finally {
     for (const id of ['#stat-sheet', '#star-review', '#star-guide', '#build-choices', '#roll-finder', '#upgrade-plan',
-      '#build-pieces', '#build-assign', '#gear-manager']) await dismiss(id);
+      '#build-pieces', '#build-assign', '#gear-review', '#gear-manager', '#combat-report[open]']) await dismiss(id);
     if (!$('#panel').hidden) view.close();
     $('#pbody').replaceChildren();
     chart.hidden = hidden;

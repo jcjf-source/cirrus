@@ -7,8 +7,8 @@ const countText = n => n + (n === 1 ? ' piece' : ' pieces');
 
 // Keep the list intact while unticking. Removing a last copy from the
 // selection also removes its extra confirmation and updates learned powers.
-export function reviewGear(ui, items, done) {
-  const g = ui.g, hero = g.s, level = g.il(), first = reviewStoredScrap(hero, items, level);
+export function reviewGear(ui, items, done, finds) {
+  const g = ui.g, hero = g.s, level = g.il(), first = reviewStoredScrap(hero, items, level, finds);
   if (!first || document.getElementById('gear-review')) return;
   const modal = document.createElement('dialog');
   modal.id = 'gear-review';
@@ -23,7 +23,7 @@ export function reviewGear(ui, items, done) {
       <strong>+${number(scrapValue(it))}</strong>
     </label>`;
   }).join('');
-  modal.innerHTML = `<div class="report-top"><h2 id="store-title">Review scrap</h2>
+  modal.innerHTML = `<div class="report-top"><h2 id="store-title">${finds ? 'Scrap voyage gear' : 'Review scrap'}</h2>
       <button id="store-cancel" aria-label="Cancel scrap"></button></div>
     <div class="review-scroll scroll">
       <p>Only checked items will be destroyed. Untick any you want to keep.</p>

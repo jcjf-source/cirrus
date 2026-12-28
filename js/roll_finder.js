@@ -27,14 +27,14 @@ function row(ui, offer, saved) {
       </details></article>`;
 }
 
-export function rollFinder(ui, { index = null, done } = {}) {
+export function rollFinder(ui, { index = null, done, finds } = {}) {
   const g = ui.g, hero = g.s;
   if (document.getElementById('roll-finder')) return;
   const box = document.createElement('dialog');
   box.id = 'roll-finder';
   box.setAttribute('aria-labelledby', 'finder-title');
   box.innerHTML = `<div class="report-top">${glyph('compare')}
-      <h2 id="finder-title">Better rolls</h2><button class="build-dismiss" aria-label="Close"></button>
+      <h2 id="finder-title">${finds ? 'Voyage rolls' : 'Better rolls'}</h2><button class="build-dismiss" aria-label="Close"></button>
     </div>
     <div class="finder-choices">
       <label>Outfit<select id="finder-outfit">
@@ -100,7 +100,7 @@ export function rollFinder(ui, { index = null, done } = {}) {
   function draw() {
     if (stale || restore || g.s !== hero) return expired();
     const which = outfit.value === '' ? null : Number(outfit.value);
-    plan = findRolls(hero, which, goal.value, wanted.checked);
+    plan = findRolls(hero, which, goal.value, wanted.checked, finds);
     const reason = !plan ? 'This outfit is unavailable. Check the items in Gear.' : plan.reason;
     list.scrollTop = 0;
     if (reason) {
@@ -119,7 +119,7 @@ export function rollFinder(ui, { index = null, done } = {}) {
       SKILLS[goal.value] ? 'Uses one direct hit with the selected skill form, before critical hits.' : '';
     const empty = plan.rows.length || !plan.copies ? '' :
       `<p class="finder-empty">No ${wanted.checked ? 'wanted ' : ''}copies improve ${ROLL_GOALS[plan.goal].toLowerCase()}. Try another stat or outfit.</p>`;
-    list.innerHTML = `<p class="finder-hint">${explain} ${metric} Your powers and sets stay the same.</p>
+    list.innerHTML = `<p class="finder-hint">${finds ? 'Checking only stored finds from this attempt. ' : ''}${explain} ${metric} Your powers and sets stay the same.</p>
       ${empty}<div class="finder-grid">${plan.rows.map(r => row(ui, r, !!plan.build)).join('')}</div>`;
     price();
   }
