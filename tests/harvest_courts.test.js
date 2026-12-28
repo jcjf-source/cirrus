@@ -40,6 +40,17 @@ test('every swallowed position is marked, including at the edge and after a lid 
   }
 });
 
+test('even a broken lid requires moving, and its centre stays within a short run', () => {
+  for (const vertical of [true, false]) for (let d = 0; d < B.r; d += 0.2) for (let i = 0; i < 90; i++) {
+    const p = onRing(i * Math.PI / 45, d);
+    const row = servingRow(B, p, vertical);
+    assert.ok(swallowed(row, p.x, p.z, true));
+    assert.ok(!swallowed(row, row.bell.x, row.bell.z, true));
+    assert.ok(gap(p, row.bell) < 4.5);
+    assert.ok(gap(B, row.bell) <= B.r - 1.59);
+  }
+});
+
 test('both delivered portraits show only after the boss has been met', () => {
   assert.match(bossArt('gleaner'), /boss-gleaner.webp/);
   assert.match(bossArt('banquet'), /boss-(table|banquet).webp/);

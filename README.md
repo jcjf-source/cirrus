@@ -81,7 +81,9 @@ To remove a player from every board, set `hidden` to 1 on their row in the `play
 
 **Voyage spoils** in the report tracks drops through the bag, equipped slots and ship’s hold for the last six attempts. Open a piece to review it where it is now. Items already scrapped or left behind stay in the record.
 
-Aurelienne has 21,812 HP on the opening voyage. At the first three threat levels, campaign bosses have four times their base life after threat and omens. The multiplier eases to 3.6, 3.2 and then 2.8 at higher threats. Total life still increases with every tier. Timed shields, breakable parts and interrupts keep their original damage requirements. Gear upgrades never raise an enemy’s stats.
+Aurelienne has 21,812 HP on the opening voyage. At the first three threat levels, campaign bosses start with four times their base life after threat and omens. The multiplier eases to 3.6, 3.2 and then 2.8 at higher threats.
+
+Choosing **Tier 3 or higher** on the chart adds life for late builds. The extra starts at 6% at Tier 3, reaches 54% at Tier 5 and peaks at 216% at Tier 8. Above threat 10, this bonus tapers while total life continues to rise. Timed shields, breakable parts and interrupts keep their original damage requirements. Gear upgrades never raise an enemy’s stats.
 
 **Watch for LETHAL on the boss bar.** A direct hit from one of these attacks kills even at full life. Roll through it, move clear, reach shelter or break the halo as indicated. Armour and wards cannot save you from a lethal impact. A ready Empty Cuirass can. Two ordinary direct boss hits will usually kill. Smaller projectiles, lingering hazards and beam ticks deal less. Armour, active defences and well-timed healing can buy another chance.
 
@@ -121,6 +123,18 @@ console.table(paired.summary)
 Add `kit: 'thread', tier: 8, level: 40` to test a full keystone path. Use a fixed kit ID from [Practice and artwork](#practice-and-artwork) and the tier number printed on the chart. The default is `plain` at tier 1. Each row includes incoming hit count and the name of the fatal move when available. Summaries keep different kits and tiers separate.
 
 The dodge driver reads the filling floor marks and uses real dodge charges. It cannot interpret moving cover, projectiles or every scripted mechanic. Set `missChance: 0.3` to skip roughly three in ten threatening marks. Each mark gets a single decision using a separate, repeatable sequence per boss and run. Both strategies use skills and flasks. Results compare specific tactics and gear. They do not predict human win rates.
+
+### Endgame balance check
+
+Five level 40 builds with seven mythics, 40 spent stars and +6 equipment ran four rematches apiece against each of the ten campaign bosses. Four builds used Tier 8 and the fifth used Tier 13. These were custom builds, including a defensive Night build, a double dodge build and two different greatsword paths.
+
+| Driver | Clears before tier tuning | Clears after tier tuning | Median winning time after |
+| --- | ---: | ---: | ---: |
+| Skills and flasks, no dodge | 101/200 | 21/200 | 18s |
+| React to floor warnings, skip about 30% | — | 89/200 | 27s |
+| React to every readable floor warning when able | 198/200 | 170/200 | 36s |
+
+The final run also includes the Gleaner’s lethal first swing and the Banquet lid appearing a short step away. A player can learn mechanics the driver misses. The driver can time rolls with unusual precision.
 
 ### Historical baseline without a dodge
 

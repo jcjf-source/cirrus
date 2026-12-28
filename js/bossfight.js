@@ -55,7 +55,7 @@ export const BossFight = (Base) =>
       e.marks = [];
       e.immune = true;
       e.B = B;
-      Object.assign(e, D.bossLife(e.max, this.s.first, this.threat));
+      Object.assign(e, D.bossLife(e.max, this.s.first, this.threat, this.s.tier));
       this.boss = e;
       this.openRing();
       w.lock = { x: B.x, z: B.z, r: B.r };

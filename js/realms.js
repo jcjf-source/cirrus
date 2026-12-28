@@ -152,13 +152,19 @@ const OPENING = { enemy: 1.8, tide: 1.8, boss: 1.6 };
 export const telegraphScale = (kind, first) => (first ? OPENING : TELEGRAPH)[kind] ?? 1;
 // Spawn already accounts for threat and omens. Timed breaks still use the
 // original encounter health because their attack windows haven't changed.
-export function bossLife(scaled, first, threat = 0) {
+export function bossLife(scaled, first, threat = 0, tier = 0) {
   const baseLife = scaled * (first ? 0.76 : 1);
   // Keep the full campaign curve through Florimond. Ease the compounding
   // life multiplier over the next three steps, then let gear and threat
   // climb together. Equipping a better sword never raises a boss's life.
   const bars = first ? 3.5 : 4 - 0.4 * Math.min(3, Math.max(0, threat - 2));
-  const max = baseLife * bars;
+  // Gear and star combinations come online over several rematches. Let
+  // the player choose that extra pressure on the chart. Tier is zero
+  // based. Keep tiers 1 and 2 intact, then ease the bonus back down as
+  // the underlying health curve starts to outgrow equipment after 10.
+  const steps = first ? 0 : Math.min(6, Math.max(0, tier - 1));
+  const bonus = 0.06 * steps ** 2 / 1.1 ** Math.max(0, threat - 10);
+  const max = baseLife * bars * (1 + bonus);
   return { baseLife, max, hp: max };
 }
 
@@ -167,7 +173,7 @@ export function bossLife(scaled, first, threat = 0) {
 const lethalMoves = {
   aurelienne: ['judge', 'pray'], pascal: ['slam'], doves: ['dive'],
   guest: ['slam', 'vault'], parasol: ['shade'], widow: ['drop'],
-  pippin: ['slam'], banquet: ['row', 'column'], stag: ['stamp', 'close'],
+  pippin: ['slam'], gleaner: ['reap'], banquet: ['row', 'column'], stag: ['stamp', 'close'],
 };
 export const lethalMove = (who, move) => lethalMoves[who]?.includes(move) === true;
 

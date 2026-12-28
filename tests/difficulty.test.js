@@ -20,6 +20,26 @@ test('life climbs with threat while timed checks keep their original targets', (
   }
 });
 
+test('higher rematches add pressure without changing low tiers, timing targets or the opening fight', () => {
+  const base = 4300;
+  for (const offset of [0, 1, 2, 4, 12]) {
+    let last = 0;
+    for (let tier = 0; tier <= 60; tier++) {
+      const threat = tier + offset, scaled = base * scaleHp(threat);
+      const standard = bossLife(scaled, false, threat), high = bossLife(scaled, false, threat, tier);
+      assert.equal(high.baseLife, standard.baseLife);
+      assert.equal(high.hp, high.max);
+      assert.ok(high.hp > last);
+      assert.ok(high.hp <= standard.hp * 3.161);
+      if (tier <= 1) assert.deepEqual(high, standard);
+      if (tier === 7 && threat <= 10) assert.ok(high.hp > standard.hp * 3);
+      if (tier >= 60) assert.ok(high.hp < standard.hp * 1.02);
+      assert.deepEqual(bossLife(scaled, true, threat, tier), bossLife(scaled, true, threat));
+      last = high.hp;
+    }
+  }
+});
+
 test('only warned attacks get extra damage, including on the opening voyage', () => {
   for (const [kind, factor] of Object.entries({ enemy: 2.5, tide: 2.2, boss: 5 })) {
     assert.equal(telegraphScale(kind, false), factor);
@@ -37,6 +57,8 @@ test('two clean boss hits kill while small projectiles keep their own damage', (
     assert.equal(bossImpact(0, life, 1), 0);
   }
   assert.ok(lethalMove('pascal', 'slam') && lethalMove('stag', 'close') && lethalMove('aurelienne', 'judge'));
+  assert.ok(lethalMove('gleaner', 'reap'));
+  assert.ok(!lethalMove('gleaner', 'return') && !lethalMove('stag', 'reap'));
   assert.ok(!lethalMove('aurelienne', 'beam') && !lethalMove('doves', 'flock') && !lethalMove('pippin', 'hop'));
 });
 

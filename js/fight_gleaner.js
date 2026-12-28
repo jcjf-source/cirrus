@@ -123,14 +123,17 @@ function scatter(m) {
 
 function reap(m) {
   const { e } = m;
-  m.wind('reap', 1.02, 1.58);
-  m.fan(e, m.yaw, 7.6, 1.79, 1.02);
-  if (m.two) m.at(1.22, () => {
+  // The first arc is lethal. Let the player see the committed direction
+  // before leaving the gap behind the Gleaner. The return is a normal hit.
+  const impact = 1.36;
+  m.wind('reap', impact, 1.92);
+  m.fan(e, m.yaw, 7.6, 1.79, impact);
+  if (m.two) m.at(impact + 0.2, () => {
     const yaw = e.face = direction(e, m.p);
     m.wind('return', 0.8, 1.24);
     m.fan(e, yaw, 7, 1.62, 0.8, null, -1);
   });
-  m.end(m.two ? 2.48 : 1.58, 0.7);
+  m.end(m.two ? 2.82 : 1.92, 0.7);
 }
 
 function furrow(m) {

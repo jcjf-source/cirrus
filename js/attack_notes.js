@@ -62,7 +62,7 @@ const notes = {
     empty: ['Seed thorns', 'Stand in the gold circle as the seed lands. A missed catch sprays thorns.'],
   },
   gleaner: {
-    reap: ['Reaping sweep', 'Move behind the scythe and watch for its return.'],
+    reap: ['Reaping sweep', 'The first sweep kills in one hit. Get behind the Gleaner and watch for the backswing.'],
     return: ['Backswing', 'The blade comes back. Dodge the second arc before closing in.'],
     furrow: ['Furrows', 'Step across the cut and watch for another line across the floor.'],
     thorn: ['Thorns', 'Slip through the turning gaps. Reach the red fruit first to deny this attack.'],
