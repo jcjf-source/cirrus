@@ -240,7 +240,17 @@
 #gear-review .review-outcome { flex: none; max-height: min(24dvh, 160px); }
 #store-total div { margin-top: 4px; color: #d3e8df; }
 #store-total img { display: inline-block; width: 22px; height: 22px; vertical-align: middle; margin-right: 6px; }
-.store-allow { color: #ffbab0; padding: 10px 16px; justify-content: center; background: #6e251f46; }
+.store-risk {
+  display: flex; flex: none; align-items: center; justify-content: center; gap: 14px;
+  padding: 6px 14px; background: #6e251f46;
+}
+.store-allow { color: #ffbab0; min-height: 40px; }
+#store-keep { color: #ffe0a4; flex: none; min-height: 40px; padding: 4px 12px; }
+#store-keep:focus-visible { outline: 2px solid var(--rose); }
+@media (max-width: 520px) {
+  .store-risk { padding: 5px 9px; gap: 10px; }
+  #store-keep { font-size: 14px; padding-inline: 8px; max-width: 38%; }
+}
 
 @media (hover: hover) {
   .sort-row button:hover, .sort-tabs button:hover { background-color: #e5c27d10; }
@@ -314,7 +324,7 @@
   .sort-picks button, .sort-picks label, .sort-tabs button, .sort-small button { min-height: 33px; padding-block: 3px; font-size: 14px; }
   .sort-foot { padding-block: 5px 9px; }
   .sort-foot button { min-height: 36px; padding-block: 3px; }
-  #gear-review .review-footer, .store-allow { padding-block: 5px; }
+  #gear-review .review-footer, .store-risk { padding-block: 4px; }
   #gear-review .review-scroll { min-height: 0; }
   .sort-row button { min-height: 54px; padding-block: 3px; }
   .sort-row { contain-intrinsic-block-size: auto 54px; }

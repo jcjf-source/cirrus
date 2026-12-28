@@ -153,12 +153,80 @@ test('last copies and irreplaceable rewards require an additional explicit confi
   const h = veteran();
   h.parcel.push(sword('verdict', 10), sword('verdict', 20), makeTrophy(4, 'pippin'), makeSignature(7, 'guest'));
   const plan = reviewStoredScrap(h, h.parcel);
-  assert.equal(plan.risks, 4);
+  assert.equal(plan.risks, 3);
+  assert.match(plan.rows[1].caution, /Would lose all 2 copies/);
+  assert.equal(plan.rows[0].caution, '');
   assert.equal(plan.apply(h), null);
   assert.equal(h.parcel.length, 4);
   assert.ok(plan.apply(h, true));
   assert.equal(h.parcel.length, 0);
   assert.deepEqual(h.codex, { verdict: 1 });
+});
+
+test('revising scrap rechecks the last copy, shards and powers and invalidates prior totals', () => {
+  const h = veteran();
+  const a = sword('daybreak', 20), b = sword('daybreak', 10), last = sword('verdict', 12);
+  h.bag.push(a, last);
+  h.parcel.push(b);
+  const first = reviewStoredScrap(h, [a, b, last]);
+  assert.equal(first.risks, 2);
+  const edit = first.revise(h, [last, b]);
+  assert.equal(first.apply(h, true), null);
+  assert.deepEqual(edit.rows.map(r => r.caution), ['Last copy', '']);
+  assert.equal(edit.risks, 1);
+  assert.equal(edit.freed, 1);
+  const safe = first.revise(h, edit.rows.filter(r => !r.caution).map(r => r.it));
+  assert.equal(edit.apply(h, true), null);
+  assert.deepEqual(first.rows.map(r => r.caution), ['Best now · Would lose all 2 copies', '', 'Last copy']);
+  assert.equal(safe.risks, 0);
+  assert.equal(safe.freed, 0);
+  assert.equal(safe.value, scrapValue(b));
+  assert.deepEqual(safe.learned.map(m => m.id), ['daybreak']);
+  const undo = safe.apply(h);
+  assert.deepEqual(h.bag, [a, last]);
+  assert.deepEqual(h.parcel, []);
+  assert.equal(h.codex.daybreak, 1);
+  assert.equal(h.codex.verdict, undefined);
+  assert.equal(undo(h), true);
+  assert.deepEqual(h.parcel, [b]);
+  assert.equal(first.revise(h, [a]), null);
+  assert.equal(safe.apply(h), null);
+});
+
+test('keeping warnings saves the best rolls and all special pieces when a whole stack was selected', () => {
+  const h = veteran();
+  const top = sword('daybreak', 90, 24), potential = sword('daybreak', 40, 5);
+  const forged = sword('daybreak', 6), prize = sword('daybreak', 7);
+  forged.temper = 1;
+  prize.champion = 'cherub';
+  const extras = Array.from({ length: 75 }, () => sword('daybreak', 3));
+  h.parcel.push(potential, ...extras, top, forged, prize);
+  const plan = reviewStoredScrap(h, h.parcel);
+  assert.equal(plan.risks, 4);
+  assert.match(plan.rows.find(r => r.it === top).caution, /Would lose all 79 copies/);
+  assert.equal(plan.apply(h), null);
+  const toScrap = plan.rows.filter(r => !r.caution).map(r => r.it);
+  assert.deepEqual(toScrap, extras);
+  assert.ok(plan.revise(h, toScrap).apply(h));
+  assert.deepEqual(h.parcel, [potential, top, forged, prize]);
+});
+
+test('a revision can only use original pieces from an unchanged review, even after clearing all', () => {
+  const h = veteran();
+  const a = sword(), b = sword();
+  h.bag.push(a, b);
+  const first = reviewStoredScrap(h, [a]);
+  for (const selected of [[], [a, a], [b], [structuredClone(a)], [h.gear.sword]]) {
+    assert.equal(first.revise(h, selected), null);
+  }
+  assert.equal(first.apply(h, true), null);
+  const fresh = first.revise(h, [a]);
+  assert.ok(fresh);
+  assert.equal(first.revise(structuredClone(h), [a]), null);
+  h.bag[1].locked = true;
+  assert.equal(first.revise(h, [a]), null);
+  assert.equal(fresh.apply(h), null);
+  assert.equal(h.bag.length, 2);
 });
 
 test('learning uses only the weakest visible spare per unlearned power', () => {
