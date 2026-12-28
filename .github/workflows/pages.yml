@@ -31,7 +31,6 @@ jobs:
           cp index.html _site/
           cp *.css _site/
           cp -r js art music sfx _site/
-          cp --parents concept-art/hero/turnaround_set_*.jpg concept-art/hero/turnaround_tier_*.jpg concept-art/items/turnaround_sword_*.jpg _site/
           touch _site/.nojekyll
           du -sh _site
 

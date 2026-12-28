@@ -3,7 +3,7 @@ const { sin, cos, PI } = Math, WALK = 21.85, UP = 1.44;
 const back = (name, a, more = {}) => ({ name, x: WALK * sin(a), z: -WALK * cos(a), y: UP, yaw: -a, ...more });
 // a run of two-metre pieces round part of the edge; the front pieces look outwards
 const run = (name, r, y, a0, a1, out = false) => { const n = Math.floor(((a1 - a0) * r) / 2), s = 2 / r, m = (a0 + a1) / 2; return Array.from({ length: n }, (_, i) => { const a = m + (i - (n - 1) / 2) * s; return { name, x: r * sin(a), z: -r * cos(a), y, yaw: -a + (out ? PI : 0) }; }); };
-const floor = (k) => ({ url: `/concept-art/realms/lamps-and-choir/floors/${k}.jpg`, metres: 6 });
+const floor = (k) => ({ url: `/art/prop/floor-${k}.jpg`, metres: 6 });
 const view = { look: [0, 0.6, -7], dist: 25, pitch: 0.6, fov: 43 }, tall = { look: [0, 0.6, -5.5], dist: 30, pitch: 0.63, fov: 48 };
 const front = { look: [0, -0.5, 14.5], dist: 13, pitch: 0.55, fov: 43 };
 // One court each, with the two pieces that belong to its boss: what stands in the middle of the back walk, and what goes with it

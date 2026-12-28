@@ -1,5 +1,7 @@
 # Cirrus
 
+The live game uses the finished textures under `art/`. Keep original paintings and model references under `concept-art/` in the local archive. Develop on `main` and merge tested releases into `live`.
+
 A dark baroque action RPG prototype among floating islands. You are a gladiator of the dark with a giant two-handed sword, fighting the creatures of light.
 
 See the [development roadmap](ROADMAP.md), [enemy concepts by realm](ENEMIES.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
@@ -240,7 +242,7 @@ The full prototype remains available here, including 12 realms, 144 sites and al
 - **The Descent** takes you to the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
 - **Beyond** contains six optional trials. All six are unlocked for testing.
 
-The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the [scenery packs](concept-art/realms/lamps-and-choir/README.md) include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
+The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the [scenery packs](docs/realms/lamps-and-choir/models.csv) include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
 
 Each of the eight lesser courts changes at half life. A **LETHAL** warning means a direct hit can kill at full health.
 
@@ -267,7 +269,7 @@ The two regions have 14 missions of their own in Practice. Use [the Tithe Door](
 To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://localhost:8000/?dev=pascal), click **Practice**, then **I** → **Inspect**. Front, side, back and blade views use a separate mannequin.
 
 - Set **Practice blade** to Arena Slab. Under **Practice outfit**, switch between Pit Gladiator, Duskborn Champion and Eclipse Sovereign to compare all three at the same angle. **Current outfit** restores the original preview.
-- Open **Outfit turnaround** for the three Gladiator suits and the four sets, or **Blade turnaround** for Bellringer, Headsman’s Argument or Moonhook. The full-size painting loads in a separate tab only when you open the link.
+- Choose **Blade** to inspect Bellringer, Headsman’s Argument or Moonhook on its own.
 - All four sets can mix on one Gladiator. Try a Condemned helm, Vigil chest, Storm gloves and Butcher boots. The complete Storm set adds a ring. All 14 set pieces have individual inventory icons. The Condemned has moving chains and its own sword, Condemned Man’s Answer.
 - On a normal crew, select a bag item and press **Try on** to compare without equipping it.
 

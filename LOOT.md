@@ -155,17 +155,17 @@ The optional build list travels in the existing version 2 save and crew export. 
 
 ## What needs art
 
-All four Gladiator sets and the three blades below have their own models, icons and reference sheets. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only. **Outfit turnaround** and **Blade turnaround** open the corresponding reference sheet when one exists.
+All four Gladiator sets and the three blades below have their own models, icons and reference sheets. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only.
 
 | Priority | Sword base | Current shape | Production status |
 |---|---|---|---|
-| 1 | Bellringer | Bellringer | [Turnaround](concept-art/items/turnaround_sword_bellringer.jpg) and [icon](art/ui/item-bellringer.webp) ready. [Model](js/mesh/blade_bellringer.js) includes swinging bells |
-| 2 | Headsman’s Argument | Headsman’s Argument | [Turnaround](concept-art/items/turnaround_sword_headsman.jpg) and [icon](art/ui/item-headsman.webp). [Model](js/mesh/blade_headsman.js) with a moving pendant |
-| 3 | Moonhook | Moonhook | [Turnaround](concept-art/items/turnaround_sword_moonhook.jpg) and [icon](art/ui/item-moonhook.webp). [Model](js/mesh/blade_moonhook.js) with two moving ornaments |
+| 1 | Bellringer | Bellringer | [Icon](art/ui/item-bellringer.webp) and [model with swinging bells](js/mesh/blade_bellringer.js) |
+| 2 | Headsman’s Argument | Headsman’s Argument | [Icon](art/ui/item-headsman.webp) and [model with a moving pendant](js/mesh/blade_headsman.js) |
+| 3 | Moonhook | Moonhook | [Icon](art/ui/item-moonhook.webp) and [model with two moving ornaments](js/mesh/blade_moonhook.js) |
 
 The Arena Slab, Crescent Reaver and Thorned Flamberge already have different shapes. Two Arena Slabs can play very differently. Pascal’s trades life for boss damage while Oria’s trades life for attack speed. Both keep the same grip and blade. Rarity affects the metal and edge. Inspect renders the current sword. Gear, the chart and pickup notifications use the matching painted icons.
 
-All 14 set pieces have distinct inventory icons. See the turnarounds for [The Condemned](concept-art/hero/turnaround_set_condemned.jpg), [Regalia of the Storm](concept-art/hero/turnaround_set_storm.jpg), [Vigil of the Long Night](concept-art/hero/turnaround_set_vigil.jpg) and [The Butcher’s Due](concept-art/hero/turnaround_set_butcher.jpg). The [art checklist](ART_DIRECTION.md#art-agent-checklist-for-vigil-and-the-butcher) links each new painting to its item.
+All 14 set pieces have distinct inventory icons. The local archive keeps the four set turnarounds under `concept-art/hero/` and the three sword sheets under `concept-art/items/`. The [art checklist](ART_DIRECTION.md#art-agent-checklist-for-vigil-and-the-butcher) links each new painting to its item.
 
 | Set | Visible pieces | Icon-only pieces | Current full-set finish |
 |---|---|---|---|
@@ -189,7 +189,7 @@ Each branch duel guarantees one piece on the crew’s first win, with either sun
 | Jewellery | Five ring and five amulet icons | [Icons](js/icons.js) cover every piece. The full Storm set also shows the ring on the Gladiator. |
 | Painted icons | 54 paintings covering 36 bases, 14 set pieces and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Named blades use the `icon` in [items.js](js/items.js). Other items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
 
-The original [character references](concept-art/hero/) and [item sheets](concept-art/items/) live alongside the game. Keep each slot’s base entries in order. Saves use `slot` and `base` together. Append new entries and map any new shape to an available model before enabling it. A trophy stores the encounter ID and rolled percentage. Keep the [target table](js/trophies.js) stable for released saves.
+Keep each slot’s base entries in order. Saves use `slot` and `base` together. Append new entries and map any new shape to an available model before enabling it. A trophy stores the encounter ID and rolled percentage. Keep the [target table](js/trophies.js) stable for released saves.
 
 ## Targeting a drop
 

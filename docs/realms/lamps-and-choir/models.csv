@@ -1,0 +1,61 @@
+batch,realm,prop_id,model,width_m,height_m,depth_m,boss,boss_id
+A,lamps,lampShrine,The thousand-wick shrine,6,5.8,1.55,,
+A,lamps,lampBank,Votive bank,2,1.15,0.85,,
+A,lamps,lampArcade,Cloister bay,4,3.6,1.2,,
+A,lamps,lampRail,Wax-buried parapet,2,0.65,0.44,,
+A,lamps,lampApron,Overflowing stair lip,2,0.55,0.48,,
+A,lamps,lampChandelier,Processional corona,3.4,2.5,3.4,,
+A,stair,stairRose,Freestanding rose window,7.2,8.8,1.45,,
+A,stair,stairPipes,Stepped organ rank,3,6,1.15,,
+A,stair,stairLancet,Open nave bay,4,6.4,1.1,,
+A,stair,stairRail,Choir screen rail,2,0.68,0.36,,
+A,stair,stairApron,Glass stair lip,2,0.5,0.4,,
+A,stair,stairWreck,Fallen pipe bundle,2.15,0.56,0.8,,
+B,lamps,lampGate,Processional gate,5.6,4.7,1.5,,
+B,lamps,lampPier,Corner pier,0.85,2.4,0.85,,
+B,lamps,lampAlcove,Hooded lamp niche,2,2.8,0.9,,
+B,lamps,lampBridge,Bridge undercarriage,4,1.65,1.5,,
+B,lamps,lampAnchor,Chain bollard,0.7,0.67,0.7,,
+B,lamps,lampCascade,Hanging wax shelf,2.5,3.1,1.1,,
+B,lamps,lampWheel,Chain hoist,2.4,2.6,1.4,,
+B,lamps,lampBowl,Suspended oil bowl,1.35,2.1,1.35,,
+B,stair,stairPortal,Divided choir door,5.6,7.8,1.35,,
+B,stair,stairSpire,Pinnacle pier,1.2,8,1.2,,
+B,stair,stairButtress,Flying buttress,4,4.5,1.15,,
+B,stair,stairBridge,Underslung organ bridge,4,2.25,1.2,,
+B,stair,stairNewel,Tuning fork post,0.5,0.7,0.5,,
+B,stair,stairBalcony,Cantor balcony,3.8,2.3,1.5,,
+B,stair,stairPendulum,Suspended metronome,1.15,3.7,0.7,,
+B,stair,stairCenser,Pierced incense tower,0.8,2.1,0.8,,
+C,lamps,lampMoulds,Candle maker’s bench,2.2,1.25,0.9,,
+C,lamps,lampVat,Melting cauldron,1.45,1.1,1.35,,
+C,lamps,lampTapers,Bound tapers,1.25,0.48,0.75,,
+C,lamps,lampLadder,Keeper’s ladder,1.1,3.1,1,,
+C,lamps,lampLantern,Hand lantern,0.48,0.85,0.48,,
+C,lamps,lampRemains,Spent offering,1.35,0.32,0.84,,
+C,stair,stairPew,Carved choir stall,2,1.7,0.9,,
+C,stair,stairFolio,Unbound choir book,0.95,0.22,0.68,,
+C,stair,stairTools,Glazier’s tray,1.1,0.23,0.7,,
+C,stair,stairShard,Broken tracery,1.65,0.62,0.92,,
+C,stair,stairBellows,Organ bellows,1.9,1.12,1.1,,
+C,stair,stairFlowers,Hanging wallflowers,1.2,1.8,0.62,,
+D,lamps,lampSpindle,Wick winder,2.8,2.3,1.35,Sister Wick,wick
+D,lamps,lampBraids,Drying frame,3.8,3.3,1.1,Sister Wick,wick
+D,lamps,lampPress,Judgement press,3,4.5,1.55,The Wax Bailiff,bailiff
+D,lamps,lampCasting,Armour casting trough,2.5,0.95,1.35,The Wax Bailiff,bailiff
+D,lamps,lampHood,Extinguisher gantry,3.4,4,1.5,The Snuffer,snuffer
+D,lamps,lampCradle,Sheltered wick,0.9,0.95,0.85,The Snuffer,snuffer
+D,lamps,lampProjector,Shuttered lantern,1.4,2.15,1.3,The Uncounted Soul,uncounted
+D,lamps,lampScreen,Wax shadow screen,4,3.15,0.8,The Uncounted Soul,uncounted
+D,lamps,lampHalo,Keeper’s halo,6.8,6.5,1.55,Ignace,lamp
+D,lamps,lampFurnace,Last-light furnace,3.2,2.6,1.55,Ignace,lamp
+D,stair,stairLectern,Conductor’s rostrum,2.6,2.3,1.5,The Precentor,precentor
+D,stair,stairBeat,Beat indicator,1.55,3.8,0.9,The Precentor,precentor
+D,stair,stairBell,Empty belfry,3.6,4.8,1.55,The Bell Without a Tongue,clapper
+D,stair,stairTongue,Retired clapper,2.3,1.15,1.1,The Bell Without a Tongue,clapper
+D,stair,stairMirror,Solo pane,1.55,3.2,0.65,The Glass Soloist,soloist
+D,stair,stairFrames,Vacant triptych,4.5,4.25,1.1,The Glass Soloist,soloist
+D,stair,stairDrum,Pinned music cylinder,3.6,2.1,1.55,The Rest,rest
+D,stair,stairKeys,Silent keyboard,2.6,1.15,1.05,The Rest,rest
+D,stair,stairVoices,Three speaking mouths,6.9,7.2,1.5,Evensong,choir
+D,stair,stairThrones,Choir of empty seats,4.8,3.1,1.4,Evensong,choir

@@ -1,5 +1,7 @@
 # Cirrus · Zone and boss concepts
 
+Paths under `concept-art/` refer to the private source archive.
+
 The campaign covers the Halcyon Shelf and the Painted Orchards. [Practice](README.md#practice-and-artwork) opens all 12 routes and [66 prototype encounters](BOSSES.md).
 
 ## Firmament stage icons
@@ -22,7 +24,7 @@ Export **194 × 194 transparent WebP** to `art/ui/`, matching the size of [Pasca
 
 ## Art agent checklist for Vigil and the Butcher
 
-All nine exports are in the game. The [source paintings](concept-art/items/icons/) and in-game items use matching names. In [Practice](http://localhost:8000/?dev=pascal), open **Gear → Inspect**, select the outfit and use **Outfit turnaround** to open its sheet.
+All nine exports are in the game. The source paintings (`concept-art/items/icons/`) and in-game items use matching names. In [Practice](http://localhost:8000/?dev=pascal), open **Gear → Inspect**, choose the outfit and rotate the mannequin to review the in-game model.
 
 **Inventory icons** · 160 × 160 transparent WebP
 
@@ -36,8 +38,8 @@ All nine exports are in the game. The [source paintings](concept-art/items/icons
 
 **Set turnarounds** · 2720 × 1530 JPEG
 
-- [x] [Vigil of the Long Night, violet and pearl. The helm and chest change.](concept-art/hero/turnaround_set_vigil.jpg)
-- [x] [The Butcher’s Due, oxblood and copper. The gloves and boots change.](concept-art/hero/turnaround_set_butcher.jpg)
+- [x] Vigil of the Long Night, violet and pearl. The helm and chest change. `concept-art/hero/turnaround_set_vigil.jpg`
+- [x] The Butcher’s Due, oxblood and copper. The gloves and boots change. `concept-art/hero/turnaround_set_butcher.jpg`
 
 The amulets and Vigil ring appear in inventory. The Gladiator wears Vigil’s helm and chest, and the Butcher’s gloves and boots.
 
@@ -55,13 +57,13 @@ Florimond’s antlers stand to one side of the far rim. Follow the gold studs on
 
 Each [realm mesh](js/realmprops.js) uses its own texture sheet. Update `js/mesh/props_shelf.js` and `art/prop/shelf.webp` together. Likewise, update `js/mesh/props_orchards.js` and `art/prop/orchards.webp` together. Adding a piece can move the colours for every earlier model on its sheet.
 
-The [saint, guardian angel, haetae, hart, elder tree and altar](js/stands.js) follow their turnarounds in [concept-art/props](concept-art/props), and so does [The Unlit](js/galleon.js), after the [airship turnaround](concept-art/props/turnaround_the_unlit_airship.jpg). Each statue has its own mesh, colour sheet and normal map; remake all three together with its script, such as `tools/stand_saint.py`. In the colour sheet, alpha marks the metal.
+The [saint, guardian angel, haetae, hart, elder tree and altar](js/stands.js) follow their turnarounds in concept-art/props, and so does [The Unlit](js/galleon.js), after the airship turnaround (`concept-art/props/turnaround_the_unlit_airship.jpg`). Each statue has its own mesh, colour sheet and normal map; remake all three together with its script, such as `tools/stand_saint.py`. In the colour sheet, alpha marks the metal.
 
-The [fallen weeping head](js/weeper.js) lies in the Hall of Thank-Yous in every realm that has one. It is a single mesh with its own colour sheet and normal map, sculpted from the [turnaround](concept-art/props/turnaround_fallen_weeping_head.jpg) and posed after the [concept](concept-art/props/concept_fallen_weeping_head.jpg). The pose is part of the bake: change `LAY` in `tools/weeper.py` and run `tools/skin_weeper.py` again. In the colour sheet, alpha marks the metal and the gold tears.
+The [fallen weeping head](js/weeper.js) lies in the Hall of Thank-Yous in every realm that has one. It is a single mesh with its own colour sheet and normal map, sculpted from the turnaround (`concept-art/props/turnaround_fallen_weeping_head.jpg`) and posed after the concept (`concept-art/props/concept_fallen_weeping_head.jpg`). The pose is part of the bake: change `LAY` in `tools/weeper.py` and run `tools/skin_weeper.py` again. In the colour sheet, alpha marks the metal and the gold tears.
 
 ## Boss and equipment icons
 
-The 18 paintings below and [seven new set icons](#art-agent-checklist-for-vigil-and-the-butcher) are in use. They include the eight new portraits for the [Shelf](concept-art/bosses/roster/01_halcyon_shelf/) and [Orchards](concept-art/bosses/roster/02_painted_orchards/), three blades and four sets. The [full-size seals](concept-art/ui/boss-medallions/) and [item paintings](concept-art/items/icons/) live with the concepts. Together with the six original rulers, the game has 14 individual boss portraits.
+The 18 paintings below and [seven new set icons](#art-agent-checklist-for-vigil-and-the-butcher) are in use. They include the eight new portraits for the Shelf (`concept-art/bosses/roster/01_halcyon_shelf/`) and Orchards (`concept-art/bosses/roster/02_painted_orchards/`), three blades and four sets. The full-size seals (`concept-art/ui/boss-medallions/`) and item paintings (`concept-art/items/icons/`) live with the concepts. Together with the six original rulers, the game has 14 individual boss portraits.
 
 Export separate transparent WebPs to `art/ui/`. Use [Aurelienne](art/ui/boss-aurelienne.webp) for the portrait framing and the [Arena Slab](art/ui/item-sword-0.webp) for the item framing. Keep larger source images alongside the other concepts.
 
@@ -78,21 +80,21 @@ The Guest Beneath the Table keeps the combat ID `banquet`. [The icon lookup](js/
 
 Run `node tools/preload.mjs` in the gameplay checkout after copying files in, then reload the game. The generated [index](js/icon_index.js) registers each file independently. The chart hides unmet bosses until discovery. Sets use `item-<set id>-<slot>.webp` when present and fall back to their base. New blade icons can arrive before new meshes. Inspect continues to render the equipped weapon. The Gear grid uses the new paintings.
 
-For equipment references, save a JPEG as `concept-art/hero/turnaround_set_<set id>.jpg` or `concept-art/items/turnaround_sword_<icon>.jpg`. Run the same command to register the full-size sheet in **Practice → Gear → Inspect**. It loads when the player opens the link.
+Keep the full-size reference sheets in the local archive. Armour and set sheets go in `concept-art/hero/`, and sword sheets go in `concept-art/items/`. The skin tools read these originals when rebuilding textures. Practice uses the finished models and textures.
 
 A trophy, rarity roll or stat change reuses its base art. For turnarounds and which pieces appear on the Gladiator, see [Loot](LOOT.md).
 
 ## Original rulers
 
-The six original rulers now have home realms on the [Firmament](README.md#try-the-campaign). The prototype uses the shared [Sky Citadel Sanctum](concept-art/zones/zone_04_sky_citadel_sanctum.png). [Practice links](README.md#practice-and-artwork) let you preview fights without changing campaign progress.
+The six original rulers now have home realms on the [Firmament](README.md#try-the-campaign). The prototype uses the shared Sky Citadel Sanctum (`concept-art/zones/zone_04_sky_citadel_sanctum.png`). [Practice links](README.md#practice-and-artwork) let you preview fights without changing campaign progress.
 
 | Realm | Boss reference | Environment |
 |---|---|---|
-| Halcyon Shelf | [Aurelienne, the Kindly Light](concept-art/mobs/turnarounds/turnaround_06_aurelienne_boss.jpg) | [Halcyon Terraces](concept-art/zones/zone_01_halcyon_terraces.png) |
-| Painted Orchards | [Florimond, the Well Fed](concept-art/bosses/turnaround_florimond_bare_hands.png) | Follows [Blossom Trellis](concept-art/realms/02_painted_orchards/option_a_blossom_trellis.jpg): white daylight and white porcelain, from `js/porcelain.js` and the `porcelain` palette |
-| Thousand Lamps | [Ignace, the Lamplighter](concept-art/bosses/turnaround_ignace_open.png) | [Cloister of Candles](concept-art/zones/zone_02_cloister_of_candles.png) |
-| Choir Stair | [Evensong, the Voice of All](concept-art/bosses/turnaround_evensong_shattered_unison.png) | [Rose Window Reliquary](concept-art/zones/zone_03_rose_window_reliquary.png) |
-| Ivory Throne | [Sorrel, the First to Kneel](concept-art/bosses/turnaround_sorrel_cracked_champion.png) | Uses existing skies. Open for concepts |
-| The Unsetting | [Haemuri, the Almost Dragon](concept-art/bosses/turnaround_haemuri_stolen_sun_wyrm.png) | Reuses existing environments. A dedicated look is open for exploration |
+| Halcyon Shelf | Aurelienne, the Kindly Light (`concept-art/mobs/turnarounds/turnaround_06_aurelienne_boss.jpg`) | Halcyon Terraces (`concept-art/zones/zone_01_halcyon_terraces.png`) |
+| Painted Orchards | Florimond, the Well Fed (`concept-art/bosses/turnaround_florimond_bare_hands.png`) | Follows Blossom Trellis (`concept-art/realms/02_painted_orchards/option_a_blossom_trellis.jpg`): white daylight and white porcelain, from `js/porcelain.js` and the `porcelain` palette |
+| Thousand Lamps | Ignace, the Lamplighter (`concept-art/bosses/turnaround_ignace_open.png`) | Cloister of Candles (`concept-art/zones/zone_02_cloister_of_candles.png`) |
+| Choir Stair | Evensong, the Voice of All (`concept-art/bosses/turnaround_evensong_shattered_unison.png`) | Rose Window Reliquary (`concept-art/zones/zone_03_rose_window_reliquary.png`) |
+| Ivory Throne | Sorrel, the First to Kneel (`concept-art/bosses/turnaround_sorrel_cracked_champion.png`) | Uses existing skies. Open for concepts |
+| The Unsetting | Haemuri, the Almost Dragon (`concept-art/bosses/turnaround_haemuri_stolen_sun_wyrm.png`) | Reuses existing environments. A dedicated look is open for exploration |
 
-Browse the [zone paintings](concept-art/zones/), [boss alternatives](concept-art/bosses/) and [original visual concept](concept-art/03_dark_baroque_celestial.png).
+Browse the zone paintings (`concept-art/zones/`), boss alternatives (`concept-art/bosses/`) and original visual concept (`concept-art/03_dark_baroque_celestial.png`).

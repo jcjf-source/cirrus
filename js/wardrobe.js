@@ -3,7 +3,6 @@
 import { SETS, SLOTS, BASES, heroLook, swordStyle } from './items.js';
 import { ARMOUR } from './regalia.js';
 import { glyph, itemArt } from './icons.js';
-import { TURNAROUNDS } from './icon_index.js';
 
 // Practice can isolate any one of the three base looks while keeping the
 // same blade and viewing angle. These are display items only.
@@ -96,8 +95,6 @@ export function wardrobe(ui) {
           <optgroup label="Sets">${SETS.map((s) => option(s.id, s.name)).join('')}</optgroup>
         </select></label>
         <label>Practice blade<select id="sample-sword">${option('', 'Outfit blade')}${BASES.sword.map((b, i) => option(i, b.name)).join('')}</select></label>
-        <a id="set-sheet" target="_blank" rel="noopener" hidden>Outfit turnaround ↗</a>
-        <a id="sword-sheet" target="_blank" rel="noopener" hidden>Blade turnaround ↗</a>
       </div>` : ''}
       <div class="fitting-parts"></div>
     </div>
@@ -122,18 +119,6 @@ export function wardrobe(ui) {
       const lock = !!f.set && kit.sword.set === f.set;
       $('#sample-sword').value = lock ? '' : (f.sword ?? '');
       $('#sample-sword').disabled = lock;
-      // A Gladiator sample can keep a set blade. The outfit link follows
-      // the chosen armour, even when the sword belongs to another set.
-      const tier = tiers.includes(f.set) && (f.set === 'sovereign' ? 'eclipse' : f.set);
-      const outfit = set?.id || kit.sword.set || (!sample && !f.compare && f.item?.set);
-      const outfitKey = tier ? 'tier_' + tier : outfit && 'set_' + outfit;
-      const bladeId = !kit.sword.set && BASES.sword[kit.sword.base].icon;
-      for (const [type, key] of [['set', outfitKey], ['sword', bladeId && 'sword_' + bladeId]]) {
-        const link = $('#' + type + '-sheet'), path = key && TURNAROUNDS[key];
-        link.hidden = !path;
-        if (path) link.href = path;
-        else link.removeAttribute('href');
-      }
     }
     for (const b of root.querySelectorAll('[data-angle]')) b.setAttribute('aria-pressed', b.dataset.angle === f.angle);
     const parts = ['sword', 'helm', 'chest', 'gloves', 'boots'];

@@ -1,4 +1,4 @@
-// Generated from art/ui/ and concept-art/ by node tools/preload.mjs.
+// Generated from art/ui/ by node tools/preload.mjs.
 export const PORTRAITS = new Set(["aurelienne","bailiff","choir","clapper","doves","dragon","duel","gleaner","guest","lamp","parasol","pascal","pippin","precentor","rest","snuffer","soloist","stag","table","uncounted","wick","widow"]);
 export const FOE_ART = new Set(["bellbearer","candle","cherub","choir","fledge","gardener","graft","hart","hound","imp","keeper","lampthief","mason","maw","page","pilgrim","porter","prefect","runner","sentinel","seraph","solarius","stall","usher","votary","waxknight","weaver","wickrunner","wisp"]);
 export const STAGE_ART = new Set(["lamps-arrival","lamps-clue","lamps-east","lamps-gate","lamps-tide","lamps-watch","lamps-west","orchards-arrival","orchards-clue","orchards-east","orchards-gate","orchards-tide","orchards-watch","orchards-west","shelf-arrival","shelf-clue","shelf-east","shelf-gate","shelf-tide","shelf-watch","shelf-west","stair-arrival","stair-clue","stair-east","stair-gate","stair-tide","stair-watch","stair-west"]);
@@ -78,15 +78,3 @@ export const ITEM_ART = new Set([
   "vigil-helm",
   "vigil-ring"
 ]);
-export const TURNAROUNDS = {
-  "set_butcher": "concept-art/hero/turnaround_set_butcher.jpg",
-  "set_condemned": "concept-art/hero/turnaround_set_condemned.jpg",
-  "set_storm": "concept-art/hero/turnaround_set_storm.jpg",
-  "set_vigil": "concept-art/hero/turnaround_set_vigil.jpg",
-  "tier_duskborn": "concept-art/hero/turnaround_tier_duskborn.jpg",
-  "tier_eclipse": "concept-art/hero/turnaround_tier_eclipse.jpg",
-  "tier_pit": "concept-art/hero/turnaround_tier_pit.jpg",
-  "sword_bellringer": "concept-art/items/turnaround_sword_bellringer.jpg",
-  "sword_headsman": "concept-art/items/turnaround_sword_headsman.jpg",
-  "sword_moonhook": "concept-art/items/turnaround_sword_moonhook.jpg"
-};

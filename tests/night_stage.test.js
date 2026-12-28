@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { sceneryRealm, courtLayout, venue } from '../js/arena_plans.js';
 import { COURTS } from '../js/roster.js';
 import { NODES } from '../js/atlas.js';
@@ -9,6 +10,12 @@ import lamps from '../js/mesh/sockets_lamps.js';
 import stair from '../js/mesh/sockets_stair.js';
 
 const read = p => readFileSync(new URL(p, import.meta.url));
+// Fingerprints of the approved full-quality floor studies. A checkout
+// should verify the published JPEGs without needing the source archive.
+const floors = {
+  lamps: 'f2143b38a391bad03b550e04241b1c71dcbe1ca5eef6759f3904882412fb843e',
+  stair: 'f110139a1315b7c782068bae64eb52fb2cc11ead507a4895d56ee637b994f1cd',
+};
 for (const [realm, set] of Object.entries({ lamps, stair })) {
   test(`${realm} timbers, wicks and hinges agree with the modelling pack`, () => {
     const notes = JSON.parse(read(`../tools/propsockets_${realm}.json`));
@@ -22,7 +29,7 @@ for (const [realm, set] of Object.entries({ lamps, stair })) {
         assert.ok(Math.max(...values) - Math.min(...values) > 0.07, name);
       }
     }
-    assert.ok(read(`../art/prop/floor-${realm}.jpg`).equals(read(`../concept-art/realms/lamps-and-choir/floors/${realm}.jpg`)));
+    assert.equal(createHash('sha256').update(read(`../art/prop/floor-${realm}.jpg`)).digest('hex'), floors[realm]);
   });
 
   test(`${realm} has five distinct duels and a sixth skyline for the expedition sites`, () => {
