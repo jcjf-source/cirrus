@@ -31,18 +31,20 @@ function illuminate(group) {
 }
 
 // A long row of small lights would burn white if each of them lit the stones.
-const faint = { lampSpill: 0.4, lampTower: 0.3, lampRuin: 0.6, lampFlyer: 0.5, lampNiche: 0.8, lampVigil: 0.34, lampDrift: 0.42, lampVotive: 0.8, lampBank: 0.75, lampArcade: 0.8 };
+const faint = { lampSpill: 0.4, lampTower: 0.3, lampFlank: 0.45, lampRuin: 0.6, lampNiche: 0.8, lampVigil: 0.34, lampDrift: 0.42, lampVotive: 0.8, lampBank: 0.75, lampArcade: 0.8, lampPortal: 0,
+  hallRail: 0, hallRailWax: 0.3, hallPostWax: 0.3, hallHeap: 0.4, hallHeapBig: 0.5, hallRun: 0, hallTable: 0.6, hallRack: 0.6, hallBay: 0.4, hallRuin: 0.4, hallStack: 0.4 };
 // From afar a flame is drawn larger than it is. In a crowd they would run together.
-const slight = { lampTower: 0.34, lampFlyer: 0.55, lampVigil: 0.66, lampDrift: 0.7, lampVotive: 0.8 };
+const slight = { lampTower: 0.42, lampFlank: 0.55, lampVigil: 0.66, lampDrift: 0.7, lampVotive: 0.8, lampPortal: 0.8, lampCandelabra: 0.85, hallRailWax: 0.72, hallPostWax: 0.75, hallHeap: 0.72, hallHeapBig: 0.8, hallRun: 0.7, hallRack: 0.8 };
 function sockets(w, data, { x, y, z, scale, yaw, scaleX }, dim = 1, far = 1) {
   let cluster, bright = 0;
   const lamps = w.night?.realm !== 'stair', amber = lamps ? 0xffb05a : 0xffc684;
   for (const { kind, at, size = 1, part, unlit } of data.sockets ?? []) {
-    if (unlit || (part !== 'main' && part !== 'panes')) continue;
+    if (unlit || (part !== 'main' && part !== 'panes' && part !== 'wax')) continue;
     const sx = x + cos(yaw) * at[0] * scaleX + sin(yaw) * at[2] * scale;
     const sz = z - sin(yaw) * at[0] * scaleX + cos(yaw) * at[2] * scale;
     const sy = y + at[1] * scale, k = scale * size * far;
     if (kind === 'wick' || kind === 'lamp' || kind === 'flame') {
+      if (w.hall && kind === 'flame' && size > 2) { (w.flames ??= []).push([sx, sy - k * .1, sz, k * .42]); w.halos.push([sx, sy + k * .3, sz, k * 1.6, amber]); w.lamps.push([sx, sy + k * .3, sz, 1.1, y, 0xffa552]); continue; }
       (w.wicks ??= []).push([sx, sy, sz, k * (kind === 'wick' ? 0.21 : 0.32)]);
       w.halos.push([sx, sy + k * 0.14, sz, k * (kind === 'wick' ? 0.77 : 1.18) * (dim < 0.5 ? 0.4 : dim < 1 ? 0.6 : 1), amber]);
       bright += k;
@@ -119,9 +121,9 @@ export function nightStage(w, realm, records, tile) {
     groups.clear();
     if (lamps) {
       snuff(w);
-      const court = w.lay.P.find(p => p.boss);
+      const court = !w.hall && w.lay.P.find(p => p.boss);
       // The tower has hundreds of flames and its own painted light. All of them together would bleach it.
-      layCandlelight(w, court && w.wicks ? w.wicks.filter(q => q[2] > court.z - 31) : w.wicks);
+      layCandlelight(w, court && w.wicks ? w.wicks.filter(q => q[2] > court.z - 31) : w.near ? w.near(w.wicks ?? []) : w.wicks);
       nightAir(w, court && { x: court.x, y: TIER.top, z: court.z, r: court.r }, court && { z: court.z - 52 });
     }
   }

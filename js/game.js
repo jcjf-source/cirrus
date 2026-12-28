@@ -61,6 +61,7 @@ import { Falconry } from './falconry.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
 import { walkSite, walkVoyage } from './explore.js';
+import { hallLayout, hallVoyage } from './lamp_stages.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
 const breath = () => new Promise((r) => setTimeout(r)),
@@ -68,6 +69,7 @@ const breath = () => new Promise((r) => setTimeout(r)),
   hurry = (f, ms) => Promise.race([f, new Promise((r) => setTimeout(r, ms))]);
 
 function voyageLayout(v) {
+  if (v.hall) return hallLayout(v);
   return layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v), NODES[v.node], v.walk);
 }
 
@@ -160,7 +162,7 @@ class Core {
       if (walk) {
         this.practice = { ...practiceCrew(walk.boss, new URLSearchParams({ class: params.get('class') || '' })), safe: true, wide: params.has('wide') };
         const { account } = this.practice;
-        Object.assign(account.heroes[account.active], walkVoyage(account, walk));
+        Object.assign(account.heroes[account.active], walkVoyage(account, walk), walk.realm === 'lamps' && hallVoyage(account, params.get('stage')));
       } else if (this.dev) this.practice = { ...practiceCrew(params.get('dev'), params), wide: params.has('wide') };
       if (this.practice) this.account = this.practice.account;
       else {
@@ -216,13 +218,13 @@ class Core {
   /* ---------- islands ---------- */
   // what an island is made from: the same answer means the same island, ready to be used
   recipe(v = this.s) {
-    return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v), v.node, !!v.walk]);
+    return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v), v.node, !!v.walk, v.hall]);
   }
   // Both the normal crossing and a direct Practice visit need the same scenery.
   // A failed painting leaves the original props in play until the next visit.
   loadScenery(v, progress) {
     const set = loadSetting(D.PALETTES[v.pal].style);
-    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), fetchUnlit()], progress);
+    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), v.hall && fetchProps('halls'), fetchUnlit()], progress);
     // the fallen head lies in the Hall of Thank-Yous, and only where nobody else has furnished it
     const style = D.PALETTES[v.pal].style,
       kinds = voyageLayout(v).P.map((p) => (p.boss ? 'boss' : p.kind)),
@@ -304,7 +306,7 @@ class Core {
     this.sun.intensity = pal.light.sun;
     this.sunAt = pal.light.dir;
     this.hang = pal.view;
-    this.shade.open(...(pal.view ? [0.0254, 0.086] : [0.0205, 0.063]));
+    this.shade.open(...(pal.view ? [0.0254, 0.086] : [0.0205, 0.063]), w);
     this.post.grade(pal.grade);
     setShade(pal.away);
     DAY.value = pal.bright ? 1 : 0;
@@ -1191,7 +1193,9 @@ class Core {
     else LIFT.look(this.look.x, this.look.z);
     LIFT.send();
     this.shade.aim(c, this.mode === 'title' ? this.sun.target.position : this.look);
-    this.world.night?.prepare(c);
+    const { far } = this.shade;
+    this.world.night?.prepare(c, far.due);
+    far.ready();
     // everything is where it will be drawn; once is enough, however many times it is drawn
     this.scene.updateMatrixWorld();
     this.world.detail?.(c);
@@ -1617,6 +1621,7 @@ class Core {
     this.post.releaseTargets();
     this.shade.still?.dispose();
     this.shade.live?.dispose();
+    this.shade.far.dispose();
     this.stamp?.dispose();
     this.mirror.rt?.dispose();
     this.stain.ground.rt?.dispose();

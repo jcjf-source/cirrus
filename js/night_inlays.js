@@ -5,7 +5,7 @@ import { paint, stone } from './terrace_parts.js';
 
 const { sin, cos, PI } = Math;
 
-function tallow(c, random, x, z, r) {
+export function tallow(c, random, x, z, r) {
   const pool = new Path2D();
   function spill(x, z, r) {
     pool.moveTo(x + r, z);
@@ -42,8 +42,9 @@ function wick(c, R, stage) {
   // Pale wax has set round the foot of each pier.
   for (const side of [-1, 1]) {
     for (const dir of [-1, 1]) {
-      const z0 = 6.45 * dir;
-      tallow(c, R, side * 8.51, z0, .879);
+      // In the last hall great candles stand there instead, in the middle of their own.
+      if (stage === 3) tallow(c, R, side * 8.55, 7.8 * dir, 1.2);
+      else tallow(c, R, side * 8.51, 6.45 * dir, .879);
     }
   }
   const r = stage === 2 ? 6.94 : stage === 3 ? 4.98 : 3.34;

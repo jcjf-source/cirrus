@@ -167,8 +167,9 @@ export class Lump {
       if (v !== V[at(i, j + 1, k)] < 0) quad(v, [i - 1, j, k - 1], [i - 1, j, k], [i, j, k], [i, j, k - 1]);
       if (v !== V[at(i, j, k + 1)] < 0) quad(v, [i - 1, j - 1, k], [i, j - 1, k], [i, j, k], [i - 1, j, k]); }
     if (!I.length) throw new Error('nothing was cast');
-    const P = new Float32Array(pos), N = new Float32Array(pos.length), slope = (x, y, z, e = c * 0.6) => unit([this.at(x + e, y, z) - this.at(x - e, y, z), this.at(x, y + e, z) - this.at(x, y - e, z), this.at(x, y, z + e) - this.at(x, y, z - e)]);
-    for (let i = 0; i < P.length; i += 3) { const s = slope(P[i], P[i + 1], P[i + 2]), d = clamp(this.at(P[i], P[i + 1], P[i + 2]), -c, c); for (let k = 0; k < 3; k++) P[i + k] -= s[k] * d * 0.9; N.set(slope(P[i], P[i + 1], P[i + 2]), i); }
+    const P = new Float32Array(pos), N = new Float32Array(pos.length), bins = new Map(), W = B * c, near = (x, y, z) => { const l = [x, y, z].map((v) => Math.floor(v / W) * W), key = l.join(); if (!bins.has(key)) bins.set(key, this.P.filter((q) => [0, 1, 2].every((k) => q.lo[k] - q.k - 3 * c < l[k] + W && q.hi[k] + q.k + 3 * c > l[k]))); return bins.get(key); },
+      slope = (x, y, z, e = c * 0.6, L = near(x, y, z)) => unit([this.at(x + e, y, z, L) - this.at(x - e, y, z, L), this.at(x, y + e, z, L) - this.at(x, y - e, z, L), this.at(x, y, z + e, L) - this.at(x, y, z - e, L)]);
+    for (let i = 0; i < P.length; i += 3) { const s = slope(P[i], P[i + 1], P[i + 2]), d = clamp(this.at(P[i], P[i + 1], P[i + 2], near(P[i], P[i + 1], P[i + 2])), -c, c); for (let k = 0; k < 3; k++) P[i + k] -= s[k] * d * 0.9; N.set(slope(P[i], P[i + 1], P[i + 2]), i); }
     for (const [k, v] of flat) for (let i = k; i < P.length; i += 3) if (abs(P[i] - v) < c * 0.7) P[i] = v; // the ends that meet the next piece
     const J = I.length / 3 > tris ? MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(I), P, 3, N, 3, [0.3, 0.3, 0.3], null, tris * 3, 0.25, [])[0] : I, to = new Map(), u0 = g.R(2), v0 = g.R(2),
       uv = ([x, y, z]) => g.uv(tile, fold(u0 + (x + z * 0.62 + y * 0.12) / T), fold(v0 + (y - z * 0.55 + x * 0.09) / T));

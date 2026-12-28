@@ -192,12 +192,12 @@ export const PALETTES = {
     plain: true,
     turn: -0.7,
     view: { pitch: 0.63, dist: 24, fov: 43 },
-    sky: [0x060b16, 0x323d49, 0x121b28],
+    sky: [0x09111b, 0x47525d, 0x1d2a38],
     stars: true,
     milky: true,
-    fog: 0x2a3340,
-    sea: 0x1b222d,
-    cloud: [0x8290a2, 0x303c4c, 0x0d141e],
+    fog: 0x363e47,
+    sea: 0x20272f,
+    cloud: [0x8f9da8, 0x485460, 0x1b2530],
     grass: [0x2c2822, 0x575040],
     path: 0xa89c86,
     leaf: [0xc8842c, 0xf0c070],
@@ -210,7 +210,7 @@ export const PALETTES = {
     light: { dir: [-11, 20, 19], sun: 1.3, sky: 0.9 },
     mist: 40, // how near the night air begins to take the colour out of things
     orb: { dir: [0.86, 0.42, -0.3], size: 0.026 },
-    grade: { ao: 1.15, low: [0.94, 0.97, 1.06], high: [1.06, 1.0, 0.9], sat: 1, glow: 0.34 },
+    grade: { ao: 1.15, low: [0.97, 0.98, 1.03], high: [1.07, 1.0, 0.88], sat: 1, glow: 0.46 },
     away: [0.17, 0.16, 0.19],
     shade: [0.045, 0.047, 0.07],
   },
@@ -393,6 +393,8 @@ export const PALETTES = {
     mote: [0xffe08a, 0x9af6ff],
   },
 };
+// The painted halls of the lamps: the same night, built by js/lamp_halls.js
+PALETTES.hall = { ...PALETTES.cloister, style: 'hall', hemi: [0x8d96b2, 0x6e5a49], light: { dir: [-11, 20, 19], sun: 1.35, sky: 1.12 } };
 export const ISLES = {
   a: ['Halcyon', 'Gentle', 'Blessed', 'Evermorning', 'Golden', 'Merciful', 'Shining', 'Weeping'],
   b: ['Terrace', 'Orchard', 'Cloister', 'Reach', 'Steps', 'Garden', 'Causeway', 'Rest'],

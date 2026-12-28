@@ -879,7 +879,7 @@ def orchards():
 
 
 # ------------------------------------------------ the Thousand Lamps and the Choir Stair
-# Nothing here is cut from a painting: both realms were painted from far off, and at night. Their colours are read off
+# Little here is cut from a painting (only turnaround(), below): both realms were painted from far off, and at night. Their colours are read off
 # concept-art/realms/03_thousand_lamps/option_a_candle_cloister.jpg and 04_choir_stair/option_a_rose_window_nave.jpg.
 # js/gfx.js takes a strong yellow for gold and what is nearly black for steel, so stone and wax stay on the grey side of that.
 def rgb(*c):
@@ -947,8 +947,32 @@ NIGHT = (44, 46, 57), (72, 75, 89), (102, 105, 120), (138, 140, 152)
 BRASS = (84, 56, 26), (178, 130, 62), (246, 208, 132)
 
 
+def turnaround(S):
+    """Blocks, a roof stone, a capital and the saint herself, from the turnarounds of the niche and of the cloister"""
+    niche, cloister = (Image.open(f'{ROOT}/concept-art/props/turnaround_{n}.jpg').convert('RGB') for n in ('saint_niche', 'cloister_arcade'))
+    box = lambda art, l, t, r, b, size: S.quad([(l, t), (r, t), (r, b), (l, b)], size, art)
+
+    def even(a, mean=(141, 131, 118), keep=0.35):
+        """Painted light and shade taken off a stone, so that the game may light it"""
+        h, w = a.shape[:2]
+        im = np.pad(a, ((h, h), (w, w), (0, 0)), 'reflect')
+        broad = np.dstack([soft(im[..., c], h * 0.3) for c in range(3)])[h : 2 * h, w : 2 * w]
+        m = a.reshape(-1, 3).mean(0)
+        own = np.clip((m / m.mean()) / (np.array(mean) / np.mean(mean)), 0.97, 1.03)
+        return a / np.maximum(broad, 1) * (broad.mean(2) / m.mean() * keep + 1 - keep)[..., None] * np.array(mean, float) * own
+
+    k = 1.739  # where they lie on a picture of the back wall
+    for i, (l, t, r, b) in enumerate([(82, 6, 385, 90), (230, 106, 496, 222), (64, 242, 343, 382), (370, 240, 616, 380), (250, 400, 538, 524),
+                                      (102, 544, 336, 672), (354, 544, 638, 672), (238, 692, 558, 844), (572, 692, 788, 844), (517, 104, 788, 220)]):
+        S.put(f'block{i}', even(box(niche, 1980 + l / k, 560 + t / k, 1980 + r / k, 560 + b / k, (156, 78))))
+    q = 2720 / 2576
+    S.put('dressed', even(S.quad([(1130 * q, 120 * q), (1292 * q, 120 * q), (1228 * q, 306 * q), (1072 * q, 306 * q)], (200, 200), niche), keep=0.2))
+    S.put('capital', box(cloister, 449 * q, 731 * q, 520 * q, 769 * q, (150, 78)) * 1.8)
+    S.put('saint', box(niche, 390 * q, 360 * q, 574 * q, 868 * q, (108, 298)) * 1.3)
+
+
 def lamps():
-    S = Sheet('lamps', '../realms/03_thousand_lamps/option_a_candle_cloister.jpg', (1024, 768))
+    S = Sheet('lamps', '../realms/03_thousand_lamps/option_a_candle_cloister.jpg', (1024, 1088))
     S.put('stone', rock((250, 250), 101, *UMBER))
     S.put('worn', rock((200, 200), 117, (92, 80, 69), (134, 119, 104), (172, 156, 138), (196, 181, 162), chips=0.8, cracks=4))
     S.put('soot', rock((150, 150), 131, (27, 24, 23), (48, 41, 37), (74, 64, 56), chips=0.25, cracks=2))
@@ -1055,6 +1079,7 @@ def lamps():
     r = np.hypot(x, y)
     a = ramp(0.62 - 0.42 * r + 0.12 * (x * -0.7 - y), (58, 54, 56), (118, 110, 104), (178, 168, 152), (232, 224, 204))
     S.put('lens', a * lamplight(3.2 * np.abs((r * 5.5) % 1 - 0.5), 0.16)[..., None])
+    turnaround(S)
     S.save()
 
 

@@ -1,5 +1,6 @@
 // Everything that is not ground: the sky, the sun or moon, the sea of cloud, and the banks that drift between the islands.
 // The clouds themselves are painted once, by js/cloudscape.js. Here they are only coloured, moved and laid over one another.
+import { NOISE } from './fxkit.js';
 import { NOLIFT } from './lift.js';
 import { T, TAU, rng, angDiff } from './gfx.js';
 import { PANO, HIGH, seaTile, puffSheet, skyPicture, bakeSea, bakePuffs, bakeSky } from './cloudscape.js';
@@ -31,6 +32,9 @@ vec3 cloudAt(float S,float A){
   #elif defined(STORM)
     A*=A*.95;
   #endif
+  #ifdef MILKY
+    S*=.72; A*=.8; // soft and grey, with no hard edge between what is lit and what is not
+  #endif
   return mix(mix(deep,shade,A),lit*1.12,min(S,1.))+lit*max(S-1.,0.)*.8; }
 // over the storm there is gold only where the sun gets under it, which is always up and to the right
 float openAt(vec3 V,vec3 w,float t){
@@ -56,10 +60,10 @@ export function skyDome(pal, time, rich) {
       side: T.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { ...paints(pal), pic: { value: pic.texture }, ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
+      uniforms: { ...paints(pal), pic: { value: pic.texture }, ...(pal.milky && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
       defines: flags(pal),
       vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
-      fragmentShader: `varying vec3 v; uniform sampler2D pic,tile; uniform float t,size; uniform vec3 zen,mid; ${PAINT}${PANO}
+      fragmentShader: `varying vec3 v; uniform sampler2D pic,tile,N; uniform float t,size; uniform vec3 zen,mid; ${PAINT}${PANO}
       #if defined(MOON) || defined(STARS)
         float cell(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
         vec3 stars(vec3 d){ vec2 g=d.xz/(max(d.y,0.)+.35)*34., id=floor(g); float k=cell(id); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); return vec3(1.3,1.22,1.5)*smoothstep(.09,0.,length(o))*step(.85,k)*smoothstep(.05,.3,d.y)*(.55+.45*sin(t*2.+k*60.)); }
@@ -69,7 +73,9 @@ export function skyDome(pal, time, rich) {
         // it drifts to and fro, so slowly that one only notices having looked away
         vec2 u=panoOf(d); u.x+=sin(t*.012)*.01; vec4 p=textureLod(pic,u,0.); float S=p.r*p.r*2., A=p.g*p.g;
         vec3 c=mix(hor,mid,smoothstep(.02,.3,h)); c=mix(c,zen,smoothstep(.2,.8,h));
-        c+=sun*(pow(near,7.)*.16+pow(near,60.)*.2)*(1.-max(h,0.)*.6);
+        #ifndef MILKY
+          c+=sun*(pow(near,7.)*.16+pow(near,60.)*.2)*(1.-max(h,0.)*.6);
+        #endif
         vec3 X=normalize(cross(vec3(0.,1.,0.),G)), Y=cross(G,X); vec2 q=vec2(dot(d,X),dot(d,Y))/size; float r=length(q)+step(dot(d,G),0.)*99.;
         #ifdef MOON
           float sea=1.-textureLod(tile,q*.11+vec2(.71,.62),4.5).a*.7-textureLod(tile,q*.23+.2,3.5).a*.3, limb=sqrt(max(0.,1.-r*r)), disc=smoothstep(1.,.985,r);
@@ -77,13 +83,20 @@ export function skyDome(pal, time, rich) {
           c=mix(c,mix(vec3(.6,.46,.86),vec3(1.12,1.,1.16),smoothstep(.15,.7,1.-sea))*(.7+.36*limb)*(.8+.3*smoothstep(-.9,.7,dot(q,vec2(-.6,.7)))),disc);
         #else
           #ifdef STARS
-            c+=stars(d);
-            #ifdef MILKY
-              // a river of small stars from one side of the night to the other, with dark in the middle of it
-              { vec3 B=normalize(vec3(.52,.5,.69)); float b=dot(d,B)+.05*sin(d.x*5.+d.y*7.), n1=textureLod(pic,vec2(d.x*.9+.2,d.y*.8+.3),2.).r, n2=textureLod(pic,vec2(d.y*1.7+.6,d.x*1.3+.1),1.).g;
-                float way=exp(-b*b*26.)*smoothstep(.06,.4,h), dust=smoothstep(.2,.75,n2)*exp(-b*b*190.);
-                c+=vec3(.1,.115,.19)*way*(.35+1.1*n1)*(1.-.75*dust)+vec3(.1,.06,.08)*way*way*n1;
-                vec2 g=d.xz/(max(d.y,0.)+.35)*92., id=floor(g); float k=cell(id+7.); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.75,.8,1.)*smoothstep(.16,0.,length(o))*step(.66-.3*way,k)*(.12+.85*way)*smoothstep(.05,.25,h); }
+            #ifndef MILKY
+              c+=stars(d);
+            #else
+              // a river of small stars that climbs to the right from behind the tower, with dark in the middle of it
+              { vec3 B=normalize(vec3(0.479,-0.877,-0.041)); float b=dot(d,B)+.03*sin(d.x*5.+d.y*7.);
+                float way=exp(-b*b*75.)*smoothstep(.05,.24,h);
+                vec2 m=vec2(d.x,d.y*1.3); float dust=smoothstep(.46,.62,texture2D(N,m*1.9+.83).r*.6+texture2D(N,m*5.1+.2).r*.4)*exp(-b*b*160.); float glow=smoothstep(.38,.72,texture2D(N,m*1.3+.27).r*.6+texture2D(N,m*3.7).r*.4), rose=smoothstep(.45,.7,texture2D(N,m*2.1+.61).r);
+                c+=(vec3(.056,.078,.098)*way*(.3+1.9*glow)+vec3(.2,.1,.1)*way*way*glow*rose)*(1.-.75*dust);
+                // laid out so that a star is as round at the horizon as overhead
+                vec2 sky=d.xz/(1.+max(d.y,0.)), g=sky*118., id=floor(g); float k=cell(id+7.); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.75,.8,1.)*smoothstep(.13,0.,length(o))*step(.8-.1*way,k)*(.14+.5*way*pow(fract(k*23.),3.))*smoothstep(.05,.25,h);
+                // the river itself is too fine to count
+                g=sky*215.; id=floor(g); k=cell(id+11.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.8,.85,1.)*smoothstep(.17,0.,length(o))*step(.62,k)*way*(.08+.5*pow(fract(k*29.),3.))*(.35+glow)*(1.-.7*dust);
+                // and a few that stand out, no two of them alike
+                g=sky*27.; id=floor(g); k=cell(id+3.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); float big=fract(k*17.); c+=mix(vec3(1.25,1.05,.85),vec3(.95,1.05,1.35),fract(k*31.))*smoothstep(.026+.018*big*big,0.,length(o))*step(.72,k)*smoothstep(.05,.3,h)*(.35+1.1*big*big)*(.75+.25*sin(t*1.6+k*60.)); }
             #endif
           #endif
           #ifdef BRIGHT
@@ -93,7 +106,11 @@ export function skyDome(pal, time, rich) {
             c+=sun*(exp(-max(r-1.,0.)*1.5)*.6+exp(-max(r-1.,0.)*.45)*.12); c=mix(c,sun*3.+.4,smoothstep(1.03,.96,r));
           #endif
         #endif
-        float ray=smoothstep(.2,.95,p.b)*pow(near,6.)*smoothstep(0.,.1,h)*smoothstep(1.,5.,r);
+        #ifdef MILKY
+          float ray=0.; // the moon sends none
+        #else
+          float ray=smoothstep(.2,.95,p.b)*pow(near,6.)*smoothstep(0.,.1,h)*smoothstep(1.,5.,r);
+        #endif
         #ifdef BRIGHT
           c*=mix(vec3(1.),mix(vec3(.7,.76,.83),vec3(1.14,1.05,.9),smoothstep(.5,.95,p.b)),pow(near,2.)*smoothstep(1.,6.,r)*smoothstep(-.02,.12,h));
         #else
@@ -104,7 +121,15 @@ export function skyDome(pal, time, rich) {
         #ifndef BRIGHT
           k+=mix(hor,sun,.35)*ray*.08;
         #endif
-        c=mix(c,k,p.a);
+        #ifdef MILKY
+          // the banks are torn, most of all to the north, where the tower stands against clear night
+          vec2 e=vec2(d.x,d.y*1.7)+vec2(t*.0006,0.); float n=texture2D(N,e*.8+.13).r*.52+texture2D(N,e*2.1+.4).r*.32+texture2D(N,e*5.3).r*.16,
+            north=smoothstep(.62,.12,abs(d.x+.02))*smoothstep(0.,-.4,d.z)*smoothstep(.03,.13,h), hole=mix(.42,.69,north);
+          float cover=p.a*smoothstep(hole-.07,hole+.1,n+.16*p.a);
+          c=mix(c,k,cover*mix(1.,.3,smoothstep(.12,.55,h))); // the banks lie low. Overhead they are a veil the stars show through
+        #else
+          c=mix(c,k,p.a);
+        #endif
         c=mix(airAt(d),c,smoothstep(.0,.088,h));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -156,6 +181,9 @@ export function cloudSea(pal, time, isles, rich) {
         #endif
         #ifdef BRIGHT
           low=mix(low,shade,.35);
+        #endif
+        #ifdef MILKY
+          S=S*.75+A*.22; far=smoothstep(130.,380.,D); // the moon picks out the tops
         #endif
         vec3 c=mix(low,cloudAt(S*mix(.3,1.,dk),A*mix(.7,1.,dk)),a.a);
         c=mix(c,airAt(V),max(far,smoothstep(.2,.02,-V.y)));
@@ -221,7 +249,7 @@ const quads = (n, put, m, order) => {
         // thin at its edge, where the sun behind it comes through
         float S=d.r*d.r*(.16+1.1*open)+(1.-d.a)*near*near*.8*open; vec3 c=cloudAt(S,d.g*d.g);
         #ifdef HEAP
-          c=c*1.16+lit*.07*smoothstep(.1,.8,S); c=mix(c,airAt(V),.36); a*=.86;
+          c=mix(c,shade,.35)*1.3+lit*.16*smoothstep(0.,1.,d.g)*smoothstep(.2,.9,d.a); c=mix(c,airAt(V),.2); a*=.95;
         #else
           c=mix(c,airAt(V),smoothstep(50.,300.,D)*.85);
         #endif
@@ -361,9 +389,9 @@ export function storm(pal, time, R, isles, rich) {
   const Q = rng(613), mid = isles.reduce((o, p) => [o[0] + p.x / isles.length, o[1] + p.z / isles.length], [0, 0]), n = rich ? 34 : 24;
   const heaps = quads(n, (i) => {
     const a = (i + Q(-0.3, 0.3)) / n * TAU, d = Q(165, 235), s = Q(64, 128);
-    return [[mid[0] + Math.sin(a) * d, Q(-26, -9) + (i % 4 ? 0 : 13), mid[1] + Math.cos(a) * d, s], [Q(), HIGHT * Q(0.55, 0.85), Q(-0.06, 0.06), Q(0.7, 1)]];
+    return [[mid[0] + Math.sin(a) * d, Q(-20, 0) + (i % 4 ? 0 : 15), mid[1] + Math.cos(a) * d, s], [Q(), HIGHT * Q(0.55, 0.85), Q(-0.06, 0.06), Q(0.7, 1)]];
   }, clouds(pal, time, rich, { HEAP: 1 }), 5.4);
-  return [baked(heaps), baked(banks), beams];
+  return [baked(heaps), baked(banks)]; // and no shafts of light, for there is no sun to send them
 }
 
 /* ---------- in the air ---------- */

@@ -1,8 +1,10 @@
 // The shadow of the sun, for the least work. What stands still is drawn into a depth picture once and kept; every frame starts from
 // a copy of that and adds only what moves. The picture hangs over the ground the camera can see, turned so that it fits it best,
 // and moves in whole points of itself, so the edge of a shadow stays where it is while the hero walks past.
+// What lies past its edge comes from a second picture, of the whole level, where the level has one (shadow_far.js).
 // The stairs (lift.js) only ever raise or sink the whole world at once, so the kept picture is hung at its own height and stays true.
-import { T, CASTER, clamp } from './gfx.js';
+import { T, CASTER, FARSHADE, clamp } from './gfx.js';
+import { FarShade, across } from './shadow_far.js';
 import * as LIFT from './lift.js';
 
 const K = T.ShaderChunk;
@@ -45,6 +47,7 @@ export class Shade {
     this.r = r;
     this.sun = sun;
     this.box = null;
+    this.far = new FarShade(sun, plate, free);
     this.moved = true;
     this.kept = []; // what the kept picture was made of
     this.calm = [];
@@ -64,6 +67,7 @@ export class Shade {
     r.domElement.addEventListener('webglcontextrestored', () => {
       this.hook();
       this.moved = true;
+      this.far.open(this.far.world);
     });
   }
   // stands between three.js and its own drawing of shadows
@@ -73,7 +77,14 @@ export class Shade {
       native = S.render;
     S.render = (lights, scene, cam) => {
       if (!S.enabled || !lights.length) return;
-      if (lights[0] === sun) return this.draw(native, scene, cam);
+      if (lights[0] === sun) {
+        this.draw(native, scene, cam);
+        const { x: w, y: h } = sun.shadow.mapSize, B = this.box;
+        const on = this.far.fit(B && { box: B, w, h, top: B.z + SUNWARD, deep: DEEP }, L, this.soft || 0.085);
+        FARSHADE.map[0] = on ? this.far.map.depthTexture : sun.shadow.map.texture; // there must always be one to look at
+        return;
+      }
+      FARSHADE.fit[3] = 0;
       // the lamps of the Gear screen: nothing is kept, but the shader wants the same kind of picture
       for (const l of lights) {
         const q = l.shadow;
@@ -82,6 +93,7 @@ export class Shade {
         q.plate = plate(q.mapSize.x, q.mapSize.y);
         q.map = null;
       }
+      FARSHADE.map[0] = lights[0].shadow.plate.depthTexture;
       if (!S.autoUpdate && !S.needsUpdate && lights.every((l) => l.shadow.map)) return;
       S.needsUpdate = true;
       for (const l of lights) l.shadow.map = l.shadow.plate;
@@ -100,8 +112,10 @@ export class Shade {
     this.sun.shadow.map = null;
     this.box = null;
   }
-  // a new island: fine is how many metres one point of a picture 2048 wide may cover, soft how wide the edge of a shadow is
-  open(fine, soft) {
+  // a new island: fine is how many metres one point of a picture 2048 wide may cover, soft how wide the edge of a shadow is,
+  // whole the level itself if its shadows are to be kept from end to end
+  open(fine, soft, whole = null) {
+    this.far.open(whole);
     this.fine = fine;
     this.soft = soft;
     this.box = null;
@@ -151,10 +165,7 @@ export class Shade {
     return R;
   }
   axes(roll) {
-    v.set(0, 1, 0).cross(L).normalize();
-    O.copy(L).cross(v);
-    X.copy(v).multiplyScalar(Math.cos(roll)).addScaledVector(O, Math.sin(roll));
-    Y.copy(L).cross(X);
+    across(L, roll, X, Y);
   }
   // once a frame, before anything is drawn. cam: the camera of the game, at: the ground it looks at
   aim(cam, at) {
@@ -297,6 +308,7 @@ export class Shade {
       r.shadowMap.needsUpdate = true;
       native.call(r.shadowMap, [this.sun], this.group, this.eye);
     };
+    this.far.bake(pass, L, this.high);
     if (this.all) {
       this.all = false;
       this.moved = true;

@@ -28,6 +28,7 @@ const builders = {
   winter: ['winter', () => import('./winter.js'), 'glass-winter'],
   garden: ['garden', () => import('./garden.js')],
   unsetting: ['unsetting', () => import('./unsetting.js')],
+  hall: ['lamps', () => import('./lamp_halls.js')],
 };
 const settings = new Map();
 export function loadSetting(style) {
@@ -456,11 +457,12 @@ class Ground {
           x = p.x + Math.sin(a) * d,
           z = p.z + Math.cos(a) * d,
           w = R(0.9, 2.1);
+        if (pal.milky) continue; // the moon is too weak for them
         L.push([x, 0, z, w, x + (pal.style ? D[0] / D[1] : -0.53) * h, h, z + (pal.style ? D[2] / D[1] : 0.28) * h, R(0.13, 0.25) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.25 : 1)]);
       }
     for (const [x, y, z, w] of this.falls) L.push([x, SEA, z + w * 0.8, w / 2, x, y, z, -1]);
     // a phone draws every other shaft: they are wide, and each is paid for by the pixel
-    this.g.add(shafts(this.rich ? L : L.filter((q, i) => q[7] < 0 || i % 2), new T.Color(pal.bright ? 0xffdca6 : pal.sun), this.time, this.push));
+    if (L.length) this.g.add(shafts(this.rich ? L : L.filter((q, i) => q[7] < 0 || i % 2), new T.Color(pal.bright ? 0xffdca6 : pal.sun), this.time, this.push));
   }
   distant() {
     // islands nobody has a bridge to, out in the haze: some higher, some half sunk in the cloud
@@ -499,6 +501,10 @@ class Ground {
       if (put.length > (pal.style ? 17 : 10)) break;
       const near = pal.style && s < 4.7 && y < -3;
       if (near && this.lay.P.some((p) => (p.boss || p === ahead) && x > p.x && Math.abs(z - p.z) < 17)) continue; // the ship's own water
+      // The tower of candles and its two long arms have the sky behind the court to themselves.
+      // None hangs beside the walk either, where the arcades stand against the clouds.
+      if (this.lay.realm === 'lamps' && y > -9) continue;
+      if (this.lay.realm === 'lamps' && this.lay.P.some(p => p.boss && Math.abs(x - p.x) < 44 && z < p.z && z > p.z - 80)) continue;
       // nothing drifts between the opening view and the dock
       if (y > -10 && z > ahead.z - 6 && z < ahead.z + 60 && Math.abs(x - ahead.x) < 45) continue;
       if (this.lay.P.some((p) => Math.hypot(p.x - x, p.z - z) < (p.bound ?? p.r) + s + (near ? 6 : 11)) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < (near ? 11 : 20))) continue;

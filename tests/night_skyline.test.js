@@ -17,7 +17,7 @@ for (const n of Object.values(NODES)) if (n.pal === site.pal && n.realm === 'lam
 
 test('no wall beside the Thousand Lamps stands between the camera and the floor', () => {
   // [from, to] along the edge, [near, far] across it, and the height.
-  const size = { lampRuin: [-4.9, 13.9, .55, 3.35, 17.5], lampNiche: [-7, -1, -.3, 3.7, 18.6] };
+  const size = { lampRuin: [-12.9, 10.9, .45, 4.75, 15.6], lampNiche: [-9.9, -2.5, .3, 7, 18.2] };
   for (const lay of plans) for (const q of skylinePlan(lay)) {
     const [from, to, near, far, top] = size[q.kind];
     for (let t = from; t <= to; t += .9) for (let u = near; u <= far; u += .75) {
