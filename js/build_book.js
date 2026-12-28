@@ -6,6 +6,7 @@ import { omenName } from './fragments.js';
 import { glyph, itemArt, omenArt, skillArt } from './icons.js';
 import { numerals } from './build_assign.js';
 import { editBuildGear } from './build_editor.js';
+import { openUpgrades, upgradesAvailable } from './forge_book.js';
 import { starCrest } from './star_preview.js';
 import { sfx } from './audio.js';
 import { openSheet } from './stat_panel.js';
@@ -75,10 +76,11 @@ function choices(view) {
 const targets = { all: 'build', gear: 'gear', stars: 'stars', skills: 'skills' };
 const notes = { all: '', gear: 'Keep your stars, skills and fragment.', stars: 'Keep your gear, skills and fragment.',
   skills: 'Skill choices and the fragment switch together. Keep your gear and stars.' };
-const actions = (current, reason, part, free) =>
+const actions = (current, reason, part, free, upgrades) =>
   `<div class="build-actions">
     <button class="main" id="wear-build" ${current || reason ? 'disabled' : ''}>${current ? 'Equipped' : 'Equip ' + targets[part]}</button>
     ${part === 'all' || part === 'gear' ? '<button id="edit-pieces">Edit gear</button>' : ''}
+    ${upgrades ? '<button id="upgrade-build">Upgrade</button>' : ''}
   </div>
   <div class="build-manage">
     ${free >= 0 ? '<button data-edit="copy" data-k="build-copy">Copy</button>' : ''}
@@ -109,7 +111,7 @@ export function buildBook(ui) {
     return `<${tag} title="${name}" aria-label="${name}" ${editable ? `data-slot-edit="${slot}" data-k="edit-${slot}"` : 'role="img"'}
       class="build-item ${it ? 'r' + it.rarity + (it.set ? ' set' : '') : 'empty'}">${it ? ui.icon(it) : itemArt(slot)}</${tag}>`;
   }).join('');
-  const action = !editor ? actions(current, reason, part, free) :
+  const action = !editor ? actions(current, reason, part, free, editable && !reason && upgradesAvailable(view.gear, g.il())) :
     remove ? `<div class="build-edit"><p>Forget ${b.name}? You keep every item.</p>
       <div class="build-actions"><button id="forget-build">Forget build</button><button id="cancel-build">Cancel</button></div></div>` :
     `<form id="build-edit" class="build-edit">
@@ -189,6 +191,11 @@ export function buildBook(ui) {
   };
   for (const button of root.querySelectorAll('#edit-pieces, [data-slot-edit]')) button.onclick = () =>
     editBuildGear(ui, b, button.dataset.slotEdit, saved);
+  if ($('upgrade-build')) $('upgrade-build').onclick = () =>
+    openUpgrades(ui, { preset: { name: b.name, change: view }, done: text => {
+      ui.keep();
+      change(g.saveIssue ? { error: true, status: 'Changes are temporary. Export your crew to keep them.' } : { status: text });
+    } });
   for (const button of root.querySelectorAll('[data-edit]')) button.onclick = () => {
     const edit = button.dataset.edit;
     change({ edit, part: 'all' }, edit === 'forget' ? '#cancel-build' : '#build-name');

@@ -68,12 +68,20 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 Open **Gear → Manage gear** or **Ship’s hold → Manage gear**. You can dress straight from the hold with a full bag. Your previous piece takes the new item’s place. Use **To hold** to put gear away without losing it. A group moves back to the bag only when all of it fits.
 
 1. Choose **Copies** to see matching mythics and set pieces. The copy count includes what you wear. An imprinted rare stays separate from an original mythic. Choose a piece to inspect, then choose another roll under **Against**. The percentage beside each name estimates the change in your current outfit’s score.
-2. Tick **Compare both at Lv…** to bring the items to the highest level in the comparison and remove tempering from both previews. This costs nothing. The best roll after raising can be on a lower-level item.
-3. **Review spares** groups weaker copies from the visible results. It keeps the best current score and the best score at equal level, even when those items are outside the filter. Suggestions skip upgrades, worn items, locks, saved builds, champion prizes, forged gear, boss rares and trophies. Check the actual affixes for your play style.
+2. **Now** compares each piece as it is. **Equal level** brings both to the highest level in the comparison and strips tempering from the preview. **After forge** shows the best available upgrade for each piece and its separate shard price. Higher-level drops keep their level. All previews are free.
+3. **Review spares** groups weaker copies from the visible results. It keeps the best score in each comparison, even when the winner sits outside the filter. Suggestions skip upgrades, worn items, locks, saved builds, wanted rolls, champion prizes, forged gear, boss rares and trophies. Check the actual affixes for your play style.
 4. **To learn** counts distinct powers you can still learn from stored mythics. **One each** selects at most one eligible spare for each power. Expand the list in the review to see every power you’ll gain. You can imprint it onto a suitable rare at the forge.
 5. To choose manually, tick pieces in either store. Locks and build items cannot be scrapped. Review the shard total, untick any exceptions and confirm. Scrapping a last copy or other valuable piece takes a second explicit check. **Undo scrap** restores the most recent batch, shards and learned powers until you change gear again or leave the manager.
 
 Turn on **Send spare copies to the hold** under Gear’s pickup rules to keep weaker duplicate mythics and set pieces from filling your bag. Each hero starts with this off. A pickup marked **Spare in hold** is still yours. Scrapping it always takes your approval.
+
+## Planning upgrades
+
+Select **Plan upgrades** in **Manage gear** or at the forge to work on one piece. The forge also offers **Worn outfit**. To work on a different set, open **Gear → Builds → Upgrade**. You can improve a piece in the hold without moving it to your bag.
+
+- Select a final temper level for a weapon or armour piece. The price includes every step to that level. **Raise** brings a lower-level piece up to the local forge level. Combining them tempers first, when each step is cheaper. The result is identical to raising first.
+- **Set a budget** limits what you can spend. **Suggest upgrades** chooses the highest estimated gear score within that amount, preferring the cheaper plan on a tie. It uses the outfit and stars in the preview, so a Gladiator with **Naked to the Sky** spends nothing on armour tempering. The score is an estimate. Use **Compare stats** and **See stat changes** to check the tradeoffs for your skills.
+- Adjust the choices or use **Reset** to clear the plan and the limit. **Review** lists each affected piece, including other builds that use it. **Adjust** takes you back without spending. **Spend** makes the changes permanent. The planner never equips the outfit or changes your affixes by chance.
 
 ## Wanted rolls
 

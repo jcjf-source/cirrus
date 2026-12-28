@@ -280,7 +280,7 @@ export const Loot = (Base) =>
       this.fullMessage = '';
     }
     take(it) {
-      const stow = this.s.bag.length >= D.BAG_SIZE && wanted(this.s, it) || stowDrop(this.s, it);
+      const stow = this.s.bag.length >= D.BAG_SIZE && wanted(this.s, it) || stowDrop(this.s, it, this.il());
       if (!stow && this.s.bag.length >= D.BAG_SIZE) return false;
       this.clearBagReminder();
       this.report?.spoils?.note(it, 'taken');

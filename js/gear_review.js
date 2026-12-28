@@ -8,7 +8,7 @@ const countText = n => n + (n === 1 ? ' piece' : ' pieces');
 // Keep the list intact while unticking. Removing a last copy from the
 // selection also removes its extra confirmation and updates learned powers.
 export function reviewGear(ui, items, done) {
-  const g = ui.g, hero = g.s, first = reviewStoredScrap(hero, items);
+  const g = ui.g, hero = g.s, level = g.il(), first = reviewStoredScrap(hero, items, level);
   if (!first || document.getElementById('gear-review')) return;
   const modal = document.createElement('dialog');
   modal.id = 'gear-review';
@@ -67,14 +67,14 @@ export function reviewGear(ui, items, done) {
   }
   allow.onchange = () => { confirm.disabled = !allow.checked; };
   for (const input of inputs) input.onchange = () => {
-    if (!first.unchanged(g.s)) return stale();
+    if (!first.unchanged(g.s) || g.il() !== level) return stale();
     const selected = first.rows.filter((r, i) => inputs[i].checked).map(r => r.it);
-    plan = reviewStoredScrap(hero, selected);
+    plan = reviewStoredScrap(hero, selected, level);
     draw();
   };
   $('#store-back').onclick = $('#store-cancel').onclick = () => modal.close();
   confirm.onclick = () => {
-    const undo = plan?.apply(g.s, allow.checked);
+    const undo = g.il() === level && plan?.apply(g.s, allow.checked);
     if (!undo) return stale();
     modal.close();
     done(plan, undo);

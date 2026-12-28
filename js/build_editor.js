@@ -1,11 +1,11 @@
 import { colorOf, itemLines, SLOTS } from './items.js';
-import { itemArt } from './icons.js';
+import { glyph, itemArt } from './icons.js';
 import { itemKey } from './inventory.js';
 import { signatureText, tradeoffs } from './gear_actions.js';
 import { matchingItems } from './bag_query.js';
 import { draftChoices, draftGear, draftView, gearIndex, saveDrafts, stagePiece } from './build_draft.js';
 import { buildDelta, level, staleDraft } from './build_assign.js';
-import { comparisonRows, placeName } from './gear_compare.js';
+import { comparisonRows, placeName, rollProjection, wireRollModes } from './gear_compare.js';
 import { openSheet } from './stat_panel.js';
 import { sfx } from './audio.js';
 
@@ -13,7 +13,7 @@ const page = 32;
 const slots = Object.keys(SLOTS);
 
 function layout(build, hero) {
-  return `<div class="report-top"><h2 id="pieces-title">Edit gear · ${build.name}</h2>
+  return `<div class="report-top">${glyph('outfit')}<h2 id="pieces-title">Edit gear · ${build.name}</h2>
       <button class="build-dismiss" aria-label="Close editor"></button></div>
     <div id="piece-bar" role="group" aria-label="Build slots"></div>
     <div class="piece-body">
@@ -76,10 +76,11 @@ function row(ui, r, i, active) {
   </button>`;
 }
 
-function details(ui, draft, view, it) {
+function details(ui, draft, view, it, mode) {
   const old = draft.original[it.slot], compare = old && old !== it;
-  const after = { ...view.gear, [it.slot]: it }, before = { ...after };
-  if (old) before[it.slot] = old;
+  const { left, right, tabs, prices, title } = rollProjection(it, compare ? old : null, mode, ui.g.il());
+  const after = { ...view.gear, [it.slot]: left }, before = { ...after };
+  if (old) before[it.slot] = right || old;
   else delete before[it.slot];
   const n = it.set ? Object.values(after).filter(q => q.set === it.set).length : 0;
   const lines = itemLines(it, n);
@@ -92,10 +93,11 @@ function details(ui, draft, view, it) {
     <div class="roll-effects">${effects}${signatureText(it)}${ui.trophy(it, lines)}
     ${complete ? tradeoffs({ gear: before }, it, old) : ''}</div>
     <p>${issue ? 'Saved piece · ' + issue.toLowerCase() : 'Saved · ' + saved}</p>
-    ${complete && it !== old ? buildDelta(draft, before, after) : ''}
-    <table class="roll-table"><thead><tr><th scope="col">Item stats</th>
+    ${tabs}
+    ${complete && left !== old ? buildDelta(draft, before, after) : ''}
+    <table class="roll-table"><thead><tr><th scope="col">${title}</th>
       <th scope="col">${old === it ? 'Saved' : 'Chosen'}</th>${compare ? '<th scope="col">Saved</th>' : ''}</tr></thead>
-      <tbody>${comparisonRows(ui.g.s, it, compare ? old : null)}</tbody></table>`;
+      <tbody>${prices}${comparisonRows(ui.g.s, left, right)}</tbody></table>`;
 }
 
 export function editBuildGear(ui, build, requestedSlot, saved) {
@@ -113,7 +115,7 @@ export function editBuildGear(ui, build, requestedSlot, saved) {
   const filter = $('piece-view'), pick = $('piece-pick'), back = $('piece-back'), status = $('piece-status');
   const cancel = $('piece-cancel'), save = $('piece-save'), preview = $('piece-preview');
   let slot = requestedSlot || Object.keys(draft.issues)[0] || 'sword';
-  let focus, view, rows, visible, shown, discard = false, stale = false;
+  let focus, view, rows, visible, shown, discard = false, stale = false, projection = 'now';
 
   function message() {
     const unresolved = Object.keys(view.unresolved);
@@ -145,7 +147,12 @@ export function editBuildGear(ui, build, requestedSlot, saved) {
     pick.disabled = !it || view.gear[slot] === it;
     pick.classList.toggle('main', !pick.disabled);
     pick.textContent = pick.disabled && it ? 'In draft' : 'Choose';
-    info.innerHTML = it ? details(ui, draft, view, it) : '<p>Choose an item to inspect its rolls.</p>';
+    function compare(id) {
+      info.innerHTML = it ? details(ui, draft, view, it, projection) : '<p>Choose an item to inspect its rolls.</p>';
+      wireRollModes(info, (mode, field) => { projection = mode; compare(field); });
+      if (id) $(id).focus({ preventScroll: true });
+    }
+    compare();
     info.scrollTop = 0;
     modal.classList.toggle('detail', open);
     if (open) {

@@ -4,6 +4,7 @@ import { BAG_SIZE, colorOf, itemLines, statsOf, temperMul } from './items.js';
 import { affixName, affixNumber, quality, wantedLine } from './wanted.js';
 import { crafted } from './inventory.js';
 import { baseRoll } from './gear_copies.js';
+import { canImprove, forgeQuote, fullTarget } from './forge_plan.js';
 import { signatureText, tradeoffs } from './gear_actions.js';
 import { glyph } from './icons.js';
 
@@ -21,6 +22,7 @@ export function copyTag(row) {
   if (crafted(row.it)) return 'Forged';
   if (row.group.best === row) return 'Best now';
   if (row.group.roll === row) return 'Best roll';
+  if (row.group.peak === row) return 'Best forged';
   if (row.upgrade) return 'Upgrade';
   return '';
 }
@@ -28,10 +30,19 @@ export function copyTag(row) {
 export function rollOptions(s, stock, row) {
   const { it, group } = row;
   const worn = stock.byItem.get(s.gear[it.slot]);
-  return [...new Set([group.best, group.roll, worn, ...group.rows])].filter(r => r && r !== row);
+  return [...new Set([group.best, group.roll, group.peak, worn, ...group.rows])].filter(r => r && r !== row);
 }
 
 const difference = (left, right) => left === right ? '' : left > right ? 'higher' : 'lower';
+
+export function gearDelta(A, B) {
+  const change = (key, label) => {
+    const diff = Math.round(A[key]) - Math.round(B[key]);
+    return `<span>${label}<b class="${difference(diff, 0)}">${diff > 0 ? '+' : ''}${number(diff)}</b></span>`;
+  };
+  return `<div class="roll-delta">${change('dps', 'Sword DPS')}${change('life', 'Life')}${change('armour', 'Armour')}</div>`;
+}
+
 export function comparisonRows(hero, a, b) {
   const rows = [];
   const add = (label, va, vb, show = number) => {
@@ -66,26 +77,52 @@ function optionLabel(other, i) {
   return `${i + 1}. ${placeName[place]} · Lv ${it.il}${it.temper ? ' +' + it.temper : ''} · ${it.name}${tag ? ' · ' + tag : ''}`;
 }
 
-export function compareRolls(hero, row, options, selected, equal) {
+// Equal level isolates the roll itself. After forge uses the actual local
+// level, leaves higher-level drops intact and quotes each piece separately.
+export function rollProjection(a, b, mode, forgeLevel, level = Math.max(a.il, b?.il || 0)) {
+  const qa = forgeQuote(fullTarget(a, forgeLevel), forgeLevel);
+  const qb = b && forgeQuote(fullTarget(b, forgeLevel), forgeLevel);
+  const upgrade = qa && (!b || qb) && (qa.cost || qb?.cost);
+  const base = mode === 'base' && b, forge = mode === 'forge' && upgrade;
+  const left = base ? baseRoll(a, level) : forge ? qa.result : a;
+  const right = base ? baseRoll(b, level) : forge ? qb?.result : b;
+  const title = base ? 'Base rolls' : forge ? 'After forge' : 'Item stats';
+  const options = [['now', 'Now']];
+  if (b) options.push(['base', 'Equal level']);
+  if (upgrade) options.push(['forge', 'After forge']);
+  const selected = base ? 'base' : forge ? 'forge' : 'now';
+  const hint = base ? `Both at Lv ${level} without tempering.` :
+    forge ? 'Highest available level and temper. Each price is for one piece.' : '';
+  const tabs = options.length > 1 ? `<div class="roll-modes" role="radiogroup" aria-label="Compare upgrades">
+      ${options.map(([id, label]) => `<label><input type="radio" name="roll-mode" id="${id}-roll" value="${id}"
+        ${id === selected ? 'checked' : ''}>${label}</label>`).join('')}
+    </div>${hint ? `<p class="roll-hint">${hint}</p>` : ''}` : '';
+  const cost = q => `<td>Lv ${q.result.il}${q.result.temper ? ' +' + q.result.temper : ''}<small>
+    ${q.cost ? glyph('shard') + number(q.cost) : 'Maxed'}</small></td>`;
+  const prices = forge ? `<tr class="roll-cost"><th scope="row">Upgrade</th>${cost(qa)}${qb ? cost(qb) : ''}</tr>` : '';
+  return { left, right, title, tabs, prices };
+}
+
+export function compareRolls(hero, row, options, selected, mode, forgeLevel) {
   const other = options[selected], a = row.it, b = other?.it;
   const level = Math.max(row.group.level, b?.il || 0);
-  const left = equal && b ? baseRoll(a, level) : a;
-  const right = equal && b ? baseRoll(b, level) : b;
+  const { left, right, title, tabs, prices } = rollProjection(a, b, mode, forgeLevel, level);
   const stats = it => statsOf({ ...hero.gear, [a.slot]: it }, hero.talents, hero.lvl);
-  const A = stats(left), B = stats(right || hero.gear[a.slot]);
-  const change = (key, label) => {
-    const diff = Math.round(A[key]) - Math.round(B[key]);
-    return `<span>${label}<b class="${difference(diff, 0)}">${diff > 0 ? '+' : ''}${number(diff)}</b></span>`;
-  };
   return `${other ? `<div class="roll-compare bag-filter"><label for="compare-copy">Against</label>
       <select id="compare-copy">${options.map((r, i) =>
-        `<option value="${i}" ${i === selected ? 'selected' : ''}>${optionLabel(r, i)}</option>`).join('')}</select></div>
-    <label class="roll-level"><input id="base-roll" type="checkbox" ${equal ? 'checked' : ''}> Compare both at Lv ${level} without tempering</label>` : ''}
-    <div class="roll-delta">${change('dps', 'Damage/s')}${change('life', 'Life')}${change('armour', 'Armour')}</div>
-    <table class="roll-table"><thead><tr><th scope="col">${equal && b ? 'Base rolls' : 'Item stats'}</th>
+        `<option value="${i}" ${i === selected ? 'selected' : ''}>${optionLabel(r, i)}</option>`).join('')}</select></div>` : ''}
+    ${tabs}
+    ${gearDelta(stats(left), stats(right || hero.gear[a.slot]))}
+    <table class="roll-table"><thead><tr><th scope="col">${title}</th>
       <th scope="col">Chosen</th>${b ? `<th scope="col">${placeName[other.place]}</th>` : ''}</tr></thead>
-      <tbody>${comparisonRows(hero, left, right)}</tbody></table>
+      <tbody>${prices}${comparisonRows(hero, left, right)}</tbody></table>
     <label class="roll-level roll-ranges"><input id="show-ranges" type="checkbox"> Show affix ranges</label>`;
+}
+
+export function wireRollModes(root, compare) {
+  for (const field of root.querySelectorAll('.roll-modes input')) field.onchange = () => {
+    if (field.checked) compare(field.value, field.id);
+  };
 }
 
 export function copyDetails(ui, row) {
@@ -105,7 +142,10 @@ export function copyDetails(ui, row) {
       <button id="store-move" class="quiet" ${place === 'hold' && full ? 'disabled' : ''}>${place === 'bag' ? 'To hold' : full ? 'Bag full' : 'To bag'}</button>
       <button id="store-stats" class="quiet">Stats</button>
     </div>
-    ${h.builds?.length ? '<button id="store-assign" class="quiet">Use in builds…</button>' : ''}
+    <div class="roll-extras">
+      ${canImprove(it, ui.g.il()) ? `<button id="store-upgrade" class="quiet">${glyph('forge')}Plan upgrades</button>` : ''}
+      ${h.builds?.length ? '<button id="store-assign" class="quiet">Use in builds…</button>' : ''}
+    </div>
     <div class="roll-effects">${effect}${signatureText(it)}${ui.trophy(it, lines)}${tradeoffs(h, it, worn)}</div>
     <div id="roll-facts"></div>`;
 }

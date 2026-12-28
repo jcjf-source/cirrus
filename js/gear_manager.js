@@ -4,10 +4,11 @@ import { BAG_SIZE, MYTHICS, SLOTS, colorOf } from './items.js';
 import { itemKey } from './inventory.js';
 import { matchingItems } from './bag_query.js';
 import { gearCopies, toLearn } from './gear_copies.js';
-import { compareRolls, copyDetails, copyTag, number, placeName, rollOptions } from './gear_compare.js';
+import { compareRolls, copyDetails, copyTag, number, placeName, rollOptions, wireRollModes } from './gear_compare.js';
 import { reviewGear } from './gear_review.js';
 import { editWanted } from './wanted_panel.js';
 import { assignBuilds } from './build_assign.js';
+import { openUpgrades } from './forge_book.js';
 import { moveStored } from './hold.js';
 import { openSheet } from './stat_panel.js';
 import { sfx } from './audio.js';
@@ -48,7 +49,7 @@ function layout() {
           <button class="quiet" id="sort-spares">Select spares</button>
           <button id="sort-help" aria-label="How are spares chosen?" aria-expanded="false" aria-controls="sort-hint">?</button>
         </div>
-        <div id="sort-hint" hidden>Spares are duplicate mythics or set pieces. We keep the best gear score now and at equal level before tempering. We also keep worn gear, upgrades, wanted rolls, champion prizes, forged pieces, locks and saved builds. Percentages compare each item with what you wear. Use ↑ and ↓ to inspect, Space to select and Tab to reach the actions.</div>
+        <div id="sort-hint" hidden>Spares are duplicate mythics or set pieces. We keep the best gear score now, at equal level before tempering and after all available forge upgrades. We also keep worn gear, upgrades, wanted rolls, champion prizes, forged pieces, locks and saved builds. Percentages compare each item with what you wear. Use ↑ and ↓ to inspect, Space to select and Tab to reach the actions.</div>
         <div id="sort-list" class="scroll" role="group" aria-label="Stored items"></div>
       </section>
       <section class="sort-right">
@@ -107,8 +108,8 @@ export function manageGear(ui, { start, closed } = {}) {
   const $ = id => modal.querySelector('#' + id);
   const list = $('sort-list'), info = $('sort-info'), search = $('sort-search');
   const views = [...modal.querySelectorAll('[data-view]')], picked = new Set();
-  let stock = gearCopies(hero), visible, free, spares, focus = start, view = 'all';
-  let dirty = false, undo = null, ranges = false;
+  let stock = gearCopies(hero, g.il()), visible, free, spares, focus = start, view = 'all';
+  let dirty = false, undo = null, ranges = false, projection = 'now';
   const compact = matchMedia('(max-width: 720px)');
   const single = () => compact.matches && modal.classList.contains('detail') && !picked.size;
 
@@ -123,7 +124,7 @@ export function manageGear(ui, { start, closed } = {}) {
     if (sound) sfx(sound);
     const ok = g.dev || (alreadySaved ? !g.saveIssue : g.save());
     if (hero.bag.length < BAG_SIZE) g.clearBagReminder?.();
-    stock = gearCopies(hero);
+    stock = gearCopies(hero, g.il());
     picked.clear();
     message(ok ? text : 'Changes are in this session only. Export your crew to keep them.');
     draw();
@@ -151,16 +152,15 @@ export function manageGear(ui, { start, closed } = {}) {
     }
     const { it, place } = row;
     const choices = rollOptions(hero, stock, row);
-    let other = 0, equal = false;
+    let other = 0;
     info.innerHTML = copyDetails(ui, row);
     info.scrollTop = 0;
     function compare(nextFocus) {
-      $('roll-facts').innerHTML = compareRolls(hero, row, choices, other, equal);
+      $('roll-facts').innerHTML = compareRolls(hero, row, choices, other, projection, g.il());
       $('show-ranges').checked = ranges;
       $('show-ranges').onchange = e => { ranges = e.target.checked; };
-      if (!choices.length) return;
-      $('compare-copy').onchange = e => { other = Number(e.target.value); compare('compare-copy'); };
-      $('base-roll').onchange = e => { equal = e.target.checked; compare('base-roll'); };
+      if (choices.length) $('compare-copy').onchange = e => { other = Number(e.target.value); compare('compare-copy'); };
+      wireRollModes($('roll-facts'), (value, id) => { projection = value; compare(id); });
       if (nextFocus) $(nextFocus).focus({ preventScroll: true });
     }
     compare();
@@ -186,6 +186,14 @@ export function manageGear(ui, { start, closed } = {}) {
       returnToList();
     };
     $('store-stats').onclick = () => { if (current(row)) openSheet(g, { candidate: it }); };
+    if ($('store-upgrade')) $('store-upgrade').onclick = () => {
+      if (!current(row)) return;
+      openUpgrades(ui, { item: it, done: text => {
+        if (g.s !== hero || !modal.open) return;
+        changed(text, null, null, true);
+        ($('store-upgrade') || $('store-stats') || search).focus({ preventScroll: true });
+      } });
+    };
     if ($('store-assign')) $('store-assign').onclick = () => {
       if (!current(row)) return;
       assignBuilds(ui, it, text => {

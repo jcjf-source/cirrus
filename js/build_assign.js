@@ -3,8 +3,9 @@
 import { colorOf, SLOTS } from './items.js';
 import { canStage, draftGear, draftStats, draftView, gearIndex, saveDrafts, stagePiece } from './build_draft.js';
 import { tradeoffs } from './gear_actions.js';
-import { number } from './gear_compare.js';
+import { gearDelta } from './gear_compare.js';
 import { sfx } from './audio.js';
+import { glyph } from './icons.js';
 
 export const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 export const level = it => 'Lv ' + it.il + (it.temper ? ' +' + it.temper : '');
@@ -12,12 +13,7 @@ export const countBuilds = n => n === 1 ? '1 build' : n + ' builds';
 export const staleDraft = 'Your gear or builds changed. Reopen this window to try again.';
 
 export function buildDelta(draft, before, after) {
-  const a = draftStats(draft, after), b = draftStats(draft, before);
-  const change = (key, label) => {
-    const diff = Math.round(a[key]) - Math.round(b[key]);
-    return `<span>${label}<b class="${diff > 0 ? 'higher' : diff < 0 ? 'lower' : ''}">${diff > 0 ? '+' : ''}${number(diff)}</b></span>`;
-  };
-  return `<div class="roll-delta">${change('dps', 'Sword DPS')}${change('life', 'Life')}${change('armour', 'Armour')}</div>`;
+  return gearDelta(draftStats(draft, after), draftStats(draft, before));
 }
 
 function choice(draft, it, i) {
@@ -45,7 +41,7 @@ export function assignBuilds(ui, it, done) {
   const modal = document.createElement('dialog');
   modal.id = 'build-assign';
   modal.setAttribute('aria-labelledby', 'assign-title');
-  modal.innerHTML = `<div class="report-top"><h2 id="assign-title">Use in builds</h2>
+  modal.innerHTML = `<div class="report-top">${glyph('outfit')}<h2 id="assign-title">Use in builds</h2>
       <button class="build-dismiss" aria-label="Cancel changes"></button></div>
     <div class="assign-list scroll">
       <div class="roll-head" style="--c:${colorOf(it)}">${ui.icon(it)}<div>${ui.head(it)}</div></div>
