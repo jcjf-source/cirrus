@@ -112,6 +112,51 @@ async function upgrades(g, view, copy, results) {
   results.push('direct forge and roll comparison from storage');
 }
 
+async function matchingRolls(g, view, results) {
+  const h = g.s, id = 'hunger';
+  const old = makeItem(5, 3, null, MYTHICS.find(m => m.id === id));
+  const next = myth(id);
+  h.parcel.push(h.gear.sword, next);
+  h.gear.sword = old;
+  const saved = rememberBuild(h, 5, 'Keep powers');
+  g.stats();
+  const bag = ids(h.bag), cargo = ids(h.parcel);
+  g.p.hp = g.st.life * 0.37;
+  view.sel = null;
+  view.render();
+  click('#manage-gear');
+  click('#sort-better');
+  check($('[data-swap=sword]').checked, 'Better copy of worn sword missing');
+  click('#finder-stats');
+  check($('#stat-sheet').open && h.gear.sword === old, 'Stats changed the worn outfit');
+  await dismiss('#stat-sheet');
+  click('#finder-apply');
+  check(h.gear.sword === next && h.parcel.at(-1) === old && saved.gear.sword === old.id &&
+    Math.abs(g.p.hp / g.st.life - 0.37) < 1e-6, 'Roll selection moved a saved build or restored health');
+  click('#finder-undo');
+  await dismiss('#roll-finder');
+  check(ids(h.bag) === bag && ids(h.parcel) === cargo && h.gear.sword === old, 'Roll undo changed the inventory');
+  await dismiss('#gear-manager');
+  results.push('matching rolls, full bag, health and undo');
+  click('#builds');
+  click('[data-build="5"]');
+  click('#better-build');
+  check($('#finder-outfit').value === '5', 'Better rolls selected the wrong outfit');
+  click('#finder-apply');
+  click('#finder-exit');
+  await dismiss('#roll-finder');
+  check(saved.gear.sword === next.id && h.gear.sword === old && ids(h.parcel) === cargo, 'Saved rolls moved worn gear');
+  click('#better-build');
+  const field = $('#finder-outfit');
+  field.value = '';
+  field.dispatchEvent(new Event('change'));
+  h.shards++;
+  click('#finder-apply');
+  check(h.gear.sword === old && $('#finder-apply').disabled, 'A stale set of swaps was applied');
+  await dismiss('#roll-finder');
+  results.push('matching rolls in a saved build and stale review');
+}
+
 export async function buildPlaytest() {
   const { game, ui } = window.cirrus || {};
   if (!game?.dev || game.mode !== 'play' || game.testing || game.leaving || game.crownLive || !$('#panel').hidden || $('dialog[open]'))
@@ -263,10 +308,11 @@ export async function buildPlaytest() {
     check(decode(JSON.stringify(account)).heroes[0].builds.length === 5, 'Round trip lost a build');
     results.push('multi-build assignment, scrap protection and export');
     await upgrades(g, view, copy, results);
+    await matchingRolls(g, view, results);
     check(decode(JSON.stringify(account)).heroes[0].shards === s.shards, 'Upgraded character could not be reloaded');
     return results;
   } finally {
-    for (const id of ['#stat-sheet', '#upgrade-plan', '#build-pieces', '#build-assign', '#gear-manager']) await dismiss(id);
+    for (const id of ['#stat-sheet', '#roll-finder', '#upgrade-plan', '#build-pieces', '#build-assign', '#gear-manager']) await dismiss(id);
     if (!$('#panel').hidden) view.close();
     $('#pbody').replaceChildren();
     chart.hidden = hidden;

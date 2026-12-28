@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="03cfb26a90">
+<html lang="en" data-build="12766f10f2">
   <head>
     <meta charset="utf-8" />
     <title>Cirrus</title>
@@ -20,13 +20,13 @@
     <meta property="og:image:alt" content="A gladiator in black armour drags a huge sword towards a winged porcelain angel mended with gold" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="art/ui/glyph-stars.webp" />
-    <link rel="stylesheet" href="style.css?v=11db3cdbd367" />
+    <link rel="stylesheet" href="style.css?v=8b224e306496" />
     <link rel="stylesheet" href="discovery.css?v=08190eab51ee" />
     <link rel="stylesheet" href="firmament.css?v=245a385d39ef" />
     <link rel="stylesheet" href="crew.css?v=6f134504da70" />
     <link rel="stylesheet" href="field_guide.css?v=fd2c0ac86d6f" />
     <link rel="stylesheet" href="forge.css?v=4ef4bfa2194a" />
-    <link rel="stylesheet" href="gear_sort.css?v=e7bba29db479" />
+    <link rel="stylesheet" href="gear_sort.css?v=c2b7ceea8b87" />
     <link rel="stylesheet" href="builds.css?v=bec82817fb55" />
     <link rel="stylesheet" href="star_chart.css?v=fb73265f163b" />
     <link rel="preload" as="font" type="font/woff2" href="art/fonts/gowun-batang-latin-700-normal.woff2" crossorigin />
@@ -72,7 +72,7 @@
         "./js/bossmodel.js": "./js/bossmodel.js?v=45f30efa176a",
         "./js/bossmusic.js": "./js/bossmusic.js?v=a3614ffc096b",
         "./js/build_assign.js": "./js/build_assign.js?v=e1d60dbdcfc7",
-        "./js/build_book.js": "./js/build_book.js?v=c7374fa8f933",
+        "./js/build_book.js": "./js/build_book.js?v=6decb3f35c46",
         "./js/build_draft.js": "./js/build_draft.js?v=e5c00cdf05a1",
         "./js/build_editor.js": "./js/build_editor.js?v=600193e295ab",
         "./js/campaign.js": "./js/campaign.js?v=d9aa9fc809a5",
@@ -148,7 +148,7 @@
         "./js/gear_actions.js": "./js/gear_actions.js?v=3e75e857aae9",
         "./js/gear_compare.js": "./js/gear_compare.js?v=737a9bd7825b",
         "./js/gear_copies.js": "./js/gear_copies.js?v=839d8c5f6364",
-        "./js/gear_manager.js": "./js/gear_manager.js?v=c4e64d972eff",
+        "./js/gear_manager.js": "./js/gear_manager.js?v=cf840823bc90",
         "./js/gear_review.js": "./js/gear_review.js?v=68cbdac5249a",
         "./js/gear_rolls.js": "./js/gear_rolls.js?v=dfc3c46b529a",
         "./js/gear_scrap.js": "./js/gear_scrap.js?v=a2d558ee9871",
@@ -336,6 +336,7 @@
         "./js/reliquary.js": "./js/reliquary.js?v=37075b3bf067",
         "./js/report_book.js": "./js/report_book.js?v=42816d84799b",
         "./js/ritual_props.js": "./js/ritual_props.js?v=21949f19578f",
+        "./js/roll_finder.js": "./js/roll_finder.js?v=34846ebc98a3",
         "./js/roster.js": "./js/roster.js?v=af4a975f6ad5",
         "./js/ruler_fx.js": "./js/ruler_fx.js?v=bd2b8dce493d",
         "./js/save_store.js": "./js/save_store.js?v=21c860ce5cb1",
@@ -609,13 +610,15 @@
     <link rel="modulepreload" href="js/bag_review.js?v=025451878881" />
     <link rel="modulepreload" href="js/sheet.js?v=4a576fc781e4" />
     <link rel="modulepreload" href="js/stat_panel.js?v=329d16441636" />
-    <link rel="modulepreload" href="js/gear_manager.js?v=c4e64d972eff" />
+    <link rel="modulepreload" href="js/gear_manager.js?v=cf840823bc90" />
+    <link rel="modulepreload" href="js/gear_rolls.js?v=dfc3c46b529a" />
+    <link rel="modulepreload" href="js/build_draft.js?v=e5c00cdf05a1" />
+    <link rel="modulepreload" href="js/roll_finder.js?v=34846ebc98a3" />
     <link rel="modulepreload" href="js/gear_compare.js?v=737a9bd7825b" />
     <link rel="modulepreload" href="js/gear_review.js?v=68cbdac5249a" />
     <link rel="modulepreload" href="js/gear_scrap.js?v=a2d558ee9871" />
     <link rel="modulepreload" href="js/wanted_panel.js?v=4b7cf853d801" />
     <link rel="modulepreload" href="js/build_assign.js?v=e1d60dbdcfc7" />
-    <link rel="modulepreload" href="js/build_draft.js?v=e5c00cdf05a1" />
     <link rel="modulepreload" href="js/forge_book.js?v=a6af95230003" />
     <link rel="modulepreload" href="js/forge_budget.js?v=98f97df262b7" />
     <link rel="modulepreload" href="js/star_results.js?v=0dfa185aa9c6" />
@@ -634,7 +637,7 @@
     <link rel="modulepreload" href="js/star_exchange.js?v=ca4437497c53" />
     <link rel="modulepreload" href="js/wardrobe.js?v=59629c2f74c4" />
     <link rel="modulepreload" href="js/trophy_list.js?v=2523fea0946b" />
-    <link rel="modulepreload" href="js/build_book.js?v=c7374fa8f933" />
+    <link rel="modulepreload" href="js/build_book.js?v=6decb3f35c46" />
     <link rel="modulepreload" href="js/build_editor.js?v=600193e295ab" />
     <link rel="modulepreload" href="js/bag_panel.js?v=d75b02689aff" />
     <!-- /modules -->

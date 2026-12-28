@@ -75,6 +75,14 @@ Open **Gear → Manage gear** or **Ship’s hold → Manage gear**. You can dres
 
 Turn on **Send spare copies to the hold** under Gear’s pickup rules to keep weaker duplicate mythics and set pieces from filling your bag. Each hero starts with this off. A pickup marked **Spare in hold** is still yours. Scrapping it always takes your approval.
 
+## Finding better rolls
+
+Choose **Better rolls** in Manage gear or on a saved build. Pick the outfit you want to improve. The finder checks the whole bag, the hold and worn gear using that outfit’s stars and skill forms. Only copies of the same original mythic or the same set piece qualify. An imprinted rare keeps its own identity. Locks and ambiguous item numbers are skipped on both sides.
+
+- Pick gear score, sword DPS, life, armour or a specific skill hit. A skill comparison uses one direct hit before criticals. **Wanted only** limits replacements to your [wanted rolls](#wanted-rolls).
+- Check the projected total and open **Compare rolls** to see each affix. Untick any swap to keep the old piece. **Compare stats** shows how all the changes work together. The finder revisits earlier choices when a stat reaches its cap. Its suggestions are estimates and can miss combinations that require several changes at once.
+- **Equip** swaps each old piece into the exact place its replacement came from, even with a full bag. **Update build** edits only that saved outfit. Neither action costs shards or scraps gear. Use **Undo** before closing the window to restore the previous choices.
+
 ## Planning upgrades
 
 Select **Plan upgrades** in **Manage gear** or at the forge to work on one piece. The forge also offers **Worn outfit**. To work on a different set, open **Gear → Builds → Upgrade**. You can improve a piece in the hold without moving it to your bag.
