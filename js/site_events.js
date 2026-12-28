@@ -17,6 +17,7 @@ export async function prepareSites(v) {
   if (!v.boss && (v.realm === 'lamps' || v.realm === 'stair')) {
     night ??= await import('./night_sites.js');
     night.loadSounds();
+    if (v.node === 'lamps.clue') await night.loadPlay();
   }
 }
 

@@ -994,7 +994,7 @@ class Core {
     this.tasks = this.wipeTasks ? [] : [...keep, ...this.tasks];
     this.updatePowers(dt);
     this.updateLoot(dt);
-    this.fx.update(dt);
+    this.fx.update(dt, this.objective?.lightPuzzle);
     this.world.update(this.time, dt, this.cam, this.ambience, this.feedback.steady);
     for (const n of this.nums) n.t += real;
     this.nums = this.nums.filter((n) => n.t < 0.85);

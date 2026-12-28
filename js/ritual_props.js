@@ -2,6 +2,7 @@
 // belong to this visit. The painted meshes and textures stay shared.
 import { T } from './gfx.js';
 import { prop, propHere } from './realmprops.js';
+import { sheet } from './painted.js';
 import { groundBand } from './orchard_props.js';
 import { plate } from './site_pieces.js';
 import { flames } from './firelight.js';
@@ -85,10 +86,42 @@ export function carried(g, o) {
   });
 }
 
+const PLAY = 'art/prop/shadow-play.webp';
+export const loadPlay = () => sheet(PLAY).catch(() => {}); // The puzzle works with bare silk.
+
+// The three images share one sheet. A strike can light them in any
+// order. Use the encounter clock so pausing also pauses the reveal.
+function silhouette(map, i, width) {
+  const geometry = new T.PlaneGeometry(width, width * 480 / 256);
+  const uv = geometry.attributes.uv;
+  for (let j = 0; j < uv.count; j++) uv.setXY(j, (uv.getX(j) + i) / 3, 1 - uv.getY(j));
+  const image = new T.Mesh(geometry, new T.MeshBasicMaterial({
+    map, transparent: true, depthWrite: false, opacity: 0,
+  }));
+  image.position.set(width * (i - 1), 2, 0);
+  return image;
+}
+
 export function screen(g, o, q) {
-  const m = machine('lampScreen', 1.2);
-  m.position.set(q.x + 0.056, 0, q.z - 0.15);
-  install(g, o, m, () => {});
+  const group = new T.Group(), m = machine('lampScreen', 1.2);
+  group.position.set(q.x, 0, q.z);
+  m.position.set(0.056, 0, -0.15);
+  group.add(m);
+  if (!propHere('lampScreen')) {
+    const cloth = new T.Mesh(new T.PlaneGeometry(q.width, 2.4), new T.MeshBasicMaterial({ color: 0xecdeb9 }));
+    cloth.position.set(0, 2, -0.05);
+    group.add(cloth);
+  }
+  const map = sheet.now(PLAY);
+  const figures = map ? [0, 1, 2].map(i => silhouette(map, i, q.width / 3)) : [];
+  for (const image of figures) group.add(image);
+  install(g, o, group, () => {
+    for (const [i, image] of figures.entries()) {
+      const lens = o.plots?.[i];
+      image.visible = !!lens?.done;
+      if (image.visible) image.material.opacity = Math.min(1, (g.time - lens.litAt) / 0.35);
+    }
+  });
 }
 
 // Keep the edge of the light soft as the camera turns. Dim the far

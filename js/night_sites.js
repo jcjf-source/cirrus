@@ -10,6 +10,7 @@ import { hazards, setSpindles } from './night_traps.js';
 import { GOLD, SKY, lamp, bell, carried } from './ritual_props.js';
 export { solve } from './night_riddles.js';
 export { loadRituals as loadSounds };
+export { loadPlay } from './ritual_props.js';
 
 function spot(g, o, x, z) {
   const q = freeSpace(o.B, x, z, g.world.solids, o.plots, 1.52) ?? { x, z };

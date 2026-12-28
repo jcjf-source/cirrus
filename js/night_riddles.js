@@ -8,6 +8,7 @@ import { GOLD, SKY, projector, screen, consoleKey } from './ritual_props.js';
 
 function setLenses(g, o) {
   const { B } = o;
+  o.lightPuzzle = true;
   o.screen = { x: B.x, z: B.z - 4.3, width: 3.84 };
   screen(g, o, o.screen);
   o.clock = o.solved = 0;
@@ -66,6 +67,7 @@ function shadows(g, o, dt) {
 }
 
 function setKeys(g, o) {
+  o.lightPuzzle = true;
   o.plots = [-1, 0, 1].map((side, i) => {
     const q = { x: o.B.x + 4.35 * side, z: o.B.z + (side ? -1.6 : 2.3), radius: 1.5, i, ringing: 0 };
     consoleKey(g, o, q);
