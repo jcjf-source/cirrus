@@ -154,9 +154,7 @@ export async function armouryPlaytest() {
       check(view.fitting.angle === 'side' && $('#portrait canvas').job.complete, 'Lost preview while changing armour');
       if (id) {
         check($('.fitting-caption h3').textContent === ARMOUR[tier], 'Wrong title for ' + id);
-        const link = $('#set-sheet'), sheet = id === 'sovereign' ? 'eclipse' : id;
         check(!$('#sample-sword').disabled, 'Locked blade on ' + id);
-        check(!link.hidden && link.href.endsWith('/turnaround_tier_' + sheet + '.jpg'), 'Wrong outfit sheet on ' + id);
         check(g.mannequin.worn === String(tier).repeat(4), 'Wrong pieces for ' + id);
       } else check(!view.fitting.set, 'Could not return to the current outfit');
     }

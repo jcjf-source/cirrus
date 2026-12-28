@@ -41,8 +41,6 @@ class Sheet:
         """large: how many times to enlarge a painting that is smaller than the rest, so that places in it are as fine"""
         self.name, self.size = name, size
         source = os.path.join(ROOT, 'concept-art', file)
-        if not os.path.isfile(source) and os.path.basename(file).startswith('turnaround_'):
-            source = os.path.join(ROOT, 'art', 'turnarounds', os.path.basename(file))
         im = Image.open(source).convert('RGB')
         if large != 1:
             im = im.resize((im.width * large, im.height * large), Image.LANCZOS)

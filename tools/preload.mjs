@@ -24,14 +24,7 @@ const portraits = keys('boss-'), foes = keys('foe-'), items = keys('item-'), sta
 // The bow paintings and two banks can arrive independently. Never ask a
 // player's browser to probe the server for work that is still in production.
 const huntAudio = ['huntsman','iron-hunt'].filter(name => fs.existsSync(path.join(root, 'sfx', name + '.wav')));
-// Reference sheets open on demand from Practice. No full-sized JPEG is
-// fetched during normal play or when just selecting a sample outfit.
-const sheets = {};
-for (const file of fs.readdirSync(path.join(root, 'art/turnarounds')).sort()) {
-  const match = /^turnaround_((?:set|tier|sword)_[a-z0-9_-]+)\.jpg$/.exec(file);
-  if (match) sheets[match[1]] = 'art/turnarounds/' + file;
-}
-const index = `// Generated from art/ and sfx/ by node tools/preload.mjs.
+const index = `// Generated from art/ui/ and sfx/ by node tools/preload.mjs.
 export const PORTRAITS = new Set(${JSON.stringify(portraits)});
 export const FOE_ART = new Set(${JSON.stringify(foes)});
 export const STAGE_ART = new Set(${JSON.stringify(stages)});
@@ -39,10 +32,9 @@ export const FORM_ART = new Set(${JSON.stringify(forms)});
 export const HUNT_ART = new Set(${JSON.stringify(keys('hunt-'))});
 export const HUNT_AUDIO = new Set(${JSON.stringify(huntAudio)});
 export const ITEM_ART = new Set(${JSON.stringify(items, null, 2)});
-export const TURNAROUNDS = ${JSON.stringify(sheets, null, 2)};
 `;
 fs.writeFileSync(path.join(root, 'js/icon_index.js'), index);
-console.log(portraits.length, 'portraits,', foes.length, 'enemy portraits,', stages.length, 'stages,', items.length, 'equipment icons,', forms.length, 'skill forms and', Object.keys(sheets).length, 'turnarounds');
+console.log(portraits.length, 'portraits,', foes.length, 'enemy portraits,', stages.length, 'stages,', items.length, 'equipment icons and', forms.length, 'skill forms');
 // The title reports progress while the static game graph downloads.
 walk('js/loading.js');
 walk('js/main.js');

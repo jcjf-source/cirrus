@@ -1,6 +1,6 @@
 # Cirrus · Zone and boss concepts
 
-Paths under `concept-art/` refer to the private source archive. The [realm selection guide](docs/realms/REALMS.md), modelling briefs and [published equipment sheets](art/turnarounds/) stay in the game repository.
+Paths under `concept-art/` refer to the private source archive. The [realm selection guide](docs/realms/REALMS.md) and modelling briefs stay in the game repository.
 
 The campaign covers the Halcyon Shelf and the Painted Orchards. [Practice](README.md#practice-and-artwork) opens all 12 routes and [66 prototype encounters](BOSSES.md).
 
@@ -24,7 +24,7 @@ Export **194 × 194 transparent WebP** to `art/ui/`, matching the size of [Pasca
 
 ## Art agent checklist for Vigil and the Butcher
 
-All nine exports are in the game. The source paintings (`concept-art/items/icons/`) and in-game items use matching names. In [Practice](http://localhost:8000/?dev=pascal), open **Gear → Inspect**, select the outfit and use **Outfit turnaround** to open its sheet.
+All nine exports are in the game. The source paintings (`concept-art/items/icons/`) and in-game items use matching names. In [Practice](http://localhost:8000/?dev=pascal), open **Gear → Inspect**, choose the outfit and rotate the mannequin to review the in-game model.
 
 **Inventory icons** · 160 × 160 transparent WebP
 
@@ -38,8 +38,8 @@ All nine exports are in the game. The source paintings (`concept-art/items/icons
 
 **Set turnarounds** · 2720 × 1530 JPEG
 
-- [x] [Vigil of the Long Night, violet and pearl. The helm and chest change.](art/turnarounds/turnaround_set_vigil.jpg)
-- [x] [The Butcher’s Due, oxblood and copper. The gloves and boots change.](art/turnarounds/turnaround_set_butcher.jpg)
+- [x] Vigil of the Long Night, violet and pearl. The helm and chest change. `concept-art/hero/turnaround_set_vigil.jpg`
+- [x] The Butcher’s Due, oxblood and copper. The gloves and boots change. `concept-art/hero/turnaround_set_butcher.jpg`
 
 The amulets and Vigil ring appear in inventory. The Gladiator wears Vigil’s helm and chest, and the Butcher’s gloves and boots.
 
@@ -80,7 +80,7 @@ The Guest Beneath the Table keeps the combat ID `banquet`. [The icon lookup](js/
 
 Run `node tools/preload.mjs` in the gameplay checkout after copying files in, then reload the game. The generated [index](js/icon_index.js) registers each file independently. The chart hides unmet bosses until discovery. Sets use `item-<set id>-<slot>.webp` when present and fall back to their base. New blade icons can arrive before new meshes. Inspect continues to render the equipped weapon. The Gear grid uses the new paintings.
 
-For a reference that players can open, publish the JPEG as `art/turnarounds/turnaround_set_<set id>.jpg` or `art/turnarounds/turnaround_sword_<icon>.jpg`. Keep source paintings in the private archive. Run the same command to register the full-size sheet in **Practice → Gear → Inspect**. It loads when the player opens the link.
+Keep the full-size reference sheets in the local archive. Armour and set sheets go in `concept-art/hero/`, and sword sheets go in `concept-art/items/`. The skin tools read these originals when rebuilding textures. Practice uses the finished models and textures.
 
 A trophy, rarity roll or stat change reuses its base art. For turnarounds and which pieces appear on the Gladiator, see [Loot](LOOT.md).
 
