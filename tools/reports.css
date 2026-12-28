@@ -115,6 +115,17 @@ footer { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 16px;
 .attempt summary span { margin-left: 16px; }
 .attempt[open] { padding-bottom: 13px; }
 .attempt p + p { margin-top: 7px; }
+#star-totals { border-block: 1px solid var(--line); padding: 12px 0; margin: 14px 0; }
+#star-totals summary { color: var(--pale); font: 700 20px var(--title); }
+#star-totals p.hint { margin: 10px 0; }
+.star-line { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; padding: 5px 0; }
+.star-line img { width: 35px; height: 35px; }
+.star-line b { color: var(--pale); min-width: 173px; }
+.star-line span { flex: 1 1 320px; }
+.star-line small { color: #dbc59e; }
+@media (max-width: 560px) {
+  .star-line span { flex-basis: 100%; font-size: 14px; }
+}
 .death { color: #ffaeaa; }
 .clear { color: #a9ddbb; }
 .group > button { margin: 12px 18px; }

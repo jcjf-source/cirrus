@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { startReport, reportData } from '../js/combat_report.js';
 import { pressureSummary, rollDirection, warningReader } from '../tools/pressure-playtest.mjs';
 import { fresh } from '../js/saves.js';
-import { parseReport, mergeReport, summary, groupAttempts, rematches, FILE_LIMIT } from '../tools/report-data.mjs';
+import { parseReport, mergeReport, summary, groupAttempts, rematches, starTotals, FILE_LIMIT } from '../tools/report-data.mjs';
 
 const build = '2026122701';
 const single = (attempt, comparison = null) => JSON.stringify({ format: 'cirrus-report-v1', build, attempt, comparison });
@@ -48,6 +48,33 @@ test('the viewer reads the actual report fields, including an earlier single exp
   mergeReport(book, [row, old]);
   assert.deepEqual(mergeReport(book, parseReport(batch(r, early))), { added: 0, updated: 0, duplicates: 2 });
   assert.equal(book.size, 2);
+});
+
+test('keystone filters distinguish missing measurements from zero and split otherwise identical builds', () => {
+  const a = fight('clear'), b = fight('death'), old = fight('clear');
+  a.keystones = { bK: { paid: 2.1, damage: 555 }, cK: { hits: 6, finishing: 3, damage: 1 } };
+  b.keystones = { cK: { hits: 2, finishing: 0, damage: 0 } };
+  delete old.keystones;
+  old.court.profile.stars = ['cK'];
+  const [first, second, earlier] = parseReport(batch(a, b, old));
+  assert.deepEqual(earlier.keystones, { cK: null });
+  assert.deepEqual(starTotals([first, second, earlier, { ...second, result: 'left' }]), {
+    cK: { attempts: 2, values: { hits: 8, finishing: 3, damage: 1 } },
+    bK: { attempts: 1, values: { paid: 2.1, damage: 555 } },
+  });
+  assert.equal(groupAttempts([first, second]).length, 1);
+  assert.equal(groupAttempts([first, second], true).length, 2);
+});
+
+test('report files accept only known measurements with numeric and consistent counters', () => {
+  const r = fight('clear');
+  for (const keystones of [
+    [], 'wrong', { tK: { dodges: 3, last: 4, criticals: 0 } }, { pK: { heavy: 0.5, damage: 4 } },
+    { eK: {} }, { eK2: { saved: -1, casts: 0 } }, { bK: { paid: '0', damage: 140 } },
+    { hK: { softened: 0, braced: 1 } }, { cK: { hits: 1, finishing: 2, damage: 10 } },
+  ]) assert.throws(() => parseReport(single({ ...r, keystones })), /Incomplete/);
+  const [ok] = parseReport(single({ ...r, keystones: { constructor: 8, bK: { paid: 1, damage: 2, extra: 'skip' } } }));
+  assert.deepEqual(ok.keystones, { bK: { paid: 1, damage: 2 } });
 });
 
 test('repeated batches keep the completed attempt regardless of which export arrived first', () => {

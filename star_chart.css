@@ -13,6 +13,7 @@
   padding: 6px 10px; font-size: 16px; color: #ffdeab; background-color: #0e0e17e8;
 }
 #star-undo small { font: 12px var(--sans); color: #eee1cf; }
+.star .star-previous { color: #addecf; font: 14px/1.4 var(--sans); margin-top: 5px; }
 .star .star-reading {
   font: 14px/1.4 var(--sans); color: #b6dddb; padding: 7px 0 0;
 }

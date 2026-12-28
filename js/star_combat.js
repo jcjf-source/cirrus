@@ -45,10 +45,18 @@ export function restoreDodge(s, p) {
 }
 
 export function shortenSkills(p, except, doubleLeapTime) {
+  let saved = 0;
   for (const k in p.cds) {
-    if (k !== except && p.cds[k] > 0) p.cds[k] = Math.max(0, p.cds[k] - 1);
+    if (k === except || !(p.cds[k] > 0)) continue;
+    saved += Math.min(1, p.cds[k]);
+    p.cds[k] = Math.max(0, p.cds[k] - 1);
   }
-  if (except !== 'leap' && doubleLeapTime) recoverLeap(p, 1, doubleLeapTime);
+  if (except !== 'leap' && doubleLeapTime && p.leaps < 2) {
+    const remaining = (2 - p.leaps) * doubleLeapTime - (p.leapT || 0);
+    recoverLeap(p, 1, doubleLeapTime);
+    saved += Math.min(1, Math.max(0, remaining));
+  }
+  return saved;
 }
 
 // Don't trade a perfect dodge's guaranteed critical for a conditional
@@ -66,9 +74,9 @@ export function extendRoar(s, p) {
 
 export function perfectStars(s, p, doubleLeapTime) {
   extendRoar(s, p);
-  if (!s.thread) return;
+  if (!s.thread) return 0;
   restoreDodge(s, p);
-  shortenSkills(p, null, doubleLeapTime);
+  return shortenSkills(p, null, doubleLeapTime);
 }
 
 // A drink grants the basic aura. It is never a cast and cannot fire

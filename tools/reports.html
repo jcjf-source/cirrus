@@ -49,6 +49,11 @@
       <p id="nothing" hidden>No attempts match. Reset the filters to see this group again.</p>
       <div id="analysis">
         <section id="totals" aria-label="Selected attempts"></section>
+        <details id="star-totals" hidden>
+          <summary>Keystone effects</summary>
+          <p class="hint">Totals across clears and defeats with measurements. Damage can count for more than one keystone. Choose a keystone in More filters to see the attempts that used it.</p>
+          <div id="star-lines"></div>
+        </details>
         <section id="encounters">
           <div class="section-heading">
             <h2>Encounters</h2>
@@ -65,7 +70,7 @@
               </label>
             </div>
           </div>
-          <p class="hint">Open a row for individual attempts. Each row matches the game build, route, starting point, sun, tier, threat, level and star count. A loadout split uses the build or weapon name and fragment.</p>
+          <p class="hint">Open a row for individual attempts. Each row matches the game build, route, starting point, sun, tier, threat, level and star count. A loadout split also uses the build or weapon name, fragment and keystones.</p>
           <div id="groups"></div>
           <button id="more" class="subtle" hidden>Show more encounters</button>
           <p class="hint" id="definitions"></p>
