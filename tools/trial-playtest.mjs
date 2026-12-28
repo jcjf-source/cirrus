@@ -2,7 +2,7 @@
 // a mobile boss. This is a wiring check. Neither the inputs nor the frame
 // durations stand in for a player's timing or a real device's performance.
 import { practiceCrew } from '../js/practice.js';
-import { TRIAL_BUILDS, MYTHIC_BUILDS, trialOf } from '../js/trials.js';
+import { TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS, SOLO_LEVEL, trialName } from '../js/trials.js';
 import { decode } from '../js/saves.js';
 import { keystones, starRows } from '../js/star_record.js';
 
@@ -22,8 +22,9 @@ export async function trialPlaytest({ eclipse = false } = {}) {
   const step = () => g.step(1 / 30);
   try {
     for (const target of ['fountain', 'doves']) {
-      for (const kit of ['plain', ...Object.keys(TRIAL_BUILDS), ...Object.keys(MYTHIC_BUILDS)]) {
-        const mythic = MYTHIC_BUILDS[kit], level = mythic ? 40 : 11, temper = mythic ? 6 : 0;
+      for (const kit of ['plain', ...Object.keys(TRIAL_BUILDS), ...Object.keys(MYTHIC_BUILDS), ...Object.keys(SOLO_BUILDS)]) {
+        const mythic = MYTHIC_BUILDS[kit] || SOLO_BUILDS[kit];
+        const level = mythic?.solo ? SOLO_LEVEL : mythic ? 40 : 11, temper = mythic ? 6 : 0;
         const check = (ok, message) => { if (!ok) throw Error(kit + ' / ' + target + ' · ' + message); };
         const { preview, drill, account: { heroes: [hero] } } = practiceCrew(target);
         g.paused = true;
@@ -35,9 +36,11 @@ export async function trialPlaytest({ eclipse = false } = {}) {
         g.paused = false;
         Object.assign(g.in, { attack: false, whirl: false, mx: 0, my: 0 });
         const r = g.report;
-        check(g.s.lvl === level && r.profile.name === trialOf(kit).name, 'wrong build');
+        check(g.s.lvl === level && r.profile.name === trialName(kit), 'wrong build');
         if (mythic) {
-          check(r.profile.stars.length === level && g.s.talents[mythic.key], 'missing keystone');
+          check(mythic.key ? r.profile.stars.length === level && g.s.talents[mythic.key] :
+            r.profile.stars.length === level - 1 && g.s.pts === 1, 'wrong keystone allocation');
+          if (mythic.solo) check(keystones.every(k => !!g.s.talents[k] === (mythic.key === k)), 'extra keystone');
           check(g.s.gear.sword.temper === temper && Object.values(g.s.gear).every(it => it.myth), 'missing mythics or temper');
         }
         if (kit !== 'plain') check(g.s.socket?.eclipse === eclipse, 'wrong fragment face');
@@ -45,7 +48,7 @@ export async function trialPlaytest({ eclipse = false } = {}) {
           step();
           if (!g.cine && g.foes.some(e => !e.dead && !e.enter && !e.immune && !(e.born > 0))) break;
         }
-        const queue = [...rotation[kit]];
+        const queue = [...(rotation[kit] || ['attack', 'chain', 'night', 'roar'])];
         let spinUntil = 0;
         for (let i = 0; i < 315 && r.result === 'live'; i++) {
           const p = g.p, t = g.target(30);

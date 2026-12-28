@@ -1,9 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startReport, reportData } from '../js/combat_report.js';
-import { pressureSummary, rollDirection, warningReader } from '../tools/pressure-playtest.mjs';
+import { matchedRolls, pressureKits, pressureSummary, rollDirection, warningReader } from '../tools/pressure-playtest.mjs';
 import { fresh } from '../js/saves.js';
 import { parseReport, mergeReport, summary, groupAttempts, rematches, starTotals, FILE_LIMIT } from '../tools/report-data.mjs';
+
+test('paired checks isolate frame rolls and restore the real generator even on failure', () => {
+  const original = Math.random;
+  const run = (n, extra) => matchedRolls('doves', n, next => {
+    const first = Math.random();
+    next();
+    const second = Math.random();
+    for (let i = 0; i < extra; i++) Math.random();
+    next();
+    return [first, second, Math.random()];
+  });
+  assert.deepEqual(run(1, 0), run(1, 19));
+  assert.notDeepEqual(run(1, 0), run(2, 0));
+  assert.equal(Math.random, original);
+  assert.throws(() => matchedRolls('pascal', 1, () => { throw Error('stopped'); }));
+  assert.equal(Math.random, original);
+});
+
+test('paired keystone checks use one control per sample, admit only known keys and keep ordinary pairs intact', () => {
+  const all = pressureKits('plain', true);
+  assert.equal(all.length, 13);
+  assert.equal(all[0].kit, 'solo-none');
+  assert.ok(all.every(row => row.policy === 'dodge'));
+  assert.deepEqual(pressureKits('plain', ['cK', 'tK', 'cK']).map(x => x.kit), ['solo-none', 'solo-cK', 'solo-tK']);
+  for (const bad of [[], ['none'], ['root'], ['toString'], [['tK']], 'cK']) {
+    assert.throws(() => pressureKits('plain', bad));
+  }
+  assert.deepEqual(pressureKits('solo-bK2', false, true).map(x => x.policy), ['skills', 'dodge']);
+  assert.deepEqual(pressureKits('plain').map(x => x.policy), ['sword', 'skills']);
+  assert.throws(() => pressureKits('solo-b9'));
+});
 
 const build = '2026122701';
 const single = (attempt, comparison = null) => JSON.stringify({ format: 'cirrus-report-v1', build, attempt, comparison });

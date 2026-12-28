@@ -3,19 +3,10 @@
 // use their more restrictive rules.
 import { scrapValue } from './items.js';
 import { gearCopies } from './gear_copies.js';
-import { crafted } from './inventory.js';
+import { crafted, gearCheckpoint } from './inventory.js';
 
 function contents(s) {
   return [...Object.values(s.gear), ...s.bag, ...s.parcel];
-}
-
-// Both identity and values matter. A rolled item can be forged in place,
-// and two different items can have identical rolls or identical old IDs.
-function checkpoint(s) {
-  const items = contents(s);
-  const state = () => JSON.stringify([s.gear, s.bag, s.parcel, s.shards, s.codex, s.builds, s.lvl, s.talents, s.wanted]);
-  const stamp = state();
-  return hero => hero === s && stamp === state() && contents(s).every((it, i) => it === items[i]);
 }
 
 function caution(row, last) {
@@ -55,7 +46,7 @@ export function reviewStoredScrap(s, items, forgeLevel) {
   }
   if (!Number.isFinite(value) || value <= 0 || !Number.isFinite(s.shards + value)) return null;
 
-  const unchanged = checkpoint(s);
+  const unchanged = gearCheckpoint(s);
   let used = false;
   function apply(hero, allowRisk = false) {
     if (used || (risks && !allowRisk) || !unchanged(hero)) return null;
@@ -68,7 +59,7 @@ export function reviewStoredScrap(s, items, forgeLevel) {
 
     // Only the immediately preceding review can be undone, while the
     // manager is still open. Never restore a spent shard or double a roll.
-    const intact = checkpoint(s);
+    const intact = gearCheckpoint(s);
     const lost = JSON.stringify([...wanted]);
     let restored = false;
     return current => {

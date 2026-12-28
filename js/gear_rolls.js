@@ -1,0 +1,135 @@
+// Compare copies in the actual outfit. The same drop can help a saved
+// build while doing nothing for the gear the player currently wears.
+import { SLOTS, SKILLS, statsOf } from './data.js';
+import { skillPreview } from './skill_rules.js';
+import { copyKey } from './gear_copies.js';
+import { buildAt } from './loadouts.js';
+import { gearIndex, draftGear, canStage, stagePiece, saveDrafts } from './build_draft.js';
+import { gearCheckpoint } from './inventory.js';
+import { wanted } from './wanted.js';
+
+const hits = ['fissure', 'whirl', 'leap', 'chain', 'night'];
+export const ROLL_GOALS = {
+  worth: 'Gear score', dps: 'Sword DPS', life: 'Life', armour: 'Armour',
+  ...Object.fromEntries(hits.map(k => [k, SKILLS[k].name + ' hit'])),
+};
+const above = (a, b) => a > b + Math.max(0.000001, Math.abs(b) * 0.0005);
+
+export function canFindRolls(hero) {
+  const seen = new Set();
+  for (const it of [...Object.values(hero.gear), ...hero.bag, ...hero.parcel]) {
+    const key = copyKey(it);
+    if (key && seen.has(key)) return true;
+    if (key) seen.add(key);
+  }
+  return false;
+}
+
+export function findRolls(hero, index = null, goal = 'worth', wantedOnly = false) {
+  if (typeof goal !== 'string' || !Object.hasOwn(ROLL_GOALS, goal)) return null;
+  const stock = gearIndex(hero);
+  if (stock.rows.size !== Object.keys(hero.gear).length + hero.bag.length + hero.parcel.length) return null;
+  const build = index === null ? null : buildAt(hero, index);
+  const draft = build && draftGear(stock, build);
+  if (index !== null && !draft) return null;
+  if (draft && Object.keys(draft.issues).length) return { reason: 'Choose replacements for missing or duplicate items in Edit gear first.' };
+  const outfit = Object.freeze({
+    gear: Object.freeze({ ...(draft?.original || hero.gear) }), talents: draft?.talents || hero.talents,
+    mods: build?.mods || hero.mods, socket: build ? build.socket : hero.socket,
+  });
+  const stats = gear => statsOf(gear, outfit.talents, hero.lvl);
+  const measure = st => hits.includes(goal) ? skillPreview(st, goal, outfit.mods[goal]).hit : st[goal];
+  const before = stats(outfit.gear), start = measure(before);
+  if (!Number.isFinite(start)) return null;
+  if (goal === 'armour' && before.naked) return { reason: 'Naked to the Sky removes all armour. Choose another stat.' };
+  if (hits.includes(goal) && SKILLS[goal].lvl > hero.lvl) return { reason: SKILLS[goal].name + ' unlocks at level ' + SKILLS[goal].lvl + '.' };
+  const groups = new Map();
+  let locked = 0, ambiguous = 0, copies = 0;
+  for (const { it, slot } of stock.rows.values()) {
+    const old = outfit.gear[slot];
+    if (!old || old === it || !copyKey(old) || copyKey(it) !== copyKey(old)) continue;
+    copies++;
+    if (old.locked || it.locked) { locked++; continue; }
+    if (!canStage(stock, old) || !canStage(stock, it)) { ambiguous++; continue; }
+    if (wantedOnly && !wanted(hero, it)) continue;
+    if (!groups.has(slot)) groups.set(slot, [old]);
+    groups.get(slot).push(it);
+  }
+  // Optimise one slot at a time. Revisit the earlier ones when a later
+  // choice reaches a cap. Equal outcomes favour keeping the old piece.
+  const picks = { ...outfit.gear }, slots = Object.keys(SLOTS).filter(k => groups.has(k));
+  for (let pass = 0; pass < slots.length; pass++) {
+    let changed = false;
+    for (const slot of slots) {
+      let best = outfit.gear[slot], top = -Infinity, worth = -Infinity;
+      for (const candidate of groups.get(slot)) {
+        const st = stats({ ...picks, [slot]: candidate }), n = measure(st);
+        if (!Number.isFinite(n)) continue;
+        if (top === -Infinity || above(n, top) || best !== outfit.gear[slot] && n === top && st.worth > worth) {
+          best = candidate;
+          top = n;
+          worth = st.worth;
+        }
+      }
+      if (picks[slot] !== best) changed = true;
+      picks[slot] = best;
+    }
+    if (!changed) break;
+  }
+  const rows = slots.filter(slot => picks[slot] !== outfit.gear[slot]).map(slot => {
+    const it = picks[slot], old = outfit.gear[slot], place = stock.rows.get(it).place;
+    return Object.freeze({ slot, it, old, place, match: wanted(hero, it) });
+  });
+  const unchanged = gearCheckpoint(hero);
+  let pending = true;
+  const sameBuild = () => !build || buildAt(hero, index) === build;
+  const current = s => pending && unchanged(s) && sameBuild();
+  function preview(selected = rows.map(r => r.slot)) {
+    if (!Array.isArray(selected) || !selected.length) return null;
+    const chosen = rows.filter(row => selected.includes(row.slot));
+    if (chosen.length !== selected.length || !current(hero)) return null;
+    const gear = { ...outfit.gear };
+    for (const { slot, it } of chosen) gear[slot] = it;
+    const after = stats(gear), end = measure(after);
+    const improves = Number.isFinite(end) && above(end, start);
+    function apply(s) {
+      if (!improves || !current(s)) return null;
+      let restore;
+      if (draft) {
+        const old = { ...build.gear };
+        const next = { ...draft, edits: {} };
+        if (!chosen.every(r => stagePiece(next, r.slot, r.it)) || !saveDrafts(s, [next])) return null;
+        restore = () => { build.gear = old; };
+      } else {
+        // A straight exchange in the original store works with a full
+        // bag and retains the ordering of every other piece.
+        const original = { gear: { ...s.gear }, bag: s.bag.slice(), parcel: s.parcel.slice() };
+        const bag = s.bag.slice(), parcel = s.parcel.slice(), marks = [];
+        for (const { old, it, place } of chosen) {
+          const store = place === 'bag' ? bag : parcel;
+          const i = store.indexOf(it);
+          if (i < 0 || s.gear[it.slot] !== old) return null;
+          store[i] = old;
+          if (Object.hasOwn(it, 'fresh')) marks.push([it, it.fresh]);
+        }
+        Object.assign(s, { bag, parcel, gear: { ...gear } });
+        for (const [it] of marks) delete it.fresh;
+        restore = () => {
+          Object.assign(s, original);
+          for (const [it, value] of marks) it.fresh = value;
+        };
+      }
+      pending = false;
+      const intact = gearCheckpoint(s);
+      let active = true;
+      return live => {
+        if (!active || !intact(live) || !sameBuild()) return false;
+        active = false;
+        restore();
+        return true;
+      };
+    }
+    return { chosen, change: { ...outfit, gear: { ...gear } }, after, end, improves, apply };
+  }
+  return { outfit, rows: Object.freeze(rows), copies, locked, ambiguous, goal, before, start, build, current, preview };
+}

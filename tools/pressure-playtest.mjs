@@ -1,10 +1,11 @@
 // Compare aggressive and reactive play in a disposable Practice tab.
 // Movement, attacks, flasks and dodges all use ordinary player actions.
-// Real chance rolls vary. Do not treat this as a human completion rate.
+// Chance rolls vary unless comparing individual keystones on the same
+// seed. Neither mode estimates human completion rates.
 import { BEYOND, COURTS } from '../js/roster.js';
 import { TEMPER_MAX } from '../js/items.js';
 import { practiceCrew } from '../js/practice.js';
-import { trialOf, trialChoices } from '../js/trials.js';
+import { trialOf, trialName, trialChoices, SOLO_BUILDS, SOLO_CONTROL, SOLO_LEVEL } from '../js/trials.js';
 
 const courts = [...COURTS.shelf, ...COURTS.orchards];
 const roster = [...Object.values(COURTS).flat(), ...BEYOND];
@@ -88,7 +89,7 @@ function drive(g, policy, steer, marks, reader) {
   input.attack = !!t && (steer === 'neutral' || gap < 2.6) && (!p.buf || p.buf === 'attack');
 }
 
-function play(g, policy, marks, { limit, level, steer, kit, tier, sample, missChance }) {
+function play(g, policy, marks, { limit, level, steer, kit, tier, sample, missChance }, nextFrame) {
   const r = g.report, p = g.p;
   const reader = warningReader(r.boss, sample, missChance);
   r.scripted = policy;
@@ -99,6 +100,7 @@ function play(g, policy, marks, { limit, level, steer, kit, tier, sample, missCh
   // victory callback, which may arrive several seconds after the final hit.
   for (let i = 0; i < (limit + 30) * 30 && r.result === 'live'; i++) {
     if (r.seconds >= limit && !g.bossDead) break;
+    nextFrame?.();
     drive(g, policy, steer, marks, reader);
     const before = g.boss?.spans?.map(s => s.cut);
     g.step(1 / 30);
@@ -111,7 +113,7 @@ function play(g, policy, marks, { limit, level, steer, kit, tier, sample, missCh
   }
   g.paused = true;
   const c = r.court, trial = trialOf(kit), expected = trialChoices(g.s, level, trial, false);
-  if (!c || r.safe || (policy !== 'dodge' && r.dodges) || r.profile.level !== level || r.profile.name !== trial.name ||
+  if (!c || r.safe || (policy !== 'dodge' && r.dodges) || r.profile.level !== level || r.profile.name !== trialName(kit) ||
       r.profile.stars.length !== level - expected.pts || r.profile.stars.some(k => !expected.talents[k]) ||
       JSON.stringify(r.profile.socket) !== JSON.stringify(expected.socket) ||
       JSON.stringify(r.profile.mods) !== JSON.stringify(expected.mods) || r.sun !== 'carry' || r.tier !== tier ||
@@ -119,6 +121,7 @@ function play(g, policy, marks, { limit, level, steer, kit, tier, sample, missCh
   if (r.result === 'live' && (g.bossDead || r.seconds < limit)) throw Error(r.boss + ' · fight stalled');
   const last = r.result === 'death' && r.recent.at(-1);
   return { boss: r.boss, policy, steer, cuts, level, kit, tier, life: g.st.life, bossLife: c.max,
+    ...(trial.solo ? { effects: r.keystones?.[trial.key] || null } : {}),
     ...(policy === 'dodge' && missChance ? { missChance, missed: reader.missed } : {}),
     wounds: Object.values(r.incoming).reduce((n, q) => n + q.hits, 0),
     fatal: last && last.after <= 0 ? last.move || last.id : null,
@@ -160,24 +163,55 @@ export function pressureSummary(rows) {
   });
 }
 
+export function pressureKits(kit, compareKeystones, compareDodges) {
+  if (!compareKeystones) {
+    if (typeof kit !== 'string' || !trialOf(kit)) throw Error('Choose a fixed Practice build.');
+    return (compareDodges ? ['skills', 'dodge'] : ['sword', 'skills']).map(policy => ({ kit, policy }));
+  }
+  const choices = compareKeystones === true ? Object.values(SOLO_BUILDS).filter(t => t.key).map(t => t.key) : compareKeystones;
+  if (!Array.isArray(choices) || !choices.length || choices.some(k => typeof k !== 'string' ||
+      !Object.hasOwn(SOLO_BUILDS, 'solo-' + k) || k === 'none')) throw Error('Choose one or more keystone IDs.');
+  return [SOLO_CONTROL, ...Array.from(new Set(choices), k => 'solo-' + k)].map(id => ({ kit: id, policy: 'dodge' }));
+}
+
+// Combat and visual effects share random numbers. Give each frame a
+// reproducible stream so one extra spark doesn't shift every later roll.
+// The sequence within that frame can still vary with the chosen actions.
+export function matchedRolls(name, sample, fight) {
+  const original = Math.random;
+  let seed = Array.from(name).reduce((n, c) => Math.imul(n, 31) + c.charCodeAt(0), 271 * sample + 93);
+  let value = seed;
+  const nextFrame = () => {
+    seed = (Math.imul(22695477, seed) + 1) >>> 0;
+    value = seed ^ (seed >>> 16);
+  };
+  try {
+    Math.random = () => ((value = (Math.imul(1664525, value) + 1013904223) >>> 0) / 4294967296);
+    return fight(nextFrame);
+  } finally {
+    Math.random = original;
+  }
+}
+
 export async function pressurePlaytest({
   boss, runs = 1, level = 11, limit = 180, steer = 'target', compareDodges = false, weapon = 0, armour = 0,
-  kit = 'plain', tier = 1, missChance = 0,
+  kit = 'plain', tier = 1, missChance = 0, compareKeystones = false,
 } = {}) {
   const { game: g, ui } = window.cirrus || {};
   if (!g?.dev || g.mode !== 'play' || g.leaving || g.testing || g.crownLive || document.querySelector('dialog[open]'))
     throw Error('Use a fresh /?dev tab and select Practice.');
   if (!['target', 'body', 'neutral'].includes(steer)) throw Error('Choose target, body or neutral steering.');
   if (boss != null && !roster.includes(boss)) throw Error('Choose one of ' + roster.join(', '));
-  if (typeof kit !== 'string' || !trialOf(kit)) throw Error('Choose a fixed Practice build.');
   if (!Number.isFinite(missChance) || missChance < 0 || missChance > 1) throw Error('Choose a miss chance from 0 to 1.');
-  if (missChance) compareDodges = true;
+  if (missChance || compareKeystones) compareDodges = true;
+  const cases = pressureKits(kit, compareKeystones, compareDodges);
   for (const n of [weapon, armour]) if (!Number.isInteger(n) || n < 0 || n > TEMPER_MAX)
     throw Error('Choose a temper level from 0 to ' + TEMPER_MAX);
   const top = practiceCrew().account.heroes[0].best + 1;
   for (const [name, value, high] of [['level', level, 40], ['runs', runs, 50], ['limit', limit, 300], ['tier', tier, top]]) {
     if (!Number.isInteger(value) || value < 1 || value > high) throw Error(name + ' must be a whole number from 1 to ' + high);
   }
+  if (trialOf(cases[0].kit).solo) level = Math.max(level, SOLO_LEVEL);
   const original = { ...g.practice }, input = g.in, rows = [];
   const marks = new Map(), fx = g.fx, decal = fx.decal, own = Object.hasOwn(fx, 'decal');
   if (compareDodges) fx.decal = function(kind, x, z, shape = {}) {
@@ -191,29 +225,35 @@ export async function pressurePlaytest({
   try {
     for (const name of boss ? [boss] : courts) {
       for (let sample = 0; sample < runs; sample++) {
-        for (const policy of compareDodges ? ['skills', 'dodge'] : ['sword', 'skills']) {
+        for (const { kit, policy } of cases) {
           marks.clear();
           // Use a fresh bag and gear on the same layout for each pair.
-          // Leave critical hits and other combat rolls random.
           const { preview, account: { heroes: [hero] } } = practiceCrew(name);
           hero.seed = 1088 + sample;
           hero.tier = hero.difficulty = tier - 1;
           await new Promise(resolve => setTimeout(resolve));
           Object.assign(g.practice, { preview, safe: false, kit, level, temper: 0, eclipse: false });
           await Promise.all([g.loadScenery(hero), g.invite(hero)]);
-          if (g.sail({ ...hero, drill: null }) === false) throw Error('Could not reach ' + name);
-          // Change only the forge levels of this disposable outfit.
-          if (weapon || armour) {
-            for (const piece of Object.values(g.s.gear)) {
-              if (piece.dmg) piece.temper = weapon;
-              else if (piece.arm) piece.temper = armour;
+          function fight(nextFrame) {
+            if (nextFrame) {
+              g.lampT = g.time = 1;
+              g.rt = g.stT = g.loud = 0;
             }
-            g.stats();
+            if (g.sail({ ...hero, drill: null }) === false) throw Error('Could not reach ' + name);
+            // Change only the forge levels of this disposable outfit.
+            if (weapon || armour) {
+              for (const piece of Object.values(g.s.gear)) {
+                if (piece.dmg) piece.temper = weapon;
+                else if (piece.arm) piece.temper = armour;
+              }
+              g.stats();
+            }
+            g.summon();
+            g.paused = false;
+            return play(g, policy, marks, { limit, level, steer, kit, tier, sample, missChance }, nextFrame);
           }
-          g.summon();
-          g.paused = false;
-          const test = { limit, level, steer, kit, tier, sample, missChance };
-          rows.push({ sample, weapon, armour, ...play(g, policy, marks, test) });
+          const result = compareKeystones ? matchedRolls(name, sample, fight) : fight();
+          rows.push({ sample, weapon, armour, ...result });
         }
       }
     }

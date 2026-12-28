@@ -94,12 +94,53 @@ for (const t of Object.values(MYTHIC_BUILDS)) {
   t.powers = t.powers.split(' ').map(id => MYTHICS.find(m => m.id === id));
 }
 
+// A legal route with every keystone one point away. In a paired test the
+// control leaves that point unused, even when the hero is above level 21.
+const common = 'c1 c3 c5 c6 c11 t1 t3 t5 t6 t11 e1 e2 e4 e3 e5 b6 w6 d1 d2 d4';
+const follow = 'b1 w1 e9 c8 t4 d3 b3 d7 e6 c2 c4 c7 t7 w3 b9 d10 e7 t9 w11';
+export const SOLO_LEVEL = common.split(' ').length + 1;
+export const SOLO_CONTROL = 'solo-none';
+const tips = {
+  cK: 'Save a heavy swing for the mark at 40% on the boss bar.',
+  hK: 'Hold your ground through a shove. Keep your slower dodge for the lethal warnings.',
+  tK: 'Use the second dodge to get back in reach. Swing before the guaranteed critical expires.',
+  pK: 'Finish your three-swing combo. A perfectly timed release still earns its bonus.',
+  eK: 'Watch the life meter before you drink. Stay below the threshold only when you can avoid the next hit.',
+  eK2: 'Cast Nightfall first, then spend Umbra on the other skills. Watch the Nightfall timer.',
+  bK: 'Watch the life cost before a skill. Sword swings and Duskwater can make room for another cast.',
+  bK2: 'Kiss of Ash makes every swing bleed. Hook the target with Black Chain while the wound is fresh.',
+  wK: 'Roar before your hardest hits, then dodge through a blow to extend it.',
+  wK2: 'Drink when Roar is about to fade to keep the bonus going.',
+  dK: 'You have no armour. Try to end the fight before the boss can hit you.',
+  dK2: 'Spend a skill, then roll just before impact. Watch both timers.',
+};
+const soloGear = 'daybreak soloist martyr applause wing hourglass plague'.split(' ').map(id => MYTHICS.find(m => m.id === id));
+export const SOLO_BUILDS = Object.fromEntries(['none', ...Object.keys(tips)].map(id => {
+  const key = id === 'none' ? null : id;
+  return ['solo-' + id, {
+    solo: true, key, name: key ? TALENTS[key].name : 'No keystone',
+    powers: soloGear, lines: 'aspd bossd loh crit bleedc roard s_night',
+    stars: [common, key, follow].filter(Boolean).join(' '),
+    mods: { chain: 'barbed', roar: 'encore', leap: 'hunt', fissure: 'after', whirl: 'pull', night: 'hole' },
+    fragment: 'verse', socket: 'leap',
+    tip: tips[id] || 'One star stays unspent. Try the same fight with a keystone, then compare the two attempts in Combat report.',
+  }];
+}));
+
 export const BASELINE = {
   name: 'Rares only', signature: [], lines: 'life armour inc dmg', stars: '', mods: {},
   tip: 'Compare fights with ordinary rares, no stars, no skill modifiers and no fragment. Spend points by hand to test one change.',
 };
 export const trialOf = kit => kit === 'plain' ? BASELINE : Object.hasOwn(TRIAL_BUILDS, kit) ? TRIAL_BUILDS[kit] :
-  Object.hasOwn(MYTHIC_BUILDS, kit) ? MYTHIC_BUILDS[kit] : null;
+  Object.hasOwn(MYTHIC_BUILDS, kit) ? MYTHIC_BUILDS[kit] : Object.hasOwn(SOLO_BUILDS, kit) ? SOLO_BUILDS[kit] : null;
+export const trialName = kit => {
+  const t = trialOf(kit);
+  return t?.solo ? 'Test · ' + t.name : t?.name;
+};
+export function chooseTrial(state, kit, heroLevel) {
+  state.kit = kit;
+  if (trialOf(kit)?.solo) state.level = Math.max(SOLO_LEVEL, state.level || heroLevel);
+}
 export const trialTemper = n => Number.isInteger(n) && n >= 0 && n <= TEMPER_MAX ? n : 0;
 
 const basics = 'life armour inc dmg aspd gain cdr ms'.split(' ');
@@ -127,7 +168,8 @@ export function trialChoices(hero, level, trial, eclipse) {
   const path = trial ? trial.stars.split(' ').filter(Boolean) : Object.keys(hero.talents).filter(k => k !== 'root' && hero.talents[k]);
   const talents = { root: 1 };
   let pts = level;
-  while (pts > 0) {
+  const reserve = trial?.solo && !trial.key && level >= SOLO_LEVEL ? 1 : 0;
+  while (pts > reserve) {
     const k = path.find(k => !talents[k] && starNear(k).some(prev => talents[prev]));
     if (!k) break;
     talents[k] = 1;

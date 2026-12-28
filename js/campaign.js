@@ -4,7 +4,7 @@ import { pick } from './random.js';
 import { COURTS } from './roster.js';
 import { NODES, record, DESCENT, clockTime, setChance, threatLevel, availableBoss, playableVoyage, finalRealm, campaignComplete } from './atlas.js';
 import { bombard, omenName } from './fragments.js';
-import { trialOf } from './trials.js';
+import { trialName } from './trials.js';
 import { practiceKit, packName } from './practice.js';
 import { startReport, reportsOf } from './combat_report.js';
 import { trophyTarget } from './trophies.js';
@@ -64,7 +64,7 @@ export const Campaign = (Base) =>
         const p = this.practice;
         practiceKit(this.s, p.kit, p);
         p.fixedLevel = p.level;
-        p.trialName = trialOf(p.kit)?.name;
+        p.trialName = trialName(p.kit);
       }
       super.begin();
       if (this.crown?.state === 'active') {

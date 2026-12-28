@@ -1,6 +1,7 @@
 import { SETS, SLOTS, SKILLS, TALENTS, TEMPER_MAX, statsOf, itemLevel } from './data.js';
 import { SIGNATURES } from './spoils.js';
-import { BASELINE, TRIAL_BUILDS, MYTHIC_BUILDS, trialOf, trialChoices, trialGear } from './trials.js';
+import { BASELINE, TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS, SOLO_CONTROL, SOLO_LEVEL,
+  chooseTrial, trialName, trialOf, trialChoices, trialGear } from './trials.js';
 import { starCrest } from './star_preview.js';
 import { PRACTICE_MAX } from './practice.js';
 import { skillArt, glyph, itemArt, omenArt } from './icons.js';
@@ -11,9 +12,10 @@ const option = (id, name, selected) => `<option value="${id}" ${selected === id 
 export const kitOptions = value => `${option('', 'Keep gear', value)}${option('rare', 'Rare gear', value)}
   <optgroup label="Random rolls">${SETS.map(s => option(s.id, s.name, value)).join('')}</optgroup>
   <optgroup label="Fixed rares">${option('plain', BASELINE.name, value)}${Object.entries(TRIAL_BUILDS).map(([key, t]) => option(key, t.name, value)).join('')}</optgroup>
-  <optgroup label="Fixed mythics">${Object.entries(MYTHIC_BUILDS).map(([key, t]) => option(key, t.name, value)).join('')}</optgroup>`;
+  <optgroup label="Fixed mythics">${Object.entries(MYTHIC_BUILDS).map(([key, t]) => option(key, t.name, value)).join('')}</optgroup>
+  <optgroup label="One keystone · Lv ${SOLO_LEVEL}+">${Object.keys(SOLO_BUILDS).map(key => option(key, trialName(key), value)).join('')}</optgroup>`;
 
-const crest = t => `<img src="${starCrest(t.key)}" alt="">`;
+const crest = t => `<img src="${t.key ? starCrest(t.key) : 'art/ui/star-key-none.webp'}" alt="">`;
 const power = (it, t) => SIGNATURES[it.signature]?.text || t.powers?.find(m => m.id === it.myth)?.text;
 
 function preview(hero, state, threat) {
@@ -38,7 +40,7 @@ function preview(hero, state, threat) {
   const driver = SKILLS[t.skill], gem = SKILLS[t.socket];
   const gemInfo = !gem ? 'No fragment' : socket ? omenName(socket.id) + ' · ' + (socket.eclipse ? 'Eclipse' : 'Light') + ' · ' + gem.name :
     gem.name + ' unlocks at level ' + gem.lvl;
-  return `<div class="trial-intro">${t.key ? crest(t) : driver ? skillArt(t.skill) : glyph('gear')}<div>
+  return `<div class="trial-intro">${t.key || t.solo ? crest(t) : driver ? skillArt(t.skill) : glyph('gear')}<div>
     <small>Threat ${threat + 1} · Gear Lv ${il} · Fixed rolls</small>
     <h3>${t.name}</h3></div></div>
     ${t.key ? `<p class="trial-key">${TALENTS[t.key].text}.</p>` : ''}
@@ -51,7 +53,7 @@ function preview(hero, state, threat) {
     <div class="trial-line">${glyph('stars')}<span>${level - pts} ${level - pts === 1 ? 'star' : 'stars'} assigned${keys.length ? ' · ' + keys.map(k => TALENTS[k].name).join(' · ') : ''}
       ${pts ? ' · ' + pts + ' unspent' : ''}</span></div>
     <div class="trial-line">${gem ? omenArt(t.fragment) : glyph('arts')}<span>${gemInfo}</span></div>
-    ${keys.length ? `<details><summary>Keystone effects</summary>
+    ${keys.length && !t.solo ? `<details><summary>Keystone effects</summary>
       ${keys.map(k => `<p><b>${TALENTS[k].name}</b> · ${TALENTS[k].text}.</p>`).join('')}</details>` : ''}
     <details><summary>Skills and equipment</summary>
       ${Object.entries(mods).map(([id, mod]) => `<p><b>${SKILLS[id].name}</b> · ${SKILLS[id].mods.find(m => m.id === mod).name}</p>`).join('')}
@@ -62,6 +64,8 @@ function preview(hero, state, threat) {
 export function practiceSettings(g, { course, pack, previewPack }, done) {
   if (!g.dev || !g.practice || $('trial-book')) return;
   const p = g.practice, state = { kit: p.kit, level: p.level || 0, temper: p.temper || 0, eclipse: !!p.eclipse };
+  const saved = { full: { kit: 'plain', level: state.level }, solo: { kit: SOLO_CONTROL, level: state.level } };
+  const mode = kit => trialOf(kit)?.solo ? 'solo' : 'full';
   const modal = document.createElement('dialog');
   modal.id = 'trial-book';
   modal.setAttribute('aria-labelledby', 'trial-title');
@@ -70,7 +74,11 @@ export function practiceSettings(g, { course, pack, previewPack }, done) {
     </div>
     <div class="trial-scroll scroll">
       <div class="trial-options">
-        <label>Outfit<select id="trial-outfit">${kitOptions(state.kit)}</select></label>
+        <div class="trial-mode" role="group" aria-label="What to test">
+          <button data-trial-mode="full">${glyph('outfit')}Full builds</button>
+          <button data-trial-mode="solo">${glyph('compare')}One keystone</button>
+        </div>
+        <label class="trial-outfit">Outfit<select id="trial-outfit">${kitOptions(state.kit)}</select></label>
         <label>Starting level<select id="trial-level">${option(0, 'Lv ' + g.s.lvl + ' · Earn XP', state.level)}
           ${Array.from({ length: PRACTICE_MAX }, (_, i) => option(i + 1, 'Lv ' + (i + 1) + ' · Fixed', state.level)).join('')}</select></label>
         <label>Temper<select id="trial-temper">${option(0, 'Unforged', state.temper)}
@@ -86,7 +94,14 @@ export function practiceSettings(g, { course, pack, previewPack }, done) {
           ${Object.entries(MYTHIC_BUILDS).map(([key, t]) => `<button data-trial="${key}">${crest(t)}<span>${t.name}</span></button>`).join('')}
           <button data-trial="plain">${glyph('gear')}<span>${BASELINE.name}</span></button>${Object.entries(TRIAL_BUILDS).map(([key, t]) =>
           `<button data-trial="${key}">${skillArt(t.skill)}<span>${t.name}</span></button>`).join('')}</div>
-        <p>Fixed levels pause XP. Fixed gear is on loan. Lock, modify or save a piece in a build to keep it when you switch.</p>
+        <div id="trial-solo" hidden>
+          <div role="group" aria-label="Choose a keystone">
+            ${Object.entries(SOLO_BUILDS).map(([id, t]) =>
+              `<button data-solo="${id}" aria-label="${t.name}" title="${t.name}">${crest(t)}${t.key ? '' : t.name}</button>`).join('')}
+          </div>
+          <p>Swap one point. Keep the same gear, skills and other stars. Level ${SOLO_LEVEL} or higher.</p>
+        </div>
+        <p class="trial-loans">Fixed levels pause XP. Fixed gear is on loan. Lock, modify or save a piece in a build to keep it when you switch.</p>
       </div>
       <div id="trial-preview" aria-live="polite"></div>
     </div>
@@ -96,6 +111,13 @@ export function practiceSettings(g, { course, pack, previewPack }, done) {
   const target = $('trial-target');
   const forPack = () => target ? target.value === 'pack' : previewPack;
   const render = () => {
+    const kind = mode(state.kit), solo = kind === 'solo';
+    for (const b of modal.querySelectorAll('[data-trial-mode]')) b.setAttribute('aria-pressed', b.dataset.trialMode === kind);
+    for (const b of modal.querySelectorAll('[data-solo]')) b.setAttribute('aria-pressed', b.dataset.solo === state.kit);
+    $('trial-solo').hidden = !solo;
+    modal.querySelector('.trial-buttons').hidden = solo;
+    for (const o of $('trial-level').options) o.disabled = solo && Number(o.value) < SOLO_LEVEL;
+    $('trial-level').value = state.level;
     $('trial-outfit').value = state.kit;
     $('trial-temper').disabled = !trialOf(state.kit);
     for (const button of modal.querySelectorAll('[data-trial-face]')) {
@@ -111,13 +133,23 @@ export function practiceSettings(g, { course, pack, previewPack }, done) {
     state.eclipse = b.dataset.trialFace === 'eclipse';
     render();
   };
-  for (const b of modal.querySelectorAll('[data-trial]')) b.onclick = () => {
-    state.kit = b.dataset.trial;
+  function select(kit) {
+    const now = mode(state.kit), next = mode(kit);
+    if (now !== next) {
+      saved[now] = { kit: state.kit, level: state.level };
+      state.level = saved[next].level;
+    }
+    chooseTrial(state, kit, g.s.lvl);
     render();
+  }
+  for (const b of modal.querySelectorAll('[data-trial-mode]')) b.onclick = () => {
+    if (mode(state.kit) !== b.dataset.trialMode) select(saved[b.dataset.trialMode].kit);
   };
+  for (const b of modal.querySelectorAll('[data-trial]')) b.onclick = () => select(b.dataset.trial);
+  for (const b of modal.querySelectorAll('[data-solo]')) b.onclick = () => select(b.dataset.solo);
   $('trial-level').onchange = ev => { state.level = Number(ev.target.value); render(); };
   $('trial-temper').onchange = ev => { state.temper = Number(ev.target.value); render(); };
-  $('trial-outfit').onchange = ev => { state.kit = ev.target.value; render(); };
+  $('trial-outfit').onchange = ev => select(ev.target.value);
   $('trial-cancel').onclick = $('trial-close').onclick = () => modal.close();
   $('trial-apply').onclick = () => {
     Object.assign(p, state);

@@ -187,6 +187,22 @@ Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick 
 
 Fixed pieces are on loan. Changing outfits returns unmodified loan gear you are wearing. Lock a favourite, modify it at the forge or save it in a build to keep it. **Keep gear** leaves your worn equipment and its temper levels alone.
 
+**Test builds → One keystone** lets you swap just one point. Start with [no keystone](http://localhost:8000/?dev=doves&level=21&kit=solo-none&temper=4). Replay the same encounter with [Perpetual Motion](http://localhost:8000/?dev=doves&level=21&kit=solo-tK&temper=4) or any of the other 11 choices. The controls start at level 21 because twenty supporting stars put every keystone within reach. At higher levels both builds take the same extra stars. **No keystone** always leaves one point unused. Both outfits use identical mythic rolls, skills and a fragment. The ring, Kiss of Ash, lets you try Severance immediately.
+
+For a comparison within one session, switch the keystone from the Firmament between attempts and keep the same encounter, tier, level, temper and fragment face. Open **Combat report → Stars** to compare the results. Normal combat rolls still vary.
+
+For a scripted check in an isolated Practice tab, run this after entering the island. Pass `true` for `compareKeystones` to check all twelve, or list IDs to test a subset. Each sample includes the same build with one spare point. The bot tries to dodge marked attacks and misses a proportion set by `missChance`. Effects and timing can change the sequence of later rolls, even with the same starting seed.
+
+```js
+const { pressurePlaytest } = await import('./tools/pressure-playtest.mjs')
+const test = await pressurePlaytest({
+  boss: 'doves', level: 21, tier: 4, runs: 3, weapon: 4, armour: 4,
+  compareKeystones: ['tK', 'dK2'], missChance: 0.3
+})
+console.table(test.summary)
+console.table(test.rows.map(({ kit, sample, result, effects }) => ({ kit, sample, result, ...effects })))
+```
+
 These four links use seven mythics with four fixed affixes each. Change `level=40` or `temper=6` to compare the same rolls at a different level of investment.
 
 | Practice link | What to try |

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TRIAL_BUILDS, MYTHIC_BUILDS, trialGear } from '../js/trials.js';
+import { TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_CONTROL, SOLO_LEVEL, SOLO_BUILDS,
+  trialGear, chooseTrial, trialName, trialOf } from '../js/trials.js';
 import { PRACTICE_MAX, practiceCrew, practiceKit } from '../js/practice.js';
 import { decode } from '../js/saves.js';
 import { SIGNATURES } from '../js/spoils.js';
@@ -134,6 +135,59 @@ test('every mythic preset has a legal 40-point path and four native rolls per it
       assert.deepEqual(decode(JSON.stringify(p.account)), p.account);
     }
   }
+});
+
+test('single-keystone comparisons always use the same gear, skills, fragment and supporting stars', () => {
+  const keys = Object.keys(TALENTS).filter(k => TALENTS[k].key);
+  assert.equal(SOLO_LEVEL, 21);
+  assert.equal(Object.keys(SOLO_BUILDS).length, keys.length + 1);
+  const rolls = h => Object.values(h.gear).map(({ id, ...piece }) => piece);
+  for (let level = SOLO_LEVEL; level <= PRACTICE_MAX; level++) {
+    const eclipse = level % 2 === 0;
+    const { h: base } = testCrew(SOLO_CONTROL, level, eclipse);
+    assert.equal(Object.keys(base.talents).length, level);
+    assert.equal(base.pts, 1);
+    assert.ok(keys.every(k => !base.talents[k]));
+    assert.ok(validBuild(snapshot(base, 0, 'Control')));
+    for (const key of keys) {
+      const id = 'solo-' + key;
+      const { p, h } = testCrew(id, level, eclipse);
+      assert.equal(p.kit, id);
+      assert.equal(h.pts, 0);
+      assert.deepEqual(h.talents, { ...base.talents, [key]: 1 });
+      assert.deepEqual(rolls(h), rolls(base));
+      assert.deepEqual(h.mods, base.mods);
+      assert.deepEqual(h.socket, base.socket);
+      assert.equal(h.socket.eclipse, eclipse);
+      assert.ok(validBuild(snapshot(h, 0, id)));
+      assert.deepEqual(decode(JSON.stringify(p.account)), p.account);
+    }
+  }
+});
+
+test('direct links and the chart agree on the minimum level for testing a keystone', () => {
+  assert.equal(trialOf('solo-root'), null);
+  assert.equal(trialOf('solo-toString'), null);
+  assert.equal(trialName('solo-tK'), 'Test · Perpetual Motion');
+  assert.notEqual(trialName('solo-bK2'), trialName('sever'));
+  for (const level of [0, 4, 20, 21, 25, 40, 41, -1, NaN]) {
+    const { h, p } = testCrew('solo-tK', level);
+    const expected = level <= PRACTICE_MAX && level >= SOLO_LEVEL ? level : SOLO_LEVEL;
+    assert.equal(p.level, expected);
+    assert.equal(h.lvl, expected);
+    assert.equal(h.talents.tK, 1);
+    assert.equal(Object.keys(h.talents).length, expected + 1);
+  }
+  const state = { level: 0 };
+  chooseTrial(state, SOLO_CONTROL, 32);
+  assert.equal(state.level, 32);
+  chooseTrial(state, 'solo-cK', 8);
+  assert.equal(state.level, 32);
+  const { h, p } = testCrew(SOLO_CONTROL, 21);
+  const original = structuredClone(h.bag);
+  for (const id of Object.keys(SOLO_BUILDS)) practiceKit(h, id, p);
+  assert.deepEqual(h.bag, original);
+  assert.equal(h.parcel.length, 0);
 });
 
 test('a fixed practice temper changes only eligible slots and matches the preview', () => {
