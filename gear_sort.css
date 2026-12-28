@@ -118,6 +118,31 @@
 }
 #sort-list, #sort-info { flex: 1; min-height: 0; overscroll-behavior: contain; }
 #sort-list { padding-bottom: 8px; }
+#gear-manager.grouped .sort-right { display: none; }
+#gear-manager.grouped .sort-left { grid-column: 1 / -1; padding-right: 0; }
+#gear-manager.grouped #sort-list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start;
+  gap: 3px 9px;
+}
+#gear-manager.grouped .sort-empty { grid-column: 1 / -1; }
+#gear-manager.grouped .sort-row { margin-bottom: 0; }
+.sort-row:has(input:indeterminate) { border-color: #c49155; background: #48332255; }
+.sort-row:has(input:checked, input:indeterminate) [data-matches] { color: #ffdfaa; }
+.sort-row [data-group] small em { font-style: normal; color: #ffda91; }
+#sort-groups-title { color: #dfceb6; font-size: 15px; margin-right: 8px; }
+#sort-groups { color: #ffdb96; }
+.sort-picks:has(#sort-groups:not([hidden])) { gap: 4px; }
+.sort-picks:has(#sort-groups:not([hidden])) button { padding-inline: 6px; }
+@media (max-width: 720px) {
+  #gear-manager.grouped #sort-list { grid-template-columns: minmax(0, 1fr); }
+  #sort-groups-title { display: none; }
+}
+@media (max-width: 880px) {
+  .sort-picks:has(#sort-groups:not([hidden])) label span { display: none; }
+  #gear-manager .sort-picks:has(#sort-groups:not([hidden])) label b { display: inline; }
+  .sort-picks:has(#sort-groups:not([hidden])) label { padding-left: 4px; }
+  .sort-row [data-group] .sort-gain { font-size: 14px; }
+}
 .sort-row {
   display: grid; grid-template-columns: 42px minmax(0, 1fr); margin-bottom: 3px;
   background: #100e14ad; border: 1px solid #c9aa6e28;

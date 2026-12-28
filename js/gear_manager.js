@@ -3,7 +3,7 @@
 import { BAG_SIZE, MYTHICS, SLOTS, colorOf } from './items.js';
 import { itemKey } from './inventory.js';
 import { matchingItems } from './bag_query.js';
-import { gearCopies, toLearn } from './gear_copies.js';
+import { gearCopies, groupedGear, toLearn } from './gear_copies.js';
 import { canFindRolls } from './gear_rolls.js';
 import { rollFinder } from './roll_finder.js';
 import { compareRolls, copyDetails, copyTag, number, placeName, rollOptions, wireRollModes } from './gear_compare.js';
@@ -47,12 +47,14 @@ function layout() {
     <div class="sort-body">
       <section class="sort-left">
         <div class="sort-picks">
+          <button class="quiet" id="sort-groups" hidden>‹ Groups</button>
           <label><input type="checkbox" id="sort-all" aria-label="Select all"> <span>Select all</span><b>All</b></label>
+          <span id="sort-groups-title" hidden></span>
           <button class="quiet" id="sort-better" aria-haspopup="dialog">Better rolls</button>
           <button class="quiet" id="sort-spares">Select spares</button>
           <button id="sort-help" aria-label="How are spares chosen?" aria-expanded="false" aria-controls="sort-hint">?</button>
         </div>
-        <div id="sort-hint" hidden>Spares are duplicate mythics or set pieces. We keep the best gear score now, at equal level before tempering and after all available forge upgrades. We also keep worn gear, upgrades, wanted rolls, champion prizes, forged pieces, locks, saved builds and their suggested gear score upgrades. Percentages compare each item with what you wear. Use ↑ and ↓ to inspect, Space to select and Tab to reach the actions.</div>
+        <div id="sort-hint" hidden>Open a group in Copies to compare its rolls. The copy count includes worn gear and both stores. A group checkbox selects all matching rolls you can move. Spares are duplicate mythics or set pieces. We keep the best gear score now, at equal level before tempering and after all available forge upgrades. We also keep worn gear, upgrades, wanted rolls, champion prizes, forged pieces, locks, saved builds and their suggested gear score upgrades. Percentages compare each item with what you wear. Use arrows to inspect, Space to select and Tab to reach the actions.</div>
         <div id="sort-list" class="scroll" role="group" aria-label="Stored items"></div>
       </section>
       <section class="sort-right">
@@ -86,18 +88,20 @@ function listed(ui, row, i, picked) {
     </button></div>`;
 }
 
-// Order whole groups so filtering never changes which roll was chosen.
-// The best of a set and a potential forge winner can be different pieces.
-function sorted(rows) {
-  const groups = new Map();
-  for (const row of rows) {
-    if (!groups.has(row.group)) groups.set(row.group, []);
-    groups.get(row.group).push(row);
-  }
-  const rank = group => group.some(r => r.spare) ? 0 : group.some(r => r.upgrade) ? 1 :
-    group[0].group.rows.length > 1 ? 2 : 3;
-  return [...groups.values()].sort((a, b) => rank(a) - rank(b) || b[0].it.rarity - a[0].it.rarity ||
-    a[0].it.name.localeCompare(b[0].it.name)).flatMap(group => group.sort((a, b) => b.value - a.value));
+function groupCard(ui, { first, rows, free, bag, hold }, i, active) {
+  const { it, group } = first;
+  const places = [bag && `Bag ${bag}`, hold && `Hold ${hold}`,
+    group.rows.some(r => r.place === 'worn') && 'Worn'].filter(Boolean).join(' · ');
+  const tag = first.upgrade ? 'Upgrade' : rows.some(r => r.betterFor) ? 'Build upgrade' :
+    rows.some(r => r.match) ? 'Wanted' : first.learn ? 'To learn' : rows.some(r => r.build) ? 'In build' : '';
+  const n = group.rows.length;
+  return `<div class="sort-row" style="--c:${colorOf(it)}">
+    <label><input type="checkbox" data-group-pick="${i}" tabindex="-1" ${free.length ? '' : 'disabled'}
+      aria-label="Select ${free.length} unprotected rolls of ${it.name}"></label>
+    <button data-group="${i}" tabindex="${active ? 0 : -1}" aria-keyshortcuts="ArrowUp ArrowDown Space">
+      ${ui.icon(it)}<span><b>${it.name}</b><small>${places}${tag ? ` · <em>${tag}</em>` : ''}</small></span>
+      <span class="sort-gain" title="Total copies in both stores and on your hero">${n} copies ›<small data-matches></small></span>
+    </button></div>`;
 }
 
 export function manageGear(ui, { start, closed } = {}) {
@@ -113,6 +117,13 @@ export function manageGear(ui, { start, closed } = {}) {
   const views = [...modal.querySelectorAll('[data-view]')], picked = new Set();
   let stock = gearCopies(hero, g.il()), visible, free, spares, focus = start, view = 'all';
   let dirty = false, undo = null, ranges = false, projection = 'now';
+  let groupKey = null, lastGroup = null, groups, overview = false;
+  // Respect a bag or hold selection. Once a collection is complete, a
+  // large store dominated by duplicates is easier to open by family.
+  if ((!start || stock.byItem.get(start)?.place === 'worn') && stock.stored.length >= 2 * BAG_SIZE &&
+      MYTHICS.every(m => hero.codex[m.id]) && stock.stored.filter(tabs.copies[1]).length > stock.stored.length / 2) {
+    view = 'copies';
+  }
   const compact = matchMedia('(max-width: 720px)');
   const single = () => compact.matches && modal.classList.contains('detail') && !picked.size;
 
@@ -138,7 +149,7 @@ export function manageGear(ui, { start, closed } = {}) {
   function returnToList() {
     modal.classList.remove('detail');
     syncPicks();
-    const next = list.querySelector('[aria-pressed=true]') || search;
+    const next = list.querySelector('button[tabindex="0"]') || search;
     next.focus({ preventScroll: true });
     next.scrollIntoView({ block: 'nearest' });
   }
@@ -147,6 +158,11 @@ export function manageGear(ui, { start, closed } = {}) {
     changed(`${count(selected.length)} moved to ${to === 'bag' ? 'your bag' : 'the hold'}.`, 'claim');
   }
   function details() {
+    if (overview) {
+      modal.classList.remove('detail');
+      info.replaceChildren();
+      return;
+    }
     const row = stock.byItem.get(focus);
     if (!row || row.place === 'worn' || !current(row)) {
       modal.classList.remove('detail');
@@ -240,7 +256,18 @@ export function manageGear(ui, { start, closed } = {}) {
       $('sort-review').textContent = 'Review this item';
       $('sort-review').disabled = mark.disabled;
     }
-    if (refreshRows) for (const b of list.querySelectorAll('[data-pick]')) b.checked = picked.has(visible[b.dataset.pick].it);
+    if (overview) {
+      for (const b of list.querySelectorAll('[data-group-pick]')) {
+        const { free: rows, spares } = groups[b.dataset.groupPick];
+        const matches = rows.filter(r => picked.has(r.it)).length;
+        b.checked = matches > 0 && matches === rows.length;
+        b.indeterminate = matches > 0 && matches < rows.length;
+        const note = b.closest('.sort-row').querySelector('[data-matches]');
+        note.textContent = matches ? matches + ' selected' : spares === 1 ? '1 spare' : spares + ' spares';
+      }
+    } else if (refreshRows) {
+      for (const b of list.querySelectorAll('[data-pick]')) b.checked = picked.has(visible[b.dataset.pick].it);
+    }
   }
   function mark(it, checked) {
     if (!it || stock.byItem.get(it)?.locked) return;
@@ -253,6 +280,13 @@ export function manageGear(ui, { start, closed } = {}) {
     for (const r of rows) picked.add(r.it);
     syncPicks();
   }
+  function toggleGroup(i, checked) {
+    for (const { it } of groups[i].free) {
+      if (checked) picked.add(it);
+      else picked.delete(it);
+    }
+    syncPicks();
+  }
 
   function draw(reset = false) {
     if (g.s !== hero) return modal.close();
@@ -260,7 +294,6 @@ export function manageGear(ui, { start, closed } = {}) {
     const known = MYTHICS.filter(m => hero.codex[m.id]).length;
     $('known-powers').textContent = `${known}/${MYTHICS.length} powers remembered`;
     $('sort-wanted').textContent = hero.wanted ? 'Edit wanted' : 'Wanted rolls';
-    $('sort-better').hidden = !canFindRolls(hero);
     const place = $('sort-place').value;
     const items = stock.stored.filter(row => !place || place === row.place).map(r => r.it);
     const filtered = matchingItems(hero, items, { slot: $('sort-slot').value, search: search.value })
@@ -270,9 +303,20 @@ export function manageGear(ui, { start, closed } = {}) {
         b.dataset.view === 'learn' && known === MYTHICS.length && view !== 'learn';
       b.setAttribute('aria-pressed', String(view === b.dataset.view));
       const match = filtered.filter(tabs[b.dataset.view][1]);
-      b.querySelector('b').textContent = b.dataset.view === 'learn' ? new Set(match.map(r => r.learn.id)).size : match.length;
+      b.querySelector('b').textContent = b.dataset.view === 'learn' ? new Set(match.map(r => r.learn.id)).size :
+        b.dataset.view === 'copies' ? new Set(match.map(r => r.group)).size : match.length;
     }
-    visible = sorted(filtered.filter(tabs[view][1]));
+    groups = groupedGear(filtered.filter(tabs[view][1]));
+    const opened = view === 'copies' && groups.find(group => group.key === groupKey);
+    if (!opened) groupKey = null;
+    overview = view === 'copies' && !opened;
+    modal.classList.toggle('grouped', overview);
+    $('sort-groups').hidden = !opened;
+    $('sort-better').hidden = !!opened || !canFindRolls(hero);
+    $('sort-groups-title').hidden = !overview;
+    $('sort-groups-title').textContent = groups.length ? 'Open a group to compare its rolls' : '';
+    list.setAttribute('aria-label', overview ? 'Open a group to compare rolls' : opened ? 'Rolls of ' + opened.first.it.name : 'Stored items');
+    visible = opened ? opened.rows : groups.flatMap(group => group.rows);
     free = visible.filter(r => !r.locked);
     spares = view === 'learn' ? toLearn(visible) : visible.filter(r => r.spare);
     $('sort-teach').hidden = view !== 'learn';
@@ -282,7 +326,9 @@ export function manageGear(ui, { start, closed } = {}) {
     for (const it of picked) if (!remaining.has(it)) picked.delete(it);
     if (!visible.some(r => r.it === focus)) focus = visible[0]?.it;
     const top = list.scrollTop;
-    list.innerHTML = visible.length ? visible.map((r, i) => listed(ui, r, i, picked.has(r.it))).join('') :
+    const active = Math.max(0, groups.findIndex(group => group.key === lastGroup));
+    list.innerHTML = visible.length ? overview ? groups.map((group, i) => groupCard(ui, group, i, i === active)).join('') :
+      visible.map((r, i) => listed(ui, r, i, picked.has(r.it))).join('') :
       `<div class="sort-empty">${stock.stored.length ? 'No matches.' : 'Your bag and hold are empty.'}
       ${stock.stored.length ? '<button class="quiet" id="sort-reset">Show everything</button>' : ''}</div>`;
     if ($('sort-reset')) $('sort-reset').onclick = () => {
@@ -307,9 +353,31 @@ export function manageGear(ui, { start, closed } = {}) {
   }
   list.onchange = e => {
     if (e.target.hasAttribute('data-pick')) mark(visible[e.target.dataset.pick].it, e.target.checked);
+    if (e.target.hasAttribute('data-group-pick')) toggleGroup(e.target.dataset.groupPick, e.target.checked);
   };
+  function allGroups() {
+    groupKey = null;
+    draw(true);
+    returnToList();
+  }
+  $('sort-groups').onclick = allGroups;
   function inspect(button, open) {
     if (!button) return;
+    if (overview) {
+      lastGroup = groups[button.dataset.group].key;
+      if (open) {
+        groupKey = lastGroup;
+        focus = groups[button.dataset.group].first.it;
+        draw(true);
+        returnToList();
+      } else {
+        list.querySelector('button[tabindex="0"]').tabIndex = -1;
+        button.tabIndex = 0;
+        button.focus({ preventScroll: true });
+        button.scrollIntoView({ block: 'nearest' });
+      }
+      return;
+    }
     const next = visible[button.dataset.roll];
     if (!current(next)) return;
     const old = list.querySelector('[aria-pressed=true]');
@@ -330,24 +398,32 @@ export function manageGear(ui, { start, closed } = {}) {
       button.scrollIntoView({ block: 'nearest' });
     }
   }
-  list.onclick = e => inspect(e.target.closest('[data-roll]'), true);
+  list.onclick = e => inspect(e.target.closest('[data-roll], [data-group]'), true);
   list.onkeydown = e => {
     if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return;
-    const row = e.target.closest('.sort-row')?.querySelector('[data-roll]');
+    const row = e.target.closest('.sort-row')?.querySelector('button');
     if (!row) return;
-    const i = Number(row.dataset.roll);
+    const i = Number(overview ? row.dataset.group : row.dataset.roll);
     if (e.key === ' ' && e.target === row) {
       e.preventDefault();
-      if (!e.repeat) mark(visible[i].it, !picked.has(visible[i].it));
+      if (e.repeat) return;
+      if (overview) toggleGroup(i, groups[i].free.some(r => !picked.has(r.it)));
+      else mark(visible[i].it, !picked.has(visible[i].it));
       return;
     }
-    const at = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: visible.length - 1 }[e.key];
+    const columns = overview && !compact.matches ? 2 : 1;
+    const at = { ArrowUp: i - columns, ArrowDown: i + columns, Home: 0, End: (overview ? groups : visible).length - 1,
+      ArrowLeft: overview ? i - 1 : undefined, ArrowRight: overview ? i + 1 : undefined }[e.key];
     if (at === undefined) return;
     e.preventDefault();
-    inspect(list.querySelector(`[data-roll="${at}"]`), false);
+    inspect(list.querySelector(`[data-${overview ? 'group' : 'roll'}="${at}"]`), false);
   };
-  for (const b of views) b.onclick = () => { view = b.dataset.view; draw(true); };
-  $('sort-place').onchange = $('sort-slot').onchange = search.oninput = () => draw(true);
+  function refilter() {
+    lastGroup = groupKey = null;
+    draw(true);
+  }
+  for (const b of views) b.onclick = () => { view = b.dataset.view; refilter(); };
+  $('sort-place').onchange = $('sort-slot').onchange = search.oninput = refilter;
   const openRolls = index => rollFinder(ui, { index, done(text) {
     if (g.s !== hero || !modal.open) return;
     changed(text, null, null, true);
@@ -365,12 +441,12 @@ export function manageGear(ui, { start, closed } = {}) {
   search.onkeydown = e => {
     if ((e.key === 'ArrowDown' || e.key === 'Enter') && !e.isComposing) {
       e.preventDefault();
-      inspect(list.querySelector('[data-roll]'), false);
+      inspect(list.querySelector('[data-roll], [data-group]'), false);
     }
     if (e.key === 'Escape' && search.value && !e.isComposing) {
       e.preventDefault();
       search.value = '';
-      draw(true);
+      refilter();
     }
   };
   $('sort-help').onclick = () => {
@@ -411,6 +487,9 @@ export function manageGear(ui, { start, closed } = {}) {
     if (modal.classList.contains('detail') && $('sort-back').offsetWidth) {
       e.preventDefault();
       returnToList();
+    } else if (groupKey) {
+      e.preventDefault();
+      allGroups();
     }
   };
   modal.onclose = () => {
