@@ -43,7 +43,7 @@ export function syncWarning(tasks, item, strike) {
 export const wispRadius = e => e.weak ? 1.75 : 2.1;
 export const votaryReach = (thrust, scale) => (thrust ? 4.9 : 3.7 * scale) + 0.3;
 export const votaryHalf = thrust => thrust ? 0.38 : 0.7;
-export const dashRadius = e => e.r + (e.kind === 'hart' ? 0.8 : 0.9);
+export const dashRadius = e => e.r + (e.kind === 'hart' ? 0.8 : e.kind === 'stall' ? 0.7 : 0.9);
 export const HOUND = { near: -0.3, far: 3.7, half: 0.85 };
 export const PILGRIM = { r: 2.4, half: 0.75 };
 export const DIVE = 1.4;
@@ -51,7 +51,7 @@ export const DIVE = 1.4;
 export function laneMark(e, near, far, half, yaw = e.face) {
   const dx = Math.sin(yaw) * near, dz = Math.cos(yaw) * near;
   const lane = {
-    len: far - near, w: 2 * half, yaw,
+    x: e.x + dx, z: e.z + dz, len: far - near, w: 2 * half, yaw,
     track(m) {
       lane.x = m.position.x = e.x + dx;
       lane.z = m.position.z = e.z + dz;

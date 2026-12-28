@@ -4,6 +4,8 @@
 import { T, GLOW } from './gfx.js';
 import { sfx } from './audio.js';
 import { FLAME, PUFF } from './fx.js';
+import { championReach } from './champions.js';
+import { follow } from './attack_shapes.js';
 import { POOL } from './fxkit.js';
 import { SPILL, SPREAD, WICK, COAT, spill, wading, along, passing, champion, cracks } from './lamplit.js';
 
@@ -173,31 +175,32 @@ export function tendWax(g, dt) {
 const rest = (g, e, t, cd) => { e.m.atk = 1; g.land(e, t); e.cd = cd; e.deed = null; };
 
 function porter(g, e, dt, d, ang, go, speed) {
+  const reach = 3 * championReach(e);
   if (e.st === 'chase') {
     if (d > SPILL * 0.78) go(ang, speed);
-    else if (e.cd <= 0 && d < 2.3 && random() < 0.5 && g.may(e, 'melee')) {
+    else if (e.cd <= 0 && d < reach - 0.7 && random() < 0.5 && g.may(e, 'melee')) {
       e.face = ang;
       e.m.move = 'blow';
       e.deed = { move: 'shove' };
-      g.wind(e, 0.85, 'cone', { r: 3, half: 0.7, yaw: ang });
+      g.wind(e, 0.85, 'cone', { r: reach, half: 0.7, yaw: ang, track: follow(e) });
     } else if (e.cd <= 0 && g.may(e, 'shot', 0.4)) {
       e.face = ang;
       e.m.move = 'spill';
       e.deed = { move: 'spill' };
-      g.wind(e, 1.3, 'cone', { r: SPILL, half: SPREAD, yaw: ang });
+      g.wind(e, 1.3, 'cone', { r: SPILL, half: SPREAD, yaw: ang, track: follow(e) });
       g.tip('porter', 'Get behind the vat. Stagger the Porter before it pours and the wax goes over its own head.');
     } else if (d < 3) go(ang + PI, speed * 0.6);
     return;
   }
   if (e.w > 0 || !e.deed) return;
-  const far = e.deed.move === 'spill', r = far ? SPILL : 3, half = far ? SPREAD : 0.7;
+  const far = e.deed.move === 'spill', r = far ? SPILL : reach, half = far ? SPREAD : 0.7;
   g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= r && Math.abs(((atan2(x - e.x, z - e.z) - e.face + PI * 3) % (PI * 2)) - PI) <= half, e.dmg * (far ? 0.7 : 1), undefined, e.deed.move);
   if (far) {
     pour(g, spill(e.x, e.z, e.face)).dmg = e.dmg * 0.4;
     for (let i = 0; i < 16; i++) { const a = e.face + rnd(-SPREAD, SPREAD), v = rnd(4, 11); g.fx.mote(e.x + sin(a), 1.7, e.z + cos(a), { c: TALLOW, vx: sin(a) * v, vz: cos(a) * v, vy: 1.5, g: 9, s: rnd(0.5, 0.9), l: 0.6, k: PUFF, al: 0.9 }); }
     sfx('heavy', 0.8, g.pan(e.x));
   } else {
-    g.fx.slash(e.x, 0.9, e.z, e.face, 3, 1.4, 1, { c: TALLOW, c2: 0xfff6df });
+    g.fx.slash(e.x, 0.9, e.z, e.face, reach, 1.4, 1, { c: TALLOW, c2: 0xfff6df });
     sfx('swing', 1, g.pan(e.x));
   }
   rest(g, e, far ? 1.5 : 0.9, far ? 3.4 : 1.8);
@@ -271,7 +274,7 @@ function waxknight(g, e, dt, d, ang, go, speed) {
     };
   }
   e.soft = max(0, (e.soft || 0) - dt);
-  const reach = 4 * e.size;
+  const reach = 4 * championReach(e);
   if (e.st === 'chase') {
     e.bald = e.shield > 0 ? 0 : (e.bald || 0) + dt;
     if (e.bald > 3.5 && e.cd <= 0) {
@@ -286,7 +289,7 @@ function waxknight(g, e, dt, d, ang, go, speed) {
       e.face = ang;
       e.m.move = 'blow';
       e.deed = { move: 'mace' };
-      g.wind(e, 1.05, 'cone', { r: reach, half: 0.75, yaw: ang });
+      g.wind(e, 1.05, 'cone', { r: reach, half: 0.75, yaw: ang, track: follow(e) });
     }
     return;
   }
@@ -308,7 +311,7 @@ function waxknight(g, e, dt, d, ang, go, speed) {
 }
 
 function lampthief(g, e, dt, d, ang, go, speed) {
-  const W = waxOf(g);
+  const W = waxOf(g), reach = 2.9 * championReach(e);
   if (e.st === 'chase') {
     const pal = champion(e, g.foes);
     if (e.m.carry) {
@@ -339,12 +342,12 @@ function lampthief(g, e, dt, d, ang, go, speed) {
       dropFlame(g, q.x, q.z, { x: e.x, z: e.z });
       return;
     }
-    if (d > 2.3) go(ang, speed * 0.8);
+    if (d > reach - 0.6) go(ang, speed * 0.8);
     else if (e.cd <= 0 && g.may(e, 'melee')) {
       e.face = ang;
       e.m.move = 'blow';
       e.deed = { move: 'claws' };
-      g.wind(e, 0.72, 'cone', { r: 2.9, half: 0.7, yaw: ang });
+      g.wind(e, 0.72, 'cone', { r: reach, half: 0.7, yaw: ang, track: follow(e) });
     }
     return;
   }
@@ -361,8 +364,8 @@ function lampthief(g, e, dt, d, ang, go, speed) {
     }
     return rest(g, e, 0.5, 1.6);
   }
-  g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= 2.9 && Math.abs(((atan2(x - e.x, z - e.z) - e.face + PI * 3) % (PI * 2)) - PI) <= 0.7, e.dmg, undefined, 'claws');
-  g.fx.slash(e.x, 0.9, e.z, e.face, 2.9, 1.3, -1, { c: 0xff684e, c2: HOT, dur: 0.22 });
+  g.blow(e, (x, z) => hypot(x - e.x, z - e.z) <= reach && Math.abs(((atan2(x - e.x, z - e.z) - e.face + PI * 3) % (PI * 2)) - PI) <= 0.7, e.dmg, undefined, 'claws');
+  g.fx.slash(e.x, 0.9, e.z, e.face, reach, 1.4, -1, { c: 0xff684e, c2: HOT, dur: 0.22 });
   sfx('swing', 0.8, g.pan(e.x));
   rest(g, e, 0.7, 1.7);
 }

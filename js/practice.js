@@ -19,6 +19,8 @@ const traits = {
   sentinel: 'aegis', solarius: 'blaze', seraph: 'quick', bellbearer: 'aegis',
   usher: 'quick', keeper: 'aegis', mason: 'blaze',
   cherub: 'blaze', gardener: 'aegis', graft: 'quick',
+  porter: 'aegis', wickrunner: 'quick', waxknight: 'blaze', lampthief: 'quick',
+  prefect: 'blaze', page: 'aegis', imp: 'quick', stall: 'aegis',
 };
 const pairs = new Map(CHAMPION_KINDS.map(kind => ['champion-' + kind, kind]));
 export const championKind = id => pairs.get(id);
