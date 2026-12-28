@@ -60,6 +60,12 @@ export class Turn {
       return tick(Math.min(1, elapsed / duration), dt) !== false && elapsed < duration;
     });
   }
+  // An on-hit counter can kill the boss or cut the Widow down before
+  // blow() returns. Only the turn still in control can finish its move.
+  impact(inside, damage, move, result) {
+    const hit = this.g.blow(this.e, inside, this.e.dmg * damage, 'boss', move);
+    if (result && this.live()) result(hit);
+  }
   // Fixed danger circle, with optional counterplay on impact.
   pulse(position, r = 3, delay = 1, damage = 1, result) {
     const { g, e, move } = this, { x, z } = position;
@@ -68,8 +74,7 @@ export class Turn {
       this.strike();
       land(g, e, x, z, r);
       sfx('boom', 0.55, g.pan(x));
-      const hit = g.blow(e, (a, b) => hypot(a - x, b - z) <= r, e.dmg * damage, 'boss', move);
-      result?.(hit);
+      this.impact((a, b) => hypot(a - x, b - z) <= r, damage, move, result);
     });
   }
   line(from, to, width = 3, delay = 1, damage = 1, result) {
@@ -82,8 +87,7 @@ export class Turn {
       this.strike();
       strike(g, e, a, b, width);
       sfx('swing', 0.55, g.pan(a.x));
-      const hit = g.blow(e, (x, z) => between({x, z}, a, b, width / 2), e.dmg * damage, 'boss', move);
-      result?.(hit);
+      this.impact((x, z) => between({x, z}, a, b, width / 2), damage, move, result);
     });
   }
   // Red lanes cover the full court along one axis. Leave a traversable gap.
@@ -126,6 +130,7 @@ export class Turn {
           touched = inside(g.p.x, g.p.z);
           if (touched) gore(g, e, yaw);
           hit = g.blow(e, inside, e.dmg * 1.2, 'boss', move) || (touched && g.practice?.safe && !(g.p.inv > 0));
+          if (!this.live()) return false;
         }
         if (u === 1) {
           land(g, e, e.x, e.z, width);
@@ -146,6 +151,7 @@ export class Turn {
     } });
     this.at(delay, () => {
       g.blow(e, (x, z) => hypot(x - spot.x, z - spot.z) > r, e.dmg * 1.25);
+      if (!this.live()) return;
       g.fx.ring(spot.x, spot.z, r, SHADE);
       sfx('big', 0.5);
       if (collapse) this.pulse(spot, r, 0.95);

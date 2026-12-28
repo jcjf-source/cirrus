@@ -449,11 +449,21 @@ export function baseStats(slot, base, il) {
 // Practice comparisons use exactly the same bases, scaling and affix pools.
 // Midpoint rolls isolate a build change without seeding the combat RNG.
 export function referenceRare(il, slot, template, priority) {
+  return referenceItem(il, 2, slot, template, priority);
+}
+
+export function referenceMythic(il, myth, priority) {
+  const it = referenceItem(il, 3, myth.slot, myth, priority);
+  it.myth = myth.id;
+  return it;
+}
+
+function referenceItem(il, rarity, slot, template, priority) {
   const mid = (a, b) => (a + b) / 2;
-  const it = rollBase(il, 2, slot, template?.base ?? 0, 0, null, mid);
+  const it = rollBase(il, rarity, slot, template?.base ?? 0, 0, null, mid);
   if (template) it.name = template.name;
   const pool = affixPool(slot);
-  const lines = [...new Set([...priority, ...pool])].filter(k => pool.includes(k)).slice(0, 3);
+  const lines = [...new Set([...priority, ...pool])].filter(k => pool.includes(k)).slice(0, rarity === 3 ? 4 : 3);
   for (const k of lines) it.st[k] = scaled(k, mid(AFF[k][0], AFF[k][1]), il);
   return it;
 }

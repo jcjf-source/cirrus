@@ -19,6 +19,10 @@ export async function checkPowers({ g, arena, place, wait, step, check }) {
   const s = g.stats();
   s.max = s.min;
   s.evade = 0;
+  // One Perfect Blow still allows skill crits. Fix the seven Nightfall
+  // rolls so the exact Debt comparison below cannot vary between runs.
+  check(!s.crit && s.skillcrit > 0, 'One Perfect Blow keeps the critical chance of skills');
+  s.skillcrit = 0;
   g.practice.safe = false;
   place(p, 0, 0);
   place(e, 0, 2);
@@ -70,6 +74,9 @@ export async function checkPowers({ g, arena, place, wait, step, check }) {
     'Debt stays on the paid Nightfall and all six later strikes');
   check(whirl?.hits > 0 && verdict?.damage === Math.round(base * 2), 'A free sword cast alongside Nightfall gets no Debt bonus');
   check(bleed?.hits === 8, 'Hit pause preserves all eight bleed ticks');
+  s.skillcrit = 1;
+  g.hit(e, 1, { src: 'night', knock: 0 });
+  check(night.crits === 1, 'Nightfall can still crit with One Perfect Blow');
 
   const crits = g.report.crits;
   g.startDodge();

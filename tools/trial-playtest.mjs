@@ -2,12 +2,14 @@
 // a mobile boss. This is a wiring check. Neither the inputs nor the frame
 // durations stand in for a player's timing or a real device's performance.
 import { practiceCrew } from '../js/practice.js';
-import { TRIAL_BUILDS, trialOf } from '../js/trials.js';
+import { TRIAL_BUILDS, MYTHIC_BUILDS, trialOf } from '../js/trials.js';
 import { decode } from '../js/saves.js';
 
 const rotation = {
   plain: [], finish: ['roar'], quake: ['leap', 'fissure'], spin: ['chain', 'roar', 'whirl'],
   bleed: ['roar', 'chain', 'whirl'], night: ['roar', 'chain', 'night'],
+  sever: ['attack', 'chain', 'roar', 'chain'], toll: ['night', 'fissure', 'chain'],
+  thunder: ['roar', 'leap', 'fissure'], thread: ['dodge', 'attack', 'leap', 'attack'],
 };
 
 export async function trialPlaytest({ eclipse = false } = {}) {
@@ -19,19 +21,24 @@ export async function trialPlaytest({ eclipse = false } = {}) {
   const step = () => g.step(1 / 30);
   try {
     for (const target of ['fountain', 'doves']) {
-      for (const kit of ['plain', ...Object.keys(TRIAL_BUILDS)]) {
+      for (const kit of ['plain', ...Object.keys(TRIAL_BUILDS), ...Object.keys(MYTHIC_BUILDS)]) {
+        const mythic = MYTHIC_BUILDS[kit], level = mythic ? 40 : 11, temper = mythic ? 6 : 0;
         const check = (ok, message) => { if (!ok) throw Error(kit + ' / ' + target + ' · ' + message); };
         const { preview, drill, account: { heroes: [hero] } } = practiceCrew(target);
         g.paused = true;
         await new Promise(resolve => setTimeout(resolve));
-        Object.assign(g.practice, { preview, drill, safe: true, kit, level: 11, eclipse });
+        Object.assign(g.practice, { preview, drill, safe: true, kit, level, temper, eclipse });
         await g.invite(hero);
         g.sail({ ...hero, drill });
         g.summon();
         g.paused = false;
         Object.assign(g.in, { attack: false, whirl: false, mx: 0, my: 0 });
         const r = g.report;
-        check(g.s.lvl === 11 && r.profile.name === trialOf(kit).name, 'wrong build');
+        check(g.s.lvl === level && r.profile.name === trialOf(kit).name, 'wrong build');
+        if (mythic) {
+          check(r.profile.stars.length === level && g.s.talents[mythic.key], 'missing keystone');
+          check(g.s.gear.sword.temper === temper && Object.values(g.s.gear).every(it => it.myth), 'missing mythics or temper');
+        }
         if (kit !== 'plain') check(g.s.socket?.eclipse === eclipse, 'wrong fragment face');
         for (let i = 0; i < 160; i++) {
           step();
@@ -56,7 +63,7 @@ export async function trialPlaytest({ eclipse = false } = {}) {
           check(Number.isFinite(p.hp + p.x + p.z + r.damage + r.seconds), 'invalid actor or report');
         }
         check(r.hits > 0 && r.damage > 0 && !g.p.dead, 'no damage landed');
-        check(g.s.lvl === 11 && g.s.xp === 0, 'fixed level drift');
+        check(g.s.lvl === level && g.s.xp === 0, 'fixed level drift');
         check(Math.abs(Object.values(r.outgoing).reduce((sum, q) => sum + q.damage, 0) - r.damage) < 0.001, 'credit mismatch');
         decode(JSON.stringify(g.account));
         results.push({ target, kit, hits: r.hits, sources: Object.keys(r.outgoing) });
