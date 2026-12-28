@@ -1,167 +1,212 @@
-// The star chart. x, y sit on a 100 x 100 sky, st = stats granted, key = a keystone that gives something and takes something.
-// Six arms leave the middle: the Brute (c), the Storm (t), the Eclipse (e), the Butcher (b), the Crowd (w) and the Road (d).
+// Six arms of thirteen stars around Duskborn. Each link is stored once and
+// can be followed in either direction. IDs and existing links are part of
+// saved builds. A keystone trades one advantage for another.
 export const ARMS = { c: 'The Brute', t: 'The Storm', e: 'The Eclipse', b: 'The Butcher', w: 'The Crowd', d: 'The Road' };
 export const TALENTS = {
-  root: { name: 'Duskborn', x: 50, y: 52, text: 'Where every gladiator begins.', to: ['c1', 't1', 'e1', 'b1', 'w1', 'd1'] },
+  root: { name: 'Duskborn', x: 70, y: 70, text: 'Where every gladiator begins.', to: ['c1', 't1', 'e1', 'b1', 'w1', 'd1'] },
 
-  c1: { name: 'Broad Back', x: 38, y: 58, text: '+10% damage', st: { inc: 0.1 }, to: ['c2', 'c3'] },
-  c2: { name: 'Arena Scars', x: 33, y: 68, text: '+30 life', st: { life: 30 }, to: ['c4'] },
+  c1: { name: 'Broad Back', x: 59.6, y: 76, text: '+10% damage', st: { inc: 0.1 }, to: ['c2', 'c3'] },
+  c2: { name: 'Arena Scars', x: 54, y: 86.2, text: '+30 life', st: { life: 30 }, to: ['c4', 'c8'] },
   c3: {
-    name: 'Heavy Hands',
-    x: 26,
-    y: 57,
-    big: 1,
+    name: 'Heavy Hands', x: 48, y: 75.8, big: 1,
     text: 'Earthsplitter and Eclipse Leap deal 30% more damage',
-    st: { s_fissure: 0.3, s_leap: 0.3 },
-    to: ['c5'],
+    st: { s_fissure: 0.3, s_leap: 0.3 }, to: ['c5', 'c8'],
   },
-  c4: { name: 'Plated', x: 23, y: 74, text: '+30 armour', st: { armour: 30 }, to: ['c6', 'c7'] },
-  c5: { name: 'Long Reach', x: 15, y: 59, text: '+15% area of effect', st: { area: 0.15 }, to: ['cK', 'c6'] },
-  c6: { name: 'Old Grudges', x: 11, y: 69, text: '+20% damage to champions and bosses', st: { bossd: 0.2 }, to: [] },
-  c7: { name: 'Thick Skull', x: 16, y: 81, text: '+8% more life', st: { lifep: 0.08 }, to: ['hK'] },
+  c4: { name: 'Plated', x: 46.6, y: 97.4, text: '+30 armour', st: { armour: 30 }, to: ['c6', 'c7'] },
+  c5: { name: 'Long Reach', x: 34.6, y: 76.6, text: '+15% area of effect', st: { area: 0.15 }, to: ['cK', 'c6', 'c9'] },
+  c6: { name: 'Old Grudges', x: 31.9, y: 92, text: '+20% damage to champions and bosses', st: { bossd: 0.2 }, to: ['c11'] },
+  c7: { name: 'Thick Skull', x: 40.4, y: 106.7, text: '+8% more life', st: { lifep: 0.08 }, to: ['hK', 'c10'] },
+  c8: { name: 'Weighted Edge', x: 42.3, y: 86, text: '+25% damage with fully charged third swings', st: { charged: 0.25 }, to: ['c6'] },
+  c9: { name: 'Opening Gambit', x: 21.5, y: 76, text: '+30% damage to enemies at 95% life or above', st: { full: 0.3 }, to: ['cK', 'b5'] },
+  c10: {
+    name: 'Payback', x: 33.4, y: 116.5, big: 1,
+    text: 'For 4 seconds after taking damage, Earthsplitter and Eclipse Leap deal 45% more damage',
+    st: { payback: 1 }, to: ['hK', 'd10'],
+  },
+  c11: { name: 'Fault Line', x: 22.4, y: 97.5, text: 'Earthsplitter costs 5 less Umbra', st: { less_fissure: 5 }, to: ['cK', 'hK'] },
   cK: {
-    name: 'Executioner',
-    x: 7,
-    y: 46,
-    key: 1,
-    text: 'Enemies below 30% life take 60% more damage from you. All others take 10% less',
-    st: { execute: 0.6, headsman: 1 },
-    to: [],
+    name: 'Executioner', x: 13.4, y: 90, key: 1,
+    text: 'Enemies below 40% life take 80% more damage from you. All others take 8% less',
+    st: { headsman: 1 }, to: [],
   },
   hK: {
-    name: 'Immovable',
-    x: 8,
-    y: 85,
-    key: 1,
-    text: 'You take 25% less damage and nothing pushes you. Your dodge takes twice as long to return',
-    st: { immovable: 1 },
-    to: [],
+    name: 'Immovable', x: 21.3, y: 109.7, key: 1,
+    text: 'You take 25% less damage from ordinary hits and ignore knockback. Dodge charges take 50% longer to return',
+    st: { immovable: 1 }, to: [],
   },
 
-  t1: { name: 'Quick Wrists', x: 62, y: 58, text: '+7% attack speed', st: { aspd: 0.07 }, to: ['t2', 't3'] },
-  t2: { name: 'Windrunner', x: 67, y: 68, text: '+7% movement speed', st: { ms: 0.07 }, to: ['t4'] },
+  t1: { name: 'Quick Wrists', x: 80.4, y: 76, text: '+7% attack speed', st: { aspd: 0.07 }, to: ['t2', 't3'] },
+  t2: { name: 'Windrunner', x: 86, y: 86.2, text: '+7% movement speed', st: { ms: 0.07 }, to: ['t4', 't8'] },
   t3: {
-    name: 'Eye of the Storm',
-    x: 74,
-    y: 56,
-    big: 1,
+    name: 'Eye of the Storm', x: 92, y: 75.8, big: 1,
     text: 'Whirlwind costs 40% less, and you take 20% less damage while spinning',
-    st: { stormeye: 1 },
-    to: ['t5'],
+    st: { stormeye: 1 }, to: ['t5', 't8'],
   },
-  t4: { name: 'Keen Edge', x: 77, y: 74, text: '+7% critical chance', st: { crit: 0.07 }, to: ['t6', 't7'] },
-  t5: { name: 'Hungry Blade', x: 85, y: 58, text: '+30% Umbra from attacks', st: { gain: 0.3 }, to: ['tK', 't6'] },
-  t6: { name: 'Second Thoughts', x: 89, y: 69, text: '+10% chance for a swing to strike twice', st: { echo: 0.1 }, to: [] },
-  t7: { name: 'Sure Feet', x: 84, y: 81, text: '+20% damage for 3 seconds after a dodge', st: { afterd: 0.2 }, to: ['pK'] },
+  t4: { name: 'Keen Edge', x: 93.4, y: 97.4, text: '+7% critical chance', st: { crit: 0.07 }, to: ['t6', 't7'] },
+  t5: { name: 'Hungry Blade', x: 105.4, y: 76.6, text: '+30% Umbra from attacks', st: { gain: 0.3 }, to: ['tK', 't6', 't9'] },
+  t6: { name: 'Second Thoughts', x: 108.1, y: 92, text: '+10% chance for a swing to strike twice', st: { echo: 0.1 }, to: ['t11'] },
+  t7: { name: 'Sure Feet', x: 99.6, y: 106.7, text: '+20% damage for 3 seconds after a dodge', st: { afterd: 0.2 }, to: ['pK', 't10'] },
+  t8: { name: 'Crosswind', x: 97.7, y: 86, text: '+30% Whirlwind damage', st: { s_whirl: 0.3 }, to: ['t6'] },
+  t9: { name: 'Tailwind', x: 118.5, y: 76, big: 1, text: 'Dodging restores 12 Umbra', st: { rollgain: 12 }, to: ['tK', 'w5'] },
+  t10: {
+    name: 'Measured Tempo', x: 106.6, y: 116.5,
+    text: 'You have 0.6 seconds longer between swings to continue a combo',
+    st: { combo: 0.6 }, to: ['pK', 'd11'],
+  },
+  t11: { name: 'Thunderhead', x: 117.6, y: 97.5, text: '+25% critical damage', st: { critd: 0.25 }, to: ['tK', 'pK'] },
   tK: {
-    name: 'Perpetual Motion',
-    x: 93,
-    y: 45,
-    key: 1,
+    name: 'Perpetual Motion', x: 126.6, y: 90, key: 1,
     text: 'Dodge holds two charges. Your next sword swing within 3 seconds of a dodge always crits. You have 10% less life',
-    st: { motion: 1, lifep: -0.1 },
-    to: [],
+    st: { motion: 1, lifep: -0.1 }, to: [],
   },
   pK: {
-    name: 'One Perfect Blow',
-    x: 92,
-    y: 85,
-    key: 1,
-    text: 'The third blow of every combo deals 150% more damage. You lose all random critical chance',
-    st: { perfect: 1 },
-    to: [],
+    name: 'One Perfect Blow', x: 118.7, y: 109.7, key: 1,
+    text: 'The third swing of every combo deals 150% more damage. Only skills can score random critical hits',
+    st: { perfect: 1 }, to: [],
   },
 
-  e1: { name: 'Sip of Dusk', x: 50, y: 41, text: '+3 life on hit', st: { loh: 3 }, to: ['e2', 'e3'] },
-  e2: { name: 'Short Days', x: 42, y: 32, text: '10% faster cooldowns', st: { cdr: 0.1 }, to: ['e4'] },
+  e1: { name: 'Sip of Dusk', x: 70, y: 58, text: '+3 life on hit', st: { loh: 3 }, to: ['e2', 'e3'] },
+  e2: { name: 'Short Days', x: 64, y: 48, text: '10% faster cooldowns', st: { cdr: 0.1 }, to: ['e4', 'e7', 'e8'] },
   e3: {
-    name: 'Fed by Shadow',
-    x: 58,
-    y: 31,
-    big: 1,
+    name: 'Fed by Shadow', x: 76, y: 48, big: 1,
     text: 'Each kill restores 3% of your life. The small ones count for a quarter',
-    st: { killheal: 0.03 },
-    to: ['e5'],
+    st: { killheal: 0.03 }, to: ['e5', 'e8', 'e9'],
   },
-  e4: { name: 'Cruel Hour', x: 40, y: 20, text: '+30% critical damage', st: { critd: 0.3 }, to: ['eK', 'e6'] },
-  e5: { name: 'Starless', x: 60, y: 20, text: 'Nightfall deals 30% more damage', st: { s_night: 0.3 }, to: ['eK', 'e6'] },
-  e6: { name: 'Dark Adapted', x: 50, y: 23, text: '+1.5 Umbra a second', st: { umr: 1.5 }, to: [] },
+  e4: { name: 'Cruel Hour', x: 60, y: 27, text: '+30% critical damage', st: { critd: 0.3 }, to: ['eK', 'e6', 'e10'] },
+  e5: { name: 'Starless', x: 80, y: 27, text: 'Nightfall deals 30% more damage', st: { s_night: 0.3 }, to: ['eK', 'e6', 'e11', 'eK2'] },
+  e6: { name: 'Dark Adapted', x: 70, y: 27, text: '+1.5 Umbra a second', st: { umr: 1.5 }, to: [] },
+  e7: { name: 'Moonstone', x: 56, y: 36, text: '+5% critical chance', st: { crit: 0.05 }, to: ['e4'] },
+  e8: { name: 'Dusk Drinker', x: 70, y: 38, text: '+20% Umbra from attacks', st: { gain: 0.2 }, to: ['e6'] },
+  e9: { name: 'Black Sun', x: 84, y: 36, text: 'Nightfall costs 10 less Umbra', st: { less_night: 10 }, to: ['e5'] },
+  e10: { name: 'Lifeline', x: 51, y: 18, text: 'Gain 5 extra life on hit while below 60% life', st: { lifeline: 5 }, to: ['eK'] },
+  e11: {
+    name: 'Moonlit Steel', x: 89, y: 18, big: 1,
+    text: 'Your sword swings deal 25% more damage for 5 seconds after casting Nightfall',
+    st: { moonlit: 1 }, to: ['eK2'],
+  },
   eK: {
-    name: 'Total Eclipse',
-    x: 50,
-    y: 8,
-    key: 1,
-    text: 'Below half life you deal 35% more damage and take 20% less. You no longer mend between fights',
-    st: { eclipse: 1 },
-    to: [],
+    name: 'Total Eclipse', x: 58, y: 7, key: 1,
+    text: 'Below 60% life you deal 40% more damage and take 20% less from ordinary hits. You lose the extra mending between fights',
+    st: { eclipse: 1 }, to: [],
+  },
+  eK2: {
+    name: 'Midnight Toll', x: 82, y: 7, key: 1,
+    text: 'Every 10 Umbra other skills cost cuts 1 second from Nightfall’s cooldown, even if paid in life. Those skills deal 10% less damage',
+    st: { toll: 1 }, to: [],
   },
 
-  b1: { name: 'Loose Ends', x: 38, y: 45, text: '+10% chance to cause bleeding', st: { bleedc: 0.1 }, to: ['b2'] },
-  b2: { name: 'Salted Wounds', x: 28, y: 41, text: 'Bleeding hurts 40% more', st: { bleedm: 0.4 }, to: ['b3', 'b4'] },
+  b1: { name: 'Loose Ends', x: 59.6, y: 64, text: '+10% chance to cause bleeding', st: { bleedc: 0.1 }, to: ['b2', 'b7'] },
+  b2: { name: 'Salted Wounds', x: 54, y: 53.8, text: 'Bleeding hurts 40% more', st: { bleedm: 0.4 }, to: ['b3', 'b4', 'b8'] },
   b3: {
-    name: 'Hook and Haul',
-    x: 25,
-    y: 28,
-    big: 1,
+    name: 'Hook and Haul', x: 47.1, y: 41.7, big: 1,
     text: 'Black Chain deals 40% more damage and comes back 30% sooner',
-    st: { s_chain: 0.4, cd_chain: 0.3 },
-    to: ['b6'],
+    st: { s_chain: 0.4, cd_chain: 0.3 }, to: ['b6', 'b8'],
   },
-  b4: { name: 'Bristling', x: 16, y: 38, text: '+60% weapon damage to nearby enemies when you are struck', st: { thorns: 0.6 }, to: ['b5'] },
-  b5: { name: 'Finisher', x: 11, y: 28, text: '+15% damage to enemies below 30% life', st: { execute: 0.15 }, to: ['bK'] },
-  b6: { name: 'Know Where to Cut', x: 27, y: 17, text: '+25% critical damage', st: { critd: 0.25 }, to: ['bK', 'e4'] },
+  b4: { name: 'Bristling', x: 34.1, y: 64.3, text: '+60% weapon damage to nearby enemies when you are struck', st: { thorns: 0.6 }, to: ['b5'] },
+  b5: { name: 'Finisher', x: 23.4, y: 62.7, text: '+15% damage to enemies below 30% life', st: { execute: 0.15 }, to: ['bK', 'b10'] },
+  b6: { name: 'Know Where to Cut', x: 40.4, y: 33.3, text: '+25% critical damage', st: { critd: 0.25 }, to: ['bK', 'e4', 'b11', 'bK2'] },
+  b7: { name: 'Incision', x: 48, y: 64.2, text: '+14% chance to cause bleeding', st: { bleedc: 0.14 }, to: ['b4'] },
+  b8: { name: 'On the Scent', x: 41.4, y: 53.5, text: '+15% movement speed for 3 seconds after a kill', st: { rush: 0.15 }, to: ['b9', 'b4'] },
+  b9: {
+    name: 'Twist the Knife', x: 31.9, y: 48, big: 1,
+    text: 'Your sword swings deal 15% more damage to bleeding enemies',
+    st: { twist: 0.15 }, to: ['b5', 'b6'],
+  },
+  b10: {
+    name: 'Barbed Plate', x: 12.7, y: 61.2,
+    text: '+2 life on hit and +40% weapon damage to nearby enemies when struck',
+    st: { loh: 2, thorns: 0.4 }, to: ['bK'],
+  },
+  b11: { name: 'Deep Cut', x: 33.7, y: 24.8, big: 1, text: 'The third swing of a combo always causes bleeding', st: { deepcut: 1 }, to: ['bK2'] },
   bK: {
-    name: 'Blood Price',
-    x: 16,
-    y: 11,
-    key: 1,
-    text: 'Skills cost life instead of Umbra: 3% of your life for every 10. Skills deal 40% more damage',
-    st: { blood: 1 },
-    to: [],
+    name: 'Blood Price', x: 9.4, y: 48.9, key: 1,
+    text: 'Skills deal 40% more damage and cost life instead of Umbra. Pay 2% of your life for every 10 Umbra',
+    st: { blood: 1 }, to: [],
+  },
+  bK2: {
+    name: 'Severance', x: 21.4, y: 28.1, key: 1,
+    text: 'Black Chain consumes existing bleeds to deal twice their remaining damage at once. It costs 10 more Umbra',
+    st: { sever: 1 }, to: [],
   },
 
-  w1: { name: 'Applause', x: 62, y: 45, text: 'Crowd’s Roar lasts 25% longer', st: { roard: 0.25 }, to: ['w2'] },
-  w2: { name: 'Good Odds', x: 72, y: 41, text: '+12% better loot', st: { luck: 0.12 }, to: ['w3', 'w4'] },
-  w3: { name: 'Bread and Circuses', x: 75, y: 27, big: 1, text: 'Kills refill Duskwater twice as fast', st: { sipx: 1 }, to: ['w6'] },
-  w4: { name: 'Deep Pockets', x: 84, y: 38, text: '+30% Dusk shards found', st: { shards: 0.3 }, to: ['w5'] },
+  w1: { name: 'Applause', x: 80.4, y: 64, text: 'Crowd’s Roar lasts 25% longer', st: { roard: 0.25 }, to: ['w2', 'w7'] },
+  w2: { name: 'Good Odds', x: 86, y: 53.8, text: '+12% better loot', st: { luck: 0.12 }, to: ['w3', 'w4', 'w8'] },
+  w3: { name: 'Bread and Circuses', x: 92.9, y: 41.7, big: 1, text: 'Kills refill Duskwater twice as fast', st: { sipx: 1 }, to: ['w6', 'w8'] },
+  w4: { name: 'Deep Pockets', x: 105.9, y: 64.3, text: '+30% Dusk shards found', st: { shards: 0.3 }, to: ['w5'] },
   w5: {
-    name: 'Showman',
-    x: 89,
-    y: 28,
+    name: 'Showman', x: 116.6, y: 62.7,
     text: '+4% damage for each enemy within 6 metres, up to 24%',
-    st: { crowd: 0.04 },
-    to: ['wK'],
+    st: { crowd: 0.04 }, to: ['wK', 'w10'],
   },
-  w6: { name: 'Encore, Encore', x: 73, y: 17, text: 'Crowd’s Roar comes back 25% sooner', st: { cd_roar: 0.25 }, to: ['wK', 'e5'] },
+  w6: {
+    name: 'Encore, Encore', x: 99.6, y: 33.3,
+    text: 'Crowd’s Roar comes back 25% sooner',
+    st: { cd_roar: 0.25 }, to: ['wK', 'e5', 'w11', 'wK2'],
+  },
+  w7: { name: 'Private Duel', x: 92, y: 64.2, text: '+12% damage when exactly one enemy is within 6 metres', st: { duel: 0.12 }, to: ['w4'] },
+  w8: { name: 'Full Lungs', x: 98.6, y: 53.5, text: 'Crowd’s Roar restores 20 more Umbra', st: { roargain: 20 }, to: ['w9', 'w4'] },
+  w9: {
+    name: 'Second Wind', x: 108.1, y: 48, big: 1,
+    text: 'Casting Crowd’s Roar restores one dodge charge',
+    st: { secondwind: 1 }, to: ['w5', 'w6'],
+  },
+  w10: {
+    name: 'Rich Patrons', x: 127.3, y: 61.2,
+    text: '+8% better loot and +15% Dusk shards found',
+    st: { luck: 0.08, shards: 0.15 }, to: ['wK'],
+  },
+  w11: { name: 'A Toast', x: 106.3, y: 24.8, text: 'Drinking a flask restores 30 Umbra', st: { toast: 30 }, to: ['wK2'] },
   wK: {
-    name: 'The Crowd’s Darling',
-    x: 82,
-    y: 11,
-    key: 1,
-    text: 'Kills extend Crowd’s Roar by 1 second, up to 12 seconds remaining. While it is silent you deal 15% less damage',
-    st: { darling: 1 },
-    to: [],
+    name: 'The Crowd’s Darling', x: 130.6, y: 48.9, key: 1,
+    text: 'Deal 15% more damage during Crowd’s Roar and 10% less in silence. Kills and perfect dodges extend Roar by 1 second, up to 12 seconds remaining',
+    st: { darling: 1 }, to: [],
+  },
+  wK2: {
+    name: 'Bottled Thunder', x: 118.6, y: 28.1, key: 1,
+    text: 'Drinking a flask grants at least 5 seconds of Roar’s damage and attack speed bonuses. Duskwater heals 40% less',
+    st: { bottled: 1 }, to: [],
   },
 
-  d1: { name: 'The Long Road', x: 50, y: 63, text: '+20 life and +3% movement speed', st: { life: 20, ms: 0.03 }, to: ['d2', 'd3'] },
-  d2: { name: 'Light Step', x: 43, y: 70, text: 'Dodge returns 25% faster', st: { dodger: 0.25 }, to: ['d4'] },
-  d3: { name: 'Strong Water', x: 57, y: 70, text: 'Duskwater heals 30% more', st: { flaskp: 0.3 }, to: ['d5'] },
-  d4: { name: 'Not There', x: 41, y: 79, text: '+5% chance to shrug off a blow', st: { evade: 0.05 }, to: ['dK'] },
-  d5: { name: 'Quiet Breath', x: 59, y: 79, text: 'Mend 0.5% of your life every second', st: { regenp: 0.005 }, to: ['dK'] },
+  d1: { name: 'The Long Road', x: 70, y: 82, text: '+20 life and +3% movement speed', st: { life: 20, ms: 0.03 }, to: ['d2', 'd3'] },
+  d2: { name: 'Light Step', x: 64, y: 92, text: 'Dodge returns 25% faster', st: { dodger: 0.25 }, to: ['d4', 'd7', 'd8'] },
+  d3: { name: 'Strong Water', x: 76, y: 92, text: 'Duskwater heals 30% more', st: { flaskp: 0.3 }, to: ['d5', 'd8', 'd9'] },
+  d4: { name: 'Not There', x: 60, y: 113, text: '+5% chance to shrug off a blow', st: { evade: 0.05 }, to: ['dK', 'd10', 'dK2', 'd6'] },
+  d5: { name: 'Quiet Breath', x: 80, y: 113, text: 'Mend 0.5% of your life every second', st: { regenp: 0.005 }, to: ['dK', 'd11', 'd6'] },
+  d6: {
+    name: 'First Footfall', x: 70, y: 113, big: 1,
+    text: 'Your next sword swing within 3 seconds of landing Eclipse Leap always crits',
+    st: { footfall: 1 }, to: [],
+  },
+  d7: { name: 'Cover Ground', x: 56, y: 104, text: 'Eclipse Leap comes back 20% sooner', st: { cd_leap: 0.2 }, to: ['d4'] },
+  d8: { name: 'Quickstep', x: 70, y: 102, text: '+5% movement speed and 8% faster dodge recovery', st: { ms: 0.05, dodger: 0.08 }, to: ['d6'] },
+  d9: { name: 'Staying Power', x: 84, y: 104, text: '+25 life and +2 life per second', st: { life: 25, regen: 2 }, to: ['d5'] },
+  d10: { name: 'On the Turn', x: 51, y: 122, text: '+15% damage for 3 seconds after a dodge', st: { afterd: 0.15 }, to: ['dK2'] },
+  d11: {
+    name: 'Last Drop', x: 89, y: 122,
+    text: 'Your sword swings deal 15% more damage while you have no flasks left',
+    st: { lastdrop: 0.15 }, to: ['dK'],
+  },
   dK: {
-    name: 'Naked to the Sky',
-    x: 50,
-    y: 85,
-    key: 1,
+    name: 'Naked to the Sky', x: 82, y: 133, key: 1,
     text: 'You deal 40% more damage. Your armour counts for nothing',
-    st: { naked: 1 },
-    to: [],
+    st: { naked: 1 }, to: [],
+  },
+  dK2: {
+    name: 'Thread the Needle', x: 58, y: 133, key: 1,
+    text: 'A perfect dodge refunds its charge and takes 1 second off skill cooldowns. Dodge charges take 25% longer to return',
+    st: { thread: 1 }, to: [],
   },
 };
 
 // each pair of joined stars once, for drawing; walking the chart works both ways
 export const STAR_LINKS = Object.entries(TALENTS).flatMap(([a, n]) => n.to.map((b) => [a, b]));
-export const starNear = (k) => STAR_LINKS.filter((l) => l.includes(k)).map(([a, b]) => (a === k ? b : a));
+const neighbours = new Map(Object.keys(TALENTS).map(k => [k, []]));
+for (const [a, b] of STAR_LINKS) {
+  neighbours.get(a).push(b);
+  neighbours.get(b).push(a);
+}
+for (const list of neighbours.values()) Object.freeze(list);
+export const starNear = k => neighbours.get(k) || [];
 
 export function starArm(k) {
   return k === 'root' ? k : k === 'hK' ? 'c' : k === 'pK' ? 't' : k[0];
@@ -186,6 +231,74 @@ export function starPath(talents, target) {
     }
   }
   return [];
+}
+
+// Walk from Duskborn without the chosen star. Loops and paths reaching
+// across to another constellation keep all the stars they can still reach.
+export function starRefund(talents, target) {
+  if (target === 'root' || !Object.hasOwn(TALENTS, target) || !talents[target]) return [];
+  const connected = new Set(['root']);
+  for (const k of connected) {
+    for (const next of starNear(k)) if (next !== target && talents[next]) connected.add(next);
+  }
+  return [target, ...Object.keys(talents).filter(k => k !== target && talents[k] && !connected.has(k))];
+}
+
+// Preview the entire change, even if the player has too few points.
+// The confirmation and one-shot undo both require the original hero and
+// expected allocation. A save, build swap or level up cannot mint points.
+export function starPlan(hero, kind, target) {
+  const before = { ...hero.talents }, pts = hero.pts;
+  const keys = kind === 'route' ? starPath(before, target) :
+    kind === 'refund' ? starRefund(before, target) :
+    kind === 'reset' ? Object.keys(before).filter(k => k !== 'root' && before[k]) : [];
+  if (!keys.length) return null;
+  const after = { ...before };
+  for (const k of keys) {
+    if (kind === 'route') after[k] = 1;
+    else delete after[k];
+  }
+  const cost = (kind === 'route' ? 1 : -1) * keys.length;
+  const matches = (s, talents, points) => s === hero && s.pts === points &&
+    Object.keys(s.talents).length === Object.keys(talents).length &&
+    Object.keys(talents).every(k => s.talents[k] === talents[k]);
+  let pending = true, active = false;
+  return {
+    kind, target, keys, cost, after: Object.freeze(after), affordable: pts >= cost,
+    apply(s) {
+      if (!pending || pts < cost || !matches(s, before, pts)) return false;
+      s.talents = { ...after };
+      s.pts = pts - cost;
+      pending = false;
+      active = true;
+      return true;
+    },
+    undo(s) {
+      if (!active || !matches(s, after, pts - cost)) return false;
+      s.talents = before;
+      s.pts = pts;
+      active = false;
+      return true;
+    },
+  };
+}
+
+// Taking off a star or switching builds never grants a fresh roll. Keep
+// progress on an empty pool and discard only charge capacity that was lost.
+export function syncStarEffects(p, stats, powers) {
+  if (!p) return;
+  if (!stats.motion && p.dodges >= 1) {
+    p.dodges = 1;
+    p.dodgeT = 0;
+  }
+  if (p.sureFrom && !stats[p.sureFrom]) {
+    p.sure = false;
+    p.sureT = 0;
+    p.sureFrom = '';
+  }
+  if (!powers) return;
+  if (!stats.payback) powers.payback = 0;
+  if (!stats.moonlit) powers.moonlit = 0;
 }
 
 // Arrow keys move across the drawing. Prefer a nearby star in the requested

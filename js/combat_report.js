@@ -11,7 +11,7 @@ const history = new WeakMap();
 export const reportsOf = hero => history.get(hero) || [];
 export const REPORT_LIMIT = 6;
 const labels = {
-  blade: 'Sword swings', heavy: 'Heavy swings', execute: 'Executions', bleed: 'Bleeding',
+  blade: 'Sword swings', heavy: 'Heavy swings', execute: 'Executions', bleed: 'Bleeding', severance: 'Severance',
   effects: 'Other effects', slam: 'Wall impacts', shard: 'Shrapnel',
   borrowed: 'Borrowed Hands', link: 'Shared Suffering',
   verse: 'Second Verse', splinter: 'Shrapnel Saints', ash: 'Falling Candles', miracle: 'Patron miracle',

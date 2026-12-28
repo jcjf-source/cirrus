@@ -159,6 +159,7 @@ export function tendWax(g, dt) {
     f.age += dt;
     if (loose(f) && gap(p, f) < 1.1) {
       take(g, f);
+      p.sureFrom = '';
       p.sure = true;
       p.sureT = 7;
       g.num(p, 'Kindled', 'heal');

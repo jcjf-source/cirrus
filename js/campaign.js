@@ -163,6 +163,7 @@ export const Campaign = (Base) =>
           for (const id in p.cds) p.cds[id] = Math.max(0, p.cds[id] - 2);
           return;
         case 'duel':
+          p.sureFrom = '';
           p.sure = true;
           p.sureT = 4;
           p.dodges = Math.min(st.motion ? 2 : 1, p.dodges + 1);
@@ -269,20 +270,20 @@ export const Campaign = (Base) =>
       const fraction = this.p ? Math.min(1, this.p.hp / this.st.life) : 1;
       this.stats();
       if (this.p) this.p.hp = fraction * this.st.life;
+      D.syncStarEffects(this.p, this.st, this.pw);
     }
     chart(k) {
       if (!this.canChart(k)) return false;
-      this.s.talents[k] = 1;
-      this.s.pts--;
+      return this.applyStarPlan(D.starPlan(this.s, 'route', k));
+    }
+    applyStarPlan(plan, undo = false) {
+      if (!plan || !(undo ? plan.undo(this.s) : plan.apply(this.s))) return false;
       this.refreshStarStats();
-      sfx('star');
+      sfx((plan.cost > 0) !== undo ? 'star' : 'refundstars');
       this.save();
       return true;
     }
     resetStars() {
-      this.s.pts += Object.keys(this.s.talents).filter((k) => k !== 'root').length;
-      this.s.talents = { root: 1 };
-      this.refreshStarStats();
-      this.save();
+      return this.applyStarPlan(D.starPlan(this.s, 'reset'));
     }
   };
