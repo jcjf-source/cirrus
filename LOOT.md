@@ -103,11 +103,15 @@ Open **Gear → Stats** to inspect your Gladiator. Expand a stat to see the item
 
 ## Saved builds
 
-Choose **Gear → Builds** to save up to three named builds per Gladiator. The preview shows the outfit, permanent stat changes, active sets, stars, skill modifiers and fragment face. Equipping a build preserves your current life percentage, Umbra and cooldowns. Points earned since you saved it remain available.
+Choose **Gear → Builds** to save up to six named builds per Gladiator. The preview shows the outfit, permanent stat changes, active sets, stars, skill modifiers and fragment face. Equipping a build preserves your current life percentage, Umbra and cooldowns. Points earned since you saved it remain available.
 
-Builds share the actual items. Raising or tempering a sword improves it everywhere you saved it. The **In builds** filter and item cards show which pieces are protected. You can wear them freely. Replace or forget every build that uses a piece before scrapping it or using it as a graft donor.
+**Full build** restores all four parts. **Gear** changes just your outfit. **Stars** tries a route on your current gear. **Skills** switches skill modifiers and the fragment together. Check the preview before equipping. **Copy** starts a separate version in the first open slot. **Replace** overwrites the entire saved build with what you are wearing.
 
-If the bag is full, spare pieces go to the **Ship’s hold** on the Firmament. You can equip a saved build directly from the hold. If a saved item is missing, that build stays unavailable until you replace it. The rest of the crew remains playable.
+**Edit gear** or tap a saved piece to choose a replacement from your bag, the hold or your current outfit. Search by name, power or affix. The percentages estimate the change against your draft. **Compare stats** checks all your edits against the original build, including its stars and set bonuses. Save to update the build while keeping your current outfit. A missing piece or a duplicate item number can be fixed here without redoing the whole build.
+
+**Use in builds** on a gear card or in **Manage gear** assigns one item to several saved outfits. Check the boxes for the builds you want to change. Raising or tempering a sword improves it everywhere you saved it. The **In builds** filter and item cards show which pieces are protected. You can wear them freely. Remove a piece from every build before scrapping it or using it as a graft donor.
+
+If the bag is full, spare pieces go to the **Ship’s hold** on the Firmament. You can equip a saved build directly from the hold. Stars and skills remain usable even if a saved piece is missing.
 
 The optional build list travels in the existing version 2 save and crew export. Practice keeps builds only while the tab is open. Saving or equipping a build selects **Keep gear** for the next departure.
 

@@ -326,10 +326,10 @@ export const Loot = (Base) =>
       if (!quiet) sfx('equip');
       this.save();
     }
-    wearBuild(index) {
+    wearBuild(index, part) {
       const fraction = this.p ? this.p.hp / this.st.life : 1;
       const leap = this.s.mods.leap;
-      const result = applyBuild(this.s, this.conquest, index);
+      const result = applyBuild(this.s, this.conquest, index, part);
       if (!result.change) return result;
       this.stats();
       if (this.p) this.p.hp = Math.min(1, fraction) * this.st.life;

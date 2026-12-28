@@ -81,8 +81,8 @@ export function signatureText(it) {
 export function tradeoffs(hero, it, old) {
   if (old === it) return '';
   const facts = [];
-  if (old?.signature && it.signature !== old.signature) facts.push(['bad', 'Lose ' + SIGNATURES[old.signature].name]);
-  if (old?.myth && old.myth !== it.myth) facts.push(['bad', 'Lose ' + MYTHICS.find(m => m.id === old.myth).name]);
+  if (old?.signature && it.signature !== old.signature) facts.push(['bad', 'Power lost · ' + SIGNATURES[old.signature].name]);
+  if (old?.myth && old.myth !== it.myth) facts.push(['bad', 'Power lost · ' + MYTHICS.find(m => m.id === old.myth).name]);
   if (old?.set !== it.set) {
     for (const [q, lose] of [[old, true], [it, false]]) {
       const set = setOf(q);
