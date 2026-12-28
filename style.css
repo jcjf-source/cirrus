@@ -696,6 +696,35 @@ button:disabled {
     0 0 5px #0d0c10,
     0 1px 2px #0d0c10;
 }
+#skills .planted {
+  position: absolute;
+  z-index: 2;
+  left: -4px;
+  top: -5px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  background: #111319;
+  border: 1px solid #6a5d50;
+  border-radius: 50%;
+  color: #aca193;
+  box-shadow: 0 1px 4px #050509c9;
+  font: 700 14px/1 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+#skills .planted.filled {
+  background: #102624;
+  color: #dbfff8;
+  border-color: #70dfc4;
+}
+#skills .planted.filled.gold {
+  color: #ffe2a5;
+  border-color: #ffc96c;
+  background: #362516;
+}
+body.touch #skills .planted { left: 2px; top: -2px; }
 #skills em {
   white-space: nowrap;
   position: absolute;
@@ -2111,7 +2140,7 @@ body > section {
 }
 
 /* ---------- combat report ---------- */
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book) {
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book) {
   max-height: calc(100dvh - 20px - var(--st) - var(--sb));
   max-width: calc(100vw - 16px - var(--sl) - var(--sr));
   width: 950px;
@@ -2128,8 +2157,8 @@ body > section {
   font: 15px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book)[open] { display: flex; flex-direction: column; }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book)::backdrop { background: #09070be0; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book)[open] { display: flex; flex-direction: column; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book)::backdrop { background: #09070be0; }
 .report-top {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 8px 24px;
@@ -2398,7 +2427,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rise-actions #rise { min-width: 150px; }
 @media (max-width: 680px) {
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book) { height: 100dvh; font-size: 14px; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book) { height: 100dvh; font-size: 14px; }
   .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
   .report-top h2 { font-size: 19px; }
   #save-report { padding-inline: 10px; }
@@ -2421,7 +2450,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
   #dead .orb { display: none; }
   #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
   .report-top { padding-block: 4px; }
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #controls-book) { height: 100dvh; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book) { height: 100dvh; }
 }
 
 /* ---------- Practice build chooser ---------- */

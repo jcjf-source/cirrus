@@ -145,7 +145,8 @@ function mason(g, e, dt, d, ang, go, speed) {
         e.m.move = 'halo';
         g.wind(e, 1.5);
         raisePanels(g, e, plan);
-        g.tip('mason', 'Cross the gap before the jet. Your blade can break the marble.');
+        g.tip('mason', g.quiver ? 'Shoot through the marble to open a gap before the jet.' :
+          'Cross the gap before the jet. Your blade can break the marble.');
       } else {
         // No room to build here. Fire a single bolt and try another spot.
         e.m.move = 'blow';

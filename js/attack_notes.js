@@ -216,17 +216,21 @@ const threats = {
   pendulum: ['Pendulum', 'Leave the short red strip. The pendulum swings across the whole strip as it fills.'],
 };
 
-const echo = {
-  attack: 'Sword swing', execute: 'Execution', heavy: 'Heavy swing',
-  chain: SKILLS.chain.name, roar: SKILLS.roar.name, leap: SKILLS.leap.name,
-  night: SKILLS.night.name, whirl: SKILLS.whirl.name, fissure: SKILLS.fissure.name,
-};
+const echoed = id => SKILLS[id]?.name || (SKILLS.fissure.action
+  ? { attack: 'Bow shot', execute: 'Execution', heavy: 'Third shot' }
+  : { attack: 'Sword swing', execute: 'Execution', heavy: 'Heavy swing' })[id];
+function hintFor(move, hint) {
+  if (SKILLS.fissure.action && move === 'double') return 'Step clear of the red lines. Your shadow shoots down them a moment after you fire.';
+  if (SKILLS.fissure.action && (move === 'downbeat' || move === 'waxGuard'))
+    return hint.replace('third swing of your sword combination', 'third shot of your combo').replace('third swing of your sword', 'third shot');
+  return hint;
+}
 const reflection = 'The doubles repeat your last three moves. Mix a roll into the sequence to leave a safe beat.';
 
 // Enumerate the same counters used by defeat and combat reports. Reflections
 // share one instruction, so give the Guest a single entry for all his doubles.
 export function courtNotes(boss) {
-  const list = Object.entries(notes[boss] || {}).map(([move, [name, hint]]) => ({ move, name, hint }));
+  const list = Object.entries(notes[boss] || {}).map(([move, [name, hint]]) => ({ move, name, hint: hintFor(move, hint) }));
   if (boss === 'guest') list.push({ move: 'echo', name: 'Reflected attacks', hint: reflection });
   return list;
 }
@@ -237,8 +241,8 @@ export function attackNote(boss, hit) {
   const court = hit.id === 'boss';
   if (court && boss === 'guest' && move.startsWith('echo-')) {
     const id = move.slice(5);
-    if (Object.hasOwn(echo, id)) return { name: 'Reflected ' + echo[id], hint: reflection };
+    if (Object.hasOwn(SKILLS, id) || ['attack', 'execute', 'heavy'].includes(id)) return { name: 'Reflected ' + echoed(id), hint: reflection };
   }
   const pair = (court ? notes[boss] : threats)?.[move];
-  if (Array.isArray(pair)) return { name: pair[0], hint: pair[1] };
+  if (Array.isArray(pair)) return { name: pair[0], hint: hintFor(move, pair[1]) };
 }

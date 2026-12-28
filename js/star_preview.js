@@ -17,6 +17,15 @@ export function starReading(hero, k) {
   for (const id of starPath(talents, k)) talents[id] = 1;
   const s = statsOf(hero.gear, talents, hero.lvl);
   const preview = id => skillPreview(s, id, hero.mods[id]);
+  if (hero.job === 'huntsman') switch (k) {
+    case 'hK': return 'Keep up to five ordinary arrows. The Royal Hunt and The Empty Perch still add their own arrows.';
+    case 'dK': return 'For 2s after Phantom Step, Recall goes to the feather. Its ring shrinks as the effect ends.';
+    case 'pK': return number(s.skillcrit * 100) + '% skill critical chance. A timed release still guarantees a critical shot.';
+    case 'bK': return 'Recall · ' + amount(preview('fissure')) + ' · The Royal Hunt · ' + amount(preview('night'));
+    case 'bK2': return 'Fowler’s Knot · ' + amount(preview('chain')) + '. Each remaining tick adds ' + number(bleedPower(s) * SEVER_SCALE * 100) + '% weapon damage.';
+    case 'eK2': return 'Recall saves ' + number(skillCost(s, 'fissure') / 10) + 's. In Flight saves ' + number(skillCost(s, 'whirl') / 10) + 's per volley.';
+    case 'wK': return 'Focus · ' + number(roarTime(s)) + 's base duration · ' + number(skillCooldown(s, 'roar')) + 's cooldown';
+  }
   switch (k) {
     case 'cK': return 'Watch for the red mark at 40% on the boss bar.';
     case 'hK': return 'Dodge · ' + recovery(s) + '. Heavy boss blows can still kill in one hit.';
@@ -47,15 +56,16 @@ const tags = {
 
 const terms = text => text.toLowerCase().replace(/[’']/g, '').replace(/\barmor\b/g, 'armour')
   .replace(/\bhp\b/g, 'life').replace(/\brolls?\b/g, 'dodge').replace(/[^a-z0-9%]+/g, ' ').trim();
-const catalogue = Object.entries(TALENTS).filter(([k]) => k !== 'root').map(([k, node]) => {
+const catalogue = () => Object.entries(TALENTS).filter(([k]) => k !== 'root').map(([k, node]) => {
   const arm = starArm(k);
-  const text = terms([node.name, node.text, ARMS[arm], node.key ? 'keystone' : node.big ? 'bright star' : '', tags[k]].join(' '));
+  const keywords = TALENTS.hK.st.quiver ? { hK: 'arrow capacity recall', pK: 'finisher bow', dK: 'feather recall', wK2: 'duskwater focus flask' }[k] : null;
+  const text = terms([node.name, node.text, ARMS[arm], node.key ? 'keystone' : node.big ? 'bright star' : '', keywords || tags[k]].join(' '));
   return { k, arm, node, text };
 });
 
 export function matchingStars(talents, { scope = 'all', arm, search = '' } = {}) {
   const words = terms(search).split(' ').filter(Boolean);
-  return catalogue.filter(entry => (!arm || arm === entry.arm) &&
+  return catalogue().filter(entry => (!arm || arm === entry.arm) &&
     (scope === 'all' || (scope === 'keys' && entry.node.key) || (scope === 'bright' && entry.node.big) ||
       (scope === 'owned' && talents[entry.k])) &&
     words.every(word => entry.text.includes(word))).map(entry => entry.k);

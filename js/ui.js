@@ -13,6 +13,7 @@ import { saveWarnings } from './save_store.js';
 import { AUTO_SLAM, GLEAM } from './combat_timing.js';
 import { firmament } from './firmament.js';
 import { skillPanel } from './skill_panel.js';
+import { techniqueOf, huntName } from './hunting_skills.js';
 import { announceLevel, gearLabel, newSkill, pickupLabel, seenSkill, skillLabel } from './discovery.js';
 import { starPanel } from './star_panel.js';
 import { characters } from './characters.js';
@@ -102,6 +103,7 @@ const LESSONS = [
     when: () => true,
     done: (g) => g.p.act?.id === 'attack',
     say: ['Hold the sword to attack', 'Hold {attack} or the left mouse button to swing'],
+    bow: ['Hold the bow to shoot nearby foes', 'Aim with the mouse. Hold {attack} or left click to shoot'],
   },
   {
     id: 'dodge',
@@ -115,9 +117,18 @@ const LESSONS = [
     id: 'skill',
     first: 1,
     on: '.t-fissure',
-    when: (g) => g.s.kills > 4 && !g.st.blood && g.p.um >= 25 && g.fighting(),
-    done: (g) => !!D.SKILLS[g.p.act?.id],
+    when: (g) => g.quiver ? g.quiver.count >= 2 && !g.can('fissure') : g.s.kills > 4 && !g.st.blood && g.p.um >= 25 && g.fighting(),
+    done: (g) => g.quiver ? g.p.act?.id === 'fissure' : !!D.SKILLS[g.p.act?.id],
     say: ['Swings build Umbra. Tap Earthsplitter to spend it', 'Swings build Umbra. Press {fissure} or hold {whirl} to spend it'],
+    bow: ['Step back to tighten the chains, then tap {name_fissure}', 'Step back to tighten the chains, then press {fissure}'],
+  },
+  {
+    id: 'volley',
+    first: 1,
+    on: '.t-whirl',
+    when: (g) => g.quiver && g.s.tips.l_skill && g.fighting() && !g.can('whirl'),
+    done: (g) => !!g.quiver && g.p.act?.id === 'whirl',
+    say: ['Tap {name_whirl} to plant three arrows', 'Press {whirl} or right click to plant three arrows'],
   },
   {
     id: 'gear',
@@ -265,7 +276,7 @@ export class UI {
     for (const id of ['attack', 'fissure', 'whirl', 'leap', 'chain', 'roar', 'night', 'dodge', 'flask']) {
       const k = D.SKILLS[id],
         b = el('t-' + id, '', 'button');
-      b.setAttribute('aria-label', k?.name || LABEL[id]);
+      b.setAttribute('aria-label', k?.name || (id === 'attack' && game.quiver ? 'Shoot' : LABEL[id]));
       b.innerHTML = `<span class="art">${skillArt(id)}</span><i></i><b></b>${id === 'attack' ? '' : `<em class="${id === 'flask' ? 'n' : 'key'}"></em>`}`;
       if (id === 'attack')
         b.innerHTML +=
@@ -275,6 +286,11 @@ export class UI {
       box.append(b);
       this.btn[id] = b;
       this.bindBtn(b, id);
+    }
+    if (game.quiver) {
+      this.arrowCount = el('planted', '', 'span');
+      this.arrowCount.setAttribute('aria-hidden', 'true');
+      this.btn.fissure.append(this.arrowCount);
     }
     this.tollCue = new TimeCue();
     this.roarCue = new TimeCue();
@@ -363,7 +379,7 @@ export class UI {
   }
   // true while a menu hides the island completely, so the frame loop can rest
   get covered() {
-    return !$('#panel').hidden || !$('#voyage').hidden || $('#combat-report').open || !!$('#field-guide')?.open;
+    return !$('#panel').hidden || !$('#voyage').hidden || $('#combat-report').open || $('#walk-book').open || !!$('#field-guide')?.open;
   }
   // sound on or off, from the title or with a key
   hush() {
@@ -394,7 +410,8 @@ export class UI {
     for (const [id, b] of Object.entries(this.btn)) {
       const badge = b.querySelector('em.key');
       if (badge) badge.textContent = this.shortcut(id);
-      b.title = (D.SKILLS[id]?.name || LABEL[id]) + ' · ' + controls.keys[id].filter(Boolean).map(keyText).join(' / ');
+      const name = this.g.quiver ? huntName(this.g.s,id) || (id === 'attack' && 'Shoot') : D.SKILLS[id]?.name;
+      b.title = (name || LABEL[id]) + ' · ' + controls.keys[id].filter(Boolean).map(keyText).join(' / ');
     }
     this._ls = undefined;
   }
@@ -403,6 +420,7 @@ export class UI {
   }
   down(id, source) {
     const g = this.g;
+    if (g.exploring && id !== 'dodge') return;
     if (g.mode !== 'play' || g.paused || g.leaving || g.p?.dead || g.cine?.lock) return;
     audioStart();
     if (id === 'attack' || id === 'whirl') {
@@ -448,6 +466,7 @@ export class UI {
       oy = 0;
     v.addEventListener('pointerdown', (e) => {
       audioStart();
+      if (this.walk?.camera.grab(e)) return;
       if (e.pointerType === 'touch') {
         this.setTouch(true);
         if (sid === null && this.g.mode === 'play') {
@@ -487,6 +506,7 @@ export class UI {
         const q = Math.min(1, l / m);
         i.mx = l > 7 ? (dx / m) * (q > 0.85 ? m / Math.hypot(dx, dy) : 1) : 0;
         i.my = l > 7 ? (dy / m) * (q > 0.85 ? m / Math.hypot(dx, dy) : 1) : 0;
+        this.walk?.camera.align();
       } else if (e.pointerType === 'mouse') updateMouse(i, this.g, e, v);
     });
     const end = (e) => {
@@ -503,6 +523,10 @@ export class UI {
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
     addEventListener('contextmenu', (e) => e.preventDefault());
+    const move = () => {
+      updateMovement(i);
+      this.walk?.camera.align();
+    };
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || $('dialog[open]')) return;
       if (e.key === 'Tab') {
@@ -533,7 +557,11 @@ export class UI {
         return;
       }
       const action = this.keyActions.get(e.code);
+      if (!action && e.code === 'KeyL' && this.walk) return this.walk.camera.toggle();
+      if (!action && e.code === 'KeyH' && this.walk) return this.walk.toggleControls();
       if (e.code === 'Escape') {
+        // An Escape that opens a native dialog must not dismiss it too.
+        if (this.walk) e.preventDefault();
         if (!$('#panel').hidden && (this.forging || this.tracking || this.fitting || this.buildBook)) $('#fb').click();
         else if (!$('#panel').hidden) this.close();
         else if (!$('#voyage').hidden) $('#stay').click();
@@ -546,6 +574,7 @@ export class UI {
       if (action === 'sound') return this.hush();
       if (this.g.mode !== 'play') return;
       if (action === 'wide') {
+        if (this.walk) return this.walk.toggleView();
         if (this.g.dev && !this.covered) this.g.practice.wide = !this.g.practice.wide;
         return;
       }
@@ -556,6 +585,7 @@ export class UI {
         return;
       }
       if (['gear', 'stars', 'arts'].includes(action)) {
+        if (this.walk) return;
         if (!$('#voyage').hidden) {
           if (action === 'gear') $('#to-gear').click();
           else if (action === 'arts') $('#to-arts').click();
@@ -568,17 +598,18 @@ export class UI {
       e.preventDefault();
       this.setTouch(false);
       i.keys[e.code] = action;
-      if (isMovement(action)) updateMovement(i);
+      if (isMovement(action)) move();
       else this.down(action, e.code);
     });
     addEventListener('keyup', (e) => {
       const action = i.keys[e.code];
       if (!action) return;
       delete i.keys[e.code];
-      if (isMovement(action)) updateMovement(i);
+      if (isMovement(action)) move();
       else this.up(action, e.code);
     });
     const drop = () => {
+      this.walk?.camera.stop();
       i.keys = {};
       i.mx = i.my = 0;
       i.attack = i.whirl = false;
@@ -736,7 +767,10 @@ export class UI {
   }
   deny(id, why) {
     this.replay(this.btn[id], 'no');
-    if (why === 'um') this.toast('Not enough Umbra. Swing your sword to build it', 1200);
+    if (why === 'um') this.toast(this.g.quiver ? 'Hit foes with arrows to build Umbra' : 'Not enough Umbra. Swing your sword to build it', 1200);
+    if (why === 'arrows') this.toast('Plant an arrow first to use ' + huntName(this.g.s, 'fissure'), 1200);
+    if (why === 'grapnel') this.toast('Plant an arrow at least a metre away for Grapnel', 1200);
+    if (why === 'cage') this.toast('Iron Maiden will release its arrows after the crush', 1200);
     if (why === 'hp') this.toast('Too little blood left to pay for it', 1200);
     if (why === 'lvl') this.toast(`${D.SKILLS[id].name} unlocks at level ${D.SKILLS[id].lvl}`, 1200);
   }
@@ -794,8 +828,8 @@ export class UI {
       else button.removeAttribute('aria-description');
     };
     this.set('_third', thirdBlow(g), ready => {
-      show('attack', 'III', ready && 'One Perfect Blow ready');
-      show('sword', 'Swing III', ready);
+      show('attack', 'III', ready && (g.quiver ? 'One Perfect Shot ready' : 'One Perfect Blow ready'));
+      show('sword', g.quiver ? 'Shot III' : 'Swing III', ready);
     });
     this.set('_sever', canSever(g), ready => show('chain', '', ready && 'Severance · bleed in reach'));
     this.set('_toll', saved, n => show('night', '−' + n + 's', n && 'Midnight Toll saved ' + n + 's'));
@@ -834,12 +868,23 @@ export class UI {
     if (objective?.key === 'west') return node.name + ' · Wave ' + objective.wave + ' of 2';
     return !g.s.boss && !g.tide ? objectiveText(node) : '';
   }
+  dodgeHud(p, st) {
+    const remaining = p.dodges < 1 ? clamp(1 - (p.dodgeT || 0) / DODGE_TIME, 0, 1) : 0;
+    this.set('_d', Math.ceil(remaining * 60), (v) => {
+      this.btn.dodge.style.setProperty('--cd', v / 60);
+    });
+    this.set('_rolls', st.motion ? String(p.dodges) : '', v => { this.btn.dodge.querySelector('b').textContent = v; });
+  }
   hud() {
     const g = this.g,
       p = g.p,
       s = g.s,
       st = g.st;
     if (!p) return;
+    if (this.walk) {
+      this.walk.update();
+      return this.dodgeHud(p, st);
+    }
     const E = (this.els ??= {
         hp: $('.hp .v'),
         lag: $('.hp .lag'),
@@ -890,6 +935,20 @@ export class UI {
       b.setAttribute('aria-label', gearLabel(fresh, full));
     }
     if (p.act) seenSkill(this, p.act.id);
+    if (g.quiver) {
+      const { feather, pins } = g.quiver;
+      const count = pins.reduce((n,pin) => n + !pin.locked, 0);
+      this.set('_planted', count, n => {
+        this.arrowCount.textContent = n;
+        this.arrowCount.classList.toggle('filled', n > 0);
+        this.btn.fissure.setAttribute('aria-description', n === 1 ? '1 arrow ready' : n + ' arrows ready');
+      });
+      this.set('_return', feather ? 'feather' : pins.some(p => p.type === 'royal' && !p.locked) ? 'crown' :
+        pins.some(p => p.taut) ? 'taut' : '', k => {
+        this.arrowCount.classList.toggle('gold', k === 'feather' || k === 'crown');
+        this.arrowCount.classList.toggle('taut', k === 'taut');
+      });
+    }
     for (const id of D.ORDER) {
       const b = this.btn[id],
         k = D.SKILLS[id],
@@ -910,17 +969,20 @@ export class UI {
       this.set('n' + id, lock ? 'Lv ' + k.lvl : cd > 0 && max > 1 ? Math.ceil(cd * max) : '', (v) => {
         b.querySelector('b').textContent = v;
       });
-      this.set('st' + id, lock ? 'lock' : g.canPay(id) ? '' : 'dry', (v) => {
+      if (g.quiver) this.set('technique-' + id, techniqueOf(s, id), () => {
+        b.querySelector('.art').innerHTML = skillArt(id, s);
+        b.title = huntName(s,id) + ' · ' + this.controls.keys[id].filter(Boolean).map(keyText).join(' / ');
+        b.setAttribute('aria-label', skillLabel(s, id));
+      });
+      const dry = !g.canPay(id) || (g.quiver && ((id === 'fissure' && !g.quiver.callable) ||
+        (id === 'leap' && s.mods.leap === 'grapnel' && !g.quiver.chains.hook)));
+      this.set('st' + id, lock ? 'lock' : dry ? 'dry' : '', (v) => {
         b.classList.toggle('lock', v === 'lock');
         b.classList.toggle('dry', v === 'dry');
         b.setAttribute('aria-label', skillLabel(s, id));
       });
     }
-    const remaining = p.dodges < 1 ? clamp(1 - (p.dodgeT || 0) / DODGE_TIME, 0, 1) : 0;
-    this.set('_d', Math.ceil(remaining * 60), (v) => {
-      this.btn.dodge.style.setProperty('--cd', v / 60);
-    });
-    this.set('_rolls', st.motion ? String(p.dodges) : '', v => { this.btn.dodge.querySelector('b').textContent = v; });
+    this.dodgeHud(p, st);
     this.set('_k', p.flasks, (v) => {
       this.btn.flask.querySelector('em').textContent = v;
       this.btn.flask.classList.toggle('dry', !v);
@@ -1023,7 +1085,9 @@ export class UI {
       for (const n of $$('.look')) n.classList.remove('look');
       $('#hint').classList.toggle('show', !!L);
       if (!L) return;
-      $('#hint span').textContent = L.say[this.i.touch ? 0 : 1].replace(/\{(\w+)\}/g, (_, id) => this.shortcut(id));
+      const lesson = g.quiver && L.bow || L.say;
+      $('#hint span').textContent = lesson[this.i.touch ? 0 : 1].replace(/\{(name_)?(\w+)\}/g,
+        (_, name, id) => name ? huntName(s, id) : this.shortcut(id));
       if (L.on) $(L.on).classList.add('look');
     });
   }
@@ -1475,6 +1539,7 @@ export class UI {
   }
   open(tab, reviewNew = false, item) {
     const g = this.g;
+    if (this.walk) return this.walk.open();
     if (g.mode !== 'play' || g.leaving || !$('#voyage').hidden) return;
     audioStart();
     sfx('ui');
@@ -1608,7 +1673,7 @@ export class UI {
     return { b, d: b.dps / a.dps - 1, l: b.life - a.life, r: b.armour - a.armour, v: this.g.worth(it) };
   }
   art(it) {
-    if (it.slot === 'sword' && !it.set && !D.BASES.sword[it.base]?.icon && !(it.rarity === 3 && hasMythArt(it.slot, it.myth)))
+    if (it.slot === 'sword' && this.g.s.job !== 'huntsman' && !it.set && !D.BASES.sword[it.base]?.icon && !(it.rarity === 3 && hasMythArt(it.slot, it.myth)))
       return `<img alt="" src="${this.g.swordShot(it)}">`;
     return this.icon(it);
   }
@@ -1671,7 +1736,7 @@ export class UI {
         this.shot = g.heroShot(w, h);
       }
       this.shot.setAttribute('role', 'img');
-      this.shot.setAttribute('aria-label', 'Gladiator wearing ' + worn.map(it => it.name).join(', '));
+      this.shot.setAttribute('aria-label', D.CLASSES[s.job].name + ' wearing ' + worn.map(it => it.name).join(', '));
       box.append(this.shot);
     }
     bindBag(this, (it) => (this.sel = it === this.sel && !WIDE.matches ? null : it));
@@ -1946,6 +2011,7 @@ export class UI {
   /* ---------- the voyage ---------- */
   voyage(target, startRelit) {
     const g = this.g;
+    if (this.walk) return this.walk.open('map');
     if (g.mode !== 'play' || g.leaving) return;
     if (g.bossDead && !g.s.finished) {
       if (!$('#panel').hidden) this.close();

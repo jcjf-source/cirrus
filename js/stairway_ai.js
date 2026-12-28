@@ -177,7 +177,8 @@ function stall(g, e, dt, d, ang, go, speed) {
     e.ward = (mult, o) => {
       if (e.stun > 0 || e.broke > 0 || o.dot) return mult;
       if (e.bare) return mult * 1.5;
-      if (!fronted(e, g.p.x, g.p.z)) return mult;
+      const from = o.launch || g.p;
+      if (!fronted(e, from.x, from.z)) return mult;
       if (g.time - (e.told ?? -9) > 1.2) { e.told = g.time; g.num(e, 'Guarded', 'dot'); }
       return mult * 0.3;
     };
@@ -188,7 +189,7 @@ function stall(g, e, dt, d, ang, go, speed) {
   for (const f of g.foes) {
     if (f.kind !== 'choir' || f.pack !== e.pack || f.dead) continue;
     // whoever sings behind it cannot be got at over the top
-    f.ward ??= (mult, o) => (!o.dot && e.st !== 'idle' && !e.dead && !(e.stun > 0) && sheltered(e, f, g.p) ? mult * 0.35 : mult);
+    f.ward ??= (mult, o) => (!o.dot && e.st !== 'idle' && !e.dead && !(e.stun > 0) && sheltered(e, f, o.launch || g.p) ? mult * 0.35 : mult);
     if (f.st !== 'chase' || e.stun > 0 || gap(f, e) > 12) continue;
     const s = f.ph > 6 ? 1.4 : f.ph > 3 ? 0 : -1.4, x = e.x - sin(e.face) * 3 + cos(e.face) * s, z = e.z - cos(e.face) * 3 - sin(e.face) * s, l = hypot(x - f.x, z - f.z);
     if (l > 0.4) { f.x += ((x - f.x) / l) * 3 * dt; f.z += ((z - f.z) / l) * 3 * dt; }
@@ -209,7 +210,8 @@ function stall(g, e, dt, d, ang, go, speed) {
       M.move = 'step';
       e.deed = { move: 'step' };
       g.windRush(e, 0.9, ROW, stride);
-      g.tip('stall', 'The Stall turns every blow from the front. Go round it, or strike its legs while it steps.');
+      g.tip('stall', g.quiver ? 'Shoot through the Stall. Recall from behind its guard.' :
+        'The Stall turns every blow from the front. Go round it, or strike its legs while it steps.');
     }
     return;
   }

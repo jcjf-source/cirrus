@@ -35,7 +35,7 @@ export async function shelfPlaytest() {
   async function arena(id) {
     g.paused = true;
     await new Promise((resolve) => setTimeout(resolve));
-    const { account, preview, drill } = practiceCrew(id), [hero] = account.heroes;
+    const { account, preview, drill } = practiceCrew(id, new URLSearchParams({ class: g.s.job })), [hero] = account.heroes;
     Object.assign(g.practice, { preview, drill, safe: true, kit: 'rare' });
     await g.invite(hero);
     g.sail({ ...hero, drill });

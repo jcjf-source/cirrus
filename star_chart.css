@@ -1,4 +1,82 @@
 /* Stars. Keep the map usable when the details sit alongside it in landscape. */
+.sky .hunt-path { position: absolute; top: 9px; right: 9px; }
+button.hunt-path {
+  display: flex; align-items: center; justify-content: center; gap: 8px; text-align: left;
+  padding: 5px 12px 5px 7px; font: 700 16px/1.16 var(--serif); color: #ffe4ab;
+  background-color: #0e1016ed; box-shadow: inset 0 0 15px #24897829;
+}
+.hunt-path small { display: block; font: 12px/1.22 var(--sans); color: #acdccc; }
+.hunt-path img { width: 34px; height: 34px; }
+.hunt-path span:last-child { font: 24px/1 var(--serif); color: #e8c88d; }
+.skill-links:has(.hunt-path) { display: flex; gap: 6px; margin-top: 6px; }
+.skill-links .hunt-path { flex-shrink: 0; }
+.skill-links:has(.hunt-path) #skill-fragment { margin-top: 0; }
+.mods .technique .form-art { border-radius: 50%; }
+.mods .technique small {
+  display: block; color: #9ce3d2; font: 12px/1.4 var(--sans);
+  letter-spacing: .05em; text-transform: uppercase; margin-bottom: 2px;
+}
+.mods button.technique:not(.on) { box-shadow: inset 0 0 24px #27847838; }
+#skills .planted.filled.taut { background: #a1ffdf; color: #07332a; box-shadow: 0 0 8px #5bffdc; }
+#hunt-paths {
+  width: 980px; height: fit-content; --gutter: clamp(14px, 2vw, 26px);
+  background: linear-gradient(#0e1019d9,#131318f5),url('art/ui/star-vault.webp') center / cover, var(--iron);
+}
+#hunt-paths header {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 17px var(--gutter) 0;
+}
+#hunt-paths :is(h2,h3) { font: 700 26px/1.2 var(--serif); color: #ffe3ab; margin: 0; }
+#hunt-paths header small { color: #b2ebd9; font-size: 14px; }
+#hunt-paths > p { padding: 6px var(--gutter) 14px; color: #dfd6be; margin: 0; }
+.hunt-deck {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch;
+  gap: 12px; padding: 0 var(--gutter) 24px; min-height: 0;
+}
+.path-card {
+  --path: #459d87; display: flex; flex-direction: column; gap: 9px; padding: 15px;
+  border: 1px solid #88704b99; background: radial-gradient(ellipse at 5% 0%,color-mix(in srgb,var(--path) 29%,transparent),transparent 60%),#131217e6;
+}
+.path-card[data-school=marksman] { --path: #bd754b; }
+.path-card[data-school=falconer] { --path: #6096d8; }
+.path-card.selected { border-color: #f1c87e; box-shadow: inset 0 0 0 3px #121116, inset 0 0 0 4px #a8864b; }
+#hunt-paths .path-card h3 { font-size: 21px; display: flex; align-items: center; gap: 10px; }
+.path-card img { width: 54px; height: 54px; }
+.path-card ol { list-style: none; padding: 0; margin: 0; flex: 1; }
+.path-card li { padding: 9px 0; border-top: 1px solid #b5985f52; }
+.path-card li small { display: block; color: #97e5cb; font-size: 13px; }
+.path-card b { display: block; margin: 1px 0 3px; font: 700 17px/1.22 var(--serif); color: #ffe7ba; }
+.path-card li p { font: 15px/1.36 var(--sans); color: #e8e2d4; margin: 0; }
+.path-card .locked small { color: #d8bda6; }
+.path-card .locked p { color: #beb6ae; }
+.path-card button { width: 100%; min-height: 44px; padding: 6px 4px; font-size: 16px; }
+@media (max-width: 800px), (max-height: 610px) {
+  .sky .hunt-path { top: 4px; right: 4px; }
+  button.hunt-path { font-size: 14px; gap: 5px; padding: 3px 6px; min-height: 38px; }
+  .hunt-path img { width: 28px; height: 28px; }
+  .hunt-deck { gap: 8px; padding-bottom: 15px; }
+  .path-card { padding: 11px; }
+  #hunt-paths .path-card h3 { font-size: 18px; gap: 6px; }
+  .path-card img { width: 38px; height: 38px; }
+  .path-card li { padding: 6px 0; }
+  .path-card li p { font-size: 14px; }
+  #hunt-paths header { padding-top: 10px; }
+  #hunt-paths h2 { font-size: 21px; }
+  #hunt-paths > p { padding-block: 3px 8px; font-size: 14px; }
+}
+@media (max-width: 660px) {
+  .hunt-deck { grid-template-columns: minmax(0,1fr); }
+  .path-card { padding-inline: 15px; }
+  .skill-links #skill-fragment img { display: none; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .skill-links .hunt-path { width: 100%; }
+  .sky .hunt-path img, .skill-links .hunt-path span:last-child { display: none; }
+  .skill-links .hunt-path small { display: inline; margin-right: 8px; }
+}
+@container (max-width: 300px) {
+  .sky .hunt-path img, .sky .hunt-path span:last-child { display: none; }
+}
 .star-space, .star.card { container-type: inline-size; min-width: 0; }
 #chart .major:not(.on, .ok, .trail, .sel) image.s {
   opacity: 0.94; filter: saturate(0.78) brightness(1.1);

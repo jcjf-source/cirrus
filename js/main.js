@@ -6,6 +6,7 @@ import { veil } from './veil.js';
 import { BOSSES, loadBoss } from './bosses.js';
 import { availableBoss } from './atlas.js';
 import { characters, titleLabel } from './characters.js';
+import { explorePanel } from './explore_panel.js';
 import { SAVE, LEGACY } from './saves.js';
 import { saveWarnings } from './save_store.js';
 const $ = (s) => document.querySelector(s),
@@ -25,6 +26,7 @@ export async function start(loading) {
   game = new Game($('#view'), input);
   loading.error = 'Could not build the island. Your save is unchanged.';
   ui = new UI(game, input);
+  ui.walk = explorePanel(game, ui);
   $('#hush').hidden = false;
   watchGraphics();
   watchCrew();
@@ -34,7 +36,7 @@ export async function start(loading) {
   const cast = game.invite().catch(error => error);
   await Promise.all([game.raiseWorld(game.s, loading.islands), game.prepareModels(loading.actors)]);
   loading.error = 'Could not load the encounter. Check your connection and try again.';
-  loading.status(game.s.boss ? 'Loading the encounter' : 'Loading local enemies');
+  loading.status(game.exploring ? 'Preparing the walk' : game.s.boss ? 'Loading the encounter' : 'Loading local enemies');
   const failure = await cast;
   if (failure) throw failure;
   loading.error = 'Could not build the island. Your save is unchanged.';
@@ -46,9 +48,13 @@ export async function start(loading) {
   titlePose();
   last = performance.now();
   requestAnimationFrame(frame);
-  await Promise.all([game.warm(loading), ui.rehearse().catch(console.warn)]);
+  await Promise.all([game.warm(loading), !game.exploring && ui.rehearse().catch(console.warn)]);
   ready = true;
   showControls();
+  if (game.exploring) {
+    window.cirrus = { game, ui, input };
+    return;
+  }
   const chart = $('#voyage'), crew = $('#characters');
   titleMusic(() => !chart.hidden || !!ui.fromChart || crew.open);
   theme.onclick = audioStart;
@@ -95,7 +101,8 @@ function watchGraphics() {
     pause(document.hidden);
     if (document.hidden && game.p) {
       game.save();
-      if (game.mode === 'play' && !game.paused && !game.p.dead) ui.open('menu');
+      if (game.exploring) ui.drop();
+      else if (game.mode === 'play' && !game.paused && !game.p.dead) ui.open('menu');
     }
     last = performance.now();
   });
@@ -154,6 +161,7 @@ function playLabel() {
 
 function showControls() {
   $('#load').hidden = true;
+  $('#explore-realms').hidden = false;
   $('#play').hidden = false;
   $('#again').hidden = false;
   playLabel();
@@ -175,6 +183,10 @@ function showControls() {
   };
   $('#play').onclick = play;
   $('#again').onclick = () => characters(game);
+  if (game.exploring) {
+    play();
+    ui.walk.start();
+  }
 }
 
 function frame(now) {

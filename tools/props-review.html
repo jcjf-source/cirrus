@@ -34,7 +34,7 @@ const flat = (hex) => pbr({ color: hex, vertexColors: false });
 
 window.review = async ({ realm, w = 640, h = 480, items = [], view, floor, plain, lit = false, walk = false, char: chars = [], back = 0x2a2833, exposure }) => {
   size(w, h); await fetchProps(realm); sockets = (review.sockets ??= {})[realm] ??= await (await fetch(`/tools/propsockets_${realm}.json`)).json();
-  const pal = PALETTES[realm === 'lamps' ? 'cloister' : realm === 'stair' ? 'reliquary' : 'halcyon'];
+  const pal = PALETTES[{ lamps: 'cloister', stair: 'reliquary', sea: 'reliquary', hours: 'halcyon', archive: 'reliquary', ivory: 'halcyon', foundry: 'cloister', winter: 'lilac', garden: 'dusk', unsetting: 'halcyon' }[realm] ?? 'halcyon'];
   stage.clear();
   hemi.color.set(pal.hemi[0]); hemi.groundColor.set(pal.hemi[1]); hemi.intensity = pal.light.sky; sun.color.set(pal.sun); sun.intensity = pal.light.sun;
   scene.background = new T.Color(back); scene.fog = new T.Fog(pal.fog, 48, realm === 'stair' ? 215.75 : 215.5);

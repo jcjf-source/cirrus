@@ -98,6 +98,7 @@ export function look(x, z) {
 }
 // the flight of stairs on a bridge, in metres along it from the middle of its first island; none on the way to a vault
 export function flight(lay, b) {
+  if (b.joined || b.flat) return null;
   const A = lay.P[b.a],
     B = lay.P[b.b];
   if (B.kind === 'vault') return null;
@@ -120,7 +121,7 @@ export function raise(lay) {
         f = flight(lay, b),
         o = A.x * x + A.z * z;
       if (f) at.flights.push({ x, z, s0: o + f.s0, s1: o + f.s1, rise: f.rise });
-      else at.vault = { x: B.x, z: B.z, r: B.r, dx: x, dz: z, len: D - A.r, of: A };
+      else if (B.kind === 'vault') at.vault = { x: B.x, z: B.z, r: B.bound ?? B.r, dx: x, dz: z, len: D - A.r, of: A };
     }
     const v = at.vault;
     if (v) {
@@ -128,6 +129,9 @@ export function raise(lay) {
       v.h = height(v.of.x, v.of.z);
       at.vault = v;
     }
+    // A continuous level floor needs neither the height lookup nor
+    // the extra three metres of culling margin used on stair flights.
+    if (!at.flights.length) at = null;
   }
   dirty = true;
 }

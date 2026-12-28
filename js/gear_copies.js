@@ -8,7 +8,7 @@ import { temperLimit } from './forge_plan.js';
 import { buildUpgrades, copyKey } from './gear_rolls.js';
 export { copyKey };
 
-const powers = new Map(MYTHICS.map(m => [m.id, m]));
+
 
 export function baseRoll(it, level) {
   const copy = { ...it, temper: 0, st: { ...it.st }, imp: it.imp && { ...it.imp } };
@@ -45,7 +45,7 @@ export function gearCopies(hero, forgeLevel = 0, { finds } = {}) {
     const upgrade = !wearing && (!hero.gear[it.slot] || value > 1.01);
     const match = wanted(hero, it);
     const preserving = !!(locked || crafted(it) || it.champion || it.signature || it.trophy || upgrade || match);
-    const learn = it.rarity === 3 && !hero.codex[it.myth] ? powers.get(it.myth) : null;
+    const learn = it.rarity === 3 && !hero.codex[it.myth] ? MYTHICS.find(m => m.id === it.myth) : null;
     const row = { it, place, group, build, locked, value, upgrade, preserving, learn, match };
     group.rows.push(row);
     group.level = Math.max(group.level, it.il);

@@ -1,7 +1,8 @@
-// The Thousand Lamps, batch B: what the route is built from. The brief is in concept-art/realms/lamps-and-choir.
+// The Thousand Lamps, batch B: what the route is built from. The brief is in docs/realms/lamps-and-choir.
 import { PI, TAU, abs, add, cos, curve, max, min, mix, sin } from './propkit.mjs';
-import { Lump, RIB, SQUARE, both, candle, chain, crowd, ease, fold, hoop, joined, plate, ring, rivet, round, sag, skin, socket, sweep, times, voussoirs, waxed } from './propkit2.mjs';
-import { BR, FE, eye, spandrel } from './props_lamps.mjs';
+import { Lump, RIB, SQUARE, both, candle, chain, fold, hoop, joined, plate, ring, rivet, round, skin, socket, sweep, times, voussoirs, waxed } from './propkit2.mjs';
+import { BR, FE, eye } from './props_lamps.mjs';
+import { bowl, gate } from './props_lamps7.mjs';
 
 // A shell to stand candles on, let into a wall behind it: fluted below, a rolled lip, wax lying in it. yaw: which way it stands out
 export function scallop(g, [x, y, z], r, yaw = 0, { tile = 'worn', drop = 0.8, n = 14 } = {}) {
@@ -9,44 +10,14 @@ export function scallop(g, [x, y, z], r, yaw = 0, { tile = 'worn', drop = 0.8, n
     g.lathe([[0.02, -drop - 0.16], [0.13, -drop - 0.08], [0.1, -drop], [0.34, -drop * 0.66, 0, 1, 1], [0.7, -drop * 0.3, 0, 1, 1], [0.94, -0.12, 0, 1, 1], [0.94, -0.12], [1, -0.06], [0.97, 0], [0.97, 0], [0, 0.0]], { n, tile, T: 1.6, arc: PI * 1.1, turn: -PI * 0.55, ripple: 0.07 });
   });
 }
-// a rough iron staple with a chain eye hanging in it
-const staple = (g, [x, y, z], s = 1, r = 0.075) => { g.box([x, y, z], [0.05 * s, 0.17 * s, 0.17 * s], { ...FE, bevel: 0.014 }); };
 
-function gate(make) {
-  make('lamps', 'lampGate', (g) => {
-    const y = 1.86, R = g.R;
-    // three rings of stone, each wider than the last and standing further out: the way in is a funnel
-    for (const [r, t, z0, z1, n, tile] of [[1.66, 0.36, -0.62, 0.02, 11, 'stone'], [2.0, 0.3, -0.5, 0.28, 13, 'worn'], [2.28, 0.26, -0.36, 0.52, 13, 'stone']]) voussoirs(g, round(r, y), n, t, z0, z1, { tile, alt: tile === 'stone' ? 'worn' : 'stone', gap: 0.026, bevel: 0.035, wild: 0.04, step: 0.03, tone: (k) => mix(0.78, 1.05, abs(k - (n - 1) / 2) / (n / 2)) });
-    both((s) => {
-      g.box([s * 2.16, 0.13, 0], [1.16, 0.26, 1.5], { tile: 'worn', bevel: 0.045, cuts: 2 });
-      for (const [x, w, z0, z1, tile] of [[1.84, 0.36, -0.62, 0.02, 'stone'], [2.15, 0.3, -0.5, 0.28, 'worn'], [2.42, 0.27, -0.36, 0.52, 'stone']]) times(3, (i) => g.box([s * x, 0.26 + (i + 0.5) * 0.5, (z0 + z1) / 2], [w + (i % 2 ? 0.02 : -0.01), 0.488, z1 - z0 + (i % 2 ? 0.05 : 0)], { tile: i === 1 ? 'worn' : tile, bevel: 0.035 }));
-      g.box([s * 1.96, 1.81, -0.16], [0.68, 0.11, 0.98], { ...BR, bevel: 0.045 }).box([s * 2.4, 1.81, 0.1], [0.4, 0.13, 0.98], { ...BR, bevel: 0.05 });
-      // iron eyes at the shoulders, for the chains of the arcade
-      staple(g, [s * 2.56, 1.2, 0.1]); eye(g, [s * 2.63, 1.12, 0.1], 0.08, 0.022, 'z'); socket(g, 'chain', [s * 2.66, 1.04, 0.1]);
-    });
-    g.box([0, 4.33, 0.08], [0.62, 0.46, 0.98], { tile: 'worn', bevel: 0.05 }); // the keystone
-    // shells all the way round it, each with what people left there
-    const S = [[2.34, 0.92, 0.38, 0.42], [2.3, 2.12, 0.38, 0.45], [1.98, 3.08, 0.38, 0.43], [1.22, 3.84, 0.38, 0.41]], L = new Lump(71), W = [];
-    both((s) => S.forEach(([x, yy, z, r], i) => { scallop(g, [s * x, yy, z - 0.04], r, s * 0.12 * (3 - i), { tile: 'bronze' }); W.push([s * x, yy, z, r, i, s]); }));
-    scallop(g, [0, 4.42, 0.4], 0.42, 0, { tile: 'bronze' }); W.push([0, 4.42, 0.42, 0.42, 4, 1]);
-    // the lowest have grown together into one mass on the left
-    W.forEach(([x, yy, z, r, i, s], k) => {
-      const big = s < 0 && i < 2 ? 1.25 : 1; L.blob([x, yy + 0.01, z + r * 0.4], [r * 0.95, 0.07 * big, r * 0.66], 0.05);
-      const m = 4 + (big > 1 ? 1 : 0); times(m, (j) => { const a = mix(-1.25, 1.25, j / (m - 1)); L.drip([x + sin(a) * r * 0.96, yy + 0.02, z + cos(a) * r * 0.86], L.R(0.14, 0.42) * big, L.R(0.034, 0.054), 0.07); });
-    });
-    L.blob([-2.5, 0.3, 0.6], [0.28, 0.09, 0.14], 0.08).drip([-2.5, 0.8, 0.72], 0.5, 0.07).drip([-2.36, 0.8, 0.72], 0.36, 0.055);
-    L.cut([0, 0, 0.8], [0, 0, 1]).cut([2.79, 0, 0], [1, 0, 0]).cut([-2.79, 0, 0], [-1, 0, 0]);
-    L.cast(g, { cell: 0.05, tris: 2700, look: waxed(0.4, 3.4, 0.22), T: 1 });
-    W.forEach(([x, yy, z, r, i, s], k) => crowd(g, times(i === 4 ? 3 : 4, (j) => { const a = mix(-1.1, 1.1, j / (i === 4 ? 2 : 3)); return [x + sin(a) * r * 0.62, yy + 0.05, z + 0.02 + cos(a) * r * 0.42, 1]; }), { r: [0.045, 0.066], h: i === 4 ? [0.12, 0.22] : [0.12, 0.42], lit: (j) => j === (k % 2 ? 2 : 1), dead: 0.4 }));
-  }, { origin: 'base', reach: 0.8, deep: 0.55 });
-}
 
 function pier(make) {
   make('lamps', 'lampPier', (g) => {
     const e = { tile: 'stone' };
     g.box([0, 0.11, 0], [0.85, 0.22, 0.85], { tile: 'worn', bevel: 0.045 }).box([0, 0.36, 0], [0.7, 0.28, 0.72], { ...e, bevel: 0.04 }).box([0, 0.63, 0], [0.74, 0.25, 0.7], { tile: 'worn', bevel: 0.04 });
     // the waist: bronze, swollen like a jar, polished where shoulders have rubbed it
-    g.lathe(joined('bronze', [[0.36, 0.75], [0.36, 0.8], [0.29, 0.84], [0.29, 0.84, 0, 0.8], [0.36, 0.95, 0, 1, 1], [0.405, 1.12, 'handled', 1.05, 1], [0.4, 1.26, 'handled', 1.05, 1], [0.34, 1.42, 0, 1, 1], [0.27, 1.53, 0, 0.85], [0.27, 1.53], [0.35, 1.58], [0.35, 1.63]]), { n: 20, ...BR, ripple: 0.035 });
+    g.lathe(joined('bronze', [[0.36, 0.75], [0.36, 0.8], [0.29, 0.84], [0.29, 0.84, 0, 0.8], [0.36, 0.95, 0, 1, 1], [0.405, 1.12, 0, 1.05, 1], [0.4, 1.26, 0, 1.05, 1], [0.34, 1.42, 0, 1, 1], [0.27, 1.53, 0, 0.85], [0.27, 1.53], [0.35, 1.58], [0.35, 1.63]]), { n: 20, ...BR, ripple: 0.035 });
     g.box([0, 1.73, 0], [0.7, 0.22, 0.7], { ...e, bevel: 0.04 }).box([0, 1.93, 0], [0.82, 0.18, 0.82], { tile: 'worn', bevel: 0.055 }).box([0, 2.08, 0], [0.62, 0.13, 0.62], { ...e, bevel: 0.05 });
     both((s) => { g.box([s * 0.36, 1.73, 0], [0.05, 0.17, 0.2], { ...FE, bevel: 0.015 }); eye(g, [s * 0.39, 1.66, 0], 0.085, 0.022, 'x'); rivet(g, [s * 0.385, 1.77, 0.06], [s, 0, 0], 0.02, 'iron'); rivet(g, [s * 0.385, 1.77, -0.06], [s, 0, 0], 0.02, 'iron'); socket(g, 'chain', [s * 0.4, 1.6, 0], { out: [s, 0, 0] }); });
     const L = new Lump(73); L.slab([0.02, 2.16, 0.02], [0.5, 0.09, 0.48], 0.04, 0.06).run([[-0.2, 2.13, 0.33], [0.04, 2.13, 0.35], [0.2, 2.12, 0.34]], 0.045, 0.06).drip([-0.17, 2.1, 0.41], 0.42, 0.045).drip([-0.03, 2.1, 0.42], 0.68, 0.055).drip([0.11, 2.1, 0.41], 0.3, 0.04).drip([0.33, 2.1, -0.12], 0.3, 0.045);
@@ -169,17 +140,5 @@ function hoist(make) {
   }, { part: 'wheel', at: HUB, axis: [0, 0, 1], range: [-PI, PI].map((v) => +v.toFixed(3)), ground: false, reach: 0.5, deep: 0.45 });
 }
 
-function bowl(make) {
-  make('lamps', 'lampBowl', (g) => {
-    ring(g, hoop(0.09, 0, 10, 'z').map((p) => add(p, [0, -0.1, 0])), 0.024, { ...FE }); g.lathe([[0, -0.37], [0.05, -0.34], [0.12, -0.27], [0.1, -0.21], [0.05, -0.18]], { n: 8, ...BR });
-    const Y = -1.72, r = 0.64; for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.5, d = [sin(a), 0, cos(a)]; chain(g, [[d[0] * 0.09, -0.27, d[2] * 0.09], [d[0] * 0.33, -0.98, d[2] * 0.33], [d[0] * 0.61, Y + 0.09, d[2] * 0.61]], { L: 0.2, r: 0.023 }); g.at({ p: [d[0] * 0.62, Y + 0.03, d[2] * 0.62], r: [0, a, 0] }, () => { g.box([0, 0, 0], [0.15, 0.13, 0.07], { ...BR, bevel: 0.025 }); }); }
-    // hammered, low, a thick rolled lip and a boss below; no two blows alike
-    g.lathe(joined('bronze', [[0, Y - 0.38], [0.05, Y - 0.35], [0.07, Y - 0.3], [0.14, Y - 0.27], [0.3, Y - 0.235, 0, 1, 1], [0.47, Y - 0.16, 0, 1, 1], [0.58, Y - 0.07, 0, 1.05, 1], [0.625, Y - 0.01], [0.665, Y + 0.02, 'handled'], [0.66, Y + 0.055, 'handled'], [0.6, Y + 0.05, 'handled'], [0.565, Y - 0.02], [0.5, Y - 0.08]]), { n: 24, ...BR, ripple: 0.018 });
-    g.lathe([[0.57, Y - 0.045], [0.28, Y - 0.05], [0, Y - 0.05]], { n: 18, tile: 'oil', T: 1.4, c: 1.2 });
-    // the float: a pierced plate with one wick
-    g.lathe([[0.15, Y - 0.05], [0.15, Y - 0.025], [0.06, Y - 0.01], [0.035, Y + 0.03], [0, Y + 0.03]], { n: 8, ...BR }); g.tube([[0, Y + 0.02, 0], [0.005, Y + 0.06, 0], [0.018, Y + 0.095, 0.01]], 0.016, { n: 4, tile: 'char', cap: true }); socket(g, 'flame', [0.018, Y + 0.1, 0.01], { size: 1.8 });
-    const L = new Lump(103); for (const [a, l] of [[1.4, 0.24], [1.62, 0.34], [1.84, 0.2]]) L.run([[sin(a) * 0.58, Y + 0.05, cos(a) * 0.58], [sin(a) * 0.655, Y + 0.06, cos(a) * 0.655]], 0.04, 0.05).drip([sin(a) * 0.665, Y + 0.05, cos(a) * 0.665], l, 0.032, 0.04); L.cast(g, { cell: 0.03, tris: 200, look: waxed(-2.2, -1.6, 0.1), T: 0.6 });
-  }, { origin: 'top', ground: false, reach: 0.45, deep: 0.45 });
-}
 
 export const LAMPS_B = [gate, pier, alcove, bridge, anchor, cascade, hoist, bowl];

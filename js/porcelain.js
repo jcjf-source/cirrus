@@ -33,8 +33,8 @@ export const porcelain = {
   },
   // the tiles of the approach islands: see flagMat in halcyon.js. clean: how much of the usual wear is left out
   flags: {
-    ground: '#aaa59a',
-    tint: (v, warm) => [246 + v * 0.3 + warm * 0.2, 243 + v * 0.3, 237 + v * 0.3 - warm * 0.25],
+    ground: '#8c887d',
+    tint: (v, warm) => [246 + v * .51 + warm * .31, 243 + v * .49, 237 + v * .46 - warm * .47],
     clean: 0.72,
     mended: true,
     // each slab with nothing but its edges, and the marble in it afterwards
@@ -60,8 +60,8 @@ export const porcelain = {
 // What each court lays into its floor: the same patterns as elsewhere, in glazes a shade or two off the white, so that they can be
 // followed without ever being taken for a warning
 export const INLAY = {
-  gold: '#c19a4c', light: '#fffaf0', umber: '#cbc1b0', ink: '#d8d5cd', inlay: '#d8dccf',
-  leaf: '#ded3b8', petal: ['#ecd3d1', '#f0dcd6'], blush: '#e6d0cc',
+  gold: '#ad762e', light: '#fffaf0', umber: '#765e4c', ink: '#284f4c', inlay: '#527865',
+  leaf: '#78965d', petal: ['#b36b87', '#ce8293'], blush: '#a35b75',
 };
 
 // What lies in the marble and under its polish: clouds, a hairline, and the grey that runs through it, a soft smoke with a fine dark
@@ -112,7 +112,7 @@ export function courtFloor(small) {
   x.beginPath();
   x.arc(0, 0, U, 0, TAU);
   x.clip();
-  x.fillStyle = '#b9b5ad';
+  x.fillStyle = '#928c82';
   x.fillRect(-U, -U, 2 * U, 2 * U);
   for (let j = 0; j < N; j++)
     for (let i = 0; i < N; i++) {

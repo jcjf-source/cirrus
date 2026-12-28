@@ -10,12 +10,21 @@ import { sheet } from './painted.js';
 import { sceneryBundle } from './scenery_load.js';
 import { seeThrough, wind } from './props.js';
 import { lots } from './parcel.js';
+import { candlelit } from './candle_field.js';
 
 const FETCH = {
   shelf: () => import('./mesh/props_shelf.js'),
   orchards: () => import('./mesh/props_orchards.js'),
   lamps: () => import('./mesh/props_lamps.js'),
   stair: () => import('./mesh/props_stair.js'),
+  sea: () => import('./mesh/props_sea.js'),
+  hours: () => import('./mesh/props_hours.js'),
+  ivory: () => import('./mesh/props_ivory.js'),
+  foundry: () => import('./mesh/props_foundry.js'),
+  archive: () => import('./mesh/props_archive.js'),
+  winter: () => import('./mesh/props_winter.js'),
+  garden: () => import('./mesh/props_garden.js'),
+  unsetting: () => import('./mesh/props_unsetting.js'),
 };
 const SOCKETS = {
   lamps: () => import('./mesh/sockets_lamps.js'),
@@ -75,6 +84,7 @@ export function propMat(realm, solid = false) {
   mat.onBeforeCompile = (s) => {
     if (solid) s.vertexShader = 'attribute float sway;\n' + s.vertexShader;
     else seeThrough(s);
+    if (realm === 'lamps') candlelit(s);
     // Blossom in the shade keeps its own pink: as dark as the shadow makes it, but not as blue
     s.vertexShader = 'varying float vPetal;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPetal=step(.001,sway);');
     s.fragmentShader = 'varying float vPetal;\n' + s.fragmentShader;
@@ -85,7 +95,7 @@ export function propMat(realm, solid = false) {
       outgoingLight+=diffuseColor.rgb*(vPetal>.5?vec3(.3,.25,.21):vec3(.1))*(1.-metalnessFactor);
 #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'realmprop' + solid;
+  mat.customProgramCacheKey = () => 'realmprop' + solid + (realm === 'lamps' ? ' candlelit' : '');
   return mat;
 }
 

@@ -6,6 +6,7 @@ import { starCrest } from './star_preview.js';
 import { PRACTICE_MAX } from './practice.js';
 import { skillArt, glyph, itemArt, omenArt } from './icons.js';
 import { omenName } from './fragments.js';
+import { HUNT_PATHS } from './hunting_skills.js';
 
 const $ = id => document.getElementById(id);
 const option = (id, name, selected) => `<option value="${id}" ${selected === id ? 'selected' : ''}>${name}</option>`;
@@ -29,7 +30,7 @@ function preview(hero, state, threat) {
     'Use your current equipment, stars, skills and fragment.'}</p></div></div>
     <p>Try a fixed build for the same rolls every time. Fixed mythics include a star path up to level 40.</p>`;
   const gear = trialGear(state.kit, il, state.temper);
-  const { talents, mods, pts, socket } = trialChoices(hero, level, t, state.eclipse);
+  const { talents, mods, pts, socket, huntPath } = trialChoices(hero, level, t, state.eclipse);
   const st = statsOf(gear, talents, level);
   const pieces = Object.values(gear).map(it => `<span title="${it.name}" aria-label="${it.name}" role="img" class="build-item r${it.rarity} ${it.set ? 'set' : ''}">
     ${itemArt(it.slot, it.base, it.myth, it.set)}</span>`).join('');
@@ -40,17 +41,17 @@ function preview(hero, state, threat) {
   const driver = SKILLS[t.skill], gem = SKILLS[t.socket];
   const gemInfo = !gem ? 'No fragment' : socket ? omenName(socket.id) + ' · ' + (socket.eclipse ? 'Eclipse' : 'Light') + ' · ' + gem.name :
     gem.name + ' unlocks at level ' + gem.lvl;
-  return `<div class="trial-intro">${t.key || t.solo ? crest(t) : driver ? skillArt(t.skill) : glyph('gear')}<div>
+  return `<div class="trial-intro">${t.key || t.solo ? crest(t) : driver ? skillArt(t.skill,{ job:hero.job, mods }) : glyph('gear')}<div>
     <small>Threat ${threat + 1} · Gear Lv ${il} · Fixed rolls</small>
     <h3>${t.name}</h3></div></div>
     ${t.key ? `<p class="trial-key">${TALENTS[t.key].text}.</p>` : ''}
     <p>${t.tip}</p>
     ${keyLevel > level ? `<p class="trial-warning">This path reaches ${t.name} at level ${keyLevel}.</p>` : ''}
     ${driver?.lvl > level ? `<p class="trial-warning">${driver.name} unlocks at level ${driver.lvl}.</p>` : ''}
-    <div class="trial-facts">${fact('Sword DPS', st.dps)}${fact('Life', st.life)}${fact('Armour', st.armour)}</div>
+    <div class="trial-facts">${fact(hero.job === 'huntsman' ? 'Bow DPS' : 'Sword DPS', st.dps)}${fact('Life', st.life)}${fact('Armour', st.armour)}</div>
     <div class="build-items">${pieces}</div>
-    <p>${t.powers ? 'Seven mythics' : set ? set.name + ' · ' + st.sets[set.id] + '/' + set.pieces.length : t === BASELINE ? 'Seven plain rares' : 'Boss rares'}${state.temper ? ' · Sword and armour +' + state.temper : ''}</p>
-    <div class="trial-line">${glyph('stars')}<span>${level - pts} ${level - pts === 1 ? 'star' : 'stars'} assigned${keys.length ? ' · ' + keys.map(k => TALENTS[k].name).join(' · ') : ''}
+    <p>${t.powers ? 'Seven mythics' : set ? set.name + ' · ' + st.sets[set.id] + '/' + set.pieces.length : t === BASELINE ? 'Seven plain rares' : 'Boss rares'}${state.temper ? ' · Weapon and armour +' + state.temper : ''}</p>
+    <div class="trial-line">${glyph('stars')}<span>${huntPath ? HUNT_PATHS[huntPath].name + ' · ' : ''}${level - pts} ${level - pts === 1 ? 'star' : 'stars'} assigned${keys.length ? ' · ' + keys.map(k => TALENTS[k].name).join(' · ') : ''}
       ${pts ? ' · ' + pts + ' unspent' : ''}</span></div>
     <div class="trial-line">${gem ? omenArt(t.fragment) : glyph('arts')}<span>${gemInfo}</span></div>
     ${keys.length && !t.solo ? `<details><summary>Keystone effects</summary>
@@ -93,7 +94,7 @@ export function practiceSettings(g, { course, pack, previewPack }, done) {
         <div class="trial-buttons">
           ${Object.entries(MYTHIC_BUILDS).map(([key, t]) => `<button data-trial="${key}">${crest(t)}<span>${t.name}</span></button>`).join('')}
           <button data-trial="plain">${glyph('gear')}<span>${BASELINE.name}</span></button>${Object.entries(TRIAL_BUILDS).map(([key, t]) =>
-          `<button data-trial="${key}">${skillArt(t.skill)}<span>${t.name}</span></button>`).join('')}</div>
+          `<button data-trial="${key}">${skillArt(t.skill, { job:g.s.job, mods:t.mods })}<span>${t.name}</span></button>`).join('')}</div>
         <div id="trial-solo" hidden>
           <div role="group" aria-label="Choose a keystone">
             ${Object.entries(SOLO_BUILDS).map(([id, t]) =>

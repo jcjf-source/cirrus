@@ -3,9 +3,11 @@ import { NODES, REGIONS, realmsFor } from './atlas.js';
 import { sfx } from './audio.js';
 import { SKILLS, ORDER, realmById } from './data.js';
 import { newSkill, seenSkill, skillDescription } from './discovery.js';
-import { chooseFragment, compatible, FRAGMENTS, omenName } from './fragments.js';
+import { chooseFragment, compatible, FRAGMENTS, fragmentInfo, omenName } from './fragments.js';
 import { formArt, glyph, omenArt, skillArt } from './icons.js';
 import { syncLeap } from './loadouts.js';
+import { bindPath, pathButton } from './hunt_path_panel.js';
+import { huntsman } from './hunting_skills.js';
 import { openSheet, skillFacts } from './stat_panel.js';
 
 const $ = s => document.querySelector(s);
@@ -21,7 +23,7 @@ function skills(ui, active) {
     const label = [k.name, locked && 'Unlocks at level ' + k.lvl, fresh && 'New skill', mod?.name, gem && binding(h.socket)].filter(Boolean);
     return `<button data-k="${id}" class="${selected ? 'on' : ''} ${locked ? 'off' : fresh ? 'new-skill' : ''}"
         aria-label="${label.join(', ')}" aria-pressed="${selected}" title="${label.join(' · ')}">
-      <span class="art">${skillArt(id)}</span>
+      <span class="art">${skillArt(id,h)}</span>
       ${locked ? `<span class="skill-level" aria-hidden="true">Lv ${k.lvl}</span>` : ''}
       <span class="skill-caption"><span class="nm">${locked ? 'Lv ' + k.lvl : k.name}</span>
       <small>${locked ? k.name : mod?.name || 'Original'}</small></span>
@@ -30,24 +32,26 @@ function skills(ui, active) {
   }).join('')}</div>`;
 }
 
-function forms(ui, id) {
+function forms(ui, id, draft) {
   const { s, st } = ui.g, k = SKILLS[id], locked = s.lvl < k.lvl;
   const tags = [...k.tags, !ui.i.touch && ui.shortcut(id)].filter(Boolean).join(' · ');
   const shape = k.mods.find(m => m.id === s.mods[id]);
-  const state = locked ? 'Unlocks at level ' + k.lvl : shape ? shape.name : 'Original form';
+  const state = locked ? 'Unlocks at level ' + k.lvl : shape?.technique ? k.name + ' · Chain technique' : shape ? shape.name : 'Original form';
+  const options = k.mods.filter(m => m.technique).concat(k.mods.filter(m => !m.technique));
+  const paths = !draft && huntsman(s) ? pathButton(s) : '';
   return `<div class="skill-forms ${locked ? 'off' : ''}">
-    <div class="face"><span class="art">${skillArt(id)}</span>
-      <div><small>${tags}</small><h3 id="skill-name" tabindex="-1">${k.name}</h3>
+    <div class="face"><span class="art">${skillArt(id,s)}</span>
+      <div><small>${tags}</small><h3 id="skill-name" tabindex="-1">${shape?.technique ? shape.name : k.name}</h3>
         <p>${skillDescription(st, id, s.mods[id])}</p><b>${newSkill(s, id) ? 'New · ' : ''}${state}</b></div>
     </div>
     ${skillFacts(st, id, s.mods[id])}
-    <button id="skill-fragment" class="quiet">${glyph('reliquary')}${s.socket ? binding(s.socket) : 'Visit the Reliquary'}</button>
+    <div class="skill-links">${paths}<button id="skill-fragment" class="quiet">${glyph('reliquary')}${s.socket ? binding(s.socket) : 'Visit the Reliquary'}</button></div>
     <h4>${locked ? 'Preview forms' : 'Choose one form · Free to change'}</h4>
-    <div class="mods">${k.mods.map(m => {
+    <div class="mods">${options.map(m => {
       const on = s.mods[id] === m.id, art = formArt(m.id);
-      return `<button data-k="${id + m.id}" data-s="${id}" data-m="${m.id}" class="${on ? 'on' : ''} ${art ? 'illustrated' : ''}"
+      return `<button data-k="${id + m.id}" data-s="${id}" data-m="${m.id}" class="${on ? 'on' : ''} ${art ? 'illustrated' : ''} ${m.technique ? 'technique' : ''}"
         aria-pressed="${on}" ${locked ? 'disabled' : ''}>
-        ${art}<b>${m.name}</b><span>${m.text}</span><em>${locked ? 'Lv ' + k.lvl : on ? 'Remove' : 'Choose'}</em>
+        ${art}<b>${m.technique ? '<small>Chain technique</small>' : ''}${m.name}</b><span>${on && m.tip || m.text}</span><em>${locked ? 'Lv ' + k.lvl : on ? 'Remove' : 'Choose'}</em>
       </button>`;
     }).join('')}</div>
   </div>`;
@@ -103,7 +107,7 @@ function fragment(g, skill, id, d, matches) {
 // Keep each earned fragment separate when the player can actually fit it.
 function fragmentRows(g, skill) {
   const groups = new Map(), rows = new Map();
-  for (const [id, data] of Object.entries(FRAGMENTS)) {
+  for (const id of Object.keys(FRAGMENTS)) {
     if (g.conquest.fragments.includes(id) && !compatible(id, skill)) {
       const key = ORDER.filter(k => compatible(id, k)).join(',');
       const first = groups.get(key);
@@ -113,7 +117,7 @@ function fragmentRows(g, skill) {
       }
       groups.set(key, id);
     }
-    rows.set(id, { data });
+    rows.set(id, { data: fragmentInfo(g.s, id) });
   }
   return [...rows].map(([id, row]) => fragment(g, skill, id, row.data, row.matches)).join('');
 }
@@ -165,7 +169,8 @@ export function skillPanel(ui, { body = $('#pbody'), purse = $('#purse'), draft 
   purse.innerHTML = `<button id="jump-reliquary" class="quiet" aria-controls="reliquary">
     ${h.socket ? omenArt(h.socket.id) : glyph('reliquary')}Reliquary<span> · ${g.conquest.fragments.length} / ${Object.keys(FRAGMENTS).length}</span></button>`;
   body.innerHTML = skills(ui, id) +
-    `<div class="scroll book">${forms(ui, id)}${reliquary(g, id)}</div>`;
+    `<div class="scroll book">${forms(ui, id, draft)}${reliquary(g, id)}</div>`;
+  bindPath(ui, body);
   if (!draft && !$('#panel').inert && newSkill(h, id)) {
     $('.pick .on').scrollIntoView({ block: 'nearest' });
     seenSkill(ui, id);

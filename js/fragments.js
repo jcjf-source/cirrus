@@ -1,4 +1,4 @@
-import { SKILLS, OMENS } from './data.js';
+import { SKILLS, OMENS, skillsFor } from './data.js';
 import { FORK_SCALE } from './skill_rules.js';
 import { syncWarning } from './attack_shapes.js';
 
@@ -10,26 +10,36 @@ export const FRAGMENTS = {
     source: 'Clear Halcyon Steps or defeat Aurelienne.',
   },
   ash: {
-    accepts: ['Line', 'Movement', 'Pull', 'Channel'],
+    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind'],
     light: 'The first foe hit marks a small bombardment after half a second.',
     dark: 'Drop a larger blast at your feet. Move clear or take up to 12% of your life in damage.',
     source: 'Defeat Pascal on the Halcyon Shelf.',
   },
   splinter: {
-    accepts: ['Line', 'Movement', 'Pull', 'Channel'],
+    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind'],
     light: 'The first kill scatters sparks through nearby enemies.',
     dark: 'The first kill drives the sparks into one nearby champion or ruler.',
     source: 'Defeat the Nine Doves on the Halcyon Shelf.',
   },
 };
 export const omenName = (id) => OMENS.find((q) => q.id === id)?.name;
-export const compatible = (id, skill) =>
-  Object.hasOwn(FRAGMENTS, id) && Object.hasOwn(SKILLS, skill) && FRAGMENTS[id].accepts.some((t) => SKILLS[skill].tags.includes(t));
+export function fragmentInfo(hero, id) {
+  if (hero.job !== 'huntsman' || id !== 'verse') return FRAGMENTS[id];
+  return {
+    ...FRAGMENTS.verse,
+    light: 'Repeat the arrow’s path at 65% strength. On Recall, each ordinary return echoes once.',
+    dark: 'An echo travels back along the path at 85% strength. Recall sends it out from your glove or feather.',
+  };
+}
+export function compatible(id, skill, hero) {
+  const book = hero ? skillsFor(hero) : SKILLS;
+  return Object.hasOwn(FRAGMENTS, id) && Object.hasOwn(book, skill) && FRAGMENTS[id].accepts.some(t => book[skill].tags.includes(t));
+}
 
 // One socket follows the hero, including when a fragment moves to another
 // skill. Invalid choices leave it alone. Only the bound face removes it.
 export function chooseFragment(hero, chart, id, skill, eclipse) {
-  if (!compatible(id, skill) || !chart.fragments.includes(id) || hero.lvl < SKILLS[skill].lvl ||
+  if (!compatible(id, skill, hero) || !chart.fragments.includes(id) || hero.lvl < skillsFor(hero)[skill].lvl ||
       typeof eclipse !== 'boolean' || (eclipse && !chart.eclipses.includes(id))) return false;
   const before = hero.socket;
   const remove = before?.id === id && before.skill === skill && before.eclipse === eclipse;
@@ -41,7 +51,7 @@ export function chooseFragment(hero, chart, id, skill, eclipse) {
 // A triggered fissure (set, echo, aftershock or basic attack) never receives a token.
 export function armFragment(s, act) {
   const gem = s.socket;
-  if (gem?.skill === act.id && compatible(gem.id, act.id)) act.gem = { ...gem, fired: false };
+  if (gem?.skill === act.id && compatible(gem.id, act.id, s)) act.gem = { ...gem, fired: false };
 }
 
 export function echo(g, a, face, x, z) {

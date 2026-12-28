@@ -8,6 +8,8 @@ import { standIn } from './standin.js';
 import { PAINT, sheet } from './painted.js';
 import { DANGER } from './fx.js';
 import { chainCast, snuffRush } from './lamp_attacks.js';
+import { echoShape } from './court_rules.js';
+import { inLane } from './shelf.js';
 import { syncWarning } from './attack_shapes.js';
 import { sfx, setMood, step } from './audio.js';
 import mesh from './mesh/boss_lamp.js';
@@ -1363,7 +1365,8 @@ const MOVES = {
       g.ui.say('Yours, I think. It wanted to get up.');
       e.L.echo?.free();
       e.L.echo = echo(g, e, 9, dm);
-      g.tip('echo', 'Your shadow repeats your blows, a second late. Do not stand where you just fought');
+      g.tip('echo', g.quiver ? 'Your shadow repeats your shots a second later. Step out of the red lines.' :
+        'Your shadow repeats your blows, a second late. Do not stand where you just fought');
     });
     at(1.7, () => pose('rest'));
     spent(1.9, 0.8);
@@ -1616,11 +1619,14 @@ void main(){
   };
   sk.update();
   write();
-  const swing = (kind, x, z, o, mul) => {
+  const mark = (kind, x, z, o) => {
     const m = g.fx.decal(kind, x, z, { ...o, dur: LATE, a: 0.9 });
     m.attack = 'double';
     e.marks.push(m);
-    syncWarning(g.tasks, m, () => {
+    return m;
+  };
+  const swing = (kind, x, z, o, mul) => {
+    syncWarning(g.tasks, mark(kind, x, z, o), () => {
       if (g.boss !== e || e.L.echo !== it || it.gone) return;
       g.fx.slash(x, 1.1, z, o.yaw || 0, o.r, kind === 'cone' ? 2.2 : 6, 1, { c: 0x1a0b3d, c2: 0xff5a70, dur: 0.26 });
       sfx('whirl');
@@ -1628,6 +1634,22 @@ void main(){
         (kind !== 'cone' || Math.abs(angDiff(o.yaw, Math.atan2(X - x, Z - z))) < o.half);
       g.blow(null, inside, dm * mul, 'boss', 'double');
     });
+  };
+  const shoot = a => {
+    if (!a.paths) return; // arrow released before the shadow rose
+    const shape = echoShape({ ...a, to: a.impact, area: g.st.area });
+    if (!shape) return;
+    if (shape.kind === 'circle') return swing('circle', shape.at.x, shape.at.z, { r: shape.r }, .75);
+    // A single volley has one impact, even where ten royal arrows converge.
+    const { lanes } = shape;
+    const markers = lanes.map(({ x,z,yaw,len,w }) => mark('line', x, z, { yaw, len, w }));
+    markers.forEach((m, i) => syncWarning(g.tasks, m, i ? null : () => {
+      if (g.boss !== e || e.L.echo !== it || it.gone) return;
+      for (const { x,z,yaw,len,w } of lanes)
+        g.fx.lance(x, z, yaw, len, w, 0x2a0b3d, 0xff5a70, { dur: .32, y: 1 });
+      sfx('bow', a.id === 'fissure' ? 3 : 0, g.pan(lanes[0].x));
+      g.blow(null, (x,z) => lanes.some(line => inLane(line,x,z)), dm * (a.id === 'attack' ? .6 : .75), 'boss', 'double');
+    }));
   };
   const it = {
     gone: false,
@@ -1663,6 +1685,14 @@ void main(){
       }
       if (t > life - LATE - 0.4) return;
       // whatever you do now, it will do on the same spot
+      if (a?.bow) {
+        if (a !== act && a.fired && quiet <= 0) {
+          act = a;
+          quiet = .42;
+          shoot(a);
+        }
+        return;
+      }
       if (a && a !== act && a.fired && quiet <= 0 && a.id !== 'whirl') {
         act = a;
         quiet = 0.42;

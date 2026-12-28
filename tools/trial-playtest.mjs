@@ -26,7 +26,7 @@ export async function trialPlaytest({ eclipse = false } = {}) {
         const mythic = MYTHIC_BUILDS[kit] || SOLO_BUILDS[kit];
         const level = mythic?.solo ? SOLO_LEVEL : mythic ? 40 : 11, temper = mythic ? 6 : 0;
         const check = (ok, message) => { if (!ok) throw Error(kit + ' / ' + target + ' · ' + message); };
-        const { preview, drill, account: { heroes: [hero] } } = practiceCrew(target);
+        const { preview, drill, account: { heroes: [hero] } } = practiceCrew(target, new URLSearchParams({ class:g.s.job }));
         g.paused = true;
         await new Promise(resolve => setTimeout(resolve));
         Object.assign(g.practice, { preview, drill, safe: true, kit, level, temper, eclipse });

@@ -159,6 +159,17 @@ function hazard(hit, node) {
   };
 }
 
+const huntTips = {
+  hound: 'Hounds reach you first. Lay a wire between you and the pack before they pounce.',
+  pilgrim: 'Pilgrims gather close together. Plant arrows behind the pack, then Recall through the group.',
+  runner: 'Wisps can intercept basic shots meant for the crowned Runner. Catch the flock in a wire and use Recall.',
+  lampthief: 'Reach the loose flame first. While Kindled, shoot within seven seconds for a critical hit.',
+  stall: 'Shoot through the oak front, then Recall to strike from behind. The exposed legs are vulnerable during a step.',
+  mason: 'Shoot through a marble panel to open a gap before the jet. At close range the Mason fires only one shot.',
+  uncounted: 'Gold light lets your arrows reach the shadow. Shoot from the pool and leave it when it turns red.',
+  precentor: 'Start shooting as the count begins. Land the third shot to break the baton and expose the Precentor.',
+};
+
 export function guideEntries(g, report = g.report) {
   const entries = [];
   const open = id => g.dev || openRealm(g.conquest, id);
@@ -170,7 +181,7 @@ export function guideEntries(g, report = g.report) {
     if (group === 'orchards' && !open(group)) continue;
     const moves = keys.map(move => ({ move, ...attackNote(null, { move }), warning: warnings[id]?.[move] }));
     const drills = packs.filter(([, pack]) => pack[id]).map(([key]) => key);
-    const page = { id, group, name: (FOES[id] || HORDE[id]).name, tip, moves, drills };
+    const page = { id, group, name: (FOES[id] || HORDE[id]).name, tip: g.quiver && huntTips[id] || tip, moves, drills };
     if (CHAMPION_KINDS.includes(id)) page.scale = championScale(id);
     entries.push(page);
   }
@@ -183,11 +194,11 @@ export function guideEntries(g, report = g.report) {
     if (!open(realm)) continue;
     for (const { id: node, boss: id, type } of REGIONS[realm]) {
       if (!id || !(g.dev || g.s.faced.includes(id) || g.conquest.records[node])) continue;
-      const moves = courtNotes(id).map(m => ({ ...m, warning: warnings[id]?.[m.move], lethal: lethalMove(id, m.move) }));
+      const moves = courtNotes(id).map(m => ({ ...m, warning: g.quiver && m.move === 'downbeat' ? 'Land third shot' : warnings[id]?.[m.move], lethal: lethalMove(id, m.move) }));
       // Evensong and a regular enemy both use "choir". Namespace the
       // page link, keeping the original boss key for portraits and reports.
       const link = FOES[id] || HORDE[id] ? 'court-' + id : id;
-      entries.push({ id: link, boss: id, group: 'court', realm, type, name: BOSSES[id].name, tip: courts[id], moves });
+      entries.push({ id: link, boss: id, group: 'court', realm, type, name: BOSSES[id].name, tip: g.quiver && huntTips[id] || courts[id], moves });
     }
   }
   const hit = report?.recent?.at(-1);
@@ -197,6 +208,7 @@ export function guideEntries(g, report = g.report) {
   let page = hit && entries.find(e => e !== champions && (e.group === 'court') === boss && (boss ? e.boss === report.boss : e.id === hit.kind));
   if (hit && !page && !boss && !hit.kind) {
     page = hazard(hit, report.node);
+    if (g.quiver && page?.tip) page.tip = page.tip.replace('third sword swing', 'third shot');
     if (page) entries.unshift(page);
   }
   if (page) {

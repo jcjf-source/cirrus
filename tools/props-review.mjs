@@ -3,7 +3,7 @@
 //   node tools/props-review.mjs moves lamps B out.jpg             what moves by itself: at one end of its range, at rest, at the other
 //   node tools/props-review.mjs courts lamps out.jpg              the five courts of a realm, each with its boss's own two pieces
 //   node tools/props-review.mjs scene lamps-a out.jpg [390x844]   one of tools/props_scenes.mjs
-// js/realmprops.js does not know the new realms yet, so it is served here with them added; the file itself is left alone. Needs Playwright and its Chromium.
+// Use the game's real realm registry for review. Needs Playwright and its Chromium.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,11 +11,10 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), types = { html: 'text/html', js: 'text/javascript', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), types = { html: 'text/html', js: 'text/javascript', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', css: 'text/css', woff2: 'font/woff2', mp3: 'audio/mpeg', wav: 'audio/wav' };
 export const server = () => http.createServer((q, s) => {
-  const url = decodeURIComponent(q.url.split('?')[0]), send = (type, body) => { s.writeHead(200, { 'Content-Type': types[type], 'Cache-Control': 'no-store' }); s.end(body); };
+  const url = decodeURIComponent(q.url.split('?')[0]), send = (type, body) => { s.writeHead(200, { 'Content-Type': types[type] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }); s.end(body); };
   const f = path.join(root, url === '/' ? 'index.html' : url); if (!f.startsWith(path.resolve(root)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
-  if (url === '/js/realmprops.js') return send('js', fs.readFileSync(f, 'utf8').replace('const FETCH = {', "const FETCH = { lamps: () => import('./mesh/props_lamps.js'), stair: () => import('./mesh/props_stair.js'),"));
   send(f.split('.').pop(), fs.readFileSync(f));
 });
 export async function browser() {
@@ -30,8 +29,8 @@ export async function open() {
 }
 const file = (data, out) => { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, Buffer.from(data.split(',')[1], 'base64')); };
 
-async function sheet(realm, which, out, { cols = 3, cell = [900, 340], moves = false, views } = {}) {
-  const rows = fs.readFileSync(root + '/concept-art/realms/lamps-and-choir/models.csv', 'utf8').split('\n').slice(1).map((l) => l.split(',')).filter((r) => r[1] === realm), names = /^[A-D]$/.test(which) ? rows.filter((r) => r[0] === which).map((r) => r[2]) : which.split(','),
+async function sheet(realm, which, out, { cols = 3, cell = +process.env.BIG ? [2100, 760] : [900, 340], moves = false, views } = {}) {
+  const rows = fs.readFileSync(root + '/docs/realms/lamps-and-choir/models.csv', 'utf8').split('\n').slice(1).map((l) => l.split(',')).filter((r) => r[1] === realm), names = /^[A-D]$/.test(which) ? rows.filter((r) => r[0] === which).map((r) => r[2]) : which.split(','),
     data = JSON.parse(fs.readFileSync(`${root}/tools/propsockets_${realm}.json`)), R = await open(), shots = [];
   for (const name of names) {
     if (moves && !data[name]?.moving) continue;

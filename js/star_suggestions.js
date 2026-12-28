@@ -4,6 +4,7 @@
 import { SKILLS } from './data.js';
 import { starPath } from './stars.js';
 import { starRows } from './star_record.js';
+import { bowText } from './hunting_skills.js';
 
 export function suggestStars(hero, r) {
   if (!r) return [];
@@ -11,10 +12,14 @@ export function suggestStars(hero, r) {
   if (!seen) return picks;
   function offer(k, why) {
     if (picks.length === 3 || used[k] || hero.talents[k]) return;
-    picks.push({ k, why, cost: starPath(hero.talents, k).length });
+    picks.push({ k, why: hero.job === 'huntsman' ? bowText(why) : why, cost: starPath(hero.talents, k).length });
   }
+  const bow = hero.job === 'huntsman';
+  if (bow && seen.fullCalls >= 2) offer('hK', 'You recalled three or more ordinary arrows ' + seen.fullCalls + ' times.');
+  if (bow && seen.fullCalls && r.dodges >= 2 && hero.lvl >= SKILLS.leap.lvl)
+    offer('dK', 'You used full volleys and dodged ' + r.dodges + ' times. A feather can hold a return path while you move.');
   if (seen.hooks && hero.lvl >= SKILLS.chain.lvl) offer('bK2', seen.hooks === 1
-    ? 'You hooked a bleeding enemy with a tick left to spend.'
+    ? (bow ? 'Your wire struck a bleeding enemy with a tick left to spend.' : 'You hooked a bleeding enemy with a tick left to spend.')
     : 'Black Chain caught enemies with unspent bleeds ' + seen.hooks + ' times.');
   if (r.perfects >= 2 && r.perfects * 2 >= r.dodges)
     offer('dK2', r.perfects + ' of your ' + r.dodges + ' dodges were perfect.');
@@ -24,7 +29,7 @@ export function suggestStars(hero, r) {
   if (r.slams >= 2 && heavy?.hits >= 2)
     offer('pK', 'Your third swings dealt ' + Math.round(heavy.damage).toLocaleString('en-GB') + ' damage across ' + heavy.hits + ' hits.');
   if (seen.flasks) offer('wK2', 'You used a flask with room for all five seconds of Roar.');
-  if (r.result === 'clear' && !r.safe && !r.fellOnClear && r.court?.seconds >= 5 && !r.court.taken && r.bossDamage > 0)
+  if (!bow && r.result === 'clear' && !r.safe && !r.fellOnClear && r.court?.seconds >= 5 && !r.court.taken && r.bossDamage > 0)
     offer('dK', 'You cleared the court without losing life to hits.');
   if (r.hits >= 4 && r.damage > 0) {
     const share = (k, part, minimum, action) => {
@@ -35,7 +40,7 @@ export function suggestStars(hero, r) {
     share('bK', seen.skills, 0.5, 'came from skills.');
     share('cK', seen.finish, 0.25, 'hit enemies already below 40% life.');
   }
-  if (seen.ordinary >= 2) offer('hK', 'You took damage from ' + seen.ordinary + ' ordinary hits.');
+  if (!bow && seen.ordinary >= 2) offer('hK', 'You took damage from ' + seen.ordinary + ' ordinary hits.');
   if (r.dodges >= 3 && r.perfects * 2 < r.dodges)
     offer('tK', 'You dodged ' + r.dodges + ' times. A second charge can cover an early roll.');
   return picks;

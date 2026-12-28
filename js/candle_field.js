@@ -1,0 +1,56 @@
+// The light of every small flame in a realm, laid out from above in one small picture.
+// Each spot in it knows how much candlelight falls there and where it comes from, so
+// stone, wax and bronze can be lit by all of the flames beside them for a single look-up.
+import { T } from './gfx.js';
+
+const CELL = 0.5, REACH = 3.1; // metres. The light is gone three steps from its flame
+const blank = new T.DataTexture(new Uint16Array(4), 1, 1, T.RGBAFormat, T.HalfFloatType);
+blank.needsUpdate = true;
+const field = { value: blank }, box = { value: new T.Vector4(0, 0, 0, 0) };
+
+// flames: [x, y, z, size]
+export function layCandlelight(w, flames) {
+  if (!flames?.length) return;
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const [x, , z] of flames) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  x0 -= REACH + 1; z0 -= REACH + 1;
+  const W = Math.ceil((x1 + REACH + 1 - x0) / CELL), H = Math.ceil((z1 + REACH + 1 - z0) / CELL);
+  const sum = new Float32Array(W * H * 4), k = Math.ceil(REACH / CELL);
+  for (const [x, y, z, size] of flames) {
+    const I = Math.floor((x - x0) / CELL), J = Math.floor((z - z0) / CELL);
+    for (let j = Math.max(0, J - k); j <= Math.min(H - 1, J + k); j++) for (let i = Math.max(0, I - k); i <= Math.min(W - 1, I + k); i++) {
+      const dx = x - (x0 + (i + 0.5) * CELL), dz = z - (z0 + (j + 0.5) * CELL), f = 1 - (dx * dx + dz * dz) / (REACH * REACH);
+      if (f <= 0) continue;
+      const a = size * f * f * f, o = (j * W + i) * 4;
+      sum[o] += dx * a; sum[o + 1] += dz * a; sum[o + 2] += a; sum[o + 3] += y * a;
+    }
+  }
+  const tex = new T.DataTexture(Uint16Array.from(sum, T.DataUtils.toHalfFloat), W, H, T.RGBAFormat, T.HalfFloatType);
+  tex.magFilter = tex.minFilter = T.LinearFilter;
+  tex.needsUpdate = true;
+  field.value = tex;
+  box.value.set(x0, z0, 1 / (W * CELL), 1 / (H * CELL));
+  w.g.addEventListener('removed', () => { if (field.value === tex) field.value = blank; tex.dispose(); });
+}
+
+// Called from a material's onBeforeCompile. `share`: how strongly it takes the light.
+export function candlelit(s, share = 1, hue = [1.9, 1.02, .4]) {
+  s.uniforms.candleField = field;
+  s.uniforms.candleBox = box;
+  s.vertexShader = 'varying vec3 vCandle;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    { vec4 cw = vec4(transformed, 1.);
+      #ifdef USE_INSTANCING
+        cw = instanceMatrix * cw;
+      #endif
+      vCandle = (modelMatrix * cw).xyz; }`);
+  s.fragmentShader = 'varying vec3 vCandle; uniform sampler2D candleField; uniform vec4 candleBox;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
+    { vec4 cf = texture2D(candleField, (vCandle.xz - candleBox.xy) * candleBox.zw);
+      if (cf.z > .002) {
+        vec3 to = vec3(cf.x, cf.w - vCandle.y * cf.z, cf.y) / cf.z;
+        float up = to.y / (to.y > 0. ? 1.9 : 2.7); // it climbs a wall further than it falls
+        float facing = max(0., dot(normal, normalize((viewMatrix * vec4(to.x, to.y * .6, to.z, 0.)).xyz + vec3(1e-4))));
+        float much = cf.z / (1. + .55 * cf.z) * exp(-up * up) * (.24 + .76 * facing);
+        outgoingLight += diffuseColor.rgb * vec3(${hue.map(v => v.toFixed(2))}) * (much * ${share.toFixed(2)});
+      } }
+    #include <opaque_fragment>`);
+}

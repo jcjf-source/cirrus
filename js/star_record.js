@@ -19,6 +19,10 @@ const empty = {
   dK2: { charges: 0, saved: 0 },
 };
 export const keystones = Object.keys(empty);
+// Live attempts belong to the active page's hero. Do not label a saved
+// fourth arrow as damage mitigated or a feather as armour sacrificed.
+const freshRow = k => SKILLS.fissure.action && (k === 'hK' || k === 'dK')
+  ? { calls: 0, hits: 0, damage: 0 } : { ...empty[k] };
 
 export class StarRecord {
   // Read only by the in-game guide. Keep these observations separate
@@ -29,7 +33,13 @@ export class StarRecord {
     for (const k of keystones) if (talents[k]) this.row(k);
   }
   row(k) {
-    return this[k] ??= { ...empty[k] };
+    return this[k] ??= freshRow(k);
+  }
+  recall(count, feather, stats) {
+    const seen = this.observed;
+    if (count >= 3) seen.fullCalls = (seen.fullCalls || 0) + 1;
+    if (stats.quiver && count > 3) this.row('hK').calls += count - 3;
+    if (feather) this.row('dK').calls++;
   }
   strike(s, p, o, lowTarget, landed, foe) {
     const seen = this.observed, low = lowLife(s, p);
@@ -47,6 +57,14 @@ export class StarRecord {
       }
     }
     if (o.motion) this.row('tK').criticals++;
+    if (o.feather || o.saved) {
+      for (const k of ['dK','hK']) {
+        if (k === 'dK' ? !o.feather : !o.saved) continue;
+        const row = this.row(k);
+        row.hits++;
+        row.damage += landed;
+      }
+    }
     if (s.perfect && o.sw > 1.5) {
       const row = this.row('pK');
       row.heavy++;
@@ -108,7 +126,7 @@ export function starRows(r) {
   const rows = {};
   if (r) for (const k of keystones) {
     if (r.keystones?.[k]) rows[k] = { ...r.keystones[k] };
-    else if (r.profile?.stars?.includes(k) || r.court?.profile?.stars?.includes(k)) rows[k] = { ...empty[k] };
+    else if (r.profile?.stars?.includes(k) || r.court?.profile?.stars?.includes(k)) rows[k] = freshRow(k);
   }
   return rows;
 }

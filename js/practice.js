@@ -2,7 +2,7 @@
 import { BAG_SIZE, SLOTS, SETS, MYTHICS, makeItem, itemLevel, referenceMythic, referenceRare, affixRange } from './items.js';
 import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
-import { FOES } from './data.js';
+import { FOES, selectClass } from './data.js';
 import { DRILLS } from './shelf.js';
 import { ORCHARD_DRILLS } from './orchard.js';
 import { LAMP_DRILLS } from './lamplit.js';
@@ -11,7 +11,7 @@ import { CHAMPION_KINDS } from './champions.js';
 import { newAccount } from './saves.js';
 import { crafted, inBuild } from './inventory.js';
 import { snapshot } from './loadouts.js';
-import { trialOf, trialChoices, trialGear, trialTemper, chooseTrial, SOLO_LEVEL } from './trials.js';
+import { trialOf, trialChoices, trialGear, trialTemper, chooseTrial, dressTrials, SOLO_LEVEL } from './trials.js';
 
 // A direct comparison uses the same trait every visit. The roster also
 // limits which ?dev links can request a champion instead of an ordinary pack.
@@ -26,11 +26,18 @@ const traits = {
 const pairs = new Map(CHAMPION_KINDS.map(kind => ['champion-' + kind, kind]));
 export const championKind = id => pairs.get(id);
 export const championTrait = id => traits[championKind(id)];
+// This practice pack survives several volleys. Start with three movable
+// targets across one wire, an armoured Keeper and a full-size champion.
+export const CHAIN_YARD = [
+  ['votary', -2.35, -.55], ['votary', 0, -.55], ['votary', 2.35, -.55],
+  ['keeper', -2.55, -3.55], ['usher', 2.55, -3.55, 'quick'],
+];
 export const PACKS = {
   ...DRILLS, ...ORCHARD_DRILLS, ...LAMP_DRILLS, ...STAIR_DRILLS,
+  yard: { votary: 3, keeper: 1, usher: 1 },
   ...Object.fromEntries([...pairs].map(([id, kind]) => [id, { [kind]: 2 }])),
 };
-const CROWDS = { trellis: 'The Trellis', fountain: 'Fountain Court', waxworks: 'Waxworks', rehearsal: 'The Rehearsal' };
+const CROWDS = { yard: 'The Chain Yard', trellis: 'The Trellis', fountain: 'Fountain Court', waxworks: 'Waxworks', rehearsal: 'The Rehearsal' };
 export function packName(id) {
   if (!Object.hasOwn(PACKS, id)) return;
   const kind = championKind(id);
@@ -55,7 +62,15 @@ export function drillVoyage(chart, hero, tier, drill) {
 export const PRACTICE_MAX = 40;
 export const practiceLevel = level => Number.isInteger(level) && level > 0 && level <= PRACTICE_MAX ? level : 0;
 export function practiceCrew(target, params = new URLSearchParams()) {
-  const account = newAccount({ practice: true }), { chart, heroes: [hero] } = account;
+  const school = target === 'chains' ? 'gaoler' : ['gaoler','falconer','marksman'].includes(target) ? target : '';
+  const demo = target === 'huntsman' || !!school;
+  const job = demo || params.get('class') === 'huntsman' ? 'huntsman' : 'gladiator';
+  if (demo) target = school === 'gaoler' || school === 'falconer' ? 'yard' : 'pascal';
+  const account = newAccount({ practice: true, job }), { chart, heroes: [hero] } = account;
+  // A practice visit can fill its equipment and saved outfits before the
+  // first scene exists. Resolve the character book before rolling either.
+  selectClass(hero);
+  dressTrials(job === 'huntsman');
   chart.records = Object.fromEntries(Object.keys(NODES).map((id) => [id, 1]));
   chart.fragments = Object.keys(FRAGMENTS);
   chart.eclipses = [...chart.fragments];
@@ -64,7 +79,7 @@ export function practiceCrew(target, params = new URLSearchParams()) {
     fillCollection(hero, chart);
     return { account, gearDemo: true, drill: null, level: 0, kit: '', temper: 0, safe: false, eclipse: false };
   }
-  const kit = params.get('kit'), level = practiceLevel(Number(params.get('level')));
+  const kit = params.get('kit') || school || (demo ? 'quake' : ''), level = practiceLevel(Number(params.get('level')));
   const pack = Object.hasOwn(PACKS, target);
   const site = Object.hasOwn(NODES, target) && !NODES[target].boss && NODES[target];
   const preview = pack ? drillSite(target) : site || Object.values(NODES).find((n) => n.boss === target);
@@ -74,7 +89,7 @@ export function practiceCrew(target, params = new URLSearchParams()) {
   if (site) route.length = 0;
   if (preview) Object.assign(hero, route, { first: false });
   const state = { account, preview, drill, level, eclipse: params.get('face') === 'eclipse',
-    temper: trialTemper(Number(params.get('temper'))), safe: !!drill };
+    temper: trialTemper(Number(params.get('temper'))), safe: !!drill || demo };
   chooseTrial(state, trialOf(kit) || SETS.some(s => s.id === kit) ? kit : 'rare', hero.lvl);
   return state;
 }
@@ -95,7 +110,7 @@ function fillCollection(hero, chart) {
   const saved = [], sword = MYTHICS.find(m => m.id === 'horizon');
   for (const id of ['solo-tK', 'sever', 'toll', 'thunder']) {
     const trial = trialOf(id), gear = trialGear(id, level(hero.builds.length ? 9 : 11), 2);
-    const outfit = { gear, ...trialChoices(hero, hero.lvl, trial, false) };
+    const outfit = { job: hero.job, gear, ...trialChoices(hero, hero.lvl, trial, false) };
     if (!hero.builds.length) {
       gear.sword = referenceMythic(level(11), sword, trial.lines.split(' '));
       Object.assign(hero, outfit);

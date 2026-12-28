@@ -3,6 +3,7 @@
 import { T, TAU, lerp, clamp, rand, pick, angDiff } from './gfx.js';
 import { DANGER, SPARK } from './fx.js';
 import { Horde } from './horde.js';
+import { floorAt, onFloor } from './footprint.js';
 import { tideGuards } from './sites.js';
 import { bleedTick } from './combat_timing.js';
 import { CHASE_RANGE, updateCrowdRange } from './foe_range.js';
@@ -225,9 +226,9 @@ export const Tide = (Base) =>
     }
     // where a blow on one of the horde ends up, once hit() has worked out how hard it was
     strew(e, d, crit, mult, o) {
-      const p = this.p,
-        dx = e.x - p.x,
-        dz = e.z - p.z,
+      const source = o.launch || this.p,
+        dx = e.x - source.x,
+        dz = e.z - source.z,
         l = hypot(dx, dz) || 1,
         ux = dx / l,
         uz = dz / l,
@@ -237,7 +238,7 @@ export const Tide = (Base) =>
         const sd = (o.side || 0) * 0.8,
           kx = ux + uz * sd,
           kz = uz - ux * sd,
-          kl = hypot(kx, kz),
+          kl = hypot(kx, kz) || 1,
           loud = (this.loud = (this.loud || 0) + 1) < 5,
           y = e.kind === 'fledge' ? FLY : 0.8;
         kn = (o.knock ?? 4) * 1.5 * rand(0.75, 1.2);
@@ -256,9 +257,9 @@ export const Tide = (Base) =>
         if (loud) {
           this.fx.impact(e.x - ux * 0.3, y, e.z - uz * 0.3, ux, uz, { crit, power: min(1.2, mult), edge: this.hero.edge });
           sfx(hitSound(crit, o), min(1.2, mult), this.pan(e.x));
-          this.camKick(ux, uz, 0.06);
-          this.shake(0.12 + min(0.2, this.loud * 0.03));
-          this.freeze = max(this.freeze, o.src === 'whirl' ? 0.006 : min(0.07, 0.022 + min(3, mult) * 0.012 + (crit ? 0.014 : 0)));
+          this.camKick(ux, uz, o.arrow ? .018 : .06);
+          this.shake(o.arrow ? .055 : .12 + min(.2, this.loud * .03));
+          this.freeze = max(this.freeze, o.arrow || o.src === 'whirl' ? 0.006 : min(0.07, 0.022 + min(3, mult) * 0.012 + (crit ? 0.014 : 0)));
         } else if (this.loud < 16) this.fx.sparks(e.x, y, e.z, 1, this.hero.edge, 12, ux, uz);
       }
       // powers that answer every blow answer the first few of a frame, however many it struck
@@ -498,8 +499,9 @@ export const Tide = (Base) =>
     }
     solidsOf(i) {
       const w = this.world;
-      if (!this.rocks || this.rocks.n !== w.solids.length) {
-        this.rocks = w.lay.P.map((P) => w.solids.filter((s) => hypot(s.x - P.x, s.z - P.z) < P.r + s.r + 1));
+      if (!this.rocks || this.rocks.world !== w || this.rocks.n !== w.solids.length) {
+        this.rocks = w.lay.P.map((P) => w.solids.filter((s) => hypot(s.x - P.x, s.z - P.z) < (P.bound ?? P.r) + s.r + 1));
+        this.rocks.world = w;
         this.rocks.n = w.solids.length;
       }
       return this.rocks[i];
@@ -751,14 +753,7 @@ export const Tide = (Base) =>
         P = w.lay.P;
       if (w.lock) return w.clampPos(e, e.r);
       let i = e.on;
-      if (!(i >= 0) || (P[i].x - e.x) ** 2 + (P[i].z - e.z) ** 2 > (P[i].r - e.r) ** 2) {
-        i = -1;
-        for (let k = 0; k < P.length; k++)
-          if ((P[k].x - e.x) ** 2 + (P[k].z - e.z) ** 2 <= (P[k].r - e.r) ** 2) {
-            i = k;
-            break;
-          }
-      }
+      if (!P[i] || !onFloor(P[i], e.x, e.z, e.r)) i = floorAt(P, e.x, e.z, e.r);
       e.on = i;
       if (i < 0) {
         const x = e.x,

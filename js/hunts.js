@@ -16,7 +16,7 @@ const name = n => n.boss ? BOSSES[n.boss].name.split(', ')[0] : n.name;
 const choices = (entries, current) => entries.map(([key, text]) =>
   `<option value="${key}" ${key === current ? 'selected' : ''}>${text}</option>`).join('');
 const regionChoices = [['', 'Both realms'], ...regions.map(id => [id, realmById[id].name])];
-const slotChoices = [['', 'All slots'], ...Object.entries(SLOTS)];
+const slotChoices = () => [['', 'All slots'], ...Object.entries(SLOTS)];
 const field = (id, label, entries, value) =>
   `<label>${label}<select data-hunt-field="${id}">${choices(entries, value || '')}</select></label>`;
 
@@ -136,7 +136,7 @@ function sets(g, t) {
 export function huntList(g, t) {
   if (t.kind === 'set') t.set ??= SETS[0].id;
   const fields = t.kind === 'set' ? field('set', 'Set', SETS.map(s => [s.id, s.name]), t.set) :
-    field('region', 'Realm', regionChoices, t.region) + field('filterSlot', 'Slot', slotChoices, t.filterSlot);
+    field('region', 'Realm', regionChoices, t.region) + field('filterSlot', 'Slot', slotChoices(), t.filterSlot);
   const { note, extra = '', rows } = t.kind === 'set' ? sets(g, t) : t.kind === 'power' ? powers(g, t) : signatures(g, t, inventory(g.s));
   return `<div class="trophy-picker hunt-picker">${fields}</div>${extra}<p>${note}</p>
     <div class="trophy-sources hunts">${rows.join('') || '<p>No matches here. Try another slot or realm.</p>'}</div>`;

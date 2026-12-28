@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { FOE_ART, ITEM_ART, PORTRAITS, STAGE_ART, TURNAROUNDS } from '../js/icon_index.js';
+import { FOE_ART, HUNT_ART, HUNT_AUDIO, ITEM_ART, PORTRAITS, STAGE_ART, TURNAROUNDS } from '../js/icon_index.js';
 import { bossArt, foeArt, itemArt, isleArt } from '../js/icons.js';
 import { SETS } from '../js/items.js';
 
@@ -15,10 +15,12 @@ test('each set painting overrides its own slot and leaves the base icon intact',
 
 test('the generated index includes the paintings on disk and no missing references', () => {
   const files = readdirSync(new URL('../art/ui/', import.meta.url));
-  for (const [prefix, keys] of [['boss-', PORTRAITS], ['foe-', FOE_ART], ['item-', ITEM_ART], ['stage-', STAGE_ART]]) {
+  for (const [prefix, keys] of [['boss-', PORTRAITS], ['foe-', FOE_ART], ['item-', ITEM_ART], ['stage-', STAGE_ART], ['hunt-', HUNT_ART]]) {
     const found = files.filter((f) => f.startsWith(prefix) && f.endsWith('.webp') && f !== 'boss-other.webp');
     assert.deepEqual([...keys].map((id) => prefix + id + '.webp').sort(), found.sort(), 'Run node tools/preload.mjs');
   }
+  const banks = readdirSync(new URL('../sfx/', import.meta.url));
+  assert.deepEqual([...HUNT_AUDIO], ['huntsman','iron-hunt'].filter(id => banks.includes(id + '.wav')));
 });
 
 test('regional enemies have distinct portraits and missing paintings make no request', () => {
@@ -38,15 +40,13 @@ test('stage paintings use the same destination ID on the map and in its details'
 
 test('equipment turnarounds are discoverable without fetching the image', () => {
   const files = {};
-  for (const dir of ['hero', 'items']) {
-    for (const name of readdirSync(new URL('../concept-art/' + dir + '/', import.meta.url))) {
-      const match = /^turnaround_((set|tier|sword)_[a-z0-9_-]+)\.jpg$/.exec(name);
-      if (match && dir === (match[2] === 'sword' ? 'items' : 'hero')) files[match[1]] = 'concept-art/' + dir + '/' + name;
-    }
+  for (const name of readdirSync(new URL('../art/turnarounds/', import.meta.url))) {
+    const match = /^turnaround_((?:set|tier|sword)_[a-z0-9_-]+)\.jpg$/.exec(name);
+    if (match) files[match[1]] = 'art/turnarounds/' + name;
   }
   assert.deepEqual(TURNAROUNDS, files, 'Run node tools/preload.mjs');
   for (const tier of ['pit', 'duskborn', 'eclipse'])
-    assert.equal(TURNAROUNDS['tier_' + tier], 'concept-art/hero/turnaround_tier_' + tier + '.jpg');
+    assert.equal(TURNAROUNDS['tier_' + tier], 'art/turnarounds/turnaround_tier_' + tier + '.jpg');
   for (const id of [...SETS.map(s => 'set_' + s.id), 'sword_bellringer', 'sword_headsman', 'sword_moonhook']) assert.ok(TURNAROUNDS[id]);
 });
 

@@ -5,6 +5,7 @@
 import { BEYOND, COURTS } from '../js/roster.js';
 import { TEMPER_MAX } from '../js/items.js';
 import { practiceCrew } from '../js/practice.js';
+import { capacity, crosses } from '../js/arrow_paths.js';
 import { trialOf, trialName, trialChoices, SOLO_BUILDS, SOLO_CONTROL, SOLO_LEVEL } from '../js/trials.js';
 
 const courts = [...COURTS.shelf, ...COURTS.orchards];
@@ -63,6 +64,32 @@ function roll(g, marks, reader) {
   return false;
 }
 
+// Circling the inside of the court leaves room to roll either way. Use
+// the same visible warnings as melee and check whether returns line up.
+function shoot(g, policy, steer, marks, reader, t, dx, dz, distance) {
+  const { p, quiver: q, in: input } = g;
+  if (steer !== 'neutral' && t && distance > .01) {
+    const follow = Math.min(1, Math.max(-.85, (distance-8)/3));
+    const across = Math.sqrt(1-follow*follow);
+    input.mx = (dx*follow + dz*across) / distance;
+    input.my = (dz*follow - dx*across) / distance;
+  }
+  if (policy !== 'sword') {
+    if (p.hp <= g.st.life * .42 && p.flasks && !(p.drink > 0)) g.flask();
+    if (policy === 'dodge' && roll(g, marks, reader)) return;
+    if (t && distance<13.5 && (!p.buf || p.buf==='attack') && (!p.act || (p.act.id==='attack' && p.act.fired))) {
+      const lined = q.pins.filter(pin=>crosses(pin,q.home,t,t.r+.45)).length;
+      if (lined && (q.count>=capacity(g.st) || lined>=2) && !g.can('recall')) g.press('recall');
+      else if (!g.can('deadeye') && distance>4) g.press('deadeye');
+      else if (!g.can('royal')) g.press('royal');
+      else if (!g.can('volley')) g.press('volley');
+      else if (!g.can('snare') && distance<9) g.press('snare');
+      else if (!g.can('phantom') && distance<4) g.press('phantom');
+    }
+  }
+  input.attack=!!t && distance<14 && (!p.buf || p.buf==='attack');
+}
+
 function drive(g, policy, steer, marks, reader) {
   const { p, in: input } = g;
   input.mx = input.my = 0;
@@ -74,6 +101,7 @@ function drive(g, policy, steer, marks, reader) {
   const t = steer === 'target' ? g.target(30) : g.boss;
   const dx = t ? t.x - p.x : 0, dz = t ? t.z - p.z : 0, distance = Math.hypot(dx, dz);
   const gap = distance - (t?.r || 0);
+  if (g.quiver) return shoot(g,policy,steer,marks,reader,t,dx,dz,distance);
   if (steer !== 'neutral' && t && gap > 1.1) {
     input.mx = dx / distance;
     input.my = dz / distance;
@@ -207,7 +235,8 @@ export async function pressurePlaytest({
   const cases = pressureKits(kit, compareKeystones, compareDodges);
   for (const n of [weapon, armour]) if (!Number.isInteger(n) || n < 0 || n > TEMPER_MAX)
     throw Error('Choose a temper level from 0 to ' + TEMPER_MAX);
-  const top = practiceCrew().account.heroes[0].best + 1;
+  const character = new URLSearchParams({class:g.s.job});
+  const top = practiceCrew(null, character).account.heroes[0].best + 1;
   for (const [name, value, high] of [['level', level, 40], ['runs', runs, 50], ['limit', limit, 300], ['tier', tier, top]]) {
     if (!Number.isInteger(value) || value < 1 || value > high) throw Error(name + ' must be a whole number from 1 to ' + high);
   }
@@ -228,7 +257,7 @@ export async function pressurePlaytest({
         for (const { kit, policy } of cases) {
           marks.clear();
           // Use a fresh bag and gear on the same layout for each pair.
-          const { preview, account: { heroes: [hero] } } = practiceCrew(name);
+          const { preview, account: { heroes: [hero] } } = practiceCrew(name, character);
           hero.seed = 1088 + sample;
           hero.tier = hero.difficulty = tier - 1;
           await new Promise(resolve => setTimeout(resolve));

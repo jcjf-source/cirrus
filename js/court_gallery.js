@@ -3,7 +3,8 @@
 import { T, cyl, box, tor, sph, rng } from './gfx.js';
 import { Kit, place, ribbon } from './props.js';
 import { bloom, cherryTree, vineLeaves } from './cherry.js';
-import { H, archBay, pillar, brazier, fallenPetals } from './halcyon.js';
+import { floweringCrown, lastSeed, decorateBower } from './orchard_canopy.js';
+import { H, archBay, pillar, brazier, fallenPetals, hedge, cypress, fountain, chain } from './halcyon.js';
 
 const { PI, sin, cos } = Math;
 
@@ -90,6 +91,8 @@ function vines(K, rich) {
 export function furnishGallery(w, p, S, plan, y) {
   // Keep scenery randomness separate from enemy spawns and bridge dressing.
   const R = rng(671 + plan.id.length), pieces = new Map();
+  if (plan.orchard) glade(w, S, p.gallery, y);
+  else quay(w, S, p, y);
   const roses = Array.from({ length: 19 }, (_, i) => {
     const a = PI * i / 18;
     return [3.1 * cos(a), 3.82 + 3.1 * sin(a), 0.8 * sin(4 * a), 0.42 + 0.14 * sin(i * 2.4)];
@@ -108,9 +111,11 @@ export function furnishGallery(w, p, S, plan, y) {
         else if (kind === 'pavilion') pavilion(K);
         else if (kind === 'bower') {
           bower(K);
-          if (H.vine) vines(K, w.rich);
-        }
-        else archBay(K, 4.45, 6.26, { frieze: true });
+          if (H.vine) {
+            vines(K, w.rich);
+            decorateBower(K, H, plan.id);
+          }
+        } else archBay(K, 4.45, 6.26, { frieze: true });
         pieces.set(kind, K);
       }
       const m = place(x, y, z, yaw, scale);
@@ -120,5 +125,83 @@ export function furnishGallery(w, p, S, plan, y) {
         if (H.vine) for (const stem of STEMS) vineLeaves(w.bloom, R, stem, m, w.rich ? 46 : 26, H.hedge);
       }
     }
+  }
+}
+
+function glade(w, S, { id, wall, crowns }, y) {
+  const R = rng(901 + id.length), B = w.bloom;
+  // The bank has a clipped outside and an irregular, flowering inner edge.
+  for (let i = 1; i < wall.length; i++) {
+    const a = wall[i - 1], b = wall[i];
+    hedge(S, B, R, a.x * 0.987, a.z * 0.987, b.x * 0.987, b.z * 0.987, y, R(0.6, 1.1), 0.86);
+  }
+  const bushes = [];
+  for (let i = 0; i < 75; i++) {
+    const a = wall[0].o + (wall.at(-1).o - wall[0].o) * (i + 0.5) / 75;
+    const d = R(19.64, 20.3), x = -d * sin(a), z = -d * cos(a);
+    const r = 0.54 + 0.14 * cos(a * 23);
+    S.add(sph(r, 7), H.hedge, { p: [x, y - 0.05, z], s: [1.22, 0.78, 1.1] });
+    if (i % 6 !== 0) bushes.push([x, y + r * 0.54, z, r * 0.87]);
+  }
+  bloom(B, R, bushes, place(0, 0, 0), { size: 0.39, thick: w.rich ? 16 : 9, tones: H.blossom });
+  if (id === 'stag') floweringCrown(S, B, R, H, y);
+  for (const { o, d } of crowns) {
+    const x = -(d - 1.4) * sin(o), z = -(d - 1.4) * cos(o);
+    for (const s of [-1, 1]) {
+      const a = o + s * 0.062;
+      cypress(S, B, R, -(d - 2.6) * sin(a), y, -(d - 2.6) * cos(a), R(3.5, 5.3));
+    }
+    if (id === 'pippin' && (Math.abs(o) < .25 || Math.abs(o) > .95))
+      lastSeed(S, H, x, y, z, Math.abs(o) < .25 ? 1.16 : .7);
+    else if (id === 'banquet' || id === 'widow') fountain(S, x, y, z, 0.87);
+    else if (id !== 'stag' || Math.abs(o) > .25)
+      cherryTree(S, B, R, x, y, z, R(1.43, 2.07), H.blossom);
+    fallenPetals(S, R, x, y + 0.02, z, 1.4, 24);
+  }
+}
+
+// The two harbour wings have working fountains, mooring chains and tall
+// signal flags. Each landing carries the insignia of its own court.
+function quay(w, S, p, y) {
+  const { id, shape: [width, depth, half, tip] } = p.gallery;
+  const colours = { pascal: 0x344969, doves: 0x7a2e37, guest: 0x176469, parasol: 0xa25a6e, aurelienne: 0x644069 };
+  const cloth = colours[id] ?? 0x314453;
+  const standard = (x, z, h) => {
+    pillar(S, x, z, h, 0.41, y);
+    S.add(box(2.94, 0.13, 0.14), H.gold, { p: [x, y + h - 1.3, z + 0.54] })
+      .add(cyl(0.09, 0.28, 1.15, 8), H.gold, { p: [x, y + h + 0.57, z] })
+      .add(sph(0.23, 8), H.gold, { p: [x, y + h + 1.16, z] });
+    ribbon(S, x, y + h - 1.3, z + 0.58, 0, 4.15, cloth, 1.88);
+    for (const s of [-1, 1]) ribbon(S, x + s * 1.01, y + h - 1.3, z + 0.58, 0, 4.75, 0xd7ab50, 0.13);
+  };
+  for (const s of [-1, 1]) {
+    const x = s * (width - 3.2), z = -depth + 3.3;
+    const height = id === 'aurelienne' ? 10 : 7;
+    standard(s * (half - 1.1), -depth - tip + 1.2, height);
+    standard(x, z - 0.82, height + 0.65);
+    const end = s > 0 ? -width * 0.32 - 0.63 : -2;
+    const side = s * (width - 0.85);
+    for (const v of [end, z]) {
+      S.add(cyl(0.39, 0.54, 2.2, 12), H.iron, { p: [side, y + 1.1, v] })
+        .add(cyl(0.55, 0.56, 0.2, 12), H.gold, { p: [side, y + 2.2, v] });
+    }
+    chain(S, [side, y + 2, z], [side, y + 2, end], 2.6);
+    if (id === 'pascal' || id === 'aurelienne') {
+      for (let i = 0; i < 8; i++) {
+        const h = 0.29 * (i + 1), t = z + 0.71 * (7 - i);
+        S.add(box(4.25, h, 0.72), i % 2 ? H.stone : H.marble, { p: [x, y + h / 2, t], tex: ['vein', 0.6] })
+          .add(box(4.33, 0.066, 0.1), H.gold, { p: [x, y + h, t + 0.32] });
+      }
+      brazier(S, x, y + 2.32, z, 1.45);
+      w.fire(p.x + x, y + 4.2, p.z + z, 1.85);
+    } else if (id === 'parasol') {
+      const K = new Kit();
+      pavilion(K);
+      S.put(K, place(x - 1.2 * s, y, z + 3.7, 0, 1.18));
+    } else if (id === 'doves') {
+      const K = new Kit();
+      dovecote(K);
+      S.put(K, place(x, y, z + 3.5, 0, 1.27));
+    } else fountain(S, x - 1.38 * s, y, z + 2.34, 1.52);
   }
 }

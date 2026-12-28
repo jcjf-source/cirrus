@@ -6,7 +6,7 @@ const titles = { up: 'Move up', left: 'Move left', down: 'Move down', right: 'Mo
   attack: 'Swing sword', dodge: 'Dodge', flask: 'Drink Duskwater',
   gear: 'Gear', stars: 'Stars', arts: 'Skills', chart: 'Firmament', sound: 'Sound',
   wide: 'Wide view in Practice' };
-const label = id => titles[id] || SKILLS[id].name;
+const label = id => id === 'attack' && SKILLS.fissure.action ? 'Shoot bow' : titles[id] || SKILLS[id].name;
 const groups = [
   ['Movement', ['up', 'left', 'down', 'right']],
   ['Combat', ['attack', 'dodge', 'flask', ...ORDER]],
@@ -31,7 +31,7 @@ export function editControls(ui) {
       <div class="seg" role="group" aria-labelledby="hand-title">
         <button data-hand="left">Left thumb</button><button data-hand="right">Right thumb</button>
       </div>
-      <p>Drag with your other thumb to move. With a mouse, hold left to swing or right for Whirlwind.</p>
+      <p>Drag with your other thumb to move. With a mouse, hold left to ${ui.g.quiver ? 'shoot or right for In Flight' : 'swing or right for Whirlwind'}.</p>
       <p>Choose a key, then press its replacement. Two assigned keys swap places. Escape cancels a change. Delete clears an alternate.</p>
       ${table}
     </div>

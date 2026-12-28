@@ -21,22 +21,23 @@ const art = fs.readdirSync(path.join(root, 'art/ui')).sort();
 const keys = (prefix) => art.filter((f) => f.startsWith(prefix) && /^[a-z0-9-]+\.webp$/.test(f) && f !== 'boss-other.webp')
   .map((f) => f.slice(prefix.length, -5));
 const portraits = keys('boss-'), foes = keys('foe-'), items = keys('item-'), stages = keys('stage-'), forms = keys('form-');
+// The bow paintings and two banks can arrive independently. Never ask a
+// player's browser to probe the server for work that is still in production.
+const huntAudio = ['huntsman','iron-hunt'].filter(name => fs.existsSync(path.join(root, 'sfx', name + '.wav')));
 // Reference sheets open on demand from Practice. No full-sized JPEG is
 // fetched during normal play or when just selecting a sample outfit.
 const sheets = {};
-for (const [dir, types] of [['hero', ['set', 'tier']], ['items', ['sword']]]) {
-  const folder = 'concept-art/' + dir;
-  if (!fs.existsSync(path.join(root, folder))) continue;
-  for (const file of fs.readdirSync(path.join(root, folder)).sort()) {
-    const match = /^turnaround_((set|tier|sword)_[a-z0-9_-]+)\.jpg$/.exec(file);
-    if (match && types.includes(match[2])) sheets[match[1]] = folder + '/' + file;
-  }
+for (const file of fs.readdirSync(path.join(root, 'art/turnarounds')).sort()) {
+  const match = /^turnaround_((?:set|tier|sword)_[a-z0-9_-]+)\.jpg$/.exec(file);
+  if (match) sheets[match[1]] = 'art/turnarounds/' + file;
 }
-const index = `// Generated from art/ui/ and concept-art/ by node tools/preload.mjs.
+const index = `// Generated from art/ and sfx/ by node tools/preload.mjs.
 export const PORTRAITS = new Set(${JSON.stringify(portraits)});
 export const FOE_ART = new Set(${JSON.stringify(foes)});
 export const STAGE_ART = new Set(${JSON.stringify(stages)});
 export const FORM_ART = new Set(${JSON.stringify(forms)});
+export const HUNT_ART = new Set(${JSON.stringify(keys('hunt-'))});
+export const HUNT_AUDIO = new Set(${JSON.stringify(huntAudio)});
 export const ITEM_ART = new Set(${JSON.stringify(items, null, 2)});
 export const TURNAROUNDS = ${JSON.stringify(sheets, null, 2)};
 `;

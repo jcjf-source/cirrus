@@ -53,6 +53,10 @@ export const Encounters = (Base) =>
       this.parade = null;
       this.shrine = null;
       this.packN = 0;
+      if (this.exploring) {
+        this.bossAt = lay.P.findIndex(p => p.boss);
+        return;
+      }
       const land = lay.P.map((p, i) => i).filter((i) => i && !lay.P[i].boss && lay.P[i].kind !== 'vault');
       lay.P.forEach((p, i) => {
         if (p.kind === 'dock') {
@@ -216,7 +220,8 @@ export const Encounters = (Base) =>
         this.muster(half, here, p.x + Math.sin(a) * d, p.z + Math.cos(a) * d, { pack });
         this.muster(rest, here, p.x + Math.sin(a + side) * d, p.z + Math.cos(a + side) * d, { pack });
         sfx('choir');
-        this.after(1.5, () => this.tip('swarm', 'They come in crowds. Whirl through them'));
+        this.after(1.5, () => this.tip('swarm', this.quiver ? 'Use In Flight, then Recall through the crowd' :
+          'They come in crowds. Whirl through them'));
       } else {
         this.muster(w, here, p.x + Math.sin(a) * d, p.z + Math.cos(a) * d);
         sfx('warn');

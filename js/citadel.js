@@ -1,7 +1,8 @@
-// The Sky Citadel: the last floor of every voyage, after concept-art/zones/zone_04_sky_citadel_sanctum.png. A round of wet marble inlaid
-// with gold, five colossi, and what is left of an arcade on the steps behind them. The side the camera looks from stays low and open.
+// A circular fighting floor. The raised ground beyond it belongs to the
+// place where the duel happens. The camera side stays low and open.
 import { T, pbr, puff, relief, TAU, rng, lerp, noise, box, cyl, tor } from './gfx.js';
 import { courtLayout } from './arena_plans.js';
+import { TIER } from './court_edge.js';
 import { inlaidFloor } from './court_floor.js';
 import { setPieces } from './court_props.js';
 import { furnishGallery } from './court_gallery.js';
@@ -12,8 +13,7 @@ import { H, HOLLOW, GOLD, archBay, balustrade, brazier, chain, masonry, pier } f
 
 /* ---------- where things stand ---------- */
 // bearings are counted from due north, positive to the west. The rail is at 18.6
-const TIER = { from: -1.27, to: 1.55, r: 18.5, tread: 0.78, rise: 0.36, n: 4, out: 23.4 },
-  TOP = TIER.rise * TIER.n,
+const TOP = TIER.top,
   BAY = 0.146,
   WATCH = [
     [1.42, 'guard'],
@@ -31,7 +31,7 @@ const TIER = { from: -1.27, to: 1.55, r: 18.5, tread: 0.78, rise: 0.36, n: 4, ou
 export const BASE = -6.2; // where its walls meet the rock
 const off = (a) => Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI));
 export const onTiers = (a) => off(a) > TIER.from && off(a) < TIER.to;
-export const reach = TIER.out + 0.2;
+export const reach = (p, a) => p.gallery.radius(off(a)) + 0.2;
 const at = (o, r, y = 0) => [Math.sin(Math.PI + o) * r, y, Math.cos(Math.PI + o) * r];
 
 /* ---------- the floor ---------- */
@@ -347,15 +347,14 @@ function floorMat(small) {
 
 /* ---------- what stands round it ---------- */
 // a flat ring segment, and the wall under its inner edge. Bearings run from o0 to o1
-function step(S, o0, o1, r0, r1, y0, y1, col) {
-  const n = Math.max(2, Math.ceil((o1 - o0) / 0.07)),
+function step(S, gallery, r0, r1, y0, y1, col) {
+  const n = gallery.angles.length - 1,
     P = [],
     U = [],
     I = [],
     row = (f) => {
       const b = P.length / 3;
-      for (let i = 0; i <= n; i++) {
-        const o = lerp(o0, o1, i / n);
+      for (const o of gallery.angles) {
         for (const [q, v] of f(o)) {
           P.push(...q);
           U.push((o * r0) / 7, v);
@@ -363,7 +362,10 @@ function step(S, o0, o1, r0, r1, y0, y1, col) {
       }
       for (let i = 0; i < n; i++) I.push(b + i * 2, b + i * 2 + 1, b + i * 2 + 2, b + i * 2 + 2, b + i * 2 + 1, b + i * 2 + 3);
     };
-  row((o) => [[at(o, r0, y1), 0], [at(o, r1, y1), 1]]);
+  row((o) => {
+    const end = r1 || gallery.radius(o);
+    return [[at(o, r0, y1), 0], [at(o, end, y1), r1 ? 1 : (end - r0) / 4]];
+  });
   row((o) => [[at(o, r0, y0), 0], [at(o, r0, y1), 1]]);
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
@@ -423,38 +425,47 @@ export function arena(w, p, { S, G, R, roads }) {
   const plan = w.courtLayout = layout?.realm && !w.night ? null : layout;
   const floor = w.night ? w.night.floor(plan) : inlaidFloor(w, (w.glaze ? courtFloor : floorMat)(!w.rich), plan);
   const m = new T.Mesh(new T.CircleGeometry(p.r * 1.07, 72).rotateX(-Math.PI / 2), floor);
-  if (w.night) w.night.court(p, plan);
+  if (w.night) w.night.court(p, plan, S);
   else setPieces(w, p, plan);
   m.position.set(p.x, 0.032, p.z);
   m.receiveShadow = true;
   m.renderOrder = -1;
   w.g.add(m);
 
-  // steps nobody sits on any more, up to a walk behind them
-  const { from, to, r, tread, rise, n, out } = TIER;
-  const stone = w.night ? (plan.realm === 'lamps' ? [0x665144, 0x786557] : [0x343343, 0x464558]) : [H.pale, H.marble];
-  for (let i = 0; i < n; i++) step(S, from, to, r + i * tread, i < n - 1 ? r + (i + 1) * tread : out, i * rise, (i + 1) * rise, stone[i % 2]);
-  // its outer wall, and its two ends
-  const N = 17;
-  for (let i = 0; i < N; i++) {
-    const a = at(lerp(to, from, i / N), out),
-      b = at(lerp(to, from, (i + 1) / N), out);
-    masonry(S, [a[0], a[2]], [b[0], b[2]], TOP, BASE, true, true);
-    if (!w.night) {
-      if (i % 3 !== 1) balustrade(S, a[0], a[2], b[0], b[2], TOP);
-      pier(S, a[0], a[2], TOP, Math.PI + lerp(to, from, i / N), i % 3 ? 'bare' : 'ball');
+  const { from, to, r, out } = TIER, { wall, radius } = p.gallery;
+  const vineyard = plan?.orchard, nave = plan?.realm === 'lamps', organ = plan?.realm === 'stair';
+  // The gallery props all have their feet at the same height. Reach it
+  // by a planted bank, a shallow chancel, or a flight of marble stairs.
+  const courses = vineyard ? [[19.2, 0.28, H.pale], [19.42, 1.27, H.marble], [0, TOP, H.hedge]] :
+    nave ? [[19.2, 0.48, 0x584d44], [19.9, 0.96, 0x51463e], [0, TOP, 0x4a4039]] :
+    organ ? [[19.18, 0.36, 0x38384f], [19.84, 0.72, 0x746983], [20.47, 1.08, 0x343343], [0, TOP, 0x464558]] :
+    [[19.28, 0.36, H.pale], [20.06, 0.72, H.marble], [20.84, 1.08, H.pale], [0, TOP, H.marble]];
+  let edge = r, y = 0;
+  for (const [end, height, stone] of courses) {
+    step(S, p.gallery, edge, end, y, height, stone);
+    edge = end;
+    y = height;
+  }
+  for (let i = 1; i < wall.length; i++) {
+    const a = wall[i], b = wall[i - 1];
+    masonry(S, [a.x, a.z], [b.x, b.z], TOP, BASE, !vineyard, !vineyard && !organ);
+    if (nave || (!w.night && !vineyard)) {
+      if (plan || i % 3 !== 1) balustrade(S, a.x, a.z, b.x, b.z, TOP);
+      pier(S, a.x, a.z, TOP, Math.PI + a.o, i % 3 ? 'bare' : 'ball');
     }
   }
   for (const o of [from, to]) {
-    const a = at(o, r - 0.1),
-      b = at(o, out);
-    masonry(S, ...(o === to ? [[a[0], a[2]], [b[0], b[2]]] : [[b[0], b[2]], [a[0], a[2]]]), 0.4, BASE, true, true);
-    for (let i = 0; i < n; i++) {
-      const q = at(o, r + (i + 0.5) * tread);
-      S.add(box(0.5, rise * (i + 1) + 0.5, tread + 0.02), H.marble, { p: [q[0], (rise * (i + 1) + 0.5) / 2, q[2]], r: [0, Math.PI + o, 0], tex: ['vein', 0.2] });
+    const a = at(o, r - 0.1), b = at(o, radius(o));
+    masonry(S, ...(o === to ? [[a[0], a[2]], [b[0], b[2]]] : [[b[0], b[2]], [a[0], a[2]]]), 0.24, BASE, true, true);
+    let start = r;
+    for (const [end, h, stone] of courses) {
+      const finish = end || radius(o);
+      const [x, , z] = at(o, (start + finish) * 0.5);
+      S.add(box(0.5, h + 0.3, finish - start + 0.02), stone, {
+        p: [x, (h - 0.3) / 2, z], r: [0, Math.PI + o, 0], tex: ['vein', 0.3],
+      });
+      start = finish;
     }
-    const q = at(o, r + n * tread + 0.85);
-    S.add(box(0.5, TOP + 0.5, 1.8), H.marble, { p: [q[0], TOP / 2 + 0.25, q[2]], r: [0, Math.PI + o, 0], tex: ['vein', 0.3] });
   }
 
   if (w.night) return;
@@ -463,9 +474,10 @@ export function arena(w, p, { S, G, R, roads }) {
   if (!plan || plan.id === 'aurelienne') watchers(w, p, S, r);
 
   // Keep the boarding side low and the entrance fires in every court.
-  for (const [x, z] of roads.map(([dx, dz]) => [-1, 1].map((s) => [dx * (p.r + 0.55) + dz * s * 3.5, dz * (p.r + 0.55) - dx * s * 3.5])).flat()) {
-    brazier(S, x, 0, z, 1.05);
-    w.fire(p.x + x, 1.3, p.z + z, 1.4);
+  for (const [dx, dz, width] of roads) for (const s of [-1, 1]) {
+    const side = s * (width + 0.8), x = dx * (p.r + 0.55) + dz * side, z = dz * (p.r + 0.55) - dx * side;
+    brazier(S, x, 0, z, 0.7);
+    w.fire(p.x + x, 0.87, p.z + z, 0.9);
   }
   if (!plan) hangChains(S, out);
   if (!plan || plan.id === 'guest') w.g.add(rain(p, w.time, w.rich));

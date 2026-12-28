@@ -76,7 +76,7 @@ const ROUTE = [
     name: 'The Unsetting',
     story: 'Here it is always the same golden minute. She was put out below, again and again. This is where she is lit.',
     end: 'For one whole second, evening. Then the lamps catch again, higher up. So: higher up.',
-    pals: ['reliquary', 'halcyon', 'cloister'],
+    pals: ['unsetting'],
     omens: ['ash', 'verse', 'splinter', 'mend', 'elite', 'tough'],
     packs: [
       { hart: 2, choir: 2, candle: 1 },
@@ -92,36 +92,36 @@ const ROUTE = [
     ],
   },
 ];
-// Until their scenery arrives, new realms borrow the nearest sky and a few of its inhabitants.
+// Later realms share some existing packs while keeping their own scenery.
 function region(id, name, pals, omens, hosts, story, end, packs) {
   const donor = ROUTE.find((r) => r.id === hosts);
   ROUTE.push({ id, name, pals, omens, story, end, packs: [...packs, ...donor.packs.slice(0, 4)] });
 }
-region('sea', 'The Silent Sea', ['lilac', 'dusk'], ['swift', 'breath', 'thin'], 'stair',
+region('sea', 'The Silent Sea', ['salt'], ['swift', 'breath', 'thin'], 'stair',
   'The ships are still at anchor. Nobody can remember which way the water went.',
   'The last anchor lifts. A ship settles gently on the sea bed.',
   [{ weaver: 2, sentinel: 2 }, { bellbearer: 1, seraph: 2 }, { choir: 3, solarius: 1 }]);
-region('hours', 'The Court of Hours', ['noon', 'reliquary'], ['verse', 'swift', 'elite'], 'shelf',
+region('hours', 'The Court of Hours', ['meridian'], ['verse', 'swift', 'elite'], 'shelf',
   'All twelve clocks strike at once. The thirteenth waits for a reply.',
   'For the first time in years the couriers are late.',
   [{ seraph: 2, votary: 3 }, { choir: 2, wisp: 7 }, { weaver: 2, bellbearer: 1 }]);
-region('ivory', 'The Ivory Throne', ['halcyon', 'noon'], ['elite', 'tough', 'glare'], 'unsetting',
+region('ivory', 'The Ivory Throne', ['ivory'], ['elite', 'tough', 'glare'], 'unsetting',
   'An unbroken line of knights kneels before an empty seat. One has just stood up.',
   'All along the avenue the knees straighten.',
   [{ sentinel: 2, votary: 3 }, { solarius: 2, candle: 1 }, { bellbearer: 1, sentinel: 2 }]);
-region('foundry', 'The Foundry of Wings', ['cloister', 'amber'], ['ash', 'tough', 'splinter'], 'lamps',
+region('foundry', 'The Foundry of Wings', ['foundry'], ['ash', 'tough', 'splinter'], 'lamps',
   'A long queue of angels waits outside. Wings are issued in pairs and reclaimed by weight.',
   'The last mould cools. What comes out of it has feet.',
   [{ seraph: 3 }, { solarius: 2, wisp: 3 }, { sentinel: 1, bellbearer: 2 }]);
-region('archive', 'The Archive of Names', ['reliquary', 'cloister'], ['thin', 'verse', 'mend'], 'stair',
+region('archive', 'The Archive of Names', ['archive'], ['thin', 'verse', 'mend'], 'stair',
   'The pages are blank until you touch them. The handwriting is yours.',
   'The last name has been returned to its owner.',
   [{ weaver: 3 }, { candle: 2, choir: 3 }, { bellbearer: 2, wisp: 4 }]);
-region('winter', 'The Winter Basilica', ['lilac', 'halcyon'], ['breath', 'dry', 'tough'], 'orchards',
+region('winter', 'The Winter Basilica', ['winter'], ['breath', 'dry', 'tough'], 'orchards',
   'Inside the ice, a whole congregation waits for the end of a sentence.',
   'In the nave, a hundred people take a breath.',
   [{ hart: 2, sentinel: 1 }, { choir: 2, weaver: 2 }, { solarius: 1, seraph: 2 }]);
-region('garden', 'The Garden of Eclipses', ['dusk', 'reliquary'], ['horde', 'glare', 'splinter'], 'orchards',
+region('garden', 'The Garden of Eclipses', ['garden'], ['horde', 'glare', 'splinter'], 'orchards',
   'Two gardeners tend the same flower. They have never seen each other.',
   'The shadows touch. Only one pair of shears falls.',
   [{ hart: 2, seraph: 2 }, { weaver: 2, solarius: 1 }, { choir: 2, bellbearer: 2 }]);

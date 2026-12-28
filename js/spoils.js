@@ -1,7 +1,9 @@
 // A Carry win and a deathless Relight compete for the same ordinary rare.
 // Boss ids, bases and slots are part of the save contract. Keep existing entries stable.
+import { bowText } from './hunting_skills.js';
+
 const signature = (slot, base, name, text, weight, myth) => ({ slot, base, name, text, weight, myth });
-export const SIGNATURES = {
+export let SIGNATURES = {
   pascal: signature('boots', 2, 'The Last Landing',
     'For 3s after Eclipse Leap lands, Earthsplitter deals 35% more damage.', 0.1, 'daybreak'),
   doves: signature('helm', 2, 'The Ninth Feather',
@@ -55,7 +57,7 @@ export function validSignature(it) {
 
 // A regional roll prefers the local pool, but always has a chance to draw
 // from the full eligible list. Assignment does not alter rarity or item level.
-export const REGIONAL = {
+export let REGIONAL = {
   shelf: {
     focus: 'Speed, dodges and Earthsplitter',
     bases: { sword: [0, 1, 3], helm: [1, 2, 3], chest: [1, 4], gloves: [0, 1], boots: [1, 2, 3], amulet: [1, 2], ring: [0, 2, 3] },
@@ -69,6 +71,15 @@ export const REGIONAL = {
     mythics: ['verdict', 'hunger', 'gifts', 'husk', 'martyr', 'catcher', 'tread', 'heart', 'plague', 'wager', 'oath'],
   },
 };
+
+const original = [SIGNATURES, REGIONAL];
+const archery = [
+  Object.fromEntries(Object.entries(SIGNATURES).map(([id,s]) => [id, { ...s, text: bowText(s.text) }])),
+  Object.fromEntries(Object.entries(REGIONAL).map(([id,r]) => [id, { ...r, focus: bowText(r.focus) }])),
+];
+export function dressSpoils(bow) {
+  [SIGNATURES, REGIONAL] = bow ? archery : original;
+}
 
 export function prefer(eligible, local, random = Math.random) {
   const favoured = local && random() < 0.65 ? eligible.filter((v) => local.includes(v)) : null;

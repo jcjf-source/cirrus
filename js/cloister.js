@@ -343,10 +343,8 @@ export const cloister = {
   },
   // a roofless apse with an altar in it
   raise(w, p, { S, G, R, F }) {
-    const { a, h } = p.chapel,
+    const { a, h, x: ox, z: oz } = p.chapel,
       ry = a + Math.PI,
-      ox = Math.sin(a) * p.r,
-      oz = Math.cos(a) * p.r,
       at = (x, z) => [ox + Math.cos(ry) * x + Math.sin(ry) * z, oz - Math.sin(ry) * x + Math.cos(ry) * z],
       put = (K, x, y, z, r = 0, s = 1) => {
         const q = at(x, z);

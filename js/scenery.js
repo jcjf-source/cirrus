@@ -1,6 +1,7 @@
 // What stands on the islands: plazas, gates, trees, bridges.
 import { T, pbr, Geo, TAU, rng, lerp, sph, ico, cyl, cone, box, tor } from './gfx.js';
 import { weeper } from './weeper.js';
+import { avenueWidth } from './footprint.js';
 import { raiseStands, stand, standHere } from './stands.js';
 import {
   Kit,
@@ -237,7 +238,7 @@ export const Scenery = (Base) =>
     onRoad(roads, x, z, w) {
       return roads.some((d) => {
         const t = x * d[0] + z * d[1];
-        return t > -1 && Math.hypot(x - d[0] * t, z - d[1] * t) < w;
+        return t > -1 && Math.abs(x * d[1] - z * d[0]) < Math.max(w, avenueWidth(d, t) + 0.75);
       });
     }
     dress(p, idx, edge, roads) {

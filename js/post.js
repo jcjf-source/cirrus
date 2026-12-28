@@ -154,6 +154,7 @@ export class Post {
     const u = this.fin.uniforms;
     for (const k of ['low', 'high', 'vig']) u[k].value.setRGB(...(g[k] || GRADE[k]));
     for (const k of ['sat', 'expo', 'con']) u[k].value = g[k] ?? GRADE[k];
+    u.glow.value = g.glow ?? 0.55;
     const had = !!this.ao;
     this.ao = this.fine ? (g.ao ?? 0) : 0;
     if (had !== !!this.ao && this.rt && this.tier === 2) this.size(this.rt.width, this.rt.height);

@@ -1,4 +1,4 @@
-// The Choir Stair, batch B: what the route is built from. The brief is in concept-art/realms/lamps-and-choir.
+// The Choir Stair, batch B: what the route is built from. The brief is in docs/realms/lamps-and-choir.
 import { PI, TAU, abs, add, cos, curve, hypot, max, min, mix, sin } from './propkit.mjs';
 import { RIB, SQUARE, both, ease, fold, hoop, joined, plate, pointed, ring, rise, rivet, skin, socket, sweep, times } from './propkit2.mjs';
 import { GOLD, OLD, PB, arc, broken, flat, flue, needle } from './props_stair.mjs';
