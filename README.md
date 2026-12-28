@@ -96,6 +96,23 @@ DPS uses elapsed time in control of the character. Menus and cinematics are excl
 
 **Export** downloads the selected attempt and comparison as JSON. **Export last attempts** at the bottom includes up to six attempts for this hero. These files include build names, gear, stars and skill choices. They omit crew data and item IDs.
 
+### Damage bot
+
+Use this to tune damage by hand. It plays real fights through the game's own code in Node, without a browser, and prints DPS and what each source contributed. It needs Node 22.15 or newer.
+
+```sh
+node tools/damage-bot.mjs          # run it
+node tools/damage-bot.mjs --list   # every target, skill, power, star and stat you can name
+```
+
+Edit [damage-bot.settings.mjs](tools/damage-bot.settings.mjs) to choose the target, hero, gear, skill order and conditions. To keep several setups, copy the file and pass its name: `node tools/damage-bot.mjs my-settings.mjs`.
+
+- **`tune`** tries a new value for any number in the game's tables, such as `'skills.fissure.mult': 2.5`. **`damage`** multiplies one source, such as `heavy: 1.2`. Neither changes the game. Copy a number you like into `js/`.
+- **`compare`** plays each idea against the settings above it, using the same seeds. The ± is how much of the change could be luck. Raise `runs` to shrink it.
+- Changes made directly in `js/` show up on the next run, including rules in `combat.js` that no table holds.
+- `dummy` is one still target under boss rules. `crowd` is several enemies standing still. Packs and bosses move and fight back. The bot cannot be hurt unless you set `invulnerable: false`.
+- The bot presses skills in list order and walks at its target. It doesn't solve boss mechanics, so compare its numbers with each other and not with a player's.
+
 ### Reviewing playtests
 
 The short [playtester handout](PLAYTEST.md) covers controls, protecting a crew, things to try and how to share a combat report without giving away the fights.
