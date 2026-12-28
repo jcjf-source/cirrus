@@ -5,7 +5,7 @@ import { INK, VIOLET, LILAC } from './fxskills.js';
 import { RIM, RIM_K } from './hero.js';
 import { hitSound, sfx, setMood, step } from './audio.js';
 import { ageActions, canBufferRoll, clearActions, consumeRoll, coolingSoon, queueAction } from './action_buffer.js';
-import { dodgeTravel, drinkPortion, FULL_CHARGE, pulses, recoverSkills, releaseBlow, startDrink, swordPass, WHIRL_TAP, whirlStrike, whirlTime } from './combat_timing.js';
+import { CHAIN_CAST, CHAIN_RELEASE, CHAIN_TRAVEL, dodgeTravel, drinkPortion, FULL_CHARGE, pulses, recoverSkills, releaseBlow, startDrink, swordPass, WHIRL_TAP, whirlStrike, whirlTime } from './combat_timing.js';
 import { footing } from './footsteps.js';
 import { altarPaused } from './mission_status.js';
 import { rel } from './lift.js';
@@ -809,8 +809,8 @@ export const Combat = (Base) =>
         this.fx.eclipse(p, g.x, g.z, 3.5 * (1 + s.area), 0.56);
       }
       if (id === 'chain') {
-        p.act = { id, t: 0, dur: 0.5, at: 0.42 };
-        h.play('throw', 0.5);
+        p.act = { id, t: 0, dur: CHAIN_CAST, at: CHAIN_RELEASE };
+        h.play('throw', CHAIN_CAST);
       }
       if (id === 'roar') {
         p.act = { id, t: 0, dur: 0.62, at: 0.42 };
@@ -1138,23 +1138,25 @@ export const Combat = (Base) =>
         return d < L;
       });
     }
-    chain(f, md, gem, debt) {
+    chainTargets(f, md) {
       const p = this.p,
         round = md === 'round',
         R = (round ? 7 : 9.5) * (1 + this.st.area * 0.5);
       let got = [];
-      sfx('chain');
       this.near(p.x, p.z, R, (e) => {
         if (round || Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 0.62 || Math.hypot(e.x - p.x, e.z - p.z) < 1.6) got.push(e);
       });
-      if (round) {
-        this.fx.chainSweep(p.x, p.z, f, R);
-      }
       if (got.length > 14) got = got.sort((a, b) => !!a.horde - !!b.horde || a.pd - b.pd).slice(0, 14);
+      return { round, R, got };
+    }
+    chain(f, md, gem, debt) {
+      sfx('chain');
+      const p = this.p, { round, R, got } = this.chainTargets(f, md);
+      if (round) this.fx.chainSweep(p.x, p.z, f, R);
       if (!got.length && !round) this.fx.chainTo(p, p.x + Math.sin(f) * R, p.z + Math.cos(f) * R);
       got.forEach((e, i) => {
         this.fx.chainTo(p, e.x, e.z, e, got.length);
-        this.after(0.13, () => {
+        this.after(CHAIN_TRAVEL, () => {
           if (e.dead) return;
           this.hit(e, D.SKILLS.chain.mult, { src: 'chain', knock: 0, stun: 0.8, gem, debt });
           if (md === 'barbed' && !e.dead) {

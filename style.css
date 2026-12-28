@@ -960,6 +960,39 @@ body.touch #skills em {
 body:not(.touch) #skills .t-attack {
   display: none;
 }
+/* Read-only crests leave the painted button, the key and its timer free. */
+#skills .star-signal {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  left: 50%;
+  top: -19px;
+  transform: translateX(-50%);
+  background: #130f18f7;
+  color: #ffedbd;
+  font: 700 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  border-radius: 16px;
+  border: 1px solid #d9b571;
+  box-shadow: 0 1px 5px #080508, inset 0 0 4px #795a40;
+  white-space: nowrap;
+}
+#skills .star-signal:not([hidden]) { display: flex; align-items: center; }
+#skills .star-signal img { width: 23px; height: 23px; filter: brightness(1.75); }
+#skills .star-signal span:not(:empty) { padding: 0 6px 0 1px; }
+#skills > .star-signal { left: 7%; }
+@media (min-width: 800px) {
+  #skills > .star-signal { left: -10px; top: 50%; transform: translate(-100%, -50%); }
+  #skills > .star-signal img { width: 30px; height: 30px; }
+}
+body.touch #skills > .star-signal { display: none; }
+body.touch #skills .t-attack .star-signal { left: 72%; top: -10px; }
+body.touch.left-pad #skills .t-attack .star-signal { left: 28%; }
+body.touch #skills .t-chain .star-signal { left: 18%; top: -12px; }
+body.touch.left-pad #skills .t-chain .star-signal { left: 82%; }
+body.touch #skills .t-roar .star-signal { left: 29%; top: -16px; }
+body.touch.left-pad #skills .t-roar .star-signal { left: 71%; }
+body.touch #skills .t-night .star-signal { top: -10px; }
 #stick {
   position: absolute;
   width: 138px;
