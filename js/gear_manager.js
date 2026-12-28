@@ -20,7 +20,7 @@ const tabs = {
   all: ['All', () => true],
   copies: ['Copies', row => row.group.rows.length > 1],
   learn: ['To learn', row => row.learn],
-  better: ['Upgrades', row => row.upgrade],
+  better: ['Upgrades', row => row.upgrade || row.betterFor],
   wanted: ['Wanted', row => row.match],
 };
 const count = n => n === 1 ? '1 item' : n + ' items';
@@ -52,7 +52,7 @@ function layout() {
           <button class="quiet" id="sort-spares">Select spares</button>
           <button id="sort-help" aria-label="How are spares chosen?" aria-expanded="false" aria-controls="sort-hint">?</button>
         </div>
-        <div id="sort-hint" hidden>Spares are duplicate mythics or set pieces. We keep the best gear score now, at equal level before tempering and after all available forge upgrades. We also keep worn gear, upgrades, wanted rolls, champion prizes, forged pieces, locks and saved builds. Percentages compare each item with what you wear. Use ↑ and ↓ to inspect, Space to select and Tab to reach the actions.</div>
+        <div id="sort-hint" hidden>Spares are duplicate mythics or set pieces. We keep the best gear score now, at equal level before tempering and after all available forge upgrades. We also keep worn gear, upgrades, wanted rolls, champion prizes, forged pieces, locks, saved builds and their suggested gear score upgrades. Percentages compare each item with what you wear. Use ↑ and ↓ to inspect, Space to select and Tab to reach the actions.</div>
         <div id="sort-list" class="scroll" role="group" aria-label="Stored items"></div>
       </section>
       <section class="sort-right">
@@ -157,6 +157,7 @@ export function manageGear(ui, { start, closed } = {}) {
     const choices = rollOptions(hero, stock, row);
     let other = 0;
     info.innerHTML = copyDetails(ui, row);
+    for (const b of info.querySelectorAll('[data-better-for]')) b.onclick = () => openRolls(Number(b.dataset.betterFor));
     info.scrollTop = 0;
     function compare(nextFocus) {
       $('roll-facts').innerHTML = compareRolls(hero, row, choices, other, projection, g.il());
@@ -347,11 +348,12 @@ export function manageGear(ui, { start, closed } = {}) {
   };
   for (const b of views) b.onclick = () => { view = b.dataset.view; draw(true); };
   $('sort-place').onchange = $('sort-slot').onchange = search.oninput = () => draw(true);
-  $('sort-better').onclick = () => rollFinder(ui, { done(text) {
+  const openRolls = index => rollFinder(ui, { index, done(text) {
     if (g.s !== hero || !modal.open) return;
     changed(text, null, null, true);
     $('sort-better').focus({ preventScroll: true });
   } });
+  $('sort-better').onclick = () => openRolls(null);
   $('sort-wanted').onclick = () => editWanted(ui, () => {
     if (g.s !== hero || !modal.open) return;
     view = hero.wanted ? 'wanted' : 'all';

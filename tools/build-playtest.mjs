@@ -136,6 +136,10 @@ async function matchingRolls(g, view, results) {
   click('#finder-undo');
   await dismiss('#roll-finder');
   check(ids(h.bag) === bag && ids(h.parcel) === cargo && h.gear.sword === old, 'Roll undo changed the inventory');
+  click(`#sort-list [data-item="${itemKey(next)}"]`);
+  click('[data-better-for="5"]');
+  check($('#finder-outfit').value === '5', 'An upgrade did not lead to its saved build');
+  await dismiss('#roll-finder');
   await dismiss('#gear-manager');
   results.push('matching rolls, full bag, health and undo');
   click('#builds');

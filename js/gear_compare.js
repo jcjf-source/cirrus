@@ -14,6 +14,7 @@ export const number = n => Math.round(n).toLocaleString('en-GB');
 export function copyTag(row) {
   if (row.it.locked) return 'Locked';
   if (row.build) return 'In build';
+  if (row.betterFor) return 'Build upgrade';
   if (row.match) return 'Wanted';
   if (row.it.trophy) return 'Trophy';
   if (row.it.signature) return 'Boss rare';
@@ -136,6 +137,8 @@ export function copyDetails(ui, row) {
     build && 'In build', it.locked && 'Locked', learn ? 'Learn on scrap' : it.myth && h.codex[it.myth] && 'Remembered'].filter(Boolean);
   return `<div class="roll-head" style="--c:${colorOf(it)}">${ui.icon(it)}
       <div><span>${tags.join(' · ')}</span>${ui.head(it)}</div></div>
+    ${row.betterFor ? `<div class="roll-builds">Better rolls for ${row.betterFor.map(b =>
+      `<button class="quiet" data-better-for="${b.index}">${b.name}</button>`).join('')}</div>` : ''}
     <div class="roll-tools">
       <button id="store-equip">Equip</button>
       <button id="store-lock" class="quiet">${glyph('lock')}${it.locked ? 'Unlock' : 'Lock'}</button>

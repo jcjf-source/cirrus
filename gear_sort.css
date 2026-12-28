@@ -337,6 +337,8 @@
 .sort-picks label b { display: none; font-weight: 400; }
 .sort-picks:has(#sort-better:not([hidden])) button { padding-inline: 8px; }
 #sort-better, #better-build { color: #ffdb96; }
+.roll-builds { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin: 8px 0; color: #ffdb96; font-size: 15px; }
+.roll-builds button { min-height: 39px; max-width: 100%; padding: 5px 10px; overflow-wrap: anywhere; }
 #roll-finder {
   width: 944px; height: min(94dvh, 850px);
   --inset: clamp(12px, 2.1vw, 26px);
