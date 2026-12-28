@@ -1,0 +1,61 @@
+// The figures in Stars use the outfit the player is wearing. Count the
+// whole route, including any price or recovery changes along the way.
+import { ARMS, TALENTS, starArm, starPath } from './stars.js';
+import { statsOf } from './items.js';
+import { bleedPower } from './star_combat.js';
+import { DODGE_TIME, dodgeRate, flaskFactor, roarTime, skillCooldown, skillCost, skillPreview } from './skill_rules.js';
+
+export const starCount = n => n + (n === 1 ? ' star' : ' stars');
+export const starCrest = k => 'art/ui/star-' + (TALENTS[k].key ? 'key-' + k : 'arm-' + starArm(k)) + '.webp';
+const number = n => Number(n.toFixed(2)).toLocaleString('en-GB');
+const amount = s => number(s.cost) + (s.life ? '% life' : ' Umbra');
+const recovery = s => number(DODGE_TIME / dodgeRate(s, false)) + 's per charge';
+
+export function starReading(hero, k) {
+  if (!TALENTS[k].key) return '';
+  const talents = { ...hero.talents };
+  for (const id of starPath(talents, k)) talents[id] = 1;
+  const s = statsOf(hero.gear, talents, hero.lvl);
+  const preview = id => skillPreview(s, id, hero.mods[id]);
+  switch (k) {
+    case 'cK': return 'Watch for the red mark at 40% on the boss bar.';
+    case 'hK': return 'Dodge · ' + recovery(s) + '. Heavy boss blows can still kill in one hit.';
+    case 'tK': return 'Two dodges · ' + recovery(s) + ' · ' + number(s.life) + ' life';
+    case 'pK': return number(s.skillcrit * 100) + '% skill critical chance. Guaranteed sword criticals still work.';
+    case 'bK': return 'Earthsplitter · ' + amount(preview('fissure')) + ' · Nightfall · ' + amount(preview('night'));
+    case 'bK2': return 'Black Chain · ' + amount(preview('chain')) + '. Each remaining tick adds ' +
+      number(bleedPower(s) * 200) + '% weapon damage.';
+    case 'eK': return 'Active below ' + number(s.life * 0.6) + ' life. Heavy boss blows can still kill in one hit.';
+    case 'eK2': return 'Earthsplitter saves ' + number(skillCost(s, 'fissure') / 10) + 's. Whirlwind saves ' +
+      number(skillCost(s, 'whirl') / 10) + 's per second.';
+    case 'wK': return 'Roar · ' + number(roarTime(s)) + 's base duration · ' + number(skillCooldown(s, 'roar')) + 's cooldown';
+    case 'wK2': return s.myth.oath ? 'The Broken Oath still replaces healing. You gain both bonuses.' :
+      'Duskwater heals ' + number(flaskFactor(s) * 50) + '% life. Drinking never triggers cast effects.';
+    case 'dK': {
+      delete talents.dK;
+      return 'Armour · ' + number(statsOf(hero.gear, talents, hero.lvl).armour) + ' → 0. Evade still works.';
+    }
+    case 'dK2': return 'Dodge · ' + recovery(s) + '. A perfect roll restores one charge, even with Perpetual Motion.';
+  }
+}
+
+const tags = {
+  cK: 'execute finisher', hK: 'defence armor armour reduction', tK: 'double roll charge critical',
+  pK: 'finisher greatsword', wK2: 'duskwater crowd flask', dK2: 'roll riposte', bK2: 'bleed',
+};
+
+const terms = text => text.toLowerCase().replace(/[’']/g, '').replace(/\barmor\b/g, 'armour')
+  .replace(/\bhp\b/g, 'life').replace(/\brolls?\b/g, 'dodge').replace(/[^a-z0-9%]+/g, ' ').trim();
+const catalogue = Object.entries(TALENTS).filter(([k]) => k !== 'root').map(([k, node]) => {
+  const arm = starArm(k);
+  const text = terms([node.name, node.text, ARMS[arm], node.key ? 'keystone' : node.big ? 'bright star' : '', tags[k]].join(' '));
+  return { k, arm, node, text };
+});
+
+export function matchingStars(talents, { scope = 'all', arm, search = '' } = {}) {
+  const words = terms(search).split(' ').filter(Boolean);
+  return catalogue.filter(entry => (!arm || arm === entry.arm) &&
+    (scope === 'all' || (scope === 'keys' && entry.node.key) || (scope === 'bright' && entry.node.big) ||
+      (scope === 'owned' && talents[entry.k])) &&
+    words.every(word => entry.text.includes(word))).map(entry => entry.k);
+}

@@ -93,7 +93,7 @@ test('playtest build IDs follow the page and every version in its import map', (
 
 test('import map and stylesheet versions match their contents', () => {
   const styles = [...html.matchAll(/rel="stylesheet" href="([^"]+\.css\?v=[^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(styles.map(s => s.split('?')[0]), ['style.css', 'discovery.css', 'firmament.css', 'crew.css', 'field_guide.css', 'forge.css', 'gear_sort.css']);
+  assert.deepEqual(styles.map(s => s.split('?')[0]), ['style.css', 'discovery.css', 'firmament.css', 'crew.css', 'field_guide.css', 'forge.css', 'gear_sort.css', 'star_chart.css']);
   for (const [file, url] of [...Object.entries(imports), ...styles.map(s => [s.split('?')[0], s])]) {
     const bytes = readFileSync(new URL(file, root));
     const source = /\.(wav|mp3)$/.test(file) ? bytes : bytes.toString('utf8').replace(/\r\n/g, '\n');

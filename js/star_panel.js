@@ -1,27 +1,30 @@
 // The chart owns the map camera and preview. Only the explicit purchase and
 // refund controls change the hero. Looking ahead works even with no points.
-import { ARMS, TALENTS, STAR_LINKS, starArm, starNear, starPath, starStep } from './stars.js';
+import { ARMS, TALENTS, STAR_LINKS, starArm, starNear, starPath, starPlan, starStep } from './stars.js';
+import { starCrest, starCount as points, starReading } from './star_preview.js';
+import { starBook, reviewStars } from './star_book.js';
+import { openSheet } from './stat_panel.js';
 import { sfx } from './audio.js';
 import { clamp } from './gfx.js';
 
 const $ = s => document.querySelector(s);
 const entries = Object.entries(TALENTS);
 const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-const points = n => n + (n === 1 ? ' star' : ' stars');
 
 function finder(s) {
   const option = ([k, n]) => `<option value="${k}">${n.name}${s.talents[k] ? ' · Charted' : ''}</option>`;
   const group = (name, list) => `<optgroup label="${name}">${list.map(option).join('')}</optgroup>`;
   return `<select id="find-star" aria-label="Find a star">
-    <option value="" disabled selected>Find a star</option>${option(['root', TALENTS.root])}
+    <option value="" disabled selected>Find a star</option><option value="search">Search all stars…</option>
+    ${option(['root', TALENTS.root])}
     ${group('Keystones', entries.filter(([, n]) => n.key))}
     ${Object.entries(ARMS).map(([a, name]) => group(name, entries.filter(([k, n]) => !n.key && starArm(k) === a))).join('')}
   </select>`;
 }
 
-function details(ui, goal, path) {
+function details(ui, goal, path, plan) {
   const { s } = ui.g, k = ui.star, t = TALENTS[k], arm = starArm(k), owned = s.talents[k];
-  const crest = t.key ? 'key-' + k : 'arm-' + arm;
+  const reading = starReading(s, k);
   const kind = (ARMS[arm] ? ARMS[arm] + ' · ' : '') + (t.key ? 'Keystone' : t.big ? 'Bright star' : 'Star');
   const onward = path.length && path[0] !== k;
   const spent = Object.keys(s.talents).length - 1;
@@ -29,21 +32,29 @@ function details(ui, goal, path) {
   const state = owned ? 'Charted' : !onward ? (s.pts ? 'Costs 1 star' : 'Earn a star to chart this') : '';
   const price = path.length > 1 || (path.length && goal !== k)
     ? 'Path costs ' + points(path.length) + (left > 0 ? ' · Need ' + left + ' more' : '') : '';
+  const next = onward && k === goal;
+  const action = k === 'root' ? '<button class="main" id="star-browse">Browse stars</button>' :
+    owned && onward ? '<button class="main" id="next-star">Show next star</button>' :
+    owned ? `<button id="refund-star" class="main">${plan.cost === -1 ? 'Refund star' : 'Refund ' + points(-plan.cost)}</button>` :
+    onward ? `${next ? `<button id="chart-route" class="${left > 0 ? 'quiet' : 'main'}">${left > 0 ? 'View path' : 'Chart ' + points(path.length)}</button>` : ''}
+      <button class="${!next || left > 0 ? 'main' : 'quiet'}" id="next-star" aria-label="Show next star, ${TALENTS[path[0]].name}">${next ? 'Next star' : 'Show next star'}</button>` :
+    `<button id="tk" class="main" ${ui.g.canChart(k) ? '' : 'disabled'}>Chart this star</button>`;
   return `<div class="star-story scroll">
     <div class="star-heading">
-      <img class="crest" src="art/ui/star-${crest}.webp" alt="" draggable="false">
+      <img class="crest" src="${starCrest(k)}" alt="" draggable="false">
       <div><div class="sub">${kind}</div><h3 id="star-name">${t.name}</h3></div>
     </div>
     <p>${t.text}</p>
+    ${reading ? `<p class="star-reading">${reading}</p>` : ''}
     <div class="star-status" aria-live="polite">${[state, price].filter(Boolean).join(' · ')}</div>
+    ${plan && k === goal ? `<button id="star-stats" class="quiet">${owned ? 'Stats after refund' : 'Compare stats'}</button>` : ''}
     ${goal !== k && path.length ? `<button id="star-goal" class="quiet">To ${TALENTS[goal].name}</button>` : ''}
     ${path.length > 1 ? `<ol class="star-trail" aria-label="Shortest path">${path.map(id =>
       `<li><button data-step="${id}" aria-current="${id === k ? 'step' : 'false'}">${TALENTS[id].name}</button></li>`
     ).join('')}</ol>` : ''}
   </div>
-  <div class="star-actions">
-    ${onward ? `<button class="main" id="next-star" aria-label="Show next star, ${TALENTS[path[0]].name}">Show next star</button>` :
-      `<button id="tk" class="main" ${ui.g.canChart(k) ? '' : 'disabled'}>${owned ? 'Charted' : 'Chart this star'}</button>`}
+  <div class="star-actions${next ? ' route' : ''}">
+    ${action}
     <button id="rs" class="quiet" ${spent ? '' : 'disabled'}>Reset all</button>
   </div>`;
 }
@@ -57,9 +68,11 @@ export function starPanel(ui) {
     `<div class="star-space">
       <div class="sky">
         <svg id="chart" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Star chart" aria-describedby="star-help"></svg>
+        ${ui.starUndo ? `<button id="star-undo" class="quiet" aria-label="Undo last star change">Undo <small>${Math.abs(ui.starUndo.cost)} ${ui.starUndo.cost > 0 ? 'spent' : 'back'}</small></button>` : ''}
       </div>
       <div class="star-tools" role="group" aria-label="Chart controls">
         ${finder(s)}
+        <button id="star-book" class="quiet" aria-haspopup="dialog" aria-label="Browse keystones">Key<span>stone</span>s</button>
         <button id="zoom-out" class="quiet" aria-label="Zoom out">−</button>
         <button id="zoom-in" class="quiet" aria-label="Zoom in">+</button>
         <button id="fit" class="quiet" aria-label="Show the whole chart">Fit</button>
@@ -76,10 +89,20 @@ export function starPanel(ui) {
     box.querySelector('.sel').focus({ preventScroll: true });
   };
   const panTo = drawChart(ui, box, can, choose);
+  if (box.clientWidth < 286) $('#find-star').options[0].textContent = 'Find';
+  function commit(plan, undo = false) {
+    if (!ui.g.applyStarPlan(plan, undo)) return false;
+    ui.starUndo = undo ? null : plan;
+    ui.lit = (plan.cost > 0) !== undo ? plan.keys : null;
+    ui.render();
+    $('#chart .sel').focus({ preventScroll: true });
+    return true;
+  }
   const update = () => {
     const k = ui.star, goal = ui.starGoal, path = starPath(s.talents, goal);
+    const plan = starPlan(s, s.talents[k] ? 'refund' : 'route', k);
     card.className = 'card star' + (TALENTS[k].key ? ' key' : '') + (s.talents[k] ? ' on' : can(k) ? ' ok' : '');
-    card.innerHTML = details(ui, goal, path);
+    card.innerHTML = details(ui, goal, path, plan);
     const origin = path.length && starNear(path[0]).find(id => s.talents[id]);
     const trail = origin ? [origin, ...path] : [];
     for (const node of box.querySelectorAll('[data-k]')) {
@@ -97,11 +120,14 @@ export function starPanel(ui) {
     if ($('#next-star')) $('#next-star').onclick = () => choose(path[0], true);
     if ($('#star-goal')) $('#star-goal').onclick = () => choose(goal);
     for (const step of card.querySelectorAll('[data-step]')) step.onclick = () => choose(step.dataset.step, true);
-    if ($('#tk')) $('#tk').onclick = () => {
-      if (!ui.g.chart(k)) return;
-      ui.lit = k;
-      ui.render();
-      $('#chart .sel').focus({ preventScroll: true });
+    if ($('#tk')) $('#tk').onclick = () => commit(plan);
+    if ($('#star-stats')) $('#star-stats').onclick = () =>
+      openSheet(ui.g, { preset: { name: (plan.cost < 0 ? 'Refund ' : 'Path to ') + TALENTS[k].name, change: { talents: plan.after } } });
+    if ($('#star-browse')) $('#star-browse').onclick = () => starBook(ui, choose, 'all');
+    if ($('#chart-route')) $('#chart-route').onclick = () => reviewStars(ui, plan, commit);
+    if ($('#refund-star')) $('#refund-star').onclick = () => {
+      if (plan.cost === -1) commit(plan);
+      else reviewStars(ui, plan, commit);
     };
     const reset = $('#rs'), spent = Object.keys(s.talents).length - 1;
     reset.onblur = () => {
@@ -114,15 +140,21 @@ export function starPanel(ui) {
         reset.textContent = 'Refund ' + spent + '?';
         return;
       }
-      ui.g.resetStars();
       ui.star = goal;
-      sfx('refundstars');
-      ui.render();
-      $('#chart .sel').focus({ preventScroll: true });
+      commit(starPlan(s, 'reset'));
     };
   };
+  $('#star-book').onclick = () => starBook(ui, choose);
+  if ($('#star-undo')) $('#star-undo').onclick = () => {
+    if (!commit(ui.starUndo, true)) {
+      ui.starUndo = null;
+      ui.render();
+      ui.toast('Your stars changed. Undo is no longer available.');
+    }
+  };
   $('#find-star').onchange = e => {
-    choose(e.target.value);
+    if (e.target.value === 'search') starBook(ui, choose, 'all');
+    else choose(e.target.value);
     e.target.value = '';
   };
   update();
@@ -144,9 +176,9 @@ function drawChart(ui, box, can, choose) {
     y0 = Math.min(y0, n.y);
     y1 = Math.max(y1, n.y);
   }
-  const u = Math.min(W / (x1 - x0 + 16), H / (y1 - y0 + 21)),
+  const u = Math.min(W / (x1 - x0 + 19), H / (y1 - y0 + 24)),
     cx = (x0 + x1) / 2,
-    cy = (y0 + y1) / 2 + 2,
+    cy = (y0 + y1) / 2,
     f = (v) => v.toFixed(2),
     px = 12.5 / u,
     R = T0.root || { x: 50, y: 50 };
@@ -160,15 +192,15 @@ function drawChart(ui, box, can, choose) {
   }
   // an astrolabe behind the constellation: rings, spokes and a graded rim
   for (const [r, o] of [
-    [14, 0.28],
-    [28, 0.2],
-    [42, 0.16],
+    [12, 0.26],
+    [33, 0.17],
+    [46, 0.14],
   ])
     sky += `<circle cx="${R.x}" cy="${R.y}" r="${r}" fill="none" stroke="#e9bd6c" stroke-opacity="${o}" stroke-width=".22"/>`;
-  sky += `<circle cx="${R.x}" cy="${R.y}" r="56" fill="none" stroke="#e9bd6c" stroke-opacity=".3" stroke-width="1.600" stroke-dasharray=".2 1.755"/><circle cx="${R.x}" cy="${R.y}" r="57.500" fill="none" stroke="#e9bd6c" stroke-opacity=".3" stroke-width=".25"/>`;
+  sky += `<circle cx="${R.x}" cy="${R.y}" r="65.5" fill="none" stroke="#e9bd6c" stroke-opacity=".3" stroke-width="1.600" stroke-dasharray=".2 1.755"/><circle cx="${R.x}" cy="${R.y}" r="67" fill="none" stroke="#e9bd6c" stroke-opacity=".3" stroke-width=".25"/>`;
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI) / 6;
-    sky += `<line x1="${f(R.x + Math.sin(a) * 14)}" y1="${f(R.y + Math.cos(a) * 14)}" x2="${f(R.x + Math.sin(a) * 56)}" y2="${f(R.y + Math.cos(a) * 56)}" stroke="#d8cbaf" stroke-opacity=".12" stroke-width=".2"/>`;
+    sky += `<line x1="${f(R.x + Math.sin(a) * 12)}" y1="${f(R.y + Math.cos(a) * 12)}" x2="${f(R.x + Math.sin(a) * 65.5)}" y2="${f(R.y + Math.cos(a) * 65.5)}" stroke="#d8cbaf" stroke-opacity=".12" stroke-width=".2"/>`;
   }
   for (const [k, q] of STAR_LINKS) {
     const n = T0[k],
@@ -189,10 +221,10 @@ function drawChart(ui, box, can, choose) {
     const on = s.talents[k],
       ok = can(k),
       big = n.key ? 4.1 : n.big || k === 'root' ? 3.4 : 2.5,
-      sprite = k === 'root' ? 'star-root' : n.key ? 'star-keystone' : n.big ? 'star-bright' : 'star-node',
-      sz = k === 'root' ? 8.8 : n.key ? 11.2 : n.big ? 8.2 : 5.8;
+      sprite = k === 'root' ? 'star-root' : n.key ? 'star-key-' + k : n.big ? 'star-bright' : 'star-node',
+      sz = k === 'root' ? 9.2 : n.key ? 13.2 : n.big ? 8.5 : 6.3;
     nodes +=
-      `<g data-k="${k}" role="button" tabindex="-1" aria-label="${n.name}. ${n.text}. ${on ? 'Charted' : ok ? 'Ready to chart' : 'Uncharted'}" class="${on ? 'on' : ok ? 'ok' : ''} ${k === ui.lit ? 'lit' : ''} ${k === ui.star ? 'sel' : ''}"><circle cx="${n.x}" cy="${n.y}" r="5.200" fill="transparent"/>` +
+      `<g data-k="${k}" role="button" tabindex="-1" aria-label="${n.name}. ${n.text}. ${on ? 'Charted' : ok ? 'Ready to chart' : 'Uncharted'}" class="${n.key ? 'major' : ''} ${on ? 'on' : ok ? 'ok' : ''} ${ui.lit?.includes(k) ? 'lit' : ''} ${k === ui.star ? 'sel' : ''}"><circle cx="${n.x}" cy="${n.y}" r="5.200" fill="transparent"/>` +
       (on || ok ? `<circle class="halo" cx="${n.x}" cy="${n.y}" r="${big * 2.1}" fill="url(#${on ? 'gOn' : 'gOk'})"/>` : '') +
       `<image class="s" href="art/ui/${sprite}.webp" x="${f(n.x - sz / 2)}" y="${f(n.y - sz / 2)}" width="${f(sz)}" height="${f(sz)}"/>` +
       `<circle class="star-ring" cx="${n.x}" cy="${n.y}" r="${n.key ? 6.3 : 4.5}"/>` +
@@ -207,20 +239,24 @@ function drawChart(ui, box, can, choose) {
   const relabel = () => {
     const size = px / V.k;
     const taken = entries.map(([, n]) => {
-      const r = n.key ? 5 : n.big ? 3.6 : 2.7;
+      const r = n.key ? 6.1 : n.big ? 3.7 : 2.9;
       return [n.x - r, n.y - r, n.x + r, n.y + r];
     });
-    const order = entries.filter(([, n]) => n.key || n.big || size < 1.2);
+    const order = entries.filter(([, n]) => (n.key && size < 4.6) || (n.big && size < 3.7) || size < 1.2);
     order.sort(([, a], [, b]) => (b.key || 0) - (a.key || 0) || (b.big || 0) - (a.big || 0));
     let names = '';
     for (const [k, n] of order) {
-      const w = (n.name.length * 0.53 + 0.6) * size, span = W / u;
+      const w = (n.name.length * 0.54 + 0.7) * size, span = W / u;
       if (w > span * 0.53) continue;
-      const l = clamp(n.x - w / 2, cx - span / 2 + 0.5, cx + span / 2 - w - 0.5);
-      const gap = n.key ? 5.7 : n.big ? 4.2 : 3.3;
-      for (const y of [n.y + gap + size, n.y - gap - size * 0.25]) {
+      const gap = n.key ? 6.6 : n.big ? 4.2 : 3.3;
+      const left = cx - span / 2 + 1, right = cx + span / 2 - w - 1;
+      const centre = clamp(n.x - w / 2, left, right);
+      const outside = [n.x < cx ? n.x - gap - w : n.x + gap, n.y + size * 0.32];
+      const options = [[centre, n.y + gap + size], [centre, n.y - gap - size * 0.35]];
+      if (n.key) options.unshift(outside);
+      for (const [l, y] of options) {
         const top = y - size, bottom = y + 0.35 * size;
-        if (top < cy - H / u / 2 || bottom > cy + H / u / 2) continue;
+        if (l < left || l > right || top < cy - H / u / 2 || bottom > cy + H / u / 2) continue;
         if (taken.some(q => q[0] < l + w && q[2] > l && q[1] < bottom && q[3] > top)) continue;
         taken.push([l, top, l + w, bottom]);
         names += `<text data-label="${k}" x="${f(l + w / 2)}" y="${f(y)}" text-anchor="middle">${n.name}</text>`;
@@ -234,8 +270,8 @@ function drawChart(ui, box, can, choose) {
   const aim = () => {
     V.k = clamp(V.k, 1, maxZoom);
     const w = W / u / V.k, h = H / u / V.k;
-    const mx = Math.max(0, (x1 - x0 + 16 - w) / 2);
-    const my = Math.max(0, (y1 - y0 + 21 - h) / 2);
+    const mx = Math.max(0, (x1 - x0 + 19 - w) / 2);
+    const my = Math.max(0, (y1 - y0 + 24 - h) / 2);
     V.x = clamp(V.x, -mx, mx);
     V.y = clamp(V.y, -my, my);
     box.setAttribute('viewBox', `${f(cx + V.x - w / 2)} ${f(cy + V.y - h / 2)} ${f(w)} ${f(h)}`);
@@ -329,6 +365,10 @@ function drawChart(ui, box, can, choose) {
   };
   box.onkeydown = e => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === '/') {
+      e.preventDefault();
+      return starBook(ui, choose, 'all');
+    }
     const d = directions[e.key], k = ui.star;
     if (!d && !['Enter', ' ', 'Home'].includes(e.key)) return;
     e.preventDefault();

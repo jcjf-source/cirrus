@@ -143,6 +143,21 @@ function stars(ui, hero) {
   check(hero.pts === points - 1, 'Refund kept a stale confirmation');
   click('#rs');
   check(hero.pts === points && Object.keys(hero.talents).length === 1, 'Refund did not restore the exact balance');
+  click('#star-book');
+  check(document.querySelectorAll('#star-guide [data-star]').length === 12, 'Keystones missing from the index');
+  click('#star-guide [data-star="bK2"]');
+  const route = starPath(hero.talents, 'bK2');
+  click('#chart-route');
+  check($('#star-review').open && hero.pts === points, 'Opening a route spent points');
+  click('#star-route-apply');
+  check(hero.pts === points - route.length && hero.talents.bK2, 'Wrong route price');
+  click('#refund-star');
+  check(!hero.talents.bK2 && hero.pts === points - route.length + 1, 'Leaf refund cut the wrong path');
+  click('#star-undo');
+  check(hero.talents.bK2 && hero.pts === points - route.length, 'Undo failed to restore the keystone');
+  click('#rs');
+  click('#rs');
+  check(hero.pts === points && Object.keys(hero.talents).length === 1, 'Route left a star behind');
   return path.length;
 }
 
