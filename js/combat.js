@@ -11,7 +11,8 @@ import { altarPaused } from './mission_status.js';
 import { rel } from './lift.js';
 import { armFragment, echo, fragmentHit } from './fragments.js';
 import * as D from './data.js';
-import { FORK_SCALE, nightPower, roarTime, swingFactor, whirlInterval } from './skill_rules.js';
+import { FORK_SCALE, nightPower, roarGain, roarTime, swingFactor, whirlInterval } from './skill_rules.js';
+import { lowLife, perfectStars, sureSwing } from './star_combat.js';
 import { interceptingWisp, releaseFlock } from './shelf.js';
 import { cancelOrchard } from './harvest.js';
 import { cancelLamp, lampAI } from './lamplit_ai.js';
@@ -53,7 +54,8 @@ export const Combat = (Base) =>
       if (e.ward && !(mult = e.ward(mult, o))) return; // a guard or a parry has its say first
       const s = this.st,
         p = this.p;
-      let crit = o.crit || (!o.dot && Math.random() < s.crit),
+      const chance = s.perfect && D.SKILLS[o.src] ? s.skillcrit : s.crit;
+      let crit = o.crit || (!o.dot && Math.random() < chance),
         d = rand(s.min, s.max) * mult * swingFactor(s, o.src);
       if (p.roar > 0) d *= 1.3;
       if (crit) d *= 1.5 + s.critd;
@@ -61,7 +63,6 @@ export const Combat = (Base) =>
       else if (e.dreadUntil > this.time) d *= 1.35;
       if (e.broke > 0) d *= 1.25;
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
-      if (s.eclipse && p.hp < s.life / 2) d *= 1.35;
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
       const shield = e.shield;
       d = this.damageFoe(e, d);
@@ -465,7 +466,7 @@ export const Combat = (Base) =>
         d *= 1 - s.armour / (s.armour + D.armourAt(this.threat));
         if (boss) d = D.bossImpact(d, s.life, power);
         if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
-        if (s.eclipse && p.hp < s.life / 2) d *= 0.8;
+        if (s.eclipse && lowLife(s, p)) d *= 0.8;
         if (p.act?.id === 'leap') d *= 0.5;
         d = this.taken(d);
       }
@@ -528,12 +529,12 @@ export const Combat = (Base) =>
       p.act.clean = true;
       p.cleanT = 0.9;
       p.inv = Math.max(p.inv, 0.5);
-      p.sure = true;
-      p.sureT = 3;
+      sureSwing(p);
+      perfectStars(this.st, p, this.s.mods.leap === 'twice' && this.cdOf('leap'));
       if (this.boss) this.boss.riposte = 3;
       p.um = Math.min(100, p.um + 18);
       this.focus = 0.75;
-      this.num({ x: p.x, z: p.z }, 'Perfect', 'crit');
+      this.num(p, 'Perfect', 'crit');
       this.fx.ring(p.x, p.z, 4.2, LILAC, 0.45);
       this.fx.sparks(p.x, 1, p.z, 16, [LILAC, 0xffffff], 13);
       this.fx.burst(p.x, 0.9, p.z, 12, [INK, VIOLET, 0xffffff], 6);
@@ -662,8 +663,10 @@ export const Combat = (Base) =>
       if (!p || p.dead || p.flasks < 1 || p.drink > 0 || p.hp >= this.st.life) return sfx('deny');
       p.flasks--;
       p.drink = DRINK_TIME;
+      p.drinkScale = this.flaskMul();
+      this.onDrink();
       sfx('drink');
-      this.num({ x: p.x, z: p.z }, 'Duskwater', 'heal');
+      this.num(p, 'Duskwater', 'heal');
     }
     startDodge() {
       const p = this.p,
@@ -687,10 +690,7 @@ export const Combat = (Base) =>
       this.hero.spin = 0;
       this.hero.play('roll', 0.44);
       sfx('dodge');
-      if (this.st.motion) {
-        p.sure = true;
-        p.sureT = 3;
-      }
+      if (this.st.motion) sureSwing(p, 'motion');
       this.onDodge();
       this.fx.dashAway(p.x, p.z, a);
       if (this.st.myth.wing) {
@@ -737,7 +737,7 @@ export const Combat = (Base) =>
         p.act = { id, n, t: 0, dur, at: n === 2 ? 0.53 : 0.4, fired: false, tgt: t, face: t0 };
         h.play('swing' + n, dur);
         p.combo = (n + 1) % 3;
-        p.comboT = dur + 0.6;
+        p.comboT = dur + 0.6 + (s.combo || 0);
         // with nobody to step to, the swing still carries you forward
         if (!t) {
           const v = n === 2 ? 5.5 : 3.6;
@@ -970,7 +970,7 @@ export const Combat = (Base) =>
           this.post.wave(x, 0.3, z, 0.55 + pw * 0.45, this.cam);
           this.camKick(sx, sz, 0.3);
           this.near(x, z, r, (e) => {
-            this.hit(e, 1.75 + pw * 1.25, { crit, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75 });
+            this.hit(e, 1.75 + pw * 1.25, { crit, charged: pw === 1, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75 });
             n++;
           });
           if (s.myth.daybreak) this.fissure(f, 0.5, p.x, p.z, undefined, 'daybreak');
@@ -992,7 +992,7 @@ export const Combat = (Base) =>
         sfx('roar');
         p.roar = roarTime(s);
         p.roarMod = md;
-        p.um = Math.min(100, p.um + 40);
+        p.um = Math.min(100, p.um + roarGain(s));
         this.shake(0.6);
         this.fx.roar(p.x, p.z, 8);
         this.near(p.x, p.z, 8, (e) => {
@@ -1195,7 +1195,7 @@ export const Combat = (Base) =>
       if (this.boss?.riposte > 0) this.boss.riposte -= dt;
       if (p.sure && Math.random() < dt * 22) this.fx.mote(h.t.x, h.t.y, h.t.z, { vy: 0.8, c: 0xffd9e2, s: 0.34, l: 0.4 });
       if (p.drink > 0) {
-        this.heal(s.life * 0.5 * drinkPortion(p, dt) * this.flaskMul(), 1);
+        this.heal(s.life * 0.5 * drinkPortion(p, dt) * (p.drinkScale ?? this.flaskMul()), 1);
         if (Math.random() < 0.4) this.fx.mote(p.x + rand(-0.5, 0.5), rand(0.2, 1.5), p.z + rand(-0.5, 0.5), { vy: 2, c: VIOLET, s: 0.3 });
       }
       p.um = Math.min(100, p.um + dt * 2.5);

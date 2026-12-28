@@ -1,6 +1,7 @@
 // HUD, floating numbers, menus and every kind of input. The painted art lives in icons.js.
 import { clearActions } from './action_buffer.js';
 import { DODGE_TIME } from './skill_rules.js';
+import { finishing } from './star_combat.js';
 import { playFrame } from './framing.js';
 import { placeLoot } from './loot_labels.js';
 import { championCrest, drawChampions, numberRow, repaintChampions, warmChampions } from './champion_plates.js';
@@ -897,6 +898,10 @@ export class UI {
       this.cuts = cut.length;
     });
     if (B) {
+      this.set('_executioner', !st.headsman ? 0 : finishing(B) ? 2 : 1, v => {
+        E.bossBar.classList.toggle('executioner', v > 0);
+        E.bossBar.classList.toggle('finish', v === 2);
+      });
       this.set('_bh', Math.ceil((B.hp / B.max) * 400), (v) => {
         E.bossV.style.transform = E.bossLag.style.transform = slide(v / 400);
       });
@@ -1127,6 +1132,9 @@ export class UI {
     }
     const blocked = champions.length ? drawChampions(this, champions, W, H) : undefined;
     this.labels(W, H, blocked);
+    // A roll and a drink can land on the same frame. Keep those words
+    // apart, and stop boss damage from obscuring a guard or phase cue.
+    const heroRows = this.heroRows ??= new Map(), bossRows = this.bossRows ??= new Map();
     for (const n of g.nums) {
       if (!showNumber(g.feedback.numbers, n.txt, n.kind)) continue;
       // The plate already says Broken. Keep the damage number readable
@@ -1154,7 +1162,7 @@ export class UI {
         num = typeof n.txt === 'number',
         big = num && this.norm ? clamp(0.86 + 0.16 * Math.log2(1 + n.txt / this.norm), 0.86, 1.3) : 1,
         small = many && !crit && num ? 0.76 : 1, // a swarm makes enough noise already
-        pop = 1 + Math.max(0, 1 - n.t / 0.14) ** 2 * (crit ? 0.9 : 0.35),
+        pop = 1 + Math.max(0, 1 - n.t / 0.14) ** 2 * (crit && num ? 0.9 : 0.35),
         rise = (1 - (1 - k) ** 3) * (crit ? 40 : 30);
       if (num && !n.seen) {
         n.seen = 1;
@@ -1164,10 +1172,16 @@ export class UI {
       const flare = crit && num && n.t < 0.3 ? 30 * big * (0.7 + n.t * 2) : 0;
       // Use the dimensions of the cached lettering. No layout reads or
       // repeated text measurement in the middle of a crowded fight.
-      const place = blocked && this.plated.size ? (x, y, width, height) => {
+      const rows = n.e === g.p ? heroRows : n.e === g.boss ? bossRows : null;
+      const place = rows || (blocked && this.plated.size) ? (x, y, width, height) => {
         const margin = Math.min(width / 2, W / 2);
         if (!num) x = clamp(x, margin, W - margin);
-        y = numberRow(this.plated, n, x, y, Math.max(width, flare * 2.5), Math.max(height, flare * 2), H);
+        if (rows) {
+          n.above ??= rows === bossRows;
+          y = numberRow(rows, n, x, y, width, height * 0.72, H);
+        }
+        if (blocked && this.plated.size) y = numberRow(this.plated, n, x, y, Math.max(width, flare * 2.5), Math.max(height, flare * 2), H);
+        if (rows && rows.size < 4) rows.set(n, [x, y, width, height * 0.72]);
         if (flare) this.burst(x, y, flare, 1 - n.t / 0.3);
         return [x, y];
       } : null;
@@ -1175,6 +1189,8 @@ export class UI {
       L.stamp(c, num ? brief(n.txt) : String(n.txt), n.kind || '', this.px, this.py - rise, big * pop * small, place);
     }
     this.plated?.clear();
+    heroRows.clear();
+    bossRows.clear();
     c.globalAlpha = 1;
     const a = g.p.act;
     if (a?.id === 'attack' && a.n === 2 && (a.hold || (a.gleam && !a.fired))) {

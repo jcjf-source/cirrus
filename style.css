@@ -403,11 +403,14 @@ button:disabled {
   top: calc(65px + var(--st));
   display: flex;
   gap: 5px;
+  max-width: min(362px, 100vw - 150px - var(--sl) - var(--sr));
 }
 #buffs > div {
   position: relative;
   width: 32px;
-  height: 32px;
+  aspect-ratio: 1;
+  min-width: 0;
+  align-self: start;
   padding: 0;
   background: var(--iron);
   box-shadow:
@@ -522,6 +525,16 @@ button:disabled {
 }
 #boss .v {
   background: linear-gradient(90deg, #0000 calc(100% - 3px), #fff 0), linear-gradient(#e2c37c, #b3863a 45%, #6e4418);
+}
+#boss .executioner .cuts::before {
+  content: '';
+  position: absolute;
+  inset: 0 60% 0 0;
+  border-right: 2px solid #ffad93;
+  background: linear-gradient(0deg, #bc2c40bb, #8b152800 52%);
+}
+#boss .executioner.finish .v {
+  background: linear-gradient(90deg, #0000 calc(100% - 3px), #fff 0), linear-gradient(#ffae8f, #dc4445 45%, #931c3c);
 }
 #boss em {
   display: inline-flex;

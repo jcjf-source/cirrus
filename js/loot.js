@@ -315,6 +315,7 @@ export const Loot = (Base) =>
       this.stats();
       if (this.p) this.p.hp = Math.min(1, fraction) * this.st.life;
       syncLeap(this.p, leap, this.s.mods.leap, this.cdOf('leap'));
+      D.syncStarEffects(this.p, this.st, this.pw);
       if (this.practice) this.practice.kit = '';
       this.dressHero();
       result.persisted = this.dev || this.save();
