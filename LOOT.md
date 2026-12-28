@@ -67,6 +67,8 @@ Once a mythic is rolled on a court victory, it has a 50% chance to target the li
 
 Open **Gear → Manage gear** or **Ship’s hold → Manage gear**. You can dress straight from the hold with a full bag. Your previous piece takes the new item’s place. Use **To hold** to put gear away without losing it. A group moves back to the bag only when all of it fits.
 
+To sort a single run, choose an attempt in **Combat report → Spoils → Manage voyage gear**. Only its finds in your bag and hold appear. **Better rolls** looks for replacements among those finds. It can compare them against your worn gear or any saved build. Spare checks still include everything you own. Close the manager to see where each piece ended up.
+
 1. Choose **Copies** to group matching mythics and set pieces. The number on the tab counts groups. Each group shows the total number of copies, including worn gear and both stores. Its checkbox selects the unprotected items matching your filters. Open the group to compare individual rolls or review just its spares. **‹ Groups** takes you back. An imprinted rare stays separate from an original mythic.
    Once you’ve learned every mythic, Manage opens in Copies when most of at least 60 stored items are duplicates. A bag or hold selection still opens on that item. **All** always shows individual pieces.
    Select a piece, then choose another roll under **Against**. The percentage beside each name estimates the change in your current outfit’s score.

@@ -19,7 +19,7 @@ export function baseRoll(it, level) {
 const best = (rows, key) => rows.reduce((highest, r) =>
   r[key] > highest[key] || r[key] === highest[key] && r.preserving && !highest.preserving ? r : highest);
 
-export function gearCopies(hero, forgeLevel = 0, pickup = null) {
+export function gearCopies(hero, forgeLevel = 0, { owner = hero, it: pickup, finds } = {}) {
   const score = gear => statsOf(gear, hero.talents, hero.lvl).worth;
   const worn = score(hero.gear);
   const rate = it => score({ ...hero.gear, [it.slot]: it }) / worn;
@@ -46,7 +46,7 @@ export function gearCopies(hero, forgeLevel = 0, pickup = null) {
   for (const it of hero.bag) add(it, 'bag');
   for (const it of hero.parcel) add(it, 'hold');
   if (hero.builds?.length && stored.some(r => r.group.rows.length > 1)) {
-    for (const [it, builds] of buildUpgrades(pickup?.owner || hero, pickup?.it)) {
+    for (const [it, builds] of buildUpgrades(owner, pickup, finds)) {
       const row = byItem.get(it);
       if (!row || row.place === 'worn') continue;
       row.betterFor = builds;
@@ -76,7 +76,8 @@ export function gearCopies(hero, forgeLevel = 0, pickup = null) {
         Number.isFinite(row.value) && Number.isFinite(row.potential) && Number.isFinite(row.forged);
     }
   }
-  return { stored, byItem, groups };
+  // Compare against the entire collection. Only list the selected finds.
+  return { stored: finds ? stored.filter(r => finds.has(r.it)) : stored, byItem, groups };
 }
 
 // Sort the matching rows within each family, keeping the comparisons made

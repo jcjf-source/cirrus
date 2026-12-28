@@ -29,10 +29,10 @@ function caution(row, last) {
   return '';
 }
 
-export function reviewStoredScrap(s, items, forgeLevel) {
+export function reviewStoredScrap(s, items, forgeLevel, finds) {
   const allowed = new Set(items);
-  if (!items.length || allowed.size !== items.length) return null;
-  const stock = gearCopies(s, forgeLevel);
+  if (!items.length || allowed.size !== items.length || finds && items.some(it => !finds.has(it))) return null;
+  const stock = gearCopies(s, forgeLevel, { finds });
   if (stock.byItem.size !== contents(s).length) return null;
   if (items.some(it => !stock.byItem.has(it) || stock.byItem.get(it).locked)) return null;
   const intact = gearCheckpoint(s);

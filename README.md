@@ -83,7 +83,7 @@ To remove a player from every board, set `hidden` to 1 on their row in the `play
 
 ### Combat playtest
 
-**Voyage spoils** in the report tracks drops through the bag, equipped slots and ship’s hold for the last six attempts. Open a piece to review it where it is now. Items already scrapped or left behind stay in the record.
+**Voyage spoils** tracks drops through the bag, equipped slots and ship’s hold for the last six attempts. Open a piece to review it where it is now. **Manage voyage gear** opens only the stored finds from the selected attempt. You can compare them with your other gear, check a saved build for better rolls and review the spares before scrapping. Items already scrapped or left behind stay in the record.
 
 Aurelienne has 21,812 HP on the opening voyage. At the first three threat levels, campaign bosses start with four times their base life after threat and omens. The multiplier eases to 3.6, 3.2 and then 2.8 at higher threats.
 

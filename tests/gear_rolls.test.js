@@ -134,6 +134,48 @@ test('a weaker roll that would improve a saved build is never suggested for scra
   assert.equal(gearCopies(h, 25).byItem.get(it).spare, true);
 });
 
+test('a voyage never widens roll swaps, scavenging or review to include older gear', () => {
+  const h = hero(), better = myth('horizon', {}, 120), old = myth('horizon', {}, 200);
+  const spare = myth('horizon', {}, 60);
+  h.bag.push(old, spare);
+  h.parcel.push(better);
+  const finds = new Set([better, spare]);
+  const scoped = gearCopies(h, 25, { finds });
+  assert.deepEqual(scoped.stored.map(r => r.it), [spare, better]);
+  assert.equal(scoped.byItem.get(spare).group.best.it, old);
+  assert.equal(scoped.byItem.get(spare).spare, true);
+  assert.equal(reviewStoredScrap(h, [spare, old], 25, finds), null);
+  assert.equal(findRolls(h).rows[0].it, old);
+  const plan = findRolls(h, null, 'worth', false, finds);
+  assert.equal(plan.rows[0].it, better);
+  assert.ok(plan.preview().apply(h));
+  assert.equal(h.gear.sword, better);
+  assert.equal(h.bag[0], old);
+  assert.deepEqual(gearCopies(h, 25, { finds }).stored.map(r => r.it), [spare]);
+  const restore = reviewStoredScrap(h, [spare], 25, finds).apply(h);
+  assert.equal(h.bag.length, 1);
+  assert.equal(h.bag[0], old);
+  assert.ok(restore(h));
+});
+
+test('the best available upgrade from a voyage is protected alongside stronger copies from other attempts', () => {
+  const h = hero();
+  const saved = snapshot(h, 0, 'First light');
+  h.builds = [saved];
+  const found = myth('horizon', {}, 110), other = myth('horizon', {}, 130);
+  h.bag.push(found, other, h.gear.sword);
+  h.gear.sword = myth('verdict', {}, 180);
+  const finds = new Set([found]);
+  const scoped = gearCopies(h, 25, { finds });
+  assert.equal(scoped.byItem.get(found).spare, false);
+  assert.deepEqual(scoped.byItem.get(found).betterFor, [saved]);
+  assert.deepEqual(scoped.byItem.get(other).betterFor, [saved]);
+  assert.match(reviewStoredScrap(h, [found], 25, finds).rows[0].caution, /First light/);
+  assert.equal(findRolls(h, 0, 'worth', false, finds).rows[0].it, found);
+  assert.equal(findRolls(h, 0).rows[0].it, other);
+  assert.equal(findRolls(h, 0, 'worth', false, new Set()).rows.length, 0);
+});
+
 test('rank the real skill hit, honour wanted rolls and keep best enchantments distinct', () => {
   const h = hero(), attack = myth('horizon', { aspd: 0.3 }), skill = myth('horizon', { s_fissure: 0.4 });
   const life = myth('horizon', { life: 50 }), both = myth('horizon', { aspd: 0.07, s_fissure: 0.12 });

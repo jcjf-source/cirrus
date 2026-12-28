@@ -104,7 +104,7 @@ function groupCard(ui, { first, rows, free, bag, hold }, i, active) {
     </button></div>`;
 }
 
-export function manageGear(ui, { start, closed } = {}) {
+export function manageGear(ui, { start, closed, finds } = {}) {
   if (document.getElementById('gear-manager')) return;
   const g = ui.g, hero = g.s;
   const modal = document.createElement('dialog');
@@ -113,14 +113,19 @@ export function manageGear(ui, { start, closed } = {}) {
   modal.innerHTML = layout();
   document.body.append(modal);
   const $ = id => modal.querySelector('#' + id);
+  if (finds) {
+    $('sort-title').textContent = 'Voyage gear';
+    $('sort-search').placeholder = 'Search this voyage…';
+    $('sort-hint').prepend('Only stored finds from this attempt can be selected. Comparisons include your other gear. ');
+  }
   const list = $('sort-list'), info = $('sort-info'), search = $('sort-search');
   const views = [...modal.querySelectorAll('[data-view]')], picked = new Set();
-  let stock = gearCopies(hero, g.il()), visible, free, spares, focus = start, view = 'all';
+  let stock = gearCopies(hero, g.il(), { finds }), visible, free, spares, focus = start, view = 'all';
   let dirty = false, undo = null, ranges = false, projection = 'now';
   let groupKey = null, lastGroup = null, groups, overview = false;
   // Respect a bag or hold selection. Once a collection is complete, a
   // large store dominated by duplicates is easier to open by family.
-  if ((!start || stock.byItem.get(start)?.place === 'worn') && stock.stored.length >= 2 * BAG_SIZE &&
+  if (!finds && (!start || stock.byItem.get(start)?.place === 'worn') && stock.stored.length >= 2 * BAG_SIZE &&
       MYTHICS.every(m => hero.codex[m.id]) && stock.stored.filter(tabs.copies[1]).length > stock.stored.length / 2) {
     view = 'copies';
   }
@@ -138,7 +143,7 @@ export function manageGear(ui, { start, closed } = {}) {
     if (sound) sfx(sound);
     const ok = g.dev || (alreadySaved ? !g.saveIssue : g.save());
     if (hero.bag.length < BAG_SIZE) g.clearBagReminder?.();
-    stock = gearCopies(hero, g.il());
+    stock = gearCopies(hero, g.il(), { finds });
     picked.clear();
     message(ok ? text : 'Changes are in this session only. Export your crew to keep them.');
     draw();
@@ -312,7 +317,7 @@ export function manageGear(ui, { start, closed } = {}) {
     overview = view === 'copies' && !opened;
     modal.classList.toggle('grouped', overview);
     $('sort-groups').hidden = !opened;
-    $('sort-better').hidden = !!opened || !canFindRolls(hero);
+    $('sort-better').hidden = !!opened || !(finds ? stock.stored.some(tabs.copies[1]) : canFindRolls(hero));
     $('sort-groups-title').hidden = !overview;
     $('sort-groups-title').textContent = groups.length ? 'Open a group to compare its rolls' : '';
     list.setAttribute('aria-label', overview ? 'Open a group to compare rolls' : opened ? 'Rolls of ' + opened.first.it.name : 'Stored items');
@@ -329,8 +334,8 @@ export function manageGear(ui, { start, closed } = {}) {
     const active = Math.max(0, groups.findIndex(group => group.key === lastGroup));
     list.innerHTML = visible.length ? overview ? groups.map((group, i) => groupCard(ui, group, i, i === active)).join('') :
       visible.map((r, i) => listed(ui, r, i, picked.has(r.it))).join('') :
-      `<div class="sort-empty">${stock.stored.length ? 'No matches.' : 'Your bag and hold are empty.'}
-      ${stock.stored.length ? '<button class="quiet" id="sort-reset">Show everything</button>' : ''}</div>`;
+      `<div class="sort-empty">${stock.stored.length ? 'No matches.' : finds ? 'No stored finds left from this voyage.' : 'Your bag and hold are empty.'}
+      ${stock.stored.length ? `<button class="quiet" id="sort-reset">${finds ? 'Show all finds' : 'Show everything'}</button>` : ''}</div>`;
     if ($('sort-reset')) $('sort-reset').onclick = () => {
       $('sort-place').value = $('sort-slot').value = search.value = '';
       view = 'all';
@@ -424,7 +429,7 @@ export function manageGear(ui, { start, closed } = {}) {
   }
   for (const b of views) b.onclick = () => { view = b.dataset.view; refilter(); };
   $('sort-place').onchange = $('sort-slot').onchange = search.oninput = refilter;
-  const openRolls = index => rollFinder(ui, { index, done(text) {
+  const openRolls = index => rollFinder(ui, { index, finds, done(text) {
     if (g.s !== hero || !modal.open) return;
     changed(text, null, null, true);
     $('sort-better').focus({ preventScroll: true });
@@ -472,7 +477,7 @@ export function manageGear(ui, { start, closed } = {}) {
       modal.classList.remove('detail');
       syncPicks();
       $('sort-undo').focus({ preventScroll: true });
-    });
+    }, finds);
   };
   $('sort-undo').onclick = () => {
     if (!undo?.(g.s)) {

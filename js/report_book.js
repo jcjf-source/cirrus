@@ -7,6 +7,9 @@ import { guideEntries } from './guide_entries.js';
 import { championScale } from './champions.js';
 import { championKind, championTrait } from './practice.js';
 import { openHold } from './hold_panel.js';
+import { manageGear } from './gear_manager.js';
+import { gearCopies } from './gear_copies.js';
+import { storedFinds } from './voyage_spoils.js';
 import { isKept, islandItems } from './hold.js';
 import { starRows } from './star_record.js';
 import { starResults } from './star_results.js';
@@ -239,8 +242,16 @@ const where = {
   left: 'Left behind', gone: 'No longer held', scrap: 'Auto-scrapped',
 };
 
-function spoilsPage(ui, r, rows, available) {
+function gearNote(row) {
+  if (!row) return '';
+  const tag = row.match ? 'Wanted' : row.upgrade ? 'Upgrade' : row.betterFor ? 'Build upgrade' :
+    row.it.locked ? 'Locked' : row.build ? 'In build' : row.spare ? 'Spare' : row.learn ? 'To learn' : '';
+  return tag ? `<small class="spoil-note${row.match || row.upgrade || row.betterFor ? ' better' : ''}">${tag}</small>` : '';
+}
+
+function spoilsPage(ui, r, rows, available, finds) {
   const s = r.spoils;
+  const stock = finds.size && gearCopies(ui.g.s, ui.g.il(), { finds });
   const kept = rows.filter(row => held(row.place)).length;
   const lost = rows.some(row => row.place === 'left' || row.place === 'island');
   const fact = (label, value) => `<div><span>${label}</span><b>${n(value)}</b></div>`;
@@ -254,7 +265,10 @@ function spoilsPage(ui, r, rows, available) {
       ${s.eclipse ? power(omenArt(s.eclipse), 'Eclipse unlocked', omenName(s.eclipse)) : ''}
       ${s.patron ? power(bossArt(s.patron), 'New patron', BOSSES[s.patron].name.split(', ')[0]) : ''}
     </div>
-    ${available.size ? `<button id="review-island" class="quiet">${glyph('gear')}Review island loot (${available.size})</button>` : ''}
+    ${available.size || finds.size ? `<div class="spoils-actions">
+      ${finds.size ? `<button id="review-finds" class="quiet">${glyph('copies')}Manage voyage gear (${finds.size})</button>` : ''}
+      ${available.size ? `<button id="review-island" class="quiet">${glyph('gear')}Review island loot (${available.size})</button>` : ''}
+    </div>` : ''}
     ${rows.length ? `<div class="spoils-list">${rows.map(({ drop, place, item }, i) => {
       const loose = available.has(item);
       const canView = loose || ui.g.mode === 'play' && held(place);
@@ -264,13 +278,13 @@ function spoilsPage(ui, r, rows, available) {
         ${canView ? `data-spoil="${i}" title="Inspect in ${loose ? 'island loot' : place === 'hold' ? 'the hold' : 'Gear'}"` : ''}>
         ${ui.icon(drop)}
         <span><b>${drop.name}</b><small>${ui.kind(drop)} · ${SLOTS[drop.slot]} · Lv ${drop.il}</small></span>
-        <span class="spoils-place">${status}${drop.scrap ? `<small>+${n(drop.scrap)} shards</small>` : ''}</span>
+        <span class="spoils-place">${finds.has(item) ? gearNote(stock.byItem.get(item)) : ''}${status}${drop.scrap ? `<small>+${n(drop.scrap)} shards</small>` : ''}</span>
       </${tag}>`;
     }).join('')}</div>` :
     `<p class="report-empty">${r.result === 'live' ? 'Equipment will appear here as it drops.' : 'No equipment dropped on this attempt.'}</p>`}
     ${payout(r)}
     <p class="report-foot">Gear is shown as it dropped, with its location now. Shards include pickups, hunt rewards and auto-scrap.
-      ${lost ? 'The ship saves missed champion prizes, set pieces and mythics. Pick up other drops before you sail.' : ''}</p>`;
+      ${lost ? 'The ship saves missed champion prizes, set pieces, mythics and wanted rolls. Pick up other drops before you sail.' : ''}</p>`;
 }
 
 function download(r, q, recent) {
@@ -303,6 +317,7 @@ export function openReport(ui, section = 'combat') {
     const r = list[index], q = list[against];
     const spoils = page === 'spoils', stars = page === 'stars';
     const rows = spoils && r.spoils.rows(g.s, g.loot, r === g.report);
+    const finds = rows && g.mode === 'play' ? storedFinds(rows) : new Set();
     const available = new Set(spoils && chart && r === g.report ? islandItems(g) : []);
     if (rows) rows.sort((a, b) => held(b.place) - held(a.place) || b.drop.rarity - a.drop.rarity || b.drop.il - a.drop.il);
     dialog.innerHTML = `<div class="report-top">
@@ -319,7 +334,7 @@ export function openReport(ui, section = 'combat') {
           <label>Attempt<select id="report-attempt">${options(-1)}</select></label>
           ${!spoils && list.length > 1 ? `<label>Compare with<select id="report-compare"><option value="-1">No comparison</option>${options(index)}</select></label>` : ''}
         </div>
-        ${spoils ? spoilsPage(ui, r, rows, available) : `${overview(r, q, stars)}
+        ${spoils ? spoilsPage(ui, r, rows, available, finds) : `${overview(r, q, stars)}
         ${stars ? starResults(r, q, attemptLabel(index), attemptLabel(against)) : `<div class="report-spread">${outgoing(r, q)}${incoming(g, r)}</div>
         ${extras(r)}`}
         ${list.length > 1 ? `<button id="save-recent" class="quiet">Export last ${list.length} attempts</button>` : ''}
@@ -336,6 +351,18 @@ export function openReport(ui, section = 'combat') {
       dialog.close();
       openHold(ui, undefined, true);
     };
+    if ($('review-finds')) $('review-finds').onclick = () => manageGear(ui, {
+      finds,
+      closed(changed) {
+        if (!dialog.open || !changed) return;
+        if (chart) ui.redrawChart();
+        else if (!$('panel').hidden) ui.keep();
+        const y = dialog.querySelector('.report-body').scrollTop;
+        render();
+        dialog.querySelector('.report-body').scrollTop = y;
+        ($('review-finds') || $('review-island') || $('report-attempt')).focus({ preventScroll: true });
+      },
+    });
     for (const button of dialog.querySelectorAll('[data-spoil]')) button.onclick = () => {
       const { place, item } = rows[+button.dataset.spoil];
       dialog.close();

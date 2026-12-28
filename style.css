@@ -2254,17 +2254,17 @@ button.report-threat:hover, button.report-threat:focus-visible { background: #cc
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 10px;
 }
 .spoils-list { margin-top: 15px; }
-#review-island {
+.spoils-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.spoils-actions button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
+  flex: 1 1 240px;
   min-height: 42px;
-  margin-top: 12px;
   color: #ffe2a7;
 }
-#review-island img { width: 24px; height: 24px; }
+.spoils-actions img { width: 24px; height: 24px; }
 #sailing-note:has(#review-loot) {
   display: flex;
   align-items: center;
@@ -2285,6 +2285,8 @@ button.spoils-item:hover { filter: brightness(1.22); }
 button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .past .spoils-place { color: var(--soft); }
 .spoils-place small { display: block; }
+.spoils-place .spoil-note { color: #d9c6ad; }
+.spoils-place .spoil-note.better { color: var(--good); }
 .spoils-power { display: flex; align-items: center; gap: 10px; margin: 14px 0 0 6px; }
 @media (max-width: 910px) {
   .spoils-list { grid-template-columns: minmax(0, 1fr); }
