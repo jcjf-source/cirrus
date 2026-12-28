@@ -5,6 +5,8 @@ import { ROLL_GOALS, findRolls } from './gear_rolls.js';
 import { gearDelta, comparisonRows, placeName } from './gear_compare.js';
 import { openSheet } from './stat_panel.js';
 import { inBuild } from './inventory.js';
+import { wantedRules } from './wanted.js';
+import { ruleTitle } from './wanted_panel.js';
 import { glyph } from './icons.js';
 import { sfx } from './audio.js';
 
@@ -27,9 +29,10 @@ function row(ui, offer, saved) {
       </details></article>`;
 }
 
-export function rollFinder(ui, { index = null, done, finds } = {}) {
+export function rollFinder(ui, { index = null, done, finds, filter = '' } = {}) {
   const g = ui.g, hero = g.s;
   if (document.getElementById('roll-finder')) return;
+  const rules = wantedRules(hero.wanted);
   const box = document.createElement('dialog');
   box.id = 'roll-finder';
   box.setAttribute('aria-labelledby', 'finder-title');
@@ -45,7 +48,11 @@ export function rollFinder(ui, { index = null, done, finds } = {}) {
         ${Object.entries(ROLL_GOALS).map(([key, name]) =>
           `<option value="${key}" ${SKILLS[key]?.lvl > hero.lvl ? 'disabled' : ''}>${name}</option>`).join('')}
       </select></label>
-      <label class="finder-want" ${hero.wanted ? '' : 'hidden'}><input id="finder-wanted" type="checkbox">Wanted only</label>
+      ${rules.length > 1 ? `<label class="finder-rules">Copies<select id="finder-wanted">
+        <option value="">All copies</option><option value="any">Wanted only</option>
+        ${rules.map((r, i) => `<option value="${i}">${ruleTitle(r, i)}</option>`).join('')}
+      </select></label>` :
+        `<label class="finder-want" ${hero.wanted ? '' : 'hidden'}><input id="finder-wanted" type="checkbox">Wanted only</label>`}
     </div>
     <div class="finder-summary" aria-live="polite"></div>
     <div id="finder-list" class="scroll"></div>
@@ -100,7 +107,8 @@ export function rollFinder(ui, { index = null, done, finds } = {}) {
   function draw() {
     if (stale || restore || g.s !== hero) return expired();
     const which = outfit.value === '' ? null : Number(outfit.value);
-    plan = findRolls(hero, which, goal.value, wanted.checked, finds);
+    const rule = rules.length > 1 ? wanted.value === 'any' || rules[wanted.value] : wanted.checked;
+    plan = findRolls(hero, which, goal.value, rule, finds);
     const reason = !plan ? 'This outfit is unavailable. Check the items in Gear.' : plan.reason;
     list.scrollTop = 0;
     if (reason) {
@@ -112,13 +120,14 @@ export function rollFinder(ui, { index = null, done, finds } = {}) {
       return;
     }
     const notes = [plan.locked && plan.locked + ' skipped due to locks',
+      plan.excluded && plan.excluded + ' outside the wanted filter',
       plan.ambiguous && plan.ambiguous + ' skipped due to duplicate item numbers'].filter(Boolean);
     const explain = plan.copies ? qty(plan.copies) + ' found' + (notes.length ? ' · ' + notes.join(' · ') : '') + '.' :
       'No other copies of this outfit’s mythics or set pieces.';
     const metric = goal.value === 'worth' ? 'Gear score estimates overall strength.' :
       SKILLS[goal.value] ? 'Uses one direct hit with the selected skill form, before critical hits.' : '';
     const empty = plan.rows.length || !plan.copies ? '' :
-      `<p class="finder-empty">No ${wanted.checked ? 'wanted ' : ''}copies improve ${ROLL_GOALS[plan.goal].toLowerCase()}. Try another stat or outfit.</p>`;
+      `<p class="finder-empty">No ${rule ? 'wanted ' : ''}copies improve ${ROLL_GOALS[plan.goal].toLowerCase()}. Try another stat or outfit.</p>`;
     list.innerHTML = `<p class="finder-hint">${finds ? 'Checking only stored finds from this attempt. ' : ''}${explain} ${metric} Your powers and sets stay the same.</p>
       ${empty}<div class="finder-grid">${plan.rows.map(r => row(ui, r, !!plan.build)).join('')}</div>`;
     price();
@@ -164,6 +173,8 @@ export function rollFinder(ui, { index = null, done, finds } = {}) {
     if (g.s === hero && result) done?.(result);
   };
   outfit.value = index ?? '';
+  if (rules.length > 1) wanted.value = filter;
+  else wanted.checked = !!filter;
   draw();
   box.showModal();
   goal.focus({ preventScroll: true });

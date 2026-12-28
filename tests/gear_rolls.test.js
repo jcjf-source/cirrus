@@ -187,6 +187,12 @@ test('rank the real skill hit, honour wanted rolls and keep best enchantments di
   h.wanted = { stats: ['aspd'], needed: 1, minimum: 0, rarity: 3, slot: '' };
   assert.equal(findRolls(h, null, 'fissure', true).rows[0].it, both);
   assert.equal(findRolls(h, null, 'life', true).preview(), null);
+  const first = h.wanted, second = { ...first, stats: ['s_fissure'] };
+  h.wanted = { ...first, also: [second] };
+  assert.equal(findRolls(h, null, 'fissure', true).rows[0].it, skill);
+  assert.equal(findRolls(h, null, 'fissure', first).rows[0].it, both);
+  assert.equal(findRolls(h, null, 'fissure', second).excluded, 2);
+  assert.equal(findRolls(h, null, 'fissure', second, new Set([attack, both])).rows[0].it, both);
   h.talents.dK = 1;
   assert.match(findRolls(h, null, 'armour').reason, /Naked/);
   h.lvl = 1;

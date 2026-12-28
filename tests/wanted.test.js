@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AFF, BAG_SIZE, MYTHICS, affixRange, makeItem, scrapValue } from '../js/items.js';
 import { newAccount, decode } from '../js/saves.js';
-import { matchesRoll, possibleSlots, quality, readWanted, wanted, wantedLine } from '../js/wanted.js';
+import { MAX_RULES, matchesRoll, possibleSlots, quality, readWanted, wanted, wantedLine, wantedCounts, wantedDraft, wantedRules } from '../js/wanted.js';
 import { protectedItem, bagMatches } from '../js/inventory.js';
 import { scrapQuote } from '../js/bag_plan.js';
 import { gearCopies, stowDrop, toLearn } from '../js/gear_copies.js';
@@ -105,6 +105,77 @@ test('wanted affixes survive bulk scrap, automatic stow and duplicate selection 
   const stale = reviewStoredScrap(h, [plain]);
   delete h.wanted;
   assert.equal(stale.apply(h), null);
+});
+
+test('one complete rule must match without borrowing affixes or rarity from a different rule', () => {
+  const a = { ...target, stats: ['crit', 'aspd'], minimum: 100 };
+  const b = { ...target, stats: ['critd', 'loh'], minimum: 50, slot: 'sword', rarity: 3 };
+  const { rule } = wantedDraft([a, b]);
+  const it = rolled(12, 3);
+  assert.ok(matchesRoll(rule, it));
+  delete it.st.aspd;
+  it.st.critd = top('critd', 12);
+  assert.equal(matchesRoll(rule, it), false);
+  it.st.loh = top('loh', 12);
+  assert.ok(matchesRoll(rule, it));
+  assert.ok(wantedLine(rule, it, 'loh'));
+  assert.equal(matchesRoll(rule, { ...it, rarity: 2 }), false);
+  assert.equal(matchesRoll(rule, { ...it, slot: 'ring' }), false);
+  assert.equal(matchesRoll(rule, { ...it, st: { crit: it.st.crit, critd: it.st.critd }, imp: { loh: it.st.loh } }), false);
+  assert.deepEqual(wantedRules(rule), [a, b]);
+  b.stats.pop();
+  assert.equal(rule.also[0].stats.length, 2);
+});
+
+test('overlapping rules count each find only once while preserving per-rule totals', () => {
+  const a = { ...target, stats: ['crit'], needed: 1 };
+  const b = { ...a, stats: ['aspd'] };
+  const h = { gear: { sword: rolled(15) }, bag: [rolled(12), rolled(12)], parcel: [rolled(12), rolled(12)] };
+  delete h.bag[1].st.crit;
+  delete h.parcel[0].st.aspd;
+  h.parcel[1].st = {};
+  const both = { bag: 2, hold: 1, worn: 1, current: 3, overlap: 2 };
+  assert.deepEqual(wantedCounts(h, [a, b], 0), both);
+  assert.deepEqual(wantedCounts(h, [a, b], 1), both);
+});
+
+test('drafts reject reordered duplicates, invalid rules and a seventh rule before saving', () => {
+  const rules = [1, 2, 3].flatMap(rarity => [50, 100].map(minimum => ({ ...target, rarity, minimum })));
+  assert.equal(rules.length, MAX_RULES);
+  assert.deepEqual(wantedDraft([target]).rule, target);
+  assert.equal(wantedDraft([target, { ...target, stats: [...target.stats].reverse() }]).index, 1);
+  assert.equal(wantedDraft([target, { ...target, slot: 'boots' }]).index, 1);
+  assert.ok(wantedDraft([]).error);
+  assert.ok(wantedDraft([...rules, target]).error);
+  const crew = newAccount(), h = crew.heroes[0];
+  h.wanted = wantedDraft(rules).rule;
+  assert.deepEqual(wantedRules(reload(crew).heroes[0].wanted), rules);
+  const other = { ...target, rarity: 3 };
+  h.wanted = { ...target, also: [null, { ...other, also: [target] }, target, { ...other, minimum: 7 }] };
+  assert.deepEqual(wantedRules(reload(crew).heroes[0].wanted), [target, other]);
+  h.wanted.stats = [];
+  assert.deepEqual(wantedRules(reload(crew).heroes[0].wanted), [other, target]);
+  assert.equal(wantedRules(readWanted({ ...target, also: rules })).length, MAX_RULES);
+});
+
+test('a later rule alone protects against scraps and stow and invalidates older reviews', () => {
+  const h = newAccount().heroes[0];
+  const a = { ...target, slot: 'helm', stats: ['life'], needed: 1 };
+  h.gear.sword = rolled(35, 3);
+  h.stowCopies = true;
+  const it = rolled(1, 3), rare = rolled(2);
+  it.dmg = [1, 1];
+  h.bag.push(it, rare);
+  h.wanted = a;
+  const previous = reviewStoredScrap(h, [it]);
+  assert.ok(gearCopies(h).byItem.get(it).spare);
+  h.wanted = wantedDraft([a, target]).rule;
+  assert.equal(previous.apply(h, true), null);
+  assert.ok(!gearCopies(h).byItem.get(it).spare);
+  assert.equal(stowDrop(h, it), false);
+  assert.equal(scrapQuote(h, [rare], 3), null);
+  assert.ok(protectedItem(h, rare) && bagMatches(h, rare, '', 'wanted', false));
+  assert.ok(reviewStoredScrap(h, [it, rare]).rows.every(r => r.caution.startsWith('Wanted roll')));
 });
 
 test('a reserved wanted drop never duplicates or becomes loose when changing preferences, sailing or reloading', () => {

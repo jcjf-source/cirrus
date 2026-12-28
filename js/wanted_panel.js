@@ -1,5 +1,5 @@
 import { AFF, SLOTS, RARITY } from './items.js';
-import { affixName, possibleSlots, MAX_WANTED, matchesRoll, readWanted, rollsOn } from './wanted.js';
+import { affixName, possibleSlots, MAX_WANTED, MAX_RULES, rollsOn, wantedCounts, wantedDraft, wantedRules } from './wanted.js';
 import { glyph } from './icons.js';
 import { sfx } from './audio.js';
 
@@ -14,10 +14,20 @@ const pick = (id, title, list) => `<label>${title}<select id="want-${id}">${opti
 
 export function describeWanted(rule) {
   if (!rule) return 'Off';
+  if (rule.also?.length) return `${rule.also.length + 1} active rules · Keep a match for any rule`;
   const what = rule.stats.map(affixName);
   const type = RARITY[rule.rarity].name + (rule.rarity === 3 ? '' : '+');
   const count = rule.needed < what.length ? `${rule.needed} of ${what.length} · ` : '';
   return [rule.slot && SLOTS[rule.slot], type, floors[rule.minimum], count + what.join(', ')].filter(Boolean).join(' · ');
+}
+
+export function ruleTitle(rule, index) {
+  const prefix = 'Rule ' + (index + 1) + ' · ';
+  if (!rule.stats.length) return prefix + 'Choose affixes';
+  const preset = Object.keys(sets).find(k => sets[k].length === rule.stats.length && sets[k].every(id => rule.stats.includes(id)));
+  const name = preset || rule.stats.map(affixName).join(', ');
+  return prefix + [rule.slot && SLOTS[rule.slot], name, rule.stats.length > 1 && rule.needed + ' of ' + rule.stats.length,
+    floors[rule.minimum], RARITY[rule.rarity].name + (rule.rarity === 3 ? '' : '+')].filter(Boolean).join(' · ');
 }
 
 export function editWanted(ui, onSave) {
@@ -30,7 +40,13 @@ export function editWanted(ui, onSave) {
   dialog.innerHTML = `<div class="report-top">${glyph('spoils')}<h2 id="want-title">Wanted rolls</h2>
       <button id="want-close" aria-label="Cancel"></button></div>
     <div class="want-body scroll">
-      <p>Choose up to ${MAX_WANTED} affixes. Matches skip automatic scrap and spare selection. The ship saves any you leave behind.</p>
+      <p>Keep a match for any rule. Matches skip automatic scrap and spare selection. The ship saves any you leave behind.</p>
+      <div class="want-rules">
+        <select id="want-rule" aria-label="Rule to edit"></select>
+        <button id="want-add" class="quiet">+ Rule</button>
+        <button id="want-remove" class="quiet" aria-label="Remove selected rule" hidden>Remove</button>
+      </div>
+      <p id="want-summary" class="want-note"></p>
       <div class="want-presets"><span>Try</span>${Object.keys(sets).map(key => `<button class="quiet" data-set="${key}">${key}</button>`).join('')}</div>
       <div class="want-limits report-pickers">
         ${pick('slot', 'Slot', { '': 'All slots', ...SLOTS })}
@@ -52,19 +68,25 @@ export function editWanted(ui, onSave) {
     </div>
     <div class="want-foot">
       <div id="want-count" role="status"></div>
-      <button id="want-off" class="quiet" ${saved ? '' : 'hidden'}>Turn off</button>
+      <button id="want-off" class="quiet" ${saved ? '' : 'hidden'}>${saved?.also ? 'Turn off all' : 'Turn off'}</button>
       <button id="want-apply" class="main">Save</button>
     </div>`;
   document.body.append(dialog);
   const $ = k => dialog.querySelector('#want-' + k);
   const boxes = [...dialog.querySelectorAll('[data-stat]')];
-  const chosen = new Set(saved?.stats);
+  const blank = () => ({ stats: [], slot: '', minimum: 0, rarity: 2, needed: 1 });
+  const rules = wantedRules(saved);
+  if (!rules.length) rules.push(blank());
+  let index = 0, chosen, confirmOff = false, previousMessage;
   const controls = ['slot', 'rarity', 'needed', 'minimum'];
-  for (const id of controls) $(id).value = saved?.[id] ?? (id === 'slot' ? '' : id === 'rarity' ? 2 : id === 'needed' ? 1 : 0);
-  const draft = () => readWanted({
-    stats: [...chosen], slot: $('slot').value, rarity: +$('rarity').value,
-    minimum: +$('minimum').value, needed: +$('needed').value,
-  });
+  function load(i) {
+    index = i;
+    const active = rules[i];
+    chosen = new Set(active.stats);
+    for (const id of controls) $(id).value = active[id];
+    $('search').value = '';
+    render();
+  }
   const search = () => {
     const text = $('search').value.trim().toLowerCase(), slot = $('slot').value;
     let shown = 0;
@@ -77,6 +99,7 @@ export function editWanted(ui, onSave) {
     $('empty').hidden = !!shown;
   };
   function render() {
+    cancelOff();
     const stats = [...chosen], slot = $('slot').value;
     for (const input of boxes) {
       input.checked = chosen.has(input.dataset.stat);
@@ -91,7 +114,16 @@ export function editWanted(ui, onSave) {
     const count = $('needed');
     if (+count.value > stats.length) count.value = Math.max(1, stats.length);
     for (const option of count.options) option.disabled = +option.value > Math.max(1, stats.length);
-    const rule = draft();
+    rules[index] = { stats, slot, rarity: +$('rarity').value, minimum: +$('minimum').value, needed: +count.value };
+    const { rule, error, index: invalid } = wantedDraft(rules);
+    $('rule').innerHTML = rules.map((r, i) => `<option value="${i}">${ruleTitle(r, i)}</option>`).join('');
+    $('rule').value = index;
+    $('rule').title = ruleTitle(rules[index], index);
+    $('rule').disabled = rules.length < 2;
+    $('remove').hidden = rules.length < 2;
+    $('add').disabled = !rule || rules.length >= MAX_RULES;
+    $('summary').textContent = `Up to ${MAX_RULES} rules · Choose up to ${MAX_WANTED} affixes per rule.`;
+    $('apply').textContent = rules.length > 1 ? 'Save all' : 'Save';
     $('apply').disabled = !rule;
     const slots = possibleSlots(stats, +count.value).map(id => SLOTS[id]);
     const note = $('note');
@@ -99,19 +131,35 @@ export function editWanted(ui, onSave) {
       !slot && slots.length && slots.length < Object.keys(SLOTS).length ? 'Possible slots · ' + slots.join(', ') : '';
     note.hidden = !note.textContent;
     let message;
-    if (!stats.length) message = 'Select an affix to begin';
+    if (!rule && invalid !== index) message = error;
+    else if (!stats.length) message = 'Select an affix to begin';
     else if (!rule) {
-      message = slots.length && slot ? 'Try ' + slots.join(' or ') : 'No slot can roll that combination';
+      message = slots.length && (!slot || slots.includes(SLOTS[slot])) ? error :
+        slots.length && slot ? 'Try ' + slots.join(' or ') : 'No slot can roll that combination';
     } else {
-      const filter = it => matchesRoll(rule, it);
-      const n = items => items.filter(filter).length;
-      const bag = n(hero.bag), hold = n(hero.parcel), worn = n(Object.values(hero.gear));
-      message = `${bag} in bag · ${hold} in hold · ${worn} worn`;
+      const { bag, hold, worn, current, overlap } = wantedCounts(hero, rules, index);
+      const many = rules.length > 1;
+      if (many) $('summary').textContent = `Rule ${index + 1} · ${current} ${current === 1 ? 'match' : 'matches'}` +
+        (overlap ? ` · ${overlap} also match${overlap === 1 ? 'es' : ''} another rule` : '');
+      message = (many ? 'All rules · ' : '') + `${bag} in bag · ${hold} in hold · ${worn} worn`;
     }
     $('count').textContent = message;
     $('count').classList.toggle('warn', !!stats.length && !rule);
     search();
   }
+  $('rule').onchange = e => load(+e.target.value);
+  $('add').onclick = () => {
+    if (rules.length >= MAX_RULES) return;
+    rules.push(blank());
+    load(rules.length - 1);
+    $('rule').focus({ preventScroll: true });
+  };
+  $('remove').onclick = () => {
+    if (rules.length < 2) return;
+    rules.splice(index, 1);
+    load(Math.min(index, rules.length - 1));
+    (rules.length > 1 ? $('rule') : $('add')).focus({ preventScroll: true });
+  };
   for (const b of dialog.querySelectorAll('[data-set]')) b.onclick = () => {
     chosen.clear();
     for (const k of sets[b.dataset.set]) chosen.add(k);
@@ -149,19 +197,39 @@ export function editWanted(ui, onSave) {
   };
   $('close').onclick = () => dialog.close();
   function apply(rule) {
-    if (g.s !== hero || !g.setWanted(rule)) return;
+    if (g.s !== hero || hero.wanted !== saved) {
+      $('count').textContent = 'Rolls have changed. Reopen Wanted rolls.';
+      return;
+    }
+    if (!g.setWanted(rule)) return;
     sfx(rule ? 'lock' : 'unlock');
     dialog.close('saved');
   }
-  $('off').onclick = () => apply(null);
+  $('off').onclick = () => {
+    if (!saved?.also || confirmOff) return apply(null);
+    confirmOff = true;
+    previousMessage = $('count').textContent;
+    $('off').textContent = 'Confirm off';
+    $('count').textContent = 'Turn off all ' + (1 + saved.also.length) + ' saved rules?';
+  };
+  function cancelOff() {
+    if (!confirmOff || !dialog.open) return;
+    confirmOff = false;
+    $('off').textContent = 'Turn off all';
+    $('count').textContent = previousMessage;
+  }
+  $('off').onblur = cancelOff;
+  dialog.addEventListener('pointerdown', e => {
+    if (e.target !== $('off')) cancelOff();
+  });
   $('apply').onclick = () => {
-    const rule = draft();
+    const { rule } = wantedDraft(rules);
     if (rule) apply(rule);
   };
   dialog.onclose = () => {
     dialog.remove();
     if (g.s === hero && dialog.returnValue === 'saved') onSave();
   };
-  render();
+  load(0);
   dialog.showModal();
 }

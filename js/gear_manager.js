@@ -8,7 +8,8 @@ import { canFindRolls } from './gear_rolls.js';
 import { rollFinder } from './roll_finder.js';
 import { compareRolls, copyDetails, copyTag, number, placeName, rollOptions, wireRollModes } from './gear_compare.js';
 import { reviewGear } from './gear_review.js';
-import { editWanted } from './wanted_panel.js';
+import { editWanted, ruleTitle } from './wanted_panel.js';
+import { matchesRoll, wantedRules } from './wanted.js';
 import { assignBuilds } from './build_assign.js';
 import { openUpgrades } from './forge_book.js';
 import { moveStored } from './hold.js';
@@ -52,6 +53,7 @@ function layout() {
           <span id="sort-groups-title" hidden></span>
           <button class="quiet" id="sort-better" aria-haspopup="dialog">Better rolls</button>
           <button class="quiet" id="sort-spares">Select spares</button>
+          <select id="sort-rule" aria-label="Filter by wanted rule" hidden></select>
           <button id="sort-help" aria-label="How are spares chosen?" aria-expanded="false" aria-controls="sort-hint">?</button>
         </div>
         <div id="sort-hint" hidden>Open a group in Copies to compare its rolls. The copy count includes worn gear and both stores. A group checkbox selects all matching rolls you can move. Spares are duplicate mythics or set pieces. We keep the best gear score now, at equal level before tempering and after all available forge upgrades. We also keep worn gear, upgrades, wanted rolls, champion prizes, forged pieces, locks, saved builds and their suggested gear score upgrades. Percentages compare each item with what you wear. Use arrows to inspect, Space to select and Tab to reach the actions.</div>
@@ -311,7 +313,19 @@ export function manageGear(ui, { start, closed, finds } = {}) {
       b.querySelector('b').textContent = b.dataset.view === 'learn' ? new Set(match.map(r => r.learn.id)).size :
         b.dataset.view === 'copies' ? new Set(match.map(r => r.group)).size : match.length;
     }
-    groups = groupedGear(filtered.filter(tabs[view][1]));
+    const picker = $('sort-rule'), rules = wantedRules(hero.wanted);
+    const byRule = view === 'wanted' && rules.length > 1;
+    picker.hidden = !byRule;
+    $('sort-spares').hidden = byRule;
+    if (byRule) {
+      const selected = picker.value;
+      picker.innerHTML = '<option value="">All rules</option>' + rules.map((rule, i) =>
+        `<option value="${i}">${ruleTitle(rule, i)}</option>`).join('');
+      picker.value = selected;
+      picker.title = picker.selectedOptions[0]?.textContent || 'All rules';
+    }
+    const rule = byRule && picker.value !== '' && rules[+picker.value];
+    groups = groupedGear(filtered.filter(rule ? row => matchesRoll(rule, row.it) : tabs[view][1]));
     const opened = view === 'copies' && groups.find(group => group.key === groupKey);
     if (!opened) groupKey = null;
     overview = view === 'copies' && !opened;
@@ -337,7 +351,7 @@ export function manageGear(ui, { start, closed, finds } = {}) {
       `<div class="sort-empty">${stock.stored.length ? 'No matches.' : finds ? 'No stored finds left from this voyage.' : 'Your bag and hold are empty.'}
       ${stock.stored.length ? `<button class="quiet" id="sort-reset">${finds ? 'Show all finds' : 'Show everything'}</button>` : ''}</div>`;
     if ($('sort-reset')) $('sort-reset').onclick = () => {
-      $('sort-place').value = $('sort-slot').value = search.value = '';
+      $('sort-rule').value = $('sort-place').value = $('sort-slot').value = search.value = '';
       view = 'all';
       draw(true);
       search.focus();
@@ -428,17 +442,21 @@ export function manageGear(ui, { start, closed, finds } = {}) {
     draw(true);
   }
   for (const b of views) b.onclick = () => { view = b.dataset.view; refilter(); };
-  $('sort-place').onchange = $('sort-slot').onchange = search.oninput = refilter;
-  const openRolls = index => rollFinder(ui, { index, finds, done(text) {
-    if (g.s !== hero || !modal.open) return;
-    changed(text, null, null, true);
-    $('sort-better').focus({ preventScroll: true });
-  } });
+  $('sort-rule').onchange = $('sort-place').onchange = $('sort-slot').onchange = search.oninput = refilter;
+  const openRolls = index => rollFinder(ui, {
+    index, finds,
+    filter: view === 'wanted' ? $('sort-rule').value || 'any' : '',
+    done(text) {
+      if (g.s !== hero || !modal.open) return;
+      changed(text, null, null, true);
+      $('sort-better').focus({ preventScroll: true });
+    },
+  });
   $('sort-better').onclick = () => openRolls(null);
   $('sort-wanted').onclick = () => editWanted(ui, () => {
     if (g.s !== hero || !modal.open) return;
     view = hero.wanted ? 'wanted' : 'all';
-    $('sort-place').value = $('sort-slot').value = search.value = '';
+    $('sort-rule').value = $('sort-place').value = $('sort-slot').value = search.value = '';
     list.scrollTop = 0;
     changed(hero.wanted ? '' : 'Wanted rolls turned off.', null, null, true);
     $('sort-wanted').focus({ preventScroll: true });
