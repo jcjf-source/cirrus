@@ -1,6 +1,7 @@
 // Opt-in roll preferences per hero. Each rule stands alone. A base stat,
 // set bonus or mythic power never counts as a random affix.
 import { AFF, SLOTS, STAT, affixRange } from './items.js';
+import { copyKey, ROLL_TARGETS } from './gear_family.js';
 
 export const MAX_WANTED = 4;
 export const MAX_RULES = 6;
@@ -27,14 +28,29 @@ export function possibleSlots(stats, needed) {
 
 function readRule(rule) {
   if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return;
-  const { stats, needed, slot, minimum, rarity } = rule;
-  if (!Array.isArray(stats) || !stats.length || stats.length > MAX_WANTED || new Set(stats).size !== stats.length ||
+  const { stats, needed, slot, minimum, rarity, piece } = rule;
+  const target = ROLL_TARGETS.get(piece);
+  // Never turn a broken reference into a broader slot or rarity rule.
+  if (piece !== undefined && (!target || slot !== target.slot || rarity !== target.rarity)) return;
+  if (!Array.isArray(stats) || stats.length > MAX_WANTED || new Set(stats).size !== stats.length ||
       !stats.every(k => typeof k === 'string' && pools.has(k)) ||
-      !Number.isInteger(needed) || needed < 1 || needed > stats.length ||
+      !Number.isInteger(needed) || needed < 0 || needed > stats.length || (target && needed > target.lines) ||
       !LIMITS.includes(minimum) || ![1, 2, 3].includes(rarity)) return;
+  if (!needed && (!target || stats.length || minimum)) return;
   const slots = possibleSlots(stats, needed);
   if (!slots.length || slot !== '' && !slots.includes(slot)) return;
-  return { stats: [...stats], needed, slot, minimum, rarity };
+  const result = { stats: [...stats], needed, slot, minimum, rarity };
+  if (target) result.piece = piece;
+  return result;
+}
+
+// A starting point in the editor only. Roll values, forge level and
+// item IDs are deliberately independent of the piece used as a template.
+export function wantedTemplate(it) {
+  const piece = copyKey(it);
+  if (!piece) return;
+  const stats = Object.keys(it.st || {}).filter(k => rollsOn(it.slot, k)).slice(0, MAX_WANTED);
+  return { stats, needed: Math.min(2, stats.length), slot: it.slot, minimum: 0, rarity: it.rarity, piece };
 }
 
 // Retain the single-rule shape for existing heroes. Additional preferences
@@ -45,7 +61,7 @@ export function wantedRules(rule) {
   return [first, ...(also || [])];
 }
 
-const identity = r => [r.slot, r.rarity, r.minimum, r.needed, ...[...r.stats].sort()].join('/');
+const identity = r => [r.piece, r.slot, r.rarity, r.minimum, r.needed, ...[...r.stats].sort()].join('/');
 const pack = ([first, ...also]) => also.length ? { ...first, also } : first;
 
 export function readWanted(input) {
@@ -74,8 +90,12 @@ export function wantedDraft(drafts) {
   return { rule: pack(rules) };
 }
 
+function eligible(rule, it) {
+  return !!rule && !!it?.st && it.rarity >= rule.rarity && (!rule.slot || rule.slot === it.slot) &&
+    (!rule.piece || copyKey(it) === rule.piece);
+}
 function line(rule, it, k) {
-  if (!rule || it.rarity < rule.rarity || (rule.slot && rule.slot !== it.slot) || !rule.stats.includes(k)) return false;
+  if (!eligible(rule, it) || !rule.stats.includes(k)) return false;
   return quality(it, k)?.percent >= rule.minimum;
 }
 export function wantedLine(rule, it, k) {
@@ -83,7 +103,8 @@ export function wantedLine(rule, it, k) {
 }
 
 function matches(rule, it) {
-  if (!rule || !it?.st || it.rarity < rule.rarity || (rule.slot && rule.slot !== it.slot)) return false;
+  if (!eligible(rule, it)) return false;
+  if (!rule.stats.length) return !!rule.piece && rule.needed === 0 && rule.minimum === 0;
   let n = 0;
   for (const k of rule.stats) {
     if (quality(it, k)?.percent >= rule.minimum && ++n >= rule.needed) return true;

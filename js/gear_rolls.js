@@ -1,6 +1,8 @@
 // Compare copies in the actual outfit. The same drop can help a saved
 // build while doing nothing for the gear the player currently wears.
-import { MYTHICS, SLOTS, SKILLS, statsOf } from './data.js';
+import { SLOTS, SKILLS, statsOf } from './data.js';
+import { copyKey } from './gear_family.js';
+export { copyKey };
 import { skillPreview } from './skill_rules.js';
 import { buildAt } from './loadouts.js';
 import { gearIndex, draftGear, canStage, stagePiece, saveDrafts } from './build_draft.js';
@@ -13,16 +15,6 @@ export const ROLL_GOALS = {
   ...Object.fromEntries(hits.map(k => [k, SKILLS[k].name + ' hit'])),
 };
 const above = (a, b) => a > b + Math.max(0.000001, Math.abs(b) * 0.0005);
-
-const originals = new Map(MYTHICS.map(m => [m.id, m]));
-// An imprinted rare, a trophy and an original mythic can carry the
-// same power. Only the original mythic belongs to its duplicate group.
-export function copyKey(it) {
-  if (!it || it.trophy || it.signature) return null;
-  if (it.set && !it.myth) return 'set.' + it.set + '.' + it.slot + '.' + it.base;
-  const m = originals.get(it.myth);
-  return it.rarity === 3 && m?.slot === it.slot && m.base === it.base && !it.set ? 'myth.' + m.id : null;
-}
 
 export function canFindRolls(hero) {
   const seen = new Set();

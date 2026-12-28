@@ -44,7 +44,7 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Reassign stars** appears when you can reach a star by moving points. Pick stars to give up. The preview lists disconnected branches, names any keystones at risk and lets you compare stats. Review the route and apply it in one step. **Undo** restores the previous chart. Saved builds stay intact.
 - **Gear → Stats** breaks each bonus down by source. **Compare stats and powers** on a bag item or saved build previews its effect on skills, active sets and powers. Tick **Changes only** to focus on the difference.
 - **Gear → Manage gear** compares [duplicate mythics and set pieces](LOOT.md#managing-duplicate-gear) across the bag and hold. Review spare rolls, learn several powers together or equip straight from the hold. You can send spare copies there automatically under Gear’s pickup rules.
-- **Gear → Wanted rolls** lets each hero [save up to six rules](LOOT.md#wanted-rolls). Compare actual roll ranges, protect matches from automatic scrap and look for upgrades that meet any one rule.
+- **Gear → Wanted rolls** lets each hero [save up to six rules](LOOT.md#wanted-rolls). Pick a named mythic or set piece, copy a selected item’s affixes, protect matches from automatic scrap and look for upgrades that meet any one rule.
 - **Gear → Builds** saves six named configurations per Gladiator. Copy a build or edit its gear, stars, skill forms and fragment without equipping it. **Replace** updates just the selected section. **Use in builds** on an item card lets you update several [builds](LOOT.md#saved-builds) at once.
 - **Firmament → Builds** shows the outfit you’re wearing before you sail. Choose a saved build, compare it and select **Equip & return** to keep the same destination, sun and tier.
 - **Plan upgrades** previews forge costs for one item or a whole outfit. [Set a shard limit](LOOT.md#planning-upgrades) and compare a suggested plan with your current gear before spending.
@@ -399,7 +399,8 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/gear_copies.js`, `js/gear_scrap.js` | Compare rolls at equal level, identify spares, review and undo scrap |
 | `js/forge_plan.js`, `js/forge_budget.js`, `js/forge_book.js` | Price, compare and review single-piece or outfit upgrades under a shard limit |
 | `js/gear_manager.js`, `js/gear_compare.js`, `js/gear_review.js` | Manage gear across the bag and hold |
-| `js/wanted.js`, `js/wanted_panel.js` | Affix ranges, slot compatibility and each hero’s preferred rolls |
+| `js/gear_family.js`, `js/gear_rolls.js`, `js/roll_finder.js` | Original items, duplicate identity and better copies across current and saved builds |
+| `js/wanted.js`, `js/wanted_panel.js` | Affix ranges, slot compatibility, exact pieces and each hero’s preferred rolls |
 | `forge.css` | Forge layouts and comparisons for each possible transfer |
 | `gear_sort.css` | Shared bag and hold manager, roll comparisons and scrap review |
 | `builds.css` | Build slots, gear edits and shared item comparisons |

@@ -460,6 +460,9 @@ export function manageGear(ui, { start, closed, finds } = {}) {
     list.scrollTop = 0;
     changed(hero.wanted ? '' : 'Wanted rolls turned off.', null, null, true);
     $('sort-wanted').focus({ preventScroll: true });
+  }, {
+    source: overview ? null : focus ?? null,
+    initial: view === 'wanted' ? Number($('sort-rule').value) : 0,
   });
   search.onkeydown = e => {
     if ((e.key === 'ArrowDown' || e.key === 'Enter') && !e.isComposing) {
