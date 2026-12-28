@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startReport, reportData } from '../js/combat_report.js';
-import { pressureSummary, rollDirection } from '../tools/pressure-playtest.mjs';
+import { pressureSummary, rollDirection, warningReader } from '../tools/pressure-playtest.mjs';
 import { fresh } from '../js/saves.js';
 import { parseReport, mergeReport, summary, groupAttempts, rematches, FILE_LIMIT } from '../tools/report-data.mjs';
 
@@ -186,6 +186,33 @@ test('scripted checks cannot be mistaken for ordinary player attempts, even with
   assert.equal(groupAttempts(rows).length, 3);
   assert.equal(parseReport(single({ ...attempt, scripted: 'dodge' }))[0].sample, 'Scripted Practice');
   assert.throws(() => parseReport(single({ ...attempt, scripted: 'unknown' })));
+});
+
+test('missed warnings vary by encounter and sample and use an independent repeatable sequence', () => {
+  const attempts = (boss, sample, missChance = 0.3) => {
+    const reader = warningReader(boss, sample, missChance);
+    const seq = Array.from({ length: 50 }, () => reader.skip());
+    assert.equal(reader.missed, seq.filter(Boolean).length);
+    return seq;
+  };
+  assert.deepEqual(attempts('widow', 4), attempts('widow', 4));
+  assert.notDeepEqual(attempts('widow', 4), attempts('widow', 5));
+  assert.notDeepEqual(attempts('widow', 4), attempts('pascal', 4));
+  assert.ok(!attempts('doves', 2, 0).some(Boolean));
+  assert.ok(attempts('doves', 2, 1).every(Boolean));
+  const row = { policy: 'dodge', result: 'clear', seconds: 25, ripostes: 2, drinks: 1 };
+  const groups = pressureSummary([row, { ...row, missChance: 0.3, missed: 3 }, { ...row, missChance: 0.3, missed: 2 }]);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[1].missed, 2.5);
+});
+
+test('pressure comparisons separate outfits and tiers and keep old plain runs comparable', () => {
+  const row = { policy: 'skills', result: 'death', seconds: 20, lowest: 0.5, drinks: 2, wounds: 2 };
+  const groups = pressureSummary([row, { ...row, kit: 'plain', tier: 1, wounds: 4 },
+    { ...row, kit: 'thread' }, { ...row, kit: 'thread', tier: 8 }, { ...row, kit: 'toll', tier: 8 }]);
+  assert.deepEqual(groups.map(g => [g.kit ?? 'plain', g.tier ?? 1, g.runs, g.wounds]), [
+    ['plain', 1, 2, 3], ['thread', 1, 1, 2], ['thread', 8, 1, 2], ['toll', 8, 1, 2],
+  ]);
 });
 
 test('pressure comparisons separate forge levels and react to marks near impact only', () => {

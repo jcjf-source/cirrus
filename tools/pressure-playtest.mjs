@@ -4,6 +4,7 @@
 import { BEYOND, COURTS } from '../js/roster.js';
 import { TEMPER_MAX } from '../js/items.js';
 import { practiceCrew } from '../js/practice.js';
+import { trialOf, trialChoices } from '../js/trials.js';
 
 const courts = [...COURTS.shelf, ...COURTS.orchards];
 const roster = [...Object.values(COURTS).flat(), ...BEYOND];
@@ -27,13 +28,32 @@ export function rollDirection(player, boss, mark, kind, shape) {
   return Math.atan2(boss.x - player.x, boss.z - player.z);
 }
 
-function roll(g, marks) {
+// Choose whether to ignore a threatening mark once, when it first calls
+// for a dodge. Keep this sequence independent of drops and combat rolls.
+export function warningReader(boss, sample, missChance) {
+  let state = (sample + 1) * 65537 + Array.from(boss).reduce((n, c) => n * 7 + c.charCodeAt(0), 1);
+  return {
+    missed: 0,
+    skip() {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      if (state / 4294967296 >= missChance) return false;
+      this.missed++;
+      return true;
+    },
+  };
+}
+
+function roll(g, marks, reader) {
   const p = g.p;
   if (p.dodges < 1 || p.inv > 0.16 || p.act?.id === 'leap' || p.rollBuffer > 0) return false;
   for (const [mark, { kind, shape }] of marks) {
     if (mark.dead) { marks.delete(mark); continue; }
     const yaw = rollDirection(p, g.boss, mark, kind, shape);
     if (yaw === undefined) continue;
+    if (reader.skip()) {
+      marks.delete(mark);
+      continue;
+    }
     g.in.mx = Math.sin(yaw);
     g.in.my = Math.cos(yaw);
     g.press('dodge');
@@ -42,7 +62,7 @@ function roll(g, marks) {
   return false;
 }
 
-function drive(g, policy, steer, marks) {
+function drive(g, policy, steer, marks, reader) {
   const { p, in: input } = g;
   input.mx = input.my = 0;
   input.attack = false;
@@ -59,7 +79,7 @@ function drive(g, policy, steer, marks) {
   }
   if (policy !== 'sword') {
     if (p.hp <= g.st.life * 0.42 && p.flasks && !(p.drink > 0)) g.flask();
-    if (policy === 'dodge' && roll(g, marks)) return;
+    if (policy === 'dodge' && roll(g, marks, reader)) return;
     if (t && (!p.buf || p.buf === 'attack') && (!p.act || (p.act.id === 'attack' && p.act.fired))) {
       const next = skills.find(([id, reach]) => gap < reach && !g.can(id));
       if (next) g.press(next[0]);
@@ -68,8 +88,9 @@ function drive(g, policy, steer, marks) {
   input.attack = !!t && (steer === 'neutral' || gap < 2.6) && (!p.buf || p.buf === 'attack');
 }
 
-function play(g, policy, limit, level, steer, marks) {
+function play(g, policy, marks, { limit, level, steer, kit, tier, sample, missChance }) {
   const r = g.report, p = g.p;
+  const reader = warningReader(r.boss, sample, missChance);
   r.scripted = policy;
   r.steering = steer;
   let cuts = 0;
@@ -78,7 +99,7 @@ function play(g, policy, limit, level, steer, marks) {
   // victory callback, which may arrive several seconds after the final hit.
   for (let i = 0; i < (limit + 30) * 30 && r.result === 'live'; i++) {
     if (r.seconds >= limit && !g.bossDead) break;
-    drive(g, policy, steer, marks);
+    drive(g, policy, steer, marks, reader);
     const before = g.boss?.spans?.map(s => s.cut);
     g.step(1 / 30);
     if (before && g.boss?.spans) {
@@ -89,12 +110,18 @@ function play(g, policy, limit, level, steer, marks) {
     remaining = Math.min(remaining, p.flasks);
   }
   g.paused = true;
-  const c = r.court;
-  if (!c || r.safe || (policy !== 'dodge' && r.dodges) || r.profile.level !== level || r.profile.stars.length ||
-      r.profile.socket || Object.keys(r.profile.mods).length || r.sun !== 'carry' || r.tier !== 1 ||
+  const c = r.court, trial = trialOf(kit), expected = trialChoices(g.s, level, trial, false);
+  if (!c || r.safe || (policy !== 'dodge' && r.dodges) || r.profile.level !== level || r.profile.name !== trial.name ||
+      r.profile.stars.length !== level - expected.pts || r.profile.stars.some(k => !expected.talents[k]) ||
+      JSON.stringify(r.profile.socket) !== JSON.stringify(expected.socket) ||
+      JSON.stringify(r.profile.mods) !== JSON.stringify(expected.mods) || r.sun !== 'carry' || r.tier !== tier ||
       r.length !== 0 || g.s.lvl !== level || g.s.xp !== 0) throw Error(r.boss + ' · invalid test conditions');
   if (r.result === 'live' && (g.bossDead || r.seconds < limit)) throw Error(r.boss + ' · fight stalled');
-  return { boss: r.boss, policy, steer, cuts, level, life: g.st.life, bossLife: c.max,
+  const last = r.result === 'death' && r.recent.at(-1);
+  return { boss: r.boss, policy, steer, cuts, level, kit, tier, life: g.st.life, bossLife: c.max,
+    ...(policy === 'dodge' && missChance ? { missChance, missed: reader.missed } : {}),
+    wounds: Object.values(r.incoming).reduce((n, q) => n + q.hits, 0),
+    fatal: last && last.after <= 0 ? last.move || last.id : null,
     dodges: r.dodges, perfects: r.perfects, ripostes: r.outgoing.riposte?.hits || 0,
     result: r.result === 'live' ? 'timeout' : r.result, seconds: c.seconds, lowest: c.lowest, firstWound,
     taken: c.taken, drinks: 3 - remaining, damage: r.bossDamage, hits: r.hits, sources: Object.keys(r.outgoing) };
@@ -110,7 +137,7 @@ function median(numbers) {
 export function pressureSummary(rows) {
   const groups = new Map();
   for (const r of rows) {
-    const id = [r.boss, r.policy, r.level, r.steer, r.weapon || 0, r.armour || 0].join('/');
+    const id = [r.boss, r.policy, r.level, r.steer, r.weapon || 0, r.armour || 0, r.kit || 'plain', r.tier || 1, r.missChance || 0].join('/');
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push(r);
   }
@@ -118,6 +145,10 @@ export function pressureSummary(rows) {
     const { boss, policy, level, steer } = list[0];
     const clears = list.filter(r => r.result === 'clear'), deaths = list.filter(r => r.result === 'death');
     return { boss, policy, level, steer, cuts: boss === 'widow' ? median(list.map(r => r.cuts)) : null,
+      ...(list[0].kit && list[0].kit !== 'plain' ? { kit: list[0].kit } : {}),
+      ...(list[0].tier > 1 ? { tier: list[0].tier } : {}),
+      ...(list[0].missChance ? { missChance: list[0].missChance, missed: median(list.map(r => r.missed)) } : {}),
+      ...(list.every(r => Number.isFinite(r.wounds)) ? { wounds: median(list.map(r => r.wounds)) } : {}),
       ...(list[0].weapon || list[0].armour ? { weapon: list[0].weapon, armour: list[0].armour } : {}),
       ...(policy === 'dodge' ? { ripostes: median(list.map(r => r.ripostes)) } : {}),
       runs: list.length, clears: clears.length, deaths: deaths.length,
@@ -131,15 +162,20 @@ export function pressureSummary(rows) {
 
 export async function pressurePlaytest({
   boss, runs = 1, level = 11, limit = 180, steer = 'target', compareDodges = false, weapon = 0, armour = 0,
+  kit = 'plain', tier = 1, missChance = 0,
 } = {}) {
   const { game: g, ui } = window.cirrus || {};
   if (!g?.dev || g.mode !== 'play' || g.leaving || g.testing || g.crownLive || document.querySelector('dialog[open]'))
     throw Error('Use a fresh /?dev tab and select Practice.');
   if (!['target', 'body', 'neutral'].includes(steer)) throw Error('Choose target, body or neutral steering.');
   if (boss != null && !roster.includes(boss)) throw Error('Choose one of ' + roster.join(', '));
+  if (typeof kit !== 'string' || !trialOf(kit)) throw Error('Choose a fixed Practice build.');
+  if (!Number.isFinite(missChance) || missChance < 0 || missChance > 1) throw Error('Choose a miss chance from 0 to 1.');
+  if (missChance) compareDodges = true;
   for (const n of [weapon, armour]) if (!Number.isInteger(n) || n < 0 || n > TEMPER_MAX)
     throw Error('Choose a temper level from 0 to ' + TEMPER_MAX);
-  for (const [name, value, high] of [['level', level, 40], ['runs', runs, 50], ['limit', limit, 300]]) {
+  const top = practiceCrew().account.heroes[0].best + 1;
+  for (const [name, value, high] of [['level', level, 40], ['runs', runs, 50], ['limit', limit, 300], ['tier', tier, top]]) {
     if (!Number.isInteger(value) || value < 1 || value > high) throw Error(name + ' must be a whole number from 1 to ' + high);
   }
   const original = { ...g.practice }, input = g.in, rows = [];
@@ -161,9 +197,10 @@ export async function pressurePlaytest({
           // Leave critical hits and other combat rolls random.
           const { preview, account: { heroes: [hero] } } = practiceCrew(name);
           hero.seed = 1088 + sample;
+          hero.tier = hero.difficulty = tier - 1;
           await new Promise(resolve => setTimeout(resolve));
-          Object.assign(g.practice, { preview, safe: false, kit: 'plain', level, eclipse: false });
-          await g.invite(hero);
+          Object.assign(g.practice, { preview, safe: false, kit, level, temper: 0, eclipse: false });
+          await Promise.all([g.loadScenery(hero), g.invite(hero)]);
           if (g.sail({ ...hero, drill: null }) === false) throw Error('Could not reach ' + name);
           // Change only the forge levels of this disposable outfit.
           if (weapon || armour) {
@@ -175,7 +212,8 @@ export async function pressurePlaytest({
           }
           g.summon();
           g.paused = false;
-          rows.push({ sample, weapon, armour, ...play(g, policy, limit, level, steer, marks) });
+          const test = { limit, level, steer, kit, tier, sample, missChance };
+          rows.push({ sample, weapon, armour, ...play(g, policy, marks, test) });
         }
       }
     }
