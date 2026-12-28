@@ -35,6 +35,17 @@ export function equipStored(hero, it, place = 'bag') {
 }
 
 export const inBuild = (hero, it) => hero.builds?.some((b) => b.gear[it.slot] === it.id) || false;
+
+// Both identity and values matter. An item may be forged in place. Two
+// separate items may also have identical old numbers or identical rolls.
+export function gearCheckpoint(hero) {
+  const contents = () => [...Object.values(hero.gear), ...hero.bag, ...hero.parcel];
+  const items = contents();
+  const state = () => JSON.stringify([hero.gear, hero.bag, hero.parcel, hero.shards, hero.codex, hero.builds,
+    hero.lvl, hero.talents, hero.mods, hero.socket, hero.wanted]);
+  const stamp = state();
+  return current => current === hero && stamp === state() && contents().every((it, i) => it === items[i]);
+}
 export const crafted = (it) => it.temper > 0 || it.recut > 0 || !!it.raised || !!it.graft || (it.rarity === 2 && it.myth);
 export const protectedItem = (hero, it) => !!(it.locked || inBuild(hero, it) || it.rarity === 3 ||
   it.set || it.trophy || it.signature || crafted(it) || wanted(hero, it));

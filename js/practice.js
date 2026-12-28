@@ -10,7 +10,7 @@ import { STAIR_DRILLS } from './stairway.js';
 import { CHAMPION_KINDS } from './champions.js';
 import { newAccount } from './saves.js';
 import { crafted, inBuild } from './inventory.js';
-import { trialOf, trialChoices, trialGear, trialTemper } from './trials.js';
+import { trialOf, trialChoices, trialGear, trialTemper, chooseTrial, SOLO_LEVEL } from './trials.js';
 
 // A direct comparison uses the same trait every visit. The roster also
 // limits which ?dev links can request a champion instead of an ordinary pack.
@@ -68,8 +68,10 @@ export function practiceCrew(target, params = new URLSearchParams()) {
     preview ? voyage(chart, hero, preview, 0, false) : {};
   if (site) route.length = 0;
   if (preview) Object.assign(hero, route, { first: false });
-  return { account, preview, drill, level, eclipse: params.get('face') === 'eclipse', temper: trialTemper(Number(params.get('temper'))),
-    kit: trialOf(kit) || SETS.some(s => s.id === kit) ? kit : 'rare', safe: !!drill };
+  const state = { account, preview, drill, level, eclipse: params.get('face') === 'eclipse',
+    temper: trialTemper(Number(params.get('temper'))), safe: !!drill };
+  chooseTrial(state, trialOf(kit) || SETS.some(s => s.id === kit) ? kit : 'rare', hero.lvl);
+  return state;
 }
 
 // Fixed outfits are loans. An unchanged reissued item should never bury
@@ -85,7 +87,8 @@ function keepItem(hero, old) {
 // Only run on departure. Picking "Keep gear" lets a tester use their own drops and upgrades.
 export function practiceKit(hero, kit, options = {}) {
   const trial = trialOf(kit);
-  const lvl = practiceLevel(options.level);
+  const requested = practiceLevel(options.level);
+  const lvl = trial?.solo ? Math.max(SOLO_LEVEL, requested || hero.lvl) : requested;
   if (lvl) { hero.lvl = lvl; hero.xp = 0; }
   if (lvl || trial) Object.assign(hero, trialChoices(hero, hero.lvl, trial, options.eclipse));
   if (!kit) return;

@@ -21,6 +21,7 @@ import { openHold } from './hold_panel.js';
 import { canSeeRuns } from './crown.js';
 import { openCrowns } from './crown_panel.js';
 import { kitOptions, practiceSettings } from './trial_panel.js';
+import { chooseTrial } from './trials.js';
 
 const $ = (s) => document.querySelector(s);
 const stacked = matchMedia('(max-width: 930px)');
@@ -291,7 +292,14 @@ export function firmament(ui, target, startRelit = true) {
         start.removeAttribute('aria-describedby');
         start.innerHTML = packAction(pack);
       };
-      $('#kit').onchange = (ev) => { g.practice.kit = ev.target.value; };
+      $('#kit').onchange = ev => {
+        const previous = g.practice.level;
+        chooseTrial(g.practice, ev.target.value, s.lvl);
+        if (previous !== g.practice.level) {
+          draw();
+          $('#kit').focus({ preventScroll: true });
+        }
+      };
       $('#trial-open').onclick = () => practiceSettings(g, {
         course: { name: chartName(c, chosen), threat: threatLevel(chosen, descent ? depth : tier) },
         pack: { name: packName(pack), threat: threatLevel(drillSite(pack), tier) },
