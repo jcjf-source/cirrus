@@ -1,4 +1,4 @@
-import { SETS, SLOTS, SKILLS, TALENTS, TEMPER_MAX, statsOf, itemLevel } from './data.js';
+import { weaponName, SETS, SLOTS, SKILLS, TALENTS, TEMPER_MAX, statsOf, itemLevel } from './data.js';
 import { SIGNATURES } from './spoils.js';
 import { BASELINE, TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS, SOLO_CONTROL, SOLO_LEVEL,
   chooseTrial, trialName, trialOf, trialChoices, trialGear } from './trials.js';
@@ -48,7 +48,7 @@ function preview(hero, state, threat) {
     <p>${t.tip}</p>
     ${keyLevel > level ? `<p class="trial-warning">This path reaches ${t.name} at level ${keyLevel}.</p>` : ''}
     ${driver?.lvl > level ? `<p class="trial-warning">${driver.name} unlocks at level ${driver.lvl}.</p>` : ''}
-    <div class="trial-facts">${fact(hero.job === 'huntsman' ? 'Bow DPS' : 'Sword DPS', st.dps)}${fact('Life', st.life)}${fact('Armour', st.armour)}</div>
+    <div class="trial-facts">${fact(weaponName(hero) + ' DPS', st.dps)}${fact('Life', st.life)}${fact('Armour', st.armour)}</div>
     <div class="build-items">${pieces}</div>
     <p>${t.powers ? 'Seven mythics' : set ? set.name + ' · ' + st.sets[set.id] + '/' + set.pieces.length : t === BASELINE ? 'Seven plain rares' : 'Boss rares'}${state.temper ? ' · Weapon and armour +' + state.temper : ''}</p>
     <div class="trial-line">${glyph('stars')}<span>${huntPath ? HUNT_PATHS[huntPath].name + ' · ' : ''}${level - pts} ${level - pts === 1 ? 'star' : 'stars'} assigned${keys.length ? ' · ' + keys.map(k => TALENTS[k].name).join(' · ') : ''}

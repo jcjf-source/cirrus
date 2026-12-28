@@ -5,7 +5,7 @@ import { DANGER, SPARK } from './fx.js';
 import { Horde } from './horde.js';
 import { floorAt, onFloor } from './footprint.js';
 import { tideGuards } from './sites.js';
-import { bleedTick } from './combat_timing.js';
+import { bleedTick, leaping } from './combat_timing.js';
 import { CHASE_RANGE, updateCrowdRange } from './foe_range.js';
 import { DIVE, HOUND, PILGRIM, follow, houndHit, laneMark, syncWindup } from './attack_shapes.js';
 import { hitSound, sfx, setMood } from './audio.js';
@@ -256,7 +256,7 @@ export const Tide = (Base) =>
         if (e.st === 'wind') this.cancel(e);
         if (loud) {
           this.fx.impact(e.x - ux * 0.3, y, e.z - uz * 0.3, ux, uz, { crit, power: min(1.2, mult), edge: this.hero.edge });
-          sfx(hitSound(crit, o), min(1.2, mult), this.pan(e.x));
+          sfx(hitSound(crit, o, this.bell), min(1.2, mult), this.pan(e.x));
           this.camKick(ux, uz, o.arrow ? .018 : .06);
           this.shake(o.arrow ? .055 : .12 + min(.2, this.loud * .03));
           this.freeze = max(this.freeze, o.arrow || o.src === 'whirl' ? 0.006 : min(0.07, 0.022 + min(3, mult) * 0.012 + (crit ? 0.014 : 0)));
@@ -593,7 +593,7 @@ export const Tide = (Base) =>
         slowK = exp(-5 * dt),
         slowA = exp(-2.2 * dt),
         turn = 1 - exp(-9 * dt),
-        press = p.act?.id === 'leap' || p.dead ? 0 : 0.82;
+        press = leaping(p) || p.dead ? 0 : 0.82;
       let ripe = null,
         ripeV = 1e9;
       for (let i = 0; i < n; i++) {
@@ -977,7 +977,7 @@ export const Tide = (Base) =>
         z = p.z,
         fx = sin(a),
         fz = cos(a);
-      if (p.act?.id !== 'leap') {
+      if (!leaping(p)) {
         this.film(
           2.5,
           (k) => {

@@ -1685,6 +1685,15 @@ void main(){
       }
       if (t > life - LATE - 0.4) return;
       // whatever you do now, it will do on the same spot
+      if (a?.bell) {
+        if (a !== act && a.fired && !a.cancelled && a.radius && quiet <= 0) {
+          act = a;
+          quiet = .42;
+          const at = a.impact || p;
+          swing('circle', at.x, at.z, { r: a.radius }, .75);
+        }
+        return;
+      }
       if (a?.bow) {
         if (a !== act && a.fired && quiet <= 0) {
           act = a;

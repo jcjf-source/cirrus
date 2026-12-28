@@ -638,6 +638,26 @@ const R = {
   fiddle74: () => fiddle(74),
   choir62: () => choir(62),
   bell: one(1.8, (d) => ring(d, hz(86), BELL)),
+  // The Penitent. Each link tightens a little sooner than the last.
+  // Peak just before contact, 110 ms after the start of the swing cue.
+  bellChain: one(.27, (d) => {
+    swish(d, .21, .85);
+    const links = STEEL.map(([r, a, s]) => [r, a, s * .098]);
+    for (const t of [0, .035, .059, .077, .09, .099])
+      ring(d, rr(920, 1810), links, { t, v: .19 + t * 1.9, wob: .02 });
+  }),
+  // A dull clapper, then the hum, prime and brighter inharmonic partials
+  // of a swinging bronze bell. The close pair gives the tail a slow beat.
+  funeralBell: one(1.35, (d) => {
+    air(d, { f: 4300, to: 750, len: .061, v: .85, q: .68 });
+    drop(d, { f: 332, to: 81, len: .142, drive: 1.45, v: .77 });
+    ring(d, 328, [
+      [.502, .54, 1.28], [1, .89, 1.26], [1.012, .43, 1.22],
+      [1.196, .47, .84], [1.517, .28, .64], [2.01, .44, .96],
+      [2.672, .27, .52], [3.56, .22, .35], [4.13, .19, .28], [6.31, .13, .21],
+    ], { t: .004 });
+    ring(d, 622, STEEL, { t: .012, v: .14 });
+  }, { drive: 1.2 }),
   flute85: () => flute(85),
   fiddle62: () => fiddle(62),
   choir50: () => choir(50),

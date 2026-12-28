@@ -1,9 +1,7 @@
 // The court falconer's harness. Assemble the parts on the same skeleton as the
 // other fighters so hits, locomotion, cloth and fitting-room lighting carry over.
-import { Geo, T } from './gfx.js';
-import { BONES, FRAMES } from './herorig.js';
 import { REGALIA } from './regalia.js';
-import { Chasing, bone, contour, finishGeometry, gilt, ink, leather, rim } from './chasing.js';
+import { bone, contour, harness, gilt, ink, leather, rim } from './chasing.js';
 
 const moss = 0x256055, dark = 0x142427, jade = 0x69f9d1, bronze = 0x946239;
 const ordinary = [
@@ -12,7 +10,6 @@ const ordinary = [
   { dark:0x1f163d, light:0x545090, trim:0xf2c368, vein:0x9ff3fc },
 ];
 const colours = [...ordinary, ...Object.values(REGALIA).map(({cape,trim,vein}) => ({...cape,trim,vein}))];
-const V = v => new T.Vector3(...v);
 const jewel = (g, p, r, gem) => {
   g.tube(p, r, .005, rim);
   g.ball(p, [r*.88,r*.88,r*.49], gem, undefined, .57);
@@ -164,49 +161,20 @@ function boots(joint,side,tier) {
   foot.ball([0,-.044,.16],[.081,.047,.082],tier?trim:bronze,undefined,.89);
 }
 
-function harness({helm=0,chest=0,gloves=0,boots:shoes=0}, fitting) {
-  const geo = new Geo(), finish=[], bones=[], tiers=[], parts=[];
-  const joint = name => {
-    const part=new Chasing();
-    parts.push([BONES[name],part]);
-    return part;
-  };
-  hood(joint('head'),helm);
-  doublet(joint('torso'),chest);
-  joint('hips').ball([0,-.003,0],[.212,.157,.15],ink);
-  for(const side of ['R','L']) {
-    arms(joint,side,gloves,chest);
-    boots(joint,side,shoes);
-  }
-  for (const [id,part] of parts) {
-    const f=FRAMES[id];
-    geo.merge(part,new T.Matrix4().makeBasis(V(f.x),V(f.y),V(f.z)).setPosition(...f.o));
-    for(const metal of part.finish) {
-      bones.push(id,0,0,0);
-      finish.push(metal);
-      if (fitting) tiers.push(id===BONES.head ? helm : id<3 ? chest : id<11 ? gloves : shoes);
-    }
-  }
-  const g=finishGeometry(geo.build(),finish);
-  const weights=new Uint8Array(bones.length);
-  for(let i=0;i<bones.length;i+=4) weights[i]=255;
-  g.setAttribute('skinIndex',new T.Uint8BufferAttribute(bones,4));
-  g.setAttribute('skinWeight',new T.BufferAttribute(weights,4,true));
-  if(fitting) g.setAttribute('finishTier',new T.Uint8BufferAttribute(tiers,1));
-  return g;
-}
-
 export function fitFalconer(h, look) {
-  const {body,far,glow}=h.skins;
-  const old=body.geometry;
-  if(far.geometry!==old) far.geometry.dispose();
-  old.dispose();
-  body.geometry=far.geometry=harness(look,h.fitting);
-  glow.visible=false;
+  const { helm = 0, chest = 0, gloves = 0, boots: shoes = 0 } = look;
+  harness(h, look, joint => {
+    hood(joint('head'), helm);
+    doublet(joint('torso'), chest);
+    joint('hips').ball([0,-.003,0],[.212,.157,.15],ink);
+    for (const side of ['R','L']) {
+      arms(joint, side, gloves, chest);
+      boots(joint, side, shoes);
+    }
+  });
   const dye=REGALIA[look.set], base=colours[look.chest??0], u=h.mat.userData.u;
   u.uTrim.value.set(dye?.trim??base.trim);
   u.uVein.value.set(dye?.vein??base.vein);
-  h.trails=[];
   h.waist.cover('all');
   h.cape.m.visible=true;
   h.cape.hang({len:.85,top:.52,back:-.2,sag:-.2,lie:.17});

@@ -1,6 +1,10 @@
 // Shared by damage resolution, the Skills book and gear comparisons. All
 // per-target, timed and random multipliers stay in the combat loop.
 import { SKILLS } from './data.js';
+import { HUNT, bowSlot } from './hunting_skills.js';
+import { PENITENT, bellSlot, PULSE_COUNT, TITHE } from './penitent_skills.js';
+
+export const actionSlot = (g, id) => g.quiver ? bowSlot(id) : g.bell ? bellSlot(id) : id;
 
 export const FORK_SCALE = 0.65;
 export const DODGE_TIME = 1.1;
@@ -32,7 +36,19 @@ export function skillCooldown(s, id) {
 }
 
 export function skillPreview(s, id, mod) {
-  if (SKILLS[id].action) {
+  if (SKILLS === PENITENT) {
+    const k = SKILLS[id], tithe = id === 'roar', rawCost = skillCost(s, id);
+    const scale = k.mult * (mod === 'twins' ? .7 : mod === 'pilgrim' ? 2 : 1) * swingFactor(s, id) * passiveFactor(s, id);
+    return {
+      hit: ((s.min + s.max) / 2) * scale, low: s.min * scale, high: s.max * scale,
+      unit: ({ fissure: 'per soul', whirl: 'per shade', leap: 'peal damage', chain: 'curse hit', night: 'per pulse' })[id],
+      repeat: id === 'night' ? PULSE_COUNT(mod) : mod === 'twins' ? 2 : 1, interval: 0,
+      duration: tithe ? roarTime(s) : 0, restores: tithe ? roarGain(s) : 0, charges: 1,
+      cd: skillCooldown(s, id), life: tithe || (!!s.blood && !!rawCost), souls: k.souls,
+      cost: tithe ? TITHE * 100 : s.blood ? rawCost * BLOOD_COST * 100 : rawCost,
+    };
+  }
+  if (SKILLS === HUNT) {
     const volley = id === 'whirl', crown = id === 'night', recall = id === 'fissure';
     const mult = SKILLS[id].mult * (volley && mod === 'flock' ? .75 : 1);
     const scale = mult * swingFactor(s, id) * passiveFactor(s, id);

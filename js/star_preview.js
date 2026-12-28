@@ -2,6 +2,7 @@
 // whole route, including any price or recovery changes along the way.
 import { ARMS, TALENTS, starArm, starPath } from './stars.js';
 import { statsOf } from './items.js';
+import { bellText, penitent } from './penitent_skills.js';
 import { bleedPower, SEVER_SCALE } from './star_combat.js';
 import { DODGE_TIME, dodgeRate, flaskFactor, roarTime, skillCooldown, skillCost, skillPreview } from './skill_rules.js';
 
@@ -12,11 +13,21 @@ const amount = s => number(s.cost) + (s.life ? '% life' : ' Umbra');
 const recovery = s => number(DODGE_TIME / dodgeRate(s, false)) + 's per charge';
 
 export function starReading(hero, k) {
+  const reading = readStar(hero, k);
+  return penitent(hero) ? bellText(reading) : reading;
+}
+
+function readStar(hero, k) {
   if (!TALENTS[k].key) return '';
   const talents = { ...hero.talents };
   for (const id of starPath(talents, k)) talents[id] = 1;
   const s = statsOf(hero.gear, talents, hero.lvl);
   const preview = id => skillPreview(s, id, hero.mods[id]);
+  if (penitent(hero)) switch (k) {
+    case 'dK': return 'Life · ' + number(s.life + s.reserved) + ' → ' + number(s.life) + '. Three masks spent together call three echoes.';
+    case 'eK2': return 'Last Rites saves ' + number(skillCost(s, 'fissure') / 10) + 's. Pallbearer saves ' + number(skillCost(s, 'whirl') / 10) + 's per cast.';
+    case 'bK': return 'Last Rites · All souls + ' + amount(preview('fissure')) + ' · Vespers · ' + amount(preview('night'));
+  }
   if (hero.job === 'huntsman') switch (k) {
     case 'hK': return 'Keep up to five ordinary arrows. The Royal Hunt and The Empty Perch still add their own arrows.';
     case 'dK': return 'For 2s after Phantom Step, Recall goes to the feather. Its ring shrinks as the effect ends.';
@@ -58,7 +69,8 @@ const terms = text => text.toLowerCase().replace(/[’']/g, '').replace(/\barmor
   .replace(/\bhp\b/g, 'life').replace(/\brolls?\b/g, 'dodge').replace(/[^a-z0-9%]+/g, ' ').trim();
 const catalogue = () => Object.entries(TALENTS).filter(([k]) => k !== 'root').map(([k, node]) => {
   const arm = starArm(k);
-  const keywords = TALENTS.hK.st.quiver ? { hK: 'arrow capacity recall', pK: 'finisher bow', dK: 'feather recall', wK2: 'duskwater focus flask' }[k] : null;
+  const keywords = TALENTS.hK.st.quiver ? { hK: 'arrow capacity recall', pK: 'finisher bow', dK: 'feather recall', wK2: 'duskwater focus flask' }[k] :
+    TALENTS.dK.st.fourth ? { pK: 'finisher bell', dK: 'mask soul echoes spirit', wK2: 'duskwater fervour flask' }[k] : null;
   const text = terms([node.name, node.text, ARMS[arm], node.key ? 'keystone' : node.big ? 'bright star' : '', keywords || tags[k]].join(' '));
   return { k, arm, node, text };
 });

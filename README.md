@@ -1,6 +1,6 @@
 # Cirrus
 
-A dark baroque action RPG prototype among floating islands. Fight the creatures of light with the Gladiator’s greatsword or the Huntsman’s war bow.
+A dark baroque action RPG prototype among floating islands. Fight the creatures of light with the Gladiator’s greatsword, the Huntsman’s war bow or the [Penitent’s funeral bell](#the-penitent).
 
 See the [development roadmap](ROADMAP.md), [enemy concepts by realm](ENEMIES.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
 
@@ -61,9 +61,9 @@ The [landmark guide](docs/realms/landmarks/README.md#where-to-find-them) links d
 
 The player campaign has **two realms, 24 sites and 10 bosses**. Florimond, ruler of the Painted Orchards, ends the campaign. Both realms stay open for unfinished paths, bounties, secrets and rematches. A crew saved beyond the Orchards boards the ship. Autosave and export keep its previous voyage until you choose a new one.
 
-**Set sail** starts a fresh crew with the Gladiator. For the war bow, open **Characters → New Huntsman** on the title screen. You can switch back to the Gladiator there. Follow the gold tip at your feet across the bridges. The island counter and the pause menu show what to do next. A side trip to a vault is optional. Open its chest and return across the same bridge.
+**Set sail** starts a fresh crew with the Gladiator. Open **Characters** on the title screen to recruit a **New Huntsman** or **New Penitent** and switch between your heroes. Follow the gold tip at your feet across the bridges. The island counter and the pause menu show what to do next. A side trip to a vault is optional. Open its chest and return across the same bridge.
 
-Defeat Aurelienne to steal **Second Verse**. Board the airship and choose **Equip fragment** to open the Reliquary in Skills. Each hero has one socket. Second Verse fits Earthsplitter or Eclipse Leap on a Gladiator, and Recall or Phantom Step on a Huntsman.
+Defeat Aurelienne to steal **Second Verse**. Board the airship and choose **Equip fragment** to open the Reliquary in Skills. Each hero has one socket. Second Verse fits Earthsplitter or Eclipse Leap on a Gladiator, Recall or Phantom Step on a Huntsman, and Last Rites or Pallbearer on a Penitent.
 
 Open **The Firmament** with **G**, from the pause menu or by boarding the ship after a victory. Select a destination to see its objective, approach length, omens, gear level, rewards and the routes it opens. With a destination focused, the arrow keys move around the chart. A locked destination can show the next available step. After a clear, **Spoils** reviews the rewards and **Back** lets you collect missed gear. Setting sail abandons the current encounter. Returning to a cleared boss skips the intervening islands.
 
@@ -132,6 +132,27 @@ Choose a path from **Stars** or **Skills**. The first talent is active immediate
 - [The Falconer](http://localhost:8000/?dev=falconer) calls a familiar every third shot. Let the Lost Falcon finish its flight, then Recall three ordinary arrows to summon three hawks.
 
 Add `&class=huntsman` to other practice and exploration links. Try [a live rematch](http://localhost:8000/?dev=pascal&class=huntsman), [a full bag](http://localhost:8000/?dev=gear&class=huntsman) or [an empty realm](http://localhost:8000/?explore=shelf&class=huntsman).
+
+### The Penitent
+
+*She once rang the bell for the condemned. Three still answer.*
+
+Open **Characters → Practise as the Penitent** or [face Pascal](http://localhost:8000/?dev=penitent). Click **Practice** for a level 8 hero with three lit masks. Press **E** to send a shade, **C** to replace its mask with a red one, then **Q** for two blasts. This practice crew is invulnerable to enemy damage. Blood Tithe still costs life. **Menu → Exit practice** returns you to your saved crew.
+
+Choose **Characters → New Penitent** for the campaign. You start each attempt with one ivory mask. Hold left mouse or **J** to swing, or hold the bell on touch. Every third swing that connects earns one ivory soul, up to three. Each swing counts once even in a crowd. You can earn all three against one boss. Release the third blow on the gold gleam for a heavy toll.
+
+| Key | Level | Skill | How to use it |
+| --- | --- | --- | --- |
+| Q | 1 | Last Rites | Spend all lit masks on the cursed foe or your target. Three souls ring twice at full strength. |
+| E or right mouse | 1 | Pallbearer | Spend one soul to call a shade for a single heavy swing. Red goes first. |
+| R | 2 | Absolution | Spend one ivory soul to heal 20% of maximum life and push foes back. |
+| F | 3 | False Witness | Curse a foe for eight seconds. The next bell swing to hit it counts twice and repeats on nearby enemies. |
+| C | 4 | Blood Tithe | Give 25% of maximum life for a red soul, Umbra and Fervour. Only Last Rites and Pallbearer can spend a red soul. |
+| X | 5 | Vespers | Stand still through three peals. Each peal that hits earns one ivory soul. Dodge to stop early. |
+
+Choose one of three forms per skill in **Skills**. **The Fourth Voice** reserves a quarter of your life for a permanent mask on the bell. It repeats your last bell strike once per soul spent, even on a heal. Echoes never earn souls. With **The Bell Without a Tongue**, each departing Pallbearer hits a wider circle.
+
+Add `&class=penitent` to practice and exploration links. Try [the Tide](http://localhost:8000/?dev=shelf.tide&class=penitent&kit=choir), [a full bag](http://localhost:8000/?dev=gear&class=penitent) or [a walk on the Shelf](http://localhost:8000/?explore=shelf&class=penitent).
 
 ### Crown Runs
 
@@ -211,7 +232,7 @@ The short [playtester handout](PLAYTEST.md) covers controls, protecting a crew, 
 Open [Court records](http://localhost:8000/tools/reports.html) on your local server. The [viewer](tools/reports.html) is a development tool, excluded from the Pages deployment. Drop one or more combat report files onto it. It reads them in memory. Refresh or choose **Clear reports** to start over.
 
 - Choose the play mode first. Campaign, Practice, invulnerable runs, scripted checks and older files with unknown mode stay separate. Repeated exports count once. A completed result replaces a snapshot taken mid-fight.
-- Sort by **Fastest boss kills**, choose the Nine Doves, then filter to hero level 11 and zero stars to check the gear-only case. The level and stars come from entering the ring or, for missions and deaths on the approach, the opening build. Expand a row to inspect individual attempts. **Split by loadout** groups named builds or sword names, the fragment and keystones. Compare the gear itself before attributing a difference to a power.
+- Sort by **Fastest boss kills**, choose the Nine Doves, then filter to hero level 11 and zero stars to check the gear-only case. The level and stars come from entering the ring or, for missions and deaths on the approach, the opening build. Expand a row to inspect individual attempts. **Split by loadout** groups named builds or weapon names, the fragment and keystones. Compare the gear itself before attributing a difference to a power.
 - Under **More filters**, choose **Keystone** to find the attempts that used it. **Keystone effects** totals the measured effects across clears and defeats. Older exports can identify stars in the opening build but lack counters, so those attempts stay out of the totals.
 - Outcomes include clears and deaths. Boss timing uses the median among victories with a measured boss fight. Defeats before the ring count against the overall clear rate and stay out of boss health figures.
 - Under **Rematch rewards**, compare counts, observed rates, active play time and attempts per item with the [simulated rates](LOOT.md#measuring-rematch-rewards). Timed costs include earlier deaths on the same completed voyage. They exclude abandoned voyages and any time a previous session could not supply.
@@ -285,7 +306,7 @@ Open [practice](http://localhost:8000/?dev) and click **Practice** for a tempora
 
 To try [endgame inventory management](http://localhost:8000/?dev=gear), choose **Practice**. You start in **Copies** at level 40 with all 23 mythics learned, a full bag, 104 items in the hold and four saved builds. Try **Better rolls**, pick the Horizon rule and swap swords. **Undo** restores the original. Close the manager and Gear to take a build out on the Firmament. Reload the page to start over.
 
-Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick a fixed outfit, temper its sword and armour up to +6 and choose the Light or Eclipse face. When the selected pack and chart destination have different threat levels, **Preview gear for** switches between their rolls. This only changes the preview. Changes to your build apply on departure. Fixed levels pause XP. Choose **Earn XP** to resume. The level determines how many stars are assigned and which skills can be used. The rare builds spend up to 12 points. The mythic builds have a full 40-point path. Lowering the level removes excess stars and skill choices from the active setup. Saved builds stay intact.
+Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick a fixed outfit, temper its weapon and armour up to +6 and choose the Light or Eclipse face. When the selected pack and chart destination have different threat levels, **Preview gear for** switches between their rolls. This only changes the preview. Changes to your build apply on departure. Fixed levels pause XP. Choose **Earn XP** to resume. The level determines how many stars are assigned and which skills can be used. The rare builds spend up to 12 points. The mythic builds have a full 40-point path. Lowering the level removes excess stars and skill choices from the active setup. Saved builds stay intact.
 
 Fixed pieces are on loan. Changing outfits returns unmodified loan gear you are wearing. Lock a favourite, modify it at the forge or save it in a build to keep it. **Keep gear** leaves your worn equipment and its temper levels alone.
 
@@ -421,7 +442,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | | Mouse and keyboard | Touch |
 | --- | --- | --- |
 | Move | WASD or arrow keys | Drag on the open screen |
-| Attack | Hold left mouse or J | Hold the sword or bow |
+| Attack | Hold left mouse or J | Hold the sword, bow or bell |
 | Skills | Q E R F C X or 1–6 (right mouse also uses E) | Skill buttons |
 | Heavy finisher | Keep holding through the third attack, let go on the gleam | The same |
 | Dodge | Space | Dodge button |
@@ -472,6 +493,8 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/chain_rules.js`, `js/chain_combat.js`, `js/chain_view.js` | Chain tension, crossing hits, pulls, grappling and linked iron animations |
 | `js/hunting_birds.js`, `js/royal_chains.js`, `js/hunt_path_panel.js` | Hunting birds, cage and arrow storm, and Huntsman path selection |
 | `js/falconer.js`, `js/chasing.js`, `js/warbow.js`, `js/hunt_icons.js` | Huntsman equipment, archery poses, bowstring and skill symbols |
+| `js/penitent_skills.js`, `js/penance.js`, `js/bell_view.js` | Penitent skills and forms, soul costs, curses, timed strikes and apparitions |
+| `js/vestments.js`, `js/funeral_bell.js`, `js/bell_icons.js` | Mourning clothes, chained bell, masks, poses and skill symbols |
 | `js/ai.js`, `js/bossfight.js` | How enemies and the boss fight |
 | `js/encounter.js` | Who waits on each island, the waves that follow, the altar and the procession |
 | `js/swarm.js` | Draws every wisp from one instanced model |
@@ -592,7 +615,7 @@ The current boss loads first. The six original fights also load in idle time. Th
 
 ## Saves and checks
 
-The game reads the old `cirrus.save.v1` key when no `cirrus.save.v2` crew exists. It leaves the old key intact. A crew shares the chart, patrons and fragment unlocks. Each hero keeps individual gear, skills, equipped fragment, tier and Descent records. An unfinished voyage restarts on load. The save uses `job` to identify the class. Both jobs keep the original weapon slot and six skill keys so switching heroes preserves existing builds and controls.
+The game reads the old `cirrus.save.v1` key when no `cirrus.save.v2` crew exists. It leaves the old key intact. A crew shares the chart, patrons and fragment unlocks. Each hero keeps individual gear, skills, equipped fragment, tier and Descent records. An unfinished voyage restarts on load. The save uses `job` to identify the class. All three classes keep the original weapon slot and six skill keys so switching heroes preserves existing builds and controls.
 
 **Playtest saves** stay in the current browser profile and site. Use the regular game URL. Practice (`?dev`) never saves. To keep a backup or move from localhost to GitHub Pages, choose **Characters → Export crew** on the title or pause screen. Keep `cirrus-crew.json` and use **Characters → Import copy** at the destination. Review the whole crew or select a single hero. Confirm to add a copy and merge the strongest shared records. Importing the same hero twice creates two copies.
 
@@ -628,6 +651,7 @@ This runs all 66 fights, 30 missions and both Descent routes using scripted move
 | Both ten-court routes, shared life, drinks and deathless rewards | `await (await import('./tools/crown-playtest.mjs')).crownPlaytest()` |
 | 23 fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
 | Huntsman kits against Fountain Court and Pascal with mouse and touch targeting | Start [Huntsman practice](http://localhost:8000/?dev=huntsman), then run `await (await import('./tools/huntsman-playtest.mjs')).huntsmanPlaytest()` |
+| Penitent masks, life costs and echoes with mouse and touch targeting | Start [Penitent practice](http://localhost:8000/?dev=penitent), then run `await (await import('./tools/penitent-playtest.mjs')).penitentPlaytest({ targets: ['pascal', 'yard', 'shelf.tide'] })` |
 | All 23 champion comparisons, correct traits, inspection before combat and release by movement or attack | `await (await import('./tools/champion-playtest.mjs')).championPlaytest()` |
 | All 81 armour combinations across the first three tiers, sword placement in 336 views, outfit changes and interrupted previews | `await (await import('./tools/armoury-playtest.mjs')).armouryPlaytest()` |
 | Gear navigation, unique mythic art, build edits, Graft, star routes and skill forms | `(await import('./tools/menu-playtest.mjs')).menuPlaytest()` |

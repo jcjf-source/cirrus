@@ -5,6 +5,7 @@
 import { T, Geo, TAU, clamp, lerp, damp, angDiff, rand, pick, sph, cyl, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { standIn } from './standin.js';
+import { leaping } from './combat_timing.js';
 import { PAINT, PORCELAIN, sheet } from './painted.js';
 import { DANGER } from './fx.js';
 import { markedLane } from './marked_lane.js';
@@ -1756,7 +1757,7 @@ const MOVES = {
         const dx = B.x - p.x,
           dz = B.z - p.z,
           l = hypot(dx, dz) || 1;
-        if (p.act?.id !== 'dodge' && p.act?.id !== 'leap' && l > 1.5) {
+        if (p.act?.id !== 'dodge' && !leaping(p) && l > 1.5) {
           const v = min(1, t * 1.5) * (two ? 3.4 : 2.9) * s;
           p.x += (dx / l) * v - (dz / l) * v * 0.35;
           p.z += (dz / l) * v + (dx / l) * v * 0.35;

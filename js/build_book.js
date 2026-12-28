@@ -1,7 +1,7 @@
 // Six named builds per hero. The preview uses the existing Gear mannequin
 // and compares permanent stats only, so temporary combat buffs cannot skew it.
 import { BUILD_PARTS, BUILD_SLOTS, buildAt, buildConflict, buildName, copyBuild, forgetBuild, planBuild, rememberBuild, wearingBuild } from './loadouts.js';
-import { ARMS, ORDER, SETS, SKILLS, SLOTS, TALENTS, starArm, statsOf } from './data.js';
+import { className, weaponName, ARMS, ORDER, SETS, SKILLS, SLOTS, TALENTS, starArm, statsOf } from './data.js';
 import { omenName } from './fragments.js';
 import { HUNT_PATHS } from './hunting_skills.js';
 import { glyph, itemArt, omenArt, skillArt } from './icons.js';
@@ -39,7 +39,7 @@ export function buildLinks(hero, item) {
 function suggested(hero, i) {
   const worn = Object.values(hero.gear);
   const set = SETS.find(s => worn.filter(it => it.set === s.id).length >= 2);
-  return set?.name || worn.find(it => it.signature || it.myth)?.name || (hero.job === 'huntsman' ? 'Huntsman ' : 'Gladiator ') + numerals[i];
+  return set?.name || worn.find(it => it.signature || it.myth)?.name || className(hero) + ' ' + numerals[i];
 }
 
 function numbers(hero, view) {
@@ -50,7 +50,7 @@ function numbers(hero, view) {
     const diff = d ? `<i class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : '−'}${number(Math.abs(d))}</i>` : '';
     return `<div>${glyph(id)}<span>${text}<b>${number(n)} ${diff}</b></span></div>`;
   };
-  return `<div class="build-stats">${stat('dps', hero.job === 'huntsman' ? 'Bow DPS' : 'Sword DPS', 'dps')}${stat('life', 'Life', 'life')}${stat('arm', 'Armour', 'armour')}</div>`;
+  return `<div class="build-stats">${stat('dps', weaponName(hero) + ' DPS', 'dps')}${stat('life', 'Life', 'life')}${stat('arm', 'Armour', 'armour')}</div>`;
 }
 
 function choices(view) {
@@ -149,7 +149,7 @@ export function buildBook(ui) {
       ${unavailable ? `<div class="build-unavailable">${glyph('gear')}Outfit unavailable</div>` :
         `<div class="build-model"><div id="build-portrait"></div><div class="build-items">${art}</div></div>`}
       <div class="build-info">
-        <small>${section ? 'Preview · ' + BUILD_PARTS[part] : replace || !b ? (s.job === 'huntsman' ? 'Huntsman' : 'Gladiator') : 'Build ' + numerals[i]} · Level ${s.lvl} · ${preview.pts} unspent ${preview.pts === 1 ? 'star' : 'stars'}</small>
+        <small>${section ? 'Preview · ' + BUILD_PARTS[part] : replace || !b ? className(s) : 'Build ' + numerals[i]} · Level ${s.lvl} · ${preview.pts} unspent ${preview.pts === 1 ? 'star' : 'stars'}</small>
         <h3>${title}</h3>
         ${!editor ? `<div class="build-parts" role="group" aria-label="Build section to equip or replace">
           ${Object.entries(BUILD_PARTS).map(([k, name]) => `<button data-part="${k}" data-k="part-${k}" aria-pressed="${k === part}">${name}</button>`).join('')}
@@ -170,10 +170,11 @@ export function buildBook(ui) {
   const portrait = $('build-portrait');
   if (portrait) {
     const w = Math.max(108, portrait.clientWidth), h = Math.max(122, portrait.clientHeight);
-    const key = w + '/' + h + '/' + Object.values(preview.gear).map(q => q.slot + q.id).join('/');
+    const mask = g.bell && preview.talents.dK ? 'voice/' : '';
+    const key = mask + w + '/' + h + '/' + Object.values(preview.gear).map(q => q.slot + q.id).join('/');
     if (state.look !== key || state.shot?.job?.cancelled) {
       state.look = key;
-      state.shot = g.heroShot(w, h, preview.gear, 'front');
+      state.shot = g.heroShot(w, h, preview.gear, 'front', preview.talents);
     }
     portrait.append(state.shot);
   }

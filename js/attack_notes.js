@@ -1,6 +1,8 @@
 // Advice belongs to the blow, not to whatever the attacker is doing when
 // the death screen opens. Only the recorded keys cross the report boundary.
 import { SKILLS } from './data.js';
+import { HUNT } from './hunting_skills.js';
+import { PENITENT } from './penitent_skills.js';
 
 const notes = {
   wick: {
@@ -216,12 +218,13 @@ const threats = {
   pendulum: ['Pendulum', 'Leave the short red strip. The pendulum swings across the whole strip as it fills.'],
 };
 
-const echoed = id => SKILLS[id]?.name || (SKILLS.fissure.action
+const echoed = id => SKILLS[id]?.name || (SKILLS === HUNT
   ? { attack: 'Bow shot', execute: 'Execution', heavy: 'Third shot' }
-  : { attack: 'Sword swing', execute: 'Execution', heavy: 'Heavy swing' })[id];
+  : { attack: SKILLS === PENITENT ? 'Bell swing' : 'Sword swing', execute: 'Execution', heavy: 'Heavy swing' })[id];
 function hintFor(move, hint) {
-  if (SKILLS.fissure.action && move === 'double') return 'Step clear of the red lines. Your shadow shoots down them a moment after you fire.';
-  if (SKILLS.fissure.action && (move === 'downbeat' || move === 'waxGuard'))
+  if (SKILLS === PENITENT) return hint.replace('your sword', 'your bell');
+  if (SKILLS === HUNT && move === 'double') return 'Step clear of the red lines. Your shadow shoots down them a moment after you fire.';
+  if (SKILLS === HUNT && (move === 'downbeat' || move === 'waxGuard'))
     return hint.replace('third swing of your sword combination', 'third shot of your combo').replace('third swing of your sword', 'third shot');
   return hint;
 }

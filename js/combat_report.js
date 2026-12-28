@@ -7,7 +7,8 @@ import { wearingBuild } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
 import { VoyageSpoils } from './voyage_spoils.js';
 import { StarRecord, starRows } from './star_record.js';
-import { savedPath, TECHNIQUES } from './hunting_skills.js';
+import { HUNT, savedPath, TECHNIQUES } from './hunting_skills.js';
+import { PENITENT } from './penitent_skills.js';
 
 const history = new WeakMap();
 export const reportsOf = hero => history.get(hero) || [];
@@ -23,7 +24,9 @@ const labels = {
 const bowLabels = { blade: 'Bow shots', heavy: 'Third shots', echo: 'Bow echoes', daybreak: 'The Empty Perch',
   links: 'Taut chains', sentence: 'Sentence', hawks: 'Spectral hawks', splitshot: 'Split the Reed',
   ...Object.fromEntries(Object.entries(TECHNIQUES).map(([id, m]) => [id, m.name])) };
-export const sourceName = id => SKILLS[id]?.name || (SKILLS.fissure.action && bowLabels[id]) || labels[id] || labels.effects;
+const bellLabels = { blade: 'Bell swings', heavy: 'Heavy tolls', echo: 'Bell echoes', daybreak: 'The Bell Without a Tongue', fourth: 'The Fourth Voice' };
+export const sourceName = id => SKILLS[id]?.name || (SKILLS === HUNT && bowLabels[id]) ||
+  (SKILLS === PENITENT && bellLabels[id]) || labels[id] || labels.effects;
 export const outcomeName = { live: 'Under way', clear: 'Cleared', death: 'Defeated', left: 'Withdrew' };
 export const damageRate = r => r.seconds > 0 ? r.damage / r.seconds : 0;
 

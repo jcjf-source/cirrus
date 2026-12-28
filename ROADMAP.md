@@ -10,7 +10,7 @@ The [player campaign](README.md#try-the-campaign) ends at Florimond in the Paint
 
 The [sixteen regional enemies](ENEMIES.md#where-to-start) bring the regular roster to 29. All have painted models. Those of the Thousand Lamps and Choir Stair are open in practice only. [Practice](README.md#practice-and-artwork) includes each enemy, five mixed packs, direct links to all 14 early missions and an optional full view of the court.
 
-The Gladiator and [Huntsman](README.md#the-huntsman) are playable. Each has six skills, eighteen regular forms, a star chart and one fragment socket. The Huntsman also has eight chained arrow techniques and three paths. Aurelienne and Florimond can lend a miracle in the campaign. Practice includes all 12 rulers, the forge, four sets and mythics. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. The [Huntsman playtest](tools/huntsman-playtest.mjs) uses combat inputs and checks projectile paths, saved crews and report totals. Difficulty and pacing still need human playtesting.
+The Gladiator, [Huntsman](README.md#the-huntsman) and [Penitent](README.md#the-penitent) are playable. Each has six skills, eighteen regular forms, a star chart and one fragment socket. The Huntsman also has eight chained arrow techniques and three paths. Aurelienne and Florimond can lend a miracle in the campaign. Practice includes all 12 rulers, the forge, four sets and mythics. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. The [Huntsman playtest](tools/huntsman-playtest.mjs) uses combat inputs and checks projectile paths, saved crews and report totals. The [Penitent playtest](tools/penitent-playtest.mjs) checks the three masks, Fourth Voice echoes and combat reports against bosses and packs. Difficulty and pacing still need human playtesting.
 
 ### Difficulty and equipment
 
@@ -43,7 +43,7 @@ The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury
 2. Playtest the [Carry rewards and regional pools](LOOT.md#carry-rewards). Compare actual attempts and time per drop with the [rematch simulation](LOOT.md#measuring-rematch-rewards). Check whether the restored rare roll after dying makes players prefer a failed trophy attempt. Check that players can find a target, explain the difference between the two sun choices and identify a useful affix to graft.
 3. Test pack density, horde frame time, loading and warning visibility on physical phones. Keep numerical balance changes for a separate pass.
 4. Compare five Gladiator builds and a gear-only control against packs and mobile rulers, then test both Descent routes with ordinary gear. Use **Combat report** to compare sources and export attempts. Open the files in [Court records](README.md#reviewing-playtests) to separate boss time from approaches and compare rematch costs. The [scripted input check](tools/trial-playtest.mjs) covers both fragment faces against Fountain Court and the Nine Doves. The [no-dodge comparison](README.md#fighting-without-a-dodge) measures both a held sword and skill use without forced damage. Check how players choose which Widow strand to cut and whether the Doves are still unusually fast with their own gear. Player trials still need to establish whether both fragment faces earn a place.
-5. Take the lessons into the Thousand Lamps and Choir Stair. Check both classes against the new enemies and objectives.
+5. Take the lessons into the Thousand Lamps and Choir Stair. Check all three classes against the new enemies and objectives.
 
 **Before expanding**, check whether players can explain where a power came from, predict how it behaves and find a reason to swap it. If one face wins every encounter, change its targeting or timing before adding sockets.
 
@@ -153,7 +153,7 @@ Keep the four Gladiator sets for the current campaign. Grow variety through base
 |---|---|---|
 | 0.7 The Huntsman | Playable from Characters with a rigged archer, signature gear, six skills, eighteen regular forms, eight techniques and three paths. Dedicated paintings and bow and chain recordings are pending. | Moving tightens chains and changes return paths. The Chain Yard shows off pulls, guard breaks and grappling on touch and mouse. |
 | 0.8 The Black Galleon | Helm, forge, Reliquary, armoury, throne, observatory, archive, anchor and character hall. Start with menus. Add Dominion Rank and Book of Heresies challenges. | Shared discoveries survive character swaps and each hero keeps its loadout. |
-| 0.9 The Penitent | Collect souls to summon, heal, curse or detonate. Add life sacrifice, six skills, eighteen modifiers, a tree and signature gear. | Summons remain readable and performant during the Tide. |
+| 0.9 The Penitent | Playable from Characters with a chained bell, three masks, six skills, eighteen forms, class stars and signature gear. | Check shade visibility and frame rate during the Tide on phones. Tune the life cost and echo damage against lone bosses. |
 | 1.0 The Unsetting | Finish twelve realms and the 66-encounter roster, campaign ending, secrets, three classes, post-campaign difficulty, audio, accessibility, controllers, mobile optimisation and balance. | Regression-test saves, controls, all campaign routes and endgame on each class. |
 
 ## Parallel work and later ideas

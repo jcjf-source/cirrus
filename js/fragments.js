@@ -4,19 +4,19 @@ import { syncWarning } from './attack_shapes.js';
 
 export const FRAGMENTS = {
   verse: {
-    accepts: ['Line', 'Movement'],
+    accepts: ['Line', 'Movement', 'Rite'],
     light: 'Repeat the impact at 65% strength. Split lines echo together.',
     dark: 'Leap leaves a blast at takeoff. Earthsplitter returns along its path at 85% strength.',
     source: 'Clear Halcyon Steps or defeat Aurelienne.',
   },
   ash: {
-    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind'],
+    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind', 'Rite'],
     light: 'The first foe hit marks a small bombardment after half a second.',
     dark: 'Drop a larger blast at your feet. Move clear or take up to 12% of your life in damage.',
     source: 'Defeat Pascal on the Halcyon Shelf.',
   },
   splinter: {
-    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind'],
+    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind', 'Rite'],
     light: 'The first kill scatters sparks through nearby enemies.',
     dark: 'The first kill drives the sparks into one nearby champion or ruler.',
     source: 'Defeat the Nine Doves on the Halcyon Shelf.',
@@ -24,6 +24,11 @@ export const FRAGMENTS = {
 };
 export const omenName = (id) => OMENS.find((q) => q.id === id)?.name;
 export function fragmentInfo(hero, id) {
+  if (hero.job === 'penitent' && id === 'verse') return {
+    ...FRAGMENTS.verse,
+    light: 'Repeat the first blast of Last Rites or the first shade’s swing at 65% strength, without spending another soul.',
+    dark: 'Echo that impact around you instead, at 85% strength. The echo cannot earn or spend souls.',
+  };
   if (hero.job !== 'huntsman' || id !== 'verse') return FRAGMENTS[id];
   return {
     ...FRAGMENTS.verse,

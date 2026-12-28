@@ -170,8 +170,18 @@ const huntTips = {
   precentor: 'Start shooting as the count begins. Land the third shot to break the baton and expose the Precentor.',
 };
 
+const bellTips = {
+  hound: 'Call a Pallbearer as the pack gathers to pounce. Its swing can break guards across the front rank.',
+  pilgrim: 'Let the Pilgrims bunch together before spending three masks on Last Rites.',
+  runner: 'Wisps intercept swings meant for the crowned Runner. Aim Last Rites into the flock or push it back with Absolution.',
+  lampthief: 'Reach the loose flame first. While Kindled, swing the bell within seven seconds for a critical hit.',
+  uncounted: 'Gold light lets the bell reach the shadow. Strike from the pool and leave it when it turns red.',
+  precentor: 'Start swinging as the count begins. Land the third bell swing to break the baton and expose the Precentor.',
+};
+
 export function guideEntries(g, report = g.report) {
   const entries = [];
+  const tips = g.bell ? bellTips : g.quiver ? huntTips : {};
   const open = id => g.dev || openRealm(g.conquest, id);
   const packs = g.dev ? Object.entries(PACKS).filter(([id]) => !FOES[id]) : [];
   for (const [id, [keys, tip]] of Object.entries(creatures)) {
@@ -181,7 +191,7 @@ export function guideEntries(g, report = g.report) {
     if (group === 'orchards' && !open(group)) continue;
     const moves = keys.map(move => ({ move, ...attackNote(null, { move }), warning: warnings[id]?.[move] }));
     const drills = packs.filter(([, pack]) => pack[id]).map(([key]) => key);
-    const page = { id, group, name: (FOES[id] || HORDE[id]).name, tip: g.quiver && huntTips[id] || tip, moves, drills };
+    const page = { id, group, name: (FOES[id] || HORDE[id]).name, tip: tips[id] || tip, moves, drills };
     if (CHAMPION_KINDS.includes(id)) page.scale = championScale(id);
     entries.push(page);
   }
@@ -198,7 +208,7 @@ export function guideEntries(g, report = g.report) {
       // Evensong and a regular enemy both use "choir". Namespace the
       // page link, keeping the original boss key for portraits and reports.
       const link = FOES[id] || HORDE[id] ? 'court-' + id : id;
-      entries.push({ id: link, boss: id, group: 'court', realm, type, name: BOSSES[id].name, tip: g.quiver && huntTips[id] || courts[id], moves });
+      entries.push({ id: link, boss: id, group: 'court', realm, type, name: BOSSES[id].name, tip: tips[id] || courts[id], moves });
     }
   }
   const hit = report?.recent?.at(-1);
@@ -209,6 +219,7 @@ export function guideEntries(g, report = g.report) {
   if (hit && !page && !boss && !hit.kind) {
     page = hazard(hit, report.node);
     if (g.quiver && page?.tip) page.tip = page.tip.replace('third sword swing', 'third shot');
+    if (g.bell && page?.tip) page.tip = page.tip.replace('third sword swing', 'third bell swing');
     if (page) entries.unshift(page);
   }
   if (page) {

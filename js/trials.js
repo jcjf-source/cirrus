@@ -160,18 +160,43 @@ const bowKits = {
   thunder: [null, 'Drink to gain Focus before you call your arrows back.'],
   thread: [null, 'Perfect dodge to recover your roll. Shoot, Phantom Step and shoot again for a critical hit.'],
 };
-export function dressTrials(bow) {
-  [TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS] = !bow ? swordKits : swordKits.map(list =>
+const bellKits = {
+  finish: ['Three tolls', 'Time the third swing for a perfect hit. Spend a soul while the Fourth Voice still remembers the blow.', { fissure: 'solace', roar: 'votive', chain: 'accuser', night: 'matins' }],
+  quake: ['Funeral pyre', 'Call the dead with Vespers, then light a pyre with Last Rites. Ring Absolution to keep enemies away.', { fissure: 'ashes', leap: 'pilgrim', night: 'requiem', chain: 'recant' }],
+  spin: ['The procession', 'Send two shades through the pack. Trade life to ready another pair. Keep an ivory mask for Absolution.', { whirl: 'twins', roar: 'dispense', leap: 'mercy', chain: 'accuser' }],
+  bleed: ['Widow’s Train', 'Open wounds with Pallbearer. Curse one foe before the next bell swing to hit the whole pack.', { whirl: 'widows', chain: 'perjury', roar: 'martyrs', leap: 'mercy' }],
+  night: ['Great Silence', 'Gather a crowd, hold your ground through Vespers and spend the three masks on Last Rites.', { night: 'silence', fissure: 'knell', whirl: 'bier', leap: 'refuge' }],
+  sever: [null, 'Wound the target with Pallbearer, then spend the bleed with False Witness.'],
+  toll: [null, 'Ring Vespers first. Spend the souls and Umbra on Pallbearer and Last Rites to bring it back sooner.'],
+  thunder: [null, 'Spend a soul before Blood Tithe. Drink to extend Fervour. The Broken Oath cancels flask healing.'],
+  thread: [null, 'Roll through an attack and answer with a critical swing. Absolution can restore another dodge.'],
+};
+const choir = {
+  name: 'The Fourth Voice', skill: 'whirl', lines: 's_whirl s_fissure area cdr', stars: 'd1 d2 d4 dK c1 c3 c5 t1 d7 c6 c11 t2',
+  mods: { fissure: 'solace', whirl: 'bier', leap: 'mercy', chain: 'accuser', roar: 'dispense', night: 'matins' },
+  fragment: 'verse', socket: 'whirl',
+  tip: 'Open with Pallbearer, trade life for the third mask with Blood Tithe, then ring Last Rites twice in one cast. Land three bell swings or channel Vespers to refill.',
+};
+const riteMods = { fissure: 'knell', whirl: 'widows', leap: 'pilgrim', chain: 'perjury', roar: 'dispense', night: 'matins' };
+export function dressTrials(job) {
+  const bow = job === 'huntsman' || job === true, bell = job === 'penitent';
+  [TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS] = !bow && !bell ? swordKits : swordKits.map(list =>
     Object.fromEntries(Object.entries(list).map(([id, t]) => {
-      const [name, tip, mods] = bowKits[id] || [];
+      const [name, tip, mods] = (bell ? bellKits : bowKits)[id] || [];
       const node = TALENTS[t.key];
       const kit = { ...t, name: name || node?.name || t.name, tip: tip || node?.text || t.tip,
-        mods: mods || { fissure: 'quarry', whirl: 'pinion', leap: 'hunt', chain: 'cut', roar: 'encore', night: 'command' } };
+        mods: mods || (bell ? riteMods : { fissure: 'quarry', whirl: 'pinion', leap: 'hunt', chain: 'cut', roar: 'encore', night: 'command' }) };
       if (t.powers) kit.powers = t.powers.map(m => MYTHICS.find(item => item.id === m.id));
-      if (id === 'quake') kit.stars = 'd1 d2 d4 dK c1 c3 c5 t1 d7 c6 cK t2';
+      if (bell && kit.socket === 'leap') kit.socket = 'whirl';
+      if (bow && id === 'quake' || bell && id === 'finish') kit.stars = 'd1 d2 d4 dK c1 c3 c5 t1 d7 c6 cK t2';
       return [id, kit];
     })));
-  if (bow) {
+  if (bell) {
+    // Keep the opening sacrifice legible. The Last Soloist would call
+    // another shade for free before the player has seen one red mask.
+    const powers = 'daybreak crown martyr applause wing hourglass plague'.split(' ').map(id => MYTHICS.find(m => m.id === id));
+    TRIAL_BUILDS = { choir: { ...choir, powers }, ...TRIAL_BUILDS };
+  } else if (bow) {
     const paths = Object.entries(schools).map(([id, kit]) => [id, { ...kit, name: HUNT_PATHS[id].name, huntPath: id }]);
     TRIAL_BUILDS = { ...Object.fromEntries(paths), ...TRIAL_BUILDS };
   }
