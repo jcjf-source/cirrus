@@ -31,11 +31,14 @@ export async function nightDuelPlaytest() {
   }
   function ticks(n) { while (n-- > 0) step(); }
   const move = name => wait(() => e.m.court.move === name, name, 1120);
-  async function start(who) {
+  async function start(who, { isolateHit = false } = {}) {
     id = who;
     g.paused = true;
     await new Promise(resolve => setTimeout(resolve));
     const { account, preview, drill } = practiceCrew(id), [hero] = account.heroes;
+    // Falling Candles can land just before a lethal cast and grant
+    // post-hit invulnerability. Keep the omen in both normal rotations.
+    if (isolateHit) hero.omens = hero.omens.filter(omen => omen !== 'ash');
     Object.assign(g.practice, { preview, drill, safe: true, kit: 'rare', wide: false });
     await Promise.all([g.invite(hero), g.loadScenery(hero)]);
     g.sail({ ...hero, drill });
@@ -183,7 +186,7 @@ export async function nightDuelPlaytest() {
     // Let one real lethal attack from each boss land on a full bar.
     // Disable random evasion on this throwaway kit to exercise the hit.
     for (const who of roster) {
-      await start(who);
+      await start(who, { isolateHit: true });
       const fatal = courtNotes(id).find(n => lethalMove(id, n.move));
       move(fatal.move);
       if (id === 'uncounted') place(p, e.duel.pool);
