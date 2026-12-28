@@ -137,13 +137,15 @@ The dodge driver reads the filling floor marks and uses real dodge charges. It c
 
 Five level 40 builds with seven mythics, 40 spent stars and +6 equipment ran four rematches apiece against each of the ten campaign bosses. Four builds used Tier 8 and the fifth used Tier 13. These were custom builds, including a defensive Night build, a double dodge build and two different greatsword paths.
 
-| Driver | Clears before tier tuning | Clears after tier tuning | Median winning time after |
-| --- | ---: | ---: | ---: |
-| Skills and flasks, no dodge | 101/200 | 21/200 | 18s |
-| React to floor warnings, skip about 30% | — | 89/200 | 27s |
-| React to every readable floor warning when able | 198/200 | 170/200 | 36s |
+| Driver | Before tier tuning | After tier tuning | After keystone changes | Latest median winning time |
+| --- | ---: | ---: | ---: | ---: |
+| Skills and flasks, no dodge | 101/200 | 21/200 | 37/200 | 17s |
+| React to floor warnings, skip about 30% | — | 89/200 | 98/200 | 28s |
+| React to every readable floor warning when able | 198/200 | 170/200 | 175/200 | 32s |
 
-The final run also includes the Gleaner’s lethal first swing and the Banquet lid appearing a short step away. A player can learn mechanics the driver misses. The driver can time rolls with unusual precision.
+The last two runs include the Gleaner’s lethal first swing and the Banquet lid appearing a short step away. The latest run also includes the changes to Midnight Toll, Severance and Bottled Thunder. The Nightfall build wore the Empty Cuirass and took at most two boss hits in each of its 20 wins without dodging. The Stillwater Plate build won another 13. Gear rolls and fight sequences vary. These results compare batches of fights and cannot isolate a single talent’s effect.
+
+Four other loadouts ran three rematches per boss at levels 11, 22, 35 and 40, on tiers 1, 4, 6 and 8 respectively. They used +0, +3, +4 and +0 equipment. They cleared 0/120 without dodging, 40/120 when skipping some warnings and 97/120 when responding to every readable one. A player can learn mechanics the driver misses. The driver can time rolls with unusual precision.
 
 ### Historical baseline without a dodge
 
@@ -512,7 +514,7 @@ This runs all 66 fights, 30 missions and both Descent routes using scripted move
 |---|---|
 | Regular sword, skill and flask inputs against the ten early bosses without dodging or invulnerability | `console.table((await (await import('./tools/pressure-playtest.mjs')).pressurePlaytest({ boss: 'doves', runs: 5, limit: 180 })).summary)` |
 | Both ten-court routes, shared life, drinks and deathless rewards | `await (await import('./tools/crown-playtest.mjs')).crownPlaytest()` |
-| Ten fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
+| 23 fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
 | All 23 champion comparisons, correct traits, inspection before combat and release by movement or attack | `await (await import('./tools/champion-playtest.mjs')).championPlaytest()` |
 | All 81 armour combinations across the first three tiers, sword placement in 336 views, outfit changes and interrupted previews | `await (await import('./tools/armoury-playtest.mjs')).armouryPlaytest()` |
 | Gear navigation, unique mythic art, build edits, Graft, star routes and skill forms | `(await import('./tools/menu-playtest.mjs')).menuPlaytest()` |
