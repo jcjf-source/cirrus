@@ -1,5 +1,5 @@
-"""The skins of the landmark props of realms 7 to 12, one sheet each. Writes art/prop/<realm>.webp and the realm's entry in tools/propmaps.json.
-Run it before tools/props.mjs: python tools/skin_realms.py [archive ivory foundry winter garden unsetting].
+"""The skins of the landmark props of realms 5 to 12, one sheet each. Writes art/prop/<realm>.webp and the realm's entry in tools/propmaps.json.
+Run it before tools/props.mjs: python tools/skin_realms.py [sea hours archive ivory foundry winter garden unsetting].
 
 Painted here, with the brushes of tools/skin_props.py, in colours read off the paintings chosen in concept-art/realms/REALMS.md. Nothing is cut from
 them: they were painted from far off, with their light already in them. Metal is told by its colour (js/gfx.js): a strong yellow is gold, what is
@@ -49,6 +49,102 @@ def marks(w, h, seed, row=9, tall=5.0, wide=(2, 6), ragged=0.0, k=3):
                 out.append(([(a, y - tall / 2 + rng.uniform(0, tall * 0.4)), (b, y + tall / 2 - rng.uniform(0, tall * 0.4))], 1.1))
             x += n + (rng.uniform(4, 7) if rng.random() < 0.2 else 1.6)
     return lines(w, h, out, k)
+
+
+# ------------------------------------------------ the Silent Sea
+def sea():
+    S = Sheet('sea', '../realms/05_silent_sea/option_a_stranded_flagship.jpg', (1024, 640))
+    # Planks that have stood in salt: silver on the ridges of the grain, tar left between them
+    def timber(w, h, seed, *stops, bloom=0.5):
+        g = streaks((w, h), seed, (0, 0, 0), (1, 1, 1), 40, 1.5)[..., 0]
+        a = ramp(0.12 + 0.62 * g + 0.1 * cloud((h, w), 16, seed + 1), *stops)
+        return over(a, bloom * np.clip(cloud((h, w), 11, seed + 2) * 0.6 + cloud((h, w), 1.4, seed + 3) * 0.4 - 0.5, 0, 1), (206, 204, 194))
+    S.put('wood', timber(150, 250, 1301, (66, 56, 48), (142, 126, 108), (196, 182, 160)))
+    S.put('dark', timber(120, 200, 1311, (44, 39, 37), (94, 82, 74), (144, 130, 115), bloom=0.35))
+    # what is left of her blue, along the wale
+    a = timber(150, 200, 1321, (40, 38, 38), (92, 86, 78), (140, 130, 114), bloom=0.3)
+    S.put('paint', over(a, np.clip(0.75 + 0.7 * cloud((200, 150), 9, 1323) + 0.3 * cloud((200, 150), 2, 1324), 0, 0.9), (62, 116, 130)))
+    s = 0.7 + 0.13 * cloud((220, 220), 20, 1331) + 0.07 * cloud((220, 220), 1.1, 1332)
+    S.put('salt', ramp(s, (142, 146, 146), (190, 192, 188), (224, 224, 216), (242, 241, 234)))
+    S.put('iron', cast_iron((170, 170), 1341, rust=0.8, pits=0.7))
+    S.put('rust', cast_iron((150, 150), 1351, (52, 32, 24), (116, 70, 46), (168, 114, 76), rust=0.6, pits=0.7))
+    # bronze that the sea has been at
+    a = ramp(0.45 + 0.17 * cloud((190, 190), 12, 1361) + 0.08 * cloud((190, 190), 2, 1362), (24, 52, 50), (62, 110, 100), (118, 166, 146), (170, 202, 180))
+    S.put('verdigris', over(a, np.clip(cloud((190, 190), 9, 1363) - 0.7, 0, 0.8), (96, 70, 44)))
+    S.put('gold', gilt((150, 150), 1371, GOLD))
+    # inside a shell: bands of rose, green and blue that slide over one another
+    n = 230
+    x, y = grid(n, n)
+    f = y / n * 5 + 0.7 * cloud((n, n), 28, 1381) + 0.2 * cloud((n, n), 7, 1382)
+    hue = 0.5 + 0.5 * np.cos(2 * np.pi * (f[..., None] * 0.55 + np.array([0.0, 0.36, 0.66])))
+    S.put('nacre', np.clip(np.array([206, 200, 198.0]) + (hue - 0.5) * np.array([30, 21, 27.0]) + 7 * np.sin(f * 14)[..., None], 0, 250))
+    f = y / n * 26 + 0.9 * cloud((n, n), 22, 1391)
+    S.put('shell', over(ramp(0.5 + 0.22 * np.sin(f * 2.1) + 0.14 * cloud((n, n), 5, 1392), (104, 82, 74), (164, 138, 122), (206, 186, 166), (228, 214, 196)), 0.35 * np.clip(cloud((n, n), 10, 1393) - 0.4, 0, 1), (86, 92, 74)))
+    S.put('coral', ramp(0.5 + 0.2 * cloud((110, 110), 9, 1401) + 0.14 * cloud((110, 110), 1.2, 1402), (112, 44, 44), (176, 84, 74), (220, 148, 126)))
+    S.put('weed', streaks((80, 170), 1411, (18, 30, 24), (74, 96, 56), 34, 2))
+    t = streaks((90, 170), 1421, (0, 0, 0), (1, 1, 1), 3, 1.2)[..., 0]
+    x, y = grid(90, 170)
+    S.put('rope', ramp(0.25 + 0.5 * np.abs(np.sin((x + y) * 0.42)) + 0.25 * (t - 0.5), (62, 50, 38), (126, 106, 80), (176, 154, 120)))
+    # lantern glass, lit from behind
+    x, y = grid(110, 110)
+    r = np.hypot(x - 54.5, y - 54.5) / 55
+    S.put('lamp', ramp(np.clip(1.05 - 0.75 * r + 0.07 * cloud((110, 110), 6, 1431), 0, 1), (150, 76, 26), (232, 150, 62), (255, 214, 130), (255, 244, 208)))
+    S.save()
+
+
+# ------------------------------------------------ the Court of Hours
+def hours():
+    S = Sheet('hours', '../realms/06_court_of_hours/option_a_astrolabe_plaza.jpg', (1024, 640))
+    S.put('marble', marble((250, 250), 1501, (222, 212, 192), (172, 160, 140)))
+    S.put('mended', marble((170, 170), 1511, (216, 204, 182), (164, 150, 130), gold=2))
+    S.put('slate', rock((190, 190), 1521, (34, 37, 44), (58, 62, 70), (86, 90, 96), (116, 118, 120)))
+    S.put('brass', gilt((190, 190), 1531, GOLD))
+    S.put('bronze', cast_iron((190, 190), 1541, (44, 34, 24), (92, 72, 48), (150, 122, 82), rust=0.2, pits=0.3))
+    S.put('worn', cast_iron((130, 130), 1551, (74, 58, 38), (132, 106, 70), (196, 166, 114), rust=0.1, pits=0.2))
+    a = ramp(0.55 + 0.12 * cloud((190, 190), 16, 1561) + 0.12 * cloud((190, 190), 0.9, 1562), (150, 122, 86), (198, 170, 126), (226, 204, 164), (240, 226, 196))
+    S.put('sand', a)
+    # old glass: greenish and pale, with the light sliding down it
+    x, y = grid(150, 200)
+    S.put('glass', ramp(np.clip(0.42 + 0.22 * np.sin(x / 150 * 9 + y / 90) + 0.12 * cloud((200, 150), 15, 1571), 0, 1), (132, 146, 138), (178, 190, 178), (212, 218, 202), (240, 242, 228)))
+    # A dial. The hours stand round it in their strokes; where noon was there is a hole, and cracks that run from it
+    def dial(n, seed, face, ink):
+        r, th = disc(n)
+        c, k, up = (n - 1) / 2, n / 2, []
+        strokes = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
+        for h, word in enumerate(strokes, 1):
+            a = h / 12 * 2 * np.pi
+            wide = {'I': 0.045, 'V': 0.085, 'X': 0.085}
+            total = sum(wide[q] for q in word)
+            u = -total / 2
+            def at(s, d):
+                R = 0.7 + d
+                return (c + (np.sin(a) * R + np.cos(a) * s) * k, c - (np.cos(a) * R - np.sin(a) * s) * k)
+            for q in word:
+                m, w = u + wide[q] / 2, wide[q] * 0.36
+                up += {'I': [([at(m, 0.09), at(m, -0.09)], 0.024 * k)], 'V': [([at(m - w, 0.09), at(m, -0.09)], 0.026 * k), ([at(m + w, 0.09), at(m, -0.09)], 0.014 * k)], 'X': [([at(m - w, 0.09), at(m + w, -0.09)], 0.026 * k), ([at(m + w, 0.09), at(m - w, -0.09)], 0.014 * k)]}[q]
+                u += wide[q]
+        m = lines(n, n, up)
+        tick = (np.abs((th / (2 * np.pi) * 60 + 0.5) % 1 - 0.5) < 0.09) & (r > 0.86) & (r < 0.92)
+        band = np.exp(-(((r - 0.845) / 0.008) ** 2)) + np.exp(-(((r - 0.935) / 0.01) ** 2)) + np.exp(-(((r - 0.555) / 0.009) ** 2))
+        ray = np.clip(np.cos(th * 12) * 3 - 1 + (0.45 - r) * 4, 0, 1) * (r < 0.45) * (r > 0.13)
+        a = over(face, np.clip(m + tick + band, 0, 1) * 0.94, ink)
+        g = np.clip(ray + band * 0.8, 0, 1)[..., None]
+        a = a * (1 - g) + worked(n, n, seed + 3, *GOLD, soft(3 * ray + 2 * band, 0.7), 0.24) * g
+        rng = np.random.default_rng(seed)
+        q = [p for i in range(4) for p in crack(rng, c + rng.uniform(-9, 9), c - 0.68 * k, 1.57 + (i - 1.5) * 0.75, 10, n / 24, 0.2)]
+        a = over(a, 0.8 * lines(n, n, [(p, 1.7) for p, _ in q]), (40, 34, 30))
+        x, y = grid(n, n)
+        hole = np.hypot((x - c) / 1.15, y - c + 0.7 * k) / k + 0.02 * cloud((n, n), 4, seed + 6)
+        return over(over(a, np.clip((0.2 - hole) / 0.02, 0, 1), (120, 104, 82)), np.clip((0.172 - hole) / 0.02, 0, 1), (16, 14, 16))
+    S.put('dial', dial(300, 1581, marble((300, 300), 1583, (236, 228, 208), (200, 188, 164)), (38, 32, 30)))
+    # the band of a ring: a stroke for every minute, a lozenge at the hour
+    w, h = 300, 60
+    x, y = grid(w, h)
+    u, v = x % 12 - 5.5, y - 29.5
+    long = (x // 12) % 5 == 0
+    up = np.clip(1.6 - np.abs(u), 0, 1) * (np.abs(v + 6) < np.where(long, 15, 8)) + 1.2 * np.clip(3.0 - np.abs(np.abs(v) - 25), 0, 1.6) + 1.5 * np.clip((6 - np.abs(x % 60 - 5.5) - np.abs(v - 13)) / 2, 0, 1)
+    S.put('minutes', worked(h, w, 1591, (74, 48, 22), (180, 130, 58), (250, 214, 134), soft(3.4 * up, 0.7), 0.3))
+    S.save()
 
 
 # ------------------------------------------------ the Archive of Names
@@ -342,5 +438,5 @@ def unsetting():
 
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ['archive', 'ivory', 'foundry', 'winter', 'garden', 'unsetting']:
+    for n in sys.argv[1:] or ['sea', 'hours', 'archive', 'ivory', 'foundry', 'winter', 'garden', 'unsetting']:
         globals()[n]()

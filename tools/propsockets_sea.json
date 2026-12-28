@@ -1,0 +1,5 @@
+{
+ "seaProw": {"origin":"base","size":[7.28,6.65,8.27],"lo":[-3.317,-0.48,-4.707],"hi":[3.963,6.174,3.56],"tris":16276,"sockets":[{"kind":"gaze","at":[-1.757,3.718,1.622],"part":"main"},{"kind":"mist","at":[0,0.4,0.6],"radius":2.4,"part":"main"}]},
+ "seaBuoy": {"origin":"base","size":[4.63,5.96,3.9],"lo":[-2.217,-0.129,-1.679],"hi":[2.411,5.829,2.223],"tris":9914,"moving":{"bell":{"at":[0.596,3.095,0.381],"axis":[0,0,1],"range":[-0.24,0.24]}},"sockets":[{"kind":"lamp","at":[0.822,4.203,0.526],"radius":0.34,"part":"main"},{"kind":"ring","at":[-0.189,-0.923,-0.121],"part":"bell"}]},
+ "seaPearl": {"origin":"base","size":[5.53,3.39,4.2],"lo":[-2.651,-0.195,-2.198],"hi":[2.88,3.198,2.006],"tris":15535,"moving":{"lid":{"at":[0,0.92,-0.95],"axis":[1,0,0],"range":[0,0.75]}},"sockets":[{"kind":"pearl","at":[0,1.28,0.12],"radius":0.6,"part":"main"},{"kind":"lamp","at":[2.299,2.34,-0.841],"radius":0.16,"part":"main"}]}
+}
