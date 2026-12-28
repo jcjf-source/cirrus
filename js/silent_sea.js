@@ -2,6 +2,7 @@
 // Everything too large to step over sits by the shore or out in the water.
 import { T, TAU, cyl, box, cone, tor, ico, sph, rng, lerp } from './gfx.js';
 import { Kit, lathe, place } from './props.js';
+import { landmark } from './landmarks.js';
 import { clearOfExits, floorAt, onCrossing } from './footprint.js';
 import { outline, crossing, put, pivot, medallion, paving, release } from './terrace_parts.js';
 import { wreck, splitKeel, brokenRig, helm } from './shipwreck.js';
@@ -199,6 +200,14 @@ export function build(w, image) {
       w.ao(u + p.x, v + p.z, r * 1.59, .64);
       if (!p.boss) w.solids.push({ x: u + p.x, z: v + p.z, r });
     };
+    function stranded(name, x, z, yaw, size, radius) {
+      // The bridge footprint continues under the sand to the middle of
+      // the island. Keep the same approach lanes as the wrecks below.
+      if (!clearOfExits(p, x, z, radius + 1.09)) return false;
+      if (!landmark(w, name, p.x + x, p.z + z, yaw, size)) return false;
+      keep(x, z, radius);
+      return true;
+    }
     // Practice can approach the beach from either direction. Turn the
     // whole wreck, including every solid, away from a new landing.
     function washedUp(model, pose, points, radius) {
@@ -290,19 +299,22 @@ export function build(w, image) {
         water.pool(p.x - 2.4, p.z + 2.2, 4.7, 2.4, -.71);
         const barrels = new Kit();
         for (let i = -1; i <= 1; i++) barrels.put(cask, place(i * .66, 0, i * 1.17, i, 1.2));
-        washedUp(barrels, place(3.93, 0, -.95), [[0, 0]], 1.77);
+        if (!stranded('seaPearl', 3.93, -.95, -.84, .78, 1.93))
+          washedUp(barrels, place(3.93, 0, -.95), [[0, 0]], 1.77);
       } else if (index === 2) {
         water.pool(p.x + 6.8, p.z - 2.75, 8.56, 3.547, 1.331);
         water.pool(p.x - 3.3, p.z - 4.8, 4.71, 1.57, -.43);
-        washedUp(splitKeel(rng(48)), place(6.913, -.013, -2.726, 1.335),
-          [-4.3, -2.15, 0, 2.15, 4.3].map(u => [u, 1.351]), 1.148);
+        if (!stranded('seaProw', 7.51, -3.07, -.89, .9, 3.07))
+          washedUp(splitKeel(rng(48)), place(6.913, -.013, -2.726, 1.335),
+            [-4.3, -2.15, 0, 2.15, 4.3].map(u => [u, 1.351]), 1.148);
       } else if (index === 3) {
-        // The hero can wade right across the wide basin. Leave the
-        // steering wheel in the wash at the landward end of the pool.
+        // The hero can wade across the basin. Keep the bell buoy at
+        // the landward end of the pool, above the old ship's timbers.
         water.pool(p.x + .91, p.z - 1.54, 12.122, 7.513, .47);
         water.pool(p.x + 6.3, p.z + 4.55, 3.81, 1.304, -.039);
         water.pool(p.x - 3.71, p.z + 7.43, 2.447, 1.973, 1.129);
-        washedUp(helm(), place(6.94, .172, -3.16, .006, 1.372, -1.137, .427), [[0, 0]], 1.094);
+        if (!stranded('seaBuoy', 6.94, -3.16, -.43, .83, 1.6))
+          washedUp(helm(), place(6.94, .172, -3.16, .006, 1.372, -1.137, .427), [[0, 0]], 1.094);
         timber(K, [7.82, .162, -4.781], [8.049, .087, -.18], .232, .42, oak);
         timber(K, [8.46, .052, -5.073], [8.854, .036, 1.861], .146, .32, tar);
       } else if (index === 4) {

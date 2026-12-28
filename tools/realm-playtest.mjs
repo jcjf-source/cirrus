@@ -43,6 +43,27 @@ function inspectStop(g, name) {
   }
 }
 
+// A working route can still have silently fallen back to the old scenery.
+// Check the actual world after the renderer has updated its transforms.
+function inspectLandmarks(w, realm) {
+  const expected = {
+    sea: ['seaProw', 'seaBuoy', 'seaPearl'],
+    hours: ['hoursClock', 'hoursGnomon', 'hoursGlass'],
+    ivory: ['ivoryKnight'], foundry: ['foundryCrucible'],
+    archive: ['archivePress'], winter: ['winterReliquary'],
+    garden: ['gardenTwinSun'], unsetting: ['unsettingRing'],
+  };
+  const missing = new Set(expected[realm]);
+  w.g.traverse(m => {
+    const name = m.userData.landmark;
+    if (!name) return;
+    check(expected[realm]?.includes(name), 'Unexpected ' + name + ' at ' + realm);
+    m.traverse(part => check(part.matrixWorld.elements.every(Number.isFinite), 'Broken transform on ' + name));
+    missing.delete(name);
+  });
+  check(!missing.size, 'Missing scenery in ' + realm + ' — ' + [...missing].join(', '));
+}
+
 function inspectCourt(g, id) {
   const w = g.world, court = w.lay.P[g.bossAt];
   check(court.r === 16.5 && court.boss && onFloor(court, g.p.x, g.p.z), 'Circle ' + id);
@@ -132,6 +153,7 @@ export async function realmPlaytest({ realms, arenas = true, walk = true, visit 
         inspectCourt(g, site.id);
         for (let i = 0; i < 6; i++) g.step(1 / 30);
         g.view();
+        inspectLandmarks(g.world, id);
         check(!g.r.getContext().getError() && !g.r.getContext().isContextLost(), 'Graphics ' + site.id);
         if (visit) await visit(g, site);
         row.arenas++;

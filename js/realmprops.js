@@ -17,6 +17,14 @@ const FETCH = {
   orchards: () => import('./mesh/props_orchards.js'),
   lamps: () => import('./mesh/props_lamps.js'),
   stair: () => import('./mesh/props_stair.js'),
+  sea: () => import('./mesh/props_sea.js'),
+  hours: () => import('./mesh/props_hours.js'),
+  ivory: () => import('./mesh/props_ivory.js'),
+  foundry: () => import('./mesh/props_foundry.js'),
+  archive: () => import('./mesh/props_archive.js'),
+  winter: () => import('./mesh/props_winter.js'),
+  garden: () => import('./mesh/props_garden.js'),
+  unsetting: () => import('./mesh/props_unsetting.js'),
 };
 const SOCKETS = {
   lamps: () => import('./mesh/sockets_lamps.js'),

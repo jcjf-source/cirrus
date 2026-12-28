@@ -198,7 +198,7 @@ export function layout(seed, first, turn = 0, length = null, venue = null, node 
   if (walking && Object.hasOwn(routes, realm)) {
     const { P, B } = walkPlan(realm);
     shape(P, B, realm, hand);
-    return { P, B, seed, realm, venue, court: node?.boss, name: node.name };
+    return { P, B, seed, realm, venue, court: node?.boss, name: node.name, walking };
   }
   const bias = turn * 0.2 + R(-0.085, 0.085);
   const P = [{ x: 0, z: 0, r: 8.5, kind: 'dock', a: 0, axis: 0 }], B = [];
@@ -250,5 +250,5 @@ export function layout(seed, first, turn = 0, length = null, venue = null, node 
   }
   if (n) annex(P, B, realm, hand);
   shape(P, B, realm, hand);
-  return { P, B, seed, realm, venue, court: node?.boss, fork, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
+  return { P, B, seed, realm, venue, court: node?.boss, fork, walking, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
 }

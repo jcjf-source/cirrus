@@ -1,5 +1,6 @@
 import { T, TAU, rng, cyl, box, tor, sph } from './gfx.js';
 import { Kit, place } from './props.js';
+import { landmark } from './landmarks.js';
 import { paving, medallion, put, copies, release } from './terrace_parts.js';
 import { dial } from './garden_floor.js';
 import { slab, span, base, flat, canStand } from './realm_stone.js';
@@ -58,7 +59,9 @@ export function build(w, image) {
         water.fill(X, .367, Z, k * 2.81, k * 2.81);
         y = .396;
       }
-      (pale ? white : purple).push(place(X, y, Z, R(TAU), k));
+      const yaw = R(TAU);
+      if (index !== 1 || !landmark(w, 'gardenTwinSun', X, Z, -Math.sign(x) * .9, k * .88, y))
+        (pale ? white : purple).push(place(X, y, Z, yaw, k));
       w.halos.push([X, y + 3.31 * k, Z, k * 2.211, pale ? 0xffd091 : 0xe391ec]);
       base(w, p, x, z, k * (bed ? 2.753 : 1.261));
     }

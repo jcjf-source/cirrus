@@ -222,7 +222,7 @@ class Core {
   // A failed painting leaves the original props in play until the next visit.
   loadScenery(v, progress) {
     const set = loadSetting(D.PALETTES[v.pal].style);
-    if (set) return awaitScenery([set, fetchUnlit()], progress);
+    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), fetchUnlit()], progress);
     // the fallen head lies in the Hall of Thank-Yous, and only where nobody else has furnished it
     const style = D.PALETTES[v.pal].style,
       kinds = voyageLayout(v).P.map((p) => (p.boss ? 'boss' : p.kind)),

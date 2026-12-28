@@ -3,7 +3,7 @@
 //   node tools/props-review.mjs moves lamps B out.jpg             what moves by itself: at one end of its range, at rest, at the other
 //   node tools/props-review.mjs courts lamps out.jpg              the five courts of a realm, each with its boss's own two pieces
 //   node tools/props-review.mjs scene lamps-a out.jpg [390x844]   one of tools/props_scenes.mjs
-// js/realmprops.js does not know the new realms yet, so it is served here with them added; the file itself is left alone. Needs Playwright and its Chromium.
+// Use the game's real realm registry for review. Needs Playwright and its Chromium.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,11 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), types = { html: 'text/html', js: 'text/javascript', json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', css: 'text/css', woff2: 'font/woff2', mp3: 'audio/mpeg', wav: 'audio/wav' };
-const REALMS = ['sea', 'hours', 'archive', 'ivory', 'foundry', 'winter', 'garden', 'unsetting'];
 export const server = () => http.createServer((q, s) => {
   const url = decodeURIComponent(q.url.split('?')[0]), send = (type, body) => { s.writeHead(200, { 'Content-Type': types[type] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }); s.end(body); };
   const f = path.join(root, url === '/' ? 'index.html' : url); if (!f.startsWith(path.resolve(root)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
-  if (url === '/js/realmprops.js') return send('js', fs.readFileSync(f, 'utf8').replace('const FETCH = {', 'const FETCH = {' + REALMS.map((k) => ` ${k}: () => import('./mesh/props_${k}.js'),`).join('')));
   send(f.split('.').pop(), fs.readFileSync(f));
 });
 export async function browser() {

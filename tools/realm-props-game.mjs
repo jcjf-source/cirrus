@@ -1,7 +1,7 @@
 // The realm landmarks in the running game: its own court, light, film and camera, with the prop stood at the back of the ruler's floor.
 //   node tools/realm-props-game.mjs out-folder [sea hours archive ivory foundry winter garden unsetting]
-// Nothing is integrated by this. js/realmprops.js is served with the new bundles added (tools/props-review.mjs), and js/main.js without its warm-up and
-// its loop, so that a machine with no graphics card gets to a picture. The first realm still takes a minute or two while the shaders compile.
+// Use the game's registered bundles. These pictures temporarily place a prop
+// on a clear boss court for comparison. Normal walks use the realm builders.
 import fs from 'node:fs';
 import path from 'node:path';
 import { browser, server } from './props-review.mjs';

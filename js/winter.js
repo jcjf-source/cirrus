@@ -2,6 +2,7 @@
 // and the four arms of the crossing give its plan away from a distance.
 import { TAU, cyl, box, ico, rng } from './gfx.js';
 import { Kit, place } from './props.js';
+import { landmark } from './landmarks.js';
 import { pierced } from './gothic.js';
 import { paint, stone, release, medallion, copies, put } from './terrace_parts.js';
 import { slab, span, canStand, base, blocksSight, brazier, burn, panel } from './realm_stone.js';
@@ -196,7 +197,8 @@ export function build(w, image, glass) {
     };
     const still = (list, x, z, a, k, r) => {
       if (!canStand(w, p, x, z, r * k)) return;
-      list.push(place(p.x + x, 0, p.z + z, a, k));
+      const shrine = crypt && list === chapels && z < 0 && landmark(w, 'winterReliquary', p.x + x, p.z + z, a, k * .84);
+      if (!shrine) list.push(place(p.x + x, 0, p.z + z, a, k));
       base(w, p, x, z, r * k, (list === chapels ? 7.1 : 3.7) * k);
       if (list === chapels) w.halos.push([p.x + x, k * 2.86, p.z + z, k * 3.414, 0x77d9ff]);
     };

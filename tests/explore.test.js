@@ -46,6 +46,7 @@ test('each court uses its own realm on a repeatable walk without updating the cr
       assert.equal(trip.node, node.id);
       assert.equal(trip.pal, node.pal);
       const lay = islands(trip);
+      assert.equal(lay.walking, true);
       assert.equal(lay.court, site.boss);
       assert.equal(lay.realm, id);
       assert.deepEqual(lay.P, first.P, node.id);

@@ -2,6 +2,7 @@
 // fixed to the broken perimeter columns, beyond the fighting circle.
 import { TAU, box, cyl, tor, ico, rng } from './gfx.js';
 import { Kit, place } from './props.js';
+import { landmark } from './landmarks.js';
 import { paving, release, medallion, put, copies } from './terrace_parts.js';
 import { slab, span, canStand, base, brazier, burn, flat } from './realm_stone.js';
 import { pier, arcade, stands, tie, windlass, diadem, white, soot, dark, old, bronze, gold } from './scorched.js';
@@ -184,8 +185,12 @@ export function build(w, image) {
         }
       } else if (p.stop && index === 4) {
         // A split ring on edge, a fallen section, and the empty socket.
-        K.put(diadem(1.32), place(-10.842, .11, .33, PI / 2, 1, .14));
-        K.put(diadem(.89), place(-10.842, .11, .33, PI / 2, 1, .14, PI - .91));
+        if (landmark(w, 'unsettingRing', p.x - 10.842, p.z + .33, 1.13, .93))
+          base(w, p, -10.842, .33, 2.86, 8.05);
+        else {
+          K.put(diadem(1.32), place(-10.842, .11, .33, PI / 2, 1, .14));
+          K.put(diadem(.89), place(-10.842, .11, .33, PI / 2, 1, .14, PI - .91));
+        }
         K.put(diadem(1.39), place(-3.544, .132, 1.43, 0, .89, -PI / 2, 2.187));
         for (const s of sides) {
           breakage(-11.218, s * 7.592, 2.254);

@@ -1,6 +1,23 @@
 # Realm landmarks
 
-Twelve props for eight realms, drawn from the paintings in [REALMS.md](../REALMS.md). Each realm has a bundle of its own. None is placed or registered: the game does not load them yet.
+Explore the twelve landmarks in realms 5–12. Each walk loads its own models and textures. The [realm guide](../REALMS.md) lists the original paintings in the separate concept archive.
+
+## Where to find them
+
+With the [local game running](../../../README.md#run-it), open a link below or pick the named stop on the map. Use Look to walk around a model at ground level.
+
+| Realm | Stops in Explore |
+| --- | --- |
+| Silent Sea | [Wrecked bow at The broken keel](http://localhost:8000/?explore=sea&at=3), [bell buoy at The shallows](http://localhost:8000/?explore=sea&at=4), [pearl shrine in The vault](http://localhost:8000/?explore=sea&at=7) |
+| Court of Hours | [Clock in The galleria](http://localhost:8000/?explore=hours&at=4), [broken hand at The sundial](http://localhost:8000/?explore=hours&at=5), [hourglass in The vault](http://localhost:8000/?explore=hours&at=8) |
+| Ivory Throne | [The kneeling guard](http://localhost:8000/?explore=ivory&at=2) |
+| Foundry of Wings | [The first pour](http://localhost:8000/?explore=foundry&at=2) |
+| Archive of Names | [The great press](http://localhost:8000/?explore=archive&at=5) |
+| Winter Basilica | [The glacier crypt](http://localhost:8000/?explore=winter&at=5) |
+| Garden of Eclipses | [Twin suns](http://localhost:8000/?explore=garden&at=2) |
+| The Unsetting | [The broken crown](http://localhost:8000/?explore=unsetting&at=5) |
+
+## Model dimensions
 
 | Realm | Bundle (`js/mesh/`, `art/prop/`) | Prop | Width × height × depth, m | Triangles | Moves by itself |
 |---|---|---|---|---|---|
@@ -19,11 +36,9 @@ Twelve props for eight realms, drawn from the paintings in [REALMS.md](../REALMS
 
 Metres, from the middle of the base, +z towards the middle of the court. Roots, ice and rubble go up to 20 cm below the ground on purpose, and the keel of the prow 48 cm.
 
-## To put one in the game
+## How the game loads them
 
-1. Add its line to `FETCH` in `js/realmprops.js`, for example `archive: () => import('./mesh/props_archive.js')`. The sheet `art/prop/archive.webp` is then found by name.
-2. Run `node tools/preload.mjs`.
-3. `await fetchProps('archive')`, then `prop('archivePress')`. The moving parts are children by name, about their own pivots.
+`js/realmprops.js` registers the bundles. Each realm builder chooses the position and collision footprint, then calls `landmark` in `js/landmarks.js`. If a bundle fails to load, the builder keeps the original scenery. The landmarks only appear on Explore walks, outside the fighting circles. Run `node tools/preload.mjs` after a change. [The browser playtest](../../../tools/realm-playtest.mjs) checks the models, routes and arena rims.
 
 Pivots, axes, ranges and the places for light, steam and embers are in `tools/propsockets_<bundle>.json`.
 
@@ -38,7 +53,7 @@ Pivots, axes, ranges and the places for light, steam and embers are in `tools/pr
 
 ## Pictures
 
-`review/` was taken in the running game on a ruler's floor, with its camera, light and film, on a wide screen and on a phone (`-phone`). The props are at their built size and only stood there for the picture. The ruler and its opening blows are hidden.
+The separate archive contains wide and phone views under `concept-art/realms/landmarks/review/`. The review tool temporarily puts each model at full scale on a ruler’s floor, with combat hidden. Use the walk links above to see the final placements.
 
     python3 tools/skin_realms.py                        # the sheets
     node tools/props.mjs sea hours archive ivory foundry winter garden unsetting

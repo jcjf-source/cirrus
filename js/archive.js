@@ -2,6 +2,7 @@
 // The long southern shortcut looks straight through to the press bed.
 import { rng, cyl, box, tor } from './gfx.js';
 import { Kit, lathe, place } from './props.js';
+import { landmark } from './landmarks.js';
 import { pierced, tapers } from './gothic.js';
 import { chain, spar } from './rigging.js';
 import { put, paving, release, copies, medallion } from './terrace_parts.js';
@@ -108,6 +109,10 @@ export function build(w, image, scroll) {
     };
     const machine = (x, z, yaw, k) => {
       if (!canStand(w, p, x, z, k * 3.16)) return;
+      if (p.stop && index === 4 && landmark(w, 'archivePress', p.x + x, p.z + z, yaw, k * 1.19)) {
+        base(w, p, x, z, k * 3.11, k * 7.9);
+        return;
+      }
       press(p.x + x, p.z + z, yaw, k);
       base(w, p, x, z, k * 3.464, k * 9.12);
       if (!p.boss) base(w, p, x + sin(yaw) * 3.74 * k, z + cos(yaw) * 3.74 * k, k * 1.947);

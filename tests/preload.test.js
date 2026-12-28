@@ -26,10 +26,12 @@ test('preloads and imports identify the same local modules on a subpath, includi
     assert.ok(links.includes(imports['./js/' + file + '.js'].slice(2)), file);
   }
   assert.ok(imports['./js/mesh/foe_usher.js']);
-  for (const tier of ['pit', 'duskborn', 'sovereign', 'props_lamps', 'props_stair', 'sockets_lamps', 'sockets_stair']) {
+  const scenery = ['lamps', 'stair', 'sea', 'hours', 'ivory', 'foundry', 'archive', 'winter', 'garden', 'unsetting'];
+  for (const tier of ['pit', 'duskborn', 'sovereign', 'sockets_lamps', 'sockets_stair', ...scenery.map(id => 'props_' + id)]) {
     const module = imports['./js/mesh/' + tier + '.js'];
     assert.ok(module && !links.includes(module.slice(2)), tier + ' should load on demand');
   }
+  assert.ok(!links.includes(imports['./js/landmarks.js'].slice(2)));
   for (const part of ['stage', 'floor', 'motion', 'path', 'visibility']) {
     const module = imports['./js/night_' + part + '.js'];
     assert.ok(module && !links.includes(module.slice(2)), part + ' should wait for a night realm');

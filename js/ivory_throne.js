@@ -2,6 +2,7 @@
 // aisle. A right turn takes the visitor out to the scales and the board.
 import { T, TAU, box, cyl, tor, cone, sph } from './gfx.js';
 import { Kit, sheet, place, lathe } from './props.js';
+import { landmark } from './landmarks.js';
 import { pierced, pinnacle } from './gothic.js';
 import { chain } from './rigging.js';
 import { clearOfExits } from './footprint.js';
@@ -256,7 +257,9 @@ export function build(w, image, runner) {
           // let a walker leave the runner and inspect the shields.
           for (const x of [7.24, 12.43]) for (let j = 0; j < 6; j++) {
             const z = (j - 2.5) * 3.31;
-            guard(s * x, z, -1.046 * s, 1.056);
+            if (x === 7.24 && j === 5 && landmark(w, 'ivoryKnight', p.x + s * x, p.z + z, -.72 * s, .78))
+              base(w, p, s * x, z, 1.31, 2.94);
+            else guard(s * x, z, -1.046 * s, 1.056);
           }
           for (const z of [-11.09, 0, 11.09]) brazierAt(s * 16.19, z, .997);
           for (const z of [-10.81, 10.81]) brazierAt(s * 4.72, z, .89);

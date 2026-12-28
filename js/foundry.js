@@ -2,6 +2,7 @@
 // casting floor. The quench water keeps to the eastern run.
 import { TAU, box, cyl, tor, rng } from './gfx.js';
 import { Kit, place } from './props.js';
+import { landmark } from './landmarks.js';
 import { chain, spar } from './rigging.js';
 import { rim as radius } from './footprint.js';
 import { paint, stone, paving, release, put, copies, medallion } from './terrace_parts.js';
@@ -130,8 +131,23 @@ export function build(w, image) {
   const vane = wing(), wings = panoply(vane), forge = furnace(), frame = arch();
   const stacks = [], portals = [], castings = [];
 
-  function pour(p, K, x, z, yaw, k, cool, run) {
+  function pour(p, K, x, z, yaw, k, cool, run, crucible = false) {
     const at = d => [p.x + x + sin(yaw) * d * k, p.z + z + cos(yaw) * d * k];
+    if (crucible && landmark(w, 'foundryCrucible', p.x + x, p.z + z, yaw, k)) {
+      base(w, p, x, z, k * 2.76, k * 3.76);
+      // Start at the painted spout, with the same drain as the tall furnace.
+      const [a, b] = at(.98), [c, d] = at(2.59);
+      flow.pour(a, 1.12 * k, b, yaw, .67 * k, 1.61 * k, 1.1 * k, cool);
+      flow.heat(c, .11, d, .8 * k, cool);
+      flow.pool(c, .057, d, 1.04 * k, cool);
+      w.lamps.push([c, 1.28 * k, d, 1.81 * k, 0, cool ? 0x68d3f5 : 0xff671d]);
+      const len = run - 2.55 * k, [u, v] = at(2.55 + len / (2 * k));
+      if (len > 0) {
+        flow.stream(u, .046, v, yaw, 1.39 * k, len, cool);
+        grating(K, u - p.x, v - p.z, yaw, 1.39 * k, len);
+      }
+      return;
+    }
     stacks.push(place(p.x + x, 0, p.z + z, yaw, k));
     base(w, p, x, z, k * 2.64, k * 10);
     if (p.boss) K.add(cyl(3.72, 4.15, 9, 12), skin.wall, { p: [x, -4.51, z], tex: ['ashlar'] });
@@ -257,7 +273,7 @@ export function build(w, image) {
             const x = s * p.r * .84, z = index === 1 ? 2.69 : 0;
             if (canStand(w, p, x, z, 2.54)) {
               const d = hypot(x, z);
-              pour(p, K, x, z, Math.atan2(-x, -z), index === 5 ? 1.18 : .936, cool, d - r + .32);
+              pour(p, K, x, z, Math.atan2(-x, -z), index === 5 ? 1.18 : .936, cool, d - r + .32, index === 1 && s < 0);
             }
           }
           if (index === 2) hammer(-8.14, s * 6.85, s > 0 ? 2.28 : .81);

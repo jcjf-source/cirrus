@@ -53,6 +53,8 @@ The address updates when you select a stop, arena or view. Try [the ship graveya
 | [The Garden of Eclipses](http://localhost:8000/?explore=garden) | Curved paths around a central glasshouse |
 | [The Unsetting](http://localhost:8000/?explore=unsetting) | Split approaches to a scorched solar ring |
 
+The [landmark guide](docs/realms/landmarks/README.md#where-to-find-them) links directly to the twelve new models on these walks.
+
 ## Try the campaign
 
 The player campaign has **two realms, 24 sites and 10 bosses**. Florimond, ruler of the Painted Orchards, ends the campaign. Both realms stay open for unfinished paths, bounties, secrets and rematches. A crew saved beyond the Orchards boards the ship. Autosave and export keep its previous voyage until you choose a new one.

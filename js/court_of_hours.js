@@ -2,8 +2,9 @@
 // round the exposed movement. The last fighting floor is always circular.
 import { TAU, box, tor, cyl, sph, cone } from './gfx.js';
 import { Kit, place } from './props.js';
+import { landmark } from './landmarks.js';
 import { outline, put, paving, release, between } from './terrace_parts.js';
-import { onCrossing, floorAt } from './footprint.js';
+import { clearOfExits, onCrossing, floorAt } from './footprint.js';
 import { marble, dial, plaza } from './hours_floor.js';
 import { architecture, arch, pillar, plinth, spire } from './hour_masonry.js';
 import { bronze, gilt, gold, cast, slate, gear, wheel, clock, armillary, pendulum } from './clockwork.js';
@@ -136,11 +137,16 @@ export function build(w, image) {
     } else if (vault) {
       const [x, z] = position(PI, 1.88);
       if (clear(x, z, 2)) {
-        const pedestal = new Kit();
-        plinth(pedestal);
-        K.put(pedestal, place(x, 0, z));
-        w.solids.push({ x: p.x + x, z: p.z + z, r: .94 });
-        armillary(w, p.x + x, 4.18, p.z + z, 2.68);
+        if (landmark(w, 'hoursGlass', p.x + x, p.z + z, -.26, .93)) {
+          w.solids.push({ x: p.x + x, z: p.z + z, r: 1.72 });
+          w.ao(p.x + x, p.z + z, 2.54, .68);
+        } else {
+          const pedestal = new Kit();
+          plinth(pedestal);
+          K.put(pedestal, place(x, 0, z));
+          w.solids.push({ x: p.x + x, z: p.z + z, r: .94 });
+          armillary(w, p.x + x, 4.18, p.z + z, 2.68);
+        }
       }
     } else if (!index) {
       for (const s of [-1, 1]) placeSpire(s * 2.16, false);
@@ -159,13 +165,24 @@ export function build(w, image) {
       if (index === 3) {
         wheel(w, gears.main, p.x + 12.64 * side, 5.56, p.z, 4.97, .137, -side * PI / 2);
         arcade(w, p, 0, 14, 5.86, 6.01, true, 2);
+        const x = side * 7.44, z = -5.24;
+        if (clear(x, z, 2) && landmark(w, 'hoursClock', p.x + x, p.z + z, -side * .84)) {
+          w.solids.push({ x: p.x + x, z: p.z + z, r: 1.85 });
+          w.ao(p.x + x, p.z + z, 2.87, .66);
+          taken.push([x, z]);
+        }
       }
       for (const s of [-1, 1]) {
         placeSpire(s * 2.29, true);
         placeSpire(s * .79, false);
       }
     } else if (index === 4) {
-      gnomon(w, p);
+      const x = -6.72, z = -4.92;
+      if (clearOfExits(p, x, z, 4.1) && landmark(w, 'hoursGnomon', p.x + x, p.z + z, .69, 1.07)) {
+        w.solids.push({ x: p.x + x, z: p.z + z, r: 3 });
+        w.ao(p.x + x, p.z + z, 4.1, .67);
+        taken.push([x, z]);
+      } else gnomon(w, p);
       for (let i = 0; i < 8; i++) placeSpire((i + .5) * PI / 4, true);
     } else {
       for (const s of [-1, 1]) {
