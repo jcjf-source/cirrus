@@ -1,3 +1,5 @@
+import { T } from './gfx.js';
+
 // Only the walking tour can orbit the hero. Movement and rolls still take
 // their direction from the screen, including keys held while turning.
 export function turnInput(input, angle) {
@@ -31,9 +33,24 @@ export function sightDistance(p, screens, radius, yaw, pitch) {
 }
 const lift = pitch => (1 - Math.sin(pitch)) ** 1.5 * .347;
 
+// The view a stage was painted from (painted() in js/hall_plan.js), moved along with the hero. `home` is where he stands when nothing is
+// moved. A level camera with a shifted lens. mix: 1 the painting, 0 whatever the camera was before.
+const eye = { p: new T.Vector3(), q: new T.Quaternion(), up: new T.Vector3(0, 1, 0) };
+export function paintedView(camera, shot, dx, dy, dz, mix = 1) {
+  const k = Math.max(1, 1.6 / camera.aspect); // a narrow screen sees less to either side, but not as little as it would
+  eye.p.set(shot.eye.x + dx, shot.eye.y + dy, shot.eye.z + dz);
+  eye.q.setFromAxisAngle(eye.up, -shot.yaw);
+  camera.position.lerp(eye.p, mix);
+  camera.quaternion.slerp(eye.q, mix);
+  camera.fov += (Math.atan(Math.tan(shot.fov * Math.PI / 360) * k) * 360 / Math.PI - camera.fov) * mix;
+  camera.setViewOffset(camera.aspect, 1, 0, shot.shift / 2 / k * mix, camera.aspect, 1); // it takes its shape from the first two
+}
+
 export function lookout(g, ui, button, hint, changed) {
   const view = g.r.domElement;
   let active = false, yaw = 0, pitch, radius, drag, distance, last;
+  // The painted view holds until the walker turns the camera or leaves the painted room.
+  let shot = false, mix = 0;
   // The tower over the Thousand Lamps needs more room and more sky than most.
   const tower = () => g.world.night?.realm === 'lamps';
   const hall = () => g.world.lay.view; // a painted stage has a view of its own
@@ -46,12 +63,15 @@ export function lookout(g, ui, button, hint, changed) {
   function set(on, scenic = true) {
     stop();
     turnInput(g.in, -yaw);
-    yaw = scenic && hall()?.yaw || 0;
+    shot = scenic && !!hall()?.shot;
+    if (shot) mix = 1;
+    yaw = scenic ? shot ? -hall().shot.yaw : hall()?.yaw || 0 : 0;
     turnInput(g.in, yaw);
     pitch = scenic ? hall() ? hall().pitch : tower() ? .1 : .29 : g.practice.wide ? 1.06 : .8;
     radius = scenic ? hall() ? hall().radius : tower() ? 21 : 17 : g.practice.wide ? 40 : 19;
     distance = null;
     active = on;
+    if (!on && g.cam.view) g.cam.clearViewOffset();
     button.setAttribute('aria-pressed', on);
     view.classList.toggle('looking', on);
     if (on) hint(ui.i.touch
@@ -74,6 +94,7 @@ export function lookout(g, ui, button, hint, changed) {
       drag = first;
       view.classList.add('turning');
     }
+    if (dx || dy) shot = false;
     const a = dx * Math.PI / Math.min(680, innerWidth);
     turnInput(g.in, a);
     yaw += a;
@@ -89,6 +110,7 @@ export function lookout(g, ui, button, hint, changed) {
       set(true, false);
       changed();
     }
+    shot = false;
     const dy = e.deltaY * (e.deltaMode ? 18 : 1);
     radius = Math.max(6, Math.min(44, radius * Math.exp(Math.max(-.4, Math.min(.4, dy * .0018)))));
   }, { passive: false });
@@ -109,22 +131,39 @@ export function lookout(g, ui, button, hint, changed) {
     stop,
     reset() { if (active) set(false); },
     start() { set(true); },
-    jump() { distance = null; },
+    // to room number i: back to the view it was painted from, if it is the painted one
+    jump(i) {
+      if (active && hall()?.shot && i === hall().room) return set(true);
+      shot = false;
+      mix = 0;
+      distance = null;
+    },
+    get painted() { return shot; },
+    // straight to a chosen view, for comparing pictures
+    look(to, tilt, far) { set(true, false); yaw = to; pitch = tilt; radius = far; mix = 0; distance = null; },
     toggle() { button.click(); },
     frame(camera) {
       // At a low angle, place the player below the centre of the frame
       // to leave room for the spires, wings and beacon at the horizon.
-      const { x, z } = g.p;
+      const { x, z } = g.p, rise = g.rise || 0;
       const target = sightDistance(g.p, g.world.screens, radius, yaw, pitch);
       const t = g.rt || 0;
       if (distance == null) distance = target;
       else distance += (target - distance) * (1 - Math.exp(-(target < distance ? 23 : 7) * (t - last)));
+      const passed = Math.min(.1, Math.max(0, t - last));
       last = t;
       const y = Math.min(.408 * distance, 1.23 + lift(pitch) * distance + above());
       const d = distance * Math.cos(pitch);
       camera.fov = 55 + Math.max(0, 1 - camera.aspect) * 18;
-      camera.position.set(x + d * Math.sin(yaw), y + distance * Math.sin(pitch), z + d * Math.cos(yaw));
-      camera.lookAt(x, y, z);
+      camera.position.set(x + d * Math.sin(yaw), rise + y + distance * Math.sin(pitch), z + d * Math.cos(yaw));
+      camera.lookAt(x, rise + y, z);
+      const view = hall();
+      if (shot && (!view?.shot || g.world.platformAt(x, z) !== view.room)) shot = false;
+      if (!shot) mix = Math.max(0, mix - passed / .8);
+      if (view?.shot && mix > 0) {
+        const p = g.world.lay.P[view.room], [hx, hz] = p.enter ?? [0, 0];
+        paintedView(camera, view.shot, x - p.x - hx, rise - p.y, z - p.z - hz, mix * mix * (3 - 2 * mix));
+      } else if (camera.view) camera.clearViewOffset();
       camera.updateProjectionMatrix();
     },
   };

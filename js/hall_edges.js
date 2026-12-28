@@ -68,8 +68,8 @@ export function boundary(loops){
 export function outlines({P,B}){
   const loops=P.map(p=>p.hull.map(h=>[p.x+h.nx*h.d+h.nz*h.lo,p.z+h.nz*h.d-h.nx*h.lo]).reverse());
   for(const b of B){
-    const a=P[b.a],c=P[b.b],x=c.x-a.x,z=c.z-a.z,f=b.w/hypot(x,z);
-    loops.push([[a.x+z*f,a.z-x*f],[c.x+z*f,c.z-x*f],[c.x-z*f,c.z+x*f],[a.x-z*f,a.z+x*f]]);
+    const [x,z]=b.d,f=b.w,[u,v]=b.A,[p,q]=b.C;
+    loops.push([[u+z*f,v-x*f],[p+z*f,q-x*f],[p-z*f,q+x*f],[u-z*f,v+x*f]]);
   }
   return loops;
 }

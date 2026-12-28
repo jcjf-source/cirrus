@@ -56,10 +56,11 @@ function sockets(w, data, { x, y, z, scale, yaw, scaleX }, dim = 1, far = 1) {
       w.glints.push([sx, sy, sz, 0.74, y, 0xce6072]);
     }
   }
+  const g = w.lay.ground?.(x, z), floor = g === undefined ? (y > 2 ? 0 : y) : y - g > 0 && y - g < 2 ? y : g;
   // A shelf of tiny candles shares one pool and at most one nearest point light.
   if (cluster) {
     const intensity = Math.min(1.1, 0.29 + (lamps ? 0.12 : 0.079) * bright) * dim;
-    (bright > 1.5 && dim === 1 ? w.lamps : w.glints).push([...cluster, intensity, y > 2 ? 0 : y, lamps ? 0xffcb84 : 0xffc588]);
+    (bright > 1.5 && dim === 1 ? w.lamps : w.glints).push([...cluster, intensity, floor, lamps ? 0xffcb84 : 0xffc588]);
   }
 }
 
@@ -166,7 +167,7 @@ export function nightStage(w, realm, records, tile) {
     }
     else balconies(S, onDeck, p.gallery);
   }
-  return { realm, place, court, flush, update, prepare: visibility.prepare,
+  return { realm, records, place, court, flush, update, prepare: visibility.prepare,
     floor: plan => nightFloor(w, plan, tile), ...nightPath(w, realm, place, tile) };
 }
 
