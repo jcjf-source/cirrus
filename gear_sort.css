@@ -28,6 +28,17 @@
 #gear-wanted .report-top img { width: 36px; height: 36px; }
 .want-body { padding: 14px clamp(14px, 3vw, 30px) 24px; min-height: 0; flex: 1; }
 .want-body p { margin: 0 0 12px; line-height: 1.45; }
+.want-rules { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.want-rules select, #sort-rule {
+  min-width: 0; flex: 1; border: 1px solid #927344; padding: 5px 8px;
+  font: 15px/1.3 var(--serif); color: #ffe7ae; background: #100e14;
+  min-height: 42px; text-overflow: ellipsis; touch-action: manipulation;
+}
+.want-rules select:disabled { opacity: 1; }
+.want-rules select:focus-visible, #sort-rule:focus-visible { outline: 2px solid var(--rose); }
+.want-rules button { padding: 6px 12px; min-height: 42px; font-size: 15px; }
+#want-summary { color: #b7ddd2; }
+#sort-rule { flex: 0 1 116px; min-width: 79px; padding-inline: 4px; min-height: 37px; font-size: 14px; }
 .want-presets, .want-chosen, .want-foot, .sort-find { display: flex; gap: 7px; align-items: center; }
 .want-presets, .want-chosen { flex-wrap: wrap; margin-bottom: 12px; }
 .want-presets span { color: #d5c6b2; margin-right: 6px; }
@@ -339,6 +350,9 @@
   #gear-wanted .report-top h2 { font-size: 19px; }
   #gear-wanted .report-top img, .want-presets > span { display: none; }
   .want-body { padding-top: 9px; }
+  .want-rules select { font-size: 14px; padding-inline: 5px; }
+  .want-rules button { font-size: 14px; padding-inline: 8px; }
+  #sort-rule { flex-basis: 91px; font-size: 13px; }
   .want-presets, .want-chosen { gap: 5px; }
   .want-presets button, .want-chosen button { font-size: 14px; padding-inline: 9px; }
   #want-stats label { padding: 7px; gap: 7px; font-size: 13px; }
@@ -445,6 +459,7 @@
 }
 @media (max-width: 539px) {
   .finder-choices .finder-want { flex-basis: 100%; }
+  .finder-choices .finder-rules { display: flex; align-items: center; flex-basis: 100%; gap: 8px; }
   .finder-summary { display: block; }
   .finder-summary > div:first-child { display: flex; justify-content: space-between; flex-wrap: wrap; }
   .finder-summary .roll-delta { padding-bottom: 0; }
@@ -472,6 +487,7 @@
   .finder-foot { flex-direction: column; }
   #finder-status { max-height: 2.6em; overflow-y: auto; }
   .finder-choices .finder-want { flex-basis: auto; }
+  .finder-choices .finder-rules { flex-basis: 0; }
   .finder-choices label:not(.finder-want) { display: block; font-size: 0; }
   #roll-finder .finder-want { font-size: 13px; }
 }

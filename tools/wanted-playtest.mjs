@@ -64,7 +64,9 @@ export function wantedPlaytest() {
     const full = blade(), blocked = drop(full);
     collect(blocked);
     check(blocked.bagBlocked && g.loot.length === 1 && !onIsland(s, full), 'failed to exercise the full bag path');
-    g.setWanted(rule);
+    const helmet = { slot: 'helm', stats: ['life'], needed: 1, minimum: 50, rarity: 2 };
+    g.setWanted({ ...helmet, also: [rule] });
+    check(!matchesRoll(helmet, full) && matchesRoll(s.wanted, full), 'did not match the second rule independently');
     g.setSift(3);
     check(!blocked.bagBlocked && !blocked.sift && onIsland(s, full), 'old full bag blocked a new match');
     collect(blocked);

@@ -5,7 +5,7 @@ import { skillPreview } from './skill_rules.js';
 import { buildAt } from './loadouts.js';
 import { gearIndex, draftGear, canStage, stagePiece, saveDrafts } from './build_draft.js';
 import { gearCheckpoint } from './inventory.js';
-import { wanted } from './wanted.js';
+import { wanted, matchesRoll } from './wanted.js';
 
 const hits = ['fissure', 'whirl', 'leap', 'chain', 'night'];
 export const ROLL_GOALS = {
@@ -53,7 +53,7 @@ function suggestions(stock, index, goal, wantedOnly, finds) {
   if (goal === 'armour' && before.naked) return { reason: 'Naked to the Sky removes all armour. Choose another stat.' };
   if (hits.includes(goal) && SKILLS[goal].lvl > hero.lvl) return { reason: SKILLS[goal].name + ' unlocks at level ' + SKILLS[goal].lvl + '.' };
   const groups = new Map();
-  let locked = 0, ambiguous = 0, copies = 0;
+  let locked = 0, ambiguous = 0, excluded = 0, copies = 0;
   for (const { it, slot, place } of stock.rows.values()) {
     if (finds && (place === 'worn' || !finds.has(it))) continue;
     const old = outfit.gear[slot];
@@ -61,7 +61,9 @@ function suggestions(stock, index, goal, wantedOnly, finds) {
     copies++;
     if (old.locked || it.locked) { locked++; continue; }
     if (!canStage(stock, old) || !canStage(stock, it)) { ambiguous++; continue; }
-    if (wantedOnly && !wanted(hero, it)) continue;
+    // True covers every active rule. A selected rule narrows the search
+    // without changing what the hero protects elsewhere.
+    if (wantedOnly && !matchesRoll(wantedOnly === true ? hero.wanted : wantedOnly, it)) { excluded++; continue; }
     if (!groups.has(slot)) groups.set(slot, [old]);
     groups.get(slot).push(it);
   }
@@ -90,7 +92,7 @@ function suggestions(stock, index, goal, wantedOnly, finds) {
     const it = picks[slot], old = outfit.gear[slot], place = stock.rows.get(it).place;
     return Object.freeze({ slot, it, old, place, match: wanted(hero, it) });
   });
-  return { outfit, rows: Object.freeze(rows), copies, locked, ambiguous, goal, before, start, build, draft, stats, measure };
+  return { outfit, rows: Object.freeze(rows), copies, locked, ambiguous, excluded, goal, before, start, build, draft, stats, measure };
 }
 
 // A lower-scoring item in the current outfit can be a winner for a
@@ -127,7 +129,7 @@ export function buildUpgrades(hero, pickup, finds) {
 export function findRolls(hero, index = null, goal = 'worth', wantedOnly = false, finds) {
   const result = suggestions(gearIndex(hero), index, goal, wantedOnly, finds);
   if (!result || result.reason) return result;
-  const { outfit, rows, copies, locked, ambiguous, before, start, build, draft, stats, measure } = result;
+  const { outfit, rows, copies, locked, ambiguous, excluded, before, start, build, draft, stats, measure } = result;
   const unchanged = gearCheckpoint(hero);
   let pending = true;
   const sameBuild = () => !build || buildAt(hero, index) === build;
@@ -179,5 +181,5 @@ export function findRolls(hero, index = null, goal = 'worth', wantedOnly = false
     }
     return { chosen, change: { ...outfit, gear: { ...gear } }, after, end, improves, apply };
   }
-  return { outfit, rows, copies, locked, ambiguous, goal, before, start, build, current, preview };
+  return { outfit, rows, copies, locked, ambiguous, excluded, goal, before, start, build, current, preview };
 }

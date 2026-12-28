@@ -1,7 +1,7 @@
 // The two columns use actual rolled numbers. Normalising copies applies
 // the same forge raise on disposable items and removes both temper bonuses.
 import { BAG_SIZE, colorOf, itemLines, statsOf, temperMul } from './items.js';
-import { affixName, affixNumber, quality, wantedLine } from './wanted.js';
+import { affixName, affixNumber, matchesRoll, quality, wantedLine, wantedRules } from './wanted.js';
 import { crafted } from './inventory.js';
 import { baseRoll } from './gear_copies.js';
 import { canImprove, forgeQuote, fullTarget } from './forge_plan.js';
@@ -135,6 +135,10 @@ export function copyDetails(ui, row) {
     .map(l => `<p class="${l.kind}${l.on ? ' on' : ''}">${l.text}</p>`).join('');
   const tags = [placeName[place], group.rows.length > 1 && group.rows.length + ' copies',
     build && 'In build', it.locked && 'Locked', learn ? 'Learn on scrap' : it.myth && h.codex[it.myth] && 'Remembered'].filter(Boolean);
+  if (h.wanted?.also && row.match) {
+    const ids = wantedRules(h.wanted).flatMap((r, i) => matchesRoll(r, it) ? [i + 1] : []);
+    tags.push((ids.length === 1 ? 'Wanted rule ' : 'Wanted rules ') + ids.join(', '));
+  }
   return `<div class="roll-head" style="--c:${colorOf(it)}">${ui.icon(it)}
       <div><span>${tags.join(' · ')}</span>${ui.head(it)}</div></div>
     ${row.betterFor ? `<div class="roll-builds">Better rolls for ${row.betterFor.map(b =>

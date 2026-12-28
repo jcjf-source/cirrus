@@ -85,7 +85,7 @@ Turn on **Send spare copies to the hold** under Gear’s pickup rules to keep we
 
 Choose **Better rolls** in Manage gear or on a saved build. Pick the outfit you want to improve. The finder checks the whole bag, the hold and worn gear using that outfit’s stars and skill forms. Only copies of the same original mythic or the same set piece qualify. An imprinted rare keeps its own identity. Locks and ambiguous item numbers are skipped on both sides.
 
-- Pick gear score, sword DPS, life, armour or a specific skill hit. A skill comparison uses one direct hit before criticals. **Wanted only** limits replacements to your [wanted rolls](#wanted-rolls).
+- Pick gear score, sword DPS, life, armour or a specific skill hit. A skill comparison uses one direct hit before criticals. **Wanted only** limits replacements to your [wanted rolls](#wanted-rolls). With multiple rules, you can look for any match or focus on one rule. The finder keeps the rule and voyage you selected in Manage gear.
 - Check the projected total and open **Compare rolls** to see each affix. Untick any swap to keep the old piece. **Compare stats** shows how all the changes work together. The finder revisits earlier choices when a stat reaches its cap. Its suggestions are estimates and can miss combinations that require several changes at once.
 - **Equip** swaps each old piece into the exact place its replacement came from, even with a full bag. **Update build** edits only that saved outfit. Neither action costs shards or scraps gear. Use **Undo** before closing the window to restore the previous choices.
 
@@ -99,11 +99,13 @@ Select **Plan upgrades** in **Manage gear** or at the forge to work on one piece
 
 ## Wanted rolls
 
-Open **Wanted rolls** under Gear’s pickup rules or in **Manage gear**. Each hero can save one preference. It starts off. Pick up to four affixes and how many must match. For example, choose **Boss damage**, set **Per affix** to **Top quarter**, and leave **Match** at **At least 2**. A sword with great critical chance and attack speed now qualifies even if you already own a stronger sword.
+Open **Wanted rolls** under Gear’s pickup rules or in **Manage gear**. Each hero can save up to six rules. They start off. Pick up to four affixes per rule and how many must match. For example, choose **Boss damage**, set **Per affix** to **Top quarter**, and leave **Match** at **At least 2**. A sword with great critical chance and attack speed now qualifies even if you already own a stronger sword.
 
+- Select **+ Rule** for another combination. Each has its own slot, rarity and minimum roll. A piece must satisfy one whole rule. The preview counts a piece once even if it matches several rules and shows the overlap for the rule you’re editing.
+- Use the rule list to switch between drafts. **Remove** takes out the selected draft. **Save all** commits the changes together. Close the window to discard edits. To stop using multiple rules, choose **Turn off all** and confirm.
 - The slot list tells you where a combination can drop. Selecting a slot narrows the available affixes. The preview counts matches in your bag, the hold and on your character before you commit.
 - Only rolled affixes count. The thresholds use the displayed range at each item’s level. Choose **Maximum** for a perfect roll. A base stat, set bonus or mythic power cannot satisfy the rule.
-- A gold star marks matches. Choose **Wanted** in the bag, hold or manager to find them. In the manager, **Show affix ranges** reveals each line’s minimum and maximum alongside the comparison.
+- A gold star marks matches. Choose **Wanted** in the bag, hold or manager to find them. In the manager, pick a rule to narrow the list. **Show affix ranges** reveals each line’s minimum and maximum alongside the comparison.
 - The game skips matches when scrapping on pickup, suggesting spares or scrapping weaker items in bulk. Manual scrap still works after review. Lock a piece to keep it safe even after you change preferences.
 - A full bag sends a match straight to the hold. The ship also keeps matches left on the island, including drops already on the ground when you save a new preference. Turning the rule off leaves those reservations in place.
 
