@@ -7,6 +7,8 @@ import { glyph, itemArt, omenArt, skillArt } from './icons.js';
 import { numerals } from './build_assign.js';
 import { editBuildGear } from './build_editor.js';
 import { openUpgrades, upgradesAvailable } from './forge_book.js';
+import { canFindRolls } from './gear_rolls.js';
+import { rollFinder } from './roll_finder.js';
 import { starCrest } from './star_preview.js';
 import { sfx } from './audio.js';
 import { openSheet } from './stat_panel.js';
@@ -104,6 +106,7 @@ export function buildBook(ui) {
   const hint = reason || (spill ? `Equipping moves ${spill} ${spill === 1 ? 'item' : 'items'} to the hold.` : '');
   const title = replace || !b ? 'Current equipment' : b.name;
   const editable = !editor && (part === 'all' || part === 'gear');
+  const rolls = editable && b && !reason && canFindRolls(s);
   const tag = editable ? 'button' : 'span';
   const art = Object.keys(SLOTS).map(slot => {
     const it = preview.gear[slot];
@@ -136,7 +139,10 @@ export function buildBook(ui) {
         </div>${notes[part] ? `<p class="build-part-note">${notes[part]}</p>` : ''}` : ''}
         ${hint && !replace ? `<p class="build-hint">${hint}</p>` : ''}
         ${unavailable ? '' : numbers(s, preview)}
-        ${!editor && !unavailable ? `<button id="compare-build" class="quiet">${current ? 'View stats and powers' : 'Compare stats and powers'}</button>` : ''}
+        ${rolls ? `<div class="build-comparisons">
+          <button id="compare-build" class="quiet">${current ? 'Stats and powers' : 'Compare stats'}</button>
+          <button id="better-build" class="quiet" aria-haspopup="dialog">Better rolls</button></div>` :
+          !editor && !unavailable ? `<button id="compare-build" class="quiet">${current ? 'View stats and powers' : 'Compare stats and powers'}</button>` : ''}
         <div class="build-actions-wrap">${action}</div>
         <div id="build-status" role="status" ${state.status ? 'tabindex="0"' : ''} ${state.error ? 'class="build-hint"' : ''}>${state.status || ''}</div>
         ${unavailable ? '' : choices(preview)}
@@ -191,6 +197,11 @@ export function buildBook(ui) {
   };
   for (const button of root.querySelectorAll('#edit-pieces, [data-slot-edit]')) button.onclick = () =>
     editBuildGear(ui, b, button.dataset.slotEdit, saved);
+  if ($('better-build')) $('better-build').onclick = () =>
+    rollFinder(ui, { index: i, done: text => {
+      ui.keep();
+      change({ status: text, error: !!g.saveIssue });
+    } });
   if ($('upgrade-build')) $('upgrade-build').onclick = () =>
     openUpgrades(ui, { preset: { name: b.name, change: view }, done: text => {
       ui.keep();

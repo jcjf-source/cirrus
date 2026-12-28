@@ -4,6 +4,8 @@ import { BAG_SIZE, MYTHICS, SLOTS, colorOf } from './items.js';
 import { itemKey } from './inventory.js';
 import { matchingItems } from './bag_query.js';
 import { gearCopies, toLearn } from './gear_copies.js';
+import { canFindRolls } from './gear_rolls.js';
+import { rollFinder } from './roll_finder.js';
 import { compareRolls, copyDetails, copyTag, number, placeName, rollOptions, wireRollModes } from './gear_compare.js';
 import { reviewGear } from './gear_review.js';
 import { editWanted } from './wanted_panel.js';
@@ -45,7 +47,8 @@ function layout() {
     <div class="sort-body">
       <section class="sort-left">
         <div class="sort-picks">
-          <label><input type="checkbox" id="sort-all"> Select all</label>
+          <label><input type="checkbox" id="sort-all" aria-label="Select all"> <span>Select all</span><b>All</b></label>
+          <button class="quiet" id="sort-better" aria-haspopup="dialog">Better rolls</button>
           <button class="quiet" id="sort-spares">Select spares</button>
           <button id="sort-help" aria-label="How are spares chosen?" aria-expanded="false" aria-controls="sort-hint">?</button>
         </div>
@@ -256,6 +259,7 @@ export function manageGear(ui, { start, closed } = {}) {
     const known = MYTHICS.filter(m => hero.codex[m.id]).length;
     $('known-powers').textContent = `${known}/${MYTHICS.length} powers remembered`;
     $('sort-wanted').textContent = hero.wanted ? 'Edit wanted' : 'Wanted rolls';
+    $('sort-better').hidden = !canFindRolls(hero);
     const place = $('sort-place').value;
     const items = stock.stored.filter(row => !place || place === row.place).map(r => r.it);
     const filtered = matchingItems(hero, items, { slot: $('sort-slot').value, search: search.value })
@@ -287,7 +291,8 @@ export function manageGear(ui, { start, closed } = {}) {
       search.focus();
     };
     list.scrollTop = reset ? 0 : top;
-    $('sort-spares').textContent = (view === 'learn' ? 'One each (' : 'Select spares (') + spares.length + ')';
+    $('sort-spares').textContent = (view === 'learn' ? 'One each (' : 'Spares (') + spares.length + ')';
+    $('sort-spares').setAttribute('aria-label', (view === 'learn' ? 'Select one per power' : 'Select spares') + ' (' + spares.length + ')');
     $('sort-spares').disabled = !spares.length;
     const i = visible.findIndex(row => row.it === focus);
     const selected = list.querySelector(`[data-roll="${i}"]`);
@@ -342,6 +347,11 @@ export function manageGear(ui, { start, closed } = {}) {
   };
   for (const b of views) b.onclick = () => { view = b.dataset.view; draw(true); };
   $('sort-place').onchange = $('sort-slot').onchange = search.oninput = () => draw(true);
+  $('sort-better').onclick = () => rollFinder(ui, { done(text) {
+    if (g.s !== hero || !modal.open) return;
+    changed(text, null, null, true);
+    $('sort-better').focus({ preventScroll: true });
+  } });
   $('sort-wanted').onclick = () => editWanted(ui, () => {
     if (g.s !== hero || !modal.open) return;
     view = hero.wanted ? 'wanted' : 'all';
