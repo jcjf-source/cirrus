@@ -1689,8 +1689,9 @@ export class UI {
       sfx('ui');
     };
     if ($('#manage-gear')) $('#manage-gear').onclick = () => manageGear(this, { start: this.sel });
-    $('#bag-wanted').onclick = () => editWanted(this, () => {
+    $('#bag-wanted').onclick = () => editWanted(this, feedback => {
       this.keep();
+      if (feedback && (g.dev || !g.saveIssue)) this.toast(feedback);
       $('#bag-wanted')?.focus({ preventScroll: true });
     });
     if ($('#open-hold')) $('#open-hold').onclick = () => openHold(this);

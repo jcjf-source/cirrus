@@ -8,7 +8,8 @@ import { wearSuggested, scrapQuote } from './bag_plan.js';
 import { deliverDrops, onIsland, pickedUp, reserveDrop } from './hold.js';
 import { protectedItem, manualOnly, graft, scrapBag, equipStored, unequip } from './inventory.js';
 import { stowDrop } from './gear_copies.js';
-import { wanted, readWanted } from './wanted.js';
+import { wanted, readWanted, wantedRules } from './wanted.js';
+import { lootRoute } from './loot_pin.js';
 
 function setDropSift(drop, sift) {
   drop.sift = sift;
@@ -170,13 +171,17 @@ export const Loot = (Base) =>
       for (const drop of this.loot) delete drop.bagBlocked;
       this.save();
     }
-    setWanted(rule) {
-      if (rule === null) delete this.s.wanted;
-      else {
-        const next = readWanted(rule);
-        if (!next) return false;
-        this.s.wanted = next;
+    setWanted(rule, piece) {
+      const next = rule === null ? null : readWanted(rule);
+      if (rule !== null && !next) return false;
+      if (piece !== undefined) {
+        if (!wantedRules(next).some(r => r.piece === piece)) return false;
+        const pin = lootRoute(this.conquest, 'piece/' + piece);
+        if (!pin) return false;
+        this.s.lootPin = pin.key;
       }
+      if (rule === null) delete this.s.wanted;
+      else this.s.wanted = next;
       // A new preference can rescue a drop already drifting towards the
       // player as shards. Never hide it again if the rule changes.
       for (const l of this.loot) {

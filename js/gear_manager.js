@@ -453,12 +453,12 @@ export function manageGear(ui, { start, closed, finds } = {}) {
     },
   });
   $('sort-better').onclick = () => openRolls(null);
-  $('sort-wanted').onclick = () => editWanted(ui, () => {
+  $('sort-wanted').onclick = () => editWanted(ui, feedback => {
     if (g.s !== hero || !modal.open) return;
     view = hero.wanted ? 'wanted' : 'all';
     $('sort-rule').value = $('sort-place').value = $('sort-slot').value = search.value = '';
     list.scrollTop = 0;
-    changed(hero.wanted ? '' : 'Wanted rolls turned off.', null, null, true);
+    changed(hero.wanted ? feedback : 'Wanted rolls turned off.', null, null, true);
     $('sort-wanted').focus({ preventScroll: true });
   }, {
     source: overview ? null : focus ?? null,

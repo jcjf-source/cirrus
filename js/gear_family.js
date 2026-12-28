@@ -7,7 +7,7 @@ for (const m of MYTHICS) {
   ROLL_TARGETS.set('myth.' + m.id, { ...m, rarity: 3, group: 'Mythics', lines: 4 });
 }
 for (const set of SETS) for (const p of set.pieces) {
-  ROLL_TARGETS.set('set.' + set.id + '.' + p.slot + '.' + p.base, { ...p, rarity: 2, group: set.name, lines: 3 });
+  ROLL_TARGETS.set('set.' + set.id + '.' + p.slot + '.' + p.base, { ...p, set: set.id, rarity: 2, group: set.name, lines: 3 });
 }
 
 export function copyKey(it) {

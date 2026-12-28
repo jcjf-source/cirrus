@@ -1,6 +1,10 @@
 import { AFF, SLOTS, RARITY } from './items.js';
 import { affixName, possibleSlots, MAX_WANTED, MAX_RULES, rollsOn, wantedCounts, wantedDraft, wantedRules, wantedTemplate } from './wanted.js';
 import { ROLL_TARGETS } from './gear_family.js';
+import { lootRoute, pinProgress, piecePool } from './loot_pin.js';
+import { chartName } from './chart_routes.js';
+import { realmById } from './realms.js';
+import { setChance } from './atlas.js';
 import { glyph } from './icons.js';
 import { sfx } from './audio.js';
 
@@ -12,6 +16,28 @@ const sets = {
 const floors = { 0: 'Any roll', 50: 'Top half', 75: 'Top quarter', 100: 'Maximum' };
 const options = list => Object.entries(list).map(([key, text]) => `<option value="${key}">${text}</option>`).join('');
 const pick = (id, title, list) => `<label>${title}<select id="want-${id}">${options(list)}</select></label>`;
+
+function huntingTip(c, hero, route) {
+  const { source, next, kind } = route;
+  const place = chartName(c, source);
+  const step = next !== source ? `Start at ${chartName(c, next)} to reach ${place}. ` : '';
+  const realm = realmById[source.realm].name;
+  if (kind === 'set') {
+    const win = c.records[source.id];
+    const rate = setChance(source, win, true);
+    const odds = rate === 1 ? 'The first win awards a set piece with either sun.' :
+      `Relight for a ${Math.round(100 * rate)}% chance at a set piece.`;
+    const pool = piecePool(hero, route.piece);
+    const pick = !pool.eligible ? `Collect the ${pool.count} missing ${pool.count === 1 ? 'piece' : 'pieces'} before another copy can drop.` :
+      pool.count === 1 ? 'This is the only missing piece.' : `This is one of ${pool.count} possible pieces.`;
+    return { title: place, text: step + odds + ' ' + pick };
+  }
+  return source.boss ? {
+    title: place,
+    text: step + 'If a mythic drops on victory, each unrestricted roll has a 50% chance to target this power.',
+  } : { title: realm, text: (step || `Start at ${place}. `) + 'Local drops favour this mythic.' };
+}
+
 function catalogue() {
   const groups = new Map();
   for (const [key, piece] of ROLL_TARGETS) {
@@ -48,6 +74,7 @@ export function ruleTitle(rule, index) {
 export function editWanted(ui, onSave, { source = ui.sel, initial = 0 } = {}) {
   if (document.getElementById('gear-wanted')) return;
   const g = ui.g, hero = g.s, saved = hero.wanted;
+  const savedPin = hero.lootPin;
   const template = wantedTemplate(source);
   const example = template && ROLL_TARGETS.get(template.piece).name;
   const dialog = document.createElement('dialog');
@@ -70,6 +97,13 @@ export function editWanted(ui, onSave, { source = ui.sel, initial = 0 } = {}) {
         </select>
         ${template ? `<button id="want-use" class="quiet" title="Copy this piece and its affixes into this rule">Use ${example}</button>` : ''}
       </div>
+      <details id="want-route" hidden>
+        <summary id="want-where"></summary>
+        <div>
+          <p id="want-hunt"></p>
+          <button id="want-pin" class="quiet"></button>
+        </div>
+      </details>
       <div class="want-presets"><span>Try</span>${Object.keys(sets).map(key => `<button class="quiet" data-set="${key}">${key}</button>`).join('')}</div>
       <div class="want-limits report-pickers">
         ${pick('slot', 'Slot', { '': 'All slots', ...SLOTS })}
@@ -100,8 +134,25 @@ export function editWanted(ui, onSave, { source = ui.sel, initial = 0 } = {}) {
   const blank = () => ({ stats: [], slot: '', minimum: 0, rarity: 2, needed: 1 });
   const rules = wantedRules(saved);
   if (!rules.length) rules.push(blank());
-  let index = 0, chosen, confirmOff = false, previousMessage;
+  let index = 0, chosen, confirmOff = false, previousMessage, feedback = '';
   const controls = ['slot', 'rarity', 'needed', 'minimum'];
+  function routeInfo(piece, valid) {
+    const route = piece && lootRoute(g.conquest, 'piece/' + piece);
+    $('route').hidden = !route;
+    if (!route) {
+      $('route').open = false;
+      return;
+    }
+    const pinned = route.key === savedPin;
+    const current = !pinned && lootRoute(g.conquest, savedPin);
+    const from = huntingTip(g.conquest, hero, route);
+    const note = current ? ` Replaces the pin for ${pinProgress(hero, current).title}.` : '';
+    $('where').textContent = (pinned ? 'Pinned hunt · ' : 'Where to hunt · ') + from.title;
+    $('hunt').textContent = from.text + note;
+    $('pin').hidden = pinned;
+    $('pin').disabled = !valid;
+    $('pin').textContent = (rules.length > 1 ? 'Save all' : 'Save') + (current ? ' & replace pin' : ' & pin');
+  }
   function load(i) {
     index = i;
     const active = rules[i];
@@ -167,6 +218,7 @@ export function editWanted(ui, onSave, { source = ui.sel, initial = 0 } = {}) {
     $('summary').textContent = `Up to ${MAX_RULES} rules · Choose up to ${MAX_WANTED} affixes per rule.`;
     $('apply').textContent = rules.length > 1 ? 'Save all' : 'Save';
     $('apply').disabled = !rule;
+    routeInfo(piece, !!rule);
     const slots = possibleSlots(stats, +count.value).map(id => SLOTS[id]);
     const note = $('note');
     note.textContent = excluded.length ? `Cannot roll on ${SLOTS[slot].toLowerCase()} · ${excluded.map(affixName).join(', ')}` :
@@ -252,12 +304,16 @@ export function editWanted(ui, onSave, { source = ui.sel, initial = 0 } = {}) {
     search();
   };
   $('close').onclick = () => dialog.close();
-  function apply(rule) {
-    if (g.s !== hero || hero.wanted !== saved) {
-      $('count').textContent = 'Rolls have changed. Reopen Wanted rolls.';
+  function apply(rule, piece) {
+    if (g.s !== hero || hero.wanted !== saved || (piece && hero.lootPin !== savedPin)) {
+      $('count').textContent = 'Gear preferences changed. Reopen Wanted rolls.';
       return;
     }
-    if (!g.setWanted(rule)) return;
+    if (!g.setWanted(rule, piece)) {
+      $('count').textContent = 'Check your rules or reopen Wanted rolls.';
+      return;
+    }
+    if (piece) feedback = ROLL_TARGETS.get(piece).name + ' pinned on the Firmament.';
     sfx(rule ? 'lock' : 'unlock');
     dialog.close('saved');
   }
@@ -282,9 +338,13 @@ export function editWanted(ui, onSave, { source = ui.sel, initial = 0 } = {}) {
     const { rule } = wantedDraft(rules);
     if (rule) apply(rule);
   };
+  $('pin').onclick = () => {
+    const { rule } = wantedDraft(rules), piece = rules[index].piece;
+    if (rule && piece) apply(rule, piece);
+  };
   dialog.onclose = () => {
     dialog.remove();
-    if (g.s === hero && dialog.returnValue === 'saved') onSave();
+    if (g.s === hero && dialog.returnValue === 'saved') onSave(feedback);
   };
   load(rules[initial] ? initial : 0);
   dialog.showModal();
