@@ -5,17 +5,10 @@ import { MYTHICS, raiseItem, statsOf } from './items.js';
 import { crafted, inBuild } from './inventory.js';
 import { wanted } from './wanted.js';
 import { temperLimit } from './forge_plan.js';
+import { buildUpgrades, copyKey } from './gear_rolls.js';
+export { copyKey };
 
 const powers = new Map(MYTHICS.map(m => [m.id, m]));
-
-// An imprinted rare, a trophy and an original mythic can carry the
-// same power. Only the original mythic belongs to its duplicate group.
-export function copyKey(it) {
-  if (!it || it.trophy || it.signature) return null;
-  if (it.set && !it.myth) return 'set.' + it.set + '.' + it.slot + '.' + it.base;
-  const m = powers.get(it.myth);
-  return it.rarity === 3 && m?.slot === it.slot && m.base === it.base && !it.set ? 'myth.' + m.id : null;
-}
 
 export function baseRoll(it, level) {
   const copy = { ...it, temper: 0, st: { ...it.st }, imp: it.imp && { ...it.imp } };
@@ -26,7 +19,7 @@ export function baseRoll(it, level) {
 const best = (rows, key) => rows.reduce((highest, r) =>
   r[key] > highest[key] || r[key] === highest[key] && r.preserving && !highest.preserving ? r : highest);
 
-export function gearCopies(hero, forgeLevel = 0) {
+export function gearCopies(hero, forgeLevel = 0, pickup = null) {
   const score = gear => statsOf(gear, hero.talents, hero.lvl).worth;
   const worn = score(hero.gear);
   const rate = it => score({ ...hero.gear, [it.slot]: it }) / worn;
@@ -52,6 +45,14 @@ export function gearCopies(hero, forgeLevel = 0) {
   for (const it of Object.values(hero.gear)) add(it, 'worn');
   for (const it of hero.bag) add(it, 'bag');
   for (const it of hero.parcel) add(it, 'hold');
+  if (hero.builds?.length && stored.some(r => r.group.rows.length > 1)) {
+    for (const [it, builds] of buildUpgrades(pickup?.owner || hero, pickup?.it)) {
+      const row = byItem.get(it);
+      if (!row || row.place === 'worn') continue;
+      row.betterFor = builds;
+      row.preserving = true;
+    }
+  }
   for (const group of groups.values()) {
     const rows = group.rows;
     if (rows.length < 2) continue;
@@ -102,5 +103,7 @@ export function stowDrop(hero, it, forgeLevel) {
   const bag = hero.bag.filter(match), parcel = hero.parcel.filter(match);
   if (!bag.length && !parcel.length && !match(hero.gear[it.slot])) return false;
   parcel.push(it);
-  return !!gearCopies({ ...hero, bag, parcel }, forgeLevel).byItem.get(it).spare;
+  // The rest of a saved outfit may live outside the comparison group.
+  const full = hero.builds?.length ? { ...hero, parcel: [...hero.parcel, it] } : hero;
+  return !!gearCopies({ ...hero, bag, parcel }, forgeLevel, { owner: full, it }).byItem.get(it).spare;
 }

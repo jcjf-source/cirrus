@@ -1,8 +1,7 @@
 // Compare copies in the actual outfit. The same drop can help a saved
 // build while doing nothing for the gear the player currently wears.
-import { SLOTS, SKILLS, statsOf } from './data.js';
+import { MYTHICS, SLOTS, SKILLS, statsOf } from './data.js';
 import { skillPreview } from './skill_rules.js';
-import { copyKey } from './gear_copies.js';
 import { buildAt } from './loadouts.js';
 import { gearIndex, draftGear, canStage, stagePiece, saveDrafts } from './build_draft.js';
 import { gearCheckpoint } from './inventory.js';
@@ -15,6 +14,16 @@ export const ROLL_GOALS = {
 };
 const above = (a, b) => a > b + Math.max(0.000001, Math.abs(b) * 0.0005);
 
+const originals = new Map(MYTHICS.map(m => [m.id, m]));
+// An imprinted rare, a trophy and an original mythic can carry the
+// same power. Only the original mythic belongs to its duplicate group.
+export function copyKey(it) {
+  if (!it || it.trophy || it.signature) return null;
+  if (it.set && !it.myth) return 'set.' + it.set + '.' + it.slot + '.' + it.base;
+  const m = originals.get(it.myth);
+  return it.rarity === 3 && m?.slot === it.slot && m.base === it.base && !it.set ? 'myth.' + m.id : null;
+}
+
 export function canFindRolls(hero) {
   const seen = new Set();
   for (const it of [...Object.values(hero.gear), ...hero.bag, ...hero.parcel]) {
@@ -25,9 +34,9 @@ export function canFindRolls(hero) {
   return false;
 }
 
-export function findRolls(hero, index = null, goal = 'worth', wantedOnly = false) {
+function suggestions(stock, index, goal, wantedOnly) {
+  const { hero } = stock;
   if (typeof goal !== 'string' || !Object.hasOwn(ROLL_GOALS, goal)) return null;
-  const stock = gearIndex(hero);
   if (stock.rows.size !== Object.keys(hero.gear).length + hero.bag.length + hero.parcel.length) return null;
   const build = index === null ? null : buildAt(hero, index);
   const draft = build && draftGear(stock, build);
@@ -80,6 +89,38 @@ export function findRolls(hero, index = null, goal = 'worth', wantedOnly = false
     const it = picks[slot], old = outfit.gear[slot], place = stock.rows.get(it).place;
     return Object.freeze({ slot, it, old, place, match: wanted(hero, it) });
   });
+  return { outfit, rows: Object.freeze(rows), copies, locked, ambiguous, goal, before, start, build, draft, stats, measure };
+}
+
+// A lower-scoring item in the current outfit can be a winner for a
+// different saved allocation. Protect exactly what Better rolls offers
+// on its default setting, including the effect of simultaneous swaps.
+export function buildUpgrades(hero, pickup) {
+  const upgrades = new Map();
+  if (!hero.builds?.length) return upgrades;
+  const stock = gearIndex(hero), seen = new Map();
+  for (const build of hero.builds) {
+    // On pickup, ignore outfits that cannot use this particular copy.
+    if (pickup) {
+      const target = stock.bySlot[pickup.slot].get(build.gear[pickup.slot]);
+      if (!target || target.locked || copyKey(target) !== copyKey(pickup)) continue;
+    }
+    // Builds that differ only in their skill forms or fragment have the
+    // same gear score. Rate their slots once and retain every build name.
+    const signature = JSON.stringify([build.gear, build.stars]);
+    if (!seen.has(signature)) seen.set(signature, suggestions(stock, build.index, 'worth', false)?.rows || []);
+    for (const { it } of seen.get(signature)) {
+      if (!upgrades.has(it)) upgrades.set(it, []);
+      upgrades.get(it).push(build);
+    }
+  }
+  return upgrades;
+}
+
+export function findRolls(hero, index = null, goal = 'worth', wantedOnly = false) {
+  const result = suggestions(gearIndex(hero), index, goal, wantedOnly);
+  if (!result || result.reason) return result;
+  const { outfit, rows, copies, locked, ambiguous, before, start, build, draft, stats, measure } = result;
   const unchanged = gearCheckpoint(hero);
   let pending = true;
   const sameBuild = () => !build || buildAt(hero, index) === build;
@@ -131,5 +172,5 @@ export function findRolls(hero, index = null, goal = 'worth', wantedOnly = false
     }
     return { chosen, change: { ...outfit, gear: { ...gear } }, after, end, improves, apply };
   }
-  return { outfit, rows: Object.freeze(rows), copies, locked, ambiguous, goal, before, start, build, current, preview };
+  return { outfit, rows, copies, locked, ambiguous, goal, before, start, build, current, preview };
 }

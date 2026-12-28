@@ -4,6 +4,8 @@ import { fresh, decode, newAccount } from '../js/saves.js';
 import { BAG_SIZE, MYTHICS, SETS, SLOTS, makeItem, makeSignature, makeTrophy, statsOf } from '../js/items.js';
 import { snapshot, planBuild } from '../js/loadouts.js';
 import { ROLL_GOALS, canFindRolls, findRolls } from '../js/gear_rolls.js';
+import { gearCopies, stowDrop, toLearn } from '../js/gear_copies.js';
+import { reviewStoredScrap } from '../js/gear_scrap.js';
 
 function myth(key, st = {}, damage = 100) {
   const it = makeItem(25, 3, null, MYTHICS.find(m => m.id === key));
@@ -102,6 +104,34 @@ test('saved rolls follow saved stars, keep every power, and leave the hero and o
   assert.deepEqual(h, before);
   h.builds[0].gear.sword = blade.id + 100000000000;
   assert.match(findRolls(h, 0).reason, /Edit gear/);
+});
+
+test('a weaker roll that would improve a saved build is never suggested for scrap or automatic stowing', () => {
+  const h = hero();
+  h.gear.helm = myth('gifts');
+  const first = snapshot(h, 0, 'Third swing');
+  first.stars = ['t1', 't2', 't4', 't7', 'pK'];
+  h.builds = [first, { ...structuredClone(first), name: 'Sister', index: 2 }];
+  h.parcel = [h.gear.sword, h.gear.helm];
+  h.gear = { sword: myth('horizon', { crit: 0.7 }), helm: myth('crown') };
+  const it = myth('horizon', {}, 133);
+  h.stowCopies = true;
+  assert.equal(stowDrop(h, it, 25), false);
+  assert.equal(stowDrop({ ...h, builds: [] }, it, 25), true);
+  h.bag.push(it);
+  const stock = gearCopies(h, 25), row = stock.byItem.get(it);
+  assert.ok(row.value < 1);
+  assert.deepEqual(row.betterFor, h.builds);
+  assert.equal(row.spare, false);
+  assert.deepEqual(toLearn(stock.stored), []);
+  const review = reviewStoredScrap(h, [it], 25);
+  assert.match(review.rows[0].caution, /Third swing, Sister/);
+  assert.equal(review.apply(h), null);
+  const restore = review.apply(h, true);
+  assert.ok(restore(h));
+  h.builds[0].stars = [];
+  h.builds[1].stars = [];
+  assert.equal(gearCopies(h, 25).byItem.get(it).spare, true);
 });
 
 test('rank the real skill hit, honour wanted rolls and keep best enchantments distinct', () => {

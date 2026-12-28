@@ -38,7 +38,8 @@ export function reviewStoredScrap(s, items, forgeLevel) {
   for (const row of rows) {
     const { group, it } = row;
     if (!all.has(group)) all.set(group, group.rows.every(r => wanted.has(r.it)));
-    row.caution = [row.match && 'Wanted roll', caution(row, all.get(group))].filter(Boolean).join(' · ');
+    row.caution = [row.match && 'Wanted roll', row.betterFor && 'Upgrade for ' + row.betterFor.map(b => b.name).join(', '),
+      caution(row, all.get(group))].filter(Boolean).join(' · ');
     if (row.caution) risks++;
     if (row.learn) powers.add(row.learn);
     if (row.place === 'bag') freed++;
