@@ -2,4 +2,5 @@
 import { STAIR_A } from './props_stair.mjs';
 import { STAIR_B } from './props_stair2.mjs';
 import { STAIR_C } from './props_stair3.mjs';
-export const STAIR = [...STAIR_A, ...STAIR_B, ...STAIR_C];
+import { STAIR_D } from './props_stair5.mjs';
+export const STAIR = [...STAIR_A, ...STAIR_B, ...STAIR_C, ...STAIR_D];

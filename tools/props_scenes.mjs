@@ -6,7 +6,23 @@ const run = (name, r, y, a0, a1, out = false) => { const n = Math.floor(((a1 - a
 const floor = (k) => ({ url: `/concept-art/realms/lamps-and-choir/floors/${k}.jpg`, metres: 6 });
 const view = { look: [0, 0.6, -7], dist: 25, pitch: 0.6, fov: 43 }, tall = { look: [0, 0.6, -5.5], dist: 30, pitch: 0.63, fov: 48 };
 const front = { look: [0, -0.5, 14.5], dist: 13, pitch: 0.55, fov: 43 };
+// One court each, with the two pieces that belong to its boss: what stands in the middle of the back walk, and what goes with it
+const near = { look: [0, 2.2, -21], dist: 17, pitch: 0.3, fov: 43 };
+const court = (realm, items) => { const L = realm === 'lamps'; return { realm, lit: L, walk: true, plain: false, back: L ? 0x1a1a22 : 0x232236, floor: floor(realm), view: near, char: [{ x: 0, z: -13.5 }], items: [...items, ...run(L ? 'lampApron' : 'stairApron', 17.35, 0.48, -0.7, 0.7)] }; };
+const COURTS = {
+  'lamps-wick': court('lamps', [back('lampSpindle', -0.13), back('lampBraids', 0.09), back('lampArcade', -0.36), back('lampBank', 0.27), back('lampArcade', 0.44), back('lampTapers', -0.02, { yaw: 0.5 })]),
+  'lamps-bailiff': court('lamps', [back('lampPress', 0), back('lampCasting', 0.17), back('lampCasting', -0.17, { yaw: 0.5 }), back('lampArcade', -0.36), back('lampArcade', 0.36), back('lampVat', 0.265)]),
+  'lamps-snuffer': court('lamps', [back('lampHood', 0), ...[0.13, -0.13, 0.22, -0.22].map((a) => back('lampCradle', a)), back('lampAlcove', 0.33), back('lampAlcove', -0.33)]),
+  'lamps-uncounted': court('lamps', [back('lampScreen', 0.05), back('lampProjector', -0.14, { yaw: 1.1 }), back('lampArcade', -0.36), back('lampArcade', 0.3), back('lampPier', 0.18)]),
+  'lamps-lamp': court('lamps', [back('lampHalo', 0), back('lampFurnace', 0.29), back('lampBank', -0.24), back('lampPier', -0.33), back('lampBank', 0.42)]),
+  'stair-precentor': court('stair', [back('stairLectern', 0), back('stairBeat', 0.13), back('stairBeat', -0.13), back('stairPew', 0.26), back('stairPew', -0.26), back('stairLancet', 0.42), back('stairLancet', -0.42)]),
+  'stair-clapper': court('stair', [back('stairBell', 0), back('stairTongue', 0.17), back('stairSpire', -0.15), back('stairLancet', 0.33), back('stairLancet', -0.33)]),
+  'stair-soloist': court('stair', [back('stairFrames', 0), back('stairMirror', 0.16, { yaw: -0.5 }), back('stairMirror', -0.16, { yaw: 0.5 }), back('stairTools', 0.23), back('stairLancet', 0.36), back('stairLancet', -0.36)]),
+  'stair-rest': court('stair', [back('stairDrum', -0.09), back('stairKeys', 0.09), back('stairPipes', 0.25), back('stairSpire', -0.24), back('stairLancet', -0.38), back('stairBellows', 0.38)]),
+  'stair-choir': court('stair', [back('stairVoices', 0), back('stairThrones', 0.3), back('stairButtress', -0.29, { yaw: 0.29 + PI }), back('stairSpire', -0.42)]),
+};
 export const SCENES = {
+  ...COURTS,
   'lamps-a': { realm: 'lamps', lit: true, walk: true, plain: false, back: 0x1a1a22, floor: floor('lamps'), view, tall, char: [{ x: 0, z: -4 }],
     items: [back('lampShrine', 0), ...[0.37, 0.555, 0.74, -0.37, -0.555, -0.74].map((a) => back('lampArcade', a)), back('lampBank', 0.235), back('lampBank', -0.235), back('lampBank', 0.93), back('lampBank', -0.93), ...run('lampRail', 19.2, UP * 0.67, 0.22, 1.1), ...run('lampRail', 19.2, UP * 0.67, -1.1, -0.22), ...run('lampApron', 17.35, 0.48, -1.2, 1.2), { name: 'lampChandelier', x: -6.6, y: 7.2, z: -17.2 }] },
   'stair-a': { realm: 'stair', walk: true, plain: false, back: 0x232236, floor: floor('stair'), view, tall, char: [{ x: 0, z: -4 }],
