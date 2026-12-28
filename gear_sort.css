@@ -445,6 +445,23 @@
 .finder-row .roll-table { margin: 2px 0 10px; }
 .finder-row .roll-table th { overflow-wrap: anywhere; }
 .finder-row .roll-table td { white-space: nowrap; }
+/* A single suggestion has room to show the item and its rolls side by side. */
+@media (min-width: 741px) {
+  .finder-row:only-child {
+    grid-column: 1 / -1; display: grid; grid-template-columns: 36% minmax(0, 1fr); align-items: center;
+  }
+  .finder-row:only-child details { border-left: var(--edge); padding-inline: 18px; }
+  .finder-row:only-child summary { border: 0; }
+  .finder-row:only-child:has(details[open]) label {
+    flex-direction: column; text-align: center; padding: 17px; position: relative;
+    align-self: stretch; justify-content: center;
+  }
+  .finder-row:only-child:has(details[open]) input { position: absolute; top: 18px; left: 18px; }
+  .finder-row:only-child:has(details[open]) img { width: 94px; height: 94px; }
+  .finder-row:only-child:has(details[open]) b { font-size: 22px; }
+  .finder-row:only-child .roll-table :is(th, td) { padding-block: 2px; line-height: 1.15; }
+  .finder-row:only-child .roll-range { font-size: 12px; line-height: 1.1; color: #d1bfa5; }
+}
 .finder-foot { flex: none; border-top: var(--edge); padding: 10px var(--inset) 15px; background: #100e15b5; }
 #finder-status { flex: 1; font-size: 15px; color: #f0d7a8; line-height: 1.28; }
 .finder-buttons { gap: 5px; flex: none; }

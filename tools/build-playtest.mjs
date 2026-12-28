@@ -177,6 +177,7 @@ async function matchingRolls(g, view, results) {
   click('#manage-gear');
   click('#sort-better');
   check($('[data-swap=sword]').checked, 'Better copy of worn sword missing');
+  check(!$('.finder-row:only-child') || $('.finder-row details').open, 'Single comparison should open its stats');
   click('#finder-stats');
   check($('#stat-sheet').open && h.gear.sword === old, 'Stats changed the worn outfit');
   await dismiss('#stat-sheet');
