@@ -1,0 +1,3 @@
+{
+ "ivoryKnight": {"origin":"base","size":[3.47,3.68,3.91],"lo":[-1.492,0,-2.146],"hi":[1.975,3.683,1.764],"tris":24210,"sockets":[{"kind":"gaze","at":[0.028,3.22,0.77],"part":"main"},{"kind":"dust","at":[0.14,0.532,0.42],"part":"main"}]}
+}
