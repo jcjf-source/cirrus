@@ -19,6 +19,7 @@ import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
+import { buildSelection } from './loadouts.js';
 import { assignBuilds } from './build_assign.js';
 import { openSheet } from './stat_panel.js';
 import { openUpgrades, upgradesAvailable } from './forge_book.js';
@@ -1479,10 +1480,13 @@ export class UI {
     sfx('ui');
     this.drop();
     g.paused = true;
-    this.tab = tab;
+    this.tab = tab === 'builds' ? 'gear' : tab;
     this.forging = false;
     if (reviewNew) this.sel = null;
     this.pickSel();
+    // Go straight to the outfit preview. Rendering the bag first could
+    // mark an unrelated new drop as seen before the player ever saw it.
+    if (tab === 'builds') this.buildBook = { index: buildSelection(g.s).index, course: true };
     if (item) this.sel = item;
     if (reviewNew) this.bagView = 'fresh';
     $('#toast').classList.remove('show');

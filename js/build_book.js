@@ -80,9 +80,10 @@ function choices(view) {
 const targets = { all: 'build', gear: 'gear', stars: 'stars', skills: 'skills' };
 const notes = { all: '', gear: 'Keep your stars, skills and fragment.', stars: 'Keep your gear, skills and fragment.',
   skills: 'Skill choices and the fragment switch together. Keep your gear and stars.' };
-const actions = (current, reason, part, free, upgrades) =>
+const actions = (current, reason, part, free, upgrades, course, resetTrial) =>
   `<div class="build-actions">
-    <button class="main" id="wear-build" ${current || reason ? 'disabled' : ''}>${current ? 'Equipped' : 'Equip ' + targets[part]}</button>
+    <button class="main" id="wear-build" ${(current && !resetTrial) || reason ? 'disabled' : ''}>${current && !resetTrial ? 'Equipped' :
+      course && part === 'all' ? 'Equip &amp; return' : 'Equip ' + targets[part]}</button>
     ${part === 'all' || part === 'gear' ? '<button id="edit-pieces">Edit gear</button>' :
       `<button id="edit-section" aria-haspopup="dialog" ${reason ? 'disabled' : ''}>Edit ${part}</button>`}
     ${upgrades ? '<button id="upgrade-build">Upgrade</button>' : ''}
@@ -109,6 +110,10 @@ export function buildBook(ui) {
   const unavailable = reason && !replace;
   const spill = plan?.overflow || 0;
   const hint = reason || (spill ? `Equipping moves ${spill} ${spill === 1 ? 'item' : 'items'} to the hold.` : '');
+  // A queued loan would replace the outfit on departure. A lower fixed
+  // level could cut off part of its chart. Explain both before switching.
+  const raise = state.course && part === 'all' && g.practice?.level && g.practice.level < s.lvl;
+  const resetTrial = state.course && part === 'all' && (g.practice?.kit || raise);
   const title = section ? b.name : replace || !b ? 'Current equipment' : b.name;
   const editable = !editor && (part === 'all' || part === 'gear');
   const rolls = editable && b && !reason && canFindRolls(s);
@@ -119,7 +124,7 @@ export function buildBook(ui) {
     return `<${tag} title="${name}" aria-label="${name}" ${editable ? `data-slot-edit="${slot}" data-k="edit-${slot}"` : 'role="img"'}
       class="build-item ${it ? 'r' + it.rarity + (it.set ? ' set' : '') : 'empty'}">${it ? ui.icon(it) : itemArt(slot)}</${tag}>`;
   }).join('');
-  const action = !editor ? actions(current, reason, part, free, editable && !reason && upgradesAvailable(view.gear, g.il())) :
+  const action = !editor ? actions(current, reason, part, free, editable && !reason && upgradesAvailable(view.gear, g.il()), state.course, resetTrial) :
     remove ? `<div class="build-edit"><p>Forget ${b.name}? You keep every item.</p>
       <div class="build-actions"><button id="forget-build">Forget build</button><button id="cancel-build">Cancel</button></div></div>` :
     section ? `<div class="build-edit">
@@ -135,7 +140,7 @@ export function buildBook(ui) {
       <button class="main" type="submit" data-k="build-submit">${replace ? 'Replace build' : copy ? 'Save copy' : b ? 'Rename' : 'Save build'}</button>
       ${b ? '<button type="button" id="cancel-build">Cancel</button>' : ''}</div>
     </form>`;
-  $('pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>Builds`;
+  $('pname').innerHTML = `<button id="fb" aria-label="Back to ${state.course ? 'the Firmament' : 'gear'}">${glyph('back')}</button>Builds`;
   const root = $('pbody');
   root.className = 'v-builds scroll';
   root.innerHTML = `<div class="build-tabs" role="group" aria-label="Saved builds">${slots(s, i)}</div>
@@ -149,6 +154,7 @@ export function buildBook(ui) {
           ${Object.entries(BUILD_PARTS).map(([k, name]) => `<button data-part="${k}" data-k="part-${k}" aria-pressed="${k === part}">${name}</button>`).join('')}
         </div>${notes[part] ? `<p class="build-part-note">${notes[part]}</p>` : ''}` : ''}
         ${hint && !replace ? `<p class="build-hint">${hint}</p>` : ''}
+        ${!editor && !reason && resetTrial ? `<p class="build-part-note">Equipping switches Practice to Keep gear${raise ? ' at level ' + s.lvl : ''}.</p>` : ''}
         ${unavailable ? '' : numbers(original ? { ...s, ...original } : s, preview)}
         ${rolls ? `<div class="build-comparisons">
           <button id="compare-build" class="quiet">${current ? 'Stats and powers' : 'Compare stats'}</button>
@@ -189,6 +195,7 @@ export function buildBook(ui) {
   };
   $('fb').onclick = () => {
     ui.buildBook = null;
+    if (state.course) return ui.close();
     ui.render();
     // A replacement or deletion may have removed this particular link.
     const link = state.fromPreset != null && root.querySelector(`[data-preset="${state.fromPreset}"]`);
@@ -272,6 +279,10 @@ export function buildBook(ui) {
     }
     if (result.persisted && !g.dev) sfx('wearbuild');
     else sfx('equip');
+    if (state.course && part === 'all' && result.persisted) {
+      if (raise) g.practice.level = s.lvl;
+      return ui.close();
+    }
     const name = b.name + (part === 'all' ? '' : ' · ' + BUILD_PARTS[part]);
     change({ status: result.persisted ? name + ' equipped' : 'Equipped for this session. Export your crew to keep changes.', error: !result.persisted });
   };

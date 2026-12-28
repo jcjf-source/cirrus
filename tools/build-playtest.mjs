@@ -3,6 +3,7 @@
 import { newAccount, decode } from '../js/saves.js';
 import { makeItem, BAG_SIZE, MYTHICS, SLOTS } from '../js/items.js';
 import { starPath } from '../js/stars.js';
+import { NODES } from '../js/atlas.js';
 import { buildAt, rememberBuild, wearingBuild } from '../js/loadouts.js';
 import { inBuild, itemKey } from '../js/inventory.js';
 import { startReport } from '../js/combat_report.js';
@@ -246,6 +247,42 @@ async function voyageGear(g, view, results) {
   results.push('voyage scope, grouped copies, keep warnings, undo and equip');
 }
 
+function switchBeforeSailing(g, view, results) {
+  // Exercise the actual course buttons on a temporary chart without
+  // replacing a Practice tester's selected route or its event handlers.
+  const original = $('#voyage'), chart = original.cloneNode(true);
+  original.replaceWith(chart);
+  try {
+    const s = g.s, fresh = s.bag[0], next = s.parcel[0];
+    s.best = 4;
+    s.difficulty = 1;
+    g.practice = { kit: 'toll', level: 9 };
+    view.voyage(NODES['shelf.arrival'], false);
+    check(!$('#course-builds'), 'Build shortcut offered with no saves');
+    fresh.fresh = 1;
+    rememberBuild(s, 4, 'Court of Iron');
+    const b = rememberBuild(s, 1, 'Night watch');
+    b.gear.sword = next.id;
+    view.redrawChart();
+    click('[data-step="1"]');
+    click('[data-sun=relight]');
+    const tier = $('.tier-choice b').textContent;
+    click('#course-builds');
+    check($('[data-build="4"][aria-pressed=true]') && $('.build-part-note').textContent.includes('Keep gear'), 'Lost worn outfit or Practice warning');
+    click('#fb');
+    check(fresh.fresh && g.practice.kit === 'toll' && g.practice.level === 9, 'Browsing changed the bag or queued kit');
+    click('#course-builds');
+    click('[data-build="1"]');
+    click('#wear-build');
+    check(!chart.hidden && document.activeElement === $('#course-builds') && $('#course-builds').textContent.includes(b.name), 'Failed to return to outfit on chart');
+    check(fresh.fresh && s.gear.sword === next && !g.practice.kit && g.practice.level === s.lvl, 'Did not retain the full chosen build');
+    check($('[data-sun=relight][aria-pressed=true]') && $('.tier-choice b').textContent === tier, 'Sun or tier changed');
+    results.push('switch on the chart without losing new drops, course or tier');
+  } finally {
+    chart.replaceWith(original);
+  }
+}
+
 export async function buildPlaytest() {
   const { game, ui } = window.cirrus || {};
   if (!game?.dev || game.mode !== 'play' || game.testing || game.leaving || game.crownLive || !$('#panel').hidden || $('dialog[open]'))
@@ -401,6 +438,7 @@ export async function buildPlaytest() {
     await matchingRolls(g, view, results);
     check(decode(JSON.stringify(account)).heroes[0].shards === s.shards, 'Upgraded character could not be reloaded');
     await voyageGear(g, view, results);
+    switchBeforeSailing(g, view, results);
     return results;
   } finally {
     for (const id of ['#stat-sheet', '#star-review', '#star-guide', '#build-choices', '#roll-finder', '#upgrade-plan',

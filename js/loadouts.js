@@ -88,6 +88,17 @@ export function wearingBuild(hero, build, part = 'all') {
     (!includes(part, 'stars') || current.stars.length === build.stars.length && current.stars.every(k => build.stars.includes(k)));
 }
 
+// A single outfit can be saved with several different charts. Only
+// attribute the gear to a particular build when the choice is unambiguous.
+export function buildSelection(hero) {
+  const builds = hero.builds || [];
+  const full = builds.find(b => wearingBuild(hero, b));
+  if (full) return { index: full.index, title: full.name, label: 'Equipped' };
+  const gear = builds.filter(b => wearingBuild(hero, b, 'gear'));
+  if (gear.length === 1) return { index: gear[0].index, title: gear[0].name, label: 'Gear from' };
+  return { index: builds[0]?.index ?? 0, title: 'Custom outfit', label: 'Equipped' };
+}
+
 function skillIssue(hero, chart, b) {
   for (const id of [...Object.keys(b.mods), b.socket?.skill].filter(Boolean)) {
     if (hero.lvl < SKILLS[id].lvl) return SKILLS[id].name + ' unlocks at level ' + SKILLS[id].lvl + '.';
