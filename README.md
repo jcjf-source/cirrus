@@ -4,6 +4,14 @@ A dark baroque action RPG prototype among floating islands. Fight the creatures 
 
 See the [development roadmap](ROADMAP.md), [enemy concepts by realm](ENEMIES.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
 
+## Working on second
+
+The live game deploys from `main`. Use `second` for second-wave development. Start new branches from `second` and set the base of each pull request to `second`. The [realm guide](docs/realms/REALMS.md) lists the selected designs, model briefs and checklists.
+
+The game, tests and Pages build work from a clean checkout. Published images live under `art/`, including the [equipment references](art/turnarounds/) that players can open in Practice. Run `node tools/preload.mjs` after changing scripts, styles or the asset index, then `node --test "tests/*.test.js"`.
+
+The original paintings and review images live in a separate archive. To rebuild a model that needs one, place the relevant files under the ignored `concept-art/` directory at the project root, preserving their archive paths. Older branches still track this directory. Keep a separate backup and use a separate checkout for those branches.
+
 ## Run it
 
 Start a web server in the project root. There is no build step.
@@ -28,7 +36,7 @@ Move with **WASD** or the **arrow keys** and roll with **Space**. Drag to turn a
 
 Open **Map** with **G**. Choose a numbered stop or any of the five boss arenas. The blue marker shows your position and viewing direction. **Hide controls** or **H** clears the screen for a screenshot. Click, tap or press **H** to bring the controls back. Select the realm name or press **Esc** to change realms or return to the main menu.
 
-The address updates when you select a stop, arena or view. Try [the ship graveyard](http://localhost:8000/?explore=sea&at=5), [the Anchorite’s circle from above](http://localhost:8000/?explore=sea&court=anchorite&at=arena&wide) or [the Lighthouse from ground level](http://localhost:8000/?explore=sea&court=lighthouse&at=arena&look). The link recalls the camera mode. You can drag and zoom again after opening it. Use the same query on a deployed copy. The [realm concept index](concept-art/realms/REALMS.md) lists the chosen paintings.
+The address updates when you select a stop, arena or view. Try [the ship graveyard](http://localhost:8000/?explore=sea&at=5), [the Anchorite’s circle from above](http://localhost:8000/?explore=sea&court=anchorite&at=arena&wide) or [the Lighthouse from ground level](http://localhost:8000/?explore=sea&court=lighthouse&at=arena&look). The link recalls the camera mode. You can drag and zoom again after opening it. Use the same query on a deployed copy. The [realm concept index](docs/realms/REALMS.md) lists the chosen paintings.
 
 | Local walk | Look for |
 | --- | --- |
@@ -320,7 +328,7 @@ The full prototype remains available here, including 12 realms, 144 sites and al
 - **The Descent** takes you to the Thousand Lamps. Steal the procession’s fire, clear the Tide and decide whether to defend the altar for 28 seconds. At half life, Ignace reclaims unbound fire. Victory earns loot and an available Eclipse face. Finishing within six minutes opens the next depth. Each hero keeps their own times.
 - **Beyond** contains six optional trials. All six are unlocked for testing.
 
-The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the [scenery packs](concept-art/realms/lamps-and-choir/README.md) include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
+The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the [scenery packs](docs/realms/lamps-and-choir/README.md) include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
 
 Each of the eight lesser courts changes at half life. A **LETHAL** warning means a direct hit can kill at full health.
 
@@ -500,7 +508,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/powers.js` | What mythics, sets, keystones, third modifiers and omens do in play |
 | `js/campaign.js`, `js/fragments.js` | Clear rewards, patrons, fragment effects and passive stars |
 | `js/missions.js`, `js/mission_status.js` | Court objectives, approach directions, mandatory altar defence and Descent events |
-| `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the swords. He is never seen: every helm is shut and no look shows skin. His three base suits follow `concept-art/hero/turnaround_tier_*.jpg`: the Pit Gladiator (`tools/pit.mjs`), the Duskborn Champion (`tools/duskborn.mjs`) and the Eclipse Sovereign (`tools/sovereign.mjs`), over the shared `tools/tierkit.mjs`. `js/mesh/hero.js`, from `tools/hero.mjs`, is the plain suit he stands in until a painted one has been fetched. Each visible slot has three base looks and can use a set model. `heroLook` in `js/items.js` selects each piece independently |
+| `js/hero.js`, `js/herorig.js`, `js/sword.js` | The gladiator, his bones, animation poses, the swords. He is never seen: every helm is shut and no look shows skin. His three base suits follow `art/turnarounds/turnaround_tier_*.jpg`: the Pit Gladiator (`tools/pit.mjs`), the Duskborn Champion (`tools/duskborn.mjs`) and the Eclipse Sovereign (`tools/sovereign.mjs`), over the shared `tools/tierkit.mjs`. `js/mesh/hero.js`, from `tools/hero.mjs`, is the plain suit he stands in until a painted one has been fetched. Each visible slot has three base looks and can use a set model. `heroLook` in `js/items.js` selects each piece independently |
 | `js/portrait.js` | Standing poses and camera framing for both heroes in Gear and the Armoury. Each weapon is measured from its mesh. |
 | `art/ui/armoury.webp`, `art/gear/gladiator-thread.webp` | The armoury backdrop and embroidered crest on the simulated mantle and waistcloth |
 | `js/darkroom.js` | Portrait lighting, soft shadows, reflections and surface detail. Combines several exposures for each view, including Blade. Sword thumbnails still use `studio()` in `js/game.js`. |

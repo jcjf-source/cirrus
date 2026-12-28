@@ -159,13 +159,13 @@ All four Gladiator sets and the three blades below have their own models, icons 
 
 | Priority | Sword base | Current shape | Production status |
 |---|---|---|---|
-| 1 | Bellringer | Bellringer | [Turnaround](concept-art/items/turnaround_sword_bellringer.jpg) and [icon](art/ui/item-bellringer.webp) ready. [Model](js/mesh/blade_bellringer.js) includes swinging bells |
-| 2 | Headsman’s Argument | Headsman’s Argument | [Turnaround](concept-art/items/turnaround_sword_headsman.jpg) and [icon](art/ui/item-headsman.webp). [Model](js/mesh/blade_headsman.js) with a moving pendant |
-| 3 | Moonhook | Moonhook | [Turnaround](concept-art/items/turnaround_sword_moonhook.jpg) and [icon](art/ui/item-moonhook.webp). [Model](js/mesh/blade_moonhook.js) with two moving ornaments |
+| 1 | Bellringer | Bellringer | [Turnaround](art/turnarounds/turnaround_sword_bellringer.jpg) and [icon](art/ui/item-bellringer.webp) ready. [Model](js/mesh/blade_bellringer.js) includes swinging bells |
+| 2 | Headsman’s Argument | Headsman’s Argument | [Turnaround](art/turnarounds/turnaround_sword_headsman.jpg) and [icon](art/ui/item-headsman.webp). [Model](js/mesh/blade_headsman.js) with a moving pendant |
+| 3 | Moonhook | Moonhook | [Turnaround](art/turnarounds/turnaround_sword_moonhook.jpg) and [icon](art/ui/item-moonhook.webp). [Model](js/mesh/blade_moonhook.js) with two moving ornaments |
 
 The Arena Slab, Crescent Reaver and Thorned Flamberge already have different shapes. Two Arena Slabs can play very differently. Pascal’s trades life for boss damage while Oria’s trades life for attack speed. Both keep the same grip and blade. Rarity affects the metal and edge. Inspect renders the current sword. Gear, the chart and pickup notifications use the matching painted icons.
 
-All 14 set pieces have distinct inventory icons. See the turnarounds for [The Condemned](concept-art/hero/turnaround_set_condemned.jpg), [Regalia of the Storm](concept-art/hero/turnaround_set_storm.jpg), [Vigil of the Long Night](concept-art/hero/turnaround_set_vigil.jpg) and [The Butcher’s Due](concept-art/hero/turnaround_set_butcher.jpg). The [art checklist](ART_DIRECTION.md#art-agent-checklist-for-vigil-and-the-butcher) links each new painting to its item.
+All 14 set pieces have distinct inventory icons. See the turnarounds for [The Condemned](art/turnarounds/turnaround_set_condemned.jpg), [Regalia of the Storm](art/turnarounds/turnaround_set_storm.jpg), [Vigil of the Long Night](art/turnarounds/turnaround_set_vigil.jpg) and [The Butcher’s Due](art/turnarounds/turnaround_set_butcher.jpg). The [art checklist](ART_DIRECTION.md#art-agent-checklist-for-vigil-and-the-butcher) links each new painting to its item.
 
 | Set | Visible pieces | Icon-only pieces | Current full-set finish |
 |---|---|---|---|
@@ -189,7 +189,7 @@ Each branch duel guarantees one piece on the crew’s first win, with either sun
 | Jewellery | Five ring and five amulet icons | [Icons](js/icons.js) cover every piece. The full Storm set also shows the ring on the Gladiator. |
 | Painted icons | 54 paintings covering 36 bases, 14 set pieces and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Named blades use the `icon` in [items.js](js/items.js). Other items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
 
-The original [character references](concept-art/hero/) and [item sheets](concept-art/items/) live alongside the game. Keep each slot’s base entries in order. Saves use `slot` and `base` together. Append new entries and map any new shape to an available model before enabling it. A trophy stores the encounter ID and rolled percentage. Keep the [target table](js/trophies.js) stable for released saves.
+The [published equipment sheets](art/turnarounds/) are available in Practice. Original artwork stays in the private archive. Keep each slot’s base entries in order. Saves use `slot` and `base` together. Append new entries and map any new shape to an available model before enabling it. A trophy stores the encounter ID and rolled percentage. Keep the [target table](js/trophies.js) stable for released saves.
 
 ## Targeting a drop
 

@@ -1,4 +1,4 @@
-// The Choir Stair, batch C: who sang here. Stalls, books, a glazier's tray, what fell. The brief is in concept-art/realms/lamps-and-choir.
+// The Choir Stair, batch C: who sang here. Stalls, books, a glazier's tray, what fell. The brief is in docs/realms/lamps-and-choir.
 import { PI, TAU, abs, add, cos, cross, curve, hypot, max, min, mix, sin, spiral, sub, unit } from './propkit.mjs';
 import { RIB, SQUARE, both, ears, ease, fold, plate, pointed, rivet, skin, socket, sweep, times } from './propkit2.mjs';
 import { GOLD, OLD, PB, arc, broken, flat, needle, pane } from './props_stair.mjs';

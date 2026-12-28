@@ -32,7 +32,7 @@ export async function open() {
 const file = (data, out) => { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, Buffer.from(data.split(',')[1], 'base64')); };
 
 async function sheet(realm, which, out, { cols = 3, cell = +process.env.BIG ? [2100, 760] : [900, 340], moves = false, views } = {}) {
-  const rows = fs.readFileSync(root + '/concept-art/realms/lamps-and-choir/models.csv', 'utf8').split('\n').slice(1).map((l) => l.split(',')).filter((r) => r[1] === realm), names = /^[A-D]$/.test(which) ? rows.filter((r) => r[0] === which).map((r) => r[2]) : which.split(','),
+  const rows = fs.readFileSync(root + '/docs/realms/lamps-and-choir/models.csv', 'utf8').split('\n').slice(1).map((l) => l.split(',')).filter((r) => r[1] === realm), names = /^[A-D]$/.test(which) ? rows.filter((r) => r[0] === which).map((r) => r[2]) : which.split(','),
     data = JSON.parse(fs.readFileSync(`${root}/tools/propsockets_${realm}.json`)), R = await open(), shots = [];
   for (const name of names) {
     if (moves && !data[name]?.moving) continue;

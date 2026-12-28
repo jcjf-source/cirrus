@@ -1,5 +1,5 @@
 // The Thousand Lamps, batch A: what makes the place. After concept-art/realms/03_thousand_lamps/option_a_candle_cloister.jpg and the brief in
-// concept-art/realms/lamps-and-choir. Everything here is round, low and heavy: umber stone in thick courses, dull bronze, and wax that ran wherever down is.
+// docs/realms/lamps-and-choir. Everything here is round, low and heavy: umber stone in thick courses, dull bronze, and wax that ran wherever down is.
 import { PI, abs, add, cos, curve, max, min, mix, sin } from './propkit.mjs';
 import { Lump, both, candle, chain, clamp, crowd, ease, fold, hoop, ring, round, sag, skin, times, voussoirs, waxed } from './propkit2.mjs';
 import { corona } from './props_lamps7.mjs';

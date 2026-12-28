@@ -1,4 +1,4 @@
-// The Thousand Lamps, batch C: who lived here. Benches, pots, bundles, what was left at the shrines. The brief is in concept-art/realms/lamps-and-choir.
+// The Thousand Lamps, batch C: who lived here. Benches, pots, bundles, what was left at the shrines. The brief is in docs/realms/lamps-and-choir.
 import { PI, TAU, abs, add, cos, curve, hypot, max, min, mix, sin, unit } from './propkit.mjs';
 import { Lump, both, ears, fold, hoop, joined, ring, skin, times, waxed } from './propkit2.mjs';
 import { BR, FE } from './props_lamps.mjs';

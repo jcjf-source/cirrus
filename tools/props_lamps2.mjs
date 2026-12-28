@@ -1,4 +1,4 @@
-// The Thousand Lamps, batch B: what the route is built from. The brief is in concept-art/realms/lamps-and-choir.
+// The Thousand Lamps, batch B: what the route is built from. The brief is in docs/realms/lamps-and-choir.
 import { PI, TAU, abs, add, cos, curve, max, min, mix, sin } from './propkit.mjs';
 import { Lump, RIB, SQUARE, both, candle, chain, fold, hoop, joined, plate, ring, rivet, round, skin, socket, sweep, times, voussoirs, waxed } from './propkit2.mjs';
 import { BR, FE, eye } from './props_lamps.mjs';

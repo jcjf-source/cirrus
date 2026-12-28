@@ -27,15 +27,11 @@ const huntAudio = ['huntsman','iron-hunt'].filter(name => fs.existsSync(path.joi
 // Reference sheets open on demand from Practice. No full-sized JPEG is
 // fetched during normal play or when just selecting a sample outfit.
 const sheets = {};
-for (const [dir, types] of [['hero', ['set', 'tier']], ['items', ['sword']]]) {
-  const folder = 'concept-art/' + dir;
-  if (!fs.existsSync(path.join(root, folder))) continue;
-  for (const file of fs.readdirSync(path.join(root, folder)).sort()) {
-    const match = /^turnaround_((set|tier|sword)_[a-z0-9_-]+)\.jpg$/.exec(file);
-    if (match && types.includes(match[2])) sheets[match[1]] = folder + '/' + file;
-  }
+for (const file of fs.readdirSync(path.join(root, 'art/turnarounds')).sort()) {
+  const match = /^turnaround_((?:set|tier|sword)_[a-z0-9_-]+)\.jpg$/.exec(file);
+  if (match) sheets[match[1]] = 'art/turnarounds/' + file;
 }
-const index = `// Generated from art/ui/ and concept-art/ by node tools/preload.mjs.
+const index = `// Generated from art/ and sfx/ by node tools/preload.mjs.
 export const PORTRAITS = new Set(${JSON.stringify(portraits)});
 export const FOE_ART = new Set(${JSON.stringify(foes)});
 export const STAGE_ART = new Set(${JSON.stringify(stages)});

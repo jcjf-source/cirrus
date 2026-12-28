@@ -1,4 +1,4 @@
-// The Choir Stair, batch D: something in every court that belongs to whoever holds it. Two for each; the brief is in concept-art/realms/lamps-and-choir.
+// The Choir Stair, batch D: something in every court that belongs to whoever holds it. Two for each; the brief is in docs/realms/lamps-and-choir.
 import { PI, TAU, abs, add, cos, cross, curve, hypot, max, min, mix, sin, spiral, sub, unit } from './propkit.mjs';
 import { RIB, SQUARE, both, fold, hoop, plate, pointed, ring, rivet, skin, socket, sweep, times } from './propkit2.mjs';
 import { GOLD, OLD, PB, arc, broken, flat, flue, needle } from './props_stair.mjs';

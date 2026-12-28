@@ -1,4 +1,4 @@
-// The Thousand Lamps, batch D: something in every court that belongs to whoever holds it. Two for each; the brief is in concept-art/realms/lamps-and-choir.
+// The Thousand Lamps, batch D: something in every court that belongs to whoever holds it. Two for each; the brief is in docs/realms/lamps-and-choir.
 import { PI, TAU, abs, add, cos, cross, curve, max, min, mix, sin, sub, unit } from './propkit.mjs';
 import { Lump, RIB, SQUARE, both, candle, chain, fold, hoop, ring, rivet, round, skin, socket, sweep, times, voussoirs, waxed } from './propkit2.mjs';
 import { BR, FE } from './props_lamps.mjs';

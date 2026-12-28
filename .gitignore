@@ -5,5 +5,7 @@ __pycache__
 tools/*.sil
 # Local modeller transfer scripts and review notes
 /handover/
+# Concept art sheets and reference paintings (kept locally, not tracked in GitHub)
+/concept-art/
 # Local Worker state and test database
 .wrangler

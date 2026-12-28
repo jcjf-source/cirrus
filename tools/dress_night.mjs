@@ -1,6 +1,6 @@
 // Publish the parts of the modelling handover needed at runtime, after tools/props.mjs.
 // Keep the floor studies at their original quality. The rest of the contact sheets stay out of the game.
-import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'node:fs';
 const file = path => new URL(path, import.meta.url);
 for (const realm of ['lamps', 'stair']) {
   const props = JSON.parse(readFileSync(file(`propsockets_${realm}.json`), 'utf8'));
@@ -10,5 +10,8 @@ for (const realm of ['lamps', 'stair']) {
   }
   lines.push('};', '');
   writeFileSync(file(`../js/mesh/sockets_${realm}.js`), lines.join('\n'));
-  copyFileSync(file(`../concept-art/realms/lamps-and-choir/floors/${realm}.jpg`), file(`../art/prop/floor-${realm}.jpg`));
+  const study = file(`../concept-art/realms/lamps-and-choir/floors/${realm}.jpg`);
+  const published = file(`../art/prop/floor-${realm}.jpg`);
+  if (existsSync(study)) copyFileSync(study, published);
+  else if (!existsSync(published)) throw new Error('Missing published floor and source study for ' + realm);
 }

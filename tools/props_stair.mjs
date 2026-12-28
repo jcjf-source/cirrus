@@ -1,5 +1,5 @@
 // The Choir Stair, batch A: what makes the place. After concept-art/realms/04_choir_stair/option_a_rose_window_nave.jpg and the brief in
-// concept-art/realms/lamps-and-choir. Everything here is thin, tall and sharp: black stone cut into ribs with the sky between them, brass, tin, leaded glass.
+// docs/realms/lamps-and-choir. Everything here is thin, tall and sharp: black stone cut into ribs with the sky between them, brass, tin, leaded glass.
 import { PI, TAU, abs, add, cos, cross, curve, hypot, max, min, mix, sin, unit } from './propkit.mjs';
 import { Lump, RIB, SQUARE, both, chain, clamp, ears, ease, fold, hoop, plate, pointed, ring, rise, rivet, skin, socket, sweep, times, voussoirs, world } from './propkit2.mjs';
 
