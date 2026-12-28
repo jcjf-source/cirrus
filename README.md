@@ -447,7 +447,7 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 | Regular sword, skill and flask inputs against the ten early bosses without dodging or invulnerability | `console.table((await (await import('./tools/pressure-playtest.mjs')).pressurePlaytest({ boss: 'doves', runs: 5, limit: 180 })).summary)` |
 | Both ten-court routes, shared life, drinks and deathless rewards | `await (await import('./tools/crown-playtest.mjs')).crownPlaytest()` |
 | Ten fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
-| All 15 champion comparisons, correct traits, inspection before combat and release by movement or attack | `await (await import('./tools/champion-playtest.mjs')).championPlaytest()` |
+| All 23 champion comparisons, correct traits, inspection before combat and release by movement or attack | `await (await import('./tools/champion-playtest.mjs')).championPlaytest()` |
 | All 81 armour combinations across the first three tiers, sword placement in 336 views, outfit changes and interrupted previews | `await (await import('./tools/armoury-playtest.mjs')).armouryPlaytest()` |
 | Gear navigation, unique mythic art, build edits, Graft, star routes and skill forms | `(await import('./tools/menu-playtest.mjs')).menuPlaytest()` |
 | Field guide search, report history and returning to the right control | `await (await import('./tools/guide-playtest.mjs')).guidePlaytest()` |

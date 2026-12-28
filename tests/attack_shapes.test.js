@@ -84,9 +84,12 @@ test('a pounce stays in its lane after a shove, including the corners of the war
 });
 
 test('charge paths account for the physical attacker and the last step before recovery', () => {
-  for (const [kind, r, speed, length] of [['hart', 0.8, 24, 13], ['seraph', 0.7, 23, 11], ['solarius', 0.9, 19, 9]]) {
+  for (const [kind, r, speed, length] of [['hart', 0.8, 24, 13], ['seraph', 0.7, 23, 11], ['solarius', 0.9, 19, 9],
+    ['stall', 1.15, 6.5, 2.6], ['stall', 1.5, 6.5, 2.6]]) {
     const e = { x: 1, z: 0, kind, face: 0, r };
     const mark = dashMark(e, length, speed), m = { position: {} };
+    assert.equal(mark.x, 1);
+    assert.equal(mark.z, -dashRadius(e));
     e.x = 5;
     mark.track(m);
     assert.equal(m.position.x, 5);

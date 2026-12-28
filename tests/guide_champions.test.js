@@ -42,12 +42,17 @@ test('the champion primer is available immediately and every visible name finds 
   assert.doesNotMatch(orderedMoves(primer, '35%')[0].hint, /nameplate ring/);
 });
 
-test('the creature and its trait share the fatal move without changing hero or report data', () => {
-  const g = game();
+for (const practice of [false, true]) test('the creature and its trait share the fatal move in ' +
+    (practice ? 'Practice' : 'the campaign') + ' without changing hero or report data', () => {
+  const g = game(practice);
   g.conquest.records['shelf.ruler'] = 1;
   const before = structuredClone(g);
   for (const kind of CHAMPION_KINDS) {
     const creature = guideEntries(g).find(e => e.id === kind);
+    if (!practice && ['lamps', 'stair'].includes(guideEntries(game(true)).find(e => e.id === kind).group)) {
+      assert.equal(creature, undefined);
+      continue;
+    }
     assert.equal(creature.scale, championScale(kind));
     for (const { id, name } of TRAITS) {
       const hit = Object.freeze({ kind, champion: id, move: creature.moves[0].move });
