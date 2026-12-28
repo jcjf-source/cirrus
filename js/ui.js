@@ -1440,6 +1440,7 @@ export class UI {
   }
   close() {
     sfx('close');
+    this.starUndo = null;
     $('#panel').hidden = true;
     this.g.paused = false;
     this.finishReview();
@@ -1480,6 +1481,7 @@ export class UI {
     }
   }
   render() {
+    if (this.tab !== 'stars') this.starUndo = null;
     for (const b of $$('#ptabs button')) {
       b.classList.toggle('on', b.dataset.t === this.tab);
       b.classList.toggle('dot', b.dataset.t === 'stars' && this.g.s.pts > 0 || b.dataset.t === 'arts' && newSkill(this.g.s));
