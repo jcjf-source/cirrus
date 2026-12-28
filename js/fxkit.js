@@ -198,8 +198,8 @@ const E = new T.Euler(0, 0, 0, 'YXZ'),
 const place = (a, i, x, y, z, yaw, tilt, roll, sx, sy, sz) => {
   M.compose(P.set(x, y, z), Q.setFromEuler(E.set(tilt, yaw, roll)), S.set(sx, sy, sz)).toArray(a.array, i * 16);
 };
-const strip = (n) => {
-  const g = new T.PlaneGeometry(1, 1, n, 1);
+const strip = (n, rows = 1) => {
+  const g = new T.PlaneGeometry(1, 1, n, rows);
   g.translate(0.5, 0.5, 0);
   return g;
 };
@@ -566,7 +566,10 @@ export class Warnings extends Batch {
   constructor(scene) {
     super(
       scene,
-      strip(56),
+      // A single triangle running the length of a lane can cross the
+      // camera plane. Keep depth precision near the stone on close views.
+      // The longer axis follows the line, or the arc on a circular mark.
+      strip(56, 4),
       [
         ['iT', 4],
         ['iD', 4],
@@ -576,7 +579,7 @@ export class Warnings extends Batch {
       48,
       2,
       `attribute vec4 iT,iD,iA,iB; varying vec2 m; flat varying vec4 D,A,B;
-      void main(){ float e=.34; vec2 q; if(iB.x>.5) q=vec2((position.x-.5)*(iD.x+e*2.),mix(-e,iD.y+e,position.y)); else { float h=min(3.14159,iD.z+.6*step(iD.z,3.1)), a=(position.x-.5)*2.*h, R=position.y*(iD.x+e)/cos(h/56.); q=vec2(sin(a),cos(a))*R; }
+      void main(){ float e=.34; vec2 q; if(iB.x>.5) q=vec2((.5-position.y)*(iD.x+e*2.),mix(-e,iD.y+e,position.x)); else { float h=min(3.14159,iD.z+.6*step(iD.z,3.1)), a=(position.x-.5)*2.*h, R=position.y*(iD.x+e)/cos(h/56.); q=vec2(sin(a),cos(a))*R; }
         m=q; D=iD; A=iA; B=iB; float c=cos(iT.z),s=sin(iT.z); gl_Position=projectionMatrix*viewMatrix*vec4(iT.x+q.x*c+q.y*s,iT.w,iT.y-q.x*s+q.y*c,1.); }`,
       `varying vec2 m; flat varying vec4 D,A,B; uniform sampler2D N; uniform float day;
       float bar(float d,float w,float f){ return smoothstep(w+f,w,abs(d)); }
@@ -592,7 +595,7 @@ export class Warnings extends Batch {
         float f=smoothstep(.22,-.22,e-k*sz), front=exp(-abs(e-k*sz)*7.)*B.y*in_, chev=B.x>.5?smoothstep(.2,.0,abs(fract((m.y-abs(m.x)*.6)*.5-k*2.)-.5)-.08):0.;
         float wide=1.-.35*step(B.x,.5)*smoothstep(7.,15.,sz);
         // light lying on stone: strongest along the edge, thin and smoky in the middle, and it spills a little over
-        float body=(.2+f*(.3+chev*.12))*(.72+.56*n)*wide+exp(-max(d,0.)*2.6)*.3; body*=in_; float spill=(1.-in_)*exp(d*11.)*.4;
+        float body=(.2+f*(.3+chev*.12))*(.72+.56*n)*wide+exp(-max(d,0.)*2.6)*.3; body*=in_; float spill=(1.-in_)*exp(min(d,.32)*11.)*.4;
         float thread=bar(d-.035,.022,w)*(.62+.38*late), inner=bar(d-.47,.012,w)*.42, cell=s/.4, rn=0.; if(d>.09&&d<.42&&sz>1.59) rn=rune(vec2(fract(cell)-.5,(d-.255)/.3),floor(cell)+floor(D.x*7.+.01),w*2.9)*(.4+.4*f);
         vec3 c=mix(deep,gold,clamp(exp(-max(d,0.)*3.2)*.5+front*.8+spill,0.,1.)); float lines=max(thread,max(inner,rn)*in_); c=mix(c,gold*(1.15+.9*late),lines); c+=gold*front*.6;
         float al=max(max(body,spill),max(front*.72,lines*.9))+late*.1*in_;

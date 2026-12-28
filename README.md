@@ -214,6 +214,15 @@ The full prototype remains available here, including 12 realms, 144 sites and al
 
 The Thousand Lamps and the Choir Stair are available in Practice. Visit [Sister Wick](http://localhost:8000/?dev=wick), [the Wax Bailiff](http://localhost:8000/?dev=bailiff) or [Ignace](http://localhost:8000/?dev=lamp) to see the candle galleries. Compare [the Precentor](http://localhost:8000/?dev=precentor), [the Bell Without a Tongue](http://localhost:8000/?dev=clapper) and [Evensong](http://localhost:8000/?dev=choir) on the organ steps. The generators for the [scenery packs](concept-art/realms/lamps-and-choir/README.md) include hinge and wick positions. Run `node tools/dress_night.mjs` after updating those measurements or either floor study, then `node tools/preload.mjs` to refresh the game build.
 
+Each of the eight lesser courts changes at half life. A **LETHAL** warning means a direct hit can kill at full health.
+
+| The Thousand Lamps | The Choir Stair |
+| --- | --- |
+| [Sister Wick](http://localhost:8000/?dev=wick) lights a fuse in your footsteps. Walk in a wide curve. | [The Precentor](http://localhost:8000/?dev=precentor) counts to a downbeat. Land the third sword swing before the count ends. |
+| [The Wax Bailiff](http://localhost:8000/?dev=bailiff) charges through his own wax. Aim the gold line and step away when it turns red. | [The Bell Without a Tongue](http://localhost:8000/?dev=clapper) can block its own clapper. Get behind it before the shot locks in. |
+| [The Snuffer](http://localhost:8000/?dev=snuffer) threatens the last flame. Grab it before the snuffer falls. Watch for a second one. | [The Glass Soloist](http://localhost:8000/?dev=soloist) raises three panes. Stand in the violet shadow until the glass breaks. |
+| [The Uncounted Soul](http://localhost:8000/?dev=uncounted) takes extra damage when you stand in gold. Leave as soon as the lamp goes dark. | [The Rest](http://localhost:8000/?dev=rest) answers every attack it hears. Stop swinging while it listens. You can still move and roll. |
+
 The two regions have 14 missions of their own in Practice. Use [the Tithe Door](http://localhost:8000/?dev=lamps.arrival) to learn how to carry a flame. [First Breath](http://localhost:8000/?dev=stair.arrival) introduces the bells. The same gestures can interrupt an escort, repair an altar or soften up a champion. Both riddles have visual cues and work with muted sound.
 
 | Mission | The Thousand Lamps | The Choir Stair |
@@ -331,6 +340,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/boss_widow.js`, `js/boss_pippin.js`, `js/orchard*.js`, `js/trellis.js` | Widow and Pippin, breakable trellises, strands and the detachable seed |
 | `js/boss_gleaner.js`, `js/boss_banquet.js`, `js/local_maw.js` | The Gleaner’s harvest, the Guest’s jaws and the Maw’s bite and chew poses |
 | `js/boss_lamps.js`, `js/boss_stair.js` | Bodies and attack poses for the eight painted bosses of the Thousand Lamps and the Choir Stair |
+| `js/fight_lamps.js`, `js/fight_stair.js`, `js/night_duels.js`, `js/night_duel_rules.js` | Fights, counters, props and safe positions in those eight Practice courts |
 | `js/night_sites.js`, `js/night_traps.js`, `js/night_riddles.js`, `js/night_rules.js`, `js/ritual_props.js` | Lamps, bells, hazards and riddle courts for the two Practice regions |
 | `js/realmprops.js`, `js/mesh/props_*.js`, `art/prop/` | Scenery loaded per realm, shared materials, batched placements and animated water |
 | `js/stands.js`, `js/mesh/stand_*.js`, `art/prop/stand_*.webp` | The saint, the guardian angel, the haetae, the hart, the elder tree and the altar of the old dark, each sculpted to its own painting. Loaded only for the islands that show them |
@@ -492,3 +502,5 @@ This runs all 66 fights, 30 missions and both Descent routes using scripted move
 | All 14 campaign missions, the 14 Lamps and Stair missions and two later sites | `await (await import('./tools/playtest.mjs')).playtest({ sitesOnly: true })` |
 | Eight local enemies, the eight early branch, hunt and secret bosses, touch aiming, interruptions and cleanup | `await (await import('./tools/shelf-playtest.mjs')).shelfPlaytest()` |
 | The eight Thousand Lamps and Choir Stair enemies. Pass an enemy ID to check just one | `await (await import('./tools/lamps-stair-playtest.mjs')).lampsStairPlaytest()` |
+| Both phases, counters, lethal wounds, reporting and rewards in the eight Practice courts | `await (await import('./tools/night-duel-playtest.mjs')).nightDuelPlaytest()` |
+| Read the rendered warning lanes over a solid floor at three aspect ratios and two camera pitches | `(await import('./tools/warning-playtest.mjs')).warningPlaytest()` |

@@ -3,6 +3,50 @@
 import { SKILLS } from './data.js';
 
 const notes = {
+  wick: {
+    kindling: ['Fire trail', 'Keep walking in a wide curve. Each spark lands where your feet were a moment ago.'],
+    braids: ['Burning braids', 'Get behind Wick as she swings her hair. She turns before the second sweep.'],
+    pyre: ['Funeral pyre', 'Run out of the large circle as soon as the braid appears.'],
+    sparks: ['Sparks', 'Back away to open the gaps between sparks. The next fan curls the other way.'],
+  },
+  bailiff: {
+    bailiffRush: ['Wax charge', 'Aim the gold line through the wax, then leave the red lane. Hit him while his armour melts.'],
+    irons: ['Hot irons', 'Step across each line as it appears. The second one turns across your new position.'],
+    waxPress: ['Wax press', 'Move behind the Bailiff. The press lands a few steps in front of him.'],
+  },
+  snuffer: {
+    lastLight: ['Last flame', 'Touch the little gold flame before time runs out. In the second half, catch both flames in order.'],
+    hood: ['Falling hood', 'Move off the circle under the falling bell and keep moving for a second drop.'],
+    shears: ['Shears', 'Run into a gap between the two blades of the cross.'],
+  },
+  uncounted: {
+    blackout: ['Blackout', 'Fight in the gold light, then step out as soon as the lamp turns red.'],
+    paperCut: ['Paper rush', 'Cross the marked lane before the Soul flies past.'],
+    shroud: ['Shroud', 'Stand in the empty centre of the ring or move beyond its outer edge.'],
+    shroudCore: ['Closing shroud', 'The eye closes after the outer ring hits. Move into the space the ring left.'],
+  },
+  precentor: {
+    downbeat: ['Downbeat', 'Land the third swing of your sword combination before the count ends to interrupt the blast.'],
+    baton: ['Baton sweep', 'Dodge behind the raised baton. The Precentor turns for a second sweep.'],
+    staves: ['Staves', 'Slip into a gap between the lines and watch for a second set crossing the first.'],
+  },
+  clapper: {
+    bellTongue: ['Iron clapper', 'Get the bell between you and the clapper. Once the line turns red, stay clear of it.'],
+    toll: ['Toll', 'Leave the wide circle as the bell rises. It strikes where you stood.'],
+    peal: ['Near peal', 'Step away from the bell, just beyond the first circle.'],
+    afterPeal: ['Far peal', 'The second peal strikes the outer ring. Step back in beside the bell.'],
+  },
+  soloist: {
+    shatter: ['Shattering panes', 'Stand in the dark violet shadow of the real pane until the glass breaks.'],
+    glassFan: ['Glass fan', 'Step between the shards. More glass can fly through the first gaps.'],
+    facets: ['Cut glass', 'Move off the line, then turn to avoid the second cut.'],
+  },
+  rest: {
+    reply: ['Reply', 'Stop attacking while the Rest listens. Each extra attack calls down another strike. Keep moving.'],
+    shutters: ['Shutters', 'Move into the narrow gap between the two red shutters.'],
+    hush: ['Hush', 'Get well behind the Rest or roll through its sweeping arms.'],
+    quiet: ['Last word', 'After the sweep, leave the small circle that forms at your feet.'],
+  },
   pascal: {
     brace: ['Shield rush', 'Step out of the lane as he charges. A miss sends him over the rim.'],
     steps: ['Rippling steps', 'Move sideways off the stairs or roll towards Pascal through a rising step.'],

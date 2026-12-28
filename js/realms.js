@@ -174,6 +174,8 @@ const lethalMoves = {
   aurelienne: ['judge', 'pray'], pascal: ['slam'], doves: ['dive'],
   guest: ['slam', 'vault'], parasol: ['shade'], widow: ['drop'],
   pippin: ['slam'], gleaner: ['reap'], banquet: ['row', 'column'], stag: ['stamp', 'close'],
+  wick: ['pyre'], bailiff: ['waxPress'], snuffer: ['lastLight'], uncounted: ['blackout'],
+  precentor: ['downbeat'], clapper: ['toll'], soloist: ['shatter'], rest: ['shutters'],
 };
 export const lethalMove = (who, move) => lethalMoves[who]?.includes(move) === true;
 

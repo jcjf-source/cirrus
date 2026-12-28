@@ -10,6 +10,14 @@ const moves = {
   reap: 'Reaping sweep', return: 'Backswing', furrow: 'Furrows',
   thorn: 'Thorns', honey: 'Honey', frost: 'Frost',
   row: 'Rising row', column: 'Rising column', crawl: 'Lunge', gnash: 'Gnash', crumbs: 'Feeding trail',
+  kindling: 'Fire trail', braids: 'Burning braids', pyre: 'Funeral pyre', sparks: 'Sparks',
+  bailiffRush: 'Wax charge', irons: 'Hot irons', waxPress: 'Wax press',
+  lastLight: 'Last flame', hood: 'Falling hood', shears: 'Shears',
+  blackout: 'Leave the light', paperCut: 'Paper rush', shroud: 'Shroud', shroudCore: 'Closing shroud',
+  downbeat: 'Downbeat', baton: 'Baton sweep', staves: 'Staves',
+  bellTongue: 'Iron clapper', toll: 'Toll', peal: 'Near peal', afterPeal: 'Far peal',
+  shatter: 'Find the shadow', glassFan: 'Glass fan', facets: 'Cut glass',
+  reply: 'Reply', shutters: 'Shutters', hush: 'Hush', quiet: 'Last word',
 };
 
 export function windup(e) {
