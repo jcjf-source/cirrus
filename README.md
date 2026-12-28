@@ -159,7 +159,18 @@ Times are medians in the ring, split by outcome. The final column is the median 
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
 
-Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick a fixed outfit and choose the Light or Eclipse face. When the selected pack and chart destination have different threat levels, **Preview gear for** switches between their rolls. This only changes the preview. Changes to your build apply on departure. Fixed levels pause XP. Choose **Earn XP** to resume. The level determines how many stars are assigned and which skills can be used. Each preset spends up to 12 points and leaves the rest for you. Lowering the level removes excess stars and skill choices from the active setup. Saved builds stay intact.
+Use **Test builds** in the Firmament to set a starting level from 1 to 40, pick a fixed outfit, temper its sword and armour up to +6 and choose the Light or Eclipse face. When the selected pack and chart destination have different threat levels, **Preview gear for** switches between their rolls. This only changes the preview. Changes to your build apply on departure. Fixed levels pause XP. Choose **Earn XP** to resume. The level determines how many stars are assigned and which skills can be used. The rare builds spend up to 12 points. The mythic builds have a full 40-point path. Lowering the level removes excess stars and skill choices from the active setup. Saved builds stay intact.
+
+Fixed pieces are on loan. Changing outfits returns unmodified loan gear you are wearing. Lock a favourite, modify it at the forge or save it in a build to keep it. **Keep gear** leaves your worn equipment and its temper levels alone.
+
+These four links use seven mythics with four fixed affixes each. Change `level=40` or `temper=6` to compare the same rolls at a different level of investment.
+
+| Practice link | What to try |
+|---|---|
+| [Severance](http://localhost:8000/?dev=widow&level=40&kit=sever&temper=6) | Swing to start a bleed. Cash it in with Black Chain. Use Encore for another chain. |
+| [Midnight Toll](http://localhost:8000/?dev=pascal&level=40&kit=toll&temper=6) | Cast Nightfall, then pay for skills with life to shorten its cooldown. |
+| [Bottled Thunder](http://localhost:8000/?dev=stag&level=40&kit=thunder&temper=6) | Drink before attacking. The Broken Oath trades flask healing for double damage. |
+| [Thread the Needle](http://localhost:8000/?dev=doves&level=40&kit=thread&temper=6) | Time a perfect roll to recover your only dodge and shorten skill cooldowns. |
 
 These links start the Nine Doves at level 11. All six use the same gear scaling and three midpoint rolls per item. Encounters and critical hits still vary.
 
@@ -433,7 +444,7 @@ This runs all 66 fights, 17 missions and both Descent routes using scripted move
 |---|---|
 | Regular sword, skill and flask inputs against the ten early bosses without dodging or invulnerability | `console.table((await (await import('./tools/pressure-playtest.mjs')).pressurePlaytest({ boss: 'doves', runs: 5, limit: 180 })).summary)` |
 | Both ten-court routes, shared life, drinks and deathless rewards | `await (await import('./tools/crown-playtest.mjs')).crownPlaytest()` |
-| Six fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
+| Ten fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |
 | All 15 champion comparisons, correct traits, inspection before combat and release by movement or attack | `await (await import('./tools/champion-playtest.mjs')).championPlaytest()` |
 | All 81 armour combinations across the first three tiers, sword placement in 336 views, outfit changes and interrupted previews | `await (await import('./tools/armoury-playtest.mjs')).armouryPlaytest()` |
 | Gear navigation, unique mythic art, build edits, Graft, star routes and skill forms | `(await import('./tools/menu-playtest.mjs')).menuPlaytest()` |

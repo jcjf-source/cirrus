@@ -10,7 +10,7 @@ import { STAIR_DRILLS } from './stairway.js';
 import { CHAMPION_KINDS } from './champions.js';
 import { newAccount } from './saves.js';
 import { crafted, inBuild } from './inventory.js';
-import { trialOf, trialChoices, trialGear } from './trials.js';
+import { trialOf, trialChoices, trialGear, trialTemper } from './trials.js';
 
 // A direct comparison uses the same trait every visit. The roster also
 // limits which ?dev links can request a champion instead of an ordinary pack.
@@ -66,8 +66,18 @@ export function practiceCrew(target, params = new URLSearchParams()) {
     preview ? voyage(chart, hero, preview, 0, false) : {};
   if (site) route.length = 0;
   if (preview) Object.assign(hero, route, { first: false });
-  return { account, preview, drill, level, eclipse: params.get('face') === 'eclipse',
+  return { account, preview, drill, level, eclipse: params.get('face') === 'eclipse', temper: trialTemper(Number(params.get('temper'))),
     kit: trialOf(kit) || SETS.some(s => s.id === kit) ? kit : 'rare', safe: !!drill };
+}
+
+// Fixed outfits are loans. An unchanged reissued item should never bury
+// actual drops under stacks of identical mythics. Keep the receipt outside
+// the item, so it cannot be copied to a drop, a save or another crew.
+const loans = new WeakMap();
+function keepItem(hero, old) {
+  if (old.locked || inBuild(hero, old)) return true;
+  if (loans.has(old)) return loans.get(old) !== JSON.stringify(old);
+  return crafted(old) || old.trophy || old.signature || old.rarity === 3;
 }
 
 // Only run on departure. Picking "Keep gear" lets a tester use their own drops and upgrades.
@@ -79,13 +89,14 @@ export function practiceKit(hero, kit, options = {}) {
   if (!kit) return;
   const set = SETS.find((s) => s.id === kit);
   const level = itemLevel(threatLevel(NODES[hero.node], hero.tier), hero.lvl);
-  const fixed = trial && trialGear(kit, level);
+  const fixed = trial && trialGear(kit, level, options.temper);
   for (const slot of Object.keys(SLOTS)) {
     const piece = set?.pieces.find((p) => p.slot === slot);
     const old = hero.gear[slot];
-    if (old && (old.locked || inBuild(hero, old) || crafted(old) || old.trophy || old.signature || old.rarity === 3)) {
+    if (old && keepItem(hero, old)) {
       (hero.bag.length < BAG_SIZE ? hero.bag : hero.parcel).push(old);
     }
     hero.gear[slot] = fixed ? fixed[slot] : makeItem(level, 2, slot, null, piece);
+    if (fixed) loans.set(fixed[slot], JSON.stringify(fixed[slot]));
   }
 }

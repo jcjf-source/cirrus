@@ -1,6 +1,6 @@
-// Practice only. Every scenario uses a legal star path, skills and ordinary
-// three-line rares. It changes no world drops, account unlocks or combat rolls.
-import { SLOTS, SETS, SKILLS, referenceRare, starNear } from './data.js';
+// Practice uses legal star paths, skills and midpoint affixes. It changes
+// no world drops, account unlocks or combat rolls.
+import { SLOTS, SETS, SKILLS, MYTHICS, TEMPER_MAX, TALENTS, referenceRare, referenceMythic, starNear } from './data.js';
 import { SIGNATURES } from './spoils.js';
 
 export const TRIAL_BUILDS = {
@@ -41,21 +41,78 @@ export const TRIAL_BUILDS = {
   },
 };
 
+// Each path starts with its signature keystone and grows one point at a
+// time. A low-level preview therefore has the same core as the full outfit.
+export const MYTHIC_BUILDS = {
+  sever: {
+    key: 'bK2', skill: 'chain',
+    powers: 'daybreak soloist martyr applause blink hourglass plague',
+    lines: 's_chain bleedc aspd bossd echo loh',
+    stars: 'b1 b2 b3 b6 bK2 b9 b11 b5 bK b10 ' +
+      'e1 e2 e4 e7 e8 e6 c1 c3 c8 c6 c5 cK c11 c9 t1 t2 t4 t7 pK t11 ' +
+      'w1 w7 w2 w3 w6 w9 d1 d3 d5 d9',
+    mods: { chain: 'barbed', roar: 'encore', leap: 'hunt', fissure: 'after', whirl: 'pull', night: 'hole' },
+    fragment: 'ash', socket: 'chain',
+    tip: 'Open with sword swings to start a bleed. Spend it with Black Chain, then use Crowd’s Roar to reset the chain and spend the fresh bleed from Barbed Hooks.',
+  },
+  toll: {
+    key: 'eK2', skill: 'night',
+    powers: 'verdict crown husk catcher tread hourglass wager',
+    lines: 's_night crit critd cdr gain roard',
+    stars: 'e1 e3 e5 eK2 e9 e11 e8 e6 e2 e4 ' +
+      'e7 eK e10 b6 bK b3 b2 b1 b9 b5 c9 cK c5 c3 c1 c6 c11 c8 t1 t2 ' +
+      't4 t6 t11 w1 w7 w6 w9 d1 d3 d5',
+    mods: { night: 'stand', chain: 'round', roar: 'blood', leap: 'crater', fissure: 'fork', whirl: 'blades' },
+    fragment: 'verse', socket: 'fissure',
+    tip: 'Drop Nightfall first. Cast Earthsplitter or Black Chain to bring it back sooner. Watch your life after you learn Blood Price.',
+  },
+  thunder: {
+    key: 'wK2', skill: 'roar',
+    powers: 'daybreak soloist still applause wing debt oath',
+    lines: 'roard s_fissure s_leap inc area full bossd',
+    stars: 'w1 w2 w3 w6 wK2 w11 wK w8 w9 w7 ' +
+      'w4 w5 c1 c3 c5 c6 c8 cK c9 c11 c2 c4 c7 hK c10 t1 t2 t4 t7 pK ' +
+      't11 e1 e2 e4 e7 d1 d3 d5 d9 d11',
+    mods: { roar: 'dread', fissure: 'fork', leap: 'twice', night: 'rain', chain: 'leash', whirl: 'grind' },
+    fragment: 'verse', socket: 'leap',
+    tip: 'Use Crowd’s Roar to fill Umbra. Stand still for the damage bonus and drink just before a heavy attack. The Broken Oath doubles damage and cancels flask healing.',
+  },
+  thread: {
+    key: 'dK2', skill: 'leap',
+    powers: 'verdict crown martyr applause blink moon wager',
+    lines: 'afterd critd s_leap aspd echo crit ms',
+    stars: 'd1 d2 d4 dK2 d10 d6 d8 d7 t1 t2 ' +
+      't4 t7 pK t11 t8 t6 t10 t3 t5 d3 d5 d9 dK c1 c3 c8 c6 c5 cK c9 ' +
+      'w1 w7 w2 w3 w6 w9 wK e1 e2 e4',
+    mods: { leap: 'hunt', roar: 'encore', chain: 'leash', fissure: 'after', night: 'hole', whirl: 'blades' },
+    fragment: 'verse', socket: 'leap',
+    tip: 'Roll through the hit to get your one dodge back. Counter with a sword swing, then leap and swing again for a guaranteed critical hit.',
+  },
+};
+for (const t of Object.values(MYTHIC_BUILDS)) {
+  t.name = TALENTS[t.key].name;
+  t.powers = t.powers.split(' ').map(id => MYTHICS.find(m => m.id === id));
+}
+
 export const BASELINE = {
   name: 'Rares only', signature: [], lines: 'life armour inc dmg', stars: '', mods: {},
   tip: 'Compare fights with ordinary rares, no stars, no skill modifiers and no fragment. Spend points by hand to test one change.',
 };
-export const trialOf = kit => kit === 'plain' ? BASELINE : Object.hasOwn(TRIAL_BUILDS, kit) ? TRIAL_BUILDS[kit] : null;
+export const trialOf = kit => kit === 'plain' ? BASELINE : Object.hasOwn(TRIAL_BUILDS, kit) ? TRIAL_BUILDS[kit] :
+  Object.hasOwn(MYTHIC_BUILDS, kit) ? MYTHIC_BUILDS[kit] : null;
+export const trialTemper = n => Number.isInteger(n) && n >= 0 && n <= TEMPER_MAX ? n : 0;
 
 const basics = 'life armour inc dmg aspd gain cdr ms'.split(' ');
-export function trialGear(id, il) {
+export function trialGear(id, il, temper = 0) {
   const t = trialOf(id), set = SETS.find(s => s.id === t.set);
   const lines = [...t.lines.split(' '), ...basics];
   const gear = {};
   for (const slot of Object.keys(SLOTS)) {
-    const key = t.signature.find(q => SIGNATURES[q].slot === slot);
+    const key = t.signature?.find(q => SIGNATURES[q].slot === slot);
     const piece = set?.pieces.find(q => q.slot === slot);
-    const item = referenceRare(il, slot, SIGNATURES[key] || piece, lines);
+    const myth = t.powers?.find(q => q.slot === slot);
+    const item = myth ? referenceMythic(il, myth, lines) : referenceRare(il, slot, SIGNATURES[key] || piece, lines);
+    if (item.dmg || item.arm) item.temper = trialTemper(temper);
     if (key) item.signature = key;
     else if (piece) item.set = set.id;
     gear[slot] = item;
