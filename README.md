@@ -118,7 +118,9 @@ const paired = await pressurePlaytest({ boss: 'pascal', level: 10, weapon: 4, ar
 console.table(paired.summary)
 ```
 
-The dodge driver reads the filling floor marks and uses real dodge charges. It cannot interpret moving cover, projectiles or every scripted mechanic. Both strategies use skills and flasks. Results compare specific tactics and gear. They do not predict human win rates.
+Add `kit: 'thread', tier: 8, level: 40` to test a full keystone path. Use a fixed kit ID from [Practice and artwork](#practice-and-artwork) and the tier number printed on the chart. The default is `plain` at tier 1. Each row includes incoming hit count and the name of the fatal move when available. Summaries keep different kits and tiers separate.
+
+The dodge driver reads the filling floor marks and uses real dodge charges. It cannot interpret moving cover, projectiles or every scripted mechanic. Set `missChance: 0.3` to skip roughly three in ten threatening marks. Each mark gets a single decision using a separate, repeatable sequence per boss and run. Both strategies use skills and flasks. Results compare specific tactics and gear. They do not predict human win rates.
 
 ### Historical baseline without a dodge
 
