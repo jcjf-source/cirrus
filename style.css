@@ -584,7 +584,14 @@ button:disabled {
   background: #ff8f5c;
 }
 #boss.turn em span:last-child {
-  animation: turn 1.2s ease-out;
+  animation: phase-light 1.2s ease-out;
+}
+/* Keep the phase diamonds separate from a newly announced attack. */
+@keyframes phase-light {
+  0% {
+    color: #fff;
+    text-shadow: 0 0 4px #ffcb65, 0 0 9px #ec661e;
+  }
 }
 #boss.turn .face {
   animation: turn 0.9s ease-out;

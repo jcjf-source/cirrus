@@ -63,9 +63,13 @@ const orchard = async (who, body, sculpture) => {
   await m.painted(who);
   return m[who](mesh);
 };
-// Those in the Thousand Lamps and on the Choir Stair bring a body, and keep the fights they have
-const lamps = (who, sculpture) => orchard(who, import('./boss_lamps.js'), sculpture);
-const stair = (who, sculpture) => orchard(who, import('./boss_stair.js'), sculpture);
+// Load only the corresponding court's painted rig and move set.
+async function night(who, body, sculpture, fights) {
+  const [rig, book] = await Promise.all([orchard(who, body, sculpture), fights]);
+  return { ...rig, fight: book[who] };
+}
+const lamps = (who, sculpture) => night(who, import('./boss_lamps.js'), sculpture, import('./fight_lamps.js'));
+const stair = (who, sculpture) => night(who, import('./boss_stair.js'), sculpture, import('./fight_stair.js'));
 const FETCH = {
     wick: () => lamps('wick', import('./mesh/boss_wick.js')),
     bailiff: () => lamps('bailiff', import('./mesh/boss_bailiff.js')),

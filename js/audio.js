@@ -53,6 +53,10 @@ export const hitSound = (crit, o) => crit ? 'crit' : o.sw ? 'hit_blade' : o.src 
 let swordReady = false, bite = 0, wound = 0;
 export const CHAMPION_CUES = { fuse: 0.92, volley: 0.96, crystal: 0.72, seal: 0.78 };
 export const RITUAL_CUES = { flint: 0.92, kindle: 1.06, snuff: 0.88, bronze: 1.1, pendulum: 1.05, latch: 0.97 };
+export const NIGHT_CUES = {
+  fireTrail: 0.9, meltWax: 1.08, ironCap: 1.12, paperGale: 1.07,
+  batonSnap: 0.92, clapperHit: 1.1, paneBreak: 0.86, shutterStop: 1,
+};
 export const landingSound = it => it.rarity === 3 ? 'mythdrop' : it.set ? 'setdrop' : it.champion ? 'laurel' : 'loot';
 const recorded = new Set();
 // Keep the synthesised effects until each recording is ready, including
@@ -61,22 +65,28 @@ function bank(path, names, seconds) {
   const url = import.meta.resolve?.(path) ?? new URL(path, import.meta.url);
   return loadBank(url, names, seconds).catch(() => false);
 }
-// Load the six gestures only when a Lamps or Stair site needs them.
-let rituals, ritualVisit = false;
-export function loadRituals() {
-  ritualVisit = true;
-  if (!ac || ac.startRendering || rituals) return;
-  const names = Object.keys(RITUAL_CUES);
-  rituals = bank('../sfx/rituals.wav', names, 0.5).then(ok => {
-    if (ok) for (const name of names) recorded.add(name);
-    else rituals = null;
-  });
+// A destination can be chosen before the player's first audio gesture.
+// Only request its effects then, or on arrival if the mixer is ready.
+const visits = new Set();
+function onVisit(path, cues, duration) {
+  const names = Object.keys(cues);
+  let loading;
+  return function request() {
+    visits.add(request);
+    if (!ac || ac.startRendering || loading) return;
+    loading = bank(path, names, duration).then(ok => {
+      if (ok) for (const name of names) recorded.add(name);
+      else loading = null;
+    });
+  };
 }
+export const loadRituals = onVisit('../sfx/rituals.wav', RITUAL_CUES, 0.5);
+export const loadNightCourts = onVisit('../sfx/night-courts.wav', NIGHT_CUES, 0.75);
 export const boot = (ctx) => {
   levels({ music: bend(SET.music, 70), fx: bend(SET.fx, 70) });
   openDesk(ctx, loud());
   if (!ctx.startRendering) {
-    if (ritualVisit) loadRituals();
+    for (const request of visits) request();
     bank('../sfx/boots.wav', bootNames, 0.25).then(ok => { bootsReady = ok; });
     bank('../sfx/blades.wav', ['swing0', 'swing1', 'swing2', 'whirl0', 'whirl1'], 0.5);
     bank('../sfx/greatsword.wav', GREATSWORD, 0.5).then(ok => { swordReady = ok; });
@@ -496,6 +506,10 @@ for (const [name, gain] of Object.entries(CHAMPION_CUES)) {
 const gestures = { flint: FX.snap, kindle: FX.spill, snuff: FX.spill, bronze: FX.forge, pendulum: FX.heavy, latch: FX.snap };
 for (const [name, gain] of Object.entries(RITUAL_CUES)) {
   FX[name] = () => recorded.has(name) ? s(name, gain, { p: 3 }) : gestures[name](0.68);
+}
+// Each court also has its timed wind-up, even when a recording is late.
+for (const [name, gain] of Object.entries(NIGHT_CUES)) {
+  FX[name] = (strength) => recorded.has(name) ? s(name, gain * strength, { p: 4 }) : undefined;
 }
 export function islandSound(name, pan, rate) {
   if (!ac || !on || !SET.fx || ac.state !== 'running' || !recorded.has(name)) return;

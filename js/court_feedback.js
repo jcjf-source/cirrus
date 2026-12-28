@@ -14,6 +14,14 @@ const accents = {
   pippin:   { colours: [petal, 0x95e59e, cream], sound: 'wax' },
   gleaner:  { colours: [petal, water, gold], sound: 'sheath' },
   banquet:  { colours: [0xc93755, cream, gold], sound: 'wedge' },
+  wick:     { colours: [0xff873e, gold, cream], sound: 'rustle' },
+  bailiff:  { colours: [gold, 0xcf4539, cream], sound: 'wax' },
+  snuffer:  { colours: [0xe48944, 0x773827, gold], sound: 'clang' },
+  uncounted: { colours: [cream, 0xbb8bdd, water], sound: 'rustle' },
+  precentor: { colours: [water, gold, 0x897cdd], sound: 'snap' },
+  clapper:  { colours: [gold, 0xb36e65, water], sound: 'clang' },
+  soloist:  { colours: [water, 0x9372ef, cream], sound: 'snap' },
+  rest:     { colours: [0x9372ef, water, 0xccefff], sound: 'wedge' },
 };
 
 export function announce(g, e, intro) {
@@ -35,14 +43,15 @@ export function announce(g, e, intro) {
   e.contact = (px, py, pz, crit) => {
     if (g.time < (e.nextAccent ?? 0)) return;
     const exposed = e.vuln > 0;
-    const guarded = !exposed && ((e.who === 'pascal' && e.phase === 1) || (e.who === 'doves' && guardCount(e)));
+    const guarded = !exposed && ((e.who === 'pascal' && e.phase === 1) || (e.who === 'doves' && guardCount(e)) ||
+      e.who === 'bailiff' || (e.who === 'uncounted' && e.defend?.() < 1));
     if (guarded) {
       if (g.time >= (e.nextGuard ?? 0)) {
         g.num(e, 'Guarded', 'dot');
         e.nextGuard = g.time + 1.6;
       }
       g.fx.sparks(px, py + 0.45, pz, 10, [cream, gold], 9);
-      sfx(e.who === 'pascal' ? 'clang' : 'rustle', 0.56, g.pan(px));
+      sfx(e.who === 'pascal' || e.who === 'bailiff' ? 'clang' : 'rustle', 0.56, g.pan(px));
     } else if (exposed) {
       g.fx.shards(px, py, pz, crit ? 9 : 6, a.colours, 6);
       e.sqv = (e.sqv || 0) - 1.4;
