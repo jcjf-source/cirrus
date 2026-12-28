@@ -10,8 +10,12 @@ const blank = new T.DataTexture(new Uint16Array(4), 1, 1, T.RGBAFormat, T.HalfFl
 blank.needsUpdate = true;
 const maps = [NEAR, WIDE].map(([cell, reach]) => ({ cell, reach, field: { value: blank }, box: { value: new T.Vector4(0, 0, 0, 0) } }));
 
+// How much less of it wax takes than stone does (it has enough of its own), near and far, how much duller it is
+// without, and how much darker things are close to the eye. The painted halls stand full of wax and have a dark foreground.
+const wax = { value: new T.Vector4(0.45, 0.75, 0, 0) };
 // flames: [x, y, z, size]
 export function layCandlelight(w, flames) {
+  wax.value.set(...(w.hall ? [0.86, 0.95, 0.3, 0.45] : [0.45, 0.75, 0, 0]));
   if (flames?.length) for (const m of maps) lay(w, flames, m);
 }
 function lay(w, flames, { cell: CELL, reach: REACH, field, box }) {
@@ -42,6 +46,7 @@ function lay(w, flames, { cell: CELL, reach: REACH, field, box }) {
 export function candlelit(s, share = 1, hue = [1.9, 1.02, .4], wide = 0) {
   s.uniforms.candleField = maps[0].field;
   s.uniforms.candleBox = maps[0].box;
+  s.uniforms.candleWax = wax;
   if (wide) {
     s.uniforms.candleWide = maps[1].field;
     s.uniforms.candleWideBox = maps[1].box;
@@ -52,21 +57,23 @@ export function candlelit(s, share = 1, hue = [1.9, 1.02, .4], wide = 0) {
         cw = instanceMatrix * cw;
       #endif
       vCandle = (modelMatrix * cw).xyz; }`);
-  s.fragmentShader = 'varying vec3 vCandle; uniform sampler2D candleField; uniform vec4 candleBox;\n' + (wide ? 'uniform sampler2D candleWide; uniform vec4 candleWideBox;\n' : '') + s.fragmentShader.replace('#include <opaque_fragment>', `
+  s.fragmentShader = 'varying vec3 vCandle; uniform sampler2D candleField; uniform vec4 candleBox; uniform vec4 candleWax;\n' + (wide ? 'uniform sampler2D candleWide; uniform vec4 candleWideBox;\n' : '') + s.fragmentShader.replace('#include <opaque_fragment>', `
+    outgoingLight *= 1. - candleWax.z * smoothstep(.42, .75, diffuseColor.g) * vec3(.8, 1., 1.05);
+    outgoingLight *= 1. - candleWax.w * (1. - smoothstep(7., 26., vViewPosition.z));
     { vec4 cf = texture2D(candleField, (vCandle.xz - candleBox.xy) * candleBox.zw);
       if (cf.z > .002) {
         vec3 to = vec3(cf.x, cf.w - vCandle.y * cf.z, cf.y) / cf.z;
         float up = to.y / (to.y > 0. ? 1.9 : 2.7); // it climbs a wall further than it falls
         float facing = max(0., dot(normal, normalize((viewMatrix * vec4(to.x, to.y * .6, to.z, 0.)).xyz + vec3(1e-4))));
         float much = cf.z / (1. + .55 * cf.z) * exp(-up * up) * (.24 + .76 * facing);
-        outgoingLight += diffuseColor.rgb * vec3(${hue.map(v => v.toFixed(2))}) * (much * ${share.toFixed(2)} * (1. - .45 * smoothstep(.35, .8, diffuseColor.g))); // wax has enough of its own
+        outgoingLight += diffuseColor.rgb * vec3(${hue.map(v => v.toFixed(2))}) * (much * ${share.toFixed(2)} * (1. - candleWax.x * smoothstep(.35, .8, diffuseColor.g)));
       }
       ${wide ? `cf = texture2D(candleWide, (vCandle.xz - candleWideBox.xy) * candleWideBox.zw);
       if (cf.z > .002) {
         vec3 to = vec3(cf.x, cf.w - vCandle.y * cf.z, cf.y) / cf.z;
         float up = to.y / (to.y > 0. ? 3.4 : 5.);
         float facing = max(0., dot(normal, normalize((viewMatrix * vec4(to, 0.)).xyz + vec3(1e-4))));
-        outgoingLight += diffuseColor.rgb * vec3(1.6, 1.02, .58) * (cf.z / (1.2 + cf.z) * exp(-up * up) * (.12 + .88 * facing) * ${wide.toFixed(2)} * (1. - .75 * smoothstep(.35, .8, diffuseColor.g)));
+        outgoingLight += diffuseColor.rgb * vec3(1.6, 1.02, .58) * (cf.z / (1.2 + cf.z) * exp(-up * up) * (.12 + .88 * facing) * ${wide.toFixed(2)} * (1. - candleWax.y * smoothstep(.35, .8, diffuseColor.g)));
       }` : ''} }
     #include <opaque_fragment>`);
 }

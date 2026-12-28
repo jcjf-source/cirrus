@@ -63,4 +63,7 @@ export default {
   hallRock: {"size":[7.43,4.55,4.2]},
   hallIsle: {"size":[22.97,31,19.27]},
   hallKeep: {"size":[54.02,64.71,42.94]},
+  hallSpan: {"size":[19,19.43,2.32]},
+  hallSpanTall: {"size":[14,19.43,2.22]},
+  hallSpanRuin: {"size":[19,18.95,2.32]},
 };
