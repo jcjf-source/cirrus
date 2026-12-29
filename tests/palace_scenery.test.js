@@ -91,10 +91,10 @@ function move(x, z) {
   w.setting.track(player);
   w.g.updateMatrixWorld();
 }
-function inventory(name) {
+function inventory(name, [x, y, z] = [0, 283, 0]) {
   const camera = new T.PerspectiveCamera(104, 1, 0.2, 612);
-  camera.position.set(0, 283, 0);
-  camera.lookAt(0, 0, 0);
+  camera.position.set(x, y, z);
+  camera.lookAt(x, 0, z);
   w.detail(camera);
   const matrices = [];
   for (const m of w.g.children)
@@ -206,6 +206,45 @@ test('paired sockets preserve handedness and there is exactly one absent knight 
   assert.equal(inventory('05 · blade screen').length, 3);
   assert.equal(inventory('02 · muster stand').length, 5);
   assert.equal(inventory('04 · standard fan').length, 2);
+});
+
+test('blade cages fit the gallery. Every grille swings clear and the absent row keeps its sockets', () => {
+  const full = name => w.g.children.find(m => m.name === name).geometry;
+  checkSize(full('05 · blade screen'), 1, [14, 15, 4], 0.02);
+  checkSize(full('06 · rail and drapes'), 1, [8, 1.923, 0.842]);
+  checkSize(full('06 · judge box'), 1, [4, 5, 4]);
+  assert.equal(inventory('06 · rail and drapes').length, 9);
+  const doors = scenes.get('blades').filter(m => m.name.endsWith('swinging grille'));
+  assert.equal(doors.length, 3);
+  for (const door of doors) {
+    move(0, 0);
+    const shut = door.rotation.y;
+    const { x, z } = door.position;
+    move(x, z);
+    close(shut - door.rotation.y, (110 * Math.PI) / 180);
+    move(0, 0);
+    close(door.rotation.y, shut);
+  }
+  const banks = [...inventory('Longsword', [74, 90, -72]), ...inventory('Arming sword', [74, 90, -72])];
+  // Three cases, 45 positions per case, three solitary gaps and
+  // five bare mounts in a row at the western service grille.
+  assert.equal(banks.length, 127);
+});
+
+test('the coloured panes project onto the chapel floor and the travelling altar stays behind the rail', () => {
+  const lights = scenes.get('chapel').filter(m => m.name.endsWith('light through the lead'));
+  const { chapel: p } = lay.byRole;
+  assert.equal(lights.length, 3);
+  for (const m of lights) {
+    const b = bound(m);
+    close(b.min.y, p.y + 0.055);
+    close(b.max.y, p.y + 0.055);
+    assert.ok(b.min.x > p.x - p.width / 2 && b.max.x < p.x + p.width / 2);
+    assert.ok(b.min.z > p.z - p.depth / 2 && b.max.z < p.z + p.depth / 2);
+  }
+  const altar = bound(w.g.getObjectByName(p.stop + ' · travelling altar'));
+  close(altar.max.x - altar.min.x, 3.5, 0.021);
+  assert.ok(altar.min.z > p.z + 20.4);
 });
 
 test('the door leaves clear each other all the way from the scarred face to the 13.6 m opening', () => {

@@ -64,24 +64,32 @@ export function rib(k, path, r, colour = GOLD, depth = r, n = 6) {
   k.add(geo, colour, { tex: ['worn'] });
 }
 // A pointed arch struck from two centres on the spring line.
-export function arch(k, x, y, z, half, rise, r, colour = PALE, depth = r, count = 10) {
+export function archSide(half, rise, count) {
   const radius = (half * half + rise * rise) / (2 * half);
   const top = Math.acos(1 - half / radius);
-  for (const s of BOTH) {
-    const path = [];
-    for (let i = 0; i <= count; i++) {
-      // A wide nave uses a depressed pointed vault. The two-centre
-      // construction alone would turn down before meeting its keystone.
-      if (rise < half) {
-        const a = (PI * 0.5 * i) / count;
-        path.push([x + s * half * cos(a), y + rise * sin(a) * (1 - 0.3 * cos(a)), z]);
-      } else {
-        const a = (top * i) / count;
-        path.push([x + s * (half - radius * (1 - cos(a))), y + radius * sin(a), z]);
-      }
+  const path = [];
+  for (let i = 0; i <= count; i++) {
+    // A depressed vault needs an unbroken ascent all the way to the boss.
+    if (rise < half) {
+      const a = (PI * 0.5 * i) / count;
+      path.push([half * cos(a), rise * sin(a) * (1 - 0.3 * cos(a))]);
+    } else {
+      const a = (top * i) / count;
+      path.push([half - radius * (1 - cos(a)), radius * sin(a)]);
     }
-    rib(k, path, r, colour, depth);
   }
+  return path;
+}
+export function arch(k, x, y, z, half, rise, r, colour = PALE, depth = r, count = 10) {
+  const side = archSide(half, rise, count);
+  for (const d of BOTH)
+    rib(
+      k,
+      side.map(([u, v]) => [x + d * u, y + v, z]),
+      r,
+      colour,
+      depth
+    );
 }
 
 export function frame(x, y, z, yaw = 0, scale = 1) {

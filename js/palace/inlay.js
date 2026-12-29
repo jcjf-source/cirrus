@@ -255,6 +255,29 @@ export function pavingMarks(s, p) {
         [-0.212, 0.061, WARM],
       ])
         line(k, q, -25.44, q, 25.44, 0.019, b, c);
+      // Hoof-worn lanes, with the same seam in brass at each edge.
+      for (const d of BOTH) {
+        for (const [x, w, c] of [
+          [7.23, 0.069, WARM],
+          [7.578, 0.57, 0x4a3031],
+          [7.927, 0.102, WARM],
+          [8.128, 0.069, DUSK],
+          [15.62, 0.116, DUSK],
+        ]) {
+          line(k, d * x, -25.43, d * x, 25.43, 0.02, w, c);
+        }
+        for (let j = -6; j <= 6; j++) {
+          const z = j * 3.82;
+          lozenge(k, d * 7.57, z, 0.028, 0.401, 0.804, 0, 0xa2835f);
+          for (const f of BOTH) line(k, d * 8.268, z + f * 0.357, d * 8.783, z, 0.024, 0.05, DUSK);
+        }
+        for (const t of BOTH) {
+          for (const x of [2.037, 4.314, 13.266]) {
+            line(k, d * x, 13.62 * t, d * (x + 0.983), 13.62 * t, 0.021, 0.084, WARM);
+            line(k, d * x, 13.63 * t, d * x, 14.681 * t, 0.021, 0.091, WARM);
+          }
+        }
+      }
       for (let i = -21; i <= 21; i++) {
         const r = i % 3 ? 0.41 : 0.784;
         line(k, -r, i, r, i, 0.022, 0.052, WARM);

@@ -26,9 +26,18 @@ function facing(p, bearing, step = 2, tilt = 0.23, distance = 12) {
 
 // The horizon stays horizontal in the composed views. The spare distance
 // behind the player is what keeps the whole cloak in frame at phone width.
-function lens(p, bearing, step, back, eye, f, yh, portrait = 1.53) {
+function lens(p, bearing, step, back, eye, f, yh, portrait = 1.53, x = 0, z = 0) {
   facing(p, bearing, step, 0.24, Math.min(19, back - step));
-  const shot = painted({ yaw: -bearing, h: eye, f, yh, at: [W / 2, yh + (eye * f) / back], origin: [p.x, p.y, p.z] });
+  p.enter[0] += x;
+  p.enter[1] += z;
+  const shot = painted({
+    yaw: -bearing,
+    h: eye,
+    f,
+    yh,
+    at: [W / 2, yh + (eye * f) / back],
+    origin: [p.x + x, p.y, p.z + z],
+  });
   shot.portrait = portrait;
   return { ...p.focus, shot, overlook: () => overlook(p) };
 }
@@ -96,7 +105,7 @@ export function plan(catalogue, slug) {
   const chapel = room('chapel', 'The reliquary', -AISLE, 0, 48, 54, 3.36, 4, 180, true);
   const chantry = room('chantry', 'The small oratory', -116, 0, 18, 22, 5.28, 2, 90);
   const west = room('west', 'The western watch', -36, 0, 14, 16, 1.44, 1.5, -90);
-  start(chapel, 177, 11.8, 31.7, 6.8, 1450, 607, 1.55);
+  start(chapel, 178, 11.5, 31.4, 6.91, 1470, 639, 1.55);
   facing(chantry, -90, 3, 0.19, 9.5);
   facing(west, -69, 3, 0.17, 9.8);
   street(parade, chapel, 15.2, 4.2);
@@ -117,17 +126,18 @@ export function plan(catalogue, slug) {
   stage('east');
   const blades = room('blades', 'The armoury', AISLE, -72, 54, 54, 1.44, 3.8, 180, true);
   const gatehouse = room('gatehouse', 'The armourer’s stair', 119, -72, 16, 18, 4.32, 1.6, 90);
-  start(blades, -161, 9, 29, 6.7, 1470, 614, 1.64);
+  start(blades, -159, 8.8, 28, 7.194, 1538, 587, 1.64);
   facing(gatehouse, 103, 2, 0.13, 10);
   street(seat, blades, 11.8, 4.1, -81);
-  street(blades, gatehouse, 6, 0, -68);
+  street(blades, gatehouse, 6);
   blades.guide = 'Take the open end of the sword screen to the lists';
 
   stage('tide');
   const lists = room('lists', 'The tilting ground', AISLE, 0, 50, 52, 0, 3, 180, true);
   const judge = room('judge', 'The judges’ walk', 118, 0, 18, 16, 3.2, 2, 90);
   const east = room('east', 'The eastern watch', 35, 0, 14, 16, 0, 1.5, 90);
-  start(lists, 164, 10, 32, 7.2, 1590, 612, 1.65);
+  // Frame the lance rest and the judge nearest the rider on arrival.
+  start(lists, -145, 4, 22, 7.684, 1560, 461, 1.65, 9, -13);
   facing(judge, 90, 1.5, 0.27, 11);
   facing(east, 65, 3, 0.17, 10);
   street(blades, lists, 15.2, 3.3, 87);

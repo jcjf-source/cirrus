@@ -22,7 +22,9 @@ import {
   rib,
   frame,
 } from './stone.js';
-import { light } from './heraldry.js';
+import { pair } from './guard.js';
+import { triforium } from './vault.js';
+import { banner, light } from './heraldry.js';
 import { arcade } from './bays.js';
 
 const { PI, sin, cos } = Math;
@@ -98,9 +100,9 @@ export function boxSeat() {
   return k;
 }
 
-function tilt() {
+export function tilt() {
   const k = new Kit();
-  for (const x of [-3.87, 0, 3.87]) {
+  for (const x of [-3.641, 0, 3.641]) {
     bevel(k, x, 0, 0, 0.717, 0.21, 0.842, 0.096, SLATE);
     bevel(k, x, 0.21, 0, 0.463, 1.301, 0.486, 0.086, ASH);
     bevel(k, x, 1.51, 0, 0.597, 0.125, 0.678, 0.094, BRASS, 0.026);
@@ -126,6 +128,28 @@ function tilt() {
   return k;
 }
 export function lanes(s, p) {
+  // Each gallery is a single long roof line. The paired arcades
+  // spring above a stair to the judges on one side, the watch opposite.
+  for (const d of BOTH) {
+    const x = 24.475 * d,
+      a = (-d * PI) / 2;
+    triforium(s, p, [x, -5.427], [x, 5.427], { spring: 9, floor: 15, depth: 1.716, upper: false });
+    for (const side of BOTH) {
+      const z = side * 5.427;
+      banner(s, p, x - 1.57 * d, 13.362, z, a, 1.09);
+    }
+    // Leave a through lane from the tilting ground to the balance.
+    pair(s, p, d * 11.91, 21.89, PI, { fine: true });
+    light(s, p, d * 6.964, 0, 21.85, 0.982);
+    arcade(s, p, 12.5 * d, 24.77, PI, 1, { flags: 2, chains: 1, tops: 2 });
+  }
+  pair(s, p, -12.721, -22.3, 0, { fine: false });
+  // The physical centre rail ends before the circle. Its answering
+  // mark on the far side is set into the stone, clear of both aisles.
+  s.repeat('06 · rail and drapes', tilt, place(p.x, p.y, p.z - 22.574, PI / 2), { cut: 0.098 });
+  s.block(p, 0, -22.574, 8, 0.842, PI / 2, 1.923);
+  light(s, p, -2.13, 0, -19.471, 0.816);
+  light(s, p, 2.13, 0, -19.471, 0.816);
   for (const d of BOTH)
     for (const t of BOTH) {
       const x = d * 21,
@@ -136,10 +160,10 @@ export function lanes(s, p) {
       const [q, , r] = at(d * t * 4, 0, 0);
       s.repeat('06 · rail and drapes', tilt, place(p.x + u, p.y, p.z + v, a), { cut: 0.098 });
       s.repeat('06 · judge box', boxSeat, place(p.x + q, p.y, p.z + r, a), { cut: 0.142 });
-      s.block(p, u, v, 8, 0.773, a, 1.631);
+      s.block(p, u, v, 8, 0.842, a, 1.923);
       s.block(p, q, r, 4, 3.971, a, 5);
       light(s, p, x, 0, t * 18.91, 0.965);
-      arcade(s, p, x + d * 3.475, t * 13.427, a, 2, { chains: 2, flags: 2 });
+      arcade(s, p, x + d * 3.475, t * 13.427, a, 2, { chains: 2, flags: 0 });
     }
 }
 export function judgement(s, p) {

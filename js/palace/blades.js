@@ -1,8 +1,8 @@
 // 05 · The Armoury. The downward point has a ridge, two cutting faces
 // and a fuller. The iron shutters live in front of the steel on their
 // own hinges. The vacant clips remain in the rack when a blade is gone.
-import { cyl, tor, sph } from '../gfx.js';
-import { Kit, place } from '../props.js';
+import { cyl, tor, sph, pbr } from '../gfx.js';
+import { Kit, place, seeThrough } from '../props.js';
 import {
   BOTH,
   SLATE,
@@ -26,13 +26,36 @@ import {
   foil,
 } from './stone.js';
 import { arcade } from './bays.js';
+import { pair } from './guard.js';
+import { lunette, triforium, vault } from './vault.js';
 import { hinge } from './hinge.js';
 import { light, banner } from './heraldry.js';
 
 const { PI, hypot, min, max, cos, sin } = Math;
+// The recess faces away from the sun. Use the reflected upper windows
+// to draw a narrow, shifting line of sky on the raised blade facets.
+export function steel() {
+  const m = pbr({}, 'metal');
+  m.onBeforeCompile = q => {
+    seeThrough(q);
+    q.fragmentShader = q.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      vec3 specRay=reflect(-normalize(vViewPosition),normal);
+      float pane=.5+.5*cos(13.*(specRay.x+.43*specRay.z)+.91*vFP.y);
+      float slot=smoothstep(.34,.92,pane)*smoothstep(-.8,.28,specRay.y+.25);
+      vec3 steelTint=vec3(.664,.808,.99)*(.223+.72*slot);
+      float white=smoothstep(.12,.33,diffuseColor.b)*smoothstep(-.25,-.055,diffuseColor.b-diffuseColor.r);
+      outgoingLight+=diffuseColor.rgb*(vec3(.265,.204,.136)+steelTint*white);
+      #include <opaque_fragment>`
+    );
+  };
+  m.customProgramCacheKey = () => 'ivory-blade';
+  return m;
+}
 export function sword(type = 0) {
   const k = new Kit();
-  const w = type === 1 ? 0.136 : 0.111;
+  const w = type === 1 ? 0.152 : 0.129;
   for (const d of BOTH)
     for (const f of BOTH) {
       const V = [
@@ -43,7 +66,7 @@ export function sword(type = 0) {
         [0, 0.36, 0.032 * f],
       ];
       const g = surface(V.flat(), [0, 1, 4, 1, 2, 3, 1, 3, 4], [0, 0, 1, 0.188, 1, 1, 0, 1, 0, 0.18]);
-      k.add(g, d === f ? STEEL : [0x827f75, 0xe0e0cf], { two: true, tex: ['vein'] });
+      k.add(g, d === f ? [0xb6c5ca, 0xfff9df] : [0x53616e, 0xabb9be], { two: true, tex: ['vein'] });
     }
   for (const f of BOTH) rod(k, [0, 0.544, 0.034 * f], [0, 2.171, 0.05 * f], 0.009, LEAD, 0.019, 4);
   stone(k, 0, 2.255, 0, w * 1.85, 0.168, 0.117, BRASS);
@@ -100,8 +123,8 @@ function grille() {
 function casework() {
   const k = new Kit();
   bevel(k, 0, 0, 0, 14, 0.429, 4, 0.316, SLATE);
-  stone(k, 0, 6.282, -1.73, 13.76, 12.485, 0.44, INK, 0, 'blocks');
-  for (const x of [-6.725, -2.219, 2.219, 6.725]) {
+  stone(k, 0, 6.282, -1.452, 13.76, 12.485, 0.44, INK, 0, 'blocks');
+  for (const x of [-6.59, -2.219, 2.219, 6.59]) {
     stone(k, x, 7.541, -0.439, 0.53, 14.75, 2.827, SLATE, 0, 'ashlar');
     k.add(cyl(0.227, 0.28, 9.62, 8), ASH, { p: [x, 5, 1.367], tex: ['vein'] });
     for (const y of [0.75, 4.318, 9.416, 10.196, 14.533])
@@ -118,6 +141,26 @@ function casework() {
   ])
     stone(k, 0, h, -0.01, 13.997, t, 3.948, col, 0, 'ashlar');
   for (const x of [-4.475, 0, 4.475]) {
+    // A walker on the south bridge sees the reverse first. Give the iron
+    // shutters a backing of shuttered niches and the crossed-blade badge.
+    stone(k, x, 4.81, -1.683, 4.106, 8.16, 0.036, SLATE, 0, 'blocks');
+    for (const d of BOTH) {
+      const u = x + d * 1.942;
+      k.add(cyl(0.125, 0.141, 9.488, 7), ASH, { p: [u, 4.779, -1.639], tex: ['vein'] });
+      for (const y of [0.659, 4.24, 6.75, 9.408]) stone(k, u, y, -1.66, 0.368, 0.144, 0.356, PALE);
+      arch(k, x + d * 0.872, 6.693, -1.715, 0.846, 1.273, 0.083, PALE, 0.118, 8);
+      for (const y of [1.007, 4.692]) {
+        const badge = new Kit();
+        rod(badge, [0, -1.278, 0], [0, 0.614, 0], 0.131, ASH, 0.053);
+        rod(badge, [0, 0.614, 0], [0, 1.493, 0], 0.052, BRASS);
+        rod(badge, [-0.38, 0.726, 0], [0.38, 0.726, 0], 0.061, GOLD);
+        badge.add(sph(0.11, 7), GOLD, { p: [0, 1.493, 0] });
+        k.put(badge, place(x, y + 1.518, -1.774 - 0.04 * d, 0, 1, 0, 0.722 * d));
+      }
+    }
+    arch(k, x, 6.693, -1.693, 1.912, 2.577, 0.176, ASH, 0.194, 9);
+    foil(k, x, 8.452, -1.732, 0.488, BRASS, 4, 0.066);
+    for (const y of [1.074, 4.243, 7.817]) stone(k, x, y, -1.71, 3.991, 0.183, 0.129, LEAD, 0, 'plank');
     for (const y of [7.277, 12.263]) {
       arch(k, x, y, 1.126, 2.142, 2.171, 0.253, SLATE, 0.641, 9);
       arch(k, x, y, 1.669, 1.953, 2.111, 0.092, PALE, 0.108, 9);
@@ -160,11 +203,12 @@ function armoury(s, p, x, z, a, sequence) {
   for (let i = -1; i <= 1; i++) {
     for (const [row, y] of [0.802, 4.628, 10.32].entries()) {
       for (let j = 0; j < 5; j++) {
-        if ((j === sequence && row === 1 && i === 0) || (row === 0 && sequence === 1 && i === -1 && j < 3)) continue;
+        if ((j === sequence && row === 1 && i === 0) || (row === 0 && sequence === 1 && i === -1)) continue;
         const x = i * 4.475 + (j - 2) * 0.769,
           type = (j + row + sequence) % 2;
         s.repeat(type ? 'Arming sword' : 'Longsword', () => sword(type), place(...at(x, y, -0.312), a), {
-          cut: 0.078,
+          cut: 0.059,
+          mat: s.steel,
           far: farBlade,
           reach: 182,
         });
@@ -198,13 +242,53 @@ export function bladeHall(s, p) {
   armoury(s, p, -22, 8, PI / 2, 1);
   armoury(s, p, 22, -12, -PI / 2, 2);
   armoury(s, p, -6, 22, PI, 0);
+  // The cases carry a continuous, balustraded gallery. The two long
+  // spans frame the carpet and the iron gate without a foot on either.
   for (const q of BOTH) {
-    arcade(s, p, q * 18.5, -25.61, 0, 1, { flags: 2, chains: 2 });
-    light(s, p, q * 16.798, 0, 16.924, 1.18);
-    light(s, p, q * 16.732, 0, -19.464, 0.946);
+    arcade(s, p, q * 18.5, -25.61, 0, 1, { flags: 2, chains: 2, tops: 0 });
+    light(s, p, q * (q === 1 ? 9.26 : 16.798), 0, q === 1 ? 20.47 : 16.924, 1.18);
+    light(s, p, q * (q === 1 ? 16.732 : 11.432), 0, -19.464, 0.946);
   }
-  arcade(s, p, 25.703, 16.449, -PI / 2, 2, { flags: 2, chains: 1 });
-  arcade(s, p, -25.741, -20.623, PI / 2, 1, { chains: 1 });
+  arcade(s, p, 22.5, 14, -PI / 2, 2, { flags: 2, chains: 1, tops: 0 });
+  arcade(s, p, -22.5, 22, PI / 2, 0, { tops: 0 });
+  pair(s, p, -19.16, -19.9, PI / 2, { fine: false });
+  pair(s, p, 18.875, 15.48, -PI / 2, { fine: true });
+  const links = [
+    [
+      [-22.5, -25.61],
+      [-22, 1],
+    ],
+    [
+      [-22, 15],
+      [-22.5, 22],
+    ],
+    [
+      [-22.5, 22],
+      [-13, 22],
+    ],
+    [
+      [1, 22],
+      [22.5, 22],
+    ],
+    [
+      [22.5, 6],
+      [22, -5],
+    ],
+    [
+      [22, -19],
+      [22.5, -25.61],
+    ],
+  ];
+  for (const [from, to] of links) triforium(s, p, from, to, { lights: from[0] === 1 ? 0 : 4.939 });
+  for (const d of BOTH) lunette(s, p, d * 22.5, -1.805, (-d * PI) / 2, 23.805, 14.873, 14.88);
+  // The span over the departing carpet is an open lantern from which
+  // one can see both ends of the long walk to the tilt.
+  const lintel = new Kit();
+  arch(lintel, 0, 9, 0, 14.5, 5.448, 0.465, ASH, 1.098, 14);
+  arch(lintel, 0, 9, 1.126, 14.11, 5.135, 0.149, PALE, 0.224, 14);
+  s.model(p, 'Crown of the armoury', lintel, 0, 0, -25.61);
+  for (const q of [-1, 1]) banner(s, p, 14.49 * q, 12.393, -24.218, 0, 0.998);
+  vault(s, p, 0, -1.805, 22.5, 23.805, 14.873, 14.88);
 }
 
 export function armourer(s, p) {

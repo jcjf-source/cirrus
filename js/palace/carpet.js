@@ -101,7 +101,7 @@ export function paths(s, p) {
       along(-6.95, 27, 3.3, 13);
       break;
     case 'lists':
-      along(-26, -15, 3.3, 13);
+      along(-26, -15, 3.3, 13, { torn: true });
       along(15, 26, 4);
       break;
     case 'gauge':

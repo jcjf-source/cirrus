@@ -170,7 +170,7 @@ export function deck(s, p) {
   s.model(p, 'string courses', k);
 }
 
-function spanFloor(s, b, p, k, at, from, to, y) {
+function spanFloor(s, b, p, k, at, from, to, y, tilt) {
   if (to - from < 0.016) return;
   const dx = b.d[0],
     dz = b.d[1],
@@ -195,7 +195,22 @@ function spanFloor(s, b, p, k, at, from, to, y) {
   s.w.g.add(m);
   for (const i of BOTH) {
     const x = half * i;
-    rail(s, frame(...at(x - i * 0.16, y, from + 0.1), a - PI / 2), a - PI / 2, to - from - 0.2);
+    if (tilt) {
+      // Fill the flat approach with two 8 m runs on each coping. Keep
+      // the descending flight and the full riding lane free.
+      const count = max(1, round((to - from) / 8)),
+        span = (to - from) / count;
+      for (let j = 0; j < count; j++) {
+        const middle = from + (j + 0.5) * span;
+        s.repeat(
+          '06 · rail and drapes',
+          tilt,
+          place(...at(x + i * 0.028, y, middle), a - (i * PI) / 2, [span / 8, 1, 1]),
+          { cut: 0.098 }
+        );
+      }
+      stone(k, ...at(x + i * 0.058, y - 0.221, (from + to) / 2), 1.055, 0.414, to - from, ASH, a, 'ashlar');
+    } else rail(s, frame(...at(x - i * 0.16, y, from + 0.1), a - PI / 2), a - PI / 2, to - from - 0.2);
     for (const [u, v, w, h, col] of [
       [0.31, -0.053, 0.68, 0.142, ASH],
       [0.89, -0.07, 0.092, 0.174, BRASS],
@@ -207,7 +222,7 @@ function spanFloor(s, b, p, k, at, from, to, y) {
   stone(k, ...at(0, y - 1.159, (from + to) * 0.5), 2 * half - 0.03, 2.3, to - from, SLATE, a, 'blocks');
 }
 
-export function bridge(s, b) {
+export function bridge(s, b, tilt) {
   const [dx, dz] = b.d,
     a = Math.atan2(dx, dz);
   const at = frame(b.A[0], 0, b.A[1], a);
@@ -220,7 +235,7 @@ export function bridge(s, b) {
   for (const [start, end, y0, y1] of b.parts) {
     const dy = y1 - y0;
     if (abs(dy) < 0.01) {
-      spanFloor(s, b, p, k, at, start, end, y0);
+      spanFloor(s, b, p, k, at, start, end, y0, tilt);
       const n = ceil((end - start) * 2.45);
       for (let j = 0; j <= n; j++) path.push([start - b.s0 + ((end - start) * j) / n, y0]);
     } else {

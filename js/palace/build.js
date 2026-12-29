@@ -11,10 +11,10 @@ import { horizon } from './horizon.js';
 import { witnesses } from './witness.js';
 import { harness, loft } from './press.js';
 import { muster, review, standards } from './regiment.js';
-import { chapel, chantry, lightGlass } from './chapel.js';
-import { lanes, judgement, lances } from './lists.js';
+import { chapel, chantry, lightGlass, projection } from './chapel.js';
+import { lanes, judgement, lances, tilt } from './lists.js';
 import { gauge } from './balance.js';
-import { bladeHall, armourer } from './blades.js';
+import { bladeHall, armourer, steel } from './blades.js';
 import { greatDoors } from './doors.js';
 import { throne } from './canopy.js';
 
@@ -23,6 +23,8 @@ export function build(w, image, runner) {
   w.fog.far = 365.5;
   const s = workshop(w);
   s.glass = lightGlass();
+  s.projection = projection();
+  s.steel = steel();
   s.paving = paving(image, 0x676058, 0.82);
   s.paving.color.setRGB(1.64, 1.53, 1.415);
   const rugs = weaver(w, runner);
@@ -108,13 +110,16 @@ export function build(w, image, runner) {
     track(hero) {
       for (const update of s.motion) update(hero);
     },
-    bridge: b => bridge(s, b),
+    bridge(b) {
+      const joust = w.lay.P[b.a].role === 'blades' && w.lay.P[b.b].role === 'lists';
+      bridge(s, b, joust ? tilt : null);
+    },
     horizon() {
       horizon(s);
       s.finish();
     },
     dispose() {
-      release(s.paving, rugs.mat, s.glass);
+      release(s.paving, rugs.mat, s.glass, s.steel, s.projection);
     },
   };
 }
