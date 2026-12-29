@@ -171,11 +171,11 @@ function candles(make) {
   }, w);
   // a hundred years of it down the side of a shaft: fifteen metres high, narrow above, spread out below. The wall is at z = 0
   make('halls', 'hallWickFall', (g) => {
-    const L = new Lump(931), T = 15.2, half = (t) => 0.3 + 0.85 * t ** 1.3 + 0.2 * abs(sin(t * 9)) * (1 - t), mid = (t) => 0.3 * sin(t * 5.2) + 0.12 * sin(t * 13);
-    // streaks, each on its own way down, that run together and part again; a film between some of them
-    times(26, (i) => { const u = (i + L.R(0, 1)) / 13 - 1, t0 = L.R(0, 1) ** 1.7 * 0.62, t1 = min(1, t0 + L.R(0.22, 0.75)), a = L.R(TAU), r = L.R(0.045, 0.12), n = 14; L.run(times(n + 1, (k) => { const t = mix(t0, t1, k / n); return [mid(t) + u * half(t) + 0.09 * sin(t * 21 + a), max(0.03, T * (1 - t)), 0.05 + 0.16 * (1 - u * u) + 0.04 * sin(t * 17 + a)]; }), (q) => r * (1.15 - 0.55 * q + 0.25 * sin(q * 19 + a)), 0.07); if (t1 < 0.97) icicle(L, [mid(t1) + u * half(t1), T * (1 - t1) + 0.1, 0.12], L.R(0.4, 1.6), r * 0.8, 0.04); });
-    times(30, () => { const t = L.R(0.02, 0.98), u = L.R(-0.8, 0.8); L.slab([mid(t) + u * half(t), T * (1 - t), 0.06], [L.R(0.2, 0.5), L.R(0.5, 1.7), 0.06], 0.028, 0.12); });
-    L.cast(g, { cell: 0.075, tris: 6800, T: 2.4, look: (p, n) => dull(p, n).map((v) => v * 1.02) });
+    const L = new Lump(931), T = 15.2, half = (t) => 0.42 + 1.05 * t ** 1.5 + 0.2 * sin(t * 11) * (1 - t), mid = (t) => 0.34 * sin(t * 4.6) + 0.12 * sin(t * 12);
+    // streaks, each on its own way down, that run together and part again, and the bare stone between them
+    [[-0.95, 0.42, 1], [-0.55, 0.12, 0.8], [-0.2, 0, 1], [0.12, 0.03, 0.62], [0.42, 0.22, 1], [0.7, 0.5, 0.96], [0.98, 0.68, 1], [-0.75, 0.66, 0.98], [0.28, 0.58, 0.9]].forEach(([u, t0, t1], i) => { const a = L.R(TAU), r = L.R(0.055, 0.095), n = 18, at = (t) => [mid(t) + (u + 0.16 * sin(t * 15 + a) + 0.07 * sin(t * 37 + a)) * half(t), max(0.03, T * (1 - t)), 0.05 + 0.05 * sin(t * 17 + a)]; L.run(times(n + 1, (k) => at(mix(t0, t1, k / n))), (q) => r * (0.75 + 0.55 * abs(sin(q * 9 + a)) ** 2 + 0.3 * q), 0.05);
+      times(3 + (i % 3), () => { const t = L.R(t0, t1 * 0.9), [x, y, z] = at(t); L.slab([x + L.R(-0.1, 0.1), y, z], [L.R(0.16, 0.34), L.R(0.3, 0.9), 0.07], 0.032, 0.12); icicle(L, [x + L.R(-0.2, 0.2), y - 0.1, z + 0.03], min(y, L.R(0.5, 1.8)), L.R(0.04, 0.07), 0.05); }); });
+    L.cast(g, { cell: 0.07, tris: 6000, T: 2.4, look: (p, n) => dull(p, n).map((v) => v * 0.96) });
   }, w);
 }
 export const HALLS = [winch, walls, floors, candles];

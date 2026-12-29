@@ -57,6 +57,8 @@ export function build(c) {
   };
   c.ground((e, q) => { if (q === porch) rim(e, { wax: 0.3, heaps: 0.22 }); else if (q === choir && e.n[1] > 0.6) rim(e, { wax: 0.25, heaps: 0.4 }); else if (q === loft && (e.n[1] > 0.3 || e.n[0] < -0.8 || abs(e.n[1]) < 0.6)) rim(e, { wax: 0.2, heaps: 0.3 }); });
   { const A = (w, n) => from(CHOIR, w, n); c.deck(-0.012, A(11.3, -8.5), A(-11.2, -8.5), A(-11.2, 11.8), A(11.3, 11.8)); c.deck(-0.012, ...[[8, -5], [6, -5], [6, 5], [8, 5]].map(([w, n]) => { const p = from([-23.9, 39.8], w, n); return p; })); }
+  // the wells between the choir, the loft and the porch have a floor of their own, lower down
+  { const A = (w, n) => from(CHOIR, w, n), well = (w0, w1, n0, n1) => c.deck(-1.3, A(w1, n0), A(w0, n0), A(w0, n1), A(w1, n1)); well(11, 16, -9, 12); well(-7, 11, -13, -8.4); }
   c.deck(-0.012, [-14, -4], [-9.4, 21.6], [-14.2, 20.2], [-20, -4]); c.deck(-0.012, [-14, 8], [-14.2, 20.2], [-20.9, 22.9], [-20.9, 8]); c.deck(-0.012, [-20, -4], [-14, -2], [-4, -10], [-9, -24], [-22, -16]); c.deck(-0.012, [-5.6, -10.4], [9, -7], [12, -16], [-3, -18]);
   c.deck(-0.012, [-9.8, 19], [-9.6, 23], [-4.0, 19.8], [-3, 19]); c.deck(-0.012, [-4.6, 19.4], [-4.2, 19.9], [2.1, 20.7], [2.4, 19]); c.deck(-0.012, [1.9, 19.4], [2.1, 20.7], [4.6, 19.7], [6.7, 17.4]); c.deck(-0.012, [8.4, 15], [6.3, 17.6], [7.9, 17.2], [10, 15.4]);
   c.deck(-0.012, [9, 14], [9.6, 15.9], [11.85, 13.1], [12, 10]); c.deck(-0.012, [12, 10], [11.85, 13.1], [13.3, 9.9], [13, 6]); c.deck(-0.012, [13, 9.9], [13.3, 9.9], [14.8, 3.5], [13.6, 3.3]);
@@ -182,11 +184,13 @@ function rooms(c, { rails, glow, block, candle }) {
   for (const s of SIDES) { const p = from(CHOIR, s * 6.9, -7.0 + (s > 0 ? 1.8 : 0)); if (s > 0) c.fire(...p, 1.15); c.lamp(...((q) => [q[0], 3, q[1]])(from(CHOIR, s * 6, 5.5)), 1.4, 0xffb765, 10); }
   for (let w = -8; w <= 8; w += 2.6) for (let n = -8; n <= 8; n += 2.6) if (hypot(w, n) > 5.4) glow(...((p) => [p[0], 1.3, p[1]])(from(CHOIR, w, n)), 0.42); for (const [w, n, y, k] of [[-3, 9.2, 4, 0.9], [3, 9.2, 4, 0.9], [-7, 8, 3, 0.8], [7, 8, 3, 0.8], [0, 9, 3, 0.6], [-3, 9.4, 14, 0.5], [3, 9.4, 14, 0.5]]) glow(...((p) => [p[0], y, p[1]])(from(CHOIR, w, n)), k);
   // the passage between them
-  for (const w of [2.5, 5]) glow(...((p) => [p[0], 1.6, p[1]])(from(DOOR, w, 0)), 0.3);
+  for (const w of [1.5, 4, 6.5]) for (const y of [1.6, 4.5]) glow(...((p) => [p[0], y, p[1]])(from(DOOR, w, 0)), 0.55);
 
   // the loft, where the tapers were dipped: the copper in the middle, racks along the back
   c.base = loft.y; const L = (w, n) => from(LOFT, w, n); c.cauldron(...L(0.5, 0.6), 1.25);
-  { const n = 2; for (const w of [-7.5, 0, 7.5]) { const p = L(w, 9.3); put('hallTaperPier', ...p, N1, 0.7); solid(...p, 1.3); } for (let i = 0; i < n; i++) { const p = L(-3.75 + i * 7.5, 9.4); put('hallTaperDoor', ...p, N1, 0.72); for (const s of SIDES) solid(...from(p, s * 2.7, 0), 0.9); solid(...p, 1.4); block(...((q) => [q[0], 3.2, q[1]])(from(p, 0, 0.9)), 4.3, 8.2, 0.6, 0.62, N1); } }
+  { const n = 2; for (const w of [-7.5, 0, 7.5]) { const p = L(w, 9.3); put('hallTaperPier', ...p, N1, 0.7); solid(...p, 1.3); } for (let i = 0; i < n; i++) { const p = L(-3.75 + i * 7.5, 9.4); put('hallTaperDoor', ...p, N1, 0.72); for (const s of SIDES) solid(...from(p, s * 2.7, 0), 0.9); solid(...p, 1.4); block(...((q) => [q[0], 3.2, q[1]])(from(p, 0, 0.9)), 4.3, 8.2, 0.6, 0.62, N1);
+      // in each arch a shelf that the wax has run over for years
+      const s = from(p, 0, 0.45); block(s[0], 5.0, s[1], 3.9, 0.3, 0.9, 0.9, N1); put(i ? 'hallFlowLongB' : 'hallFlowLongA', ...from(p, 0, 0.3), N1, 0.86, 5.15); glow(s[0], loft.y + 6, s[1], 0.6); } }
   for (const [w, n, kind, a, k, r] of [[-3.8, 7.0, 'hallRack', 0, 1.5, 1.5], [3.6, 7.0, 'hallRack', 0, 1.5, 1.5], [-6.4, 3.6, 'hallDip', 1.57, 1.45, 1.4], [6.2, 3.4, 'hallDip', 1.57, 1.45, 1.4], [5.9, -3.6, 'hallTable', -1.2, 1.25, 1.5], [-5.6, -5.6, 'hallTub', 0.4, 1.05, 1.3], [0, 7.2, 'hallMould', 0, 1.15, 1.5]]) { const p = L(w, n); put(kind, ...p, N1 + a, k); solid(...p, r); }
   for (const [w, n, a] of [[6.6, 0.2, 0], [7.2, 0.9, 1], [-7.0, -3.2, 2], [4.4, -6.4, 1]]) { const p = L(w, n); put('hallBarrel', ...p, a, 1.15); solid(...p, 0.6); } for (const [w, n, q] of [[-4.6, 5, 2], [4.2, 5, 2], [-6.6, -1.4, 2], [2.4, -6.6, 2]]) c.crowd(...L(w, n), q, 0.95); c.corona(...L(0.5, 0.6), 8.7, 1.4, 1.5); { const p0 = L(0, 9), p1 = L(0.6, -0.6), l = far(p0, p1), yaw = atan2(-(p1[1] - p0[1]), p1[0] - p0[0]), Y = loft.y + 10.25; c.iron.add(box(l, 0.3, 0.26), [0x2a211a, 0x54422f], { p: [(p0[0] + p1[0]) / 2, Y, (p0[1] + p1[1]) / 2], r: [0, yaw, 0] }); c.iron.add(box(5.2, 0.2, 0.2), [0x2a211a, 0x54422f], { p: [p0[0] + (p1[0] - p0[0]) * 0.22, Y - 1.5, p0[1] + (p1[1] - p0[1]) * 0.22], r: [0, yaw, 0.72] }); }
   for (let w = -7; w <= 7; w += 2.6) for (let n = -7; n <= 7; n += 2.6) if (hypot(w, n) > 3) glow(...((p) => [p[0], loft.y + 1.3, p[1]])(L(w, n)), 0.45); for (const [w, y] of [[-3.6, 2.6], [3.6, 2.6], [0, 5]]) glow(...((p) => [p[0], loft.y + y, p[1]])(L(w, 7.8)), 0.9);
@@ -350,7 +354,7 @@ const TONED_STONE = `
     // what stands far off is pale with haze, and the feet of the piers are lost in the painted cloud before them
     moved = smoothstep(2., 7., distance(cameraPosition, ${EYE}));
     float right = max(moved, smoothstep(9., 14., vCandle.x)), drift = texture2D(clouds, q * vec2(5., 4.)).r - .5;
-    float far = max(smoothstep(47., 90., d) * .62, smoothstep(-9.5, -18.5, vCandle.y + drift * 7.));
+    float far = max(smoothstep(47., 90., d) * .42, smoothstep(-9.5, -18.5, vCandle.y + drift * 7.));
     lost = far * right * mix(1., .75, moved); inPicture = vec2(q.x, 1. - q.y); }
 `;
 // Wax: ivory in the shade, cream where it is lit, amber in the last candle; it is wet, so the light over it stands in it in small sparks
@@ -367,15 +371,15 @@ const TONED_WAX = `
     // on the steps it ran outwards in many threads, grey where it hangs before a riser
     float rise = clamp(dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz), 0., 1.), round = atan(p.x - .05, p.z - 4.7) * 6.;
     float thread = texture2D(clouds, vec2(round * .5, mid * .07)).r * .55 + texture2D(clouds, vec2(round * 1.5, mid * .12)).r * .45;
-    outgoingLight *= mix(vec3(1.), mix(vec3(1.15, 1.2, 1.3), vec3(1.), rise) * mix(.68, 1.28, smoothstep(.33, .67, thread)), steps * step(4.6, mid));
+    outgoingLight *= mix(vec3(1.), mix(vec3(1.15, 1.2, 1.3), vec3(1.), rise) * mix(.8, 1.16, smoothstep(.33, .67, thread)), steps * step(4.6, mid));
     // round the feet of the candles on the top it is lit from all sides
     outgoingLight *= mix(vec3(1.), vec3(1.35, 1.45, 1.5), (1. - smoothstep(5.1, 5.4, mid)) * smoothstep(.8, .86, p.y) * (1. - smoothstep(1., 1.12, p.y)));
-    vec3 sun = normalize((viewMatrix * vec4(vec3(.05, 8.6, 4.7) - p, 0.)).xyz), eye = normalize(vViewPosition);
+    vec3 sun = normalize((viewMatrix * vec4(mix(normalize(vec3(.05, 8.6, 4.7) - p), vec3(.2, .62, .76), right), 0.)).xyz), eye = normalize(vViewPosition);
     vec3 wave = 5. * vec3(texture2D(clouds, p.xz * 1.1).r, texture2D(clouds, p.zy * 1.3 + .3).r, texture2D(clouds, p.xy * 1.3 + .6).r) - 2.5;
     float up = clamp(dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz), 0., 1.), spark = pow(max(0., dot(normalize(normal + .2 * wave), normalize(sun + eye))), 60.);
-    outgoingLight += mix(vec3(1., .84, .6), vec3(.8, .9, 1.), right) * spark * .55 * step(1.4, mid) * (.25 + .75 * up) * smoothstep(.15, .5, dot(normal, eye));
+    outgoingLight += mix(vec3(1., .84, .6), vec3(.8, .9, 1.), right) * spark * mix(.55, .34, front) * step(1.4, mid) * (.25 + .75 * up) * smoothstep(.15, .5, dot(normal, eye));
     // high on the walls and before the saints it is pale against the dark
-    outgoingLight += vec3(.17, .135, .09) * (.35 + .65 * clamp(dot(normal, eye), 0., 1.)) * max(smoothstep(-13., -15., p.x), smoothstep(-7., -9., p.z)) * smoothstep(-21., -18., p.x);
+    outgoingLight += vec3(.1, .082, .056) * (.35 + .65 * clamp(dot(normal, eye), 0., 1.)) * max(smoothstep(-13., -15., p.x), smoothstep(-7., -9., p.z)) * smoothstep(-21., -18., p.x);
     outgoingLight += vec3(.03, .033, .028) * front * pow(1. - clamp(dot(normal, eye), 0., 1.), 2.);
     // the last candle: amber in its upper third, tan below, paler where one looks through less of it
     float last = (1. - smoothstep(1.05, 1.35, distance(p.xz, vec2(.05, 4.4)))) * step(3.4, p.y), thin = pow(1. - clamp(dot(normal, eye), 0., 1.), 1.6);
@@ -445,7 +449,7 @@ function heaven(c, at) {
         float moved = smoothstep(3., 9., distance(cameraPosition, vec3(-.05, 7.2, 31.8))), inside = smoothstep(0., .02, q.x) * (1. - smoothstep(.985, 1., q.x)) * smoothstep(-.01, .015, q.y) * (1. - smoothstep(.985, 1., q.y));
         inside *= mix(1., smoothstep(.7, .75, q.x), moved);
         vec2 drift = (vec2(b, a) - .5) * .0025 * (1. - smoothstep(.5, .6, q.y));
-        vec3 s = texture2D(S, vec2(.8 + min(mod(q.x - .8, .4), .4 - mod(q.x - .8, .4)), q.y) + drift + vec2(a - .5, b - .5) * vec2(.09, .03)).rgb * (1. + (n - .5) * .5);
+        vec3 s = texture2D(S, vec2(.8 + min(mod(q.x - .8, .4), .4 - mod(q.x - .8, .4)), q.y) + drift + vec2(a - .5, b - .5) * vec2(.17, .03)).rgb * (1. + (n - .5) * .5);
         s = mix(s, texture2D(P, clamp(q, .001, .999) + drift).rgb, inside);
         vec2 e = abs(u * 2. - 1.); float edge = (1. - smoothstep(.8, 1., e.x)) * (1. - smoothstep(.85, 1., e.y));
         gl_FragColor = vec4(asPainted(s), edge);
