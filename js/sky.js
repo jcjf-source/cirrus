@@ -61,7 +61,8 @@ export function skyDome(pal, time, rich) {
       depthWrite: false,
       fog: false,
       uniforms: { ...paints(pal), pic: { value: pic.texture }, ...(pal.milky && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
-      defines: flags(pal),
+      // the painted halls have a quieter sky: half as many stars, smaller, over a greyer blue
+      defines: { ...flags(pal), ...(pal.style === 'hall' ? { FEW: '.1', DIM: '.58', FINE: '.72', HALL: 1 } : { FEW: '0.', DIM: '1.', FINE: '1.' }) },
       vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
       fragmentShader: `varying vec3 v; uniform sampler2D pic,tile,N; uniform float t,size; uniform vec3 zen,mid; ${PAINT}${PANO}
       #if defined(MOON) || defined(STARS)
@@ -92,11 +93,11 @@ export function skyDome(pal, time, rich) {
                 vec2 m=vec2(d.x,d.y*1.3); float dust=smoothstep(.46,.62,texture2D(N,m*1.9+.83).r*.6+texture2D(N,m*5.1+.2).r*.4)*exp(-b*b*160.); float glow=smoothstep(.38,.72,texture2D(N,m*1.3+.27).r*.6+texture2D(N,m*3.7).r*.4), rose=smoothstep(.45,.7,texture2D(N,m*2.1+.61).r);
                 c+=(vec3(.056,.078,.098)*way*(.3+1.9*glow)+vec3(.2,.1,.1)*way*way*glow*rose)*(1.-.75*dust);
                 // laid out so that a star is as round at the horizon as overhead
-                vec2 sky=d.xz/(1.+max(d.y,0.)), g=sky*118., id=floor(g); float k=cell(id+7.); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.75,.8,1.)*smoothstep(.13,0.,length(o))*step(.8-.1*way,k)*(.14+.5*way*pow(fract(k*23.),3.))*smoothstep(.05,.25,h);
+                vec2 sky=d.xz/(1.+max(d.y,0.)), g=sky*118., id=floor(g); float k=cell(id+7.); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.75,.8,1.)*smoothstep(.13,0.,length(o))*step(.8+FEW-.1*way,k)*DIM*(.14+.5*way*pow(fract(k*23.),3.))*smoothstep(.05,.25,h);
                 // the river itself is too fine to count
-                g=sky*215.; id=floor(g); k=cell(id+11.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.8,.85,1.)*smoothstep(.17,0.,length(o))*step(.62,k)*way*(.08+.5*pow(fract(k*29.),3.))*(.35+glow)*(1.-.7*dust);
+                g=sky*215.; id=floor(g); k=cell(id+11.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.8,.85,1.)*smoothstep(.17,0.,length(o))*step(.62,k)*DIM*way*(.08+.5*pow(fract(k*29.),3.))*(.35+glow)*(1.-.7*dust);
                 // and a few that stand out, no two of them alike
-                g=sky*27.; id=floor(g); k=cell(id+3.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); float big=fract(k*17.); c+=mix(vec3(1.25,1.05,.85),vec3(.95,1.05,1.35),fract(k*31.))*smoothstep(.026+.018*big*big,0.,length(o))*step(.72,k)*smoothstep(.05,.3,h)*(.35+1.1*big*big)*(.75+.25*sin(t*1.6+k*60.)); }
+                g=sky*27.; id=floor(g); k=cell(id+3.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); float big=fract(k*17.); c+=mix(vec3(1.25,1.05,.85),vec3(.95,1.05,1.35),fract(k*31.))*smoothstep((.026+.018*big*big)*FINE,0.,length(o))*step(.72+1.3*FEW,k)*DIM*smoothstep(.05,.3,h)*(.35+1.1*big*big)*(.75+.25*sin(t*1.6+k*60.)); }
             #endif
           #endif
           #ifdef BRIGHT
@@ -129,6 +130,9 @@ export function skyDome(pal, time, rich) {
           c=mix(c,k,cover*mix(1.,.3,smoothstep(.12,.55,h))); // the banks lie low. Overhead they are a veil the stars show through
         #else
           c=mix(c,k,p.a);
+        #endif
+        #ifdef HALL
+          c=mix(c,dot(c,vec3(.3,.59,.11))*vec3(.84,.98,1.22),.3);
         #endif
         c=mix(airAt(d),c,smoothstep(.0,.088,h));
         gl_FragColor=vec4(c,1.);

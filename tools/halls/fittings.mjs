@@ -169,7 +169,7 @@ const STAND = (() => {
 })();
 // how much of their light gets to a place: only what stands within a metre or two of a flame is gold, and little of it gets down past the ledge
 const FLAMES = STAND.map(([u, r, y, q, h]) => [...on(u, r, y + min(h, 1.1) * 0.7), 0.5 + q * 3]);
-const glow = (x, y, z) => { let k = 0; for (const [a, b, c, s] of FLAMES) { const v = y - b, d = (x - a) ** 2 + (z - c) ** 2 + (v > 0 ? 0.36 * v * v : 1.6 * v * v); if (d < 5) k += s * Math.exp(-d / 0.55); } return 1 - Math.exp(-0.42 * k); };
+const glow = (x, y, z) => { let k = 0; for (const [a, b, c, s] of FLAMES) { const v = y - b, d = (x - a) ** 2 + (z - c) ** 2 + (v > 0 ? 0.36 * v * v : 1.6 * v * v); if (d < 5) k += s * Math.exp(-d / 0.5); } return 1 - Math.exp(-0.8 * k); };
 // The wall between two turns of the ledge, in rough courses. A bay is either blind or has a small pointed niche in a moulded frame. f(P, how light)
 const FAR = [0.98, 0.98, 1.0];
 function bay(g, u, w, { R = inner(u), lo = high, hi = over, plain = false, niche = 0, saint = false, shaft = true } = {}) {
@@ -178,7 +178,7 @@ function bay(g, u, w, { R = inner(u), lo = high, hi = over, plain = false, niche
   const wall = (a, b, n, m) => times(n, (i) => { const cut = times(m + 1, (j) => (j === 0 ? a : j === m ? b : mix(a, b, (j + g.R(-0.28, 0.28)) / m))), at = (x, t) => mix(y0(x), y1(x), t); times(m, (j) => { const [l, r] = [cut[j], cut[j + 1]], v = g.R(0.6, 1.2), z = H + (m > 1 ? g.R(-0.03, 0.05) : 0); f([[l, at(l, i / n), z], [r, at(r, i / n), z], [r, at(r, (i + 1) / n), z], [l, at(l, (i + 1) / n), z]], [0.6 * v, 0.6 * v, v, v]); }); });
   g.at({ r: [0, u * TAU, 0] }, () => {
     const top = min(y1(-W), y1(W)), low = max(y0(-W), y0(W)), tall = top - low, rows = max(2, round(tall / 0.75)); if (plain) return wall(-W, W, max(2, rows - 1), 1);
-    if (shaft) { const c = -W, r = 0.12, ya = y0(c) + 0.05, yb = top - 0.5; for (const [h0, h1, q, t] of [[ya, yb, r, 1.1], [yb, yb + 0.26, r * 1.9, 1.35]]) { f([[c - q, h0, H + 0.04], [c, h0, H + q * 1.7], [c, h1, H + q * 1.7], [c - q, h1, H + 0.04]], t); f([[c, h0, H + q * 1.7], [c + q, h0, H + 0.04], [c + q, h1, H + 0.04], [c, h1, H + q * 1.7]], t * 0.5); } }
+    if (shaft) { const c = -W, r = 0.12, ya = y0(c) + 0.05, yb = top - 0.9; for (const [h0, h1, q, t] of [[ya, yb, r, 1.1], [yb, yb + 0.26, r * 1.35, 1.2]]) { f([[c - q, h0, H + 0.04], [c, h0, H + q * 1.7], [c, h1, H + q * 1.7], [c - q, h1, H + 0.04]], t); f([[c, h0, H + q * 1.7], [c + q, h0, H + 0.04], [c + q, h1, H + 0.04], [c, h1, H + q * 1.7]], t * 0.5); } }
     const a = min(0.46, W * 0.5), h = tall * niche, sill = low + tall * 0.2, sp = sill + h, z = H + 0.015; if (!niche || sp + a * 1.6 > top - 0.25) return wall(-W, W, rows, 3);
     wall(-W, W, rows, 2);
     // the frame stands forward of the wall and the niche is dark within it, a lighter reveal on the right
@@ -198,7 +198,7 @@ function masonry(g) {
   walls(V0, V1, { R: (u) => wide2(u) - 0.3, lo: () => 0.06, hi: high2, edge: wide2 }, 1.8);
   walls(U0, U1 - 1, { hi: over, edge: (u) => wide(u + 1) });
   walls(U1 - 1, U1, { R: () => OCT, hi: () => 22.6, often: 1 }, 1.2);
-  times(8, (i) => bay(g, (i + 0.5) / 8, 1 / 8, { R: 1.36, lo: () => 22.8, hi: () => 25.05, niche: 0.36, shaft: true, plain: face((i + 0.5) / 8) < -0.15 }));
+  times(8, (i) => bay(g, (i + 0.5) / 8, 1 / 8, { R: 1.36, lo: () => 22.8, hi: () => 25.05, niche: 0.36, shaft: false, plain: face((i + 0.5) / 8) < -0.15 }));
   const ring = (rows, n) => turned(g, rows, { n, turn: PI / n, c: FAR });
   ring([[OCT + 0.02, 22.3, 0.6], [OCT + 0.16, 22.5, 1.0], [OCT + 0.16, 22.72, 1.2], [1.3, 22.84, 1]], 8);
 }
@@ -219,8 +219,8 @@ function tongue(g, u, r, y, len, w, q, { drift = 0, foot = 0, k = 1 } = {}) {
 // Wax over a ledge from a to b: one broad sheet with a swollen brow and an uneven hem, and tongues from it, wide and narrow, some of them far down. deep: how heavy it is
 function sheet(g, a, b, deep, { hi, wd, back, room, closed = false }) {
   const st = []; walk(a, b, (u) => { st.push(u); return (face(u) < -0.2 ? 1.1 : g.R(0.26, 0.42)) / (TAU * wd(u)); }); if (b - st.at(-1) < 0.12 / (TAU * wd(b))) st.pop(); st.push(b); const N = st.length; if (N < 3) return;
-  let v = 0.5; const s = st.map(() => g.R()), H = st.map((u, j) => { v = clamp(v + g.R(-0.42, 0.42), 0.1, 1); const e = closed ? 1 : clamp(min(j, N - 1 - j) / 2.2) ** 0.7; return min(room(u) * 0.45, mix(0.1, mix(0.3, 1.0, v) * deep, e)); }); if (closed) { s[N - 1] = s[0]; H[N - 1] = H[0]; }
-  skin(g, 5, N, (i, j) => { const u = st[j], y = hi(u), r = wd(u), q = s[j], h = H[j]; return [on(u, min(back(u) - 0.05, r - 0.4), y + 0.03), on(u, r - 0.16, y + 0.03 + 0.12 * q), on(u, r + 0.04 + 0.12 * q, y - 0.1), on(u, r + 0.05 + 0.13 * q * min(1, h * 2), y - 0.12 - h * 0.55), on(u, r + 0.0, y - 0.14 - h)][i]; }, { tile: 'wax', T: 2.2, out: (p, i) => [p[0], i < 2 ? 9 : 1.2, p[2]], c: (i, j) => WAXY([0.45, 0.85 + 0.2 * s[j], 0.72 + 0.3 * s[j], 0.36 + 0.42 * s[j], 0.12 + 0.2 * s[j]][i]) });
+  let v = 0.5; const s = st.map(() => g.R()), H = st.map((u, j) => { v = clamp(v + g.R(-0.6, 0.6), 0.05, 1); const e = closed ? 1 : clamp(min(j, N - 1 - j) / 2.2) ** 0.7; return min(room(u) * 0.45, mix(0.1, mix(0.22, 1.05, v) * deep, e)); }); if (closed) { s[N - 1] = s[0]; H[N - 1] = H[0]; }
+  skin(g, 5, N, (i, j) => { const u = st[j], y = hi(u), r = wd(u), q = s[j], h = H[j]; return [on(u, min(back(u) - 0.05, r - 0.4), y + 0.03), on(u, r - 0.16, y + 0.03 + 0.12 * q), on(u, r + 0.04 + 0.12 * q, y - 0.1), on(u, r + 0.03 + 0.24 * q * min(1, h * 2), y - 0.12 - h * 0.55), on(u, r + 0.0, y - 0.14 - h)][i]; }, { tile: 'wax', T: 2.2, out: (p, i) => [p[0], i < 2 ? 9 : 1.2, p[2]], c: (i, j) => WAXY([0.45, 0.85 + 0.2 * s[j], 0.5 + 0.55 * s[j], 0.12 + 0.75 * s[j], 0.04 + 0.34 * s[j]][i]) });
   walk(a + (b - a) * 0.02, b - 0.1 / (TAU * wd(b)), (u) => {
     const M = TAU * wd(u), i = clamp(st.findIndex((x) => x > u) - 1, 0, N - 2), t = (u - st[i]) / (st[i + 1] - st[i] || 1), h = mix(H[i], H[i + 1], t), L = room(u) - h - 0.2, back2 = face(u) < -0.2, q = back2 ? 0.14 : mix(0.045, 0.19, g.R() ** 1.5) * mix(0.8, 1.15, deep), far = g.R() ** (q > 0.11 ? 1.5 : 2.6), len = min(L * 0.96, 0.24 + q + far * 2.7 * mix(0.7, 1.2, deep));
     if (len > 0.25 && g.R() < 0.9) tongue(g, u, wd(u) + 0.03, hi(u) - 0.04 - h, len, q * g.R(1.8, 2.5), q, { drift: g.R(-0.06, 0.06) / M, foot: len > L * 0.95 && L < 4 ? q * 2 : 0 });
@@ -233,7 +233,7 @@ function wax(g) {
   for (const [a, b, d] of [[-1.46, -1.2, 0.8], [-1.18, -1.01, 1.35], [-0.995, -0.89, 0.7], [-0.87, -0.7, 1.1], [-0.6, -0.4, 0.8], [-0.3, -0.12, 1.25], [-0.11, 0.0, 0.7], [0.02, 0.28, 1.45], [0.36, 0.6, 0.8], [0.7, 0.93, 1.3], [0.94, 1.01, 0.5], [1.045, 1.3, 1.45], [1.4, 1.6, 0.8], [1.69, 1.94, 1.25], [1.95, 2.02, 0.5], [2.05, 2.32, 1.35], [2.45, 2.6, 0.7], [2.68, 2.9, 1.1], [2.97, 3.05, 0.6], [3.08, 3.42, 1.15]]) sheet(g, a, b, d, main);
   for (const [a, b, d] of [[-1.0, -0.93, 0.7], [-0.905, -0.76, 1.2], [-0.74, -0.57, 0.9]]) sheet(g, a, b, d, side);
   // the heaps that the great candles stand in, and what ran down them
-  for (const [u, q, h] of GIANT) { const R = wide(u) - q - 0.06; g.at({ p: on(u, R, high(u)) }, () => g.lathe([[q * 2.1, -0.05, 'wax', 0.6], [q * 1.5, 0.12, 'wax', 0.85], [q * 1.12, 0.36, 'wax', 1.0], [q * 0.98, 0.6, 'wax', 0.9]], { n: 7, tile: 'wax', T: 2 })); for (const [d, l] of [[-0.55, 0.8], [0.5, 0.5]]) tongue(g, u + (d * q) / (TAU * R), R + q * 0.8, high(u) + h - 0.04, h * l, 0.08, 0.05); }
+  for (const [u, q] of GIANT) { const R = wide(u) - q - 0.06; g.at({ p: on(u, R, high(u)) }, () => g.lathe([[q * 2.1, -0.05, 'wax', 0.6], [q * 1.5, 0.12, 'wax', 0.85], [q * 1.12, 0.36, 'wax', 1.0], [q * 0.98, 0.6, 'wax', 0.9]], { n: 7, tile: 'wax', T: 2 })); }
   for (const [d, l] of [[-0.5, 1.2], [0.1, 0.7], [0.6, 1.7]]) tongue(g, d / 5, 0.4, 28.2, l, 0.12, 0.075);
   sheet(g, 0, 1, 1.05, { hi: () => 25.2, wd: (u) => 1.48 + 0.05 * sin(u * TAU * 3), back: () => 0.3, room: () => 2.4, closed: true });
 }
@@ -247,8 +247,8 @@ const gild = (g, T) => { for (let i = 0; i < g.p.length; i += 3) { const k = glo
 function tower(make) {
   const o = { origin: 'base', reach: 0.8, deep: 0.35, rays: 12 };
   make('halls', 'hallCandleSpire', lights, { ...o, deep: 0 });
-  make('halls', 'hallCandleSpire', (g) => { masonry(g); gild(g, [[0.26, 1.75], [0.25, 1.22], [0.26, 0.68]]); spread(g); turned(g, [[9.27, 0, 0.5], [9.27, 0.12, 0.6], [8.9, 0.16, 0.5], [7, 0.2, 0.4]], { n: 24, c: FAR }); }, { ...o, part: 'stone' });
-  make('halls', 'hallCandleSpire', (g) => { wax(g); gild(g, [[0.84, 1.2], [0.84, 1.08], [0.86, 0.88]]); spread(g); apron(g); }, { ...o, part: 'wax', deep: 0.25 });
+  make('halls', 'hallCandleSpire', (g) => { masonry(g); gild(g, [[0.25, 2.1], [0.23, 1.36], [0.23, 0.56]]); spread(g); turned(g, [[9.27, 0, 0.5], [9.27, 0.12, 0.6], [8.9, 0.16, 0.5], [7, 0.2, 0.4]], { n: 24, c: FAR }); }, { ...o, part: 'stone' });
+  make('halls', 'hallCandleSpire', (g) => { wax(g); gild(g, [[0.84, 1.2], [0.84, 1.08], [0.86, 0.88]]); spread(g); apron(g); for (const [u, r, y, q, h, great] of STAND) if (great) { const [x, b, z] = bend(on(u, r, y)); for (const [d, l] of [[-0.6, 0.75], [0.55, 0.45]]) drip(g, [x + sin(u * TAU + d) * q * 0.96, b + h - 0.08, z + cos(u * TAU + d) * q * 0.96], h * l, 0.045, { n: 4 }); } }, { ...o, part: 'wax', deep: 0.25 });
 }
 
 /* ---------- the stairs ---------- */
