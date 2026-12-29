@@ -57,6 +57,11 @@ function panel(src) {
   return src.replaceAll('Explore realms', 'Walking guide');
 }
 
+// These are lazy imports in gear.js. The Gladiator can start with pit
+// gear and changes into a rolled rare outfit when the walk begins.
+// The three plain swords are built in sword.js and need no extra file.
+const armour = ['pit', 'duskborn', 'sovereign'];
+const blades = ['bellringer', 'headsman', 'moonhook'];
 const modules = new Map();
 function moduleFor(file) {
   if (modules.has(file)) return;
@@ -117,6 +122,8 @@ for (const entry of [
   'js/palace/build.js',
   'js/palace/route.js',
   'js/mesh/props_ivory.js',
+  ...armour.map(key => 'js/mesh/' + key + '.js'),
+  ...blades.map(key => 'js/mesh/blade_' + key + '.js'),
 ])
   moduleFor(entry);
 if ([...modules.keys()].some(s => /\/(?:score|players|tracks|synth|bossmusic)\.js$/.test(s)))
@@ -129,6 +136,7 @@ const art = Object.fromEntries(
     'prop/unlit.webp',
     'prop/unlit_n.webp',
     'gear/gladiator-thread.webp',
+    ...[...armour, ...blades].map(key => 'gear/' + key + '.webp'),
     'ui/armoury.webp',
     // The HUD instantiates the full control bar before hiding the other
     // buttons. Dodge stays visible on touch screens.

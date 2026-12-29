@@ -13,6 +13,7 @@ const {
     local: { type: 'boolean' },
     software: { type: 'boolean' },
     restore: { type: 'boolean' },
+    facing: { type: 'boolean' },
     hero: { type: 'string' },
     capture: { type: 'string' },
   },
@@ -72,6 +73,97 @@ async function recover(page) {
   );
 }
 
+// The seal lies straight behind the player on the central axis. Use
+// the ordinary input handlers throughout. Hold the control across the
+// threshold, through the leaves and into the next court.
+async function walkToSeal(page) {
+  const stick = (type, y) =>
+    page.dispatchEvent('#view', type, {
+      pointerId: 8,
+      pointerType: 'touch',
+      isPrimary: true,
+      clientX: 93,
+      clientY: y,
+      button: 0,
+      buttons: type === 'pointerup' ? 0 : 1,
+    });
+  if (options.phone) {
+    await stick('pointerdown', 490);
+    await stick('pointermove', 544);
+    assert.ok(await page.locator('#stick').isVisible());
+  } else await page.keyboard.down('s');
+  try {
+    const trip = await page.evaluate(() => {
+      const { game, ui } = window.cirrus;
+      const { world, p } = game;
+      const bearing = document.querySelector('#walk-bearing');
+      const rooms = new Set();
+      const start = p.z;
+      for (let i = 0; i < 1400 && !bearing.hidden; i++) {
+        game.step(1 / 30, 1 / 30);
+        ui.walk.update();
+        rooms.add(game.s.hall);
+      }
+      return {
+        rooms: [...rooms],
+        landing: world.platformAt(p.x, p.z),
+        length: p.z - start,
+        sameWorld: game.world === world,
+      };
+    });
+    console.log('On foot', trip);
+    assert.deepEqual(trip.rooms, ['causeway', 'audience-court', 'citadel']);
+    assert.ok(trip.sameWorld && trip.length > 120 && trip.landing === 19);
+    assert.ok(await page.locator('#walk-bearing').isHidden());
+  } finally {
+    if (options.phone) await stick('pointerup', 544);
+    else await page.keyboard.up('s');
+  }
+  assert.ok(await page.evaluate(() => !window.cirrus.game.in.mx && !window.cirrus.game.in.my));
+}
+
+// Take the same series at exactly one drawing pixel per viewport pixel.
+// Holding the player still while circling the pair makes handedness testable.
+async function facing(page, size) {
+  for (const [hall, views] of [
+    ['causeway', ['mantles', 'visors', 'nick', 'crown']],
+    ['sword-rack', ['swords']],
+    ['citadel', ['gap', 'axis']],
+  ]) {
+    await page.selectOption('#walk-stage', hall);
+    const landing = await page.evaluate(() => {
+      const { world, p } = window.cirrus.game;
+      return world.platformAt(p.x, p.z);
+    });
+    for (const detail of [null, ...views]) {
+      if (detail) await page.selectOption('#walk-inspect', detail);
+      const shot = await page.evaluate(frame);
+      assert.deepEqual(shot, { hero, hall, landing, detail, size });
+      const name = hall + (detail ? '-' + detail : '');
+      console.log('Facing', name, size);
+      if (options.capture) await page.screenshot({ path: options.capture + '-' + name + '.png' });
+    }
+    await page.click('#walk-overlook');
+  }
+}
+
+// The same arrival can roll a different kit on every load. Walking
+// the palace once won't catch a missing painting or a lazy mesh import.
+// Ask the game's own outfit loader for every possible rare base.
+async function outfit() {
+  const { BASES, heroLook, swordLook } = await import('js/items.js');
+  const { pendingOutfit } = await import('js/hero.js');
+  const slots = ['helm', 'chest', 'gloves', 'boots'];
+  await pendingOutfit(heroLook({}), 0);
+  const count = Math.max(...[...slots, 'sword'].map(key => BASES[key].length));
+  for (let i = 0; i < count; i++) {
+    const rare = slot => ({ slot, base: i % BASES[slot].length, rarity: 2 });
+    const gear = Object.fromEntries(slots.map(key => [key, rare(key)]));
+    await pendingOutfit(heroLook(gear), swordLook(rare('sword')));
+  }
+  return count;
+}
+
 async function verify(page) {
   assert.equal(await page.locator('#begin option').count(), 13);
   await page.locator('input[value="' + hero + '"] + span').click();
@@ -99,10 +191,13 @@ async function verify(page) {
       )
     );
   });
+  if (hero === 'gladiator') console.log('Weapon bases checked', await page.evaluate(outfit));
   const start = await page.evaluate(frame);
   console.log('Threshold', start);
   assert.equal(start.hero, hero);
   assert.equal(start.landing, 0);
+  const { width, height } = page.viewportSize();
+  assert.deepEqual(start.size, [width, height]);
   assert.equal(await page.locator('.t-dodge').isVisible(), !!options.phone);
   if (options.capture) await page.screenshot({ path: options.capture + '-start.png' });
   await page.click('#walk-name');
@@ -127,6 +222,11 @@ async function verify(page) {
   await page.click('#walk-book [data-index]');
   assert.equal(await page.locator('#walk-book path[mask="url(#iv-trace)"]').count(), 1);
   assert.equal(await page.locator('.walk-travel button:first-child').getAttribute('aria-pressed'), 'true');
+  await page.click('#walk-close');
+  await walkToSeal(page);
+  await page.selectOption('#walk-stage', 'sword-rack');
+  await page.click('#walk-chart');
+  await page.click('#walk-book [data-index]');
   await seal.click();
   assert.ok(await bearing.isHidden());
   await page.selectOption('#walk-inspect', 'clasp');
@@ -141,6 +241,7 @@ async function verify(page) {
     console.log('Returned to the same camera after context restoration');
   }
   await page.click('#walk-overlook');
+  if (options.facing) await facing(page, start.size);
   await page.selectOption('#walk-stage', 'sword-rack');
   assert.equal(await page.evaluate(() => window.cirrus.game.s.hall), 'sword-rack');
   await page.click('#walk-name');

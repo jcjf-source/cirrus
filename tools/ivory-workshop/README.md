@@ -106,10 +106,13 @@ The 22-page PDF has a linked plan, a dimensional register, the facing test, all 
 ```sh
 node tools/ivory-workshop/folio/check.cjs "$WORK/Cirrus-Ivory-Throne.html"
 node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html"
-node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html" --phone --restore
+node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html" --phone --restore --facing
+node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html" --hero gladiator --facing
 ```
 
-Both checks load a single document in Chromium and reject outside requests. By default they simulate an isolated site. Add `--local` on machines that allow Chromium to open `file:` pages. The gallery check decodes every image, follows all 27 plan links and tests comparison modes down to 320 pixels wide. The visit check draws the threshold and Sorrel’s fastening in WebGL, plots the route to the seal and checks instant travel with persistent storage unavailable. Add `--software` to the visit check on a machine without a GPU, `--hero gladiator` to switch traveller or `--capture "$WORK/test"` to capture the threshold, the compass and the fastening. The restoration check needs the WebGL context loss extension.
+Both checks load a single document in Chromium and reject outside requests. By default they simulate an isolated site. Add `--local` on machines that allow Chromium to open `file:` pages. The gallery check decodes every image, follows all 27 plan links and tests comparison modes down to 320 pixels wide. The visit check draws the threshold and Sorrel’s fastening in WebGL with persistent storage unavailable. It plots the route, holds the touch stick or S key through the moving doors and releases it on the seal. It then tests instant travel. The restoration check needs the WebGL context loss extension.
+
+The Gladiator check loads every possible rare armour and weapon base, including the dynamically imported models and paintings. Use `--software` on a machine without a GPU. Add `--capture "$WORK/test"` for screenshots of the threshold, compass and fastening. With `--facing` the check also renders both sides of the same pair of knights, the shield nick, the throne, the armoury, the missing guard and the view back to the throne. The desktop check uses 1366 × 768 and `--phone` uses 390 × 844. Both run at one drawing pixel per viewport pixel.
 
 ## Maintenance
 
