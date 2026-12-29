@@ -46,36 +46,40 @@ function block(g, x, y, e, h, up, c, k) {
   const o = [g.R(2), g.R(2)]; times(4, (i) => { const [X, Z] = [[0, 1], [1, 0], [0, -1], [-1, 0]][i], P = (a, b) => [x + X * e + Z * a * e, y + b * h, Z * e - X * a * e]; facet(g, [P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)], { c: tone(c, 0.8 * k), o, as: [X, 0, Z] }); });
   facet(g, [[x - e, y + up * h, e], [x + e, y + up * h, e], [x + e, y + up * h, -e], [x - e, y + up * h, -e]], { c: tone(c, up > 0 ? 1.2 : 0.4), o, as: [0, up, 0] });
 }
-const VASE = [[0.076, 0, 0.6], [0.082, 0.024, 1.1], [0.05, 0.05, 0.6], [0.056, 0.085, 0.8], [0.096, 0.17, 1.12], [0.1, 0.225, 1.16], [0.08, 0.31, 1.02], [0.045, 0.42, 0.72], [0.043, 0.445, 0.6], [0.068, 0.462, 1.1], [0.05, 0.488, 0.5]];
+const VASE = [[0.086, 0, 0.6], [0.092, 0.024, 1.1], [0.064, 0.046, 0.55], [0.074, 0.075, 0.8], [0.112, 0.135, 1.08], [0.127, 0.2, 1.16], [0.114, 0.27, 1.04], [0.072, 0.355, 0.8], [0.057, 0.405, 0.64], [0.06, 0.425, 0.6], [0.084, 0.443, 1.12], [0.07, 0.47, 0.72], [0.07, 0.488, 0.5]];
+// half the width of the coping where it is widest: the wax has to know it
+const COPE = 0.196;
 function rail(g) {
-  // the plinth, the coping in two stones, and five turned vases between them
-  const foot = [[0.25, 0, 0.68], [0.25, 0.1, 1.27], [0.236, 0.114, 1.1], [0.2, 0.118, 0.5], [0.186, 0.155, 0.76], [0.186, 0.198, 1.27], [0.172, 0.21, 1.0]], over = [[0.13, 0.85, 0.4], [0.15, 0.87, 0.6], [0.15, 0.895, 0.3], [0.205, 0.915, 0.7], [0.22, 0.93, 0.76], [0.22, 1.01, 1.27], [0.198, 1.05, 1.22]],
+  // the plinth, the coping in two stones, and five stout vases between them. The coping: a hollow under it, a square edge, and a narrower slab laid on that
+  const foot = [[0.25, 0, 0.68], [0.25, 0.1, 1.27], [0.236, 0.114, 1.1], [0.2, 0.118, 0.5], [0.186, 0.155, 0.76], [0.186, 0.198, 1.27], [0.172, 0.21, 1.0]], over = [[0.115, 0.85, 0.4], [0.135, 0.866, 0.62], [0.135, 0.888, 0.28], [0.168, 0.908, 0.5], [0.186, 0.934, 0.42], [COPE, 0.94, 0.78], [COPE, 1.0, 1.27], [0.172, 1.014, 0.42], [0.166, 1.038, 1.25], [0.152, 1.05, 1.0]],
     round2 = (P, under = 0) => [...P, ...P.map((p, i) => [-p[0], p[1], P[i - 1]?.[2] ?? under]).reverse()];
   course(g, [-0.996, -0.52, 0.02, 0.44, 0.996], round2(foot), { chips: [[2, 1, 0.02], [3, 12, 0.02]], ends: 0.55 });
-  course(g, [-0.996, -0.71, -0.6, -0.24, 0.222], round2(over, 0.4), { chips: [[1, 5, 0.012], [2, 5, 0.034], [4, 5, 0.018], [3, 8, 0.03]], ends: 0.5 });
-  course(g, [0.236, 0.43, 0.7, 0.78, 0.996], round2(over, 0.4), { chips: [[0, 5, 0.022], [2, 5, 0.026], [1, 8, 0.024]], ends: 0.5, k: 0.95 });
-  times(5, (i) => { const x = i * 0.4 - 0.8, c = tone(STONE, 0.95 + 0.07 * sin(i * 2.7)); for (const [y, h, w, k] of [[0.24, 0.07, 0.184, 1.0], [0.825, 0.062, 0.156, 0.82]]) block(g, x, y, w / 2, h / 2, k > 0.9 ? 1 : -1, c, k); g.at({ p: [x, 0.275, 0], s: [1, 0.519 / 0.488, 1] }, () => turned(g, VASE, { turn: i * 0.5, c })); });
+  course(g, [-0.996, -0.62, -0.24, 0.222], round2(over, 0.4), { chips: [[1, 6, 0.03], [1, 8, 0.014], [3, 6, 0.018], [2, 13, 0.026]], ends: 0.5 });
+  course(g, [0.236, 0.43, 0.7, 0.78, 0.996], round2(over, 0.4), { chips: [[0, 6, 0.022], [2, 6, 0.024], [2, 8, 0.012], [1, 13, 0.024]], ends: 0.5, k: 0.95 });
+  times(5, (i) => { const x = i * 0.4 - 0.8, c = tone(STONE, 0.95 + 0.07 * sin(i * 2.7)); for (const [y, h, w, k] of [[0.244, 0.076, 0.216, 1.0], [0.825, 0.062, 0.18, 0.82]]) block(g, x, y, w / 2, h / 2, k > 0.9 ? 1 : -1, c, k); g.at({ p: [x, 0.28, 0], s: [1, 0.514 / 0.488, 1] }, () => turned(g, VASE, { turn: i * 0.5, c })); });
 }
 // the sides of a shaft X to either hand, from y0 to y1, each with a sunk panel, its lower edge in the light
 function panels(g, X, y0, y1, p0, p1, a, b, d, sides) {
   for (const s of sides) g.at({ r: [0, (s * PI) / 2, 0] }, () => { const z = X, o = [g.R(2), g.R(2)], f = (P, k) => facet(g, P, { c: tone(STONE, k), o, out: [0, 0, 1] }), O = [[-X, y0], [X, y0], [X, y1], [-X, y1]], M = [[-a, p0], [a, p0], [a, p1], [-a, p1]], N = [[-b, p0 + a - b], [b, p0 + a - b], [b, p1 - a + b], [-b, p1 - a + b]];
-    times(4, (i) => { const j = (i + 1) % 4; f([[...O[i], z], [...O[j], z], [...M[j], z], [...M[i], z]], 0.88); f([[...M[i], z], [...M[j], z], [...N[j], z - d], [...N[i], z - d]], [1.27, 0.56, 0.24, 0.62][i]); }); f(N.map((p) => [...p, z - d]), 0.72); });
+    times(4, (i) => { const j = (i + 1) % 4; f([[...O[i], z], [...O[j], z], [...M[j], z], [...M[i], z]], 0.92); f([[...M[i], z], [...M[j], z], [...N[j], z - d], [...N[i], z - d]], [1.27, 0.5, 0.2, 0.62][i]); }); f(N.map((p) => [...p, z - d]), 0.66); });
 }
+// a cap in steps over a shaft that is nearly as thick, and on the cap a slab cut to a low point
+const CAP = 0.43;
 function post(g) {
-  const rows = [[0.43, 0, 0.68], [0.43, 0.15, 1.27], [0.412, 0.17, 1.15], [0.372, 0.176, 0.5], [0.372, 0.225, 1.25], [0.352, 0.243, 0.8], [0.31, 0.3, 0], [0.31, 1.1, 0.4], [0.34, 1.125, 0.6], [0.345, 1.165, 0.3], [0.45, 1.2, 0.78], [0.45, 1.292, 1.27], [0.428, 1.318, 1.18], [0.35, 1.328, 0.55], [0.35, 1.365, 1.27], [0.322, 1.4, 1.0], [0.0, 1.4, 1]];
-  square(g, rows, { skip: [6, 15], chips: [[0, 1, 0.02], [1, 1, 0.045], [2, 1, 0.03], [10, 0, 0.012], [11, 0, 0.04], [12, 0, 0.02], [11, 2, 0.024], [14, 1, 0.02], [11, 12, 0.02], [12, 12, 0.02], [1, 21, 0.022]] });
-  facet(g, [[-0.322, 1.4, 0.322], [0.322, 1.4, 0.322], [0.322, 1.4, -0.322], [-0.322, 1.4, -0.322]], { c: tone(STONE, 1.24), out: [0, 1, 0] });
-  panels(g, 0.31, 0.3, 1.1, 0.4, 1.0, 0.2, 0.165, 0.034, [0, 1, 2, 3]);
+  const T = 0.326, rows = [[0.45, 0, 0.68], [0.45, 0.158, 1.27], [0.434, 0.176, 1.1], [0.394, 0.182, 0.45], [0.394, 0.226, 1.25], [0.37, 0.25, 0.75], [0.34, 0.29, 0], [0.34, 1.08, 0.36], [0.364, 1.1, 0.66], [0.364, 1.13, 0.28], [0.392, 1.156, 0.5], [0.422, 1.19, 0.76], [CAP, 1.274, 1.27], [0.408, 1.292, 0.86], [0.356, 1.298, 0.44], [0.356, 1.336, 1.27], [T, 1.356, 1]];
+  square(g, rows, { skip: [6], chips: [[0, 1, 0.02], [1, 1, 0.045], [2, 1, 0.03], [11, 0, 0.012], [12, 0, 0.04], [13, 0, 0.02], [12, 2, 0.024], [15, 1, 0.022], [12, 12, 0.02], [13, 12, 0.02], [1, 21, 0.022]] });
+  [1.06, 0.8, 1.18, 0.92].forEach((k, i) => g.at({ r: [0, (i * PI) / 2, 0] }, () => facet(g, [[-T, 1.356, T], [T, 1.356, T], [0, 1.4, 0]], { c: tone(STONE, k), out: [0, 1, 0.13] })));
+  panels(g, 0.34, 0.29, 1.08, 0.365, 1.005, 0.235, 0.196, 0.044, [0, 1, 2, 3]);
 }
 
 /* ---------- iron ---------- */
 // (kept a little bluer than it looks: the game takes any brown that is strong enough for gold)
-const IRON = { tile: 'bronze', T: 0.7, c: [0.86, 0.8, 0.94] }, DARK = { ...IRON, c: [0.64, 0.6, 0.72] }, RUST = { tile: 'copper', T: 0.6, c: [1.2, 1.08, 0.96] }, GLOW = [1.05, 0.82, 0.5]; // the side of a band that the flames light
+const IRON = { tile: 'bronze', T: 0.7, c: [0.86, 0.8, 0.94] }, DARK = { ...IRON, c: [0.64, 0.6, 0.72] }, RUST = { tile: 'copper', T: 0.6, c: [1.2, 1.08, 0.96] }, GLOW = [1.24, 1.0, 0.64]; // the side of a band that the flames light
 // links hung from a to b, each across the last
 function links(g, a, b, N, r, w, o = RUST) {
   const D = unit(sub(b, a)), X0 = unit(cross(abs(D[1]) > 0.94 ? [0, 0, 1] : [0, 1, 0], D)), Y0 = cross(D, X0), L = hypot(...sub(b, a)) / N, h = L / 2 + r * 1.5;
   times(N, (k) => { const m = [0, 1, 2].map((i) => mix(a[i], b[i], (k + 0.5) / N)), X = k % 2 ? X0 : Y0, P = [[h, 0], [h * 0.52, 1], [-h * 0.52, 1], [-h, 0], [-h * 0.52, -1], [h * 0.52, -1]].map(([y, x]) => add(add(m, D, y), X, x * w)), n = 3,
-    Q = times(7, (i) => { const j = i % 6, t = unit(sub(P[(j + 1) % 6], P[(j + 5) % 6])), u = unit(sub(P[j], m)), B = cross(t, u); return times(n + 1, (q) => { const e = (q / n) * TAU, d = add(u.map((v) => v * cos(e)), B, sin(e)); return g.v(add(P[j], d, r), d, g.uv(o.tile, fold(i * 0.03 + k * 0.17), fold(q * 0.05 + k * 0.13)), { c: tone(o.c, 0.94 + 0.12 * sin(k * 5.1)) }); }); });
+    Q = times(7, (i) => { const j = i % 6, t = unit(sub(P[(j + 1) % 6], P[(j + 5) % 6])), u = unit(sub(P[j], m)), B = cross(t, u); return times(n + 1, (q) => { const e = (q / n) * TAU, d = add(u.map((v) => v * cos(e)), B, sin(e)); return g.v(add(P[j], d, r), d, g.uv(o.tile, 0.42 + i * 0.01, 0.4 + q * 0.015), { c: tone(o.c, 0.94 + 0.12 * sin(k * 5.1)) }); }); });
     for (let i = 1; i < 7; i++) for (let q = 0; q < n; q++) { g.tri(Q[i - 1][q], Q[i][q + 1], Q[i - 1][q + 1]); g.tri(Q[i - 1][q], Q[i][q], Q[i][q + 1]); } });
 }
 // A plain candle: straight, its rim a little uneven, brightest under the flame
@@ -89,34 +93,59 @@ function taper(g, [x, y, z], r, h, { n = 7, size = 1, lit = true, wick = true, h
 }
 const cup = (g, r, h, n = 9) => g.lathe([[r * 0.2, -h], [r * 0.42, -h * 0.72, 'bronze', 0.8], [r * 0.34, -h * 0.42, 'bronze', 0.7], [r, 0, 'bronze', 1.3], [r * 0.94, h * 0.12, 'bronze', 1.35], [0, 0, 'bronze', 0.8]], { n, ...IRON });
 
-// six on curling arms and one above them
-const ARMS = times(6, (i) => ({ a: (i / 6) * TAU + 0.26, h: 0.3 + 0.03 * sin(i * 2.3), y: 2.04 + (i % 2) * 0.1, d: 0.43 - (i % 2) * 0.08 }));
+// Two tiers: five that reach far out, three above them, and one over all. (Five, so that no two stand behind one another from wherever one looks.)
+const ARMS = times(8, (i) => { const low = i < 5; return { low, a: low ? (i / 5) * TAU + 0.2 : ((i - 5) / 3) * TAU + 0.83, h: 0.37 + 0.022 * sin(i * 2.3), y: (low ? 1.95 : 2.165) + 0.014 * sin(i * 3.1), d: low ? 0.43 : 0.262 }; });
+// (all from one quiet spot of the sheet: drawn round a thin arm, its grain would be bark)
+const quiet = (g, k = 0.12) => { const [u, v] = g.uv('bronze', 0.45, 0.4); for (let i = 0; i < g.t.length; i += 2) { g.t[i] = mix(u, g.t[i], k); g.t[i + 1] = mix(v, g.t[i + 1], k); } };
+// what looks up has caught the light
+const gleam = (g) => { for (let i = 0; i < g.c.length; i += 3) { const k = mix(0.55, 1.75, (0.5 + 0.5 * g.n[i + 1]) ** 1.5); for (let j = 0; j < 3; j++) g.c[i + j] *= k; } };
+const dish = (g, r, h, n) => g.lathe([[r * 0.24, -h], [r * 0.56, -h * 0.4, 'bronze', 0.7], [r, 0, 'bronze', 1.55], [0, 0.004, 'bronze', 0.9]], { n, ...IRON });
+// a square bar turned about itself: the light goes up it in slanting bands
+function twist(g, y0, y1, r, laps, m = 11) {
+  const Q = times(m, (i) => { const t = i / (m - 1), y = mix(y0, y1, t); return times(9, (j) => { const a = (j / 8) * TAU, e = a + t * laps * TAU, R = r * (j % 2 ? 0.74 : 1.12); return g.v([sin(e) * R, y, cos(e) * R], [sin(e), 0.12, cos(e)], g.uv('bronze', fold(j * 0.11), fold(t * 1.3)), { c: tone(IRON.c, j % 2 ? 0.55 : 1.5) }); }); });
+  for (let i = 1; i < m; i++) for (let j = 0; j < 8; j++) { g.tri(Q[i - 1][j], Q[i - 1][j + 1], Q[i][j + 1]); g.tri(Q[i - 1][j], Q[i][j + 1], Q[i][j]); }
+}
 function candelabra(make) {
   const o = { origin: 'base' }, polar = (a) => ([d, y]) => [sin(a) * d, y, cos(a) * d];
   make('halls', 'hallCandelabra', (g) => {
-    g.lathe([[0.03, 0.36], [0.062, 0.44, 'bronze', 1.1], [0.034, 0.52], [0.026, 0.56], [0.05, 0.6, 'bronze', 1.2], [0.026, 0.64], [0.03, 1.06], [0.052, 1.1, 'bronze', 1.2], [0.028, 1.14], [0.026, 1.5], [0.05, 1.56, 'bronze', 1.2], [0.036, 1.64], [0.07, 1.78, 'bronze', 1.1], [0.03, 1.92], [0.022, 2.24], [0.022, 2.3]], { n: 7, ...IRON });
-    g.at({ p: [0, 2.37, 0] }, () => cup(g, 0.105, 0.1));
-    // a foot of three legs, each ending in a scroll, with a small one inside it
-    times(3, (i) => { const f = polar((i / 3) * TAU + 0.5); g.tube(curve([[0.02, 0.6], [0.1, 0.42], [0.15, 0.24], [0.3, 0.09], [0.44, 0.03], [0.49, 0.07], [0.45, 0.1]].map(f), 2), (t) => mix(0.034, 0.018, t), { n: 4, ...IRON }); g.tube(curve([[0.05, 0.36], [0.02, 0.2], [0.09, 0.13], [0.15, 0.2], [0.1, 0.24]].map(f), 2), 0.013, { n: 3, ...IRON }); });
-    for (const { a, y, d } of ARMS) { const f = polar(a); g.tube(curve([[0.03, 1.64], [0.11, y - 0.16], [d * 0.68, y - 0.23], [d, y - 0.07]].map(f), 3), (t) => mix(0.024, 0.017, t), { n: 4, ...IRON }); g.tube(curve([[0.05, 1.72], [0.16, y - 0.42], [0.25, y - 0.33], [0.19, y - 0.25], [0.14, y - 0.31]].map(f), 2), (t) => mix(0.014, 0.008, t), { n: 3, ...IRON }); g.at({ p: f([d, y]) }, () => cup(g, 0.082, 0.08, 7)); }
+    g.lathe([[0.03, 0.34], [0.08, 0.42, 'bronze', 1.1], [0.084, 0.5, 'bronze', 1.35], [0.044, 0.56], [0.072, 0.62, 'bronze', 1.5], [0.034, 0.67]], { n: 7, ...IRON });
+    twist(g, 0.66, 1.44, 0.044, 1.1); g.lathe([[0.03, 1.02], [0.066, 1.06, 'bronze', 1.5], [0.03, 1.1]], { n: 7, ...IRON });
+    g.lathe([[0.034, 1.42], [0.072, 1.48, 'bronze', 1.5], [0.036, 1.54], [0.046, 1.62], [0.082, 1.72, 'bronze', 1.25], [0.036, 1.9], [0.03, 2.2], [0.05, 2.25, 'bronze', 1.4], [0.028, 2.3]], { n: 7, ...IRON });
+    g.at({ p: [0, 2.37, 0] }, () => dish(g, 0.1, 0.085, 9));
+    // a foot of three stout legs that end in a paw, and a small scroll between each and the stem
+    times(3, (i) => { const f = polar((i / 3) * TAU + 0.5); g.tube(curve([[0.03, 0.5], [0.12, 0.4], [0.18, 0.22], [0.31, 0.09], [0.43, 0.046], [0.49, 0.04]].map(f), 2), (t) => (t > 0.95 ? 0.016 : t > 0.75 ? 0.044 : mix(0.06, 0.032, t / 0.75)), { n: 5, ...IRON }); g.tube(curve([[0.05, 0.36], [0.02, 0.2], [0.09, 0.12], [0.15, 0.18], [0.1, 0.22]].map(f), 2), 0.015, { n: 3, ...IRON }); });
+    for (const { a, y, d, low } of ARMS) { const f = polar(a); g.at({ p: f([d, y]) }, () => dish(g, 0.076, 0.07, 7));
+      g.tube(curve((low ? [[0.03, 1.74], [0.14, 1.665], [0.3, 1.665], [0.41, 1.76], [d, y - 0.06]] : [[0.03, 1.94], [0.11, 1.86], [0.215, 1.89], [d, y - 0.06]]).map(f), low ? 3 : 2), (t) => mix(0.028, 0.018, t), { n: 4, ...IRON });
+      if (low) g.tube(curve([[0.04, 1.5], [0.15, 1.53], [0.21, 1.61], [0.15, 1.66], [0.12, 1.6]].map(f), 2), (t) => mix(0.018, 0.01, t), { n: 3, ...IRON }); }
+    quiet(g); gleam(g);
   }, { ...o, reach: 0.25, deep: 0.35, rays: 16 });
-  make('halls', 'hallCandelabra', (g) => { for (const { a, h, y, d } of ARMS) taper(g, polar(a)([d, y]), 0.035, h, { n: 6, size: 0.72 }); taper(g, [0, 2.37, 0], 0.044, 0.421, { n: 7, size: 0.8 }); }, { ...o, part: 'wax', deep: 0 });
+  make('halls', 'hallCandelabra', (g) => {
+    for (const { a, h, y, d } of ARMS) taper(g, polar(a)([d, y]), 0.039, h, { n: 6, size: 0.64 }); taper(g, [0, 2.37, 0], 0.046, 0.42, { n: 7, size: 0.72 });
+    // some of them stand in what has run down them, and over the rim of two dishes it went on
+    ARMS.forEach(({ a, y, d }, i) => { if (i % 2) return; const p = polar(a)([d, y]), e = a + 2.2; g.at({ p }, () => g.lathe([[0.071, 0.002, 'wax', 0.85], [0.052, 0.022, 'wax', 1], [0.039, 0.07, 'wax', 1.05]], { n: 6, tile: 'wax', c: CREAM[1], T: 3 })); if (i % 4 === 0) drip(g, [p[0] + sin(e) * 0.068, y - 0.004, p[2] + cos(e) * 0.068], 0.1 + 0.03 * (i / 4), 0.011, { n: 3 }); });
+  }, { ...o, part: 'wax', deep: 0 });
 }
 
-// A flat iron band, a spiked holder for each candle, four chains up to a collar
-const HOLD = times(8, (i) => ({ a: (i / 8) * TAU, h: [0.4, 0.33, 0.45, 0.36, 0.42, 0.24, 0.38, 0.31][i] })), BAND = 1.36;
-function chandelier(make) {
+// A slender cone of four chains from a small crown; a thin flat band that carries eight dishes on pointed stems
+const HOLD = times(8, (i) => ({ a: (i / 8) * TAU, h: [0.46, 0.41, 0.49, 0.42, 0.47, 0.37, 0.44, 0.4][i] })), BAND = 1.405;
+// drop: how far under the crown its band hangs. The second one's cone is nearly as high as the band is wide, for a stage that hangs it by its crown
+function chandelier(make) { ring(make, 'hallChandelier', 0); ring(make, 'hallChandelierTall', 0.85); }
+function ring(make, name, drop) {
+  const RIM = -1.86 - drop, LOW = RIM - 0.195, SEAT = RIM + 0.085, TIP = -2.418 - drop;
   const o = { origin: 'top', ground: false };
-  make('halls', 'hallChandelier', (g) => {
-    links(g, [0, -0.045, 0], [0, -0.2, 0], 1, 0.026, 0.075, { ...RUST, c: tone(IRON.c, 0.8) });
-    g.lathe([[0, -0.42, 'copper', 1.2], [0.28, -0.42, 'copper', 1.5], [0.27, -0.37, 'bronze', 0.8], [0.265, -0.25, 'bronze', 0.85], [0.29, -0.22, 'bronze', 1.4], [0.22, -0.19, 'bronze', 1.0], [0, -0.19]], { n: 10, ...IRON });
-    times(4, (i) => { const a = (i / 4) * TAU + PI / 8, d = [sin(a), cos(a)]; links(g, [d[0] * 0.2, -0.4, d[1] * 0.2], [d[0] * (BAND - 0.02), -1.82, d[1] * (BAND - 0.02)], 8, 0.027, 0.068); });
+  make('halls', name, (g) => {
+    links(g, [0, -0.035, 0], [0, -0.145, 0], 1, 0.022, 0.06, { ...RUST, c: tone(IRON.c, 0.8) });
+    g.lathe([[0, -0.262, 'copper', 1.2], [0.19, -0.262, 'copper', 1.5], [0.205, -0.245, 'bronze', 0.8], [0.196, -0.18, 'bronze', 0.85], [0.214, -0.165, 'bronze', 1.45], [0.1, -0.14, 'bronze', 1.0], [0.05, -0.1, 'bronze', 1.2], [0, -0.1]], { n: 10, ...IRON });
+    times(4, (i) => { const a = (i / 4) * TAU + PI / 8, d = [sin(a), cos(a)]; links(g, [d[0] * 0.14, -0.255, d[1] * 0.14], [d[0] * (BAND - 0.02), RIM - 0.03, d[1] * (BAND - 0.02)], drop ? 11 : 9, 0.025, 0.066); });
     // the band: dark outside between two beads, warm on the side that sees the flames
-    const n = 24, ry = [[-0.02, -1.98, 1.4, 'copper'], [0.034, -1.98, 1.35, 'bronze'], [0.012, -1.94, 0.62, 'bronze'], [0.012, -1.785, 1.3, 'bronze'], [0.034, -1.75, 1.45, 'bronze'], [-0.02, -1.75, 1.35, 'copper']];
-    ry.forEach(([r0, y0, k, tile], j) => { const [r1, y1] = ry[(j + 1) % ry.length], e = [y1 - y0, r0 - r1], l = hypot(...e), id = times(n + 1, (i) => { const a = (i / n) * TAU; return [[r0, y0], [r1, y1]].map(([r, y], q) => g.v([sin(a) * (BAND + r), y, cos(a) * (BAND + r)], [(sin(a) * e[0]) / l, e[1] / l, (cos(a) * e[0]) / l], g.uv(tile, fold(i * 0.13), fold(j * 0.4 + (q * l) / 1.2)), { c: tone(tile === 'copper' ? GLOW : IRON.c, k) })); }); for (let i = 0; i < n; i++) { g.tri(id[i][0], id[i + 1][0], id[i + 1][1]); g.tri(id[i][0], id[i + 1][1], id[i][1]); } });
-    for (const { a } of HOLD) { const R = BAND + 0.115; g.at({ p: [sin(a) * R, 0, cos(a) * R], r: [0, a, 0] }, () => { g.lathe([[0, -2.418], [0.036, -2.2, 'bronze', 1.0], [0.058, -2.165, 'bronze', 1.3], [0.036, -2.12, 'bronze', 0.8], [0.056, -1.82, 'bronze', 0.85], [0.174, -1.71, 'bronze', 1.5], [0, -1.71, 'bronze', 0.8]], { n: 5, ...DARK }); }); const b = a + PI / 8; rivet(g, [sin(b) * (BAND + 0.012), -1.865, cos(b) * (BAND + 0.012)], [sin(b), 0, cos(b)], 0.036, 'bronze'); }
+    const n = 24, ry = [[-0.016, LOW, 1.4, 'copper'], [0.026, LOW, 1.35, 'bronze'], [0.01, LOW + 0.03, 0.62, 'bronze'], [0.01, RIM - 0.028, 1.3, 'bronze'], [0.026, RIM, 1.45, 'bronze'], [-0.016, RIM, 1.35, 'copper']];
+    ry.forEach(([r0, y0, k, tile], j) => { const [r1, y1] = ry[(j + 1) % ry.length], e = [y1 - y0, r0 - r1], l = hypot(...e), id = times(n + 1, (i) => { const a = (i / n) * TAU; return [[r0, y0], [r1, y1]].map(([r, y], q) => g.v([sin(a) * (BAND + r), y, cos(a) * (BAND + r)], [(sin(a) * e[0]) / l, e[1] / l, (cos(a) * e[0]) / l], g.uv(tile, 0.42 + 0.1 * fold(i * 0.25), 0.4 + 0.08 * fold(j * 0.4 + q)), { c: tone(tile === 'copper' ? GLOW : IRON.c, k) })); }); for (let i = 0; i < n; i++) { g.tri(id[i][0], id[i + 1][0], id[i + 1][1]); g.tri(id[i][0], id[i + 1][1], id[i][1]); } });
+    for (const { a } of HOLD) {
+      const R = BAND + 0.07; g.at({ p: [sin(a) * R, 0, cos(a) * R], r: [0, a, 0] }, () => { g.lathe([[0, TIP], [0.03, TIP + 0.218, 'bronze', 1.0], [0.052, TIP + 0.253, 'bronze', 1.4], [0.032, TIP + 0.298, 'bronze', 0.8], [0.046, RIM, 'bronze', 0.85]], { n: 4, ...DARK }); g.lathe([[0.046, RIM], [0.17, SEAT - 0.015, 'bronze', 1.5], [0.15, SEAT, 'bronze', 1.25], [0, SEAT, 'bronze', 0.8]], { n: 8, ...DARK }); });
+      // between two of them a stud, and the lug that the chain, or one more candle, sits on
+      const b = a + PI / 8, D = [sin(b), 0, cos(b)]; rivet(g, D.map((v, i) => (i === 1 ? (RIM + LOW) / 2 : v * (BAND + 0.01))), D, 0.036, 'bronze'); g.at({ p: [sin(b) * (BAND - 0.01), 0, cos(b) * (BAND - 0.01)], r: [0, b, 0] }, () => g.lathe([[0.03, RIM], [0.044, SEAT - 0.01, 'bronze', 1.1], [0, SEAT, 'bronze', 1.0]], { n: 4, ...DARK })); }
   }, { ...o, reach: 0.4, deep: 0.35, rays: 16 });
-  make('halls', 'hallChandelier', (g) => { for (const { a, h } of HOLD) { const R = BAND + 0.115; taper(g, [sin(a) * R, -1.71, cos(a) * R], 0.084, h, { n: 6, half: false }); } }, { ...o, part: 'wax', deep: 0 });
+  make('halls', name, (g) => { for (const { a, h } of HOLD) { const R = BAND + 0.07; taper(g, [sin(a) * R, SEAT, cos(a) * R], 0.07, h, { n: 7, half: false }); } }, { ...o, part: 'wax', deep: 0 });
 }
 
 // the fire basket that stands on a pedestal: open hoops under a band with teeth
@@ -279,35 +308,46 @@ function steps(g) {
 }
 
 /* ---------- wax on the balustrade ---------- */
-const IVORY = (y) => [mix(0.6, 1.16, y), mix(0.56, 1.1, y), mix(0.5, 0.98, y)];
-// a thin film that has crept out from under some candles and over an edge. at(j, s): where it lies in column j, s along its way out; far(j): how far it got there
-function film(g, n, way, at, far, up) { skin(g, way.length, n, (i, j) => at(j, min(way[i], far(j)), way[i] >= far(j)), { tile: 'wax', T: 0.9, out: up, c: (i, j) => IVORY(way[i] >= far(j) ? 0.25 : clamp(1 - 0.35 * (i / way.length) + 0.12 * sin(j * 2.1 + i))) }); }
-// and what drips from it, as thick as a finger where it leaves the edge
+// The same wax as in wax.mjs: one clean spot of the sheet, cool old ivory, dark in its folds, warm by a flame; broad runs that lie on a skin and draw in to a drop
+const SPOT = (g) => g.uv('wax', 0.6, 0.45);
+const ivory = (k, warm = 0) => { const r = 0.74 * k * (1 + 0.6 * warm); return [r, max(0.72 * k * (1 + 0.32 * warm), r * 0.85), max(0.74 * k * (1 - 0.1 * warm), r * 0.77)]; };
+// a skin that has crept out from under some candles and over an edge. at(j, s): where it lies in column j, s along its way out; far(j): how far it got there
+function film(g, n, way, at, far, up, near = () => 0) { skin(g, way.length, n, (i, j) => at(j, min(way[i], far(j)), way[i] >= far(j)), { uv: () => SPOT(g), out: up, c: (i, j) => ivory(way[i] >= far(j) ? 0.62 : 1.12 - 0.2 * (i / way.length) + 0.1 * sin(j * 2.1 + i), near(i, j)) }); }
 const drip = (g, p, len, r, { lean = 0, foot = 0, n = 5 } = {}) => { const [x, y, z] = p, P = [[x, y + 0.02, z], [x + lean * 0.2, y - min(0.09, len * 0.3), z], [x + lean * 0.7, y - len * 0.66, z], [x + lean, y - len, z]], w = [r * 2, r, r * 0.8, foot || r * 0.35], a = g.p.length; g.tube(P, (t) => { const i = min(2, floor(t * 3)); return mix(w[i], w[i + 1], t * 3 - i); }, { n, tile: 'wax', T: 0.6, cap: false, c: [1.08, 1.02, 0.9] }); for (let i = a; i < g.p.length; i += 3) { const k = mix(0.62, 1, clamp(1 - (y - g.p[i + 1]) / max(0.4, len))); for (let j = 0; j < 3; j++) g.c[i + j] *= k; } };
-// a pool on a ledge under a long drip, that goes on over the edge: from [out, up] to [out, up], in the frame of the wall
-const pool = (g, w, way, seed) => skin(g, way.length, 7, (i, j) => { const u = j / 3 - 1, [o, y] = way[i], hem = i === way.length - 1 ? [0, 0.045, 0.012, 0.1, 0.02, 0.06, 0][(j + seed) % 7] * (1 - u * u * 0.6) : 0; return [u * w * [0.7, 1, 0.92, 0.8][i] * (1 + 0.1 * sin(j * 2.3 + seed)), y - hem, o - 0.012 * u * u]; }, { tile: 'wax', T: 0.9, out: (p, i) => [0, i < 2 ? 1 : 0.15, i < 2 ? 0.2 : 1], c: (i, j) => IVORY([0.85, 1.05, 0.7, 0.2][i] * (j === 0 || j === 6 ? 0.5 : 1)) });
-// along: where things run off, [place, length, thickness]; between two of them the hem is short
+// A run: broad and flat where it comes over the edge, a round drop at its end. lay(s): [out, up, how far out it faces, how far up] at s past the edge
+function run(g, x, lay, len, w, { stray = 0, warm = 0, foot = 0, back = 0.1 } = {}) {
+  const S = [-back, -0.01, 0.05, ...[0.28, 0.6, 0.88, 1].map((k) => 0.05 + (len - 0.05) * k)], X = [[-1, -0.1, 0.5], [-0.62, 0.72, 0.86], [0.08, 1, 1.22], [0.7, 0.66, 0.84], [1, -0.1, 0.5]], tip = 0.013 + w * 0.1;
+  const Q = S.map((s, i) => { const k = clamp(s / len), end = i === S.length - 1, q = end ? foot * 1.9 || tip * 0.45 : i === S.length - 2 ? foot || tip * 1.25 : mix(w, tip, k ** 0.85) * (1 + 0.1 * sin(i * 2.6 + x * 9)), T = end ? q * 0.7 : min(q * 0.95, 0.018 + q * 0.34), [z, y, a, b] = lay(s), m = x + stray * k + 0.006 * sin(s * 9 + x * 20);
+    return X.map(([u, v, c]) => { const n = unit([u * 0.9, (0.25 + max(0, v)) * b + 0.05, (0.25 + max(0, v)) * a]), f = ivory(c * (1.12 - 0.42 * k) * (i === 1 ? 1.1 : 1), warm * (1 - k) ** 3); return g.v([m + u * q, y + v * T * b, z + v * T * a], n, SPOT(g), { c: f }); }); });
+  for (let i = 1; i < Q.length; i++) for (let j = 0; j < 5; j++) { const h = (j + 1) % 5, [a, b, c, d] = [Q[i - 1][j], Q[i - 1][h], Q[i][h], Q[i][j]]; if (j < 4) { g.tri(a, b, c); g.tri(a, c, d); } else if (i > 2) { g.i.push(a, b, c, a, c, d); } }
+}
+// a pool on a ledge under a long run, that goes on over the edge: from [out, up] to [out, up], in the frame of the wall
+const pool = (g, w, way, seed) => skin(g, way.length, 7, (i, j) => { const u = j / 3 - 1, [o, y] = way[i], hem = i === way.length - 1 ? [0, 0.03, 0.05, 0.075, 0.03, 0.045, 0][(j + seed) % 7] * (1 - u * u * 0.6) : 0; return [u * w * [0.3, 0.72, 1, 0.8][i] * (1 + 0.1 * sin(j * 2.3 + seed)), y - hem, o - 0.012 * u * u]; }, { uv: () => SPOT(g), out: (p, i) => [0, i < 2 ? 1 : 0.15, i < 2 ? 0.2 : 1], c: (i, j) => ivory([0.8, 1.0, 0.8, 0.55][i] * (j === 0 || j === 6 ? 0.7 : 1)) });
+// what stood in it: slimmer than its flame goes by, wider where it has melted into the rest
+function stub(g, x, y, z, r, top, n) { const q = r * 0.84, h = top - y - r * 0.55; g.lathe([[r * 1.9, y - 0.004, 'wax', 0.8], [r * 1.2, y + 0.022, 'wax', 0.95], [q, y + min(0.09, h * 0.4), 'wax', 1.05]], { n, tile: 'wax', c: ivory(1, 0.25), T: 9 }); taper(g, [x * 0, y, 0], q, h, { n, T: 0.03, half: false, look: [ivory(0.85, 0.1), ivory(1), ivory(1.35, 0.9), ivory(1.5, 1)] }); }
+// where things run off, [place, length, half its width]; between two of them the hem is short
 const hems = (a, b, D) => [[a, 0], ...D.flatMap((d, i) => [...(i ? [[(D[i - 1][0] + d[0]) / 2, 1]] : [[(a + d[0]) / 2, 1]]), [d[0], 2]]), [(b + D.at(-1)[0]) / 2, 1], [b, 0]];
 function railWax(g) {
   // two spills on the coping, the longer under two candles
-  const path = [[0, 1.056], [0.185, 1.062], [0.224, 1.032], [0.229, 0.96], [0.23, 0.7]], len = [0]; path.forEach((p, i) => i && len.push(len[i - 1] + hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]))); const on = (s) => { let i = 1; while (i < 4 && len[i] < s) i++; const t = clamp((s - len[i - 1]) / (len[i] - len[i - 1])); return [mix(path[i - 1][0], path[i][0], t), mix(path[i - 1][1], path[i][1], t)]; };
-  for (const [a, b, s, D] of [[-0.84, 0.04, 1, [[-0.7, 0.24, 0.014], [-0.6, 0.5, 0.019, 0.01], [-0.46, 0.28, 0.015], [-0.33, 0.93, 0.025], [-0.2, 0.6, 0.018, -0.01], [-0.08, 0.2, 0.013]]], [0.16, 0.62, 1, [[0.27, 0.3, 0.015], [0.37, 0.93, 0.025], [0.5, 0.44, 0.018]]], [-0.84, 0.04, -1, [[-0.62, 0.36, 0.017], [-0.36, 0.56, 0.019]]], [0.16, 0.62, -1, [[0.38, 0.42, 0.018]]]]) {
-    const C = hems(a, b, D), far = (j) => (C[j][1] === 0 ? 0.03 : C[j][1] === 1 ? len[2] + (j === 1 || j === C.length - 2 ? -0.05 : 0.02 + 0.02 * sin(j * 2.1)) : len[3] + 0.05);
-    film(g, C.length, s < 0 ? [0, len[1], len[2], len[3] + 0.06] : [0, 0.12, len[1], len[2], len[3] + 0.06], (j, d, end) => { const [z, y] = on(d); return [C[j][0], y - (end && d < 0.18 ? 0.014 : 0), s * z]; }, far, (p) => [0, p[1] > 1.045 ? 1 : 0.1, p[1] > 1.045 ? 0 : s]);
-    for (const [x, l, r, lean = 0] of D) drip(g, [x, 1.0, s * 0.228], l > 0.9 ? 0.875 : l, r, { lean, n: 4, foot: l > 0.9 ? r * 1.4 : 0 });
+  const lay = (s) => (s < -0.02 ? [COPE + s, 1.052, 0.1, 1] : s < 0.03 ? [COPE, 1.036, 0.75, 0.65] : [COPE + 0.004, 1.05 - s, 1, 0.05]), L = [[-0.553, 0.036, 1.336, 0.062], [-0.245, 0.03, 1.503, 0.07], [0.37, 0.022, 1.551, 0.072]], hot = (x) => L.reduce((k, q) => max(k, 1 - abs(x - q[0]) / 0.2), 0);
+  for (const [a, b, s, D] of [[-0.86, 0.06, 1, [[-0.73, 0.2, 0.045], [-0.59, 0.5, 0.066, 0.01], [-0.45, 0.24, 0.048], [-0.31, 0.832, 0.082, -0.01], [-0.16, 0.56, 0.06, -0.01], [-0.03, 0.17, 0.042]]], [0.17, 0.62, 1, [[0.25, 0.3, 0.05], [0.38, 0.832, 0.082, -0.01], [0.52, 0.42, 0.056]]], [-0.84, 0.04, -1, [[-0.62, 0.36, 0.02], [-0.36, 0.56, 0.022]]], [0.16, 0.62, -1, [[0.38, 0.42, 0.02]]]]) {
+    const C = hems(a, b, D), W = COPE, far = (j) => W + [-0.05, 0.05 + 0.03 * sin(j * 2.1), 0.13][C[j][1]];
+    film(g, C.length, s < 0 ? [0, W, W + 0.13] : [0, 0.1, W, W + 0.13], (j, d, end) => { const [z, y, p, q] = lay(d - W), t = end ? 0.004 : 0.016; return [C[j][0], y + q * t, s * (z + p * t)]; }, far, (p) => [0, p[1] > 1.045 ? 1 : 0.1, p[1] > 1.045 ? 0 : s], (i, j) => 0.5 * hot(C[j][0]) * (i < 2 ? 1 : 0.4));
+    for (const [x, l, w, stray = 0] of D) if (s > 0) run(g, x, lay, l, w, { stray, warm: hot(x) * 0.7, foot: l > 0.8 ? 0.03 : 0 }); else drip(g, [x, 1.0, s * COPE], l, w, { n: 3 });
   }
   // two got down to the plinth and over it
-  for (const x of [-0.33, 0.37]) g.at({ p: [x, 0, 0] }, () => pool(g, 0.17, [[0.195, 0.128], [0.262, 0.118], [0.28, 0.06], [0.27, 0.044]], x < 0 ? 0 : 3)); g.at({ p: [-0.36, 0, 0], r: [0, PI, 0] }, () => pool(g, 0.12, [[0.2, 0.12], [0.268, 0.112], [0.29, 0.06], [0.301, 0.05]], 2));
-  for (const [x, z, y, r] of [[-0.553, 0.056, 1.336, 0.062], [-0.245, 0.05, 1.503, 0.07], [0.37, 0.032, 1.551, 0.072]]) { const h = y - 1.05 - r * 0.55; taper(g, [x, 1.05, z], r, h, { n: 7, T: 0.2 }); if (h > 0.3) drip(g, [x + r * 0.55, 1.05 + h * 0.92, z + r * 0.6], h * 0.55, 0.014, { n: 3 }); }
+  for (const x of [-0.32, 0.37]) g.at({ p: [x, 0, 0] }, () => pool(g, 0.17, [[0.175, 0.232], [0.215, 0.216], [0.262, 0.124], [0.272, 0.05]], x < 0 ? 0 : 3));
+  for (const [x, z, y, r] of L) g.at({ p: [x, 0, z] }, () => stub(g, 0, 1.056, 0, r, y, 7));
 }
 function postWax(g) {
-  // over the cap from its middle: it stops on the upper step here and there, and elsewhere goes over the edge. [angle, length, thickness]
-  const D = [[0.36, 1.13, 0.026], [0.62, 0.3, 0.015], [0.95, 0.62, 0.02], [1.72, 1.13, 0.025], [2.05, 0.25, 0.014], [2.75, 0.5, 0.018], [3.3, 0.85, 0.02], [4.0, 0.3, 0.015], [4.45, 1.13, 0.025], [4.75, 0.42, 0.017], [5.5, 0.7, 0.02], [5.75, 1.13, 0.027]],
-    way = [0, 0.27, 0.335, 0.375, 0.47, 0.56], P = [[0, 1.418], [0.27, 1.412], [0.335, 1.39], [0.365, 1.345], [0.455, 1.314], [0.459, 1.224]], C = [...D.flatMap((d, i) => { const q = i ? D[i - 1][0] : D.at(-1)[0] - TAU; return [[(q + d[0]) / 2, d[0] - q > 0.55 ? 0 : 1], [d[0], 2]]; })], n = C.length + 1, at = (j) => (j === n - 1 ? [C[0][0] + TAU, C[0][1]] : C[j]), far = (j) => [0.31, 0.45, 0.55][at(j)[1]] + 0.02 * sin((j % (n - 1)) * 2.7);
-  const sq = (t, r) => { const k = min(1 / max(abs(sin(t)), abs(cos(t))), 1.32); return [sin(t) * r * k, cos(t) * r * k]; }, on = (s) => { let i = 1; while (i < 5 && way[i] < s) i++; const t = clamp((s - way[i - 1]) / (way[i] - way[i - 1])); return [mix(P[i - 1][0], P[i][0], t), mix(P[i - 1][1], P[i][1], t)]; };
-  film(g, n, way, (j, s, end) => { const [r, y] = on(s), [x, z] = sq(at(j)[0], r); return [x, y - (end && s < 0.45 ? 0.016 : 0), z]; }, far, (p) => (p[1] > 1.3 ? [p[0] * 0.3, 1, p[2] * 0.3] : [p[0], 0.1, p[2]]));
-  for (const [a, l, r] of D) { const [x, z] = sq(a, 0.453); drip(g, [x, 1.28, z], l > 1 ? 1.1 : l, r, { n: 4, foot: l > 1 ? r * 1.4 : 0, lean: l > 1 ? 0 : 0.01 * sin(a * 9) }); if (l > 1) { const s = round(a / (PI / 2)) % 4, u = [x, -z, -x, z][s]; g.at({ r: [0, (s * PI) / 2, 0] }, () => g.at({ p: [u, 0, 0] }, () => pool(g, 0.16, [[0.38, 0.19], [0.44, 0.172], [0.46, 0.11], [0.448, 0.102]], s * 2))); } }
-  for (const [x, z, y, r] of [[-0.128, 0.09, 2.212, 0.095], [0.15, -0.051, 1.984, 0.085], [0.059, 0.208, 1.776, 0.072], [-0.11, -0.172, 1.88, 0.08]]) { const h = y - 1.4 - r * 0.55; taper(g, [x, 1.4, z], r, h, { n: 9, T: 0.2 }); for (const [d, l] of [[0.5, 0.6], [2.6, 0.35], [4.4, 0.8]]) drip(g, [x + sin(d) * r * 0.85, 1.4 + h * 0.92, z + cos(d) * r * 0.85], h * l, 0.016, { n: 4 }); }
+  // over the cap from its middle: it stops on the upper step here and there, and elsewhere goes over the edge. [angle, length, half its width]
+  const D = [[0.36, 1.08, 0.085], [0.66, 0.3, 0.05], [0.98, 0.62, 0.062], [1.72, 1.08, 0.08], [2.1, 0.25, 0.045], [2.75, 0.5, 0.06], [3.3, 0.85, 0.07], [4.0, 0.3, 0.05], [4.45, 1.08, 0.08], [4.78, 0.42, 0.055], [5.42, 0.62, 0.06], [5.78, 1.08, 0.085]],
+    P = [[0, 1.424], [0.3, 1.384], [0.366, 1.344], [0.425, 1.3], [CAP + 0.012, 1.255], [CAP + 0.008, 1.16]], way = [0, 0.27, 0.36, 0.44, 0.49, 0.59], C = [...D.flatMap((d, i) => { const q = i ? D[i - 1][0] : D.at(-1)[0] - TAU; return [[(q + d[0]) / 2, d[0] - q > 0.55 ? 0 : 1], [d[0], 2]]; })], n = C.length + 1, at = (j) => (j === n - 1 ? [C[0][0] + TAU, C[0][1]] : C[j]), far = (j) => [0.33, 0.52, 0.58][at(j)[1]] + 0.02 * sin((j % (n - 1)) * 2.7);
+  const sq = (t, r) => { const k = min(1 / max(abs(sin(t)), abs(cos(t))), 1.34); return [sin(t) * r * k, cos(t) * r * k]; }, on = (s) => { let i = 1; while (i < 5 && way[i] < s) i++; const t = clamp((s - way[i - 1]) / (way[i] - way[i - 1])); return [mix(P[i - 1][0], P[i][0], t), mix(P[i - 1][1], P[i][1], t)]; };
+  film(g, n, way, (j, s, end) => { const [r, y] = on(s), [x, z] = sq(at(j)[0], r); return [x, y - (end && s < 0.45 ? 0.016 : 0), z]; }, far, (p) => (p[1] > 1.3 ? [p[0] * 0.3, 1, p[2] * 0.3] : [p[0], 0.1, p[2]]), (i) => [0.7, 0.45, 0.2][i] ?? 0);
+  const lay = (s) => (s < -0.02 ? [CAP + s, 1.306, 0.15, 1] : s < 0.03 ? [CAP + 0.004, 1.285, 0.75, 0.65] : [CAP + 0.008, 1.3 - s, 1, 0.05]);
+  for (const [a, l, w] of D) { const s = round(a / (PI / 2)) % 4, [x, z] = sq(a, CAP), u = clamp([x, -z, -x, z][s], -CAP + w * 0.8, CAP - w * 0.8); g.at({ r: [0, (s * PI) / 2, 0] }, () => { run(g, u, lay, l, w, { foot: l > 1 ? 0.032 : 0, back: 0.07 }); if (l > 1) g.at({ p: [u, 0, 0] }, () => pool(g, 0.16, [[0.39, 0.25], [0.425, 0.21], [0.466, 0.15], [0.47, 0.09]], s * 2)); }); }
+  for (const [x, z, y, r] of [[-0.128, 0.09, 2.212, 0.095], [0.15, -0.051, 1.984, 0.085], [0.059, 0.208, 1.776, 0.072], [-0.11, -0.172, 1.88, 0.08]]) { const h = y - 1.4; g.at({ p: [x, 0, z] }, () => stub(g, 0, 1.392, 0, r, y, 8)); for (const [d, l] of [[0.5, 0.6], [3.6, 0.8]]) drip(g, [x + sin(d) * r * 0.76, 1.4 + h * 0.8, z + cos(d) * r * 0.76], h * l, 0.011, { n: 3 }); }
 }
 export const HALLS = [(make) => {
   const o = { origin: 'base', reach: 0.35, deep: 0.55, rays: 24 }, w = { origin: 'base', part: 'wax', reach: 0.25, deep: 0.3, rays: 16 };
