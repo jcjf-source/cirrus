@@ -2283,8 +2283,8 @@ export const Halcyon = (Base) =>
 
     /* ---------- fire ---------- */
     fires() {
-      if (this.flames?.length) this.g.add(flames(this.flames, this.time));
-      if (this.wicks?.length) this.g.add(wicks(this.wicks, this.time));
+      if (this.flames?.length) this.g.add(flames(this.flames, this.time, !!this.lay.view?.shot));
+      if (this.wicks?.length) this.g.add(wicks(this.wicks, this.time, !!this.lay.view?.shot));
     }
   };
 export { GW };

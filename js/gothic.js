@@ -1,7 +1,7 @@
 // What the Cloister of Candles and the Rose Window Reliquary have in common: pointed arches, wax and flame, robed saints that hold
 // a bowl, lamps on chains, and the soft light round all of it. Colours come from H, so everything here is made inside a zone.
 import { T, TAU, sph, cyl, cone, box, tor } from './gfx.js';
-import { Kit, place, lathe } from './props.js';
+import { Kit, place, lathe, hero, hole, OPENING } from './props.js';
 import { standHere } from './stands.js';
 import { CANDLE } from './firelight.js';
 import { H, IRON, FLAME, once, bent, chain } from './halcyon.js';
@@ -417,8 +417,8 @@ export const halos = (list, time, keep = false) =>
       depthWrite: false,
       fog: false,
       blending: T.AdditiveBlending,
-      uniforms: { t: time },
-      vertexShader: `attribute vec4 at; attribute vec3 hue; uniform float t; varying vec2 u; varying vec3 c; void main(){ u=position.xy*2.; c=hue*(.9+.07*sin(t*6.3+at.x*5.)+.05*sin(t*11.+at.z*7.)); vec4 v=viewMatrix*vec4(at.xyz,1.); ${keep ? 'v.xyz*=1.+.5/min(v.z,-1.); v.xy+=position.xy*at.w*2.;' : 'v.xy+=position.xy*at.w*2.; v.z+=.5;'} gl_Position=projectionMatrix*v; }`,
+      uniforms: keep ? { t: time, hp: hero, hole } : { t: time },
+      vertexShader: `${keep ? OPENING : ''}attribute vec4 at; attribute vec3 hue; uniform float t; varying vec2 u; varying vec3 c; void main(){ u=position.xy*2.; c=hue*(.9+.07*sin(t*6.3+at.x*5.)+.05*sin(t*11.+at.z*7.)); vec4 v=viewMatrix*vec4(at.xyz,1.); ${keep ? 'c*=opening(at.xyz); v.xyz*=1.+.5/min(v.z,-1.); v.xy+=position.xy*at.w*2.;' : 'v.xy+=position.xy*at.w*2.; v.z+=.5;'} gl_Position=projectionMatrix*v; }`,
       fragmentShader: `varying vec2 u; varying vec3 c; void main(){ float d=dot(u,u); if(d>1.) discard; float f=1.-sqrt(d); gl_FragColor=vec4(c*(f*f*.2+f*f*f*f*.16),1.); }`,
     }),
     7.5,

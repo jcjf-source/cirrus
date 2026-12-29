@@ -9,6 +9,10 @@ import { BZ, D, IR, baluster, lite, shaft } from '../props_halls1.mjs';
 const { sqrt } = Math;
 const o = { reach: 1, deep: 0.42, rays: 12, origin: 'base' }, up = { ...o, ground: false };
 const crumble = (g, list) => { for (const [x, y, z, w, h, d] of list) g.at({ p: [x, y, z], r: [g.R(-0.12, 0.12), g.R(-0.4, 0.4), g.R(-0.12, 0.12)] }, () => slab(g, [0, 0, 0], [w, h, d], { bevel: 0.07, c: g.R(0.82, 1) })); };
+// what fn builds, with its bevels in another shade: dark where blocks meet, pale where an edge is worn
+const edges = (g, k, fn) => { const from = g.p.length; fn(); for (let i = from; i < g.p.length; i += 3) if (max(abs(g.n[i]), abs(g.n[i + 1]), abs(g.n[i + 2])) < 0.94) for (let q = 0; q < 3; q++) g.c[i + q] *= k; };
+// a row of small teeth under a moulding, along x, looking to z
+const teeth = (g, x0, x1, y, z, s = 1) => { const n = Math.round((x1 - x0) / 0.3); times(n, (i) => g.box([mix(x0, x1, (i + 0.5) / n), y, z + s * 0.05], [0.16, 0.17, 0.16], { ...D, T: 3, bevel: 0, skip: s > 0 ? '-z' : '+z', c: g.R(0.95, 1.12) })); };
 // a long bar in short lengths, so that the stone on it is not drawn out
 const fine = (P, step = 0.55) => P.slice(1).flatMap((b, i) => { const a = P[i], n = max(1, Math.ceil(hypot(...b.map((v, k) => v - a[k])) / step)); return times(n, (j) => a.map((v, k) => mix(v, b[k], j / n))); }).concat([P.at(-1)]);
 // a smooth shaft in long drums. The leaves of its head are carved on the bell, before and behind
@@ -26,8 +30,9 @@ const PIER = { w: 3.1, d: 4.2, impost: 8.25, cornice: 14.3 };
 function rib(g) {
   const w = 0.45; g.at({ r: [0, -PI / 2, 0] }, () => {
       plate(g, [[-0.2, 12.4], [0.92, 12.4], [0.9, 12.1], [0.74, 11.85], [0.56, 11.2], [0.5, 10.5], [0.56, 10.25], [0.42, 9.95], [-0.2, 9.95]], -w, w, { ...D, T: 2, bevel: 0.06 }); slab(g, [0.42, 12.5, 0], [1.3, 0.24, 1.15]); slab(g, [0.3, 9.88, 0], [0.7, 0.18, 0.8]);
+      for (const z of [-w, w]) { const s = Math.sign(z); sweep(g, [[0.8, 12.06, z], [0.66, 11.82, z], [0.48, 11.2, z], [0.42, 10.5, z], [0.46, 10.3, z]], SQUARE(0.09, 0.07), { ...D, up: [0, 0, s], T: 1.6, c: 1.15 }); for (const [x, y, q] of [[0.52, 11.98, 0.27], [0.3, 10.24, 0.2]]) g.at({ p: [x, y, z], r: [s * PI / 2, 0, 0] }, () => g.lathe([[q, -0.02], [q, 0.07], [q * 0.72, 0.09], [q * 0.66, 0.05], [q * 0.4, 0.05], [q * 0.34, 0.1], [0, 0.11]], { n: 14, ...D, T: 2, c: 1.12 })); }
       const A = (k) => (t) => { const a = t * PI / 2, u = -cos(a), v = sin(a); return [4.95 + u * (4.5 + k), 12.6 + v * (3.65 + k), u, v]; };
-      voussoirs(g, A(0), 9, 0.42, -0.36, 0.36, { ...D, bevel: 0.05, T: 2.4, wild: 0.012 }); voussoirs(g, A(0.42), 9, 0.36, -0.46, 0.46, { ...D, bevel: 0.05, T: 2.4, wild: 0.012 });
+      edges(g, 0.5, () => { voussoirs(g, A(0), 11, 0.42, -0.36, 0.36, { ...D, bevel: 0.035, T: 2.4, wild: 0.012 }); voussoirs(g, A(0.42), 11, 0.36, -0.46, 0.46, { ...D, bevel: 0.035, T: 2.4, wild: 0.012 }); });
       g.box([2.2, 16.95, 0], [4.6, 0.44, 0.7], { ...D, T: 3, bevel: 0.05 }); g.box([2.2, 17.28, 0], [4.7, 0.26, 0.92], { ...D, T: 3, bevel: 0.05 }); g.box([2.2, 16.66, 0], [4.4, 0.16, 0.84], { ...D, T: 3, bevel: 0.04 });
       g.box([4.95, 16.92, 0], [1.1, 1.35, 1.12], { ...D, T: 2, bevel: 0.07 }); both((s) => { g.at({ p: [4.95, 16.95, s * 0.56], r: [s * PI / 2, 0, 0] }, () => g.lathe([[0.24, 0], [0.22, 0.05], [0.1, 0.08], [0.08, 0.12], [0, 0.13]], { n: 10, ...IR })); });
       // a pierced round in the corner between them
@@ -41,18 +46,17 @@ function arcade(make) {
   make('halls', 'hallVigilPier', (g) => {
     const { w, d, impost: I, cornice: C } = PIER, m = -d / 2;
     mould(g, [0, 0, m], [w, d], [[0.3, 0.68], [0.18, 0.14], [0.07, 0.13]], { cuts: 2 });
-    stack(g, [0, m], [w, d], 0.95, I, { h: 0.66, len: 1.15, wild: 0.03 });
+    edges(g, 0.36, () => stack(g, [0, m], [w, d], 0.95, I, { h: 0.6, len: 1.0, wild: 0.03 }));
     for (let i = 0; i < g.p.length; i += 3) if (abs(g.n[i]) > 0.6 && g.p[i + 1] > 0.95 && g.p[i + 2] < -0.2 && g.p[i + 2] > -3.6) for (let k = 0; k < 3; k++) g.c[i + k] *= 0.5; // the dark behind the shafts
     both((s) => {
-      for (const z of [-1.2, -2.85]) { slab(g, [s * (w / 2 + 0.2), 0.45, z], [1.1, 0.9, 1.15]); column(g, [s * (w / 2 + 0.17), 0.9, z], 0.36, I - 0.88, { n: 14, head: 1.15 }); }
-      slab(g, [s * (w / 2 - 0.02), 4.6, -0.12], [0.34, 7.2, 0.36], { bevel: 0.06 });
+      for (const z of [-0.72, -2.4]) { slab(g, [s * (w / 2 + 0.26), 0.45, z], [1.1, 0.9, 1.15]); column(g, [s * (w / 2 + 0.28), 0.9, z], 0.36, I - 0.88, { n: 14, head: 1.15 }); }
     });
-    mould(g, [0, I, m], [w, d], [[0.1, 0.14], [0.24, 0.16], [0.4, 0.26]], { cuts: 2 });
-    stack(g, [0, m], [w, d - 0.1], I + 0.55, C, { h: 0.66, len: 1.15, wild: 0.03, sides: '+z-z' });
+    edges(g, 1.3, () => mould(g, [0, I, m], [w, d], [[0.1, 0.14], [0.24, 0.16], [0.4, 0.26]], { cuts: 2 })); teeth(g, -w / 2 - 0.2, w / 2 + 0.2, I + 0.05, 0.1);
+    edges(g, 0.36, () => stack(g, [0, m], [w, d - 0.1], I + 0.55, C, { h: 0.6, len: 1.0, wild: 0.03, sides: '+z-z' }));
     both((s) => { slab(g, [s * 1.36, (I + C) / 2 + 0.28, 0.02], [0.4, C - I - 0.6, 0.24], { bevel: 0.06 }); });
-    mould(g, [0, C, m], [w, d], [[0.12, 0.16], [0.28, 0.2], [0.4, 0.24]], { cuts: 2 });
+    edges(g, 1.3, () => mould(g, [0, C, m], [w, d], [[0.12, 0.16], [0.28, 0.2], [0.4, 0.24]], { cuts: 2 })); teeth(g, -w / 2, w / 2, C - 0.1, 0);
     // what is left of the storey above
-    stack(g, [0, m], [2.7, 3.7], C + 0.55, C + 2.5, { h: 0.62, len: 1.0, wild: 0.05 });
+    edges(g, 0.4, () => stack(g, [0, m], [2.7, 3.7], C + 0.55, C + 2.5, { h: 0.55, len: 0.95, wild: 0.05 }));
     crumble(g, [[-0.8, C + 2.75, -1.2, 1.0, 0.62, 1.3], [0.5, C + 2.7, -1.1, 1.2, 0.5, 1.2], [-0.7, C + 2.8, -2.8, 1.1, 0.7, 1.6], [0.7, C + 2.75, -3, 1.1, 0.56, 1.3], [-0.3, C + 3.3, -2.0, 1.4, 0.66, 1.5], [-0.6, C + 3.85, -2.3, 0.95, 0.6, 1.0], [0.75, C + 3.1, -2.1, 0.7, 0.44, 0.8]]);
     // the house of the saint: two steps, two piers, an arch and a gable, and the dark behind her
     slab(g, [0, 0.52, 0.32], [3.3, 1.04, 0.86], { cuts: 3 }); slab(g, [0, 1.1, 0.33], [3.44, 0.14, 0.96], { cuts: 2 });
@@ -78,12 +82,12 @@ function arcade(make) {
   make('halls', 'hallVigilArch', (g) => {
     const half = 5.55, rise = 4.12, Y = PIER.impost + 0.56, C = PIER.cornice, E = 7.5 - PIER.w / 2, z0 = -3.7, z1 = -0.3, R = 1.3;
     const way = (k) => (t) => { const a = PI - t * PI, x = cos(a) * half, y = sin(a) * rise, l = hypot(x / half / half, y / rise / rise), u = x / half / half / l, v = y / rise / rise / l; return [x + u * k, Y + y + v * k, u, v]; };
-    for (const [k, h, e, n] of [[0, 0.36, -0.72, 19], [0.32, 0.36, -0.2, 18], [0.66, 0.48, 0.36, 17]]) voussoirs(g, way(k), n, h, z0 - e, z1 + e, { ...D, bevel: 0.05, gap: 0.014, wild: 0.012, T: 2.6 }); // three orders, each set back from the last
+    for (const [k, h, e, n] of [[0, 0.36, -0.72, 19], [0.32, 0.36, -0.2, 18], [0.66, 0.48, 0.36, 17]]) edges(g, 0.42, () => voussoirs(g, way(k), n, h, z0 - e, z1 + e, { ...D, bevel: 0.035, gap: 0.012, wild: 0.012, T: 2.6 })); // three orders, each set back from the last
     for (const [z, s] of [[z1, 1], [z0, -1]]) for (const [k, w, e] of [[1.2, 0.2, 0.0], [0.92, 0.1, 0.34], [0.7, 0.13, 0.36], [0.36, 0.12, -0.18], [0.04, 0.12, -0.7]]) sweep(g, times(29, (i) => { const [x, y] = way(k)(i / 28); return [x, y, z + s * (e + 0.02)]; }), SQUARE(w, 0.14), { ...D, up: [0, 0, s], cap: false, T: 2.4 });
     const gap = (y) => { const v = (y - Y) / (rise + R); return v >= 1 ? 0 : (half + R) * sqrt(1 - v * v) - 0.05; };
-    for (const [z, s] of [[z1 - 0.05, 1], [z0 + 0.05, -1]]) bond(g, { y0: Y, y1: C, h: 0.66, len: 1.15, wild: 0.03, at: (x, y) => [[x, y, z], [0, 0, s]], spans: (y) => { const k = gap(y); return k > 0.1 ? (k < E ? [[-E, -k], [k, E]] : []) : [[-E, E]]; } });
+    for (const [z, s] of [[z1 - 0.05, 1], [z0 + 0.05, -1]]) edges(g, 0.36, () => bond(g, { y0: Y, y1: C, h: 0.6, len: 1.0, wild: 0.03, at: (x, y) => [[x, y, z], [0, 0, s]], spans: (y) => { const k = gap(y); return k > 0.1 ? (k < E ? [[-E, -k], [k, E]] : []) : [[-E, E]]; } })); teeth(g, -E, E, C - 0.1, z1 - 0.05);
     plate(g, [...times(17, (i) => way(0.9)(i / 16).slice(0, 2)), [E, Y], [E, C], [-E, C], [-E, Y]], z0 + 0.12, z1 - 0.12, { ...D, T: 5, bevel: 0, c: 0.5 });
-    for (const [e, y, h] of [[0.1, C + 0.08, 0.16], [0.24, C + 0.26, 0.2], [0.38, C + 0.48, 0.24]]) slab(g, [0, y, (z0 + z1) / 2], [2 * E, h, z1 - z0 + 2 * e], { cuts: 5 });
+    edges(g, 1.3, () => { for (const [e, y, h] of [[0.1, C + 0.08, 0.16], [0.24, C + 0.26, 0.2], [0.38, C + 0.48, 0.24]]) slab(g, [0, y, (z0 + z1) / 2], [2 * E, h, z1 - z0 + 2 * e], { cuts: 5 }); });
     slab(g, [0, C - 1.35, (z0 + z1) / 2], [0.01, 0.01, 0.01]);
     // its keystone
     for (const s of [0, PI]) g.at({ p: [0, 0, (z0 + z1) / 2], r: [0, s, 0] }, () => { const lo = 0.6; plate(g, [[-0.32, Y + rise + lo], [0.32, Y + rise + lo], [0.42, Y + rise + 1.36], [-0.42, Y + rise + 1.36]], 1.7, 2.17, { ...D, T: 2, bevel: 0.05, c: 1.05 }); for (const q of [0.86, 1.08]) both((k) => sweep(g, curve([[0, Y + rise + q - 0.16, 2.19], [k * 0.14, Y + rise + q, 2.21], [k * 0.05, Y + rise + q + 0.14, 2.19]], 3), SQUARE(0.05, 0.05), { ...D, up: [0, 0, 1] })); });
@@ -96,7 +100,7 @@ function under(g) {
   const L = 7.4, z = 2.94, half = 2.05, SP = -2.3, cx = 3.7, top = (x) => clamp((x - 0.05) / 6.6) * 2.6667 - 0.2, A = round(half, SP, 0, PI, cx), B = (k) => (t) => { const [x, y, u, v] = A(t); return [x + u * k, y + v * k, u, v]; }, low = -13;
   g.at({ r: [0, PI / 2, 0] }, () => { // x now goes up with the stairs
     for (const s of [1, -1]) {
-      bond(g, { y0: low, y1: 2.5, h: 0.6, len: 1.05, wild: 0.025, at: (x, y) => [[x, y, s * z], [0, 0, s]], spans: (y) => { const from = y < top(0) ? 0 : y / 2.6667 * 6.6 + 0.55, r = half + 0.42, k = y < SP ? half : y < SP + r ? sqrt(r * r - (y - SP) ** 2) : 0; if (from > L - 0.2) return []; return k > 0.1 ? [[from, cx - k], [cx + k, L]] : [[from, L]]; } });
+      edges(g, 0.4, () => bond(g, { y0: low, y1: 2.5, h: 0.5, len: 0.9, wild: 0.025, at: (x, y) => [[x, y, s * z], [0, 0, s]], spans: (y) => { const from = y < top(0) ? 0 : y / 2.6667 * 6.6 + 0.55, r = half + 0.42, k = y < SP ? half : y < SP + r ? sqrt(r * r - (y - SP) ** 2) : 0; if (from > L - 0.2) return []; return k > 0.1 ? [[from, cx - k], [cx + k, L]] : [[from, L]]; } }));
       sweep(g, fine([[0, top(0) + 0.02, s * z], [6.65, top(6.65) + 0.02, s * z], [L, top(L), s * z]]), SQUARE(0.42, 0.28), { ...D, up: [0, 1, 0], T: 2.4 });
       for (const x of [cx - half - 0.5, cx + half + 0.5]) { slab(g, [x, SP - 0.05, s * z], [1.25, 0.22, 0.5]); slab(g, [x, SP - 0.28, s * z], [1.05, 0.24, 0.34]); }
     }
@@ -149,7 +153,7 @@ function walk(make) {
       voussoirs(g, (t) => { const [x, y] = A(t), a = t * PI / 2; return [x, y, -s * cos(a), sin(a)]; }, 6, 0.4, z - 0.75, z + 0.06, { ...D, bevel: 0.045, gap: 0.012, wild: 0.015, T: 2.4 });
       slab(g, [s * (W / 2 - half - 0.3), SP - 0.1, z - 0.3], [0.75, 0.2, 0.9]);
     }
-    bond(g, { y0: low, y1: -0.75, h: 0.7, len: 1.15, wild: 0.03, at: (x, y) => [[x, y, z], [0, 0, 1]], spans: (y) => { const r = half + 0.38, k = y < SP ? half : y < SP + r ? sqrt(r * r - (y - SP) ** 2) : 0; return k > 0.1 ? [[-W / 2 + k, W / 2 - k]] : [[-W / 2, W / 2]]; } });
+    edges(g, 0.4, () => bond(g, { y0: low, y1: -0.75, h: 0.6, len: 1.0, wild: 0.03, at: (x, y) => [[x, y, z], [0, 0, 1]], spans: (y) => { const r = half + 0.38, k = y < SP ? half : y < SP + r ? sqrt(r * r - (y - SP) ** 2) : 0; return k > 0.1 ? [[-W / 2 + k, W / 2 - k]] : [[-W / 2, W / 2]]; } }));
     g.quad([[-W / 2, low, -0.75], [W / 2, low, -0.75], [W / 2, -0.7, -0.75], [-W / 2, -0.7, -0.75]], g.patch('dressed', 5, 5, 6), { n: [0, 0, 1], c: 0.3 });
     both((s) => g.quad([[s * (W / 2 - half), low, 0], [s * (W / 2 - half), low, -0.75], [s * (W / 2 - half), SP, -0.75], [s * (W / 2 - half), SP, 0]], g.patch('dressed', 3, 3, 4), { n: [s, 0, 0], c: 0.5 }));
     stack(g, [0, 0.42], [1.3, 0.96], low, -0.6, { h: 0.7, len: 1.0, sides: '+z+x-x' }); mould(g, [0, -0.62, 0.42], [1.3, 0.96], [[0.05, 0.16], [0.14, 0.2], [0.2, 0.28]]); mould(g, [0, -5.3, 0.42], [1.3, 0.96], [[0.08, 0.16], [0.2, 0.2], [0.1, 0.18]]); slab(g, [0, -10.4, 0.5], [1.9, 9.2, 1.4], { c: 0.8 });
@@ -177,6 +181,16 @@ function walk(make) {
     bar(-0.13, 0.25, 0.5, 3); bar(-0.31, 0.1, 0.4, 4); bar(-0.42, 0.12, 0.3, 3); bar(-0.76, 0.56, 0.14, 4, { c: 0.86 }); bar(-1.1, 0.13, 0.24, 3); bar(-1.25, 0.17, 0.36, 4);
     grime(g, ([, y], n) => max(n[1] < -0.4 ? 0.4 : 0, 0.12 + 0.3 * clamp(-y / 1.4)));
   }, up);
+  // wax that has gone over an edge all in one: a sheet two metres wide in broad folds, that parts into a few long tongues. 0 is the top of the edge, its face at z = 0
+  make('halls', 'hallVigilSheet', (g) => {
+    const L = new Lump(1571), R = L.R, F = [[-0.93, 0.34, 0.08], [-0.74, 0.62, 0.1], [-0.55, 0.46, 0.1], [-0.36, 1.12, 0.13], [-0.14, 1.98, 0.17], [0.08, 1.38, 0.15], [0.28, 0.84, 0.12], [0.47, 0.98, 0.11], [0.66, 0.5, 0.1], [0.84, 0.7, 0.09], [0.97, 0.26, 0.07]];
+    const web = (x) => { let k = 0; while (k < F.length - 2 && F[k + 1][0] < x) k++; const [a, la] = F[k], [b, lb] = F[k + 1], t = clamp((x - a) / (b - a)); return 0.12 + 0.5 * mix(la, lb, t * t * (3 - 2 * t)) - 0.16 * sin(PI * t) * min(la, lb); };
+    L.slab([0, -0.01, -0.2], [2.02, 0.1, 0.56], 0.045, 0.05); L.blob([-0.3, 0.03, -0.12], [0.6, 0.06, 0.2], 0.08).blob([0.45, 0.025, -0.16], [0.4, 0.05, 0.2], 0.08);
+    L.put((x, y, z) => { const e = web(clamp(x, -1, 1)); return max(abs(z - 0.035 - 0.02 * sin(x * 7 + 1)) - 0.045, abs(x) - 0.99, -e - y, y - 0.02) * 0.8; }, [-1, -1.3, -0.1], [1, 0.05, 0.2], 0.07);
+    for (const [x, l, q] of F) { const a = R(-0.05, 0.05), z = 0.03 + R(0.05); L.run([[x, 0.0, -0.04], [x + a * 0.3, -0.08, z + 0.02], [x + a * 0.7, -l * 0.45, z + 0.02], [x + a, -l * 0.8, z], [x + a * 1.1, -l, z]], (t) => q * mix(0.72, 1, sin(PI * min(1, t * 1.5))) * (1 - t * t) ** 0.55 + 0.012, 0.07); }
+    L.cast(g, { cell: 0.036, tris: 2600, T: 1.3, look: (p, n) => { const e = 0.1, a = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), k = mix(0.42, 1, a) * mix(0.86, 1.04, 0.5 + 0.5 * n[1]) * mix(1, 0.86, clamp(-p[1] / 1.9)); return [k * 0.9, k * mix(0.86, 0.89, a), k * mix(0.76, 0.87, a)]; } });
+    warm(g, (x, y) => 0.75 * clamp(1 + y / 0.5));
+  }, { ...o, deep: 0, ground: false });
   // a boulder in the drop, flat on top and split across
   make('halls', 'hallVigilRock', (g) => {
     const L = new Lump(1547), C = [[-1.9, 0.5, 0.02], [-0.3, 1.5, -0.42], [-0.6, -0.5, 0.12], [0.9, 0.4, -0.1], [2.3, 1.1, -0.5], [2.2, -0.7, 0.05], [0.5, -1.9, 0.24], [-1.9, -1.5, -0.2]];
