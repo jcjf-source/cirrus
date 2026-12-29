@@ -7,6 +7,9 @@ import { outline, put, paving, release, between } from './terrace_parts.js';
 import { clearOfExits, onCrossing, floorAt } from './footprint.js';
 import { marble, dial, plaza } from './hours_floor.js';
 import { architecture, arch, pillar, plinth, spire } from './hour_masonry.js';
+import { raise, OWN_CROSSING, OPEN_NOON } from './hours/stages.js';
+import { cutting, facadeMat } from './hours/carve.js';
+import { tower, city } from './hours/vista.js';
 import { bronze, gilt, gold, cast, slate, gear, wheel, clock, armillary, pendulum } from './clockwork.js';
 
 const { sin, cos, PI, hypot, abs } = Math;
@@ -42,23 +45,9 @@ function gnomon(w, p) {
   }
 }
 
-function clockTower(w, x, y, z, k, yaw, gears, far) {
-  const K = new Kit();
-  K.add(box(5.6, 22, 4.6), [0x433837, 0xa59783], { p: [0, -5, 0], tex: ['ashlar', 2] });
-  K.add(box(4.97, 6, 4.33), slate, { p: [0, 9, 0], tex: ['vein'] });
-  for (const v of [0, 1, 5.7, 6.1, 11.99, 12.5]) {
-    K.add(box(6.43, .34, 5.39), v === 1 || v === 6.1 ? gilt : cast, { p: [0, v, 0] });
-  }
-  K.add(cone(4.29, 5.32, 4), slate, { p: [0, 15.32, 0], r: [0, PI / 4, 0], tex: ['tile'] });
-  K.add(cone(.48, 3.43, 7), gold, { p: [0, 18.86, 0] });
-  K.add(tor(2.21, .172, 24), gilt, { p: [0, 8.86, 2.3] });
-  for (const s of [-1, 1]) {
-    K.add(cyl(.36, .45, 12, 8), [0x8c7351, 0xc9b189], { p: [s * 2.57, 6, 2.21] });
-    K.add(cone(.71, 4, 6), bronze, { p: [s * 2.57, 14.56, 2.21] });
-  }
-  if (far) K.put(gears.small, place(0, 8.86, 2.35, 0, 1.96));
-  else wheel(w, gears.main, x + sin(yaw) * 2.49 * k, y + 8.86 * k, z + cos(yaw) * 2.49 * k, k * 1.98, .146, yaw);
-  put(w, K, x, y, z, yaw, !far).scale.setScalar(k);
+function clockTower(w, x, y, z, k, yaw, gears, far, i = 0) {
+  if (!far) wheel(w, gears.main, x + sin(yaw) * 2.49 * k, y + 8.86 * k, z + cos(yaw) * 2.49 * k, k * 1.98, .146, yaw);
+  put(w, tower({ dial: far, dome: i % 3 === 1, time: [i * 5 + 2, i * 7 + 4] }), x, y, z, yaw, !far, facadeMat()).scale.setScalar(k);
 }
 
 function arcade(w, p, offset, d, width, h, swing, phase = 0) {
@@ -72,6 +61,7 @@ function arcade(w, p, offset, d, width, h, swing, phase = 0) {
 
 export function build(w, image) {
   const { P, court } = w.lay, R = w.R;
+  cutting(w.rich);
   const mat = image ? paving(image, 0xdecbb4, .63) : marble(), dials = new Map(), build = architecture(w);
   const gears = { main: gear(30), small: gear(20, bronze), large: gear(48), dark: gear(36, cast) };
   const obelisk = spire(6.23), finial = spire(4.28, false);
@@ -108,7 +98,9 @@ export function build(w, image) {
 
     // Landmarks sit off the through line. The moving parts never affect
     // player collision and the same ring is kept clear at every court.
-    if (p.boss) {
+    if (p.boss && w.lay.stage) {
+      raise(w, p, w.lay.stage);
+    } else if (p.boss) {
       if (court === 'twins') {
         for (const s of [-1, 1]) arcade(w, p, .426 * s, 18.28, 6.77, 5.35, true, s * PI / 2);
       } else if (court === 'courier') {
@@ -213,17 +205,24 @@ export function build(w, image) {
         if (i === 1) pendulum(w, P[2].x + side * 13.6, 11.25, pos, -side * PI / 2, 8.63, -.2, 1.28);
       }
     }
+    // The towers near at hand would only stand in the way of what a stage
+    // of its own has round its floor. There they keep their distance.
+    const goal = P.find(p => p.boss), show = w.lay.stage && goal;
+    // The late posts want clear sky behind their wings.
+    let count = 0;
+    if (goal) for (const K of city(OPEN_NOON[w.lay.stage]).slice(w.lay.stage === 'hunt' ? 2 : 0)) put(w, K, goal.x, 0, goal.z, 0, false, facadeMat());
     for (const p of P) for (const s of [-1, 1]) {
       const x = p.x + R(32, 58) * s, z = p.z + R(-34, -3);
       if (floorAt(P, x, z, -17) >= 0 || onCrossing(w.lay, x, z, -15)) continue;
-      const height = R(-22, -6);
-      clockTower(w, x, height, z, R(.7, 1.27), R(-.56, .56), gears, true);
-      if (R() < .64) {
+      const height = R(-22, -6), size = R(.7, 1.27), yaw = R(-.56, .56), linked = R() < .64;
+      if (show && hypot(x - goal.x, z - goal.z) < 62) continue;
+      clockTower(w, x, height, z, size, yaw, gears, true, count++);
+      if (linked) {
         const spans = arch(4, 7.6);
         for (const d of [-4, 4]) spans.add(cyl(.73, 1.42, 21, 8), cast, { p: [d, -10.5, 0], tex: ['ashlar'] });
         put(w, spans, x + 7, height + 1, z, 0, false);
       }
     }
   }
-  return { island, horizon, bridge: b => build.bridge(b, mat), dispose() { release(mat, ...dials.values()); } };
+  return { island, horizon, bridge: b => build.bridge(b, mat, w.lay.stage === OWN_CROSSING && P[b.b].boss), dispose() { release(mat, ...dials.values()); } };
 }
