@@ -1,0 +1,45 @@
+<section id="welcome" aria-labelledby="visitor-title">
+  <img id="canopy" alt="" src="<!-- cover -->" draggable="false">
+  <div class="intro">
+    <div class="visit-mark">
+      <svg viewBox="0 0 48 52" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path id="visit-wing" d="M22 41Q20 37 14 35T3 22Q8 28 16 30L22 34M22 29Q21 26 14 23T3 10Q8 16 15 18L22 22M22 16Q13 11 13 2Q15 8 22 10"/>
+          <use href="#visit-wing" transform="translate(48 0) scale(-1 1)"/>
+          <path d="M24 3L26 9L24 14L22 9ZM24 14V49M14 42L24 48L34 42"/>
+        </g>
+      </svg>
+      <span>Cirrus · Realm VII</span>
+    </div>
+    <h1 id="visitor-title">The Ivory Throne</h1>
+    <p class="mission">Follow the worn carpet to the empty throne. When you reach the dais, turn and look back down the hall.</p>
+    <form id="journey">
+      <fieldset>
+        <legend>Traveller</legend>
+        <label><input type="radio" name="hero" value="gladiator"><span>Gladiator</span></label>
+        <label><input type="radio" name="hero" value="huntsman"><span>Huntsman</span></label>
+        <label><input type="radio" name="hero" value="penitent" checked><span>Penitent</span></label>
+      </fieldset>
+      <div class="itinerary">
+        <label>Start at<select id="begin" name="stage"><option value="threshold">From the threshold</option><!-- stages --></select></label>
+        <label>Graphics<select id="fidelity" name="quality"><option value="0">Light</option><option value="1" selected>Balanced</option><option value="2">Fine</option></select></label>
+      </div>
+      <button type="submit" id="enter" class="main">Enter the palace <span aria-hidden="true">→</span></button>
+    </form>
+    <div id="preparing"></div>
+    <p class="tips" id="walk-first">Move with WASD or the arrow keys. Drag to look around. Press G to open the map.</p>
+    <div class="visit-note">A silent walk · No combat or saves · WebGL 2</div>
+    <noscript>Open in a browser with JavaScript and hardware acceleration enabled.</noscript>
+  </div>
+</section>
+<template id="instructions">
+  <div class="walk-instructions">
+    <p>Follow the carpet to the empty chair, then choose the western or eastern aisle. Both return to the great doors. Walk towards the bronze repair to open them.</p>
+    <p><b>Walk</b> with WASD, the arrow keys or the touch stick. Drag to turn. Use the eye button to change how you look around.</p>
+    <p><b>Overlook</b> reveals the whole court. Choose a detail to study its carving. Drag to orbit, use Zoom in to get closer, then move to resume your walk.</p>
+    <p><b>Map</b> lists all twelve stages. Choose <b>All 27</b> for the individual landings. Use <b>Jump</b> to travel instantly or <b>Guide me</b> to follow a compass on foot. Tap the compass to end directions.</p>
+    <p>Choose <b>Hide controls</b> for a clear picture, then tap to bring them back.</p>
+    <p class="visit-keys">G &nbsp; Map &nbsp; · &nbsp; H &nbsp; Hide controls &nbsp; · &nbsp; O &nbsp; Wide view &nbsp; · &nbsp; Esc &nbsp; Guide</p>
+    <footer><button data-tour-map>Palace map</button><button data-tour-home>Return to title</button></footer>
+  </div>
+</template>

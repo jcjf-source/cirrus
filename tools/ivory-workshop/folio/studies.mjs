@@ -1,0 +1,133 @@
+// Match the same pieces across the walk, the fittings bench and the orthographic views.
+// Only aligned cameras start in slider mode.
+export const studies = [
+  [
+    'The same two guards',
+    '01/mantles',
+    '01/visors',
+    'The pair stays on the same plinth. From the carpet you see the folds of the mantles. Step into the aisle and look for the narrow slits above the shields.',
+  ],
+  [
+    'Along the floor',
+    '01/arrival',
+    '05/arrival',
+    'Hide the top quarter and switch to greyscale. Follow the torn edge of the runner in the hall and the stagger of the iron feet in the gallery.',
+  ],
+  [
+    'The last place in line',
+    '01/arrival',
+    '09/arrival',
+    'The tall edges of the aisle fall away at the seal. Look for a break in the eastern rank, just above the line of the plinth.',
+  ],
+  [
+    'From socket to stand',
+    '02/pikes',
+    '02/muster',
+    'The spear lockers mark the edges of each stand. The opening between stands on the other bank lets you see the hall again.',
+  ],
+  [
+    'The three windows',
+    '03/reliquary',
+    '03/cutaway',
+    'The two outside windows turn in towards the altar. In the cutaway, follow the outer reveal back to the shared arcade.',
+  ],
+  [
+    'Crossed standards',
+    '04/colours',
+    '04/back',
+    'Follow the two poles to their brass feet. The cuts in the two tails break the outline on both sides.',
+  ],
+  [
+    'The service grille',
+    '05/fit-5',
+    '05/fit-6',
+    'Drag across the lower tier. The hinge stays just inside the jamb as the grille travels through 110 degrees.',
+    true,
+  ],
+  [
+    'Under the judge’s box',
+    '06/judge',
+    '06/under',
+    'The bracket under the crimson seat carries the box over the tilt rail. The floor along the rail stays level.',
+  ],
+  [
+    'Two sizes of balance',
+    '07/beam',
+    'C/assembly',
+    'The duelling court needs a larger beam. The chains still fall vertically and each pan clears the sill.',
+  ],
+  [
+    'At the great doors',
+    '08/fit-8',
+    '08/fit-10',
+    'Compare the shut and fully open leaves. Both hinges sit behind the reveals, leaving 13.60 m of clear passage at full travel.',
+    true,
+  ],
+  [
+    'The bronze splice',
+    '08/splice',
+    '08/reveal',
+    'The diagonal repair changes sides when you pass through the entrance. Follow the rivets across the split.',
+  ],
+  [
+    'One empty mount',
+    '09/gap',
+    '09/clasp',
+    'Count from the inside end of the rail, then look down. A piece of copper and the last threads of a lining lie between the two knee marks.',
+  ],
+  [
+    'Two faces of the court',
+    '10/pale',
+    '10/onyx',
+    'Follow the profile from the forehead to the chin. The opposite face uses a line of gold against dark stone.',
+  ],
+  [
+    'Three witnesses',
+    '11/standard',
+    '11/helm',
+    'Two of the three reliefs share a socket in the same plinth. The kneeler above each one looks towards a different sign.',
+  ],
+  [
+    'Behind the crown',
+    '12/braces',
+    '01/fit-7',
+    'The robing room faces the working side of the throne. Match the crossing braces and the iron clamps in the two views.',
+  ],
+  [
+    'One stone, two armours',
+    'A/fit-1',
+    'A/fit-2',
+    'Both sizes of knight use the same pair of sockets. The centres of the mounts stay four metres apart.',
+  ],
+  [
+    'The nicked shield',
+    'A/fit-2',
+    'A/fit-3',
+    'Track the nick in the shield as the camera goes around the pair. Their hands and knees stay fixed.',
+  ],
+  [
+    'The shared pier',
+    'B/assembly',
+    'B/fit-4',
+    'The two half piers at a join become one full shaft. Look up to the spring of each arch to see how they share the capital.',
+  ],
+  [
+    'The two limits',
+    'C/fit-11',
+    'C/fit-12',
+    'Compare the ends of the beam at the limits of travel. The pans exchange heights while both rims stay horizontal.',
+    true,
+  ],
+  [
+    'The aisle on a phone',
+    '01/phone-mantles',
+    '01/phone-visors',
+    'The same turn seen on a 390 × 844 screen. The visor slits appear just above the rims of the shields.',
+  ],
+  [
+    'The broken line on a phone',
+    '05/phone-swords',
+    '09/phone-gap',
+    'Hide the top quarter. The gallery has two ranks of blade sockets. The broken line at the royal seal sits much closer to the floor.',
+  ],
+];

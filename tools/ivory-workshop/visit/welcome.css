@@ -1,0 +1,83 @@
+/* The visit contains one location. Keep the in-game navigation inside it. */
+#title,#cover,#hush,#play-theme{display:none!important}
+#welcome{position:fixed;inset:0;isolation:isolate;overflow:auto;overscroll-behavior:contain;background:#101016;z-index:200;display:flex;flex-direction:row;align-items:safe center;padding:max(42px,var(--st)) max(7.5%,var(--sl)) max(36px,var(--sb));touch-action:pan-y;user-select:none}
+#canopy{position:fixed;right:0;top:0;z-index:-3;width:72%;height:100%;object-fit:cover;object-position:center 46%;filter:saturate(.86)}
+#welcome::after{content:'';z-index:-1;position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c0d14 0%,#101016 24%,#101016ea 33%,#100f14a6 43%,#100f141f 60%,transparent 74%),linear-gradient(0deg,#100b12ad 0%,transparent 32%,transparent 71%,#100d15a6)}
+#welcome .intro{width:clamp(392px,34vw,574px);max-width:100%;margin:auto 0;color:#f9edce;text-shadow:0 1px 9px #05040993}
+.visit-mark{display:flex;align-items:center;gap:12px;font:700 clamp(11px,.88vw,16px) var(--sans);letter-spacing:.24em;color:#ebc688;text-transform:uppercase}
+.visit-mark::after{content:'';height:1px;background:linear-gradient(90deg,#a98653b3,transparent);flex:1}
+.visit-mark svg{width:34px;height:38px}
+#welcome h1{font:700 clamp(45px,4.43vw,80px)/1.17 var(--serif);margin:19px 0 15px;letter-spacing:-.037em;color:#fff3d7;text-shadow:0 3px 16px #040209ba;white-space:nowrap}
+#welcome p{margin:0}
+#welcome .mission{font:400 clamp(16px,1.24vw,23px)/1.54 var(--sans);color:#dfd9ca;max-width:39ch}
+#journey,#preparing{width:min(100%,465px);margin-top:clamp(26px,5vh,68px)}
+#journey fieldset{display:flex;margin:0;padding:0;border:none}
+#journey fieldset label{flex:1;position:relative;cursor:pointer}
+#journey input{position:absolute;inset:auto;appearance:none;width:1px;height:1px;opacity:0}
+#journey fieldset span,#journey select{display:block;border:1px solid #94806588;min-height:46px;background:#12121ad1;color:#cfc7bb;font:400 clamp(14px,1.1vw,18px) var(--sans);border-radius:0;text-align:center;padding:12px 5px;letter-spacing:normal;text-transform:none}
+#journey fieldset :is(:hover>span,input:checked+span){color:#ffda92;background:#54352688;border-color:#d3af6c}
+#journey fieldset input:checked+span{background:linear-gradient(180deg,#704226a3,#43272b);box-shadow:inset 0 -2px #dbaf64}
+#journey :is(input:focus-visible+span,select:focus-visible,button:focus-visible){outline:2px solid #fff2c7;outline-offset:3px}
+#journey legend,.itinerary label{font:700 clamp(10px,.84vw,14px) var(--sans);letter-spacing:.15em;color:#dab776;text-transform:uppercase}
+#journey legend{padding:0;margin:0 0 9px}
+#journey .itinerary{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(126px,1fr);gap:13px;margin-top:21px}
+#journey select{width:100%;margin-top:9px;text-align:left;padding:10px 12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+#journey option{background:#18171e;color:var(--ink)}
+#journey select:hover{color:white;border-color:#e3bb76}
+#enter{margin:27px auto 0;width:100%;min-height:58px;font:700 clamp(19px,1.42vw,26px) var(--serif)}
+#enter span{margin-left:12px;font-family:var(--sans);font-weight:400}
+#welcome .tips{margin-top:22px;max-width:47ch;line-height:1.48;color:#d3cbbe;font-size:clamp(14px,.98vw,17px)}
+.visit-note{margin-top:clamp(18px,3.6vh,51px);color:#b79d75;font:400 clamp(12px,.93vw,16px) var(--sans);letter-spacing:.03em}
+#preparing:not(.busy){display:none}
+#walk-book .walk-instructions{max-width:588px;line-height:1.5;margin:0 auto;color:#dfd6c6;padding:12px 9px}
+#walk-book .walk-instructions p{margin:0 auto 14px}
+.walk-instructions b{font:700 1.12em var(--serif);color:#ffdf97}
+.visit-keys{font-size:.92em;color:#dcb87c}
+@media(hover:none){.visit-keys{display:none}}
+@media(max-width:1100px) and (min-aspect-ratio:1/1){
+ #welcome{padding-left:max(5.7%,var(--sl))}
+ #welcome .intro{width:41vw;min-width:334px}
+ #welcome h1{font-size:max(40px,5vw)}
+ #canopy{width:66%;object-position:44% center}
+}
+@media(max-aspect-ratio:1/1){
+ #welcome{align-items:flex-end;align-items:safe flex-end;padding:max(36vh,var(--st)) 6% max(26px,calc(var(--sb) + 16px))}
+ #welcome .intro{margin:0 auto;width:min(99%,492px)}
+ #canopy{height:min(54vh,104vw);width:100%;position:absolute;object-position:center 45%}
+ #welcome::after{position:absolute;bottom:auto;height:min(54vh,104vw);background:linear-gradient(0deg,#101016 0%,#101016ed 14%,#10101682 39%,transparent 67%)}
+ #welcome h1{font-size:min(10.8vw,60px);margin:10px 0}
+ .visit-mark svg{width:24px;height:26px}
+ #journey,#preparing{margin-top:24px}
+ #journey .itinerary{margin-top:17px}
+ #journey .itinerary{gap:9px;grid-template-columns:minmax(0,1.7fr) minmax(103px,1fr)}
+ #journey select{padding:10px 6px}
+ #enter{margin-top:21px;min-height:50px}
+ #welcome .tips{margin-top:14px}
+ .visit-note{margin-top:17px}
+}
+@media(max-height:750px) and (max-aspect-ratio:1/1){
+ #welcome{padding-top:22vh}
+ #welcome .mission{font-size:15px}
+ #journey,#preparing{margin-top:14px}
+ #welcome .tips{font-size:13px}
+}
+@media(max-height:680px) and (min-aspect-ratio:1/1){
+ #welcome{padding-block:22px}
+ #welcome h1{font-size:40px;margin:8px 0}
+ #welcome .mission{font-size:15px}
+ #journey,#preparing{margin-top:16px}
+ #journey .itinerary{margin-top:12px}
+ #enter{margin-top:17px;min-height:46px}
+ #welcome .tips{margin-top:13px}
+ .visit-note{margin-top:12px}
+}
+@media(max-height:480px) and (min-aspect-ratio:1/1){
+ #welcome{padding-block:12px}
+ .visit-mark svg{width:20px;height:23px}
+ #welcome h1{font-size:33px}
+ #welcome .mission,.visit-note{display:none}
+ #journey fieldset span,#journey select{min-height:35px;padding-block:7px}
+ #journey legend{margin-bottom:4px}
+ #journey select{margin-top:4px}
+ #welcome .tips{font-size:13px}
+}

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121319">
+<title>The Ivory Throne · Cirrus VII</title>
+<!-- style -->
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="barbs" d="M23 42Q20 37 12 34T2 22Q6 27 13 29T23 36M23 30Q21 24 12 21T3 10Q5 14 15 17T23 23M23 17Q23 15 17 10T14 1Q14 5 20 8L23 11"/>
+    <symbol id="seal" viewBox="0 0 50 56">
+      <use href="#barbs"/><use href="#barbs" transform="translate(50 0) scale(-1 1)"/>
+      <path d="M25 4L27 10L25 14L23 10ZM25 14V51M16 44L25 50L34 44M21 50L25 54L29 50"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3V15M6 9L12 15L18 9M3 16V21H21V16"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
+    <symbol id="mapIcon" viewBox="0 0 24 24"><path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22M7 10H13M10 7V13"/></symbol>
+    <symbol id="listIcon" viewBox="0 0 24 24"><path d="M3 5H21M3 12H17M3 19H21"/></symbol>
+    <symbol id="duo" viewBox="0 0 24 24"><path d="M2 4H9V20H2ZM15 4H22V20H15ZM12 2V22"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 10H12V17M10 17H14M12 6V7"/></symbol>
+  </defs>
+</svg>
+<div id="book">
+  <header id="mast">
+    <button id="contents" class="icon" aria-label="Chapters" aria-controls="index" aria-expanded="false"><svg><use href="#listIcon"/></svg></button>
+    <a class="brand" href="#causeway/arrival" title="Return to the Causeway">
+      <svg class="arms" viewBox="0 0 50 56" aria-hidden="true"><use href="#seal"/></svg>
+      <span class="wordmark"><span class="label">Cirrus &nbsp; · &nbsp; VII</span><strong>The Ivory Throne</strong></span>
+    </a>
+    <div class="rule"></div>
+    <button id="pairButton" class="label" title="Compare two views (C)" aria-label="Compare two views"><svg><use href="#duo"/></svg><span>Compare</span></button>
+    <button id="mapButton" class="label" title="Palace plan (M)"><svg><use href="#mapIcon"/></svg><span>Palace plan</span></button>
+    <button id="helpButton" aria-label="About the folio and controls" class="icon"><svg><use href="#info"/></svg></button>
+  </header>
+  <div id="reader">
+    <nav id="index" aria-label="Chapters"></nav><button id="veil" aria-label="Close chapters" tabindex="-1"></button>
+    <main>
+      <div id="heading">
+        <div class="title">
+          <div class="label"><span id="folio"></span> <span id="divider">/</span> <span id="area"></span></div>
+          <h1 id="title"></h1>
+        </div>
+        <div id="pager">
+          <button data-move="-1" aria-label="Previous chapter" title="Previous chapter (↑)" class="icon prev"><svg><use href="#arrow"/></svg></button>
+          <button data-move="1" aria-label="Next chapter" title="Next chapter (↓)" class="icon"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <section id="stage" aria-label="Selected view">
+        <button id="open" aria-label="Enlarge selected image"><img id="plate" alt="" draggable="false"><svg><use href="#expand"/></svg></button>
+      </section>
+      <div id="tools">
+        <nav id="groups" aria-label="Collections"></nav>
+        <div id="operations">
+          <span id="counter"></span>
+          <button class="icon prev" aria-label="Previous picture" data-step="-1"><svg><use href="#arrow"/></svg></button>
+          <button class="icon" aria-label="Next picture" data-step="1"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <nav id="strip" aria-label="Pictures"></nav>
+      <div id="caption" aria-live="polite" aria-atomic="true">
+        <p><strong id="subject"></strong><span id="text"></span></p>
+        <a class="icon" id="download" aria-label="Save this picture" title="Save this image"><svg><use href="#save"/></svg></a>
+      </div>
+    </main>
+  </div>
+</div>
+<dialog id="map" aria-labelledby="planTitle">
+  <div class="bar"><div><div class="label">Explore &nbsp; / &nbsp; 27 landings</div><h2 id="planTitle">Palace plan</h2></div>
+    <button class="icon" data-close aria-label="Close plan"><svg><use href="#cross"/></svg></button>
+  </div>
+  <div class="route">
+    <div id="plan"></div><div id="stops"></div>
+  </div>
+  <p id="legend">Choose a landing to see the view from there.</p>
+</dialog>
+<dialog id="compare" aria-labelledby="studyLabel">
+  <div class="bar">
+    <div class="titles">
+      <label class="label" id="studyLabel" for="pick">Paired views &nbsp; / &nbsp; <span id="sequence"></span></label>
+      <div class="chooser"><select id="pick" aria-label="Choose paired views"></select><svg><use href="#arrow"/></svg></div>
+    </div>
+    <div class="studyArrows">
+      <button class="icon prev" id="studyBack" aria-label="Previous pair"><svg><use href="#arrow"/></svg></button>
+      <button class="icon" id="studyNext" aria-label="Next pair"><svg><use href="#arrow"/></svg></button>
+      <button class="icon" data-close aria-label="Close comparison" autofocus><svg><use href="#cross"/></svg></button>
+    </div>
+  </div>
+  <div id="pairMode">
+    <div class="switches" role="group" aria-label="Arrangement">
+      <button aria-pressed="true" id="together">Both views</button>
+      <button aria-pressed="false" id="slider">Slider</button>
+    </div>
+    <div class="switches" role="group" aria-label="View filters">
+      <button aria-pressed="false" id="mono">Greyscale</button>
+      <button aria-pressed="false" id="crop">Hide top ¼</button>
+    </div>
+  </div>
+  <div id="pair">
+    <div><img id="second" alt="" draggable="false"></div>
+    <div><img id="first" alt="" draggable="false"></div>
+    <input type="range" id="split" value="50" min="0" max="100" aria-label="Reveal left picture" hidden>
+    <i aria-hidden="true"><svg><path d="M7 5L1 10L7 15 M13 5L19 10L13 15"/></svg></i>
+  </div>
+  <div id="sources">
+    <button id="sourceA" title="Open the first picture"><span>A</span><strong></strong><svg><use href="#arrow"/></svg></button>
+    <button id="sourceB" title="Open the second picture"><span>B</span><strong></strong><svg><use href="#arrow"/></svg></button>
+  </div>
+  <p id="studyNote" aria-live="polite" aria-atomic="true"></p>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="bar"><div><div class="label">Cirrus &nbsp; / &nbsp; VII</div><h2 id="helpTitle">Inside the folio</h2></div>
+    <button class="icon" data-close aria-label="Close guide"><svg><use href="#cross"/></svg></button>
+  </div>
+  <p><b>Walk</b> takes you through all twelve courts and both return aisles. Open the plan to reach any landing. Use <b>Details</b> to compare the guards from opposite sides of the same carpet.</p>
+  <p><b>Model</b> shows cutaways and fittings in Blender. <b>Drawings</b> shows the same piece from six sides. Dimensions include fittings and cloth. The camera width is shown with each elevation.</p>
+  <p>Choose <b>Compare</b> to study the same detail from two sides. Drag the slider across a moving part, or mute the colours and hide the upper quarter to check the floor. Tap a picture title to open it.</p>
+  <p id="game"></p>
+  <div class="keys"><span>← → &nbsp; Pictures</span><span>↑ ↓ &nbsp; Chapters</span><span>M &nbsp; Palace plan</span><span>C &nbsp; Compare</span><span>F &nbsp; Enlarge</span><span>Esc &nbsp; Return</span></div>
+  <p id="credit"></p>
+</dialog>
+<dialog id="lens" aria-label="Enlarged view">
+  <div class="bar">
+    <strong id="largeTitle"></strong>
+    <button class="icon" aria-label="Zoom" id="zoomButton" aria-pressed="false"><svg><use href="#zoom"/></svg></button>
+    <button class="icon" data-close aria-label="Close enlarged view"><svg><use href="#cross"/></svg></button>
+  </div>
+  <div id="glass"><img id="full" alt="" draggable="false"></div>
+  <div class="bar">
+    <button data-step="-1" class="icon prev" aria-label="Previous picture"><svg><use href="#arrow"/></svg></button>
+    <span id="lensCap"></span>
+    <button data-step="1" class="icon" aria-label="Next picture"><svg><use href="#arrow"/></svg></button>
+  </div>
+</dialog>
+<noscript>Open this file in a browser with JavaScript enabled to explore the palace.</noscript>
+<!-- catalogue -->
+<!-- plates -->
+<!-- javascript -->
+</body>
+</html>
