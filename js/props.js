@@ -463,7 +463,11 @@ export function seeThrough(s) {
       .replace(
         '#include <fog_vertex>',
         `#include <fog_vertex>
-      vHp=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz; vTall=smoothstep(.55,1.15,(modelMatrix*vec4(transformed,1.)).y-hole.z);`,
+      vHp=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz; vec4 stands=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        if(hole.x>1.001) stands=instanceMatrix*stands; // in a painted stage: what hangs on a wall goes with the wall
+      #endif
+      vTall=smoothstep(.55,1.15,(modelMatrix*stands).y-hole.z);`,
       );
   s.fragmentShader =
     'varying vec3 vHp; varying float vTall; uniform vec3 hole;\n' +
