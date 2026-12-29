@@ -2,7 +2,7 @@
 // Explore, or with ?explore=lamps&stage=waxworks. Each has a file in js/halls with its plan and what stands on it, fetched when it is visited.
 import { NODES, voyage } from './atlas.js';
 import { grounds, painted, planner, ways } from './hall_plan.js';
-import { fetchProps } from './realmprops.js';
+import { fetchProps, fetchStage } from './realmprops.js';
 
 export const STAGES = [
   ['arrival', 'tithe-door', 'The Tithe Door'], ['west', 'waxworks', 'The Waxworks'], ['watch', 'last-taper', 'The Last Taper'],
@@ -21,7 +21,7 @@ export function hallVoyage(account, slug) {
 
 const here = {};
 export const hallOf = (slug) => here[slug];
-export const fetchHall = (slug) => Promise.all([fetchProps('halls'), import(`./halls/${slug}.js`).then((m) => { here[slug] = m; })]).then(([ready]) => ready);
+export const fetchHall = (slug) => Promise.all([fetchProps('halls'), fetchStage(slug), import(`./halls/${slug}.js`).then((m) => { here[slug] = m; })]).then(([ready, own]) => ready && own);
 
 export function hallLayout(v) {
   const s = stageOf(v.hall), o = planner();
