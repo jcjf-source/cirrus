@@ -134,108 +134,121 @@ function basket(make) {
 }
 
 /* ---------- the tower of candles ---------- */
-// One ledge winds up it, as in the paintings of the Tithe Door, Sister Wick's court, the Vigil and the Unlit Nave. u counts its turns: whole numbers are at the
-// front, a quarter further is at +x. Heights from its foot, 28.5 m under the topmost wick. The game always turns its front towards the visitor, so most of the work is there.
+// One ledge winds up it, as in the paintings of the Tithe Door, Sister Wick's court and the Vigil, in storeys of uneven height that do not stand quite over one
+// another. u counts its turns: whole numbers are at the front, a quarter further is at +x. Heights from its foot, 28.5 m under the topmost wick. The game always turns
+// its front towards the visitor, so most of the work is there. Built straight, then bent (bend) as one piece: stone, wax and candles.
 const line = (K) => (u) => { let i = 1; while (i < K.length - 1 && K[i][0] < u) i++; const [a, b] = [K[i - 1], K[i]], P = K[max(0, i - 2)], Q = K[min(K.length - 1, i + 1)], w = b[0] - a[0], t = clamp((u - a[0]) / w), m0 = ((b[1] - P[1]) / (b[0] - P[0])) * w, m1 = ((Q[1] - a[1]) / (Q[0] - a[0])) * w; return (2 * t ** 3 - 3 * t * t + 1) * a[1] + (t ** 3 - 2 * t * t + t) * m0 + (3 * t * t - 2 * t ** 3) * b[1] + (t ** 3 - t * t) * m1; };
 const U0 = -1.46, U1 = 3.42, OCT = 1.7;
-const high = line([[-1.5, 0.7], [-1.36, 1.35], [-1.2, 2.4], [-1.08, 3.5], [-1, 4.15], [-0.88, 4.7], [-0.75, 5.1], [-0.5, 5.9], [-0.25, 6.7], [0, 7.5], [0.25, 8.5], [0.5, 9.3], [0.75, 10.3], [1, 11.5], [1.25, 12.9], [1.5, 14.1], [1.75, 15.3], [2, 16.3], [2.25, 17.4], [2.5, 18.4], [2.75, 19.2], [3, 20.0], [3.25, 20.9], [3.5, 21.5]]);
-const wide = line([[-1.5, 7.75], [-1.25, 7.6], [-1.08, 7.25], [-1, 6.95], [-0.75, 6.75], [-0.5, 6.5], [-0.25, 6.05], [0, 5.75], [0.25, 5.65], [0.5, 5.55], [0.75, 5.8], [1, 4.95], [1.25, 4.45], [1.5, 4.05], [1.75, 3.75], [2, 3.2], [2.25, 3.05], [2.5, 2.8], [2.75, 2.6], [3, 2.38], [3.25, 2.42], [3.5, 2.0]]);
-// Its last turn runs down to the ground on the left, and a second ramp runs down on the right. All of it swells out towards the ground, walls and wax together
-const high2 = line([[-1, 3.75], [-0.9, 3.0], [-0.78, 1.9], [-0.64, 0.95], [-0.56, 0.6]]), wide2 = line([[-1, 7.35], [-0.9, 7.6], [-0.75, 7.75], [-0.56, 7.7]]), V0 = -1.005, V1 = -0.57;
-const swell = (r, y) => r * (1 + 0.24 * clamp((6 - y) / 6) ** 1.7), spread = (g) => { for (let i = 0; i < g.p.length; i += 3) { const r = hypot(g.p[i], g.p[i + 2]) || 1, k = swell(r, g.p[i + 1]) / r; const q = min(k, 9.27 / r); g.p[i] *= q; g.p[i + 2] *= q; g.p[i + 1] = max(0, g.p[i + 1]); } };
+const high0 = line([[-1.5, 0.9], [-1.36, 1.5], [-1.2, 2.4], [-1.08, 3.5], [-1, 4.05], [-0.88, 4.7], [-0.75, 5.0], [-0.5, 5.9], [-0.25, 6.6], [0, 7.5], [0.25, 8.9], [0.5, 9.5], [0.75, 10.2], [1, 11.5], [1.25, 13.1], [1.5, 14.1], [1.75, 15.0], [2, 16.2], [2.25, 17.6], [2.5, 18.4], [2.75, 19.0], [3, 19.9], [3.25, 21.1], [3.5, 21.5]]);
+const wide0 = line([[-1.5, 7.75], [-1.25, 7.6], [-1.08, 7.25], [-1, 6.95], [-0.75, 6.75], [-0.5, 6.5], [-0.25, 6.05], [0, 5.75], [0.25, 5.7], [0.5, 5.55], [0.75, 5.8], [1, 4.85], [1.25, 4.5], [1.5, 4.05], [1.75, 3.75], [2, 3.2], [2.25, 3.1], [2.5, 2.8], [2.75, 2.6], [3, 2.38], [3.25, 2.45], [3.5, 2.0]]);
+// the ledge is old: it sags, and it is broken back in places
+const high = (u) => high0(u) + 0.08 * sin(u * 29 + 2 * sin(u * 7)) + 0.05 * sin(u * 61), wide = (u) => wide0(u) + (0.13 * sin(u * 37 + 1.3) + 0.09 * sin(u * 83)) * clamp(wide0(u) / 5);
+// Its last turn runs down to the ground on the left, and a second ramp runs down on the right. Below, all of it swells out
+const high2 = line([[-1, 3.75], [-0.9, 3.0], [-0.78, 1.9], [-0.64, 1.1], [-0.56, 0.8]]), wide2 = line([[-1, 7.3], [-0.9, 7.55], [-0.75, 7.7], [-0.56, 7.6]]), V0 = -1.005, V1 = -0.57;
+const swell = (r, y) => r * (1 + 0.15 * clamp((6 - y) / 6) ** 1.7);
+const lean = (y) => { const k = clamp((y - 5) / 3) * clamp((25 - y) / 3); return [k * (0.17 * sin(y * 0.62 + 0.4) - 0.06), k * 0.15 * sin(y * 0.47 + 2)]; };
+const bend = ([x, y, z]) => { const r = hypot(x, z) || 1, k = min(swell(r, y), 9.27) / r, [a, b] = lean(y); return [x * k + a, max(0, y), z * k + b]; }, spread = (g) => { for (let i = 0; i < g.p.length; i += 3) [g.p[i], g.p[i + 1], g.p[i + 2]] = bend([g.p[i], g.p[i + 1], g.p[i + 2]]); };
 const inner = (u) => (u + 1 > U1 ? OCT : max(OCT, wide(u + 1) - 0.3)), over = (u) => (u + 1 > U1 ? 22.6 : high(u + 1));
-const on = (u, r, y) => [sin(u * TAU) * r, y, cos(u * TAU) * r], face = (u) => cos(u * TAU);
-const GIANT = [[0.805, 0.3, 2.3], [0.235, 0.32, 2.2], [1.25, 0.28, 1.65], [1.75, 0.24, 1.2], [2.25, 0.19, 0.85], [2.74, 0.2, 0.9], [3.27, 0.22, 1.25], [1.03, 0.24, 1.7], [1.075, 0.19, 1.0], [2.05, 0.17, 0.85], [-0.085, 0.28, 1.8], [-0.045, 0.18, 1.0], [0.125, 0.2, 0.85], [0.17, 0.18, 0.7], [1.52, 0.24, 1.4], [0.5, 0.27, 1.35], [-1.06, 0.3, 2.0], [-1.025, 0.18, 1.1], [-1.2, 0.2, 1.1]];
-// where they crowd together and where there are few
-const pack = (u) => 0.5 + 0.5 * sin(u * 23 + 1.6 * sin(u * 8.3));
-// How near a place stands to the flames of a ledge: the wall behind them is gold at its foot, and a little of it gets down past the wax
-const near = (d, u) => (d > -0.1 ? clamp(1 - d / 3.4) ** 1.8 * mix(0.6, 1.1, pack(u)) : clamp(1 + d / 1.1) * 0.22);
-const glow = (x, y, z) => { const a = (Math.atan2(x, z) / TAU + 2 - U0) % 1 + U0, b = (Math.atan2(x, z) / TAU + 3 - V0) % 1 + V0; let k = 0; for (let u = a; u < U1; u += 1) k = max(k, near(y - high(u), u)); if (b < V1 && hypot(x, z) > wide(b) - 0.6) k = max(k, near(y - high2(b), b)); if (y > 22.7) k = max(k, clamp(1 - (y - 22.7) / 1.5) * 0.8, y > 25.1 ? 0.8 : 0); return clamp(k); };
-// one bay of the wall between two turns of the ledge: a sunk arch in two orders, a shaft on its left
-const FAR = [0.95, 0.99, 1.06]; // its stone: the light the game gives the tower is brown already
-function bay(g, u, w, { R = inner(u), lo = high, hi = over, dark = false, plain = false, foot = false, saint = false } = {}) {
-  const H = R * cos(w * PI), W = R * sin(w * PI), y0 = (x) => lo(u + (x / W) * w * 0.5) - 0.06, y1 = (x) => hi(u + (x / W) * w * 0.5) - 0.02, k = g.R(0.78, 0.98), o = [g.R(2), g.R(2)], out = [0, 0, 1], roofed = (p) => mix(0.45, 1, clamp((y1(p[0]) - p[1]) / 1.3)), f = (P, c) => facet(g, P, { c: P.map((p) => tone(FAR, c * k * roofed(p))), o, T: 1.6, out });
-  const strip = (a, b, c, za = H, zb = H) => { const L = [0, 0.24, 0.55, 1], v = c * g.R(0.84, 1.08); for (let i = 1; i < 4; i++) { const at = (x, t) => mix(y0(x), y1(x), t); f([[a, at(a, L[i - 1]), za], [b, at(b, L[i - 1]), zb], [b, at(b, L[i]), zb], [a, at(a, L[i]), za]], v); } };
+const on = (u, r, y) => [sin(u * TAU) * r, y, cos(u * TAU) * r], face = (u) => cos(u * TAU), walk = (a, b, f) => { for (let u = a; u < b; ) u += f(u); };
+// Where its candles stand, settled once for all its parts: [turn, distance from the axis, height, thickness, length]. The great ones, that break its outline, by hand;
+// the rest in companies, tall in the middle and low at their edges, with bare ledge between them
+const GIANT = [[0.79, 0.3, 2.4], [0.235, 0.33, 2.5], [1.25, 0.28, 1.9], [1.75, 0.25, 1.5], [2.25, 0.2, 1.3], [2.74, 0.2, 1.2], [3.27, 0.22, 1.6], [1.06, 0.25, 1.9], [1.1, 0.19, 1.1], [2.07, 0.18, 1.1], [-0.085, 0.3, 2.0], [-0.045, 0.19, 1.1], [0.14, 0.22, 1.2], [1.52, 0.24, 1.4], [0.5, 0.27, 1.35], [-1.07, 0.3, 1.9], [-0.79, 0.24, 1.6], [1.86, 0.17, 0.9]];
+const STAND = (() => {
+  const R = rng(5150), L = GIANT.map(([u, r, h]) => [u, wide(u) - r - 0.06, high(u) + 0.02, r, h, 1]);
+  const crowd = (a, b, hi, wd, back) => walk(a, b, (u) => {
+    const M = TAU * wd(u); if (face(u) < -0.2) { L.push([u, mix(min(back(u) + 0.2, wd(u) - 0.2), wd(u) - 0.12, R()), hi(u), R(0.08, 0.15), R(0.3, 0.9)]); return R(0.6, 2.2) / M; }
+    const W = mix(0.7, 3.4, R() ** 1.4), n = round(W * R(3.6, 5.6)), top = R(0.55, 1.25);
+    times(n, () => { const s = R() + R() - 1, v = u + ((s + 1) / 2) * (W / M), q = 1 - abs(s) ** 1.5, h = mix(0.16, top, q * R(0.35, 1)), r = clamp(0.075 + 0.075 * h * R(0.6, 1.3), 0.07, 0.17); if (v < b && !GIANT.some(([g, k]) => hi === high && abs(g - v) * M < k + r)) L.push([v, mix(min(back(v) + 0.2, wd(v) - 0.2), wd(v) - 0.1, R() ** 0.8), hi(v) + 0.02, r, h]); });
+    return (W + mix(0.25, 1.9, R() ** 1.3)) / M;
+  });
+  crowd(U0 + 0.02, U1 - 0.03, high, wide, inner); crowd(V0 + 0.05, V1 - 0.01, high2, wide2, wide);
+  walk(-1.3, -0.68, (u) => { times(round(R(1, 5)), () => L.push([u + R(-0.012, 0.012), R(7.65, 8.1), 0.34, R(0.08, 0.14), R(0.25, 0.9)])); return R(0.025, 0.075); });
+  for (let i = 0; i < 9; i++) L.push([i / 9 - 0.21 + R(-0.03, 0.03), OCT - 0.02, 22.72, R(0.06, 0.09), R(0.2, 0.6)]);
+  for (const [x, z, r, h] of [[-1.0, 0.2, 0.2, 1.3], [0.98, 0.3, 0.19, 1.05], [-0.62, 0.75, 0.13, 0.55], [0.62, 0.8, 0.13, 0.62], [0.1, 1.1, 0.1, 0.34], [-0.3, 1.0, 0.09, 0.3], [0.6, -0.7, 0.15, 0.7], [-0.6, -0.7, 0.13, 0.5]]) L.push([Math.atan2(x, z) / TAU, hypot(x, z), 25.2, r, h]);
+  return L;
+})();
+// how much of their light gets to a place: only what stands within a metre or two of a flame is gold, and little of it gets down past the ledge
+const FLAMES = STAND.map(([u, r, y, q, h]) => [...on(u, r, y + min(h, 1.1) * 0.7), 0.5 + q * 3]);
+const glow = (x, y, z) => { let k = 0; for (const [a, b, c, s] of FLAMES) { const v = y - b, d = (x - a) ** 2 + (z - c) ** 2 + (v > 0 ? 0.36 * v * v : 1.6 * v * v); if (d < 5) k += s * Math.exp(-d / 0.55); } return 1 - Math.exp(-0.42 * k); };
+// The wall between two turns of the ledge, in rough courses. A bay is either blind or has a small pointed niche in a moulded frame. f(P, how light)
+const FAR = [0.98, 0.98, 1.0];
+function bay(g, u, w, { R = inner(u), lo = high, hi = over, plain = false, niche = 0, saint = false, shaft = true } = {}) {
+  const H = R * cos(w * PI), W = R * sin(w * PI), y0 = (x) => lo(u + (x / W) * w * 0.5) - 0.06, y1 = (x) => hi(u + (x / W) * w * 0.5) - 0.02, o = [g.R(2), g.R(2)], out = [0, 0, 1], f = (P, c, n = out) => facet(g, P, { c: (Array.isArray(c) ? c : P.map(() => c)).map((v, i) => tone(FAR, v * mix(0.5, 1, clamp((y1(clamp(P[i][0], -W, W)) - P[i][1]) / 1.1)))), o, T: 1.6, out: n });
+  // courses of stone from x = a to b
+  const wall = (a, b, n, m) => times(n, (i) => { const cut = times(m + 1, (j) => (j === 0 ? a : j === m ? b : mix(a, b, (j + g.R(-0.28, 0.28)) / m))), at = (x, t) => mix(y0(x), y1(x), t); times(m, (j) => { const [l, r] = [cut[j], cut[j + 1]], v = g.R(0.6, 1.2), z = H + (m > 1 ? g.R(-0.03, 0.05) : 0); f([[l, at(l, i / n), z], [r, at(r, i / n), z], [r, at(r, (i + 1) / n), z], [l, at(l, (i + 1) / n), z]], [0.6 * v, 0.6 * v, v, v]); }); });
   g.at({ r: [0, u * TAU, 0] }, () => {
-    if (plain) return strip(-W, W, 0.7);
-    const top = min(y1(-W), y1(W)), low = max(y0(-W), y0(W)), a = W * 0.56, sp = top - clamp((top - low) * 0.24, 0.3, 1.0) - a, sill = foot ? min(y0(-a), y0(a)) + 0.02 : low + clamp((top - low) * 0.17, 0.2, 0.7), n = 6, A = times(n + 1, (i) => { const t = PI - (i / n) * PI; return [cos(t) * a, sp + sin(t) * a * 1.12]; }), z = H - 0.42;
-    if (sp < sill + 0.1) return strip(-W, W, 0.8);
-    both((s) => strip(s * W, s * a, 1)); if (!foot) f([[-a, y0(-a), H], [a, y0(a), H], [a, sill, H], [-a, sill, H]], 0.95);
-    times(n, (i) => { const [p, q] = [A[i], A[i + 1]]; f([[...p, H], [...q, H], [q[0], y1(q[0]), H], [p[0], y1(p[0]), H]], 0.9); facet(g, [[...p, H], [...q, H], [q[0] * 0.8, sp + (q[1] - sp) * 0.8, H - 0.2], [p[0] * 0.8, sp + (p[1] - sp) * 0.8, H - 0.2]], { c: tone(FAR, 0.42 * k), o, out: [-p[0] - q[0], -1, 1] });
-      const e = 1.26, P = [p, q].map(([x, y]) => [x * e, sp + (y - sp) * e]); f([[...p, H + 0.1], [...q, H + 0.1], [...P[1], H + 0.1], [...P[0], H + 0.1]], 1.55); });
-    both((s) => facet(g, [[s * a, sill, H], [s * a * 0.8, sill, H - 0.2], [s * a * 0.8, sp, H - 0.2], [s * a, sp, H]], { c: [0.8, 0.5, 0.3, 0.5].map((v) => tone(FAR, v * k)), o, out: [-s, 0, 1] })); if (!foot) facet(g, [[-a * 1.2, sill, H + 0.14], [a * 1.2, sill, H + 0.14], [a, sill, z], [-a, sill, z]], { c: tone(FAR, 1.27), o, out: [0, 1, 0] });
-    f([[-W * 0.96, sill - 0.3, z], [W * 0.96, sill - 0.3, z], [W * 0.96, min(top, sp + a * 1.5), z], [-W * 0.96, min(top, sp + a * 1.5), z]], dark ? 0.06 : 0.16);
-    if (saint) g.at({ p: [0, sill, H - 0.18] }, () => turned(g, [[0.2, 0, 1], [0.2, 0.12, 1.2], [0.16, 0.16, 0.8], [0.22, 0.7, 1.1], [0.2, 1.05, 1.25], [0.07, 1.2, 0.8], [0.11, 1.34, 1.27], [0, 1.48, 1.2]].map(([r, y, c]) => [r * a * 2.9, y * min(1.4, (sp - sill + a * 0.5) / 1.5), c]), { n: 6, c: FAR }));
-    // the shaft and its head
-    const c = -W, r = 0.11, ya = y0(c) + 0.05, yb = sp - 0.05; for (const [h0, h1, q, t] of [[ya, yb, r, 1.3], [yb, yb + 0.26, r * 1.9, 1.55]]) { f([[c - q, h0, H + 0.04], [c, h0, H + q * 1.6], [c, h1, H + q * 1.6], [c - q, h1, H + 0.04]], t); f([[c, h0, H + q * 1.6], [c + q, h0, H + 0.04], [c + q, h1, H + 0.04], [c, h1, H + q * 1.6]], t * 0.55); }
+    const top = min(y1(-W), y1(W)), low = max(y0(-W), y0(W)), tall = top - low, rows = max(2, round(tall / 0.75)); if (plain) return wall(-W, W, max(2, rows - 1), 1);
+    if (shaft) { const c = -W, r = 0.12, ya = y0(c) + 0.05, yb = top - 0.5; for (const [h0, h1, q, t] of [[ya, yb, r, 1.1], [yb, yb + 0.26, r * 1.9, 1.35]]) { f([[c - q, h0, H + 0.04], [c, h0, H + q * 1.7], [c, h1, H + q * 1.7], [c - q, h1, H + 0.04]], t); f([[c, h0, H + q * 1.7], [c + q, h0, H + 0.04], [c + q, h1, H + 0.04], [c, h1, H + q * 1.7]], t * 0.5); } }
+    const a = min(0.46, W * 0.5), h = tall * niche, sill = low + tall * 0.2, sp = sill + h, z = H + 0.015; if (!niche || sp + a * 1.6 > top - 0.25) return wall(-W, W, rows, 3);
+    wall(-W, W, rows, 2);
+    // the frame stands forward of the wall and the niche is dark within it, a lighter reveal on the right
+    const A = [[-a, sill], [-a, sp], [-a * 0.66, sp + a * 0.85], [0, sp + a * 1.55], [a * 0.66, sp + a * 0.85], [a, sp], [a, sill]], O = A.map(([x, y]) => [x * 1.42, y <= sp ? y : sp + (y - sp) * 1.34]);
+    f(A.map((p) => [...p, z + 0.02]), A.map(([, y]) => (y < sp ? 0.1 : 0.04))); f([[a, sill, z + 0.13], [a, sp, z + 0.13], [a * 0.72, sp, z + 0.03], [a * 0.72, sill, z + 0.03]], 0.4, [-1, 0, 1]);
+    for (let i = 1; i < A.length; i++) f([[...A[i - 1], z + 0.13], [...A[i], z + 0.13], [...O[i], z + 0.13], [...O[i - 1], z + 0.13]], i < 4 ? 1.05 : 0.86);
+    f([[-a * 1.6, sill - 0.2, z + 0.16], [a * 1.6, sill - 0.2, z + 0.16], [a * 1.6, sill, z + 0.16], [-a * 1.6, sill, z + 0.16]], 1.0); f([[-a * 1.6, sill - 0.2, z + 0.16], [a * 1.6, sill - 0.2, z + 0.16], [a * 1.5, sill - 0.36, z], [-a * 1.5, sill - 0.36, z]], 0.3, [0, -1, 0.5]);
+    if (saint) g.at({ p: [0, sill, z + 0.03] }, () => turned(g, [[0.2, 0, 1], [0.2, 0.12, 1.2], [0.18, 0.16, 0.8], [0.25, 0.7, 1.1], [0.22, 1.05, 1.25], [0.08, 1.2, 0.8], [0.12, 1.34, 1.27], [0, 1.48, 1.2]].map(([r, y, c]) => [r * a * 2, (y * (h + a * 0.8)) / 1.5, c]), { n: 6, c: FAR }));
   });
 }
 // The edge of the ledge itself, that shows where no wax has come over it
-function lip(g, a, b, hi, wd) { const o = [g.R(2), g.R(2)], k = g.R(0.85, 1.05), P = (u, d, y) => on(u, wd(u) - d, hi(u) - y), out = on((a + b) / 2, 1, 0); facet(g, [P(a, 0.03, 0.4), P(b, 0.03, 0.4), P(b, 0.03, 0.02), P(a, 0.03, 0.02)], { c: tone(FAR, k), o, T: 1.6, out }); facet(g, [P(a, 0.36, 0.62), P(b, 0.36, 0.62), P(b, 0.03, 0.4), P(a, 0.03, 0.4)], { c: tone(FAR, 0.45 * k), o, T: 1.6, out: [out[0], -1, out[2]] }); }
+function lip(g, a, b, hi, wd) { const o = [g.R(2), g.R(2)], k = g.R(0.8, 1.1), P = (u, d, y) => on(u, wd(u) - d, hi(u) - y), out = on((a + b) / 2, 1, 0); for (const [d0, y0, d1, y1, c, n] of [[0.03, 0.34, 0.03, 0.02, 1, 0], [0.36, 0.6, 0.03, 0.34, 0.35, -1], [0.03, 0.02, 0.9, 0.0, 1.1, 9]]) facet(g, [P(a, d0, y0), P(b, d0, y0), P(b, d1, y1), P(a, d1, y1)], { c: tone(FAR, c * k), o, T: 1.6, out: [out[0], n, out[2]] }); }
 function masonry(g) {
-  const walls = (a, b, o = {}, size = 1.55) => { for (let u = a; u < b - 0.004; ) { const R = o.R?.(u + 0.04) ?? inner(u + 0.04), plain = face(u + 0.03) < -0.12, w = min(b - u, 1 / max(8, round((TAU * R) / (plain ? size * 1.5 : size)))); bay(g, u + w / 2, w * 1.0001, { ...o, R, plain, dark: g.R() < 0.4, saint: !plain && abs(u + w / 2 - 1.02) < w / 2 }); if (o.edge) for (const [p, q] of plain ? [[0, 1]] : [[0, 0.5], [0.5, 1]]) lip(g, u + w * p, u + w * q, o.hi, o.edge); u += w; } };
+  const walls = (a, b, o = {}, size = 1.6) => { for (let u = a, i = 0; u < b - 0.004; i++) { const R = o.R?.(u + 0.04) ?? inner(u + 0.04), plain = face(u + 0.03) < -0.12, w = min(b - u, (plain ? 1.6 : g.R(0.8, 1.2)) / max(7, (TAU * R) / size)), saint = !plain && abs(u + w / 2 - 1.02) < w / 2; bay(g, u + w / 2, w * 1.0001, { ...o, R, plain, saint, niche: saint ? 0.34 : g.R() < (o.often ?? 0.74) ? g.R(0.2, 0.46) : 0, shaft: g.R() < 0.6 }); if (o.edge) for (const [p, q] of plain ? [[0, 1]] : [[0, 0.5], [0.5, 1]]) lip(g, u + w * p, u + w * q, o.hi, o.edge); u += w; } };
   // under the lowest turn and under the ramp on the right, down to the ground
-  walls(U0, U0 + 1, { R: (u) => wide(u) - 0.3, lo: () => 0.06, hi: high, edge: wide, foot: true }, 1.9);
-  walls(V0, V1, { R: (u) => wide2(u) - 0.3, lo: () => 0.06, hi: high2, edge: wide2, foot: true }, 1.7);
+  walls(U0, U0 + 1, { R: (u) => wide(u) - 0.3, lo: () => 0.06, hi: high, edge: wide }, 1.8);
+  walls(V0, V1, { R: (u) => wide2(u) - 0.3, lo: () => 0.06, hi: high2, edge: wide2 }, 1.8);
   walls(U0, U1 - 1, { hi: over, edge: (u) => wide(u + 1) });
-  walls(U1 - 1, U1, { R: () => OCT, hi: () => 22.6 }, 1.34);
-  times(8, (i) => bay(g, (i + 0.5) / 8, 1 / 8, { R: 1.36, lo: () => 22.8, hi: () => 25.05, dark: true, plain: face((i + 0.5) / 8) < -0.15 }));
+  walls(U1 - 1, U1, { R: () => OCT, hi: () => 22.6, often: 1 }, 1.2);
+  times(8, (i) => bay(g, (i + 0.5) / 8, 1 / 8, { R: 1.36, lo: () => 22.8, hi: () => 25.05, niche: 0.36, shaft: true, plain: face((i + 0.5) / 8) < -0.15 }));
   const ring = (rows, n) => turned(g, rows, { n, turn: PI / n, c: FAR });
-  ring([[OCT + 0.02, 22.3, 0.7], [OCT + 0.16, 22.5, 1.1], [OCT + 0.16, 22.72, 1.27], [1.3, 22.84, 1]], 8);
-  ring([[7.54, 0, 0.7], [7.62, 0.35, 1.0], [7.3, 0.5, 0.9], [6.4, 0.62, 0.7]], 24);
+  ring([[OCT + 0.02, 22.3, 0.6], [OCT + 0.16, 22.5, 1.0], [OCT + 0.16, 22.72, 1.2], [1.3, 22.84, 1]], 8);
 }
-const walk = (a, b, f) => { for (let u = a; u < b; ) u += f(u); };
 // Tallow with a flame in it: gold under the wick, brown at its foot
-const TALLOW = [[0.62, 0.42, 0.24], [0.9, 0.67, 0.4], [1.27, 1.08, 0.74], [1.27, 0.98, 0.55]];
+const TALLOW = [[0.6, 0.4, 0.22], [0.92, 0.68, 0.4], [1.27, 1.08, 0.74], [1.27, 0.98, 0.55]];
 function lights(g) {
-  const put = (u, r, y, q, h, o) => taper(g, on(u, swell(r, y), y), q, h, { wick: false, look: TALLOW, ...o });
-  for (const [u, r, h] of GIANT) put(u, wide(u) - r - 0.06, high(u) + 0.02, r, h, { n: 8, size: 1.1 + r * 2.4 });
-  const crowd = (a, b, hi, wd, back) => walk(a, b, (u) => {
-    const f = face(u), k = pack(u), low = clamp((9 - hi(u)) / 6), r = g.R(0.07, 0.12) * (1 + 0.1 * low), h = mix(0.18, 0.9, g.R() ** 1.6) * mix(0.6, 1.2, k), step = ((f < -0.2 ? 2.6 : mix(0.46, 0.15, k) * mix(1, 0.8, low)) * g.R(0.7, 1.35)) / (TAU * wd(u));
-    if (GIANT.some(([v, q]) => abs(v - u) * TAU * wd(u) < q + r && hi === high)) return step;
-    if (g.R() < 0.05) { put(u, wd(u) - 0.26, hi(u) + 0.02, g.R(0.14, 0.19), g.R(0.9, 1.4), { n: 6, half: false, size: 1.1 }); return step * 1.5; }
-    put(u, mix(min(back(u) + 0.2, wd(u) - 0.2), wd(u) - 0.1, g.R()), hi(u) + 0.02, r, h, { n: 4, half: false, size: 0.55 + r * 2.4, lit: g.R() < 0.92 }); return step;
-  });
-  crowd(U0 + 0.02, U1 - 0.03, high, wide, inner); crowd(V0 + 0.05, V1 - 0.01, high2, wide2, wide);
-  times(8, (i) => taper(g, on(i / 8 - 0.21, OCT - 0.02, 22.72), 0.07, 0.2 + 0.2 * (i % 2), { n: 4, half: false, wick: false, size: 0.65, look: TALLOW }));
-  taper(g, [0, 25.3, 0], 0.43, 3.01, { n: 12, size: 3, look: TALLOW }); for (const [x, z, r, h] of [[-1.0, 0.2, 0.2, 1.3], [0.98, 0.3, 0.19, 1.05], [-0.62, 0.75, 0.13, 0.55], [0.62, 0.8, 0.13, 0.62], [0.1, 1.1, 0.1, 0.34], [-0.3, 1.0, 0.09, 0.3], [0.6, -0.7, 0.15, 0.7], [-0.6, -0.7, 0.13, 0.5]]) taper(g, [x, 25.2, z], r, h, { n: 6, half: false, wick: false, size: 0.9 + r * 3, look: TALLOW });
+  const R = rng(64); for (const [u, r, y, q, h, great] of STAND) taper(g, bend(on(u, r, y)), q, h, { wick: false, look: TALLOW, n: great ? 8 : q > 0.125 ? 6 : 4, half: !!great, size: great ? 1.1 + q * 2.4 : 0.55 + q * 2.4, lit: great || R() < 0.93 });
+  taper(g, [0, 25.3, 0], 0.43, 3.01, { n: 12, size: 3, look: TALLOW });
 }
 // Old tallow: grey, and pale only along the crest
-const WAXY = (y) => [mix(0.46, 1.02, y), mix(0.45, 0.99, y), mix(0.45, 0.96, y)];
-// one run of wax, open behind: from the hem down by len, turning about the axis of the tower with the wall. It leaves the hem w wide on either side and is soon a cord of q
-function run(g, u, r, y, len, w, q, { foot = 0, lean = 0, k = 1 } = {}) {
-  const d1 = min(0.3 + w * 0.6, len * 0.4), S = foot ? [[0, w], [d1, q * 1.5], [len * 0.8, q * 1.2], [len, foot]] : len > 0.9 ? [[0, w], [d1, q * 1.5], [len * 0.75, q * 0.8], [len, q * 0.35]] : [[0, w], [d1, q * 1.3], [len, q * 0.35]],
-    rows = S.map(([d, W], i) => { const t = d / len, a = u + lean * t, R = r - 0.06 * t + (foot && i === 3 ? 0.12 : 0), Y = y - d; return times(3, (j) => { const m = j === 1 ? 1 : 0, b = a + ((j - 1) * W) / (TAU * R), n = u + (j - 1) * 0.17; return g.v(on(b, R + m * min(W, q * 1.6) * 0.9, Y), [sin(n * TAU), 0.1, cos(n * TAU)], g.uv('wax', fold(u * 9 + j * 0.05), fold(Y / 2.2)), { c: tone(WAXY(clamp((i === 0 ? 0.55 : 0.85 - 0.62 * t) * (m ? 1 : 0.25))), k) }); }); });
+const WAXY = (y) => [mix(0.42, 1.04, y), mix(0.41, 1.0, y), mix(0.42, 0.97, y)];
+// One tongue of it, open behind: from the hem down by len, turning about the axis of the tower with the wall. w: half its width at the hem, q: lower down, blunt at its end
+function tongue(g, u, r, y, len, w, q, { drift = 0, foot = 0, k = 1 } = {}) {
+  const S = len > 1 ? [[0, w, 0.5], [0.24, mix(w, q, 0.6), 0.85], [len * 0.5, q * 0.85, 0.66], [len - q * 1.2, foot || q * 0.55, 0.42], [len, foot ? foot * 0.8 : q * 0.2, 0.24]] : [[0, w, 0.5], [len * 0.35, q * 1.1, 0.75], [len - q * 0.9, q * 0.66, 0.45], [len, q * 0.25, 0.28]];
+  const rows = S.map(([d, W, l]) => { const a = u + drift * (d / len), R = r - 0.05 * (d / len), Y = y - d; return times(3, (j) => { const m = j === 1 ? 1 : 0, b = a + ((j - 1) * W) / (TAU * R), n = u + (j - 1) * 0.17; return g.v(on(b, R + m * min(W, 0.24) * 0.85, Y), [sin(n * TAU), 0.1, cos(n * TAU)], g.uv('wax', fold(u * 9 + j * 0.05), fold(Y / 2.2)), { c: tone(WAXY(clamp(l * (m ? 1.1 : 0.3))), k) }); }); });
   for (let i = 1; i < rows.length; i++) for (let j = 0; j < 2; j++) { g.tri(rows[i - 1][j], rows[i - 1][j + 1], rows[i][j + 1]); g.tri(rows[i - 1][j], rows[i][j + 1], rows[i][j]); }
 }
-// What has come over a ledge: a thin skin with a torn hem, drawn out into cords wherever it ran. gap: how far apart those are; room(u): how far they can fall
-function drape(g, a, b, { hi, wd, back, room, gap = [0.2, 0.72], long = 2.6, closed = false }) {
-  const st = []; walk(a, b, (u) => { const G = (face(u) < -0.2 ? 1.7 : g.R(...gap) * mix(1.25, 0.8, pack(u * 1.31 + 0.3))) / (TAU * wd(u)); st.push([u, 0, G], [u + G * 0.5, 1, G]); return G; }); st.push([b, 0, 0.01]);
-  const s1 = st.map(() => g.R()), hem = st.map(([, m]) => (m ? g.R(0.4, 1.05) : g.R() < 0.14 ? 0.08 : g.R(0.2, 0.62))); if (closed) { s1[st.length - 1] = s1[0]; hem[st.length - 1] = hem[0]; }
-  skin(g, 4, st.length, (i, j) => { const u = st[j][0], y = hi(u), r = wd(u), s = s1[j]; return [on(u, min(back(u) - 0.05, r - 0.4), y + 0.03), on(u, r - 0.13, y + 0.03 + 0.13 * s), on(u, r + 0.02 + 0.13 * s, y - 0.1 - 0.05 * s), on(u, r + 0.02, y - 0.12 - hem[j])][i]; }, { tile: 'wax', T: 2.2, out: (p, i) => [p[0], i < 2 ? 9 : 1.5, p[2]], c: (i, j) => WAXY([0.5, 0.75 + 0.3 * s1[j], 0.6 + 0.4 * s1[j], 0.12 + 0.34 * st[j][1]][i]) });
-  st.forEach(([u, m, G], j) => { if (!m) return; const L = room(u), k = pack(u * 1.7 + 0.1), len = min(L * 0.92, mix(0.25, long, g.R() ** mix(3.2, 1.2, k))), q = g.R(0.05, 0.085) * mix(1, 1.6, clamp(len / 3)), ends = L < 2.6 && len > L * 0.9; if (g.R() < 0.12) return;
-    run(g, u, wd(u) + 0.02, hi(u) - 0.02 - hem[j] * 0.62, len, min(G * TAU * wd(u) * 0.34, 0.26), q, { lean: g.R(-0.05, 0.05) / wd(u), foot: ends ? g.R(0.2, 0.4) : 0 });
-    if (g.R() < 0.35 && face(u) > -0.2) run(g, u + G * g.R(0.22, 0.4) * (g.R() < 0.5 ? -1 : 1), wd(u) + 0.02, hi(u) - 0.16, g.R(0.3, 0.8), 0.08, 0.04); });
+// Wax over a ledge from a to b: one broad sheet with a swollen brow and an uneven hem, and tongues from it, wide and narrow, some of them far down. deep: how heavy it is
+function sheet(g, a, b, deep, { hi, wd, back, room, closed = false }) {
+  const st = []; walk(a, b, (u) => { st.push(u); return (face(u) < -0.2 ? 1.1 : g.R(0.26, 0.42)) / (TAU * wd(u)); }); if (b - st.at(-1) < 0.12 / (TAU * wd(b))) st.pop(); st.push(b); const N = st.length; if (N < 3) return;
+  let v = 0.5; const s = st.map(() => g.R()), H = st.map((u, j) => { v = clamp(v + g.R(-0.42, 0.42), 0.1, 1); const e = closed ? 1 : clamp(min(j, N - 1 - j) / 2.2) ** 0.7; return min(room(u) * 0.45, mix(0.1, mix(0.3, 1.0, v) * deep, e)); }); if (closed) { s[N - 1] = s[0]; H[N - 1] = H[0]; }
+  skin(g, 5, N, (i, j) => { const u = st[j], y = hi(u), r = wd(u), q = s[j], h = H[j]; return [on(u, min(back(u) - 0.05, r - 0.4), y + 0.03), on(u, r - 0.16, y + 0.03 + 0.12 * q), on(u, r + 0.04 + 0.12 * q, y - 0.1), on(u, r + 0.05 + 0.13 * q * min(1, h * 2), y - 0.12 - h * 0.55), on(u, r + 0.0, y - 0.14 - h)][i]; }, { tile: 'wax', T: 2.2, out: (p, i) => [p[0], i < 2 ? 9 : 1.2, p[2]], c: (i, j) => WAXY([0.45, 0.85 + 0.2 * s[j], 0.72 + 0.3 * s[j], 0.36 + 0.42 * s[j], 0.12 + 0.2 * s[j]][i]) });
+  walk(a + (b - a) * 0.02, b - 0.1 / (TAU * wd(b)), (u) => {
+    const M = TAU * wd(u), i = clamp(st.findIndex((x) => x > u) - 1, 0, N - 2), t = (u - st[i]) / (st[i + 1] - st[i] || 1), h = mix(H[i], H[i + 1], t), L = room(u) - h - 0.2, back2 = face(u) < -0.2, q = back2 ? 0.14 : mix(0.045, 0.19, g.R() ** 1.5) * mix(0.8, 1.15, deep), far = g.R() ** (q > 0.11 ? 1.5 : 2.6), len = min(L * 0.96, 0.24 + q + far * 2.7 * mix(0.7, 1.2, deep));
+    if (len > 0.25 && g.R() < 0.9) tongue(g, u, wd(u) + 0.03, hi(u) - 0.04 - h, len, q * g.R(1.8, 2.5), q, { drift: g.R(-0.06, 0.06) / M, foot: len > L * 0.95 && L < 4 ? q * 2 : 0 });
+    return (back2 ? 1.5 : q * 1.5 + mix(0.1, 0.5, g.R() ** 1.4)) / M;
+  });
 }
 function wax(g) {
-  drape(g, U0, U1, { hi: high, wd: wide, back: inner, room: (u) => (u < U0 + 1 ? high(u) - 0.35 : high(u) - high(u - 1)) });
-  drape(g, V0, V1, { hi: high2, wd: wide2, back: wide, room: (u) => high2(u) - 0.35, gap: [0.24, 0.6] });
-  // a few great falls that got down to the next turn
-  for (const [u, q] of [[-0.12, 0.11], [-0.085, 0.16], [0.1, 0.12], [0.13, 0.15], [0.82, 0.1], [1.17, 0.1], [2.13, 0.08], [1.86, 0.08]]) run(g, u, wide(u) + 0.05, high(u) - 0.1, high(u) - high(u - 1) - 0.12, 0.3, q, { foot: q * 4 });
-  // what ran down the greatest of the candles
-  for (const [u, q, h] of GIANT) { const R = wide(u) - q - 0.06; for (const [d, l] of [[-0.55, 0.8], [0.5, 0.5]]) run(g, u + (d * q) / (TAU * R), R + q * 0.8, high(u) + h - 0.04, h * l, 0.07, 0.05); }
-  for (const [d, l] of [[-0.5, 1.2], [0.1, 0.7], [0.6, 1.7]]) run(g, d / 5, 0.4, 28.2, l, 0.1, 0.07);
-  // its head
-  drape(g, 0, 1, { hi: () => 25.2, wd: () => 1.48, back: () => 0.3, room: () => 2.3, gap: [0.3, 0.6], long: 3.4, closed: true });
+  const main = { hi: high, wd: wide, back: inner, room: (u) => (u < U0 + 1 ? high(u) - 0.35 : high(u) - high(u - 1)) }, side = { hi: high2, wd: wide2, back: wide, room: (u) => high2(u) - 0.3 };
+  // heavy here, thin there, and between them bare stone: [from, to, how heavy], by hand where it is seen
+  for (const [a, b, d] of [[-1.46, -1.2, 0.8], [-1.18, -1.01, 1.35], [-0.995, -0.89, 0.7], [-0.87, -0.7, 1.1], [-0.6, -0.4, 0.8], [-0.3, -0.12, 1.25], [-0.11, 0.0, 0.7], [0.02, 0.28, 1.45], [0.36, 0.6, 0.8], [0.7, 0.93, 1.3], [0.94, 1.01, 0.5], [1.045, 1.3, 1.45], [1.4, 1.6, 0.8], [1.69, 1.94, 1.25], [1.95, 2.02, 0.5], [2.05, 2.32, 1.35], [2.45, 2.6, 0.7], [2.68, 2.9, 1.1], [2.97, 3.05, 0.6], [3.08, 3.42, 1.15]]) sheet(g, a, b, d, main);
+  for (const [a, b, d] of [[-1.0, -0.93, 0.7], [-0.905, -0.76, 1.2], [-0.74, -0.57, 0.9]]) sheet(g, a, b, d, side);
+  // the heaps that the great candles stand in, and what ran down them
+  for (const [u, q, h] of GIANT) { const R = wide(u) - q - 0.06; g.at({ p: on(u, R, high(u)) }, () => g.lathe([[q * 2.1, -0.05, 'wax', 0.6], [q * 1.5, 0.12, 'wax', 0.85], [q * 1.12, 0.36, 'wax', 1.0], [q * 0.98, 0.6, 'wax', 0.9]], { n: 7, tile: 'wax', T: 2 })); for (const [d, l] of [[-0.55, 0.8], [0.5, 0.5]]) tongue(g, u + (d * q) / (TAU * R), R + q * 0.8, high(u) + h - 0.04, h * l, 0.08, 0.05); }
+  for (const [d, l] of [[-0.5, 1.2], [0.1, 0.7], [0.6, 1.7]]) tongue(g, d / 5, 0.4, 28.2, l, 0.12, 0.075);
+  sheet(g, 0, 1, 1.05, { hi: () => 25.2, wd: (u) => 1.48 + 0.05 * sin(u * TAU * 3), back: () => 0.3, room: () => 2.4, closed: true });
 }
-// light its stones and its wax by the flames, then let it swell
-const lit = (g, a, b, w) => { for (let i = 0; i < g.p.length; i += 3) { const k = mix(a, b, glow(g.p[i], g.p[i + 1], g.p[i + 2])); for (let j = 0; j < 3; j++) g.c[i + j] *= k; } warm(g, (x, y, z) => glow(x, y, z) * w); };
-const gild = (g) => { for (let i = 0; i < g.p.length; i += 3) { const k = glow(g.p[i], g.p[i + 1], g.p[i + 2]); [[0.56, 1.8], [0.57, 1.24], [0.6, 0.6]].forEach(([a, b], j) => (g.c[i + j] *= mix(a, b, k))); } };
+// What has run down over a hundred years and lies about its foot, ragged, on the stone that it stands on
+function apron(g) {
+  const n = 64, e = times(n + 1, (j) => { const q = j % n; return 0.5 + 0.28 * sin(q * 0.9) + 0.22 * sin(q * 2.3 + 1); }), f = times(n + 1, (j) => (face(j / n) < -0.3 ? 0.4 : 1));
+  skin(g, 4, n + 1, (i, j) => { const u = j / n, k = e[j] * f[j]; return [on(u, 7.3, 0.5 + 1.0 * k), on(u, 7.95 + 0.25 * k, 0.34 + 0.3 * k), on(u, 8.3 + 0.55 * k, 0.24), on(u, 8.45 + 0.78 * k, 0.1)][i]; }, { tile: 'wax', T: 2.2, out: (p, i) => [p[0], 6, p[2]], c: (i, j) => WAXY([0.35, 0.75, 0.5 + 0.4 * e[j], 0.15][i]) });
+}
+// light its stones and its wax by the flames, then bend it
+const gild = (g, T) => { for (let i = 0; i < g.p.length; i += 3) { const k = glow(g.p[i], g.p[i + 1], g.p[i + 2]); T.forEach(([a, b], j) => (g.c[i + j] *= mix(a, b, k))); } };
 function tower(make) {
   const o = { origin: 'base', reach: 0.8, deep: 0.35, rays: 12 };
   make('halls', 'hallCandleSpire', lights, { ...o, deep: 0 });
-  make('halls', 'hallCandleSpire', (g) => { masonry(g); gild(g); spread(g); }, { ...o, part: 'stone' });
-  make('halls', 'hallCandleSpire', (g) => { wax(g); lit(g, 0.92, 1.15, 0.35); spread(g); }, { ...o, part: 'wax', deep: 0.25 });
+  make('halls', 'hallCandleSpire', (g) => { masonry(g); gild(g, [[0.26, 1.75], [0.25, 1.22], [0.26, 0.68]]); spread(g); turned(g, [[9.27, 0, 0.5], [9.27, 0.12, 0.6], [8.9, 0.16, 0.5], [7, 0.2, 0.4]], { n: 24, c: FAR }); }, { ...o, part: 'stone' });
+  make('halls', 'hallCandleSpire', (g) => { wax(g); gild(g, [[0.84, 1.2], [0.84, 1.08], [0.86, 0.88]]); spread(g); apron(g); }, { ...o, part: 'wax', deep: 0.25 });
 }
 
 /* ---------- the stairs ---------- */

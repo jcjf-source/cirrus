@@ -160,7 +160,7 @@ export function cloudSea(pal, time, isles, rich) {
     I = Array.from({ length: n }, (_, i) => (isles[i] ? new T.Vector3(isles[i].x, isles[i].z, isles[i].r) : new T.Vector3(9999, 9999, 1))),
     m = new T.ShaderMaterial({
       fog: false,
-      defines: flags(pal),
+      defines: { ...flags(pal), ...(pal.style === 'hall' && { HALL: 1 }) },
       uniforms: { ...paints(pal), n: { value: seaTile(rich).texture }, t: time, I: { value: I }, L: { value: HIGH } },
       vertexShader: `${NOLIFT}varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
       void main(){ w=(modelMatrix*vec4(position,1.)).xyz; w.xz+=cameraPosition.xz; dk=1.; vec2 s=w.xz+L.xz/L.y*24.; for(int i=0;i<${n};i++) dk*=1.-.55*smoothstep(I[i].z*1.35,I[i].z*.45,distance(s,I[i].xy)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
@@ -185,8 +185,16 @@ export function cloudSea(pal, time, isles, rich) {
         #ifdef MILKY
           S=S*.75+A*.22; far=smoothstep(130.,380.,D); // the moon picks out the tops
         #endif
+        #ifdef HALL
+          // under the painted halls lies one soft bank of mist: no dark water between the clouds, and no line where it meets the sky
+          vec3 mist=airAt(normalize(vec3(V.x,.03,V.z))); low=mix(low,mist*.8,.5+.3*b.a); far=smoothstep(35.,210.,D);
+        #endif
         vec3 c=mix(low,cloudAt(S*mix(.3,1.,dk),A*mix(.7,1.,dk)),a.a);
-        c=mix(c,airAt(V),max(far,smoothstep(.2,.02,-V.y)));
+        #ifdef HALL
+          c=mix(c,mist,max(far,smoothstep(.3,.04,-V.y)));
+        #else
+          c=mix(c,airAt(V),max(far,smoothstep(.2,.02,-V.y)));
+        #endif
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,

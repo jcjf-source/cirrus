@@ -10,7 +10,7 @@ const o = { reach: 0.9, deep: 0.45, rays: 10, origin: 'base' }, seat = { part: '
 // Old iron and bronze. The court lays its own picture on these two models, rust and scratches and all; here is only how dark each piece is
 const IR = { tile: 'iron' }, iron = { ...IR, c: [0.58, 0.6, 0.65], T: 9 }, dark = { ...IR, c: [0.34, 0.34, 0.37], T: 9 }, rust = { ...IR, c: [0.68, 0.63, 0.57], T: 9 }, bz = { tile: 'iron', c: [0.72, 0.66, 0.56], T: 11 };
 // a long piece, its edges taken off and rubbed bright
-const cast = (g, p, e, m) => { const n = g.c.length; g.box(p, e, { bevel: 0.07, ...m }); const f = 6 - (m.skip ? m.skip.split('-').length + m.skip.split('+').length - 2 : 0); for (let i = n + f * 12; i < g.c.length; i++) g.c[i] *= 1.9; };
+const cast = (g, p, e, m) => { const n = g.c.length; g.box(p, e, { bevel: 0.07, ...m }); const f = 6 - (m.skip ? m.skip.split('-').length + m.skip.split('+').length - 2 : 0); for (let i = n + f * 12; i < g.c.length; i++) g.c[i] *= 1.5; };
 const castX = (g, p, e, n, m) => cast(g, p, e, m);
 const rod = (g, P, r, n = 6, m = iron) => g.tube(P, r, { n, ...m });
 const lie = (g, p, work) => g.at({ p, r: [0, 0, -PI / 2] }, work);
@@ -27,7 +27,7 @@ function press(make) {
   make('halls', 'hallBailiffPress', (g) => {
     // four steps, their corners taken off
     times(4, (i) => {
-      const z = 7.8 - i * 1.05, y = -1.6 + i * 0.4, w = 5.35 - i * 0.44, c = 2.5, W = w + c * 0.72, row = (a, b, n) => { n = min(n, 3); const L = hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], yaw = Math.atan2(-t[1], t[0]); g.at({ p: [(a[0] + b[0]) / 2, y + 0.2, (a[1] + b[1]) / 2], r: [0, yaw, 0] }, () => slab(g, [0, 0, -0.75], [L + 0.05, 0.4, 1.5], { cuts: n, T: 3, bevel: 0.06, c: g.R(0.74, 0.86) })); };
+      const z = 7.8 - i * 1.05, y = -1.6 + i * 0.4, w = 5.35 - i * 0.44, c = 2.5, W = w + c * 0.72, row = (a, b, n) => { n = min(n, 3); const L = hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], yaw = Math.atan2(-t[1], t[0]); g.at({ p: [(a[0] + b[0]) / 2, y + 0.2, (a[1] + b[1]) / 2], r: [0, yaw, 0] }, () => slab(g, [0, 0, -0.75], [L + 0.05, 0.4, 1.5], { cuts: n, T: 3, bevel: 0.06, c: g.R(0.6, 0.7) })); };
       row([-w, z], [w, z], 3); row([-W, z - c], [-w, z], 2); row([w, z], [W, z - c], 2); row([-W, z - c - 2.4], [-W, z - c], 2); row([W, z - c], [W, z - c - 2.4], 2);
       g.box([0, y + 0.18, z - 2.4], [2 * w, 0.4, 3.6], { ...D, T: 4, bevel: 0, c: 0.46 });
     });
@@ -47,9 +47,9 @@ function press(make) {
 
     });
     g.lathe([[1.55, 10.1], [1.7, 10.15], [1.7, 10.95], [1.95, 11.1], [1.95, 13.5], [1.7, 13.7], [1.7, 13.85], [1.45, 13.9], [1.45, 14.6], [1.2, 14.7], [0.7, 14.72]], { n: 22, ...rust }); times(8, (i) => { const a = ((i + 0.5) / 8) * TAU; rivet(g, [sin(a) * 1.72, 10.5, cos(a) * 1.72], [sin(a), 0, cos(a)], 0.09, 'iron'); });
-    both((s) => both((q) => { for (const k of [-1, 1]) times(15, (i) => rivet(g, [s * 4.88 + k * 0.62 + k * 0.0, 1.1 + i * 0.66, q * 1.75 + q * 0.735], [0, 0, q], 0.075, 'iron')); times(3, (i) => both((k) => rivet(g, [s * 4.95 + k * 0.78, 11.25 + i * 0.7, q * 2.6], [0, 0, q], 0.085, 'iron'))); }));
-    both((q) => { times(13, (i) => { const x = (i - 6) * 0.62; rivet(g, [x, 11.32, q * 2.36], [0, 0, q], 0.07, 'iron'); rivet(g, [x, 12.55 + 0.95 * clamp((3.3 - abs(x)) / 1.5) ** 1.3, q * 2.36], [0, 0, q], 0.07, 'iron'); }); for (const x of [-2.1, 2.1]) cast(g, [x, 12.1, q * 2.4], [0.3, 2.3, 0.12], { ...iron, bevel: 0.03 }); });
-    times(12, (i) => { const x = (i - 5.5) * 0.7; rivet(g, [x, 5.72, 2.31], [0, 0, 1], 0.075, 'iron'); }); for (const x of [-3.9, -2.9, 2.9, 3.9]) for (const y of [1.35, 2.7]) rivet(g, [x, y, 3.01], [0, 0, 1], 0.09, 'iron');
+    both((s) => both((q) => { for (const k of [-1, 1]) times(6, (i) => rivet(g, [s * 4.88 + k * 0.62, 1.3 + i * 1.7, q * 1.75 + q * 0.735], [0, 0, q], 0.065, 'iron')); times(3, (i) => both((k) => rivet(g, [s * 4.95 + k * 0.78, 11.25 + i * 0.7, q * 2.6], [0, 0, q], 0.085, 'iron'))); }));
+    both((q) => { times(5, (i) => { const x = (i - 2) * 1.75; rivet(g, [x, 11.32, q * 2.36], [0, 0, q], 0.07, 'iron'); rivet(g, [x, 12.55 + 0.95 * clamp((3.3 - abs(x)) / 1.5) ** 1.3, q * 2.36], [0, 0, q], 0.07, 'iron'); }); for (const x of [-2.1, 2.1]) cast(g, [x, 12.1, q * 2.4], [0.3, 2.3, 0.12], { ...iron, bevel: 0.03 }); });
+    times(4, (i) => rivet(g, [(i - 1.5) * 2.3, 5.72, 2.31], [0, 0, 1], 0.07, 'iron')); for (const x of [-3.9, -2.9, 2.9, 3.9]) for (const y of [1.35, 2.7]) rivet(g, [x, y, 3.01], [0, 0, 1], 0.09, 'iron');
     screw(g, 14.6, 20.1); screw(g, 7.9, 10.2);
     // the wheel that turns it
     g.at({ p: [0, 17.35, 0], r: [-0.13, 0, 0.066] }, () => { // it has been bent towards whoever comes in
@@ -63,25 +63,27 @@ function press(make) {
     castX(g, [0, 0.45, 0.35], [8.0, 0.9, 5.0], 3, { ...rust, c: [0.5, 0.44, 0.4] }); cast(g, [0, 0.98, 0.35], [7.6, 0.2, 4.6], { ...dark, bevel: 0.02 }); castX(g, [0, 2.02, 0.35], [8.35, 1.9, 5.3], 3, { ...rust, c: [0.56, 0.5, 0.45] }); both((s) => cast(g, [s * 1.4, 1.95, 3.02], [2.5, 1.2, 0.08], { ...iron, bevel: 0.03 }));
     // its gears
     both((s) => lie(g, [s * 6.95, 3.95, 0.3], () => { gear(g, s < 0 ? 3.45 : 3.85, 0.95, s < 0 ? 52 : 58); g.lathe([[0.42, -1.4], [0.42, 1.6], [0, 1.6]], { n: 12, ...iron }); })); lie(g, [6.2, 7.9, -0.2], () => { gear(g, 2.1, 0.8, 34, 5); g.lathe([[0.3, -1.6], [0.3, 0.7], [0, 0.7]], { n: 10, ...iron }); });
-    cast(g, [8.7, 1.5, 0.3], [1.0, 3.0, 1.7], { ...dark, bevel: 0.1 }); g.at({ p: [8.7, 3.75, -0.7], r: [PI / 2, 0, 0] }, () => g.lathe([[0, 0], [0.92, 0], [0.98, 0.1], [0.98, 0.3], [0.9, 0.36], [0.9, 1.5], [0.98, 1.56], [0.98, 1.78], [0.9, 1.86], [0.56, 1.88], [0.52, 2.06], [0.26, 2.1], [0, 2.12]], { n: 24, ...dark })); cast(g, [8.7, 0.25, 0.3], [1.5, 0.5, 2.6], { ...iron, bevel: 0.08 });
+    // the bearing on the right: a drum in a housing that narrows upwards. What stands behind the bed: a winch
+    plate(g, [[7.9, 0], [9.6, 0], [9.35, 3.0], [9.2, 4.6], [8.3, 4.6], [8.15, 3.0]], -0.7, 1.3, { ...rust, T: 4, bevel: 0.1 }); g.at({ p: [8.75, 3.9, 0.3], r: [0, 0.35, -PI / 2] }, () => g.lathe([[0, -1.1], [0.8, -1.1], [0.86, -1.0], [0.86, 1.05], [0.95, 1.1], [0.95, 1.4], [0.86, 1.46], [0.62, 1.48], [0.58, 1.6], [0.3, 1.66], [0, 1.68]], { n: 28, ...rust, c: [0.5, 0.44, 0.38] })); cast(g, [8.75, 0.25, 0.3], [2.1, 0.5, 2.5], { ...iron, bevel: 0.08 });
+    both((s) => plate(g, [[1.0 + s * 1.5 - 0.5, 0], [1.0 + s * 1.5 + 0.5, 0], [1.0 + s * 1.5 + 0.2, 4.9], [1.0 + s * 1.5 - 0.2, 4.9]], -4.0, -3.6, { ...dark, T: 3, bevel: 0.05 })); g.at({ p: [1, 4.2, -3.8], r: [0, 0, PI / 2] }, () => g.lathe([[0.9, -1.2], [0.9, -1.0], [0.55, -0.95], [0.55, 0.95], [0.9, 1.0], [0.9, 1.2]], { n: 20, ...dark })); cast(g, [1, 5.0, -3.8], [3.6, 0.3, 0.5], { ...dark });
     for (const q of [-1, 1]) g.at({ p: [-7.95, 0, 0.3], r: [0, -PI / 2, 0] }, () => plate(g, [[q * 2.5, 0], [q * 1.6, 0], [q * 0.1, 4.0], [q * 0.1, 4.7], [q * 0.62, 4.5]], -0.2, 0.2, { ...rust, T: 2, bevel: 0.05 }));
     g.at({ p: [2.3, 13.2, -2.0], r: [PI / 2, 0, 0] }, () => gear(g, 1.5, 0.4, 24, 5)); chain(g, [[2.55, 12.0, -2.4], [2.55, 6.4, -2.4]], { L: 0.62, r: 0.065 }); 
     grime(g, ([x, y, z]) => (y < 0.5 && y > -0.05 ? 0.12 : 0) + (y > 5 && y < 7 ? 0.16 : 0));
   }, { ...o, reach: 1.3, ground: false });
   make('halls', 'hallBailiffPress', (g) => {
-    const L = new Lump(911); L.slab([0, 3.02, 0.35], [8.45, 0.16, 5.35], 0.08, 0.2); for (const [x, z, r] of [[-3.2, 2.3, 0.9], [-1.4, 1.6, 1.3], [1.6, 2.1, 1.2], [3.2, 1.2, 1.0], [0, 0.2, 1.5], [-2.8, -0.8, 1.1], [2.6, -1, 1.2]]) L.blob([x, 3.14, z], [r, 0.2, r * 0.8], 0.3);
+    const L = new Lump(911); L.slab([0, 3.0, 0.35], [8.45, 0.12, 5.35], 0.06, 0.2); for (let i = 0; i < 26; i++) { const t = i / 26, k = Math.floor(t * 4), f = (t * 4) % 1, P = [[-3.7, -1.9], [3.7, -1.9], [3.7, 2.6], [-3.7, 2.6]], a = P[k], b = P[(k + 1) % 4]; L.blob([mix(a[0], b[0], f), 3.12 + 0.05 * sin(i * 2.1), mix(a[1], b[1], f)], [0.6, 0.16, 0.42], 0.2); } for (const [x, z, r] of [[-1.4, 1.2, 1.0], [1.6, 0.6, 0.9], [0, -0.6, 1.1]]) L.blob([x, 3.14, z], [r, 0.2, r * 0.8], 0.3);
     // [where along the front, how long]
     for (const [x, l, r] of [[-3.9, 1.0, 0.2], [-3.45, 2.0, 0.3], [-3.05, 3.1, 0.5], [-2.6, 3.05, 0.42], [-2.2, 2.2, 0.26], [-1.5, 0.7, 0.18], [-0.6, 1.5, 0.17], [0.5, 0.6, 0.18], [1.2, 1.7, 0.2], [2.0, 2.0, 0.26], [2.5, 3.1, 0.48], [3.0, 3.05, 0.46], [3.45, 1.7, 0.26], [4.05, 0.7, 0.2]]) tongue(L, [x, 3.0, 3.06], l, r, { out: [0, 0.12], tip: 0.05, k: 0.3 });
     both((s) => times(5, (i) => tongue(L, [s * 4.24, 3.0, 2.2 - i * 0.95], L.R(0.5, 1.9), 0.18, { out: [s * 0.1, 0], tip: 0.1, k: 0.2 })));
     for (const [x, z, a, b] of [[-2.7, 3.75, 1.3, 0.75], [-1.4, 3.9, 1.3, 0.5], [2.9, 3.8, 1.5, 0.8], [1.7, 4.0, 1.1, 0.5]]) L.blob([x, 0.03, z], [a, 0.14, b], 0.25);
-    L.cast(g, { cell: 0.12, tris: 4600, T: 1.8, look: (p, n) => ivory(p, n).map((v, i) => v * [0.66, 0.65, 0.62][i]) });
+    L.cast(g, { cell: 0.12, tris: 4600, T: 1.8, look: (p, n) => ivory(p, n).map((v, i) => v * [0.62, 0.6, 0.55][i] * (0.78 + 0.3 * max(0, n[1]) + 0.12 * n[2])) });
     const M = new Lump(913); for (const [x, l] of [[-3.9, 0.5], [-3.3, 1.1], [-2.7, 0.4], [-2.1, 0.8]]) tongue(M, [x, 5.05, 2.42], l, 0.16, { out: [0, 0.04], tip: 0.08, k: 0.2 }); M.slab([-3.0, 5.3, 2.4], [2.3, 0.18, 0.2], 0.08, 0.15); M.slab([-1.7, 6.2, 2.1], [1.9, 0.14, 0.7], 0.06, 0.1); M.blob([-2.9, 5.6, 2.36], [0.6, 0.3, 0.12], 0.2); for (const [x, l] of [[-2.2, 0.9], [-1.7, 0.7], [-1.2, 0.5]]) tongue(M, [x, 6.2, 2.36], l, 0.13, { tip: 0.07 }); wax(g, M, 1300, 0.08);
   }, seat);
   make('halls', 'hallBailiffBell', (g) => {
     g.lathe([[3.3, 0], [3.5, 0.02], [3.56, 0.14], [3.5, 0.32], [3.32, 0.72], [3.02, 1.12], [2.74, 1.52], [2.46, 2.1], [2.3, 2.7], [2.17, 3.4], [2.06, 4.2], [2.0, 4.9], [1.98, 5.3], [1.88, 5.6], [1.55, 5.86], [1.0, 6.0], [0.7, 6.04], [0, 6.06]], { n: 48, ...bz }); g.lathe([[3.32, 0], [2.95, 0.7], [2.4, 1.5], [1.9, 3.4], [1.6, 5.2], [0, 5.6]], { n: 32, ...bz, c: 0.2 });
     for (const [y, r, k] of [[0.42, 3.46, 1], [0.6, 3.36, 0.7], [1.42, 2.84, 0.8], [1.6, 2.74, 1.1], [1.78, 2.64, 0.8], [4.5, 2.05, 1], [5.28, 2.0, 1.1], [5.5, 1.94, 0.7]]) g.lathe([[r - 0.06, y - 0.06 * k], [r + 0.07 * k, y - 0.03 * k], [r + 0.07 * k, y + 0.04 * k], [r - 0.06, y + 0.08 * k]], { n: 48, ...bz });
     // two stems that wind round one another between the hoops, a bud in every loop, and lettering lower down
-    { const W = 18, vine = (y, h, r, q, m) => rod(g, times(W * 6 + 1, (i) => { const a = (i / (W * 6)) * TAU, z = r + 0.035 * (i % 6 < 3 ? q : -q); return [sin(a) * z, y + q * h * sin((i / 6) * PI), cos(a) * z]; }), 0.042, 4, m); for (const q of [-1, 1]) vine(4.9, 0.25, 2.045, q, { ...bz, c: [1.15, 1.0, 0.74] }); times(W, (i) => { const a = ((i + 0.5) / W) * TAU; rivet(g, [sin(a) * 2.03, 4.9, cos(a) * 2.03], [sin(a), 0, cos(a)], 0.085, 'iron'); }); }
+    { const W = 18, vine = (y, h, r, q, m) => rod(g, times(W * 6 + 1, (i) => { const a = (i / (W * 6)) * TAU, z = r + 0.035 * (i % 6 < 3 ? q : -q); return [sin(a) * z, y + q * h * sin((i / 6) * PI), cos(a) * z]; }), 0.028, 4, m); for (const q of [-1, 1]) vine(4.9, 0.25, 2.045, q, { ...bz, c: [1.15, 1.0, 0.74] }); times(W, (i) => { const a = ((i + 0.5) / W) * TAU; rivet(g, [sin(a) * 2.03, 4.9, cos(a) * 2.03], [sin(a), 0, cos(a)], 0.085, 'iron'); }); }
     times(6, (i) => g.at({ r: [0, (i / 6) * TAU, 0] }, () => sweep(g, curve([[0, 5.95, 0.72], [0, 6.25, 0.86], [0, 6.6, 0.82], [0, 6.9, 0.52], [0, 6.98, 0.2]], 3), SQUARE(0.27, 0.24), { ...bz, up: [1, 0, 0] })));
     g.lathe([[0.36, 6.0], [0.3, 6.9], [0.36, 7.05], [0, 7.2]], { n: 10, ...bz }); both((s) => rod(g, times(13, (i) => { const a = (i / 12) * TAU; return [s * 0.45 + sin(a) * 0.22, 7.1 + cos(a) * 0.42, 0]; }), 0.1, 6, iron));
     rod(g, [[0, 5.4, 0], [0, -0.5, 0]], 0.16, 6); g.at({ p: [0, -1.75, 0] }, () => g.lathe([[0, 0], [0.24, 0.02], [0.2, 0.3], [0.18, 0.5], [0.46, 0.72], [0.55, 1.05], [0.42, 1.4], [0.2, 1.6]], { n: 24, ...bz, c: [0.4, 0.34, 0.3] }));
@@ -91,7 +93,7 @@ function press(make) {
   make('halls', 'hallBailiffBell', (g) => {
     const L = new Lump(921), R = [[0, 3.55], [0.5, 3.42], [1.1, 3.05], [1.6, 2.76], [2.1, 2.48], [2.7, 2.32], [3.3, 2.2]], at = (y) => { let i = 1; while (i < R.length - 1 && R[i][0] < y) i++; const [a, b] = [R[i - 1], R[i]]; return mix(a[1], b[1], clamp((y - a[0]) / (b[0] - a[0]))); };
     // a sheet of it over the right shoulder of the lip
-    for (const [a, y0, y1, w] of [[0.36, 0.9, 1.6, 0.2], [0.46, 0.5, 3.0, 0.24], [0.55, 0.3, 2.6, 0.3], [0.65, 0.15, 2.2, 0.32], [0.75, 0.1, 1.9, 0.32], [0.85, 0.1, 1.5, 0.3], [0.95, 0.1, 1.1, 0.26], [1.04, 0.1, 0.7, 0.2]]) L.run(times(8, (i) => { const y = mix(y0, y1, i / 7), r = at(y) - 0.05 - 0.1 * w / 0.3, b = a - 0.07 * sin(i * 1.3 + a * 9) * (i / 7); return [sin(b) * r, y, cos(b) * r]; }), (t) => w * mix(0.72, 0.3, t), 0.2);
+    for (const [a, y0, y1, w] of [[0.36, 0.9, 1.6, 0.2], [0.46, 0.5, 3.0, 0.24], [0.55, 0.3, 2.6, 0.3], [0.65, 0.15, 2.2, 0.32], [0.75, 0.1, 1.9, 0.32], [0.85, 0.1, 1.5, 0.3], [0.95, 0.1, 1.1, 0.26], [1.04, 0.1, 0.7, 0.2]]) L.run(times(8, (i) => { const y = mix(y0, y1, i / 7), r = at(y) - 0.0 - 0.06 * w / 0.3, b = a - 0.07 * sin(i * 1.3 + a * 9) * (i / 7); return [sin(b) * r, y, cos(b) * r]; }), (t) => w * mix(0.72, 0.3, t), 0.2);
     for (const [a, l, r] of [[0.4, 0.7, 0.12], [0.5, 1.2, 0.17], [0.58, 2.1, 0.2], [0.66, 1.1, 0.16], [0.74, 1.6, 0.15], [0.86, 0.9, 0.15], [1.02, 1.1, 0.16], [1.1, 0.7, 0.13]]) tongue(L, [sin(a) * 3.47, a < 0.45 ? 0.9 : 0.3, cos(a) * 3.47], l * 1.05, r, { out: [sin(a) * 0.08, cos(a) * 0.08], tip: 0.05, k: 0.18 });
     L.cast(g, { cell: 0.06, tris: 2200, T: 1.8, look: (p, n) => ivory(p, n).map((v, i) => v * [0.42, 0.39, 0.33][i] * (0.8 + 0.2 * sin(p[1] * 5 + p[0] * 7))) });
   }, seat);
@@ -181,18 +183,19 @@ function building(make) {
 // The bay between the two piers on the right: a slim shaft with a leafy head either side of a blind arch, a ledge with a pierced parapet over it. y: 0 is the floor
 function right(make) {
   make('halls', 'hallBailiffBay', (g) => {
-    const W = 3.2, S = 8.45, q = 0.92, A = pointed(q, S, 0.55), B = pointed(q + 0.42, S, 0.75), pts = (f) => times(13, (i) => f(i / 12).slice(0, 2));
+    const W = 3.2, S = 8.45, q = 0.66, A = pointed(q, S, 1.15), B = pointed(q + 0.36, S, 1.3), pts = (f) => times(13, (i) => f(i / 12).slice(0, 2));
     stack(g, [0, -0.98], [W, 0.7], 0, 7, { h: 1.2, len: 1.5, wild: 0.03, jog: 0.05, T: 5 }); g.box([0, 10.4, -0.8], [W, 4.2, 0.5], { ...D, T: 5, bevel: 0, c: 0.32 });
     const open = pts(A); plate(g, [[-W / 2, S], ...open, [W / 2, S], [W / 2, 12], [-W / 2, 12]], -0.62, -0.18, { ...D, T: 4, bevel: 0.06 });
     for (const [f, z, w, c] of [[A, -0.16, 0.24, 1.15], [B, -0.12, 0.3, 1.0]]) sweep(g, times(17, (i) => [...f(i / 16).slice(0, 2), z]), SQUARE(w, 0.3), { ...D, up: [0, 0, 1], cap: false, T: 2.4, c });
-    for (const [x, z, r] of [[-q - 0.12, 0.05, 0.27], [q + 0.12, 0.05, 0.27], [-q - 0.6, -0.18, 0.2], [q + 0.6, -0.18, 0.2]]) { foot(g, [x, z], r, 0.9); column(g, [x, z], r, 1.4, 7.25, 1.0, 12); slab(g, [x, 8.34, z], [r * 3.1, 0.2, r * 3.1], { c: 1.1 }); }
+    for (const [x, z, r] of [[-q - 0.12, 0.05, 0.27], [q + 0.12, 0.05, 0.27], [q + 0.55, -0.18, 0.2]]) { foot(g, [x, z], r, 0.9); column(g, [x, z], r, 1.4, 7.25, 1.0, 12); slab(g, [x, 8.34, z], [r * 3.1, 0.2, r * 3.1], { c: 1.1 }); }
+    for (const [x, z, r] of [[-1.32, 0.12, 0.34], [-1.75, -0.1, 0.24]]) { foot(g, [x, z], r, 0.9); column(g, [x, z], r, 1.4, 14.6, 1.1, 14); }
     slab(g, [0, 0.45, 0], [W, 0.9, 1.2], { cuts: 2, bevel: 0.08 });
     for (const [y, h, d] of [[12.0, 0.18, 1.1], [12.2, 0.24, 1.4], [12.44, 0.2, 1.7]]) slab(g, [0, y, -0.1], [W, h, d], { cuts: 2, c: 1.1 });
     times(4, (i) => { const c = (i - 1.5) * 0.76, P = pointed(0.24, 13.35, 0.4, c); plate(g, [[c - 0.38, 12.54], [c - 0.24, 12.54], ...times(9, (k) => P(k / 8).slice(0, 2)), [c + 0.24, 12.54], [c + 0.38, 12.54], [c + 0.38, 14.1], [c - 0.38, 14.1]], 0.3, 0.6, { ...D, T: 3, bevel: 0.03 }); }); slab(g, [0, 14.2, 0.45], [W, 0.24, 0.66], { cuts: 2, c: 1.1 });
     for (const x of [-1.3, -0.45, 0.45, 1.3]) slab(g, [x, 11.72, 0.25], [0.24, 0.5, 0.6], { bevel: 0.08 });
   }, o);
   // a column that stands free at the edge of the picture, and the first stones of what it carried
-  make('halls', 'hallBailiffShaft', (g) => { const r = 0.62; slab(g, [0, 0.2, 0], [2.0, 0.4, 2.0]); foot(g, [0, 0], r, 0.4); column(g, [0, 0], r, 0.95, 6.1, 1.15, 16); for (const [y, h, w] of [[7.32, 0.2, 1.75], [7.52, 0.24, 1.95]]) slab(g, [0, y, 0], [w, h, w]); times(5, (i) => slab(g, [0.06 * i * i * 0.4, 7.9 + i * 0.55, 0], [1.4, 0.54, 1.4], { c: g.R(0.8, 1) })); }, o);
+  make('halls', 'hallBailiffShaft', (g) => { const r = 0.62; slab(g, [0, 0.2, 0], [2.0, 0.4, 2.0]); foot(g, [0, 0], r, 0.4); column(g, [0, 0], r, 0.95, 6.1, 1.15, 16); for (const [y, h, w] of [[7.32, 0.2, 1.75], [7.52, 0.24, 1.95]]) slab(g, [0, y, 0], [w, h, w]); for (const [z, w] of [[0.3, 0.5], [-0.3, 0.5], [0, 0.8]]) sweep(g, times(12, (i) => { const a = (i / 11) * 1.2; return [6 * (1 - Math.cos(a)), 7.6 + 7 * sin(a), z]; }), SQUARE(w, 0.5), { ...D, up: [0, 0, 1], T: 2.6 }); }, o);
 }
 
 // Wax that was poured, not dripped: sheets of it as thick as a hand

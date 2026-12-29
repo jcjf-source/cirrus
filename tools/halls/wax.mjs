@@ -32,54 +32,59 @@ const FLOOR = { at: (x, y) => [x, -9, y], foot: () => [0, 0, 0, 1] };
 const SOFFIT = { at: (x, y, z) => [x, -y + 0.03, abs(z)], foot: (u) => [u, 0, 0, 1], hung: true };
 
 /* ---------- the wax ---------- */
-// candles: [x, z, thickness, height]. pools: [x, z, how wide] what lies on top. webs: [u, half width, how far down] the sheet between the points.
-// ice: [u, how long, how thick, out] the points. ties: [u, u2, y, r] threads from one to the next. creeks: lines on a floor
-function flow(g, { seed = 1, on = LEDGE, candles = [], pools = [], webs = [], ice = [], holes = [], creeks = [], thick = 0.05, top = 0.03, pale = 1, pleat = 0.11, cell = [0.022, 0.036, 0.022], tris = 2000, sides = 12 }) {
+// candles: [x, z, thickness, height]. pools: [x, z, how wide, how much wider than deep] what lies on top. webs: [u, half width, how far down, power] the sheet
+// the runs are joined by. runs: [u, how long, half width at the edge, how far it strays sideways, which candle it comes from, how far out of the wall]: what was
+// poured, one over another, from the foot of its candle over the edge and down to a round drop. holes: in the sheet. creeks: lines on a floor
+function flow(g, { seed = 1, on = LEDGE, candles = [], pools = [], webs = [], runs = [], holes = [], creeks = [], thick = 0.036, top = 0.042, pale = 1, skirt = 0, cell = [0.022, 0.036, 0.022], tris = 2000, sides = 12 }) {
   const R = rng(seed);
-  const I = ice.map(([u, len, r, out = 0], i) => { const [x, z, nx, nz] = on.foot(u); return { u, len, r, x, z, nx, nz, out, lean: R(-0.022, 0.022), w: R(TAU), i }; });
-  const web = (u) => { let d = -0.02; for (const [c, w, h, p = 1.35] of webs) { const t = 1 - abs(u - c) / w; if (t > 0) d = max(d, h * t ** p); } for (const q of I) { const t = 1 - abs(u - q.u) / (q.r * 2.4 + 0.035); if (t > 0) d = max(d, min(q.len * 0.6, 0.06 + q.r * 2.6) * t ** 0.7); } return d > 0 ? d * (1 + 0.3 * wave(u * 7, seed) + 0.12 * wave(u * 17, seed + 9)) : d; };
-  const body = (u) => { let b = 0; for (const [c, w, h] of webs) b = max(b, min(1, h) * ease(1, 0.1, abs(u - c) / w)); return b; };
-  // holes: [u, how far down the sheet it is, half width, half height]
+  const I = runs.map(([u, len, w, stray = 0, from, out = 0], i) => { const [x, z] = on.foot(u), c = candles[from], tip = 0.011 + w * 0.09; return { u, len, w, stray, out, x, z, tip, i, T: 0.03 + 0.36 * w, back: on === LEDGE ? (c ? c[1] - FACE : -0.12) : -0.12, to: c && on === LEDGE ? c[0] : u, lobes: w > 0.085 ? R(1.6, 2.3) : 0, a: R(TAU), bend: R(0.008, 0.02) }; });
+  const web = (u) => { let d = -0.02; for (const [c, w, h, p = 1] of webs) { const t = 1 - abs(u - c) / w; if (t > 0) d = max(d, h * t ** p); } for (const q of I) { const t = 1 - abs(u - q.u) / (q.w * 1.25 + 0.05); if (t > 0) d = max(d, min(q.len * 0.4, 0.05 + q.w * 1.1) * t ** 0.8); } return d > 0 ? d * (1 + 0.34 * wave(u * 6, seed) + 0.16 * wave(u * 15, seed + 9)) : d; };
   const H = holes.map(([u, k, w, h]) => [u, -web(u) * k, w, h]);
-  // folds: round on their backs, sharp between them; they wander and run together on the way down
-  const folds = (u, s) => { const q = u + 0.13 * wave(u * 3.7, seed + 10) + 0.05 * wave(s * 1.7 + 3, seed + 1, u * 2.3) + 0.02 * wave(s * 5, seed + 2, u * 3); const a = sin((PI * q) / pleat + 1.6 * wave(q * 3.1, seed + 3)), b = sin((PI * q) / (pleat * 0.56) + 2 * wave(q * 4.3, seed + 4)); return 0.72 * sqrt(a * a + 0.04) + 0.28 * sqrt(b * b + 0.1); };
-  // it lies round the foot of every candle, and has gathered on the lip above every point
-  pools = [...pools, ...candles.map(([x, z, r]) => [x, z, r * 2.3])];
-  if (on === LEDGE) pools = [...pools, ...I.map((q) => [q.u, FACE - 0.05, 0.09 + q.r, 1.1])];
-  const lies = (x, z) => { let f = -9; for (const [a, b, r, l = 1] of pools) { const q = 1 - hypot((x - a) / l, z - b) / r; f = f < -8 ? q : -melt(-f, -q, 0.35); } for (const { P, w } of creeks) for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], X = b[0] - a[0], Z = b[1] - a[1], t = clamp(((x - a[0]) * X + (z - a[1]) * Z) / (X * X + Z * Z)), q = 1 - hypot(x - a[0] - X * t, z - a[1] - Z * t) / w((i - 1 + t) / (P.length - 1)); f = f < -8 ? q : -melt(-f, -q, 0.35); } return f + (on === FLOOR ? 0.5 : 0.34) * wave(x * 5, seed + 5, z * (on === FLOOR ? 5 : 3.5)) + 0.12 * wave(x * 12, seed + 6, z * 9); };
+  // it lies round the foot of every candle, and has gathered on the lip above every run
+  pools = [...pools, ...candles.map(([x, z, r]) => [x, z, r * 2.1])];
+  if (on === LEDGE) pools = [...pools, ...I.map((q) => [q.u, FACE - 0.05, 0.07 + q.w * 1.1, 1.1])];
+  const lies = (x, z) => { let f = -9; for (const [a, b, r, l = 1] of pools) { const q = 1 - hypot((x - a) / l, z - b) / r; f = f < -8 ? q : -melt(-f, -q, 0.35); } for (const { P, w } of creeks) for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], X = b[0] - a[0], Z = b[1] - a[1], t = clamp(((x - a[0]) * X + (z - a[1]) * Z) / (X * X + Z * Z)), q = 1 - hypot(x - a[0] - X * t, z - a[1] - Z * t) / w((i - 1 + t) / (P.length - 1)); f = f < -8 ? q : -melt(-f, -q, 0.35); } return f + (on === FLOOR ? 0.5 : 0.4) * wave(x * 5, seed + 5, z * (on === FLOOR ? 5 : 3.5)) + 0.14 * wave(x * 12, seed + 6, z * 9); };
+  // lumps where it has cooled over what was there before, highest by the candles
+  const mound = (x, z) => { let m = 0; for (const [a, b, r, h] of candles) m = max(m, exp(-(((x - a) ** 2 + (z - b) ** 2) / (r * (on === FLOOR ? 2.4 : 2)) ** 2)) * min(1, 0.4 + h)); return m; };
   const skin = (x, z, u, s) => {
-    let a = -1, b = -1; const f = folds(u, s);
-    if (s < 0.04) { const l = lies(x, z); a = l > 0 ? top * (1 - exp(-l * 4)) * (0.8 + 0.25 * wave(x * 4, seed + 7, z * 4) + 0.25 * (f - 0.4) * ease(-0.3, 0, s)) : l * 0.4; }
-    if (s > -0.05) { const d = web(u), e = max(0, s) / max(d, 0.02); b = d > 0 && e < 1 ? (thick * mix(1.15, 0.7, min(1, s / 0.5)) + 0.05 * body(u) * (1 - e)) * (1 - e ** 3) * mix(0.8, 0.25 + 0.95 * f, ease(-0.04, 0.2, s)) : -max(0.02, (e - 1) * max(d, 0.02)) * 1.2; }
+    let a = -1, b = -1;
+    if (s < 0.04) { const l = lies(x, z); a = l > 0 ? on === FLOOR ? top * (1 - exp(-l * 9)) * (0.75 + 0.8 * exp(-(((l - 0.2) / 0.16) ** 2)) + 0.3 * wave(x * 3, seed + 7, z * 3)) + 0.075 * mound(x, z) * min(1, l * 3) : top * (1 - exp(-l * 4)) * max(0.35, 0.8 + 0.75 * wave(x * 4.5, seed + 7, z * 5) + 0.3 * wave(x * 11, seed + 12, z * 8)) + 0.06 * mound(x, z) * min(1, l * 3) : l * 0.4; }
+    if (s > -0.05) { const d = web(u), e = max(0, s) / max(d, 0.02); b = d > 0 && e < 1 ? thick * (1.1 - 0.35 * e) * (1 - e ** 5) * (1 + 0.35 * wave(u * 9 + 0.8 * wave(s * 3, seed + 3), seed + 2, s * 1.6)) : -max(0.02, (e - 1) * max(d, 0.02)) * 1.2; }
     return s <= -0.05 ? a : s >= 0.04 ? b : mix(a, b, ease(-0.05, 0.04, s));
+  };
+  // how far it is to one run. Broad and flat at the edge, with a few round ridges down its back; narrow and round further down; a drop at its end
+  const run = (q, u, s, n) => {
+    const k = clamp(s / q.len), v = max(0, s), up = s < 0 ? clamp(s / q.back) : 0, end = s > q.len - q.tip * 2.2 ? (s - q.len) / 2.2 + q.tip : s < q.back ? q.back - s : 0;
+    const du = u - (s < 0 ? mix(q.u, q.to, up) : q.u + q.stray * ease(0, 0.75, k) + q.bend * sin(v * 4.5 + q.a) * min(1, v * 3)); if (abs(du) > q.w * 1.6 + 0.12) return 9;
+    let w = (q.tip + (q.w - q.tip) * (1 - k) ** 1.1 + q.w * 0.35 * exp(-v / 0.07)) * (1 + 0.17 * wave(v * 6 + q.i * 7, seed + 4) * (1 - k * 0.5)) * (1 - 0.35 * up); if (skirt) w *= 1 + skirt * ease(0.25, 1, k) * min(1, q.w * 7); w += q.tip * 0.45 * exp(-(((q.len - v) / q.tip / 1.5 - 1.5) ** 2));
+    let t = w * q.T / hypot(w, q.T) * (s < 0 ? mix(1, 0.75, up) : 1); if (q.lobes) t *= 1 + 0.24 * cos(PI * q.lobes * (du / w) + 1.4 * wave(v * 2.2 + q.i, seed + 8) + q.a) * clamp((w - 0.035) / 0.05);
+    const c = on.hung ? 0 : t * mix(0.15, 0.65, ease(0.35, 0.9, k)) * (s < 0 ? 0 : 1), X = du / w, N = (n - c) / t, E = end / q.tip, l = hypot(X, N, E); return l < 0.35 ? -0.65 * min(w, t) : ((l - 1) * l) / hypot(X / w, N / t, E / q.tip);
   };
   const C = candles.map(([x, z, r, h]) => ({ x, z, r, h, a: R(TAU), b: R(TAU), runs: times(5, (k) => [((k + R(0.8)) / 5) * TAU, h * R(0.35, 0.92), R(0.16, 0.3)]) }));
   const field = (x, y, z) => {
     const [u, s, n] = on.at(x, y, z); let d;
     const t = skin(x, z, u, s); d = on.hung ? n - t * 1.5 : max(n - t, -n - 0.035);
-    if (on.hung) d = max(d, y - 0.03);
     if (s > 0) for (const [c, Y, w, h] of H) d = -melt(-d, hypot((u - c - (y - Y) * 0.06) / w, (y - Y) / h) * w - w, 0.03);
-    for (const q of I) {
-      const v = max(-y - q.r * 0.5, 0), k = v / q.len; if (k > 1.15) continue; const X = x - q.x, Z = z - q.z, bend = q.lean * k + 0.014 * sin(v * 5 + q.w), du = X * q.nz - Z * q.nx - bend; if (abs(du) > 0.32) continue;
-      const kk = min(1, k), r = q.r * (0.66 * (1 - kk) ** 0.62 + 0.55 * exp(-v / (0.05 + q.len * 0.12))) * (1 + 0.1 * sin(v * 11 + q.w * 2) * (1 - kk)) + 0.008, dn = X * q.nx + Z * q.nz - (on.hung ? q.out : r * 0.62 + q.out * min(1, v * 4) - 0.02), e = hypot(du, dn, k > 1 ? (k - 1) * q.len : 0, y > -q.r * 0.5 ? y + q.r * 0.5 : 0) - r;
-      d = melt(d, e, 0.045);
-    }
+    if (s > -0.6 && n < 0.32) { let r = 9; for (const q of I) if (s < q.len + 0.12 && s > q.back - 0.1) r = melt(r, run(q, u, s, on.hung ? z - q.out : n - q.out * min(1, max(0, s) * 4)), 0.02); d = melt(d, on.hung ? r : max(r, -n - 0.035), 0.05); }
+    if (on.hung) d = max(d, y - 0.03);
     for (const c of C) {
-      const X = x - c.x, Z = z - c.z, q = hypot(X, Z); if (q > c.r * 4.5 || y > c.h) continue; const a = atan2(X, Z), foot = exp(-max(0, y) / (c.r * 0.95));
-      let r = c.r * (0.93 + 0.12 * ease(c.h * 0.7, c.h * 0.1, y) + foot * (0.55 + 0.28 * sin(3 * a + c.a) + 0.2 * sin(6 * a + c.b))); for (const [w, h, m] of c.runs) { const e = abs(((a - w + PI * 5) % TAU) - PI) / 0.42; if (e < 1) r += c.r * (m * 0.8 + 0.1) * (1 - e * e) ** 1.5 * ease(h + 0.03, h - 0.06, y); }
-      d = melt(d, max((q - r) * 0.85, y - c.h * 0.94, -y - 0.03), 0.075);
+      const X = x - c.x, Z = z - c.z, q = hypot(X, Z); if (q > c.r * 4.5 || y > c.h) continue; const a = atan2(X, Z), foot = exp(-max(0, y) / min(c.r * 1.05, c.h * 0.3));
+      let r = c.r * (0.94 + 0.1 * ease(c.h * 0.7, c.h * 0.1, y) + foot * (0.6 + 0.26 * sin(3 * a + c.a) + 0.2 * sin(5 * a + c.b))); for (const [w, h, m] of c.runs) { const e = abs(((a - w + PI * 5) % TAU) - PI) / 0.42; if (e < 1) r += c.r * (m * 0.8 + 0.1) * (1 - e * e) ** 1.5 * ease(h + 0.03, h - 0.06, y); }
+      d = melt(d, max((q - r) * 0.85, y - c.h * 0.94, -y - 0.03), 0.06);
     }
     return d;
   };
   // where to look for it
-  const xs = [...I.flatMap((q) => [q.x - q.r - 0.1, q.x + q.r + 0.1]), ...pools.flatMap(([x, , r, l = 1]) => [x - r * l * 1.25, x + r * l * 1.25]), ...creeks.flatMap(({ P, w }) => P.flatMap(([x], i) => [x - w(i / (P.length - 1)) * 1.4, x + w(i / (P.length - 1)) * 1.4]))],
-    zs = [...I.flatMap((q) => [q.z - 0.14, q.z + 0.16 + abs(q.out)]), ...pools.flatMap(([, z, r]) => [z - r * 1.25, z + r * 1.25]), ...creeks.flatMap(({ P, w }) => P.flatMap(([, z], i) => [z - w(i / (P.length - 1)) * 1.4, z + w(i / (P.length - 1)) * 1.4]))],
-    lo = [min(...xs), min(-0.08, ...I.map((q) => -q.len - 0.12)), min(...zs)], hi = [max(...xs), max(0.12, ...C.map((q) => q.h + 0.03)), max(...zs)];
+  const wide = (q) => q.w * (1.3 + skirt) + 0.06, xs = [...I.flatMap((q) => [q.x - wide(q) + min(0, q.stray), q.x + wide(q) + max(0, q.stray)]), ...pools.flatMap(([x, , r, l = 1]) => [x - r * l * 1.4, x + r * l * 1.4]), ...creeks.flatMap(({ P, w }) => P.flatMap(([x], i) => [x - w(i / (P.length - 1)) * 1.4, x + w(i / (P.length - 1)) * 1.4]))],
+    zs = [...I.flatMap((q) => [q.z - 0.14, q.z + 0.2 + abs(q.out)]), ...pools.flatMap(([, z, r]) => [z - r * 1.4, z + r * 1.4]), ...creeks.flatMap(({ P, w }) => P.flatMap(([, z], i) => [z - w(i / (P.length - 1)) * 1.4, z + w(i / (P.length - 1)) * 1.4]))],
+    lo = [min(...xs), min(-0.08, ...I.map((q) => -q.len - 0.12)), min(...zs)], hi = [max(...xs), max(0.16, ...C.map((q) => q.h + 0.03)), max(...zs)];
   // near a flame the wax is warm and lets its light through
   const warm = (p) => { let k = 0; for (const c of C) k = max(k, exp(-((p[0] - c.x) ** 2 + (p[2] - c.z) ** 2) / (c.r * 2.1) ** 2 - (max(0, c.h * 0.85 - p[1]) / (0.12 + c.h * 0.5)) ** 2)); return [1 + 0.75 * k, 1 + 0.36 * k, 1 - 0.12 * k]; };
-  // the hollow of a fold is darker than the light in the game would make it
-  const hollow = (x, y, z) => { const [u, s] = on.at(x, y, z); return s < -0.25 || on === FLOOR ? 0 : clamp((0.78 - folds(u, s)) * 1.8) * mix(0.4 * ease(-0.2, 0, s), 1, ease(0, 0.3, s)) * (webs.length && s > web(u) ? 0.25 : 1); };
-  cast(g, field, lo, hi, cell, tris, on, warm, hollow, (x, y, z) => { const [u, s] = on.at(x, y, z); return on === FLOOR ? 0.35 * clamp(wave(x * 6, seed + 8, z * 6)) : ease(0.55, 0.95, folds(u, s)) * ease(-0.2, 0.5, wave(u * 6, seed + 11)) * exp(-(((s - 0.02) / 0.13) ** 2)); }, pale); const from = g.p.length;
+  // where one run lies against the next there is a line of shade, deeper than the light in the game would make it
+  const hollow = (x, y, z) => { if (on === FLOOR) return 0; const [u, s, n] = on.at(x, y, z); let a = 9, b = 9; for (const q of I) if (s < q.len && s > q.back) { const d = run(q, u, s, on.hung ? z - q.out : n); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b > 1 ? 0 : 0.75 * exp(-(((b - a) / 0.016) ** 2)) * ease(-0.2, 0.05, s); };
+  // the backs of the runs shine, most of all where they turn over the edge
+  const sheen = (x, y, z) => { const [u, s, n] = on.at(x, y, z); if (on === FLOOR) return 0.35 * clamp(wave(x * 6, seed + 8, z * 6)); let a = 9; for (const q of I) if (s < q.len && s > q.back) a = min(a, run(q, u, s, n + q.T * 0.3)); return clamp(-a / 0.02) * (0.35 + 0.65 * exp(-(((s - 0.02) / 0.15) ** 2))) * ease(-0.5, 0.5, wave(u * 6, seed + 11, s * 3)); };
+  cast(g, field, lo, hi, cell, tris, on, warm, hollow, sheen, pale);
   for (const c of C) taper(g, c, sides, warm);
 }
 
@@ -121,7 +126,7 @@ function cast(g, f, lo, hi, c, tris, on, warm, hollow, sheen, pale) {
   for (let k = 0; k < 2; k++) { const was = A.slice(); for (const [v, L] of near) { const m = [0, 0, 0, 0]; for (const q of L) for (let h = 0; h < 4; h++) m[h] += was[q * 4 + h] / L.size; const n = unit([0, 1, 2].map((h) => was[v * 4 + h] * 0.5 + m[h] * 0.5)); A.set([...n, was[v * 4 + 3] * 0.85 + m[3] * 0.15], v * 4); } }
   for (const v of J) {
     if (!to.has(v)) {
-      const p = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]], m = [A[v * 4], A[v * 4 + 1], A[v * 4 + 2]], shut = A[v * 4 + 3], thin = clamp((f(p[0] - m[0] * 0.035, p[1] - m[1] * 0.035, p[2] - m[2] * 0.035) + 0.022) / 0.03);
+      const p = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]], m = [A[v * 4], A[v * 4 + 1], A[v * 4 + 2]], shut = A[v * 4 + 3] * (1 - 0.6 * clamp((warm(p)[0] - 1) / 0.6)), thin = clamp((f(p[0] - m[0] * 0.035, p[1] - m[1] * 0.035, p[2] - m[2] * 0.035) + 0.022) / 0.03);
       to.set(v, g.v(p, m, SPOT(g), { c: ivory(tint(p, m, shut, thin, sheen(...p)).map((v, i) => v * pale * warm(p)[i] * (1 + 0.09 * wave((p[0] - p[2]) * 19, 5, p[1] * 1.6 + p[2] * 2)))) }));
     }
   }
@@ -131,8 +136,8 @@ function cast(g, f, lo, hi, c, tris, on, warm, hollow, sheen, pale) {
 // The game takes a warm bright brown for gilding (js/gfx.js, METAL), so no wax may be redder than this
 const ivory = ([r, g, b]) => [r, max(g, r * 0.84), max(b, r * 0.77)];
 const tint = (p, m, shut, thin, sheen) => {
-  const low = clamp(-p[1] / 1.6) ** 0.7, w = clamp(shut * 1.15), k = mix(1, 0.27, w) * mix(1, 0.74, clamp(m[1])) * mix(1, 0.92, low) * (1 + 0.12 * thin) + 0.14 * max(0, m[1] * 0.6 + m[2] * 0.8) ** 8 * (1 - w) * (1 - low) + 0.34 * sheen * (1 - w);
-  return [0.68 * k * mix(1, 0.94, low), 0.665 * k * mix(1, 0.94, w), 0.72 * k * mix(1, 0.78, w) * mix(1, 1.1, low)];
+  const low = clamp(-p[1] / 1.6) ** 0.7, w = clamp(shut * 1.15), k = mix(1, 0.27, w) * (1 + 0.06 * max(0, m[1] * 0.5 + m[2] * 0.7)) * mix(1, 0.92, low) * (1 + 0.12 * thin) + 0.14 * max(0, m[1] * 0.6 + m[2] * 0.8) ** 8 * (1 - w) * (1 - low) + 0.34 * sheen * (1 - w);
+  return [0.68 * k * mix(1, 0.94, low), 0.665 * k * mix(1, 0.9, w), 0.72 * k * mix(1, 0.66, w) * mix(1, 1.1, low)];
 };
 
 /* ---------- the pieces ---------- */
@@ -140,49 +145,49 @@ const o = { part: 'main', origin: 'base', deep: 0, ground: false };
 
 export const HALLS = [(make) => {
   const flowing = (name, spec) => make('halls', name, (g) => flow(g, spec), o);
-  // one great tongue a little left of the middle under the tallest candle
-  flowing('hallFlowRailA', { seed: 11, tris: 2300,
+  // one great fall a little left of the middle, under the tallest candle; what came from the others is short beside it
+  flowing('hallFlowRailA', { seed: 11, tris: 2550,
     candles: [[-0.18, 0.02, 0.125, 0.66], [0.24, 0.06, 0.1, 0.3], [-0.62, -0.02, 0.075, 0.26], [0.62, -0.04, 0.07, 0.2]],
-    pools: [[-0.2, 0.02, 0.36, 1.6], [0.45, 0.03, 0.28, 1.5], [-0.72, 0.05, 0.24, 1.3], [0.85, 0.12, 0.18, 1.6]],
-    webs: [[-0.16, 0.47, 1.24, 0.88], [0.2, 0.34, 0.46, 1], [-0.62, 0.34, 0.2, 1], [0.6, 0.34, 0.19, 1]],
-    ice: [[-0.2, 2.1, 0.112], [-0.05, 1.6, 0.079], [-0.34, 1.35, 0.073], [-0.45, 0.72, 0.059], [0.12, 1, 0.073], [0.27, 1.25, 0.066], [0.4, 0.5, 0.046], [0.56, 0.85, 0.055], [0.7, 0.24, 0.04], [0.88, 0.42, 0.045], [1.03, 0.16, 0.034], [-0.6, 0.4, 0.046], [-0.73, 0.95, 0.061], [-0.88, 0.3, 0.04], [-1, 0.18, 0.034]], holes: [[-0.29, 0.62, 0.03, 0.13], [0.06, 0.72, 0.028, 0.1]] });
-  // two that ran down side by side with the bare stone between them, the right one the longer; the candles crowd over the right one
-  flowing('hallFlowRailB', { seed: 23, tris: 2200,
+    pools: [[-0.2, 0.02, 0.34, 1.6], [0.4, 0.03, 0.22, 1.5], [-0.7, 0.03, 0.2, 1.4], [0.85, 0.1, 0.15, 1.6]],
+    webs: [[-0.16, 0.36, 1.15, 0.62], [0.24, 0.2, 0.42, 0.7], [-0.66, 0.2, 0.2, 0.7]],
+    runs: [[-0.17, 2.1, 0.17, 0.03, 0], [-0.37, 1.12, 0.125, 0.08, 0], [0.03, 1.5, 0.11, -0.05, 0], [0.24, 0.95, 0.12, -0.04, 1], [0.41, 0.36, 0.05, 0, 1], [-0.52, 0.5, 0.05, 0.04, 2], [-0.68, 0.86, 0.09, 0, 2], [-0.98, 0.2, 0.06], [0.64, 0.3, 0.09, 0, 3], [0.78, 0.74, 0.055, -0.02, 3], [1.02, 0.17, 0.045]], holes: [[-0.27, 0.72, 0.03, 0.13], [0.13, 0.8, 0.03, 0.11]] });
+  // two falls with the bare stone between them, the right one the longer; the candles crowd over the right one
+  flowing('hallFlowRailB', { seed: 23, tris: 2500,
     candles: [[0.5, 0.0, 0.13, 0.5], [0.24, -0.06, 0.085, 0.34], [0.78, 0.05, 0.08, 0.24], [-0.5, 0.0, 0.1, 0.42], [-0.76, 0.04, 0.075, 0.17]],
-    pools: [[0.5, 0.0, 0.36, 1.25], [-0.55, 0.03, 0.3, 1.35], [0.0, 0.06, 0.16, 1.7], [0.95, 0.1, 0.14, 1.3]],
-    webs: [[0.52, 0.36, 0.82, 0.8], [-0.56, 0.34, 0.38, 0.88], [0.02, 0.22, 0.09, 1]],
-    ice: [[0.5, 1.5, 0.103], [0.63, 1.12, 0.073], [0.38, 0.95, 0.077], [0.76, 0.55, 0.053], [0.25, 0.46, 0.048], [0.9, 0.86, 0.053], [1.01, 0.2, 0.034], [0.1, 0.2, 0.032], [-0.1, 0.32, 0.037], [-0.3, 0.26, 0.04], [-0.44, 0.7, 0.066], [-0.57, 0.92, 0.074], [-0.7, 0.42, 0.048], [-0.83, 0.62, 0.048], [-0.94, 0.2, 0.032]], holes: [[0.44, 0.7, 0.026, 0.1], [-0.51, 0.6, 0.024, 0.07]] });
-  // a low even crust with a fringe under it, that gathers into one long run at its right end
-  flowing('hallFlowRailC', { seed: 37, tris: 2300,
+    pools: [[0.5, 0.0, 0.34, 1.25], [-0.6, 0.03, 0.27, 1.35], [0.0, 0.0, 0.14, 1.7], [0.95, 0.1, 0.12, 1.3]],
+    webs: [[0.52, 0.3, 0.86, 0.6], [-0.58, 0.24, 0.4, 0.7]],
+    runs: [[0.52, 1.5, 0.16, 0.03, 0], [0.35, 0.92, 0.12, 0.05, 0], [0.7, 1.12, 0.11, -0.05, 2], [0.88, 0.5, 0.06, 0.01, 2], [1.02, 0.16, 0.05], [0.17, 0.26, 0.05, 0, 1], [-0.47, 0.6, 0.13, -0.04, 3], [-0.62, 0.98, 0.1, 0.02, 3], [-0.79, 0.3, 0.08, 0, 4], [-0.92, 0.55, 0.05, 0.02, 4]], holes: [[0.43, 0.76, 0.026, 0.11]] });
+  // short runs side by side, hardly two of a size, that gather into one long fall at the right end
+  flowing('hallFlowRailC', { seed: 37, tris: 2750,
     candles: [[-0.92, 0.0, 0.08, 0.3], [-0.6, 0.05, 0.095, 0.5], [-0.3, -0.04, 0.07, 0.18], [0.1, 0.02, 0.08, 0.27], [0.55, -0.02, 0.12, 0.58], [0.82, 0.06, 0.08, 0.22]],
-    pools: [[-0.75, 0.03, 0.3, 1.6], [-0.1, 0.05, 0.25, 1.9], [0.65, 0.02, 0.34, 1.5], [1.12, 0.12, 0.14, 1.2]],
-    webs: [[-0.5, 0.84, 0.19, 0.48], [0.72, 0.4, 0.78, 0.92], [0.25, 0.34, 0.13, 1]],
-    ice: [[-1.12, 0.22, 0.034], [-0.99, 0.5, 0.048], [-0.86, 0.3, 0.042], [-0.72, 0.66, 0.055], [-0.6, 0.36, 0.045], [-0.47, 0.24, 0.037], [-0.33, 0.5, 0.048], [-0.17, 0.3, 0.04], [0, 0.42, 0.045], [0.15, 0.16, 0.032], [0.3, 0.36, 0.045], [0.45, 0.6, 0.055], [0.57, 0.92, 0.066], [0.7, 1.85, 0.099], [0.83, 1.25, 0.071], [0.95, 0.66, 0.055], [1.1, 0.34, 0.04]], holes: [[0.76, 0.66, 0.028, 0.11], [0.63, 0.6, 0.022, 0.07]] });
-  // under the rim of a terrace: a curtain in two waves, each with a point as long as two men
-  flowing('hallFlowLongA', { seed: 41, tris: 2100, cell: [0.026, 0.045, 0.026], pleat: 0.14, thick: 0.065, sides: 10,
+    pools: [[-0.75, 0.03, 0.27, 1.5], [-0.05, 0.0, 0.2, 1.9], [0.65, 0.02, 0.32, 1.4], [1.1, 0.1, 0.13, 1.3]],
+    webs: [[-0.66, 0.36, 0.3, 0.6], [0.7, 0.32, 0.95, 0.62], [0.1, 0.18, 0.12, 0.8]],
+    runs: [[-1.14, 0.18, 0.06], [-0.93, 0.62, 0.09, 0.03, 0], [-0.74, 0.34, 0.1, -0.02, 1], [-0.57, 0.86, 0.12, 0.02, 1], [-0.4, 0.3, 0.06, 0, 2], [0.02, 0.22, 0.08, 0, 3], [0.17, 0.56, 0.07, 0, 3], [0.5, 0.95, 0.12, 0.06, 4], [0.68, 1.83, 0.16, 0.02, 4], [0.87, 1.15, 0.11, -0.04, 5], [1.03, 0.4, 0.06, 0, 5], [1.17, 0.16, 0.04]], holes: [[0.6, 0.72, 0.028, 0.12]] });
+  // under the rim of a terrace: two great falls, each to a point as long as two men, with a scalloped rim between them
+  flowing('hallFlowLongA', { seed: 41, tris: 2650, cell: [0.026, 0.045, 0.026], thick: 0.045, sides: 10,
     candles: [[-1.45, 0.0, 0.1, 0.34], [-1.1, 0.03, 0.14, 0.7], [-0.75, -0.08, 0.09, 0.28], [-0.2, 0.04, 0.08, 0.2], [0.5, -0.03, 0.1, 0.42], [0.85, 0.05, 0.13, 0.55], [1.25, -0.02, 0.085, 0.24]],
-    pools: [[-1.15, 0.0, 0.4, 1.7], [-0.2, 0.05, 0.26, 2.0], [0.85, 0.0, 0.4, 1.7], [-1.8, 0.12, 0.15, 1.3], [1.7, 0.1, 0.17, 1.4]],
-    webs: [[-1.05, 0.7, 1.56, 0.96], [0.85, 0.55, 1.05, 0.88], [0, 1, 0.27, 0.56], [1.45, 0.45, 0.27, 1], [-1.6, 0.45, 0.36, 1]],
-    ice: [[-1.08, 3.35, 0.145], [-0.9, 2.3, 0.106], [-1.27, 2.05, 0.099], [-1.42, 1.1, 0.073], [-0.73, 1.35, 0.079], [-1.58, 1.6, 0.069], [-1.75, 0.5, 0.048], [-1.92, 0.24, 0.04], [-0.55, 0.62, 0.059], [-0.38, 1, 0.059], [-0.2, 0.4, 0.045], [0, 0.75, 0.058], [0.18, 0.34, 0.045], [0.36, 0.95, 0.066], [0.52, 0.6, 0.059], [0.68, 1.5, 0.082], [0.85, 2.5, 0.125], [1.02, 1.8, 0.092], [1.2, 0.8, 0.063], [1.38, 1.25, 0.061], [1.56, 0.4, 0.045], [1.75, 0.65, 0.048], [1.92, 0.2, 0.034]], holes: [[-1.17, 0.6, 0.04, 0.17], [-0.98, 0.78, 0.034, 0.14], [0.77, 0.7, 0.034, 0.12]] });
-  // and one that hangs from its left side, shorter and shorter to the right
-  flowing('hallFlowLongB', { seed: 59, tris: 2100, cell: [0.026, 0.045, 0.026], pleat: 0.14, thick: 0.065, sides: 10,
+    pools: [[-1.15, 0.0, 0.38, 1.6], [-0.2, 0.02, 0.2, 1.8], [0.85, 0.0, 0.36, 1.6], [-1.8, 0.1, 0.13, 1.3], [1.7, 0.08, 0.15, 1.4]],
+    webs: [[-1.06, 0.5, 1.75, 0.62], [0.85, 0.42, 1.25, 0.62], [-1.5, 0.3, 0.45, 0.7], [-0.2, 0.25, 0.16, 0.7], [1.3, 0.25, 0.3, 0.7]],
+    runs: [[-1.08, 3.35, 0.23, 0.03, 1], [-1.33, 1.9, 0.17, 0.11, 1], [-0.84, 2.3, 0.16, -0.09, 2], [-1.52, 1.05, 0.14, 0.03, 0], [-1.72, 0.34, 0.09, 0, 0], [-1.9, 0.62, 0.05], [-0.64, 0.7, 0.1, 0.02, 2], [-0.28, 0.26, 0.12, 0, 3], [-0.1, 0.95, 0.08, 0, 3], [0.46, 0.75, 0.12, 0.03, 4], [0.65, 1.55, 0.16, 0.08, 4], [0.87, 2.5, 0.2, 0.02, 5], [1.09, 1.3, 0.14, -0.06, 5], [1.3, 0.42, 0.11, 0, 6], [1.45, 0.85, 0.065, 0, 6], [1.8, 0.22, 0.07]], holes: [[-1.2, 0.66, 0.045, 0.19], [-0.95, 0.8, 0.036, 0.15], [0.76, 0.78, 0.036, 0.14]] });
+  // and one whose two falls are of very different weight, with next to nothing at its right
+  flowing('hallFlowLongB', { seed: 59, tris: 2600, cell: [0.026, 0.045, 0.026], thick: 0.045, sides: 10,
     candles: [[-1.5, 0.02, 0.12, 0.48], [-1.2, -0.06, 0.085, 0.26], [-0.4, 0.0, 0.14, 0.62], [-0.05, 0.05, 0.09, 0.32], [0.6, -0.02, 0.08, 0.2], [1.3, 0.02, 0.1, 0.38]],
-    pools: [[-1.35, 0.0, 0.38, 1.6], [-0.3, 0.02, 0.4, 1.6], [0.7, 0.06, 0.25, 1.9], [1.4, 0.03, 0.3, 1.5]],
-    webs: [[-0.35, 0.84, 1.37, 1.08], [-1.4, 0.55, 0.82, 1], [0.6, 0.79, 0.32, 0.64], [1.35, 0.45, 0.42, 1]],
-    ice: [[-1.92, 0.3, 0.04], [-1.77, 0.75, 0.055], [-1.6, 1.25, 0.074], [-1.42, 2.2, 0.106], [-1.26, 1.45, 0.077], [-1.1, 0.7, 0.059], [-0.94, 1, 0.059], [-0.78, 0.55, 0.053], [-0.62, 1.7, 0.087], [-0.46, 2.35, 0.106], [-0.28, 3, 0.132], [-0.12, 1.75, 0.087], [0.05, 1.1, 0.073], [0.22, 1.4, 0.066], [0.4, 0.5, 0.05], [0.58, 0.85, 0.059], [0.75, 0.36, 0.042], [0.92, 0.55, 0.048], [1.1, 0.25, 0.04], [1.26, 0.8, 0.061], [1.42, 1.15, 0.069], [1.58, 0.5, 0.048], [1.75, 0.3, 0.04], [1.9, 0.5, 0.04]], holes: [[-0.37, 0.7, 0.038, 0.17], [-0.54, 0.62, 0.032, 0.11], [-1.34, 0.62, 0.03, 0.09]] });
-  // from a soffit: nothing but points, and the web they come out of. It goes 0.03 up into the stone
-  flowing('hallFlowIcicles', { seed: 61, on: SOFFIT, pale: 1.15, tris: 1600, cell: [0.02, 0.045, 0.02], pleat: 0.13, thick: 0.05,
-    webs: [[-0.12, 0.36, 0.62, 0.88], [0.35, 0.3, 0.34, 1], [-0.55, 0.2, 0.16, 1], [0, 0.72, 0.09, 0.4]],
-    ice: [[-0.7, 0.2, 0.027, 0], [-0.58, 0.52, 0.04, 0.02], [-0.46, 0.26, 0.031, -0.05], [-0.34, 0.85, 0.054, -0.02], [-0.22, 0.6, 0.047, 0.05], [-0.1, 1.76, 0.084, 0], [0.03, 1.15, 0.06, -0.04], [0.14, 0.45, 0.04, 0.05], [0.25, 0.32, 0.036, -0.03], [0.36, 0.98, 0.056, 0.01], [0.47, 0.6, 0.043, -0.05], [0.58, 0.24, 0.029, 0.03], [0.69, 0.42, 0.031, 0]], holes: [[-0.03, 0.6, 0.024, 0.07]] });
-  // over a square pedestal, down its front and both sides
-  flowing('hallFlowPost', { seed: 71, on: POST(0.4), tris: 2100, pleat: 0.12,
+    pools: [[-1.38, 0.0, 0.34, 1.5], [-0.25, 0.02, 0.38, 1.5], [0.65, 0.04, 0.2, 1.8], [1.4, 0.03, 0.26, 1.5]],
+    webs: [[-0.27, 0.52, 1.6, 0.65], [-1.45, 0.34, 0.85, 0.65], [0.62, 0.25, 0.16, 0.7], [1.36, 0.28, 0.42, 0.7]],
+    runs: [[-1.92, 0.2, 0.07], [-1.68, 0.8, 0.12, 0.03, 0], [-1.46, 2.1, 0.17, 0.03, 0], [-1.25, 0.95, 0.13, -0.05, 1], [-1.04, 0.35, 0.06, 0, 1], [-0.68, 0.75, 0.1, 0.05, 2], [-0.5, 2.0, 0.17, 0.09, 2], [-0.27, 3.0, 0.21, 0.02, 2], [-0.02, 1.6, 0.17, -0.07, 3], [0.2, 0.9, 0.09, 0, 3], [0.54, 0.24, 0.11, 0, 4], [0.72, 0.7, 0.06, 0.01, 4], [1.22, 0.45, 0.12, 0.02, 5], [1.4, 1.15, 0.13, 0, 5], [1.6, 0.36, 0.08], [1.86, 0.18, 0.06]], holes: [[-0.37, 0.76, 0.04, 0.18], [-0.12, 0.7, 0.036, 0.14]] });
+  // from a soffit: a torn sheet and what hangs from it. It goes 0.03 up into the stone
+  flowing('hallFlowIcicles', { seed: 61, on: SOFFIT, pale: 1.15, tris: 1850, cell: [0.02, 0.045, 0.02], thick: 0.04,
+    webs: [[-0.12, 0.3, 0.75, 0.62], [0.36, 0.2, 0.34, 0.7], [-0.58, 0.15, 0.14, 0.7]],
+    runs: [[-0.66, 0.2, 0.05, 0, null, 0], [-0.52, 0.55, 0.05, 0.02, null, 0.02], [-0.28, 0.95, 0.095, 0.07, null, -0.025], [-0.1, 1.72, 0.125, 0.02, null, 0], [0.07, 0.8, 0.09, -0.04, null, 0.025], [0.22, 0.28, 0.05, 0, null, -0.02], [0.37, 1.02, 0.095, 0.01, null, 0], [0.52, 0.38, 0.06, 0, null, 0.02], [0.69, 0.16, 0.04, 0, null, 0]], holes: [[-0.02, 0.72, 0.026, 0.1]] });
+  // over a square pedestal: runs that cling to its front and sides and broaden into a skirt on their way down
+  flowing('hallFlowPost', { seed: 71, on: POST(0.4), tris: 2400, skirt: 0.75,
     candles: [[-0.08, 0.02, 0.13, 0.6], [0.2, 0.14, 0.095, 0.32], [-0.22, 0.24, 0.075, 0.18]],
-    pools: [[0, 0.02, 0.44], [-0.26, 0.26, 0.26], [0.28, 0.25, 0.25], [-0.3, -0.12, 0.2], [0.3, -0.1, 0.2]],
-    webs: [[-0.1, 0.4, 0.75, 1.1], [0.42, 0.3, 0.45], [0.75, 0.3, 0.6], [-0.7, 0.4, 0.35, 0.8]],
-    ice: [[-0.12, 1.5, 0.091], [0.02, 1, 0.067], [-0.25, 0.8, 0.061], [0.16, 0.5, 0.049], [0.29, 0.3, 0.041], [0.42, 0.95, 0.067], [0.58, 0.45, 0.046], [0.72, 1.2, 0.073], [0.86, 0.7, 0.055], [1.02, 0.3, 0.039], [-0.42, 0.42, 0.051], [-0.56, 0.7, 0.055], [-0.72, 0.36, 0.044], [-0.86, 0.85, 0.056], [-1.02, 0.28, 0.037]], holes: [[-0.05, 0.62, 0.026, 0.09]] });
+    pools: [[0, 0.02, 0.4], [-0.26, 0.26, 0.24], [0.28, 0.25, 0.22], [-0.3, -0.12, 0.17], [0.3, -0.1, 0.17]],
+    webs: [[-0.08, 0.3, 1.05, 0.5], [0.62, 0.32, 0.7, 0.6], [-0.74, 0.25, 0.36, 0.7]],
+    runs: [[-0.1, 1.5, 0.14, 0], [-0.25, 1.12, 0.11, -0.02], [0.05, 1.28, 0.1, 0.03], [0.24, 0.42, 0.07], [0.47, 1.2, 0.1, 0.04], [0.66, 0.9, 0.11, 0.03], [0.86, 0.38, 0.07], [-0.46, 0.4, 0.06], [-0.68, 0.95, 0.1, -0.03], [-0.86, 0.45, 0.08]], holes: [] });
   // on a floor: they have run together at the back, and it has crept out from them
-  flowing('hallFlowFloor', { seed: 83, on: FLOOR, tris: 2100, cell: [0.032, 0.016, 0.032], top: 0.026, sides: 10,
+  flowing('hallFlowFloor', { seed: 83, on: FLOOR, tris: 2600, cell: [0.032, 0.016, 0.032], top: 0.017, sides: 10,
     candles: [[0.0, 0.0, 0.14, 0.78], [0.3, 0.08, 0.105, 0.42], [-0.32, 0.06, 0.115, 0.52], [0.12, 0.34, 0.09, 0.26], [-0.2, 0.38, 0.08, 0.17], [0.62, 0.2, 0.085, 0.24], [-0.68, 0.16, 0.08, 0.3]],
-    pools: [[0, 0.14, 0.52, 1.5], [0.5, 0.26, 0.34], [-0.55, 0.24, 0.36], [0.72, 0.78, 0.22, 1.5], [-0.95, 0.66, 0.26, 1.7], [0.1, 0.9, 0.24, 1.2], [1.35, 0.42, 0.16, 1.7], [0.42, 1.5, 0.13, 1.6], [-1.52, 0.98, 0.1, 1.6], [-0.35, 1.36, 0.09, 1.3]],
-    creeks: [{ P: [[0.1, 0.3], [0.25, 0.75], [0.12, 1.1], [0.36, 1.45], [0.62, 1.62]], w: (t) => 0.3 * (1 - t) ** 0.7 + 0.05 }, { P: [[-0.3, 0.3], [-0.7, 0.55], [-1.0, 0.72], [-1.4, 0.74], [-1.68, 0.6]], w: (t) => 0.32 * (1 - t) ** 0.8 + 0.045 }, { P: [[0.45, 0.25], [0.85, 0.45], [1.2, 0.36], [1.64, 0.48]], w: (t) => 0.28 * (1 - t) ** 0.8 + 0.045 }, { P: [[0.5, 0.5], [0.8, 0.85], [1.12, 1.02]], w: (t) => 0.2 * (1 - t) + 0.05 }, { P: [[-0.35, 0.4], [-0.5, 0.9], [-0.76, 1.16]], w: (t) => 0.2 * (1 - t) + 0.05 }] });
+    pools: [[0, 0.14, 0.46, 1.5], [0.5, 0.26, 0.3], [-0.55, 0.24, 0.32], [0.78, 0.8, 0.13, 1.6], [-0.98, 0.7, 0.17, 1.8], [0.14, 0.95, 0.16, 1.2], [1.4, 0.42, 0.12, 1.7], [0.42, 1.5, 0.11, 1.6], [-1.52, 0.98, 0.08, 1.6], [-0.3, 1.4, 0.08, 1.4], [1.0, 1.32, 0.07, 1.5]],
+    creeks: [{ P: [[0.1, 0.3], [0.25, 0.75], [0.12, 1.1], [0.36, 1.45], [0.62, 1.62]], w: (t) => 0.27 * (1 - t) ** 0.8 + 0.05 }, { P: [[-0.3, 0.3], [-0.7, 0.55], [-1.0, 0.72], [-1.4, 0.74], [-1.68, 0.6]], w: (t) => 0.28 * (1 - t) ** 0.9 + 0.045 }, { P: [[0.45, 0.25], [0.85, 0.45], [1.2, 0.36], [1.64, 0.48]], w: (t) => 0.24 * (1 - t) ** 0.9 + 0.045 }, { P: [[0.5, 0.5], [0.8, 0.85], [1.12, 1.02]], w: (t) => 0.15 * (1 - t) + 0.045 }, { P: [[-0.35, 0.4], [-0.5, 0.9], [-0.76, 1.16]], w: (t) => 0.15 * (1 - t) + 0.045 }] });
 }];

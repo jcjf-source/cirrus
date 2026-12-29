@@ -46,13 +46,13 @@ function arcade(make) {
   make('halls', 'hallVigilPier', (g) => {
     const { w, d, impost: I, cornice: C } = PIER, m = -d / 2;
     mould(g, [0, 0, m], [w, d], [[0.3, 0.68], [0.18, 0.14], [0.07, 0.13]], { cuts: 2 });
-    edges(g, 0.36, () => stack(g, [0, m], [w, d], 0.95, I, { h: 0.6, len: 1.0, wild: 0.03 }));
+    edges(g, 0.52, () => stack(g, [0, m], [w, d], 0.95, I, { h: 0.6, len: 1.0, wild: 0.03 }));
     for (let i = 0; i < g.p.length; i += 3) if (abs(g.n[i]) > 0.6 && g.p[i + 1] > 0.95 && g.p[i + 2] < -0.2 && g.p[i + 2] > -3.6) for (let k = 0; k < 3; k++) g.c[i + k] *= 0.5; // the dark behind the shafts
     both((s) => {
       for (const z of [-0.72, -2.4]) { slab(g, [s * (w / 2 + 0.26), 0.45, z], [1.1, 0.9, 1.15]); column(g, [s * (w / 2 + 0.28), 0.9, z], 0.36, I - 0.88, { n: 14, head: 1.15 }); }
     });
     edges(g, 1.3, () => mould(g, [0, I, m], [w, d], [[0.1, 0.14], [0.24, 0.16], [0.4, 0.26]], { cuts: 2 })); teeth(g, -w / 2 - 0.2, w / 2 + 0.2, I + 0.05, 0.1);
-    edges(g, 0.36, () => stack(g, [0, m], [w, d - 0.1], I + 0.55, C, { h: 0.6, len: 1.0, wild: 0.03 }));
+    edges(g, 0.52, () => stack(g, [0, m], [w, d - 0.1], I + 0.55, C, { h: 0.6, len: 1.0, wild: 0.03 }));
     both((s) => { slab(g, [s * 1.36, (I + C) / 2 + 0.28, 0.02], [0.4, C - I - 0.6, 0.24], { bevel: 0.06 }); });
     edges(g, 1.3, () => mould(g, [0, C, m], [w, d], [[0.12, 0.16], [0.28, 0.2], [0.4, 0.24]], { cuts: 2 })); teeth(g, -w / 2, w / 2, C - 0.1, 0);
     // what is left of the storey above
@@ -72,7 +72,7 @@ function arcade(make) {
     both((s) => g.at({ p: [s * 0.5, 4.99, F / 2 + 0.08], r: [0, 0, -s * 0.77] }, () => { slab(g, [0, 0, 0], [1.5, 0.15, F + 0.32], { bevel: 0.05 }); slab(g, [0, -0.13, -0.05], [1.38, 0.11, F + 0.2], { bevel: 0.04 }); }));
     const L = new Lump(1501); saint(L, false); both((q) => L.blob([0.013 + q * 0.05, 2.985, 0.222], [0.034, 0.02, 0.04], 0.02, true));
     // light on what stands out, dark in the folds and under the veil
-    g.at({ p: [0, 1.83, 0.26], s: 0.8 }, () => L.cast(g, { cell: 0.024, tris: 6400, tile: 'dressed', T: 4, look: (p, n) => { const e = 0.07, a = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), under = clamp(0.5 + 0.5 * n[1]), f = (0.42 + 0.95 * a ** 1.2) * mix(0.72, 1.15, under) * mix(0.55, 1.05, clamp(n[2] * 0.8 + 0.5)); return [f * 1.3, f * 1.12, f * 0.92]; } }));
+    g.at({ p: [0, 1.83, 0.26], s: 0.8 }, () => L.cast(g, { cell: 0.024, tris: 6400, tile: 'dressed', T: 4, look: (p, n) => { const e = 0.07, a = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), under = clamp(0.5 + 0.5 * n[1]), f = (0.42 + 0.95 * a ** 1.2) * mix(0.72, 1.15, under) * mix(0.55, 1.05, clamp(n[2] * 0.8 + 0.5)); return [f * 0.98, f * 0.82, f * 0.7]; } }));
     grime(g, ([x, y, z], n) => max(n[1] < -0.5 ? 0.35 : 0, y < 0.6 ? 0.15 : 0, 0.16 * clamp((y - 9) / 8)));
     const from = g.p.length; rib(g); for (let i = from; i < g.p.length; i += 3) { g.c[i] *= 0.62; g.c[i + 1] *= 0.66; g.c[i + 2] *= 0.72; }
     warm(g, (x, y, z) => (z < -0.3 ? 0.25 * clamp(1 - abs(y - 1) / 2) : y > 7.6 ? 0.8 * clamp(1 - hypot((x - 0.5) * 0.7, y - 9.6) / 2.6) : clamp(1 - hypot(x * 0.7, y - 1.6) / 3.6) ** 0.8));
@@ -85,13 +85,13 @@ function arcade(make) {
     for (const [k, h, e, n] of [[0, 0.36, -0.72, 19], [0.32, 0.36, -0.2, 18], [0.66, 0.48, 0.36, 17]]) edges(g, 0.42, () => voussoirs(g, way(k), n, h, z0 - e, z1 + e, { ...D, bevel: 0.035, gap: 0.012, wild: 0.012, T: 2.6 })); // three orders, each set back from the last
     for (const [z, s] of [[z1, 1], [z0, -1]]) for (const [k, w, e] of [[1.2, 0.24, 0.02], [0.68, 0.16, 0.36]]) sweep(g, times(29, (i) => { const [x, y] = way(k)(i / 28); return [x, y, z + s * (e + 0.02)]; }), SQUARE(w, 0.14), { ...D, up: [0, 0, s], cap: false, T: 2.4 });
     const gap = (y) => { const v = (y - Y) / (rise + R); return v >= 1 ? 0 : (half + R) * sqrt(1 - v * v) - 0.05; };
-    for (const [z, s] of [[z1 - 0.05, 1], [z0 + 0.05, -1]]) edges(g, 0.36, () => bond(g, { y0: Y, y1: C, h: 0.6, len: 1.0, wild: 0.03, at: (x, y) => [[x, y, z], [0, 0, s]], spans: (y) => { const k = gap(y); return k > 0.1 ? (k < E ? [[-E, -k], [k, E]] : []) : [[-E, E]]; } })); teeth(g, -E, E, C - 0.1, z1 - 0.05);
+    for (const [z, s] of [[z1 - 0.05, 1], [z0 + 0.05, -1]]) edges(g, 0.52, () => bond(g, { y0: Y, y1: C, h: 0.6, len: 1.0, wild: 0.03, at: (x, y) => [[x, y, z], [0, 0, s]], spans: (y) => { const k = gap(y); return k > 0.1 ? (k < E ? [[-E, -k], [k, E]] : []) : [[-E, E]]; } })); teeth(g, -E, E, C - 0.1, z1 - 0.05);
     plate(g, [...times(17, (i) => way(0.9)(i / 16).slice(0, 2)), [E, Y], [E, C], [-E, C], [-E, Y]], z0 + 0.12, z1 - 0.12, { ...D, T: 5, bevel: 0, c: 0.5 });
     edges(g, 1.3, () => { for (const [e, y, h] of [[0.1, C + 0.08, 0.16], [0.24, C + 0.26, 0.2], [0.38, C + 0.48, 0.24]]) slab(g, [0, y, (z0 + z1) / 2], [2 * E, h, z1 - z0 + 2 * e], { cuts: 5 }); });
     // what is left of a parapet along the back of it
     edges(g, 0.45, () => { for (let x = -E + 0.5; x < E - 0.4; x += 1.02) { const h = 0.35 + 0.75 * abs(sin(x * 1.3 + 0.6)) * (0.6 + 0.4 * sin(x * 3.1)); if (h > 0.45) slab(g, [x, C + 0.6 + h / 2, z0 + 0.3 + g.R(-0.06, 0.06)], [0.98, h, 0.62], { bevel: 0.06, c: g.R(0.85, 1) }); } }); crumble(g, [[-3.4, C + 0.72, z0 + 1.2, 0.6, 0.3, 0.5], [0.9, C + 0.7, z0 + 1.35, 0.45, 0.26, 0.6], [3.7, C + 0.72, z0 + 1.1, 0.7, 0.32, 0.45], [1.7, C + 0.68, z0 + 1.9, 0.34, 0.2, 0.3]]);
     // its keystone
-    for (const s of [0, PI]) g.at({ p: [0, 0, (z0 + z1) / 2], r: [0, s, 0] }, () => { const lo = 0.2; plate(g, [[-0.4, Y + rise + lo], [0.4, Y + rise + lo], [0.56, Y + rise + 1.5], [-0.56, Y + rise + 1.5]], 1.7, 2.3, { ...D, T: 2, bevel: 0.06, c: 1.3 }); for (const q of [0.86, 1.08]) both((k) => sweep(g, curve([[0, Y + rise + q - 0.16, 2.32], [k * 0.14, Y + rise + q, 2.35], [k * 0.05, Y + rise + q + 0.14, 2.32]], 3), SQUARE(0.05, 0.05), { ...D, up: [0, 0, 1] })); });
+    for (const s of [0, PI]) g.at({ p: [0, 0, (z0 + z1) / 2], r: [0, s, 0] }, () => { const lo = 0.2; plate(g, [[-0.32, Y + rise + lo], [0.32, Y + rise + lo], [0.44, Y + rise + 1.45], [-0.44, Y + rise + 1.45]], 1.7, 2.16, { ...D, T: 2, bevel: 0.05, c: 1.0 }); for (const q of [0.86, 1.08]) both((k) => sweep(g, curve([[0, Y + rise + q - 0.16, 2.18], [k * 0.14, Y + rise + q, 2.2], [k * 0.05, Y + rise + q + 0.14, 2.18]], 3), SQUARE(0.05, 0.05), { ...D, up: [0, 0, 1] })); });
     grime(g, ([, y], n) => max(n[1] < -0.4 ? 0.46 : 0, 0.12));
   }, up);
 
