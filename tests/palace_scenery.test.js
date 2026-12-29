@@ -674,6 +674,23 @@ test('the four vaulted rooms open from above without hiding their ribs at street
   }
 });
 
+test('editable pieces share the master mesh and retain independent pivots and nonuniform scale', () => {
+  const world = { g: new T.Group() };
+  const bench = workshop(world, true);
+  const poses = [place(2, 4, 6, 0.53, [1.1, 2, 0.8]), place(-5, 6, 7, -1.2, 1.3, 0.4)];
+  for (const matrix of poses) bench.repeat('Mount', plinth, matrix);
+  const [a, b] = world.g.children;
+  assert.equal(world.g.children.length, 2);
+  assert.ok(a.geometry === b.geometry && a.material === b.material && a !== b);
+  for (const [i, mesh] of world.g.children.entries()) {
+    assert.ok(mesh.isMesh && !mesh.isInstancedMesh && mesh.name === 'Mount');
+    mesh.updateMatrix();
+    mesh.matrix.elements.forEach((v, j) => close(v, poses[i].elements[j]));
+  }
+  b.position.x = 42;
+  close(a.position.x, 2);
+});
+
 test('the distant armour press replaces every near piece and never doubles its shadow', () => {
   const world = { g: new T.Group(), rich: true };
   const atelier = workshop(world);

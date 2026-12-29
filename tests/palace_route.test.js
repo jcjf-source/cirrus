@@ -144,6 +144,14 @@ test('the player stays in frame on a phone and on a widescreen monitor, includin
         const v = new Vector3(p.x + p.enter[0], p.y + y, p.z + p.enter[1]).project(camera);
         assert.ok(Math.abs(v.x) < 0.03 && Math.abs(v.y) < 0.84 && v.z < 1, p.stop);
       }
+      if (p.role === 'blades') {
+        // Both stories of the rear cage should fit in the arrival shot.
+        for (const x of [-13, 1])
+          for (const y of [0, 15]) {
+            const v = new Vector3(p.x + x, p.y + y, p.z + 22).project(camera);
+            assert.ok(Math.abs(v.x) < 0.96 && Math.abs(v.y) < 0.95 && v.z < 1);
+          }
+      }
       const eye = view.overlook();
       for (const n of [100, -100, 0]) {
         eye.turn(n, n);

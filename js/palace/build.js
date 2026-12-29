@@ -26,10 +26,10 @@ import { signal } from './fanfare.js';
 import { watch } from './register.js';
 import { throne } from './canopy.js';
 
-export function build(w, image, runner) {
+export function build(w, image, runner, { editable = false } = {}) {
   // Keep the half metre that selects slate mist below the cloud line.
   w.fog.far = 365.5;
-  const s = workshop(w);
+  const s = workshop(w, editable);
   s.piers = pierStone(w);
   s.polished = polished();
   s.glass = lightGlass();
@@ -139,6 +139,8 @@ export function build(w, image, runner) {
     },
     horizon() {
       horizon(s);
+      // The modeller needs the named pieces before batching and culling.
+      if (editable) return;
       courses(s, rugs.mat);
       s.finish();
     },

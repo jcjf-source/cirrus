@@ -90,7 +90,7 @@ export function plan(catalogue, slug) {
   const sentries = room('sentries', 'The bowed helms', 0, 0, 32, 28, 0, 3, 0);
   const nave = room('nave', 'The worn carpet', 0, -34, 32, 28, 0, 3, 0);
   const seat = room('seat', 'The empty throne', 0, -85, 56, 62, 1.44, 5, 0, true);
-  start(nave, 0, 8, 27, 5.7, 1640, 598, 1.48);
+  start(nave, 0, 8, 27, 5.7, 1640, 598, 1.73);
   facing(entry, 0, 7, 0.2, 15);
   facing(sentries, 159, 4, 0.22, 12);
   facing(seat, -5, 3, 0.18, 17);
@@ -136,7 +136,9 @@ export function plan(catalogue, slug) {
   stage('east');
   const blades = room('blades', 'The armoury', AISLE, -72, 54, 54, 1.44, 3.8, 180, true);
   const gatehouse = room('gatehouse', 'The armourer’s stair', 119, -72, 16, 18, 4.32, 1.6, 90);
-  start(blades, -159, 8.8, 28, 7.194, 1538, 587, 1.64);
+  // Sight the full stack of swords from the cross-carpet. Keep the
+  // entry point on that carpet as the view narrows to a portrait.
+  start(blades, 173, 8.8, 25.49, 6.92, 1601, 577, 1.53, -4.226, 0.519);
   facing(gatehouse, 103, 2, 0.13, 10);
   street(seat, blades, 11.8, 4.1, -81);
   street(blades, gatehouse, 6);

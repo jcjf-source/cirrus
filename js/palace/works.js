@@ -150,7 +150,7 @@ function vistas(w, carvings, parts) {
   });
 }
 
-export function workshop(w) {
+export function workshop(w, editable = false) {
   const stock = new Map(),
     parts = [],
     carvings = [],
@@ -162,7 +162,19 @@ export function workshop(w) {
       const full = geometry(make());
       stock.set(name, { name, full, mat: options.mat ?? propMat(), places: [], ...options });
     }
-    stock.get(name).places.push(m);
+    const piece = stock.get(name);
+    if (!editable) {
+      piece.places.push(m);
+      return;
+    }
+    // The workshop keeps one object per placement with linked mesh
+    // data. Preserve its local pivot, rotation and non-uniform scale.
+    const mesh = new T.Mesh(piece.full, piece.mat);
+    mesh.name = name;
+    mesh.castShadow = piece.cast !== false;
+    mesh.receiveShadow = true;
+    m.decompose(mesh.position, mesh.quaternion, mesh.scale);
+    w.g.add(mesh);
   }
   function finish() {
     for (const item of stock.values()) arrange(w, parts, item);
