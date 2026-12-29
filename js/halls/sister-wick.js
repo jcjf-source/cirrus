@@ -1,47 +1,275 @@
-// The winding house: a winch as high as a house, stairs to a gallery on either hand, and the tower through the broken arch beside it.
-import { H, SIDES, cordage } from '../hall_mason.js';
+// The winding house: a winch as high as a house in the breach of a round hall, a gallery on either hand, and the tower of candles in the
+// broken arch beside it. Everything the painting shows stands where a pixel of it says (concept-art/.../04_sister_wick_court.jpg).
+import { H, SIDES, ASH, PALE } from '../hall_mason.js';
+import { T, TAU, rng } from '../gfx.js';
+import { paint, stone } from '../terrace_parts.js';
+import { lit, slabs } from '../hall_floor.js';
+import { NOISE } from '../fxkit.js';
 
-const { sin, cos, abs, PI } = Math;
-const UP = 2.4; // the galleries
+const { sin, cos, abs, hypot, atan2, PI, max, min, round } = Math;
+const UP = 3.1, DOWN = -0.65; // the galleries, and the landing three steps under the court
+const WAY = [-0.8, 0.6]; // down to the landing
+const RAIL = 1.27; // how much larger than life its balustrades are
+// the corners of the court: a post stands on each of them
+const COURT = [[-1, 18.55], [5.8, 18.05], [11.6, 15.6], [16.1, 12.2], [19.7, 6.9], [21.4, 1.6], [21.4, -8.1], [18.3, -12.6], [10.7, -20], [-1.96, -20], [-21.4, -7.8], [-21.4, 1.8], [-17.9, 9.4], [-14.2, 13.1], [-7.3, 17.1]];
+const sides = (Q) => Q.map(([x, z], i) => { const [u, v] = Q[(i + 1) % Q.length], l = hypot(u - x, v - z), n = [-(v - z) / l, (u - x) / l]; return [(atan2(n[0], n[1]) * 180) / PI, n[0] * x + n[1] * z]; });
+// her winch: the middle of its frame, and how it is turned
+const WINCH = { x: -10.75, z: -15.9, yaw: 0.56 };
+const onWinch = (a, b) => [WINCH.x + a * cos(WINCH.yaw) + b * sin(WINCH.yaw), WINCH.z - a * sin(WINCH.yaw) + b * cos(WINCH.yaw)];
+// the great shafts of the hall, from the west gallery round the back to the east
+const W1 = [-36.3, 1.0], W2 = [-36.6, -11.1], W3 = [-31.1, -21.9], N1 = [-1.1, -30.3], N2 = [10.1, -28.3], E3 = [37.2, -18.3], E2 = [40.1, -6.7], E1 = [38.6, 4.7];
 
 export function plan(o) {
-  o.rect('The stair foot', -17.5, 27.5, 11, 9, 1.2);
-  const court = o.poly('Sister Wick', 0, 0, [[0, 14.4], [22.5, 15], [45, 15.8], [67.5, 16.8], [90, 17.6], [112.5, 17.4], [135, 16.8], [157.5, 15.2], [180, 14.2], [202.5, 15.2], [225, 16.8], [247.5, 17.4], [270, 17.6], [292.5, 16.8], [315, 15.8], [337.5, 15]], { boss: true, enter: [0, 7] });
-  const west = o.rect('The rope gallery', -32.4, -5, 17, 32, 3), east = o.rect('The wick gallery', 32.4, -5, 17, 32, 3);
-  o.stairs(court, west, 4.5, 1, { from: { x: 0, z: -5 }, to: { x: -32, z: -5 } });
-  o.stairs(court, east, 4.5, 1, { from: { x: 0, z: -5 }, to: { x: 32, z: -5 } });
-  const loft = o.rect('The winding loft', 4.7, -32, 13, 22, 2);
-  o.stairs(court, loft, 2.6, 2, { from: { x: 4.7, z: 0 }, to: { x: 4.7, z: -30 } });
-  o.path(0, court, 3.2);
+  const foot = o.rect('The stair foot', -26.3, 26.6, 13, 14, 2, { y: DOWN, turn: 36.87 });
+  const court = o.poly('Sister Wick', 0, 0, sides(COURT), { boss: true, enter: [0, 7] });
+  const west = o.rect('The rope gallery', -39.8, -11.9, 24.4, 30.4, 0, { y: UP }), east = o.poly('The wick gallery', 40.8, -11.2, sides([[27.6, 3.3], [52, 3.3], [52, -28.6], [35, -21.4], [27.6, -8.4]].map(([x, z]) => [x - 40.8, z + 11.2])), { y: UP });
+  o.path(court, west, 4.4, { from: { x: 0, z: -2.9 }, to: { x: -40, z: -2.9 }, lead: 0 });
+  o.path(court, east, 4.4, { from: { x: 0, z: -3.3 }, to: { x: 40, z: -3.3 }, lead: 0 });
+  const loft = o.rect('The winding loft', 5, -34, 15.6, 15.6, 0, { y: UP });
+  o.path(court, loft, 3.6, { from: { x: 6.2, z: 0 }, to: { x: 6.2, z: -34 }, lead: 0 });
+  o.path(court, foot, 3.7, { from: { x: 3.3 - 8, z: 4.4 + 6 }, to: { x: -26.3 + 0.24, z: 26.6 }, lead: 0.9 });
+  const yard = o.rect('The rope yard', -48, 42.9, 20, 17, 3, { y: DOWN, turn: 36.87 });
+  o.path(foot, yard, 3.7);
   o.start = court;
   o.view = { room: court, clear: 11.6, pitch: 0.4, radius: 24, shot: { yh: 560, f: 1235, h: 9.6, at: [1288, 912] } };
 }
 
-export function build(c) {
-  const [foot, p, west, east, loft] = c.P, { at } = c;
-  c.ground((e, q, way) => {
-    if (e.bridge) return c.rail(e, { wax: 0.5 });
-    if (q === p) return c.rail(e, { wax: 0.45, runs: e.n[1] > 0 ? 0.7 : 0.3 });
-    if (q === west || q === east) {
-      const out = q === west ? 'west' : 'east';
-      if (way === out) return c.wall(e, ['hallBay', 'hallTall'], { size: 8, wax: 0.5, ribs: () => true });
-      return c.rail(e, { wax: 0.55 });
-    }
-    if (q === loft) return way === 'north' ? c.wall(e, ['hallTall'], { size: 9 }) : c.rail(e, { wax: 0.4 });
-    c.rail(e, { wax: 0.45 });
-  });
-  c.medal(0, 0, 9.2);
+/* ---------- the great wheel let into the floor ---------- */
+const WHEEL = { r: 13.5, z: -1.05 };
+let wheel, tune; // tune: how wax takes the light, and how dark the foreground lies. Every stage lays its own
+function wheelStone() {
+  if (wheel) return wheel;
+  const S = 2048, M = S / 2 / WHEEL.r, R = rng(404), c = paint(S); c.translate(S / 2, S / 2); c.scale(M, M);
+  const ring = (r, z = 0) => { c.beginPath(); c.arc(0, z - (r > 9 ? 0 : WHEEL.z), r, 0, TAU); }, grey = (k) => { const v = R(-7, 7); return `rgb(${(125 * k + v) | 0},${(115 * k + v) | 0},${(102 * k + v * 0.8) | 0})`; };
+  c.fillStyle = '#3d332b'; ring(13.3); c.fill();
+  // courses of worn wedges. off: how far their middle lies from that of the outer band
+  const course = (r0, r1, n, tone = 1, off = 0) => { let a = R(TAU); const end = a + TAU, w0 = TAU / n; while (a < end - 1e-3) { let w = w0 * R(0.6, 1.45); if (end - a - w < w0 * 0.6) w = end - a; const g = 0.024, o = off; c.beginPath(); c.arc(0, o, r1 - g * 0.5, a + g / r1, a + w - g / r1); c.arc(0, o, r0 + g * 0.5, a + w - g / max(r0, 0.3), a + g / max(r0, 0.3), true); c.closePath(); c.fillStyle = grey(tone * (R() < 0.2 ? R(0.88, 0.94) : R(0.95, 1.03))); c.fill(); c.lineWidth = 0.03; c.strokeStyle = `rgba(200,182,150,${R(0.05, 0.16)})`; c.stroke(); a += w; } };
+  course(12.5, 13.3, 52, 0.94); { const o = -WHEEL.z, mid = (t) => o * (1 - t); [[7.45, 8.45, 38], [8.45, 9.45, 42], [9.45, 10.4, 47], [10.4, 11.4, 52]].forEach(([a, b, n], i) => course(a, b, n, 1, mid((i + 0.5) / 4))); }
+  const o = -WHEEL.z; for (const [a, b, n] of [[4.05, 4.95, 22], [4.95, 5.95, 28], [5.95, 6.95, 33]]) course(a, b, n, 1, o); for (const [r1, col] of [[3.55, '#574b3a'], [2.3, '#5f503a']]) { c.fillStyle = col; c.beginPath(); c.arc(0, o, r1, 0, TAU); c.fill(); } c.fillStyle = '#6b593c'; c.beginPath(); c.arc(0, o, 1.1, 0, TAU); c.fill();
+  const gold = (r, z, w = 0.06) => { for (const [k, col] of [[2.4, 'rgba(18,13,10,.8)'], [1, 'rgba(150,120,78,.9)'], [0.35, 'rgba(206,172,116,.7)']]) { c.lineWidth = w * k; c.strokeStyle = col; c.beginPath(); c.arc(0, z, r, 0, TAU); c.stroke(); } };
+  const band = (r0, r1, z, n, scroll) => { c.fillStyle = '#5a4b38'; c.beginPath(); c.arc(0, z, r1, 0, TAU); c.arc(0, z, r0, TAU, 0, true); c.fill(); const m = (r0 + r1) / 2, h = (r1 - r0) * 0.36; for (const [col, w] of [['rgba(18,13,10,.7)', 0.07], ['rgba(178,146,96,.9)', 0.036]]) { c.strokeStyle = col; c.lineWidth = w; for (let i = 0; i < n; i++) { c.save(); c.translate(0, z); c.rotate((i / n) * TAU); c.translate(m, 0); c.beginPath(); if (scroll) { const q = (m * TAU) / n / 2, s = i % 2 ? 1 : -1; c.moveTo(-h * s, -q); c.bezierCurveTo(-h * s, 0, h * s, 0, h * s, q); c.moveTo(h * 0.55, 0); c.arc(0, 0, h * 0.55, 0, TAU); } else { c.moveTo(-h, -h * 0.4); c.lineTo(h, 0); c.lineTo(-h, h * 0.4); if (i % 3) c.moveTo(h, -h * 0.5), c.lineTo(h * 0.2, h * 0.5); } c.stroke(); c.restore(); } } gold(r0, z); gold(r1, z); };
+  band(11.45, 12.45, 0, 116, true); band(6.98, 7.4, o, 90, false); band(3.55, 4.05, o, 60, false); band(2.3, 2.7, o, 44, false); band(1.1, 1.45, o, 22, true); gold(0.45, o, 0.04); for (const r of [0.62, 0.8, 0.95, 1.6, 1.95, 2.2, 2.85, 3.15, 3.45]) gold(r, o, 0.022); for (const [r0, r1, n] of [[0.5, 0.95, 16], [1.62, 1.93, 34], [2.87, 3.13, 52]]) { c.lineWidth = 0.03; c.strokeStyle = 'rgba(166,134,86,.7)'; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = a + R(-0.4, 0.9) * (TAU / n); c.beginPath(); c.moveTo(cos(a) * r0, o + sin(a) * r0); c.quadraticCurveTo(cos(b) * (r0 + r1) / 2, o + sin(b) * (r0 + r1) / 2, cos(a + 0.4 * TAU / n) * r1, o + sin(a + 0.4 * TAU / n) * r1); c.stroke(); } }
+  c.save(); c.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 420; i++) { const x = R(-13, 13), z = R(-13, 13), r = R(0.3, 2.2), dark = R() < 0.66, g = c.createRadialGradient(x, z, 0, x, z, r); g.addColorStop(0, dark ? `rgba(18,13,10,${R(0.04, 0.14)})` : `rgba(196,172,136,${R(0.03, 0.09)})`); g.addColorStop(1, 'rgba(18,13,10,0)'); c.fillStyle = g; c.fillRect(x - r, z - r, 2 * r, 2 * r); } for (let i = 0; i < 15000; i++) { c.fillStyle = R() < 0.6 ? `rgba(22,17,13,${R(0.06, 0.25)})` : `rgba(205,186,154,${R(0.03, 0.12)})`; c.fillRect(R(-13, 13), R(-13, 13), R(0.015, 0.05), 0.03); } c.restore();
+  wheel = lit(stone(c, 1.1, true), 'hall rings'); const was = wheel.onBeforeCompile; wheel.onBeforeCompile = (s, q) => { was.call(wheel, s, q); tune = s.uniforms.candleWax; }; wheel.customProgramCacheKey = () => 'hall rings'; wheel.userData.keep = true; wheel.roughness = 0.42; wheel.color.setRGB(1.62, 1.7, 1.76); return wheel;
+}
+// Her paving: small worn slabs in crooked courses, all of one brown, wet in places. It repeats every fifteen metres, as the paving of the other halls
+let yard;
+function yardStone() {
+  if (yard) return yard;
+  const S = 2048, M = S / 15, R = rng(5151), c = paint(S), w1 = TAU / S, bend = (x, y) => [x + 7 * sin(y * w1 * 3 + 1) + 3 * sin(x * w1 * 7 + y * w1 * 4), y + 6 * sin(x * w1 * 2 + 0.6) + 3 * sin(x * w1 * 5 + y * w1 * 3 + 2)];
+  c.fillStyle = '#241e19'; c.fillRect(0, 0, S, S); const all = (f) => { for (const u of [-S, 0, S]) for (const v of [-S, 0, S]) { c.save(); c.translate(u, v); f(); c.restore(); } };
+  const flag = (x, y, w, h) => {
+    const g = 2.6, j = () => R(-2.2, 2.2), P = [], n = 7, m = 0.16 * min(w, h), chip = R() < 0.1 ? R(4) | 0 : -1;
+    [[x + g, y + g, x + w - g, y + g], [x + w - g, y + g, x + w - g, y + h - g], [x + w - g, y + h - g, x + g, y + h - g], [x + g, y + h - g, x + g, y + g]].forEach(([X, Y, U, V], e) => { for (let i = 0; i < n; i++) { let q = [X + ((U - X) * i) / n, Y + ((V - Y) * i) / n]; if (!i) q = [q[0] + (e === 0 || e === 3 ? 1 : -1) * R(0, 1.6), q[1] + (e < 2 ? 1 : -1) * R(0, 1.6)]; if (!i && e === chip) q = [q[0] + (e === 0 || e === 3 ? m : -m), q[1] + (e < 2 ? m : -m)]; const [a, b] = bend(...q); P.push([a + j(), b + j()]); } });
+    const k = R(0.89, 1.05) * (R() < 0.1 ? 0.88 : 1), t = R(-5, 5), cracks = R() < 0.32 ? [[R(0.2, 0.8), R(0.2, 0.8)], ...(R() < 0.4 ? [[R(0.2, 0.8), R(0.2, 0.8)]] : [])] : [], spots = Array.from({ length: 5 }, () => [x + R(w), y + R(h), R(0.15, 0.5) * min(w, h), R() < 0.6, R(0.05, 0.16)]), seed = R(1e6) | 0;
+    all(() => { const Q = rng(seed); c.beginPath(); P.forEach(([X, Y], i) => (i ? c.lineTo(X, Y) : c.moveTo(X, Y))); c.closePath(); c.fillStyle = `rgb(${(127 * k + t) | 0},${(117 * k + t) | 0},${(105 * k + t * 0.8) | 0})`; c.fill(); c.save(); c.clip();
+      for (const [X, Y, q, d, a] of spots) { const f = c.createRadialGradient(X, Y, 0, X, Y, q); f.addColorStop(0, `rgba(${d ? '24,18,13' : '204,182,148'},${a})`); f.addColorStop(1, `rgba(${d ? '24,18,13' : '204,182,148'},0)`); c.fillStyle = f; c.fillRect(X - q, Y - q, 2 * q, 2 * q); }
+      c.lineWidth = 3.4; c.strokeStyle = 'rgba(214,194,160,.3)'; c.stroke(); c.lineWidth = 1.6; c.strokeStyle = 'rgba(24,18,13,.72)';
+      for (const [u, v] of cracks) { const A = w > h ? [x + w * u, y] : [x, y + h * u], B = w > h ? [x + w * v, y + h] : [x + w, y + h * v]; c.beginPath(); c.moveTo(...bend(...A)); for (let i = 1; i <= 5; i++) { const e = i < 5 ? 0.07 * min(w, h) : 0; c.lineTo(...bend(A[0] + ((B[0] - A[0]) * i) / 5 + Q(-e, e), A[1] + ((B[1] - A[1]) * i) / 5 + Q(-e, e))); } c.stroke(); } c.restore(); }); };
+  // a floor that has been mended for centuries: fields of every size, cut across and cut again until they are the size of a stone
+  const cut = (x, y, w, h) => { const W = w / M, Y = h / M, big = max(W, Y); if (big < 1.2 || (big < 2.2 && W * Y < 2.4 && R() < 0.6)) return flag(x, y, w, h); if (min(W, Y) < 0.7 && big < 2.4) return flag(x, y, w, h); const k = big > 4 ? R(0.35, 0.65) : R(0.38, 0.62); if (W * R(0.8, 1.25) > Y) { cut(x, y, w * k, h); cut(x + w * k, y, w * (1 - k), h); } else { cut(x, y, w, h * k); cut(x, y + h * k, w, h * (1 - k)); } };
+  cut(0, 0, S, S);
+  for (let i = 0; i < 200; i++) { const x = R(S), v = R(S), q = R(0.03, 0.12) * S, d = R() < 0.6, a = d ? R(0.05, 0.17) : R(0.03, 0.08); all(() => { const g = c.createRadialGradient(x, v, 0, x, v, q); g.addColorStop(0, `rgba(${d ? '24,18,13' : '204,182,148'},${a})`); g.addColorStop(1, `rgba(${d ? '24,18,13' : '204,182,148'},0)`); c.fillStyle = g; c.fillRect(x - q, v - q, 2 * q, 2 * q); }); }
+  for (let i = 0; i < 110000; i++) { const d = R() < 0.6; c.fillStyle = d ? `rgba(26,20,15,${R(0.06, 0.26)})` : `rgba(208,188,154,${R(0.03, 0.13)})`; c.fillRect(R(S), R(S), R(1, 4), R(1, 3)); }
+  yard = lit(stone(c, 1.0), 'hall flags'); yard.userData.keep = true; yard.roughness = 0.42; yard.color.setRGB(1.45, 1.54, 1.61); return yard;
+}
+let cord; const twine = () => { if (!cord) { cord = new T.MeshStandardMaterial({ color: 0x564d44, roughness: 0.85, vertexColors: true }); cord.userData.keep = true; } return cord; };
+// a laid rope along the floor
+function laid(points, r = 0.2) {
+  const V = points.map(([x, z, y = 0]) => new T.Vector3(x, y + r * 0.9, z)), C = new T.CatmullRomCurve3(V, false, 'centripetal'), L = C.getLength(), m = Math.ceil(L * 9), n = 12, pos = [], col = [], ix = [], p = new T.Vector3(), t = new T.Vector3(), up = new T.Vector3(0, 1, 0), side = new T.Vector3();
+  for (let i = 0; i <= m; i++) { C.getPointAt(i / m, p); C.getTangentAt(i / m, t); side.crossVectors(t, up).normalize(); const s = (i / m) * L; for (let k = 0; k < n; k++) { const a = (k / n) * TAU, f = abs(sin(2 * a - s * 7.5)), q = r * (0.72 + 0.34 * f ** 0.6), h = 0.25 + 1.0 * f ** 1.4; pos.push(p.x + side.x * cos(a) * q, p.y + sin(a) * q, p.z + side.z * cos(a) * q); col.push(h, h * 0.93, h * 0.84); if (i < m) { const j = (k + 1) % n, A = i * n; ix.push(A + k, A + n + j, A + j, A + k, A + n + k, A + n + j); } } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); const o = new T.Mesh(g, twine()); o.castShadow = o.receiveShadow = true; o.name = 'rope'; return o;
+}
 
-  // the arcades that open from the stairs into the galleries
-  for (const s of SIDES) {
-    c.base = UP; const x = s * 27.2, a = [x, s < 0 ? 10.6 : -16.6], b = [x, s < 0 ? -16.6 : 10.6];
-    c.row(['hallBay'], a, b, { want: 1.5, post: 1.1, ends: 'hallPier' }); c.base = 0;
+// the half dome over the pit behind the winch. Part of it has fallen in. Seen from below and from in front
+function dome(c, x, z, yaw, y) {
+  const r = 14.5, M = 9, N = 24, R = rng(77), gone = (i, j) => hypot((i - 8.7) / 2.3, (j - 5.0) / 1.25) < 1, P = (a, t, q = r) => { const b = (t * PI) / 2; return [sin(a) * cos(b) * q, sin(b) * q * 0.98, cos(a) * cos(b) * q]; };
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+    if (gone(i, j)) continue; const a0 = PI / 2 + (i / N) * PI, a1 = a0 + PI / N, t0 = j / M, t1 = (j + 1) / M, am = (a0 + a1) / 2, tm = (t0 + t1) / 2, rim = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => gone(i + u, j + v));
+    const turn = ([u, v, w]) => [x + u * cos(yaw) + w * sin(yaw), y + v, z - u * sin(yaw) + w * cos(yaw)], k = R(0.8, 1), g = new T.BufferGeometry(), Q = [P(a0, t0), P(a1, t0), P(a1, t1), P(a0, t1)].map(turn), n = Q.map((q) => new T.Vector3(x - q[0], y - q[1], z - q[2]).normalize().toArray());
+    g.setAttribute('position', new T.Float32BufferAttribute(Q.flat(), 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n.flat(), 3)); g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    c.kit.add(g, [new T.Color(0x4a4a50).multiplyScalar(k), new T.Color(0x77736e).multiplyScalar(k)], { tex: ['ashlar', 1], two: true });
+    if (rim) { const v = turn(P(am, tm, r + 0.1)); c.kit.add(new T.BoxGeometry(R(1.7, 2.5), R(0.6, 0.9), R(1.5, 2.1)), [0x6c6d73, 0xb4b3b0], { p: v, r: [R(-0.25, 0.25) - (tm * PI) / 2, am + yaw, R(-0.25, 0.25)], tex: ['ashlar', 1] }); }
   }
-  // the wall behind: the narrow bay with the way to the loft, and the great broken arch with the tower in it
-  c.base = 2.8; c.row(['hallBay'], [-0.2, -21.6], [9.6, -21.6], { want: 1.55, post: 1.1, ends: 'hallPier' }); c.base = 0;
-  c.afar('hallSpan', 960, 760, 58, { top: -330 }); c.afar('hallSpanRuin', 1840, 760, 52, { top: -330, yaw: PI });
-  for (const [u, off, top] of [[760, 92, 250], [1010, 96, 250], [1180, 92, 250]]) c.afar('hallBay', u, 720, off, { top });
+  for (let i = 0; i < 6; i++) { const a = PI / 2 + ((i + 0.02) / 5) * PI * 0.99, pts = Array.from({ length: 12 }, (_, k) => { const [u, v, w] = P(a, k / 11.5, r - 0.2); return new T.Vector3(x + u * cos(yaw) + w * sin(yaw), y + v, z - u * sin(yaw) + w * cos(yaw)); }); if (i !== 2) c.kit.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 14, 0.42, 6), [0x4a474a, 0x8a8178], { tex: ['ashlar', 1] }); }
+}
+// banks of tallow smoke that lie over the drop. [x, y, z, width, height, how thick]
+function mist(list, time) {
+  const g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1, 1); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
+  g.setAttribute('at', new T.InstancedBufferAttribute(new Float32Array(list.flatMap((l) => l.slice(0, 3))), 3)); g.setAttribute('size', new T.InstancedBufferAttribute(new Float32Array(list.flatMap((l) => l.slice(3, 6))), 3)); g.setAttribute('hue', new T.InstancedBufferAttribute(new Float32Array(list.flatMap((l) => l[6] ?? [0.1, 0.115, 0.155])), 3)); g.instanceCount = list.length;
+  const o = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { t: time, N: NOISE },
+    vertexShader: 'attribute vec3 at, size, hue; varying vec2 u; varying vec3 k, h; void main(){ u=uv; k=vec3(at.xz*.07,size.z); h=hue; vec4 v=viewMatrix*vec4(at,1.); v.xy+=position.xy*size.xy; gl_Position=projectionMatrix*v; }',
+    fragmentShader: 'varying vec2 u; varying vec3 k, h; uniform float t; uniform sampler2D N; void main(){ vec2 q=u*vec2(1.,.6)+k.xy; float a=texture2D(N,q*.55+vec2(t*.004,-t*.002)).r, b=texture2D(N,q*1.3+a*.3-vec2(t*.006,0.)).r, d=length((u-.5)*2.); float m=smoothstep(1.,.15,d)*smoothstep(.12,.78,a*.6+b*.5)*k.z; gl_FragColor=vec4(h*(.75+.6*b),m);\n#include <colorspace_fragment>\n}' }));
+  o.frustumCulled = false; o.renderOrder = 7.1; o.name = 'mist'; return o;
+}
 
+// wax that has run over a ledge and frozen there, in one piece. at(u, d, o): the point u (0 to 1) along the edge, d metres under it and o metres out
+function curtain(at, len, { n = 200, drips = 24, long = [0.6, 3], wide = [0.25, 0.6], lip = 0.45, seed = 5, deep = 2.2 } = {}) {
+  const Q = rng(seed), D = Array.from({ length: drips }, () => [Q(0, len), Q(...wide), long[0] + (long[1] - long[0]) * Q(0, 1) ** 2]), pos = [], ix = [], O = [[-deep, 0], [-0.5, 0], [0.05, 0.08], [0.22, 0.24], [0.2, 0.5], [0.13, 0.75], [0.05, 1]], m = O.length;
+  for (let i = 0; i <= n; i++) { const x = (i / n) * len; let d = lip, swell = 0; for (const [c, w, l] of D) { const q = Math.max(0, 1 - abs(x - c) / w); d = Math.max(d, lip + l * q ** 1.7); swell = Math.max(swell, q); } d *= 0.92 + 0.08 * sin(x * 7.3); O.forEach(([o, k], j) => pos.push(...at(i / n, j < 3 ? 0.06 * j - 0.08 * swell : d * k, o + (j > 1 ? 0.2 * swell * (1 - k * 0.7) : 0)))); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + m; ix.push(a, a + 1, b, a + 1, b + 1, b); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
+const floorOf = (k, n) => Math.floor(k / n);
+export function build(c) {
+  const [foot, p, west, east, loft, yard] = c.P, { at, R } = c;
+  for (const q of c.P) q.foot = -17; // the cloud keeps below the arches that carry them
+  const px = (u, v, y = 0) => at.floor(u, v, y), deep = (u, v, Z) => { const [x, z] = at.away(u, Z); return [x, at.height(x, z, v), z]; };
+
+  /* ---------- pieces ---------- */
+  const kerb = (e, y = 0, from = -e.L / 2, to = e.L / 2) => { const n = max(1, round((to - from) / 2.5)), k = (to - from) / n / 2.5; for (let i = 0; i < n; i++) c.put('hallWickEdge', ...e.at(from + (i + 0.5) * 2.5 * k, 0), e.yaw + PI, 1, y, k); };
+  const post = (x, z, yaw = 0, crown = false, y = 0) => { c.put('hallPost', x, z, yaw, RAIL * (crown ? 1.12 : 1), y, RAIL * (crown ? 1 : 0.8)); if (crown) c.put('hallCrown', x, z, R(TAU), 1.25, y + 1.4 * RAIL * 1.12 - 0.02); };
+  // a balustrade from one place to another; from, to: the part of it that still stands, in metres
+  const fence = (a, b, { from = 0, to, wax = [], y = 0 } = {}) => { const L = hypot(b[0] - a[0], b[1] - a[1]), t = to ?? L, d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = max(1, round((t - from) / (2 * RAIL))), w = (t - from) / n, yaw = -atan2(d[1], d[0]); for (let i = 0; i < n; i++) { const s = from + (i + 0.5) * w; c.put(wax.includes(i) ? 'hallRailWax' : 'hallRail', a[0] + d[0] * s, a[1] + d[1] * s, yaw + PI, RAIL, y, w / 2); } };
+  const along = (e, y = 0, { wax = 0.25, posts = 5.2 } = {}) => { const n = max(1, round(e.L / posts)); for (let i = 0; i < n; i++) { const a = e.at((i / n - 0.5) * e.L, 0.1), b = e.at(((i + 1) / n - 0.5) * e.L, 0.1); fence(a, b, { y, wax: R() < wax ? [R() < 0.5 ? 0 : 1] : [] }); if (i) post(...a, e.yaw, false, y); } };
+  const between = (a, b) => { const L = hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return { L, d, yaw: atan2(-d[1], d[0]), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
+  const bay = (a, b, y = 0, k) => { const q = between(a, b); c.put('hallWickBay', ...q.mid, q.yaw, k ?? q.L / 11.4, y, q.L / 11.4); return q; };
+  const pier = (a, yaw, k = 1, y = 0) => { c.put('hallWickPier', ...a, yaw, k, y); c.solid(a[0], a[1], 1.75 * k); };
+  // candles standing in their wax at a pixel of the painting, h pixels high
+  const wax = (u, v, h, { y = 0, big = false, run = 0, turn } = {}) => { const [x, z] = px(u, v, y), k = (h * at.metre(x, z)) / (big ? 1.45 : 1.28); c.put(big ? 'hallHeapBig' : 'hallWickCandles', x, z, turn ?? R(TAU), k, y); if (h > 30) { const q = min(1.9, k * 0.85), f = 1 - (0.95 * q) / hypot(x, z); c.spill(x * f, z * f, q, y); c.spill(x * f + R(-1, 1) * q, z * f + R(-0.5, 0.5) * q, q * 0.95, y); } return [x, z]; };
+  // one as tall as a man, h pixels high
+  const great = (u, v, h, y = 0) => { const [x, z] = px(u, v, y); c.put('hallWickCandles', x, z, R(-0.4, 0.4), (h * at.metre(x, z)) / 1.282, y); };
+  // what is hung over an edge at height y, on the line between a and b, in column u
+  const hung = (u, a, b, y, k, out = 0.95) => { const q = between(a, b), n = [-q.d[1], q.d[0]], X0 = a[0] + n[0] * out, Z0 = a[1] + n[1] * out; let s = 0, e = q.L; for (let i = 0; i < 40; i++) { const m = (s + e) / 2; at.see(X0 + q.d[0] * m, y, Z0 + q.d[1] * m)[0] < u ? (s = m) : (e = m); } c.put('hallWickFlow', X0 + q.d[0] * s, Z0 + q.d[1] * s, q.yaw, k, y); c.put('hallWickCandles', X0 + q.d[0] * s - n[0] * 0.25, Z0 + q.d[1] * s - n[1] * 0.25, q.yaw, k * 1.35, y); };
+
+  /* ---------- the floor and its edges ---------- */
+  const night = c.w.night, place = night.place;
+  night.place = (kind, x, z, yaw, k, y, wide) => (kind !== 'hallSteps' ? place(kind, x, z, yaw, k, y, wide) : abs(y) < 0.1 ? place('hallWickSteps', x, z, yaw, 1, y, (k * 3) / 4.4) : undefined);
+  c.ground((e, q, way) => {
+    if (e.bridge) { if (e.y < 0 || e.bridge.a === 0) { kerb(e); if (e.x < -21 && e.z > 18) along(e); } else kerb(e); return; }
+    if (q === p) return void kerb(e);
+    kerb(e);
+    if (q === west || q === east || q === loft) { const inner = (q === west && way === 'east') || (q === east && way === 'west'); if (inner || (q === loft && way === 'south')) return void (e.L > 1.6 && along(e, 0, { wax: 0 })); if (way === 'south') return; return void along(e, 0, { posts: 6 }); }
+    along(e);
+  });
+  night.place = place;
+  let stone; const pave = (...Q) => { const m = new T.Mesh(slabs(Q), stone); m.receiveShadow = true; m.name = 'steps'; c.w.g.add(m); };
+  c.w.g.traverse((m) => { if (m.name !== 'flags') return; m.material = stone = yardStone(); });
+  { const m = new T.Mesh(new T.CircleGeometry(WHEEL.r, 96).rotateX(-H), wheelStone()); m.position.set(0, 0.022, WHEEL.z); m.receiveShadow = true; m.renderOrder = -1; m.name = 'wheel'; c.add(m); }
+
+  // the balustrade of the court, as it is painted: standing, broken, gone
+  const [S0, S1, S2, S3, S4, S5, S6, S7, S8, , S10, S11, S12, S13, S14] = COURT, yawOf = (a, b) => between(a, b).yaw;
+  post(...S0, 0.03); post(...S1, 0.2); post(...S2, 0.5); post(...S3, 0.75); post(...S4, 1.05); post(...S5, H, true); post(...S6, H, true); post(...S7, 0.9); post(14.4, -16.4, 0.78); post(10.3, -20.1, 0, true); post(2.1, -20.1, 0, true); post(-21.2, -7.6, H, true); post(...S11, H, true); post(...S12, 1.0); post(...S13, 0.62, true); post(...S14, 0.42, true);
+  fence(S14, S0, { to: 2.2, wax: [] }); fence(S14, S0, { from: 4.2, to: 6.4 }); fence(S0, S1, { to: 1.6 }); fence(S0, S1, { from: 4.7, to: 6.8 }); fence(S1, S2, { to: 1.6 }); fence(S2, S3); fence(S3, S4); fence(S4, S5); fence(S6, S7); fence(S7, [14.4, -16.4], { wax: [1] }); fence([14.4, -16.4], [10.3, -20.1], { wax: [1] });
+  fence(S11, S12, { wax: [1, 2] }); fence(S12, S13, { wax: [] });
+  { const q = between(S0, S1), n = [-q.d[1], q.d[0]]; c.put('hallBlocks', S0[0] + q.d[0] * 3.4 + n[0] * 0.5, S0[1] + q.d[1] * 3.4 + n[1] * 0.5, 0.4, 0.24, -0.12); c.put('hallBlocks', S0[0] + q.d[0] * 2.6 + n[0] * 0.9, S0[1] + q.d[1] * 2.6 + n[1] * 0.9, 2.2, 0.26, -0.5); }
+  const tops = [[-27.9, 1.85], [-27.9, -7.6], [27.9, 1.45], [27.9, -8.0], [2.2, -26.5], [10.2, -26.5]]; for (const [x, z] of tops) { post(x, z, 0, false, UP); c.put('hallWickCandles', x, z, R(TAU), 0.62, UP + 1.4 * RAIL); }
+  // the way down: three steps, and its two balustrades
+  const N = [0.6, 0.8], line = (n, t) => [N[0] * n + WAY[0] * t, N[1] * n + WAY[1] * t];
+  { const F0 = line(1.75, 19.2), F1 = line(1.75, 31); c.base = DOWN; const J = S13; fence([J[0], J[1]], F1, { from: 0.6, to: 2.8, wax: [0], y: -0.3 }); const m = [J[0] + ((F1[0] - J[0]) * 3.2) / hypot(F1[0] - J[0], F1[1] - J[1]), J[1] + ((F1[1] - J[1]) * 3.2) / hypot(F1[0] - J[0], F1[1] - J[1])]; post(...m, -0.64, false, -0.3); fence(m, F1, { from: 0.4, y: -0.3 }); void F0;
+    const Q0 = line(9.25, 17.4), Q1 = line(9.25, 31), P1 = line(9.25, 19.3); post(...P1, -0.64, false, -0.25); fence(P1, Q0, { from: 0.4, to: 1.2, y: -0.25 }); fence(P1, Q1, { from: 0.4, y: -0.25 }); c.base = 0; fence(S14, line(9.25, 16.2), { from: 0.4, to: 1.5 }); }
+  { const f = ([x, z]) => [x, DOWN - 0.012, z]; pave([f([S13[0] + 0.3, S13[1]]), f([S14[0], S14[1] - 0.3]), f(line(9.3, 21.5)), f(line(1.7, 21.5))]); for (const t of [17.2, 19.4]) c.put('hallWickEdge', ...line(9.25, t), atan2(0.6, 0.8), 1, DOWN); }
+  { const q = between(S13, S14), n = [-q.d[1], q.d[0]], P = (t, o, y) => [S13[0] + q.d[0] * t + n[0] * o, y, S13[1] + q.d[1] * t + n[1] * o]; for (let i = 0; i < 3; i++) { const y = -0.1 - i * 0.2, o0 = i * 0.62 - 0.1, o1 = o0 + 0.8, m = P(q.L / 2, o1 - 0.32, 0); void m; const n = 5 + (i % 2), w = (q.L - 0.2) / n; for (let j = 0; j < n; j++) { const e = P(0.1 + (j + 0.5) * w, (o0 + o1) / 2, 0), t = R(0.86, 1.08); c.block(e[0], y - 0.17 + R(-0.012, 0.012), e[2], w - 0.04, 0.34, o1 - o0, [0x100e0c, 0x857b70].map((h) => new T.Color(h).multiplyScalar(t).getHex()), q.yaw, 'vein'); } } }
+
+  /* ---------- the hall ---------- */
+  c.base = UP;
+  for (const [a, b] of [[W1, W2], [W2, W3], [E3, E2], [E2, E1]]) bay(a, b, 0, 1);
+  pier(W1, H); pier(W2, H - 0.2); pier(W3, 0.95, 1.18); pier(N1, 0.3, 1.16); pier(N2, 0.05, 1.16); pier(E3, -0.9, 1.18); pier(E2, -H); pier(E1, -H);
+  const arch = (a, b, y) => { const q = between(a, b); const k = q.L / 18.4; c.put('hallSpan', ...q.mid, q.yaw, k, y - 8 * k); return q; }, A1 = arch(W3, N1, 22.4), A2 = arch(N2, E3, 22.2), NB = bay(N1, N2, 0, 1); void NB;
+  c.put('hallWickStub', N2[0] + A2.d[0] * 1.3, N2[1] + A2.d[1] * 1.3, A2.yaw, 1.05); c.put('hallWickStub', E3[0] - A2.d[0] * 0.9, E3[1] - A2.d[1] * 0.9, A2.yaw + PI, 0.94, 0, 0.72);
+  // the aisles behind them: a second row of arches, dark on the west side, where the vault still holds
+  for (const [a, b] of [[[-47, 0.8], [-47, -9.5]], [[-47, -9.5], [-47, -19.8]], [[-47, -14.65 + 0], [-47, -14.65]]].slice(0, 0)) bay(a, b);
+  const AISLE = [[-47, [3.2, -4.3, -14.6, -24.9]], [47, [-28.9, -18.4, -7.9, 2.6]]]; for (const [x, Z] of AISLE) for (let i = x < 0 ? 0 : 2; i < 3; i++) bay([x, Z[i]], [x, Z[i + 1]], 0, 0.9); c.put('hallWickStub', 47, -7.9, between([47, -7.9], [47, -18.4]).yaw, 0.9); c.put('hallWickPier', 47, -7.9, -H, 0.92);
+  for (const [x, Z] of AISLE) for (const z of Z) if (x < 0 || z > -8) { c.solid(x, z - 1.0, 1.0); c.solid(x, z + 1.0, 1.0); } for (const x of [-47, 47]) c.put('hallWickPier', x, 2.6, x < 0 ? H : -H, 0.92);
+  bay([-42.1, -26.4], [-31.8, -26.4], 0, 0.9); c.put('hallWickPier', -43.0, -25.4, 0.35, 0.86); c.solid(-43.0, -25.4, 1.5); c.put('hallWickPier', -46.2, -25.5, 0, 0.86); c.solid(-46.2, -25.5, 1.5); c.block(-41, 26.6, -11.5, 14, 0.8, 32, [0x4a4540, 0x7a7065]); c.block(-45, 13, -26.6, 6, 26, 1.2, [0x4a443e, 0x7a7065]); for (let i = 0; i < 4; i++) c.block(-41, 25.6, 2.5 - i * 9.4, 13, 1.4, 1.0, [0x3a342e, 0x6b6054]);
+  // the pit behind the winch: five bays round it, dark, and what is left of its dome
+  { const [x, z] = A1.mid, r = 14.6; for (let i = 0; i < 5; i++) { const a = [0, 1].map((j) => { const b = A1.yaw + H + ((i + j) / 5) * PI; return [x + sin(b) * r, z + cos(b) * r]; }).reverse(), q = bay(a[0], a[1], 1, 0.8); c.block(...[q.mid[0], -9, q.mid[1]], q.L + 1, 20.4, 1.8, [0x0b0d11, 0x23222a], q.yaw); c.put('hallWickPier', ...a[0], q.yaw, 0.74, 1); const back = (u, y, w, h) => c.block(q.mid[0] + q.d[0] * u - q.d[1] * -1.0, y, q.mid[1] + q.d[1] * u + q.d[0] * -1.0, w, h, 0.5, [0x2a2c33, 0x4c4c50], q.yaw); if (i !== 1) back(0, 21, q.L, 13); else { back(-2.6, 21, 2.4, 13); back(2.6, 21, 2.4, 13); } for (const u of SIDES) back(u * 2.75, 6.5, 2.3, 14); } dome(c, x, z, A1.yaw, UP + 22.3); }
+  c.base = 0;
+  // blind arches carry the galleries
+  for (const [x0, x1, z] of [[-51.6, -29.6, 3.2], [29.6, 51.6, 3.2]]) { const n = 3, w = (x1 - x0) / n; for (let i = 0; i <= n; i++) c.block(x0 + i * w, -22.8, z, 1.5, 20, 1.3, [0x0c0d10, 0x4a4239]); for (let i = 0; i < n; i++) { c.put('hallTall', x0 + (i + 0.5) * w, z, 0, 1.15, -13.0, w / 6.3); c.block(x0 + (i + 0.5) * w, -15.6, z - 1.2, w, 34, 0.5, [0x101114, 0x26262a]); } c.block((x0 + x1) / 2, -29, z - 0.2, x1 - x0 + 0.6, 33, 2, [0x0c0d10, 0x37322c]); }
+  for (const s of SIDES) c.put('hallColumn', s * 28.7, 3.0, 0, 1.15, -13.4);
+
+  /* ---------- the winch ---------- */
+  c.put('hallWickWinch', WINCH.x, WINCH.z, WINCH.yaw);
+  for (const a of [-13, -10, -7, -4, -1, 2, 5, 8, 11]) c.solid(...onWinch(a, 1.6), 2.3);
+  { const q = [[-13.6, -4.6], [13.6, -4.6], [13.6, 3], [-13.6, 3]].map(([a, b]) => onWinch(a, b)); pave(q.map(([x, z]) => [x, -0.03, z])); const n = 10; for (let i = 0; i < n; i++) c.put('hallWickEdge', ...onWinch((i + 0.5 - n / 2) * 2.72, -4.1), WINCH.yaw + PI, 1, -0.03, 1.088); for (const s of SIDES) for (let i = 0; i < 3; i++) c.put('hallWickEdge', ...onWinch(s * 13.1, -3.4 + i * 2.5), WINCH.yaw + s * H, 1, -0.03); }
+  c.add(laid([[...onWinch(1.4, 7.0)], ...[[1119, 819], [1181, 828], [1201, 845], [1181, 866], [1100, 872], [950, 856], [819, 872], [728, 884], [706, 899], [745, 909], [805, 905], [848, 913], [845, 936], [852, 955], [890, 966], [960, 971], [1040, 961], [1085, 946], [1108, 930], [1094, 918]].map(([u, v]) => px(u, v))], 0.165));
+  c.add(laid([[868, 984], [840, 996], [790, 1016], [735, 1042], [662, 1060]].map(([u, v]) => px(u, v)), 0.15)); c.add(laid([[1885, 898], [1925, 916], [1957, 938], [1950, 956], [1890, 968], [1880, 984], [1910, 1000], [1980, 1012], [2068, 1032]].map(([u, v]) => px(u, v)), 0.15)); c.add(laid([[2008, 953], [2050, 951], [2090, 944]].map(([u, v]) => px(u, v)), 0.15)); c.add(laid([[2035, 1010], [2080, 1005], [2125, 1008]].map(([u, v]) => px(u, v)), 0.15));
+
+  /* ---------- beyond ---------- */
   c.spire(1852, 745, 78, 78, { sink: 3 });
-  const w = c.stand('hallWinch', 975, 812, { top: 85, yaw: 0.02 }); for (const u of [-4.6, -1.6, 1.6, 4.6]) c.solid(w.x + u * w.k, w.z, 1.1 * w.k);
+  // the little bridges that lead to it, and the stump one of them ends on
+  c.afar('hallStub', 1583, 772, 74, { top: 548, yaw: 0.3 }); for (const [u, Z, top, yaw] of [[1652, 64, 598, 0.12], [2046, 64, 618, -0.12]]) c.afar('hallWalk', u, 775, Z, { top, yaw });
+
+  // its foot, that has been built round and built round again: two broken terraces of stone under wax, and a crowd of candles on either
+  { const [tx, tz] = at.away(1852, 78), Q = rng(88), face = atan2(-tx, 33.68 - tz);
+    for (const [r, v, n, k, tilt, wave, seed] of [[10.2, 640, 17, 1.2, 2.0, 0.5, 3], [11.3, 678, 18, 1.25, -1.0, 0.7, 8], [12.4, 712, 19, 1.2, 1.2, 0.8, 21]]) for (let i = 0; i < n; i++) {
+      const a = face + ((i + 0.5) / n - 0.5) * 3.3, q = r + Q(-0.45, 0.45), x = tx + sin(a) * q, z = tz + cos(a) * q, y = at.height(tx + sin(face) * r, tz + cos(face) * r, v) + Q(-0.12, 0.12) + wave * sin(((i + 0.5) / n) * 9 * 0.94 + 0.27 + seed) + tilt * 0.94 * ((i + 0.5) / n - 0.5), w = (3.35 * r) / n + 0.4;
+      c.block(x - sin(a) * 2.2, y - 7, z - cos(a) * 2.2, w, 14, 5, [0x3a3026, 0x93806a], a); if (Q() < 0.8) c.put('hallWickCandles', x - sin(a) * 0.55, z - cos(a) * 0.55, Q(TAU), k * Q(0.7, 1.7), y); if (Q() < 0.5) c.put('hallWickCandles', x - sin(a) * 0.5 + cos(a) * 1.0, z - cos(a) * 0.5 - sin(a) * 1.0, Q(TAU), k * Q(0.6, 1.1), y);
+    }
+    for (const [r, v, tilt, wave, seed] of [[10.35, 640, 2.0, 0.5, 3], [11.45, 678, -1.0, 0.7, 8], [12.6, 712, 1.2, 0.8, 21]]) { const y0 = at.height(tx + sin(face) * r, tz + cos(face) * r, v) + 0.25; c.kit.add(curtain((u, d, o) => { const a = face + (u - 0.5) * 3.5, q = r + o * 1.15; return [tx + sin(a) * q, y0 + tilt * (u - 0.5) + wave * sin(u * 9 + seed) - d, tz + cos(a) * q]; }, r * 3.5, { n: 420, drips: 96, long: [0.7, 5.4], wide: [0.25, 0.7], lip: 1.0, seed }), [0x8b7b62, 0xe6d3a8], { two: true }); }
+    { const y = at.height(tx + sin(face) * 12.4, tz + cos(face) * 12.4, 712) - 3.4; const m = new T.Mesh(new T.CylinderGeometry(15.8, 19, 40, 30), new T.MeshBasicMaterial({ color: 0x2a2d36 })); m.position.set(tx, y - 19.4, tz); m.name = 'foot'; c.add(m); }
+    for (const [u, v, h, Z] of [[1712, 590, 62, 72], [2008, 596, 66, 72]]) { const [x, y, z] = deep(u, v, Z), k = (h * Z) / 1235 / 1.1; c.afar('lampCandle', u, v + 20, Z, { top: v - h }); void k; for (let j = 0; j < 7; j++) c.block(x + Q(-0.15, 0.15), y - 0.7 - j * 1.4, z, 2.5 + 0.12 * j, 1.36, 2.2, [0x2a2520, 0x75685a], Q(0.1, 0.4)); c.put('hallWickFlow', x - 0.5, z + 1.15, 0.0, 1.4, y);  } }
+
+  /* ---------- what hangs ---------- */
+  const lamp = (u, v, Z, w) => { const [x, y, z] = deep(u, v, Z); c.corona(x, z, y, ((w * Z) / 1235) / 3.31, 30); };
+  lamp(456, 402, 42, 124); lamp(2031, 352, 42, 124); lamp(1370, 442, 68, 78);
+  const hang = (a, b, sag, r = 0.13) => c.slack(deep(...a), deep(...b), sag, r);
+  hang([-60, 40, 28], [520, -40, 28], 4.6, 0.27); hang([1560, -20, 40], [2125, 88, 48], 5.6, 0.22); hang([2104, 1268, 19], [2640, 1070, 19], 1.6, 0.24); hang([2200, 1262, 22.5], [2640, 1424, 21], 0.5, 0.16);
+  hang([706, 482, 44], [622, 782, 40.5], 1.0, 0.2); hang([1262, 520, 55], [1326, 700, 57], 1.4, 0.2); hang([1214, 505, 55], [1190, 600, 54], 0.4, 0.2); hang([2165, 612, 53], [2392, 500, 59], 1.0, 0.13); hang([2165, 634, 53], [2392, 568, 59], 1.0, 0.13); for (const [u, Z] of [[1297, 78], [1476, 78], [2402, 59.5]]) { const [x, , z] = deep(u, 600, Z); c.put('hallPier', x, z, 0, 1, 3.5); c.block(x, -16, z, 2.6, 39, 2.6, [0x0e1013, 0x4f473d]); } hang([1300, 536, 78], [1474, 604, 78], 1.4, 0.15); hang([1300, 560, 78], [1474, 650, 78], 1.4, 0.15);
+
+  /* ---------- candles ---------- */
+  for (const q of [[700, 858, 30], [762, 851, 24], [864, 842, 36], [890, 845, 26], [812, 846, 28], [1240, 802, 26], [1286, 797, 24], [722, 853, 58], [836, 838, 58], [1262, 798, 48], [1343, 781, 30], [1540, 792, 30], [1584, 788, 44], [1858, 843, 60], [1803, 829, 38], [536, 925, 44], [484, 945, 42], [428, 984, 74], [520, 1112, 78], [1546, 1296, 74], [1640, 1264, 84], [1934, 1262, 84], [2086, 1078, 52], [2144, 1048, 58], [2100, 948, 56], [2046, 922, 46]]) wax(...q);
+  { // wax that has run down the last shaft of the west side for a hundred years, in one sheet, and over the parapet under it
+    const Q = rng(31), [X, Y, Z0] = deep(646, 436, 52.0), high = Y - UP - 1.1, n = 56, m = 80, pos = [], ix = [], ridge = Array.from({ length: 17 }, () => [Q(-1, 1), Q(0.05, 0.14), Q(0.15, 0.5), Q(0, 0.55), Q(-0.1, 0.1)]);
+    for (let j = 0; j <= m; j++) { const t = j / m, w = 0.35 + 1.05 * t ** 0.7 + 0.22 * sin(t * 13) + 0.9 * Math.max(0, t - 0.8) * 5 * 0.6; for (let i = 0; i <= n; i++) { const u = (i / n) * 2 - 1, edge = Math.sqrt(Math.max(0, 1 - u ** 4)); let out = 0.35 * edge; for (const [c0, q, h, from, bend] of ridge) if (t > from) { const e = (u - c0 - bend * sin(t * 9)) / q; out += h * Math.exp(-e * e) * Math.min(1, (t - from) * 5); } const drop = 0.35 * sin(u * 11 + 2) * (1 - t) * edge; pos.push(X + u * w + 0.35 * sin(t * 5), Y - t * high + drop, Z0 - 0.5 + out + 1.1 * Math.max(0, t - 0.82) * 5); } }
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); c.kit.add(g, [0xdcc79c, 0xfff0cc], { two: true });
+    for (const [a, b, k] of [[-0.25, 0.4, 0.9], [0.35, 1.9, 0.8], [-0.35, 3.6, 0.9], [0.4, 5.4, 0.9]]) c.put('hallWickFlow', X + a, Z0 + 0.12, 0, k, Y - b); }
+  for (const [u, v, k] of [[1606, 76, 1.0], [1628, 40, 1.35], [1664, 14, 0.8]]) { const [x, y, z] = deep(u, v, 60.5); c.put('hallWickFlow', x, z - 0.2, A2.yaw, k, y); }
+  great(946, 1288, 158); great(1975, 1240, 134); great(2168, 996, 128); great(396, 1040, 84); great(408, 1004, 60);
+  { const [x, z] = px(200, 1262, DOWN), [X, Z] = px(148, 1290, DOWN); c.put('hallWickCandles', x, z, 0.4, 1.15, DOWN); c.put('hallWickCandles', X, Z, 2, 0.75, DOWN); c.spill(x, z, 1.3, DOWN); }
+  const up = (u, v, h) => { const [x, z] = px(u, v, UP); c.put('hallWickCandles', x, z, R(TAU), (h * at.metre(x, z)) / 1.28, UP); c.spill(x, z, 0.9, UP); };
+  for (const q of [[52, 826, 46], [150, 820, 48], [316, 758, 50], [412, 750, 34], [560, 722, 46], [2482, 810, 58], [2526, 806, 34], [2376, 792, 34], [2174, 748, 52], [2222, 747, 22], [1446, 690, 34]]) up(...q);
+  great(90, 826, 96, UP); great(2436, 808, 80, UP); great(592, 718, 62, UP);
+  const stick = (u, v, top) => { const [x, z] = px(u, v, UP); c.base = UP; const s = c.stand('lampCandelabra', u, v, { top, yaw: R(TAU), solid: 0.35 }); c.base = 0; warm.push([x, UP + 3.4, z, 1.3 * (s.k / 1.9)], [x * 0.985, UP + 5.8, z - 0.6, 1.0 * (s.k / 1.9)]); };
+  const warm = []; for (const [x, y, z, k] of [[-30.6, 21, -3, 1.0], [-30.2, 21, -8, 1.0], [-29.6, 21, -14, 1.0], [-26.5, 21, -17, 0.4], [-31, 6, -1, 0.7], [-30.6, 7, -11, 0.8], [-27.6, 6, -20.5, 0.7], [33, 21, -9, 0.6], [32, 21, -15, 0.6], [-43, 23, -3, 1.3], [-43, 23, -14, 1.3]]) warm.push([x, y, z, k]); stick(366, 742, 590); stick(164, 728, 612); stick(2116, 716, 588); stick(2418, 796, 598); stick(1474, 692, 576);
+  // over the strings of the walls, on the beam, and over the kerbs
+  { const y = UP + 17.95; hung(60, W1, W2, y, 0.9, 1.42); hung(112, W1, W2, y, 1.1, 1.42); hung(184, W1, W2, y, 0.8, 1.42); hung(376, W2, W3, y, 0.7, 1.42); hung(490, W2, W3, y, 1.0, 1.42); hung(1330, N1, N2, y, 0.75, 1.42); hung(1415, N1, N2, y, 1.0, 1.42); hung(2290, E3, E2, y, 0.8, 1.42); hung(2388, E3, E2, y, 1.15, 1.42); }
+  for (const [a, k] of [[-6.6, 1.7], [4.4, 1.6]]) { const [x, z] = onWinch(a, 0); c.put('hallWickCandles', x, z, a, k, 24.6); }
+  const over = (e, s, k, y = 0) => { const [a, b] = e, q = between(a, b), n = [-q.d[1], q.d[0]]; c.put('hallWickFlow', a[0] + q.d[0] * s + n[0] * 0.62, a[1] + q.d[1] * s + n[1] * 0.62, q.yaw, k, y); };
+  over([S14, S0], 2.9, 1.15); over([S1, S2], 2.7, 0.9); over([S1, S2], 4.2, 1.15); over([S3, S4], 0.9, 1.0); over([S12, S13], 0.8, 1.2); over([[-35, 3.3], [-27.6, 3.3]], 3.9, 1.2, UP); over([[-35, 3.3], [-27.6, 3.3]], 6.0, 1.5, UP); over([[27.6, 3.3], [35, 3.3]], 1.1, 1.2, UP); over([[27.6, 3.3], [35, 3.3]], 3.2, 1.5, UP); { const y = atan2(0.6, 0.8), [x, z] = line(9.15, 17.5); c.block(...line(9.5, 17.5).flatMap((v, i) => (i ? [-0.85, v] : [v])), 2.6, 0.9, 1.5, [0x2a241f, 0x6b5f52], y); c.put('hallWickFlow', ...line(10.25, 17.5), y, 0.95, -0.4); void x; void z; }
+
+  /* ---------- the other rooms ---------- */
+  const set = (kind, x, z, yaw, k, r = 0, y = 0) => { c.put(kind, x, z, yaw, k, y); if (r) c.solid(x, z, r); };
+  const crowd = (x, z, k = 1) => { c.put('hallWickCandles', x, z, R(TAU), k); c.put('hallWickCandles', x + 0.9 * k, z + 0.35 * k, R(TAU), 0.7 * k); c.spill(x, z, 0.8 * k); };
+  // rope laid down in a coil as high as a man, and its end beside it
+  const coil = (x, z, r, high, y = 0, t = 0.2) => { const P = []; for (let h = 0; h < high; h++) for (let i = 0; i < 26; i++) { const a = ((i + h * 26) / 26) * TAU; P.push([x + sin(a) * (r - (h % 2) * 0.1), z + cos(a) * (r - (h % 2) * 0.1), y + (h + i / 26) * t * 1.75]); } for (let i = 1; i < 7; i++) P.push([x + r * 0.2 * i, z + r + i * 0.35, y + max(0, high * t * 1.75 - i * 0.5)]); c.add(laid(P, t)); c.solid(x, z, r + 0.35); };
+  { // the stair foot: an altar to the candles that went out, between two lanterns
+    c.base = DOWN; const on = (a, b) => [foot.x + a * 0.6 + b * 0.8, foot.z + a * 0.8 - b * 0.6];
+    { const [x, z] = on(-4.7, 0); set('hallAltar', x, z, 0.6435, 1.15, 1.7); c.solid(...on(-4.7, 1.4), 1.2); c.solid(...on(-4.7, -1.4), 1.2); for (const s of SIDES) { set('hallLantern', ...on(-5.2, s * 3.4), R(TAU), 1.05, 0.6); crowd(...on(-4.6, s * 2.6), 0.9); } }
+    crowd(...on(5.2, 3.4), 1.1); crowd(...on(5.4, -1.6), 0.8); coil(...on(5.0, -4.0), 1.15, 6, 0, 0.12);
+  }
+  { // the rope yard: a small winch at the back, spare drums, and the great coil in the middle
+    c.base = DOWN; const on = (a, b) => [yard.x + a * 0.8 + b * 0.6, yard.z - a * 0.6 + b * 0.8], turn = 0.6435;
+    { const q = on(-1.0, -5.6); set('hallWickWinch', ...q, turn, 0.4); for (const a of [-4.4, -2.6, -0.8, 1, 2.6]) c.solid(...on(a, -5.6), 1.6); }
+    coil(...on(-0.6, 1.4), 1.9, 6, 0, 0.19); 
+    for (const [a, b, y, k] of [[-7.6, -1.4, 0.3, 1.5], [6.6, 4.6, 2.0, 1.5]]) set('hallSpool', ...on(a, b), y, k, 1.6 * k * 0.8);
+    set('hallBarrel', ...on(7.6, -3.4), 0.4, 1.25, 0.8); set('hallBarrel', ...on(8.3, -2.1), 1.4, 1.25, 0.8); set('hallTub', ...on(-3.8, 6.2), 0, 1.1, 1.5); set('hallRack', ...on(-8.6, 2.6), 0.6435 + H, 1.3, 1.2); set('hallTable', ...on(-6.2, 5.2), 0.2, 1.2, 1.4); coil(...on(3.4, 6.0), 1.1, 6, 0, 0.12); crowd(...on(-7.6, -4.6), 1.1); crowd(...on(7.6, 1.0), 1.0); crowd(...on(0.4, 6.8), 0.9); crowd(...on(-8.3, 5.8), 1.2);
+    for (const s of SIDES) set('hallLantern', ...on(s * 8.6, -6.4), R(TAU), 1.2, 0.6);
+  }
+  { // the rope gallery: the great drum that feeds the winch
+    c.base = UP; set('hallSpool', -41.2, 0.2, H, 2.5, 2.6); c.solid(-43.4, 0.2, 2); c.solid(-39, 0.2, 2); c.add(laid([[-40.4, -1.9, 0.2], [-40, -3.2], [-38.2, -4.4], [-39.6, -6.6], [-42.4, -7.4], [-43.2, -9.6], [-41.4, -11.4], [-39.6, -10.6]].map(([x, z, y = 0]) => [x, z, y]), 0.2));
+    set('hallSpool', -44, -23.6, 0.4, 1.5, 1.8); coil(-44.8, -8.6, 1.2, 7, 0, 0.13); coil(-38.8, -22.6, 1.05, 6, 0, 0.12); set('hallRack', -49.4, -12, H, 1.2, 1); set('lampCandelabra', -39.4, -15.2, 0.4, 1.8, 0.7); set('hallHeapBig', -45.2, -19.6, 0, 1.6, 1.0); c.spill(-44.6, -18.6, 1.6); set('hallBarrel', -49.6, -4.6, 0, 1.3, 0.8); c.corona(-41.2, -4.6, 10.5, 1.5, 14);
+    for (const [x, z, k] of [[-44.6, -3.6, 1.2], [-38.4, 2.4, 0.9], [-50.2, -22, 1.2], [-50.2, 1.6, 1.0], [-44.8, -12.6, 1], [-37, -25.4, 1.1]]) crowd(x, z, k);
+  }
+  { // the wick gallery: where the wicks are dipped, and hung up to dry
+    c.cauldron(41.6, -0.4, 1.05); set('hallDip', 44.6, -9.6, H, 1.6, 1.8); set('hallTub', 38.0, 1.4, 0, 0.9, 1.2); for (const [x, z, y] of [[50.3, 0, -H], [50.3, -4.2, -H], [50.3, -12.6, -H]]) set('hallRack', x, z, y, 1.35, 1.2);
+    set('lampCandelabra', 46.8, -10.8, 0.4, 1.8, 0.7); set('lampCandelabra', 41.5, -25.4, 1.4, 1.8, 0.7); c.spill(42.2, -14.6, 1.6); set('hallTable', 44.4, -12.4, H, 1.3, 1.5);  set('hallMould', 38.6, -23.0, 0.7, 1.2, 1.7); c.corona(41.4, -3.8, 10.5, 1.5, 14);
+    for (const [x, z, k] of [[45.0, -3.2, 1.2], [45.2, 1.6, 1], [44.6, -15.4, 1], [39.4, -25.0, 1.1], [44.8, -24.6, 1.2]]) crowd(x, z, k);
+  }
+  { // the winding loft: the drum that takes up the end of the line
+    set('hallSpool', 10.6, -36.4, 0, 2.5, 2.1); c.solid(10.6, -39.0, 2.1); c.solid(10.6, -33.8, 2.1); set('hallAltar', 0.6, -39.4, 0, 1.15, 1.5); c.solid(-0.8, -39.4, 1.2); c.solid(2.0, -39.4, 1.2); c.add(laid([[9.4, -34, 0.4], [7.8, -33.2], [6.2, -34.2], [5.6, -36.6], [7.6, -37.6], [5.6, -37.4], [3.4, -36.2]].map(([x, z, y = 0]) => [x, z, y]), 0.16)); crowd(7.6, -40.6, 1.1); crowd(-0.6, -32.6, 0.9); set('hallRack', -1.7, -36.0, H, 1.1, 1); set('hallBarrel', -1.5, -33.0, 0, 1.15, 0.75);  for (const [x, z, k] of [[-1.6, -31.2, 1], [11.4, -41, 1.1], [4.2, -40.8, 0.6]]) crowd(x, z, k);
+    c.base = 0;
+  }
+
+  /* ---------- light and air ---------- */
+  // what falls on the great shafts from the candelabra beside them, and less of it on the dark foreground
+  Object.defineProperty(c.w, 'near', { configurable: true, get() { return this.nearer; }, set(f) { this.nearer = (list) => [...f(list).map(([x, y, z, k]) => [x, y, z, k * (z > 9 ? 0.16 : 0.55)]), ...warm]; } });
+  for (const l of [...c.w.lamps, ...c.w.glints]) l[3] *= 0.5;
+  // three great soft lights that are nobody's: before the winch, over the floor, and under the west side. The hall may not shorten their reach
+  { const a = onWinch(0, 13); for (const [x, y, z, k, hue, far] of [[a[0], 21, a[1], 40, 0xffdcb8, 46], [3, 14, 3, 27, 0xffeedd, 40], [-27.6, 20, -4, 30, 0xfff0e4, 34]]) c.w.lamps.push(Object.defineProperty([x, y, z, k, -40, hue], 6, { get: () => far, set() {}, enumerable: true })); }
+  { let set = false; c.w.anim.push(() => { if (set || !tune) return; set = true; tune.value.set(0.8, 0.86, 0.06, 0.9); }); }
+  { const L = [], hang = (u, v, Z, w, h, k, hue) => { const [x, y, z] = deep(u, v, Z); L.push([x, y, z, (w * Z) / 1235, (h * Z) / 1235, k, ...(hue ? [hue] : [])]); }, dusk = [0.15, 0.146, 0.155], pale = [0.17, 0.18, 0.21];
+    for (const q of [[1852, 420, 70, 420, 640, 0.42, [0.3, 0.17, 0.075]], [1850, 660, 69, 520, 260, 0.5, [0.25, 0.155, 0.085]], [1700, 740, 64, 460, 170, 1.0, dusk], [1950, 750, 64, 500, 170, 1.0, dusk], [1820, 772, 62, 700, 110, 1.2, dusk], [1720, 850, 60, 620, 190, 1.3, dusk], [1960, 860, 60, 620, 190, 1.3, dusk], [1840, 960, 58, 900, 260, 1.3, dusk], [1840, 748, 63, 560, 90, 1.0, dusk], [1620, 620, 90, 300, 300, 0.35, dusk], [2060, 640, 90, 300, 320, 0.35, dusk], [860, 690, 62, 500, 260, 0.7], [1120, 720, 64, 420, 220, 0.7], [900, 520, 60, 640, 460, 0.95, [0.05, 0.064, 0.095]], [1080, 420, 61, 640, 560, 0.9, [0.045, 0.058, 0.09]], [960, 660, 58, 760, 260, 0.8, [0.08, 0.09, 0.12]], [1935, 70, 80, 130, 200, 0.8, [0.15, 0.145, 0.15]], [1985, 10, 82, 220, 200, 0.7, [0.13, 0.13, 0.14]], [470, 660, 66, 260, 200, 0.6], [180, 660, 62, 200, 200, 0.6], [1380, 640, 80, 240, 130, 0.6], [2300, 660, 70, 240, 170, 0.6], [1590, 640, 88, 460, 260, 0.7, dusk], [2110, 640, 88, 420, 260, 0.7, dusk], [2380, 1190, 28, 760, 330, 0.8, [0.075, 0.08, 0.095]], [2380, 1330, 24, 860, 500, 1.3, pale], [2540, 1200, 26, 560, 420, 1.1, pale], [2240, 1420, 23, 420, 300, 1.2, pale], [2440, 1440, 20, 800, 380, 1.4, pale], [60, 1090, 31, 420, 180, 0.55, [0.085, 0.09, 0.1]], [330, 1130, 30, 300, 120, 0.4, [0.085, 0.09, 0.1]]]) hang(...q); c.add(mist(L, c.w.time)); }
 }

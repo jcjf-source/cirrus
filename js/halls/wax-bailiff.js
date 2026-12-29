@@ -1,28 +1,307 @@
-// the press on its platform, and the bell that calls the debt
-import { ROUND } from '../hall_plan.js';
-import { SIDES, porch } from '../hall_mason.js';
+// The Wax-Bailiff's court, after 07_wax_bailiff_court.jpg: a great press on its steps, the bell that calls the debt over the floor, and broken arcades round
+// them. The way in comes from the lower left, from a landing between the counting house and the weighing hall; from the counting house, stairs go down to the moulds.
+import { H, SIDES, ASH, PALE, BRASS, channel } from '../hall_mason.js';
+import { T, TAU, rng, box, cyl } from '../gfx.js';
+import { paint, stone } from '../terrace_parts.js';
+import { lit, slabs } from '../hall_floor.js';
 
-const { abs, sin, cos } = Math;
+const { sin, cos, abs, PI, atan2, hypot, max, min, round, sqrt } = Math;
+const UP = 1.6, DOWN = -1.6, TURN = 26.3, A = (TURN * PI) / 180, DARK = [0x12100f, 0x4a423a];
+// The press looks at the middle of the ring. s: along its front, from the middle of the lowest step; b: back from there
+const face = (s, b) => [7.35 + s * cos(A) + b * sin(A), -12.55 + s * sin(A) - b * cos(A)];
+// sides of a convex room from its corners, in the order west, south, east, north
+const sides = (V, [cx, cz] = [0, 0]) => V.map(([x, z], i) => { const [u, v] = V[(i + 1) % V.length], L = hypot(u - x, v - z), nx = -(v - z) / L, nz = (u - x) / L; return [(atan2(nx, nz) * 180) / PI, nx * (x - cx) + nz * (z - cz)]; });
+const COURT = [[-12.5, 11.3], [-3.75, 15.3], [1.88, 17.2], [7.9, 15.5], [13.6, 12.6], [17.7, 6.4], [19.9, 0.2], [20.4, -3.4], [18.4, -7.1], [-2.5, -17.42], [-8.2, -18], [-12.6, -16.2], [-16.9, -11.3], [-19.6, -5.6], [-19.9, -1.5], [-18.4, 4.1], [-17, 8.2]];
+const FLOOR = [[-9.6, 3.2], [13.2, 3.2], [13.2, 12.4], [9.4, 14.6], [-7.6, 14.6], [-9.6, 11.6]].map(([s, b]) => face(s, b));
 
 export function plan(o) {
-  o.rect('The weighing step', 0, 0, 11, 9, 1.5);
-  o.round('The Wax-Bailiff', 0, -(6.5 + ROUND), 16, ROUND, { boss: true, enter: [0, 4] });
-  o.path(0, 1, 2.9);
-  o.view = { pitch: 0.36, radius: 19 };
+  o.rect("The debtors' landing", -21.4, 32, 15, 15, 2.4, { turn: 53.1 });
+  const court = o.poly('The Wax-Bailiff', 0, 0, sides(COURT), { boss: true, enter: [0, 6] });
+  const m = face(1.8, 8.9), press = o.poly('The foot of the press', ...m, sides(FLOOR, m), { enter: [face(0.9, 3.9)[0] - m[0], face(0.9, 3.9)[1] - m[1]] });
+  const count = o.rect('The counting house', 3.4, 50.6, 20, 18, 2, { turn: 53.1 });
+  const weigh = o.rect('The weighing hall', -39.4, 56, 19, 20, 2, { turn: 53.1 });
+  const mould = o.rect('The mould cellar', -15.8, 76, 19, 20, 2, { turn: 143.1 });
+  o.path(0, court, 4.6, { from: { x: -21.4, z: 32 }, to: { x: 2.2, z: 0.6 } });
+  const [ax, az] = face(0, -8), [bx, bz] = face(0, 8); o.stairs(court, press, 3, 1, { from: { x: ax, z: az }, to: { x: bx, z: bz } });
+  o.path(0, count, 3); o.path(0, weigh, 3);
+  o.stairs(count, mould, 3, -1, { lead: 2 });
+  o.start = court;
+  o.view = { room: court, clear: 12, pitch: 0.4, radius: 24, shot: { yh: 520, f: 1650, h: 9.6, at: [1318, 982] } };
+}
+
+// The floor of the court: bare slabs in courses between a wide gilded band and two thin ones, eight seals, and strips that run out over the flags
+const REACH = 15.4;
+function ledger(F) {
+  const S = 2048, c = paint(S), R = rng(707); c.translate(S / 2, S / 2); c.scale(S / 2 / REACH, S / 2 / REACH);
+  const arc = (r, a = 0, b = TAU, back) => c.arc(0, 0, r, a, b, back), tone = (k = 1) => { const v = R(-7, 7); return `rgb(${(126 * k + v) | 0},${(111 * k + v) | 0},${(95 * k + v * 0.8) | 0})`; };
+  const gilt = (w = 0.13) => { for (const [col, q] of [['rgba(24,17,12,.55)', w * 1.5], ['#74603f', w * 1.15], ['rgba(190,160,110,.45)', w * 0.35]]) { c.strokeStyle = col; c.lineWidth = q; c.stroke(); } };
+  c.fillStyle = '#3d3228'; c.beginPath(); arc(12.6); c.fill();
+  const crack = (x, y, u, v) => { c.strokeStyle = 'rgba(14,10,8,.85)'; c.lineWidth = 0.035; c.beginPath(); c.moveTo(x, y); for (let i = 1; i <= 5; i++) c.lineTo(x + ((u - x) * i) / 5 + R(-0.12, 0.12) * (i < 5), y + ((v - y) * i) / 5 + R(-0.12, 0.12) * (i < 5)); c.stroke(); };
+  const course = (r0, r1, n) => { let a = R(TAU); const end = a + TAU, mean = TAU / n; while (a < end - 1e-3) { let w = mean * R(0.6, 1.4); if (end - a - w < mean * 0.6) w = end - a; const b = a + w, g = 0.02, q = r1 > 3.7 && r1 < 11 ? R(-0.05, 0.05) : 0; c.beginPath(); arc(r1 - g + q, a + g / r1, b - g / r1); arc(r0 + g + (r0 > 3.7 ? R(-0.03, 0.03) : 0), b - g / max(r0, 0.3), a + g / max(r0, 0.3), true); c.closePath(); c.fillStyle = tone(R(0.84, 1.08)); c.fill(); c.lineWidth = 0.03; c.strokeStyle = `rgba(205,184,150,${R(0.05, 0.2)})`; c.stroke(); if (R() < 0.34) { const p = a + R(0.2, 0.8) * w, m = a + R(0.2, 0.8) * w; crack(cos(p) * r0, sin(p) * r0, cos(m) * r1, sin(m) * r1); } if (r1 > 3) for (let q = 0; q < 3; q++) { const m = a + R(w), e = R(r0, r1), X = cos(m) * e, Y = sin(m) * e, l = R(0.2, 0.6), G = c.createRadialGradient(X, Y, 0, X, Y, l), k = R() < 0.6 ? '26,20,16' : '206,190,162'; G.addColorStop(0, `rgba(${k},${R(0.08, 0.24)})`); G.addColorStop(1, `rgba(${k},0)`); c.fillStyle = G; c.fillRect(X - l, Y - l, 2 * l, 2 * l); } a = b; } };
+  course(7.75, 8.95, 31); course(8.95, 10.15, 36); course(10.15, 11.35, 40); course(3.7, 4.6, 19); course(4.6, 5.5, 22); course(5.5, 6.4, 25); course(6.6, 7.45, 34); course(0, 0.9, 1); course(0.9, 1.75, 9); course(2.1, 2.75, 16);
+  // where the flags have broken and sunk
+  for (const [u, v, w] of [[905, 1040, 1.5], [1230, 1128, 1.1], [1600, 1112, 1.5], [1830, 950, 1.7], [1165, 885, 1.1], [1420, 1140, 1]]) { const [X, Y] = F(u, v); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + R(-0.4, 0.4), l = w * R(0.4, 1.1); crack(X + cos(a) * w * 0.12, Y + sin(a) * w * 0.12, X + cos(a) * l, Y + sin(a) * l); if (i % 2) { const q = l * R(0.4, 0.8), b = a + R(0.8, 1.2); crack(X + cos(a) * q, Y + sin(a) * q, X + cos(b) * q, Y + sin(b) * q); c.fillStyle = `rgba(14,10,8,${R(0.25, 0.6)})`; c.beginPath(); c.moveTo(X + cos(a) * q, Y + sin(a) * q); c.lineTo(X + cos(b) * q, Y + sin(b) * q); c.lineTo(X + cos((a + b) / 2) * q * 0.72, Y + sin((a + b) / 2) * q * 0.72); c.fill(); } } }
+  // a carved band: two stems that wind round one another, and a bud in every loop. go(t, h): where that is, t along it from 0 to 1 and h across from -1 to 1
+  const wind = (go, n, w) => { for (const [col, l, d] of [['rgba(20,14,10,.85)', w * 1.7, 0], ['rgba(178,148,100,.75)', w * 0.75, w * 0.4]]) { c.strokeStyle = col; c.lineWidth = l; for (const q of SIDES) { c.beginPath(); for (let i = 0; i <= n * 10; i++) { const [x, y] = go(i / (n * 10), 0.68 * q * sin((i / 10) * PI)); i ? c.lineTo(x + d, y + d) : c.moveTo(x + d, y + d); } c.stroke(); } for (let i = 0; i < n; i++) { const [x, y] = go((i + 0.5) / n, 0), [u, v] = go((i + 0.5) / n, 0.26); c.beginPath(); c.arc(x + d, y + d, hypot(u - x, v - y), 0, TAU); c.stroke(); } } };
+  const band = (r0, r1, n) => { c.fillStyle = r1 < 4 ? '#77695a' : '#5a4d40'; c.beginPath(); arc(r1); arc(r0, TAU, 0, true); c.fill(); const m = (r0 + r1) / 2, h = (r1 - r0) / 2; wind((t, q) => [cos(t * TAU) * (m + h * q), sin(t * TAU) * (m + h * q)], n, 0.045 * min(1, h / 0.4)); };
+  band(11.35, 12.45, 124); band(2.75, 3.55, 44); band(1.75, 2.1, 40);
+  const ring = (r, w) => { c.beginPath(); arc(r); gilt(w); }; for (const [r, w] of [[12.5, 0.17], [11.32, 0.14], [7.52, 0.14], [6.45, 0.13], [3.62, 0.13], [2.75, 0.09], [2.1, 0.07], [1.75, 0.07], [1.2, 0.05]]) ring(r, w);
+  // strips between the rings and beyond them, as they are painted
+  for (const [u, v, a, b] of [[1230, 1150, 7.7, 11.24], [1322, 874, 7.7, 11.24], [1622, 895, 7.7, 11.24], [985, 872, 7.7, 11.24], [700, 1135, 12.6, REACH - 0.1], [1790, 1205, 12.6, REACH - 0.1], [2010, 985, 12.6, REACH - 0.1], [650, 900, 12.6, REACH - 0.1]]) { const [x, y] = F(u, v), w = 0.4; c.save(); c.rotate(atan2(y, x)); c.fillStyle = '#66564a'; c.fillRect(a, -w, b - a, 2 * w); wind((t, q) => [a + (b - a) * t, w * 0.9 * q], round((b - a) / 0.62), 0.04); for (const q of SIDES) { c.beginPath(); c.moveTo(a, q * w); c.lineTo(b, q * w); gilt(0.07); } c.restore(); }
+  // eight seals with a point, each on a stem from the inner ring
+  for (const [x, y] of [[-5.66, -2.98], [-1.9, -5.31], [2.03, -4.83], [4.57, -1.88], [4.31, 1.96], [0.77, 4.4], [-2.71, 3.82], [-5.48, 0.58]]) { c.save(); c.rotate(atan2(y, x)); c.translate(5.05, 0); for (const q of SIDES) { c.beginPath(); c.moveTo(-1.35, q * 0.12); c.lineTo(-0.7, q * 0.14); gilt(0.05); } const leaf = (k) => { c.beginPath(); c.moveTo(1.22 * k, 0); c.bezierCurveTo(0.72 * k, 0.25 * k, 0.6 * k, 0.66 * k, 0, 0.66 * k); c.bezierCurveTo(-0.95 * k, 0.66 * k, -0.95 * k, -0.66 * k, 0, -0.66 * k); c.bezierCurveTo(0.6 * k, -0.66 * k, 0.72 * k, -0.25 * k, 1.22 * k, 0); }; leaf(1); c.fillStyle = '#5f564b'; c.fill(); gilt(0.09); for (const k of [0.62, 0.3]) { c.beginPath(); c.ellipse(-0.08, 0, 0.72 * k * 1.1, 0.72 * k, 0, 0, TAU); gilt(0.045); } c.restore(); }
+  { const g = c.createRadialGradient(0, 0, 0, 0, 0, 9); g.addColorStop(0, 'rgba(240,190,128,.42)'); g.addColorStop(0.22, 'rgba(232,186,132,.3)'); g.addColorStop(0.5, 'rgba(226,196,156,.12)'); g.addColorStop(1, 'rgba(210,190,160,0)'); c.fillStyle = g; c.beginPath(); arc(9); c.fill(); const q = c.createLinearGradient(-3, 2, 1, 13); q.addColorStop(0, 'rgba(220,214,206,0)'); q.addColorStop(1, 'rgba(220,212,200,.2)'); c.globalCompositeOperation = 'source-atop'; c.fillStyle = q; c.fillRect(-13, -13, 26, 26); const l = c.createLinearGradient(-13, 0, -3, 0); l.addColorStop(0, 'rgba(16,12,10,.12)'); l.addColorStop(1, 'rgba(16,12,10,0)'); c.fillStyle = l; c.fillRect(-13, -13, 26, 26); c.globalCompositeOperation = 'source-over'; }
+  // soot and wear
+  c.save(); c.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 150; i++) { const x = R(-13, 13), y = R(-13, 13), r = R(0.4, 1.5), d = R() < 0.6, g = c.createRadialGradient(x, y, 0, x, y, r), q = d ? '20,14,11' : '205,180,142'; g.addColorStop(0, `rgba(${q},${d ? R(0.05, 0.17) : R(0.03, 0.12)})`); g.addColorStop(1, `rgba(${q},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); } for (let i = 0; i < 26000; i++) { c.fillStyle = R() < 0.6 ? `rgba(24,18,14,${R(0.05, 0.25)})` : `rgba(210,190,156,${R(0.03, 0.13)})`; c.fillRect(R(-13, 13), R(-13, 13), R(0.01, 0.05), R(0.01, 0.04)); } c.restore();
+  const m = lit(stone(c, 0.95, true), 'hall rings'); m.color.setRGB(1.5, 1.46, 1.38); const o = new T.Mesh(new T.CircleGeometry(REACH, 90).rotateX(-PI / 2), m); o.position.y = 0.022; o.renderOrder = -1; return o;
+}
+
+// The flags round it, in uneven courses: worn at the corners, a little out of square, and none of them quite level
+const FLAGS = 17;
+function flagstones() {
+  const S = 2048, M = S / FLAGS, c = paint(S), R = rng(4177); c.fillStyle = '#463b30'; c.fillRect(0, 0, S, S);
+  const flag = (x, y, w, h) => {
+    const j = () => R(0.002, 0.032) * M, k = R(0.05, 0.16) * M, C = [[x + j(), y + j()], [x + w - j(), y + j()], [x + w - j(), y + h - j()], [x + j(), y + h - j()]], P = [];
+    C.forEach(([X, Y], i) => { const [U, V] = C[(i + 1) % 4], L = hypot(U - X, V - Y), d = [(U - X) / L, (V - Y) / L], e = R() < 0.25 ? 2.2 : 1; for (const t of [(k * e) / L, 0.3, 0.5, 0.7, 1 - k / L]) { const q = R(-0.022, 0.022) * M; P.push([X + d[0] * L * t - d[1] * q, Y + d[1] * L * t + d[0] * q]); } });
+    const path = () => { c.beginPath(); P.forEach(([X, Y], i) => (i ? c.lineTo(X, Y) : c.moveTo(X, Y))); c.closePath(); }, t = R(0.8, 1.1), v = R(-6, 6);
+    path(); c.fillStyle = `rgb(${(132 * t + v) | 0},${(122 * t + v) | 0},${(110 * t + v) | 0})`; c.fill(); c.save(); c.clip();
+    for (let i = 0; i < 14; i++) { const X = x + R(w), Y = y + R(h), r = R(0.08, 0.6) * M, g = c.createRadialGradient(X, Y, 0, X, Y, r), q = R() < 0.6 ? `24,18,14,` : `208,186,150,`; g.addColorStop(0, `rgba(${q}${R(0.1, 0.34)})`); g.addColorStop(1, `rgba(${q}0)`); c.fillStyle = g; c.fillRect(X - r, Y - r, 2 * r, 2 * r); }
+    for (const [W, col] of [[0.09 * M, 'rgba(20,15,12,.14)'], [0.03 * M, 'rgba(206,186,152,.2)']]) { path(); c.lineWidth = W; c.strokeStyle = col; c.stroke(); }
+    if (R() < 0.4) { c.strokeStyle = 'rgba(18,13,10,.62)'; c.lineWidth = 0.02 * M; const a = w > h, p = R(0.2, 0.8), q = p + R(-0.25, 0.25); c.beginPath(); for (let i = 0; i <= 8; i++) { const m = p + ((q - p) * i) / 8 + (i % 8 ? R(-0.035, 0.035) : 0), u = a ? x + w * m : x + (w * i) / 8, z = a ? y + (h * i) / 8 : y + h * m; i ? c.lineTo(u, z) : c.moveTo(u, z); } c.stroke(); }
+    c.restore();
+  };
+  let y = 0; while (y < S - 2) { let h = R(1.05, 1.9) * M; if (S - y - h < 1.0 * M) h = S - y; let x = 0; while (x < S - 2) { let w = R(1.1, 2.9) * M; if (S - x - w < 1.1 * M) w = S - x; if (h > 1.45 * M && w < 1.9 * M && R() < 0.5) { const k = R(0.42, 0.58) * h; flag(x, y, w, k); flag(x, y + k, w, h - k); } else flag(x, y, w, h); x += w; } y += h; }
+  for (let i = 0; i < 60000; i++) { c.fillStyle = R() < 0.62 ? `rgba(24,18,14,${R(0.05, 0.24)})` : `rgba(210,190,156,${R(0.03, 0.14)})`; c.fillRect(R(S), R(S), R(1, 5), R(1, 3)); }
+  const m = lit(stone(c, 1.3), 'hall flags'); m.roughness = 0.58; m.color.setRGB(1.3, 1.22, 1.12); return m;
+}
+
+// What has run out over the floor, traced from the painting (its pixels), in one sheet that lies on the flags
+const RUNS = [[398, 985, 450, 970, 540, 965, 570, 935, 600, 900, 660, 905, 640, 925, 690, 940, 745, 932, 765, 942, 700, 952, 690, 965, 724, 992, 698, 990, 672, 968, 610, 960, 560, 974, 480, 988], [455, 1192, 470, 1150, 560, 1150, 620, 1120, 648, 1100, 654, 1110, 625, 1130, 600, 1145, 680, 1152, 688, 1166, 620, 1165, 575, 1190, 565, 1216, 520, 1238, 470, 1228], [172, 1332, 200, 1308, 290, 1298, 330, 1272, 380, 1262, 420, 1248, 464, 1256, 430, 1280, 395, 1300, 418, 1322, 385, 1320, 340, 1310, 300, 1324, 260, 1340, 252, 1326, 210, 1336], [620, 1449, 660, 1400, 710, 1388, 735, 1366, 764, 1374, 750, 1395, 775, 1402, 720, 1425, 690, 1449],
+  [2055, 987, 2130, 962, 2200, 966, 2260, 980, 2335, 1005, 2356, 1030, 2300, 1034, 2250, 1020, 2284, 1046, 2220, 1026, 2160, 1020, 2104, 1016, 2160, 1000, 2112, 992], [2110, 1142, 2150, 1122, 2250, 1117, 2335, 1132, 2345, 1160, 2260, 1162, 2200, 1150, 2160, 1146], [1842, 1184, 1900, 1188, 1950, 1208, 2014, 1214, 1990, 1236, 1920, 1252, 1880, 1236, 1868, 1210], [1676, 1236, 1720, 1222, 1780, 1238, 1804, 1260, 1760, 1278, 1742, 1250], [1046, 846, 1110, 832, 1150, 842, 1210, 850, 1254, 836, 1240, 826, 1180, 830], [1060, 1410, 1130, 1326, 1250, 1336, 1340, 1376, 1440, 1382, 1490, 1366, 1420, 1412, 1300, 1449, 1090, 1449], [1645, 1372, 1800, 1326, 1960, 1336, 1990, 1384, 1850, 1404, 1690, 1404], [835, 858, 880, 848, 980, 838, 1035, 846, 990, 862, 900, 866], [560, 940, 620, 902, 700, 890, 690, 900, 640, 915, 600, 945], [1770, 846, 1840, 836, 1880, 842, 1850, 858, 1800, 858], [1880, 1345, 1900, 1325, 1960, 1330, 1940, 1350]];
+function runoff(F, flat) {
+  const S = 2048, X0 = -21, Z0 = -8, W = 42, D = 28, c = paint(S), R = rng(515), px = (u, v) => { const [x, z] = F(u, v); return [((x - X0) / W) * S, ((z - Z0) / D) * S]; };
+  const blob = (P) => { c.beginPath(); P.forEach(([x, y], i) => { const [u, v] = P[(i + 1) % P.length]; i ? 0 : c.moveTo((x + P.at(-1)[0]) / 2, (y + P.at(-1)[1]) / 2); c.quadraticCurveTo(x, y, (x + u) / 2, (y + v) / 2); }); c.closePath(); };
+  const all = RUNS.map((L) => Array.from({ length: L.length / 2 }, (_, i) => px(L[2 * i], L[2 * i + 1])));
+  for (const [u, v, n, w] of [[620, 1215, 9, 80], [350, 1345, 7, 90], [60, 1410, 4, 60], [560, 1010, 10, 90], [2100, 1050, 6, 90], [1780, 1290, 4, 50], [820, 880, 5, 60], [1870, 960, 4, 50]]) for (let i = 0; i < n; i++) { const [x, y] = px(u + R(-w, w), v + R(-w, w) * 0.3), r = R(5, 16); all.push(Array.from({ length: 7 }, (_, j) => [x + cos((j / 7) * TAU) * r * R(0.6, 1.3), y + sin((j / 7) * TAU) * r * R(0.6, 1.3) * 1.4])); }
+  c.beginPath(); for (const Q of flat) Q.forEach(([x, , z], i) => { const X = ((x - X0) / W) * S, Y = ((z - Z0) / D) * S; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.clip('nonzero');
+  c.filter = 'blur(3px)'; for (const P of all) { blob(P); c.fillStyle = 'rgba(16,12,9,.45)'; c.save(); c.translate(3, 6); c.fill(); c.restore(); } c.filter = 'none'; for (const P of all) { blob(P); c.fillStyle = 'rgb(192,182,160)'; c.fill(); } c.filter = 'none'; c.globalCompositeOperation = 'source-atop';
+  c.globalCompositeOperation = 'destination-out'; for (const P of all) for (let i = 0; i < P.length * 8; i++) { const k = (R() * P.length) | 0, [x, y] = P[k], [u, v] = P[(k + 1) % P.length], t = R(); c.beginPath(); c.ellipse(x + (u - x) * t + R(-9, 9), y + (v - y) * t + R(-11, 11), R(1, 6), R(1, 8), R(3), 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-atop';
+  for (const P of all) for (let i = 0; i < 8 + 2 * P.length; i++) { const [x, y] = P[(R() * P.length) | 0], [u, v] = P[(R() * P.length) | 0], t = R(0, 0.5), X = x + (u - x) * t, Y = y + (v - y) * t, r = R(5, 26), g = c.createRadialGradient(X, Y, 0, X, Y, r), q = R() < 0.5 ? '236,226,202' : '104,90,70'; g.addColorStop(0, `rgba(${q},.5)`); g.addColorStop(1, `rgba(${q},0)`); c.fillStyle = g; c.fillRect(X - r, Y - r, 2 * r, 2 * r); }
+  c.globalCompositeOperation = 'destination-over'; for (const [u, v, a, b, k] of [[340, 1335, 90, 40, 0.3], [430, 1010, 110, 50, 0.2], [1340, 880, 150, 40, 0.3], [1350, 850, 120, 30, 0.2], [1900, 1010, 120, 60, 0.22], [2180, 1050, 120, 50, 0.2], [760, 890, 120, 40, 0.18]]) { const [x, y] = px(u, v); for (let i = 0; i < 7; i++) { const X = x + R(-a, a) * 0.6, Y = y + R(-b, b) * 1.6, r = R(24, 60), g = c.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(226,150,84,${k * 0.6})`); g.addColorStop(1, 'rgba(226,150,84,0)'); c.fillStyle = g; c.fillRect(X - r, Y - r, 2 * r, 2 * r); } }
+  const m = lit(stone(c, 1.8, true), 'hall rings'); m.roughness = 0.34; m.color.setRGB(1.3, 1.26, 1.18); const o = new T.Mesh(new T.PlaneGeometry(W, D).rotateX(-PI / 2), m); o.position.set(X0 + W / 2, 0.034, Z0 + D / 2); return o;
+}
+
+// Plain blocks of the same stone that the candles light: [x, y, z, w, h, d, yaw, tone]
+function masonry(L, turns = []) {
+  const S = 512, c = paint(S), R = rng(808), out = []; c.fillStyle = 'rgb(136,125,111)'; c.fillRect(0, 0, S, S);
+  for (let i = 0; i < 70; i++) { const x = R(S), y = R(S), r = R(12, 80), q = R() < 0.55 ? '22,17,14' : '204,184,150', a = R(0.05, 0.2); for (const u of [-S, 0, S]) for (const v of [-S, 0, S]) { const g = c.createRadialGradient(x + u, y + v, 0, x + u, y + v, r); g.addColorStop(0, `rgba(${q},${a})`); g.addColorStop(1, `rgba(${q},0)`); c.fillStyle = g; c.fillRect(x + u - r, y + v - r, 2 * r, 2 * r); } }
+  for (let i = 0; i < 9000; i++) { c.fillStyle = R() < 0.6 ? `rgba(20,15,12,${R(0.05, 0.3)})` : `rgba(214,196,162,${R(0.04, 0.16)})`; c.fillRect(R(S), R(S), R(1, 3), R(1, 3)); }
+  const pos = [], nor = [], uv = [], col = [], ix = [], v = new T.Vector3(), up = new T.Vector3(0, 1, 0);
+  for (const [x, y, z, k, yaw, t] of turns) for (const h of [0.045, 0.835]) L.push([x, y + h * k, z, 0.32, 0.09, 0.32, yaw, t * 0.95]);
+  for (const [x, y, z, w, h, d, yaw = 0, t = 1] of L) { const g = box(w, h, d), p = g.attributes.position, n = g.attributes.normal, k = pos.length / 3, o = [R(), R()], q = Array.isArray(t) ? t : [t, t, t]; for (let i = 0; i < p.count; i++) { const N = [n.getX(i), n.getY(i), n.getZ(i)], X = p.getX(i), Y = p.getY(i), Z = p.getZ(i); v.set(X, Y, Z).applyAxisAngle(up, yaw); pos.push(v.x + x, v.y + y, v.z + z); v.set(...N).applyAxisAngle(up, yaw); nor.push(v.x, v.y, v.z); uv.push((abs(N[0]) > 0.5 ? Z : X) / 2.4 + o[0], (abs(N[1]) > 0.5 ? Z : Y) / 2.4 + o[1]); col.push(...q); } const I = g.index; if (I) for (let i = 0; i < I.count; i++) ix.push(k + I.getX(i)); else for (let i = 0; i < p.count; i++) ix.push(k + i); }
+  // the balusters: a square foot and head, and a vase between them
+  { const n = 10, V = [[0.14, 0.09], [0.14, 0.13], [0.085, 0.17], [0.09, 0.2], [0.145, 0.29], [0.155, 0.36], [0.135, 0.46], [0.085, 0.64], [0.075, 0.71], [0.12, 0.75], [0.125, 0.8]]; for (const [x, y, z, k, yaw, t] of turns) { const o = pos.length / 3, q = R(); V.forEach(([r, h], i) => { const [r0, h0] = V[max(0, i - 1)], [r1, h1] = V[min(V.length - 1, i + 1)], l = hypot(h1 - h0, r0 - r1) || 1; for (let j = 0; j <= n; j++) { const a = (j / n) * TAU; pos.push(x + sin(a) * r * k, y + h * k, z + cos(a) * r * k); nor.push((sin(a) * (h1 - h0)) / l, (r0 - r1) / l, (cos(a) * (h1 - h0)) / l); uv.push(j / n / 2 + q, h / 2.4 + q); col.push(t, t * 0.97, t * 0.92); if (i && j) { const u = o + i * (n + 1) + j; ix.push(u - n - 2, u - n - 1, u, u - n - 2, u, u - 1); } } }); } }
+  const g = new T.BufferGeometry(); for (const [n, a, k] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3]]) g.setAttribute(n, new T.Float32BufferAttribute(a, k)); g.setIndex(ix);
+  const m = lit(stone(c, 1.1), 'hall flags'), o = new T.Mesh(g, m); void out; o.receiveShadow = o.castShadow = true; return o;
+}
+
+// Candles that glow from within, each with a flame of its own: [x, y, z, k], k being about its height
+function tapers(w, L) {
+  const G = [], C = [], ix = [], n = 12, P = [[0.4, 0], [0.31, 0.03], [0.21, 0.085], [0.187, 0.3], [0.18, 0.6], [0.188, 0.86], [0.2, 0.95], [0.186, 1], [0.13, 0.965], [0, 0.95]], R = rng(66), tone = (y, i) => { const t = y ** 0.8, k = i > 7 ? 1.05 : 0.94 + 0.1 * R(); return [(0.26 + 0.66 * t) * k, (0.13 + 0.45 * t) * k, (0.05 + 0.18 * t) * k]; };
+  P.forEach(([r, y], i) => { for (let j = 0; j < n; j++) { const a = (j / n) * TAU, q = r * (1 + (i > 0 && i < 8 ? 0.09 * sin(j * 2.6 + (i > 4 ? 1 : 0)) : 0)); G.push(sin(a) * q, y + (i > 5 && i < 8 ? 0.03 * sin(a * 2 + 1) : 0), cos(a) * q); C.push(...tone(y, i)); if (i) { const p = (i - 1) * n, o = i * n, e = (j + 1) % n; ix.push(p + j, p + e, o + j, p + e, o + e, o + j); } } });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(G, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(ix); g.computeVertexNormals();
+  const o = new T.InstancedMesh(g, new T.MeshBasicMaterial({ vertexColors: true }), L.length), M = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
+  L.forEach(([x, y, z, K], i) => { const k = K * (0.8 + 0.4 * R()); o.setMatrixAt(i, M.compose(new T.Vector3(x, y, z), q.setFromEuler(new T.Euler(R(-0.05, 0.05), i * 1.7, R(-0.05, 0.05))), new T.Vector3(K * 0.95, k, K * 0.95))); (w.wicks ??= []).push([x, y + k * 0.97 + 0.07, z, 0.22 * (0.45 + 0.8 * k)]); w.halos.push([x, y + k + 0.14, z, 1.25 * (0.4 + 0.7 * k), 0xffa850]); });
+  o.frustumCulled = false; o.name = 'glow'; return o;
+}
+
+// The smoke of all those candles on the night behind: thick at the horizon, thin overhead
+function dusk() {
+  const g = new T.SphereGeometry(140, 40, 24), p = g.attributes.position, C = [], k = new T.Color(0x3f4a56); for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 140; C.push(k.r, k.g, k.b, h < 0 ? 0.6 : 0.84 * (1 - min(1, h / 0.72)) + 0.14); }
+  g.setAttribute('color', new T.Float32BufferAttribute(C, 4)); const o = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.BackSide, fog: false })); o.position.set(0, 0, 25); o.renderOrder = 4; o.name = 'glow'; o.frustumCulled = false; return o;
+}
+
+// Mist that lies where the hall falls away
+function mist(R, quads) {
+  const S = 512, c = paint(S), pos = [], uv = [], ix = []; for (let i = 0; i < 46; i++) { const x = R(90, S - 90), y = 256 + (R(-1, 1) * R(0, 1)) * 150, r = R(40, 110) * (1 - abs(y - 256) / 330), g = c.createRadialGradient(x, y, 0, x, y, min(r, x, S - x, y, S - y)); g.addColorStop(0, `rgba(255,255,255,${R(0.08, 0.2)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, S, S); }
+  const map = new T.CanvasTexture(c.canvas); map.colorSpace = T.SRGBColorSpace;
+  quads.forEach(([x, y, z, w, h, a = 0, flat]) => { const n = pos.length / 3; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(x + p * w * 0.5 * cos(a), flat ? y : y + q * h * 0.5, flat ? z + q * h * 0.5 : z - p * w * 0.5 * sin(a)); uv.push((p + 1) / 2, (q + 1) / 2); } ix.push(n, n + 1, n + 2, n, n + 2, n + 3); });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
+  const o = new T.Mesh(g, new T.MeshBasicMaterial({ map, color: 0x5b6272, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, opacity: 0.8 })); o.renderOrder = 5; o.name = 'glow'; return o;
 }
 
 export function build(c) {
-  const p = c.P[1];
-  c.ground((e, q, way) => {
-    if (porch(c, e, q)) return;
-    const a = e.way; if (e.L < 3 || abs(a) < 0.9 || abs(a) > 2.5) return c.rail(e, { wax: 0.55, runs: 0.5 });
-    c.wall(e, [abs(a) < 1.3 ? 'hallTall' : abs(a) < 1.7 ? 'hallBay' : a < 0 ? 'hallTall' : 'hallRuin'], { ribs: (i) => i === 0 || a < 0, arms: (i) => i === 1 && abs(a) > 1.3 && abs(a) < 1.7 });
+  const { at, P, R } = c, [land, p, press, count, weigh, mould] = P, F = (u, v, y = 0) => at.floor(u, v, y);
+  /* ---------- pieces ---------- */
+  const line = (a, b) => ({ L: hypot(b[0] - a[0], b[1] - a[1]), yaw: -atan2(b[1] - a[1], b[0] - a[0]), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], on: (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] });
+  // the painted balustrade between two places, in whole models
+  const wicks = [], stones = [], turns = [], segs = [];
+  const fence = (a, b, y = 0, t = 0.95) => { const l = line(a, b), n = max(1, round(l.L / 2.16)), m = l.L / n; if (!y) segs.push([a, b, l]); for (let i = 0; i < n; i++) { const [x, z] = l.on((i + 0.5) / n); for (const [h, H, d, k, w] of [[0, 0.14, 0.62, 0.9, 0], [0.14, 0.06, 0.46, 0.8, 0], [1.25, 0.07, 0.42, 0.8, 0], [1.32, 0.18, 0.54, 1.35 + R(-0.12, 0.12), 0.035]]) stones.push([x, y + h + H / 2, z, m - w, H, d, l.yaw, t * k]); for (let j = 0; j < 3; j++) { const [p, q] = l.on((i + (j + 0.5) / 3) / n); turns.push([p, y + 0.2, q, 1.19, l.yaw, t]); } } };
+  const post = (x, z, yaw = 0, y = 0, k = 1.43) => c.put('hallPost', x, z, yaw, k, y);
+  // Candles where they are painted. Their foot at pixel (u, v), on something y high; d: at that distance from the eye instead
+  const spot = (u, v, y, d) => { if (!d) return [...F(u, v, y), y]; const [x, z] = at.away(u, d); return [x, z, at.height(x, z, v)]; };
+  const heaps = (L) => { for (const [kind, u, v, k, y = 0, d] of L) { const [x, z, h] = spot(u, v, y, d); if (kind === 2) wicks.push([x, h, z, k]); else if (kind !== 1) c.put('hallWickCandles', x, z, R(-0.5, 0.5), k * 0.92, h); else { c.put('hallWickCandles', x, z, R(-0.4, 0.4), k * 1.5, h); wicks.push([x + 0.62 * k, h, z + 0.3, k * 0.72], [x - 0.7 * k, h, z + 0.34, k * 0.55]); } } };
+  const runs = (L) => L.forEach(([u, v, k, y, yaw = 0, d], i) => { const [x, z, h] = spot(u, v, y, d), wick = i % 3 === 1; if (y === 1.5) { // on the middle of the nearest rail, down the side that is seen
+      let best = 9, on = [x, z], a = yaw; for (const [p, q, l] of segs) { const t = max(0.05, min(0.95, ((x - p[0]) * (q[0] - p[0]) + (z - p[1]) * (q[1] - p[1])) / (l.L * l.L))), o = l.on(t), d = hypot(o[0] - x, o[1] - z); if (d < best) { best = d; on = o; a = l.yaw + (cos(l.yaw) < 0 ? PI : 0); } }
+      return c.put('hallBailiffDrape', ...on, a, k * 0.98, 1.5); } c.put(wick ? 'hallWickFlow' : 'hallVigilWax', x + sin(yaw) * (wick ? 0.32 : 0.12), z + cos(yaw) * (wick ? 0.32 : 0.12), yaw, k * 0.92, h + 0.02); });
+  // Light on the stone from candles that are only felt: they are counted when the light is laid out, and gone before the flames are drawn
+  const felt = [], glow = (u, d, y, s) => { const [x, z] = at.away(u, d); felt.push([x, y, z, s]); };
+  { const n = c.w.night, flush = n.flush; n.flush = () => { const W = (c.w.wicks ??= []); c.w.wicks = [...W.map(([x, y, z, s]) => [x, y, z, s * 0.5]), ...felt]; flush.call(n); for (const l of [...c.w.lamps, ...c.w.glints]) l[7] = (l[7] ?? 1) * 0.62; c.w.wicks = W; c.w.smokes = c.w.smokes.filter((q) => q[4] !== 0x8d8074 || hypot(q[0] - mould.x, q[2] - mould.z) < 12); n.flush = flush; }; }
+  // a square post with sunk panels under a weathered cap, 2 m high
+  const pillar = (x, z, a = 0, y = 0, t = 1.05) => { const q = (h, w, H = 0, X = 0, Z = 0, W = w, k = 1) => stones.push([x + X * cos(a) + Z * sin(a), y + h + H / 2, z - X * sin(a) + Z * cos(a), W, H, w, a, t * k]); q(0, 1.24, 0.24); q(0.24, 1.1, 0.14, 0, 0, 1.1, 1.3); q(0.38, 0.84, 1.24, 0, 0, 0.84, 0.72); for (const i of SIDES) for (const j of SIDES) q(0.38, 0.2, 1.24, i * 0.38, j * 0.38, 0.2); q(0.38, 0.96, 0.16); q(1.46, 0.96, 0.16); q(1.62, 1.12, 0.1); q(1.72, 1.2, 0.16, 0, 0, 1.2, 1.5); q(1.88, 1.02, 0.12, 0, 0, 1.02, 1.7); };
+  // a stone trough with wax standing in it. Its front is at (x, z)
+  const trough = (x, z, a, L, h, D, S) => { const q = (X, Y, Z, W, H, E, t) => { const Q = Z - D / 2; stones.push([x + X * cos(a) + Q * sin(a), Y + H / 2, z - X * sin(a) + Q * cos(a), W, H, E, a, t]); }; q(0, 0, 0, L + 0.3, 0.26, D + 0.3, 1.3); q(0, 0.26, 0, L, h - 1.35, D, 1.35); for (const i of SIDES) { q(0, 0.3, i * (D / 2 - 0.17), L, h - 0.5, 0.34, 1.35); q(i * (L / 2 - 0.17), 0.3, 0, 0.34, h - 0.5, D - 0.6, 1.35); }; for (const s of SIDES) { q(0, h - 0.3, s * (D / 2 - 0.12), L + 0.24, 0.3, 0.46, 1.7); q(s * (L / 2 - 0.12), h - 0.3, 0, 0.46, 0.3, D - 0.4, 1.7); } q(0, h - 0.55, 0, L - 0.5, 0.16, D - 0.5, [1.9, 1.7, 1.4]); for (const [X, k] of S) c.put('hallBailiffDrape', x + X * cos(a) - 0.12 * sin(a), z - X * sin(a) - 0.12 * cos(a), a, k, h); };
+  const turned = (q, deg) => { const t = (deg * PI) / 180; return (a, b) => [q.x + a * cos(t) + b * sin(t), q.z - a * sin(t) + b * cos(t)]; };
+
+  /* ---------- the floors ---------- */
+  // The steps of the press are part of it. They are walked like any stairs, and only not drawn twice
+  const night = c.w.night, place = night.place, foot = face(0, 0); night.place = (kind, x, z, ...more) => (kind === 'hallSteps' && hypot(x - foot[0], z - foot[1]) < 1.5 ? undefined : place.call(night, kind, x, z, ...more));
+  const own = [];
+  const Lc = turned(land, 53.1), side = (e, deg) => { const t = (deg * PI) / 180, a = e.n[0] * cos(t) - e.n[1] * sin(t), b = e.n[0] * sin(t) + e.n[1] * cos(t); return b > 0.9 ? 'front' : b < -0.9 ? 'back' : a > 0.9 ? 'right' : a < -0.9 ? 'left' : ''; };
+  c.ground((e, q) => {
+    if (e.bridge?.w > 4) { c.skirt(e, 0.55, 0.02); const [a, b] = [e.at(-e.L / 2, 0.2), e.at(e.L / 2, 0.2)]; return fence(a, b); }
+    if (e.bridge) return c.rail(e, { wax: 0.5 });
+    if (q === p) return own.push(e);
+    if (q === press) { c.skirt(e, 0.5, 0.02); if (e.n[1] > 0.5) return; fence(e.at(-e.L / 2, 0.15), e.at(e.L / 2, 0.15), UP); for (const u of SIDES) { const [x, z] = e.at((u * e.L) / 2, 0.15); if (hypot(x - face(-9.6, 3.2)[0], z - face(-9.6, 3.2)[1]) > 1 && !own.corners?.some(([p, q]) => hypot(p - x, q - z) < 1)) { (own.corners ??= []).push([x, z]); pillar(x, z, e.yaw, UP, 1.2); } } return; }
+    const s = side(e, q === mould ? 143.1 : 53.1);
+    if (q === land) return s === 'back' ? c.wall(e, ['hallChapel', 'hallBay'], {}) : c.rail(e, { wax: 0.35, runs: 0.4 });
+    if (q === count) return s === 'front' ? c.bays(e, ['hallStack'], { want: 1.0, v: 1.1, ends: 'hallPier', heaps: 0.6 }) && c.skirt(e, 2.4, 0) : s === 'left' || s === 'right' ? c.wall(e, ['hallBay', 'hallTall', 'hallChapel'], { arms: (i) => i === 1 }) : c.rail(e, { wax: 0.35 });
+    if (q === weigh) return s === 'front' ? c.wall(e, ['hallBay', 'hallTall', 'hallRuin'], { arms: (i) => i === 1 }) : s === 'back' ? c.wall(e, ['hallRuin', 'hallTall', 'hallBay'], { arms: (i) => i === 2 }) : c.rail(e, { wax: 0.35 });
+    e.n[1] < 0.5 ? (c.bays(e, s === 'back' ? ['hallWalk'] : ['hallTwin'], { want: 1, v: 1, heaps: 0.6, sight: 8 }), c.skirt(e, 2.1, 0)) : c.rail(e, { wax: 0.35 });
   });
-  c.medal(p.x, p.z + 2.2, 10.4, 'seals');
-  c.put('hallPress', p.x + 2, p.z - 10.4, 0, 1.2); c.solid(p.x + 2, p.z - 10.4, 5.1, 6);
-  c.put('hallBell', p.x - 6.2, p.z - 8.4, 0, 1.4, 4.4);
-  for (const [x, z, a] of [[-10.6, -9.6, 0.75], [11.4, -6.8, -1.05]]) { c.put('hallBasin', p.x + x, p.z + z, a, 1.05); for (const s of SIDES) c.solid(p.x + x + s * cos(a) * 1, p.z + z - s * sin(a) * 1, 0.95); }
-  for (const [x, z] of [[-3.6, -13.2], [8, -11.4]]) c.fire(p.x + x, p.z + z, 1.05); for (const [x, z] of [[-6.4, -13], [10, -11.6], [-13.6, 2.6], [13.6, 2.6]]) { c.put('lampCandelabra', p.x + x, p.z + z, 0, 1.15); c.solid(p.x + x, p.z + z, 0.35); }
-  c.slack([p.x - 16, 12.6, p.z - 2], [p.x - 9, 13, p.z - 14], 2.6); c.slack([p.x + 16, 12.6, p.z - 2], [p.x + 9, 13, p.z - 14], 2.6);
-  c.ruin(-34, p.z - 34, 0.6, 0.8, -15); c.ruin(20, p.z - 48, -0.2, 0.75, -17); c.ruin(46, p.z - 22, -0.9, 0.8, -15);
+  night.place = place;
+  // larger flags than the other halls have
+  const poly = (V, y) => [...V].reverse().map(([x, z]) => [x, y, z]), flat = [poly(COURT, 0.012)];
+  { const [x, z] = [2.2, 0.6], L = hypot(land.x - x, land.z - z), d = [(land.x - x) / L, (land.z - z) / L], q = (t, w) => [x + d[0] * t - d[1] * w, z + d[1] * t + d[0] * w]; flat.push(poly([q(13, 4.55), q(L - 7.5, 4.55), q(L - 7.5, -4.55), q(13, -4.55)], 0.012)); }
+
+  const fl = new T.Mesh(slabs(flat), flagstones()), P3 = fl.geometry.attributes.position, uv = fl.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) { const a = 0.47, x = P3.getX(i), z = P3.getZ(i); uv.setXY(i, (x * cos(a) + z * sin(a)) / FLAGS + 0.31, (x * sin(a) - z * cos(a)) / FLAGS + 0.12); } fl.renderOrder = -2; c.add(fl);
+  { const Q = []; for (const [u, v, d, w, h] of [[150, 800, 82, 34, 13], [420, 760, 84, 30, 12], [640, 800, 80, 26, 11], [20, 860, 80, 26, 14], [560, 690, 112, 40, 14], [250, 700, 114, 44, 15], [1330, 690, 112, 36, 14], [1450, 640, 118, 34, 12], [2190, 790, 80, 24, 12], [2080, 740, 96, 30, 13], [2260, 700, 112, 36, 14], [1020, 700, 112, 30, 12], [110, 1130, 48, 14, 12], [60, 1000, 50, 14, 12], [120, 1100, 47, 12, 9], [140, 1160, 49, 14, 10], [90, 1080, 51, 14, 10], [1700, 150, 125, 90, 50], [1250, 60, 125, 60, 40], [2100, 250, 125, 70, 50], [1500, 560, 118, 34, 18], [1700, 640, 118, 40, 16], [2050, 620, 118, 34, 16], [660, 760, 58, 16, 9], [560, 800, 104, 20, 14], [560, 780, 106, 24, 14], [220, 830, 80, 16, 10], [2200, 830, 82, 18, 12], [215, 700, 80, 15, 12], [215, 760, 81, 16, 10], [2200, 700, 82, 15, 12], ...[0, 1, 2, 3, 4].flatMap((i) => [[1310 + i * 12, 590, 45 - i * 0.3, 2.6, 6.5], [1330 - i * 10, 470, 45.4 - i * 0.3, 3.6, 7], [2030 + i * 12, 610, 41 - i * 0.3, 2.6, 6.5], [2060 - i * 12, 500, 41.4 - i * 0.3, 3.8, 7]])]) { const [x, z] = at.away(u, d); Q.push([x, at.height(x, z, v), z, w, h, 0]); } for (let i = 0; i < 16; i++) { const a = PI * (0.5 + ((i + 0.5) / 16) * 1.0) - PI / 2, q = [sin(a) * 105, 30 + cos(a) * 105]; Q.push([q[0], R(-9, -2), q[1], 46, R(12, 17), a]); } for (const [x, z] of [[-34, 10], [-20, -34], [20, 40], [36, -12], [44, 24], [-14, 52], [-50, 34], [14, -46], [-44, 80], [24, 76], [-20, 18], [0, 100]]) for (const y of [-9, -13]) Q.push([x + R(-6, 6), y, z + R(-6, 6), 62, 62, 0, true]); c.add(mist(rng(31), Q)); c.add(dusk()); }
+  c.add(ledger(F)); c.add(runoff(F, flat));
+
+  /* ---------- the edge of the court ---------- */
+  own.forEach((e) => {
+    const i = COURT.findIndex(([x, z]) => hypot(x - e.a[0], z - e.a[1]) < 0.1 || hypot(x - e.b[0], z - e.b[1]) < 0.1); void i; if (e.n[1] < -0.6 && e.x > -2) return;
+    c.skirt(e, 0.55, 0.02); if (e.n[1] > 0.3) { const [x, z] = e.at(0, 0.42), [p, q] = e.at(0, 0.3); stones.push([x, -0.12, z, e.L + 0.5, 0.42, 1.3, e.yaw, 0.8], [p, -1.5, q, e.L + 0.3, 2.4, 1.0, e.yaw, 0.4]); } const right = e.n[0] > 0.6; if (right) { const [x, z] = e.at(0, 1.7); stones.push([x, -0.42, z, e.L + 1.4, 0.8, 3.6, e.yaw, 0.6]); } if (right && e.z > -2) return; if (e.x > -9 && e.z < -15) return fence(e.at(-e.L / 2, 0.6), e.at(e.L / 2, 0.6));
+    fence(e.at(-e.L / 2, 0.2), e.at(e.L / 2, 0.2));
+  });
+  for (const i of [0, 1, 2, 3, 12, 14, 15, 16]) { const [x, z] = COURT[i], l = hypot(x, z); pillar(x + (x / l) * 0.2, z + (z / l) * 0.2, atan2(x, z)); }
+  // the pedestals that carry the greater candles
+  const stand = (u, v, a, k) => { const [x, z] = F(u, v), r = 0.43 * k; c.put('hallPost', x - sin(a) * r, z - cos(a) * r, a, k); };
+  stand(455, 944, 0.35, 1.42); stand(515, 930, 0.35, 1.42); stand(930, 838, 0.05, 1.25); stand(852, 838, 0.3, 1.1); stand(2286, 985, -1.15, 1.25); stand(2376, 1030, -1.15, 1.27);
+  { const [x, z] = F(2385, 1118, 1.92); for (const [d, k] of [[0, 1.37], [1.25, 1.37], [2.5, 1.37]]) c.put('hallPost', x + 0.1 + d * 0.8, z - 0.2 - d * 0.5, 0.55, k); }
+  { const [x, z] = at.away(2650, 19.8); for (const e of [c.edge({ a: [x + 2.4, z + 1.3], b: [x - 1.9, z + 1.6] }), c.edge({ a: [x - 1.9, z + 1.6], b: [x - 2.2, z - 1.6] })]) c.skirt(e, 0.2, 1.46); stones.push([x + 0.2, 1.24, z, 4.4, 0.42, 3.2, 0.08, 1.0], [x + 0.2, -0.6, z, 4.0, 3.4, 2.9, 0.08, 0.7]); }
+
+  /* ---------- the press on its floor ---------- */
+  const yaw = -A, [X, Z] = face(0.9, 7.8); c.put('hallBailiffPress', X, Z, yaw, 1, UP);
+  const slab = (s0, s1, b0, b1, y, h, col, tex) => { const [x, z] = face((s0 + s1) / 2, (b0 + b1) / 2); c.block(x, y - h / 2, z, s1 - s0, h, b1 - b0, col, yaw, tex); };
+  c.deck(UP + 0.012, face(-9.6, 1.3), face(-6.4, 1.3), face(-6.4, 3.5), face(-9.6, 3.5)); c.deck(UP + 0.012, face(8, 3.0), face(13.2, 3.0), face(13.2, 3.5), face(8, 3.5));
+  slab(-9.6, -6.4, 1.3, 3.4, UP, UP, PALE, 'vein'); slab(8, 13.2, 3, 3.4, UP, UP, PALE, 'vein'); for (const [a, b, d] of [[-9.7, -6.3, 1.3], [7.9, 13.3, 3]]) { slab(a, b, d - 0.12, d + 0.3, UP - 0.02, 0.24, PALE, 'vein'); slab(a, b, d - 0.08, d + 0.2, 0.2, 0.22, PALE, 'vein'); }
+  for (const [a, w, b, d] of [[-9.6, 5.2, 3.3, 4.2]]) { const [x, z] = face(a, b); stones.push([x, 0.78, z, w, 1.6, d, yaw, 1.15], [x, 1.5, z, w + 0.24, 0.24, d + 0.24, yaw, 1.4], [x, 0.14, z, w + 0.24, 0.28, d + 0.24, yaw, 1.2]); }
+  c.deck(0.005, face(4.6, -0.9), face(12.4, -0.9), face(13.4, 3.2), face(4.6, 3.2)); c.deck(0.005, face(-12.6, -0.9), face(-2.8, -0.9), face(-2.8, 3.2), face(-12.6, 3.2));
+  c.base = UP;
+  for (const [s, b, r] of [[-4.6, 7.8, 1.7], [-1.6, 7.6, 2.3], [1.6, 7.6, 2.4], [4.2, 7.6, 2.3], [6.8, 7.6, 1.7], [9, 7.6, 1.3], [-7, 7.6, 0.9]]) c.solid(...face(s, b), r, r > 2 ? 15 : 0);
+  for (const [u, v] of [[1307, 757], [1925, 806]]) { const [x, z] = F(u, v, UP); basket(c, x, z, 1.15); c.solid(x, z, 1.1); }
+  for (const [u, v, top] of [[1373, 752, 590], [2027, 797, 610]]) { const q = c.stand('lampCandelabra', u, v, { top }); c.solid(q.x, q.z, 0.6); }
+  for (const [u, v] of [[1307, 757], [1925, 806]]) { const [x, z] = F(u, v, UP); for (const h of [2.6, 3.8]) c.smoke(x + 0.2, h, z - 0.2, 1.3, 0x6f665e); }
+  c.base = 0; pillar(...F(1236, 790, UP), 0.2, UP - 0.2, 1.3); pillar(...F(2080, 822, UP), 0.3, UP - 0.1, 1.3);
+  // the two basins
+  for (const [u, v, a, S] of [[1115, 838, 0.02, [[-1.7, 0.75], [2.0, 0.6]]], [2034, 933, -1.235, [[-2.3, 0.75], [0.1, 0.72], [2.3, 0.5]]]]) { const [x, z] = F(u, v); trough(x, z, a, 6.4, 2.1, 2.8, S); for (const s of [-1, 0, 1]) c.solid(x - sin(a) * 1.35 + s * 1.9 * cos(a), z - cos(a) * 1.35 - s * 1.9 * sin(a), 1.4); }
+
+  /* ---------- the building ---------- */
+  const B = {}, pier = (name, u, off, turn, y = 0, k = 1) => { const [x, z] = at.away(u, off); c.put('hallBailiffPier', x, z, turn, k, y); c.put('hallBailiffPier', x, z, turn, k, y - 15.62 * k); c.block(x, y - 17, z, 3 * k, 34, 3 * k, [0x1d1d1c, 0x665e53], turn); return (B[name] = [x, z, y + 15.6 * k]); };
+  pier('A', 430, 42.4, 0.12, -0.42, 1.08); pier('B', 880, 52.4, 0.72); pier('C', 1172, 60, 0.35, 1.6, 0.87); pier('L', -142, 40, 0.3);
+  pier('R1', 2612, 25.4, -0.35, 0.9, 1.1); pier('R2', 2452, 32.8, -0.5, 0.5); pier('R3', 2304, 47.5, H - 0.2);
+  const arch = (a, b, y = min(a[2], b[2])) => { const l = line(a, b); c.put('hallBailiffArch', ...l.mid, l.yaw, l.L / 13.3, y); };
+  arch(B.L, B.A); arch(B.A, B.B, 15.1); arch(B.B, B.C, 14.0); arch(B.R2, B.R3); arch(B.R1, B.R2);
+  const half = (a, to, k = 1, y = a[2]) => c.put('hallBailiffHalf', a[0], a[1], -atan2(to[1] - a[1], to[0] - a[0]), k, y);
+  half(B.B, at.away(1110, 50.5), 1.15); half(B.R3, at.away(2040, 47)); { const [x, z] = at.away(2352, 31.4); half([x, z, B.R2[2] - 0.2], at.away(2000, 30.6), 1.1); } { const [x, z] = at.away(1375, 70); half([x, z, at.height(x, z, 165)], at.away(1500, 68), 1.4); }
+  // the walk on the left, those between the piers behind and on the right, and the ledges they stand on
+  const walk = (a, b, n, y) => { const l = line(a, b), k = l.L / n / 5.4; for (let i = 0; i < n; i++) c.put('hallBailiffWalk', ...l.on((i + 0.5) / n), l.yaw, k, y); };
+  { const e = at.away(325, 42.6), d = at.away(75, 39), q = [d[0] - e[0], d[1] - e[1]]; walk([e[0] + q[0] * 3, e[1] + q[1] * 3], e, 3, 0.45); }
+  walk(B.B, B.C, 2, -0.6); walk(B.R3, B.R2, 3, 0); walk(B.R2, B.R1, 1, -0.4);
+  { const l = line(B.B, B.C), n = [sin(l.yaw), cos(l.yaw)], q = (p, o) => [p[0] + n[0] * o, p[1] + n[1] * o]; c.block(l.mid[0], 0.95, l.mid[1], l.L, 1.9, 3.2, PALE, l.yaw); c.deck(2.04, q(B.B, 1.7), q(B.B, -1.7), q(B.C, -1.7), q(B.C, 1.7)); c.skirt(c.edge({ a: q(B.C, 1.62), b: q(B.B, 1.62) }), 0.1, 2.05); }
+  // what broke off behind the third pier
+  half([...at.away(1196, 60.6), at.height(...at.away(1196, 60.6), 462) - 7.6 * 0.6], at.away(1400, 60), 0.6);
+  // the arch overhead ends on a corbel
+  { const [x, z] = at.away(1404, 69), y = at.height(x, z, 200); stones.push([x, y + 1.75, z, 3.0, 0.4, 2.6, 0, 0.8], [x, y + 1.3, z, 2.5, 0.5, 2.3, 0, 0.7], [x, y + 0.75, z, 2.0, 0.6, 1.9, 0, 0.62], [x, y + 0.2, z, 1.3, 0.5, 1.3, 0, 0.55]); c.put('hallSnuffDrip', x + 0.4, z + 1.2, 0.1, 1.3, y + 1.6); }
+  // the ruin across the gap, its flying arch and its landing
+  { const [x, z] = at.away(702, 64), b = B.B, l = line([x, z], b); c.put('hallStub', x, z, H + 0.2, 1.36, at.height(x, z, 748) - 1.6); c.put('hallFly', x + 0.6, z, -0.6, 1.02, at.height(x, z, 652) - 3.5 * 1.02); { const b = at.away(872, 61), e = at.away(560, 61); half(b, e, 1.2, 1.42 - 7.6 * 1.2); } }
+  // the bell
+  { const [x, z] = at.away(1290, 41.7); c.put('hallBailiffBell', x, z, 0, 0.98, 13.75); for (const s of SIDES) c.slack([x + s * 0.62, 21.4, z], [x + s * 0.62, 34, z], 0, 0.26); }
+  for (const [u, v, d] of [[222, 772, 88], [556, 662, 118], [2205, 698, 88]]) c.afar('hallBailiffIsle', u, v, d, { yaw: 0.4, k: 0.95 });
+
+  /* ---------- what hangs ---------- */
+  const hang = (u, v, d) => { const [x, z] = at.away(u, d); return [x, at.height(x, z, v), z]; };
+  c.slack(hang(484, 145, 40.6), hang(1012, -4, 41), 4.0 * 2 * 0.98, 0.33); c.slack(hang(1738, -8, 30), hang(2446, 92, 25.6), 2.9 * 2, 0.27); c.slack(hang(1996, 0, 31), hang(1984, 345, 31), 0, 0.2); c.slack(hang(745, 616, 60), hang(818, 668, 56), 1.6, 0.17);
+  for (const [u, v, d, k, up] of [[566, 312, 38, 1.62, 8], [1080, 386, 50, 1.34, 6.8], [2114, 322, 31, 1.27, 6.2]]) { const [x, y, z] = hang(u, v, d); c.put('lampChandelier', x, z, 0.2, k, y); c.slack([x, y, z], [x, y + up, z], 0, 0.17); }
+  for (const [u, v, w, d, k] of [[207, 556, 500, 41, 1], [990, 543, 520, 56, 0.72]]) { const [x, y, z] = hang(u, v, d); c.put('lampBowl', x, z, 0, k, y); c.slack([x, y, z], hang(u, w, d), 0, 0.08); }
+  for (const [u, v, d, k, a] of [[440, 690, 40, 1.5, 1.2], [930, 645, 50.2, 1.45, 1.2], [2300, 697, 31.4, 1.25, -1.2], [2392, 790, 24.4, 1.25, -1.2]]) { const [x, y, z] = hang(u, v, d); c.put('hallSconce', x, z, a, k, y); }
+
+  /* ---------- wax and candles ---------- */
+  heaps([ // 0: a few of them, 1: many, 2: one alone
+    [2, 293, 1300, 0.66], [2, 327, 1268, 0.88], [2, 329, 1292, 0.4], [2, 373, 1272, 0.52], [2, 477, 1158, 0.72], [2, 515, 1178, 0.66], [2, 536, 1180, 0.36], [2, 364, 1058, 0.72, 0.9], [2, 380, 1066, 0.8, 0.9], [2, 402, 1062, 0.55, 0.9], [2, 428, 1064, 0.6, 0.9], [2, 448, 1085, 0.74, 0.9], [2, 312, 1050, 0.52, 1.95], [2, 352, 916, 0.55, 1.5], [2, 444, 962, 0.72], [2, 470, 967, 0.56], [2, 500, 967, 0.6], [2, 549, 928, 0.74], [2, 563, 934, 0.5], [2, 580, 912, 0.86], [2, 612, 910, 0.52], [0, 872, 848, 1.0], [2, 852, 846, 0.6], [2, 900, 846, 0.6], [2, 962, 838, 0.8], [0, 985, 846, 1.1], [2, 1008, 842, 0.7], [0, 1255, 815, 1.2], [2, 1236, 818, 0.7], [2, 1278, 815, 0.6],
+    [2, 283, 1130, 0.52, 1.5], [2, 1965, 1232, 0.62, 1.5], [2, 1925, 1236, 0.3, 1.5], [2, 1165, 1250, 0.62, 1.5], [2, 1222, 1254, 0.56, 1.5], [2, 903, 1372, 0.62], [2, 886, 1330, 0.6], [2, 926, 1318, 0.8], [2, 1250, 1350, 0.56], [2, 1318, 1374, 0.56], [2, 1160, 1345, 0.6], [2, 1200, 1338, 0.5], [2, 1855, 1334, 0.72], [2, 1908, 1336, 0.72], [2, 1718, 1352, 0.6], [2, 1826, 1340, 0.36],
+    [2, 1888, 880, 0.6], [2, 1912, 884, 0.8], [2, 1932, 878, 0.6], [2, 2150, 968, 0.68], [2, 2178, 976, 0.62], [2, 2204, 962, 0.92], [2, 2192, 984, 0.5], [2, 2218, 990, 0.8], [2, 2290, 1012, 0.74], [2, 2317, 1024, 0.72], [2, 2288, 1160, 0.66, 0.4], [2, 2205, 1172, 0.5, 0.3], [2, 2178, 1182, 0.5, 0.3], [2, 2246, 1166, 0.5, 1.5], [2, 2100, 1196, 0.4, 1.3],
+    // on the pedestals, the ledges and the steps
+    [2, 2268, 872, 0.68, 1.75], [2, 2275, 884, 0.4, 1.75], [2, 2293, 888, 0.55, 1.75], [2, 2308, 884, 0.82, 1.75], [2, 2365, 916, 0.6, 1.78], [2, 2380, 910, 0.62, 1.78], [2, 2382, 932, 0.6, 1.78], [2, 2392, 938, 0.44, 1.78], [2, 2357, 1094, 0.88, 1.92], [2, 2381, 1120, 0.6, 1.92], [2, 2543, 1206, 0.76, 1.46], [2, 2562, 1226, 0.5, 1.46], [2, 2574, 1232, 0.56, 1.46],
+    [1, 488, 868, 1.3, 1.95], [2, 430, 868, 0.62, 1.95], [2, 446, 862, 0.72, 1.95], [0, 520, 872, 1.0, 1.95], [2, 935, 765, 1.0, 1.55], [2, 958, 768, 0.8, 1.55], [2, 980, 764, 0.7, 1.55], [2, 846, 772, 0.8, 1.4], [2, 868, 770, 0.5, 1.4], [2, 822, 775, 0.6, 1.4], [2, 28, 928, 0.88, 0.5], [2, 55, 928, 0.72, 0.5], [2, 163, 902, 0.72, 0.5], [2, 190, 904, 0.5, 0.5], [2, 246, 890, 0.66, 0.5], [2, 262, 887, 0.86, 0.5], [2, 286, 884, 0.55, 0.5], [2, 308, 878, 0.62, 0.5], [0, 1030, 738, 1.1, 2.04], [0, 1110, 730, 1.2, 2.04], [0, 1150, 728, 1.0, 2.04], [0, 760, 746, 1.2, 1.4], [0, 1240, 470, 1.2, 0, 61],
+    [0, 1372, 772, 1.5, UP], [2, 1448, 774, 0.92, UP], [2, 1470, 782, 1.04, UP], [2, 1488, 790, 0.8, UP], [2, 1506, 794, 0.96, UP], [2, 1430, 780, 0.8, UP], [2, 1462, 794, 0.64, UP], [2, 1526, 800, 0.72, UP], [2, 1762, 802, 0.92, UP], [2, 1782, 806, 0.8, UP], [2, 1796, 796, 1.2, UP], [2, 1812, 806, 0.96, UP], [2, 1830, 800, 0.8, UP], [2, 1846, 806, 1.04, UP], [2, 1400, 800, 0.64, UP], [2, 1748, 812, 0.48, UP], [2, 1440, 796, 0.6, UP], [2, 1478, 800, 0.5, UP], [2, 1516, 786, 0.55, UP], [2, 1808, 794, 0.6, UP], [2, 1836, 812, 0.5, UP], [2, 1390, 790, 0.5, UP], [0, 1005, 428, 1.0, 0, 54]]);
+  runs([[520, 868, 1.0, 1.95, 0.9], [1196, 1254, 1.0, 1.5], [1955, 1246, 0.7, 1.5, 0.12], [1762, 1262, 0.6, 1.5, 0.1], [2262, 1182, 1.0, 1.5, 0.5], [288, 1134, 0.7, 1.5, 0.7], [312, 1056, 0.6, 1.95, -0.7], [355, 916, 0.62, 1.5, 1.2], [590, 832, 0.8, 1.5, 0.6], [775, 780, 0.8, 1.5, 0.7], [840, 772, 1.0, 1.5, 0.3], [950, 770, 1.1, 1.55, 0.4], [500, 878, 1.25, 1.95, 0.35], [440, 885, 0.8, 1.95, 0.35], [2280, 892, 0.8, 1.75, -1.0], [2375, 940, 0.9, 1.78, -1.0], [2362, 1100, 0.7, 1.92, -0.7], [2414, 1130, 0.5, 1.92, 0.4], [2520, 1226, 1.2, 1.46, -0.2],
+    [105, 935, 1.6, 0.45, 0.45], [40, 945, 0.9, 0.45, 0.45], [270, 905, 1.1, 0.45, 0.45], [1105, 742, 1.2, 2.04, 0.4], [178, 318, 1.35, 0, 0.75, 39.2], [1000, 406, 0.95, 0, 0.8, 53.2], [1115, 424, 0.6, 0, 0.8, 57.6], [2418, 270, 0.95, 0, -1.2, 27.6], [2318, 372, 0.7, 0, -1.2, 40], [762, 750, 0.8, 1.4], [1240, 474, 0.9, 0, 0, 60.4]]);
+  heaps([[2, 142, 316, 0.6, 0, 39.4], [2, 190, 320, 1.0, 0, 39.4], [2, 226, 324, 0.6, 0, 39.4], [2, 2443, 240, 0.8, 0, 27.4], [2, 2424, 262, 0.6, 0, 27.4], [2, 2408, 272, 0.6, 0, 27.4]]);
+  c.add(tapers(c.w, wicks));
+  c.add(masonry(stones, turns));
+  // the light of them on the stone
+  for (const [u, v, d, y, power] of [[470, 0, 38.6, 3.2, 2.2], [470, 0, 39, 7.2, 1.0], [900, 0, 48.6, 3, 2.0], [940, 0, 49.4, 7, 0.9], [90, 0, 37.4, 2, 1.2], [280, 0, 40, 2, 1.2], [2300, 0, 30.6, 4, 2.0], [2400, 0, 24.0, 4, 2.0], [2400, 0, 24.0, 8, 1.0], [1650, 0, 47.6, 3.4, 1.6], [1490, 0, 50, 3.4, 1.2], [1810, 0, 48.6, 3.4, 1.2]]) { const [x, z] = at.away(u, d); c.lamp(x, y, z, power); }
+
+  for (const [u, d, y, s] of [[452, 38.9, 5, 3.6], [398, 38.6, 9, 2.2], [345, 40, 5, 1.6], [10, 38.2, 8, 2], [205, 38, 8.6, 1.8], [255, 38.6, 4.5, 1.2], [80, 36.8, 2, 1.6], [925, 48.8, 5, 3.4], [868, 49, 8, 2.2], [1190, 56.5, 5, 1.8], [2325, 29.8, 5, 6], [2352, 29.4, 9, 2.6], [2345, 29.2, 3, 2.4], [2380, 23.4, 3.2, 2.6]]) glow(u, d, y, s); for (const [u, v] of [[1180, 1370], [1280, 1385], [1870, 1360], [1740, 1375], [900, 1370], [2240, 1225], [320, 1290], [500, 1180]]) { const [x, z] = F(u, v); felt.push([x, 0.9, z, 0.8]); } for (const [q, y] of [[count, 0], [weigh, 0], [mould, DOWN], [land, 0]]) for (const [a, b] of [[0, 0], [4, 3], [-4, 3], [3, -4], [-3, -4]]) felt.push([q.x + a, y + 2.2, q.z + b, 0.9]);
+  for (const [s, b, y, k] of [[-4.0, 3.6, 5.6, 2.6], [5.8, 3.6, 5.6, 2.6], [0.9, 3.2, 12.6, 1.8], [0.9, 2.9, 4.4, 1.2], [8, 3.8, 5, 1.8], [-6.4, 4.2, 5, 1.6], [0.9, 1.6, 17.6, 0.8]]) felt.push([face(s, b)[0], y, face(s, b)[1], k]);
+
+  /* ---------- behind the press: what the wheel is turned with, and what is pressed ---------- */
+  c.base = UP; for (const [s, b] of [[-5.4, 12.4], [7.6, 13.4]]) { c.put('lampCandelabra', ...face(s, b), 0, 1.25); c.solid(...face(s, b), 0.45); } c.put('hallTub', ...face(-2.9, 13.1), 0.3, 0.95); c.solid(...face(-2.9, 13.1), 1.3); c.put('hallAltar', ...face(1.4, 13.9), yaw + PI, 1.05); c.solid(...face(1.4, 13.9), 1.2); for (const [s, b, k] of [[8.6, 13.0, 1.2], [9.6, 12.4, 1]]) { c.put('hallBarrel', ...face(s, b), s, k); c.solid(...face(s, b), 0.6); } c.base = 0;
+  heaps([]); for (const [s, b, k] of [[-7.8, 11, 1.3], [-4, 13.4, 1.1], [2.6, 13.8, 1.2], [6.8, 13.9, 1.3], [12.2, 11.8, 1.3], [12.4, 8, 1.2], [-8.6, 6.6, 1.1]]) c.put('hallWickCandles', ...face(s, b), s, k, UP); for (const [s, b, a] of [[-4, 14.3, 0], [4.6, 14.4, 0], [13, 6.6, H]]) c.put('hallVigilWax', ...face(s, b), yaw + PI + a, 0.8, UP + 1.5);
+
+  /* ---------- the landing ---------- */
+  c.medal(land.x, land.z, 3.6, 'seals'); for (const [a, b] of [[-5.2, 4.9], [5.2, 4.9]]) { c.put('hallLantern', ...Lc(a, b), 0, 1.05); c.solid(...Lc(a, b), 0.45); } { const q = Lc(-2.6, -5.4), r = Lc(2.6, -5.4); for (const w of [q, r]) { c.put('lampCandelabra', ...w, 0, 1.2); c.solid(...w, 0.4); } }
+
+  /* ---------- the counting house: ledgers to the roof, and the desk where it is all written down ---------- */
+  { const L = turned(count, 53.1), t = (53.1 * PI) / 180; c.medal(...L(0, -2.6), 3.6, 'runes');
+    c.put('hallDais', ...L(0, 5.2), t, 0.72); c.base = 0.576; c.put('hallAltar', ...L(0, 5.6), t + PI, 1.05); c.base = 0; c.solid(...L(0, 5.2), 3.2, 3);
+    for (const s of SIDES) { for (const b of [-4.6, 0.2]) { c.put('hallTable', ...L(s * 6, b), t + H * s, 1.15); for (const q of [-0.9, 0.9]) c.solid(...L(s * 6, b + q), 0.8); for (let i = 0; i < 9; i++) { const [x, z] = L(s * 6 + R(-0.35, 0.35), b + R(-1.2, 1.2)), n = 0.06 + 0.05 * (i % 4); c.kit.add(cyl(0.07, 0.07, n * 2, 10), BRASS, { p: [x, 0.96 + n, z] }); } }
+      c.put('lampCandelabra', ...L(s * 3.9, 6.4), 0, 1.35); c.solid(...L(s * 3.9, 6.4), 0.45); for (let i = 0; i < 3; i++) c.put('hallBarrel', ...L(s * (8.2 - 0.4 * (i % 2)), 5.0 + i * 0.95 - (i === 2 ? 0.5 : 0)), R(TAU), 1.1); c.solid(...L(s * 8, 5.8), 1.3); c.heap(...L(s * 3.4, 3.4), 1.2); c.heap(...L(s * 8.4, -7), 1.3); } }
+
+  // what has been counted, in heaps on the floor and piles on the desk, and the small scales over it
+  { const L = turned(count, 53.1), q = rng(12); for (const [a, b, n, r] of [[-3.2, 7.2, 40, 1.1], [3.3, 7.4, 34, 1.0], [-8.4, -3, 26, 0.8], [8.4, -3.2, 26, 0.8]]) { for (let i = 0; i < n; i++) { const m = q(TAU), d = r * sqrt(q()), h = (1 - d / r) * 0.9 * r + 0.06, [x, z] = L(a + sin(m) * d, b + cos(m) * d); c.kit.add(cyl(0.1, 0.1, h, 9), GOLD, { p: [x, h / 2, z], r: [q(-0.08, 0.08), 0, q(-0.08, 0.08)] }); } c.solid(...L(a, b), r); }
+    const [x, z] = L(0, 3.9), t = (53.1 * PI) / 180, y = 0.576; c.kit.add(cyl(0.36, 0.5, 0.3, 20), GOLD, { p: [x, y + 0.15, z] }); c.kit.add(cyl(0.08, 0.13, 3, 14), GOLD, { p: [x, y + 1.6, z] }); c.kit.add(box(2.9, 0.13, 0.1), GOLD, { p: [x, y + 3, z], r: [0, t, 0] }); for (const s of SIDES) { const X = x + cos(t) * 1.4 * s, Z = z - sin(t) * 1.4 * s; for (let i = 0; i < 3; i++) c.slack([X, y + 2.96, Z], [X + sin(i * 2.1) * 0.5, y + 1.5, Z + cos(i * 2.1) * 0.5], 0, 0.035); c.kit.add(cyl(0.6, 0.4, 0.14, 20), GOLD, { p: [X, y + 1.45, Z] }); } }
+
+  /* ---------- the weighing hall: a balance as high as a house ---------- */
+  { const L = turned(weigh, 53.1), t = (53.1 * PI) / 180; balance(c, L, t); for (const [a, b] of [[7, -7.4], [7, 7.4], [-7.6, -7.6], [-7.6, 7.6]]) { c.put('lampCandelabra', ...L(a, b), 0, 1.3); c.solid(...L(a, b), 0.4); } for (const [a, b, k] of [[4.8, -8.2, 1], [-3.2, -8.4, 1.1], [3.6, 8.3, 1.1], [-4.6, 8.4, 1]]) { c.put('hallBarrel', ...L(a, b), R(TAU), 1.15 * k); c.put('hallBarrel', ...L(a + 1.05, b + 0.2), R(TAU), k); c.solid(...L(a + 0.5, b), 1.1); } }
+
+  /* ---------- the mould cellar, below the counting house ---------- */
+  { const L = turned(mould, 143.1), t = (143.1 * PI) / 180; c.base = DOWN; c.cauldron(...L(0, -5.6), 1.25); c.medal(...L(0, 3.4), 3.4, 'runes');
+    for (const s of SIDES) { for (const b of [-6.4, -2, 2.6]) { c.put(b === -2 ? 'hallTable' : 'hallMould', ...L(s * 6.6, b), t + H * s, 1.15); for (const q of [-0.8, 0.8]) c.solid(...L(s * 6.6, b + q), 0.8); } c.put('hallTub', ...L(s * 3.6, -8), 0, 1); c.solid(...L(s * 3.6, -8), 1.3); c.put('hallDip', ...L(s * 7.4, 7), t - 0.5 * s, 1.15); c.solid(...L(s * 7.4, 7), 1.1); c.put('lampCandelabra', ...L(s * 3.9, -3), 0, 1.2); c.solid(...L(s * 3.9, -3), 0.4); c.heap(...L(s * 5, 5.4), 1.1); c.put('hallBarrel', ...L(s * 8.2, 0.4), 0, 1.1); }
+    c.base = 0; }
+}
+
+// a basket of iron bars on four bent legs, and the fire in it
+function basket(c, x, z, k) {
+  const y = c.base, iron = [0x1c1512, 0x7a5a42], add = (g, p, r = [0, 0, 0]) => c.kit.add(g, iron, { p: [x + p[0] * k, y + p[1] * k, z + p[2] * k], r }), bar = (a, b, w) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = hypot(...d), q = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(...d).normalize())); add(cyl(w * k, w * k, L * k, 6), a.map((v, i) => v + d[i] / 2), [q.x, q.y, q.z]); };
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.2, s = sin(a), o = cos(a); bar([s * 0.62, 0.42, o * 0.62], [s * 0.86, 1.0, o * 0.86], 0.05); bar([s * 0.86, 1.0, o * 0.86], [s * 0.93, 1.42, o * 0.93], 0.05); if (!(i % 3)) { bar([s * 0.93, 1.4, o * 0.93], [s * 1.12, 1.8, o * 1.12], 0.055); bar([s * 1.02, 0, o * 1.02], [s * 0.72, 0.24, o * 0.72], 0.075); bar([s * 0.72, 0.22, o * 0.72], [s * 0.56, 0.48, o * 0.56], 0.075); } }
+  for (const [r, h] of [[0.86, 1.0], [0.72, 0.68], [0.93, 1.38]]) add(new T.TorusGeometry(r * k, 0.05 * k, 6, 26), [0, h, 0], [H, 0, 0]); add(cyl(0.7 * k, 0.5 * k, 0.16 * k, 16), [0, 0.44, 0]);
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.12 + 0.05 * i; c.kit.add(box(0.3, 0.2, 0.26), [0xff7a20, 0xffb050], { p: [x + sin(a) * r * k, y + 0.62 + 0.05 * (i % 3), z + cos(a) * r * k], r: [i, a, 0] }); }
+  for (const [a, b, h, s] of [[0, 0, 0.95, 1.55], [-0.35, 0.2, 0.8, 1.1], [0.34, 0.15, 0.8, 1.15]]) (c.w.flames ??= []).push([x + a * k, y + h * k, z + b * k, s * k]);
+  c.halo(x, 1.6 * k, z, 5.5 * k, 0xffa552); c.lamp(x, 1.7 * k, z + 0.4, 1.6, 0xff9a48); c.lamp(x + 0.3, 0.8, z + 1.9, 1.3, 0xff9a48);
+}
+
+// A bronze balance: what is owed on the one pan, what has been paid on the other
+const DULL = [0x1c1712, 0x7d6a48], GOLD = [0x2a2112, 0xa08548];
+function balance(c, L, t) {
+  const [x, z] = L(0, -4.7), top = 8.6, tilt = 0.13, arm = 5.2, add = (g, a, y, b, r = [0, t, 0], col = DULL) => { const [p, q] = L(a, b - 4.7); c.kit.add(g, col, { p: [p, y, q], r, tex: ['vein', 1] }); };
+  c.put('hallDais', x, z, 0, 0.8); c.solid(x, z, 1.6, 8); add(cyl(0.7, 1.0, 1.4, 28), 0, 1.2, 0); add(cyl(0.3, 0.42, top - 1.6, 28), 0, top / 2 + 0.8, 0); for (const y of [2.1, 4.8, 7.4]) add(cyl(0.56, 0.56, 0.24, 28), 0, y, 0); add(new T.SphereGeometry(0.62, 24, 14), 0, top, 0);
+  { const [p, q] = L(0, -4.7); const e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), t).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), tilt))); c.kit.add(box(2 * arm + 0.6, 0.5, 0.34), DULL, { p: [p, top, q], r: [e.x, e.y, e.z] }); }
+  for (const s of SIDES) { // the beam lies across the hall
+    const u = [cos(t), -sin(t)], X = x + u[0] * arm * s * cos(tilt), Z = z + u[1] * arm * s * cos(tilt), Y = top + s * arm * sin(tilt), y = Y - 5.6; for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4; c.slack([X, Y, Z], [X + sin(a) * 1.5, y, Z + cos(a) * 1.5], 0, 0.09); }
+    c.kit.add(cyl(1.75, 1.2, 0.34, 26), DULL, { p: [X, y, Z] }); c.kit.add(cyl(1.84, 1.84, 0.12, 26), DULL, { p: [X, y + 0.18, Z] }); c.solid(X, Z, 1.9);
+    if (s < 0) { c.put('hallHeapBig', X, Z, 0.4, 1.3, y + 0.24); c.put('hallHeap', X + 0.8, Z - 0.5, 1.2, 1.2, y + 0.24); c.put('hallRun', X + 0.2, Z + 1.5, 0, 0.8, y + 0.24); c.lamp(X, y + 0.8, Z + 1, 1.2); } else for (const [a, b, r, h] of [[0, 0, 0.62, 0.9], [0.95, 0.3, 0.36, 0.56], [-0.8, 0.6, 0.42, 0.62], [-0.2, -0.95, 0.34, 0.5]]) { c.kit.add(cyl(r * 0.86, r, h, 14), [0x1a1a1c, 0x6d655c], { p: [X + a, y + 0.24 + h / 2, Z + b] }); c.kit.add(cyl(r * 0.2, r * 0.3, 0.2, 10), [0x1a1a1c, 0x6d655c], { p: [X + a, y + 0.34 + h, Z + b] }); }
+  }
 }
