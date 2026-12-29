@@ -54,7 +54,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
   const view = g.r.domElement;
   let active = false, yaw = 0, pitch, radius, drag, distance, last;
   // The painted view holds until the walker turns the camera or leaves the painted room.
-  let shot = false, mix = 0, framed, exterior;
+  let shot = false, mix = 0, framed, floors, exterior;
   // The tower over the Thousand Lamps needs more room and more sky than most.
   const tower = () => g.world.night?.realm === 'lamps';
   const hall = () => g.world.lay.view; // a painted stage has a view of its own
@@ -89,6 +89,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
     exterior = null;
     if (active) turnInput(g.in, -yaw);
     framed = scenic && !focus ? hall() : null;
+    floors = g.world.lay;
     shot = on && !!framed?.shot;
     mix = shot ? 1 : 0;
     yaw = focus ? focus.yaw : scenic ? shot ? -hall().shot.yaw : hall()?.yaw || 0 : 0;
@@ -220,6 +221,12 @@ export function lookout(g, ui, button, hint, changed, hole) {
       camera.lookAt(x, rise + y, z);
       // A short crossing can reach the next stage before the shot has
       // finished easing out. Blend from the room we actually left.
+      // Its room number means nothing once a crossing has put up another world.
+      if (framed && floors !== g.world.lay) {
+        framed = null;
+        shot = false;
+        mix = 0;
+      }
       const view = framed;
       if (shot && (view !== hall() || g.world.platformAt(x, z) !== view.room)) shot = false;
       if (!shot) mix = Math.max(0, mix - passed / .8);

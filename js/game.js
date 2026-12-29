@@ -64,7 +64,8 @@ import { BellView } from './bell_view.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
 import { walkSite, walkVoyage } from './explore.js';
-import { fetchHall, hallLayout, stageVoyage } from './realm_stages.js';
+import { fetchHall, hallLayout } from './painted_stages.js';
+import { stageVoyage } from './realm_stages.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
 const breath = () => new Promise((r) => setTimeout(r)),

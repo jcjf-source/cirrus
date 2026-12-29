@@ -29,6 +29,7 @@ const builders = {
   garden: ['garden', () => import('./garden.js')],
   unsetting: ['unsetting', () => import('./unsetting.js')],
   hall: ['lamps', () => import('./lamp_halls.js')],
+  choir: ['stair', () => import('./choir_stair.js')],
   palace: ['ivory', () => import('./palace/build.js'), 'runner-ivory'],
 };
 const settings = new Map();
@@ -149,7 +150,11 @@ class Ground {
     this.haze?.();
     const lit = [...this.lamps, ...this.glints];
     // in broad daylight a fire lights very little
-    if (this.pal.bright) for (const l of this.lamps) (l[3] *= 0.3), (l[4] ??= 0), (l[5] ??= 0xffdcae);
+    if (this.pal.bright) for (const lamp of this.lamps) {
+      lamp[3] *= 0.3;
+      lamp[4] ??= 0;
+      lamp[5] ??= 0xffdcae;
+    }
     if (lit.length) this.g.add(pools(lit, this.time));
     yield;
     stage('Assembling the scenery');

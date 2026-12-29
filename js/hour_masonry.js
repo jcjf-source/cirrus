@@ -2,12 +2,13 @@
 // Arcade pillars and lanterns stay outside the useful width of each road.
 import { T, TAU, cyl, cone, box, tor, sph } from './gfx.js';
 import { Kit, lathe, place } from './props.js';
+import { facadeMat } from './hours/carve.js';
 import { Land, cliff } from './land.js';
 import { put, floor, crossing } from './terrace_parts.js';
 import { cast, bronze, gilt, gold, slate } from './clockwork.js';
 
 const { abs, PI, hypot, sin, cos, max } = Math;
-const pale = [0xb29b7a, 0xf3e4c8], stone = [0x6b5945, 0xc6b395], shadow = [0x493f39, 0x948268];
+const pale = [0xb9ab92, 0xf3e8d3], stone = [0x9a8c76, 0xdfd3bc], shadow = [0x6f6455, 0xb5a68e];
 const face = [PI / 2, 0, 0];
 
 function block(K, width, height, y, colour, depth = width) {
@@ -92,7 +93,7 @@ function baluster() {
 export function rail(K, length, bal, high = 1) {
   const n = Math.max(1, Math.round(length / .57));
   for (let i = 0; i < n; i++) K.put(bal, place(((i + .5) / n - .5) * length, .22, 0, 0, [1, high, 1]));
-  for (const [h, u, d, c] of [[.225, .112, .47, stone], [.163, .2 + .73 * high, .39, pale], [.054, .2 + .835 * high, .31, gilt]])
+  for (const [h, u, d, c] of [[.225, .112, .47, stone], [.163, .2 + .73 * high, .39, pale], [.044, .2 + .83 * high, .13, gilt]])
     block(K, length + .023, h, u, c, d);
 }
 
@@ -150,9 +151,10 @@ export function architecture(w) {
       since += l;
       K.put(section, place((A.x + B.x) / 2, 0, (A.z + B.z) / 2, n));
     }
-    put(w, K, p.x, 0, p.z);
+    put(w, K, p.x, 0, p.z, 0, true, facadeMat());
   }
-  function bridge(b, mat) {
+  // bare: the floor alone, for a crossing that brings its own masonry
+  function bridge(b, mat, bare) {
     const { x, z, length, a, at, start, end } = crossing(w, b);
     const d = length / 2 + .13, r = b.w + .17, K = new Kit();
     block(K, 2 * r, .49, -.26, stone, d * 2);
@@ -160,6 +162,7 @@ export function architecture(w) {
     const pts = [[-r, d], [r, d], [r, -d], [-r, -d]].map(([u, v]) =>
       [cos(a) * u + sin(a) * v, -sin(a) * u + cos(a) * v, .009, [.99, .97, .92]]);
     floor(w, { x, z }, mat, [pts], 9.6, .009);
+    if (bare) return;
     const spans = max(1, Math.round(length / 9)), bay = length / spans;
     for (const s of [-1, 1]) {
       const u = s * (r - .1), side = new Kit();
@@ -184,7 +187,7 @@ export function architecture(w) {
         lamp(w, X, 1.26, Z, .93);
       }
     }
-    put(w, K, x, 0, z, a);
+    put(w, K, x, 0, z, a, true, facadeMat());
   }
   return { edge, bridge };
 }

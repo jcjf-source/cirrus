@@ -86,7 +86,7 @@ export function ways({ P, B }) {
   for (const b of B) {
     const a = P[b.a], c = P[b.b], A = b.from ? [b.from.x, b.from.z] : [a.x, a.z], C = b.to ? [b.to.x, b.to.z] : [c.x, c.z];
     const L = hypot(C[0] - A[0], C[1] - A[1]), d = [(C[0] - A[0]) / L, (C[1] - A[1]) / L];
-    const s0 = leaves(a, A, ...d), s1 = L - leaves(c, C, -d[0], -d[1]), run = (abs(c.y - a.y) * FLIGHT.run) / FLIGHT.rise;
+    const s0 = leaves(a, A, ...d), s1 = L - leaves(c, C, -d[0], -d[1]), run = b.run ?? (abs(c.y - a.y) * FLIGHT.run) / FLIGHT.rise;
     Object.assign(b, { A, C, L, d, s0, s1, parts: [] });
     if (run < 0.01) { b.parts.push([s0, s1, a.y, a.y]); continue; }
     if (run > s1 - s0 + 0.05) console.warn(`Stairs from ${a.stop} to ${c.stop} need ${run.toFixed(1)} m and have ${(s1 - s0).toFixed(1)}`);
@@ -101,9 +101,12 @@ export const grounds = ({ P, B }) => (x, z) => {
   for (const p of P) if (onFloor(p, x, z, -lip)) return p.y;
   let best = 1e9, y = 0;
   for (const b of B) {
-    const t = (x - b.A[0]) * b.d[0] + (z - b.A[1]) * b.d[1], off = abs((x - b.A[0]) * b.d[1] - (z - b.A[1]) * b.d[0]) - b.w, out = max(off, b.s0 - t, t - b.s1);
+    const along = (x - b.A[0]) * b.d[0] + (z - b.A[1]) * b.d[1];
+    const across = abs((x - b.A[0]) * b.d[1] - (z - b.A[1]) * b.d[0]);
+    const out = max(across - (b.width ? b.width(along) : b.w), b.s0 - along, along - b.s1);
     if (out > best) continue;
     best = out;
+    const t = b.unbow ? b.unbow(across, along) : along;
     y = P[t < b.s0 ? b.a : b.b].y;
     for (const [from, to, y0, y1] of b.parts) if (t >= from && t < to) y = y0 + ((y1 - y0) * (t - from)) / (to - from);
   }

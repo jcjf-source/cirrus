@@ -402,6 +402,15 @@ export const PALETTES = {
     mote: [0xffe08a, 0x9af6ff],
   },
 };
+// The Choir Stair's high galleries. Keep the Practice courts on their original palette.
+PALETTES.choir = {
+  ...PALETTES.reliquary, style: 'choir',
+  sky: [0x090f22, 0x596991, 0x212f4d], fog: 0x536686, sea: 0x222e42,
+  orb: { dir: [.48, .23, -.86], size: .021 }, sun: 0xf8e7df,
+  cloud: [0xb1afc5, 0x626687, 0x222138], hemi: [0xb7c7ef, 0x674954],
+  light: { dir: [-18, 27, 12], sun: 2.35, sky: 1.35 },
+  grade: { ao: 1.14, low: [0.96, 0.98, 1.06], high: [1.03, 1, 0.98], sat: 1, expo: 1, glow: 0.45 },
+};
 // The palace has a much longer view than the Ivory mission courts.
 PALETTES.palace = {
   ...skies.ivory, style: 'palace', mote: [0x886a46, 0x9c7b51],

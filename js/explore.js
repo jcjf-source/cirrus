@@ -54,8 +54,9 @@ export function walkUrl(realm, court, at, wide = false, look = false, job, stage
   if (wide) query.set('wide', '');
   if (mission && stage && realm === 'ivory') query.set('mission', '');
   if (look) {
-    const preset = look === 'overlook' || /^detail-[a-z-]+$/.test(look);
-    query.set('look', preset && stage && realm === 'ivory' && !mission ? look : '');
+    const outside = look === 'overlook' && (realm === 'stair' || realm === 'ivory' && !mission);
+    const detail = realm === 'ivory' && !mission && /^detail-[a-z-]+$/.test(look);
+    query.set('look', stage && (outside || detail) ? look : '');
   }
   if (job === 'huntsman' || job === 'penitent') query.set('class', job);
   return '?' + query;

@@ -59,3 +59,26 @@ The separate archive contains wide and phone views under `concept-art/realms/lan
     node tools/props.mjs sea hours archive ivory foundry winter garden unsetting
     node tools/realm-props-game.mjs concept-art/realms/landmarks/review
     node tools/props-review.mjs moves foundry foundryCrucible out.jpg
+
+## The twelve stages of the Court of Hours
+
+Each stage of this realm also has a landmark round its last floor, cut in code from `js/hours/` and not from a bundle.
+`js/hours/stages.js` says what stands where, in metres from the middle of that floor. Nothing, however far it swings, comes
+nearer than 18.5 m; `tests/court_of_hours.test.js` measures it. `hoursGlass` and `hoursClock` are set into two of them in Explore.
+
+![The twelve stages](court_of_hours.jpg)
+
+| Stage | Landmark | Where it is cut |
+| --- | --- | --- |
+| [The First Dial](http://localhost:8000/?explore=hours&stage=first-dial) | the broken blade of the first sundial | `relics.js` |
+| [Borrowed Time](http://localhost:8000/?explore=hours&stage=borrowed-time) | three arcades with a great sand-glass in each | `street.js` |
+| [Keep It Dark](http://localhost:8000/?explore=hours&stage=keep-it-dark) | the counting house and its scales | `street.js` |
+| [The Borrower](http://localhost:8000/?explore=hours&stage=loan-office) | the crown of stolen hands | `relics.js` |
+| [Clock Street](http://localhost:8000/?explore=hours&stage=clock-street) | seven clockmakers' fronts | `street.js` |
+| [High Water](http://localhost:8000/?explore=hours&stage=high-water) | the bridge whose road is a clock hand | `relics.js` |
+| [The Pendulum Twins](http://localhost:8000/?explore=hours&stage=long-swing) | the beam of the Twins | `gates.js` |
+| [Noon Gate](http://localhost:8000/?explore=hours&stage=noon-gate) | the gate with noon cut out of its sun | `gates.js` |
+| [Meridian, the Stolen Noon](http://localhost:8000/?explore=hours&stage=citadel) | the solar armillary | `gates.js` |
+| [The Late Courier](http://localhost:8000/?explore=hours&stage=warrant) | two late posts on wings | `relics.js` |
+| [Three Signs](http://localhost:8000/?explore=hours&stage=three-signs) | three spheres that saw it | `relics.js` |
+| [Yesterday’s Champion](http://localhost:8000/?explore=hours&stage=behind-the-veil) | the thirteenth hour | `relics.js` |

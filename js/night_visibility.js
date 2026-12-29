@@ -1,6 +1,6 @@
 // A long rail can wind around five islands. Keep a batch for the bays
 // close to the camera and at most one more for those in the distance.
-import { T } from './gfx.js';
+import { T, CASTER } from './gfx.js';
 import { height, level } from './lift.js';
 import { distantModel, detailDistance } from './thrift.js';
 
@@ -30,18 +30,31 @@ function batch(mesh, src) {
   };
 }
 
-function visibleInstances(mesh, name) {
+function visibleInstances(mesh, name, model) {
   const geometry = mesh.geometry;
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
   // The walls already cast the shadow of their own sides. A second
   // full-resolution pass for the trim on those walls adds little.
   if (small.test(name)) mesh.castShadow = false;
+  if (mesh.castShadow && model) {
+    // A moving list of visible instances invalidates the whole cached
+    // shadow. Let the still, simpler forms cast it in both views.
+    const caster = new T.InstancedMesh(model.geometry, model.material, mesh.count);
+    caster.instanceMatrix.array.set(mesh.instanceMatrix.array);
+    caster.layers.set(CASTER);
+    caster.castShadow = true;
+    caster.name = name + '-shadow';
+    mesh.parent.add(caster);
+    mesh.castShadow = false;
+  }
   const margin = mesh.castShadow ? 2.5 : 0.22;
   const src = mesh.instanceMatrix.array.slice(), near = batch(mesh, src);
-  const low = !mesh.castShadow && mesh.count > 12 && distantModel(geometry);
+  const low = model?.geometry ?? (!mesh.castShadow && mesh.count > 12 && distantModel(geometry));
+  const range = model?.range ?? 1;
   let far;
   if (low) {
-    const copy = new T.InstancedMesh(low, mesh.material, mesh.count);
+    const copy = new T.InstancedMesh(low, model?.material ?? mesh.material, mesh.count);
+    copy.castShadow = mesh.castShadow;
     copy.name = name + '-far';
     copy.receiveShadow = mesh.receiveShadow;
     mesh.parent.add(copy);
@@ -56,6 +69,7 @@ function visibleInstances(mesh, name) {
     return { sphere, scale: Math.max(1, matrix.getMaxScaleOnAxis()), far: false };
   });
   return (offset, position, limit, all) => {
+    const whole = all && (!model || mesh.castShadow);
     instance: for (let i = 0; i < volumes.length; i++) {
       const item = volumes[i];
       bound.copy(item.sphere);
@@ -63,9 +77,13 @@ function visibleInstances(mesh, name) {
       c.y += height(c.x, c.z) - offset;
       // These centres are already lifted. The general sphere test in
       // lift.js would move them up a second time on the high balconies.
-      if (!all) for (const plane of eye.planes)
+      if (!whole) for (const plane of eye.planes)
         if (plane.distanceToPoint(c) < -bound.radius) continue instance;
-      if (far) item.far = position.distanceTo(c) > limit * item.scale + (item.far ? -2 : 2);
+      if (far) {
+        const distance = position.distanceTo(c);
+        if (model?.end && distance > model.end + bound.radius) continue;
+        item.far = distance > limit * item.scale * range + (item.far ? -2 : 2);
+      }
       (item.far ? far : near).add(i);
     }
     near.finish();
@@ -76,8 +94,8 @@ function visibleInstances(mesh, name) {
 export function nightVisibility() {
   const batches = [];
   return {
-    track(group) {
-      for (const m of [...group.children]) batches.push(visibleInstances(m, group.name));
+    track(group, model) {
+      for (const m of [...group.children]) batches.push(visibleInstances(m, group.name, model));
     },
     // all: everything is wanted once, seen or not, for the shadows of the whole level
     prepare(camera, all = false) {
