@@ -6,7 +6,7 @@ import { bond, grime, ivory, mould, slab } from '../props_lamps9.mjs';
 import { BZ, D, IR, WD, baluster } from '../props_halls1.mjs';
 
 const { sqrt } = Math;
-const iron = { tile: 'dressed', T: 2.2, c: [0.27, 0.29, 0.34] }, wood = { tile: 'dressed', T: 2.4, c: [0.5, 0.42, 0.37] }, rope = { tile: 'rope', T: 0.9, c: [0.5, 0.52, 0.56] };
+const iron = { tile: 'dressed', T: 2.2, c: [0.36, 0.37, 0.41] }, wood = { tile: 'dressed', T: 2.4, c: [0.5, 0.42, 0.37] }, rope = { tile: 'rope', T: 0.9, c: [0.5, 0.52, 0.56] };
 const old = (p, n) => ivory(p, n).map((v, i) => v * [0.62, 0.63, 0.65][i]), dull = (p, n) => ivory(p, n).map((v, i) => v * [0.46, 0.47, 0.49][i]);
 // everything that is cut from one piece of the sheet, in another colour
 const tint = (g, tile, k) => { const [x, y, w, h] = g.map.box[tile], [W, H] = g.map.size; for (let i = 0; i < g.p.length / 3; i++) { const u = g.t[i * 2] * W, v = g.t[i * 2 + 1] * H; if (u >= x && u <= x + w && v >= y && v <= y + h) k.forEach((q, c) => { g.c[i * 3 + c] *= q; }); } };
@@ -17,7 +17,7 @@ const shaft = (g, [x, y, z], r, h, { n = 10, head = r * 3 } = {}) => g.at({ p: [
   const a = r * 1.5, b = h - head, k = max(1, Math.round((b - a) / 2.6)), L = (b - a) / k, o = { ...D, T: 6 };
   g.lathe([[r * 1.55, 0], [r * 1.55, a * 0.4], [r * 1.3, a * 0.5], [r * 1.36, a * 0.75], [r, a]], { n, ...o }); times(k, (i) => g.lathe([[r * 0.97, a + i * L, 'dressed', 0.45], [r, a + i * L + 0.05], [r, a + (i + 1) * L - 0.05], [r * 0.97, a + (i + 1) * L, 'dressed', 0.45]], { n, ...o, c: g.R(0.9, 1) }));
   // the leaves are painted on its bell, before and behind
-  const m = Math.ceil(n / 4) * 4, W = r * 1.72; g.lathe([[r, b], [r * 1.14, b + head * 0.04], [r * 1.14, b + head * 0.1], [r, b + head * 0.12]], { n, ...o }); g.lathe([[r, b + head * 0.1], [r * 1.12, b + head * 0.32], [r * 1.3, b + head * 0.56], [W, b + head * 0.8], [W * 0.98, b + head * 0.84]], { n: m, tile: 'capital', c: [0.72, 0.68, 0.62], see: { key: 'capital', R: W * 0.98, lo: b + head * 0.02, hi: b + head * 0.92, k: 0.86 } }); slab(g, [0, h - head * 0.1, 0], [r * 3.5, head * 0.2, r * 3.5], { bevel: 0.04 });
+  const m = Math.ceil(n / 4) * 4, W = r * 1.72; g.lathe([[r, b], [r * 1.14, b + head * 0.04], [r * 1.14, b + head * 0.1], [r, b + head * 0.12]], { n, ...o }); g.lathe([[r, b + head * 0.1], [r * 1.12, b + head * 0.32], [r * 1.3, b + head * 0.56], [W, b + head * 0.8], [W * 0.98, b + head * 0.84]], { n: m, tile: 'capital', c: [1.2, 1.13, 1.03], see: { key: 'capital', R: W * 0.98, lo: b + head * 0.02, hi: b + head * 0.92, k: 0.86 } }); slab(g, [0, h - head * 0.1, 0], [r * 3.5, head * 0.2, r * 3.5], { bevel: 0.04 });
 });
 const o = { reach: 1.6, deep: 0.42, rays: 12, origin: 'base' };
 const rod = (g, P, r, n = 5, m = iron) => g.tube(P, r, { n, ...m });
@@ -29,7 +29,7 @@ const FRIEZE = { ...BZ, c: 0.62, faces: { '+z': 'frieze', '-z': 'frieze' }, beve
 
 /* ---------- the winch ---------- */
 const gear = (g, R, w, n, spokes) => {
-  g.lathe([[R * 0.78, -w / 2], [R * 0.93, -w / 2], [R * 0.93, -w / 2], [R * 0.93, w / 2], [R * 0.93, w / 2], [R * 0.78, w / 2], [R * 0.78, w / 2], [R * 0.78, -w / 2]], { n: 34, ...iron, T: 2.4, c: [0.33, 0.34, 0.38] }); g.lathe([[0, -w * 0.8], [R * 0.2, -w * 0.8], [R * 0.2, w * 0.8], [0, w * 0.8]], { n: 10, ...iron });
+  g.lathe([[R * 0.78, -w / 2], [R * 0.93, -w / 2], [R * 0.93, -w / 2], [R * 0.93, w / 2], [R * 0.93, w / 2], [R * 0.78, w / 2], [R * 0.78, w / 2], [R * 0.78, -w / 2]], { n: 34, ...iron, T: 2.4, c: [0.44, 0.44, 0.47] }); g.lathe([[0, -w * 0.8], [R * 0.2, -w * 0.8], [R * 0.2, w * 0.8], [0, w * 0.8]], { n: 10, ...iron });
   times(n, (i) => g.at({ r: [0, (i / n) * TAU, 0] }, () => g.box([0, 0, R * 0.965], [((R * TAU) / n) * 0.5, w * 0.94, R * 0.11], { ...iron, bevel: 0.03, skip: '-z' }))); times(spokes, (i) => g.at({ r: [0, (i / spokes) * TAU, 0] }, () => g.box([0, 0, R * 0.5], [R * 0.11, w * 0.5, R * 0.62], { ...iron, bevel: 0.03 })));
 };
 const SEEN = [true, false];
@@ -51,10 +51,10 @@ function winch(make) {
     // the drum: two iron cheeks on wooden spokes, and the rope that is wound on it
     g.at({ p: [0, Y, Z] }, () => {
       for (const [x, s] of [[x0, -1], [x1, 1]]) lie(g, [x, 0, 0], () => {
-        g.lathe([[3.25, -0.18], [4.0, -0.18], [4.0, -0.18], [4.05, -0.12], [4.05, -0.12], [4.05, 0.12], [4.05, 0.12], [4.0, 0.18], [4.0, 0.18], [3.25, 0.18], [3.25, 0.18], [3.25, -0.18]], { n: 44, ...iron, T: 3, c: [0.42, 0.42, 0.46] }); g.lathe([[2.95, -0.1], [3.3, -0.1], [3.3, -0.1], [3.3, 0.1], [3.3, 0.1], [2.95, 0.1]], { n: 36, ...wood }); g.lathe([[0, -0.32], [0.95, -0.32], [0.95, 0.32], [0, 0.32]], { n: 14, ...iron });
+        g.lathe([[3.25, -0.18], [4.0, -0.18], [4.0, -0.18], [4.05, -0.12], [4.05, -0.12], [4.05, 0.12], [4.05, 0.12], [4.0, 0.18], [4.0, 0.18], [3.25, 0.18], [3.25, 0.18], [3.25, -0.18]], { n: 44, ...iron, T: 3, c: [0.56, 0.54, 0.55] }); g.lathe([[2.95, -0.1], [3.3, -0.1], [3.3, -0.1], [3.3, 0.1], [3.3, 0.1], [2.95, 0.1]], { n: 36, ...wood }); g.lathe([[0, -0.32], [0.95, -0.32], [0.95, 0.32], [0, 0.32]], { n: 14, ...iron });
         times(8, (i) => g.at({ r: [0, (i / 8) * TAU + 0.2, 0] }, () => g.box([0, 0, 2.05], [0.56, 0.26, 2.5], { ...wood, bevel: 0.04 }))); times(16, (i) => { const a = (i / 16) * TAU; both((q) => rivet(g, [sin(a) * 3.64, q * 0.2, cos(a) * 3.64], [0, q, 0], 0.15, 'ash')); });
       });
-      const T = 19, L = x1 - x0 - 0.4; lie(g, [(x0 + x1) / 2, 0, 0], () => { times(T, (k) => rod(g, times(25, (i) => { const a = (i / 24) * TAU + PI; return [sin(a) * 2.92, ((k + 0.5) / T - 0.5) * L, cos(a) * 2.92]; }), 0.24, 5, { tile: 'rope', T: 0.9, c: [0.22, 0.225, 0.265].map((v) => v * g.R(0.92, 1.08)) })); g.lathe([[2.75, -L / 2], [2.75, L / 2]], { n: 16, ...iron, c: 0.12 }); g.lathe([[0.34, -8.6], [0.34, 8.4]], { n: 10, ...iron }); });
+      const T = 19, L = x1 - x0 - 0.4; lie(g, [(x0 + x1) / 2, 0, 0], () => { times(T, (k) => rod(g, times(25, (i) => { const a = (i / 24) * TAU + PI; return [sin(a) * 2.92, ((k + 0.5) / T - 0.5) * L, cos(a) * 2.92]; }), 0.24, 5, { tile: 'rope', T: 0.9, c: [0.3, 0.3, 0.33].map((v) => v * g.R(0.92, 1.08)) })); g.lathe([[2.75, -L / 2], [2.75, L / 2]], { n: 16, ...iron, c: 0.12 }); g.lathe([[0.34, -8.6], [0.34, 8.4]], { n: 10, ...iron }); });
       lie(g, [-8.5, 0, 0], () => gear(g, 2.95, 0.7, 34, 6)); lie(g, [7.0, 0, 0], () => gear(g, 1.68, 0.62, 22, 5));
       for (const s of [-6.75, 5.45]) { g.box([s, 0.05, 0], [1.05, 1.5, 1.5], { ...iron, bevel: 0.16 }); lie(g, [s, 0, 0], () => g.lathe([[0, -0.62], [0.74, -0.62], [0.74, 0.62], [0, 0.62]], { n: 14, ...iron })); g.box([s, -1.05, 0], [1.35, 0.9, 1.7], { ...iron, bevel: 0.05 }); }
     });
@@ -65,16 +65,15 @@ function winch(make) {
     for (const P of [...lines(), sag([-7.6, 22.5, 0.95], [1.9, 22.5, 0.95], 2.7, 12), sag([-1.2, 22.5, 0.95], [6.6, 19.9, 0.95], 1.6, 12), sag([-6, 15.6, 0.9], [-2.6, 21.5, 0.9], 3, 9), sag([-9.4, 16.8, 0.8], [-4.8, 17.6, 0.85], 2.4, 9), sag([-7.8, 15.2, 0.7], [-3.6, 18.9, 0.8], 2.2, 9), sag([3.4, 19.6, 0.8], [8.0, 15.8, 0.85], 2.0, 9), sag([5.2, 17.4, 0.7], [9.4, 15.4, 0.8], 2.2, 9), sag([5.6, 17.9, 0.9], [9.6, 13.6, 0.9], 1.8, 9)]) rod(g, P, 0.1, 5, rope);
     for (const [x, y, l] of [[-12.5, 22.4, 5.6], [-11.9, 22.4, 3.2], [-7.9, 22.4, 5.9], [-8.9, 22.4, 5.4], [-5.9, 22.4, 4.6], [-7.4, 16.0, 7.4], [-6.5, 15.4, 4.2], [-4.7, 18.6, 8.2], [-2.0, 22, 8.2], [2.3, 22, 10], [4.1, 22.4, 4], [7.2, 16.5, 6.2], [8.1, 16.6, 6.8], [12.5, 22.4, 7.4]]) { const P = [[x, y, 0.72], [x + 0.08, y - l * 0.5, 0.78], [x - 0.04, y - l, 0.74]]; rod(g, P, 0.085, 4, rope); g.at({ p: P[2] }, () => g.lathe([[0.2, -0.9], [0.12, -0.45], [0.24, -0.25], [0.2, 0], [0.1, 0.12]], { n: 6, ...rope })); }
     // the end that comes off it
-    rod(g, curve([[-0.2, Y + 3.2, Z - 0.6], [-0.15, Y + 3.35, Z + 0.7], [-0.05, Y + 2.2, Z + 2.6], [0, Y, Z + 3.42], [0, 3.4, Z + 3.5], [0.1, 1.5, Z + 3.65], [0.6, 0.45, Z + 4.1], [1.6, 0.2, Z + 4.6]], 4), 0.23, 7, { tile: 'rope', T: 0.9, c: [0.4, 0.43, 0.5] });
+    rod(g, curve([[-0.2, Y + 3.2, Z - 0.6], [-0.15, Y + 3.35, Z + 0.7], [-0.05, Y + 2.2, Z + 2.6], [0, Y, Z + 3.42], [0, 3.4, Z + 3.5], [0.1, 1.5, Z + 3.65], [0.6, 0.45, Z + 4.1], [1.6, 0.2, Z + 4.6]], 4), 0.23, 7, { tile: 'rope', T: 0.9, c: [0.3, 0.31, 0.35] });
     tint(g, 'wood', [0.92, 1.12, 1.25]); tint(g, 'braid', [1.25, 1.2, 1.15]); tint(g, 'rope', [0.92, 0.94, 1.0]); tint(g, 'iron', [1.2, 1.06, 0.98]); grime(g, ([, y]) => (y < 1 ? 0.15 : 0));
   }, { ...o, reach: 1.3 });
   make('halls', 'hallWickWinch', (g) => {
     const L = new Lump(907), R = L.R;
     lines().forEach((P, j) => P.forEach(([x, y, z], i) => { if (i < 1 || i > 13) return; const q = P[min(14, i + 1)], f = [1.5, 2.6, 1.1, 3.3, 2.0, 1.3, 2.9][(i + j * 3) % 7] * ((j ? i > 9 : i < 5) ? 1.35 : 0.9); if ((i + j) % 4 !== 2) L.run([[x, y - 0.1, z], [q[0], q[1] - 0.1, z]], 0.16, 0.16); if ((i * 2 + j) % 5 === 0) L.slab([x, y - 0.4, z], [0.55, 0.7, 0.11], 0.06, 0.2); for (const [u, k, r] of [[-0.2, 1.25, 0.17], [0.1, 0.5, 0.13], [0.3, 0.9, 0.14]]) icicle(L, [x + u, y - 0.2, z + R(-0.03, 0.06)], f * k, r, 0.02); }));
-    // what has run down the posts
-    both((s) => times(15, (i) => { const u = -0.86 + (i / 14) * 1.72, h = 11.6 - 0.35 * sin(i * 0.5 + s) - 0.4 * (u + 0.86) * -s, l = 0.5 + 0.9 * abs(sin(i * 2.3)); L.run([[s * X + u, h, 0.76], [s * X + u * 0.98, h - l, 0.78]], 0.09, 0.1); icicle(L, [s * X + u, h - l + 0.1, 0.77], [1.2, 0.7, 2.6, 0.9, 1.6, 3.4, 1.0, 1.9, 0.6, 2.8, 1.4, 0.8, 2.2, 1.0, 0.6][i] * (s < 0 ? 1 : 0.7), 0.1, 0.02); }));
-    for (const x of [-6.0, 4.5]) { L.slab([x, B + 1.0, 0], [3.2, 0.16, 1.62], 0.06, 0.15); times(14, (i) => icicle(L, [x + (i / 13 - 0.5) * 3.0, B + 1.0, 0.78], [0.8, 2.4, 1.2, 1.7, 3.4, 1.6, 4.6, 2.0, 1.1, 2.8, 0.9, 3.0, 1.5, 0.7][i], 0.19, 0.08)); }
-    L.cast(g, { cell: 0.12, tris: 4200, T: 3, look: dull });
+    // what has run down the posts, in lumps and rags
+    both((s) => times(46, (i) => { const u = -0.9 + 1.8 * L.R(0, 1) ** (s < 0 ? 1.3 : 0.8), top = 12.4 - 0.9 * abs(u) - L.R(0, 2.6), l = L.R(0.3, 1.1), w = L.R(0.05, 0.1); L.run([[s * X + u, top, 0.8], [s * X + u + L.R(-0.12, 0.12), top - l * 0.5, 0.84], [s * X + u * 0.96, top - l, 0.8]], w, w * 0.8); if (i % 2) icicle(L, [s * X + u * 0.96, top - l + 0.1, 0.82], L.R(0.4, 2.4) * (s < 0 ? 1 : 0.7), w * 0.8, 0.03); }));
+    L.cast(g, { cell: 0.085, tris: 5200, T: 3, look: dull });
   }, { part: 'wax', deep: 0, origin: 'base' });
 }
 
@@ -143,7 +142,7 @@ function floors(make) {
   }, { reach: 0.6, deep: 0.45, rays: 12, origin: 'base', ground: false });
   // the edge of the floor: worn kerbs, a carved band, and courses that go down into the dark
   make('halls', 'hallWickEdge', (g) => {
-    slab(g, [0, -0.13, -0.05], [2.5, 0.26, 1.3], { cuts: 2, bevel: 0.07 }); slab(g, [0, -0.36, -0.12], [2.5, 0.2, 1.2], { bevel: 0.05 }); g.box([0, -0.86, -0.2], [2.5, 0.8, 0.96], { ...FRIEZE, c: 1.27, tile: 'dressed', T: 3, bevel: 0.04 }); slab(g, [0, -1.38, -0.2], [2.5, 0.24, 1.2], { cuts: 2, bevel: 0.06 });
+    slab(g, [0, -0.13, -0.05], [2.5, 0.26, 1.3], { cuts: 2, bevel: 0.07 }); slab(g, [0, -0.36, -0.12], [2.5, 0.2, 1.2], { bevel: 0.05 }); g.box([0, -0.86, -0.2], [2.5, 0.8, 0.96], { ...FRIEZE, c: 0.95, tile: 'dressed', T: 3, bevel: 0.04 }); slab(g, [0, -1.38, -0.2], [2.5, 0.24, 1.2], { cuts: 2, bevel: 0.06 });
     bond(g, { y0: -10, y1: -1.56, h: 1.2, len: 1.6, wild: 0.05, spans: () => [[-1.25, 1.25]], at: (x, y) => [[x, y, 0.05], [0, 0, 1]] }); plate(g, [[-1.25, -10], [1.25, -10], [1.25, -0.4], [-1.25, -0.4]], -0.4, -0.05, { ...D, bevel: 0, c: 0.4, noBack: true });
     grime(g, ([, y]) => 0.3 + 0.7 * clamp((-1.6 - y) / 5));
   }, { reach: 0.5, deep: 0.45, rays: 12, origin: 'base', ground: false });
@@ -162,13 +161,11 @@ function candles(make) {
     const L = new Lump(911), cream = () => tint(g, 'wax', [1, 0.89, 0.68]); for (const [x, z, h, r, k] of [[0, 0, 0.94, 0.15, 0.95], [0.5, 0.1, 0.54, 0.125, 0.85], [-0.46, 0.16, 0.66, 0.13, 0.9], [0.14, 0.5, 0.3, 0.115, 0.75]]) stub(L, g, x, z, h, r, k); cream();
     times(9, (i) => { const a = (i / 9) * TAU, q = L.R(0.15, 0.34); L.slab([sin(a) * q, 0.035, cos(a) * q * 0.8], [L.R(0.25, 0.45), 0.045, L.R(0.2, 0.36)], 0.018, 0.12); }); L.cast(g, { cell: 0.045, tris: 900, T: 1.4, look: (p, n) => old(p, n).map((v, i) => min(1.02, v * [1.1, 1.03, 0.9][i])) });
   }, w);
-  // the same on an edge, and what has run over it: the edge lies at z = 0
-  make('halls', 'hallWickFlow', (g) => {
-    const melt = (p, n) => old(p, n).map((v, i) => min(1.02, v * (n[1] > 0.45 ? [1.1, 1.03, 0.9][i] : [0.8, 0.84, 0.9][i]) * (1 - 0.2 * clamp(-p[1] / 3)))); const L = new Lump(913), cream = () => tint(g, 'wax', [1, 0.89, 0.68]); for (const [x, z, h, r, k] of [[-0.6, -0.34, 0.74, 0.13, 0.9], [-0.05, -0.42, 1.12, 0.15, 1], [0.52, -0.32, 0.5, 0.125, 0.85]]) stub(L, g, x, z, h, r, k); cream();
-    // it creeps to the edge in tongues, bends over it and clings to the wall
-    times(13, (i) => { const x = (i / 12 - 0.5) * 2.1 + L.R(-0.05, 0.05), l = [0.3, 1.9, 0.5, 3.0, 0.8, 0.35, 4.6, 1.2, 2.4, 0.4, 1.5, 0.55, 0.3][i], w = [0.05, 0.08, 0.06, 0.12, 0.07, 0.05, 0.16, 0.08, 0.1, 0.05, 0.08, 0.06, 0.05][i];
-      L.run([[x * 0.55, 0.03, -0.42], [x * 0.85, 0.04, -0.2], [x, 0.0, -0.02], [x, -0.18, 0.03]], w * 1.5, 0.07); icicle(L, [x, -0.12, 0.0], l, w, 0.03); });
-    L.cast(g, { cell: 0.05, tris: 2000, T: 1.8, look: melt });
-  }, { ...w, ground: false });
+  // a hundred years of it down the side of a shaft: fifteen metres high, narrow above, spread out below. The wall is at z = 0
+  make('halls', 'hallWickFall', (g) => {
+    const L = new Lump(931), T = 15.2, half = (t) => 0.4 + 1.5 * t ** 1.4 + 0.3 * sin(t * 15) * (1 - t), mid = (t) => 0.25 * sin(t * 6);
+    times(90, (i) => { const t = clamp(i / 90 + L.R(-0.03, 0.03)), y = T * (1 - max(0, t)), u = L.R(-1, 1), x = mid(t) + u * half(t), l = L.R(0.8, 2.6), w = L.R(0.09, 0.24) * (1.1 - 0.4 * abs(u)), out = 0.12 + 0.35 * (1 - u * u) * L.R(0.3, 1); L.run([[x, y, out * 0.6], [x + L.R(-0.15, 0.15), y - l * 0.5, out], [x + L.R(-0.25, 0.25), max(0.05, y - l), out * 0.8]], (q) => w * (0.7 + 0.5 * sin(q * PI)), w * 0.7); if (i % 3 === 0) icicle(L, [x, max(0.9, y - l * 0.7), out + 0.05], min(y - 0.1, L.R(0.8, 2.6)), w * 0.7, 0.05); if (i % 5 === 0) L.slab([x, y - 0.2, out], [w * 5, L.R(0.4, 0.9), 0.2], 0.09, 0.2); });
+    L.cast(g, { cell: 0.13, tris: 5200, T: 2.4, look: (p, n) => dull(p, n).map((v) => v * 1.12) });
+  }, w);
 }
 export const HALLS = [winch, walls, floors, candles];
