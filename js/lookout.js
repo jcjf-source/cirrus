@@ -155,7 +155,7 @@ export function lookout(g, ui, button, hint, changed) {
       const t = g.rt || 0;
       if (distance == null) distance = target;
       else distance += (target - distance) * (1 - Math.exp(-(target < distance ? 23 : 7) * (t - last)));
-      const passed = Math.min(.1, Math.max(0, t - last));
+      const passed = Math.min(.1, Math.max(0, t - (last ?? t))); // nothing has passed before the first frame
       last = t;
       const y = Math.min(.408 * distance, 1.23 + lift(pitch) * distance + above());
       const d = distance * Math.cos(pitch);
