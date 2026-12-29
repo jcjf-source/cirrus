@@ -32,13 +32,13 @@ function rib(g) {
       plate(g, [[-0.2, 12.4], [0.92, 12.4], [0.9, 12.1], [0.74, 11.85], [0.56, 11.2], [0.5, 10.5], [0.56, 10.25], [0.42, 9.95], [-0.2, 9.95]], -w, w, { ...D, T: 2, bevel: 0.06 }); slab(g, [0.42, 12.5, 0], [1.3, 0.24, 1.15]); slab(g, [0.3, 9.88, 0], [0.7, 0.18, 0.8]);
       for (const z of [-w, w]) { const s = Math.sign(z); sweep(g, [[0.8, 12.06, z], [0.66, 11.82, z], [0.48, 11.2, z], [0.42, 10.5, z], [0.46, 10.3, z]], SQUARE(0.09, 0.07), { ...D, up: [0, 0, s], T: 1.6, c: 1.15 }); for (const [x, y, q] of [[0.52, 11.98, 0.27], [0.3, 10.24, 0.2]]) g.at({ p: [x, y, z], r: [s * PI / 2, 0, 0] }, () => g.lathe([[q, -0.02], [q, 0.07], [q * 0.72, 0.09], [q * 0.66, 0.05], [q * 0.4, 0.05], [q * 0.34, 0.1], [0, 0.11]], { n: 14, ...D, T: 2, c: 1.12 })); }
       const A = (k) => (t) => { const a = t * PI / 2, u = -cos(a), v = sin(a); return [4.95 + u * (4.5 + k), 12.6 + v * (3.65 + k), u, v]; };
-      edges(g, 0.5, () => { voussoirs(g, A(0), 11, 0.42, -0.36, 0.36, { ...D, bevel: 0.035, T: 2.4, wild: 0.012 }); voussoirs(g, A(0.42), 11, 0.36, -0.46, 0.46, { ...D, bevel: 0.035, T: 2.4, wild: 0.012 }); });
+      edges(g, 0.75, () => { voussoirs(g, A(0), 11, 0.42, -0.36, 0.36, { ...D, bevel: 0.035, T: 2.4, wild: 0.012 }); voussoirs(g, A(0.42), 11, 0.36, -0.46, 0.46, { ...D, bevel: 0.035, T: 2.4, wild: 0.012 }); });
       g.box([2.2, 16.95, 0], [4.6, 0.44, 0.7], { ...D, T: 3, bevel: 0.05 }); g.box([2.2, 17.28, 0], [4.7, 0.26, 0.92], { ...D, T: 3, bevel: 0.05 }); g.box([2.2, 16.66, 0], [4.4, 0.16, 0.84], { ...D, T: 3, bevel: 0.04 });
       g.box([4.95, 16.92, 0], [1.1, 1.35, 1.12], { ...D, T: 2, bevel: 0.07 }); both((s) => { g.at({ p: [4.95, 16.95, s * 0.56], r: [s * PI / 2, 0, 0] }, () => g.lathe([[0.24, 0], [0.22, 0.05], [0.1, 0.08], [0.08, 0.12], [0, 0.13]], { n: 10, ...IR })); });
       // a pierced round in the corner between them
       const c = [1.02, 15.72]; plate(g, [[-0.1, 16.6], [-0.1, 14.3], [0.12, 14.3], [0.14, 16.4], [2.4, 16.42], [2.6, 16.6]], -0.2, 0.2, { ...D, T: 2, bevel: 0.03 });
-      for (const [R, k] of [[0.74, 0.2], [0.56, 0.12]]) sweep(g, times(20, (i) => [c[0] + cos((i / 20) * TAU) * R, c[1] + sin((i / 20) * TAU) * R, 0]), SQUARE(0.34, k), { ...D, up: [0, 0, 1], closed: true, T: 1.6 });
-      times(4, (i) => { const a = PI / 4 + (i * PI) / 2, x = c[0] + cos(a) * 0.27, y = c[1] + sin(a) * 0.27; sweep(g, times(7, (j) => { const b = a - 1.9 + (j / 6) * 3.8; return [x + cos(b) * 0.24, y + sin(b) * 0.24, 0]; }), SQUARE(0.2, 0.08), { ...D, up: [0, 0, 1], T: 1.6 }); });
+      for (const [R, k] of [[0.8, 0.14], [0.68, 0.08]]) sweep(g, times(20, (i) => [c[0] + cos((i / 20) * TAU) * R, c[1] + sin((i / 20) * TAU) * R, 0]), SQUARE(0.34, k), { ...D, up: [0, 0, 1], closed: true, T: 1.6 });
+      times(4, (i) => { const a = PI / 4 + (i * PI) / 2, x = c[0] + cos(a) * 0.34, y = c[1] + sin(a) * 0.34; sweep(g, times(7, (j) => { const b = a - 1.9 + (j / 6) * 3.8; return [x + cos(b) * 0.29, y + sin(b) * 0.29, 0]; }), SQUARE(0.2, 0.05), { ...D, up: [0, 0, 1], T: 1.6 }); });
     });
     ring(g, hoop(0.34, 0, 14, 'z').map(([x, y, z]) => [x, y + 15.92, z + 4.95]), 0.075, { n: 6, c: 0.6 });
 }
@@ -61,18 +61,18 @@ function arcade(make) {
     // the house of the saint: two steps, two piers, an arch and a gable, and the dark behind her
     edges(g, 0.4, () => stack(g, [0, 0.32], [3.3, 0.86], 0, 1.04, { h: 0.5, len: 0.85, wild: 0.02 })); slab(g, [0, 1.1, 0.33], [3.44, 0.14, 0.96], { cuts: 2 });
     edges(g, 0.4, () => stack(g, [0, 0.24], [2.5, 0.74], 1.17, 1.7, { h: 0.5, len: 0.8, wild: 0.015 })); slab(g, [0, 1.76, 0.25], [2.64, 0.14, 0.84], { cuts: 2 });
-    const F = 0.5, SP = 4.1, r = 0.5;
+    const F = 0.5, SP = 4.1, r = 0.62;
     both((s) => {
-      g.box([s * 0.74, 2.95, F / 2], [0.4, 2.26, F], { ...D, T: 2.4, bevel: 0.04 }); slab(g, [s * 0.74, 1.97, F / 2 + 0.03], [0.5, 0.3, F + 0.06]);
-      mould(g, [s * 0.74, 3.96, F / 2], [0.4, F], [[0.04, 0.06], [0.1, 0.1], [0.06, 0.06]]);
+      g.box([s * 0.8, 2.95, F / 2], [0.32, 2.26, F], { ...D, T: 2.4, bevel: 0.04 }); slab(g, [s * 0.8, 1.97, F / 2 + 0.03], [0.42, 0.3, F + 0.06]);
+      mould(g, [s * 0.8, 3.96, F / 2], [0.32, F], [[0.04, 0.06], [0.1, 0.1], [0.06, 0.06]]);
     });
-    g.quad([[-0.62, 1.8, 0.05], [0.62, 1.8, 0.05], [0.62, 4.8, 0.05], [-0.62, 4.8, 0.05]], g.patch('dressed', 1.2, 3, 4), { n: [0, 0, 1], c: 0.16 }); both((s) => g.quad([[s * 0.54, 1.8, F], [s * 0.54, 1.8, 0.05], [s * 0.54, 4.3, 0.05], [s * 0.54, 4.3, F]], g.patch('dressed', 0.5, 2.4, 4), { n: [-s, 0, 0], c: 0.32 }));
-    const A = round(r, SP + 0.08); voussoirs(g, A, 9, 0.17, 0.05, F + 0.06, { ...D, bevel: 0.03, T: 2, gap: 0.01 });
-    plate(g, [[-0.93, SP + 0.08], ...times(11, (i) => { const [x, y, u, v] = A(i / 10); return [x + u * 0.1, y + v * 0.1]; }), [0.93, SP + 0.08], [0.93, 4.46], [0, 5.36], [-0.93, 4.46]], 0.02, F, { ...D, T: 3, bevel: 0.02 });
+    g.quad([[-0.7, 1.8, 0.05], [0.7, 1.8, 0.05], [0.7, 4.8, 0.05], [-0.7, 4.8, 0.05]], g.patch('dressed', 1.2, 3, 4), { n: [0, 0, 1], c: 0.42 }); both((s) => g.quad([[s * 0.64, 1.8, F], [s * 0.64, 1.8, 0.05], [s * 0.64, 4.3, 0.05], [s * 0.64, 4.3, F]], g.patch('dressed', 0.5, 2.4, 4), { n: [-s, 0, 0], c: 0.32 }));
+    const A = round(r, SP + 0.08); voussoirs(g, A, 5, 0.13, 0.05, F + 0.06, { ...D, bevel: 0.025, T: 2, gap: 0.004 });
+    plate(g, [[-0.93, SP + 0.08], ...times(11, (i) => { const [x, y, u, v] = A(i / 10); return [x + u * 0.1, y + v * 0.1]; }), [0.93, SP + 0.08], [0.93, 4.46], [0, 5.42], [-0.93, 4.46]], 0.02, F, { ...D, T: 3, bevel: 0.02 });
     both((s) => g.at({ p: [s * 0.5, 4.99, F / 2 + 0.08], r: [0, 0, -s * 0.77] }, () => { slab(g, [0, 0, 0], [1.5, 0.15, F + 0.32], { bevel: 0.05 }); slab(g, [0, -0.13, -0.05], [1.38, 0.11, F + 0.2], { bevel: 0.04 }); }));
     const L = new Lump(1501); saint(L, false); both((q) => L.blob([0.013 + q * 0.05, 2.985, 0.222], [0.034, 0.02, 0.04], 0.02, true));
     // light on what stands out, dark in the folds and under the veil
-    g.at({ p: [0, 1.83, 0.24], s: 0.72 }, () => L.cast(g, { cell: 0.024, tris: 6400, tile: 'dressed', T: 4, look: (p, n) => { const e = 0.07, a = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), under = clamp(0.5 + 0.5 * n[1]), f = (0.16 + 0.95 * a ** 1.6) * mix(0.62, 1.1, under) * mix(0.45, 1, clamp(n[2] * 0.8 + 0.5)); return [f * 1.2, f * 1.12, f]; } }));
+    g.at({ p: [0, 1.83, 0.26], s: 0.8 }, () => L.cast(g, { cell: 0.024, tris: 6400, tile: 'dressed', T: 4, look: (p, n) => { const e = 0.07, a = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), under = clamp(0.5 + 0.5 * n[1]), f = (0.42 + 0.95 * a ** 1.2) * mix(0.72, 1.15, under) * mix(0.55, 1.05, clamp(n[2] * 0.8 + 0.5)); return [f * 1.3, f * 1.12, f * 0.92]; } }));
     grime(g, ([x, y, z], n) => max(n[1] < -0.5 ? 0.35 : 0, y < 0.6 ? 0.15 : 0, 0.16 * clamp((y - 9) / 8)));
     const from = g.p.length; rib(g); for (let i = from; i < g.p.length; i += 3) { g.c[i] *= 0.62; g.c[i + 1] *= 0.66; g.c[i + 2] *= 0.72; }
     warm(g, (x, y, z) => (z < -0.3 ? 0.25 * clamp(1 - abs(y - 1) / 2) : y > 7.6 ? 0.8 * clamp(1 - hypot((x - 0.5) * 0.7, y - 9.6) / 2.6) : clamp(1 - hypot(x * 0.7, y - 1.6) / 3.6) ** 0.8));
@@ -83,7 +83,7 @@ function arcade(make) {
     const half = 5.55, rise = 4.12, Y = PIER.impost + 0.56, C = PIER.cornice, E = 7.5 - PIER.w / 2, z0 = -3.7, z1 = -0.3, R = 1.3;
     const way = (k) => (t) => { const a = PI - t * PI, x = cos(a) * half, y = sin(a) * rise, l = hypot(x / half / half, y / rise / rise), u = x / half / half / l, v = y / rise / rise / l; return [x + u * k, Y + y + v * k, u, v]; };
     for (const [k, h, e, n] of [[0, 0.36, -0.72, 19], [0.32, 0.36, -0.2, 18], [0.66, 0.48, 0.36, 17]]) edges(g, 0.42, () => voussoirs(g, way(k), n, h, z0 - e, z1 + e, { ...D, bevel: 0.035, gap: 0.012, wild: 0.012, T: 2.6 })); // three orders, each set back from the last
-    for (const [z, s] of [[z1, 1], [z0, -1]]) for (const [k, w, e] of [[1.2, 0.2, 0.0], [0.92, 0.1, 0.34], [0.7, 0.13, 0.36], [0.36, 0.12, -0.18], [0.04, 0.12, -0.7]]) sweep(g, times(29, (i) => { const [x, y] = way(k)(i / 28); return [x, y, z + s * (e + 0.02)]; }), SQUARE(w, 0.14), { ...D, up: [0, 0, s], cap: false, T: 2.4 });
+    for (const [z, s] of [[z1, 1], [z0, -1]]) for (const [k, w, e] of [[1.2, 0.24, 0.02], [0.68, 0.16, 0.36]]) sweep(g, times(29, (i) => { const [x, y] = way(k)(i / 28); return [x, y, z + s * (e + 0.02)]; }), SQUARE(w, 0.14), { ...D, up: [0, 0, s], cap: false, T: 2.4 });
     const gap = (y) => { const v = (y - Y) / (rise + R); return v >= 1 ? 0 : (half + R) * sqrt(1 - v * v) - 0.05; };
     for (const [z, s] of [[z1 - 0.05, 1], [z0 + 0.05, -1]]) edges(g, 0.36, () => bond(g, { y0: Y, y1: C, h: 0.6, len: 1.0, wild: 0.03, at: (x, y) => [[x, y, z], [0, 0, s]], spans: (y) => { const k = gap(y); return k > 0.1 ? (k < E ? [[-E, -k], [k, E]] : []) : [[-E, E]]; } })); teeth(g, -E, E, C - 0.1, z1 - 0.05);
     plate(g, [...times(17, (i) => way(0.9)(i / 16).slice(0, 2)), [E, Y], [E, C], [-E, C], [-E, Y]], z0 + 0.12, z1 - 0.12, { ...D, T: 5, bevel: 0, c: 0.5 });
@@ -91,7 +91,7 @@ function arcade(make) {
     // what is left of a parapet along the back of it
     edges(g, 0.45, () => { for (let x = -E + 0.5; x < E - 0.4; x += 1.02) { const h = 0.35 + 0.75 * abs(sin(x * 1.3 + 0.6)) * (0.6 + 0.4 * sin(x * 3.1)); if (h > 0.45) slab(g, [x, C + 0.6 + h / 2, z0 + 0.3 + g.R(-0.06, 0.06)], [0.98, h, 0.62], { bevel: 0.06, c: g.R(0.85, 1) }); } }); crumble(g, [[-3.4, C + 0.72, z0 + 1.2, 0.6, 0.3, 0.5], [0.9, C + 0.7, z0 + 1.35, 0.45, 0.26, 0.6], [3.7, C + 0.72, z0 + 1.1, 0.7, 0.32, 0.45], [1.7, C + 0.68, z0 + 1.9, 0.34, 0.2, 0.3]]);
     // its keystone
-    for (const s of [0, PI]) g.at({ p: [0, 0, (z0 + z1) / 2], r: [0, s, 0] }, () => { const lo = 0.6; plate(g, [[-0.32, Y + rise + lo], [0.32, Y + rise + lo], [0.42, Y + rise + 1.36], [-0.42, Y + rise + 1.36]], 1.7, 2.17, { ...D, T: 2, bevel: 0.05, c: 1.05 }); for (const q of [0.86, 1.08]) both((k) => sweep(g, curve([[0, Y + rise + q - 0.16, 2.19], [k * 0.14, Y + rise + q, 2.21], [k * 0.05, Y + rise + q + 0.14, 2.19]], 3), SQUARE(0.05, 0.05), { ...D, up: [0, 0, 1] })); });
+    for (const s of [0, PI]) g.at({ p: [0, 0, (z0 + z1) / 2], r: [0, s, 0] }, () => { const lo = 0.2; plate(g, [[-0.4, Y + rise + lo], [0.4, Y + rise + lo], [0.56, Y + rise + 1.5], [-0.56, Y + rise + 1.5]], 1.7, 2.3, { ...D, T: 2, bevel: 0.06, c: 1.3 }); for (const q of [0.86, 1.08]) both((k) => sweep(g, curve([[0, Y + rise + q - 0.16, 2.32], [k * 0.14, Y + rise + q, 2.35], [k * 0.05, Y + rise + q + 0.14, 2.32]], 3), SQUARE(0.05, 0.05), { ...D, up: [0, 0, 1] })); });
     grime(g, ([, y], n) => max(n[1] < -0.4 ? 0.46 : 0, 0.12));
   }, up);
 
@@ -122,9 +122,9 @@ function walk(make) {
     times(6, (i) => { const a = (i / 6) * TAU, b = ((i + 0.5) / 6) * TAU; g.bar([sin(a) * 0.4, 4.7, cos(a) * 0.4], [sin(a) * 0.44, 5.62, cos(a) * 0.44], 0.055, { tile: 'bronze', c: 0.8 }); g.at({ r: [0, b, 0] }, () => { // tracery at the head of each pane
       g.tube(times(9, (k) => { const t = (k / 8) * PI; return [-cos(t) * 0.19, 5.3 + sin(t) * 0.2, 0.375]; }), 0.016, { n: 4, ...bz }); g.tube([[0, 4.72, 0.35], [0, 5.32, 0.37]], 0.011, { n: 4, ...bz }); g.box([0, 5.58, 0.37], [0.42, 0.1, 0.05], { ...bz, bevel: 0.01 }); g.box([0, 4.78, 0.35], [0.4, 0.09, 0.05], { ...bz, bevel: 0.01 }); });
       g.at({ r: [0, a, 0] }, () => { g.tube(curve([[0, 5.6, 0.45], [0, 5.66, 0.58], [0, 5.78, 0.6]], 2), 0.024, { n: 4, ...bz }); g.tube(curve([[0, 4.62, 0.48], [0, 4.52, 0.6], [0, 4.4, 0.58]], 2), 0.024, { n: 4, ...bz }); }); });
-    step([[0.42, 5.6], [0.55, 5.63], [0.55, 5.72], [0.47, 5.77], [0.33, 5.9], [0.21, 6.08], [0.13, 6.28], [0.1, 6.36], [0.15, 6.39], [0.15, 6.43], [0.06, 6.48], [0.09, 6.54], [0.04, 6.6], [0.0, 6.92]]);
-    times(6, (i) => { const a = (i / 6) * TAU, b = ((i + 0.5) / 6) * TAU; g.at({ p: [sin(a) * 0.53, 5.66, cos(a) * 0.53] }, () => g.lathe([[0.045, 0], [0.045, 0.14], [0.065, 0.17], [0.03, 0.22], [0, 0.42]], { n: 5, ...bz }));
-      g.at({ r: [0, b, 0] }, () => { plate(g, [[-0.2, 5.7], [0.2, 5.7], [0, 6.04]], 0.43, 0.47, { ...bz, bevel: 0.01, c: 1.1 }); g.tube([[-0.21, 5.71, 0.48], [0, 6.07, 0.48], [0.21, 5.71, 0.48]], 0.018, { n: 4, ...bz }); g.at({ p: [0, 6.05, 0.46] }, () => g.lathe([[0.03, 0], [0.04, 0.04], [0, 0.12]], { n: 4, ...bz })); }); });
+    step([[0.42, 5.6], [0.55, 5.63], [0.55, 5.72], [0.48, 5.8], [0.42, 5.95], [0.31, 6.1], [0.18, 6.22], [0.1, 6.32], [0.15, 6.39], [0.15, 6.43], [0.06, 6.48], [0.09, 6.54], [0.04, 6.6], [0.0, 6.92]]);
+    times(6, (i) => { const a = (i / 6) * TAU, b = ((i + 0.5) / 6) * TAU; g.at({ p: [sin(a) * 0.51, 5.7, cos(a) * 0.51] }, () => g.lathe([[0.04, 0], [0.05, 0.05], [0, 0.12]], { n: 5, ...bz }));
+      g.at({ r: [0, b, 0] }, () => { plate(g, [[-0.2, 5.7], [0.2, 5.7], [0, 5.9]], 0.43, 0.47, { ...bz, bevel: 0.01, c: 1.1 }); g.tube([[-0.21, 5.71, 0.48], [0, 5.92, 0.48], [0.21, 5.71, 0.48]], 0.018, { n: 4, ...bz });  }); });
     candle(g, [0, 4.72, 0], { r: 0.13, h: 0.36, n: 8, runs: 2, lit: { size: 0.8 } });
     warm(g, (x, y) => clamp(1 - abs(y - 5.1) / 0.9) * 0.9 + 0.3);
   }, o);
@@ -141,7 +141,7 @@ function walk(make) {
     });
     // what is under them: a wall on either side with an arch through both
     under(g);
-    for (let i = from; i < g.p.length; i++) g.c[i] *= g.p[i - (i % 3) + 1] < g.p[i - (i % 3) + 2] * -0.404 - 0.25 ? 0.34 : 0.72;
+    for (let i = from; i < g.p.length; i++) g.c[i] *= g.p[i - (i % 3) + 1] < g.p[i - (i % 3) + 2] * -0.404 - 0.25 ? 0.3 : 0.52;
     grime(g, ([, y]) => 0.06 + 0.66 * clamp((-1.2 - y) / 9));
   }, up);
 
@@ -189,9 +189,9 @@ function walk(make) {
     const len = (x) => { let k = 0; while (k < F.length - 2 && F[k + 1][0] < x) k++; const [a, la] = F[k], [b, lb] = F[k + 1]; return [mix(la, lb, clamp((x - a) / (b - a))), min(la, lb)]; };
     // what lies on the top, thin and ragged at the back, and the lip
     for (let i = 0; i < 9; i++) { const x = -0.88 + i * 0.22; L.blob([x, -0.01, -0.12 + R(-0.05, 0.05)], [R(0.18, 0.26), R(0.03, 0.055), R(0.14, 0.3)], 0.06); }
-    L.put((x, y, z) => { const [a, b] = len(clamp(x, -0.98, 0.98)), e = 0.1 + 0.78 * min(a, b * 1.3) * (1 + 0.12 * sin(x * 23)), fold = 0.045 + 0.022 * sin(x * 13 + 0.8 * sin(y * 3)) + 0.012 * sin(x * 31 + y * 2), low = clamp(-y / e); return max(abs(z - fold) - mix(0.055, 0.02, low), abs(x) - 0.97, -e - y, y - 0.01) * 0.8; }, [-1, -1.7, -0.06], [1, 0.03, 0.16], 0.05);
+    L.put((x, y, z) => { const [a, b] = len(clamp(x, -0.98, 0.98)), e = 0.1 + 0.78 * min(a, b * 1.3) * (1 + 0.12 * sin(x * 23)), fold = 0.045 + 0.022 * sin(x * 13 + 0.8 * sin(y * 3)) + 0.012 * sin(x * 31 + y * 2), low = clamp(-y / e); return max(abs(z - fold) - mix(0.055, 0.02, low), abs(x) - 0.97, -e - y, y + 0.05 + 0.05 * sin(x * 9 + 1) + 0.03 * sin(x * 21)) * 0.8; }, [-1, -1.7, -0.06], [1, 0.03, 0.16], 0.05);
     F.forEach(([x, l], i) => { const big = l > 1.1, a = R(-0.05, 0.05), z = 0.045 + (i % 2) * 0.03 + (big ? 0.03 : 0), q = big ? R(0.07, 0.095) : R(0.035, 0.065); L.run([[x + R(-0.03, 0.03), 0.015, -0.1], [x, -0.03, z], [x + a * 0.5, -l * 0.3, z + 0.02], [x + a, -l * 0.62, z], [x + a * 1.2, -l * 0.86, z - 0.01], [x + a * 1.2, -l, z - 0.01]], (t) => q * (t < 0.3 ? mix(0.62, 1, t / 0.3) : mix(1, 0.2, ((t - 0.3) / 0.7) ** 0.8)) + 0.008, 0.05); });
-    L.cast(g, { cell: 0.028, tris: 3600, T: 1.1, look: (p, n) => { const f = (e) => clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), a = 0.5 * f(0.05) + 0.5 * f(0.13), out = clamp((p[2] - 0.03) / 0.13), k = mix(0.2, 1, a ** 1.3) * mix(0.7, 1.12, out) * mix(1, 0.8, clamp(-p[1] / 1.9)); const t = mix(1.18, 0.78, clamp(-p[1] / 1.1)); return [k * t * 0.93, k * t * mix(0.86, 0.92, a), k * t * mix(0.76, 0.9, a)]; } });
+    L.cast(g, { cell: 0.028, tris: 3600, T: 1.1, look: (p, n) => { const f = (e) => clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), a = 0.5 * f(0.05) + 0.5 * f(0.13), out = clamp((p[2] - 0.03) / 0.13), k = mix(0.2, 1, a ** 1.3) * mix(0.7, 1.12, out) * mix(1, 0.8, clamp(-p[1] / 1.9)); const t = mix(1.2, 0.62, clamp(-p[1] / 1.2)) * (0.9 + 0.1 * sin(p[0] * 11 + p[1] * 5)); return [k * t * 0.93, k * t * mix(0.86, 0.92, a), k * t * mix(0.76, 0.9, a)]; } });
     warm(g, (x, y) => 0.8 * clamp(1 + y / 0.4));
   }, { ...o, deep: 0, ground: false });
   // a boulder in the drop, flat on top and split across

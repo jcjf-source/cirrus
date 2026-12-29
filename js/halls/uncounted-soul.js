@@ -2,7 +2,7 @@
 // After stages/11_uncounted_soul_court.jpg. Its thirteen painted piers stand where they are painted; the south side has fallen.
 import { T, TAU, rng, box, cyl } from '../gfx.js';
 import { paint, stone } from '../terrace_parts.js';
-import { lit } from '../hall_floor.js';
+import { lit, worn as hewn } from '../hall_floor.js';
 import { blocksSight } from '../realm_stone.js';
 import { propMat as kitMat } from '../props.js';
 import { NIGHT_RECORDS, prop, propMat } from '../realmprops.js';
@@ -42,7 +42,7 @@ export function plan(o) {
 }
 
 /* ---------- the floor ---------- */
-const DARK = '#4a4037', tone = (R, k, a = 1) => { const v = R(-9, 9); return `rgba(${(158 * k + v) | 0},${(149 * k + v) | 0},${(139 * k + v * 0.8) | 0},${a})`; };
+const DARK = '#3a312a', tone = (R, k, a = 1) => { const v = R(-9, 9); return `rgba(${(158 * k + v) | 0},${(149 * k + v) | 0},${(139 * k + v * 0.8) | 0},${a})`; };
 const crack = (c, R, x, y, u, v, w) => { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); for (let i = 1; i <= 5; i++) { const k = i / 5, d = hypot(u - x, v - y) * 0.08 * (i < 5); c.lineTo(x + (u - x) * k + R(-d, d), y + (v - y) * k + R(-d, d)); } c.stroke(); };
 // clouds of tone at every size, for the face of worn stone. They close on themselves on every side
 function clouds(seed, S, layers) {
@@ -66,6 +66,7 @@ function flag(c, R, p, r0, r1, a0, a1, gap) {
   // it lies a little aslant; round it runs a dark hollow and inside that a worn lip
   const X = P.map((q) => q[0]), Y = P.map((q) => q[1]), mx = (min(...X) + max(...X)) / 2, my = (min(...Y) + max(...Y)) / 2, rr = hypot(max(...X) - mx, max(...Y) - my), w = R(TAU), sag = R(0.06, 0.26), f = c.createLinearGradient(mx - cos(w) * rr, my - sin(w) * rr, mx + cos(w) * rr, my + sin(w) * rr);
   f.addColorStop(0, `rgba(222,204,174,${sag * 0.6})`); f.addColorStop(0.5, 'rgba(0,0,0,0)'); f.addColorStop(1, `rgba(14,10,8,${sag})`); c.fillStyle = f; c.fillRect(mx - 2 * rr, my - 2 * rr, 4 * rr, 4 * rr); c.lineWidth = 6; c.strokeStyle = 'rgba(20,15,12,.15)'; c.stroke(); c.lineWidth = 4; c.strokeStyle = `rgba(214,194,162,${R(0.08, 0.26)})`; c.stroke();
+  hewn(c, P, R, 112, 0.5);
   // its edge towards the lantern is lit, the other in shade
   const edge = (r, w, col) => { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = p(r, a0 + g + ((a1 - a0 - 2 * g) * i) / n); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }; edge(r0 + gap + 0.03, 3, `rgba(236,212,172,${R(0.1, 0.3)})`); edge(r1 - gap - 0.02, 3, `rgba(20,15,12,${R(0.15, 0.35)})`);
   if (R() < 0.3) { c.strokeStyle = 'rgba(22,16,13,.5)'; const A = p(r0, a0 + (a1 - a0) * R(0.2, 0.8)), B = p(r1, a0 + (a1 - a0) * R(0.2, 0.8)); crack(c, R, ...A, ...B, 1.6); } c.restore();
@@ -115,9 +116,9 @@ function around(seed) {
   worn(c, R, W, Ht, 150, 26000); return c;
 }
 // the night leaves less of its light on the east side, and the feet of the walls keep their candlelight to themselves
-const floorLook = (m) => { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('{ vec4 cf = texture2D(candleField', 'outgoingLight *= (1.02 - .32 * smoothstep(5., 11., vCandle.z)) * (1. - .3 * smoothstep(3., 12., vCandle.x)) * (1. + .32 * smoothstep(5., 13., -vCandle.x) * smoothstep(9., 3., vCandle.z));\n{ vec4 cf = texture2D(candleField').replace('much * 1.00 * (1. - candleWax.x * smoothstep(.35, .8, diffuseColor.g))', 'much * (1.2 + 1.3 * smoothstep(9., 14., length(vCandle.xz)))'); }; m.customProgramCacheKey = () => 'uncounted floor'; return m; };
+const floorLook = (m) => { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('{ vec4 cf = texture2D(candleField', 'outgoingLight *= (1.02 - .18 * smoothstep(5., 11., vCandle.z)) * (1. - .3 * smoothstep(3., 12., vCandle.x)) * (1. + .32 * smoothstep(5., 13., -vCandle.x) * smoothstep(9., 3., vCandle.z));\n{ vec4 cf = texture2D(candleField').replace('much * 1.00 * (1. - candleWax.x * smoothstep(.35, .8, diffuseColor.g))', 'much * (1.2 + 1.3 * smoothstep(9., 14., length(vCandle.xz)))'); }; m.customProgramCacheKey = () => 'uncounted floor'; return m; };
 function paving(c, own) {
-  const M = (canvas, key) => { const m = floorLook(lit(stone(canvas, 1.25, true), 'hall rings')); m.color.setRGB(1.08, 1.0, 0.89); own.push(m); return m; };
+  const M = (canvas, key) => { const m = floorLook(lit(stone(canvas, 1.25, true), 'hall rings')); m.color.setRGB(1.12, 1.07, 0.99); own.push(m); return m; };
   const a = new T.Mesh(new T.CircleGeometry(DISC, 96).rotateX(-H), M(middle(911))); a.position.y = 0.024;
   // the canvas is seen from above with its lower edge to the south, as it lies
   const n = 144, pos = [], uv = [], ix = []; for (let i = 0; i <= n; i++) for (const r of [DISC, WIDE]) { const t = (i / n) * TAU; pos.push(sin(t) * r, 0, cos(t) * r); uv.push((i / n) * 8, r === WIDE ? 1 : 0); } for (let i = 0; i < n; i++) { const q = i * 2; ix.push(q, q + 1, q + 3, q, q + 3, q + 2); }
@@ -168,7 +169,7 @@ export function build(c) {
     }
     // the outside of the ground storey, the roof of the highest, and what they stand on
     const [ox, oz] = g.at(0, -3.3); if (!doors.has(i)) c.block(ox, 3.3, oz, g.L * 1.22, 6.6, 0.5, ASH, g.yaw);
-    { const [x, z] = u.at(0, -2.4); c.block(x, y(2, u.k) + 7.35 * u.k, z, u.L * 1.16, 0.4, 3.4, ASH, u.yaw); } { const [x, z] = g.at(0, -1.5); under(c, x, z, g.L * 1.22, 5, -0.2, g.yaw, 6); }
+    { const [x, z] = u.at(0, -2.4); c.block(x, y(2, u.k) + 7.35 * u.k, z, u.L * 1.16, 0.4, 3.4, ASH, u.yaw); } { const [x, z] = g.at(0, -1.5); under(c, x, z, g.L * 1.22, 5, -0.2, g.yaw, 4); }
     for (const [d, h, lip] of [[0.0, 0.34, 0.1], [0.34, 0.5, 0], [0.84, 0.3, 0.24], [1.1, 0.2, 0.42]]) { for (const q of [-1, 0, 1]) { if (d > 0.3 && (i === -1 && q > 0 || i === 0 && q < 0)) continue; const [X, Z] = u.at((q * u.L) / 3, -0.95 + lip / 2); block(c, X, CORNICE * u.k - 1.3 + d + h / 2, Z, u.L / 3 - 0.015, h, 1.3 + lip, u.yaw, 0, lip ? 1.08 : 0.95); } }
   }
 
@@ -187,6 +188,8 @@ export function build(c) {
 const GREY = [0x55534f, 0xa09c94], cool = (R, k = 1) => { const v = R(0.8, 1.06) * k; return [0x55, 0x53, 0x50].reduce((o, n) => o * 256 + min(255, round(n * v)), 0); }, tint = (R, k) => { const v = R(0.82, 1.06) * k; return [0.9, 1].map((q) => [0xa8, 0xa3, 0x98].reduce((o, n) => o * 256 + min(255, round(n * v * q)), 0)); };
 // a stone round (x, y, z): yaw turns it, then pitch tips its top away from where it looks
 const block = (c, x, y, z, W, h, d, yaw = 0, pitch = 0, k = 1) => c.kit.add(box(W, h, d).rotateX(-pitch).rotateY(yaw), tint(c.R, k), { p: [x, y, z], tex: ['worn', max(0.3, W * 0.3)] });
+// one in the middle of a wall: only its two faces show, and its top
+const inner = (c, x, y, z, W, h, d, yaw = 0, pitch = 0, k = 1) => { const g = box(W, h, d), I = g.index?.array; if (I?.length === 36) g.setIndex([...I.slice(12, 18), ...I.slice(24, 36)]); c.kit.add(g.rotateX(-pitch).rotateY(yaw), tint(c.R, k), { p: [x, y, z], tex: ['worn', max(0.3, W * 0.3)] }); };
 // the same, but broken: its corners gone and its edges worn
 const chip = (c, x, y, z, W, h, d, yaw = 0, pitch = 0, k = 1) => {
   const g = new T.BoxGeometry(W, h, d), P = g.attributes.position, small = min(W, h, d), seen = new Map(), { R } = c;
@@ -233,7 +236,7 @@ function crown(c, y) {
     for (let j = 0; j < 33; j++) for (let q = 0; q <= n; q++) {
       const t = 0.03 + j * 0.0355, u = ((q + 0.5 * (j % 2)) / n - 0.5) * b.L; if (abs(u) > b.L / 2) continue; const put = (d) => { const [X, Z] = b.at(u + d, -0.55), { r, a } = base(X, Z); return [r, a, ...on(r, a, CORNICE * b.k, t)]; }, [r, a, x, h, z] = put(0), [U, V] = [-0.3, 0.3].map((d) => at.see(...put(d).slice(2))).reduce((m, p) => (p[1] - edge(p[0]) < m[1] - edge(m[0]) ? p : m));
       if (V - 4 - 5 * R() < edge(U) || (edge(U) < -900 && t > 0.62 + 0.2 * sin(i * 2.3 + u) + (abs(i + 0.5) > 5 ? -0.3 : 0))) continue;
-      const s = hypot(A * sin(t), B * cos(t)) * 0.0355; const near = V - edge(U) < 34 && edge(U) > -900; if (near && R() < 0.5) chip(c, x + R(-0.2, 0.2), h + s * R(0.6, 0.95), z + R(-0.1, 0.1), R(0.3, 0.75), R(0.2, 0.42), R(0.4, 0.7), -a + R(-0.5, 0.5), R(-0.35, 0.35), R(1, 1.15)); (near ? chip : block)(c, x, h, z, (b.L / n) * (near ? R(0.86, 1.05) : 0.98), s + 0.005, 0.6 + R(0.1), -a + R(-0.012, 0.012), -lean(t) + R(-0.012, 0.012), R(1.02, 1.14));
+      const s = hypot(A * sin(t), B * cos(t)) * 0.0355; const near = V - edge(U) < 34 && edge(U) > -900; if (near && R() < 0.5) chip(c, x + R(-0.2, 0.2), h + s * R(0.6, 0.95), z + R(-0.1, 0.1), R(0.3, 0.75), R(0.2, 0.42), R(0.4, 0.7), -a + R(-0.5, 0.5), R(-0.35, 0.35), R(1, 1.15)); (near ? chip : inner)(c, x, h, z, (b.L / n) * (near ? R(0.86, 1.05) : 0.98), s + 0.005, 0.6 + R(0.1), -a + R(-0.012, 0.012), -lean(t) + R(-0.012, 0.012), R(1.02, 1.14));
     }
   }
 }
@@ -266,7 +269,7 @@ for (let i = 0; i < N; i++) { const a = PI * (1 - (i + 0.5) / N); for (const [r,
   for (const [u, v, w, h, r] of [[1574, 296, 0.9, 0.5, -0.5], [1584, 308, 0.8, 0.46, -0.35], [1571, 318, 1.0, 0.5, -0.2], [1594, 322, 0.62, 0.42, -0.5], [1580, 332, 0.9, 0.44, 0.1], [1565, 340, 0.8, 0.5, 0], [1598, 334, 0.4, 0.36, 0.4], [1570, 354, 0.6, 0.4, 0.2]]) { const [x, z] = ray(u, -3.0); chip(c, x, at.height(x, z, v), z, w, h, 1.0, b.yaw + r * 0.6, 0, 1.24); }
   // the edge of the floor, one who sits by the stairs, and the stones round them
   for (let u = -b.L / 2 + 0.6; u < b.L / 2 - 0.5; u += 0.72) for (const v of [-0.55, -1.25, -1.95]) { const [x, z] = b.at(u + R(-0.05, 0.05), v); chip(c, x, y1 - 0.02 + R(0.05), z, 0.71, 0.24, 0.69, b.yaw + R(-0.04, 0.04), R(-0.03, 0.03), R(0.8, 0.96)); }
-  { const [x, z] = ray(1596, -2.4); c.put('hallSoulSaint', x, z, b.yaw + 0.5, 0.5, y1 + 0.1); } for (const [u, k, d, up] of [[1570, 0.9, -2.2, 0.2], [1581, 0.7, -2.0, 0.2], [1610, 0.8, -2.5, 0.2], [1576, 0.6, -2.4, 0.65], [1589, 0.5, -1.7, 0.15], [1622, 0.5, -2.1, 0.1], [1604, 0.55, -2.6, 0.6], [1636, 0.4, -1.9, 0.1]]) { const [x, z] = ray(u, d); chip(c, x, y1 + up + 0.1, z, k, k * 0.62, k * 0.8, R(TAU), R(-0.2, 0.2), R(0.86, 1)); }
+  { const [x, z] = ray(1596, -2.4); c.put('hallSoulSaint', x, z, b.yaw + 0.5, 0.5, y1 + 0.1); } for (const [u, v] of [[1556, 634], [1571, 628], [1584, 634], [1598, 640], [1611, 654], [1623, 672]]) for (let d = -2.9, y = y1 + 0.02, [x, z] = ray(u, d), top = at.height(x, z, v); y < top; y += 0.4) chip(c, x + R(-0.06, 0.06), y + 0.2, z, 0.62, 0.4, 0.6, b.yaw + R(-0.1, 0.1), 0, R(0.78, 0.9)); for (const [u, k, d, up] of [[1570, 0.9, -2.2, 0.2], [1581, 0.7, -2.0, 0.2], [1610, 0.8, -2.5, 0.2], [1576, 0.6, -2.4, 0.65], [1589, 0.5, -1.7, 0.15], [1622, 0.5, -2.1, 0.1], [1604, 0.55, -2.6, 0.6], [1636, 0.4, -1.9, 0.1]]) { const [x, z] = ray(u, d); chip(c, x, y1 + up + 0.1, z, k, k * 0.62, k * 0.8, R(TAU), R(-0.2, 0.2), R(0.86, 1)); }
 }
 
 /* ---------- wax and candles, each where it is painted ---------- */
@@ -313,6 +316,7 @@ function wax(c) {
   for (const [u, v, top] of [[267, 1220, 1183], [292, 1226, 1206], [374, 1160, 1127], [397, 1163, 1143], [572, 1040, 1016], [588, 1041, 1022], [696, 986, 966], [742, 976, 956], [772, 968, 946], [792, 965, 948], [1070, 914, 894], [1088, 916, 900], [1140, 914, 898], [1158, 914, 900], [1440, 914, 898], [1462, 916, 902], [1508, 914, 896], [1526, 914, 900], [1828, 972, 952], [1908, 996, 976], [1928, 998, 980], [2006, 1044, 1018], [2024, 1046, 1024], [2042, 1040, 1022], [2196, 1160, 1138], [2218, 1166, 1130], [2302, 1238, 1210], [2320, 1240, 1202], [2342, 1244, 1218], [2436, 1390, 1346], [2470, 1386, 1332], [2455, 1402, 1366], [2492, 1394, 1352], [2362, 1246, 1220], [310, 1232, 1206], [352, 1164, 1140], [2176, 1158, 1132], [2262, 1234, 1212], [716, 984, 962], [1846, 974, 956], [560, 1046, 1026], [2060, 1048, 1026]]) { const [x, z] = at.floor(u, v), k = ((at.height(x, z, top) - 0.02) * 1.18) / 1.16; dim(w, () => c.put(one, x, z, R(TAU), k)); }
   // the great ones that have run down over the pedestals and out over the flags: [pier, side of it]
   for (const [i, s] of [[-5, 1], [-3, 1], [-1, 0], [1, 0], [3, -1], [5, -1]]) { const p = pier(0, i), z0 = i === -5 ? -0.34 : 0, a = atan2(p.x, -(p.z - RING[0].c)), t = [cos(a), sin(a)], n = [-sin(a), cos(a)], on = (u, v) => [p.x + n[0] * v + t[0] * u, p.z + n[1] * v + t[1] * u], q = p.k; dim(w, () => { const big = abs(i) === 1 ? 0.92 : 0.8, m = i === -5 ? 0.02 : 0.36; c.put(one, ...on(s * m, 0.56 * q), -a, big, 1.12 * q); c.put(one, ...on(s * 0.66, 0.52 * q), a, 0.52, 1.03 * q); if (abs(i) < 5) for (const [u, v, k] of [[0.95, 1.25, 0.5], [-0.3, 1.45, 0.4], [0.62, 1.6, 0.32], [1.2, 1.05, 0.36]]) c.put(one, ...on(s * u, v * q), a, k); }); for (const [u, v, h, e, k, r] of [[0.36, 0.56, 1.3, 0.26, 0.24, 0.5], [0.6, 0.6, 1.08, 0.24, 0.16, 0.36], [0.14, 0.62, 1.06, 0.22, 0.13, 0.42]]) run.push([...on(s * (u + z0), v * q), -a + (u - 0.36) * s * 0.9, 0, h * q, e * q, k, r]); }
+  for (const [i, s] of [[-5, 1], [-3, 1], [-1, 0], [1, 0], [3, -1], [5, -1]]) { const p = pier(0, i), a = atan2(p.x, -(p.z - RING[0].c)), m = s * (i === -5 ? 0.05 : 0.38), q = p.k; unlit(w, () => { drape(c, ONCE[i > 0 ? 1 : 0], p.x - sin(a) * 0.74 * q + cos(a) * m, p.z + cos(a) * 0.74 * q + sin(a) * m, -a, 1.14 * q, 0.95, 1.12 * q); }); }
   falls(c, run);
   // what has spread over the flags: [column, row, how large]
   puddles(c, [[95, 1395, 1.5, 0.3], [185, 1420, 0.9], [350, 1180, 1.25, -0.2], [450, 1166, 0.7, 0.2], [255, 1240, 0.7], [545, 1050, 0.8, 0.3], [735, 996, 0.95, 0.2], [745, 1272, 0.72, 0.5], [1100, 914, 0.8, 0], [1475, 914, 0.8, 0], [1860, 998, 0.95, -0.2], [2010, 1052, 0.7], [2180, 1185, 1.3, 0.2], [2110, 1150, 0.7, 0.4], [2350, 1290, 0.8], [2450, 1400, 0.9], [1510, 1400, 0.72, 0.2], [1850, 1195, 0.7, 2.6]].map(([u, v, k, turn]) => [...at.floor(u, v), k, turn]));
@@ -350,7 +354,7 @@ function tackle(c) {
     const k = on(998, 522, 1.3); for (const [r, d, col] of [[15 * m, 0.16, LIT], [11 * m, 0.34, DIM], [4 * m, 0.42, LIT]]) c.kit.add(cyl(r, r, d, 14).rotateX(H), col, { p: k.toArray() }); bar(on(990, 510, 1.3), on(1006, 510, 1.3), 0.2, 0.24, DIM); bar(on(998, 532, 1.3), on(998, 546, 1.3), 0.09, 0.09, DIM); { const q = on(998, 554, 1.3); c.kit.add(new T.TorusGeometry(8 * m, 0.055, 6, 14, PI * 1.45).rotateZ(PI * 0.8), LIT, { p: q.toArray() }); } }
   // the arm on the broken wall, and the little scale that hangs from it
   const p = pier(1, 2), [ax, az] = [p.x - 0.75, p.z + 0.55], ay = at.height(ax, az, 424), far = at.onZ(1587, az + 1.6), ang = atan2(-(far[1] - az), far[0] - ax), reach = hypot(far[0] - ax, far[1] - az) / 4.2; { const L = reach * 4.2, o = (d, h, v = 0) => new T.Vector3(ax + cos(ang) * d + sin(ang) * v, ay + h, az - sin(ang) * d + cos(ang) * v), bar = (p, q, t, d = t) => { const e = q.clone().sub(p), l = e.length(); c.kit.add(box(t, l, d).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), e.normalize())).rotateY(0), OLD, { p: p.clone().add(q).multiplyScalar(0.5).toArray(), tex: ['plank', 1] }); };
-    bar(o(-0.3, -0.1), o(L + 0.2, 0.45), 0.24, 0.3); bar(o(0, 0.2), o(0, -3.4), 0.24); bar(o(L * 0.74, 0.2), o(0.05, -2.9), 0.2); bar(o(L * 0.42, 0.1), o(0.3, -2.0), 0.12); bar(o(0.1, -1.0), o(L * 0.5, -0.75), 0.11); bar(o(L * 0.22, 0), o(0.1, -0.95), 0.1); bar(o(L + 0.1, 0.75), o(L + 0.1, 0.05), 0.34); block(c, ...o(0.0, -3.5).toArray(), 0.62, 0.24, 0.62, ang); block(c, ...o(0.0, -3.72).toArray(), 0.46, 0.22, 0.46, ang); c.slack(o(L * 0.95, 0.2).toArray(), o(L * 0.3, -1.6).toArray(), 0.7, 0.05); } const cy = at.height(far[0], far[1], 604), ck = (48 * at.metre(...far)) / 3.31; const rr = 1.55 * ck; c.kit.add(new T.TorusGeometry(rr, 0.07, 6, 28).scale(1, 1, 1.8).rotateX(H + 0.1), [0x3a2c22, 0x5c4636], { p: [far[0], cy, far[1]] }); for (let i = 0; i < 3; i++) { const q = i * 2.09 + 0.5; c.slack([far[0] + sin(q) * rr, cy, far[1] + cos(q) * rr], [far[0], cy + 2.3 * ck, far[1]], 0, 0.035); } for (let i = 0; i < 6; i++) { const q = i * 1.047; c.kit.add(cyl(0.04, 0.045, 0.2, 6), [0x6a5f4e, 0x94866c], { p: [far[0] + sin(q) * rr, cy + 0.15, far[1] + cos(q) * rr] }); } c.slack([far[0], ay + 0.1, far[1]], [far[0], cy + 2.3 * ck, far[1]], 0, 0.05);
+    bar(o(-0.3, -0.1), o(L + 0.2, 0.45), 0.24, 0.3); bar(o(0, 0.2), o(0, -3.4), 0.24); bar(o(L * 0.74, 0.2), o(0.05, -2.9), 0.2); bar(o(L * 0.42, 0.1), o(0.3, -2.0), 0.12); bar(o(0.1, -1.0), o(L * 0.5, -0.75), 0.11); bar(o(L * 0.22, 0), o(0.1, -0.95), 0.1); bar(o(L + 0.1, 0.75), o(L + 0.1, 0.05), 0.34); block(c, ...o(0.0, -3.5).toArray(), 0.62, 0.24, 0.62, ang); block(c, ...o(0.0, -3.72).toArray(), 0.46, 0.22, 0.46, ang); c.slack(o(L * 0.95, 0.2).toArray(), o(L * 0.3, -1.6).toArray(), 0.7, 0.085); } const cy = at.height(far[0], far[1], 604), ck = (48 * at.metre(...far)) / 3.31; const rr = 1.55 * ck; c.kit.add(new T.TorusGeometry(rr, 0.07, 6, 28).scale(1, 1, 1.8).rotateX(H + 0.1), [0x3a2c22, 0x5c4636], { p: [far[0], cy, far[1]] }); for (let i = 0; i < 3; i++) { const q = i * 2.09 + 0.5; c.slack([far[0] + sin(q) * rr, cy, far[1] + cos(q) * rr], [far[0], cy + 2.3 * ck, far[1]], 0, 0.06); } for (let i = 0; i < 6; i++) { const q = i * 1.047; c.kit.add(cyl(0.04, 0.045, 0.2, 6), [0x6a5f4e, 0x94866c], { p: [far[0] + sin(q) * rr, cy + 0.15, far[1] + cos(q) * rr] }); } c.slack([far[0], ay + 0.1, far[1]], [far[0], cy + 2.3 * ck, far[1]], 0, 0.085);
 }
 
 /* ---------- the light of the place ---------- */
@@ -423,7 +427,7 @@ function puddles(c, L) {
       d.data.set([222 * k, 203 * k, 170 * k, 255 * on * (0.88 + 0.14 * rim + 0.1 * run) * sm(1, 0.84, hypot(u, v))], (j * S + i) * 4);
     }
     x.putImageData(d, 0, 0); return x; };
-  for (const j of [0, 1]) { const mine = L.filter((_, i) => i % 2 === j); if (!mine.length) continue; const m = (pools[j] ??= lit(stone(draw(77 + j * 5), 0.35, true), 'hall rings')); m.roughness = 0.42; m.polygonOffsetFactor = -2; m.userData.keep = true; m.color.setRGB(0.8, 0.71, 0.59); near(m); const o = new T.InstancedMesh(new T.PlaneGeometry(4.1, 4.1).rotateX(-H), m, mine.length), M = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0); mine.forEach(([x, z, k, turn = R(TAU)], i) => o.setMatrixAt(i, M.compose(new T.Vector3(x, 0.03 + i * 0.0005, z), q.setFromAxisAngle(up, turn), new T.Vector3(k, 1, k)))); o.receiveShadow = true; o.computeBoundingSphere(); c.add(o); }
+  for (const j of [0, 1]) { const mine = L.filter((_, i) => i % 2 === j); if (!mine.length) continue; const m = (pools[j] ??= lit(stone(draw(77 + j * 5), 0.35, true), 'hall rings')); m.roughness = 0.42; m.polygonOffsetFactor = -2; m.userData.keep = true; m.color.setRGB(1.0, 0.97, 0.9); near(m); const o = new T.InstancedMesh(new T.PlaneGeometry(4.1, 4.1).rotateX(-H), m, mine.length), M = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0); mine.forEach(([x, z, k, turn = R(TAU)], i) => o.setMatrixAt(i, M.compose(new T.Vector3(x, 0.03 + i * 0.0005, z), q.setFromAxisAngle(up, turn), new T.Vector3(k, 1, k)))); o.receiveShadow = true; o.computeBoundingSphere(); c.add(o); }
 }
 const pools = [];
 // the breath of so many flames, in front of the far wall
@@ -471,7 +475,7 @@ function heaven(c, own) {
 /* ---------- the rooms beyond ---------- */
 const IRON = [0x1c1816, 0x2c2622];
 // what hangs under a room: courses of dressed stone with a band between every two, each a little further in than the one above. y: its top
-function under(c, x, z, L, d, y, yaw, n = 5) { for (let i = 0; i < n; i++) { const h = 3.1, w = 0.24 * i, k = 1 - 0.13 * i, T0 = [0x7d766c, 0x8f877b].map((q) => [16, 8, 0].reduce((o, b) => o * 256 + round(((q >> b) & 255) * k), 0)); c.kit.add(box(L - w, h, d - w).rotateY(yaw), T0, { p: [x, y - (i + 0.5) * h, z], tex: ['ashlar', max(1, round(L / 3))] }); c.kit.add(box(L - w + 0.24, 0.3, d - w + 0.24).rotateY(yaw), T0, { p: [x, y - i * h - 0.4, z], tex: ['worn', 1] }); } }
+function under(c, x, z, L, d, y, yaw, n = 3) { for (let i = 0; i < n; i++) { const h = 3.1, w = 0.3 * i, k = 1 - 0.2 * i, T0 = [0x7d766c, 0x8f877b].map((q) => [16, 8, 0].reduce((o, b) => o * 256 + round(((q >> b) & 255) * k), 0)); c.kit.add(box(L - w, h, d - w).rotateY(yaw), T0, { p: [x, y - (i + 0.5) * h, z], tex: ['ashlar', max(1, round(L / 3))] }); if (!i) c.kit.add(box(L - w + 0.24, 0.3, d - w + 0.24).rotateY(yaw), T0, { p: [x, y - i * h - 0.4, z], tex: ['worn', 1] }); } }
 // what a wall stands on, past the edge of the floor
 function footing(c, e, deep = 2.6) { const [x, z] = e.at(0, deep / 2 - 0.1); c.block(x, -0.2, z, e.L + 1.2, 0.36, deep, PALE, e.yaw); under(c, x, z, e.L + 0.8, deep - 0.3, c.base - 0.38, e.yaw); c.deck(-0.014, e.at(-e.L / 2 - 0.6, -0.35), e.at(e.L / 2 + 0.6, -0.35), e.at(e.L / 2 + 0.6, deep - 0.3), e.at(-e.L / 2 - 0.6, deep - 0.3)); }
 const mine = (c, room, work) => { const was = c.base; c.base = room.y; work((u, v) => [room.x + u, room.z + v], (a, r) => [room.x + sin(a * RAD) * r, room.z + cos(a * RAD) * r]); c.base = was; };
@@ -497,7 +501,7 @@ function reading(c, room) {
       if (i % 2 === 0) c.put('hallRib', ...go(a + 15, (AISLE - 0.2) / cos(PI / n)), (a + 15) * RAD + PI, 1);
       c.put('hallSoulBayFar', ...to(0), yaw, 1, Y, k); c.put('hallSoulShelfFar', ...to(3.4), yaw, 0.98, Y); if (i % 3 === 1) c.put('hallSoulSaint', ...to(2.4), yaw, 1, Y);
       for (const [y, h, d] of [[13.0, 0.5, 1.5], [13.5, 0.34, 1.9]]) block(c, ...((p) => [p[0], y + room.y + h / 2, p[1]])(to(0.95)), L * 1.08, h, d, yaw); { const [x, z] = to(2.4); c.block(x, 13.7, z, L * 1.35, 0.4, 3.6, ASH, yaw); }
-      for (const s of SIDES) { const [x, z] = go(a + s * 14.6, (AISLE + 2.5) / cos(PI / n)); c.kit.add(box(0.4, 7.1, 3.0).rotateY((a + s * 14.6) * RAD), [0x5a5650, 0x7a746a], { p: [x, room.y + Y + 3.5, z], tex: ['worn', 0.8] }); }
+      for (const s of SIDES) { const [x, z] = go(a + s * 14.6, (AISLE + 2.5) / cos(PI / n)); c.kit.add(box(0.4, 7.1, 3.0).rotateY((a + s * 14.6) * RAD), [0x6e685f, 0x8d857a], { p: [x, room.y + Y + 3.5, z], tex: ['ashlar', 1] }); }
       flow(c, ...go(a + 3, AISLE + 0.2), yaw, Y + 0.01, 1.6 + 0.4 * (i % 3), 1.5 + 0.35 * (i % 3), i);
     }
     // the shelves that stand free, two back to back, and a desk at the head of each
@@ -524,7 +528,7 @@ function hoist(c, room) {
   mine(c, room, (_, go) => {
     // the crane that was to set the last stone, and the stone
     const foot = go(a0 + 200, 6.2), yaw = (a0 + 200) * RAD + H, top = [foot[0] + cos(yaw) * 8.4 * 1.15, 6.6 * 1.15, foot[1] - sin(yaw) * 8.4 * 1.15]; c.put('hallDais', ...foot, 0, 0.5); c.put('lampCrane', ...foot, yaw, 1.15, 0.35); c.solid(...foot, 2.2);
-    const Y = room.y; c.slack([top[0], top[1] + Y + 0.3, top[2]], [top[0], Y + 3.3, top[2]], 0, 0.09); for (let i = 0; i < 5; i++) { const t = (i - 2) * 0.2; block(c, top[0] + sin(t) * 3.4 * cos(yaw), Y + 2.9 - (1 - cos(t)) * 3.4, top[2] - sin(t) * 3.4 * sin(yaw), 0.72, 0.62, 0.9, yaw, 0, 0.7); } c.put('hallBlocks', top[0], top[2], yaw, 0.55); c.solid(top[0], top[2], 1.5);
+    const Y = room.y; c.slack([top[0], top[1] + Y + 0.3, top[2]], [top[0], Y + 3.3, top[2]], 0, 0.13); for (let i = 0; i < 5; i++) { const t = (i - 2) * 0.2; block(c, top[0] + sin(t) * 3.4 * cos(yaw), Y + 2.9 - (1 - cos(t)) * 3.4, top[2] - sin(t) * 3.4 * sin(yaw), 0.72, 0.62, 0.9, yaw, 0, 0.7); } c.put('hallBlocks', top[0], top[2], yaw, 0.55); c.solid(top[0], top[2], 1.5);
     // voussoirs in rows, numbered by nobody
     { const [X, Z] = go(a0 + 50, 5.4), q = (a0 + 50) * RAD; for (let i = 0; i < 13; i++) { const b = ((i + 0.5) / 13 - 0.5) * PI, x = X + sin(q + b) * 2.5, z = Z + cos(q + b) * 2.5; if (i === 9) continue; chip(c, x, Y + 0.26, z, 0.64, 0.52, 0.95, q + b + R(-0.05, 0.05), 0, 1.25); if (i % 2) c.solid(x, z, 0.6); } }
     for (const [a, r, n] of [[a0 - 62, 7.4, 13], [a0 + 150, 7.7, 12], [a0 + 262, 7.6, 9]]) { const [x, z] = go(a, r), block = chip; for (let i = 0; i < n; i++) { const u = R(TAU), d = 1.5 * sqrt(R()), low = i < n * 0.65, s = R(0.6, 1.15); block(c, x + sin(u) * d, Y + (low ? 0.24 * s : 0.62), z + cos(u) * d * 0.8, 0.95 * s, 0.5 * s, 0.66 * s, R(TAU), low ? R(-0.08, 0.08) : R(-0.4, 0.4), R(0.8, 1.02)); } c.solid(x, z, 1.55); }
@@ -538,14 +542,14 @@ function hoist(c, room) {
       const [x, z] = on(run + 1.4); under(c, x, z, 4.8, 2.8, Y + top - 0.02, turn); c.deck(top + 0.01, ...[[0, -2.4], [0, 2.4], [2.8, 2.4], [2.8, -2.4]].map(([f, u]) => on(run + f, u))); }
     c.medal(...go(0, 0), 4.6, 'seals');
     // an arch of the new dome, half laid, on the timber that carries it until its last stone is in
-    { const X = room.x - 6.7, Z = room.z - 1.8, q = 0.6, r = 2.05, on = (u, h, v = 0) => [X + cos(q) * u + sin(q) * v, Y + h, Z - sin(q) * u + cos(q) * v], beam = (a, b, t, d) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), e = B.clone().sub(A); c.kit.add(box(t, e.length(), d).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), e.normalize())), WOOD, { p: A.add(B).multiplyScalar(0.5).toArray(), tex: ['plank', 1] }); };
+    { const X = room.x - 7.3, Z = room.z - 1.3, q = 0.6, r = 2.05, on = (u, h, v = 0) => [X + cos(q) * u + sin(q) * v, Y + h, Z - sin(q) * u + cos(q) * v], beam = (a, b, t, d) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), e = B.clone().sub(A); c.kit.add(box(t, e.length(), d).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), e.normalize())), WOOD, { p: A.add(B).multiplyScalar(0.5).toArray(), tex: ['plank', 1] }); };
       for (const s of SIDES) for (let i = 0; i < 3; i++) block(c, ...on(s * (r + 0.32), 0.24 + i * 0.47), 0.86 - 0.05 * i, 0.46, 1.1, q + R(-0.03, 0.03));
       for (let i = 0; i < 11; i++) { if (i === 5 || i === 6) continue; const a = PI * (1 - (i + 0.5) / 11), [x, y, z] = on(cos(a) * (r + 0.32), 1.42 + sin(a) * (r + 0.32)); c.kit.add(box((PI * (r + 0.6)) / 11 - 0.02, 0.62, 1.0).rotateZ(a - H).rotateY(q), tint(R, 1.05), { p: [x, y, z], tex: ['worn', 0.4] }); }
       for (const v of [-0.38, 0.38]) { for (let i = 0; i < 8; i++) { const [a, b] = [i, i + 1].map((n) => (PI * n) / 8); beam(on(cos(a) * (r - 0.1), 1.42 + sin(a) * (r - 0.1), v), on(cos(b) * (r - 0.1), 1.42 + sin(b) * (r - 0.1), v), 0.16, 0.12); } beam(on(-r, 1.4, v), on(r, 1.4, v), 0.18, 0.14); for (const u of [-1.7, 0, 1.7]) beam(on(u, 0, v), on(u, 1.4, v), 0.18, 0.16); beam(on(0, 1.4, v), on(0, 3.3, v), 0.15, 0.12); for (const s of SIDES) beam(on(0, 1.5, v), on(s * 1.4, 2.75, v), 0.12, 0.1); }
       for (const u of [-2.3, -1.1, 0.1, 1.2, 2.3]) { const [x, , z] = on(u, 0); c.solid(x, z, 0.72); } const [x, , z] = on(0.2, 0, 1.7); c.heap(x, z, 0.8); }
     // the ones who were to stand on it, not yet let out of their stone, and a mason's bench
     for (const [x, z, t, k] of [[3.0, -8.1, 0.2, 0.86], [4.6, -7.3, -0.3, 0.8]]) { c.put('hallSoulSaint', room.x + x, room.z + z, t, k); c.solid(room.x + x, room.z + z, 0.6); } block(c, room.x + 3.8, Y + 0.3, room.z - 8.4, 1.0, 0.6, 0.8, 0.3);
-    { const x = room.x - 8.2, z = room.z + 2.4; c.put('hallTable', x, z, H + 0.2, 1); c.solid(x, z, 1.1); c.lamp(x + 0.6, Y + 1.7, z, 0.9); } for (const [x, z] of [[7.9, 3.3], [8.3, 2.2], [7.2, 4.3]]) { c.put('hallBarrel', room.x + x, room.z + z, x, 0.95); c.solid(room.x + x, room.z + z, 0.55); }
+    { const x = room.x - 8.2, z = room.z + 2.4; c.put('hallTable', x, z, H + 0.2, 1); c.solid(x, z, 1.1); c.lamp(x + 0.6, Y + 1.7, z, 0.9); } for (const [x, z] of [[-5.4, -7.0], [-4.4, -7.7], [-4.6, -6.6]]) { c.put('hallBarrel', room.x + x, room.z + z, x, 0.95); c.solid(room.x + x, room.z + z, 0.55); }
     for (const [x, z, k] of [[-2.6, -5.4, 0.9], [2.2, -3.9, 0.8], [6.6, -5.0, 1]]) vigil(c, room.x + x, room.z + z, k); c.lamp(room.x, Y + 3.4, room.z + 0.5, 1.6, 0xffb060, 9);
   });
 }

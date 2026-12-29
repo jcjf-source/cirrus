@@ -58,7 +58,7 @@ export function build(c) {
     if (abs(a) < 13.4) return fascia(e); // over the walk: only what is painted
     if (q === P.west && (way === 'west' || n > 3)) return fascia(e);
     if (q === P.east && way === 'south') return fascia(e);
-    if (q === P.names && n < 27) { fascia(e); if (a < -20 && n > 18) { const f = (u) => back(...e.at(u, 0)); rails(...f(-e.L / 2 + 0.2), ...f(e.L / 2 - 0.2), 1.05, 0, () => n > 21 && R() < 0.6); } return; }
+    if (q === P.names && n < 27) { fascia(e); if (a < -20 && n > 18) { const f = (u) => back(...e.at(u, 0)); rails(...f(-e.L / 2 + 0.2), ...f(e.L / 2 - 0.2), 1.05, 0, () => false); } return; }
     if (q === P.west && n < -12) return c.rail(e, { wax: 0.8, heaps: 0.5 });
     if (q === P.east && (way === 'east')) return c.wall(e, ['hallBay', 'hallTall'], { size: 6.6, wax: 0.5 });
     if (q === P.names && way === 'west') { fascia(e); const f = (u) => back(...e.at(u, 0)); return rails(...f(-e.L / 2 + 0.3), ...f(e.L / 2 - 0.3), 1.05, 0); }
@@ -108,7 +108,7 @@ export function build(c) {
       if (N[j + 1] !== undefined) { const L = N[j + 1] - n; put('hallVigilArch', f, n + L / 2, yaw, 1, 0, L / 15); }
       // the chandelier under its rib, and its chains
       const a = f - s * 4.95, hook = UP + 15.7, ring = (i ? [0, 13.65, 13.3, 13] : [0, 13.1, 12.75, 12.45, 12.35])[j]; if (!j || (i && j === 3)) return;
-      c.base = 0; c.put('lampChandelier', ...W(a, n), 0, i ? 1.14 : 1.04, ring); { const k = i ? 1.14 : 1.04, [x, z] = W(a, n); for (let q = 0; q < 8; q++) { const t = ((q + 0.5) / 8) * TAU; c.put('hallVigilCandle', x + sin(t) * 1.38 * k, z + cos(t) * 1.38 * k, q, R(0.36, 0.5), ring - 1.77 * k); } } // eight more flames between those of the ring itself
+      c.base = 0; c.put('lampChandelier', ...W(a, n), 0, i ? 1.14 : 1.04, ring); { const k = i ? 1.14 : 1.04, [x, z] = W(a, n); for (let q = 0; q < 8; q++) { const t = ((q + 0.5) / 8) * TAU; c.put('hallVigilCandle', x + sin(t) * 1.38 * k, z + cos(t) * 1.38 * k, q, R(0.28, 0.4), ring - 1.77 * k); } } // eight more flames between those of the ring itself
       c.slack(p3(a, n, ring), p3(a, n, hook), 0, 0.1); c.slack(p3(a, n, hook), p3(f - s * 0.95, n + 0.3, UP + 12.2), 5.4, 0.1); c.base = UP;
     });
     put('hallVigilArch', f, N[0] - 7.5, yaw); put('hallVigilPier', f, N[0] - 15, yaw);
@@ -120,7 +120,7 @@ export function build(c) {
     for (const [q, k] of [[-0.95, 0.36], [0.15, 0.27], [1.0, 0.33]]) sheet(f - s * 0.84, n + q, i ? WEST : EAST, 1.19, k, 1.7); sheet(f - s * 0.7, n + 0.05, i ? WEST : EAST, 1.84, 0.22, 2.2);
   }
   for (const [i, f] of FRONT.entries()) for (const [j, n] of PIERS[i].entries()) if (j < 4) c.halo(...p3(f + (i ? -0.9 : 0.9), n, 1.9), 4.4, 0x5c3a18);
-  c.base = 0; c.lamp(...p3(-11, -8, 0.4), 1.3, 0xffd8b0, 6);
+  c.base = 0; c.lamp(...p3(10.8, -13.5, -2), 3, 0xa8b0bc, 9); c.lamp(...p3(-11, -8, 0.4), 1.3, 0xffd8b0, 6);
   // a ledge under a pier: paving on a cornice, on the rock. Its corners along and across the walk
   function ledge(a0, a1, n0, n1, sides = 'wsne', deep) {
     c.base = UP; c.deck(0.015, W(a0, n1), W(a1, n1), W(a1, n0), W(a0, n0));
@@ -128,7 +128,7 @@ export function build(c) {
     c.base = 0;
   }
   ledge(-18.6, -12.1, -25.4, -19); ledge(12.1, 20, -13.7, -7.3);
-  ledge(-18.6, -12.1, 3.4, 9.6, 'wne'); ledge(-14, -12.1, 11.9, 17.3, 'wse', 2.6); ledge(-18.6, -12.1, 33, 40.4, 'wne'); ledge(-18.6, -12.1, 48, 56);
+  ledge(-18.6, -12.1, 3.4, 9.6, 'wne'); { const n = hit(1050, 0, -11.8)[1]; ledge(-15.5, -12.1, n, 17.6, 'wse', 2.6); } for (const n of [14.6, 20.4]) put('hallVigilCliff', -13.6, n, EAST, 0.9, 1.25, 0.72); ledge(-18.6, -12.1, 33, 40.4, 'wne'); ledge(-18.6, -12.1, 48, 56);
   ledge(11.8, 19.6, 15.6, 17.4, 'sw', 2.6); ledge(12.1, 20, -0.9, 8.6, 'wsne', 1.4); ledge(12.1, 20, 33.5, 41, 'wne'); ledge(12.1, 20, 49, 57);
 
   /* ---- the stairs at the side ---- */
@@ -148,26 +148,30 @@ export function build(c) {
   candles(UP, [ [523, 832, 818], [540, 832, 812], [555, 830, 808], [548, 818, 798], [578, 828, 805], [642, 850, 822], [665, 856, 835], [687, 852, 832], [712, 836, 790], [262, 846, 826], [2372, 990, 950], [2390, 1010, 992], [2388, 1030, 1005], [2278, 836, 812], [2292, 832, 815], [2303, 834, 822], [2340, 852, 830], [2368, 856, 790], [2411, 866, 838]]);
   candles(UP + 1.1, [[793, 798, 770], [335, 852, 838]]);
   const G = FRONT[0], D = FRONT[1];
-  for (const [u, v0, v1, a, fat, lights] of [[105, 285, 500, G + 0.44, 1.05, 2], [872, 408, 572, G + 0.44, 1.05], [1243, 482, 580, G + 0.44, 1.2], [1445, 517, 592, G + 0.44, 1.2], [1575, 547, 620, G + 0.44, 1.2, 2], [705, 40, 230, G + 0.44, 1.15], [950, 135, 190, G + 0.38, 1.9], [1143, 212, 335, G + 0.44, 1.05], [1290, 278, 320, G + 0.38, 1.6, 2], [1392, 318, 415, G + 0.44, 1], [1488, 362, 405, G + 0.38, 1.4, 2], [1536, 382, 440, G + 0.44, 1, 2]]) drip(u, v0, v1, a, EAST, fat, lights);
+  for (const [u, v0, v1, a, fat, lights] of [[105, 285, 500, G + 0.44, 0.8, 2], [872, 408, 572, G + 0.44, 0.8], [1243, 482, 580, G + 0.44, 1.2], [1445, 517, 592, G + 0.44, 1.2], [1575, 547, 620, G + 0.44, 1.2, 2], [705, 40, 230, G + 0.44, 1.15], [950, 135, 190, G + 0.38, 1.9], [1143, 212, 335, G + 0.44, 1.05], [1290, 278, 320, G + 0.38, 1.6, 2], [1392, 318, 415, G + 0.44, 1], [1488, 362, 405, G + 0.38, 1.4, 2], [1536, 382, 440, G + 0.44, 1, 2]]) drip(u, v0, v1, a, EAST, fat, lights);
   for (const [u, v0, v1, a, fat, lights] of [[2500, 178, 425, D - 0.44, 0.75, 2], [2350, 385, 500, D - 0.44, 0.9, 2], [2283, 478, 560, 13.4, 1, 2], [2413, 0, 145, D - 0.4, 0.9, 0], [2330, 215, 300, D - 0.4, 1, 0]]) drip(u, v0, v1, a, WEST, fat, lights);
   for (const [u, v0, v1] of [[572, 150, 345], [1300, 372, 475]]) { const [, n] = hit(u, 0, -15.4), y = tall(-15.4, n, v0), k = (y - tall(-15.4, n, v1)) / 1.74; put('hallFlowIcicles', -15.4, n, EAST, k, y, k * 0.8); }
   // under the arches, over the edges of the ledges and down the sides of the walk
   const EDGE = 11.98 - 0.2, on = UP + 0.02; // the front of the copings
-  for (const [u, v0, v1, fat] of [[150, 985, 1255, 0.95], [42, 985, 1100, 1.2], [348, 930, 1078, 0.85], [905, 838, 920, 1.3], [965, 838, 945, 1.1], [1085, 790, 925, 0.75], [1128, 790, 880, 1.1], [1235, 782, 850, 1.1], [1282, 782, 905, 0.8], [1345, 768, 830, 1.2]]) drip(u, v0, v1, -EDGE, EAST, fat, 0, on);
+  for (const [u, v0, v1, fat] of [[178, 985, 1255, 0.62], [108, 985, 1130, 0.75], [240, 985, 1120, 0.6], [358, 930, 1078, 0.7], [905, 838, 920, 1.3], [965, 838, 945, 1.1], [1085, 790, 925, 0.75], [1128, 790, 880, 1.1], [1235, 782, 850, 1.1], [1282, 782, 905, 0.8], [1345, 768, 830, 1.2]]) drip(u, v0, v1, -EDGE, EAST, fat, 0, on);
   drip(2325, 1010, 1345, EDGE, WEST, 0.62, 0); drip(2300, 990, 1140, EDGE, WEST, 0.9, 0, on);
   // the step it has run from, on the nearest ledge
   { const n = hit(2325, 0, 11.62)[1], h = tall(11.62, n, 1010) - UP, n1 = n + 2.6; c.base = UP + h; c.deck(0.01, W(12, n1), W(20, n1), W(20, n), W(12, n)); verge(...W(16, n), SOUTH, 7.5, 3); verge(...W(12, (n + n1) / 2), WEST, 2.1, 3); c.base = 0; solid(12.8, n + 0.8, 1.3);
     const f = (u, v) => at.floor(u, v, UP + h); for (const [u, v, k] of [[2507, 1092, 0.55], [2425, 1072, 0.52], [2388, 1042, 0.4], [2378, 1014, 0.3], [2368, 1000, 0.55]]) { const [x, z] = f(u, v); c.put('hallVigilCandle', x, z, u, k, UP + h); } c.base = UP + h; c.spill(...f(2507, 1080), 0.7); c.base = 0; const N = n - 0.05; sheet(hit(2507, 1, N - 0.12)[0], N - 0.12, SOUTH, UP + h + 0.02, 0.42, 0.85); sheet(hit(2372, 1, N - 0.12)[0], N - 0.12, SOUTH, UP + h + 0.02, 0.62, 0.9); }
-  front(2352, 850, 965, 15.46, 1, 0, on); front(2264, 838, 1012, 15.46, 0.7, 0, on);
+  { const n = hit(2325, 0, 11.62)[1] + 0.9, h = tall(11.62, n - 0.9, 1010) - UP, Y = UP + h + 0.6; c.base = Y; c.deck(0.01, W(13.05, n + 3), W(20, n + 3), W(20, n), W(13.05, n)); verge(...W(16.4, n), SOUTH, 6.4, 3); verge(...W(13.05, n + 1.5), WEST, 2.6, 3); c.base = 0;
+    for (const [q, m, k] of [[13.25, 0.25, 0.42], [13.3, 0.7, 0.34], [13.55, 0.35, 0.5], [13.35, 1.2, 0.46], [13.8, 0.25, 0.3], [13.3, 1.8, 0.36], [13.6, 1.5, 0.62], [14.2, 0.3, 0.4]]) put('hallVigilCandle', q, n + m, q * 9, k, Y + 0.02);
+    for (const [m, k] of [[0.5, 0.5], [1.4, 0.42], [2.3, 0.36]]) sheet(12.83, n + m, WEST, Y + 0.02, k, 1.15); sheet(13.4, n - 0.22, SOUTH, Y + 0.02, 0.36, 1.2);
+    for (const [q, m, k] of [[12.1, -0.5, 0.36], [12.35, -0.15, 0.3], [12.2, 0.35, 0.44], [12.5, 0.6, 0.28]]) put('hallVigilCandle', q, n + m, q * 7, k, UP + h + 0.02); sheet(11.8, n - 0.35, WEST, UP + h + 0.02, 0.95, 0.75); }
+  front(605, 1025, 1120, STAIR[0][1] - 3.12, 0.9); front(2352, 850, 965, 15.46, 0.7, 0, on); front(2264, 838, 1012, 15.46, 0.7, 0, on);
   const over = (u, a, k, fat = 1) => sheet(a + 0.2, hit(u, 0, a + 0.2)[1], EAST, 1.03, k, fat);
   for (const [u, k] of [[1690, 1.4], [1730, 1.0], [1822, 0.95], [1885, 0.8], [1942, 0.7]]) over(u, 5.62, k, 0.85);
-  front(2130, 822, 985, STAIR[2][1] - 3.12, 0.8);
+  front(2130, 822, 985, STAIR[2][1] - 3.12, 0.5);
   for (const [u, a, k] of [[366, -5.44, 0.42], [692, -5.75, 0.42], [1066, -5.5, 0.4], [1300, -5.45, 0.4]]) over(u, a, k, 0.9);
   const spill = (u, v, k, y = 0) => { c.base = y; c.spill(...at.floor(u, v, y), k); c.base = 0; };
   for (const q of [[960, 1040, 0.7], [1000, 1075, 0.6], [1125, 1062, 0.7], [1270, 1000, 0.8], [1385, 952, 0.8], [1540, 885, 0.9], [1655, 830, 0.9], [1640, 1110, 0.7], [560, 1310, 0.6], [1600, 1235, 0.6], [1780, 990, 0.7]]) spill(...q);
   for (const q of [[690, 858, 0.8, UP], [550, 834, 0.9, UP], [2420, 1070, 0.8, UP]]) spill(...q);
 
-  { const X = [], V = [], I = []; for (const [u, v, w, d, turn] of [[440, 1372, 2.9, 2.0, 0.2], [800, 1200, 2.7, 1.7, 0.5], [1395, 1425, 2.3, 1.9, 2.9], [1130, 1062, 2.3, 1.4, 0.6], [1262, 1000, 2.4, 1.4, 0.4], [1385, 950, 2.4, 1.4, 0.7], [985, 1080, 2.2, 1.4, 3.4], [1640, 1112, 1.9, 1.5, 2.6]]) { const [x, z] = at.floor(u, v, 0), k = X.length / 3, y = 0.03 + k * 2e-4; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const a = p * w * 0.5, b = q * d * 0.5, t = turn - TH; X.push(x + a * cos(t) - b * sin(t), y, z + a * sin(t) + b * cos(t)); V.push((p + 1) / 2, (q + 1) / 2); } I.push(k, k + 2, k + 1, k, k + 3, k + 2); }
+  { const X = [], V = [], I = []; for (const [u, v, w, d, turn] of [[440, 1372, 2.9, 2.0, 0.2], [800, 1200, 2.7, 1.7, 0.5], [1395, 1425, 2.3, 1.9, 2.9], [1130, 1062, 2.3, 1.4, 0.6], [1262, 1000, 2.4, 1.4, 0.4], [1385, 950, 2.4, 1.4, 0.7], [985, 1080, 2.2, 1.4, 3.4], [1640, 1112, 1.9, 1.5, 2.6], [985, 1092, 2.6, 1.6, 0.3], [930, 1068, 1.6, 1.2, 1.2]]) { const [x, z] = at.floor(u, v, 0), k = X.length / 3, y = 0.03 + k * 2e-4; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const a = p * w * 0.5, b = q * d * 0.5, t = turn - TH; X.push(x + a * cos(t) - b * sin(t), y, z + a * sin(t) + b * cos(t)); V.push((p + 1) / 2, (q + 1) / 2); } I.push(k, k + 2, k + 1, k, k + 3, k + 2); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(X, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(V, 2)); g.setIndex(I); g.computeVertexNormals(); const m = c.add(new T.Mesh(g, pools())); if (m) { m.name = 'pools'; m.receiveShadow = true; m.renderOrder = 1; } }
   for (const q of [[1490, 1370, 0.3], [1130, 1064, 0.42], [1262, 1002, 0.42]]) spill(...q);
 
@@ -184,12 +188,13 @@ export function build(c) {
   c.spire(1955, 700, 255, 112);
   for (const [u, v, top, f] of [[1840, 690, 585, 0], [2110, 690, 590, PI]]) c.afar('hallFly', u, v, 108, { top, yaw: -at.yaw + f });
   { const [x, z] = at.away(1955, 112), y = at.height(x, z, 712); c.put('hallVigilCliff', x, z + 5.5, SOUTH, 1.7, y, 2.1); for (const u of [1833, 2122]) { const [X, Z] = at.away(u, 108), Y = at.height(X, Z, 640); c.put('hallStub', X, Z, u, 0.6, Y - c.size('hallStub')[1] * 0.6, 0.7); c.put('hallVigilCliff', X, Z + 1.4, u > 2000 ? EAST : WEST, 0.7, Y - c.size('hallStub')[1] * 0.55, 0.6); } }
+  for (const [u, v, t] of [[1868, 560, 512], [2065, 575, 530], [1812, 648, 622], [1826, 636, 610], [1842, 622, 596], [2132, 648, 622], [2116, 634, 608], [2100, 620, 594]]) { const [X, Z] = at.away(u, 104), Y = at.height(X, Z, v), k = at.height(X, Z, t) - Y; c.put('hallVigilCandle', X, Z, u, k, Y); }
   const isle = (kind, u, top, low, Z, yaw, H0, lo, wide = 1) => { const [x, z] = at.away(u, Z), y = at.height(x, z, low), k = (at.height(x, z, top) - y) / H0; c.put(kind, x, z, yaw, k, y - lo * k, k * wide); };
   // two islands with what is left of a chapel on each
   for (const [u0, u1, top, low, Z, bits] of [[330, 537, 560, 740, 110, [['hallTurret', 398, 440, 0.62], ['hallStub', 396, 408, 0.75], ['hallStub', 355, 512, 0.7], ['hallLow', 436, 488], ['hallStub', 482, 476, 0.8], ['hallStub', 507, 500, 0.7]]], [940, 1042, 668, 760, 150, [['hallTurret', 996, 588], ['hallStub', 1012, 605], ['hallLow', 975, 635], ['hallStub', 1026, 650]]]]) {
-    const [x, z] = at.away((u0 + u1) / 2, Z), y = at.height(x, z, top), k = ((u1 - u0) * at.metre(x, z)) / 12.6, h = (y - at.height(x, z, low)) / 11.7; c.put('hallVigilCliff', x, z, at.yaw * -1, h, y, k);
+    const [x, z] = at.away((u0 + u1) / 2, Z), y = at.height(x, z, top), k = ((u1 - u0) * at.metre(x, z)) / 10.8, h = (y - at.height(x, z, low)) / 11.7; c.put('hallVigilCliff', x, z, at.yaw * -1, h, y, k);
     for (const [kind, u, t, slim = 1] of bits) { const [X, Z2] = at.away(u, Z + 1.5 * k), Y = at.height(X, Z2, top + 6), K = (at.height(X, Z2, t) - Y) / c.size(kind)[1]; c.put(kind, X, Z2, -at.yaw + (kind === 'hallLow' ? 0.3 : u), K, Y, K * slim); }
-    MISTS.push([...back(x, z), at.height(x, z, low - 45), k * 8, 1], [...back(...at.away(u1 + 25, Z - 6)), at.height(x, z, low - 20), k * 6, 1]);
+    MISTS.push([...back(x, z), at.height(x, z, low - 45), k * 4, 1], [...back(...at.away(u1 + 25, Z - 6)), at.height(x, z, low - 20), k * 6, 1]);
   }
   for (const [u, t, l, Z, g] of [[576, 624, 700, 80, 0.62], [343, 655, 688, 70], [281, 621, 648, 80], [591, 594, 609, 90], [2167, 1017, 1042, 60]]) isle('hallVigilCliff', u, t, l, Z, u, 11.7, -11.7, g ?? 0.75); isle('hallRock', 2030, 1176, 1250, 34, 3, 3.4, -1.7, 0.4);
   isle('hallVigilRock', 2250, 1296, 1530, 31, 0.9, 4.2, -4, 0.72); isle('hallVigilRock', 2138, 1066, 1212, 48, 2.4, 4.2, -4, 0.45);
@@ -198,7 +203,7 @@ export function build(c) {
   const bracket = (s, n, y, k) => { const f = FRONT[s < 0 ? 0 : 1] + s * 4.1, Y = s < 0 ? WEST : EAST; put('lampArm', f, n, Y - H, 1, y); c.put('lampChandelier', ...W(f + s * 4.2, n), 0, k, y); };
   /* ---- the weeping saint: behind the first arch ---- */
   c.base = UP;
-  c.medal(...W(-17.3, 2.4), 2.3); for (const [u, v, top] of [[292, 852, 708], [617, 847, 697]]) { c.stand('lampCandelabra', u, v, { top, yaw: EAST, solid: 0.3 }); }
+  { const [x, z] = at.floor(512, 855, UP); c.medal(x, z, 2.2, 'runes', 0.3); } c.lamp(...p3(-13.6, 0.4, 2.6), 3.2, 0xb4c2d8, 8); for (const [u, v, top] of [[292, 852, 708], [617, 847, 697]]) { c.stand('lampCandelabra', u, v, { top, yaw: EAST, solid: 0.3 }); }
   rails(-24.45, -13, -24.45, 2.6, 1.05, 0); rails(-24.45, 4.4, -24.45, 5, 1.05, 0); post(-24.45, 5.6, 1.1); rails(-24.3, 6.1, -18.2, 6.1, 1.05, 0, () => false); post(-21.8, 6.1, 1.12);
   rails(-12.35, -5.5, -12.35, -2.9, 1.05, 0, () => false); post(-12.35, -5.6, 1.12);
   put('lampNiche', -22.9, -7.2, EAST, 1.25); solid(-23.2, -7.2, 3); put('lampWeep', -21.6, -7.2, EAST, 1.6, 1.5); for (const q of [-2.6, 2.6]) { put('hallHeapBig', -22.4, -7.2 + q, R(TAU), 1.2); solid(-22.4, -7.2 + q, 0.9); } put('hallAltar', -18.4, -11.8, NORTH, 1.1); solid(-18.4, -11.8, 2.6); for (const s of SIDES) { put('hallHeapBig', -18.4 + s * 4.1, -12.1, NORTH, 1.5); solid(-18.4 + s * 4.1, -12.1, 1.2); put('hallAltar', -18.4 + s * 3.2, -8.2, NORTH + s * 0.5, 0.7); solid(-18.4 + s * 3.2, -8.2, 1.1); }
@@ -209,7 +214,7 @@ export function build(c) {
   for (const [a, n] of [[-15.6, 18.1], [-17.5, 34.2]]) { put('lampCandelabra', a, n, EAST, 1.1); solid(a, n, 0.4); }
   rails(-12.35, 23.8, -12.35, 27.2, 1.05, 0, () => true);
   for (const [a, n] of [[-22, 34.2], [-23.4, 32.6]]) { put('hallRack', a, n, a < -23 ? EAST : SOUTH, 1.1); solid(a, n, 1.1); }
-  for (const [a, n, k] of [[-23.7, 30.4, 1.1], [-19.4, 34.4, 1.2], [-23.6, 25.6, 0.9]]) { put('hallHeapBig', a, n, R(TAU), k); solid(a, n, 0.7 * k); c.spill(...W(a + 0.4, n), 0.6 * k); }
+  for (const [a, n, k] of [[-23.7, 30.4, 1.1], [-19.4, 34.4, 1.2]]) { put('hallHeapBig', a, n, R(TAU), k); solid(a, n, 0.7 * k); c.spill(...W(a + 0.4, n), 0.6 * k); }
   rails(-16.4, 17.1, -14.2, 17.1, 1.05, 0, () => false);
 
   /* ---- the wax chapel ---- */
@@ -220,9 +225,9 @@ export function build(c) {
   put('hallRack', 24, 20.8, WEST, 1.1); solid(24, 20.8, 1.1);
 
   /* ---- the thousand flames: the foot of the tower ---- */
-  for (const n of [67.6, 69, 71.5, 74.5, 78, 81]) for (let a = -9.8; a <= 9.8; a += R(0.7, 1.1)) { if (abs(a) < (n < 72 ? 3.1 : 5) && n < 77) continue; if (sin(a * 0.9 + n * 1.7) + sin(a * 2.1 - n) < (abs(a) > 6.4 ? -0.5 : 0.35)) continue; if (abs(a) > 6.4) c.spill(...W(a, n), 0.4); c.put(R() < 0.3 ? 'hallHeapBig' : 'hallHeap', ...W(a, n + R(-0.5, 0.5)), R(TAU), R(0.45, 0.95), 0); }
+  for (const n of [67.6, 69, 71.5, 74.5, 78, 81]) for (let a = -9.8; a <= 9.8; a += R(0.7, 1.1)) { if (abs(a) < (n < 72 ? 3.1 : 5) && n < 77) continue; if (sin(a * 0.9 + n * 1.7) + sin(a * 2.1 - n) < (abs(a) > 6.4 ? -0.5 : 0.35)) continue; if (abs(a) > 6.4) c.spill(...W(a, n), 0.4); c.put(R() < 0.3 ? 'hallHeapBig' : 'hallHeap', ...W(a, n + R(-0.5, 0.5)), R(TAU), R(0.4, 0.75), 0); }
   c.halo(...p3(0.4, 77.6, 1.6), 5, 0xffa040); c.lamp(...p3(0.4, 76.6, 1.2), 1.2, 0xffa24c); put('lampShrine', 0.4, 79.4, SOUTH, 0.95); solid(0.4, 79.4, 2.6);
-  for (const s of SIDES) { put('hallWinch', s * 7.8, 77.4, SOUTH, 0.28); solid(s * 7.8, 77.4, 1.4); for (const [a, n] of [[5.4, 73], [9, 72.4]]) { put('lampWheel', s * a, n + 7, SOUTH, 0.75); solid(s * a, n + 7, 1); } }
+  for (const s of SIDES) { put('hallWinch', s * 7.8, 77.4, SOUTH, 0.36); solid(s * 7.8, 77.4, 1.4); for (const [a, n] of [[5.4, 73], [9, 72.4]]) { put('lampWheel', s * a, n + 7, SOUTH, 0.75); solid(s * a, n + 7, 1); } }
   for (const a of [-7.2, -6, -4.6, -3.7, 3.7, 4.6, 6, 7.2]) sheet(a, 65.75, SOUTH, 0.05, R(0.9, 1.4), 0.8);
   c.medal(...W(0, 71), 2.6); c.base = 0;
 
@@ -248,11 +253,11 @@ export function build(c) {
 /* ---------- the light of the painting ---------- */
 // The arcades of this painting stand in more moonlight than the other stages: [red, green, blue, wide candlelight, how soon it stops getting brighter, mist, warmth]
 const LOOK = {
-  hallVigilPier: [2.4, 2.46, 2.6, 1, 3.4], hallVigilArch: [1.85, 1.95, 2.16, 0.6, 1], hallVigilLantern: [0.8, 0.88, 0.92, 0, 1], hallVigilStairs: [2.5, 2.28, 2.1, 0, 3], hallVigilFlank: [0.62, 0.66, 0.74, 0, 0.8, 0.7],
-  hallVigilCliff: [1.7, 1.75, 1.85, 0, 0.8, 1], hallVigilRock: [0.95, 1.05, 1.2, 0, 5, 0.6], hallRock: [0.95, 0.97, 1.02, 0, 0.4, 0.5],
+  hallVigilPier: [2.4, 2.46, 2.6, 1, 3.4], hallVigilArch: [1.85, 1.95, 2.16, 0.6, 1], hallVigilLantern: [1.75, 1.45, 0.92, 0, 1.4], hallVigilStairs: [2.4, 2.2, 2.05, 0, 3], hallVigilFlank: [0.62, 0.66, 0.74, 0, 0.8, 0.7],
+  hallVigilCliff: [1.7, 1.75, 1.85, 0, 0.8, 1], hallVigilRock: [1.3, 1.12, 0.92, 0, 4, 0.35], hallRock: [0.95, 0.97, 1.02, 0, 0.4, 0.5],
   hallTurret: [0.8, 0.8, 0.8, 0, 1], hallStub: [0.8, 0.76, 0.74, 0, 1, 0.8], hallLow: [1, 1, 1, 0, 1], hallSpanRuin: [0.7, 0.68, 0.68, 0, 1, 0.8], hallFly: [0.8, 0.8, 0.8, 0, 1, 0.8, 0.3],
-  hallEdge: [0.46, 0.44, 0.43, 0, 0.9], hallHeap: [0.95, 0.68, 0.4, 0, 0.3], hallHeapBig: [0.95, 0.68, 0.4, 0, 0.3],
-  kit: [1, 1, 1, 0, 0], spill: [1.05, 0.98, 0.88, 0, 4.2], hallCandleSpire: [0.92, 0.78, 0.6, 0, 0.25, 0], bands: [1.5, 1.42, 1.3, 0, 1], pools: [1.35, 1.24, 1.08, 0, 3.4], broken: [1.3, 1.1, 0.9, 0, 3.6], rings: [2.3, 1.9, 1.54, 0, 2.6], flags: [2.5, 2.1, 1.7, 0, 3.4],
+  hallEdge: [0.46, 0.44, 0.43, 0, 0.9], hallHeap: [0.9, 0.6, 0.32, 0, 0.8], hallHeapBig: [0.9, 0.6, 0.32, 0, 0.8],
+  kit: [1, 1, 1, 0, 0], spill: [1.05, 0.98, 0.88, 0, 4.2], hallCandleSpire: [0.92, 0.78, 0.6, 0, 0.25, 0], bands: [1.5, 1.42, 1.3, 0, 1], pools: [1.35, 1.24, 1.08, 0, 3.4], broken: [1.18, 1.0, 0.83, 0, 3.6], rings: [2.3, 1.9, 1.54, 0, 2.6], flags: [2.5, 2.1, 1.7, 0, 3.4],
   hallRailFine: [1.05, 0.93, 0.82, 0, 2.2], hallPostFine: [0.95, 0.84, 0.74, 0, 2.2], hallVigilCandle: [2.45, 1.7, 1.02, 0, 0.7, 0], hallVigilLedge: [1.7, 1.7, 1.74, 0, 1.4],
   ...Object.fromEntries(['hallVigilSheet', 'hallFlowIcicles'].map((k) => [k, k === 'hallVigilSheet' ? [1.72, 1.78, 1.86, 0, 2.2, 0.6] : [2.1, 2.1, 2.06, 0, 2.2, 0.6]])),
 };
@@ -261,14 +266,15 @@ function skin(base, key) {
   if (skins[key]) return skins[key];
   const [r, g, b, wide, k, mist = 1, warm = 0] = LOOK[key], m = (skins[key] = base.clone()), was = base.customProgramCacheKey?.() ?? '', gain = { value: new T.Vector4(r, g, b, k) }, air = { value: new T.Vector2(mist, warm) }; m.userData.keep = true;
   // candlelight on old stone is brown, not orange, and what is far away stands in the mist
-  const wax = /Flow|Sheet|spill|pools/.test(key), most = /Heap|Spire/.test(key) ? '1.' : /Candle/.test(key) ? '.8' : wax ? '.45' : '.32';
+  const wax = /Flow|Sheet|spill|pools/.test(key), most = /Heap|Spire/.test(key) ? '1.' : /Candle/.test(key) ? '.8' : key === 'pools' ? '.2' : wax ? '.36' : '.32';
   if (m.normalScale) m.normalScale = m.normalScale.clone().multiplyScalar(key === 'hallVigilPier' || key === 'hallVigilArch' ? 1.1 : 1.1);
-  m.onBeforeCompile = (s, R) => { if (wide) s.wide = wide; base.onBeforeCompile.call(base, s, R); s.uniforms.vigilGain = gain; s.uniforms.vigilAir = air; s.fragmentShader = 'uniform vec4 vigilGain; uniform vec2 vigilAir;\n' + s.fragmentShader.replace('if(vTall>0.&&', `{ float D=clamp(-vHp.z,12.,22.), near=smoothstep(2.,4.,distance(cameraPosition,vec3(7.18,7.6,19.93)))*smoothstep(D*.96,D*.84,vViewPosition.z)*${wax ? 'step(6.5,cameraPosition.y-(vViewPosition*mat3(viewMatrix)).y)' : 'step(.5,vTall)'}; if(near>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; } // what stands right before a free camera is not drawn
+  m.onBeforeCompile = (s, R) => { if (wide) s.wide = wide; base.onBeforeCompile.call(base, s, R); s.uniforms.vigilGain = gain; s.uniforms.vigilAir = air; s.fragmentShader = 'uniform vec4 vigilGain; uniform vec2 vigilAir;\n' + s.fragmentShader.replace('if(vTall>0.&&', `{ float D=clamp(-vHp.z,12.,22.), near=smoothstep(2.,4.,distance(cameraPosition,vec3(7.18,7.6,19.93)))*smoothstep(D*.96,D*.84,vViewPosition.z)*${key === 'hallVigilLantern' ? '0.' : wax || key === 'hallVigilCandle' ? 'step(6.5,cameraPosition.y-(vViewPosition*mat3(viewMatrix)).y)' : 'step(.5,vTall)'}; if(near>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; } // what stands right before a free camera is not drawn
     if(vTall>0.&&`).replace('#include <opaque_fragment>', `{ vec3 vp = cameraPosition - vViewPosition * mat3(viewMatrix); float dist = distance(vp, cameraPosition); outgoingLight *= vigilGain.rgb * (1. - .3 * smoothstep(8., 13., vp.x * .9863 + vp.z * .165) * step(-60., vp.z));
     // candlelight on old stone is brown, not orange
     float vl = dot(outgoingLight, vec3(.3, .59, .11)), hot = smoothstep(1.5, 4., outgoingLight.r / max(outgoingLight.b, .001)); outgoingLight = mix(outgoingLight, vl * ${wax ? 'vec3(1.05, .985, .90), .8' : 'vec3(1.17, .97, .78), .5'} * hot * (1. - .5 * smoothstep(.12, .5, vl))) / (1. + vigilGain.a * vl);
     outgoingLight /= sqrt(1. + pow(dot(outgoingLight, vec3(.3, .59, .11)) / ${most}, 2.)); // and nothing right under a flame burns out
     outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.3, .59, .11)) * (vigilAir.y > 0. ? vec3(1.62, .94, .52) : vec3(1.2, .97, .74)), abs(vigilAir.y));
+${/^(broken|flags|rings|bands)$/.test(key) ? '{ float n = vp.x * .165 - vp.z * .986, a = abs(vp.x * .986 + vp.z * .165); outgoingLight *= mix(.9, 1., smoothstep(-10., 0., n)) + vec3(.95, .8, .62) * smoothstep(4., 20., n) * smoothstep(9., 6., a); }' : ''}
     // the moon stands behind the first arch, and finds the edges that look towards it
     outgoingLight += diffuseColor.rgb * vec3(.10, .145, .215) * pow(max(dot(normal, mat3(viewMatrix) * vec3(-.72, .30, -.62)), 0.), 1.4) * step(0., vigilAir.y);
     // what is far away, or down in the drop, stands in the mist
@@ -295,7 +301,7 @@ function broken() {
     P.forEach((p, i) => { const e = P[(i + 1) % P.length], L = hypot(e[0] - p[0], e[1] - p[1]), m = max(2, round(L / 0.13)); for (let j = 0; j < m; j++) { const f = (j + (j ? R(-0.2, 0.2) : 0)) / m, x = p[0] + (e[0] - p[0]) * f, y = p[1] + (e[1] - p[1]) * f, l = hypot(x - mx, y - my) || 1, g = R(0.006) + (j || R() < 0.7 ? 0 : R(0.02, 0.05)); E.push([x - ((x - mx) / l) * g, y - ((y - my) / l) * g]); } });
     const v = R(-7, 7), a = R(TAU), w = Math.sqrt(area(P)) * 0.75, sag = R(0.08, 0.28); trace(E); c.fillStyle = `rgb(${(146 * k + v) | 0},${(135 * k + v) | 0},${(123 * k + v * 0.7) | 0})`; c.fill(); c.save(); c.clip();
     const g = c.createLinearGradient(mx - cos(a) * w, my - sin(a) * w, mx + cos(a) * w, my + sin(a) * w); g.addColorStop(0, `rgba(222,204,176,${sag * 0.6})`); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(12,9,7,${sag})`); c.fillStyle = g; c.fillRect(mx - 3, my - 3, 6, 6);
-    c.restore(); worn(c, E, R, 1, 1.15); c.save(); trace(E); c.clip();
+    c.restore(); worn(c, E, R, 1, 0.5); c.save(); trace(E); c.clip();
         if (w > 0.7 && R() < 0.55) { const i = R(E.length) | 0, A = E[i], B = E[(i + (E.length >> 1) + round(R(-3, 3)) + E.length) % E.length]; c.lineWidth = R(0.012, 0.03); c.strokeStyle = 'rgba(16,12,9,.85)'; c.beginPath(); c.moveTo(...A); for (let j = 1; j < 9; j++) c.lineTo(A[0] + ((B[0] - A[0]) * j) / 9 + R(-0.05, 0.05), A[1] + ((B[1] - A[1]) * j) / 9 + R(-0.05, 0.05)); c.lineTo(...B); c.stroke(); }
     c.restore();
   }
@@ -317,10 +323,10 @@ function pools() {
 function medal() {
   if (once.medal) return once.medal;
   const c = paint(1024), R = rng(404), arc = (r) => { c.beginPath(); c.arc(0, 0, r, 0, TAU); }; c.translate(512, 512); c.scale(512, 512); c.fillStyle = '#6b5f53'; arc(0.995); c.fill();
-  for (const [r0, r1, n] of [[0.885, 0.985, 30], [0.66, 0.865, 20]]) for (let i = 0, a = R(TAU); i < n; i++) { const b = a + (TAU / n) * 0.985, v = R(0.9, 1.08) * (r0 > 0.8 ? 1.12 : 0.94); c.beginPath(); c.arc(0, 0, r1, a, b); c.arc(0, 0, r0, b, a, true); c.closePath(); c.fillStyle = `rgb(${(128 * v) | 0},${(115 * v) | 0},${(101 * v) | 0})`; c.fill(); c.lineWidth = 0.005; c.strokeStyle = 'rgba(20,15,12,.6)'; c.stroke(); const m = round(8 + 60 / n), on = (q, l) => { const t = a + ((b - a) * l) / m, d = q + R(-0.004, 0.004); return [cos(t) * d, sin(t) * d]; }; worn(c, [...Array.from({ length: m + 1 }, (_, l) => on(r1 - 0.004, l)), ...Array.from({ length: m + 1 }, (_, l) => on(r0 + 0.004, m - l))], R, 0.276, 0.9); a += TAU / n; }
+  for (const [r0, r1, n] of [[0.885, 0.985, 30], [0.67, 0.865, 20], [0.465, 0.575, 14]]) for (let i = 0, a = R(TAU); i < n; i++) { const b = a + (TAU / n) * 0.985, v = R(0.9, 1.08) * (r0 > 0.8 ? 1.12 : 0.94); c.beginPath(); c.arc(0, 0, r1, a, b); c.arc(0, 0, r0, b, a, true); c.closePath(); c.fillStyle = `rgb(${(128 * v) | 0},${(115 * v) | 0},${(101 * v) | 0})`; c.fill(); c.lineWidth = 0.005; c.strokeStyle = 'rgba(20,15,12,.6)'; c.stroke(); const m = round(8 + 60 / n), on = (q, l) => { const t = a + ((b - a) * l) / m, d = q + R(-0.004, 0.004); return [cos(t) * d, sin(t) * d]; }; worn(c, [...Array.from({ length: m + 1 }, (_, l) => on(r1 - 0.004, l)), ...Array.from({ length: m + 1 }, (_, l) => on(r0 + 0.004, m - l))], R, 0.276, 0.45); a += TAU / n; }
   c.fillStyle = 'rgb(118,106,93)'; arc(0.44); c.fill(); c.fillStyle = 'rgb(130,117,102)'; arc(0.33); c.fill();
-  for (const [r, w] of [[0.99, 0.009], [0.875, 0.012], [0.8, 0.005], [0.74, 0.007], [0.652, 0.009], [0.635, 0.006], [0.462, 0.006], [0.445, 0.009], [0.34, 0.009], [0.29, 0.006], [0.2, 0.008], [0.14, 0.006], [0.06, 0.006]]) { c.lineWidth = w; c.strokeStyle = 'rgba(17,12,10,.62)'; arc(r); c.stroke(); c.lineWidth = w * 0.6; c.strokeStyle = 'rgba(214,190,150,.42)'; arc(r + w * 0.75); c.stroke(); arc(r - w * 0.75); c.strokeStyle = 'rgba(214,190,150,.2)'; c.stroke(); }
-  for (const [r, n, h] of [[0.548, 60, 0.045], [0.392, 40, 0.024]]) for (let i = 0; i < n; i++) { const w = h * 0.55, L = []; for (let k = 0; k < 3; k++) L.push([R(-h, h), R(-w, w), R(-h, h), R(-w, w)]); L.push([-h, 0, h, 0]); for (const [col, o] of [['rgba(16,12,9,.8)', 0], ['rgba(210,180,136,.35)', 0.004]]) { c.save(); c.rotate((i / n) * TAU); c.translate(r + o, o); c.lineWidth = 0.0065; c.strokeStyle = col; c.beginPath(); for (const [x, y, X, Y] of L) { c.moveTo(x, y); c.lineTo(X, Y); } c.stroke(); c.restore(); } }
+  for (const [r, w] of [[0.99, 0.012], [0.875, 0.018], [0.66, 0.016], [0.585, 0.014], [0.455, 0.012], [0.335, 0.014], [0.29, 0.008]]) { c.lineWidth = w; c.strokeStyle = 'rgba(17,12,10,.62)'; arc(r); c.stroke(); c.lineWidth = w * 0.6; c.strokeStyle = 'rgba(214,190,150,.42)'; arc(r + w * 0.75); c.stroke(); arc(r - w * 0.75); c.strokeStyle = 'rgba(214,190,150,.2)'; c.stroke(); }
+  for (const [r, n, h] of [[0.395, 46, 0.034]]) for (let i = 0; i < n; i++) { const w = h * 0.55, L = []; for (let k = 0; k < 3; k++) L.push([R(-h, h), R(-w, w), R(-h, h), R(-w, w)]); L.push([-h, 0, h, 0]); for (const [col, o] of [['rgba(16,12,9,.8)', 0], ['rgba(210,180,136,.35)', 0.004]]) { c.save(); c.rotate((i / n) * TAU); c.translate(r + o, o); c.lineWidth = 0.0065; c.strokeStyle = col; c.beginPath(); for (const [x, y, X, Y] of L) { c.moveTo(x, y); c.lineTo(X, Y); } c.stroke(); c.restore(); } }
   c.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 12; i++) { let a = R(TAU), r = R(0.2, 0.9); c.lineWidth = 0.005; c.strokeStyle = 'rgba(15,11,9,.8)'; c.beginPath(); c.moveTo(cos(a) * r, sin(a) * r); for (let k = 0; k < 4; k++) { a += R(-0.12, 0.12); r += R(0, 0.09); c.lineTo(cos(a) * r, sin(a) * r); } c.stroke(); }
   for (let i = 0; i < 90; i++) { const x = R(-1, 1), y = R(-1, 1), r = R(0.04, 0.16), g = c.createRadialGradient(x, y, 0, x, y, r), a = R(0.05, 0.2); g.addColorStop(0, `rgba(18,13,10,${a})`); g.addColorStop(1, 'rgba(18,13,10,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
   for (let i = 0; i < 16000; i++) { c.fillStyle = R() < 0.6 ? `rgba(22,17,14,${R(0.05, 0.28)})` : `rgba(210,190,160,${R(0.03, 0.13)})`; c.fillRect(R(-1, 1), R(-1, 1), R(0.002, 0.007), 0.003); }
@@ -370,7 +376,8 @@ function sky(w) {
       float moon=max(dot(d,M),0.), side=smoothstep(.62,.97,moon), low=1.-smoothstep(-.02,.36,h), n=f(q), lit=clamp((n-f(q+vec2(-.006,.010)))*6.+.42,0.,1.);
       vec3 c=mix(vec3(.0075,.0125,.0245),vec3(.056,.078,.110),clamp(low*.72+.32*side,0.,1.));
       // soft heaps of it, with the moon on their shoulders; hardly any overhead
-      float cloud=smoothstep(.50-.10*side,.80-.12*side,n)*mix(.05,.85,max(side,low*low*.4)), day=.16+.50*side+.22*low; c=mix(c,max(c*.86,mix(vec3(.040,.055,.080),vec3(.20,.25,.31),lit*smoothstep(.44,.66,n))*day),cloud*.8);
+      float cloud=smoothstep(.54-.08*side,.72-.10*side,n)*mix(.05,.85,max(side,low*low*.4)), day=.16+.50*side+.22*low; c=mix(c,max(c*.86,mix(vec3(.040,.055,.080),vec3(.20,.25,.31),lit*smoothstep(.44,.66,n))*day),cloud*.8);
+      c*=1.-.52*smoothstep(.2,.8,side)*smoothstep(-.02,.05,h);
       // and a sea of it from the horizon down: rows of round heads, each row nearer, lower and larger than the last
       for(int i=0;i<8;i++){ float k=float(i), wide=.055+.034*k, many=floor(6.2831853/wide), x=(q.x+.137*k)*many+t*.004;
         float n1=g(vec2(q.x*many*.21,h/wide*.21*1.0+k*.31)), n2=g(vec2(q.x*many*.62,h/wide*.62+k*.17));
@@ -379,7 +386,7 @@ function sky(w) {
         vec3 row=mix(mix(vec3(.038,.052,.078),vec3(.070,.092,.128),mist),vec3(.150,.190,.250)*(.75+.5*side),light*light);
         c=mix(c,row,smoothstep(-.05,.16,in_+(n2-.5)*.22)*(i==0?.8:.95)); }
       c+=vec3(.13,.18,.22)*pow(moon,80.)*(.2+cloud);
-      gl_FragColor=vec4(c,clamp(low*1.15+.75*side+cloud*.5,0.,1.));
+      gl_FragColor=vec4(c,clamp(low*1.15+.75*side+cloud*.5,.4,1.));
       #include <colorspace_fragment>
     }` }));
   // heaps of mist in the drop, each facing the eye and gone at its own edge: [right of the walk, along it, height, size]
