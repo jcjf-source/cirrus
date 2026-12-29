@@ -34,10 +34,12 @@ export const details = {
   chapel: [
     ['reliquary', 'Glass and stone', [0.2, 8.8, 22.52], 26.15, 162, 13, 21],
     ['altar', 'The travelling altar', [0, 1.239, 21.526], 5.38, 152, 16, 25],
+    ['roll', 'The roll of eight', [38.032, -0.18, -5.47], 3.927, -7, 53, 42],
     ['rose', 'The rose window', [0, 22.39, 21.473], 9.223, 180, 4, 24],
   ],
   fan: [
     ['colours', 'Crossed standards', [14, 6.6, 18], 20.74, -133, 10, 25],
+    ['herald', 'The herald’s trumpets', [-48.933, 4.417, 0], 12.793, 72, 10, 40],
     ['roundel', 'The four approaches', [0, 0, 0], 27.7, -107, 67, 57],
   ],
   blades: [
@@ -47,6 +49,7 @@ export const details = {
   ],
   lists: [
     ['judge', 'The judges’ box', [21, 2.462, -14.44], 9.381, -62, 19, 30],
+    ['writs', 'Sealed warrants', [-39, 1.769, -5.4], 4.66, 18, 33, 32],
     ['rest', 'The lance rest', [20.187, 1, -8.44], 8.724, -96, 13, 34],
   ],
   gauge: [
@@ -64,7 +67,10 @@ export const details = {
   ],
   board: [
     ['verdict', 'The verdict board', [0, 0, 0], 30, 169, 76, 69],
-    ['juror', 'Opposed faces', [0, 3.897, 74.7], 11.83, 151, 19, 32],
+    ['pale', 'The ivory judge', [-28.428, 2.194, -13.503], 6.125, -24, 8, 57],
+    ['onyx', 'The onyx judge', [-37.572, 2.193, -4.497], 5.913, 115, 6, 60],
+    ['juror', 'The crimson chair', [0, 3.513, 74.7], 14.934, 153, 17, 32],
+    ['faces', 'Opposed faces', [0, 6.497, 76.666], 2.455, 170, 9, 49],
   ],
   witnesses: [
     ['standard', 'The folded standard', [0, 1.283, -20.88], 5.213, 20, 12, 29],

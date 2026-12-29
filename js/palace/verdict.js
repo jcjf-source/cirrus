@@ -1,29 +1,12 @@
 // 09–10 · One chair high above the jurors' empty stalls. Their verdict
 // board is on the projecting terrace, a full bridge away from the court.
-import { cyl, tor, sph, cone } from '../gfx.js';
+import { cyl, sph } from '../gfx.js';
 import { Kit, place } from '../props.js';
-import {
-  BOTH,
-  ASH,
-  SLATE,
-  PALE,
-  INK,
-  LEAD,
-  BONE,
-  BRASS,
-  GOLD,
-  WOOD,
-  arch,
-  stone,
-  bevel,
-  needle,
-  rod,
-  rib,
-  lancet,
-} from './stone.js';
+import { BOTH, ASH, SLATE, PALE, INK, LEAD, BRASS, GOLD, WOOD, arch, stone, bevel, needle, rod } from './stone.js';
 import { arcade, tracery } from './bays.js';
 import { light } from './heraldry.js';
 import { vacantRank } from './guard.js';
+import { mask } from './mask.js';
 import { balance } from './balance.js';
 
 const { PI } = Math;
@@ -45,52 +28,6 @@ export function vigil(s, p) {
   }
 }
 
-function mask() {
-  // The profiles are independent castings. Each has a hollow eye under
-  // the folded brow, a pointed chin and a small gilded tear.
-  const k = new Kit();
-  k.add(sph(0.384, 14), BONE, { s: [1, 1.27, 0.806] });
-  k.add(cyl(0.353, 0.187, 0.452, 11), BONE, { p: [0, -0.193, 0.015], s: [1, 1, 0.832] });
-  for (const d of BOTH) {
-    k.add(sph(0.139, 10), INK, { p: [d * 0.148, 0.013, 0.276], s: [0.772, 0.276, 0.224], r: [0, 0.427 * d, 0.16 * d] });
-    rib(
-      k,
-      [
-        [d * 0.028, 0.052, 0.319],
-        [d * 0.182, 0.124, 0.262],
-        [d * 0.332, 0.109, 0.176],
-      ],
-      0.039,
-      BRASS,
-      0.042
-    );
-    rib(
-      k,
-      [
-        [d * 0.171, -0.035, 0.282],
-        [d * 0.151, -0.143, 0.26],
-        [d * 0.145, -0.249, 0.207],
-      ],
-      0.018,
-      GOLD
-    );
-    k.add(tor(0.128, 0.03, 11), GOLD, { p: [0.36 * d, -0.096, 0], r: [0, PI / 2, 0] });
-    lancet(k, 0.286 * d, 0.267, -0.068, 0.097, 0.449, BRASS);
-  }
-  k.add(cone(0.078, 0.261, 5), BONE, { p: [0, -0.015, 0.319], r: [-0.247, 0, 0] });
-  rib(
-    k,
-    [
-      [-0.092, -0.203, 0.264],
-      [0, -0.218, 0.281],
-      [0.092, -0.203, 0.264],
-    ],
-    0.014,
-    LEAD
-  );
-  lancet(k, 0, 0.261, 0.241, 0.094, 0.481, GOLD);
-  return k;
-}
 function crimsonChair() {
   const k = new Kit();
   bevel(k, 0, 0, 0, 2.789, 0.236, 2.094, 0.223, BRASS);

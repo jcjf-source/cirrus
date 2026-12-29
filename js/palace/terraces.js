@@ -238,6 +238,46 @@ function spanFloor(s, b, p, k, at, from, to, y, tilt) {
   stone(k, ...at(0, y - 1.159, (from + to) * 0.5), 2 * half - 0.03, 2.3, to - from, SLATE, a, 'blocks');
 }
 
+// Hold the runner just proud of the stone lips on every stair. The two
+// extra bends at a nose are visible when looking up the long central flight.
+function fold(path, b, k, at) {
+  const start = b.parts[0][2],
+    end = b.parts.at(-1)[3];
+  if (path[0][1] !== start) path.unshift([0, start - 0.013]);
+  if (path.at(-1)[1] !== end) path.push([b.s1 - b.s0, end - 0.013]);
+  const silk = [];
+  for (let j = 0; j < path.length; j++) {
+    const [d, y] = path[j];
+    const next = path[j + 1];
+    if (!next || Math.abs(next[0] - d) > 1e-5 || next[1] === y) {
+      silk.push(path[j]);
+      continue;
+    }
+    const dir = Math.sign(next[1] - y);
+    const low = min(y, next[1]),
+      top = max(y, next[1]);
+    const bend = [
+      [d - dir * 0.046, low],
+      [d - dir * 0.041, top - 0.033],
+      [d - dir * 0.027, top - 0.01],
+      [d + dir * 0.008, top],
+    ];
+    silk.push(...(dir === 1 ? bend : bend.reverse()));
+    j++;
+    if (top - low < 0.1) continue;
+    const z = b.s0 + d - dir * 0.082;
+    const pos = x => at(x, low + 0.07, z);
+    const half = b.carpet * 0.5;
+    rod(k, pos(-half - 0.17), pos(half + 0.17), 0.023, BRASS, 0.023, 7);
+    for (const side of BOTH) {
+      const tip = side * (half + 0.09);
+      rod(k, pos(tip - 0.042), pos(tip + 0.042), 0.046, GOLD, 0.047, 8);
+      rod(k, at(tip, low, z), pos(tip), 0.041, BRASS);
+    }
+  }
+  return silk;
+}
+
 export function bridge(s, b, tilt) {
   const [dx, dz] = b.d,
     a = Math.atan2(dx, dz);
@@ -275,7 +315,7 @@ export function bridge(s, b, tilt) {
   if (b.carpet) {
     const [x, , z] = at(0, 0, b.s0),
       [u, , v] = at(0, 0, b.s1);
-    s.weave(p, x, z, u, v, b.carpet, { path, fray: path.length > 12 ? 0.35 : 0 });
+    s.weave(p, x, z, u, v, b.carpet, { path: fold(path, b, k, at), fray: path.length > 12 ? 0.35 : 0 });
   }
   const length = b.s1 - b.s0;
   if (length > 5.5)

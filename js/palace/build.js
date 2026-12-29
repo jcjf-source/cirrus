@@ -16,6 +16,9 @@ import { lanes, judgement, lances, tilt } from './lists.js';
 import { gauge } from './balance.js';
 import { bladeHall, armourer, steel, burnished } from './blades.js';
 import { greatDoors } from './doors.js';
+import { passage } from './passage.js';
+import { signal } from './fanfare.js';
+import { watch } from './register.js';
 import { throne } from './canopy.js';
 
 export function build(w, image, runner) {
@@ -49,6 +52,16 @@ export function build(w, image, runner) {
           break;
         case 'seat':
           throne(s, p);
+          break;
+        case 'gallery':
+          passage(s, p);
+          break;
+        case 'trumpet':
+          signal(s, p);
+          break;
+        case 'west':
+        case 'east':
+          watch(s, p);
           break;
         case 'parade':
           muster(s, p);

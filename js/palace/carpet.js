@@ -52,6 +52,20 @@ export function weaver(w, image) {
       C = [],
       I = [];
     const m = xvals.length;
+    // On separate lengths the loom can face either way. Use the world
+    // axis, even when this particular piece begins at the higher end.
+    const north = abs(v - z) > abs(u - x);
+    const base = north ? p.z + z : p.x + x;
+    const sign = Math.sign(north ? v - z : u - x);
+    // The wool travels over both nosings and risers. Fit a complete
+    // length of the repeat so it meets the other braid at each landing.
+    const run = [0];
+    if (options.path)
+      for (let i = 1; i <= count; i++) {
+        const [d, h] = options.path[i],
+          [last, y] = options.path[i - 1];
+        run.push(run[i - 1] + hypot(d - last, h - y));
+      }
     const fray = options.fray ?? 1;
     const cuts = [];
     const end = xvals.map(() => (options.torn ? R(0.118, min(1.416, l / 3)) * fray : 0));
@@ -88,9 +102,8 @@ export function weaver(w, image) {
         const u = b * half - Math.sign(b) * tear;
         V.push(u + side, high, d - hem);
         if (edge && options.rips && loss > 0.114) cuts.push([u + side, d - hem, Math.sign(b)]);
-        const along = Math.abs(v - z) > Math.abs(u - x);
-        const coordinate = along ? p.z + z + (d - hem) * cos(a) : p.x + x + (d - hem) * sin(a);
-        U.push(0.5 + u / (half * 2), -coordinate / (width * 1.48));
+        const coordinate = base + sign * ((options.path ? (l * run[i]) / run[count] : d) - hem);
+        U.push(0.5 + (sign * u) / (half * 2), -coordinate / (width * 1.48));
         const tone = (edge ? 0.68 : 1) * (1 - wear * 0.54);
         C.push(tone, tone * (1 + wear), tone * (1 + wear));
         const k = i * m + j;

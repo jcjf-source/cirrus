@@ -129,6 +129,7 @@ export function plan(catalogue, slug) {
   const trumpet = room('trumpet', 'The herald’s spur', -118, 72, 16, 18, 1.44, 3, -90);
   start(fan, 180, 11.2, 33, 7.55, 1480, 576, 1.65);
   street(chapel, fan, 7, 4, -60.65);
+  facing(trumpet, 90, 2.6, 0.145, 12.162);
   street(fan, trumpet, 11.8, 4);
   fan.guide = 'Follow the eastern carpet to the great doors';
 
@@ -188,6 +189,7 @@ export function plan(catalogue, slug) {
   const jury = room('jury', 'The crimson chair', AISLE, 171, 54, 56, 0.8, 7, 180, true);
   start(board, 180, 4.6, 19.7, 6.74, 1590, 432, 1.51);
   facing(jury, 180, 2.6, 0.16, 17);
+  facing(gallery, -125, 2.513, 0.173, 11.52);
   street(doors, gallery, 6, 0, 107.5);
   street(gallery, board, 6, 0, 113);
   street(board, jury, 11.8, 0);

@@ -188,6 +188,43 @@ test('full width of each bridge and the first three metres of its landings are c
   }
 });
 
+test('the braid crosses every covered bridge in the same direction and wraps both sides of stair noses', () => {
+  let staircases = 0;
+  for (const b of B) {
+    if (!b.carpet) continue;
+    const label = P[b.a].stop + ' – ' + P[b.b].stop;
+    const rug = w.g.getObjectByName(label + ' · runner');
+    const { position: v, uv } = rug.geometry.attributes,
+      row = 11;
+    const ai = new T.Vector3().fromBufferAttribute(v, 0).applyMatrix4(rug.matrixWorld);
+    const end = new T.Vector3().fromBufferAttribute(v, v.count - row).applyMatrix4(rug.matrixWorld);
+    const axis = b.horizontal ? 'x' : 'z';
+    const length = (uv.getY(0) - uv.getY(v.count - row)) * b.carpet * 1.48;
+    close(length, end[axis] - ai[axis], 0.065);
+    const sign = Math.sign(length);
+    let folds = 0;
+    for (let i = 0; i < v.count; i += row) {
+      close(uv.getY(i), uv.getY(i + row - 1));
+      assert.ok((uv.getX(i + row - 1) - uv.getX(i)) * sign > 0, label);
+      if (!i) continue;
+      assert.ok((uv.getY(i - row) - uv.getY(i)) * sign > 0, label + ' collapsed UV');
+      if (Math.abs(v.getY(i) - v.getY(i - row)) > 0.08) {
+        folds++;
+        const rising = v.getY(i) > v.getY(i - row);
+        // Keep the upright cloth downhill of the stone face.
+        const position = rising ? v.getZ(i) : v.getZ(i) - (b.s1 - b.s0);
+        const offset = position - Math.round(position / 0.32) * 0.32;
+        assert.ok((rising ? -1 : 1) * offset > 0.03, label + ' inside the stone');
+      }
+    }
+    if (P[b.a].y !== P[b.b].y) {
+      assert.ok(folds >= 8, label);
+      staircases++;
+    }
+  }
+  assert.equal(staircases, 10);
+});
+
 test('paired sockets preserve handedness and there is exactly one absent knight at the royal seal', () => {
   const guards = inventory('Ivory guard');
   const matrices = guards.filter(m => m.elements[14] > 130 && m.elements[14] < 148);
@@ -410,6 +447,42 @@ test('the distant armour press replaces every near piece and never doubles its s
   assert.ok(proxy.geometry.index.count < original.geometry.index.count * 0.31);
   frame(68);
   assert.ok(!proxy.visible && pieces.every(m => m.visible));
+});
+
+test('each side landing and the opposed profiles stay visible when orbiting their Inspect views', () => {
+  const subjects = new Map([
+    ['roll', 'The roll of eight'],
+    ['writs', 'The sealed warrants'],
+    ['herald', 'Ceremonial trumpets'],
+    ['pale', 'Judge in ivory'],
+    ['onyx', 'Judge in onyx'],
+    ['faces', 'the crimson chair'],
+  ]);
+  const camera = new T.PerspectiveCamera(40, 1366 / 768, 0.2, 420);
+  const ray = new T.Raycaster();
+  for (const { view, start } of lay.stages.values()) {
+    const p = P[start];
+    move(p.x + p.enter[0], p.z + p.enter[1]);
+    for (const { id } of view.details) {
+      if (!subjects.has(id)) continue;
+      for (const x of [0, -4, 4]) {
+        const lens = view.overlook(id);
+        lens.turn(x, 0);
+        lens.frame(camera);
+        w.detail(camera);
+        ray.setFromCamera({ x: 0, y: 0 }, camera);
+        const targets = [];
+        w.g.traverseVisible(m => {
+          if (m.geometry && m.layers.mask === 1) targets.push(m);
+        });
+        const [hit] = ray.intersectObjects(targets, false);
+        assert.ok(hit?.object.name.endsWith(subjects.get(id)), id + ' obscured by ' + hit?.object.name);
+        if (id === 'faces') assert.ok(hit.point.y > 7.59, 'the lens is looking into the upholstery');
+      }
+      subjects.delete(id);
+    }
+  }
+  assert.equal(subjects.size, 0);
 });
 
 test('all twelve opening views see the player through the real architecture', () => {
