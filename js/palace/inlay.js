@@ -1,0 +1,265 @@
+// All the pavement is under the soles, including the three witness
+// devices and the full 8 by 8 board. No encounter prop lives on this floor.
+import { TAU, rng } from '../gfx.js';
+import { Kit, place } from '../props.js';
+import { BOTH, SLATE, BONE, BRASS, disk, ring, line, lozenge, stone } from './stone.js';
+const { PI, cos, sin } = Math;
+export const AURUM = 0xd2a768,
+  WARM = 0xa38257,
+  DUSK = 0x403c39;
+
+function ray(k, a, from, to, y, w, c) {
+  line(k, from * sin(a), from * cos(a), to * sin(a), to * cos(a), y, w, c);
+}
+function corolla(k, r, big) {
+  for (const [q, w, col] of [
+    [1, 0.143, AURUM],
+    [0.977, 0.26, DUSK],
+    [0.942, 0.062, AURUM],
+    [0.905, 0.045, WARM],
+    [0.831, 0.067, WARM],
+    [0.81, 0.104, DUSK],
+    [0.71, 0.046, AURUM],
+    [0.368, 0.09, AURUM],
+    [0.346, 0.049, 0x5f4f41],
+  ])
+    ring(k, 0, 0, 0.023, q * r, w, col, 120);
+  for (let i = 0; i < 64; i++) {
+    const a = (i * TAU) / 64;
+    const u = 0.874 * r;
+    lozenge(k, u * sin(a), u * cos(a), 0.028, 0.059 * r, 0.055 * r, a, i % 2 ? WARM : 0x595352);
+    if (i % 4 === 0) {
+      ray(k, a, 0.807 * r, 0.99 * r, 0.033, 0.079, AURUM);
+      const t = 0.761 * r;
+      ring(k, t * sin(a), t * cos(a), 0.03, 0.294, 0.044, AURUM, 16);
+    }
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (TAU * i) / 12;
+    for (const d of BOTH) {
+      const u = a + (PI * d) / 12;
+      const t = a + 0.116 * d;
+      line(k, sin(u) * r * 0.362, cos(u) * r * 0.362, sin(a) * r * 0.712, cos(a) * r * 0.712, 0.026, 0.072, WARM);
+      line(k, sin(t) * r * 0.432, cos(t) * r * 0.432, sin(a) * r * 0.68, cos(a) * r * 0.68, 0.03, 0.044, AURUM);
+    }
+    lozenge(k, 0.526 * r * sin(a), 0.526 * r * cos(a), 0.025, 0.109 * r, 0.313 * r, a, i % 2 ? 0x635446 : 0xaf8c57);
+    lozenge(k, 0.521 * r * sin(a), 0.521 * r * cos(a), 0.033, 0.074 * r, 0.217 * r, a, 0x837361);
+    const u = a + PI / 12;
+    ring(k, 0.637 * r * sin(u), 0.637 * r * cos(u), 0.031, 0.097 * r, 0.057, AURUM, 19);
+    ray(k, u, r * 0.562, r * 0.698, 0.029, 0.072, WARM);
+  }
+  if (big)
+    for (let i = 0; i < 36; i++) {
+      const a = (i * TAU) / 36;
+      ray(k, a, 0.257 * r, 0.344 * r, 0.031, i % 3 ? 0.065 : 0.143, i % 3 ? WARM : AURUM);
+    }
+}
+
+function signature(k, r) {
+  // The same open diadem as the silk. Twelve ivory barbs and the centre pin.
+  for (const d of BOTH)
+    for (let j = 0; j < 5; j++) {
+      const t = j / 5;
+      const u = (0.95 - 0.67 * t * t) * r * d,
+        z = (0.47 - t * 1.54) * r;
+      line(k, 0.05 * r * d, (0.76 - t * 1.45) * r, u, z, 0.035, 0.124 * r, BRASS);
+      line(k, 0.056 * r * d, (0.73 - t * 1.45) * r, u, z - 0.046, 0.04, 0.056 * r, BONE);
+      line(k, u, z, u * 0.93, z - 0.319 * r, 0.037, 0.076 * r, AURUM);
+    }
+  line(k, 0, r * 0.993, 0, -r * 0.977, 0.042, 0.113 * r, BRASS);
+  lozenge(k, 0, -0.936 * r, 0.045, 0.213 * r, 0.58 * r, 0, 0xe6cca6);
+  for (const d of BOTH) line(k, 0, r * 0.879, 0.53 * r * d, 0.639 * r, 0.045, 0.083 * r, AURUM);
+}
+export function rosette(r, big) {
+  const k = new Kit();
+  disk(k, 0, 0, 0.012, r + 0.14, 0x4a4647, 0.04, 96);
+  disk(k, 0, 0, 0.017, r * 0.951, big ? 0x797266 : 0xb2aa95, 0.021, 96);
+  disk(k, 0, 0, 0.022, r * 0.355, big ? 0x514b43 : 0x918165, 0.019);
+  corolla(k, r, big);
+  signature(k, r * 0.228);
+  return k;
+}
+
+function border(k, w, d, col, start = 0, end = 0) {
+  for (const sign of BOTH) {
+    const x = sign * w * 0.5,
+      z = sign * d * 0.5;
+    for (const [off, size, y, c] of [
+      [-0.429, 0.4, 0.018, 0x443b33],
+      [-0.164, 0.113, 0.022, col],
+      [0.205, 0.08, 0.024, col],
+    ]) {
+      if (!start) line(k, x + sign * off, -d * 0.5, x + sign * off, d * 0.5, y, size, c);
+      if (!end) line(k, -w * 0.5, z + sign * off, w * 0.5, z + sign * off, y + 0.003, size, c);
+    }
+  }
+}
+export function tiles(k, n, m, pitch, kind) {
+  const R = rng(6543);
+  const colours =
+    kind === 'onyx'
+      ? [0x282932, 0x292933, 0x34333b, 0x262830]
+      : kind === 'jury'
+        ? [0x423d3b, 0x57504a, 0x776e60, 0x847b6d]
+        : kind === 'board'
+          ? [0x26252b, 0x372e2c, 0xd5c7ac, 0xe0cfaf]
+          : [0x37373a, 0x484747, 0x988e7d, 0xb3a995];
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      const c = colours[Number(R() > 0.634) + 2 * ((i + j) % 2)];
+      const x = (i - (n - 1) * 0.5) * pitch,
+        z = (j - (m - 1) * 0.5) * pitch;
+      const gap = kind === 'board' ? 0.025 : 0.018;
+      stone(k, x, -0.048, z, pitch - gap, 0.121, pitch - gap, c, Math.floor(R(0, 4)) * PI * 0.5, 'vein');
+    }
+}
+
+function board() {
+  const k = new Kit();
+  tiles(k, 8, 8, 2, 'board');
+  border(k, 17.14, 17.14, 0xb99358);
+  for (const d of BOTH)
+    for (let i = 0; i < 8; i++) {
+      const u = (i - 3.5) * 2;
+      lozenge(k, u, 8.232 * d, 0.028, 0.43, 0.316, 0, 0xcca566);
+      lozenge(k, 8.232 * d, u, 0.028, 0.317, 0.43, 0, 0xcca566);
+    }
+  return k;
+}
+function yard() {
+  const k = new Kit();
+  tiles(k, 12, 16, 3, 'parade');
+  border(k, 36.85, 46.9, WARM, 0, 1);
+  for (const d of BOTH)
+    for (let i = -7; i <= 7; i++) {
+      const z = i * 3;
+      line(k, d * 16.41, z, d * 17.99, z, 0.022, 0.146, 0x8d7759);
+      for (let j = 0; j < 5; j++) line(k, d * 17.46, z + 0.51 * j, d * 17.91, z + 0.51 * j, 0.023, 0.041, 0x9c8765);
+    }
+  return k;
+}
+
+function black() {
+  const k = new Kit();
+  tiles(k, 12, 12, 2.8, 'onyx');
+  border(k, 34.35, 34.35, 0x8a7047);
+  for (const d of BOTH)
+    for (const t of BOTH) {
+      for (const [u, v] of [
+        [16.24, 4.01],
+        [15.8, 3.63],
+        [14.56, 1.97],
+      ]) {
+        line(k, d * v, t * u, d * u, t * v, 0.022, 0.049, 0x766249);
+      }
+      for (let i = 0; i < 7; i++) {
+        const u = d * (16.31 - 0.42 * i),
+          z = t * (16.2 - 0.42 * i);
+        line(k, u, z, u - d * (0.73 + 0.74 * i), z, 0.024, 0.05, 0x7b6449);
+        line(k, u, z, u, z - t * (0.73 + 0.74 * i), 0.023, 0.05, 0x7b6449);
+      }
+    }
+  for (let i = 0; i < 8; i++) {
+    const a = (i * PI) / 4;
+    ray(k, a, 1.82, 16.34, 0.02, 0.046, 0x796248);
+    lozenge(k, 8.41 * sin(a), 8.41 * cos(a), 0.023, 0.373, 1.647, a, 0x675947);
+  }
+  for (const r of [1.85, 2.02, 5.73, 8.41, 13.38]) ring(k, 0, 0, 0.022, r, 0.042, 0x7c6448, 8, TAU, PI / 8);
+  return k;
+}
+
+function grate() {
+  const k = new Kit();
+  stone(k, 0, -0.106, 0, 3.45, 0.237, 3.45, 0x15161a);
+  for (const d of BOTH) {
+    stone(k, d * 1.721, -0.017, 0, 0.17, 0.091, 3.581, BRASS);
+    stone(k, 0, -0.017, d * 1.745, 3.25, 0.095, 0.128, BRASS);
+  }
+  for (let j = -5; j <= 5; j++) {
+    stone(k, j * 0.288, -0.022, 0, 0.079, 0.106, 3.37, SLATE);
+    stone(k, 0, -0.027, j * 0.288, 3.37, 0.092, 0.083, SLATE);
+  }
+  return k;
+}
+export function pavingMarks(s, p) {
+  const k = new Kit();
+  switch (p.role) {
+    case 'entry':
+    case 'sentries':
+    case 'nave':
+      for (const d of BOTH)
+        for (const [r, w, c] of [
+          [3.36, 0.104, 0x967952],
+          [3.788, 0.4, 0x42342d],
+          [4.084, 0.056, 0xbfa887],
+        ])
+          line(k, r * d, -14, r * d, 14, 0.019, w, c);
+      break;
+    case 'seat':
+      for (const d of BOTH) {
+        for (const x of [3.18, 3.41]) line(k, x * d, -20.54, x * d, 30.94, 0.019, 0.068, WARM);
+        for (const z of [-20.73, 19.982]) k.put(grate(), place(d * 15.73, 0, z));
+        for (let j = 0; j < 8; j++) lozenge(k, d * 4.601, -18.51 + 4.187 * j, 0.022, 0.739, 1.14, 0, 0x9b8b70);
+      }
+      break;
+    case 'doors':
+      for (const d of BOTH) {
+        k.put(grate(), place(d * 10.684, 0, -20.98));
+        k.put(grate(), place(d * 18.681, 0, 14.98));
+        for (const x of [3.19, 3.41]) line(k, x * d, -30.95, x * d, 30.95, 0.019, 0.076, WARM);
+      }
+      break;
+    case 'seal':
+      k.put(rosette(12.061, true), place(0, 0, 0));
+      for (const d of BOTH)
+        for (const t of BOTH) {
+          for (const a of [1.169, 0.47]) {
+            const u = d * sin(a),
+              v = t * cos(a);
+            line(k, 12.174 * u, 12.174 * v, 25.513 * u, 25.513 * v, 0.021, 0.133, 0x554636);
+            lozenge(k, 16.94 * u, 16.94 * v, 0.02, 0.76, 2.79, d * t * a, WARM);
+          }
+          k.put(grate(), place(d * 13.48, 0, t * 24.88));
+        }
+      break;
+    case 'parade':
+      k.put(yard(), place(0, 0, 0));
+      break;
+    case 'board':
+      k.put(board(), place(0, 0, 0));
+      break;
+    case 'jury':
+      tiles(k, 12, 12, 2.673, 'jury');
+      border(k, 33.16, 33.16, 0x937a51);
+      break;
+    case 'gauge':
+      k.put(black(), place(0, 0, 0));
+      break;
+    case 'fan':
+      k.put(rosette(7.63, false), place(0, 0, 0));
+      for (const r of [13.41, 13.91, 17.51, 18.322]) ring(k, 0, 0, 0.018, r, 0.119, r < 15 ? WARM : DUSK);
+      break;
+    case 'harness':
+    case 'witnesses':
+      for (const r of [4.1, 4.36, 11.45, 12.13, 16.27])
+        ring(k, 0, 0, 0.019, r, r === 12.13 ? 0.69 : 0.11, r === 12.13 ? DUSK : WARM);
+      if (p.role === 'harness') {
+        for (let j = 0; j < 24; j++) ray(k, (j * PI) / 12, 4.42, 11.39, 0.018, 0.069, DUSK);
+        signature(k, 2.691);
+      }
+      break;
+    case 'lists':
+      for (const [q, b, c] of [
+        [0, 0.29, DUSK],
+        [0.212, 0.061, WARM],
+        [-0.212, 0.061, WARM],
+      ])
+        line(k, q, -25.44, q, 25.44, 0.019, b, c);
+      for (let i = -21; i <= 21; i++) {
+        const r = i % 3 ? 0.41 : 0.784;
+        line(k, -r, i, r, i, 0.022, 0.052, WARM);
+      }
+      break;
+  }
+  if (k.n) s.model(p, 'marquetry', k).castShadow = false;
+}

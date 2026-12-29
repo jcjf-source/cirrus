@@ -25,12 +25,12 @@ export function across(L, roll, X, Y) {
 }
 
 // The smallest box round the whole level as the sun sees it, and the size of one point in it.
-export function frame(places, L, points) {
+export function frame(places, L, points, built = false) {
   const P = [], X = new T.Vector3(), Y = new T.Vector3();
   for (const p of places)
     for (let i = 0; i < 12; i++) {
       const a = i * Math.PI / 6, r = (p.bound ?? p.r) + ROUND, x = p.x + r * Math.cos(a), z = p.z + r * Math.sin(a);
-      const y = height(x, z);
+      const y = built ? (p.y ?? 0) : height(x, z);
       P.push(new T.Vector3(x, y - HANG, z), new T.Vector3(x, y + WALL, z));
     }
   const span = d => P.reduce(([a, b], p) => [Math.min(a, p.dot(d)), Math.max(b, p.dot(d))], [Infinity, -Infinity]);
@@ -75,7 +75,7 @@ export class FarShade {
     if (!this.due || !this.set) return;
     this.due = this.set = false;
     this.dispose();
-    const sh = this.sun.shadow, n = sh.mapSize.x, F = (this.box = frame(this.world.lay.P, L, n * n)), c = this.camera;
+    const sh = this.sun.shadow, n = sh.mapSize.x, F = (this.box = frame(this.world.lay.P, L, n * n, !!this.world.lay.ground)), c = this.camera;
     this.map = this.plate(F.across, F.up);
     across(L, F.roll, this.X, this.Y);
     c.right = -(c.left = -F.across * F.t / 2);

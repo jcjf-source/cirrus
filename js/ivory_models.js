@@ -105,7 +105,7 @@ export function seat() {
   return K;
 }
 
-export function scales(w, x, y, z, size, phase) {
+export function scales(w, x, y, z, size, phase, yaw = 0) {
   const beam = new Kit(), frame = new Kit(), pan = new Kit();
   const r = 3.13, h = 6.2;
   frame.add(cyl(.178, .27, h, 9), edge, { p: [0, h / 2, 0] });
@@ -122,12 +122,12 @@ export function scales(w, x, y, z, size, phase) {
   pan.add(lathe([[0, -.296], [.81, -.153], [1.12, .086], [1.08, .163], [.84, -.062], [0, -.197]], 18), edge);
   pan.add(tor(1.13, .062, 18), gilt, { p: [0, .108, 0], r: flat });
   for (let i = 0; i < 3; i++) spar(pan, [1.11 * sin(TAU * i / 3), .132, 1.11 * cos(TAU * i / 3)], [0, 3.22, 0], .037, gilt);
-  put(w, frame, x, y, z).scale.setScalar(size);
+  put(w, frame, x, y, z, yaw).scale.setScalar(size);
   const angle = t => sin(t * sqrt(9.81 / (size * 3.22)) + phase) * .157;
-  const group = pivot(w, beam, x, y + size * h, z, 0, (m, t) => { m.rotation.z = angle(t); });
+  const group = pivot(w, beam, x, y + size * h, z, yaw, (m, t) => { m.rotation.z = angle(t); });
   group.scale.setScalar(size);
   for (const s of [-1, 1]) {
-    const panGroup = pivot(w, pan, x, y + size * h, z, 0, (m, t) =>
+    const panGroup = pivot(w, pan, x, y + size * h, z, yaw, (m, t) =>
       m.position.set(s * cos(angle(t)) * r, s * sin(angle(t)) * r - 3.22, .25));
     panGroup.scale.setScalar(size);
   }

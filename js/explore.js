@@ -44,7 +44,7 @@ export function walkStop(at, platforms) {
   return /^[1-9]\d*$/.test(at) && +at <= platforms.length ? +at - 1 : -1;
 }
 
-export function walkUrl(realm, court, at, wide = false, look = false, job, stage) {
+export function walkUrl(realm, court, at, wide = false, look = false, job, stage, mission = false) {
   const node = walkSite(realm, court);
   if (!node) return './';
   const query = new URLSearchParams({ explore: realm });
@@ -52,7 +52,8 @@ export function walkUrl(realm, court, at, wide = false, look = false, job, stage
   else if (node.key !== 'ruler') query.set('court', node.boss);
   if (at === 'arena' || Number.isInteger(at) && at > 0) query.set('at', at);
   if (wide) query.set('wide', '');
-  if (look) query.set('look', '');
+  if (mission && stage && realm === 'ivory') query.set('mission', '');
+  if (look) query.set('look', look === 'overlook' && stage && realm === 'ivory' && !mission ? 'overlook' : '');
   if (job === 'huntsman' || job === 'penitent') query.set('class', job);
   return '?' + query;
 }

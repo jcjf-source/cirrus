@@ -17,24 +17,24 @@ export const FLIGHT = { wide: 6, rise: 1.6, run: 3.2 };
 // All of it is in pixels of a picture 2576 x 1449. yh: the row of the horizon. f: focal length. h: how high the eye is, in metres.
 // at: the pixel on which the middle of the ring lies. yaw: degrees it looks to the right of north.
 export const W = 2576, HH = 1449;
-export function painted({ yh, f, h, at: [cx, cy], yaw = 0 }) {
+export function painted({ yh, f, h, at: [cx, cy], yaw = 0, origin: [ox, oy, oz] = [0, 0, 0] }) {
   const a = (yaw * PI) / 180, s = sin(a), k = cos(a), Z0 = (f * h) / (cy - yh), X0 = ((cx - W / 2) * Z0) / f;
-  const eye = { x: -X0 * k - Z0 * s, y: h, z: -X0 * s + Z0 * k };
-  const depth = (x, z) => Z0 + x * s - z * k;
+  const eye = { x: ox - X0 * k - Z0 * s, y: h + oy, z: oz - X0 * s + Z0 * k };
+  const depth = (x, z) => Z0 + (x - ox) * s - (z - oz) * k;
   return {
     yh, f, h, yaw: a, eye, fov: (atan(HH / 2 / f) * 360) / PI, shift: 1 - (2 * yh) / HH,
     depth,
     // the pixel a point is seen at, and how far off it is
-    see(x, y, z) { const Z = depth(x, z); return [W / 2 + (f * (X0 + x * k + z * s)) / Z, yh + (f * (h - y)) / Z, Z]; },
+    see(x, y, z) { const Z = depth(x, z); return [W / 2 + (f * (X0 + (x - ox) * k + (z - oz) * s)) / Z, yh + (f * (eye.y - y)) / Z, Z]; },
     // where a pixel lies on a floor of height y
-    floor(u, v, y = 0) { return this.away(u, (f * (h - y)) / (v - yh)); },
+    floor(u, v, y = 0) { return this.away(u, (f * (eye.y - y)) / (v - yh)); },
     // where a pixel lies at a distance Z in front of the eye
-    away(u, Z) { const X = ((u - W / 2) * Z) / f - X0, D = Z - Z0; return [X * k + D * s, X * s - D * k]; },
+    away(u, Z) { const X = ((u - W / 2) * Z) / f - X0, D = Z - Z0; return [ox + X * k + D * s, oz + X * s - D * k]; },
     // where the line of sight through a column of pixels crosses the plane z = c, or x = c
     onZ(u, c) { const [x0, z0] = this.away(u, 0), [x1, z1] = this.away(u, 100), t = (c - z0) / (z1 - z0); return [x0 + (x1 - x0) * t, c]; },
     onX(u, c) { const [x0, z0] = this.away(u, 0), [x1, z1] = this.away(u, 100), t = (c - x0) / (x1 - x0); return [c, z0 + (z1 - z0) * t]; },
     // how high above the floor row v is, over the point (x, z)
-    height(x, z, v) { return h - ((v - yh) * depth(x, z)) / f; },
+    height(x, z, v) { return eye.y - ((v - yh) * depth(x, z)) / f; },
     // metres that one pixel covers there
     metre(x, z) { return depth(x, z) / f; },
   };

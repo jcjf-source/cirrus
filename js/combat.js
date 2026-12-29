@@ -1521,7 +1521,10 @@ export const Combat = (Base) =>
       if (run > 0.1 && !p.act) h.face += angDiff(h.face, Math.atan2(i.mx, i.my)) * (1 - Math.exp(-14 * dt));
       p.moving = damp(p.moving, p.act?.id === 'dodge' || leaping(p) || p.act?.id === 'arrive' ? 0 : ml * Math.min(1, mv * 1.2), 12, dt);
       const la = Math.atan2(i.mx, i.my) - h.face - h.spin;
-      h.root.position.set(p.x, 0, p.z);
+      // Cloak and waistcloth simulate in world space. Put them on a
+      // raised walk before the animation samples the bones.
+      const floor = w.lay?.ground?.(p.x, p.z) ?? 0;
+      h.root.position.set(p.x, floor, p.z);
       if (h.bowAction && h.bowAction !== p.act) h.bowAction = null;
       h.update(dt, this.time, p.moving, { x: ml ? Math.sin(la) : 0, z: ml ? Math.cos(la) : 1 });
       const foot = h.feet.landed;
@@ -1533,7 +1536,7 @@ export const Combat = (Base) =>
         f = h.clip ? h.ct / h.cd : 0;
       this.trail.update(dt, !this.quiver && !this.bell && !!h.clip && (c === 'spin' || (/^s(wing|lam)|leap/.test(c) && f > 0.22 && f < 0.75)), h.b, h.t, h.root.position);
       if (p.moving > 0.5 && Math.random() < dt * 9)
-        this.fx.mote(p.x + rand(-0.2, 0.2), 0.1, p.z + rand(-0.2, 0.2), { vy: 0.6, c: 0xffffff, s: 0.35, l: 0.4 });
+        this.fx.mote(p.x + rand(-0.2, 0.2), floor + 0.1, p.z + rand(-0.2, 0.2), { vy: 0.6, c: 0xffffff, s: 0.35, l: 0.4 });
       if (this.exploring) return;
       const B = w.lay.P[this.bossAt],
         on = w.platformAt(p.x, p.z);

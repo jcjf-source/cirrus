@@ -402,6 +402,15 @@ export const PALETTES = {
     mote: [0xffe08a, 0x9af6ff],
   },
 };
+// The palace has a much longer view than the Ivory mission courts.
+PALETTES.palace = {
+  ...skies.ivory, style: 'palace', mote: [0x886a46, 0x9c7b51],
+  sky: [0x222939, 0xe7ddc7, 0x6f747c], fog: 0x8d96a1, sea: 0x303542,
+  orb: { dir: [-.63, .34, -.71], size: .024 }, sun: 0xffebc9,
+  cloud: [0xdbd9d0, 0x808999, 0x232432], hemi: [0xd2dfed, 0x907361],
+  light: { dir: [-24, 29, -13], sun: 2.4, sky: 1.15 },
+  grade: { ao: 1.23, low: [.94, .975, 1.05], high: [1.04, 1.01, .965], sat: .96, expo: 1, glow: .43, con: 1.06 },
+};
 // The painted halls of the lamps: the same night, built by js/lamp_halls.js
 PALETTES.hall = { ...PALETTES.cloister, style: 'hall', sky: [0x0a1220, 0x465163, 0x1c2738], fog: 0x3b4451, sea: 0x3a424e, cloud: [0x989fa9, 0x565d69, 0x222a36], hemi: [0xa3a5b4, 0x7d6650], light: { dir: [-11, 20, 19], sun: 1.0, sky: 1.75 }, grade: { ao: 1.15, low: [0.95, 0.98, 1.04], high: [1.01, 1.01, 0.96], sat: 0.9, expo: 0.9, glow: 0.42, lift: 1.12, clear: 0.5 } };
 export const ISLES = {

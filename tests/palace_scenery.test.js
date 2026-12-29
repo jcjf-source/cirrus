@@ -1,0 +1,301 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { paintedView } from '../js/lookout.js';
+import { COURT, GATE } from '../js/palace/route.js';
+import { doorAngle } from '../js/palace/hinge.js';
+
+// Build the whole walk from the shipped mesh data without a WebGL device.
+// Only the texture readback and the asynchronous image notification are
+// simulated. The same world, static geometry and hinges run in the game.
+const context = new Proxy(
+  {},
+  {
+    get(_, key) {
+      return key === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8Array(w * h * 4) }) : () => context;
+    },
+  }
+);
+const prior = globalThis.document,
+  picture = globalThis.Image;
+globalThis.document = { createElement: () => ({ getContext: () => context }) };
+globalThis.Image = class {
+  set src(path) {
+    queueMicrotask(() => this.onload());
+  }
+};
+const { build } = await import('../js/palace/build.js');
+const { fetchProps } = await import('../js/realmprops.js');
+const { T } = await import('../js/gfx.js');
+const { World } = await import('../js/world.js');
+const { plan } = await import('../js/palace/route.js');
+const { stagesFor } = await import('../js/realm_stages.js');
+const lay = plan(stagesFor('ivory'), 'causeway');
+const { P, B } = lay;
+const w = Object.assign(Object.create(World.prototype), {
+  lay,
+  solids: [],
+  g: new T.Group(),
+  pal: { shade: [0, 0, 0] },
+  aoP: [],
+  aoC: [],
+  lamps: [],
+  halos: [],
+  anim: [],
+  glow: new T.MeshBasicMaterial(),
+  fog: {},
+  time: { value: 0 },
+  push: { value: new T.Vector3() },
+  rich: true,
+});
+const owners = new Map(),
+  scenes = new Map();
+try {
+  if (!(await fetchProps('ivory'))) throw Error('missing armour');
+  w.setting = build(w);
+  for (const p of P) {
+    const at = w.g.children.length,
+      count = w.solids.length;
+    w.setting.island(p);
+    for (const body of w.solids.slice(count)) owners.set(body, p.role);
+    scenes.set(p.role, w.g.children.slice(at));
+  }
+  for (const b of B) w.setting.bridge(b);
+  w.setting.horizon();
+  w.g.updateMatrixWorld();
+} finally {
+  if (prior) globalThis.document = prior;
+  else delete globalThis.document;
+  if (picture) globalThis.Image = picture;
+  else delete globalThis.Image;
+}
+
+const { plinth } = await import('../js/palace/guard.js');
+const { shaft } = await import('../js/palace/bays.js');
+const { balanceFrame } = await import('../js/palace/balance.js');
+const { SIGNS } = await import('../js/palace/witness.js');
+const { propGeo } = await import('../js/realmprops.js');
+const { swornKnight, seat } = await import('../js/ivory_models.js');
+
+const close = (a, b, margin = 1e-5) => assert.ok(Math.abs(a - b) < margin, a + ' vs ' + b);
+const point = (x, z) => ({ x, z });
+const bound = m => new T.Box3().setFromObject(m, true);
+const player = w.push.value;
+const box = new T.Box3();
+const checkSize = (g, scale, dims, tolerance = 0.016) => {
+  g.computeBoundingBox();
+  const actual = g.boundingBox.getSize(new T.Vector3()).multiplyScalar(scale).toArray();
+  actual.forEach((v, i) => close(v, dims[i], tolerance));
+};
+function move(x, z) {
+  player.set(x, lay.ground(x, z), z);
+  w.setting.track(player);
+  w.g.updateMatrixWorld();
+}
+function inventory(name) {
+  const camera = new T.PerspectiveCamera(104, 1, 0.2, 612);
+  camera.position.set(0, 283, 0);
+  camera.lookAt(0, 0, 0);
+  w.detail(camera);
+  const matrices = [];
+  for (const m of w.g.children)
+    if (m.name === name && m.visible) {
+      for (let i = 0; i < m.count; i++) {
+        const mat = new T.Matrix4();
+        m.getMatrixAt(i, mat);
+        matrices.push(mat);
+      }
+    }
+  return matrices;
+}
+
+test('the A, B and C modules take the actual guards, six steps and balance at the supplied scale', () => {
+  checkSize(plinth().build(), 1, [8, 0.45, 4.4]);
+  checkSize(shaft().build(), 1, [2, 15, 3]);
+  checkSize(balanceFrame().build(), 1, [12, 11, 4.4]);
+  checkSize(propGeo('ivoryKnight'), 0.78, [2.704, 2.873, 3.049]);
+  checkSize(swornKnight().build(), 1.056, [1.62, 2.735, 2.16]);
+  checkSize(seat().build(), 1, [10.86, 12.5, 6.66]);
+});
+
+test('the built walk has no broken buffers, missing faces or non-finite normals', () => {
+  const seen = new Set();
+  w.g.traverse(m => {
+    const g = m.geometry;
+    if (!g || seen.has(g)) return;
+    seen.add(g);
+    const n = g.attributes.position.count;
+    assert.ok(n > 0, m.name);
+    for (const [name, a] of Object.entries(g.attributes)) {
+      if (a.isInstancedBufferAttribute) continue;
+      assert.equal(a.count, n, m.name + ' · ' + name);
+      assert.ok(!a.array.some(v => !Number.isFinite(v)), m.name + ' · ' + name);
+    }
+    if (g.index) {
+      assert.equal(g.index.count % 3, 0, m.name);
+      assert.ok(!g.index.array.some(i => i >= n), m.name);
+    }
+  });
+  assert.ok(w.aoP.length && w.aoP.every(Number.isFinite));
+  assert.equal(w.aoP.length * 4, w.aoC.length * 3);
+});
+
+test('every objective has a flat 33 m disc, including vacant places, open grilles and all five courts', () => {
+  for (const p of P) {
+    const [dx, dz] = p.enter;
+    move(p.x + dx, p.z + dz);
+    assert.deepEqual(w.clampPos(point(player.x, player.z)), point(player.x, player.z), p.role);
+    if (!p.main) continue;
+    for (const s of w.solids) {
+      const d = s.distance(p.x, p.z);
+      assert.ok(d >= 18.5, p.role + ' meets ' + owners.get(s) + ' at ' + d.toFixed(2) + ' m');
+    }
+    for (let i = 0; i < 120; i++) {
+      const a = (i * Math.PI) / 60,
+        x = p.x + COURT * Math.sin(a),
+        z = p.z + COURT * Math.cos(a);
+      close(lay.ground(x, z), p.y);
+      assert.deepEqual(w.clampPos(point(x, z)), point(x, z), p.role);
+    }
+  }
+});
+
+test('full width of each bridge and the first three metres of its landings are clear in both directions', () => {
+  for (const b of B) {
+    const label = P[b.a].role + ' to ' + P[b.b].role;
+    const [u, v] = b.d;
+    for (const direction of [-1, 1]) {
+      const n = Math.ceil((b.s1 - b.s0 + 6) * 3);
+      for (let j = 0; j <= n; j++) {
+        const t = b.s0 - 3 + ((b.s1 - b.s0 + 6) * (direction === 1 ? j : n - j)) / n;
+        const x = b.A[0] + u * t,
+          z = b.A[1] + v * t;
+        move(x, z);
+        for (let i = -6; i <= 6; i++) {
+          const off = ((b.w - 0.5) * i) / 6,
+            pos = point(x + v * off, z - u * off);
+          const out = w.clampPos({ ...pos });
+          assert.ok(Math.hypot(out.x - pos.x, out.z - pos.z) < 1e-6, label + ' at ' + JSON.stringify(pos));
+        }
+      }
+    }
+  }
+});
+
+test('paired sockets preserve handedness and there is exactly one absent knight at the royal seal', () => {
+  const guards = inventory('Ivory guard');
+  const matrices = guards.filter(m => m.elements[14] > 130 && m.elements[14] < 148);
+  assert.equal(matrices.length, 7);
+  const { seal } = lay.byRole;
+  for (const d of [-1, 1]) {
+    const yaw = (-d * 34 * Math.PI) / 180;
+    for (let i = 0; i < 4; i++) {
+      const x = d * 13.5 + (i * 4 - 6) * Math.cos(yaw) + 0.104 * Math.sin(yaw);
+      const z = seal.z - 20 - (i * 4 - 6) * Math.sin(yaw) + 0.104 * Math.cos(yaw);
+      const matches = matrices.filter(m => Math.hypot(x - m.elements[12], z - m.elements[14]) < 0.001);
+      assert.equal(matches.length, d > 0 && i === 1 ? 0 : 1);
+    }
+  }
+  for (const m of [...guards, ...inventory('Sworn guard')]) {
+    assert.ok(m.determinant() > 0);
+    if (Math.abs(m.elements[12]) < 13 && Math.abs(m.elements[14]) < 47) {
+      close(m.elements[10] / m.getMaxScaleOnAxis(), Math.cos((12 * Math.PI) / 180));
+    }
+  }
+  assert.equal(scenes.get('seal').filter(m => m.name.endsWith('the broken clasp')).length, 1);
+  assert.equal(scenes.get('sentries').filter(m => m.name.endsWith('the nick')).length, 1);
+  assert.equal(inventory('05 · blade screen').length, 3);
+  assert.equal(inventory('02 · muster stand').length, 5);
+  assert.equal(inventory('04 · standard fan').length, 2);
+});
+
+test('the door leaves clear each other all the way from the scarred face to the 13.6 m opening', () => {
+  const leaves = [];
+  w.g.traverse(m => {
+    if (m.name.includes(' leaf')) leaves.push(m);
+  });
+  assert.equal(leaves.length, 2);
+  const [west, east] = leaves;
+  assert.ok(east.name.includes('bronze'));
+  for (let j = 0; j <= 90; j++) {
+    const z = GATE - 19 + (13 * j) / 90;
+    move(0, z);
+    close(east.rotation.y, Math.PI + doorAngle(z));
+    close(west.rotation.y, Math.PI - doorAngle(z));
+    assert.ok(bound(east).min.x > bound(west).max.x);
+  }
+  const width = bound(east).min.x - bound(west).max.x;
+  assert.ok(width >= 13.599);
+  assert.ok(w.solids.filter(b => owners.get(b) === 'doors').every(b => b.distance(0, GATE + 5) > 5.9));
+  move(0, GATE - 22);
+  close(east.rotation.y, Math.PI);
+});
+
+test('both balances keep the pans upright and clear of the sill and piers through both extrema', () => {
+  for (const [role, size, phase, enlarge] of [
+    ['gauge', 1.61, 0, 1.31],
+    ['jury', 1.23, 1.7, 1],
+  ]) {
+    const p = lay.byRole[role];
+    const find = name => w.g.getObjectByName(p.stop + ' · ' + name);
+    const beam = find('beam'),
+      pans = [find('left pan'), find('right pan')];
+    close(beam.position.y - p.y, size * 6.2);
+    const frame = beam.matrixWorld.clone().invert();
+    for (let i = -30; i <= 30; i++) {
+      const q = (i * Math.PI) / 60;
+      for (const update of w.anim) update((q - phase) / Math.sqrt(9.81 / (size * 3.22)), false);
+      w.g.updateMatrixWorld();
+      close(beam.children[0].rotation.z, Math.sin(q) * 0.157);
+      for (const pan of pans) {
+        const m = pan.children[0];
+        close(m.rotation.z, 0);
+        const g = m.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        box.copy(g.boundingBox).applyMatrix4(frame.clone().multiply(m.matrixWorld));
+        assert.ok(Math.max(Math.abs(box.min.x), Math.abs(box.max.x)) * size < 5.5 * enlarge);
+        assert.ok((box.min.y + 6.2) * size > 0.221 * enlarge);
+      }
+    }
+  }
+});
+
+test('a sign answers only its own witness and walking away extinguishes it', () => {
+  const { witnesses: p } = lay.byRole;
+  const lights = scenes.get('witnesses').filter(m => m.name.endsWith(' · answer'));
+  assert.equal(lights.length, 3);
+  for (const {
+    name,
+    mark: [u, v],
+  } of SIGNS) {
+    move(p.x + u, p.z + v);
+    assert.deepEqual(
+      lights.filter(m => m.visible).map(m => m.name),
+      [p.stop + ' · ' + name + ' · answer']
+    );
+  }
+  move(p.x, p.z);
+  assert.ok(lights.every(m => !m.visible));
+});
+
+test('all twelve opening views see the player through the real architecture', () => {
+  for (const { start, view } of lay.stages.values()) {
+    const p = P[start];
+    move(p.x + p.enter[0], p.z + p.enter[1]);
+    const camera = new T.PerspectiveCamera(42, 1366 / 768, 0.5, 420);
+    paintedView(camera, view.shot, 0, 0, 0);
+    w.detail(camera);
+    const targets = [];
+    w.g.traverseVisible(m => {
+      if (m.geometry && m.layers.mask === 1 && m.material.isMeshStandardMaterial) targets.push(m);
+    });
+    for (const height of [0.55, 1.56]) {
+      const dir = player
+        .clone()
+        .add(new T.Vector3(0, height, 0))
+        .sub(camera.position);
+      const ray = new T.Raycaster(camera.position, dir.clone().normalize(), 0.14, dir.length() - 0.71);
+      const [hit] = ray.intersectObjects(targets, false);
+      assert.ok(!hit, p.role + ' looks through ' + hit?.object.name);
+    }
+  }
+});

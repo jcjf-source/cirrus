@@ -26,6 +26,15 @@ K.fog_fragment = `#ifdef USE_FOG
   #endif
   // nothing on the island he stands on is touched, and beyond it every ten metres count
   float air=1.-exp(-max(vFogDepth-50.,0.)*.0095), ff=max(air,smoothstep(-3.,-26.,vFP.y)*(fract(fogFar)>.85?.4:.72)); vec3 fc=fogColor;
+  // Along the long axis of the Ivory palace the throne must still be
+  // legible from the seal, nearly 300 m away. Keep the outdoor haze
+  // between the side courts, on the ridges and under the viaducts.
+  if(fogFar==365.5) {
+    float hall=(1.-smoothstep(9.,27.,abs(vFP.x)))*(1.-smoothstep(16.,54.,abs(cameraPosition.x)));
+    hall*=smoothstep(-140.,-111.,vFP.z)*(1.-smoothstep(120.,154.,vFP.z));
+    air=mix(air,1.-exp(-max(vFogDepth-48.,0.)*.00255),hall);
+    ff=max(air,smoothstep(-3.,-26.,vFP.y)*.72);
+  }
   // over the storm: pale gold mist rising round the cliffs, slate blue below it
   if(fract(fogFar)>.25&&fract(fogFar)<.85){ float fy=vFP.y+1.6*sin(vFP.x*.16+fogNear*.21+sin(vFP.z*.13)*1.7); fc=mix(fogColor,mix(fogColor*.6,fract(fogFar)>.7?vec3(.045,.04,.085):vec3(.055,.06,.08),.75),smoothstep(-9.,-22.,fy)); ff=max(air,smoothstep(-5.,-20.,fy)*.55+smoothstep(-15.,-27.,fy)*.25); }
   // the air is brighter and warmer on the side where the sun stands (orb.dir in data.js: ahead, and to the right)
