@@ -35,8 +35,8 @@ export function groundShadow({ x, y, z }, [dx, dy, dz]) {
 // remains one move, no matter how many times it hits.
 const clips = { dodge: 'roll', leap: 'leap', fissure: 'slam', whirl: 'spin', chain: 'throw', roar: 'roar', night: 'night', execute: 'swing2' };
 export function remember(e, a, p, face, area) {
-  if (!a || (a.at && !a.fired)) return;
-  const clip = a.id === 'attack' ? 'swing' + a.n : clips[a.id];
+  if (!a || a.cancelled || (a.at && !a.fired)) return;
+  const clip = a.bell ? a.clip : a.id === 'attack' ? 'swing' + a.n : clips[a.id];
   if (!clip) return;
   if (e.action !== a) {
     e.action = a;
@@ -45,6 +45,10 @@ export function remember(e, a, p, face, area) {
       x: a.x0 ?? p.x, z: a.z0 ?? p.z,
       to: a.impact ? { ...a.impact } : { x: a.x1 ?? p.x, z: a.z1 ?? p.z },
     };
+    if (a.bell) {
+      move.bell = true;
+      move.radius = a.radius || 0;
+    }
     if (a.bow) {
       move.bow = true;
       move.paths = a.paths || [];
@@ -56,7 +60,7 @@ export function remember(e, a, p, face, area) {
     }
     e.actions.push(move);
     if (e.actions.length > 3) e.actions.shift();
-  } else if (a.id === 'dodge' || (a.id === 'whirl' && !a.bow) || (a.id === 'leap' && a.bow)) {
+  } else if (a.id === 'dodge' || (a.id === 'whirl' && !a.bow && !a.bell) || (a.id === 'leap' && a.bow)) {
     e.actions.at(-1).to = { x: p.x, z: p.z };
   }
 }
@@ -65,6 +69,7 @@ export function echoShape(a) {
   const ar = 1 + a.area;
   const circle = (at, r) => ({ kind: 'circle', at, r });
   const cone = (r, half) => ({ kind: 'cone', at: a, yaw: a.face, r, half });
+  if (a.bell) return a.radius ? circle(a.to, a.radius) : null;
   if (a.bow) {
     if (a.id === 'night') return circle(a.to, 4.5 * Math.sqrt(ar));
     const lanes = [];

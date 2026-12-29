@@ -63,14 +63,15 @@ export const PRACTICE_MAX = 40;
 export const practiceLevel = level => Number.isInteger(level) && level > 0 && level <= PRACTICE_MAX ? level : 0;
 export function practiceCrew(target, params = new URLSearchParams()) {
   const school = target === 'chains' ? 'gaoler' : ['gaoler','falconer','marksman'].includes(target) ? target : '';
-  const demo = target === 'huntsman' || !!school;
-  const job = demo || params.get('class') === 'huntsman' ? 'huntsman' : 'gladiator';
+  const demo = target === 'huntsman' || target === 'penitent' || !!school;
+  const requested = school ? 'huntsman' : demo ? target : params.get('class');
+  const job = ['huntsman', 'penitent'].includes(requested) ? requested : 'gladiator';
   if (demo) target = school === 'gaoler' || school === 'falconer' ? 'yard' : 'pascal';
   const account = newAccount({ practice: true, job }), { chart, heroes: [hero] } = account;
   // A practice visit can fill its equipment and saved outfits before the
   // first scene exists. Resolve the character book before rolling either.
   selectClass(hero);
-  dressTrials(job === 'huntsman');
+  dressTrials(job);
   chart.records = Object.fromEntries(Object.keys(NODES).map((id) => [id, 1]));
   chart.fragments = Object.keys(FRAGMENTS);
   chart.eclipses = [...chart.fragments];
@@ -79,7 +80,8 @@ export function practiceCrew(target, params = new URLSearchParams()) {
     fillCollection(hero, chart);
     return { account, gearDemo: true, drill: null, level: 0, kit: '', temper: 0, safe: false, eclipse: false };
   }
-  const kit = params.get('kit') || school || (demo ? 'quake' : ''), level = practiceLevel(Number(params.get('level')));
+  const kit = params.get('kit') || school || (demo ? job === 'penitent' ? 'choir' : 'quake' : '');
+  const level = practiceLevel(Number(params.get('level')));
   const pack = Object.hasOwn(PACKS, target);
   const site = Object.hasOwn(NODES, target) && !NODES[target].boss && NODES[target];
   const preview = pack ? drillSite(target) : site || Object.values(NODES).find((n) => n.boss === target);

@@ -3,6 +3,7 @@ import { sfx } from './audio.js';
 import { DROP, PETAL } from './fx.js';
 import { direction, distance, offset, point } from './court_moves.js';
 import { groundShadow } from './court_rules.js';
+import { leaping } from './combat_timing.js';
 import { land, sweep, boltOf } from './ruler_fx.js';
 import { ease, effect, GOLD, SHADE } from './court_stage.js';
 
@@ -124,7 +125,7 @@ function tendril(m, from, to, side) {
     if (!hit) return;
     e.notice = 'Roll free';
     m.during(0.65, () => {
-      if (p.dead || p.act?.id === 'dodge' || p.act?.id === 'leap' || distance(p, e) < 2) return false;
+      if (p.dead || p.act?.id === 'dodge' || leaping(p) || distance(p, e) < 2) return false;
       const a = direction(p, e);
       p.vx = Math.sin(a) * 8;
       p.vz = Math.cos(a) * 8;

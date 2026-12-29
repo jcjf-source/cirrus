@@ -2,6 +2,7 @@
 // rolls, forge changes or save writes are needed to sample a look.
 import { SETS, SLOTS, BASES, heroLook, swordStyle } from './items.js';
 import { ARMOUR } from './regalia.js';
+import { className } from './data.js';
 import { glyph, itemArt } from './icons.js';
 
 // Practice can isolate any one of the three base looks while keeping the
@@ -33,6 +34,7 @@ export function fittings(gear, { item, set, sword, compare }) {
 
 const $ = (sel) => document.querySelector(sel);
 const fieldGear = ['Court Falconer', 'Hunter of Dusk', 'The Eclipse Hunt', ...ARMOUR.slice(3)];
+const mourning = ['Bell Keeper', 'Crimson Vigil', 'The Last Abbess', ...ARMOUR.slice(3)];
 const option = (id, name) => `<option value="${id}">${name}</option>`;
 
 // Only ask the renderer for a finished view on release. Vertical gestures
@@ -79,8 +81,8 @@ function turntable(root, fitting, draw) {
 
 export function wardrobe(ui) {
   const { g, fitting: f } = ui, root = $('#pbody');
-  const suits = g.quiver ? fieldGear : ARMOUR, job = g.quiver ? 'Huntsman' : 'Gladiator';
-  const views = { front: 'Front', side: 'Side', back: 'Back', blade: g.quiver ? 'Bow' : 'Blade' };
+  const suits = g.quiver ? fieldGear : g.bell ? mourning : ARMOUR, job = className(g.s);
+  const views = { front: 'Front', side: 'Side', back: 'Back', blade: g.quiver ? 'Bow' : g.bell ? 'Bell' : 'Blade' };
   $('#pname').innerHTML = `<button id="fb" aria-label="Back to gear">${glyph('back')}</button>Armoury`;
   root.className = 'v-armoury scroll';
   root.innerHTML = `<div class="fitting">

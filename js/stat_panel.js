@@ -1,6 +1,6 @@
 // Permanent stats and optional comparisons. The game stays paused behind
 // this dialog, with the selected item or preset still in place on return.
-import { ORDER, SKILLS } from './data.js';
+import { ORDER, SKILLS, className } from './data.js';
 import { glyph, skillArt, itemArt } from './icons.js';
 import { huntIcon } from './hunt_icons.js';
 import { heroSheet, statDelta, statText } from './sheet.js';
@@ -10,11 +10,11 @@ import { islandItems } from './hold.js';
 const $ = id => document.getElementById(id);
 const number = n => Math.round(n).toLocaleString('en-GB');
 const value = s => s.duration ? statText(s.duration, 's') : number(s.hit);
-const cost = s => s.cost ? statText(s.cost) + (s.life ? '%' : '') : 'Free';
+const cost = s => s.cost ? statText(s.cost) + (s.life ? '%' : '') : s.souls || 'Free';
 const unit = s => s.repeat > 1 ? s.unit + ' (×' + s.repeat + ')' : s.duration ? 'duration' : s.unit;
 const cadence = s => s.interval ? statText(1 / s.interval) + ' hits/s' :
   s.cd ? statText(s.cd, 's') + (s.charges > 1 ? ' × ' + s.charges + ' charges' : ' cooldown') : 'No cooldown';
-const resource = s => s.cost ? (s.life ? 'life' : 'Umbra') + (s.interval ? '/s' : '') : '';
+const resource = s => s.cost ? (s.life ? 'life' : 'Umbra') + (s.interval ? '/s' : '') + (s.souls ? ' + ' + s.souls : '') : s.souls ? 'cost' : '';
 const range = s => s.duration ? '' : number(s.low) + '–' + number(s.high);
 const focusLabel = s => s.focus ? ' · ' + statText(s.focus, 's') + ' Focus' : '';
 
@@ -106,7 +106,7 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
   const modal = document.createElement('dialog');
   modal.id = 'stat-sheet';
   modal.setAttribute('aria-labelledby', 'sheet-title');
-  modal.innerHTML = `<div class="report-top"><h2 id="sheet-title">${hero.job === 'huntsman' ? 'Huntsman' : 'Gladiator'} stats</h2>
+  modal.innerHTML = `<div class="report-top"><h2 id="sheet-title">${className(hero)} stats</h2>
     <button id="sheet-close" aria-label="Close stats"></button></div>
     <div class="sheet-scroll scroll">
       <div class="sheet-heading">${art}<div>

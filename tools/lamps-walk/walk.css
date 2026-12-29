@@ -1,0 +1,66 @@
+/* Extend the in-game field guide on the local preview only. */
+.lamp-tour #lamp-view {
+  position:absolute; top:calc(100% + 7px); right:0;
+  font-size:14px; padding:7px 11px;
+}
+.lamp-tour #walk-name { max-width:48vw; line-height:1.2; text-wrap:balance; }
+.lamp-tour #walk-caption { max-width:calc(100% - 82px); }
+.lamp-tour #lamp-next {
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:calc(22px + var(--sb)); max-width:58vw;
+  background:linear-gradient(180deg,#352c20f5,#15151bf0);
+  border-color:#e9ba68; font-size:17px; padding-inline:21px;
+}
+.lamp-tour #lamp-next[hidden] {display:none}
+.lamp-tour.walk-clear #walk-tools button {display:none}
+.lamp-tour #walk-book:has(.lamp-grid) {width:min(1100px,96vw - var(--sl) - var(--sr))}
+.lamp-tour .lamp-grid {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px;
+}
+.lamp-tour #walk-book .lamp-grid button {
+  padding:8px 10px; min-height:112px; height:clamp(115px,20dvh,174px);
+  position:relative; display:grid; align-content:end; justify-items:center;
+  background:radial-gradient(ellipse at 50% 0,#31323c,#171b23 62%,#101118);
+  box-shadow:inset 0 0 0 3px #12131b, inset 0 0 0 4px #8b735138;
+  border:1px solid #a68a6080; color:#f9e9cd;
+  font:600 18px/1.22 var(--serif);
+}
+.lamp-tour #walk-book .lamp-grid button:is([aria-current=true],:hover,:focus-visible) {
+  background:radial-gradient(ellipse at 50% 0,#614326,#322824 64%,#17141b);
+  border-color:#f2c276;
+}
+.lamp-tour .lamp-grid span {display:grid;gap:3px}
+.lamp-tour .lamp-grid small {font:14px/1.1 var(--serif);color:#dfba81}
+.lamp-tour .lamp-grid b {font-weight:600}
+.lamp-tour #walk-book .lamp-grid button[data-visited]::after {
+  content:"✓"; position:absolute; top:5px; right:9px; color:#edc687;
+  font:15px/1.1 system-ui;
+}
+.lamp-tour .lamp-seal {
+  position:absolute;inset:9px 0 51px;margin:auto;
+  width:86%;height:calc(100% - 60px);pointer-events:none;
+}
+.lamp-tour .lamp-seal path {fill:#544333;stroke:#c9ac75;stroke-width:.8}
+.lamp-tour .lamp-seal .lamp-line {stroke:#faddab;stroke-width:1.45;fill:none}
+.lamp-tour .lamp-seal circle {fill:#cbdaee;stroke:#e2e7fe;stroke-width:.85}
+.lamp-tour .lamp-seal .lamp-mark {fill:#f7ae4b61;stroke:#feda96;stroke-width:1.1}
+.lamp-tour #walk-book footer {flex-wrap:wrap}
+.lamp-tour #walk-book .walk-guide [data-place] span {margin-left:auto;color:#eabe81}
+.lamp-tour #walk-book .walk-guide [aria-current=location] {background:#745a3f70}
+@media(max-width:740px),(max-height:540px){
+  .lamp-tour #walk-book .lamp-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .lamp-tour #walk-book .lamp-grid button {height:clamp(77px,16dvh,104px);min-height:72px;font-size:15px;line-height:1.18;padding:6px}
+  .lamp-tour .lamp-grid small {font-size:12px}
+  .lamp-tour .lamp-seal {inset:6px 0 47px;height:calc(100% - 51px)}
+  .lamp-tour #walk-book footer>span {flex:1 0 100%}
+}
+@media(max-width:530px){
+  .lamp-tour #walk-book .lamp-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lamp-tour #walk-book .lamp-grid button {height:clamp(87px,12dvh,124px)}
+  .lamp-tour #walk-tools #walk-name {font-size:13px;flex:1 1 auto;min-width:0;padding:4px}
+  .lamp-tour #walk-tools #walk-chart,.lamp-tour #walk-tools #walk-view {flex-shrink:0;font-size:13px;padding:6px 7px}
+  .lamp-tour #walk-tools {gap:4px}
+  .lamp-tour #walk-tools #lamp-next {max-width:43vw;font-size:14px;padding:5px 8px}
+  .lamp-tour #walk-tools #walk-name::after {margin-left:5px}
+  .lamp-tour #walk-book .walk-guide button {min-height:44px}
+}

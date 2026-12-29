@@ -11,6 +11,10 @@ export function canSever(g) {
   const openWound = e => !e.dead && !e.immune && !(e.born > 0.2) && e.hp > 0 && e.bleed >= timeNeeded;
   if (!g.foes.some(openWound)) return false;
   if (g.quiver) return g.quiver.canSnare(openWound);
+  if (g.bell) {
+    const target = g.bell.target();
+    return !!target && openWound(target);
+  }
   const md = g.s.mods.chain;
   return g.chainTargets(md === 'round' ? 0 : g.aim(undefined, false), md).got.some(openWound);
 }

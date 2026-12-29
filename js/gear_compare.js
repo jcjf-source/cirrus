@@ -7,6 +7,7 @@ import { baseRoll } from './gear_copies.js';
 import { canImprove, forgeQuote, fullTarget } from './forge_plan.js';
 import { signatureText, tradeoffs } from './gear_actions.js';
 import { glyph } from './icons.js';
+import { weaponName } from './data.js';
 
 export const placeName = { bag: 'Bag', hold: 'Hold', worn: 'Worn' };
 export const number = n => Math.round(n).toLocaleString('en-GB');
@@ -41,7 +42,7 @@ export function gearDelta(A, B) {
     const diff = Math.round(A[key]) - Math.round(B[key]);
     return `<span>${label}<b class="${difference(diff, 0)}">${diff > 0 ? '+' : ''}${number(diff)}</b></span>`;
   };
-  return `<div class="roll-delta">${change('dps', 'Sword DPS')}${change('life', 'Life')}${change('armour', 'Armour')}</div>`;
+  return `<div class="roll-delta">${change('dps', weaponName() + ' DPS')}${change('life', 'Life')}${change('armour', 'Armour')}</div>`;
 }
 
 export function comparisonRows(hero, a, b) {

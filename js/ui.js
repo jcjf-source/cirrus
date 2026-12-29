@@ -14,6 +14,8 @@ import { AUTO_SLAM, GLEAM } from './combat_timing.js';
 import { firmament } from './firmament.js';
 import { skillPanel } from './skill_panel.js';
 import { techniqueOf, huntName } from './hunting_skills.js';
+import { maskGlyph } from './bell_icons.js';
+import { SOUL_LIMIT } from './penitent_skills.js';
 import { announceLevel, gearLabel, newSkill, pickupLabel, seenSkill, skillLabel } from './discovery.js';
 import { starPanel } from './star_panel.js';
 import { characters } from './characters.js';
@@ -74,6 +76,13 @@ const TOUCH = {
   flask: [32, 206, 48],
 };
 const LABEL = { attack: 'Attack', dodge: 'Dodge', flask: 'Drink Duskwater' };
+const bellHints = {
+  souls: 'Land three bell swings to light a mask',
+  ivory: 'Red souls can only attack. Earn an ivory soul to heal',
+  masks: 'All masks are full. Spend a soul first',
+  tithe: 'Blood Tithe needs more than 25% life',
+  target: 'No open target within 11 metres',
+};
 const TABS = { gear: 'Gear', stars: 'Stars', arts: 'Skills', menu: 'Menu' };
 const GUISE = { aurelienne: ['Veiled', 'Unveiled', 'Unforgiving'], other: ['Composed', 'Unmasked', 'Undone'] };
 // what a run of kills is called, once it is long enough to deserve a name
@@ -104,6 +113,7 @@ const LESSONS = [
     done: (g) => g.p.act?.id === 'attack',
     say: ['Hold the sword to attack', 'Hold {attack} or the left mouse button to swing'],
     bow: ['Hold the bow to shoot nearby foes', 'Aim with the mouse. Hold {attack} or left click to shoot'],
+    bell: ['Hold the bell. Three hits earn a soul', 'Hold {attack} or left click. Three hits earn a soul'],
   },
   {
     id: 'dodge',
@@ -117,18 +127,21 @@ const LESSONS = [
     id: 'skill',
     first: 1,
     on: '.t-fissure',
-    when: (g) => g.quiver ? g.quiver.count >= 2 && !g.can('fissure') : g.s.kills > 4 && !g.st.blood && g.p.um >= 25 && g.fighting(),
-    done: (g) => g.quiver ? g.p.act?.id === 'fissure' : !!D.SKILLS[g.p.act?.id],
+    when: (g) => g.bell ? g.bell.count === SOUL_LIMIT && !g.can('fissure') && g.fighting() :
+      g.quiver ? g.quiver.count >= 2 && !g.can('fissure') : g.s.kills > 4 && !g.st.blood && g.p.um >= 25 && g.fighting(),
+    done: (g) => g.quiver || g.bell ? g.p.act?.id === 'fissure' : !!D.SKILLS[g.p.act?.id],
     say: ['Swings build Umbra. Tap Earthsplitter to spend it', 'Swings build Umbra. Press {fissure} or hold {whirl} to spend it'],
     bow: ['Step back to tighten the chains, then tap {name_fissure}', 'Step back to tighten the chains, then press {fissure}'],
+    bell: ['Three masks lit. Tap Last Rites for two blasts', 'Three masks lit. Press {fissure} for two blasts'],
   },
   {
     id: 'volley',
     first: 1,
     on: '.t-whirl',
-    when: (g) => g.quiver && g.s.tips.l_skill && g.fighting() && !g.can('whirl'),
-    done: (g) => !!g.quiver && g.p.act?.id === 'whirl',
+    when: (g) => (g.quiver || g.bell) && g.s.tips.l_skill && g.fighting() && !g.can('whirl'),
+    done: (g) => !!(g.quiver || g.bell) && g.p.act?.id === 'whirl',
     say: ['Tap {name_whirl} to plant three arrows', 'Press {whirl} or right click to plant three arrows'],
+    bell: ['Tap Pallbearer to call a shade for one soul', 'Press {whirl} or right click to call a shade for one soul'],
   },
   {
     id: 'gear',
@@ -151,6 +164,35 @@ const LESSONS = [
     done: (g) => Object.values(g.s.mods).some(Boolean),
     say: ['Tap Skills to shape a move', 'Press {arts} to shape a skill for free'],
   },
+];
+// The practice crew starts with three masks. Follow the player's actual
+// spends so an early Last Rites never prompts a sacrifice into a full row.
+const CHOIR_LESSONS = [
+  {
+    id: 'shade', on: '.t-whirl',
+    when: g => g.bell.count === SOUL_LIMIT && !g.can('whirl'),
+    done: g => g.bell.count < SOUL_LIMIT,
+    say: ['Tap Pallbearer to send one shade', 'Press {whirl} to spend a soul on a shade'],
+  },
+  {
+    id: 'tithe', on: '.t-roar',
+    when: g => g.bell.count === SOUL_LIMIT - 1 && !g.can('roar'),
+    done: g => g.bell.red > 0 || g.bell.count < SOUL_LIMIT - 1,
+    say: ['Tap Blood Tithe for a red soul', 'Press {roar} to trade 25% life for a red soul'],
+  },
+  {
+    id: 'rites', on: '.t-fissure',
+    when: g => g.s.tips.l_shade && g.bell.count === SOUL_LIMIT && !g.can('fissure'),
+    done: g => !g.bell.count,
+    say: ['Tap Last Rites for two blasts', 'Three masks lit. Press {fissure} for two blasts'],
+  },
+  {
+    id: 'refill', on: '.t-attack',
+    when: g => !g.bell.count && g.fighting(),
+    done: g => g.s.tips.l_rites && g.bell.count > 0,
+    say: ['Hold the bell. Three hits earn a soul', 'Hold {attack} or left click. Three hits earn a soul'],
+  },
+  ...LESSONS,
 ];
 const SIFT = ['Nothing', 'Common', 'Enchanted', 'Rare'];
 const bossTitle = (id) => BOSSES[id]?.title || '';
@@ -276,7 +318,7 @@ export class UI {
     for (const id of ['attack', 'fissure', 'whirl', 'leap', 'chain', 'roar', 'night', 'dodge', 'flask']) {
       const k = D.SKILLS[id],
         b = el('t-' + id, '', 'button');
-      b.setAttribute('aria-label', k?.name || (id === 'attack' && game.quiver ? 'Shoot' : LABEL[id]));
+      b.setAttribute('aria-label', k?.name || (id === 'attack' && game.quiver ? 'Shoot' : id === 'attack' && game.bell ? 'Swing bell' : LABEL[id]));
       b.innerHTML = `<span class="art">${skillArt(id)}</span><i></i><b></b>${id === 'attack' ? '' : `<em class="${id === 'flask' ? 'n' : 'key'}"></em>`}`;
       if (id === 'attack')
         b.innerHTML +=
@@ -291,6 +333,11 @@ export class UI {
       this.arrowCount = el('planted', '', 'span');
       this.arrowCount.setAttribute('aria-hidden', 'true');
       this.btn.fissure.append(this.arrowCount);
+    }
+    if (game.bell) {
+      this.masks = el('souls', maskGlyph.repeat(SOUL_LIMIT) + '<i></i><i></i><i></i>', 'div');
+      this.masks.setAttribute('role', 'img');
+      $('#bars').append(this.masks);
     }
     this.tollCue = new TimeCue();
     this.roarCue = new TimeCue();
@@ -411,7 +458,7 @@ export class UI {
       const badge = b.querySelector('em.key');
       if (badge) badge.textContent = this.shortcut(id);
       const name = this.g.quiver ? huntName(this.g.s,id) || (id === 'attack' && 'Shoot') : D.SKILLS[id]?.name;
-      b.title = (name || LABEL[id]) + ' · ' + controls.keys[id].filter(Boolean).map(keyText).join(' / ');
+      b.title = (name || (this.g.bell && id === 'attack' ? 'Swing bell' : LABEL[id])) + ' · ' + controls.keys[id].filter(Boolean).map(keyText).join(' / ');
     }
     this._ls = undefined;
   }
@@ -767,7 +814,11 @@ export class UI {
   }
   deny(id, why) {
     this.replay(this.btn[id], 'no');
-    if (why === 'um') this.toast(this.g.quiver ? 'Hit foes with arrows to build Umbra' : 'Not enough Umbra. Swing your sword to build it', 1200);
+    if (this.g.bell && bellHints[why]) {
+      const knots = why === 'target' && this.g.boss?.aimPoints?.length;
+      this.toast(knots ? 'Swing the bell at a gold knot first' : bellHints[why], 1400);
+    }
+    if (why === 'um') this.toast(this.g.quiver ? 'Hit foes with arrows to build Umbra' : this.g.bell ? 'Hit foes with the bell to build Umbra' : 'Not enough Umbra. Swing your sword to build it', 1200);
     if (why === 'arrows') this.toast('Plant an arrow first to use ' + huntName(this.g.s, 'fissure'), 1200);
     if (why === 'grapnel') this.toast('Plant an arrow at least a metre away for Grapnel', 1200);
     if (why === 'cage') this.toast('Iron Maiden will release its arrows after the crush', 1200);
@@ -903,6 +954,12 @@ export class UI {
       slide = (v) => `translateX(${((clamp(v, 0, 1) - 1) * 100).toFixed(1)}%)`;
     // Damage and recovery can leave a living hero below half a point.
     const shownLife = p.hp > 0 ? Math.max(1, Math.round(p.hp)) : 0;
+    this.set('_reserved', st.reserved || 0, (v) => {
+      const bar = E.hpn.parentNode;
+      bar.classList.toggle('reserved', v > 0);
+      if (v) bar.title = 'The Fourth Voice reserves ' + v + ' life';
+      else bar.removeAttribute('title');
+    });
     this.set('_h', shownLife * 1e5 + st.life, () => {
       E.hp.style.transform = E.lag.style.transform = slide(p.hp / st.life);
       E.hpn.textContent = `${shownLife} / ${st.life}`;
@@ -935,6 +992,24 @@ export class UI {
       b.setAttribute('aria-label', gearLabel(fresh, full));
     }
     if (p.act) seenSkill(this, p.act.id);
+    if (g.bell) {
+      const { earned, red, count, progress: beats, cadence } = g.bell;
+      this.set('_souls', earned * 1000 + red * 100 + beats * 10 + cadence, () => {
+        const row = this.masks;
+        for (let i = 0; i < SOUL_LIMIT; i++) {
+          const svg = row.children[i], tick = row.children[i + SOUL_LIMIT];
+          svg.classList.toggle('ivory', i < earned);
+          svg.classList.toggle('red', i >= earned && i < count);
+          tick.classList.toggle('lit', i < beats || count === SOUL_LIMIT);
+          tick.hidden = i >= cadence;
+        }
+        const status = earned + ' ivory · ' + red + ' red · ' +
+          (count === SOUL_LIMIT ? 'Last Rites rings twice' : beats + '/' + cadence + ' hits towards a soul');
+        row.setAttribute('aria-label', status);
+        this.btn.fissure.setAttribute('aria-description', status);
+        this.btn.fissure.classList.toggle('double-peal', count === SOUL_LIMIT);
+      });
+    }
     if (g.quiver) {
       const { feather, pins } = g.quiver;
       const count = pins.reduce((n,pin) => n + !pin.locked, 0);
@@ -949,6 +1024,7 @@ export class UI {
         this.arrowCount.classList.toggle('taut', k === 'taut');
       });
     }
+    const inReach = g.bell?.inReach;
     for (const id of D.ORDER) {
       const b = this.btn[id],
         k = D.SKILLS[id],
@@ -974,7 +1050,7 @@ export class UI {
         b.title = huntName(s,id) + ' · ' + this.controls.keys[id].filter(Boolean).map(keyText).join(' / ');
         b.setAttribute('aria-label', skillLabel(s, id));
       });
-      const dry = !g.canPay(id) || (g.quiver && ((id === 'fissure' && !g.quiver.callable) ||
+      const dry = !g.canPay(id) || g.bell?.need(id, inReach) || (g.quiver && ((id === 'fissure' && !g.quiver.callable) ||
         (id === 'leap' && s.mods.leap === 'grapnel' && !g.quiver.chains.hook)));
       this.set('st' + id, lock ? 'lock' : dry ? 'dry' : '', (v) => {
         b.classList.toggle('lock', v === 'lock');
@@ -1070,7 +1146,7 @@ export class UI {
     if (g.fighting()) this.busyT = now;
     let L = null;
     if (s.clears < 2 && g.mode === 'play' && !g.cine && !g.paused && !g.p.dead && g.p.act?.id !== 'arrive')
-      for (const q of LESSONS) {
+      for (const q of g.bell && g.practice?.kit === 'choir' ? CHOIR_LESSONS : LESSONS) {
         if (s.tips['l_' + q.id] || (q.first && !s.first)) continue;
         if (q.done(g)) s.tips['l_' + q.id] = 1;
         else if (!L && q.when(g)) L = q;
@@ -1085,7 +1161,7 @@ export class UI {
       for (const n of $$('.look')) n.classList.remove('look');
       $('#hint').classList.toggle('show', !!L);
       if (!L) return;
-      const lesson = g.quiver && L.bow || L.say;
+      const lesson = g.quiver && L.bow || g.bell && L.bell || L.say;
       $('#hint span').textContent = lesson[this.i.touch ? 0 : 1].replace(/\{(name_)?(\w+)\}/g,
         (_, name, id) => name ? huntName(s, id) : this.shortcut(id));
       if (L.on) $(L.on).classList.add('look');
@@ -1673,7 +1749,7 @@ export class UI {
     return { b, d: b.dps / a.dps - 1, l: b.life - a.life, r: b.armour - a.armour, v: this.g.worth(it) };
   }
   art(it) {
-    if (it.slot === 'sword' && this.g.s.job !== 'huntsman' && !it.set && !D.BASES.sword[it.base]?.icon && !(it.rarity === 3 && hasMythArt(it.slot, it.myth)))
+    if (it.slot === 'sword' && this.g.s.job === 'gladiator' && !it.set && !D.BASES.sword[it.base]?.icon && !(it.rarity === 3 && hasMythArt(it.slot, it.myth)))
       return `<img alt="" src="${this.g.swordShot(it)}">`;
     return this.icon(it);
   }
@@ -1729,7 +1805,7 @@ export class UI {
         k = worn.map((q) => q.slot + q.base + '_' + q.rarity + (q.set || '')).join(),
         w = Math.max(120, box.clientWidth),
         h = Math.max(120, box.clientHeight),
-        key = k + '/' + w + '/' + h;
+        key = k + '/' + w + '/' + h + (g.st.fourth ? '/voice' : '');
       if ($('#panel').inert) this.shot = document.createElement('canvas'); // only a rehearsal
       else if (this.shotK !== key || this.shot?.job?.cancelled) {
         this.shotK = key;

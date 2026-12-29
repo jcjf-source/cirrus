@@ -4,6 +4,7 @@ import { TALENTS } from './stars.js';
 import { starCount, starCrest } from './star_preview.js';
 import { keystones, starRows } from './star_record.js';
 import { bowText } from './hunting_skills.js';
+import { bellText } from './penitent_skills.js';
 
 const n = value => Math.round(value).toLocaleString('en-GB');
 const seconds = value => value > 0 && value < 0.05 ? '<0.1s' : Number(value.toFixed(1)) + 's';
@@ -19,18 +20,27 @@ export const starMetrics = {
   pK: x => [[TALENTS.hK.st.quiver ? 'Third shot damage' : 'Third swing damage', n(x.damage)], ['Hits including echoes', n(x.heavy)]],
   eK: x => [['Damage below 60%', n(x.damage)], ['Boosted hits', n(x.boosted)], ['Hits softened', n(x.softened)]],
   eK2: x => TALENTS.hK.st.quiver ? [['Royal Hunt cooldown saved', seconds(x.saved)], ['Royal Hunts started', n(x.casts)]] :
+    TALENTS.dK.st.fourth ? [['Vespers cooldown saved', seconds(x.saved)], ['Vespers started', n(x.casts)]] :
     [['Nightfall cooldown saved', seconds(x.saved)], ['Nightfalls started', n(x.casts)]],
   bK: x => [['Life spent', amount(x.paid)], ['Skill damage', n(x.damage)]],
   bK2: x => [['Bleeds consumed', n(x.bleeds)], ['Burst damage', n(x.damage)]],
   wK: x => TALENTS.hK.st.quiver ? [['Damage during Focus', n(x.loud)], ['Damage outside Focus', n(x.quiet)], ['Focus extended', seconds(x.extended)]] :
+    TALENTS.dK.st.fourth ? [['Damage during Fervour', n(x.loud)], ['Damage outside Fervour', n(x.quiet)], ['Fervour extended', seconds(x.extended)]] :
     [['Damage in Roar', n(x.loud)], ['Damage in silence', n(x.quiet)], ['Roar extended', seconds(x.extended)]],
-  wK2: x => [[TALENTS.hK.st.quiver ? 'Focus granted' : 'Roar granted', seconds(x.granted)], ['Drinks', n(x.drinks)]],
+  wK2: x => [[TALENTS.hK.st.quiver ? 'Focus granted' : TALENTS.dK.st.fourth ? 'Fervour granted' : 'Roar granted', seconds(x.granted)], ['Drinks', n(x.drinks)]],
   dK: x => 'calls' in x ? [['Recalls to the feather', n(x.calls)], ['Feather hits', n(x.hits)], ['Damage on the way to the feather', n(x.damage)]] :
+    'voices' in x ? [['Souls spent', n(x.voices)], ['Echoes landed', n(x.hits)], ['Echo damage', n(x.damage)]] :
     [['Damage dealt', n(x.damage)], ['Life lost to hits', n(x.lost)]],
   dK2: x => [['Dodges refunded', n(x.charges)], ['Skill recovery saved', seconds(x.saved)]],
 };
 
 function advice(k, x) {
+  if (TALENTS.dK.st.fourth) {
+    if (k === 'dK') return !x.hits && 'Land a heavy bell swing before spending souls. Keep a foe close enough for the fourth mask to strike.';
+    if (k === 'eK2') return !x.saved && 'Ring Vespers before spending Umbra on Last Rites or Pallbearer.';
+    if (k === 'bK2') return !x.bleeds && 'Curse a bleeding foe with False Witness while the wound is fresh.';
+    if (k === 'wK') return x.quiet > x.loud && 'Try Blood Tithe before your hardest hits. Kills and perfect dodges extend Fervour.';
+  }
   if (TALENTS.hK.st.quiver) {
     if (k === 'dK') return !x.hits && 'Plant arrows beyond your quarry. Stand in line with it, use Phantom Step, then Recall within two seconds.';
     if (k === 'hK') return !x.hits && 'Fire at least four ordinary arrows before Recall. Land the oldest arrows beyond your target.';
@@ -87,7 +97,7 @@ export function starResults(r, against, currentLabel = 'Attempt', otherLabel = '
     const x = current[k], y = prior[k];
     const rows = starMetrics[k](x || y), comparison = y && starMetrics[k](y);
     const text = x && advice(k, x);
-    const tip = text && TALENTS.hK.st.quiver ? bowText(text) : text;
+    const tip = text && (TALENTS.hK.st.quiver ? bowText(text) : TALENTS.dK.st.fourth ? bellText(text) : text);
     return `<section class="star-performance" data-result="${k}">
       <div class="key-heading">
         <img src="${starCrest(k)}" alt="" draggable="false">

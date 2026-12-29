@@ -6,6 +6,7 @@ import { CLASSES, SETS, TRAITS } from './data.js';
 import { playableVoyage } from './atlas.js';
 import { bossArt, foeArt, glyph } from './icons.js';
 import { huntIcon } from './hunt_icons.js';
+import { bellIcon } from './bell_icons.js';
 import { BOSSES } from './bosses.js';
 import { championKind, championTrait, packName } from './practice.js';
 import { trialName, trialOf } from './trials.js';
@@ -42,9 +43,10 @@ export function titleLabel(g) {
       g.saveIssue === 'protected' ? 'Original save protected' : 'Storage unavailable';
     return ['Play temporarily', detail];
   }
-  if (g.dev) return ['Practice', (s.job === 'huntsman' ? 'Huntsman · ' : '') + practiceDetail(g, true)];
+  const title = !s.job || s.job === 'gladiator' ? '' : CLASSES[s.job].name + ' · ';
+  if (g.dev) return ['Practice', title + practiceDetail(g, true)];
   if (!g.store?.original) return ['Set sail'];
-  const hero = s.job === 'huntsman' ? 'Huntsman · ' : g.account.heroes.length > 1 ? 'Hero ' + (g.account.active + 1) + ' · ' : '';
+  const hero = title || (g.account.heroes.length > 1 ? 'Hero ' + (g.account.active + 1) + ' · ' : '');
   const label = g.crownLive ? 'Resume run' : s.finished ? 'Board the ship' : 'Continue';
   return [label, hero + (g.parked ? 'Choose a new voyage' : 'Level ' + s.lvl + (hero ? ', ' : ' · ') + (s.isle || 'Halcyon Steps'))];
 }
@@ -213,6 +215,7 @@ export function characters(g) {
       ${trait ? `<p>Compare the ordinary foe with its ${trait.name} champion.</p>` : ''}
       ${g.quiver && p.kit === 'quake' ? '<p>Aim In Flight at your quarry, then use Phantom Step. Recall within two seconds to pull the arrows back to your feather.</p>' : ''}
       ${g.quiver && trialOf(p.kit)?.huntPath ? `<p>${trialOf(p.kit).tip}</p>` : ''}
+      ${g.bell && trialOf(p.kit) ? `<p>${trialOf(p.kit).tip}</p>` : ''}
       <p>Use the Firmament to change your kit, enemies or invulnerability.</p>
       <button id="back-to-crew" class="quiet">Exit practice</button>`,
       'Practice is temporary. Your saved crew stays unchanged.');
@@ -242,10 +245,13 @@ export function characters(g) {
           <strong>New Gladiator</strong><span>Greatsword · Close combat</span></button>
         <button id="recruit-huntsman" ${canSwitch ? '' : 'disabled'}>${huntIcon('bowshot')}
           <strong>New Huntsman</strong><span>War bow · Chained arrows</span></button>
+        <button id="recruit-penitent" title="She once rang the bell for the condemned. Three still answer." ${canSwitch ? '' : 'disabled'}>${bellIcon('attack')}
+          <strong>New Penitent</strong><span>Funeral bell · Bound souls</span></button>
       </div>
       ${g.mode === 'title' ? `<div class="bow-drills">
         <button class="quiet" id="try-chains">Try chained arrows <span>The Gaoler · Pack · No save</span></button>
         <button class="quiet" id="try-huntsman">Practise as the Huntsman <span>False Home · Pascal · No save</span></button>
+        <button class="quiet" id="try-penitent">Practise as the Penitent <span>The Fourth Voice · Pascal · No save</span></button>
       </div>` : ''}`;
     const files = `
       <div class="crew-files">
@@ -267,6 +273,8 @@ export function characters(g) {
     };
     bind('recruit', () => choose({ ...a, active: a.heroes.length, heroes: [...a.heroes, fresh()] }, '#recruit'));
     bind('recruit-huntsman', () => choose({ ...a, active: a.heroes.length, heroes: [...a.heroes, fresh('huntsman')] }, '#recruit-huntsman'));
+    bind('recruit-penitent', () => choose({ ...a, active: a.heroes.length, heroes: [...a.heroes, fresh('penitent')] }, '#recruit-penitent'));
+    bind('try-penitent', () => location.assign('?dev=penitent'));
     bind('try-huntsman', () => location.assign('?dev=huntsman'));
     bind('try-chains', () => location.assign('?dev=chains'));
     bind('export', () => download(JSON.stringify(g.crewSnapshot(a)), 'crew'));

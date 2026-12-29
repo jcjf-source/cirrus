@@ -50,10 +50,12 @@
 }
 #characters .crew-list { margin: 12px auto; gap: 8px; }
 #characters .crew-list button { padding: 10px 15px; }
-.crew-recruits { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.crew-recruits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
 #characters .crew-recruits button { display:grid; align-content:start; justify-items:center; gap:4px; min-width:0; padding:12px 5px; line-height:1.24; font-size:17px }
-#characters .crew-recruits button:last-child { background:linear-gradient(#1a3537cc,#0b111a9c); border-color:#87c4b790 }
-#characters .crew-recruits button:last-child:hover { border-color:#abf9e4 }
+#characters #recruit-huntsman { background:linear-gradient(#1a3537cc,#0b111a9c); border-color:#87c4b790 }
+#characters #recruit-huntsman:hover { border-color:#abf9e4 }
+#characters #recruit-penitent { background:linear-gradient(#512732cc,#160e169c); border-color:#df987b99 }
+#characters #recruit-penitent:hover { border-color:#ffbd9e }
 .crew-recruits img { width:54px; height:54px }
 .crew-recruits span { font:14px/1.35 var(--body, sans-serif); color:#decfbc; text-wrap:balance }
 #characters .bow-drills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -69,6 +71,7 @@
   color: #b6eddd;
 }
 .bow-drills span { font: 14px/1.3 var(--body, sans-serif); color: #decfbc; }
+#characters #try-penitent { grid-column:1/-1; margin-top:0; color:#ffcbac }
 @media (max-width: 510px) {
   #characters .bow-drills { gap: 6px; }
   #characters .bow-drills button { font-size: 15px; padding: 8px 4px; }
@@ -76,8 +79,14 @@
 }
 @media (max-width:430px) {
   .crew-recruits { gap:6px }
-  #characters .crew-recruits button { font-size:15px }
+  #characters .crew-recruits button { font-size:15px; padding:8px 2px }
+  .crew-recruits strong { text-wrap:balance }
   .crew-recruits span { font-size:13px }
+}
+@media (max-width:445px) {
+  .crew-recruits { grid-template-columns:1fr }
+  #characters .crew-recruits button { grid-template-columns:52px 1fr; justify-items:start; padding:7px 10px }
+  .crew-recruits img { width:42px; height:42px; grid-row:span 2 }
 }
 #characters .crew-list strong { font: 700 17px/1.35 var(--serif); }
 #characters .crew-list span + span { font-size: 14px; opacity: 1; }

@@ -58,6 +58,8 @@ import { closeSite } from './secret_sites.js';
 import { NODES, objectiveText, playableVoyage } from './atlas.js';
 import { practiceCrew } from './practice.js';
 import { Falconry } from './falconry.js';
+import { Penance } from './penance.js';
+import { BellView } from './bell_view.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
 import { walkSite, walkVoyage } from './explore.js';
@@ -177,7 +179,8 @@ class Core {
     }
     this.s = this.account.heroes[this.account.active];
     D.selectClass(this.s);
-    this.hero = new Hero(this.scene, false, this.s.job === 'huntsman');
+    this.hero = new Hero(this.scene, false, this.s.job);
+    if (this.s.job === 'penitent') this.bell = new Penance(this, new BellView(this), strikeScenery);
     if (this.s.job === 'huntsman') this.quiver = new Falconry(this, new ArrowView(this.scene), { swingTargets, strikeScenery });
     this.parked = dockForCampaign(this.account.chart, this.s);
     if (!this.dev && !this.parked) this.crown = resumeCrown(this.account.chart, this.s);
@@ -638,6 +641,7 @@ class Core {
     this.hero.lift = 0;
     this.hero.tumble = 0;
     this.hero.stop();
+    this.bell?.begin();
     this.mode = 'play';
     this.slow = 1;
     this.freeze = this.bullet = this.focus = 0;
@@ -684,6 +688,7 @@ class Core {
   }
   stats() {
     const s = (this.st = D.statsOf(this.s.gear, this.s.talents, this.s.lvl));
+    if (this.bell) this.hero.fourth = !!s.fourth;
     return s;
   }
   enter(i) {
@@ -978,6 +983,7 @@ class Core {
     }
     this.updatePlayer(pdt);
     this.quiver?.update(dt);
+    this.bell?.update();
     this.stain.update(pdt, this.hero, this.p, this.objective?.pools);
     this.updateEncounter(dt);
     this.updateFoes(dt);
@@ -1436,8 +1442,8 @@ class Core {
     u.uWet.value = wet;
     return c;
   }
-  // The gladiator himself, at every pixel the screen has. js/darkroom.js takes its time over him, so he is handed over as an empty
-  // canvas, which has a first print of him a moment later and the finished one when it is done. Nothing waits for it.
+  // Return the canvas immediately. The darkroom supplies a first print
+  // and replaces it with the finished portrait once the sitting is done.
   portrait(w, h, place, height, canvas = document.createElement('canvas')) {
     const page = document.querySelector('#pbody'),
       // the panel is enlarged on a big screen, and the picture with it
@@ -1503,10 +1509,10 @@ class Core {
       session = this.studioSession,
       S = this.darkroom(),
       cam = new T.PerspectiveCamera(30, 1, 0.1, 100),
-      q = (this.mannequin ??= new Mannequin(S, !!this.quiver)),
+      q = (this.mannequin ??= new Mannequin(S, this.s.job)),
       tiny = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }),
       look = D.swordLook(this.s.gear.sword),
-      g = this.quiver ? null : swordGeo(look, this.s.gear.sword.rarity),
+      g = this.quiver || this.bell ? null : swordGeo(look, this.s.gear.sword.rarity),
       set = this.studioSet(),
       blade = new T.Group(),
       ask = (scene, to) => {
@@ -1533,7 +1539,7 @@ class Core {
       film.shoot(1);
       await film.print(Object.assign(document.createElement('canvas'), { width: 16, height: 16 }));
       film.free();
-      if (!this.quiver) for (const it of [this.s.gear.sword, ...this.s.bag]) if (it?.slot === 'sword' && !it.set && !D.BASES.sword[it.base]?.icon) this.swordShot(it);
+      if (!this.quiver && !this.bell) for (const it of [this.s.gear.sword, ...this.s.bag]) if (it?.slot === 'sword' && !it.set && !D.BASES.sword[it.base]?.icon) this.swordShot(it);
     } finally {
       tiny.dispose();
       S.remove(q.root, q.cape.m);
@@ -1541,20 +1547,22 @@ class Core {
   }
   // Keep a separate mannequin so inspecting a drop can't change a live
   // attack, cloth simulation or cooldown. Only one is needed for every kit.
-  heroShot(w, h, gear = this.s.gear, view = null, onto) {
+  heroShot(w, h, gear = this.s.gear, view = null, talents = this.s.talents, onto) {
     const blade = view === 'blade', look = D.heroLook(gear), sword = D.swordLook(gear.sword);
-    const ready = this.quiver ? null : pendingOutfit(look, sword);
+    const ready = this.quiver || this.bell ? null : pendingOutfit(look, sword);
     // An earlier download may have left the live hero in fallback armour.
     // Share the retry once per preview, always using what is actually worn.
     if (!onto && this.hero.retryOutfit) this.hero.wear(D.heroLook(this.s.gear));
     const canvas = this.portrait(w, h, (S, cam) => {
-      const q = (this.mannequin ??= new Mannequin(S, !!this.quiver));
+      const q = (this.mannequin ??= new Mannequin(S, this.s.job));
+      q.fourth = !!(this.bell && talents.dK);
       S.remove(q.root, q.cape.m);
       q.wear(look);
       q.setSword(sword, gear.sword.rarity);
       if (blade) {
         const sword = q.sword.clone();
-        sword.position.set(0, q.archer ? .83 : 0, 0);
+        sword.position.set(0, q.penitent ? 1.98 : q.archer ? .83 : 0, 0);
+        if (q.penitent) sword.scale.setScalar(2.6);
         sword.rotation.set(0, 0, 0);
         S.add(sword);
         S.userData.floor.visible = false;
@@ -1576,7 +1584,7 @@ class Core {
       ready.then(() => {
         // A different Try On selection may have replaced this canvas already.
         if (canvas.job !== request || request.session !== this.studioSession) return;
-        if (canvas.isConnected && !document.querySelector('#panel')?.hidden) this.heroShot(w, h, kit, view, canvas);
+        if (canvas.isConnected && !document.querySelector('#panel')?.hidden) this.heroShot(w, h, kit, view, talents, canvas);
         else request.cancelled = true;
       }, console.warn);
     }

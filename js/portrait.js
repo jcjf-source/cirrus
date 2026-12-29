@@ -4,6 +4,7 @@ import { T } from './gfx.js';
 import { finish } from './darkroom.js';
 import { Hero } from './hero.js';
 import { poseBow } from './warbow.js';
+import { poseBell } from './funeral_bell.js';
 import { SIZE } from './herorig.js';
 import { V, smooth } from './limbs.js';
 
@@ -33,8 +34,8 @@ const M = new T.Matrix4(), R = new T.Matrix4(), A = V(), B = V(), C = V(), G = V
 const turned = (o, [x, y, z]) => o.quaternion.setFromEuler(E.set(x, y, z, 'YXZ'));
 
 export class Mannequin extends Hero {
-  constructor(scene, archer = false) {
-    super(scene, true, archer);
+  constructor(scene, job) {
+    super(scene, true, job);
     // nothing ever hides him here, so there is no silhouette to draw, nor to make a program for
     Object.assign(this.skins.far, { visible: false, material: this.mat });
     // the plain figure that casts his shadow in the world is hidden with the silhouette: here he casts his own
@@ -53,7 +54,7 @@ export class Mannequin extends Hero {
   }
   applyLook(look) {
     super.applyLook(look);
-    if (this.archer) return;
+    if (this.archer || this.penitent) return;
     // Keep the fine lines of the Sovereign's inlay visible in the studio.
     this.mat.userData.u.uVein.value.multiplyScalar(0.55);
     const dye = !look.set && MANTLES[look.chest ?? 0];
@@ -83,7 +84,8 @@ export class Mannequin extends Hero {
     turned(this.hips, P.hips);
     turned(this.torso, P.chest);
     turned(this.head, P.head);
-    if (this.archer) poseBow(this, 0, 0, 0, 0, view);
+    if (this.penitent) poseBell(this, 0, 0, 0, 0, view);
+    else if (this.archer) poseBow(this, 0, 0, 0, 0, view);
     else {
       // the hands are placed in the world, and the arms reckon from the chest
       this.torso.updateMatrix();
@@ -169,6 +171,7 @@ const seen = V(), look = V();
 export function frame(cam, q, w, h, view = 'gear', pad = view === 'back' ? 0.735 : 0.775) {
   const [yaw, high, fov] = VIEW[view], at = (o, x, y, z) => o.localToWorld(V(x, y, z)), pts = [];
   for (const e of q.shape()) pts.push(at(q.sword, e.x, e.y, e.z));
+  if (q.penitent) for (const mask of q.masks) pts.push(at(mask, -.15, .2, 0), at(mask, .15, .2, 0));
   for (const s of [-0.13, 0.13]) for (const z of [-0.14, 0.17]) pts.push(at(q.head, s, 0.42, z));
   for (const s of ['R', 'L']) {
     const f = q.j['ft' + s], o = s === 'R' ? -1 : 1;

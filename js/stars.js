@@ -2,6 +2,7 @@
 // can be followed in either direction. IDs and existing links are part of
 // saved builds. A keystone trades one advantage for another.
 import { bowText } from './hunting_skills.js';
+import { bellText } from './penitent_skills.js';
 export let ARMS = { c: 'The Brute', t: 'The Storm', e: 'The Eclipse', b: 'The Butcher', w: 'The Crowd', d: 'The Road' };
 export let TALENTS = {
   root: { name: 'Duskborn', x: 70, y: 70, text: 'Where every gladiator begins.', to: ['c1', 't1', 'e1', 'b1', 'w1', 'd1'] },
@@ -200,7 +201,7 @@ export let TALENTS = {
 };
 
 // The constellations keep their links, including paths saved in builds.
-// The two classes have separate keystones at the ends of the same paths.
+// Each class has its own effects at the ends of the same paths.
 const arena = { arms: ARMS, stars: TALENTS };
 const falconry = {
   root: { name: 'The Falconer', text: 'Where every Huntsman begins.' },
@@ -214,12 +215,29 @@ const falconry = {
   wK: { name: 'The King’s Favourite', text: 'Deal 15% more damage during Focus and 10% less outside it. Kills and perfect dodges extend Focus by 1 second, up to 12 seconds remaining' },
   dK: { name: 'False Home', text: 'Phantom Step leaves a feather for 2 seconds. Your arrows return to the feather instead of your glove while it lasts.', st: { falseHome: 1 } },
 };
-const bowStars = Object.fromEntries(Object.entries(TALENTS).map(([id, node]) =>
-  [id, { ...node, text: bowText(node.text), ...falconry[id] }]));
+const vestments = {
+  root: { name: 'Bell Keeper', text: 'Every third connecting bell swing earns one ivory soul. Carry up to three souls.' },
+  c3: { name: 'Consecration' }, c8: { name: 'Bronze Tongue' },
+  c11: { name: 'Rest in Peace', text: 'Last Rites costs 5 less Umbra. Its second blast deals 25% more damage.', st: { less_fissure: 5, secondKnell: 1 } },
+  t3: { name: 'Shoulder the Weight', text: 'Pallbearer costs 40% less Umbra. Take 20% less damage while calling the shade.' },
+  t5: { name: 'Swinging Chain' }, t8: { name: 'Bearer’s Burden' },
+  e11: { name: 'After the Service' },
+  b3: { name: 'Oathbreaker' }, b9: { name: 'Twist the Chain' },
+  w1: { name: 'Long Prayer', text: 'Fervour lasts 25% longer' }, w6: { name: 'Call to Prayer' },
+  w11: { name: 'Libation', text: 'Drinking Duskwater earns one ivory soul if a mask is empty', st: { libation: 1 } },
+  wK: { name: 'The Unshriven', text: 'Deal 15% more damage during Fervour and 10% less outside it. Kills and perfect dodges extend Fervour by 1 second, up to 12 seconds remaining' },
+  d6: { name: 'Clean Hands', text: 'Your next bell swing within 3 seconds of Absolution always crits' },
+  d7: { name: 'Light Penance' },
+  dK: { name: 'The Fourth Voice', text: 'Reserve 25% of maximum life for a fourth mask on the bell. Each soul spent echoes your last bell strike once. Echoes cannot earn souls', st: { fourth: 1 } },
+};
+const chart = (text, changes) => Object.fromEntries(Object.entries(TALENTS).map(([id, node]) =>
+  [id, { ...node, text: text(node.text), ...changes[id] }]));
+const bowStars = chart(bowText, falconry), bellStars = chart(bellText, vestments);
 const bowArms = { ...ARMS, c: 'The Quiver', t: 'The Flight', b: 'The Trapper', w: 'The Court' };
-export function dressStars(bow) {
-  TALENTS = bow ? bowStars : arena.stars;
-  ARMS = bow ? bowArms : arena.arms;
+const bellArms = { ...ARMS, c: 'The Bell', t: 'The Bearers', b: 'The Witness', w: 'The Tithe', d: 'The Procession' };
+export function dressStars(job) {
+  TALENTS = job === 'penitent' ? bellStars : job === 'huntsman' ? bowStars : arena.stars;
+  ARMS = job === 'penitent' ? bellArms : job === 'huntsman' ? bowArms : arena.arms;
 }
 
 // each pair of joined stars once, for drawing; walking the chart works both ways

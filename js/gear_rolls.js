@@ -1,6 +1,6 @@
 // Compare copies in the actual outfit. The same drop can help a saved
 // build while doing nothing for the gear the player currently wears.
-import { SLOTS, SKILLS, statsOf, compareCopies } from './data.js';
+import { SLOTS, SKILLS, statsOf, compareCopies, weaponName } from './data.js';
 import { copyKey } from './gear_family.js';
 export { copyKey };
 import { skillPreview } from './skill_rules.js';
@@ -11,9 +11,10 @@ import { wanted, matchesRoll } from './wanted.js';
 
 const hits = ['fissure', 'whirl', 'leap', 'chain', 'night'];
 export const ROLL_GOALS = {
-  worth: 'Gear score', dps: 'Sword DPS', life: 'Life', armour: 'Armour',
-  ...Object.fromEntries(hits.map(k => [k, SKILLS[k].name + ' hit'])),
+  worth: 'Gear score', get dps() { return weaponName() + ' DPS'; }, life: 'Life', armour: 'Armour',
 };
+// This module loads before the active hero is selected.
+for (const k of hits) Object.defineProperty(ROLL_GOALS, k, { enumerable: true, get: () => SKILLS[k].name + ' hit' });
 const above = (a, b) => a > b + Math.max(0.000001, Math.abs(b) * 0.0005);
 
 export function canFindRolls(hero) {

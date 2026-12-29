@@ -4,6 +4,7 @@ import { SIGNATURES, prefer } from './spoils.js';
 import { REGALIA } from './regalia.js';
 import { TALENTS } from './stars.js';
 import { BOW_BASES, BOW_STARTER, bowText } from './hunting_skills.js';
+import { BELL_BASES, BELL_STARTER, bellText } from './penitent_skills.js';
 import { TROPHIES, TROPHY_MODS, trophyStats } from './trophies.js';
 
 export const RARITY = [
@@ -369,7 +370,7 @@ export let SETS = [
     ],
   },
 ];
-// The serialized weapon slot stays 'sword' in both classes. Inventory is
+// The serialized weapon slot stays 'sword' for every class. Inventory is
 // personal, so the same base index has a class-specific name and model.
 const blades = { SLOTS, BASES, STAT, MYTHICS, SETS };
 const bowPowers = {
@@ -385,19 +386,36 @@ const bowSets = {
   storm: ['Run at full speed during In Flight. +25% In Flight damage', 'In Flight swats nearby bolts away. Kills with the volley restore 10 Umbra, or 1.5 for the small ones'],
   vigil: [null, null, 'The Royal Hunt strikes its landing area again at half damage'],
 };
-const bows = {
-  SLOTS: { ...SLOTS, sword: 'War bow' },
-  BASES: { ...BASES, sword: BASES.sword.map((b, i) => ({ ...b, name: BOW_BASES[i] })) },
-  STAT: Object.fromEntries(Object.entries(STAT).map(([id, [name, ...info]]) =>
-    [id, [id === 'roard' ? 'Focus duration' : bowText(name), ...info]])),
-  MYTHICS: MYTHICS.map(m => ({ ...m, text: bowText(m.text), ...bowPowers[m.id] })),
-  SETS: SETS.map(s => ({ ...s,
-    pieces: s.pieces.map(p => p.slot === 'sword' ? { ...p, name: BOW_BASES[6] } : p),
-    rows: s.rows.map((r, i) => ({ ...r, text: bowSets[s.id]?.[i] || bowText(r.text) })),
-  })),
+const bellPowers = {
+  daybreak: { name: 'The Bell Without a Tongue', text: 'Each departing Pallbearer rings again where it struck, hitting a wider circle for 140% damage.' },
+  verdict: { text: 'Critical swings ring a second bell on the target for 200% damage, at most once a second.' },
+  soloist: { text: 'Blood Tithe calls a free Pallbearer on a nearby enemy.' },
+  grasp: { text: 'Pallbearer swings in a 60% wider circle.' },
+  hourglass: bowPowers.hourglass,
 };
-export function dressGear(bow) {
-  ({ SLOTS, BASES, STAT, MYTHICS, SETS } = bow ? bows : blades);
+const bellSets = {
+  condemned: [null, 'Last Rites stuns lesser foes for a second', 'Absolution also rings a free Last Rites for 240% damage around you'],
+  storm: ['Run at full speed while calling Pallbearer. +25% Pallbearer damage', 'Calling Pallbearer swats nearby bolts away. Shade kills restore 10 Umbra, or 1.5 for the small ones'],
+  vigil: [null, null, 'Each Vespers pulse echoes at half strength. Echoes cannot earn souls.'],
+  butcher: [null, 'False Witness makes its target bleed. Hits on bleeding enemies mend 0.5% of your life'],
+};
+function weaponKit(weapon, bases, buff, text, powers, sets) {
+  return {
+    SLOTS: { ...SLOTS, sword: weapon },
+    BASES: { ...BASES, sword: BASES.sword.map((b, i) => ({ ...b, name: bases[i] })) },
+    STAT: Object.fromEntries(Object.entries(STAT).map(([id, [name, ...info]]) =>
+      [id, [id === 'roard' ? buff + ' duration' : text(name), ...info]])),
+    MYTHICS: MYTHICS.map(m => ({ ...m, text: text(m.text), ...powers[m.id] })),
+    SETS: SETS.map(s => ({ ...s,
+      pieces: s.pieces.map(p => p.slot === 'sword' ? { ...p, name: bases[6] } : p),
+      rows: s.rows.map((r, i) => ({ ...r, text: sets[s.id]?.[i] || text(r.text) })),
+    })),
+  };
+}
+const bows = weaponKit('War bow', BOW_BASES, 'Focus', bowText, bowPowers, bowSets);
+const bells = weaponKit('Funeral bell', BELL_BASES, 'Fervour', bellText, bellPowers, bellSets);
+export function dressGear(job) {
+  ({ SLOTS, BASES, STAT, MYTHICS, SETS } = job === 'penitent' ? bells : job === 'huntsman' ? bows : blades);
 }
 export const setOf = (it) => SETS.find((s) => s.id === it?.set);
 
@@ -522,7 +540,7 @@ export const rollRarity = (luck) => {
   // mythics feel luck less, so they stay an event at any height
   return r < 0.009 * Math.sqrt(luck) ? 3 : r < 0.11 * luck ? 2 : r < 0.42 * luck ? 1 : 0;
 };
-export const starter = job => ({ id: ++uid, slot: 'sword', base: 0, rarity: 0, il: 1, st: {}, temper: 0, name: job === 'huntsman' ? BOW_STARTER : 'Condemned Man’s Slab', dmg: [9, 13] });
+export const starter = job => ({ id: ++uid, slot: 'sword', base: 0, rarity: 0, il: 1, st: {}, temper: 0, name: job === 'penitent' ? BELL_STARTER : job === 'huntsman' ? BOW_STARTER : 'Condemned Man’s Slab', dmg: [9, 13] });
 // A painted mesh is a visual override. Old rolls and trophies keep the
 // same base, level, stats and fallback icon, including the starter slab.
 export const swordLook = (it) => it.set === 'condemned' ? 6 : BASES.sword[it.base]?.model ?? BASES.sword[it.base]?.look ?? it.base;
@@ -586,7 +604,7 @@ const say = (k, v) => `${v < 0 ? '−' : '+'}${STAT[k][1] ? Math.round(Math.abs(
 export function itemLines(it, worn = 0) {
   const m = temperMul(it),
     L = [];
-  if (it.dmg) L.push({ kind: 'base', text: `${Math.round(it.dmg[0] * m)} to ${Math.round(it.dmg[1] * m)} ${SLOTS === bows.SLOTS ? 'bow' : 'sword'} damage` });
+  if (it.dmg) L.push({ kind: 'base', text: `${Math.round(it.dmg[0] * m)} to ${Math.round(it.dmg[1] * m)} ${SLOTS === bows.SLOTS ? 'bow' : SLOTS === bells.SLOTS ? 'bell' : 'sword'} damage` });
   if (it.arm) L.push({ kind: 'base', text: `${Math.round(it.arm * m)} armour` });
   for (const k in it.imp || {}) L.push({ kind: 'imp', k, v: it.imp[k], text: say(k, it.imp[k]) });
   if (it.trophy) {
@@ -689,6 +707,11 @@ function finishStats(s, blade, lvl, factors) {
   s.evade = Math.min(0.35, s.evade);
   if (s.naked) s.armour = 0;
   s.life = Math.round(s.life * (1 + s.lifep));
+  // Reserve the same fraction after every other bonus, even with Perpetual Motion.
+  if (s.fourth) {
+    s.reserved = Math.round(s.life / 4);
+    s.life -= s.reserved;
+  }
   // Naked to the Sky always multiplies sword hits, including outside a combo.
   s.dps = ((s.min + s.max) / 2) * (1 + s.inc) * (1 + s.crit * (0.5 + s.critd)) * (1 + s.aspd) * 2.2 * (s.naked ? 1.4 : 1) * (s.quiver ? .8 : 1);
   // a single figure for comparing sets of gear, counting what the damage number cannot show

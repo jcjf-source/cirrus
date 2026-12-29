@@ -221,6 +221,7 @@ export const Encounters = (Base) =>
         this.muster(rest, here, p.x + Math.sin(a + side) * d, p.z + Math.cos(a + side) * d, { pack });
         sfx('choir');
         this.after(1.5, () => this.tip('swarm', this.quiver ? 'Use In Flight, then Recall through the crowd' :
+          this.bell ? 'Three lit masks make Last Rites ring twice through the crowd' :
           'They come in crowds. Whirl through them'));
       } else {
         this.muster(w, here, p.x + Math.sin(a) * d, p.z + Math.cos(a) * d);

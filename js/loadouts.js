@@ -2,7 +2,7 @@
 // updates every build that wears it. The active hero owns all referenced ids.
 import { SLOTS, BAG_SIZE, SKILLS, TALENTS, starNear, skillsFor } from './data.js';
 import { compatible } from './fragments.js';
-import { huntPath, savedPath, validPath } from './hunting_skills.js';
+import { HUNT, huntPath, savedPath, validPath } from './hunting_skills.js';
 
 export const BUILD_SLOTS = 6;
 export const BUILD_PARTS = { all: 'Full build', gear: 'Gear', stars: 'Stars', skills: 'Skills' };
@@ -24,7 +24,7 @@ function connected(stars) {
 export function validBuild(b, hero) {
   const book = hero ? skillsFor(hero) : SKILLS;
   if (!object(b) || !slotOK(b.index) || typeof b.name !== 'string' || !b.name || buildName(b.name) !== b.name) return false;
-  if (!validPath(b, !!book.fissure.action)) return false;
+  if (!validPath(b, book === HUNT)) return false;
   if (!object(b.gear) || !Object.hasOwn(b.gear, 'sword') ||
       !Object.entries(b.gear).every(([slot, id]) => Object.hasOwn(SLOTS, slot) && Number.isSafeInteger(id) && id >= 0)) return false;
   if (!Array.isArray(b.stars) || !connected(b.stars) || !object(b.mods) ||
@@ -53,7 +53,7 @@ export function buildConflict(hero) {
   const slot = Object.keys(hero.gear).find(slot =>
     spares.some(it => it.slot === slot && it.id === hero.gear[slot].id));
   if (!slot) return '';
-  const action = slot === 'sword' ? 'Equip a different greatsword' : 'Change or unequip this piece';
+  const action = slot === 'sword' ? 'Equip a different ' + SLOTS.sword.toLowerCase() : 'Change or unequip this piece';
   return `${SLOTS[slot]} · Two pieces share the same item number. ${action} before saving the build.`;
 }
 

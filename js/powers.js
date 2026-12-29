@@ -7,8 +7,7 @@ import { sfx } from './audio.js';
 import { syncWarning } from './attack_shapes.js';
 import { pulses } from './combat_timing.js';
 import * as D from './data.js';
-import { bowSlot } from './hunting_skills.js';
-import { BLOOD_COST, dodgeRate, flaskFactor, nightPower, passiveFactor, skillCooldown, skillCost } from './skill_rules.js';
+import { actionSlot, BLOOD_COST, dodgeRate, flaskFactor, nightPower, passiveFactor, skillCooldown, skillCost } from './skill_rules.js';
 import { bleedPower, drinkStars, extendRoar, lowLife, payToll, restoreDodge, severBleed, shortenSkills, starFactor, sureSwing } from './star_combat.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
 import { signatureDamage, signatureHit, signatureKill, signatureFire, signatureLand, signatureBuffs } from './signature_powers.js';
@@ -46,10 +45,10 @@ export const Powers = (Base) =>
 
     /* ---------- paying for skills ---------- */
     costOf(id) {
-      return skillCost(this.st, this.quiver ? bowSlot(id) : id);
+      return skillCost(this.st, actionSlot(this, id));
     }
     cdOf(id) {
-      return skillCooldown(this.st, this.quiver ? bowSlot(id) : id);
+      return skillCooldown(this.st, actionSlot(this, id));
     }
     canPay(id) {
       const c = this.costOf(id);
@@ -77,6 +76,7 @@ export const Powers = (Base) =>
     }
     onDrink() {
       const roar = this.p.roar || 0;
+      if (this.st.libation) this.bell.earn();
       if (drinkStars(this.st, this.p)) {
         this.fx.roar(this.p.x, this.p.z, 4);
         sfx('roar', 0.65);
@@ -155,6 +155,7 @@ export const Powers = (Base) =>
       if (crit && s.myth.verdict && this.time > (w.verdict || 0)) {
         w.verdict = this.time + 1;
         if (this.quiver) this.quiver.verdict(e);
+        else if (this.bell) this.bell.verdict(e);
         else this.skySword(e.x, e.z, 2.4, 2.4, 2, 0.3, { credit: 'verdict' });
       }
     }
@@ -213,7 +214,7 @@ export const Powers = (Base) =>
       }
       if (src === 'leap' && m.leap === 'hunt') p.cds.leap = 0;
       if (src === 'blink') restoreDodge(s, p);
-      if ((this.quiver ? src === 'whirl' : p.act?.id === 'whirl') && this.worn('storm', 3)) p.um = Math.min(100, p.um + (e.horde ? 1.5 : 10));
+      if ((this.quiver || this.bell ? src === 'whirl' : p.act?.id === 'whirl') && this.worn('storm', 3)) p.um = Math.min(100, p.um + (e.horde ? 1.5 : 10));
       if (e.elite && s.myth.gifts) {
         w.gift = { id: e.elite.id, name: e.elite.name, t: 20 };
         w.giftT = 0;
@@ -355,7 +356,7 @@ export const Powers = (Base) =>
         this.fx.crest(p.x, p.z, 3.2, 0.6, 1.7, VIOLET, 0xffe6b0, { dur: 0.34, lean: -0.4 });
         this.fx.sparks(p.x, 1.2, p.z, 16, GILT, 13);
       }
-      if (s.myth.hourglass && (this.quiver || id !== 'whirl')) {
+      if (s.myth.hourglass && (this.quiver || this.bell || id !== 'whirl')) {
         shortenSkills(p, id, this.s.mods.leap === 'twice' && this.cdOf('leap'));
       }
     }
@@ -367,7 +368,7 @@ export const Powers = (Base) =>
         s = this.st,
         md = this.s.mods[a.id];
       if (a.id === 'attack' && a.n < 2 && s.myth.horizon) this.crescent(f, a.n ? 1 : -1);
-      if (a.bow) {
+      if (a.bow || a.bell) {
         if (a.id === 'roar') {
           if (s.secondwind) restoreDodge(s, p);
           if (md === 'encore') {
@@ -420,6 +421,7 @@ export const Powers = (Base) =>
       }
       if (this.worn('condemned', 4)) {
         if (this.quiver) this.quiver.rayBurst(4, 1.26, 'fissure');
+        else if (this.bell) this.bell.area({ x: p.x, z: p.z }, 4.6, 2.4, { src: 'fissure', proc: 1 });
         else for (let k = 0; k < 4; k++) this.fissure(this.hero.face + (k * TAU) / 4, 0.6, p.x, p.z);
       }
     }
@@ -663,10 +665,11 @@ export const Powers = (Base) =>
         p = this.p;
       if (!w || !p) return L;
       if (this.boss?.riposte > 0) L.push({ id: 'riposte', name: 'Riposte', t: this.boss.riposte });
-      else if (p.sure && p.sureT > 0) L.push({ id: 'attack', name: this.quiver ? 'Next shot is critical' : 'Next sword swing is critical', t: p.sureT });
+      else if (p.sure && p.sureT > 0) L.push({ id: 'attack', name: this.quiver ? 'Next shot is critical' : this.bell ? 'Next bell swing is critical' : 'Next sword swing is critical', t: p.sureT });
       if (this.st.thread && p.cleanT > 0) L.push({ id: 'star-key-dK2', name: 'Dodge refunded', n: '+1' });
       signatureBuffs(this, L);
-      if (p.roar > 0) L.push({ id: 'roar', name: this.quiver ? 'Focus' : 'Crowd’s Roar', t: p.roar });
+      if (p.roar > 0) L.push({ id: 'roar', name: this.quiver ? 'Focus' : this.bell ? 'Fervour' : 'Crowd’s Roar', t: p.roar });
+      if (this.bell?.witness) L.push({ id: 'chain', name: 'False Witness', t: this.bell.curse.until - this.time });
       if (this.st.payback && w.payback > this.time) L.push({ id: 'star-arm-c', name: 'Payback', t: w.payback - this.time });
       if (this.st.moonlit && w.moonlit > this.time) L.push({ id: 'star-arm-e', name: 'Moonlit Steel', t: w.moonlit - this.time });
       if (this.st.eclipse && lowLife(this.st, p)) L.push({ id: 'star-key-eK', name: 'Total Eclipse' });

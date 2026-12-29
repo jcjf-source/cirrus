@@ -291,6 +291,28 @@ button:disabled {
   display: grid;
   gap: 3px;
 }
+#bars:has(.souls) { align-self: flex-start; gap: 1px; min-width: 0; }
+.souls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 23px;
+  height: 19px;
+  color: #53444a;
+  background: linear-gradient(90deg,#120c16d9 0 72px,transparent 135px);
+}
+.souls svg { width: 15px; height: 18px; stroke: #b48e73; filter: drop-shadow(0 1px 1px #130d17); }
+.souls svg:first-child { transform: rotate(-12deg); }
+.souls svg:nth-child(3) { transform: rotate(12deg); }
+.souls .ivory { color: #ffefca; filter: drop-shadow(0 0 3px #ffca6899); }
+.souls .red { color: #ff574d; filter: drop-shadow(0 0 3px #ff3232bf); }
+.souls .red path:first-child { stroke: #ffb894; }
+.souls svg:not(.red) .cut { display: none; }
+.souls svg:not(.ivory, .red) path:first-child { stroke: #bb9e87; stroke-width: 3; }
+.souls i { width: 6px; height: 6px; background: #2b2028; border: 1px solid #aa8b65; transform: rotate(45deg); }
+.souls i:first-of-type { margin-left: 4px; }
+.souls i.lit { background: #ffe4a0; border-color: #fff0bf; box-shadow: 0 0 4px #ffba59; }
+#skills .double-peal:not(.lock, .dry) .art { filter: drop-shadow(0 0 6px #ffc572); }
 /* a gilded trough with cut corners; the fill slides so its bright tip keeps its shape */
 .bar {
   position: relative;
@@ -320,6 +342,15 @@ button:disabled {
 }
 .hp .v {
   background: linear-gradient(90deg, #0000 calc(100% - 3px), #f0b0a8 0), linear-gradient(#c0404a, var(--blood) 48%, #560e18);
+}
+/* The fill and its lagging edge both stop at the usable life cap. */
+.hp.reserved i { right: 25%; }
+.hp.reserved > div::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 75%;
+  border-left: 1px solid #f8d984;
+  background: repeating-linear-gradient(-55deg, #392727 0 3px, #846044 3px 4px, #29151d 4px 6px);
 }
 .um {
   margin-right: 16px;

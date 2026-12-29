@@ -1,6 +1,6 @@
 // Derive the same permanent sheet for worn gear, one candidate or a saved
 // build. Never swap the live character just to get a comparison.
-import { SETS, ORDER, SKILLS, STAT, MYTHICS, TALENTS, itemLines, levelStats, statsOf, temperMul, armourAt } from './data.js';
+import { SETS, ORDER, SKILLS, STAT, MYTHICS, TALENTS, itemLines, levelStats, statsOf, temperMul, armourAt, className, weaponName } from './data.js';
 import { SIGNATURES } from './spoils.js';
 import { huntsman, HUNT_PATHS, huntPath, huntRank, techniqueOf } from './hunting_skills.js';
 import { fragmentInfo, omenName } from './fragments.js';
@@ -43,7 +43,7 @@ function breakdown(hero, stats) {
   const base = levelStats(hero.lvl);
   add('life', 'Level ' + hero.lvl, base.life);
   add('inc', 'Level ' + hero.lvl, base.inc);
-  add('crit', hero.job === 'huntsman' ? 'Huntsman' : 'Gladiator', base.crit);
+  add('crit', className(hero), base.crit);
   add('critd', 'Base multiplier', 1.5 + base.critd, '×');
   for (const item of Object.values(hero.gear)) {
     for (const line of itemLines(item)) {
@@ -55,13 +55,14 @@ function breakdown(hero, stats) {
     if (item.arm) add('armour', item.name + ' · base', Math.round(item.arm * temperMul(item)));
     if (item.dmg) {
       const text = item.dmg.map(v => format(v * temperMul(item))).join('–');
-      (byKey.dmg ??= []).unshift({ from: item.name + ' · blade', text });
+      (byKey.dmg ??= []).unshift({ from: item.name + ' · ' + (hero.job === 'gladiator' ? 'blade' : weaponName(hero).toLowerCase()), text });
     }
   }
   for (const set of SETS) for (const row of set.rows) {
     if (stats.sets[set.id] >= row.n) collect(row.st, set.name + ' (' + row.n + ')');
   }
   for (const k of Object.keys(hero.talents)) collect(TALENTS[k].st, TALENTS[k].name);
+  if (stats.reserved) add('life', TALENTS.dK.name + ' · reserved', -stats.reserved);
   return byKey;
 }
 
@@ -89,7 +90,7 @@ export function activePowers(hero, stats) {
   }
   for (const k of Object.keys(hero.talents)) {
     const t = TALENTS[k];
-    if (t.key || t.st?.stormeye || t.st?.payback || t.st?.moonlit || t.st?.footfall ||
+    if (t.key || t.st?.stormeye || t.st?.payback || t.st?.moonlit || t.st?.footfall || t.st?.libation || t.st?.secondKnell ||
         t.st?.secondwind || t.st?.deepcut || t.st?.lifeline || t.st?.rollgain || t.st?.toast || t.st?.roargain || t.st?.combo)
       add('star.' + k, t.name, t.text);
   }
@@ -113,7 +114,7 @@ export function heroSheet(hero, threat) {
     const lines = (sources[id] || [id]).flatMap(k => byKey[k] || []);
     (groups[title] ??= {})[id] = { label, value, unit, note, lines };
   };
-  const bow = hero.job === 'huntsman', offence = bow ? 'Bow' : 'Sword', defence = 'Survival', speed = 'Movement and resources', bonus = 'Conditional damage';
+  const bow = hero.job === 'huntsman', offence = weaponName(hero), defence = 'Survival', speed = 'Movement and resources', bonus = 'Conditional damage';
   row(offence, 'dps', 'Estimated ' + offence.toLowerCase() + ' DPS', Math.round(s.dps), '', 'Based on average weapon damage, attack speed and critical hits.' +
     (s.quiver ? ' Includes the 20% shot penalty from Deep Quiver.' : '') +
     (s.naked ? ' Includes the 40% bonus from Naked to the Sky.' : '') + ' Combos, powers and enemy defences vary in combat.');
@@ -125,7 +126,7 @@ export function heroSheet(hero, threat) {
   row(offence, 'critFactor', 'Critical multiplier', 1.5 + s.critd, '×');
   row(offence, 'echo', bow ? 'Double shot chance' : 'Double swing chance');
   row(offence, 'area', 'Area bonus');
-  row(defence, 'life', 'Maximum life', s.life, '', 'Flat bonuses apply before percentage bonuses.');
+  row(defence, 'life', 'Maximum life', s.life, '', s.fourth ? 'The Fourth Voice reserves 25% after all life bonuses.' : 'Flat bonuses apply before percentage bonuses.');
   row(defence, 'armour', 'Armour', s.armour, '', s.naked ? 'Naked to the Sky removes all armour.' : '');
   row(defence, 'reduction', 'Armour reduction', s.armour / (s.armour + armourAt(threat)), '%',
     'At Threat ' + (threat + 1) + ', ' + Math.round(armourAt(threat)) + ' armour halves a hit. Other defences apply separately.');

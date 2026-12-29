@@ -1312,7 +1312,8 @@ const MOVES = {
   clash(g, e, c) {
     const p = g.p,
       i = g.in;
-    g.tip('duelclash', g.quiver ? 'Hold attack in the path of the blow to brace with your bow' : 'Swing into the great blow to lock blades');
+    g.tip('duelclash', g.quiver ? 'Hold attack in the path of the blow to brace with your bow' :
+      g.bell ? 'Swing the bell into the great blow, then hold attack' : 'Swing into the great blow to lock blades');
     hits(g, e, c, [
       {
         b: 'over',
