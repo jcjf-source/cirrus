@@ -238,7 +238,7 @@ export function build(c) {
   c.medal(...W(0, -33), 4.2); put('hallLotus', -3.7, -28.7, NORTH, 1); solid(-3.7, -28.7, 1.6); for (const s of SIDES) { put('lampNiche', s * 6.2, -33, s < 0 ? EAST : WEST, 0.8); solid(s * 6.4, -33, 2); put('hallHeapBig', s * 3.2, -37.6, R(TAU), 1.1); solid(s * 3.2, -37.6, 0.9); } for (const s of SIDES) { put('lampCandelabra', s * 5, -36.6, NORTH, 1.1); solid(s * 5, -36.6, 0.4); lantern(s * 5, -30); }
 
   // smoke and the glow of all those flames round the tower
-  { for (const [u, v, k] of [[1955, 300, 5], [1955, 420, 8], [1955, 540, 13], [1860, 620, 11], [2050, 620, 11]]) { const [X, Z] = at.away(u, 106); c.halo(X, at.height(X, Z, v), Z, k * 2, 0xa0601e); } for (const [u, v, k] of [[1990, 235, 5], [2020, 180, 5], [2040, 120, 5],]) { const [X, Z] = at.away(u, 118); c.halo(X, at.height(X, Z, v), Z, k * 2, 0x8a7668); } }
+  { for (const [u, v, k] of [[1955, 300, 5], [1955, 420, 8], [1955, 540, 13], [1860, 620, 11], [2050, 620, 11]]) { const [X, Z] = at.away(u, 106); c.halo(X, at.height(X, Z, v), Z, k * 2, 0x7c4c10); } for (const [u, v, k] of [[1990, 235, 5], [2020, 180, 5], [2040, 120, 5],]) { const [X, Z] = at.away(u, 118); c.halo(X, at.height(X, Z, v), Z, k * 2, 0x8a7668); } }
   looks(c);
   /* ---- the glass of the lanterns ---- */
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const x = cv.getContext('2d'), g = x.createRadialGradient(32, 78, 3, 32, 72, 74);
@@ -272,7 +272,7 @@ function skin(base, key) {
     // candlelight on old stone is brown, not orange
     float vl = dot(outgoingLight, vec3(.3, .59, .11)), hot = smoothstep(1.5, 4., outgoingLight.r / max(outgoingLight.b, .001)); outgoingLight = mix(outgoingLight, vl * ${wax ? 'vec3(1.05, .985, .90), .8' : 'vec3(1.17, .97, .78), .5'} * hot * (1. - .5 * smoothstep(.12, .5, vl))) / (1. + vigilGain.a * vl);
     outgoingLight /= sqrt(1. + pow(dot(outgoingLight, vec3(.3, .59, .11)) / ${most}, 2.)); // and nothing right under a flame burns out
-    outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.3, .59, .11)) * (vigilAir.y > 0. ? vec3(1.62, .94, .52) : vec3(1.2, .97, .74)), abs(vigilAir.y));
+    outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.3, .59, .11)) * (vigilAir.y > 0. ? vec3(1.62, .94, .52) : vec3(1.2, .97, .74)), abs(vigilAir.y));${/Spire/.test(key) ? ' outgoingLight *= mix(vec3(.56, .46, .28), vec3(1.12, 1.02, .82), smoothstep(.1, .42, dot(outgoingLight, vec3(.3, .59, .11)))); // the tower is dark brown stone under pale wax' : ''}
 ${/^(broken|flags|rings|bands)$/.test(key) ? '{ float n = vp.x * .165 - vp.z * .986, a = abs(vp.x * .986 + vp.z * .165); outgoingLight *= mix(.9, 1., smoothstep(-10., 0., n)) + vec3(.95, .8, .62) * smoothstep(4., 20., n) * smoothstep(64., 58., n) * smoothstep(9., 6., a); }' : ''}
     // the moon stands behind the first arch, and finds the edges that look towards it
     outgoingLight += diffuseColor.rgb * vec3(.10, .145, .215) * pow(max(dot(normal, mat3(viewMatrix) * vec3(-.72, .30, -.62)), 0.), 1.4) * step(0., vigilAir.y);
