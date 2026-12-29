@@ -113,6 +113,7 @@ export function nightStage(w, realm, records, tile) {
         else m.quaternion.setFromAxisAngle(along, d);
       } });
     }
+    return g;
   }
   function flush() {
     if (lamps) skyline(w, place);
@@ -120,7 +121,7 @@ export function nightStage(w, realm, records, tile) {
       const g = scatter(kind, list, null, Infinity);
       illuminate(g);
       if (lamps) kindle(g, propMat('lamps'));
-      visibility.track(g);
+      visibility.track(g, w.setting?.distant?.(kind));
       w.g.add(g);
     }
     groups.clear();
@@ -135,7 +136,9 @@ export function nightStage(w, realm, records, tile) {
   function update(t, camera, steady) {
     if (steady) return;
     for (const m of machines) {
-      if (abs(m.x - camera.position.x) < 55 && abs(m.z - camera.position.z) < 72) m.animate(t);
+      // A balcony seen from the opposite side of the instrument is still
+      // in view. Keep its axle in phase with the attached wheels.
+      if (w.lay.stages || (abs(m.x - camera.position.x) < 55 && abs(m.z - camera.position.z) < 72)) m.animate(t);
     }
   }
   function court(p, plan, S) {

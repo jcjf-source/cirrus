@@ -53,7 +53,7 @@ The address updates when you select a stop, arena or view. Try [the ship graveya
 | [The Halcyon Shelf](http://localhost:8000/?explore=shelf) | Staggered quays, porticoes and projecting gardens |
 | [The Painted Orchards](http://localhost:8000/?explore=orchards) | Two paths through the blossom trellises |
 | [The Thousand Lamps](http://localhost:8000/?explore=lamps) | A continuous candlelit nave with a side chapel |
-| [The Choir Stair](http://localhost:8000/?explore=stair) | Flights of stairs and curved balconies under rose windows |
+| [The Choir Stair](http://localhost:8000/?explore=stair&stage=first-breath&look) | Climb through a pipe organ to a broken rose window |
 | [The Silent Sea](http://localhost:8000/?explore=sea) | Tidal pools, stranded ships and exposed salt flats |
 | [The Court of Hours](http://localhost:8000/?explore=hours) | A clockwork plaza and a choice of routes past the pendulum |
 | [The Ivory Throne](http://localhost:8000/?explore=ivory) | Kneeling armour, the scales and a tiled verdict board |
@@ -64,6 +64,14 @@ The address updates when you select a stop, arena or view. Try [the ship graveya
 | [The Unsetting](http://localhost:8000/?explore=unsetting) | Split approaches to a scorched solar ring |
 
 The [landmark guide](docs/realms/landmarks/README.md#where-to-find-them) links directly to the twelve new models on these walks.
+
+### Climb the Choir Stair
+
+At **First Breath**, follow the brass lines from the compass. The pipe seals lead left to the choir stalls. The bell seals lead right to the [viaduct](http://localhost:8000/?explore=stair&stage=bell-walk&look). Both routes meet at the fan stair. Follow the roses up to [Evensong](http://localhost:8000/?explore=stair&stage=evensong&look) or the wing west to [The Glass Soloist](http://localhost:8000/?explore=stair&stage=glass-soloist&look). Behind the organ, look for a keyboard and a broken comb on the way to [The Rest](http://localhost:8000/?explore=stair&stage=rest&look).
+
+The [twelve stages](docs/realms/lamps-and-choir/README.md#j--the-twelve-stages-of-the-choir-stair) share a single landscape. Use **Map** to find the side passages, or select a stage name to jump to its opening view. **The original walk** and the [original arenas](http://localhost:8000/?explore=stair) are still available.
+
+Choose **Overlook** beside the stage name to see the climb from outside. Try [the open bell](http://localhost:8000/?explore=stair&stage=belfry&look=overlook) and drag down to look up into its mouth. Change stages to compare the vaults. Use the eye button to reset the angle. Move or press **Return** to resume your walk.
 
 ### Try the Thousand Lamps walk prototype
 
@@ -680,6 +688,12 @@ For the scenery check, open a fresh local [Explore session](http://localhost:800
 
 ```js
 console.table(await (await import('./tools/realm-playtest.mjs')).realmPlaytest())
+```
+
+To check just the new climb, open [First Breath](http://localhost:8000/?explore=stair&stage=first-breath) in Explore. The following visits every landing using **Map → Landings → All 28** and walks all 29 crossings in both directions. It checks all twelve Overlook views, the walking camera, footing, stage address and campaign save. The full realm check above includes this walk.
+
+```js
+await (await import('./tools/choir-playtest.mjs')).choirPlaytest()
 ```
 
 For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) session, click **Practice** and run the following in the browser console after `window.cirrus` is ready.

@@ -6,13 +6,14 @@ import { bendAt } from './promenade.js';
 import { walksInOrder, walkRealm, walkSite, walkVoyage, walkUrl, walkStop, stopName } from './explore.js';
 import { lookout } from './lookout.js';
 import { hole } from './props.js';
-import { roomName, stageNow, stagesFor, stageVoyage } from './realm_stages.js';
+import { roomName, stageNow, stageOf, stagesFor, stageVoyage } from './realm_stages.js';
 
 const $ = id => document.getElementById(id);
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const symbol = i => `<span class="walk-number">${i + 1}</span>`;
-// A painted hall names its own rooms.
+// A painted stage names its own rooms.
 const nameOf = (s, P, i) => s.stage ? roomName(stageNow(s), P, i) : stopName(s.realm, P[i], i);
+const altitude = y => (y > 0 ? '+' : '') + Number(y.toFixed(1)) + ' m';
 
 // North is at the top. Use the running world's actual outlines and
 // widths, so a fork or a side chapel can be recognised from either view.
@@ -21,6 +22,7 @@ function floorPlan({ world: { lay: { P, B } }, p, s }, yaw) {
   const limits = key => [Math.min(...P.map(q => q[key] - bound(q))) - 3, Math.max(...P.map(q => q[key] + bound(q))) + 3];
   const [x, u] = limits('x'), [z, v] = limits('z');
   const path = B.map(b => {
+    if (b.outline) return `<polygon points="${b.outline.map(v => v.join(',')).join(' ')}"/>`;
     const a = b.from ?? P[b.a], c = b.to ?? P[b.b];
     const curve = b.bend ? Array.from({ length: 15 }, (_, i) => {
       const { x, z } = bendAt(b.bend, i / 14);
@@ -34,7 +36,9 @@ function floorPlan({ world: { lay: { P, B } }, p, s }, yaw) {
       `<circle r="${q.r}"/>`;
     const near = Math.abs(p.x - q.x) < 8 && Math.abs(p.z - q.z) < 6;
     const baseline = near ? p.z < q.z ? 7.2 : -2.8 : 2.4;
-    return `<g transform="translate(${q.x} ${q.z})" data-step="${i}">
+    const stage = q.stage ? ` data-route="${q.stage}"` : '';
+    const active = q.stage && q.stage === s.hall ? ' class="walk-active"' : '';
+    return `<g transform="translate(${q.x} ${q.z})" data-step="${i}"${stage}${active}>
       <title>${nameOf(s, P, i)}</title>${shape}<text y="${baseline}">${i + 1}</text></g>`;
   }).join('');
   // The arrow shows screen-up in world space. Looking from +X means looking west.
@@ -53,9 +57,9 @@ function moveTo(g, ui, index) {
   const at = g.world.clampPos({ x: p.x + ex, z: p.z + ez });
   Object.assign(g.p, at, { vx: 0, vz: 0, mx: 0, mz: 0, act: null, moving: 0 });
   g.look.set(at.x, 0, at.z - 1.5);
-  g.hero.root.position.set(at.x, 0, at.z);
   g.rise = g.world.lay.ground?.(at.x, at.z) ?? 0;
-  g.hero.face = Math.PI;
+  g.hero.root.position.set(at.x, g.rise, at.z);
+  g.hero.face = Math.PI + (p.stage ? ui.walk.camera.yaw : 0);
   g.hero.lift = g.hero.spin = g.leadX = g.leadZ = 0;
   g.stood = g.here = index;
 }
@@ -65,16 +69,21 @@ export function explorePanel(g, ui) {
   let paused = false, last, timer, hidden = false;
   const caption = $('walk-caption');
   // The stages of this realm, one tap away. The first entry is the realm's own walk.
-  const stages = $('walk-stage');
-  let listed;
-  function hint(label, force = false) {
+  const stages = $('walk-stage'), overview = $('walk-overlook');
+  let listedRealm;
+  function hint(label, force = false, guide) {
     if (!label || hidden && !force) return;
     clearTimeout(timer);
     caption.textContent = label;
+    if (guide) {
+      const line = document.createElement('small');
+      line.textContent = guide;
+      caption.append(' ', line);
+    }
     caption.classList.add('show');
-    timer = setTimeout(() => caption.classList.remove('show'), 2800);
+    timer = setTimeout(() => caption.classList.remove('show'), guide ? 4500 : 2800);
   }
-  const camera = g.exploring && lookout(g, ui, $('walk-look'), hint, () => setUrl(), hole);
+  const camera = g.exploring && lookout(g, ui, $('walk-look'), hint, () => { updateBar(); setUrl(); }, hole);
   const atTitle = () => g.mode === 'title';
   const here = () => g.world.platformAt(g.p.x, g.p.z);
   const close = () => {
@@ -91,37 +100,83 @@ export function explorePanel(g, ui) {
   const updateBar = () => {
     const realm = walkRealm(g.s.realm);
     $('walk-name').textContent = realm.name;
-    if (listed !== realm.id) {
-      listed = realm.id;
-      stages.replaceChildren(new Option('The full walk', ''), ...stagesFor(listed).map(s => new Option(s.title, s.slug)));
+    if (listedRealm !== g.s.realm) {
+      listedRealm = g.s.realm;
       stages.hidden = false;
+      stages.replaceChildren(new Option(listedRealm === 'stair' ? 'The original walk' : 'The full walk', ''), ...stagesFor(listedRealm).map(s => new Option(s.title, s.slug)));
     }
     stages.value = stageNow(g.s)?.slug ?? '';
-    $('walk-view').setAttribute('aria-pressed', g.practice.wide);
-    $('walk-view').textContent = g.practice.wide ? 'Close view' : 'Wide view';
+    const outside = camera.overlooking;
+    overview.hidden = !g.world.lay.view?.overlook;
+    overview.textContent = outside ? 'Return' : 'Overlook';
+    overview.classList.toggle('returning', outside);
+    overview.title = outside ? 'Return to your walking view' : 'See this stage from outside';
+    const mode = $('walk-view'), eye = $('walk-look');
+    mode.setAttribute('aria-pressed', outside ? camera.closer : g.practice.wide);
+    mode.textContent = outside ? camera.closer ? 'Zoom out' : 'Zoom in' : g.practice.wide ? 'Close view' : 'Wide view';
+    mode.title = (outside ? 'Zoom' : 'Change view') + ' · ' + ui.shortcut('wide');
+    const label = outside ? 'Reset overlook' : 'Look around';
+    eye.setAttribute('aria-label', label);
+    eye.title = label + (ui.keyActions.has('KeyL') ? '' : ' · L');
   };
   const setUrl = (index = g.world.lay.P.indexOf(last)) => {
-    const at = index === g.bossAt ? 'arena' : index > 0 ? index + 1 : undefined;
-    history.replaceState(null, '', walkUrl(g.s.realm, g.s.boss, at, g.practice.wide, camera.active, g.s.job, stageNow(g.s)?.slug));
+    const at = index < 0 || index === g.world.lay.start ? undefined :
+      index === g.bossAt ? 'arena' : (index || stageNow(g.s)) ? index + 1 : undefined;
+    const look = camera.overlooking ? 'overlook' : camera.active;
+    const url = walkUrl(g.s.realm, g.s.boss, at, g.practice.wide, look, g.s.job, stageNow(g.s)?.slug);
+    if (location.search !== url) history.replaceState(null, '', url);
   };
+  // The stages of the Choir Stair share one physical world. Crossing a landing changes the
+  // address and camera preset, never the crew, the world or the live camera.
+  function enterStage(slug) {
+    const lay = g.world.lay;
+    if (!lay.selectStage?.(lay, slug)) return false;
+    g.s.hall = slug;
+    g.s.node = stageOf(g.s.realm, slug).node;
+    g.s.boss = lay.court || null;
+    g.bossAt = lay.court ? lay.start : -1;
+    updateBar();
+    return true;
+  }
+  function jump(index) {
+    const p = g.world.lay.P[index];
+    if (p?.stage && p.stage !== g.s.hall) enterStage(p.stage);
+    moveTo(g, ui, index);
+    updateBar();
+  }
   const update = () => {
     if (g.leaving || g.paused || g.mode !== 'play') return;
+    // A roll can start without a direction key or stick movement.
+    if (camera.overlooking && (g.in.mx || g.in.my || g.p.act?.id === 'dodge')) camera.overlook(false);
+    if (!camera.active) {
+      // The fixed cameras also need to clear the correct storey.
+      if (g.world.lay.stages) hole.value.set(1.6, 1, g.rise || 0);
+      else hole.value.set(1, .88, 0);
+    }
     const i = here(), stop = g.world.lay.P[i];
     if (!stop || stop === last) return;
     last = stop;
+    if (stop.stage) {
+      if (stop.stage !== g.s.hall) enterStage(stop.stage);
+      setUrl(i);
+      hint(stopName(g.s.realm, stop, i) + ' · ' + altitude(stop.y), false, stop.guide);
+      return;
+    }
     hint(stop.boss && !stageNow(g.s) ? BOSSES[g.s.boss].name : nameOf(g.s, g.world.lay.P, i));
   };
   // stage: one of the stages of the realm, in place of a walk through all of it
   async function change(node, arena, stage) {
     if (!node || g.leaving) return;
     if (!g.exploring || atTitle()) {
-      location.assign(walkUrl(node.realm, node.boss, null, false, false, g.s.job));
+      location.assign(walkUrl(node.realm, node.boss, null, false, false, g.s.job, stage));
       return;
     }
     close();
     ui.drop();
-    const staged = stageNow(g.s);
-    if (stage ? staged?.slug !== stage || g.s.realm !== node.realm : staged || g.s.node !== node.id) {
+    const outside = stage && camera.overlooking, staged = stageNow(g.s);
+    if (stage && node.realm === g.s.realm && enterStage(stage)) {
+      camera.start();
+    } else if (stage ? staged?.slug !== stage || g.s.realm !== node.realm : staged || g.s.node !== node.id) {
       // Keep the same framing when comparing a realm's five arenas.
       const entering = g.s.realm !== node.realm;
       const ready = await g.depart(stage ? stageVoyage(g.account, node.realm, stage) : walkVoyage(g.account, node));
@@ -135,9 +190,9 @@ export function explorePanel(g, ui) {
       g.practice.preview = node;
     }
     const index = arena ? g.world.lay.start ?? g.bossAt : 0;
-    moveTo(g, ui, index);
-    updateBar();
+    jump(index);
     update();
+    if (outside) camera.overlook(true);
     setUrl(index);
   }
   function realms() {
@@ -151,19 +206,33 @@ export function explorePanel(g, ui) {
           ['up', 'left', 'down', 'right'].map(id => ui.shortcut(id)).join(' ') + ' · Drag to look around</span>'}</footer>`;
   }
   function map() {
-    const i = here(), { P } = g.world.lay;
-    return `<div class="walk-guide">
+    const i = here(), { P, rooms, stages } = g.world.lay;
+    function landing(p, k) {
+      const other = rooms && !rooms.includes(k) ? ' class="walk-away"' : '';
+      const current = k === i ? ' aria-current="location"' : '';
+      const height = rooms ? `<span class="walk-height">${altitude(p.y)}</span>` : '';
+      return `<button data-step="${k}"${current}${other}>${symbol(k)}${nameOf(g.s, P, k)}${height}</button>`;
+    }
+    function stageButton(s) {
+      const route = stages?.get(s.slug);
+      const numbers = route?.rooms;
+      const span = numbers ? `<span class="walk-span">${numbers[0]+1}–${numbers.at(-1)+1}</span>` : '';
+      const current = s === stageNow(g.s) ? ' aria-current="true"' : '';
+      return `<button data-hall="${s.slug}"${current}>${span}${s.title}</button>`;
+    }
+    return `<div class="walk-guide${rooms ? ' walk-climb' : ''}">
         ${floorPlan(g, camera.yaw)}
-        <section><h3>Travel to</h3>
-          ${P.map((p, k) => `<button data-step="${k}" ${k === i ? 'aria-current="location"' : ''}>
-            ${symbol(k)}${nameOf(g.s, P, k)}</button>`).join('')}
+        <section class="walk-landings">${rooms ? `
+          <h3>Landings<button data-index aria-expanded="false" aria-controls="walk-stops">All ${P.length}</button></h3>
+          <div id="walk-stops">${P.map(landing).join('')}</div>` :
+          `<h3>Travel to</h3>${P.map(landing).join('')}`}
         </section>
-        <section><h3>Boss arenas</h3>
+        <section class="walk-courts"><h3>${rooms ? 'Original arenas' : 'Boss arenas'}</h3>
           ${REGIONS[g.s.realm].filter(n => n.boss).map(n => `<button data-court="${n.boss}"
             ${n.id === g.s.node && !stageNow(g.s) ? 'aria-current="true"' : ''}>${BOSSES[n.boss].name}</button>`).join('')}
         </section>
-        <section class="walk-stages"><h3>Stages</h3>
-          ${stagesFor(g.s.realm).map(s => `<button data-stage="${s.slug}" ${s === stageNow(g.s) ? 'aria-current="true"' : ''}>${s.title}</button>`).join('')}
+        <section class="walk-stages"><h3>${g.s.realm === 'stair' ? 'The climb' : 'Stages'}</h3>
+          ${stagesFor(g.s.realm).map(stageButton).join('')}
         </section>
       </div>
       <footer><span class="walk-tip">Choose a stop to jump there. The blue dot is you.</span>
@@ -178,10 +247,24 @@ export function explorePanel(g, ui) {
     inside.innerHTML = isMap ? map() : realms();
     if (isMap) {
       const guide = inside.querySelector('.walk-guide');
+      // Every stop also has a full-size button. In the index the plan
+      // can use the width of a phone, with no tiny targets required.
+      const expand = guide.querySelector('[data-index]');
+      if (expand) expand.onclick = () => {
+        const all = guide.classList.toggle('walk-index');
+        expand.setAttribute('aria-expanded', all);
+        expand.textContent = all ? 'This stage' : 'All ' + g.world.lay.P.length;
+        book.scrollTop = 0;
+      };
       const mark = e => {
-        const item = e.target.closest('[data-step]');
-        for (const el of guide.querySelectorAll('[data-step]'))
-          el.classList.toggle('marked', item?.dataset.step === el.dataset.step);
+        const item = e.target.closest('[data-step], [data-hall]')?.dataset;
+        const route = item?.route ?? item?.hall;
+        for (const el of guide.querySelectorAll('[data-step], [data-hall]')) {
+          const { step, hall, route: stage } = el.dataset;
+          const match = (step != null && step === item?.step) ||
+            (route && (route === hall || (route === stage && item?.hall)));
+          el.classList.toggle('marked', !!match);
+        }
       };
       guide.onpointerover = guide.onfocusin = mark;
       guide.onpointerleave = guide.onfocusout = () => guide.querySelectorAll('.marked').forEach(el => el.classList.remove('marked'));
@@ -205,15 +288,16 @@ export function explorePanel(g, ui) {
       controls(true);
       return;
     }
-    const item = e.target.closest('[data-step], [data-realm], [data-court], [data-stage], [data-realms]');
+    const item = e.target.closest('[data-step], [data-realm], [data-court], [data-hall], [data-realms]');
     if (!item) return;
-    const { step, realm, court, stage } = item.dataset;
-    if (stage) change(walkSite(g.s.realm), true, stage);
+    const { step, realm, court, hall } = item.dataset;
+    if (hall) change(walkSite(g.s.realm), true, hall);
+    else if (realm === 'stair') change(walkSite(realm), true, stagesFor(realm)[0].slug);
     else if (realm && g.exploring && g.s.realm === realm && !stageNow(g.s)) close();
     else if (realm) change(walkSite(realm), false);
     else if (court) change(walkSite(g.s.realm, court), true);
     else if (step !== undefined) {
-      moveTo(g, ui, Number(step));
+      jump(Number(step));
       setUrl(Number(step));
       close();
       update();
@@ -246,8 +330,7 @@ export function explorePanel(g, ui) {
   $('walk-name').onclick = () => open();
   $('walk-name').title = 'Explore realms · Esc';
   $('walk-chart').title = 'Map · ' + ui.shortcut('chart');
-  $('walk-view').title = 'Change view · ' + ui.shortcut('wide');
-  $('walk-look').title = 'Look around' + (ui.keyActions.has('KeyL') ? '' : ' · L');
+  overview.onclick = () => camera.overlook();
   stages.onchange = async () => {
     const slug = stages.value;
     stages.blur(); // or the keys that move the hero would pick stages
@@ -257,8 +340,11 @@ export function explorePanel(g, ui) {
   };
   $('walk-chart').onclick = () => open('map');
   $('walk-view').onclick = () => {
-    camera.reset();
-    g.practice.wide = !g.practice.wide;
+    if (camera.overlooking) camera.toggleZoom();
+    else {
+      camera.reset();
+      g.practice.wide = !g.practice.wide;
+    }
     updateBar();
     setUrl();
   };
@@ -269,11 +355,15 @@ export function explorePanel(g, ui) {
       bar.hidden = false;
       updateBar();
       const params = new URLSearchParams(location.search);
-      const index = walkStop(params.get('at'), g.world.lay.P);
-      if (index >= 0) moveTo(g, ui, index);
-      else if (stageNow(g.s)) moveTo(g, ui, g.world.lay.start ?? g.bossAt);
-      update();
+      const lay = g.world.lay;
+      if (lay.selectStage) enterStage(g.s.hall);
+      const at = params.get('at');
+      const index = lay.selectStage && at === 'arena' ? g.bossAt : walkStop(at, lay.P);
       if (params.has('look') || stageNow(g.s)) camera.start();
+      if (index >= 0) jump(index);
+      else if (stageNow(g.s)) jump(lay.start ?? g.bossAt);
+      update();
+      if (params.get('look') === 'overlook' && lay.view?.overlook) camera.overlook(true);
     },
   };
 }

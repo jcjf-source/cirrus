@@ -130,6 +130,26 @@ test('a raised painted hall opens the scenery at the walker’s height and reset
   assert.deepEqual(hole.value.toArray(), [1, .88, 0]);
 });
 
+test('the camera lets go of a painted view when a crossing puts up a world with fewer rooms', () => {
+  const cam = new PerspectiveCamera(55, 1.6, .1, 100);
+  const shot = { eye: { x: 0, y: 6, z: 14 }, yaw: 0, fov: 50, shift: .2 };
+  const room = { x: 0, y: 0, z: 0 };
+  const g = {
+    cam, in: { mx: 0, my: 0 }, p: { x: 0, z: 0 }, rise: 0, practice: {},
+    r: { domElement: { addEventListener() {}, classList: { remove() {}, toggle() {} } } },
+    world: { lay: { view: { room: 3, shot, pitch: .3, radius: 17 }, P: [room, room, room, room] }, platformAt: () => 3 },
+  };
+  const camera = lookout(g, { i: {} }, { setAttribute() {} }, () => {}, () => {}, { value: new Vector3() });
+  camera.start();
+  camera.frame(cam);
+  assert.equal(camera.painted, true);
+  g.world = { lay: { P: [room] }, platformAt: () => 0 };
+  camera.frame(cam);
+  assert.equal(camera.painted, false);
+  assert.equal(cam.view?.enabled ?? false, false);
+  assert.ok(cam.position.toArray().every(Number.isFinite));
+});
+
 test('the low camera clears tall scenery behind the walker and returns to the requested distance in open space', () => {
   const p = { x: 5, z: -33 }, tower = { x: 5, z: -21, r: 2.5, h: 14 };
   const view = (s, angle = 0, pitch = .29, distance = 17) => sightDistance(p, s, distance, angle, pitch);

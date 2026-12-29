@@ -447,7 +447,10 @@ export function propMat() {
   mat.customProgramCacheKey = () => 'prop';
   return mat;
 }
-// the wind in it, and the hole in it where the hero stands behind
+// The wind, and the opening where the hero stands behind an obstruction.
+// Pass height to the fragment shader before easing it. Interpolating an
+// already eased value across a tall pier leaves a screen of stone flecks
+// over the walker, even when the camera is far above the pier's foot.
 export function seeThrough(s) {
   s.uniforms.w = wind;
   s.uniforms.hp = hero;
@@ -467,14 +470,14 @@ export function seeThrough(s) {
       #ifdef USE_INSTANCING
         if(hole.x>1.001) stands=instanceMatrix*stands; // in a painted stage: what hangs on a wall goes with the wall
       #endif
-      vTall=smoothstep(.55,1.15,(modelMatrix*stands).y-hole.z);`,
+      vTall=(modelMatrix*stands).y-hole.z;`,
       );
   s.fragmentShader =
     'varying vec3 vHp; varying float vTall; uniform vec3 hole;\n' +
     s.fragmentShader.replace(
       '#include <clipping_planes_fragment>',
       `#include <clipping_planes_fragment>
-    if(vTall>0.&&vViewPosition.z<-vHp.z-.9){ float wide=hole.x*(1.+2.2*(hole.x-1.)*(1.+vViewPosition.z/vHp.z)), k=smoothstep(2.2*wide,1.3*wide,length((vHp.xy/vHp.z-vViewPosition.xy/vViewPosition.z)*vHp.z))*vTall*hole.y; if(k>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }`,
+    if(vTall>.55&&vViewPosition.z<-vHp.z-.9){ float wide=hole.x*(1.+2.2*(hole.x-1.)*(1.+vViewPosition.z/vHp.z)), k=(1.-smoothstep(1.3*wide,2.2*wide,length((vHp.xy/vHp.z-vViewPosition.xy/vViewPosition.z)*vHp.z)))*smoothstep(.55,1.15,vTall)*hole.y; if(k>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }`,
     );
 }
 // The same hole for a light: how much is left (0 to 1) of what burns at `at`, so that no flame hangs where its candle has gone

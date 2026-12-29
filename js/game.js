@@ -64,7 +64,7 @@ import { BellView } from './bell_view.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
 import { walkSite, walkVoyage } from './explore.js';
-import { fetchHall, hallLayout } from './lamp_stages.js';
+import { fetchHall, hallLayout } from './painted_stages.js';
 import { stageVoyage } from './realm_stages.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
@@ -170,7 +170,7 @@ class Core {
       if (walk) {
         this.practice = { ...practiceCrew(walk.boss, new URLSearchParams({ class: params.get('class') || '' })), safe: true, wide: params.has('wide') };
         const { account } = this.practice;
-        Object.assign(account.heroes[account.active], walkVoyage(account, walk), stageVoyage(account, walk.realm, params.get('stage')));
+        Object.assign(account.heroes[account.active], stageVoyage(account, walk.realm, params.get('stage')) ?? walkVoyage(account, walk));
       } else if (this.dev) this.practice = { ...practiceCrew(params.get('dev'), params), wide: params.has('wide') };
       if (this.practice) this.account = this.practice.account;
       else {
@@ -255,7 +255,7 @@ class Core {
   // A failed painting leaves the original props in play until the next visit.
   loadScenery(v, progress) {
     const set = loadSetting(D.PALETTES[v.pal].style);
-    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), v.hall && fetchHall(v.hall), fetchUnlit()], progress);
+    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), v.hall && fetchHall(v), fetchUnlit()], progress);
     // the fallen head lies in the Hall of Thank-Yous, and only where nobody else has furnished it
     const style = D.PALETTES[v.pal].style,
       kinds = voyageLayout(v).P.map((p) => (p.boss ? 'boss' : p.kind)),
@@ -1015,6 +1015,14 @@ class Core {
       }
     }
     this.updatePlayer(pdt);
+    // Ease only the camera at a break in slope. Use simulation time so
+    // a walk at 30 Hz follows the same vertical path as one at 120 Hz.
+    if (this.world.lay.ground) {
+      const floor = this.hero.root.position.y;
+      const from = this.rise ?? floor;
+      this.rise = Math.abs(floor - from) > 2.5 ? floor : damp(from, floor, 16, real);
+      if (!floor && Math.abs(this.rise) < .002) this.rise = 0;
+    } else this.rise = 0;
     this.quiver?.update(dt);
     this.bell?.update();
     this.stain.update(pdt, this.hero, this.p, this.objective?.pools);
@@ -1047,7 +1055,7 @@ class Core {
       g = this.guide();
     if (g) this.wayTo = this.around(g, dt);
     else if (this.bossDead) this.wayA = undefined;
-    this.eclipse.update(!p.dead && !this.cine, p.x, p.z, g ? this.wayTo : null, this.time, real);
+    this.eclipse.update(!p.dead && !this.cine, p.x, p.z, g ? this.wayTo : null, this.time, real, this.world.lay.ground);
     this.shakeV = Math.max(0, this.shakeV - real * 2.4);
     {
       const d = Math.min(0.03, real),
@@ -1119,14 +1127,7 @@ class Core {
   view() {
     const c = this.cam,
       asp = c.aspect;
-    // Some halls of the lamps have floors at several heights (js/hall_plan.js). Only the walker and the camera go up with them.
-    const high = this.mode === 'play' && this.p ? this.world.lay.ground?.(this.p.x, this.p.z) : 0;
-    if (high || this.rise) {
-      this.rise = Math.abs((high || 0) - (this.rise || 0)) > 2.5 ? high || 0 : damp(this.rise || 0, high || 0, 16, 1 / 60);
-      if (!high && Math.abs(this.rise) < 0.002) this.rise = 0;
-      this.hero.root.position.y = this.rise;
-    }
-    const rise = this.rise || 0;
+    const rise = this.mode === 'play' ? this.rise || 0 : 0;
     if (this.mode === 'title') {
       // the gladiator near, the airship behind; tall screens look up to leave the logo its sky
       const t = this.feedback.steady ? 0 : this.time * 0.3,
@@ -1206,8 +1207,8 @@ class Core {
         // the foreground rail. Keep the normal controls and north bearing.
         c.fov = 55 + port * 14;
         const d = Math.max(40, Math.min(63, 30 / asp));
-        c.position.set(this.look.x, 0.88 * d, this.look.z + 0.475 * d);
-        c.lookAt(this.look.x, 0, this.look.z);
+        c.position.set(this.look.x, rise + 0.88 * d, this.look.z + 0.475 * d);
+        c.lookAt(this.look.x, rise, this.look.z);
         c.updateProjectionMatrix();
       } else if (this.practice?.wide) {
         // Keep a fixed view of the whole encounter for checking formations
@@ -1230,16 +1231,16 @@ class Core {
     this.lampT = this.time;
     this.lamps.update(this.world.lamps, this.mode === 'title' ? c.position.x + 4 : this.look.x, this.mode === 'title' ? c.position.z - 16 : this.look.z - 3, this.time, clamp(lt, 0, 0.1));
     const u = this.world.petal;
-    u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5, this.mode === 'title' ? c.position.z - 14 : this.look.z);
-    this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = this.mode === 'play' && !this.cine;
-    if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift + rise, this.p.z); // nothing is seen through in a film
+    u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5 + rise, this.mode === 'title' ? c.position.z - 14 : this.look.z);
+    this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = this.mode === 'play' && !this.cine && !this.ui?.walk?.camera.overlooking;
+    if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift + this.hero.root.position.y, this.p.z); // nothing is seen through in a film
     this.blobs();
     this.swarm.draw(this.foes);
     this.drawHorde();
     if (this.mode === 'title') LIFT.look(0, 0);
     else LIFT.look(this.look.x, this.look.z);
     LIFT.send();
-    this.shade.aim(c, this.mode === 'title' ? this.sun.target.position : this.look);
+    this.shade.aim(c, this.mode === 'title' ? this.sun.target.position : this.look, rise);
     const { far } = this.shade;
     this.world.night?.prepare(c, far.due);
     far.ready();
@@ -1266,7 +1267,7 @@ class Core {
       a[o] = a[o + 10] = r;
       a[o + 5] = a[o + 15] = 1;
       a[o + 12] = x;
-      a[o + 13] = 0.045 + (this.rise || 0);
+      a[o + 13] = 0.045 + this.hero.root.position.y;
       a[o + 14] = z;
     };
     const h = this.hero;

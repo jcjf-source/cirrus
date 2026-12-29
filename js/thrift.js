@@ -6,7 +6,7 @@ import { rel } from './lift.js';
 const COARSE = 0.12; // metres: about as fine as the shadow's own soft edge
 
 // every corner goes to the first one that fell into the same small cube; what has shrunk to nothing is dropped
-function coarse(pos, ix, h, painted = false) {
+function coarse(pos, ix, h, painted = false, sparse = false) {
   const n = pos.length / 3,
     size = 2 ** Math.ceil(Math.log2(n * 2 + 2)),
     mask = size - 1,
@@ -44,6 +44,7 @@ function coarse(pos, ix, h, painted = false) {
     else I.push(a, b, c);
   }
   if (painted) {
+    if (sparse) lastFaces(I, to, P.length / 3);
     // Keep each triangle's own normals and texture coordinates on either
     // side of a seam. Only the positions collapse onto the common cell.
     const out = new Float32Array(pos.length);
@@ -58,23 +59,70 @@ function coarse(pos, ix, h, painted = false) {
   return { P: new Float32Array(P), I };
 }
 
+// At very low detail many different carvings can collapse onto exactly
+// the same triangle. The opaque depth test keeps the last one. Cyclic
+// permutations match, but the reverse winding is a separate visible face.
+function lastFaces(indices, to, n) {
+  if (!Number.isSafeInteger(n * n * n)) return;
+  const seen = new Set();
+  let start = indices.length;
+  for (let i = start - 3; i >= 0; i -= 3) {
+    const a = to[indices[i]], b = to[indices[i + 1]], c = to[indices[i + 2]];
+    const key = a < b && a < c ? (a * n + b) * n + c : b < c ? (b * n + c) * n + a : (c * n + a) * n + b;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    start -= 3;
+    for (let j = 0; j < 3; j++) indices[start + j] = indices[i + j];
+  }
+  if (start) {
+    indices.copyWithin(0, start);
+    indices.length -= start;
+  }
+}
+
+// A near copy shares all attributes but position with its parent. When
+// very few vertices survive it is cheaper to pack just the referenced
+// records, preserving the original quantisation and interleaved strides.
+function packVisible(low, I) {
+  const attrs = Object.entries(low.attributes);
+  const position = low.attributes.position;
+  const vertexBytes = attrs.reduce((sum, [, a]) => sum + a.array.byteLength / a.count, 0);
+  const ids = new Int32Array(position.count).fill(-1);
+  const source = [];
+  for (const i of I) if (ids[i] < 0) {
+    ids[i] = source.length;
+    source.push(i);
+    if (source.length * vertexBytes >= position.array.byteLength) return;
+  }
+  for (const [key, attr] of attrs) {
+    const a = attr.array, stride = attr.isInterleavedBufferAttribute ? attr.data.stride : attr.itemSize;
+    const copy = new a.constructor(stride * source.length);
+    let j = 0;
+    for (const i of source) for (let k = 0; k < stride; k++) copy[j++] = a[i * stride + k];
+    low.setAttribute(key, attr.isInterleavedBufferAttribute
+      ? new T.InterleavedBufferAttribute(new T.InterleavedBuffer(copy, stride), attr.itemSize, attr.offset, attr.normalized)
+      : new T.BufferAttribute(copy, stride, attr.normalized));
+  }
+  for (let i = 0; i < I.length; i++) I[i] = ids[I[i]];
+}
+
 // Distant runs of carved rail or statuary share a lighter copy of their
 // painted model. Both versions are immutable, as are the source paintings.
+export function reducedModel(g, cell, sparse = false) {
+  const { P, I } = coarse(g.attributes.position.array, g.index.array, cell, true, sparse);
+  if (!I.length || I.length >= g.index.count * .75) return null;
+  const low = new T.BufferGeometry();
+  for (const [key, a] of Object.entries(g.attributes)) if (key !== 'position') low.setAttribute(key, a);
+  low.setAttribute('position', new T.BufferAttribute(P, 3));
+  if (sparse) packVisible(low, I);
+  low.setIndex(I);
+  low.userData.keep = g.userData.keep;
+  return low;
+}
 const views = new WeakMap();
 export function distantModel(g) {
   if (!g.userData.keep || !g.index || g.index.count < 2400) return null;
-  if (!views.has(g)) {
-    const { P, I } = coarse(g.attributes.position.array, g.index.array, .053, true);
-    let low = null;
-    if (I.length && I.length < g.index.count * .75) {
-      low = new T.BufferGeometry();
-      for (const [key, a] of Object.entries(g.attributes)) if (key !== 'position') low.setAttribute(key, a);
-      low.setAttribute('position', new T.BufferAttribute(P, 3));
-      low.setIndex(I);
-      low.userData.keep = true;
-    }
-    views.set(g, low);
-  }
+  if (!views.has(g)) views.set(g, reducedModel(g, .053));
   return views.get(g);
 }
 
@@ -115,7 +163,7 @@ function shadowGeometry(g, cell) {
   out.setIndex(new T.BufferAttribute(P.length / 3 > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1));
   return out;
 }
-function figure(m, q = new T.Mesh(shadowGeometry(m.geometry, COARSE), still)) {
+function figure(m, q) {
   q.position.copy(m.position);
   q.quaternion.copy(m.quaternion);
   q.scale.copy(m.scale);
@@ -143,13 +191,13 @@ export function shadowCopies(m) {
   figure(m, q);
 }
 // everything in a group that is big enough to be worth it, one thing at a time
-export function* thrift(group, least = 5000) {
+export function* thrift(group, least = 5000, cell = COARSE) {
   for (const m of [...group.children]) {
     const g = m.geometry;
     // petals and leaves are cut out of their squares by a picture, so they have to cast their own
     if (!m.isMesh || !m.castShadow || m.isInstancedMesh || m.isSkinnedMesh || g.isInstancedBufferGeometry || m.material.transparent || m.material.alphaTest > 0 || m.children.length) continue;
     if (Math.abs(g.drawRange.count) !== Infinity || g.groups.length || (g.index ? g.index.count : g.attributes.position.count) / 3 < least) continue;
-    figure(m);
+    figure(m, new T.Mesh(shadowGeometry(g, cell), still));
     yield;
   }
 }
