@@ -271,10 +271,9 @@ function skin(base, key) {
   if (skins[key]) return skins[key];
   const [r, g, b, wide, k, mist = 1, warm = 0] = LOOK[key], m = (skins[key] = base.clone()), was = base.customProgramCacheKey?.() ?? '', gain = { value: new T.Vector4(r, g, b, k) }, air = { value: new T.Vector2(mist, warm) }; m.userData.keep = true;
   // candlelight on old stone is brown, not orange, and what is far away stands in the mist
-  const wax = /Flow|Sheet|spill|pools/.test(key), most = /Heap|Spire/.test(key) ? '1.' : /Candle/.test(key) ? '.65' : key === 'hallVigilRock' ? '.07' : key === 'pools' ? '.2' : wax ? '.3' : '.32';
+  const wax = /Flow|Sheet|spill|pools/.test(key), most = /Heap|Spire/.test(key) ? '1.' : /Candle/.test(key) ? '.65' : key === 'hallVigilRock' ? '.04' : key === 'pools' ? '.2' : wax ? '.3' : '.32';
   if (m.normalScale) m.normalScale = m.normalScale.clone().multiplyScalar(key === 'hallVigilPier' || key === 'hallVigilArch' ? 0.7 : 1.1);
   m.onBeforeCompile = (s, R) => { if (wide) s.wide = wide; base.onBeforeCompile.call(base, s, R); s.uniforms.vigilGain = gain; s.uniforms.vigilAir = air; s.fragmentShader = 'uniform vec4 vigilGain; uniform vec2 vigilAir;\n' + s.fragmentShader.replace('if(vTall>0.&&', `{ float D=clamp(-vHp.z,12.,22.), near=smoothstep(2.,4.,distance(cameraPosition,vec3(7.18,7.6,19.93)))*smoothstep(D*.96,D*.84,vViewPosition.z)*${key === 'hallVigilLantern' ? '0.' : wax || key === 'hallVigilCandle' ? 'step(6.5,cameraPosition.y-(vViewPosition*mat3(viewMatrix)).y)' : 'step(.5,vTall)'}; if(near>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; } // what stands right before a free camera is not drawn
-${/Flank|Stairs|^kit$/.test(key) ? '{ vec3 q=cameraPosition-vViewPosition*mat3(viewMatrix); float gone=smoothstep(-3.,-6.,q.y+.7*sin(q.x*.9+q.z*.6)+.4*sin(q.z*1.7))*smoothstep(43.,49.,distance(q,cameraPosition)); if(gone>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; } // the feet of what stands far away dissolve in the mist' : ''}
     if(vTall>0.&&`).replace('#include <opaque_fragment>', `{ vec3 vp = cameraPosition - vViewPosition * mat3(viewMatrix); float dist = distance(vp, cameraPosition); outgoingLight *= vigilGain.rgb * (1. - .3 * smoothstep(8., 13., vp.x * .9863 + vp.z * .165) * step(-60., vp.z));
     // candlelight on old stone is brown, not orange
     float vl = dot(outgoingLight, vec3(.3, .59, .11)), hot = smoothstep(1.5, 4., outgoingLight.r / max(outgoingLight.b, .001)); outgoingLight = mix(outgoingLight, vl * ${wax ? 'vec3(1.05, .985, .90), .8' : 'vec3(1.17, .97, .78), .5'} * hot * (1. - .5 * smoothstep(.12, .5, vl))) / (1. + vigilGain.a * vl);
@@ -285,9 +284,9 @@ ${/^(broken|flags|rings|bands)$/.test(key) ? '{ float n = vp.x * .165 - vp.z * .
     outgoingLight += diffuseColor.rgb * vec3(.10, .145, .215) * pow(max(dot(normal, mat3(viewMatrix) * vec3(-.72, .30, -.62)), 0.), 1.4) * step(0., vigilAir.y);
     ${key === 'hallCandelabra' ? 'outgoingLight += diffuseColor.rgb * vec3(.62, .42, .22) * (.35 + .65 * max(dot(normal, mat3(viewMatrix) * vec3(.5, .8, .33)), 0.)); // a little bronze light on them' : ''}
     ${key === 'hallVigilCliff' ? 'outgoingLight += diffuseColor.rgb * vec3(.050, .052, .056);' : ''}
-    // what is far away, or down in the drop, stands in the mist
+    // what is far away, or down in the drop, stands in the mist. (What is built takes the mist's own colour, or its straight edges would show pale in it)
     float far = vigilAir.x * smoothstep(30., 112., dist); outgoingLight = mix(outgoingLight * (1. + 2.2 * far * smoothstep(72., 105., dist)), vec3(.046, .058, .078), .74 * far);
-    outgoingLight = mix(outgoingLight, vec3(.17, .205, .25), .94 * vigilAir.x * smoothstep(-1.5, -11., vp.y) * smoothstep(14., 42., dist));${/Flank|Stairs|^kit$/.test(key) ? ' outgoingLight = mix(outgoingLight, vec3(.17, .205, .25), smoothstep(-.8, -3.6, vp.y) * smoothstep(39., 46., dist));' : ''} }
+    outgoingLight = mix(outgoingLight, ${/Flank|Stairs|^kit$/.test(key) ? 'vec3(.082, .103, .145)' : 'vec3(.17, .205, .25)'}, .94 * vigilAir.x * smoothstep(-1.5, -11., vp.y) * smoothstep(14., 42., dist)); }
 #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => was + ' vigil' + wide + most + wax + (/Flank|Stairs|^kit$/.test(key) ? 'feet' : /^(broken|flags|rings|bands)$/.test(key) ? 'floor' : /Candelabra|Cliff|Lantern|Candle|Spire/.test(key) ? key : ''); return m;
 }
