@@ -8,7 +8,8 @@ import { walksInOrder, walkRealm, walkSite, walkVoyage, walkUrl, walkStop, stopN
 import { layout } from '../js/realm_layout.js';
 import { PALETTES } from '../js/data.js';
 import { venue } from '../js/arena_plans.js';
-import { sightDistance, turnInput } from '../js/lookout.js';
+import { lookout, sightDistance, turnInput } from '../js/lookout.js';
+import { PerspectiveCamera, Vector3 } from '../js/three.js';
 
 const islands = v => layout(v.seed, v.first, PALETTES[v.pal].turn, v.length, venue(v), NODES[v.node], v.walk);
 
@@ -106,6 +107,27 @@ test('look-around preserves stick speed and screen direction when turning, even 
     assert.ok(Math.abs(Math.hypot(input.mx, input.my) - .5) < 1e-8);
   }
   assert.ok(Math.abs(input.mx - .3) < 1e-8 && Math.abs(input.my - .4) < 1e-8);
+});
+
+test('a raised painted hall opens the scenery at the walker’s height and resets it on exit', () => {
+  const cam = new PerspectiveCamera(55, 1.6, .1, 100);
+  const hole = { value: new Vector3() };
+  const shot = { eye: { x: 0, y: 6, z: 14 }, yaw: 0, fov: 50, shift: .2 };
+  const view = { room: 0, shot, pitch: .3, radius: 17 };
+  const g = {
+    cam, in: { mx: 0, my: 0 }, p: { x: 1, z: 0 }, rise: 3,
+    r: { domElement: { addEventListener() {}, classList: { remove() {}, toggle() {} } } },
+    world: { lay: { view, P: [{ x: 0, y: 3, z: 0 }] }, platformAt: () => 0 },
+  };
+  const camera = lookout(g, { i: {} }, { setAttribute() {} }, () => {}, () => {}, hole);
+  camera.start();
+  camera.frame(cam);
+  assert.deepEqual(cam.position.toArray(), [1, 6, 14]);
+  assert.equal(cam.view.enabled, true);
+  assert.equal(hole.value.z, 3);
+  camera.reset();
+  assert.equal(cam.view.enabled, false);
+  assert.deepEqual(hole.value.toArray(), [1, .88, 0]);
 });
 
 test('the low camera clears tall scenery behind the walker and returns to the requested distance in open space', () => {

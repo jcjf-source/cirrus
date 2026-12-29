@@ -1,5 +1,4 @@
-import { T } from './gfx.js';
-import { hole } from './props.js';
+import * as T from './three.js';
 
 // Only the walking tour can orbit the hero. Movement and rolls still take
 // their direction from the screen, including keys held while turning.
@@ -47,7 +46,9 @@ export function paintedView(camera, shot, dx, dy, dz, mix = 1) {
   camera.setViewOffset(camera.aspect, 1, 0, shot.shift / 2 / k * mix, camera.aspect, 1); // it takes its shape from the first two
 }
 
-export function lookout(g, ui, button, hint, changed) {
+// The panel supplies the scenery uniform so importing the camera maths
+// doesn't initialize the renderer and its canvas textures.
+export function lookout(g, ui, button, hint, changed, hole) {
   const view = g.r.domElement;
   let active = false, yaw = 0, pitch, radius, drag, distance, last;
   // The painted view holds until the walker turns the camera or leaves the painted room.

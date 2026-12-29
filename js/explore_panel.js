@@ -5,6 +5,7 @@ import { REGIONS } from './atlas.js';
 import { bendAt } from './promenade.js';
 import { walksInOrder, walkRealm, walkSite, walkVoyage, walkUrl, walkStop, stopName } from './explore.js';
 import { lookout } from './lookout.js';
+import { hole } from './props.js';
 import { STAGES, hallVoyage, stageOf } from './lamp_stages.js';
 
 const $ = id => document.getElementById(id);
@@ -71,7 +72,7 @@ export function explorePanel(g, ui) {
     caption.classList.add('show');
     timer = setTimeout(() => caption.classList.remove('show'), 2800);
   }
-  const camera = g.exploring && lookout(g, ui, $('walk-look'), hint, () => setUrl());
+  const camera = g.exploring && lookout(g, ui, $('walk-look'), hint, () => setUrl(), hole);
   const atTitle = () => g.mode === 'title';
   const here = () => g.world.platformAt(g.p.x, g.p.z);
   const close = () => {
