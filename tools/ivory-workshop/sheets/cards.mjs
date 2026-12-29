@@ -28,7 +28,7 @@ const drawings = [
     'chapel',
     ['cutaway', 'Open sanctuary'],
     ['reliquary', 'The angled reveals'],
-    'Two outer windows turn in towards the central lancet. A break in the low rail leaves a clear route around the travelling altar.',
+    'The outer windows turn inwards. For the defence, move the travelling altar through the rail opening to the blue 3.5 m circle.',
     'The three coloured windows have separate panes. The side lights turn in by 34.21°. The altar and its flames can be selected separately. The Survey scene carries the 3.5 m altar guide. Deep reveals and the altar extend the fitted depth to 6.52 m.',
   ],
   [
@@ -48,7 +48,7 @@ const drawings = [
     'blades',
     ['05-fitting', 'Grille shut'],
     ['06-fitting', 'Grille open · 110°'],
-    'The grille swings into a side recess. Leave 5.52 m of total depth for its arc. The empty sockets expose the ends of both rows.',
+    'Blue arcs show all three grilles swinging into their recesses. Allow 5.52 m of total depth. Empty sockets mark the missing row.',
     'Three cases form a staggered screen. The upper gallery and hanging fabric extend the installed width to 15.17 m. Keep the grille pin on its own origin. The sweep includes every point between 0° and 110°. The door swings out on the aisle side, clear of the main crossing.',
   ],
   [
@@ -78,7 +78,7 @@ const drawings = [
     'doors',
     ['09-fitting', 'Half open · 45°'],
     ['10-fitting', 'Full travel · 90°'],
-    'Two leaves meet under the arch. A bronze splice crosses both faces of the same leaf. At full travel the gap is 13.60 m.',
+    'The blue arcs trace the two leaves. A bronze splice crosses both faces of one leaf. At full travel the gap is 13.60 m.',
     'The opening is 14 × 15 m. Each nominal 7 × 15 m leaf is up to 0.4 m thick. The measured span includes the pivot barrel and the visible height allows a gap at the sill. Their rounded meeting edges clear each other. Both rotate into the reveals and the repaired leaf stays on local −X. They leave a clear 11.8 m path across the final bridge. The controller keys are 169, 181 and 193.',
   ],
   [
@@ -88,7 +88,7 @@ const drawings = [
     'seal',
     ['cutaway', 'The royal seal'],
     ['clasp', 'The broken fastening'],
-    'There are four places on each bank. One on the eastern rail has only knee marks, torn lining and a broken clasp.',
+    'Four places on each bank. The crossed ring on the eastern rail marks the one with only knee marks, torn lining and a broken clasp.',
     'Two galleries support four A plinths. Seven detailed knights at 0.78× occupy eight positions. Only the eastern assembly has a gap, at its second mount. The low gallery stays below the 5 m target. The old throne at the far end of the same nave is visible through the doors.',
   ],
   [
@@ -118,7 +118,7 @@ const drawings = [
     'harness',
     ['cutaway', 'The robing room'],
     ['harness', 'The bare clips'],
-    'The two hanging racks curve towards an empty niche. The fingers of the crown and the pair of sword clips appear from the rear.',
+    'The racks curve towards an empty niche. Blue marks the loose weapon in the encounter. The sword clips stay on the wall.',
     'Oak rails, iron straps, curved banks of spare harness and the backing of the vacant niche are one assembly. Leave the 5 × 8 m central recess clear. The original encounter owns the removable weapon. Nothing in the centre of the Explore floor blocks the crossing.',
   ],
   [

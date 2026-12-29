@@ -45,6 +45,77 @@ function arrow([x, z], ab, sgn, sc) {
   );
 }
 
+// Use the installed origins for these marks. The asset's own facing may
+// differ from the room's, and all three blade screens turn independently.
+function details(card, room, manifest, survey, hot) {
+  const zone = 'r' + room.i;
+  const at = ([x, , z]) => [round(x - room.x), round(z - room.z)];
+  const place = p => 'translate(' + at(p.xyz).join(' ') + ') rotate(' + -p.yaw + ')';
+  const installed = survey.placements.filter(p => p.zone === zone);
+  const blue = '#b6e5f8';
+
+  if (card.id === 'A' || card.id === '09') {
+    const symbols = installed
+      .filter(p => ['Ivory guard', 'Sworn guard'].includes(p.piece))
+      .map(
+        p =>
+          `<path transform="${place(p)}" d="M-1 -.8L0 -1.2L1 -.8L.85 .52L0 1.52L-.85 .52Z" fill="#671b2a" stroke="#e4ccb1" stroke-width=".13"/>`
+      );
+    if (card.id === '09') {
+      const dropped = installed.find(p => p.piece === 'the broken clasp');
+      assert(dropped && symbols.length === 7);
+      symbols.push(
+        `<g transform="${place(dropped)}"><circle r="1.36" fill="#272127" stroke="#fff0ba" stroke-width=".42"/><path d="M-.6 -.6L.6 .6M-.6 .6L.6 -.6" stroke="#fff0ba" stroke-width=".32"/></g>`
+      );
+    }
+    return symbols.join('');
+  }
+  if (card.id === '05' || card.id === '08') {
+    const doors = card.id === '08';
+    const parts = survey.assemblies[card.id].parts;
+    const hinges = hot.filter(p => (doors ? p.piece.includes(' leaf') : p.piece.endsWith('swinging grille')));
+    assert.equal(hinges.length, doors ? 2 : 3);
+    return hinges
+      .map(p => {
+        const { travel } = parts.find(part => part.name === p.piece);
+        assert.equal(Math.abs(travel), doors ? 90 : 110);
+        const r = doors ? 7 : 3.32;
+        const a = (-travel * Math.PI) / 180;
+        const x = round(r * Math.cos(a)),
+          y = round(r * Math.sin(a));
+        const end = 'A' + r + ' ' + r + ' 0 0 ' + (a > 0 ? 1 : 0) + ' ' + x + ' ' + y;
+        const flip = doors && travel < 0 ? ' rotate(180)' : '';
+        return `<g transform="${place(p)}${flip}" stroke-linejoin="round">
+        <path d="M0 0H${r}${end}Z" fill="#224961" fill-opacity=".77" stroke="${blue}" stroke-width=".35"/>
+        <path d="M0 0L${x} ${y}" stroke="#dcf4fe" stroke-width=".66"/>
+        <circle r=".58" fill="#28333c" stroke="#ffe2ad" stroke-width=".29"/>
+      </g>`;
+      })
+      .join('');
+  }
+  if (card.id === '11') {
+    assert.equal(hot.length, 3);
+    return hot
+      .map(plinth => {
+        const name = plinth.piece.split(' · ').at(-1);
+        const seal = manifest.groups.find(p => p.zone === zone && p.name.endsWith(' · ' + name + ' seal'));
+        const [x, z] = at(seal.pose);
+        return `<g stroke="${blue}"><path d="M${at(plinth.xyz).join(' ')}L${x} ${z}" stroke-dasharray=".9 .7" stroke-width=".28"/><circle cx="${x}" cy="${z}" r="1.54" fill="#38556a" stroke-width=".35"/></g>`;
+      })
+      .join('');
+  }
+  // Survey's removable encounter guides. Show the working footprint,
+  // independently of the actual altar parked behind the chapel rail.
+  if (card.id === '03' || card.id === '12') {
+    const symbol =
+      card.id === '03'
+        ? '<rect x="-1.48" y="-.82" width="2.96" height="1.64"/>'
+        : '<path d="M0 -1.29V1.12M-.82 -.5H.82"/>';
+    return `<g stroke="${blue}" stroke-width=".3" fill="none"><circle r="1.75" fill="#294357"/>${symbol}</g>`;
+  }
+  return '';
+}
+
 export function floor(card, room, manifest, survey) {
   const lanes = manifest.paths
     .filter(p => p.a === room.i || p.b === room.i)
@@ -106,23 +177,6 @@ export function floor(card, room, manifest, survey) {
     );
   }
   const surround = requested.filter(p => !hot.includes(p)).map(p => outline(p, false));
-  let guards = '';
-  if (card.id === 'A') {
-    for (const p of survey.placements.filter(
-      p => p.zone === 'r' + room.i && ['Ivory guard', 'Sworn guard'].includes(p.piece)
-    )) {
-      const x = p.xyz[0] - room.x,
-        z = p.xyz[2] - room.z;
-      guards +=
-        '<path transform="translate(' +
-        x +
-        ' ' +
-        z +
-        ') rotate(' +
-        -p.yaw +
-        ')" d="M-1 -.8L0 -1.2L1 -.8L.85 .52L0 1.52L-.85 .52Z" fill="#671b2a" stroke="#e4ccb1" stroke-width=".13"/>';
-    }
-  }
   const glow = hot.map(p => outline(p, true));
   const ring = room.main
     ? '<circle r="16.5" fill="#202029" stroke="#d4c5ab" stroke-width=".28" stroke-dasharray="1.45 1.15"/><circle r="1" fill="#d4c5ab"/>'
@@ -143,7 +197,7 @@ export function floor(card, room, manifest, survey) {
     ring +
     surround.join('') +
     glow.join('') +
-    guards +
+    details(card, room, manifest, survey, hot) +
     '</g><g transform="translate(303 27)"><text x="0" y="-13" text-anchor="middle" fill="#d4c5ab" font-size="10">N</text><g transform="rotate(' +
     turn +
     ')"><path d="M0 -11L4 7L0 4L-4 7Z" fill="#e8c28a"/><path d="M0 3L0 -8L2 5Z" fill="#805c37"/></g></g></svg>'
