@@ -182,7 +182,7 @@ function building(make) {
 function right(make) {
   make('halls', 'hallBailiffBay', (g) => {
     const W = 3.2, S = 8.45, q = 0.92, A = pointed(q, S, 0.55), B = pointed(q + 0.42, S, 0.75), pts = (f) => times(13, (i) => f(i / 12).slice(0, 2));
-    stack(g, [0, -0.75], [W, 0.7], 0, 7, { h: 1.2, len: 1.5, wild: 0.03, jog: 0.05, T: 5 }); g.box([0, 10.4, -0.8], [W, 4.2, 0.5], { ...D, T: 5, bevel: 0, c: 0.32 });
+    stack(g, [0, -0.98], [W, 0.7], 0, 7, { h: 1.2, len: 1.5, wild: 0.03, jog: 0.05, T: 5 }); g.box([0, 10.4, -0.8], [W, 4.2, 0.5], { ...D, T: 5, bevel: 0, c: 0.32 });
     const open = pts(A); plate(g, [[-W / 2, S], ...open, [W / 2, S], [W / 2, 12], [-W / 2, 12]], -0.62, -0.18, { ...D, T: 4, bevel: 0.06 });
     for (const [f, z, w, c] of [[A, -0.16, 0.24, 1.15], [B, -0.12, 0.3, 1.0]]) sweep(g, times(17, (i) => [...f(i / 16).slice(0, 2), z]), SQUARE(w, 0.3), { ...D, up: [0, 0, 1], cap: false, T: 2.4, c });
     for (const [x, z, r] of [[-q - 0.12, 0.05, 0.27], [q + 0.12, 0.05, 0.27], [-q - 0.6, -0.18, 0.2], [q + 0.6, -0.18, 0.2]]) { foot(g, [x, z], r, 0.9); column(g, [x, z], r, 1.4, 7.25, 1.0, 12); slab(g, [x, 8.34, z], [r * 3.1, 0.2, r * 3.1], { c: 1.1 }); }
@@ -196,29 +196,29 @@ function right(make) {
 }
 
 // Wax that was poured, not dripped: sheets of it as thick as a hand
-const thick = (lo, hi, dark = 0.62) => (p, n) => { const k = mix(0.52, 1, clamp(0.35 + 0.45 * n[2] + 0.5 * max(0, n[1]))) * mix(dark, 1, clamp((p[1] - lo) / (hi - lo))); return ivory(p, n).map((v, i) => v * k * [0.8, 0.76, 0.68][i]); };
+const thick = (lo, hi, dark = 0.62) => (p, n) => { const k = mix(0.4, 1.02, clamp(0.2 + 0.55 * max(0, n[2]) + 0.6 * max(0, n[1]) + 0.18 * n[0])) * mix(dark, 1, clamp((p[1] - lo) / (hi - lo))); return ivory(p, n).map((v, i) => v * k * [0.84, 0.81, 0.77][i]); };
 function poured(make) {
-  // over a ledge two metres up (its face is z = 0) and down to the floor, where it spreads
+  // over a ledge two metres up (its face is z = 0) and down to the floor, where it spreads: strands of all sizes that have run together
   make('halls', 'hallBailiffPour', (g) => slab(g, [0, 0.01, -0.3], [0.3, 0.02, 0.3]), { ...o, reach: 0.2, ground: false });
   make('halls', 'hallBailiffPour', (g) => {
-    const L = new Lump(961), N = 11; times(9, (i) => L.blob([(i - 4) * 0.24 + L.R(-0.05, 0.05), 2.02, L.R(-0.42, -0.12)], [L.R(0.2, 0.34), 0.08, L.R(0.2, 0.34)], 0.12));
-    times(N, (i) => { const u = i / (N - 1) - 0.5, x = u * 1.9, end = abs(u) > 0.4 ? L.R(0.7, 1.3) : 0, r = L.R(0.1, 0.17), out = L.R(0.35, 1.25) * (1 - abs(u) * 0.9), sw = L.R(-0.12, 0.12); L.run(times(15, (k) => { const t = k / 14, y = mix(2.04, end, min(1, t / 0.72)), f = clamp((t - 0.72) / 0.28); return end ? [x + sw * t, mix(2.04, end, t), 0.05 + 0.04 * t] : [x * (1 - 0.22 * sin(min(1, t / 0.72) * PI) + 0.55 * f) + sw * t, max(0.03, y + 0.02 * sin(t * 15 + i)), 0.05 + 0.12 * clamp((0.7 - y) / 0.7) ** 2 + f * out]; }), (t) => (end ? r * mix(1, 0.35, t) : r * (t < 0.72 ? mix(1.05, 0.72, sin((t / 0.72) * PI)) : mix(1.05, 0.5, (t - 0.72) / 0.28))), 0.1); });
-    for (const [x, z, a, b] of [[-0.7, 0.55, 0.65, 0.42], [0, 0.75, 0.8, 0.6], [0.75, 0.5, 0.6, 0.4], [-1.15, 0.35, 0.4, 0.22], [1.2, 0.32, 0.36, 0.22], [0.35, 1.25, 0.42, 0.3], [-0.45, 1.15, 0.36, 0.28]]) L.blob([x, 0.0, z], [a, 0.075, b], 0.12);
-    L.cast(g, { cell: 0.05, tris: 3600, T: 1.6, look: thick(0, 1.6, 0.8) });
+    const L = new Lump(961), N = 19; times(10, (i) => L.blob([(i - 4.5) * 0.22 + L.R(-0.06, 0.06), 2.01, L.R(-0.42, -0.1)], [L.R(0.16, 0.3), L.R(0.05, 0.09), L.R(0.18, 0.32)], 0.08));
+    times(N, (i) => { const u = i / (N - 1) - 0.5 + L.R(-0.02, 0.02), x = u * 1.95, short = abs(u) > 0.36 || i % 5 === 2, end = short ? L.R(0.5, 1.5) : 0, r = L.R(0.045, 0.12) * (short ? 0.8 : 1), out = L.R(0.3, 1.3) * (1 - abs(u) * 0.8), sw = L.R(-0.16, 0.16), z0 = L.R(0.02, 0.1); L.run(times(17, (k) => { const t = k / 16, y = mix(2.03, end, min(1, t / 0.7)), f = clamp((t - 0.7) / 0.3); return short ? [x + sw * 0.5 * t, mix(2.03, end, t), z0 + 0.03 * sin(t * 6 + i)] : [x * (1 - 0.3 * sin(min(1, t / 0.7) * PI) + 0.7 * f) + sw * t + 0.02 * sin(t * 13 + i * 2), max(0.02, y), z0 + 0.2 * clamp((0.8 - y) / 0.8) ** 2 + f * out]; }), (t) => (short ? max(0.02, r * mix(1.15, 0.3, t)) : r * (t < 0.7 ? mix(1.2, 0.75, sin((t / 0.7) * PI)) : mix(1.3, 0.45, (t - 0.7) / 0.3))), 0.045); });
+    for (const [x, z, a, b] of [[-0.6, 0.5, 0.55, 0.32], [0.05, 0.7, 0.7, 0.45], [0.7, 0.45, 0.5, 0.3], [-1.1, 0.3, 0.32, 0.16], [1.15, 0.28, 0.3, 0.16], [0.35, 1.15, 0.36, 0.22], [-0.45, 1.05, 0.3, 0.22]]) L.blob([x, 0.0, z], [a, 0.06, b], 0.07);
+    L.cast(g, { cell: 0.036, tris: 6000, T: 1.6, look: thick(0, 1.4, 0.82) });
   }, { ...seat, ground: false });
   // one stream of it, as wide as a hand is long
   make('halls', 'hallBailiffStream', (g) => slab(g, [0, 0.01, -0.3], [0.2, 0.02, 0.2]), { ...o, reach: 0.2, ground: false });
   make('halls', 'hallBailiffStream', (g) => {
     const L = new Lump(967); for (const [x, z, a, b] of [[-0.3, -0.3, 0.4, 0.3], [0.2, -0.22, 0.42, 0.26], [0.05, -0.6, 0.36, 0.3]]) L.blob([x, 2.0, z], [a, 0.06, b], 0.1);
-    for (const [x, end, r] of [[-0.62, 1.55, 0.07], [-0.42, 1.2, 0.09], [-0.2, 0, 0.12], [-0.03, 0, 0.15], [0.14, 0, 0.12], [0.36, 0.9, 0.1], [0.55, 1.45, 0.07]]) L.run(times(13, (k) => { const t = k / 12, y = mix(2.02, end, t); return [x * mix(1, end ? 0.95 : 0.7, sin(t * PI)) + 0.025 * sin(t * 7 + x * 9), y, 0.05 + (end ? 0 : 0.16 * clamp((0.35 - y) / 0.35) ** 2)]; }), (t) => r * (end ? mix(1, 0.4, t) : mix(1.05, 0.6, sin(t * 2.7) ** 2) + 0.3 * clamp(t * 6 - 5)), 0.09);
-    for (const [x, z, a, b] of [[0, 0.3, 0.55, 0.32], [-0.5, 0.25, 0.42, 0.2], [0.55, 0.3, 0.45, 0.22], [0.2, 0.62, 0.36, 0.2], [-0.95, 0.3, 0.22, 0.1]]) L.blob([x, 0.0, z], [a, 0.06, b], 0.1); L.cast(g, { cell: 0.05, tris: 2000, T: 1.6, look: thick(0, 1.6, 0.8) });
+    for (const [x, end, r] of [[-0.62, 1.55, 0.06], [-0.42, 1.2, 0.08], [-0.24, 0, 0.075], [-0.1, 0, 0.1], [0.04, 0, 0.07], [0.17, 0, 0.09], [0.36, 0.9, 0.08], [0.55, 1.45, 0.06]]) L.run(times(13, (k) => { const t = k / 12, y = mix(2.02, end, t); return [x * mix(1, end ? 0.95 : 0.6, sin(t * PI)) + 0.025 * sin(t * 7 + x * 9), y, 0.05 + (end ? 0 : 0.16 * clamp((0.35 - y) / 0.35) ** 2)]; }), (t) => r * (end ? mix(1.1, 0.3, t) : mix(1.05, 0.65, sin(t * 2.7) ** 2) + 0.4 * clamp(t * 6 - 5)), 0.05);
+    for (const [x, z, a, b] of [[0, 0.3, 0.55, 0.32], [-0.5, 0.25, 0.42, 0.2], [0.55, 0.3, 0.45, 0.22], [0.2, 0.62, 0.36, 0.2], [-0.95, 0.3, 0.22, 0.1]]) L.blob([x, 0.0, z], [a, 0.05, b], 0.08); L.cast(g, { cell: 0.036, tris: 2800, T: 1.6, look: thick(0, 1.4, 0.82) });
   }, { ...seat, ground: false });
-  // a broad sheet that hangs from an edge at y = 0 in a few thick tongues
+  // a broad sheet that hangs from an edge at y = 0 in tongues of all lengths
   make('halls', 'hallBailiffHang', (g) => slab(g, [0, -0.12, -0.2], [0.4, 0.1, 0.2]), { ...o, reach: 0.2, ground: false });
   make('halls', 'hallBailiffHang', (g) => {
-    const L = new Lump(971); times(9, (i) => L.blob([(i - 4) * 0.22 + L.R(-0.04, 0.04), 0.0, L.R(-0.36, -0.1)], [L.R(0.18, 0.3), 0.06, L.R(0.16, 0.26)], 0.1)); times(11, (i) => { const x = (i - 5) * 0.17, d = 0.2 + 0.34 * (0.5 + 0.5 * sin(i * 1.25 + 0.6)) * (1 - abs(x) / 1.3); L.slab([x, -d / 2 + 0.03, 0.03], [0.22, d, 0.09], 0.045, 0.08); });
-    for (const [x, l, r] of [[-0.86, 0.42, 0.07], [-0.66, 0.9, 0.11], [-0.5, 0.6, 0.09], [-0.24, 0.36, 0.07], [0.0, 0.85, 0.1], [0.16, 1.55, 0.15], [0.32, 1.2, 0.13], [0.55, 0.5, 0.08], [0.74, 0.95, 0.1], [0.9, 0.34, 0.06]]) L.run(times(9, (k) => { const t = k / 8; return [x + 0.03 * sin(t * 5 + x * 9), 0.02 - l * t, 0.035 + 0.02 * sin(t * 4)]; }), (t) => max(0.014, r * mix(1.1, 0.12, t ** 0.8)), 0.1);
-    L.cast(g, { cell: 0.045, tris: 2000, T: 1.6, look: thick(-1.5, -0.2, 0.7) });
+    const L = new Lump(971); times(10, (i) => L.blob([(i - 4.5) * 0.2 + L.R(-0.05, 0.05), 0.0, L.R(-0.4, -0.08)], [L.R(0.14, 0.28), L.R(0.03, 0.065), L.R(0.14, 0.26)], 0.07));
+    for (const [x, l, r] of [[-0.94, 0.28, 0.05], [-0.84, 0.6, 0.07], [-0.72, 0.36, 0.06], [-0.62, 1.0, 0.09], [-0.5, 0.72, 0.07], [-0.38, 0.45, 0.07], [-0.26, 0.6, 0.06], [-0.14, 0.4, 0.07], [-0.02, 1.0, 0.09], [0.1, 1.35, 0.1], [0.2, 1.7, 0.11], [0.32, 1.15, 0.09], [0.44, 0.7, 0.08], [0.56, 0.42, 0.06], [0.68, 0.98, 0.085], [0.8, 0.55, 0.07], [0.92, 0.3, 0.05]]) L.run(times(9, (k) => { const t = k / 8; return [x + 0.03 * sin(t * 5 + x * 9), 0.02 - l * t, 0.03 + 0.025 * sin(t * 4 + x * 20)]; }), (t) => max(0.012, r * mix(1.2, 0.14, t ** 0.75)), 0.05);
+    L.cast(g, { cell: 0.034, tris: 3400, T: 1.6, look: thick(-1.6, -0.2, 0.75) });
   }, { ...seat, ground: false });
 }
 

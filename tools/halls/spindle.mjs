@@ -112,11 +112,11 @@ export const HALLS = [(make) => {
   }, o);
 
   /* ---------- the bracket: a post on the wall at x = 0, its beam 3.6 m out along +x at 0, a curved brace, a quatrefoil, a wheel at the end ---------- */
-  make('halls', 'hallSpindleCrane', (g) => {
-    const beam = (a, b, w, d = w, c = 0.7) => sweep(g, [a, b], SQUARE(w, d), { ...wood, up: [0, 0, 1], c });
-    beam([-0.9, 0, 0], [3.7, 0, 0], 0.32, 0.3); beam([0, 0.1, 0], [0, -3.3, 0], 0.34, 0.3); sweep(g, times(11, (i) => { const a = (i / 10) * PI / 2; return [0.1 + 2.75 * (1 - cos(a)), -3.0 + 2.85 * sin(a), 0]; }), SQUARE(0.24, 0.26), { ...wood, up: [0, 0, 1], c: 0.62 });
+  make('halls', 'hallSpindleCrane', (g) => { const wood = { tile: 'worn', T: 1, bevel: 0.03 };
+    const beam = (a, b, w, d = w, c = 0.7) => sweep(g, [a, b], SQUARE(w, d), { ...wood, up: [0, 0, 1], c: [0.3 * c / 0.7, 0.255 * c / 0.7, 0.225 * c / 0.7] });
+    beam([-0.9, 0, 0], [3.7, 0, 0], 0.32, 0.3); beam([0, 0.1, 0], [0, -3.3, 0], 0.34, 0.3); sweep(g, times(11, (i) => { const a = (i / 10) * PI / 2; return [0.1 + 2.75 * (1 - cos(a)), -3.0 + 2.85 * sin(a), 0]; }), SQUARE(0.24, 0.26), { ...wood, up: [0, 0, 1], c: [0.27, 0.23, 0.2] });
     for (const [x, y, w, h] of [[0, 0, 0.44, 0.46], [3.1, 0, 0.2, 0.46], [0, -2.9, 0.46, 0.3], [0, -3.35, 0.36, 0.5]]) { g.box([x, y, 0], [w, h, 0.42], { ...iron, bevel: 0.03, c: 0.8 }); both((q) => rivet(g, [x, y, q * 0.21], [0, 0, q], 0.07, 'iron')); }
-    const C = [0.82, -0.86]; sweep(g, times(20, (i) => { const a = (i / 20) * TAU; return [C[0] + 0.6 * cos(a), C[1] + 0.6 * sin(a), 0]; }), SQUARE(0.12, 0.2), { ...iron, up: [0, 0, 1], closed: true }); times(4, (k) => { const b = (k * PI) / 2; sweep(g, times(9, (i) => { const a = b - 1.75 + (i / 8) * 3.5; return [C[0] + 0.27 * cos(b) + 0.24 * cos(a), C[1] + 0.27 * sin(b) + 0.24 * sin(a), 0]; }), SQUARE(0.07, 0.16), { ...iron, up: [0, 0, 1], cap: false }); });
+    const C = [0.82, -0.86]; sweep(g, times(20, (i) => { const a = (i / 20) * TAU; return [C[0] + 0.6 * cos(a), C[1] + 0.6 * sin(a), 0]; }), SQUARE(0.1, 0.2), { ...wood, up: [0, 0, 1], c: [0.27, 0.23, 0.2], closed: true }); times(4, (k) => { const b = (k * PI) / 2; sweep(g, times(9, (i) => { const a = b - 1.75 + (i / 8) * 3.5; return [C[0] + 0.27 * cos(b) + 0.24 * cos(a), C[1] + 0.27 * sin(b) + 0.24 * sin(a), 0]; }), SQUARE(0.07, 0.16), { ...wood, up: [0, 0, 1], c: [0.27, 0.23, 0.2], cap: false }); });
     g.box([3.1, -0.42, 0], [0.12, 0.5, 0.34], { ...iron, bevel: 0.02 }); g.at({ p: [3.1, -0.66, 0], r: [PI / 2, 0, 0] }, () => g.lathe([[0, -0.11], [0.3, -0.11], [0.3, -0.11], [0.3, -0.06], [0.2, 0], [0.3, 0.06], [0.3, 0.11], [0.3, 0.11], [0, 0.11]], { n: 16, ...iron, c: 0.9 }));
   }, up);
 
