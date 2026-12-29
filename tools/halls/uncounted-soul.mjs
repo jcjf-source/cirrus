@@ -3,7 +3,7 @@
 // Metres. A bay is 5.6 from pier to pier, the axes of the piers lie on z = 0, and the wall stands half a metre behind them.
 import { PI, TAU, abs, cos, curve, hypot, max, min, mix, sin } from '../propkit.mjs';
 import { Lump, SQUARE, both, candle, clamp, plate, round, skin, sweep, times, voussoirs } from '../propkit2.mjs';
-import { bond, grime, ivory, marble, mould, saint, slab, stack, tongue, warm } from '../props_lamps9.mjs';
+import { bond, grime, ivory, marble, mould, saint, slab, tongue, warm } from '../props_lamps9.mjs';
 import { BZ, D, WD, baluster, lite } from '../props_halls1.mjs';
 
 const { sqrt } = Math;
@@ -38,7 +38,7 @@ const band = (g, y, w, z0, z1, cuts = 1, k = 1) => { let was = 0; for (const [e,
 // a wall with one round arch in it, two half columns to each jamb
 function arch(g, { half, spring, y0, y1, ring = 0.46, r = 0.2, key = true, foot = y0, columns = true, w = W, from = -w / 2 }) {
   const zb = F - THICK, A = round(half, spring), R = half + ring - 0.06, gap = (y) => (y < spring ? half : y - spring < R ? sqrt(R * R - (y - spring) ** 2) : 0);
-  bond(g, { y0, y1, h: 0.5, len: 1.05, wild: 0.016, lo: 0.78, hi: 0.98, at: (x, y) => [[x, y, F], [0, 0, 1]], spans: (y) => { const k = gap(y); return k > 0.05 ? [[from, -k], [k, w / 2]] : [[from, w / 2]]; } });
+  bond(g, { y0, y1, h: 0.47, len: 1.0, wild: 0.006, lo: 0.86, hi: 0.98, at: (x, y) => [[x, y, F], [0, 0, 1]], spans: (y) => { const k = gap(y); return k > 0.05 ? [[from, -k], [k, w / 2]] : [[from, w / 2]]; } });
   plate(g, [[from, y0], [-half, y0], ...times(13, (i) => A(i / 12).slice(0, 2)), [half, y0], [w / 2, y0], [w / 2, y1], [from, y1]], zb, F - 0.06, { ...D, T: 5, bevel: 0, c: 0.55 });
   voussoirs(g, A, 13, ring, F - 0.35, F + 0.08, { ...D, bevel: 0.03, gap: 0.01, wild: 0.012, T: 2.4 });
   sweep(g, times(17, (k) => { const a = PI - (k / 16) * PI; return [cos(a) * (half + ring + 0.03), spring + sin(a) * (half + ring + 0.03), F + 0.1]; }), SQUARE(0.12, 0.14), { ...D, up: [0, 0, 1], cap: false, T: 2.4 });
@@ -56,7 +56,8 @@ function arch(g, { half, spring, y0, y1, ring = 0.46, r = 0.2, key = true, foot 
 }
 // a jar, a flask, a small lantern or a box of ashes: whoever stands on these shelves has no name on them
 const JARS = [[[0.09, 0], [0.11, 0.1], [0.1, 0.2], [0.045, 0.25], [0.055, 0.29], [0, 0.33]], [[0.07, 0], [0.075, 0.24], [0.03, 0.29], [0.035, 0.36], [0, 0.37]], [[0.11, 0], [0.125, 0.08], [0.09, 0.17], [0.06, 0.18], [0.02, 0.24], [0, 0.26]], [[0.06, 0], [0.085, 0.12], [0.04, 0.2], [0.05, 0.3], [0, 0.34]]];
-const jar = (g, x, y, z) => { const k = g.R(0.95, 1.35); g.at({ p: [x, y, z], s: k }, () => { if (g.R() < 0.17) { g.box([0, 0.13, 0], [0.17, 0.24, 0.15], { tile: 'pane', bevel: 0, skip: '-y-z', c: 0.62 }); g.lathe([[0.13, 0.25], [0.02, 0.36], [0, 0.4]], { n: 4, turn: PI / 4, ...BZ, c: 0.7 }); } else g.lathe(JARS[Math.floor(g.R(4))], { n: 5, tile: g.R() < 0.6 ? 'oldwax' : 'dressed', T: 0.7, c: g.R(0.42, 0.74) }); }); };
+const WARE = [['oldwax', 0.36, 0.6], ['dressed', 0.4, 0.66], ['bronze', 0.7, 1.1], ['wood', 0.9, 1.5], ['oldwax', 0.24, 0.4]];
+const jar = (g, x, y, z) => { const k = g.R(0.72, 1.12), [tile, lo, hi] = WARE[Math.floor(g.R(5))]; g.at({ p: [x, y, z], s: [k * g.R(0.85, 1.2), k * g.R(0.8, 1.2), k] }, () => { const q = g.R(); if (q < 0.1) { g.box([0, 0.13, 0], [0.17, 0.24, 0.15], { tile: 'pane', bevel: 0, skip: '-y-z', c: 0.5 }); g.lathe([[0.13, 0.25], [0.02, 0.36], [0, 0.4]], { n: 4, turn: PI / 4, ...BZ, c: 0.7 }); } else if (q < 0.2) times(3, (i) => g.box([0, 0.03 + i * 0.055, 0], [0.24 - 0.02 * i, 0.05, 0.2], { ...WD, bevel: 0, skip: '-y-z', c: g.R(0.6, 1.3) })); else { const J = JARS[Math.floor(g.R(4))], [r, h] = J[J.length - 2]; g.lathe(J, { n: 7, tile, T: 0.7, c: g.R(lo, hi) }); g.lathe([[r * 1.25, h - 0.012], [r * 1.25, h + 0.02], [0, h + 0.03]], { n: 6, tile: 'wood', T: 1, c: 0.6 }); } }); };
 
 /* ---------- the walls ---------- */
 function walls(make) {
@@ -104,26 +105,29 @@ function shelves(make) {
     for (const f of [1, -1]) bond(g, { y0: 0, y1: 7.12, h: 0.56, len: 1.2, wild: 0.02, lo: f > 0 ? 0.5 : 0.72, hi: f > 0 ? 0.66 : 0.92, at: (x, y) => [[x, y, f > 0 ? 0 : z - 0.4], [0, 0, f]], spans: (y) => { if (f < 0) return [[-w / 2, w / 2]]; const k = y < sp ? half : y - sp < half + 0.3 ? sqrt((half + 0.3) ** 2 - (y - sp) ** 2) : 0; return k > 0.05 ? [[-w / 2, -k], [k, w / 2]] : [[-w / 2, w / 2]]; } });
     voussoirs(g, B, 11, 0.36, -0.35, 0.09, { ...D, bevel: 0.03, T: 2.4, c: 0.74 }); g.box([0, 2.6, z - 0.2], [w, 5.2, 0.36], { ...D, T: 5, bevel: 0, c: 0.5 }); plate(g, [[-half, 0], [half, 0], ...times(9, (i) => B(1 - i / 8).slice(0, 2))], z - 0.02, z, { tile: 'wood', T: 2, bevel: 0, c: 0.42, noBack: true });
     both((s) => { slab(g, [s * (half + 0.22), sp / 2, 0.1], [0.42, sp, 0.3], { c: 0.68 }); slab(g, [s * (half + 0.22), sp, 0.12], [0.6, 0.2, 0.46], { c: 0.78 }); slab(g, [s * (w / 2 - 0.35), 3.4, 0.24], [0.5, 6.8, 0.5], { c: 0.6 }); slab(g, [s * (w / 2 - 0.35), 4.4, 0.26], [0.7, 0.26, 0.66], { c: 0.72 }); });
-    const wood = { ...WD, bevel: 0.01, c: 0.7 }; for (const x of [-half + 0.05, 0, half - 0.05]) g.box([x, 2.2, z + 0.2], [0.09, x ? 4.3 : 4.7, 0.36], wood); times(7, (r) => { const y = 0.28 + r * 0.66, e = y < sp ? half : sqrt(max(0, half * half - (y - sp) ** 2)); g.box([0, y, z + 0.22], [2 * e, 0.07, 0.42], wood); if (r < 6) { let x = -e + 0.2; while (x < e - 0.1) { if (abs(x) > 0.14 && g.R() < 0.74) jar(g, x, y + 0.035, z + 0.24); x += g.R(0.2, 0.31); } } });
+    const wood = { ...WD, bevel: 0.01, c: 1.5 }; for (const x of [-half + 0.05, 0, half - 0.05]) g.box([x, 2.2, z + 0.2], [0.09, x ? 4.3 : 4.7, 0.36], wood); times(7, (r) => { const y = 0.28 + r * 0.66, e = y < sp ? half : sqrt(max(0, half * half - (y - sp) ** 2)); g.box([0, y, z + 0.22], [2 * e, 0.07, 0.42], wood); if (r < 6) { let x = -e + 0.2; while (x < e - 0.1) { if (abs(x) > 0.12 && g.R() < 0.86) jar(g, x, y + 0.035, z + 0.2 + g.R(0.1)); x += g.R(0.15, 0.24); if (g.R() < 0.09) x += 0.35; } } });
     cold(g, 0.7);
   }, { ...o, rays: 10 });
   // she stands in the galleries, one to a bay
   make('halls', 'hallSoulSaint', (g) => { mould(g, [0, 0, 0], [0.92, 0.8], [[0.1, 0.16], [0.02, 0.36], [0.1, 0.12]]); const L = new Lump(1101); saint(L, false); g.at({ p: [0, 0.62, 0], s: 0.94 }, () => L.cast(g, { cell: 0.055, tris: 1900, tile: 'dressed', T: 3.2, look: marble })); cold(g, 0.8); }, o);
 }
 
-/* ---------- wax ---------- */
-// It ran over the ledge and set as it fell: a crust above, and below it points of every length, the longest in the middle
-function cascade(make) {
-  make('halls', 'hallSoulRun', (g) => {
-    const L = new Lump(1307), soft = (p, n) => { const k = 0.5 + 0.5 * n[1], low = clamp(-p[1] / 2.4); return [mix(0.8, 1.0, k) * (1 - 0.1 * low), mix(0.76, 0.97, k) * (1 - 0.07 * low), mix(0.68, 0.88, k)]; };
-    // what lies on the ledge, thin at its rim and heaped up in the middle
-    L.blob([0.0, 0.0, -0.2], [0.98, 0.085, 0.34], 0.1); L.blob([-0.12, 0.06, -0.24], [0.42, 0.13, 0.24], 0.1); L.blob([0.4, 0.03, -0.18], [0.3, 0.09, 0.24], 0.1);
-    // the strands: [where, how long, how thick]
-    const S = [[-0.93, 0.42, 0.055], [-0.76, 0.95, 0.075], [-0.6, 0.5, 0.06], [-0.44, 1.35, 0.09], [-0.27, 0.95, 0.085], [-0.1, 2.75, 0.125], [0.08, 1.75, 0.11], [0.25, 1.1, 0.085], [0.4, 1.95, 0.1], [0.58, 0.7, 0.07], [0.74, 1.2, 0.08], [0.92, 0.5, 0.055]];
-    for (const [x, len, r] of S) { const w = L.R(-0.07, 0.07), z = 0.08 + L.R(-0.03, 0.05), b = L.R(0.4, 0.7); L.run([[x * 0.97, 0.03, z - 0.2], [x, -0.03, z - 0.02], [x + w * 0.3, -len * 0.35, z + 0.02], [x + w, -len * 0.7, z], [x + w * 0.8, -len, z - 0.01]], (k) => r * (k < 0.3 ? 1.15 : mix(1.15, 0.3, (k - 0.3) / 0.7)) * (1 + 0.16 * sin(k * 21 + x * 9)), 0.07); L.blob([x + w * 0.6, -len * b, z + 0.02], [r * 0.95, r * 1.7, r * 0.95], 0.07); L.blob([x + w * 0.8, -len + 0.03, z - 0.01], [r * 0.48, r * 0.8, r * 0.48], 0.04); }
-    L.run([[-0.85, -0.07, 0.05], [-0.3, -0.16, 0.07], [0.25, -0.14, 0.07], [0.85, -0.06, 0.05]], 0.1, 0.12);
-    L.cast(g, { cell: 0.045, tris: 1500, T: 1.4, look: soft }); for (const [x, z, h, r] of [[-0.3, -0.2, 0.4, 0.1], [0.06, -0.24, 0.62, 0.12], [0.5, -0.2, 0.3, 0.095]]) candle(g, [x, 0.06, z], { r, h, n: 8, runs: 1, lit: { size: 1.05 } });
-  }, { ...o, reach: 0.4, ground: false });
+/* ---------- the child on the bench ---------- */
+// A winged child on a square plinth, 1.4 m with it: one knee bent, a cloth round the hips, both hands before the breast
+function child(make) {
+  make('halls', 'hallSoulCherub', (g) => {
+    mould(g, [0, 0, 0], [0.5, 0.46], [[0.09, 0.09], [0.05, 0.05], [0.01, 0.1], [0.05, 0.05]]); const L = new Lump(1409), Y = 0.29;
+    for (const [s, fx, fz, kx, kz] of [[1, 0.09, 0.0, 0.1, 0.05], [-1, -0.11, 0.1, -0.11, 0.17]]) { L.run([[s * 0.07, Y + 0.36, 0], [kx, Y + 0.2, kz], [fx, Y + 0.05, fz]], (t) => 0.098 - 0.042 * t, 0.04); L.blob([fx, Y + 0.03, fz + 0.045], [0.045, 0.035, 0.085], 0.03); L.blob([s * 0.07, Y + 0.38, -0.06], [0.085, 0.09, 0.08], 0.05); }
+    L.blob([0, Y + 0.5, 0.02], [0.145, 0.16, 0.135], 0.06); L.blob([0, Y + 0.66, 0], [0.135, 0.12, 0.105], 0.06); L.blob([0, Y + 0.76, 0.01], [0.06, 0.06, 0.06], 0.04);
+    L.blob([0.0, Y + 0.89, 0.04], [0.115, 0.125, 0.12], 0.02); both((s) => L.blob([s * 0.05, Y + 0.855, 0.115], [0.045, 0.04, 0.035], 0.03)); L.blob([0, Y + 0.885, 0.165], [0.016, 0.022, 0.02], 0.02);
+    times(26, (i) => { const y = 1 - (i + 0.5) / 17, a = i * 2.4, r = Math.sqrt(max(0, 1 - y * y)), q = [cos(a) * r, y, sin(a) * r]; if (q[2] > 0.35 && y < 0.55 || y < -0.5) return; L.blob([q[0] * 0.115, Y + 0.905 + q[1] * 0.12, 0.03 + q[2] * 0.115], [0.04, 0.036, 0.04], 0.012); });
+    both((s) => { L.run([[s * 0.125, Y + 0.7, 0], [s * 0.185, Y + 0.57, 0.1], [s * 0.05, Y + 0.67, 0.22]], (t) => 0.052 - 0.018 * t, 0.03); L.blob([s * 0.032, Y + 0.7, 0.235], [0.03, 0.045, 0.03], 0.02); });
+    // the cloth
+    L.run([[0.15, Y + 0.44, 0.03], [0.05, Y + 0.4, 0.13], [-0.09, Y + 0.41, 0.14], [-0.16, Y + 0.47, 0.03]], 0.035, 0.03); times(4, (i) => L.run([[-0.13 - i * 0.012, Y + 0.44, 0.09 - i * 0.05], [-0.17 - i * 0.01, Y + 0.22, 0.08 - i * 0.055], [-0.15 - i * 0.02, Y + 0.0, 0.05 - i * 0.05]], (t) => 0.03 + 0.012 * t, 0.018));
+    // the wings: a bow, and five long feathers under it
+    both((s) => { L.run([[s * 0.05, Y + 0.66, -0.1], [s * 0.2, Y + 0.84, -0.17], [s * 0.34, Y + 0.8, -0.2]], 0.04, 0.03); times(6, (i) => { const t = i / 5, x = mix(0.1, 0.34, t), y = Y + 0.72 + 0.12 * sin(t * PI * 0.75); L.run([[s * x, y, -0.13 - 0.07 * t], [s * (x + 0.04 + 0.03 * t), y - 0.2 - 0.1 * t, -0.17 - 0.05 * t], [s * (x + 0.02 + 0.05 * t), y - 0.36 - 0.17 * t, -0.17 - 0.04 * t]], (k) => 0.036 * (1 - 0.45 * k), 0.012); }); });
+    L.cast(g, { cell: 0.024, tris: 2300, tile: 'dressed', T: 3, look: marble }); cold(g, 0.6);
+  }, o);
 }
 
 /* ---------- the lantern ---------- */
@@ -158,9 +162,9 @@ function lantern(make) {
     draw(g, body); warm(g, (x, y, z) => { const r = hypot(x, z); return r < 2.1 && y > 2.6 ? clamp(1.25 - abs(y - 4.2) / 2.2) * (r < 1.65 ? 1 : 0.6) : 0; });
   }, { ...o, reach: 0.6, deep: 0.36 });
   make('halls', 'hallSoulShrine', (g) => {
-    const L = new Lump(1111), Y = H + 2.12; times(16, (i) => { const a = (i / 16) * TAU + 0.1; tongue(L, [sin(a) * 1.97, Y, cos(a) * 1.97], L.R(0.12, 0.85) * (i % 3 ? 0.7 : 1.2), 0.055, { out: [sin(a) * 0.09, cos(a) * 0.09], tip: 0.05, k: 0.12 }); if (i % 3) L.blob([sin(a) * 1.8, Y - 0.01, cos(a) * 1.8], [0.3, 0.035, 0.24], 0.1); });
-    const S = [[-75, 2.4, 0.85], [-79, 2.72, 0.68], [-52, 2.36, 0.68], [-41, 2.42, 0.74], [-32, 2.4, 0.56], [-26, 2.34, 0.4], [-92, 2.45, 0.8], [26, 2.32, 0.25], [31, 2.45, 0.76], [41, 2.42, 0.36], [51, 2.4, 0.7], [82, 2.36, 0.86], [84, 2.72, 0.52], [110, 2.4, 0.8], [150, 2.4, 0.6], [-150, 2.4, 0.6]].map(([a, r, h]) => [sin((a * PI) / 180) * r, cos((a * PI) / 180) * r, h]);
-    S.forEach(([x, z], i) => { if (i % 2 === 0) { L.blob([x * 1.05, H + 0.0, z * 1.05], [0.52, 0.055, 0.34], 0.12); L.blob([x * 1.18 + L.R(-0.3, 0.3), H, z * 1.18 + L.R(-0.2, 0.2)], [0.26, 0.04, 0.2], 0.12); } }); L.cast(g, { cell: 0.06, tris: 2200, T: 1.4, look: ivory }); for (const [x, z, h] of S) candle(g, [x, H + 0.04, z], { r: 0.075 + 0.05 * h, h, n: 7, runs: 2, lit: lite });
+    const L = new Lump(1111), Y = H + 2.12; times(16, (i) => { const a = (i / 16) * TAU + 0.1; tongue(L, [sin(a) * 1.97, Y, cos(a) * 1.97], L.R(0.12, 0.85) * (i % 3 ? 0.7 : 1.2), 0.042, { out: [sin(a) * 0.09, cos(a) * 0.09], tip: 0.026, k: 0.1 }); if (i % 3) L.blob([sin(a) * 1.8, Y - 0.01, cos(a) * 1.8], [0.3, 0.035, 0.24], 0.1); });
+    const S = [[-75, 2.4, 0.85], [-79, 2.72, 0.68], [-52, 2.36, 0.68], [-41, 2.42, 0.74], [-32, 2.4, 0.56], [-26, 2.34, 0.4], [-92, 2.45, 0.8], [26, 2.32, 0.25], [31, 2.45, 0.76], [41, 2.42, 0.36], [51, 2.4, 0.7], [82, 2.36, 0.86], [84, 2.72, 0.52], [110, 2.4, 0.8], [150, 2.4, 0.6], [-150, 2.4, 0.6]].map(([a, r, h]) => [sin((a * PI) / 180) * r, cos((a * PI) / 180) * r, h * 0.78]);
+    S.forEach(([x, z], i) => { if (i % 2 === 0) { L.blob([x * 1.05, H + 0.0, z * 1.05], [0.52, 0.055, 0.34], 0.12); L.blob([x * 1.18 + L.R(-0.3, 0.3), H, z * 1.18 + L.R(-0.2, 0.2)], [0.26, 0.04, 0.2], 0.12); } }); L.cast(g, { cell: 0.06, tris: 2200, T: 1.4, look: ivory }); for (const [x, z, h] of S) candle(g, [x, H + 0.04, z], { r: 0.092 + 0.05 * h, h, n: 8, runs: 2, lit: lite });
   }, { part: 'wax', deep: 0, origin: 'base' });
 }
-export const HALLS = [walls, shelves, cascade, lantern];
+export const HALLS = [walls, shelves, child, lantern];
