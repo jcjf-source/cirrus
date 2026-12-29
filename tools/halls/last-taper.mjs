@@ -6,7 +6,7 @@ import { Lump, SQUARE, both, candle, chain, clamp, plate, pointed, rivet, round,
 import { bond, grime, ivory, mould, saint, slab, stack, warm } from '../props_lamps9.mjs';
 import { BZ, D, IR } from '../props_halls1.mjs';
 
-const { sqrt, atan2, sign } = Math;
+const { sqrt, atan2, sign, exp } = Math;
 const o = { reach: 1.1, deep: 0.42, rays: 10, origin: 'base' }, up = { ...o, ground: false }, seat = { part: 'wax', deep: 0, origin: 'base' };
 const iron = { ...IR, c: 0.42 }, bz = { ...BZ, c: [1.0, 0.86, 0.6], T: 6 };
 const BACK = -0.3; // the bowl stands this much behind the middle of its steps
@@ -22,21 +22,27 @@ const wallOf = (a, b) => { const L = hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0]
 const on = (g, a, b, work) => { const w = wallOf(a, b); g.at({ p: [a[0], 0, a[1]], r: [0, w.yaw, 0] }, () => work(w)); };
 
 /* ---------- pieces ---------- */
-const leaves = (g, r, a, H, m0 = 8) => { for (const [m, h0, h1, off] of [[m0, 0, 0.56, 0], [m0, 0.08, 0.92, 0.5]]) times(m, (i) => g.at({ r: [0, ((i + off) / m) * TAU, 0] }, () => { const w = (r * 3.7) / m0, k = g.R(0.95, 1.08);
-    skin(g, 7, 5, (p, q) => { const v = p / 6, u = q / 2 - 1, W = w * (0.8 + 0.35 * sin(PI * v)) * (v > 0.7 ? 1 - 1.9 * (v - 0.7) : 1) * (p % 2 ? 1.1 : 0.9), R = r * (1.1 + 0.16 * v + 0.62 * max(0, v - 0.4) ** 1.2 * 2 - 0.16 * u * u + (abs(u) < 0.1 ? 0.07 : 0));
-      return [u * W, a + H * (h0 + (h1 - h0) * min(v * 1.12, 1) - 0.16 * max(0, v - 0.84) * 6 * (h1 - h0)), R];
-    }, { ...D, T: 3, c: (p, q) => k * (q === 2 ? 1.12 : q % 2 ? 0.82 : 1) * (0.72 + 0.42 * (p / 6)), out: () => [0, 0.25, 1] }); })); };
-const volutes = (g, r, y) => times(4, (i) => g.at({ r: [0, PI / 4 + (i / 4) * TAU, 0], p: [0, y, 0] }, () => g.at({ p: [0, 0, r * 1.72], r: [0, PI / 2, 0] }, () => rod(g, spiral([r * 0.62, -r * 0.55], 2.0, r * 2.9, -1.35, 0, 11), (t) => r * mix(0.24, 0.15, t), 5, { ...D, T: 3, c: 1.15 }))));
+// Leaves round a bell, in two rows: each with a rib, two furrows and toothed sides, its tip curled outwards. m0: how many in a row, fine: seen from near by
+const leaves = (g, r, a, H, m0 = 8, fine = false) => { const P = fine ? 14 : 8, Q = fine ? 10 : 6; for (const [h1, off, big] of [[0.95, 0.5, 1], [0.6, 0, 1.12]]) times(m0, (i) => g.at({ r: [0, ((i + off) / m0) * TAU, 0] }, () => { const k = g.R(0.94, 1.06), w = ((r * PI) / m0) * 1.12 * big;
+    skin(g, P + 1, Q + 1, (p, q) => { const v = p / P, u = q / (Q / 2) - 1, c = clamp((v - 0.72) / 0.28), curl = c * PI * 0.95, R0 = r * (1.06 + 0.1 * v + 0.34 * max(0, v - 0.3) ** 1.6 * 2), W = w * (0.72 + 0.42 * sin(PI * min(1, v * 1.15)) - 0.55 * c * c) * (1 - (fine ? 0.3 : 0.16) * abs(sin(v * PI * (fine ? 4 : 3))) ** 2);
+      const rib = 0.05 * cos(u * PI * 2.5) + 0.05 * (1 - abs(u)), y = a + H * h1 * (min(v, 0.72) / 0.8 + 0.115 * sin(curl)), R = R0 + r * (0.2 * (1 - cos(curl)) * 0.75 + rib * (1 - 0.6 * c) - 0.13 * u * u);
+      return [sin((u * W) / r / 1.15) * R, y, cos((u * W) / r / 1.15) * R];
+    }, { ...D, T: 3, c: (p, q) => { const u = q / (Q / 2) - 1, v = p / P; return k * (0.74 + 0.3 * cos(u * PI * 2.5) + 0.2 * (1 - abs(u))) * mix(0.55, 1.35, v) * (abs(u) > 0.95 ? 0.6 : 1); }, out: () => [0, 0.2, 1] }); })); };
+// at the corners two bands that end in a scroll under the slab
+const volutes = (g, r, y, fine = false) => times(4, (i) => g.at({ r: [0, PI / 4 + (i / 4) * TAU - PI / 2, 0], p: [0, y, 0] }, () => { const n = fine ? 30 : 13, S = r * (fine ? 0.42 : 0.36), X = r * 1.5;
+    const P = times(n, (k) => { const t = k / (n - 1); if (t < 0.25) { const q = t / 0.25; return [mix(r * 1.02, X, q), mix(-r * 0.6, S, q ** 0.6), 0]; } const f = (t - 0.25) / 0.75, a = PI / 2 - f * TAU * 1.5, R = S * (1 - 0.8 * f); return [X + cos(a) * R, sin(a) * R, 0]; });
+    for (const s of fine ? [-1, 0, 1] : [0]) rod(g, P.map(([a, b]) => [a, b, s * r * 0.09]), r * (fine ? 0.055 : 0.085), fine ? 6 : 4, { ...D, T: 3, c: s ? 1.3 : 0.9 });
+    g.at({ p: [X, 0, 0], r: [PI / 2, 0, 0] }, () => g.lathe([[0, -r * 0.09], [S * 0.92, -r * 0.09], [S * 0.92, r * 0.09], [0, r * 0.09]], { n: fine ? 16 : 8, ...D, c: 0.45 })); }));
 // a round shaft in drums under a head of leaves. y0: where the shaft begins, y1: where its head does
-const column = (g, [x, z], r, y0, y1, head, { n = 14, drum = 1.7, lean = 0, plain = false } = {}) => {
+const column = (g, [x, z], r, y0, y1, head, { n = 14, drum = 1.7, lean = 0, plain = false, fine = false } = {}) => {
   const k = max(1, Math.round((y1 - y0) / drum)), h = (y1 - y0) / k, X = (y) => x + lean * (y - y0);
   times(k, (i) => { const y = y0 + i * h, t = g.R(0.86, 1.02);
     g.at({ p: [X(y + h / 2), 0, z], r: [0, g.R(TAU), 0] }, () => { g.lathe([[r * 0.965, y + 0.01], [r, y + 0.05], [r, y + 0.05], [r, y + h - 0.05], [r, y + h - 0.05], [r * 0.965, y + h - 0.01]], { n, ...D, T: 3.4, c: [t, t * 0.96, t * 0.9] });
     }); });
   g.at({ p: [x, 0, z] }, () => g.lathe([[r * 0.955, y0], [r * 0.955, y0 + 0.03]], { n, ...D, c: 0.5 }));
   g.at({ p: [X(y1), 0, z] }, () => { g.lathe([[r, y1 - 0.02], [r * 1.16, y1 + 0.05 * r], [r * 1.2, y1 + 0.18 * r], [r * 1.12, y1 + 0.3 * r], [r, y1 + 0.34 * r]], { n, ...D });
-    const a = y1 + 0.32 * r, H = head - 0.32 * r; g.lathe([[r, a], [r * 1.06, a + H * 0.35], [r * 1.25, a + H * 0.7], [r * 1.5, a + H]], { n, ...D, c: 0.8 });
-    leaves(g, r, a, H, plain ? 5 : 8); if (!plain) volutes(g, r, a + H * 0.78); });
+    const a = y1 + 0.32 * r, H = head - 0.32 * r; g.lathe([[r, a], [r * 0.98, a + H * 0.35], [r * 1.08, a + H * 0.7], [r * 1.4, a + H]], { n, ...D, c: 0.4 });
+    leaves(g, r, a, H, plain || fine ? 6 : 8, fine); if (!plain) volutes(g, r, a + H * 0.74, fine); });
 };
 const foot = (g, [x, z], r, y0, k = 1) => g.at({ p: [x, y0, z] }, () => g.lathe([[r * 1.5, 0], [r * 1.52, 0.14 * k], [r * 1.36, 0.26 * k], [r * 1.18, 0.32 * k], [r * 1.26, 0.44 * k], [r * 1.18, 0.56 * k], [r, 0.62 * k]], { n: 16, ...D, T: 2 }));
 // a square stand under a column: a step, a block and a moulding
@@ -106,44 +112,40 @@ const dais = (g) => { const from = g.p.length;
 const fit = (g) => { const box = g.box; g.box = function (p, s, o = {}) { const m = max(...s) / (o.cuts > 1 ? o.cuts * 0.6 : 1);
     return box.call(this, p, s, m > (o.T ?? 1.6) * 0.95 ? { ...o, T: m * 1.06 } : o); }; return g; };
 
-// A hooded woman who prays, in weathered stone, 3.2 high before it is scaled: a gown that falls over one bent knee, wide sleeves that hang from
-// her forearms, a veil over head and shoulders, and a cloak behind it all
-const mourner = (g, seed, place, tris = 8000) => {
-  const L = new Lump(seed), lean = (y) => 0.05 * sin(y * 1.35 - 0.5), wide = (y, P) => { let i = 1; while (i < P.length - 1 && P[i][0] < y) i++;
+// A veiled woman who prays, in weathered stone, 3.2 high before it is scaled. The veil lies over head and shoulders like a cape, her hands are joined
+// before her breast, and from her forearms the sleeves hang down on both sides of a gown that falls in long folds
+const mourner = (g, seed, place, tris = 9000) => {
+  const L = new Lump(seed), sway = (y) => 0.045 * sin(y * 1.3 - 0.4), wide = (y, P) => { let i = 1; while (i < P.length - 1 && P[i][0] < y) i++;
     const [p, q] = [P[i - 1], P[i]], t = clamp((y - p[0]) / (q[0] - p[0])); return mix(p[1], q[1], t * t * (3 - 2 * t)); };
-  // the gown: narrow at the waist, its folds deeper towards the hem and drawn smooth over the knee
-  const GOWN = [[0, 0.58], [0.25, 0.47], [0.8, 0.41], [1.5, 0.4], [2.05, 0.29], [2.5, 0.36], [2.62, 0.2]];
+  // a fold: a round back between two narrow valleys
+  const fold = (q) => 1 - 2 * (1 - abs(sin(q))) ** 2.2;
+  const BODY = [[0, 0.55], [0.1, 0.5], [0.45, 0.39], [1.2, 0.335], [1.75, 0.3], [2.2, 0.34], [2.48, 0.31], [2.68, 0.15], [2.8, 0.1]];
   L.put((x, y, z) => {
-    const X = x - lean(y), a = atan2(X, z), rx = wide(y, GOWN), rz = rx * 0.76, knee = clamp(1 - hypot(a + 0.5, (y - 1.0) * 1.1) / 0.62), deep = mix(0.17, 0.07, clamp(y / 2.2)) * (1 - 0.75 * knee);
-    const f = 1 + 0.16 * knee + deep * (1 - 2.1 * abs(sin(a * 4.5 + 0.55 * sin(y * 1.1 + seed) + 0.25 * y)) ** 0.75);
-    return max((hypot(X / rx, z / rz) - f) * rz * 0.75, y - 2.62, -y);
-  }, [-0.8, 0, -0.62], [0.8, 2.62, 0.62], 0.05);
-  // the cloak, from the shoulders to the shins, open in front
-  L.put((x, y, z) => { const a = atan2(x, -z - 0.02), rx = mix(0.6, 0.44, clamp(y / 2.4)), rz = 0.4, f = 1 + 0.07 * cos(a * 11 + 1.2 * sin(y * 1.7));
-    return max((abs(hypot(x / rx, (z + 0.02) / rz) - f) * rz - 0.035) * 0.8, y - 2.45, 0.3 + 0.22 * abs(sin(x * 5)) - y, z - 0.1 + 0.05 * sin(y * 5));
-  }, [-0.72, 0.25, -0.5], [0.72, 2.45, 0.18], 0.04);
-  // the veil lies on the shoulders like a short cape; its hem goes down to the elbows
-  L.put((x, y, z) => { const a = atan2(x, z), rx = wide(y, [[1.9, 0.56], [2.25, 0.5], [2.5, 0.4], [2.72, 0.24], [3, 0.2]]), rz = rx * 0.72, f = 1 + 0.05 * cos(a * 12 + y * 2), open = 0.11 + 0.34 * clamp((2.75 - y) / 0.8);
-    return max((abs(hypot(x / rx, (z + 0.02) / rz) - f) * rz - 0.03) * 0.8, y - 2.95, 1.98 + 0.12 * cos(a * 3) + 0.05 * abs(sin(a * 7)) - y, z > 0 ? open - abs(x) : -1);
-  }, [-0.66, 1.8, -0.5], [0.66, 2.95, 0.5], 0.035);
+    const X = x - sway(y), a = atan2(X, z), rx = wide(y, BODY), rz = rx * 0.78, knee = clamp(1 - hypot(a + 0.45, (y - 1.05) * 0.9) / 0.55), low = clamp((2.2 - y) / 1.4), far = 1 + 0.35 * clamp((0.35 - y) / 0.35);
+    const f = 1 + 0.12 * knee + (0.035 + 0.065 * low) * far * (1 - 0.8 * knee) * fold(a * 7 + 0.5 * sin(y * 1.3 + seed) + 0.35 * y) + 0.012 * sin(a * 17 + y * 2);
+    return max((hypot(X / rx, z / rz) - f) * rz * 0.7, y - 2.8, -y);
+  }, [-0.75, 0, -0.6], [0.75, 2.8, 0.6], 0.05);
   both((s) => {
-    const elbow = [s * 0.45, 1.9, 0.12], wrist = [s * 0.13, 2.17, 0.44], low = s > 0 ? 0.95 : 1.12, d = [wrist[0] - elbow[0], wrist[2] - elbow[2]], l = hypot(...d);
-    L.run([[s * 0.38, 2.42, 0.02], elbow, wrist], (t) => mix(0.13, 0.075, t), 0.04).run([wrist, [s * 0.045, 2.28, 0.49]], 0.05, 0.02);
-    // two hands, palm to palm
-    L.put((x, y, z) => { const v = (y - 2.42) / 0.19, w = (z - 0.5 - (y - 2.42) * 0.25) / 0.075; return (hypot((x - s * 0.026) / 0.026, v, w) - 1) * 0.024;
-    }, [s * 0.026 - 0.03, 2.2, 0.38], [s * 0.026 + 0.03, 2.64, 0.64], 0.006);
-    // the sleeve hangs from the forearm: long at the elbow, short at the wrist, waved
-    L.put((x, y, z) => { const p = [x - elbow[0], z - elbow[2]], t = (p[0] * d[0] + p[1] * d[1]) / l / l, u = clamp(t, -0.25, 0.95), side = (p[0] * d[1] - p[1] * d[0]) / l * s, fall = clamp((2 - y) / 1.2), off = side + fall * (0.075 * sin(u * 16 + y * 1.4) + 0.016 * cos(u * 41 + y * 3)) - 0.05 * fall, e = hypot(off, (t - u) * l) - mix(0.075, 0.034, fall);
-      return max(e * 0.7, y - mix(1.98, 2.2, clamp(t)), mix(low, 1.95, clamp(u) ** 0.8) + 0.13 * abs(sin(u * 6.5)) - y);
-    }, [min(elbow[0], wrist[0]) - 0.22, 0.6, 0], [max(elbow[0], wrist[0]) + 0.22, 2.25, 0.62], 0.035);
+    const elbow = [s * 0.4, 1.98, 0.1], wrist = [s * 0.075, 2.2, 0.4], low = s > 0 ? 0.92 : 1.16, d = [wrist[0] - elbow[0], wrist[2] - elbow[2]], l = hypot(...d);
+    L.run([[s * 0.29, 2.5, 0.0], elbow], (t) => mix(0.13, 0.115, t), 0.08).run([elbow, wrist], (t) => mix(0.11, 0.07, t), 0.05).run([wrist, [s * 0.035, 2.29, 0.43]], 0.045, 0.03);
+    // two hands, palm to palm, a little apart at the wrist
+    L.put((x, y, z) => { const v = (y - 2.4) / 0.17, w = (z - 0.45 - (y - 2.4) * 0.2) / 0.062; return (hypot((x - s * 0.027) / 0.03, v, w) - 1) * 0.026;
+    }, [s * 0.027 - 0.035, 2.2, 0.34], [s * 0.027 + 0.035, 2.6, 0.58], 0.008);
+    // the sleeve: cloth that hangs from the forearm, long at the elbow and short at the wrist, in three waves
+    L.put((x, y, z) => { const p = [x - elbow[0], z - elbow[2]], t = (p[0] * d[0] + p[1] * d[1]) / l / l, u = clamp(t, -0.15, 0.55), side = ((p[0] * d[1] - p[1] * d[0]) / l) * s, fall = clamp((2 - y) / 1), off = side + 0.05 * fall * sin(u * 24 + y * 1.2 + s) + 0.06 * fall, e = hypot(off, (t - u) * l) - mix(0.1, 0.06, fall), hem = mix(low, 1.78, clamp(u / 0.55) ** 1.2) + 0.1 * abs(sin(u * 7 + 0.6));
+      return max(e * 0.75, y - mix(2.0, 2.18, clamp(t)), (hem - y) * 0.8);
+    }, [min(elbow[0], wrist[0]) - 0.24, 0.8, -0.1], [max(elbow[0], wrist[0]) + 0.24, 2.22, 0.56], 0.045);
   });
-  // the head, bent a little to one side, and the hood over it
-  L.blob([0, 2.72, 0.04], [0.085, 0.16, 0.085], 0.04).blob([0.01, 2.96, 0.09], [0.115, 0.17, 0.135], 0.02).blob([0.012, 2.86, 0.15], [0.065, 0.07, 0.06], 0.04).run([[0.012, 3.0, 0.215], [0.014, 2.925, 0.245]], 0.018, 0.015).blob([0.014, 2.865, 0.212], [0.034, 0.012, 0.018], 0.012);
-  both((s) => L.blob([0.012 + s * 0.046, 2.985, 0.226], [0.032, 0.016, 0.026], 0.02, true));
-  L.blob([0, 3.03, -0.05], [0.2, 0.23, 0.2], 0.04).blob([0, 2.75, -0.08], [0.24, 0.3, 0.17], 0.08).run([[-0.24, 2.48, 0.2], [-0.19, 2.68, 0.16], [-0.17, 2.95, 0.15], [-0.11, 3.14, 0.16], [0, 3.21, 0.16], [0.12, 3.14, 0.16], [0.18, 2.95, 0.15], [0.2, 2.68, 0.16], [0.24, 2.48, 0.2]], 0.027, 0.08);
-  L.warp = (x, y, z) => (y > 2.75 ? 0.003 * sin(y * 60 + x * 20) : 0.003 * sin(y * 17 + x * 23));
-  g.at(place, () => L.cast(g, { cell: 0.034, tris, tile: 'dressed', T: 2.2, look: (p, n) => { const e = 0.07, ao = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), stain = 0.9 + 0.1 * sin(p[0] * 9 + 2 * sin(p[1] * 3.1)) * sin(p[1] * 2.3 + p[0] * 4), k = (0.74 + 0.4 * max(0, n[1]) + 0.2 * n[2]) * (0.2 + 0.92 * ao ** 1.4) * stain;
-      return [1.55 * k, 1.52 * k, 1.5 * k]; } }));
+  // the veil: from the crown over the shoulders to a hem above the elbows, open over face and breast
+  const VEIL = [[2.02, 0.475], [2.3, 0.43], [2.5, 0.335], [2.66, 0.235], [2.8, 0.19], [2.98, 0.188], [3.08, 0.165], [3.15, 0.115], [3.19, 0.04], [3.22, 0.04]];
+  L.put((x, y, z) => { const X = x - 0.02 * clamp((y - 2.5) * 2), Z = z - 0.02, a = atan2(X, Z), rx = wide(y, VEIL), rz = rx * mix(0.8, 1.08, clamp((y - 2.45) / 0.4)), f = 1 + 0.035 * clamp((2.9 - y) * 2) * fold(a * 7 + 1.6 * y + seed), hem = 2.06 + 0.09 * cos(a * 2) + 0.03 * abs(sin(a * 6)), gap = wide(y, [[2, 0.34], [2.45, 0.2], [2.7, 0.095], [2.92, 0.125], [3.06, 0.075], [3.12, 0]]);
+    return max((abs(hypot(X / rx, Z / rz) - f) * min(rx, rz) - 0.042) * 0.7, y - 3.19, hem - y, z > 0.02 ? (gap - abs(X)) * 0.8 : -1); }, [-0.62, 1.95, -0.5], [0.62, 3.26, 0.52], 0.03);
+  // neck and face, bent down and a little aside
+  L.blob([0, 2.72, 0.02], [0.09, 0.2, 0.09], 0.05).blob([0.02, 2.955, 0.09], [0.112, 0.155, 0.125], 0.03).blob([0.022, 2.85, 0.125], [0.058, 0.055, 0.055], 0.04).run([[0.024, 3.0, 0.213], [0.027, 2.92, 0.238]], 0.016, 0.014).blob([0.026, 2.868, 0.198], [0.03, 0.011, 0.016], 0.01).run([[-0.04, 3.02, 0.194], [0.09, 3.02, 0.194]], 0.012, 0.03);
+  both((s) => L.blob([0.022 + s * 0.045, 2.985, 0.213], [0.028, 0.014, 0.022], 0.02, true));
+  L.warp = (x, y, z) => 0.0035 * sin(y * 19 + x * 23) * sin(z * 21 + y * 7);
+  g.at(place, () => L.cast(g, { cell: 0.03, tris, tile: 'dressed', T: 2.2, look: (p, n) => { const e = 0.06, ao = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), wash = 0.92 + 0.08 * sin(p[0] * 9 + 2 * sin(p[1] * 3.1)) * sin(p[1] * 2.3 + p[0] * 4), k = (0.8 + 0.34 * max(0, n[1]) + 0.16 * n[2]) * (0.1 + 1.02 * ao ** 1.7) * wash;
+      return [1.42 * k, 1.5 * k, 1.6 * k]; } }));
 };
 
 export const HALLS = [(forge) => { const make = (realm, name, work, more) => forge(realm, name, (g) => work(fit(g)), more);
@@ -156,7 +158,7 @@ export const HALLS = [(forge) => { const make = (realm, name, work, more) => for
     stack(g, l1, [0.96, 0.96], 1.75, 13.1, { h: 1.35, len: 2, wild: 0.012, jog: 0.06 }); mould(g, [l1[0], 1.45, l1[1]], [0.96, 0.96], [[0.18, 0.14], [0.08, 0.14]]);
     mould(g, [l1[0], 13.05, l1[1]], [0.96, 0.96], [[0.1, 0.14]]);
     slab(g, [l1[0], 13.75, l1[1]], [0.92, 1.3, 0.92], { c: 0.7 }); slab(g, [l1[0], 14.6, l1[1]], [1.2, 0.6, 1.2], { c: 0.75, bevel: 0.12 });
-    g.at({ p: [l1[0], 0, l1[1]] }, () => { leaves(g, 0.5, 13.15, 1.8, 8); volutes(g, 0.52, 14.6); });
+    g.at({ p: [l1[0], 0, l1[1]] }, () => { leaves(g, 0.5, 13.15, 1.8, 8); volutes(g, 0.52, 14.5); });
     abacus(g, f, 1.9, 15.0); abacus(g, r1, 1.35, 15.0); abacus(g, l1, 1.35, 15.0); slab(g, [0, 15.3, -0.7], [3.7, 0.6, 2.3], { cuts: 2 });
     soot(g, 11, 16, 0.12);
   }, o);
@@ -180,7 +182,6 @@ export const HALLS = [(forge) => { const make = (realm, name, work, more) => for
       stand(g, [x, 0.95], 2.7, 0, sill, 1.7); slab(g, [x, 0.95, 1.83], [1.7, 0.75, 0.08], { c: 0.82 });
       slab(g, [x, sill + 0.11, 0.55], [1.7, 0.24, 1.5], { bevel: 0.04 });
     });
-    both((s) => mourner(g, s > 0 ? 911 : 1501, { p: [s * N, 2.62, 0.35], s: [1.82, 2.2, 1.95], r: [0, -0.32, 0] }));
     // the wall stands on a bench of stone
     bond(g, { y0: 0, y1: 1.9, h: 0.64, len: 1.3, spans: () => [[-7, 7]], at: (x, y) => [[x, y, 0.7], [0, 0, 1]] });
     slab(g, [0, 2.02, 0.35], [14, 0.24, 1.0], { cuts: 9 }); slab(g, [0, 0.16, 0.45], [14, 0.32, 0.9], { cuts: 9 });
@@ -189,8 +190,10 @@ export const HALLS = [(forge) => { const make = (realm, name, work, more) => for
     soot(g, 12, 15.4, 0.1); warm(g, (x, y, z) => 0.7 * clamp(1 - hypot(abs(x) - N, (y - 3.6) * 0.6, z * 0.4) / 3.4));
   }, o);
 
-  // what stands over its string. A part of its own: the left-hand wall of the hall is painted with a gallery there (see `gallery`)
+  // its saints, and what stands over its string. A part of its own: on the left-hand wall of the hall the saints look more towards us and there is a
+  // gallery over them (see `gallery`)
   make('halls', 'hallTaperBay', (g) => {
+    mourner(g, 911, { p: [3.2, 2.62, 0.3], s: [1.84, 2.12, 1.95], r: [0, 0, 0] }); mourner(g, 1501, { p: [-3.2, 2.62, 0.3], s: [1.84, 2.05, 1.95], r: [0, 0.1, 0] });
     // three lights, the middle one higher, before a passage that is open to the night
     const W = pointed(6.4, 15.6, 0.36), top = (x) => { for (let i = 0; i <= 40; i++) { const [a, b] = W(i / 40 / 2); if (a >= -abs(x)) return b; } return 24;
     }, L = [[-3.4, 1.3, 20.2], [0, 1.3, 21.0], [3.4, 1.3, 20.2]].map(([x, h, spring]) => ({ x, half: h, y: 15.7, spring }));
@@ -284,7 +287,7 @@ export const HALLS = [(forge) => { const make = (realm, name, work, more) => for
       const round8 = (w, lo, hi) => times(25, (k) => { const q = k / 24;
         return q < 0.36 ? [-w, mix(lo, hi - 0.1, q / 0.36)] : q > 0.64 ? [w, mix(hi - 0.1, lo, (q - 0.64) / 0.36)] : [-w * cos(((q - 0.36) / 0.28) * PI), hi - 0.1 + 0.1 * sin(((q - 0.36) / 0.28) * PI)];
       });
-      rod(g, round8(0.95, 0.03, 1).map(([u, t]) => petal(u, t, 0.03)), (t) => 0.05 + 0.028 * sin(t * PI), 6, rim);
+      rod(g, round8(0.95, 0.03, 1).map(([u, t]) => petal(u, t, 0.03)), (t) => 0.036 + 0.018 * sin(t * PI), 6, rim);
       rod(g, round8(0.66, 0.2, 0.84).map(([u, t]) => petal(u, t, 0.0)), 0.022, 4, { ...rim, c: bronze(1.2) });
       both((s) => rod(g, times(12, (k) => { const a = (k / 11) * TAU * 1.3, q = 1 - 0.75 * (k / 11);
         return petal(s * (0.24 + 0.2 * q * cos(a)), 0.52 + 0.17 * q * sin(a), -0.03); }), 0.016, 3, { ...rim, c: bronze(1.5) }));
@@ -293,15 +296,16 @@ export const HALLS = [(forge) => { const make = (realm, name, work, more) => for
   }); }, { ...o, reach: 0.7, deep: 0.5 });
   // The candle itself. The runs on it are traced: [angle from the front, where each starts and ends, how wide], heights over the foot
   make('halls', 'hallTaperLotus', (g) => {
-    const R0 = 0.76, TOP7 = 7.02, RUNS = [[-0.56, 7.0, 5.3, 0.075], [-0.62, 5.6, 2.9, 0.07], [-0.36, 6.95, 6.2, 0.06], [0.54, 7.0, 5.15, 0.085], [0.45, 6.6, 4.05, 0.07], [0.56, 4.3, 2.9, 0.09], [1.3, 7.0, 5.55, 0.13], [1.18, 5.6, 4.25, 0.11], [1.05, 4.6, 2.9, 0.1], [-1.38, 7.0, 5.5, 0.13], [-1.25, 5.7, 4.3, 0.11], [-1.05, 4.7, 2.9, 0.1], [2.0, 7.0, 4.6, 0.12], [2.7, 7.0, 3.4, 0.14], [3.3, 7.0, 5.2, 0.12], [3.9, 7.0, 3.0, 0.13], [-1.9, 7.0, 4.0, 0.12], [-0.05, 3.7, 2.9, 0.1]];
-    const lip = (a) => TOP7 + 0.05 * cos(a * 3 + 1) + 0.045 * cos(a * 5 + 2.2) - 0.05 * max(0, cos(a - 0.35)) ** 6, swell = (a, y) => { let d = 0;
-      for (const [q, y1, y0, w] of RUNS) { const e = abs(((((a - q + 0.03 * sin(y * 3 + q * 9)) % TAU) + TAU + PI) % TAU) - PI) * R0, W = w * (y < y0 + 0.24 ? 1.25 : 0.85), k = clamp((y - y0) / 0.07) * clamp((y1 - y) / 0.1 + 0.3);
-        if (e < W * 1.7) d = max(d, W * 0.95 * k * sqrt(max(0, 1 - (e / W / 1.7) ** 2))); } return d; };
-    const amber = (y) => clamp((y - 4.7) / 1.7), n = 64, m = 44;
+    const R0 = 0.76, TOP7 = 7.02, RUNS = [[-0.56, 7.0, 5.25, 0.085], [-0.6, 5.5, 2.8, 0.05], [0.5, 7.0, 5.15, 0.095], [0.46, 5.4, 4.05, 0.06], [1.32, 7.0, 5.5, 0.17], [1.25, 5.7, 4.2, 0.15], [1.05, 4.6, 2.8, 0.1], [-1.36, 7.0, 5.5, 0.17], [-1.3, 5.7, 4.3, 0.14], [-1.0, 4.5, 2.8, 0.09], [2.1, 7.0, 4.6, 0.16], [3.1, 7.0, 3.4, 0.18], [4.1, 7.0, 4.4, 0.16]];
+    // a run is a rounded welt that thickens a little towards its end
+    const lip = (a) => TOP7 + 0.05 * cos(a * 3 + 1) + 0.03 * cos(a * 5 + 2.2) - 0.05 * max(0, cos(a - 0.35)) ** 6, swell = (a, y) => { let d = 0;
+      for (const [q, y1, y0, w] of RUNS) { const e = abs(((((a - q + 0.025 * sin(y * 2 + q * 9)) % TAU) + TAU + PI) % TAU) - PI) * R0, t = clamp((y - y0) / (y1 - y0)), W = w * mix(1.15, 0.9, clamp(t * 3)), l = max(0, y0 + W - y);
+        if (y < y0 || y > y1 + 0.2) continue; const k = hypot(e, l) / (W * 1.5); if (k < 1) d = max(d, W * 0.62 * (1 - k * k) ** 0.8 * clamp((y1 + 0.2 - y) / 0.35)); } return d; };
+    const amber = (y) => clamp((y - 4.7) / 1.7), n = 88, m = 52, turn = (j) => { const t = (j / n) * TAU - PI; return t - 0.5 * sin(t); }; // most of its points are in front
     g.at({ p: [0, 0.86, BACK] }, () => {
-      skin(g, m + 1, n + 1, (i, j) => { const a = (j / n) * TAU - PI, y = mix(2.72, lip(a), i / m), foot = max(0, 1 - (y - 2.72) / 0.85) ** 2.2, r = R0 * (1 + 0.012 * cos(a * 4 + y)) + swell(a, y) + foot * (0.5 + 0.12 * cos(a * 7 + 1)) + 0.05 * clamp((y - lip(a) + 0.2) / 0.16);
+      skin(g, m + 1, n + 1, (i, j) => { const a = turn(j), y = mix(2.72, lip(a), i / m), foot = max(0, 1 - (y - 2.72) / 0.85) ** 2.2, r = R0 * (1 + 0.012 * cos(a * 4 + y)) + swell(a, y) + foot * (0.5 + 0.12 * cos(a * 7 + 1)) + 0.05 * clamp((y - lip(a) + 0.2) / 0.16);
         return [sin(a) * r, y, cos(a) * r];
-      }, { tile: 'wax', T: 2.2, c: (i, j) => { const a = (j / n) * TAU - PI, y = mix(2.72, lip(a), i / m), k = 0.52 + 7 * swell(a, y);
+      }, { tile: 'wax', T: 2.2, c: (i, j) => { const a = turn(j), y = mix(2.72, lip(a), i / m), k = 0.62 + 4 * swell(a, y);
           return [0.97 * k, mix(0.8, 0.86, amber(y)) * k, mix(0.6, 0.62, amber(y)) * k]; }, out: (p) => [p[0], 0.1, p[2]] });
       // its lip and the molten hollow
       skin(g, 7, n / 2 + 1, (i, j) => { const a = (j / (n / 2)) * TAU, [r, d] = [[R0 + 0.05, 0], [R0 - 0.02, 0.045], [R0 - 0.13, 0.0], [R0 - 0.22, -0.13], [R0 - 0.36, -0.2], [0.2, -0.22], [0.001, -0.22]][i];
@@ -310,7 +314,7 @@ export const HALLS = [(forge) => { const make = (realm, name, work, more) => for
       skin(g, 9, 41, (i, j) => { const a = (j / 40) * TAU, r = mix(0.7, 1.94, i / 8);
         return [sin(a) * r, 2.78 + 0.2 * (1 - i / 8) ** 2 + 0.05 * sin(a * 7 + i) * (i / 8) - (i === 8 ? 0.2 : 0), cos(a) * r];
       }, { tile: 'wax', T: 1.6, c: (i) => { const k = 0.98 - 0.03 * i; return [k, 0.9 * k, 0.76 * k]; }, out: () => [0, 1, 0] });
-      rod(g, [[0, 6.72, 0], [0.01, 7.05, 0], [0.04, 7.34, 0]], 0.05, 5, { tile: 'char', T: 1, c: 0.5 });
+      rod(g, [[0, 6.72, 0], [0.01, 7.0, 0], [0.03, 7.24, 0]], 0.03, 5, { tile: 'char', T: 1, c: 0.12 });
     });
   }, seat);
 
@@ -510,18 +514,18 @@ export function court(make) {
   // the corner of the hall that is nearest: rough blocks, and before them a column on its stand. It leans, as it is painted
   const corner = (g) => {
     // it was drawn 12.35 m from the eye; it stands at the end of the balustrade, NEAR times as far and as large, which looks the same from there
-    const D0 = 12.35, NEAR = 0.73, [x, z] = px(180, D0), r = 0.455;
-    g.at({ p: EYE.map((v) => v * (1 - NEAR)), s: NEAR }, () => g.at({ p: [x, 0, z], r: [0, 0, 0.098] }, () => {
-      slab(g, [0.1, -0.5, 0.05], [1.72, 0.3, 1.6], { bevel: 0.06 }); slab(g, [0.1, -0.74, 0.05], [1.56, 0.2, 1.44], { bevel: 0.05 });
-      slab(g, [0.1, -0.92, 0.05], [1.5, 0.14, 1.38], { bevel: 0.04 }); slab(g, [0.1, -1.9, 0.05], [1.36, 2.0, 1.24]);
-      slab(g, [0.1, -1.9, 0.66], [0.96, 1.4, 0.08], { c: 1.15, bevel: 0.03 }); slab(g, [0.1, -2.85, 0.05], [1.52, 0.18, 1.4], { bevel: 0.05 });
-      slab(g, [0.1, -3.15, 0.05], [1.7, 0.4, 1.56], { bevel: 0.06 }); slab(g, [-0.3, -7.3, 0], [2.4, 8, 2.2], { c: 0.6 });
-      foot(g, [0, 0], r * 0.86, -0.36, 0.95); column(g, [0, 0], r, 0.24, 11.85, 2.0, { n: 20, drum: 1.35 }); abacus(g, [0, 0], 2.0, 13.85);
+    const D0 = 12.35, NEAR = 0.73, [x, z] = px(206, D0), r = 0.455;
+    g.at({ p: EYE.map((v) => v * (1 - NEAR)), s: NEAR }, () => g.at({ p: [x, 0, z], r: [0, 0, 0.122] }, () => {
+      slab(g, [0.0, -0.5, 0.05], [1.62, 0.3, 1.6], { bevel: 0.06 }); slab(g, [0.0, -0.74, 0.05], [1.46, 0.2, 1.44], { bevel: 0.05 });
+      slab(g, [0.0, -0.92, 0.05], [1.4, 0.14, 1.38], { bevel: 0.04 }); slab(g, [0.0, -1.9, 0.05], [1.26, 2.0, 1.24]);
+      slab(g, [0.0, -1.9, 0.66], [0.86, 1.4, 0.08], { c: 1.15, bevel: 0.03 }); slab(g, [0.0, -2.85, 0.05], [1.42, 0.18, 1.4], { bevel: 0.05 });
+      slab(g, [0.0, -3.15, 0.05], [1.6, 0.4, 1.56], { bevel: 0.06 }); slab(g, [-0.4, -7.3, 0], [2.4, 8, 2.2], { c: 0.6 });
+      foot(g, [0, 0], r * 0.86, -0.36, 0.95); column(g, [0, 0], r, 0.24, 11.62, 1.75, { n: 28, drum: 1.25, fine: true }); abacus(g, [0, 0], 1.55, 13.37);
       slab(g, [-0.2, 17, 0], [2.4, 5.4, 2.0], { c: 0.8 });
-      // the rough pier beside it, course by course
-      times(21, (i) => { const h = 0.98, y = -4.6 + i * h, q = -1.0 + g.R(-0.06, 0.06), k = i % 2;
-        slab(g, [q - 0.75, y + h / 2, 0.28 + g.R(-0.04, 0.04)], [k ? 1.9 : 2.3, h - 0.06, 1.5], { bevel: 0.12, c: g.R(1.1, 1.45), T: 3 });
-        slab(g, [q - 2.6, y + h / 2, 0.3], [k ? 1.8 : 1.4, h - 0.03, 1.5], { bevel: 0.1, c: g.R(0.7, 0.9), T: 3 }); });
+      // the rough pier it stands against, course by course; its corner is worn and catches the light
+      times(21, (i) => { const h = 0.98, y = -4.6 + i * h, q = -0.36 + g.R(-0.035, 0.02), w = i % 2 ? 1.0 : 1.5, t = g.R(0.75, 1), a = 0.34 + g.R(-0.03, 0.03);
+        slab(g, [q - w / 2, y + h / 2, a - 0.75], [w - 0.02, h - 0.035, 1.5], { bevel: 0.075, c: t, T: 3 });
+        slab(g, [q - w - 0.9, y + h / 2, a - 0.77], [1.76, h - 0.035, 1.5], { bevel: 0.06, c: g.R(0.65, 0.9), T: 3 }); });
     }));
     // the shafts that rise from the first pier into the vault
     { const deep = 21.2, up3 = (L) => curve(L.map(([u, v]) => { const [x, z] = px(u, deep); return [x, row(v, deep), z]; }), 3), away = unit([-0.61, 0, -0.79]);
@@ -532,6 +536,16 @@ export function court(make) {
       g.box([w.L / 2, 13.9, 1.0], [w.L + 1, 0.4, 2.2], { ...D, T: 8, c: 0.6 }); for (const u of [243, 322]) { const [q] = w.at(u, 40);
         foot(g, [q, 0.75], 0.34, 14.1, 0.7); column(g, [q, 0.75], 0.32, 14.55, 18.4, 0.9, { n: 11, plain: true }); } });
   };
+  // The first pier behind it, between the door and the saints: a flat strip and a slender column, which lean as they are painted. [column, row] of the middle
+  // of each shaft high up and low down
+  const second = (g) => { const d = 21.6, y0 = 1.55, y1 = 12.15, lean = 0.067;
+    for (const [u, r, flat] of [[322, 0.47, true], [408, 0.54, false]]) { const e = d + (flat ? 0.5 : 0), [x, z] = px(u + 44, e);
+      g.at({ p: [x, 0, z], r: [0, 0.42, lean] }, () => { stand(g, [0, 0], 1.5 * (flat ? 0.86 : 1.02), 0, y0 - 0.1);
+        if (!flat) { foot(g, [0, 0], r * 0.92, y0 - 0.1, 0.85); column(g, [0, 0], r, y0 + 0.4, y1, 1.75, { n: 20, drum: 1.55, fine: true }); }
+        else { mould(g, [0, y0 - 0.1, 0], [0.96, 0.96], [[0.2, 0.18], [0.12, 0.16], [0.05, 0.12]]); stack(g, [0, 0], [0.92, 0.92], y0 + 0.3, y1 + 0.1, { h: 1.2, len: 2, wild: 0.012, jog: 0.05 }); mould(g, [0, y1 - 0.05, 0], [0.92, 0.92], [[0.09, 0.13]]);
+          slab(g, [0, y1 + 0.95, 0], [0.84, 1.75, 0.84], { c: 0.45 }); leaves(g, 0.46, y1 + 0.15, 1.65, 6, true); volutes(g, 0.47, y1 + 1.35, true); }
+        abacus(g, [0, 0], flat ? 1.2 : 1.5, y1 + 1.75, flat ? 1.2 : 1.5, 0.95); }); }
+    { const [x, z] = px(352, d + 1.9); stack(g, [x, z], [1.9, 1.6], 0, 15.4, { h: 1.0, len: 1.6, wild: 0.02 }); } };
   // the side of the passage behind the first door
   const passage = (g) => { on(g, [-17.1, 13.9], [-23.1, 16.5], (w) => { bond(g, { y0: 0, y1: 11.8, h: 0.8, len: 1.35, wild: 0.04, lo: 0.24, hi: 0.36, spans: () => [[0, w.L]], at: (x, y) => [[x, y, 0], [0, 0, -1]] });
       g.box([w.L / 2, 5.9, 0.35], [w.L, 11.8, 0.6], { ...D, T: 7, c: 0.2 });
@@ -608,10 +622,13 @@ export function court(make) {
     times(9, (i) => { const a = g.R(TAU), q = 0.8 * sqrt(g.R(1)); slab(g, [sin(a) * q, 1.5, cos(a) * q], [0.3, 0.16, 0.24], { tile: 'char', c: 0.6, bevel: 0.05 }); });
   });
   make('halls', 'hallTaperCourt', (g) => { [[577, 1002], [815, 850], [1525, 815]].forEach(([u, v], i) => brazier(g, F(u, v), i * 0.7)); window(g); flank(g); half(g);
-    corner(g); gallery(g); }, { ...up, reach: 1.0 });
+    gallery(g); }, { ...up, reach: 1.0 });
   make('halls', 'hallTaperCourt', (g) => { flyers(g); under(g); passage(g); ledge(g);
     grime(g, ([x, y, z]) => max(y < -3 ? 0.3 * clamp((-3 - y) / 8) : 0, x > 4 && x < 10.5 && z > 14 && y < -0.9 ? 0.4 * clamp((-0.9 - y) / 1.6) : 0));
   }, { ...up, reach: 1.0, part: 'edge' });
+  // the piers nearest to us, and the two saints of the left-hand wall, who turn to whoever comes in
+  make('halls', 'hallTaperCourt', (g) => { corner(g); second(g);
+    mourner(g, 1501, { p: [-16.95, 2.62, 7.3], s: [1.75, 1.95, 1.85], r: [0, 1.0, 0] }); mourner(g, 911, { p: [-17.0, 2.62, 0.62], s: [1.84, 2.1, 1.95], r: [0, 0.95, 0] }); }, { ...up, reach: 1.0, part: 'near' });
   make('halls', 'hallTaperCourt', (g) => wax(g), { part: 'wax', deep: 0, origin: 'base' });
 }
 
@@ -721,58 +738,51 @@ function wax(g) {
   high(g);
 }
 
-// The steps in the middle. It has come down them on three sides: in many threads in front, with the dark of the risers between them, and as one skin at the sides
+// The steps in the middle. It has come down them on three sides, in streams that run from tread to tread, flow together and part again; in front they
+// go over into the stream that is painted on the floor
 function middle(g) {
-  const Z = 4.7, RIM = [[2.1, 0.872], [4.84, 0.876]], STEPS = [[4.6, 0.875], [4.88, 0.875], [4.945, 0.83], [4.95, 0.68], [5.02, 0.655], [5.43, 0.655], [5.495, 0.61], [5.5, 0.465], [5.57, 0.44], [6.01, 0.44], [6.075, 0.39], [6.08, 0.25], [6.15, 0.225], [6.58, 0.225], [6.645, 0.18], [6.65, 0.045], [6.72, 0.025], [7.5, 0.02]];
+  const Z = 4.7, RIM = [[2.1, 0.872], [4.84, 0.876]], STEPS = [[4.5, 0.875], [4.88, 0.875], [4.945, 0.83], [4.95, 0.68], [5.02, 0.655], [5.43, 0.655], [5.495, 0.61], [5.5, 0.465], [5.57, 0.44], [6.01, 0.44], [6.075, 0.39], [6.08, 0.25], [6.15, 0.225], [6.58, 0.225], [6.645, 0.18], [6.65, 0.06], [6.72, 0.045], [7.7, 0.045]];
   // along the steps: how far from the first point each lip lies
-  const run = STEPS.reduce((o, p, i) => (o.push(i ? o[i - 1] + hypot(p[0] - STEPS[i - 1][0], p[1] - STEPS[i - 1][1]) : 0), o), []), LIP = [2, 6, 10, 14].map((i) => run[i]), FOOT = [3, 7, 11, 15].map((i) => run[i] + 0.03), R0 = 5.7;
-  const bed = (way, a0, a1, step, fine) => { const n = Math.round(((a1 - a0) * R0) / step), Q = []; way.forEach(([r, y], i) => { if (!i) return Q.push([r, y]);
+  const run = STEPS.reduce((o, p, i) => (o.push(i ? o[i - 1] + hypot(p[0] - STEPS[i - 1][0], p[1] - STEPS[i - 1][1]) : 0), o), []), LIP = [2, 6, 10, 14].map((i) => run[i]), FOOT = [3, 7, 11, 15].map((i) => run[i] + 0.03), R0 = 5.7, R = g.R;
+  // `soft`: the wax does not follow the steps into their corners but hangs over them, in waves
+  const bed = (way, a0, a1, step, fine, soft = 0) => { const n = Math.round(((a1 - a0) * R0) / step); let Q = []; way.forEach(([r, y], i) => { if (!i) return Q.push([r, y]);
       const [r0, y0] = way[i - 1], k = max(1, Math.round(hypot(r - r0, y - y0) / fine)); for (let q = 1; q <= k; q++) Q.push([mix(r0, r, q / k), mix(y0, y, q / k)]); });
     const s = Q.reduce((o, p, i) => (o.push(i ? o[i - 1] + hypot(p[0] - Q[i - 1][0], p[1] - Q[i - 1][1]) : 0), o), []);
+    if (soft) { const S = Q.map((p, i) => { let x = 0, y = 0, w = 0; Q.forEach((q, j) => { const e = exp(-(((s[i] - s[j]) / soft) ** 2)); x += q[0] * e; y += q[1] * e; w += e; }); return [x / w, y / w]; });
+      Q = Q.map((p, i) => { const e = 0.045 * clamp((run.at(-1) - s[i] - 0.5) * 2) * clamp((s[i] - 0.25) * 4), a = mix(p[0], S[i][0], 0.62) + e, y = mix(p[1], S[i][1], 0.62) + e; return i < 3 || s[i] > LIP[3] + 0.45 ? p : [a, y]; }); }
     return { s, a: (j) => mix(a0, a1, j / n), P: Q.map(([r, y]) => times(n + 1, (j) => { const a = mix(a0, a1, j / n);
         return [sin(a) * r, y, Z + cos(a) * r * (cos(a) < 0 ? LONG : 1)]; })) }; };
   // the angle at which a step of radius r stands in column u of the painting
-  const turn = (u, r) => { let a = 0; for (let i = 0; i < 30; i++) a = Math.asin(max(-1, min(1, (EYE[0] + ((u - 1288) * (EYE[2] - Z - r * cos(a))) / 1210) / r)));
-    return a; }, R = g.R, m = 0.0185;
-  const cascade = (a0, a1, strokes, melt, fat, high, more) => { const B = bed(STEPS, a0, a1, 0.04, 0.052), f = traced(strokes, melt, fat);
-    sheet(g, B.P, (p, i, j) => { const q = f(B.a(j) * R0, B.s[i]); return { deep: q.deep, thick: q.thick * high }; }, ([x, , z]) => [x * 0.15, 1, (z - Z) * 0.15], more);
-  };
-  // a thread over step k: broad on the tread, thin before the riser, broad again where it lands
-  const thread = (k, x, w) => { const s = R(-0.02, 0.02);
-    return [[x + s, LIP[k] - 0.16, w * 1.2], [x, LIP[k] - 0.02, w * 1.25], [x, LIP[k] + 0.08, w * 0.85], [x + s, FOOT[k] - 0.03, w * 1.1], [x + s, FOOT[k] + 0.09, w * 1.7]];
-  }, pool = (k, u0, u1) => { const r = [4.9, 5.45, 6.03, 6.6][k], y = k < 3 ? (FOOT[k] + LIP[k + 1]) / 2 : FOOT[3] + 0.18, a = turn(u0, r) * R0, b = turn(u1, r) * R0, n = max(2, Math.round((b - a) / 0.22));
-    return times(n + 1, (i) => [mix(a, b, i / n), y + R(-0.09, 0.09), i % n ? R(0.05, 0.17) : 0.03]); };
-  const S = [], RUNS = [[[1083, 2], [1121, 3], [1131, 4], [1143, 3], [1151, 5], [1163, 4], [1172, 5], [1182, 6], [1192, 6], [1202, 5], [1212, 4], [1231, 4], [1254, 6], [1275, 3]], [[1118, 2.5], [1130, 3], [1142, 2], [1150, 2], [1160, 4], [1168, 5], [1177, 6], [1187, 6], [1197, 6], [1207, 5], [1216, 4], [1249, 3], [1260, 6], [1268, 2.5]], [[1122, 2.5], [1131, 3], [1142, 3], [1150, 4], [1158, 4], [1167, 5], [1176, 5], [1186, 6], [1196, 5], [1205, 4], [1213, 3], [1254, 5], [1262, 4]], [[1105, 3], [1113, 2.5], [1124, 2], [1136, 3], [1150, 4], [1160, 5], [1170, 6], [1180, 6], [1190, 6], [1200, 5], [1212, 2.5], [1221, 2.5], [1254, 4], [1262, 3]]];
-  RUNS.forEach((L, k) => { for (const [u, w] of L) S.push(thread(k, turn(u, [4.9, 5.45, 6.03, 6.6][k]) * R0, w * m * (u > 1155 && u < 1218 ? 1.1 : 0.72))); });
-  // finer ones between them
-  RUNS.forEach((L, k) => { for (const [a, b, n] of [[1106, 1160, 6], [1160, 1216, 8], ...(k ? [] : [[1228, 1294, 3]])]) times(n, () => S.push(thread(k, turn(R(a, b), [4.9, 5.45, 6.03, 6.6][k]) * R0, R(1.1, 2.2) * m)));
-  });
-  for (const [k, a, b] of [[0, 1112, 1160], [0, 1226, 1297], [1, 1114, 1150], [2, 1104, 1146]]) S.push(pool(k, a, b));
-  // on the treads it is one thin veil, from the foot of one riser to the lip of the next
-  const veil = (k, a, b, w = 0.21) => { const y = k < 4 ? mix(FOOT[k - 1], LIP[k], 0.55) : FOOT[3] + 0.16, n = max(2, Math.round(abs(b - a) / 0.2));
-    S.push(times(n + 1, (i) => [mix(a, b, i / n), y + R(-0.03, 0.03), i && i < n ? w * R(0.85, 1.1) : w * 0.5])); };
-  for (const [k, u0, u1] of [[1, 1108, 1226], [1, 1246, 1270], [2, 1104, 1222], [2, 1249, 1268], [3, 1098, 1224], [3, 1248, 1266], [4, 1090, 1230]]) veil(k, ...[u0, u1].map((u) => turn(u, [0, 5.3, 5.85, 6.4, 6.8][k]) * R0));
-  // the thick of it comes down in one piece
-  for (const [u0, u1, w] of [[1158, 1140, 0.1], [1172, 1160, 0.14], [1186, 1178, 0.12], [1199, 1200, 0.13], [1213, 1219, 0.07]]) { const a = turn(u0, 4.9) * R0, b = turn(u1, 6.6) * R0;
-    S.push(times(19, (i) => { const q = i / 18; return [mix(a, b, q) + R(-0.05, 0.05), mix(0.1, FOOT[3] + 0.2, q), w * R(0.75, 1.15)]; })); }
-  // the pool it stands in
-  { const x = (u) => turn(u, 6.85) * R0, y = FOOT[3];
-    S.push([[x(1072), y + 0.42, 0.05], [x(1100), y + 0.3, 0.16], [x(1140), y + 0.34, 0.3], [x(1185), y + 0.4, 0.36], [x(1225), y + 0.42, 0.24]], [[x(1235), y + 0.34, 0.1], [x(1262), y + 0.4, 0.2], [x(1302), y + 0.44, 0.04]]);
-  }
-  { const a = turn(1112, 4.7) * R0, b = turn(1296, 4.7) * R0; S.push(times(14, (i) => [mix(a, b, i / 13), 0.1 + R(-0.05, 0.05), R(0.12, 0.2)])); }
-  cascade(-0.62, 0.12, S.splice(0), 0.06, 0.06, 0.6, { keep: 0.4, tone: 0.82, hang: 0.78, rim: 0.72 });
-  // the two sides: every tread is covered, further forward the higher it lies, and threads hang over every riser
-  for (const [back, us, foot] of [[-1.78, [1108, 1072, 1036, 1000], 985], [1.72, [1490, 1520, 1550, 1578], 1590]]) {
-    const w = sign(back); us.forEach((u, k) => { const a = back * R0, b = turn(u, [4.9, 5.45, 6.03, 6.6][k]) * R0;
-      for (let x = a; (b - x) * w < 0; x -= w * R(0.09, 0.19)) if (R() < 0.9) S.push(thread(k, x, R(0.03, 0.085)));
-      veil(k + 1, a, k < 3 ? turn(us[k + 1], [5.45, 6.03, 6.6][k]) * R0 : turn(foot, 6.8) * R0, k < 3 ? 0.21 : 0.26); });
+  const EDGE = [4.9, 5.45, 6.03, 6.6], turn = (u, r) => { let a = 0; for (let i = 0; i < 30; i++) a = Math.asin(max(-1, min(1, (EYE[0] + ((u - 1288) * (EYE[2] - Z - r * cos(a))) / 1210) / r))); return a; };
+  const cascade = (a0, a1, strokes, melt, fat, high, soft, more) => { const B = bed(STEPS, a0, a1, 0.036, 0.046, soft), f = traced(strokes, melt, fat);
+    sheet(g, B.P, (p, i, j) => { const q = f(B.a(j) * R0, B.s[i]); return { deep: q.deep, thick: q.thick * high }; }, ([x, , z]) => [x * 0.15, 1, (z - Z) * 0.15], more); };
+  // one stream from s0 to s1 (metres along the steps), from x0 to x1 (metres round them): broad where it lies on a tread, thin where it hangs, a drop at its end
+  const stream = (x0, x1, s0, s1, w) => { const n = max(4, Math.round((s1 - s0) / 0.09)), p = R(TAU), q = R(0.02, 0.06); return times(n + 1, (i) => { const t = i / n, s = mix(s0, s1, t), k = LIP.findIndex((l, j) => s > l - 0.05 && s < FOOT[j] + 0.03);
+      return [mix(x0, x1, t) + q * sin(p + s * 4), s, w * (k < 0 ? 1.25 : 0.8) * (t > 0.96 ? 1.1 : 1)]; }); };
+  // where it lies on tread k (0: the top): a pool with a waved rim
+  const pool = (k, x0, x1, w = 0.17) => { const y = k ? (k < 4 ? mix(FOOT[k - 1], LIP[k], 0.6) : FOOT[3] + 0.2) : LIP[0] - 0.12, n = max(2, Math.round(abs(x1 - x0) / 0.16)); return times(n + 1, (i) => [mix(x0, x1, i / n), y + R(-0.05, 0.05), (i && i < n ? w : w * 0.55) * R(0.75, 1.2)]); };
+  const X = (u, k) => turn(u, EDGE[k]) * R0, END = FOOT[3] + 0.25, S = [];
+  // in front: the great stream, a dozen runs side by side that leave a gap here and there
+  for (const [u, v, w, to] of [[1108, 1096, 0.028, 1], [1118, 1108, 0.04, 2.2], [1127, 1112, 0.03, 1.4], [1136, 1112, 0.05, 4], [1146, 1128, 0.036, 2.4], [1154, 1132, 0.075, 4], [1163, 1150, 0.05, 3.3], [1172, 1160, 0.1, 4], [1181, 1172, 0.07, 4], [1190, 1186, 0.11, 4], [1199, 1200, 0.07, 4], [1207, 1212, 0.085, 4], [1216, 1224, 0.04, 2.6], [1224, 1230, 0.03, 1.2], [1238, 1240, 0.026, 0.8]])
+    S.push(stream(X(u, 0), mix(X(u, 0), X(v, 3), to / 4), 0.15, to === 4 ? END : mix(LIP[Math.floor(to)], (FOOT[Math.floor(to)] + (LIP[Math.floor(to) + 1] ?? END)) / 2, to % 1), w));
+  // ... and the lesser one at its right, which gathers on every tread
+  for (const [u, v, w, to] of [[1254, 1254, 0.05, 4], [1262, 1264, 0.04, 4], [1272, 1276, 0.028, 1.5], [1290, 1291, 0.026, 0.9]]) S.push(stream(X(u, 0), mix(X(u, 0), X(v, 3), to / 4), 0.15, to === 4 ? END : mix(LIP[Math.floor(to)], FOOT[Math.floor(to)] + 0.05, to % 1), w));
+  for (const [k, u0, u1, w] of [[0, 1108, 1240, 0.16], [0, 1236, 1300, 0.12], [1, 1118, 1226, 0.17], [1, 1238, 1284, 0.1], [2, 1110, 1222, 0.17], [2, 1242, 1284, 0.1], [3, 1104, 1222, 0.17], [3, 1240, 1276, 0.1]]) S.push(pool(k, X(u0, max(0, k - 1)), X(u1, max(0, k - 1)), w));
+  // the pool in which it stands on the floor
+  { const x = (u) => turn(u, 6.95) * R0, y = FOOT[3]; S.push([[x(1066), y + 0.5, 0.05], [x(1092), y + 0.42, 0.14], [x(1130), y + 0.4, 0.28], [x(1175), y + 0.46, 0.4], [x(1215), y + 0.42, 0.3], [x(1262), y + 0.36, 0.2], [x(1304), y + 0.4, 0.05]], [[x(1130), y + 0.5, 0.2], [x(1165), y + 0.7, 0.3], [x(1185), y + 0.8, 0.16]]); }
+  cascade(-0.62, 0.14, S.splice(0), 0.08, 0.075, 0.8, 0.26, { keep: 0.4, tone: 0.8, hang: 0.62, rim: 0.62, folds: [0.5, 0.05] });
+  // the two sides: it has buried the steps there, further forward the higher they lie
+  for (const [back, us, foot] of [[-1.78, [1104, 1066, 1032, 1000], 985], [1.72, [1492, 1522, 1552, 1578], 1592]]) {
+    const w = sign(back), a = back * R0; for (let x = a; (X(us[0], 0) - x) * w < 0; x -= w * R(0.12, 0.24)) { let to = 0; us.forEach((u, k) => { if ((X(u, k) - x) * w < 0) to = k + 1; }); if (!to) continue;
+      S.push(stream(x, x + w * R(-0.05, 0.12), 0.05, to === 4 ? END + R(-0.1, 0.12) : FOOT[to - 1] + R(-0.1, 0.3), R(0.045, 0.13))); }
+    us.forEach((u, k) => { S.push(pool(k, a, X(u, k), 0.2)); if (k === 3) S.push(pool(4, a, turn(foot, 6.8) * R0, 0.27)); });
     const [a0, a1] = [back, turn(us[0], 4.9) - w * 0.1].sort((p, q) => p - q);
-    cascade(a0 - 0.05, a1 + 0.05, S.splice(0), 0.07, 0.06, 0.6, { keep: 0.36, tone: 0.86, hang: 0.72, rim: 0.4 });
+    cascade(a0 - 0.05, a1 + 0.05, S.splice(0), 0.08, 0.075, 0.8, 0.26, { keep: 0.32, tone: w < 0 ? 0.74 : 0.8, hang: 0.62, rim: 0.42, folds: [0.5, 0.05] });
   }
-  // what lies round the feet of the candles on the top, in metres: [column, row, how wide]
-  const at = (L) => L.map(([u, v, r]) => [...F(u, v, 0.87), r]), top = [[[1100, 852, 0.7], [1135, 849, 0.85], [1165, 843, 0.7], [1198, 846, 0.3]], [[1384, 846, 0.35], [1408, 846, 0.7], [1436, 848, 0.8], [1452, 860, 0.7]], [[1404, 891, 0.12], [1430, 892, 0.4], [1462, 894, 0.6], [1490, 890, 0.6], [1500, 876, 0.5]], [[1066, 872, 0.42], [1069, 880, 0.5], [1094, 892, 0.42], [1118, 904, 0.36], [1150, 916, 0.36], [1187, 922, 0.42], [1225, 923, 0.34], [1262, 922, 0.26], [1306, 919, 0.1]], [[1069, 878, 0.4], [1080, 858, 0.42], [1092, 843, 0.46], [1120, 846, 0.36], [1150, 838, 0.25], [1182, 833, 0.42], [1220, 829, 0.34], [1262, 824, 0.2]], [[1120, 846, 0.3], [1150, 848, 0.2], [1192, 846, 0.06]], [[1100, 856, 0.3], [1130, 857, 0.18], [1154, 859, 0.06]], [[1200, 905, 0.3], [1235, 908, 0.14], [1280, 905, 0.06]], [[1300, 824, 0.2], [1345, 828, 0.32], [1394, 831, 0.4], [1423, 841, 0.48], [1462, 846, 0.34], [1480, 858, 0.4], [1492, 878, 0.44], [1486, 890, 0.36]], [[1474, 862, 0.44], [1420, 860, 0.2], [1350, 863, 0.05]], [[1470, 886, 0.4], [1440, 890, 0.36], [1420, 894, 0.12]], [[1440, 880, 0.24], [1400, 879, 0.13], [1366, 876, 0.04]], [[1423, 841, 0.36], [1390, 846, 0.14], [1372, 847, 0.05]]].map(at);
-  for (const [a0, a1] of [[-3.0, 0.25], [0.55, 3.0]]) { const B = bed(RIM, a0, a1, 0.09, 0.09), f = traced(top, 0.2, 0.09);
-    sheet(g, B.P, ([x, , z]) => f(x, z), [0, 1, 0], { keep: 0.4, tone: 0.95, rim: 0.4 }); }
+  // what lies round the feet of the candles on the top, in metres: [column, row, how wide]. It ends in round lobes
+  const at = (L) => L.map(([u, v, r]) => [...F(u, v, 0.87), r]), top = [[[1100, 852, 0.6], [1135, 849, 0.7], [1165, 843, 0.55], [1194, 846, 0.24]], [[1386, 846, 0.24], [1408, 846, 0.55], [1436, 848, 0.7], [1452, 860, 0.6]], [[1408, 890, 0.16], [1430, 892, 0.34], [1462, 894, 0.5], [1490, 890, 0.55], [1500, 876, 0.5]], [[1066, 872, 0.42], [1069, 880, 0.5], [1094, 892, 0.42], [1118, 904, 0.36], [1150, 916, 0.36], [1187, 922, 0.42], [1225, 923, 0.34], [1262, 920, 0.26], [1298, 915, 0.16]], [[1069, 878, 0.4], [1080, 858, 0.42], [1092, 843, 0.46], [1120, 846, 0.36], [1150, 838, 0.25], [1182, 833, 0.42], [1220, 829, 0.3], [1256, 826, 0.18]], [[1120, 846, 0.3], [1150, 850, 0.2], [1182, 850, 0.12]], [[1200, 905, 0.3], [1235, 906, 0.18], [1262, 903, 0.13]], [[1300, 824, 0.2], [1345, 828, 0.32], [1394, 831, 0.4], [1423, 841, 0.48], [1462, 846, 0.34], [1480, 858, 0.4], [1492, 878, 0.44], [1486, 890, 0.36]], [[1474, 862, 0.44], [1424, 862, 0.22], [1388, 864, 0.13]], [[1440, 880, 0.24], [1405, 879, 0.16], [1382, 877, 0.12]]].map(at);
+  for (const [a0, a1] of [[-3.0, 0.25], [0.55, 3.0]]) { const B = bed(RIM, a0, a1, 0.08, 0.08), f = traced(top, 0.22, 0.11);
+    sheet(g, B.P, ([x, , z]) => f(x + 0.05 * sin(z * 7 + 2 * sin(x * 5)), z + 0.05 * sin(x * 8 + 2 * sin(z * 4))), [0, 1, 0], { keep: 0.4, tone: 0.86, rim: 0.4, folds: [0.6, 0.05] }); }
 }
 
 // On the string over the niches, on the sills and before the saints
