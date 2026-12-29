@@ -190,6 +190,8 @@ test('the five vaults fit their shared spring and leave the bell mouth, ribs and
       mount(x, y, z, yaw, size, build);
     };
     foundation(c, p, floors[i]);
+    assert.ok(c.glow.n > 0, p.role + ' has no enamel');
+    c.k.put(c.glow, new T.Matrix4());
     const { pos, idx, nor, uv, n } = c.k;
     assert.ok(joint > 0 && n > joint, p.role);
     assert.ok(

@@ -3,6 +3,7 @@
 // Landings on both routes reach the same heights, regardless of the entry URL.
 import { planner, ways, grounds, painted, W } from '../hall_plan.js';
 import { NODES } from '../atlas.js';
+import { overlook } from './overlook.js';
 
 const { abs, cos, sin, PI } = Math;
 export const FULL = 8.33,
@@ -61,7 +62,7 @@ export function climb(stages, slug) {
   const rect = (id, label, x, z, y, width, depth, cut = 0) => add(id, o.rect(label, x, z, width, depth, cut, { y }));
   const open = (i, step, lens) => {
     visit.start = i;
-    visit.view = { room: i, ...shot(P[i], step, lens) };
+    visit.view = { room: i, ...shot(P[i], step, lens), overlook: () => overlook(P[i]) };
   };
   function join(a, b, w = 3, options = {}) {
     const rise = abs(P[b].y - P[a].y);

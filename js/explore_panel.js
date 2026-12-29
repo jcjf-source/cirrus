@@ -67,7 +67,7 @@ export function explorePanel(g, ui) {
   let paused = false, last, timer, hidden = false;
   const caption = $('walk-caption');
   // Each realm keeps its own full walk as the first entry.
-  const stages = $('walk-stage');
+  const stages = $('walk-stage'), overview = $('walk-overlook');
   let listedRealm;
   function hint(label, force = false, guide) {
     if (!label || hidden && !force) return;
@@ -81,7 +81,7 @@ export function explorePanel(g, ui) {
     caption.classList.add('show');
     timer = setTimeout(() => caption.classList.remove('show'), guide ? 4500 : 2800);
   }
-  const camera = g.exploring && lookout(g, ui, $('walk-look'), hint, () => setUrl(), hole);
+  const camera = g.exploring && lookout(g, ui, $('walk-look'), hint, () => { updateBar(); setUrl(); }, hole);
   const atTitle = () => g.mode === 'title';
   const here = () => g.world.platformAt(g.p.x, g.p.z);
   const close = () => {
@@ -105,13 +105,25 @@ export function explorePanel(g, ui) {
       stages.replaceChildren(new Option(listedRealm === 'stair' ? 'The original walk' : 'The full walk', ''), ...list.map(s => new Option(s.title, s.slug)));
     }
     stages.value = g.s.hall ?? '';
-    $('walk-view').setAttribute('aria-pressed', g.practice.wide);
-    $('walk-view').textContent = g.practice.wide ? 'Close view' : 'Wide view';
+    const outside = camera.overlooking;
+    overview.hidden = !g.world.lay.view?.overlook;
+    overview.textContent = outside ? 'Return' : 'Overlook';
+    overview.classList.toggle('returning', outside);
+    overview.title = outside ? 'Return to your walking view' : 'See this stage from outside';
+    const mode = $('walk-view'), eye = $('walk-look');
+    mode.setAttribute('aria-pressed', outside ? camera.closer : g.practice.wide);
+    mode.textContent = outside ? camera.closer ? 'Zoom out' : 'Zoom in' : g.practice.wide ? 'Close view' : 'Wide view';
+    mode.title = (outside ? 'Zoom' : 'Change view') + ' · ' + ui.shortcut('wide');
+    const label = outside ? 'Reset overlook' : 'Look around';
+    eye.setAttribute('aria-label', label);
+    eye.title = label + (ui.keyActions.has('KeyL') ? '' : ' · L');
   };
   const setUrl = (index = g.world.lay.P.indexOf(last)) => {
     const at = index < 0 || index === g.world.lay.start ? undefined :
       index === g.bossAt ? 'arena' : (index || g.s.hall) ? index + 1 : undefined;
-    history.replaceState(null, '', walkUrl(g.s.realm, g.s.boss, at, g.practice.wide, camera.active, g.s.job, g.s.hall));
+    const look = camera.overlooking ? 'overlook' : camera.active;
+    const url = walkUrl(g.s.realm, g.s.boss, at, g.practice.wide, look, g.s.job, g.s.hall);
+    if (location.search !== url) history.replaceState(null, '', url);
   };
   // These stages share one physical world. Crossing a landing changes the
   // address and camera preset, never the crew, the world or the live camera.
@@ -129,9 +141,12 @@ export function explorePanel(g, ui) {
     const p = g.world.lay.P[index];
     if (p?.stage && p.stage !== g.s.hall) enterStage(p.stage);
     moveTo(g, ui, index);
+    updateBar();
   }
   const update = () => {
     if (g.leaving || g.paused || g.mode !== 'play') return;
+    // A roll can start without a direction key or stick movement.
+    if (camera.overlooking && (g.in.mx || g.in.my || g.p.act?.id === 'dodge')) camera.overlook(false);
     if (!camera.active) {
       // The fixed cameras also need to clear the correct storey.
       if (g.world.lay.stages) hole.value.set(1.6, 1, g.rise || 0);
@@ -157,6 +172,7 @@ export function explorePanel(g, ui) {
     }
     close();
     ui.drop();
+    const outside = hall && camera.overlooking;
     if (hall && node.realm === g.s.realm && enterStage(hall)) {
       camera.start();
     } else if (hall ? g.s.hall !== hall : g.s.hall || g.s.node !== node.id) {
@@ -174,8 +190,8 @@ export function explorePanel(g, ui) {
     }
     const index = arena ? g.world.lay.start ?? g.bossAt : 0;
     jump(index);
-    updateBar();
     update();
+    if (outside) camera.overlook(true);
     setUrl(index);
   }
   function realms() {
@@ -313,8 +329,7 @@ export function explorePanel(g, ui) {
   $('walk-name').onclick = () => open();
   $('walk-name').title = 'Explore realms · Esc';
   $('walk-chart').title = 'Map · ' + ui.shortcut('chart');
-  $('walk-view').title = 'Change view · ' + ui.shortcut('wide');
-  $('walk-look').title = 'Look around' + (ui.keyActions.has('KeyL') ? '' : ' · L');
+  overview.onclick = () => camera.overlook();
   stages.onchange = async () => {
     const slug = stages.value;
     stages.blur(); // or the keys that move the hero would pick stages
@@ -324,8 +339,11 @@ export function explorePanel(g, ui) {
   };
   $('walk-chart').onclick = () => open('map');
   $('walk-view').onclick = () => {
-    camera.reset();
-    g.practice.wide = !g.practice.wide;
+    if (camera.overlooking) camera.toggleZoom();
+    else {
+      camera.reset();
+      g.practice.wide = !g.practice.wide;
+    }
     updateBar();
     setUrl();
   };
@@ -344,6 +362,7 @@ export function explorePanel(g, ui) {
       if (index >= 0) jump(index);
       else if (g.s.hall) jump(lay.start ?? g.bossAt);
       update();
+      if (params.get('look') === 'overlook' && lay.view?.overlook) camera.overlook(true);
     },
   };
 }

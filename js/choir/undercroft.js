@@ -72,7 +72,7 @@ export function foundation(c, p, corners) {
 export function underBay(c, p, kind, x, z, yaw, width, bay) {
   const deep = kind === 'vault';
   const h = deep ? 5.9 : 4.32;
-  c.mount(x, p.y, z, yaw, 1, K => {
+  c.mount(x, p.y, z, yaw, 1, (K, glass) => {
     const w = width / 2;
     for (const s of BOTH) {
       const side = [
@@ -94,7 +94,8 @@ export function underBay(c, p, kind, x, z, yaw, width, bay) {
       rod(K, side[2], [0.81 * w * s, -1.04, 0.091], 0.086, LEAD, 0.18, 5);
     }
     stone(K, 0, -1.17, -0.084, 0.36, 0.61, 0.55, PALE);
-    rod(K, [0, -1.39, -0.17], [0, -2.16, -0.17], 0.176, BRASS, 0.021, 5);
+    const gleam = deep && bay % 2 === 0;
+    rod(gleam ? glass : K, [0, -1.39, -0.17], [0, -2.16, -0.17], 0.176, gleam ? [0x914531, 0xffbb69] : BRASS, 0.021, 5);
     if (!deep && bay % 2 === 0 && width > 3.1) c.put('Bridge', x, p.y - 0.85, z, yaw + PI, 0.81, width / 4.16);
   });
 }

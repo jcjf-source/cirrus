@@ -54,7 +54,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
   const view = g.r.domElement;
   let active = false, yaw = 0, pitch, radius, drag, distance, last;
   // The painted view holds until the walker turns the camera or leaves the painted room.
-  let shot = false, mix = 0, framed;
+  let shot = false, mix = 0, framed, exterior;
   // The tower over the Thousand Lamps needs more room and more sky than most.
   const tower = () => g.world.night?.realm === 'lamps';
   const hall = () => g.world.lay.view; // a painted stage has a view of its own
@@ -64,35 +64,56 @@ export function lookout(g, ui, button, hint, changed, hole) {
     drag = null;
     view.classList.remove('turning');
   };
+  function indicate() {
+    const looking = active || !!exterior;
+    if (exterior) button.removeAttribute('aria-pressed');
+    else button.setAttribute('aria-pressed', looking);
+    view.classList.toggle('looking', looking);
+  }
+  // A stage can supply a second camera looking in from outside the
+  // instrument. Leave the walker, orbit and painted lens as we found them.
+  function overlook(on = !exterior) {
+    if (!ready() || (on && !hall()?.overlook)) return;
+    stop();
+    exterior = on ? hall().overlook() : null;
+    indicate();
+    changed();
+    if (on) hint(ui.i.touch
+      ? `Drag on the ${ui.controls.left ? 'left' : 'right'} to orbit · Move to return`
+      : 'Drag to orbit · Scroll to zoom · Move to return');
+    else hint('Back on foot');
+  }
   function set(on, scenic = true, focus) {
     stop();
-    turnInput(g.in, -yaw);
+    exterior = null;
+    if (active) turnInput(g.in, -yaw);
     framed = scenic && !focus ? hall() : null;
-    shot = !!framed?.shot;
+    shot = on && !!framed?.shot;
     mix = shot ? 1 : 0;
     yaw = focus ? focus.yaw : scenic ? shot ? -hall().shot.yaw : hall()?.yaw || 0 : 0;
-    turnInput(g.in, yaw);
+    if (on) turnInput(g.in, yaw);
+    else yaw = 0;
     pitch = focus ? focus.pitch : scenic ? hall() ? hall().pitch : tower() ? .1 : .29 : g.practice.wide ? 1.06 : .8;
     radius = focus ? focus.radius : scenic ? hall() ? hall().radius : tower() ? 21 : 17 : g.practice.wide ? 40 : 19;
     distance = null;
     active = on;
     if (!on && g.cam.view) g.cam.clearViewOffset();
     hole.value.set(1, 0.88, 0);
-    button.setAttribute('aria-pressed', on);
-    view.classList.toggle('looking', on);
+    indicate();
     if (on) hint(ui.i.touch
       ? `Drag on the ${ui.controls.left ? 'left' : 'right'} to look around`
       : 'Drag to look around · Scroll to zoom');
   }
   button.onclick = () => {
     if (!ready()) return;
+    if (exterior) return overlook(true);
     set(!active);
     changed();
   };
   view.addEventListener('pointermove', e => {
     if (!drag || drag.id !== e.pointerId || !ready()) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!active) {
+    if (!active && !exterior) {
       if (Math.hypot(dx, dy) < 4) return;
       const first = drag;
       set(true, false);
@@ -100,34 +121,49 @@ export function lookout(g, ui, button, hint, changed, hole) {
       drag = first;
       view.classList.add('turning');
     }
-    if (dx || dy) shot = false;
-    const a = dx * Math.PI / Math.min(680, innerWidth);
-    turnInput(g.in, a);
-    yaw += a;
-    pitch = Math.max(.09, Math.min(1.42, pitch - dy * 2 / Math.min(640, innerHeight)));
     drag.x = e.clientX;
     drag.y = e.clientY;
+    const a = dx * Math.PI / Math.min(680, innerWidth), b = dy * 2 / Math.min(640, innerHeight);
+    if (exterior) return exterior.turn(a, b);
+    if (dx || dy) shot = false;
+    turnInput(g.in, a);
+    yaw += a;
+    pitch = Math.max(.09, Math.min(1.42, pitch - b));
   });
   view.addEventListener('lostpointercapture', e => { if (drag?.id === e.pointerId) stop(); });
   view.addEventListener('wheel', e => {
     if (!ready() || e.ctrlKey || !e.deltaY) return;
     e.preventDefault();
+    const dy = e.deltaY * (e.deltaMode ? 18 : 1);
+    const factor = Math.exp(Math.max(-.4, Math.min(.4, dy * .0018)));
+    if (exterior) {
+      const closer = exterior.closer;
+      exterior.zoom(factor);
+      if (closer !== exterior.closer) changed();
+      return;
+    }
     if (!active) {
       set(true, false);
       changed();
     }
     shot = false;
-    const dy = e.deltaY * (e.deltaMode ? 18 : 1);
-    radius = Math.max(6, Math.min(44, radius * Math.exp(Math.max(-.4, Math.min(.4, dy * .0018)))));
+    radius = Math.max(6, Math.min(44, radius * factor));
   }, { passive: false });
   return {
-    get active() { return active; },
+    get active() { return active || !!exterior; },
     get yaw() { return yaw; },
-    align() { if (active) turnInput(g.in, yaw); },
+    get overlooking() { return !!exterior; },
+    get closer() { return !!exterior?.closer; },
+    overlook,
+    toggleZoom() { exterior?.toggleZoom(); },
+    align() {
+      if (exterior && (g.in.mx || g.in.my)) overlook(false);
+      if (active) turnInput(g.in, yaw);
+    },
     grab(e) {
       if (e.button !== 0 || !ready() || drag) return false;
       const touch = e.pointerType === 'touch';
-      if (touch && (!active || (e.clientX < innerWidth / 2) !== ui.controls.left)) return false;
+      if (touch && ((!active && !exterior) || (e.clientX < innerWidth / 2) !== ui.controls.left)) return false;
       ui.setTouch(touch);
       view.setPointerCapture(e.pointerId);
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -135,21 +171,30 @@ export function lookout(g, ui, button, hint, changed, hole) {
       return true;
     },
     stop,
-    reset() { if (active) set(false); },
+    reset() { if (active || exterior) set(false); },
     start() { set(true); },
     // to room number i: back to the view it was painted from, if it is the painted one
     jump(i) {
+      if (exterior) {
+        stop();
+        exterior = null;
+        indicate();
+      }
       if (active && hall()?.shot && i === hall().room) return set(true);
       if (active && g.world.lay.P?.[i]?.focus) return set(true, true, g.world.lay.P[i].focus);
       shot = false;
       mix = 0;
       distance = null;
     },
-    get painted() { return shot; },
+    get painted() { return shot && !exterior; },
     // straight to a chosen view, for comparing pictures
     look(to, tilt, far) { set(true, false, { yaw: to, pitch: tilt, radius: far }); },
     toggle() { button.click(); },
     frame(camera) {
+      if (exterior) {
+        hole.value.set(1, 0, 0);
+        return exterior.frame(camera);
+      }
       // At a low angle, place the player below the centre of the frame
       // to leave room for the spires, wings and beacon at the horizon.
       const { x, z } = g.p, rise = g.rise || 0;

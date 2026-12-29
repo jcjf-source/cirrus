@@ -71,6 +71,8 @@ At **First Breath**, follow the brass lines from the compass. The pipe seals lea
 
 The [twelve stages](docs/realms/lamps-and-choir/README.md#j--the-twelve-stages-of-the-choir-stair) share a single landscape. Use **Map** to find the side passages, or select a stage name to jump to its opening view. **The original walk** and the [original arenas](http://localhost:8000/?explore=stair) are still available.
 
+Choose **Overlook** beside the stage name to see the climb from outside. Try [the open bell](http://localhost:8000/?explore=stair&stage=belfry&look=overlook) and drag down to look up into its mouth. Change stages to compare the vaults. Use the eye button to reset the angle. Move or press **Return** to resume your walk.
+
 ### Try the Thousand Lamps walk prototype
 
 Run `node tools/lamps-walk/serve.mjs` from the repository root and open [the Tithe Door](http://127.0.0.1:43175/). The prototype connects eleven experimental layouts to the original approach to Ignace. Its local server keeps the painted stages in the regular game intact.
@@ -688,7 +690,7 @@ For the scenery check, open a fresh local [Explore session](http://localhost:800
 console.table(await (await import('./tools/realm-playtest.mjs')).realmPlaytest())
 ```
 
-To check just the new climb, open [First Breath](http://localhost:8000/?explore=stair&stage=first-breath) in Explore. The following visits every landing using **Map → Landings → All 28** and walks all 29 crossings in both directions. It checks the camera, footing, stage address and campaign save. The full realm check above includes this walk.
+To check just the new climb, open [First Breath](http://localhost:8000/?explore=stair&stage=first-breath) in Explore. The following visits every landing using **Map → Landings → All 28** and walks all 29 crossings in both directions. It checks all twelve Overlook views, the walking camera, footing, stage address and campaign save. The full realm check above includes this walk.
 
 ```js
 await (await import('./tools/choir-playtest.mjs')).choirPlaytest()

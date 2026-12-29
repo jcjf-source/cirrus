@@ -34,8 +34,14 @@ body.exploring.touch #skills .t-dodge {
   pointer-events: auto;
 }
 #walk-tools #walk-name { margin-right: auto; }
-#walk-tools #walk-name:has(+ #walk-stage:not([hidden])) { margin-right: 0; }
+#walk-tools #walk-name:has(+ .walk-lens #walk-stage:not([hidden])) { margin-right: 0; }
 #walk-tools #walk-stage { margin-right: auto; padding: 8px 10px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+/* Keep the exterior lens beside the stage it frames, even on a phone. */
+.walk-lens { display: contents; }
+.walk-lens:has(#walk-overlook:not([hidden])) { display: flex; gap: inherit; align-items: center; margin-right: auto; min-width: 0; }
+#walk-tools .walk-lens:has(#walk-overlook:not([hidden])) #walk-stage { min-width: 0; margin-right: 0; order: 0; }
+#walk-overlook { flex-shrink: 0; }
+#walk-overlook.returning { border-color: #efce92; color: #ffedca; }
 #walk-stage option { background: #171b21; color: #fbe9c4; }
 #walk-stage:focus-visible { outline: 2px solid #ffe6a1; outline-offset: 2px; }
 #walk-tools #walk-look { width: 44px; flex-shrink: 0; padding: 9px; }
@@ -261,6 +267,11 @@ body.exploring.touch #skills .t-dodge {
   #walk-book button:hover, #walk-tools button:hover { border-color: #efce92; color: #ffedca; }
   .walk-grid button:hover img { filter: brightness(1.15); }
 }
+@media (max-width: 780px) {
+  #walk-tools:has(#walk-overlook:not([hidden])) { flex-wrap: wrap; }
+  #walk-tools #walk-name:has(+ .walk-lens #walk-overlook:not([hidden])) { margin-right: auto; }
+  .walk-lens:has(#walk-overlook:not([hidden])) { order: 1; }
+}
 @media (max-width: 680px) {
   .walk-grid { grid-template-columns: 1fr 1fr; }
   #walk-book .walk-grid button { height: clamp(96px, min(30vw, (96dvh - 164px) / 6), 160px); }
@@ -268,7 +279,7 @@ body.exploring.touch #skills .t-dodge {
   #walk-tools button { font-size: 14px; padding-inline: 9px; }
   /* a row of its own, under the others */
   #walk-tools:has(#walk-stage:not([hidden])) { flex-wrap: wrap; }
-  #walk-tools #walk-name:has(+ #walk-stage:not([hidden])) { margin-right: auto; }
+  #walk-tools #walk-name:has(+ .walk-lens #walk-stage:not([hidden])) { margin-right: auto; }
   #walk-tools #walk-stage { order: 1; font-size: 16px; }
   #walk-chart, #walk-view { flex-shrink: 0; }
   #walk-name::after { margin-left: 6px; }

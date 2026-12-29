@@ -1229,7 +1229,7 @@ class Core {
     this.lamps.update(this.world.lamps, this.mode === 'title' ? c.position.x + 4 : this.look.x, this.mode === 'title' ? c.position.z - 16 : this.look.z - 3, this.time, clamp(lt, 0, 0.1));
     const u = this.world.petal;
     u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5 + rise, this.mode === 'title' ? c.position.z - 14 : this.look.z);
-    this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = this.mode === 'play' && !this.cine;
+    this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = this.mode === 'play' && !this.cine && !this.ui?.walk?.camera.overlooking;
     if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift + this.hero.root.position.y, this.p.z); // nothing is seen through in a film
     this.blobs();
     this.swarm.draw(this.foes);

@@ -81,6 +81,31 @@ export async function choirPlaytest() {
       'wrong address at ' + P[index].stop
     );
   }
+  function exterior() {
+    const button = document.getElementById('walk-overlook');
+    check(button?.offsetWidth, 'missing overlook');
+    const { x, z } = p, { wide } = g.practice;
+    const { camera } = walk;
+    camera.frame(cam);
+    pose.copy(cam.position);
+    const fov = cam.fov;
+    button.click();
+    check(camera.overlooking && new URL(location.href).searchParams.get('look') === 'overlook', 'missing exterior view');
+    camera.frame(cam);
+    const field = cam.fov;
+    check(pose.distanceTo(cam.position) > 10 && !cam.view?.enabled, 'shifted or unchanged exterior lens');
+    walk.toggleView();
+    camera.frame(cam);
+    check(cam.fov < field && g.practice.wide === wide, 'exterior zoom changed the walking camera');
+    camera.toggle();
+    camera.frame(cam);
+    check(cam.fov === field && camera.overlooking, 'exterior reset');
+    button.click();
+    camera.frame(cam);
+    check(!camera.overlooking && new URL(location.href).searchParams.get('look') !== 'overlook', 'still in exterior view');
+    check(pose.distanceTo(cam.position) < 0.001 && Math.abs(cam.fov - fov) < 0.001, 'lost the walking view');
+    check(x === p.x && z === p.z && g.world === w, 'exterior view moved the player');
+  }
   function move(mx, my) {
     const { x, z } = p,
       h = ground(x, z);
@@ -136,7 +161,10 @@ export async function choirPlaytest() {
 
   try {
     if (!walk.camera.active) walk.camera.start();
-    for (let i = 0; i < P.length; i++) jump(i);
+    for (let i = 0; i < P.length; i++) {
+      jump(i);
+      if (i === w.lay.start) exterior();
+    }
     jump(start);
     walk.camera.frame(cam);
     await visit(start);

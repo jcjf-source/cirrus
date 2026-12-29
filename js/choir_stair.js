@@ -55,11 +55,11 @@ export function build(w) {
     island(p, i) {
       deck.room(p, i);
       landmarks[p.stage](c, p);
-      c.finish();
+      c.finish(p.y);
     },
     bridge(b) {
       deck.bridge(b);
-      c.finish();
+      c.finish(Math.min(w.lay.P[b.a].y, w.lay.P[b.b].y));
     },
     horizon() {
       deck.finish();

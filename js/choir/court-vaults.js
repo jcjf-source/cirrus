@@ -9,6 +9,8 @@ import { COPPER, TIN, SEA } from './carving.js';
 import { gear } from './mechanism.js';
 
 const { PI, sin, cos, abs, hypot } = Math;
+// Narrow enamel bands catch the glass light even below the masonry.
+const AMBER = [0x844526, 0xf6ba62];
 const at = (a, r, h) => [sin(a) * r, h, cos(a) * r];
 function collar(k, y, r, h, tint, bottom = r, sides = 16) {
   k.add(cyl(r, bottom, h, sides), tint, { p: [0, y, 0], tex: ['worn', 4] });
@@ -16,7 +18,7 @@ function collar(k, y, r, h, tint, bottom = r, sides = 16) {
 
 // Two ranks fed by one wind chest. Each outer pipe is shorter than
 // its neighbour. The bronze lips return inside the open mouths.
-function diapason(k) {
+function diapason(k, glass) {
   stone(k, 0, -0.76, 0, 18.5, 1.71, 6.84, SLATE, 0, 'ashlar');
   stone(k, 0, -1.42, 0, 18.81, 0.24, 7.17, BRASS);
   for (const s of BOTH) {
@@ -41,7 +43,7 @@ function diapason(k) {
         i % 2 ? TIN : COPPER,
         { p: [x, 0, z], tex: ['worn'] }
       );
-      k.add(cyl(0.872, 0.872, 0.16, 8, true), GOLD, { p: [x, foot + 0.49, z] });
+      glass.add(cyl(0.872, 0.872, 0.16, 8, true), AMBER, { p: [x, foot + 0.49, z] });
       k.add(cyl(0.766, 0.766, 0.071, 8), INK, { p: [x, foot + 1.34, z] });
     }
     // Draw the two sides of a conductor's fan in the bracing itself.
@@ -56,7 +58,7 @@ function diapason(k) {
 
 // A hollow sound bow. Look up through its mouth to the blind bearing
 // where the tongue once hung. The inner wall has its own profile.
-function throat(k) {
+function throat(k, glass) {
   collar(k, -0.73, 7.6, 1.71, SLATE, 5.4);
   collar(k, -1.58, 5.7, 0.32, BRASS);
   collar(k, -2.23, 4.23, 1.21, LEAD, 3.7);
@@ -86,7 +88,7 @@ function throat(k) {
     [-8.81, 5.97],
     [-11.64, 8.34],
   ])
-    k.add(
+    (r > 8 ? glass : k).add(
       lathe(
         [
           [r - 0.24, -0.137],
@@ -96,7 +98,7 @@ function throat(k) {
         ],
         24
       ),
-      GOLD,
+      r > 8 ? AMBER : GOLD,
       { p: [0, y, 0] }
     );
   for (let i = 0; i < 8; i++) {
@@ -109,10 +111,10 @@ function throat(k) {
 
 // Twelve pairs of ribs sweep down, past the empty space between them,
 // to a single jewel. Crossing stays trace a second, smaller rose.
-function lantern(k) {
+function lantern(k, glass) {
   collar(k, -0.48, 10.44, 1.22, SLATE, 9.51, 24);
   collar(k, -1.08, 9.66, 0.25, BRASS, 9.66, 24);
-  const ruby = [0x57172e, 0xc33d51];
+  const ruby = [0x72152a, 0xd73756];
   for (let i = 0; i < 12; i++) {
     const a = (i * TAU) / 12;
     for (const s of BOTH) {
@@ -133,8 +135,8 @@ function lantern(k) {
   collar(k, -5.21, 0.47, 6.77, BRASS, 0.32, 12);
   collar(k, -7.86, 2.01, 0.64, SLATE, 2.62, 12);
   collar(k, -8.26, 2.74, 0.18, GOLD, 2.74, 12);
-  collar(k, -9.17, 1.91, 1.71, ruby, 2.14, 12);
-  collar(k, -11.98, 2.14, 3.91, ruby, 0.1, 12);
+  collar(glass, -9.17, 1.91, 1.71, ruby, 2.14, 12);
+  collar(glass, -11.98, 2.14, 3.91, ruby, 0.1, 12);
   for (let i = 0; i < 6; i++) {
     const a = (i * PI) / 3;
     rod(k, at(a, 2.01, -8.33), at(a, 2.19, -10.03), 0.127, GOLD, 0.13);
@@ -145,7 +147,7 @@ function lantern(k) {
 
 // The long half of the glass wing is balanced by a heavy, broken
 // counterweight. Exposed facets change colour as the viewer turns.
-function shards(k) {
+function shards(k, glass) {
   collar(k, -0.72, 9.48, 1.56, LAPIS, 8.13, 10);
   collar(k, -1.47, 8.29, 0.21, BRASS, 8.29, 10);
   const tones = [LAPIS, [0x5d3257, 0xb2708d], SLATE, SEA];
@@ -158,7 +160,7 @@ function shards(k) {
     const depth = hypot(...top.map((v, j) => v - low[j]));
     const blade = new T.OctahedronGeometry(1).scale(1.96, depth / 2, 1.68);
     between(k, blade, tones[i % 4], top, low, { flat: true, tex: ['worn'] });
-    rod(k, at(a, 8.2, -0.96), low, 0.139, BRASS, 0.052, 5);
+    rod(glass, at(a, 8.2, -0.96), low, 0.139, i % 2 ? [0x442152, 0xcc6581] : [0x323963, 0x9995d0], 0.052, 5);
     const mid = top.map((v, j) => (v + low[j]) / 2);
     rod(k, at(a, 3.72, -1.11), mid, 0.28, LEAD, 0.19, 5);
   }
@@ -169,7 +171,7 @@ function shards(k) {
 
 // An open gear train at rest. The spokes, bearing and windlass are
 // separate from the moving cylinder on the far side of the court.
-function windlass(k) {
+function windlass(k, glass) {
   const wheel = new Kit();
   gear(wheel, 0, 0, 0, 9.23, 32);
   k.put(wheel, place(0, -5.9, 0, 0, 1, PI / 2));
@@ -180,7 +182,7 @@ function windlass(k) {
     const a = (i * PI) / 4;
     rod(k, at(a, 9.23, 0.07), at(a, 7.42, -5.63), 0.42, SLATE, 0.25);
     rod(k, at(a, 7.42, -6.21), at(a, 4.61, -9.7), 0.25, SLATE, 0.41);
-    stone(k, ...at(a, 4.77, -10.24), 0.97, 0.77, 1.68, BRASS, a);
+    stone(glass, ...at(a, 4.77, -10.24), 0.97, 0.77, 1.68, AMBER, a);
   }
   collar(k, -9.82, 5.17, 0.61, BRASS);
   collar(k, -10.95, 4.46, 1.82, INK, 4.46);

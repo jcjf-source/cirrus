@@ -125,6 +125,21 @@ function shade(w, x, y, z, r, strength, depth = r, yaw = 0) {
   }
 }
 
+// Cool light reflected up by the cloud sea catches the downward facets.
+// Bake it once into the carved stone. Fade to the ordinary material at
+// the coping so the playable floor keeps its original lighting.
+function cloudLight({ pos, nor, col }, height) {
+  for (let i = 0; i < pos.length; i += 3) {
+    const depth = height - pos[i + 1];
+    if (depth < 0.45) continue;
+    const side = 0.94 - nor[i + 1] * 0.67 + nor[i] * 0.28 - nor[i + 2] * 0.13;
+    const light = Math.min(1, (depth - 0.45) / 5) * side;
+    col[i] *= 1 + light * 1.11;
+    col[i + 1] *= 1 + light * 1.42;
+    col[i + 2] *= 1 + light * 1.76;
+  }
+}
+
 export function workshop(w, relief) {
   const k = new Kit(),
     glow = new Kit(),
@@ -168,7 +183,8 @@ export function workshop(w, relief) {
   }
   // Keep the temporary vertex arrays bounded as the builder goes up
   // the stair. Only packed GPU buffers survive to the next landing.
-  function finish() {
+  function finish(height) {
+    if (height != null) cloudLight(k, height);
     if (k.n) relief.track(put(w, k));
     if (glow.n) put(w, glow, 0, 0, 0, 0, false, glass());
     Object.assign(k, new Kit());

@@ -136,7 +136,9 @@ export function nightStage(w, realm, records, tile) {
   function update(t, camera, steady) {
     if (steady) return;
     for (const m of machines) {
-      if (abs(m.x - camera.position.x) < 55 && abs(m.z - camera.position.z) < 72) m.animate(t);
+      // A balcony seen from the opposite side of the instrument is still
+      // in view. Keep its axle in phase with the attached wheels.
+      if (w.lay.stages || (abs(m.x - camera.position.x) < 55 && abs(m.z - camera.position.z) < 72)) m.animate(t);
     }
   }
   function court(p, plan, S) {

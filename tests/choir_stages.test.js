@@ -8,6 +8,8 @@ import { fetchHall, hallLayout, hallVoyage, stageOf, stagesFor } from '../js/pai
 import { floorAt, onCrossing, onFloor, lip } from '../js/footprint.js';
 import { banks, treads } from '../js/choir/edges.js';
 import { HH, W } from '../js/hall_plan.js';
+import { PerspectiveCamera, Vector3 } from '../js/three.js';
+import { lookout } from '../js/lookout.js';
 
 const stages = stagesFor('stair'),
   close = (a, b) => assert.ok(Math.abs(a - b) < 0.0001, a + ' ≠ ' + b);
@@ -59,6 +61,108 @@ test('the two Explore stage lists are scoped to the selected realm and use real 
     await assert.rejects(fetchHall({ realm: 'stair', hall: bad }), /Unknown stage/);
   }
   assert.equal(JSON.stringify(account), before);
+});
+
+test('all twelve exterior lenses frame their stage and stay within their open arc on desktop and phone', async () => {
+  const lay = await visit(stages[0]);
+  for (const { slug, start, view } of lay.stages.values()) {
+    const url = new URLSearchParams(walkUrl('stair', null, start + 1, false, 'overlook', 'penitent', slug));
+    assert.equal(url.get('stage'), slug);
+    assert.equal(url.get('look'), 'overlook');
+    assert.equal(url.get('class'), 'penitent');
+    assert.equal(walkStop(url.get('at'), lay.P), start);
+    for (const aspect of [390 / 844, 1, 16 / 9, 2.39]) {
+      const cam = new PerspectiveCamera(54, aspect, 0.1, 450);
+      cam.setViewOffset(aspect, 1, 0, 0.12, aspect, 1);
+      const lens = view.overlook(),
+        p = lay.P[start];
+      lens.frame(cam);
+      assert.equal(cam.view.enabled, false);
+      const near = cam.position.clone();
+      const fov = cam.fov;
+      const focus = new Vector3(p.x, p.y, p.z);
+      cam.updateMatrixWorld();
+      const screen = focus.clone().project(cam);
+      assert.ok(Math.max(Math.abs(screen.x), Math.abs(screen.y)) < 0.98 && screen.z < 1, slug + ' at ' + aspect);
+      lens.toggleZoom();
+      lens.frame(cam);
+      assert.ok(lens.closer && cam.fov < fov && cam.position.equals(near));
+      lens.toggleZoom();
+      lens.frame(cam);
+      close(cam.fov, fov);
+      for (const x of [-1, 1])
+        for (const y of [-1, 1]) {
+          lens.turn(x * 40, y * 40);
+          lens.zoom(x === -1 ? 0.0001 : 1000);
+          lens.frame(cam);
+          const end = cam.position.clone();
+          assert.ok(cam.fov > 10 && cam.fov < 100);
+          assert.ok(end.y > -24 && end.distanceTo(focus) > 31 && end.distanceTo(near) > 1);
+          lens.turn(x, y);
+          lens.frame(cam);
+          assert.ok(cam.position.equals(end));
+        }
+      view.overlook().frame(cam);
+      assert.ok(cam.position.equals(near));
+      close(cam.fov, fov);
+    }
+  }
+});
+test('the overlook returns to the same lens before applying movement, jumps and realm changes', async () => {
+  const lay = await visit(stages.find(s => s.slug === 'bell-walk'));
+  const cam = new PerspectiveCamera(55, 16 / 9, 0.1, 450);
+  const hole = { value: new Vector3() },
+    p = lay.P[lay.start];
+  const g = {
+    cam,
+    mode: 'play',
+    practice: { wide: false },
+    in: { mx: 0, my: 0 },
+    p: { x: p.x + p.enter[0], z: p.z + p.enter[1] },
+    rise: p.y,
+    world: { lay, platformAt: () => lay.start },
+    r: { domElement: { addEventListener() {}, classList: { remove() {}, toggle() {} } } },
+  };
+  const lens = lookout(
+    g,
+    { i: {} },
+    { setAttribute() {}, removeAttribute() {} },
+    () => {},
+    () => {},
+    hole
+  );
+  lens.start();
+  lens.frame(cam);
+  const pos = cam.position.clone(),
+    orientation = cam.quaternion.clone(),
+    yaw = lens.yaw;
+  assert.ok(yaw !== 0 && lens.painted);
+  lens.overlook();
+  lens.frame(cam);
+  assert.ok(lens.overlooking && !lens.painted && !cam.position.equals(pos));
+  assert.equal(hole.value.y, 0);
+  g.in.mx = 1;
+  lens.align();
+  lens.frame(cam);
+  assert.ok(lens.painted && !lens.overlooking && cam.position.equals(pos));
+  close(cam.quaternion.angleTo(orientation), 0);
+  close(g.in.mx, Math.cos(yaw));
+  close(g.in.my, -Math.sin(yaw));
+  lens.overlook();
+  lens.jump(lay.start);
+  assert.equal(lens.overlooking, false);
+  lens.reset();
+  assert.equal(lens.yaw, 0);
+  close(g.in.mx, 1);
+  close(g.in.my, 0);
+  lens.overlook();
+  lens.frame(cam);
+  assert.equal(lens.active, true);
+  lens.overlook();
+  assert.equal(lens.active, false);
+  g.world.lay = {};
+  lens.overlook();
+  assert.equal(lens.active, false);
 });
 
 for (const s of stages)
