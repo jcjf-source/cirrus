@@ -29,6 +29,7 @@ export function build(w, image, runner) {
   s.paving.color.setRGB(1.64, 1.53, 1.415);
   const rugs = weaver(w, runner);
   s.weave = rugs.weave;
+  s.detail.push(rugs.detail);
   w.anim.push(() => {
     if (w.ship) w.ship.visible = false;
   });

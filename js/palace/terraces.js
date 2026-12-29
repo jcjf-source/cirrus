@@ -63,12 +63,24 @@ function rail(s, at, a, length) {
       far: distantRail,
       reach: 175,
       cut: 0.122,
+      detail: 0.64,
     });
   for (let i = 0; i <= n; i += 3)
-    s.repeat('Rail cap', railPost, place(...at(i * span, 0, 0), a), { far: farPost, reach: 173 });
-  if (n % 3) s.repeat('Rail cap', railPost, place(...at(length, 0, 0), a), { far: farPost, reach: 173 });
+    s.repeat('Rail cap', railPost, place(...at(i * span, 0, 0), a), { far: farPost, reach: 173, detail: 0.65 });
+  if (n % 3) s.repeat('Rail cap', railPost, place(...at(length, 0, 0), a), { far: farPost, reach: 173, detail: 0.65 });
 }
 
+function plainSupport() {
+  const k = new Kit();
+  stone(k, 0, -17, -0.712, 1.76, 28, 2.37, SLATE, 0, 'blocks');
+  stone(k, 0, -4.991, -0.721, 2.977, 3.196, 2.554, ASH);
+  return k;
+}
+function distantArcade() {
+  const k = new Kit();
+  arch(k, 0, -13, -0.4, 4, 9, 1.059, SLATE, 1.371, 4);
+  return k;
+}
 function buttress() {
   const k = new Kit();
   for (const [w, h, y] of [
@@ -139,11 +151,15 @@ export function deck(s, p) {
       s.repeat('Vault pier', buttress, place(...world(lo + pitch * i, 0, -0.88), a, [min(pitch / 7, 1), 1, 1]), {
         reach: 210,
         cut: 0.37,
+        far: plainSupport,
+        detail: 0.671,
         cast: false,
       });
       if (pitch > 5.4)
         s.repeat('Undercroft', arcade, place(...world(lo + pitch * (i + 0.5), 0, -0.8), a, [pitch / 10, 1, 1]), {
           reach: 226,
+          far: distantArcade,
+          detail: 0.62,
           cast: false,
         });
     }
@@ -272,7 +288,7 @@ export function bridge(s, b, tilt) {
           1,
           1,
         ]),
-        { reach: 226, cast: false }
+        { reach: 226, cast: false, far: distantArcade, detail: 0.62 }
       );
     }
   s.model(p, 'crossing', k);

@@ -225,7 +225,7 @@ export function greatDoors(s, p) {
     banner(s, p, side * 14.019, 10.178, z - 4.995, PI, 0.913);
     arcade(s, p, side * 20.9, side > 0 ? 27.513 : z, PI, 1, { chains: 1 });
     arcade(s, p, side * 27.3, 3, (-side * PI) / 2, 2, { flags: 2, chains: 2 });
-    for (const z of [-21.434, -4.523, 1.414, 7.388, 13.692]) pair(s, p, side * 22.55, z, 0, { fine: z === 1.094 });
+    for (const z of [-21.434, -4.523, 1.414, 7.388, 13.692]) pair(s, p, side * 22.55, z, 0, { fine: z === 1.414 });
   }
   s.model(p, '08 · portal', portal(), 0, 0, z, PI);
   for (const side of BOTH) {

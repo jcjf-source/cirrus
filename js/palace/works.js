@@ -24,7 +24,7 @@ function shade(w, x, y, z, width, depth, yaw, strength) {
   }
 }
 
-function arrange(w, parts, { name, full, mat, places, cut = 0.105, far, cast = true, reach = 365 }) {
+function arrange(w, parts, { name, full, mat, places, cut = 0.105, far, cast = true, reach = 365, detail = 1 }) {
   if (!full.boundingSphere) full.computeBoundingSphere();
   const bounds = places.map(m => full.boundingSphere.clone().applyMatrix4(m));
   const middle = (full.index.count > 1200 && reducedModel(full, cut, true)) || full;
@@ -57,19 +57,80 @@ function arrange(w, parts, { name, full, mat, places, cut = 0.105, far, cast = t
       w.g.add(m);
     }
   }
+  // Panning within a bay often leaves most of the instance lists
+  // unchanged. Retain their order and avoid re-uploading those buffers.
+  const order = batches.map(() => new Int32Array(places.length).fill(-1));
+  const changed = batches.map(() => false);
+  const lo = batches.indexOf(near),
+    mi = batches.indexOf(mid),
+    hi = batches.indexOf(distant);
   parts.push((frustum, eye, range) => {
+    const limit = range * detail;
+    changed.fill(false);
     for (const m of batches) m.count = 0;
     for (let i = 0; i < bounds.length; i++) {
       const b = bounds[i];
       if (!frustum.intersectsSphere(b)) continue;
       const d = eye.distanceTo(b.center) - b.radius;
       if (d > reach) continue;
-      const m = d < range ? near : d < 2.36 * range ? mid : distant;
-      m.setMatrixAt(m.count++, places[i]);
+      const group = d < limit ? lo : d < 2.36 * limit ? mi : hi;
+      const m = batches[group],
+        slot = m.count++;
+      if (order[group][slot] === i) continue;
+      changed[group] = true;
+      order[group][slot] = i;
+      m.setMatrixAt(slot, places[i]);
     }
-    for (const m of batches) {
+    for (let j = 0; j < batches.length; j++) {
+      const m = batches[j];
       m.visible = m.count > 0;
-      if (m.visible) m.instanceMatrix.needsUpdate = true;
+      if (changed[j]) m.instanceMatrix.needsUpdate = true;
+    }
+  });
+}
+
+// A distant church or armour press can still be seen through ten
+// arches. Keep its outline in one draw. Nearby, all the original carved
+// pieces retain their own culling bounds. Parcels share one position
+// buffer, so this also works after the world splits up a large mesh.
+function vistas(w, carvings, parts) {
+  const replacements = new Map();
+  for (const mesh of carvings) {
+    if (mesh.parent !== w.g || mesh.children.length) continue;
+    const full = mesh.geometry;
+    const low = reducedModel(full, 0.329, true);
+    if (!low) continue;
+    const far = new T.Mesh(low, mesh.material);
+    far.name = mesh.name + ' · distant';
+    far.receiveShadow = mesh.receiveShadow;
+    far.visible = false;
+    mesh.updateMatrix();
+    far.matrixAutoUpdate = false;
+    far.matrix.copy(mesh.matrix);
+    far.matrixWorldNeedsUpdate = true;
+    w.g.add(far);
+    if (!full.boundingSphere) full.computeBoundingSphere();
+    const bounds = full.boundingSphere.clone().applyMatrix4(mesh.matrix);
+    replacements.set(full.attributes.position, { near: [], far, bounds });
+  }
+  let scanned = false;
+  parts.push((frustum, eye, range) => {
+    if (!scanned) {
+      for (const m of w.g.children) {
+        if (!m.isMesh || m.castShadow || m.isInstancedMesh) continue;
+        replacements.get(m.geometry.attributes.position)?.near.push(m);
+      }
+      scanned = true;
+    }
+    for (const { far, near, bounds } of replacements.values()) {
+      // The static shadow must have its own copy before the original
+      // can be hidden. Leave a small overlap to suppress flicker.
+      if (!near.length) continue;
+      const d = eye.distanceTo(bounds.center) - bounds.radius;
+      const away = d > Math.max(65, 2.24 * range) + (far.visible ? -3 : 3);
+      if (away === far.visible) continue;
+      far.visible = away;
+      for (const m of near) m.visible = !away;
     }
   });
 }
@@ -77,6 +138,7 @@ function arrange(w, parts, { name, full, mat, places, cut = 0.105, far, cast = t
 export function workshop(w) {
   const stock = new Map(),
     parts = [],
+    carvings = [],
     motion = [];
   const view = new T.Matrix4(),
     frustum = new T.Frustum();
@@ -90,10 +152,17 @@ export function workshop(w) {
   }
   function finish() {
     for (const item of stock.values()) arrange(w, parts, item);
+    vistas(w, carvings, parts);
+    const previous = new T.Matrix4();
+    let level;
     w.detail = camera => {
       camera.updateMatrixWorld();
-      frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      const range = (w.rich ? 20 : 12) / Math.tan((camera.fov * Math.PI) / 360);
+      view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      if (previous.equals(view) && level === w.rich) return;
+      previous.copy(view);
+      level = w.rich;
+      frustum.setFromProjectionMatrix(view);
+      const range = (w.rich ? 18 : 9.6) / Math.tan((camera.fov * Math.PI) / 360);
       for (const fn of parts) fn(frustum, camera.position, range);
     };
   }
@@ -120,10 +189,11 @@ export function workshop(w) {
   function model(p, name, kit, x = 0, y = 0, z = 0, a = 0, cast = true, mat) {
     const m = put(w, kit, p.x + x, p.y + y, p.z + z, a, cast, mat);
     m.name = p.stop + ' · ' + name;
+    if (cast && !mat && m.geometry.index.count > 11999) carvings.push(m);
     return m;
   }
   function contact(p, x, z, r, strength = 0.68, d = r, a = 0, y = 0) {
     shade(w, p.x + x, p.y + y, p.z + z, r, d, a, strength);
   }
-  return { w, repeat, finish, block, model, contact, motion };
+  return { w, repeat, finish, block, model, contact, motion, detail: parts };
 }

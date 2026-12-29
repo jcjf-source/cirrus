@@ -25,7 +25,12 @@ globalThis.Image = class {
 };
 const { build } = await import('../js/palace/build.js');
 const { fetchProps } = await import('../js/realmprops.js');
-const { T } = await import('../js/gfx.js');
+const { T, CASTER } = await import('../js/gfx.js');
+const { workshop } = await import('../js/palace/works.js');
+const { parcels } = await import('../js/parcel.js');
+const { thrift } = await import('../js/thrift.js');
+const { propMat, place } = await import('../js/props.js');
+const { press } = await import('../js/palace/press.js');
 const { World } = await import('../js/world.js');
 const { plan } = await import('../js/palace/route.js');
 const { stagesFor } = await import('../js/realm_stages.js');
@@ -314,6 +319,43 @@ test('a sign answers only its own witness and walking away extinguishes it', () 
   }
   move(p.x, p.z);
   assert.ok(lights.every(m => !m.visible));
+});
+
+test('the distant armour press replaces every near piece and never doubles its shadow', () => {
+  const world = { g: new T.Group(), rich: true };
+  const atelier = workshop(world);
+  const p = { stop: 'Press', x: 34, y: 2, z: 48 };
+  const original = atelier.model(p, 'oak', press());
+  atelier.repeat('Pair', plinth, place(34, 2, 51));
+  atelier.finish();
+  Array.from(thrift(world.g, 3400, 0.16));
+  Array.from(parcels(world.g, [propMat()]));
+  world.g.updateMatrixWorld();
+  const pieces = world.g.children.filter(m => m.name === original.name);
+  const proxy = world.g.getObjectByName('Press · oak · distant');
+  assert.ok(pieces.length > 1 && proxy);
+  const camera = new T.PerspectiveCamera(49, 1.7, 0.5, 420);
+  function frame(z) {
+    camera.position.set(34, 7, z);
+    camera.lookAt(34, 6, 48);
+    world.detail(camera);
+  }
+  frame(68);
+  assert.ok(!proxy.visible && pieces.every(m => m.visible));
+  const pair = world.g.children.find(m => m.name === 'Pair' && m.visible);
+  assert.equal(pair.count, 1);
+  const version = pair.instanceMatrix.version;
+  frame(68);
+  frame(68.1);
+  assert.equal(pair.instanceMatrix.version, version);
+  const shadowCount = world.g.children.filter(m => m.visible && m.layers.isEnabled(CASTER)).length;
+  assert.ok(shadowCount > 0);
+  frame(274);
+  assert.ok(proxy.visible && pieces.every(m => !m.visible));
+  assert.equal(world.g.children.filter(m => m.visible && m.layers.isEnabled(CASTER)).length, shadowCount);
+  assert.ok(proxy.geometry.index.count < original.geometry.index.count * 0.31);
+  frame(68);
+  assert.ok(!proxy.visible && pieces.every(m => m.visible));
 });
 
 test('all twelve opening views see the player through the real architecture', () => {

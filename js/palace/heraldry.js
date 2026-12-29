@@ -8,7 +8,7 @@ import { BOTH, PALE, LEAD, GOLD, BRASS, BONE, BLOOD, rod, frame, lancet } from '
 
 const { sin, cos, abs, PI, hypot } = Math;
 
-export function colours(short = false, muted = false) {
+export function colours(short = false, muted = false, distant = false) {
   const k = new Kit(),
     w = short ? 2.45 : 2.18,
     h = short ? 5.4 : 8.55;
@@ -24,8 +24,13 @@ export function colours(short = false, muted = false) {
     ];
   };
   const sway = v => (1 - v) ** 1.65;
-  const cloth = sheet(30, 12, (u, v) => pt(u, v, 0));
+  const cloth = sheet(distant ? 6 : 30, distant ? 4 : 12, (u, v) => pt(u, v, 0));
   k.add(cloth, muted ? [0x372328, 0x702832] : BLOOD, { two: true, tex: ['worn'], sway });
+  if (distant) {
+    rod(k, [-w * 0.59, 0, 0], [w * 0.59, 0, 0], 0.073, BRASS);
+    for (const d of BOTH) rod(k, [d * 0.327, 0.77, -0.113], [d * w * 0.5, 0.08, -0.061], 0.047, BRASS);
+    return k;
+  }
   // Sample each embroidered strip on the garment, including its motion.
   const stitch = (a, b, r, col = BRASS) => {
     const x = b[0] - a[0],
@@ -63,7 +68,7 @@ export function banner(s, p, x, y, z, yaw = 0, size = 1, muted = false) {
     muted ? 'Mourning silk' : 'Crown pennant',
     () => colours(false, muted),
     place(x + p.x, p.y + y, z + p.z, yaw, size),
-    { cut: 0.12, reach: 216 }
+    { cut: 0.12, reach: 216, far: () => colours(false, muted, true) }
   );
 }
 
