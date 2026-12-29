@@ -6,7 +6,7 @@ import { bond, grime, ivory, mould, saint, slab, stack, warm } from '../props_la
 import { D, IR } from '../props_halls1.mjs';
 
 const o = { reach: 1, deep: 0.35, rays: 10, origin: 'base' }, up = { ...o, ground: false };
-const iron = { ...IR, c: [0.8, 0.72, 0.62] }, dark = { ...IR, c: 0.34 };
+const iron = { ...IR, c: [1.1, 0.96, 0.82] }, dark = { ...IR, c: 0.34 };
 const rod = (g, P, r, n = 5, m = iron) => g.tube(P, r, { n, ...m });
 const { sqrt } = Math, UP = 1.15;
 // a round shaft of two stones on a moulded foot, under a flared head cut with leaves
@@ -41,7 +41,7 @@ const bell = (g) => {
   const at = (a, y, r) => [sin(a) * r, y, cos(a) * r], R = (y) => { const P = [[3.7, 0.7], [3.24, 1.5], [2.86, 2.55], [2.56, 3.7], [2.3, 4.9], [2.02, 6.1]]; let i = 1; while (i < 5 && P[i][1] < y) i++; const [a, b] = [P[i - 1], P[i]]; return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); };
   times(18, (i) => { const a = (i / 18) * TAU; rivet(g, at(a, 1.12, 3.5), [sin(a), 0.2, cos(a)], 0.13, 'iron'); }); times(16, (i) => { const a = (i / 16) * TAU; rivet(g, at(a, 6.22, 2.15), [sin(a), 0.2, cos(a)], 0.09, 'iron'); });
   // four straps, riveted
-  times(4, (k) => { const a = 0.4 + (k * PI) / 2; sweep(g, times(7, (i) => { const y = 0.62 + (i / 6) * 5.45; return at(a, y, R(max(0.7, y)) + 0.03); }), SQUARE(0.5, 0.16), { ...iron, c: 0.85, up: [sin(a), 0.2, cos(a)] }); times(6, (i) => { const y = 1.15 + i * 0.95; rivet(g, at(a, y, R(y) + 0.1), [sin(a), 0.2, cos(a)], 0.1, 'iron'); }); });
+  times(4, (k) => { const a = 0.4 + (k * PI) / 2; sweep(g, times(7, (i) => { const y = 0.62 + (i / 6) * 5.45; return at(a, y, R(max(0.7, y)) + 0.05); }), SQUARE(0.52, 0.24), { ...iron, c: 0.85, up: [sin(a), 0.2, cos(a)] }); times(6, (i) => { const y = 1.15 + i * 0.95; rivet(g, at(a, y, R(y) + 0.17), [sin(a), 0.2, cos(a)], 0.12, 'iron'); }); });
   // the eyes that the side chains are made fast to, the ring and three links
   both((s) => { rod(g, times(13, (i) => { const b = (i / 12) * TAU; return [s * (2.9 + 0.3 * cos(b)), 2.75 + 0.3 * sin(b), 0.5]; }), 0.1, 6); });
   rod(g, times(21, (i) => { const b = (i / 20) * TAU; return [cos(b) * 0.72, 8.72 + sin(b) * 0.72, 0]; }), 0.17, 7); chain(g, [[0, 9.2, 0], [0, 12.1, 0]], { L: 1.25, r: 0.14, n: 6, fat: 0.32 });
@@ -56,7 +56,7 @@ export const HALLS = [(make) => {
 
   /* ---------- the gantry: a girder 27 m from pier to pier, its underside 20.9 m up ---------- */
   const girder = (g) => {
-    const X = 13.9, y0 = 20.95, y1 = 23.0, box = (p, s, c = 0.5, bevel = 0.03) => g.box(p, s, { ...IR, T: 2, bevel, c: [c * 1.6, c * 1.44, c * 1.24] });
+    const X = 13.9, y0 = 20.95, y1 = 23.0, box = (p, s, c = 0.5, bevel = 0.03) => g.box(p, s, { ...IR, T: 2, bevel, c: [c * 2.3, c * 2.0, c * 1.7] });
     both((q) => {
       const z = q * 0.8; for (const y of [y0, y1]) { box([0, y, z], [2 * X, 0.42, 0.1]); box([0, y + (y === y0 ? -0.2 : 0.2), z], [2 * X, 0.1, 0.5], 0.62); }
       const N = 12, w = (2 * X) / N; times(N, (i) => { const x = (i - (N - 1) / 2) * w; both((s) => sweep(g, [[x - s * w / 2, y0 + 0.2, z + s * 0.05], [x + s * w / 2, y1 - 0.2, z + s * 0.05]], SQUARE(0.18, 0.09), { ...iron, up: [0, 0, 1], cap: false })); rivet(g, [x, (y0 + y1) / 2, z + q * 0.1], [0, 0, q], 0.1, 'iron'); }); times(N + 1, (i) => box([(i - N / 2) * w, (y0 + y1) / 2, z], [0.2, y1 - y0, 0.2]));
@@ -98,9 +98,9 @@ export const HALLS = [(make) => {
   };
   // the great pier at the right: a plinth, two shafts before a plain wall, and over them masonry that has lost its corner
   const corner = (g) => {
-    stack(g, [19.7, 7.0], [2.4, 1.8], 0, 6.5, { h: 0.7, len: 1.1, wild: 0.018 }); slab(g, [19.72, 0.42, 7.4], [2.9, 0.84, 2.9]); mould(g, [19.72, 0.84, 7.4], [2.5, 2.5], [[0.14, 0.14], [0.05, 0.14]]); slab(g, [19.62, 3.8, 8.0], [0.42, 5.4, 0.3], { bevel: 0.03, T: 2.4 });
+    stack(g, [19.95, 7.0], [1.9, 1.8], 0, 6.5, { h: 0.7, len: 1.1, wild: 0.018 }); slab(g, [19.72, 0.42, 7.4], [2.9, 0.84, 2.9]); mould(g, [19.72, 0.84, 7.4], [2.5, 2.5], [[0.14, 0.14], [0.05, 0.14]]); slab(g, [19.62, 3.8, 8.0], [0.42, 5.4, 0.3], { bevel: 0.03, T: 2.4 });
     shaft(g, [19.0, 1.0, 8.25], 0.28, 5.5, { n: 14, head: 0.7 }); shaft(g, [20.22, 1.0, 8.3], 0.25, 5.5, { n: 14, head: 0.7 }); mould(g, [19.7, 6.48, 7.5], [2.3, 2.3], [[0.1, 0.16], [0.24, 0.2], [0.36, 0.26]], { cuts: 3 });
-    stack(g, [19.6, 7.45], [2.25, 2.0], 7.1, 10.35, { h: 0.62, len: 1.0, wild: 0.07, jog: 0.2 }); stack(g, [20.55, 7.3], [1.1, 2.0], 7.1, 10.35, { h: 0.62, len: 0.9, wild: 0.018 });
+    stack(g, [19.8, 7.45], [1.85, 2.0], 7.1, 10.35, { h: 0.62, len: 1.0, wild: 0.07, jog: 0.2 }); stack(g, [20.55, 7.3], [1.1, 2.0], 7.1, 10.35, { h: 0.62, len: 0.9, wild: 0.018 });
     for (const [x, y, w, h, q] of [[19.55, 9.3, 0.95, 0.72, 0.1], [20.25, 8.85, 0.85, 0.55, -0.16], [19.2, 8.35, 0.7, 0.5, 0.2], [19.0, 9.95, 0.7, 0.5, -0.1], [20.0, 9.85, 0.9, 0.42, 0.06], [18.75, 7.5, 0.5, 0.6, 0.1]]) g.at({ p: [x, y, 8.5], r: [q * 0.6, q * 2, q] }, () => slab(g, [0, 0, 0], [w, h, 0.55], { bevel: 0.1, c: g.R(0.8, 1) }));
     mould(g, [19.8, 10.3, 7.45], [2.6, 2.0], [[0.12, 0.16], [0.24, 0.16]], { cuts: 3 }); g.box([19.8, 11.05, 7.45], [2.8, 0.9, 2.2], { ...D, bevel: 0.03, c: 0.7, T: 4 }); g.at({ p: [19.8, 0, 7.45] }, () => band(g, 2.7, 11.02, 1.14, 0.8)); mould(g, [19.7, 11.42, 7.45], [2.7, 2.1], [[0.14, 0.18], [0.3, 0.2], [0.42, 0.3]], { cuts: 3 });
   };
@@ -124,6 +124,46 @@ export const HALLS = [(make) => {
   // what has run over a rail and lies on the ledge outside it, and hangs off that
   make('halls', 'hallSnuffSheet', (g) => slab(g, [0, -0.2, 0.3], [0.3, 0.1, 0.3]), up);
   make('halls', 'hallSnuffSheet', (g) => pour(g, 31, { p: [0, 0, 0], yaw: 0, sheet: [-1.55, 1.5], ice: [[-1.25, 0.85], [-1.0, 0.4, 0.05], [-0.72, 1.6, 0.09], [-0.45, 0.6, 0.06], [-0.1, 1.5, 0.1], [0.08, 2.0, 0.11], [0.24, 2.8, 0.15], [0.42, 2.3, 0.12], [0.62, 1.4, 0.09], [0.86, 0.7, 0.06], [1.05, 1.1, 0.07], [1.28, 0.5, 0.05]], tris: 2600 }), { part: 'wax', deep: 0, origin: 'base', ground: false });
+
+  // over the front rail, all of one piece: on the rail, down through it, over the ledge and off that
+  make('halls', 'hallSnuffPour', (g) => slab(g, [0, -0.2, 0.3], [0.3, 0.1, 0.3]), up);
+  make('halls', 'hallSnuffPour', (g) => pour(g, 71, { p: [0, 0, 0], yaw: 0, W: 3.5, y: 1.4, lips: [[-1.6, 0.35], [-1.35, 0.6], [-1.0, 0.28], [-0.8, 0.8, 0.07], [1.35, 0.75, 0.07], [1.62, 0.4]], runs: [[-0.55, 0.1], [-0.15, 0.13], [0.2, 0.12], [0.55, 0.17], [0.95, 0.12]], reach: 1.2, sheet: [-1.5, 1.85], ice: [[-1.3, 0.5, 0.05], [-0.95, 1.0, 0.07], [-0.6, 1.7, 0.09], [-0.25, 0.9, 0.08], [0.1, 1.9, 0.12], [0.42, 3.0, 0.2], [0.66, 2.6, 0.17], [0.95, 1.5, 0.1], [1.25, 1.8, 0.09], [1.6, 1.0, 0.07]], tris: 5600 }), { part: 'wax', deep: 0, origin: 'base', ground: false });
+  make('halls', 'hallSnuffPourB', (g) => slab(g, [0, -0.2, 0.3], [0.3, 0.1, 0.3]), up);
+  make('halls', 'hallSnuffPourB', (g) => pour(g, 83, { p: [0, 0, 0], yaw: 0, W: 2.2, y: 1.4, lips: [[-1.0, 0.45], [-0.75, 0.7], [-0.3, 0.55, 0.06], [-0.1, 0.85, 0.06], [0.75, 0.5], [0.95, 0.3]], runs: [[0.12, 0.1], [0.42, 0.15]], reach: 1.2, sheet: [-0.95, 1.2], ice: [[-0.8, 0.8, 0.06], [-0.5, 1.2, 0.08], [-0.15, 0.7, 0.07], [0.15, 1.9, 0.14], [0.38, 2.3, 0.18], [0.65, 1.3, 0.1], [0.95, 1.0, 0.07]], tris: 3800 }), { part: 'wax', deep: 0, origin: 'base', ground: false });
+  // two metres of the ledge under the front rail: a slab, a band of scrolls and a moulding. Its top is at 0
+  make('halls', 'hallSnuffFrieze', (g) => {
+    slab(g, [0, -0.2, -0.05], [1.99, 0.4, 1.0], { c: 0.62 }); slab(g, [0, -0.47, -0.08], [2, 0.14, 0.92], { cuts: 2, c: 0.5 }); g.box([0, -0.88, -0.14], [2, 0.72, 0.9], { ...D, bevel: 0, c: 0.36, T: 4 }); slab(g, [0, -1.32, -0.08], [2, 0.18, 0.96], { cuts: 2, c: 0.5 }); g.box([0, -1.55, -0.14], [2, 0.3, 0.9], { ...D, bevel: 0, c: 0.4, T: 4 });
+    const G = { ...D, T: 1.5, c: [0.72, 0.6, 0.42] }; times(4, (i) => { const s = i % 2 ? -1 : 1, x = -0.75 + i * 0.5, P = times(13, (k) => { const t = k / 12, a = t * 8.2, q = 0.2 * (1 - 0.82 * t); return [x + cos(a + (s > 0 ? PI : 0)) * q * 1.15, -0.88 + s * sin(a) * q * 1.2, 0.31]; }); sweep(g, P, SQUARE(0.05, 0.07), { ...G, up: [0, 0, 1], cap: false }); sweep(g, [[x - 0.23, -0.88, 0.31], [x - 0.12, -0.88 - s * 0.26, 0.31], [x + 0.1, -0.88 - s * 0.24, 0.31], [x + 0.27, -0.88, 0.31]], SQUARE(0.05, 0.07), { ...G, up: [0, 0, 1], cap: false }); });
+  }, up);
+  // a flat arch of nine metres, from one group of columns to the next, with the wall it carries. It springs at 0
+  make('halls', 'hallSnuffVault', (g) => {
+    const h = 4.2, e = 1.95, R = (h * h + e * e) / (2 * e), b = Math.asin(h / R), A = (k = 0) => (t) => { const a = -b + 2 * b * t; return [sin(a) * (R + k), cos(a) * (R + k) - (R - e), sin(a), cos(a)]; };
+    voussoirs(g, A(), 17, 0.46, -0.72, 0.72, { ...D, bevel: 0.035, gap: 0.012, wild: 0.012, T: 2.6 }); for (const f of [1, -1]) sweep(g, times(15, (k) => { const [x, y] = A(0.5)(k / 14); return [x, y, f * 0.74]; }), SQUARE(0.13, 0.16), { ...D, up: [0, 0, 1], cap: false, T: 2.4 });
+    plate(g, [...times(13, (k) => A(0.3)(k / 12).slice(0, 2)), [4.9, 0], [4.9, 4.4], [-4.9, 4.4], [-4.9, 0]], -0.6, 0.6, { ...D, T: 5, bevel: 0, c: 0.8 }); both((s) => slab(g, [s * 4.55, 0.12, 0], [1.1, 0.24, 1.6])); slab(g, [0, 4.5, 0], [9.8, 0.24, 1.5], { cuts: 5 });
+  }, up);
+
+  /* ---------- the last fire: its bowl, and the altar behind it ---------- */
+  // a round bowl with a plaited band, on a foot and four legs that curl up past its rim
+  make('halls', 'hallSnuffBowl', (g) => {
+    const m = { ...IR, T: 1.6, c: [1.7, 1.25, 0.8] }; g.lathe([[0.34, 0.62], [0.8, 0.74], [1.28, 1.05], [1.58, 1.48], [1.7, 1.86], [1.82, 1.92], [1.82, 2.04], [1.66, 2.04], [1.56, 1.88], [1.1, 1.72], [0, 1.66]], { n: 32, ...m });
+    g.lathe([[0.95, 0], [0.98, 0.1], [0.7, 0.2], [0.46, 0.3], [0.36, 0.5], [0.52, 0.6], [0.4, 0.7]], { n: 20, ...m });
+    const q = (a, y, r) => [sin(a) * r, y, cos(a) * r]; times(40, (i) => both((s) => rod(g, times(4, (k) => q((i / 40) * TAU + s * (k / 3) * 0.16, 1.46 + k * 0.12, 1.61 + k * 0.045)), 0.022, 4, m)));
+    for (const [y, r] of [[1.44, 1.6], [1.84, 1.74]]) g.lathe([[r - 0.04, y - 0.03], [r + 0.05, y], [r - 0.04, y + 0.04]], { n: 32, ...m });
+    times(24, (i) => rivet(g, q((i / 24) * TAU, 1.2, 1.41), [sin((i / 24) * TAU), -0.5, cos((i / 24) * TAU)], 0.05, 'iron'));
+    times(4, (i) => { const a = (i + 0.5) * TAU / 4; sweep(g, [q(a, 2.42, 1.86), q(a, 2.2, 1.98), q(a, 1.9, 1.94), q(a, 1.5, 1.74), q(a, 1.05, 1.42), q(a, 0.66, 1.3), q(a, 0.3, 1.46), q(a, 0.08, 1.74), q(a, 0.06, 1.95)], SQUARE(0.2, 0.15), { ...m, up: [cos(a), 0, -sin(a)] }); });
+    warm(g, (x, y) => clamp(y / 2.2) * 0.6);
+  }, o);
+  // a panelled chest of stone, and over it a carved slab under a pointed arch, somebody standing in it
+  make('halls', 'hallSnuffAltar', (g) => {
+    slab(g, [0, 0.13, 0.1], [3.7, 0.26, 1.7]); slab(g, [0, 0.34, 0.06], [3.5, 0.18, 1.46]); slab(g, [0, 0.9, 0], [3.2, 1.0, 1.24], { c: 0.9 }); slab(g, [0, 1.44, 0.04], [3.44, 0.12, 1.42]); slab(g, [0, 1.6, 0.05], [3.66, 0.22, 1.6]);
+    for (const x of [-1.05, 0, 1.05]) { for (const [p, w] of [[[x, 0.52, 0.66], [0.9, 0.08, 0.1]], [[x, 1.28, 0.66], [0.9, 0.08, 0.1]], [[x - 0.41, 0.9, 0.66], [0.08, 0.7, 0.1]], [[x + 0.41, 0.9, 0.66], [0.08, 0.7, 0.1]]]) g.box(p, w, { ...D, bevel: 0.02, T: 2 }); plate(g, times(4, (i) => [x + [0, 0.26, 0, -0.26][i], 0.9 + [0.26, 0, -0.26, 0][i]]), 0.6, 0.67, { ...D, bevel: 0.05, T: 2 }); }
+    const P = (h, y, H) => times(13, (i) => { const t = i / 12, s = t < 0.5 ? -1 : 1, q = t < 0.5 ? t * 2 : 2 - t * 2; return [s * h * (1 - q ** 1.8), y + H * q ** 0.85]; });
+    slab(g, [0, 3.5, -0.62], [2.5, 3.6, 0.3], { c: 0.72 }); plate(g, [[-1.25, 5.2], ...P(1.25, 5.2, 1.3), [1.25, 5.2]], -0.78, -0.46, { ...D, T: 3, bevel: 0.03, c: 0.8 });
+    for (const [w, y, H, z, k] of [[1.2, 4.9, 1.5, -0.4, 0.22], [0.92, 4.7, 1.2, -0.42, 0.13], [0.7, 4.5, 0.95, -0.44, 0.08]]) sweep(g, [[-w, 1.7, z], [-w, 3.2, z], ...P(w, y, H).map(([x, v]) => [x, v, z]), [w, 3.2, z], [w, 1.7, z]], SQUARE(k, 0.2), { ...D, up: [0, 0, 1], T: 2 });
+    both((s) => shaft(g, [s * 1.46, 1.7, -0.45], 0.12, 3.4, { n: 8 })); slab(g, [0, 1.9, -0.4], [1.3, 0.36, 0.4]);
+    const L = new Lump(414); saint(L, false); g.at({ p: [0, 2.05, -0.46], s: [0.8, 0.86, 0.5] }, () => L.cast(g, { cell: 0.06, tris: 1300, tile: 'dressed', T: 3.4, look: () => [0.95, 0.82, 0.7] }));
+    grime(g, ([, y]) => (y < 0.5 ? 0.2 : 0)); warm(g, (x, y) => 0.5 * clamp(1 - y / 6));
+  }, o);
 
   /* ---------- the arcade ---------- */
   // one bay, the column at its right end; the ledge of the walk is ten metres up
