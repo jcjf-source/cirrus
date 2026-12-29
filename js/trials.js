@@ -3,6 +3,7 @@
 import { SLOTS, SETS, SKILLS, MYTHICS, TEMPER_MAX, TALENTS, referenceRare, referenceMythic, starNear, LEVEL_CAP } from './data.js';
 import { SIGNATURES } from './spoils.js';
 import { suggestedRoute } from './star_guides.js';
+import { pathSetsFor } from './set_catalogue.js';
 import { PATHS, savedPath } from './paths.js';
 
 export let TRIAL_BUILDS = {
@@ -151,7 +152,7 @@ function pathTrial(job, id) {
   return { skill, stars, lines, socket, fragment, name: path.name, tip: path.tip, mods: path.kit,
     ...gear, ...(job === 'huntsman' ? { huntPath: id } : { path: id }) };
 }
-export let PATH_BUILDS = {};
+export let PATH_BUILDS = {}, SET_BUILDS = {};
 const bowKits = {
   finish: ['Third shot', 'Loose three shots in quick succession. Draw Dead before the third to give it Focus.', { fissure: 'barbs', leap: 'hunt', roar: 'encore', night: 'command' }],
   quake: ['False Home', 'Fire In Flight, then Phantom Step to leave a feather. Recall through the quarry to the feather before it fades.', { leap: 'twice', fissure: 'quarry', whirl: 'pinion', chain: 'bells', roar: 'blood', night: 'coronet' }],
@@ -202,6 +203,11 @@ export function dressTrials(job) {
   }
   const type = bell ? 'penitent' : bow ? 'huntsman' : 'gladiator';
   PATH_BUILDS = Object.fromEntries(Object.keys(PATHS[type]).map(id => [id, pathTrial(type, id)]));
+  // A complete suit replaces any boss loan in its slots. Keep identical
+  // stars, affix rolls and fragments across each pair for direct comparison.
+  SET_BUILDS = Object.fromEntries(pathSetsFor({ job:type }).map(s => [s.id, {
+    ...PATH_BUILDS[s.path], signature: [], set:s.id, name:s.name, tip:s.hint,
+  }]));
 }
 dressTrials('gladiator');
 
@@ -210,6 +216,7 @@ export const BASELINE = {
   tip: 'Compare fights with ordinary rares, no stars, no skill modifiers and no fragment. Spend points by hand to test one change.',
 };
 export const trialOf = kit => kit === 'plain' ? BASELINE : Object.hasOwn(PATH_BUILDS, kit) ? PATH_BUILDS[kit] :
+  Object.hasOwn(SET_BUILDS, kit) ? SET_BUILDS[kit] :
   Object.hasOwn(TRIAL_BUILDS, kit) ? TRIAL_BUILDS[kit] :
   Object.hasOwn(MYTHIC_BUILDS, kit) ? MYTHIC_BUILDS[kit] : Object.hasOwn(SOLO_BUILDS, kit) ? SOLO_BUILDS[kit] : null;
 export const trialName = kit => {

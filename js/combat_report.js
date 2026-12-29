@@ -1,9 +1,13 @@
-// A short, per-hero history for this tab. No snapshots of the world, no
-// enemy references, no writes to saves. Only the last eight wounds are kept.
+// A short history per hero or sandbox session. No snapshots of the world, no
+// enemy references, no writes to saves. The death recap keeps eight wounds.
 import { attackNote } from './attack_notes.js';
 import { CHAMPION_KINDS } from './champions.js';
-import { FOES, HORDE, MYTHICS, SKILLS, TRAITS } from './data.js';
+import { FOES, HORDE, SKILLS, TRAITS, itemsFor, skillsFor } from './data.js';
 import { wearingBuild } from './loadouts.js';
+import { PATH_SETS } from './set_catalogue.js';
+import { captureLabBuild, labSheet, labTitle } from './lab_model.js';
+import { markLabTime, traceData } from './lab_trace.js';
+import { logStrike, logWound } from './lab_events.js';
 import { SIGNATURES } from './spoils.js';
 import { VoyageSpoils } from './voyage_spoils.js';
 import { StarRecord, starRows } from './star_record.js';
@@ -15,12 +19,16 @@ import { BELL_CROWNS } from './bell_paths.js';
 import { savedBar } from './action_bar.js';
 import { PENITENT } from './penitent_skills.js';
 
-const history = new WeakMap();
-export const reportsOf = hero => history.get(hero) || [];
+// A sandbox uses a separate hero object per class, but one Practice
+// session across all of them. Keep the shared list off the hero and save.
+const history = new WeakMap(), sandboxVisits = new WeakMap();
+export const reportsOf = hero => sandboxVisits.get(hero) || history.get(hero) || [];
 export const REPORT_LIMIT = 6;
 const titles = data => Object.fromEntries(Object.entries(data).map(([id, item]) => [id, item.name]));
 const crownNames = list => Object.fromEntries(Object.values(list).map(c => [Object.keys(c.st)[0], c.name]));
+const mythNames = job => Object.fromEntries(itemsFor({ job }).MYTHICS.map(m => [m.id, m.name]));
 const labels = {
+  ...Object.fromEntries(PATH_SETS.map(s => [s.id, s.name])),
   ...crownNames(ARENA_CROWNS), ...crownNames(BELL_CROWNS),
   ...titles(ARTS.gladiator), reprisal: 'Reprisal', harvest: 'Red Harvest', afterblade: 'Shade blade',
   blade: 'Sword swings', heavy: 'Heavy swings', execute: 'Executions', bleed: 'Bleeding', severance: 'Severance',
@@ -28,15 +36,20 @@ const labels = {
   borrowed: 'Borrowed Hands', link: 'Shared Suffering',
   verse: 'Second Verse', splinter: 'Shrapnel Saints', ash: 'Falling Candles', miracle: 'Patron miracle',
   thorns: 'Thorns', cascade: 'Tide bursts', echo: 'Sword echoes', riposte: 'Riposte',
-  ...Object.fromEntries(MYTHICS.map(m => [m.id, m.name])),
+  ...mythNames('gladiator'),
 };
-const bowLabels = { ...crownNames(HUNT_CROWNS), blade: 'Bow shots', heavy: 'Third shots', echo: 'Bow echoes', daybreak: 'The Empty Perch',
+const bowLabels = { ...crownNames(HUNT_CROWNS), ...mythNames('huntsman'), blade: 'Bow shots', heavy: 'Third shots', echo: 'Bow echoes',
   links: 'Taut chains', sentence: 'Sentence', hawks: 'Spectral hawks', splitshot: 'Split the Reed',
   lockdown: 'Lockdown', whitehart: 'The White Hart', scissors: 'Scissor Shot', glove: 'On the Glove',
   migration: 'Migration', ...titles(TECHNIQUES) };
-const bellLabels = { ...titles(ARTS.penitent), cantor: PATHS.penitent.cantor.name, bloodrelic: 'Blood Relic', inquisitor: PATHS.penitent.inquisitor.name, blade: 'Bell swings', heavy: 'Heavy tolls', echo: 'Bell echoes', daybreak: 'The Bell Without a Tongue', fourth: 'The Fourth Voice' };
-export const sourceName = id => SKILLS[id]?.name || (SKILLS === HUNT && bowLabels[id]) ||
-  (SKILLS === PENITENT && bellLabels[id]) || labels[id] || labels.effects;
+const bellLabels = { ...titles(ARTS.penitent), ...mythNames('penitent'),
+  cantor: PATHS.penitent.cantor.name, bloodrelic: 'Blood Relic', inquisitor: PATHS.penitent.inquisitor.name,
+  blade: 'Bell swings', heavy: 'Heavy tolls', echo: 'Bell echoes', fourth: 'The Fourth Voice' };
+export function sourceName(id, profile) {
+  const book = profile?.job ? skillsFor(profile) : SKILLS;
+  return book[id]?.name || (book === HUNT && bowLabels[id]) ||
+    (book === PENITENT && bellLabels[id]) || labels[id] || labels.effects;
+}
 export const outcomeName = { live: 'Under way', clear: 'Cleared', death: 'Defeated', left: 'Withdrew' };
 export const damageRate = r => r.seconds > 0 ? r.damage / r.seconds : 0;
 
@@ -62,7 +75,7 @@ function opening(hero, trial) {
   const b = hero.builds?.find(q => wearingBuild(hero, q));
   return {
     name: b?.name || trial || hero.gear.sword.name, job: hero.job, ...savedBar(hero), level: hero.lvl,
-    equipment: pieces.map(it => ({ slot: it.slot, name: it.name, il: it.il, temper: it.temper || 0 })),
+    equipment: pieces.map(it => ({ slot: it.slot, name: it.name, il: it.il, temper: it.temper || 0, ...(it.set ? { set:it.set } : {}) })),
     stars: Object.keys(hero.talents).filter(k => k !== 'root' && hero.talents[k]),
     mods: { ...hero.mods }, ...savedPath(hero), socket: hero.socket ? { ...hero.socket } : null, patron: hero.patron,
   };
@@ -86,7 +99,8 @@ export function frameStats(r) {
 }
 
 export function comparable(a, b) {
-  return a.node === b.node && a.boss === b.boss && a.drill === b.drill && a.threat === b.threat &&
+  return !a.sandbox?.added && !b.sandbox?.added &&
+    a.node === b.node && a.boss === b.boss && a.drill === b.drill && a.threat === b.threat &&
     a.practice === b.practice && a.scripted === b.scripted && a.sun === b.sun && a.length === b.length && a.safe === b.safe && a.checkpoint === b.checkpoint &&
     a.crown?.route === b.crown?.route && a.crown?.court === b.crown?.court;
 }
@@ -111,7 +125,7 @@ class Attempt {
     this.threat = g.threat + 1;
     this.length = h.length;
     this.checkpoint = checkpoint;
-    this.trial = g.practice?.trialName;
+    this.trial = g.practice?.lab?.build ? labTitle(g.practice.lab.build) : g.practice?.trialName;
     this.profile = opening(h, this.trial);
     this.keystones = new StarRecord();
     this.startKills = h.kills;
@@ -133,25 +147,36 @@ class Attempt {
     this.court ??= { seconds: 0, max: boss.max, lowest: 1, taken: 0, profile: opening(hero, this.trial) };
     this.court.lowest = Math.min(this.court.lowest, Math.max(0, boss.hp / boss.max));
   }
-  advance(seconds, crowd = 0, boss, hero) {
+  // A timed test can cap simulation time or finish partway through a
+  // frame. Sample the full display interval for the performance report.
+  advance(seconds, crowd = 0, boss, hero, frameSeconds = seconds) {
     if (this.result !== 'live' || !(seconds > 0) || !Number.isFinite(seconds)) return;
     this.seconds += seconds;
+    if (this.sandbox) markLabTime(this);
     if (boss && !boss.dead) {
       this.observe(boss, hero);
       if (this.court) this.court.seconds += seconds;
     }
-    if (!this.frames) return;
+    if (!this.frames || !(frameSeconds > 0) || !Number.isFinite(frameSeconds)) return;
     const f = this.frames;
     f.count++;
-    f.elapsed += seconds;
-    f.bins[Math.min(251, Math.round(seconds * 1000))]++;
-    if (seconds > 1 / 30) f.slow++;
+    f.elapsed += frameSeconds;
+    f.bins[Math.min(251, Math.round(frameSeconds * 1000))]++;
+    if (frameSeconds > 1 / 30) f.slow++;
     f.peak = Math.max(f.peak, crowd);
   }
   // Keep pre-fight gear changes in the opening snapshot. Switching mid-fight
   // must never rewrite the build credited for earlier damage.
   engage(hero) {
     if (this.engaged) return;
+    if (this.sandbox) {
+      // Native skill and gear edits before the first hit are part of
+      // the opening build. Later edits must leave this attempt intact.
+      const b = captureLabBuild(this.sandbox.build, hero);
+      this.sandbox.build = b;
+      this.sandbox.sheetDps = Math.round(labSheet(b, hero).stats.dps);
+      this.trial = labTitle(b);
+    }
     this.profile = opening(hero, this.trial);
     this.keystones.wear(hero.talents);
     this.engaged = true;
@@ -170,6 +195,7 @@ class Attempt {
     this.engage(hero);
     if (stats) this.keystones.strike(stats, player, o, lowTarget, landed, e);
     const id = typeof o === 'string' ? o : sourceOf(o);
+    if (this.sandbox) logStrike(this,e,id,landed,crit);
     const row = this.outgoing[id] ??= { damage: 0, hits: 0, crits: 0, biggest: 0 };
     row.damage += landed;
     row.hits++;
@@ -204,6 +230,7 @@ class Attempt {
     const trait = src?.elite?.id ?? src?.champion;
     if (trait && CHAMPION_KINDS.includes(hit.kind) && TRAITS.some(t => t.id === trait)) hit.champion = trait;
     this.recent.push(hit);
+    if (this.sandbox) logWound(this,hit,lost);
   }
   // Direct rewards precede the save. Floor rolls come after XP, so only
   // mark the payout complete when the boss table has actually run.
@@ -247,8 +274,17 @@ class Attempt {
 }
 
 export function startReport(g, pack, checkpoint = false) {
-  const h = g.s, list = reportsOf(h);
-  list[0]?.stop('left', h);
+  const h = g.s, session = g.practice?.lab && g.practice;
+  const list = history.get(session || h) || [];
+  if (session) sandboxVisits.set(h, list);
+  else sandboxVisits.delete(h);
+  const prior = list[0];
+  if (prior?.result === 'live') {
+    // Normally installLab closes the old log before swapping the hero.
+    // A direct switch must not credit the new hero's kills to the old one.
+    const owner = prior.profile.job === h.job ? h : g.account?.heroes?.find(s => s.job === prior.profile.job);
+    prior.stop('left', owner || { kills: prior.startKills });
+  }
   if (h.finished) { g.report = null; return; }
   if (list[0]?.result === 'left' && !list[0].engaged && !list[0].kills) list.shift();
   const r = new Attempt(g, pack, checkpoint);
@@ -262,7 +298,7 @@ export function startReport(g, pack, checkpoint = false) {
   } else r.retries = null;
   list.unshift(r);
   if (list.length > REPORT_LIMIT) list.pop();
-  history.set(h, list);
+  history.set(session || h, list);
   g.report = r;
 }
 
@@ -270,8 +306,9 @@ export function startReport(g, pack, checkpoint = false) {
 export function reportData(r) {
   const { frames, startKills, engaged, spoils, ...data } = r;
   const recent = r.recent.map(w => {
-    const move = attackNote(r.boss, w);
+    const move = attackNote(r.boss, w, r.profile);
     return move ? { ...w, attack: move.name } : w;
   });
+  if (r.sandbox) data.timeline=traceData(r);
   return { ...data, keystones: starRows(r), recent, dps: damageRate(r), performance: frameStats(r) };
 }

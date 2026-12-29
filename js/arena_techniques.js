@@ -7,7 +7,7 @@ import { anchored, haul, targetable } from './chain_rules.js';
 import { CHAIN_TRAVEL } from './combat_timing.js';
 import { sfx } from './audio.js';
 import { cutterView, plantStandard, retinueView } from './arena_view.js';
-import { wieldShade } from './arena_combat.js';
+import { fireLance, wieldShade } from './arena_combat.js';
 import { armCrown, ram } from './arena_crowns.js';
 
 const GOLD = 0xffd478, PEARL = 0xfff4ce, INK = 0x170c2e, LILAC = 0xdda7ff;
@@ -77,6 +77,7 @@ export function arenaLine(g, a, f, scenery) {
   const distance = aim ? Math.min(10, gap(from, aim)) : 6;
   const wall = a.mod === 'rampart';
   wieldShade(g, a, along(from, f, wall ? 3 : distance));
+  fireLance(g, a, f);
   ram(g, a, from);
   if (!wall && a.mod !== 'palecutter') return false;
   const end = along(from, f, 9);

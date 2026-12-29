@@ -3,6 +3,7 @@ import { glyph, itemArt } from './icons.js';
 import { itemKey } from './inventory.js';
 import { signatureText, tradeoffs } from './gear_actions.js';
 import { matchingItems } from './bag_query.js';
+import { inspectPiece } from './set_labels.js';
 import { draftChoices, draftGear, draftView, gearIndex, saveDrafts, stagePiece } from './build_draft.js';
 import { buildDelta, level, staleDraft } from './build_assign.js';
 import { comparisonRows, placeName, rollProjection, wireRollModes } from './gear_compare.js';
@@ -82,16 +83,16 @@ function details(ui, draft, view, it, mode) {
   const after = { ...view.gear, [it.slot]: left }, before = { ...after };
   if (old) before[it.slot] = right || old;
   else delete before[it.slot];
-  const n = it.set ? Object.values(after).filter(q => q.set === it.set).length : 0;
-  const lines = itemLines(it, n);
+  const profile = { ...draft.profile, gear: view.gear };
+  const { set, n, label } = inspectPiece(profile, it);
+  const lines = itemLines(it, n, profile);
   const effects = lines.filter(l => l.kind === 'set' || l.kind === 'power')
     .map(l => `<p class="${l.kind}${l.on ? ' on' : ''}">${l.text}</p>`).join('');
   const issue = draft.issues[it.slot];
   const saved = old ? old.name + ' · ' + level(old) : 'Empty ' + SLOTS[it.slot].toLowerCase();
   const complete = !issue && !Object.keys(view.unresolved).length;
   return `<div class="roll-head" style="--c:${colorOf(it)}">${ui.icon(it)}<div>${ui.head(it)}</div></div>
-    <div class="roll-effects">${effects}${signatureText(it)}${ui.trophy(it, lines)}
-    ${complete ? tradeoffs({ gear: before }, it, old) : ''}</div>
+    <div class="roll-effects">${set?.path ? `<p><b>${set.name}</b> · ${label}</p>` : ''}${effects}${signatureText(it)}${ui.trophy(it, lines)}${complete ? tradeoffs({ ...draft.profile, gear: before }, it, old) : ''}</div>
     <p>${issue ? 'Saved piece · ' + issue.toLowerCase() : 'Saved · ' + saved}</p>
     ${tabs}
     ${complete && left !== old ? buildDelta(draft, before, after) : ''}
@@ -162,7 +163,8 @@ export function editBuildGear(ui, build, requestedSlot, saved) {
     }
   }
   function show(first) {
-    const items = matchingItems(hero, rows.map(r => r.it), { view: filter.value, search: search.value, descriptions });
+    const profile = { ...hero, ...draft.profile, gear: view.gear };
+    const items = matchingItems(profile, rows.map(r => r.it), { view: filter.value, search: search.value, descriptions });
     const found = new Set(items);
     visible = rows.filter(r => found.has(r.it));
     if (first || !found.has(focus)) focus = items[0];
@@ -258,7 +260,7 @@ export function editBuildGear(ui, build, requestedSlot, saved) {
   $('piece-remove').onclick = () => edit(null);
   $('piece-restore').onclick = () => edit(undefined);
   preview.onclick = () => {
-    const common = { talents: draft.talents, mods: build.mods, socket: build.socket };
+    const common = { ...draft.profile, talents: draft.talents, mods: build.mods, socket: build.socket };
     openSheet(g, { preset: { name: build.name, original: { ...common, gear: draft.original },
       change: { ...common, gear: view.gear } } });
   };

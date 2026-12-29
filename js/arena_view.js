@@ -10,7 +10,7 @@ const ease = x => Math.min(1, Math.max(0, x));
 
 // FX draws once as it registers. A callback can retire its own entry
 // when the spell ends, or when a new volley replaces it.
-function watch(fx, mesh, seconds, draw) {
+export function watch(fx, mesh, seconds, draw) {
   let token;
   token = fx.add(mesh, seconds, t => {
     if (draw(t) === false) fx.kill(token);
@@ -19,7 +19,7 @@ function watch(fx, mesh, seconds, draw) {
 
 // Join the faces into a single draw. The high spine gives each chased
 // fitting two different facets even against the bright marble islands.
-function fittings() {
+export function fittings() {
   const vertices = [], colours = [];
   const triangle = (a, b, c, hex) => {
     vertices.push(...a, ...b, ...c);
@@ -45,7 +45,7 @@ function fittings() {
   } };
 }
 
-function apparition(geometry) {
+export function apparition(geometry) {
   const material = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true,
     fog: false, toneMapped: false, depthWrite: false });
   const mesh = new T.Mesh(geometry, material);

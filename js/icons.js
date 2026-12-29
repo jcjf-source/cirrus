@@ -4,6 +4,8 @@ import { huntForm, huntIcon } from './hunt_icons.js';
 import { bellIcon } from './bell_icons.js';
 import { PENITENT } from './penitent_skills.js';
 import { techniqueId, ARTS, jobForPath } from './paths.js';
+import { pathSet } from './set_catalogue.js';
+import { setArt } from './set_art.js';
 import { seal } from './path_art.js';
 import { PORTRAITS, FOE_ART, ITEM_ART, STAGE_ART, FORM_ART } from './icon_index.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
@@ -23,6 +25,7 @@ export const glyph = (id) => pic('glyph-' + id);
 export const omenArt = (id) => pic('omen-' + id);
 // what is running on you: a skill, or a state with a picture of its own
 export function buffArt(id) {
+  if (pathSet(id)) return setArt(id);
   if (jobForPath(id) || Object.hasOwn(ARTS.penitent, id) || Object.hasOwn(ARTS.gladiator, id)) return seal(id);
   if (id === 'riposte') return skillArt('attack');
   if (SKILLS.fissure.action && (id === 'attack' || SKILLS[id])) return skillArt(id);
@@ -41,6 +44,7 @@ export const foeArt = id => FOE_ART.has(id) ? pic('foe-' + id, 'emblem') : '';
 // A base can get its own icon before the matching blade or set model is ready.
 export const hasMythArt = (slot, myth) => !!myth && ITEM_ART.has(slot + '-' + myth);
 export function itemArt(slot, base = 0, myth, set) {
+  if (pathSet(set)) return setArt(set,slot);
   if (slot === 'sword' && SKILLS === PENITENT) return bellIcon('attack', set ? 6 : base);
   if (slot === 'sword' && SKILLS.fissure.action) return huntIcon('bowshot', set ? 6 : base);
   const piece = set + '-' + slot, direct = BASES[slot]?.[base]?.icon ?? slot + '-' + base;

@@ -2,17 +2,21 @@
 // an arrow-like return, a late hook or a cancelled swing cannot fill a new
 // school's resources. Normal skill effects may finish after a respec.
 import { logPath } from './path_record.js';
+import { recordFourPiece } from './set_effects.js';
 import { pathId, pathRank } from './paths.js';
 import { along, bearing, crosses, gap, point } from './arrow_paths.js';
 import { anchored, haul, targetable } from './chain_rules.js';
 import { recoverLeap } from './combat_timing.js';
 import { sfx } from './audio.js';
 import { shadeBlade, revealCuts, showSeals } from './arena_view.js';
+import { arenaOutfit, setBuffs, insideKeep, raiseKeep, armLance, pierce, breachBlast,
+  markSwing, followSwing, plantRose, callMoon, lightLanterns } from './arena_set_combat.js';
 
 const GOLD = 0xffd47a, PEARL = 0xfff3cb, INK = 0x190f30, LILAC = 0xcfaaff, ROSE = 0xff9bc1;
 const live = (g, school) => !g.p.dead && school && school === g.p.arena;
 const ready = (g, a, path) => live(g, a?.school) && a.school.path === path;
-const guarded = a => !a?.fired && !a?.blocked && (a?.id === 'fissure' || (a?.id === 'attack' && a.n === 2));
+const guarded = (g, a) => !a?.fired && !a?.blocked && (a?.id === 'fissure' ||
+  (a?.id === 'attack' && (a.n === 2 || (a.school.outfit.sunkeep >= 3 && insideKeep(g)))));
 const underBanner = (p, time) => p.standard?.until > time && p.roar > 0 && gap(p, p.standard) <= p.standard.r;
 
 export function syncArena(g) {
@@ -22,14 +26,14 @@ export function syncArena(g) {
     if (p.arena) p.arena = p.standard = null;
     return;
   }
-  const path = pathId(s), rank = pathRank(s, path), last = p.arena;
-  if (last?.path === path && rank >= last.rank) {
+  const path = pathId(s), rank = pathRank(s, path), last = p.arena, outfit = arenaOutfit(g, last?.outfit);
+  if (last?.path === path && rank >= last.rank && last.outfit === outfit) {
     last.rank = rank;
     return;
   }
   if (p.act?.guardFx) g.fx.kill(p.act.guardFx);
   p.arena = {
-    path, rank, attempt: last?.attempt ?? {}, seals: 0, until: 0,
+    path, rank, outfit, attempt: last?.attempt ?? {}, seals: 0, until: 0,
     cuts: new Map(), shades: [], harvestAt: 0,
   };
 }
@@ -38,7 +42,12 @@ export function prepareArena(g, a) {
   const p = g.p, school = p.arena;
   if (!school) return;
   a.school = school;
-  if (school.path === 'castellan' && guarded(a)) {
+  if (school.outfit.breach) {
+    if (a.id === 'dodge') armLance(g, school);
+    if (a.id === 'fissure' && school.lanceUntil > g.time) a.lance = school.lanceUntil;
+  }
+  if (school.outfit.wake && a.id === 'whirl') a.waiting = school.shades.slice();
+  if (school.path === 'castellan' && guarded(g, a)) {
     const guard = g.fx.rise(p, g.hero.face, 1.25, 1.45, 1.5, 0x573317, GOLD, 1, 1,
       a.id === 'attack' ? a.dur * a.at + .52 : a.dur * a.at, .08);
     a.guardFx = guard;
@@ -57,15 +66,22 @@ export function arenaBuffs(g, list) {
   const { p, time } = g, school = p?.arena;
   if (!school || p.dead) return;
   if (school.seals && school.until > time)
-    list.push({ id: 'castellan', name: 'Reprisal', n: school.seals, t: school.until - time });
+    list.push({ id: 'castellan', name: school.outfit.breach === 4 ? 'Lance Reprisal' : 'Reprisal',
+      n: school.seals, t: school.until - time });
   let mark;
   for (const [e, cut] of school.cuts) {
     if (e.dead || cut.until <= time) continue;
     if (!mark || cut.n > mark.n || (cut.n === mark.n && cut.until > mark.until)) mark = cut;
   }
-  if (mark) list.push({ id: 'bloodletter', name: 'Notches to harvest', n: mark.n, t: mark.until - time });
+  if (mark) {
+    const loom = school.outfit.loom;
+    const name = loom === 4 ? 'Swing to harvest' : loom ? 'Thread ready' : 'Notches to harvest';
+    list.push({ id: loom ? 'loom' : 'bloodletter', name, n: mark.n, t: mark.until - time });
+  }
   const shades = school.shades.filter(s => s.until > time);
-  if (shades.length) list.push({ id: 'revenant', name: 'Shade blades', n: shades.length, t: shades[0].until - time });
+  if (shades.length) list.push({ id: 'revenant', name: school.outfit.wake === 4 ? 'Spin to command' : 'Shade blades',
+    n: shades.length, t: shades[0].until - time });
+  setBuffs(g, school, list);
   if (underBanner(p, time)) list.push({ id: 'star-arm-c', name: 'Under the standard', n: '−25%' });
   if (p.act?.flywheel) list.push({ id: 'whirl', name: 'The Flywheel', n: Math.min(4, p.act.n) + '/4' });
   const markOfKing = school.attempt.judgement;
@@ -93,8 +109,8 @@ export function arenaPerfect(g) {
 // The same timing works on an invulnerable practice deck.
 export function arenaGuard(g) {
   const { p, time } = g, a = p.act;
-  const factor = underBanner(p, time) ? .75 : 1;
-  if (!ready(g, a, 'castellan') || !guarded(a)) return factor;
+  const factor = (underBanner(p, time) ? .75 : 1) * (insideKeep(g) ? .8 : 1);
+  if (!ready(g, a, 'castellan') || !guarded(g, a)) return factor;
   a.blocked = true;
   g.fx.kill(a.guardFx);
   seal(g, a.school);
@@ -103,10 +119,16 @@ export function arenaGuard(g) {
   return factor * .4;
 }
 
-function reprisal(g, a, at) {
-  if (!a.contact) return;
-  const { p, fx, time } = g, school = a.school;
-  if (a.gleam && school.rank >= 3) seal(g, school);
+export function fireLance(g, a, f) {
+  if (!ready(g, a, 'castellan') || !a.lance || a.lance !== a.school.lanceUntil) return;
+  const { school } = a, at = pierce(g, school, f);
+  if (!at || school.outfit.breach < 3) return;
+  seal(g, school);
+  if (school.outfit.breach === 4) reprisal(g, school, at);
+}
+
+function reprisal(g, school, at) {
+  const { p, fx, time } = g;
   const n = school.seals;
   if (!n || school.until <= time) return;
   school.seals = 0;
@@ -116,6 +138,8 @@ function reprisal(g, a, at) {
   fx.crest(x, z, .3, r, 1.8, 0x8a5a1e, PEARL, { dur: .38, of: 1 });
   sfx('thunder', .65);
   g.near(x, z, r, e => g.hit(e, n * 2.1, { credit: 'reprisal', proc: 1, guard: 2, knock: 3 }));
+  if (school.outfit.sunkeep) raiseKeep(g, school, at, n);
+  if (school.outfit.breach === 4) breachBlast(g, at, n, r);
   if (school.rank >= 2) p.um = Math.min(100, p.um + 8 * n);
   if (school.rank >= 4) {
     for (const id of ['chain', 'leap']) if (p.cds[id] > 0) p.cds[id] = Math.max(0, p.cds[id] - n * 1.5);
@@ -179,13 +203,24 @@ export function arenaContact(g, a, e) {
   const sword = a.id === 'attack' || a.id === 'execute';
   if (sword && (!a.contact || a.tgt === e)) a.contact = point(e);
   const school = a.school;
+  if (a.waiting?.length) {
+    const blades = lightLanterns(g, a, e);
+    if (blades.length) {
+      // Finish the Whirlwind hit first. A second foe in the same spin
+      // cannot call the blades again or borrow shades from a later roll.
+      const at = point(e);
+      g.after(0, () => { if (live(g, school)) command(g, school, at, blades); });
+    }
+  }
   if (school.path !== 'bloodletter') return;
   if (sword || (school.rank >= 4 && (a.id === 'fissure' || a.id === 'leap'))) {
     if (a.cut?.has(e)) return;
     (a.cut ??= new Set()).add(e);
-    return notch(g, school, e);
-  }
-  if (a.id !== 'chain' && a.id !== 'whirl') return;
+    if (sword) markSwing(g, a, e);
+    if (!sword || school.outfit.loom !== 4) return notch(g, school, e);
+  } else if (a.id === 'chain' || a.id === 'whirl') {
+    if (school.outfit.loom === 4) return notch(g, school, e);
+  } else return;
   const cut = school.cuts.get(e);
   if (!cut || cut.until <= g.time) return;
   school.cuts.delete(e);
@@ -195,6 +230,7 @@ export function arenaContact(g, a, e) {
     if (!live(g, school)) return;
     const n = cut.n;
     logPath(g, 'bloodletter', 'payoff');
+    if (sword && school.outfit.loom === 4) recordFourPiece(g, 'loom');
     g.fx.claws(e.x, e.z, bearing(g.p, e), e.r + 1.5, 2.1, 0x510b34, ROSE, .36);
     if (n === 3 && school.rank >= 3 && g.time >= school.harvestAt) {
       school.harvestAt = g.time + 1;
@@ -204,8 +240,10 @@ export function arenaContact(g, a, e) {
       if (school.rank >= 5) ledger(g, school, e);
     }
     if (!targetable(e)) return;
-    if (g.hit(e, 1.1 * n, { credit: 'harvest', proc: 1, knock: 0 }) && n >= 2 && school.rank >= 2 && !e.dead)
-      g.bleed(e);
+    if (g.hit(e, 1.1 * n, { credit: 'harvest', proc: 1, knock: 0 }) && n >= 2 && !e.dead) {
+      if (school.rank >= 2) g.bleed(e);
+      if (school.outfit.roseglass) plantRose(g, school, e, n);
+    }
   });
 }
 
@@ -213,9 +251,10 @@ function shadeLine(g, from, to, power, width) {
   const f = bearing(from, to), d = Math.max(.01, gap(from, to));
   g.fx.lance(from.x, from.z, f, d, width * 2, INK, LILAC, { y: 1.1, dur: .34 });
   g.fx.groove((from.x + to.x) / 2, (from.z + to.z) / 2, f, width, d, INK, LILAC, 3, .45);
-  let hit = false;
+  let hit;
   for (const e of [...g.foes]) if (targetable(e) && crosses(from, to, e, width + e.r)) {
-    if (g.hit(e, power, { credit: 'afterblade', proc: 1, launch: from, knock: 1 })) hit = true;
+    if (g.hit(e, power, { credit: 'afterblade', proc: 1, launch: from, knock: 1 }) &&
+        (!hit || gap(e, to) < gap(hit, to))) hit = point(e);
   }
   return hit;
 }
@@ -237,9 +276,10 @@ function converge(g, school, at) {
   });
 }
 
-function rewardShade(g, school) {
+function rewardShade(g, school, hit, from, to) {
   logPath(g, 'revenant', 'payoff');
   if (school.rank >= 2) g.p.um = Math.min(100, g.p.um + 10);
+  if (school.outfit.parallax) callMoon(g, school, hit, bearing(from, to));
 }
 
 // Aim at the swing's point of contact, even on a miss. A distant shade
@@ -247,18 +287,23 @@ function rewardShade(g, school) {
 export function wieldShade(g, a, at) {
   if (!ready(g, a, 'revenant')) return;
   const school = a.school;
-  if (!school.shades.length) return;
+  if (!school.shades.length || school.outfit.wake === 4) return;
+  command(g, school, at, school.shades.splice(0).filter(shade => shade.until > g.time));
+}
+
+function command(g, school, at, shades) {
   let arrived = 0;
   const width = 1.25 * Math.sqrt(1 + g.st.area);
-  for (const shade of school.shades.splice(0)) {
-    if (shade.until <= g.time) continue;
+  for (const shade of shades) {
     const d = gap(shade, at);
     if (d <= 13) arrived++;
     const to = d <= 13 ? at : along(shade, bearing(shade, at), 13);
     const hit = shadeLine(g, shade, to, 2.05, width);
-    if (hit) rewardShade(g, school);
+    if (hit) rewardShade(g, school, hit, shade, to);
     if (school.rank >= 3) g.after(.4, () => {
-      if (live(g, school) && shadeLine(g, to, shade, 1.15, width) && !hit) rewardShade(g, school);
+      if (!live(g, school)) return;
+      const back = shadeLine(g, to, shade, 1.15, width);
+      if (!hit && back) rewardShade(g, school, back, to, shade);
     });
   }
   if (arrived === 2 && school.rank >= 5) converge(g, school, at);
@@ -266,6 +311,9 @@ export function wieldShade(g, a, at) {
 
 export function arenaSwing(g, a, x, z) {
   const at = a.contact || (a.tgt && gap(g.p, a.tgt) < 5 ? point(a.tgt) : { x, z });
-  if (ready(g, a, 'castellan')) reprisal(g, a, at);
+  if (ready(g, a, 'castellan') && a.contact) {
+    if (a.gleam && a.school.rank >= 3) seal(g, a.school);
+    if (a.school.outfit.breach !== 4) reprisal(g, a.school, at);
+  } else if (ready(g, a, 'bloodletter')) followSwing(g, a, notch);
   else wieldShade(g, a, at);
 }

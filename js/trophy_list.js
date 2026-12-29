@@ -27,7 +27,7 @@ export function trophyList(ui) {
       title = locked && n.key === 'secret' ? 'Hidden court' : BOSSES[n.boss].name,
       realm = n.key === 'beyond' ? 'The Beyond' : realmById[n.realm].name,
       level = itemLevel(threatLevel(n, g.s.difficulty), g.s.lvl) + 1,
-      imp = itemLines({ imp: baseStats(t.slot, t.base, level), st: {} }).map((l) => l.text).join(' · ');
+      imp = itemLines({ imp: baseStats(t.slot, t.base, level), st: {} }, 0, g.s).map((l) => l.text).join(' · ');
     if (locked && n.key === 'secret') return `<article><h3>Hidden court</h3><div class="source-gate">${locked} to unlock</div></article>`;
     return `<article>
       <div class="source-title">${omenArt(source.omen)}
@@ -69,7 +69,7 @@ export function trophyList(ui) {
   const draw = () => {
     if (t.kind === 'trophy') trophyRows();
     else root.innerHTML = huntList(g, t);
-    const pin = lootRoute(g.conquest, g.s.lootPin);
+    const pin = lootRoute(g.conquest, g.s.lootPin, g.s);
     const tabs = { signature: 'Boss rares', trophy: 'Trophies', set: 'Sets', power: 'Mythics' };
     root.insertAdjacentHTML('afterbegin', `<div class="hunt-tabs" role="group" aria-label="Loot source">
       ${Object.entries(tabs).map(([key, label]) => `<button class="${key === t.kind ? 'main' : ''}" data-hunt="${key}" aria-pressed="${key === t.kind}">${label}</button>`).join('')}</div>${pinnedLoot(g, pin)}`);

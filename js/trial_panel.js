@@ -1,6 +1,6 @@
-import { weaponName, SETS, SLOTS, SKILLS, TALENTS, TEMPER_MAX, statsOf, itemLevel } from './data.js';
+import { weaponName, SETS, REALM_SETS, SLOTS, SKILLS, TALENTS, TEMPER_MAX, statsOf, itemLevel } from './data.js';
 import { SIGNATURES } from './spoils.js';
-import { BASELINE, PATH_BUILDS, TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS, SOLO_CONTROL, SOLO_LEVEL,
+import { BASELINE, PATH_BUILDS, SET_BUILDS, TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS, SOLO_CONTROL, SOLO_LEVEL,
   chooseTrial, trialName, trialOf, trialChoices, trialGear } from './trials.js';
 import { starCrest } from './star_preview.js';
 import { PRACTICE_MAX } from './practice.js';
@@ -12,7 +12,8 @@ const $ = id => document.getElementById(id);
 const option = (id, name, selected) => `<option value="${id}" ${selected === id ? 'selected' : ''}>${name}</option>`;
 export const kitOptions = value => `${option('', 'Keep gear', value)}${option('rare', 'Rare gear', value)}
   <optgroup label="Class paths">${Object.entries(PATH_BUILDS).map(([key,t]) => option(key, t.name, value)).join('')}</optgroup>
-  <optgroup label="Random rolls">${SETS.map(s => option(s.id, s.name, value)).join('')}</optgroup>
+  <optgroup label="Path sets">${Object.entries(SET_BUILDS).map(([key,t]) => option(key, pathOf({ ...t, job:SETS.find(s => s.id === key).job }).name + ' · ' + t.name, value)).join('')}</optgroup>
+  <optgroup label="Random rolls">${REALM_SETS.map(s => option(s.id, s.name, value)).join('')}</optgroup>
   <optgroup label="Fixed rares">${option('plain', BASELINE.name, value)}${Object.entries(TRIAL_BUILDS).map(([key, t]) => option(key, t.name, value)).join('')}</optgroup>
   <optgroup label="Fixed mythics">${Object.entries(MYTHIC_BUILDS).map(([key, t]) => option(key, t.name, value)).join('')}</optgroup>
   <optgroup label="One keystone · Lv ${SOLO_LEVEL}+">${Object.keys(SOLO_BUILDS).map(key => option(key, trialName(key), value)).join('')}</optgroup>`;
@@ -33,7 +34,7 @@ function preview(hero, state, threat) {
   const gear = trialGear(state.kit, il, state.temper);
   const choices = trialChoices(hero, level, t, state.eclipse);
   const { talents, mods, pts, socket } = choices;
-  const st = statsOf(gear, talents, level);
+  const st = statsOf(gear, talents, level, { ...hero, ...choices });
   const pieces = Object.values(gear).map(it => `<span title="${it.name}" aria-label="${it.name}" role="img" class="build-item r${it.rarity} ${it.set ? 'set' : ''}">
     ${itemArt(it.slot, it.base, it.myth, it.set)}</span>`).join('');
   const fact = (label, value) => `<div><small>${label}</small><b>${Math.round(value).toLocaleString('en-GB')}</b></div>`;
@@ -48,6 +49,7 @@ function preview(hero, state, threat) {
     <h3>${t.name}</h3></div></div>
     ${t.key ? `<p class="trial-key">${TALENTS[t.key].text}.</p>` : ''}
     <p>${t.tip}</p>
+    ${set?.path ? `<details><summary>Set bonuses · 4 of 4</summary>${set.rows.map(r => `<p><b>${r.n} pieces</b> · ${r.text}</p>`).join('')}</details>` : ''}
     ${keyLevel > level ? `<p class="trial-warning">This path reaches ${t.name} at level ${keyLevel}.</p>` : ''}
     ${driver?.lvl > level ? `<p class="trial-warning">${driver.name} unlocks at level ${driver.lvl}.</p>` : ''}
     <div class="trial-facts">${fact(weaponName(hero) + ' DPS', st.dps)}${fact('Life', st.life)}${fact('Armour', st.armour)}</div>

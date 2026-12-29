@@ -2,6 +2,8 @@ import { className, ORDER, skillsFor } from './data.js';
 import { barFor } from './action_bar.js';
 import { MILESTONES, pathId, pathOf, pathRank, pathsOf, pickPath, spentStars } from './paths.js';
 import { seal, pathColor } from './path_art.js';
+import { pathSetsFor, setStyle } from './set_catalogue.js';
+import { setArt } from './set_art.js';
 import { skillArt } from './icons.js';
 import { syncLeap } from './loadouts.js';
 import { sfx } from './audio.js';
@@ -68,7 +70,7 @@ function bindKit(dossier, hero, path) {
   };
 }
 
-function notes(hero, path, spent) {
+function notes(hero, path, spent, id) {
   return `<section class="path-lesson">
       <h3>${path.name}</h3><p>${path.summary}</p>
       ${hero.lvl < 5 ? `<h4>Start here</h4><p>${path.opening}</p>` : ''}
@@ -79,6 +81,9 @@ function notes(hero, path, spent) {
         <button aria-label="Back to suggested skills" aria-describedby="kit-text">Back ↑</button>
         <div id="kit-text"></div>
       </div>
+      <details class="school-sets"><summary>Path sets · 2 outfits</summary>
+          ${pathSetsFor(hero).filter(s=>s.path===id).map(s=>`<p>${setArt(s.id)}<b>${setStyle(s)} · ${s.name}</b> ${s.hint}</p>`).join('')}
+          <small>Track individual pieces in Gear → Path sets.</small></details>
     </section>
     <section class="path-gifts"><h3>Path talents</h3>
       <ol>${path.talents.map(([name,text], i) => {
@@ -126,7 +131,7 @@ export function chooseDiscipline(hero, { recruit = false, draft = false, plannin
     focus = id;
     dialog.style.setProperty('--metal', pathColor(id));
     for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.school === id);
-    dossier.innerHTML = notes(hero, paths[id], spent);
+    dossier.innerHTML = notes(hero, paths[id], spent, id);
     bindKit(dossier, hero, paths[id]);
     dossier.scrollTop = 0;
     action();

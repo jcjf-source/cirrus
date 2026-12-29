@@ -31,7 +31,7 @@ export class Falconry {
   syncPath() {
     const { s } = this.g, id = huntPath(s);
     const rank = huntRank(s, id);
-    if (this.mastery?.path !== id || this.mastery.rank > rank) this.mastery = new HuntMastery(this);
+    if (this.mastery?.path !== id || this.mastery.rank > rank || this.mastery.gear.changed()) this.mastery = new HuntMastery(this);
     else this.mastery.rank = rank;
   }
   clear() {
@@ -89,6 +89,10 @@ export class Falconry {
         this.feather = { ...a.origin, until: g.time + 2 };
         g.fx.ring(p.x, p.z, .8, GOLD, .42);
       }
+    }
+    if (id === 'fissure') {
+      a.gate = this.mastery.gear.gate(aim.aim);
+      if (a.gate) g.fx.ring(a.gate.x, a.gate.z, 3.5 * Math.sqrt(1 + g.st.area), GOLD, dur * at);
     }
     h.drawBow(a);
   }
@@ -192,9 +196,11 @@ export class Falconry {
       shot.gain = 0;
       shot.mastery = a.mastery;
       shot.perfectMark = !!a.gleam;
-      if (third && a.mastery === this.mastery) {
-        splitShot(this, a);
-        companion(this, a);
+      if (a.mastery === this.mastery) {
+        shot.closeSight = this.mastery.gear.close;
+        if (third && shot.closeSight) shot.snapPower = 2.9 * (st.quiver ? .8 : 1) * (precision >= 2 ? 1.25 : 1) * .8;
+        if (third) splitShot(this, a);
+        if (this.mastery.gear.summons(third)) companion(this, a);
       }
       sfx('bow', a.n);
       sfx('iron', third ? 1 : 0);
@@ -351,7 +357,8 @@ export class Falconry {
     if (g.worn('vigil', 4)) crown.second = g.time + .54;
   }
   recall(a, onlyRoyal = false) {
-    const g = this.g, home = point(this.home), mod = a.id === 'fissure' ? a.mod : g.s.mods.fissure;
+    const gate = !onlyRoyal && a.mastery === this.mastery && a.gate && this.mastery.gear.gate(a.gate);
+    const g = this.g, home = gate || point(this.home), mod = a.id === 'fissure' ? a.mod : g.s.mods.fissure;
     if (!onlyRoyal && this.wire?.mod === 'bells' && this.wire.ready <= g.time) this.spring(this.wire, true);
     const call = { mod, mastery: a.mastery, counts: new Map(), pulled: new Map(), swept: new Set() };
     const count = this.pins.filter(pin => pin.type === 'normal').length;
@@ -360,7 +367,7 @@ export class Falconry {
     if (!onlyRoyal) {
       g.report?.starLog?.recall(count, !!this.feather, g.st);
       if (a.mastery === this.mastery) {
-        this.mastery.recall(home, count, a.debt);
+        this.mastery.recall(home, count, a.debt, !!gate);
         if (count >= 3) castOfHawks(this, home);
       }
       for (const { net } of this.pins) {
@@ -414,7 +421,7 @@ export class Falconry {
     const g = this.g, { st, p } = g, info = shot.hitInfo;
     const call = !shot.royal && !shot.ghost && shot.call;
     const n = call ? (call.counts.get(e) || 0) + 1 : 0;
-    const far = info.precision && gap(shot.from, e) > 7;
+    const far = info.precision && (shot.closeSight ? gap(shot.from, e) <= 5 : gap(shot.from, e) > 7);
     const mult = n > 1 && call.mod === 'quarry' ? 1.35 : far ? 1.3 : 1;
     // Shields and knockback follow the line of fire. The archer may have
     // moved since release, and a return usually approaches from behind.
@@ -424,7 +431,9 @@ export class Falconry {
       impact.guard = (shot.hook ? 3.5 : 1.8) * (shot.mastery === this.mastery && huntRank(g.s, 'gaoler') ? 1.5 : 1);
     }
     if (info.hook && !anchored(e)) impact.stun = .48;
-    const dealt = g.hit(e, shot.mult * mult, impact);
+    const snap = far && shot.snapPower && shot.mastery === this.mastery && this.mastery.gear.snap(shot);
+    if (snap) Object.assign(impact, { charged:true, crit:true, guard:info.precision >= 2 ? 2 : 1 });
+    const dealt = g.hit(e, (snap ? shot.snapPower : shot.mult) * mult, impact);
     if (!dealt) return;
     this.mastery.contact(shot, e, far);
     if (shot.returning && !shot.ghost && !shot.spectral) this.chains.reel(shot, e);
@@ -486,8 +495,13 @@ export class Falconry {
     }
   }
   fly(shot, dt) {
+    if (shot.outfit && shot.outfit !== this.mastery.gear) return false;
     const g = this.g, old = shot.pos, start = Math.max(0, shot.age);
     if (!advance(shot, dt)) return true;
+    if (shot.onRelease) {
+      shot.onRelease();
+      shot.onRelease = null;
+    }
     if (shot.bird) steerBird(shot, old, start, (f, prev) => this.contact(f, prev));
     else if (shot.sweep) this.reap(shot, old, start);
     else if (shot.mult > 0) this.contact(shot, old);
@@ -522,7 +536,7 @@ export class Falconry {
     if (p.dead || g.bossDead || g.leaving) {
       if (this.pins.length || this.flights.length || this.crown || this.feather ||
         this.chains.hung.size || this.chains.pulls.size || this.chains.nets.length ||
-        this.mastery.slam || this.mastery.mark || this.mastery.nest || this.mastery.links || this.mastery.plumes) this.clear();
+        this.mastery.gear.busy || this.mastery.slam || this.mastery.mark || this.mastery.nest || this.mastery.links || this.mastery.plumes) this.clear();
       return;
     }
     if (this.feather && (!st.falseHome || time >= this.feather.until)) this.feather = null;

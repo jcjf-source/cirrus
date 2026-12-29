@@ -1,7 +1,8 @@
 // The court falconer's harness. Assemble the parts on the same skeleton as the
 // other fighters so hits, locomotion, cloth and fitting-room lighting carry over.
-import { REGALIA } from './regalia.js';
+import { REGALIA, regalia } from './regalia.js';
 import { bone, contour, harness, gilt, ink, leather, rim } from './chasing.js';
+import { huntRegalia } from './huntsman_regalia.js';
 
 const moss = 0x256055, dark = 0x142427, jade = 0x69f9d1, bronze = 0x946239;
 const ordinary = [
@@ -10,8 +11,8 @@ const ordinary = [
   { dark:0x1f163d, light:0x545090, trim:0xf2c368, vein:0x9ff3fc },
 ];
 const colours = [...ordinary, ...Object.values(REGALIA).map(({cape,trim,vein}) => ({...cape,trim,vein}))];
-const jewel = (g, p, r, gem) => {
-  g.tube(p, r, .005, rim);
+const jewel = (g, p, r, gem, edge = rim) => {
+  g.tube(p, r, .005, edge);
   g.ball(p, [r*.88,r*.88,r*.49], gem, undefined, .57);
 };
 
@@ -53,56 +54,57 @@ function hood(g, tier) {
 
 // The quiver points away from the hood. Three distinct flights make the
 // weapon legible even looking down on the back of the character.
-function quiver(g, trim) {
+function quiver(g, trim, suit) {
   const pt = (t, dx=0, dz=0) => [-.17+.5*t+dx,.005+.645*t,-.239+dz];
-  g.stick(pt(0),pt(1),.069,[ink,leather],.095,.18,12);
+  const hide = suit?.hide ?? leather;
+  g.stick(pt(0),pt(1),.069,[ink,hide],.095,.18,12);
   for (const n of [0,.13,.78,.91,.99])
-    g.stick(pt(n),pt(n+.03),.074+.026*n,n===.78 ? leather:trim,.074+.026*n,.83,12);
+    g.stick(pt(n),pt(n+.03),.074+.026*n,n===.78 ? hide:trim,.074+.026*n,.83,12);
   g.seam([pt(.05,0,-.073),pt(.44,0,-.088),pt(.99,0,-.097)],.009,trim);
   for(const k of [-1,0,1]) {
     const t = 1.416 - .071*k - .029*k*k;
     const p = (r,x=0,z=0) => pt(r,k*(r-.88)*.3+x,k*(1.18-r)*.11+z);
     g.stick(p(.92),p(t),.012,0x9e6243,.01,.25);
     for(const side of [-1,1]) {
-      g.plume(p(t-.246),p(t,side*.026),.023,.014,[trim,bone],.18);
-      g.plume(p(t-.246),p(t,0,side*.026),.01,.021,[0xb1977b,0xfffce7],.15);
+      g.plume(p(t-.246),p(t,side*.026),.023,.014,[trim,suit?.flight??bone],.18);
+      g.plume(p(t-.246),p(t,0,side*.026),.01,.021,[suit?.light??0xb1977b,suit?.flight??0xfffce7],.15);
     }
     g.stick(p(t-.04),p(t+.01),.014,bone);
   }
 }
 
-function doublet(g, tier) {
-  const { dark:shade, light, trim, vein } = colours[tier];
+function doublet(g, tier, suit) {
+  const { dark:shade, light, trim, vein, hide=leather } = suit ?? colours[tier];
   g.shape(contour([[-.1,.187,.14],[.069,.168,.127],[.18,.178,.134],[.34,.238,.148],
     [.435,.261,.158],[.512,.244,.123],[.581,.109,.109],[.637,.088,.085]],18),[shade,light]);
-  g.wrap(.08,.122,.184,.142,leather,.11);
+  g.wrap(.08,.122,.184,.142,hide,.11);
   for(const y of [.019,.136]) g.wrap(y,.012,.187,.145,trim);
   g.plate([0,.081,.144],[.093,.08,.023],trim,[0,0,Math.PI/4]);
   g.plate([0,.081,.158],[.065,.058,.013],ink,[0,0,Math.PI/4]);
-  jewel(g,[0,.081,.171],.018,vein);
-  g.ball([-.186,.029,.066],[.071,.097,.065],leather);
+  jewel(g,[0,.081,.171],.018,vein,suit?.trim);
+  g.ball([-.186,.029,.066],[.071,.097,.065],hide);
   g.plate([-.194,.042,.123],[.085,.063,.012],bronze,[0,-.32,.05]);
   for(const s of [-1,1]) {
     const P = (x,y,z) => [s*x,y,z];
     g.seam([P(.171,.149,.043),P(.1,.268,.13),P(.105,.374,.152),P(.178,.483,.109)],.011,trim);
-    g.seam([P(.078,.145,.128),P(.07,.287,.146),P(.089,.402,.155)],.023,leather,.2);
+    g.seam([P(.078,.145,.128),P(.07,.287,.146),P(.089,.402,.155)],.023,hide,.2);
     if(tier) for (let j=0; j<(tier===1 ? 2:4);j++) {
       g.plume(P(.037,.333+j*.021,.169),P(.237,.389+j*.041,.091),.039,.022,j%2?trim:shade,.76);
     }
   }
   // Broad baldrick and fine stitching.
   const strap = [[-.175,.12,.09],[-.112,.181,.143],[.009,.302,.177],[.14,.45,.161],[.2,.531,.091],[.215,.55,-.072],[.196,.503,-.211]];
-  g.seam(strap,.037,leather,.18);
+  g.seam(strap,.037,hide,.18);
   for (const side of [-1,1]) g.seam(strap.map(([x,y,z])=>[x+side*.016,y-side*.015,z+.03]),.0038,trim);
   for (let j=0;j<3;j++) g.plate([-.071+j*.024,.224+j*.024,.193+j*.009],[.014,.081,.01],trim,[0,0,Math.PI/4]);
   // Folded cowl with a single clasp.
   for(let i=0;i<3;i++) g.shape(contour([[.464+.045*i,.276-i*.037,.177-i*.013],
     [.516+.044*i,.243-i*.036,.192-i*.014],[.564+.038*i,.184-i*.027,.153-i*.021]],20,
-    (p,t)=> {p[1]-=.112*Math.max(0,Math.cos(t-.24))**4; p[1]+=.021*Math.cos(3*t+i);}), [shade, i===1?dark:light]);
+    (p,t)=> {p[1]-=.112*Math.max(0,Math.cos(t-.24))**4; p[1]+=.021*Math.cos(3*t+i);}), [shade, i===1?(suit?.dark??dark):light]);
   g.seam([[-.218,.517,.075],[-.151,.472,.151],[-.05,.42,.179],[.055,.342,.182],[.193,.466,.13]],.009,trim);
   g.tube([-.161,.469,.169],.052,.009,trim);
-  jewel(g,[-.161,.469,.174],.031,vein);
-  quiver(g,trim);
+  jewel(g,[-.161,.469,.174],.031,vein,suit?.trim);
+  quiver(g,trim,suit);
 }
 
 function shoulder(g, left, tier) {
@@ -126,53 +128,56 @@ function shoulder(g, left, tier) {
   g.ball([-.028,.068,0],[.12,.05,.125],trim,undefined,.86);
   g.ball([-.018,.084,0],[.1,.04,.11],shade);
 }
-function arms(joint, side, tier, coat) {
-  const {dark:shade,light,trim,vein}=colours[tier];
-  shoulder(joint('sh'+side), side==='L',coat);
+function arms(joint, side, tier, coat, suit) {
+  const {dark:shade,light,trim,vein,hide=leather}=suit ?? colours[tier];
+  if (suit) suit.guard(joint('sh'+side),suit,side==='L');
+  else shoulder(joint('sh'+side), side==='L',coat);
   const top=joint('ua'+side), lower=joint('la'+side), glove=joint('ha'+side);
   top.shape(contour([[-.37,.049,.055],[-.3,.081,.079],[-.218,.087,.093],[-.141,.101,.093],
     [-.04,.105,.105],[.021,.089,.097]],12), [shade,light]);
-  top.wrap(-.19,.056,.098,.1,leather,.17);
+  top.wrap(-.19,.056,.098,.1,hide,.17);
   top.wrap(-.181,.011,.1,.101,trim);
-  lower.shape(contour([[-.319,.052,.054],[-.244,.064,.066],[-.128,.079,.085],[-.05,.08,.081],[.024,.064,.068]],12),[leather,shade],{},.22);
+  lower.shape(contour([[-.319,.052,.054],[-.244,.064,.066],[-.128,.079,.085],[-.05,.08,.081],[.024,.064,.068]],12),[hide,shade],{},.22);
   for(const y of [-.245,-.19,-.091,-.048]) lower.wrap(y,.017,.091+y*.086,.094+y*.086,trim);
   for (const s of [-1,1]) {
     lower.plume([s*.067,-.235,.022],[s*.08,-.036,.015],.043,.027,tier?trim:bronze,.92,Math.PI*.5);
     if (tier>=2) lower.plume([s*.071,-.237,.022],[s*.113,.04,.011],.024,.017,vein,.65,Math.PI*.5);
   }
-  glove.ball([0,0,-.031],[.06,.076,.067],leather);
+  glove.ball([0,0,-.031],[.06,.076,.067],hide);
   for(let i=0;i<4;i++) glove.ball([0,i*.03-.048,.014],[.056,.018,.04],i===3?bronze:ink);
-  glove.ball([side==='L'?.04:-.04,.039,.012],[.033,.033,.054],leather,[.21,.28,0]);
+  glove.ball([side==='L'?.04:-.04,.039,.012],[.033,.033,.054],hide,[.21,.28,0]);
 }
-function boots(joint,side,tier) {
-  const {dark:shade,light,trim}=colours[tier];
+function boots(joint,side,tier,suit) {
+  const {dark:shade,light,trim,hide=leather}=suit ?? colours[tier];
   const thigh=joint('th'+side),shin=joint('sn'+side),foot=joint('ft'+side);
-  thigh.shape(contour([[-.536,.07,.074],[-.444,.081,.096],[-.227,.106,.115],[-.074,.116,.131],[.05,.11,.12]],12),[leather,ink]);
-  thigh.wrap(-.358,.068,.103,.106,leather,.23);
+  thigh.shape(contour([[-.536,.07,.074],[-.444,.081,.096],[-.227,.106,.115],[-.074,.116,.131],[.05,.11,.12]],12),[hide,ink]);
+  thigh.wrap(-.358,.068,.103,.106,hide,.23);
   thigh.wrap(-.334,.012,.105,.109,trim);
   shin.shape(contour([[-.504,.058,.068],[-.39,.071,.067],[-.17,.097,.091,-.018],[-.063,.09,.083],[.021,.079,.078]],12),[ink,shade],{},.44);
   shin.ball([0,-.028,.068],[.084,.105,.044],tier ? trim:bronze,undefined,.84);
   shin.plume([0,.054,.109],[0,-.13,.104],.064,.017,shade,.48);
-  shin.plume([0,-.096,.09],[0,-.391,.077],.064,.031,tier ? light:leather,.62);
+  shin.plume([0,-.096,.09],[0,-.391,.077],.064,.031,tier ? light:hide,.62);
   for(const y of [-.38,-.324,-.15]) shin.wrap(y,.018,.113+y*.085,.101+y*.065,y===-.324?bronze:trim,1,-.01);
   if(tier>=2) for(const s of [-1,1]) shin.plume([0,-.361,.083],[s*.072,-.07,.081],.026,.019,trim,1);
-  foot.shape(contour([[-.083,.085,.16,.066],[-.051,.092,.163,.061],[.015,.081,.117,.025],[.064,.064,.066,-.008]],14),[ink,leather],{},.26);
+  foot.shape(contour([[-.083,.085,.16,.066],[-.051,.092,.163,.061],[.015,.081,.117,.025],[.064,.064,.066,-.008]],14),[ink,hide],{},.26);
   foot.wrap(-.063,.017,.094,.164,trim,.79,.061);
   foot.ball([0,-.044,.16],[.081,.047,.082],tier?trim:bronze,undefined,.89);
 }
 
 export function fitFalconer(h, look) {
   const { helm = 0, chest = 0, gloves = 0, boots: shoes = 0 } = look;
+  const suit = huntRegalia(look.set);
   harness(h, look, joint => {
-    hood(joint('head'), helm);
-    doublet(joint('torso'), chest);
+    if (suit) suit.mask(joint('head'),suit);
+    else hood(joint('head'),helm);
+    doublet(joint('torso'), chest,suit);
     joint('hips').ball([0,-.003,0],[.212,.157,.15],ink);
     for (const side of ['R','L']) {
-      arms(joint, side, gloves, chest);
-      boots(joint, side, shoes);
+      arms(joint, side, gloves, chest,suit);
+      boots(joint, side, shoes,suit);
     }
   });
-  const dye=REGALIA[look.set], base=colours[look.chest??0], u=h.mat.userData.u;
+  const dye=regalia(look.set), base=colours[look.chest??0], u=h.mat.userData.u;
   u.uTrim.value.set(dye?.trim??base.trim);
   u.uVein.value.set(dye?.vein??base.vein);
   h.waist.cover('all');

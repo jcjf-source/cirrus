@@ -5,6 +5,7 @@ import { Chasing, contour } from './chasing.js';
 import { maskGeometry } from './funeral_bell.js';
 import { bearing, gap } from './arrow_paths.js';
 import { sfx } from './audio.js';
+import { BellSetView } from './bell_set_view.js';
 
 const ivory = 0xfff4d2, gold = 0xffc562, violet = 0xb697ff, dusk = 0x452452, mint = 0x87ffdb;
 const wine = 0x771339, rose = 0xffabc6, shadow = 0x210f30, flat = [Math.PI/2,0,0];
@@ -136,9 +137,9 @@ function chorister() {
   return g.build();
 }
 
-export class BellView {
+export class BellView extends BellSetView {
   constructor(g) {
-    this.g = g;
+    super(g, phantom);
     this.eye = eye();
     this.pool = [];
     this.seals = {};
@@ -147,6 +148,7 @@ export class BellView {
     this.singers = [0,1,2].map(() => phantom(voice));
   }
   clear() {
+    this.clearRegalia();
     this.eye.removeFromParent();
     for (const m of [...this.singers, this.vial, ...Object.values(this.seals)]) m.removeFromParent();
     for (const q of this.pool) this.g.fx.kill(q.task);
@@ -252,6 +254,7 @@ export class BellView {
   }
   vigil(q) {
     const { g } = this, { relic, voices } = q.vow, t = g.feedback?.steady ? 0 : g.time;
+    if (q.garb) this.setVigil(q.garb,t);
     this.circle('house',q.house,t);
     this.circle('watch',q.watch,t);
     this.circle('crypt',q.crypt,t);

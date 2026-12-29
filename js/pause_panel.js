@@ -154,7 +154,7 @@ export function pausePanel(ui) {
         <div class="menu-links">
           ${g.report ? `<button class="quiet" id="open-report">${glyph('report')}Combat report</button>` : ''}
           <button class="quiet" id="open-guide">${glyph('bestiary')}Field guide</button>
-          ${ui.fromChart ? '' : `<button id="atlas-link">${glyph('voyage')}The Firmament</button>`}
+          ${ui.fromChart ? '' : `<button id="atlas-link">${glyph('voyage')}${g.practice?.lab ? 'Sandbox' : 'The Firmament'}</button>`}
           <button id="crew-link">${glyph('crew')}Characters</button>
         </div>
         <button id="control-settings" class="quiet">Controls</button>

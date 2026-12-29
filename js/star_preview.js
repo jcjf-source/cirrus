@@ -24,7 +24,7 @@ function readStar(hero, k) {
   if (!crown && !TALENTS[k].key) return '';
   const talents = { ...hero.talents };
   for (const id of starPath(talents, k, true)) talents[id] = 1;
-  const s = statsOf(hero.gear, talents, hero.lvl);
+  const s = statsOf(hero.gear, talents, hero.lvl, hero);
   const preview = id => skillPreview(s, id, hero.mods[id]);
   if (crown) {
     const id = TALENTS[k].slot, info = preview(id);
@@ -69,7 +69,7 @@ function readStar(hero, k) {
         number(flaskFactor(s) * 25) + '% right away. Drinking never triggers cast effects.';
     case 'dK': {
       delete talents.dK;
-      return 'Armour · ' + number(statsOf(hero.gear, talents, hero.lvl).armour) + ' → 0. Evade still works.';
+      return 'Armour · ' + number(statsOf(hero.gear, talents, hero.lvl, hero).armour) + ' → 0. Evade still works.';
     }
     case 'dK2': return 'Dodge · ' + recovery(s) + '. A perfect roll restores one charge, even with Perpetual Motion.';
   }

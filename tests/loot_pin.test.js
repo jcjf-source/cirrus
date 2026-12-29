@@ -4,6 +4,8 @@ import { NODES, gate, record, voyage } from '../js/atlas.js';
 import { MYTHICS, SETS, makeItem, makeSignature, makeTrophy } from '../js/items.js';
 import { decode, newAccount, fresh } from '../js/saves.js';
 import { localNodes, lootRoute, pinProgress, piecePool } from '../js/loot_pin.js';
+import { pathSet } from '../js/set_catalogue.js';
+import { huntReward } from '../js/set_hunts.js';
 import { ROLL_TARGETS } from '../js/gear_family.js';
 
 const first = () => {
@@ -51,7 +53,14 @@ test('every specific item has an open, finite route whose source can drop that i
     const { route, v } = follow('piece/' + key);
     assert.equal(route.piece, key);
     assert.equal(route.key, 'piece/' + key);
-    if (target.set) {
+    const suit = pathSet(target.set);
+    if (suit) {
+      assert.equal(route.kind, 'path');
+      assert.equal(route.id, suit.id);
+      const hero = { ...fresh(suit.job), lootPin:route.key };
+      assert.equal(huntReward(hero,route.source).name,target.name);
+      assert.equal(v.sun,'carry');
+    } else if (target.set) {
       assert.equal(route.kind, 'set');
       assert.equal(route.source.set, target.set);
       assert.equal(v.sun, ['a', 'b'].includes(route.source.key) ? 'carry' : 'relight');

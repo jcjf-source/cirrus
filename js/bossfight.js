@@ -55,7 +55,8 @@ export const BossFight = (Base) =>
       e.marks = [];
       e.immune = true;
       e.B = B;
-      Object.assign(e, D.bossLife(e.max, this.s.first, this.threat, this.s.tier));
+      const life = this.practice?.lab?.target?.bossHp ?? 1;
+      Object.assign(e, D.bossLife(e.max * life, this.s.first, this.threat, this.s.tier));
       this.boss = e;
       this.openRing();
       w.lock = { x: B.x, z: B.z, r: B.r };
@@ -908,6 +909,11 @@ export const BossFight = (Base) =>
       sfx('shatter');
       sfx('big');
       sfx('victory');
+      if (this.practice?.lab) {
+        this.report?.stop('clear',s);
+        this.ui.banner('Trial complete','Open Sandbox to change the build or fight again.','drill');
+        return;
+      }
       s.clears++;
       const reserved = this.onClear();
       s.kills++;

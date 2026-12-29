@@ -10,6 +10,7 @@ import { validTrophy } from './trophies.js';
 import { connectedStars, validBuilds } from './loadouts.js';
 import { savedPath, validPath, pathsOf } from './paths.js';
 import { savedBar, validBar } from './action_bar.js';
+import { validHunt } from './set_hunts.js';
 import { readWanted } from './wanted.js';
 import { validCrowns } from './crown.js';
 import { SIGNATURES, SIGNATURE_LIMIT, validSignature } from './spoils.js';
@@ -79,13 +80,18 @@ function migrate(old) {
   return account;
 }
 
-function validItem(it) {
+function validItem(it, hero) {
   if (!obj(it) || typeof it.slot !== 'string' || !Object.hasOwn(D.SLOTS, it.slot) ||
       !natural(it.base) || !natural(it.rarity) || it.rarity > 3 || !natural(it.id) || !natural(it.il) ||
       !obj(it.st) || (it.imp != null && !obj(it.imp)) || typeof it.name !== 'string') return false;
   if (it.slot === 'sword' && !it.dmg) return false;
   if (it.dmg && (!Array.isArray(it.dmg) || it.dmg.length !== 2 || !it.dmg.every(Number.isFinite))) return false;
-  if (it.set && !D.setOf(it)) return false;
+  if (it.set) {
+    const set = D.setOf(it);
+    if (!set) return false;
+    if (set.path && (set.job !== hero.job || it.rarity !== 2 || it.myth || it.signature || it.trophy ||
+        !set.pieces.some(p => p.slot === it.slot && p.base === it.base))) return false;
+  }
   if (it.trophy !== undefined && !validTrophy(it)) return false;
   if (it.signature !== undefined && !validSignature(it)) return false;
   if (it.champion !== undefined && (!CHAMPION_KINDS.includes(it.champion) || it.rarity < 2 || it.signature || it.trophy)) return false;
@@ -96,7 +102,7 @@ function validItem(it) {
   if (!Object.entries({ ...it.imp, ...it.st }).every(([k, v]) => Object.hasOwn(D.STAT, k) && Number.isFinite(v))) return false;
   if (!['arm', 'temper', 'recut'].every((k) => it[k] == null || Number.isFinite(it[k]))) return false;
   try {
-    return !!D.baseName(it) && !!D.itemLines(it);
+    return !!D.baseName(it) && !!D.itemLines(it, 0, hero);
   } catch {
     return false;
   }
@@ -120,10 +126,11 @@ export function decode(raw) {
   if (typeof c.bound !== 'boolean' || !c.hunts.every((id) => NODES[id].key === 'hunt')) invalid();
   for (const s of a.heroes) {
     if (!obj(s) || !obj(s.gear) || !s.gear.sword || !Array.isArray(s.bag) || !Array.isArray(s.parcel)) invalid();
-    if (!Object.entries(s.gear).every(([key, it]) => it?.slot === key && validItem(it)) ||
-        !s.bag.every(validItem) || !s.parcel.every(validItem)) invalid();
     if (typeof s.job !== 'string' || !Object.hasOwn(D.CLASSES, s.job) ||
         !['talents', 'tips', 'mods', 'codex', 'dry'].every((k) => obj(s[k]))) invalid();
+    const valid = it => validItem(it, s);
+    if (!Object.entries(s.gear).every(([key, it]) => it?.slot === key && valid(it)) ||
+        !s.bag.every(valid) || !s.parcel.every(valid)) invalid();
     const skills = D.skillsFor(s);
     if (!validPath(s, s) || !validBar(s)) invalid();
     if (s.job === 'huntsman') s.huntPath ??= 'gaoler';
@@ -148,11 +155,11 @@ export function decode(raw) {
     if (s.builds !== undefined && !validBuilds(s.builds, s)) invalid();
     if (s.stowCopies !== undefined && typeof s.stowCopies !== 'boolean') delete s.stowCopies;
     if (s.wanted !== undefined) {
-      const rule = readWanted(s.wanted);
+      const rule = readWanted(s.wanted, s);
       if (rule) s.wanted = rule;
       else delete s.wanted;
     }
-    if (s.lootPin !== undefined && typeof s.lootPin !== 'string') delete s.lootPin;
+    if (s.lootPin !== undefined && !validHunt(s.lootPin, s)) delete s.lootPin;
     if (s.crowns !== undefined && !validCrowns(s.crowns)) invalid();
     if (s.misses !== undefined && (!obj(s.misses) || !Object.entries(s.misses).every(([id, n]) =>
       Object.hasOwn(SIGNATURES, id) && natural(n) && n < SIGNATURE_LIMIT))) invalid();

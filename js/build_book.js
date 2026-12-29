@@ -1,7 +1,8 @@
 // Six named builds per hero. The preview uses the existing Gear mannequin
 // and compares permanent stats only, so temporary combat buffs cannot skew it.
 import { BUILD_PARTS, BUILD_SLOTS, buildAt, buildConflict, buildName, copyBuild, forgetBuild, planBuild, rememberBuild, wearingBuild } from './loadouts.js';
-import { className, weaponName, ARMS, ORDER, SETS, SKILLS, SLOTS, TALENTS, starArm, statsOf } from './data.js';
+import { className, weaponName, ARMS, ORDER, SKILLS, SLOTS, TALENTS, starArm, statsOf } from './data.js';
+import { wornSets } from './set_labels.js';
 import { omenName } from './fragments.js';
 import { abilityName, barFor, sameBar } from './action_bar.js';
 import { pathOf } from './paths.js';
@@ -39,13 +40,13 @@ export function buildLinks(hero, item) {
 
 function suggested(hero, i) {
   const worn = Object.values(hero.gear);
-  const set = SETS.find(s => worn.filter(it => it.set === s.id).length >= 2);
+  const set = wornSets(hero).find(row => row.active)?.set;
   return set?.name || worn.find(it => it.signature || it.myth)?.name || className(hero) + ' ' + numerals[i];
 }
 
 function numbers(hero, view) {
-  const current = statsOf(hero.gear, hero.talents, hero.lvl);
-  const target = statsOf(view.gear, view.talents, hero.lvl);
+  const current = statsOf(hero.gear, hero.talents, hero.lvl, hero);
+  const target = statsOf(view.gear, view.talents, hero.lvl, { ...hero, ...view });
   const stat = (id, text, k) => {
     const n = Math.round(target[k]), d = n - Math.round(current[k]);
     const diff = d ? `<i class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : '−'}${number(Math.abs(d))}</i>` : '';
@@ -55,23 +56,20 @@ function numbers(hero, view) {
 }
 
 function choices(hero, view) {
-  const { gear, talents, socket, mods } = view;
+  const { talents, socket, mods } = view;
   const stars = Object.keys(talents).filter(k => k !== 'root');
   const keys = stars.filter(k => TALENTS[k].key || TALENTS[k].crown).map(k => TALENTS[k].name);
   const paths = Object.entries(ARMS).map(([key, name]) => {
     const n = stars.filter(k => starArm(k) === key).length;
     return n ? name + ' ' + n : '';
   }).filter(Boolean);
-  const sets = SETS.map(set => {
-    const n = set.pieces.filter(q => gear[q.slot]?.set === set.id).length;
-    return n ? `${set.name} · ${n}/${set.pieces.length}` : '';
-  }).filter(Boolean);
+  const sets = wornSets({ ...hero, ...view }).map(({ set, label }) => `${set.name} · ${label}`);
   const skills = barFor(view).filter(id => mods[id]).map(id => {
     const m = SKILLS[id].mods.find(q => q.id === mods[id]);
     return `<span>${m.technique ? skillArt(id,{job:hero.job,mods}) : skillArt(id)}<span><small>${SKILLS[id].name}</small>${m.name}</span></span>`;
   }).join('');
   return `<div class="build-notes">
-    ${sets.length ? `<div>${glyph('gear')}<span>${sets.join(' · ')}</span></div>` : ''}
+    ${sets.length ? `<div>${glyph('gear')}<span>${sets.join('<br>')}</span></div>` : ''}
     <div>${glyph('stars')}<span>${pathOf(hero, view).name + ' · '}${paths.join(' · ') || 'No stars assigned'}${keys.length ? `<b>${keys.join(' · ')}</b>` : ''}</span></div>
     <div>${socket ? omenArt(socket.id) : glyph('arts')}<span>${socket ?
       omenName(socket.id) + ' · ' + (socket.eclipse ? 'Eclipse' : 'Light') + ' · ' + SKILLS[socket.skill].name : 'No fragment equipped'}</span></div>

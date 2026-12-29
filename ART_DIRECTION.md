@@ -43,13 +43,27 @@ All nine exports are in the game. The source paintings (`concept-art/items/icons
 
 The amulets and Vigil ring appear in inventory. The Gladiator wears Vigil’s helm and chest, and the Butcher’s gloves and boots.
 
+## The eighteen path outfits
+
+Open **Gear → Path sets → Try on** to see a complete set. In **Sandbox → Sheet → Try on**, compare the draft with the hero in the court or either saved build. Try the four-piece version and a 4 + 3 mix. Inspect the weapon separately, then turn the figure around to check the embroidery on the moving cloth.
+
+Each [path set](PATH_SETS.md) has a [crest](js/set_crests.js) and four [inventory illustrations](js/set_art.js). A full set dresses the existing class rig with its own colours, crest and sculpted details. A mix can change the weapon and individual plates. The complete path set determines the overall look, including when a three-piece realm set is also complete.
+
+| Rig | Details to check |
+| --- | --- |
+| [Gladiator](js/arena_regalia.js) | Headpieces and gorgets follow the head and torso joints. Keep the visor clear. Check the Sunkeep crown and the paired crescents against the raised sword. |
+| [Huntsman](js/huntsman_regalia.js) | Check the hood, mask and shoulders at full draw and when looking down on the archer. Leave room for the arrow and string. |
+| [Penitent](js/penitent_regalia.js) | Check the headpiece from above. Keep the orbiting masks distinct and leave space for the swinging bell. |
+
+The [palette and armour map](js/regalia.js) tie these details to the existing wearable pieces. The new fittings share the skinned body draw. Run the three regalia tests after changing the geometry and inspect the outfits from the game camera as well as in the Armoury.
+
 ## Models for the first two realms
 
 All ten campaign bosses and all eight regional enemies have individual models. The [scenery](js/realmprops.js) includes the railings, fountains with flowing water, landings, gates, trees, trellises, harvest baskets and banquet tables.
 
 The [mission pieces](js/site_pieces.js) and [banquet props](js/orchard_props.js) are in play. These include the breakable urn and cloche, reflection pools, offering dish and toothed floor. The Doves have perches, Parasol has screens and a turning orrery, and the banquet Guest has a translucent wineglass. The game cuts debris from the painted models.
 
-All four [sets](LOOT.md) have their own wearable pieces. The [Other Guest’s basin](js/fight_guest.js), [Mason’s wall](js/partitions.js) and [circular bite](js/orchard_props.js) shared by the Maw and the banquet Guest have painted models.
+All four [realm sets](LOOT.md) have their own wearable pieces. The [Other Guest’s basin](js/fight_guest.js), [Mason’s wall](js/partitions.js) and [circular bite](js/orchard_props.js) shared by the Maw and the banquet Guest have painted models.
 
 The four [court decorations](js/court_props.js) are in play. The standards fly over Pascal’s court, Aurelienne’s steps and the Shelf. Aurelienne’s two fires sit above the coals in the new braziers. Six seed pods surround Pippin. His catchable seed belongs to the boss rig.
 

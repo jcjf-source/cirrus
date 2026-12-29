@@ -83,7 +83,7 @@ export function finishGeometry(g, metal) {
 
 // Merge rigid fittings in bind space. Even a row of individual links or
 // pleats on a sleeve still costs one skinned draw for the whole outfit.
-export function harness(h, look, sculpt) {
+export function jointGeometry(look, sculpt, fitting = false) {
   const geo = new Geo(), finish = [], bones = [], tiers = [], parts = [];
   sculpt((name, slot) => {
     const part = new Chasing();
@@ -98,7 +98,7 @@ export function harness(h, look, sculpt) {
     for (const metal of part.finish) {
       bones.push(id, 0, 0, 0);
       finish.push(metal);
-      if (h.fitting) tiers.push(tier);
+      if (fitting) tiers.push(tier);
     }
   }
   const g = finishGeometry(geo.build(), finish);
@@ -106,7 +106,12 @@ export function harness(h, look, sculpt) {
   for (let i = 0; i < bones.length; i += 4) weights[i] = 255;
   g.setAttribute('skinIndex', new T.Uint8BufferAttribute(bones, 4));
   g.setAttribute('skinWeight', new T.BufferAttribute(weights, 4, true));
-  if (h.fitting) g.setAttribute('finishTier', new T.Uint8BufferAttribute(tiers, 1));
+  if (fitting) g.setAttribute('finishTier', new T.Uint8BufferAttribute(tiers, 1));
+  return g;
+}
+
+export function harness(h, look, sculpt) {
+  const g = jointGeometry(look, sculpt, h.fitting);
   const { body, far, glow } = h.skins;
   if (far.geometry !== body.geometry) far.geometry.dispose();
   body.geometry.dispose();

@@ -1,6 +1,7 @@
 // The gladiator: one skinned body, inverse-kinematic limbs led by the sword, springs for everything that lags, and real cloth.
 import { T, glowMat, charMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
-import { REGALIA } from './regalia.js';
+import { regalia } from './regalia.js';
+import { arenaRegalia } from './arena_regalia.js';
 import { EDGE, FLAME, PAINTED, swordGeo } from './sword.js';
 import { PAINTINGS, Pendant, SUIT, Trail, fetchGear, gear, laid, paints } from './gear.js';
 import { unpack } from './mesh.js';
@@ -160,8 +161,10 @@ NOTHING.userData.keep = 1;
 const dress = (look, key, fitting = false) => {
   const on = suits(look),
     // the whole Regalia of the Storm on him: the ring as well
-    G = [...SLOTS.map((s) => [piece(s, look[s])[key], suitOf(look, s), look[s]]), look.set === 'storm' && [gear('storm')?.mesh.ring[key], 'storm']].filter((q) => q?.[0]),
-    U = G.map(([m]) => laid(m)),
+    G = [...SLOTS.map((s) => [piece(s, look[s])[key], suitOf(look, s), look[s]]),
+      look.set === 'storm' && [gear('storm')?.mesh.ring[key], 'storm'],
+      key !== 'glow' && [arenaRegalia(look.set), null, 2]].filter((q) => q?.[0]),
+    U = G.map(([m]) => m.isBufferGeometry ? m : laid(m)),
     n = U.reduce((a, g) => a + g.attributes.position.count, 0),
     out = new T.BufferGeometry();
   if (!n) return NOTHING;
@@ -282,7 +285,7 @@ const M = new T.Matrix4(),
   POLE = V();
 // Every clip is one unbroken curve through its poses. How fast a channel passes through each: not at all where it turns back,
 // otherwise as fast as the slower side of it allows without overshooting.
-for (const c of Object.values(CLIPS))
+export function prepareClip(c) {
   c.forEach((q, i) => {
     q.m = {};
     const A = c[i - 1],
@@ -293,6 +296,9 @@ for (const c of Object.values(CLIPS))
       q.m[k] = A && B && s0 * s1 > 0 ? Math.sign(s0) * Math.min(2.6 * Math.abs(s0), 2.6 * Math.abs(s1), (Math.abs(s0) + Math.abs(s1)) * 0.7) : 0;
     }
   });
+  return c;
+}
+for (const clip of Object.values(CLIPS)) prepareClip(clip);
 
 // A live character swaps in a finished model on arrival. A portrait is
 // drawn only once, so its owner also needs to know when to redraw it.
@@ -451,7 +457,7 @@ export class Hero extends Limbs {
       body = dress(look, 'main', this.fitting),
       low = dress(look, 'low'),
       glow = dress(look, 'glow'),
-      dye = REGALIA[look.set],
+      dye = regalia(look.set),
       L = dye || LOOKS[look.chest ?? 0],
       u = this.mat.userData.u;
     for (const s of Object.values(S)) if (s.geometry !== NOTHING) s.geometry.dispose();

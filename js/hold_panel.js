@@ -1,6 +1,7 @@
 // Both Gear and the chart can open this dialog. Claims move items into the
 // bag without auto-equipping, melting or changing any saved build.
-import { BAG_SIZE, SLOTS, colorOf, itemLines, setOf } from './items.js';
+import { BAG_SIZE, SLOTS, colorOf, itemLines } from './items.js';
+import { inspectPiece } from './set_labels.js';
 import { BAG_VIEWS, inBuild, itemKey } from './inventory.js';
 import { wanted } from './wanted.js';
 import { matchingItems } from './bag_query.js';
@@ -14,10 +15,9 @@ const $ = id => document.getElementById(id);
 const options = entries => entries.map(([key, label]) => `<option value="${key}">${label}</option>`).join('');
 const show = ['all', 'wanted', 'champion', 'set', 'myth', 'signature', 'trophy', 'locked', 'builds', 'crafted', 'rare'];
 const describe = (ui, it) => {
-  const h = ui.g.s, worn = h.gear[it.slot], set = setOf(it);
-  const labels = [it.locked && 'Locked', inBuild(h, it) && 'Saved in a build', set?.name].filter(Boolean);
-  const n = set ? Object.values(h.gear).filter(w => w.set === it.set && w.slot !== it.slot).length + 1 : 0;
-  const lines = itemLines(it, n).filter(l => l.kind !== 'signature');
+  const h = ui.g.s, worn = h.gear[it.slot], { set, n, label } = inspectPiece(h, it);
+  const labels = [it.locked && 'Locked', inBuild(h, it) && 'Saved in a build', set?.name, set?.path && label].filter(Boolean);
+  const lines = itemLines(it, n, h).filter(l => l.kind !== 'signature');
   return `<div class="cargo-head" style="--c:${colorOf(it)}">${ui.icon(it)}<div>${ui.head(it)}
     ${labels.length ? `<small>${labels.join(' · ')}</small>` : ''}</div></div>
     <div class="cargo-actions">

@@ -1,8 +1,11 @@
 // A throwaway crew. The selected boss can be previewed even if the real crew has never met it.
-import { BAG_SIZE, SLOTS, SETS, MYTHICS, makeItem, itemLevel, referenceMythic, referenceRare, affixRange } from './items.js';
+import { BAG_SIZE, SLOTS, SETS, REALM_SETS, MYTHICS, makeItem, itemLevel, referenceMythic, referenceRare, affixRange } from './items.js';
 import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
 import { FOES, LEVEL_CAP, selectClass } from './data.js';
+import { pathSet } from './set_catalogue.js';
+import { initialLab, labSheet } from './lab_model.js';
+import { labVoyage } from './lab_targets.js';
 import { jobForPath } from './paths.js';
 import { DRILLS } from './shelf.js';
 import { ORCHARD_DRILLS } from './orchard.js';
@@ -77,9 +80,12 @@ export function drillVoyage(chart, hero, tier, drill) {
 export const PRACTICE_MAX = LEVEL_CAP;
 export const practiceLevel = level => Number.isInteger(level) && level > 0 && level <= PRACTICE_MAX ? level : 0;
 export function practiceCrew(target, params = new URLSearchParams()) {
-  const school = target === 'chains' ? 'gaoler' : jobForPath(target) ? target : '';
+  const lab = target === 'lab';
+  const outfit = pathSet(target);
+  const school = outfit?.path || (target === 'chains' ? 'gaoler' : jobForPath(target) ? target : '');
   const demo = target === 'huntsman' || target === 'penitent' || !!school;
-  const requested = school ? jobForPath(school) : demo ? target : params.get('class');
+  const requested = lab ? pathSet(params.get('set'))?.job || jobForPath(params.get('path')) || params.get('class') :
+    school ? jobForPath(school) : demo ? target : params.get('class');
   const job = ['huntsman', 'penitent'].includes(requested) ? requested : 'gladiator';
   if (demo) target = school && !['marksman', 'castellan', 'inquisitor'].includes(school) ? 'yard' : 'pascal';
   if (school && ['rounds','yard','pascal'].includes(params.get('target'))) target = params.get('target');
@@ -92,11 +98,17 @@ export function practiceCrew(target, params = new URLSearchParams()) {
   chart.fragments = Object.keys(FRAGMENTS);
   chart.eclipses = [...chart.fragments];
   Object.assign(hero, { lvl: 8, pts: 8, best: 12, shards: 5000 });
+  if (lab) {
+    const setup=initialLab(params,hero);
+    const v=labVoyage({conquest:chart,s:hero},setup.target);
+    Object.assign(hero,v,labSheet(setup.build,hero).hero);
+    return { account, preview:NODES[v.node], drill:null, level:hero.lvl, kit:'', safe:true, lab:setup };
+  }
   if (target === 'gear') {
     fillCollection(hero, chart);
     return { account, gearDemo: true, drill: null, level: 0, kit: '', temper: 0, safe: false, eclipse: false };
   }
-  const kit = params.get('kit') || school || (demo ? job === 'penitent' ? 'choir' : 'quake' : '');
+  const kit = params.get('kit') || outfit?.id || school || (demo ? job === 'penitent' ? 'choir' : 'quake' : '');
   const level = practiceLevel(Number(params.get('level')));
   const pack = Object.hasOwn(PACKS, target);
   const site = Object.hasOwn(NODES, target) && !NODES[target].boss && NODES[target];
@@ -145,7 +157,7 @@ function fillCollection(hero, chart) {
     for (const myth of MYTHICS) stock.push(referenceMythic(level(tier), myth, priority));
   }
   stock.push(...saved);
-  for (const set of SETS) for (const piece of set.pieces) {
+  for (const set of REALM_SETS) for (const piece of set.pieces) {
     const it = referenceRare(level(8), piece.slot, piece, ['inc', 'aspd', 'life']);
     it.set = set.id;
     stock.push(it);
@@ -165,7 +177,7 @@ const loans = new WeakMap();
 function keepItem(hero, old) {
   if (old.locked || inBuild(hero, old)) return true;
   if (loans.has(old)) return loans.get(old) !== JSON.stringify(old);
-  return crafted(old) || old.trophy || old.signature || old.rarity === 3;
+  return crafted(old) || pathSet(old.set) || old.trophy || old.signature || old.rarity === 3;
 }
 
 // Only run on departure. Picking "Keep gear" lets a tester use their own drops and upgrades.

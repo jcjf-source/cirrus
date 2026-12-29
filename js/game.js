@@ -1,5 +1,6 @@
 // The frame: islands, camera, saving and travel. The rules live in combat, loot, ai and bossfight.
 import * as LIFT from './lift.js';
+import { recordOutfit } from './set_effects.js';
 import { combatTime } from './combat_timing.js';
 import { feedback, readComfort } from './comfort.js';
 import { boardingFrame, courtDistance, filmFrame, framePlayer, SIGHT } from './framing.js';
@@ -69,6 +70,8 @@ import { hallLayout, hallVoyage } from './lamp_stages.js';
 const breath = () => new Promise((r) => setTimeout(r)),
   idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 800 }) : setTimeout(r, 200))),
   hurry = (f, ms) => Promise.race([f, new Promise((r) => setTimeout(r, ms))]);
+const portraitVisible = canvas => canvas.isConnected &&
+  (!document.querySelector('#panel')?.hidden || !!canvas.closest('#lab-fitting[open]'));
 
 function voyageLayout(v) {
   if (v.hall) return hallLayout(v);
@@ -185,6 +188,28 @@ class Core {
     this.parked = dockForCampaign(this.account.chart, this.s);
     if (!this.dev && !this.parked) this.crown = resumeCrown(this.account.chart, this.s);
     this.resize();
+  }
+  // Only sandbox users switch jobs without returning to the title. Keep
+  // at most one live rig and one wardrobe mannequin per class, and detach
+  // both pieces of the old character before installing its successor.
+  changeLabRig(previous) {
+    const rigs=this.labRigs ??= new Map();
+    const models=this.labModels ??= new Map();
+    const { hero,quiver,bell,mannequin }=this;
+    rigs.set(previous,{ hero,quiver,bell });
+    if (mannequin) models.set(previous,mannequin);
+    this.scene.remove(hero.root,hero.cape.m);
+    const job=this.s.job, cached=rigs.get(job);
+    this.mannequin=models.get(job) ?? null;
+    models.delete(job);
+    if (cached) {
+      Object.assign(this,cached);
+      this.scene.add(this.hero.root,this.hero.cape.m);
+    } else {
+      this.hero=new Hero(this.scene,false,job);
+      this.bell=job==='penitent' ? new Penance(this,new BellView(this),strikeScenery) : null;
+      this.quiver=job==='huntsman' ? new Falconry(this,new ArrowView(this.scene),{swingTargets,strikeScenery}) : null;
+    }
   }
   /* ---------- save ---------- */
   resetHero(version) {
@@ -415,7 +440,7 @@ class Core {
             : foeModel(who ? 'boss:' + who : bodyOf(kind, d)),
       t = this.threat,
       radius = elite ? championRadius(kind, d.r) : d.r,
-      hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1) * (elite ? D.CHAMPION_LIFE : 1),
+      hp = d.hp * D.scaleHp(t) * (this.labScale ?? 1) * (this.omen('tough') ? 1.35 : 1) * (elite ? D.CHAMPION_LIFE : 1),
       o = { x, z };
     if (m === this.waits) this.waits = null;
     this.world.clampPos(o, radius);
@@ -688,11 +713,12 @@ class Core {
     this.trail.u.b.value.set(this.fx.voice(this.s.gear.sword?.base)[2]);
   }
   stats() {
-    const s = (this.st = D.statsOf(this.s.gear, this.s.talents, this.s.lvl));
+    const s = (this.st = D.statsOf(this.s.gear, this.s.talents, this.s.lvl, this.s));
     if (this.bell) this.hero.fourth = !!s.fourth;
     this.bell?.syncPath?.();
     this.quiver?.syncPath?.();
     this.syncArena?.();
+    recordOutfit(this);
     return s;
   }
   enter(i) {
@@ -703,7 +729,7 @@ class Core {
       L = (p.boss && (this.s.boss ? BOSSES[this.bossWho()].lines : [node.name, objectiveText(node)])) || D.LINES[p.kind];
     if (i) this.check = checkpoint(this.world.lay, this.p, i, this.s.boss);
     // A Practice pack has its own instructions in place of the island's.
-    if (p.boss && this.practice?.drill && !this.s.length) return;
+    if (p.boss && (this.practice?.drill || this.practice?.lab) && !this.s.length) return;
     if (this.s.first) this.ui.banner(...L);
     else if (i === 0)
       this.ui.banner(
@@ -827,7 +853,7 @@ class Core {
   }
 
   // the whole crossing: a veil over the picture while the next island is made. No v: the island in the save
-  async depart(v) {
+  async depart(v, prepared) {
     if (this.leaving || !playableVoyage(this.conquest, v ?? this.s)) return false;
     this.leaving = true;
     this.paused = true;
@@ -849,7 +875,7 @@ class Core {
       }
       crossing.landing();
       if (v) {
-        if (this.sail(v) === false) {
+        if (prepared?.() === false || this.sail(v) === false) {
           this.next?.dispose();
           this.next = null;
           return false;
@@ -876,7 +902,7 @@ class Core {
       w = this.world,
       L = w.lay;
     // During the death pose the ship is still at the departure dock.
-    if (this.exploring || (this.bossDead ? !this.s.finished || this.atShip : this.fighting())) return null;
+    if (this.practice?.lab || this.exploring || (this.bossDead ? !this.s.finished || this.atShip : this.fighting())) return null;
     // A player can turn back for loot even after the ship arrives. Follow
     // the bridges until the court is underfoot, then point at the exact goal.
     let here = w.platformAt(p.x, p.z);
@@ -1450,8 +1476,7 @@ class Core {
       H = Math.round(h * dpr);
     if (canvas.width !== W || canvas.height !== H) Object.assign(canvas, { width: W, height: H });
     const job = (canvas.job = { session: this.studioSession }),
-      wanted = () => canvas.job === job && job.session === this.studioSession &&
-        canvas.isConnected && !document.querySelector('#panel')?.hidden,
+      wanted = () => canvas.job === job && job.session === this.studioSession && portraitVisible(canvas),
       next = () => new Promise((f) => requestAnimationFrame(f));
     // one at a time: there is only one of him, and one room
     this.sittings = (this.sittings ?? Promise.resolve()).then(async () => {
@@ -1543,15 +1568,21 @@ class Core {
   }
   // Keep a separate mannequin so inspecting a drop can't change a live
   // attack, cloth simulation or cooldown. Only one is needed for every kit.
-  heroShot(w, h, gear = this.s.gear, view = null, talents = this.s.talents, onto) {
+  studioModel(scene,job) {
+    if (job===this.s.job) return this.mannequin ??= new Mannequin(scene,job);
+    const models=this.labModels ??= new Map();
+    if (!models.has(job)) models.set(job,new Mannequin(scene,job));
+    return models.get(job);
+  }
+  heroShot(w, h, gear = this.s.gear, view = null, talents = this.s.talents, onto, job = this.s.job) {
     const blade = view === 'blade', look = D.heroLook(gear), sword = D.swordLook(gear.sword);
-    const ready = this.quiver || this.bell ? null : pendingOutfit(look, sword);
+    const ready = job==='gladiator' ? pendingOutfit(look, sword) : null;
     // An earlier download may have left the live hero in fallback armour.
     // Share the retry once per preview, always using what is actually worn.
-    if (!onto && this.hero.retryOutfit) this.hero.wear(D.heroLook(this.s.gear));
+    if (!onto && job===this.s.job && this.hero.retryOutfit) this.hero.wear(D.heroLook(this.s.gear));
     const canvas = this.portrait(w, h, (S, cam) => {
-      const q = (this.mannequin ??= new Mannequin(S, this.s.job));
-      q.fourth = !!(this.bell && talents.dK);
+      const q = this.studioModel(S,job);
+      q.fourth = !!(job==='penitent' && talents.dK);
       S.remove(q.root, q.cape.m);
       q.wear(look);
       q.setSword(sword, gear.sword.rarity);
@@ -1580,7 +1611,7 @@ class Core {
       ready.then(() => {
         // A different Try On selection may have replaced this canvas already.
         if (canvas.job !== request || request.session !== this.studioSession) return;
-        if (canvas.isConnected && !document.querySelector('#panel')?.hidden) this.heroShot(w, h, kit, view, talents, canvas);
+        if (portraitVisible(canvas)) this.heroShot(w, h, kit, view, talents, canvas, job);
         else request.cancelled = true;
       }, console.warn);
     }
@@ -1629,7 +1660,14 @@ class Core {
   releaseGraphics() {
     this.studioSession = {};
     this.sittings = null;
-    releaseMeshes(this.scene, this.den, this.set, this.mannequin?.root, this.mannequin?.cape.m, ...this.warmModels());
+    // Sandbox also keeps the two other classes offstage. Their live and
+    // portrait materials belong to the same context as the visible hero.
+    const detached=[];
+    for (const {hero} of this.labRigs?.values() || []) {
+      if (hero!==this.hero) detached.push(hero.root, hero.cape.m);
+    }
+    for (const model of this.labModels?.values() || []) detached.push(model.root,model.cape.m);
+    releaseMeshes(this.scene, this.den, this.set, this.mannequin?.root, this.mannequin?.cape.m, ...detached, ...this.warmModels());
     this.post.releaseTargets();
     this.shade.still?.dispose();
     this.shade.live?.dispose();

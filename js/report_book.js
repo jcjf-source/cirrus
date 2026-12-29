@@ -2,6 +2,13 @@
 // neither the selected voyage nor the current attempt.
 import { attackNote } from './attack_notes.js';
 import { HUNT, TECHNIQUES } from './hunting_skills.js';
+import { setResults } from './set_effects.js';
+import { pathSet } from './set_catalogue.js';
+import { inLabBook } from './lab_model.js';
+import { labReport } from './lab_report.js';
+import { mountTimeline } from './lab_timeline.js';
+import { LAB_SUNS, labDuration } from './lab_targets.js';
+import { abilityName } from './action_bar.js';
 import { pathResults } from './path_record.js';
 import { seal } from './path_art.js';
 import { pathOf, ARTS, jobForPath } from './paths.js';
@@ -21,8 +28,8 @@ import { starResults } from './star_results.js';
 import { suggestStars } from './star_suggestions.js';
 import { BOSSES } from './bosses.js';
 import { NODES, clockTime } from './atlas.js';
-import { SKILLS, PALETTES, FOES, MYTHICS, colorOf, SLOTS, TRAITS } from './data.js';
-import { bossArt, foeArt, glyph, isleArt, skillArt, omenArt, itemArt } from './icons.js';
+import { SKILLS, PALETTES, FOES, MYTHICS, colorOf, SLOTS, TRAITS, className, skillsFor } from './data.js';
+import { bossArt, foeArt, buffArt, glyph, isleArt, skillArt, omenArt, itemArt } from './icons.js';
 import { omenName } from './fragments.js';
 import { comparable, damageRate, frameStats, outcomeName, reportsOf, reportData, sourceName } from './combat_report.js';
 
@@ -38,16 +45,19 @@ const hitSource = (r, w) => {
   return attacker(r, w.id) + (trait ? ' (' + trait + ' champion)' : '');
 };
 const hitLabel = (r, w) => {
-  const move = attackNote(r.boss, w);
+  const move = attackNote(r.boss, w, r.profile);
   const who = hitSource(r, w);
   return move && move.name !== who ? who + ' · ' + move.name : who;
 };
 const duration = seconds => seconds < 60 ? seconds.toFixed(1) + 's' : clockTime(seconds);
-const conditions = r => [r.scripted ? 'Scripted Practice' : r.practice ? 'Practice' : '', 'Tier\u00a0' + r.tier, 'Threat\u00a0' + r.threat, r.sun === 'carry' ? 'Carry' : r.sun === 'relight' ? 'Relight' : '',
+const conditions = r => [r.scripted ? 'Scripted Practice' : r.sandbox ? 'Sandbox' : r.practice ? 'Practice' : '', 'Tier\u00a0' + r.tier, 'Threat\u00a0' + r.threat,
+  r.sandbox ? LAB_SUNS[r.sandbox.target.sun] : r.sun === 'carry' ? 'Carry' : r.sun === 'relight' ? 'Relight' : '',
   r.crown ? 'Crown Run ' + r.crown.court + '/' + r.crown.total : '',
   r.checkpoint ? 'Checkpoint' : '', r.safe ? 'Invulnerable' : ''].filter(Boolean).join(' · ');
 const build = p => 'Hero Lv\u00a0' + p.level + ' · ' + p.name;
-function art(id) {
+function art(id, sandbox) {
+  if (pathSet(id)) return buffArt(id);
+  if (sandbox && ['blade','heavy','echo'].includes(id)) return skillArt('attack');
   if (SKILLS[id]) return skillArt(id);
   if (Object.hasOwn(ARTS.gladiator, id) || Object.hasOwn(ARTS.penitent, id) || (id !== 'martyr' && jobForPath(id))) return seal(id);
   if (id === 'bloodrelic') return seal('martyr');
@@ -72,7 +82,7 @@ export function fatalArt(r) {
   return foeArt(w?.kind) || glyph('arm');
 }
 
-export const fatalMove = r => fell(r) ? attackNote(r.boss, r.recent.at(-1))?.name : '';
+export const fatalMove = r => fell(r) ? attackNote(r.boss, r.recent.at(-1), r.profile)?.name : '';
 
 export function lastBlow(r) {
   const w = r?.recent.at(-1);
@@ -96,7 +106,7 @@ const counters = {
 export function retryHint(r) {
   const w = r?.recent.at(-1);
   if (!w || !fell(r)) return '';
-  const move = attackNote(r.boss, w);
+  const move = attackNote(r.boss, w, r.profile);
   if (move) return move.hint;
   if (w.id === 'boss') {
     if (r.boss === 'aurelienne') return 'Break her halo while she prays. The blast reaches the entire arena.';
@@ -130,21 +140,33 @@ function bossTime(r, q) {
   </div>`;
 }
 
+const mixed = r => r?.sandbox?.changedAt != null;
+const setupTitle = r => r.sandbox ?
+  `${className(r.profile)} Lv ${r.profile.level} · ${r.profile.name} · ${n(r.sandbox.sheetDps)} sheet DPS${mixed(r) ? ' · Build changed mid-fight · Loads opening build' : ''}` : build(r.profile);
 function heading(r) {
   const kind = championKind(r.drill);
   const portrait = kind ? `<span class="report-pair-medal">${foeArt(kind)}${glyph('champion')}</span>` : medal(r);
   const pair = kind ? `<p class="report-pair-label">${traitName(championTrait(r.drill))} champion · ${championScale(kind)}× size</p>` : '';
   return `<div class="report-head voyage-scene" data-realm="${NODES[r.node]?.realm}">
     ${portrait}<div><small class="result-${r.result}">${verdict(r)} · ${conditions(r)}</small>
-      <h3>${title(r)}</h3>${pair}<p>${build(r.profile)}</p></div></div>`;
+      <h3>${title(r)}</h3>${pair}<p>${setupTitle(r)}</p></div></div>`;
 }
 
-function overview(r, q, compact = false) {
+// An interrupted burst is useful for inspecting individual hits but can
+// dwarf a whole rotation. Only suggest complete timed measurements.
+const unfinished = r => r?.sandbox && labDuration(r.sandbox.target) && r.result!=='clear';
+export function suggestedComparison(list,index) {
+  const r=list[index];
+  if (unfinished(r) || mixed(r)) return -1;
+  return list.findIndex((other,i)=>i>index && !unfinished(other) && !mixed(other) && comparable(r,other));
+}
+export function reportOverview(r, q, compact = false) {
   const fact = (caption, value, delta = '') => `<div><span>${caption}</span><b>${value}</b>${delta}</div>`;
   const same = q && comparable(r, q);
   const profile = `${heading(r)}
-    ${q ? `<div class="report-vs">Compared with <b>${build(q.profile)}</b> · ${title(q)} · ${verdict(q)} · ${duration(q.seconds)}
-        ${!same ? '<small>Different encounter conditions</small>' : ''}</div>` : ''}`;
+    ${q ? `<div class="report-vs">Compared with <b>${setupTitle(q)}</b> · ${title(q)} · ${verdict(q)} · ${duration(q.seconds)}
+        ${!same ? '<small>Different encounter conditions</small>' : ''}
+        ${unfinished(r) || unfinished(q) ? '<small>Incomplete timed trial</small>' : ''}</div>` : ''}`;
   if (compact) return profile;
   return `${profile}<div class="report-numbers">
       ${fact('Total time', duration(r.seconds))}
@@ -156,29 +178,42 @@ function overview(r, q, compact = false) {
 
 function pathReport(r, q) {
   const earlier = q && pathResults(q);
+  const suits = setResults(r), priorSuits = q && setResults(q);
   return pathResults(r).map(({ id, name, stats, note }) => {
     const compare = earlier?.find(row => row.id === id);
+    const gear = suits.filter(({set}) => set.path === id).map(({set,tier,count,four}) => {
+      const other = priorSuits?.find(row => row.set.id === set.id);
+      const payoff = tier === 4 ? `<span class="set-four">${set.four} <strong>${n(four)}</strong> ${other?.tier === 4 ? diff(four, other.four) : ''}</span>` : '';
+      const advice = (tier === 4 ? !four : !count) && (set.variant !== 'alternate' || tier < 4)
+        ? `<p>${tier === 4 ? set.hint : set.rows[0].text}</p>` : '';
+      return `<div class="set-report">${buffArt(set.id)}<div><b>${set.name} · ${tier}/4</b>
+        <span>${set.metric} <strong>${n(count)}</strong> ${other ? diff(count, other.count) : ''}</span>
+        ${payoff}${advice}</div></div>`;
+    }).join('');
     return `<section class="path-results">
       <div>${seal(id)}<h4>${name}</h4></div>
       <dl>${stats.map(({ key, label, n: amount }) => {
-        const prior = compare?.stats.find(row => row.key === key);
+        // Some sets replace the action behind a counter, e.g. full draws
+        // at range become early releases at close range.
+        const prior = compare?.stats.find(row => row.key === key && row.label === label);
         return `<div><dt>${label}</dt><dd>${n(amount)}${prior ? ' ' + diff(amount, prior.n) : ''}</dd></div>`;
       }).join('')}</dl>
-      <p>${note}</p></section>`;
+      ${gear}<p>${note}</p></section>`;
   }).join('');
 }
 
-function outgoing(r, q) {
+function outgoing(r, q, paired = false) {
   // In the Ring a player comes here to review the lesson. Show it before
   // the full source breakdown, especially on a narrow screen.
   const lesson = pathReport(r, q), training = r.drill === 'rounds';
   const list = [...new Set([...Object.keys(r.outgoing), ...Object.keys(q?.outgoing || {})])];
   list.sort((a, b) => (r.outgoing[b]?.damage || 0) - (r.outgoing[a]?.damage || 0));
-  return `<div class="report-side">${training ? lesson : ''}<h4>Damage dealt <b>${n(r.damage)}</b></h4>
+  const label = paired ? className(r.profile) + ' · Damage dealt' : 'Damage dealt';
+  return `<div class="report-side">${training ? lesson : ''}<h4>${label} <b>${n(r.damage)}</b></h4>
     ${list.length ? list.map(id => {
       const row = r.outgoing[id], amount = row?.damage || 0, share = r.damage ? amount / r.damage * 100 : 0;
-      return `<div class="report-source">${art(id)}<div>
-        <div class="report-bar-label"><b>${sourceName(id)}</b><span>${n(amount)} ${q ? diff(amount, q.outgoing[id]?.damage || 0) : ''}</span></div>
+      return `<div class="report-source">${art(id, r.sandbox)}<div>
+        <div class="report-bar-label"><b>${sourceName(id, r.profile)}</b><span>${n(amount)} ${q ? diff(amount, q.outgoing[id]?.damage || 0) : ''}</span></div>
         <div class="report-bar"><i style="width:${share}%"></i></div>
         <small>${share.toFixed(1)}% · ${n(row?.hits || 0)} ${row?.hits === 1 ? 'hit' : 'hits'}${row?.crits ? ' · ' + n(row.crits) + ' critical' : ''}</small>
       </div></div>`;
@@ -190,7 +225,7 @@ function outgoing(r, q) {
     </div>${training ? '' : lesson}</div>`;
 }
 
-function incoming(g, r) {
+function incoming(g, r, paired = false) {
   const entries = Object.entries(r.incoming).sort((a, b) => b[1].damage - a[1].damage);
   const final = lastBlow(r), move = fatalMove(r);
   const guide = entries.length ? guideEntries(g, r) : [];
@@ -214,7 +249,8 @@ function incoming(g, r) {
     return `<button id="report-foe-${i}" class="report-threat" data-guide-entry="${page.id}" title="Open in the Field guide">
       ${portrait}${describe}<span role="img" aria-label="Open in the Field guide">›</span></button>`;
   }
-  return `<div class="report-side"><h4>Life lost <b>${n(r.taken)}</b></h4>
+  const label = paired ? className(r.profile) + ' · Life lost' : 'Life lost';
+  return `<div class="report-side"><h4>${label} <b>${n(r.taken)}</b></h4>
     ${final ? `<p class="report-fatal">${move ? `<b>${move}</b> · ` : ''}${final}</p><p class="report-lesson">${retryHint(r)}</p>` : ''}
     ${trait ? `<button id="report-champion" data-guide-entry="champions" title="Open the champion counter in the Field guide">
       ${glyph('champion-' + trait.move)}
@@ -246,14 +282,15 @@ function payout(r) {
     <p>Includes the gear dropped on the floor and any delivered rewards. Items left behind still count here.</p></details>`;
 }
 
-function extras(r) {
-  const p = r.profile, f = frameStats(r);
-  const mods = Object.entries(p.mods).filter(([, m]) => m).map(([id, m]) => SKILLS[id].mods.find(q => q.id === m).name);
+function extras(r, q) {
+  const p = r.profile, f = frameStats(r), book = skillsFor(p);
+  const mods = Object.entries(p.mods).filter(([, m]) => m).map(([id, m]) => book[id].mods.find(q => q.id === m).name);
   const gem = p.socket ? omenName(p.socket.id) + ' · ' + (p.socket.eclipse ? 'Eclipse' : 'Light') +
-    ' · ' + SKILLS[p.socket.skill].name : 'No fragment';
+    ' · ' + (r.sandbox ? abilityName(p, p.socket.skill) : book[p.socket.skill].name) : 'No fragment';
   return `${r.rewards.length ? `<div class="report-delivered"><h4>Delivered rewards</h4>
       ${r.rewards.map(it => `<p>${it.name} · Lv ${it.il}${it.hold ? ' · Sent to the hold' : ''}</p>`).join('')}</div>` : ''}
     ${payout(r)}
+    ${labReport(r.sandbox, q?.sandbox)}
     <details class="report-context"><summary>Opening build · ${p.stars.length} ${p.stars.length === 1 ? 'star' : 'stars'}</summary>
       ${r.court ? `<p>At the boss · ${build(r.court.profile)} · ${r.court.profile.stars.length} stars</p>` : ''}
       <p>${pathOf(p).name + ' · '}${gem}</p><p>${mods.join(' · ') || 'Original skill forms'}</p>
@@ -263,6 +300,31 @@ function extras(r) {
       <p>${n(f.count)} active frames · ${n(f.slow)} slower than 30 FPS · 95th percentile ${f.p95 === 251 ? 'over 250' : f.p95} ms · Peak Tide crowd ${n(f.peak)}</p>
       <p>These numbers reflect this device and its current picture settings.</p></details>` : ''}
     <p class="report-foot">Damage counts shields and excludes overkill. Time excludes menus, entrances and victory scenes. Active healing excludes passive recovery and levelling up. The last six attempts stay in this tab. Exports include build names and gear, with no crew or item IDs.</p>`;
+}
+
+// Different jobs share input slots and star coordinates. Keep one breakdown
+// per class instead of subtracting a Recall from an Earthsplitter. The
+// overall comparison above still measures both attempts on the same scale.
+const differentBooks = (r, q) => q && r.profile.job !== q.profile.job;
+const readBook = (g, r, draw) => r.sandbox ? inLabBook(r.profile, g.s, draw) : draw();
+export function combatPage(g, r, q) {
+  const paired = differentBooks(r, q);
+  const totals = attempt => readBook(g, attempt, () => outgoing(attempt, paired ? null : q, paired));
+  const losses = incoming(g, r, paired);
+  const spread = `<div class="report-spread">${totals(r)}${paired ? totals(q) : losses}</div>`;
+  const sides = !paired ? spread : fell(r) ? losses + spread : spread + losses;
+  return sides + readBook(g, r, () => extras(r, q));
+}
+
+export function starPage(g, r, q, label, other, picks) {
+  const same = r.profile.job === g.s.job, playable = same && g.mode === 'play';
+  if (!same) picks = [];
+  if (!differentBooks(r, q))
+    return readBook(g, r, () => starResults(r, q, label, other, picks, playable));
+  return [r, q].map((attempt, i) => {
+    const name = className(attempt.profile) + ' · ' + pathOf(attempt.profile).name;
+    return readBook(g, attempt, () => starResults(attempt, null, i ? other : label, '', i ? [] : picks, !i && playable, name));
+  }).join('');
 }
 
 const held = place => ['bag', 'worn', 'hold'].includes(place);
@@ -337,40 +399,55 @@ export function openReport(ui, section = 'combat') {
   const ideas = list.map(r => suggestStars(g.s, r));
   const hasStars = list.some((r, i) => ideas[i].length || Object.keys(starRows(r)).length);
   let index = 0, against = -1, page = section === 'stars' && !hasStars ? 'combat' : section;
+  if (page === 'spoils' && list[0].sandbox) page = 'combat';
   const chart = !$('voyage').hidden;
   const trigger = document.activeElement?.id || (page === 'spoils' ? 'chart-spoils' : 'chart-report');
-  const suggest = () => list.findIndex((other, i) => i > index && comparable(list[index], other));
+  const suggest = () => suggestedComparison(list,index);
   const attemptLabel = i => i ? '#' + (list.length - i) : 'Latest';
   const options = skip => list.map((r, i) => i === skip ? '' :
-    `<option value="${i}">${attemptLabel(i)} · ${title(r)} · ${verdict(r)} · ${duration(r.seconds)}</option>`).join('');
+    `<option value="${i}">${attemptLabel(i)} · ${mixed(r) ? 'Mixed build · ' : r.sandbox ? pathOf(r.profile).name + ' · ' : ''}${title(r)} · ${verdict(r)} · ${duration(r.seconds)}</option>`).join('');
   const render = (focus) => {
     const r = list[index], q = list[against];
-    const spoils = page === 'spoils', stars = page === 'stars';
+    const spoils = page === 'spoils', stars = page === 'stars', timeline = r.sandbox && page === 'timeline';
     const rows = spoils && r.spoils.rows(g.s, g.loot, r === g.report);
     const finds = rows && g.mode === 'play' ? storedFinds(rows) : new Set();
     const available = new Set(spoils && chart && r === g.report ? islandItems(g) : []);
     if (rows) rows.sort((a, b) => held(b.place) - held(a.place) || b.drop.rarity - a.drop.rarity || b.drop.il - a.drop.il);
     dialog.innerHTML = `<div class="report-top">
-        <h2 id="report-title">${spoils ? 'Voyage spoils' : stars ? 'Keystone effects' : 'Combat report'}</h2>
+        <h2 id="report-title">${spoils ? 'Voyage spoils' : stars ? 'Keystone effects' : timeline ? 'Fight timeline' : 'Combat report'}</h2>
         <div class="report-pages" role="group" aria-label="Report pages">
           <button id="show-combat" aria-pressed="${page === 'combat'}">${glyph('report')}<span>Combat<span> report</span></span></button>
+          ${r.sandbox ? `<button id="show-timeline" aria-pressed="${!!timeline}">Timeline</button>` : ''}
           ${hasStars ? `<button id="show-stars" aria-pressed="${stars}">${glyph('stars')}Stars</button>` : ''}
-          <button id="show-spoils" aria-pressed="${spoils}">${glyph('spoils')}Spoils</button>
+          ${r.sandbox ? '' :
+            `<button id="show-spoils" aria-pressed="${spoils}">${glyph('spoils')}Spoils</button>`}
         </div>
+        ${r.sandbox ? '<button class="quiet" id="report-lab" aria-haspopup="dialog">Load setup</button>' : ''}
         ${spoils ? '' : '<button class="quiet" id="save-report" title="Download report as JSON">Export</button>'}
         <button id="close-report" aria-label="Close combat report" autofocus></button>
-      </div><div class="report-body scroll ${fell(r) ? 'fell' : ''}" tabindex="0">
+      </div><div class="report-body scroll ${fell(r) && !differentBooks(r, q) ? 'fell' : ''}" tabindex="0">
         <div class="report-pickers">
           <label>Attempt<select id="report-attempt">${options(-1)}</select></label>
           ${!spoils && list.length > 1 ? `<label>Compare with<select id="report-compare"><option value="-1">No comparison</option>${options(index)}</select></label>` : ''}
         </div>
-        ${spoils ? spoilsPage(ui, r, rows, available, finds) : `${overview(r, q, stars)}
-        ${stars ? starResults(r, q, attemptLabel(index), attemptLabel(against), ideas[index], g.mode === 'play') : `<div class="report-spread">${outgoing(r, q)}${incoming(g, r)}</div>
-        ${extras(r)}`}
+        ${spoils ? spoilsPage(ui, r, rows, available, finds) : `${timeline ? '' : reportOverview(r, q, stars)}
+        ${timeline ? '<section id="report-timeline" aria-label="Fight timeline"></section>' :
+          stars ? starPage(g, r, q, attemptLabel(index), attemptLabel(against), ideas[index]) : combatPage(g, r, q)}
         ${list.length > 1 ? `<button id="save-recent" class="quiet">Export last ${list.length} attempts</button>` : ''}
         `}
       </div>`;
-    for (const button of dialog.querySelectorAll('.report-pages button')) button.onclick = () => {
+    if (timeline) {
+      const warning = [q && !comparable(r,q) && 'Different encounter conditions',
+        (unfinished(r) || unfinished(q)) && 'Incomplete timed trial',
+        (mixed(r) || mixed(q)) && 'Build changed mid-fight · Loads opening build'].filter(Boolean).join(' · ');
+      mountTimeline($('report-timeline'),r,q,attemptLabel(index),attemptLabel(against),warning);
+    }
+    if ($('report-lab')) $('report-lab').onclick = () => {
+      dialog.close();
+      g.paused=wasPaused;
+      ui.lab(false,r.sandbox);
+    };
+    for (const button of dialog.querySelectorAll('.report-pages button[aria-pressed]')) button.onclick = () => {
       const id = button.id, next = id.slice('show-'.length);
       if (page === next) return;
       page = next;
@@ -378,6 +455,7 @@ export function openReport(ui, section = 'combat') {
       render(id);
     };
     for (const b of dialog.querySelectorAll('[data-star-idea]')) b.onclick = () => {
+      if (r.profile.job !== g.s.job) return;
       dialog.close();
       ui.star = ui.starGoal = b.dataset.starIdea;
       if (chart) ui.openFromChart('stars', trigger);

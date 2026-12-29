@@ -8,7 +8,7 @@ import { bowText } from './hunting_skills.js';
 import { bellText, penitent } from './penitent_skills.js';
 
 export function suggestStars(hero, r) {
-  if (!r) return [];
+  if (!r || (r.profile?.job && r.profile.job !== hero.job)) return [];
   const picks = [], used = starRows(r), seen = r.keystones?.observed;
   if (!seen) return picks;
   function offer(k, why) {
@@ -49,6 +49,6 @@ export function suggestStars(hero, r) {
 }
 
 export function recentSuggestions(hero, reports) {
-  const latest = reports.find(r => r.result !== 'live' && r.engaged);
+  const latest = reports.find(r => r.result !== 'live' && r.engaged && (!r.profile?.job || r.profile.job === hero.job));
   return suggestStars(hero, latest);
 }

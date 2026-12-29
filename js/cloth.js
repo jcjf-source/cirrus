@@ -1,6 +1,7 @@
 // Cloth that is really cloth: the gladiator's torn mantle and waistcloth, and the cape of the one he duels. Points on threads that
 // stretch very little, stepped about 110 times a second.
 import { T } from './gfx.js';
+import { DIES } from './set_crests.js';
 import { SIZE } from './herorig.js';
 import { V, smooth } from './limbs.js';
 
@@ -51,15 +52,60 @@ function shade(g) {
 // the mud never came out.
 // weave: x across the cloth and y down it, z how far in from its left side, w how wide it is; x, z and w in widths of the mantle.
 // slung: how much it sags between two shoulders at the top.
+// Bake the same goldwork used in the set book to a small texture once.
+// Sampling in weave coordinates makes the badge fold, tear, and darken
+// with the actual fabric, without an extra mesh or a separate draw.
+const badges = new Map();
+function embroidery(id, trim) {
+  if (!DIES[id] || typeof Path2D === 'undefined') return null;
+  if (badges.has(id)) return badges.get(id);
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d', { willReadFrequently:true });
+  if (!ctx) return null;
+  ctx.scale(2.56,2.56);
+  ctx.lineJoin='round';
+  ctx.lineCap='round';
+  const [die, cut] = DIES[id].map(d=>new Path2D(d));
+  const gold='#'+trim.toString(16).padStart(6,'0');
+  ctx.strokeStyle='#150f1b';
+  ctx.lineWidth=6;
+  ctx.stroke(die);
+  ctx.fillStyle=gold;
+  ctx.fill(die,'evenodd');
+  ctx.lineWidth=1.4;
+  ctx.strokeStyle='#fff9d6';
+  ctx.stroke(die);
+  ctx.fillStyle='#26131a';
+  ctx.fill(cut,'evenodd');
+  ctx.beginPath();
+  ctx.arc(50,50,47,0,2*Math.PI);
+  ctx.setLineDash([2,2]);
+  ctx.strokeStyle=gold;
+  ctx.stroke();
+  const map = new T.CanvasTexture(canvas);
+  map.flipY = false;
+  map.colorSpace = T.SRGBColorSpace;
+  badges.set(id,map);
+  return map;
+}
+function badge(mat,crest,trim) {
+  const u = mat.userData?.u;
+  if (!u?.uBadge) return;
+  u.uBadge.value = crest ? embroidery(crest,trim) : null;
+  u.uBadgeOn.value = u.uBadge.value ? 1 : 0;
+}
 export function rags(m, slung = 1) {
   const was = m.onBeforeCompile;
+  m.userData.u.uBadge = { value:null };
+  m.userData.u.uBadgeOn = { value:0 };
   m.userData.u.uWet = { value: 0 }; // soaked black, from js/stain.js: matt, and only shining where it is heavy with it
   m.onBeforeCompile = (s) => {
     was(s);
     s.uniforms.uSlung = { value: slung };
     s.vertexShader = 'attribute vec4 weave; varying vec4 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=weave;');
     s.fragmentShader =
-      `varying vec4 vW; uniform float uSlung, uWet;
+      `varying vec4 vW; uniform float uSlung, uWet, uBadgeOn; uniform sampler2D uBadge;
       float hs(float n){ return fract(sin(n*91.7)*4375.5); }
       float tear(float u){ float i=floor(u), f=fract(u), h=hs(i); return abs(f-(.25+.5*h))*(1.+h); }\n` +
       s.fragmentShader.replace(
@@ -71,6 +117,16 @@ export function rags(m, slung = 1) {
           vec2 g=vec2(u*8.,v*6.5), k=floor(g), p=fract(g)-.5; float h=hs(k.x*7.+k.y*13.);
           if(k.y>3.&&h>.7&&length(p*vec2(3.4,1.05)+.13*sin(p.yx*11.))<.2+.16*(h-.7)*3.) discard; }
         #include <color_fragment>
+        if(uBadgeOn>.5 && vW.x<2.){
+          // The tabard is narrower than the mantle. Centre the device on
+          // its front panel and let it wrap around the simulated folds.
+          vec2 pos=uSlung>.5 ? (vW.xy-vec2(.5,.395))*vec2(1.42,1.86)+.5 :
+            (vec2(vW.z/max(vW.w,.001),vW.y)-vec2(.5,.475))*vec2(1.04,2.56)+.5;
+          if(all(greaterThan(pos,vec2(0.))) && all(lessThan(pos,vec2(1.)))){
+            vec4 thread=texture2D(uBadge,pos);
+            diffuseColor.rgb=mix(diffuseColor.rgb,thread.rgb*1.21,thread.a*.97);
+          }
+        }
         { float t=sin(vW.x*420.)*sin(vW.y*520.); diffuseColor.rgb*=.94+.1*t*smoothstep(1.2,.3,fwidth(vW.x)*420.);
           diffuseColor.rgb*=.86+.2*sin(vW.x*9.+vW.y*5.)*sin(vW.y*13.+2.);
           float x=vW.x-.5, swag=uSlung*smoothstep(.42,.05,vW.y);
@@ -140,7 +196,8 @@ export class Cape {
     this.pin = new Float32Array(W * 3);
     this.dye({ dark: 0x2c1470, light: 0x7b3fe0, trim: 0xffd98a });
   }
-  dye({ dark, light, trim }) {
+  dye({ dark, light, trim, crest }) {
+    badge(this.m.material,crest,trim);
     const { U, R, W, H } = this,
       C = this.g.attributes.color,
       c = new T.Color(),
@@ -387,7 +444,8 @@ export class Waistcloth {
     this.refit = true;
   }
   // the mantle's own colours, so that the two are always one cloth
-  dye({ dark, light }) {
+  dye({ dark, light, trim, crest }) {
+    badge(this.m.material,crest,trim);
     const a = new T.Color(dark),
       b = new T.Color(light),
       c = new T.Color(),

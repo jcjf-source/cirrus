@@ -4,6 +4,7 @@ import { wanted } from './wanted.js';
 import { gearPreview, scrapQuote } from './bag_plan.js';
 import { activePowers } from './sheet.js';
 import { openSheet } from './stat_panel.js';
+import { inspectPiece, wornSets } from './set_labels.js';
 
 const $ = id => document.getElementById(id);
 const countText = n => n === 1 ? '1 item' : n + ' items';
@@ -35,7 +36,7 @@ export function scrapItem(ui, it) {
 }
 
 function changes(s, gear, before) {
-  const next = { ...s, gear }, after = statsOf(gear, s.talents, s.lvl);
+  const next = { ...s, gear }, after = statsOf(gear, s.talents, s.lvl, next);
   const old = activePowers(s, before), fresh = activePowers(next, after);
   const diff = (a, b, word, tone) => Object.entries(a).filter(([id]) => !b[id])
     .map(([, q]) => `<span class="${tone}">${word} ${q.name}</span>`).join('');
@@ -44,18 +45,22 @@ function changes(s, gear, before) {
     return `<span>${label} <b>${number(after[key])}</b> ${d ? `<em class="${d > 0 ? 'more' : 'less'}">${d > 0 ? '+' : '−'}${number(Math.abs(d))}</em>` : ''}</span>`;
   }).join('');
   const warning = after.worth < before.worth ? '<span class="less">This selection lowers the estimated gear score.</span>' : '';
+  const suits = wornSets(next).filter(({ set }) => set.path && before.sets[set.id] !== after.sets[set.id])
+    .map(({ set, label }) => `<span>${set.name} · ${label}</span>`).join('');
   return `<div class="review-facts">${facts}</div><div class="review-powers">
-    ${warning}${diff(old, fresh, 'Lose', 'less')}${diff(fresh, old, 'Gain', 'more')}</div>`;
+    ${warning}${suits}${diff(old, fresh, 'Lose', 'less')}${diff(fresh, old, 'Gain', 'more')}</div>`;
 }
 
 function row(ui, { it, from }, i, scrap, single) {
-  const details = scrap ? itemLines(it).map(l => l.text).join(' · ') :
+  const hero = ui.g.s, { set, label, n } = inspectPiece(hero, it);
+  const details = scrap ? itemLines(it, n, hero).map(l => l.text).join(' · ') :
     from ? `Replaces ${from.name} · Lv ${from.il}` : 'Fills an empty slot';
   const tag = single ? 'div' : 'label';
   return `<${tag} class="review-row" style="--c:${colorOf(it)}">
     ${single ? '' : `<input type="checkbox" data-pick="${i}" checked>`}
     ${ui.icon(it)}<span><small>${SLOTS[it.slot]} · ${ui.kind(it)} · Lv ${it.il}</small>
-    <b>${it.name}</b>${details ? `<span>${details}</span>` : ''}</span>
+    <b>${it.name}</b>${scrap && set?.path ? `<span>${set.name} · ${label}</span>` : ''}
+    ${details ? `<span>${details}</span>` : ''}</span>
     ${scrap && !single ? `<strong>+${number(scrapValue(it))}</strong>` : ''}</${tag}>`;
 }
 
@@ -72,7 +77,7 @@ export function reviewBag(ui, rows, below, single = false) {
   // Never apply a different roll or price than the one being reviewed.
   const roll = ({ it, from }) => JSON.stringify([it, from]);
   const displayed = new Map(rows.map(r => [r, roll(r)]));
-  const before = statsOf(s.gear, s.talents, s.lvl);
+  const before = statsOf(s.gear, s.talents, s.lvl, s);
   const modal = document.createElement('dialog');
   modal.id = 'bag-review';
   modal.setAttribute('aria-labelledby', 'review-title');

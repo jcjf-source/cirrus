@@ -53,7 +53,7 @@ export const Tide = (Base) =>
     imp(kind, x, z, plat, pack) {
       const d = D.HORDE[kind],
         t = this.threat,
-        hp = d.hp * D.scaleHp(t) * (this.omen('tough') ? 1.35 : 1),
+        hp = d.hp * D.scaleHp(t) * (this.labScale ?? 1) * (this.omen('tough') ? 1.35 : 1),
         root = { visible: false, position: { x, y: 0, z }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } },
         size = rand(0.86, 1.14);
       return {

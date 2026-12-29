@@ -5967,4 +5967,10 @@ body.steady #skills .no { animation: denied-quiet 0.35s ease-out; }
 .path-results dt { font: 13px/1.3 var(--sans); color: #c9b996; }
 .path-results dd { margin: 0; font: 600 20px/1.3 var(--serif); color: #fff0ce; }
 .path-results p { font: 15px/1.4 var(--sans); }
+.path-results .set-report { margin-top: 8px; padding: 10px 0; border-block-start: 1px solid #bfa6733a; }
+.set-report img { flex: 0 0 auto; }
+.set-report b, .set-report span { display: block; }
+.set-report span.set-four { color: #a7e3cf; }
+.set-report b { color: #f0d59d; font: 600 15px/1.25 var(--serif); }
+.set-report span { font: 14px/1.6 var(--sans); color: #d6cbbb; }
 #hint.mentor span { color: #bef5e5; background: linear-gradient(90deg, transparent, #0c1820eb 10% 90%, transparent); }

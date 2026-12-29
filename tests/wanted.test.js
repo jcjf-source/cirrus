@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AFF, BAG_SIZE, MYTHICS, SETS, affixRange, makeItem, scrapValue } from '../js/items.js';
+import { AFF, BAG_SIZE, MYTHICS, REALM_SETS, PATH_SETS, affixRange, makeItem, scrapValue } from '../js/items.js';
 import { copyKey, ROLL_TARGETS } from '../js/gear_family.js';
 import { newAccount, decode } from '../js/saves.js';
 import { MAX_RULES, matchesRoll, possibleSlots, quality, readWanted, wanted, wantedLine, wantedCounts, wantedDraft, wantedRules, wantedTemplate } from '../js/wanted.js';
@@ -182,7 +182,7 @@ test('a later rule alone protects against scraps and stow and invalidates older 
 test('each named mythic and set piece accepts a precise rule or a template of its rolled affixes', () => {
   const drops = [
     ...MYTHICS.map(m => makeItem(34, 3, null, m)),
-    ...SETS.flatMap(s => s.pieces.map(p => makeItem(27, 2, null, null, p))),
+    ...[...REALM_SETS,...PATH_SETS].flatMap(s => s.pieces.map(p => makeItem(27, 2, null, null, p))),
   ];
   assert.equal(ROLL_TARGETS.size, drops.length);
   assert.equal(new Set(drops.map(copyKey)).size, drops.length);

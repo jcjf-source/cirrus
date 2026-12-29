@@ -224,7 +224,7 @@ export function guideEntries(g, report = g.report) {
   }
   if (page) {
     page.last = report.result === 'death' || report.fellOnClear ? 'Killing blow' : 'Last hit';
-    const note = attackNote(report.boss, hit);
+    const note = attackNote(report.boss, hit, report.profile);
     const key = page.id === 'guest' && hit.move?.startsWith('echo-') ? 'echo' : hit.move;
     const found = page.moves.find(m => m.move === key);
     if (found) Object.assign(found, note, { last: true });
@@ -243,7 +243,7 @@ export function guideEntries(g, report = g.report) {
       if (direct) {
         source.champion = trait.name;
         champions.last = page.last;
-        champions.source.attack = attackNote(report.boss, hit);
+        champions.source.attack = attackNote(report.boss, hit, report.profile);
         trait.last = true;
       } else {
         source.pair = trait.name;

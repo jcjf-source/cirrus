@@ -99,7 +99,7 @@ export const Powers = (Base) =>
       if (s.duel && w.near === 1) m += s.duel;
       m *= passiveFactor(s, skill && o.src);
       m *= starFactor(s, p, w, e, o, this.time);
-      if (s.myth.wager) m *= rand(0, 3);
+      if (s.myth.wager) m *= (this.labHits?.wager ?? rand)(0, 3);
       if (s.myth.hunger) m *= 1 + w.hunger * 0.04;
       if (w.still >= 1 && s.myth.still) m *= 1.35;
       if (s.myth.oath && w.oath > this.time) m *= 2;
@@ -137,11 +137,11 @@ export const Powers = (Base) =>
           }
         });
       }
-      if (s.bleedc && Math.random() < s.bleedc) this.bleed(e);
+      if (s.bleedc && (this.labHits?.bleed() ?? Math.random()) < s.bleedc) this.bleed(e);
       if (!o.sw) return;
       signatureHit(this, e, d, o);
       if (s.myth.plague || (s.deepcut && o.sw > 1.5)) this.bleed(e);
-      if (s.echo && Math.random() < s.echo) {
+      if (s.echo && (this.labHits?.echo() ?? Math.random()) < s.echo) {
         const power = o.sw * (o.arrow && s.quiver ? .8 : 1);
         this.after(.13, () => this.hit(e, power, { proc: 1, sw: o.sw, knock: 1, arrow: o.arrow, launch: o.launch }));
       }
@@ -236,13 +236,24 @@ export const Powers = (Base) =>
       // omens
       if (this.omen('splinter') && e.dmg && (!e.horde || Math.random() < 0.12))
         for (let k = 0, n = e.kind === 'wisp' ? 3 : 5, a = rand(TAU); k < n; k++) this.shoot(e.x, e.z, a + (k / n) * TAU, 4.6, e.dmg * 0.5, 0.24, { shooter: e.kind, champion: e.elite?.id, move: 'shards' });
-      if (this.omen('verse') && !e.again && !e.elite && !e.horde && e.pack !== 'boss' && Math.random() < 0.25)
+      if (this.omen('verse') && !e.again && !e.elite && !e.horde && e.pack !== 'boss' && Math.random() < 0.25) {
+        // Reserve its place until it rises. A Sandbox pack can be refilled
+        // immediately, even between the last kill and this delayed return.
+        const court = this.objective?.lab && this.objective;
+        if (court) court.returning++;
         this.after(0.9, () => {
           this.fx.beam(e.x, e.z, 0.8, 0xffe7a8, 0.6);
           const f = this.spawn(e.kind, e.x, e.z, e.plat, e.pack, false, true);
+          if (court) {
+            court.returning--;
+            f.max = e.max;
+            f.home = e.home;
+            f.born = f.xpk = 0;
+          }
           f.hp = f.max * 0.5;
           f.again = 1;
         });
+      }
     }
 
     /* ---------- being hit ---------- */
@@ -255,7 +266,7 @@ export const Powers = (Base) =>
       return true;
     }
     slip() {
-      if (!(this.st.evade > 0) || Math.random() >= this.st.evade) return false;
+      if (!(this.st.evade > 0) || (this.labHits?.evade() ?? Math.random()) >= this.st.evade) return false;
       this.p.inv = Math.max(this.p.inv, 0.35);
       this.num(this.p, 'Missed', 'heal');
       return true;
@@ -398,9 +409,10 @@ export const Powers = (Base) =>
       if (a.id === 'night' && md === 'rain' && this.worn('vigil', 4))
         for (let k = 0; k < 7; k++)
           this.after(1.2 + k * 0.13, () => {
-            const e = pick(this.foes.filter((q) => !q.dead && Math.hypot(q.x - p.x, q.z - p.z) < 13)) || {
-              x: p.x + rand(-5, 5),
-              z: p.z + rand(-5, 5),
+            const rain = this.labHits?.rain ?? rand;
+            const e = (rain.pick ?? pick)(this.foes.filter((q) => !q.dead && Math.hypot(q.x - p.x, q.z - p.z) < 13)) || {
+              x: p.x + rain(-5, 5),
+              z: p.z + rain(-5, 5),
             };
             this.skySword(e.x, e.z, 2.4, 3 * Math.sqrt(1 + s.area), nightPower('rain') * 0.5, 0.32, a);
           });
@@ -522,7 +534,7 @@ export const Powers = (Base) =>
           e.leash -= dt;
           if (Math.random() < dt * 6) this.fx.mote(e.x + rand(-0.5, 0.5), rand(0.4, 1.6), e.z, { c: LILAC, vy: 0.6, s: 0.25 });
         }
-        if (mendFoes && e.kind !== 'boss' && e.hp < e.max) e.hp = Math.min(e.max, e.hp + e.max * 0.02 * dt);
+        if (mendFoes && !e.labDummy && e.kind !== 'boss' && e.hp < e.max) e.hp = Math.min(e.max, e.hp + e.max * 0.02 * dt);
       }
       if (w.rush && (w.rush -= dt) <= 0) {
         w.rush = 0;

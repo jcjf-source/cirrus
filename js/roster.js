@@ -14,6 +14,22 @@ export const COURTS = {
   garden: ['heliotrope', 'grafter', 'umbel', 'root', 'gardeners'],
   unsetting: ['horizon', 'herald', 'minute', 'evening', 'dragon'],
 };
+export const PATRONS = {
+  stolen: 'Fire a ray straight ahead',
+  aurelienne: 'Send three rays through the crowd',
+  stag: 'Stun enemies in a wide circle',
+  lamp: 'Call down fire on the nearest enemy',
+  choir: 'Echo your blow in two pulses',
+  vesper: 'Sweep both flanks with a broadside',
+  meridian: 'Recover two seconds of all cooldowns',
+  duel: 'Ready a critical strike and restore a dodge',
+  oria: 'Launch enemies into the air',
+  redactor: 'Recover 20 Umbra',
+  yselle: 'Gain a ward for 12% of your life',
+  gardeners: 'Bleed and weaken nearby enemies',
+  dragon: 'Lay three blasts in a line',
+};
+
 export const BEYOND = ['collector', 'shipbreaker', 'below', 'seat', 'cartographer', 'nightfall'];
 
 // Portraits and 3D bodies can ship separately.

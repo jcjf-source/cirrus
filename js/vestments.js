@@ -1,8 +1,9 @@
 // The bell keeper's vestments are cut in the bind frames of the common
 // skeleton. Each half of the long skirt follows its own thigh. A narrow
 // stole bridges the slit and the cloth solver carries the train.
-import { REGALIA } from './regalia.js';
-import { bone, contour, harness, ink, leather, rim } from './chasing.js';
+import { REGALIA, regalia } from './regalia.js';
+import { contour, harness, ink, leather, rim } from './chasing.js';
+import { habitFor, headdress, gorget, mantlePiece, orphrey, tabard } from './penitent_regalia.js';
 
 const shadow = 0x23101f, wine = 0x651627, bronze = 0x8d592f, ivory = 0xfff4d9;
 const fabrics = [
@@ -52,8 +53,8 @@ function veil(g, tier) {
   if (tier >= 2) g.tube([0,.152,-.124],.238,.012,trim);
 }
 
-function bodice(g, tier) {
-  const { dark, light, trim, vein } = fabrics[tier];
+function bodice(g, tier, cloth) {
+  const { dark, light, trim, vein } = cloth;
   g.shape(contour([[-.107,.205,.151],[-.014,.178,.134],[.132,.139,.112],
     [.248,.171,.129],[.369,.217,.166,.019],[.454,.229,.155,.007],
     [.526,.242,.127],[.59,.106,.102]], 24, pleat(12,.026)), [dark,light]);
@@ -61,6 +62,7 @@ function bodice(g, tier) {
   g.wrap(.542,.023,.205,.165,trim);
   g.wrap(.097,.157,.162,.13,leather,.28,0,-.068);
   for (const y of [.028,.069,.14,.17]) g.wrap(y,.012,.17-y*.067,.138-y*.05,trim);
+  if (cloth.crest) return gorget(g, cloth);
   for (const s of sides) {
     g.seam([[s*.146,.537,.109],[s*.137,.446,.135],[s*.111,.38,.174],
       [s*.084,.29,.14],[s*.056,.168,.125],[s*.102,.008,.12]],.009,trim);
@@ -76,35 +78,40 @@ function bodice(g, tier) {
   clasp(g,[0,.083,.159],.026,wine);
 }
 
-function sleeve(joint, side, chest, gloves) {
+function sleeve(joint, side, mantle, gloves) {
   const s = side === 'R' ? -1 : 1;
   const shoulder = joint('sh'+side, 'chest'), upper = joint('ua'+side,'chest');
   const arm = joint('la'+side), hand = joint('ha'+side);
-  const { dark, light, trim, vein } = fabrics[gloves], mantle = fabrics[chest];
+  const full = !!mantle.crest;
+  const { dark, light, trim, vein } = full ? mantle : fabrics[gloves];
+  const knuckle = full ? dark : bronze;
   shoulder.ball([s*.026,.006,0],[.146,.119,.154],mantle.dark,undefined,.22);
-  for (let i = 0; i < 3; i++) {
-    shoulder.plume([0,.09-i*.042,.093],[s*(.16-i*.016),-.064-i*.045,.071],.058,.037,i ? mantle.light : mantle.trim,i ? .28 : .82);
-    shoulder.plume([0,.097-i*.048,-.053],[s*.143,-.052-i*.047,-.09],.066,.031,mantle.trim,.78);
+  if (full) mantlePiece(shoulder, s, mantle);
+  else {
+    for (let i = 0; i < 3; i++) {
+      shoulder.plume([0,.09-i*.042,.093],[s*(.16-i*.016),-.064-i*.045,.071],.058,.037,i ? mantle.light : mantle.trim,i ? .28 : .82);
+      shoulder.plume([0,.097-i*.048,-.053],[s*.143,-.052-i*.047,-.09],.066,.031,mantle.trim,.78);
+    }
+    clasp(shoulder,[s*.067,.029,.132],.027,mantle.vein);
   }
-  clasp(shoulder,[s*.067,.029,.132],.027,mantle.vein);
   upper.shape(contour([[-.36,.072,.078],[-.256,.102,.102],[-.136,.116,.108],[-.048,.119,.122],[.034,.085,.101]],20,pleat(10,.071)),[mantle.dark,mantle.light]);
-  for (const y of [-.258,-.223]) upper.wrap(y,.014,.114,.108,mantle.trim);
+  for (const y of [-.258,-.223]) upper.wrap(y,.014,.114,.108,mantle.trim,full ? .58 : 1);
   arm.shape(contour([[-.329,.061,.063],[-.243,.064,.066],[-.089,.093,.087],[.026,.083,.08]],12),[ink,dark],{},.55);
-  arm.plume([0,-.276,.064],[0,.06,.092],.074,.033,gloves ? light : bronze,.8);
-  for (let i = 0; i < 4; i++) arm.wrap(-.282+i*.071,.024,.072+i*.011,.073+i*.009,trim,.94,0,.045);
+  arm.plume([0,-.276,.064],[0,.06,.092],.074,.033,full || gloves ? light : bronze,full ? .56 : .8);
+  for (let i = 0; i < 4; i++) arm.wrap(-.282+i*.071,.024,.072+i*.011,.073+i*.009,trim,full ? .59 : .94,0,.045);
   if (gloves) clasp(arm,[0,-.102,.109],.023,vein);
   hand.ball([0,0,-.019],[.062,.077,.066],ink,undefined,.32,8);
   for (let i = 0; i < 4; i++) {
     const y = .048-i*.031;
-    hand.ball([s*.012,y,.027],[.054,.018,.042],i%2 ? bronze : trim,[0,.08*s,0],.81,6);
+    hand.ball([s*.012,y,.027],[.054,.018,.042],i%2 ? knuckle : trim,[0,.08*s,0],full ? .62 : .81,6);
     hand.plate([s*.051,y,.002],[.019,.024,.064],trim,[0,-s*.23,0]);
   }
-  hand.ball([-s*.039,.042,.015],[.029,.05,.034],bronze,[.6,.46*s,0],.85,6);
+  hand.ball([-s*.039,.042,.015],[.029,.05,.034],knuckle,[.6,.46*s,0],full ? .59 : .85,6);
 }
 
-function panels(joint, side, tier) {
+function panels(joint, side, tier, cloth) {
   const s = side === 'R' ? -1 : 1, panel = joint('sk'+side,'chest');
-  const { dark, light, trim } = fabrics[tier];
+  const { dark, light, trim } = cloth;
   // The inside edge falls back, leaving air for a step. Gores widen at
   // the sides and trail behind, clear of the boots and the ground.
   const hem = [[-.846,.241,.304,-.093,s*.112],[-.737,.218,.273,-.064,s*.094],
@@ -124,8 +131,9 @@ function panels(joint, side, tier) {
       cut(p,a,0);
       edge.push(p);
     }
-    panel.seam(edge,i ? .004 : .01,trim,.77,44);
+    panel.seam(edge,i ? .004 : .01,trim,cloth.crest ? .32 : .77,44);
   }
+  if (cloth.crest) return orphrey(panel, s, cloth, hem, cut);
   for (let i = 0; i < 2; i++) {
     const x = s * (i ? .144 : -.052);
     panel.seam([[x*.4,.02,.139],[x*.73,-.204,.177],[x,-.431,.181],[x+.078*s,-.706,.202]],i ? .005 : .009,trim,.72);
@@ -134,9 +142,9 @@ function panels(joint, side, tier) {
   if (tier) panel.plume([s*.09,-.7,.23],[s*.061,-.415,.187],.033,.015,trim,.9);
 }
 
-function boot(joint, side, tier) {
+function boot(joint, side, tier, cloth) {
   const thigh = joint('th'+side), shin = joint('sn'+side), foot = joint('ft'+side);
-  const { dark, trim } = fabrics[tier];
+  const { dark, trim } = cloth.crest ? cloth : fabrics[tier];
   thigh.wrap(-.21,.556,.101,.098,ink,.02);
   shin.shape(contour([[-.501,.056,.061],[-.303,.074,.073],[-.134,.085,.086],[0,.084,.092]],12),[ink,dark],{},.5);
   shin.plume([0,-.426,.058],[0,.022,.098],.057,.024,bronze,.81);
@@ -144,24 +152,28 @@ function boot(joint, side, tier) {
   foot.shape(contour([[-.079,.083,.15,.071],[-.042,.086,.154,.061],
     [.023,.073,.096,.016],[.069,.058,.063]],12),[ink,leather],{},.36);
   foot.wrap(-.061,.012,.09,.157,trim,.8,.064);
-  if (tier) foot.ball([0,-.029,.158],[.078,.042,.077],trim,undefined,.91);
+  if (tier) foot.ball([0,-.029,.158],[.078,.042,.077],trim,undefined,cloth.crest ? .62 : .91);
 }
 
 export function fitVestments(h, look) {
   const { helm = 0, chest = 0, gloves = 0, boots = 0 } = look;
-  const cloth = fabrics[chest], dye = REGALIA[look.set];
+  const dye = regalia(look.set), cloth = habitFor(look.set) || fabrics[chest];
   harness(h, look, joint => {
-    veil(joint('head'),helm);
-    bodice(joint('torso'),chest);
+    if (cloth.crest) headdress(joint('head'),cloth);
+    else veil(joint('head'),helm);
+    bodice(joint('torso'),chest,cloth);
     joint('hips').ball([0,-.014,0],[.228,.161,.162],cloth.dark);
     const stole = joint('front','chest');
-    stole.shape(contour([[-.621,.008,.011,.09],[-.539,.084,.021,.085],[-.26,.085,.035,.043],[.078,.093,.023,0]],8),[shadow,cloth.dark]);
-    for (const s of sides) stole.seam([[s*.079,.059,.021],[s*.078,-.221,.073],[s*.07,-.513,.105],[0,-.622,.103]],.009,cloth.trim);
-    stole.plume([0,-.194,.078],[0,-.521,.12],.034,.011,cloth.trim,1);
+    if (cloth.crest) tabard(stole,cloth);
+    else {
+      stole.shape(contour([[-.621,.008,.011,.09],[-.539,.084,.021,.085],[-.26,.085,.035,.043],[.078,.093,.023,0]],8),[shadow,cloth.dark]);
+      for (const s of sides) stole.seam([[s*.079,.059,.021],[s*.078,-.221,.073],[s*.07,-.513,.105],[0,-.622,.103]],.009,cloth.trim);
+      stole.plume([0,-.194,.078],[0,-.521,.12],.034,.011,cloth.trim,1);
+    }
     for (const side of ['R','L']) {
-      sleeve(joint, side, chest, gloves);
-      panels(joint, side, chest);
-      boot(joint, side, boots);
+      sleeve(joint, side, cloth, gloves);
+      panels(joint, side, chest, cloth);
+      boot(joint, side, boots, cloth);
     }
   });
   const u = h.mat.userData.u;

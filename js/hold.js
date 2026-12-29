@@ -2,6 +2,7 @@
 // valuable drop for the ship until the hero picks it up. The save sees
 // the reservation in the ordinary v2 hold, never in a second inventory.
 import { BAG_SIZE } from './items.js';
+import { finishHunt } from './set_hunts.js';
 import { wanted } from './wanted.js';
 
 const pending = new WeakMap();
@@ -28,6 +29,7 @@ export function deliverDrops(hero) {
   if (!drops?.size) return null;
   pending.delete(hero);
   for (const it of drops) hero.parcel.push(it);
+  finishHunt(hero);
   return drops;
 }
 
@@ -86,6 +88,7 @@ export function collectIslandItems(g, selected) {
     taken.add(it);
   }
   if (taken.size) {
+    finishHunt(h);
     g.loot = g.loot.filter(l => {
       if (!taken.has(l.it)) return true;
       g.removeDrop(l);

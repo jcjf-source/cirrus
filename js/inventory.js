@@ -42,7 +42,7 @@ export function gearCheckpoint(hero) {
   const contents = () => [...Object.values(hero.gear), ...hero.bag, ...hero.parcel];
   const items = contents();
   const state = () => JSON.stringify([hero.gear, hero.bag, hero.parcel, hero.shards, hero.codex, hero.builds,
-    hero.lvl, hero.talents, hero.mods, hero.socket, hero.wanted]);
+    hero.lvl, hero.job, hero.path, hero.huntPath, hero.talents, hero.mods, hero.socket, hero.wanted]);
   const stamp = state();
   return current => current === hero && stamp === state() && contents().every((it, i) => it === items[i]);
 }
@@ -96,7 +96,7 @@ export function graftQuote(hero, it, donor, out, incoming) {
   if (out === incoming && v <= it.st[out]) return null;
   const st = Object.fromEntries(Object.entries(it.st).map(([key, n]) => key === out ? [incoming, v] : [key, n]));
   const cost = 75 + 12 * it.il;
-  return { st, cost, line: itemLines({ st: { [incoming]: v } })[0] };
+  return { st, cost, line: itemLines({ st: { [incoming]: v } }, 0, hero)[0] };
 }
 
 export function graft(hero, it, donor, out, incoming) {

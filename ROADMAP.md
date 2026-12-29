@@ -12,13 +12,13 @@ The [sixteen regional enemies](ENEMIES.md#where-to-start) bring the regular rost
 
 The [Gladiator](README.md#the-gladiator), [Huntsman](README.md#the-huntsman) and [Penitent](README.md#the-penitent) are playable. Each class has three [subclass paths](PATHS.md), six skills, eighteen regular forms, eight replacement techniques, a 312-star chart and one fragment socket. Heroes can reach level 40. The planner can preview builds at level 200. Aurelienne and Florimond can lend a miracle in the campaign.
 
-Practice includes the three-round Proving Ring, all 12 rulers, the forge, four sets and mythics. The [path benchmark](tools/path-benchmark.mjs) runs all nine paths with the same equipment or their suggested outfits. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. The [Huntsman playtest](tools/huntsman-playtest.mjs) uses combat inputs and checks projectile paths, saved crews and report totals. The [Penitent playtest](tools/penitent-playtest.mjs) checks the three masks, Fourth Voice echoes and combat reports against bosses and packs. Difficulty and pacing still need human playtesting.
+Practice includes the three-round Proving Ring, all 12 rulers, the forge, realm and path sets and mythics. [Sandbox](SANDBOX.md) lets players tune a build and spawn every boss and enemy. The [path benchmark](tools/path-benchmark.mjs) runs all nine paths with the same equipment or their suggested outfits. The [browser smoke test](tools/playtest.mjs) covers encounter logic with scripted damage. The [Huntsman playtest](tools/huntsman-playtest.mjs) uses combat inputs and checks projectile paths, saved crews and report totals. The [Penitent playtest](tools/penitent-playtest.mjs) checks the three masks, Fourth Voice echoes and combat reports against bosses and packs. Difficulty and pacing still need human playtesting.
 
 ### Difficulty and equipment
 
 **Favour punishing combat.** Expect first attempts to fail when players ignore a tell, stand in a hazard or bring a weak build. Test whether the player can describe the mistake and recover by learning the fight. If both outcomes seem plausible, tune towards the harder fight. Keep warnings legible and the counter reliable at low frame rates and on touch.
 
-The [equipment plan](LOOT.md) uses 36 bases and four Gladiator sets. The Armoury previews complete looks on the current rig. Seven turnarounds, 14 boss medallions and 54 item icons are in use. All six blade bases have distinct models. All four sets have their own painted pieces, which can mix on one Gladiator. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
+The [equipment plan](LOOT.md) uses 36 bases per class, four realm sets and [18 path sets](PATH_SETS.md). The Armoury previews complete looks on the current rig. Seven turnarounds, 14 boss medallions and 54 item icons are in use. All six blade bases have distinct models. All four realm sets have their own painted pieces, which can mix on one Gladiator. Each realm raises the baseline threat. Relighting a court stakes a specific rare with a permanent drawback on a deathless clear.
 
 ## Shelf and Orchards sprint
 
@@ -125,7 +125,7 @@ Expand towards twelve fragments across six skills if the prototype passes. Trial
 - [x] Compare stat changes and set thresholds, lock items, filter the bag, protect automatic salvage and save three builds per character.
 - [ ] Add a shared stash and appearance collection.
 
-Keep the four Gladiator sets for the current campaign. Grow variety through bases, affixes, trophies and mythic powers. Add a set only when it supports a distinct playstyle that the existing pieces cannot deliver. Defer Divine rarity.
+Keep the four realm sets and the signature and alternate set for each of the nine paths. Grow variety through bases, affixes, trophies and mythic powers. Add a set only when it supports a distinct playstyle that the existing pieces cannot deliver. Defer Divine rarity.
 
 **Ready when** a capped character can pursue a specific upgrade and retain a favourite build while improving its gear.
 

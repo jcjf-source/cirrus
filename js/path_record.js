@@ -1,6 +1,7 @@
 // Count player decisions once, regardless of how many enemies, fragments
 // or reflected hits share the same cast. Attempts hold numbers only, never
 // live foes. A mid-voyage change gets its own line in the same report.
+import { setResults } from './set_effects.js';
 import { MILESTONES, PATHS, jobForPath, pathId, pathRank } from './paths.js';
 
 export const measures = {
@@ -77,13 +78,17 @@ export function logPath(g, id, event, count = 1) {
 export function pathResults(report) {
   const { profile, paths } = report, first = pathId(profile);
   const earned = MILESTONES.filter(n => n <= profile.stars.length).length;
-  const ids = new Set([first, ...Object.keys(paths || {})]);
+  const gear = setResults(report);
+  const ids = new Set([first, ...Object.keys(paths || {}), ...gear.map(row => row.set.path)]);
   return [...ids].map(id => {
     const path = PATHS[jobForPath(id)][id], row = paths?.[id];
     const rank = Math.max(row?.rank ?? 1, id === first ? earned : 1);
     const steps = rank === 5 ? ['setup', 'payoff', 'final'] : ['setup', 'payoff'];
-    const stats = steps.map((key, i) => ({ key, label: measures[id][i], n: row?.[key] || 0 }));
-    const note = !row?.payoff ? lessons[id][0] : rank < 5 ?
+    const alt = gear.find(({set,tier}) => set.path === id && set.variant === 'alternate' && tier === 4)?.set;
+    const labels = alt?.id === 'foxfire' ? ['Close shots landed','Two-spark releases','Scissor Shots'] :
+      alt?.id === 'mews' ? ['Familiar calls','Bird strikes','Migrations'] : measures[id];
+    const stats = steps.map((key, i) => ({ key, label:labels[i], n: row?.[key] || 0 }));
+    const note = alt ? alt.hint : !row?.payoff ? lessons[id][0] : rank < 5 ?
       path.talents[rank][0] + ' unlocks at ' + MILESTONES[rank] + ' charted stars.' : lessons[id][row.final ? 2 : 1];
     return { id, name: path.name, rank, stats, note };
   });

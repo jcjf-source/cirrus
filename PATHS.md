@@ -4,6 +4,8 @@ Start in **Characters → Practise a path**. Pick level 8 to learn a rhythm or l
 
 Want a shorter fight? The **Chain Yard** puts five enemies together. **Pascal** gives you a shield, a charge and a reason to dodge. The links below start a level 40 Ring visit on the [local server](README.md#run-it).
 
+Every path has a [signature set and an alternate set](PATH_SETS.md). Pick one in **Outfit** for the drill. For a mixed outfit, custom rolls or a specific opponent, go to [Sandbox](SANDBOX.md). Each class has 312 purchasable stars plus the centre, with 518 links. A level 40 character can spend 40 points. Planning and Sandbox support 200.
+
 ## Pick a style
 
 Every subclass starts with a signature move. Its other four talents unlock at **3, 8, 18 and 32 spent stars**. They cost no extra points. Refunding below a threshold removes the corresponding talent. You can switch paths for free at any time the character book is available.

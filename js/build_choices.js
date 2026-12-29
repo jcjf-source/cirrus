@@ -72,7 +72,7 @@ export function editBuildChoices(ui, build, part, done) {
     dialog.classList.toggle('discard', discard || !!stale);
   }
   const model = {
-    s: draft, st: statsOf(draft.gear, draft.talents, draft.lvl), conquest: game.conquest,
+    s: draft, st: statsOf(draft.gear, draft.talents, draft.lvl, draft), conquest: game.conquest,
     dev: game.dev, draftName: build.name, threat: game.threat,
     canChart: k => canChartStar(draft, k),
     applyStarPlan(plan, undo) {

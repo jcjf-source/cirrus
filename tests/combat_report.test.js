@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fresh, newAccount } from '../js/saves.js';
 import { NODES, REGIONS, voyage } from '../js/atlas.js';
+import { labSetup } from '../js/lab_model.js';
 import { Campaign } from '../js/campaign.js';
 import { DropTable } from '../js/drop_table.js';
 import { SIGNATURES, SIGNATURE_LIMIT } from '../js/spoils.js';
@@ -160,6 +161,47 @@ test('Practice sampling uses real frame durations, excludes invalid intervals an
   assert.ok(Math.abs(f.average - 100 / 1.92) < 0.001);
   assert.ok(!('frames' in reportData(r)));
   assert.equal(frameStats(game(false).report), null);
+});
+
+test('a dummy uses combat time for DPS and wall time for frame rate, including the final partial step', () => {
+  const g = new (Campaign(class { step() {} }))();
+  Object.assign(g, { s:fresh(), mode:'play', dev:true, objective:{}, ui:{ banner() {} } });
+  startReport(g);
+  const r=g.report;
+  r.sandbox=labSetup({target:{type:'pack',packs:[{kind:'dummy',count:1}],timer:10}},g.s);
+  g.step(.034,.5);
+  assert.equal(frameStats(r),null);
+  r.strike(g.s,{kind:'dummy',hp:1},1200,false,'attack');
+  for (let i=0;i<50;i++) g.step(.034,.1);
+  assert.ok(Math.abs(r.seconds-1.7)<1e-8);
+  assert.equal(frameStats(r).p95,100);
+  assert.ok(Math.abs(frameStats(r).average-10)<1e-8);
+  for (let i=0;i<250;i++) g.step(.034,.1);
+  assert.equal(r.result,'clear');
+  assert.equal(r.seconds,10);
+  assert.equal(damageRate(r),120);
+  const {performance:f}=reportData(r);
+  assert.equal(f.count,295);
+  assert.equal(f.slow,f.count);
+  assert.ok(Math.abs(f.average-10)<1e-8);
+});
+
+test('Sandbox clocks the same combat time on bosses, reinforcements and packs despite frame stalls', () => {
+  for (const type of ['boss','pack','added']) {
+    const g = new (Campaign(class { step() {} }))();
+    Object.assign(g, { s:fresh(), mode:'play', dev:true, objective:{}, ui:{ banner() {} } });
+    if (type==='boss') g.boss={kind:'boss',hp:400,max:400};
+    startReport(g);
+    const r=g.report;
+    r.sandbox=labSetup({target:{type,packs:[{kind:type==='added'?'dummy':'votary',count:1}]}},g.s);
+    if (type==='added') r.sandbox.added=1;
+    for (let i=0;i<100;i++) g.step(.02,.2);
+    g.paused=true;
+    g.step(.02,1);
+    assert.ok(Math.abs(r.seconds-2)<1e-8);
+    if (g.boss) assert.ok(Math.abs(r.court.seconds-2)<1e-8);
+    assert.ok(Math.abs(frameStats(r).average-5)<1e-8);
+  }
 });
 
 test('boss time excludes the approach, paused frames and entrances and starts before the first hit', () => {

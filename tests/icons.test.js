@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { FOE_ART, HUNT_ART, HUNT_AUDIO, ITEM_ART, PORTRAITS, STAGE_ART } from '../js/icon_index.js';
 import { bossArt, foeArt, itemArt, isleArt } from '../js/icons.js';
-import { SETS } from '../js/items.js';
+import { REALM_SETS } from '../js/items.js';
 
 test('each set painting overrides its own slot and leaves the base icon intact', () => {
-  for (const { id, pieces } of SETS) for (const { slot, base } of pieces) {
+  for (const { id, pieces } of REALM_SETS) for (const { slot, base } of pieces) {
     const icon = itemArt(slot, base, null, id);
     assert.ok(icon.includes('item-' + id + '-' + slot + '.webp'), id + ' ' + slot);
     assert.notEqual(icon, itemArt(slot, base));

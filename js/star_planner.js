@@ -142,7 +142,7 @@ export function pendingPlan(ui, leave) {
 
 function renderStudy(ui, book) {
   const { g, owner } = book, draft = g.s, saved = owner.starPlans?.[pathId(draft)];
-  g.st = statsOf(draft.gear, draft.talents, draft.lvl);
+  g.st = statsOf(draft.gear, draft.talents, draft.lvl, draft);
   const same = saved && saved.level === draft.lvl && saved.stars.join() === purchaseOrder(draft.talents).join();
   $('pname').textContent = 'Plan · Lv ' + draft.lvl;
   $('purse').innerHTML = `<b>${draft.pts}</b> left <button id="exit-study" class="quiet">Exit plan</button>`;

@@ -139,7 +139,7 @@ export const Ai = (Base) =>
         ring = [],
         packs = (this.packs = new Map());
       for (const e of this.foes) {
-        if (e.horde || !this.active(e) || e.kind === 'boss' || e.enter || !e.m.root.visible) continue;
+        if (e.horde || e.labDummy || !this.active(e) || e.kind === 'boss' || e.enter || !e.m.root.visible) continue;
         let k = packs.get(e.pack);
         if (!k) packs.set(e.pack, (k = { all: [], spears: [], choir: [], x: 0, z: 0 }));
         k.all.push(e);
@@ -341,7 +341,7 @@ export const Ai = (Base) =>
         // struck things stutter for a moment while the rest of the world carries on
         if (e.jolt > 0) {
           e.jolt -= dt;
-          if (e.kind !== 'boss') dt *= 0.12;
+          if (e.kind !== 'boss' && !e.labDummy) dt *= 0.12;
         }
         const u = e.m.mat.userData.u,
           cue = e.st === 'wind' && e.w < 0.2 && e.kind !== 'boss';
@@ -403,7 +403,16 @@ export const Ai = (Base) =>
         e.t -= dt;
         e.cd -= dt * e.sp * pace;
         if (e.fear > 0) e.fear -= dt;
-        if (e.kind === 'boss') this.bossThink(e, dt, d, ang, go);
+        // Let bleeds, debuffs and impact poses run on a training dummy.
+        // Only its locomotion and decisions are suspended.
+        if (e.labDummy) {
+          e.st = 'rest';
+          e.x = e.hx;
+          e.z = e.hz;
+          e.vx = e.vz = e.vy = e.y = e.kb = 0;
+          e.face = ang;
+          e.stun = Math.max(0, e.stun - dt);
+        } else if (e.kind === 'boss') this.bossThink(e, dt, d, ang, go);
         else if (e.broke > 0) {
           e.broke -= dt;
           turn = 0;
@@ -460,11 +469,11 @@ export const Ai = (Base) =>
         if (e.dead) continue;
         const kv = e.kb > 0 ? Math.hypot(e.vx, e.vz) : 0;
         const rushing = e.kind === 'keeper' && e.st === 'charge';
-        if (!rushing) this.jostle(e, kv);
+        if (!rushing && !e.labDummy) this.jostle(e, kv);
         if (e.kb > 0) e.kb -= dt;
         // a champion thrown into the crowd bowls it over
         if (kv > 7.5 && this.mob.length) this.shove(e.x, e.z, e.r + 0.9, 8);
-        if (!rushing) {
+        if (!rushing && !e.labDummy) {
           if (kv > 5.5 && !e.dead) this.crash(e, kv);
           else if (e.st === 'charge' && e.kind !== 'stall') this.gore(e);
           else w.clampPos(e, e.r);
@@ -525,7 +534,7 @@ export const Ai = (Base) =>
             e.x += (X / l) * k;
             e.z += (Z / l) * k;
             // a thrown body takes others with it
-            if (kv > 7.5 && !(f.kb > 0) && f.kind !== 'boss' && !f.elite) {
+            if (kv > 7.5 && !(f.kb > 0) && f.kind !== 'boss' && !f.elite && !f.labDummy) {
               f.vx += e.vx * 0.6;
               f.vz += e.vz * 0.6;
               f.kb = 0.35;
@@ -828,10 +837,10 @@ export const Ai = (Base) =>
           if (e.pillars) releasePillars(this, e);
           else {
             this.near(e.x, e.z, 10, (f) => {
-              if (f.kind !== 'candle' && f.kind !== 'boss' && !f.enter) {
+              if (f.kind !== 'candle' && f.kind !== 'boss' && !f.labDummy && !f.enter) {
                 // The blessing still heals, but a Broken champion cannot
                 // regain its shield before the execution window closes.
-                if (!(f.broke > 0)) f.shield = Math.max(f.shield, Math.min(f.max * 0.35, 90 * D.scaleHp(this.threat)));
+                if (!(f.broke > 0)) f.shield = Math.max(f.shield, Math.min(f.max * 0.35, 90 * D.scaleHp(this.threat) * (this.labScale ?? 1)));
                 f.hp = Math.min(f.max, f.hp + f.max * 0.08);
                 f.emp = 6;
                 if (!f.weak) this.fx.burst(f.x, 1, f.z, 6, [0xffd070, 0xffffff], 3, { vy: 3 });

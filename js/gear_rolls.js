@@ -8,6 +8,7 @@ import { buildAt } from './loadouts.js';
 import { gearIndex, draftGear, canStage, stagePiece, saveDrafts } from './build_draft.js';
 import { gearCheckpoint } from './inventory.js';
 import { wanted, matchesRoll } from './wanted.js';
+import { pathId, savedPath } from './paths.js';
 
 const hits = ['fissure', 'whirl', 'leap', 'chain', 'night'];
 export const ROLL_GOALS = {
@@ -36,10 +37,11 @@ function suggestions(stock, index, goal, wantedOnly, finds) {
   if (index !== null && !draft) return null;
   if (draft && Object.keys(draft.issues).length) return { reason: 'Choose replacements for missing or duplicate items in Edit gear first.' };
   const outfit = Object.freeze({
+    job: hero.job, ...savedPath(hero, build || hero),
     gear: Object.freeze({ ...(draft?.original || hero.gear) }), talents: draft?.talents || hero.talents,
     mods: build?.mods || hero.mods, socket: build ? build.socket : hero.socket,
   });
-  const stats = gear => statsOf(gear, outfit.talents, hero.lvl);
+  const stats = gear => statsOf(gear, outfit.talents, hero.lvl, outfit);
   const measure = st => hits.includes(goal) ? skillPreview(st, goal, outfit.mods[goal]).hit : st[goal];
   const before = stats(outfit.gear), start = measure(before);
   if (!Number.isFinite(start)) return null;
@@ -72,7 +74,7 @@ function suggestions(stock, index, goal, wantedOnly, finds) {
       if (lastChange === slot) break search;
       const variants = groups.get(slot);
       // Small groups cost less to evaluate directly.
-      const evaluate = variants.length > 8 && compareCopies(picks, slot, outfit.talents, hero.lvl);
+      const evaluate = variants.length > 8 && compareCopies(picks, slot, outfit.talents, hero.lvl, outfit);
       let best = outfit.gear[slot], top = -Infinity, worth = -Infinity;
       for (const candidate of variants) {
         const st = evaluate ? evaluate(candidate) : stats({ ...picks, [slot]: candidate });
@@ -111,7 +113,7 @@ export function buildUpgrades(hero, pickup, finds) {
     }
     // Builds that differ only in their skill forms or fragment have the
     // same gear score. Rate their slots once and retain every build name.
-    const signature = JSON.stringify([build.gear, build.stars]);
+    const signature = JSON.stringify([build.gear, build.stars, pathId(hero, build)]);
     if (!seen.has(signature)) {
       const best = suggestions(stock, build.index, 'worth', false)?.rows || [];
       // The best of one voyage can still be useful to a saved outfit

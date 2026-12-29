@@ -36,25 +36,33 @@ class Vow {
   after(delay, fn) {
     this.q.after(delay, () => { if (this.q.vow === this) fn(); });
   }
-  spent(n, red, at) {
+  spent(n, red, at, suit) {
     const { q } = this, { time, st } = q.g;
     if (this.id === 'cantor') {
+      // A new singer refreshes the choir without shortening time already
+      // earned from the Belfry. The four-piece compass shares this clock.
+      const until = Math.max(time + 6, this.voices ? this.until : 0);
+      q.garb?.invite(n, suit, until);
       logPath(q.g, 'cantor', 'setup', Math.min(n, 3 - this.voices));
       this.singers = Math.min(3, this.voices + n);
-      this.until = time + 6;
+      this.until = until;
     } else if (this.id === 'martyr' && (!q.count || red)) {
       logPath(q.g, 'martyr', 'setup');
       this.relic = { ...point(at), red: !!red, r: 3.5 * Math.sqrt(1 + st.area), until: time + 5 };
+      if (q.garb && suit === q.garb.token) q.garb.relic = this.relic;
     }
   }
   // One singer and at most one extra beat per physical attack. Keep the
   // original cadence even if the hit crossed a whole wave of enemies.
   get voices() { return this.until > this.q.g.time ? this.singers : 0; }
   get beat() { return this.rank >= 2 && this.voices ? 1 : 0; }
-  swing(a, mark) {
-    if (this.voices) this.answer(a, point(mark?.foe || a.contact.foe));
-    if (this.relic) this.breakRelic(a);
-    if (mark && this.id === 'inquisitor') this.sentence(a, mark);
+  swing(a, mark, writing) {
+    if (this.voices && !this.q.garb?.walking) this.answer(a, point(mark?.foe || a.contact.foe));
+    if (this.relic && !this.q.garb?.rolling) this.breakRelic(a.contact.charged);
+    if (mark && this.id === 'inquisitor') {
+      if (writing) this.write(mark);
+      else this.sentence(mark, a.contact.charged);
+    }
   }
   answer(a, at) {
     const { q, rank } = this, { time, p, st } = q.g;
@@ -66,6 +74,7 @@ class Vow {
     };
     this.singers--;
     logPath(q.g, 'cantor', 'payoff');
+    q.garb?.send(at);
     call(false);
     if (rank >= 4 && a.gleam) this.after(.18, () => call(true));
     if (rank < 3) return;
@@ -85,9 +94,9 @@ class Vow {
       }
     });
   }
-  breakRelic(a) {
+  breakRelic(charged, rolled = false) {
     const { q, relic, rank } = this, { p, st, time } = q.g;
-    if (relic.until <= time || gap(p, relic) > relic.r) return;
+    if (relic.until <= time || (!rolled && gap(p, relic) > relic.r)) return;
     this.relic = null;
     logPath(q.g, 'martyr', 'payoff');
     // Check the low-life threshold before paying out Stigmata.
@@ -97,8 +106,9 @@ class Vow {
     q.view.shatter?.(relic);
     q.area(relic, relic.r, relic.red ? 3.4 : 2.1, hit, null, blood ? e => q.g.bleed(e) : null);
     if (rank >= 2) q.g.mend(st.life * (relic.red ? .1 : .04));
-    if (rank >= 3 && a.contact.charged) q.earn();
+    if (rank >= 3 && charged) q.earn();
     if (blood) hasten(p, 'roar', 2);
+    q.garb?.shatter(relic);
     if (repeat) {
       restoreDodge(st, p);
       this.after(.7, () => {
@@ -109,28 +119,37 @@ class Vow {
   }
   // Only the primary rite, shade or peal can supply evidence. In an area
   // select one witness after every ward, kill and interception is resolved.
-  proof(foe, shade) {
+  proof(foe, shade, suit) {
     const { q } = this;
     if (!foe || foe.dead) return;
-    if (!q.witness && shade) this.accuse(foe);
-    if (q.witness === foe && !(q.curse.proofs >= 3)) {
-      logPath(q.g, 'inquisitor', 'setup');
-      q.curse.proofs = (q.curse.proofs || 0) + 1;
-    }
+    if (!q.witness && shade) this.accuse(foe, suit);
+    if (q.witness !== foe) return;
+    // A delayed shade paid for in another outfit may still hit, but
+    // cannot write letters or charge the case opened by a new suit.
+    if (q.garb && q.curse.suit === q.garb.token && suit !== q.garb.token) return;
+    const added = this.write(q.curse);
+    q.garb?.deliver(q.curse, added);
   }
-  accuse(foe) {
-    this.q.curse = { foe, borrowed: true, until: this.q.g.time + 6 };
+  write(mark) {
+    if (mark.proofs >= 3) return false;
+    logPath(this.q.g, 'inquisitor', 'setup');
+    mark.proofs = (mark.proofs || 0) + 1;
+    return true;
+  }
+  accuse(foe, suit) {
+    this.q.curse = { foe, borrowed: true, until: this.q.g.time + 6, suit };
     this.q.view.accuse(foe);
   }
-  sentence(a, mark) {
+  sentence(mark, charged) {
     const { q, rank } = this, { p, st } = q.g;
-    const proofs = Math.min(3, (mark.proofs || 0) + (rank >= 4 && a.contact.charged ? 1 : 0));
+    const proofs = Math.min(3, (mark.proofs || 0) + (rank >= 4 && charged ? 1 : 0));
     if (!proofs) return;
     logPath(q.g, 'inquisitor', 'setup', proofs - (mark.proofs || 0));
     logPath(q.g, 'inquisitor', 'payoff');
     const at = point(mark.foe), r = 3.7 * Math.sqrt(1 + st.area);
     const hit = { src: 'chain', credit: 'inquisitor', proc: 1, guard: 2 };
     q.area(at, r, proofs * 1.45, hit);
+    q.garb?.judge(mark, at, proofs);
     if (rank >= 3 && proofs >= 2) {
       restoreDodge(st, p);
       hasten(p, 'chain', 3);
@@ -141,7 +160,7 @@ class Vow {
       q.area(at, r, 2.8, hit, null, e => {
         if (!e.dead && (!nearest || gap(e, at) < gap(nearest, at))) nearest = e;
       });
-      if (nearest && !q.witness) this.accuse(nearest);
+      if (nearest && !q.witness) this.accuse(nearest, mark.suit);
     });
   }
   update() {

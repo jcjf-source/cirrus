@@ -1,6 +1,8 @@
 // Derive the same permanent sheet for worn gear, one candidate or a saved
 // build. Never swap the live character just to get a comparison.
-import { SETS, ORDER, SKILLS, STAT, MYTHICS, TALENTS, itemLines, levelStats, statsOf, temperMul, armourAt, className, weaponName } from './data.js';
+import { setsFor, ORDER, SKILLS, STAT, MYTHICS, TALENTS, itemLines, levelStats, statsOf, temperMul, armourAt, className, weaponName } from './data.js';
+import { setMatches } from './set_catalogue.js';
+import { wornSets } from './set_labels.js';
 import { SIGNATURES } from './spoils.js';
 import { pathId, pathOf, pathRank, techniqueId } from './paths.js';
 import { fragmentInfo, omenName } from './fragments.js';
@@ -46,7 +48,7 @@ function breakdown(hero, stats) {
   add('crit', className(hero), base.crit);
   add('critd', 'Base multiplier', 1.5 + base.critd, '×');
   for (const item of Object.values(hero.gear)) {
-    for (const line of itemLines(item)) {
+    for (const line of itemLines(item, stats.sets[item.set] || 0, hero)) {
       if (line.k) {
         const suffix = line.kind === 'imp' ? ' · base' : line.kind === 'trophy' ? ' · trophy' : '';
         add(line.k, item.name + suffix, line.v);
@@ -58,8 +60,8 @@ function breakdown(hero, stats) {
       (byKey.dmg ??= []).unshift({ from: item.name + ' · ' + (hero.job === 'gladiator' ? 'blade' : weaponName(hero).toLowerCase()), text });
     }
   }
-  for (const set of SETS) for (const row of set.rows) {
-    if (stats.sets[set.id] >= row.n) collect(row.st, set.name + ' (' + row.n + ')');
+  for (const set of setsFor(hero)) for (const row of set.rows) {
+    if (stats.sets[set.id] >= row.n && setMatches(set, hero)) collect(row.st, set.name + ' (' + row.n + ')');
   }
   for (const k of Object.keys(hero.talents)) collect(TALENTS[k].st, TALENTS[k].name);
   if (stats.reserved) add('life', TALENTS.dK.name + ' · reserved', -stats.reserved);
@@ -81,10 +83,10 @@ export function activePowers(hero, stats) {
       add('myth.' + it.myth, myth.name, myth.text);
     }
     if (it.trophy) add('trophy.' + it.trophy.boss + '.' + it.trophy.roll, it.name,
-      itemLines(it).filter(line => line.kind === 'trophy').map(line => line.text).join(' · '));
+      itemLines(it, 0, hero).filter(line => line.kind === 'trophy').map(line => line.text).join(' · '));
   }
-  for (const set of SETS) for (const row of set.rows) {
-    if (stats.sets[set.id] >= row.n) add(set.id + '.' + row.n, set.name + ' (' + row.n + ')', row.text);
+  for (const set of setsFor(hero)) for (const row of set.rows) {
+    if (stats.sets[set.id] >= row.n && setMatches(set, hero)) add(set.id + '.' + row.n, set.name + ' (' + row.n + ')', row.text);
   }
   for (const k of Object.keys(hero.talents)) {
     const t = TALENTS[k];
@@ -98,8 +100,8 @@ export function activePowers(hero, stats) {
   return rows;
 }
 
-export function heroSheet(hero, threat) {
-  const s = statsOf(hero.gear, hero.talents, hero.lvl);
+export function heroSheet(hero, threat, field = 1) {
+  const s = statsOf(hero.gear, hero.talents, hero.lvl, hero);
   const byKey = breakdown(hero, s);
   const skills = Object.fromEntries(ORDER.map(key => {
     const id = hero.mods[key], ability = SKILLS[key];
@@ -126,8 +128,10 @@ export function heroSheet(hero, threat) {
   row(offence, 'area', 'Area bonus');
   row(defence, 'life', 'Maximum life', s.life, '', s.fourth ? 'The Fourth Voice reserves 25% after all life bonuses.' : 'Flat bonuses apply before percentage bonuses.');
   row(defence, 'armour', 'Armour', s.armour, '', s.naked ? 'Naked to the Sky removes all armour.' : '');
-  row(defence, 'reduction', 'Armour reduction', s.armour / (s.armour + armourAt(threat)), '%',
-    'At Threat ' + (threat + 1) + ', ' + Math.round(armourAt(threat)) + ' armour halves a hit. Other defences apply separately.');
+  const half = armourAt(threat) * field;
+  row(defence, 'reduction', 'Armour reduction', s.armour / (s.armour + half), '%',
+    (field > 1 ? 'With enemy scaling, ' : 'At Threat ' + (threat + 1) + ', ') +
+      Math.round(half).toLocaleString('en-GB') + ' armour halves a hit. Other defences apply separately.');
   row(defence, 'evade', 'Evade chance', s.evade, '%', 'Capped at 35%.');
   row(defence, 'loh', 'Life per hit', s.loh, '', 'Direct hits only. During bosses, hit healing and regeneration share a 5% life reserve that refills by 2% of maximum life per second.');
   row(defence, 'recovery', 'Life per second', s.regen + (s.regenp || 0) * s.life, '', 'Shares the boss healing limit with life per hit. Duskwater and healing on kills are separate.');
@@ -156,5 +160,6 @@ export function heroSheet(hero, threat) {
   row(bonus, 'bleedc', 'Bleed chance');
   row(bonus, 'bleedm', 'Bleed damage bonus');
   row(bonus, 'thorns', 'Thorns', s.thorns, '%', 'Weapon damage to nearby foes when struck.');
-  return { groups, skills, byKey, powers: activePowers(hero, s) };
+  const suits = wornSets(hero).filter(row => row.set.path);
+  return { groups, skills, byKey, powers: activePowers(hero, s), suits, worth: s.worth };
 }

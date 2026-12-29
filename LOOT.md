@@ -1,6 +1,14 @@
-# Gladiator equipment
+# Equipment and set rewards
 
-One base can support an ordinary drop, a rare, a mythic, a set piece and several boss trophies. The campaign has **36 bases, four sets and ten trophy sources**. [Practice](README.md#practice-and-artwork) includes all 66 sources. The base supplies its name, silhouette and innate stats. The roll, forge and powers change how the item plays.
+One base can support an ordinary drop, a rare, a mythic, a set piece and several boss trophies. Each class has **36 bases, four realm sets and six path sets**. Ten trophy sources are in the campaign. [Practice](README.md#practice-and-artwork) includes all 66 sources. The base supplies its name, silhouette and innate stats. The roll, forge and powers change how the item plays.
+
+## Path sets
+
+The [18 path sets](PATH_SETS.md) supply 72 named pieces. Each class sees the six belonging to its three paths. The thresholds are two, three and four pieces. Stats stay on the item after a path change. Its special effects sleep until you switch back. Every paired set shares exactly one slot with its partner, so a complete set can mix with the first two bonuses of its partner.
+
+Use **Gear → Path sets** to see the exact slots, compare copies, preview an outfit or equip pieces you own. **Pin missing** tracks pieces in your worn gear, bag and hold. **Show route** opens the Firmament. Complete the marked stops on the Shelf or in the Orchards in any order, under either sun. Each matching clear awards the named piece in addition to the normal rewards. A whole set clears its pin on completion. Pin a single item to keep earning new rolls on repeat clears. Each hero has one pin.
+
+The [normal drop table](js/drop_table.js) reserves 18% of its rare rolls for realm sets and the next 6% for the active path’s pair. When pieces are missing, the path roll draws from the missing pool 60% of the time and the whole pool otherwise. A fixed slot narrows both pools. The [guaranteed hunt](js/set_hunts.js) works independently of these rolls.
 
 ## Champion prizes
 
@@ -155,7 +163,7 @@ The optional build list travels in the existing version 2 save and crew export. 
 
 ## What needs art
 
-All four Gladiator sets and the three blades below have their own models, icons and reference sheets. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only.
+The four original Gladiator realm sets and the three blades below have their own models, icons and reference sheets. Use the current hand positions and blade length as the attachment reference. [Practice](http://localhost:8000/?dev=pascal) → **Practice** → **I** → **Inspect** shows the in-game outfit from three angles and the blade on its own. The two selectors in Practice change the mannequin only.
 
 | Priority | Sword base | Current shape | Production status |
 |---|---|---|---|
@@ -165,7 +173,7 @@ All four Gladiator sets and the three blades below have their own models, icons 
 
 The Arena Slab, Crescent Reaver and Thorned Flamberge already have different shapes. Two Arena Slabs can play very differently. Pascal’s trades life for boss damage while Oria’s trades life for attack speed. Both keep the same grip and blade. Rarity affects the metal and edge. Inspect renders the current sword. Gear, the chart and pickup notifications use the matching painted icons.
 
-All 14 set pieces have distinct inventory icons. The local archive keeps the four set turnarounds under `concept-art/hero/` and the three sword sheets under `concept-art/items/`. The [art checklist](ART_DIRECTION.md#art-agent-checklist-for-vigil-and-the-butcher) links each new painting to its item.
+All 14 realm pieces have distinct inventory icons. The new path sets use [individual illustrations](js/set_art.js), [crests](js/set_crests.js) and [colour schemes](js/regalia.js) on the existing armour rigs. The local archive keeps the four set turnarounds under `concept-art/hero/` and the three sword sheets under `concept-art/items/`. The [art checklist](ART_DIRECTION.md#art-agent-checklist-for-vigil-and-the-butcher) links each new painting to its item.
 
 | Set | Visible pieces | Icon-only pieces | Current full-set finish |
 |---|---|---|---|
@@ -176,7 +184,7 @@ All 14 set pieces have distinct inventory icons. The local archive keeps the fou
 
 The Condemned has a painted helm, chest and boots with moving chains, plus its own sword, Condemned Man’s Answer. Slots outside the set retain the wearer’s existing equipment. The last piece activates the set’s trim, cape and waistcloth colours, even if that piece is jewellery. Removing any piece restores the normal colours. There is no full-body mesh per combination. The pit's chest has no mantle, so his back shows (`bare` in [hero.js](js/hero.js)), and none of the waistcloth, because its suit has rags of its own (`cloth`). The other two base chests hang a longer mantle from under the collar (`hang`). `BUILD` in the same file makes every suit leaner than it was sculpted, all by the same amount, so that any piece still fits any other.
 
-## Featured set rewards
+## Featured realm set rewards
 
 Each branch duel guarantees one piece on the crew’s first win, with either sun choice. After that, the duel pays a piece on 40% of ordinary clears or 60% of Relit clears. Other campaign sites offer the same 60% chance only when Relit. The bonus fills a missing slot if possible. Normal drops and deathless trophies are separate.
 
@@ -185,9 +193,9 @@ Each branch duel guarantees one piece on the crew’s first win, with either sun
 | Asset | Current coverage | Where to hook it up |
 |---|---|---|
 | Weapon silhouettes | Six base profiles and one set blade | [Blade geometry](js/sword.js) and [guards and grips](tools/swords.mjs). The blade runs up +Y with the cutting edge across X. `swordLook` in [items.js](js/items.js) selects the model independently of the saved base. [Gear](js/gear.js) fetches the painted models on demand. |
-| Wearable armour | Three painted base looks per slot (Pit Gladiator, Duskborn Champion, Eclipse Sovereign) plus painted pieces from all four sets | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
+| Wearable armour | Three painted base looks per slot (Pit Gladiator, Duskborn Champion, Eclipse Sovereign) plus painted pieces from all four realm sets | [Hero](js/hero.js) assembles the four slots on the Gladiator skeleton. [Regalia](js/regalia.js) maps set pieces to the current looks and sets the colours. |
 | Jewellery | Five ring and five amulet icons | [Icons](js/icons.js) cover every piece. The full Storm set also shows the ring on the Gladiator. |
-| Painted icons | 54 paintings covering 36 bases, 14 set pieces and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Named blades use the `icon` in [items.js](js/items.js). Other items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
+| Painted icons | 54 paintings covering 36 bases, 14 realm pieces and four mythic overrides | `art/ui/item-<slot>-<index>.webp`. Named blades use the `icon` in [items.js](js/items.js). Other items use their saved base index. A missing sword icon falls back to its shared blade profile. Sets can override each slot independently. Existing mythic overrides are Crown, Grasp, Wing and Heart. |
 
 Keep each slot’s base entries in order. Saves use `slot` and `base` together. Append new entries and map any new shape to an available model before enabling it. A trophy stores the encounter ID and rolled percentage. Keep the [target table](js/trophies.js) stable for released saves.
 

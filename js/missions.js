@@ -7,6 +7,7 @@ import { solveLocal, closeSite } from './secret_sites.js';
 import { sfx } from './audio.js';
 import { fountainWave } from './shelf.js';
 import { CHAIN_YARD, TRAINING_ROUNDS, PACKS, packName, championKind, championTrait } from './practice.js';
+import { startLabCourt, updateLabCourt } from './lab_targets.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -33,6 +34,7 @@ function train(g, o) {
 export const Missions = (Base) =>
   class extends Base {
     arriveAtCourt(B) {
+      if (this.practice?.lab?.target && this.s.length === 0 && startLabCourt(this, B)) return;
       if (this.s.boss) {
         if (this.run && !this.run.ebb) {
           this.tip('descent', 'Break the Tide on the middle island first.');
@@ -136,6 +138,7 @@ export const Missions = (Base) =>
     }
     updateEncounter(dt) {
       super.updateEncounter(dt);
+      if (this.objective?.lab) return updateLabCourt(this);
       if (this.objective) tendSite(this, this.objective, dt);
       if (this.p.dead || this.bossDead) return;
       if (this.run) this.updateDescent();

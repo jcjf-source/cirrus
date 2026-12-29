@@ -173,15 +173,20 @@ export function approachLength(c, node) {
   return node.boss ? lengths.duel : lengths.mission;
 }
 
-export function voyage(c, hero, node, tier, relight, seed = 1 + Math.floor(Math.random() * 1e9)) {
-  node = NODES[node?.id];
-  if (!node || gate(c, node)) return null;
-  const omens = node.omens.slice(), descent = node === DESCENT;
-  tier = Math.max(0, Math.min(descent ? hero.depth : hero.best, Math.floor(tier) || 0));
-  if (relight && !descent) {
+export function voyageOmens(node, relight) {
+  const omens = node.omens.slice();
+  if (relight && node !== DESCENT) {
     const extra = TROPHIES[node.boss]?.omen || realmById[node.realm].omens.find((o) => !omens.includes(o));
     omens.push(extra);
   }
+  return omens;
+}
+
+export function voyage(c, hero, node, tier, relight, seed = 1 + Math.floor(Math.random() * 1e9)) {
+  node = NODES[node?.id];
+  if (!node || gate(c, node)) return null;
+  const omens = voyageOmens(node, relight), descent = node === DESCENT;
+  tier = Math.max(0, Math.min(descent ? hero.depth : hero.best, Math.floor(tier) || 0));
   return {
     node: node.id, realm: node.realm, boss: node.boss || null, tier, omens, seed, pal: node.pal,
     difficulty: descent ? hero.difficulty : tier,

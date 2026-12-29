@@ -6,6 +6,7 @@ import { RIM, RIM_K } from './hero.js';
 import { hitSound, sfx, setMood, step } from './audio.js';
 import { ageActions, canBufferRoll, clearActions, consumeRoll, coolingSoon, queueAction } from './action_buffer.js';
 import { CHAIN_CAST, CHAIN_RELEASE, CHAIN_TRAVEL, dodgeTravel, drinkPortion, FULL_CHARGE, leaping, pulses, recoverSkills, releaseBlow, startDrink, swordPass, WHIRL_TAP, whirlStrike, whirlTime } from './combat_timing.js';
+import { supportLog } from './lab_trace.js';
 import { footing } from './footsteps.js';
 import { altarPaused } from './mission_status.js';
 import { rel } from './lift.js';
@@ -37,6 +38,7 @@ export const Combat = (Base) =>
     // Scripted transitions have to survive both weapon hits and indirect damage.
     // Report only the part that landed to leech, secondary effects and the HUD.
     damageFoe(e, d) {
+      if (e.labDummy) return d;
       const absorbed = Math.min(e.shield || 0, d);
       if (absorbed) e.shield -= absorbed;
       if (e.phaseFloor && d - absorbed >= e.hp - e.phaseFloor) {
@@ -62,8 +64,9 @@ export const Combat = (Base) =>
       const s = this.st,
         p = this.p;
       const chance = s.perfect && D.SKILLS[o.src] ? s.skillcrit : s.crit;
-      let crit = o.crit || (!o.dot && Math.random() < chance),
-        d = rand(s.min, s.max) * mult * swingFactor(s, o.src);
+      const rolls = this.labHits;
+      let crit = o.crit || (!o.dot && (rolls ? rolls.critical(chance) : Math.random() < chance)),
+        d = (rolls ? rolls.weapon(s.min, s.max) : rand(s.min, s.max)) * mult * swingFactor(s, o.src);
       if (p.roar > 0) d *= 1.3;
       if (crit) d *= 1.5 + s.critd;
       if (e.vuln > 0) d *= e.kind === 'boss' ? 1.5 : 1.35;
@@ -75,13 +78,15 @@ export const Combat = (Base) =>
       const shield = e.shield, lowTarget = finishing(e);
       d = this.damageFoe(e, d);
       if (!d) return;
+      // Report the blow before any on-contact bonuses it releases. An
+      // immediate follow-up can change this target's remaining life too.
+      this.report?.strike(this.s, e, d, crit, o, s, p, lowTarget);
       // A repeated strike meets its own target's guard exactly once.
       if (o.bellSwing) this.bell.connect(o.bellSwing, e, swingPower);
       if (o.arena) arenaContact(this, o.arena, e);
       if (o.judgement) judge(this, o.judgement, e);
       if (p.arena?.attempt?.judgement && (o.arena?.id === 'attack' || (o.src === 'execute' && o.floor)))
         claimJudgement(this, e);
-      this.report?.strike(this.s, e, d, crit, o, s, p, lowTarget);
       if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
       this.num(e, d, shield >= d ? 'ward' : crit ? 'crit' : o.dot ? 'dot' : '');
@@ -98,7 +103,7 @@ export const Combat = (Base) =>
         l = Math.hypot(dx, dz) || 1,
         big = e.kind === 'boss',
         wt = WEIGHT[e.kind] || 1,
-        kn = ((o.knock ?? 4) * (big ? 0 : e.elite && !(e.broke > 0) ? 0.35 : 1)) / wt;
+        kn = ((o.knock ?? 4) * (big || e.labDummy ? 0 : e.elite && !(e.broke > 0) ? 0.35 : 1)) / wt;
       if (!o.dot) {
         // blows push along the sweep of the blade as well as straight back
         const sd = (o.side || 0) * 0.65,
@@ -129,7 +134,7 @@ export const Combat = (Base) =>
         e.kz = (e.kz || 0) + (dz / l) * 5.5 * hv * (big ? 0.12 : e.elite ? 0.5 : 1);
         e.sqv = (e.sqv || 0) + (big ? 1 : 4) * hv;
         const up = o.lift || (e.y > 0.25 ? 3.2 : 0); // anything already in the air stays there a little longer
-        if (up && !big && (!e.elite || e.broke > 0) && e.kind !== 'wisp') {
+        if (up && !big && !e.labDummy && (!e.elite || e.broke > 0) && e.kind !== 'wisp') {
           e.vy = Math.max(e.vy || 0, up / Math.sqrt(wt));
           e.y = Math.max(e.y || 0, 0.01);
           e.stun = Math.max(e.stun, 0.55);
@@ -213,7 +218,7 @@ export const Combat = (Base) =>
       if (p.dead) return;
       const prior = p.hp;
       p.hp = Math.min(this.st.life, p.hp + v);
-      if (this.report?.result === 'live') this.report.healing += Math.max(0, p.hp - prior);
+      if (this.report?.result === 'live') supportLog(this.report).healing += Math.max(0, p.hp - prior);
       if (!quiet) this.num({ x: p.x, z: p.z }, '+' + Math.round(v), 'heal');
     }
     cancel(e) {
@@ -479,11 +484,15 @@ export const Combat = (Base) =>
       const lethal = boss && D.lethalMove(boss.who, move);
       const guard = p.arena && d > 0 && !lethal && !src?.self && !src?.omen ? arenaGuard(this) : 1;
       if (safe) return false;
+      // Scale once after identifying the move's native force. A fragment
+      // paid in the hero's own life already scales with their equipment.
+      const field = this.labScale ?? 1;
+      if (!src?.self && !lethal) d *= field;
       d *= D.telegraphScale(telegraph, this.s.first);
       const raw = lethal ? Math.max(s.life, d) : boss ? D.bossImpact(d, s.life, power) : d;
       if (lethal) d = raw;
       else {
-        d *= 1 - s.armour / (s.armour + D.armourAt(this.threat));
+        d *= 1 - s.armour / (s.armour + D.armourAt(this.threat) * field);
         if (boss) d = D.bossImpact(d, s.life, power);
         if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
         if (s.eclipse && lowLife(s, p)) d *= 0.8;
@@ -546,7 +555,7 @@ export const Combat = (Base) =>
     perfect() {
       const p = this.p;
       if (p.act.clean || p.cleanT > 0) return;
-      if (this.report?.result === 'live') this.report.perfects++;
+      if (this.report?.result === 'live') supportLog(this.report).perfects++;
       p.act.clean = true;
       if (p.arena) arenaPerfect(this);
       p.cleanT = 0.9;
@@ -716,7 +725,7 @@ export const Combat = (Base) =>
       if (interrupted?.guardFx) this.fx.kill(interrupted.guardFx);
       if (interrupted?.id === 'execute' && !interrupted.fired && interrupted.extension > 0 && !interrupted.tgt.dead)
         interrupted.tgt.broke = Math.max(0, interrupted.tgt.broke - interrupted.extension);
-      if (this.report?.result === 'live') this.report.dodges++;
+      if (this.report?.result === 'live') supportLog(this.report).dodges++;
       if (this.st.motion) this.report?.starLog?.roll(p.dodges);
       p.dodges--;
       consumeRoll(p);
@@ -1097,12 +1106,13 @@ export const Combat = (Base) =>
         if (md === 'crossroads') crossroads(this, a);
         else if (md === 'retinue') retinue(this, a);
         else if (md === 'rain') {
-          const L = this.foes.filter((e) => !e.dead && Math.hypot(e.x - p.x, e.z - p.z) < 13).sort(() => Math.random() - 0.5);
+          const rain = this.labHits?.rain ?? rand;
+          const L = this.foes.filter((e) => !e.dead && Math.hypot(e.x - p.x, e.z - p.z) < 13).sort(() => rain() - 0.5);
           for (let k = 0; k < 7; k++)
             this.after(k * 0.13, () => {
               const e = L[k % (L.length || 1)],
-                q = e && !e.dead ? e : { x: x + rand(-4, 4), z: z + rand(-4, 4) };
-              this.skySword(q.x + rand(-0.5, 0.5), q.z + rand(-0.5, 0.5), 2.4, 3 * ar ** 0.5, nightPower('rain'), 0.32, a);
+                q = e && !e.dead ? e : { x: x + rain(-4, 4), z: z + rain(-4, 4) };
+              this.skySword(q.x + rain(-0.5, 0.5), q.z + rain(-0.5, 0.5), 2.4, 3 * ar ** 0.5, nightPower('rain'), 0.32, a);
             });
         } else if (md === 'hole') {
           this.fx.pool(x, z, 6.4 * ar, 1.7);
@@ -1110,7 +1120,7 @@ export const Combat = (Base) =>
           this.tasks.push((dt) => {
             l -= dt;
             this.near(x, z, 9 * ar, (e) => {
-              if (e.kind === 'boss') return;
+              if (e.kind === 'boss' || e.labDummy) return;
               const dx = x - e.x,
                 dz = z - e.z,
                 d = Math.hypot(dx, dz) || 1,
@@ -1223,7 +1233,7 @@ export const Combat = (Base) =>
           if (single && !e.dead) this.bleed(e);
           else if (md === 'barbed' && !e.dead) e.bleed = 4;
           this.onCaught(e, md);
-          if (e.kind === 'boss' || e.dead) return;
+          if (e.kind === 'boss' || e.labDummy || e.dead) return;
           const a = round ? Math.atan2(e.x - p.x, e.z - p.z) : f + (i - (got.length - 1) / 2) * 0.22;
           let l = 0.2;
           this.tasks.push((dt) => {
@@ -1387,7 +1397,7 @@ export const Combat = (Base) =>
             r = (wheel ? 2.15 : 3.15) * (1 + s.area) * grow;
           if (a.mod === 'pull')
             this.near(p.x, p.z, r + 4, (e) => {
-              if (e.kind === 'boss' || (e.kind === 'hart' && e.st === 'charge')) return;
+              if (e.kind === 'boss' || e.labDummy || (e.kind === 'hart' && e.st === 'charge')) return;
               const dx = p.x - e.x,
                 dz = p.z - e.z,
                 d = Math.hypot(dx, dz) || 1;
@@ -1410,7 +1420,7 @@ export const Combat = (Base) =>
             this.near(centre.x, centre.z, r, e => this.hit(e, power, { src: 'whirl', arena: a,
               credit: wheel ? a.mod : undefined, knock: a.mod === 'pull' ? 0 : 1.6, gem: a.gem, debt: a.debt }));
             if (a.mod === 'blades' && a.n % 2 === 0) {
-              const f0 = rand(TAU);
+              const f0 = (this.labHits?.blades ?? rand)(TAU);
               for (let k = 0; k < 3; k++) this.blade(f0 + (k * TAU) / 3, a);
             }
           }

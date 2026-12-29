@@ -1,7 +1,7 @@
 // An attempt keeps only counts and amounts. The same hit may qualify
 // for several stars. Never infer extra damage by reversing a multiplier:
 // shield breaks, executions and phase floors would all bias that number.
-import { SKILLS } from './data.js';
+import { SKILLS, skillsFor } from './data.js';
 import { HUNT } from './hunting_skills.js';
 import { PENITENT } from './penitent_skills.js';
 import { lowLife } from './star_combat.js';
@@ -23,9 +23,9 @@ const empty = {
 export const keystones = Object.keys(empty);
 // Live attempts belong to the active page's hero. Do not label a saved
 // fourth arrow as damage mitigated or a feather as armour sacrificed.
-function freshRow(k) {
-  if (SKILLS === HUNT && (k === 'hK' || k === 'dK')) return { calls: 0, hits: 0, damage: 0 };
-  if (SKILLS === PENITENT && k === 'dK') return { voices: 0, hits: 0, damage: 0 };
+function freshRow(k, book = SKILLS) {
+  if (book === HUNT && (k === 'hK' || k === 'dK')) return { calls: 0, hits: 0, damage: 0 };
+  if (book === PENITENT && k === 'dK') return { voices: 0, hits: 0, damage: 0 };
   return { ...empty[k] };
 }
 
@@ -136,7 +136,8 @@ export function starRows(r) {
   const rows = {};
   if (r) for (const k of keystones) {
     if (r.keystones?.[k]) rows[k] = { ...r.keystones[k] };
-    else if (r.profile?.stars?.includes(k) || r.court?.profile?.stars?.includes(k)) rows[k] = freshRow(k);
+    else if (r.profile?.stars?.includes(k) || r.court?.profile?.stars?.includes(k))
+      rows[k] = freshRow(k, r.profile?.job ? skillsFor(r.profile) : SKILLS);
   }
   return rows;
 }

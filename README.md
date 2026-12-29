@@ -4,6 +4,10 @@ A dark baroque action RPG prototype among floating islands. Fight the creatures 
 
 Each class has three paths. Try any of the [nine subclasses](PATHS.md) in **Characters → Practise a path**. The campaign caps heroes at level 40. **Stars → Plan** lets you build ahead to level 200.
 
+Each path has [two four-piece sets](PATH_SETS.md). Hunt the pieces in the campaign or open **Sandbox** on the title screen. You can [test a build](SANDBOX.md) against any boss, assemble an enemy pack or time a run on a training dummy. **Characters → Test a copy** starts with your active hero’s gear, stars and skills.
+
+To compare builds, save **A**, switch outfits or change a roll, then save **B**. Choose the same timed dummy test for both builds. **Report → Timeline** shows when each build dealt damage and triggered set effects. **Load setup** restores an attempt to the editor.
+
 See the [development roadmap](ROADMAP.md), [enemy concepts by realm](ENEMIES.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
 
 ## Development and releases
@@ -21,7 +25,7 @@ The original paintings and review images live in a separate archive. To rebuild 
 Start a web server in the project root. There is no build step.
 
 ```
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 On Windows, use `python -m http.server 8000 --bind 127.0.0.1`. Open http://localhost:8000. The local server now works without internet access. It serves the same Three.js 0.170.0 and Gowun font faces as the Pages build. Opening `index.html` directly cannot load browser modules.
@@ -313,6 +317,16 @@ Times are medians in the ring, split by outcome. The final column is the median 
 
 **The Orchard Widow.** In a separate test of the Skills strategy, steering to the preferred target won five of five and cut a median of 24 strands. Chasing the body lost all five and cut 19. Leaving the stick neutral lost all five and cut 18. Attack aim stayed enabled in every case. Watch where players try to move after each cut. To repeat, pass `{ boss: 'widow', runs: 5, steer: 'target' }`, then change `steer` to `'body'` or `'neutral'`. Use a fresh Practice tab for each check.
 
+### Sandbox
+
+Open [Sandbox](http://localhost:8000/?dev=lab) to build a character at levels 1–200 and start a fight without an approach island. Only the simulation goes beyond level 40. Use **Build** for paths, outfits and stars, **Gear** for individual rolls, **Skills** for the action bar and **Encounter** for the opponent and rules. Press **G** between attempts. **Save A** and **Save B** keep the encounter fixed. **Copy link** and **Save file** include the full setup.
+
+Choose **Build → Learn** on a set to try its three-step drill. For an outfit well above the current campaign range, **Encounter → Gear reference → Use weapon Lv** scales the enemy to the selected item level. You can then swap weapons and compare their effects against the same opponent.
+
+Enable **Encounter → Frame controls** to freeze the fight with **P** and advance one frame with **.** when those keys are free. Check **Report → Timeline → Hit log** to follow the damage and set effects on each target. You can export a comparison as a CSV.
+
+Try [a close-range Marksman against Pascal](http://localhost:8000/?dev=lab&set=foxfire&mix=1&boss=pascal) or [a moving Cantor against five dummies](http://localhost:8000/?dev=lab&set=wayfarer&enemy=dummy&count=5&timer=30). The [Sandbox guide](SANDBOX.md) covers comparison reports and the roster checks.
+
 ### Practice and artwork
 
 Open [practice](http://localhost:8000/?dev) and click **Practice** for a temporary level 8 crew with the chart, fragments and both faces unlocked. Select a practice kit for your next departure, or choose **Keep gear** to retain upgrades. **Invulnerable** lets you watch attacks. Practice cannot write to the campaign save.
@@ -394,7 +408,7 @@ To inspect the [Gladiator's equipment](LOOT.md), open [Pascal practice](http://l
 
 - Set **Practice blade** to Arena Slab. Under **Practice outfit**, switch between Pit Gladiator, Duskborn Champion and Eclipse Sovereign to compare all three at the same angle. **Current outfit** restores the original preview.
 - Choose **Blade** to inspect Bellringer, Headsman’s Argument or Moonhook on its own.
-- All four sets can mix on one Gladiator. Try a Condemned helm, Vigil chest, Storm gloves and Butcher boots. The complete Storm set adds a ring. All 14 set pieces have individual inventory icons. The Condemned has moving chains and its own sword, Condemned Man’s Answer.
+- All four realm sets can mix on one Gladiator. Try a Condemned helm, Vigil chest, Storm gloves and Butcher boots. The complete Storm set adds a ring. All 14 realm pieces have individual inventory icons. **Gear → Path sets** adds six more sets for each class, with a crest for each suit and a separate icon for every piece. The Condemned has moving chains and its own sword, Condemned Man’s Answer.
 - On a normal crew, select a bag item and press **Try on** to compare without equipping it.
 
 Choose an enemy pack at the foot of the Firmament and click **Fight pack**. This takes you straight to the citadel at the selected tier with your current kit and no omens. Press **G** to replay or switch packs. These direct links start with invulnerability enabled.
@@ -461,10 +475,13 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | Dodge | Space | Dodge button |
 | Heal | V | Flask button |
 | Gear, talents, skills | I, T, K | Top buttons |
-| The Firmament | G | Menu → The Firmament |
+| The Firmament, or the editor in Sandbox | G | Menu → The Firmament, or Sandbox |
 | Pause or return | Escape | Menu or Back |
 
 ## Where things are
+
+- [Path sets](js/set_catalogue.js) collect the Gladiator, Huntsman and Penitent designs. [Hunts](js/set_hunts.js) pair each item with a stop. The [collection](js/set_book.js) uses those same routes.
+- [Sandbox](js/lab_panel.js) edits a [temporary setup](js/lab_model.js). Its [equipment](js/lab_gear.js) and [encounters](js/lab_targets.js) feed the [game runtime](js/lab_runtime.js). [Portable setups](js/lab_exchange.js) include only the recipe.
 
 | File | What it holds |
 | --- | --- |

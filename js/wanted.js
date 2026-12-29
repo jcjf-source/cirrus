@@ -1,6 +1,7 @@
 // Opt-in roll preferences per hero. Each rule stands alone. A base stat,
 // set bonus or mythic power never counts as a random affix.
 import { AFF, SLOTS, STAT, affixRange } from './items.js';
+import { pathSet } from './set_catalogue.js';
 import { copyKey, ROLL_TARGETS } from './gear_family.js';
 
 export const MAX_WANTED = 4;
@@ -26,10 +27,12 @@ export function possibleSlots(stats, needed) {
   return Object.keys(SLOTS).filter(slot => stats.filter(k => rollsOn(slot, k)).length >= needed);
 }
 
-function readRule(rule) {
+function readRule(rule, hero) {
   if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return;
   const { stats, needed, slot, minimum, rarity, piece } = rule;
   const target = ROLL_TARGETS.get(piece);
+  const suit = pathSet(target?.set);
+  if (hero && suit && hero.job !== suit.job) return;
   // Never turn a broken reference into a broader slot or rarity rule.
   if (piece !== undefined && (!target || slot !== target.slot || rarity !== target.rarity)) return;
   if (!Array.isArray(stats) || stats.length > MAX_WANTED || new Set(stats).size !== stats.length ||
@@ -64,13 +67,13 @@ export function wantedRules(rule) {
 const identity = r => [r.piece, r.slot, r.rarity, r.minimum, r.needed, ...[...r.stats].sort()].join('/');
 const pack = ([first, ...also]) => also.length ? { ...first, also } : first;
 
-export function readWanted(input) {
-  const first = readRule(input);
+export function readWanted(input, hero) {
+  const first = readRule(input, hero);
   if (!Array.isArray(input?.also)) return first;
   const keep = new Map();
   if (first) keep.set(identity(first), first);
   for (const raw of input.also.slice(0, MAX_RULES - 1)) {
-    const extra = readRule(raw);
+    const extra = readRule(raw, hero);
     if (extra && !keep.has(identity(extra))) keep.set(identity(extra), extra);
   }
   return pack([...keep.values()]);

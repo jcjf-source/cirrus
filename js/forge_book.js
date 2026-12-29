@@ -4,6 +4,7 @@ import { colorOf, raiseCost, SLOTS, statsOf, temperCost, TEMPER_MAX } from './it
 import { canImprove, planUpgrades, temperLimit } from './forge_plan.js';
 import { suggestUpgrades } from './forge_budget.js';
 import { comparisonRows, gearDelta, number, placeName } from './gear_compare.js';
+import { inspectPiece } from './set_labels.js';
 import { openSheet } from './stat_panel.js';
 import { glyph } from './icons.js';
 
@@ -67,8 +68,9 @@ function controls(q, level) {
     </div>`;
 }
 
-function card(ui, q, level, reviewing) {
+function card(ui, q, level, reviewing, outfit) {
   const { it, result, place, cost } = q;
+  const { set, label } = inspectPiece(outfit, it);
   const sharing = ui.g.s.builds?.filter(b => b.gear[it.slot] === it.id).map(b => b.name);
   const tags = [placeName[place], itemLevel(it), it.locked && 'Locked'].filter(Boolean);
   const raised = itemLevel(result);
@@ -79,6 +81,7 @@ function card(ui, q, level, reviewing) {
       ${reviewing ? `<span class="bill-steps">${detail.join(' + ')}</span>` : controls(q, level)}
       ${cost ? price(cost) : '<span class="bill-no-cost">—</span>'}
     </div>
+    ${set?.path ? `<p class="bill-links">${set.name} · ${label}</p>` : ''}
     ${cost && sharing?.length ? `<p class="bill-links">Saved in ${sharing.join(' · ')}</p>` : ''}
     ${cost ? `<details class="bill-facts"><summary>See stat changes</summary>
       <table class="roll-table"><thead><tr><th scope="col">${SLOTS[it.slot]}</th><th scope="col">After</th><th scope="col">Before</th></tr></thead>
@@ -92,8 +95,8 @@ export function openUpgrades(ui, { item, preset, done } = {}) {
   const original = preset ? preset.change : item ? { gear: { ...hero.gear, [item.slot]: item } } : { gear: hero.gear };
   const pieces = item ? [item] : wornPieces(original.gear);
   if (!pieces.some(it => canImprove(it, level))) return;
-  const talents = original.talents || hero.talents;
-  const stats = gear => statsOf(gear, talents, hero.lvl);
+  const outfit = { ...hero, ...original };
+  const stats = gear => statsOf(gear, outfit.talents, outfit.lvl, outfit);
   const available = Math.floor(hero.shards);
   const title = preset?.name || (item ? item.name : 'Worn outfit');
   const anyTemper = pieces.some(it => current(it) < temperLimit(it)), anyRaise = pieces.some(it => it.il < level);
@@ -153,7 +156,7 @@ export function openUpgrades(ui, { item, preset, done } = {}) {
     preview = { ...original, gear };
     const top = body.scrollTop;
     const expanded = [...list.querySelectorAll('details[open]')].map(e => e.closest('section').dataset.bill);
-    list.innerHTML = (reviewing ? changes : rows).map(q => card(ui, q, level, reviewing)).join('');
+    list.innerHTML = (reviewing ? changes : rows).map(q => card(ui, q, level, reviewing, outfit)).join('');
     for (const id of expanded) {
       const facts = list.querySelector(`[data-bill="${id}"] details`);
       if (facts) facts.open = true;
@@ -191,7 +194,7 @@ export function openUpgrades(ui, { item, preset, done } = {}) {
     e.preventDefault();
     if (broken || reviewing || !field.validity.valid) return;
     if (!initial.current(g.s, g.il())) return stale();
-    const best = suggestUpgrades({ gear: original.gear, talents, lvl: hero.lvl }, pieces, level, field.valueAsNumber);
+    const best = suggestUpgrades(outfit, pieces, level, field.valueAsNumber);
     if (!best?.cost) {
       note.textContent = 'No upgrade improves your score within this limit. Your choices are unchanged.';
       return;

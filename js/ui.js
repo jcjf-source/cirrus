@@ -6,7 +6,7 @@ import { canSever, thirdBlow, TimeCue } from './star_cues.js';
 import { playFrame } from './framing.js';
 import { placeLoot } from './loot_labels.js';
 import { championCrest, drawChampions, numberRow, repaintChampions, warmChampions } from './champion_plates.js';
-import { showNumber } from './comfort.js';
+import { brief, hitText, showNumber, HIT_GLYPHS, numericHit } from './comfort.js';
 import { pausePanel, saveNote } from './pause_panel.js';
 import { openingRetryHint, routeStatus } from './mission_status.js';
 import { saveWarnings } from './save_store.js';
@@ -16,11 +16,13 @@ import { skillPanel } from './skill_panel.js';
 import { abilityName, actionAt, barFor, positionOf } from './action_bar.js';
 import { practiceHint } from './path_coach.js';
 import { techniqueId } from './paths.js';
+import { inspectPiece } from './set_labels.js';
 import { maskGlyph } from './bell_icons.js';
 import { SOUL_LIMIT } from './penitent_skills.js';
 import { announceLevel, gearLabel, newSkill, pickupLabel, seenSkill, skillLabel } from './discovery.js';
 import { starRoom, pendingPlan } from './star_planner.js';
 import { characters } from './characters.js';
+import { openSets } from './set_book.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
 import { buildBook, buildLinks } from './build_book.js';
@@ -59,9 +61,6 @@ const $ = (s) => document.querySelector(s),
     d.innerHTML = html;
     return d;
   };
-// big numbers stay short: 12480 reads 12.5k
-const brief = (n) => (n < 1e4 ? String(Math.round(n)) : n < 1e6 ? (n / 1e3).toFixed(n < 1e5 ? 1 : 0) + 'k' : (n / 1e6).toFixed(1) + 'm');
-
 // menus sit side by side here, and in one column otherwise; style.css asks the same question
 // Only the widest layout can show the worn gear, bag and card at the same time.
 const WIDE = matchMedia('(min-width: 951px)');
@@ -220,7 +219,7 @@ class Lettering {
     this.d = Math.max(1.5, d);
     this.words = new Map();
     this.sheets = {};
-    for (const k in HAND) this.sheets[k] = this.paint(HAND[k], [...'0123456789+-.km']);
+    for (const k in HAND) this.sheets[k] = this.paint(HAND[k], [...HIT_GLYPHS]);
   }
   paint(h, parts) {
     const c = document.createElement('canvas'),
@@ -259,7 +258,7 @@ class Lettering {
   // centred on x, y at scale k
   stamp(x2d, txt, kind, x, y, k, place) {
     let sh = this.sheets[kind] || this.sheets[''],
-      word = !/^[-+]?[\d.]+[km]?$/.test(txt);
+      word = !numericHit(txt);
     if (word) {
       const id = kind + '|' + txt;
       if (this.words.size > 60) this.words.clear();
@@ -331,16 +330,7 @@ export class UI {
       this.btn[id] = b;
       this.bindBtn(b, id);
     }
-    if (game.quiver) {
-      this.arrowCount = el('planted', '', 'span');
-      this.arrowCount.setAttribute('aria-hidden', 'true');
-      this.btn.fissure.append(this.arrowCount);
-    }
-    if (game.bell) {
-      this.masks = el('souls', maskGlyph.repeat(SOUL_LIMIT) + '<i></i><i></i><i></i>', 'div');
-      this.masks.setAttribute('role', 'img');
-      $('#bars').append(this.masks);
-    }
+    this.classCounters();
     this.tollCue = new TimeCue();
     this.roarCue = new TimeCue();
     const crest = (button, key) => {
@@ -429,7 +419,7 @@ export class UI {
   }
   // true while a menu hides the island completely, so the frame loop can rest
   get covered() {
-    return !$('#panel').hidden || !$('#voyage').hidden || $('#combat-report').open || $('#walk-book').open || !!$('#field-guide')?.open;
+    return !$('#panel').hidden || !$('#voyage').hidden || $('#combat-report').open || $('#walk-book').open || !!$('#field-guide')?.open || !!$('#lab')?.open;
   }
   // sound on or off, from the title or with a key
   hush() {
@@ -451,6 +441,35 @@ export class UI {
     this.frameBounds();
   }
 
+  classCounters() {
+    this.arrowCount?.remove();
+    this.masks?.remove();
+    if (this.g.quiver) {
+      this.arrowCount = el('planted', '', 'span');
+      this.arrowCount.setAttribute('aria-hidden', 'true');
+      this.btn.fissure.append(this.arrowCount);
+    }
+    if (this.g.bell) {
+      this.masks = el('souls', maskGlyph.repeat(SOUL_LIMIT) + '<i></i><i></i><i></i>', 'div');
+      this.masks.setAttribute('role', 'img');
+      $('#bars').append(this.masks);
+    }
+  }
+  labRefresh() {
+    const g=this.g;
+    this.classCounters();
+    this.btn.fissure.removeAttribute('aria-description');
+    this.btn.fissure.classList.remove('double-peal');
+    this.btn.attack.querySelector('.art').innerHTML=skillArt('attack',g.s);
+    this.btn.attack.setAttribute('aria-label',g.quiver?'Shoot':g.bell?'Swing bell':LABEL.attack);
+    for (const key of ['_souls','_planted','_return','_third','_sever','_toll','_bottled','_l','_p','_goal']) delete this[key];
+    for (const k of D.ORDER) for (const prefix of ['technique-','st','cd','n']) delete this[prefix+k];
+    this.sel=this.skyStudy=this.starUndo=this.fitting=this.tracking=this.buildBook=null;
+    this.forging=false;
+    this.shotK='';
+    this.resetBag();
+    this.setControls(this.controls);
+  }
   /* ---------- input ---------- */
   setControls(controls) {
     this.controls = controls;
@@ -466,6 +485,7 @@ export class UI {
       b.parentElement.insertBefore(b, this.btn.dodge);
     }
     this.keyActions = keyMap(controls.keys);
+    this.labClockChanged?.();
     document.body.classList.toggle('left-pad', controls.left);
     this.frameBounds();
     for (const [id, b] of Object.entries(this.btn)) {
@@ -484,12 +504,19 @@ export class UI {
     if (g.exploring && id !== 'dodge') return;
     if (g.mode !== 'play' || g.paused || g.leaving || g.p?.dead || g.cine?.lock) return;
     audioStart();
+    if (g.labClock?.held && id !== 'flask' && !this.i.touch && this.i.seen) {
+      // A trip to the Step button crosses the arena. Keep the selected
+      // spot on the floor available while the pointer is over the clock.
+      this.pointer();
+      g.labClock.aim = this.i.ground;
+    }
     if (id === 'attack' || id === 'whirl') {
       this.held[id].add(source);
       if (this.i[id]) return;
       this.i[id] = true;
       g.press(id);
-    } else if (id === 'flask') g.flask();
+    } else if (id === 'flask' && g.labClock?.held) g.labClock.flask = true;
+    else if (id === 'flask') g.flask();
     else g.press(id);
   }
   up(id, source) {
@@ -630,6 +657,7 @@ export class UI {
         return;
       }
       if (e.target?.matches?.('input, textarea, select, [contenteditable=true]') && e.code !== 'Escape') return;
+      if (e.code === 'Space' && e.target?.closest?.('#lab-tools button')) return;
       if (e.repeat || i.keys[e.code]) {
         if (i.keys[e.code]) e.preventDefault();
         return;
@@ -643,6 +671,7 @@ export class UI {
         return;
       }
       const action = actionAt(this.g.s, this.keyActions.get(e.code));
+      if (!action && this.labClockKey?.(e.code)) return e.preventDefault();
       if (!action && e.code === 'KeyL' && this.walk) return this.walk.camera.toggle();
       if (!action && e.code === 'KeyH' && this.walk) return this.walk.toggleControls();
       if (e.code === 'Escape') {
@@ -701,6 +730,11 @@ export class UI {
       canvasPointer = this.rightAction = null;
       i.attack = i.whirl = i.secondary = false;
       clearActions(this.g.p);
+      if (this.g.labClock) {
+        this.g.labClock.queued = 0;
+        this.g.labClock.flask = false;
+        this.g.labClock.aim = null;
+      }
       this.held.attack.clear();
       this.held.whirl.clear();
       for (const b of Object.values(this.btn)) b.classList.remove('on');
@@ -712,6 +746,10 @@ export class UI {
   }
   pointer() {
     const i = this.i;
+    if (this.labClockHover && this.g.labClock?.aim && !i.touch) {
+      i.ground = this.g.labClock.aim;
+      return;
+    }
     if (i.touch || !i.seen) {
       i.ground = null;
       return;
@@ -885,7 +923,8 @@ export class UI {
   retryCost() {
     const run = this.g.report?.crown;
     const ended = run && this.g.crown?.state === 'failed' ? 'Crown Run ended at court ' + run.court + '/' + run.total + '. ' : '';
-    const cost = this.g.bossDead && this.g.s.boss
+    const cost = this.g.practice?.lab ? 'Retry this encounter or adjust your setup in Sandbox.' :
+      this.g.bossDead && this.g.s.boss
       ? ended + 'You both fell. ' + (this.g.s.trophyLost ? 'Trophy lost. ' : '') + 'Rise to collect your spoils.'
       : ended ? ended + 'Rise for an ordinary rematch. Your spoils are safe.'
       : this.g.s.trophyLost ? 'Trophy lost. A set piece can still drop. Relight the court to try again.'
@@ -929,6 +968,7 @@ export class UI {
   missionStatus() {
     const g = this.g, { run, objective, shrine, node } = g;
     if (g.cine) return '';
+    if (g.practice?.lab) return this.labStatus?.() || '';
     if (g.bossDead) {
       if (!g.s.finished || g.atShip) return '';
       return g.here === g.bossAt ? 'Airship · Head to the right edge of the court' : 'Follow the gold tip back to the airship';
@@ -1004,7 +1044,7 @@ export class UI {
     });
     this.set('_h', shownLife * 1e5 + st.life, () => {
       E.hp.style.transform = E.lag.style.transform = slide(p.hp / st.life);
-      E.hpn.textContent = `${shownLife} / ${st.life}`;
+      E.hpn.textContent = this.labNumber ? `${this.labNumber(shownLife)} / ${this.labNumber(st.life)}` : `${shownLife} / ${st.life}`;
       this.set('_low', p.hp < st.life * 0.32, (v) => $('.hp').classList.toggle('low', v));
     });
     this.set('_u', Math.round(p.um), (v) => {
@@ -1422,7 +1462,7 @@ export class UI {
         return [x, y];
       } : null;
       if (flare && !place) this.burst(this.px, this.py - rise, flare, 1 - n.t / 0.3);
-      L.stamp(c, num ? brief(n.txt) : String(n.txt), n.kind || '', this.px, this.py - rise, big * pop * small, place);
+      L.stamp(c, hitText(n.txt), n.kind || '', this.px, this.py - rise, big * pop * small, place);
     }
     this.plated?.clear();
     heroRows.clear();
@@ -1710,6 +1750,7 @@ export class UI {
     this.finishReview();
     document.activeElement?.blur();
     this.g.save();
+    if (!this.fromChart) this.labResume?.();
     if (this.fromChart) {
       const { trigger, top } = this.fromChart;
       this.fromChart = false;
@@ -1797,7 +1838,7 @@ export class UI {
   score(it) {
     const s = this.g.s,
       a = this.g.st,
-      b = D.statsOf({ ...s.gear, [it.slot]: it }, s.talents, s.lvl);
+      b = D.statsOf({ ...s.gear, [it.slot]: it }, s.talents, s.lvl, s);
     return { b, d: b.dps / a.dps - 1, l: b.life - a.life, r: b.armour - a.armour, v: this.g.worth(it) };
   }
   art(it) {
@@ -1843,7 +1884,7 @@ export class UI {
     $('#pbody').innerHTML =
       `<div class="scroll wear"><div class="doll"><div id="shot"><button id="inspect" class="quiet" aria-label="Inspect worn gear">Inspect</button></div><div class="col">${side(known.slice(0, 4))}</div><div class="col">${side([...known.slice(4), ...Object.keys(D.SLOTS).filter((k) => !known.includes(k))])}</div></div>` +
       `<div class="sum">${stat('dps', st.dps, 'damage/s')}${stat('life', st.life, 'life')}${stat('arm', st.armour, 'armour')}</div></div>` +
-      `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>
+      `<div class="scroll hold"><div class="bag-actions"><button id="loot-guide">Find loot</button><button id="path-sets" aria-haspopup="dialog">Path sets</button><button id="builds">Builds</button><button id="gear-stats">Stats</button></div>
       ${s.parcel.length || s.bag.length ? `<div class="storage-actions">
         <button id="manage-gear" class="quiet">${glyph('copies')}Manage gear</button>
         ${s.parcel.length ? `<button class="quiet" id="open-hold">${glyph('hold')}Ship’s hold (${s.parcel.length})</button>` : ''}</div>` : ''}${bagTools(this)}` +
@@ -1876,7 +1917,14 @@ export class UI {
         };
     };
     gearControls(this, on);
+    if (g.practice?.lab) {
+      $('#pbody .sift').hidden=true;
+      $('#loot-guide').textContent='Edit gear';
+      $('#loot-guide').onclick=()=>this.labGear({slot:this.sel?.slot || 'sword',item:s.bag.includes(this.sel)?this.sel:null});
+      if ($('#find-trophy')) $('#find-trophy').textContent='Edit rolls';
+    }
     $('#gear-stats').onclick = () => openSheet(g);
+    $('#path-sets').onclick = () => openSets(this);
     $('#stow-copies').onchange = e => {
       g.setStowCopies(e.target.checked);
       sfx('ui');
@@ -1913,6 +1961,10 @@ export class UI {
     };
     on('#find-trophy', () => {
       const { slot, base } = this.sel;
+      if (g.practice?.lab) {
+        this.labGear({slot,item:s.bag.includes(this.sel)?this.sel:null});
+        return false;
+      }
       this.tracking = { slot, base, kind: 'trophy' };
       this.render();
       $('#pbody').scrollTop = 0;
@@ -1972,17 +2024,16 @@ export class UI {
       .map((l) => `<p>${l.text} ${l.range ? '<small>(' + l.range.join('–') + '%)</small>' : ''}${compare(l)}</p>`).join('')}</section>`;
   }
   // powers and sets, the same on the card and at the forge
-  gifts(it) {
-    const S = D.setOf(it),
-      gear = Object.values({ ...this.g.s.gear, [it.slot]: it }),
-      n = S ? new Set(gear.filter((q) => q?.set === it.set).map((q) => q.slot)).size : 0,
-      L = D.itemLines(it, n);
+  gifts(it, info = inspectPiece(this.g.s, it), L = D.itemLines(it, info.n, this.g.s)) {
+    const { set: S, label, active } = info;
+    const gear = { ...this.g.s.gear, [it.slot]: it };
     return (
       L.filter((l) => l.kind === 'power')
         .map((l) => `<p class="myth">${l.text}</p>`)
         .join('') +
       (S
-        ? `<div class="setof"><h4>${S.name}<span>${S.pieces.map((q) => `<i class="${gear.some((w) => w?.set === it.set && w.slot === q.slot) ? 'on' : ''}" title="${q.name}">${itemArt(q.slot, q.base, null, it.set)}</i>`).join('')}</span></h4>${L.filter(
+        ? `<div class="setof"><h4>${S.name}<span>${S.pieces.map((q) => `<i class="${gear[q.slot]?.set === S.id ? 'on' : ''}" title="${q.name}">${itemArt(q.slot, q.base, null, it.set)}</i>`).join('')}</span></h4>
+          ${S.path ? `<strong class="${active ? 'good' : ''}">${label}</strong>` : ''}${L.filter(
             (l) => l.kind === 'set',
           )
             .map((l) => `<p class="${l.on ? 'on' : ''}"><b>${l.n}</b>${l.text.replace(/^\d+ worn: /, '')}</p>`)
@@ -2012,7 +2063,8 @@ export class UI {
         worn || !old || Math.abs(v) < (pct ? 0.005 : 0.05) ? '' : `<i class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '▲' : '▼'}${num(v, pct)}</i>`,
       avg = (q) => (q?.dmg ? ((q.dmg[0] + q.dmg[1]) / 2) * D.temperMul(q) : 0),
       arm = (q) => q?.arm ? Math.round(q.arm * D.temperMul(q)) : 0,
-      L = D.itemLines(it),
+      info = inspectPiece(g.s, it),
+      L = D.itemLines(it, info.n, g.s),
       list = (kind, row) => {
         const l = L.filter((q) => q.kind === kind);
         return l.length ? `<ul class="${kind}">${l.map(row).join('')}</ul>` : '';
@@ -2031,7 +2083,7 @@ export class UI {
       (l) => l.k in it.st ? '' : diff(sum(it, l.k) - sum(old, l.k), isPc(l.k)))}${list(
       'affix',
       (l) => `<li>${l.text} ${diff(sum(it, l.k) - sum(old, l.k), isPc(l.k))}${this.grade(l)}</li>`,
-    )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li class="${sum(old, k) < 0 ? 'good' : ''}">${sum(old, k) < 0 ? 'Restores' : 'Loses'} ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${tradeoffs(g.s, it, old)}${this.gifts(it)}<div class="acts">${
+    )}${lost.length ? `<ul class="lost">${lost.map((k) => `<li class="${sum(old, k) < 0 ? 'good' : ''}">${sum(old, k) < 0 ? 'Restores' : 'Loses'} ${num(sum(old, k), isPc(k))} ${D.STAT[k]?.[0] || k}</li>`).join('')}</ul>` : ''}${tradeoffs(g.s, it, old)}${this.gifts(it, info, L)}<div class="acts">${
       equipButton(g.s, it)
     }${this.canForge(it) ? `<button id="fg">${glyph('forge')}Forge</button>` : ''}${scrapButton(g.s, it, D.scrapValue(it))}</div></div>`;
   }
@@ -2045,7 +2097,8 @@ export class UI {
     const g = this.g,
       s = g.s,
       hit = this.struck, // what the last blow changed
-      L = D.itemLines(it),
+      info = inspectPiece(s, it),
+      L = D.itemLines(it, info.n, s),
       price = (c) => `<small class="${s.shards < c ? 'poor' : ''}">${glyph('shard')}${c.toLocaleString('en-GB')}</small>`,
       pay = (f, c, n, main) =>
         `<button data-f="${f}" data-k="f-${f}" class="pay ${main ? 'main' : ''}" ${s.shards < c ? 'disabled' : ''}>${n}${price(c)}</button>`,
@@ -2088,7 +2141,7 @@ export class UI {
             )
             .join('')}${it.recut ? '<p>Every swap makes the next one dearer</p>' : ''}</section>`
         : '') +
-      `<section class="lines"><h4>Imprint a mythic power <span>${learned} of ${D.MYTHICS.length} remembered</span></h4>${this.gifts(it)}${
+      `<section class="lines"><h4>Imprint a mythic power <span>${learned} of ${D.MYTHICS.length} remembered</span></h4>${this.gifts(it, info, L)}${
         D.canImprint(it)
           ? carry.length
             ? carry
@@ -2142,6 +2195,7 @@ export class UI {
     if (this.walk) return this.walk.open('map');
     if (g.mode !== 'play' || g.leaving) return;
     if (pendingPlan(this, () => this.voyage(target, startRelit))) return;
+    if (g.practice?.lab) return this.lab?.();
     this.skyStudy = this.starUndo = null;
     if (g.bossDead && !g.s.finished) {
       if (!$('#panel').hidden) this.close();

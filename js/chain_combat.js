@@ -140,7 +140,7 @@ export class Chains {
         const hit = g.hit(e, CHAIN_CUT, { src: 'fissure', credit: 'links', proc: true, arrow: true, launch: pin,
           guard: 1.35, knock: 0 });
         if (!hit) continue;
-        if (pin.mastery === q.mastery) q.mastery.cut(pin);
+        if (pin.mastery === q.mastery) q.mastery.cut(pin, e);
         if (!e.dead && pin.mastery === q.mastery && huntRank(g.s, 'gaoler') >= 2) g.bleed(e);
         g.fx.sparks(e.x, .45, e.z, 5, STEEL, 6);
         this.sound(2);

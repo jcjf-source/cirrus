@@ -2,6 +2,7 @@ import { colorOf, itemLines, scrapValue, SLOTS } from './items.js';
 import { reviewStoredScrap } from './gear_scrap.js';
 import { number, placeName } from './gear_compare.js';
 import { glyph } from './icons.js';
+import { inspectPiece } from './set_labels.js';
 
 const countText = n => n + (n === 1 ? ' piece' : ' pieces');
 
@@ -15,11 +16,13 @@ export function reviewGear(ui, items, done, finds) {
   modal.setAttribute('aria-labelledby', 'store-title');
   const $ = selector => modal.querySelector(selector);
   const rows = first.rows.map(({ it, place }, i) => {
-    const details = itemLines(it).filter(l => l.kind === 'affix' || l.kind === 'base').map(l => l.text).join(' · ');
+    const { set, label, n } = inspectPiece(hero, it);
+    const details = itemLines(it, n, hero).filter(l => l.kind === 'affix' || l.kind === 'base').map(l => l.text).join(' · ');
     return `<label class="review-row" style="--c:${colorOf(it)}">
       <input type="checkbox" data-check="${i}" checked>${ui.icon(it)}
       <span><small>${placeName[place]} · ${SLOTS[it.slot]} · Lv ${it.il}</small>
-        <b>${it.name} <em data-warn="${i}"></em></b>${details}</span>
+        <b>${it.name} <em data-warn="${i}"></em></b>
+        ${set?.path ? `<span>${set.name} · ${label}</span>` : ''}${details}</span>
       <strong>+${number(scrapValue(it))}</strong>
     </label>`;
   }).join('');

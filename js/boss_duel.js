@@ -8,7 +8,7 @@ import { BRILLIANT, ECLIPSE } from './fxkit.js';
 import { sfx, setMood } from './audio.js';
 import { segmentGap } from './orchard.js';
 import { Cape } from './cloth.js';
-import { CLIPS } from './hero.js';
+import { CLIPS, prepareClip } from './hero.js';
 import { ART, BONES, BOX as BOXES, FLOOR, FRAMES, K as PX, MID, PLUME, SIZE } from './duelrig.js';
 import { mended } from './filigree.js';
 import { sheet } from './painted.js';
@@ -1605,7 +1605,7 @@ function bind(g, e) {
   e.fix = e.immune = true;
   e.aim = a;
   e.next = 9;
-  CLIPS.lock ??= [mine];
+  CLIPS.lock ??= prepareClip([mine]);
   p.act = { id: 'lock', t: 0, dur: 1e9 };
   p.buf = null;
   h.face = a + PI;
