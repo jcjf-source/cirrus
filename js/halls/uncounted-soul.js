@@ -38,7 +38,7 @@ export function plan(o) {
   o.path(court, aisles, 1.5, L.way); o.stairs(court, yard, 1.5, 4, { ...R.way, lead: 5.4 });
   const w = L.turn + 240, e = R.turn + 108, store = o.rect('The Store of Unnamed Lamps', ...to(L.way.to, w, AISLE + 14.5), 17, 17, 3, { turn: w }); o.path(aisles, store, 1.9);
   const loft = o.rect('The Hoisting Loft', ...to(R.way.to, e, 26), 17, 17, 3, { turn: e }); o.stairs(yard, loft, 3, 2);
-  o.start = court; o.view = { room: court, clear: 14, pitch: 0.36, radius: 24, shot: { yh: 606, f: 1200, h: 9, at: [1288, 1075] } };
+  o.start = court; o.view = { room: court, clear: 14, tone: { expo: 0.837 }, pitch: 0.36, radius: 24, shot: { yh: 606, f: 1200, h: 9, at: [1288, 1075] } };
 }
 
 /* ---------- the floor ---------- */

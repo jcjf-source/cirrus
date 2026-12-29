@@ -220,8 +220,12 @@ function tapers(w, L) {
   const G = [], C = [], ix = [], n = 12, P = [[0.3, 0], [0.26, 0.035], [0.22, 0.09], [0.2, 0.3], [0.18, 0.6], [0.188, 0.86], [0.2, 0.95], [0.186, 1], [0.13, 0.965], [0, 0.95]], R = rng(66), tone = (y, i) => { const t = y ** 0.8, k = i > 7 ? 1.05 : 0.94 + 0.1 * R(); return [(0.26 + 0.66 * t) * k, (0.13 + 0.45 * t) * k, (0.05 + 0.18 * t) * k]; };
   P.forEach(([r, y], i) => { for (let j = 0; j < n; j++) { const a = (j / n) * TAU, q = r * (1 + (i > 0 && i < 8 ? 0.09 * sin(j * 2.6 + (i > 4 ? 1 : 0)) : 0)); G.push(sin(a) * q, y + (i > 5 && i < 8 ? 0.03 * sin(a * 2 + 1) : 0), cos(a) * q); C.push(...tone(y, i)); if (i) { const p = (i - 1) * n, o = i * n, e = (j + 1) % n; ix.push(p + j, p + e, o + j, p + e, o + e, o + j); } } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(G, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(ix); g.computeVertexNormals();
-  const o = new T.InstancedMesh(g, parts(new T.MeshBasicMaterial({ vertexColors: true }), 'taper', true), L.length), M = new T.Matrix4(), q = new T.Quaternion();
-  L.forEach(([x, y, z, k, fat = 1, glow = 1], i) => { const f = min(1, k) * (k < 0.9 ? 1.16 : 1.0) * fat; o.setMatrixAt(i, M.compose(new T.Vector3(x, y, z), q.setFromEuler(new T.Euler(R(-0.04, 0.04), i * 1.7, R(-0.04, 0.04))), new T.Vector3(f, k, f))); (w.wicks ??= []).push([x, y + k * 0.97 + 0.07, z, 0.22 * (0.45 + 0.8 * min(1.3, k)) * (0.5 + 0.5 * glow)]); w.halos.push([x, y + k + 0.14, z, 1.25 * (0.4 + 0.7 * min(1.3, k)) * glow, 0xffa850]); });
+  const o = new T.InstancedMesh(g, new T.MeshBasicMaterial({ vertexColors: true }), L.length), HP = [], HC = [], HX = [], V = new T.Vector3(), M = new T.Matrix4(), q = new T.Quaternion();
+  L.forEach(([x, y, z, k, fat = 1, glow = 1], i) => { const f = min(1, k) * (k < 0.9 ? 1.16 : 1.0) * fat; o.setMatrixAt(i, M.compose(new T.Vector3(x, y, z), q.setFromEuler(new T.Euler(R(-0.04, 0.04), i * 1.7, R(-0.04, 0.04))), new T.Vector3(f, k, f)));
+    // those standing high on the piers give way together with the stone below them
+    if (y > 4) { const n0 = HP.length / 3; for (let j = 0; j < G.length; j += 3) HP.push(...V.set(G[j], G[j + 1], G[j + 2]).applyMatrix4(M).toArray()); HC.push(...C); HX.push(...ix.map((v) => v + n0)); o.setMatrixAt(i, M.makeScale(0, 0, 0)); }
+    (w.wicks ??= []).push([x, y + k * 0.97 + 0.07, z, 0.22 * (0.45 + 0.8 * min(1.3, k)) * (0.5 + 0.5 * glow)]); w.halos.push([x, y + k + 0.14, z, 1.25 * (0.4 + 0.7 * min(1.3, k)) * glow, 0xffa850]); });
+  const h = new T.BufferGeometry(); h.setAttribute('position', new T.Float32BufferAttribute(HP, 3)); h.setAttribute('color', new T.Float32BufferAttribute(HC, 3)); h.setIndex(HX); h.computeVertexNormals(); const top = new T.Mesh(h, parts(new T.MeshBasicMaterial({ vertexColors: true }), 'taper', true)); top.name = 'glow'; o.add(top);
   o.frustumCulled = false; o.name = 'glow'; return o;
 }
 

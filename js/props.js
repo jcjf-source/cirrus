@@ -473,6 +473,9 @@ export function seeThrough(s) {
     if(vTall>0.&&vViewPosition.z<-vHp.z-.9){ float wide=hole.x*(1.+2.2*(hole.x-1.)*(1.+vViewPosition.z/vHp.z)), k=smoothstep(2.2*wide,1.3*wide,length((vHp.xy/vHp.z-vViewPosition.xy/vViewPosition.z)*vHp.z))*vTall*hole.y; if(k>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }`,
     );
 }
+// The same hole for a light: how much is left (0 to 1) of what burns at `at`, so that no flame hangs where its candle has gone
+export const OPENING = `uniform vec3 hp, hole; float opening(vec3 at){ vec3 H=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz, c=(viewMatrix*vec4(at,1.)).xyz; if(c.z<H.z+.9||c.z>-.01) return 1.;
+  float wide=hole.x*(1.+2.2*(hole.x-1.)*(1.-c.z/H.z)); return 1.-smoothstep(.55,1.15,at.y-hole.z)*hole.y*(1.-smoothstep(1.3*wide,2.2*wide,length((H.xy/H.z-c.xy/c.z)*H.z))); }\n`;
 /* ---------- the builder ---------- */
 // Sculptures carry the lavender they were first painted with. While a tone is set, (colour) => void repaints whatever is put.
 let tone = null,
