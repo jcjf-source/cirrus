@@ -87,9 +87,9 @@ function flow(g, { seed = 1, on = LEDGE, candles = [], pools = [], webs = [], ic
 function taper(g, { x, z, r, h, a: a0 }, n, warm) {
   const dip = min(0.25 * h, r * 0.7), rim = (a) => 0.5 + 0.38 * cos(a - a0) + 0.12 * cos(2 * a + a0),
     rows = [[1.03, 0.22, 0, 1, 0.05, 0.9], [1, 0.62, 0, 1, 0.03, 1], [0.985, 1, -0.32, 1, 0.1, 1.08], [0.95, 1, -0.1, 0.75, 0.7, 1.16], [0.84, 1, 0, 0, 1, 1.18], [0.7, 1, -0.12, -0.6, 0.8, 1.08], [0.45, 1, -0.5, -0.3, 0.95, 0.95]],
-    Q = rows.map(([k, f, d, o, up, c]) => times(n + 1, (i) => { const a = (i / n) * TAU, q = r * k * (1 + 0.035 * sin(2 * a + a0)), p = [x + sin(a) * q, f < 1 ? h * f : h - dip * rim(a) + d * r, z + cos(a) * q], w = warm(p); return g.v(p, unit([sin(a) * o, up, cos(a) * o]), SPOT(g), { c: ivory([0.9 * c * w[0], 0.78 * c * w[1], 0.7 * c * w[2]]) }); }));
+    Q = rows.map(([k, f, d, o, up, c]) => times(n + 1, (i) => { const a = (i / n) * TAU, q = r * k * (1 + 0.035 * sin(2 * a + a0)), p = [x + sin(a) * q, f < 1 ? h * f : h - dip * rim(a) + d * r, z + cos(a) * q], w = warm(p); return g.v(p, unit([sin(a) * o, up, cos(a) * o]), SPOT(g), { c: ivory([0.67 * c * w[0], 0.655 * c * w[1], 0.67 * c * w[2]]) }); }));
   for (let i = 1; i < Q.length; i++) for (let k = 0; k < n; k++) { g.tri(Q[i - 1][k], Q[i - 1][k + 1], Q[i][k + 1]); g.tri(Q[i - 1][k], Q[i][k + 1], Q[i][k]); }
-  const y = h - dip * 0.5 - r * 0.55, o = g.v([x, y, z], [0, 1, 0], SPOT(g), { c: ivory([1.2, 1.06, 1]) }), top = [x + r * 0.1, h - dip * 0.5 + r * 0.5, z + r * 0.06], t = max(0.007, r * 0.09); for (let k = 0; k < n; k++) g.tri(o, Q.at(-1)[k], Q.at(-1)[k + 1]);
+  const y = h - dip * 0.5 - r * 0.55, o = g.v([x, y, z], [0, 1, 0], SPOT(g), { c: ivory([1.24, 1.05, 0.96]) }), top = [x + r * 0.1, h - dip * 0.5 + r * 0.5, z + r * 0.06], t = max(0.007, r * 0.09); for (let k = 0; k < n; k++) g.tri(o, Q.at(-1)[k], Q.at(-1)[k + 1]);
   g.tube([[x, y, z], [x - r * 0.03, mix(y, top[1], 0.6), z], top], (k) => t * (1 - 0.35 * k), { n: 3, tile: 'char' });
   socket(g, 'wick', top, { size: +clamp(0.55 + r * 3.2, 0.6, 1.1).toFixed(2) });
 }

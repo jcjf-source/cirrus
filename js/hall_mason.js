@@ -18,12 +18,15 @@ export const H = PI / 2, SIDES = [-1, 1];
 export const ASH = [0x2c2723, 0x6b6054], PALE = [0x4a4239, 0x93846f], BRASS = [0x4a3018, 0xa87a40];
 export const STEP = 1.6; // how high a landing lies
 
+// The painted stages have finer castings of a few things that the older ones share with the great walk
+const FINER = { hallRail: 'hallRailFine', hallPost: 'hallPostFine', hallCrown: 'hallCrownFine', lampCandelabra: 'hallCandelabra', lampChandelier: 'hallChandelier', lampTower: 'hallCandleSpire' };
+
 /* ---------- the builder ---------- */
 // Everything takes its heights from c.base, the floor it is working on: c.ground sets it for each edge, and a scene may set it for a room.
 export function mason(w) {
   const at = w.lay.view?.shot; let base = 0;
   const { P, B, seed } = w.lay, R = rng(seed * 97), kit = new Kit(), iron = new Kit(), glow = lights(w.time), mats = [...glow.own], painted = {}, spills = [[], []];
-  const put = (kind, x, z, yaw = 0, k = 1, y = 0, wide = k) => w.night.place(kind, x, z, yaw, k, y + base, wide);
+  const put = (kind, x, z, yaw = 0, k = 1, y = 0, wide = k) => w.night.place((at && FINER[kind]) || kind, x, z, yaw, k, y + base, wide);
   const add = (m) => ((m.position.y += base), w.g.add(m), m);
   const block = (x, y, z, W, h, d, col = ASH, yaw = 0, tex = 'ashlar') => kit.add(box(W, h, d), col, { p: [x, y + base, z], r: [0, yaw, 0], tex: [tex, max(1, W * 0.3)] });
   const decks = [], deck = (y, ...Q) => decks.push(Q.map(([x, z]) => [x, y + base, z])); // paving above or beside the floor: four corners
