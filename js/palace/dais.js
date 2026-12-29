@@ -193,7 +193,7 @@ export function dais(s, p) {
     triforium(s, p, [x, low], [x, high], { floor: 15, spring: 9, depth: 2.13, upper: false });
     lunette(s, p, x, 0, yaw, deep, 15, 15.52);
     arcade(s, p, d * 16.883, deep, PI, 2, { flags: 2, tops: 0, skip: [d < 0 ? 2 : 0] });
-    if (d < 0) arcade(s, p, -16.883, -deep, 0, 2, { skip: [0, 2], chains: 1, tops: 0 });
+    if (d < 0) arcade(s, p, -16.883, -deep, 0, 2, { skip: [0], chains: 1, tops: 0 });
     else arcade(s, p, 20.883, -deep, 0, 1, { skip: [1], chains: 1, tops: 0 });
     const keys = d < 0 ? [-20.883, -12.883] : [20.883];
     for (const key of keys) {

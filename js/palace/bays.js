@@ -163,6 +163,13 @@ export function openBay(s, pose) {
   });
 }
 
+// Join two existing capitals without doubling either pier. Both the
+// impost and the keystone stay at the height of the adjoining arches.
+export function span(s, p, a, b, c, d) {
+  const length = Math.hypot(c - a, d - b);
+  openBay(s, place(p.x + (c + a) / 2, p.y, p.z + (d + b) / 2, Math.atan2(b - d, c - a), [length / 8, 1, 1]));
+}
+
 export function arcade(s, p, x, z, a, n, { scale = 1, flags = 0, chains = 0, tops = 2, skip = [], pier = true } = {}) {
   const at = frame(x, 0, z, a),
     origin = frame(p.x + x, p.y, p.z + z, a);

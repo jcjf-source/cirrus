@@ -25,7 +25,7 @@ import {
   lintel,
   rib,
 } from './stone.js';
-import { arcade, openBay } from './bays.js';
+import { arcade, span } from './bays.js';
 import { light } from './heraldry.js';
 
 const { PI } = Math;
@@ -321,12 +321,6 @@ function chain(far = false) {
   lancet(k, 0, 9.885, 0, 0.221, 1.246, GOLD, 0.226);
   return k;
 }
-function span(s, p, a, b, c, d) {
-  const length = Math.hypot(c - a, d - b);
-  const m = place(p.x + (c + a) / 2, p.y, p.z + (d + b) / 2, Math.atan2(b - d, c - a), [length / 8, 1, 1]);
-  openBay(s, m);
-}
-
 export function gauge(s, p) {
   balance(s, p, 0, 23, PI, true);
   const tie = m => s.repeat('07 · the plummet', chain, m, { far: () => chain(true), cut: 0.106, detail: 0.829 });

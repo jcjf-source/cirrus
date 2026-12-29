@@ -70,8 +70,8 @@ export const details = {
     ['verdict', 'The verdict board', [0, 0, 0], 30, 169, 76, 69],
     ['pale', 'The ivory judge', [-28.428, 2.194, -13.503], 6.125, -24, 8, 57],
     ['onyx', 'The onyx judge', [-37.572, 2.193, -4.497], 5.913, 115, 6, 60],
-    ['juror', 'The crimson chair', [0, 3.513, 74.7], 14.934, 153, 17, 32],
-    ['faces', 'Opposed faces', [0, 6.497, 76.666], 2.455, 170, 9, 49],
+    ['juror', 'The crimson chair', [0, 2.868, 74.924], 16.439, 154, 23, 37],
+    ['faces', 'Opposed faces', [0, 6.539, 76.666], 2.709, 170, 9, 49],
   ],
   witnesses: [
     ['standard', 'The folded standard', [0, 1.283, -20.88], 5.213, 20, 12, 29],

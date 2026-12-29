@@ -259,6 +259,32 @@ function answering(k) {
   }
 }
 
+// The trial court echoes the landing at a quieter contrast. A narrow
+// brass ring inside the last file marks the eight compass points.
+function hearing(k) {
+  tiles(k, 12, 12, 2.673, 'jury');
+  border(k, 33.16, 33.16, 0x937a51);
+  const rim = 0x8c7453;
+  for (const [r, w, c] of [
+    [15.932, 0.078, rim],
+    [15.574, 0.541, DUSK],
+    [15.781, 0.051, rim],
+    [15.332, 0.065, rim],
+    [14.996, 0.043, rim],
+  ])
+    ring(k, 0, 0, w > 0.5 ? 0.018 : 0.022, r, w, c, 144);
+  for (let j = 0; j < 64; j++) {
+    const a = (TAU * j) / 64;
+    if (j % 8 === 0) {
+      for (const d of BOTH) {
+        ray(k, a + d * 0.029, 14.997, 15.948, 0.026, 0.065, rim);
+        ray(k, a + d * 0.018, 14.227, 15.261, 0.025, 0.046, rim);
+      }
+    }
+    lozenge(k, sin(a) * 15.548, cos(a) * 15.548, 0.026, j % 8 ? 0.277 : 0.366, j % 8 ? 0.117 : 1.986, a, rim);
+  }
+}
+
 function board() {
   const k = new Kit();
   tiles(k, 8, 8, 2, 'board');
@@ -412,8 +438,7 @@ export function pavingMarks(s, p) {
       k.put(board(), place(0, 0, 0));
       break;
     case 'jury':
-      tiles(k, 12, 12, 2.673, 'jury');
-      border(k, 33.16, 33.16, 0x937a51);
+      hearing(k);
       break;
     case 'gauge':
       k.put(black(), place(0, 0, 0));

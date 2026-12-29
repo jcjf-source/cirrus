@@ -125,6 +125,19 @@ test('the A, B and C modules take the actual guards, six steps and balance at th
   checkSize(w.g.getObjectByName(name).geometry, 1, [10.86, 12.5, 6.66]);
 });
 
+test('both ends of every open bay meet one shared capital at the spring', () => {
+  const spring = (m, x = 0) => new T.Vector3(x, 9, 0).applyMatrix4(m);
+  const pillars = inventory('B · clustered pier').map(m => spring(m));
+  const arches = inventory('B · open arch');
+  assert.ok(arches.length > 100);
+  for (const m of arches)
+    for (const x of [-4, 4]) {
+      const end = spring(m, x);
+      const matches = pillars.filter(p => p.distanceTo(end) < 0.02);
+      assert.equal(matches.length, 1, 'pillar at ' + end.toArray().join(', '));
+    }
+});
+
 test('the built walk has no broken buffers, missing faces or non-finite normals', () => {
   const seen = new Set();
   w.g.traverse(m => {
@@ -377,6 +390,42 @@ test('the door leaves clear each other all the way from the scarred face to the 
   assert.ok(w.solids.filter(b => owners.get(b) === 'doors').every(b => b.distance(0, GATE + 5) > 5.9));
   move(0, GATE - 22);
   close(east.rotation.y, Math.PI);
+});
+
+test('the six open vaults under the stalls fit the bench, steps and opposed masks in one 16 by 9 by 6 m bay', () => {
+  const p = lay.byRole.jury;
+  const [tiers, chair] = ['vaulted stalls', 'the crimson chair'].map(label =>
+    w.g.getObjectByName(p.stop + ' · 10 · ' + label)
+  );
+  const size = bound(tiers).union(bound(chair)).getSize(new T.Vector3());
+  close(size.x, 16, 0.008);
+  close(size.y, 9, 0.008);
+  close(size.z, 6, 0.008);
+  // From the foot of the steps a ray at ankle height passes the
+  // outside arch before meeting the masonry at the rear.
+  for (const d of [-1, 1])
+    for (const x of [3.315, 4.736, 6.127]) {
+      const eye = new T.Vector3(p.x + d * x, p.y + 0.284, p.z + 20);
+      const ray = new T.Raycaster(eye, new T.Vector3(0, 0, 1));
+      const [back] = ray.intersectObject(tiers, false);
+      assert.ok(back?.distance > 1.856 && back.distance < 5.94, x + ' at ' + back?.distance);
+    }
+  const twins = inventory('10 · silent jurors');
+  assert.equal(twins.length, 4);
+});
+
+test('the verdict board has 64 flush marble centres at two metre pitch', () => {
+  const p = lay.byRole.board;
+  const board = w.g.getObjectByName(p.stop + ' · marquetry');
+  const ray = new T.Raycaster();
+  for (let i = 0; i < 8; i++)
+    for (let j = 0; j < 8; j++) {
+      ray.set(new T.Vector3(p.x + 2 * i - 7, p.y + 2, p.z + 2 * j - 7), new T.Vector3(0, -1, 0));
+      const [hit] = ray.intersectObject(board, false);
+      close(hit.point.y, p.y + 0.0125);
+      const colours = board.geometry.attributes.color;
+      assert.equal(colours.getX(hit.face.a) > 0.4, (i + j) % 2 === 1);
+    }
 });
 
 test('the reflecting surface follows the three raised floors and fades on the crossing between them', () => {
