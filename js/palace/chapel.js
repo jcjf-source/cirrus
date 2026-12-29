@@ -453,6 +453,10 @@ export function chapel(s, p) {
     arcade(s, p, d * 22.903, 13.14, (-d * PI) / 2, 2, { flags: 0, chains: 0, tops: 0 });
     pair(s, p, d * 19.56, -12.016, (-d * PI) / 2, { fine: true });
     pair(s, p, d * 19.56, -20.016, (-d * PI) / 2, { fine: false });
+    // The north pier overlaps the back of this plinth. Close the two
+    // shallow recesses against the bevelled rail as a single base. Keep
+    // the original shadows and camera bounds of the visible stone.
+    s.block(p, d * 22.88, -20.016, 2.24, 8, 0, 0, 0);
     light(s, p, d * 8.506, 0, 18.81, 0.751);
     light(s, p, d * 18.441, 0, 6.248, 0.94);
   }

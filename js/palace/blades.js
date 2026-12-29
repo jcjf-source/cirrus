@@ -270,13 +270,14 @@ function armoury(s, p, x, z, a, sequence) {
           true,
           s.sheen
         );
-        const body = hinge(pos[0], pos[2], 3.32, 0.12, 1, a);
+        const swing = (110 * PI) / 180;
+        const body = hinge(pos[0], pos[2], 3.32, 0.12, 1, a, a - swing);
         s.w.solids.push(body);
         let angle;
         s.motion.push(hero => {
           const d = hypot(pos[0] - hero.x, pos[2] - hero.z);
           const t = min(1, max(0, (19 - d) / 10));
-          const next = a - ((110 * PI) / 180) * (t * t * (3 - 2 * t));
+          const next = a - swing * (t * t * (3 - 2 * t));
           if (next === angle) return;
           panel.rotation.y = angle = next;
           panel.updateMatrixWorld();

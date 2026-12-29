@@ -66,7 +66,15 @@ function moveTo(g, ui, index) {
 
 export function explorePanel(g, ui) {
   const book = $('walk-book'), inside = $('walk-pages'), bar = $('walk-tools');
-  let paused = false, last, timer, hidden = false;
+  let paused = false, last, timer, hidden = false, directions;
+  // A guide owns one world and is discarded on a crossing.
+  function navigatorForWalk() {
+    if (directions && directions.world !== g.world) {
+      directions.dispose();
+      directions = null;
+    }
+    return directions;
+  }
   const caption = $('walk-caption');
   // Each realm keeps its own full walk as the first entry.
   const stages = $('walk-stage'), overview = $('walk-overlook');
@@ -172,6 +180,7 @@ export function explorePanel(g, ui) {
     return true;
   }
   function jump(index) {
+    navigatorForWalk()?.clear();
     const p = g.world.lay.P[index];
     if (p?.stage && p.stage !== g.s.hall) enterStage(p.stage);
     moveTo(g, ui, index);
@@ -187,6 +196,7 @@ export function explorePanel(g, ui) {
       if (g.world.lay.stages) hole.value.set(1.6, 1, g.rise || 0);
       else hole.value.set(1, .88, 0);
     }
+    navigatorForWalk()?.update(g.p, camera);
     const i = here(), stop = g.world.lay.P[i];
     if (!stop || stop === last) return;
     last = stop;
@@ -242,6 +252,7 @@ export function explorePanel(g, ui) {
           ['up', 'left', 'down', 'right'].map(id => ui.shortcut(id)).join(' ') + ' · Drag to look around</span>'}</footer>`;
   }
   function map() {
+    directions = navigatorForWalk() ?? g.world.setting?.visitorGuide?.(g.world, bar, hint);
     const i = here(), { P, rooms, stages } = g.world.lay, list = stagesFor(g.s.realm);
     function landing(p, k) {
       const other = rooms && !rooms.includes(k) ? ' class="walk-away"' : '';
@@ -257,7 +268,7 @@ export function explorePanel(g, ui) {
       return `<button data-hall="${s.slug}"${current}>${span}${s.title}</button>`;
     }
     return `<div class="walk-guide${rooms ? ' walk-climb' : ''}">
-        ${floorPlan(g, camera.yaw)}
+        ${directions?.map(g.p, camera) ?? floorPlan(g, camera.yaw)}
         <section class="walk-landings">${rooms ? `
           <h3>Landings<button data-index aria-expanded="false" aria-controls="walk-stops">All ${P.length}</button></h3>
           <div id="walk-stops">${P.map(landing).join('')}</div>` :
@@ -284,6 +295,7 @@ export function explorePanel(g, ui) {
     inside.innerHTML = isMap ? map() : realms();
     if (isMap) {
       const guide = inside.querySelector('.walk-guide');
+      directions?.attach(guide, g.p, camera, close);
       // Every stop also has a full-size button. In the index the plan
       // can use the width of a phone, with no tiny targets required.
       const expand = guide.querySelector('[data-index]');

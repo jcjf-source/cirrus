@@ -206,6 +206,64 @@ export async function palacePlaytest() {
     check(w.platformAt(p.x, p.z) === target && g.world === w, 'missed ' + to.stop);
     if (++crossings % 6 === 0) await frame();
   }
+
+  // Check the actual compass shown on screen. Walk the indicated heading
+  // through the moving gate, then approach the loft from the other wing.
+  // A turn of the camera must leave the indicated world direction intact.
+  async function follow() {
+    jump(0);
+    const needle = () => document.querySelector('#walk-bearing');
+    const aim = () => {
+      const angle = needle().querySelector('svg').style.transform;
+      check(angle.startsWith('rotate('), 'bearing is missing');
+      return (Number.parseFloat(angle.slice(7)) * Math.PI) / 180 - walk.camera.yaw;
+    };
+    const guideTo = target => {
+      const { x, z } = p;
+      walk.open('map');
+      const panel = document.querySelector('#walk-pages');
+      panel.querySelector('.walk-travel button:last-child').click();
+      const stop = panel.querySelector('button[data-step="' + target + '"]');
+      if (!stop.offsetWidth) panel.querySelector('[data-index]').click();
+      check(stop.offsetWidth, 'missing guide target');
+      stop.click();
+      check(!g.paused && !needle().hidden && x === p.x && z === p.z, 'directions moved the player');
+    };
+    const advance = (x, z) => {
+      g.in.mx = x;
+      g.in.my = z;
+      g.step(1 / 30);
+      walk.update();
+    };
+    let steps = 0;
+    for (const target of [w.lay.byRole.seal, w.lay.byRole.loft]) {
+      guideTo(target.index);
+      const bearing = aim();
+      walk.camera.look(walk.camera.yaw + 1.08, 0.3, 14);
+      walk.update();
+      check(Math.cos(bearing - aim()) > 0.999, 'camera rotation changed the world bearing');
+      walk.open('map');
+      check(document.querySelector('#walk-pages #iv-trace'), 'no route drawn on the map');
+      document.getElementById('walk-close').click();
+      let i = 0;
+      for (; i < 2700 && !needle().hidden; i++) {
+        const turn = aim();
+        advance(Math.sin(turn), -Math.cos(turn));
+        if (i % 700 === 699) await frame();
+      }
+      for (let j = 0; j < 7; j++) advance(0, 0);
+      check(
+        needle().hidden && w.platformAt(p.x, p.z) === target.index,
+        'lost the path to ' + target.stop + ' at ' + p.x.toFixed(2) + ', ' + p.z.toFixed(2)
+      );
+      steps += i;
+    }
+    guideTo(0);
+    needle().click();
+    check(needle().hidden, 'could not dismiss the compass');
+    return steps;
+  }
+
   async function visit(i) {
     for (const b of B) {
       if (paths.has(b) || (i !== b.a && i !== b.b)) continue;
@@ -223,6 +281,7 @@ export async function palacePlaytest() {
       jump(i);
       if (i === w.lay.start) exterior();
     }
+    const guidedFrames = await follow();
     jump(start);
     walk.camera.frame(cam);
     await visit(start);
@@ -233,6 +292,7 @@ export async function palacePlaytest() {
       stages: w.lay.stages.size,
       landings: visits.size,
       inspections,
+      guidedFrames,
       crossings,
       metres: Math.round(metres),
       frames,

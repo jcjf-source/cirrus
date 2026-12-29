@@ -25,6 +25,7 @@ import { passage } from './passage.js';
 import { signal } from './fanfare.js';
 import { watch } from './register.js';
 import { throne } from './canopy.js';
+import { visitorGuide } from './guide.js';
 
 export function build(w, image, runner, { editable = false } = {}) {
   // Keep the half metre that selects slate mist below the cloud line.
@@ -47,6 +48,7 @@ export function build(w, image, runner, { editable = false } = {}) {
     // The palace has several versions of each landmark. Load the ones the
     // player can see, without drawing all distances in the same frame.
     warmOnDemand: true,
+    visitorGuide,
     glaze: true,
     reflectionAt: reflection(w.lay),
     shadowBudget: { least: 3400, cell: 0.16 },

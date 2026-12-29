@@ -9,12 +9,17 @@ export function doorAngle(z) {
   const t = min(1, max(0, (z - (GATE - 19)) / 13));
   return PI * 0.5 * t * t * (3 - 2 * t);
 }
-export function hinge(x, z, length, depth, dir, yaw) {
+export function hinge(x, z, length, depth, dir, yaw, open = yaw) {
+  const at = a =>
+    obstacle(x + cos(a) * length * 0.5 * dir, z - sin(a) * length * 0.5 * dir, length, depth, a);
   let body;
   const bounds = {
     x,
     z,
     r: Math.hypot(length, depth * 0.5),
+    // A visitor at the hinge always sees the fully opened leaf. A route
+    // planned from across the hall must allow for that future position.
+    openBounds: at(open),
     constrain(player, pad) {
       body.constrain(player, pad);
     },
@@ -22,7 +27,7 @@ export function hinge(x, z, length, depth, dir, yaw) {
       return body.distance(u, v);
     },
     turn(a) {
-      body = obstacle(x + cos(a) * length * 0.5 * dir, z - sin(a) * length * 0.5 * dir, length, depth, a);
+      body = at(a);
     },
   };
   bounds.turn(yaw);

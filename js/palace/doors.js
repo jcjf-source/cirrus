@@ -282,7 +282,7 @@ export function greatDoors(s, p) {
       const far = Math.hypot(eye.x - x, eye.z - GATE) > Math.max(41, range * 1.33) + LEAF;
       g.setDrawRange(0, far ? count : g.index.count);
     });
-    const body = hinge(x, GATE, LEAF, THICK, side, PI);
+    const body = hinge(x, GATE, LEAF, THICK, side, PI, PI + (side * PI) / 2);
     s.w.solids.push(body);
     let angle;
     s.motion.push(hero => {

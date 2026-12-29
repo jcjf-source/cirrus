@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { skies } from '../js/realm_skies.js';
 import { paintedView } from '../js/lookout.js';
 import { COURT, GATE } from '../js/palace/route.js';
+import { footpaths } from '../js/palace/directions.js';
 import { doorAngle, THICK } from '../js/palace/hinge.js';
 
 // Build the whole walk from the shipped mesh data without a WebGL device.
@@ -829,5 +830,94 @@ test('all twelve opening views see the player through the real architecture', ()
       const [hit] = ray.intersectObjects(targets, false);
       assert.ok(!hit, p.role + ' looks through ' + hit?.object.name);
     }
+  }
+});
+
+test('every numbered landing has a walkable route to the other 26, including the offset stairs', () => {
+  // The query must not move a door to inspect the other side of it.
+  const closed = w.solids.filter(m => m.openBounds);
+  const before = closed.map(m => m.distance(m.x + 1, m.z));
+  const guide = footpaths(w);
+  const opened = Object.assign(Object.create(w), {
+    solids: w.solids.map(s => s.openBounds || s),
+    rockN: -1,
+  });
+  const spawn = p => point(p.x + p.enter[0], p.z + p.enter[1]);
+  let walked = 0;
+  for (const target of P) {
+    const route = guide(target.index);
+    assert.ok(route, target.stop);
+    for (const source of P) {
+      if (source === target) continue;
+      let here = spawn(source);
+      const { points, metres } = route.from(here);
+      assert.ok(metres > 0 && metres < 520);
+      let total = 0;
+      for (const next of points) {
+        const length = Math.hypot(next.x - here.x, next.z - here.z);
+        total += length;
+        const samples = Math.ceil(length / 0.48);
+        for (let i = 1; i <= samples; i++) {
+          const x = here.x + ((next.x - here.x) * i) / samples;
+          const z = here.z + ((next.z - here.z) * i) / samples;
+          const at = opened.clampPos(point(x, z), 0.5);
+          if (Math.hypot(at.x - x, at.z - z) > 0.0001)
+            assert.fail(source.stop + ' to ' + target.stop + ' hit scenery at ' + x + ', ' + z);
+        }
+        here = next;
+      }
+      close(metres, total);
+      assert.equal(w.platformAt(here.x, here.z), target.index);
+      assert.ok(route.from(here).metres < 0.5);
+      walked++;
+    }
+  }
+  assert.equal(walked, 702);
+  assert.equal(closed.length, 5);
+  assert.deepEqual(
+    closed.map(m => m.distance(m.x + 1, m.z)),
+    before
+  );
+  assert.equal(guide(-1), undefined);
+});
+
+test('directions can start on a bridge or right beside a door', () => {
+  const route = footpaths(w)(lay.byRole.seat.index);
+  for (const { A, d, s0, s1 } of B) {
+    const along = (s0 + s1) / 2;
+    const trail = route.from(point(A[0] + d[0] * along, A[1] + d[1] * along));
+    assert.ok(trail?.points.length && Number.isFinite(trail.metres));
+  }
+  const fromSeal = route.from(point(0, GATE + 8));
+  assert.ok(fromSeal.points.some(p => p.z < GATE && Math.abs(p.x) < 6));
+});
+
+test('a compass in a space too narrow for the main grid leads out round the same side of the rail', () => {
+  const guide = footpaths(w);
+  const home = guide(lay.byRole.seat.index);
+  // Between two ranks, the rear of the western desk, the oratory,
+  // a corner of the lists and the bevelled edge at the royal seal.
+  for (const [x, z] of [
+    [9.929, -28.26],
+    [-30.78, -7.078],
+    [-123.569, 3.093],
+    [98.15, -20.047],
+    [-16.648, 186.15],
+  ]) {
+    let p = w.clampPos(point(x, z));
+    const start = home.from(p);
+    assert.ok(start, 'No route at ' + x + ', ' + z);
+    // A second call in the same position should leave the bearing stable.
+    assert.deepEqual(home.from(p), start);
+    for (let frame = 0; frame < 64; frame++) {
+      move(p.x, p.z);
+      const next = home.from(p)?.points[0];
+      assert.ok(next, 'Lost route near ' + p.x + ', ' + p.z);
+      const u = next.x - p.x,
+        v = next.z - p.z;
+      const t = Math.min(1, 0.21 / Math.hypot(u, v));
+      p = w.clampPos(point(p.x + t * u, p.z + t * v));
+    }
+    assert.ok(home.from(p).metres < start.metres - 7, 'No progress from ' + x + ', ' + z);
   }
 });

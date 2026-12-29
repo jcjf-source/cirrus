@@ -447,3 +447,65 @@ body.exploring.touch #skills .t-dodge {
 @media (max-height: 492px) and (orientation: landscape) {
   .walk-climb.walk-index .walk-map { top: 55px; min-height: 0; height: 75dvh; }
 }
+
+/* The palace has one set of doors and landings, even on its side trips. */
+.walk-climb .iv-map {
+  background: radial-gradient(ellipse at center, #322830, #151621 76%);
+  border: none;
+  padding: 0;
+}
+.walk-travel { grid-column: 1 / -1; padding-block: 3px 7px; }
+.walk-climb.walk-plot .walk-courts:has([data-court]) { display: none; }
+.walk-climb.walk-index:has(.walk-travel) {
+  grid-template-areas: 'plan title' 'plan mode' 'plan stops';
+  grid-template-rows: auto auto 1fr;
+}
+.walk-index .walk-travel { grid-area: mode; }
+@media (max-width: 680px) {
+  .walk-climb.walk-index:has(.walk-travel) {
+    grid-template-areas: 'title' 'mode' 'plan' 'stops';
+    grid-template-rows: repeat(4, auto);
+  }
+}
+.walk-travel > div { display: flex; border: 1px solid #b6945b70; }
+#walk-book .walk-climb .walk-travel button {
+  display: flex;
+  justify-content: center;
+  flex: 1;
+  border: none;
+  min-height: 39px;
+  padding: 6px;
+  color: #cec3b2;
+  font: 15px var(--sans);
+}
+#walk-book .walk-climb .walk-travel [aria-pressed=true] {
+  background: #ad704a45;
+  box-shadow: inset 0 -2px #edb979;
+  color: #ffe1a3;
+}
+#walk-book .walk-travel p { margin: 6px 0 0; font: 14px/1.25 var(--sans); color: #efe0c6; }
+body:not(.walk-clear) #walk-tools #walk-bearing {
+  display: flex;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 10px 5px 6px;
+  min-height: 44px;
+  max-width: 100%;
+  text-align: left;
+  background: linear-gradient(100deg, #111621f5, #211d23e8);
+  font-size: clamp(14px, 2vw, 16px);
+}
+#walk-bearing svg { width: 30px; height: 30px; flex: none; }
+#walk-bearing small { color: #a4eafa; white-space: nowrap; font: 15px var(--sans); }
+#walk-bearing i { font: 21px/1 var(--sans); color: var(--gold); }
+body:not(.walk-clear) #walk-tools:has(#walk-bearing:not([hidden])) #walk-caption { opacity: 0; }
+@media (pointer: coarse) {
+  #walk-book .walk-climb .walk-travel button { min-height: 44px; }
+}
+@media (max-width: 680px) {
+  .walk-climb:not(.walk-index) .iv-map .iv-number { font-size: 13px; }
+  .walk-travel { padding-top: 0; }
+}

@@ -10,6 +10,7 @@ import { onFloor, clampToLand, onCrossing } from '../js/footprint.js';
 import { paintedView } from '../js/lookout.js';
 import { Vector3, PerspectiveCamera } from '../js/three.js';
 import { plan, GATE } from '../js/palace/route.js';
+import { palaceMap } from '../js/palace/map.js';
 import { runs, obstacle } from '../js/palace/bounds.js';
 import { doorAngle, hinge, LEAF, THICK } from '../js/palace/hinge.js';
 
@@ -221,4 +222,24 @@ test('flat and rounded obstacle contacts work from inside, along faces and on a 
     close(body.distance(pt.x, pt.z), -THICK / 2);
   }
   close(2 * body.distance(0, GATE + 4), 13.6);
+});
+
+test('the visitor map and the still gallery share all 27 landing outlines and the same bearings', () => {
+  const { P, B } = palace();
+  const player = { x: -1, z: 46 };
+  const map = palaceMap(P, B, { player, hall: 'causeway', yaw: Math.PI / 2, lineTo: [{ x: 0, z: -80 }] });
+  const book = palaceMap(P, B, { book: true });
+  assert.equal(map.match(/data-step="/g).length, P.length);
+  assert.equal(map.match(/class="room walk-active"/g).length, 4);
+  assert.equal(book.match(/role="button"/g).length, P.length);
+  assert.equal(book.match(/tabindex="0"/g).length, P.length);
+  assert.doesNotMatch(book, /data-step=|class="walk-you"/);
+  assert.match(map, /translate\(-1 46\) rotate\(-90\)/);
+  assert.match(map, /M-1,46L0,-80/);
+  assert.doesNotMatch(map + book, /NaN|undefined/);
+  for (const p of P) {
+    const label = '<title>' + (p.index + 1) + ' · ' + p.stop + '</title>';
+    assert.ok(book.includes(label) && map.includes(label));
+  }
+  assert.deepEqual(map.match(/class="iv-stone" d="[^"]+"/g), book.match(/class="iv-stone" d="[^"]+"/g));
 });
