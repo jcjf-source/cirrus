@@ -67,7 +67,7 @@ The [landmark guide](docs/realms/landmarks/README.md#where-to-find-them) links d
 
 ### Climb the Choir Stair
 
-At **First Breath** take the left staircase for the choir stalls or the right for the [bell viaduct](http://localhost:8000/?explore=stair&stage=bell-walk&look). Both lead to the fan stair and [Evensong](http://localhost:8000/?explore=stair&stage=evensong&look). Look behind the organ for the ivory steps to [The Rest](http://localhost:8000/?explore=stair&stage=rest&look).
+At **First Breath**, follow the brass lines from the compass. The pipe seals lead left to the choir stalls. The bell seals lead right to the [viaduct](http://localhost:8000/?explore=stair&stage=bell-walk&look). Both routes meet at the fan stair. Follow the roses up to [Evensong](http://localhost:8000/?explore=stair&stage=evensong&look) or the wing west to [The Glass Soloist](http://localhost:8000/?explore=stair&stage=glass-soloist&look). Behind the organ, look for a keyboard and a broken comb on the way to [The Rest](http://localhost:8000/?explore=stair&stage=rest&look).
 
 The [twelve stages](docs/realms/lamps-and-choir/README.md#j--the-twelve-stages-of-the-choir-stair) share a single landscape. Use **Map** to find the side passages, or select a stage name to jump to its opening view. **The original walk** and the [original arenas](http://localhost:8000/?explore=stair) are still available.
 

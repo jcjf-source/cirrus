@@ -193,7 +193,7 @@ The four new boss courts have a round floor with the architecture round its edge
 
 ## J · The twelve stages of the Choir Stair
 
-In **Explore**, choose **The Choir Stair**. First Breath opens onto a single walk with 28 stops and 29 crossings. Turn left to enter the choir or right to follow the hanging bells. Both approaches climb to Final Refrain. Choose a stage from the selector or the Map. Use **Map → Landings → All 28** to jump to the other side of a crossing, see the rear galleries or look back down the viaduct. Drag to turn the camera and zoom in to see the machinery.
+In **Explore**, choose **The Choir Stair**. First Breath opens onto a single walk with 28 stops and 29 crossings. Turn left to enter the choir or right to follow the hanging bells. Both approaches climb to Final Refrain. Choose a stage from the selector or the Map. Use **Map → Landings → All 28** to jump to the other side of a crossing, see the rear galleries or look back down the viaduct. The long point on each of the 13 [threshold seals](../../../js/choir/inlay.js) faces along the route. Drag to turn the camera and zoom in to see the machinery.
 
 Open `?explore=stair&stage=first-breath` to start at the foot. Replace the last value with any address below. The original walk remains available in the selector or at `?explore=stair`. The arenas listed separately on the Map are the originals. Campaign encounters and Practice still use their flat arenas.
 

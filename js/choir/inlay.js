@@ -1,6 +1,7 @@
 // Brass, tin and dark enamel let into the original flagstones. Each floor
 // carries the construction of its instrument, even with the skyline cropped.
-import { TAU, rng } from '../gfx.js';
+import { T, TAU, rng } from '../gfx.js';
+import { thresholds } from './edges.js';
 import { paint, stone, medallion, release } from '../terrace_parts.js';
 
 const { PI, sin, cos, abs } = Math;
@@ -293,7 +294,206 @@ function engrave(q) {
     arc(89, 3, bronze);
     arc(74, 3, pewter);
   }
-  return { breath, folio, beat, bell, rose, glass, rest };
+  // At a junction, read the silhouette before the enamel colour. The
+  // long point is always on the outward side, even on a descending spur.
+  function seal(tint, emblem) {
+    for (const s of [-1, 1]) {
+      diamond(s * 367, 0, 108, 46, bronze, enamel);
+      diamond(s * 344, 0, 51, 21, edge, gold);
+    }
+    poly(
+      [
+        [-143, -281],
+        [0, -479],
+        [143, -281],
+        [0, -202],
+      ],
+      13,
+      gold,
+      enamel
+    );
+    diamond(0, -375, 26, 66, edge, gold);
+    diamond(0, 310, 77, 121, bronze, enamel);
+    q.beginPath();
+    q.arc(0, 0, 316, 0, TAU);
+    cut(14, gold, tint);
+    arc(298, 4, edge);
+    arc(269, 8, bronze);
+    around(8, () => diamond(0, -285, 11, 15, edge, gold));
+    emblem();
+  }
+  const pipes = () =>
+    seal('#213b42', () => {
+      for (let i = -2; i <= 2; i++) {
+        const x = i * 66,
+          h = -203 + abs(i) * 45;
+        poly(
+          [
+            [x - 18, 106],
+            [x - 18, h],
+            [x + 18, h],
+            [x + 18, 106],
+            [x, 143],
+          ],
+          8,
+          pearl,
+          pewter
+        );
+        poly(
+          [
+            [x - 19, 56],
+            [x + 19, 56],
+          ],
+          15,
+          gold,
+          null,
+          false
+        );
+      }
+      poly(
+        [
+          [-103, 159],
+          [103, 159],
+        ],
+        13,
+        edge,
+        null,
+        false
+      );
+    });
+  const peal = () =>
+    seal('#5a2e26', () =>
+      spin(0.21, () => {
+        q.save();
+        q.translate(0, -156);
+        arc(41, 18, gold, -PI, 0);
+        q.restore();
+        diamond(0, 133, 47, 59, edge, bronze);
+        q.beginPath();
+        q.moveTo(-179, 96);
+        q.bezierCurveTo(-48, 24, -184, -163, 0, -163);
+        q.bezierCurveTo(184, -163, 48, 24, 179, 96);
+        q.closePath();
+        cut(16, edge, gold);
+        poly(
+          [
+            [-116, 58],
+            [116, 58],
+          ],
+          13,
+          bronze,
+          null,
+          false
+        );
+        poly(
+          [
+            [-174, 116],
+            [174, 116],
+          ],
+          9,
+          gold,
+          null,
+          false
+        );
+      })
+    );
+  const flower = () =>
+    seal('#422038', () => {
+      around(8, () => petal(47, 226, 81, edge, '#c74a58'));
+      arc(46, 21, gold);
+      diamond(0, 0, 25, 32, pearl, pearl);
+    });
+  const wing = () =>
+    seal('#283153', () => {
+      for (const s of [-1, 1])
+        for (let i = 0; i < 3; i++) {
+          const h = 69 * i;
+          poly(
+            [
+              [s * 58, h - 54],
+              [s * (183 - i * 9), h - 130],
+              [s * 147, h - 55],
+              [s * 63, h - 3],
+            ],
+            9,
+            edge,
+            i === 1 ? pearl : '#b492b1'
+          );
+        }
+      diamond(0, 0, 54, 192, edge, pearl);
+      diamond(0, 0, 22, 119, pewter, '#677996');
+    });
+  const manual = () =>
+    seal('#28263b', () => {
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 51;
+        poly(
+          [
+            [x - 19, -118],
+            [x + 19, -118],
+            [x + 19, 123],
+            [x - 19, 123],
+          ],
+          4,
+          pearl,
+          pearl
+        );
+      }
+      for (const i of [-2.5, -1.5, 0.5, 1.5, 2.5]) {
+        const x = i * 51;
+        poly(
+          [
+            [x - 14, -123],
+            [x + 14, -123],
+            [x + 14, 9],
+            [x - 14, 9],
+          ],
+          6,
+          bronze,
+          black
+        );
+      }
+    });
+  const comb = () =>
+    seal(black, () => {
+      for (const s of [-1, 1])
+        for (let i = 0; i < 3; i++) {
+          const x = s * (55 + i * 58),
+            y = -189 + i * 49;
+          poly(
+            [
+              [x - 13, 45],
+              [x - 13, y],
+              [x + 13, y],
+              [x + 13, 45],
+            ],
+            8,
+            pearl,
+            pewter
+          );
+        }
+      poly(
+        [
+          [-176, 114],
+          [176, 114],
+        ],
+        55,
+        gold,
+        null,
+        false
+      );
+      poly(
+        [
+          [-157, 101],
+          [157, 101],
+        ],
+        7,
+        edge,
+        null,
+        false
+      );
+    });
+  return { breath, folio, beat, bell, rose, glass, rest, pipes, peal, flower, wing, manual, comb };
 }
 
 function engraving(kind, size) {
@@ -311,8 +511,57 @@ function engraving(kind, size) {
   return stone(q, 0.42, true);
 }
 
+// One atlas and one draw for all the junctions. The empty outer rim
+// around each motif prevents the next crest bleeding into its mipmaps.
+function waymarks(w) {
+  const tiles = thresholds(w.lay);
+  const seals = [...new Set(tiles.map(t => t.mark))];
+  const n = Math.ceil(Math.sqrt(seals.length));
+  const size = w.rich ? 256 : 128;
+  const q = paint(n * size),
+    draw = engrave(q);
+  q.lineJoin = 'round';
+  for (const [i, id] of seals.entries()) {
+    q.save();
+    q.translate(((i % n) + 0.5) * size, (Math.floor(i / n) + 0.5) * size);
+    q.scale(size / 1024, size / 1024);
+    draw[id]();
+    q.restore();
+  }
+  const pos = [],
+    uv = [],
+    idx = [];
+  for (const {
+    mark,
+    x,
+    y,
+    z,
+    d: [u, v],
+    r,
+  } of tiles) {
+    const i = seals.indexOf(mark),
+      j = pos.length / 3;
+    for (const side of [-1, 1])
+      for (const f of [1, -1]) {
+        pos.push(x + r * (u * f - v * side), y + 0.014, z + r * (v * f + u * side));
+        uv.push(((i % n) + (1 + side) / 2) / n, 1 - (Math.floor(i / n) + (1 - f) / 2) / n);
+      }
+    idx.push(j, j + 1, j + 2, j + 2, j + 1, j + 3);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new T.Mesh(g, stone(q, 0.53, true));
+  m.receiveShadow = true;
+  m.name = 'Choir thresholds';
+  w.g.add(m);
+  return m.material;
+}
+
 export function engraver(w) {
-  const mats = [];
+  const mats = [waymarks(w)];
   return {
     medallion(p, r, kind) {
       const m = engraving(kind, w.rich ? 1024 : 512);

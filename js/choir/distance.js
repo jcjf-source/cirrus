@@ -157,7 +157,8 @@ export function relief(w) {
       [w.rich ? 0.142 : 0.17, 0.83],
       [w.rich ? 0.574 : 0.65, 2.14],
     ]) {
-      const model = reducedModel(g, cell);
+      // On the skyline most of the original vertices are unused.
+      const model = reducedModel(g, cell, cell > 0.5);
       if (!model) continue;
       model.setDrawRange(0, model.index.count);
       model.boundingSphere = g.boundingSphere;

@@ -90,7 +90,7 @@ export function climb(stages, slug) {
   const foot = rect('foot', 'The wind chest', 0, 0, 0, 28, 26, 5);
   join(dock, foot);
   focus(P[dock], 2.5, 0, 0.17, 10);
-  open(foot, 7.9, { back: 26, eye: 7.15, lens: 1500, horizon: 642 });
+  open(foot, 7.9, { back: 26, eye: 7.15, lens: 1500, horizon: 642, portrait: 1.7 });
 
   // West branch. A turn in front of the stalls, two returns around the
   // reading floor and one flat court, with the conductor above its far edge.
@@ -114,7 +114,7 @@ export function climb(stages, slug) {
     join(book, returnWalk, 3, { from: { x, z: -63 }, to: { x, z: -86 }, lead: 0.55, page: s });
   }
   focus(P[returnWalk], 3.2, PI, 0.42, 16);
-  open(book, 6, { back: 25.5, eye: 9.4, lens: 1580, horizon: 484, pitch: 0.4 });
+  open(book, 6, { back: 25.5, eye: 9.4, lens: 1580, horizon: 484, pitch: 0.4, portrait: 1.95 });
 
   stage('a');
   const loftCourt = court('precentor', 'Choir Loft', -36, -116, 12, 'The baton loft', {
@@ -124,6 +124,7 @@ export function climb(stages, slug) {
     eye: 5.89,
     lens: 2090,
     horizon: 532,
+    portrait: 1.58,
   });
   join(returnWalk, loftCourt);
 
@@ -240,7 +241,7 @@ export function climb(stages, slug) {
   join(solo, mirror, 3.35);
   focus(P[passage], 7.2, 0, 0.25, 12);
   focus(P[mirror], 3.4, PI / 2 - 0.21, 0.22, 10);
-  open(solo, 6.2, { back: 23.2, eye: 5.6, lens: 2040, horizon: 517, yaw: -99, portrait: 1.62 });
+  open(solo, 6.2, { back: 23.2, eye: 5.6, lens: 2040, horizon: 517, yaw: -99, portrait: 1.94 });
 
   // Backstage is two metres below the coronation platform. The keyboard
   // climbs back to the top and the music box stands clear of the rose.
@@ -262,6 +263,11 @@ export function climb(stages, slug) {
   });
   focus(rooms.restLoft, 5.45, -0.93, 0.33, 10.14);
   join(keys, rest);
+
+  // Cardinal directions remain useful after the player turns the camera.
+  rooms.foot.guide = 'Choir to the west · Bells to the east';
+  rooms.apron.guide = 'Rose to the north · Glass wing to the west';
+  rooms.evensong.guide = 'A service walk runs east behind the pipes';
 
   ways(o);
   const fan = B.find(b => b.fan);

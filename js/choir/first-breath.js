@@ -2,11 +2,33 @@
 // the pipes on opposite sides of the same hollow case, one for each branch.
 import { T, cyl, tor } from '../gfx.js';
 import { BOTH, INK, SLATE, PALE, GOLD, BRASS, WOOD, stone, rod, arch, rib } from './stone.js';
-import { plinth, rank, pipe, panels, COPPER, TIN, lightBay, foil, COBALT } from './carving.js';
+import { plinth, rank, pipe, panels, COPPER, TIN, lightBay, foil, COBALT, strip } from './carving.js';
+import { rotor } from './mechanism.js';
 import { cap, ogive, shaft } from './architecture.js';
 import { caseRow, thurible } from './casing.js';
 
 const { PI, sin, cos } = Math;
+
+// The two scoops turn in opposite directions on the same breath. A
+// swept blade catches the light along its leading seam. The hub and the
+// inside edge of the brass grille both clear the moving tips.
+function intake(c, x, y, z, side) {
+  const speed = t => side * (0.42 * t - 0.23 * sin(1.52 * t));
+  rotor(c, x, y, z, 0, 'z', speed, K => {
+    for (let i = 0; i < 7; i++) {
+      const edge = (u, v, d) => {
+        const a = side * ((2 * PI * i) / 7 + v);
+        return [u * sin(a), u * cos(a), d];
+      };
+      const front = [edge(0.118, 0, 0.024), edge(0.287, 0.114, 0.041), edge(0.472, 0.305, 0.036)];
+      const back = [edge(0.118, -0.23, -0.015), edge(0.29, -0.31, -0.068), edge(0.473, -0.28, -0.09)];
+      strip(K, front, back, COPPER);
+      for (let j = 1; j < front.length; j++) rod(K, front[j - 1], front[j], 0.026, GOLD, 0.019, 5);
+    }
+    K.add(cyl(0.148, 0.148, 0.13, 12), BRASS, { p: [0, 0, -0.01], r: [PI / 2, 0, 0] });
+    K.add(tor(0.118, 0.022, 14), GOLD, { p: [0, 0, 0.054] });
+  });
+}
 
 function chest(c, x, y, z) {
   c.mount(x, y, z, 0, 1, (K, G) => {
@@ -42,11 +64,16 @@ function chest(c, x, y, z) {
         ],
         0.35
       );
-      for (const r of [0.68, 0.55, 0.27]) K.add(tor(r, r * 0.103, 20), GOLD, { p: [s * 2.03, 1.34, -0.061] });
-      for (let i = 0; i < 7; i++) {
-        const a = (i * PI * 2) / 7;
-        rod(K, [s * 2.03, 1.34, 0.01], [s * 2.03 + 0.56 * sin(a), 1.34 + 0.56 * cos(a), 0.01], 0.048, BRASS);
+      const u = s * 2.03;
+      const face = dz => [u, 1.34, dz],
+        r = [PI / 2, 0, 0];
+      K.add(cyl(0.63, 0.63, 0.241, 24), INK, { p: face(-0.223), r });
+      for (const rim of [0.68, 0.553]) K.add(tor(rim, rim * 0.089, 24), GOLD, { p: face(-0.016) });
+      for (let i = 0; i < 12; i++) {
+        const a = (PI * i) / 6;
+        K.add(cyl(0.025, 0.035, 0.05, 6), COPPER, { p: [u + 0.616 * sin(a), 1.34 + 0.616 * cos(a), 0.016], r });
       }
+      K.add(cyl(0.067, 0.091, 0.254, 8), GOLD, { p: face(-0.021), r });
       // A stepped rank on each side. The centre is deliberately lower
       // so the summit can be glimpsed across the open centre of the climb.
       rank(K, s * 2.54, 2.46, -3.17, 2.42, 7, u => 3.48 + (1 + u * s) * 1.8, TIN);
@@ -123,6 +150,7 @@ function chest(c, x, y, z) {
     K.add(new T.OctahedronGeometry(0.25), GOLD, { p: [0, 1.21, 0.06] });
   });
   for (const s of BOTH) {
+    intake(c, x + s * 2.03, y + 1.34, z, s);
     const X = x + s * 5.81,
       Z = z - 5.03;
     plinth(c.k, X, y, Z, 3.81, 2.04, 2.51, 0.24, INK);
@@ -173,6 +201,16 @@ export function firstBreath(c, p) {
   chest(c, x, y, z - 5.43);
   c.w.halos.push([x, y + 4.71, z - 6.49, 4.1, 0xe24a63]);
   for (const s of BOTH) {
+    // The two cheeks of the compass stretch towards the pipes and the
+    // bell. The last bit of brass narrows to the tail of each seal.
+    for (const d of BOTH) {
+      const at = i => {
+        const t = i / 16,
+          bow = sin(t * PI) ** 2;
+        return [x + s * (4.84 + 5.99 * t), y - 0.021, z + d * 0.134 * (0.58 + 0.42 * bow) + bow * 0.95];
+      };
+      for (let i = 0; i < 16; i++) rod(c.k, at(i), at(i + 1), 0.041, GOLD);
+    }
     strikingBell(c, x + s * 8.61, y, z - 5.59, -s * 0.37);
     c.furniture('Censer', x + s * 6.3, y, z - 3.98, 0, 1);
     caseRow(c, x + s * 10.42, y, z - 9.85, -s * 0.78, 1, { solid: true });

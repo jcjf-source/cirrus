@@ -69,12 +69,17 @@ export function explorePanel(g, ui) {
   // Each realm keeps its own full walk as the first entry.
   const stages = $('walk-stage');
   let listedRealm;
-  function hint(label, force = false) {
+  function hint(label, force = false, guide) {
     if (!label || hidden && !force) return;
     clearTimeout(timer);
     caption.textContent = label;
+    if (guide) {
+      const line = document.createElement('small');
+      line.textContent = guide;
+      caption.append(' ', line);
+    }
     caption.classList.add('show');
-    timer = setTimeout(() => caption.classList.remove('show'), 2800);
+    timer = setTimeout(() => caption.classList.remove('show'), guide ? 4500 : 2800);
   }
   const camera = g.exploring && lookout(g, ui, $('walk-look'), hint, () => setUrl(), hole);
   const atTitle = () => g.mode === 'title';
@@ -138,7 +143,7 @@ export function explorePanel(g, ui) {
     if (stop.stage) {
       if (stop.stage !== g.s.hall) enterStage(stop.stage);
       setUrl(i);
-      hint(stopName(g.s.realm, stop, i) + ' · ' + altitude(stop.y));
+      hint(stopName(g.s.realm, stop, i) + ' · ' + altitude(stop.y), false, stop.guide);
       return;
     }
     hint(stop.boss && !g.s.hall ? BOSSES[g.s.boss].name : stopName(g.s.realm, stop, i));

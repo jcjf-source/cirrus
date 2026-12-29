@@ -60,6 +60,11 @@ body.exploring.touch #skills .t-dodge {
   opacity: 0;
   transition: opacity .35s;
 }
+#walk-caption small {
+  display: block;
+  font: normal 14px/1.35 var(--sans);
+  color: #ede5d6;
+}
 #walk-caption.show { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   #walk-caption { transition: none; }

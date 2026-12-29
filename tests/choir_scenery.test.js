@@ -5,7 +5,8 @@ import models from '../js/mesh/props_stair.js';
 import { stagesFor } from '../js/painted_stages.js';
 import { climb, COURT } from '../js/choir/route.js';
 import { onFloor } from '../js/footprint.js';
-import { banks } from '../js/choir/edges.js';
+import { paintedView } from '../js/lookout.js';
+import { banks, thresholds } from '../js/choir/edges.js';
 import { projection, paneCoordinates } from '../js/choir/projection.js';
 
 // Build the carvings and pivots without a GPU. Use the actual packed
@@ -26,13 +27,14 @@ const { architecture } = await import('../js/choir/architecture.js');
 const { fittings } = await import('../js/choir/fittings.js');
 const { T } = await import('../js/gfx.js');
 const { unpack } = await import('../js/mesh.js');
+const { reducedModel } = await import('../js/thrift.js');
 
 const stages = stagesFor('stair');
 const lay = climb(stages, 'first-breath');
 const placed = [],
   casts = [],
   solids = [];
-let combHeight;
+let combHeight, drive;
 try {
   dress();
 } finally {
@@ -112,7 +114,18 @@ function dress() {
     c.finish();
   }
   assert.ok(solids.every(o => o.r > 0 && Number.isFinite(o.x + o.z + o.r)));
-  for (const animate of w.anim) animate(3, false);
+  // Compare only pieces which actually turn, leaving static groups and
+  // the order in which the masonry batches were flushed out of the test.
+  const pose = () => w.g.children.map(m => m.rotation.z);
+  const tick = (time, steady) => {
+    for (const animate of w.anim) animate(time, steady);
+    return pose();
+  };
+  const rest = pose(),
+    initial = tick(0, true),
+    moving = tick(3, false),
+    held = tick(6, true);
+  drive = { rest, initial, moving, held };
 }
 
 const distance = (x, z, o) => Math.hypot(x - o.x, z - o.z) - o.r;
@@ -156,6 +169,60 @@ test('all twelve Choir Stair assemblies have finite surfaces, working pivots and
     const base = lay.byRole[model.role];
     assert.ok(Math.hypot(x - base.x, y - base.y - height, z - base.z) < 1e-5);
   }
+});
+
+test('a distant carving keeps the last paint on each side and preserves its packed seams', () => {
+  const g = new T.BufferGeometry(),
+    pos = [],
+    rgba = [],
+    uv = [],
+    idx = [];
+  for (let i = 0; i < 14; i++) {
+    // All copies land in the same three cells. The last has the reverse
+    // winding and the front panels start on different corners.
+    const a = i * 3,
+      b = a + 1,
+      c = a + 2;
+    pos.push(i * 0.005, 0, 0, 1, 0, 0, 0, 1, 0);
+    for (const j of [a, b, c]) {
+      rgba.push(32 * j, 100 + j, 60000 - j, 65535);
+      uv.push(j, -j);
+    }
+    if (i === 13) idx.push(a, c, b);
+    else if (i % 3) idx.push(c, a, b);
+    else idx.push(a, b, c);
+  }
+  const original = new T.InterleavedBuffer(new Uint16Array(rgba), 4);
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new T.InterleavedBufferAttribute(original, 3, 0, true));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  const low = reducedModel(g, 0.6, true);
+  assert.equal(low.index.count, 6);
+  assert.equal(low.attributes.position.count, 6);
+  assert.ok(low.attributes.color.normalized);
+  assert.equal(low.attributes.color.data.stride, 4);
+  const actual = Array.from(low.index.array, i => low.attributes.uv.getX(i));
+  assert.deepEqual(actual, [36, 37, 38, 39, 41, 40]);
+  for (const [j, i] of low.index.array.entries()) {
+    assert.equal(low.attributes.color.getZ(i), g.attributes.color.getZ(actual[j]));
+    assert.equal(low.attributes.position.getX(i), actual[j] % 3 === 1 ? 1 : 0);
+  }
+  assert.equal(g.attributes.position.count, 42);
+  assert.deepEqual([...g.index.array], idx);
+  assert.equal(reducedModel(g, 0.6), null);
+});
+
+test('the intake pair and the two geared drives hold their exact phase at reduced motion', () => {
+  const { rest, initial, moving, held } = drive;
+  assert.deepEqual(initial, rest);
+  assert.deepEqual(held, moving);
+  const turn = moving.map((angle, i) => angle - rest[i]).filter(a => Math.abs(a) > 1e-6);
+  assert.equal(turn.length, 8);
+  const [left, right, wheel, smallA, smallB, back, smallC, smallD] = turn;
+  assert.ok(Math.abs(left + right) < 1e-6);
+  assert.ok(Math.abs(wheel - back) < 1e-6);
+  for (const pinion of [smallA, smallB, smallC, smallD]) assert.ok(Math.abs(pinion + 2 * wheel) < 1e-6);
 });
 
 test('the full sweep of the six movements leaves the walk and neighbouring stops clear', () => {
@@ -207,6 +274,61 @@ test('the full sweep of the six movements leaves the walk and neighbouring stops
     }
   }
   assert.deepEqual([...parts].sort(), ['arm', 'bell', 'drum', 'key', 'needle', 'pane']);
+});
+
+test('the shifted camera keeps each hero and both sides of the wide landmarks in frame on phones', () => {
+  const v = new T.Vector3();
+  for (const [slug, { start, view }] of lay.stages) {
+    const p = lay.P[start];
+    for (const aspect of [16 / 9, 4 / 3, 390 / 844, 9 / 20]) {
+      const camera = new T.PerspectiveCamera(55, aspect, 0.1, 500);
+      paintedView(camera, view.shot, 0, 0, 0);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      const project = (x, y, z) => v.set(x, y, z).project(camera);
+      const x = p.x + p.enter[0],
+        z = p.z + p.enter[1];
+      const feet = project(x, p.y, z).y,
+        head = project(x, p.y + 2, z).y;
+      const frame = slug + ' at ' + aspect;
+      assert.ok(Math.abs(v.x) < 0.001 && feet > -0.9 && feet < -0.05 && head - feet > 0.11, frame);
+      const visible = (...at) => {
+        const { x, y, z } = project(...at);
+        assert.ok(z > -1 && z < 1 && Math.abs(x) < 0.98 && Math.abs(y) < 0.95, frame + ' at ' + at + ': ' + [x, y, z]);
+      };
+      if (p.role === 'pages') for (const side of [-1, 1]) visible(p.x + side * 14, p.y + 5, p.z - 19);
+      if (p.role === 'foot') for (const bell of count('foot', 'Bell')) visible(...bell.local(0, 3, 0));
+      if (p.role === 'solo') for (const shard of count('mirrors', 'Shard')) visible(...shard.local(0, 1, 0));
+      if (p.role === 'keys') for (const station of count('keys', 'Keys')) visible(...station.local(0, 0.65, 0));
+      if (p.role === 'evensong') visible(...count('evensongLoft', 'Rose')[0].local(0, 5.4, 0));
+    }
+  }
+});
+
+test('the route seals point along the next crossing and sit flat outside the five fighting circles', () => {
+  const tiles = thresholds(lay);
+  assert.equal(tiles.length, 13);
+  assert.deepEqual(
+    tiles.slice(0, 6).map(t => t.mark),
+    ['pipes', 'pipes', 'pipes', 'peal', 'peal', 'peal']
+  );
+  for (const { mark, x, z, d, r, y } of tiles) {
+    const id = mark + ' at ' + [x, z];
+    assert.ok(clear(x, z, 0.89 * r), id);
+    assert.ok(
+      lay.P.every(p => !p.boss || Math.hypot(x - p.x, z - p.z) > COURT + r),
+      id
+    );
+    assert.ok(
+      lay.B.some(b => b.d === d && Math.abs((x - b.A[0]) * d[1] - (z - b.A[1]) * d[0]) < 0.01),
+      id
+    );
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8;
+      const h = lay.ground(x + r * Math.cos(a), z + r * Math.sin(a));
+      assert.ok(Math.abs(y - h) < 0.001, id);
+    }
+  }
 });
 
 test('each court, map jump, crossing, dodge lane and console approach has clearance', () => {
