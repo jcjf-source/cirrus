@@ -1,8 +1,8 @@
 // Everything that is not ground: the sky, the sun or moon, the sea of cloud, and the banks that drift between the islands.
 // The clouds themselves are painted once, by js/cloudscape.js. Here they are only coloured, moved and laid over one another.
-import { NOISE } from './fxkit.js';
 import { NOLIFT } from './lift.js';
 import { T, TAU, rng, angDiff } from './gfx.js';
+import { NOISE } from './fxkit.js';
 import { PANO, HIGH, seaTile, puffSheet, skyPicture, bakeSea, bakePuffs, bakeSky } from './cloudscape.js';
 
 // a bright sky is a good deal brighter than white paper
@@ -61,7 +61,8 @@ export function skyDome(pal, time, rich) {
       depthWrite: false,
       fog: false,
       uniforms: { ...paints(pal), pic: { value: pic.texture }, ...(pal.milky && { N: NOISE }), ...(pal.orb.moon && { tile: { value: seaTile(rich).texture } }), t: time, zen: col(pal.sky[0], k), mid: col(pal.sky[2], k), size: { value: pal.orb.size } },
-      defines: flags(pal),
+      // the painted halls have a quieter sky: half as many stars, smaller, over a greyer blue
+      defines: { ...flags(pal), ...(pal.style === 'hall' ? { FEW: '.1', DIM: '.58', FINE: '.72', HALL: 1 } : { FEW: '0.', DIM: '1.', FINE: '1.' }) },
       vertexShader: NOLIFT + 'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
       fragmentShader: `varying vec3 v; uniform sampler2D pic,tile,N; uniform float t,size; uniform vec3 zen,mid; ${PAINT}${PANO}
       #if defined(MOON) || defined(STARS)
@@ -92,11 +93,11 @@ export function skyDome(pal, time, rich) {
                 vec2 m=vec2(d.x,d.y*1.3); float dust=smoothstep(.46,.62,texture2D(N,m*1.9+.83).r*.6+texture2D(N,m*5.1+.2).r*.4)*exp(-b*b*160.); float glow=smoothstep(.38,.72,texture2D(N,m*1.3+.27).r*.6+texture2D(N,m*3.7).r*.4), rose=smoothstep(.45,.7,texture2D(N,m*2.1+.61).r);
                 c+=(vec3(.056,.078,.098)*way*(.3+1.9*glow)+vec3(.2,.1,.1)*way*way*glow*rose)*(1.-.75*dust);
                 // laid out so that a star is as round at the horizon as overhead
-                vec2 sky=d.xz/(1.+max(d.y,0.)), g=sky*118., id=floor(g); float k=cell(id+7.); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.75,.8,1.)*smoothstep(.13,0.,length(o))*step(.8-.1*way,k)*(.14+.5*way*pow(fract(k*23.),3.))*smoothstep(.05,.25,h);
+                vec2 sky=d.xz/(1.+max(d.y,0.)), g=sky*118., id=floor(g); float k=cell(id+7.); vec2 o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.75,.8,1.)*smoothstep(.13,0.,length(o))*step(.8+FEW-.1*way,k)*DIM*(.14+.5*way*pow(fract(k*23.),3.))*smoothstep(.05,.25,h);
                 // the river itself is too fine to count
-                g=sky*215.; id=floor(g); k=cell(id+11.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.8,.85,1.)*smoothstep(.17,0.,length(o))*step(.62,k)*way*(.08+.5*pow(fract(k*29.),3.))*(.35+glow)*(1.-.7*dust);
+                g=sky*215.; id=floor(g); k=cell(id+11.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); c+=vec3(.8,.85,1.)*smoothstep(.17,0.,length(o))*step(.62,k)*DIM*way*(.08+.5*pow(fract(k*29.),3.))*(.35+glow)*(1.-.7*dust);
                 // and a few that stand out, no two of them alike
-                g=sky*27.; id=floor(g); k=cell(id+3.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); float big=fract(k*17.); c+=mix(vec3(1.25,1.05,.85),vec3(.95,1.05,1.35),fract(k*31.))*smoothstep(.026+.018*big*big,0.,length(o))*step(.72,k)*smoothstep(.05,.3,h)*(.35+1.1*big*big)*(.75+.25*sin(t*1.6+k*60.)); }
+                g=sky*27.; id=floor(g); k=cell(id+3.); o=fract(g)-.5-.35*vec2(sin(k*40.),cos(k*70.)); float big=fract(k*17.); c+=mix(vec3(1.25,1.05,.85),vec3(.95,1.05,1.35),fract(k*31.))*smoothstep((.026+.018*big*big)*FINE,0.,length(o))*step(.72+1.3*FEW,k)*DIM*smoothstep(.05,.3,h)*(.35+1.1*big*big)*(.75+.25*sin(t*1.6+k*60.)); }
             #endif
           #endif
           #ifdef BRIGHT
@@ -130,6 +131,9 @@ export function skyDome(pal, time, rich) {
         #else
           c=mix(c,k,p.a);
         #endif
+        #ifdef HALL
+          c=mix(c,dot(c,vec3(.3,.59,.11))*vec3(.84,.98,1.22),.3);
+        #endif
         c=mix(airAt(d),c,smoothstep(.0,.088,h));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -160,7 +164,7 @@ export function cloudSea(pal, time, isles, rich) {
     I = Array.from({ length: n }, (_, i) => (isles[i] ? new T.Vector3(isles[i].x, isles[i].z, isles[i].r) : new T.Vector3(9999, 9999, 1))),
     m = new T.ShaderMaterial({
       fog: false,
-      defines: flags(pal),
+      defines: { ...flags(pal), ...(pal.style === 'hall' && { HALL: 1 }) },
       uniforms: { ...paints(pal), n: { value: seaTile(rich).texture }, t: time, I: { value: I }, L: { value: HIGH } },
       vertexShader: `${NOLIFT}varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
       void main(){ w=(modelMatrix*vec4(position,1.)).xyz; w.xz+=cameraPosition.xz; dk=1.; vec2 s=w.xz+L.xz/L.y*24.; for(int i=0;i<${n};i++) dk*=1.-.55*smoothstep(I[i].z*1.35,I[i].z*.45,distance(s,I[i].xy)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
@@ -185,8 +189,16 @@ export function cloudSea(pal, time, isles, rich) {
         #ifdef MILKY
           S=S*.75+A*.22; far=smoothstep(130.,380.,D); // the moon picks out the tops
         #endif
+        #ifdef HALL
+          // under the painted halls lies one soft bank of mist: no dark water between the clouds, and no line where it meets the sky
+          vec3 mist=airAt(normalize(vec3(V.x,.03,V.z))); low=mix(low,mist*.8,.5+.3*b.a); far=smoothstep(35.,210.,D);
+        #endif
         vec3 c=mix(low,cloudAt(S*mix(.3,1.,dk),A*mix(.7,1.,dk)),a.a);
-        c=mix(c,airAt(V),max(far,smoothstep(.2,.02,-V.y)));
+        #ifdef HALL
+          c=mix(c,mist,max(far,smoothstep(.3,.04,-V.y)));
+        #else
+          c=mix(c,airAt(V),max(far,smoothstep(.2,.02,-V.y)));
+        #endif
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
@@ -242,10 +254,15 @@ const quads = (n, put, m, order) => {
   clouds = (pal, time, rich, more) =>
     soft({
       vertexShader: NOLIFT + UPRIGHT,
-      defines: { ...flags(pal), ...more },
-      uniforms: { ...paints(pal), n: { value: puffSheet(rich).texture }, t: time },
-      fragmentShader: `varying vec2 u; varying vec3 k,w; uniform sampler2D n; uniform float t; ${PAINT}
-      void main(){ vec4 d=texture2D(n,u); float a=d.a*k.y*k.z*smoothstep(${SEA.toFixed(1)},${(SEA + 7).toFixed(1)},w.y); if(a<.006) discard; vec3 V=w-cameraPosition; float D=length(V); V/=D; float near=max(dot(V,G),0.), open=openAt(V,w,t);
+      defines: { ...flags(pal), ...more, ...(pal.style === 'hall' && { WISP: 1 }) },
+      uniforms: { ...paints(pal), N: NOISE, n: { value: puffSheet(rich).texture }, t: time },
+      fragmentShader: `varying vec2 u; varying vec3 k,w; uniform sampler2D n,N; uniform float t; ${PAINT}
+      void main(){ vec4 d=texture2D(n,u);
+        #ifdef WISP
+          // torn by the wind: no scalloped edge, long rags that thin out into the night
+          { vec2 q=vec2(w.x+w.z*.7,w.y*2.1)*.0062+k.x*7.; q.x+=t*.0004; float z=texture2D(N,q).r*.55+texture2D(N,q*2.7+.3).r*.3+texture2D(N,q*7.1).g*.15; vec2 m=u*vec2(4.,2.); m=abs(fract(m)*2.-1.); d.a=smoothstep(.34,1.05,d.a*.62+z*.72)*d.a*(1.-m.x*m.x*m.x)*.8; d.g=mix(d.g,z*1.2,.55); d.r*=.5+z*.6; }
+        #endif
+        float a=d.a*k.y*k.z*smoothstep(${SEA.toFixed(1)},${(SEA + 7).toFixed(1)},w.y); if(a<.006) discard; vec3 V=w-cameraPosition; float D=length(V); V/=D; float near=max(dot(V,G),0.), open=openAt(V,w,t);
         // thin at its edge, where the sun behind it comes through
         float S=d.r*d.r*(.16+1.1*open)+(1.-d.a)*near*near*.8*open; vec3 c=cloudAt(S,d.g*d.g);
         #ifdef HEAP

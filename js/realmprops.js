@@ -16,7 +16,7 @@ const FETCH = {
   shelf: () => import('./mesh/props_shelf.js'),
   orchards: () => import('./mesh/props_orchards.js'),
   lamps: () => import('./mesh/props_lamps.js'),
-  halls: () => Promise.all([import('./mesh/props_halls.js'), import('./mesh/sockets_halls.js')]).then(([m, s]) => ((NIGHT_RECORDS.halls = s.default), m)), // the eleven stages of the lamps (lamp_halls.js)
+  halls: () => Promise.all([import('./mesh/halls/common.js'), import('./mesh/sockets_halls.js')]).then(([m, s]) => ((NIGHT_RECORDS.halls = s.default), m)), // what the eleven stages of the lamps have in common (lamp_halls.js); the rest: fetchStage
   stair: () => import('./mesh/props_stair.js'),
   sea: () => import('./mesh/props_sea.js'),
   hours: () => import('./mesh/props_hours.js'),
@@ -46,7 +46,7 @@ export const fetchProps = (realm) =>
     ? Promise.resolve(false)
     : (asked[realm] ??= sceneryBundle([FETCH[realm](), sheet(`art/prop/${PAINT[realm] ?? realm}.webp`), ...stageFiles(realm)],
         ([m, , stage, sockets, floor]) => {
-          for (const [name, parts] of Object.entries(m.default)) here[name] = { realm: PAINT[realm] ?? realm, parts, geo: {} };
+          take(realm, m.default);
           if (stage) stages[realm] = (world, more) => stage.nightStage(world, realm, more ? { ...sockets.default, ...more } : sockets.default, floor);
           return true;
         },
@@ -56,6 +56,9 @@ export const fetchProps = (realm) =>
           return false;
         },
       ));
+const take = (realm, set) => { for (const [name, parts] of Object.entries(set)) here[name] ??= { realm: PAINT[realm] ?? realm, parts, geo: {} }; };
+// What one of those stages has of its own (tools/halls_parts.mjs shares it out)
+export const fetchStage = (slug) => (asked['halls/' + slug] ??= import(`./mesh/halls/${slug}.js`).then((m) => { take('halls', m.default); return true; }, (e) => { delete asked['halls/' + slug]; console.warn(e); return false; }));
 export const propHere = (name) => !!here[name];
 export const propParts = (name) => Object.keys(here[name].parts);
 

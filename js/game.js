@@ -64,7 +64,7 @@ import { BellView } from './bell_view.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
 import { walkSite, walkVoyage } from './explore.js';
-import { hallLayout, hallVoyage } from './lamp_stages.js';
+import { fetchHall, hallLayout, hallVoyage } from './lamp_stages.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
 const breath = () => new Promise((r) => setTimeout(r)),
@@ -252,7 +252,7 @@ class Core {
   // A failed painting leaves the original props in play until the next visit.
   loadScenery(v, progress) {
     const set = loadSetting(D.PALETTES[v.pal].style);
-    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), v.hall && fetchProps('halls'), fetchUnlit()], progress);
+    if (set) return awaitScenery([set, v.walk && fetchProps(v.realm), v.hall && fetchHall(v.hall), fetchUnlit()], progress);
     // the fallen head lies in the Hall of Thank-Yous, and only where nobody else has furnished it
     const style = D.PALETTES[v.pal].style,
       kinds = voyageLayout(v).P.map((p) => (p.boss ? 'boss' : p.kind)),
@@ -335,7 +335,7 @@ class Core {
     this.sunAt = pal.light.dir;
     this.hang = pal.view;
     this.shade.open(...(pal.view ? [0.0254, 0.086] : [0.0205, 0.063]), w);
-    this.post.grade(pal.grade);
+    this.post.grade(w.lay.view?.tone ? { ...pal.grade, ...w.lay.view.tone } : pal.grade); // a painted hall may set its own exposure
     setShade(pal.away);
     DAY.value = pal.bright ? 1 : 0;
     this.lightIsland(pal);
@@ -1116,6 +1116,14 @@ class Core {
   view() {
     const c = this.cam,
       asp = c.aspect;
+    // Some halls of the lamps have floors at several heights (js/hall_plan.js). Only the walker and the camera go up with them.
+    const high = this.mode === 'play' && this.p ? this.world.lay.ground?.(this.p.x, this.p.z) : 0;
+    if (high || this.rise) {
+      this.rise = Math.abs((high || 0) - (this.rise || 0)) > 2.5 ? high || 0 : damp(this.rise || 0, high || 0, 16, 1 / 60);
+      if (!high && Math.abs(this.rise) < 0.002) this.rise = 0;
+      this.hero.root.position.y = this.rise;
+    }
+    const rise = this.rise || 0;
     if (this.mode === 'title') {
       // the gladiator near, the airship behind; tall screens look up to leave the logo its sky
       const t = this.feedback.steady ? 0 : this.time * 0.3,
@@ -1169,8 +1177,8 @@ class Core {
       if (this.p && !this.p.dead && !this.practice?.wide && frame) {
         framePlayer(this.look, this.p, frame, D, pitch, c.fov, asp);
       }
-      c.position.set(this.look.x + sx, Math.sin(pitch) * D + sy, this.look.z + Math.cos(pitch) * D + sz);
-      c.lookAt(this.look.x + sx * 0.75, SIGHT, this.look.z + sz * 0.75);
+      c.position.set(this.look.x + sx, Math.sin(pitch) * D + sy + rise, this.look.z + Math.cos(pitch) * D + sz);
+      c.lookAt(this.look.x + sx * 0.75, SIGHT + rise, this.look.z + sz * 0.75);
       c.rotateZ(Math.sin(T1 * 0.9) * q * 0.035);
       if (this.cine) {
         const k = this.cine,
@@ -1221,7 +1229,7 @@ class Core {
     const u = this.world.petal;
     u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5, this.mode === 'title' ? c.position.z - 14 : this.look.z);
     this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = this.mode === 'play' && !this.cine;
-    if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift, this.p.z); // nothing is seen through in a film
+    if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift + rise, this.p.z); // nothing is seen through in a film
     this.blobs();
     this.swarm.draw(this.foes);
     this.drawHorde();
@@ -1255,7 +1263,7 @@ class Core {
       a[o] = a[o + 10] = r;
       a[o + 5] = a[o + 15] = 1;
       a[o + 12] = x;
-      a[o + 13] = 0.045;
+      a[o + 13] = 0.045 + (this.rise || 0);
       a[o + 14] = z;
     };
     const h = this.hero;

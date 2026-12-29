@@ -111,12 +111,12 @@ function reek(x, y, z, k, time, rich) {
 // Stone and wax that stand close to a flame are painted warmer than the rest.
 // Here they shine, since no real light is spent this far out. Away from the
 // flames there is only the night: masonry goes dark and loses its brown.
-const LIT = new Set(['lampTower', 'lampFlank', 'lampRuin', 'lampNiche', 'lampButtress']);
-const IRON = new Set(['lampCrane', 'lampArm', 'lampChandelier']);
+const LIT = new Set(['lampTower', 'lampFlank', 'lampRuin', 'lampNiche', 'lampButtress', 'hallCandleSpire']);
+const IRON = new Set(['lampCrane', 'lampArm', 'lampChandelier', 'hallChandelier', 'hallChandelierTall']);
 const glowing = {};
 export function kindle(group, base) {
   if (!LIT.has(group.name) && !IRON.has(group.name)) return;
-  const kind = group.name === 'lampTower' ? 'tower' : group.name === 'lampFlank' ? 'flank' : 'wall', tower = kind !== 'wall';
+  const kind = group.name === 'lampTower' || group.name === 'hallCandleSpire' ? 'tower' : group.name === 'lampFlank' ? 'flank' : 'wall', tower = kind !== 'wall';
   if (!glowing[kind]) {
     const m = glowing[kind] = base.clone();
     m.userData.keep = true;

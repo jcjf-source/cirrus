@@ -132,7 +132,7 @@ export function onCrossing({ P, B }, x, z, pad) {
       if (w >= 0 && dx * dx + dz * dz <= w * w + EPS) return true;
       continue;
     }
-    const a = P[b.a], c = P[b.b], u = c.x - a.x, v = c.z - a.z;
+    const a = b.from ?? P[b.a], c = b.to ?? P[b.b], u = c.x - a.x, v = c.z - a.z;
     const t = min(1, max(0, ((x - a.x) * u + (z - a.z) * v) / (u * u + v * v)));
     const w = b.w - pad;
     if (w >= 0 && (x - a.x - t * u) ** 2 + (z - a.z - t * v) ** 2 <= w * w + EPS) return true;
@@ -150,7 +150,7 @@ export function clampToLand(lay, o, pad) {
     let dx, dz;
     if (b.bend) ({ dx, dz } = bendOffset(b.bend, x, z));
     else {
-      const a = P[b.a], c = P[b.b], u = c.x - a.x, v = c.z - a.z;
+      const a = b.from ?? P[b.a], c = b.to ?? P[b.b], u = c.x - a.x, v = c.z - a.z;
       const t = min(1, max(0, ((x - a.x) * u + (z - a.z) * v) / (u * u + v * v)));
       dx = x - a.x - t * u;
       dz = z - a.z - t * v;

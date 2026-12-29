@@ -18,7 +18,7 @@ function floorPlan({ world: { lay: { P, B } }, p, s }, yaw) {
   const limits = key => [Math.min(...P.map(q => q[key] - bound(q))) - 3, Math.max(...P.map(q => q[key] + bound(q))) + 3];
   const [x, u] = limits('x'), [z, v] = limits('z');
   const path = B.map(b => {
-    const a = P[b.a], c = P[b.b];
+    const a = b.from ?? P[b.a], c = b.to ?? P[b.b];
     const curve = b.bend ? Array.from({ length: 15 }, (_, i) => {
       const { x, z } = bendAt(b.bend, i / 14);
       return `L${x} ${z}`;
@@ -44,13 +44,14 @@ function moveTo(g, ui, index) {
   const p = g.world.lay.P[index];
   if (!p || !g.p) return;
   ui.drop();
-  ui.walk.camera.jump();
+  ui.walk.camera.jump(index);
   g.hero.stop();
   const [ex, ez] = p.enter ?? [0, p.boss ? 3.5 : 1.2];
   const at = g.world.clampPos({ x: p.x + ex, z: p.z + ez });
   Object.assign(g.p, at, { vx: 0, vz: 0, mx: 0, mz: 0, act: null, moving: 0 });
   g.look.set(at.x, 0, at.z - 1.5);
   g.hero.root.position.set(at.x, 0, at.z);
+  g.rise = g.world.lay.ground?.(at.x, at.z) ?? 0;
   g.hero.face = Math.PI;
   g.hero.lift = g.hero.spin = g.leadX = g.leadZ = 0;
   g.stood = g.here = index;
