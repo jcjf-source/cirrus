@@ -193,7 +193,7 @@ The four new boss courts have a round floor with the architecture round its edge
 
 ## J · The twelve stages of the Choir Stair
 
-In **Explore**, choose **The Choir Stair**. First Breath opens onto a single walk with 28 stops and 29 crossings. Turn left to enter the choir or right to follow the hanging bells. Both approaches climb to Final Refrain. The stage selector and Map can also take you straight to any stage. Drag to turn the camera and zoom in to see the machinery.
+In **Explore**, choose **The Choir Stair**. First Breath opens onto a single walk with 28 stops and 29 crossings. Turn left to enter the choir or right to follow the hanging bells. Both approaches climb to Final Refrain. Choose a stage from the selector or the Map. Use **Map → Landings → All 28** to jump to the other side of a crossing, see the rear galleries or look back down the viaduct. Drag to turn the camera and zoom in to see the machinery.
 
 Open `?explore=stair&stage=first-breath` to start at the foot. Replace the last value with any address below. The original walk remains available in the selector or at `?explore=stair`. The arenas listed separately on the Map are the originals. Campaign encounters and Practice still use their flat arenas.
 
@@ -214,7 +214,9 @@ Open `?explore=stair&stage=first-breath` to start at the foot. Replace the last 
 
 The [plan](../../../js/choir/route.js) fixes the footprint, entry and camera of every landing in metres. The two branches share five four-metre rises. Each full flight has 24 steps in 8.33 m. A half flight has 12 in 4.17 m. The visible treads straddle a smooth walking surface. The curved steps at the crest use the [same profile](../../../js/choir/edges.js) for the map, movement and nosings. The five courts have a clear 33 m disc and a rear gallery 1.44 m higher.
 
-[choir_stair.js](../../../js/choir_stair.js) builds the landings from the modules in [js/choir](../../../js/choir). The new masonry, instrument parts, leaded glass and brass inlays are generated in the game. Existing props still use the [stair sockets](../../../js/mesh/sockets_stair.js). Changes to the plan or dressing only need `node tools/preload.mjs`. Run `node --test tests/choir*.test.js` to check the routes, pivots, sightlines and clearances.
+[choir_stair.js](../../../js/choir_stair.js) builds the landings from the modules in [js/choir](../../../js/choir). The new masonry, instrument parts, leaded glass and brass inlays are generated in the game. Existing props still use the [stair sockets](../../../js/mesh/sockets_stair.js). Four windows cast their own [tracery](../../../js/choir/projection.js) onto the paving. The glass and the colour on each step come from the same triangles. Only nearby rows of masonry need full detail. The [distance settings](../../../js/choir/distance.js) preserve the silhouette of the instrument on approach.
+
+Run `node tools/preload.mjs` after changing the plan or dressing. Use `node --test tests/choir*.test.js` to check the routes, pivots, sightlines, clearances and light projections. For a full traversal, open First Breath in Explore and run `await (await import('./tools/choir-playtest.mjs')).choirPlaytest()` in the browser console. It walks both ways, including the branches, and checks the active stage, camera, footing and campaign save.
 
 ## Build and delivery
 

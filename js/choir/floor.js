@@ -3,7 +3,6 @@
 import { T, box } from '../gfx.js';
 import { sheet } from '../painted.js';
 import { flags } from '../night_path.js';
-import { projected } from './light.js';
 import { strip } from './carving.js';
 import { banks, treads } from './edges.js';
 import { BOTH, INK, SLATE, PALE, BRASS, GOLD, PEARL, stone, rod } from './stone.js';
@@ -18,6 +17,7 @@ function paving({ w, light }) {
   surface.roughness = 0.68;
   const pos = [],
     uv = [],
+    ends = [],
     col = [],
     ix = [];
   function lay(points, y) {
@@ -28,6 +28,7 @@ function paving({ w, light }) {
       col.push(1, 1, 1);
       if (i >= 2) ix.push(start, start + i, start + i - 1);
     }
+    ends.push(pos.length / 3);
   }
   function finish() {
     const g = new T.BufferGeometry();
@@ -37,7 +38,7 @@ function paving({ w, light }) {
     g.setAttribute('sway', new T.BufferAttribute(new Uint8Array(pos.length / 3), 1));
     g.setIndex(ix);
     g.computeVertexNormals();
-    const m = new T.Mesh(g, projected(surface, light.sources));
+    const m = new T.Mesh(g, light.paving(surface, g, ends));
     m.name = 'Choir paving';
     m.renderOrder = 3;
     m.receiveShadow = true;

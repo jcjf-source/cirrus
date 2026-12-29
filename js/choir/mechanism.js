@@ -55,12 +55,10 @@ export function rotor(c, x, y, z, yaw, axis, angle, carve) {
   carve(K);
   const m = put(c.w, K, x, y, z, yaw, false);
   m.receiveShadow = true;
+  m.rotation.order = 'YXZ';
+  m.rotation[axis] = angle(0);
   c.w.anim.push((time, steady) => {
-    if (!steady) {
-      m.rotation.set(0, yaw, 0);
-      m.rotation[axis] = angle(time);
-      m.rotation.order = 'YXZ';
-    }
+    if (!steady) m.rotation[axis] = angle(time);
   });
 }
 

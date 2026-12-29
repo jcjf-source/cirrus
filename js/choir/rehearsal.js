@@ -103,8 +103,8 @@ function choirDoor(c, { x, y, z }) {
   c.put('Lancet', x - 2.9, y, z + 5.48, PI, 1);
   c.put('Folio', x - 2.02, y, z + 3.14, -0.49);
   c.furniture('Pew', x - 2.13, y, z + 4.21, PI - 0.16, 1);
-  c.tree(x + 2.57, y, z + 4.51, 0.88);
-  c.lantern(x + 3.47, y, z - 4.51);
+  c.tree(x + 4.62, y, z - 3.74, 0.88);
+  c.lantern(x + 3.02, y, z - 4.63);
   c.lantern(x - 3.44, y, z - 4.51);
 }
 
@@ -155,8 +155,8 @@ export function rehearsal(c, p) {
   }
   // Split the high window into three deep hoods. Face it down the nave,
   // keeping the passage to the left clear at the head of the turn.
-  windowBay(c, x + 1.1, y, z - 9.31, 0, 1.42);
-  c.light.window([x + 1.1, y + 7.7, z - 9.1], [x - 1.29, y, z + 1.11], 3.22, 0.88);
+  const panes = windowBay(c, x + 1.1, y, z - 9.31, 0, 1.42);
+  c.light.window([x + 1.1, y + 7.7, z - 9.1], [x - 1.29, y, z + 1.11], 3.24, 0.94, panes);
   for (const s of BOTH) {
     const X = x + 1.1 + s * 4.63;
     c.put('Pipes', X, y + 2.15, z - 9.28, 0, 1);

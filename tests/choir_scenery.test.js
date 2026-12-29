@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import records from '../js/mesh/sockets_stair.js';
+import models from '../js/mesh/props_stair.js';
 import { stagesFor } from '../js/painted_stages.js';
 import { climb, COURT } from '../js/choir/route.js';
 import { onFloor } from '../js/footprint.js';
+import { banks } from '../js/choir/edges.js';
+import { projection, paneCoordinates } from '../js/choir/projection.js';
 
-// Exercise the actual carvings, pivots and footprints. Stand in for the
-// downloaded mesh sheets, which need a browser, with their socket records.
+// Build the carvings and pivots without a GPU. Use the actual packed
+// sculptures below to test how far each moving part can reach.
 const context = new Proxy(
   {},
   {
@@ -22,11 +25,14 @@ const { workshop, frame } = await import('../js/choir/stone.js');
 const { architecture } = await import('../js/choir/architecture.js');
 const { fittings } = await import('../js/choir/fittings.js');
 const { T } = await import('../js/gfx.js');
+const { unpack } = await import('../js/mesh.js');
 
 const stages = stagesFor('stair');
 const lay = climb(stages, 'first-breath');
 const placed = [],
+  casts = [],
   solids = [];
+let combHeight;
 try {
   dress();
 } finally {
@@ -66,10 +72,34 @@ function dress() {
     },
   };
   const c = workshop(w, { track() {} });
-  Object.assign(c, architecture(c), { medallion() {}, light: { window() {} }, tree: fittings(c).tree });
+  const light = {
+    window(from, to, radius, strength, glass) {
+      if (glass) {
+        assert.ok(glass.g.idx.length && glass.width > 0 && glass.height > 0, role);
+        assert.ok(
+          glass.g.idx.every(i => i >= 0 && i < glass.g.n),
+          role
+        );
+      }
+      casts.push({ role, from, to, low: to[1], high: from[1], strength, project: projection(from, to, radius) });
+    },
+  };
+  Object.assign(c, architecture(c), { medallion() {}, light, tree: fittings(c).tree });
   for (const p of lay.P) {
     role = p.role;
     landmarks[p.stage](c, p);
+    if (role === 'restLoft') {
+      // Shoot straight up from the bearing to find the underside of
+      // the comb, including any bevel on the bottom of its clamp.
+      const ray = new T.Ray(new T.Vector3(p.x, p.y + 3.2, p.z), new T.Vector3(0, 1, 0));
+      const v = [new T.Vector3(), new T.Vector3(), new T.Vector3()],
+        hit = new T.Vector3();
+      combHeight = Infinity;
+      for (let i = 0; i < c.k.idx.length; i += 3) {
+        for (let j = 0; j < 3; j++) v[j].fromArray(c.k.pos, c.k.idx[i + j] * 3);
+        if (ray.intersectTriangle(...v, false, hit) && hit.y > ray.origin.y + 0.22) combHeight = Math.min(combHeight, hit.y);
+      }
+    }
     for (const k of [c.k, c.glow]) {
       assert.equal(k.pos.length, k.nor.length, role);
       assert.equal(k.pos.length, k.col.length, role);
@@ -128,6 +158,57 @@ test('all twelve Choir Stair assemblies have finite surfaces, working pivots and
   }
 });
 
+test('the full sweep of the six movements leaves the walk and neighbouring stops clear', () => {
+  const parts = new Set();
+  const axis = new T.Vector3(),
+    v = new T.Vector3(),
+    spin = new T.Quaternion();
+  for (const { kind, role, scale, local } of placed) {
+    const p = lay.byRole[role];
+    for (const [
+      name,
+      {
+        at,
+        axis: dir,
+        range: [a, b],
+      },
+    ] of Object.entries(records[kind].moving ?? {})) {
+      parts.add(name);
+      const points = unpack(models[kind][name]).attributes.position;
+      const [x, y, z] = local(...at);
+      const walls = solids.filter(o => distance(x, z, o) < 4);
+      axis.fromArray(dir);
+      let radius = 0,
+        side = 0,
+        height = Infinity,
+        reach = -Infinity;
+      for (let i = 0; i < points.count; i++) {
+        v.fromBufferAttribute(points, i);
+        radius = Math.max(radius, scale * Math.sqrt(Math.max(0, v.lengthSq() - v.dot(axis) ** 2)));
+      }
+      for (let j = 0; j <= 16; j++) {
+        spin.setFromAxisAngle(axis, a + ((b - a) * j) / 16);
+        for (let i = 0; i < points.count; i++) {
+          v.fromBufferAttribute(points, i).applyQuaternion(spin);
+          side = Math.max(side, Math.abs(v.x) * scale);
+          const h = y - p.y + v.y * scale;
+          height = Math.min(height, h);
+          if (h < 0.4 || h > 2.08) continue;
+          const [u, , w] = local(at[0] + v.x, at[1] + v.y, at[2] + v.z);
+          if (onFloor(p, u, w, 0.54)) reach = Math.max(reach, Math.min(...walls.map(o => distance(u, w, o))));
+        }
+      }
+      assert.ok(reach < 0.415, role + ' ' + name + ' reaches ' + reach + ' m past its guard');
+      if (name === 'drum') assert.ok(Number.isFinite(combHeight) && combHeight - y - radius >= 0.18, 'comb-to-pin clearance');
+      if (name === 'arm') assert.ok(side < 3.6 && height > 2.8, 'pendulum lane');
+      if (name === 'needle') assert.ok(side < 0.9, 'baton slot');
+      if (name === 'pane') assert.ok(radius < 0.89, 'mirror guard');
+      if (name === 'bell' && role === 'belfryLoft') assert.ok(height > 4.9, 'belfry headroom');
+    }
+  }
+  assert.deepEqual([...parts].sort(), ['arm', 'bell', 'drum', 'key', 'needle', 'pane']);
+});
+
 test('each court, map jump, crossing, dodge lane and console approach has clearance', () => {
   assert.ok(solids.length);
   for (const p of lay.P) {
@@ -182,4 +263,40 @@ test('no combination of props can seal off a doorway or strand a walker', () => 
       assert.equal(seen[key(x, z)], 2, p.role + ' at ' + [x, z]);
     }
   }
+});
+
+// Static per-face coordinates must agree on a ray even when the glass,
+// the receiver and the neighbouring treads are on different storeys.
+test('each stained-glass projection reaches the correct floor and follows its ray across steps', () => {
+  const { floors } = banks(lay);
+  const pos = [],
+    ends = [];
+  for (const [i, loop] of floors.entries()) {
+    for (const [x, z] of loop) pos.push(x, lay.P[i].y, z);
+    ends.push(pos.length / 3);
+  }
+  const coords = paneCoordinates(pos, ends, casts);
+  assert.equal(coords.length, (pos.length / 3) * 4);
+  assert.ok(coords.every(Number.isFinite));
+  const receivers = { foot: 'foot', stalls: 'stalls', evensongLoft: 'evensong', mirrors: 'solo' };
+  assert.deepEqual(
+    casts.map(c => c.role),
+    Object.keys(receivers)
+  );
+  for (const [index, { role, from, to, project, strength }] of casts.entries()) {
+    const room = lay.byRole[receivers[role]];
+    assert.ok(onFloor(room, to[0], to[2]), role);
+    assert.equal(room.y, to[1]);
+    const mid = from.map((a, i) => (a + to[i]) / 2);
+    for (const p of [from, mid, to]) assert.ok(Math.hypot(...project(...p)) < 1e-6, role);
+    const [a, b] = project(to[0] + 0.73, to[1], to[2] - 2.17);
+    const [u, v] = project(mid[0] + 0.73, mid[1], mid[2] - 2.17);
+    assert.ok(Math.hypot(a - u, b - v) < 1e-6, role);
+    const j = lay.P.indexOf(room);
+    for (let k = ends[j - 1] ?? 0; k < ends[j]; k++) {
+      assert.equal(coords[4 * k + 2], index, role);
+      assert.ok(Math.abs(coords[4 * k + 3] - strength) < 1e-6, role);
+    }
+  }
+  for (let j = ends.at(-2); j < ends.at(-1); j++) assert.equal(coords[4 * j + 3], 0, 'unlit crown');
 });

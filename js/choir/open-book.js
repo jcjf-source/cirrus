@@ -217,8 +217,14 @@ function binding(c, p) {
     c.put('Folio', x + s * 1.98, y + 0.018, z - 0.43 * s, s * 1.16);
     c.lantern(x + s * 5.16, y, z - 6.07, 0.77);
     const X = x + s * 11.95,
-      Z = z + 0.48 * s;
-    c.furniture('Bell', X, y, Z, -s * 1.14);
+      Z = z + 0.48 * s,
+      yaw = -s * 1.14;
+    // Lift both rims clear of the page walk as they swing out over it.
+    c.mount(X, y, Z, yaw, 1, K => {
+      plinth(K, 0, 0, 0, 3.96, 0.192, 1.89, 0.31, SLATE);
+      plinth(K, 0, 0.19, 0, 3.81, 0.052, 1.78, 0.26, GOLD);
+    });
+    c.furniture('Bell', X, y + 0.242, Z, yaw);
     c.put('Flowers', x + s * 14.86, y + 0.12, z - 3.92, (s * PI) / 2);
     c.furniture('Pew', x + s * 10.41, y, z + 5.42, -s * 2.7);
     c.put('Folio', x + s * 9.37, y, z + 4.31, 0.79);

@@ -155,7 +155,11 @@ export function lookout(g, ui, button, hint, changed, hole) {
       const { x, z } = g.p, rise = g.rise || 0;
       // In a painted stage the masonry opens round the hero, and the camera need not come in
       const open = !!hall()?.shot;
-      hole.value.set(open ? 1 + 1.3 * (1 - mix) : 1, open ? 0.88 + 0.1 * (1 - mix) : 0.88, open ? rise : 0);
+      // On a continuous climb the camera can pass straight through
+      // another landing. Include instanced railings at their real height
+      // and leave the centre entirely clear, even in the opening frame.
+      if (g.world.lay.stages) hole.value.set(1.12 + 1.18 * (1 - mix), 1, rise);
+      else hole.value.set(open ? 1 + 1.3 * (1 - mix) : 1, open ? 0.88 + 0.1 * (1 - mix) : 0.88, open ? rise : 0);
       const target = sightDistance(g.p, open ? null : g.world.screens, radius, yaw, pitch);
       const t = g.rt || 0;
       if (distance == null) distance = target;

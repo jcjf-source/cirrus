@@ -9,7 +9,8 @@ import { gear } from './mechanism.js';
 const { PI, sin, cos } = Math;
 const axle = 3.2,
   scale = 1.6;
-const pin = (0.475 + 0.036 + 0.045) * scale;
+// Allow for the outer corner of a pin as the whole cylinder turns.
+const pin = 0.557 * scale;
 const clearance = 0.18,
   gap = 3.8;
 

@@ -688,6 +688,12 @@ For the scenery check, open a fresh local [Explore session](http://localhost:800
 console.table(await (await import('./tools/realm-playtest.mjs')).realmPlaytest())
 ```
 
+To check just the new climb, open [First Breath](http://localhost:8000/?explore=stair&stage=first-breath) in Explore. The following visits every landing using **Map → Landings → All 28** and walks all 29 crossings in both directions. It checks the camera, footing, stage address and campaign save. The full realm check above includes this walk.
+
+```js
+await (await import('./tools/choir-playtest.mjs')).choirPlaytest()
+```
+
 For a browser smoke test, start a fresh [practice](http://localhost:8000/?dev) session, click **Practice** and run the following in the browser console after `window.cirrus` is ready.
 
 ```js

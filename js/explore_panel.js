@@ -127,6 +127,11 @@ export function explorePanel(g, ui) {
   }
   const update = () => {
     if (g.leaving || g.paused || g.mode !== 'play') return;
+    if (!camera.active) {
+      // The fixed cameras also need to clear the correct storey.
+      if (g.world.lay.stages) hole.value.set(1.6, 1, g.rise || 0);
+      else hole.value.set(1, .88, 0);
+    }
     const i = here(), stop = g.world.lay.P[i];
     if (!stop || stop === last) return;
     last = stop;
@@ -180,6 +185,12 @@ export function explorePanel(g, ui) {
   }
   function map() {
     const i = here(), { P, rooms, stages } = g.world.lay, list = stagesFor(g.s.realm);
+    function landing(p, k) {
+      const other = rooms && !rooms.includes(k) ? ' class="walk-away"' : '';
+      const current = k === i ? ' aria-current="location"' : '';
+      const height = rooms ? `<span class="walk-height">${altitude(p.y)}</span>` : '';
+      return `<button data-step="${k}"${current}${other}>${symbol(k)}${stopName(g.s.realm, p, k)}${height}</button>`;
+    }
     function stageButton(s) {
       const route = stages?.get(s.slug);
       const numbers = route?.rooms;
@@ -189,10 +200,10 @@ export function explorePanel(g, ui) {
     }
     return `<div class="walk-guide${rooms ? ' walk-climb' : ''}">
         ${floorPlan(g, camera.yaw)}
-        <section class="walk-landings"><h3>${rooms ? 'Landings' : 'Travel to'}</h3>
-          ${(rooms ?? P.map((_, k) => k)).map(k => `<button data-step="${k}" ${k === i ? 'aria-current="location"' : ''}>
-            ${symbol(k)}${stopName(g.s.realm, P[k], k)}
-            ${rooms ? `<span class="walk-height">${altitude(P[k].y)}</span>` : ''}</button>`).join('')}
+        <section class="walk-landings">${rooms ? `
+          <h3>Landings<button data-index aria-expanded="false" aria-controls="walk-stops">All ${P.length}</button></h3>
+          <div id="walk-stops">${P.map(landing).join('')}</div>` :
+          `<h3>Travel to</h3>${P.map(landing).join('')}`}
         </section>
         <section class="walk-courts"><h3>${rooms ? 'Original arenas' : 'Boss arenas'}</h3>
           ${REGIONS[g.s.realm].filter(n => n.boss).map(n => `<button data-court="${n.boss}"
@@ -214,13 +225,22 @@ export function explorePanel(g, ui) {
     inside.innerHTML = isMap ? map() : realms();
     if (isMap) {
       const guide = inside.querySelector('.walk-guide');
+      // Every stop also has a full-size button. In the index the plan
+      // can use the width of a phone, with no tiny targets required.
+      const expand = guide.querySelector('[data-index]');
+      if (expand) expand.onclick = () => {
+        const all = guide.classList.toggle('walk-index');
+        expand.setAttribute('aria-expanded', all);
+        expand.textContent = all ? 'This stage' : 'All ' + g.world.lay.P.length;
+        book.scrollTop = 0;
+      };
       const mark = e => {
         const item = e.target.closest('[data-step], [data-hall]')?.dataset;
         const route = item?.route ?? item?.hall;
         for (const el of guide.querySelectorAll('[data-step], [data-hall]')) {
           const { step, hall, route: stage } = el.dataset;
-          const match = step != null && step === item?.step ||
-            route && (route === hall || route === stage && item?.hall);
+          const match = (step != null && step === item?.step) ||
+            (route && (route === hall || (route === stage && item?.hall)));
           el.classList.toggle('marked', !!match);
         }
       };

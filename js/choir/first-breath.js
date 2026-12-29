@@ -57,6 +57,13 @@ function chest(c, x, y, z) {
     // A smaller glowing light above the valves, in front of the flues.
     // The taller, open aperture behind it frames the real rose at the crest.
     lightBay(K, G, 0, 2.56, -1.36, 2.3, 5.64, [0x361839, 0x752345, 0xba3c48, 0x502756, 0xd67952]);
+    c.light.window([x, y + 5.6, z - 1.22], [x + 1.91, y, z + 5.16], 2.18, 1.16, {
+      g: G,
+      x: 0,
+      y: 5.38,
+      width: 2.65,
+      height: 5.87,
+    });
     for (const s of BOTH) {
       shaft(K, s * 1.54, 2.47, -1.41, 4.53, 0.21);
       cap(K, s * 1.54, 7, -1.41, 0.22);
@@ -165,7 +172,6 @@ export function firstBreath(c, p) {
   c.medallion(p, 5.08, 'breath');
   chest(c, x, y, z - 5.43);
   c.w.halos.push([x, y + 4.71, z - 6.49, 4.1, 0xe24a63]);
-  c.light.window([x, y + 5.6, z - 6.65], [x + 1.91, y, z - 0.27], 2.29, 0.54);
   for (const s of BOTH) {
     strikingBell(c, x + s * 8.61, y, z - 5.59, -s * 0.37);
     c.furniture('Censer', x + s * 6.3, y, z - 3.98, 0, 1);
