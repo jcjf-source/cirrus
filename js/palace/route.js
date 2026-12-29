@@ -196,7 +196,7 @@ export function plan(catalogue, slug) {
 
   stage('clue');
   const witnesses = room('witnesses', 'The three witnesses', 0, -157, 54, 56, 1.44, 5, 0, true);
-  start(witnesses, 0, 12, 39.5, 12.66, 1550, 461, 1.58);
+  start(witnesses, 0, 13.22, 36.69, 8.708, 1360, 605, 1.623);
   street(seat, witnesses, 3.72, 1.7, 14);
   witnesses.guide = 'Stand on each sign to see who keeps watch';
 

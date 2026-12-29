@@ -2,7 +2,7 @@
 // devices and the full 8 by 8 board. No encounter prop lives on this floor.
 import { TAU, rng } from '../gfx.js';
 import { Kit, place } from '../props.js';
-import { BOTH, SLATE, BONE, BRASS, disk, ring, line, lozenge, stone } from './stone.js';
+import { BOTH, SLATE, BONE, BRASS, disk, ring, line, lozenge, stone, surface } from './stone.js';
 const { PI, cos, sin } = Math;
 export const AURUM = 0xd2a768,
   WARM = 0xa38257,
@@ -112,6 +112,75 @@ export function tiles(k, n, m, pitch, kind) {
       const gap = kind === 'board' ? 0.025 : 0.018;
       stone(k, x, -0.048, z, pitch - gap, 0.121, pitch - gap, c, Math.floor(R(0, 4)) * PI * 0.5, 'vein');
     }
+}
+
+// Two quiet courses of chequered marble, cut on a radius. They lead
+// around the press, leaving one uninterrupted route to a loose weapon.
+function returnCourse(k) {
+  const colour = [
+    [0x393338, 0x4d4544],
+    [0x897c6b, 0x766d60],
+  ];
+  const n = 52,
+    R = rng(874);
+  for (let j = 0; j < 2; j++) {
+    const r = 12.546 + j * 1.819;
+    for (let i = 0; i < n; i++) {
+      const vertex = [],
+        uv = [],
+        ix = [];
+      for (let u = 0; u <= 3; u++) {
+        const a = (TAU * (i + 0.009 + (u * 0.982) / 3)) / n;
+        for (let d = 0; d <= 1; d++) {
+          const q = r + d * 1.798;
+          vertex.push(q * sin(a), 0.0173, q * cos(a));
+          uv.push(u / 3, d);
+        }
+        const b = u * 2;
+        if (u) ix.push(b - 2, b - 1, b, b - 1, b + 1, b);
+      }
+      const c = colour[(j + i) % 2][Number(R() > 0.681)];
+      k.add(surface(vertex, ix, uv), c, { tex: ['vein'] });
+    }
+  }
+  for (const r of [12.479, 14.342, 16.219, 16.672]) ring(k, 0, 0, 0.024, r, r === 14.342 ? 0.057 : 0.112, WARM, 104);
+  for (let j = 0; j < 52; j++) {
+    const a = (TAU * (j + 0.5)) / 52;
+    const r = 16.446;
+    lozenge(k, r * sin(a), r * cos(a), 0.026, 0.873, 0.225, a, j % 4 ? DUSK : AURUM);
+  }
+}
+
+function robing(k) {
+  returnCourse(k);
+  for (const r of [3.166, 3.858, 4.13, 4.403, 11.428, 12.13]) {
+    ring(k, 0, 0, 0.019, r, r === 12.13 ? 0.69 : 0.101, r === 12.13 ? DUSK : WARM);
+  }
+  for (let j = 0; j < 24; j++) {
+    const a = (j * PI) / 12;
+    ray(k, a, 4.42, 11.39, 0.018, 0.069, DUSK);
+    const r = 3.53;
+    lozenge(k, r * sin(a), r * cos(a), 0.027, 0.263, 0.427, a, j % 3 ? WARM : AURUM);
+    lozenge(k, 10.91 * sin(a), 10.91 * cos(a), 0.024, 0.284, 0.742, a, WARM);
+  }
+  const emblem = new Kit();
+  signature(emblem, 2.52);
+  k.put(emblem, place(0, 0, 0, PI * 0.5));
+}
+
+function answering(k) {
+  for (const r of [2.671, 2.944, 9.952, 11.45, 12.13, 12.59, 16.27])
+    ring(k, 0, 0, 0.017, r, r === 12.13 ? 0.69 : 0.096, r === 12.13 ? DUSK : WARM);
+  for (let j = 0; j < 60; j++) {
+    const a = (j * PI) / 30,
+      r = 12.123;
+    lozenge(k, r * sin(a), r * cos(a), 0.023, 0.48, 0.393, a, j % 5 ? 0x80705d : AURUM);
+    if (j % 2) continue;
+    ray(k, a, 10.011, 10.267, 0.021, 0.07, DUSK);
+    if (j % 10 === 0) {
+      for (const d of BOTH) ray(k, a + 0.048 * d, 13.021, 16.386, 0.021, 0.076, DUSK);
+    }
+  }
 }
 
 function board() {
@@ -240,13 +309,10 @@ export function pavingMarks(s, p) {
       for (const r of [13.41, 13.91, 17.51, 18.322]) ring(k, 0, 0, 0.018, r, 0.119, r < 15 ? WARM : DUSK);
       break;
     case 'harness':
+      robing(k);
+      break;
     case 'witnesses':
-      for (const r of [4.1, 4.36, 11.45, 12.13, 16.27])
-        ring(k, 0, 0, 0.019, r, r === 12.13 ? 0.69 : 0.11, r === 12.13 ? DUSK : WARM);
-      if (p.role === 'harness') {
-        for (let j = 0; j < 24; j++) ray(k, (j * PI) / 12, 4.42, 11.39, 0.018, 0.069, DUSK);
-        signature(k, 2.691);
-      }
+      answering(k);
       break;
     case 'lists':
       for (const [q, b, c] of [

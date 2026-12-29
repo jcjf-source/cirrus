@@ -24,7 +24,11 @@ function shade(w, x, y, z, width, depth, yaw, strength) {
   }
 }
 
-function arrange(w, parts, { name, full, mat, places, cut = 0.105, far, cast = true, reach = 365, detail = 1 }) {
+function arrange(
+  w,
+  parts,
+  { name, full, mat, places, cut = 0.105, far, cast = true, reach = 365, detail = 1, cutaway }
+) {
   if (!full.boundingSphere) full.computeBoundingSphere();
   const bounds = places.map(m => full.boundingSphere.clone().applyMatrix4(m));
   const middle = (full.index.count > 1200 && reducedModel(full, cut, true)) || full;
@@ -72,7 +76,7 @@ function arrange(w, parts, { name, full, mat, places, cut = 0.105, far, cast = t
       const b = bounds[i];
       if (!frustum.intersectsSphere(b)) continue;
       const d = eye.distanceTo(b.center) - b.radius;
-      if (d > reach) continue;
+      if (d > reach || cutaway?.(eye, places[i])) continue;
       const group = d < limit ? lo : d < 2.36 * limit ? mi : hi;
       const m = batches[group],
         slot = m.count++;
@@ -84,6 +88,12 @@ function arrange(w, parts, { name, full, mat, places, cut = 0.105, far, cast = t
     for (let j = 0; j < batches.length; j++) {
       const m = batches[j];
       m.visible = m.count > 0;
+      // An inspector can raycast a batch after the camera has turned.
+      // Its cached union only describes the previous list of instances.
+      if (changed[j] || m.count !== m.userData.previousCount) {
+        m.boundingSphere = m.boundingBox = null;
+        m.userData.previousCount = m.count;
+      }
       if (changed[j]) m.instanceMatrix.needsUpdate = true;
     }
   });

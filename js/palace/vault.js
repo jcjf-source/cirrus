@@ -83,6 +83,16 @@ function passage(k, length, base, depth, height) {
   stone(k, 0, base + height - 0.099, 0, length, 0.192, depth + 0.382, ASH, 0, 'vein');
 }
 
+// Lift away the foreground clerestory for a high survey of a room.
+// Only the eye's instance list changes. The ribs continue to cast their
+// shadows on the floor, and every exterior is intact in the distance.
+function nearFace(eye, m) {
+  const a = m.elements,
+    x = eye.x - a[12],
+    z = eye.z - a[14];
+  return eye.y > a[13] + 2.2 && x * a[8] + z * a[10] < -1.1 && x * x + z * z < 75 * 75;
+}
+
 // Fan of tracery in the lunettes beneath a square or rectangular vault.
 // The heights follow the arch surface instead of drawing a flat triangle.
 export function lunette(s, p, x, z, a, half, base, rise) {
@@ -126,7 +136,7 @@ export function lunette(s, p, x, z, a, half, base, rise) {
       return k;
     },
     place(p.x + x, p.y + base, p.z + z, a),
-    { cut: 0.188 }
+    { cut: 0.188, cutaway: nearFace }
   );
 }
 
@@ -154,12 +164,18 @@ export function tympanum(k, base, z, half, rise) {
 
 // A walk connecting two high galleries. Its parapet sits on the same
 // carved arch as the stone underneath, independent of the angle in plan.
-export function triforium(s, p, from, to, { floor = 10, spring = 5.13, depth = 2.62, upper = true, lights = 0 } = {}) {
+export function triforium(
+  s,
+  p,
+  from,
+  to,
+  { floor = 10, spring = 5.13, depth = 2.62, upper = true, lights = 0, lift = false } = {}
+) {
   const [x, z] = from,
     [u, v] = to,
     length = hypot(x - u, z - v),
     half = length / 2;
-  const name = 'Gallery · ' + [length, floor, spring, depth, Number(upper), lights].join('/');
+  const name = 'Gallery · ' + [length, floor, spring, depth, Number(upper), lights, Number(lift)].join('/');
   s.repeat(
     name,
     () => {
@@ -204,7 +220,7 @@ export function triforium(s, p, from, to, { floor = 10, spring = 5.13, depth = 2
       return k;
     },
     place(p.x + (x + u) * 0.5, p.y, p.z + (z + v) * 0.5, atan2(z - v, u - x)),
-    { cut: 0.158 }
+    { cut: 0.158, cutaway: lift ? (eye, m) => eye.y - m.elements[13] > floor + lights + 5 && nearFace(eye, m) : null }
   );
 }
 
@@ -241,7 +257,7 @@ function vaultCarving(half, deep, rise, web) {
               } else if (j) ix.push(a - m - 2, a - 1, a, a - m - 2, a, a - m - 1);
             }
           }
-          // Underside only. From the overlook one can read the ribs in plan.
+          // Underside only. The exterior faces are open to the survey camera.
           if ((dx === dz) !== side) ix.reverse();
           k.add(surface(pts, ix, uv), side ? [0x474344, 0x706758] : [0x494447, 0x817862], { tex: ['blocks', 4] });
         }
@@ -275,15 +291,12 @@ function vaultCarving(half, deep, rise, web) {
       }
     }
   if (!web) {
-    for (const [width, r, yaw] of [
-      [half, deep, 0],
-      [deep, half, PI / 2],
+    for (const [r, yaw] of [
+      [deep, 0],
+      [half, PI / 2],
     ]) {
       const flank = new Kit();
       for (const d of BOTH) {
-        arch(flank, 0, 0, r * d, width, 0.852 * rise, 0.483, SLATE, 0.639, 14);
-        arch(flank, 0, 0, r * d, width - 0.388, 0.852 * rise - 0.411, 0.171, PALE, 0.236, 14);
-        arch(flank, 0, 0, r * d, width - 0.576, 0.852 * rise - 0.603, 0.067, BRASS, 0.131, 14);
         const a = [0, rise - 0.119, 0],
           b = [r * d, rise * 0.852 - 0.119, 0];
         const ridge = new Kit();
@@ -313,6 +326,25 @@ function vaultCarving(half, deep, rise, web) {
 }
 
 export function vault(s, p, x, z, half, deep, spring, rise, { open = false } = {}) {
+  for (const [width, dx, dz, yaw] of [
+    [half, 0, -deep, 0],
+    [half, 0, deep, PI],
+    [deep, -half, 0, PI / 2],
+    [deep, half, 0, -PI / 2],
+  ]) {
+    s.repeat(
+      'Wall rib · ' + [width, rise].join('/'),
+      () => {
+        const k = new Kit();
+        arch(k, 0, 0, 0, width, 0.852 * rise, 0.483, SLATE, 0.639, 14);
+        arch(k, 0, 0, 0, width - 0.388, 0.852 * rise - 0.411, 0.171, PALE, 0.236, 14);
+        arch(k, 0, 0, 0, width - 0.576, 0.852 * rise - 0.603, 0.067, BRASS, 0.131, 14);
+        return k;
+      },
+      place(p.x + x + dx, p.y + spring, p.z + z + dz, yaw),
+      { cut: 0.212, cutaway: nearFace }
+    );
+  }
   for (const web of open ? [false] : [true, false]) {
     const name = (web ? 'Vault web' : 'Groin ribs') + ' · ' + [half, deep, rise].join('/');
     // A solid roof would take away all the moving slants of sun on the
@@ -320,6 +352,8 @@ export function vault(s, p, x, z, half, deep, spring, rise, { open = false } = {
     s.repeat(name, () => vaultCarving(half, deep, rise, web), place(p.x + x, p.y + spring, p.z + z), {
       cut: 0.247,
       cast: !web,
+      cutaway: (eye, m) =>
+        eye.y > m.elements[13] + rise - 1 && hypot(eye.x - m.elements[12], eye.z - m.elements[14]) < 92,
     });
   }
 }

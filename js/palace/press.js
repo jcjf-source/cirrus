@@ -19,13 +19,15 @@ import {
   rod,
   lancet,
   bevel,
-  lintel,
+  GOLD,
   foil,
   rib,
   surface,
 } from './stone.js';
-import { arcade, tracery } from './bays.js';
-import { banner, light } from './heraldry.js';
+import { apartments } from './apartments.js';
+import { braces, winch } from './braces.js';
+import { lining } from './lining.js';
+import { light } from './heraldry.js';
 import { buckler } from './regiment.js';
 
 const { PI, sin, cos, abs } = Math;
@@ -52,7 +54,20 @@ function sallet() {
     k.add(cyl(0.097, 0.097, 0.086, 8), BRASS, { p: [0.349 * d, 0.014, 0], r: [0, 0, PI / 2] });
     k.add(tor(0.331, 0.028, 12), BRASS, { p: [0, 0.069 + d * 0.061, 0], r: [PI * 0.5, 0, 0], s: [1, 1.233, 1] });
   }
-  k.add(tor(0.439, 0.043, 12, PI), BRASS, { r: [0, PI / 2, 0] });
+  // Hinged neck-guard, flanged visor and a beaded comb.
+  k.add(tor(0.429, 0.043, 12, PI), BRASS, { r: [0, PI / 2, 0] });
+  for (const d of BOTH) {
+    k.add(cyl(0.03, 0.048, 0.096, 7), GOLD, { p: [d * 0.388, 0.012, 0], r: [0, 0, (-d * PI) / 2] });
+    for (let i = 1; i <= 4; i++) {
+      const a = 0.136 * i;
+      k.add(cyl(0.016, 0.019, 0.053, 6), LEAD, {
+        p: [0.329 * sin(a) * d, -0.117, 0.366 * cos(a)],
+        r: [PI / 2, 0, -d * a],
+      });
+    }
+  }
+  k.add(cyl(0.246, 0.286, 0.068, 11), LEAD, { p: [0, -0.276, 0] });
+  k.add(tor(0.272, 0.022, 12), BRASS, { p: [0, -0.272, 0], r: [PI / 2, 0, 0] });
   stone(k, 0, 0.015, 0.423, 0.058, 0.245, 0.066, BRASS);
   return k;
 }
@@ -102,6 +117,31 @@ function breastplate() {
       k.add(cyl(0.118, 0.147, 0.161, 8), j === 0 ? BRASS : PALE, { p: [d * 0.674, 0.259 + j * 0.151, 0] });
     }
     k.add(sph(0.15, 9), ASH, { p: [0.637 * d, 0.712, 0] });
+    // Polished cheek of the cuirass and three pointed lames.
+    rib(
+      k,
+      [
+        [0.037 * d, 0.586, 0.354],
+        [0.232 * d, 0.751, 0.301],
+        [0.387 * d, 0.963, 0.263],
+        [0.412 * d, 1.084, 0.188],
+      ],
+      0.018,
+      BRASS,
+      0.026,
+      5
+    );
+    for (let i = 0; i < 3; i++) {
+      const h = 0.625 + 0.129 * i;
+      rod(k, [d * 0.064, h, 0.363], [d * 0.241, h + 0.122, 0.324], 0.016, PALE, 0.027);
+      k.add(sph(0.024, 6), GOLD, { p: [0.703 * d, 0.924 + 0.088 * i, 0.211] });
+    }
+    k.add(tor(0.152, 0.017, 10), GOLD, { p: [0.673 * d, 0.171, 0], r: [PI / 2, 0, 0] });
+    for (let j = 0; j < 4; j++) {
+      const u = (j - 1.5) * 0.052;
+      rod(k, [d * 0.676 + u, 0.169, 0.054], [d * 0.664 + u, 0.049, 0.083], 0.026, PALE, 0.022, 5);
+      rod(k, [d * 0.664 + u, 0.049, 0.083], [d * 0.669 + u, -0.027, 0.042], 0.023, BRASS, 0.02, 5);
+    }
   }
   k.add(tor(0.197, 0.04, 11), BRASS, { p: [0, 1.226, 0], r: [PI / 2, 0, 0] });
   return k;
@@ -109,6 +149,11 @@ function breastplate() {
 
 function rack() {
   const k = new Kit();
+  // The helmet is held in its own padded fork above the gorget.
+  rod(k, [0, 3.075, 0.034], [0, 3.075, 0.421], 0.106, WOOD);
+  k.add(cyl(0.146, 0.169, 0.413, 8), ASH, { p: [0.052, 2.791, 0.615] });
+  for (const d of BOTH) rod(k, [0, 3.061, 0.381], [0.116 * d, 2.995, 0.529], 0.052, BRASS);
+  k.add(cyl(0.166, 0.192, 0.061, 10), GOLD, { p: [0.052, 2.861, 0.619] });
   // Each panel is two metres of the curved return.
   for (let i = -2; i <= 2; i++)
     stone(k, i * 0.402, 4.819, -0.169, 0.395, 9.566, 0.352, i % 2 ? WOOD : [0x2b1e1a, 0x5b4134], 0, 'plank');
@@ -183,6 +228,7 @@ export function press() {
     Array.from({ length: 9 }, (_, i) => [0, i + 2, i + 1]).flat(),
     profile.flatMap(([x, y]) => [x / 5 + 0.5, y / 8.75])
   );
+  stone(k, 0, 0.61, -1.497, 4.978, 0.117, 0.922, BONE);
   k.add(shape, [0xfff4d9, 0xb6a787], { p: [0, 0, -1.913], tex: ['vein'] });
   rib(
     k,
@@ -197,13 +243,23 @@ export function press() {
     0.04,
     PALE
   );
+  braces(k, 0, 1.142, -2.355, 5.133, 4.117);
+  // The drum rises just above the outer sill.
+  winch(k, 0, 1.88, -2.579, 0.383);
+  stone(k, 0, 1.403, -2.587, 1.263, 0.156, 0.616, WOOD);
+  for (const q of BOTH) stone(k, 0.407 * q, 1.245, -2.584, 0.166, 0.478, 0.438, LEAD);
+  for (const f of BOTH) {
+    for (let j = 0; j < 4; j++) {
+      const u = f * (3.553 + j * 1.377);
+      stone(k, u, 9.562, -1.718, 1.413, 0.38, 0.864, WOOD, 0, 'plank');
+    }
+  }
   for (const d of BOTH) {
     const x = d * 2.815;
-    // Back clamps, with the same cross bracing as the throne.
-    for (const h of [0.948, 5.076]) {
-      for (const t of BOTH) lintel(k, [x * t, h, -2.424], [-x * t, h + 3.997, -2.424], 0.24, 0.154, WOOD);
-      stone(k, 0, h, -2.381, 5.557, 0.127, 0.179, LEAD);
-      k.add(cyl(0.164, 0.241, 0.149, 9), BRASS, { p: [x * 0.74, h, -2.453], r: [PI * 0.5, 0, 0] });
+    // Hanging clearance, the rail socket and the take-up drum below.
+    for (const h of [1.142, 5.259, 9.376]) {
+      stone(k, 2.287 * d, h, -1.905, 0.968, 0.326, 0.291, WOOD, 0, 'plank');
+      k.add(cyl(0.071, 0.094, 0.383, 8), GOLD, { p: [2.484 * d, h, -1.752], r: [PI / 2, 0, 0] });
     }
     for (const [z, r] of [
       [-0.873, 0.224],
@@ -213,6 +269,15 @@ export function press() {
       k.add(cyl(r * 0.8, r, 9.549, 8), ASH, { p: [x, 4.994, z], tex: ['vein'] });
       for (const y of [0.968, 5.65, 8.855]) k.add(cyl(r * 1.29, r * 1.24, 0.146, 8), BRASS, { p: [x, y, z] });
       needle(k, x, 9.526, z, r * 1.066, 2.472, PALE);
+    }
+    // An iron bed behind each joint lets the panels swing in without
+    // exposing a line of sky between the staves.
+    for (const [u, v] of [
+      [3.023, -2.067],
+      [5.118, -1.894],
+      [7.052, -0.922],
+    ]) {
+      k.add(cyl(0.369, 0.369, 9.712, 7), WOOD, { p: [u * d, 4.856, v], tex: ['plank'] });
     }
     for (let j = 0; j < 3; j++) {
       const a = -d * (0.144 + 0.281 * j);
@@ -240,16 +305,14 @@ export function press() {
   arch(k, 0, 6.066, -0.611, 2.858, 3.949, 0.302, ASH, 1.166, 13);
   arch(k, 0, 6.066, 0.451, 2.746, 3.781, 0.122, BONE, 0.144, 12);
   arch(k, 0, 6.066, 0.548, 2.58, 3.511, 0.051, BRASS, 0.072, 12);
-  tracery(k, 0, 9.465, 0.457, 0.729, 0.073, BRASS);
+  lining(k);
   return k;
 }
 export function harness(s, p) {
-  s.model(p, '12 · the empty press', press(), -23.404, 0, 0, PI / 2, true, s.sheen);
-  s.block(p, -23.133, 0, 18, 5.373, PI / 2, 11.989);
+  s.model(p, '12 · the empty press', press(), -23, 0, 0, PI / 2, true, s.sheen);
+  s.block(p, -23, 0, 18, 6, PI / 2, 11.989);
+  apartments(s, p);
   for (const d of BOTH) {
-    arcade(s, p, -23.507, d * 15.672, PI / 2, 1, { flags: 2, chains: 1 });
-    for (const t of BOTH) arcade(s, p, t * 12.567, d * 26.249, d > 0 ? PI : 0, 1, { flags: 1, chains: 1 });
-    banner(s, p, -21.798, 11.349, d * 3.211, PI / 2, 0.838, true);
     light(s, p, -18.902, 0, 8.197 * d, 1.087);
   }
 }
@@ -259,8 +322,8 @@ export function loft(s, p) {
     for (let i = -1; i <= 1; i++) {
       const z = 2.2 * i;
       k.put(rack(), place(z, 0, 0));
-      k.put(breastplate(), place(z, 1.229, 0.739, 0, 1.528));
-      k.put(sallet(), place(z, 4.47, 0.61, -0.27, 1.361));
+      k.put(breastplate(), place(z, 1.222, 0.664, 0, 1.224));
+      k.put(sallet(), place(z, 3.213, 0.572, -0.23, 1.053));
     }
     s.model(p, 'open press', k, d * 6.748, 0, 0, (-d * PI) / 2, true, s.sheen).scale.setScalar(0.769);
     s.block(p, 6.74 * d, 0, 1.764, 5.106, 0, 8.629);

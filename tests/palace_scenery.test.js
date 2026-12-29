@@ -321,6 +321,58 @@ test('a sign answers only its own witness and walking away extinguishes it', () 
   assert.ok(lights.every(m => !m.visible));
 });
 
+test('the robing press occupies its six metre bay and both sides are visible to the inspecting camera', () => {
+  const p = lay.byRole.harness;
+  const cabinet = scenes.get('harness').find(m => m.name.endsWith('12 · the empty press'));
+  checkSize(cabinet.geometry, 1, [18, 12, 6], 0.02);
+  const v = lay.stages.get(p.stage).view;
+  for (const key of ['harness', 'rack', 'braces']) {
+    const camera = new T.PerspectiveCamera(40, 16 / 9, 0.2, 420);
+    const lens = v.overlook(key);
+    lens.frame(camera);
+    w.detail(camera);
+    const ray = new T.Raycaster();
+    ray.setFromCamera({ x: 0, y: 0 }, camera);
+    const list = [];
+    w.g.traverseVisible(m => {
+      if (m.geometry && m.layers.mask === 1) list.push(m);
+    });
+    const [hit] = ray.intersectObjects(list, false);
+    assert.ok(hit?.object === cabinet, key + ' is behind ' + hit?.object.name);
+  }
+});
+
+test('the four vaulted rooms open from above without hiding their ribs at street level', () => {
+  const camera = new T.PerspectiveCamera(40, 1.77, 0.3, 420);
+  const matrix = new T.Matrix4();
+  for (const role of ['chapel', 'blades', 'harness', 'witnesses']) {
+    const p = lay.byRole[role],
+      view = lay.stages.get(p.stage).view;
+    const count = () => {
+      let n = 0;
+      for (const m of w.g.children) {
+        if (!m.isInstancedMesh || !m.visible || !m.name.startsWith('Groin ribs') || m.layers.mask !== 1) continue;
+        for (let i = 0; i < m.count; i++) {
+          m.getMatrixAt(i, matrix);
+          if (Math.hypot(matrix.elements[12] - p.x, matrix.elements[14] - p.z) < 4) n++;
+        }
+      }
+      return n;
+    };
+    function inside() {
+      camera.position.set(p.x + 4, p.y + 4.31, p.z + 3);
+      camera.lookAt(p.x, p.y + 27, p.z);
+      w.detail(camera);
+      assert.equal(count(), 1, role);
+    }
+    inside();
+    view.overlook().frame(camera);
+    w.detail(camera);
+    assert.equal(count(), 0, role);
+    inside();
+  }
+});
+
 test('the distant armour press replaces every near piece and never doubles its shadow', () => {
   const world = { g: new T.Group(), rich: true };
   const atelier = workshop(world);

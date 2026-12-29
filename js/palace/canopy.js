@@ -1,5 +1,6 @@
 import { cyl, tor } from '../gfx.js';
 import { Kit, place } from '../props.js';
+import { braces, winch } from './braces.js';
 import { seat } from '../ivory_models.js';
 import {
   BOTH,
@@ -68,12 +69,9 @@ export function canopy() {
       k.add(tor(0.383, 0.071, 12), BRASS, { p: [x, y, 3.58] });
       k.add(cyl(0.295, 0.295, 0.214, 8), ASH, { p: [x, y, 3.555], r: [PI / 2, 0, 0] });
     }
-    // Wooden braces on the service side of the chair.
-    for (const y of [3.18, 8.115]) {
-      lintel(k, [0.1 * d, y, -4.421], [6.32 * d, y + 4.85, -4.421], 0.286, 0.339, WOOD);
-      lintel(k, [6.32 * d, y, -4.439], [0.1 * d, y + 4.85, -4.439], 0.288, 0.337, WOOD);
-      stone(k, 3.18 * d, y, -4.456, 6.33, 0.18, 0.294, BRASS);
-    }
+    // A carpenter reaching the postern sees the same ironwork as in the press.
+    braces(k, 3.183 * d, 3.18, -4.374, 6.011, 4.85);
+    winch(k, 3.183 * d, 0.81, -4.569, 0.604);
     for (let j = 1; j <= 4; j++) {
       const q = j / 5,
         x = d * (6.523 - 6.515 * q),

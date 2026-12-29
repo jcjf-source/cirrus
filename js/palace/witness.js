@@ -19,8 +19,7 @@ import {
   lozenge,
   foil,
 } from './stone.js';
-import { arcade } from './bays.js';
-import { light } from './heraldry.js';
+import { apartments } from './apartments.js';
 import { knight } from './guard.js';
 
 const { PI, atan2, cos, sin, hypot } = Math;
@@ -175,6 +174,9 @@ function pedestal(name) {
 function sigil(name) {
   const k = new Kit();
   disk(k, 0, 0, 0.016, 2.35, 0x524636);
+  for (const r of [2.514, 2.759]) ring(k, 0, 0, 0.022, r, 0.074, BRASS, 56);
+  for (const d of BOTH) ring(k, 0, 0, 0.027, 2.638, 0.119, GOLD, 21, 1.066, (d * PI) / 2 - 0.533);
+
   disk(k, 0, 0, 0.022, 2.107, 0xa49374);
   disk(k, 0, 0, 0.026, 1.718, 0x463f3b);
   for (const r of [1.731, 2.046, 2.293]) ring(k, 0, 0, 0.033, r, 0.061, 0xc79954, 56);
@@ -227,10 +229,5 @@ export function witnesses(s, p) {
       accent.visible = hypot(hero.x - u - p.x, hero.z - v - p.z) < 2.24;
     });
   }
-  for (const d of BOTH) {
-    arcade(s, p, d * 15.659, -24.214, 0, 1, { chains: 1 });
-    arcade(s, p, d * 25.311, -16.518, (-d * PI) / 2, 1, { chains: 1, flags: 2 });
-    light(s, p, d * 5.433, 0, -21.837, 1.015);
-    light(s, p, d * 15.199, 0, 16.946, 0.899);
-  }
+  apartments(s, p);
 }
