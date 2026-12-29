@@ -45,7 +45,7 @@ export function warningReader(boss, sample, missChance) {
   };
 }
 
-function roll(g, marks, reader) {
+export function roll(g, marks, reader) {
   const p = g.p;
   if (p.dodges < 1 || p.inv > 0.16 || p.act?.id === 'leap' || p.rollBuffer > 0) return false;
   for (const [mark, { kind, shape }] of marks) {

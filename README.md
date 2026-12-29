@@ -2,6 +2,8 @@
 
 A dark baroque action RPG prototype among floating islands. Fight the creatures of light with the Gladiator’s greatsword, the Huntsman’s war bow or the [Penitent’s funeral bell](#the-penitent).
 
+Each class has three paths. Try any of the [nine subclasses](PATHS.md) in **Characters → Practise a path**. The campaign caps heroes at level 40. **Stars → Plan** lets you build ahead to level 200.
+
 See the [development roadmap](ROADMAP.md), [enemy concepts by realm](ENEMIES.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
 
 ## Development and releases
@@ -77,7 +79,8 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Menu → Field guide** opens the attacks and counters for the current voyage. Use **Nearby** during a fight, or follow a hit in the combat report to see the warning for that move. Search by creature, champion name, trait or attack. Search **lethal** to bring up moves that can kill at full life. Practice includes the courts of the Thousand Lamps and the Choir Stair.
 - **Gear → Inspect** shows the worn outfit. Select **Try on** on a bag item and use **Show worn** to compare at the same angle. Swipe or drag across the portrait, select a view, or focus a view button and use the arrow keys. On a phone, **Bag ↓** and **Worn ↑** jump between equipment and inventory.
 - **Bag search** accepts several words together, including stats, slots, sets, powers, saved builds and the boss that awarded a trophy. Press **/** to search. Down enters the results. Use arrows, Home or End to choose a piece, then Enter to focus its action. Review **Wear best** and **Scrap** against the filtered selection before confirming.
-- **Stars** highlights the path to a selected star and shows how many points it costs. Drag to pan, pinch or scroll to zoom, or focus the map and use the arrow keys. Home returns to the centre. Press Enter to move to the next action.
+- **Skills → Path** shows the five talents of each subclass. Change freely. **Equip suggested skills** also replaces the forms on your unlocked abilities. Leave it clear to keep your choices. **Arrange bar** swaps two positions, including the second position used by right-click.
+- **Stars** highlights the path to a selected star and shows how many points it costs. Drag to pan, pinch or scroll to zoom, or focus the map and use the arrow keys. Home returns to the centre. Press Enter to move to the next action. **Fit** shows all 312 stars. **Plan** offers a route for your path and separate level 40 and 200 previews.
 - **Reassign stars** appears when you can reach a star by moving points. Pick stars to give up. The preview lists disconnected branches, names any keystones at risk and lets you compare stats. Review the route and apply it in one step. **Undo** restores the previous chart. Saved builds stay intact.
 - **Gear → Stats** breaks each bonus down by source. **Compare stats and powers** on a bag item or saved build previews its effect on skills, active sets and powers. Tick **Changes only** to focus on the difference.
 - **Gear → Manage gear** compares [duplicate mythics and set pieces](LOOT.md#managing-duplicate-gear) across the bag and hold. Review spare rolls, learn several powers together or equip straight from the hold. You can send spare copies there automatically under Gear’s pickup rules.
@@ -94,6 +97,10 @@ Open **The Firmament** with **G**, from the pause menu or by boarding the ship a
 - **Carry sun** grants a miracle on a perfectly released third blow. Select a defeated ruler as patron to change the miracle. **Relight** adds an omen and offers the featured set bonus. If the bag is full, the ship’s hold stores the bonus and any trophy.
 
 All ten campaign bosses have individual fights, models, portraits and arena layouts. All eight regional enemies have their own models too. The [court decorations](ART_DIRECTION.md#models-for-the-first-two-realms) include banners, braziers, seed pods and Florimond’s antlers. Across the full roster, 22 bosses have original models and 44 use borrowed rigs. Timing, rewards and balance are provisional.
+
+### The Gladiator
+
+The **Castellan** braces during a wind-up and spends seals on a counterattack. The **Bloodletter** stacks sword cuts to harvest with a hook or spin. The **Revenant** leaves spectral blades behind and calls them across the battlefield. [Take a level 40 Revenant into the Proving Ring](http://localhost:8000/?dev=revenant&level=40&target=rounds) to try the crossing attack.
 
 ### The Huntsman
 
@@ -125,7 +132,7 @@ In **Skills**, pick a technique in place of a regular form. It keeps the same bu
 | X | Iron Maiden | Trap the pack in eight chains. Wait for the cage to close before recalling its arrows. |
 | X | The Great Hunt | Rain 24 arrows over the court. They retract automatically, or you can call them early. |
 
-Choose a path from **Stars** or **Skills**. The first talent is active immediately. Chart any 3 stars for the second and 8 for the third. Switching is free and saved builds remember the path with their stars.
+Choose a path from **Stars** or **Skills**. The first talent is active immediately. The others unlock at 3, 8, 18 and 32 charted stars. Switching is free and saved builds remember the path with their stars.
 
 - [The Gaoler](http://localhost:8000/?dev=chains) starts with stronger pulls and guard damage. Cut foes to make them bleed, then land three ordinary returns on one target for an explosion.
 - [The Marksman](http://localhost:8000/?dev=marksman) rewards distance and timing. Fight beyond 7 metres and release the third shot on the gold diamond for two ghost arrows.
@@ -136,6 +143,8 @@ Add `&class=huntsman` to other practice and exploration links. Try [a live remat
 ### The Penitent
 
 *She once rang the bell for the condemned. Three still answer.*
+
+The **Cantor** sends singers with each bell swing, the **Martyr** shatters relics and the **Inquisitor** gathers proof against one witness. [Try the Cantor in the Proving Ring](http://localhost:8000/?dev=cantor&level=40&target=rounds).
 
 Open **Characters → Practise as the Penitent** or [face Pascal](http://localhost:8000/?dev=penitent). Click **Practice** for a level 8 hero with three lit masks. Press **E** to send a shade, **C** to replace its mask with a red one, then **Q** for two blasts. This practice crew is invulnerable to enemy damage. Blood Tithe still costs life. **Menu → Exit practice** returns you to your saved crew.
 
@@ -207,6 +216,10 @@ Each damage figure counts actual hits while that effect applied. One sword strik
 DPS uses elapsed time in control of the character. Menus and cinematics are excluded. Enemy shields count towards damage, overkill and protected phase health do not. Life lost caps each hit at the life available. Recent hits show the full blow after defences. The boss timer starts on the first playable frame in the ring. It records boss damage, life lost and the lowest boss health reached. Boss spoils include direct rewards and every floor roll, including items left behind. In Practice the report also includes active frame times and the peak Tide crowd.
 
 **Export** downloads the selected attempt and comparison as JSON. **Export last attempts** at the bottom includes up to six attempts for this hero. These files include build names, gear, stars and skill choices. They omit crew data and item IDs.
+
+### Comparing paths
+
+See [Testing the paths](PATHS.md#testing-the-paths) for the repeatable single-target, pack, Proving Ring and Pascal runs. They use the live combat engine, including animation timing, resources and cooldowns.
 
 ### Damage bot
 
@@ -443,7 +456,7 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | --- | --- | --- |
 | Move | WASD or arrow keys | Drag on the open screen |
 | Attack | Hold left mouse or J | Hold the sword, bow or bell |
-| Skills | Q E R F C X or 1–6 (right mouse also uses E) | Skill buttons |
+| Skills | Q E R F C X or 1–6 (right mouse uses position 2) | Skill buttons in the saved order |
 | Heavy finisher | Keep holding through the third attack, let go on the gleam | The same |
 | Dodge | Space | Dodge button |
 | Heal | V | Flask button |
@@ -491,7 +504,12 @@ For touch, choose **Left thumb** or **Right thumb** to put the action buttons on
 | `js/combat.js` | Damage, movement, player actions and Gladiator skills |
 | `js/hunting_skills.js`, `js/falconry.js`, `js/arrow_paths.js`, `js/arrow_view.js` | Huntsman abilities and forms, targeting, projectile simulation and return guides |
 | `js/chain_rules.js`, `js/chain_combat.js`, `js/chain_view.js` | Chain tension, crossing hits, pulls, grappling and linked iron animations |
-| `js/hunting_birds.js`, `js/royal_chains.js`, `js/hunt_path_panel.js` | Hunting birds, cage and arrow storm, and Huntsman path selection |
+| `js/paths.js`, `js/path_panel.js`, `js/path_art.js`, `js/action_bar.js`, `js/bar_panel.js` | Subclasses, talent milestones, heraldry, replacements and saved ability layouts |
+| `js/arena_paths.js`, `js/arena_combat.js`, `js/arena_techniques.js`, `js/arena_crowns.js`, `js/arena_view.js` | Gladiator schools, weapons, crowns and visual effects |
+| `js/hunting_birds.js`, `js/royal_chains.js`, `js/hunt_mastery.js` | Hunting birds, cage, arrow storm, links, marks and flocks |
+| `js/bell_paths.js`, `js/penance_rites.js`, `js/penance_vows.js` | Penitent vows, rites, summons, relics and proof |
+| `js/outer_stars.js`, `js/outer_powers.js`, `js/star_guides.js`, `js/star_planner.js` | Outer constellations, crowns, suggested routes and planning |
+| `js/path_coach.js`, `js/path_record.js`, `tools/path-benchmark.mjs` | Practice cues, per-path results and repeatable combat trials |
 | `js/falconer.js`, `js/chasing.js`, `js/warbow.js`, `js/hunt_icons.js` | Huntsman equipment, archery poses, bowstring and skill symbols |
 | `js/penitent_skills.js`, `js/penance.js`, `js/bell_view.js` | Penitent skills and forms, soul costs, curses, timed strikes and apparitions |
 | `js/vestments.js`, `js/funeral_bell.js`, `js/bell_icons.js` | Mourning clothes, chained bell, masks, poses and skill symbols |
@@ -647,6 +665,7 @@ This runs all 66 fights, 30 missions and both Descent routes using scripted move
 
 | Check | Browser console |
 |---|---|
+| Three subclass kits, bar order, a 200-point pin and a 40-point purchase and refund | Start any [path practice](PATHS.md), then run `await (await import('./tools/path-playtest.mjs')).pathPlaytest()` |
 | Regular sword, skill and flask inputs against the ten early bosses without dodging or invulnerability | `console.table((await (await import('./tools/pressure-playtest.mjs')).pressurePlaytest({ boss: 'doves', runs: 5, limit: 180 })).summary)` |
 | Both ten-court routes, shared life, drinks and deathless rewards | `await (await import('./tools/crown-playtest.mjs')).crownPlaytest()` |
 | 23 fixed kits against Fountain Court and the Nine Doves with real skill inputs | `await (await import('./tools/trial-playtest.mjs')).trialPlaytest()` and again with `{ eclipse: true }` |

@@ -129,21 +129,21 @@ Filter by slot or type, compare a piece, then claim one or as many matching item
 
 ## Comparing equipment
 
-Open **Gear → Stats** to inspect your Gladiator. Expand a stat to see the items, stars and set bonuses behind it. Armour reduction uses the current threat. **Compare stats and powers** on an item or build shows what you would gain and lose. Turn on **Changes only** to see which skills change or which set bonuses would break. Close the preview to go back without swapping gear.
+Open **Gear → Stats** to inspect your hero. Expand a stat to see the items, stars and set bonuses behind it. Armour reduction uses the current threat. **Compare stats and powers** on an item or build shows what you would gain and lose. Turn on **Changes only** to see which skills change or which set bonuses would break. Close the preview to go back without swapping gear.
 
 **Skills → Skill details** shows the average direct hit, damage range, cost and cooldown. Three Roads shows one of its three lines. Rain of Swords shows one of seven impacts. An enemy might only be hit once. Bonuses to general and skill damage add together before the skill multiplier. The preview excludes critical hits, temporary effects, extra attacks and target-specific bonuses. Use **Combat report** for actual damage in a fight.
 
 ## Saved builds
 
-Choose **Gear → Builds** to save up to six named builds per Gladiator. The preview shows the outfit, permanent stat changes, active sets, stars, skill modifiers and fragment face. Equipping a build preserves your current life percentage, Umbra and cooldowns. Points earned since you saved it remain available.
+Choose **Gear → Builds** to save up to six named builds per hero. The preview shows the outfit, permanent stat changes, active sets, path, stars, skill forms, ability order and fragment face. Equipping a build preserves your current life percentage, Umbra and cooldowns. Points earned since you saved it remain available.
 
 Once you’ve saved a build, the Firmament shows your outfit beside the voyage controls. **Gear from** means your stars, skills or fragment differ from that build. Select **Builds** to compare or edit an outfit. **Equip & return** takes you back to your chosen site, sun and tier. In Practice, this selects **Keep gear** and raises a lower fixed level to your current level so the full build can travel.
 
-**Full build** restores all four parts. **Gear** changes just your outfit. **Stars** tries a route on your current gear. **Skills** switches skill modifiers and the fragment together. Check the preview before equipping. **Copy** starts a separate version in the first open slot.
+**Full build** restores all three sections. **Gear** changes just your outfit. **Stars** equips the path and its chart. **Skills** switches forms, replacements, ability order and fragment together. Pinned [star plans](PATHS.md#plan-a-route) stay with the hero. Check the preview before equipping. **Copy** starts a separate version in the first open slot.
 
 **Equip** applies the selected section to your hero. **Replace** goes the other way. It saves your current choices into that section of the named build. Select **Full build** first to replace everything.
 
-**Stars → Edit stars** opens the saved chart. Try a different keystone, reassign points, refund a branch or undo the last change. **Skills → Edit skills** lets you change the forms and fragment in the saved build. **Compare stats** shows the difference from that saved build. Saving the draft leaves your active hero untouched. If an unrelated section is unavailable, the editor tells you which current choices it used for the preview.
+**Stars → Edit stars** opens the saved chart. Change path, try a different keystone, reassign points, refund a branch or undo the last change. **Skills → Edit skills** lets you change forms, ability order and fragment in the saved build. **Compare stats** shows the difference from that saved build. Saving the draft leaves your active hero untouched. If an unrelated section is unavailable, the editor tells you which current choices it used for the preview.
 
 **Edit gear** or tap a saved piece to choose a replacement from your bag, the hold or your current outfit. Search by name, power or affix. The percentages estimate the change against your draft. **Compare stats** checks all your edits against the original build, including its stars and set bonuses. Save to update the build while keeping your current outfit. A missing piece or a duplicate item number can be fixed here without redoing the whole build.
 

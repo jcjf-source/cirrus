@@ -11,7 +11,7 @@ The campaign has two realms. After the second ruler falls, you can revisit eithe
 | Action | Keyboard and mouse | Touch |
 |---|---|---|
 | Move | WASD or arrows | Drag on the open side |
-| Attack | Hold left mouse or J | Hold the sword |
+| Attack | Hold left mouse or J | Hold the sword, bow or bell |
 | Dodge | Space | Dodge |
 | Drink | V | Flask |
 | Skills | Q E R F C X or 1–6 | Skill buttons |
@@ -20,7 +20,17 @@ The campaign has two realms. After the second ruler falls, you can revisit eithe
 
 **Menu → Controls** lets you reassign keys or move the action buttons to the other thumb.
 
+**Skills → Arrange bar** changes the order for this hero. Try swapping the first two abilities, then using right-click or the second touch position. Check that a cooling ability keeps the same timer wherever you move it.
+
 If you see **Unsaved** on Menu, open it to read the warning. You can export the current session from **Characters** before you close the page.
+
+## Try two paths
+
+On the title screen open **Characters → Practise a path**. Choose level 40 and **The Proving Ring**. Follow the first cue, then look for the harder move in the next round. Open **Combat report** and check the figures for your path. Did the report recognise what you did?
+
+Try a second path on the same class. Keep the same abilities for one round, then choose **Equip suggested skills** in the path window. Which decision did you make differently in the fight?
+
+Open **Stars → Plan → Level 200**. Pin a route and leave the preview. Check your level and unspent points before you apply any purchases. The [path guide](PATHS.md) lists the combos and crown choices.
 
 ## Three things to try
 
