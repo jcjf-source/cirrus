@@ -167,7 +167,7 @@ export default {
   hallTaperLotus: {"size":[13.17,8.7,14.51]},
   hallTaperCorona: {"size":[7.14,11.6,6.95],"sockets":[{"kind":"wick","at":[1.269,-3.252,3.05],"size":1.1,"part":"main"},{"kind":"wick","at":[2.819,-3.252,1.721],"size":1.1,"part":"main"},{"kind":"wick","at":[3.293,-3.252,-0.265],"size":1.1,"part":"main"},{"kind":"wick","at":[2.508,-3.252,-2.15],"size":1.1,"part":"main"},{"kind":"wick","at":[0.766,-3.252,-3.213],"size":1.1,"part":"main"},{"kind":"wick","at":[-1.269,-3.252,-3.05],"size":1.1,"part":"main"},{"kind":"wick","at":[-2.819,-3.252,-1.721],"size":1.1,"part":"main"},{"kind":"wick","at":[-3.293,-3.252,0.265],"size":1.1,"part":"main"},{"kind":"wick","at":[-2.508,-3.252,2.15],"size":1.1,"part":"main"},{"kind":"wick","at":[-0.766,-3.252,3.213],"size":1.1,"part":"main"}]},
   hallTaperSpire: {"size":[3.12,42.5,3.12]},
-  hallTaperCourt: {"size":[71.64,57.59,71.55]},
+  hallTaperCourt: {"size":[71.85,62.99,71.55]},
   hallWorksTools: {"size":[31.58,4.21,42.64]},
   hallFlowRailA: {"size":[2.07,2.78,0.64],"sockets":[{"kind":"wick","at":[-0.167,0.679,0.028],"size":0.95,"part":"main"},{"kind":"wick","at":[0.25,0.315,0.066],"size":0.87,"part":"main"},{"kind":"wick","at":[-0.613,0.271,-0.015],"size":0.79,"part":"main"},{"kind":"wick","at":[0.627,0.211,-0.036],"size":0.77,"part":"main"}]},
   hallFlowRailB: {"size":[2.27,2.03,0.75],"sockets":[{"kind":"wick","at":[0.513,0.52,0.008],"size":0.97,"part":"main"},{"kind":"wick","at":[0.248,0.353,-0.055],"size":0.82,"part":"main"},{"kind":"wick","at":[0.788,0.252,0.055],"size":0.81,"part":"main"},{"kind":"wick","at":[-0.49,0.435,0.006],"size":0.87,"part":"main"},{"kind":"wick","at":[-0.753,0.186,0.044],"size":0.79,"part":"main"}]},
