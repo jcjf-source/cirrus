@@ -30,7 +30,7 @@ export function plan(o) {
   o.stairs(walk, foot, 2.5, 2, { from: xz(0, 40), to: xz(0, 74) });
   o.path(0, walk, 3.2);
   o.start = walk;
-  o.view = { room: walk, pitch: 0.3, radius: 22, shot: { yh: 603, f: 1625, h: 7.6, at: [1265, 1186], yaw: -19 } };
+  o.view = { room: walk, pitch: 0.3, radius: 22, tone: { expo: 0.97 }, shot: { yh: 603, f: 1625, h: 7.6, at: [1265, 1186], yaw: -19 } };
 }
 
 export function build(c) {
@@ -58,7 +58,7 @@ export function build(c) {
     if (abs(a) < 13.4) return fascia(e); // over the walk: only what is painted
     if (q === P.west && (way === 'west' || n > 3)) return fascia(e);
     if (q === P.east && way === 'south') return fascia(e);
-    if (q === P.names && n < 27) { fascia(e); if (a < -17 && n > 18) { const f = (u) => back(...e.at(u, 0)); rails(...f(-e.L / 2 + 0.2), ...f(e.L / 2 - 0.2), 1.05, 0, () => R() < 0.6); } return; }
+    if (q === P.names && n < 27) { fascia(e); if (a < -20 && n > 18) { const f = (u) => back(...e.at(u, 0)); rails(...f(-e.L / 2 + 0.2), ...f(e.L / 2 - 0.2), 1.05, 0, () => R() < 0.6); } return; }
     if (q === P.west && n < -12) return c.rail(e, { wax: 0.8, heaps: 0.5 });
     if (q === P.east && (way === 'east')) return c.wall(e, ['hallBay', 'hallTall'], { size: 6.6, wax: 0.5 });
     if (q === P.names && way === 'west') { fascia(e); const f = (u) => back(...e.at(u, 0)); return rails(...f(-e.L / 2 + 0.3), ...f(e.L / 2 - 0.3), 1.05, 0); }
@@ -159,7 +159,7 @@ export function build(c) {
  
   for (const q of [[366, -5.38, 'RailB', 0.5], [692, -5.75, 'RailA', 0.42], [1066, -5.5, 'RailB', 0.5], [1300, -5.45, 'RailA', 0.42]]) over(q[0], q[1], EAST, q[2], q[3], 0.8);
   const spill = (u, v, k, y = 0) => { c.base = y; c.spill(...at.floor(u, v, y), k); c.base = 0; };
-  for (const q of [[490, 1385, 0.6], [520, 1330, 0.7], [760, 1210, 0.8], [850, 1170, 0.7], [960, 1040, 0.7], [1000, 1075, 0.6], [1125, 1062, 0.7], [1270, 1000, 0.8], [1385, 952, 0.8], [1540, 885, 0.9], [1655, 830, 0.9], [1640, 1110, 0.7], [1400, 1420, 0.9], [1330, 1400, 0.7], [1440, 1385, 0.7], [980, 1072, 0.8], [1010, 1092, 0.7], [440, 1420, 0.6], [560, 1310, 0.6], [1600, 1235, 0.6], [1780, 990, 0.7]]) spill(...q);
+  for (const q of [[540, 1330, 0.7], [760, 1210, 0.8], [850, 1170, 0.7], [960, 1040, 0.7], [1000, 1075, 0.6], [1125, 1062, 0.7], [1270, 1000, 0.8], [1385, 952, 0.8], [1540, 885, 0.9], [1655, 830, 0.9], [1640, 1110, 0.7], [1400, 1420, 0.9], [1330, 1400, 0.7], [1440, 1385, 0.7], [980, 1072, 0.8], [1010, 1092, 0.7], [560, 1310, 0.6], [1600, 1235, 0.6], [1780, 990, 0.7]]) spill(...q);
   for (const q of [[690, 858, 0.8, UP], [550, 834, 0.9, UP], [2420, 1070, 0.8, UP]]) spill(...q);
 
   for (const [u, v, k, yaw] of [[480, 1385, 0.5, EAST], [760, 1216, 0.5, EAST], [985, 1082, 0.45, EAST], [1415, 1418, 0.55, WEST], [1648, 1112, 0.42, WEST], [1130, 1062, 0.42, EAST], [1262, 998, 0.42, EAST]]) { const [x, z] = at.floor(u, v, 0); c.put('hallFlowFloor', x, z, yaw, k, 0.005); }
@@ -183,7 +183,7 @@ export function build(c) {
     for (const [kind, u, t, slim = 1] of bits) { const [X, Z2] = at.away(u, Z + 1.5 * k), Y = at.height(X, Z2, top + 6), K = (at.height(X, Z2, t) - Y) / c.size(kind)[1]; c.put(kind, X, Z2, -at.yaw + (kind === 'hallLow' ? 0.3 : u), K, Y, K * slim); }
     MISTS.push([...back(x, z), at.height(x, z, low - 45), k * 8, 1], [...back(...at.away(u1 + 25, Z - 6)), at.height(x, z, low - 20), k * 6, 1]);
   }
-  for (const [u, t, l, Z, g] of [[576, 624, 700, 80, 0.62], [343, 655, 688, 70], [281, 621, 648, 80], [591, 594, 609, 90], [2167, 1017, 1042, 60]]) isle('hallVigilCliff', u, t, l, Z, u, 11.7, -11.7, g ?? 0.75); isle('hallRock', 2030, 1176, 1250, 34, 3, 3.4, -1.7, 0.62);
+  for (const [u, t, l, Z, g] of [[576, 624, 700, 80, 0.62], [343, 655, 688, 70], [281, 621, 648, 80], [591, 594, 609, 90], [2167, 1017, 1042, 60]]) isle('hallVigilCliff', u, t, l, Z, u, 11.7, -11.7, g ?? 0.75); isle('hallRock', 2030, 1176, 1250, 34, 3, 3.4, -1.7, 0.4);
   isle('hallVigilRock', 2250, 1296, 1530, 31, 0.9, 4.2, -4, 0.72); isle('hallVigilRock', 2138, 1066, 1212, 48, 2.4, 4.2, -4, 0.45);
   for (const [kind, u, v, Z, top, yaw, k] of [['hallSpanRuin', 1690, 700, 118, 568, 0.3, 1.15], ['hallStub', 1775, 690, 112, 550, 0.2, 0.45], ['hallStub', 1792, 690, 113, 580, 1.4, 0.3], ['hallStub', 2175, 700, 108, 556, 0.4, 0.8], ['hallStub', 2205, 700, 110, 545, 1.9, 0.5]]) { c.afar(kind, u, v, Z, { top, yaw }); const [x, z] = at.away(u, Z - 2 * k); c.put('hallVigilCliff', x, z, -at.yaw, k, at.height(x, z, v) + 0.1); }
 
@@ -236,11 +236,11 @@ export function build(c) {
 /* ---------- the light of the painting ---------- */
 // The arcades of this painting stand in more moonlight than the other stages: [red, green, blue, wide candlelight, how soon it stops getting brighter, mist, warmth]
 const LOOK = {
-  hallVigilPier: [2.55, 2.74, 2.95, 0.9, 3.4], hallVigilArch: [2.0, 2.2, 2.52, 0.5, 1], hallVigilStairs: [2.45, 2.42, 2.5, 0, 2.4], hallVigilFlank: [0.62, 0.66, 0.74, 0, 0.8, 0.7],
+  hallVigilPier: [2.55, 2.74, 2.95, 0.9, 3.4], hallVigilArch: [2.0, 2.2, 2.52, 0.5, 1], hallVigilStairs: [2.1, 2.08, 2.12, 0, 2.6], hallVigilFlank: [0.62, 0.66, 0.74, 0, 0.8, 0.7],
   hallVigilCliff: [1.7, 1.75, 1.85, 0, 0.8, 1], hallVigilRock: [0.95, 1.05, 1.2, 0, 5, 0.6], hallRock: [0.95, 0.97, 1.02, 0, 0.4, 0.5],
   hallTurret: [0.8, 0.8, 0.8, 0, 1], hallStub: [0.8, 0.76, 0.74, 0, 1, 0.8], hallLow: [1, 1, 1, 0, 1], hallSpanRuin: [0.7, 0.68, 0.68, 0, 1, 0.8], hallFly: [0.8, 0.8, 0.8, 0, 1, 0.8, 0.3],
   hallEdge: [0.45, 0.46, 0.52, 0, 0.9], hallHeap: [1, 0.76, 0.5, 0, 0.3], hallHeapBig: [1, 0.76, 0.5, 0, 0.3],
-  kit: [1, 1, 1, 0, 0], spill: [1.0, 0.92, 0.8, 0, 4.6], hallFlowFloor: [2.1, 1.92, 1.66, 0, 4.4], hallCandleSpire: [0.92, 0.78, 0.6, 0, 0.25, 0], bands: [1.5, 1.42, 1.3, 0, 1], broken: [1.2, 1.09, 0.98, 0, 4], rings: [2.2, 1.9, 1.6, 0, 2.6], flags: [2.3, 1.95, 1.6, 0, 3.2],
+  kit: [1, 1, 1, 0, 0], spill: [1.0, 0.92, 0.8, 0, 4.6], hallFlowFloor: [2.1, 1.92, 1.66, 0, 4.4], hallCandleSpire: [0.92, 0.78, 0.6, 0, 0.25, 0], bands: [1.5, 1.42, 1.3, 0, 1], broken: [1.2, 1.09, 0.98, 0, 4], rings: [2.4, 2.06, 1.72, 0, 2.6], flags: [2.65, 2.25, 1.86, 0, 3.4],
   hallRailFine: [0.8, 0.74, 0.68, 0, 0.9], hallPostFine: [0.8, 0.74, 0.68, 0, 0.9], hallVigilCandle: [2.0, 1.66, 1.22, 0, 1.7, 0], hallVigilLedge: [1.7, 1.7, 1.74, 0, 1.4],
   ...Object.fromEntries(['RailA', 'RailB', 'RailC', 'LongA', 'LongB', 'Icicles', 'Post'].map((k) => ['hallFlow' + k, [2.0, 1.82, 1.55, 0, 3.0, 0.6]])),
 };
@@ -317,7 +317,7 @@ function bands() {
 function looks({ w }) {
   // so many flames stand along this walk that each gives the floor less
   let near = (q) => q; Object.defineProperty(w, 'near', { configurable: true, get: () => near, set(f) { near = (q) => f(q).map(([x, y, z, s]) => [x, y, z, s * 0.24]); } });
-  const dim = (L) => { for (const l of L) if (!l.vigil && l[5] !== 0xffa850) { l[3] *= 0.3; l.vigil = true; } }; dim(w.lamps); dim(w.glints); console.error('DIM', w.lamps.length, w.glints.length);
+  const dim = (L) => { for (const l of L) if (!l.vigil && l[5] !== 0xffa850) { l[3] *= 0.3; l.vigil = true; } }; dim(w.lamps); dim(w.glints); // each candle's own pool, too
   let left = 120; // the models are put up after the stage has been
   w.anim.push(() => {
     if (left-- <= 0) return;
