@@ -435,7 +435,7 @@ export function shafts(list, colour, time, hero) {
         k=vec4(position.x*2.,y,top.w,foot.x*1.7+foot.z); if(top.w>0.) k.z*=smoothstep(7.,17.,distance(w,cameraPosition)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
       fragmentShader: `varying vec4 k; varying vec3 w; uniform vec3 c,hp; uniform float t; void main(){ float s=1.-k.x*k.x; s*=s; if(abs(k.z)*s*(1.-k.y)<.0015&&k.z>=0.) discard;
         if(k.z<0.){ float f=fract(k.y*3.+t*.35+sin(k.x*9.)*.35); gl_FragColor=vec4(c,s*(.22+.3*smoothstep(.5,1.,f))*smoothstep(0.,.35,k.y)); return; }
-        vec3 d=w-cameraPosition, h=vec3(hp.x,1.1,hp.z)-cameraPosition; float D=length(d), clear=1.; if(dot(d,h)>0.&&D<length(h)+1.6){ d/=D; float z=dot(h,d); vec3 o=h-d*z; o.y*=.75; clear=max(smoothstep(.8,2.4,length(o)),smoothstep(-.4,1.5,D-z)); }
+        vec3 d=w-cameraPosition, h=vec3(hp.x,hp.y+1.1,hp.z)-cameraPosition; float D=length(d), clear=1.; if(dot(d,h)>0.&&D<length(h)+1.6){ d/=D; float z=dot(h,d); vec3 o=h-d*z; o.y*=.75; clear=max(smoothstep(.8,2.4,length(o)),smoothstep(-.4,1.5,D-z)); }
         // thinner and thicker strands, and dust going slowly through them
         float n=.72+.28*sin(k.x*5.+k.w)*sin(k.x*9.-k.w*2.+t*.11); n*=.86+.14*sin(k.y*21.-t*.35+k.x*4.+k.w); float a=1.-k.y;
         gl_FragColor=vec4(c,s*n*clear*smoothstep(0.,.3,k.y)*a*sqrt(a)*k.z); }`,

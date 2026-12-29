@@ -23,29 +23,35 @@ import { rest, closeSky } from './choir/rest.js';
 
 export const landmarks = {
   'first-breath': firstBreath,
-  'rehearsal': rehearsal,
+  rehearsal: rehearsal,
   'open-book': openBook,
-  'precentor': precentor,
+  precentor: precentor,
   'bell-walk': bellWalk,
-  'pendulum': pendulum,
-  'belfry': belfry,
+  pendulum: pendulum,
+  belfry: belfry,
   'final-refrain': finalRefrain,
-  'evensong': evensong,
+  evensong: evensong,
   'glass-soloist': glassSoloist,
   'silent-keys': silentKeys,
-  'rest': rest,
+  rest: rest,
 };
 
 export function build(w) {
   w.night = nightStage(w, 'stair');
   if (!w.night) throw Error('The Choir Stair scenery could not load');
-  const levels = relief(w), c = workshop(w, levels);
+  const levels = relief(w),
+    c = workshop(w, levels);
   c.light = light(c);
-  const deck = floor(c), flowers = fittings(c), brass = engraver(w);
+  const deck = floor(c),
+    flowers = fittings(c),
+    brass = engraver(w);
   Object.assign(c, architecture(c), { tree: flowers.tree, medallion: brass.medallion });
-  w.anim.push(() => { if (w.ship) w.ship.visible = false; });
+  w.anim.push(() => {
+    if (w.ship) w.ship.visible = false;
+  });
   return {
-    distant,
+    distant: name => distant(name, w.rich),
+    shadowBudget: { least: 1950, cell: w.rich ? 0.15 : 0.19 },
     island(p, i) {
       deck.room(p, i);
       landmarks[p.stage](c, p);
@@ -61,8 +67,15 @@ export function build(w) {
       flowers.finish();
       c.finish();
       const sky = closeSky(w);
-      w.detail = camera => { levels.update(camera); sky(); };
+      w.detail = camera => {
+        levels.update(camera);
+        sky();
+      };
     },
-    dispose() { deck.dispose(); brass.dispose(); c.light.dispose(); },
+    dispose() {
+      deck.dispose();
+      brass.dispose();
+      c.light.dispose();
+    },
   };
 }

@@ -53,7 +53,7 @@ The address updates when you select a stop, arena or view. Try [the ship graveya
 | [The Halcyon Shelf](http://localhost:8000/?explore=shelf) | Staggered quays, porticoes and projecting gardens |
 | [The Painted Orchards](http://localhost:8000/?explore=orchards) | Two paths through the blossom trellises |
 | [The Thousand Lamps](http://localhost:8000/?explore=lamps) | A continuous candlelit nave with a side chapel |
-| [The Choir Stair](http://localhost:8000/?explore=stair) | Flights of stairs and curved balconies under rose windows |
+| [The Choir Stair](http://localhost:8000/?explore=stair&stage=first-breath&look) | Climb through a pipe organ to a broken rose window |
 | [The Silent Sea](http://localhost:8000/?explore=sea) | Tidal pools, stranded ships and exposed salt flats |
 | [The Court of Hours](http://localhost:8000/?explore=hours) | A clockwork plaza and a choice of routes past the pendulum |
 | [The Ivory Throne](http://localhost:8000/?explore=ivory) | Kneeling armour, the scales and a tiled verdict board |
@@ -64,6 +64,12 @@ The address updates when you select a stop, arena or view. Try [the ship graveya
 | [The Unsetting](http://localhost:8000/?explore=unsetting) | Split approaches to a scorched solar ring |
 
 The [landmark guide](docs/realms/landmarks/README.md#where-to-find-them) links directly to the twelve new models on these walks.
+
+### Climb the Choir Stair
+
+At **First Breath** take the left staircase for the choir stalls or the right for the [bell viaduct](http://localhost:8000/?explore=stair&stage=bell-walk&look). Both lead to the fan stair and [Evensong](http://localhost:8000/?explore=stair&stage=evensong&look). Look behind the organ for the ivory steps to [The Rest](http://localhost:8000/?explore=stair&stage=rest&look).
+
+The [twelve stages](docs/realms/lamps-and-choir/README.md#j--the-twelve-stages-of-the-choir-stair) share a single landscape. Use **Map** to find the side passages, or select a stage name to jump to its opening view. **The original walk** and the [original arenas](http://localhost:8000/?explore=stair) are still available.
 
 ### Try the Thousand Lamps walk prototype
 

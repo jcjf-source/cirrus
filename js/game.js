@@ -1012,6 +1012,14 @@ class Core {
       }
     }
     this.updatePlayer(pdt);
+    // Ease only the camera at a break in slope. Use simulation time so
+    // a walk at 30 Hz follows the same vertical path as one at 120 Hz.
+    if (this.world.lay.ground) {
+      const floor = this.hero.root.position.y;
+      const from = this.rise ?? floor;
+      this.rise = Math.abs(floor - from) > 2.5 ? floor : damp(from, floor, 16, real);
+      if (!floor && Math.abs(this.rise) < .002) this.rise = 0;
+    } else this.rise = 0;
     this.quiver?.update(dt);
     this.bell?.update();
     this.stain.update(pdt, this.hero, this.p, this.objective?.pools);
@@ -1116,15 +1124,7 @@ class Core {
   view() {
     const c = this.cam,
       asp = c.aspect;
-    // On a built stair the camera eases over a break in slope. Keep
-    // the walker's feet and the contact shadow on the actual surface.
-    const high = this.mode === 'play' && this.p ? this.world.lay.ground?.(this.p.x, this.p.z) : 0;
-    if (high || this.rise) {
-      this.rise = Math.abs((high || 0) - (this.rise || 0)) > 2.5 ? high || 0 : damp(this.rise || 0, high || 0, 16, 1 / 60);
-      if (!high && Math.abs(this.rise) < 0.002) this.rise = 0;
-      this.hero.root.position.y = high || 0;
-    }
-    const rise = this.rise || 0;
+    const rise = this.mode === 'play' ? this.rise || 0 : 0;
     if (this.mode === 'title') {
       // the gladiator near, the airship behind; tall screens look up to leave the logo its sky
       const t = this.feedback.steady ? 0 : this.time * 0.3,
@@ -1230,7 +1230,7 @@ class Core {
     const u = this.world.petal;
     u.c.value.set(this.mode === 'title' ? c.position.x : this.look.x, 5 + rise, this.mode === 'title' ? c.position.z - 14 : this.look.z);
     this.hero.sil.colorWrite = this.hero.bladeSil.colorWrite = this.mode === 'play' && !this.cine;
-    if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift + rise, this.p.z); // nothing is seen through in a film
+    if (this.p) this.world.push.value.set(this.p.x, this.cine ? -60 : this.hero.lift + this.hero.root.position.y, this.p.z); // nothing is seen through in a film
     this.blobs();
     this.swarm.draw(this.foes);
     this.drawHorde();

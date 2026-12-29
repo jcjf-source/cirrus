@@ -8,9 +8,15 @@ import { between, put } from '../terrace_parts.js';
 const { sin, cos, hypot, PI } = Math;
 
 export const BOTH = [-1, 1];
-export const INK = [0x1b1c2b, 0x373749], SLATE = [0x353449, 0x696579], PALE = [0x736e7d, 0xbeb4af];
-export const GOLD = [0x775134, 0xeabe75], BRASS = [0x43302b, 0xae8150], LEAD = [0x181b28, 0x433d44];
-export const PEARL = [0xbaabb3, 0xf4e0b9], LAPIS = [0x222141, 0x3d5280], WOOD = [0x331f22, 0x80503c];
+export const INK = [0x1b1c2b, 0x373749],
+  SLATE = [0x353449, 0x696579],
+  PALE = [0x736e7d, 0xbeb4af];
+export const GOLD = [0x775134, 0xeabe75],
+  BRASS = [0x43302b, 0xae8150],
+  LEAD = [0x181b28, 0x433d44];
+export const PEARL = [0xbaabb3, 0xf4e0b9],
+  LAPIS = [0x222141, 0x3d5280],
+  WOOD = [0x331f22, 0x80503c];
 
 export function stone(k, x, y, z, width, height, depth, colour = SLATE, yaw = 0, band = 'worn') {
   k.add(box(width, height, depth), colour, { p: [x, y, z], r: [0, yaw, 0], tex: [band, Math.max(1, width / 4)] });
@@ -24,18 +30,29 @@ export function lintel(k, a, b, width, depth, colour = SLATE) {
 // Follow a line with a strip of facets. No caps at bends, and both edges
 // of a joint always meet at the same vertex, even in a very tight ogee.
 export function rib(k, path, r, colour = GOLD, depth = r, n = 6) {
-  const pts = [], normals = [], uv = [], ix = [];
+  const pts = [],
+    normals = [],
+    uv = [],
+    ix = [];
   for (let i = 0; i < path.length; i++) {
-    const [x, y, z] = path[i], prev = path[i - 1] || path[i], next = path[i + 1] || path[i];
-    const dx = next[0] - prev[0], dy = next[1] - prev[1], length = hypot(dx, dy);
-    const nx = -dy / length, ny = dx / length;
+    const [x, y, z] = path[i],
+      prev = path[i - 1] || path[i],
+      next = path[i + 1] || path[i];
+    const dx = next[0] - prev[0],
+      dy = next[1] - prev[1],
+      length = hypot(dx, dy);
+    const nx = -dy / length,
+      ny = dx / length;
     for (let j = 0; j < n; j++) {
-      const a = j * TAU / n, side = cos(a), front = sin(a);
+      const a = (j * TAU) / n,
+        side = cos(a),
+        front = sin(a);
       pts.push(x + nx * r * side, y + ny * r * side, z + depth * front);
       normals.push(nx * side, ny * side, front);
       uv.push(i / (path.length - 1), j / n);
       if (!i) continue;
-      const u = (i - 1) * n + j, v = (i - 1) * n + (j + 1) % n;
+      const u = (i - 1) * n + j,
+        v = (i - 1) * n + ((j + 1) % n);
       ix.push(u, v, u + n, v, v + n, u + n);
     }
   }
@@ -56,10 +73,10 @@ export function arch(k, x, y, z, half, rise, r, colour = PALE, depth = r, count 
       // A wide nave uses a depressed pointed vault. The two-centre
       // construction alone would turn down before meeting its keystone.
       if (rise < half) {
-        const a = PI * .5 * i / count;
-        path.push([x + s * half * cos(a), y + rise * sin(a) * (1 - .3 * cos(a)), z]);
+        const a = (PI * 0.5 * i) / count;
+        path.push([x + s * half * cos(a), y + rise * sin(a) * (1 - 0.3 * cos(a)), z]);
       } else {
-        const a = top * i / count;
+        const a = (top * i) / count;
         path.push([x + s * (half - radius * (1 - cos(a))), y + radius * sin(a), z]);
       }
     }
@@ -68,17 +85,20 @@ export function arch(k, x, y, z, half, rise, r, colour = PALE, depth = r, count 
 }
 
 export function frame(x, y, z, yaw = 0, scale = 1) {
-  const u = cos(yaw) * scale, v = sin(yaw) * scale;
+  const u = cos(yaw) * scale,
+    v = sin(yaw) * scale;
   return (a, b, c) => [x + u * a + v * c, y + b * scale, z + u * c - v * a];
 }
 
 let panes;
-function glass() {
+export function glass() {
   if (panes) return panes;
-  panes = pbr({ side: T.DoubleSide, roughness: .36 }, 'soft');
+  panes = pbr({ side: T.DoubleSide, roughness: 0.36 }, 'soft');
   panes.onBeforeCompile = s => {
     seeThrough(s);
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
       float fired = 1.;
       #ifdef USE_FOG
         vec3 p = vFP * 9.;
@@ -86,7 +106,8 @@ function glass() {
         fired += dot(w,vec3(.105)) + sin(dot(p, vec3(13.2, 8.1, 11.2))) * .053;
       #endif
       outgoingLight = diffuseColor.rgb * (2.14*fired) + outgoingLight * .3;
-      #include <opaque_fragment>`);
+      #include <opaque_fragment>`
+    );
   };
   panes.customProgramCacheKey = () => 'choir-leaded-glass';
   return panes;
@@ -94,42 +115,56 @@ function glass() {
 
 // A small, soft contact shadow. Lifted rooms need their own floor height.
 function shade(w, x, y, z, r, strength, depth = r, yaw = 0) {
-  const local = frame(x, y + .024, z, yaw);
+  const local = frame(x, y + 0.024, z, yaw);
   const colour = w.pal.shade;
   for (let i = 0; i < 12; i++) {
-    const a = TAU * i / 12, b = TAU * (i + 1) / 12;
-    w.aoP.push(x, y + .024, z, ...local(r * sin(a), 0, depth * cos(a)), ...local(r * sin(b), 0, depth * cos(b)));
+    const a = (TAU * i) / 12,
+      b = (TAU * (i + 1)) / 12;
+    w.aoP.push(x, y + 0.024, z, ...local(r * sin(a), 0, depth * cos(a)), ...local(r * sin(b), 0, depth * cos(b)));
     w.aoC.push(...colour, strength, ...colour, 0, ...colour, 0);
   }
 }
 
 export function workshop(w, relief) {
-  const k = new Kit(), glow = new Kit(), R = rng(w.lay.seed * 317);
+  const k = new Kit(),
+    glow = new Kit(),
+    R = rng(w.lay.seed * 317);
   const solid = (x, y, z, r) => {
     w.solids.push({ x, z, r });
-    shade(w, x, y, z, r * 1.62, .62);
+    shade(w, x, y, z, r * 1.62, 0.62);
   };
   function mount(x, y, z, yaw, size, draw) {
-    const body = new Kit(), lights = new Kit();
+    const body = new Kit(),
+      lights = new Kit();
     draw(body, lights, frame(x, y, z, yaw, size));
     const m = place(x, y, z, yaw, size);
     if (body.n) k.put(body, m);
     if (lights.n) glow.put(lights, m);
   }
   function prop(name, x, y, z, yaw = 0, size = 1, width = size) {
+    // A lancet's two openings remain walkable. The clustered jambs
+    // and the slender mullion have separate feet, at the window's width.
+    if (name === 'Lancet') {
+      const at = frame(x, y, z, yaw);
+      for (const u of [-1.86, 0, 1.86]) {
+        const [a, , b] = at(u * width, 0, 0);
+        w.solids.push({ x: a, z: b, r: u ? 0.31 * size : 0.13 * size });
+      }
+    }
     return w.night.place('stair' + name, x, z, yaw, size, y, width);
   }
   // Narrow furniture gets a row of circles following its long side.
   function furniture(name, x, y, z, yaw = 0, size = 1) {
     prop(name, x, y, z, yaw, size);
     const [wide, , deep] = w.night.records['stair' + name].size;
-    const at = frame(x, y, z, yaw, size), r = Math.max(.32, deep * .47);
+    const at = frame(x, y, z, yaw, size),
+      r = Math.max(0.32, deep * 0.47);
     const n = Math.max(1, Math.ceil((wide - r * 2) / (r * 1.5)));
     for (let j = 0; j <= n; j++) {
-      const [a, , b] = at((j / n - .5) * Math.max(0, wide - r * 2), 0, 0);
+      const [a, , b] = at((j / n - 0.5) * Math.max(0, wide - r * 2), 0, 0);
       w.solids.push({ x: a, z: b, r: r * size });
     }
-    shade(w, x, y, z, wide * size * .8, .63, size * (deep * .74 + .45), yaw);
+    shade(w, x, y, z, wide * size * 0.8, 0.63, size * (deep * 0.74 + 0.45), yaw);
   }
   // Keep the temporary vertex arrays bounded as the builder goes up
   // the stair. Only packed GPU buffers survive to the next landing.
@@ -139,6 +174,17 @@ export function workshop(w, relief) {
     Object.assign(k, new Kit());
     Object.assign(glow, new Kit());
   }
-  return { w, lay: w.lay, k, glow, R, mount, solid, furniture, put: prop, finish,
-    shade: (x, y, z, r, strength = .52, depth, yaw) => shade(w, x, y, z, r, strength, depth, yaw) };
+  return {
+    w,
+    lay: w.lay,
+    k,
+    glow,
+    R,
+    mount,
+    solid,
+    furniture,
+    put: prop,
+    finish,
+    shade: (x, y, z, r, strength = 0.52, depth, yaw) => shade(w, x, y, z, r, strength, depth, yaw),
+  };
 }

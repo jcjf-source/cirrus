@@ -114,7 +114,7 @@ function shadowGeometry(g, cell) {
   out.setIndex(new T.BufferAttribute(P.length / 3 > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1));
   return out;
 }
-function figure(m, q = new T.Mesh(shadowGeometry(m.geometry, COARSE), still)) {
+function figure(m, q) {
   q.position.copy(m.position);
   q.quaternion.copy(m.quaternion);
   q.scale.copy(m.scale);
@@ -142,13 +142,13 @@ export function shadowCopies(m) {
   figure(m, q);
 }
 // everything in a group that is big enough to be worth it, one thing at a time
-export function* thrift(group, least = 5000) {
+export function* thrift(group, least = 5000, cell = COARSE) {
   for (const m of [...group.children]) {
     const g = m.geometry;
     // petals and leaves are cut out of their squares by a picture, so they have to cast their own
     if (!m.isMesh || !m.castShadow || m.isInstancedMesh || m.isSkinnedMesh || g.isInstancedBufferGeometry || m.material.transparent || m.material.alphaTest > 0 || m.children.length) continue;
     if (Math.abs(g.drawRange.count) !== Infinity || g.groups.length || (g.index ? g.index.count : g.attributes.position.count) / 3 < least) continue;
-    figure(m);
+    figure(m, new T.Mesh(shadowGeometry(g, cell), still));
     yield;
   }
 }

@@ -60,8 +60,11 @@ const ashMat = (uniforms) =>
     void main(){ u=uv*2.-1.; kind=sd.w<.52?0.:sd.w<.88?1.:2.; s0=sd.x*30.; float q=fract(sd.w*37.);
       vec3 B=vec3(40.,14.,36.), go=kind<.5?vec3(.35,.1,.12):kind<1.5?vec3(.9,.28,.3):vec3(1.,-.5,.35); vec3 s=sd.xyz*B+go*t*(.6+q); s.x+=sin(t*.5+sd.z*40.)*.9; s.y+=sin(t*.37+sd.x*50.)*.5;
       s.xz+=vec2(1.,.22)*drift*(.35+.65*q);
-      vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.; vec3 e=smoothstep(B*.5,B*.4,abs(w-c)); float in_=e.x*e.z*smoothstep(-1.,.6,w.y)*smoothstep(13.,9.,w.y)*smoothstep(4.,10.,distance(w,cameraPosition));
-      w.y+=c.y-5.; float a=t*(.7+q)+s0; vec3 p; vec4 v;
+      float height=mod(s.y,B.y)-1.;
+      vec3 w=mod(s-c,B)-B*.5+c; w.y=height+c.y-5.;
+      vec3 e=1.-smoothstep(B*.4,B*.5,abs(w-c));
+      float in_=e.x*e.z*smoothstep(-1.,.6,height)*(1.-smoothstep(9.,13.,height))*smoothstep(4.,10.,distance(w,cameraPosition));
+      float a=t*(.7+q)+s0; vec3 p; vec4 v;
       if(kind<.5){ v=viewMatrix*vec4(w,1.); v.xy+=position.xy*(.03+.045*q)*in_; glow=(.45+.55*sin(t*(.8+q)+s0))*in_; }
       else { p=position*(kind<1.5?vec3(.07+.07*q,.05+.04*q,0.):vec3(.085,.06,0.))*in_; p.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.yz; p.xy=mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7))*p.xy; v=viewMatrix*vec4(w+p,1.); glow=smoothstep(.55,1.,sin(t*(.9+q*1.4)+s0*3.)); }
       gl_Position=projectionMatrix*v; }`,
@@ -150,7 +153,7 @@ class Ground {
     if (lit.length) this.g.add(pools(lit, this.time));
     yield;
     stage('Assembling the scenery');
-    yield* thrift(this.g);
+    yield* thrift(this.g, set?.shadowBudget?.least, set?.shadowBudget?.cell);
     yield* parcels(this.g, [propMat(), this.ground]);
     if (!set) this.detail = sceneryDetail(this.g);
     stage('Bringing the ship to dock');
@@ -460,7 +463,8 @@ class Ground {
           z = p.z + Math.cos(a) * d,
           w = R(0.9, 2.1);
         if (pal.milky) continue; // the moon is too weak for them
-        L.push([x, 0, z, w, x + (pal.style ? D[0] / D[1] : -0.53) * h, h, z + (pal.style ? D[2] / D[1] : 0.28) * h, R(0.13, 0.25) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.25 : 1)]);
+        const y = this.lay.ground ? p.y : 0;
+        L.push([x, y, z, w, x + (pal.style ? D[0] / D[1] : -0.53) * h, y + h, z + (pal.style ? D[2] / D[1] : 0.28) * h, R(0.13, 0.25) * (pal.orb.moon ? 0.7 : pal.stars ? 0.4 : pal.bright ? 1.25 : 1)]);
       }
     for (const [x, y, z, w] of this.falls) L.push([x, SEA, z + w * 0.8, w / 2, x, y, z, -1]);
     // a phone draws every other shaft: they are wide, and each is paid for by the pixel

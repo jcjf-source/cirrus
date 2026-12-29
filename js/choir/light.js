@@ -12,8 +12,8 @@ function wheel() {
   q.translate(256, 256);
   const bed = q.createRadialGradient(0, 0, 0, 0, 0, 248);
   bed.addColorStop(0, '#e0b790');
-  bed.addColorStop(.44, '#6e2d44');
-  bed.addColorStop(.88, '#5e364c');
+  bed.addColorStop(0.44, '#6e2d44');
+  bed.addColorStop(0.88, '#5e364c');
   bed.addColorStop(1, '#000');
   q.fillStyle = bed;
   q.fillRect(-256, -256, 512, 512);
@@ -27,15 +27,19 @@ function wheel() {
     q.fill();
     if (i === 1 || i === 2) continue;
     for (let j = 0; j < 3; j++) {
-      const a = j * TAU / 3;
+      const a = (j * TAU) / 3;
       q.beginPath();
       q.arc(15 * sin(a), -183 + 15 * cos(a), 11, 0, TAU);
       q.fillStyle = j === 0 ? '#ffb368' : '#fb5363';
       q.fill();
     }
   }
-  for (const [r, tint] of [[38, '#471733'], [28, '#ffe4af']]) {
-    q.beginPath(); q.arc(0, 0, r, 0, TAU);
+  for (const [r, tint] of [
+    [38, '#471733'],
+    [28, '#ffe4af'],
+  ]) {
+    q.beginPath();
+    q.arc(0, 0, r, 0, TAU);
     q.fillStyle = tint;
     q.fill();
   }
@@ -57,10 +61,14 @@ export function projected(m, sources) {
       panePool: { value: sources.map(p => p.pool) },
       paneTint: { value: sources.map(p => p.tint) },
     });
-    s.fragmentShader = `
+    s.fragmentShader =
+      `
       uniform sampler2D windowMask;
       uniform vec4 paneRay[${count}], panePool[${count}];
-      uniform vec3 paneTint[${count}];\n` + s.fragmentShader.replace('#include <opaque_fragment>', `
+      uniform vec3 paneTint[${count}];\n` +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
       #ifdef USE_FOG
         for (int i=0; i<${count}; ++i) {
           vec3 at = vFP - panePool[i].xyz;
@@ -72,15 +80,20 @@ export function projected(m, sources) {
             min(vec3(1.), diffuseColor.rgb * 4.7) * (1.-smoothstep(.78,1.,length(u)));
         }
       #endif
-      #include <opaque_fragment>`);
+      #include <opaque_fragment>`
+      );
   };
   m.customProgramCacheKey = () => 'choir-flags-' + count;
   return m;
 }
 
 export function light(c) {
-  const sources = [], positions = [], colours = [], coords = [], indices = [];
-  function window(from, to, radius, strength = .8, tint = 0xffffff, cool = false) {
+  const sources = [],
+    positions = [],
+    colours = [],
+    coords = [],
+    indices = [];
+  function window(from, to, radius, strength = 0.8, tint = 0xffffff, cool = false) {
     const [dx, height, dz] = from.map((v, i) => v - to[i]);
     const length = hypot(dx, dz);
     const colour = new T.Color(tint).multiplyScalar(strength);
@@ -91,22 +104,26 @@ export function light(c) {
     });
     // Different strips of light are picked out by the main and side panes.
     const side = new T.Vector3(dz / length, 0, -dx / length);
-    const source = new T.Vector3(...from), target = new T.Vector3(...to);
+    const source = new T.Vector3(...from),
+      target = new T.Vector3(...to);
     for (let i = -5; i <= 5; i++) {
-      const u = i * .165, arc = Math.sqrt(1 - u * u), reach = radius * c.R(.075, .32);
-      const t = colour.clone().multiply(new T.Color(i % 3 ? cool ? 0x759efb : 0xff657d : 0xffbb72));
-      const head = source.clone().addScaledVector(side, u * radius * .72);
-      head.y += c.R(-.5, .61) * radius * arc;
+      const u = i * 0.165,
+        arc = Math.sqrt(1 - u * u),
+        reach = radius * c.R(0.075, 0.32);
+      const t = colour.clone().multiply(new T.Color(i % 3 ? (cool ? 0x759efb : 0xff657d) : 0xffbb72));
+      const head = source.clone().addScaledVector(side, u * radius * 0.72);
+      head.y += c.R(-0.5, 0.61) * radius * arc;
       const foot = target.clone().addScaledVector(side, u * radius);
-      foot.x -= (head.y - source.y) * dx / height;
-      foot.z -= (head.y - source.y) * dz / height;
+      foot.x -= ((head.y - source.y) * dx) / height;
+      foot.z -= ((head.y - source.y) * dz) / height;
       const base = positions.length / 3;
-      for (const a of [0, 1]) for (const s of [-1, 1]) {
-        const p = (a ? foot : head).clone().addScaledVector(side, s * reach * (a ? 1.5 : .62));
-        positions.push(...p.toArray());
-        coords.push(s, a);
-        colours.push(...t.toArray());
-      }
+      for (const a of [0, 1])
+        for (const s of [-1, 1]) {
+          const p = (a ? foot : head).clone().addScaledVector(side, s * reach * (a ? 1.5 : 0.62));
+          positions.push(...p.toArray());
+          coords.push(s, a);
+          colours.push(...t.toArray());
+        }
       indices.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
     }
   }
@@ -120,7 +137,10 @@ export function light(c) {
     g.setAttribute('uv', new T.Float32BufferAttribute(coords, 2));
     g.setIndex(indices);
     material = new T.ShaderMaterial({
-      side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      side: T.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
       vertexColors: true,
       vertexShader: `
         varying vec2 st;

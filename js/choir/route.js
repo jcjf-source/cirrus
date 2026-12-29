@@ -5,23 +5,26 @@ import { planner, ways, grounds, painted, W } from '../hall_plan.js';
 import { NODES } from '../atlas.js';
 
 const { abs, cos, sin, PI } = Math;
-export const FULL = 8.33, HALF = 4.17, TREADS = 24;
-export const COURT = 16.5, GALLERY = 21.85, DAIS = 1.44;
+export const FULL = 8.33,
+  HALF = 4.17,
+  TREADS = 24;
+export const COURT = 16.5,
+  GALLERY = 21.85,
+  DAIS = 1.44;
+export const BELL_BAY = -PI / 4;
 const rim = COURT + 1.9;
 
 // The shifted lens keeps the nave vertical. Horizontal framing and depth are
 // relative to this room's own centre, even after a turn on the viaduct.
-function shot(p, step, { back = 23, eye = 6.2, lens = 1580, horizon = 640,
-  yaw = 0, pitch = .3, radius = 16, portrait = 1.46 } = {}) {
-  const a = yaw * PI / 180;
+function shot(p, step, { back = 23, eye = 6.2, lens = 1580, horizon = 640, yaw = 0, pitch = 0.3, radius = 16, portrait = 1.46 } = {}) {
+  const a = (yaw * PI) / 180;
   p.enter = [-sin(a) * step, cos(a) * step];
-  const cam = painted({ yh: horizon, f: lens, h: eye, yaw,
-    at: [W / 2, horizon + lens * eye / back], origin: [p.x, p.y, p.z] });
+  const cam = painted({ yh: horizon, f: lens, h: eye, yaw, at: [W / 2, horizon + (lens * eye) / back], origin: [p.x, p.y, p.z] });
   cam.portrait = portrait;
   return { pitch, radius, shot: cam };
 }
 
-function focus(p, step, yaw = 0, pitch = .32, radius = 11) {
+function focus(p, step, yaw = 0, pitch = 0.32, radius = 11) {
   p.focus = { yaw, pitch, radius };
   p.enter = [sin(yaw) * step, cos(yaw) * step];
 }
@@ -37,8 +40,10 @@ export function selectStage(lay, slug) {
 }
 
 export function climb(stages, slug) {
-  const o = planner(), { P, B } = o;
-  const stops = new Map(), rooms = {};
+  const o = planner(),
+    { P, B } = o;
+  const stops = new Map(),
+    rooms = {};
   let visit;
   function stage(key) {
     const s = stages.find(v => v.key === key);
@@ -53,15 +58,14 @@ export function climb(stages, slug) {
     visit.rooms.push(i);
     return i;
   }
-  const rect = (id, label, x, z, y, width, depth, cut = 0) =>
-    add(id, o.rect(label, x, z, width, depth, cut, { y }));
+  const rect = (id, label, x, z, y, width, depth, cut = 0) => add(id, o.rect(label, x, z, width, depth, cut, { y }));
   const open = (i, step, lens) => {
     visit.start = i;
     visit.view = { room: i, ...shot(P[i], step, lens) };
   };
   function join(a, b, w = 3, options = {}) {
     const rise = abs(P[b].y - P[a].y);
-    const run = rise === 4 ? FULL : rise === 2 ? HALF : rise / .48;
+    const run = rise === 4 ? FULL : rise === 2 ? HALF : rise / 0.48;
     o.path(a, b, w, { run, ...options });
   }
   function court(id, label, x, z, y, balcony, lens) {
@@ -69,9 +73,14 @@ export function climb(stages, slug) {
     // Keep the same stairhead. Evensong has a second row of seats
     // and a service aisle, so grow that balcony away from the court.
     const depth = id === 'evensong' ? 13 : 10;
-    const back = rect(id + 'Loft', balcony, x, z - GALLERY + .45 - depth / 2, y + DAIS, 19.2, depth, 2.2);
+    // Turn the empty bell two bays towards the open sky so its
+    // throat stays clear of the high service gallery seen from the ring.
+    const a = id === 'belfry' ? BELL_BAY : 0;
+    const turn = (a * 180) / PI,
+      reach = GALLERY - 0.45 + depth / 2;
+    const back = add(id + 'Loft', o.rect(balcony, x - sin(a) * reach, z - cos(a) * reach, 19.2, depth, 2.2, { y: y + DAIS, turn }));
     join(i, back, 3.35);
-    focus(P[back], 3.4, 0, .19, 9.8);
+    focus(P[back], 3.4, a, 0.19, 9.8);
     open(i, lens.step ?? 8.6, { back: 28, eye: 7.3, lens: 1600, horizon: 622, ...lens });
     return i;
   }
@@ -80,7 +89,7 @@ export function climb(stages, slug) {
   const dock = rect('dock', 'The first threshold', 0, 22, 0, 11, 11, 2.3);
   const foot = rect('foot', 'The wind chest', 0, 0, 0, 28, 26, 5);
   join(dock, foot);
-  focus(P[dock], 2.5, 0, .17, 10);
+  focus(P[dock], 2.5, 0, 0.17, 10);
   open(foot, 7.9, { back: 26, eye: 7.15, lens: 1500, horizon: 642 });
 
   // West branch. A turn in front of the stalls, two returns around the
@@ -89,11 +98,11 @@ export function climb(stages, slug) {
   const west = rect('west', 'Choir door', -30, 0, 4, 12, 12, 2);
   const turn = rect('stalls', 'The singers’ turn', -30, -20, 4, 24, 20, 2.7);
   const loft = rect('choir', 'Bellows gallery', -36, -45, 8, 16, 12, 2);
-  join(foot, west, 3, { lead: .82 });
+  join(foot, west, 3, { lead: 0.82 });
   join(west, turn);
-  join(turn, loft, 3, { from: { x: -36, z: -20 }, lead: .3 });
-  focus(P[west], 2.8, .28);
-  focus(P[loft], 2.4, 1.15, .23);
+  join(turn, loft, 3, { from: { x: -36, z: -20 }, lead: 0.3 });
+  focus(P[west], 2.8, 0.28);
+  focus(P[loft], 2.4, 1.15, 0.23);
   open(turn, 6.8, { back: 22.7, eye: 6.5, lens: 1520, yaw: -13, horizon: 609 });
 
   stage('watch');
@@ -102,46 +111,84 @@ export function climb(stages, slug) {
   join(loft, book);
   for (const s of [-1, 1]) {
     const x = -36 + s * 9.6;
-    join(book, returnWalk, 3, { from: { x, z: -63 }, to: { x, z: -86 }, lead: .55, page: s });
+    join(book, returnWalk, 3, { from: { x, z: -63 }, to: { x, z: -86 }, lead: 0.55, page: s });
   }
-  focus(P[returnWalk], 3.2, PI, .42, 16);
-  open(book, 6, { back: 25.5, eye: 9.4, lens: 1580, horizon: 484, pitch: .4 });
+  focus(P[returnWalk], 3.2, PI, 0.42, 16);
+  open(book, 6, { back: 25.5, eye: 9.4, lens: 1580, horizon: 484, pitch: 0.4 });
 
   stage('a');
-  const loftCourt = court('precentor', 'Choir Loft', -36, -116, 12, 'The baton loft',
-    { step: 6.9, back: 23.1, yaw: -6, eye: 5.89, lens: 2090, horizon: 532 });
+  const loftCourt = court('precentor', 'Choir Loft', -36, -116, 12, 'The baton loft', {
+    step: 6.9,
+    back: 23.1,
+    yaw: -6,
+    eye: 5.89,
+    lens: 2090,
+    horizon: 532,
+  });
   join(returnWalk, loftCourt);
 
   // East branch. Cut two oblique thresholds normal to the same diagonal,
   // allowing a straight procession lane across the whole hanging viaduct.
   stage('east');
   const east = rect('east', 'The outer door', 34.5, 0, 4, 12, 12, 2);
-  const bearing = Math.atan2(6, 20.5) * 180 / PI;
-  const near = add('near', o.poly('The lower bell', 34.5, -12.5,
-    [[0, 4.1], [90, 5.6], [180 - bearing, 4.25], [270, 5.6]], { y: 4 }));
-  const far = add('far', o.poly('The high bell', 40.5, -33,
-    [[-bearing, 4.25], [90, 5.6], [180, 4.1], [270, 5.6]], { y: 6 }));
+  const bearing = (Math.atan2(6, 20.5) * 180) / PI;
+  const near = add(
+    'near',
+    o.poly(
+      'The lower bell',
+      34.5,
+      -12.5,
+      [
+        [0, 4.1],
+        [90, 5.6],
+        [180 - bearing, 4.25],
+        [270, 5.6],
+      ],
+      { y: 4 }
+    )
+  );
+  const far = add(
+    'far',
+    o.poly(
+      'The high bell',
+      40.5,
+      -33,
+      [
+        [-bearing, 4.25],
+        [90, 5.6],
+        [180, 4.1],
+        [270, 5.6],
+      ],
+      { y: 6 }
+    )
+  );
   const lip = rect('lip', 'Open edge', 40.5, -46, 8, 14, 9, 1.5);
-  join(foot, east, 3, { lead: .82 });
+  join(foot, east, 3, { lead: 0.82 });
   join(east, near, 2.7);
   join(near, far, 2.8, { lead: 8.2, viaduct: true });
-  join(far, lip, 2.8, { lead: .12 });
-  focus(P[east], 2.4, -.17, .24, 14);
-  focus(P[far], 2, PI - .53, .34, 15);
-  focus(P[lip], 2, 1.36, .36, 14);
-  open(near, 3, { back: 21.8, eye: 6.9, lens: 1460, yaw: 57, horizon: 498, pitch: .31, radius: 13, portrait: 1.68 });
+  join(far, lip, 2.8, { lead: 0.12 });
+  focus(P[east], 2.4, -0.17, 0.24, 14);
+  focus(P[far], 2, PI - 0.53, 0.34, 15);
+  focus(P[lip], 2, 1.36, 0.36, 14);
+  open(near, 3, { back: 21.8, eye: 6.9, lens: 1460, yaw: 57, horizon: 498, pitch: 0.31, radius: 13, portrait: 1.68 });
 
   stage('tide');
   const pendulum = rect('yoke', 'The pendulum yoke', 36, -63, 8, 23, 21, 3.25);
   const tide = rect('tide', 'Escapement', 36, -89, 12, 15, 10, 2.6);
   join(lip, pendulum, 3, { to: { x: 40.5, z: -63 } });
   join(pendulum, tide, 3, { lead: 1.5 });
-  focus(P[tide], 2.5, PI, .31, 14);
+  focus(P[tide], 2.5, PI, 0.31, 14);
   open(pendulum, 6.6, { back: 20, eye: 4.92, lens: 1600, yaw: -7, horizon: 655 });
 
   stage('b');
-  const bellCourt = court('belfry', 'The Belfry', 36, -116, 12, 'The retired tongue',
-    { step: 6.7, back: 24.3, eye: 4.53, lens: 2280, horizon: 636 });
+  const bellCourt = court('belfry', 'The Belfry', 36, -116, 12, 'The retired tongue', {
+    step: 6.7,
+    back: 23.9,
+    eye: 4.13,
+    lens: 2320,
+    yaw: (-BELL_BAY * 180) / PI,
+    horizon: 651,
+  });
   join(tide, bellCourt);
 
   stage('gate');
@@ -150,29 +197,49 @@ export function climb(stages, slug) {
   join(loftCourt, gate);
   join(bellCourt, gate);
   join(gate, crown, 3, { fan: 7.3 });
-  focus(P[crown], 3.1, 0, .22, 11);
+  focus(P[crown], 3.1, 0, 0.22, 11);
   open(gate, 5.9, { back: 25.8, eye: 8.38, lens: 1650, horizon: 582 });
 
   stage('ruler');
-  const summit = court('evensong', 'The Citadel', 0, -172.33, 20, 'Behind the rose',
-    { step: 6.8, back: 23.8, eye: 5.12, lens: 2080, horizon: 703 });
+  const summit = court('evensong', 'The Citadel', 0, -172.33, 20, 'Behind the rose', {
+    step: 6.8,
+    back: 23.8,
+    eye: 5.12,
+    lens: 2080,
+    horizon: 703,
+  });
   // Approach the rose along the left-hand aisle. The gilded seats
   // occupy the centre of the balcony, directly in front of the horns.
-  focus(rooms.evensongLoft, 6.5, -.62, .3, 9.9);
+  focus(rooms.evensongLoft, 6.5, -0.62, 0.3, 9.9);
   join(crown, summit);
 
   // Leave the long sightline from the wind chest to the rose open. Slip
   // past the west cheek of the fan, then turn 45 degrees onto the spur.
   stage('hunt');
-  const passage = add('passage', o.poly('The glazier’s walk', -13, -137,
-    [[0, 16.65], [90, 3.14], [225, 14 / Math.SQRT2], [270, 3.14]], { y: 16 }));
+  const passage = add(
+    'passage',
+    o.poly(
+      'The glazier’s walk',
+      -13,
+      -137,
+      [
+        [0, 16.65],
+        [90, 3.14],
+        [225, 14 / Math.SQRT2],
+        [270, 3.14],
+      ],
+      { y: 16 }
+    )
+  );
   const solo = add('solo', o.round('The wing of glass', -38, -176, 16, rim, { y: 18, boss: true }));
   const mirror = rect('mirrors', 'The broken triptych', -38 - GALLERY - 4.55, -176, 18 + DAIS, 10, 19.2, 2.2);
   join(gate, passage, 2.32, { from: { x: 0, z: -123.11 }, to: { x: -13, z: -123.11 } });
-  join(passage, solo, 3, { from: { x: -11, z: -149 }, lead: 5 });
+  // Both anchors of a crossing carry a round cap. Start just inside
+  // the diagonal lip so its three metre cap fits between the long rails.
+  join(passage, solo, 3, { from: { x: -12.93, z: -150.93 }, lead: 5 });
   join(solo, mirror, 3.35);
-  focus(P[passage], 7.2, 0, .25, 12);
-  focus(P[mirror], 3.4, PI / 2 - .21, .22, 10);
+  focus(P[passage], 7.2, 0, 0.25, 12);
+  focus(P[mirror], 3.4, PI / 2 - 0.21, 0.22, 10);
   open(solo, 6.2, { back: 23.2, eye: 5.6, lens: 2040, horizon: 517, yaw: -99, portrait: 1.62 });
 
   // Backstage is two metres below the coronation platform. The keyboard
@@ -182,13 +249,18 @@ export function climb(stages, slug) {
   const keys = rect('keys', 'The key bed', 50, -199, 20, 21, 14, 2.6);
   join(summit, service, 2.7);
   join(service, keys, 3, { lead: 5, keyboard: true });
-  focus(P[service], 1.8, .18, .31, 9.2);
-  open(keys, 5.1, { back: 18.9, eye: 5.72, lens: 1550, horizon: 594, pitch: .35, radius: 12 });
+  focus(P[service], 1.8, 0.18, 0.31, 9.2);
+  open(keys, 5.1, { back: 18.9, eye: 5.72, lens: 1550, horizon: 594, pitch: 0.35, radius: 12 });
 
   stage('secret');
-  const rest = court('rest', 'The silent crown', 50, -230, 20, 'The winding side',
-    { step: 6.63, back: 22.5, eye: 4.41, lens: 2240, horizon: 482 });
-  focus(rooms.restLoft, 5.45, -.93, .33, 10.14);
+  const rest = court('rest', 'The silent crown', 50, -230, 20, 'The winding side', {
+    step: 6.63,
+    back: 22.5,
+    eye: 4.41,
+    lens: 2240,
+    horizon: 482,
+  });
+  focus(rooms.restLoft, 5.45, -0.93, 0.33, 10.14);
   join(keys, rest);
 
   ways(o);
@@ -205,7 +277,8 @@ export function climb(stages, slug) {
   };
   fan.unbow = (u, t) => {
     if (t <= fan.s0 || t >= fan.s1 || u >= fan.width(t)) return t;
-    let lo = t, hi = Math.min(t + .91, fan.s1);
+    let lo = t,
+      hi = Math.min(t + 0.91, fan.s1);
     for (let i = 0; i < 16; i++) {
       const mid = (lo + hi) / 2;
       if (fan.bow(u, mid) < t) lo = mid;
@@ -213,13 +286,24 @@ export function climb(stages, slug) {
     }
     return (lo + hi) / 2;
   };
-  const cheek = sign => Array.from({ length: TREADS + 1 }, (_, i) => {
-    const t = fan.s0 + fan.run * i / TREADS;
-    return [fan.A[0] + sign * fan.width(t), fan.A[1] - t];
-  });
+  const cheek = sign =>
+    Array.from({ length: TREADS + 1 }, (_, i) => {
+      const t = fan.s0 + (fan.run * i) / TREADS;
+      return [fan.A[0] + sign * fan.width(t), fan.A[1] - t];
+    });
   fan.outline = [...cheek(-1), ...cheek(1).reverse()];
-  const lay = { P, B, stages: stops, byRole: rooms, ground: grounds(o), selectStage,
-    seed: 404, realm: 'stair', venue: 'stair', walking: true };
+  const lay = {
+    P,
+    B,
+    stages: stops,
+    byRole: rooms,
+    ground: grounds(o),
+    selectStage,
+    seed: 404,
+    realm: 'stair',
+    venue: 'stair',
+    walking: true,
+  };
   selectStage(lay, slug);
   return lay;
 }

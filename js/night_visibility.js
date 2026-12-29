@@ -79,7 +79,11 @@ function visibleInstances(mesh, name, model) {
       // lift.js would move them up a second time on the high balconies.
       if (!whole) for (const plane of eye.planes)
         if (plane.distanceToPoint(c) < -bound.radius) continue instance;
-      if (far) item.far = position.distanceTo(c) > limit * item.scale * range + (item.far ? -2 : 2);
+      if (far) {
+        const distance = position.distanceTo(c);
+        if (model?.end && distance > model.end + bound.radius) continue;
+        item.far = distance > limit * item.scale * range + (item.far ? -2 : 2);
+      }
       (item.far ? far : near).add(i);
     }
     near.finish();

@@ -11,6 +11,7 @@ import { stagesFor, hallVoyage, stageOf } from './painted_stages.js';
 const $ = id => document.getElementById(id);
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const symbol = i => `<span class="walk-number">${i + 1}</span>`;
+const altitude = y => (y > 0 ? '+' : '') + Number(y.toFixed(1)) + ' m';
 
 // North is at the top. Use the running world's actual outlines and
 // widths, so a fork or a side chapel can be recognised from either view.
@@ -33,7 +34,9 @@ function floorPlan({ world: { lay: { P, B } }, p, s }, yaw) {
       `<circle r="${q.r}"/>`;
     const near = Math.abs(p.x - q.x) < 8 && Math.abs(p.z - q.z) < 6;
     const baseline = near ? p.z < q.z ? 7.2 : -2.8 : 2.4;
-    return `<g transform="translate(${q.x} ${q.z})" data-step="${i}"${q.stage && q.stage === s.hall ? ' class="walk-active"' : ''}>
+    const stage = q.stage ? ` data-route="${q.stage}"` : '';
+    const active = q.stage && q.stage === s.hall ? ' class="walk-active"' : '';
+    return `<g transform="translate(${q.x} ${q.z})" data-step="${i}"${stage}${active}>
       <title>${stopName(s.realm, q, i)}</title>${shape}<text y="${baseline}">${i + 1}</text></g>`;
   }).join('');
   // The arrow shows screen-up in world space. Looking from +X means looking west.
@@ -130,7 +133,7 @@ export function explorePanel(g, ui) {
     if (stop.stage) {
       if (stop.stage !== g.s.hall) enterStage(stop.stage);
       setUrl(i);
-      hint(stopName(g.s.realm, stop, i) + ' · ' + (stop.y > 0 ? '+' : '') + Number(stop.y.toFixed(1)) + ' m');
+      hint(stopName(g.s.realm, stop, i) + ' · ' + altitude(stop.y));
       return;
     }
     hint(stop.boss && !g.s.hall ? BOSSES[g.s.boss].name : stopName(g.s.realm, stop, i));
@@ -176,19 +179,27 @@ export function explorePanel(g, ui) {
           ['up', 'left', 'down', 'right'].map(id => ui.shortcut(id)).join(' ') + ' · Drag to look around</span>'}</footer>`;
   }
   function map() {
-    const i = here(), { P, rooms } = g.world.lay, list = stagesFor(g.s.realm);
-    return `<div class="walk-guide">
+    const i = here(), { P, rooms, stages } = g.world.lay, list = stagesFor(g.s.realm);
+    function stageButton(s) {
+      const route = stages?.get(s.slug);
+      const numbers = route?.rooms;
+      const span = numbers ? `<span class="walk-span">${numbers[0]+1}–${numbers.at(-1)+1}</span>` : '';
+      const current = s.slug === g.s.hall ? ' aria-current="true"' : '';
+      return `<button data-hall="${s.slug}"${current}>${span}${s.title}</button>`;
+    }
+    return `<div class="walk-guide${rooms ? ' walk-climb' : ''}">
         ${floorPlan(g, camera.yaw)}
-        <section><h3>Travel to</h3>
+        <section class="walk-landings"><h3>${rooms ? 'Landings' : 'Travel to'}</h3>
           ${(rooms ?? P.map((_, k) => k)).map(k => `<button data-step="${k}" ${k === i ? 'aria-current="location"' : ''}>
-            ${symbol(k)}${stopName(g.s.realm, P[k], k)}</button>`).join('')}
+            ${symbol(k)}${stopName(g.s.realm, P[k], k)}
+            ${rooms ? `<span class="walk-height">${altitude(P[k].y)}</span>` : ''}</button>`).join('')}
         </section>
-        <section><h3>${rooms ? 'Original arenas' : 'Boss arenas'}</h3>
+        <section class="walk-courts"><h3>${rooms ? 'Original arenas' : 'Boss arenas'}</h3>
           ${REGIONS[g.s.realm].filter(n => n.boss).map(n => `<button data-court="${n.boss}"
             ${n.id === g.s.node && !g.s.hall ? 'aria-current="true"' : ''}>${BOSSES[n.boss].name}</button>`).join('')}
         </section>
         ${list.length ? `<section class="walk-stages"><h3>${g.s.realm === 'stair' ? 'The climb' : 'Stages'}</h3>
-          ${list.map(s => `<button data-hall="${s.slug}" ${s.slug === g.s.hall ? 'aria-current="true"' : ''}>${s.title}</button>`).join('')}
+          ${list.map(stageButton).join('')}
         </section>` : ''}
       </div>
       <footer><span class="walk-tip">Choose a stop to jump there. The blue dot is you.</span>
@@ -204,9 +215,14 @@ export function explorePanel(g, ui) {
     if (isMap) {
       const guide = inside.querySelector('.walk-guide');
       const mark = e => {
-        const item = e.target.closest('[data-step]');
-        for (const el of guide.querySelectorAll('[data-step]'))
-          el.classList.toggle('marked', item?.dataset.step === el.dataset.step);
+        const item = e.target.closest('[data-step], [data-hall]')?.dataset;
+        const route = item?.route ?? item?.hall;
+        for (const el of guide.querySelectorAll('[data-step], [data-hall]')) {
+          const { step, hall, route: stage } = el.dataset;
+          const match = step != null && step === item?.step ||
+            route && (route === hall || route === stage && item?.hall);
+          el.classList.toggle('marked', !!match);
+        }
       };
       guide.onpointerover = guide.onfocusin = mark;
       guide.onpointerleave = guide.onfocusout = () => guide.querySelectorAll('.marked').forEach(el => el.classList.remove('marked'));
