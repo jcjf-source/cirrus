@@ -2,12 +2,12 @@
 // looks across a room so that the distance between the two aisles reads.
 const views = {
   // target offset, range, vertical field, bearing limits, elevation limits
-  nave: [[0, 3, -29], 84, 43, [-67, -32, 64], [24, 32, 77]],
+  nave: [[0, 3, -27], 93, 44, [-68, -24, 67], [24, 42, 77]],
   parade: [[-3, 2, 1], 65, 47, [-132, -84, -20], [17, 32, 74]],
   chapel: [[-2, 4, 0], 68, 46, [-213, -161, -43], [21, 34, 74]],
   fan: [[-2, 1, 0], 65, 46, [-151, -117, -36], [18, 37, 81]],
   blades: [[1, 3, -1], 67, 47, [15, 151, 213], [26, 44, 74]],
-  lists: [[6, 1, 0], 63, 48, [32, 122, 144], [20, 33, 78]],
+  lists: [[4, 1, -3], 68, 46, [40, 156, 196], [20, 46, 78]],
   gauge: [[2, 2, 7], 68, 46, [54, 132, 194], [21, 34, 81]],
   doors: [[0, 4, 18], 76, 40, [-46, 34, 59], [26, 33, 76]],
   seal: [[0, 1, -4], 72, 47, [-83, -45, 34], [9, 23, 80]],
@@ -25,7 +25,7 @@ export const details = {
     ['mantles', 'From the carpet', bowed, 11.57, -142, 32, 31],
     ['visors', 'From the aisle', bowed, 10.53, 31, 26, 35],
     ['nick', 'The nick in the shield', [10.718, 1.487, 26.546], 2.863, 32, 11, 33],
-    ['crown', 'The vacant canopy', [0, 8.16, -75], 24.4, 23, 15, 34],
+    ['crown', 'The vacant canopy', [0, 6.935, -75.39], 22.926, 15, 11, 34],
   ],
   parade: [
     ['muster', 'Inspection line', [-22.5, 2.42, 0.04], 14.351, 52, 21, 29],

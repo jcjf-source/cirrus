@@ -120,6 +120,8 @@ test('the A, B and C modules take the actual guards, six steps and balance at th
   checkSize(propGeo('ivoryKnight'), 0.78, [2.704, 2.873, 3.049]);
   checkSize(swornKnight().build(), 1.056, [1.62, 2.735, 2.16]);
   checkSize(seat().build(), 1, [10.86, 12.5, 6.66]);
+  const name = lay.byRole.seat.stop + ' · 01 · empty chair';
+  checkSize(w.g.getObjectByName(name).geometry, 1, [10.86, 12.5, 6.66]);
 });
 
 test('the built walk has no broken buffers, missing faces or non-finite normals', () => {

@@ -68,7 +68,7 @@ export function banner(s, p, x, y, z, yaw = 0, size = 1, muted = false) {
     muted ? 'Mourning silk' : 'Crown pennant',
     () => colours(false, muted),
     place(x + p.x, p.y + y, z + p.z, yaw, size),
-    { cut: 0.12, reach: 216, far: () => colours(false, muted, true) }
+    { cut: 0.12, reach: 229, far: () => colours(false, muted, true), detail: 0.817 }
   );
 }
 
@@ -125,13 +125,30 @@ function censer() {
   return k;
 }
 
+// Keep all three chains connected in silhouette. Collapsing individual
+// links at this distance makes a fire appear to float over the floor.
+function distantCenser() {
+  const k = new Kit();
+  k.add(cyl(1.038, 0.203, 0.586, 11), LEAD, { p: [0, -0.235, 0] });
+  k.add(cyl(1.057, 1.031, 0.169, 11), BRASS, { p: [0, 0.111, 0] });
+  lancet(k, 0, -0.972, 0, 0.154, 0.538, GOLD, 0.26);
+  for (let j = 0; j < 3; j++) {
+    const a = (TAU * j) / 3;
+    rod(k, [sin(a), 0.104, cos(a)], [0, 3.277, 0], 0.049, LEAD, 0.052, 4);
+  }
+  k.add(cyl(0.146, 0.254, 0.386, 7), BRASS, { p: [0, 3.391, 0] });
+  rod(k, [0, 3.544, 0], [0, 6.672, 0], 0.062, LEAD, 0.062, 4);
+  return k;
+}
 export function light(s, p, x, y, z, size = 1, hanging = false) {
   const at = frame(p.x, p.y, p.z);
   const pos = at(x, y, z);
   const { w } = s;
   s.repeat(hanging ? 'Censer' : 'Brazier', hanging ? censer : brazier, place(...pos, 0, size), {
-    reach: 209,
-    cut: 0.12,
+    reach: 234,
+    cut: 0.096,
+    far: hanging ? distantCenser : undefined,
+    detail: hanging ? 0.571 : 0.773,
   });
   const fire = at(x, y - (hanging ? size * 1.2 : 0), z);
   burn(w, ...fire, size);

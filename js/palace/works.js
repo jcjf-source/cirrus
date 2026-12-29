@@ -27,11 +27,11 @@ function shade(w, x, y, z, width, depth, yaw, strength) {
 function arrange(
   w,
   parts,
-  { name, full, mat, places, cut = 0.105, far, cast = true, reach = 365, detail = 1, cutaway }
+  { name, full, mat, places, cut = 0.105, middleModel, far, cast = true, reach = 365, detail = 1, cutaway }
 ) {
   if (!full.boundingSphere) full.computeBoundingSphere();
   const bounds = places.map(m => full.boundingSphere.clone().applyMatrix4(m));
-  const middle = (full.index.count > 1200 && reducedModel(full, cut, true)) || full;
+  const middle = middleModel?.().build() || (full.index.count > 1200 && reducedModel(full, cut, true)) || full;
   const low = far?.().build() || (full.index.count > 300 && reducedModel(full, cut * 2.95, true)) || middle;
   const models = [...new Set([full, middle, low])];
   // Each reduced copy belongs to this visit. Only propGeo's original
@@ -108,7 +108,7 @@ function vistas(w, carvings, parts) {
   for (const mesh of carvings) {
     if (mesh.parent !== w.g || mesh.children.length) continue;
     const full = mesh.geometry;
-    const low = reducedModel(full, 0.329, true);
+    const low = reducedModel(full, mesh.userData.cell ?? 0.329, true);
     if (!low) continue;
     const far = new T.Mesh(low, mesh.material);
     far.name = mesh.name + ' · distant';
@@ -137,7 +137,7 @@ function vistas(w, carvings, parts) {
       // can be hidden. Leave a small overlap to suppress flicker.
       if (!near.length) continue;
       const d = eye.distanceTo(bounds.center) - bounds.radius;
-      const away = d > Math.max(65, 2.24 * range) + (far.visible ? -3 : 3);
+      const away = d > Math.max(58, 1.812 * range) + (far.visible ? -3 : 3);
       if (away === far.visible) continue;
       far.visible = away;
       for (const m of near) m.visible = !away;
@@ -172,7 +172,7 @@ export function workshop(w) {
       previous.copy(view);
       level = w.rich;
       frustum.setFromProjectionMatrix(view);
-      const range = (w.rich ? 18 : 9.6) / Math.tan((camera.fov * Math.PI) / 360);
+      const range = (w.rich ? 16.218 : 9.21) / Math.tan((camera.fov * Math.PI) / 360);
       for (const fn of parts) fn(frustum, camera.position, range);
     };
   }

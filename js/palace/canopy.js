@@ -1,7 +1,7 @@
 import { cyl, tor } from '../gfx.js';
 import { Kit, place } from '../props.js';
 import { braces, winch } from './braces.js';
-import { seat } from '../ivory_models.js';
+import { chair } from './chair.js';
 import {
   BOTH,
   LEAD,
@@ -23,7 +23,8 @@ import {
   rod,
 } from './stone.js';
 import { banner, light } from './heraldry.js';
-import { arcade, tracery } from './bays.js';
+import { tracery } from './bays.js';
+import { dais } from './dais.js';
 const { PI } = Math;
 
 // 01 · Leave the crown silhouetted against a dark recess. The back is a
@@ -121,7 +122,9 @@ function postern() {
   return k;
 }
 export function throne(s, p) {
-  s.model(p, '01 · empty chair', seat(), 0, 0, -24, 0);
+  const throne = s.model(p, '01 · empty chair', chair(), 0, 0, -24, 0, true, s.sheen);
+  // Keep the spaces between the tines open from all the way down the carpet.
+  throne.userData.cell = 0.122;
   s.model(p, '01 · canopy', canopy(), 0, 0, -24);
   s.block(p, 0, -24, 10.86, 6.66, 0, 11.1, 0.86);
   s.block(p, 0, -27.995, 13.17, 1.27, 0, 14.88);
@@ -129,14 +132,9 @@ export function throne(s, p) {
     s.block(p, d * 8.25, -24, 3.46, 8.74, 0, 15);
     light(s, p, d * 6.422, 0, -18.31, 1.07);
     banner(s, p, d * 8.25, 10.1, -19.78, 0, 0.817, true);
-    const gap = d < 0 ? 13 : 4;
-    arcade(s, p, d * 25.34, gap - (d < 0 ? 19.6 : 15.6), (-d * PI) / 2, d < 0 ? 3 : 2, { flags: 2, chains: 2 });
-    arcade(s, p, d * 25.34, gap + 11.65, (-d * PI) / 2, 1, { flags: 2 });
-    arcade(s, p, d * 16.883, 29.4, PI, 2, { flags: 2 });
   }
   s.model(p, 'service door', postern(), 14, 0, -26.56);
   for (const d of BOTH) s.block(p, 14 + d * 2.473, -26.56, 0.94, 1.5, 0, 6.54);
   s.block(p, 11.92, -28.576, 0.34, 4.13, 0, 4.92);
-  arcade(s, p, -17.9, -29.41, 0, 2, { chains: 2 });
-  arcade(s, p, 20.9, -29.41, 0, 1, { chains: 1 });
+  dais(s, p);
 }

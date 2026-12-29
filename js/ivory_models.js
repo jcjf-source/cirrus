@@ -70,7 +70,9 @@ export function swornKnight(fittings) {
   return K;
 }
 
-export function seat() {
+// The palace supplies the interlaced ivory back. Other rooms use the
+// original gilt fan, with the same six steps, seat and arm sockets.
+export function seat(carveBack) {
   const K = new Kit();
   for (let i = 0; i < 6; i++) {
     const d = 6.6 - i * .64;
@@ -81,10 +83,12 @@ export function seat() {
   }
   K.add(box(4.02, 1.84, 2.64), steel, { p: [0, 2.365, -.133], tex: ['ashlar'] });
   K.add(box(3.92, .42, 2.76), velvet, { p: [0, 3.396, -.036], tex: ['worn'] });
-  K.add(box(3.8, 5.18, .618), bone, { p: [0, 5.75, -1.32], tex: ['vein'] });
-  K.add(box(3.16, 4.74, .32), velvet, { p: [0, 5.726, -.95], tex: ['worn'] });
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++)
-    K.add(sph(.062, 7), edge, { p: [(i - 1.5) * .73 + (j % 2 - .5) * .233, 4.11 + j * .79, -.77] });
+  if (!carveBack) {
+    K.add(box(3.8, 5.18, .618), bone, { p: [0, 5.75, -1.32], tex: ['vein'] });
+    K.add(box(3.16, 4.74, .32), velvet, { p: [0, 5.726, -.95], tex: ['worn'] });
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++)
+      K.add(sph(.062, 7), edge, { p: [(i - 1.5) * .73 + (j % 2 - .5) * .233, 4.11 + j * .79, -.77] });
+  }
   for (const s of [-1, 1]) {
     for (const z of [-1.1, 1.02]) {
       const x = s * 1.93;
@@ -93,6 +97,7 @@ export function seat() {
       for (const y of [1.56, 3.73, 4.13]) K.add(tor(.394, .064, 10), edge, { p: [x, y, z], r: flat });
     }
     K.add(box(.686, .488, 2.58), bone, { p: [s * 1.89, 4.096, 0], tex: ['vein'] });
+    if (carveBack) continue;
     K.add(cyl(.263, .433, 5, 9), bone, { p: [s * 1.93, 6.59, -1.21], tex: ['vein'] });
     K.add(cone(.36, 2.28, 7), gilt, { p: [s * 1.93, 10.2, -1.21] });
     // The gilt wing feathers grow longer towards the crown.
@@ -103,6 +108,10 @@ export function seat() {
       spar(K, a, b, .38, j % 3 ? bone : edge, .012, 8);
       spar(K, [a[0], a[1], a[2] + .316], b, .075, gilt, .024);
     }
+  }
+  if (carveBack) {
+    carveBack(K);
+    return K;
   }
   K.add(tor(2.639, .159, 37), edge, { p: [0, 8.525, -1.836] });
   K.add(tor(2.417, .075, 37), gilt, { p: [0, 8.525, -1.836] });

@@ -84,10 +84,15 @@ export function knight(s, p, x, y, z, yaw, ivory = true, nick = false) {
     s.repeat('Ivory guard', () => propGeo('ivoryKnight'), place(x + p.x, y + p.y, z + p.z, yaw, 0.78), {
       mat: propMat('ivory'),
       cut: 0.104,
+      detail: 0.567,
     });
   } else if (nick) s.model(p, 'the nick', dressedGuard(true), x, y, z, yaw, true, s.sheen).scale.setScalar(1.056);
   else
-    s.repeat('Sworn guard', dressedGuard, place(x + p.x, y + p.y, z + p.z, yaw, 1.056), { cut: 0.089, mat: s.sheen });
+    s.repeat('Sworn guard', dressedGuard, place(x + p.x, y + p.y, z + p.z, yaw, 1.056), {
+      cut: 0.107,
+      mat: s.sheen,
+      detail: 0.667,
+    });
   s.contact(p, x, z, 1.52, 0.89, 1.9, yaw, y);
 }
 
@@ -234,7 +239,7 @@ function dust() {
 export function pair(s, p, x, z, yaw = 0, { y = 0, fine = true, vacant = -1, nick = false, solid = true } = {}) {
   const at = frame(x, y, z, yaw);
   const pose = place(x + p.x, p.y + y, p.z + z, yaw);
-  s.repeat('A · guard plinth', plinth, pose, { far: plainPlinth, cut: 0.105 });
+  s.repeat('A · guard plinth', plinth, pose, { far: plainPlinth, cut: 0.105, detail: 0.864 });
   for (let j = 0; j < 2; j++) {
     const d = BOTH[j],
       a = yaw + d * SPLAY;
