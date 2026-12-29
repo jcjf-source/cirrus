@@ -26,7 +26,9 @@ import {
 } from './stone.js';
 
 const { PI, cos, sin, sqrt } = Math;
-const PARCHMENT = [0xab7f54, 0xffe2a5],
+// Keep the warm leaves below the brass saturation threshold. Otherwise
+// the near sun can wipe a whole column of the roll out in reflection.
+const PARCHMENT = [0x998973, 0xd8c6ac],
   SEAL = [0x590514, 0xbc162a];
 
 function record() {
@@ -71,6 +73,19 @@ function record() {
         for (let i = 0; i < 8; i++) {
           const y = v + R(-0.07, 0.06);
           pen(0.127 + R(0, 0.052), y, 0.39 + R(0, 0.14), y - 0.026, R(0.008, 0.024), [0xb58a5c, 0xd5a36e], 0.009);
+        }
+        // A scraped crease remains where the gilded shield used to be.
+        const cut = [
+          [0.143, -0.078],
+          [0.158, 0.017],
+          [0.241, 0.087],
+          [0.313, 0.026],
+          [0.337, -0.071],
+        ];
+        for (let i = 1; i < cut.length; i++) {
+          const [x, a] = cut[i - 1],
+            [y, b] = cut[i];
+          pen(x, v + a, y, v + b, 0.009, 0x775540, 0.011);
         }
         pen(0.138, v - 0.079, 0.823, v + 0.038, 0.024, BLOOD, 0.015);
         continue;

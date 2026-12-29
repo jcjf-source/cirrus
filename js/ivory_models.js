@@ -14,8 +14,10 @@ export function swornKnight(fittings) {
   const K = new Kit();
   const oval = (p, s, colour = bone, rx = 0) => K.add(sph(1, 10), colour, { p, s, r: [rx, 0, 0], tex: ['worn'] });
   const joint = (a, b, rad, c = bone) => spar(K, a, b, rad, c, rad * .78, 9);
-  K.add(box(1.53, .135, 1.92), dark, { p: [0, .066, -.095], tex: ['ashlar'] });
-  K.add(box(1.39, .036, 1.81), edge, { p: [0, .152, -.095] });
+  if (!fittings) {
+    K.add(box(1.53, .135, 1.92), dark, { p: [0, .066, -.095], tex: ['ashlar'] });
+    K.add(box(1.39, .036, 1.81), edge, { p: [0, .152, -.095] });
+  }
   for (const s of [-1, 1]) {
     const x = s * .294, left = s > 0;
     const knee = [x, left ? .861 : .37, left ? .56 : .062];
@@ -31,8 +33,9 @@ export function swornKnight(fittings) {
   for (const y of [1.176, 1.72])
     K.add(tor(y > 1.4 ? .51 : .412, .061, 12), edge, { p: [0, y, .053], r: flat, s: [1, .74, 1] });
   // Short, pleated mantle falling behind the planted foot.
-  K.add(sheet(13, 4, (u, v) => [(u - .5) * (1.29 - .33 * v), .218 + 1.56 * v,
-    -.352 - .574 * (1 - v) ** 1.38 + .084 * cos(26 * u)]), velvet, { two: true, tex: ['worn'] });
+  const fold = (u, v) => [(u - .5) * (1.29 - .33 * v), .218 + 1.56 * v,
+    -.352 - .574 * (1 - v) ** 1.38 + .084 * cos(26 * u)];
+  K.add(sheet(13, 4, fold), velvet, { two: true, tex: ['worn'] });
   for (const s of [-1, 1]) {
     const elbow = [s * .506, 1.281, .372];
     joint([s * .49, 1.645, .119], elbow, .158, dark);
@@ -56,7 +59,7 @@ export function swornKnight(fittings) {
   // The close inspection model in the palace fits a physical shield
   // at the same hands. Keep the light court model for encounters.
   if (fittings) {
-    fittings(K);
+    fittings(K, fold);
     return K;
   }
   const shield = (q, v, depth) => [q * (.083 + .381 * Math.min(1, v * 2.44)), .212 + v * (1.23 + .162 * (1 - abs(q))), .797 + depth - q * q * .137];

@@ -3,9 +3,66 @@
 import { tor, sph, cyl } from '../gfx.js';
 import { Kit, place, sheet } from '../props.js';
 import { swornKnight } from '../ivory_models.js';
-import { BOTH, BRASS, GOLD, ASH, INK, LEAD, BONE, COPPER, surface, rod, rib } from './stone.js';
+import { BOTH, BRASS, GOLD, ASH, INK, LEAD, BONE, COPPER, bevel, surface, rod, rib } from './stone.js';
 
 const { PI, cos, sin } = Math;
+// The long ranks sit on the same dark stone and narrow gilt band as
+// the large carved guards. Leave the light court figure's box intact.
+function shoe(k) {
+  bevel(k, 0, -0.0015, -0.095, 1.53, 0.092, 1.92, 0.087, LEAD, 0.016);
+  bevel(k, 0, 0.085, -0.095, 1.487, 0.025, 1.89, 0.081, BRASS, 0.007);
+  bevel(k, 0, 0.106, -0.095, 1.438, 0.064, 1.827, 0.079, [0x272528, 0x514d48], 0.018);
+  for (const d of BOTH) {
+    for (const end of [-0.909, 0.717]) {
+      k.add(cyl(0.031, 0.036, 0.012, 8), BRASS, { p: [d * 0.623, 0.175, end] });
+    }
+  }
+}
+
+// Curl four separate finger plates over the bowed lip. The ridges meet
+// at the knuckle and narrow at both joints before turning under the rim.
+function gauntlet(k, d) {
+  for (let i = 0; i < 4; i++) {
+    const x = d * (0.054 + 0.0575 * i);
+    const drop = (0.072 * i) / 4 - [0, 0.012, 0.014, 0.009][i];
+    const depth = 0.396 * x * x;
+    const tip = [1.443, 1.422, 1.428, 1.453][i];
+    // height, depth, angle of the normal in the YZ plane, radius
+    const sections = [
+      [1.59, 0.769, 0.02, 0.03],
+      [1.584, 0.849, 0.138, 0.031],
+      [1.58, 0.875, 0.243, 0.024],
+      [1.574, 0.893, 0.442, 0.029],
+      [1.548, 0.933, 0.947, 0.029],
+      [1.527, 0.943, 1.304, 0.022],
+      [1.514, 0.949, 1.46, 0.027],
+      [1.482, 0.949, 1.674, 0.026],
+      [1.472, 0.947, 1.864, 0.019],
+      [tip + 0.013, 0.941, 1.982, 0.022],
+      [tip, 0.927, 2.41, 0.012],
+      [tip + 0.003, 0.923, 2.598, 0.002],
+    ];
+    k.add(
+      sheet(6, sections.length - 1, (u, v) => {
+        const [y, z, a, r] = sections[Math.round(v * (sections.length - 1))];
+        const t = (u - 0.5) * 2 * PI;
+        const h = cos(t) * r;
+        return [x - r * sin(t), y - drop + h * cos(a), z - depth + h * sin(a)];
+      }),
+      i === 3 ? ASH : [0x887e6b, 0xded0b4],
+      { tex: ['worn'] }
+    );
+    k.add(cyl(0.009, 0.012, 0.008, 6), GOLD, { p: [x, 1.611 - drop, 0.842 - depth], r: [0.128, 0, 0] });
+  }
+  // A lapped cuff under the thumb and two bands around the vambrace.
+  rod(k, [d * 0.232, 1.47, 0.791], [d * 0.281, 1.549, 0.791], 0.041, BRASS, 0.033, 6);
+  const forearm = f => [d * (0.506 - 0.325 * f), 1.281 + 0.262 * f, 0.372 + 0.363 * f];
+  for (const f of [0.23, 0.743, 0.825]) {
+    const r = 0.153 - 0.03 * f;
+    rod(k, forearm(f), forearm(f + 0.058), r, f === 0.743 ? LEAD : BRASS, r - 0.006, 9);
+  }
+}
+
 function heater(k, notched) {
   const field = [0x292128, 0x584745];
   // A bowed face over the planted knee, with a folded edge behind it.
@@ -137,16 +194,15 @@ function heater(k, notched) {
   }
   if (notched) {
     const crack = [
-      [0.433, 1.287],
-      [0.348, 1.197],
-      [0.282, 1.105],
-      [0.236, 1.104],
-      [0.174, 0.976],
-      [0.144, 0.946],
+      [0.353, 1.201],
+      [0.302, 1.161],
+      [0.261, 1.175],
+      [0.231, 1.132],
+      [0.165, 1.111],
     ];
     for (const [offset, r, c] of [
-      [-0.009, 0.014, BONE],
-      [0.009, 0.011, INK],
+      [-0.005, 0.006, BONE],
+      [0.006, 0.009, INK],
     ]) {
       rib(
         k,
@@ -158,21 +214,52 @@ function heater(k, notched) {
       );
     }
     for (const [x, y] of [
-      [0.306, 1.139],
-      [0.281, 1.099],
-      [0.235, 1.072],
+      [0.314, 1.198],
+      [0.294, 1.157],
+      [0.23, 1.131],
     ])
-      rod(k, [x, y, depth(x, y) + 0.016], [x + 0.05, y + 0.02, depth(x + 0.05, y) + 0.012], 0.008, COPPER, 0.003, 4);
+      rod(k, [x, y, depth(x, y) + 0.016], [x + 0.029, y - 0.021, depth(x + 0.029, y) + 0.012], 0.008, COPPER, 0.003, 4);
   }
 }
 
-function mantle(k) {
-  // Sew the hem and the crown device into the existing thirteen pleats.
-  const hem = (u, v) => [
-    (u - 0.5) * (1.29 - 0.33 * v),
-    0.218 + 1.56 * v,
-    -0.36 - 0.574 * (1 - v) ** 1.38 + 0.084 * cos(26 * u),
-  ];
+function mantle(k, fold) {
+  // Lay the gold thread against the actual pleats. Sampling the smooth
+  // function between folds lets thin embroidery sink through the cloth.
+  const hem = (u, v) => {
+    const i = Math.min(12, Math.floor(u * 13)),
+      j = Math.min(3, Math.floor(v * 4));
+    const x = u * 13 - i,
+      y = v * 4 - j;
+    const a = fold(i / 13, j / 4),
+      b = fold((i + 1) / 13, (j + 1) / 4);
+    const c = x > y ? fold((i + 1) / 13, j / 4) : fold(i / 13, (j + 1) / 4);
+    const p = a.map((val, l) => val * (1 - Math.max(x, y)) + b[l] * Math.min(x, y) + c[l] * Math.abs(x - y));
+    p[2] -= 0.0055;
+    return p;
+  };
+  // The same feathered crown as the wall standards, worked in gold
+  // rather than raised metal. Turn each feather at the crest of a fold.
+  for (const d of BOTH) {
+    for (let i = 0; i < 4; i++) {
+      const span = [4, 4, 3, 2][i];
+      k.add(
+        sheet(1, span, (u, v) => {
+          const t = Math.max(0.274, v * span - 0.5) / (span - 0.5);
+          return hem(
+            0.5 + (d * t * (span - 0.5)) / 13,
+            0.389 + 0.081 * i + 0.084 * t + 0.029 * t ** 3 + u * 0.026 * (1 - 0.68 * t ** 3)
+          );
+        }),
+        i % 2 ? GOLD : BRASS,
+        { two: true }
+      );
+    }
+  }
+  k.add(
+    sheet(1, 8, (u, v) => hem(0.5 + (u - 0.5) * (0.013 + 0.028 * Math.abs(2 * v - 1) ** 4), 0.25 + 0.5 * v)),
+    GOLD,
+    { two: true }
+  );
   for (const v of [0.067, 0.099])
     k.add(
       sheet(13, 1, (u, t) => hem(u, v + 0.011 * t)),
@@ -203,19 +290,14 @@ function mantle(k) {
       for (const u of [-0.326, 0.108, 0.512])
         k.add(sph(0.019, 6), GOLD, { p: [x + 0.26 * sin(u) * d, y + 0.049, z + 0.283 * cos(u)] });
     }
-    for (let j = 0; j < 3; j++) {
-      k.add(sph(0.069, 7), j === 0 ? ASH : BONE, {
-        p: [d * (0.053 + 0.073 * j), 1.512, 0.871],
-        s: [0.565, 0.774, 0.61],
-      });
-    }
-    rod(k, [d * 0.214, 1.469, 0.811], [d * 0.278, 1.547, 0.815], 0.041, BRASS, 0.033, 6);
+    gauntlet(k, d);
   }
 }
 
 export function dressedGuard(nick = false) {
-  return swornKnight(k => {
+  return swornKnight((k, fold) => {
+    shoe(k);
     heater(k, nick);
-    mantle(k);
+    mantle(k, fold);
   });
 }

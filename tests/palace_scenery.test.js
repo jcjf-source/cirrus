@@ -75,6 +75,7 @@ try {
   else delete globalThis.Image;
 }
 
+const { dressedGuard } = await import('../js/palace/armour.js');
 const { plinth } = await import('../js/palace/guard.js');
 const { shaft } = await import('../js/palace/bays.js');
 const { balanceFrame } = await import('../js/palace/balance.js');
@@ -322,6 +323,24 @@ test('paired sockets preserve handedness and there is exactly one absent knight 
   assert.equal(scenes.get('seal').filter(m => m.name.endsWith('the broken clasp')).length, 1);
   assert.equal(scenes.get('sentries').filter(m => m.name.endsWith('the nick')).length, 1);
   assert.equal(inventory('05 · blade screen').length, 3);
+});
+
+test('one shield is cut through the right rim and both gauntlets fit the original pose', () => {
+  const material = new T.MeshBasicMaterial({ side: T.DoubleSide });
+  for (const chipped of [false, true]) {
+    const mesh = new T.Mesh(dressedGuard(chipped).build(), material);
+    checkSize(mesh.geometry, 1.056, [1.62, 2.735, 2.16]);
+    // Test the carved surface in the knight's local frame. Stop before
+    // the knee and the shoulder can mask a missing section of metal.
+    const front = (x, y) =>
+      new T.Raycaster(new T.Vector3(x, y, 2), new T.Vector3(0, 0, -1), 0, 1.245).intersectObject(mesh)[0]?.point.z;
+    for (const side of [-1, 1]) {
+      assert.equal(front(0.442 * side, 1.251) === undefined, chipped && side > 0);
+      assert.ok(front(0.053 * side, 1.557) > 0.93);
+    }
+    mesh.geometry.dispose();
+  }
+  material.dispose();
 });
 
 test('the three distances for each guard use the same suit, colours and sockets', () => {
