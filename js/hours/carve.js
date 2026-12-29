@@ -249,8 +249,8 @@ export const hoop = (K, r0, r1, d, m, { p, n = 40, b = 0.03, a0, a1 } = {}) => {
 
 // Four corners in the air, seen from outside: tiles, and whatever else lies at a slant
 export function leaf(K, P, m, tone = 1) {
-  const base = K.n, n = unit(cross(sub(P[1], P[0]), sub(P[3], P[0]))), w = hypot(...sub(P[1], P[0])), h = hypot(...sub(P[3], P[0])), uv = patch(m, h);
-  quad(K, corner(K, P[0], n, ...uv(0, 0), m), corner(K, P[1], n, ...uv(w, 0), m), corner(K, P[2], n, ...uv(w, h), m), corner(K, P[3], n, ...uv(0, h), m));
+  const base = K.n, n = unit(cross(sub(P[1], P[0]), sub(P[3], P[0]))), w = hypot(...sub(P[1], P[0])), h = hypot(...sub(P[3], P[0])), uv = patch(m, h), e = unit(sub(P[1], P[0])), along = (q) => dot(sub(q, P[0]), e); // measured on the slope, or the tiles would shear where it narrows
+  quad(K, corner(K, P[0], n, ...uv(0, 0), m), corner(K, P[1], n, ...uv(w, 0), m), corner(K, P[2], n, ...uv(along(P[2]), h), m), corner(K, P[3], n, ...uv(along(P[3]), h), m));
   dye(K, base, m, tone);
   return K;
 }

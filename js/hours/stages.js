@@ -2,9 +2,12 @@
 // and nothing here, however far it swings, comes nearer to the middle than 18.5 metres.
 import { T, TAU } from '../gfx.js';
 import { put, pivot, copies } from '../terrace_parts.js';
-import { cutting, facadeMat, soot, M } from './carve.js';
+import { cutting, facadeMat, Kit, soot, M } from './carve.js';
 import { bay, hanger, weight, sector, glassMat, PIN, SWING, RIM } from './parts.js';
 import { lamp } from '../hour_masonry.js';
+import { banner, blow, jackArm, JACK, jackStand, JACKS, leavings, life, quarter as district, street } from './clock_street.js';
+import { tower } from './vista.js';
+import { reducedModel } from '../thrift.js';
 import { landmark } from '../landmarks.js';
 import { twinBeam, TWINS, TRAIN, wheelOf, orbit, sunBall, noonGate, NOON, solarFrame, SUN, RINGS } from './gates.js';
 import { dawnBlade, DAWN, debtCrown, CROWN, paidGlass, handBridge, ROAD, dispatchPost, wing, WING, witnessBase, witnessSphere, WITNESS, thirteenth, BEHIND } from './relics.js';
@@ -32,9 +35,22 @@ export function raise(w, p, key) {
     stand(H, x, y, z, yaw).scale.setScalar(k);
     turn(W, x, y - PIN * k, z, yaw, (m, t) => { m.scale.setScalar(k); m.rotation.z = SWING * sin(t * sqrt(9.81 / (5 * k)) + phase); });
   };
+  // One kit, cut only as fine as it will be seen: corners closer together than `cell` become one
+  const lean = (K, cell) => { const g = K.build(); return reducedModel(g, cell, true) ?? g; };
+  // What of a kit lies where `keep` says, so that far things can be cut coarser, and left out when nobody looks at them
+  const part = (K, keep) => { const o = new Kit(), to = new Map(); for (let i = 0; i < K.idx.length; i += 3) { const q = [K.idx[i], K.idx[i + 1], K.idx[i + 2]]; if (!keep((K.pos[q[0] * 3 + 2] + K.pos[q[1] * 3 + 2] + K.pos[q[2] * 3 + 2]) / 3)) continue; for (const v of q) { let k = to.get(v); if (k === undefined) { to.set(v, (k = o.n)); for (const [a, n] of [['pos', 3], ['nor', 3], ['uv', 2], ['col', 3], ['sw', 1]]) for (let c = 0; c < n; c++) o[a].push(K[a][v * n + c]); } o.idx.push(k); } } return o; };
+  const show = (g, spots, shadow = true) => { for (const [x, y, z, yaw = 0] of spots) { const m = new T.Mesh(g, mat); m.position.set(p.x + x, y, p.z + z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = shadow; m.userData.hours = 1; w.g.add(m); } };
   const build = { east() {
-    row(soot(clockFront(), {}), [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, -8, 8].map((z) => [22.5, 0, z, -quarter])]);
-    swing(-22.5, 8, -8, quarter, 0.8); swing(22.5, 8, -8, -quarter, 0.8, PI); swing(-22.5, 8, 8, quarter, 0.8, 1);
+    const fine = w.rich ? 0.055 : 0.12, fronts = [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, -8, 8].map((z) => [22.5, 0, z, -quarter])];
+    show(lean(soot(clockFront()), fine), fronts);
+    swing(-22.5, 8, -8, quarter, 0.8); swing(22.5, 8, -8, -quarter, 0.8, PI); swing(-22.5, 8, 8, quarter, 0.8, 1); swing(0, 10.3, -36.4, 0, 0.72, 0.6); swing(0, 13.8, -54.2, 0, 0.72, 2.2);
+    show(banner().build(), [-20, -12, -4, 4, 12].flatMap((z) => [[-21.45, 9.0, z, quarter], ...(z < 0 && z > -5 ? [] : [[21.45, 9.0, z, -quarter]])]));
+    const S0 = soot(street(tower({ time: [3, 9] })), { cell: 0.5 }), HERE = -42.8;
+    show(lean(part(S0, (z) => z > HERE), w.rich ? 0.02 : 0.05), [[0, 0, 0]]); show(lean(part(S0, (z) => z <= HERE), w.rich ? 0.075 : 0.15), [[0, 0, 0]], w.rich);
+    for (const s of [-1, 1]) show(lean(soot(district(s), { cell: 0.5, ground: -40 }), w.rich ? 0.055 : 0.16), [[0, 0, 0]], w.rich);
+    show(lean(soot(leavings((x, z, r) => w.ao(p.x + x, p.z + z, r, 0.4)), { cell: 0.16 }), w.rich ? 0.012 : 0.045), [[0, 0, 0]]);
+    const S = soot(jackStand()), A = jackArm(); JACKS.forEach(([x, y, z, yaw], i) => { stand(S, x, y, z, yaw); const [u, v, q] = JACK.shoulder; turn(A, x + cos(yaw) * u + sin(yaw) * q, v + 1.4, z - sin(yaw) * u + cos(yaw) * q, yaw, (m, t) => { m.rotation.x = blow(t, i); }); });
+    life(w, p, mat);
   },
   west() {
     for (const [x, z, yaw, level] of [[-24, 0, 90, 0.95], [-18.39, -15.43, 50, 0.5], [-4.17, -23.64, 10, 0.08]]) { const { K, G } = sandArcade(level); stand(soot(K), x, 0, z, (yaw * PI) / 180); glass(G, x, 0, z, (yaw * PI) / 180); }
