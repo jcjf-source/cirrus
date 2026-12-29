@@ -13,7 +13,7 @@ export const lit = (m, key) => {
   m.customProgramCacheKey = () => key;
   return m;
 };
-const grey = (R, k = 1, a = 1) => { const v = R(-7, 7), h = R(-0.07, 0.07); return `rgba(${(146 * k * (1 + h) + v) | 0},${(135 * k + v * 0.95) | 0},${(123 * k * (1 - h * 1.3) + v * 0.8) | 0},${a})`; };
+const grey = (R, k = 1, a = 1, vary = 1) => { const v = R(-7, 7) * vary, h = R(-0.07, 0.07) * vary; return `rgba(${(146 * k * (1 + h) + v) | 0},${(135 * k + v * 0.95) | 0},${(123 * k * (1 - h * 1.3) + v * 0.8) | 0},${a})`; };
 // soot and the tread of feet, over whatever is there. Drawn again past every edge, so that the painting repeats without a seam
 function wear(c, R, S, n, wrap = true) {
   for (let i = 0; i < n; i++) {
@@ -51,12 +51,12 @@ let flags;
 export function paving() {
   if (flags) return flags;
   const S = 2048, M = S / FINE, R = rng(9127), c = paint(S);
-  c.fillStyle = '#2a231e'; c.fillRect(0, 0, S, S);
+  c.fillStyle = '#30271e'; c.fillRect(0, 0, S, S);
   // The courses wander a little, and the wander repeats with the painting
   const wob = (y, x) => (sin((x / S) * TAU * 3 + y * 0.031) + 0.7 * sin((x / S) * TAU * 7 + y * 0.017)) * (y % S < 1 || S - y < 1 ? 0 : 0.045 * M);
   // one stone from its corners: worn edges, now and then broken into pieces that have moved apart
   const flag = (P0) => {
-    const xs = P0.map((p) => p[0]), x0 = min(...xs), x1 = max(...xs), seed = R(1e6) | 0, tone = R(0.62, 1.2), broken = R();
+    const xs = P0.map((p) => p[0]), x0 = min(...xs), x1 = max(...xs), seed = R(1e6) | 0, tone = R(0.8, 1.06), broken = R();
     for (const u of [0, ...(x1 > S ? [-S] : []), ...(x0 < 0 ? [S] : [])]) {
       const Q = rng(seed); c.save(); c.translate(u, 0);
       let parts = [P0];
@@ -69,16 +69,16 @@ export function paving() {
       };
       if (broken < 0.36) parts = parts.flatMap(cutUp); if (broken < 0.15) parts = parts.flatMap(cutUp);
       for (const P of parts) {
-        const mx = P.reduce((t, p) => t + p[0], 0) / P.length, my = P.reduce((t, p) => t + p[1], 0) / P.length, small = parts.length > 1, g = small ? Q(0.6, 2.2) : Q(1.2, 2.8), t = tone * (small ? Q(0.86, 1.12) : 1);
+        const mx = P.reduce((t, p) => t + p[0], 0) / P.length, my = P.reduce((t, p) => t + p[1], 0) / P.length, small = parts.length > 1, g = small ? Q(0.4, 1.4) : Q(0.7, 1.8), t = tone * (small ? Q(0.93, 1.07) : 1);
         const E = []; P.forEach(([X, Y], i) => { // drawn in from the joint, each side a little uneven, corners worn round
           const [U, V] = P[(i + 1) % P.length], d = hypot(U - X, V - Y), n = max(2, (d / 26) | 0);
           for (let k = 0; k < n; k++) { const f = (k + (k ? Q(-0.25, 0.25) : 0)) / n, px = X + (U - X) * f, py = Y + (V - Y) * f, l = hypot(px - mx, py - my) || 1, pull = g + (k ? Q(0, 1.7) : Q(2, 6)); E.push([px - ((px - mx) / l) * pull, py - ((py - my) / l) * pull]); }
         });
-        c.beginPath(); E.forEach(([X, Y], i) => (i ? c.lineTo(X, Y) : c.moveTo(X, Y))); c.closePath(); c.fillStyle = grey(Q, t); c.fill(); c.save(); c.clip();
-        const a = Q(TAU), r = 0.6 * hypot(x1 - x0, 60), sag = Q(0.08, 0.3), f = c.createLinearGradient(mx - cos(a) * r, my - sin(a) * r, mx + cos(a) * r, my + sin(a) * r);
+        c.beginPath(); E.forEach(([X, Y], i) => (i ? c.lineTo(X, Y) : c.moveTo(X, Y))); c.closePath(); c.fillStyle = grey(Q, t, 1, 0.4); c.fill(); c.save(); c.clip();
+        const a = Q(TAU), r = 0.6 * hypot(x1 - x0, 60), sag = Q(0.06, 0.2), f = c.createLinearGradient(mx - cos(a) * r, my - sin(a) * r, mx + cos(a) * r, my + sin(a) * r);
         f.addColorStop(0, `rgba(214,196,168,${sag * 0.55})`); f.addColorStop(0.5, 'rgba(0,0,0,0)'); f.addColorStop(1, `rgba(14,10,8,${sag})`); c.fillStyle = f; c.fillRect(mx - 3 * r, my - 3 * r, 6 * r, 6 * r);
         c.lineWidth = 9; c.strokeStyle = 'rgba(20,15,12,.28)'; c.stroke(); c.lineWidth = 4; c.strokeStyle = `rgba(206,186,156,${Q(0.05, 0.2)})`; c.stroke(); // a dark hollow along the joint and a worn lip
-        worn(c, E, Q, M);
+        worn(c, E, Q, M, 0.3);
         if (!small && Q() < 0.3) { c.strokeStyle = 'rgba(18,13,11,.8)'; const [i, j] = [E[Q(E.length) | 0], E[Q(E.length) | 0]]; crack(c, Q, ...i, ...j, 2.6); }
         c.restore();
       }
@@ -95,7 +95,7 @@ export function paving() {
     });
   }
   wear(c, R, S, 320); grain(c, R, S, 60000);
-  flags = lit(stone(c, 1.9), 'hall flags'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / FINE); flags.userData.keep = true; flags.roughness = 0.7; flags.color.setRGB(1.12, 1.11, 1.12);
+  flags = lit(stone(c, 1.9), 'hall flags'); for (const t of [flags.map, flags.normalMap]) t.repeat.setScalar(TILE / FINE); flags.userData.keep = true; flags.roughness = 0.7; flags.color.setRGB(1.16, 1.1, 1.02);
   return flags;
 }
 
