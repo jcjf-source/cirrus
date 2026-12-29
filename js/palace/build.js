@@ -1,5 +1,7 @@
 // Realm VII · The Ivory Throne. This continuous set belongs to Explore.
 import { paving, release } from '../terrace_parts.js';
+import { polished, reflection } from './glaze.js';
+import { pierStone } from './mist.js';
 import { workshop } from './works.js';
 import { deck, bridge } from './terraces.js';
 import { paths, weaver } from './carpet.js';
@@ -13,7 +15,8 @@ import { harness, loft } from './press.js';
 import { muster, review } from './muster.js';
 import { standards } from './regiment.js';
 import { chapel, chantry, lightGlass, projection } from './chapel.js';
-import { lanes, judgement, lances, tilt } from './lists.js';
+import { lances } from './lances.js';
+import { lanes, judgement, tilt } from './lists.js';
 import { gauge } from './balance.js';
 import { bladeHall, armourer, steel, burnished } from './blades.js';
 import { greatDoors } from './doors.js';
@@ -26,6 +29,8 @@ export function build(w, image, runner) {
   // Keep the half metre that selects slate mist below the cloud line.
   w.fog.far = 365.5;
   const s = workshop(w);
+  s.piers = pierStone(w);
+  s.polished = polished();
   s.glass = lightGlass();
   s.projection = projection();
   s.steel = steel();
@@ -39,6 +44,8 @@ export function build(w, image, runner) {
     if (w.ship) w.ship.visible = false;
   });
   return {
+    glaze: true,
+    reflectionAt: reflection(w.lay),
     shadowBudget: { least: 3400, cell: 0.16 },
     island(p) {
       deck(s, p);
@@ -137,6 +144,9 @@ export function build(w, image, runner) {
     dispose() {
       // The hardware borrows both maps from the common prop atlas.
       s.sheen.dispose();
+      s.piers.dispose();
+      s.rock?.dispose();
+      s.polished.dispose();
       release(s.paving, rugs.mat, s.glass, s.steel, s.projection);
     },
   };

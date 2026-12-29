@@ -1,6 +1,7 @@
 // All the pavement is under the soles, including the three witness
 // devices and the full 8 by 8 board. No encounter prop lives on this floor.
 import { TAU, rng } from '../gfx.js';
+import { polishedRadius } from './glaze.js';
 import { Kit, place } from '../props.js';
 import { BOTH, SLATE, BONE, BRASS, disk, ring, line, lozenge, stone, surface } from './stone.js';
 const { PI, cos, sin } = Math;
@@ -173,7 +174,7 @@ export function tiles(k, n, m, pitch, kind) {
   const R = rng(6543);
   const colours =
     kind === 'onyx'
-      ? [0x282932, 0x292933, 0x34333b, 0x262830]
+      ? [0x25242c, 0x34323a, 0x333138, 0x2c2b34]
       : kind === 'jury'
         ? [0x423d3b, 0x57504a, 0x776e60, 0x847b6d]
         : kind === 'board'
@@ -305,10 +306,48 @@ function black() {
     }
   for (let i = 0; i < 8; i++) {
     const a = (i * PI) / 4;
-    ray(k, a, 1.82, 16.34, 0.02, 0.046, 0x796248);
+    ray(k, a, 1.802, 16.38, 0.023, 0.082, 0x917347);
+    // A draughtsman's square, turned through an eighth. Its long points
+    // stop at the circle. The narrow gilt recesses continue to the corners.
+    for (const d of BOTH) {
+      const tip = a + (d * PI) / 8;
+      line(k, 3.24 * sin(tip), 3.24 * cos(tip), 9.168 * sin(a), 9.168 * cos(a), 0.029, 0.064, 0x866e4a);
+      line(k, 4.437 * sin(tip), 4.437 * cos(tip), 11.196 * sin(a), 11.196 * cos(a), 0.03, 0.056, 0x826941);
+      const x = d * 1.271;
+      if (i % 2 === 0)
+        line(
+          k,
+          3.209 * sin(a) + x * cos(a),
+          3.209 * cos(a) - x * sin(a),
+          16.621 * sin(a) + x * cos(a),
+          16.621 * cos(a) - x * sin(a),
+          0.025,
+          0.08,
+          0x776248
+        );
+    }
     lozenge(k, 8.41 * sin(a), 8.41 * cos(a), 0.023, 0.373, 1.647, a, 0x675947);
   }
-  for (const r of [1.85, 2.02, 5.73, 8.41, 13.38]) ring(k, 0, 0, 0.022, r, 0.042, 0x7c6448, 8, TAU, PI / 8);
+  for (const r of [1.837, 2.032, 5.75, 8.442, 13.378]) ring(k, 0, 0, 0.021, r, 0.07, 0x80694a, 8, TAU, PI / 8);
+  for (const [r, width, c] of [
+    [2.966, 0.084, 0x8d744d],
+    [7.436, 0.045, 0x79644b],
+    [11.942, 0.124, 0x8c7049],
+    [12.496, 0.702, 0x3e3a39],
+    [12.918, 0.096, 0x9a7a50],
+    [13.414, 0.132, 0x65563f],
+    [14.091, 0.076, 0x967751],
+  ]) {
+    ring(k, 0, 0, 0.02, r, width, c, 144);
+  }
+  for (let i = 0; i < 96; i++) {
+    const a = (TAU * i) / 96;
+    ray(k, a, 12.783 - (i % 4 === 0 ? 0.582 : 0.216), 12.783, 0.029, i % 4 === 0 ? 0.118 : 0.092, 0x95764c);
+    if (i % 4 === 0) {
+      lozenge(k, 13.399 * sin(a), 13.399 * cos(a), 0.034, 0.51, 1.289, a, 0x89714d);
+      lozenge(k, 13.393 * sin(a), 13.393 * cos(a), 0.038, 0.224, 0.852, a, 0x453b34);
+    }
+  }
   return k;
 }
 
@@ -424,5 +463,8 @@ export function pavingMarks(s, p) {
       }
       break;
   }
-  if (k.n) s.model(p, 'marquetry', k).castShadow = false;
+  if (!k.n) return;
+  const glaze = polishedRadius[p.role] ? s.polished : undefined;
+  const pattern = s.model(p, 'marquetry', k, 0, 0, 0, 0, false, glaze);
+  pattern.receiveShadow = true;
 }

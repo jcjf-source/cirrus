@@ -1,7 +1,8 @@
 // The outer city is seen at the ends of the cross streets, especially
 // behind the trumpets and over the judges' shoulders. Keep the piers
 // down in the storm even on the smallest spire in the far ring.
-import { cyl, cone } from '../gfx.js';
+import { cyl, cone, rng } from '../gfx.js';
+import { cloudBanks } from '../sky.js';
 import { Kit, place, sheet } from '../props.js';
 import { BOTH, LEAD, INK, ASH, SLATE, PALE, BRASS, arch, needle, stone, rod, lancet } from './stone.js';
 import { spandrel } from './vault.js';
@@ -123,9 +124,25 @@ function guildhall(simple = false) {
 
 export function city(s, R) {
   let street = 0;
+  const { w } = s;
+  // Lower than the banks attached to playable terraces. A separate
+  // seed keeps the towers fixed across both detail levels.
+  const wisps = [],
+    roll = rng(9107);
+  function cloud(x, z, span) {
+    for (let j = 0; j < (w.rich ? 2 : 1); j++) {
+      const r = span * (j ? 0.913 : 1.32);
+      wisps.push([
+        [x + roll(-4, 4), roll(-25.3, -22) + j * 4.776, z + roll(-4, 4), r],
+        [roll(), roll(0.417, 0.584), roll(-0.21, 0.21), j ? 0.757 : 1.15],
+      ]);
+    }
+  }
   function peak(x, y, z, a, scale) {
+    cloud(x, z, 32);
     s.repeat('Praetorian spires', steeple, place(x, y, z, a, scale), {
       cast: false,
+      mat: s.piers,
       cut: 0.35,
       detail: 1.317,
       middleModel: () => steeple(1),
@@ -138,10 +155,17 @@ export function city(s, R) {
       const t = (i - count / 2) * 24;
       if (i < count) {
         const pose = place(...at(t + 12), a, scale);
-        s.repeat('Old aqueduct', aqueduct, pose, { cast: false, cut: 0.321, far: () => aqueduct(true), detail: 0.86 });
+        s.repeat('Old aqueduct', aqueduct, pose, {
+          mat: s.piers,
+          cast: false,
+          cut: 0.321,
+          far: () => aqueduct(true),
+          detail: 0.86,
+        });
         if (i === (street === 2 ? 1 : 1 + (street % 3)))
           s.repeat('Civic halls', guildhall, pose, {
             cast: false,
+            mat: s.piers,
             cut: 0.348,
             far: () => guildhall(true),
             detail: 1.288,
@@ -149,6 +173,7 @@ export function city(s, R) {
       }
       const [u, , v] = at(t);
       if (i === 0 || i === count || R() < 0.38) peak(u, h - 4, v, a, scale * R(0.61, 1.27));
+      else cloud(u, v, 26);
     }
     street++;
   };
@@ -157,4 +182,7 @@ export function city(s, R) {
     for (const d of BOTH) row(side * 71, d * R(228, 242), 0, 5, R(-9, 2), R(0.85, 1.2));
     for (const z of [-121, -45, 37, 122, 185]) peak(R(106, 136) * side, R(-18, -5), z, R(PI), R(0.57, 1.312));
   }
+  const bank = cloudBanks(w.pal, w.time, w.rich, wisps);
+  bank.name = 'Mist under the aqueducts';
+  w.g.add(bank);
 }

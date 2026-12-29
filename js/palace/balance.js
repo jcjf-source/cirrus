@@ -3,6 +3,8 @@
 import { cyl, tor, sph } from '../gfx.js';
 import { Kit, place } from '../props.js';
 import { scales } from '../ivory_models.js';
+import { pair } from './guard.js';
+import { fittings } from './weights.js';
 import {
   BOTH,
   LEAD,
@@ -23,7 +25,7 @@ import {
   lintel,
   rib,
 } from './stone.js';
-import { arcade } from './bays.js';
+import { arcade, openBay } from './bays.js';
 import { light } from './heraldry.js';
 
 const { PI } = Math;
@@ -87,40 +89,177 @@ export function balanceFrame() {
   return k;
 }
 
+// The notches are decimetres. Read the whole metres from either face,
+// outwards from the zero pin. The bevelled ends project to ten metres.
 function rule() {
-  const k = new Kit();
-  const h = 1.367;
-  stone(k, 0, h, 0, 18.92, 0.349, 0.277, BRASS);
-  for (const d of BOTH) {
-    for (const t of BOTH) {
-      rod(k, [-9.5, h + d * 0.17, t * 0.142], [9.5, h + d * 0.17, t * 0.142], 0.037, GOLD);
-      rod(k, [d * 9.27, h, 0], [d * 9.99, h, 0], 0.186, ASH, 0.012, 5);
+  const k = new Kit(),
+    h = 1.367;
+  stone(k, 0, h, 0, 18.92, 0.369, 0.273, BRASS, 0, 'vein');
+  for (const f of BOTH) {
+    for (const d of BOTH) rod(k, [-9.414, h + d * 0.177, f * 0.129], [9.414, h + d * 0.177, f * 0.129], 0.032, GOLD);
+    stone(k, 0, h - 0.034, f * 0.141, 18.686, 0.014, 0.017, ASH);
+    // Incise the digits, including the marked side facing the checker sill.
+    const digit = (i, str) => {
+      const stroke = (u, v, x, y) =>
+        rod(k, [i + u * f, h + v, f * 0.149], [i + x * f, h + y, f * 0.149], 0.009, INK, 0.009, 5);
+      let p = -0.5 * Array.from(str).reduce((sum, c) => sum + (c === 'I' ? 0.054 : 0.107), 0);
+      for (const c of str) {
+        if (c === 'I') stroke(p + 0.027, -0.055, p + 0.027, -0.136);
+        else {
+          const a = p + 0.013,
+            b = p + 0.094;
+          stroke(a, -0.055, c === 'X' ? b : p + 0.054, -0.138);
+          stroke(b, -0.055, c === 'X' ? a : p + 0.054, -0.138);
+        }
+        p += c === 'I' ? 0.054 : 0.107;
+      }
+    };
+    const marks = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+    for (const d of BOTH) {
+      marks.forEach((label, i) => digit((i + 1) * d, label));
+      for (let i = 0; i < 9; i++) k.add(sph(0.019, 6), GOLD, { p: [d * (i + 0.5), h - 0.097, 0.143 * f] });
     }
-    for (const y of [-0.061, 0.126]) lancet(k, d * 9.147, h + y, 0, 0.119, 0.15, GOLD);
   }
-  for (let i = -48; i <= 48; i++) {
-    const x = 0.192 * i;
-    const height = i % 8 === 0 ? 0.286 : i % 4 === 0 ? 0.2 : 0.107;
-    stone(k, x, h + 0.137 - height * 0.5, 0, i % 8 ? 0.023 : 0.042, height, 0.305, INK);
+  for (let i = -93; i <= 93; i++) {
+    const height = i % 10 === 0 ? 0.181 : i % 5 === 0 ? 0.128 : 0.072;
+    stone(k, 0.1 * i, h + 0.145 - height * 0.5, 0, i % 10 ? 0.013 : 0.029, height, 0.302, INK);
+  }
+  for (const d of BOTH) {
+    const a = [d * 9.32, h, 0],
+      b = [d * 9.542, h, 0],
+      tip = [d * 9.997, h, 0];
+    rod(k, a, b, 0.112, BRASS, 0.244, 6);
+    rod(k, b, tip, 0.244, GOLD, 0.003, 6);
+    k.add(tor(0.171, 0.038, 10), BRASS, { p: [d * 9.392, h, 0], r: [0, PI / 2, 0] });
+    for (const t of BOTH) {
+      rod(k, [d * 9.409, h, t * 0.112], [d * 9.915, h, t * 0.042], 0.049, ASH, 0.016);
+      rod(k, [d * 9.32, h + t * 0.073, 0], [d * 9.161, h + t * 0.317, 0], 0.072, GOLD, 0.007);
+    }
   }
   for (const x of [-8.548, 0, 8.548]) {
-    bevel(k, x, 0, 0, 0.692, 0.228, 0.824, 0.131, SLATE);
-    k.add(cyl(0.099, 0.172, 1.06, 8), BRASS, { p: [x, 0.703, 0] });
-    for (const d of BOTH)
+    bevel(k, x, 0, 0, 0.692, 0.156, 0.683, 0.122, SLATE);
+    bevel(k, x, 0.148, 0, 0.582, 0.109, 0.554, 0.137, ASH);
+    k.add(cyl(0.108, 0.182, 1.025, 8), BRASS, { p: [x, 0.731, 0] });
+    for (const [y, r] of [
+      [0.294, 0.233],
+      [0.396, 0.202],
+      [0.829, 0.173],
+      [1.146, 0.185],
+    ])
+      k.add(cyl(r, r + 0.011, 0.051, 8), GOLD, { p: [x, y, 0] });
+    for (const d of BOTH) {
+      for (const t of BOTH)
+        rod(k, [x + d * 0.093, 0.289, 0.085 * t], [x + d * 0.068, 0.949, 0.072 * t], 0.046, LEAD, 0.031);
       rib(
         k,
         [
-          [x, 0.571, 0],
-          [x + d * 0.129, 0.853, 0],
-          [x + d * 0.471, 1.021, 0],
-          [x + d * 0.882, 1.168, 0],
+          [x, 0.563, 0],
+          [x + d * 0.133, 0.826, 0],
+          [x + d * 0.371, 1.021, 0],
+          [x + d * 0.739, 1.116, 0],
+          [x + d * 0.946, 1.112, 0],
+          [x + d * 1.026, 1.167, 0],
         ],
-        0.053,
+        0.054,
         BRASS,
-        0.065,
-        6
+        0.083
       );
-    k.add(sph(0.139, 9), GOLD, { p: [x, 1.169, 0] });
+      k.add(tor(0.129, 0.029, 12), GOLD, { p: [x + d * 0.244, 1.023, 0] });
+      if (x !== 0) continue;
+      bevel(k, 0, 1.083, d * 0.143, 0.236, 0.559, 0.131, 0.042, BRASS);
+      k.add(tor(0.143, 0.027, 13), LEAD, { p: [0, h, d * 0.202] });
+      k.add(sph(0.079, 10), GOLD, { p: [0, h, d * 0.271] });
+      // Pendulous point below the datum.
+      lancet(k, 0, 0.639, d * 0.217, 0.057, 0.494, GOLD, 0.318);
+    }
+  }
+  return k;
+}
+
+// The second order of piers takes the outward thrust of the roof.
+// Two heavy chains descend from the gable, just in front of the beam.
+function gable() {
+  const k = new Kit();
+  for (const d of BOTH) {
+    const x = d * 9.128;
+    bevel(k, x, 0, -0.172, 1.732, 0.273, 6.656, 0.235, SLATE);
+    bevel(k, x, 0.259, -0.258, 1.588, 0.216, 6.323, 0.199, ASH);
+    for (const f of BOTH) {
+      const z = f * 2.495;
+      bevel(k, x, 0.445, z, 1.373, 0.334, 1.502, 0.164, SLATE);
+      stone(k, x, 3.323, z, 0.888, 5.21, 1.09, LEAD, 0, 'blocks');
+      for (const t of BOTH)
+        rod(k, [x + 0.352 * t, 0.71, z + 0.423 * f], [x + 0.352 * t, 5.711, z + 0.423 * f], 0.178, ASH, 0.131);
+      for (const y of [0.834, 1.076, 4.958, 5.796]) bevel(k, x, y, z, 1.16, 0.162, 1.337, 0.166, y < 5 ? BRASS : ASH);
+      needle(k, x, 5.921, z, 0.59, 4.028, SLATE);
+      rod(k, [x, 5.662, z], [d * 7.52, 7.891, z * 0.785], 0.32, SLATE, 0.272);
+      rod(k, [x, 6.018, z + f * 0.111], [d * 7.591, 8.517, z * 0.911], 0.077, PALE, 0.079);
+      // Behind the arch, a second chord braces the full depth of the case.
+      for (const [start, tip, width, col] of [
+        [11.262, 15.819, 0.421, SLATE],
+        [11.608, 15.958, 0.082, BRASS],
+        [10.871, 15.51, 0.118, PALE],
+      ]) {
+        lintel(k, [7.515 * d, start, 2.138 * f], [0, tip, 2.138 * f], width, 0.453, col);
+      }
+      for (let i = 0; i < 4; i++) {
+        const u = 1.716 + 1.468 * i;
+        const h = 15.894 - 0.612 * u;
+        k.add(sph(0.159, 8), BRASS, { p: [u * d, h, f * 2.377] });
+      }
+      const curve = [
+        [0.371, 14.001],
+        [1.069, 13.329],
+        [1.688, 12.269],
+        [2.626, 11.771],
+        [3.338, 11.516],
+        [4.017, 11.593],
+        [4.742, 11.957],
+        [5.478, 12.572],
+      ];
+      rib(
+        k,
+        curve.map(([x, y]) => [x * d, y, 2.142 * f]),
+        0.123,
+        ASH,
+        0.189
+      );
+      foil(k, d * 2.403, 12.898, 2.184 * f, 0.592, SLATE, 4, 0.071);
+    }
+    // Four-measure chain, in front of the travel of either lifted pan.
+    const L = 22;
+    const sag = t => 12.778 - 3.951 * t - 6.694 * t * (1 - t);
+    let last;
+    for (let j = 0; j <= L; j++) {
+      const t = j / L;
+      const u = (0.24 + 7.212 * t) * d,
+        h = sag(t);
+      const pt = [u, h, 2.406];
+      const pitch = Math.atan2(-10.645 + 13.388 * t, 7.212 * d);
+      if (last) rod(k, last, pt, 0.031, BRASS, 0.031, 4);
+      last = pt;
+      const link = new Kit();
+      const aspect = Math.hypot(7.212, 13.388 * t - 10.645) / L;
+      link.add(tor(0.117, 0.034, 9), j % 2 ? BRASS : GOLD, {
+        r: [j % 2 ? 0 : PI / 2, 0, 0],
+        s: [aspect / 0.192, 1, 1],
+      });
+      k.put(link, place(...pt, 0, 1, 0, pitch));
+    }
+    for (const [u, h] of [
+      [0.24, 12.778],
+      [7.452, 8.827],
+    ]) {
+      rod(k, [d * u, h, 1.761], [d * u, h, 2.539], 0.086, LEAD, 0.135);
+      k.add(tor(0.209, 0.063, 14), GOLD, { p: [d * u, h, 2.477] });
+    }
+    lancet(k, x, 3.015, 3.055, 0.166, 2.039, BRASS);
+  }
+  stone(k, 0, 15.57, 0, 0.542, 0.529, 4.68, SLATE);
+  for (const f of BOTH) {
+    k.add(tor(0.637, 0.109, 19), LEAD, { p: [0, 14.94, f * 2.165] });
+    foil(k, 0, 14.945, f * 2.416, 0.587, BRASS, 5, 0.064);
+    lancet(k, 0, 13.078, f * 2.532, 0.209, 2.531, GOLD, 0.437);
   }
   return k;
 }
@@ -129,42 +268,79 @@ export function balance(s, p, x, z, a, royal = false) {
   const k = royal ? 1.31 : 1;
   const at = frame(p.x + x, p.y, p.z + z, a);
   const [u, h, v] = at(0, 0, 0);
-  s.repeat('C · balance frame', balanceFrame, place(u, h, v, a, k), { cut: 0.157 });
+  s.repeat('C · balance frame', balanceFrame, place(u, h, v, a, k), { cut: 0.157, mat: s.sheen });
   const first = s.w.g.children.length;
-  scales(s.w, u, h, v, royal ? 1.61 : 1.23, royal ? 0 : 1.7, a);
+  scales(s.w, u, h, v, royal ? 1.61 : 1.23, royal ? 0 : 1.7, a, fittings);
   const names = ['spindle', 'beam', 'left pan', 'right pan'];
   for (const [i, node] of s.w.g.children.slice(first).entries()) {
     node.name = p.stop + ' · ' + names[i];
+    const mesh = node.isMesh ? node : node.children[0];
+    mesh.material = s.sheen;
   }
   s.block(p, x, z, 12 * k, 4.4 * k, a, 11 * k);
   if (royal) {
     const local = frame(x, 0, z, a);
-    s.model(p, '07 · lance and rule', rule(), ...local(0, 0, 3.199), a);
-    const [tx, , tz] = local(0, 0, 3.178);
-    s.block(p, tx, tz, 19.96, 0.68, a, 1.52);
-    const ends = new Kit();
+    s.model(p, '07 · lance and rule', rule(), ...local(0, 0, 3.151), a, true, s.sheen);
+    const [tx, , tz] = local(0, 0, 3.151);
+    s.block(p, tx, tz, 19.99, 0.683, a, 1.667);
+    s.model(p, '07 · gable', gable(), x, 0, z, a);
     for (const d of BOTH) {
-      needle(ends, d * 9.19, 0, 0, 0.792, 10.43, SLATE);
-      for (const height of [6.8, 9.32])
-        rod(ends, [d * 7.51, height, 0], [d * 9.36, height - 2.4, 0], 0.171, ASH, 0.265);
-      for (const f of BOTH) {
-        lintel(ends, [d * 7.474, 11.227, f * 2.219], [0, 15.877, f * 2.219], 0.302, 0.411, SLATE);
-        rod(ends, [d * 7.474, 11.082, f * 2.397], [0, 15.723, f * 2.397], 0.071, PALE);
-      }
+      const [bx, , bz] = local(d * 9.128, 0, -0.172);
+      s.block(p, bx, bz, 1.732, 6.656, a, 9.957);
     }
-    s.model(p, '07 · gable', ends, x, 0, z, a);
-    for (const d of BOTH) s.block(p, x + 9.19 * d, z, 1.46, 1.56, a, 10.4);
   }
+}
+
+// Two vaulted corners to either hand. The straight crossings are bound
+// with chain instead, each with a plumb weight over the centre of the road.
+function chain(far = false) {
+  const k = new Kit();
+  for (const d of BOTH) {
+    const arc = t => [d * 8.392 * t, 11.641 + 2.733 * t * t, 0];
+    let prev = arc(0);
+    for (let i = 1; i <= 12; i++) {
+      const pt = arc(i / 12);
+      rod(k, prev, pt, far ? 0.119 : 0.071, LEAD, far ? 0.119 : 0.071, 5);
+      prev = pt;
+    }
+    if (far) continue;
+    for (let j = 0; j < 24; j++) {
+      const t = (j + 0.5) / 24;
+      const link = new Kit();
+      link.add(tor(0.126, 0.032, 7), j % 4 ? BRASS : GOLD, {
+        r: [j % 2 ? PI / 2 : 0, 0, 0],
+        s: [1.74 + 0.332 * t * t, 1, 1],
+      });
+      k.put(link, place(...arc(t), 0, 1, 0, Math.atan2(5.466 * t, d * 8.392)));
+    }
+    const x = d * 8.284;
+    rod(k, [x, 14.356, -1.302], [x, 14.356, 1.312], 0.129, BRASS);
+    for (const f of BOTH) k.add(tor(0.352, 0.056, 11), GOLD, { p: [x, 14.356, f * 1.322] });
+  }
+  k.add(tor(0.447, 0.09, 13), BRASS, { p: [0, 11.348, 0] });
+  lancet(k, 0, 9.885, 0, 0.221, 1.246, GOLD, 0.226);
+  return k;
+}
+function span(s, p, a, b, c, d) {
+  const length = Math.hypot(c - a, d - b);
+  const m = place(p.x + (c + a) / 2, p.y, p.z + (d + b) / 2, Math.atan2(b - d, c - a), [length / 8, 1, 1]);
+  openBay(s, m);
 }
 
 export function gauge(s, p) {
   balance(s, p, 0, 23, PI, true);
+  const tie = m => s.repeat('07 · the plummet', chain, m, { far: () => chain(true), cut: 0.106, detail: 0.829 });
+  tie(place(p.x, p.y, p.z - 23.35, 0, [10.03 / 8.397, 1.035, 1]));
   for (const d of BOTH) {
+    tie(place(p.x + d * 24.167, p.y, p.z, PI / 2));
+    span(s, p, d * 18.03, -23.35, d * 24.167, -16.397);
+    span(s, p, d * (15.27 + 4 * Math.cos(0.295)), 22.48 - 4 * Math.sin(0.295), d * 24.167, 16.397);
     for (const sign of BOTH) {
-      arcade(s, p, d * 22.01, 12.397 * sign, (-d * PI) / 2, 1, { chains: 1, flags: 2 });
+      arcade(s, p, d * 24.167, 12.397 * sign, (-d * PI) / 2, 1, { chains: 1, flags: 2 });
+      pair(s, p, d * 20.301, 12.397 * sign, (-d * PI) / 2, { fine: false });
       light(s, p, 15.48 * d, 0, 16.49 * sign, 1.152);
     }
-    arcade(s, p, 12.726 * d, 23.507, PI, 1, { chains: 1, tops: 1 });
+    arcade(s, p, 15.27 * d, 22.48, PI + d * 0.295, 1, { chains: 1, tops: 1 });
     arcade(s, p, 14.03 * d, -23.35, 0, 1, { flags: 1, tops: 1 });
   }
 }

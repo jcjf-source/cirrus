@@ -53,8 +53,9 @@ export const details = {
     ['rest', 'The lance rest', [20.187, 1, -8.44], 8.724, -96, 13, 34],
   ],
   gauge: [
-    ['beam', 'The royal balance', [0, 7.393, 22.44], 21.363, 161, 12, 36],
-    ['rule', 'Marks on the rule', [3.35, 1.2, 19.803], 6.092, -139, 16, 36],
+    ['beam', 'The royal balance', [0, 7.881, 22.44], 27.055, 172, 10, 36],
+    ['rule', 'Marks on the rule', [1.182, 1.23, 19.803], 4.126, -146, 12, 31],
+    ['lances', 'The matched lances', [45.284, 1.772, 5.649], 8.934, 153, 17, 39],
   ],
   doors: [
     ['splice', 'The bronze repair', [3.61, 6.44, 21.52], 12.43, 164, 19, 28],

@@ -12,7 +12,6 @@ import {
   PALE,
   WOOD,
   BLOOD,
-  BONE,
   stone,
   bevel,
   rod,
@@ -228,23 +227,4 @@ export function judgement(s, p) {
   s.model(p, 'judges’ dais', boxSeat(), 5.61, 0, 0, -PI / 2, true, s.sheen).scale.setScalar(1.308);
   s.block(p, 5.61, 0, 5.27, 5.27, 0, 6.128);
   for (const d of BOTH) light(s, p, 1.08, 0, d * 4.681, 0.813);
-}
-
-export function lances(s, p) {
-  const k = new Kit();
-  for (const d of BOTH) {
-    bevel(k, d * 2.122, 0, 0, 0.869, 0.216, 0.852, 0.164, SLATE);
-    k.add(cyl(0.079, 0.166, 1.639, 8), BRASS, { p: [d * 2.122, 0.953, 0] });
-    for (const f of BOTH) rod(k, [d * 2.122, 1.674, 0], [d * 2.122, 1.965, f * 0.24], 0.077, BRASS, 0.042);
-  }
-  for (const [y, c] of [
-    [1.842, BLOOD],
-    [2.134, ASH],
-  ]) {
-    rod(k, [-4.331, y, 0], [3.437, y, 0], 0.135, c, 0.054);
-    rod(k, [3.436, y, 0], [4.287, y, 0], 0.121, BONE, 0.005);
-    for (let j = 0; j < 6; j++) rod(k, [-3.72 + 0.23 * j, y, 0], [-3.669 + 0.23 * j, y, 0], 0.139, GOLD);
-  }
-  s.model(p, 'the long lance', k, 4.116, 0, 0, -PI / 2);
-  s.block(p, 4.116, 0, 8.596, 0.651, -PI / 2, 2.239);
 }

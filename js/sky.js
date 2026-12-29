@@ -158,18 +158,10 @@ export function skyDome(pal, time, rich) {
 export const SEA = -30;
 const TILE = 118, // metres of sea in one picture
   FLOOR = 26; // how much further down the second sheet lies
-export function cloudSea(pal, time, isles, rich) {
-  // always eight, so that every world shares one program; the spare ones cast their shade far away
-  const n = 8,
-    I = Array.from({ length: n }, (_, i) => (isles[i] ? new T.Vector3(isles[i].x, isles[i].z, isles[i].r) : new T.Vector3(9999, 9999, 1))),
-    m = new T.ShaderMaterial({
-      fog: false,
-      defines: { ...flags(pal), ...(pal.style === 'hall' && { HALL: 1 }) },
-      uniforms: { ...paints(pal), n: { value: seaTile(rich).texture }, t: time, I: { value: I }, L: { value: HIGH } },
-      vertexShader: `${NOLIFT}varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
-      void main(){ w=(modelMatrix*vec4(position,1.)).xyz; w.xz+=cameraPosition.xz; dk=1.; vec2 s=w.xz+L.xz/L.y*24.; for(int i=0;i<${n};i++) dk*=1.-.55*smoothstep(I[i].z*1.35,I[i].z*.45,distance(s,I[i].xy)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
-      fragmentShader: `varying vec3 w; varying float dk; uniform sampler2D n; uniform float t; ${PAINT}
-      void main(){
+// The painted sea is also visible through the last metres of a pier.
+// Keep its parallax, wind, light and colour identical in both materials.
+export const SEA_SURFACE = `uniform sampler2D n; uniform float t; ${PAINT}
+      vec3 seaAt(vec3 w,float dk){
         vec3 V=w-cameraPosition; float D=length(V); V/=D; vec2 par=V.xz/max(-V.y,.3), p=w.xz, wind=t*vec2(.16,.05);
         // what stands high leans towards us
         vec2 k=(p+wind)/${TILE}.; float up=texture2D(n,k,3.).b; vec4 a=texture2D(n,k-par*(up-.35)*.035); vec4 f=texture2D(n,k.yx*3.7+.17,1.7);
@@ -199,7 +191,23 @@ export function cloudSea(pal, time, isles, rich) {
         #else
           c=mix(c,airAt(V),max(far,smoothstep(.2,.02,-V.y)));
         #endif
-        gl_FragColor=vec4(c,1.);
+        return c;
+      }
+`;
+export const seaPaint = (pal, time, rich) => ({ ...paints(pal), n: { value: seaTile(rich).texture }, t: time });
+export function cloudSea(pal, time, isles, rich) {
+  // always eight, so that every world shares one program; the spare ones cast their shade far away
+  const n = 8,
+    I = Array.from({ length: n }, (_, i) => (isles[i] ? new T.Vector3(isles[i].x, isles[i].z, isles[i].r) : new T.Vector3(9999, 9999, 1))),
+    m = new T.ShaderMaterial({
+      fog: false,
+      defines: { ...flags(pal), ...(pal.style === 'hall' && { HALL: 1 }) },
+      uniforms: { ...seaPaint(pal, time, rich), I: { value: I }, L: { value: HIGH } },
+      vertexShader: `${NOLIFT}varying vec3 w; varying float dk; uniform vec3 I[${n}]; uniform vec3 L;
+      void main(){ w=(modelMatrix*vec4(position,1.)).xyz; w.xz+=cameraPosition.xz; dk=1.; vec2 s=w.xz+L.xz/L.y*24.; for(int i=0;i<${n};i++) dk*=1.-.55*smoothstep(I[i].z*1.35,I[i].z*.45,distance(s,I[i].xy)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+      fragmentShader: `varying vec3 w; varying float dk; ${SEA_SURFACE}
+      void main(){
+        gl_FragColor=vec4(seaAt(w,dk),1.);
         #include <colorspace_fragment>
       }`,
     }),
@@ -274,7 +282,10 @@ const quads = (n, put, m, order) => {
         #include <colorspace_fragment>
       }`,
     }),
-  baked = (o) => ((o.onBeforeRender = bakePuffs), o);
+  baked = (o) => {
+    o.onBeforeRender = bakePuffs;
+    return o;
+  };
 
 // A collar of cloud that laps over the foot of every island, so that the rock goes down into the sea and has no cut edge against it.
 // Only round the sides that can be seen: the camera always looks north. It has the colours of the sea and hangs on its island (lift.js)
@@ -303,6 +314,11 @@ export function collar(pal, time, R, isles, rich) {
         ]);
       }
     }
+  return cloudBanks(pal, time, rich, L);
+}
+
+// Also used by the outlying arcades seen from an elevated viewpoint.
+export function cloudBanks(pal, time, rich, L) {
   return baked(
     quads(
       L.length,

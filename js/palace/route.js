@@ -161,6 +161,7 @@ export function plan(catalogue, slug) {
   const gauge = room('gauge', 'The black square', AISLE, 72, 52, 56, 1.44, 9, 180, true);
   const pointer = room('pointer', 'The lance rest', 119, 72, 16, 16, 1.44, 3, 90);
   start(gauge, 180, 11.8, 32.7, 8.9, 1583, 554, 1.53);
+  facing(pointer, 143, 1.586, 0.197, 11.7);
   street(lists, gauge, 11.8, 4);
   street(gauge, pointer, 9, 3.4);
   gauge.guide = 'Follow the western carpet back to Audience Court';

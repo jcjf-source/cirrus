@@ -2,8 +2,13 @@
 // its own two shoulders. Three finer ridges run downhill and catch frost
 // on the flatter stretches. Split at meridians to cull the unseen side.
 import { T, TAU, noise, rng } from '../gfx.js';
+import { inCloud } from './mist.js';
 const { PI, abs, cos, sin, max, min } = Math;
-const rock = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
+let snowMap;
+export function mountainStone(w) {
+  snowMap ??= seams();
+  return inCloud(w, new T.MeshBasicMaterial({ map: snowMap, vertexColors: true, side: T.DoubleSide }));
+}
 const sectors = 16;
 // The frost gullies are considerably narrower than a mesh edge. Paint
 // the last few scales on one tile and let the mip chain take over in haze.
@@ -111,8 +116,7 @@ function range(far) {
   };
 }
 
-export function pass(w, far) {
-  if (!rock.map) rock.map = seams();
+export function pass(w, far, rock) {
   const sample = range(far);
   const n = far ? 74 : 107,
     m = far ? 12 : 20;

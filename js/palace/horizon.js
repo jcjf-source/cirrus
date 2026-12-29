@@ -3,14 +3,15 @@
 import { T, rng } from '../gfx.js';
 import { hero } from '../props.js';
 import { shafts } from '../sky.js';
-import { pass } from './pass.js';
+import { pass, mountainStone } from './pass.js';
 import { city } from './skyline.js';
 
 export function horizon(s) {
   const R = rng(871),
     { w } = s;
-  pass(w, false);
-  pass(w, true);
+  s.rock = mountainStone(w);
+  pass(w, false, s.rock);
+  pass(w, true, s.rock);
   city(s, R);
   // Beams enter on the same diagonal as the late sun.
   const light = [];

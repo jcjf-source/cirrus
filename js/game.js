@@ -1252,7 +1252,8 @@ class Core {
     const { sil, bladeSil } = this.hero,
       flat = sil.colorWrite;
     sil.colorWrite = bladeSil.colorWrite = false; // nothing is seen through the floor
-    this.mirror.draw(this.r, this.scene, c, [this.stain.ground.m], this.world.setting?.ocean?.level);
+    const surface = this.world.setting?.reflectionAt?.(this.look);
+    this.mirror.draw(this.r, this.scene, c, [this.stain.ground.m], surface?.level ?? this.world.setting?.ocean?.level, surface?.strength);
     sil.colorWrite = bladeSil.colorWrite = flat;
     this.post.render(this.scene, c);
     this.scene.matrixWorldAutoUpdate = true;

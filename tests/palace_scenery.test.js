@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { skies } from '../js/realm_skies.js';
 import { paintedView } from '../js/lookout.js';
 import { COURT, GATE } from '../js/palace/route.js';
 import { doorAngle } from '../js/palace/hinge.js';
@@ -40,7 +41,7 @@ const w = Object.assign(Object.create(World.prototype), {
   lay,
   solids: [],
   g: new T.Group(),
-  pal: { shade: [0, 0, 0] },
+  pal: skies.ivory,
   aoP: [],
   aoC: [],
   lamps: [],
@@ -378,6 +379,36 @@ test('the door leaves clear each other all the way from the scarred face to the 
   close(east.rotation.y, Math.PI);
 });
 
+test('the reflecting surface follows the three raised floors and fades on the crossing between them', () => {
+  const { gauge, board, jury, seat } = lay.byRole;
+  const at = w.setting.reflectionAt;
+  for (const p of [gauge, board, jury]) {
+    assert.deepEqual(at(p), { level: p.y, strength: 1 });
+    const floor = scenes.get(p.role).find(m => m.name.endsWith('marquetry'));
+    assert.ok(floor?.material.defines.POLISH);
+    assert.ok(floor.receiveShadow && !floor.castShadow);
+  }
+  assert.equal(at(seat).strength, 0);
+  assert.equal(at({ x: board.x, z: board.z + 16 }).strength, 0.5);
+  assert.equal(at({ x: board.x, z: board.z + 21 }).strength, 0);
+  assert.equal(at({ x: jury.x, z: jury.z - 29.04 }).strength, 0);
+});
+
+test('the lance and gable frame the royal balance within the measured envelope', () => {
+  const p = lay.byRole.gauge;
+  const frame = inventory('C · balance frame').find(m => Math.abs(m.elements[12] - p.x) < 0.001);
+  assert.ok(frame);
+  close(frame.elements[14], p.z + 23);
+  close(frame.getMaxScaleOnAxis(), 1.31);
+  const kit = bound(w.g.getObjectByName(p.stop + ' · 07 · gable'));
+  const rule = bound(w.g.getObjectByName(p.stop + ' · 07 · lance and rule'));
+  const { x, y, z } = kit.union(rule).getSize(new T.Vector3());
+  close(x, 20, 0.012);
+  close(y, 16, 0.012);
+  close(z, 7, 0.012);
+  assert.ok(rule.min.z - p.z > 19.4);
+});
+
 test('both balances keep the pans upright and clear of the sill and piers through both extrema', () => {
   for (const [role, size, phase, enlarge] of [
     ['gauge', 1.61, 0, 1.31],
@@ -519,6 +550,7 @@ test('each side landing and the opposed profiles stay visible when orbiting thei
     ['roll', 'The roll of eight'],
     ['writs', 'The sealed warrants'],
     ['herald', 'Ceremonial trumpets'],
+    ['lances', 'The matched lances'],
     ['pale', 'Judge in ivory'],
     ['onyx', 'Judge in onyx'],
     ['faces', 'the crimson chair'],

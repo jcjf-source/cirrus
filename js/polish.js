@@ -13,6 +13,7 @@ const U = {
   uMirror: { value: blank },
   uMirrorM: { value: new T.Matrix4() },
   uMirrorOn: { value: 0 },
+  uMirrorLevel: { value: 0 },
   uTop: { value: new T.Color() },
   uLow: { value: new T.Color() },
   uGleam: { value: new T.Color() },
@@ -24,12 +25,14 @@ const U = {
 export const reflection = { uMirror: U.uMirror, uMirrorM: U.uMirrorM, uMirrorOn: U.uMirrorOn };
 
 // tiles: how many of them the picture is wide, and how far the first is moved over
-export function polish(m, tiles) {
+export function polish(m, tiles, strength = 1, sky = 1) {
+  m.defines.POLISH = strength.toFixed(4);
+  m.defines.SKY_GLAZE = sky.toFixed(4);
   if (tiles) m.defines.TILES = `vec2(${tiles.map((v) => v.toFixed(4))})`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.fragmentShader =
-      'uniform sampler2D uMirror, uVeil; uniform mat4 uMirrorM; uniform float uMirrorOn; uniform vec3 uTop, uLow, uGleam;\n' +
+      'uniform sampler2D uMirror, uVeil; uniform mat4 uMirrorM; uniform float uMirrorOn, uMirrorLevel; uniform vec3 uTop, uLow, uGleam;\n' +
       s.fragmentShader
         .replace('#include <normal_fragment_begin>', 'gH*=.07; roughnessFactor=mix(roughnessFactor,.2,.8);\n#include <normal_fragment_begin>')
         .replace(
@@ -42,9 +45,9 @@ export function polish(m, tiles) {
             up=normalize(up);
             // Let the veins and coloured inlays read from above. The
             // glaze still catches a full reflection at a grazing angle.
-            float veil=texture2D(uVeil,vFP.xz*.05).r, away=1.-max(dot(up,look),0.), F=.22+.73*away*away*away;
-            vec3 to=reflect(-look,up), seen=mix(uLow,uTop,smoothstep(.1,.9,to.y));
-            float level=uMirrorOn*smoothstep(.16,.08,abs(vFP.y))*smoothstep(.8,.95,vGn.y);
+            float veil=texture2D(uVeil,vFP.xz*.05).r, away=1.-max(dot(up,look),0.), F=POLISH*(.22+.73*away*away*away);
+            vec3 to=reflect(-look,up), seen=SKY_GLAZE*mix(uLow,uTop,smoothstep(.1,.9,to.y));
+            float level=uMirrorOn*(1.-smoothstep(.08,.16,abs(vFP.y-uMirrorLevel)))*smoothstep(.8,.95,vGn.y);
             if(level>0.){ vec4 q=uMirrorM*vec4(vFP,1.); seen=mix(seen,min(textureLod(uMirror,q.xy/q.w+up.xz*.14,.05+veil).rgb,vec3(2.4)),level); }
             // white stone gives back a white sky, but keeps the colour of whatever stands on it
             float pale=dot(seen,vec3(.3,.59,.11)), hue=max(seen.r,max(seen.g,seen.b)); hue=(hue-min(seen.r,min(seen.g,seen.b)))/max(hue,.001); seen=mix(vec3(pale)*vec3(1.,.995,.98),seen,smoothstep(.12,.3,hue))*1.12;
@@ -52,7 +55,7 @@ export function polish(m, tiles) {
             outgoingLight=mix(outgoingLight*(1.+.15*gilt),seen*mix(vec3(1.),vec3(1.05,.74,.3),gilt),F*(1.-.35*gilt));
             // two tall windows of light that are always somewhere ahead of him, broken by the tiles and by whatever is in the glaze
             float a=max(dot(to,normalize(vec3(-.42,.8,-.62))),0.), b=max(dot(to,normalize(vec3(.62,.7,-.5))),0.);
-            outgoingLight+=uGleam*(pow(a,46.)*.5+pow(a,420.)*.5+pow(b,90.)*.3)*(.55+.9*veil)*smoothstep(.8,.95,vGn.y); }
+            outgoingLight+=POLISH*mix(SKY_GLAZE,1.,level)*uGleam*(pow(a,46.)*.5+pow(a,420.)*.5+pow(b,90.)*.3)*(.55+.9*veil)*smoothstep(.8,.95,vGn.y); }
           #endif
           #include <opaque_fragment>`,
         );
@@ -128,9 +131,10 @@ export class Mirror {
     }
   }
   // hide: what must not be seen in the floor
-  draw(r, scene, cam, hide = [], level = 0) {
+  draw(r, scene, cam, hide = [], level = 0, strength = 1) {
     U.uMirrorOn.value = 0;
-    if (!this.rt || !this.on) return;
+    if (!this.rt || !this.on || strength <= 0) return;
+    U.uMirrorLevel.value = level;
     cam.updateMatrixWorld();
     const c = this.cam;
     eye.setFromMatrixPosition(cam.matrixWorld);
@@ -180,6 +184,6 @@ export class Mirror {
     r.setRenderTarget(was);
     r.shadowMap.autoUpdate = shade;
     hide.forEach((o, i) => (o.visible = seen[i]));
-    U.uMirrorOn.value = 1;
+    U.uMirrorOn.value = strength;
   }
 }

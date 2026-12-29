@@ -150,6 +150,7 @@ export function deck(s, p) {
     for (let i = 0; i < count; i++) {
       const pitch = len / count;
       s.repeat('Vault pier', buttress, place(...world(lo + pitch * i, 0, -0.88), a, [min(pitch / 7, 1), 1, 1]), {
+        mat: s.piers,
         reach: 289,
         cut: 0.37,
         far: plainSupport,

@@ -154,6 +154,15 @@ export function tracery(k, x, y, z, r, depth = 0.082, col = BRASS) {
   lancet(k, x, y - r * 0.95, z, 0.131 * r, 0.729 * r, col, 0.29);
 }
 
+export function openBay(s, pose) {
+  s.repeat('B · open arch', pointed, pose, {
+    cut: 0.21,
+    middleModel: midPointed,
+    far: farPointed,
+    detail: 0.731,
+  });
+}
+
 export function arcade(s, p, x, z, a, n, { scale = 1, flags = 0, chains = 0, tops = 2, skip = [], pier = true } = {}) {
   const at = frame(x, 0, z, a),
     origin = frame(p.x + x, p.y, p.z + z, a);
@@ -174,12 +183,7 @@ export function arcade(s, p, x, z, a, n, { scale = 1, flags = 0, chains = 0, top
       if (phase(j, flags)) banner(s, p, ...at(d, 8.06 * scale, 1.5 * scale), a, 0.81 * scale);
     }
     if (j === n) break;
-    s.repeat('B · open arch', pointed, place(...origin(d + pitch / 2, 0, 0), a, scale), {
-      cut: 0.21,
-      middleModel: midPointed,
-      far: farPointed,
-      detail: 0.731,
-    });
+    openBay(s, place(...origin(d + pitch / 2, 0, 0), a, scale));
     if (phase(j, chains)) light(s, p, ...at(d + pitch / 2, 6.197 * scale, 0.082), scale, true);
   }
 }
