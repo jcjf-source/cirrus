@@ -146,6 +146,32 @@ test('the built walk has no broken buffers, missing faces or non-finite normals'
   assert.equal(w.aoP.length * 4, w.aoC.length * 3);
 });
 
+test('independently culled ridges meet at every seam and the supporting piers disappear into the cloud sea', async () => {
+  const { SEA } = await import('../js/sky.js');
+  const shared = new T.Vector3();
+  for (const name of ['Ice and scree', 'The high pass']) {
+    const sections = w.g.children.filter(m => m.name === name);
+    assert.ok(sections.length > 1);
+    // Both endpoints of a boundary column and every sample in between
+    // must be shared, including across the 360 degree seam.
+    for (let i = 0; i < sections.length; i++) {
+      const a = sections[i].geometry.attributes.position;
+      const b = sections[(i + 1) % sections.length].geometry.attributes.position;
+      const points = new Set();
+      const key = (v, j) => shared.fromBufferAttribute(v, j).toArray().join(',');
+      for (let j = 0; j < a.count; j++) points.add(key(a, j));
+      const common = [];
+      for (let j = 0; j < b.count; j++) if (points.has(key(b, j))) common.push(b.getY(j));
+      assert.ok(common.length > 2 && Math.min(...common) < SEA && Math.max(...common) > SEA, name);
+    }
+  }
+  const highest = Math.max(...P.map(p => p.y));
+  for (const mesh of w.g.children.filter(m => m.name === 'Vault pier')) {
+    mesh.geometry.computeBoundingBox();
+    assert.ok(mesh.geometry.boundingBox.min.y + highest < SEA);
+  }
+});
+
 test('every objective has a flat 33 m disc, including vacant places, open grilles and all five courts', () => {
   for (const p of P) {
     const [dx, dz] = p.enter;

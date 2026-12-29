@@ -72,7 +72,7 @@ function rail(s, at, a, length) {
 
 function plainSupport() {
   const k = new Kit();
-  stone(k, 0, -17, -0.712, 1.76, 28, 2.37, SLATE, 0, 'blocks');
+  stone(k, 0, -23.25, -0.712, 2.12, 40.5, 2.37, SLATE, 0, 'blocks');
   stone(k, 0, -4.991, -0.721, 2.977, 3.196, 2.554, ASH);
   return k;
 }
@@ -84,9 +84,10 @@ function distantArcade() {
 function buttress() {
   const k = new Kit();
   for (const [w, h, y] of [
-    [1.74, 15, -16],
-    [2.13, 5, -6.81],
-    [2.9, 2.65, -3.59],
+    [2.83, 24, -19.5],
+    [1.954, 8.201, -11.56],
+    [2.17, 5.829, -6.047],
+    [2.9, 2.771, -3.533],
   ]) {
     stone(k, 0, y - h / 2, -0.72, w, h, 2.35, SLATE, 0, 'blocks');
     stone(k, 0, y - h + 0.22, -0.64, w + 0.26, 0.44, 2.8, LEAD);
@@ -149,7 +150,7 @@ export function deck(s, p) {
     for (let i = 0; i < count; i++) {
       const pitch = len / count;
       s.repeat('Vault pier', buttress, place(...world(lo + pitch * i, 0, -0.88), a, [min(pitch / 7, 1), 1, 1]), {
-        reach: 210,
+        reach: 289,
         cut: 0.37,
         far: plainSupport,
         detail: 0.671,
@@ -157,7 +158,7 @@ export function deck(s, p) {
       });
       if (pitch > 5.4)
         s.repeat('Undercroft', arcade, place(...world(lo + pitch * (i + 0.5), 0, -0.8), a, [pitch / 10, 1, 1]), {
-          reach: 226,
+          reach: 283,
           far: distantArcade,
           detail: 0.62,
           cast: false,
@@ -320,6 +321,12 @@ export function bridge(s, b, tilt) {
   const length = b.s1 - b.s0;
   if (length > 5.5)
     for (const side of BOTH) {
+      // Spring both ends from the abutments. A long flight may meet
+      // another arch in the wall instead of landing over a pier.
+      for (const end of BOTH) {
+        const pos = at(side * (b.w - 0.98), min(from.y, to.y), (b.s0 + b.s1) / 2 + end * length * 0.431);
+        s.repeat('Vault pier', buttress, place(...pos, a + (side * PI) / 2, [min(1.27, length / 10), 1, 1]));
+      }
       s.repeat(
         'Undercroft',
         arcade,
@@ -328,7 +335,7 @@ export function bridge(s, b, tilt) {
           1,
           1,
         ]),
-        { reach: 226, cast: false, far: distantArcade, detail: 0.62 }
+        { reach: 283, cast: false, far: distantArcade, detail: 0.62 }
       );
     }
   s.model(p, 'crossing', k);
