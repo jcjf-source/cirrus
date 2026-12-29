@@ -20,6 +20,8 @@ import {
   frame,
   line,
   rod,
+  arch,
+  lancet,
   rib,
   surface,
 } from './stone.js';
@@ -229,7 +231,36 @@ function dust() {
     k.add(tor(0.207, 0.024, 11, PI * 0.85), BONE, { p: [x, 0.144, z], r: [-PI * 0.5, 0.0, -PI * 0.461 * d] });
     stone(k, x + d * 0.2, 0.088, z, 0.211, 0.088, 0.169, BRASS, -0.19);
     k.add(sph(0.062, 7), GOLD, { p: [x + d * 0.19, 0.146, z] });
-    rod(k, [x, 0.096, z], [x - d * 0.165, 0.159, z - 0.052 * d], 0.041, BONE, 0.016);
+    // From the rivet on the rim to the sheared end. The two halves
+    // retain their own copper cores under the cracked ivory.
+    const shank = [x + 0.19 * d, 0.111, z],
+      knee = [x, 0.116, z],
+      tip = [x - d * 0.179, 0.147, z - 0.062 * d];
+    rod(k, shank, knee, 0.036, COPPER, 0.058, 8);
+    rod(k, knee, tip, 0.055, BONE, 0.019, 8);
+    k.add(cyl(0.069, 0.083, 0.068, 9), BRASS, { p: knee });
+    k.add(cyl(0.043, 0.05, 0.037, 9), COPPER, { p: [x, 0.153, z] });
+    k.add(sph(0.024, 7), LEAD, { p: [x, 0.172, z] });
+    const hinge = -0.461 * d * PI;
+    for (const t of [0.032, 0.135, 0.642, 0.821]) {
+      const a = hinge + PI * t;
+      const at = r => [x + cos(a) * r, 0.149, z - sin(a) * r];
+      rod(k, at(0.17), at(0.26), 0.013, t === 0.642 ? LEAD : GOLD, 0.019, 6);
+    }
+    const notch = [
+      [0.031, 0.001],
+      [0.076, 0.029],
+      [0.083, -0.006],
+      [0.118, 0.017],
+    ];
+    rib(
+      k,
+      notch.map(([p, q]) => [x - d * p, 0.162, z - 0.011 * d + q]),
+      0.008,
+      LEAD,
+      0.009,
+      4
+    );
   }
   remnant(k);
   plume(k);
@@ -272,6 +303,38 @@ export function vacantRank(s, p) {
     rail.add(cyl(0.068, 0.093, 1.909, 7), BRASS, { p: [x, 1.33, -2.535] });
     rail.add(sph(0.135, 9), GOLD, { p: [x, 2.32, -2.535] });
     rail.add(cyl(0.18, 0.22, 0.349, 8), SLATE, { p: [x, 0.617, -2.535] });
+  }
+  for (let j = -1; j <= 2; j++) {
+    const x = (j - 0.5) * 3.86;
+    for (const d of BOTH) {
+      const u = x + d * 1.918;
+      const bent = [
+        [u, 1.871],
+        [u - d * 0.24, 1.414],
+        [u - d * 0.66, 1.111],
+        [u - d * 1.179, 1.059],
+      ];
+      rib(
+        rail,
+        bent.map(([a, y]) => [a, y, -2.534]),
+        0.037,
+        BRASS
+      );
+      for (const y of [0.805, 1.001, 1.941, 2.113]) {
+        rail.add(cyl(0.109, 0.128, 0.063, 8), GOLD, { p: [u, y, -2.535] });
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = x + d * (0.197 + i * 0.376);
+        arch(rail, a, 0.123, 2.989, 0.184, 0.139, 0.026, ASH, 0.043, 4);
+      }
+    }
+    const bent = j === 0 ? -0.086 : 0.023 * j;
+    rod(rail, [x, 1.065, -2.544], [x + bent, 2.126, -2.541], 0.032, LEAD);
+    rail.add(tor(0.314, 0.036, 14), BRASS, { p: [x + bent, 1.605, -2.526] });
+    lancet(rail, x + bent, 1.246, -2.527, 0.091, 0.735, BRASS);
+    // Short gaps in the gilding reveal the older dark rail underneath.
+    for (const a of [-1.506, -1.13, 0.377, 1.591])
+      rod(rail, [x + a, 2.221, -2.535], [x + a + 0.159 + 0.068 * j, 2.221, -2.535], 0.081, LEAD);
   }
   for (const y of [1.029, 2.089, 2.22])
     rod(rail, [-7.72, y, -2.535], [7.72, y, -2.535], y > 2.2 ? 0.073 : 0.042, BRASS);

@@ -170,7 +170,15 @@ export function span(s, p, a, b, c, d) {
   openBay(s, place(p.x + (c + a) / 2, p.y, p.z + (d + b) / 2, Math.atan2(b - d, c - a), [length / 8, 1, 1]));
 }
 
-export function arcade(s, p, x, z, a, n, { scale = 1, flags = 0, chains = 0, tops = 2, skip = [], pier = true } = {}) {
+export function arcade(
+  s,
+  p,
+  x,
+  z,
+  a,
+  n,
+  { scale = 1, depth = 1, flags = 0, chains = 0, tops = 2, skip = [], pier = true } = {}
+) {
   const at = frame(x, 0, z, a),
     origin = frame(p.x + x, p.y, p.z + z, a);
   const pitch = 8 * scale;
@@ -178,19 +186,19 @@ export function arcade(s, p, x, z, a, n, { scale = 1, flags = 0, chains = 0, top
   for (let j = 0; j <= n; j++) {
     const d = (j - n * 0.5) * pitch;
     if (pier && !skip.includes(j)) {
-      s.repeat('B · clustered pier', shaft, place(...origin(d, 0, 0), a, scale), {
+      s.repeat('B · clustered pier', shaft, place(...origin(d, 0, 0), a, [scale, scale, scale * depth]), {
         cut: 0.218,
         far: farShaft,
         detail: 0.728,
       });
       const [u, , v] = at(d, 0, 0);
-      s.block(p, u, v, scale * 1.96, scale * 2.8, a, 15 * scale);
+      s.block(p, u, v, scale * 1.96, scale * 2.8 * depth, a, 15 * scale);
       if (phase(j, tops) || (j === n && tops))
         s.repeat('Finials', crown, place(...origin(d, 15 * scale, 0), a, scale), { cut: 0.21 });
-      if (phase(j, flags)) banner(s, p, ...at(d, 8.06 * scale, 1.5 * scale), a, 0.81 * scale);
+      if (phase(j, flags)) banner(s, p, ...at(d, 8.06 * scale, 1.5 * scale * depth), a, 0.81 * scale);
     }
     if (j === n) break;
-    openBay(s, place(...origin(d + pitch / 2, 0, 0), a, scale));
+    openBay(s, place(...origin(d + pitch / 2, 0, 0), a, [scale, scale, scale * depth]));
     if (phase(j, chains)) light(s, p, ...at(d + pitch / 2, 6.197 * scale, 0.082), scale, true);
   }
 }

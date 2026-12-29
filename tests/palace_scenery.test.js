@@ -78,6 +78,7 @@ try {
 const { plinth } = await import('../js/palace/guard.js');
 const { shaft } = await import('../js/palace/bays.js');
 const { balanceFrame } = await import('../js/palace/balance.js');
+const { portal, gateTower, towerScale, towerOffset } = await import('../js/palace/gatehouse.js');
 const { SIGNS } = await import('../js/palace/witness.js');
 const { propGeo } = await import('../js/realmprops.js');
 const { swornKnight, seat } = await import('../js/ivory_models.js');
@@ -377,14 +378,41 @@ test('the door leaves clear each other all the way from the scarred face to the 
   });
   assert.equal(leaves.length, 2);
   const [west, east] = leaves;
+  const swept = new T.Box3();
   assert.ok(east.name.includes('bronze'));
   for (let j = 0; j <= 90; j++) {
     const z = GATE - 19 + (13 * j) / 90;
     move(0, z);
     close(east.rotation.y, Math.PI + doorAngle(z));
     close(west.rotation.y, Math.PI - doorAngle(z));
-    assert.ok(bound(east).min.x > bound(west).max.x);
+    const a = bound(east),
+      b = bound(west);
+    assert.ok(a.min.x > b.max.x);
+    swept.union(a).union(b);
   }
+  // Enclose even the swing between samples. The furthest edge is the
+  // rounded stile, just short of 7 m measured from its pivot.
+  swept.expandByScalar(0.008);
+  const bounds = new T.Box3();
+  const tri = new T.Triangle();
+  function masonry(g, m) {
+    const ix = g.index.array;
+    for (let i = 0; i < ix.length; i += 3) {
+      tri.setFromAttributeAndIndices(g.attributes.position, ix[i], ix[i + 1], ix[i + 2]);
+      for (const v of [tri.a, tri.b, tri.c]) bounds.expandByPoint(v.applyMatrix4(m));
+      assert.ok(!swept.intersectsTriangle(tri), 'stonework inside the swing');
+    }
+  }
+  const surround = w.g.getObjectByName(lay.byRole.doors.stop + ' · 08 · portal');
+  masonry(surround.geometry, surround.matrixWorld);
+  for (const detail of [0, 1, 2]) {
+    const tower = gateTower(detail).build();
+    for (const d of [-1, 1]) masonry(tower, place(d * towerOffset, 0, GATE + 3, 0, [towerScale, 1, 1]));
+  }
+  const size = bounds.getSize(new T.Vector3());
+  close(size.x, 30);
+  close(size.y, 22, 0.005);
+  close(size.z, 10);
   const width = bound(east).min.x - bound(west).max.x;
   assert.ok(width >= 13.599);
   assert.ok(w.solids.filter(b => owners.get(b) === 'doors').every(b => b.distance(0, GATE + 5) > 5.9));
@@ -592,6 +620,31 @@ test('the distant armour press replaces every near piece and never doubles its s
   assert.ok(proxy.geometry.index.count < original.geometry.index.count * 0.31);
   frame(68);
   assert.ok(!proxy.visible && pieces.every(m => m.visible));
+});
+
+test('a large distant portal switches as one complete mesh after spatial partitioning', () => {
+  const world = { g: new T.Group(), rich: true };
+  const shop = workshop(world);
+  const p = { stop: 'Gate', x: 0, y: 0, z: 0 };
+  const full = shop.model(p, 'Gable', portal());
+  full.userData.cell = 0.193;
+  shop.finish();
+  Array.from(thrift(world.g, 3400, 0.16));
+  Array.from(parcels(world.g, [propMat()]));
+  world.g.updateMatrixWorld();
+  const coarse = world.g.children.filter(m => m.name === full.name + ' · distant');
+  assert.equal(coarse.length, 1);
+  const near = world.g.children.filter(m => m.name === full.name);
+  assert.ok(near.length > 1);
+  const camera = new T.PerspectiveCamera(44, 1.6, 0.5, 430);
+  for (const z of [35, 247, 35]) {
+    camera.position.set(0, 5, z);
+    camera.lookAt(0, 7, 0);
+    world.detail(camera);
+    assert.ok(near.every(m => m.visible === z < 100));
+    assert.equal(coarse[0].visible, z > 100);
+    if (z > 100) assert.equal(coarse[0].geometry.drawRange.count, coarse[0].geometry.index.count);
+  }
 });
 
 test('each side landing and the opposed profiles stay visible when orbiting their Inspect views', () => {

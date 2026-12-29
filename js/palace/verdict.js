@@ -4,6 +4,7 @@ import { bench } from './jury.js';
 import { Kit, place } from '../props.js';
 import { BOTH, ASH, SLATE, PALE, LEAD, BRASS, WOOD, GOLD, arch, foil, lancet, stone, bevel, rod } from './stone.js';
 import { arcade, tracery, span } from './bays.js';
+import { triforium } from './vault.js';
 import { light } from './heraldry.js';
 import { pair, vacantRank } from './guard.js';
 import { crimsonChair } from './crimson.js';
@@ -17,8 +18,12 @@ export function seal(s, p) {
     arcade(s, p, d * 24.37, -12.256, (-d * PI) / 2, 1, { flags: 1, chains: 1 });
     arcade(s, p, d * 24.37, 11.534, (-d * PI) / 2, 1, { flags: 1, chains: 1 });
     arcade(s, p, d * 12.296, 26.612, PI, 1, { flags: 1 });
+    arcade(s, p, d * 16.559, -26.751, 0, 0, { flags: 1 });
+    span(s, p, d * 16.559, -26.751, d * 24.37, -16.256);
+    span(s, p, d * 16.296, 26.612, d * 24.37, 15.534);
+    triforium(s, p, [d * 24.37, -8.256], [d * 24.37, 7.534], { floor: 15, spring: 9, depth: 2.212 });
     light(s, p, d * 19.532, 0, 16.056, 1.124);
-    light(s, p, d * 7.897, 0, -25.799, 0.851);
+    light(s, p, d * 7.897, 0, -27.819, 0.851);
   }
 }
 export function vigil(s, p) {

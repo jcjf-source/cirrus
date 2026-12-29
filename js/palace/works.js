@@ -110,6 +110,9 @@ function vistas(w, carvings, parts) {
     const full = mesh.geometry;
     const low = reducedModel(full, mesh.userData.cell ?? 0.329, true);
     if (!low) continue;
+    // Reserve a single finite draw range. Otherwise the world can split
+    // a large proxy too, leaving just one of its parcels under this switch.
+    low.setDrawRange(0, low.index.count);
     const far = new T.Mesh(low, mesh.material);
     far.name = mesh.name + ' · distant';
     far.receiveShadow = mesh.receiveShadow;
