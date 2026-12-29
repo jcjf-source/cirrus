@@ -112,7 +112,7 @@ function reek(x, y, z, k, time, rich) {
 // Here they shine, since no real light is spent this far out. Away from the
 // flames there is only the night: masonry goes dark and loses its brown.
 const LIT = new Set(['lampTower', 'lampFlank', 'lampRuin', 'lampNiche', 'lampButtress', 'hallCandleSpire']);
-const IRON = new Set(['lampCrane', 'lampArm', 'lampChandelier', 'hallChandelier']);
+const IRON = new Set(['lampCrane', 'lampArm', 'lampChandelier', 'hallChandelier', 'hallChandelierTall']);
 const glowing = {};
 export function kindle(group, base) {
   if (!LIT.has(group.name) && !IRON.has(group.name)) return;
