@@ -515,6 +515,12 @@ const mtx = (p, r, s, out = m4) =>
   out.compose(p3.set(...p), q4.setFromEuler(e3.set(r[0], r[1], r[2])), Array.isArray(s) ? s3.set(...s) : s3.set(s, s, s));
 export const place = (x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => mtx([x, y, z], [rx, ry, rz], s, new T.Matrix4());
 
+// Where a corner lies on the sheet: u repeats along the band, v runs across it from its lower edge (0) to its upper one (1)
+export const onBand = (name, u, v) => {
+  const [b0, b1] = BAND[name === 'vein' ? vein : name === 'ashlar' && vein === 'aged' ? 'blocks' : name];
+  return [u, 1 - lerp(b1, b0, clamp(v, 0, 1)) / SHEET];
+};
+
 // Gathers shapes into one indexed mesh. Bigger brother of Geo: keeps UVs, sway, and shares corners, so islands build fast and stay small.
 export class Kit {
   constructor() {

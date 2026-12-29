@@ -250,5 +250,5 @@ export function layout(seed, first, turn = 0, length = null, venue = null, node 
   }
   if (n) annex(P, B, realm, hand);
   shape(P, B, realm, hand);
-  return { P, B, seed, realm, venue, court: node?.boss, fork, walking, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
+  return { P, B, seed, realm, venue, court: node?.boss, stage: node?.key, fork, walking, name: first ? 'Halcyon Steps' : R.pick(ISLES.a) + ' ' + R.pick(ISLES.b) };
 }
