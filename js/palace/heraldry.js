@@ -1,12 +1,34 @@
 // The recurring mark is a crown of feathers left open in the middle.
 // The braid and devices are sewn onto the same folded, windblown surface
 // as their ground, down to the V cut at each tail.
-import { TAU, cyl, tor, cone } from '../gfx.js';
+import { TAU, cyl, tor, cone, sph } from '../gfx.js';
 import { Kit, place, sheet, lathe } from '../props.js';
 import { burn, brazier, flat } from '../realm_stone.js';
 import { BOTH, PALE, LEAD, GOLD, BRASS, BONE, BLOOD, rod, frame, lancet } from './stone.js';
 
 const { sin, cos, abs, PI, hypot } = Math;
+
+export function buckler() {
+  const k = new Kit();
+  const f = (u, v, r, z) => [
+    (u - 0.5) * r * (0.173 + 0.643 * v ** 0.46),
+    (0.967 * v - 0.5) * r,
+    z - 0.217 * (u - 0.5) ** 2,
+  ];
+  for (const [r, z, c] of [
+    [1, 0, BRASS],
+    [0.854, 0.025, BLOOD],
+  ])
+    k.add(
+      sheet(6, 5, (x, y) => f(x, y, r, z)),
+      c,
+      { two: true, tex: ['worn'] }
+    );
+  k.add(tor(0.13, 0.021, 11), GOLD, { p: [0, 0.09, 0.062] });
+  k.add(sph(0.063, 8), PALE, { p: [0, 0.09, 0.057] });
+  for (const d of BOTH) rod(k, [0.19 * d, 0.234, 0.035], [0, -0.281, 0.037], 0.021, BRASS);
+  return k;
+}
 
 export function colours(short = false, muted = false, distant = false) {
   const k = new Kit(),

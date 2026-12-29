@@ -209,8 +209,8 @@ export function paths(s, p) {
       break;
     case 'fan':
       for (const d of [-1, 1]) {
-        across(7.55 * d, 26 * d);
-        along(7.55 * d, 26 * d, 4);
+        across(14.104 * d, 26 * d);
+        along(14.104 * d, 26 * d, 4);
       }
       break;
     case 'trumpet':

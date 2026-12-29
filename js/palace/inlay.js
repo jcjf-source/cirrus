@@ -55,6 +55,81 @@ function corolla(k, r, big) {
     }
 }
 
+// Sixteen radial pavements, in eight pairs. The cut corners follow the
+// cross of runners, leaving a different light stone at each compass point.
+function paradeGround(k) {
+  const inner = 6.57;
+  k.put(rosette(inner, false), place(0, 0, 0));
+  for (const [r, w, c] of [
+    [7.025, 0.601, 0x514946],
+    [7.219, 0.092, WARM],
+    [12.862, 0.111, AURUM],
+    [13.339, 0.83, 0x514d47],
+    [13.763, 0.089, WARM],
+    [13.948, 0.226, 0x3e3735],
+    [14.152, 0.098, AURUM],
+    [14.513, 0.078, DUSK],
+    [17.32, 0.183, DUSK],
+    [18.241, 0.083, WARM],
+  ])
+    ring(k, 0, 0, 0.016, r, w, c, 136);
+  const point = (r, a) => [sin(a) * r, cos(a) * r];
+  function tessera(t, intensity, col) {
+    const vertex = [],
+      uv = [],
+      index = [];
+    for (const [r, a] of t) {
+      const [u, v] = point(r, a);
+      vertex.push(u, intensity, v);
+      uv.push(0.5 + u / 10, 0.5 + v / 10);
+    }
+    for (let i = 2; i < t.length; i++) index.push(0, i - 1, i);
+    k.add(surface(vertex, index, uv), col, { tex: ['vein', 1.47] });
+  }
+  const h = PI / 16;
+  for (let i = 0; i < 16; i++) {
+    const a = i * 2 * h;
+    const course = offset => {
+      const b = h - 0.006 - offset / 9.305;
+      const r = 7.198 + offset,
+        t = 12.74 - offset;
+      return [
+        [r, a - b + 0.083],
+        [r + 0.927, a - b],
+        [t - 0.624, a - b],
+        [t, a - b + 0.061],
+        [t + 0.119, a],
+        [t, a + b - 0.061],
+        [t - 0.624, a + b],
+        [r + 0.927, a + b],
+        [r, a + b - 0.083],
+      ];
+    };
+    tessera(course(0), 0.016, 0x957553);
+    tessera(course(0.105), 0.022, i % 2 ? 0x857e75 : 0xa99f89);
+    tessera(course(0.396), 0.026, i % 2 ? 0x544b41 : 0x8e7652);
+    tessera(course(0.475), 0.031, i % 2 ? 0x948c7c : 0xb3ac98);
+    const low = point(7.688, a + h),
+      high = point(12.151, a + h);
+    line(k, ...low, ...high, 0.024, 0.067, AURUM);
+    for (const [r, w, l] of [
+      [7.322, 1.159, 1.74],
+      [12.526, 1.512, 1.442],
+    ]) {
+      lozenge(k, ...point(r, a + h), 0.025, w, l, a + h, 0x5c5246);
+      lozenge(k, ...point(r, a + h), 0.031, w * 0.656, l * 0.64, a + h, WARM);
+    }
+    if (i % 2 === 0) {
+      lozenge(k, ...point(10.18, a), 0.036, 0.477, 3.441, a, 0xa28c68);
+      lozenge(k, ...point(10.18, a), 0.041, 0.331, 2.533, a, 0xcab591);
+    }
+  }
+  for (let i = 0; i < 88; i++) {
+    const a = (i * TAU) / 88;
+    lozenge(k, ...point(13.337, a), 0.024, 0.592, 0.404, a, i % 11 === 0 ? AURUM : 0x776955);
+  }
+}
+
 function signature(k, r) {
   // The same open diadem as the silk. Twelve ivory barbs and the centre pin.
   for (const d of BOTH)
@@ -305,8 +380,7 @@ export function pavingMarks(s, p) {
       k.put(black(), place(0, 0, 0));
       break;
     case 'fan':
-      k.put(rosette(7.63, false), place(0, 0, 0));
-      for (const r of [13.41, 13.91, 17.51, 18.322]) ring(k, 0, 0, 0.018, r, 0.119, r < 15 ? WARM : DUSK);
+      paradeGround(k);
       break;
     case 'harness':
       robing(k);

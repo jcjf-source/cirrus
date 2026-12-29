@@ -23,8 +23,7 @@ import {
   rod,
   foil,
 } from './stone.js';
-import { colours, light } from './heraldry.js';
-import { buckler } from './regiment.js';
+import { colours, light, buckler } from './heraldry.js';
 import { tracery } from './bays.js';
 
 const { PI, sin, cos } = Math;

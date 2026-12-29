@@ -29,7 +29,7 @@ export const details = {
   ],
   parade: [
     ['muster', 'Inspection line', [-22.5, 2.42, 0.04], 14.351, 52, 21, 29],
-    ['pikes', 'The spear sockets', [22.5, 3.33, 12], 9.299, -124, 16, 36],
+    ['pikes', 'The spear sockets', [22.471, 3.693, 16.982], 6.893, -109, 14, 32],
   ],
   chapel: [
     ['reliquary', 'Glass and stone', [0.2, 8.8, 22.52], 26.15, 162, 13, 21],
@@ -38,9 +38,9 @@ export const details = {
     ['rose', 'The rose window', [0, 22.39, 21.473], 9.223, 180, 4, 24],
   ],
   fan: [
-    ['colours', 'Crossed standards', [14, 6.6, 18], 20.74, -133, 10, 25],
+    ['colours', 'Crossed standards', [14, 6.973, 18], 22.431, -133, 10, 25],
     ['herald', 'The herald’s trumpets', [-48.933, 4.417, 0], 12.793, 72, 10, 40],
-    ['roundel', 'The four approaches', [0, 0, 0], 27.7, -107, 67, 57],
+    ['roundel', 'The four approaches', [0, 0, 0], 41.34, -109, 65, 57],
   ],
   blades: [
     ['swords', 'Point-down blades', [-21.787, 4.236, 8], 14.81, 66, 16, 31],

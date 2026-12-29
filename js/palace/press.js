@@ -27,8 +27,7 @@ import {
 import { apartments } from './apartments.js';
 import { braces, winch } from './braces.js';
 import { lining } from './lining.js';
-import { light } from './heraldry.js';
-import { buckler } from './regiment.js';
+import { light, buckler } from './heraldry.js';
 
 const { PI, sin, cos, abs } = Math;
 

@@ -274,8 +274,47 @@ test('paired sockets preserve handedness and there is exactly one absent knight 
   assert.equal(scenes.get('seal').filter(m => m.name.endsWith('the broken clasp')).length, 1);
   assert.equal(scenes.get('sentries').filter(m => m.name.endsWith('the nick')).length, 1);
   assert.equal(inventory('05 · blade screen').length, 3);
-  assert.equal(inventory('02 · muster stand').length, 5);
-  assert.equal(inventory('04 · standard fan').length, 2);
+});
+
+test('the joined stands leave one passage and both crossed standards keep the cloth inside the allotted span', () => {
+  const { parade, fan } = lay.byRole;
+  const stands = inventory('02 · muster stand');
+  assert.equal(stands.length, 5);
+  const expected = [
+    [-22.5, -12],
+    [-22.5, 0],
+    [-22.5, 12],
+    [22.5, -12],
+    [22.5, 12],
+  ];
+  for (const [x, z] of expected) {
+    const found = stands.find(m => Math.hypot(m.elements[12] - parade.x - x, m.elements[14] - parade.z - z) < 0.001);
+    assert.ok(found);
+    close(found.elements[8], -Math.sign(x));
+  }
+  checkSize(w.g.getObjectByName('02 · muster stand').geometry, 1, [12, 6, 6]);
+  const poles = inventory('04 · standard fan');
+  assert.equal(poles.length, 2);
+  for (const m of poles) {
+    const [x, , z] = m.elements.slice(12);
+    close(Math.abs(x - fan.x), 14);
+    close(z - fan.z, 18);
+    close(m.elements[8], -Math.sign(x - fan.x) * Math.sin((38 * Math.PI) / 180));
+  }
+  const pennants = w.g.getObjectByName('04 · standard fan').geometry;
+  checkSize(pennants, 1, [10, 14, 5]);
+  // The main wind and the faster ripple can add constructively.
+  const { position, sway } = pennants.attributes;
+  let flowing = 0;
+  for (let j = 0; j < position.count; j++) {
+    const s = sway.getX(j);
+    if (s <= 0) continue;
+    flowing++;
+    assert.ok(Math.abs(position.getX(j)) + 0.392 * s <= 5);
+    assert.ok(Math.abs(position.getZ(j)) + 0.2 * s <= 2.5);
+    assert.ok(position.getY(j) > 3.1);
+  }
+  assert.ok(flowing > 100);
 });
 
 test('blade cages fit the gallery. Every grille swings clear and the absent row keeps its sockets', () => {
