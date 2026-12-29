@@ -44,6 +44,19 @@ The extractor intercepts its own browser requests and serves local project files
 
 The checker opens the saved file again, audits the maps, topology, camera projections, keyframes, controls and thumbnails, then imports the doors into an empty file to check their dependencies. The schedule measures actual transformed vertices and includes extrema between keyed hinge angles.
 
+## Import an individual model
+
+The fifteen GLB files use the plate filenames and open independently. To export them from the saved Blender file, use Blender 4.3 with its built-in glTF support or the matching Python package.
+
+```sh
+"$PY" tools/ivory-workshop/components.py -- "$BLEND" "$WORK/models"
+"$PY" tools/ivory-workshop/check_components.py -- "$BLEND" "$WORK/models"
+```
+
+For a short check, add `--only A 08 C` to both commands. Each piece has a floor-level root, faces +Z in glTF and keeps its part origins. All textures are embedded. The importer can use the root’s `installedBearing` in degrees and each child’s `sourceObject` to locate the corresponding record in the drawings. Enable vertex colours and world reflections. The portable materials approximate the Cycles master’s per-corner polish with bands of roughness and metal.
+
+The exporter samples the grille in 05, the balances in 07 and C and the double doors in 08 at 24 Hz. Each mechanism starts at time zero in its own file. To drive the leaves in the game, the hinge nodes retain their base positions and signed `degrees` of travel. The checker opens each GLB in an empty scene and compares the unique vertex positions, face counts, extents and complete sequence of world transforms against the Blender source.
+
 ## Capture the walk
 
 ```sh
