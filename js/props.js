@@ -436,7 +436,9 @@ function paint() {
 /* ---------- the material ---------- */
 // One material for everything that stands: painted, stirred by the wind, and dithered away where it would hide the hero.
 export const wind = { value: 0 },
-  hero = { value: new T.Vector3(0, 0, 99) };
+  hero = { value: new T.Vector3(0, 0, 99) },
+  // how much wider that hole is than usual, how much of it stays filled in, and the height of the floor under him
+  hole = { value: new T.Vector3(1, 0.88, 0) };
 let mat = null;
 export function propMat() {
   if (mat) return mat;
@@ -449,8 +451,9 @@ export function propMat() {
 export function seeThrough(s) {
   s.uniforms.w = wind;
   s.uniforms.hp = hero;
+  s.uniforms.hole = hole;
   s.vertexShader =
-    'attribute float sway; uniform float w; uniform vec3 hp; varying vec3 vHp; varying float vTall;\n' +
+    'attribute float sway; uniform float w; uniform vec3 hp, hole; varying vec3 vHp; varying float vTall;\n' +
     s.vertexShader
       .replace(
         '#include <begin_vertex>',
@@ -460,14 +463,14 @@ export function seeThrough(s) {
       .replace(
         '#include <fog_vertex>',
         `#include <fog_vertex>
-      vHp=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz; vTall=smoothstep(.55,1.15,(modelMatrix*vec4(transformed,1.)).y);`,
+      vHp=(viewMatrix*vec4(hp.x,hp.y+1.05,hp.z,1.)).xyz; vTall=smoothstep(.55,1.15,(modelMatrix*vec4(transformed,1.)).y-hole.z);`,
       );
   s.fragmentShader =
-    'varying vec3 vHp; varying float vTall;\n' +
+    'varying vec3 vHp; varying float vTall; uniform vec3 hole;\n' +
     s.fragmentShader.replace(
       '#include <clipping_planes_fragment>',
       `#include <clipping_planes_fragment>
-    if(vTall>0.&&vViewPosition.z<-vHp.z-.9){ float k=smoothstep(2.2,1.3,length((vHp.xy/vHp.z-vViewPosition.xy/vViewPosition.z)*vHp.z))*vTall*.88; if(k>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }`,
+    if(vTall>0.&&vViewPosition.z<-vHp.z-.9){ float wide=hole.x*(1.+2.2*(hole.x-1.)*(1.+vViewPosition.z/vHp.z)), k=smoothstep(2.2*wide,1.3*wide,length((vHp.xy/vHp.z-vViewPosition.xy/vViewPosition.z)*vHp.z))*vTall*hole.y; if(k>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; }`,
     );
 }
 /* ---------- the builder ---------- */
