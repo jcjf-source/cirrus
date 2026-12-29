@@ -4,6 +4,8 @@ The choices below refer to paths inside the private `concept-art/realms/` archiv
 
 For realms 3 and 4, see the [scenery modelling brief](lamps-and-choir/README.md), [in-game comparisons](lamps-and-choir/REFERENCE.md) and [73-model checklist](lamps-and-choir/models.csv). The [landmark catalogue](landmarks/README.md) covers realms 5–12.
 
+For realm 7, the [Ivory Throne guide](IVORY-THRONE.md) maps the twelve paintings to the playable palace and records the dimensions of the fifteen fitted assemblies.
+
 ## Locked Selections
 
 | # | Realm | Ruler | Chosen Concept(s) | Selected File(s) |

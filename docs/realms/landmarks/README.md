@@ -10,7 +10,7 @@ With the [local game running](../../../README.md#run-it), open a link below or p
 | --- | --- |
 | Silent Sea | [Wrecked bow at The broken keel](http://localhost:8000/?explore=sea&at=3), [bell buoy at The shallows](http://localhost:8000/?explore=sea&at=4), [pearl shrine in The vault](http://localhost:8000/?explore=sea&at=7) |
 | Court of Hours | [Clock in The galleria](http://localhost:8000/?explore=hours&at=4), [broken hand at The sundial](http://localhost:8000/?explore=hours&at=5), [hourglass in The vault](http://localhost:8000/?explore=hours&at=8) |
-| Ivory Throne | [The kneeling guard](http://localhost:8000/?explore=ivory&at=2) |
+| Ivory Throne | [The kneeling guard](http://localhost:8000/?explore=ivory&at=2), [both sides of the ranks](http://localhost:8000/?explore=ivory&stage=causeway&look=detail-visors) and [all twelve stages](../IVORY-THRONE.md) |
 | Foundry of Wings | [The first pour](http://localhost:8000/?explore=foundry&at=2) |
 | Archive of Names | [The great press](http://localhost:8000/?explore=archive&at=5) |
 | Winter Basilica | [The glacier crypt](http://localhost:8000/?explore=winter&at=5) |

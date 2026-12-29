@@ -1,0 +1,116 @@
+# Ivory Throne workshop
+
+[Walk the palace](../../docs/realms/IVORY-THRONE.md) in a normal Cirrus checkout. The following optional tools export the existing scenery, make editable Blender assets, photograph the rendered game and assemble the review files. Keep the output directory outside the game. All paths below start at the repository root.
+
+## Opening the Blender file
+
+The workshop was built with Blender 4.3 and checked in Blender 4.3.2 with script execution off. Materials, seven texture sheets, camera marks, animation data and the text **START HERE · The Ivory Throne** are packed into the file. No add-ons or external art folder are needed to open it.
+
+| Scene | What to do |
+|---|---|
+| 01 · The palace | Use the timeline marks to move between the 12 arrivals. The detail cameras show the 38 close views. Select a room origin to move its contents together. |
+| 02 · Survey | Use the 12 exterior cameras or look through the lifted vaults. Toggle the room outlines, 33 m clearings, bridge widths, altar, loose sword and 1.8 m figures in the Outliner. The guides are excluded from final rendering. |
+| 03 · Cutaways | Each camera shows a room in isolation, with the near wall removed. The rooms share their geometry with the installed palace. |
+| 04 · Assemblies | Each collection is also a reusable asset with a base origin. In the Asset Browser choose **Current File**. Use **Make Single User** on the mesh before changing just one copy of a carving. |
+| 05 · Turnarounds | The six views of each piece start 24 frames apart and change every four frames. The drawing exporter holds the mechanism still while changing cameras. |
+| 06 · Fittings | Compare the guards at 1, 25 and 49, the shared pier at 73, the grille at 97 and 115, and the rear clamps at 145. Step through 169, 181 and 193 for the doors. Frames 239 and 286 show opposite limits of the balance. |
+
+The colour layer **Study** supplies the fast solid preview. Use **F12** for Cycles materials. The game renders its own sky, weather, player and realtime surface effects. The studio cameras use a separate light rig. The mesh origins, ornament, UVs and moving parts are shared.
+
+## Export the live assets
+
+Node 22+, Chromium, Playwright and Python 3.11 with the matching Blender module are sufficient for the export. The example uses Bash. On a machine with Chromium already installed, set `CHROME` to its executable in place of the browser installation command.
+
+```sh
+WORK="$(pwd)/../ivory-work"
+mkdir -p "$WORK"
+npm install --prefix "$WORK/browser" playwright@1.62.1
+export NODE_PATH="$WORK/browser/node_modules"
+"$WORK/browser/node_modules/.bin/playwright" install chromium
+node tools/ivory-workshop/extract.cjs "$WORK"
+
+python3.11 -m venv "$WORK/venv"
+PY="$WORK/venv/bin/python"
+"$PY" -m pip install bpy==4.3.0 numpy==1.26.4
+BLEND="$WORK/Cirrus-Ivory-Throne.blend"
+"$PY" tools/ivory-workshop/build.py -- "$WORK" "$BLEND" --previews
+"$PY" tools/ivory-workshop/check.py -- "$BLEND" --previews
+"$PY" tools/ivory-workshop/schedule.py -- "$BLEND" "$WORK/schedule.json"
+```
+
+On systems with a compatible Blender installation, the Python commands can also run as `blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/ivory-workshop/check.py -- "$BLEND" --previews`, substituting the script and arguments as appropriate. The preview option renders the 15 Asset Browser thumbnails. Omit it on both build and check to skip them.
+
+The extractor intercepts its own browser requests and serves local project files. It uses the same room builders as Explore, before render batching. Its manifest includes 5,110 placements, 401 source meshes, 12 material descriptions and 153 flame/light pairs. The Blender library shares 374 mesh data blocks. Keeping only the full-detail version of a distance variant avoids drawing it twice.
+
+The checker opens the saved file again, audits the maps, topology, camera projections, keyframes, controls and thumbnails, then imports the doors into an empty file to check their dependencies. The schedule measures actual transformed vertices and includes extrema between keyed hinge angles.
+
+## Capture the walk
+
+```sh
+for set in arrivals details landings portraits
+do
+  node tools/ivory-workshop/capture.cjs "$WORK/walk" "$set" --resume
+done
+```
+
+The four sets make 24 arrivals and overlooks, 38 close views, 15 other landings, two extra door positions and 18 portrait views. Frames come from the WebGL canvas. The desktop viewport is 1920 × 1080. The touch viewport is 390 × 844 at double density. Use `--software` on a headless machine without a GPU. This can be much slower. To remake one set for a single room, add its slug after the set name and omit `--resume`.
+
+```sh
+node tools/ivory-workshop/capture.cjs "$WORK/walk" details citadel
+```
+
+## Render the studio plates
+
+```sh
+render_plates() {
+  "$PY" tools/ivory-workshop/render.py -- "$BLEND" "$WORK/plates" "$@" --skip-existing
+}
+render_plates cutaways --width 1920 --samples 26
+render_plates assemblies --width 1920 --samples 22
+render_plates fittings --width 1920 --samples 22
+render_plates turnarounds --width 1152 --samples 13
+render_plates paper --width 1152 --samples 13
+```
+
+The first four series provide 131 images. The last series supplies alternate camera widths for the construction sheets so all four orthographic views share one metre scale. It leaves the full-detail plan cameras in the gallery. With limited memory, run one series at a time. Add `--threads 2` to limit CPU threads, or `--only 8` to check one plate. Every series writes a JSON camera index. Rebuild into a fresh folder after changing geometry, or omit `--skip-existing` to replace old renders.
+
+## Assemble the review files
+
+Install ImageMagick with WebP support for the folio, the PDF photographs and the compact drawing set. Use `MAGICK` to select a different executable. The builder caches derived WebP copies under `$WORK/webp`. The PNGs remain at full resolution.
+
+```sh
+node tools/ivory-workshop/sheets/build.mjs "$WORK" "$WORK/stage-turnarounds" --print
+node tools/ivory-workshop/sheets/review.mjs "$WORK/stage-turnarounds" "$WORK/review"
+node tools/ivory-workshop/folio/build.mjs "$WORK" "$WORK/Cirrus-Ivory-Throne.html"
+node tools/ivory-workshop/visit/build.mjs "$WORK/Cirrus-Ivory-Throne-Walk.html" "$WORK/webp/walk/causeway/crown.webp"
+```
+
+- **stage-turnarounds** contains 15 landscape PNGs at 3200 × 2000, a Markdown index and CSVs for parts, room placements and landings. Add plate IDs such as `A 01 08` after the output directory for a partial proof. A full run also writes the index.
+- **review** pairs the same register with fifteen 3200 × 2000 WebP copies. The links above the register are relative to `docs/realms/ivory-throne/` in this repository.
+- **Cirrus-Ivory-Throne.html** is a self-contained still gallery with a clickable plan. Use the arrow keys, **F** to enlarge, **M** for the map and the information button for the local game address. Use **C** to compare two views. The twenty-one pairs cover the guards, the moving fittings, floor recognition and sightlines in portrait. Each picture can be saved separately.
+- **Cirrus-Ivory-Throne-Walk.html** contains a silent WebGL 2 visit with three travellers, twelve starting stages and a threshold start. Download the file and open it in a current browser with hardware acceleration. **Map → Guide me** gives directions on foot. The page has a private in-memory store and needs no game server. Run the visit builder with only the output filename to build it directly from the repository with the standard cover.
+
+### Bind the construction book
+
+The `--print` option above writes fifteen single-page PDFs to `$WORK/tmp/pdfs/sheets`. It preserves the plan symbols, type and fine dimension marks as vectors. Omit this flag if only the PNGs and records are needed. The optional binding step reads the live camera images, schedule, manifest and printed pages.
+
+```sh
+"$PY" -m pip install 'reportlab>=4' 'fonttools[woff]' 'pikepdf>=9'
+"$PY" tools/ivory-workshop/sheets/book.py "$WORK" "$WORK/Cirrus-Ivory-Throne.pdf"
+```
+
+The 22-page PDF has a linked plan, a dimensional register, the facing test, all 15 drawings and three pages of comparisons. Select a numbered pennant on a drawing to return to the register or its floor plan to return to the palace map. The first number is the plate ID. The page number is in the heading. The binder checks the page sizes, outline and all 108 links.
+
+## Test the downloads
+
+```sh
+node tools/ivory-workshop/folio/check.cjs "$WORK/Cirrus-Ivory-Throne.html"
+node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html"
+node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html" --phone --restore
+```
+
+Both checks load a single document in Chromium and reject outside requests. By default they simulate an isolated site. Add `--local` on machines that allow Chromium to open `file:` pages. The gallery check decodes every image, follows all 27 plan links and tests comparison modes down to 320 pixels wide. The visit check draws the threshold and Sorrel’s fastening in WebGL, plots the route to the seal and checks instant travel with persistent storage unavailable. Add `--software` to the visit check on a machine without a GPU, `--hero gladiator` to switch traveller or `--capture "$WORK/test"` to capture the threshold, the compass and the fastening. The restoration check needs the WebGL context loss extension.
+
+## Maintenance
+
+The game has no build dependency on this workshop. After changing a guard, install the pinned offline mesh tool with `npm --prefix tools ci --ignore-scripts`, regenerate the distance indices with `node tools/palace-guards.mjs`, then run `node tools/preload.mjs`. The `--check` flag on the guard tool verifies the generated file without rewriting it. See the [route and clearance checks](../../docs/realms/IVORY-THRONE.md#source-and-checks) before exporting new frames.

@@ -56,7 +56,7 @@ The address updates when you select a stop, arena or view. Try [the ship graveya
 | [The Choir Stair](http://localhost:8000/?explore=stair&stage=first-breath&look) | Climb through a pipe organ to a broken rose window |
 | [The Silent Sea](http://localhost:8000/?explore=sea) | Tidal pools, stranded ships and exposed salt flats |
 | [The Court of Hours](http://localhost:8000/?explore=hours) | A clockwork plaza, a choice of routes past the pendulum, and a landmark of its own round the last floor of each of the twelve stages |
-| [The Ivory Throne](http://localhost:8000/?explore=ivory) | Kneeling armour, the scales and a tiled verdict board |
+| [The Ivory Throne](http://localhost:8000/?explore=ivory&stage=causeway) | Follow the worn carpet to the empty throne and come back through either aisle |
 | [The Foundry of Wings](http://localhost:8000/?explore=foundry) | A network of hot and cold channels beneath iron gratings |
 | [The Archive of Names](http://localhost:8000/?explore=archive) | Stacks of books, a working press and pools of ink |
 | [The Winter Basilica](http://localhost:8000/?explore=winter) | A frozen nave with two transepts and a hidden ember |
@@ -72,6 +72,12 @@ At **First Breath**, follow the brass lines from the compass. The pipe seals lea
 The [twelve stages](docs/realms/lamps-and-choir/README.md#j--the-twelve-stages-of-the-choir-stair) share a single landscape. Use **Map** to find the side passages, or select a stage name to jump to its opening view. **The original walk** and the [original arenas](http://localhost:8000/?explore=stair) are still available.
 
 Choose **Overlook** beside the stage name to see the climb from outside. Try [the open bell](http://localhost:8000/?explore=stair&stage=belfry&look=overlook) and drag down to look up into its mouth. Change stages to compare the vaults. Use the eye button to reset the angle. Move or press **Return** to resume your walk.
+
+### Walk the Ivory Throne
+
+Start at [the threshold](http://localhost:8000/?explore=ivory&stage=causeway&at=1) and follow the gold stitching. At the throne, turn around. Take the west aisle through [the chapel](http://localhost:8000/?explore=ivory&stage=keep-it-dark) or the east aisle through [the sword gallery](http://localhost:8000/?explore=ivory&stage=sword-rack). Both return to [Audience Court](http://localhost:8000/?explore=ivory&stage=audience-court). Walk up to the bronze seam to open the doors.
+
+Use **Inspect** to orbit a detail or **Overlook** to see the whole court. Move to return to the same spot. **Map → All 27** shows every landing. For directions on foot, choose **Guide me** before picking a destination. The stage list also includes **The original walk**, and **Map → Mission layout** opens the original rooms for this chart site. See [the twelve stages and their modelling guide](docs/realms/IVORY-THRONE.md) for camera links, measurements and the Blender workshop.
 
 ### Try the Thousand Lamps walk prototype
 
