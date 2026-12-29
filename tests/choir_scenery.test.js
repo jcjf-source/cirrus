@@ -25,6 +25,7 @@ const { landmarks } = await import('../js/choir_stair.js');
 const { workshop, frame } = await import('../js/choir/stone.js');
 const { architecture } = await import('../js/choir/architecture.js');
 const { fittings } = await import('../js/choir/fittings.js');
+const { foundation } = await import('../js/choir/undercroft.js');
 const { T } = await import('../js/gfx.js');
 const { unpack } = await import('../js/mesh.js');
 const { reducedModel } = await import('../js/thrift.js');
@@ -169,6 +170,71 @@ test('all twelve Choir Stair assemblies have finite surfaces, working pivots and
     const base = lay.byRole[model.role];
     assert.ok(Math.hypot(x - base.x, y - base.y - height, z - base.z) < 1e-5);
   }
+});
+
+// Trace the actual surfaces from below. The court itself is intentionally
+// the same size in each case, so it cannot stand in for the lower silhouette.
+test('the five vaults fit their shared spring and leave the bell mouth, ribs and gear open', () => {
+  const floors = banks(lay).floors;
+  let courts = 0;
+  for (const [i, p] of lay.P.entries()) {
+    if (!p.boss) continue;
+    const c = workshop({ lay }, { track() {} });
+    let joint;
+    const mount = c.mount;
+    c.mount = (x, y, z, yaw, size, build) => {
+      assert.equal(x, p.x);
+      assert.equal(z, p.z);
+      assert.equal(y, p.y - 7.9);
+      joint = c.k.n;
+      mount(x, y, z, yaw, size, build);
+    };
+    foundation(c, p, floors[i]);
+    const { pos, idx, nor, uv, n } = c.k;
+    assert.ok(joint > 0 && n > joint, p.role);
+    assert.ok(
+      [pos, nor, uv].every(a => a.every(Number.isFinite)),
+      p.role
+    );
+    assert.ok(
+      idx.every(j => j >= 0 && j < n),
+      p.role
+    );
+    let highest = -Infinity,
+      reach = 0;
+    for (let j = joint * 3; j < pos.length; j += 3) {
+      highest = Math.max(highest, pos[j + 1] - p.y);
+      reach = Math.max(reach, Math.hypot(pos[j] - p.x, pos[j + 2] - p.z));
+    }
+    assert.ok(highest > -7.9 && highest < -7 && reach < 12, p.role);
+    const a = new T.Vector3(),
+      b = new T.Vector3(),
+      d = new T.Vector3(),
+      hit = new T.Vector3();
+    const depth = (x, z) => {
+      const ray = new T.Ray(new T.Vector3(x + p.x, p.y - 41, z + p.z), new T.Vector3(0, 1, 0));
+      let below = 0;
+      for (let j = 0; j < idx.length; j += 3) {
+        a.fromArray(pos, 3 * idx[j]);
+        b.fromArray(pos, 3 * idx[j + 1]);
+        d.fromArray(pos, 3 * idx[j + 2]);
+        if (ray.intersectTriangle(a, b, d, false, hit)) below = Math.max(below, p.y - hit.y);
+      }
+      return below;
+    };
+    if (p.role === 'belfry') assert.ok(depth(0.11, 0.21) + 8 < depth(7.86, 0.09), 'missing tongue');
+    if (p.role === 'precentor') assert.ok(depth(0.04, 1.71) > depth(8.18, 1.71) + 6, 'graduated pipes');
+    if (p.role === 'evensong') assert.ok(depth(0.03, 0.071) > depth(4.3, 0.52) + 7, 'lantern');
+    if (p.role === 'solo') assert.ok(depth(0.02, 9.8) > depth(0.02, -9.8) + 4, 'asymmetric cut');
+    if (p.role === 'rest') {
+      // Halfway between the hub and rim, look through a spoke, then
+      // rotate by half a tooth group while keeping the same radius.
+      const wheel = a => depth(6 * Math.sin(a), 6 * Math.cos(a));
+      assert.ok(wheel(0.01) > wheel(Math.PI / 8) + 3, 'open spokes');
+    }
+    courts++;
+  }
+  assert.equal(courts, 5);
 });
 
 test('a distant carving keeps the last paint on each side and preserves its packed seams', () => {

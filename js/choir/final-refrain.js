@@ -12,6 +12,23 @@ const { PI, sin, cos } = Math;
 // The side cases also screen the rose from the duel courts. Slender
 // high ranks show which way the next landing lies from either branch.
 function caseWall(c, s, x, y, z) {
+  // Carry both returns back into the sides of the stair. The glazier's
+  // passage crosses above the western tie, with the east open to the sky.
+  c.mount(x - s * 5.04, y, z, 0, 1, K => {
+    const inside = -5.04 * s;
+    shaft(K, inside, -7.36, 0, 11.11, 0.59, 8);
+    stone(K, inside, -7.16, 0, 1.87, 0.49, 2.18, SLATE);
+    stone(K, inside, -7.33, 0, 1.94, 0.09, 2.24, BRASS);
+    rod(K, [inside, -7.29, 0], [inside, -9.31, 0], 0.59, LEAD, 0.063);
+    rod(K, [inside, -5.68, 0], [-s * 8.57, 0.68, 0], 0.32, SLATE, 0.51);
+    ogive(K, 0, -7.14, 0, 5.04, 6.24, 0.52);
+    stone(K, 0, -0.57, 0, 10.09, 0.72, 1.36, SLATE, 0, 'ashlar');
+    stone(K, 0, -0.31, 0, 10.11, 0.13, 1.45, BRASS);
+    for (const t of BOTH) {
+      rod(K, [3.76 * t, -4.26, 0], [4.39 * t, -0.57, 0], 0.21, LEAD, 0.33);
+      rod(K, [2.51 * t, -2.44, 0], [2.51 * t, -0.56, 0], 0.087, GOLD, 0.17);
+    }
+  });
   const yaw = (-s * PI) / 2;
   caseRow(c, x, y, z, yaw, 4, { open: s < 0 ? 0 : 3 });
   c.mount(x, y, z, yaw, 1, K => {

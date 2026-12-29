@@ -4,6 +4,7 @@
 import { T, cyl } from '../gfx.js';
 import { BOTH, INK, SLATE, LEAD, PALE, GOLD, BRASS, rod, rib, stone } from './stone.js';
 import { strip } from './carving.js';
+import { courtVault } from './court-vaults.js';
 
 const { PI, min, max } = Math;
 const exposed = new Set(['near', 'far', 'pages', 'spine']);
@@ -29,7 +30,8 @@ function underside(k, loop, colour) {
   k.add(g, colour, { tex: ['blocks'], two: true });
 }
 
-export function foundation(k, p, corners) {
+export function foundation(c, p, corners) {
+  const { k } = c;
   const kind = arcade(p),
     deep = kind === 'vault';
   const ring = (h, f) => [...corners, corners[0]].map(([x, z]) => [p.x + (x - p.x) * f, p.y + h, p.z + (z - p.z) * f]);
@@ -48,6 +50,15 @@ export function foundation(k, p, corners) {
   // Fluted keel. Stagger its point with the drop on the outer piers.
   strip(k, ring(spring, waist), ring(spring - 0.21, waist), BRASS);
   strip(k, ring(spring - 0.21, waist), ring(spring - 1.2, shoulder), SLATE, 'blocks');
+  if (p.boss) {
+    // The shallow common cap takes the ends of all the buttresses.
+    // At this joint the five undersides have room to diverge.
+    const base = ring(-7.9, 0.6);
+    strip(k, ring(spring - 1.2, shoulder), base, LEAD);
+    underside(k, base, SLATE);
+    c.mount(p.x, p.y - 7.9, p.z, 0, 1, courtVault[p.role]);
+    return;
+  }
   const drop = deep ? max(12, 1.13 * p.r) : min(11, p.r + 0.8);
   strip(k, ring(spring - 1.2, shoulder), ring(spring - drop, 0.025), INK, 'ashlar');
   underside(k, ring(spring - drop, 0.025), INK);

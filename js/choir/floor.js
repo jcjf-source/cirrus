@@ -229,14 +229,14 @@ function tread(c, top, b, at, yaw, step, index) {
 }
 
 export function floor(c) {
-  const { lay, k } = c,
+  const { lay } = c,
     { floors, rims } = banks(lay);
   const top = paving(c),
     posts = new Set();
   function room(p, index) {
     top.lay(floors[index], p.y);
     for (const e of rims[index]) edge(c, e, p, posts);
-    foundation(k, p, floors[index]);
+    foundation(c, p, floors[index]);
   }
   function bridge(b) {
     const { at, yaw, steps } = treads(b);

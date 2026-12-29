@@ -27,6 +27,13 @@ function arcade(c, b) {
         shaft(K, u, spring, s * 0.87, 5.88, 0.24, 6);
         rod(K, [u, high - 4.72, s * 0.81], [u, high - 0.53, s * 3.02], 0.116, BRASS, 0.15);
       }
+      // The exposed piers broaden in two courses below the spring.
+      // The final shoe seats both flutes, including the one facing away.
+      stone(K, u, spring - 12.36, 0, 1.02, 5.5, 1.92, SLATE, 0, 'ashlar');
+      stone(K, u, spring - 9.61, 0, 1.16, 0.19, 2.49, PALE);
+      stone(K, u, spring - 9.48, 0, 1.17, 0.084, 2.51, BRASS);
+      plinth(K, u, spring - 15.32, 0, 1.48, 1.31, 2.89, 0.19, SLATE);
+      stone(K, u, spring - 14.12, 0, 1.52, 0.121, 2.95, GOLD);
       for (const h of [spring - 0.23, spring + 0.22, high - 2.7, high - 0.68]) {
         stone(K, u, h, 0, 1.2, 0.21, 2.15, SLATE);
         stone(K, u, h + 0.09, 0, 1.27, 0.074, 2.27, GOLD);
