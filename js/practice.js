@@ -2,7 +2,8 @@
 import { BAG_SIZE, SLOTS, SETS, MYTHICS, makeItem, itemLevel, referenceMythic, referenceRare, affixRange } from './items.js';
 import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
-import { FOES, selectClass } from './data.js';
+import { FOES, LEVEL_CAP, selectClass } from './data.js';
+import { jobForPath } from './paths.js';
 import { DRILLS } from './shelf.js';
 import { ORCHARD_DRILLS } from './orchard.js';
 import { LAMP_DRILLS } from './lamplit.js';
@@ -32,12 +33,26 @@ export const CHAIN_YARD = [
   ['votary', -2.35, -.55], ['votary', 0, -.55], ['votary', 2.35, -.55],
   ['keeper', -2.55, -3.55], ['usher', 2.55, -3.55, 'quick'],
 ];
+// A practice opponent for learning a path after a one-wave Yard has
+// become too short. Keep the packs in the same encounter so cooldowns,
+// marks, resources and the combat report carry across the three rounds.
+export const TRAINING_ROUNDS = [
+  { name: 'Hold the line', foes: [
+    ['votary', -2.4, -.5], ['votary', 0, -.5], ['votary', 2.4, -.5], ['keeper', 0, -4],
+  ] },
+  { name: 'Watch the flanks', foes: [
+    ['keeper', -5, -1], ['keeper', 5, -1], ['votary', -3, 2], ['votary', 3, 2],
+  ] },
+  { name: 'Break the guard', foes: [
+    ['usher', 0, -3.5, 'quick'], ['keeper', -3.4, -1], ['keeper', 3.4, -1],
+  ] },
+];
 export const PACKS = {
   ...DRILLS, ...ORCHARD_DRILLS, ...LAMP_DRILLS, ...STAIR_DRILLS,
-  yard: { votary: 3, keeper: 1, usher: 1 },
+  rounds: { votary: 5, keeper: 5, usher: 1 }, yard: { votary: 3, keeper: 1, usher: 1 },
   ...Object.fromEntries([...pairs].map(([id, kind]) => [id, { [kind]: 2 }])),
 };
-const CROWDS = { yard: 'The Chain Yard', trellis: 'The Trellis', fountain: 'Fountain Court', waxworks: 'Waxworks', rehearsal: 'The Rehearsal' };
+const CROWDS = { rounds: 'The Proving Ring', yard: 'The Chain Yard', trellis: 'The Trellis', fountain: 'Fountain Court', waxworks: 'Waxworks', rehearsal: 'The Rehearsal' };
 export function packName(id) {
   if (!Object.hasOwn(PACKS, id)) return;
   const kind = championKind(id);
@@ -59,14 +74,15 @@ export function drillVoyage(chart, hero, tier, drill) {
   return { ...voyage(chart, hero, site, tier, false), length: 0, omens: [], drill };
 }
 
-export const PRACTICE_MAX = 40;
+export const PRACTICE_MAX = LEVEL_CAP;
 export const practiceLevel = level => Number.isInteger(level) && level > 0 && level <= PRACTICE_MAX ? level : 0;
 export function practiceCrew(target, params = new URLSearchParams()) {
-  const school = target === 'chains' ? 'gaoler' : ['gaoler','falconer','marksman'].includes(target) ? target : '';
+  const school = target === 'chains' ? 'gaoler' : jobForPath(target) ? target : '';
   const demo = target === 'huntsman' || target === 'penitent' || !!school;
-  const requested = school ? 'huntsman' : demo ? target : params.get('class');
+  const requested = school ? jobForPath(school) : demo ? target : params.get('class');
   const job = ['huntsman', 'penitent'].includes(requested) ? requested : 'gladiator';
-  if (demo) target = school === 'gaoler' || school === 'falconer' ? 'yard' : 'pascal';
+  if (demo) target = school && !['marksman', 'castellan', 'inquisitor'].includes(school) ? 'yard' : 'pascal';
+  if (school && ['rounds','yard','pascal'].includes(params.get('target'))) target = params.get('target');
   const account = newAccount({ practice: true, job }), { chart, heroes: [hero] } = account;
   // A practice visit can fill its equipment and saved outfits before the
   // first scene exists. Resolve the character book before rolling either.

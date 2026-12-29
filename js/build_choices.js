@@ -8,21 +8,23 @@ import { skillPanel } from './skill_panel.js';
 import { openSheet } from './stat_panel.js';
 import { glyph } from './icons.js';
 import { sfx } from './audio.js';
-import { huntPath, HUNT_PATHS, savedPath } from './hunting_skills.js';
+import { pathId, pathOf, savedPath } from './paths.js';
+import { savedBar, sameBar, positionOf } from './action_bar.js';
+import { keyText } from './controls.js';
 
 function edits(build, draft, stars) {
   if (stars) {
     const before = new Set(build.stars);
     const added = Object.keys(draft.talents).filter(k => k !== 'root' && !before.has(k)).length;
     const lost = build.stars.filter(k => !draft.talents[k]).length;
-    const path = huntPath(build) !== huntPath(draft) && HUNT_PATHS[huntPath(draft)].name;
+    const path = pathId(draft, build) !== pathId(draft) && pathOf(draft).name;
     return [path, added && added + ' charted', lost && lost + ' refunded'].filter(Boolean).join(' · ');
   }
   const before = build.socket, after = draft.socket;
   const gem = before?.id !== after?.id || before?.skill !== after?.skill || before?.eclipse !== after?.eclipse;
   const keys = new Set([...Object.keys(build.mods), ...Object.keys(draft.mods)]);
   const count = [...keys].filter(id => (draft.mods[id] || null) !== (build.mods[id] || null)).length;
-  return [count && count + (count === 1 ? ' form changed' : ' forms changed'), gem && 'Fragment changed'].filter(Boolean).join(' · ');
+  return [count && count + (count === 1 ? ' form changed' : ' forms changed'), !sameBar(build, draft) && 'Bar rearranged', gem && 'Fragment changed'].filter(Boolean).join(' · ');
 }
 
 export function editBuildChoices(ui, build, part, done) {
@@ -31,7 +33,7 @@ export function editBuildChoices(ui, build, part, done) {
   const session = draftSection(hero, game.conquest, build, part);
   if (session.reason) return ui.toast(session.reason);
   const { draft } = session;
-  const original = { gear: draft.gear, talents: { ...draft.talents }, ...savedPath(draft), mods: { ...draft.mods },
+  const original = { job: draft.job, ...savedBar(draft), gear: draft.gear, talents: { ...draft.talents }, ...savedPath(draft), mods: { ...draft.mods },
     socket: draft.socket && { ...draft.socket } };
   const dialog = document.createElement('dialog');
   dialog.id = 'build-choices';
@@ -80,8 +82,8 @@ export function editBuildChoices(ui, build, part, done) {
     },
   };
   const book = {
-    g: model, tab: stars ? 'stars' : 'arts', i: ui.i, shortcut: id => ui.shortcut(id),
-    star: build.stars.find(k => TALENTS[k].key), skill: build.socket?.skill,
+    g: model, tab: stars ? 'stars' : 'arts', i: ui.i, shortcut: id => keyText(ui.controls.keys[positionOf(draft, id)][0]),
+    star: build.stars.find(k => TALENTS[k].key || TALENTS[k].crown), skill: build.socket?.skill,
     toast: text => { status.textContent = text; },
     render() {
       if (stars) {

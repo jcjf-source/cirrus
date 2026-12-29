@@ -2,13 +2,13 @@
 // choose refunds without changing the live fight or any saved outfit.
 import { ARMS, TALENTS, starArm, tradeStars } from './stars.js';
 import { matchingStars, starCount, starCrest, starReading } from './star_preview.js';
-import { starDialog } from './star_book.js';
+import { starDialog, rankNotice } from './star_book.js';
 import { openSheet } from './stat_panel.js';
 import { sfx } from './audio.js';
 
 const crest = k => `<img alt="" draggable="false" src="${starCrest(k)}">`;
 const names = list => list.map(k => TALENTS[k].name).join(' · ');
-const keys = list => list.filter(k => TALENTS[k].key);
+const keys = list => list.filter(k => TALENTS[k].key || TALENTS[k].crown);
 
 function options(hero, target, picked, plan) {
   const map = new Map();
@@ -40,7 +40,7 @@ function choice(k, row) {
 
 function reviewList(title, list, picked) {
   return `<section><h3>${title} · ${list.length}</h3><ol>${list.map(k =>
-    `<li class="${TALENTS[k].key ? 'major' : ''}">${crest(k)}<div><b>${TALENTS[k].name}</b>
+    `<li class="${TALENTS[k].key || TALENTS[k].crown ? 'major' : ''}">${crest(k)}<div><b>${TALENTS[k].name}</b>
       <small>${picked && !picked.includes(k) ? 'Disconnected' : ARMS[starArm(k)]}</small>
       <p>${TALENTS[k].text}</p></div></li>`).join('')}</ol></section>`;
 }
@@ -117,7 +117,7 @@ export function reassignStars(ui, target, commit) {
     const total = 'Refund ' + plan.removed.length + ' · Chart ' + plan.gained.length;
     const balance = remaining < 0 ? `Need ${-remaining} more` : `${starCount(remaining)} left`;
     const note = givingUp.length ? 'Gives up ' + names(givingUp) : !picked.length ?
-      'Choose stars to refund. Review the whole route before applying.' : 'No keystones lost.';
+      'Choose stars to refund. Review the whole route before applying.' : 'No keystones or crowns lost.';
     status.innerHTML = `<strong>${total} · ${balance}</strong><span class="${givingUp.length ? 'trade-risk' : ''}">${note}</span>`;
     clear.disabled = !picked.length;
     next.disabled = !picked.length;
@@ -131,6 +131,7 @@ export function reassignStars(ui, target, commit) {
     const reading = starReading({ ...hero, talents: plan.after }, target);
     review.innerHTML = `<p>${plan.affordable ? 'Saved builds stay as they are. You can undo this change on the chart.' :
       'Choose more refunds to afford this route.'}${reading ? ` <em>${reading}</em>` : ''}</p>
+      ${rankNotice(hero, plan.after)}
       <div>${reviewList('Refund', plan.removed, picked)}${reviewList('Chart', plan.gained)}</div>`;
     review.scrollTop = 0;
   }

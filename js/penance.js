@@ -1,14 +1,17 @@
 // The masks live for one attempt. An attack pays out at most once, however
 // many bodies its arc crosses. Shade swings and echoes never call connect().
 import { PENITENT, SOUL_LIMIT, TITHE, PULSE_COUNT, PULSE_GAP } from './penitent_skills.js';
+import { BELL_PREVIEWS, BELL_TECHNIQUES } from './bell_paths.js';
+import { hasten, syncVow } from './penance_vows.js';
+import { passingBell, bury, openSeal, redWave, summon, hospice, postWatch, ritesScale, drawRope } from './penance_rites.js';
 import { along, bearing, gap, point } from './arrow_paths.js';
+import { targetable } from './chain_rules.js';
 import { armFragment } from './fragments.js';
 import { roarGain, roarTime } from './skill_rules.js';
 import { restoreDodge } from './star_combat.js';
 
 const REACH = 11;
-const available = e => e && !e.dead && !e.immune && !e.enter && !(e.born > .2);
-const within = (p, e) => available(e) && gap(p, e) <= REACH + e.r;
+const within = (p, e) => e && targetable(e) && gap(p, e) <= REACH + e.r;
 const targeted = id => id === 'fissure' || id === 'whirl' || id === 'chain';
 const casts = {
   fissure: ['rites', .54, .49], whirl: ['bearer', .46, .42], leap: ['absolve', .53, .41],
@@ -25,6 +28,11 @@ export class Penance {
   clear() {
     this.earned = this.red = this.beats = 0;
     this.last = this.curse = null;
+    this.crypt = this.watch = this.waves = this.house = null;
+    this.rope = null;
+    this.grace = 0;
+    this.vow = null;
+    this.syncPath();
     this.pending = [];
     this.resolving = null;
     this.view.clear();
@@ -33,6 +41,23 @@ export class Penance {
     this.clear();
     this.earned = this.g.practice?.kit === 'choir' ? SOUL_LIMIT : 1;
     this.sync();
+  }
+  syncPath() {
+    syncVow(this);
+    const { st } = this.g;
+    if (!st?.bellRope) this.rope = null;
+    if (!st?.bellGrace) this.grace = 0;
+    if (this.curse?.oath && !st?.bellOath) this.curse.oath = false;
+  }
+  pathBuffs(list) {
+    this.vow.buffs(list);
+    const { time, p } = this.g;
+    if (this.crypt?.until > time) list.push({ id: 'ossuary', name: 'The Ossuary', t: this.crypt.until - time });
+    if (this.watch?.until > time) list.push({ id: 'watchman', name: 'The Watchman', n: this.watch.left, t: this.watch.until - time });
+    if (this.house?.until > time) list.push({ id: 'hospice', name: 'House of Mercy', t: this.house.until - time });
+    if (this.waves && p.roar > 0) list.push({ id: 'redmass', name: 'Red Mass', n: this.waves.left });
+    if (this.rope?.until > time) list.push({ id: 'star-key-cK', name: 'The Bell Rope', n: this.rope.count, t: this.rope.until - time });
+    if (this.grace > time) list.push({ id: 'star-arm-d', name: 'Borrowed Time', t: this.grace - time });
   }
   get count() { return this.earned + this.red; }
   get cadence() {
@@ -69,7 +94,7 @@ export class Penance {
     const face = moving ? Math.atan2(input.mx, input.my) : hero.face;
     let best = null, score = Infinity;
     for (const e of foes) {
-      if (!available(e)) continue;
+      if (!targetable(e)) continue;
       const d = gap(p, e) - e.r;
       if (d > REACH) continue;
       const angle = 1 - Math.cos(bearing(p, e) - face);
@@ -86,7 +111,7 @@ export class Penance {
       if (this.count === SOUL_LIMIT) return 'masks';
       if (this.g.p.hp <= TITHE * this.g.st.life) return 'tithe';
     }
-    if (targeted(id) && !(inReach ?? this.inReach)) return 'target';
+    if (targeted(id) && !(id === 'whirl' && this.g.st.bellGrave) && !(inReach ?? this.inReach)) return 'target';
     return '';
   }
   // One record of contact per physical swing. No on-kill dependency, and
@@ -94,6 +119,7 @@ export class Penance {
   connect(a, foe, mult) {
     if (!a.contact) a.contact = { foe, mult, sw: a.n === 2 ? 1.75 : 1, charged: a.pw === 1 };
     if (this.witness === foe) a.testimony = this.curse;
+    if (this.crypt && gap(this.crypt, foe) < this.crypt.r + foe.r) a.seal = this.crypt;
   }
   finishSwing(a, x, z, r) {
     const hit = a.contact, mark = a.testimony;
@@ -101,7 +127,7 @@ export class Penance {
     if (!hit) return;
     this.last = hit;
     if (this.count < SOUL_LIMIT) {
-      this.beats = this.progress + (mark ? mark.mod === 'accuser' ? 3 : 2 : 1);
+      this.beats = this.progress + (mark ? mark.mod === 'accuser' ? 3 : 2 : 1) + this.vow.beat;
       if (this.beats >= this.cadence) {
         this.beats %= this.cadence;
         this.earn();
@@ -114,8 +140,20 @@ export class Penance {
       this.g.near(at.x, at.z, radius, e => {
         const centre = e === mark.foe;
         if (!centre || mark.mod === 'recant') this.g.hit(e, hit.mult * (centre ? 1.5 : 1),
-          { src: 'chain', proc: 1, knock: 3, debt: mark.debt, gem: mark.gem });
+          { src: 'chain', proc: 1, knock: 3, debt: mark.debt, gem: mark.gem, credit: mark.credit });
       });
+    }
+    this.vow.swing(a, mark);
+    // Cross-Examination preserves the original deadline, curse modifiers
+    // and fragment token. Proofs just spent are never paid a second time.
+    if (mark?.oath) this.curse = { ...mark, oath: false, proofs: 0 };
+    if (a.seal) openSeal(this, a.seal, true);
+    if (this.waves && this.g.p.roar > 0 && this.g.p.roarMod === 'redmass') redWave(this);
+    if (hit.charged && this.grace > this.g.time) {
+      this.grace = 0;
+      this.earn();
+      hasten(this.g.p, 'roar', 5);
+      this.view.grace?.();
     }
   }
   start(id, speed) {
@@ -125,9 +163,9 @@ export class Penance {
     const dur = channel ? interval * pulses : length / speed;
     const at = channel ? .5 / pulses : release;
     const target = targeted(id) ? this.target(id === 'fissure') : null;
-    if (target) hero.face = bearing(p, target);
+    if (target && !(id === 'whirl' && g.st.bellGrave)) hero.face = bearing(p, target);
     hero.tumble = hero.spin = 0;
-    p.act = { id, bell: true, t: 0, at, dur, clip, target, mod, pulses, interval, rang: 0 };
+    p.act = { id, bell: true, t: 0, at, dur, clip, target, mod, pulses, interval, rang: 0, generation: this.generation };
     if (channel) {
       p.mx = p.mz = 0;
       hero.peals = pulses;
@@ -154,12 +192,24 @@ export class Penance {
     this.red -= red;
     this.earned -= count - red;
     const target = within(p, a.target) ? a.target : this.target(id === 'fissure');
-    const aim = target ? point(target) : along(p, g.hero.face, 3);
+    const atFeet = id === 'whirl' && st.bellGrave;
+    const aim = atFeet ? point(p) : target ? point(target) : along(p, g.hero.face, 3);
     const ar = Math.sqrt(1 + st.area);
-    const hit = { src: id, gem: a.gem, debt: a.debt };
+    const hit = { src: id, gem: a.gem, debt: a.debt, generation: a.generation };
+    if (BELL_TECHNIQUES[mod]?.slot === id) hit.credit = mod;
     switch (id) {
       case 'fissure': {
-        const r = 3.6 * ar * (mod === 'knell' ? 1.4 : 1), power = count * PENITENT.fissure.mult;
+        if (this.crypt) openSeal(this, this.crypt, false);
+        if (st.bellRope) this.rope = { ...aim, count, r: 1.2 * ar, until: g.time + 4 };
+        if (mod === 'passing') {
+          passingBell(this, a, aim, target, count, hit);
+          break;
+        }
+        if (mod === 'ossuary') {
+          bury(this, a, aim, count, hit);
+          break;
+        }
+        const r = 3.6 * ritesScale(st) * (mod === 'knell' ? 1.4 : 1), power = count * PENITENT.fissure.mult;
         a.impact = aim;
         a.radius = r;
         const strike = mult => this.area(aim, r, mult, { ...hit, stun: mod === 'knell' ? .7 : 0 },
@@ -175,16 +225,28 @@ export class Penance {
         break;
       }
       case 'whirl':
+        this.watch = null;
         a.impact = aim;
         a.radius = this.shade(aim, mod, hit, target);
+        if (this.rope) drawRope(this, aim);
+        if (atFeet) {
+          this.after(.66, () => this.view.shade(aim, a.radius, true));
+          this.after(1, () => this.area(aim, a.radius, 2.6, { src: 'whirl', guard: 2, proc: 1, credit: 'bellGrave' }));
+        }
         break;
       case 'leap': {
         const heal = mod === 'mercy' && p.hp < st.life / 2 ? .35 : .2;
+        const healScale = st.bellGrace ? .5 : 1;
+        if (st.bellGrace) this.grace = g.time + 4;
         g.onLand();
-        g.heal(st.life * heal);
+        a.radius = 3.5 * ar;
+        if (mod === 'hospice') {
+          hospice(this, a.radius, hit, healScale);
+          break;
+        }
+        g.heal(st.life * heal * healScale);
         if (mod === 'refuge') p.inv = Math.max(p.inv, .8);
         if (mod === 'pilgrim') restoreDodge(st, p);
-        a.radius = 3.5 * ar;
         this.area(point(p), a.radius, PENITENT.leap.mult * (mod === 'pilgrim' ? 2 : 1), { ...hit, knock: 10 });
         break;
       }
@@ -194,12 +256,19 @@ export class Penance {
         this.view.accuse(aim);
         if (g.hit(target, PENITENT.chain.mult, { ...hit, knock: 0 })) {
           g.onCaught(target, mod);
-          this.curse = { foe: target, mod, until: g.time + 8, debt: a.debt, gem: a.gem };
+          const oath = !!st.bellOath;
+          this.curse = { foe: target, mod, oath, until: g.time + (oath ? 4 : 8), debt: a.debt, gem: a.gem, credit: hit.credit };
+          if (mod === 'summons') summon(this, aim, target);
         }
         break;
       case 'roar':
         p.hp -= TITHE * st.life;
         this.red++;
+        if (st.bellWine) {
+          this.red += this.earned;
+          this.earned = 0;
+        }
+        this.waves = mod === 'redmass' ? { left: 3, debt: a.debt } : null;
         if (this.count === SOUL_LIMIT) this.beats = 0;
         p.roar = roarTime(st);
         p.roarMod = mod;
@@ -213,17 +282,26 @@ export class Penance {
         if (st.myth.soloist && target) this.shade(aim, null, { src: 'whirl', proc: 1, credit: 'soloist' });
         break;
       case 'night':
-        a.radius = 6.1 * ar * (mod === 'requiem' ? 1.25 : 1);
+        a.office = !!st.bellOffice;
+        a.radius = (mod === 'pilgrimage' ? 3.75 : mod === 'requiem' ? 7.625 : 6.1) * ar;
         this.peal(a);
         break;
     }
-    if (count) this.spent(count, target);
+    if (count) {
+      if (a.generation === this.generation) this.vow.spent(count, red, a.impact || p);
+      if (red && st.bellWine) {
+        const pulse = () => this.area(point(p), 3.6 * ar, 1.35, { src: 'roar', proc: 1, credit: 'bellWine' });
+        pulse();
+        for (let i = 1; i < red; i++) this.after(.2 * i, pulse);
+      }
+      this.spent(count, target);
+    }
     g.onFire(a);
   }
   move(a) {
     if (a.id === 'night') {
       if (a.fired && !a.cancelled) this.peal(a);
-      return 0;
+      return a.mod === 'pilgrimage' ? .65 : 0;
     }
     return a.id === 'whirl' && this.g.worn('storm', 2) ? 1 : .4;
   }
@@ -232,9 +310,21 @@ export class Penance {
   peal(a) {
     while (a.rang < a.pulses && a.t + 1e-9 >= (a.rang + .5) * a.interval) {
       a.rang++;
-      const at = point(this.g.p), silence = a.mod === 'silence', power = PENITENT.night.mult;
-      const hit = { src: 'night', gem: a.gem, debt: a.debt, stun: silence ? .8 : 0, guard: silence ? 2 : 1 };
-      if (this.area(at, a.radius, power, hit)) this.earn();
+      const mobile = a.mod === 'pilgrimage', silence = a.mod === 'silence';
+      const power = mobile ? BELL_PREVIEWS.pilgrimage.mult : PENITENT.night.mult;
+      const at = point((mobile && this.target(true)) || this.g.p);
+      const hit = { src: 'night', gem: a.gem, debt: a.debt, generation: a.generation, stun: silence ? .8 : 0, guard: silence ? 2 : 1 };
+      if (mobile) {
+        a.impact ??= at;
+        hit.credit = a.mod;
+        this.view.seek?.(at);
+      }
+      const echo = a.office && this.witness && point(this.witness);
+      if (this.area(at, a.radius, power, hit) && (!a.office || !a.paid)) {
+        this.earn();
+        a.paid = true;
+      }
+      if (echo) this.after(.21, () => this.area(echo, 3.6, 1.6, { src: 'night', proc: 1, credit: 'bellOffice' }));
       if (this.g.worn('vigil', 4)) this.after(.23, () =>
         this.area(at, a.radius, power * .5, { src: 'night', proc: 1, debt: a.debt }));
     }
@@ -244,13 +334,14 @@ export class Penance {
   shade(at, mod, hit, target) {
     const g = this.g, twins = mod === 'twins', iron = mod === 'bier';
     const r = 2.85 * Math.sqrt(1 + g.st.area) * (g.st.myth.grasp ? 1.6 : 1);
-    const power = PENITENT.whirl.mult * (twins ? .7 : 1);
+    const power = BELL_PREVIEWS[mod]?.mult ?? PENITENT.whirl.mult * (twins ? .7 : 1);
+    const grave = !!g.st.bellGrave;
     const tongue = !!g.st.myth.daybreak;
     let paid = false;
     const call = (where, second) => {
       this.view.shade(where, r, second);
       this.after(.34, () => {
-        this.area(where, r, power, { ...hit, guard: iron ? 6 : 2, stun: iron ? 1.2 : 0 }, null, e => {
+        this.area(where, r, power, { ...hit, guard: iron ? 6 : 2, stun: iron ? 1.2 : mod === 'watchman' ? .5 : 0 }, null, e => {
           if (mod !== 'widows') return;
           g.bleed(e);
           if (!paid) g.p.um = Math.min(100, g.p.um + 12);
@@ -261,8 +352,16 @@ export class Penance {
         if (!second) this.verse(where, r, power, hit);
       });
     };
-    call(at, false);
-    if (twins) this.after(.41, () => call(point(within(g.p, target) ? target : this.target() || at), true));
+    if (mod === 'watchman') postWatch(this, at, r, call);
+    else if (mod === 'cortege') {
+      const yaw = g.hero.face;
+      call(along(at, yaw, -2.25), false);
+      this.after(.28, () => call(at, true));
+      this.after(.56, () => call(along(at, yaw, 2.25), true));
+    } else {
+      call(at, false);
+      if (twins) this.after(.41, () => call(grave ? at : point(within(g.p, target) ? target : this.target() || at), true));
+    }
     return r;
   }
   verse(at, radius, power, hit) {
@@ -291,12 +390,17 @@ export class Penance {
       this.view.ring(hit.src, at, r, hit.proc);
       this.scenery(g, at.x, at.z, r);
     }
-    let landed = false;
+    let landed = false, candidate;
+    const trial = this.vow.id === 'inquisitor' && hit.generation === this.generation &&
+      !hit.dot && !hit.proc && (hit.src === 'fissure' || hit.src === 'whirl' || hit.src === 'night');
+    const mark = trial && this.witness;
     g.near(at.x, at.z, r, e => {
       if (!g.hit(e, e === focus ? power * 1.5 : power, { knock: 1.2, launch: at, ...hit })) return;
       landed = true;
+      if (trial && !e.dead && (e === mark || (!mark && hit.src === 'whirl' && (!candidate || gap(e, at) < gap(candidate, at))))) candidate = e;
       each?.(e);
     });
+    if (candidate) this.vow.proof(candidate, hit.src === 'whirl');
     return landed;
   }
   after(delay, fn) {
@@ -314,6 +418,9 @@ export class Penance {
   update() {
     const g = this.g;
     if (g.p.dead) return;
+    this.vow.update();
+    if (!(g.p.roar > 0)) this.waves = null;
+    if (this.rope?.until <= g.time) this.rope = null;
     if (!this.witness) this.curse = null;
     while (!g.p.dead && this.pending.length && this.pending[0].due <= g.time + 1e-9) {
       const { due, fn } = this.pending.shift();
@@ -321,7 +428,8 @@ export class Penance {
       fn();
       this.resolving = null;
     }
-    this.view.mark(this.witness);
+    this.view.mark(this.witness, this.curse?.proofs || 0, this.curse?.oath);
+    this.view.vigil?.(this);
     this.sync();
   }
 }

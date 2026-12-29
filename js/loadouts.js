@@ -2,7 +2,10 @@
 // updates every build that wears it. The active hero owns all referenced ids.
 import { SLOTS, BAG_SIZE, SKILLS, TALENTS, starNear, skillsFor } from './data.js';
 import { compatible } from './fragments.js';
-import { HUNT, huntPath, savedPath, validPath } from './hunting_skills.js';
+import { HUNT } from './hunting_skills.js';
+import { PENITENT } from './penitent_skills.js';
+import { pathId, savedPath, validPath } from './paths.js';
+import { savedBar, validBar, sameBar } from './action_bar.js';
 
 export const BUILD_SLOTS = 6;
 export const BUILD_PARTS = { all: 'Full build', gear: 'Gear', stars: 'Stars', skills: 'Skills' };
@@ -13,7 +16,7 @@ export const buildName = text => Array.from(text.replace(/&/g, ' and ').replace(
   .trim().replace(/\s+/g, ' ')).slice(0, 26).join('').trimEnd();
 const selected = hero => Object.keys(hero.talents).filter(key => key !== 'root' && hero.talents[key]);
 
-function connected(stars) {
+export function connectedStars(stars) {
   const set = new Set(stars);
   if (set.size !== stars.length || set.has('root') || stars.some(k => typeof k !== 'string' || !Object.hasOwn(TALENTS, k))) return false;
   const queue = ['root'];
@@ -24,10 +27,11 @@ function connected(stars) {
 export function validBuild(b, hero) {
   const book = hero ? skillsFor(hero) : SKILLS;
   if (!object(b) || !slotOK(b.index) || typeof b.name !== 'string' || !b.name || buildName(b.name) !== b.name) return false;
-  if (!validPath(b, book === HUNT)) return false;
+  const owner = hero || { job: book === HUNT ? 'huntsman' : book === PENITENT ? 'penitent' : 'gladiator' };
+  if (!validPath(b, owner) || !validBar(b)) return false;
   if (!object(b.gear) || !Object.hasOwn(b.gear, 'sword') ||
       !Object.entries(b.gear).every(([slot, id]) => Object.hasOwn(SLOTS, slot) && Number.isSafeInteger(id) && id >= 0)) return false;
-  if (!Array.isArray(b.stars) || !connected(b.stars) || !object(b.mods) ||
+  if (!Array.isArray(b.stars) || !connectedStars(b.stars) || !object(b.mods) ||
       !Object.entries(b.mods).every(([id, mod]) => Object.hasOwn(book, id) && book[id].mods.some(m => m.id === mod))) return false;
   const s = b.socket;
   return s === null || (object(s) && typeof s.id === 'string' && typeof s.skill === 'string' &&
@@ -42,7 +46,7 @@ export function validBuilds(list, hero) {
 export function snapshot(hero, index, name) {
   const gear = Object.fromEntries(Object.entries(hero.gear).map(([slot, it]) => [slot, it.id]));
   const mods = Object.fromEntries(Object.entries(hero.mods).filter(([, value]) => value));
-  return { index, name: buildName(name) || 'Build ' + (index + 1), gear, stars: selected(hero), ...savedPath(hero), mods,
+  return { index, name: buildName(name) || 'Build ' + (index + 1), gear, stars: selected(hero), ...savedPath(hero), ...savedBar(hero), mods,
     socket: hero.socket ? { ...hero.socket } : null };
 }
 
@@ -67,7 +71,7 @@ export function rememberBuild(hero, index, name) {
 export function copyBuild(hero, source, index, name) {
   if (buildAt(hero, index) || !validBuild(source, hero) || buildAt(hero, source.index) !== source) return false;
   const copy = { index, name: buildName(name) || 'Build ' + (index + 1), gear: { ...source.gear },
-    stars: [...source.stars], ...savedPath(hero, source), mods: { ...source.mods }, socket: source.socket && { ...source.socket } };
+    stars: [...source.stars], ...savedPath(hero, source), ...savedBar(source), mods: { ...source.mods }, socket: source.socket && { ...source.socket } };
   if (!validBuild(copy, hero)) return false;
   hero.builds = [...hero.builds, copy].sort((a, b) => a.index - b.index);
   return copy;
@@ -87,8 +91,8 @@ export function wearingBuild(hero, build, part = 'all') {
   const current = snapshot(hero, build.index, build.name);
   const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => a[k] === b[k]);
   return (!includes(part, 'gear') || same(build.gear, current.gear) && !buildConflict(hero)) &&
-    (!includes(part, 'skills') || same(build.mods, current.mods) && same(build.socket || {}, current.socket || {})) &&
-    (!includes(part, 'stars') || huntPath(current) === huntPath(build) &&
+    (!includes(part, 'skills') || sameBar(current, build) && same(build.mods, current.mods) && same(build.socket || {}, current.socket || {})) &&
+    (!includes(part, 'stars') || pathId(hero, current) === pathId(hero, build) &&
       current.stars.length === build.stars.length && current.stars.every(k => build.stars.includes(k)));
 }
 
@@ -105,7 +109,8 @@ export function buildSelection(hero) {
 
 function skillIssue(hero, chart, b) {
   for (const id of [...Object.keys(b.mods), b.socket?.skill].filter(Boolean)) {
-    if (hero.lvl < SKILLS[id].lvl) return SKILLS[id].name + ' unlocks at level ' + SKILLS[id].lvl + '.';
+    const skill = skillsFor(hero)[id];
+    if (hero.lvl < skill.lvl) return skill.name + ' unlocks at level ' + skill.lvl + '.';
   }
   if (b.socket && (!chart.fragments.includes(b.socket.id) || (b.socket.eclipse && !chart.eclipses.includes(b.socket.id)))) {
     return 'Unlock the saved fragment face first.';
@@ -117,7 +122,7 @@ function skillIssue(hero, chart, b) {
 export function planBuild(hero, chart, b, part = 'all') {
   if (!validBuild(b, hero) || !partOK(part)) return { reason: 'Choose a saved build.' };
   const change = { gear: hero.gear, bag: hero.bag, parcel: hero.parcel, pts: hero.pts,
-    talents: hero.talents, ...savedPath(hero), mods: hero.mods, socket: hero.socket };
+    talents: hero.talents, ...savedPath(hero), ...savedBar(hero), mods: hero.mods, socket: hero.socket };
   if (includes(part, 'stars')) {
     Object.assign(change, savedPath(hero, b));
     change.pts += selected(hero).length - b.stars.length;
@@ -128,6 +133,7 @@ export function planBuild(hero, chart, b, part = 'all') {
   if (includes(part, 'skills')) {
     const reason = skillIssue(hero, chart, b);
     if (reason) return { reason };
+    Object.assign(change, savedBar(b));
     change.mods = { ...b.mods };
     change.socket = b.socket ? { ...b.socket } : null;
   }

@@ -7,15 +7,16 @@ import { FRAGMENTS, compatible } from './fragments.js';
 import { COURTS } from './roster.js';
 import { CHAMPION_KINDS } from './champions.js';
 import { validTrophy } from './trophies.js';
-import { validBuilds } from './loadouts.js';
-import { huntsman, savedPath, validPath } from './hunting_skills.js';
+import { connectedStars, validBuilds } from './loadouts.js';
+import { savedPath, validPath, pathsOf } from './paths.js';
+import { savedBar, validBar } from './action_bar.js';
 import { readWanted } from './wanted.js';
 import { validCrowns } from './crown.js';
 import { SIGNATURES, SIGNATURE_LIMIT, validSignature } from './spoils.js';
 
 export const SAVE = 'cirrus.save.v2', LEGACY = 'cirrus.save.v1';
 export const fresh = (job = 'gladiator') => ({
-  job, ...savedPath({ job }), lvl: 1, xp: 0, pts: 1, shards: 0,
+  job, ...savedPath({ job }), ...savedBar(), lvl: 1, xp: 0, pts: 1, shards: 0,
   gear: { sword: D.starter(job) }, bag: [], talents: { root: 1 }, mods: {},
   tier: 0, seed: 11, pal: 'halcyon', omens: [], isle: '', kills: 0, first: true,
   clears: 0, tips: {}, boss: 'aurelienne', faced: [], dry: { r: 0, m: 0 }, codex: {}, sift: 0,
@@ -124,10 +125,26 @@ export function decode(raw) {
     if (typeof s.job !== 'string' || !Object.hasOwn(D.CLASSES, s.job) ||
         !['talents', 'tips', 'mods', 'codex', 'dry'].every((k) => obj(s[k]))) invalid();
     const skills = D.skillsFor(s);
-    if (!validPath(s, huntsman(s))) invalid();
-    if (huntsman(s)) s.huntPath ??= 'gaoler';
+    if (!validPath(s, s) || !validBar(s)) invalid();
+    if (s.job === 'huntsman') s.huntPath ??= 'gaoler';
+    // Keep new fields absent on a legacy round trip. pathId and barFor
+    // provide defaults until the player actually edits those choices.
     if (!['lvl', 'tier', 'best', 'depth', 'seed', 'sift', 'pts', 'kills', 'clears'].every((k) => natural(s[k])) ||
         !s.lvl || !Number.isFinite(s.xp) || !Number.isFinite(s.shards) || !natural(s.dry.r) || !natural(s.dry.m)) invalid();
+    if (s.starPlans !== undefined) {
+      if (!obj(s.starPlans)) invalid();
+      for (const [id, plan] of Object.entries(s.starPlans)) {
+        if (!Object.hasOwn(pathsOf(s), id) || !obj(plan) ||
+            ![D.LEVEL_CAP, D.LEVEL_HORIZON].includes(plan.level) ||
+            !Array.isArray(plan.stars) || !plan.stars.length || plan.stars.length > plan.level ||
+            !connectedStars(plan.stars)) invalid();
+        const lit = new Set(['root']);
+        for (const k of plan.stars) {
+          if (!D.starNear(k).some(n => lit.has(n))) invalid();
+          lit.add(k);
+        }
+      }
+    }
     if (s.builds !== undefined && !validBuilds(s.builds, s)) invalid();
     if (s.stowCopies !== undefined && typeof s.stowCopies !== 'boolean') delete s.stowCopies;
     if (s.wanted !== undefined) {
@@ -140,7 +157,7 @@ export function decode(raw) {
     if (s.misses !== undefined && (!obj(s.misses) || !Object.entries(s.misses).every(([id, n]) =>
       Object.hasOwn(SIGNATURES, id) && natural(n) && n < SIGNATURE_LIMIT))) invalid();
     if (s.trophyLost !== undefined && typeof s.trophyLost !== 'boolean') invalid();
-    if (s.tier > 1000 || s.best > 1000 || s.depth > 1000 || s.lvl > 1000 || s.sift > 3) invalid();
+    if (s.tier > 1000 || s.best > 1000 || s.depth > 1000 || s.lvl > D.LEVEL_CAP || s.sift > 3) invalid();
     // Six approach islands plus the final bridge fit the seven flights in lift.js.
     // Keep shorter routes from earlier crews intact, including unfinished voyages.
     if (![null, 0, 1, 2, 3, 4, 5, 6].includes(s.length) || typeof s.first !== 'boolean' || typeof s.finished !== 'boolean' ||
@@ -164,7 +181,11 @@ export function decode(raw) {
     if (s.socket !== null && (!obj(s.socket) || typeof s.socket.eclipse !== 'boolean' || !c.fragments.includes(s.socket.id) ||
         !D.ORDER.includes(s.socket.skill) || !compatible(s.socket.id, s.socket.skill, s) ||
         (s.socket.eclipse && !c.eclipses.includes(s.socket.id)))) invalid();
-    if (!Object.keys(s.talents).every((k) => Object.hasOwn(D.TALENTS, k))) invalid();
+    // Keep the free origin out of the budget. Zero-valued, disconnected
+    // or excess stars must not unlock path ranks through an import.
+    const keys = Object.keys(s.talents).filter(k => k !== 'root');
+    if (!s.talents.root || !Object.values(s.talents).every(v => v === 1 || v === true) ||
+        !connectedStars(keys) || keys.length + s.pts > s.lvl) invalid();
     if (!Object.entries(s.mods).every(([k, v]) => D.ORDER.includes(k) && (!v || skills[k].mods.some((m) => m.id === v)))) invalid();
   }
   return a;

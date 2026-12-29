@@ -2,11 +2,12 @@
 // a multi-star change, and let the ordinary character sheet compare it.
 import { ARMS, TALENTS, starArm, starPath } from './stars.js';
 import { matchingStars, starCount, starCrest, starReading } from './star_preview.js';
+import { pathRank, pathOf } from './paths.js';
 import { openSheet } from './stat_panel.js';
 import { reportsOf } from './combat_report.js';
 import { recentSuggestions } from './star_suggestions.js';
 
-const scopes = { keys: 'Keystones', bright: 'Bright', all: 'All', owned: 'Charted' };
+const scopes = { keys: 'Keystones', crowns: 'Crowns', bright: 'Bright', all: 'All', owned: 'Charted' };
 const crest = k => `<img src="${starCrest(k)}" alt="" draggable="false">`;
 
 export function starDialog(id, title, content) {
@@ -46,7 +47,7 @@ export function starBook(ui, choose, initial = 'keys') {
   const cards = new Map();
   function card(k) {
     if (cards.has(k)) return cards.get(k);
-    const t = TALENTS[k], n = starPath(hero.talents, k).length, on = hero.talents[k];
+    const t = TALENTS[k], n = starPath(hero.talents, k, true).length, on = hero.talents[k];
     const note = starReading(hero, k);
     const pick = picks.find(p => p.k === k);
     const state = on ? 'Charted' : starCount(n);
@@ -108,24 +109,34 @@ export function starBook(ui, choose, initial = 'keys') {
   else $('[aria-pressed="true"]').focus({ preventScroll: true });
 }
 
-export function reviewStars(ui, plan, commit) {
+export function rankNotice(hero, after) {
+  const before = pathRank(hero), later = pathRank({ ...hero, talents: after });
+  if (before === later) return '';
+  const talents = pathOf(hero).talents.slice(Math.min(before, later), Math.max(before, later));
+  const losing = before > later;
+  return `<p class="rank-change${losing ? ' lost' : ''}">${losing ? 'Lose' : 'Unlock'} · ${talents.map(t => t[0]).join(' · ')}</p>`;
+}
+
+export function reviewStars(ui, plan, commit, guide) {
   if (!plan || document.getElementById('star-review')) return;
   const { target, cost, keys, after } = plan, hero = ui.g.s;
   const refund = cost < 0, name = TALENTS[target].name;
   const total = starCount(keys.length);
-  const title = (refund ? 'Refund ' : 'Path to ') + name;
-  const reason = refund ? 'These stars would lose their connection to Duskborn. Connected stars and saved builds stay in place.' :
-    'Chart the shortest path in one go. Each star costs one point.';
+  const title = guide || (refund ? 'Refund ' : 'Path to ') + name;
+  const reason = guide ? (ui.g.planning ? 'Preview these stars on the plan. Your hero stays unchanged.' :
+    'Spend only unallocated points. Your current stars, equipment and abilities stay in place.') : refund ? `These stars would lose their connection to ${TALENTS.root.name}. Connected stars and saved builds stay in place.` :
+    'Each star costs one point. The route avoids buying other keystones or crowns.';
+  const effects = rankNotice(hero, after);
   const box = starDialog('star-review', title, `
-    <div class="route-body scroll"><p>${reason}</p>
-      <ol>${keys.map(k => `<li class="${TALENTS[k].key ? 'major' : ''}">${crest(k)}
+    <div class="route-body scroll"><p>${reason}</p>${effects}
+      <ol>${keys.map(k => `<li class="${TALENTS[k].key || TALENTS[k].crown ? 'major' : ''}">${crest(k)}
         <div><b>${TALENTS[k].name}</b> <small>${ARMS[starArm(k)]}</small><p>${TALENTS[k].text}</p></div></li>`).join('')}</ol>
     </div>
     <div class="route-outcome"><span role="status" id="star-route-result">${plan.affordable ?
       'Unspent stars · ' + hero.pts + ' → ' + (hero.pts - cost) : 'Need ' + starCount(cost - hero.pts) + ' more'}</span>
       <button id="star-route-compare" class="quiet">Compare stats</button></div>
     <div class="route-actions"><button class="quiet" id="star-route-back">Back</button>
-      <button id="star-route-apply" class="main" ${plan.affordable ? '' : 'disabled'}>${refund ? 'Refund' : 'Chart'} ${total}</button></div>`);
+      <button id="star-route-apply" class="main" ${plan.affordable ? '' : 'disabled'}>${refund ? 'Refund' : ui.g.planning ? 'Preview' : 'Chart'} ${total}</button></div>`);
   const $ = selector => box.querySelector(selector);
   $('#star-route-compare').onclick = () => {
     if (ui.g.s === hero) openSheet(ui.g, { preset: { name: title, change: { talents: after } } });

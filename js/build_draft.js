@@ -22,7 +22,7 @@ export function gearIndex(hero) {
 }
 
 export function draftGear(stock, build) {
-  if (!validBuild(build) || buildAt(stock.hero, build.index) !== build) return null;
+  if (!validBuild(build, stock.hero) || buildAt(stock.hero, build.index) !== build) return null;
   const original = {}, issues = {};
   for (const [slot, id] of Object.entries(build.gear)) {
     const it = stock.bySlot[slot].get(id);
@@ -78,7 +78,7 @@ export function draftChoices(draft, slot) {
 
 function ready(hero, current, draft) {
   const { stock, build, before } = draft;
-  if (stock.hero !== hero || buildAt(hero, build.index) !== build || !validBuild(build) ||
+  if (stock.hero !== hero || buildAt(hero, build.index) !== build || !validBuild(build, hero) ||
       slots.some(slot => build.gear[slot] !== before[slot])) return null;
   const { gear, unresolved, changes } = draftView(draft);
   if (!changes || Object.keys(unresolved).length) return null;
@@ -87,7 +87,7 @@ function ready(hero, current, draft) {
     if (slot !== it.slot || !canStage(stock, it) || !canStage(current, it)) return null;
     refs[slot] = it.id;
   }
-  return validBuild({ ...build, gear: refs }) ? refs : null;
+  return validBuild({ ...build, gear: refs }, hero) ? refs : null;
 }
 
 export function saveDrafts(hero, drafts) {

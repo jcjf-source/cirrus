@@ -1,7 +1,10 @@
 // One modal shared by Pause, defeat and the Firmament. Opening it changes
 // neither the selected voyage nor the current attempt.
 import { attackNote } from './attack_notes.js';
-import { HUNT, HUNT_PATHS, TECHNIQUES } from './hunting_skills.js';
+import { HUNT, TECHNIQUES } from './hunting_skills.js';
+import { pathResults } from './path_record.js';
+import { seal } from './path_art.js';
+import { pathOf, ARTS, jobForPath } from './paths.js';
 import { huntIcon } from './hunt_icons.js';
 import { sfx } from './audio.js';
 import { openGuide } from './field_guide.js';
@@ -46,6 +49,8 @@ const conditions = r => [r.scripted ? 'Scripted Practice' : r.practice ? 'Practi
 const build = p => 'Hero Lv\u00a0' + p.level + ' · ' + p.name;
 function art(id) {
   if (SKILLS[id]) return skillArt(id);
+  if (Object.hasOwn(ARTS.gladiator, id) || Object.hasOwn(ARTS.penitent, id) || (id !== 'martyr' && jobForPath(id))) return seal(id);
+  if (id === 'bloodrelic') return seal('martyr');
   if (id === 'fourth') return skillArt('attack');
   if (SKILLS === HUNT && Object.hasOwn(TECHNIQUES,id)) return huntIcon(id);
   if (SKILLS === HUNT && ['links','sentence','hawks','splitshot'].includes(id))
@@ -149,10 +154,27 @@ function overview(r, q, compact = false) {
     </div>${bossTime(r, q)}`;
 }
 
+function pathReport(r, q) {
+  const earlier = q && pathResults(q);
+  return pathResults(r).map(({ id, name, stats, note }) => {
+    const compare = earlier?.find(row => row.id === id);
+    return `<section class="path-results">
+      <div>${seal(id)}<h4>${name}</h4></div>
+      <dl>${stats.map(({ key, label, n: amount }) => {
+        const prior = compare?.stats.find(row => row.key === key);
+        return `<div><dt>${label}</dt><dd>${n(amount)}${prior ? ' ' + diff(amount, prior.n) : ''}</dd></div>`;
+      }).join('')}</dl>
+      <p>${note}</p></section>`;
+  }).join('');
+}
+
 function outgoing(r, q) {
+  // In the Ring a player comes here to review the lesson. Show it before
+  // the full source breakdown, especially on a narrow screen.
+  const lesson = pathReport(r, q), training = r.drill === 'rounds';
   const list = [...new Set([...Object.keys(r.outgoing), ...Object.keys(q?.outgoing || {})])];
   list.sort((a, b) => (r.outgoing[b]?.damage || 0) - (r.outgoing[a]?.damage || 0));
-  return `<div class="report-side"><h4>Damage dealt <b>${n(r.damage)}</b></h4>
+  return `<div class="report-side">${training ? lesson : ''}<h4>Damage dealt <b>${n(r.damage)}</b></h4>
     ${list.length ? list.map(id => {
       const row = r.outgoing[id], amount = row?.damage || 0, share = r.damage ? amount / r.damage * 100 : 0;
       return `<div class="report-source">${art(id)}<div>
@@ -165,7 +187,7 @@ function outgoing(r, q) {
       ${r.boss ? `<span>Boss damage <b>${n(r.bossDamage)}</b></span>` : ''}
       <span>Critical hits <b>${n(r.crits)} / ${n(r.hits)}</b></span>
       ${r.slams ? `<span>Perfect releases <b>${n(r.gleams)} / ${n(r.slams)}</b></span>` : ''}
-    </div></div>`;
+    </div>${training ? '' : lesson}</div>`;
 }
 
 function incoming(g, r) {
@@ -234,7 +256,7 @@ function extras(r) {
     ${payout(r)}
     <details class="report-context"><summary>Opening build · ${p.stars.length} ${p.stars.length === 1 ? 'star' : 'stars'}</summary>
       ${r.court ? `<p>At the boss · ${build(r.court.profile)} · ${r.court.profile.stars.length} stars</p>` : ''}
-      <p>${p.huntPath ? HUNT_PATHS[p.huntPath].name + ' · ' : ''}${gem}</p><p>${mods.join(' · ') || 'Original skill forms'}</p>
+      <p>${pathOf(p).name + ' · '}${gem}</p><p>${mods.join(' · ') || 'Original skill forms'}</p>
       <p>${p.equipment.map(it => it.name + (it.temper ? ' +' + it.temper : '') + ' (Lv ' + it.il + ')').join(' · ')}</p>
     </details>
     ${f ? `<details class="report-context"><summary>Practice performance · ${n(f.average)} FPS</summary>

@@ -48,7 +48,7 @@ export const HUNT = {
     text: 'Stand your ground to fire a broadhead that shatters guard. Gain 40 Umbra and 8 seconds of Focus for 30% more damage and 20% faster shots.',
     mods: [
       { id: 'blood', name: 'Red Fletching', text: 'Direct hits mend your wounds during Focus, subject to the boss healing limit.' },
-      { id: 'dread', name: 'Mark of Dread', text: 'Foes hit by the broadhead take 35% more damage for 8 seconds.' },
+      { id: 'dread', name: 'Mark of Dread', text: 'Foes hit by the broadhead take 20% more damage for 8 seconds.' },
       { id: 'encore', name: 'Nock Again', text: 'In Flight, Phantom Step and Fowler’s Knot are ready again at once.' },
     ],
   },
@@ -101,32 +101,50 @@ export const huntName = (h, slot) => TECHNIQUES[techniqueOf(h, slot)]?.name || H
 // Each discipline grows with stars already charted. Changing path is free
 // and never spends or returns the underlying stars.
 export const HUNT_PATHS = {
-  gaoler: { name: 'The Gaoler', icon: 'harpoon', talents: [
+  gaoler: { name: 'The Gaoler', icon: 'harpoon',
+    summary: 'Lay a web of chains, stretch them tight and reel a whole court into the same sentence.',
+    opening: 'Plant two arrows past a pack. Walk back to pull the chains taut, then call the arrows home.',
+    tip: 'Loose Dragnet past a pack. Step back and sweep sideways, then use Reaper’s Sweep.',
+    kit: { fissure: 'reaper', whirl: 'dragnet', leap: 'grapnel', chain: 'gallows', roar: 'harpoon', night: 'maiden' },
+    talents: [
     ['Iron Grip', 'Pull lesser foes 2 metres farther. Returning chains deal 50% more guard damage to heavy foes.'],
     ['Serrated Links', 'Taut chains make the foes they cut bleed.'],
     ['Sentence', 'The first foe hit by three ordinary arrows in one Recall bursts for 200% area damage.'],
+    ['Turn the Key', 'Each ordinary chain that cuts a foe stores one link, up to three. Recall spends them for 6 Umbra each.'],
+    ['Lockdown', 'Spend at least two links to slam the ground where the arrows return. After half a second, deal 200% damage and stun lesser foes.'],
   ] },
-  marksman: { name: 'The Marksman', icon: 'deadeye', talents: [
+  marksman: { name: 'The Marksman', icon: 'deadeye',
+    summary: 'Fight at range. Loose the third shot on the gleam, then thread the same target on the return.',
+    opening: 'Keep seven metres between you and the target. Hold your attack through the third shot and release on the gleam.',
+    tip: 'Open with Draw Dead. Hold your attack beyond 7 metres, release on gold, then Recall.',
+    kit: { fissure: 'plume', whirl: 'pinion', leap: 'twice', chain: 'cut', roar: 'dread', night: 'command' },
+    talents: [
     ['Far Sight', 'Basic shots deal 30% more damage beyond 7 metres.'],
     ['Full Draw', 'A fully drawn third shot deals 25% more damage and double guard damage.'],
     ['Split the Reed', 'A perfectly timed third shot sends two ghost arrows into the same mark for 65% damage each.'],
+    ['The White Hart', 'A fully drawn third shot beyond 7 metres marks its first surviving target for 5 seconds. An ordinary return through the mark deals an extra 175% damage.'],
+    ['Scissor Shot', 'When a perfect release sets the mark, breaking it also sends two piercing arrows across the target for 90% damage each.'],
   ] },
-  falconer: { name: 'The Falconer', icon: 'lostfalcon', talents: [
+  falconer: { name: 'The Falconer', icon: 'lostfalcon',
+    summary: 'Hunt in tandem. Send your familiar ahead and call a flock as your arrows fly home.',
+    opening: 'Keep shooting until the third arrow calls your falcon. Move sideways before recalling the arrows through the pack.',
+    tip: 'Shoot three times, send The Lost Falcon through the pack, then Recall all three points.',
+    kit: { fissure: 'plume', whirl: 'lostfalcon', leap: 'parting', chain: 'gallows', roar: 'harpoon', night: 'greathunt' },
+    talents: [
     ['The Familiar', 'Every third basic shot calls a falcon to hunt a nearby foe for 85% damage.'],
     ['On the Wing', 'The familiar hunts two more nearby foes for 65% damage each.'],
     ['A Cast of Hawks', 'Recall at least three ordinary arrows to send out three seeking hawks for 60% damage each.'],
+    ['On the Glove', 'Each hawk or Lost Falcon pass that hits banks a plume, up to three. Phantom Step spends the plumes to send that many hawks for 75% damage each.'],
+    ['Migration', 'Spend three plumes to leave a nest at departure for 6 seconds. Recall three ordinary arrows to call a second flock from the nest.'],
   ] },
 };
-export const HUNT_STARS = [0, 3, 8];
+export const HUNT_STARS = [0, 3, 8, 18, 32];
 export const huntPath = h => h?.huntPath || 'gaoler';
-export const savedPath = (hero, choice = hero) => huntsman(hero) ? { huntPath: huntPath(choice) } : {};
-export const validPath = (choice, bow) => choice.huntPath === undefined ||
-  (bow && typeof choice.huntPath === 'string' && Object.hasOwn(HUNT_PATHS, choice.huntPath));
 export const huntStars = h => Object.keys(h.talents).length - 1;
 export function huntRank(h, id) {
   if (huntPath(h) !== id) return 0;
   const stars = huntStars(h);
-  return stars >= HUNT_STARS[2] ? 3 : stars >= HUNT_STARS[1] ? 2 : 1;
+  return HUNT_STARS.reduce((n, cost) => n + (stars >= cost), 0);
 }
 
 export const BOW_BASES = ['Hollow Yew', 'Stolen Crescent', 'Briar Bow', 'Sunstring', 'The Hartbreaker', 'Moonbow', 'The Last Pardon'];

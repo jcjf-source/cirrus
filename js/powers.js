@@ -4,6 +4,7 @@ import { T, TAU, rand, pick } from './gfx.js';
 import { DROP, FLAME, SPARK } from './fx.js';
 import { ARC, BRILLIANT, CUT } from './fxkit.js';
 import { sfx } from './audio.js';
+import { arenaBuffs } from './arena_combat.js';
 import { syncWarning } from './attack_shapes.js';
 import { pulses } from './combat_timing.js';
 import * as D from './data.js';
@@ -104,7 +105,7 @@ export const Powers = (Base) =>
       if (s.myth.oath && w.oath > this.time) m *= 2;
       if (o.debt) m *= 1.8;
       if (e.bleed > 0 && this.worn('butcher', 2)) m *= 1.25;
-      if (o.src === 'whirl' && this.s.mods.whirl === 'grind' && p.act?.id === 'whirl') m *= 1 + Math.min(0.75, p.act.t * 0.25);
+      if (o.src === 'whirl' && p.act?.id === 'whirl' && p.act.mod === 'grind') m *= 1 + Math.min(0.75, p.act.t * 0.25);
       return m * signatureDamage(this, e, o);
     }
     onHit(e, d, crit, o) {
@@ -366,7 +367,7 @@ export const Powers = (Base) =>
       const p = this.p,
         f = this.hero.face,
         s = this.st,
-        md = this.s.mods[a.id];
+        md = a.school || a.bow || a.bell ? a.mod : this.s.mods[a.id];
       if (a.id === 'attack' && a.n < 2 && s.myth.horizon) this.crescent(f, a.n ? 1 : -1);
       if (a.bow || a.bell) {
         if (a.id === 'roar') {
@@ -430,7 +431,7 @@ export const Powers = (Base) =>
       if (md === 'leash') e.leash = 5;
       if (this.worn('butcher', 3)) this.bleed(e);
     }
-    onNight(x, z, r, mult, debt) {
+    onNight(x, z, r, mult, debt, mod = this.s.mods.night) {
       if (this.worn('vigil', 2)) {
         // the watch is kept: a ring of moons, and the light standing up round it
         this.fx.seal(x, z, r, 1.8, MOON[0]);
@@ -438,7 +439,7 @@ export const Powers = (Base) =>
         this.fx.scatter(SPARK, x, 0.6, z, 16, MOON, 5, { r: r * 0.7, up: 1.2, g: -0.5, s0: 0.25, s1: 0.5 });
       }
       if (this.worn('vigil', 4)) this.after(0.9, () => this.skySword(x, z, 4, r * 0.8, mult * 0.5, 0.45, { debt }));
-      if (this.s.mods.night !== 'stand') return;
+      if (mod !== 'stand') return;
       this.tasks.push(pulses(6, 1, () => {
         this.fx.ring(x, z, r, VIOLET, 0.5);
         this.near(x, z, r, (e) => this.hit(e, 1.2, { src: 'night', proc: 1, knock: 1, debt }));
@@ -667,6 +668,9 @@ export const Powers = (Base) =>
       if (this.boss?.riposte > 0) L.push({ id: 'riposte', name: 'Riposte', t: this.boss.riposte });
       else if (p.sure && p.sureT > 0) L.push({ id: 'attack', name: this.quiver ? 'Next shot is critical' : this.bell ? 'Next bell swing is critical' : 'Next sword swing is critical', t: p.sureT });
       if (this.st.thread && p.cleanT > 0) L.push({ id: 'star-key-dK2', name: 'Dodge refunded', n: '+1' });
+      if (this.s.job === 'gladiator') arenaBuffs(this, L);
+      this.quiver?.mastery?.buffs(L);
+      this.bell?.pathBuffs?.(L);
       signatureBuffs(this, L);
       if (p.roar > 0) L.push({ id: 'roar', name: this.quiver ? 'Focus' : this.bell ? 'Fervour' : 'Crowd’s Roar', t: p.roar });
       if (this.bell?.witness) L.push({ id: 'chain', name: 'False Witness', t: this.bell.curse.until - this.time });

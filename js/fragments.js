@@ -67,9 +67,9 @@ export function echo(g, a, face, x, z) {
   if (a.id === 'leap') {
     if (gem.eclipse) { x = a.x0; z = a.z0; }
     g.fx.decal('circle', x, z, { r: 3.5 * area, dur: 0.45, c: 0xac78ff });
-    g.after(0.45, () => g.boom(x, z, 3.5 * area, SKILLS.leap.mult * scale, { src: 'leap', proc: 1, credit: 'verse', debt: a.debt }));
+    g.after(0.45, () => g.boom(x, z, 3.5 * area, (a.leapPower ?? SKILLS.leap.mult) * scale, { src: 'leap', proc: 1, credit: 'verse', debt: a.debt }));
   } else {
-    const fork = g.s.mods.fissure === 'fork';
+    const fork = (a.mod === undefined ? g.s.mods.fissure : a.mod) === 'fork';
     g.after(0.42, () => {
       for (const offset of fork ? [-0.42, 0, 0.42] : [0]) {
         const f = face + offset, d = gem.eclipse ? 10 * area : 0;

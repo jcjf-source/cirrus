@@ -4,7 +4,7 @@ import { sfx, setOn, isOn, mix, setMix } from './audio.js';
 import { bindComfort, comfortMenu } from './comfort_panel.js';
 import { characters } from './characters.js';
 import { editControls } from './control_panel.js';
-import { huntName } from './hunting_skills.js';
+import { abilityName, actionAt } from './action_bar.js';
 import { openGuide } from './field_guide.js';
 import { openReport } from './report_book.js';
 import { saveWarnings } from './save_store.js';
@@ -55,7 +55,7 @@ function instructions(ui) {
   const { g } = ui, touch = ui.i.touch;
   const key = id => '<kbd>' + (id === 'menu' ? 'Esc' : ui.shortcut(id)) + '</kbd>';
   const move = touch ? 'Drag to move. Attacks aim automatically.' :
-    `Move with ${['up', 'left', 'down', 'right'].map(key).join(' ')}. Aim with the mouse. Hold left to ${g.quiver ? 'shoot or right for ' + huntName(g.s,'whirl') : g.bell ? 'swing the bell. Right-click for Pallbearer' : 'swing or right for Whirlwind'}.`;
+    `Move with ${['up', 'left', 'down', 'right'].map(key).join(' ')}. Aim with the mouse. Hold left to ${g.quiver ? 'shoot' : g.bell ? 'swing the bell' : 'swing'}. Right-click for ${abilityName(g.s, actionAt(g.s, 'whirl'))}.`;
   const resource = g.st.blood ? 'Blood Price spends life to cast skills.' :
     g.quiver ? (touch ? 'Arrow hits fill the Umbra ring around Shoot.' : 'Arrow hits refill the Umbra bar below your life.') :
     g.bell ? 'Bell hits refill Umbra. Every third swing that connects lights a mask. Red masks can only attack.' : touch ? 'Sword hits fill the Umbra ring around Attack.' : 'Sword hits refill the Umbra bar below your life.';

@@ -13,11 +13,13 @@ import { saveWarnings } from './save_store.js';
 import { AUTO_SLAM, GLEAM } from './combat_timing.js';
 import { firmament } from './firmament.js';
 import { skillPanel } from './skill_panel.js';
-import { techniqueOf, huntName } from './hunting_skills.js';
+import { abilityName, actionAt, barFor, positionOf } from './action_bar.js';
+import { practiceHint } from './path_coach.js';
+import { techniqueId } from './paths.js';
 import { maskGlyph } from './bell_icons.js';
 import { SOUL_LIMIT } from './penitent_skills.js';
 import { announceLevel, gearLabel, newSkill, pickupLabel, seenSkill, skillLabel } from './discovery.js';
-import { starPanel } from './star_panel.js';
+import { starRoom, pendingPlan } from './star_planner.js';
 import { characters } from './characters.js';
 import { wardrobe } from './wardrobe.js';
 import { trophyList } from './trophy_list.js';
@@ -130,9 +132,9 @@ const LESSONS = [
     when: (g) => g.bell ? g.bell.count === SOUL_LIMIT && !g.can('fissure') && g.fighting() :
       g.quiver ? g.quiver.count >= 2 && !g.can('fissure') : g.s.kills > 4 && !g.st.blood && g.p.um >= 25 && g.fighting(),
     done: (g) => g.quiver || g.bell ? g.p.act?.id === 'fissure' : !!D.SKILLS[g.p.act?.id],
-    say: ['Swings build Umbra. Tap Earthsplitter to spend it', 'Swings build Umbra. Press {fissure} or hold {whirl} to spend it'],
+    say: ['Swings build Umbra. Tap {name_fissure} to spend it', 'Swings build Umbra. Press {fissure} or hold {whirl} to spend it'],
     bow: ['Step back to tighten the chains, then tap {name_fissure}', 'Step back to tighten the chains, then press {fissure}'],
-    bell: ['Three masks lit. Tap Last Rites for two blasts', 'Three masks lit. Press {fissure} for two blasts'],
+    bell: ['Three masks lit. Tap {name_fissure} for two blasts', 'Three masks lit. Press {fissure} for two blasts'],
   },
   {
     id: 'volley',
@@ -140,8 +142,8 @@ const LESSONS = [
     on: '.t-whirl',
     when: (g) => (g.quiver || g.bell) && g.s.tips.l_skill && g.fighting() && !g.can('whirl'),
     done: (g) => !!(g.quiver || g.bell) && g.p.act?.id === 'whirl',
-    say: ['Tap {name_whirl} to plant three arrows', 'Press {whirl} or right click to plant three arrows'],
-    bell: ['Tap Pallbearer to call a shade for one soul', 'Press {whirl} or right click to call a shade for one soul'],
+    say: ['Tap {name_whirl} to plant three arrows', 'Press {whirl} to plant three arrows'],
+    bell: ['Tap {name_whirl} to call a shade for one soul', 'Press {whirl} to call a shade for one soul'],
   },
   {
     id: 'gear',
@@ -172,19 +174,19 @@ const CHOIR_LESSONS = [
     id: 'shade', on: '.t-whirl',
     when: g => g.bell.count === SOUL_LIMIT && !g.can('whirl'),
     done: g => g.bell.count < SOUL_LIMIT,
-    say: ['Tap Pallbearer to send one shade', 'Press {whirl} to spend a soul on a shade'],
+    say: ['Tap {name_whirl} to send one shade', 'Press {whirl} to spend a soul on a shade'],
   },
   {
     id: 'tithe', on: '.t-roar',
     when: g => g.bell.count === SOUL_LIMIT - 1 && !g.can('roar'),
     done: g => g.bell.red > 0 || g.bell.count < SOUL_LIMIT - 1,
-    say: ['Tap Blood Tithe for a red soul', 'Press {roar} to trade 25% life for a red soul'],
+    say: ['Tap {name_roar} for a red soul', 'Press {roar} to trade 25% life for a red soul'],
   },
   {
     id: 'rites', on: '.t-fissure',
     when: g => g.s.tips.l_shade && g.bell.count === SOUL_LIMIT && !g.can('fissure'),
     done: g => !g.bell.count,
-    say: ['Tap Last Rites for two blasts', 'Three masks lit. Press {fissure} for two blasts'],
+    say: ['Tap {name_fissure} for two blasts', 'Three masks lit. Press {fissure} for two blasts'],
   },
   {
     id: 'refill', on: '.t-attack',
@@ -363,6 +365,7 @@ export class UI {
     this.saveSignal();
     for (const b of $$('#ptabs button'))
       b.onclick = () => {
+        if (b.dataset.t !== 'stars' && pendingPlan(this, () => b.click())) return;
         this.tab = b.dataset.t;
         this.forging = false;
         this.pickSel();
@@ -451,19 +454,30 @@ export class UI {
   /* ---------- input ---------- */
   setControls(controls) {
     this.controls = controls;
+    this.controlBar = barFor(this.g.s);
+    // Keep button identity (cooldown mask, arrow count, touch listeners,
+    // buffered releases and hints) bound to the original skill.
+    for (const [i, id] of this.controlBar.entries()) {
+      const b = this.btn[id], slot = D.ORDER[i], [x, y, size] = TOUCH[slot];
+      b.dataset.position = slot;
+      b.style.setProperty('--x', x);
+      b.style.setProperty('--y', y);
+      b.style.setProperty('--s', size);
+      b.parentElement.insertBefore(b, this.btn.dodge);
+    }
     this.keyActions = keyMap(controls.keys);
     document.body.classList.toggle('left-pad', controls.left);
     this.frameBounds();
     for (const [id, b] of Object.entries(this.btn)) {
       const badge = b.querySelector('em.key');
       if (badge) badge.textContent = this.shortcut(id);
-      const name = this.g.quiver ? huntName(this.g.s,id) || (id === 'attack' && 'Shoot') : D.SKILLS[id]?.name;
-      b.title = (name || (this.g.bell && id === 'attack' ? 'Swing bell' : LABEL[id])) + ' · ' + controls.keys[id].filter(Boolean).map(keyText).join(' / ');
+      const name = abilityName(this.g.s, id) || (this.g.quiver && id === 'attack' && 'Shoot');
+      b.title = (name || (this.g.bell && id === 'attack' ? 'Swing bell' : LABEL[id])) + ' · ' + controls.keys[positionOf(this.g.s, id)].filter(Boolean).map(keyText).join(' / ');
     }
     this._ls = undefined;
   }
   shortcut(id) {
-    return keyText(this.controls.keys[id][0]);
+    return keyText(this.controls.keys[positionOf(this.g.s, id)][0]);
   }
   down(id, source) {
     const g = this.g;
@@ -511,6 +525,24 @@ export class UI {
     let sid = null,
       ox = 0,
       oy = 0;
+    // Pointer events send down/up for the first/last mouse button only.
+    // The edges of a chord arrive as moves, with button naming the change.
+    let canvasPointer = null;
+    const edge = (button, pressed) => {
+      if (button === 0) {
+        if (pressed) this.down('attack', 'mouse');
+        else this.up('attack', 'mouse');
+      } else if (button === 2) {
+        i.secondary = pressed;
+        if (pressed) {
+          this.rightAction = actionAt(this.g.s, 'whirl');
+          this.down(this.rightAction, 'mouse');
+        } else {
+          this.up(this.rightAction, 'mouse');
+          this.rightAction = null;
+        }
+      }
+    };
     v.addEventListener('pointerdown', (e) => {
       audioStart();
       if (this.walk?.camera.grab(e)) return;
@@ -528,8 +560,8 @@ export class UI {
       } else {
         this.setTouch(false);
         updateMouse(i, this.g, e, v);
-        if (e.button === 0) this.down('attack', 'mouse');
-        if (e.button === 2) this.down('whirl', 'mouse');
+        canvasPointer = e.pointerId;
+        edge(e.button, true);
       }
     });
     addEventListener('pointermove', (e) => {
@@ -554,7 +586,13 @@ export class UI {
         i.mx = l > 7 ? (dx / m) * (q > 0.85 ? m / Math.hypot(dx, dy) : 1) : 0;
         i.my = l > 7 ? (dy / m) * (q > 0.85 ? m / Math.hypot(dx, dy) : 1) : 0;
         this.walk?.camera.align();
-      } else if (e.pointerType === 'mouse') updateMouse(i, this.g, e, v);
+      } else if (e.pointerType !== 'touch') {
+        updateMouse(i, this.g, e, v);
+        if (e.pointerId === canvasPointer && (e.button === 0 || e.button === 2)) {
+          const pressed = !!(e.buttons & (e.button === 0 ? 1 : 2));
+          if (!pressed || e.target === v) edge(e.button, pressed);
+        }
+      }
     });
     const end = (e) => {
       if (e.pointerId === sid) {
@@ -562,9 +600,10 @@ export class UI {
         st.hidden = true;
         i.mx = i.my = 0;
       }
-      if (e.pointerType === 'mouse') {
-        if (e.button === 0 || e.type === 'pointercancel') this.up('attack', 'mouse');
-        if (e.button === 2 || e.type === 'pointercancel') this.up('whirl', 'mouse');
+      if (e.pointerId === canvasPointer) {
+        canvasPointer = null;
+        edge(0, false);
+        edge(2, false);
       }
     };
     addEventListener('pointerup', end);
@@ -603,12 +642,12 @@ export class UI {
         search.scrollIntoView({ block: 'start' });
         return;
       }
-      const action = this.keyActions.get(e.code);
+      const action = actionAt(this.g.s, this.keyActions.get(e.code));
       if (!action && e.code === 'KeyL' && this.walk) return this.walk.camera.toggle();
       if (!action && e.code === 'KeyH' && this.walk) return this.walk.toggleControls();
       if (e.code === 'Escape') {
         // An Escape that opens a native dialog must not dismiss it too.
-        if (this.walk) e.preventDefault();
+        if (this.walk || this.skyStudy) e.preventDefault();
         if (!$('#panel').hidden && (this.forging || this.tracking || this.fitting || this.buildBook)) $('#fb').click();
         else if (!$('#panel').hidden) this.close();
         else if (!$('#voyage').hidden) $('#stay').click();
@@ -659,7 +698,8 @@ export class UI {
       this.walk?.camera.stop();
       i.keys = {};
       i.mx = i.my = 0;
-      i.attack = i.whirl = false;
+      canvasPointer = this.rightAction = null;
+      i.attack = i.whirl = i.secondary = false;
       clearActions(this.g.p);
       this.held.attack.clear();
       this.held.whirl.clear();
@@ -819,7 +859,7 @@ export class UI {
       this.toast(knots ? 'Swing the bell at a gold knot first' : bellHints[why], 1400);
     }
     if (why === 'um') this.toast(this.g.quiver ? 'Hit foes with arrows to build Umbra' : this.g.bell ? 'Hit foes with the bell to build Umbra' : 'Not enough Umbra. Swing your sword to build it', 1200);
-    if (why === 'arrows') this.toast('Plant an arrow first to use ' + huntName(this.g.s, 'fissure'), 1200);
+    if (why === 'arrows') this.toast('Plant an arrow first to use ' + abilityName(this.g.s, 'fissure'), 1200);
     if (why === 'grapnel') this.toast('Plant an arrow at least a metre away for Grapnel', 1200);
     if (why === 'cage') this.toast('Iron Maiden will release its arrows after the crush', 1200);
     if (why === 'hp') this.toast('Too little blood left to pay for it', 1200);
@@ -909,6 +949,7 @@ export class UI {
     const trophy = trophyTarget(g.s);
     if (trophy) return g.s.trophyLost ? 'Trophy lost · Set still available' : 'Deathless · ' + D.baseName(trophy);
     if (objective?.comparing) return 'Move or attack to start';
+    if (objective?.rounds) return 'Round ' + objective.wave + '/' + objective.rounds + (g.practice.safe ? ' · Invulnerable' : '');
     if (objective?.drill) return g.practice.safe ? 'Practice · Invulnerable' : 'Practice';
     const route = routeStatus(g);
     if (route) return route;
@@ -936,6 +977,7 @@ export class UI {
       this.walk.update();
       return this.dodgeHud(p, st);
     }
+    if (this.controlBar !== barFor(s)) this.setControls(this.controls);
     const E = (this.els ??= {
         hp: $('.hp .v'),
         lag: $('.hp .lag'),
@@ -970,11 +1012,12 @@ export class UI {
       E.orbit.style.strokeDashoffset = 100 - v;
       this.set('_uf', v >= 100, (f) => $('#hud').classList.toggle('full', f));
     });
-    this.set('_x', Math.round((s.xp / D.xpFor(s.lvl)) * 100), (v) => {
+    this.set('_x', s.lvl >= D.LEVEL_CAP ? 100 : Math.round((s.xp / D.xpFor(s.lvl)) * 100), (v) => {
       E.xp.style.strokeDashoffset = 100 - v;
     });
     this.set('_l', s.lvl, (v) => {
       E.lvl.textContent = v;
+      $('#lvl').title = 'Level ' + v + (v >= D.LEVEL_CAP ? ' · Current cap' : '') + ' · Open Stars';
     });
     this.set('_p', s.pts, (v) => {
       $('#lvl').classList.toggle('pts', v > 0);
@@ -994,7 +1037,7 @@ export class UI {
     if (p.act) seenSkill(this, p.act.id);
     if (g.bell) {
       const { earned, red, count, progress: beats, cadence } = g.bell;
-      this.set('_souls', earned * 1000 + red * 100 + beats * 10 + cadence, () => {
+      this.set('_souls', `${earned}.${red}.${beats}.${cadence}.${techniqueId(s, 'fissure')}`, () => {
         const row = this.masks;
         for (let i = 0; i < SOUL_LIMIT; i++) {
           const svg = row.children[i], tick = row.children[i + SOUL_LIMIT];
@@ -1004,7 +1047,7 @@ export class UI {
           tick.hidden = i >= cadence;
         }
         const status = earned + ' ivory · ' + red + ' red · ' +
-          (count === SOUL_LIMIT ? 'Last Rites rings twice' : beats + '/' + cadence + ' hits towards a soul');
+          (count === SOUL_LIMIT ? techniqueId(s, 'fissure') ? abilityName(s, 'fissure') + ' ready' : 'Last Rites rings twice' : beats + '/' + cadence + ' hits towards a soul');
         row.setAttribute('aria-label', status);
         this.btn.fissure.setAttribute('aria-description', status);
         this.btn.fissure.classList.toggle('double-peal', count === SOUL_LIMIT);
@@ -1045,9 +1088,9 @@ export class UI {
       this.set('n' + id, lock ? 'Lv ' + k.lvl : cd > 0 && max > 1 ? Math.ceil(cd * max) : '', (v) => {
         b.querySelector('b').textContent = v;
       });
-      if (g.quiver) this.set('technique-' + id, techniqueOf(s, id), () => {
+      this.set('technique-' + id, techniqueId(s, id), () => {
         b.querySelector('.art').innerHTML = skillArt(id, s);
-        b.title = huntName(s,id) + ' · ' + this.controls.keys[id].filter(Boolean).map(keyText).join(' / ');
+        b.title = abilityName(s, id) + ' · ' + this.controls.keys[positionOf(this.g.s, id)].filter(Boolean).map(keyText).join(' / ');
         b.setAttribute('aria-label', skillLabel(s, id));
       });
       const dry = !g.canPay(id) || g.bell?.need(id, inReach) || (g.quiver && ((id === 'fissure' && !g.quiver.callable) ||
@@ -1143,15 +1186,18 @@ export class UI {
       now = g.rt || 0,
       dt = Math.min(0.1, now - (this.lessT ?? now));
     this.lessT = now;
-    if (g.fighting()) this.busyT = now;
+    const fighting = g.fighting();
+    if (fighting) this.busyT = now;
+    const playing = g.mode === 'play' && !g.cine && !g.paused && !g.p.dead && g.p.act?.id !== 'arrive';
     let L = null;
-    if (s.clears < 2 && g.mode === 'play' && !g.cine && !g.paused && !g.p.dead && g.p.act?.id !== 'arrive')
+    if (s.clears < 2 && playing)
       for (const q of g.bell && g.practice?.kit === 'choir' ? CHOIR_LESSONS : LESSONS) {
         if (s.tips['l_' + q.id] || (q.first && !s.first)) continue;
         if (q.done(g)) s.tips['l_' + q.id] = 1;
         else if (!L && q.when(g)) L = q;
       }
-    if (L && !this.speaking) {
+    if (playing && L?.id !== 'flask') L = practiceHint(g, this.speaking ? 0 : dt, fighting) || L;
+    if (L && !L.mentor && !this.speaking) {
       // said once and ignored is an answer too; only the first two insist
       this.told ??= {};
       this.told[L.id] = (this.told[L.id] || 0) + dt;
@@ -1160,10 +1206,14 @@ export class UI {
     this.set('_ls', L, () => {
       for (const n of $$('.look')) n.classList.remove('look');
       $('#hint').classList.toggle('show', !!L);
+      $('#hint').classList.toggle('mentor', !!L?.mentor);
       if (!L) return;
-      const lesson = g.quiver && L.bow || g.bell && L.bell || L.say;
+      const slot = L.on?.startsWith('.t-') && L.on.slice(3);
+      const lesson = !L.mentor && slot && techniqueId(s, slot)
+        ? [`Tap ${abilityName(s, slot)}`, `Press ${this.shortcut(slot)} to use ${abilityName(s, slot)}`]
+        : g.quiver && L.bow || g.bell && L.bell || L.say;
       $('#hint span').textContent = lesson[this.i.touch ? 0 : 1].replace(/\{(name_)?(\w+)\}/g,
-        (_, name, id) => name ? huntName(s, id) : this.shortcut(id));
+        (_, name, id) => name ? abilityName(s, id) : this.shortcut(id));
       if (L.on) $(L.on).classList.add('look');
     });
   }
@@ -1201,15 +1251,15 @@ export class UI {
   buffs() {
     const L = this.g.buffs(),
       box = $('#buffs'),
-      max = (this.buffMax ??= {});
-    this.set('_bf', L.map((b) => b.id + b.name).join(), () => {
+      max = (this.buffMax ??= {}), key = b => b.id + '|' + b.name;
+    this.set('_bf', L.map(key).join(), () => {
       box.innerHTML = L.map((b) => `<div title="${b.name}" aria-label="${b.name}">${b.boss ? bossArt(b.id) : buffArt(b.id)}<i></i><b></b></div>`).join('');
-      for (const k in max) if (!L.some((b) => b.id === k)) Reflect.deleteProperty(max, k);
+      for (const k in max) if (!L.some(b => key(b) === k)) Reflect.deleteProperty(max, k);
       document.body.classList.toggle('buffed', L.length > 0);
       this.buffWas = [];
     });
     L.forEach((b, i) => {
-      const full = b.t ? (max[b.id] = Math.max(max[b.id] || 0, b.t)) : 0,
+      const timer = key(b), full = b.t ? (max[timer] = Math.max(max[timer] || 0, b.t)) : 0,
         left = b.t ? Math.round((b.t / full) * 40) : 40,
         txt = b.n ?? (b.t ? Math.ceil(b.t) : ''),
         k = left + '|' + txt;
@@ -1615,6 +1665,7 @@ export class UI {
   }
   open(tab, reviewNew = false, item) {
     const g = this.g;
+    if (tab !== 'stars' && pendingPlan(this, () => this.open(tab, reviewNew, item))) return;
     if (this.walk) return this.walk.open();
     if (g.mode !== 'play' || g.leaving || !$('#voyage').hidden) return;
     audioStart();
@@ -1651,8 +1702,9 @@ export class UI {
     return true;
   }
   close() {
+    if (pendingPlan(this, () => this.close())) return;
     sfx('close');
-    this.starUndo = null;
+    this.skyStudy = this.starUndo = null;
     $('#panel').hidden = true;
     this.g.paused = false;
     this.finishReview();
@@ -1693,13 +1745,13 @@ export class UI {
     }
   }
   render() {
-    if (this.tab !== 'stars') this.starUndo = null;
+    if (this.tab !== 'stars') this.skyStudy = this.starUndo = null;
     for (const b of $$('#ptabs button')) {
       b.classList.toggle('on', b.dataset.t === this.tab);
       b.classList.toggle('dot', b.dataset.t === 'stars' && this.g.s.pts > 0 || b.dataset.t === 'arts' && newSkill(this.g.s));
       b.setAttribute('aria-current', b.dataset.t === this.tab ? 'page' : 'false');
     }
-    $('#pname').textContent = { gear: 'Gear', stars: 'The star chart', arts: 'Skills', menu: 'Paused' }[this.tab];
+    $('#pname').textContent = { gear: 'Gear', stars: 'Star chart', arts: 'Skills', menu: 'Paused' }[this.tab];
     $('#purse').innerHTML =
       this.tab === 'stars' ? `${glyph('stars')}<b>${this.g.s.pts}</b> to chart` : `${glyph('shard')}<b>${brief(this.g.s.shards)}</b>`;
     $('#panel').dataset.tab = this.tab;
@@ -2063,7 +2115,7 @@ export class UI {
 
   /* ---------- the star chart ---------- */
   stars() {
-    starPanel(this);
+    starRoom(this);
   }
 
   /* ---------- skills ---------- */
@@ -2089,6 +2141,8 @@ export class UI {
     const g = this.g;
     if (this.walk) return this.walk.open('map');
     if (g.mode !== 'play' || g.leaving) return;
+    if (pendingPlan(this, () => this.voyage(target, startRelit))) return;
+    this.skyStudy = this.starUndo = null;
     if (g.bossDead && !g.s.finished) {
       if (!$('#panel').hidden) this.close();
       this.toast('Collecting the ruler’s spoils…');

@@ -103,5 +103,6 @@ test('arrow navigation can reach every star from every starting point', () => {
   }
   assert.equal(starStep('root', 0, -1), 'e1');
   assert.equal(starStep('root', 0, 1), 'd1');
-  assert.equal(starStep('eK', 0, -1), 'eK');
+  assert.equal(starStep('eK', 0, -1), 'e17');
+  assert.equal(starStep('eC', 0, -1), 'eC');
 });

@@ -2,7 +2,8 @@
 // shared with the hero. Charting, refunds and skill changes stay in the draft.
 import { buildAt, planBuild, snapshot, validBuild, wearingBuild } from './loadouts.js';
 import { gearCheckpoint } from './inventory.js';
-import { savedPath } from './hunting_skills.js';
+import { savedPath } from './paths.js';
+import { savedBar } from './action_bar.js';
 
 const parts = ['gear', 'stars', 'skills'];
 
@@ -23,7 +24,7 @@ export function draftSection(hero, chart, build, part, fromCurrent = false) {
   const { gear, stars, skills } = available;
   const draft = {
     ...hero, gear: { ...gear.gear }, bag: [...gear.bag], parcel: [...gear.parcel],
-    talents: { ...stars.talents }, ...savedPath(hero, stars), pts: stars.pts, mods: { ...skills.mods },
+    talents: { ...stars.talents }, ...savedPath(hero, stars), pts: stars.pts, ...savedBar(skills), mods: { ...skills.mods },
     socket: skills.socket && { ...skills.socket }, tips: { ...hero.tips },
   };
   const intact = gearCheckpoint(hero), points = hero.pts;
@@ -37,7 +38,7 @@ export function draftSection(hero, chart, build, part, fromCurrent = false) {
     const choice = snapshot(draft, build.index, build.name);
     const next = { ...build };
     if (part === 'stars') Object.assign(next, { stars: choice.stars }, savedPath(hero, choice));
-    if (part === 'skills') Object.assign(next, { mods: choice.mods, socket: choice.socket });
+    if (part === 'skills') Object.assign(next, { mods: choice.mods, socket: choice.socket, ...savedBar(choice) });
     if (part === 'gear') next.gear = choice.gear;
     const check = planBuild(current, conquest, next, part);
     if (check.reason) return { reason: check.reason };

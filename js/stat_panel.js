@@ -1,8 +1,7 @@
 // Permanent stats and optional comparisons. The game stays paused behind
 // this dialog, with the selected item or preset still in place on return.
 import { ORDER, SKILLS, className } from './data.js';
-import { glyph, skillArt, itemArt } from './icons.js';
-import { huntIcon } from './hunt_icons.js';
+import { glyph, skillArt, itemArt, formArt } from './icons.js';
 import { heroSheet, statDelta, statText } from './sheet.js';
 import { skillPreview } from './skill_rules.js';
 import { islandItems } from './hold.js';
@@ -61,7 +60,8 @@ function skills(now, old, changes, focus, previousLabel) {
       s.mod !== ref.mod || unit(s) !== unit(ref) ||
       cost(s) !== cost(ref) || resource(s) !== resource(ref) || cadence(s) !== cadence(ref));
     if (changes && !changed) return '';
-    const single = s.duration ? 'Gain ' + s.restores + ' Umbra, 30% damage and 20% attack speed.' :
+    const single = s.many ? 'Roll ' + range(s) + ' for one ordinary arrow. With two or more, each averages ' + number(s.many) + '.' :
+      s.duration ? 'Gain ' + s.restores + ' Umbra, 30% damage and 20% attack speed.' :
       'Roll ' + range(s) + (s.repeat > 1 ? ' ' + s.unit : ' per hit') + (s.focus ?
         ' before Focus. Gain ' + s.restores + ' Umbra and ' + statText(s.focus, 's') + ' of Focus for 30% more damage and 20% faster shots.' : '.');
     const detail = s.mod ? k.mods.find(m => m.name === s.mod).text : '';
@@ -69,7 +69,7 @@ function skills(now, old, changes, focus, previousLabel) {
     const lines = [id === 'roar' ? 'roard' : 's_' + id, 'cd_' + id].flatMap(key =>
       (now.byKey[key] || []).map(r => ({ ...r, from: r.from + (key.startsWith('cd_') ? ' · cooldown reduction' : '') })));
     return `<details class="sheet-skill" ${id === focus ? 'open' : ''}><summary>
-      ${s.technique ? huntIcon(s.technique) : skillArt(id)}<span><b>${k.name}</b><small>${s.locked ? 'Level ' + k.lvl : s.mod || 'Original'}</small></span>
+      ${s.technique ? formArt(s.technique) : skillArt(id)}<span><b>${k.name}</b><small>${s.locked ? 'Level ' + k.lvl : s.mod || 'Original'}</small></span>
       <span><b>${value(s)} ${d}</b><small>${unit(s)}</small>${differentRoll && !d ? '<small>Roll ' + range(s) + '</small>' : ''}</span>
       <span class="sheet-cadence">${cost(s)} ${resource(s)} · ${cadence(s)}${focusLabel(s)}</span></summary>
       <div class="sheet-sources">${previous}<p>${single} ${detail}</p>
@@ -119,7 +119,8 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
         <button data-sheet="skills">Skills</button>
         <button data-sheet="powers">Powers</button>
       </div>
-      <p class="sheet-explain">${preset?.forge ? 'Compares the same outfit before and after these upgrades. No shards spent.' :
+      <p class="sheet-explain">${preset?.study ? 'Projected stats at level ' + compare.lvl + ' with the same equipment. Combat and your saved build stay unchanged.' :
+        preset?.forge ? 'Compares the same outfit before and after these upgrades. No shards spent.' :
         preset?.original ? 'Compared with this saved build before your edits. Your worn gear stays in place.' :
         g.draftName ? 'Using the draft of ' + g.draftName + '. Your active build stays the same.' :
         compare ? 'Compared with your current build. Nothing is equipped by this preview.' : 'Permanent bonuses only. Select a stat to see its sources.'}</p>

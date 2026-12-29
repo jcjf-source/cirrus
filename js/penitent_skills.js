@@ -1,5 +1,7 @@
 // The save, rebindable controls and equipment bonuses use the original six
 // slot IDs. Only the active book gives those slots a name and a behaviour.
+import { BELL_TECHNIQUES } from './bell_paths.js';
+
 export const PENITENT = {
   fissure: {
     action: 'rites', name: 'Last Rites', key: 'Q', lvl: 1, tags: ['Strike', 'Rite', 'Area'],
@@ -63,6 +65,7 @@ export const PENITENT = {
   },
 };
 
+for (const [id, art] of Object.entries(BELL_TECHNIQUES)) PENITENT[art.slot].mods.push({ ...art, id, technique: true });
 const slots = Object.fromEntries(Object.entries(PENITENT).map(([slot, skill]) => [skill.action, slot]));
 export const bellSlot = id => Object.hasOwn(slots, id) ? slots[id] : id;
 export const penitent = hero => hero?.job === 'penitent';

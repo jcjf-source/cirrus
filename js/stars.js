@@ -1,6 +1,8 @@
-// Six arms of thirteen stars around Duskborn. Each link is stored once and
+// Six arms of 52 stars around Duskborn. Each link is stored once and
 // can be followed in either direction. IDs and existing links are part of
 // saved builds. A keystone trades one advantage for another.
+import { extendChart } from './outer_stars.js';
+export { crownFor } from './outer_stars.js';
 import { bowText } from './hunting_skills.js';
 import { bellText } from './penitent_skills.js';
 export let ARMS = { c: 'The Brute', t: 'The Storm', e: 'The Eclipse', b: 'The Butcher', w: 'The Crowd', d: 'The Road' };
@@ -64,7 +66,7 @@ export let TALENTS = {
   pK: {
     name: 'One Perfect Blow', x: 118.7, y: 109.7, key: 1,
     text: 'The third swing of every combo deals 150% more damage. Only skills can score random critical hits',
-    st: { perfect: 1 }, to: [],
+    st: { perfect: 1.5 }, to: [],
   },
 
   e1: { name: 'Sip of Dusk', x: 70, y: 58, text: '+3 life on hit', st: { loh: 3 }, to: ['e2', 'e3'] },
@@ -204,12 +206,15 @@ export let TALENTS = {
 // Each class has its own effects at the ends of the same paths.
 const arena = { arms: ARMS, stars: TALENTS };
 const falconry = {
-  root: { name: 'The Falconer', text: 'Where every Huntsman begins.' },
+  root: { name: 'The Huntsman', text: 'Where every Huntsman begins.' },
   c3: { name: 'Straight Flight' }, c8: { name: 'Steel Nocks', text: '+25% damage on fully drawn third shots' },
   c11: { name: 'Whistle' },
   hK: { name: 'Deep Quiver', text: 'Keep five ordinary arrows for Recall instead of three. Your basic shots deal 20% less damage.', st: { quiver: 1 } },
   t3: { name: 'Under Cover', text: 'In Flight costs 40% less. Take 20% less damage while firing it.' },
-  t5: { name: 'Hungry Bow' }, pK: { name: 'One Perfect Shot' },
+  t5: { name: 'Hungry Bow' }, pK: {
+    name: 'One Perfect Shot', st: { perfect: .4 },
+    text: 'The third shot of every combo deals 40% more damage. Only skills can score random critical hits.',
+  },
   b3: { name: 'Trapper' }, b9: { name: 'Twist the Barb' },
   w1: { name: 'Far Sight', text: 'Focus lasts 25% longer' }, w6: { name: 'Steady Hand' },
   wK: { name: 'The King’s Favourite', text: 'Deal 15% more damage during Focus and 10% less outside it. Kills and perfect dodges extend Focus by 1 second, up to 12 seconds remaining' },
@@ -220,6 +225,10 @@ const vestments = {
   c3: { name: 'Consecration' }, c8: { name: 'Bronze Tongue' },
   c11: { name: 'Rest in Peace', text: 'Last Rites costs 5 less Umbra. Its second blast deals 25% more damage.', st: { less_fissure: 5, secondKnell: 1 } },
   t3: { name: 'Shoulder the Weight', text: 'Pallbearer costs 40% less Umbra. Take 20% less damage while calling the shade.' },
+  pK: {
+    name: 'One Perfect Toll', st: { perfect: .9 },
+    text: 'The third swing of every combo deals 90% more damage. Only skills can score random critical hits.',
+  },
   t5: { name: 'Swinging Chain' }, t8: { name: 'Bearer’s Burden' },
   e11: { name: 'After the Service' },
   b3: { name: 'Oathbreaker' }, b9: { name: 'Twist the Chain' },
@@ -233,6 +242,9 @@ const vestments = {
 const chart = (text, changes) => Object.fromEntries(Object.entries(TALENTS).map(([id, node]) =>
   [id, { ...node, text: text(node.text), ...changes[id] }]));
 const bowStars = chart(bowText, falconry), bellStars = chart(bellText, vestments);
+extendChart(arena.stars, 'gladiator');
+extendChart(bowStars, 'huntsman');
+extendChart(bellStars, 'penitent');
 const bowArms = { ...ARMS, c: 'The Quiver', t: 'The Flight', b: 'The Trapper', w: 'The Court' };
 const bellArms = { ...ARMS, c: 'The Bell', t: 'The Bearers', b: 'The Witness', w: 'The Tithe', d: 'The Procession' };
 export function dressStars(job) {
@@ -260,7 +272,7 @@ export function starArm(k) {
 // Follow links in both directions. Starting at the destination makes ties
 // depend on the map itself, never the order stars were bought or loaded.
 // A route contains only stars still to buy, in purchase order.
-export function starPath(talents, target) {
+export function starPath(talents, target, skipKeys = false) {
   if (!Object.hasOwn(TALENTS, target) || talents[target]) return [];
   const queue = [target], toward = new Map([[target, null]]);
   for (const k of queue) {
@@ -270,7 +282,7 @@ export function starPath(talents, target) {
         for (let step = k; step; step = toward.get(step)) path.push(step);
         return path;
       }
-      if (toward.has(next)) continue;
+      if (toward.has(next) || TALENTS[next].crown || (skipKeys && TALENTS[next].key)) continue;
       toward.set(next, k);
       queue.push(next);
     }
@@ -302,7 +314,7 @@ function tradeRoute(before, target, cuts, maxPoints) {
     seen.set(k, path.length);
     for (const next of starNear(k)) {
       if (next === 'root') return path;
-      if (path.length >= maxPoints || cuts.has(next) || (TALENTS[next].key && !before[next])) continue;
+      if (path.length >= maxPoints || cuts.has(next) || ((TALENTS[next].key || TALENTS[next].crown) && !before[next])) continue;
       if (seen.get(next) <= path.length + 1) continue;
       pending.push({ k: next, path: [next, ...path], added: added + (before[next] ? 0 : 1) });
     }
@@ -336,9 +348,9 @@ export function tradeStars(hero, target, release = []) {
 // Preview the entire change, even if the player has too few points.
 // The confirmation and one-shot undo both require the original hero and
 // expected allocation. A save, build swap or level up cannot mint points.
-export function starPlan(hero, kind, target) {
+export function starPlan(hero, kind, target, skipKeys = false) {
   const before = hero.talents;
-  const keys = kind === 'route' ? starPath(before, target) :
+  const keys = kind === 'route' ? starPath(before, target, skipKeys) :
     kind === 'refund' ? starRefund(before, target) :
     kind === 'reset' ? Object.keys(before).filter(k => k !== 'root' && before[k]) : [];
   if (!keys.length) return null;
@@ -348,6 +360,21 @@ export function starPlan(hero, kind, target) {
     else delete after[k];
   }
   return changeStars(hero, kind, target, kind === 'route' ? keys : [], kind === 'route' ? [] : keys, after);
+}
+
+// Guides spend only unallocated points, never refund, and use the same
+// stale-plan and undo checks as a manually chosen route.
+export function guidePlan(hero, list) {
+  const after = { ...hero.talents }, gained = [];
+  for (const k of list) {
+    if (gained.length >= hero.pts) break;
+    if (after[k]) continue;
+    if (!starNear(k).some(n => after[n])) return null;
+    after[k] = 1;
+    gained.push(k);
+  }
+  if (!gained.length) return null;
+  return changeStars(hero, 'guide', gained.at(-1), gained, [], after);
 }
 
 function changeStars(hero, kind, target, gained, removed, after) {

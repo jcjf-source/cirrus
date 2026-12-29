@@ -20,6 +20,10 @@ import { cancelStair, stairAI } from './stairway_ai.js';
 import { WADE } from './lamplit.js';
 import { clearPanels, strikeScenery, swingTargets } from './partitions.js';
 import { trophyTarget } from './trophies.js';
+import { arenaContact, arenaGuard, arenaPerfect, arenaSwing, prepareArena, syncArena } from './arena_combat.js';
+import { arenaPreview } from './arena_paths.js';
+import { arenaLine, armTechnique, crossroads, hookTargets, ironTree, passage, retinue, standard, wheelCentre } from './arena_techniques.js';
+import { claimJudgement, flywheel, gateSwords, judge, warChoir } from './arena_crowns.js';
 
 // how much a creature resists being thrown, and how hard the sword bites when it meets it
 const WEIGHT = { cherub: 0.8, gardener: 1, maw: 1.8, graft: 1.5, porter: 1.6, wickrunner: 0.85, waxknight: 1.5, lampthief: 0.9, prefect: 1.1, page: 0.8, imp: 0.8, stall: 2.4, wisp: 0.55, choir: 0.8, votary: 1, candle: 1, weaver: 0.9, hart: 1.35, keeper: 1.5, runner: 0.8, sentinel: 1.5, solarius: 1.5, seraph: 1.1, bellbearer: 1.6, boss: 1.6 };
@@ -27,6 +31,8 @@ const FALL = ['Down you go', 'Mind the step', 'Long way down', 'Try flying', 'No
 
 export const Combat = (Base) =>
   class extends Base {
+    syncArena() { syncArena(this); }
+
     /* ---------- damage ---------- */
     // Scripted transitions have to survive both weapon hits and indirect damage.
     // Report only the part that landed to leech, secondary effects and the HUD.
@@ -61,7 +67,8 @@ export const Combat = (Base) =>
       if (p.roar > 0) d *= 1.3;
       if (crit) d *= 1.5 + s.critd;
       if (e.vuln > 0) d *= e.kind === 'boss' ? 1.5 : 1.35;
-      else if (e.dreadUntil > this.time || this.bell?.perjury(e)) d *= 1.35;
+      else if (this.bell?.perjury(e)) d *= 1.35;
+      else if (e.dreadUntil > this.time) d *= 1.2;
       if (e.broke > 0) d *= 1.25;
       if (s.execute && e.hp < e.max * 0.3) d *= 1 + s.execute;
       d = Math.max(1, o.floor || 0, Math.round(d * this.dealt(e, o)));
@@ -70,6 +77,10 @@ export const Combat = (Base) =>
       if (!d) return;
       // A repeated strike meets its own target's guard exactly once.
       if (o.bellSwing) this.bell.connect(o.bellSwing, e, swingPower);
+      if (o.arena) arenaContact(this, o.arena, e);
+      if (o.judgement) judge(this, o.judgement, e);
+      if (p.arena?.attempt?.judgement && (o.arena?.id === 'attack' || (o.src === 'execute' && o.floor)))
+        claimJudgement(this, e);
       this.report?.strike(this.s, e, d, crit, o, s, p, lowTarget);
       if (o.gem) fragmentHit(this, e, o.gem);
       e.flash = 1;
@@ -431,10 +442,12 @@ export const Combat = (Base) =>
       if (this.practice?.fixedLevel) return;
       const s = this.s;
       if (this.report?.spoils) this.report.spoils.xp += v;
+      if (s.lvl >= D.LEVEL_CAP) return;
       s.xp += v;
-      while (s.xp >= D.xpFor(s.lvl) && s.lvl < 40) {
+      while (s.xp >= D.xpFor(s.lvl) && s.lvl < D.LEVEL_CAP) {
         s.xp -= D.xpFor(s.lvl);
         s.lvl++;
+        if (s.lvl === D.LEVEL_CAP) s.xp = 0;
         s.pts++;
         this.stats();
         if (!this.p.dead) this.p.hp = this.st.life;
@@ -458,11 +471,14 @@ export const Combat = (Base) =>
         if (p.act?.id === 'dodge' && p.act.t < 0.26) this.perfect();
         return false;
       }
-      if (this.practice?.safe || this.slip()) return false;
+      const safe = this.practice?.safe;
+      if (!safe && this.slip()) return false;
       const s = this.st;
       const boss = telegraph === 'boss' && this.boss;
       const power = boss && boss.dmg > 0 ? d / boss.dmg : 0;
       const lethal = boss && D.lethalMove(boss.who, move);
+      const guard = p.arena && d > 0 && !lethal && !src?.self && !src?.omen ? arenaGuard(this) : 1;
+      if (safe) return false;
       d *= D.telegraphScale(telegraph, this.s.first);
       const raw = lethal ? Math.max(s.life, d) : boss ? D.bossImpact(d, s.life, power) : d;
       if (lethal) d = raw;
@@ -472,7 +488,7 @@ export const Combat = (Base) =>
         if (p.act?.id === 'whirl' && s.stormeye) d *= 0.8;
         if (s.eclipse && lowLife(s, p)) d *= 0.8;
         if (leaping(p)) d *= 0.5;
-        d = this.taken(d);
+        d = this.taken(d * guard);
       }
       // A ward can absorb a whole blow. The minimum one life applies
       // only to damage that gets through. Contact still triggers thorns.
@@ -532,6 +548,7 @@ export const Combat = (Base) =>
       if (p.act.clean || p.cleanT > 0) return;
       if (this.report?.result === 'live') this.report.perfects++;
       p.act.clean = true;
+      if (p.arena) arenaPerfect(this);
       p.cleanT = 0.9;
       p.inv = Math.max(p.inv, 0.5);
       sureSwing(p);
@@ -562,6 +579,7 @@ export const Combat = (Base) =>
       clearActions(this.p);
       this.report?.stop('death', this.s);
       const p = this.p;
+      p.arena = p.standard = null;
       p.hp = 0;
       p.dead = 1;
       if (trophyTarget(this.s) && !this.s.trophyLost) {
@@ -615,6 +633,7 @@ export const Combat = (Base) =>
       p.hp = this.st.life;
       p.um = 50;
       p.dead = 0;
+      this.syncArena();
       p.inv = 2;
       p.flasks = 3;
       p.act = null;
@@ -694,6 +713,7 @@ export const Combat = (Base) =>
       // A late execution holds the opening for its own wind-up. On a
       // successful cancel, remove only that extension on the world clock.
       const interrupted = p.act;
+      if (interrupted?.guardFx) this.fx.kill(interrupted.guardFx);
       if (interrupted?.id === 'execute' && !interrupted.fired && interrupted.extension > 0 && !interrupted.tgt.dead)
         interrupted.tgt.broke = Math.max(0, interrupted.tgt.broke - interrupted.extension);
       if (this.report?.result === 'live') this.report.dodges++;
@@ -704,6 +724,8 @@ export const Combat = (Base) =>
         m = Math.hypot(i.mx, i.my) > 0.2,
         a = m ? Math.atan2(i.mx, i.my) : this.hero.face;
       p.act = { id: 'dodge', t: 0, dur: 0.44, a, x0: p.x, z0: p.z };
+      if (!p.arena) this.syncArena();
+      if (p.arena) prepareArena(this, p.act);
       p.inv = Math.max(p.inv, 0.38);
       this.hero.face = a;
       this.hero.spin = 0;
@@ -742,6 +764,7 @@ export const Combat = (Base) =>
         s = this.st,
         sp = (1 + s.aspd) * (p.roar > 0 ? 1.2 : 1),
         k = D.SKILLS[id];
+      if (!p.arena) this.syncArena();
       if (id === 'attack') {
         if (this.quiver) return this.quiver.start(id, sp, false);
         const candidates = swingTargets(this),
@@ -756,6 +779,7 @@ export const Combat = (Base) =>
         const n = p.comboT > 0 ? p.combo : 0,
           dur = (n === 2 ? 0.66 : 0.5) / sp;
         p.act = { id, n, t: 0, dur, at: n === 2 ? 0.53 : 0.4, fired: false, tgt: t, face: t0 };
+        if (p.arena) prepareArena(this, p.act);
         h.play('swing' + n, dur);
         p.combo = (n + 1) % 3;
         p.comboT = dur + 0.6 + (s.combo || 0);
@@ -782,6 +806,7 @@ export const Combat = (Base) =>
       }
       // A Debt Remembered belongs to this cast, including delayed
       // impacts. A later cast must neither cancel it nor borrow it.
+      if (p.act?.guardFx) this.fx.kill(p.act.guardFx);
       if (this.bell) return this.bell.start(id, sp);
       const debt = s.myth.debt && p.um >= 99;
       if (this.quiver) return this.quiver.start(id, sp, debt);
@@ -803,7 +828,7 @@ export const Combat = (Base) =>
       }
       if (id === 'leap') {
         let tx, tz;
-        const R = 9,
+        const R = s.narrowGate ? 5 : 9,
           i = this.in,
           t = this.target(R + 1);
         if (!i.touch && i.ground) {
@@ -830,7 +855,7 @@ export const Combat = (Base) =>
         h.play('throw', CHAIN_CAST);
       }
       if (id === 'roar') {
-        p.act = { id, t: 0, dur: 0.62, at: 0.42 };
+        p.act = { id, t: 0, dur: 0.62, at: 0.42, restores: roarGain(s) };
         h.play('roar', 0.62);
       }
       if (id === 'night') {
@@ -840,6 +865,10 @@ export const Combat = (Base) =>
         p.inv = Math.max(p.inv, 0.5);
       }
       if (debt) p.act.debt = true;
+      if (p.arena) {
+        prepareArena(this, p.act);
+        armTechnique(this, p.act);
+      }
       armFragment(this.s, p.act);
       this.onSkill(id);
     }
@@ -923,6 +952,7 @@ export const Combat = (Base) =>
         h = this.hero;
       const extension = Math.max(0, 1.2 - e.broke);
       p.act = { id: 'execute', t: 0, dur: 0.72, at: 0.53, fired: false, tgt: e, extension };
+      if (p.arena) prepareArena(this, p.act);
       p.inv = Math.max(p.inv, 0.95);
       p.combo = 0;
       e.broke += extension;
@@ -939,9 +969,10 @@ export const Combat = (Base) =>
         s = this.st,
         f = h.face,
         ar = 1 + s.area,
-        md = this.s.mods[a.id],
+        md = a.mod === undefined ? this.s.mods[a.id] : a.mod,
         sx = Math.sin(f),
         sz = Math.cos(f);
+      if (a.guardFx) this.fx.kill(a.guardFx);
       if (a.id === 'execute') {
         const e = a.tgt,
           x = p.x + sx * 1.7,
@@ -957,10 +988,11 @@ export const Combat = (Base) =>
         sfx('execution', 1, this.pan(x));
         if (e && !e.dead) {
           // Life scales fractionally, so round the promised minimum up.
-          this.hit(e, 5, { crit: true, src: 'execute', knock: 16, lift: 5, floor: Math.ceil(e.max * 0.4) });
+          this.hit(e, 5, { crit: true, src: 'execute', arena: a.school && a, knock: 16, lift: 5, floor: Math.ceil(e.max * 0.4) });
           e.broke = 0;
         }
         this.near(x, z, 3, (f) => f !== e && this.hit(f, 1.6, { src: 'execute', knock: 11, lift: 5 }));
+        if (a.school) arenaSwing(this, a, x, z);
         p.um = Math.min(100, p.um + 25);
         return;
       }
@@ -975,11 +1007,12 @@ export const Combat = (Base) =>
           strikeScenery(this, p.x, p.z, rg - 0.3, f);
           this.near(p.x, p.z, rg - 0.3, (e) => {
             if (Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 1.45 || Math.hypot(e.x - p.x, e.z - p.z) < e.r + 0.7) {
-              this.hit(e, 1, { crit, motion, sw: 1, side: a.n ? -1 : 1, knock: 4.2, bellSwing: this.bell && a });
+              this.hit(e, 1, { crit, motion, sw: 1, side: a.n ? -1 : 1, knock: 4.2, bellSwing: this.bell && a, arena: a.school && a });
               n++;
             }
           });
           this.bell?.finishSwing(a, p.x, p.z, rg - .3);
+          if (a.school) arenaSwing(this, a, p.x + sx * 1.6, p.z + sz * 1.6);
         } else {
           if (this.report?.result === 'live') {
             this.report.slams++;
@@ -1000,17 +1033,18 @@ export const Combat = (Base) =>
           this.post.wave(x, 0.3, z, 0.55 + pw * 0.45, this.cam);
           this.camKick(sx, sz, 0.3);
           this.near(x, z, r, (e) => {
-            this.hit(e, 1.75 + pw * 1.25, { crit, motion, charged: pw === 1, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75, bellSwing: this.bell && a });
+            this.hit(e, 1.75 + pw * 1.25, { crit, motion, charged: pw === 1, knock: 13 + pw * 5, lift: 4.6 + pw * 1.2, sw: 1.75, bellSwing: this.bell && a, arena: a.school && a });
             n++;
           });
           if (s.myth.daybreak && !this.bell) this.fissure(f, 0.5, p.x, p.z, undefined, 'daybreak');
           this.bell?.finishSwing(a, x, z, r);
+          if (a.school) arenaSwing(this, a, x, z);
         }
         if (n) p.um = Math.min(100, p.um + (9 + Math.min(4, n - 1) * 2.5) * (1 + s.gain));
       }
-      if (a.id === 'fissure') {
+      if (a.id === 'fissure' && !(a.school && arenaLine(this, a, f, strikeScenery))) {
         for (const d of md === 'fork' ? [-0.42, 0, 0.42] : [0])
-          this.fissure(f + d, md === 'fork' ? FORK_SCALE : 1, p.x, p.z, a.gem, undefined, a.debt);
+          this.fissure(f + d, md === 'fork' ? FORK_SCALE : 1, p.x, p.z, a.gem, undefined, a.debt, a);
         echo(this, a, f, p.x, p.z);
         if (md === 'after') {
           const x = p.x,
@@ -1018,12 +1052,14 @@ export const Combat = (Base) =>
           this.after(0.6, () => this.fissure(f, 0.7, x, z, undefined, undefined, a.debt));
         }
       }
-      if (a.id === 'chain') this.chain(f, md, a.gem, a.debt);
+      if (a.id === 'chain') this.chain(f, md, a);
       if (a.id === 'roar') {
         sfx('roar');
         p.roar = roarTime(s);
         p.roarMod = md;
-        p.um = Math.min(100, p.um + roarGain(s));
+        if (md === 'standard') standard(this);
+        else p.standard = null;
+        p.um = Math.min(100, p.um + (a.restores ?? roarGain(s)));
         this.shake(0.6);
         this.fx.roar(p.x, p.z, 8);
         this.near(p.x, p.z, 8, (e) => {
@@ -1035,12 +1071,12 @@ export const Combat = (Base) =>
           if (md === 'dread') {
             // The Roar weakens a boss without faking a scripted opening
             // (which can also disable its shield or stop its movement).
-            if (e.kind === 'boss') e.dreadUntil = this.time + 8;
-            else e.vuln = 8;
+            e.dreadUntil = this.time + 8;
             this.num(e, 'Dread', 'dot');
           }
         });
       }
+      if (a.id === 'roar' && a.school) warChoir(this, a);
       if (a.id === 'night') {
         const i = this.in,
           t = this.target(12);
@@ -1058,7 +1094,9 @@ export const Combat = (Base) =>
           z = p.z + sz * 5;
         }
         a.impact = { x, z };
-        if (md === 'rain') {
+        if (md === 'crossroads') crossroads(this, a);
+        else if (md === 'retinue') retinue(this, a);
+        else if (md === 'rain') {
           const L = this.foes.filter((e) => !e.dead && Math.hypot(e.x - p.x, e.z - p.z) < 13).sort(() => Math.random() - 0.5);
           for (let k = 0; k < 7; k++)
             this.after(k * 0.13, () => {
@@ -1091,7 +1129,8 @@ export const Combat = (Base) =>
       }
       this.onFire(a);
     }
-    skySword(x, z, size, r, mult, fall, { debt, credit } = {}) {
+    skySword(x, z, size, r, mult, fall, { debt, credit, mod, school, judgement, proc } = {}) {
+      if (school && school.attempt !== this.p.arena?.attempt) return;
       const g = new T.Group();
       for (const c of this.hero.sword.children) {
         const m = new T.Mesh(c.geometry, c.material.type === 'MeshBasicMaterial' ? glowMat(1.15) : pbr({}, 'metal'));
@@ -1099,7 +1138,7 @@ export const Combat = (Base) =>
       }
       g.rotation.set(Math.PI, rand(TAU), 0.12);
       g.scale.setScalar(size);
-      const stay = size > 4 && this.s.mods.night === 'stand' ? 5.6 : 0,
+      const stay = size > 4 && mod === 'stand' ? 5.6 : 0,
         dur = fall + 0.75 + stay,
         big = size > 4;
       this.fx.nightfall(x, z, r, fall, big);
@@ -1118,10 +1157,11 @@ export const Combat = (Base) =>
         for (const m of g.children) m.material.color.setScalar(s < fall + 0.06 ? 0.02 : m.material.type === 'MeshBasicMaterial' ? 1.15 : 1);
         if (k >= 1 && !done) {
           done = true;
+          if (school && school.attempt !== this.p.arena?.attempt) return;
           this.fx.nightLand(x, z, r, big);
-          this.boom(x, z, r, mult, { src: 'night', debt, credit, knock: big ? 12 : 5, stun: big ? 1 : 0.3 });
+          this.boom(x, z, r, mult, { src: 'night', debt, credit, judgement, proc, knock: big ? 12 : 5, stun: big ? 1 : 0.3 });
           if (big) {
-            this.onNight(x, z, r, mult, debt);
+            this.onNight(x, z, r, mult, debt, mod);
             this.shake(1.1);
             this.freeze = 0.13;
             this.post.kick = 1;
@@ -1132,7 +1172,7 @@ export const Combat = (Base) =>
         }
       });
     }
-    fissure(f, mult, x = this.p.x, z = this.p.z, gem, credit, debt) {
+    fissure(f, mult, x = this.p.x, z = this.p.z, gem, credit, debt, arena) {
       const sx = Math.sin(f),
         sz = Math.cos(f),
         L = 10 * (1 + this.st.area),
@@ -1156,36 +1196,32 @@ export const Combat = (Base) =>
         this.near(x + sx * d, z + sz * d, 1.35 * (1 + this.st.area), (e) => {
           if (!hit.has(e)) {
             hit.add(e);
-            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4, gem, credit, debt });
+            this.hit(e, D.SKILLS.fissure.mult * mult, { src: 'fissure', knock: 7.5, lift: 5.4, gem, credit, debt, arena });
           }
         });
         return d < L;
       });
     }
-    chainTargets(f, md) {
-      const p = this.p,
-        round = md === 'round',
-        R = (round ? 7 : 9.5) * (1 + this.st.area * 0.5);
-      let got = [];
-      this.near(p.x, p.z, R, (e) => {
-        if (round || Math.abs(angDiff(f, Math.atan2(e.x - p.x, e.z - p.z))) < 0.62 || Math.hypot(e.x - p.x, e.z - p.z) < 1.6) got.push(e);
-      });
-      if (got.length > 14) got = got.sort((a, b) => !!a.horde - !!b.horde || a.pd - b.pd).slice(0, 14);
-      return { round, R, got };
+    chainTargets(f, md, single) {
+      if (single === undefined && md === 'round' && this.st.lastHook) f = this.aim(undefined, false);
+      return hookTargets(this, f, md, single);
     }
-    chain(f, md, gem, debt) {
+    chain(f, md, cast) {
       sfx('chain');
-      const p = this.p, { round, R, got } = this.chainTargets(f, md);
+      const { gem, debt, single } = cast;
+      const p = this.p, targets = this.chainTargets(f, md, single);
+      if (md === 'irontree') return ironTree(this, cast, targets);
+      const { round, R, got } = targets;
       if (round) this.fx.chainSweep(p.x, p.z, f, R);
       if (!got.length && !round) this.fx.chainTo(p, p.x + Math.sin(f) * R, p.z + Math.cos(f) * R);
       got.forEach((e, i) => {
         this.fx.chainTo(p, e.x, e.z, e, got.length);
         this.after(CHAIN_TRAVEL, () => {
-          if (e.dead) return;
-          this.hit(e, D.SKILLS.chain.mult, { src: 'chain', knock: 0, stun: 0.8, gem, debt });
-          if (md === 'barbed' && !e.dead) {
-            e.bleed = 4;
-          }
+          if (e.dead || p.dead || this.p !== p || p.arena?.attempt !== cast.school?.attempt) return;
+          if (!this.hit(e, D.SKILLS.chain.mult * (single ? 3 : 1),
+            { src: 'chain', arena: cast, knock: 0, stun: 0.8, gem, debt })) return;
+          if (single && !e.dead) this.bleed(e);
+          else if (md === 'barbed' && !e.dead) e.bleed = 4;
           this.onCaught(e, md);
           if (e.kind === 'boss' || e.dead) return;
           const a = round ? Math.atan2(e.x - p.x, e.z - p.z) : f + (i - (got.length - 1) / 2) * 0.22;
@@ -1218,6 +1254,7 @@ export const Combat = (Base) =>
       recoverSkills(p, dt, this.cdOf('leap'), s.motion ? 2 : 1, this.dodgeRate());
       p.inv = Math.max(0, p.inv - dt);
       p.roar = Math.max(0, p.roar - dt);
+      if (p.standard && (!p.roar || p.standard.until <= this.time)) p.standard = null;
       p.comboT -= dt;
       if (p.streakT > 0 && (p.streakT -= dt) <= 0 && p.streak >= 8) {
         this.num(p, p.streak + ' in one breath', 'crit');
@@ -1317,16 +1354,20 @@ export const Combat = (Base) =>
           p.x = lerp(a.x0, a.x1, k);
           p.z = lerp(a.z0, a.z1, k);
           h.lift = Math.sin(Math.PI * k) * 3.3;
+          if (a.trace && !a.fired) passage(this, a);
           if (k >= 1 && !a.fired) {
             a.fired = true;
             h.lift = 0;
             const r = 3.5 * (1 + s.area);
-            this.boom(p.x, p.z, r, D.SKILLS.leap.mult, { src: 'leap', stun: 1.1, knock: 11, gem: a.gem, debt: a.debt });
+            a.leapPower = a.trace ? arenaPreview(a.mod).mult : D.SKILLS.leap.mult;
+            this.boom(p.x, p.z, r, a.leapPower, { src: 'leap', arena: a, credit: a.trace ? a.mod : undefined,
+              stun: 1.1, knock: 11, gem: a.gem, debt: a.debt });
             echo(this, a, h.face, p.x, p.z);
+            if (a.gate) gateSwords(this, a);
             this.onLand();
             this.freeze = 0.05;
             this.shake(0.6);
-            if (this.s.mods.leap === 'crater') {
+            if (a.mod === 'crater') {
               const x = p.x,
                 z = p.z;
               this.fx.pool(x, z, r, 4);
@@ -1337,12 +1378,14 @@ export const Combat = (Base) =>
           }
         } else if (a.id === 'whirl') {
           mv = this.worn('storm', 2) ? 1 : 0.82;
+          if (a.flywheel) mv *= .5;
           const spin = whirlTime(a, dt, i.whirl);
           this.pay('whirl', spin);
           h.spin += spin * 17 * (1 + s.aspd);
-          const grow = s.myth.grasp ? 1 + Math.min(0.6, a.t * 0.16) : 1,
-            r = 3.15 * (1 + s.area) * grow;
-          if (this.s.mods.whirl === 'pull')
+          const wheel = a.mod === 'wheel', centre = wheel ? wheelCentre(this) : p,
+            grow = s.myth.grasp ? 1 + Math.min(0.6, a.t * 0.16) : 1,
+            r = (wheel ? 2.15 : 3.15) * (1 + s.area) * grow;
+          if (a.mod === 'pull')
             this.near(p.x, p.z, r + 4, (e) => {
               if (e.kind === 'boss' || (e.kind === 'hart' && e.st === 'charge')) return;
               const dx = p.x - e.x,
@@ -1353,18 +1396,26 @@ export const Combat = (Base) =>
                 e.z += (dz / d) * 4.6 * spin;
               }
             });
-          this.fx.whirl(p.x, p.z, r, h.face + h.spin, h.edge);
+          this.fx.whirl(centre.x, centre.z, r, h.face + h.spin, wheel ? 0xffa7c7 : h.edge);
           if (whirlStrike(a, spin, whirlInterval(s, p.roar > 0))) {
             a.n++;
+            if (a.flywheel && a.n === 4) {
+              this.fx.ring(centre.x, centre.z, r, 0xffd478, .34);
+              this.num(p, 'Release', 'ward');
+            }
             sfx('greatspin', a.n);
-            strikeScenery(this, p.x, p.z, r);
-            this.near(p.x, p.z, r, (e) => this.hit(e, D.SKILLS.whirl.mult, { src: 'whirl', knock: this.s.mods.whirl === 'pull' ? 0 : 1.6, gem: a.gem, debt: a.debt }));
-            if (this.s.mods.whirl === 'blades' && a.n % 2 === 0) {
+            if (wheel && a.n % 2) this.fx.chainTo(p, centre.x, centre.z);
+            strikeScenery(this, centre.x, centre.z, r);
+            const power = wheel ? arenaPreview(a.mod).mult : D.SKILLS.whirl.mult;
+            this.near(centre.x, centre.z, r, e => this.hit(e, power, { src: 'whirl', arena: a,
+              credit: wheel ? a.mod : undefined, knock: a.mod === 'pull' ? 0 : 1.6, gem: a.gem, debt: a.debt }));
+            if (a.mod === 'blades' && a.n % 2 === 0) {
               const f0 = rand(TAU);
-              for (let k = 0; k < 3; k++) this.blade(f0 + (k * TAU) / 3, a.debt);
+              for (let k = 0; k < 3; k++) this.blade(f0 + (k * TAU) / 3, a);
             }
           }
           if ((!i.whirl && a.t >= WHIRL_TAP - 1e-9) || this.spent()) {
+            if (a.flywheel && a.n >= 4) flywheel(this, a, wheel ? centre : wheelCentre(this));
             a.dur = 0;
             h.stop();
             h.face += h.spin;
@@ -1558,12 +1609,13 @@ export const Combat = (Base) =>
       }
       return true;
     }
-    blade(f, debt) {
+    blade(f, cast) {
       const p = this.p,
         hit = new Set();
       let x = p.x + Math.sin(f) * 1.5,
         z = p.z + Math.cos(f) * 1.5;
       this.fx.add(null, 0.75, (t) => {
+        if (p.dead || this.p !== p || p.arena?.attempt !== cast.school?.attempt) return;
         const d = t * 11;
         const X = x + Math.sin(f) * d,
           Z = z + Math.cos(f) * d;
@@ -1571,7 +1623,7 @@ export const Combat = (Base) =>
         this.near(X, Z, 0.7, (e) => {
           if (!hit.has(e)) {
             hit.add(e);
-            this.hit(e, 0.7, { src: 'whirl', knock: 2, debt });
+            this.hit(e, 0.7, { src: 'whirl', knock: 2, arena: cast, gem: cast.gem, debt: cast.debt });
           }
         });
       });

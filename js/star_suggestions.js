@@ -13,7 +13,7 @@ export function suggestStars(hero, r) {
   if (!seen) return picks;
   function offer(k, why) {
     if (picks.length === 3 || used[k] || hero.talents[k]) return;
-    picks.push({ k, why: hero.job === 'huntsman' ? bowText(why) : penitent(hero) ? bellText(why) : why, cost: starPath(hero.talents, k).length });
+    picks.push({ k, why: hero.job === 'huntsman' ? bowText(why) : penitent(hero) ? bellText(why) : why, cost: starPath(hero.talents, k, true).length });
   }
   const bow = hero.job === 'huntsman';
   if (penitent(hero) && seen.souls >= 3) offer('dK', 'You spent ' + seen.souls + ' souls. Each could echo a bell strike for a quarter of your maximum life reserved.');

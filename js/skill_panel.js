@@ -1,13 +1,15 @@
 // Both the skill book and the chart lead to the same shared socket.
 import { NODES, REGIONS, realmsFor } from './atlas.js';
 import { sfx } from './audio.js';
-import { SKILLS, ORDER, realmById } from './data.js';
+import { SKILLS, ORDER, TALENTS, crownFor, realmById } from './data.js';
 import { newSkill, seenSkill, skillDescription } from './discovery.js';
 import { chooseFragment, compatible, FRAGMENTS, fragmentInfo, omenName } from './fragments.js';
 import { formArt, glyph, omenArt, skillArt } from './icons.js';
 import { syncLeap } from './loadouts.js';
-import { bindPath, pathButton } from './hunt_path_panel.js';
-import { huntsman } from './hunting_skills.js';
+import { bindPath, pathButton } from './path_panel.js';
+import { abilityName, barFor } from './action_bar.js';
+import { arrangeBar } from './bar_panel.js';
+import { starCrest } from './star_preview.js';
 import { openSheet, skillFacts } from './stat_panel.js';
 
 const $ = s => document.querySelector(s);
@@ -17,16 +19,16 @@ const binding = s => `${omenName(s.id)} · ${faceName(s.eclipse)} · ${SKILLS[s.
 
 function skills(ui, active) {
   const h = ui.g.s;
-  return `<div class="pick scroll" role="group" aria-label="Choose a skill">${ORDER.map(id => {
+  return `<div class="pick scroll" role="group" aria-label="Choose a skill">${barFor(h).map(id => {
     const k = SKILLS[id], locked = h.lvl < k.lvl, selected = id === active, gem = h.socket?.skill === id;
     const mod = k.mods.find(m => m.id === h.mods[id]), fresh = newSkill(h, id);
-    const label = [k.name, locked && 'Unlocks at level ' + k.lvl, fresh && 'New skill', mod?.name, gem && binding(h.socket)].filter(Boolean);
+    const label = [ui.shortcut(id), k.name, locked && 'Unlocks at level ' + k.lvl, fresh && 'New skill', mod?.name, gem && binding(h.socket)].filter(Boolean);
     return `<button data-k="${id}" class="${selected ? 'on' : ''} ${locked ? 'off' : fresh ? 'new-skill' : ''}"
         aria-label="${label.join(', ')}" aria-pressed="${selected}" title="${label.join(' · ')}">
-      <span class="art">${skillArt(id,h)}</span>
+      <span class="art">${skillArt(id,h)}</span><kbd>${ui.shortcut(id)}</kbd>
       ${locked ? `<span class="skill-level" aria-hidden="true">Lv ${k.lvl}</span>` : ''}
-      <span class="skill-caption"><span class="nm">${locked ? 'Lv ' + k.lvl : k.name}</span>
-      <small>${locked ? k.name : mod?.name || 'Original'}</small></span>
+      <span class="skill-caption"><span class="nm">${locked ? 'Lv ' + k.lvl : abilityName(h, id)}</span>
+      <small>${locked ? k.name : mod?.technique ? 'Replaces ' + k.name : mod?.name || 'Original'}</small></span>
       ${gem ? `<span class="skill-socket">${omenArt(h.socket.id)}</span>` : mod ? '<i></i>' : ''}
     </button>`;
   }).join('')}</div>`;
@@ -36,22 +38,24 @@ function forms(ui, id, draft) {
   const { s, st } = ui.g, k = SKILLS[id], locked = s.lvl < k.lvl;
   const tags = [...k.tags, !ui.i.touch && ui.shortcut(id)].filter(Boolean).join(' · ');
   const shape = k.mods.find(m => m.id === s.mods[id]);
-  const state = locked ? 'Unlocks at level ' + k.lvl : shape?.technique ? k.name + ' · Chain technique' : shape ? shape.name : 'Original form';
+  const state = locked ? 'Unlocks at level ' + k.lvl : shape?.technique ? 'Replaces ' + k.name : shape ? shape.name : 'Original form';
+  const crown = crownFor[id];
   const options = k.mods.filter(m => m.technique).concat(k.mods.filter(m => !m.technique));
-  const paths = !draft && huntsman(s) ? pathButton(s) : '';
+  const paths = !draft ? pathButton(s) : '';
   return `<div class="skill-forms ${locked ? 'off' : ''}">
     <div class="face"><span class="art">${skillArt(id,s)}</span>
       <div><small>${tags}</small><h3 id="skill-name" tabindex="-1">${shape?.technique ? shape.name : k.name}</h3>
         <p>${skillDescription(st, id, s.mods[id])}</p><b>${newSkill(s, id) ? 'New · ' : ''}${state}</b></div>
     </div>
     ${skillFacts(st, id, s.mods[id])}
-    <div class="skill-links">${paths}<button id="skill-fragment" class="quiet">${glyph('reliquary')}${s.socket ? binding(s.socket) : 'Visit the Reliquary'}</button></div>
-    <h4>${locked ? 'Preview forms' : 'Choose one form · Free to change'}</h4>
+    ${s.talents[crown] ? `<div class="skill-crown"><img src="${starCrest(crown)}" alt=""><span><b>${TALENTS[crown].name} · Crown</b>${TALENTS[crown].text}</span></div>` : ''}
+    <div class="skill-links">${paths}<button id="reorder" class="quiet" aria-haspopup="dialog">Arrange bar</button><button id="skill-fragment" class="quiet">${glyph('reliquary')}${s.socket ? binding(s.socket) : 'Visit the Reliquary'}</button></div>
+    <h4>${locked ? 'Preview abilities' : 'Swap ability'} <small>· ${k.name} slot</small></h4>
     <div class="mods">${options.map(m => {
       const on = s.mods[id] === m.id, art = formArt(m.id);
-      return `<button data-k="${id + m.id}" data-s="${id}" data-m="${m.id}" class="${on ? 'on' : ''} ${art ? 'illustrated' : ''} ${m.technique ? 'technique' : ''}"
+      return `${m === k.mods[0] ? '<h4>Modify ' + k.name + ' <small>· Use the base skill with one form</small></h4>' : ''}<button data-k="${id + m.id}" data-s="${id}" data-m="${m.id}" class="${on ? 'on' : ''} ${art ? 'illustrated' : ''} ${m.technique ? 'technique' : ''}"
         aria-pressed="${on}" ${locked ? 'disabled' : ''}>
-        ${art}<b>${m.technique ? '<small>Chain technique</small>' : ''}${m.name}</b><span>${on && m.tip || m.text}</span><em>${locked ? 'Lv ' + k.lvl : on ? 'Remove' : 'Choose'}</em>
+        ${art}<b>${m.technique ? '<small>Replacement</small>' : ''}${m.name}</b><span>${on && m.tip || m.text}</span><em>${locked ? 'Lv ' + k.lvl : on ? 'Restore' : m.technique ? 'Equip' : 'Choose'}</em>
       </button>`;
     }).join('')}</div>
   </div>`;
@@ -171,6 +175,7 @@ export function skillPanel(ui, { body = $('#pbody'), purse = $('#purse'), draft 
   body.innerHTML = skills(ui, id) +
     `<div class="scroll book">${forms(ui, id, draft)}${reliquary(g, id)}</div>`;
   bindPath(ui, body);
+  body.querySelector('#reorder').onclick = () => arrangeBar(ui, body, draft);
   if (!draft && !$('#panel').inert && newSkill(h, id)) {
     $('.pick .on').scrollIntoView({ block: 'nearest' });
     seenSkill(ui, id);
@@ -206,12 +211,12 @@ export function skillPanel(ui, { body = $('#pbody'), purse = $('#purse'), draft 
   };
   for (const b of $$('.pick button')) b.onclick = () => pick(b.dataset.k);
   $('.pick').onkeydown = e => {
-    const at = ORDER.indexOf(e.target.dataset.k);
+    const bar = barFor(h), at = bar.indexOf(e.target.dataset.k);
     const next = { ArrowLeft: at - 1, ArrowUp: at - 1, ArrowRight: at + 1, ArrowDown: at + 1, Home: 0, End: ORDER.length - 1 }[e.key];
     if (at < 0 || next === undefined || e.ctrlKey || e.altKey || e.metaKey) return;
     e.preventDefault();
     e.stopPropagation();
-    pick(ORDER[(next + ORDER.length) % ORDER.length]);
+    pick(bar[(next + bar.length) % bar.length]);
   };
   for (const b of $$('.mods button')) b.onclick = () => {
     const before = h.mods[id], mod = b.dataset.m;

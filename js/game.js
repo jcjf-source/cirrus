@@ -604,13 +604,11 @@ class Core {
     this.quiver?.clear();
     // place the player at the start of the current island
     this.build();
-    const st = this.stats();
     this.p = {
       x: 0,
       z: 2.5,
       vx: 0,
       vz: 0,
-      hp: st.life,
       // One opening volley, a step and a Recall cost 44 together.
       um: this.quiver ? 50 : 40,
       act: null,
@@ -636,6 +634,9 @@ class Core {
       streakT: 0,
       tapT: 0,
     };
+    // stats() also binds the current path to this player. Do that before
+    // the first HUD read and after replacing the previous voyage's player.
+    this.p.hp = this.stats().life;
     this.hero.face = -Math.PI / 2;
     this.hero.spin = 0;
     this.hero.lift = 0;
@@ -689,6 +690,9 @@ class Core {
   stats() {
     const s = (this.st = D.statsOf(this.s.gear, this.s.talents, this.s.lvl));
     if (this.bell) this.hero.fourth = !!s.fourth;
+    this.bell?.syncPath?.();
+    this.quiver?.syncPath?.();
+    this.syncArena?.();
     return s;
   }
   enter(i) {

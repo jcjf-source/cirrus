@@ -1,8 +1,10 @@
 // Skill seals belong to this visit. Only a real level-up creates one.
 // Loading another hero, a practice kit or a build never marks their skills new.
-import { ORDER, RARITY, SKILLS, SLOTS, setOf } from './data.js';
+import { RARITY, SKILLS, SLOTS, setOf } from './data.js';
 import { skillArt } from './icons.js';
-import { TECHNIQUES, techniqueOf, huntName, huntsman } from './hunting_skills.js';
+import { TECHNIQUES } from './hunting_skills.js';
+import { abilityName, barFor } from './action_bar.js';
+import { equippedArt } from './paths.js';
 import { roarGain, roarTime, skillPreview } from './skill_rules.js';
 import { PENITENT, bellText, penitent } from './penitent_skills.js';
 
@@ -16,7 +18,7 @@ export function newSkill(hero, id) {
 export function skillLabel(hero, id) {
   const skill = SKILLS[id];
   const state = hero.lvl < skill.lvl ? 'Unlocks at level ' + skill.lvl : newSkill(hero, id) && 'New skill';
-  const name = huntsman(hero) ? huntName(hero, id) : skill.name;
+  const name = abilityName(hero, id);
   return state ? name + ' · ' + state : name;
 }
 
@@ -63,6 +65,8 @@ export function pickupLabel(it, worn, stowed = false, match = false) {
 // The skill book describes the equipped form. The figures below it and
 // the short reminders in How to fight should agree on cost and duration.
 export function skillDescription(stats, id, mod) {
+  const replacement = SKILLS[id]?.mods.find(m => m.technique && m.id === mod);
+  if (replacement && (!SKILLS[id].action || SKILLS === PENITENT)) return replacement.text;
   if (SKILLS === PENITENT) {
     if (id === 'roar') {
       const time = roarTime(stats).toLocaleString('en-GB', { maximumFractionDigits: 2 });
@@ -160,13 +164,13 @@ export function fightActions(hero, stats, crown) {
     roar: 'Gain ' + roarGain(stats) + ' Umbra and strike faster and harder.',
     night: hero.mods.night === 'rain' ? 'Drop seven swords on nearby foes.' : 'Call down a giant sword after a delay.',
   };
-  for (const id of ORDER) {
+  for (const id of barFor(hero)) {
     const skill = SKILLS[id];
     if (hero.lvl < skill.lvl) continue;
     const s = skillPreview(stats, id, hero.mods[id]);
     const price = s.cost ? s.cost.toLocaleString('en-GB') + (s.life ? '% life' : ' Umbra') + (s.interval ? '/s' : '') : '';
     const cost = [price, s.souls].filter(Boolean).join(' + ') || 'Free';
-    const art = TECHNIQUES[techniqueOf(hero,id)];
+    const art = equippedArt(hero, id);
     rows.push({ id, name: art?.name || skill.name, hint: art?.text || how[id], cost });
   }
   return rows;

@@ -11,8 +11,14 @@ export function starFactor(s, p, w, e, hit, time) {
   if (s.eclipse && lowLife(s, p)) factor *= 1.4;
   if (s.darling) factor *= p.roar > 0 ? 1.15 : 0.9;
   if (s.payback && w.payback > time && (hit.src === 'fissure' || hit.src === 'leap')) factor *= 1.45;
+  if (s.ironFront && hit.src === 'fissure' && p.hp >= s.life * .75) factor *= 1.3;
+  if (s.wildWind && hit.src === 'whirl' && time - w.dodged < 3) factor *= 1.3;
+  if (s.lastRoad && hit.src === 'leap' && lowLife(s, p)) factor *= 1.65;
+  if (s.freshMeat && hit.src === 'chain' && e.bleed > 0) factor *= 1.4;
+  if (s.longNight && hit.src === 'night' && finishing(e)) factor *= 1.45;
   if (hit.sw) {
-    if (s.perfect && hit.sw > 1.5) factor *= 2.5;
+    if (s.curtainCall && p.roar > 0) factor *= 1.2;
+    if (s.perfect && hit.sw > 1.5) factor *= 1 + s.perfect;
     if (s.charged && hit.charged) factor *= 1 + s.charged;
     if (s.twist && e.bleed > 0) factor *= 1 + s.twist;
     if (s.lastdrop && p.flasks === 0) factor *= 1 + s.lastdrop;

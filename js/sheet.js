@@ -2,7 +2,7 @@
 // build. Never swap the live character just to get a comparison.
 import { SETS, ORDER, SKILLS, STAT, MYTHICS, TALENTS, itemLines, levelStats, statsOf, temperMul, armourAt, className, weaponName } from './data.js';
 import { SIGNATURES } from './spoils.js';
-import { huntsman, HUNT_PATHS, huntPath, huntRank, techniqueOf } from './hunting_skills.js';
+import { pathId, pathOf, pathRank, techniqueId } from './paths.js';
 import { fragmentInfo, omenName } from './fragments.js';
 import { DODGE_TIME, dodgeRate, flaskFactor, skillPreview } from './skill_rules.js';
 
@@ -71,11 +71,9 @@ function breakdown(hero, stats) {
 export function activePowers(hero, stats) {
   const rows = {};
   const add = (id, name, text) => { rows[id] = { name, text }; };
-  if (huntsman(hero)) {
-    const id = huntPath(hero), path = HUNT_PATHS[id];
-    path.talents.slice(0,huntRank(hero,id)).forEach(([name,text],i) =>
-      add('hunt.' + id + '.' + i, path.name + ' · ' + name, text));
-  }
+  const id = pathId(hero), path = pathOf(hero);
+  path.talents.slice(0, pathRank(hero)).forEach(([name, text], i) =>
+    add((hero.job === 'huntsman' ? 'hunt.' : 'path.') + id + '.' + i, path.name + ' · ' + name, text));
   for (const it of Object.values(hero.gear)) {
     if (it.signature) add('sig.' + it.signature, it.name, SIGNATURES[it.signature].text);
     if (it.myth) {
@@ -90,7 +88,7 @@ export function activePowers(hero, stats) {
   }
   for (const k of Object.keys(hero.talents)) {
     const t = TALENTS[k];
-    if (t.key || t.st?.stormeye || t.st?.payback || t.st?.moonlit || t.st?.footfall || t.st?.libation || t.st?.secondKnell ||
+    if (t.key || t.crown || t.conditional || t.st?.stormeye || t.st?.payback || t.st?.moonlit || t.st?.footfall || t.st?.libation || t.st?.secondKnell ||
         t.st?.secondwind || t.st?.deepcut || t.st?.lifeline || t.st?.rollgain || t.st?.toast || t.st?.roargain || t.st?.combo)
       add('star.' + k, t.name, t.text);
   }
@@ -106,7 +104,7 @@ export function heroSheet(hero, threat) {
   const skills = Object.fromEntries(ORDER.map(key => {
     const id = hero.mods[key], ability = SKILLS[key];
     return [key, { ...skillPreview(s, key, id), mod: ability.mods.find(m => m.id === id)?.name,
-      ...(huntsman(hero) && { technique: techniqueOf(hero,key) }),
+      technique: techniqueId(hero, key),
       locked: hero.lvl < ability.lvl }];
   }));
   const groups = {};
@@ -121,7 +119,7 @@ export function heroSheet(hero, threat) {
   row(offence, 'roll', 'Average weapon roll', (s.min + s.max) / 2, '', 'Includes flat damage and tempering, before percentage bonuses.');
   row(offence, 'inc', 'Damage bonus');
   row(offence, 'aspd', 'Attack speed bonus');
-  row(offence, 'crit', offence + ' critical chance', s.crit, '%', s.perfect ? 'One Perfect Blow removes random weapon criticals. Guaranteed criticals still work.' : 'Capped at 80%.');
+  row(offence, 'crit', offence + ' critical chance', s.crit, '%', s.perfect ? TALENTS.pK.name + ' removes random weapon criticals. Guaranteed criticals still work.' : 'Capped at 80%.');
   row(offence, 'skillcrit', 'Skill critical chance', s.skillcrit, '%', 'Direct skill hits only. Capped at 80%.');
   row(offence, 'critFactor', 'Critical multiplier', 1.5 + s.critd, '×');
   row(offence, 'echo', bow ? 'Double shot chance' : 'Double swing chance');

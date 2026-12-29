@@ -7,13 +7,22 @@ import { wearingBuild } from './loadouts.js';
 import { SIGNATURES } from './spoils.js';
 import { VoyageSpoils } from './voyage_spoils.js';
 import { StarRecord, starRows } from './star_record.js';
-import { HUNT, savedPath, TECHNIQUES } from './hunting_skills.js';
+import { HUNT, TECHNIQUES } from './hunting_skills.js';
+import { ARTS, PATHS, savedPath } from './paths.js';
+import { HUNT_CROWNS } from './outer_powers.js';
+import { ARENA_CROWNS } from './arena_paths.js';
+import { BELL_CROWNS } from './bell_paths.js';
+import { savedBar } from './action_bar.js';
 import { PENITENT } from './penitent_skills.js';
 
 const history = new WeakMap();
 export const reportsOf = hero => history.get(hero) || [];
 export const REPORT_LIMIT = 6;
+const titles = data => Object.fromEntries(Object.entries(data).map(([id, item]) => [id, item.name]));
+const crownNames = list => Object.fromEntries(Object.values(list).map(c => [Object.keys(c.st)[0], c.name]));
 const labels = {
+  ...crownNames(ARENA_CROWNS), ...crownNames(BELL_CROWNS),
+  ...titles(ARTS.gladiator), reprisal: 'Reprisal', harvest: 'Red Harvest', afterblade: 'Shade blade',
   blade: 'Sword swings', heavy: 'Heavy swings', execute: 'Executions', bleed: 'Bleeding', severance: 'Severance',
   effects: 'Other effects', slam: 'Wall impacts', shard: 'Shrapnel',
   borrowed: 'Borrowed Hands', link: 'Shared Suffering',
@@ -21,10 +30,11 @@ const labels = {
   thorns: 'Thorns', cascade: 'Tide bursts', echo: 'Sword echoes', riposte: 'Riposte',
   ...Object.fromEntries(MYTHICS.map(m => [m.id, m.name])),
 };
-const bowLabels = { blade: 'Bow shots', heavy: 'Third shots', echo: 'Bow echoes', daybreak: 'The Empty Perch',
+const bowLabels = { ...crownNames(HUNT_CROWNS), blade: 'Bow shots', heavy: 'Third shots', echo: 'Bow echoes', daybreak: 'The Empty Perch',
   links: 'Taut chains', sentence: 'Sentence', hawks: 'Spectral hawks', splitshot: 'Split the Reed',
-  ...Object.fromEntries(Object.entries(TECHNIQUES).map(([id, m]) => [id, m.name])) };
-const bellLabels = { blade: 'Bell swings', heavy: 'Heavy tolls', echo: 'Bell echoes', daybreak: 'The Bell Without a Tongue', fourth: 'The Fourth Voice' };
+  lockdown: 'Lockdown', whitehart: 'The White Hart', scissors: 'Scissor Shot', glove: 'On the Glove',
+  migration: 'Migration', ...titles(TECHNIQUES) };
+const bellLabels = { ...titles(ARTS.penitent), cantor: PATHS.penitent.cantor.name, bloodrelic: 'Blood Relic', inquisitor: PATHS.penitent.inquisitor.name, blade: 'Bell swings', heavy: 'Heavy tolls', echo: 'Bell echoes', daybreak: 'The Bell Without a Tongue', fourth: 'The Fourth Voice' };
 export const sourceName = id => SKILLS[id]?.name || (SKILLS === HUNT && bowLabels[id]) ||
   (SKILLS === PENITENT && bellLabels[id]) || labels[id] || labels.effects;
 export const outcomeName = { live: 'Under way', clear: 'Cleared', death: 'Defeated', left: 'Withdrew' };
@@ -51,7 +61,7 @@ function opening(hero, trial) {
   const pieces = Object.values(hero.gear);
   const b = hero.builds?.find(q => wearingBuild(hero, q));
   return {
-    name: b?.name || trial || hero.gear.sword.name, level: hero.lvl,
+    name: b?.name || trial || hero.gear.sword.name, job: hero.job, ...savedBar(hero), level: hero.lvl,
     equipment: pieces.map(it => ({ slot: it.slot, name: it.name, il: it.il, temper: it.temper || 0 })),
     stars: Object.keys(hero.talents).filter(k => k !== 'root' && hero.talents[k]),
     mods: { ...hero.mods }, ...savedPath(hero), socket: hero.socket ? { ...hero.socket } : null, patron: hero.patron,

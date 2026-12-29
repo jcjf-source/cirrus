@@ -53,7 +53,8 @@ test('the bell has its own six skills, 18 forms, equipment and descriptions', ()
   for (const [slot, skill] of Object.entries(PENITENT)) {
     assert.equal(bellSlot(skill.action), slot);
     assert.equal(bellSlot(slot), slot);
-    assert.equal(skill.mods.length, 3);
+    assert.equal(skill.mods.filter(m => !m.technique).length, 3);
+    assert.ok(skill.mods.some(m => m.technique));
     assert.equal(sourceName(slot), skill.name);
     icons.add(skillArt(slot));
     for (const m of skill.mods) {
@@ -63,7 +64,7 @@ test('the bell has its own six skills, 18 forms, equipment and descriptions', ()
     }
   }
   assert.equal(icons.size, 6);
-  assert.equal(forms.size, 18);
+  assert.equal(forms.size, 26);
   assert.equal(D.SLOTS.sword, 'Funeral bell');
   assert.match(D.itemLines(h.gear.sword)[0].text, /bell damage/);
   assert.equal(itemArt('sword'), skillArt('attack'));
