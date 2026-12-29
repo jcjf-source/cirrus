@@ -247,6 +247,9 @@ async function verify(page) {
   await page.click('#walk-name');
   await page.click('[data-tour-home]');
   await page.waitForSelector('#journey');
+  // If the form appears before the payload is parsed, a visitor can
+  // immediately pick a different starting place and submit again.
+  assert.ok(await page.evaluate(() => !!document.getElementById('journey').onsubmit));
   assert.equal(await page.evaluate(() => !!window.cirrus), false);
 }
 

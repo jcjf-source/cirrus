@@ -30,6 +30,9 @@
     $('preparing').classList.add('busy');
     $('load-status').textContent = 'Unpacking the palace';
     try {
+      // A fast click can arrive while the browser is reading the file.
+      if (document.readyState === 'loading')
+        await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
       const data = $('game-pack');
       const raw = decode(data.textContent);
       data.remove();
@@ -66,4 +69,5 @@
       $('load').classList.add('failed');
     }
   };
+  form.hidden = false;
 })();

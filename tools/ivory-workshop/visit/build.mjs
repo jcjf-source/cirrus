@@ -192,8 +192,10 @@ const output = [
   '<style>/* ' + license + ' */\n' + styles + '</style></head><body>',
   body,
   intro,
+  // Wire the entry form before the parser starts on the large payload.
+  '<script>' + source('start.js') + '</script>',
   '<script id="game-pack" type="application/octet-stream">' + bundle + '</script>',
-  '<script>' + source('start.js') + '</script></body></html>',
+  '</body></html>',
 ].join('\n');
 fs.writeFileSync(dest, output);
 console.log(
