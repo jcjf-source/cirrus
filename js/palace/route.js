@@ -98,7 +98,7 @@ export function plan(catalogue, slug) {
   street(sentries, nave, 15.2, 6);
   street(nave, seat, 15.2, 6);
   entry.guide = 'Follow the runner north to the empty chair';
-  nave.guide = 'The guard has its back to the throne';
+  nave.guide = 'Follow the gold stitching to the empty chair';
   seat.guide = 'Look back towards the doors · Parade west · Swords east';
 
   stage('west');
