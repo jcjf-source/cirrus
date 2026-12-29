@@ -372,7 +372,7 @@ const traced = (strokes, melt, full) => {
 };
 // One sheet of wax. `bed`: rows of places on the stone below it, from above to below; `amount(p, i, j)`: { deep, thick } there, in metres.
 // Where it ends its edge follows the strokes and not the net. `keep`: what part of its triangles is left when flat places are thinned out
-const sheet = (g, bed, amount, out, { keep = 0.32, tone = 1, hang = 0.8, rim = 0.58, folds = [0.7, 0.07], hue = [1, 0.95, 0.83], T = 1.7 } = {}) => {
+const sheet = (g, bed, amount, out, { keep = 0.25, tone = 1, hang = 0.8, rim = 0.58, folds = [0.7, 0.07], hue = [1, 0.95, 0.83], T = 1.7 } = {}) => {
   const rows = bed.length, cols = bed[0].length, at = (A, i, j) => A[max(0, min(rows - 1, i))][max(0, min(cols - 1, j))], slope = (A) => A.map((r, i) => r.map((p, j) => { const n = unit(cross(sub(at(A, i, j + 1), at(A, i, j - 1)), sub(at(A, i + 1, j), at(A, i - 1, j)))), o = typeof out === 'function' ? out(p) : out; return dot(n, o) < 0 ? n.map((v) => -v) : n; }));
   const N = slope(bed), Q = bed.map((r, i) => r.map((p, j) => amount(p, i, j))), W = bed.map((r, i) => r.map((p, j) => add(p, N[i][j], Q[i][j].thick * (1 - 0.55 * max(0, N[i][j][1]))))), M = slope(W);
   const P = [], nor = [], col = [], I = [], ids = new Map();
