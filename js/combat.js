@@ -1560,7 +1560,9 @@ export const Combat = (Base) =>
         v = Math.hypot(p.mx, p.mz),
         near = l > 1e-5 && !this.world.lock && this.world.rocksBy(p.x, p.z, 0.5);
       p.skirtT = (p.skirtT || 0) - dt;
-      const rock = near && near.find((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + 0.45);
+      // Flat faces already slide the player along the wall in clampPos.
+      // Steering around their bounding circles can pull them backwards along a rail.
+      const rock = near && near.find((s) => !s.constrain && Math.hypot(s.x - p.x, s.z - p.z) < s.r + 0.45);
       if (!rock) return (p.wedge = 0);
       // held between it and the edge of the island: no way through on this side, so back out and round by the other
       const gone = Math.hypot(p.x - (p.skX ?? 1e9), p.z - (p.skZ ?? 1e9));

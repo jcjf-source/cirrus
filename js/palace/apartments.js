@@ -235,6 +235,9 @@ export function apartments(s, p) {
       for (const t of BOTH) {
         banner(s, p, 7.5 * t, 9.893, 21.378 * d, d > 0 ? PI : 0, 0.817, true);
         light(s, p, 6.339 * t, 0, d * 18.701, 0.896);
+        // The brazier base meets the angled stall. Join the two faces
+        // so sliding along the rank cannot wedge a foot in the seam.
+        s.join(p, 7.31 * t, 18.701 * d, 1.88, 0.92);
       }
     }
   } else {

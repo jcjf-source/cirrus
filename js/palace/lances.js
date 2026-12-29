@@ -188,4 +188,7 @@ export function lances(s, p) {
   s.model(p, 'The matched lances', rest(), 0.284, 0, 5.649, PI, true, s.sheen);
   s.block(p, 0.284, 5.649, 9.456, 1.992, 0, 3.602);
   for (const d of BOTH) light(s, p, d * 5.873 + 0.216, 0, 5.471, 0.779);
+  // Close the strip behind the rest between the outer edges of
+  // the braziers. It has no entrance wide enough for the player.
+  s.join(p, 0.216, 8, 12.69, 6);
 }

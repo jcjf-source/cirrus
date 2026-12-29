@@ -260,5 +260,8 @@ export function standards(s, p) {
     light(s, p, d * 18.957, 0, 7.836, 1.093);
     light(s, p, d * 18.957, 0, -7.836, 0.967);
     pair(s, p, d * 20.445, -13.324, (-d * PI) / 2, { fine: false });
+    // The guard plinth backs onto the two piers of the north bay.
+    // Its 48 cm joints should not admit someone sliding along a pier.
+    s.join(p, d * 26, -12.236, 6.92, 8);
   }
 }

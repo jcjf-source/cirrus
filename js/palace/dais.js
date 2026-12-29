@@ -182,6 +182,10 @@ export function dais(s, p) {
   s.model(p, 'Service gallery and high choir', rear(), 0, 0, -27.625);
   for (const x of [-10.166, 10.166]) s.block(p, x, -27.517, 1.286, 2.988, 0, 14.83);
   for (const x of [10.934, 17.066]) s.block(p, x, -26.579, 1.448, 1.641, 0, 14.93);
+  // Extend the backing from the west pilaster to the service door.
+  // Otherwise sliding along the lip fits through the 9 cm gap behind
+  // the last pier. The door and the passage at x = 14 remain clear.
+  s.join(p, 0.47, -31, 22.56, 4.8);
   for (const d of BOTH) {
     const x = side * d;
     const yaw = (-d * PI) / 2;

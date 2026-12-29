@@ -921,3 +921,87 @@ test('a compass in a space too narrow for the main grid leads out round the same
     assert.ok(home.from(p).metres < start.metres - 7, 'No progress from ' + x + ', ' + z);
   }
 });
+
+test('the compass takes the open side of each finial even when a boot touches the parapet', () => {
+  const guide = footpaths(w);
+  for (const [x, z, target] of [
+    [40.165, -7.133, 'doors'],
+    [29.846, 7.144, 'west'],
+    [-41.148, 7.15, 'east'],
+    [-30.768, -7.066, 'gauge'],
+  ]) {
+    const route = guide(lay.byRole[target].index);
+    for (const pace of [0.08, 0.156, 0.285, 0.386]) {
+      let p = w.clampPos(point(x, z));
+      const first = route.from(p);
+      for (let steps = 0; steps * pace < 16; steps++) {
+        const q = route.from(p)?.points[0];
+        assert.ok(q, 'Missing turn at ' + JSON.stringify(p));
+        const dx = q.x - p.x,
+          dz = q.z - p.z;
+        const t = Math.min(1, pace / Math.hypot(dx, dz));
+        p = w.clampPos(point(p.x + dx * t, p.z + dz * t));
+      }
+      assert.ok(route.from(p).metres < first.metres - 6, 'Stuck walking towards ' + target + ' at ' + pace);
+    }
+  }
+});
+
+test('walking along the rear parapet cannot slip around the last pier into the crown backing', () => {
+  const home = footpaths(w)(lay.byRole.seat.index);
+  for (const stride of [0.17, 0.29, 0.347, 0.417, 0.5]) {
+    let p = point(-14, -115.15);
+    for (let steps = 0; steps * stride < 14; steps++) p = w.clampPos(point(p.x + stride, p.z - 0.17));
+    assert.ok(p.x < -10 && home.from(p), 'Entered the closed backing at ' + JSON.stringify(p));
+  }
+});
+
+test('the narrow joints beside the standards, lance rest and robing stalls cannot hold the player', () => {
+  // Probe the far edges too. A roll along a parapet can strike the
+  // oblique side of a plinth and be projected towards the joint.
+  const { fan, pointer, harness } = lay.byRole;
+  for (const d of [-1, 1]) {
+    const probes = [
+      point(fan.x + 25.15 * d, fan.z - 14.856),
+      point(fan.x + 25.15 * d, fan.z - 9.616),
+      point(pointer.x + 4 * d, pointer.z + 7.15),
+      point(harness.x + 7.281 * d, harness.z - 19.08),
+      point(harness.x + 7.281 * d, harness.z + 19.08),
+    ];
+    for (const p of probes) {
+      const at = { ...p };
+      for (let i = 0; i < 16; i++) w.clampPos(p);
+      const nearest = Math.min(...w.solids.map(s => s.distance(p.x, p.z)));
+      assert.ok(nearest >= 0.399, 'Still touching a base after a collision near ' + JSON.stringify(at));
+    }
+  }
+});
+
+test('a diagonal step after a turn keeps the needle on the next aisle', () => {
+  const guide = footpaths(w)(lay.byRole.east.index);
+  const start = guide.from(point(77.898, -18.723));
+  const step = guide.from(point(77.666, -18.604));
+  assert.ok(step.metres < start.metres, 'reversed the bearing towards the top of the stairs');
+  assert.deepEqual(step.points[0], start.points[0]);
+});
+
+test('walking beside the long rail preserves forward motion and stops when pressed straight against it', async () => {
+  const { Combat } = await import('../js/combat.js');
+  const Walker = Combat(class {});
+  const g = new Walker();
+  g.world = w;
+  const p = (g.p = point(52.992, -9.8));
+  function step(mx, mz) {
+    p.mx = mx;
+    p.mz = mz;
+    const x = (p.x += mx / 30);
+    const z = (p.z += mz / 30);
+    w.clampPos(p);
+    g.skirt(p.x - x, p.z - z, 1 / 30);
+  }
+  for (let i = 0; i < 8; i++) step(7, 0);
+  close(p.z, -9.8);
+  for (let i = 0; i < 12; i++) step(0.05, 7);
+  close(p.x, 52.992);
+  close(p.z, -7);
+});

@@ -221,5 +221,11 @@ export function workshop(w, editable = false) {
   function contact(p, x, z, r, strength = 0.68, d = r, a = 0, y = 0) {
     shade(w, p.x + x, p.y + y, p.z + z, r, d, a, strength);
   }
-  return { w, repeat, finish, block, model, contact, motion, detail: parts };
+  // Join the footprints of adjacent pieces where their gap is too
+  // narrow to enter. The visible pieces already cast shadows and
+  // constrain the camera, so only the player's footprint needs this.
+  function join(p, x, z, width, depth) {
+    block(p, x, z, width, depth, 0, 0, 0);
+  }
+  return { w, repeat, finish, block, join, model, contact, motion, detail: parts };
 }

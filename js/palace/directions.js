@@ -73,8 +73,6 @@ function approach(world, grid, prev, p) {
   const move = (x, z) => world.clampPos({ x, z }, 0.5);
   // Track projected positions within 16 m at 1/6 m resolution.
   const cell = (x, z) => round((x - p.x) * 6) + 256 * round((z - p.z) * 6);
-  const queue = [{ x: p.x, z: p.z }];
-  const seen = new Set([0]);
   function sight(a, b) {
     const n = ceil(hypot(b.x - a.x, b.z - a.z) / 0.12);
     for (let i = 1; i < n; i++) {
@@ -102,34 +100,49 @@ function approach(world, grid, prev, p) {
       }
     }
   if (nearest !== undefined && sight(p, grid.point(nearest))) return { start: nearest, lead: [] };
-  for (let head = 0; head < queue.length && head < 4096; head++) {
-    const q = queue[head];
-    const start = grid.cell(q);
-    if (prev[start] >= 0 && sight(q, grid.point(start))) {
-      if (sight(p, grid.point(start))) return { start, lead: [] };
-      const back = [grid.point(start)];
-      for (let j = q; j.parent; j = j.parent) back.push({ x: j.x, z: j.z });
-      const lead = [];
-      for (let a = p, k = back.length - 1; k >= 0; k--) {
-        while (k > 0 && sight(a, back[k - 1])) k--;
-        a = back[k];
-        if (k) lead.push(a);
+  // Prefer a route where each turn can be taken at any walking
+  // speed. Already wedged against an edge? The first few moves
+  // may have to slide until they reach stable ground.
+  return search(false) ?? search(true);
+  function search(slide) {
+    const queue = [{ x: p.x, z: p.z }];
+    const seen = new Set([0]);
+    for (let head = 0; head < queue.length && head < 4096; head++) {
+      const q = queue[head];
+      const start = grid.cell(q);
+      if (prev[start] >= 0 && sight(q, grid.point(start))) {
+        if (sight(p, grid.point(start))) return { start, lead: [] };
+        const back = [grid.point(start)];
+        for (let j = q; j.parent; j = j.parent) back.push({ x: j.x, z: j.z });
+        const lead = [];
+        for (let a = p, k = back.length - 1; k >= 0; k--) {
+          while (k > 0 && sight(a, back[k - 1])) k--;
+          a = back[k];
+          if (k) lead.push(a);
+        }
+        return { start, lead };
       }
-      return { start, lead };
+      for (let x = -1; x <= 1; x++)
+        for (let z = -1; z <= 1; z++) {
+          if (!x && !z) continue;
+          const u = q.x + x * step,
+            v = q.z + z * step;
+          if (seen.has(cell(u, v))) continue;
+          const next = move(u, v);
+          const key = cell(next.x, next.z);
+          if (seen.has(key) || max(abs(next.x - p.x), abs(next.z - p.z)) > 16) continue;
+          // Between a finial and a bevel the floor can push a projected
+          // step back into the stone. A second step there would slide
+          // away again, so the position is no use as a turn.
+          if (!slide && (next.x !== u || next.z !== v)) {
+            const rest = move(next.x, next.z);
+            if (hypot(rest.x - next.x, rest.z - next.z) > 0.001) continue;
+          }
+          seen.add(key);
+          next.parent = q;
+          queue.push(next);
+        }
     }
-    for (let x = -1; x <= 1; x++)
-      for (let z = -1; z <= 1; z++) {
-        if (!x && !z) continue;
-        const u = q.x + x * step,
-          v = q.z + z * step;
-        if (seen.has(cell(u, v))) continue;
-        const next = move(u, v);
-        const key = cell(next.x, next.z);
-        if (seen.has(key) || max(abs(next.x - p.x), abs(next.z - p.z)) > 16) continue;
-        seen.add(key);
-        next.parent = q;
-        queue.push(next);
-      }
   }
 }
 
@@ -222,7 +235,13 @@ function following({ x, z, next }, p) {
   const along = u * dx + v * dz;
   const length = u * u + v * v;
   if (!dx && !dz) return true;
-  return along >= 0 && along + 0.32 * Math.sqrt(length) < length && (dx * v - dz * u) ** 2 < 0.0064 * length;
+  // A diagonal keyboard step may drift sideways by 10 cm. Keep a
+  // half-cell of leeway on long runs to avoid pointing back at a
+  // corner we just rounded. Stay precise in the small recesses.
+  const margin = length > (2 * CELL) ** 2 ? CELL / 2 : 0.08;
+  return (
+    along >= 0 && along + 0.32 * Math.sqrt(length) < length && (dx * v - dz * u) ** 2 < margin ** 2 * length
+  );
 }
 
 export function footpaths(world) {
