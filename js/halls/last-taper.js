@@ -67,7 +67,7 @@ export function build(c) {
 
   /* ---------- the middle ---------- */
   put('hallTaperLotus', ...C, 0.1, 1); solid(...C, 5.0);
-  { const [x, z] = C; (c.w.wicks ??= []).push([x, 8.15, z, 1.5]); c.w.halos.push([x, 8.8, z, 6, 0xffa448], [x, 8.6, z, 2.6, 0xffd890]); c.lamp(x, 8.8, z + 1.4, 3.2, 0xffc987, 17); c.lamp(x, 3.4, z + 6.8, 1.0, 0xffb765); }
+  { const [x, z] = [C[0], C[1] - 0.3]; (c.w.wicks ??= []).push([x, 8.15, z, 1.5]); c.w.halos.push([x, 8.8, z, 6, 0xffa448], [x, 8.6, z, 2.6, 0xffd890]); c.lamp(x, 8.8, z + 1.4, 3.2, 0xffc987, 17); c.lamp(x, 3.4, z + 6.8, 1.0, 0xffb765); }
   put('hallTaperCorona', C[0], C[1], 0, 1, 18.95); c.lamp(C[0], 15, C[1], 1.3, 0xffb765, 12);
 
   /* ---------- the balustrades ---------- */
@@ -91,12 +91,13 @@ export function build(c) {
 
   /* ---------- candles, by the pixel ---------- */
   // [column, row of its top, row of its foot, how wide], on a floor of height y or `off` metres from the eye
-  const row = (L, y, off, wide = 1) => { for (const [u, top, foot, w, o] of L) { const [x, z] = off ? at.away(u, o ?? off) : px(u, foot, y), m = at.metre(x, z); candle(x, z, off ? at.height(x, z, foot) : y, (foot - top) * m, (w * m * wide) / 2); if (!off && y === 0 && w > 13) solid(x, z, 0.35); } };
+  const row = (L, y, off, wide = 1) => { for (const [u, top, foot, w, o, lit = true] of L) { const [x, z] = off ? at.away(u, o ?? off) : px(u, foot, y), m = at.metre(x, z); candle(x, z, off ? at.height(x, z, foot) : y, (foot - top) * m, (w * m * wide) / 2, lit); if (!off && y === 0 && w > 13) solid(x, z, 0.35); } };
   row([[403, 1000, 1056, 18], [441, 1015, 1052, 14], [469, 1024, 1042, 12], [497, 1016, 1036, 12], [424, 1040, 1056, 10], [506, 950, 968, 10], [517, 955, 974, 10], [528, 962, 974, 9], [592, 852, 888, 14], [616, 874, 893, 13], [648, 888, 902, 10], [722, 832, 864, 13], [736, 852, 864, 8], [748, 854, 864, 8], [768, 853, 862, 7], [850, 818, 834, 10], [866, 822, 834, 9], [880, 826, 834, 8],
     [1142, 782, 795, 7], [1150, 778, 796, 7], [1162, 782, 797, 7], [1383, 782, 796, 7], [1396, 780, 796, 7], [1408, 783, 797, 7], [1460, 785, 798, 7], [1475, 784, 799, 7], [1493, 788, 800, 7], [1586, 802, 818, 8], [1598, 805, 818, 7], [1612, 806, 818, 7], [1634, 802, 817, 8], [1648, 800, 815, 7], [1662, 786, 812, 9], [1674, 788, 810, 9], [1688, 800, 810, 7],
     [1848, 884, 900, 10], [1862, 882, 906, 12], [1880, 884, 908, 11], [1906, 910, 930, 11], [1916, 934, 962, 12], [1932, 930, 966, 13], [1920, 952, 978, 12], [1952, 966, 994, 14], [1942, 958, 984, 11], [1906, 1088, 1118, 16], [1940, 1064, 1114, 18], [1964, 1056, 1096, 13], [1980, 1078, 1140, 22], [1950, 1118, 1148, 18],
     [948, 1205, 1246, 22], [984, 1208, 1250, 18], [1390, 1236, 1282, 22], [1544, 1208, 1286, 22], [1576, 1220, 1262, 20], [1572, 1252, 1312, 24], [1626, 1246, 1290, 24], [1602, 1290, 1312, 16], [1320, 1246, 1318, 24]], 0.02);
-  row([[1092, 756, 842, 18], [1069, 804, 880, 20], [1120, 802, 844, 13], [1182, 786, 833, 14], [1423, 762, 841, 18], [1474, 802, 863, 19], [1394, 806, 830, 11], [1118, 866, 902, 12], [1132, 880, 908, 13], [1150, 878, 906, 11], [1187, 872, 924, 24], [1216, 896, 922, 13], [1230, 902, 922, 11], [1246, 906, 922, 9], [1168, 896, 918, 11], [1438, 872, 890, 11], [1452, 868, 892, 12], [1466, 876, 890, 10], [1478, 866, 892, 12], [1490, 846, 890, 14], [1500, 842, 884, 11], [1480, 852, 876, 10], [1210, 818, 829, 8], [1362, 812, 829, 8]], 0.87);
+  row([[1092, 756, 842, 23], [1069, 804, 880, 26], [1120, 802, 844, 17], [1094, 838, 892, 23, 0, false], [1182, 786, 833, 18], [1423, 764, 841, 23], [1474, 804, 863, 24], [1394, 808, 831, 18], [1118, 866, 903, 13], [1132, 884, 908, 14], [1147, 876, 912, 14], [1168, 896, 918, 12, 0, false], [1187, 877, 922, 25], [1213, 898, 924, 15], [1228, 908, 924, 10], [1246, 908, 922, 10],
+    [1220, 808, 827, 12, 0, false], [1361, 812, 829, 14, 0, false], [1346, 800, 826, 11, 0, false], [1440, 872, 888, 11], [1452, 868, 892, 14], [1466, 862, 884, 12], [1478, 876, 892, 10], [1490, 852, 888, 14], [1500, 846, 884, 12]], 0.87);
   // on the string over the niches, on the sill of the light, before the saints and on the rails
   row([[592, 274, 298, 11, 29.8], [612, 280, 301, 10, 30.4], [628, 300, 316, 9, 31], [238, 70, 98, 20, 14.4], [262, 100, 116, 16, 14.8], [1268, 360, 377, 9], [1290, 362, 377, 8], [1308, 366, 377, 7], [1444, 356, 376, 9], [1470, 345, 376, 9], [1488, 350, 376, 9]], 0, 44.4);
   row([[1428, 712, 727, 8], [1440, 716, 727, 7], [1452, 712, 727, 8], [1465, 709, 727, 8], [1478, 714, 727, 7], [1664, 690, 712, 8, 42.6], [1676, 698, 712, 8, 42.6], [1686, 692, 712, 8, 42.6], [650, 752, 779, 11, 29.4], [663, 746, 777, 12, 29.6], [676, 750, 775, 11, 29.8], [688, 758, 774, 8, 30], [500, 798, 830, 12, 23.4], [520, 786, 828, 14, 23.6], [508, 808, 832, 10, 23.2], [486, 812, 834, 9, 23.2]], 0, 42.4);
@@ -128,7 +129,7 @@ export function build(c) {
   { const A = (p, w0, w1, n0, n1) => [from(p, w1, n0), from(p, w0, n0), from(p, w0, n1), from(p, w1, n1)], q = [porch.x, porch.z];
     roots(c, [[A(CHOIR, -11.4, 11.5, -8.7, 12), -2.6], [A(q, -6.9, 6.9, -5.6, 5.6), -2.6], [A(LOFT, -8.9, 8.9, -8.4, 10.6), loft.y - 2.6], [[[-9.6, 20.6], [-14.3, 20.4], [-21, 23], [-21, 6], [-15, 6]], -0.5]]); }
   rooms(c, { rails, glow, block, candle, from, mix });
-  mesh(); if (c.lit) { const m = new T.MeshBasicMaterial({ vertexColors: true }), o = new T.Mesh(c.lit.build(), m); o.name = 'wax'; c.w.g.add(o); c.w.g.addEventListener('removed', () => m.dispose()); }
+  mesh(); candle.mesh(); if (c.lit) { const m = new T.MeshBasicMaterial({ vertexColors: true }), o = new T.Mesh(c.lit.build(), m); o.name = 'wax'; c.w.g.add(o); c.w.g.addEventListener('removed', () => m.dispose()); }
 }
 
 // What the floors stand on: coursed stone that goes down and is lost in the mist. L: [corners, where it begins]
@@ -324,13 +325,70 @@ function pools(c) {
 // How light and how warm the stone is painted, place by place, as seen from where the painter stood: 32 by 18 soft patches,
 // each a factor from 0 to 2 for red, green and blue, laid over whatever stone, wax and iron the stage puts there
 const TONE = 'WGZ3orrWm6m5Y2RkXFhThnlts5uGfGlZrZR+/efJ/fbf2tDH7enm/f3ztaea/fPi8+fcwrSoz7mlrZuLWFJNVlFMgXpzk4qBk4mAkouDop6b9/z9/f39/f39/f39/f39U2d/qcXkyNLdiYWBZ2Fcb2ljcWhhmIp+hHZq38u5jouJeH+Hoay3qainzb+zopaLioF4enBnd2tghXpxUVBOgH9+kYuFp5ySw7Ok6dbF/f31/f39/f39/f39/f39/f39TmeHq8rvrK+z2sy+eXFqurayfn18v7ixgHhws66pV19mTFdlb3+SjpWc+ezgvKubsZyJfWtcaFtQdXBrU1lgQUpUQ0pSSk5TWlxeg4OD/f39/f39/f39/f39/f39/f39TGaKl7XZ4ebr5tXFg3px1M/K5uTj8eXbiH92npyaSFBZPUdSRE9beYKL7eXe/f3s/e7L576bbl5QV1VUbYCXOUtjNEVcNURXP01eXWt76vz9/f39/f39/f39/f39/f39SWWKmrzlusHIs6mfeHFrqaimw8TF8Obd3829qKGbSU1RPkRKQ0lQW15ivbWs/ffk/enR276lloR0bm1scoysWoG4UXiyOlR6NUpnUGaC2PT9/f39/f39/f39/f39/f39Wn2teZa7YGdvYmBdfXp4YGRohY+bqKyxxbuxaWRgT09QcnR2XV1dXltYvKucybakjIF4b2ZdZVxUYGBfX3SNSGiWTnSuNE50N1F5UGyR0vX9/f39/f39/f39/f39/f39Q1x9f57EWGJsUVNWd3p9SE9WR1JgUltmenx9k5KSW1taXltYiYaDYFxZhnhssqCPcGhhb2pkdW9pdHV2ZHmTPVh+ZZbgP12LSGuffK/3s9797f39/f39/f39/f39/f39RFl1gp/ChJarRk5XWWJsVmNxP0tZSFRgfoWLZmhrY2NjUU9NhYmNjI6QcmpjzbuqgXp0YmBeUlFRT1NXVGZ6P1h7cKf4can7YZHYdaz9SmaNVGmFor7ewdn11+394PX9SVtxiqXFgpm0PUpaNkFPO0dVXGx/Ymx2bW5uX19fVFRUUFJUY2tzXmJndXFt3c/Bxr62b21sZmhpT1VcRVNkQ1x9eLL9fbr9e7j9QmOTNE1zL0NhMkRcOUleWG2GTl91UGBziqTCfpm6OUlfM0JUQ1Bgn7LH1Nne4NDCy72xaWttVV1lh5SjjJCUvLOq49XI8+jepJ+av8HCfomWXXCHTmiLU3mvfbr9g8P9ZZbgL0VnJThTITFIIC1AISw7Iiw4YHKHlLLVfZvBPE1jPUlYfIaR0dfe/f37/fzm49PFsLnCkKS8dYKQXVxba2Ncgnlx9u3k/Pfym6Orm7TQhqjUgrDtjsb9apbUea/9VoC+NU92PVqHJDZQICk8ICUxICMtXGt9krDUgZ/FRVRmTlNXrKOc4NXK+Ozg7uDSjYmFbnN6eoeWWmBmXlxaaGFaeHJt2tra5e73lqm/vuj9msv9c6Deh7v9Xn6oRl5+NU1xL0dpSm6kQWCQKDtXIC5BICw9bX2PfZSwiKPDUl1qamdldGlfgnhufnhzc29saWloa25wam5zg4aJcXBuioaDlZaXhYyUfoyccIWeia/ekML9d6jveqz0hLHuRVp1P1d5MUpuT3awQmOTNlF4RWaZQ2SVSFJeUl9umKzCZWtykIuHq52Q0b+ve3Rtb2tobmxrq6urmpuc2dvd7e7w8/X4ydDXjJekh5mtk7DTbo22XH6sW4K5cqXtdKPlQlp7UXGeN1J4WobHPl2KRGWWeLL9erb9RVBcYm99rrnFsrS2kY6Lraae1sq+vraukI6Mtri5cXN0ury+2Nrb4+rw+v396fT9kJqkkqCwgZewYHyfY4m7cqDgcaLnTG+hTHCmXYvOPVqHbaLyTXKqj8/9wf390f39SVVjUlxotLzE0s/MgH9+g4ODq62v5u72zdrnpbG9U1lgaW1ykpaaoq67r8HVssDQnqm0eoWQRVBdVm+QZIq+YYa7OE9vN1F2TXKqQWCQQmOTeLP9d7L9qe79yv393v39QExbeY2mhpaosLjArrCyx87VrsDUt9f9mLnicoupNj5IMDU6MjY6NT1FSlhpYXKFUFxqMjpDMTxKQFRvQ16FKz9bKz5ZNEtuaJvmUXm0THKpZpjiVX68aJzodK39baLyTF50TWF6R1luVGJyZ293o7PFZHmTXXuiQFl7MUFXJy86IiYrISUpISgvIiw5JC8/Iy07ISo1ICk0ICs6ICxAIC1EJDZQRmeYea78kc/9e7H9l9f9eLP9SW2iQ2SVQWGQ';
+const EYE = 'vec3(-.05, 7.2, 31.8)'; // the painter's
+// The stone takes the patch of light that lies over it, seen from the painter's eye; beyond the edges of the painting and behind what it shows, a plain warm grey
+const TONED_STONE = `
+  { vec3 e = vCandle - ${EYE}; float d = max(4., -e.z);
+    vec2 q = vec2(1288. + 1210. * e.x / d, 596. - 1210. * e.y / d) / vec2(2576., 1449.), o = abs(q - .5) - .5;
+    vec3 tn = 2. * mix(texture2D(toneMap2, q).rgb, vec3(.6, .53, .46), smoothstep(.03, .3, max(max(o.x, o.y), e.z > -8. ? .3 : 0.)));
+    outgoingLight *= tn;
+    // what stands far off, or far down, is lost in the haze over the clouds
+    float far = max(smoothstep(46., 120., d) * .8, smoothstep(-4., -26., vCandle.y) * smoothstep(12., 30., d) * .8);
+    outgoingLight = mix(outgoingLight, vec3(.075, .105, .15), far * smoothstep(8., 13., vCandle.x)); }
+`;
+// Wax: ivory in the shade, cream where it is lit, amber in the last candle; it is wet, so the light over it stands in it in small sparks
+const TONED_WAX = `
+  { vec3 p = vCandle; float mid = distance(p.xz, vec2(.05, 4.7)), wl = dot(outgoingLight, vec3(.35, .5, .15));
+    outgoingLight = mix(wl * mix(vec3(1.06, .99, .81), vec3(1.2, .97, .66), smoothstep(.05, .3, wl)), outgoingLight, .2);
+    // cloudy, with veins that run the way it ran
+    vec2 ran = vec2(p.x + p.z * .6, p.y * .22 + (p.z - p.x) * .3); float vein = texture2D(clouds, ran * .55).r * .6 + texture2D(clouds, ran * 1.7 + .3).r * .4;
+    outgoingLight *= mix(.62, 1.38, smoothstep(.28, .72, vein));
+    // in front it hangs in the dark, on the right the sky is on it, on the steps the candles
+    float front = smoothstep(13.5, 17., p.z) * (1. - smoothstep(5.5, 7.5, p.x)), right = smoothstep(6.5, 10.5, p.x) * smoothstep(-8., 0., p.z), steps = (1. - smoothstep(6.8, 8., mid)) * step(p.y, 2.5);
+    outgoingLight *= mix(vec3(1.), mix(vec3(.6, .62, .64), vec3(.38, .37, .37), smoothstep(-.35, .25, p.y)), front) * mix(vec3(1.), mix(vec3(.6, .66, .78), vec3(.36, .46, .68), smoothstep(12.5, 15., p.x)), right);
+    outgoingLight *= mix(vec3(1.), mix(mix(vec3(.5, .37, .3), vec3(.98, .82, .7), smoothstep(-5.5, -2., p.x)), vec3(.76, .78, .96), smoothstep(1., 5., p.x)), steps);
+    vec3 sun = normalize((viewMatrix * vec4(vec3(.05, 8.6, 4.7) - p, 0.)).xyz), eye = normalize(vViewPosition), r = p * 21.;
+    vec3 wave = vec3(sin(r.x + 2. * sin(r.z * .7)), sin(r.y * .8 + r.x), sin(r.z + 2. * sin(r.y * .6)));
+    float up = clamp(dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz), 0., 1.), spark = pow(max(0., dot(normalize(normal + .2 * wave), normalize(sun + eye))), 60.);
+    outgoingLight += mix(vec3(1., .84, .6), vec3(.8, .9, 1.), right) * spark * .55 * step(1.4, mid) * (.25 + .75 * up);
+    outgoingLight += vec3(.03, .033, .028) * front * pow(1. - clamp(dot(normal, eye), 0., 1.), 2.);
+    // the last candle: amber in its upper third, tan below, paler where one looks through less of it
+    float last = (1. - smoothstep(1.05, 1.35, distance(p.xz, vec2(.05, 4.4)))) * step(3.4, p.y), thin = pow(1. - clamp(dot(normal, eye), 0., 1.), 1.6);
+    vec3 own = mix(mix(vec3(.44, .24, .11), vec3(.86, .5, .1), smoothstep(5.4, 7., p.y)), vec3(.78, .62, .4), clamp(thin * 1.2, 0., 1.)); own = mix(own, vec3(1., .86, .5), smoothstep(7.62, 7.86, p.y));
+    outgoingLight = mix(outgoingLight, own * clamp(.45 + 1.6 * wl, .5, 1.25), last); }
+`;
+const LEFT = new T.Vector3(-17.4, 0, 3.5);
 function toned(c) {
-  const W = 32, H = 18, raw = TONE ? Uint8Array.from(atob(TONE), (q) => q.charCodeAt(0)) : new Uint8Array(W * H * 3).fill(128), px = new Uint8Array(W * H * 4); for (let i = 0; i < W * H; i++) px.set([raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2], 255], i * 4);
-  const tex = new T.DataTexture(px, W, H); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true; const made = new Map(), stone = new Set([propMat('lamps'), paving()]);
-  const flags = broken(), plain = dressed(); c.w.g.addEventListener('removed', () => { for (const m of [flags, plain]) { m.map.dispose(); m.normalMap?.dispose(); m.dispose(); } });
-  const dim = new Map(), own = (first, k = 1, waxy = false) => { const m = tint(first === paving() ? flags : first, waxy); if (k === 1) return m; if (!dim.has(m)) { const q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; q.color.multiply(new T.Color(k, k * 1.01, k * 1.02)); dim.set(m, q); } return dim.get(m); }, tint = (base, waxy = false) => { const id = waxy ? base.uuid : base; if (!made.has(id)) { const m = base.clone(); m.onBeforeCompile = (s, r) => { base.onBeforeCompile.call(base, s, r); s.uniforms.toneMap2 = { value: tex }; const soft = base === propMat('lamps') ? s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n{ vec3 q = texture2D(map, vMapUv).rgb, a = texture2D(map, vMapUv, 3.5).rgb; diffuseColor.rgb *= mix(vec3(1.), (a + .02) / (q + .02), .55); }') : s.fragmentShader; s.fragmentShader = 'uniform sampler2D toneMap2;\n' + soft.replace(/#include <opaque_fragment>(?![\s\S]*#include <opaque_fragment>)/, `{ vec3 e = vCandle - vec3(-.05, 7.2, 31.8); float d = max(4., -e.z); vec2 q = vec2(1288. + 1210. * e.x / d, 596. - 1210. * e.y / d) / vec2(2576., 1449.), o = abs(q - .5) - .5; vec3 tn = 2. * mix(texture2D(toneMap2, q).rgb, vec3(.6, .53, .46), smoothstep(.03, .3, max(max(o.x, o.y), e.z > -8. ? .3 : 0.))); ${waxy ? 'tn = mix(vec3(mix(.95, dot(tn, vec3(.35, .45, .2)), .55)), tn, .15);' : ''} outgoingLight *= tn; ${waxy ? 'float wl = dot(outgoingLight, vec3(.35, .5, .15)); outgoingLight = mix(wl * mix(vec3(1.1, .98, .8), vec3(1.22, .97, .62), smoothstep(.03, .25, wl)), outgoingLight, mix(.12, .38, smoothstep(.03, .25, wl))); float mc = (1. - smoothstep(.75, 1.3, distance(vCandle.xz, vec2(.05, 4.7)))) * step(2.6, vCandle.y); outgoingLight *= mix(vec3(1.), vec3(1.14, .98, .72), (1. - smoothstep(3.9, 5.6, distance(vCandle.xz, vec2(.05, 4.7)))) * step(vCandle.y, 2.5) * .7); outgoingLight *= mix(vec3(1.), mix(vec3(.84, .68, .5), vec3(1.0, .52, .17), smoothstep(5.2, 7.8, vCandle.y)), mc);' : ''} }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => base.customProgramCacheKey() + ' toned' + (waxy ? ' wax' : ''); if (waxy) m.roughness = min(m.roughness, 0.34); made.set(id, m); } return made.get(id); };
-  c.w.g.addEventListener('childadded', ({ child }) => { const still = /^hall(Taper(Pier|Bay|Door|Vault|Spire|Court)|Snuff|Edge|Stub|Keep)/.test(child.name); child.traverse((o) => { if (still) o.castShadow = false; if (o.isMesh && (stone.has(o.material) || o.name === 'rings')) o.material = own(o.name === 'flags' && o.userData.plain ? plain : o.material, /^hallRail(Fine)?$/.test(child.name) ? 0.66 : 1, o.name === 'wax' || o.userData.part === 'wax'); }); });
-  c.w.g.addEventListener('removed', () => { tex.dispose(); for (const m of [...made.values(), ...dim.values()]) m.dispose(); });
+  const W = 32, H = 18, raw = Uint8Array.from(atob(TONE), (q) => q.charCodeAt(0)), px = new Uint8Array(W * H * 4);
+  for (let i = 0; i < W * H; i++) px.set([raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2], 255], i * 4);
+  const tex = new T.DataTexture(px, W, H); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true;
+  const flags = broken(), plain = dressed(), lamps = propMat('lamps'), stone = new Set([lamps, paving()]), made = new Map(), dim = new Map();
+  // a copy of a shared material with that light in it
+  const tint = (base, waxy) => {
+    const id = waxy ? base.uuid : base; if (made.has(id)) return made.get(id);
+    const m = base.clone(); m.customProgramCacheKey = () => base.customProgramCacheKey() + ' toned' + (waxy ? ' wax' : ''); if (waxy) m.roughness = min(m.roughness, 0.34);
+    m.onBeforeCompile = (s, r) => {
+      base.onBeforeCompile.call(base, s, r); s.uniforms.toneMap2 = { value: tex }; s.uniforms.clouds = NOISE; let f = s.fragmentShader;
+      // the grain of the stone, half as strong
+      if (base === lamps) f = f.replace('#include <map_fragment>', '#include <map_fragment>\n{ vec3 q = texture2D(map, vMapUv).rgb, a = texture2D(map, vMapUv, 3.5).rgb; diffuseColor.rgb *= mix(vec3(1.), (a + .02) / (q + .02), .55); }');
+      s.fragmentShader = 'uniform sampler2D toneMap2, clouds;\n' + f.replace(/#include <opaque_fragment>(?![\s\S]*#include <opaque_fragment>)/, (waxy ? TONED_WAX : TONED_STONE) + '\n#include <opaque_fragment>');
+    };
+    made.set(id, m); return m;
+  };
+  const own = (first, k, waxy) => {
+    const m = tint(first === paving() ? flags : first, waxy); if (k === 1) return m;
+    if (!dim.has(m)) { const q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; q.color.multiply(new T.Color(k, k * 1.01, k * 1.02)); dim.set(m, q); }
+    return dim.get(m);
+  };
+  c.w.g.addEventListener('childadded', ({ child }) => {
+    const still = /^hall(Taper(Pier|Bay|Door|Vault|Spire|Court)|Snuff|Edge|Stub|Keep)/.test(child.name);
+    child.traverse((o) => {
+      if (still) o.castShadow = false;
+      if (o.userData.part === 'lights' && child.position.distanceTo(LEFT) < 0.5) o.visible = false; // the left-hand wall has the gallery of hallTaperCourt instead
+      if (o.isMesh && (stone.has(o.material) || o.name === 'rings')) o.material = own(o.name === 'flags' && o.userData.plain ? plain : o.material, /^hallRail(Fine)?$/.test(child.name) ? 0.66 : 1, o.name === 'wax' || o.userData.part === 'wax');
+    });
+  });
+  c.w.g.addEventListener('removed', () => { tex.dispose(); for (const m of [flags, plain]) { m.map.dispose(); m.normalMap?.dispose(); m.dispose(); } for (const m of [...made.values(), ...dim.values()]) m.dispose(); });
 }
 
 // A broken piece of rock that hangs in the sky: flat on top, ragged below
@@ -385,11 +443,21 @@ function mason(c) {
     mesh() { const g = new T.BufferGeometry(); for (const [k, A] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new T.Float32BufferAttribute(A, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new T.Mesh(g, paving()); m.receiveShadow = true; m.name = 'flags'; m.userData.plain = true; c.w.g.add(m); },
   };
 }
-// One candle of the size it is painted, burning. All of them are one mesh
-const WAX = [0x84522f, 0xf6c48c];
-const candles = (c) => (x, z, y, h, r, on = true) => {
-  const { R, w } = c, a = R(TAU), t = (r *= 0.9) * R(0.86, 0.98), kit = (c.lit ??= new Kit()); kit.add(cyl(t, r * 1.04, h, 10), on ? WAX : [0x2e2822, 0x6a6256], { p: [x, y + h / 2, z], r: [R(-0.03, 0.03), a, R(-0.03, 0.03)] }); kit.add(cyl(r * 1.06, r * 1.4, h * 0.16, 9), on ? [0x6b5136, 0x9a7c54] : [0x2a241e, 0x5a5246], { p: [x, y + h * 0.05, z], r: [0, a, 0] });
-  for (let i = 0; i < 3; i++) { const b = a + i * 2.1 + R(0.8), l = h * R(0.25, 0.7); kit.add(cyl(r * 0.16, r * 0.24, l, 5), on ? [0x9c7448, 0xf2cc96] : [0x2e2822, 0x746b5e], { p: [x + sin(b) * r * 0.98, y + h - l / 2, z + cos(b) * r * 0.98] }); }
-  kit.add(cyl(0.014, 0.018, 0.12, 4), 0x120d0a, { p: [x, y + h + 0.05, z] }); if (!on) return;
-  const k = min(1.5, 0.55 + r * 3.2); (w.wicks ??= []).push([x, y + h + 0.06, z, 0.21 * k]); w.halos.push([x, y + h + 0.2, z, 0.95 * k, 0xffb05a]);
+// Candles of the size they are painted: a foot that has melted and spread, runs down the side, an uneven rim round a hollow. They shine by themselves:
+// pale where the flame is near, amber below it, brown at the foot, where they are one with the wax they stand in. All of them are one mesh
+const LIT = [[0.3, 0.17, 0.09], [0.4, 0.23, 0.115], [0.56, 0.33, 0.165], [0.78, 0.5, 0.25], [1, 0.76, 0.44], [1, 0.88, 0.6]], COLD = [[0.12, 0.1, 0.08], [0.15, 0.13, 0.1], [0.19, 0.165, 0.13], [0.23, 0.2, 0.16], [0.27, 0.24, 0.2], [0.24, 0.21, 0.17]];
+const candles = (c) => {
+  const pos = [], col = [], ix = [], { R, w } = c;
+  const taper = (x, z, y, h, r, on = true, fine = r > 0.1, spread = 1) => {
+    const n = fine ? 12 : 8, a = R(TAU), b = R(TAU), n0 = pos.length / 3, C = on ? LIT : COLD, squat = min(1, (h / r) * 0.25), rows = [[0, 1.12 + 0.75 * spread * squat, 0], [min(0.05 * h, 0.4 * r), 1.08 + 0.38 * spread * squat, 0.3], [min(0.2 * h, 1.4 * r), 1.08, 1], [0.55 * h, 1, 2], [0.86 * h, 0.96, 3], [h, 1.03, 4], [h - 0.1 * r, 0.78, 5], [h - 0.4 * r, 0.3, 5]];
+    rows.forEach(([up, k, q], i) => { for (let j = 0; j < n; j++) {
+      const t = (j / n) * TAU, side = 0.8 + 0.2 * cos(t), run = 1 + 0.07 * cos(3 * t + a) + 0.05 * cos(5 * t + b + up * 3), foot = i < 2 ? 1 + 0.22 * cos(4 * t + b) + 0.12 * cos(3 * t + a) : 1, rim = i > 4 && i < 7 ? r * (0.2 * cos(t - a) + 0.12 * cos(3 * t + b)) : 0, d = r * k * (i > 5 ? 1 : run) * foot;
+      pos.push(x + sin(t) * d, y + up + rim, z + cos(t) * d); const [u, v] = [C[Math.floor(q)], C[min(5, Math.ceil(q))]], f = q % 1, l = side * (1 + 0.12 * cos(5 * t + b)); col.push(...u.map((e, m) => (e + (v[m] - e) * f) * l));
+      if (i) { const o = n0 + (i - 1) * n, e = (j + 1) % n; ix.push(o + j, o + e, o + n + e, o + j, o + n + e, o + n + j); }
+    } });
+    const o = pos.length / 3; for (const [q, e] of [[0, 0], [0.9, 0.16]]) for (let j = 0; j < 3; j++) { pos.push(x + sin(j * 2.1) * max(0.008, r * 0.07), y + h - 0.4 * r + q * (0.4 * r + 0.1), z + cos(j * 2.1) * max(0.008, r * 0.07)); col.push(0.012 + e * 0.1, 0.008, 0.006); } for (let j = 0; j < 3; j++) { const e = (j + 1) % 3; ix.push(o + j, o + e, o + 3 + e, o + j, o + 3 + e, o + 3 + j); }
+    if (!on) return; const k = min(1.5, 0.55 + r * 3.2); (w.wicks ??= []).push([x, y + h + 0.06, z, 0.21 * k]); w.halos.push([x, y + h + 0.2, z, 0.95 * k, 0xffb05a]);
+  };
+  taper.mesh = () => { const g = new T.BufferGeometry(), m = new T.MeshBasicMaterial({ vertexColors: true }); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(ix); const o = new T.Mesh(g, m); o.name = 'wax'; c.w.g.add(o); c.w.g.addEventListener('removed', () => { g.dispose(); m.dispose(); }); };
+  return taper;
 };

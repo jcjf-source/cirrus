@@ -84,7 +84,7 @@ function flow(g, { seed = 1, on = LEDGE, candles = [], pools = [], webs = [], ru
   const hollow = (x, y, z) => { if (on === FLOOR) return 0; const [u, s, n] = on.at(x, y, z); let a = 9, b = 9; for (const q of I) if (s < q.len && s > q.back) { const d = run(q, u, s, on.hung ? z - q.out : n); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b > 1 ? 0 : 0.95 * exp(-(((b - a) / 0.02) ** 2)) * ease(-0.2, 0.05, s); };
   // the backs of the runs shine, most of all where they turn over the edge
   const sheen = (x, y, z) => { const [u, s, n] = on.at(x, y, z); if (on === FLOOR) return 0.35 * clamp(wave(x * 6, seed + 8, z * 6)); let a = 9; for (const q of I) if (s < q.len && s > q.back) a = min(a, run(q, u, s, n + q.T * 0.3)); return clamp(-a / 0.02) * (0.35 + 0.65 * exp(-(((s - 0.02) / 0.15) ** 2))) * ease(-0.5, 0.5, wave(u * 6, seed + 11, s * 3)); };
-  cast(g, field, lo, hi, cell, tris, on, warm, hollow, sheen, pale);
+  cast(g, field, lo, hi, cell, tris, on, warm, hollow, sheen, pale, candles);
   for (const c of C) taper(g, c, sides, warm);
 }
 
@@ -100,7 +100,7 @@ function taper(g, { x, z, r, h, a: a0 }, n, warm) {
 }
 
 // A field into triangles, in cells that may be longer than they are wide (what hangs is long), thinned, with the shade of its own folds
-function cast(g, f, lo, hi, c, tris, on, warm, hollow, sheen, pale) {
+function cast(g, f, lo, hi, c, tris, on, warm, hollow, sheen, pale, candles) {
   const n = lo.map((v, k) => ceil((hi[k] - v) / c[k]) + 2), o = lo.map((v, k) => v - c[k] * 0.5), V = new Float32Array(n[0] * n[1] * n[2]), at = (i, j, k) => i + n[0] * (j + n[1] * k), edge = (i, m) => i === 0 || i === m - 1;
   for (let k = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++) V[at(i, j, k)] = edge(i, n[0]) || edge(j, n[1]) || edge(k, n[2]) ? 1 : f(o[0] + i * c[0], o[1] + j * c[1], o[2] + k * c[2]);
   const id = new Map(), pos = [], T = [], vert = (i, j, k) => {
@@ -124,10 +124,12 @@ function cast(g, f, lo, hi, c, tris, on, warm, hollow, sheen, pale) {
   // The game darkens a face by how sharply its light turns inwards, all of the face alike: so the light is spread over the neighbours, and the folds stay soft
   const near = new Map(); for (let t = 0; t < J.length; t += 3) for (let k = 0; k < 3; k++) { const v = J[t + k]; if (!near.has(v)) near.set(v, new Set()); near.get(v).add(J[t + (k + 1) % 3]).add(J[t + (k + 2) % 3]); }
   for (let k = 0; k < 3; k++) { const was = A.slice(); for (const [v, L] of near) { const m = [0, 0, 0, 0]; for (const q of L) for (let h = 0; h < 4; h++) m[h] += was[q * 4 + h] / L.size; const n = unit([0, 1, 2].map((h) => was[v * 4 + h] * 0.5 + m[h] * 0.5)); A.set([...n, was[v * 4 + 3] * 0.85 + m[3] * 0.15], v * 4); } }
+  // on a floor the wax gets thinner the further it has crept, and the dark stone shows through it
+  const spread = (p) => { if (on !== FLOOR) return [1, 1, 1]; const d = Math.min(...candles.map(([x, z, r]) => hypot(p[0] - x, p[2] - z) - r)), t = clamp(d / 0.85) ** 0.7 * clamp((0.12 - p[1]) / 0.08); return [mix(1, 0.4, t), mix(1, 0.37, t), mix(1, 0.32, t)]; };
   for (const v of J) {
     if (!to.has(v)) {
       const p = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]], m = [A[v * 4], A[v * 4 + 1], A[v * 4 + 2]], shut = A[v * 4 + 3] * (1 - 0.6 * clamp((warm(p)[0] - 1) / 0.6)), thin = clamp((f(p[0] - m[0] * 0.035, p[1] - m[1] * 0.035, p[2] - m[2] * 0.035) + 0.022) / 0.03);
-      to.set(v, g.v(p, m, SPOT(g), { c: ivory(tint(p, m, shut, thin, sheen(...p)).map((v, i) => v * pale * warm(p)[i] * (1 + 0.09 * wave((p[0] - p[2]) * 19, 5, p[1] * 1.6 + p[2] * 2)))) }));
+      to.set(v, g.v(p, m, SPOT(g), { c: ivory(tint(p, m, shut, thin, sheen(...p)).map((v, i) => v * pale * spread(p)[i] * warm(p)[i] * (1 + 0.09 * wave((p[0] - p[2]) * 19, 5, p[1] * 1.6 + p[2] * 2)))) }));
     }
   }
   for (let t = 0; t < J.length; t += 3) g.i.push(to.get(J[t]), to.get(J[t + 1]), to.get(J[t + 2]));
