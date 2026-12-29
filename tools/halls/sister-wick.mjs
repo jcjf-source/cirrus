@@ -72,12 +72,12 @@ function winch(make) {
   }, { ...o, reach: 1.3 });
   make('halls', 'hallWickWinch', (g) => {
     const L = new Lump(907), R = L.R;
-    lines().forEach((P, j) => P.forEach(([x, y, z], i) => { if (i < 1 || i > 13) return; const q = P[min(14, i + 1)], much = (j ? i / 14 : 1 - i / 14) * 0.9 + 0.35, thick = R(0, 1) ** 1.6;
-      if (R(0, 1) < 0.9) L.run([[x, y - 0.08, z], [q[0], q[1] - 0.08, z]], 0.12 + 0.08 * thick, 0.14); if (R(0, 1) < 0.72) { const h = (0.5 + 1.7 * thick) * much; L.slab([x + R(-0.15, 0.15), y - h / 2, z + R(-0.04, 0.05)], [R(0.35, 0.75), h, 0.1], 0.045, 0.24); L.slab([x + R(-0.2, 0.2), y - h * 0.8, z], [R(0.16, 0.34), h * 0.7, 0.08], 0.036, 0.2); }
-      times(2 + ((R(0, 1) * 3) | 0), () => icicle(L, [x + R(-0.34, 0.34), y - 0.15 - thick * 0.6 * much, z + R(-0.04, 0.06)], (0.35 + 3.3 * R(0, 1) ** 2.4) * much, R(0.07, 0.15), 0.02)); }));
-    // what has run down the posts, in lumps and rags
-    both((s) => times(46, (i) => { const u = -0.9 + 1.8 * L.R(0, 1) ** (s < 0 ? 1.3 : 0.8), top = 12.4 - 0.9 * abs(u) - L.R(0, 2.6), l = L.R(0.3, 1.1), w = L.R(0.05, 0.1); L.run([[s * X + u, top, 0.8], [s * X + u + L.R(-0.12, 0.12), top - l * 0.5, 0.84], [s * X + u * 0.96, top - l, 0.8]], w, w * 0.8); if (i % 2) icicle(L, [s * X + u * 0.96, top - l + 0.1, 0.82], L.R(0.4, 2.4) * (s < 0 ? 1 : 0.7), w * 0.8, 0.03); }));
-    L.cast(g, { cell: 0.085, tris: 5200, T: 3, look: dull });
+    // torn wax over the slack lines: a thin web under the line, and threads of every length out of it, thick where much of it hangs together
+    lines().forEach((P, j) => { const at = (t) => { const q = clamp(t) * 14, i = min(13, q | 0), f = q - i; return [0, 1, 2].map((k) => mix(P[i][k], P[i + 1][k], f)); }, much = (t) => (0.3 + 0.95 * (j ? t : 1 - t) ** 0.8) * (0.12 + 1.15 * abs(sin(t * 10.3 + j * 1.9)) ** 1.8 * (0.62 + 0.38 * sin(t * 27 + j)));
+      times(44, (i) => { const a = at(i / 44), b = at((i + 1) / 44); if (R(0, 1) < 0.86) L.run([[a[0], a[1] - 0.03, a[2]], [b[0], b[1] - 0.03, b[2]]], R(0.09, 0.16), 0.06); });
+      times(58, (i) => { const t = 0.03 + (0.94 * (i + R(0, 1))) / 58, [x, y, z] = at(t), h = 1.5 * much(t); if (h > 0.3 && R(0, 1) < 0.8) L.slab([x, y - h * 0.4, z + R(-0.05, 0.06)], [R(0.1, 0.24), h * R(0.7, 1), 0.05], 0.024, 0.07); });
+      times(88, () => { const t = R(0.03, 0.97), [x, y, z] = at(t), l = 0.25 + 3.1 * much(t) * R(0.35, 1.1); icicle(L, [x, y - 0.08, z + R(-0.07, 0.09)], l, R(0.045, 0.095), 0.03); }); });
+    L.cast(g, { cell: 0.062, tris: 8200, T: 3, look: dull });
   }, { part: 'wax', deep: 0, origin: 'base' });
 }
 
@@ -171,9 +171,11 @@ function candles(make) {
   }, w);
   // a hundred years of it down the side of a shaft: fifteen metres high, narrow above, spread out below. The wall is at z = 0
   make('halls', 'hallWickFall', (g) => {
-    const L = new Lump(931), T = 15.2, half = (t) => 0.4 + 1.5 * t ** 1.4 + 0.3 * sin(t * 15) * (1 - t), mid = (t) => 0.25 * sin(t * 6);
-    times(90, (i) => { const t = clamp(i / 90 + L.R(-0.03, 0.03)), y = T * (1 - max(0, t)), u = L.R(-1, 1), x = mid(t) + u * half(t), l = L.R(0.8, 2.6), w = L.R(0.09, 0.24) * (1.1 - 0.4 * abs(u)), out = 0.12 + 0.35 * (1 - u * u) * L.R(0.3, 1); L.run([[x, y, out * 0.6], [x + L.R(-0.15, 0.15), y - l * 0.5, out], [x + L.R(-0.25, 0.25), max(0.05, y - l), out * 0.8]], (q) => w * (0.7 + 0.5 * sin(q * PI)), w * 0.7); if (i % 3 === 0) icicle(L, [x, max(0.9, y - l * 0.7), out + 0.05], min(y - 0.1, L.R(0.8, 2.6)), w * 0.7, 0.05); if (i % 5 === 0) L.slab([x, y - 0.2, out], [w * 5, L.R(0.4, 0.9), 0.2], 0.09, 0.2); });
-    L.cast(g, { cell: 0.13, tris: 5200, T: 2.4, look: (p, n) => dull(p, n).map((v) => v * 1.12) });
+    const L = new Lump(931), T = 15.2, half = (t) => 0.3 + 0.85 * t ** 1.3 + 0.2 * abs(sin(t * 9)) * (1 - t), mid = (t) => 0.3 * sin(t * 5.2) + 0.12 * sin(t * 13);
+    // streaks, each on its own way down, that run together and part again; a film between some of them
+    times(26, (i) => { const u = (i + L.R(0, 1)) / 13 - 1, t0 = L.R(0, 1) ** 1.7 * 0.62, t1 = min(1, t0 + L.R(0.22, 0.75)), a = L.R(TAU), r = L.R(0.045, 0.12), n = 14; L.run(times(n + 1, (k) => { const t = mix(t0, t1, k / n); return [mid(t) + u * half(t) + 0.09 * sin(t * 21 + a), max(0.03, T * (1 - t)), 0.05 + 0.16 * (1 - u * u) + 0.04 * sin(t * 17 + a)]; }), (q) => r * (1.15 - 0.55 * q + 0.25 * sin(q * 19 + a)), 0.07); if (t1 < 0.97) icicle(L, [mid(t1) + u * half(t1), T * (1 - t1) + 0.1, 0.12], L.R(0.4, 1.6), r * 0.8, 0.04); });
+    times(30, () => { const t = L.R(0.02, 0.98), u = L.R(-0.8, 0.8); L.slab([mid(t) + u * half(t), T * (1 - t), 0.06], [L.R(0.2, 0.5), L.R(0.5, 1.7), 0.06], 0.028, 0.12); });
+    L.cast(g, { cell: 0.075, tris: 6800, T: 2.4, look: (p, n) => dull(p, n).map((v) => v * 1.02) });
   }, w);
 }
 export const HALLS = [winch, walls, floors, candles];
