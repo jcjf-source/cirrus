@@ -24,7 +24,7 @@ Node 22+, Chromium, Playwright and Python 3.11 with the matching Blender module 
 ```sh
 WORK="$(pwd)/../ivory-work"
 mkdir -p "$WORK"
-npm install --prefix "$WORK/browser" playwright@1.62.1
+npm install --prefix "$WORK/browser" playwright@1.62.1 three@0.170.0
 export NODE_PATH="$WORK/browser/node_modules"
 "$WORK/browser/node_modules/.bin/playwright" install chromium
 node tools/ivory-workshop/extract.cjs "$WORK"
@@ -95,13 +95,23 @@ Install ImageMagick with WebP support for the folio, the PDF photographs and the
 node tools/ivory-workshop/sheets/build.mjs "$WORK" "$WORK/stage-turnarounds" --print
 node tools/ivory-workshop/sheets/review.mjs "$WORK/stage-turnarounds" "$WORK/review"
 node tools/ivory-workshop/folio/build.mjs "$WORK" "$WORK/Cirrus-Ivory-Throne.html"
+node tools/ivory-workshop/table/build.mjs "$WORK" "$WORK/Cirrus-Ivory-Throne-3D.html"
 node tools/ivory-workshop/visit/build.mjs "$WORK/Cirrus-Ivory-Throne-Walk.html" "$WORK/webp/walk/causeway/crown.webp"
 ```
 
 - **stage-turnarounds** contains 15 landscape PNGs at 3200 × 2000, a Markdown index and CSVs for parts, room placements and landings. Add plate IDs such as `A 01 08` after the output directory for a partial proof. A full run also writes the index.
 - **review** pairs the same register with fifteen 3200 × 2000 WebP copies. The links above the register are relative to `docs/realms/ivory-throne/` in this repository.
 - **Cirrus-Ivory-Throne.html** is a self-contained still gallery with a clickable plan. Use the arrow keys, **F** to enlarge, **M** for the map and the information button for the local game address. Use **C** to compare two views. The twenty-one pairs cover the guards, the moving fittings, floor recognition and sightlines in portrait. Each picture can be saved separately.
+- **Cirrus-Ivory-Throne-3D.html** is a model viewer. It uses the [individual GLB files](#import-an-individual-model), the assembly plates, the manifest and the schedule. The build uses the Three.js 170 add-ons with the game’s copy of Three. Shared images are stored once. **Save GLB** restores an entire assembly, including its textures, even when a single part is on display.
 - **Cirrus-Ivory-Throne-Walk.html** contains a silent WebGL 2 visit with three travellers, twelve starting stages and a threshold start. Download the file and open it in a current browser with hardware acceleration. **Map → Guide me** gives directions on foot. The page has a private in-memory store and needs no game server. Run the visit builder with only the output filename to build it directly from the repository with the standard cover.
+
+### Inspect an assembly
+
+Choose a thumbnail or use the arrow keys. Drag to orbit, pinch or scroll to zoom, and right-drag to pan. Select any piece in the model or the **Inspect** menu to work on that part alone. Its measurements are taken at the first frame and its pivot is given in assembly coordinates. **Show all parts** restores the full model.
+
+In **08 · Great doors**, choose **Front**, then **Measure**. Put one point on each leaf. Drag the travel slider or play the clip. The points follow those surfaces in three dimensions. The reading is the distance between your two points. Use the [drawing register](../../docs/realms/ivory-throne/README.md) for the minimum clearance and complete swept bounds.
+
+Use **M** to measure, **G** for the metre grid, **T** for the turntable, **F** to expand and **R** to reset the camera. The light slider turns the key light. The viewer needs WebGL 2 for interactive inspection. Without it, the studio photographs and model downloads remain available.
 
 ### Bind the construction book
 
@@ -118,12 +128,14 @@ The 22-page PDF has a linked plan, a dimensional register, the facing test, all 
 
 ```sh
 node tools/ivory-workshop/folio/check.cjs "$WORK/Cirrus-Ivory-Throne.html"
+node tools/ivory-workshop/table/check.cjs "$WORK/Cirrus-Ivory-Throne-3D.html" "$WORK/models"
+node tools/ivory-workshop/table/check.cjs "$WORK/Cirrus-Ivory-Throne-3D.html" "$WORK/models" --phone --restore
 node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html"
 node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html" --phone --restore --facing
 node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html" --hero gladiator --facing
 ```
 
-Both checks load a single document in Chromium and reject outside requests. By default they simulate an isolated site. Add `--local` on machines that allow Chromium to open `file:` pages. The gallery check decodes every image, follows all 27 plan links and tests comparison modes down to 320 pixels wide. The visit check draws the threshold and Sorrel’s fastening in WebGL with persistent storage unavailable. It plots the route, holds the touch stick or S key through the moving doors and releases it on the seal. It then tests instant travel. The restoration check needs the WebGL context loss extension.
+These checks each load a single document in Chromium and reject outside requests. By default they simulate an isolated site. Add `--local` on machines that allow Chromium to open `file:` pages. The gallery check decodes every image, follows all 27 plan links and tests comparison modes down to 320 pixels wide. The viewer check compares all 15 downloads byte for byte against the individual GLB files, plays the four mechanisms and checks the distance between two moving points. The shorter touch run also tests landscape and narrow screens. The visit check draws the threshold and Sorrel’s fastening in WebGL with persistent storage unavailable. It plots the route, holds the touch stick or S key through the moving doors and releases it on the seal. It then tests instant travel. The restoration check needs the WebGL context loss extension.
 
 The Gladiator check loads every possible rare armour and weapon base, including the dynamically imported models and paintings. Use `--software` on a machine without a GPU. Add `--capture "$WORK/test"` for screenshots of the threshold, compass and fastening. With `--facing` the check also renders both sides of the same pair of knights, the shield nick, the throne, the armoury, the missing guard and the view back to the throne. The desktop check uses 1366 × 768 and `--phone` uses 390 × 844. Both run at one drawing pixel per viewport pixel.
 

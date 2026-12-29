@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fonts } from '../fonts.mjs';
 import { catalogue } from './catalogue.mjs';
 import { encode } from './webp.mjs';
 
@@ -12,27 +13,8 @@ const output = path.resolve(name);
 const root = path.resolve(work);
 const { data, files } = catalogue(root);
 const read = file => fs.readFileSync(path.resolve(here, file), 'utf8');
-const type = ['batang', 'dodum'].map((face, i) => {
-  const prefix = '../../../art/fonts/gowun-' + face;
-  const weight = i ? 400 : 700;
-  const url = ['latin', 'latin-ext'].map(sub => {
-    const font = fs.readFileSync(path.resolve(here, prefix + '-' + sub + '-' + weight + '-normal.woff2'));
-    return (
-      '@font-face{font-family:' +
-      face +
-      ';font-weight:' +
-      weight +
-      ';src:url(data:font/woff2;base64,' +
-      font.toString('base64') +
-      ') format("woff2")' +
-      (sub === 'latin-ext' ? ';unicode-range:U+0100-024F' : '') +
-      '}'
-    );
-  });
-  return '/* ' + read(prefix + '.OFL.txt') + ' */\n' + url.join('\n');
-});
 const shell = read('page.html')
-  .replace('<!-- style -->', () => '<style>' + type.join('\n') + read('page.css') + '</style>')
+  .replace('<!-- style -->', () => '<style>' + fonts + read('page.css') + '</style>')
   .replace(
     '<!-- catalogue -->',
     () =>

@@ -1,4 +1,4 @@
-// Keep the game capture and the two portable editions on the same graphics settings.
+// Keep the game capture and the portable editions on the same graphics settings.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
