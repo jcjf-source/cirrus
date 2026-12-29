@@ -33,7 +33,8 @@ function wreck(r) {
   for (const [a, l, w] of [[2.0, 0.78, 2.2], [0.72, 0.56, 3.0]]) { const S = new Kit(); rod(S, [0, 0, 0], [r * l * 0.8, 0, 0], bar(w * 0.55, 1), M.bronze); turned(S, [[w * 1.0, 0], [w * 0.2, r * l * 0.25]], M.bronze, { axis: 'x', n: 4, p: [r * l * 0.78, 0, 0] }); K.put(S, place(0, 0, 2.2, 0, 1, 0, a)); } disc(K, 4.5, -1, 3, M.brass, { n: 20 }); return K;
 }
 // groups of it, each to be one mesh: [kit, x, y, z, yaw], from the middle of the last floor
-export function city(dial = -0.74) {
+// dial: where the old rim stands, clockwise from noon, how far off and how large
+export function city([dial, far, size] = [-0.74, 168, 1]) {
   const kinds = [tower({ time: [10, 2] }), tower({ dome: true, time: [4, 11] }), tower({ time: [7, 5] })], out = [];
   const at = (K, a, r, y, k, i) => K.put(kinds[i], place(sin(a) * r, y, -cos(a) * r, -a, k));
   const west = new Kit(), east = new Kit(), noon = new Kit();
@@ -41,5 +42,5 @@ export function city(dial = -0.74) {
   [[0.98, 96, -29, 1.1, 2], [1.06, 134, -14, 2.4, 0], [1.2, 86, -20, 1.3, 1], [1.3, 116, -26, 1.45, 2]].forEach(([a, r, y, k, i]) => at(east, a, r, y, k, i));
   [[-0.42, 158, -34, 1.6, 0], [-0.33, 176, -24, 2.1, 1], [0.46, 164, -30, 1.7, 1], [0.57, 150, -40, 1.7, 2]].forEach(([a, r, y, k, i]) => at(noon, a, r, y, k, i));
   const join = (K, a0, r0, a1, r1, y) => { const p = [sin(a0) * r0, -cos(a0) * r0], q = [sin(a1) * r1, -cos(a1) * r1], l = Math.hypot(q[0] - p[0], q[1] - p[1]); K.put(viaduct(l, Math.max(2, Math.round(l / 9))), place((p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2, -Math.atan2(q[1] - p[1], q[0] - p[0]))); };
-  join(west, -1.5, 92, -1.36, 80, -17); join(west, -1.36, 80, -1.13, 88, -17); join(east, 0.98, 96, 1.2, 86, -19); noon.put(wreck(58), place(sin(dial) * 168, -14, -cos(dial) * 168, -dial * 0.8)); return [west, east, noon];
+  join(west, -1.5, 92, -1.36, 80, -17); join(west, -1.36, 80, -1.13, 88, -17); join(east, 0.98, 96, 1.2, 86, -19); noon.put(wreck(58), place(sin(dial) * far, -14 * size, -cos(dial) * far, -dial * 0.8, size)); return [west, east, noon];
 }

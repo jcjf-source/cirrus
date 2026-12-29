@@ -7,7 +7,7 @@ import { outline, put, paving, release, between } from './terrace_parts.js';
 import { clearOfExits, onCrossing, floorAt } from './footprint.js';
 import { marble, dial, plaza } from './hours_floor.js';
 import { architecture, arch, pillar, plinth, spire } from './hour_masonry.js';
-import { raise, OWN_CROSSING } from './hours/stages.js';
+import { raise, OWN_CROSSING, OPEN_NOON } from './hours/stages.js';
 import { cutting, facadeMat } from './hours/carve.js';
 import { tower, city } from './hours/vista.js';
 import { bronze, gilt, gold, cast, slate, gear, wheel, clock, armillary, pendulum } from './clockwork.js';
@@ -208,8 +208,9 @@ export function build(w, image) {
     // The towers near at hand would only stand in the way of what a stage
     // of its own has round its floor. There they keep their distance.
     const goal = P.find(p => p.boss), show = w.lay.stage && goal;
+    // The late posts want clear sky behind their wings.
     let count = 0;
-    if (goal) for (const K of city(w.lay.stage === 'arrival' ? .36 : undefined)) put(w, K, goal.x, 0, goal.z, 0, false, facadeMat());
+    if (goal) for (const K of city(OPEN_NOON[w.lay.stage]).slice(w.lay.stage === 'hunt' ? 2 : 0)) put(w, K, goal.x, 0, goal.z, 0, false, facadeMat());
     for (const p of P) for (const s of [-1, 1]) {
       const x = p.x + R(32, 58) * s, z = p.z + R(-34, -3);
       if (floorAt(P, x, z, -17) >= 0 || onCrossing(w.lay, x, z, -15)) continue;

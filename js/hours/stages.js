@@ -13,6 +13,8 @@ import { clockFront, sandArcade, countingHouse, beam, pan, BEAM } from './street
 const { sin, cos, PI, sqrt } = Math, quarter = PI / 2;
 
 export const OWN_CROSSING = 'tide'; // the stage whose last crossing is a landmark itself
+// where nothing, or little, stands at noon, the old rim on the horizon has the sky to itself
+export const OPEN_NOON = { arrival: [0.24, 160, 0.85], east: [0, 150, 0.72], hunt: [0, 150, 0.72], clue: [0, 150, 0.72] };
 
 export function raise(w, p, key) {
   cutting(w.rich);

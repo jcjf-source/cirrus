@@ -55,7 +55,7 @@ The address updates when you select a stop, arena or view. Try [the ship graveya
 | [The Thousand Lamps](http://localhost:8000/?explore=lamps) | A continuous candlelit nave with a side chapel |
 | [The Choir Stair](http://localhost:8000/?explore=stair) | Flights of stairs and curved balconies under rose windows |
 | [The Silent Sea](http://localhost:8000/?explore=sea) | Tidal pools, stranded ships and exposed salt flats |
-| [The Court of Hours](http://localhost:8000/?explore=hours) | A clockwork plaza and a choice of routes past the pendulum |
+| [The Court of Hours](http://localhost:8000/?explore=hours) | A clockwork plaza, a choice of routes past the pendulum, and a landmark of its own round the last floor of each of the twelve stages |
 | [The Ivory Throne](http://localhost:8000/?explore=ivory) | Kneeling armour, the scales and a tiled verdict board |
 | [The Foundry of Wings](http://localhost:8000/?explore=foundry) | A network of hot and cold channels beneath iron gratings |
 | [The Archive of Names](http://localhost:8000/?explore=archive) | Stacks of books, a working press and pools of ink |
