@@ -10,11 +10,10 @@ const { REGIONS } = await import('../js/atlas.js');
 const { stagesFor } = await import('../js/realm_stages.js');
 const { raise, OWN_CROSSING, OPEN_NOON } = await import('../js/hours/stages.js');
 const { city } = await import('../js/hours/vista.js');
-const { WALKS, JACK, blow, ground } = await import('../js/hours/clock_street.js');
 
 const keys = REGIONS.hours.map((n) => n.key), CLEAR = 18.5, STEP = 0.7;
 // Clock Street keeps its props inside the railing. The game holds everybody within 16 metres of the middle, so they have the strip beyond that
-const ROOM = { east: 16.5 }, COST = { east: [450000, 225000] };
+const ROOM = { east: 16.5 }, COST = { east: [480000, 225000] };
 const count = (m) => m.count ?? 1, spot = new T.Matrix4();
 // Where the i-th copy of a mesh stands in the world
 const copy = (m, i) => { if (!m.isInstancedMesh) return m.matrixWorld; m.getMatrixAt(i, spot); return spot.premultiply(m.matrixWorld); };
@@ -47,18 +46,14 @@ for (const key of keys) for (const rich of [true, false]) test(`${key} leaves th
   assert.ok(tris < (COST[key] ?? [300000, 220000])[rich ? 0 : 1], `${tris} triangles`);
 });
 
-test('Clock Street: whoever walks the street walks round what stands in it', () => {
-  const w = stage('east', true), V = new T.Vector3(), solid = []; w.g.updateMatrixWorld(true);
-  for (const m of meshes(w)) { if (m.isInstancedMesh) continue; const p = m.geometry.attributes.position, seen = new Set(m.geometry.index.array); for (const i of seen) { V.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); const g = ground(V.z); if (Math.abs(V.x) < 6 && V.z < -21 && V.z > -78 && V.y > g + 0.4 && V.y < g + 1.7) solid.push([V.x, V.z]); } }
-  assert.ok(solid.length > 500, 'the street is empty');
-  for (const [x, a, b] of WALKS) for (let i = 0; i <= 80; i++) { const u = i / 80, z = a + (b - a) * u; for (const [X, Z] of solid) if (Math.abs(X - x) < 0.6 && Math.abs(Z - z) < 0.35) assert.fail(`the one at ${x} walks into something at ${X.toFixed(1)}, ${Z.toFixed(1)}`); }
+test('Clock Street: what floats and turns stands still for whoever asks for less movement', () => {
+  const w = stage('east', true), look = () => meshes(w).filter((m) => m.isInstancedMesh).map((m) => [...m.instanceMatrix.array].join()).join(); assert.ok(look().length);
+  for (const f of w.anim) f(3, true); const one = look(); for (const f of w.anim) f(9, true); assert.equal(look(), one); for (const f of w.anim) f(9, false); assert.notEqual(look(), one);
 });
 
-test('Clock Street: the brass men reach their bells, and stand still for whoever asks for less movement', () => {
-  const [sx, sy, sz] = JACK.shoulder, [bx, by, bz] = JACK.bell, hit = Math.max(...Array.from({ length: 400 }, (_, i) => blow(i / 100, 0))), c = Math.cos(hit), s = Math.sin(hit);
-  const y = sy + 1.4 + 0.86 * c - 0.82 * s, z = sz + 0.86 * s + 0.82 * c + 0.24; // the face of the hammer, from the arm in town.js
-  assert.ok(Math.abs(sx + 0.08 - bx) < 0.2 && y > by + 0.5 && y < by + 1.3 && Math.abs(bz - 0.22 - z) < 0.12, `the hammer ends at ${y.toFixed(2)}, ${z.toFixed(2)}`);
-  const w = stage('east', true), look = () => meshes(w).filter((m) => m.isInstancedMesh).map((m) => [...m.instanceMatrix.array].join()).join(); for (const f of w.anim) f(3, true); const one = look(); for (const f of w.anim) f(9, true); assert.equal(look(), one);
+test('Clock Street: the road beyond the railing is broken off, and out of reach', () => {
+  const w = stage('east', true), V = new T.Vector3(); w.g.updateMatrixWorld(true);
+  for (const m of meshes(w)) { if (m.isInstancedMesh) continue; const p = m.geometry.attributes.position; for (const i of new Set(m.geometry.index.array)) { V.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (Math.abs(V.x) < 4 && V.z < -19 && V.z > -22.4 && V.y > -0.8) assert.fail(`something ${V.y.toFixed(1)} high in the gap at ${V.x.toFixed(1)}, ${V.z.toFixed(1)}`); } }
 });
 
 test('the road of High Water is level, and as wide as the crossing under it', () => {

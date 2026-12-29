@@ -5,7 +5,8 @@ import { put, pivot, copies } from '../terrace_parts.js';
 import { cutting, facadeMat, Kit, soot, M } from './carve.js';
 import { bay, hanger, weight, sector, glassMat, PIN, SWING, RIM } from './parts.js';
 import { lamp } from '../hour_masonry.js';
-import { banner, blow, jackArm, JACK, jackStand, JACKS, leavings, life, quarter as district, street } from './clock_street.js';
+import { arcade, HUNG, islands, leavings, life, overhead, road, SUNKEN } from './clock_street.js';
+import { plumb } from './town.js';
 import { tower } from './vista.js';
 import { reducedModel } from '../thrift.js';
 import { landmark } from '../landmarks.js';
@@ -50,15 +51,17 @@ export function raise(w, p, key) {
   };
   const show = (g, spots, shadow = true) => { for (const [x, y, z, yaw = 0] of spots) { const m = new T.Mesh(g, mat); m.position.set(p.x + x, y, p.z + z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = shadow; m.userData.hours = 1; w.g.add(m); } };
   const build = { east() {
-    const fine = w.rich ? 0.055 : 0.12, fronts = [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, -8, 8].map((z) => [22.5, 0, z, -quarter])];
+    const fine = w.rich ? 0.055 : 0.13, fronts = [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, -8, 8].map((z) => [22.5, 0, z, -quarter])];
     show(lean(soot(clockFront()), fine), fronts);
-    swing(-22.5, 8, -8, quarter, 0.8); swing(22.5, 8, -8, -quarter, 0.8, PI); swing(-22.5, 8, 8, quarter, 0.8, 1); swing(0, 10.3, -36.4, 0, 0.72, 0.6); swing(0, 13.8, -54.2, 0, 0.72, 2.2);
-    show(banner().build(), [-20, -12, -4, 4, 12].flatMap((z) => [[-21.45, 9.0, z, quarter], ...(z < 0 && z > -5 ? [] : [[21.45, 9.0, z, -quarter]])]));
-    const S0 = soot(street(tower({ time: [3, 9] })), { cell: 0.5 }), HERE = -42.8;
-    show(lean(part(S0, HERE), w.rich ? 0.02 : 0.06), [[0, 0, 0]]); show(lean(part(S0, -Infinity, HERE), w.rich ? 0.075 : 0.18), [[0, 0, 0]], w.rich);
-    for (const s of [-1, 1]) show(lean(part(soot(district(s), { cell: 0.5, ground: -40 })), w.rich ? 0.055 : 0.16), [[0, 0, 0]], w.rich);
+    swing(-22.5, 8, -8, quarter, 0.8); swing(22.5, 8, -8, -quarter, 0.8, PI); swing(-22.5, 8, 8, quarter, 0.8, 1);
+    show(lean(part(soot(road(), { cell: 0.5 })), w.rich ? 0.03 : 0.09), [[0, 0, 0]]); show(lean(part(soot(overhead(), { cell: 0.5, ground: -40 })), w.rich ? 0.04 : 0.11), [[0, 0, 0]]);
+    const top = tower({ dome: true, time: [3, 9] });
+    for (const s of [-1, 1]) { show(lean(part(soot(arcade(s, top), { cell: 0.5 })), w.rich ? 0.055 : 0.15), [[0, 0, 0]]); show(lean(part(soot(islands(s), { cell: 0.6, ground: -40 })), w.rich ? 0.12 : 0.26), [[0, 0, 0]], false); }
     show(lean(part(soot(leavings((x, z, r) => w.ao(p.x + x, p.z + z, r, 0.4)), { cell: 0.16 })), w.rich ? 0.012 : 0.045), [[0, 0, 0]]);
-    const S = soot(jackStand()), A = jackArm(); JACKS.forEach(([x, y, z, yaw], i) => { stand(S, x, y, z, yaw); const [u, v, q] = JACK.shoulder; turn(A, x + cos(yaw) * u + sin(yaw) * q, v + 1.4, z - sin(yaw) * u + cos(yaw) * q, yaw, (m, t) => { m.rotation.x = blow(t, i); }); });
+    const W2 = soot(plumb(), { ground: -99, cell: 0.2 }); for (const [x, y, z, t0] of HUNG) turn(W2, x, y, z, 0, (m, t) => { m.rotation.z = 0.34 * sin(t * 0.95 + t0); });
+    // the sun and its rings, twice as large as Meridian's own, and held up by nothing
+    const [ax, ay, az] = SUNKEN; RINGS.slice(0, 4).forEach(([r, q], i) => turn(soot(orbit(r, q, i % 2 ? M.bronze : M.brass), { ground: -99 }), ax, ay, az, 0, (m, t) => { m.scale.setScalar(2.1); m.rotation.set(0.25 + i * 0.8 + (i % 2 ? -0.05 : 0.045) * t * (i ? 1 : 0.4), 0.3 + i * 0.9, i * 2.7 + 0.08 * t); }));
+    turn(soot(sunBall(1.75), { ground: -99 }), ax, ay, az, 0, (m, t) => { m.scale.setScalar(2.1); m.rotation.y = 0.12 * t; }); w.halos.push([p.x + ax, ay, p.z + az, 12, 0xffc164]);
     life(w, p, mat);
   },
   west() {

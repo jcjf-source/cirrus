@@ -74,7 +74,7 @@ nearer than 18.5 m (16.5 m in Clock Street, whose props stand inside the railing
 | [Borrowed Time](http://localhost:8000/?explore=hours&stage=borrowed-time) | three arcades with a great sand-glass in each | `street.js` |
 | [Keep It Dark](http://localhost:8000/?explore=hours&stage=keep-it-dark) | the counting house and its scales | `street.js` |
 | [The Borrower](http://localhost:8000/?explore=hours&stage=loan-office) | the crown of stolen hands | `relics.js` |
-| [Clock Street](http://localhost:8000/?explore=hours&stage=clock-street) | seven clockmakers' fronts, and the street and quarters behind them | `street.js`, `clock_street.js`, `town.js` |
+| [Clock Street](http://localhost:8000/?explore=hours&stage=clock-street) | seven clockmakers' fronts, and the broken road between two arcades | `street.js`, `clock_street.js`, `town.js` |
 | [High Water](http://localhost:8000/?explore=hours&stage=high-water) | the bridge whose road is a clock hand | `relics.js` |
 | [The Pendulum Twins](http://localhost:8000/?explore=hours&stage=long-swing) | the beam of the Twins | `gates.js` |
 | [Noon Gate](http://localhost:8000/?explore=hours&stage=noon-gate) | the gate with noon cut out of its sun | `gates.js` |
@@ -85,19 +85,17 @@ nearer than 18.5 m (16.5 m in Clock Street, whose props stand inside the railing
 
 ### Dressing a stage
 
-Clock Street was the first stage to be filled in, and is the pattern for the others.
+Clock Street was the first stage to be filled in, after its painting, and is the pattern for the others.
 
 ![Clock Street](clock_street.jpg)
 
-- **Fill the middle distance.** Past the railing there is a near row, a row lower down and a skyline, each paler than the one in front.
-  The way through at noon leads the eye to one bright place.
-- **Build from the kit.** `town.js` has houses, roofs, awnings, signs, steps, bridges, people, trees and some twenty props. A `house` takes
-  its storeys, shop, roof and seed, so no two neighbours are alike.
-- **Three sizes in every view.** A tower, a house front, and something a hand could pick up.
-- **Every prop has a reason.** They stand in groups of three to five against the railing, and each group is somebody's work: a bench
-  half cleared, a delivery, spilled sand being swept. The floor of the fight stays clear, and whatever is on it lies flat.
-- **Break the repetition.** Plaster on three houses in five, cracks with weeds, ivy, washing, and red as the one loud colour.
-- **Something always moves.** Gulls, papers, lamps, pendulums, people on their way, two brass men at their bells.
-  Copies that move share one instanced mesh, and hold still for steady motion.
-- **Pay for it once.** `reducedModel` cuts each kit only as fine as it will be seen. A phone also leaves out faces no camera can reach,
-  and casts no shadows from the far street or the quarters.
+- **The painting decides.** These places are dreams, not towns. Nobody lives here, nothing is for sale, and the largest things are held up by nothing.
+- **Leave sky.** Whatever stands past the railing stands on its own torn-off rock, with cloud under it and between it and the next.
+- **One great thing at the end of the view.** Here a sun of brass turns inside its rings. Everything else draws the eye to it.
+- **Build large pieces from a kit.** `town.js` has the great arch and its pier, a domed gate, girders, steps, rock, weights and brass men.
+  Repetition is right for arches; break it with a clock, a train of wheels, or an arch that stops half way.
+- **Three sizes in every view.** An arcade, a brass man, and something a hand could pick up.
+- **Leave the floor to the fight.** Groups of enemies come later. Broken stone, sand and fallen wheels lie against the railing, and whatever is
+  further in lies flat.
+- **Slow things move.** Weights, wheels, rings and floating stone. Copies share one instanced mesh, and hold still for steady motion.
+- **Pay for it once.** `reducedModel` cuts each kit only as fine as it will be seen. A phone also leaves out faces no camera can reach.
