@@ -38,7 +38,7 @@ const SOFFIT = { at: (x, y, z) => [x, -y + 0.03, abs(z)], foot: (u) => [u, 0, 0,
 function flow(g, { seed = 1, on = LEDGE, candles = [], pools = [], webs = [], runs = [], holes = [], creeks = [], thick = 0.036, top = 0.042, pale = 1, skirt = 0, cell = [0.022, 0.036, 0.022], tris = 2000, sides = 12 }) {
   const R = rng(seed);
   const I = runs.map(([u, len, w, stray = 0, from, out = 0], i) => { const [x, z] = on.foot(u), c = candles[from], tip = 0.011 + w * 0.09; return { u, len, w, stray, out, x, z, tip, i, T: 0.03 + 0.36 * w, back: on === LEDGE ? (c ? c[1] - FACE : -0.12) : -0.12, to: c && on === LEDGE ? c[0] : u, lobes: w > 0.085 ? R(1.6, 2.3) : 0, a: R(TAU), bend: R(0.008, 0.02) }; });
-  const web = (u) => { let d = -0.02; for (const [c, w, h, p = 1] of webs) { const t = 1 - abs(u - c) / w; if (t > 0) d = max(d, h * t ** p); } for (const q of I) { const t = 1 - abs(u - q.u) / (q.w * 1.25 + 0.05); if (t > 0) d = max(d, min(q.len * 0.4, 0.05 + q.w * 1.1) * t ** 0.8); } return d > 0 ? d * (1 + 0.34 * wave(u * 6, seed) + 0.16 * wave(u * 15, seed + 9)) : d; };
+  const web = (u) => { let d = -0.02; for (const [c, w, h, p = 1] of webs) { const t = 1 - abs(u - c) / w; if (t > 0) d = max(d, h * t ** p); } for (const q of I) { const t = 1 - abs(u - q.u) / (q.w * 1.25 + 0.05); if (t > 0) d = max(d, min(q.len * 0.4, 0.05 + q.w * 1.1) * t ** 0.8); } return d > 0 ? d * (1 + 0.34 * wave(u * 6, seed) + 0.07 * wave(u * 13, seed + 9)) : d; };
   const H = holes.map(([u, k, w, h]) => [u, -web(u) * k, w, h]);
   // it lies round the foot of every candle, and has gathered on the lip above every run
   pools = [...pools, ...candles.map(([x, z, r]) => [x, z, r * 2.1])];
@@ -48,7 +48,7 @@ function flow(g, { seed = 1, on = LEDGE, candles = [], pools = [], webs = [], ru
   const mound = (x, z) => { let m = 0; for (const [a, b, r, h] of candles) m = max(m, exp(-(((x - a) ** 2 + (z - b) ** 2) / (r * (on === FLOOR ? 2.4 : 2)) ** 2)) * min(1, 0.4 + h)); return m; };
   const skin = (x, z, u, s) => {
     let a = -1, b = -1;
-    if (s < 0.04) { const l = lies(x, z); a = l > 0 ? on === FLOOR ? top * (1 - exp(-l * 9)) * (0.75 + 0.8 * exp(-(((l - 0.2) / 0.16) ** 2)) + 0.3 * wave(x * 3, seed + 7, z * 3)) + 0.075 * mound(x, z) * min(1, l * 3) : top * (1 - exp(-l * 4)) * max(0.35, 0.8 + 0.75 * wave(x * 4.5, seed + 7, z * 5) + 0.3 * wave(x * 11, seed + 12, z * 8)) + 0.06 * mound(x, z) * min(1, l * 3) : l * 0.4; }
+    if (s < 0.04) { const l = lies(x, z); a = l > 0 ? on === FLOOR ? top * (1 - exp(-l * 6)) * (0.7 + 0.9 * exp(-(((l - 0.2) / 0.16) ** 2)) + 0.3 * wave(x * 3, seed + 7, z * 3)) + 0.075 * mound(x, z) * min(1, l * 3) : top * (1 - exp(-l * 4)) * max(0.35, 0.8 + 0.75 * wave(x * 4.5, seed + 7, z * 5) + 0.3 * wave(x * 11, seed + 12, z * 8)) + 0.06 * mound(x, z) * min(1, l * 3) : l * 0.4; }
     if (s > -0.05) { const d = web(u), e = max(0, s) / max(d, 0.02); b = d > 0 && e < 1 ? thick * (1.1 - 0.35 * e) * (1 - e ** 5) * (1 + 0.35 * wave(u * 9 + 0.8 * wave(s * 3, seed + 3), seed + 2, s * 1.6)) : -max(0.02, (e - 1) * max(d, 0.02)) * 1.2; }
     return s <= -0.05 ? a : s >= 0.04 ? b : mix(a, b, ease(-0.05, 0.04, s));
   };
@@ -136,8 +136,8 @@ function cast(g, f, lo, hi, c, tris, on, warm, hollow, sheen, pale) {
 // The game takes a warm bright brown for gilding (js/gfx.js, METAL), so no wax may be redder than this
 const ivory = ([r, g, b]) => [r, max(g, r * 0.84), max(b, r * 0.77)];
 const tint = (p, m, shut, thin, sheen) => {
-  const low = clamp(-p[1] / 1.6) ** 0.7, w = clamp(shut * 1.3), k = mix(1, 0.27, w) * (1 + 0.06 * max(0, m[1] * 0.5 + m[2] * 0.7)) * mix(1, 0.92, low) * (1 + 0.12 * thin) + 0.14 * max(0, m[1] * 0.6 + m[2] * 0.8) ** 8 * (1 - w) * (1 - low) + 0.34 * sheen * (1 - w);
-  return [0.68 * k * mix(1, 0.94, low), 0.665 * k * mix(1, 0.9, w), 0.72 * k * mix(1, 0.66, w) * mix(1, 1.1, low)];
+  const low = clamp(-p[1] / 1.6) ** 0.7, w = clamp(shut * 1.3), k = mix(1, 0.32, w) * (1 + 0.06 * max(0, m[1] * 0.5 + m[2] * 0.7)) * mix(1, 0.92, low) * (1 + 0.12 * thin) + 0.14 * max(0, m[1] * 0.6 + m[2] * 0.8) ** 8 * (1 - w) * (1 - low) + 0.34 * sheen * (1 - w);
+  return [0.68 * k * mix(1, 0.94, low), 0.665 * k * mix(1, 0.85, w), 0.72 * k * mix(1, 0.62, w) * mix(1, 1.1, low)];
 };
 
 /* ---------- the pieces ---------- */
