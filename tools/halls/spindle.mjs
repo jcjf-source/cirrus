@@ -124,7 +124,7 @@ export const HALLS = [(make) => {
   /* ---------- the double pier at the south: two shafts as thick as a barrel, one head for both, and the wall that stood on them ---------- */
   make('halls', 'hallSpindlePier', (g) => {
     // it leans a little to the right; its shafts are made on the spot (js/halls/spindle.js), where their stone can be finer
-    for (const [x, z, r, up, n] of [[0, 0, 0.54, 0, 20], [-0.82, -0.25, 0.37, 0.16, 16]]) { g.at({ p: [x + 0.05, 0, z] }, () => {
+    for (const [x, z, r, up, n] of [[0, 0, 0.41, 0, 20], [-0.62, -0.2, 0.27, 0.16, 16]]) { g.at({ p: [x + 0.05, 0, z] }, () => {
       slab(g, [0, 0.3, 0], [r * 3.1, 0.9, r * 3.1], { bevel: 0.07 }); g.lathe([[r * 1.46, 0.74], [r * 1.46, 0.84], [r * 1.24, 0.88], [r * 1.36, 1.0], [r * 1.12, 1.07], [r * 1.18, 1.15], [r, 1.22]], { n, ...D, T: 1.6 });
     }); g.at({ p: [x + 0.4, 0, z] }, () => {
       // two rounds of leaves that curl outward, a scroll at each corner over them
@@ -133,7 +133,7 @@ export const HALLS = [(make) => {
       times(4, (i) => g.at({ p: [0, b + 0.76, 0], r: [0, (i + 0.5) * PI / 2, 0] }, () => { for (const s of [1, -1]) g.at({ r: [0, s * 0.62, 0], p: [0, 0, r * 1.42] }, () => g.tube(times(15, (j) => { const a = -1.9 + j * 0.6, e = r * (0.36 - j * 0.021); return [s * cos(a) * e, sin(a) * e, 0.02]; }), (f) => r * (0.1 - 0.03 * f), { n: 5, ...D, T: 1, c: 1.12 })); }));
       mould(g, [0, 6.12 + up, 0], [r * 2.7, r * 2.7], [[0, 0.22], [0.06, 0.3], [0.15, 0.44], [0.08, 0.24]], { cuts: 1, bevel: 0.05 });
     }); }
-    stack(g, [2.0, -0.75], [3.6, 0.8], 0, 7.4, { h: 0.52, len: 0.95, wild: 0.06, jog: 0.2, sides: '+z', lo: 0.75, hi: 1.05 }); times(6, (i) => stack(g, [2.0 + i * 0.15, -0.1], [3.3, 1.9], 7.42 + i * 1.03, 8.44 + i * 1.03, { h: 1.0, len: 1.25, wild: 0.09, jog: 0.2, sides: '+z-x', lo: 0.95, hi: 1.25 }));
+    stack(g, [2.1, -0.75], [3.8, 0.8], 0, 7.4, { h: 0.52, len: 0.95, wild: 0.06, jog: 0.2, sides: '+z', lo: 0.75, hi: 1.05 }); times(6, (i) => stack(g, [2.36 + i * 0.15, -0.1], [3.3, 1.9], 7.42 + i * 1.03, 8.44 + i * 1.03, { h: 1.0, len: 1.25, wild: 0.09, jog: 0.2, sides: '+z-x', lo: 0.95, hi: 1.25 }));
     warm(g, (x, y) => 0.75 * clamp(1.15 - abs(y - 2.8) / 4.2));
   }, o);
 
