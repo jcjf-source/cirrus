@@ -82,7 +82,8 @@ export function build(c) {
 
   /* ---------- the hall ---------- */
   put('hallTaperCourt', 0, 0, 0, 1);
-  for (const p of [P1, P2, P3, P4]) { put('hallTaperPier', ...p, look(p, MID), p === P1 ? 0.91 : 0.985); solid(...mix(p, MID, 0.05), 2.1); }
+  // (the first pier stands in hallTaperCourt: it leans, as it is painted)
+  for (const p of [P1, P2, P3, P4]) { if (p !== P1) put('hallTaperPier', ...p, look(p, MID), 0.985); solid(...mix(p, MID, 0.05), 2.1); }
   const bay = (kind, a, b, d, wide, slide = 0) => { const m = mix(a, b, 0.5), l = far(a, b), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-t[1], t[0]], yaw = atan2(n[0], n[1]);
     put(kind, m[0] + n[0] * d + t[0] * slide, m[1] + n[1] * d + t[1] * slide, yaw, 1, 0, wide ?? l / 14); return { m, n, t, yaw }; };
   put('hallTaperBay', -17.4, 3.5, PI / 2, 0.95, 0, 0.9); put('hallTaperBay', 2.9, -12.7, -0.284, 1);
