@@ -35,12 +35,16 @@ body.exploring.touch #skills .t-dodge {
 }
 #walk-tools #walk-name { margin-right: auto; }
 #walk-tools #walk-name:has(+ .walk-lens #walk-stage:not([hidden])) { margin-right: 0; }
-#walk-tools #walk-stage { margin-right: auto; padding: 8px 10px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+#walk-tools #walk-stage { text-overflow: ellipsis; margin-right: auto; padding: 8px 10px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
 /* Keep the exterior lens beside the stage it frames, even on a phone. */
 .walk-lens { display: contents; }
 .walk-lens:has(#walk-overlook:not([hidden])) { display: flex; gap: inherit; align-items: center; margin-right: auto; min-width: 0; }
 #walk-tools .walk-lens:has(#walk-overlook:not([hidden])) #walk-stage { min-width: 0; margin-right: 0; order: 0; }
 #walk-overlook { flex-shrink: 0; }
+#walk-tools #walk-inspect { text-overflow: ellipsis; min-width: 82px; width: 13.1em; min-height: 44px; padding: 8px; cursor: pointer; touch-action: manipulation; }
+#walk-inspect option { background: #171b21; color: #fbe9c4; }
+#walk-inspect:focus-visible { outline: 2px solid #ffe6a1; outline-offset: 2px; }
+#walk-tools #walk-inspect:has(option:checked[value=""]) { width: 6.2em; }
 #walk-overlook.returning { border-color: #efce92; color: #ffedca; }
 #walk-stage option { background: #171b21; color: #fbe9c4; }
 #walk-stage:focus-visible { outline: 2px solid #ffe6a1; outline-offset: 2px; }
@@ -267,10 +271,12 @@ body.exploring.touch #skills .t-dodge {
   #walk-book button:hover, #walk-tools button:hover { border-color: #efce92; color: #ffedca; }
   .walk-grid button:hover img { filter: brightness(1.15); }
 }
-@media (max-width: 780px) {
+@media (max-width: 1019px) {
   #walk-tools:has(#walk-overlook:not([hidden])) { flex-wrap: wrap; }
   #walk-tools #walk-name:has(+ .walk-lens #walk-overlook:not([hidden])) { margin-right: auto; }
-  .walk-lens:has(#walk-overlook:not([hidden])) { order: 1; }
+  .walk-lens:has(#walk-overlook:not([hidden])) { order: 1; flex-basis: 100%; }
+  #walk-tools .walk-lens:has(#walk-overlook:not([hidden])) #walk-stage { flex: 1; }
+  #walk-tools .walk-lens #walk-inspect { padding-inline: 5px; width: min(13.1em, 38vw); }
 }
 @media (max-width: 680px) {
   .walk-grid { grid-template-columns: 1fr 1fr; }
@@ -293,6 +299,10 @@ body.exploring.touch #skills .t-dodge {
   .walk-guide section { display: grid; grid-template-columns: 1fr 1fr; }
   .walk-guide section h3 { grid-column: 1 / -1; }
   #walk-book .walk-guide button { gap: 5px; padding: 5px 3px; }
+}
+@media (max-width: 519px) {
+  #walk-tools .walk-lens:has(#walk-inspect:not([hidden])) #walk-stage { padding-inline: 5px; }
+  #walk-tools .walk-lens #walk-inspect { width: min(31vw, 7.6em); }
 }
 @media (max-width: 390px) {
   #walk-tools button { padding-inline: 6px; font-size: 13px; }

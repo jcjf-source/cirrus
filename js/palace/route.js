@@ -2,7 +2,7 @@
 // through the same palace to the doors just behind the original landing.
 import { planner, ways, grounds, painted, W } from '../hall_plan.js';
 import { NODES } from '../atlas.js';
-import { overlook } from './views.js';
+import { overlook, details } from './views.js';
 
 export const COURT = 16.5;
 export const RAD = Math.PI / 180;
@@ -39,7 +39,16 @@ function lens(p, bearing, step, back, eye, f, yh, portrait = 1.53, x = 0, z = 0)
     origin: [p.x + x, p.y, p.z + z],
   });
   shot.portrait = portrait;
-  return { ...p.focus, shot, overlook: () => overlook(p) };
+  return {
+    ...p.focus,
+    shot,
+    details: details[p.role].map(([id, label]) => ({
+      id,
+      label,
+      short: { reliquary: 'Glass', standard: 'Banner', verdict: 'Board' }[id] ?? id[0].toUpperCase() + id.slice(1),
+    })),
+    overlook: key => overlook(p, key),
+  };
 }
 
 export function plan(catalogue, slug) {

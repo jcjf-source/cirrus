@@ -15,14 +15,88 @@ const views = {
   witnesses: [[0, 4, 10], 69, 44, [64, 139, 210], [18, 38, 78]],
   harness: [[-5, 1, -1], 70, 46, [-161, -113, -24], [12, 30, 81]],
 };
+// Points of interest use the same geometry as the walk. In particular
+// the two views of the guard target exactly the same pair of sockets.
+// Each entry gives a target in landing coordinates, a radius in metres,
+// and a bearing and elevation in degrees.
+const bowed = [8.45, 1.43, 25.66];
+export const details = {
+  nave: [
+    ['mantles', 'From the carpet', bowed, 11.57, -142, 32, 31],
+    ['visors', 'From the aisle', bowed, 10.53, 31, 26, 35],
+    ['nick', 'The nick in the shield', [10.718, 1.487, 26.546], 2.863, 32, 11, 33],
+    ['crown', 'The vacant canopy', [0, 8.16, -75], 24.4, 23, 15, 34],
+  ],
+  parade: [
+    ['muster', 'Inspection line', [-22.5, 2.42, 0.04], 14.351, 52, 21, 29],
+    ['pikes', 'The spear sockets', [22.5, 3.33, 12], 9.299, -124, 16, 36],
+  ],
+  chapel: [
+    ['reliquary', 'Glass and stone', [0.2, 8.8, 22.52], 26.15, 162, 13, 21],
+    ['altar', 'The travelling altar', [0, 1.239, 21.526], 5.38, 152, 16, 25],
+    ['rose', 'The rose window', [0, 22.39, 21.473], 9.223, 180, 4, 24],
+  ],
+  fan: [
+    ['colours', 'Crossed standards', [14, 6.6, 18], 20.74, -133, 10, 25],
+    ['roundel', 'The four approaches', [0, 0, 0], 27.7, -107, 67, 57],
+  ],
+  blades: [
+    ['swords', 'Point-down blades', [-21.787, 4.236, 8], 14.81, 66, 16, 31],
+    ['sockets', 'The bare sockets', [-22.227, 2.377, 12.475], 6.375, 101, 15, 26],
+    ['gallery', 'The upper gallery', [-6, 10.01, 21.1], 16.78, 149, 10, 27],
+  ],
+  lists: [
+    ['judge', 'The judges’ box', [21, 2.462, -14.44], 9.381, -62, 19, 30],
+    ['rest', 'The lance rest', [20.187, 1, -8.44], 8.724, -96, 13, 34],
+  ],
+  gauge: [
+    ['beam', 'The royal balance', [0, 7.393, 22.44], 21.363, 161, 12, 36],
+    ['rule', 'Marks on the rule', [3.35, 1.2, 19.803], 6.092, -139, 16, 36],
+  ],
+  doors: [
+    ['splice', 'The bronze repair', [3.61, 6.44, 21.52], 12.43, 164, 19, 28],
+    ['reveal', 'From the seal', [0, 8.317, 23.88], 30, 11, 13, 31],
+  ],
+  seal: [
+    ['gap', 'Seven kneeling', [13, 2.045, -19.81], 17.198, -26, 14, 30],
+    ['clasp', 'The broken clasp', [11.334, 0.93, -20.196], 4.35, -29, 48, 29],
+    ['axis', 'All the way back', [0, 5.942, -51.5], 46.8, 0, 6, 8],
+  ],
+  board: [
+    ['verdict', 'The verdict board', [0, 0, 0], 30, 169, 76, 69],
+    ['juror', 'Opposed faces', [0, 3.897, 74.7], 11.83, 151, 19, 32],
+  ],
+  witnesses: [
+    ['standard', 'The folded standard', [0, 1.283, -20.88], 5.213, 20, 12, 29],
+    ['lance', 'The lance', [18.95, 1.143, 9.48], 4.943, -109, 13, 29],
+    ['helm', 'The empty helm', [-18.95, 1.143, 9.48], 4.943, 98, 13, 29],
+  ],
+  harness: [
+    ['harness', 'The absent suit', [-23.687, 5.37, 0], 17.82, 79, 15, 30],
+    ['rack', 'The armour press', [-22.68, 3.098, 5.983], 6.717, 86, 13, 25],
+    ['braces', 'Back of the crown', [-25.714, 4.83, 0], 13.95, -102, 14, 27],
+  ],
+};
 const radians = Math.PI / 180;
 const clamp = (a, lo, hi) => Math.max(lo, Math.min(hi, a));
-export function overlook(p) {
-  const [[u, v, t], radius, fov, a, b] = views[p.role];
+export function overlook(p, key) {
+  const chosen = details[p.role]?.find(([id]) => id === key);
+  function inspect([, , target, distance, azimuth, elevation, arc]) {
+    return [
+      target,
+      distance,
+      40,
+      [azimuth - arc, azimuth, azimuth + arc],
+      [2, elevation, Math.min(84, elevation + 33)],
+    ];
+  }
+  const [[u, v, t], radius, fov, a, b] = chosen ? inspect(chosen) : views[p.role];
   let yaw = a[1],
     pitch = b[1],
     scale = 1;
   return {
+    detail: chosen?.[0],
+    label: chosen?.[1],
     get closer() {
       return scale < 0.8;
     },
@@ -48,7 +122,7 @@ export function overlook(p) {
         z + r * Math.cos(yaw * radians)
       );
       cam.lookAt(x, y, z);
-      const spread = clamp(1.45 / cam.aspect, 1, 1.84);
+      const spread = clamp(1.45 / cam.aspect, 1, chosen ? 2.38 : 1.84);
       cam.fov = (2 * Math.atan(Math.tan(fov * radians * 0.5) * spread * scale)) / radians;
       cam.updateProjectionMatrix();
     },

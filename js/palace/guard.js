@@ -1,13 +1,12 @@
 // A · A shield has a handedness. Both the stone sockets and the men who
 // fit in them turn with the bank. Never reflect a suit to make its mate.
 import { TAU, cyl, tor, sph, rng } from '../gfx.js';
-import { Kit, place } from '../props.js';
+import { Kit, place, sheet } from '../props.js';
 import { propHere, propGeo, propMat } from '../realmprops.js';
-import { swornKnight } from '../ivory_models.js';
+import { dressedGuard } from './armour.js';
 import {
   BOTH,
   BONE,
-  INK,
   LEAD,
   SLATE,
   ASH,
@@ -80,57 +79,142 @@ function plainPlinth() {
   stone(k, 0, 0.393, 0, 8, 0.112, 4.4, PALE);
   return k;
 }
-export function knight(s, p, x, y, z, yaw, ivory = true) {
+export function knight(s, p, x, y, z, yaw, ivory = true, nick = false) {
   if (ivory && propHere('ivoryKnight')) {
     s.repeat('Ivory guard', () => propGeo('ivoryKnight'), place(x + p.x, y + p.y, z + p.z, yaw, 0.78), {
       mat: propMat('ivory'),
       cut: 0.104,
     });
-  } else s.repeat('Sworn guard', swornKnight, place(x + p.x, y + p.y, z + p.z, yaw, 1.056), { cut: 0.087 });
+  } else if (nick) s.model(p, 'the nick', dressedGuard(true), x, y, z, yaw, true, s.sheen).scale.setScalar(1.056);
+  else
+    s.repeat('Sworn guard', dressedGuard, place(x + p.x, y + p.y, z + p.z, yaw, 1.056), { cut: 0.089, mat: s.sheen });
   s.contact(p, x, z, 1.52, 0.89, 1.9, yaw, y);
 }
 
-function scar() {
-  // The little break runs from the viewer's right lip, through the gold
-  // edging and across the black field. It belongs to just one shield.
-  const k = new Kit();
-  const points = [
-    [0.435, 1.307, 0.691],
-    [0.363, 1.191, 0.755],
-    [0.294, 1.165, 0.792],
-    [0.224, 0.999, 0.818],
+// A broken pin still holds a piece of the red lining. Follow the lip of
+// the plinth, then that of the rail beneath it. The guard itself is turned
+// out twelve degrees, so fold the fabric in the rail's frame.
+function remnant(k) {
+  const toMount = frame(0, 0, 0, -SPLAY);
+  // across, height, forward, half width, roll
+  const path = [
+    [0.573, 0.091, 0.831, 0.051, 0.029],
+    [0.771, 0.138, 0.99, 0.122, -0.022],
+    [0.914, 0.058, 1.167, 0.143, -0.021],
+    [0.964, 0.095, 1.397, 0.126, 0.047],
+    [0.921, 0.112, 1.609, 0.152, 0.054],
+    [0.846, 0.054, 1.858, 0.176, -0.015],
+    [0.808, 0.043, 2.117, 0.187, 0.009],
+    [0.792, 0.016, 2.21, 0.193, 0.004],
+    [0.761, -0.061, 2.274, 0.196, -0.008],
+    [0.733, -0.231, 2.296, 0.199, 0.013],
+    [0.647, -0.351, 2.394, 0.192, 0.025],
+    [0.576, -0.424, 2.611, 0.209, -0.01],
+    [0.536, -0.405, 2.822, 0.198, -0.012],
+    [0.527, -0.446, 2.954, 0.193, 0.006],
+    [0.518, -0.527, 2.986, 0.201, 0.033],
+    [0.466, -0.668, 2.998, 0.207, 0.027],
   ];
-  rib(k, points, 0.042, INK, 0.021, 4);
-  rib(
-    k,
-    points.map(([x, y, z]) => [x - 0.04, y + 0.015, z + 0.002]),
-    0.013,
-    BONE,
-    0.011,
-    4
+  const point = (u, v, edge = 0) => {
+    const i = Math.round(v * (path.length - 1));
+    const [x, y, z, w, t] = path[i];
+    const fall = i === path.length - 1 ? 0.109 * (u * u + 0.48 + 0.24 * cos(22 * u)) : 0;
+    const fold = 0.015 * cos(13 * u + 10 * v) + u * t + edge;
+    const pitch = i < 7 ? 0 : i === 7 || i === 13 ? 0.72 : i === 10 ? 0.65 : i === 11 || i === 12 ? 0 : 1.517;
+    return toMount(x + w * u, y + fold * cos(pitch) - fall, z + fold * sin(pitch));
+  };
+  k.add(
+    sheet(18, path.length - 1, (u, v) => point(2 * u - 1, v)),
+    BLOOD,
+    { two: true, tex: ['worn'] }
   );
-  return k;
+  for (const d of BOTH)
+    k.add(
+      sheet(1, path.length - 1, (u, v) => point((d * (7 + u * 0.615)) / 9, v, 0.006)),
+      GOLD,
+      { two: true }
+    );
+  for (const i of [-8, -6, -5, -2, -1, 2, 3, 7]) {
+    const [x, y, z] = point(i / 9, 1);
+    rod(k, [x, y, z], [x + 0.018 * Math.sin(i), -0.863, z + 0.024], 0.007, i === 7 ? GOLD : BLOOD, 0.002, 4);
+  }
+}
+
+// The snapped jaw is copper set with a single piece of cracked ivory.
+// Carve the plume into it as a sequence of swept, overlapping barbs.
+function plume(k) {
+  const mid = t => [
+    0.382 + 0.716 * t + 0.175 * sin(PI * t),
+    0.123 + 0.041 * sin(2 * PI * t),
+    0.958 - 0.866 * t + 0.09 * sin(PI * t),
+  ];
+  const pts = Array.from({ length: 12 }, (_, j) => mid(j / 11));
+  rib(k, pts, 0.026, BRASS, 0.041, 6);
+  for (const d of BOTH)
+    for (let i = 0; i < 9; i++) {
+      if (i === 4 && d > 0) continue;
+      const h = 0.167 * (1 - 0.064 * i) * (i === 0 ? 0.64 : 1);
+      const piece = sheet(3, 3, (u, v) => {
+        const t = 0.012 + 0.088 * i + 0.078 * u + v * 0.207;
+        const [x, y, z] = mid(t);
+        const w = d * h * v * (1 - 0.74 * v ** 3 + 0.11 * sin(PI * u)) - 0.006;
+        return [x + w, y + 0.038 * sin(PI * v) + 0.008 * u, z + w * (1 - t) * 1.77];
+      });
+      k.add(piece, i > 5 || d < 0 ? BONE : COPPER, { two: true, tex: ['vein'] });
+    }
+  k.add(tor(0.09, 0.024, 12), COPPER, { p: [0.419, 0.146, 0.927], r: [-PI / 2, 0, 0] });
 }
 
 function dust() {
   const k = new Kit(),
     R = rng(1163);
-  for (let i = 0; i < 72; i++) {
+  // A feathered scatter around the polished parts of the stone.
+  for (let i = 0; i < 166; i++) {
     const a = TAU * R(),
-      r = R(0.76, 1.85);
-    k.add(cyl(R(0.045, 0.155), 0.08, 0.008, 5), R() < 0.46 ? 0x8e7860 : 0x534b45, {
-      p: [0.76 * r * sin(a), 0.017, r * cos(a)],
-      s: [R(0.5, 1.33), 1, R(0.4, 1.12)],
-      r: [0, a, 0],
+      r = R(0.86, 1.66),
+      x = 0.742 * r * sin(a),
+      z = r * cos(a);
+    const w = R(0.014, 0.059);
+    k.add(cyl(w, w * 0.92, 0.005, 5), R() < 0.5 ? 0x867768 : 0x655a50, {
+      p: [x, 0.006 + R(0.004), z],
+      s: [R(0.161, 0.704), 1, R(0.287, 1.569)],
+      r: [0, R(-0.653, 0.463), 0],
     });
   }
   for (const d of BOTH) {
-    const x = d * 0.343,
-      z = d * 0.249;
-    k.add(cyl(0.31, 0.31, 0.016, 14), 0xb0a28b, { p: [x, 0.023, z], s: [0.82, 1, 1.37], tex: ['vein'] });
-    k.add(cyl(0.248, 0.257, 0.02, 13), 0x41332b, { p: [x, 0.028, z], s: [0.81, 1, 1.42], tex: ['worn'] });
-    for (let j = 0; j < 4; j++)
-      line(k, x + 0.07 * j - 0.13, z - 0.2, x + 0.07 * j - 0.164, z - 0.53 - R(0.33), 0.027, 0.023, PALE);
+    const x = d * 0.342,
+      z = d * 0.216;
+    for (const [s, y, col] of [
+      [1, 0.014, 0x483f39],
+      [0.89, 0.017, 0x695d4d],
+      [0.762, 0.02, 0x4a4138],
+      [0.681, 0.023, 0x403c39],
+    ]) {
+      const points = [],
+        uv = [],
+        ix = [];
+      for (let i = 0; i < 24; i++) {
+        const a = (TAU * i) / 24;
+        const t = s * R(0.812, 1.169);
+        points.push(x + 0.283 * t * cos(a) + d * 0.038 * sin(a), y, z + 0.443 * t * sin(a));
+        uv.push(0.5 + 0.496 * cos(a), 0.5 + 0.496 * sin(a));
+        if (i > 1) ix.push(0, i, i - 1);
+      }
+      k.add(surface(points, ix, uv), col, { tex: ['worn'] });
+    }
+    for (let j = 0; j < 16; j++) {
+      const u = x + R(-0.179, 0.179);
+      line(
+        k,
+        u,
+        z + R(-0.272, 0.193),
+        u + R(-0.014, 0.09),
+        z - R(0.335, 0.716),
+        0.027 + j * 0.0005,
+        R(0.002, 0.013),
+        j % 9 ? SLATE : PALE
+      );
+    }
   }
   // Two parts of the pin, each with its own bent jaw and riveted tongue.
   for (const d of BOTH) {
@@ -142,21 +226,8 @@ function dust() {
     k.add(sph(0.062, 7), GOLD, { p: [x + d * 0.19, 0.146, z] });
     rod(k, [x, 0.096, z], [x - d * 0.165, 0.159, z - 0.052 * d], 0.041, BONE, 0.016);
   }
-  // A twisted ribbon caught on the broken end.
-  const path = [
-    [0.52, 0.09, 0.93],
-    [0.73, 0.08, 1.11],
-    [0.87, 0.168, 1.26],
-    [0.962, 0.18, 1.45],
-    [1.064, 0.06, 1.78],
-  ];
-  rib(k, path, 0.088, BLOOD, 0.042, 6);
-  rib(
-    k,
-    path.map(([x, y, z]) => [x - 0.058, y + 0.041, z]),
-    0.011,
-    GOLD
-  );
+  remnant(k);
+  plume(k);
   return k;
 }
 
@@ -169,11 +240,10 @@ export function pair(s, p, x, z, yaw = 0, { y = 0, fine = true, vacant = -1, nic
       a = yaw + d * SPLAY;
     const [u, h, v] = at(2 * d, HEIGHT, 0);
     if (j === vacant) {
-      s.model(p, 'the broken clasp', dust(), u, h, v, a);
+      s.model(p, 'the broken clasp', dust(), u, h, v, a, true, s.sheen);
       continue;
     }
-    knight(s, p, u, h, v, a, fine);
-    if (nick && j === 1) s.model(p, 'the nick', scar(), u, h, v, a).scale.setScalar(1.056);
+    knight(s, p, u, h, v, a, fine, nick && j === 1);
   }
   if (solid) s.block(p, x, z, 8, 4.4, yaw, 3.31);
 }

@@ -53,7 +53,10 @@ export function walkUrl(realm, court, at, wide = false, look = false, job, stage
   if (at === 'arena' || Number.isInteger(at) && at > 0) query.set('at', at);
   if (wide) query.set('wide', '');
   if (mission && stage && realm === 'ivory') query.set('mission', '');
-  if (look) query.set('look', look === 'overlook' && stage && realm === 'ivory' && !mission ? 'overlook' : '');
+  if (look) {
+    const preset = look === 'overlook' || /^detail-[a-z-]+$/.test(look);
+    query.set('look', preset && stage && realm === 'ivory' && !mission ? look : '');
+  }
   if (job === 'huntsman' || job === 'penitent') query.set('class', job);
   return '?' + query;
 }

@@ -156,6 +156,40 @@ test('the player stays in frame on a phone and on a widescreen monitor, includin
     }
 });
 
+test('all close-ups have a stable address and can pan, zoom and reset on either screen', () => {
+  const keys = new Set();
+  for (const { slug, view } of palace().stages.values()) {
+    assert.ok(view.details.length >= 2);
+    for (const { id, label } of view.details) {
+      assert.ok(label && id && !keys.has(id));
+      keys.add(id);
+      const mode = 'detail-' + id;
+      const url = new URLSearchParams(walkUrl('ivory', null, null, false, mode, 'gladiator', slug));
+      assert.equal(url.get('look'), mode);
+      assert.equal(url.get('stage'), slug);
+      const lens = view.overlook(id);
+      assert.equal(lens.detail, id);
+      for (const a of [390 / 844, 1366 / 768]) {
+        const cam = new PerspectiveCamera(40, a, 0.5, 420);
+        for (const direction of [0, 100, -200]) {
+          lens.turn(direction, direction);
+          lens.frame(cam);
+          const f = cam.fov;
+          lens.toggleZoom();
+          lens.frame(cam);
+          assert.ok(cam.fov < f && f < 130 && cam.fov > 10 && cam.position.toArray().every(Number.isFinite));
+          lens.toggleZoom();
+        }
+      }
+    }
+    assert.equal(view.overlook('no-such-view').detail, undefined);
+  }
+  const normal = new URLSearchParams(
+    walkUrl('ivory', null, null, false, 'detail-visors', 'gladiator', 'causeway', true)
+  );
+  assert.equal(normal.get('look'), '');
+});
+
 test('flat and rounded obstacle contacts work from inside, along faces and on a rotating gate', () => {
   const b = obstacle(2, 4, 8, 4, Math.PI / 2);
   close(b.distance(2, 4), -2);

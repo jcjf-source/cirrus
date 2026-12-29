@@ -69,7 +69,27 @@ export function explorePanel(g, ui) {
   const caption = $('walk-caption');
   // Each realm keeps its own full walk as the first entry.
   const stages = $('walk-stage'), overview = $('walk-overlook');
-  let listedRealm;
+  const inspect = $('walk-inspect');
+  let listedRealm, listedDetails;
+  // Keep both selectors usable in a single row on tall phones. Only the
+  // displayed label changes. The full title, value and selection survive
+  // rotation, including while a detail is being inspected.
+  const narrow = matchMedia('(max-width: 519px)');
+  function fitSelectors() {
+    for (const select of [stages, inspect]) for (const option of select.options) {
+      if (option.dataset.short) option.label = narrow.matches ? option.dataset.short : option.text;
+    }
+  }
+  narrow.addEventListener('change', fitSelectors);
+  function choice(title, value, short) {
+    const option = new Option(title, value);
+    if (short) {
+      option.title = title;
+      option.dataset.short = short;
+      if (narrow.matches) option.label = short;
+    }
+    return option;
+  }
   function hint(label, force = false, guide) {
     if (!label || hidden && !force) return;
     clearTimeout(timer);
@@ -103,10 +123,22 @@ export function explorePanel(g, ui) {
       listedRealm = g.s.realm;
       const list = stagesFor(listedRealm);
       stages.hidden = !list.length;
-      stages.replaceChildren(new Option(listedRealm === 'ivory' ? 'The original walk' : 'The full walk', ''), ...list.map(s => new Option(s.title, s.slug)));
+      const ivory = listedRealm === 'ivory';
+      const short = { 'regimental-chapel': 'Standards', lists: 'Measure', 'audience-court': 'Audience',
+        citadel: 'Sorrel', 'behind-the-veil': 'Armour' };
+      stages.replaceChildren(choice(ivory ? 'The original walk' : 'The full walk', '', ivory ? 'Original' : null),
+        ...list.map(s => choice(s.title, s.slug, ivory && (short[s.slug] || s.title.replace(/^The /, '')))));
     }
     stages.value = stageNow(g.s)?.slug ?? '';
     const outside = camera.overlooking;
+    const details = g.world.lay.view?.details;
+    if (listedDetails !== details) {
+      listedDetails = details;
+      inspect.hidden = !details?.length;
+      inspect.replaceChildren(new Option('Inspect', ''), ...(details ?? []).map(d => choice(d.label, d.id, d.short)));
+    }
+    inspect.value = camera.inspecting || '';
+    inspect.title = camera.inspecting ? inspect.selectedOptions[0]?.text || 'Inspect a detail' : 'Inspect a detail';
     overview.hidden = !g.world.lay.view?.overlook;
     overview.textContent = outside ? 'Return' : 'Overlook';
     overview.classList.toggle('returning', outside);
@@ -115,14 +147,14 @@ export function explorePanel(g, ui) {
     mode.setAttribute('aria-pressed', outside ? camera.closer : g.practice.wide);
     mode.textContent = outside ? camera.closer ? 'Zoom out' : 'Zoom in' : g.practice.wide ? 'Close view' : 'Wide view';
     mode.title = (outside ? 'Zoom' : 'Change view') + ' · ' + ui.shortcut('wide');
-    const label = outside ? 'Reset overlook' : 'Look around';
+    const label = camera.inspecting ? 'Reset close-up' : outside ? 'Reset overlook' : 'Look around';
     eye.setAttribute('aria-label', label);
     eye.title = label + (ui.keyActions.has('KeyL') ? '' : ' · L');
   };
   const setUrl = (index = g.world.lay.P.indexOf(last)) => {
     const at = index < 0 || index === g.world.lay.start ? undefined :
       index === g.bossAt ? 'arena' : (index || g.s.hall) ? index + 1 : undefined;
-    const look = camera.overlooking ? 'overlook' : camera.active;
+    const look = camera.inspecting ? 'detail-' + camera.inspecting : camera.overlooking ? 'overlook' : camera.active;
     const url = walkUrl(g.s.realm, g.s.boss, at, g.practice.wide, look, g.s.job, stageNow(g.s)?.slug, !!g.s.stage);
     if (location.search !== url) history.replaceState(null, '', url);
   };
@@ -339,6 +371,10 @@ export function explorePanel(g, ui) {
   $('walk-name').title = 'Explore realms · Esc';
   $('walk-chart').title = 'Map · ' + ui.shortcut('chart');
   overview.onclick = () => camera.overlook();
+  inspect.onchange = () => {
+    inspect.blur();
+    camera.overlook(!!inspect.value, inspect.value);
+  };
   stages.onchange = async () => {
     const slug = stages.value;
     stages.blur(); // or the keys that move the hero would pick stages
@@ -371,7 +407,9 @@ export function explorePanel(g, ui) {
       if (index >= 0) jump(index);
       else if (stageNow(g.s)) jump(lay.start ?? g.bossAt);
       update();
-      if (params.get('look') === 'overlook' && lay.view?.overlook) camera.overlook(true);
+      const look = params.get('look');
+      if (look === 'overlook' && lay.view?.overlook) camera.overlook(true);
+      else if (look?.startsWith('detail-') && lay.view?.details?.some(d => d.id === look.slice(7))) camera.overlook(true, look.slice(7));
     },
   };
 }

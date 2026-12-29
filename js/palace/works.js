@@ -189,7 +189,7 @@ export function workshop(w) {
   function model(p, name, kit, x = 0, y = 0, z = 0, a = 0, cast = true, mat) {
     const m = put(w, kit, p.x + x, p.y + y, p.z + z, a, cast, mat);
     m.name = p.stop + ' · ' + name;
-    if (cast && !mat && m.geometry.index.count > 11999) carvings.push(m);
+    if (cast && (!mat || mat.map === propMat().map) && m.geometry.index.count > 11999) carvings.push(m);
     return m;
   }
   function contact(p, x, z, r, strength = 0.68, d = r, a = 0, y = 0) {

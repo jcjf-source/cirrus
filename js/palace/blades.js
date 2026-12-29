@@ -2,7 +2,7 @@
 // and a fuller. The iron shutters live in front of the steel on their
 // own hinges. The vacant clips remain in the rack when a blade is gone.
 import { cyl, tor, sph, pbr } from '../gfx.js';
-import { Kit, place, seeThrough } from '../props.js';
+import { Kit, place, propMat, seeThrough } from '../props.js';
 import {
   BOTH,
   SLATE,
@@ -14,6 +14,7 @@ import {
   BRASS,
   GOLD,
   BLOOD,
+  WOOD,
   frame,
   surface,
   rib,
@@ -32,6 +33,24 @@ import { hinge } from './hinge.js';
 import { light, banner } from './heraldry.js';
 
 const { PI, hypot, min, max, cos, sin } = Math;
+// Low, warm bounce off the sill of a recess. Preserve the atlas in
+// shadow, especially where one brass clip is visible through another.
+export function burnished() {
+  const { map, normalMap } = propMat();
+  const m = pbr({ map, normalMap }, 'metal');
+  m.onBeforeCompile = q => {
+    seeThrough(q);
+    q.fragmentShader = q.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+        float graze = 1. - abs(dot(normalize(vViewPosition), normal));
+        outgoingLight+=diffuseColor.rgb * (vec3(.293, .258, .239)+vec3(.092,.123,.15)*graze*graze);
+        #include <opaque_fragment>`
+    );
+  };
+  m.customProgramCacheKey = () => 'ivory-hardware';
+  return m;
+}
 // The recess faces away from the sun. Use the reflected upper windows
 // to draw a narrow, shifting line of sky on the raised blade facets.
 export function steel() {
@@ -116,6 +135,12 @@ function grille() {
       k.add(cyl(0.042, 0.047, 0.126, 6), BRASS, { p: [j * 0.47, y, 0.02], r: [PI / 2, 0, 0] });
   }
   stone(k, 3.146, 1.591, 0, 0.287, 0.501, 0.187, BRASS);
+  for (const d of BOTH) {
+    for (const j of BOTH) k.add(sph(0.02, 5), GOLD, { p: [3.146 + d * 0.104, 1.591 + j * 0.206, 0.098] });
+    lancet(k, 3.146, 1.462 + d * 0.315, 0.023, 0.088, 0.233, BRASS);
+  }
+  k.add(cyl(0.037, 0.043, 0.093, 7), INK, { p: [3.146, 1.694, 0.076], r: [PI / 2, 0, 0] });
+  stone(k, 3.146, 1.644, 0.103, 0.038, 0.11, 0.038, INK);
   k.add(tor(0.118, 0.023, 11), GOLD, { p: [3.136, 1.524, 0.129] });
   return k;
 }
@@ -177,15 +202,31 @@ function casework() {
     }
     for (const y of [0.689, 4.518, 10.187]) {
       for (const dy of [0, 2.006]) {
-        stone(k, x, y + dy, -0.671, 4.116, 0.195, 0.844, LEAD);
+        stone(k, x, y + dy, -0.671, 4.116, 0.195, 0.844, WOOD, 0, 'plank');
         stone(k, x, y + dy + 0.066, -0.242, 4.117, 0.062, 0.109, BRASS);
       }
       for (let j = 0; j < 5; j++) {
         const u = x + (j - 2) * 0.769;
-        stone(k, u, y + 0.095, -0.419, 0.305, 0.069, 0.254, INK);
+        // A shallow V cradle under the tip, two offset jaws near the
+        // guard. Keep the socket behind the sweep of the hinged grille.
+        stone(k, u, y + 0.129, -0.359, 0.399, 0.13, 0.369, BRASS);
+        stone(k, u, y + 0.202, -0.36, 0.351, 0.026, 0.337, GOLD);
+        stone(k, u, y + 0.217, -0.337, 0.222, 0.035, 0.155, INK);
+        stone(k, u, y + 0.032, -0.174, 0.374, 0.223, 0.068, BRASS);
+        stone(k, u, y + 1.946, -0.202, 0.274, 0.295, 0.119, BRASS);
+        stone(k, u, y + 1.824, -0.211, 0.183, 0.161, 0.099, GOLD);
+        if (y < 1) {
+          stone(k, u, y + 1.132, -1.158, 0.717, 2.368, 0.152, WOOD, 0, 'plank');
+          arch(k, u, y + 1.183, -1.058, 0.262, 0.454, 0.037, BRASS, 0.028, 5);
+        }
         for (const d of BOTH) {
           const a = u + 0.15 * d;
-          stone(k, a, y + 2.105, -0.218, 0.064, 0.163, 0.252, BRASS);
+          stone(k, a, y + 2.105, -0.218, 0.068, 0.19, 0.294, BRASS);
+          k.add(cyl(0.047, 0.052, 0.133, 6), GOLD, { p: [a, y + 2.105, -0.108], r: [PI / 2, 0, 0] });
+          if (y < 1) {
+            k.add(cyl(0.026, 0.032, 0.055, 6), GOLD, { p: [a, y + 0.04, -0.132], r: [PI / 2, 0, 0] });
+            rod(k, [a, y + 0.197, -0.231], [a - d * 0.034, y + 0.347, -0.302], 0.039, GOLD, 0.022);
+          }
           rod(k, [a, y + 2.184, -0.18], [a, y + 2.258, -0.309], 0.033, GOLD);
         }
       }
@@ -196,7 +237,7 @@ function casework() {
 
 function armoury(s, p, x, z, a, sequence) {
   const at = frame(p.x + x, p.y, p.z + z, a);
-  s.repeat('05 · blade screen', casework, place(...at(0, 0, 0), a), { cut: 0.153 });
+  s.repeat('05 · blade screen', casework, place(...at(0, 0, 0), a), { cut: 0.153, mat: s.sheen });
   s.block(p, x, z, 14, 4, a, 14.986);
   for (const d of BOTH)
     banner(s, p, x + cos(a) * 6.728 * d + sin(a) * 2.063, 9, z - sin(a) * 6.728 * d + cos(a) * 2.063, a, 0.622, true);
@@ -216,9 +257,19 @@ function armoury(s, p, x, z, a, sequence) {
       if (row === 2) continue;
       const pos = at(4.475 * i - 1.645, y - 0.157, 0.117);
       if (i !== -1 || row !== 0) {
-        s.repeat('Iron lattice', grille, place(...pos, a), { cut: 0.122, reach: 149 });
+        s.repeat('Iron lattice', grille, place(...pos, a), { cut: 0.122, reach: 149, mat: s.sheen });
       } else {
-        const panel = s.model(p, '05 · swinging grille', grille(), pos[0] - p.x, pos[1] - p.y, pos[2] - p.z, a);
+        const panel = s.model(
+          p,
+          '05 · swinging grille',
+          grille(),
+          pos[0] - p.x,
+          pos[1] - p.y,
+          pos[2] - p.z,
+          a,
+          true,
+          s.sheen
+        );
         const body = hinge(pos[0], pos[2], 3.32, 0.12, 1, a);
         s.w.solids.push(body);
         let angle;

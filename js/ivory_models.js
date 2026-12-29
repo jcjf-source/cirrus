@@ -10,7 +10,7 @@ const { sin, cos, abs, PI, sqrt } = Math;
 export const bone = [0xa0907a, 0xfff2d4], dark = [0x2b2224, 0x4e4441], velvet = [0x4a0b19, 0xa33235],
   edge = [0x88582c, 0xe8b76a], gilt = [0xc48c45, 0xffdf9d], steel = [0x483c3a, 0x8a7a67];
 
-export function swornKnight() {
+export function swornKnight(fittings) {
   const K = new Kit();
   const oval = (p, s, colour = bone, rx = 0) => K.add(sph(1, 10), colour, { p, s, r: [rx, 0, 0], tex: ['worn'] });
   const joint = (a, b, rad, c = bone) => spar(K, a, b, rad, c, rad * .78, 9);
@@ -53,6 +53,12 @@ export function swornKnight() {
   for (const s of [-1, 1]) helm.add(cyl(.1, .1, .066, 10), edge, { p: [.339 * s, .036, .018], r: [0, 0, PI / 2] });
   helm.add(box(.053, .19, .064), gilt, { p: [0, .019, .381] });
   K.put(helm, place(0, 2.127, .305, 0, 1, .54));
+  // The close inspection model in the palace fits a physical shield
+  // at the same hands. Keep the light court model for encounters.
+  if (fittings) {
+    fittings(K);
+    return K;
+  }
   const shield = (q, v, depth) => [q * (.083 + .381 * Math.min(1, v * 2.44)), .212 + v * (1.23 + .162 * (1 - abs(q))), .797 + depth - q * q * .137];
   const face = (v, d) => sheet(10, 6, (u, t) => shield((u * 2 - 1) * v, t * v + (1 - v) * .48, d));
   K.add(face(1, 0), edge, { two: true });

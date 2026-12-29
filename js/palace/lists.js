@@ -51,6 +51,60 @@ function swag(k, x, y, z, width, drop) {
       5
     );
 }
+// A shallow hipped cap with two pitched faces, cropped hips and
+// overlapping lead cheeks. The upper tiles always drain over the lower.
+function canopy(k) {
+  bevel(k, 0, 3.702, 0, 3.951, 0.14, 3.874, 0.098, LEAD);
+  bevel(k, 0, 3.779, 0, 3.966, 0.055, 3.891, 0.081, BRASS, 0.011);
+  for (const d of BOTH) {
+    // X and Z coordinates where a course meets the hip flashing.
+    const at = (u, t) => [u * (1.966 - 0.974 * t), 3.809 + 0.712 * t + 0.17 * t * t, d * 1.924 * (1 - t)];
+    const hip = (u, t) => [d * (1.966 - 0.974 * t), 3.809 + 0.712 * t + 0.17 * t * t, u * 1.924 * (1 - t)];
+    for (const side of [at, hip]) {
+      k.add(
+        sheet(2, 6, (u, v) => side(2 * u - 1, v)),
+        LEAD,
+        { two: true, tex: ['tile'] }
+      );
+      for (let j = 0; j < 7; j++) {
+        // Vary the number of slates with the taper of each face.
+        const n = side === at ? 11 - j : 11 - Math.round(1.55 * j);
+        for (let i = 0; i < n; i++) {
+          const tile = (u, v) => {
+            const a = (i + 0.017 + u * 0.967) / n;
+            const t = (j + 0.016 + 0.989 * v + 0.074 * (2 * u - 1) ** 2 * (1 - v)) / 7;
+            const [x, y, z] = side(2 * a - 1, t);
+            return [x, y + 0.016 + 0.038 * (1 - v), z];
+          };
+          k.add(sheet(2, 1, tile), (i + 3 * j) % 5 === 0 ? [0x3f424a, 0x66676e] : [0x30313a, 0x515057], {
+            two: true,
+            tex: ['worn'],
+          });
+        }
+      }
+    }
+    for (const f of BOTH) {
+      const v = Array.from({ length: 6 }, (_, j) => at(f, j / 5).map((q, i) => (i === 1 ? q + 0.062 : q)));
+      rib(k, v, 0.04, BRASS, 0.046, 6);
+      const corner = [f * 1.944, 3.928, d * 1.913];
+      k.add(cyl(0.046, 0.062, 0.217, 7), BRASS, { p: corner });
+      lancet(k, corner[0], 4.014, corner[2], 0.056, 0.213, GOLD);
+    }
+    for (let j = -5; j <= 5; j++) {
+      const x = 0.339 * j;
+      lancet(k, x, 3.589, d * 1.914, 0.059, j % 3 === 0 ? 0.211 : 0.179, BRASS, 0.21);
+    }
+    for (const y of [3.801, 3.696]) {
+      rod(k, [-1.878, y, 1.922 * d], [1.878, y, 1.922 * d], 0.033, GOLD);
+      rod(k, [1.932 * d, y, -1.845], [1.932 * d, y, 1.845], 0.027, GOLD);
+    }
+  }
+  rod(k, [-1.15, 4.727, 0], [1.15, 4.727, 0], 0.085, BRASS, 0.085, 9);
+  for (const d of BOTH) {
+    k.add(cyl(0.084, 0.109, 0.106, 7), BRASS, { p: [d * 1.086, 4.761, 0] });
+    lancet(k, d * 1.086, 4.774, 0, 0.078, 0.226, GOLD);
+  }
+}
 export function boxSeat() {
   const k = new Kit();
   bevel(k, 0, 0, 0, 4, 0.191, 3.99, 0.21, ASH);
@@ -91,12 +145,16 @@ export function boxSeat() {
   stone(k, 0, 1.984, 0.123, 2.637, 0.194, 1.13, BLOOD);
   stone(k, 0, 2.103, -0.443, 2.718, 1.3, 0.173, WOOD, 0, 'plank');
   for (const y of [2.218, 2.647]) stone(k, 0, y, -0.418, 2.751, 0.077, 0.25, BRASS);
-  for (let j = 0; j < 8; j++) {
-    const f = j / 8;
-    stone(k, 0, 3.81 + 0.117 * j, 0, 3.972 - 0.937 * f, 0.153, 3.876 - 3.825 * f, SLATE, 0, 'tile');
+  canopy(k);
+  // The referee's rail has its own small badge and ranks of studs.
+  for (const d of BOTH) {
+    for (let j = 1; j <= 5; j++)
+      k.add(cyl(0.028, 0.041, 0.042, 6), GOLD, { p: [0.288 * j * d, 2.042, 1.758], r: [PI / 2, 0, 0] });
+    k.add(cyl(0.113, 0.117, 0.092, 8), BRASS, { p: [d * 1.676, 3.142, 1.498] });
   }
-  stone(k, 0, 4.738, 0, 3.256, 0.148, 0.413, BRASS);
-  for (const d of BOTH) lancet(k, d * 1.536, 4.671, 0, 0.104, 0.329, PALE);
+  k.add(tor(0.181, 0.027, 16), GOLD, { p: [0, 1.923, 1.802] });
+  k.add(cyl(0.173, 0.184, 0.051, 12), BLOOD, { p: [0, 1.923, 1.754], r: [PI / 2, 0, 0] });
+  lancet(k, 0, 1.771, 1.813, 0.072, 0.296, GOLD);
   return k;
 }
 
@@ -159,7 +217,7 @@ export function lanes(s, p) {
       const [u, , v] = at(-d * t * 2, 0, 0.813);
       const [q, , r] = at(d * t * 4, 0, 0);
       s.repeat('06 · rail and drapes', tilt, place(p.x + u, p.y, p.z + v, a), { cut: 0.098 });
-      s.repeat('06 · judge box', boxSeat, place(p.x + q, p.y, p.z + r, a), { cut: 0.142 });
+      s.repeat('06 · judge box', boxSeat, place(p.x + q, p.y, p.z + r, a), { cut: 0.106, mat: s.sheen });
       s.block(p, u, v, 8, 0.842, a, 1.923);
       s.block(p, q, r, 4, 3.971, a, 5);
       light(s, p, x, 0, t * 18.91, 0.965);
@@ -167,7 +225,7 @@ export function lanes(s, p) {
     }
 }
 export function judgement(s, p) {
-  s.model(p, 'judges’ dais', boxSeat(), 5.61, 0, 0, -PI / 2).scale.setScalar(1.308);
+  s.model(p, 'judges’ dais', boxSeat(), 5.61, 0, 0, -PI / 2, true, s.sheen).scale.setScalar(1.308);
   s.block(p, 5.61, 0, 5.27, 5.27, 0, 6.128);
   for (const d of BOTH) light(s, p, 1.08, 0, d * 4.681, 0.813);
 }

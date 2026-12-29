@@ -72,13 +72,14 @@ export function lookout(g, ui, button, hint, changed, hole) {
   }
   // A stage can supply a second camera looking in from outside the
   // instrument. Leave the walker, orbit and painted lens as we found them.
-  function overlook(on = !exterior) {
+  function overlook(on = !exterior, detail) {
     if (!ready() || (on && !hall()?.overlook)) return;
     stop();
-    exterior = on ? hall().overlook() : null;
+    exterior = on ? hall().overlook(detail) : null;
     indicate();
     changed();
-    if (on) hint(ui.i.touch
+    if (exterior?.label) hint(exterior.label, false, 'Drag to orbit · Move to return');
+    else if (on) hint(ui.i.touch
       ? `Drag on the ${ui.controls.left ? 'left' : 'right'} to orbit · Move to return`
       : 'Drag to orbit · Scroll to zoom · Move to return');
     else hint('Back on foot');
@@ -106,7 +107,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
   }
   button.onclick = () => {
     if (!ready()) return;
-    if (exterior) return overlook(true);
+    if (exterior) return overlook(true, exterior.detail);
     set(!active);
     changed();
   };
@@ -153,6 +154,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
     get active() { return active || !!exterior; },
     get yaw() { return yaw; },
     get overlooking() { return !!exterior; },
+    get inspecting() { return exterior?.detail; },
     get closer() { return !!exterior?.closer; },
     overlook,
     toggleZoom() { exterior?.toggleZoom(); },

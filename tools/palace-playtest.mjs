@@ -81,6 +81,7 @@ export async function palacePlaytest() {
     visits = new Set();
   let frames = 0,
     metres = 0,
+    inspections = 0,
     crossings = 0;
   const pose = cam.position.clone();
 
@@ -120,12 +121,32 @@ export async function palacePlaytest() {
     camera.toggle();
     camera.frame(cam);
     check(cam.fov === field && camera.overlooking, 'exterior reset');
+    const inspect = document.getElementById('walk-inspect');
+    check(inspect.offsetWidth && inspect.options.length === w.lay.view.details.length + 1, 'missing details');
+    for (const { id } of w.lay.view.details) {
+      inspect.value = id;
+      inspect.dispatchEvent(new Event('change'));
+      const lens = 'detail-' + id;
+      check(
+        camera.inspecting === id && new URL(location.href).searchParams.get('look') === lens,
+        'wrong detail address ' + id
+      );
+      camera.frame(cam);
+      check(cam.position.toArray().every(Number.isFinite) && !cam.view?.enabled, 'invalid camera ' + id);
+      const eye = cam.position.clone();
+      walk.toggleView();
+      camera.toggle();
+      camera.frame(cam);
+      check(camera.inspecting === id && eye.distanceTo(cam.position) < 0.001 && !camera.closer, 'close-up reset ' + id);
+      for (const elem of [button, inspect, document.getElementById('walk-stage')]) {
+        const b = elem.getBoundingClientRect();
+        check(b.width >= 44 && b.left >= -1 && b.right <= innerWidth + 1, 'tool outside the screen ' + elem.id);
+      }
+      inspections++;
+    }
     button.click();
     camera.frame(cam);
-    check(
-      !camera.overlooking && new URL(location.href).searchParams.get('look') !== 'overlook',
-      'still in exterior view'
-    );
+    check(!camera.overlooking && !new URL(location.href).searchParams.get('look'), 'still in exterior view');
     check(pose.distanceTo(cam.position) < 0.001 && Math.abs(cam.fov - fov) < 0.001, 'lost the walking view');
     check(x === p.x && z === p.z && g.world === w, 'exterior view moved the player');
   }
@@ -208,7 +229,14 @@ export async function palacePlaytest() {
     check(paths.size === B.length && visits.size === P.length && crossings === 2 * B.length, 'incomplete traversal');
     check(!g.foes.length && !g.loot.length && !g.world.lock && !g.p.dead && !g.boss, 'encounter during walk');
     check(records() === before, 'changed campaign data');
-    return { stages: w.lay.stages.size, landings: visits.size, crossings, metres: Math.round(metres), frames };
+    return {
+      stages: w.lay.stages.size,
+      landings: visits.size,
+      inspections,
+      crossings,
+      metres: Math.round(metres),
+      frames,
+    };
   } finally {
     g.in.mx = g.in.my = 0;
   }

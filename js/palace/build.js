@@ -14,7 +14,7 @@ import { muster, review, standards } from './regiment.js';
 import { chapel, chantry, lightGlass, projection } from './chapel.js';
 import { lanes, judgement, lances, tilt } from './lists.js';
 import { gauge } from './balance.js';
-import { bladeHall, armourer, steel } from './blades.js';
+import { bladeHall, armourer, steel, burnished } from './blades.js';
 import { greatDoors } from './doors.js';
 import { throne } from './canopy.js';
 
@@ -25,6 +25,7 @@ export function build(w, image, runner) {
   s.glass = lightGlass();
   s.projection = projection();
   s.steel = steel();
+  s.sheen = burnished();
   s.paving = paving(image, 0x676058, 0.82);
   s.paving.color.setRGB(1.64, 1.53, 1.415);
   const rugs = weaver(w, runner);
@@ -120,6 +121,8 @@ export function build(w, image, runner) {
       s.finish();
     },
     dispose() {
+      // The hardware borrows both maps from the common prop atlas.
+      s.sheen.dispose();
       release(s.paving, rugs.mat, s.glass, s.steel, s.projection);
     },
   };

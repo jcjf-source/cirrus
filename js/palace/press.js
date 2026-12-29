@@ -244,7 +244,7 @@ export function press() {
   return k;
 }
 export function harness(s, p) {
-  s.model(p, '12 · the empty press', press(), -23.404, 0, 0, PI / 2);
+  s.model(p, '12 · the empty press', press(), -23.404, 0, 0, PI / 2, true, s.sheen);
   s.block(p, -23.133, 0, 18, 5.373, PI / 2, 11.989);
   for (const d of BOTH) {
     arcade(s, p, -23.507, d * 15.672, PI / 2, 1, { flags: 2, chains: 1 });
@@ -262,7 +262,7 @@ export function loft(s, p) {
       k.put(breastplate(), place(z, 1.229, 0.739, 0, 1.528));
       k.put(sallet(), place(z, 4.47, 0.61, -0.27, 1.361));
     }
-    s.model(p, 'open press', k, d * 6.748, 0, 0, (-d * PI) / 2).scale.setScalar(0.769);
+    s.model(p, 'open press', k, d * 6.748, 0, 0, (-d * PI) / 2, true, s.sheen).scale.setScalar(0.769);
     s.block(p, 6.74 * d, 0, 1.764, 5.106, 0, 8.629);
   }
 }
