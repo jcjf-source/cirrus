@@ -7,12 +7,11 @@ import { Kit, propMat } from './props.js';
 import { chain } from './halcyon.js';
 import { blocksSight } from './realm_stone.js';
 import { paint, stone } from './terrace_parts.js';
-import { tallow } from './night_inlays.js';
 import { candlelit } from './candle_field.js';
 import { boundary, outlines } from './hall_edges.js';
 import { lights } from './hall_light.js';
 import { BAY, ways } from './hall_plan.js';
-import { lit, paving, rings, slabs } from './hall_floor.js';
+import { lit, paving, rings, slabs, splash } from './hall_floor.js';
 
 const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt } = Math;
 export const H = PI / 2, SIDES = [-1, 1];
@@ -159,8 +158,8 @@ export function mason(w) {
   }
   function finish() {
     if (decks.length) { const m = add(new T.Mesh(slabs(decks), flags)); m.receiveShadow = true; }
-    const splash = [0, 1].map((i) => { if (!spills[i].length) return null; const c = paint(512); c.translate(256, 256); c.scale(120, 120); tallow(c, rng(41 + i * 7), 0, 0, 1.0); tallow(c, rng(51 + i * 9), 0.75 - i * 1.3, 0.62, 0.5); tallow(c, rng(61 + i), -0.8 + i * 0.4, -0.7, 0.36); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(214,203,180,.5)'; c.fillRect(-3, -3, 6, 6); const m = lit(stone(c, 0.9, true), 'hall rings'); m.polygonOffsetFactor = -2; mats.push(m); return m; });
-    spills.forEach((L, i) => { if (!L.length) return; const m = new T.InstancedMesh(new T.PlaneGeometry(4.27, 4.27).rotateX(-H), splash[i], L.length), M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0); L.forEach(([x, z, a, k, y], j) => m.setMatrixAt(j, M.compose(new T.Vector3(x, y + 0.03 + j * 0.0004, z), Q.setFromAxisAngle(up, a), new T.Vector3(k, 1, k)))); m.receiveShadow = true; add(m); });
+    const pools = [0, 1].map((i) => { if (!spills[i].length) return null; const m = splash(41 + i * 7); mats.push(m); return m; });
+    spills.forEach((L, i) => { if (!L.length) return; const m = new T.InstancedMesh(new T.PlaneGeometry(4.27, 4.27).rotateX(-H), pools[i], L.length), M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0); L.forEach(([x, z, a, k, y], j) => m.setMatrixAt(j, M.compose(new T.Vector3(x, y + 0.03 + j * 0.0004, z), Q.setFromAxisAngle(up, a), new T.Vector3(k, 1, k)))); m.receiveShadow = true; add(m); });
     for (const k of [kit, iron]) if (k.n) { const m = add(new T.Mesh(k.build(), propMat())); m.castShadow = m.receiveShadow = true; }
     // Its hundreds of flames light the tower as it is painted. Added to the rest they would bleach it.
     w.near = (flames) => flames.filter(([x, , z]) => !far.some(([X, Z, r]) => hypot(x - X, z - Z) < r)).map(([x, y, z, s]) => [x, y, z, s * 0.5]);

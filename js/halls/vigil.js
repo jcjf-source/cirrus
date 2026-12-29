@@ -317,8 +317,8 @@ function looks({ w }) {
     w.g.traverse((m) => {
       if (!m.isMesh || m.userData.vigil) return;
       const vs = m.material?.isShaderMaterial && m.material.vertexShader;
-      if (vs && vs.includes('v.z+=.5')) { // the glow stays on its flame wherever it is in the picture, and small ones are wider
-        m.material.vertexShader = vs.replace('v.xy+=position.xy*at.w*2.; v.z+=.5;', 'v.xyz*=1.+.5/min(v.z,-1.); v.xy+=position.xy*at.w*mix(3.6,2.,smoothstep(.3,1.4,at.w)); c*=mix(.72,1.,smoothstep(.3,1.4,at.w))*mix(1.,.45,smoothstep(40.,75.,-v.z)*step(at.w,2.));'); m.material.needsUpdate = true; m.userData.vigil = true; return;
+      if (vs && vs.includes('v.xyz*=1.+.5/min(v.z,-1.)')) { // the glow stays on its flame wherever it is in the picture, and small ones are wider
+        m.material.vertexShader = vs.replace('v.xy+=position.xy*at.w*2.;', 'v.xy+=position.xy*at.w*mix(3.6,2.,smoothstep(.3,1.4,at.w)); c*=mix(.72,1.,smoothstep(.3,1.4,at.w))*mix(1.,.45,smoothstep(40.,75.,-v.z)*step(at.w,2.));'); m.material.needsUpdate = true; m.userData.vigil = true; return;
       }
       if (vs && m.material.fragmentShader.includes('(.62+k*.52)')) { m.material.fragmentShader = m.material.fragmentShader.replace('(.62+k*.52)', '(.62+k*.52)*.5'); m.material.needsUpdate = true; m.userData.vigil = true; return; }
       if (vs && vs.includes('float k=at.w*max(1.')) { m.material.vertexShader = vs.replace('float k=at.w*max(1.', 'float k=mix(1.45,.62,smoothstep(22.,70.,-p.z))*(1.+1.5*smoothstep(88.,104.,-p.z))*mix(at.w,min(at.w,.15),smoothstep(60.,90.,-p.z))*max(1.'); m.material.needsUpdate = true; m.userData.vigil = true; return; }
