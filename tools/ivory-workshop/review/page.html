@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161419">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'">
+  <title>The Ivory Throne · Cirrus VII</title>
+  <link rel="icon" href="data:,">
+  <!-- style -->
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <path id="wing" d="M22 41Q20 37 14 35T3 22Q8 28 16 30L22 34M22 29Q20 26 14 23T3 10Q8 16 15 18L22 22M22 16Q13 11 13 2Q15 8 22 10"/>
+      <symbol id="crest" viewBox="0 0 48 52">
+        <use href="#wing"/><use href="#wing" transform="translate(48 0) scale(-1 1)"/>
+        <path d="M24 3L26 9L24 14L22 9ZM24 14V49M14 42L24 48L34 42"/>
+      </symbol>
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19L19 5M6 5H19V18"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12L14 19"/></symbol>
+      <symbol id="album" viewBox="0 0 24 24"><path d="M2 4H22V20H2ZM2 17L10 9L21 20M14 13L18 9L22 13M6 8H7"/></symbol>
+      <symbol id="model" viewBox="0 0 24 24"><path d="M12 1L22 6.5V17.5L12 23L2 17.5V6.5ZM2 6.5L12 12L22 6.5M12 12V23"/></symbol>
+      <symbol id="sheet" viewBox="0 0 24 24"><path d="M5 2H19V22H5ZM8 18H16M8 14V10Q8 7 12 5Q16 7 16 10V14Z"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true"><use href="#crest"/></svg>
+      <div><span class="label">Cirrus &nbsp; · &nbsp; Realm VII</span><h1>The Ivory Throne</h1></div>
+    </div>
+    <div class="rule"></div>
+    <nav aria-label="From the beginning">
+      <a href="Cirrus-Ivory-Throne-Walk.html" target="_blank" rel="noopener">Full walk<svg aria-hidden="true"><use href="#out"/></svg></a>
+      <a href="Cirrus-Ivory-Throne.pdf" target="_blank" rel="noopener">Drawing book<svg aria-hidden="true"><use href="#out"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <a id="frame" href="Cirrus-Ivory-Throne.html" target="_blank" rel="noopener">
+      <img id="photo" alt="">
+    </a>
+    <article>
+      <div aria-live="polite" aria-atomic="true">
+        <div class="marker label"><b id="serial"></b><span id="area"></span></div>
+        <h2 id="place"></h2>
+        <p id="lead"></p>
+      </div>
+      <nav aria-label="Open in a new tab">
+        <a id="visit" href="Cirrus-Ivory-Throne-Walk.html" target="_blank" rel="noopener">Walk from here<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a id="gallery" href="Cirrus-Ivory-Throne.html" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#album"/></svg>Gallery<small id="count"></small></a>
+        <a id="table" href="Cirrus-Ivory-Throne-3D.html" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#model"/></svg>3D model<small id="piece"></small></a>
+        <a id="drawing" href="Cirrus-Ivory-Throne.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#sheet"/></svg>Drawing<small id="number"></small></a>
+      </nav>
+    </article>
+  </main>
+  <nav class="courts" aria-label="Choose a stage">
+    <button type="button" id="prev" aria-label="Previous stage"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <div id="strip"></div>
+    <button type="button" id="next" aria-label="Next stage"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </nav>
+  <footer><span id="keys">Choose a stage with the arrow keys.</span><span>Walk and models use WebGL 2. Each link opens in a new tab.</span></footer>
+  <noscript>Use the links above in a browser with JavaScript enabled. Extract the whole folder before opening this page.</noscript>
+  <script id="chapters" type="application/json"><!-- chapters --></script>
+  <!-- actions -->
+</body>
+</html>

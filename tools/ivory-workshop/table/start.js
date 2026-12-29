@@ -49,7 +49,8 @@
     '08': 'Door travel',
     C: 'Suspension test',
   };
-  let active = 0,
+  const first = items.findIndex(item => item.id === location.hash.slice(1));
+  let active = Math.max(0, first),
     generation = 0,
     studio,
     length = 0,

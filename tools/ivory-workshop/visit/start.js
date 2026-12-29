@@ -2,11 +2,24 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const form = $('journey');
+  // A link from the review book may pick a starting stage. Still let
+  // the visitor choose a traveller and graphics before loading the game.
+  const stage = location.hash.slice(1);
+  if ([...$('begin').options].some(option => option.value === stage)) $('begin').value = stage;
   const phone = matchMedia('(pointer: coarse)').matches;
   if (phone) {
     $('fidelity').value = '0';
     $('walk-first').textContent =
       'Move on the left of the screen and drag on the right to look around. Open Map to jump to another landing.';
+  }
+  // Avoid building an intermediate array of millions of boxed numbers
+  // when decoding the single-file edition on a phone.
+  function decode(encoded) {
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(encoded);
+    const source = atob(encoded);
+    const bytes = new Uint8Array(source.length);
+    for (let i = 0; i < source.length; i++) bytes[i] = source.charCodeAt(i);
+    return bytes;
   }
   $('preparing').append($('load'));
   form.onsubmit = async event => {
@@ -18,7 +31,7 @@
     $('load-status').textContent = 'Unpacking the palace';
     try {
       const data = $('game-pack');
-      const raw = Uint8Array.from(atob(data.textContent), c => c.charCodeAt(0));
+      const raw = decode(data.textContent);
       data.remove();
       const inputStream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
       const { modules, art } = await new Response(inputStream).json();

@@ -179,7 +179,7 @@ const options = stagesFor('ivory')
   .join('');
 const intro = source('welcome.html')
   .replace('<!-- stages -->', () => options)
-  .replace('<!-- cover -->', () => (still ? data('image/webp', still) : picture('art/ui/menu.webp')));
+  .replace('<!-- cover -->', () => data('image/webp', still || path.join(here, 'cover.webp')));
 const license = ['batang', 'dodum'].map(name => read('art/fonts/gowun-' + name + '.OFL.txt')).join('\n');
 const output = [
   '<!doctype html><html lang="en" data-build="' +

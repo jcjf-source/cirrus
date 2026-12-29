@@ -2,6 +2,16 @@
 
 [Walk the palace](../../docs/realms/IVORY-THRONE.md) in a normal Cirrus checkout. The following optional tools export the existing scenery, make editable Blender assets, photograph the rendered game and assemble the review files. Keep the output directory outside the game. All paths below start at the repository root.
 
+## Make the playable walk
+
+Only Node 22 or newer and the checkout are needed for the single-file walk. From the Cirrus repository root, run
+
+```sh
+node tools/ivory-workshop/visit/build.mjs ../Cirrus-Ivory-Throne-Walk.html
+```
+
+Open the generated HTML in a browser with WebGL 2. Choose a traveller and **From the threshold** to walk the full length of the hall. The title uses the [in-game crown view](visit/cover.webp). Pass a different WebP as a second argument to replace the cover. The steps below are for the editable models, images and other editions.
+
 ## Opening the Blender file
 
 The workshop was built with Blender 4.3 and checked in Blender 4.3.2 with script execution off. Materials, seven texture sheets, camera marks, animation data and the text **START HERE · The Ivory Throne** are packed into the file. No add-ons or external art folder are needed to open it.
@@ -103,7 +113,7 @@ node tools/ivory-workshop/visit/build.mjs "$WORK/Cirrus-Ivory-Throne-Walk.html" 
 - **review** pairs the same register with fifteen 3200 × 2000 WebP copies. The links above the register are relative to `docs/realms/ivory-throne/` in this repository.
 - **Cirrus-Ivory-Throne.html** is a self-contained still gallery with a clickable plan. Use the arrow keys, **F** to enlarge, **M** for the map and the information button for the local game address. Use **C** to compare two views. The twenty-one pairs cover the guards, the moving fittings, floor recognition and sightlines in portrait. Each picture can be saved separately.
 - **Cirrus-Ivory-Throne-3D.html** is a model viewer. It uses the [individual GLB files](#import-an-individual-model), the assembly plates, the manifest and the schedule. The build uses the Three.js 170 add-ons with the game’s copy of Three. Shared images are stored once. **Save GLB** restores an entire assembly, including its textures, even when a single part is on display.
-- **Cirrus-Ivory-Throne-Walk.html** contains a silent WebGL 2 visit with three travellers, twelve starting stages and a threshold start. Download the file and open it in a current browser with hardware acceleration. **Map → Guide me** gives directions on foot. The page has a private in-memory store and needs no game server. Run the visit builder with only the output filename to build it directly from the repository with the standard cover.
+- **Cirrus-Ivory-Throne-Walk.html** contains a silent WebGL 2 visit with three travellers, twelve starting stages and a threshold start. Download the file and open it in a current browser with hardware acceleration. **Map → Guide me** gives directions on foot. The page has a private in-memory store and needs no game server.
 
 ### Inspect an assembly
 
@@ -124,9 +134,28 @@ The `--print` option above writes fifteen single-page PDFs to `$WORK/tmp/pdfs/sh
 
 The 22-page PDF has a linked plan, a dimensional register, the facing test, all 15 drawings and three pages of comparisons. Select a numbered pennant on a drawing to return to the register or its floor plan to return to the palace map. The first number is the plate ID. The page number is in the heading. The binder checks the page sizes, outline and all 108 links.
 
+### Choose a stage in all four editions
+
+After building the three HTML editions and binding the book, create the opening page beside them. The second argument is the directory holding the four files. Keep the five filenames together when moving them or building a ZIP.
+
+```sh
+node tools/ivory-workshop/review/build.mjs "$WORK" "$WORK"
+(
+  cd "$WORK" || exit 1
+  python3 -m zipfile -c Cirrus-Ivory-Throne-Review.zip "Start Here.html" \
+    Cirrus-Ivory-Throne-Walk.html Cirrus-Ivory-Throne.html \
+    Cirrus-Ivory-Throne-3D.html Cirrus-Ivory-Throne.pdf
+)
+```
+
+Extract the entire folder. Open **Start Here.html** and choose a stage with its picture or the arrow keys. **Walk from here** selects that starting place before you pick a traveller. **Full walk** starts at the threshold. The other links go directly to the arrival photograph, the matching assembly and its page in the drawing book. Each opens in its own tab. PDF viewers that ignore the page link can use the printed page number.
+
+Each HTML edition also works on its own. To link to a particular place, append a stage slug to the walk (`#audience-court`), a stage and camera to the gallery (`#audience-court/arrival`), or a plate number to the 3D viewer (`#08`). The game and the export tools can be updated independently of this optional opening page.
+
 ## Test the downloads
 
 ```sh
+node tools/ivory-workshop/review/check.cjs "$WORK"
 node tools/ivory-workshop/folio/check.cjs "$WORK/Cirrus-Ivory-Throne.html"
 node tools/ivory-workshop/table/check.cjs "$WORK/Cirrus-Ivory-Throne-3D.html" "$WORK/models"
 node tools/ivory-workshop/table/check.cjs "$WORK/Cirrus-Ivory-Throne-3D.html" "$WORK/models" --phone --restore
@@ -135,7 +164,7 @@ node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html" 
 node tools/ivory-workshop/visit/check.cjs "$WORK/Cirrus-Ivory-Throne-Walk.html" --hero gladiator --facing
 ```
 
-These checks each load a single document in Chromium and reject outside requests. By default they simulate an isolated site. Add `--local` on machines that allow Chromium to open `file:` pages. The gallery check decodes every image, follows all 27 plan links and tests comparison modes down to 320 pixels wide. The viewer check compares all 15 downloads byte for byte against the individual GLB files, plays the four mechanisms and checks the distance between two moving points. The shorter touch run also tests landscape and narrow screens. The visit check draws the threshold and Sorrel’s fastening in WebGL with persistent storage unavailable. It plots the route, holds the touch stick or S key through the moving doors and releases it on the seal. It then tests instant travel. The restoration check needs the WebGL context loss extension.
+These checks each load a single document in Chromium and reject outside requests. By default they simulate an isolated site. The opening page check follows the keyboard controls, checks 48 cross-references and tries thirteen screen sizes. The model and walk checks also accept `--local` on machines that allow Chromium to open `file:` pages. The gallery check decodes every image, follows all 27 plan links and tests comparison modes down to 320 pixels wide. The viewer check compares all 15 downloads byte for byte against the individual GLB files, plays the four mechanisms and checks the distance between two moving points. The shorter touch run also tests landscape and narrow screens. The visit check draws the threshold and Sorrel’s fastening in WebGL with persistent storage unavailable. It plots the route, holds the touch stick or S key through the moving doors and releases it on the seal. It then tests instant travel. The restoration check needs the WebGL context loss extension.
 
 The Gladiator check loads every possible rare armour and weapon base, including the dynamically imported models and paintings. Use `--software` on a machine without a GPU. Add `--capture "$WORK/test"` for screenshots of the threshold, compass and fastening. With `--facing` the check also renders both sides of the same pair of knights, the shield nick, the throne, the armoury, the missing guard and the view back to the throne. The desktop check uses 1366 × 768 and `--phone` uses 390 × 844. Both run at one drawing pixel per viewport pixel.
 

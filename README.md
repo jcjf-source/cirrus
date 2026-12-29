@@ -79,6 +79,8 @@ Start at [the threshold](http://localhost:8000/?explore=ivory&stage=causeway&at=
 
 Use **Inspect** to orbit a detail or **Overlook** to see the whole court. Move to return to the same spot. **Map → All 27** shows every landing. For directions on foot, choose **Guide me** before picking a destination. The stage list also includes **The original walk**, and **Map → Mission layout** opens the original rooms for this chart site. See [the twelve stages and their modelling guide](docs/realms/IVORY-THRONE.md) for camera links, measurements and the Blender workshop.
 
+For a [single-file walk](tools/ivory-workshop/README.md#make-the-playable-walk) without a game server, run `node tools/ivory-workshop/visit/build.mjs ../Cirrus-Ivory-Throne-Walk.html`. Open the HTML in a browser with WebGL 2. This edition is silent and keeps progress only until you leave the page.
+
 ### Try the Thousand Lamps walk prototype
 
 Run `node tools/lamps-walk/serve.mjs` from the repository root and open [the Tithe Door](http://127.0.0.1:43175/). The prototype connects eleven experimental layouts to the original approach to Ignace. Its local server keeps the painted stages in the regular game intact.
