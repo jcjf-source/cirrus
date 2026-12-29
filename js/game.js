@@ -307,7 +307,7 @@ class Core {
     this.sunAt = pal.light.dir;
     this.hang = pal.view;
     this.shade.open(...(pal.view ? [0.0254, 0.086] : [0.0205, 0.063]), w);
-    this.post.grade(pal.grade);
+    this.post.grade(w.lay.view?.tone ? { ...pal.grade, ...w.lay.view.tone } : pal.grade); // a painted hall may set its own exposure
     setShade(pal.away);
     DAY.value = pal.bright ? 1 : 0;
     this.lightIsland(pal);

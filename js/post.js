@@ -159,6 +159,8 @@ export class Post {
     for (const k of ['sat', 'expo', 'con']) u[k].value = g[k] ?? GRADE[k];
     u.glow.value = g.glow ?? 0.55;
     this.aa.uniforms.clear.value = g.clear ?? 0;
+    this.bare = u.expo.value;
+    this.lift = g.lift ?? 1; // the soft shade in the corners darkens a painted hall: this gives the light back
     const had = !!this.ao;
     this.ao = this.fine ? (g.ao ?? 0) : 0;
     if (had !== !!this.ao && this.rt && this.tier === 2) this.size(this.rt.width, this.rt.height);
@@ -228,6 +230,7 @@ export class Post {
     r.autoClear = false;
     const u = this.fin.uniforms;
     u.om.value.z = 0;
+    u.expo.value = (this.bare ?? GRADE.expo) * (this.shut ? (this.lift ?? 1) : 1);
     if (this.shut) {
       const o = this.occ.uniforms,
         k = Math.tan((cam.fov * Math.PI) / 360),

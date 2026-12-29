@@ -17,7 +17,7 @@ const shaft = (g, [x, y, z], r, h, { n = 10, head = r * 3 } = {}) => g.at({ p: [
   const a = r * 1.5, b = h - head, k = max(1, Math.round((b - a) / 2.6)), L = (b - a) / k, o = { ...D, T: 6 };
   g.lathe([[r * 1.55, 0], [r * 1.55, a * 0.4], [r * 1.3, a * 0.5], [r * 1.36, a * 0.75], [r, a]], { n, ...o }); times(k, (i) => g.lathe([[r * 0.97, a + i * L, 'dressed', 0.45], [r, a + i * L + 0.05], [r, a + (i + 1) * L - 0.05], [r * 0.97, a + (i + 1) * L, 'dressed', 0.45]], { n, ...o, c: g.R(0.9, 1) }));
   // the leaves are painted on its bell, before and behind
-  const m = Math.ceil(n / 4) * 4, W = r * 1.72; g.lathe([[r, b], [r * 1.14, b + head * 0.04], [r * 1.14, b + head * 0.1], [r, b + head * 0.12]], { n, ...o }); g.lathe([[r, b + head * 0.1], [r * 1.1, b + head * 0.35], [r * 1.24, b + head * 0.6], [r * 1.5, b + head * 0.8]], { n: m, ...o, c: 0.72 }); for (const [y, q, n2, d, a0] of [[0.3, 1.13, 8, 0.36, 0], [0.56, 1.26, 8, 0.38, PI / 8]]) times(n2, (i) => g.at({ r: [0, (i / n2) * TAU + a0, 0] }, () => { g.at({ p: [0, b + head * y, r * q], r: [0.2, 0, 0] }, () => g.box([0, 0, 0], [r * 0.62, head * d, r * 0.2], { ...o, bevel: r * 0.06, c: 0.9 })); g.box([0, b + head * (y + d * 0.42), r * (q + 0.22)], [r * 0.4, head * 0.1, r * 0.26], { ...o, bevel: r * 0.05 }); })); for (let i = 0; i < 4; i++) g.at({ r: [0, PI / 4 + (i * PI) / 2, 0] }, () => g.box([0, b + head * 0.76, r * 1.62], [r * 0.4, head * 0.2, r * 0.44], { ...o, bevel: r * 0.08 })); slab(g, [0, h - head * 0.1, 0], [r * 3.15, head * 0.2, r * 3.15], { bevel: 0.04 });
+  const m = Math.ceil(n / 4) * 4, W = r * 1.72; g.lathe([[r, b], [r * 1.14, b + head * 0.04], [r * 1.14, b + head * 0.1], [r, b + head * 0.12]], { n, ...o }); g.lathe([[r, b + head * 0.1], [r * 1.1, b + head * 0.35], [r * 1.24, b + head * 0.6], [r * 1.5, b + head * 0.8]], { n: m, ...o, c: 0.72 }); for (const [y, q, n2, d, a0] of [[0.3, 1.13, 8, 0.36, 0], [0.56, 1.26, 8, 0.38, PI / 8]]) times(n2, (i) => g.at({ r: [0, (i / n2) * TAU + a0, 0] }, () => { g.at({ p: [0, b + head * y, r * q], r: [0.2, 0, 0] }, () => g.box([0, 0, 0], [r * 0.62, head * d, r * 0.2], { ...o, bevel: r * 0.09, c: 0.72 })); g.box([0, b + head * (y + d * 0.42), r * (q + 0.22)], [r * 0.4, head * 0.1, r * 0.26], { ...o, bevel: r * 0.05 }); })); for (let i = 0; i < 4; i++) g.at({ r: [0, PI / 4 + (i * PI) / 2, 0] }, () => g.box([0, b + head * 0.76, r * 1.62], [r * 0.4, head * 0.2, r * 0.44], { ...o, bevel: r * 0.08 })); slab(g, [0, h - head * 0.1, 0], [r * 3.15, head * 0.2, r * 3.15], { bevel: 0.04 });
 });
 const o = { reach: 1.6, deep: 0.42, rays: 12, origin: 'base' };
 const rod = (g, P, r, n = 5, m = iron) => g.tube(P, r, { n, ...m });
@@ -156,6 +156,11 @@ const stub = (L, g, x, z, h, r, size) => {
 };
 function candles(make) {
   const w = { reach: 0.4, deep: 0.35, rays: 10, origin: 'base', ground: false };
+  // four short thick ones that have melted together, the tallest a metre high (they stand in the court of the wax bailiff)
+  make('halls', 'hallWickCandles', (g) => {
+    const L = new Lump(911), cream = () => tint(g, 'wax', [1, 0.89, 0.68]); for (const [x, z, h, r, k] of [[0, 0, 0.94, 0.15, 0.95], [0.5, 0.1, 0.54, 0.125, 0.85], [-0.46, 0.16, 0.66, 0.13, 0.9], [0.14, 0.5, 0.3, 0.115, 0.75]]) stub(L, g, x, z, h, r, k); cream();
+    times(9, (i) => { const a = (i / 9) * TAU, q = L.R(0.15, 0.34); L.slab([sin(a) * q, 0.035, cos(a) * q * 0.8], [L.R(0.25, 0.45), 0.045, L.R(0.2, 0.36)], 0.018, 0.12); }); L.cast(g, { cell: 0.045, tris: 900, T: 1.4, look: (p, n) => old(p, n).map((v, i) => min(1.02, v * [1.1, 1.03, 0.9][i])) });
+  }, w);
   // one by itself, in what has run down it
   make('halls', 'hallWickTaper', (g) => {
     const L = new Lump(917); stub(L, g, 0, 0, 1.2, 0.125, 1.05); tint(g, 'wax', [1, 0.89, 0.68]); times(6, (i) => { const a = (i / 6) * TAU + L.R(0, 0.5), q = L.R(0.2, 0.34); L.run([[sin(a) * 0.12, L.R(0.3, 0.8), cos(a) * 0.12], [sin(a) * 0.14, 0.14, cos(a) * 0.14], [sin(a) * q, 0.02, cos(a) * q]], 0.04, 0.03); }); L.cast(g, { cell: 0.036, tris: 700, T: 1.4, look: (p, n) => old(p, n).map((v, i) => min(1.02, v * [1.1, 1.03, 0.9][i])) });
