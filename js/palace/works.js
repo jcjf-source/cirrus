@@ -24,6 +24,8 @@ function shade(w, x, y, z, width, depth, yaw, strength) {
   }
 }
 
+const geometry = model => (model?.isBufferGeometry ? model : model?.build());
+
 function arrange(
   w,
   parts,
@@ -31,8 +33,8 @@ function arrange(
 ) {
   if (!full.boundingSphere) full.computeBoundingSphere();
   const bounds = places.map(m => full.boundingSphere.clone().applyMatrix4(m));
-  const middle = middleModel?.().build() || (full.index.count > 1200 && reducedModel(full, cut, true)) || full;
-  const low = far?.().build() || (full.index.count > 300 && reducedModel(full, cut * 2.95, true)) || middle;
+  const middle = geometry(middleModel?.(full)) || (full.index.count > 1200 && reducedModel(full, cut, true)) || full;
+  const low = geometry(far?.(full)) || (full.index.count > 300 && reducedModel(full, cut * 2.95, true)) || middle;
   const models = [...new Set([full, middle, low])];
   // Each reduced copy belongs to this visit. Only propGeo's original
   // painted armour belongs to the global cache.
@@ -157,8 +159,7 @@ export function workshop(w) {
     frustum = new T.Frustum();
   function repeat(name, make, m, options = {}) {
     if (!stock.has(name)) {
-      const model = make(),
-        full = model.isBufferGeometry ? model : model.build();
+      const full = geometry(make());
       stock.set(name, { name, full, mat: options.mat ?? propMat(), places: [], ...options });
     }
     stock.get(name).places.push(m);

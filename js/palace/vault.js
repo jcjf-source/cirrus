@@ -97,47 +97,51 @@ function nearFace(eye, m) {
 // The heights follow the arch surface instead of drawing a flat triangle.
 export function lunette(s, p, x, z, a, half, base, rise) {
   const name = 'Clerestory · ' + [half, rise].join('/');
-  s.repeat(
-    name,
-    () => {
-      const k = new Kit(),
-        c = rise * 0.852;
-      const profile = t => c * Math.sqrt(Math.max(0, 1 - t * t)) * (1 - 0.3 * t);
-      const n = Math.max(3, Math.round(half / 3.447));
-      const w = half / n,
-        spring = c * 0.263;
-      stone(k, 0, 0.147, 0, half * 2, 0.376, 1.393, SLATE, 0, 'ashlar');
-      stone(k, 0, 0.439, 0, half * 2, 0.218, 1.062, PALE, 0, 'vein');
-      for (let j = 1 - n; j < n; j++) {
-        const u = j * w,
-          h = profile(Math.abs(j) / n) - 0.166;
-        stone(k, u, h * 0.5, 0, 0.172, h, 0.396, LEAD);
-        k.add(cyl(0.103, 0.149, h, 7, true), ASH, { p: [u, h * 0.5, 0.241] });
-        for (const y of [0.49, spring - 0.161]) stone(k, u, y, 0.065, 0.458, 0.184, 0.694, BRASS);
-        if (Math.abs(j) === n - 1) continue;
-        const minHeight = profile((Math.abs(j) + 1) / n) - spring - 0.39;
-        const t = Math.min(minHeight, w * 1.124);
-        arch(k, u, spring, 0, w - 0.085, t, 0.177, SLATE, 0.251, 9);
-        arch(k, u, spring, 0.229, w - 0.264, t - 0.237, 0.066, PALE, 0.08, 8);
-        if (j % 2 === 0 && t > w * 0.71) foil(k, u, spring + t * 0.644, 0.069, w * 0.252, BRASS, 5, 0.068);
-      }
+  function clerestory(level = 2) {
+    const k = new Kit(),
+      c = rise * 0.852;
+    const profile = t => c * Math.sqrt(Math.max(0, 1 - t * t)) * (1 - 0.3 * t);
+    const n = Math.max(3, Math.round(half / 3.447));
+    const w = half / n,
+      spring = c * 0.263;
+    stone(k, 0, 0.147, 0, half * 2, 0.376, 1.393, SLATE, 0, 'ashlar');
+    stone(k, 0, 0.439, 0, half * 2, 0.218, 1.062, PALE, 0, 'vein');
+    for (let j = 1 - n; j < n; j++) {
+      const u = j * w,
+        h = profile(Math.abs(j) / n) - 0.166;
+      stone(k, u, h * 0.5, 0, 0.172, h, 0.396, LEAD);
+      if (level) k.add(cyl(0.103, 0.149, h, 7, true), ASH, { p: [u, h * 0.5, 0.241] });
+      if (level === 2) for (const y of [0.49, spring - 0.161]) stone(k, u, y, 0.065, 0.458, 0.184, 0.694, BRASS);
+      if (Math.abs(j) === n - 1) continue;
+      const minHeight = profile((Math.abs(j) + 1) / n) - spring - 0.39;
+      const t = Math.min(minHeight, w * 1.124);
+      arch(k, u, spring, 0, w - 0.085, t, 0.177, SLATE, 0.251, level ? 9 : 5);
+      if (level !== 2) continue;
+      arch(k, u, spring, 0.229, w - 0.264, t - 0.237, 0.066, PALE, 0.08, 8);
+      if (j % 2 === 0 && t > w * 0.71) foil(k, u, spring + t * 0.644, 0.069, w * 0.252, BRASS, 5, 0.068);
+    }
+    if (level)
       for (let j = -n + 1; j < n - 1; j++) {
         const u = (j + 0.5) * w;
         arch(k, u, spring - 0.06, 0.097, w * 0.462, w * 0.661, 0.108, PALE, 0.126, 8);
+        if (level !== 2) continue;
         foil(k, u, spring + w * 0.253, 0.097, w * 0.139, ASH, 4, 0.04);
         stone(k, u, spring + w * 0.513, 0.097, 0.066, w * 0.252, 0.124, BRASS);
       }
-      // The rose marks the crown, which is also the join of the vault ribs.
-      const r = (c - spring) * 0.279;
-      const centre = c - r - 1.126;
-      k.add(tor(r + 0.227, 0.193, 24), SLATE, { p: [0, centre, 0.302] });
-      foil(k, 0, centre, 0.491, r, PALE, 8, 0.121);
-      foil(k, 0, centre, 0.556, r * 0.455, BRASS, 5, 0.081);
-      return k;
-    },
-    place(p.x + x, p.y + base, p.z + z, a),
-    { cut: 0.188, cutaway: nearFace }
-  );
+    // The rose marks the crown, which is also the join of the vault ribs.
+    const r = (c - spring) * 0.279;
+    const centre = c - r - 1.126;
+    k.add(tor(r + 0.227, 0.193, 24), SLATE, { p: [0, centre, 0.302] });
+    if (level) foil(k, 0, centre, 0.491, r, PALE, 8, 0.121);
+    if (level === 2) foil(k, 0, centre, 0.556, r * 0.455, BRASS, 5, 0.081);
+    return k;
+  }
+  s.repeat(name, clerestory, place(p.x + x, p.y + base, p.z + z, a), {
+    middleModel: () => clerestory(1),
+    far: () => clerestory(0),
+    detail: 0.494,
+    cutaway: nearFace,
+  });
 }
 
 // Back a fan of vault ribs with a closed end wall cut from the very
@@ -160,6 +164,50 @@ export function tympanum(k, base, z, half, rise) {
     arch(k, 0, base, z + d * 0.181, half - 0.377, rise - 0.281, 0.221, ASH, 0.292, 14);
     arch(k, 0, base, z + d * 0.244, half - 0.698, rise - 0.547, 0.084, BRASS, 0.123, 14);
   }
+}
+
+// At a distance it is the openings that must survive. A coarse grid
+// can collapse a slim arch onto its neighbours, so follow the original
+// centring with fewer facets, saving the tracery for closer views.
+function screen(length, base, height, near) {
+  const k = new Kit(),
+    count = Math.max(1, Math.round(length / 4.374));
+  const pitch = length / count;
+  const h = height - Math.min(height * 0.57, 2.79) - 0.26;
+  for (let i = 0; i <= count; i++) {
+    const x = i * pitch - length / 2;
+    stone(k, x, base + h / 2, 0, 0.427, h + 0.076, 0.806, ASH);
+    if (i === count) continue;
+    arch(k, x + pitch / 2, base + h, 0, pitch / 2 - 0.044, height - h - 0.22, 0.222, SLATE, 0.771, near ? 6 : 4);
+    if (near)
+      for (const d of BOTH)
+        arch(k, x + pitch / 2, base + h, d * 0.736, pitch / 2 - 0.154, height - h - 0.334, 0.1, PALE, 0.165, 6);
+  }
+  stone(k, 0, base + height - 0.126, 0, length, 0.241, 1.846, ASH);
+  return k;
+}
+function distantWalk(length, floor, spring, depth, upper, lights, near) {
+  const k = lights ? screen(length, floor, lights, near) : new Kit();
+  const half = length / 2,
+    rise = floor - spring - 1.075;
+  spandrel(k, 0, spring, 0, half, rise, floor - 0.519, depth, SLATE, near ? 10 : 6);
+  stone(k, 0, floor - 0.263, 0, length, 0.535, depth + 0.427, ASH, 0, 'ashlar');
+  if (!near) {
+    arch(k, 0, spring, 0, half, rise, 0.29, ASH, depth * 0.684, 7);
+    if (upper) stone(k, 0, floor + 0.49, 0, length, 0.985, depth, SLATE, 0, 'blocks');
+    return k;
+  }
+  for (const d of BOTH) {
+    const z = d * (depth / 2 + 0.056);
+    arch(k, 0, spring, z, half, rise, 0.322, LEAD, 0.257, 10);
+    arch(k, 0, spring, z + d * 0.129, half - 0.163, rise - 0.132, 0.124, PALE, 0.139, 10);
+    if (upper) {
+      const n = ceil(length / 0.578);
+      stone(k, 0, floor + 1.009, z, length, 0.244, 0.314, PALE);
+      for (let j = 0; j <= n; j++) stone(k, (j * length) / n - half, floor + 0.506, z, 0.167, 1.012, 0.221, ASH);
+    }
+  }
+  return k;
 }
 
 // A walk connecting two high galleries. Its parapet sits on the same
@@ -220,7 +268,12 @@ export function triforium(
       return k;
     },
     place(p.x + (x + u) * 0.5, p.y, p.z + (z + v) * 0.5, atan2(z - v, u - x)),
-    { cut: 0.158, cutaway: lift ? (eye, m) => eye.y - m.elements[13] > floor + lights + 5 && nearFace(eye, m) : null }
+    {
+      middleModel: () => distantWalk(length, floor, spring, depth, upper, lights, true),
+      far: () => distantWalk(length, floor, spring, depth, upper, lights, false),
+      detail: 0.641,
+      cutaway: lift ? (eye, m) => eye.y - m.elements[13] > floor + lights + 5 && nearFace(eye, m) : null,
+    }
   );
 }
 

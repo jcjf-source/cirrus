@@ -90,7 +90,7 @@ export function banner(s, p, x, y, z, yaw = 0, size = 1, muted = false) {
     muted ? 'Mourning silk' : 'Crown pennant',
     () => colours(false, muted),
     place(x + p.x, p.y + y, z + p.z, yaw, size),
-    { cut: 0.12, reach: 229, far: () => colours(false, muted, true), detail: 0.817 }
+    { cut: 0.12, reach: 229, far: () => colours(false, muted, true), detail: 0.624 }
   );
 }
 
@@ -170,7 +170,7 @@ export function light(s, p, x, y, z, size = 1, hanging = false) {
     reach: 234,
     cut: 0.096,
     far: hanging ? distantCenser : undefined,
-    detail: hanging ? 0.571 : 0.773,
+    detail: hanging ? 0.536 : 0.584,
   });
   const fire = at(x, y - (hanging ? size * 1.2 : 0), z);
   burn(w, ...fire, size);

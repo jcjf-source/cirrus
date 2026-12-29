@@ -37,18 +37,23 @@ function lancetWindow(k, base, head, half, z, ornate) {
   spandrel(k, 0, spring, z, half, head - spring, head + 0.407, 0.51, SLATE, 11);
   stone(k, 0, (base + head) / 2, z - 0.474, 2 * half + 0.265, head - base, 0.113, INK);
   const front = z + 0.311;
-  arch(k, 0, spring, front, half, head - spring, 0.133, ASH, 0.24);
-  arch(k, 0, spring, front + 0.104, half + 0.199, head - spring + 0.243, 0.066, PALE, 0.109);
-  arch(k, 0, spring, front - 0.177, half - 0.176, head - spring - 0.277, 0.076, BRASS, 0.127);
+  arch(k, 0, spring, front, half, head - spring, 0.133, ASH, 0.24, ornate ? 10 : 7);
+  if (ornate) {
+    arch(k, 0, spring, front + 0.104, half + 0.199, head - spring + 0.243, 0.066, PALE, 0.109);
+    arch(k, 0, spring, front - 0.177, half - 0.176, head - spring - 0.277, 0.076, BRASS, 0.127);
+  }
   for (const d of BOTH) {
-    const u = half * d;
+    const u = half * d,
+      x = u * 0.435,
+      y = spring - 0.13;
+    arch(k, x, y, z + 0.004, half * 0.422, half * 0.803, 0.092, ASH, 0.171, ornate ? 8 : 4);
+    if (!ornate) {
+      stone(k, u, base + height / 2, front, 0.316, height, 0.476, ASH);
+      continue;
+    }
     stone(k, u, base + height / 2, z, 0.34, height, 0.734, SLATE, 0, 'blocks');
     k.add(cyl(0.129, 0.166, height, 8), PALE, { p: [u, base + height / 2, front] });
     k.add(cyl(0.196, 0.153, 0.245, 8), BRASS, { p: [u, spring - 0.073, front] });
-    const x = half * 0.435 * d,
-      y = spring - 0.13;
-    arch(k, x, y, z + 0.004, half * 0.422, half * 0.803, 0.092, ASH, 0.171, 8);
-    if (!ornate) continue;
     rod(k, [0.835 * u, base, z + 0.018], [0.835 * u, y, z + 0.018], 0.076, BRASS);
     for (const f of BOTH) {
       const a = x + f * half * 0.197;
@@ -58,7 +63,7 @@ function lancetWindow(k, base, head, half, z, ornate) {
     rod(k, [x, base, z - 0.193], [x, y + 0.146, z - 0.193], 0.057, SLATE);
     rod(k, [0, base + 0.414, z - 0.238], [u, base + 0.414, z - 0.238], 0.044, SLATE);
   }
-  foil(k, 0, spring + half * 0.736, z + 0.034, half * 0.331, ornate ? PALE : ASH, 4, 0.067);
+  if (ornate) foil(k, 0, spring + half * 0.736, z + 0.034, half * 0.331, PALE, 4, 0.067);
   stone(k, 0, base + height / 2, z + 0.035, 0.157, height, 0.256, ASH);
   stone(k, 0, base, z + 0.103, 2 * half + 0.804, 0.21, 0.904, PALE);
 }
@@ -86,14 +91,18 @@ function towerWall(fine) {
     stone(k, x, 5.97, 4.384, 0.77, 9.748, 0.526, LEAD, 0, 'ashlar');
     stone(k, x, 14.147, 4.049, 0.67, 6.8, 0.69, LEAD, 0, 'blocks');
     stone(k, x, 4.117, 4.562, 0.892, 5.836, 0.667, SLATE, 0, 'blocks');
-    for (const y of [1.73, 3.579, 6.884, 10.779, 12.959]) bevel(k, x, y, 4.355, 1.024, 0.156, 0.962, 0.139, ASH);
-    if (fine) {
-      for (const f of BOTH) k.add(cyl(0.091, 0.146, 3.692, 7), ASH, { p: [x + f * 0.321, 5.299, 4.754] });
-      arch(k, x, 5.774, 4.871, 0.317, 0.77, 0.066, PALE, 0.081, 6);
-      lancet(k, x, 4.054, 4.873, 0.114, 1.723, BRASS);
-      for (const f of BOTH) rod(k, [x + f * 0.334, 13.491, 4.423], [x + f * 0.334, 16.644, 4.423], 0.083, ASH);
-      arch(k, x, 16.646, 4.445, 0.341, 1.258, 0.077, ASH, 0.127, 7);
+    if (!fine) {
+      for (const y of [1.73, 3.579, 6.884, 10.779, 12.959]) stone(k, x, y + 0.078, 4.355, 1.024, 0.156, 0.962, ASH);
+      for (const y of [7.071, 12.898]) k.add(cyl(0, 0.412, 3.287, 5), SLATE, { p: [x, y + 1.643, 4.431] });
+      continue;
     }
+    for (const y of [1.73, 3.579, 6.884, 10.779, 12.959]) bevel(k, x, y, 4.355, 1.024, 0.156, 0.962, 0.139, ASH);
+
+    for (const f of BOTH) k.add(cyl(0.091, 0.146, 3.692, 7), ASH, { p: [x + f * 0.321, 5.299, 4.754] });
+    arch(k, x, 5.774, 4.871, 0.317, 0.77, 0.066, PALE, 0.081, 6);
+    lancet(k, x, 4.054, 4.873, 0.114, 1.723, BRASS);
+    for (const f of BOTH) rod(k, [x + f * 0.334, 13.491, 4.423], [x + f * 0.334, 16.644, 4.423], 0.083, ASH);
+    arch(k, x, 16.646, 4.445, 0.341, 1.258, 0.077, ASH, 0.127, 7);
     needle(k, x, 7.071, 4.501, 0.411, 3.447, SLATE);
     needle(k, x, 12.898, 4.381, 0.379, 3.091);
   }
@@ -102,8 +111,11 @@ function towerWall(fine) {
   if (fine) {
     balusters(k, 4.731, 5, 1.521, 4.39, 1.768, false);
     balusters(k, 5.132, 6, 11.154, 4.289, 1.293, false);
+    balusters(k, 5.661, 6, 19.177, 3.986, 1.12, true);
+  } else {
+    for (let i = -3; i <= 3; i++) stone(k, i * 0.944, 19.737, 3.986, 0.168, 1.12, 0.196, ASH);
+    stone(k, 0, 20.297, 3.986, 5.942, 0.144, 0.333, PALE);
   }
-  balusters(k, 5.661, 6, 19.177, 3.986, 1.12, true);
   return k;
 }
 

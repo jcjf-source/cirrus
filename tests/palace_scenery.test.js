@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { skies } from '../js/realm_skies.js';
 import { paintedView } from '../js/lookout.js';
 import { COURT, GATE } from '../js/palace/route.js';
-import { doorAngle } from '../js/palace/hinge.js';
+import { doorAngle, THICK } from '../js/palace/hinge.js';
 
 // Build the whole walk from the shipped mesh data without a WebGL device.
 // Only the texture readback and the asynchronous image notification are
@@ -234,26 +234,31 @@ test('the braid crosses every covered bridge in the same direction and wraps bot
   for (const b of B) {
     if (!b.carpet) continue;
     const label = P[b.a].stop + ' – ' + P[b.b].stop;
-    const rug = w.g.getObjectByName(label + ' · runner');
-    const { position: v, uv } = rug.geometry.attributes,
-      row = 11;
-    const ai = new T.Vector3().fromBufferAttribute(v, 0).applyMatrix4(rug.matrixWorld);
-    const end = new T.Vector3().fromBufferAttribute(v, v.count - row).applyMatrix4(rug.matrixWorld);
+    const rug = w.g.getObjectByName('Palace · runner');
+    const patch = rug.geometry.userData.patches.find(q => q.name === label + ' · runner');
+    assert.ok(patch, label);
+    const { first, vertices } = patch,
+      { position: v, uv } = rug.geometry.attributes;
+    const row = 11,
+      last = first + vertices - row;
+    const ai = new T.Vector3().fromBufferAttribute(v, first);
+    const end = new T.Vector3().fromBufferAttribute(v, last);
     const axis = b.horizontal ? 'x' : 'z';
-    const length = (uv.getY(0) - uv.getY(v.count - row)) * b.carpet * 1.48;
+    const length = (uv.getY(first) - uv.getY(last)) * b.carpet * 1.48;
     close(length, end[axis] - ai[axis], 0.065);
     const sign = Math.sign(length);
     let folds = 0;
-    for (let i = 0; i < v.count; i += row) {
+    for (let i = first; i <= last; i += row) {
       close(uv.getY(i), uv.getY(i + row - 1));
       assert.ok((uv.getX(i + row - 1) - uv.getX(i)) * sign > 0, label);
-      if (!i) continue;
+      if (i === first) continue;
       assert.ok((uv.getY(i - row) - uv.getY(i)) * sign > 0, label + ' collapsed UV');
       if (Math.abs(v.getY(i) - v.getY(i - row)) > 0.08) {
         folds++;
         const rising = v.getY(i) > v.getY(i - row);
         // Keep the upright cloth downhill of the stone face.
-        const position = rising ? v.getZ(i) : v.getZ(i) - (b.s1 - b.s0);
+        const along = (v.getX(i) - b.A[0]) * b.d[0] + (v.getZ(i) - b.A[1]) * b.d[1] - b.s0;
+        const position = rising ? along : along - (b.s1 - b.s0);
         const offset = position - Math.round(position / 0.32) * 0.32;
         assert.ok((rising ? -1 : 1) * offset > 0.03, label + ' inside the stone');
       }
@@ -264,6 +269,34 @@ test('the braid crosses every covered bridge in the same direction and wraps bot
     }
   }
   assert.equal(staircases, 10);
+});
+
+test('one runner spans the whole palace and uploads only when the visible stitch pattern changes', () => {
+  const paving = w.g.getObjectByName('Palace · paving').geometry;
+  assert.equal(paving.userData.patches.length, P.length + B.length);
+  assert.equal(paving.drawRange.count, paving.index.count);
+  const rug = w.g.getObjectByName('Palace · runner'),
+    g = rug.geometry;
+  const patch = g.userData.patches.find(q => q.name === lay.byRole.nave.stop + ' · runner');
+  const camera = new T.PerspectiveCamera(42, 16 / 9, 0.2, 720);
+  const frame = (z, target = -40) => {
+    camera.position.set(0, 7, z);
+    camera.lookAt(0, 0, target);
+    w.detail(camera);
+    const ix = g.index.array.subarray(0, g.drawRange.count);
+    return ix.filter(i => i >= patch.first && i < patch.first + patch.vertices).length;
+  };
+  const close = frame(-17);
+  assert.ok(close > 0 && rug.visible && g.drawRange.count < g.index.count);
+  const version = g.index.version;
+  assert.equal(frame(-17.001), close);
+  assert.equal(g.index.version, version);
+  const distant = frame(303);
+  assert.ok(distant > 0 && distant < close / 2);
+  assert.equal(frame(303, 600), 0);
+  assert.ok(!rug.visible && g.drawRange.count === 0);
+  assert.equal(frame(-17), close);
+  assert.ok(rug.visible);
 });
 
 test('paired sockets preserve handedness and there is exactly one absent knight at the royal seal', () => {
@@ -289,6 +322,24 @@ test('paired sockets preserve handedness and there is exactly one absent knight 
   assert.equal(scenes.get('seal').filter(m => m.name.endsWith('the broken clasp')).length, 1);
   assert.equal(scenes.get('sentries').filter(m => m.name.endsWith('the nick')).length, 1);
   assert.equal(inventory('05 · blade screen').length, 3);
+});
+
+test('the three distances for each guard use the same suit, colours and sockets', () => {
+  const v = new T.Vector3();
+  for (const name of ['Ivory guard', 'Sworn guard']) {
+    const models = w.g.children.filter(m => m.name === name).map(m => m.geometry);
+    assert.equal(models.length, 3);
+    const [original, mid, far] = models;
+    assert.ok(far.index.count < mid.index.count && mid.index.count < original.index.count / 2);
+    original.computeBoundingBox();
+    for (const g of [mid, far]) {
+      for (const [key, a] of Object.entries(original.attributes)) assert.equal(g.attributes[key], a, key);
+      const bounds = new T.Box3();
+      for (const i of g.index.array) bounds.expandByPoint(v.fromBufferAttribute(g.attributes.position, i));
+      assert.ok(bounds.min.distanceTo(original.boundingBox.min) < 0.16, name + ' · foot');
+      assert.ok(bounds.max.distanceTo(original.boundingBox.max) < 0.16, name + ' · crest');
+    }
+  }
 });
 
 test('the joined stands leave one passage and both crossed standards keep the cloth inside the allotted span', () => {
@@ -420,6 +471,32 @@ test('the door leaves clear each other all the way from the scarred face to the 
   close(east.rotation.y, Math.PI);
 });
 
+test('both leaves keep their full span and their hinges when the fine chasing drops out', () => {
+  const camera = new T.PerspectiveCamera(51, 1.7, 0.5, 420);
+  const leaves = [];
+  w.g.traverse(m => {
+    if (m.name.includes(' leaf')) leaves.push(m);
+  });
+  assert.equal(leaves.length, 2);
+  move(0, GATE - 13);
+  for (const range of [24, 112, 24]) {
+    camera.position.set(0, 7, GATE - range);
+    camera.lookAt(0, 7, GATE);
+    w.detail(camera);
+    for (const { geometry: g, rotation, position } of leaves) {
+      const n = g.drawRange.count;
+      if (range > 100) assert.ok(n > 0 && n < g.index.count / 2);
+      else assert.equal(n, g.index.count);
+      close(rotation.y, Math.PI + Math.sign(position.x) * doorAngle(player.z));
+      const visible = new T.Box3(),
+        v = new T.Vector3();
+      for (let i = 0; i < n; i++) visible.expandByPoint(v.fromBufferAttribute(g.attributes.position, g.index.getX(i)));
+      const span = visible.getSize(v);
+      assert.ok(span.x > 6.99 && span.y > 14.74 && span.z <= Math.fround(THICK));
+    }
+  }
+});
+
 test('the six open vaults under the stalls fit the bench, steps and opposed masks in one 16 by 9 by 6 m bay', () => {
   const p = lay.byRole.jury;
   const [tiers, chair] = ['vaulted stalls', 'the crimson chair'].map(label =>
@@ -496,6 +573,18 @@ test('both balances keep the pans upright and clear of the sill and piers throug
     const beam = find('beam'),
       pans = [find('left pan'), find('right pan')];
     close(beam.position.y - p.y, size * 6.2);
+    const cam = new T.PerspectiveCamera(45, 1.77, 0.5, 420);
+    for (const range of [18, 134, 18]) {
+      cam.position.copy(beam.position);
+      cam.position.z -= range;
+      cam.lookAt(beam.position);
+      w.detail(cam);
+      for (const node of [beam, ...pans]) {
+        const g = node.children[0].geometry;
+        if (range === 18) assert.equal(g.drawRange.count, g.index.count);
+        else assert.ok(g.drawRange.count > 0 && g.drawRange.count < g.index.count);
+      }
+    }
     const frame = beam.matrixWorld.clone().invert();
     for (let i = -30; i <= 30; i++) {
       const q = (i * Math.PI) / 60;

@@ -4,6 +4,7 @@ import { polished, reflection } from './glaze.js';
 import { pierStone } from './mist.js';
 import { workshop } from './works.js';
 import { deck, bridge } from './terraces.js';
+import { courses } from './courses.js';
 import { paths, weaver } from './carpet.js';
 import { seal, vigil, jury, board } from './verdict.js';
 import { guardOfHonour } from './guard.js';
@@ -39,7 +40,6 @@ export function build(w, image, runner) {
   s.paving.color.setRGB(1.64, 1.53, 1.415);
   const rugs = weaver(w, runner);
   s.weave = rugs.weave;
-  s.detail.push(rugs.detail);
   w.anim.push(() => {
     if (w.ship) w.ship.visible = false;
   });
@@ -139,6 +139,7 @@ export function build(w, image, runner) {
     },
     horizon() {
       horizon(s);
+      courses(s, rugs.mat);
       s.finish();
     },
     dispose() {

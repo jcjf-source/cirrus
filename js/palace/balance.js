@@ -270,13 +270,29 @@ export function balance(s, p, x, z, a, royal = false) {
   const [u, h, v] = at(0, 0, 0);
   s.repeat('C · balance frame', balanceFrame, place(u, h, v, a, k), { cut: 0.157, mat: s.sheen });
   const first = s.w.g.children.length;
-  scales(s.w, u, h, v, royal ? 1.61 : 1.23, royal ? 0 : 1.7, a, fittings);
+  // The original balance already has wire supports as well as solid
+  // pans. Beyond the adjacent bay those three wires stand in for the
+  // individual chain links. Never change the pivot or the animation.
+  const counts = [];
+  scales(s.w, u, h, v, royal ? 1.61 : 1.23, royal ? 0 : 1.7, a, (base, beam, pan) => {
+    counts.push(base.idx.length, beam.idx.length, pan.idx.length, pan.idx.length);
+    fittings(base, beam, pan);
+  });
+  const pieces = [];
   const names = ['spindle', 'beam', 'left pan', 'right pan'];
   for (const [i, node] of s.w.g.children.slice(first).entries()) {
     node.name = p.stop + ' · ' + names[i];
     const mesh = node.isMesh ? node : node.children[0];
     mesh.material = s.sheen;
+    pieces.push(mesh.geometry);
   }
+  s.detail.push((_, eye, range) => {
+    const far = Math.hypot(eye.x - u, eye.z - v) > Math.max(45, range * 1.38) + 7 * k;
+    for (let i = 0; i < pieces.length; i++) {
+      const g = pieces[i];
+      g.setDrawRange(0, far ? counts[i] : g.index.count);
+    }
+  });
   s.block(p, x, z, 12 * k, 4.4 * k, a, 11 * k);
   if (royal) {
     const local = frame(x, 0, z, a);

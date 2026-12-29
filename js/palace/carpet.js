@@ -10,7 +10,6 @@ const { sin, cos, hypot, abs, ceil, max, min } = Math;
 export function weaver(w, image) {
   const mat = fabric(image, 0x8a1d28, { vertexColors: true, roughness: 0.94 });
   const map = mat.map;
-  const lengths = [];
   // Threads are separate from the broad braid in the carpet texture.
   // Expose the warp only where a strip has actually been torn away.
   function fringe(p, x, z, a, points, R) {
@@ -130,7 +129,6 @@ export function weaver(w, image) {
     }
     const g = surface(V, I, U);
     g.setDrawRange(0, fine);
-    lengths.push({ g, fine, coarse: I.length - fine, x: p.x + (x + u) * 0.5, z: p.z + (z + v) * 0.5, r: l * 0.5 });
     g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
     const carpet = new T.Mesh(g, mat);
     carpet.name = p.stop + ' · runner';
@@ -141,14 +139,7 @@ export function weaver(w, image) {
     if (cuts.length) fringe(p, p.x + x, p.z + z, a, cuts, R);
     return carpet;
   }
-  function detail(_frustum, eye, range) {
-    const limit = max(41, range * 1.68);
-    for (const { g, fine, coarse, x, z, r } of lengths) {
-      const far = (eye.x - x) ** 2 + (eye.z - z) ** 2 > (limit + r) ** 2;
-      g.setDrawRange(far ? fine : 0, far ? coarse : fine);
-    }
-  }
-  return { weave, mat, detail };
+  return { weave, mat };
 }
 
 export function paths(s, p) {

@@ -1,9 +1,10 @@
 // A · A shield has a handedness. Both the stone sockets and the men who
 // fit in them turn with the bank. Never reflect a suit to make its mate.
-import { TAU, cyl, tor, sph, rng } from '../gfx.js';
+import { T, TAU, cyl, tor, sph, rng } from '../gfx.js';
 import { Kit, place, sheet } from '../props.js';
 import { propHere, propGeo, propMat } from '../realmprops.js';
 import { dressedGuard } from './armour.js';
+import { ivory as plate, sworn } from '../mesh/guards_ivory.js';
 import {
   BOTH,
   BONE,
@@ -81,19 +82,35 @@ function plainPlinth() {
   stone(k, 0, 0.393, 0, 8, 0.112, 4.4, PALE);
   return k;
 }
+// A knight's narrow black visor and ivory brow sit almost on top of
+// one another. Use the sculptor's reduced triangle lists at distance.
+// Every size reads the same positions, UVs and colours on the GPU.
+function ranks({ vertices, indices }) {
+  const reuse = data => full => {
+    if (vertices !== full.attributes.position.count) return null;
+    const g = new T.BufferGeometry();
+    for (const [key, attr] of Object.entries(full.attributes)) g.setAttribute(key, attr);
+    const bytes = Uint8Array.from(atob(data), ch => ch.charCodeAt(0));
+    return g.setIndex(new T.BufferAttribute(new Uint16Array(bytes.buffer), 1));
+  };
+  return { middleModel: reuse(indices[0]), far: reuse(indices[1]) };
+}
+const closeRanks = ranks(plate),
+  longRanks = ranks(sworn);
+
 export function knight(s, p, x, y, z, yaw, ivory = true, nick = false) {
   if (ivory && propHere('ivoryKnight')) {
     s.repeat('Ivory guard', () => propGeo('ivoryKnight'), place(x + p.x, y + p.y, z + p.z, yaw, 0.78), {
       mat: propMat('ivory'),
-      cut: 0.104,
-      detail: 0.567,
+      ...closeRanks,
+      detail: 0.401,
     });
   } else if (nick) s.model(p, 'the nick', dressedGuard(true), x, y, z, yaw, true, s.sheen).scale.setScalar(1.056);
   else
     s.repeat('Sworn guard', dressedGuard, place(x + p.x, y + p.y, z + p.z, yaw, 1.056), {
-      cut: 0.107,
+      ...longRanks,
       mat: s.sheen,
-      detail: 0.667,
+      detail: 0.536,
     });
   s.contact(p, x, z, 1.52, 0.89, 1.9, yaw, y);
 }

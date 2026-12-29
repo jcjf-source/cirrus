@@ -159,7 +159,7 @@ export function openBay(s, pose) {
     cut: 0.21,
     middleModel: midPointed,
     far: farPointed,
-    detail: 0.731,
+    detail: 0.581,
   });
 }
 
@@ -189,7 +189,7 @@ export function arcade(
       s.repeat('B · clustered pier', shaft, place(...origin(d, 0, 0), a, [scale, scale, scale * depth]), {
         cut: 0.218,
         far: farShaft,
-        detail: 0.728,
+        detail: 0.583,
       });
       const [u, , v] = at(d, 0, 0);
       s.block(p, u, v, scale * 1.96, scale * 2.8 * depth, a, 15 * scale);
@@ -281,7 +281,7 @@ export function nave(s, p) {
     s.repeat('Nave tie', tie, place(p.x, p.y + high, p.z + z), {
       cut: 0.129,
       far: () => tie(true),
-      detail: 1.148,
+      detail: 0.739,
       cutaway: (eye, m) => eye.y > m.elements[13] + 13 && Math.abs(eye.z - m.elements[14]) < 100,
     });
 }

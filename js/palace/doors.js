@@ -47,10 +47,10 @@ function planks(k, d) {
 function nail(k, x, y, z, r = 0.059, c = GOLD) {
   k.add(cyl(0.808 * r, r, 0.024, 7), c, { p: [x, y, z], r: [(Math.sign(z) * PI) / 2, 0, 0] });
 }
-function repair(k, d, f) {
+function repair(k, silhouette, d, f) {
   const a = [d * 0.38, 2.678, f * 0.161],
     b = [d * 6.522, 7.726, f * 0.161];
-  lintel(k, a, b, 0.607, 0.052, [0x74412a, 0xd4934e]);
+  lintel(silhouette, a, b, 0.607, 0.052, [0x74412a, 0xd4934e]);
   // The splice covers a torn joint. Follow the same broken edge on the
   // other side, even though the heads of the bolts turn into washers.
   const at = (t, edge, z) => [a[0] + d * (t * 6.142 - 0.158 * edge), a[1] + 5.048 * t + 0.185 * edge, f * z];
@@ -59,7 +59,7 @@ function repair(k, d, f) {
     const [x, y] = at(t, 0, 0);
     // Countersunk bosses. A thin dark washer separates each bolt from
     // the burnished copper plate, still within the 40 cm total leaf.
-    k.add(cyl(0.102, 0.104, 0.008, 11), LEAD, { p: [x, y, 0.188 * f], r: [PI / 2, 0, 0] });
+    silhouette.add(cyl(0.102, 0.104, 0.008, 11), LEAD, { p: [x, y, 0.188 * f], r: [PI / 2, 0, 0] });
     k.add(cyl(0.063, 0.067, 0.008, 6), GOLD, { p: [x, y, 0.195 * f], r: [PI / 2, 0, 0] });
     for (const q of BOTH) {
       rod(k, at(t + 0.018 * q, -0.445, 0.189), at(t + 0.026 * q, 0, 0.189), 0.009, BRASS);
@@ -112,16 +112,16 @@ function straps(k, d, f) {
   }
 }
 
-function gild(k, d) {
+function gild(k, silhouette, d) {
   // The face seen from the seal is chased with gold. Slip the shafts
   // and leaves underneath the single diagonal repair.
   for (let j = 0; j < 3; j++) {
     const x = d * (1.289 + j * 2.059);
-    arch(k, x, 6.273, -0.139, 0.886, 1.574, 0.079, BRASS, 0.036);
+    arch(silhouette, x, 6.273, -0.139, 0.886, 1.574, 0.079, BRASS, 0.036);
     arch(k, x, 6.273, -0.145, 0.704, 1.251, 0.036, GOLD, 0.028, 8);
     for (const t of BOTH) {
       const u = x + t * 0.882;
-      stone(k, u, 4.374, -0.141, 0.108, 3.824, 0.064, BRASS);
+      stone(silhouette, u, 4.374, -0.141, 0.108, 3.824, 0.064, BRASS);
       arch(k, x + t * 0.364, 6.004, -0.131, 0.361, 0.648, 0.047, BRASS, 0.034, 7);
       for (const y of [2.721, 3.007, 5.85, 6.194]) stone(k, u, y, -0.142, 0.219, 0.131, 0.068, GOLD);
     }
@@ -151,29 +151,29 @@ function gild(k, d) {
     k.add(tor(0.231, 0.039, 15), BRASS, { p: [x, 6.968, -0.144] });
   }
 }
-function tracery(k, d, f) {
+function tracery(k, silhouette, d, f) {
   for (const y of [0.146, 0.253]) {
     const arc = [];
     for (let i = 0; i <= 32; i++) {
       const u = 0.095 + 6.706 * (i / 32) ** 1.3;
       arc.push([d * u, peak(u) - y, f * 0.141]);
     }
-    rib(k, arc, 0.062, y < 0.2 ? BRASS : LEAD, 0.052);
+    rib(y < 0.2 ? silhouette : k, arc, 0.062, y < 0.2 ? BRASS : LEAD, 0.052);
   }
   for (let j = 0; j < 3; j++) {
     const x = d * (1.24 + j * 2.081);
-    arch(k, x, 1.27, f * 0.141, 0.931, 0.978, 0.061, BRASS, 0.046, 7);
-    for (const q of BOTH) stone(k, x + q * 0.936, 0.77, f * 0.143, 0.13, 1.133, 0.107, BRASS);
+    arch(silhouette, x, 1.27, f * 0.141, 0.931, 0.978, 0.061, BRASS, 0.046, 7);
+    for (const q of BOTH) stone(silhouette, x + q * 0.936, 0.77, f * 0.143, 0.13, 1.133, 0.107, BRASS);
     foil(k, x, 1.211, f * 0.156, 0.483, BRASS, 4, 0.031);
   }
   for (let i = 1; i <= 3; i++) {
     const u = 0.294 + 1.037 * (2 * i - 1);
     const h = peak(u - 0.963) - 0.077;
-    arch(k, d * u, h - 1.71, f * 0.149, 0.987, 1.7, 0.082, BRASS, 0.039);
-    arch(k, d * u, h - 1.71, f * 0.144, 0.822, 1.394, 0.045, GOLD, 0.025);
+    arch(silhouette, d * u, h - 1.71, f * 0.149, 0.987, 1.7, 0.082, BRASS, 0.039);
+    arch(silhouette, d * u, h - 1.71, f * 0.144, 0.822, 1.394, 0.045, GOLD, 0.025);
     for (const q of BOTH) {
       const x = d * u + q * 0.996;
-      if (h > 9.88) stone(k, x, (h + 6.44) * 0.5, 0.147 * f, 0.14, h - 9.859, 0.086, BRASS);
+      if (h > 9.88) stone(silhouette, x, (h + 6.44) * 0.5, 0.147 * f, 0.14, h - 9.859, 0.086, BRASS);
       if (h > 10.86) {
         const a = d * u + q * 0.438,
           y = h - 2.22;
@@ -184,21 +184,25 @@ function tracery(k, d, f) {
     if (i > 1) foil(k, d * u, h - 1.06, 0.156 * f, 0.397, BRASS, 5, 0.041);
   }
 }
-export function leaf(d) {
-  const k = new Kit();
-  planks(k, d);
-  gild(k, d);
+// Pack all the smaller nails, leaves and carving after the main
+// silhouette. Both distances use the same pivot and the same buffer.
+function leaf(d) {
+  const silhouette = new Kit(),
+    k = new Kit();
+  planks(silhouette, d);
+  gild(k, silhouette, d);
   for (const f of BOTH) {
-    tracery(k, d, f);
+    tracery(k, silhouette, d, f);
     straps(k, d, f);
     const x = d * 6.031;
-    k.add(cyl(0.348, 0.348, 0.053, 12), LEAD, { p: [x, 3.721, f * 0.153], r: [PI / 2, 0, 0] });
+    silhouette.add(cyl(0.348, 0.348, 0.053, 12), LEAD, { p: [x, 3.721, f * 0.153], r: [PI / 2, 0, 0] });
     k.add(tor(0.257, 0.033, 15), BRASS, { p: [x, 3.721, f * 0.166] });
     nail(k, x, 3.72, 0.182 * f, 0.142, BRASS);
-    k.add(tor(0.291, 0.052, 21), GOLD, { p: [x, 3.457, f * 0.147], s: [1, 1.216, 1] });
-    if (d > 0) repair(k, d, f);
+    silhouette.add(tor(0.291, 0.052, 21), GOLD, { p: [x, 3.457, f * 0.147], s: [1, 1.216, 1] });
+    if (d > 0) repair(k, silhouette, d, f);
   }
-  return k;
+  const count = silhouette.idx.length;
+  return { model: silhouette.put(k, new T.Matrix4()), count };
 }
 // Both wings arrive at the cross-carpet below the high gallery. The
 // east return also covers the smaller turning towards the verdict board.
@@ -257,12 +261,12 @@ export function greatDoors(s, p) {
   const high = s.model(p, '08 · portal', portal(), 0, 0, z, PI);
   high.userData.cell = 0.207;
   for (const side of BOTH) {
-    const x = side * LEAF,
-      dir = side;
+    const x = side * LEAF;
+    const { model, count } = leaf(side);
     const panel = s.model(
       p,
       side > 0 ? 'east leaf · bronze splice' : 'west leaf',
-      leaf(dir),
+      model,
       x,
       0,
       GATE - p.z,
@@ -273,7 +277,12 @@ export function greatDoors(s, p) {
     const pivot = new T.Group();
     s.w.g.add(pivot);
     pivot.add(panel);
-    const body = hinge(x, GATE, LEAF, THICK, dir, PI);
+    const g = panel.geometry;
+    s.detail.push((_, eye, range) => {
+      const far = Math.hypot(eye.x - x, eye.z - GATE) > Math.max(41, range * 1.33) + LEAF;
+      g.setDrawRange(0, far ? count : g.index.count);
+    });
+    const body = hinge(x, GATE, LEAF, THICK, side, PI);
     s.w.solids.push(body);
     let angle;
     s.motion.push(hero => {
