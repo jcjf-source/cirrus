@@ -65,6 +65,14 @@ The address updates when you select a stop, arena or view. Try [the ship graveya
 
 The [landmark guide](docs/realms/landmarks/README.md#where-to-find-them) links directly to the twelve new models on these walks.
 
+### Try the Thousand Lamps walk prototype
+
+Run `node tools/lamps-walk/serve.mjs` from the repository root and open [the Tithe Door](http://127.0.0.1:43175/). The prototype connects eleven experimental layouts to the original approach to Ignace. Its local server keeps the painted stages in the regular game intact.
+
+Choose either door, or select the stage name to jump to any of the twelve sites. **Map** moves you to a stop. **Vista**, **Plan** and **Walk** cycle through the camera views. Try [the Vigil as the Penitent](http://127.0.0.1:43175/?explore=lamps&stage=vigil&class=penitent&look) or [the Waxworks as the Huntsman](http://127.0.0.1:43175/?explore=lamps&stage=waxworks&class=huntsman). The walk uses a temporary crew. Stop the server with **Ctrl+C**.
+
+Run `node --test tools/lamps-walk/route.test.mjs` to check the routes and server. The optional [browser review](tools/lamps-walk/review.mjs) uses Playwright and Chrome. Set `CHROME_PATH` to use a local Chromium executable. Check the paths and sightlines with `node tools/lamps-walk/review.mjs arrival all --sight`, or test candle and flame visibility with `node tools/lamps-walk/review.mjs --firelight`.
+
 ## Try the campaign
 
 The player campaign has **two realms, 24 sites and 10 bosses**. Florimond, ruler of the Painted Orchards, ends the campaign. Both realms stay open for unfinished paths, bounties, secrets and rematches. A crew saved beyond the Orchards boards the ship. Autosave and export keep its previous voyage until you choose a new one.

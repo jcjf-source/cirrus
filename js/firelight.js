@@ -2,6 +2,7 @@
 // also lays a pool of light on the floor, which brightens the stone that is there and does not paint over it.
 import { T, clamp, damp } from './gfx.js';
 import { NOISE } from './fxkit.js';
+import { hero, hole, OPENING } from './props.js';
 
 export const EMBER = 0xffb35c;
 export const CANDLE = 0xffbd6c; // paler and yellower than a brazier
@@ -99,7 +100,8 @@ export function pools(lamps, time) {
 
 /* ---------- the flames themselves ---------- */
 // one quad to a flame, all of them in one draw. at: [x, y, z, size]
-const boards = (list, w, h, foot, order, vs, fs, uniforms) => {
+// open: it goes out while the thing it stands on is seen through
+const boards = (list, w, h, foot, order, vs, fs, uniforms, open) => {
   const g = new T.InstancedBufferGeometry(),
     q = new T.PlaneGeometry(w, h).translate(0, h / 2 - foot, 0);
   g.index = q.index;
@@ -117,9 +119,9 @@ const boards = (list, w, h, foot, order, vs, fs, uniforms) => {
       blending: T.CustomBlending,
       blendSrc: T.OneFactor,
       blendDst: T.OneMinusSrcAlphaFactor,
-      uniforms,
+      uniforms: open ? { ...uniforms, hp: hero, hole } : uniforms,
       // it faces you but goes on burning upwards
-      vertexShader: `attribute vec4 at; uniform float t; varying vec2 u; varying float s; void main(){ u=vec2(uv.x*2.-1.,position.y); s=fract(at.x*.317+at.z*.731)*17.;
+      vertexShader: `${open ? OPENING : ''}attribute vec4 at; uniform float t; varying vec2 u; varying float s; void main(){ float size=at.w${open ? '*opening(at.xyz)' : ''}; u=vec2(uv.x*2.-1.,position.y); s=fract(at.x*.317+at.z*.731)*17.;
         vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); up=normalize(vec3(up.xy,up.z*.35)); vec4 p=viewMatrix*vec4(at.xyz,1.); ${vs} gl_Position=projectionMatrix*p; }`,
       fragmentShader: fs,
     }),
@@ -129,14 +131,14 @@ const boards = (list, w, h, foot, order, vs, fs, uniforms) => {
   return m;
 };
 // a fire in a bowl: three tongues that climb past each other, licks that let go of the tips, and embers on their way up
-export const flames = (list, time) =>
+export const flames = (list, time, open) =>
   boards(
     list,
     1.5,
     2.3,
     0.12,
     8,
-    'p.xyz+=vec3(position.x*at.w,0.,.12*at.w)+up*position.y*at.w;',
+    'p.xyz+=vec3(position.x*size,0.,.12*size)+up*position.y*size;',
     `varying vec2 u; varying float s; uniform float t; uniform sampler2D N;
     void main(){ float y=u.y, T=t*.62+s; vec2 q=vec2(u.x*.75,y);
       // embers first: they fly where there is no flame, and most of the quad is that
@@ -161,9 +163,10 @@ export const flames = (list, time) =>
       #include <colorspace_fragment>
     }`,
     { t: time, N: NOISE },
+    open,
   );
 // a candle: a drop of light on a wick, blue where it is born, that leans when the air moves
-export const wicks = (list, time) =>
+export const wicks = (list, time, open) =>
   boards(
     list,
     0.62,
@@ -171,7 +174,7 @@ export const wicks = (list, time) =>
     0.16,
     7.4,
     // from far off they may not become smaller than the picture can hold
-    'float k=at.w*max(1.,-p.z*.028); float air=sin(t*1.3+at.x*.8+at.z*.5)*.5+sin(t*2.9+s)*.3+sin(t*7.7+s*3.)*.12, q=max(0.,position.y); p.xyz+=vec3(position.x*k+air*.16*q*q*k,0.,.03)+up*(position.y*(1.+.07*sin(t*9.1+s*5.)+.05*sin(t*15.7+s)))*k;',
+    'float k=size*max(1.,-p.z*.028); float air=sin(t*1.3+at.x*.8+at.z*.5)*.5+sin(t*2.9+s)*.3+sin(t*7.7+s*3.)*.12, q=max(0.,position.y); p.xyz+=vec3(position.x*k+air*.16*q*q*k,0.,.03)+up*(position.y*(1.+.07*sin(t*9.1+s*5.)+.05*sin(t*15.7+s)))*k;',
     `varying vec2 u; varying float s;
     void main(){ float y=u.y, v=clamp((y+.06)/1.14,0.,1.), w=.66*pow(sin(3.1416*pow(v,.62)),.85)*(1.-.3*v)+.002, d=abs(u.x)/w, a=smoothstep(1.,.62,d)*step(-.06,y)*smoothstep(1.08,.9,y);
       if(a<.01) discard;
@@ -181,4 +184,5 @@ export const wicks = (list, time) =>
       #include <colorspace_fragment>
     }`,
     { t: time },
+    open,
   );
