@@ -188,7 +188,7 @@ export default {
   hallVigilLedge: {"size":[3.99,1.33,1.29]},
   hallSnuffSheet: {"size":[3.07,3.08,1.15]},
   hallSnuffGate: {"size":[7.5,9.77,2.32]},
-  hallWickFall: {"size":[3.22,16.07,0.8]},
+  hallWickFall: {"size":[2.35,14.83,0.47]},
   hallSnuffBowl: {"size":[3.64,2.51,3.64]},
   hallSnuffAltar: {"size":[3.7,6.53,1.73]},
   hallSnuffPour: {"size":[4.09,4.67,1.82]},

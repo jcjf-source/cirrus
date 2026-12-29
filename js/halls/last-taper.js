@@ -76,8 +76,13 @@ export function build(c) {
   /* ---------- the middle ---------- */
   put('hallTaperLotus', ...C, 0.1, 1); solid(...C, 5.0); solid(C[0], C[1] - 1.2, 4.8);
   { const [x, z] = [C[0], C[1] - 0.3]; (c.w.wicks ??= []).push([x - 0.17, 8.4, z, 1.45]); c.w.halos.push([x - 0.17, 9.0, z, 5, 0xffa448], [x - 0.17, 8.8, z, 2.2, 0xffd890]); c.lamp(x, 8.8, z + 1.4, 3.2, 0xffc987, 17); c.lamp(x, 3.4, z + 6.8, 1.0, 0xffb765); }
-  { const E1 = [-4.15, 19.65], E2 = [2.05, 20.35], E3 = [4.7, 19.55], lay = (kind, a, b, t, k, w) => { const l = far(a, b), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], [x, z] = mix(a, b, t); put(kind, x + n[0] * 0.33, z + n[1] * 0.33, atan2(n[0], n[1]), k, 0.31, w); };
-    lay('hallFlowSheetA', E1, E2, 0.8, 1, 1); lay('hallFlowSheetB', E2, E3, 0.3, 0.8, 0.62); }
+  // what hangs from the ledge in front: [piece, which stretch of the ledge, column of its middle, size]
+  { const E = [[-8.6, 22.7], [-4.15, 19.65], [2.05, 20.35], [4.7, 19.55]];
+    for (const [kind, i, u, k] of [['hallFlowSheetA', 0, 752, 1.0], ['hallFlowSheetA', 1, 1096, 1.14], ['hallFlowSheetA', 1, 1326, 0.84], ['hallFlowSheetA', 2, 1618, 0.94]]) {
+      const [a, b] = [E[i], E[i + 1]], l = far(a, b), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], out = 0.55 - 0.21 * k;
+      const lip = (t) => { const [x, z] = mix(a, b, t); return [x + n[0] * out, z + n[1] * out]; };
+      let t = 0.5; for (let q = 0; q < 8; q++) { const [x, z] = lip(t), m = at.metre(x, z); t += ((u - 1288) * m - x - 0.05) / (b[0] - a[0]); }
+      put(kind, ...lip(t), atan2(n[0], n[1]), k, 0.33); } }
   put('hallTaperCorona', C[0], C[1], 0, 1, 18.95); c.lamp(C[0], 15, C[1], 1.3, 0xffb765, 12);
 
   /* ---------- the balustrades ---------- */
@@ -357,7 +362,7 @@ const TONED_WAX = `
     outgoingLight *= mix(.76, 1.24, smoothstep(.28, .72, vein));
     // in front it hangs in the dark, on the right the sky is on it, on the steps the candles
     float front = smoothstep(13.5, 17., p.z) * (1. - smoothstep(5.5, 7.5, p.x)), right = smoothstep(6.5, 10.5, p.x) * smoothstep(-8., 0., p.z), steps = (1. - smoothstep(6.8, 8., mid)) * step(p.y, 2.5);
-    outgoingLight *= mix(vec3(1.), mix(mix(vec3(.33, .4, .46), mix(vec3(.62, .63, .62), vec3(.2, .24, .33), smoothstep(-1.4, .6, p.x)), smoothstep(-4.9, -4.1, p.x)), vec3(.62, .57, .54), smoothstep(-.35, .25, p.y)), front) * mix(vec3(1.), mix(mix(vec3(.18, .25, .38), mix(vec3(.23, .26, .34), vec3(.66, .78, .95), smoothstep(10., 11., p.x)), smoothstep(-.3, 0., p.y)), vec3(.36, .46, .68), smoothstep(13., 15., p.x)), right);
+    outgoingLight *= mix(vec3(1.), mix(mix(vec3(.33, .4, .46), mix(vec3(.62, .64, .58), vec3(.26, .3, .36), smoothstep(-1.4, .6, p.x)), smoothstep(-4.9, -4.1, p.x)), vec3(.54, .52, .46), smoothstep(-.35, .25, p.y)), front) * mix(vec3(1.), mix(mix(vec3(.18, .25, .38), mix(vec3(.23, .26, .34), vec3(.66, .78, .95), smoothstep(10., 11., p.x)), smoothstep(-.3, 0., p.y)), vec3(.36, .46, .68), smoothstep(13., 15., p.x)), right);
     outgoingLight *= mix(vec3(1.), mix(mix(vec3(.95, .82, .7), vec3(1.05, .92, .82), smoothstep(-5.5, -2., p.x)), vec3(.95, .93, 1.), smoothstep(1., 5., p.x)), steps);
     // on the steps it ran outwards in many threads, grey where it hangs before a riser
     float rise = clamp(dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz), 0., 1.), round = atan(p.x - .05, p.z - 4.7) * 6.;
@@ -365,8 +370,8 @@ const TONED_WAX = `
     outgoingLight *= mix(vec3(1.), mix(vec3(1.15, 1.2, 1.3), vec3(1.), rise) * mix(.68, 1.28, smoothstep(.33, .67, thread)), steps * step(4.6, mid));
     // round the feet of the candles on the top it is lit from all sides
     outgoingLight *= mix(vec3(1.), vec3(1.35, 1.45, 1.5), (1. - smoothstep(5.1, 5.4, mid)) * smoothstep(.8, .86, p.y) * (1. - smoothstep(1., 1.12, p.y)));
-    vec3 sun = normalize((viewMatrix * vec4(vec3(.05, 8.6, 4.7) - p, 0.)).xyz), eye = normalize(vViewPosition), r = p * 21.;
-    vec3 wave = vec3(sin(r.x + 2. * sin(r.z * .7)), sin(r.y * .8 + r.x), sin(r.z + 2. * sin(r.y * .6)));
+    vec3 sun = normalize((viewMatrix * vec4(vec3(.05, 8.6, 4.7) - p, 0.)).xyz), eye = normalize(vViewPosition);
+    vec3 wave = 5. * vec3(texture2D(clouds, p.xz * 1.1).r, texture2D(clouds, p.zy * 1.3 + .3).r, texture2D(clouds, p.xy * 1.3 + .6).r) - 2.5;
     float up = clamp(dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz), 0., 1.), spark = pow(max(0., dot(normalize(normal + .2 * wave), normalize(sun + eye))), 60.);
     outgoingLight += mix(vec3(1., .84, .6), vec3(.8, .9, 1.), right) * spark * .55 * step(1.4, mid) * (.25 + .75 * up) * smoothstep(.15, .5, dot(normal, eye));
     // high on the walls and before the saints it is pale against the dark
@@ -402,10 +407,11 @@ function toned(c) {
   };
   c.w.g.addEventListener('childadded', ({ child }) => {
     const still = /^hall(Taper(Pier|Bay|Door|Vault|Spire|Court)|Snuff|Edge|Stub|Keep)/.test(child.name);
+    const hung = /^hallFlowSheet/.test(child.name);
     child.traverse((o) => {
       if (still) o.castShadow = false;
       if (o.userData.part === 'lights' && child.position.distanceTo(LEFT) < 0.5) o.visible = false; // the left-hand wall has the gallery of hallTaperCourt instead
-      if (o.isMesh && (stone.has(o.material) || o.name === 'rings')) o.material = own(o.name === 'flags' && o.userData.plain ? plain : o.material, /^hallRail(Fine)?$/.test(child.name) ? 0.66 : 1, o.name === 'wax' || o.userData.part === 'wax');
+      if (o.isMesh && (stone.has(o.material) || o.name === 'rings')) o.material = own(o.name === 'flags' && o.userData.plain ? plain : o.material, /^hallRail(Fine)?$/.test(child.name) ? 0.66 : hung ? 1.45 : 1, hung || o.name === 'wax' || o.userData.part === 'wax');
     });
   });
   c.w.g.addEventListener('removed', () => { tex.dispose(); for (const m of [flags, plain]) { m.map.dispose(); m.normalMap?.dispose(); m.dispose(); } for (const m of [...made.values(), ...dim.values()]) m.dispose(); });
