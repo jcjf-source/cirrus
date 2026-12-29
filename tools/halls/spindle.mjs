@@ -36,8 +36,8 @@ export const HALLS = [(make) => {
       stack(g, [s * (5.75 - E / 2), 0], [3.4 - E, 4.0], 1.25, 8.55, { ...m, sides: s > 0 ? '+z-x' : '+z+x-x' }); slab(g, [s * (5.75 - E * 0.6), 0.24, 0.15], [4.3 - E * 1.2, 0.48, 5.1]); slab(g, [s * (5.72 - E / 2), 0.82, 0.12], [3.9 - E, 0.7, 4.8]); slab(g, [s * (5.72 - E / 2), 1.22, 0.12], [4.1 - E, 0.16, 5.0]);
       for (const [x, r, z] of s > 0 ? [[4.1, 0.27, 2.12], [4.72, 0.29, 2.3], [5.95, 0.29, 2.3], [6.75, 0.27, 2.24]] : [[4.2, 0.3, 2.2], [5.05, 0.36, 2.32], [6.15, 0.36, 2.32]]) shaft(g, [s * x, 1.3, z], r, 7.25, { head: 0.92 });
       for (const z of [1.5, -1.2]) shaft(g, [s * 3.9, 1.3, z], 0.24, 7.25, { n: 8, head: 0.92 });
-      // a narrow door in its side
-      g.at({ p: [s * 4.05, 0, 0.1], r: [0, -s * PI / 2, 0] }, () => { plate(g, [[-0.42, 1.3], ...times(9, (i) => pointed(0.42, 4.6, 0.7)(i / 8).slice(0, 2)), [0.42, 1.3]], 0, 0.05, { ...D, bevel: 0, c: 0.16, noBack: true }); sweep(g, [[-0.52, 1.3, 0.08], [-0.52, 4.6, 0.08], ...curve(0.42, 4.6, 0.7, 0.1, 0.08, 8), [0.52, 4.6, 0.08], [0.52, 1.3, 0.08]], SQUARE(0.17, 0.24), { ...D, up: [0, 0, 1], T: 2 }); sweep(g, curve(0.42, 4.6, 0.7, 0.3, 0.12, 8), SQUARE(0.12, 0.2), { ...D, up: [0, 0, 1], T: 2, c: 1.08 }); });
+      // a narrow door in its side, only at the east
+      if (s > 0) g.at({ p: [s * 4.05, 0, 0.1], r: [0, -s * PI / 2, 0] }, () => { plate(g, [[-0.42, 1.3], ...times(9, (i) => pointed(0.42, 4.6, 0.7)(i / 8).slice(0, 2)), [0.42, 1.3]], 0, 0.05, { ...D, bevel: 0, c: 0.16, noBack: true }); sweep(g, [[-0.52, 1.3, 0.08], [-0.52, 4.6, 0.08], ...curve(0.42, 4.6, 0.7, 0.1, 0.08, 8), [0.52, 4.6, 0.08], [0.52, 1.3, 0.08]], SQUARE(0.17, 0.24), { ...D, up: [0, 0, 1], T: 2 }); sweep(g, curve(0.42, 4.6, 0.7, 0.3, 0.12, 8), SQUARE(0.12, 0.2), { ...D, up: [0, 0, 1], T: 2, c: 1.08 }); });
       if (s > 0) stack(g, [s * 7.05, 0.15], [1.05, 4.5], 1.3, 8.55, { ...m, len: 0.95, sides: '+z+x' }); g.box([s * (5.7 - E / 2), 9.1, 0], [3.3 - E, 1.2, 3.8], { ...D, bevel: 0, T: 6, c: 0.7 });
       mould(g, [s * (5.7 - E / 2), 8.52, 0.12], [3.75 - E, 4.6], [[0.02, 0.16], [0.12, 0.18], [0.25, 0.24]], { cuts: 2 });
       stack(g, [s * (6.75 - E), 0], [1.5, 4.6], 9.1, 15.45, { ...m, len: 1.0, sides: s > 0 ? '+z+x' : '+z-x' }); mould(g, [s * (6.75 - E), 15.45, 0], [1.45, 4.5], [[0.14, 0.2], [0.02, 0.2]]); stack(g, [s * (6.7 - E), 0], [1.35, 4.35], 15.85, s < 0 ? 22.2 : 21, { ...m, len: 1.0, sides: s > 0 ? '+z+x' : '+z-x' });
@@ -115,9 +115,9 @@ export const HALLS = [(make) => {
   /* ---------- the bracket: a post on the wall at x = 0, its beam 3.6 m out along +x at 0, a curved brace, a quatrefoil, a wheel at the end ---------- */
   make('halls', 'hallSpindleCrane', (g) => { const wood = { tile: 'worn', T: 1, bevel: 0.03 };
     const beam = (a, b, w, d = w, c = 0.7) => sweep(g, [a, b], SQUARE(w, d), { ...wood, up: [0, 0, 1], c: [0.2 * c / 0.7, 0.172 * c / 0.7, 0.155 * c / 0.7] });
-    beam([-0.9, 0, 0], [3.7, 0, 0], 0.32, 0.3); beam([0, 0.1, 0], [0, -3.3, 0], 0.34, 0.3); sweep(g, times(21, (i) => { const a = (i / 20) * PI / 2; return [0.1 + 2.75 * (1 - cos(a)), -3.0 + 2.85 * sin(a), 0]; }), SQUARE(0.24, 0.26), { ...wood, up: [0, 0, 1], c: [0.18, 0.155, 0.14] });
+    beam([-0.9, 0, 0], [3.7, 0, 0], 0.32, 0.3); beam([0, 0.1, 0], [0, -3.3, 0], 0.34, 0.3); sweep(g, times(21, (i) => { const a = (i / 20) * PI / 2; return [0.1 + 2.75 * (1 - cos(a)) ** 0.66, -3.0 + 2.85 * sin(a), 0]; }), SQUARE(0.24, 0.26), { ...wood, up: [0, 0, 1], c: [0.18, 0.155, 0.14] });
     for (const [x, y, w, h] of [[0, 0, 0.44, 0.46], [3.1, 0, 0.2, 0.46], [0, -2.9, 0.46, 0.3], [0, -3.35, 0.36, 0.5]]) { g.box([x, y, 0], [w, h, 0.42], { ...iron, bevel: 0.03, c: 0.8 }); both((q) => rivet(g, [x, y, q * 0.21], [0, 0, q], 0.07, 'iron')); }
-    const C = [0.82, -0.86]; sweep(g, times(20, (i) => { const a = (i / 20) * TAU; return [C[0] + 0.6 * cos(a), C[1] + 0.6 * sin(a), 0]; }), SQUARE(0.1, 0.2), { ...wood, up: [0, 0, 1], c: [0.18, 0.155, 0.14], closed: true }); times(4, (k) => { const b = (k * PI) / 2; sweep(g, times(9, (i) => { const a = b - 1.75 + (i / 8) * 3.5; return [C[0] + 0.27 * cos(b) + 0.24 * cos(a), C[1] + 0.27 * sin(b) + 0.24 * sin(a), 0]; }), SQUARE(0.07, 0.16), { ...wood, up: [0, 0, 1], c: [0.18, 0.155, 0.14], cap: false }); });
+    const C = [0.74, -0.72]; sweep(g, times(20, (i) => { const a = (i / 20) * TAU; return [C[0] + 0.53 * cos(a), C[1] + 0.53 * sin(a), 0]; }), SQUARE(0.1, 0.2), { ...wood, up: [0, 0, 1], c: [0.18, 0.155, 0.14], closed: true }); times(4, (k) => { const b = (k * PI) / 2; sweep(g, times(9, (i) => { const a = b - 1.75 + (i / 8) * 3.5; return [C[0] + 0.25 * cos(b) + 0.21 * cos(a), C[1] + 0.25 * sin(b) + 0.21 * sin(a), 0]; }), SQUARE(0.06, 0.12), { ...wood, up: [0, 0, 1], c: [0.18, 0.155, 0.14], cap: false }); });
     g.box([3.1, -0.42, 0], [0.12, 0.5, 0.34], { ...iron, bevel: 0.02 }); g.at({ p: [3.1, -0.66, 0], r: [PI / 2, 0, 0] }, () => g.lathe([[0, -0.11], [0.3, -0.11], [0.3, -0.11], [0.3, -0.06], [0.2, 0], [0.3, 0.06], [0.3, 0.11], [0.3, 0.11], [0, 0.11]], { n: 16, ...iron, c: 0.9 }));
   }, up);
 
@@ -133,8 +133,8 @@ export const HALLS = [(make) => {
       times(4, (i) => g.at({ p: [0, b + 0.76, 0], r: [0, (i + 0.5) * PI / 2, 0] }, () => { for (const s of [1, -1]) g.at({ r: [0, s * 0.62, 0], p: [0, 0, r * 1.42] }, () => g.tube(times(15, (j) => { const a = -1.9 + j * 0.6, e = r * (0.36 - j * 0.021); return [s * cos(a) * e, sin(a) * e, 0.02]; }), (f) => r * (0.1 - 0.03 * f), { n: 5, ...D, T: 1, c: 1.12 })); }));
       mould(g, [0, 6.12 + up, 0], [r * 2.7, r * 2.7], [[0, 0.22], [0.06, 0.3], [0.15, 0.44], [0.08, 0.24]], { cuts: 1, bevel: 0.05 });
     }); }
-    stack(g, [2.1, -0.75], [3.8, 0.8], 0, 7.4, { h: 0.52, len: 0.95, wild: 0.06, jog: 0.2, sides: '+z', lo: 0.75, hi: 1.05 }); times(6, (i) => stack(g, [2.36 + i * 0.15, -0.1], [3.3, 1.9], 7.42 + i * 1.03, 8.44 + i * 1.03, { h: 1.0, len: 1.25, wild: 0.09, jog: 0.2, sides: '+z-x', lo: 0.95, hi: 1.25 }));
-    warm(g, (x, y) => 0.75 * clamp(1.15 - abs(y - 2.8) / 4.2));
+    stack(g, [2.1, -0.75], [3.8, 0.8], 0, 7.4, { h: 0.52, len: 0.95, wild: 0.06, jog: 0.2, sides: '+z', lo: 0.75, hi: 1.05 }); // the wall that stood on it is made on the spot
+    warm(g, (x, y) => 0.25 * clamp(1.15 - abs(y - 2.8) / 4.2));
   }, o);
 
   /* ---------- the tower of candles, far off: 40 high, its foot at 0, a pier under it into the mist ---------- */
