@@ -133,9 +133,9 @@ export class Shade {
     SCREEN.forEach(([x, y], i) => {
       const p = P[i];
       v.set(x, y, 0.5).unproject(cam).sub(O).normalize();
-      const t = v.y < -0.02 ? -O.y / v.y : 400;
+      const t = v.y < -0.02 ? (this.floor - O.y) / v.y : 400;
       p.copy(O).addScaledVector(v, Math.max(0, t));
-      p.y = 0;
+      p.y = this.floor;
     });
     let ok = Math.hypot(P[0].x - at.x, P[0].z - at.z) < 40 && Math.hypot(P[1].x - at.x, P[1].z - at.z) < 40;
     for (const i of [2, 3]) {
@@ -146,7 +146,7 @@ export class Shade {
       if (!Number.isFinite(b.x + b.z)) ok = false;
     }
     // a camera that looks at the sky, in a film or on the title
-    if (!ok) SCREEN.forEach(([x, y], i) => P[i].set(at.x + x * 20, 0, at.z - y * 20));
+    if (!ok) SCREEN.forEach(([x, y], i) => P[i].set(at.x + x * 20, this.floor, at.z - y * 20));
     return P;
   }
   // how far the corners reach along two directions
@@ -168,7 +168,8 @@ export class Shade {
     across(L, roll, X, Y);
   }
   // once a frame, before anything is drawn. cam: the camera of the game, at: the ground it looks at
-  aim(cam, at) {
+  aim(cam, at, floor = 0) {
+    this.floor = floor;
     const sun = this.sun,
       sh = sun.shadow,
       [w, h] = [sh.mapSize.x, sh.mapSize.y];
@@ -231,7 +232,7 @@ export class Shade {
       this.moved = true;
     }
     // along the light: the ground in the middle of the picture, as it was when the picture was made
-    if (this.moved) B.z = (this.high - B.x * X.y - B.y * Y.y) / L.y;
+    if (this.moved) B.z = (this.high + this.floor - B.x * X.y - B.y * Y.y) / L.y;
     const c = sh.camera;
     c.matrixWorld.makeBasis(X, Y, L);
     O.set(0, 0, 0).addScaledVector(X, B.x).addScaledVector(Y, B.y).addScaledVector(L, B.z + SUNWARD);

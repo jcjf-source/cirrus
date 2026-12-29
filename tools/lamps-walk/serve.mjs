@@ -28,8 +28,8 @@ function voyageLayout(v) {
   if (v.walk && v.lampWalk && v.node !== 'lamps.ruler') return visitLayout(v.node);`);
     // A painted hall and a prototype share the same slug. Pick one voyage
     // before loading the scenery so the hall cannot overwrite the walk.
-    s = patch(s, "walkVoyage(account, walk), walk.realm === 'lamps' && hallVoyage(account, params.get('stage'))",
-      'firstVisit(account, params) ?? walkVoyage(account, walk)');
+    s = patch(s, "hallVoyage(account, walk.realm, params.get('stage')) ?? walkVoyage(account, walk)",
+      "firstVisit(account, params) ?? hallVoyage(account, walk.realm, params.get('stage')) ?? walkVoyage(account, walk)");
     s = patch(s, 'this.sun.target.updateMatrixWorld();', `this.ui?.walk?.frame?.(c);
     this.sun.target.updateMatrixWorld();`);
     return s;

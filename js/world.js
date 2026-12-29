@@ -29,6 +29,7 @@ const builders = {
   garden: ['garden', () => import('./garden.js')],
   unsetting: ['unsetting', () => import('./unsetting.js')],
   hall: ['lamps', () => import('./lamp_halls.js')],
+  choir: ['stair', () => import('./choir_stair.js')],
 };
 const settings = new Map();
 export function loadSetting(style) {
@@ -60,7 +61,7 @@ const ashMat = (uniforms) =>
       vec3 B=vec3(40.,14.,36.), go=kind<.5?vec3(.35,.1,.12):kind<1.5?vec3(.9,.28,.3):vec3(1.,-.5,.35); vec3 s=sd.xyz*B+go*t*(.6+q); s.x+=sin(t*.5+sd.z*40.)*.9; s.y+=sin(t*.37+sd.x*50.)*.5;
       s.xz+=vec2(1.,.22)*drift*(.35+.65*q);
       vec3 w=mod(s-c,B)-B*.5+c; w.y=mod(s.y,B.y)-1.; vec3 e=smoothstep(B*.5,B*.4,abs(w-c)); float in_=e.x*e.z*smoothstep(-1.,.6,w.y)*smoothstep(13.,9.,w.y)*smoothstep(4.,10.,distance(w,cameraPosition));
-      float a=t*(.7+q)+s0; vec3 p; vec4 v;
+      w.y+=c.y-5.; float a=t*(.7+q)+s0; vec3 p; vec4 v;
       if(kind<.5){ v=viewMatrix*vec4(w,1.); v.xy+=position.xy*(.03+.045*q)*in_; glow=(.45+.55*sin(t*(.8+q)+s0))*in_; }
       else { p=position*(kind<1.5?vec3(.07+.07*q,.05+.04*q,0.):vec3(.085,.06,0.))*in_; p.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.yz; p.xy=mat2(cos(a*.7),-sin(a*.7),sin(a*.7),cos(a*.7))*p.xy; v=viewMatrix*vec4(w+p,1.); glow=smoothstep(.55,1.,sin(t*(.9+q*1.4)+s0*3.)); }
       gl_Position=projectionMatrix*v; }`,
@@ -133,8 +134,9 @@ class Ground {
     if (set) {
       this.falls = [];
       this.lawns = [];
-      this.push = { value: new T.Vector3(0, 0, 99) };
-      this.anim.push(() => hero.value.copy(this.push.value));
+      // Read the walker's current view position even on the first frame
+      // after jumping between two stages.
+      this.push = hero;
       yield;
     } else yield* this.foliage();
     stage('Lighting the lamps');

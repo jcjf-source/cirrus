@@ -6,7 +6,7 @@ import { bendAt } from './promenade.js';
 import { walksInOrder, walkRealm, walkSite, walkVoyage, walkUrl, walkStop, stopName } from './explore.js';
 import { lookout } from './lookout.js';
 import { hole } from './props.js';
-import { STAGES, hallVoyage, stageOf } from './lamp_stages.js';
+import { stagesFor, hallVoyage, stageOf } from './painted_stages.js';
 
 const $ = id => document.getElementById(id);
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -19,6 +19,7 @@ function floorPlan({ world: { lay: { P, B } }, p, s }, yaw) {
   const limits = key => [Math.min(...P.map(q => q[key] - bound(q))) - 3, Math.max(...P.map(q => q[key] + bound(q))) + 3];
   const [x, u] = limits('x'), [z, v] = limits('z');
   const path = B.map(b => {
+    if (b.outline) return `<polygon points="${b.outline.map(v => v.join(',')).join(' ')}"/>`;
     const a = b.from ?? P[b.a], c = b.to ?? P[b.b];
     const curve = b.bend ? Array.from({ length: 15 }, (_, i) => {
       const { x, z } = bendAt(b.bend, i / 14);
@@ -32,7 +33,7 @@ function floorPlan({ world: { lay: { P, B } }, p, s }, yaw) {
       `<circle r="${q.r}"/>`;
     const near = Math.abs(p.x - q.x) < 8 && Math.abs(p.z - q.z) < 6;
     const baseline = near ? p.z < q.z ? 7.2 : -2.8 : 2.4;
-    return `<g transform="translate(${q.x} ${q.z})" data-step="${i}">
+    return `<g transform="translate(${q.x} ${q.z})" data-step="${i}"${q.stage && q.stage === s.hall ? ' class="walk-active"' : ''}>
       <title>${stopName(s.realm, q, i)}</title>${shape}<text y="${baseline}">${i + 1}</text></g>`;
   }).join('');
   // The arrow shows screen-up in world space. Looking from +X means looking west.
@@ -51,9 +52,9 @@ function moveTo(g, ui, index) {
   const at = g.world.clampPos({ x: p.x + ex, z: p.z + ez });
   Object.assign(g.p, at, { vx: 0, vz: 0, mx: 0, mz: 0, act: null, moving: 0 });
   g.look.set(at.x, 0, at.z - 1.5);
-  g.hero.root.position.set(at.x, 0, at.z);
   g.rise = g.world.lay.ground?.(at.x, at.z) ?? 0;
-  g.hero.face = Math.PI;
+  g.hero.root.position.set(at.x, g.rise, at.z);
+  g.hero.face = Math.PI + (p.stage ? ui.walk.camera.yaw : 0);
   g.hero.lift = g.hero.spin = g.leadX = g.leadZ = 0;
   g.stood = g.here = index;
 }
@@ -62,9 +63,9 @@ export function explorePanel(g, ui) {
   const book = $('walk-book'), inside = $('walk-pages'), bar = $('walk-tools');
   let paused = false, last, timer, hidden = false;
   const caption = $('walk-caption');
-  // The painted stages of the lamps, one tap away. The first entry is the realm's own walk.
+  // Each realm keeps its own full walk as the first entry.
   const stages = $('walk-stage');
-  stages.innerHTML = '<option value="">The full walk</option>' + STAGES.map(s => `<option value="${s.slug}">${s.title}</option>`).join('');
+  let listedRealm;
   function hint(label, force = false) {
     if (!label || hidden && !force) return;
     clearTimeout(timer);
@@ -89,35 +90,66 @@ export function explorePanel(g, ui) {
   const updateBar = () => {
     const realm = walkRealm(g.s.realm);
     $('walk-name').textContent = realm.name;
-    stages.hidden = g.s.realm !== 'lamps';
+    if (listedRealm !== g.s.realm) {
+      listedRealm = g.s.realm;
+      const list = stagesFor(listedRealm);
+      stages.hidden = !list.length;
+      stages.replaceChildren(new Option(listedRealm === 'stair' ? 'The original walk' : 'The full walk', ''), ...list.map(s => new Option(s.title, s.slug)));
+    }
     stages.value = g.s.hall ?? '';
     $('walk-view').setAttribute('aria-pressed', g.practice.wide);
     $('walk-view').textContent = g.practice.wide ? 'Close view' : 'Wide view';
   };
   const setUrl = (index = g.world.lay.P.indexOf(last)) => {
-    const at = index === g.bossAt ? 'arena' : index > 0 ? index + 1 : undefined;
+    const at = index < 0 || index === g.world.lay.start ? undefined :
+      index === g.bossAt ? 'arena' : (index || g.s.hall) ? index + 1 : undefined;
     history.replaceState(null, '', walkUrl(g.s.realm, g.s.boss, at, g.practice.wide, camera.active, g.s.job, g.s.hall));
   };
+  // These stages share one physical world. Crossing a landing changes the
+  // address and camera preset, never the crew, the world or the live camera.
+  function enterStage(slug) {
+    const lay = g.world.lay;
+    if (!lay.selectStage?.(lay, slug)) return false;
+    g.s.hall = slug;
+    g.s.node = stageOf(g.s.realm, slug).node;
+    g.s.boss = lay.court || null;
+    g.bossAt = lay.court ? lay.start : -1;
+    updateBar();
+    return true;
+  }
+  function jump(index) {
+    const p = g.world.lay.P[index];
+    if (p?.stage && p.stage !== g.s.hall) enterStage(p.stage);
+    moveTo(g, ui, index);
+  }
   const update = () => {
     if (g.leaving || g.paused || g.mode !== 'play') return;
     const i = here(), stop = g.world.lay.P[i];
     if (!stop || stop === last) return;
     last = stop;
+    if (stop.stage) {
+      if (stop.stage !== g.s.hall) enterStage(stop.stage);
+      setUrl(i);
+      hint(stopName(g.s.realm, stop, i) + ' · ' + (stop.y > 0 ? '+' : '') + Number(stop.y.toFixed(1)) + ' m');
+      return;
+    }
     hint(stop.boss && !g.s.hall ? BOSSES[g.s.boss].name : stopName(g.s.realm, stop, i));
   };
-  // hall: one of the painted stages of the lamps, in place of a walk through the realm
+  // A stage visits the same chart site with its own floor and starting view.
   async function change(node, arena, hall) {
     if (!node || g.leaving) return;
     if (!g.exploring || atTitle()) {
-      location.assign(walkUrl(node.realm, node.boss, null, false, false, g.s.job));
+      location.assign(walkUrl(node.realm, node.boss, null, false, false, g.s.job, hall));
       return;
     }
     close();
     ui.drop();
-    if (hall ? g.s.hall !== hall : g.s.hall || g.s.node !== node.id) {
+    if (hall && node.realm === g.s.realm && enterStage(hall)) {
+      camera.start();
+    } else if (hall ? g.s.hall !== hall : g.s.hall || g.s.node !== node.id) {
       // Keep the same framing when comparing a realm's five arenas.
       const entering = g.s.realm !== node.realm, staged = g.s.hall;
-      const ready = await g.depart(hall ? hallVoyage(g.account, hall) : walkVoyage(g.account, node));
+      const ready = await g.depart(hall ? hallVoyage(g.account, node.realm, hall) : walkVoyage(g.account, node));
       if (!ready) {
         hint('Could not load this realm. Try again.');
         return;
@@ -128,7 +160,7 @@ export function explorePanel(g, ui) {
       g.practice.preview = node;
     }
     const index = arena ? g.world.lay.start ?? g.bossAt : 0;
-    moveTo(g, ui, index);
+    jump(index);
     updateBar();
     update();
     setUrl(index);
@@ -144,19 +176,19 @@ export function explorePanel(g, ui) {
           ['up', 'left', 'down', 'right'].map(id => ui.shortcut(id)).join(' ') + ' · Drag to look around</span>'}</footer>`;
   }
   function map() {
-    const i = here(), { P } = g.world.lay;
+    const i = here(), { P, rooms } = g.world.lay, list = stagesFor(g.s.realm);
     return `<div class="walk-guide">
         ${floorPlan(g, camera.yaw)}
         <section><h3>Travel to</h3>
-          ${P.map((p, k) => `<button data-step="${k}" ${k === i ? 'aria-current="location"' : ''}>
-            ${symbol(k)}${stopName(g.s.realm, p, k)}</button>`).join('')}
+          ${(rooms ?? P.map((_, k) => k)).map(k => `<button data-step="${k}" ${k === i ? 'aria-current="location"' : ''}>
+            ${symbol(k)}${stopName(g.s.realm, P[k], k)}</button>`).join('')}
         </section>
-        <section><h3>Boss arenas</h3>
+        <section><h3>${rooms ? 'Original arenas' : 'Boss arenas'}</h3>
           ${REGIONS[g.s.realm].filter(n => n.boss).map(n => `<button data-court="${n.boss}"
             ${n.id === g.s.node && !g.s.hall ? 'aria-current="true"' : ''}>${BOSSES[n.boss].name}</button>`).join('')}
         </section>
-        ${g.s.realm === 'lamps' ? `<section class="walk-stages"><h3>Stages</h3>
-          ${STAGES.map(s => `<button data-hall="${s.slug}" ${s.slug === g.s.hall ? 'aria-current="true"' : ''}>${s.title}</button>`).join('')}
+        ${list.length ? `<section class="walk-stages"><h3>${g.s.realm === 'stair' ? 'The climb' : 'Stages'}</h3>
+          ${list.map(s => `<button data-hall="${s.slug}" ${s.slug === g.s.hall ? 'aria-current="true"' : ''}>${s.title}</button>`).join('')}
         </section>` : ''}
       </div>
       <footer><span class="walk-tip">Choose a stop to jump there. The blue dot is you.</span>
@@ -167,7 +199,7 @@ export function explorePanel(g, ui) {
     if (g.leaving) return;
     if (hidden) controls(false);
     const isMap = page === 'map' && g.exploring && !atTitle();
-    $('walk-heading').textContent = isMap ? stageOf(g.s.hall)?.title ?? walkRealm(g.s.realm).name : 'Explore realms';
+    $('walk-heading').textContent = isMap ? stageOf(g.s.realm, g.s.hall)?.title ?? walkRealm(g.s.realm).name : 'Explore realms';
     inside.innerHTML = isMap ? map() : realms();
     if (isMap) {
       const guide = inside.querySelector('.walk-guide');
@@ -201,12 +233,13 @@ export function explorePanel(g, ui) {
     const item = e.target.closest('[data-step], [data-realm], [data-court], [data-hall], [data-realms]');
     if (!item) return;
     const { step, realm, court, hall } = item.dataset;
-    if (hall) change(walkSite('lamps'), true, hall);
+    if (hall) change(walkSite(g.s.realm), true, hall);
+    else if (realm === 'stair') change(walkSite(realm), true, stagesFor(realm)[0].slug);
     else if (realm && g.exploring && g.s.realm === realm && !g.s.hall) close();
     else if (realm) change(walkSite(realm), false);
     else if (court) change(walkSite(g.s.realm, court), true);
     else if (step !== undefined) {
-      moveTo(g, ui, Number(step));
+      jump(Number(step));
       setUrl(Number(step));
       close();
       update();
@@ -245,7 +278,7 @@ export function explorePanel(g, ui) {
     const slug = stages.value;
     stages.blur(); // or the keys that move the hero would pick stages
     stages.disabled = true;
-    try { await change(walkSite('lamps'), !!slug, slug || undefined); }
+    try { await change(walkSite(g.s.realm), !!slug, slug || undefined); }
     finally { stages.disabled = false; updateBar(); }
   };
   $('walk-chart').onclick = () => open('map');
@@ -262,11 +295,14 @@ export function explorePanel(g, ui) {
       bar.hidden = false;
       updateBar();
       const params = new URLSearchParams(location.search);
-      const index = walkStop(params.get('at'), g.world.lay.P);
-      if (index >= 0) moveTo(g, ui, index);
-      else if (g.s.hall) moveTo(g, ui, g.world.lay.start ?? g.bossAt);
-      update();
+      const lay = g.world.lay;
+      if (lay.selectStage) enterStage(g.s.hall);
+      const at = params.get('at');
+      const index = lay.selectStage && at === 'arena' ? g.bossAt : walkStop(at, lay.P);
       if (params.has('look') || g.s.hall) camera.start();
+      if (index >= 0) jump(index);
+      else if (g.s.hall) jump(lay.start ?? g.bossAt);
+      update();
     },
   };
 }

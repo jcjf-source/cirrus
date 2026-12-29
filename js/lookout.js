@@ -37,7 +37,9 @@ const lift = pitch => (1 - Math.sin(pitch)) ** 1.5 * .347;
 // moved. A level camera with a shifted lens. mix: 1 the painting, 0 whatever the camera was before.
 const eye = { p: new T.Vector3(), q: new T.Quaternion(), up: new T.Vector3(0, 1, 0) };
 export function paintedView(camera, shot, dx, dy, dz, mix = 1) {
-  const k = Math.max(1, 1.6 / camera.aspect); // a narrow screen sees less to either side, but not as little as it would
+  // A stage can limit the vertical field on a narrow screen. Otherwise a
+  // tall phone would fill with sky and the staircase behind the walker.
+  const k = Math.min(shot.portrait ?? Infinity, Math.max(1, 1.6 / camera.aspect));
   eye.p.set(shot.eye.x + dx, shot.eye.y + dy, shot.eye.z + dz);
   eye.q.setFromAxisAngle(eye.up, -shot.yaw);
   camera.position.lerp(eye.p, mix);
@@ -52,7 +54,7 @@ export function lookout(g, ui, button, hint, changed, hole) {
   const view = g.r.domElement;
   let active = false, yaw = 0, pitch, radius, drag, distance, last;
   // The painted view holds until the walker turns the camera or leaves the painted room.
-  let shot = false, mix = 0;
+  let shot = false, mix = 0, framed;
   // The tower over the Thousand Lamps needs more room and more sky than most.
   const tower = () => g.world.night?.realm === 'lamps';
   const hall = () => g.world.lay.view; // a painted stage has a view of its own
@@ -62,15 +64,16 @@ export function lookout(g, ui, button, hint, changed, hole) {
     drag = null;
     view.classList.remove('turning');
   };
-  function set(on, scenic = true) {
+  function set(on, scenic = true, focus) {
     stop();
     turnInput(g.in, -yaw);
-    shot = scenic && !!hall()?.shot;
-    if (shot) mix = 1;
-    yaw = scenic ? shot ? -hall().shot.yaw : hall()?.yaw || 0 : 0;
+    framed = scenic && !focus ? hall() : null;
+    shot = !!framed?.shot;
+    mix = shot ? 1 : 0;
+    yaw = focus ? focus.yaw : scenic ? shot ? -hall().shot.yaw : hall()?.yaw || 0 : 0;
     turnInput(g.in, yaw);
-    pitch = scenic ? hall() ? hall().pitch : tower() ? .1 : .29 : g.practice.wide ? 1.06 : .8;
-    radius = scenic ? hall() ? hall().radius : tower() ? 21 : 17 : g.practice.wide ? 40 : 19;
+    pitch = focus ? focus.pitch : scenic ? hall() ? hall().pitch : tower() ? .1 : .29 : g.practice.wide ? 1.06 : .8;
+    radius = focus ? focus.radius : scenic ? hall() ? hall().radius : tower() ? 21 : 17 : g.practice.wide ? 40 : 19;
     distance = null;
     active = on;
     if (!on && g.cam.view) g.cam.clearViewOffset();
@@ -137,13 +140,14 @@ export function lookout(g, ui, button, hint, changed, hole) {
     // to room number i: back to the view it was painted from, if it is the painted one
     jump(i) {
       if (active && hall()?.shot && i === hall().room) return set(true);
+      if (active && g.world.lay.P?.[i]?.focus) return set(true, true, g.world.lay.P[i].focus);
       shot = false;
       mix = 0;
       distance = null;
     },
     get painted() { return shot; },
     // straight to a chosen view, for comparing pictures
-    look(to, tilt, far) { set(true, false); yaw = to; pitch = tilt; radius = far; mix = 0; distance = null; },
+    look(to, tilt, far) { set(true, false, { yaw: to, pitch: tilt, radius: far }); },
     toggle() { button.click(); },
     frame(camera) {
       // At a low angle, place the player below the centre of the frame
@@ -163,8 +167,10 @@ export function lookout(g, ui, button, hint, changed, hole) {
       camera.fov = 55 + Math.max(0, 1 - camera.aspect) * 18;
       camera.position.set(x + d * Math.sin(yaw), rise + y + distance * Math.sin(pitch), z + d * Math.cos(yaw));
       camera.lookAt(x, rise + y, z);
-      const view = hall();
-      if (shot && (!view?.shot || g.world.platformAt(x, z) !== view.room)) shot = false;
+      // A short crossing can reach the next stage before the shot has
+      // finished easing out. Blend from the room we actually left.
+      const view = framed;
+      if (shot && (view !== hall() || g.world.platformAt(x, z) !== view.room)) shot = false;
       if (!shot) mix = Math.max(0, mix - passed / .8);
       if (view?.shot && mix > 0) {
         const p = g.world.lay.P[view.room], [hx, hz] = p.enter ?? [0, 0];

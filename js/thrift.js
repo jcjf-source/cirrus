@@ -60,21 +60,20 @@ function coarse(pos, ix, h, painted = false) {
 
 // Distant runs of carved rail or statuary share a lighter copy of their
 // painted model. Both versions are immutable, as are the source paintings.
+export function reducedModel(g, cell) {
+  const { P, I } = coarse(g.attributes.position.array, g.index.array, cell, true);
+  if (!I.length || I.length >= g.index.count * .75) return null;
+  const low = new T.BufferGeometry();
+  for (const [key, a] of Object.entries(g.attributes)) if (key !== 'position') low.setAttribute(key, a);
+  low.setAttribute('position', new T.BufferAttribute(P, 3));
+  low.setIndex(I);
+  low.userData.keep = g.userData.keep;
+  return low;
+}
 const views = new WeakMap();
 export function distantModel(g) {
   if (!g.userData.keep || !g.index || g.index.count < 2400) return null;
-  if (!views.has(g)) {
-    const { P, I } = coarse(g.attributes.position.array, g.index.array, .053, true);
-    let low = null;
-    if (I.length && I.length < g.index.count * .75) {
-      low = new T.BufferGeometry();
-      for (const [key, a] of Object.entries(g.attributes)) if (key !== 'position') low.setAttribute(key, a);
-      low.setAttribute('position', new T.BufferAttribute(P, 3));
-      low.setIndex(I);
-      low.userData.keep = true;
-    }
-    views.set(g, low);
-  }
+  if (!views.has(g)) views.set(g, reducedModel(g, .053));
   return views.get(g);
 }
 

@@ -33,9 +33,14 @@ export class Eclipse {
     scene.add(this.m);
   }
   // way: the angle to walk, or null when there is nowhere to be
-  update(show, x, z, way, t, dt) {
+  update(show, x, z, way, t, dt, ground) {
     this.m.visible = show;
-    this.m.position.set(x, 0.075, z);
+    // A free walk can be several storeys above the original plane.
+    // Tip the ink onto the slope and clear the brass nosings.
+    const dx = ground ? ground(x + .5, z) - ground(x - .5, z) : 0;
+    const dz = ground ? ground(x, z + .5) - ground(x, z - .5) : 0;
+    this.m.rotation.set(-Math.atan(dz), 0, Math.atan(dx / Math.hypot(1, dz)));
+    this.m.position.set(x, (ground?.(x, z) ?? 0) + (dx || dz ? .112 : .075), z);
     this.u.t.value = t;
     this.u.on.value = damp(this.u.on.value, way === null ? 0 : 1, 6, dt);
     if (way !== null) this.u.way.value.set(Math.sin(way), Math.cos(way));

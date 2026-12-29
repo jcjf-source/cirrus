@@ -1,0 +1,115 @@
+// Sheet C. Four-metre cases stand between the choir and the open air.
+// The pipe shelf sits 2.4 m up. Walk round to see the valves, return
+// ducts and 1.4 m service aisle that lead to the Silent Keys.
+import { cyl, tor } from '../gfx.js';
+import { BOTH, INK, SLATE, PALE, BRASS, GOLD, WOOD, LEAD, stone, rod, frame, arch } from './stone.js';
+import { lightBay, pipe, panels, COBALT, RUBY } from './carving.js';
+import { shaft, cap, ogive } from './architecture.js';
+
+const { PI } = Math;
+
+function casing(K, G, exposed, tint) {
+  // Both faces have depth. At an open bay the rear grate is removed.
+  stone(K,0,3.71,-.17,3.89,7.38,.32,INK,0,'blocks');
+  for (const [y,h,d,t] of [[.13,.26,2.2,SLATE],[2.23,.28,2.2,PALE],[2.43,.07,2.12,GOLD],
+    [6.96,.55,1.9,SLATE],[7.27,.09,2,GOLD],[7.4,.19,2.13,PALE]]) stone(K,0,y,0,4,h,d,t,0,'aged');
+  for (const s of BOTH) {
+    stone(K,s*1.84,3.72,0,.31,7.36,1.88,SLATE,0,'ashlar');
+    shaft(K,s*1.78,0,.94,5.8,.19,6);
+    arch(K,s*.83,1.24,.58,.74,.9,.11,BRASS,.12,6);
+    stone(K,s*1.64,1.15,.52,.16,2.23,.47,WOOD);
+    // Return elbows on the sky face. The maintenance rail is quite
+    // separate from the front plinth. Its gap runs into the next bay.
+    const x = 1.1*s;
+    pipe(K,[[x,6.2,-.12],[x,6.04,-.71],[x,5.63,-.87],[x,1,-.87],[x,.51,-.73],[s*.49,.45,-.33]],.16);
+    rod(K,[x,2.3,-.87],[x,2.5,-.87],.22,GOLD);
+    stone(K,s*1.69,3.8,-1.54,.15,7.28,.16,WOOD,0,'plank');
+    rod(K,[s*1.7,1.02,-.72],[s*1.7,2.1,-2.06],.069,BRASS);
+  }
+  if (!exposed) {
+    panels(K,0,.25,.47,3.3,1.73,5);
+    lightBay(K,G,0,3.5,-.48,2.14,3.32,tint);
+  } else {
+    // A removable panel showing the ladder and the service side of a rank.
+    for (const s of BOTH) stone(K,.43*s,1.55,-1.95,.07,3.1,.07,GOLD);
+    for (let i = 0; i < 8; i++) stone(K,0,.32+i*.35,-1.95,.93,.051,.08,BRASS);
+    for (let i = -3; i <= 3; i++) rod(K,[i*.19,2.34,-.43],[i*.19,6.94,-.43],.035,BRASS);
+  }
+  stone(K,0,2.22,-1.43,4,.27,1.6,WOOD,0,'plank');
+  for (let i = 0; i < 9; i++) stone(K,(i-4)*.45,2.69,-2.1,.045,.74,.051,BRASS);
+  stone(K,0,3.06,-2.1,4,.093,.15,GOLD);
+}
+
+export function caseRow(c, x, y, z, yaw, bays, { reverse = false, open = -1, omit = [], scale = 1, solid = false } = {}) {
+  const local = frame(x, y, z, yaw, scale);
+  for (let i = 0; i < bays; i++) {
+    const u = (i - (bays-1)*.5)*4;
+    c.mount(...local(u,0,0), yaw, scale, (K,G) => casing(K,G,i === open,i%2 ? RUBY : COBALT));
+    if (!omit.includes(i)) {
+      c.put('Pipes', ...local(u,2.4,.51), yaw, scale);
+      if (i%2 === 0) c.put('Bellows', ...local(u,.24,reverse ? -1.54 : 1), yaw + (reverse ? PI : 0), scale);
+    }
+    if (i%2 === 0) c.put('Bridge', ...local(u,-.15,-.8), yaw + PI, scale);
+    if (solid) for (const d of [-1,1]) c.solid(...local(u+d,0,-.38), 1.68*scale);
+  }
+  // Cap only the exposed ends. The inner faces accept the next case.
+  for (const s of BOTH) c.mount(...local(s*bays*2,0,-.16),yaw,scale,K => {
+    stone(K,0,3.77,0,.35,7.52,2.37,SLATE,0,'ashlar');
+    for (const q of BOTH) stone(K,0,3.7,q*1.21,.38,7.41,.15,BRASS);
+    shaft(K,0,0,1.36,7.34,.26,6);
+    cap(K,0,7.35,1.36,.3);
+  });
+}
+
+// A vault over the open drop. Mount through a landing edge, not on the
+// walking plane: the rear of the arch can be seen from a lower gallery.
+export function flying(c, x, y, z, yaw, h, w, size = 1) {
+  c.mount(x,y,z,yaw,size,K => {
+    for (const s of BOTH) {
+      shaft(K,s*w/2,0,0,h,.39);
+      cap(K,s*w/2,h,0,.45);
+      stone(K,s*w/2,-2.7,0,.82,5.51,.94,SLATE,0,'blocks');
+    }
+    ogive(K,0,h-.3,0,w/2,w*.59,.28);
+    arch(K,0,h*.67,0,w/2-.06,w*.46,.11,BRASS,.15);
+  });
+}
+
+// A light set into a deep hood. All three lancets have leaded glass on
+// both sides, with protection ribs and a separate stone drip mould.
+export function windowBay(c,x,y,z,yaw,size=1,colours=RUBY) {
+  c.mount(x,y,z,yaw,size,(K,G) => {
+    for (const s of BOTH) {
+      shaft(K,s*2.32,0,0,5.68,.28);
+      cap(K,s*2.32,5.69,0,.41);
+      stone(K,s*2.02,3.2,0,.47,6.4,.86,INK,0,'ashlar');
+    }
+    lightBay(K,G,0,.44,.04,3.62,7.78,colours);
+    ogive(K,0,5.64,0,2.33,3.33,.34);
+    stone(K,0,.18,0,4.9,.36,1.14,PALE,0,'aged');
+    stone(K,0,.4,0,4.85,.11,1.08,GOLD);
+  });
+  const at = frame(x,y,z,yaw,size);
+  c.w.halos.push([...at(0,4.96,.28), 6.91*size, colours[2]]);
+}
+
+// Open hanging lamp and its three chains. A pierced shade and a cup
+// with a nicked gold rim leave the flame visible from below.
+export function thurible(c,x,y,z,drop=2,size=1) {
+  c.mount(x,y,z,0,size,(K,G) => {
+    const h = -drop/size;
+    rod(K,[0,0,0],[0,h+.92,0],.027,LEAD,.032);
+    K.add(tor(.12,.035,9),BRASS,{p:[0,h+.91,0]});
+    for (const [a,b,d,t,p] of [[.41,.108,.31,BRASS,-.15],[.44,.44,.063,GOLD,.027],[.1,.02,.27,GOLD,-.408]]) {
+      K.add(cyl(a,b,d,10),t,{p:[0,h+p,0]});
+    }
+    for (let j=0; j<3; j++) {
+      const a=j*PI*2/3;
+      rod(K,[.42*Math.sin(a),h,.42*Math.cos(a)],[0,h+.84,0],.022,GOLD,.023,4);
+    }
+    G.add(cyl(.25,.32,.08,9),0xff8f35,{p:[0,h+.09,0]});
+  });
+  const Y = y-drop;
+  (c.w.flames ??= []).push([x,Y+.09*size,z,size*.58]);
+  c.w.halos.push([x,Y+.33*size,z,size*3.2,0xff963b]);
+}

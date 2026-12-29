@@ -221,8 +221,10 @@ body.exploring.touch #skills .t-dodge {
   padding: 6px;
   align-self: center;
 }
+.walk-map > polygon { fill: #715c3f; }
 .walk-map > path { fill: none; stroke: #715c3f; }
 .walk-map g { fill: #55432d; stroke: #dfbc80; stroke-width: .55; cursor: pointer; }
+.walk-map .walk-active { fill: #93583d; stroke: #ffe3a1; }
 .walk-map text { text-anchor: middle; font: bold 7px var(--sans); fill: #ffedca; stroke: none; }
 .walk-map .walk-you { fill: #70effc; stroke: #0b3e5a; stroke-width: .62; pointer-events: none; }
 .walk-you path { fill: #073048; stroke: none; }

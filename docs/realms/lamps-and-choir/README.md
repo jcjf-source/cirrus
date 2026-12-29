@@ -183,13 +183,38 @@ A visit starts at the camera the stage was painted from, so that the game can be
 
 The four new boss courts have a round floor with the architecture round its edge. The Uncounted Soul's Court keeps the painted lantern in the middle. It is one marked block in [uncounted-soul.js](../../../js/halls/uncounted-soul.js) and can be taken out if a fight needs the whole circle.
 
-- **Files.** [lamp_stages.js](../../../js/lamp_stages.js) lists the stages. Each has its plan and dressing in `js/halls/<address>.js`. [hall_plan.js](../../../js/hall_plan.js) has the rooms, stairs, heights and the painted camera, [hall_mason.js](../../../js/hall_mason.js) the helpers, [hall_floor.js](../../../js/hall_floor.js) the paving.
+- **Files.** [painted_stages.js](../../../js/painted_stages.js) lists the stages. Each has its plan and dressing in `js/halls/<address>.js`. [hall_plan.js](../../../js/hall_plan.js) has the rooms, stairs, heights and the painted camera, [hall_mason.js](../../../js/hall_mason.js) the helpers, [hall_floor.js](../../../js/hall_floor.js) the paving.
 - **Heights.** Raised rooms and stairs can be walked in Explore only. Combat still runs on one level.
 - **Light.** The painted halls have their own grade (`PALETTES.hall`), and a stage may set its exposure in `view.tone`.
 - **Models.** Shared ones are in `tools/props_halls1.mjs` to `4`, [fittings.mjs](../../../tools/halls/fittings.mjs) (rails, lights, candle tower) and [wax.mjs](../../../tools/halls/wax.mjs) (poured wax). A stage's own are in `tools/halls/<address>.mjs`. They use the lamps texture sheet and are not in [models.csv](models.csv), which covers batches A to H.
 - **Rebuild a few models at a time.** Name them, or every other model is dropped: `ONLY=hallFlowRailA,hallFlowPost node tools/props.mjs halls`, then `node tools/dress_night.mjs` and `node tools/preload.mjs`.
 - **Downloads.** [halls_parts.mjs](../../../tools/halls_parts.mjs) shares the models out: `js/mesh/halls/common.js` for what several stages use and one file for each stage. A visit fetches those two. Run `node tools/halls_parts.mjs` when a stage starts to use a model it did not use before.
 - **Taken from the paintings.** The Last Taper's court floor and sky, and the Shadow Play's sky and the shadows on its cloth, are made from their concept paintings. Everything else is modelled or drawn by code.
+
+## J · The twelve stages of the Choir Stair
+
+In **Explore**, choose **The Choir Stair**. First Breath opens onto a single walk with 28 stops and 29 crossings. Turn left to enter the choir or right to follow the hanging bells. Both approaches climb to Final Refrain. The stage selector and Map can also take you straight to any stage. Drag to turn the camera and zoom in to see the machinery.
+
+Open `?explore=stair&stage=first-breath` to start at the foot. Replace the last value with any address below. The original walk remains available in the selector or at `?explore=stair`. The arenas listed separately on the Map are the originals. Campaign encounters and Practice still use their flat arenas.
+
+| Stage | Address | Floor | Look for |
+| --- | --- | --- | --- |
+| 01 · First Breath | `first-breath` | 0 m | A split wind chest and two rising ducts beneath a glimpse of the rose |
+| 02 · The Rehearsal | `rehearsal` | +4 to +8 m | Staggered banks of pews, three terraces and a turn behind the bellows |
+| 03 · The Open Book | `open-book` | +8 to +12 m | Two ways around the gilded spine, with the paper turning up at either edge |
+| 04 · The Precentor | `precentor` | +12 m | Graduated metal rays above the conductor’s needle |
+| 05 · The Bell Walk | `bell-walk` | +4 to +8 m | Three hanging frames, one empty, on an exposed diagonal viaduct |
+| 06 · The Pendulum | `pendulum` | +8 to +12 m | A suspended weight with a through axle and counterwheels |
+| 07 · Bell Without a Tongue | `belfry` | +12 m | A cracked bell swinging above a detached clapper |
+| 08 · Final Refrain | `final-refrain` | +16 to +20 m | A shared apron, a spreading curved flight and two voices of the instrument meeting overhead |
+| 09 · Evensong | `evensong` | +20 m | The shattered rose, unequal horns and an aisle behind the cradle |
+| 10 · The Glass Soloist | `glass-soloist` | +16 to +18 m | A westward spur from the apron to a broken triptych |
+| 11 · The Silent Keys | `silent-keys` | +18 to +20 m | A service gallery, ivory steps and the exposed backs of three manuals |
+| 12 · The Rest | `rest` | +20 m | A winding key on the drum shaft and the missing run of teeth against empty sky |
+
+The [plan](../../../js/choir/route.js) fixes the footprint, entry and camera of every landing in metres. The two branches share five four-metre rises. Each full flight has 24 steps in 8.33 m. A half flight has 12 in 4.17 m. The visible treads straddle a smooth walking surface. The curved steps at the crest use the [same profile](../../../js/choir/edges.js) for the map, movement and nosings. The five courts have a clear 33 m disc and a rear gallery 1.44 m higher.
+
+[choir_stair.js](../../../js/choir_stair.js) builds the landings from the modules in [js/choir](../../../js/choir). The new masonry, instrument parts, leaded glass and brass inlays are generated in the game. Existing props still use the [stair sockets](../../../js/mesh/sockets_stair.js). Changes to the plan or dressing only need `node tools/preload.mjs`. Run `node --test tests/choir*.test.js` to check the routes, pivots, sightlines and clearances.
 
 ## Build and delivery
 

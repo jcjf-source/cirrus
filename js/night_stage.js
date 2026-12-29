@@ -113,6 +113,7 @@ export function nightStage(w, realm, records, tile) {
         else m.quaternion.setFromAxisAngle(along, d);
       } });
     }
+    return g;
   }
   function flush() {
     if (lamps) skyline(w, place);
@@ -120,7 +121,7 @@ export function nightStage(w, realm, records, tile) {
       const g = scatter(kind, list, null, Infinity);
       illuminate(g);
       if (lamps) kindle(g, propMat('lamps'));
-      visibility.track(g);
+      visibility.track(g, w.setting?.distant?.(kind));
       w.g.add(g);
     }
     groups.clear();

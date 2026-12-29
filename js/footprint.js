@@ -134,7 +134,7 @@ export function onCrossing({ P, B }, x, z, pad) {
     }
     const a = b.from ?? P[b.a], c = b.to ?? P[b.b], u = c.x - a.x, v = c.z - a.z;
     const t = min(1, max(0, ((x - a.x) * u + (z - a.z) * v) / (u * u + v * v)));
-    const w = b.w - pad;
+    const w = (b.width ? b.width(t * b.L) : b.w) - pad;
     if (w >= 0 && (x - a.x - t * u) ** 2 + (z - a.z - t * v) ** 2 <= w * w + EPS) return true;
   }
   return false;
@@ -147,15 +147,16 @@ export function clampToLand(lay, o, pad) {
   if (floorAt(P, x, z, pad) >= 0) return o;
   let best = Infinity, bx = x, bz = z;
   for (const b of B) {
-    let dx, dz;
+    let dx, dz, width = b.w;
     if (b.bend) ({ dx, dz } = bendOffset(b.bend, x, z));
     else {
       const a = b.from ?? P[b.a], c = b.to ?? P[b.b], u = c.x - a.x, v = c.z - a.z;
       const t = min(1, max(0, ((x - a.x) * u + (z - a.z) * v) / (u * u + v * v)));
+      if (b.width) width = b.width(t * b.L);
       dx = x - a.x - t * u;
       dz = z - a.z - t * v;
     }
-    const d = Math.sqrt(dx * dx + dz * dz), edge = d - max(0, b.w - pad);
+    const d = Math.sqrt(dx * dx + dz * dz), edge = d - max(0, width - pad);
     if (edge <= EPS) return o;
     if (edge < best) {
       best = edge;
