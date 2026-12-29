@@ -9,3 +9,5 @@ tools/*.sil
 /concept-art/
 # Local Worker state and test database
 .wrangler
+# Portable playtest companion built by tools/armoury/build.mjs
+/Cirrus-armoury.html

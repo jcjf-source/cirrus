@@ -8,6 +8,8 @@ Each path has [two four-piece sets](PATH_SETS.md). Hunt the pieces in the campai
 
 To compare builds, save **A**, switch outfits or change a roll, then save **B**. Choose the same timed dummy test for both builds. **Report → Timeline** shows when each build dealt damage and triggered set effects. **Load setup** restores an attempt to the editor.
 
+The [playtest kit](docs/playtest/README.md) includes 37 setups you can open in Sandbox, an offline build planner and the results of 1,278 scripted trials.
+
 See the [development roadmap](ROADMAP.md), [enemy concepts by realm](ENEMIES.md), [boss roster and encounter ideas](BOSSES.md) and [existing art references](ART_DIRECTION.md).
 
 ## Development and releases

@@ -1,0 +1,178 @@
+{
+  "format": "cirrus-sandbox-v1",
+  "setup": {
+    "build": {
+      "job": "huntsman",
+      "path": "marksman",
+      "level": 200,
+      "il": 161,
+      "stars": null,
+      "mods": {},
+      "socket": null,
+      "bar": [
+        "fissure",
+        "whirl",
+        "leap",
+        "chain",
+        "roar",
+        "night"
+      ],
+      "recipes": {
+        "sword": {
+          "key": "set:noonglass",
+          "il": 161,
+          "temper": 6,
+          "count": 3,
+          "affixes": [
+            "inc",
+            "dmg",
+            "aspd"
+          ],
+          "rolls": {
+            "min": 0,
+            "max": 100,
+            "inc": 100,
+            "dmg": 100,
+            "aspd": 100
+          },
+          "imprint": ""
+        },
+        "helm": {
+          "key": "set:foxfire",
+          "il": 161,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "armour",
+            "gain"
+          ],
+          "rolls": {
+            "arm": 100,
+            "life": 100,
+            "armour": 100,
+            "gain": 100
+          },
+          "imprint": ""
+        },
+        "chest": {
+          "key": "set:noonglass",
+          "il": 161,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "armour",
+            "regen"
+          ],
+          "rolls": {
+            "arm": 100,
+            "life": 100,
+            "armour": 100,
+            "regen": 100
+          },
+          "imprint": ""
+        },
+        "gloves": {
+          "key": "set:foxfire",
+          "il": 161,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "armour",
+            "dmg"
+          ],
+          "rolls": {
+            "arm": 100,
+            "life": 100,
+            "armour": 100,
+            "dmg": 100
+          },
+          "imprint": ""
+        },
+        "boots": {
+          "key": "set:foxfire",
+          "il": 161,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "armour",
+            "cdr"
+          ],
+          "rolls": {
+            "arm": 100,
+            "life": 100,
+            "armour": 100,
+            "cdr": 100
+          },
+          "imprint": ""
+        },
+        "amulet": {
+          "key": "set:noonglass",
+          "il": 161,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "inc",
+            "gain"
+          ],
+          "rolls": {
+            "life": 100,
+            "inc": 100,
+            "gain": 100
+          },
+          "imprint": ""
+        },
+        "ring": {
+          "key": "set:foxfire",
+          "il": 161,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "inc",
+            "dmg"
+          ],
+          "rolls": {
+            "life": 100,
+            "inc": 100,
+            "dmg": 100
+          },
+          "imprint": ""
+        }
+      },
+      "patron": null
+    },
+    "target": {
+      "type": "pack",
+      "sun": "practice",
+      "manualOmens": [],
+      "boss": "pascal",
+      "packs": [
+        {
+          "kind": "dummy",
+          "count": 1,
+          "trait": ""
+        }
+      ],
+      "hp": 1,
+      "bossHp": 1,
+      "dummyLife": 60,
+      "timer": 30,
+      "distance": 4,
+      "tier": 7,
+      "seed": 1122
+    },
+    "rules": {
+      "safe": true,
+      "full": true,
+      "infinite": false,
+      "haste": false,
+      "wide": false,
+      "life": 100
+    }
+  }
+}

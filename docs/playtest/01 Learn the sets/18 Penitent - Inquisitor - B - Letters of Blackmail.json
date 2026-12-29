@@ -1,0 +1,183 @@
+{
+  "format": "cirrus-sandbox-v1",
+  "setup": {
+    "build": {
+      "job": "penitent",
+      "path": "inquisitor",
+      "level": 40,
+      "il": 23,
+      "stars": null,
+      "mods": {},
+      "socket": null,
+      "bar": [
+        "fissure",
+        "whirl",
+        "leap",
+        "chain",
+        "roar",
+        "night"
+      ],
+      "recipes": {
+        "sword": {
+          "key": "set:blackmail",
+          "il": 23,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "inc",
+            "dmg",
+            "aspd"
+          ],
+          "rolls": {
+            "min": 50,
+            "max": 50,
+            "inc": 50,
+            "dmg": 50,
+            "aspd": 50
+          },
+          "imprint": ""
+        },
+        "helm": {
+          "key": "base:0",
+          "il": 23,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "armour",
+            "gain"
+          ],
+          "rolls": {
+            "arm": 50,
+            "life": 50,
+            "armour": 50,
+            "gain": 50
+          },
+          "imprint": "",
+          "rarity": 2
+        },
+        "chest": {
+          "key": "base:0",
+          "il": 23,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "armour",
+            "regen"
+          ],
+          "rolls": {
+            "arm": 50,
+            "life": 50,
+            "armour": 50,
+            "regen": 50
+          },
+          "imprint": "",
+          "rarity": 2
+        },
+        "gloves": {
+          "key": "set:blackmail",
+          "il": 23,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "armour",
+            "dmg"
+          ],
+          "rolls": {
+            "arm": 50,
+            "life": 50,
+            "armour": 50,
+            "dmg": 50
+          },
+          "imprint": ""
+        },
+        "boots": {
+          "key": "set:blackmail",
+          "il": 23,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "armour",
+            "cdr"
+          ],
+          "rolls": {
+            "arm": 50,
+            "life": 50,
+            "armour": 50,
+            "cdr": 50
+          },
+          "imprint": ""
+        },
+        "amulet": {
+          "key": "base:0",
+          "il": 23,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "inc",
+            "gain"
+          ],
+          "rolls": {
+            "life": 50,
+            "inc": 50,
+            "gain": 50
+          },
+          "imprint": "",
+          "rarity": 2
+        },
+        "ring": {
+          "key": "set:blackmail",
+          "il": 23,
+          "temper": 0,
+          "count": 3,
+          "affixes": [
+            "life",
+            "inc",
+            "dmg"
+          ],
+          "rolls": {
+            "life": 50,
+            "inc": 50,
+            "dmg": 50
+          },
+          "imprint": ""
+        }
+      },
+      "patron": null
+    },
+    "target": {
+      "type": "pack",
+      "sun": "practice",
+      "manualOmens": [],
+      "boss": "pascal",
+      "packs": [
+        {
+          "kind": "dummy",
+          "count": 1,
+          "trait": ""
+        }
+      ],
+      "hp": 1,
+      "bossHp": 1,
+      "dummyLife": 60,
+      "timer": 0,
+      "distance": 3,
+      "tier": 7,
+      "seed": 1122
+    },
+    "rules": {
+      "safe": true,
+      "full": true,
+      "infinite": false,
+      "haste": false,
+      "wide": false,
+      "life": 100,
+      "repeat": true,
+      "coach": true
+    }
+  }
+}
