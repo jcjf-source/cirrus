@@ -118,7 +118,7 @@ export default {
   hallWickCandles: {"size":[1.51,1.3,1.17],"sockets":[{"kind":"wick","at":[0,0.99,0],"size":0.95,"part":"main"},{"kind":"wick","at":[0.5,0.59,0.1],"size":0.85,"part":"main"},{"kind":"wick","at":[-0.46,0.71,0.16],"size":0.9,"part":"main"},{"kind":"wick","at":[0.14,0.35,0.5],"size":0.75,"part":"main"}]},
   hallWickFlow: {"size":[2.28,5.93,1.02],"sockets":[{"kind":"wick","at":[-0.6,0.79,-0.34],"size":0.9,"part":"main"},{"kind":"wick","at":[-0.05,1.17,-0.42],"size":1,"part":"main"},{"kind":"wick","at":[0.52,0.55,-0.32],"size":0.85,"part":"main"}]},
   hallBailiffRail: {"size":[2.16,1.5,0.78]},
-  hallSnuffGantry: {"size":[50.64,27.64,55.3]},
+  hallSnuffGantry: {"size":[50.64,27.64,55.28]},
   hallSnuffDrip: {"size":[1.82,2.74,0.6]},
   hallVigilWax: {"size":[2.25,3.47,0.88],"sockets":[{"kind":"wick","at":[-0.27,0.504,0.029],"size":0.8,"part":"main"},{"kind":"wick","at":[0.231,0.611,0.05],"size":0.8,"part":"main"},{"kind":"wick","at":[0.528,0.372,-0.053],"size":0.8,"part":"main"}]},
   hallSoulRun: {"size":[1.99,3.57,0.79],"sockets":[{"kind":"wick","at":[-0.288,0.535,-0.19],"size":1.05,"part":"main"},{"kind":"wick","at":[0.074,0.77,-0.228],"size":1.05,"part":"main"},{"kind":"wick","at":[0.511,0.431,-0.191],"size":1.05,"part":"main"}]},

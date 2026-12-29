@@ -110,7 +110,7 @@ export class Post {
     const DITHER = `uniform float roll; vec3 dither(vec3 c){ if(roll<0.) return c; vec3 n=fract(52.9829189*fract(dot(gl_FragCoord.xy+roll*5.588238,vec2(.06711056,.00583715)))+vec3(0.,.37,.71))*2.-1.; return c+sign(n)*(1.-sqrt(1.-abs(n)))/255.; }`;
     // After FXAA 3.11 (Timothy Lottes), for the stairs, and the sharpening half of AMD's FSR 1, for the rest
     this.aa = mat(
-      `varying vec2 v; uniform sampler2D t; uniform vec2 px; uniform vec3 set; /* faintest edge, share of single pixels, crispness */ ${DITHER}
+      `varying vec2 v; uniform sampler2D t; uniform vec2 px; uniform float clear; uniform vec3 set; /* faintest edge, share of single pixels, crispness */ ${DITHER}
       vec3 S(vec2 o){ return textureLod(t,v+o*px,0.).rgb; } float L(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
       void main(){ vec3 m=S(vec2(0.)), n=S(vec2(0.,1.)), s=S(vec2(0.,-1.)), e=S(vec2(1.,0.)), w=S(vec2(-1.,0.)); float M=L(m),N=L(n),Z=L(s),E=L(e),W=L(w);
         float hi=max(M,max(max(N,Z),max(E,W))), lo=min(M,min(min(N,Z),min(E,W))), range=hi-lo; vec3 c=m;
@@ -124,8 +124,11 @@ export class Post {
           for(int i=0;i<8;i++){ float st=i<3?1.:i<5?2.:i<7?4.:8.; if(!P){ p+=along*st; x=L(textureLod(t,p,0.).rgb)-mid; P=abs(x)>=grad; } if(!Q){ q-=along*st; y=L(textureLod(t,q,0.).rgb)-mid; Q=abs(y)>=grad; } if(P&&Q) break; }
           float dp=h?p.x-v.x:p.y-v.y, dq=h?v.x-q.x:v.y-q.y, end=dp<dq?x:y, k=((end<0.)!=(M-mid<0.))?.5-min(dp,dq)/(dp+dq):0.;
           float sub=clamp(abs((2.*(N+Z+E+W)+a+b+d+f)/12.-M)/range,0.,1.); sub=sub*sub*(3.-2.*sub); k=max(k,sub*sub*set.y); c=textureLod(t,v+over*side*k,0.).rgb; }
+        if(clear>0.){ // what is a little lighter or darker than the stones round it, more so: carved work reads as it does in a painting. Flames are left alone
+          float k=1./(900.*px.y), l=L(m), o=0.; for(int i=0;i<12;i++){ float r=(i<6?2.:5.)*k, a=float(i)*1.0472+(i<6?0.:.52); o+=L(S(vec2(cos(a),sin(a))*r)); }
+          c*=1.+clamp((l-o/12.)*clear/(l+.05),-.4,.5)*(1.-smoothstep(.55,.85,l)); c=min(c,1.); }
         gl_FragColor=vec4(dither(c),1.); }`,
-      { t: { value: null }, px: { value: new T.Vector2() }, set: { value: new T.Vector3() }, roll: { value: 0 } },
+      { t: { value: null }, px: { value: new T.Vector2() }, clear: { value: 0 }, set: { value: new T.Vector3() }, roll: { value: 0 } },
     );
     // After the enlarging half of FSR 1: twelve pixels, weighed along the edge they lie on and not across it
     this.big = mat(
@@ -155,6 +158,7 @@ export class Post {
     for (const k of ['low', 'high', 'vig']) u[k].value.setRGB(...(g[k] || GRADE[k]));
     for (const k of ['sat', 'expo', 'con']) u[k].value = g[k] ?? GRADE[k];
     u.glow.value = g.glow ?? 0.55;
+    this.aa.uniforms.clear.value = g.clear ?? 0;
     const had = !!this.ao;
     this.ao = this.fine ? (g.ao ?? 0) : 0;
     if (had !== !!this.ao && this.rt && this.tier === 2) this.size(this.rt.width, this.rt.height);

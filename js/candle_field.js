@@ -58,7 +58,7 @@ export function candlelit(s, share = 1, hue = [1.9, 1.02, .4], wide = 0) {
       #endif
       vCandle = (modelMatrix * cw).xyz; }`);
   s.fragmentShader = 'varying vec3 vCandle; uniform sampler2D candleField; uniform vec4 candleBox; uniform vec4 candleWax;\n' + (wide ? 'uniform sampler2D candleWide; uniform vec4 candleWideBox;\n' : '') + s.fragmentShader.replace('#include <opaque_fragment>', `
-    outgoingLight *= 1. - candleWax.z * smoothstep(.42, .75, diffuseColor.g) * vec3(.8, 1., 1.05);
+    outgoingLight *= 1. - candleWax.z * smoothstep(.42, .75, diffuseColor.g) * vec3(.9, 1., .84);
     outgoingLight *= 1. - candleWax.w * (1. - smoothstep(7., 26., vViewPosition.z));
     { vec4 cf = texture2D(candleField, (vCandle.xz - candleBox.xy) * candleBox.zw);
       if (cf.z > .002) {
