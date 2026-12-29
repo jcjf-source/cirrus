@@ -1,7 +1,7 @@
 import { Game } from './game.js';
 import { UI, makeInput } from './ui.js';
 import { manageGear } from './gear_manager.js';
-import { start as audioStart, pause, titleMusic, needsMusicTap } from './audio.js';
+import { start as audioStart, pause, titleMusic, walkMusic, needsMusicTap } from './audio.js';
 import { veil } from './veil.js';
 import { BOSSES, loadBoss } from './bosses.js';
 import { availableBoss } from './atlas.js';
@@ -55,6 +55,7 @@ export async function start(loading) {
     ui.lab = (initial, replay) => openLab(ui, initial, replay);
   }
   ready = true;
+  if (game.exploring) walkMusic();
   showControls();
   if (game.exploring || game.practice?.lab) {
     window.cirrus = { game, ui, input };

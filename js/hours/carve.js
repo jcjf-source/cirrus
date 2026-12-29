@@ -13,7 +13,7 @@ export const times = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 export const both = (f) => { f(1); f(-1); };
 
 // What things are made of: [colour in the shade below, colour towards the light], band of the painted sheet, metres to one length of it
-const mat = (lo, hi, band = 'vein', across = 6.2) => ({ c: [new T.Color(lo), new T.Color(hi)], band, across });
+export const mat = (lo, hi, band = 'vein', across = 6.2) => ({ c: [new T.Color(lo), new T.Color(hi)], band, across });
 export const M = {
   ivory: mat(0xe9dcc2, 0xfff6e6, 'aged'), marble: mat(0xe0d2b6, 0xfaeed8), pale: mat(0xf4e8d0, 0xfffaf0, 'aged'),
   old: mat(0x8b7a62, 0xbfac8d, 'aged'), wall: mat(0xcab797, 0xf2e2c6, 'blocks', 6.6), deep: mat(0x5b4d40, 0xa08c70, 'blocks', 6.6),

@@ -30,6 +30,7 @@ const builders = {
   unsetting: ['unsetting', () => import('./unsetting.js')],
   hall: ['lamps', () => import('./lamp_halls.js')],
   choir: ['stair', () => import('./choir_stair.js')],
+  court: ['hours', () => import('./hours_yards.js')],
 };
 const settings = new Map();
 export function loadSetting(style) {
@@ -246,7 +247,7 @@ class Ground {
 
   /* ---------- sky ---------- */
   sky() {
-    this.fog = new T.Fog(this.pal.fog, this.pal.mist ?? 48, this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
+    this.fog = new T.Fog(this.pal.fog, this.pal.mist ?? 48, this.pal.fair ? 215.15 : this.pal.bright ? 215.9 : this.pal.style ? (this.pal.violet ? 215.75 : 215.5) : 215); // the fraction: see cloudShade and the fog in gfx.js
     if (this.pal.bright) this.fog.color.multiplyScalar(GAIN);
     this.g.add((this.dome = skyDome(this.pal, this.time, this.rich)));
   }
@@ -259,7 +260,7 @@ class Ground {
       B.z1 = Math.max(B.z1, p.z);
     }
     this.g.add(cloudSea(this.pal, this.time, this.lay.P, this.rich));
-    if (this.pal.style && !this.pal.bright) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich));
+    if (this.pal.style && !this.pal.bright && !this.pal.fair) return void this.g.add(...storm(this.pal, this.time, this.R, this.lay.P, this.rich));
     this.g.add(cumulus(this.pal, this.time, this.R, B, this.lay.P, this.rich));
   }
 
