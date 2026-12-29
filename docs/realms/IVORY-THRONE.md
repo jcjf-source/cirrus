@@ -40,6 +40,8 @@ Select a number under **Map** to arrive on a particular landing. Each **Inspect*
 
 ## Fitted dimensions
 
+[Open the 15 construction sheets](ivory-throne/README.md) to see each assembly from the front, side, back and above. The register includes part origins, placements and the space each mechanism needs to move.
+
 All figures are in metres, in local width × height × depth order. The first column of dimensions covers the installed assembly with fittings, including its trim, figures and fabric at rest. The last column explains the important differences from the proposed boxes. Plans retain a level 33 m circle at each objective, including the five duel courts in 04, 07, 09, 10 and 12.
 
 | Plate | Assembly | Measured at rest | Fit and movement |
