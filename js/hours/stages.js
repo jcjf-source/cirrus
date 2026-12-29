@@ -17,7 +17,7 @@ const { sin, cos, PI, sqrt } = Math, quarter = PI / 2;
 
 export const OWN_CROSSING = 'tide'; // the stage whose last crossing is a landmark itself
 // where nothing, or little, stands at noon, the old rim on the horizon has the sky to itself
-export const OPEN_NOON = { arrival: [0.24, 160, 0.85], east: [0, 150, 0.72], hunt: [0, 150, 0.72], clue: [0, 150, 0.72] };
+export const OPEN_NOON = { arrival: [0.24, 160, 0.85], hunt: [0, 150, 0.72], clue: [0, 150, 0.72] };
 
 export function raise(w, p, key) {
   cutting(w.rich);
@@ -37,8 +37,17 @@ export function raise(w, p, key) {
   };
   // One kit, cut only as fine as it will be seen: corners closer together than `cell` become one
   const lean = (K, cell) => { const g = K.build(); return reducedModel(g, cell, true) ?? g; };
-  // What of a kit lies where `keep` says, so that far things can be cut coarser, and left out when nobody looks at them
-  const part = (K, keep) => { const o = new Kit(), to = new Map(); for (let i = 0; i < K.idx.length; i += 3) { const q = [K.idx[i], K.idx[i + 1], K.idx[i + 2]]; if (!keep((K.pos[q[0] * 3 + 2] + K.pos[q[1] * 3 + 2] + K.pos[q[2] * 3 + 2]) / 3)) continue; for (const v of q) { let k = to.get(v); if (k === undefined) { to.set(v, (k = o.n)); for (const [a, n] of [['pos', 3], ['nor', 3], ['uv', 2], ['col', 3], ['sw', 1]]) for (let c = 0; c < n; c++) o[a].push(K[a][v * n + c]); } o.idx.push(k); } } return o; };
+  // What of a kit lies between two distances from noon. A phone also leaves out every face that turns its back on all the places its camera
+  // can be: the hero stays on the floor, and the eye stays within twenty-one metres of the hero
+  const EYES = [-1, 1].flatMap((x) => [0, 26].flatMap((y) => [-1, 1].map((z) => [x * 38, y, z * 38])));
+  const part = (K, from = -Infinity, to = Infinity) => {
+    const o = new Kit(), old = new Map(), at = (v, c) => K.pos[v * 3 + c];
+    for (let i = 0; i < K.idx.length; i += 3) {
+      const q = [K.idx[i], K.idx[i + 1], K.idx[i + 2]], [a, b, c] = q, z = (at(a, 2) + at(b, 2) + at(c, 2)) / 3; if (z < from || z >= to) continue;
+      if (!w.rich) { const u = [0, 1, 2].map((k) => at(b, k) - at(a, k)), v = [0, 1, 2].map((k) => at(c, k) - at(a, k)), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (!EYES.some((e) => (e[0] - at(a, 0)) * n[0] + (e[1] - at(a, 1)) * n[1] + (e[2] - at(a, 2)) * n[2] > 0)) continue; }
+      for (const v of q) { let k = old.get(v); if (k === undefined) { old.set(v, (k = o.n)); for (const [name, n] of [['pos', 3], ['nor', 3], ['uv', 2], ['col', 3], ['sw', 1]]) for (let j = 0; j < n; j++) o[name].push(K[name][v * n + j]); } o.idx.push(k); }
+    } return o;
+  };
   const show = (g, spots, shadow = true) => { for (const [x, y, z, yaw = 0] of spots) { const m = new T.Mesh(g, mat); m.position.set(p.x + x, y, p.z + z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = shadow; m.userData.hours = 1; w.g.add(m); } };
   const build = { east() {
     const fine = w.rich ? 0.055 : 0.12, fronts = [...[-16, -8, 0, 8].map((z) => [-22.5, 0, z, quarter]), ...[-16, -8, 8].map((z) => [22.5, 0, z, -quarter])];
@@ -46,9 +55,9 @@ export function raise(w, p, key) {
     swing(-22.5, 8, -8, quarter, 0.8); swing(22.5, 8, -8, -quarter, 0.8, PI); swing(-22.5, 8, 8, quarter, 0.8, 1); swing(0, 10.3, -36.4, 0, 0.72, 0.6); swing(0, 13.8, -54.2, 0, 0.72, 2.2);
     show(banner().build(), [-20, -12, -4, 4, 12].flatMap((z) => [[-21.45, 9.0, z, quarter], ...(z < 0 && z > -5 ? [] : [[21.45, 9.0, z, -quarter]])]));
     const S0 = soot(street(tower({ time: [3, 9] })), { cell: 0.5 }), HERE = -42.8;
-    show(lean(part(S0, (z) => z > HERE), w.rich ? 0.02 : 0.05), [[0, 0, 0]]); show(lean(part(S0, (z) => z <= HERE), w.rich ? 0.075 : 0.15), [[0, 0, 0]], w.rich);
-    for (const s of [-1, 1]) show(lean(soot(district(s), { cell: 0.5, ground: -40 }), w.rich ? 0.055 : 0.16), [[0, 0, 0]], w.rich);
-    show(lean(soot(leavings((x, z, r) => w.ao(p.x + x, p.z + z, r, 0.4)), { cell: 0.16 }), w.rich ? 0.012 : 0.045), [[0, 0, 0]]);
+    show(lean(part(S0, HERE), w.rich ? 0.02 : 0.06), [[0, 0, 0]]); show(lean(part(S0, -Infinity, HERE), w.rich ? 0.075 : 0.18), [[0, 0, 0]], w.rich);
+    for (const s of [-1, 1]) show(lean(part(soot(district(s), { cell: 0.5, ground: -40 })), w.rich ? 0.055 : 0.16), [[0, 0, 0]], w.rich);
+    show(lean(part(soot(leavings((x, z, r) => w.ao(p.x + x, p.z + z, r, 0.4)), { cell: 0.16 })), w.rich ? 0.012 : 0.045), [[0, 0, 0]]);
     const S = soot(jackStand()), A = jackArm(); JACKS.forEach(([x, y, z, yaw], i) => { stand(S, x, y, z, yaw); const [u, v, q] = JACK.shoulder; turn(A, x + cos(yaw) * u + sin(yaw) * q, v + 1.4, z - sin(yaw) * u + cos(yaw) * q, yaw, (m, t) => { m.rotation.x = blow(t, i); }); });
     life(w, p, mat);
   },

@@ -64,7 +64,7 @@ The separate archive contains wide and phone views under `concept-art/realms/lan
 
 Each stage of this realm also has a landmark round its last floor, cut in code from `js/hours/` and not from a bundle.
 `js/hours/stages.js` says what stands where, in metres from the middle of that floor. Nothing, however far it swings, comes
-nearer than 18.5 m; `tests/court_of_hours.test.js` measures it. `hoursGlass` and `hoursClock` are set into two of them in Explore.
+nearer than 18.5 m (16.5 m in Clock Street, whose props stand inside the railing); `tests/court_of_hours.test.js` measures it. `hoursGlass` and `hoursClock` are set into two of them in Explore.
 
 ![The twelve stages](court_of_hours.jpg)
 
@@ -74,7 +74,7 @@ nearer than 18.5 m; `tests/court_of_hours.test.js` measures it. `hoursGlass` and
 | [Borrowed Time](http://localhost:8000/?explore=hours&stage=borrowed-time) | three arcades with a great sand-glass in each | `street.js` |
 | [Keep It Dark](http://localhost:8000/?explore=hours&stage=keep-it-dark) | the counting house and its scales | `street.js` |
 | [The Borrower](http://localhost:8000/?explore=hours&stage=loan-office) | the crown of stolen hands | `relics.js` |
-| [Clock Street](http://localhost:8000/?explore=hours&stage=clock-street) | seven clockmakers' fronts | `street.js` |
+| [Clock Street](http://localhost:8000/?explore=hours&stage=clock-street) | seven clockmakers' fronts, and the street and quarters behind them | `street.js`, `clock_street.js`, `town.js` |
 | [High Water](http://localhost:8000/?explore=hours&stage=high-water) | the bridge whose road is a clock hand | `relics.js` |
 | [The Pendulum Twins](http://localhost:8000/?explore=hours&stage=long-swing) | the beam of the Twins | `gates.js` |
 | [Noon Gate](http://localhost:8000/?explore=hours&stage=noon-gate) | the gate with noon cut out of its sun | `gates.js` |
@@ -82,3 +82,22 @@ nearer than 18.5 m; `tests/court_of_hours.test.js` measures it. `hoursGlass` and
 | [The Late Courier](http://localhost:8000/?explore=hours&stage=warrant) | two late posts on wings | `relics.js` |
 | [Three Signs](http://localhost:8000/?explore=hours&stage=three-signs) | three spheres that saw it | `relics.js` |
 | [Yesterday’s Champion](http://localhost:8000/?explore=hours&stage=behind-the-veil) | the thirteenth hour | `relics.js` |
+
+### Dressing a stage
+
+Clock Street was the first stage to be filled in, and is the pattern for the others.
+
+![Clock Street](clock_street.jpg)
+
+- **Fill the middle distance.** Past the railing there is a near row, a row lower down and a skyline, each paler than the one in front.
+  The way through at noon leads the eye to one bright place.
+- **Build from the kit.** `town.js` has houses, roofs, awnings, signs, steps, bridges, people, trees and some twenty props. A `house` takes
+  its storeys, shop, roof and seed, so no two neighbours are alike.
+- **Three sizes in every view.** A tower, a house front, and something a hand could pick up.
+- **Every prop has a reason.** They stand in groups of three to five against the railing, and each group is somebody's work: a bench
+  half cleared, a delivery, spilled sand being swept. The floor of the fight stays clear, and whatever is on it lies flat.
+- **Break the repetition.** Plaster on three houses in five, cracks with weeds, ivy, washing, and red as the one loud colour.
+- **Something always moves.** Gulls, papers, lamps, pendulums, people on their way, two brass men at their bells.
+  Copies that move share one instanced mesh, and hold still for steady motion.
+- **Pay for it once.** `reducedModel` cuts each kit only as fine as it will be seen. A phone also leaves out faces no camera can reach,
+  and casts no shadows from the far street or the quarters.
