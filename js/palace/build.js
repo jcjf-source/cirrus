@@ -44,6 +44,9 @@ export function build(w, image, runner, { editable = false } = {}) {
     if (w.ship) w.ship.visible = false;
   });
   return {
+    // The palace has several versions of each landmark. Load the ones the
+    // player can see, without drawing all distances in the same frame.
+    warmOnDemand: true,
     glaze: true,
     reflectionAt: reflection(w.lay),
     shadowBudget: { least: 3400, cell: 0.16 },

@@ -43,9 +43,11 @@ export async function start(loading) {
   game.build();
   loading.error = 'Could not prepare the scene. Check your connection and try again.';
   loading.status('Preparing island lighting');
-  await game.unveil();
+  if (!game.warmOnDemand) {
+    await game.unveil();
+    titlePose();
+  }
   loading.effects(1, 4);
-  titlePose();
   last = performance.now();
   requestAnimationFrame(frame);
   await Promise.all([game.warm(loading), !game.exploring && ui.rehearse().catch(console.warn)]);
@@ -212,7 +214,7 @@ function frame(now) {
   game.step(Math.min(0.034, elapsed), elapsed);
   // nothing shows behind a full menu or the painting, so let the phone cool down
   // (but for a few frames, or the first ones would hold up the start of play)
-  const covered = ui.covered || game.leaving || lost || (painted() && (!ready || drawn > 8));
+  const covered = ui.covered || game.leaving || lost || (!ready && game.warmOnDemand) || (painted() && (!ready || drawn > 8));
   if (!covered) {
     game.view();
     if (ready) drawn++;

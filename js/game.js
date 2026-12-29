@@ -570,6 +570,9 @@ class Core {
       await new Promise(resolve => setTimeout(resolve, 10));
     }
   }
+  get warmOnDemand() {
+    return this.exploring && !!this.world?.setting?.warmOnDemand;
+  }
   // Draws the whole island and everyone on it once, very small, so that no program is compiled and no buffer sent
   // to the graphics chip in the middle of a fight. slowly: let the driver compile on its own threads first
   async prime(slowly, loading) {
@@ -580,23 +583,26 @@ class Core {
       shown = [],
       small = (this.stamp ??= new T.WebGLRenderTarget(4, 4)),
       on = r.getRenderTarget();
-    const guests = this.warmModels();
+    const scenic = this.warmOnDemand;
+    const guests = scenic ? [] : this.warmModels();
     for (const o of guests) set.add(o);
     S.add(set);
-    if (slowly) {
+    if (slowly || scenic) {
       // programs differ by where they draw, so compile for the film rather than the canvas
       r.setRenderTarget(small);
       const done = this.compileScene(S, this.cam);
       r.setRenderTarget(on);
       set.removeFromParent();
       set.clear(); // keep guests available if a new context needs to warm them
-      const den = (this.warmed ??= this.warmPortraits().catch(console.warn));
+      const den = !scenic && (this.warmed ??= this.warmPortraits().catch(console.warn));
       await hurry(Promise.all([done, den]), 9000);
       if (loading) {
         loading.effects(3, 4, 'Drawing the first frame');
         await breath();
       }
-      if (session !== this.studioSession || r.getContext().isContextLost()) return;
+      // Explore can go straight to its real camera. Forcing the entire set
+      // visible here would also upload every hidden level of detail.
+      if (scenic || session !== this.studioSession || r.getContext().isContextLost()) return;
       for (const o of guests) if (!o.parent) set.add(o);
       S.add(set);
     }
