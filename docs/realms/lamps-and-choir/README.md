@@ -161,27 +161,35 @@ The chancel, the last hall before the great stair. The hall’s pedestals and wa
 | `lampCandle` | Great candle | 1.89 × 2.69 × 1.89 | After `props/turnaround_lamps_giant_candle.jpg`. A candle as thick as a pillar, burnt down in the middle, higher at the back, on a chipped block of two courses. Wax hangs from its rim, stands in ropes at its foot and runs over the block to the floor. One large flame. |
 | `lampCandelabra` | Bronze candelabrum | 1.02 × 2.81 × 1.02 | After `props/turnaround_lamps_candelabra.jpg`. Three lion-footed legs with scrolls, a fluted and twisted stem, eight arms below, four above and one candle over them all. Takes the place of the black iron one in this realm. |
 
-## I · The eleven painted stages | 44 models
+## I · The eleven painted stages
 
-Every painting in `concept-art/realms/03_thousand_lamps/stages` can be walked in Explore. Go to The Thousand Lamps and choose one from the stage list at the top of the screen, or from the Map. A stage also has an address of its own, such as `?explore=lamps&stage=waxworks`. Missions still use the realm's usual walk and courts.
+Every painting in `concept-art/realms/03_thousand_lamps/stages` can be walked in Explore. Go to The Thousand Lamps and choose one from the stage list at the top of the screen, or from the Map. A stage also has an address of its own, such as `?explore=lamps&stage=waxworks`. Missions and boss fights still use the realm's usual walk and courts, and Ignace's walk is unchanged.
 
-| Stage | Address | Made for it |
+A visit starts at the camera the stage was painted from, so that the game can be laid over its painting. The other rooms continue it in the same style.
+
+| Stage | Address | Rooms |
 | --- | --- | --- |
-| The Tithe Door | `tithe-door` | bronze screen and gate, a fire at its foot |
-| The Waxworks | `waxworks` | cauldrons, pouring troughs, tubs, channels of molten wax |
-| The Last Taper | `last-taper` | one great candle in a bronze lotus |
-| Sister Wick's Court | `sister-wick` | wick winch under its frame |
-| The Vigil | `vigil` | processional bridge with standing lanterns |
-| The Spindle | `spindle` | crossing of four ways, spools and burning wicks |
-| Wax-Bailiff's Court | `wax-bailiff` | screw press, hanging bell, casting basins |
-| The Unlit Nave | `unlit-nave` | screen lit from behind, two lines of small candles |
-| The Snuffer's Court | `snuffer` | gantry and the great snuffer over its fire |
-| The Shadow Play | `shadow-play` | apse, silk and three projectors |
-| The Uncounted Soul's Court | `uncounted-soul` | round library and the lantern shrine |
+| The Tithe Door | `tithe-door` | pilgrim walk, offering floor, shut gate, terrace of the counted, two aisles with their ledges, chapel of small sums, treasury of wicks |
+| The Waxworks | `waxworks` | tallow door, the works, split stair, upper turn, candle store, gallery of first lights, mould room, cooling terrace |
+| The Last Taper | `last-taper` | pilgrims' porch, the taper's court, the choir that went out, chandlers' loft, broken walk |
+| Sister Wick's Court | `sister-wick` | stair foot, court, rope gallery, wick gallery, winding loft, rope yard |
+| The Vigil | `vigil` | first lamp, lantern walk, weeping saint, unspoken names, wax chapel, thousand flames |
+| The Spindle | `spindle` | rope landing, the crossing, spinners' yard, wax terrace, shrine of the last thread |
+| Wax-Bailiff's Court | `wax-bailiff` | debtors' landing, court, foot of the press, counting house, weighing hall, mould cellar |
+| The Unlit Nave | `unlit-nave` | sunken porch, nave, veiled saint, kept light, tower's foot, aisle of the unlit |
+| The Snuffer's Court | `snuffer` | silent bridgehead, court, last fire, aisle of saints, store of dead candles, further terrace |
+| The Shadow Play | `shadow-play` | latecomers' landing, stage floor, behind the cloth, cutting room, lamp hoist, empty benches |
+| The Uncounted Soul's Court | `uncounted-soul` | uncounted door, court, reading aisles, crane yard, store of unnamed lamps, hoisting loft |
 
-- Floor plans are in [lamp_stages.js](../../../js/lamp_stages.js) and the dressing of each in [lamp_halls.js](../../../js/lamp_halls.js). A floor is a set of straight-sided rooms and paths. [hall_edges.js](../../../js/hall_edges.js) joins them into one outline, and every edge of it becomes a rail, a wall in bays of 6.7 m, or a raised landing.
-- The landings and their steps are scenery. The floor is flat, and the hero is held to it.
-- The models are in `tools/props_halls1.mjs` and `tools/props_halls2.mjs`. They use the lamps texture sheet and load only for these stages. Rebuild a few at a time: `ONLY=hallBell,hallPress node tools/props.mjs halls`, then `node tools/dress_night.mjs` and `node tools/preload.mjs`. They are not in [models.csv](models.csv), which covers batches A to H.
+The four new boss courts have a round floor with the architecture round its edge. The Uncounted Soul's Court keeps the painted lantern in the middle. It is one marked block in [uncounted-soul.js](../../../js/halls/uncounted-soul.js) and can be taken out if a fight needs the whole circle.
+
+- **Files.** [lamp_stages.js](../../../js/lamp_stages.js) lists the stages. Each has its plan and dressing in `js/halls/<address>.js`. [hall_plan.js](../../../js/hall_plan.js) has the rooms, stairs, heights and the painted camera, [hall_mason.js](../../../js/hall_mason.js) the helpers, [hall_floor.js](../../../js/hall_floor.js) the paving.
+- **Heights.** Raised rooms and stairs can be walked in Explore only. Combat still runs on one level.
+- **Light.** The painted halls have their own grade (`PALETTES.hall`), and a stage may set its exposure in `view.tone`.
+- **Models.** Shared ones are in `tools/props_halls1.mjs` to `4`, [fittings.mjs](../../../tools/halls/fittings.mjs) (rails, lights, candle tower) and [wax.mjs](../../../tools/halls/wax.mjs) (poured wax). A stage's own are in `tools/halls/<address>.mjs`. They use the lamps texture sheet and are not in [models.csv](models.csv), which covers batches A to H.
+- **Rebuild a few models at a time.** Name them, or every other model is dropped: `ONLY=hallFlowRailA,hallFlowPost node tools/props.mjs halls`, then `node tools/dress_night.mjs` and `node tools/preload.mjs`.
+- **Downloads.** [halls_parts.mjs](../../../tools/halls_parts.mjs) shares the models out: `js/mesh/halls/common.js` for what several stages use and one file for each stage. A visit fetches those two. Run `node tools/halls_parts.mjs` when a stage starts to use a model it did not use before.
+- **Taken from the paintings.** The Last Taper's court floor and sky, and the Shadow Play's sky and the shadows on its cloth, are made from their concept paintings. Everything else is modelled or drawn by code.
 
 ## Build and delivery
 

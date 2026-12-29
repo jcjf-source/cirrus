@@ -23,7 +23,7 @@ const on = (g, a, b, work) => { const w = wallOf(a, b); g.at({ p: [a[0], 0, a[1]
 
 /* ---------- pieces ---------- */
 // Leaves round a bell, in two rows: each with a rib, two furrows and toothed sides, its tip curled outwards. m0: how many in a row, fine: seen from near by
-const leaves = (g, r, a, H, m0 = 8, fine = false) => { const P = fine ? 14 : 8, Q = fine ? 10 : 6; for (const [h1, off, big] of [[0.95, 0.5, 1], [0.6, 0, 1.12]]) times(m0, (i) => g.at({ r: [0, ((i + off) / m0) * TAU, 0] }, () => { const k = g.R(0.94, 1.06), w = ((r * PI) / m0) * 1.12 * big;
+const leaves = (g, r, a, H, m0 = 8, fine = false) => { const P = fine ? 14 : 8, Q = fine ? 10 : 6; for (const [h1, off, big] of [[0.95, 0.5, 1], [0.6, 0, 1.12]]) times(m0, (i) => g.at({ r: [0, ((i + off) / m0) * TAU, 0] }, () => { const k = g.R(0.94, 1.06) * (fine ? 1.4 : 1), w = ((r * PI) / m0) * 1.12 * big;
     skin(g, P + 1, Q + 1, (p, q) => { const v = p / P, u = q / (Q / 2) - 1, c = clamp((v - 0.72) / 0.28), curl = c * PI * 0.95, R0 = r * (1.06 + 0.1 * v + 0.34 * max(0, v - 0.3) ** 1.6 * 2), W = w * (0.72 + 0.42 * sin(PI * min(1, v * 1.15)) - 0.55 * c * c) * (1 - (fine ? 0.3 : 0.16) * abs(sin(v * PI * (fine ? 4 : 3))) ** 2);
       const rib = 0.05 * cos(u * PI * 2.5) + 0.05 * (1 - abs(u)), y = a + H * h1 * (min(v, 0.72) / 0.8 + 0.115 * sin(curl)), R = R0 + r * (0.2 * (1 - cos(curl)) * 0.75 + rib * (1 - 0.6 * c) - 0.13 * u * u);
       return [sin((u * W) / r / 1.15) * R, y, cos((u * W) / r / 1.15) * R];
@@ -62,16 +62,18 @@ const rib = (g, P, k, out, { per = 3, c = 1 } = {}) => { for (let i = 0; i < P.l
     const e = 0.02 / hypot(...sub(Q.at(-1), Q[0])); Q[0] = Q[0].map((v, j) => mix(v, Q[1][j], e * per));
     sweep(g, Q, ROLL(k), { ...D, T: 2.6, up: (j) => out(i + j), cap: true, c: c * g.R(0.88, 1.04) }); } };
 // Courses of stone on the skin between two curves, seen from `eye`; a dark skin behind them and a roof on that
-const web = (g, A, B, eye, { h = 0.66, len = 1.15, roof = 0.5, lo = 0.72, hi = 0.96, n = 16 } = {}) => {
+const web = (g, A, B, eye, { h = 0.66, len = 1.15, roof = 0.5, lo = 0.72, hi = 0.96, n = 16, wild = 0.025, jog = 0.13, back = 0.06, dark = 0.42 } = {}) => {
   const at3 = (t, k) => { const a = A(t), b = B(t); return a.map((v, i) => mix(v, b[i], k)); }, S = [0];
   for (let i = 1; i <= 40; i++) S.push(S[i - 1] + hypot(...sub(at3(i / 40, 0.5), at3((i - 1) / 40, 0.5))));
   const T = (y) => { let i = 1; while (i < 40 && S[i] < y) i++; return (i - 1 + clamp((y - S[i - 1]) / (S[i] - S[i - 1] || 1))) / 40;
   }, wide = (t) => hypot(...sub(B(t), A(t)));
   const N = (t, k) => { const e = 0.01, u = sub(at3(min(1, t + e), k), at3(max(0, t - e), k)), v = sub(at3(t, min(1, k + 0.05)), at3(t, max(0, k - 0.05))), m = unit(cross(u, v)), p = at3(t, k);
     return dot(m, sub(eye, p)) < 0 ? m.map((q) => -q) : m; };
-  bond(g, { y0: 0, y1: S[40], h, len, wild: 0.025, lo, hi, spans: (y) => { const w = wide(T(y)); return w > 0.3 ? [[0, w]] : [];
+  bond(g, { y0: 0, y1: S[40], h, len, wild, jog, lo, hi, spans: (y) => { const w = wide(T(y)); return w > 0.3 ? [[0, w]] : [];
     }, at: (x, y) => { const t = T(y), w = wide(t) || 1, k = clamp(x / w); return [at3(t, k), N(t, k)]; } });
-  for (const [d, s, c] of [[0.06, 1, 0.42], ...(roof ? [[roof, -1, 0.5]] : [])]) skin(g, n + 1, 5, (i, j) => { const t = i / n, k = j / 4;
+  // seen from outside it is courses of plain stone too
+  if (roof) bond(g, { y0: 0, y1: S[40], h: 1.15, len: 2.4, wild: 0.04, lo: 0.6, hi: 0.85, spans: (y) => { const w = wide(T(y)); return w > 0.5 ? [[0, w]] : []; }, at: (x, y) => { const t = T(y), w = wide(t) || 1, k = clamp(x / w), q = N(t, k); return [add(at3(t, k), q, -roof - 0.02), q.map((v) => -v)]; } });
+  for (const [d, s, c] of [[back, 1, dark], ...(roof ? [[roof, -1, 0.5]] : [])]) skin(g, n + 1, 5, (i, j) => { const t = i / n, k = j / 4;
     return add(at3(t, k), N(t, k), -d); }, { tile: 'dressed', T: 5, c, out: (p, i, j) => N(i / n, j / 4).map((v) => v * s) });
 };
 // The face of a wall with round-headed openings in it. L: [{ x, half, y, spring }], hi(x): how high it goes
@@ -122,7 +124,7 @@ const mourner = (g, seed, place, tris = 9000) => {
   const BODY = [[0, 0.55], [0.1, 0.5], [0.45, 0.39], [1.2, 0.335], [1.75, 0.3], [2.2, 0.34], [2.48, 0.31], [2.68, 0.15], [2.8, 0.1]];
   L.put((x, y, z) => {
     const X = x - sway(y), a = atan2(X, z), rx = wide(y, BODY), rz = rx * 0.78, knee = clamp(1 - hypot(a + 0.45, (y - 1.05) * 0.9) / 0.55), low = clamp((2.2 - y) / 1.4), far = 1 + 0.35 * clamp((0.35 - y) / 0.35);
-    const f = 1 + 0.12 * knee + (0.035 + 0.065 * low) * far * (1 - 0.8 * knee) * fold(a * 7 + 0.5 * sin(y * 1.3 + seed) + 0.35 * y) + 0.012 * sin(a * 17 + y * 2);
+    const f = 1 + 0.12 * knee + (0.022 + 0.055 * low) * far * (1 - 0.8 * knee) * fold(a * 6 + 0.5 * sin(y * 1.3 + seed) + 0.35 * y);
     return max((hypot(X / rx, z / rz) - f) * rz * 0.7, y - 2.8, -y);
   }, [-0.75, 0, -0.6], [0.75, 2.8, 0.6], 0.05);
   both((s) => {
@@ -138,14 +140,14 @@ const mourner = (g, seed, place, tris = 9000) => {
   });
   // the veil: from the crown over the shoulders to a hem above the elbows, open over face and breast
   const VEIL = [[2.02, 0.475], [2.3, 0.43], [2.5, 0.335], [2.66, 0.235], [2.8, 0.19], [2.98, 0.188], [3.08, 0.165], [3.15, 0.115], [3.19, 0.04], [3.22, 0.04]];
-  L.put((x, y, z) => { const X = x - 0.02 * clamp((y - 2.5) * 2), Z = z - 0.02, a = atan2(X, Z), rx = wide(y, VEIL), rz = rx * mix(0.8, 1.08, clamp((y - 2.45) / 0.4)), f = 1 + 0.035 * clamp((2.9 - y) * 2) * fold(a * 7 + 1.6 * y + seed), hem = 2.06 + 0.09 * cos(a * 2) + 0.03 * abs(sin(a * 6)), gap = wide(y, [[2, 0.34], [2.45, 0.2], [2.7, 0.095], [2.92, 0.125], [3.06, 0.075], [3.12, 0]]);
+  L.put((x, y, z) => { const X = x - 0.02 * clamp((y - 2.5) * 2), Z = z - 0.02, a = atan2(X, Z), rx = wide(y, VEIL), rz = rx * mix(0.8, 1.08, clamp((y - 2.45) / 0.4)), f = 1 + 0.035 * clamp((2.9 - y) * 2) * fold(a * 7 + 1.6 * y + seed), hem = 2.06 + 0.09 * cos(a * 2) + 0.03 * abs(sin(a * 6)), gap = wide(y, [[2, 0.34], [2.45, 0.21], [2.7, 0.125], [2.92, 0.148], [3.06, 0.1], [3.13, 0]]);
     return max((abs(hypot(X / rx, Z / rz) - f) * min(rx, rz) - 0.042) * 0.7, y - 3.19, hem - y, z > 0.02 ? (gap - abs(X)) * 0.8 : -1); }, [-0.62, 1.95, -0.5], [0.62, 3.26, 0.52], 0.03);
   // neck and face, bent down and a little aside
   L.blob([0, 2.72, 0.02], [0.09, 0.2, 0.09], 0.05).blob([0.02, 2.955, 0.09], [0.112, 0.155, 0.125], 0.03).blob([0.022, 2.85, 0.125], [0.058, 0.055, 0.055], 0.04).run([[0.024, 3.0, 0.213], [0.027, 2.92, 0.238]], 0.016, 0.014).blob([0.026, 2.868, 0.198], [0.03, 0.011, 0.016], 0.01).run([[-0.04, 3.02, 0.194], [0.09, 3.02, 0.194]], 0.012, 0.03);
   both((s) => L.blob([0.022 + s * 0.045, 2.985, 0.213], [0.028, 0.014, 0.022], 0.02, true));
-  L.warp = (x, y, z) => 0.0035 * sin(y * 19 + x * 23) * sin(z * 21 + y * 7);
-  g.at(place, () => L.cast(g, { cell: 0.03, tris, tile: 'dressed', T: 2.2, look: (p, n) => { const e = 0.06, ao = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), wash = 0.92 + 0.08 * sin(p[0] * 9 + 2 * sin(p[1] * 3.1)) * sin(p[1] * 2.3 + p[0] * 4), k = (0.8 + 0.34 * max(0, n[1]) + 0.16 * n[2]) * (0.1 + 1.02 * ao ** 1.7) * wash;
-      return [1.42 * k, 1.5 * k, 1.6 * k]; } }));
+  L.warp = (x, y, z) => 0.0015 * sin(y * 19 + x * 23) * sin(z * 21 + y * 7);
+  g.at(place, () => L.cast(g, { cell: 0.03, tris, tile: 'dressed', T: 2.2, look: (p, n) => { const e = 0.06, ao = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), wash = 0.96 + 0.04 * sin(p[0] * 9 + 2 * sin(p[1] * 3.1)) * sin(p[1] * 2.3 + p[0] * 4), k = (0.8 + 0.34 * max(0, n[1]) + 0.16 * n[2]) * (p[1] > 2.78 && n[2] > 0 && hypot(p[0] - 0.02, p[1] - 2.93) < 0.17 ? 0.9 + 0.2 * ao : 0.55 + 0.5 * ao ** 1.2) * wash;
+      return [1.5 * k, 1.5 * k, 1.5 * k]; } }));
 };
 
 export const HALLS = [(forge) => { const make = (realm, name, work, more) => forge(realm, name, (g) => work(fit(g)), more);
@@ -193,17 +195,16 @@ export const HALLS = [(forge) => { const make = (realm, name, work, more) => for
   // its saints, and what stands over its string. A part of its own: on the left-hand wall of the hall the saints look more towards us and there is a
   // gallery over them (see `gallery`)
   make('halls', 'hallTaperBay', (g) => {
-    mourner(g, 911, { p: [3.2, 2.62, 0.3], s: [1.84, 2.12, 1.95], r: [0, 0, 0] }); mourner(g, 1501, { p: [-3.2, 2.62, 0.3], s: [1.84, 2.05, 1.95], r: [0, 0.1, 0] });
+    mourner(g, 911, { p: [3.2, 2.62, 0.3], s: [2.05, 2.19, 2.0], r: [0, 0, 0] }); mourner(g, 1501, { p: [-3.2, 2.62, 0.3], s: [1.8, 1.8, 1.85], r: [0, 0.1, 0] });
     // three lights, the middle one higher, before a passage that is open to the night
     const W = pointed(6.4, 15.6, 0.36), top = (x) => { for (let i = 0; i <= 40; i++) { const [a, b] = W(i / 40 / 2); if (a >= -abs(x)) return b; } return 24;
-    }, L = [[-3.4, 1.3, 20.2], [0, 1.3, 21.0], [3.4, 1.3, 20.2]].map(([x, h, spring]) => ({ x, half: h, y: 15.7, spring }));
+    }, L = [[-3.4, 1.3, 20.2], [0, 1.3, 20.2], [3.4, 1.3, 20.2]].map(([x, h, spring]) => ({ x, half: h, y: 15.7, spring }));
     pierced(g, { x0: -6.4, x1: 6.4, y0: 15.6, y1: 24, L, z: -0.9, hi: top, ring: 0.5, h: 0.78, len: 1.3, lo: 0.7, tone: 0.92 });
     for (const { x, half: h, spring } of L) archivolt(g, x, h, spring, 0.42, -1.75, -0.86, 9);
     for (const x of [-5.1, -1.7, 1.7, 5.1]) { foot(g, [x, -1.15], 0.29, 15.6, 0.6); const h = 19.35;
       column(g, [x, -1.15], 0.28, 15.97, h, 0.72, { n: 9, drum: 1.8, plain: true }); slab(g, [x, 20.14, -1.25], [0.98, 0.16, 1.1]);
       if (abs(x) < 2) slab(g, [x, 20.6, -1.3], [0.7, 0.8, 0.8], { c: 0.85 }); }
-    for (const x of [-2.6, 2.2]) { column(g, [x, -4.2], 0.26, 15.6, 19.4, 0.7, { n: 9, plain: true }); slab(g, [x, 20.2, -4.2], [0.9, 0.2, 0.9]);
-    } g.box([0, 15.5, -2.8], [13.6, 0.3, 3.6], { ...D, T: 5, c: 0.6 });
+    g.box([0, 15.5, -2.8], [13.6, 0.3, 3.6], { ...D, T: 5, c: 0.6 });
   }, { ...o, ground: false, part: 'lights' });
 
   /* ---------- a wall with one wide door, 9.4 m, both its faces alike ---------- */
@@ -236,8 +237,8 @@ export const HALLS = [(forge) => { const make = (realm, name, work, more) => for
     for (const [k, w, z] of [[-0.02, 0.24, 0.12], [0.36, 0.2, 0.42], [0.62, 0.15, 0.4], [0.94, 0.3, 0.5]]) sweep(g, times(27, (i) => { const [x, y, u, v] = wall(i / 26);
       return [x + u * k, y + v * k, z]; }), SQUARE(w, 0.26), { ...D, up: [0, 0, 1], cap: false, T: 2.6 });
     both((s) => {
-      web(g, outer(s), inner(s, 0.3), eye, { h: 0.72, len: 1.35, lo: 0.88, hi: 1.02 }); web(g, inner(s, 0.3), (t) => { const p = cr(s)(t * 0.93); return p;
-      }, eye, { h: 0.72, len: 1.35, lo: 0.88, hi: 1.02 });
+      web(g, outer(s), inner(s, 0.3), eye, { h: 0.74, len: 1.35, lo: 0.92, hi: 1.0, wild: 0.004, jog: 0.08, back: 0.045, dark: 0.62 }); web(g, inner(s, 0.3), (t) => { const p = cr(s)(t * 0.93); return p;
+      }, eye, { h: 0.74, len: 1.35, lo: 0.92, hi: 1.0, wild: 0.004, jog: 0.08, back: 0.045, dark: 0.62 });
       const I = times(19, (i) => inner(s)(i / 18)); rib(g, I, 0.62, (i) => { const [, , u, v] = mid(min(18, i) / 36); return [-s * u, v, 0.1]; });
       const C = times(22, (i) => cr(s)(i / 21));
       rib(g, C, 0.8, (i) => { const a = C[max(0, min(21, i) - 1)], b = C[min(21, i + 1)], d = unit(sub(b, a)), h = unit([d[0], 0, d[2] || 1]);
@@ -341,7 +342,7 @@ export const HALLS = [(forge) => { const make = (realm, name, work, more) => for
 
   /* ---------- a pinnacle that stands in the cloud: a ledge at 13, gables at 19.5, its point at 26.4 ---------- */
   make('halls', 'hallTaperSpire', (g) => { g.at({ s: [0.74, 1, 0.74] }, () => {
-    stack(g, [0, 0], [3.3, 3.3], -16, 10.2, { h: 1.2, len: 1.6, wild: 0.02 });
+    g.box([0, -34, 0], [3.2, 36, 3.2], { ...D, T: 12, bevel: 0, c: 0.8, skip: '+y-y' }); stack(g, [0, 0], [3.3, 3.3], -16, 10.2, { h: 1.2, len: 1.6, wild: 0.02 });
     mould(g, [0, 10.2, 0], [3.3, 3.3], [[0.1, 0.24], [0.3, 0.24], [0.46, 0.2], [0.1, 0.2], [-0.2, 0.16]]);
     stack(g, [0, 0], [2.45, 2.45], 11.1, 19.0, { h: 0.95, len: 1.2, wild: 0.015 }); mould(g, [0, 14.0, 0], [2.6, 2.6], [[0.16, 0.16], [0.34, 0.16], [0.14, 0.14]]);
     times(4, (i) => g.at({ r: [0, (i * PI) / 2, 0] }, () => {
@@ -405,11 +406,11 @@ export function court(make) {
   // the gallery over the saints on the left: two arches as they are painted, the second a little lower, and the wall of the passage behind them
   const gallery = (g) => on(g, [-18.55, 9.2], [-18.55, -4.2], () => {
     const W = pointed(6.2, 15.6, 0.36), top = (x) => { for (let i = 0; i <= 40; i++) { const [a, b] = W(i / 40 / 2); if (a >= -abs(x - 5.8)) return b; } return 24; };
-    const front = [{ x: 6.28, half: 1.58, y: 15.5, spring: 19.0 }, { x: 9.98, half: 1.5, y: 15.5, spring: 18.9 }], rear = [{ x: 8.95, half: 1.85, y: 15.5, spring: 18.8 }];
-    pierced(g, { x0: 1.2, x1: 12.4, y0: 15.5, y1: 24, L: front, hi: (x) => max(20.4, top(x) + 0.9), ring: 0.42, h: 0.78, len: 1.3, lo: 0.7, tone: 0.92 });
+    const front = [{ x: 6.42, half: 1.74, y: 15.5, spring: 19.45 }, { x: 10.46, half: 1.74, y: 15.5, spring: 19.6 }], rear = [{ x: 8.6, half: 2.1, y: 15.5, spring: 18.8 }];
+    pierced(g, { x0: 1.2, x1: 12.9, y0: 15.5, y1: 24, L: front, hi: (x) => max(20.4, top(x) + 0.9), ring: 0.42, h: 0.78, len: 1.3, lo: 0.7, tone: 0.92 });
     for (const { x, half, spring } of front) archivolt(g, x, half, spring, 0.36, -0.9, 0.06, 11);
-    for (const [x, y] of [[4.4, 19.05], [8.15, 18.95], [11.8, 18.9]]) { foot(g, [x, -0.3], 0.34, 15.5, 0.65);
-      column(g, [x, -0.3], 0.33, 15.88, y - 0.95, 0.92, { n: 12, drum: 1.6 }); slab(g, [x, y - 0.05, -0.35], [1.05, 0.2, 1.15], { bevel: 0.04 }); }
+    for (const [x, y] of [[4.4, 19.45], [8.44, 19.45], [12.48, 19.6]]) { foot(g, [x, -0.3], 0.36, 15.5, 0.65);
+      column(g, [x, -0.3], 0.35, 15.88, y - 0.95, 0.92, { n: 12, drum: 1.6 }); slab(g, [x, y - 0.05, -0.35], [1.05, 0.2, 1.15], { bevel: 0.04 }); }
     pierced(g, { x0: 6.5, x1: 16.4, y0: 15.5, y1: 23, L: rear, z: -3, ring: 0.45, h: 0.8, len: 1.3, lo: 0.6, tone: 0.8 });
     for (const { x, half, spring } of rear) archivolt(g, x, half, spring, 0.4, -3.7, -2.94, 9);
     for (const x of [10.95]) { column(g, [x, -2.85], 0.3, 15.5, 17.85, 0.8, { n: 9, plain: true }); slab(g, [x, 18.65, -2.9], [0.95, 0.2, 1.0]); }
@@ -458,11 +459,9 @@ export function court(make) {
   const half = (g) => {
     on(g, [9.75, -8.9], [15.6, 6.2], (w) => { const I = curve([[1640, 372], [1645, 320], [1658, 250], [1684, 170], [1722, 104], [1774, 48], [1850, 0], [1930, -34]].map(([u, v]) => w.at(u, v)), 4), n = I.length - 1, way = (t) => { const f = t * n, i = min(n - 1, Math.floor(f)), k = f - i, a = I[i], b = I[i + 1], d = [b[0] - a[0], b[1] - a[1]], l = hypot(...d) || 1;
         return [mix(a[0], b[0], k), mix(a[1], b[1], k), -d[1] / l, d[0] / l]; };
-      voussoirs(g, way, 17, 1.2, -0.75, 0.75, { ...D, bevel: 0.06, wild: 0.03, T: 3, segs: 1 });
-      for (const [z, s] of [[-0.8, -1], [0.8, 1]]) for (const [k, q] of [[0.02, 0.3], [0.62, 0.24]]) sweep(g, times(24, (i) => { const [x, y, u, v] = way(i / 24);
+      voussoirs(g, way, 13, 1.25, -0.75, 0.75, { ...D, bevel: 0.07, wild: 0.03, T: 3, segs: 1 });
+      for (const [z, s] of [[-0.8, -1], [0.8, 1]]) for (const [k, q] of [[1.12, 0.3]]) sweep(g, times(24, (i) => { const [x, y, u, v] = way(i / 24);
         return [x + u * k, y + v * k, z]; }), SQUARE(q, q), { ...D, up: [0, 0, 1], T: 2.6 });
-      for (const z of [-0.36, 0.36]) sweep(g, times(24, (i) => { const [x, y, u, v] = way(i / 24); return [x - u * 0.06, y - v * 0.06, z];
-      }), SQUARE(0.3, 0.24), { ...D, up: [0, 0, 1], T: 2.6 });
       // the web that is still on it
       for (let k = 0; k < 16; k++) { const t = 0.12 + k * 0.05, [x, y, u, v] = way(min(0.98, t)), m = 2 + Math.floor(3.4 * (1 - t));
         times(m, (j) => g.at({ p: [x + u * (1.7 + j * 0.62), y + v * (1.7 + j * 0.62), 0.3], r: [0, 0, atan2(-u, v) + g.R(-0.04, 0.04)] }, () => slab(g, [0, 0, 0], [1.15, 0.6, 1.5], { bevel: 0.08, c: g.R(0.68, 0.9) })));
@@ -488,11 +487,11 @@ export function court(make) {
   const flyers = (g) => {
     const b = [px(1775, 43)[0], -11.9], s1 = px(1907, 50), s2 = px(2031, 86), e = px(2180, 38.6), s3 = px(2383, 39.8);
     flyer(g, b, s1, [[1778, 458], [1898, 580]], [[1898, 770], [1874, 760], [1866, 690], [1861, 630], [1845, 588], [1818, 556], [1778, 540]].reverse());
-    flyer(g, s1, s2, [[1912, 665], [2016, 734]], [[1912, 727], [1960, 728], [1984, 748], [1998, 780], [2004, 812]], 0.7);
+    flyer(g, s1, s2, [[1912, 665], [2031, 744]], [[1912, 727], [1960, 728], [1984, 748], [1998, 780], [2006, 812], [2031, 822]], 0.7);
     flyer(g, e, s3, [[2190, 966], [2366, 1055]], [[2190, 1049], [2220, 1048], [2250, 1056], [2275, 1074], [2291, 1101], [2299, 1132], [2300, 1168], [2312, 1188], [2366, 1190]], 0.4);
     { const q = px(2347, 39.8), y = row(1192, 39.8), at = [q[0], q[1] + 0.1];
-      mould(g, [at[0], y, at[1]], [3.5, 2], [[0.0, 0.24], [0.14, 0.26], [0.24, 0.2], [0.06, 0.2]]);
-      stack(g, at, [3.5, 2], y - 20, y, { h: 1.1, len: 1.7, wild: 0.05, lo: 0.36, hi: 0.5 }); }
+      mould(g, [at[0], y, at[1]], [2.3, 1.9], [[0.0, 0.24], [0.08, 0.26], [0.14, 0.2], [0.04, 0.2]]); g.box([at[0], y - 32, at[1]], [2.2, 24, 1.8], { ...D, T: 9, bevel: 0, c: 0.4, skip: '+y-y' });
+      stack(g, at, [2.3, 1.9], y - 20, y, { h: 1.1, len: 1.7, wild: 0.05, lo: 0.36, hi: 0.5 }); }
   };
   // under the way that leaves on the right: a blind arch between the wall of the hall and a last pier
   const under = (g) => {
@@ -529,22 +528,22 @@ export function court(make) {
     }));
     // the shafts that rise from the first pier into the vault
     { const deep = 21.2, up3 = (L) => curve(L.map(([u, v]) => { const [x, z] = px(u, deep); return [x, row(v, deep), z]; }), 3), away = unit([-0.61, 0, -0.79]);
-      for (const [L, k] of [[[[338, 196], [335, 120], [326, 40], [312, -40], [290, -110]], 1.05], [[[378, 200], [384, 120], [394, 40], [412, -40], [440, -110]], 1.0], [[[416, 200], [424, 120], [441, 40], [468, -30], [512, -100]], 0.95]]) rib(g, up3(L), k, () => away, { per: 4, c: 0.95 });
-      { const [x, z] = px(372, deep + 1.1); g.at({ p: [x, 0, z], r: [0, 0.65, 0] }, () => g.box([0, 17.4, 0], [3.1, 7, 0.8], { ...D, T: 7, c: 0.4 })); } }
+      for (const [L, k] of [[[[338, 205], [336, 120], [328, 40], [314, -40], [292, -110]], 0.72], [[[372, 205], [376, 120], [386, 40], [404, -40], [432, -110]], 0.7], [[[402, 205], [410, 120], [428, 40], [458, -30], [504, -100]], 0.68]]) rib(g, up3(L), k, () => away, { per: 4, c: 0.95 });
+      { const [x, z] = px(346, deep + 1.1); g.at({ p: [x, 0, z], r: [0, 0.65, 0] }, () => g.box([-0.25, 17.4, 0], [1.3, 7, 0.8], { ...D, T: 7, c: 0.4 })); } }
     // over the door beside it: the gallery, dark behind its columns
-    on(g, [-17.1, 12.0], [-13.4, 20.4], (w) => { stack(g, [w.L / 2, 1.9], [w.L + 1.5, 0.9], 13.8, 22.5, { h: 1.3, len: 2.4, lo: 0.42, hi: 0.6, sides: '-z' });
+    on(g, [-17.1, 12.0], [-13.4, 20.4], (w) => { stack(g, [w.L / 2, 1.9], [w.L + 1.5, 0.9], 13.8, 22.5, { h: 1.3, len: 2.4, lo: 0.42, hi: 0.6 });
       g.box([w.L / 2, 13.9, 1.0], [w.L + 1, 0.4, 2.2], { ...D, T: 8, c: 0.6 }); for (const u of [243, 322]) { const [q] = w.at(u, 40);
         foot(g, [q, 0.75], 0.34, 14.1, 0.7); column(g, [q, 0.75], 0.32, 14.55, 18.4, 0.9, { n: 11, plain: true }); } });
   };
   // The first pier behind it, between the door and the saints: a flat strip and a slender column, which lean as they are painted. [column, row] of the middle
   // of each shaft high up and low down
-  const second = (g) => { const d = 21.6, y0 = 1.55, y1 = 12.15, lean = 0.067;
+  const second = (g) => { const d = 21.6, y0 = 1.55, y1 = 11.85, lean = 0.067;
     for (const [u, r, flat] of [[322, 0.47, true], [408, 0.54, false]]) { const e = d + (flat ? 0.5 : 0), [x, z] = px(u + 44, e);
       g.at({ p: [x, 0, z], r: [0, 0.42, lean] }, () => { stand(g, [0, 0], 1.5 * (flat ? 0.86 : 1.02), 0, y0 - 0.1);
         if (!flat) { foot(g, [0, 0], r * 0.92, y0 - 0.1, 0.85); column(g, [0, 0], r, y0 + 0.4, y1, 1.75, { n: 20, drum: 1.55, fine: true }); }
-        else { mould(g, [0, y0 - 0.1, 0], [0.96, 0.96], [[0.2, 0.18], [0.12, 0.16], [0.05, 0.12]]); stack(g, [0, 0], [0.92, 0.92], y0 + 0.3, y1 + 0.1, { h: 1.2, len: 2, wild: 0.012, jog: 0.05 }); mould(g, [0, y1 - 0.05, 0], [0.92, 0.92], [[0.09, 0.13]]);
+        else { mould(g, [0, y0 - 0.1, 0], [0.96, 0.96], [[0.2, 0.18], [0.12, 0.16], [0.05, 0.12]]); times(6, (i) => { const h = (y1 - y0 - 0.2) / 6; slab(g, [0, y0 + 0.3 + h * (i + 0.5), 0], [0.9 + g.R(-0.015, 0.015), h - 0.012, 0.9], { bevel: 0.04, c: g.R(0.86, 1) }); }); mould(g, [0, y1 - 0.05, 0], [0.92, 0.92], [[0.09, 0.13]]);
           slab(g, [0, y1 + 0.95, 0], [0.84, 1.75, 0.84], { c: 0.45 }); leaves(g, 0.46, y1 + 0.15, 1.65, 6, true); volutes(g, 0.47, y1 + 1.35, true); }
-        abacus(g, [0, 0], flat ? 1.2 : 1.5, y1 + 1.75, flat ? 1.2 : 1.5, 0.95); }); }
+        abacus(g, [0, 0], flat ? 1.2 : 1.5, y1 + 1.75, flat ? 1.2 : 1.5, 0.8); }); }
     { const [x, z] = px(352, d + 1.9); stack(g, [x, z], [1.9, 1.6], 0, 15.4, { h: 1.0, len: 1.6, wild: 0.02 }); } };
   // the side of the passage behind the first door
   const passage = (g) => { on(g, [-17.1, 13.9], [-23.1, 16.5], (w) => { bond(g, { y0: 0, y1: 11.8, h: 0.8, len: 1.35, wild: 0.04, lo: 0.24, hi: 0.36, spans: () => [[0, w.L]], at: (x, y) => [[x, y, 0], [0, 0, -1]] });
@@ -556,8 +555,22 @@ export function court(make) {
       g.box([w.L / 2, 5.9, -0.4], [w.L, 11.8, 0.7], { ...D, T: 7, c: 0.2 }); }); };
   // a flag that broke: its corners are gone and no side of it is straight
   const flagstone = (g, w, d, y0, y1, c) => { const J = (a) => g.R(-a, a), P = [];
-    for (const [x, z] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const q = g.R(0.05, 0.34), s = g.R(0.05, 0.34), X = (x * w) / 2, Z = (z * d) / 2, one = [X - x * q * w * 0.5, Z + J(0.03)], two = [X + J(0.03), Z - z * s * d * 0.5];
-      P.push(...(x * z > 0 ? [two, one] : [one, two])); } g.at({ r: [-PI / 2, 0, 0] }, () => plate(g, P, y0, y1, { ...D, T: 3, bevel: 0.05, c })); };
+    for (const [x, z] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const q = g.R(0.06, 0.22), s = g.R(0.06, 0.22), X = (x * w) / 2, Z = (z * d) / 2, one = [X - x * q * w * 0.5, Z + J(0.03)], two = [X + J(0.03), Z - z * s * d * 0.5];
+      P.push(...(x * z > 0 ? [two, one] : [one, two])); } g.at({ r: [-PI / 2, 0, 0] }, () => plate(g, P, y0, y1, { ...D, T: 3, bevel: 0.1, c })); };
+  // a balustrade from a to b with n stout balusters; c: how light its stone is, lit: how light the balusters are
+  const warmer = (g, by, work) => { const n0 = g.c.length; work(); for (let i = n0; i < g.c.length; i++) g.c[i] *= by[(i - n0) % 3]; };
+  const baluster = (g, c) => { slab(g, [0, 0.36, 0], [0.36, 0.1, 0.36], { bevel: 0.03, c });
+    g.lathe([[0.15, 0.4], [0.16, 0.44], [0.085, 0.5], [0.12, 0.57], [0.17, 0.68], [0.165, 0.75], [0.105, 0.88], [0.075, 0.97], [0.12, 1.01], [0.085, 1.05], [0.15, 1.12]], { n: 11, ...D, T: 2, c }); };
+  const run = (g, a, b, n, c = 0.66, lit = c) => on(g, a, b, (w) => { const L = w.L, k3 = (k) => (c * k) / 0.66;
+    for (const [y, z, k] of [[1.385, 0.31, 1.3], [1.21, 0.24, 0.9], [0.3, 0.305, 1.1]]) slab(g, [L / 2, y, z], [L, 0.035, 0.05], { cuts: 5, bevel: 0.006, c: k3(k) });
+    slab(g, [L / 2, 1.3, 0], [L, 0.2, 0.62], { cuts: 3, bevel: 0.05, c }); slab(g, [L / 2, 1.16, 0], [L, 0.1, 0.46], { cuts: 3, bevel: 0.03, c });
+    slab(g, [L / 2, 0.16, 0], [L, 0.32, 0.6], { cuts: 3, bevel: 0.05, c });
+    for (let i = 0; i < n; i++) g.at({ p: [((i + 0.5) / n) * L, 0, 0], r: [0, g.R(3), 0] }, () => baluster(g, lit)); });
+  // the balustrades at the right, the side towards us warm from the candles before them: two straight ones, one round the corner, and beside the way out
+  const sideRails = (g) => { const WARM = [1.3, 1.02, 0.76], PALE = [0.98, 1, 1.05]; warmer(g, WARM, () => run(g, [14.35, 3.75], [13.2, 9.45], 8, 1.0, 1.35)); warmer(g, PALE, () => { run(g, [15.0, 2.95], [20.6, -0.8], 10, 1.0, 1.3); run(g, [21.45, -1.4], [28.2, -5.95], 12, 1.0, 1.3); });
+    const P = curve([[12.95, 9.95], [12.72, 11.0], [12.22, 12.3], [11.4, 13.7], [10.5, 14.9], [9.7, 15.6]], 3), at = (y) => P.map(([x, z]) => [x, y, z]), o = { ...D, up: [0, 1, 0], T: 3 };
+    warmer(g, WARM, () => { sweep(g, at(1.3), SQUARE(0.46, 0.2), o); sweep(g, at(1.15), SQUARE(0.34, 0.12), o); sweep(g, at(0.16), SQUARE(0.6, 0.32), o);
+      let left = 0.36; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]], l = hypot(b[0] - a[0], b[1] - a[1]); for (; left < l; left += 0.66) { const t = left / l; g.at({ p: [mix(a[0], b[0], t), 0, mix(a[1], b[1], t)] }, () => baluster(g, 1.35)); } left -= l; } }); };
   // the ledge under the balustrades, and the broken end of the floor
   const ledge = (g) => {
     const E = [[-8.6, 22.7], [-4.15, 19.65], [2.05, 20.35], [4.7, 19.55]]; for (let i = 1; i < E.length; i++) on(g, E[i - 1], E[i], (w) => { const L = w.L;
@@ -569,16 +582,16 @@ export function court(make) {
     // the last flags, still in their courses, cracked and tipped a little; then one body of rock that falls away
     { const Q = [[4.7, 19.75], [5.6, 18.75], [6.6, 17.75], [7.7, 17.25], [8.7, 16.5], [9.4, 15.75]];
       Q.forEach(([x, z], i) => { for (let k = 0; k < 2; k++) { const a = atan2(x, z - 4.7) + g.R(-0.05, 0.05), o = -0.55 + k * 0.5 + g.R(-0.12, 0.12), s = (k - 1) * g.R(0.1, 0.45), w = g.R(0.6, 1.35), d = g.R(0.5, 0.95);
-          g.at({ p: [x + sin(a) * o + cos(a) * s, -0.02 - 0.05 * k * k * g.R(0.4, 1.4), z + cos(a) * o - sin(a) * s], r: [0.07 * k * g.R(0, 2), a + g.R(-0.14, 0.14), g.R(-0.05, 0.05)] }, () => { for (const [k, y0, y1, tone] of [[1, -0.2 - 0.05 * g.R(0, 1), 0.01, g.R(0.95, 1.2)]]) flagstone(g, w * k, d * k, y0, y1, tone);
+          g.at({ p: [x + sin(a) * o + cos(a) * s, -0.02 - 0.05 * k * k * g.R(0.4, 1.4), z + cos(a) * o - sin(a) * s], r: [0.07 * k * g.R(0, 2), a + g.R(-0.14, 0.14), g.R(-0.05, 0.05)] }, () => { for (const [k, y0, y1, tone] of [[1, -0.42 - 0.1 * g.R(0, 1), 0.02, g.R(0.95, 1.2)]]) flagstone(g, w * k, d * k, y0, y1, tone);
           }); } });
       const L = new Lump(78), R = L.R, block = (p, e, a, t, k) => { const c = cos(a), s = sin(a), ct = cos(t), st = sin(t), big = hypot(...e);
         L.put((x, y, z) => { const X = x - p[0], Y0 = y - p[1], Z = z - p[2], u0 = X * c - Z * s, w = X * s + Z * c, u = u0 * ct - Y0 * st, v = u0 * st + Y0 * ct, A = abs(u) - e[0], B = abs(v) - e[1], D = abs(w) - e[2];
-          return max(A, B, D, (A + B) * 0.7 + 0.1, (A + D) * 0.7 + 0.16, (B + D) * 0.7 + 0.1); }, p.map((v) => v - big), p.map((v) => v + big), k); };
+          return max(A, B, D, (A + B) * 0.7 + 0.12, (A + D) * 0.7 + 0.14, (B + D) * 0.7 + 0.12, (A + B + D) * 0.58 + 0.19); }, p.map((v) => v - big), p.map((v) => v + big), k); };
       for (let j = 0; j < 10; j++) for (let i = 0; i < 8; i++) { const t = (i + R(0.1, 0.9)) / 8, y = -0.95 - j * 0.8 + R(-0.25, 0.25), o = 0.05 - j * 0.13 + R(-0.28, 0.28);
         block([mix(4.5, 8.3 - j * 0.12, t) + 0.55 * o, y, mix(19.3, 15.9, t) + 0.8 * o], [R(0.45, 0.85), R(0.3, 0.55), R(0.45, 0.8)], -0.7 + R(-0.6, 0.6), R(-0.28, 0.28), 0.02);
       } for (let i = 0; i < 16; i++) { const t = (i + R(0.1, 0.9)) / 16, o = R(-0.35, 0.3);
         block([mix(4.6, 9.3, t) + 0.55 * o, -0.52 + R(-0.12, 0.1), mix(19.5, 15.8, t) + 0.8 * o], [R(0.3, 0.7), R(0.16, 0.3), R(0.3, 0.6)], -0.7 + R(-0.7, 0.7), R(-0.3, 0.3), 0.02);
-      } L.cast(g, { cell: 0.1, tris: 6000, tile: 'stone', T: 2.6, sharp: true, look: (p, n) => { const e = 0.35, ao = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), k = (0.85 + 0.75 * max(0, n[1]) + 0.25 * n[2]) * (0.35 + 0.75 * ao);
+      } L.cast(g, { cell: 0.1, tris: 6000, tile: 'stone', T: 2.6, look: (p, n) => { const e = 0.35, ao = clamp(L.at(p[0] + n[0] * e, p[1] + n[1] * e, p[2] + n[2] * e) / e), k = (0.85 + 0.75 * max(0, n[1]) + 0.25 * n[2]) * (0.35 + 0.75 * ao);
           return [k, k * 0.97, k * 0.93]; } }); }
     // what is left of the rail before the second post, and one baluster broken off
     { const q = (t) => [mix(-4.1, 2.0, t), mix(19.4, 20.2, t)], a = -0.13; for (const [t, w, y] of [[0.878, 0.66, 1.27], [0.845, 1.05, 0.13]]) { const [x, z] = q(t);
@@ -587,22 +600,12 @@ export function court(make) {
         g.at({ p: [x, 0, z] }, () => g.lathe([...[[0.15, 0.24], [0.14, 0.32], [0.08, 0.38], [0.17, 0.56], [0.16, 0.66], [0.09, 0.88], [0.07, 0.95], [0.12, 1.02], [0.13, 1.14]].filter(([, y]) => y <= h + 0.05), [0, h + 0.03]], { n: 11, ...D }));
       } }
     // the posts of the balustrades: a foot, a panelled block and a low point on top
-    for (const [x, z, a, k = 1] of [[-4.1, 19.4, 0.12, 0.93], [2.0, 20.2, -0.25, 0.92], [9.55, 15.7, 0.5, 0.74], [12.98, 9.9, 0.35, 0.76], [14.55, 3.3, 0.75, 0.86], [21.0, -1.1, 0.98], [28.6, -6.2, 0.98], [23.8, -17, 0.2]]) g.at({ p: [x, 0, z], r: [0, a, 0], s: [k, 1, k] }, () => { slab(g, [0, 0.15, 0], [1.02, 0.3, 1.02], { bevel: 0.05 });
+    for (const [x, z, a, k = 1, warmed] of [[-4.1, 19.4, 0.12, 0.93], [2.0, 20.2, -0.25, 0.92], [9.42, 15.7, 0.5, 0.65, true], [12.98, 9.9, 0.35, 0.72, true], [14.55, 3.3, 0.75, 0.86], [21.0, -1.1, 0.98], [28.6, -6.2, 0.98], [23.8, -17, 0.2]]) g.at({ p: [x, 0, z], r: [0, a, 0], s: [k, 1, k] }, () => { const n0 = g.c.length; slab(g, [0, 0.15, 0], [1.02, 0.3, 1.02], { bevel: 0.05 });
       slab(g, [0, 0.37, 0], [0.9, 0.14, 0.9], { bevel: 0.04 }); slab(g, [0, 0.95, 0], [0.76, 1.06, 0.76], { bevel: 0.03, c: 0.9 });
       times(4, (i) => g.at({ r: [0, (i * PI) / 2, 0] }, () => { for (const [u, v, w, h] of [[0, 1.36, 0.6, 0.07], [0, 0.55, 0.6, 0.07], [-0.27, 0.955, 0.07, 0.8], [0.27, 0.955, 0.07, 0.8]]) slab(g, [u, v, 0.39], [w, h, 0.05], { bevel: 0, c: 1.05, skip: '-z' });
       })); slab(g, [0, 1.52, 0], [0.88, 0.1, 0.88], { bevel: 0.03 }); slab(g, [0, 1.65, 0], [1.06, 0.18, 1.06], { bevel: 0.05, c: 1.05 });
-      slab(g, [0, 1.78, 0], [0.86, 0.1, 0.86], { bevel: 0.05, c: 0.95 }); });
-    { const P = curve([[12.95, 9.95], [12.72, 11.0], [12.22, 12.3], [11.4, 13.7], [10.5, 14.9], [9.7, 15.6]], 3), at = (y) => P.map(([x, z]) => [x, y, z]), o = { ...D, up: [0, 1, 0], T: 3 };
-      sweep(g, at(1.3), SQUARE(0.6, 0.2), o); sweep(g, at(1.15), SQUARE(0.46, 0.12), o); sweep(g, at(0.62), SQUARE(0.36, 0.96), { ...o, c: 0.86 });
-      sweep(g, at(0.12), SQUARE(0.6, 0.24), o); }
-    const run = (a, b, n) => on(g, a, b, (w) => { const L = w.L, c = 0.66;
-      for (const [y, z, k] of [[1.385, 0.31, 1.3], [1.21, 0.24, 0.9], [0.3, 0.305, 1.1]]) slab(g, [L / 2, y, z], [L, 0.035, 0.05], { cuts: 5, bevel: 0.006, c: k });
-      slab(g, [L / 2, 1.3, 0], [L, 0.2, 0.62], { cuts: 3, bevel: 0.05, c }); slab(g, [L / 2, 1.16, 0], [L, 0.1, 0.46], { cuts: 3, bevel: 0.03, c });
-      slab(g, [L / 2, 0.16, 0], [L, 0.32, 0.6], { cuts: 3, bevel: 0.05, c });
-      for (let i = 0; i < n; i++) g.at({ p: [((i + 0.5) / n) * L, 0, 0], r: [0, g.R(3), 0] }, () => { slab(g, [0, 0.36, 0], [0.36, 0.1, 0.36], { bevel: 0.03, c });
-        g.lathe([[0.15, 0.4], [0.16, 0.44], [0.085, 0.5], [0.12, 0.57], [0.17, 0.68], [0.165, 0.75], [0.105, 0.88], [0.075, 0.97], [0.12, 1.01], [0.085, 1.05], [0.15, 1.12]], { n: 11, ...D, T: 2, c });
-      }); });
-    run([-8.25, 22.5], [-4.55, 19.74], 10); run([-3.6, 19.48], [-0.55, 19.88], 6);
+      slab(g, [0, 1.78, 0], [0.86, 0.1, 0.86], { bevel: 0.05, c: 0.95 }); if (warmed) for (let i = n0; i < g.c.length; i += 3) { g.c[i] *= 1.75; g.c[i + 1] *= 1.3; g.c[i + 2] *= 0.95; } });
+    run(g, [-8.25, 22.5], [-4.55, 19.74], 10); run(g, [-3.6, 19.48], [-0.55, 19.88], 6);
     const L = new Lump(77); for (let i = 0; i < 34; i++) { const t = L.R(), y = -1.2 - 13 * t ** 1.2, k = L.R(), a = [mix(3.4, 7.8, k), mix(18.6, 15.4, k)];
       L.slab([a[0] - 0.9 * t + L.R(-0.3, 0.3), y, a[1] - 1.4 - 1.6 * t + L.R(-0.5, 0.6)], [L.R(1.4, 2.8), L.R(1.2, 2.4), L.R(1.8, 3)], 0.12, 0.16);
     } L.cast(g, { cell: 0.3, tris: 1700, tile: 'stone', T: 3, look: (p, n) => { const k = 0.5 + 0.3 * max(0, n[1]); return [k, k * 0.98, k * 0.98]; } });
@@ -627,8 +630,23 @@ export function court(make) {
     grime(g, ([x, y, z]) => max(y < -3 ? 0.3 * clamp((-3 - y) / 8) : 0, x > 4 && x < 10.5 && z > 14 && y < -0.9 ? 0.4 * clamp((-0.9 - y) / 1.6) : 0));
   }, { ...up, reach: 1.0, part: 'edge' });
   // the piers nearest to us, and the two saints of the left-hand wall, who turn to whoever comes in
-  make('halls', 'hallTaperCourt', (g) => { corner(g); second(g);
-    mourner(g, 1501, { p: [-16.95, 2.62, 7.3], s: [1.75, 1.95, 1.85], r: [0, 1.0, 0] }); mourner(g, 911, { p: [-17.0, 2.62, 0.62], s: [1.84, 2.1, 1.95], r: [0, 0.95, 0] }); }, { ...up, reach: 1.0, part: 'near' });
+  make('halls', 'hallTaperCourt', (g) => { corner(g); second(g); sideRails(g);
+    mourner(g, 1501, { p: [-16.85, 2.62, 7.45], s: [1.75, 1.95, 1.85], r: [0, 1.15, 0] }); mourner(g, 911, { p: [-17.0, 2.62, 0.62], s: [1.84, 2.1, 1.95], r: [0, 1.2, 0] }); }, { ...up, reach: 1.0, part: 'near' });
+  // the canopy in the broken walk: three steps, an altar, four slender columns, a pointed arch with a gable over it and a little spire
+  make('halls', 'hallTaperCourt', (g) => { g.at({ p: [17.5, 0, -18.6], r: [0, 0.27, 0] }, () => { mourner(g, 2203, { p: [0, 1.5, -0.1], s: [1.75, 1.62, 1.7] }, 8000);
+    slab(g, [0, 0.12, 0.7], [4.3, 0.24, 4.4], { cuts: 4, bevel: 0.05 }); slab(g, [0, 0.36, 0.6], [3.7, 0.26, 3.6], { cuts: 3, bevel: 0.05 }); stand(g, [0, 0.1], 2.5, 0.5, 1.0, 1.9);
+    const S = 7.0, H = 1.2, A = pointed(H, S, 0.55), z0 = -1.0, z1 = 1.0; both((s) => { for (const z of [z0, z1]) { stand(g, [s * 1.62, z], 0.62, 0.5, 0.7); foot(g, [s * 1.62, z], 0.2, 1.2, 0.6); column(g, [s * 1.62, z], 0.19, 1.5, S - 1.05, 0.75, { n: 12, drum: 1.5 }); abacus(g, [s * 1.62, z], 0.72, S - 0.3, 0.72, 0.3); }
+      slab(g, [s * 1.62, S + 0.15, 0], [0.7, 0.3, 2.7], { bevel: 0.05 }); bond(g, { y0: 0.5, y1: S, h: 0.62, len: 0.9, lo: 0.6, hi: 0.8, spans: () => [[-1.0, -0.35]], at: (d, y) => [[s * 1.52, y, d], [-s, 0, 0]] });
+      slab(g, [s * 1.62, S + 0.95, z1 + 0.05], [0.42, 1.3, 0.42]); g.at({ p: [s * 1.62, S + 1.6, z1 + 0.05] }, () => g.lathe([[0.34, 0], [0.34, 0.12], [0.24, 0.16], [0.04, 1.5], [0.1, 1.58], [0, 1.75]], { n: 8, ...D })); });
+    // the back of it, and the arch before
+    bond(g, { y0: 0.5, y1: S + 2.2, h: 0.62, len: 1.1, lo: 0.5, hi: 0.72, spans: (y) => [[-1.6 + max(0, y - S) * 0.62, 1.6 - max(0, y - S) * 0.62]], at: (x, y) => [[x, y, z0 + 0.1], [0, 0, 1]] });
+    g.box([0, S / 2 + 0.4, z0 - 0.1], [3.3, S, 0.3], { ...D, T: 7, c: 0.6 });
+    voussoirs(g, A, 13, 0.4, z1 - 0.28, z1 + 0.22, { ...D, bevel: 0.04, gap: 0.012, wild: 0.01, T: 2.4, segs: 1 }); sweep(g, times(17, (i) => { const [x, y, u, v] = A(i / 16); return [x + u * 0.46, y + v * 0.46, z1 + 0.26]; }), SQUARE(0.15, 0.16), { ...D, up: [0, 0, 1], T: 2 });
+    const top = S + 4.1; plate(g, [[-1.95, S + 0.3], ...times(9, (i) => { const [x, y, u, v] = A(i / 8); return [x + u * 0.36, y + v * 0.36]; }), [1.95, S + 0.3], [0, top]], z1 - 0.2, z1 + 0.1, { ...D, bevel: 0.03, T: 3 });
+    both((s) => { sweep(g, [[s * 2.05, S + 0.25, z1], [0, top + 0.12, z1]], SQUARE(0.5, 0.22), { ...D, up: [0, 0, 1], T: 2 }); times(5, (i) => { const t = (i + 0.7) / 5.6; slab(g, [s * 2.05 * (1 - t), S + 0.42 + (top - S - 0.1) * t, z1 + 0.05], [0.24, 0.26, 0.24], { bevel: 0.07 }); });
+      skin(g, 2, 2, (i, j) => [s * 2.0 * (1 - i), S + 0.3 + (top - S - 0.3) * i, mix(z0 - 0.2, z1, j)], { tile: 'dressed', T: 4, c: 0.7, out: () => [s, 0.6, 0] }); });
+    g.at({ p: [0, top, z1] }, () => g.lathe([[0.2, 0], [0.26, 0.14], [0.12, 0.3], [0.05, 1.0], [0.12, 1.08], [0, 1.3]], { n: 8, ...D })); slab(g, [0, top + 0.95, z1], [0.5, 0.12, 0.12]);
+  }); }, { ...up, reach: 1.0, part: 'walk' });
   make('halls', 'hallTaperCourt', (g) => wax(g), { part: 'wax', deep: 0, origin: 'base' });
 }
 
@@ -700,27 +718,32 @@ const fall = (g, lines, way, [u0, u1], strokes, { step = 0.026, rows = 0.046, me
 
 function wax(g) {
   const RL = [-7.85, 22.2], RA = [-4.1, 19.4], RB = [2.0, 20.2], RC = [9.5, 15.7], RM = [11.7, 13.0], RD = [13.2, 9.8], RE = [14.6, 3.3], E = [[-8.6, 22.7], [-4.15, 19.65], [2.05, 20.35], [4.7, 19.55]];
-  const LEDGE = [[1, 0.1, 0.35], [1, 0.33, 0.34], [1, 0.45, 0.3], [1, 0.52, 0.16], [1, 0.53, 0.0]], RAIL = [[0, -0.33, 1.42], [0, 0.3, 1.43], [0, 0.35, 1.34], [0, 0.37, 1.15], [0, 0.4, 0.4], ...LEDGE];
-  // the front, from the left: over the rail, down between the balusters and out over the ledge. What hangs from it are hallFlowSheetA and B, placed by the stage
+  const LEDGE = [[1, 0.1, 0.35], [1, 0.36, 0.34], [1, 0.52, 0.3], [1, 0.6, 0.18], [1, 0.62, 0.0], [1, 0.62, -1.6]], RAIL = [[0, -0.33, 1.42], [0, 0.3, 1.43], [0, 0.35, 1.34], [0, 0.37, 1.15], [0, 0.4, 0.4], ...LEDGE];
+  // the front, from the left: over the rail, down between the balusters and out over the ledge. It lies over the lip of the hallFlowSheet that the stage hangs behind
+  // each of the four falls, so that both are one piece
   fall(g, [[RL, RA]], RAIL.slice(0, 5), [324, 546], [
     [[334, 1312, 4], [365, 1306, 9], [410, 1296, 13], [460, 1282, 13], [505, 1268, 12], [536, 1256, 6]], [[384, 1312, 8], [403, 1316, 7], [406, 1336, 5], [405, 1358, 2.5]], [[450, 1298, 8], [453, 1322, 5], [455, 1346, 2]], [[480, 1290, 7], [482, 1322, 4.5], [481, 1350, 2]], [[510, 1282, 8], [514, 1318, 5], [515, 1364, 2]], [[526, 1274, 6], [527, 1292, 2]], [[430, 1302, 7], [431, 1316, 2.5]]], { keep: 0.35 });
   fall(g, [[RL, RA], [E[0], E[1]]], RAIL, [630, 850], [
     [[694, 1206, 5], [730, 1200, 11], [768, 1192, 13], [786, 1198, 7]], [[728, 1212, 9], [737, 1228, 11], [738, 1250, 6], [739, 1285, 4.5], [741, 1310, 7], [744, 1330, 14]], [[765, 1205, 11], [766, 1225, 8], [767, 1260, 6], [768, 1285, 8], [771, 1305, 12], [778, 1325, 18]], [[782, 1205, 6], [783, 1225, 3.5], [784, 1247, 2.5]], [[787, 1200, 4], [788, 1222, 3], [791, 1241, 2]], [[716, 1298, 3], [722, 1318, 6], [722, 1340, 10]],
-    [[648, 1384, 5], [690, 1368, 18], [730, 1354, 30], [775, 1343, 30], [812, 1330, 18], [838, 1314, 7]], [[704, 1334, 14], [745, 1318, 20], [780, 1312, 20], [812, 1312, 9]], [[720, 1300, 6], [742, 1300, 12]], [[766, 1296, 14], [790, 1306, 10]]]);
+    [[668, 1376, 4], [696, 1366, 10], [732, 1352, 19], [775, 1341, 20], [806, 1330, 11], [828, 1318, 5]], [[716, 1334, 10], [745, 1320, 16], [780, 1314, 16], [802, 1314, 7]], [[720, 1300, 6], [742, 1300, 12]], [[766, 1296, 14], [790, 1306, 10]],
+    [[700, 1372, 12], [707, 1395, 8], [712, 1444, 3]], [[735, 1360, 15], [738, 1400, 8], [740, 1470, 5]], [[764, 1350, 20], [762, 1400, 13], [764, 1500, 9], [762, 1580, 4]], [[796, 1340, 12], [796, 1385, 6], [798, 1428, 2.5]], [[814, 1332, 11], [813, 1380, 7], [814, 1441, 2.5]]]);
   fall(g, [[RA, RB], [E[1], E[2]]], RAIL, [980, 1190], [
     [[1002, 1178, 6], [1020, 1175, 14], [1060, 1172, 16], [1100, 1172, 15], [1132, 1170, 6]], [[1004, 1188, 7], [1060, 1192, 9], [1112, 1192, 9], [1135, 1182, 5]], [[1008, 1185, 6], [1009, 1205, 4], [1010, 1222, 2]], [[1030, 1190, 12], [1036, 1210, 7], [1037, 1240, 5], [1037, 1262, 5], [1034, 1282, 9], [1030, 1300, 16]], [[1053, 1190, 8], [1056, 1210, 5], [1055, 1245, 4], [1055, 1270, 6], [1064, 1290, 8], [1068, 1300, 6]], [[1084, 1190, 6], [1085, 1212, 3.5], [1086, 1233, 3]], [[1110, 1190, 11], [1113, 1205, 6], [1111, 1235, 4.5], [1110, 1262, 6], [1112, 1285, 10], [1116, 1302, 18]],
-    [[992, 1328, 6], [1015, 1324, 16], [1060, 1324, 24], [1110, 1324, 24], [1145, 1320, 14], [1178, 1318, 6]], [[1012, 1312, 8], [1040, 1304, 12]], [[1062, 1306, 10], [1100, 1306, 12], [1146, 1312, 8]], [[1030, 1290, 8], [1034, 1302, 14]], [[1111, 1286, 8], [1115, 1300, 15]]]);
+    [[992, 1328, 6], [1015, 1324, 16], [1060, 1324, 24], [1110, 1324, 24], [1145, 1320, 14], [1178, 1318, 6]], [[1012, 1312, 8], [1040, 1304, 12]], [[1062, 1306, 10], [1100, 1306, 12], [1146, 1312, 8]], [[1030, 1290, 8], [1034, 1302, 14]], [[1111, 1286, 8], [1115, 1300, 15]],
+    [[1004, 1330, 12], [1007, 1370, 9], [1010, 1434, 3]], [[1045, 1335, 22], [1054, 1390, 15], [1056, 1480, 13], [1060, 1600, 5]], [[1088, 1335, 20], [1090, 1400, 11], [1092, 1500, 8], [1090, 1560, 4]], [[1104, 1335, 12], [1103, 1398, 3]], [[1134, 1332, 14], [1132, 1380, 9], [1132, 1449, 5], [1133, 1480, 2]], [[1160, 1322, 10], [1164, 1352, 3]]]);
   fall(g, [[E[1], E[2]], [E[1], E[2]]], [[0, -0.5, 0.2], [0, -0.3, 0.33], ...LEDGE], [1255, 1425], [
-    [[1258, 1330, 5], [1290, 1328, 18], [1330, 1328, 22], [1362, 1330, 12]], [[1320, 1312, 16], [1292, 1310, 11]], [[1280, 1350, 8], [1320, 1356, 12], [1352, 1350, 8]], [[1366, 1331, 5], [1390, 1330, 12], [1415, 1332, 6]], [[1350, 1330, 6], [1380, 1318, 6], [1390, 1306, 3]]]);
+    [[1258, 1330, 5], [1290, 1328, 18], [1330, 1328, 22], [1362, 1330, 12]], [[1320, 1312, 16], [1292, 1310, 11]], [[1280, 1350, 8], [1320, 1356, 12], [1352, 1350, 8]], [[1366, 1331, 5], [1390, 1330, 12], [1415, 1332, 6]], [[1350, 1330, 6], [1380, 1318, 6], [1390, 1306, 3]],
+    [[1290, 1338, 16], [1298, 1400, 12], [1300, 1520, 6]], [[1325, 1340, 22], [1326, 1400, 17], [1324, 1500, 12], [1326, 1580, 4]], [[1348, 1340, 10], [1346, 1400, 6], [1347, 1440, 2.5]], [[1394, 1334, 11], [1395, 1365, 5], [1396, 1420, 4], [1396, 1432, 2]]]);
   fall(g, [[E[2], E[3]], [E[2], E[3]]], [[0, -0.95, 0.05], [0, -0.45, 0.3], ...LEDGE], [1530, 1692], [
-    [[1545, 1303, 14], [1575, 1308, 24], [1610, 1306, 26], [1650, 1298, 24], [1676, 1285, 9]], [[1570, 1327, 12], [1610, 1332, 16], [1650, 1324, 14], [1676, 1315, 8]], [[1545, 1285, 8], [1590, 1275, 10], [1640, 1280, 10], [1672, 1282, 8]]]);
+    [[1545, 1303, 14], [1575, 1308, 24], [1610, 1306, 26], [1650, 1298, 24], [1676, 1285, 9]], [[1570, 1327, 12], [1610, 1332, 16], [1650, 1324, 14], [1676, 1315, 8]], [[1545, 1285, 8], [1590, 1275, 10], [1640, 1280, 10], [1672, 1282, 8]],
+    [[1568, 1325, 14], [1577, 1370, 9], [1580, 1430, 3]], [[1606, 1328, 20], [1616, 1380, 13], [1618, 1480, 10], [1617, 1560, 4]], [[1640, 1325, 16], [1638, 1372, 8], [1640, 1405, 3]], [[1668, 1310, 12], [1670, 1360, 6], [1667, 1414, 2.5]]]);
   // over the broken edge at the right, and beside the post
   { const A = [7.96, 17.38], B = [9.66, 16.07], line = [[A, B]];
     fall(g, line, [[0, -1.9, 0.05], [0, -0.3, 0.07], [0, 0.02, 0.05], [0, 0.2, -0.08], [0, 0.26, -0.4], [0, 0.3, -6]], [1850, 2050], [
     [[1866, 1157, 4], [1905, 1155, 12], [1950, 1160, 20], [2000, 1150, 22], [2030, 1150, 10]], [[1905, 1174, 8], [1940, 1182, 10], [1965, 1190, 10]], [[1890, 1116, 10], [1950, 1125, 20], [2000, 1130, 14]], [[1970, 1190, 12], [1995, 1180, 14], [2020, 1165, 14]],
     [[1964, 1200, 8], [1963, 1230, 5], [1965, 1265, 4], [1965, 1294, 2]], [[1976, 1195, 8], [1974, 1225, 4], [1972, 1246, 2]], [[1988, 1190, 12], [1988, 1230, 9], [1985, 1280, 8], [1983, 1320, 7], [1988, 1370, 6], [1992, 1420, 5], [1992, 1475, 3]], [[2004, 1180, 13], [2005, 1230, 11], [2002, 1290, 10], [1997, 1350, 10], [1994, 1400, 8], [1992, 1460, 5], [1990, 1530, 2]], [[2012, 1180, 10], [2015, 1220, 8], [2010, 1265, 6], [2005, 1310, 3]], [[2026, 1160, 10], [2029, 1190, 7], [2028, 1225, 6], [2028, 1251, 4]], [[2033, 1150, 6], [2035, 1180, 4], [2033, 1215, 2]]], { step: 0.03, rows: 0.055, tone: 0.9, folds: [0.45, 0.045] });
   }
-  fall(g, [[[10.62, 14.85], [12.16, 13.0]]], [[0, -0.15, 0.36], [0, 0.3, 0.33], [0, 0.52, 0.12], [0, 0.8, -0.1], [0, 0.95, -0.5], [0, 1.0, -4]], [2034, 2092], [[[2042, 1060, 7], [2055, 1055, 12], [2068, 1070, 10], [2072, 1095, 10]], [[2046, 1085, 10], [2058, 1100, 14], [2072, 1115, 8]], [[2060, 1110, 10], [2066, 1150, 8], [2062, 1190, 8], [2052, 1235, 5], [2049, 1275, 4], [2048, 1308, 2.5]], [[2054, 1130, 6], [2050, 1170, 5], [2047, 1200, 3.5], [2045, 1229, 1.5]], [[2074, 1100, 6], [2074, 1140, 5], [2070, 1180, 3]]], { step: 0.03, rows: 0.055, tone: 1.2 });
+  fall(g, [[[9.9, 15.6], [10.95, 14.9]]], [[0, -0.5, 1.43], [0, 0.02, 1.42], [0, 0.16, 1.28], [0, 0.26, 0.9], [0, 0.34, 0.3], [0, 0.4, -0.5], [0, 0.42, -4.4]], [2024, 2094], [[[2030, 1052, 12], [2044, 1048, 13], [2060, 1050, 13], [2071, 1068, 12], [2075, 1090, 9]], [[2030, 1075, 14], [2046, 1078, 15], [2062, 1092, 16], [2071, 1118, 11]], [[2040, 1098, 9], [2056, 1108, 14], [2061, 1150, 11], [2056, 1200, 8]], [[2066, 1110, 11], [2068, 1150, 9], [2063, 1190, 8], [2054, 1235, 6], [2050, 1275, 5], [2048, 1308, 3]], [[2056, 1130, 8], [2051, 1170, 6], [2047, 1200, 4.5], [2045, 1229, 2.5]], [[2076, 1100, 5], [2075, 1140, 5], [2071, 1180, 3]]], { step: 0.024, rows: 0.05, tone: 1.2, folds: [0.45, 0.045] });
   // on the balustrades of the right-hand side
   // over the curved wall between the two posts: [out from its middle, height], and the strokes in metres [along it, over it, half as wide]
   { const P = curve([[12.72, 11.0], [12.4, 11.9], [11.9, 12.9], [11.4, 13.7]], 14), way = curve([[-0.33, 1.0], [-0.33, 1.36], [-0.2, 1.42], [0.2, 1.42], [0.33, 1.36], [0.35, 1.0], [0.36, 0.4]], 5), s = [0], v = [0];
@@ -741,7 +764,8 @@ function wax(g) {
 // The steps in the middle. It has come down them on three sides, in streams that run from tread to tread, flow together and part again; in front they
 // go over into the stream that is painted on the floor
 function middle(g) {
-  const Z = 4.7, RIM = [[2.1, 0.872], [4.84, 0.876]], STEPS = [[4.5, 0.875], [4.88, 0.875], [4.945, 0.83], [4.95, 0.68], [5.02, 0.655], [5.43, 0.655], [5.495, 0.61], [5.5, 0.465], [5.57, 0.44], [6.01, 0.44], [6.075, 0.39], [6.08, 0.25], [6.15, 0.225], [6.58, 0.225], [6.645, 0.18], [6.65, 0.06], [6.72, 0.045], [7.7, 0.045]];
+  const Z = 4.7, RIM = [[2.1, 0.872], [4.84, 0.876]], STEPS = [[4.5, 0.875], [4.88, 0.875], [4.945, 0.83], [4.95, 0.68], [5.02, 0.655], [5.43, 0.655], [5.495, 0.61], [5.5, 0.465], [5.57, 0.44], [6.01, 0.44], [6.075, 0.39], [6.08, 0.25], [6.15, 0.225], [6.58, 0.225], [6.645, 0.18], [6.65, 0.14], [6.72, 0.125], [7.7, 0.1]];
+  // (the floor sheet of the stage is drawn a little nearer than it lies, so the wax at the foot of the steps lies higher than one would think)
   // along the steps: how far from the first point each lip lies
   const run = STEPS.reduce((o, p, i) => (o.push(i ? o[i - 1] + hypot(p[0] - STEPS[i - 1][0], p[1] - STEPS[i - 1][1]) : 0), o), []), LIP = [2, 6, 10, 14].map((i) => run[i]), FOOT = [3, 7, 11, 15].map((i) => run[i] + 0.03), R0 = 5.7, R = g.R;
   // `soft`: the wax does not follow the steps into their corners but hangs over them, in waves
@@ -749,7 +773,7 @@ function middle(g) {
       const [r0, y0] = way[i - 1], k = max(1, Math.round(hypot(r - r0, y - y0) / fine)); for (let q = 1; q <= k; q++) Q.push([mix(r0, r, q / k), mix(y0, y, q / k)]); });
     const s = Q.reduce((o, p, i) => (o.push(i ? o[i - 1] + hypot(p[0] - Q[i - 1][0], p[1] - Q[i - 1][1]) : 0), o), []);
     if (soft) { const S = Q.map((p, i) => { let x = 0, y = 0, w = 0; Q.forEach((q, j) => { const e = exp(-(((s[i] - s[j]) / soft) ** 2)); x += q[0] * e; y += q[1] * e; w += e; }); return [x / w, y / w]; });
-      Q = Q.map((p, i) => { const e = 0.045 * clamp((run.at(-1) - s[i] - 0.5) * 2) * clamp((s[i] - 0.25) * 4), a = mix(p[0], S[i][0], 0.62) + e, y = mix(p[1], S[i][1], 0.62) + e; return i < 3 || s[i] > LIP[3] + 0.45 ? p : [a, y]; }); }
+      Q = Q.map((p, i) => { const m = 0.55, e = 0.045 * clamp((run.at(-1) - s[i] - 0.5) * 2) * clamp((s[i] - 0.25) * 4), a = mix(p[0], S[i][0], m) + e, y = mix(p[1], S[i][1], m) + e; return i < 3 || s[i] > LIP[3] + 0.45 ? p : [a, y]; }); }
     return { s, a: (j) => mix(a0, a1, j / n), P: Q.map(([r, y]) => times(n + 1, (j) => { const a = mix(a0, a1, j / n);
         return [sin(a) * r, y, Z + cos(a) * r * (cos(a) < 0 ? LONG : 1)]; })) }; };
   // the angle at which a step of radius r stands in column u of the painting
@@ -757,30 +781,30 @@ function middle(g) {
   const cascade = (a0, a1, strokes, melt, fat, high, soft, more) => { const B = bed(STEPS, a0, a1, 0.036, 0.046, soft), f = traced(strokes, melt, fat);
     sheet(g, B.P, (p, i, j) => { const q = f(B.a(j) * R0, B.s[i]); return { deep: q.deep, thick: q.thick * high }; }, ([x, , z]) => [x * 0.15, 1, (z - Z) * 0.15], more); };
   // one stream from s0 to s1 (metres along the steps), from x0 to x1 (metres round them): broad where it lies on a tread, thin where it hangs, a drop at its end
-  const stream = (x0, x1, s0, s1, w) => { const n = max(4, Math.round((s1 - s0) / 0.09)), p = R(TAU), q = R(0.02, 0.06); return times(n + 1, (i) => { const t = i / n, s = mix(s0, s1, t), k = LIP.findIndex((l, j) => s > l - 0.05 && s < FOOT[j] + 0.03);
-      return [mix(x0, x1, t) + q * sin(p + s * 4), s, w * (k < 0 ? 1.25 : 0.8) * (t > 0.96 ? 1.1 : 1)]; }); };
+  const stream = (x0, x1, s0, s1, w, a = 1.2, b = 0.85) => { const n = max(4, Math.round((s1 - s0) / 0.09)), p = R(TAU), q = R(0.02, 0.06); return times(n + 1, (i) => { const t = i / n, s = mix(s0, s1, t), k = LIP.findIndex((l, j) => s > l - 0.05 && s < FOOT[j] + 0.03);
+      return [mix(x0, x1, t) + q * sin(p + s * 4), s, w * (k < 0 ? a : b) * R(0.92, 1.08)]; }); };
   // where it lies on tread k (0: the top): a pool with a waved rim
   const pool = (k, x0, x1, w = 0.17) => { const y = k ? (k < 4 ? mix(FOOT[k - 1], LIP[k], 0.6) : FOOT[3] + 0.2) : LIP[0] - 0.12, n = max(2, Math.round(abs(x1 - x0) / 0.16)); return times(n + 1, (i) => [mix(x0, x1, i / n), y + R(-0.05, 0.05), (i && i < n ? w : w * 0.55) * R(0.75, 1.2)]); };
   const X = (u, k) => turn(u, EDGE[k]) * R0, END = FOOT[3] + 0.25, S = [];
   // in front: the great stream, a dozen runs side by side that leave a gap here and there
-  for (const [u, v, w, to] of [[1108, 1096, 0.028, 1], [1118, 1108, 0.04, 2.2], [1127, 1112, 0.03, 1.4], [1136, 1112, 0.05, 4], [1146, 1128, 0.036, 2.4], [1154, 1132, 0.075, 4], [1163, 1150, 0.05, 3.3], [1172, 1160, 0.1, 4], [1181, 1172, 0.07, 4], [1190, 1186, 0.11, 4], [1199, 1200, 0.07, 4], [1207, 1212, 0.085, 4], [1216, 1224, 0.04, 2.6], [1224, 1230, 0.03, 1.2], [1238, 1240, 0.026, 0.8]])
+  for (const [u, v, w, to] of [[1108, 1096, 0.028, 1], [1118, 1108, 0.04, 2.2], [1127, 1112, 0.03, 1.4], [1136, 1112, 0.05, 4], [1146, 1128, 0.036, 2.4], [1154, 1132, 0.1, 4], [1163, 1150, 0.06, 3.3], [1171, 1158, 0.15, 4], [1181, 1172, 0.1, 4], [1189, 1186, 0.17, 4], [1199, 1200, 0.1, 4], [1207, 1212, 0.13, 4], [1216, 1224, 0.04, 2.6], [1224, 1230, 0.03, 1.2], [1238, 1240, 0.026, 0.8]])
     S.push(stream(X(u, 0), mix(X(u, 0), X(v, 3), to / 4), 0.15, to === 4 ? END : mix(LIP[Math.floor(to)], (FOOT[Math.floor(to)] + (LIP[Math.floor(to) + 1] ?? END)) / 2, to % 1), w));
   // ... and the lesser one at its right, which gathers on every tread
   for (const [u, v, w, to] of [[1254, 1254, 0.05, 4], [1262, 1264, 0.04, 4], [1272, 1276, 0.028, 1.5], [1290, 1291, 0.026, 0.9]]) S.push(stream(X(u, 0), mix(X(u, 0), X(v, 3), to / 4), 0.15, to === 4 ? END : mix(LIP[Math.floor(to)], FOOT[Math.floor(to)] + 0.05, to % 1), w));
-  for (const [k, u0, u1, w] of [[0, 1108, 1240, 0.16], [0, 1236, 1300, 0.12], [1, 1118, 1226, 0.17], [1, 1238, 1284, 0.1], [2, 1110, 1222, 0.17], [2, 1242, 1284, 0.1], [3, 1104, 1222, 0.17], [3, 1240, 1276, 0.1]]) S.push(pool(k, X(u0, max(0, k - 1)), X(u1, max(0, k - 1)), w));
+  for (const [k, u0, u1, w] of [[0, 1108, 1240, 0.16], [0, 1236, 1300, 0.14], [1, 1112, 1232, 0.17], [1, 1232, 1296, 0.13], [2, 1106, 1236, 0.17], [2, 1240, 1286, 0.13], [3, 1098, 1240, 0.18], [3, 1236, 1290, 0.14]]) S.push(pool(k, X(u0, max(0, k - 1)), X(u1, max(0, k - 1)), w));
   // the pool in which it stands on the floor
-  { const x = (u) => turn(u, 6.95) * R0, y = FOOT[3]; S.push([[x(1066), y + 0.5, 0.05], [x(1092), y + 0.42, 0.14], [x(1130), y + 0.4, 0.28], [x(1175), y + 0.46, 0.4], [x(1215), y + 0.42, 0.3], [x(1262), y + 0.36, 0.2], [x(1304), y + 0.4, 0.05]], [[x(1130), y + 0.5, 0.2], [x(1165), y + 0.7, 0.3], [x(1185), y + 0.8, 0.16]]); }
+  { const x = (u) => turn(u, 6.95) * R0, y = FOOT[3]; S.push([[x(1066), y + 0.5, 0.05], [x(1092), y + 0.42, 0.14], [x(1130), y + 0.38, 0.22], [x(1175), y + 0.44, 0.33], [x(1215), y + 0.36, 0.2], [x(1262), y + 0.3, 0.13], [x(1304), y + 0.4, 0.05]], [[x(1130), y + 0.5, 0.2], [x(1165), y + 0.7, 0.3], [x(1185), y + 0.8, 0.16]]); }
   cascade(-0.62, 0.14, S.splice(0), 0.08, 0.075, 0.8, 0.26, { keep: 0.4, tone: 0.8, hang: 0.62, rim: 0.62, folds: [0.5, 0.05] });
   // the two sides: it has buried the steps there, further forward the higher they lie
   for (const [back, us, foot] of [[-1.78, [1104, 1066, 1032, 1000], 985], [1.72, [1492, 1522, 1552, 1578], 1592]]) {
-    const w = sign(back), a = back * R0; for (let x = a; (X(us[0], 0) - x) * w < 0; x -= w * R(0.12, 0.24)) { let to = 0; us.forEach((u, k) => { if ((X(u, k) - x) * w < 0) to = k + 1; }); if (!to) continue;
-      S.push(stream(x, x + w * R(-0.05, 0.12), 0.05, to === 4 ? END + R(-0.1, 0.12) : FOOT[to - 1] + R(-0.1, 0.3), R(0.045, 0.13))); }
-    us.forEach((u, k) => { S.push(pool(k, a, X(u, k), 0.2)); if (k === 3) S.push(pool(4, a, turn(foot, 6.8) * R0, 0.27)); });
+    const w = sign(back), a = back * R0; for (let x = a; (X(us[0], 0) - x) * w < 0; x -= w * R(0.18, 0.36)) { let to = 0; us.forEach((u, k) => { if ((X(u, k) - x) * w < 0) to = k + 1; }); if (!to) continue;
+      S.push(stream(x, x + w * R(-0.05, 0.12), 0.05, to === 4 ? END + R(-0.1, 0.12) : FOOT[to - 1] + R(-0.1, 0.3), R(0.15, 0.3), 1.15, 0.95)); }
+    us.forEach((u, k) => { if (k === 3) S.push(pool(4, a, turn(foot, 6.8) * R0, 0.24)); });
     const [a0, a1] = [back, turn(us[0], 4.9) - w * 0.1].sort((p, q) => p - q);
-    cascade(a0 - 0.05, a1 + 0.05, S.splice(0), 0.08, 0.075, 0.8, 0.26, { keep: 0.32, tone: w < 0 ? 0.74 : 0.8, hang: 0.62, rim: 0.42, folds: [0.5, 0.05] });
+    cascade(a0 - 0.05, a1 + 0.05, S.splice(0), 0.17, 0.13, 0.42, 0.3, { keep: 0.32, tone: w < 0 ? 0.74 : 0.8, hang: 0.62, rim: 0.42, folds: [0.5, 0.05] });
   }
   // what lies round the feet of the candles on the top, in metres: [column, row, how wide]. It ends in round lobes
-  const at = (L) => L.map(([u, v, r]) => [...F(u, v, 0.87), r]), top = [[[1100, 852, 0.6], [1135, 849, 0.7], [1165, 843, 0.55], [1194, 846, 0.24]], [[1386, 846, 0.24], [1408, 846, 0.55], [1436, 848, 0.7], [1452, 860, 0.6]], [[1408, 890, 0.16], [1430, 892, 0.34], [1462, 894, 0.5], [1490, 890, 0.55], [1500, 876, 0.5]], [[1066, 872, 0.42], [1069, 880, 0.5], [1094, 892, 0.42], [1118, 904, 0.36], [1150, 916, 0.36], [1187, 922, 0.42], [1225, 923, 0.34], [1262, 920, 0.26], [1298, 915, 0.16]], [[1069, 878, 0.4], [1080, 858, 0.42], [1092, 843, 0.46], [1120, 846, 0.36], [1150, 838, 0.25], [1182, 833, 0.42], [1220, 829, 0.3], [1256, 826, 0.18]], [[1120, 846, 0.3], [1150, 850, 0.2], [1182, 850, 0.12]], [[1200, 905, 0.3], [1235, 906, 0.18], [1262, 903, 0.13]], [[1300, 824, 0.2], [1345, 828, 0.32], [1394, 831, 0.4], [1423, 841, 0.48], [1462, 846, 0.34], [1480, 858, 0.4], [1492, 878, 0.44], [1486, 890, 0.36]], [[1474, 862, 0.44], [1424, 862, 0.22], [1388, 864, 0.13]], [[1440, 880, 0.24], [1405, 879, 0.16], [1382, 877, 0.12]]].map(at);
+  const at = (L) => L.map(([u, v, r]) => [...F(u, v, 0.87), r]), top = [[[1100, 852, 0.6], [1135, 849, 0.7], [1165, 843, 0.55], [1194, 846, 0.24]], [[1392, 846, 0.3], [1408, 846, 0.55], [1436, 848, 0.7], [1452, 860, 0.6]], [[1430, 892, 0.34], [1462, 894, 0.5], [1490, 890, 0.55], [1500, 876, 0.5]], [[1066, 872, 0.42], [1069, 880, 0.5], [1094, 892, 0.42], [1118, 904, 0.36], [1150, 916, 0.36], [1187, 922, 0.42], [1225, 923, 0.34], [1262, 920, 0.26], [1298, 915, 0.16]], [[1069, 878, 0.4], [1080, 858, 0.42], [1092, 843, 0.46], [1120, 846, 0.36], [1150, 838, 0.25], [1182, 833, 0.42], [1220, 829, 0.3], [1256, 826, 0.18]], [[1120, 846, 0.3], [1150, 850, 0.2], [1182, 850, 0.12]], [[1300, 824, 0.2], [1345, 828, 0.32], [1394, 831, 0.4], [1423, 841, 0.48], [1462, 846, 0.34], [1480, 858, 0.4], [1492, 878, 0.44], [1486, 890, 0.36]], [[1440, 884, 0.24], [1410, 884, 0.13]]].map(at);
   for (const [a0, a1] of [[-3.0, 0.25], [0.55, 3.0]]) { const B = bed(RIM, a0, a1, 0.08, 0.08), f = traced(top, 0.22, 0.11);
     sheet(g, B.P, ([x, , z]) => f(x + 0.05 * sin(z * 7 + 2 * sin(x * 5)), z + 0.05 * sin(x * 8 + 2 * sin(z * 4))), [0, 1, 0], { keep: 0.4, tone: 0.86, rim: 0.4, folds: [0.6, 0.05] }); }
 }

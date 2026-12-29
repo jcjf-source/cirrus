@@ -71,6 +71,14 @@ export function build(c) {
     well(-8, 11, -14, -8.4);
     const riser = (w, n, l, turn) => { const [x, z] = A(w, n); block(x, -0.72, z, l, 1.36, 0.4, 0.62, WEST - PI / 2 + turn); }; riser(1.6, -8.4, 19.6, 0);
     riser(11.2, 1.6, 20.6, PI / 2); }
+  // ... and a balustrade where they end over the drop, with what the pilgrims left along it
+  { const A = (w, n) => from(CHOIR, w, n), E = [[A(7.4, -13.6), A(16.7, -13.6)], [A(16.7, -13.6), A(16.7, -8.7)], [A(-7.7, -8.8), A(-7.7, -13.6)], [A(-7.7, -13.6), A(-6.7, -13.6)]];
+    for (const [a, b] of E) { const l = far(a, b), n = max(1, round(l / 2)), yaw = facing(a, b); for (let i = 0; i < n; i++) put('hallEdge', ...mix(a, b, (i + 0.5) / n), yaw + PI, 1, -1.25, l / n / 2);
+      if (l > 2) rails(a, b, -1.3, 'hallRail', 1); }
+    for (const p of [E[0][0], E[0][1], E[2][0], E[2][1]]) block(p[0], -0.65, p[1], 0.8, 1.3, 0.8, 0.8, WEST);
+    for (const [w, n, k, a] of [[15.2, -12.2, 0.5, 0.4], [9.0, -12.4, 0.4, 2]]) put('hallBlocks', ...A(w, n), a, k, -1.3);
+    for (const [w, n, h, r] of [[15.6, -10.4, 0.8, 0.17], [15.9, -10.9, 0.45, 0.14], [15.4, -11.1, 0.3, 0.14], [11.6, -12.9, 0.7, 0.16], [12.1, -12.6, 0.4, 0.14]]) candle(...A(w, n), -1.3, h, r);
+    c.pool(...A(15.6, -10.8), 0.9, -1.3); c.pool(...A(11.8, -12.7), 0.8, -1.3); for (const [w, n] of [[15, -11], [11.8, -12], [8.5, -11.5]]) glow(...((p) => [p[0], 0, p[1]])(A(w, n)), 0.45); }
   c.deck(-0.012, [-14, -4], [-9.4, 21.6], [-14.2, 20.2], [-20, -4]); c.deck(-0.012, [-14, 8], [-14.2, 20.2], [-20.9, 22.9], [-20.9, 8]);
   c.deck(-0.012, [-20, -4], [-14, -2], [-4, -10], [-9, -24], [-22, -16]); c.deck(-0.012, [-5.6, -10.4], [9, -7], [12, -16], [-3, -18]);
   c.deck(-0.012, [-9.8, 19], [-9.6, 23], [-4.0, 19.8], [-3, 19]); c.deck(-0.012, [-4.6, 19.4], [-4.2, 19.9], [2.1, 20.7], [2.4, 19]);
@@ -95,16 +103,16 @@ export function build(c) {
 
   /* ---------- the middle ---------- */
   put('hallTaperLotus', ...C, 0.1, 1); solid(...C, 5.0); solid(C[0], C[1] - 1.2, 4.8);
-  { const [x, z] = [C[0], C[1] - 0.3]; (c.w.wicks ??= []).push([x - 0.17, 8.4, z, 1.45]);
-    c.w.halos.push([x - 0.17, 9.0, z, 5, 0xffa448], [x - 0.17, 8.8, z, 2.2, 0xffd890]); c.lamp(x, 8.8, z + 1.4, 3.2, 0xffc987, 17);
+  { const [x, z] = [C[0], C[1] - 0.3]; (c.w.wicks ??= []).push([x - 0.24, 8.22, z, 1.7]);
+    c.w.halos.push([x - 0.17, 9.0, z, 5, 0xff9a3c], [x - 0.17, 8.8, z, 1.7, 0xffc068]); c.lamp(x, 8.8, z + 1.4, 3.2, 0xffc987, 17);
     c.lamp(x, 3.4, z + 6.8, 1.0, 0xffb765); }
-  // what hangs from the ledge in front: [piece, which stretch of the ledge, column of its middle, size]
+  // what hangs from the ledge in front: [piece, which stretch of the ledge, column of its middle, size]. Its lip lies under the wax of hallTaperCourt
   { const E = [[-8.6, 22.7], [-4.15, 19.65], [2.05, 20.35], [4.7, 19.55]];
-    for (const [kind, i, u, k] of [['hallFlowSheetA', 0, 752, 1.0], ['hallFlowSheetA', 1, 1096, 1.14], ['hallFlowSheetA', 1, 1326, 0.84], ['hallFlowSheetA', 2, 1618, 0.94]]) {
-      const [a, b] = [E[i], E[i + 1]], l = far(a, b), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], out = 0.55 - 0.21 * k;
+    for (const [kind, i, u, k] of [['hallFlowSheetA', 0, 756, 0.86], ['hallFlowSheetB', 1, 1092, 0.62], ['hallFlowSheetA', 1, 1318, 0.62], ['hallFlowSheetA', 2, 1614, 0.76]]) {
+      const [a, b] = [E[i], E[i + 1]], l = far(a, b), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], out = 0.42 - 0.21 * k;
       const lip = (t) => { const [x, z] = mix(a, b, t); return [x + n[0] * out, z + n[1] * out]; };
       let t = 0.5; for (let q = 0; q < 8; q++) { const [x, z] = lip(t), m = at.metre(x, z); t += ((u - 1288) * m - x - 0.05) / (b[0] - a[0]); }
-      put(kind, ...lip(t), atan2(n[0], n[1]), k, 0.33); } }
+      put(kind, ...lip(t), atan2(n[0], n[1]), k, 0.2); } }
   put('hallTaperCorona', C[0], C[1], 0, 1, 18.95); c.lamp(C[0], 15, C[1], 1.3, 0xffb765, 12);
 
   /* ---------- the balustrades ---------- */
@@ -113,7 +121,8 @@ export function build(c) {
     solid(...q(0.2), 0.45); solid(...q(0.35), 0.45); solid(...q(0.5), 0.45); solid(...q(0.68), 0.5); solid(...q(0.85), 0.45);
     c.slack([...q(0.59)].toSpliced(1, 0, 1.24), [...q(0.835)].toSpliced(1, 0, 1.24), 0.42, 0.08); }
   post(RC, 0.5); post(RD, 0.35); post(RE, 0.75); for (const p of [RF, RG]) post(p, 0.98, 0, 1.3);
-  for (const p of [[12.72, 11], [12.22, 12.3], [11.4, 13.7], [10.5, 14.9]]) solid(...p, 0.5); fence(RD, RE); fence(RE, RF); fence(RF, RG);
+  for (const p of [[12.72, 11], [12.22, 12.3], [11.4, 13.7], [10.5, 14.9]]) solid(...p, 0.5);
+  for (const [a, b] of [[RD, RE], [RE, RF], [RF, RG]]) for (let l = far(a, b), t = 0.6; t < l; t += 1.1) solid(...mix(a, b, t / l), 0.4);
   { const m = mix(P2, P3, 0.5), l = far(P2, P3), t = [(P3[0] - P2[0]) / l, (P3[1] - P2[1]) / l], n = [t[1], -t[0]], q = (u, d) => [m[0] + t[0] * u + n[0] * d, m[1] + t[1] * u + n[1] * d];
     for (const [a, b] of [[-6.3, -3.4], [-2.2, 2.2], [3.4, 6.3]]) rails(q(a, 5), q(b, 5)); for (let u = -6; u <= 6; u += 1.5) solid(...q(u, 4.4), 0.8);
     for (const s of SIDES) for (const d of [1.5, 3]) solid(...q(s * 6.6, d), 0.9); }
@@ -130,11 +139,11 @@ export function build(c) {
     put('hallFire', x, z, R(TAU), k * 0.9, -80); c.w.flames.at(-1)[1] = 1.48; solid(x, z, 0.85 * k); embers(x, z, 0, k); c.lamp(x, 2.9, z + 0.4, 0.5, 0xffa860, 8); }
   // a hanging bowl of iron with coals in it, on three chains; (x, y, z) is the tip under it
   const BOWL = [[0.01, 0], [0.05, 0.04], [0.03, 0.09], [0.09, 0.14], [0.06, 0.2], [0.3, 0.26], [0.52, 0.4], [0.64, 0.6], [0.7, 0.66], [0.7, 0.74], [0.63, 0.74], [0.5, 0.62], [0.01, 0.58]], coals = (x, y, z, k) => {
-    c.iron.add(new T.LatheGeometry(BOWL.map((p) => new T.Vector2(...p)), 22), [0x24170f, 0x8a5a38], { p: [x, y, z], s: k });
+    c.iron.add(new T.LatheGeometry(BOWL.map((p) => new T.Vector2(...p)), 22), [0x38230f, 0xb27a44], { p: [x, y, z], s: k });
     for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.5;
       c.slack([x + sin(a) * 0.67 * k, y + 0.74 * k, z + cos(a) * 0.67 * k], [x, y + 2.35 * k, z], 0.01, 0.055 * k); }
     (c.lit ??= new Kit()).add(cyl(0.56, 0.5, 0.05, 12), [0x5a200c, 0xb8561c], { p: [x, y + 0.7 * k, z], s: k });
-    c.w.flames.push([x, y + 0.74 * k, z, 0.46 * k]); for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4;
+    c.w.flames.push([x, y + 0.74 * k, z, 0.38 * k]); for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4;
       c.w.flames.push([x + sin(a) * 0.19 * k, y + 0.7 * k, z + cos(a) * 0.19 * k, k * R(0.26, 0.4)]); }
   };
   // each hangs from an arm on a pier: the pixel of its arm's root, of its tip, and the row of the bowl's foot; and how far off that is
@@ -171,7 +180,7 @@ export function build(c) {
       return [x0 + d[0] * t, z0 + d[1] * t]; };
     for (const [a, b, L] of [[RL, RA, [[361, 1262, 1306, 27], [409, 1252, 1296, 29], [460, 1252, 1278, 22]]], [RA, RB, [[1038, 1126, 1166, 26], [1060, 1148, 1168, 14], [1089, 1146, 1172, 21]]], [RF, RG, [[2096, 772, 790, 10], [2118, 768, 788, 10], [2150, 764, 780, 10]]], [[19.6, -16.4], [23.8, -17], [[1808, 730, 742, 7], [1818, 726, 742, 8], [1830, 732, 742, 7]]]]) for (const [u, top, foot, w] of L) { const [x, z] = on(a, b, u), m = at.metre(x, z);
       candle(x, z, TOP, (foot - top) * m, (w * m) / 2); } }
-  row([[372, 1322, 1420, 30], [436, 1322, 1392, 24], [464, 1326, 1376, 20], [396, 1350, 1410, 18]], 0.02);
+  row([[372, 1340, 1420, 22], [436, 1338, 1392, 18], [464, 1340, 1376, 15], [396, 1364, 1410, 14]], 0.02);
   row([[1806, 762, 776, 8], [1818, 768, 780, 8], [1830, 766, 778, 8]], 0.02);
   // stumps in the dark of the passage
   for (const [u, top, foot, w] of [[236, 1010, 1075, 16], [250, 1000, 1078, 18], [264, 1012, 1080, 16], [276, 1030, 1080, 13]]) { const [x, z] = px(u, foot), m = at.metre(x, z);
@@ -194,7 +203,7 @@ export function build(c) {
   { for (const [x, y, z, s] of [[-1, -0.9, 21.9, 0.55], [2.6, -0.9, 22.0, 0.45], [-6, -0.9, 23.2, 0.5], [5.2, -0.7, 21.0, 0.35], [7.6, -0.2, 18.6, 0.2], [-10.6, 1.4, 22, 0.3], [-12.2, 5, 21.4, 0.25]]) glow(x, y, z, s);
   }
   c.w.smokes = c.w.smokes.filter(([x]) => x < -22);
-  wisps(c, at, [[1098, 700, 70, 190, 33], [1182, 705, 74, 170, 34], [1368, 585, 104, 270, 25.6], [1392, 690, 60, 150, 34], [1385, 318, 130, 130, 42], [1290, 400, 120, 160, 30], [596, 836, 90, 130, 21], [820, 742, 70, 130, 33.6], [1542, 700, 80, 130, 38.6], [640, 690, 60, 130, 29, 0.6]]);
+  wisps(c, at, [[1098, 700, 70, 190, 33], [1182, 705, 74, 170, 34], [1368, 585, 104, 270, 25.6], [1392, 690, 60, 150, 34], [1385, 318, 130, 130, 42], [1290, 400, 120, 160, 30], [596, 836, 90, 130, 21], [820, 742, 70, 130, 33.6], [1542, 700, 80, 130, 38.6], [640, 690, 60, 130, 29, 0.6], [1100, 650, 170, 260, 42, 1.2], [1235, 640, 150, 300, 42.3, 1.0], [1375, 600, 190, 300, 42, 1.2], [1540, 690, 130, 240, 41, 1.0], [1400, 330, 210, 200, 43, 1.3], [1170, 720, 120, 200, 41, 1.0]]);
 
   /* ---------- light on the stone, where the painting has it ---------- */
   for (let x = -13; x <= 13; x += 2.2) for (let z = -10; z <= 18; z += 2.2) { const r = hypot(x - C[0], z - C[1]);
@@ -245,8 +254,7 @@ function rooms(c, { rails, glow, block, candle }) {
   for (const w of [9.8, -9.6]) for (const s of SIDES) { solid(...from(CHOIR, w, s * 3.8), 1.2); if (s < 0) { const p = from(CHOIR, w, -6.9);
       put('hallStub', ...p, WEST + (w < 0 ? 0 : PI), 1.1); solid(...p, 1); } else { const p = from(CHOIR, w, 6.4); put('hallStub', ...p, WEST + (w < 0 ? 0 : PI), 1.2);
       solid(...p, 1); } }
-  for (const s of SIDES) { const p = from(CHOIR, s * 2.95, 11.3), k = 0.72; put('hallSnuffSaint', ...p, N1, k, 2.6);
-  } for (let i = 0; i < 9; i++) solid(...from(CHOIR, -7 + i * 1.75, 9.3), 1.2);
+  for (let i = 0; i < 9; i++) solid(...from(CHOIR, -7 + i * 1.75, 9.3), 1.2);
   for (const [w, n, a, k] of [[6.6, 5.2, 0.3, 0.5], [-6.9, -4.4, 2, 0.45], [7.3, -4.6, 1, 0.45]]) { put('hallBlocks', ...from(CHOIR, w, n), a, k);
     solid(...from(CHOIR, w, n), 0.7); } for (const [w, n] of [[5.8, 4.6], [-6.4, 4.4], [6.4, -5.8]]) c.pool(...from(CHOIR, w, n), 0.8);
   for (const [w, n, h, r] of [[-6.4, 6.3, 0.9, 0.18], [-5.8, 6.7, 0.5, 0.15], [-6.9, 5.6, 0.35, 0.14], [6.6, 6.4, 0.7, 0.17], [6.0, 6.7, 0.4, 0.14], [-2.9, 6.9, 0.5, 0.15], [2.9, 6.9, 0.6, 0.15], [-7.4, -6.6, 0.8, 0.18], [-6.9, -7.1, 0.45, 0.14], [7.4, -6.6, 0.6, 0.16]]) candle(...((p) => [p[0], p[1]])(from(CHOIR, w, n)), 0, h, r);
@@ -262,7 +270,7 @@ function rooms(c, { rails, glow, block, candle }) {
   c.base = loft.y; const L = (w, n) => from(LOFT, w, n); c.cauldron(...L(0.5, 0.6), 1.25);
   { const n = 2; for (const w of [-7.5, 0, 7.5]) { const p = L(w, 9.3); put('hallTaperPier', ...p, N1, 0.7); solid(...p, 1.3);
     } for (let i = 0; i < n; i++) { const p = L(-3.75 + i * 7.5, 9.4); put('hallTaperDoor', ...p, N1, 0.72); for (const s of SIDES) solid(...from(p, s * 2.7, 0), 0.9);
-      solid(...p, 1.4); block(...((q) => [q[0], 3.2, q[1]])(from(p, 0, 0.9)), 4.3, 8.2, 0.6, 0.62, N1);
+      solid(...p, 1.4); block(...((q) => [q[0], 3.2, q[1]])(from(p, 0, 0.9)), 5.1, 8.6, 0.6, 0.62, N1);
       // in each arch a shelf that the wax has run over for years
       const s = from(p, 0, 0.45); block(s[0], 5.0, s[1], 3.9, 0.3, 0.9, 0.9, N1); put(i ? 'hallFlowLongB' : 'hallFlowLongA', ...from(p, 0, 0.3), N1, 0.86, 5.15);
       glow(s[0], loft.y + 6, s[1], 0.6); } }
@@ -279,14 +287,15 @@ function rooms(c, { rails, glow, block, candle }) {
 
   // the broken walk: what the pilgrims left before the little light, and where the way ends
   for (const [x, z, k, a] of [[19.4, -13.6, 0.5, 0.4], [23.2, -14.6, 0.42, 2]]) { put('hallBlocks', x, z, a, k); solid(x, z, 0.7); }
-  // the saint stands behind the end of the wall, where the painter could not see it, on a block of its own
-  const S = [17.7, -15.4], turned = look2(S, [21, -9]), foot = (w, n) => [S[0] + cos(turned) * w + sin(turned) * n, S[1] - sin(turned) * w + cos(turned) * n];
-  block(S[0], 0.35, S[1], 2.6, 0.7, 2.2, 0.9, turned); block(S[0], 0.12, S[1], 3.2, 0.24, 2.8, 0.8, turned); put('hallSnuffSaint', ...S, turned, 1.5, 0.7);
-  for (const w of [-2.3, 1.9]) { put('lampCandelabra', ...foot(w, 0.2), turned, 0.85); solid(...foot(w, 0.2), 0.5); } solid(...S, 1.5);
-  put('hallFlowRailC', ...foot(0, 0.95), turned, 0.8, 0.72); put('hallFlowFloor', ...foot(0, 1.5), turned, 0.8);
-  for (const [w, n, h, q] of [[-1.5, 1.2, 0.8, 0.16], [-1.8, 0.8, 0.5, 0.14], [1.6, 1.0, 0.6, 0.15], [1.2, 1.5, 0.35, 0.13], [-1.1, 1.7, 0.4, 0.14]]) candle(...foot(w, n), 0, h, q);
+  // the shrine of the walk stands behind the end of the wall, where the painter could not see it: a tall canopy of stone (in hallTaperCourt), the greatest of
+  // the saints under it, and before the saint's feet every candle that was carried this far
+  const S = [17.5, -18.6], turned = 0.27, foot = (w, n) => [S[0] + cos(turned) * w + sin(turned) * n, S[1] - sin(turned) * w + cos(turned) * n];
+  c.deck(-0.012, [15, -14], [19.4, -14], [20.6, -20.8], [15.2, -20.8]); solid(...S, 2.1); solid(...foot(0, 1.4), 1.3);
+  put('hallFlowRailC', ...foot(0, 1.12), turned, 0.95, 1.42); put('hallFlowFloor', ...foot(0, 2.2), turned, 0.95);
+  for (const [w, n, y, h, q] of [[-0.95, 0.75, 1.5, 0.75, 0.13], [-0.62, 0.95, 1.5, 0.4, 0.11], [0.95, 0.75, 1.5, 0.6, 0.13], [0.6, 0.98, 1.5, 0.3, 0.1], [0.25, 1.0, 1.5, 0.45, 0.1], [-1.3, 1.75, 0.5, 0.8, 0.15], [-0.85, 1.9, 0.5, 0.45, 0.13], [1.3, 1.75, 0.5, 0.65, 0.15], [0.8, 1.95, 0.5, 0.35, 0.12], [0.1, 1.95, 0.5, 0.5, 0.12],
+    [-1.75, 2.6, 0, 0.7, 0.16], [-1.35, 2.95, 0, 0.35, 0.13], [1.7, 2.7, 0, 0.5, 0.15], [1.3, 3.0, 0, 0.3, 0.12]]) candle(...foot(w, n), y, h, q);
+  for (const [y, k] of [[2.4, 1.3], [4, 1.2], [6, 0.8]]) { const [x, z] = foot(0, 1.4); glow(x, y, z, k); } { const [x, z] = foot(0, 2.6); c.lamp(x, 3.4, z, 1.3, 0xffb765, 10); glow(x, 1.2, z, 1.2); }
   for (const [x, z, k, a] of [[26.2, -9.4, 0.4, 1], [25.0, -11.9, 0.46, 2.6], [23.9, -14.0, 0.36, 0.2]]) put('hallBlocks', x, z, a, k);
-  glow(17.6, 1.6, -13.2, 1.3); glow(17.4, 3.4, -13.8, 1.3); glow(17.4, 5.2, -13.8, 0.8); c.lamp(18.4, 3, -13, 0.9, 0xffb765, 8);
   plate(c, 21.2, -9.4, 0.03, 2.5); for (const [x, z] of [[17, -6], [20, -9], [22, -13], [24, -8], [19, -3], [16.4, -1], [21, -5]]) glow(x, 1.3, z, 0.4);
 
   // the porch: two bowls of fire and the first of the saints
@@ -324,9 +333,9 @@ function plate(c, x, z, y, r) {
 }
 function table() {
   const R = rng(311), S = 1024, c = paint(S), M = 4.05; c.translate(S / 2, S / 2); c.scale(S / 2 / M, S / 2 / M); c.fillStyle = '#392f27';
-  c.fillRect(-M, -M, 2 * M, 2 * M); const { course, line } = stones(c, R); course(2.35, 4.0, 15); c.beginPath(); c.arc(0, 0, 2.3, 0, TAU);
+  c.fillRect(-M, -M, 2 * M, 2 * M); const { course, line } = stones(c, R); course(2.35, 3.2, 13, 0.72, 1.06, 0.022); course(3.2, 4.0, 17, 0.72, 1.06, 0.022); c.beginPath(); c.arc(0, 0, 2.3, 0, TAU);
   c.fillStyle = 'rgb(104,93,80)'; c.fill(); carved(c, 1.72, 2.1, 44, 0.9); for (const r of [2.28, 2.14, 1.68]) { line(r, 0.05, 'rgba(14,10,8,.85)');
-    line(r - 0.05, 0.03, 'rgba(200,180,148,.3)'); } wear(c, R, M); const m = lit(stone(c, 2, true), 'hall rings'); m.color.setRGB(3.3, 3.1, 2.75); return m;
+    line(r - 0.05, 0.03, 'rgba(200,180,148,.3)'); } wear(c, R, M); const m = lit(stone(c, 2, true), 'hall rings'); m.color.setRGB(4.3, 3.9, 3.1); return m;
 }
 const stones = (c, R) => {
   const tone = (k) => { const v = R(-5, 5); return `rgb(${(120 * k + v) | 0},${(108 * k + v) | 0},${(95 * k + v * 0.8) | 0})`; }, line = (r, w, col) => { c.lineWidth = w;
@@ -358,7 +367,8 @@ function laid(c) {
     const { onBeforeCompile: first, customProgramCacheKey: key } = m; m.customProgramCacheKey = () => key.call(m) + ' sheet';
     m.onBeforeCompile = (s, r) => { first.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', `{ float moved = smoothstep(2., 7., distance(cameraPosition, ${EYE})), wax = smoothstep(.3, .5, diffuseColor.g);
       diffuseColor.a *= smoothstep(338., 420., 1288. + 1210. * (vCandle.x + .05) / (31.8 - vCandle.z));
-      diffuseColor.a *= 1. - moved * (1. - wax) * smoothstep(12., 6., vCandle.z); }
+      diffuseColor.a *= 1. - moved * (1. - wax) * max(smoothstep(12., 6., vCandle.z), smoothstep(-3.5, -7.5, vCandle.x));
+      diffuseColor.a *= 1. - moved * smoothstep(-9., -11., vCandle.x) * smoothstep(9., 11., vCandle.z); }
 #include <alphatest_fragment>`); }; m.polygonOffsetFactor = -3; m.map.wrapS = m.map.wrapT = T.ClampToEdgeWrapping; o.name = 'rings'; o.position.set(0.3, 0.038, 4.5); o.receiveShadow = true; o.renderOrder = -0.5; c.w.g.add(o); c.w.g.addEventListener('removed', () => { m.map.dispose(); m.normalMap?.dispose(); m.dispose(); o.geometry.dispose(); }); }; img.src = 'data:image/webp;base64,' + SLABS;
 }
 // a band of scrolls: two stems that cross, a bud in every loop
@@ -383,8 +393,8 @@ function kerb(px) {
   const S = 512, k = paint(S), Q = rng(31); k.fillStyle = '#1c1612'; k.fillRect(0, 0, S, S);
   // three long stones, and along their right side a narrow worn edge that catches the light
   for (const [y0, y1] of [[0, 0.09], [0.09, 0.52], [0.52, 1]]) { const v = Q(0.95, 1.1);
-    k.fillStyle = `rgb(${108 * v | 0},${98 * v | 0},${86 * v | 0})`; k.fillRect(10, y0 * S + 3, S * 0.84 - 10, (y1 - y0) * S - 6);
-    k.fillStyle = `rgb(${168 * v | 0},${148 * v | 0},${124 * v | 0})`; k.fillRect(S * 0.86, y0 * S + 2, S * 0.12, (y1 - y0) * S - 4);
+    k.fillStyle = `rgb(${138 * v | 0},${128 * v | 0},${116 * v | 0})`; k.fillRect(10, y0 * S + 3, S * 0.84 - 10, (y1 - y0) * S - 6);
+    k.fillStyle = `rgb(${128 * v | 0},${114 * v | 0},${98 * v | 0})`; k.fillRect(S * 0.86, y0 * S + 2, S * 0.12, (y1 - y0) * S - 4);
   } for (let i = 0; i < 5000; i++) { k.fillStyle = Q() < 0.6 ? `rgba(20,14,10,${Q(0.06, 0.3)})` : `rgba(210,186,150,${Q(0.03, 0.12)})`;
     k.fillRect(Q(S), Q(S), Q(1, 5), Q(1, 2)); }
   const V = [[318, 1080], [356, 1078], [292, 1250], [232, 1250]].map(([u, v]) => px(u, v)), g = new T.BufferGeometry();
@@ -425,6 +435,9 @@ function wisps(c, at, L) {
     k.lineWidth = R(1, 3.4); const N = 60; let lx = 0, ly = 0;
     for (let i = 0; i <= N; i++) { const t = i / N, e = t ** 1.3, x = S * (q + 0.5) + A * e * sin(f * t * TAU + p + s * 0.028) + A * 0.5 * e * sin(2.3 * f * t * TAU + g + s * 0.055) + (s - n / 2) * 0.9 * t, y = 2 * S - 12 - t * (2 * S - 40) + 26 * e * cos(1.7 * f * t * TAU + g + s * 0.04);
       if (i) { k.globalAlpha = sin(PI * min(1, t * 1.02)) ** 1.1; k.beginPath(); k.moveTo(lx, ly); k.lineTo(x, y); k.stroke(); } lx = x; ly = y; } } k.globalAlpha = 1;
+  // the threads run into one another: soft ribbons with a little of their grain left
+  { const own = document.createElement('canvas'); own.width = k.canvas.width; own.height = k.canvas.height; own.getContext('2d').drawImage(k.canvas, 0, 0); k.clearRect(0, 0, own.width, own.height); k.filter = 'blur(5px)'; k.drawImage(own, 0, 0); k.globalAlpha = 0.8; k.drawImage(own, 0, 0);
+    k.filter = 'blur(2px)'; k.globalAlpha = 0.4; k.drawImage(own, 0, 0); k.filter = 'none'; k.globalAlpha = 1; }
   const map = new T.CanvasTexture(k.canvas), pos = [], uv = [], col = [], ix = []; map.colorSpace = T.SRGBColorSpace;
   L.forEach(([u, v, w, h, off, a = 1], i) => { const [x, z] = at.away(u, off), y = at.height(x, z, v), m = off / at.f, n = pos.length / 3, q = i % 4;
     for (const [p, r] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(x + (p * w * m) / 2, y + (r * h * m) / 2, z);
@@ -432,7 +445,7 @@ function wisps(c, at, L) {
     } ix.push(n, n + 1, n + 2, n, n + 2, n + 3); });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(ix);
-  const o = new T.Mesh(g, new T.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, opacity: 0.38, blending: T.AdditiveBlending }));
+  const o = new T.Mesh(g, new T.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, opacity: 0.25, blending: T.AdditiveBlending }));
   o.renderOrder = 10; o.name = 'glow'; c.w.g.add(o); c.w.g.addEventListener('removed', () => { map.dispose(); o.material.dispose(); });
 }
 
@@ -442,14 +455,29 @@ function under(c) {
       top.traverse((m) => { if (m.isMesh && m.material?.isShaderMaterial && m.renderOrder >= 5 && m.renderOrder < 5.65 && /uniform vec3 hor/.test(m.material.fragmentShader)) sea.push([m, m.visible]);
       }); } for (const [m] of sea) m.visible = false; });
   w.g.addEventListener('removed', () => { for (const [m, was] of sea) m.visible = was; sea.length = 0; });
-  const G = new T.PlaneGeometry(1500, 1500).rotateX(-PI / 2), M = [[-20, 0.8, 0.021], [-27, 1.0, 0.016], [-36, 1.6, 0.012]].map(([y, k, s]) => { const m = new T.Mesh(G, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { N: NOISE, t: w.time, k: { value: new T.Vector3(k, s, y) } }, vertexShader: 'varying vec3 p; void main(){ p=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }',
-    // not where the painted sky stands behind it
-    fragmentShader: `varying vec3 p; uniform sampler2D N; uniform float t; uniform vec3 k; void main(){ vec2 q=p.xz*k.y+k.z; float a=texture2D(N,q+t*.0015).r, b=texture2D(N,q*2.7+a*.4-t*.002).r, n=smoothstep(.3,.75,a*.6+b*.4), r=length(p.xz-cameraPosition.xz);
-      vec3 e=p-vec3(-.05,7.2,31.8); float d=max(1.,-e.z), u=abs(e.x/d*1210./1288.), away=max(e.z>-6.?1.:smoothstep(1.05,1.35,u), smoothstep(4.,12.,distance(cameraPosition,vec3(-.05,7.2,31.8))));
-      gl_FragColor=vec4(mix(mix(vec3(.07,.09,.12),vec3(.2,.24,.29),n),vec3(.085,.115,.165),smoothstep(90.,420.,r)),min(.97,k.x*(.3+.7*n))*smoothstep(720.,260.,r)*away);
+  // A plain grey floor of mist, and on it heaps of cloud: soft pictures that turn to whoever looks, the far ones drawn first
+  const S = 256, k = paint(S * 4), Q = rng(4417); k.clearRect(0, 0, S * 4, S);
+  for (let i = 0; i < 4; i++) { const balls = Array.from({ length: 46 }, () => { const t = Q(-1, 1), up = (1 - t * t) * Q(0.15, 1); return [S * (i + 0.5 + 0.33 * t), S * (0.68 - 0.36 * up), S * Q(0.05, 0.11) * (1.15 - 0.4 * abs(t))]; }).sort((p, q) => p[1] - q[1]);
+    for (const [x, y, r] of balls) { const g = k.createRadialGradient(x + r * 0.35, y - r * 0.45, 0, x, y, r * 1.25), v = clamp((S * 0.72 - y) / (S * 0.42)), l = (p) => `${(62 + 150 * v * p) | 0},${(76 + 146 * v * p) | 0},${(98 + 136 * v * p) | 0}`;
+      g.addColorStop(0, `rgba(${l(1.1)},.8)`); g.addColorStop(0.6, `rgba(${l(0.62)},.55)`); g.addColorStop(1, `rgba(${l(0.3)},0)`); k.fillStyle = g; k.fillRect(x - 2 * r, y - 2 * r, 4 * r, 4 * r); } }
+  // its foot runs out into the mist
+  k.globalCompositeOperation = 'destination-in'; { const g = k.createLinearGradient(0, S * 0.5, 0, S * 0.88); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); k.fillStyle = g; k.fillRect(0, 0, S * 4, S); } k.globalCompositeOperation = 'source-over';
+  const map = new T.CanvasTexture(k.canvas); map.colorSpace = T.SRGBColorSpace; const n = 420, L = Array.from({ length: n }, (_, i) => { const r = 34 * (13 ** ((i + Q()) / n)), a = Q(TAU), s = 15 + r * Q(0.2, 0.34); return [sin(a) * r - 8, -30 + Q(-3, 3) + r * 0.012 + s * 0.12, cos(a) * r + 8, s * (Q() < 0.5 ? -1 : 1), i % 4, Q(0.7, 1.05)]; }).reverse();
+  const G = new T.InstancedBufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); G.setIndex([0, 1, 2, 0, 2, 3]); G.instanceCount = n;
+  G.setAttribute('at', new T.InstancedBufferAttribute(new Float32Array(L.flatMap((q) => q.slice(0, 4))), 4)); G.setAttribute('kind', new T.InstancedBufferAttribute(new Float32Array(L.flatMap((q) => q.slice(4))), 2));
+  // not where the painted sky stands behind it
+  const AWAY = `float away(vec3 p){ vec3 e = p - ${EYE}; float d = max(1., -e.z), u = abs(e.x / d * 1210. / 1288.); return max(e.z > -6. ? 1. : smoothstep(1.05, 1.35, u), smoothstep(4., 12., distance(cameraPosition, ${EYE}))); }`;
+  const floor = new T.PlaneGeometry(1500, 1500).rotateX(-PI / 2).translate(0, -33, 0), M = [new T.Mesh(floor, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { N: NOISE, t: w.time }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
+    fragmentShader: `varying vec3 p; uniform sampler2D N; uniform float t; ${AWAY} void main(){ float r = length(p.xz - cameraPosition.xz), n = texture2D(N, p.xz * .006 + t * .0006).r * .6 + texture2D(N, p.xz * .017 - t * .0008).r * .4;
+      gl_FragColor = vec4(mix(mix(vec3(.03, .045, .07), vec3(.12, .155, .215), smoothstep(.3, .7, n)), vec3(.075, .105, .155), smoothstep(60., 260., r)), away(p) * smoothstep(620., 200., r));
       #include <colorspace_fragment>
-    }` })); m.position.y = y; m.renderOrder = 5.8 + 0.005 * (36 + y); m.name = 'glow'; w.g.add(m); return m; });
-  w.g.addEventListener('removed', () => { G.dispose(); for (const m of M) m.material.dispose(); });
+    }` })), new T.Mesh(G, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: map }, t: w.time }, vertexShader: `uniform float t; attribute vec4 at; attribute vec2 kind; varying vec2 u; varying vec3 p; varying float tone; void main(){ vec3 c = at.xyz + vec3(sin(t * .011 + at.x) * 2.5, 0., cos(t * .009 + at.z) * 2.5); vec4 v = viewMatrix * vec4(c, 1.);
+      vec3 side = normalize(vec3(viewMatrix[0][0], 0., viewMatrix[2][0])); p = c + side * position.x * at.w + vec3(0., position.y * abs(at.w) * .8, 0.); u = vec2((kind.x + .5 + position.x * .49) / 4., .875 + position.y * .124); tone = kind.y; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+    fragmentShader: `varying vec2 u; varying vec3 p; varying float tone; uniform sampler2D map; ${AWAY} void main(){ vec4 c = texture2D(map, u); float r = length(p.xz - cameraPosition.xz);
+      gl_FragColor = vec4(mix(c.rgb * tone * .72, vec3(.085, .115, .165), smoothstep(120., 520., r) * .75), c.a * away(p) * smoothstep(8., 26., r) * smoothstep(560., 330., r)); if (gl_FragColor.a < .004) discard;
+      #include <colorspace_fragment>
+    }`, side: T.DoubleSide }))]; M.forEach((m, i) => { m.renderOrder = 5.8 + i * 0.01; m.frustumCulled = false; m.name = 'glow'; w.g.add(m); });
+  w.g.addEventListener('removed', () => { G.dispose(); floor.dispose(); map.dispose(); for (const m of M) m.material.dispose(); });
 }
 // Old flags in courses round the rings, of every length, some of them split and a few chipped. Fifteen metres a sheet, which repeats
 function broken() {
@@ -509,7 +537,7 @@ function pools(c) {
 // How light and how warm the stone is painted, place by place, as seen from where the painter stood: 32 by 18 soft patches,
 // each a factor from 0 to 2 for red, green and blue, laid over whatever stone, wax and iron the stage puts there. It was made by dividing the painting by
 // a picture of the stage, patch by patch, a few times over. Bytes, 128 is 1; whoever changes much of the stage may have to do that again.
-const TONE = 'b32M0ub8r7rFbWxrXVpXfnp1pZmPf29htZmB/eC+/erM6tbD++/j/f3wv66e/fLh8ubbwrWo0bqlsZ6NYFlTYltVjIN7opaMoZaLoJePsKql+fHqu62h0r6r7dW/8NfBan6V2u/97fD0opuUZ2RhXV9iYGNlhX94f3Fl2sCqin91b2pmlZCLtqqf3su5n5OIiYF5e3FndGdciX1zW1lWmZWStqqg0r6s7NK7/ezV/f3w+ubVu6qb076r7dW/8NfBZH6f2vX9xMPC7tzLe3VvqK61aXF5i4qIeG9mrqOZVVRTS0pJWVZUiYB48NrGuaaVsZuIgG5ea15Sd3FsWF5lYWt2ZmxycXFxgn15saee/e3dva6fuKaW072q7dW/8NfBX3yjyuv97e7v+ubUjIF40c/M2dvd49fMgnZsoJWMR0ZFPTs4Q0A8YltU4825/frd/e7J7cGed2ZYXFpYepCqUGiGSl11SlhpSlRfXmVstbW2rKKZtKSW076r7dW/8NfBWXaetdn92uHpu7CmgXpys7Gu3t7d7uLW07yopJKBSkI8PjgxQjs1WE9GuKOP/fLY/e3T3b+mkX9wbWtqdY+wYozIXYXAPFNzN0ddRlRlkp6snpyasaSZ0b6t69XB7tjEW32rjbHeZ3B6aGZkgn98YmVoipSesLO2xbWmbl9TUEM4blpKVEU5XU5CwqSL07ihl4l9eGxhal5UZmRiXnONSGiYUXm0MktvMUZlP1NteY6njZSap6KdyLyx49TG5dfKQVt/d5vKX26AUlZbfoGDTlNZTVhkV2Bqgn99mIl7VEU5XEk6gGpYXlJHmYJt3b6kg3dshnxzhXpwg4GAZXqVO1Z9YZDXPFqGQ2SUUHKiUmqIcYKVjJScq62vxsfIy8/SO1NzZ4i1dI+wQ01ZVl5nYWx4SVRhUVxof4GDe3JqZVRGTj80X1VNhX54lIV33cSuhn10cWxnZGFdZWdpRVRnO1R4Z5rlap/tO1iENE1yKz1XLz5RVGV5c4KUjJ2xl6rBPFJwZIWzZ4i0N0ZaNkFQQUxZipqti5ObcGxpY1xVVEtDTEU/S0tKV1hacm1o3c7AuK+ncm9reXd1U1hdRVNkQFh5a6DvdrD9VoC/L0VnIzVOIC5DJDBAKTRCP05hPk1fRFp5Z4u7WnysMUNdMkFTSFRitMHP7unk79bAyrWiX11aUlZae4WRiY6Ssaig28y+5tnMm5OLwb25fIWOX3GHTWeJUXasgL79cKj6Unq2JTdTIC1DICk6ICYzICUvICQuW3WXb5TFXIG1NEdhOkdWeoGJ2dra/f34/fne1cOyqrG5iZ62gJCiWVhYaF9Wf3Rq8OHU9urfio2Qk6e9jK7Yibj2kcn9a5bTcqLmVX65LURlO1eCLD9bICc1ICErICAnZnyWeZ7NapHHPU9lSk9Vo5mR287C8+XZ4NDCjomFcXd9fIqaWF5kXFhVZlxUeG9n3NjT5Ojsh5WkrtP9m8z9daPkhLf9Um6TQ1l2M0loLUNjSGyhRGORLUBbICw+ICk5h5uydpS5eJ7PSlpsY2JhbmNZe3Fod3Nvb2xpaGdmaWxvbnJ3fX+Bb2xpeHJspKGfkZach5SidYqiiKzajsH9d6rzdqjve6bgSF57O1JyMEdpS3CoRmicOFR9RGWWQWGRWmZ0XG+Fi6nPXWp3g4GAkoZ7xrand3Fra2lnbWxspKWmkZKU2tze7O3t8vLyztLXmKKukaS5lrTYbYy1W32sWYC3cqXuaZLLPlRxSmaON1F4VX68QWCPR2qdfbb9h7/9YG5+hJmwtMrjsLzJe31+o5+a0Ma8raijiouMtLm/eHt+xMfK4ebq9f39+f395vD7lJ2olKO0gJavXHibXoO3bZzfaJTVRmSOO1R4YIrHQ2KQeLL9V364mtT96v39/f39d4ibfIudx9fny9LZcnZ7cnZ7mJ2jsr7LvdLppLrRWmNsfYOJoKmyprfLqb/Xp7jKk5+tcnyGUl5rPVBoWH2zVXuxNEpqNk1vQ2OTXYbBV3yvndz9q+n96f39/f39/f39Wmh3l63HjJyuuMPOcHR4qrXApLrTiKXIibDid5nDQk5cPUNKOkBHN0JON0VWW2+HOUNPNj5HQExaKTZIOlR7MEhrKDtXMkpud638puT9hLLwodj9hrLrtun90v391P39V2Z3VWV5VmV4cn6MfoOKkJ6tWW2GUG2UQl+HTmqQP0taMDQ6LDE2JC03Ii4+IzBCJTFBN0RTJC04ICo5ICo9ICxBIzNNOlaAjsj91f39xPn9vfD9uOz9g6zifKLVep/Q';
+const TONE = 'YnSKvNb0ssLUa25xXl5eiYqKn5mTf3Flt5yF/eC//evN79vI/fTp/f398d3J/f39/f396tjI28KrsJ2NX1hSYlpTk4V4sJyKr5uJr52Mwq+e/fLXvZ+G2LGR+cul/M6oXHSTudn90OHypKWmYmNkYGZtXWJng396fG9k2cCriX50cWxnlI6IwbSo/fzn1cW3rKGWk4Z6hHVoiX1zWFZUkoyGwKqW6sSl/dy1/fXK/f3a/ezFvZyA2rGQ+cul/M6oW3qjr9b9lKGuurm4a2tripWhYmt2fH19dGxlrqOZV1VUTkxKWFRQj4V7/fbf5tC817+qnYdziHVkfnZvUFVZVVxjb3Bxhn52n46A3L+l/erGwqGFupd72rCP+cul/M6oV3ejpM79r8DTtLS0cXBuo6iux87V19DIf3VropiOSklHQT05SEI8ZVxU993H/f33/f3o/d62uZqAYl5aaXmMRlhvSlpuTFdkUFZdZGVlt6qeqpN/tJV72bGR+Mum+s6pVnainsr9uMzioqKja2ppmZ2hz9TZ6N7U1b6qqZaETkU+QzoyRz01XlJHyK+Z/fvg/fTZ1babs5mDcW1qaoCbXYG0XIO4PFFtOUdZR1Jej5KVmIyArpWA1bKV88uq9s+uXH+vfKTYXmx8YGJkfn19YWZsjJilsrW5yLencWJUVUc7d2BNVkU4X09BwKGGz7KZloV2eWpebWBUY2BeXXCHRWSQTHGoM0psMkVgP1Bkc4GPhYOCoZOFx6+b5cqy5823TGmQcJjPXnSOUVddhIeLT1VcTVhlV19ngn14oo59XEo7a1I+hmxXXU9Dl3xn2bSWemlaf29iinxvhIF/aX+aO1Z9YI/WPl2KSWqbUW2US1xwZ3B7gYKDoJuWvbiyw8C9TGaHZYzCbI++Qk5cW2NtcH2LSFNfUVhgb2xpk4N0jnFaV0MzYlNHb2RZjHhnz62RdGRXZVtScWhha2xtQVBiO1R5aZ3qbKDvN1J7LkJeKjlMLjlGSFNfZG54f4uYi5qsU2uJXIGzVnyyNEVcNUFQQUxZhJOkgYSGbmdfal5TXk9DVEg+T0pFVlJPa2FZy7OepJSGbWRdenVvU1dbRFJkQFl8c6v9fLn9WIPDLkRkIzNJICw9Iy05KDA7N0JQOkVTYXmWbpjTR2qdK0BfLj1SQk9enaq33dXN1LqjzrWfZV9aXV5ffoSLhISEo5eMw7Cgx7eojoV8ubSvc3uDXnCGT2mMV363iMj9c6z9U3u4JTdSIC5CICk3ICYwICQrICMqhqHBhLPyUXizLEJiM0FSYWt2wcbL/fLm/e7T0L6trbO4jaC1gpCfV1VUY1pRd2xi38/B59zShYmNmK3FkLTgjr79lM79cqTrcqf0VH26LEJiP12KN0xpICo2ICMqICAmgpati7XrVHy2NEhkQ0pTgn56xr625drP28y+ko2Jcnh+eYWTWl1hXVdRZVpRd2xj29DF2tnZhZKht+D9msz9daPkgLT9UnKfQ2CINlF4M01yU3u4T3GiM0djJDFCIi08mazCgJ/FXoGyQFJpW15gZVxUdm1kdXFsb2xpaGdnamxvcnV5fnt4dmxjfHFnwbasmpeTkJWbfY+kjLHfjsH9d6r0c6XtcZ/fUXKhSW2jO1iEYZHYWIPDRmaVVn22U3iuYW17bYGafZ/MUWF0cnR3ioB2xbSleXJsbWpnb25upqeokpKT5eDb/fLo/fjuzcnFm56il6OwnLfWcJC4XYCwW4K5d6z4ZZDNQFyDVHy3QGCPbKHwS26iU3aokcj9nNL9Ym57kqe/ob7ikaW8Z2twp6Sg0si+s62nkZGRvMHFe36Bys3Q7vDx/f39/f397vX8l5+nl6WzgJWuXnmdYom/d6jvc6TqSGeUP1yGY5LXTG+hj8r9Zou8q9b9+P39/f39hJKhn6/Bw9z5uczgbnV9cnd8naOpqrS/y970tcnfYmp0cnh+sLjAvc/ix974y97ysL3Ldn+JVGBuO01jWX6zYYrEPFR3PFZ8SWyeapXTZIe2os391fv9/f39/f39/f39anJ8rr/SiZuwssTZdHuDtMDMsMbfhZ+/o839kbXiS1hmREpRREpRRE9dSFhsgZq3dYaaSVNdRFFgKjhKNEppP1qDMUZmO1Z+isL9yPr9rM/4xuf9yOP9+P39/f39/f39bXeBZ3SCYHGDgZOotL/LiJSiXXCIUm2PTmyVdJvPQk5dNzxCOT5ELzhELz5SNUdfSl95R1VnKjRAIS08IC5CJjhRMUlrQ2GNq+H9/f398/396P398/390e79y+f9yOP9';
 const EYE = 'vec3(-.05, 7.2, 31.8)'; // the painter's
 // The stone takes the patch of light that lies over it, seen from the painter's eye; beyond the edges of the painting and behind what it shows, a plain warm grey
 const TONED_STONE = `
@@ -525,11 +553,44 @@ const TONED_STONE = `
     outgoingLight *= 1. - .8 * (1. - moved) * smoothstep(-15.9, -16.7, vCandle.x) * smoothstep(10.6, 11.4, vCandle.z) * (1. - smoothstep(13.5, 14.5, vCandle.y));
     // three candles light the inside of the blind arch at the right
     { vec3 e = (vCandle - vec3(14.35, 4.1, -12.95)) / vec3(.7, 1.3, .5); outgoingLight *= 1. + vec3(1.7, .75, .15) * exp(-dot(e, e)); }
+    // the bronze lotus: dark in its hollows, gold where the light of the candles below and the great flame lies on it
+    { vec3 e = vCandle - vec3(.05, 2.4, 4.4); if (length(e.xz) < 2.6 && vCandle.y > .9 && vCandle.y < 4.3 && moved < 1.) {
+      float l = dot(outgoingLight, vec3(.3, .6, .1)), edge = pow(max(0., dot(normal, normalize((viewMatrix * vec4(-.25, .62, .74, 0.)).xyz))), 7.), bowl = smoothstep(1.9, 2.3, vCandle.y); l = clamp(l * mix(1.7, 3.4, bowl) + .13 * bowl + edge * .42 * smoothstep(.03, .2, l), 0., 1.);
+      vec3 gold = mix(mix(vec3(.006, .004, .002), vec3(.115, .055, .018), smoothstep(.02, .3, l)), vec3(.56, .32, .1), smoothstep(.26, .85, l));
+      outgoingLight = mix(gold, outgoingLight, moved * .5); } }
+    // the saints on the left and the one behind the great candle: weathered stone, pale where they come forward, in the shadow of their niches
+    { float left = step(vCandle.x, -15.6) * step(-17.75, vCandle.x) * step(2.7, vCandle.y) * step(vCandle.y, 9.4) * smoothstep(1.35, 1., min(abs(vCandle.z - .62), abs(vCandle.z - 7.75))), back = step(distance(vCandle.xz, vec2(5.9, -11.5)), 1.25) * step(2.7, vCandle.y) * step(vCandle.y, 9.6);
+      if (left + back > 0.) { vec3 toward = normalize((viewMatrix * vec4(left > 0. ? vec3(.55, .45, .7) : vec3(-.35, .55, .75), 0.)).xyz); float s = .16 + .62 * clamp(dot(normal, toward), 0., 1.) + .14 * clamp(normal.y, 0., 1.);
+        outgoingLight = mix(outgoingLight, diffuseColor.rgb * s * (left > 0. ? vec3(1.18, .91, .66) : vec3(.95, .68, .43)), .8 * min(1., left + back)); } }
+    // the steps: dark risers, treads the grey of old stone, a pale plate on top; and between the streams in front a thin veil of wax
+    { float r = distance(vCandle.xz, vec2(.05, 4.7)), a = atan(vCandle.x - .05, vCandle.z - 4.7), l = dot(outgoingLight, vec3(.35, .5, .15)), in1 = step(vCandle.y, 1.) * (1. - moved);
+      float tread = in1 * smoothstep(4.0, 4.3, r) * (1. - smoothstep(6.65, 6.75, r)) * step(.045, vCandle.y);
+      outgoingLight = mix(outgoingLight, l * mix(vec3(.72, .62, .54), vec3(1.12, .87, .63), rise), tread);
+      float veil = tread * smoothstep(-.62, -.46, a) * (1. - smoothstep(-.2, -.08, a)) * smoothstep(.3, .5, texture2D(clouds, vec2(a * 5., r * .16)).r);
+      outgoingLight = mix(outgoingLight, vec3(.2, .145, .09) * mix(.75, 1.1, rise), .55 * veil);
+      // ... which on the floor is one pale pool; the flags beside it are grey, not red
+      float foot = (1. - moved) * step(vCandle.y, .06) * smoothstep(10.2, 10.8, vCandle.z) * (1. - smoothstep(12.6, 13.6, vCandle.z)) * smoothstep(-5., -4., vCandle.x) * (1. - smoothstep(2.6, 3.6, vCandle.x)), white = smoothstep(.24, .42, diffuseColor.g);
+      outgoingLight = mix(outgoingLight, mix(l * vec3(1.12, .97, .8), outgoingLight * vec3(3.4, 2.9, 2.), white), foot * mix(.65, 1., white)); }
+    // the stone balustrades on the right: brown where the candles before them shine on them, dark where they turn to the night
+    { float l = dot(outgoingLight, vec3(.35, .5, .15)), on = step(.06, vCandle.y) * step(vCandle.y, 2.2) * step(3., vCandle.z) * step(8.8, vCandle.x) * step(vCandle.x, 15.3) * (1. - .7 * moved);
+      float warm = smoothstep(-.15, .55, dot(normal, (viewMatrix * vec4(-.75, 0., .65, 0.)).xyz));
+      outgoingLight = mix(outgoingLight, l * mix(mix(vec3(.3, .32, .36), vec3(.8, .56, .39), warm), vec3(.7, .6, .51), rise), on);
+      outgoingLight *= 1. - .2 * step(.06, vCandle.y) * step(vCandle.y, 2.2) * step(15.3, vCandle.x) * smoothstep(-7.5, -6.5, vCandle.z) * (1. - moved); }
+    // the broken edge, darker above, where it is out of the light, than the haze would have it
+    { float rock = smoothstep(3.6, 4.6, vCandle.x) * (1. - smoothstep(9.4, 10., vCandle.x)) * smoothstep(14.4, 15.2, vCandle.z) * (1. - smoothstep(0., .05, vCandle.y));
+      outgoingLight *= mix(1., mix(1., .68, smoothstep(-2.6, -1., vCandle.y)), rock * (1. - moved)); }
+    // the arch under the way out is in the shade
+    outgoingLight *= 1. - .3 * (1. - moved) * smoothstep(13., 14., vCandle.x) * smoothstep(-9., -7., vCandle.z) * smoothstep(-1., -2.2, vCandle.y);
+    // behind the corona the vault and its lights stand back in the dusk
+    outgoingLight *= 1. - .3 * (1. - moved) * smoothstep(15.7, 16.4, vCandle.y) * smoothstep(-6., -9., vCandle.z) * smoothstep(-5., -3.5, vCandle.x) * (1. - smoothstep(9., 10., vCandle.x));
+    // the piers nearest to us have the hall's light on one flank and the night on the other
+    { float left = (1. - moved) * smoothstep(-6.8, -7.6, vCandle.x) * smoothstep(5., 6.5, vCandle.z) * smoothstep(.25, .6, vCandle.y), k = dot(normal, normalize((viewMatrix * vec4(.9, .1, -.12, 0.)).xyz));
+      outgoingLight *= mix(vec3(1.), mix(vec3(.5, .54, .6), mix(vec3(.85), vec3(1.6, 1.3, 1.05), smoothstep(.45, .95, k)), smoothstep(-.35, .45, k)), left); }
     // the night comes in under the great window
-    outgoingLight += vec3(.012, .02, .036) * smoothstep(8., 14., vCandle.y) * smoothstep(1., 2.5, dot(vCandle.xz - vec2(-10.5, -8.95), vec2(-.56, -.83))) * (1. - smoothstep(-4., -2., vCandle.x));
+    outgoingLight += vec3(.004, .009, .02) * smoothstep(8., 14., vCandle.y) * smoothstep(1., 2.5, dot(vCandle.xz - vec2(-10.5, -8.95), vec2(-.56, -.83))) * (1. - smoothstep(-4., -2., vCandle.x));
     // what stands far off is pale with haze, and the feet of the piers are lost in the painted cloud before them
     float right = max(moved, smoothstep(9., 14., vCandle.x)), drift = texture2D(clouds, q * vec2(5., 4.)).r - .5;
-    float far = max(smoothstep(47., 90., d) * .42, smoothstep(-9.5, -18.5, vCandle.y + drift * 7.));
+    float far = max(smoothstep(47., 90., d) * .32, smoothstep(-8., -15.5, vCandle.y + drift * 7.));
     lost = far * right * mix(1., .75, moved); inPicture = vec2(q.x, 1. - q.y); }
 `;
 // Wax: ivory in the shade, cream where it is lit, amber in the last candle; it is wet, so the light over it stands in it in small sparks
@@ -541,26 +602,27 @@ const TONED_WAX = `
     outgoingLight *= mix(.76, 1.24, smoothstep(.28, .72, vein));
     // in front it hangs in the dark, on the right the sky is on it, on the steps the candles
     float front = smoothstep(13.5, 17., p.z) * (1. - smoothstep(5.5, 7.5, p.x)), right = smoothstep(6.5, 10.5, p.x) * smoothstep(-8., 0., p.z), steps = (1. - smoothstep(6.8, 8., mid)) * step(p.y, 2.5);
-    outgoingLight *= mix(vec3(1.), mix(mix(vec3(.33, .4, .46), mix(vec3(.62, .64, .58), vec3(.26, .3, .36), smoothstep(-1.4, .6, p.x)), smoothstep(-4.9, -4.1, p.x)), vec3(.54, .52, .46), smoothstep(-.35, .25, p.y)), front) * mix(vec3(1.), mix(mix(vec3(.18, .25, .38), mix(vec3(.23, .26, .34), vec3(.66, .78, .95), smoothstep(10., 11., p.x)), smoothstep(-.3, 0., p.y)), vec3(.36, .46, .68), smoothstep(13., 15., p.x)), right);
-    outgoingLight *= mix(vec3(1.), mix(mix(vec3(.95, .82, .7), vec3(1.05, .92, .82), smoothstep(-5.5, -2., p.x)), vec3(.95, .93, 1.), smoothstep(1., 5., p.x)), steps);
+    outgoingLight *= mix(vec3(1.), mix(mix(vec3(.33, .4, .46), mix(vec3(.27, .3, .3), vec3(.3, .36, .42), smoothstep(-1.4, .6, p.x)), smoothstep(-4.9, -4.1, p.x)), vec3(.42, .42, .4) * (1. - .32 * smoothstep(-.9, -.3, p.x) * (1. - smoothstep(1.1, 1.7, p.x))) * (1. + .3 * smoothstep(1.6, 2., p.x)), smoothstep(-.35, .25, p.y)), front) * mix(vec3(1.), mix(mix(mix(vec3(.1, .14, .21), vec3(.2, .22, .26), smoothstep(-.3, 0., p.y)), mix(vec3(.5, .64, .78), vec3(.7, .72, .7), smoothstep(10.9, 11.3, p.x)), smoothstep(9.75, 10.1, p.x)), vec3(.4, .52, .68), smoothstep(13., 15., p.x)), right);
+    outgoingLight *= mix(vec3(1.), mix(mix(vec3(.92, .74, .57), vec3(.86, .72, .58), smoothstep(-5.5, -2., p.x)), vec3(.92, .86, .84), smoothstep(1., 5., p.x)), steps);
     // on the steps it ran outwards in many threads, grey where it hangs before a riser
     float rise = clamp(dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz), 0., 1.), round = atan(p.x - .05, p.z - 4.7) * 6.;
     float thread = texture2D(clouds, vec2(round * .5, mid * .07)).r * .55 + texture2D(clouds, vec2(round * 1.5, mid * .12)).r * .45;
-    outgoingLight *= mix(vec3(1.), mix(vec3(1.15, 1.2, 1.3), vec3(1.), rise) * mix(.8, 1.16, smoothstep(.33, .67, thread)), steps * step(4.6, mid));
+    outgoingLight *= mix(vec3(1.), mix(vec3(.72, .74, .77), vec3(1.16, 1.12, 1.06), rise) * mix(.8, 1.16, smoothstep(.33, .67, thread)), steps * step(4.6, mid));
+    outgoingLight *= mix(1., mix(1.45, .7, smoothstep(.1, .3, p.y)), steps * step(4.6, mid) * smoothstep(-.7, -.5, round / 6.) * (1. - smoothstep(-.1, 0., round / 6.)));
     // round the feet of the candles on the top it is lit from all sides
-    outgoingLight *= mix(vec3(1.), vec3(1.35, 1.45, 1.5), (1. - smoothstep(5.1, 5.4, mid)) * smoothstep(.8, .86, p.y) * (1. - smoothstep(1., 1.12, p.y)));
+    outgoingLight *= mix(vec3(1.), vec3(1.1, 1.06, .98), (1. - smoothstep(5.1, 5.4, mid)) * smoothstep(.8, .86, p.y) * (1. - smoothstep(1., 1.12, p.y)));
     vec3 sun = normalize((viewMatrix * vec4(mix(normalize(vec3(.05, 8.6, 4.7) - p), vec3(.2, .62, .76), right), 0.)).xyz), eye = normalize(vViewPosition);
     vec3 wave = 5. * vec3(texture2D(clouds, p.xz * 1.1).r, texture2D(clouds, p.zy * 1.3 + .3).r, texture2D(clouds, p.xy * 1.3 + .6).r) - 2.5;
     float up = clamp(dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz), 0., 1.), spark = pow(max(0., dot(normalize(normal + .2 * wave), normalize(sun + eye))), 60.);
-    outgoingLight += mix(vec3(1., .84, .6), vec3(.8, .9, 1.), right) * spark * mix(.55, .34, front) * step(1.4, mid) * (.25 + .75 * up) * smoothstep(.15, .5, dot(normal, eye));
+    outgoingLight += mix(vec3(1., .84, .6), vec3(.8, .9, 1.), right) * spark * mix(.55, .2, front) * step(1.4, mid) * (.25 + .75 * up) * smoothstep(.15, .5, dot(normal, eye));
     // high on the walls and before the saints it is pale against the dark
     outgoingLight += vec3(.1, .082, .056) * (.35 + .65 * clamp(dot(normal, eye), 0., 1.)) * max(smoothstep(-13., -15., p.x), smoothstep(-7., -9., p.z)) * smoothstep(-21., -18., p.x);
     outgoingLight *= 1. - .42 * smoothstep(12.8, 13.4, p.x) * smoothstep(-11., -12., p.z);
     outgoingLight += vec3(.03, .033, .028) * front * pow(1. - clamp(dot(normal, eye), 0., 1.), 2.);
     // the last candle: amber in its upper third, tan below, paler where one looks through less of it
     float last = (1. - smoothstep(1.05, 1.35, distance(p.xz, vec2(.05, 4.4)))) * step(3.4, p.y), thin = pow(1. - clamp(dot(normal, eye), 0., 1.), 1.6);
-    vec3 own = mix(mix(vec3(.42, .22, .1), vec3(.8, .36, .06), smoothstep(5.6, 7., p.y)), vec3(.74, .56, .34), clamp(thin * 1.2, 0., 1.)); own = mix(own, vec3(1., .86, .5), smoothstep(7.62, 7.86, p.y));
-    outgoingLight = mix(outgoingLight, own * clamp(.2 + 2.2 * wl, .42, 1.3), last); }
+    vec3 own = mix(mix(vec3(.37, .2, .09), vec3(.78, .39, .11), smoothstep(5.5, 7., p.y)), vec3(.80, .54, .31), clamp(thin * 1.3, 0., 1.)); own = mix(own, vec3(1., .84, .48), smoothstep(7.66, 7.86, p.y));
+    outgoingLight = mix(outgoingLight, own * clamp(.2 + 1.2 * wl + .62 * dot(normal, normalize((viewMatrix * vec4(-.55, .35, .7, 0.)).xyz)), .34, 1.15), last); }
 `;
 const LEFT = new T.Vector3(-17.4, 0, 3.5);
 function toned(c) {
@@ -633,6 +695,9 @@ function heaven(c, at) {
         vec2 turn = drift + vec2(a - .5, b - .5) * vec2(.09, .03), back = mod(vec2(q.x - .8, q.x - .57) * vec2(1., .83), .4); back = .8 + min(back, .4 - back);
         vec3 s = mix(texture2D(S, vec2(back.x, q.y) + turn).rgb, texture2D(S, vec2(back.y, q.y) + turn).rgb, smoothstep(.36, .64, texture2D(N, p * .45 + .2).r)) * (1. + (n - .5) * .5);
         s = mix(s, texture2D(P, clamp(q, .001, .999) + drift).rgb, inside);
+        // the haze of the game lightens the middle of the picture; it is taken off here, so that the night is as deep as it was painted
+        vec2 v = vec2(q.x * 2576., (1. - q.y) * 1449.), h = (v - vec2(2010., 560.)) / vec2(300., 235.), l = (v - vec2(910., 240.)) / vec2(130., 110.);
+        s *= 1. - vec3(.42, .43, .36) * exp(-dot(h, h)) - .5 * exp(-dot(l, l)) + .32 * inside * smoothstep(2280., 2500., v.x) * smoothstep(120., 420., abs(v.y - 640.));
         vec2 e = abs(u * 2. - 1.); float edge = (1. - smoothstep(.8, 1., e.x)) * (1. - smoothstep(.85, 1., e.y));
         gl_FragColor = vec4(asPainted(s), edge);
         #include <colorspace_fragment>
