@@ -58,7 +58,7 @@ export function candlelit(s, share = 1, hue = [1.9, 1.02, .4], wide = 0) {
       #endif
       vCandle = (modelMatrix * cw).xyz; }`);
   s.fragmentShader = 'varying vec3 vCandle; uniform sampler2D candleField; uniform vec4 candleBox; uniform vec4 candleWax;\n' + (wide ? 'uniform sampler2D candleWide; uniform vec4 candleWideBox;\n' : '') + s.fragmentShader.replace('#include <opaque_fragment>', `
-    outgoingLight *= 1. - candleWax.z * smoothstep(.42, .75, diffuseColor.g) * vec3(.9, 1., .84);
+    outgoingLight *= 1. - candleWax.z * smoothstep(.42, .75, diffuseColor.g) * vec3(1., 1., .74);
     outgoingLight *= 1. - candleWax.w * (1. - smoothstep(7., 26., vViewPosition.z));
     { vec4 cf = texture2D(candleField, (vCandle.xz - candleBox.xy) * candleBox.zw);
       if (cf.z > .002) {
@@ -67,6 +67,9 @@ export function candlelit(s, share = 1, hue = [1.9, 1.02, .4], wide = 0) {
         float facing = max(0., dot(normal, normalize((viewMatrix * vec4(to.x, to.y * .6, to.z, 0.)).xyz + vec3(1e-4))));
         float much = cf.z / (1. + .55 * cf.z) * exp(-up * up) * (.24 + .76 * facing);
         outgoingLight += diffuseColor.rgb * vec3(${hue.map(v => v.toFixed(2))}) * (much * ${share.toFixed(2)} * (1. - candleWax.x * smoothstep(.35, .8, diffuseColor.g)));
+        // a candle glows amber through its own wax for a hand or two below the flame. Only in the painted halls
+        float amber = min(candleWax.z * 3.3, 1.) * smoothstep(.34, .6, diffuseColor.g) * min(cf.z * 7., 1.) * exp(-to.y * to.y * 2.5);
+        outgoingLight = outgoingLight * mix(vec3(1.), vec3(1.1, .78, .47), amber) + vec3(.3, .1, .012) * amber;
       }
       ${wide ? `cf = texture2D(candleWide, (vCandle.xz - candleWideBox.xy) * candleWideBox.zw);
       if (cf.z > .002) {

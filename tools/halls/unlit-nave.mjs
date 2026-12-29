@@ -177,7 +177,7 @@ function vaults(make) {
     // its far wall, and the arches that stand along it
     const wall = (a, b, y0, y1, hole) => { const L = hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-t[1], 0, t[0]]; bond(g, { y0, y1, h: 0.95, len: 1.9, wild: 0.02, spans: (y) => (hole ? hole(y) : [[0, L]]), at: (u, y) => [[a[0] + t[0] * u, y, a[1] + t[1] * u], n] }); };
     wall([-28.4, 10.6], [-28.4, -21], 0, 16); wall([-28.4, -21], [-14, -21], 0, 20); 
-    for (const z of [6.5, 1.8, -2.9, -7.6, -12.3, -17]) { for (const dz of [-0.45, 0, 0.45]) g.at({ p: [-28.1, 0, z + dz] }, () => g.lathe([[0.3, 0], [dz ? 0.18 : 0.28, 0.4], [dz ? 0.18 : 0.28, 11.2], [0.4, 12]], { n: 6, ...D })); }
+    for (const z of [6.5, 1.8, -2.9, -7.6, -12.3, -17]) { for (const dz of [-0.45, 0, 0.45]) g.at({ p: [-28.1, 0, z + dz] }, () => g.lathe([[0.3, 0], [dz ? 0.18 : 0.28, 0.4], [dz ? 0.18 : 0.28, 11.2], [0.4, 12]], { n: 8, ...D, T: 4 })); }
     for (const z of [4.15, -0.55, -5.25, -9.95, -14.65]) { const A = pointed(1.8, 9.6, 0.6); for (const [k, r] of [[0, 0.3], [0.35, 0.22]]) sweep(g, times(15, (i) => { const [x, y, u, v] = A(i / 14); return [-28.1 + k * 0.4, y + v * k, z - x - u * k]; }), SQUARE(r, 0.4), { ...D, up: [1, 0, 0], cap: false, T: 2.4 }); }
     // steps to its altar
   }, { ...up, rays: 8 });
@@ -208,7 +208,7 @@ function vaults(make) {
     // the head of a fallen shaft, at the front
     { const [x, , z] = P3(2285, 1420, 10.1); g.at({ p: [x, 0.52, z], r: [0.05, -0.42, -0.2] }, () => { slab(g, [-0.62, 0, 0], [1.25, 0.82, 0.92], { bevel: 0.07, T: 2.4 }); g.at({ p: [0.1, 0.0, 0], r: [0, 0, -PI / 2] }, () => g.lathe([[0.5, -0.12], [0.62, -0.02], [0.6, 0.1], [0.5, 0.14]], { n: 18, ...D })); slab(g, [0.3, 0.02, 0], [0.34, 1.12, 1.16], { bevel: 0.07 }); slab(g, [0.56, 0.04, 0], [0.2, 1.26, 1.32], { bevel: 0.05 }); slab(g, [0.8, 0.06, 0], [0.28, 1.4, 1.48], { bevel: 0.07 }); }); }
     { const [x, , z] = P3(2068, 1375, 11.2); g.at({ p: [x, 0.22, z], r: [0.05, 0.5, 0.04] }, () => slab(g, [0, 0, 0], [0.72, 0.5, 0.56], { bevel: 0.07 })); }
-    grime(g, ([, y]) => (y < 3 ? 0.42 : 0.15 * clamp((y - 18) / 6)));
+    grime(g, ([, y]) => (y < 3 ? 0.24 : 0.15 * clamp((y - 18) / 6)));
   }, { ...up, rays: 8 });
 }
 export const HALLS = [screens, walls, vaults];

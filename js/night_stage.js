@@ -32,7 +32,7 @@ function illuminate(group) {
 
 // A long row of small lights would burn white if each of them lit the stones.
 const faint = { lampSpill: 0.4, lampTower: 0.3, lampFlank: 0.45, lampRuin: 0.6, lampNiche: 0.8, lampVigil: 0.34, lampDrift: 0.42, lampVotive: 0.8, lampBank: 0.75, lampArcade: 0.8, lampPortal: 0,
-  hallCandleSpire: 0.3, hallRail: 0, hallRailWax: 0.3, hallPostWax: 0.3, hallHeap: 0.4, hallHeapBig: 0.5, hallRun: 0, hallTable: 0.6, hallRack: 0.6, hallBay: 0.4, hallRuin: 0.4, hallStack: 0.4 };
+  hallCandleSpire: 0.3, hallFlowRailA: 0.4, hallFlowRailB: 0.4, hallFlowRailC: 0.4, hallFlowLongA: 0.4, hallFlowLongB: 0.4, hallFlowPost: 0.4, hallFlowFloor: 0.4, hallRail: 0, hallRailWax: 0.3, hallPostWax: 0.3, hallHeap: 0.4, hallHeapBig: 0.5, hallRun: 0, hallTable: 0.6, hallRack: 0.6, hallBay: 0.4, hallRuin: 0.4, hallStack: 0.4 };
 // From afar a flame is drawn larger than it is. In a crowd they would run together.
 const slight = { lampTower: 0.42, lampFlank: 0.55, lampVigil: 0.66, lampDrift: 0.7, lampVotive: 0.8, lampPortal: 0.8, lampCandelabra: 0.85, hallCandelabra: 0.85, hallCandleSpire: 0.6, hallRailWax: 0.72, hallPostWax: 0.75, hallHeap: 0.72, hallHeapBig: 0.8, hallRun: 0.7, hallRack: 0.8 };
 function sockets(w, data, { x, y, z, scale, yaw, scaleX }, dim = 1, far = 1) {

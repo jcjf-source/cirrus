@@ -93,17 +93,17 @@ export const HALLS = [(make) => {
   /* ---------- the spool: a sledge, two trestles, two bound wheels and the rope between them. It lies along x ---------- */
   make('halls', 'hallSpindleSpool', (g) => {
     const Y = 1.28, R = 1.06, X = 1.42, turn = { r: [0, 0, -PI / 2], p: [0, Y, 0] };
-    both((q) => { g.box([0, 0.14, q * 0.72], [4.1, 0.28, 0.3], { ...wood, bevel: 0.03 }); times(5, (i) => rivet(g, [(i - 2) * 0.85, 0.28, q * 0.72], [0, 1, 0], 0.05, 'iron')); }); for (const x of [-1.86, -0.7, 0.7, 1.86]) g.box([x, 0.2, 0], [0.24, 0.24, 1.8], { ...wood, bevel: 0.03, c: 0.5 });
+    both((q) => { g.box([0, 0.14, q * 0.72], [4.1, 0.28, 0.3], { tile: 'worn', T: 1, bevel: 0.03, c: [0.4, 0.29, 0.22] }); times(5, (i) => rivet(g, [(i - 2) * 0.85, 0.28, q * 0.72], [0, 1, 0], 0.05, 'iron')); }); for (const x of [-1.86, -0.7, 0.7, 1.86]) g.box([x, 0.2, 0], [0.24, 0.24, 1.8], { ...wood, bevel: 0.03, c: 0.5 });
     // the rope: a coil for each turn
     g.at(turn, () => {
       const N = 15, w = (2 * X - 0.16) / N, rows = []; times(N, (i) => { const a = -X + 0.08 + i * w, r = 0.8 + 0.05 * sin(i * 1.9) - (i === 0 || i === N - 1 ? 0.05 : 0); rows.push([r - 0.07, a, 'rope', 0.45], [r + 0.02, a + w * 0.22, 'rope', 1], [r + 0.02, a + w * 0.78, 'rope', 1]); }); rows.push([0.7, X - 0.08, 'rope', 0.45]);
-      g.lathe(rows.map(([r, y, , c]) => [r, y, 'rope', c]), { n: 20, tile: 'rope', T: 0.5, c: [0.78, 0.58, 0.44] });
-      both((s) => { g.lathe([[0, s * X - 0.07], [R, s * X - 0.07], [R, s * X - 0.07], [R + 0.03, s * X - 0.05], [R + 0.03, s * X + 0.09], [R - 0.13, s * X + 0.1], [R - 0.13, s * X + 0.1], [R - 0.14, s * X + 0.05]], { n: 28, ...iron, c: [2.6, 2.2, 1.9] }); g.lathe([[R - 0.13, s * X + 0.05], [0, s * X + 0.05]], { n: 28, ...wood, c: [2.4, 1.8, 1.4] }); g.lathe([[0.3, s * (X + 0.05) - 0.07], [0.3, s * (X + 0.05) + 0.07], [0.2, s * (X + 0.05) + 0.1]], { n: 12, ...iron }); });
+      g.lathe(rows.map(([r, y, , c]) => [r, y, 'rope', c]), { n: 20, tile: 'rope', T: 0.5, c: [0.8, 0.68, 0.78] });
+      both((s) => { g.lathe([[0, s * X - 0.07], [R, s * X - 0.07], [R, s * X - 0.07], [R + 0.03, s * X - 0.05], [R + 0.03, s * X + 0.09], [R - 0.13, s * X + 0.1], [R - 0.13, s * X + 0.1], [R - 0.14, s * X + 0.05]], { n: 28, tile: 'worn', T: 1, c: [0.62, 0.5, 0.42] }); g.lathe([[R - 0.13, s * X + 0.05], [0, s * X + 0.05]], { n: 28, tile: 'worn', T: 1, c: [0.66, 0.46, 0.33] }); g.lathe([[0.3, s * (X + 0.05) - 0.07], [0.3, s * (X + 0.05) + 0.07], [0.2, s * (X + 0.05) + 0.1]], { n: 12, ...iron }); });
       g.lathe([[0.1, -2.25], [0.1, 2.25], [0, 2.25]], { n: 10, ...iron, c: 1.8 });
     });
     both((s) => {
-      const x = s * (X + 0.11); times(8, (i) => { const a = (i / 8) * TAU; g.bar([x, Y + cos(a) * 0.24, sin(a) * 0.24], [x, Y + cos(a) * (R - 0.16), sin(a) * (R - 0.16)], 0.05, { ...wood, d: 0.07, c: 1.1 }); });
-      both((q) => { sweep(g, [[s * 1.86, 0.24, q * 0.66], [s * 1.86, Y + 0.12, q * 0.1]], SQUARE(0.24, 0.2), { ...wood, up: [1, 0, 0] }); rivet(g, [s * 1.98, 0.5, q * 0.56], [s, 0, 0], 0.06, 'iron'); }); g.box([s * 1.86, Y + 0.02, 0], [0.3, 0.36, 0.36], { ...iron, bevel: 0.05, c: 0.75 }); g.box([s * 1.86, 0.62, 0], [0.12, 0.12, 0.92], { ...iron, bevel: 0.02 });
+      const x = s * (X + 0.11); times(8, (i) => { const a = (i / 8) * TAU; g.bar([x, Y + cos(a) * 0.24, sin(a) * 0.24], [x, Y + cos(a) * (R - 0.16), sin(a) * (R - 0.16)], 0.05, { tile: 'worn', T: 1, d: 0.07, c: [0.34, 0.25, 0.2] }); });
+      both((q) => { sweep(g, [[s * 1.86, 0.24, q * 0.66], [s * 1.86, Y + 0.12, q * 0.1]], SQUARE(0.24, 0.2), { tile: 'worn', T: 1, up: [1, 0, 0], c: [0.48, 0.34, 0.26] }); rivet(g, [s * 1.98, 0.5, q * 0.56], [s, 0, 0], 0.06, 'iron'); }); g.box([s * 1.86, Y + 0.02, 0], [0.3, 0.36, 0.36], { ...iron, bevel: 0.05, c: 0.75 }); g.box([s * 1.86, 0.62, 0], [0.12, 0.12, 0.92], { ...iron, bevel: 0.02 });
     });
   }, o);
 
