@@ -1,0 +1,214 @@
+// The Unlit Nave, after concept-art/realms/03_thousand_lamps/stages/08_the_unlit_nave.jpg: the bronze screen with its porch, the bays and shafts of the
+// long walls, the columns before the tower, and what is left of the vault. What stands in one place only is made in the metres of the room itself,
+// through the painting's own camera, so that every rib runs along the pixels it is painted on.
+import { PI, TAU, abs, cos, cross, curve, dot, hypot, max, min, mix, sin, sub, unit } from '../propkit.mjs';
+import { SQUARE, both, clamp, plate, pointed, rivet, sweep, times, voussoirs } from '../propkit2.mjs';
+import { bond, grime, mould, slab, stack, warm } from '../props_lamps9.mjs';
+import { BZ, D, WD, baluster, storeys } from '../props_halls1.mjs';
+import { painted } from '../../js/hall_plan.js';
+
+const o = { reach: 0.9, deep: 0.45, rays: 10, origin: 'base' }, up = { ...o, ground: false }, bz = { ...BZ, c: 0.72 }, wood = { ...WD, c: 0.7 };
+const at = painted({ yh: 731, f: 1285, h: 5.6, at: [1493, 1007], yaw: -20 });
+const P3 = (u, v, Z) => { const [x, z] = at.away(u, Z); return [x, at.height(x, z, v), z]; };
+
+// a smooth shaft in long drums with a thin joint between them, on a moulded foot, under a carved head
+const shaft = (g, [x, y, z], r, h, { n = 12, head = r * 3.2 } = {}) => g.at({ p: [x, y, z] }, () => {
+  const a = r * 1.7, b = h - head, k = max(1, Math.round((b - a) / 1.75)), L = (b - a) / k;
+  g.lathe([[r * 1.6, 0], [r * 1.6, a * 0.35], [r * 1.3, a * 0.45], [r * 1.42, a * 0.62], [r * 1.36, a * 0.75], [r * 1.05, a * 0.86], [r, a]], { n, ...D, T: 2.4 });
+  times(k, (i) => g.at({ p: [0, a + i * L, 0] }, () => g.lathe([[r * 0.95, 0, 'dressed', 0.55], [r, 0.03], [r, L - 0.03], [r * 0.95, L, 'dressed', 0.55]], { n, ...D, T: 4.5, c: g.R(0.93, 1.03) })));
+  g.lathe([[r, b], [r * 1.18, b + head * 0.06], [r * 1.02, b + head * 0.13], [r * 1.06, b + head * 0.18, 'dressed', 0.8, 1], [r * 1.3, b + head * 0.45, 'dressed', 1, 1], [r * 1.2, b + head * 0.5, 'dressed', 0.7, 1], [r * 1.65, b + head * 0.76, 'dressed', 1.1, 1], [r * 1.4, b + head * 0.82, 'dressed', 0.7]], { n: n + (n % 2), ripple: 0.13, ...D, T: 2 });
+  g.box([0, h - head * 0.1, 0], [r * 3.5, head * 0.22, r * 3.5], { ...D, bevel: 0.03, T: 2 });
+});
+
+/* ---------- tracery: flat bars with their edges taken off ---------- */
+const BAR = (w, d) => [[-w * 0.24, d / 2], [w * 0.24, d / 2], [w / 2, 0], [w * 0.24, -d / 2], [-w * 0.24, -d / 2], [-w / 2, 0]];
+const line = (g, P, w, d = w * 1.6, m = bz, more) => sweep(g, P.map(([x, y, z = 0]) => [x, y, z]), w < 0.1 ? SQUARE(w, d) : BAR(w, d), { ...m, up: [0, 0, 1], cap: false, ...more });
+const ogive = (half, sp, h, x = 0, n = 12) => { const l = ((h / half) ** 2 - 1) / 2, A = pointed(half, sp, l, x); return times(n + 1, (i) => A(i / n).slice(0, 2)); };
+const loop = (x, y, R, n = 14) => times(n, (i) => [x + cos((i / n) * TAU) * R, y + sin((i / n) * TAU) * R]);
+// a ring with four leaves cut out of it
+const foil = (g, x, y, R, w = 0.09, turn = 0) => {
+  sweep(g, loop(x, y, R, R > 0.6 ? 16 : R > 0.35 ? 12 : 8).map((p) => [...p, 0]), w < 0.08 ? SQUARE(w, w * 2) : BAR(w, w * 1.8), { ...bz, up: [0, 0, 1], closed: true });
+  const r = R * 0.46, d = R * 0.47, Q = [], m = R > 0.35 ? 6 : 4; times(4, (k) => { const a = turn + (k * PI) / 2; times(m, (i) => { const b = a - 2.1 + (i / (m - 1)) * 4.2; Q.push([x + cos(a) * d + cos(b) * r * 0.86, y + sin(a) * d + sin(b) * r * 0.86, 0]); }); });
+  sweep(g, Q, SQUARE(w * 0.7, w * 1.3), { ...bz, up: [0, 0, 1], closed: true });
+};
+const mullion = (g, x, y0, cap, r) => { g.lathe([[r * 2, y0], [r * 1.9, y0 + 0.1], [r, y0 + 0.2], [r, cap - 0.2], [r * 1.9, cap - 0.06], [r * 2.1, cap]].map(([a, b]) => [a, b]), { n: 6, ...bz }); };
+const placed = (g, x, work) => g.at({ p: [x, 0, 0] }, work);
+// One light: four lancets, a leaf over each pair of them, a greater one over those. y0: its sill, cap: where the lancets begin to bend, top
+const light = (g, x, half, y0, cap, sp, top, { R = 0.5, n = 4, small = 0.24 } = {}) => placed(g, x, () => {
+  line(g, ogive(half, sp, top - sp, 0, 10), 0.17, 0.4); both((s) => line(g, [[s * half, y0], [s * half, sp]], 0.17, 0.4));
+  const w = (2 * half) / n; times(n - 1, (i) => placed(g, -half + (i + 1) * w, () => mullion(g, 0, y0, cap, 0.05)));
+  times(n, (i) => line(g, ogive(w / 2, cap, w * 0.82, -half + (i + 0.5) * w, 6), 0.07));
+  const h2 = half / 2, up2 = h2 * 1.75; if (n > 3) both((s) => { line(g, ogive(h2, cap, up2, s * h2, 8), 0.095); foil(g, s * h2, cap + up2 * 0.62, small, 0.06, PI / 4); });
+  foil(g, 0, top - R * 1.55, R, 0.1, 0); both((s) => foil(g, s * half * 0.5, cap + up2 + small * 0.75, small * 0.82, 0.05));
+  both((s) => foil(g, s * (half - 0.22), top - 0.24, 0.2, 0.05));
+});
+const band = (g, x, y, w, h, d = 0.42) => { g.box([x, y, 0], [w, h * 0.72, d * 0.8], { ...bz, faces: { '+z': 'frieze' }, bevel: 0.02 }); for (const s of [-1, 1]) g.box([x, y + s * h * 0.42, 0], [w, h * 0.17, d], { ...bz, bevel: 0.03 }); };
+const lily = (g, x, y, k = 1) => g.at({ p: [x, y, 0], s: k }, () => { g.lathe([[0.05, 0], [0.045, 0.34], [0.12, 0.38], [0.05, 0.44], [0.035, 0.6], [0.09, 0.72], [0, 0.95]], { n: 5, ...bz }); both((s) => { line(g, curve([[0, 0.32], [s * 0.2, 0.42], [s * 0.24, 0.58]], 3), 0.06, 0.08); line(g, curve([[0, 0.12], [s * 0.2, 0.3], [s * 0.4, 0.02]], 3), 0.07, 0.1); }); });
+
+function screens(make) {
+  // two lights below and two above, thirteen metres and a half to the cresting
+  make('halls', 'hallUnlitScreen', (g) => {
+    slab(g, [0, 0.75, 0], [6.6, 1.5, 0.95], { cuts: 4 }); slab(g, [0, 1.58, 0], [6.6, 0.18, 1.2], { cuts: 3 });
+    g.box([0, 1.86, 0], [6.6, 0.16, 0.42], { ...bz, bevel: 0.03 }); g.box([0, 2.6, 0], [6.6, 0.12, 0.42], { ...bz, bevel: 0.03 }); times(10, (i) => foil(g, (i - 4.5) * 0.65, 2.23, 0.29, 0.05, PI / 4));
+    both((s) => { light(g, s * 1.65, 1.45, 2.66, 5.25, 5.35, 7.48, { R: 0.5 }); light(g, s * 1.65, 1.45, 8.5, 10.35, 10.6, 12.95, { R: 0.58 }); });
+    band(g, 0, 7.98, 6.6, 0.9); band(g, 0, 13.35, 6.6, 0.72, 0.6);
+    for (const x of [-3.2, 0, 3.2]) { g.box([x, 7.4, 0.02], [0.24, 11.4, 0.5], { ...bz, bevel: 0.05 }); g.lathe([[0.09, 1.9], [0.09, 13]].map(([r, y]) => [r, y]), { n: 6, ...bz }); }
+    times(9, (i) => { const x = (i - 4) * 0.72; i === 4 ? g.at({ p: [0, 13.7, 0] }, () => { g.lathe([[0.1, 0], [0.09, 0.5], [0.26, 0.6], [0.1, 0.72], [0.12, 0.8], [0, 1.75]], { n: 6, ...bz }); both((s) => line(g, curve([[0, 0.3], [s * 0.2, 0.34], [s * 0.42, 0.02]], 3), 0.08, 0.1)); }) : lily(g, x, 13.68, 0.82); });
+    warm(g, (x, y) => clamp(1 - y / 5) * 0.8);
+  }, o);
+
+  // the porch between two posts: a pointed gate with its leaf standing open, a window over it, and a gable with a cross on top
+  make('halls', 'hallUnlitPorch', (g) => {
+    const X = 6.15;
+    both((s) => placed(g, s * X, () => {
+      slab(g, [0, 0.3, 0.1], [2.1, 0.6, 1.9]); g.box([0, 1.4, 0.1], [1.8, 1.6, 1.6], { ...bz, bevel: 0.05 }); both((k) => { g.box([k * 0.42, 1.4, 0.92], [0.66, 1.1, 0.05], { ...bz, c: 0.5, bevel: 0.03 }); }); slab(g, [0, 2.3, 0.12], [2.0, 0.24, 1.8]); g.box([0, 7.9, -0.1], [1.45, 11, 0.95], { ...bz, bevel: 0.08 });
+      both((k) => { g.lathe([[0.17, 2.4], [0.11, 2.7], [0.11, 5.2], [0.19, 5.4], [0.2, 5.55]], { n: 7, ...bz, T: 1 }); g.box([k * 0.62, 3.9, 0.45], [0.22, 3.0, 0.3], { ...bz, bevel: 0.05 }); });
+      g.box([0, 4.0, 0.36], [1.05, 3.2, 0.06], { ...bz, c: 0.3, bevel: 0 }); line(g, ogive(0.56, 5.35, 0.95).map(([x, y]) => [x, y, 0.62]), 0.18, 0.34); both((k) => line(g, [[k * 0.86, 5.45, 0.62], [0, 7.05, 0.62]], 0.16, 0.36)); g.at({ p: [0, 6.95, 0.62] }, () => g.lathe([[0.06, 0], [0.16, 0.2], [0.05, 0.3], [0.1, 0.42], [0, 0.6]], { n: 5, ...bz }));
+      g.box([0, 10.2, 0.42], [0.95, 5.4, 0.08], { ...bz, c: 0.56, bevel: 0.04 }); both((k) => g.box([k * 0.62, 10.2, 0.44], [0.16, 6, 0.2], { ...bz, bevel: 0.04 }));
+      for (const [y, h, w] of [[13.35, 0.16, 1.7], [13.75, 0.6, 1.5], [14.15, 0.2, 1.85]]) g.box([0, y, 0], [w, h, w * 0.75], { ...bz, bevel: 0.04, faces: h > 0.5 ? { '+z': 'frieze' } : {} });
+      g.box([0, 15.0, 0], [1.0, 1.6, 0.95], { ...bz, bevel: 0.05 }); g.box([0, 14.95, 0.5], [0.42, 1.0, 0.04], { ...bz, c: 0.35, bevel: 0 }); line(g, ogive(0.27, 15.3, 0.42).map(([x, y]) => [x, y, 0.52]), 0.08);
+      times(4, (q) => g.at({ r: [0, (q * PI) / 2, 0] }, () => both((k) => line(g, [[k * 0.62, 15.7, 0.5], [0, 16.7, 0.5]], 0.12, 0.2)))); g.at({ p: [0, 15.75, 0] }, () => { g.lathe([[0.66, 0], [0.5, 0.3], [0.07, 2.5], [0.17, 2.6], [0.06, 2.72], [0.15, 2.86], [0, 3.1]], { n: 4, turn: PI / 4, ...bz }); times(5, (j) => both((k) => { const r = 0.5 - j * 0.085; g.at({ p: [k * r * 0.8, 0.55 + j * 0.42, 0] }, () => g.lathe([[0, 0], [0.09, 0.06], [0, 0.16]], { n: 4, ...bz })); })); });
+    }));
+    // the gate: shafts in three orders, their arches, and the points that hang from the innermost one
+    for (const [h, w, d, z] of [[2.5, 0.2, 0.9, 0], [2.78, 0.2, 0.7, 0.16], [3.02, 0.16, 0.5, 0.3]]) line(g, ogive(h, 5.3, h === 2.5 ? 2.85 : h === 2.78 ? 3.25 : 3.55, 0, 16).map(([x, y]) => [x, y, z]), w, d);
+    both((s) => { for (const [x, z, r] of [[2.62, 0.3, 0.15], [3.0, 0.42, 0.15], [2.62, -0.25, 0.13]]) g.at({ p: [s * x, 0, z] }, () => g.lathe([[r * 2, 0], [r * 2, 0.5], [r * 1.5, 0.62], [r * 1.7, 0.72], [r, 0.85], [r, 4.75], [r * 1.3, 4.82], [r * 1.05, 4.9], [r * 1.9, 5.2], [r * 2.1, 5.34]], { n: 8, ...bz, T: 1.2 })); g.box([s * 2.8, 0.35, 0.1], [0.9, 0.7, 1.1], { ...bz, bevel: 0.04 }); });
+    times(9, (i) => { const P = ogive(2.42, 5.3, 2.75, 0, 10), p = P[i + 1], c = [0, 5.4], d = unit([c[0] - p[0], c[1] - p[1], 0]); g.at({ p: [p[0] + d[0] * 0.12, p[1] + d[1] * 0.12, 0] }, () => foil(g, 0, 0, 0.17, 0.07)); });
+    both((s) => line(g, curve([[s * 2.9, 6.6, 0.36], [s * 1.7, 8.3, 0.36], [s * 0.6, 9.4, 0.36], [0, 11.0, 0.36]], 4), 0.18, 0.3)); g.at({ p: [0, 10.9, 0.36] }, () => { g.lathe([[0.08, 0], [0.3, 0.16], [0.34, 0.3], [0.1, 0.42], [0.22, 0.55], [0, 0.9]], { n: 6, ...bz }); }); foil(g, 0, 9.3, 0.32, 0.07); plate(g, [[-0.9, 8.75], [0.9, 8.75], [0.2, 10.2], [-0.2, 10.2]], 0.1, 0.2, { ...bz, bevel: 0.02, c: 0.5 });
+    // beside it, one narrow light on either hand
+    both((s) => { const x = s * 4.3; g.box([x, 0.95, 0], [2.3, 1.9, 0.7], { ...bz, bevel: 0.05 }); both((k) => g.box([x + k * 0.52, 1.0, 0.36], [0.8, 1.2, 0.05], { ...bz, c: 0.5, bevel: 0.03 })); g.box([x, 1.95, 0], [2.4, 0.14, 0.8], { ...bz, bevel: 0.03 }); light(g, x, 0.95, 2.0, 5.2, 5.6, 7.45, { R: 0.3, n: 4, small: 0.17 }); });
+    band(g, -4.35, 7.98, 2.6, 0.9); band(g, 4.35, 7.98, 2.6, 0.9);
+    // the window: one great leaf, two lesser, eight lancets
+    line(g, ogive(5.0, 10.8, 5.1, 0, 20), 0.3, 0.7); line(g, ogive(4.62, 10.8, 4.6, 0, 18), 0.16, 0.5); both((s) => line(g, [[s * 5.0, 8.4], [s * 5.0, 10.8]], 0.3, 0.7)); foil(g, 0, 13.35, 1.28, 0.15, PI / 4);
+    both((s) => { line(g, ogive(2.35, 10.2, 2.75, s * 2.35, 14), 0.16, 0.4); foil(g, s * 2.35, 11.75, 0.72, 0.1); times(4, (i) => { const x = s * 2.35 + (i - 1.5) * 1.16; line(g, ogive(0.56, 10.1, 0.85, x, 8), 0.07); mullion(g, x - 0.58, 8.4, 10.1, 0.1); if (i === 3) mullion(g, x + 0.58, 8.4, 10.1, 0.1); }); });
+    // the gable
+    both((s) => { const A = [s * 5.75, 13.7], B = [0, 17.6]; line(g, [A, B], 0.62, 0.8); line(g, [[A[0], A[1] + 0.34, 0.1], [0, B[1] + 0.42, 0.1]], 0.16, 1.0); line(g, [[A[0] * 0.93, A[1] - 0.36, 0.1], [0, B[1] - 0.5, 0.1]], 0.12, 0.8); times(6, (i) => { const t = (i + 0.6) / 6.4; g.at({ p: [mix(A[0], 0, t), mix(A[1], B[1], t) + 0.46, 0], s: 0.95 }, () => { g.lathe([[0.07, 0], [0.06, 0.2], [0.24, 0.32], [0.26, 0.44], [0.08, 0.56], [0, 0.62]], { n: 6, ...bz }); }); }); times(10, (i) => { const t = (i + 0.5) / 10; rivet(g, [mix(A[0], 0, t), mix(A[1], B[1], t), 0.4], [0, 0, 1], 0.12, 'bronze'); }); });
+    both((s) => plate(g, [[s * 5.2, 13.2], [0, 16.9], [0, 16.05], [s * 2.3, 14.7], [s * 4.3, 12.6], [s * 5.2, 12.0]], -0.08, 0.08, { ...bz, bevel: 0.02, c: 0.62 }));
+    g.at({ p: [0, 17.95, 0] }, () => { g.lathe([[0.3, 0], [0.36, 0.14], [0.16, 0.3], [0.24, 0.42], [0.1, 0.6]], { n: 8, ...bz }); g.box([0, 1.7, 0], [0.2, 2.3, 0.2], { ...bz, bevel: 0.04 }); g.box([0, 1.9, 0], [1.5, 0.2, 0.2], { ...bz, bevel: 0.04 }); for (const [x, y] of [[-0.8, 1.9], [0.8, 1.9], [0, 2.9]]) g.at({ p: [x, y, 0] }, () => g.lathe([[0, -0.2], [0.2, 0], [0, 0.2]], { n: 6, ...bz })); });
+    // its leaf, swung in
+    g.at({ p: [2.42, 0, -0.2], r: [0, -2.2, 0] }, () => { g.at({ p: [-1.2, 0, 0] }, () => { both((s) => g.box([s * 1.12, 3.2, 0], [0.16, 6.2, 0.16], { ...bz, bevel: 0.03 })); line(g, ogive(1.12, 6.2, 1.5, 0, 10), 0.14, 0.16); g.box([0, 1.0, 0], [2.2, 1.7, 0.1], { ...bz, bevel: 0.03 }); foil(g, 0, 1.0, 0.55, 0.1); for (const y of [0.12, 1.95, 3.7]) g.box([0, y, 0], [2.2, 0.16, 0.16], { ...bz, bevel: 0.03 }); times(5, (i) => line(g, [[-0.74 + i * 0.37, 2.0], [-0.74 + i * 0.37, 3.7]], 0.05)); foil(g, 0, 5.6, 0.62, 0.08); foil(g, -0.55, 4.4, 0.36, 0.06); foil(g, 0.55, 4.4, 0.36, 0.06); times(4, (i) => line(g, ogive(0.27, 4.9, 0.5, -0.83 + i * 0.55, 6), 0.05)); }); });
+    warm(g, (x, y) => clamp(1 - y / 5) * 0.8);
+  }, o);
+}
+
+/* ---------- the walls ---------- */
+const soot = (g, y0, k = 0.28) => grime(g, ([, y]) => (y < 0.8 ? 0.2 : k * clamp((y - y0) / 8)));
+function walls(make) {
+  // One bay, five metres wide: a deep pointed arch, a walk behind a balustrade, and another arch over that
+  make('halls', 'hallUnlitBay', (g) => {
+    const W = 5, Z = 0.7; storeys(g, { W, Z, h: 0.72, len: 1.3, ring: 0.36, rail: false, L: [{ y: 0, half: 1.62, spring: 5.75, lean: 0.62 }, { y: 9.15, half: 1.72, spring: 12.3, lean: 0.55 }], top: 17.4, cornice: false });
+    for (const [h, l, r, z] of [[1.95, 0.62, 0.17, Z + 0.12], [2.2, 0.62, 0.15, Z + 0.24]]) { const A = pointed(h, 5.75, l); sweep(g, times(17, (i) => [...A(i / 16).slice(0, 2), z]), SQUARE(r, r), { ...D, up: [0, 0, 1], cap: false, T: 2.4 }); }
+    both((s) => { mould(g, [s * 2.06, 5.55, 0.12], [0.9, 1.5], [[0.05, 0.12], [0.14, 0.16]], { cuts: 1 }); for (const [x, z] of [[1.82, 0.86], [2.2, 0.98]]) shaft(g, [s * x, 0, z], 0.16, 5.6, { n: 8, head: 0.8 }); slab(g, [s * 2.02, 0.3, 0.75], [0.95, 0.6, 0.95]); });
+    slab(g, [0, 8.86, 0.75], [W, 0.2, 0.8], { cuts: 3 }); slab(g, [0, 9.1, 0.85], [W, 0.24, 1.1], { cuts: 3 }); slab(g, [0, 8.62, 0.72], [W, 0.16, 0.5], { cuts: 2 });
+    const z = 0.62; slab(g, [0, 9.42, z], [3.7, 0.16, 0.36]); times(8, (k) => baluster(g, ((k + 0.5) / 8 - 0.5) * 3.5, 9.5, z, 0.92, 7, 1.35)); slab(g, [0, 10.5, z], [3.8, 0.2, 0.42], { cuts: 2 });
+    soot(g, 9);
+  }, o);
+  // The shafts between two bays, all the way up to where the vault began
+  make('halls', 'hallUnlitPier', (g) => {
+    stack(g, [0, -0.5], [1.5, 1.3], 0, 13, { h: 0.66, len: 1, sides: '+x-x+z' });
+    slab(g, [0, 0.35, 0.35], [2.3, 0.7, 2.0]); slab(g, [0, 0.85, 0.35], [2.0, 0.3, 1.7]); for (const [x, z, r] of [[0, 0.62, 0.42], [-0.62, 0.28, 0.24], [0.62, 0.28, 0.24], [-0.86, -0.2, 0.17], [0.86, -0.2, 0.17]]) shaft(g, [x, 0.95, z], r, 12.2, { n: r > 0.4 ? 16 : 10, head: 1.25 });
+    mould(g, [0, 13.0, 0.3], [1.7, 1.5], [[0.08, 0.14], [0.22, 0.16], [0.34, 0.2]], { cuts: 1 }); soot(g, 7);
+  }, o);
+  // A column that stands alone on its block of stone
+  make('halls', 'hallUnlitColumn', (g) => {
+    slab(g, [0, 0.16, 0], [2.9, 0.32, 2.7], { cuts: 2 }); stack(g, [0, 0], [2.4, 2.2], 0.3, 1.45, { h: 0.55, len: 0.9 }); mould(g, [0, 1.45, 0], [2.3, 2.1], [[0.1, 0.12], [0.22, 0.16]], { cuts: 2 });
+    for (const [x, z, r] of [[0.4, 0.4, 0.45], [-0.4, 0.4, 0.45], [0.4, -0.4, 0.45], [-0.4, -0.4, 0.45]]) shaft(g, [x, 1.7, z], r, 12.4, { n: 14, head: 1.7 }); mould(g, [0, 13.75, 0], [2.1, 2.1], [[0.12, 0.16], [0.3, 0.22], [0.42, 0.26]], { cuts: 1 }); soot(g, 6, 0.36);
+  }, o);
+}
+
+/* ---------- the vault ---------- */
+// the arch over the whole of the screen, as it is painted: how high it stands over every place along the wall
+const GREAT = [[10.8, 11], [9.95, 13.3], [9.71, 13.74], [8.91, 15.42], [8.05, 16.86], [6.64, 18.46], [5.06, 19.68], [3.9, 20.33], [1.96, 21.09], [0.5, 21.46], [-1.07, 21.7], [-5, 22.7], [-9, 23.4], [-12, 23.3], [-13.99, 22.59], [-16.06, 21.01], [-18.04, 18.66], [-20.28, 15.35], [-20.9, 13.7], [-21.4, 11]];
+const along = (L, q) => { const s = L[0][0] > L.at(-1)[0] ? -1 : 1; let i = 1; while (i < L.length - 1 && (L[i][0] - q) * s < 0) i++; const [a, b] = [L[i - 1], L[i]]; return a[1] + ((b[1] - a[1]) * clamp((q - a[0]) / (b[0] - a[0]))); };
+const crown = (z) => along(GREAT, z), dome = (t) => 13.3 + 9.6 * Math.sqrt(max(0, 1 - min(1, abs(t)) ** 2.1));
+const CHOIR = (x, z) => max(crown(z), dome((x + 21.2) / 7.2)), NAVE = (x, z) => max(crown(z), dome((x + 0.75) / 13.25));
+// where the sight through a pixel meets that ceiling
+const meets = (u, v, roof, from) => { for (let Z = from; Z < 90; Z += 0.15) { const [x, y, z] = P3(u, v, Z); if (y >= roof(x, z)) return [x, y, z]; } return P3(u, v, 60); };
+const ROLL = (w, h) => [[-w * 0.5, h * 0.5], [w * 0.5, h * 0.5], [w * 0.5, 0], [w * 0.3, -h * 0.16], [w * 0.22, -h * 0.5], [-w * 0.22, -h * 0.5], [-w * 0.3, -h * 0.16], [-w * 0.5, 0]];
+const EYE = [at.eye.x, at.eye.y, at.eye.z];
+const rib = (g, P, w, h = w, c = 0.95) => sweep(g, P, ROLL(w, h), { ...D, T: 2.2, c, up: (i) => { const d = sub(P[i], EYE), l = hypot(d[0], d[2]); return unit([d[0] / l * 0.8, 0.8, d[2] / l * 0.8]); } });
+// one stone of the web, seen from below
+const course = (g, q, c = 0.82) => { let n = unit(cross(sub(q[1], q[0]), sub(q[3], q[0]))); if (dot(n, sub(EYE, q[0])) < 0) n = n.map((v) => -v); const l = g.R(0.5), uv = g.R() < 0.5 ? g.whole('block' + Math.floor(g.R(10)), [l, 0, l + 0.5, 1]) : g.patch('dressed', 0.8, 0.5, 3); g.quad(q, uv, { n, c: c * g.R(0.8, 1.08) }); };
+const shrink = (q, k = 0.03) => { const m = [0, 1, 2].map((i) => (q[0][i] + q[1][i] + q[2][i] + q[3][i]) / 4); return q.map((p) => p.map((v, i) => mix(v, m[i], k))); };
+// stones over a grid of places. keep(p): whether the vault still stands there
+const web = (g, rows, cols, f, keep = () => true, c = 0.82) => { for (let i = 0; i < rows; i++) for (let j = -1; j < cols; j++) { const s = (i % 2) * 0.5, a = clamp((j + s) / cols), b = clamp((j + 1 + s) / cols); if (b - a < 1e-3) continue; const q = [f(i / rows, a), f(i / rows, b), f((i + 1) / rows, b), f((i + 1) / rows, a)]; if (!keep(q.reduce((m, p) => p.map((v, k) => m[k] + v / 4), [0, 0, 0]))) continue; course(g, shrink(q), c); } };
+const seen = (p) => at.see(...p), path = (L, n = 5) => curve(L.map((q) => P3(...q)), n), even = (P, n) => { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + hypot(...sub(P[i], P[i - 1]))); return (t) => { const d = t * L.at(-1); let i = 1; while (i < P.length - 1 && L[i] < d) i++; const k = clamp((d - L[i - 1]) / (L[i] - L[i - 1] || 1)); return P[i].map((v, q) => mix(P[i - 1][q], v, k)); }; };
+const ruled = (g, A, B, rows, cols, keep, c, back = 0.12) => { const a = even(A), b = even(B); web(g, rows, cols, (s, t) => { const p = a(s), q = b(s), m = p.map((v, i) => mix(v, q[i], t)), d = unit(sub(m, EYE)), bow = back + 0.35 * sin(t * PI) * s; return m.map((v, i) => v + d[i] * bow + (i === 1 ? bow : 0)); }, keep, c); };
+// lumps of what broke, along an edge
+const rubble = (g, L, k = 0.6) => { for (const [u, v, Z, s = 1] of L) g.at({ p: P3(u, v, Z), r: [g.R(-0.4, 0.4), g.R(TAU), g.R(-0.4, 0.4)] }, () => slab(g, [0, 0, 0], [g.R(0.7, 1.2) * k * s, g.R(0.4, 0.7) * k * s, g.R(0.6, 1) * k * s], { bevel: 0.09, c: g.R(0.95, 1.25), T: 2.4 })); };
+const spread = (L, n, Z, s = 1) => times(n, (i) => { const t = (i / (n - 1)) * (L.length - 1), k = min(L.length - 2, Math.floor(t)); return [mix(L[k][0], L[k + 1][0], t - k), mix(L[k][1], L[k + 1][1], t - k), Z, s]; });
+// the edges of the hole, as columns by rows
+const HOLE1 = [[-40, 1010], [15, 1010], [26, 985], [40, 952], [62, 944], [90, 958]], HOLE2 = [[60, 940], [90, 955], [105, 1000], [130, 1008], [165, 1022], [200, 1046], [215, 1056], [236, 1074]], HOLE3 = [[1070, 236], [1110, 243], [1135, 226], [1160, 212], [1400, 100]];
+
+function vaults(make) {
+  // over the nave: the end that still hangs from the left wall, and the fans of ribs that have lost their crown
+  make('halls', 'hallUnlitVault', (g) => {
+    const G = curve(GREAT.slice(1, -1).map(([z, y]) => [-14, y, z]), 3), whole = (p) => { const [u, v] = seen(p); return u < along(HOLE1, v) && v < 330; };
+    for (const [L, w, d, c] of [[G.filter((p) => p[2] > -1), 0.62, 0.9, 1], [G.filter((p) => p[2] < -13.4), 0.62, 0.9, 1]]) { rib(g, L.map(([x, y, z]) => [x + 0.2, y, z]), w, d, c); rib(g, L.map(([x, y, z]) => [x + 0.75, y + 0.5, z * 1.0]), 0.36, 0.5, c * 0.95); }
+    web(g, 30, 16, (t, s) => { const x = -13.4 + s * 13, z = 11.4 - t * 15; return [x, NAVE(x, z) + 0.35, z]; }, whole);
+    // from the shafts at the left end of the screen
+    for (const L of [[[478, 245], [474, 160], [468, 60], [462, -30]], [[512, 245], [522, 170], [545, 90], [582, 10], [600, -20]], [[540, 250], [556, 170], [590, 90], [650, 25], [690, -15]]]) rib(g, curve(L.map(([u, v], i) => P3(u, v, 20.6 - [0, 0.2, 0.9, 1.6, 1.9][i])), 5), 0.46, 0.6);
+    rib(g, curve([[402, 5], [440, 80], [462, 170], [470, 240]].map(([u, v]) => P3(u, v, 20.2)), 5), 0.26, 0.4); web(g, 14, 8, (t, s) => P3(mix(mix(405, 470, t ** 0.7), mix(640, 520, t ** 0.7), s), mix(-20, 250, t), 21.3 + 0.8 * s), undefined, 0.7);
+    // and from the other end of it
+    const A = path([[1257, 500, 48.4], [1258, 420, 47.6], [1264, 320, 46.4], [1277, 240, 45.2], [1296, 165, 44]]), B = path([[1275, 500, 48.8], [1290, 420, 48], [1322, 340, 46.8], [1384, 252, 44.8], [1432, 212, 43.4], [1490, 180, 42.4]]), C = path([[1280, 490, 49.4], [1300, 410, 50], [1335, 350, 50.8], [1385, 310, 51.6], [1448, 284, 52.4]]);
+    rib(g, A, 0.55, 0.7); rib(g, B, 0.8, 1.0, 1.05); rib(g, C, 0.42, 0.55); const g2 = G.filter((p) => p[2] < -13.2).reverse(), jag = (L) => (p) => { const [u, v] = seen(p); return v > along(L, u); };
+    ruled(g, g2.map(([x, y, z]) => [x + 0.8, y + 0.3, z]), A, 17, 7, jag([[1150, 215], [1200, 182], [1250, 185], [1300, 178]])); ruled(g, A, B, 17, 9, jag([[1250, 185], [1320, 190], [1345, 235], [1390, 215], [1420, 200]])); ruled(g, B, C, 16, 9, jag([[1300, 200], [1398, 252], [1450, 288]]));
+    const E1 = path([[1343, 530, 56], [1350, 440, 55.4], [1368, 370, 54.8], [1412, 304, 54]]), F1 = path([[1352, 530, 56], [1372, 440, 55.5], [1405, 375, 54.6], [1445, 338, 53.6], [1482, 318, 52.8]]), H1 = path([[1358, 520, 57], [1378, 450, 58], [1412, 402, 59], [1470, 376, 60]]);
+    rib(g, E1, 0.42, 0.55); rib(g, F1, 0.6, 0.8); rib(g, H1, 0.36, 0.5); ruled(g, C, E1, 13, 6, jag([[1380, 300], [1440, 282]]), 0.74); ruled(g, E1, F1, 13, 6, jag([[1405, 290], [1470, 300]]), 0.76); ruled(g, F1, H1, 12, 6, undefined, 0.72);
+    const I1 = path([[1424, 545, 66], [1436, 470, 64], [1458, 415, 62], [1478, 384, 60]]), J1 = path([[1430, 545, 66], [1452, 480, 62], [1482, 430, 57], [1500, 412, 53]]); rib(g, I1, 0.42, 0.55); rib(g, J1, 0.6, 0.8); ruled(g, H1, I1, 11, 6, undefined, 0.7); ruled(g, I1, J1, 10, 4, undefined, 0.7);
+    rubble(g, [...spread([[1160, 192], [1185, 186], [1212, 190], [1240, 186], [1258, 178]], 9, 45.5, 1.5), ...spread([[1305, 190], [1322, 212], [1312, 232]], 6, 45, 1.2), ...spread([[1335, 240], [1372, 228]], 3, 46, 1.1), ...spread([[1395, 256], [1428, 276], [1470, 296]], 6, 50, 1.2), [948, 40, 30], [950, 88, 31, 0.8], [1005, 8, 30], [985, 22, 30]], 0.75);
+    // on the right they spring from every pair of shafts
+    const K = (L, z0, z1) => path(L.map(([u, v], i) => [u, v, mix(z0, z1, i / (L.length - 1))])), R1 = K([[2222, 285], [2212, 180], [2178, 80], [2128, 0], [2100, -30]], 22.4, 26), R2 = K([[2203, 290], [2186, 235], [2148, 160], [2068, 97], [1984, 80], [1950, 84]], 22.8, 28), R3 = K([[2150, 405], [2140, 330], [2112, 245], [2070, 170], [2050, 140]], 26, 28.5), R4 = K([[2140, 408], [2128, 350], [2098, 274], [2037, 197], [1963, 158], [1890, 147], [1832, 143]], 26.2, 31.5), R5 = K([[2106, 475], [2094, 390], [2062, 310], [2008, 252], [1940, 232]], 31, 36), R0 = K([[2312, 100], [2306, 50], [2296, -20]], 17.4, 17.8), R9 = K([[2342, 30], [2338, -20]], 17.4, 17.6), RA = K([[2190, 288], [2160, 210], [2100, 130], [2037, 100]], 23.2, 28.4);
+    for (const [P, w] of [[R1, 0.4], [R2, 0.5], [R3, 0.32], [R4, 0.52], [R5, 0.4], [R0, 0.42], [R9, 0.36]]) rib(g, P, w, w * 1.3);
+    ruled(g, R2, R1, 16, 8, jag([[1900, 70], [1965, 60], [2000, -20], [2200, -60]])); ruled(g, R4, R2, 16, 7, (p) => { const [u, v] = seen(p); return u > along([[60, 1950], [100, 1905], [160, 1895], [215, 1880]], v); }); ruled(g, R5, R4, 14, 7, (p) => seen(p)[0] > 1880); web(g, 10, 8, (t, s) => P3(mix(mix(2120, 2235, t), mix(2300, 2250, t), s), mix(-20, 270, t), 22.6 - 3.5 * s * (1 - t)), undefined, 0.7);
+    // the arch across the far end
+    const Q = path([[1908, 510, 53], [1914, 440, 53], [1936, 380, 53.4], [1986, 344, 54], [2028, 382, 55], [2058, 445, 56], [2074, 520, 56.5]]); rib(g, Q, 1.0, 1.4); rib(g, Q.map((p) => [p[0], p[1] + 0.8, p[2] - 0.6]), 0.5, 0.8); web(g, 5, 18, (t, s) => { const p = even(Q)(s); return [p[0], p[1] + 0.7 + t * 4.2, p[2] + 0.2]; }, (p) => seen(p)[1] > 250, 0.62);
+    rubble(g, [...spread([[1925, 92], [1900, 118], [1888, 150], [1902, 190], [1918, 210]], 9, 30.5, 1.1), ...spread([[1960, 62], [1975, 36], [1990, 14]], 5, 29, 1)], 0.7);
+    grime(g, ([, y]) => 0.2 * clamp((y - 20) / 5));
+  }, { ...up, rays: 8 });
+
+  // over the lit chapel: whole towards us, open to the night at its far end
+  make('halls', 'hallUnlitChoir', (g) => {
+    const lie = (L, w, back = 26, n = 4) => rib(g, curve(L.map(([u, v]) => meets(u, v, CHOIR, back)), n), w, w * 1.1), whole = (p) => { const [u, v] = seen(p); return (u < along(HOLE2, v) || v > along(HOLE3, u)); };
+    web(g, 44, 26, (t, s) => { const x = -14.1 - s * 14, z = 10.4 - t * 31; return [x, CHOIR(x, z) + 0.25, z]; }, whole, 0.9);
+    lie([[614, 142], [650, 122], [693, 116], [745, 128], [800, 150], [840, 160], [903, 196], [945, 233], [985, 278]], 0.42); lie([[640, 92], [690, 92], [740, 112], [762, 136]], 0.4); lie([[764, 140], [785, 162], [804, 202], [818, 260], [826, 330]], 0.4); lie([[590, 176], [624, 160], [668, 168], [714, 196], [766, 243], [803, 296], [830, 360]], 0.6); lie([[903, 88], [945, 158], [968, 212], [986, 262]], 0.4); lie([[580, 222], [614, 208], [650, 232], [676, 268], [690, 300]], 0.4);
+    { const p = meets(757, 138, CHOIR, 26); g.at({ p: [p[0], p[1] - 0.25, p[2]] }, () => g.lathe([[0, -0.3], [0.5, -0.24], [0.85, 0], [0.8, 0.2]], { n: 14, ripple: 0.08, ...D })); }
+    // a slender shaft behind the porch, and the arch that comes down from it
+    { const [x, , z] = P3(1072, 260, 50); shaft(g, [x, 0, z], 0.42, at.height(x, z, 238), { n: 10, head: 1.3 }); lie([[1082, 272], [1124, 294], [1166, 338], [1192, 380], [1206, 420], [1212, 470]], 0.7, 44); }
+    // its far wall, and the arches that stand along it
+    const wall = (a, b, y0, y1, hole) => { const L = hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-t[1], 0, t[0]]; bond(g, { y0, y1, h: 0.95, len: 1.9, wild: 0.02, spans: (y) => (hole ? hole(y) : [[0, L]]), at: (u, y) => [[a[0] + t[0] * u, y, a[1] + t[1] * u], n] }); };
+    wall([-28.4, 10.6], [-28.4, -21], 0, 16); wall([-28.4, -21], [-14, -21], 0, 20); 
+    for (const z of [6.5, 1.8, -2.9, -7.6, -12.3, -17]) { for (const dz of [-0.45, 0, 0.45]) g.at({ p: [-28.1, 0, z + dz] }, () => g.lathe([[0.3, 0], [dz ? 0.18 : 0.28, 0.4], [dz ? 0.18 : 0.28, 11.2], [0.4, 12]], { n: 6, ...D })); }
+    for (const z of [4.15, -0.55, -5.25, -9.95, -14.65]) { const A = pointed(1.8, 9.6, 0.6); for (const [k, r] of [[0, 0.3], [0.35, 0.22]]) sweep(g, times(15, (i) => { const [x, y, u, v] = A(i / 14); return [-28.1 + k * 0.4, y + v * k, z - x - u * k]; }), SQUARE(r, 0.4), { ...D, up: [1, 0, 0], cap: false, T: 2.4 }); }
+    // steps to its altar
+  }, { ...up, rays: 8 });
+
+  // what the fall has left before the tower: springers on the free columns, an arch between two of them, and the timbers of the roof
+  make('halls', 'hallUnlitRuin', (g) => {
+    const wz = (u) => 1 / mix(1 / 45, 1 / 58, (u - 1520) / 88), on = (u, v, d = 0) => { const p = P3(u, v, wz(u)); return [p[0] - 0.3 * d, p[1], p[2] - d]; };
+    // the wall over it: stones between its broken top and the arch
+    const TOP = [[1536, 262], [1552, 292], [1568, 300], [1582, 318], [1600, 336], [1616, 362], [1632, 380], [1644, 404]], LOW = [[1536, 460], [1546, 420], [1556, 390], [1572, 378], [1586, 386], [1600, 410], [1612, 440], [1644, 470]];
+    { const n = 12, m = 11; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const s = (j % 2) * 0.5, u0 = 1530 + (i + s) * 9.4, u1 = u0 + 9.2, um = (u0 + u1) / 2, t = along(TOP, um), b = along(LOW, um), v0 = 255 + j * 19.4, v1 = v0 + 19.2; if (v0 < t - 6 || v1 > b + 8 || u1 > 1650) continue; const q = [on(u0, v1), on(u1, v1), on(u1, v0), on(u0, v0)], c = g.R(0.95, 1.25), B = q.map((p) => [p[0] - 0.55, p[1], p[2] - 1.3]); const N = unit(cross(sub(q[1], q[0]), sub(q[3], q[0]))), uv = g.whole('block' + Math.floor(g.R(10))); g.quad(shrink(q, 0.02), uv, { n: N, c }); g.quad([q[3], q[2], B[2], B[3]], g.patch('dressed', 0.8, 1, 3), { c: c * 1.05 }); g.quad([B[0], B[3], q[3], q[0]], g.patch('dressed', 0.8, 1, 3), { c: c * 0.9 }); g.quad([q[1], q[2], B[2], B[1]], g.patch('dressed', 0.8, 1, 3), { c: c * 0.8 }); } }
+    const ARC = [[1544, 480], [1547, 425], [1558, 392], [1575, 379], [1592, 394], [1606, 432], [1613, 485], [1616, 528]]; for (const [d, w] of [[0, 0.5], [0.6, 0.6], [1.2, 0.5]]) rib(g, curve(ARC.map(([u, v]) => on(u + d * 0, v, d)), 4), w, 0.7, 1.05); for (const k of [1, 2]) rib(g, curve(ARC.map(([u, v]) => on(u - 0, v, -0.2 * k)), 4).map((p) => [p[0], p[1] - 0.22 * k, p[2]]), 0.2, 0.24);
+    { const S = curve(ARC.map(([u, v]) => on(u, v)), 4), B = S.map((p) => [p[0] - 0.55, p[1], p[2] - 1.5]); ruled(g, S, B, 14, 2, undefined, 0.9, 0); }
+    // the broken end of it over the nearer column, stone on stone
+    for (const [u, v, w, h, y] of [[1508, 442, 62, 40, 0.05], [1506, 408, 54, 34, -0.1], [1510, 378, 66, 32, 0.1], [1514, 350, 62, 30, -0.12], [1516, 322, 58, 30, 0.08], [1520, 296, 50, 28, -0.1], [1522, 274, 34, 22, 0.2]]) { const p = P3(u, v, 45), m = 45 / at.f; g.at({ p, r: [0, y + 0.3, 0] }, () => slab(g, [0, 0, 0], [w * m, h * m, 2.0], { bevel: 0.12, c: v < 420 ? 1.3 : 1, T: 2.4 })); }
+    for (const [u, v] of [[1492, 392], [1498, 366], [1490, 340], [1500, 312], [1530, 338], [1536, 306]]) g.at({ p: P3(u, v, 43.8), r: [g.R(-0.3, 0.3), g.R(-0.6, 0.6), g.R(-0.4, 0.4)] }, () => slab(g, [0, 0, 0], [g.R(0.6, 1.1), g.R(0.4, 0.8), 0.8], { bevel: 0.13, c: 1.3 }));
+    // ribs that rise from the capitals and end in the air
+    const flute = (u, v, Z, L) => { for (const [du, w, lean, top] of L) { const a = P3(u + du, v, Z), b = P3(u + du * 1.08 + lean * 0.3, mix(v, top, 0.55), Z), c = P3(u + du * 1.2 + lean, top, Z); sweep(g, curve([a, b, c], 4), ROLL(w, w * 1.2), { ...D, T: 2, up: unit([a[0] - EYE[0], 0.1, a[2] - EYE[2]]), c: 1 }); } };
+    flute(1520, 474, 44.6, [[-24, 0.55, -8, 408], [-12, 0.6, -5, 404], [2, 0.6, 0, 400], [16, 0.6, 4, 396], [27, 0.55, 8, 392]]); flute(1615, 530, 57.2, [[-12, 0.6, -2, 470], [0, 0.7, 6, 452], [12, 0.7, 22, 448], [22, 0.7, 36, 446]]); { const p = P3(1640, 446, 57); g.at({ p, r: [0, 0.3, -0.5] }, () => slab(g, [0, 0, 0], [2.4, 0.5, 2.0], { bevel: 0.1, c: 1.1 })); }
+    flute(1858, 434, 41, [[-24, 0.5, -12, 372], [-12, 0.55, -10, 340], [2, 0.6, -4, 330], [16, 0.6, 0, 330], [28, 0.6, 2, 330]]);
+    for (const [u, v, w, h, y] of [[1862, 404, 60, 44, 0.05], [1864, 366, 58, 36, -0.1], [1866, 334, 62, 34, 0.12], [1872, 306, 62, 32, -0.08], [1878, 278, 66, 30, 0.1], [1888, 252, 56, 28, -0.12], [1900, 228, 52, 30, 0.15], [1912, 202, 52, 30, -0.1], [1920, 176, 44, 30, 0.1]]) { const Z = v < 260 ? 38 : 41, p = P3(u, v, Z), m = Z / at.f; g.at({ p, r: [0, y - 0.35, g.R(-0.05, 0.05)] }, () => slab(g, [0, 0, 0], [w * m, h * m, 2.0], { bevel: 0.13, c: v < 330 ? 1.2 : 0.95, T: 2.4 })); }
+    for (const [u, v] of [[1838, 352], [1846, 318], [1850, 286], [1866, 256], [1880, 226], [1898, 196]]) g.at({ p: P3(u, v, 39), r: [g.R(-0.3, 0.3), g.R(-0.6, 0.6), g.R(-0.4, 0.4)] }, () => slab(g, [0, 0, 0], [g.R(0.6, 1), g.R(0.4, 0.7), 0.8], { bevel: 0.13, c: 1.25 }));
+    // timbers: from pixel to pixel, how wide, how far
+    const beam = (u0, v0, u1, v1, w, Z0, Z1 = Z0, more = 1) => { const a = P3(u0, v0, Z0), b = P3(u1, v1, Z1), k = (w * Z0) / at.f, dir = unit(sub(b, a)); sweep(g, [a, ...times(3, (i) => a.map((v, q) => mix(v, b[q], (i + 1) / 4) + (q === 1 ? g.R(-0.06, 0.06) : 0))), b], SQUARE(k, k * more), { ...wood, up: [0, 0.3, -1] }); for (const [p, s] of [[a, -1], [b, 1]]) times(3, (i) => { const j = (i - 1) * k * 0.3, q = [p[0] + j * 0.4, p[1] + j, p[2] + 0.1 * i]; sweep(g, [add3(q, dir, -s * 0.2), add3(q, dir, s * g.R(0.3, 1.0) * min(1.2, k * 2))], SQUARE(k * 0.3, k * 0.4), { ...wood, up: [0, 0.3, -1], size: (t) => (s > 0 ? 1.1 - t : 0.2 + t) }); }); }, add3 = (a, d, k) => a.map((v, i) => v + d[i] * k);
+    for (const b of [[1172, 146, 1306, 62, 15, 38], [1306, 62, 1400, 2, 15, 38], [956, 92, 1124, 4, 13, 33], [1288, 50, 1358, 158, 18, 37], [1252, -8, 1290, 52, 18, 37], [1340, -6, 1416, 120, 13, 38], [1032, 12, 1205, 160, 13, 36], [1214, 20, 1275, 132, 13, 39], [1190, 140, 1240, 188, 7, 39], [1330, 152, 1392, 220, 11, 42], [1358, 176, 1416, 146, 10, 41], [1322, 214, 1398, 172, 9, 42.5], [1412, 166, 1492, 272, 10, 43], [1420, 272, 1508, 226, 9, 46], [1442, 292, 1540, 229, 9, 45], [1510, 228, 1532, 276, 10, 46], [1532, 276, 1572, 314, 10, 46], [1522, 286, 1580, 258, 10, 47], [1568, 326, 1616, 302, 9, 49], [1570, 332, 1616, 314, 6, 48.6], [1434, 196, 1492, 172, 13, 42.2], [1424, 186, 1452, 178, 8, 42], [1300, 190, 1316, 158, 9, 44], [1296, 186, 1300, 154, 8, 44.4],
+      [1752, 26, 1792, -4, 16, 30], [1863, -10, 1874, 78, 15, 30], [1828, 48, 1966, 36, 14, 30.4], [1885, 108, 1890, 212, 10, 32], [1824, 208, 1888, 194, 10, 33], [1846, 221, 1920, 210, 9, 33.4], [1840, 124, 1884, 122, 14, 32], [1820, 130, 1850, 140, 9, 32], [1100, 190, 1140, 175, 10, 34], [1078, 262, 1084, 150, 9, 36], [1122, 262, 1128, 160, 10, 36], [1092, 180, 1130, 160, 10, 36], [1096, 170, 1118, 196, 6, 36], [1090, 100, 1165, 60, 8, 36]]) beam(...b);
+    // boards still nailed across them
+    times(9, (i) => { const v = 6 + i * 15, u0 = 1235 + max(0, i - 3) * 14 - g.R(26), u1 = 1392 - i * 9 + g.R(-14, 14), a = P3(u0, v + 22, 40), b = P3(u1, v - 14, 40); sweep(g, [a, b], SQUARE(0.44, 0.07), { ...wood, c: 0.5, up: [0, 0.3, -1] }); }); times(5, (i) => beam(1410 + i * 0, -8 + i * 2, 1420, 2, 5, 40)); g.box(P3(1950, 14, 31.4), [1.6, 1.6, 1.4], { ...wood, c: 0.45 });
+    // the head of a fallen shaft, at the front
+    { const [x, , z] = P3(2285, 1420, 10.1); g.at({ p: [x, 0.52, z], r: [0.05, -0.42, -0.2] }, () => { slab(g, [-0.62, 0, 0], [1.25, 0.82, 0.92], { bevel: 0.07, T: 2.4 }); g.at({ p: [0.1, 0.0, 0], r: [0, 0, -PI / 2] }, () => g.lathe([[0.5, -0.12], [0.62, -0.02], [0.6, 0.1], [0.5, 0.14]], { n: 18, ...D })); slab(g, [0.3, 0.02, 0], [0.34, 1.12, 1.16], { bevel: 0.07 }); slab(g, [0.56, 0.04, 0], [0.2, 1.26, 1.32], { bevel: 0.05 }); slab(g, [0.8, 0.06, 0], [0.28, 1.4, 1.48], { bevel: 0.07 }); }); }
+    { const [x, , z] = P3(2068, 1375, 11.2); g.at({ p: [x, 0.22, z], r: [0.05, 0.5, 0.04] }, () => slab(g, [0, 0, 0], [0.72, 0.5, 0.56], { bevel: 0.07 })); }
+    grime(g, ([, y]) => (y < 3 ? 0.42 : 0.15 * clamp((y - 18) / 6)));
+  }, { ...up, rays: 8 });
+}
+export const HALLS = [screens, walls, vaults];

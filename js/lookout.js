@@ -1,4 +1,5 @@
 import { T } from './gfx.js';
+import { hole } from './props.js';
 
 // Only the walking tour can orbit the hero. Movement and rolls still take
 // their direction from the screen, including keys held while turning.
@@ -72,6 +73,7 @@ export function lookout(g, ui, button, hint, changed) {
     distance = null;
     active = on;
     if (!on && g.cam.view) g.cam.clearViewOffset();
+    hole.value.set(1, 0.88, 0);
     button.setAttribute('aria-pressed', on);
     view.classList.toggle('looking', on);
     if (on) hint(ui.i.touch
@@ -146,7 +148,10 @@ export function lookout(g, ui, button, hint, changed) {
       // At a low angle, place the player below the centre of the frame
       // to leave room for the spires, wings and beacon at the horizon.
       const { x, z } = g.p, rise = g.rise || 0;
-      const target = sightDistance(g.p, g.world.screens, radius, yaw, pitch);
+      // In a painted stage the masonry opens round the hero, and the camera need not come in
+      const open = !!hall()?.shot;
+      hole.value.set(open ? 1 + 1.3 * (1 - mix) : 1, open ? 0.88 + 0.1 * (1 - mix) : 0.88, open ? rise : 0);
+      const target = sightDistance(g.p, open ? null : g.world.screens, radius, yaw, pitch);
       const t = g.rt || 0;
       if (distance == null) distance = target;
       else distance += (target - distance) * (1 - Math.exp(-(target < distance ? 23 : 7) * (t - last)));

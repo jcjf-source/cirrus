@@ -1,8 +1,8 @@
 // Everything that is not ground: the sky, the sun or moon, the sea of cloud, and the banks that drift between the islands.
 // The clouds themselves are painted once, by js/cloudscape.js. Here they are only coloured, moved and laid over one another.
-import { NOISE } from './fxkit.js';
 import { NOLIFT } from './lift.js';
 import { T, TAU, rng, angDiff } from './gfx.js';
+import { NOISE } from './fxkit.js';
 import { PANO, HIGH, seaTile, puffSheet, skyPicture, bakeSea, bakePuffs, bakeSky } from './cloudscape.js';
 
 // a bright sky is a good deal brighter than white paper
@@ -242,10 +242,15 @@ const quads = (n, put, m, order) => {
   clouds = (pal, time, rich, more) =>
     soft({
       vertexShader: NOLIFT + UPRIGHT,
-      defines: { ...flags(pal), ...more },
-      uniforms: { ...paints(pal), n: { value: puffSheet(rich).texture }, t: time },
-      fragmentShader: `varying vec2 u; varying vec3 k,w; uniform sampler2D n; uniform float t; ${PAINT}
-      void main(){ vec4 d=texture2D(n,u); float a=d.a*k.y*k.z*smoothstep(${SEA.toFixed(1)},${(SEA + 7).toFixed(1)},w.y); if(a<.006) discard; vec3 V=w-cameraPosition; float D=length(V); V/=D; float near=max(dot(V,G),0.), open=openAt(V,w,t);
+      defines: { ...flags(pal), ...more, ...(pal.style === 'hall' && { WISP: 1 }) },
+      uniforms: { ...paints(pal), N: NOISE, n: { value: puffSheet(rich).texture }, t: time },
+      fragmentShader: `varying vec2 u; varying vec3 k,w; uniform sampler2D n,N; uniform float t; ${PAINT}
+      void main(){ vec4 d=texture2D(n,u);
+        #ifdef WISP
+          // torn by the wind: no scalloped edge, long rags that thin out into the night
+          { vec2 q=vec2(w.x+w.z*.7,w.y*2.1)*.0062+k.x*7.; q.x+=t*.0004; float z=texture2D(N,q).r*.55+texture2D(N,q*2.7+.3).r*.3+texture2D(N,q*7.1).g*.15; vec2 m=u*vec2(4.,2.); m=abs(fract(m)*2.-1.); d.a=smoothstep(.34,1.05,d.a*.62+z*.72)*d.a*(1.-m.x*m.x*m.x)*.8; d.g=mix(d.g,z*1.2,.55); d.r*=.5+z*.6; }
+        #endif
+        float a=d.a*k.y*k.z*smoothstep(${SEA.toFixed(1)},${(SEA + 7).toFixed(1)},w.y); if(a<.006) discard; vec3 V=w-cameraPosition; float D=length(V); V/=D; float near=max(dot(V,G),0.), open=openAt(V,w,t);
         // thin at its edge, where the sun behind it comes through
         float S=d.r*d.r*(.16+1.1*open)+(1.-d.a)*near*near*.8*open; vec3 c=cloudAt(S,d.g*d.g);
         #ifdef HEAP
