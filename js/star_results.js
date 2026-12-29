@@ -1,9 +1,11 @@
 // Summaries use only the attempt. Looking at yesterday’s loadout with a
 // different set of stars today must never reinterpret an earlier result.
 import { TALENTS } from './stars.js';
+import { SKILLS, skillsFor } from './data.js';
 import { starCount, starCrest } from './star_preview.js';
 import { keystones, starRows } from './star_record.js';
 import { bowText } from './hunting_skills.js';
+import { bellText } from './penitent_skills.js';
 
 const n = value => Math.round(value).toLocaleString('en-GB');
 const seconds = value => value > 0 && value < 0.05 ? '<0.1s' : Number(value.toFixed(1)) + 's';
@@ -19,18 +21,27 @@ export const starMetrics = {
   pK: x => [[TALENTS.hK.st.quiver ? 'Third shot damage' : 'Third swing damage', n(x.damage)], ['Hits including echoes', n(x.heavy)]],
   eK: x => [['Damage below 60%', n(x.damage)], ['Boosted hits', n(x.boosted)], ['Hits softened', n(x.softened)]],
   eK2: x => TALENTS.hK.st.quiver ? [['Royal Hunt cooldown saved', seconds(x.saved)], ['Royal Hunts started', n(x.casts)]] :
+    TALENTS.dK.st.fourth ? [['Vespers cooldown saved', seconds(x.saved)], ['Vespers started', n(x.casts)]] :
     [['Nightfall cooldown saved', seconds(x.saved)], ['Nightfalls started', n(x.casts)]],
   bK: x => [['Life spent', amount(x.paid)], ['Skill damage', n(x.damage)]],
   bK2: x => [['Bleeds consumed', n(x.bleeds)], ['Burst damage', n(x.damage)]],
   wK: x => TALENTS.hK.st.quiver ? [['Damage during Focus', n(x.loud)], ['Damage outside Focus', n(x.quiet)], ['Focus extended', seconds(x.extended)]] :
+    TALENTS.dK.st.fourth ? [['Damage during Fervour', n(x.loud)], ['Damage outside Fervour', n(x.quiet)], ['Fervour extended', seconds(x.extended)]] :
     [['Damage in Roar', n(x.loud)], ['Damage in silence', n(x.quiet)], ['Roar extended', seconds(x.extended)]],
-  wK2: x => [[TALENTS.hK.st.quiver ? 'Focus granted' : 'Roar granted', seconds(x.granted)], ['Drinks', n(x.drinks)]],
+  wK2: x => [[TALENTS.hK.st.quiver ? 'Focus granted' : TALENTS.dK.st.fourth ? 'Fervour granted' : 'Roar granted', seconds(x.granted)], ['Drinks', n(x.drinks)]],
   dK: x => 'calls' in x ? [['Recalls to the feather', n(x.calls)], ['Feather hits', n(x.hits)], ['Damage on the way to the feather', n(x.damage)]] :
+    'voices' in x ? [['Souls spent', n(x.voices)], ['Echoes landed', n(x.hits)], ['Echo damage', n(x.damage)]] :
     [['Damage dealt', n(x.damage)], ['Life lost to hits', n(x.lost)]],
   dK2: x => [['Dodges refunded', n(x.charges)], ['Skill recovery saved', seconds(x.saved)]],
 };
 
 function advice(k, x) {
+  if (TALENTS.dK.st.fourth) {
+    if (k === 'dK') return !x.hits && 'Land a heavy bell swing before spending souls. Keep a foe close enough for the fourth mask to strike.';
+    if (k === 'eK2') return !x.saved && 'Ring Vespers before spending Umbra on Last Rites or Pallbearer.';
+    if (k === 'bK2') return !x.bleeds && 'Curse a bleeding foe with False Witness while the wound is fresh.';
+    if (k === 'wK') return x.quiet > x.loud && 'Try Blood Tithe before your hardest hits. Kills and perfect dodges extend Fervour.';
+  }
   if (TALENTS.hK.st.quiver) {
     if (k === 'dK') return !x.hits && 'Plant arrows beyond your quarry. Stand in line with it, use Phantom Step, then Recall within two seconds.';
     if (k === 'hK') return !x.hits && 'Fire at least four ordinary arrows before Recall. Land the oldest arrows beyond your target.';
@@ -56,7 +67,7 @@ function advice(k, x) {
 
 export function lastStarResult(history, key) {
   for (const r of history) {
-    if (r.result === 'live') continue;
+    if (r.result === 'live' || (r.profile?.job && skillsFor(r.profile) !== SKILLS)) continue;
     const data = starRows(r)[key];
     if (!data) continue;
     const [label, value] = starMetrics[key](data)[0];
@@ -78,16 +89,18 @@ function ideas(picks, playable) {
     </section>`).join('')}</div></div>`;
 }
 
-export function starResults(r, against, currentLabel = 'Attempt', otherLabel = 'Other', picks = [], playable = false) {
+export function starResults(r, against, currentLabel = 'Attempt', otherLabel = 'Other', picks = [], playable = false, name = '') {
   const current = starRows(r), prior = starRows(against);
   const keys = [...Object.keys(current), ...keystones.filter(k => !current[k] && prior[k])];
   const suggestions = ideas(picks, playable);
-  if (!keys.length) return suggestions || '<p class="report-empty">No keystones used. Choose another attempt to see its effects.</p>';
+  if (!keys.length) return name ? `<div class="report-keystones"><h3>${name}</h3>
+    <p class="report-empty">No keystones used.</p></div>${suggestions}` :
+    suggestions || '<p class="report-empty">No keystones used. Choose another attempt to see its effects.</p>';
   const card = k => {
     const x = current[k], y = prior[k];
     const rows = starMetrics[k](x || y), comparison = y && starMetrics[k](y);
     const text = x && advice(k, x);
-    const tip = text && TALENTS.hK.st.quiver ? bowText(text) : text;
+    const tip = text && (TALENTS.hK.st.quiver ? bowText(text) : TALENTS.dK.st.fourth ? bellText(text) : text);
     return `<section class="star-performance" data-result="${k}">
       <div class="key-heading">
         <img src="${starCrest(k)}" alt="" draggable="false">
@@ -101,7 +114,7 @@ export function starResults(r, against, currentLabel = 'Attempt', otherLabel = '
     </section>`;
   };
   return `<div class="report-keystones">
-    <h3>Keystones</h3>
+    <h3>${name || 'Keystones'}</h3>
     <p>Damage shows what landed while a keystone applied. Several stars can affect one hit.${against ? ' A dash means the star was absent.' : ''}</p>
     <div class="key-grid">${keys.map(card).join('')}</div>
     <p class="report-foot">Only the time actually restored counts, across all affected skills. A blow that kills outright ignores damage reduction. Switching stars during a fight keeps the earlier results.</p>

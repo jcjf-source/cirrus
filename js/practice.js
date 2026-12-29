@@ -1,8 +1,12 @@
 // A throwaway crew. The selected boss can be previewed even if the real crew has never met it.
-import { BAG_SIZE, SLOTS, SETS, MYTHICS, makeItem, itemLevel, referenceMythic, referenceRare, affixRange } from './items.js';
+import { BAG_SIZE, SLOTS, SETS, REALM_SETS, MYTHICS, makeItem, itemLevel, referenceMythic, referenceRare, affixRange } from './items.js';
 import { NODES, voyage, threatLevel } from './atlas.js';
 import { FRAGMENTS } from './fragments.js';
-import { FOES, selectClass } from './data.js';
+import { FOES, LEVEL_CAP, selectClass } from './data.js';
+import { pathSet } from './set_catalogue.js';
+import { initialLab, labSheet } from './lab_model.js';
+import { labVoyage } from './lab_targets.js';
+import { jobForPath } from './paths.js';
 import { DRILLS } from './shelf.js';
 import { ORCHARD_DRILLS } from './orchard.js';
 import { LAMP_DRILLS } from './lamplit.js';
@@ -32,12 +36,26 @@ export const CHAIN_YARD = [
   ['votary', -2.35, -.55], ['votary', 0, -.55], ['votary', 2.35, -.55],
   ['keeper', -2.55, -3.55], ['usher', 2.55, -3.55, 'quick'],
 ];
+// A practice opponent for learning a path after a one-wave Yard has
+// become too short. Keep the packs in the same encounter so cooldowns,
+// marks, resources and the combat report carry across the three rounds.
+export const TRAINING_ROUNDS = [
+  { name: 'Hold the line', foes: [
+    ['votary', -2.4, -.5], ['votary', 0, -.5], ['votary', 2.4, -.5], ['keeper', 0, -4],
+  ] },
+  { name: 'Watch the flanks', foes: [
+    ['keeper', -5, -1], ['keeper', 5, -1], ['votary', -3, 2], ['votary', 3, 2],
+  ] },
+  { name: 'Break the guard', foes: [
+    ['usher', 0, -3.5, 'quick'], ['keeper', -3.4, -1], ['keeper', 3.4, -1],
+  ] },
+];
 export const PACKS = {
   ...DRILLS, ...ORCHARD_DRILLS, ...LAMP_DRILLS, ...STAIR_DRILLS,
-  yard: { votary: 3, keeper: 1, usher: 1 },
+  rounds: { votary: 5, keeper: 5, usher: 1 }, yard: { votary: 3, keeper: 1, usher: 1 },
   ...Object.fromEntries([...pairs].map(([id, kind]) => [id, { [kind]: 2 }])),
 };
-const CROWDS = { yard: 'The Chain Yard', trellis: 'The Trellis', fountain: 'Fountain Court', waxworks: 'Waxworks', rehearsal: 'The Rehearsal' };
+const CROWDS = { rounds: 'The Proving Ring', yard: 'The Chain Yard', trellis: 'The Trellis', fountain: 'Fountain Court', waxworks: 'Waxworks', rehearsal: 'The Rehearsal' };
 export function packName(id) {
   if (!Object.hasOwn(PACKS, id)) return;
   const kind = championKind(id);
@@ -59,27 +77,39 @@ export function drillVoyage(chart, hero, tier, drill) {
   return { ...voyage(chart, hero, site, tier, false), length: 0, omens: [], drill };
 }
 
-export const PRACTICE_MAX = 40;
+export const PRACTICE_MAX = LEVEL_CAP;
 export const practiceLevel = level => Number.isInteger(level) && level > 0 && level <= PRACTICE_MAX ? level : 0;
 export function practiceCrew(target, params = new URLSearchParams()) {
-  const school = target === 'chains' ? 'gaoler' : ['gaoler','falconer','marksman'].includes(target) ? target : '';
-  const demo = target === 'huntsman' || !!school;
-  const job = demo || params.get('class') === 'huntsman' ? 'huntsman' : 'gladiator';
-  if (demo) target = school === 'gaoler' || school === 'falconer' ? 'yard' : 'pascal';
+  const lab = target === 'lab';
+  const outfit = pathSet(target);
+  const school = outfit?.path || (target === 'chains' ? 'gaoler' : jobForPath(target) ? target : '');
+  const demo = target === 'huntsman' || target === 'penitent' || !!school;
+  const requested = lab ? pathSet(params.get('set'))?.job || jobForPath(params.get('path')) || params.get('class') :
+    school ? jobForPath(school) : demo ? target : params.get('class');
+  const job = ['huntsman', 'penitent'].includes(requested) ? requested : 'gladiator';
+  if (demo) target = school && !['marksman', 'castellan', 'inquisitor'].includes(school) ? 'yard' : 'pascal';
+  if (school && ['rounds','yard','pascal'].includes(params.get('target'))) target = params.get('target');
   const account = newAccount({ practice: true, job }), { chart, heroes: [hero] } = account;
   // A practice visit can fill its equipment and saved outfits before the
   // first scene exists. Resolve the character book before rolling either.
   selectClass(hero);
-  dressTrials(job === 'huntsman');
+  dressTrials(job);
   chart.records = Object.fromEntries(Object.keys(NODES).map((id) => [id, 1]));
   chart.fragments = Object.keys(FRAGMENTS);
   chart.eclipses = [...chart.fragments];
   Object.assign(hero, { lvl: 8, pts: 8, best: 12, shards: 5000 });
+  if (lab) {
+    const setup=initialLab(params,hero);
+    const v=labVoyage({conquest:chart,s:hero},setup.target);
+    Object.assign(hero,v,labSheet(setup.build,hero).hero);
+    return { account, preview:NODES[v.node], drill:null, level:hero.lvl, kit:'', safe:true, lab:setup };
+  }
   if (target === 'gear') {
     fillCollection(hero, chart);
     return { account, gearDemo: true, drill: null, level: 0, kit: '', temper: 0, safe: false, eclipse: false };
   }
-  const kit = params.get('kit') || school || (demo ? 'quake' : ''), level = practiceLevel(Number(params.get('level')));
+  const kit = params.get('kit') || outfit?.id || school || (demo ? job === 'penitent' ? 'choir' : 'quake' : '');
+  const level = practiceLevel(Number(params.get('level')));
   const pack = Object.hasOwn(PACKS, target);
   const site = Object.hasOwn(NODES, target) && !NODES[target].boss && NODES[target];
   const preview = pack ? drillSite(target) : site || Object.values(NODES).find((n) => n.boss === target);
@@ -127,7 +157,7 @@ function fillCollection(hero, chart) {
     for (const myth of MYTHICS) stock.push(referenceMythic(level(tier), myth, priority));
   }
   stock.push(...saved);
-  for (const set of SETS) for (const piece of set.pieces) {
+  for (const set of REALM_SETS) for (const piece of set.pieces) {
     const it = referenceRare(level(8), piece.slot, piece, ['inc', 'aspd', 'life']);
     it.set = set.id;
     stock.push(it);
@@ -147,7 +177,7 @@ const loans = new WeakMap();
 function keepItem(hero, old) {
   if (old.locked || inBuild(hero, old)) return true;
   if (loans.has(old)) return loans.get(old) !== JSON.stringify(old);
-  return crafted(old) || old.trophy || old.signature || old.rarity === 3;
+  return crafted(old) || pathSet(old.set) || old.trophy || old.signature || old.rarity === 3;
 }
 
 // Only run on departure. Picking "Keep gear" lets a tester use their own drops and upgrades.

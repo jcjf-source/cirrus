@@ -4,6 +4,10 @@ import { pick } from './random.js';
 import { COURTS } from './roster.js';
 import { NODES, record, DESCENT, clockTime, setChance, threatLevel, availableBoss, playableVoyage, finalRealm, campaignComplete } from './atlas.js';
 import { bombard, omenName } from './fragments.js';
+import { announceHunt, huntReward } from './set_hunts.js';
+import { labFrame } from './lab_clock.js';
+import { chargeLab, finishLabTimer, labElapsed, nameLabReport } from './lab_runtime.js';
+import { labTitle } from './lab_model.js';
 import { trialName } from './trials.js';
 import { practiceKit, packName } from './practice.js';
 import { startReport, reportsOf } from './combat_report.js';
@@ -14,22 +18,7 @@ import { deliverDrops } from './hold.js';
 import { CROWNS, runLive, startCourt, finishCourt, loseRun } from './crown.js';
 import { ranks } from './leaderboard.js';
 
-export const PATRONS = {
-  stolen: 'Fire a ray straight ahead',
-  aurelienne: 'Send three rays through the crowd',
-  stag: 'Stun enemies in a wide circle',
-  lamp: 'Call down fire on the nearest enemy',
-  choir: 'Echo your blow in two pulses',
-  vesper: 'Sweep both flanks with a broadside',
-  meridian: 'Recover two seconds of all cooldowns',
-  duel: 'Ready a critical strike and restore a dodge',
-  oria: 'Launch enemies into the air',
-  redactor: 'Recover 20 Umbra',
-  yselle: 'Gain a ward for 12% of your life',
-  gardeners: 'Bleed and weaken nearby enemies',
-  dragon: 'Lay three blasts in a line',
-};
-
+export { PATRONS } from './roster.js';
 export const patronFor = (c, id) => id && availableBoss(c, id) ? id : 'stolen';
 
 export const Campaign = (Base) =>
@@ -62,9 +51,9 @@ export const Campaign = (Base) =>
       this.run = this.node === DESCENT ? { seconds: 0, stolen: false, bound: false, returned: false } : null;
       if (this.practice) {
         const p = this.practice;
-        practiceKit(this.s, p.kit, p);
+        if (!p.lab) practiceKit(this.s,p.kit,p);
         p.fixedLevel = p.level;
-        p.trialName = trialName(p.kit);
+        p.trialName = p.lab ? labTitle(p.lab.build) : trialName(p.kit);
       }
       super.begin();
       if (this.exploring) {
@@ -80,6 +69,7 @@ export const Campaign = (Base) =>
         this.p.flasks = this.crown.flasks;
         this.p.hp = Math.max(1, Math.round(this.st.life * this.crown.health));
       }
+      if (this.practice?.lab) chargeLab(this,true);
       this.beginAttempt(false);
       if (this.practice?.preview === this.node && this.s.length === 0) {
         // Direct links put the camera on the chosen encounter immediately.
@@ -89,11 +79,13 @@ export const Campaign = (Base) =>
         Object.assign(this.p, { x: court.x, z: court.z + 5, act: null });
         this.hero.lift = 0;
         this.look.set(this.p.x, 0, this.p.z);
+        if (this.practice.lab) this.hero.face=Math.PI;
       }
     }
     beginAttempt(checkpoint) {
       const drill = this.practice?.drill;
       startReport(this, drill && packName(drill), checkpoint);
+      if (this.practice?.lab) nameLabReport(this);
       const run = this.crown;
       if (run?.state === 'active' && this.report) {
         this.report.crown = { route: run.key, court: run.splits.length + 1,
@@ -120,13 +112,19 @@ export const Campaign = (Base) =>
       if (!this.bossDead || !this.report?.boss) this.beginAttempt(true);
     }
     step(dt, elapsed = dt) {
+      if (this.labClock) {
+        dt = labFrame(this, dt);
+        if (dt === null) return;
+      }
       const r = this.report;
       if (r?.result === 'live' && this.mode === 'play' && !this.paused && !this.cine && !this.bossDead && !this.leaving &&
         !this.objective?.comparing) {
-        r.advance(elapsed, this.mob?.length || 0, this.boss, this.s);
+        r.advance(r.sandbox ? labElapsed(r,dt) : elapsed, this.mob?.length || 0, this.boss, this.s, this.labClock?.held ? 0 : elapsed);
+        if (r.sandbox) finishLabTimer(this);
         r.kills = this.s.kills - r.startKills;
         if (this.practice?.safe) r.safe = true;
       }
+      if (this.practice?.lab && this.mode === 'play' && !this.paused && !this.cine) chargeLab(this);
       super.step(dt, elapsed);
       // No refills from enemies, the Tide or a cleared court during a run.
       if (this.p && this.crownLive) this.p.flasks = this.crown.flasks;
@@ -209,6 +207,7 @@ export const Campaign = (Base) =>
       }
     }
     onClear() {
+      if (this.practice?.lab) return;
       if (this.s.finished || !playableVoyage(this.conquest, this.s)) return;
       const trophy = trophyTarget(this.s) && !this.s.trophyLost && !this.p.dead
         ? D.makeTrophy(this.il() + 1, this.s.boss) : null;
@@ -243,6 +242,11 @@ export const Campaign = (Base) =>
         if (report) report.spoils.shards += 100;
       }
       if (node.key === 'beyond' && first) this.reward(this.make(3));
+      const tracked = huntReward(s, node);
+      if (tracked) {
+        this.reward(D.makeItem(this.il(), 2, null, null, tracked));
+        announceHunt(this);
+      }
       if (this.run) {
         const time = clockTime(Math.ceil(this.run.seconds));
         this.after(1.5, () => this.ui.toast(time + (fast ? ' · Depth cleared' : ' · Time elapsed') +

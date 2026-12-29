@@ -238,7 +238,8 @@ export function finish(mat, kind) {
            vec2 xy=mix(vec2((u-.5)*1.04+.5,(vW.y-.458)*2.44+.5),
                        vec2((u-.5)*1.52+.5,(vW.y-.445)*1.97+.5),uSlung);
            vec4 stitch=texture2D(uThread,xy);
-           float k=stitch.a*(1.-step(2.,vW.x))*.93;
+           // A completed path outfit already carries its own embroidery.
+           float k=stitch.a*(1.-step(2.,vW.x))*.93*(1.-uBadgeOn);
            normal=bent(normal,vec2(dFdx(k),dFdy(k))*.0004);
            diffuseColor.rgb=mix(diffuseColor.rgb,stitch.rgb*.85,k);
            metalnessFactor=mix(metalnessFactor,.24,k);

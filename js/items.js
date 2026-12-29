@@ -1,9 +1,12 @@
 // Everything you can wear: bases, affixes, mythics, sets, how they are rolled and what they add up to.
 import { rand, pick } from './random.js';
 import { SIGNATURES, prefer } from './spoils.js';
-import { REGALIA } from './regalia.js';
+import { regalia } from './regalia.js';
+import { pathSet, pathSetsFor, setMatches } from './set_catalogue.js';
+export { PATH_SETS, pathSet, pathSetsFor, setMatches, wornCount } from './set_catalogue.js';
 import { TALENTS } from './stars.js';
 import { BOW_BASES, BOW_STARTER, bowText } from './hunting_skills.js';
+import { BELL_BASES, BELL_STARTER, bellText } from './penitent_skills.js';
 import { TROPHIES, TROPHY_MODS, trophyStats } from './trophies.js';
 
 export const RARITY = [
@@ -369,7 +372,7 @@ export let SETS = [
     ],
   },
 ];
-// The serialized weapon slot stays 'sword' in both classes. Inventory is
+// The serialized weapon slot stays 'sword' for every class. Inventory is
 // personal, so the same base index has a class-specific name and model.
 const blades = { SLOTS, BASES, STAT, MYTHICS, SETS };
 const bowPowers = {
@@ -385,21 +388,49 @@ const bowSets = {
   storm: ['Run at full speed during In Flight. +25% In Flight damage', 'In Flight swats nearby bolts away. Kills with the volley restore 10 Umbra, or 1.5 for the small ones'],
   vigil: [null, null, 'The Royal Hunt strikes its landing area again at half damage'],
 };
-const bows = {
-  SLOTS: { ...SLOTS, sword: 'War bow' },
-  BASES: { ...BASES, sword: BASES.sword.map((b, i) => ({ ...b, name: BOW_BASES[i] })) },
-  STAT: Object.fromEntries(Object.entries(STAT).map(([id, [name, ...info]]) =>
-    [id, [id === 'roard' ? 'Focus duration' : bowText(name), ...info]])),
-  MYTHICS: MYTHICS.map(m => ({ ...m, text: bowText(m.text), ...bowPowers[m.id] })),
-  SETS: SETS.map(s => ({ ...s,
-    pieces: s.pieces.map(p => p.slot === 'sword' ? { ...p, name: BOW_BASES[6] } : p),
-    rows: s.rows.map((r, i) => ({ ...r, text: bowSets[s.id]?.[i] || bowText(r.text) })),
-  })),
+const bellPowers = {
+  daybreak: { name: 'The Bell Without a Tongue', text: 'Each departing Pallbearer rings again where it struck, hitting a wider circle for 140% damage.' },
+  verdict: { text: 'Critical swings ring a second bell on the target for 200% damage, at most once a second.' },
+  soloist: { text: 'Blood Tithe calls a free Pallbearer on a nearby enemy.' },
+  grasp: { text: 'Pallbearer swings in a 60% wider circle.' },
+  hourglass: bowPowers.hourglass,
 };
-export function dressGear(bow) {
-  ({ SLOTS, BASES, STAT, MYTHICS, SETS } = bow ? bows : blades);
+const bellSets = {
+  condemned: [null, 'Last Rites stuns lesser foes for a second', 'Absolution also rings a free Last Rites for 240% damage around you'],
+  storm: ['Run at full speed while calling Pallbearer. +25% Pallbearer damage', 'Calling Pallbearer swats nearby bolts away. Shade kills restore 10 Umbra, or 1.5 for the small ones'],
+  vigil: [null, null, 'Each Vespers pulse echoes at half strength. Echoes cannot earn souls.'],
+  butcher: [null, 'False Witness makes its target bleed. Hits on bleeding enemies mend 0.5% of your life'],
+};
+function weaponKit(weapon, bases, buff, text, powers, sets) {
+  return {
+    SLOTS: { ...SLOTS, sword: weapon },
+    BASES: { ...BASES, sword: BASES.sword.map((b, i) => ({ ...b, name: bases[i] })) },
+    STAT: Object.fromEntries(Object.entries(STAT).map(([id, [name, ...info]]) =>
+      [id, [id === 'roard' ? buff + ' duration' : text(name), ...info]])),
+    MYTHICS: MYTHICS.map(m => ({ ...m, text: text(m.text), ...powers[m.id] })),
+    SETS: SETS.map(s => ({ ...s,
+      pieces: s.pieces.map(p => p.slot === 'sword' ? { ...p, name: bases[6] } : p),
+      rows: s.rows.map((r, i) => ({ ...r, text: sets[s.id]?.[i] || text(r.text) })),
+    })),
+  };
 }
-export const setOf = (it) => SETS.find((s) => s.id === it?.set);
+const bows = weaponKit('War bow', BOW_BASES, 'Focus', bowText, bowPowers, bowSets);
+const bells = weaponKit('Funeral bell', BELL_BASES, 'Fervour', bellText, bellPowers, bellSets);
+// Realm payouts, the four original paintings and ordinary set rolls
+// share a pool. The six path suits have their own hunts and artwork.
+export let REALM_SETS;
+const kits = { gladiator: blades, huntsman: bows, penitent: bells };
+for (const [job, kit] of Object.entries(kits)) {
+  kit.REALM_SETS = kit.SETS;
+  kit.SETS = kit.SETS.concat(pathSetsFor({ job }));
+}
+export const itemsFor = hero => typeof hero?.job === 'string' && Object.hasOwn(kits, hero.job) ? kits[hero.job] : blades;
+export const setsFor = hero => itemsFor(hero).SETS;
+export function dressGear(job) {
+  ({ SLOTS, BASES, STAT, MYTHICS, SETS, REALM_SETS } = Object.hasOwn(kits, job) ? kits[job] : blades);
+}
+dressGear('gladiator');
+export const setOf = it => pathSet(it?.set) || REALM_SETS.find(s => s.id === it?.set);
 
 // Use this hero's inventory, including rewards still waiting in the ship's hold.
 export function missingSetPieces(hero, set) {
@@ -427,7 +458,7 @@ const FLAT = { dmg: 1, life: 1, armour: 1, loh: 1, regen: 1 };
 const scaled = (k, v, il) => tidy(k, v < 0 ? v : v * (FLAT[k] ? grow(il) : swell(il)));
 export const affixPool = (slot) => Object.keys(AFF).filter((k) => AFF[k][2].split(' ').includes(slot));
 export const affixRange = (k, il) => [scaled(k, AFF[k][0], il), scaled(k, AFF[k][1], il)];
-const rollAffix = (k, il) => scaled(k, rand(AFF[k][0], AFF[k][1]), il);
+export const rollAffix = (k, il, draw = rand) => scaled(k, draw(AFF[k][0], AFF[k][1], k), il);
 
 export function makeItem(il, rarity, slot, mythic, piece, region) {
   if (rarity === 3) {
@@ -449,7 +480,7 @@ export function makeItem(il, rarity, slot, mythic, piece, region) {
     it.name = mythic.name;
     it.myth = mythic.id;
   }
-  if (piece) it.set = SETS.find((s) => s.pieces.includes(piece)).id;
+  if (piece) it.set = piece.set || REALM_SETS.find(s => s.pieces.includes(piece)).id;
   return it;
 }
 
@@ -471,9 +502,9 @@ export function makeTrophy(il, boss) {
   return it;
 }
 
-export function baseStats(slot, base, il) {
+export function baseStats(slot, base, il, bases = BASES) {
   const imp = {};
-  for (const [k, v] of Object.entries(BASES[slot][base].imp)) imp[k] = scaled(k, v, il);
+  for (const [k, v] of Object.entries(bases[slot][base].imp)) imp[k] = scaled(k, v, il);
   return imp;
 }
 
@@ -495,19 +526,26 @@ function referenceItem(il, rarity, slot, template, priority) {
   if (template) it.name = template.name;
   const pool = affixPool(slot);
   const lines = [...new Set([...priority, ...pool])].filter(k => pool.includes(k)).slice(0, rarity === 3 ? 4 : 3);
-  for (const k of lines) it.st[k] = scaled(k, mid(AFF[k][0], AFF[k][1]), il);
+  for (const k of lines) it.st[k] = rollAffix(k, il, mid);
+  return it;
+}
+
+// Share exact pre-rounding ranges with the sandbox without consuming a
+// world item number or touching the combat RNG during a preview.
+export function drawBase(il, rarity, slot, base, draw, bases = BASES) {
+  const b = bases[slot][base],
+    g = grow(il),
+    q = 1 + rarity * 0.06;
+  const it = { slot, base, rarity, il, st: {}, imp: baseStats(slot, base, il, bases), temper: 0, name: b.name };
+  if (slot === 'sword') {
+    const f = 9 * g * q * (b.dm || 1);
+    it.dmg = [Math.round(f * draw(0.92, 1.08, 'min')), Math.round((f * 14 * draw(0.95, 1.12, 'max')) / 9)];
+  } else if (ARM[slot]) it.arm = Math.round(ARM[slot] * g * q * draw(0.9, 1.15, 'arm'));
   return it;
 }
 
 function rollBase(il, rarity, slot, base, n, region, draw = rand) {
-  const b = BASES[slot][base],
-    g = grow(il),
-    q = 1 + rarity * 0.06;
-  const it = { id: ++uid, slot, base, rarity, il, st: {}, imp: baseStats(slot, base, il), temper: 0, name: b.name };
-  if (slot === 'sword') {
-    const f = 9 * g * q * (b.dm || 1);
-    it.dmg = [Math.round(f * draw(0.92, 1.08)), Math.round((f * 14 * draw(0.95, 1.12)) / 9)];
-  } else if (ARM[slot]) it.arm = Math.round(ARM[slot] * g * q * draw(0.9, 1.15));
+  const it = { id: ++uid, ...drawBase(il, rarity, slot, base, draw) };
   const pool = affixPool(slot);
   for (let i = 0; i < n && pool.length; i++) {
     const k = i === 0 ? prefer(pool, region?.affixes) : pick(pool);
@@ -522,7 +560,8 @@ export const rollRarity = (luck) => {
   // mythics feel luck less, so they stay an event at any height
   return r < 0.009 * Math.sqrt(luck) ? 3 : r < 0.11 * luck ? 2 : r < 0.42 * luck ? 1 : 0;
 };
-export const starter = job => ({ id: ++uid, slot: 'sword', base: 0, rarity: 0, il: 1, st: {}, temper: 0, name: job === 'huntsman' ? BOW_STARTER : 'Condemned Man’s Slab', dmg: [9, 13] });
+export const starter = job => ({ id: ++uid, ...starterTemplate(job) });
+export const starterTemplate = job => ({ slot: 'sword', base: 0, rarity: 0, il: 1, st: {}, temper: 0, name: job === 'penitent' ? BELL_STARTER : job === 'huntsman' ? BOW_STARTER : 'Condemned Man’s Slab', dmg: [9, 13] });
 // A painted mesh is a visual override. Old rolls and trophies keep the
 // same base, level, stats and fallback icon, including the starter slab.
 export const swordLook = (it) => it.set === 'condemned' ? 6 : BASES.sword[it.base]?.model ?? BASES.sword[it.base]?.look ?? it.base;
@@ -532,14 +571,17 @@ export const swordStyle = (it) => it.set === 'condemned' ? SETS.find((s) => s.id
 export const armourLook = (it) => {
   if (!it) return 0;
   if (it.rarity === 3) return 2;
-  if (it.set) return REGALIA[it.set].pieces[it.slot];
+  if (it.set) return regalia(it.set).pieces[it.slot];
   const b = BASES[it.slot][it.base] || {};
   if (it.rarity === 2) return b.best ?? 1;
   return b.look ?? 1;
 };
 export function heroLook(gear) {
   const look = Object.fromEntries(['helm', 'chest', 'gloves', 'boots'].map((k) => [k, armourLook(gear[k])]));
-  const set = SETS.find((s) => s.pieces.every((p) => gear[p.slot]?.set === s.id));
+  // If a four-piece path suit and a three-piece realm suit are both
+  // complete, use the path dye. Both sets still grant their bonuses.
+  const full = s => s && s.pieces.every(p => gear[p.slot]?.set === s.id);
+  const set = Object.values(gear).map(it => pathSet(it?.set)).find(full) || REALM_SETS.find(full);
   if (set) look.set = set.id;
   return look;
 }
@@ -583,10 +625,10 @@ export const imprintCost = (it) => 120 + it.il * 22;
 /* ---------- reading an item ---------- */
 const say = (k, v) => `${v < 0 ? '−' : '+'}${STAT[k][1] ? Math.round(Math.abs(v) * 100) + '%' : Math.abs(v)} ${STAT[k][0]}`;
 // one line per fact, in the order to show them. kind: base, imp, trophy, affix, power, set
-export function itemLines(it, worn = 0) {
+export function itemLines(it, worn = 0, hero) {
   const m = temperMul(it),
     L = [];
-  if (it.dmg) L.push({ kind: 'base', text: `${Math.round(it.dmg[0] * m)} to ${Math.round(it.dmg[1] * m)} ${SLOTS === bows.SLOTS ? 'bow' : 'sword'} damage` });
+  if (it.dmg) L.push({ kind: 'base', text: `${Math.round(it.dmg[0] * m)} to ${Math.round(it.dmg[1] * m)} ${SLOTS === bows.SLOTS ? 'bow' : SLOTS === bells.SLOTS ? 'bell' : 'sword'} damage` });
   if (it.arm) L.push({ kind: 'base', text: `${Math.round(it.arm * m)} armour` });
   for (const k in it.imp || {}) L.push({ kind: 'imp', k, v: it.imp[k], text: say(k, it.imp[k]) });
   if (it.trophy) {
@@ -602,7 +644,7 @@ export function itemLines(it, worn = 0) {
   if (it.signature) L.push({ kind: 'signature', text: SIGNATURES[it.signature].text });
   if (it.myth) L.push({ kind: 'power', text: MYTHICS.find((q) => q.id === it.myth)?.text || '' });
   const S = setOf(it);
-  if (S) for (const r of S.rows) L.push({ kind: 'set', n: r.n, on: worn >= r.n, text: `${r.n} worn: ${r.text}` });
+  if (S) for (const r of S.rows) L.push({ kind: 'set', n: r.n, on: worn >= r.n && setMatches(S, hero), text: `${r.n} worn: ${r.text}` });
   return L;
 }
 
@@ -638,29 +680,36 @@ function addGear(gear, talents, lvl, batch) {
     if (it.dmg) blade = it;
     if (it.arm) add({ armour: Math.round(it.arm * temperMul(it)) });
   }
-  for (const S of SETS) for (const r of S.rows) if (r.st && s.sets[S.id] >= r.n) add(r.st);
+  for (const S of REALM_SETS) for (const r of S.rows) if (r.st && s.sets[S.id] >= r.n) add(r.st);
   for (const k in talents) if (TALENTS[k]?.st) add(TALENTS[k].st);
   return { s, blade };
 }
 
-function eachPowerFactor(s, apply) {
+function eachPowerFactor(s, apply, hero) {
   for (const m of MYTHICS) if (s.myth[m.id]) apply(1 + m.w);
   for (const id in s.signature) apply(1 + SIGNATURES[id].weight);
-  for (const S of SETS) for (const r of S.rows) if (s.sets[S.id] >= r.n) apply(1.16);
+  for (const S of REALM_SETS) for (const r of S.rows) if (s.sets[S.id] >= r.n) apply(1.16);
+  // Path effects depend on the player's rotation. Estimate their worth
+  // conservatively and only when the outfit's own path can use them.
+  for (const id in s.sets) {
+    const suit = pathSet(id);
+    if (!suit || !setMatches(suit, hero)) continue;
+    for (const row of suit.rows) if (s.sets[id] >= row.n) apply(row.n === 4 ? 1.09 : 1.06);
+  }
 }
 
-export function statsOf(gear, talents, lvl) {
+export function statsOf(gear, talents, lvl, hero) {
   const { s, blade } = addGear(gear, talents, lvl);
-  return finishStats(s, blade, lvl);
+  return finishStats(s, blade, lvl, null, hero);
 }
 
 // Only for a single family of original mythics or set pieces. Rebuild
 // the evaluator on every change to the other slots or the star chart.
-export function compareCopies(gear, slot, talents, lvl) {
+export function compareCopies(gear, slot, talents, lvl, hero) {
   const batch = { piece: gear[slot], after: Object.create(null) }, factors = [];
   const { s: fixed, blade } = addGear(gear, talents, lvl, batch);
   const { before, after } = batch;
-  eachPowerFactor(fixed, factor => factors.push(factor));
+  eachPowerFactor(fixed, factor => factors.push(factor), hero);
   function update(it, k) {
     let v = before[k] || 0;
     if (it.st?.[k]) v += it.st[k];
@@ -679,7 +728,7 @@ export function compareCopies(gear, slot, talents, lvl) {
   };
 }
 
-function finishStats(s, blade, lvl, factors) {
+function finishStats(s, blade, lvl, factors, hero) {
   const m = blade ? temperMul(blade) : 1;
   s.min = (blade ? blade.dmg[0] * m : 4) + s.dmg;
   s.max = (blade ? blade.dmg[1] * m : 6) + s.dmg;
@@ -689,6 +738,11 @@ function finishStats(s, blade, lvl, factors) {
   s.evade = Math.min(0.35, s.evade);
   if (s.naked) s.armour = 0;
   s.life = Math.round(s.life * (1 + s.lifep));
+  // Reserve the same fraction after every other bonus, even with Perpetual Motion.
+  if (s.fourth) {
+    s.reserved = Math.round(s.life / 4);
+    s.life -= s.reserved;
+  }
   // Naked to the Sky always multiplies sword hits, including outside a combo.
   s.dps = ((s.min + s.max) / 2) * (1 + s.inc) * (1 + s.crit * (0.5 + s.critd)) * (1 + s.aspd) * 2.2 * (s.naked ? 1.4 : 1) * (s.quiver ? .8 : 1);
   // a single figure for comparing sets of gear, counting what the damage number cannot show
@@ -697,7 +751,7 @@ function finishStats(s, blade, lvl, factors) {
   for (const k of ['fissure', 'whirl', 'leap', 'chain', 'night']) pw += 0.15 * s['s_' + k];
   pw += 0.3 * s.area + 0.4 * s.cdr + 0.25 * s.gain + 0.03 * s.umr + 0.1 * (s.roard + s.luck + s.flaskp) + 0.5 * s.ms + 0.15 * s.rush;
   if (factors) for (const factor of factors) pw *= factor;
-  else eachPowerFactor(s, factor => { pw *= factor; });
+  else eachPowerFactor(s, factor => { pw *= factor; }, hero);
   s.worth = s.dps * pw * Math.sqrt((s.life * (1 + s.armour / (95 + 6 * lvl))) / (1 - s.evade) + (s.loh * 12 + s.regen * 8));
   return s;
 }

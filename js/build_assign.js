@@ -3,6 +3,7 @@
 import { colorOf, SLOTS } from './items.js';
 import { canStage, draftGear, draftStats, draftView, gearIndex, saveDrafts, stagePiece } from './build_draft.js';
 import { tradeoffs } from './gear_actions.js';
+import { inspectPiece } from './set_labels.js';
 import { gearDelta } from './gear_compare.js';
 import { sfx } from './audio.js';
 import { glyph } from './icons.js';
@@ -25,10 +26,12 @@ function choice(draft, it, i) {
     next ? 'Repair ' + SLOTS[next].toLowerCase() + ' in Builds first.' : '';
   const old = saved ? `${saved.name} · ${level(saved)}` : (issues[it.slot] || 'Empty') + ' · ' + SLOTS[it.slot];
   const showDelta = !reason && !issues[it.slot];
+  const profile = { ...draft.profile, gear: original }, info = inspectPiece(profile, it);
   return `<label class="assign-row">
       <input type="checkbox" data-assign="${i}" ${reason ? 'disabled' : ''}>
       <span><b>${numerals[build.index]} · ${build.name}</b><small>${reason || 'Replaces ' + old}</small>
-      ${showDelta ? tradeoffs({ gear: original }, it, saved) : ''}</span>
+      ${info.set?.path ? `<small>${info.set.name} · ${info.label}</small>` : ''}
+      ${showDelta ? tradeoffs(profile, it, saved) : ''}</span>
       ${showDelta ? buildDelta(draft, original, gear) : ''}
     </label>`;
 }

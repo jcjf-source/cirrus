@@ -1,6 +1,7 @@
 // The gladiator: one skinned body, inverse-kinematic limbs led by the sword, springs for everything that lags, and real cloth.
 import { T, glowMat, charMat, clamp, lerp, damp, angDiff, TAU } from './gfx.js';
-import { REGALIA } from './regalia.js';
+import { regalia } from './regalia.js';
+import { arenaRegalia } from './arena_regalia.js';
 import { EDGE, FLAME, PAINTED, swordGeo } from './sword.js';
 import { PAINTINGS, Pendant, SUIT, Trail, fetchGear, gear, laid, paints } from './gear.js';
 import { unpack } from './mesh.js';
@@ -9,6 +10,8 @@ import { BONES, FRAMES, SIZE } from './herorig.js';
 import { Cape, Waistcloth, rags } from './cloth.js';
 import { fitFalconer } from './falconer.js';
 import { equipBow, poseBow } from './warbow.js';
+import { fitVestments } from './vestments.js';
+import { bellClips, equipBell, poseBell } from './funeral_bell.js';
 import { Feet, Limbs, V, glide, row, smooth, spring } from './limbs.js';
 import { ELBOW, RUN as GAIT, STEP, TURN } from './moves.js';
 import mesh from './mesh/hero.js';
@@ -73,6 +76,7 @@ const K = (t, a, p, r, tw, ln, cr, rc = 0.48, lh = 1, o) => ({
   ...o,
 });
 export const CLIPS = {
+  ...bellClips(K),
   // times are fractions of the action
   swing0: [
     K(0.28, -2.5, 0.35, 0, -0.75, 0.04, 0.12, 0.42, 1, { hz: -0.1, hx: -0.06, sd: -0.1 }),
@@ -157,8 +161,10 @@ NOTHING.userData.keep = 1;
 const dress = (look, key, fitting = false) => {
   const on = suits(look),
     // the whole Regalia of the Storm on him: the ring as well
-    G = [...SLOTS.map((s) => [piece(s, look[s])[key], suitOf(look, s), look[s]]), look.set === 'storm' && [gear('storm')?.mesh.ring[key], 'storm']].filter((q) => q?.[0]),
-    U = G.map(([m]) => laid(m)),
+    G = [...SLOTS.map((s) => [piece(s, look[s])[key], suitOf(look, s), look[s]]),
+      look.set === 'storm' && [gear('storm')?.mesh.ring[key], 'storm'],
+      key !== 'glow' && [arenaRegalia(look.set), null, 2]].filter((q) => q?.[0]),
+    U = G.map(([m]) => m.isBufferGeometry ? m : laid(m)),
     n = U.reduce((a, g) => a + g.attributes.position.count, 0),
     out = new T.BufferGeometry();
   if (!n) return NOTHING;
@@ -279,7 +285,7 @@ const M = new T.Matrix4(),
   POLE = V();
 // Every clip is one unbroken curve through its poses. How fast a channel passes through each: not at all where it turns back,
 // otherwise as fast as the slower side of it allows without overshooting.
-for (const c of Object.values(CLIPS))
+export function prepareClip(c) {
   c.forEach((q, i) => {
     q.m = {};
     const A = c[i - 1],
@@ -290,6 +296,9 @@ for (const c of Object.values(CLIPS))
       q.m[k] = A && B && s0 * s1 > 0 ? Math.sign(s0) * Math.min(2.6 * Math.abs(s0), 2.6 * Math.abs(s1), (Math.abs(s0) + Math.abs(s1)) * 0.7) : 0;
     }
   });
+  return c;
+}
+for (const clip of Object.values(CLIPS)) prepareClip(clip);
 
 // A live character swaps in a finished model on arrival. A portrait is
 // drawn only once, so its owner also needs to know when to redraw it.
@@ -300,9 +309,10 @@ export function pendingOutfit(look, sword) {
 }
 
 export class Hero extends Limbs {
-  constructor(scene, fitting = false, archer = false) {
+  constructor(scene, fitting = false, job = 'gladiator') {
     super();
-    this.archer = archer;
+    const archer = this.archer = job === 'huntsman';
+    this.penitent = job === 'penitent';
     this.fitting = fitting;
     this.root = new T.Group();
     this.body = new T.Group();
@@ -356,11 +366,11 @@ export class Hero extends Limbs {
         this.body.add(s);
         return s;
       };
-    if (!archer) for (const [k, l] of Object.entries(BUILD.lean)) for (const n of this.j[k] ? [k] : [k + 'R', k + 'L']) this.j[n].scale.set(...(l.length ? l : [l, 1, l]));
+    if (!archer && !this.penitent) for (const [k, l] of Object.entries(BUILD.lean)) for (const n of this.j[k] ? [k] : [k + 'R', k + 'L']) this.j[n].scale.set(...(l.length ? l : [l, 1, l]));
     const far = skin(this.sil, 1);
     far.castShadow = true;
     this.skins = { far, body: skin(mat, 2), glow: skin(this.gems, 2) };
-    if (archer) this.skins.glow.geometry = NOTHING; // warm-up draws even hidden effects
+    if (archer || this.penitent) this.skins.glow.geometry = NOTHING; // warm-up draws even hidden effects
     far.userData.sil = 1;
 
     this.cape = new Cape(scene, rags(charMat(RIM, 0.07)), archer ? { len: .85, wide: .35, flare: .32, torn: 1 } : { len: 0.98, wide: 0.42, flare: 0.44, torn: 1 });
@@ -427,7 +437,7 @@ export class Hero extends Limbs {
     if (key === this.worn && !this.retryOutfit) return;
     this.worn = key;
     this.retryOutfit = false;
-    if (this.archer) return this.applyLook(look);
+    if (this.archer || this.penitent) return this.applyLook(look);
     // Each suit can finish independently. An old request cannot change a newer outfit.
     for (const suit of new Set(SLOTS.map(s => suitOf(look, s)))) {
       if (suit && !gear(suit)) fetchGear(suit).then(() => {
@@ -441,12 +451,13 @@ export class Hero extends Limbs {
     this.applyLook(look);
   }
   applyLook(look) {
+    if (this.penitent) return fitVestments(this, look);
     if (this.archer) return fitFalconer(this, look);
     const S = this.skins,
       body = dress(look, 'main', this.fitting),
       low = dress(look, 'low'),
       glow = dress(look, 'glow'),
-      dye = REGALIA[look.set],
+      dye = regalia(look.set),
       L = dye || LOOKS[look.chest ?? 0],
       u = this.mat.userData.u;
     for (const s of Object.values(S)) if (s.geometry !== NOTHING) s.geometry.dispose();
@@ -474,6 +485,7 @@ export class Hero extends Limbs {
     if (L.cape) for (const cloth of [this.cape, this.waist]) cloth.dye(L.cape);
   }
   setSword(base, rarity) {
+    if (this.penitent) return equipBell(this, base, rarity);
     if (this.archer) return equipBow(this, base, rarity);
     const g = swordGeo(base, rarity),
       key = (this.held = base + '_' + rarity);
@@ -712,7 +724,8 @@ export class Hero extends Limbs {
     );
     this.head.quaternion.slerp(q0.setFromEuler(EU.set(mo.nP + s.nod.x - s.push.x * 0.4, mo.nY, mo.nR - (s.roll.x + s.side.x) * 0.6)), g);
 
-    if (this.archer) poseBow(this, dt, t, spd, over);
+    if (this.penitent) poseBell(this, dt, t, spd, over);
+    else if (this.archer) poseBow(this, dt, t, spd, over);
     else {
       // blade frame
       const own = (q) => P[q] + (mo[q] - RUN[q]) * g,
@@ -816,7 +829,7 @@ export class Hero extends Limbs {
       this.cape.update(dt, this.torso, this.root, spd * 5, this.gale);
       this.waist.update(dt, this.root, spd * 5, this.gale * 0.8);
     }
-    this.b.set(0, 0.45, 0).applyMatrix4(this.sword.matrixWorld);
-    this.t.set(0, this.archer ? 1.02 : 2.4, 0).applyMatrix4(this.sword.matrixWorld);
+    this.b.set(0, this.penitent ? -.52 : .45, 0).applyMatrix4(this.sword.matrixWorld);
+    this.t.set(0, this.penitent ? -.94 : this.archer ? 1.02 : 2.4, 0).applyMatrix4(this.sword.matrixWorld);
   }
 }

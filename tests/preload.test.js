@@ -47,6 +47,13 @@ test('preloads and imports identify the same local modules on a subpath, includi
 test('each skill form has its own miniature and unknown forms never request missing art', () => {
   const paths = new Set();
   for (const k of Object.values(SKILLS)) for (const mod of k.mods) {
+    if (mod.technique) {
+      const image = formArt(mod.id);
+      assert.match(image, /data:image\/svg\+xml,/);
+      assert.ok(!paths.has(image), mod.name);
+      paths.add(image);
+      continue;
+    }
     const path = 'art/ui/form-' + mod.id + '.webp';
     assert.ok(formArt(mod.id).includes(path), mod.name);
     assert.ok(!paths.has(path), path);
@@ -54,7 +61,7 @@ test('each skill form has its own miniature and unknown forms never request miss
     const bytes = readFileSync(new URL(path, root));
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
   }
-  assert.equal(paths.size, 18);
+  assert.equal(paths.size, 26);
   assert.equal(formArt('unknown'), '');
 });
 
@@ -99,7 +106,7 @@ test('playtest build IDs follow the page and every version in its import map', (
 
 test('import map and stylesheet versions match their contents', () => {
   const styles = [...html.matchAll(/rel="stylesheet" href="([^"]+\.css\?v=[^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(styles.map(s => s.split('?')[0]), ['style.css', 'explore.css', 'discovery.css', 'firmament.css', 'crew.css', 'field_guide.css', 'forge.css', 'gear_sort.css', 'builds.css', 'star_chart.css']);
+  assert.deepEqual(styles.map(s => s.split('?')[0]), ['style.css', 'explore.css', 'discovery.css', 'firmament.css', 'crew.css', 'field_guide.css', 'forge.css', 'gear_sort.css', 'builds.css', 'path_sets.css', 'star_chart.css', 'lab.css', 'lab_report.css', 'lab_stars.css']);
   for (const [file, url] of [...Object.entries(imports), ...styles.map(s => [s.split('?')[0], s])]) {
     const bytes = readFileSync(new URL(file, root));
     const source = /\.(wav|mp3)$/.test(file) ? bytes : bytes.toString('utf8').replace(/\r\n/g, '\n');

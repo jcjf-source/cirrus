@@ -3,6 +3,7 @@
 import { SLOTS, statsOf } from './items.js';
 import { buildAt, validBuild } from './loadouts.js';
 import { wanted } from './wanted.js';
+import { pathId, savedPath } from './paths.js';
 
 const slots = Object.keys(SLOTS);
 const owns = (o, slot) => Object.hasOwn(o, slot);
@@ -22,7 +23,7 @@ export function gearIndex(hero) {
 }
 
 export function draftGear(stock, build) {
-  if (!validBuild(build) || buildAt(stock.hero, build.index) !== build) return null;
+  if (!validBuild(build, stock.hero) || buildAt(stock.hero, build.index) !== build) return null;
   const original = {}, issues = {};
   for (const [slot, id] of Object.entries(build.gear)) {
     const it = stock.bySlot[slot].get(id);
@@ -30,7 +31,8 @@ export function draftGear(stock, build) {
     else issues[slot] = it === null ? 'Duplicate number' : 'Missing';
   }
   const talents = Object.fromEntries(['root', ...build.stars].map(k => [k, 1]));
-  return { stock, build, before: { ...build.gear }, talents, original, issues, edits: {} };
+  const profile = { job: stock.hero.job, ...savedPath(stock.hero, build) };
+  return { stock, build, before: { ...build.gear }, profile, talents, original, issues, edits: {} };
 }
 
 export function draftView(draft) {
@@ -57,7 +59,7 @@ export function stagePiece(draft, slot, it) {
 }
 
 export function draftStats(draft, gear) {
-  return statsOf(gear, draft.talents, draft.stock.hero.lvl);
+  return statsOf(gear, draft.talents, draft.stock.hero.lvl, draft.profile);
 }
 
 // Rank against the outfit in the book, including other staged edits and
@@ -78,7 +80,8 @@ export function draftChoices(draft, slot) {
 
 function ready(hero, current, draft) {
   const { stock, build, before } = draft;
-  if (stock.hero !== hero || buildAt(hero, build.index) !== build || !validBuild(build) ||
+  if (stock.hero !== hero || buildAt(hero, build.index) !== build || !validBuild(build, hero) ||
+      pathId(hero, build) !== pathId(draft.profile) ||
       slots.some(slot => build.gear[slot] !== before[slot])) return null;
   const { gear, unresolved, changes } = draftView(draft);
   if (!changes || Object.keys(unresolved).length) return null;
@@ -87,7 +90,7 @@ function ready(hero, current, draft) {
     if (slot !== it.slot || !canStage(stock, it) || !canStage(current, it)) return null;
     refs[slot] = it.id;
   }
-  return validBuild({ ...build, gear: refs }) ? refs : null;
+  return validBuild({ ...build, gear: refs }, hero) ? refs : null;
 }
 
 export function saveDrafts(hero, drafts) {

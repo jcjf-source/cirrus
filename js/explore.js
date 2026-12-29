@@ -53,6 +53,6 @@ export function walkUrl(realm, court, at, wide = false, look = false, job, stage
   if (at === 'arena' || Number.isInteger(at) && at > 0) query.set('at', at);
   if (wide) query.set('wide', '');
   if (look) query.set('look', '');
-  if (job === 'huntsman') query.set('class', job);
+  if (job === 'huntsman' || job === 'penitent') query.set('class', job);
   return '?' + query;
 }

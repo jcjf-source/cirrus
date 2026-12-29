@@ -6,13 +6,35 @@ import { startSite, tendSite } from './site_events.js';
 import { solveLocal, closeSite } from './secret_sites.js';
 import { sfx } from './audio.js';
 import { fountainWave } from './shelf.js';
-import { CHAIN_YARD, PACKS, packName, championKind, championTrait } from './practice.js';
+import { CHAIN_YARD, TRAINING_ROUNDS, PACKS, packName, championKind, championTrait } from './practice.js';
+import { startLabCourt, updateLabCourt } from './lab_targets.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+function train(g, o) {
+  const { B, drill } = o;
+  const round = drill === 'rounds' ? TRAINING_ROUNDS[o.wave] : null;
+  if (!o.wave) g.p.um = 100;
+  o.quiet = 0;
+  if (round) {
+    o.wave++;
+    o.rounds = TRAINING_ROUNDS.length;
+    g.ui.banner(round.name, packName(drill) + ' · Round ' + o.wave + ' of ' + o.rounds, 'drill');
+  } else g.ui.banner(packName(drill), 'Training pack · Extra life · Full Umbra', 'drill');
+  for (const [kind, x, z, trait] of (round ? round.foes : CHAIN_YARD)) {
+    const e = g.spawn(kind, B.x + x, B.z + z, g.bossAt, 'court', trait);
+    e.home = g.bossAt;
+    e.xpk = 0;
+    const life = round ? (trait ? 4 + g.s.lvl * .26 : 7 + g.s.lvl * .5) : (trait ? 5 : 14);
+    e.hp = e.max = Math.round(e.max * life);
+    g.entrance(e, 'beam', round ? .5 : .15);
+  }
+}
 
 export const Missions = (Base) =>
   class extends Base {
     arriveAtCourt(B) {
+      if (this.practice?.lab?.target && this.s.length === 0 && startLabCourt(this, B)) return;
       if (this.s.boss) {
         if (this.run && !this.run.ebb) {
           this.tip('descent', 'Break the Tide on the middle island first.');
@@ -26,18 +48,7 @@ export const Missions = (Base) =>
       const drill = this.practice?.preview === this.node && this.s.length === 0 && this.practice.drill;
       if (drill) {
         this.objective.drill = drill;
-        if (drill === 'yard') {
-          this.p.um = 100;
-          this.ui.banner(packName(drill), 'Training pack · Extra life · Full Umbra', 'drill');
-          for (const [kind, x, z, trait] of CHAIN_YARD) {
-            const e = this.spawn(kind, B.x + x, B.z + z, this.bossAt, 'court', trait);
-            e.home = this.bossAt;
-            e.xpk = 0;
-            e.hp = e.max = Math.round(e.max * (trait ? 5 : 14));
-            this.entrance(e, 'beam', .15);
-          }
-          return;
-        }
+        if (drill === 'yard' || drill === 'rounds') return train(this, this.objective);
         const kind = championKind(drill);
         if (kind) {
           this.objective.comparing = true;
@@ -127,6 +138,7 @@ export const Missions = (Base) =>
     }
     updateEncounter(dt) {
       super.updateEncounter(dt);
+      if (this.objective?.lab) return updateLabCourt(this);
       if (this.objective) tendSite(this, this.objective, dt);
       if (this.p.dead || this.bossDead) return;
       if (this.run) this.updateDescent();
@@ -135,7 +147,9 @@ export const Missions = (Base) =>
         o.comparing = false;
         for (const e of this.foes) if (e.pack === 'court') e.immune = false;
       }
-      if (!o || distance(this.p, o.B) > o.B.r + 1) return;
+      // A retreating archer can finish a wave from the approach bridge.
+      // Empty training grounds must advance even when the hero is outside.
+      if (!o || (!o.drill && distance(this.p, o.B) > o.B.r + 1)) return;
       if (o.key === 'tide') {
         if (this.tide) return;
       } else if (o.key === 'watch') {
@@ -159,6 +173,7 @@ export const Missions = (Base) =>
         }
         // A fallen enemy under Second Verse can return after 0.9s.
         if ((o.quiet += dt) < 1.1) return;
+        if (o.rounds && o.wave < o.rounds) return train(this, o);
         if (o.key === 'west' && o.wave < 2) {
           o.quiet = 0;
           this.courtWave();
@@ -176,7 +191,8 @@ export const Missions = (Base) =>
       this.toss(this.make(2), this.p.x, this.p.z);
       this.coins(this.p.x, this.p.z, 8);
       this.world.callShip();
-      this.ui.banner('Passage secured', 'The airship is alongside. Choose your next destination.');
+      if (o.rounds) this.ui.banner('Three rounds won', 'Open Combat report to review your path.', 'drill');
+      else this.ui.banner('Passage secured', 'The airship is alongside. Choose your next destination.');
       sfx('victory');
     }
     ebb(P) {

@@ -291,6 +291,28 @@ button:disabled {
   display: grid;
   gap: 3px;
 }
+#bars:has(.souls) { align-self: flex-start; gap: 1px; min-width: 0; }
+.souls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 23px;
+  height: 19px;
+  color: #53444a;
+  background: linear-gradient(90deg,#120c16d9 0 72px,transparent 135px);
+}
+.souls svg { width: 15px; height: 18px; stroke: #b48e73; filter: drop-shadow(0 1px 1px #130d17); }
+.souls svg:first-child { transform: rotate(-12deg); }
+.souls svg:nth-child(3) { transform: rotate(12deg); }
+.souls .ivory { color: #ffefca; filter: drop-shadow(0 0 3px #ffca6899); }
+.souls .red { color: #ff574d; filter: drop-shadow(0 0 3px #ff3232bf); }
+.souls .red path:first-child { stroke: #ffb894; }
+.souls svg:not(.red) .cut { display: none; }
+.souls svg:not(.ivory, .red) path:first-child { stroke: #bb9e87; stroke-width: 3; }
+.souls i { width: 6px; height: 6px; background: #2b2028; border: 1px solid #aa8b65; transform: rotate(45deg); }
+.souls i:first-of-type { margin-left: 4px; }
+.souls i.lit { background: #ffe4a0; border-color: #fff0bf; box-shadow: 0 0 4px #ffba59; }
+#skills .double-peal:not(.lock, .dry) .art { filter: drop-shadow(0 0 6px #ffc572); }
 /* a gilded trough with cut corners; the fill slides so its bright tip keeps its shape */
 .bar {
   position: relative;
@@ -320,6 +342,15 @@ button:disabled {
 }
 .hp .v {
   background: linear-gradient(90deg, #0000 calc(100% - 3px), #f0b0a8 0), linear-gradient(#c0404a, var(--blood) 48%, #560e18);
+}
+/* The fill and its lagging edge both stop at the usable life cap. */
+.hp.reserved i { right: 25%; }
+.hp.reserved > div::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 75%;
+  border-left: 1px solid #f8d984;
+  background: repeating-linear-gradient(-55deg, #392727 0 3px, #846044 3px 4px, #29151d 4px 6px);
 }
 .um {
   margin-right: 16px;
@@ -911,17 +942,17 @@ body.touch #skills .t-attack .orbit {
   z-index: 3;
 }
 /* Inner combat skills: ornate dark-iron & gold medallions */
-body.touch #skills .t-fissure::before,
-body.touch #skills .t-whirl::before {
+body.touch #skills [data-position=fissure]::before,
+body.touch #skills [data-position=whirl]::before {
   inset: -20%;
   background-image: url('art/ui/touch-quatrefoil.webp');
 }
-body.touch #skills .t-fissure .art,
-body.touch #skills .t-fissure > i,
-body.touch #skills .t-fissure.rdy::after,
-body.touch #skills .t-whirl .art,
-body.touch #skills .t-whirl > i,
-body.touch #skills .t-whirl.rdy::after {
+body.touch #skills [data-position=fissure] .art,
+body.touch #skills [data-position=fissure] > i,
+body.touch #skills [data-position=fissure].rdy::after,
+body.touch #skills [data-position=whirl] .art,
+body.touch #skills [data-position=whirl] > i,
+body.touch #skills [data-position=whirl].rdy::after {
   inset: 15%;
 }
 /* Utility circles (Dodge & Flask): sleek dark-iron Gothic collars with wide windows */
@@ -939,33 +970,33 @@ body.touch #skills .t-flask.rdy::after {
   inset: 8%;
 }
 /* Outer arc skills: pointed Gothic cathedral lancet arches */
-body.touch #skills .t-leap::before,
-body.touch #skills .t-chain::before,
-body.touch #skills .t-roar::before {
+body.touch #skills [data-position=leap]::before,
+body.touch #skills [data-position=chain]::before,
+body.touch #skills [data-position=roar]::before {
   inset: -18%;
   background-image: url('art/ui/touch-arch.webp');
 }
-body.touch #skills .t-leap .art,
-body.touch #skills .t-leap > i,
-body.touch #skills .t-leap.rdy::after,
-body.touch #skills .t-chain .art,
-body.touch #skills .t-chain > i,
-body.touch #skills .t-chain.rdy::after,
-body.touch #skills .t-roar .art,
-body.touch #skills .t-roar > i,
-body.touch #skills .t-roar.rdy::after {
+body.touch #skills [data-position=leap] .art,
+body.touch #skills [data-position=leap] > i,
+body.touch #skills [data-position=leap].rdy::after,
+body.touch #skills [data-position=chain] .art,
+body.touch #skills [data-position=chain] > i,
+body.touch #skills [data-position=chain].rdy::after,
+body.touch #skills [data-position=roar] .art,
+body.touch #skills [data-position=roar] > i,
+body.touch #skills [data-position=roar].rdy::after {
   inset: 4% 14% 4% 14%;
   border-radius: 0;
   clip-path: polygon(50% 2%, 82% 22%, 94% 44%, 94% 98%, 6% 98%, 6% 44%, 18% 22%);
 }
 /* Ultimate (Nightfall): gilded cathedral arch */
-body.touch #skills .t-night::before {
+body.touch #skills [data-position=night]::before {
   inset: -24%;
   background-image: url('art/ui/touch-arch-ult.webp');
 }
-body.touch #skills .t-night .art,
-body.touch #skills .t-night > i,
-body.touch #skills .t-night.rdy::after {
+body.touch #skills [data-position=night] .art,
+body.touch #skills [data-position=night] > i,
+body.touch #skills [data-position=night].rdy::after {
   inset: 5% 17% 10% 17%;
   border-radius: 0;
   clip-path: polygon(50% 2%, 82% 24%, 94% 46%, 94% 98%, 6% 98%, 6% 46%, 18% 24%);
@@ -2140,7 +2171,7 @@ body > section {
 }
 
 /* ---------- combat report ---------- */
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book) {
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #sky-options, #plan-confirm, #paths, #bar-editor, #controls-book) {
   max-height: calc(100dvh - 20px - var(--st) - var(--sb));
   max-width: calc(100vw - 16px - var(--sl) - var(--sr));
   width: 950px;
@@ -2157,8 +2188,8 @@ body > section {
   font: 15px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book)[open] { display: flex; flex-direction: column; }
-:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book)::backdrop { background: #09070be0; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #sky-options, #plan-confirm, #paths, #bar-editor, #controls-book)[open] { display: flex; flex-direction: column; }
+:is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #sky-options, #plan-confirm, #paths, #bar-editor, #controls-book)::backdrop { background: #09070be0; }
 .report-top {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 8px 24px;
@@ -2427,7 +2458,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
 .rise-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .rise-actions #rise { min-width: 150px; }
 @media (max-width: 680px) {
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book) { height: 100dvh; font-size: 14px; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #sky-options, #plan-confirm, #paths, #bar-editor, #controls-book) { height: 100dvh; font-size: 14px; }
   .report-top { padding: 7px 12px 6px 18px; gap: 4px; }
   .report-top h2 { font-size: 19px; }
   #save-report { padding-inline: 10px; }
@@ -2450,7 +2481,7 @@ button.spoils-item .spoils-place::after { content: ' ›'; color: var(--gilt); }
   #dead .orb { display: none; }
   #dead p::after { margin-block: 0; height: 22px; width: min(72vw, 190px); }
   .report-top { padding-block: 4px; }
-  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #hunt-paths, #controls-book) { height: 100dvh; }
+  :is(#combat-report, #trial-book, #stat-sheet, #ship-hold, #crown-book, #bag-review, #gear-manager, #gear-wanted, #gear-review, #roll-finder, #build-pieces, #build-choices, #build-assign, #upgrade-plan, #star-guide, #star-review, #star-exchange, #sky-options, #plan-confirm, #paths, #bar-editor, #controls-book) { height: 100dvh; }
 }
 
 /* ---------- Practice build chooser ---------- */
@@ -5922,3 +5953,24 @@ body.steady #skills .no { animation: denied-quiet 0.35s ease-out; }
     zoom: 1.25;
   }
 }
+
+/* Class mechanics in the combat report use the path seal from the book. */
+.path-results {
+  padding: 12px 16px; border-block: 1px solid #ae8a5355; margin-bottom: 8px;
+  background: linear-gradient(106deg,#ad82401e,#170e1a40); color: #d8cfbe;
+}
+.path-results > div { display: flex; align-items: center; gap: 10px; }
+.path-results img { width: 40px; height: 40px; }
+.report-side .path-results h4 { color: #ffdfa4; border: 0; padding: 0; margin: 0; }
+.path-results dl { display: flex; gap: 5px 10px; flex-wrap: wrap; margin-block: 10px 8px; }
+.path-results dl > div { flex: 1 0 74px; }
+.path-results dt { font: 13px/1.3 var(--sans); color: #c9b996; }
+.path-results dd { margin: 0; font: 600 20px/1.3 var(--serif); color: #fff0ce; }
+.path-results p { font: 15px/1.4 var(--sans); }
+.path-results .set-report { margin-top: 8px; padding: 10px 0; border-block-start: 1px solid #bfa6733a; }
+.set-report img { flex: 0 0 auto; }
+.set-report b, .set-report span { display: block; }
+.set-report span.set-four { color: #a7e3cf; }
+.set-report b { color: #f0d59d; font: 600 15px/1.25 var(--serif); }
+.set-report span { font: 14px/1.6 var(--sans); color: #d6cbbb; }
+#hint.mentor span { color: #bef5e5; background: linear-gradient(90deg, transparent, #0c1820eb 10% 90%, transparent); }

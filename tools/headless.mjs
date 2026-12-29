@@ -101,16 +101,6 @@ const { FOES } = await import('../js/data.js');
 // The game cuts these pieces while its title is up. Doing it in the middle of
 // a fight would use up some of that fight's luck.
 for (const [kind, d] of Object.entries(FOES)) if (kind !== 'boss' && !d.body) shatterGeo(kind);
-// Sorrel adds the pose for her blade lock after the game has worked out how
-// fast each pose is passed through, so it lacks those speeds and drawing the
-// hero throws until the pose is reached. Still is the right speed for one pose.
-const { CLIPS } = await import('../js/hero.js');
-let lock;
-Object.defineProperty(CLIPS, 'lock', { configurable: true, get: () => lock, set(clip) {
-  for (const pose of clip) pose.m ??= Object.fromEntries(Object.keys(pose).map(k => [k, 0]));
-  lock = clip;
-} });
-
 // A fresh Practice game. It can't read or write a save.
 export function headlessGame() {
   const input = { mx: 0, my: 0, attack: false, whirl: false, touch: true, ground: null, keys: {} };

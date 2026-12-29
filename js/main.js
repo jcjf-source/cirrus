@@ -49,9 +49,14 @@ export async function start(loading) {
   last = performance.now();
   requestAnimationFrame(frame);
   await Promise.all([game.warm(loading), !game.exploring && ui.rehearse().catch(console.warn)]);
+  if (game.practice?.lab) {
+    const { mountLab, openLab } = await import('./lab_panel.js');
+    mountLab(ui);
+    ui.lab = (initial, replay) => openLab(ui, initial, replay);
+  }
   ready = true;
   showControls();
-  if (game.exploring) {
+  if (game.exploring || game.practice?.lab) {
     window.cirrus = { game, ui, input };
     return;
   }
@@ -84,6 +89,7 @@ function watchGraphics() {
       game.restoreGraphics();
       ui.repaint();
       await game.prime(true);
+      ui.redrawFitting?.();
       if (ui.tab === 'gear' && !$('#panel').hidden) {
         ui.shotK = '';
         if (ui.buildBook) ui.buildBook.look = '';
@@ -165,8 +171,10 @@ function showControls() {
   $('#play').hidden = false;
   $('#again').hidden = false;
   playLabel();
+  $('#sandbox').hidden = !!game.practice?.lab;
+  $('#sandbox').onclick = () => location.assign('?dev=lab');
   const play = () => {
-    audioStart();
+    if (!game.practice?.lab) audioStart();
     // the painting gives way once the island behind it has been drawn
     requestAnimationFrame(() => cover.classList.add('gone'));
     setTimeout(() => cover.remove(), 900);
@@ -183,7 +191,10 @@ function showControls() {
   };
   $('#play').onclick = play;
   $('#again').onclick = () => characters(game);
-  if (game.exploring) {
+  if (game.practice?.lab) {
+    play();
+    ui.lab(true);
+  } else if (game.exploring) {
     play();
     ui.walk.start();
   }

@@ -1,12 +1,12 @@
 // Gear comparisons and collection rules share the same catalogue.
 // Keep the original separate from rares carrying an imprinted power.
-import { MYTHICS, SETS } from './items.js';
+import { MYTHICS, REALM_SETS, PATH_SETS } from './items.js';
 
 export const ROLL_TARGETS = new Map();
 for (const m of MYTHICS) {
   ROLL_TARGETS.set('myth.' + m.id, { ...m, rarity: 3, group: 'Mythics', lines: 4 });
 }
-for (const set of SETS) for (const p of set.pieces) {
+for (const set of [...REALM_SETS, ...PATH_SETS]) for (const p of set.pieces) {
   ROLL_TARGETS.set('set.' + set.id + '.' + p.slot + '.' + p.base, { ...p, set: set.id, rarity: 2, group: set.name, lines: 3 });
 }
 

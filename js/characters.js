@@ -6,10 +6,15 @@ import { CLASSES, SETS, TRAITS } from './data.js';
 import { playableVoyage } from './atlas.js';
 import { bossArt, foeArt, glyph } from './icons.js';
 import { huntIcon } from './hunt_icons.js';
+import { bellIcon } from './bell_icons.js';
 import { BOSSES } from './bosses.js';
 import { championKind, championTrait, packName } from './practice.js';
 import { trialName, trialOf } from './trials.js';
 import { isKept } from './hold.js';
+import { PATHS, pathOf, pickPath } from './paths.js';
+import { chooseDiscipline, equipKit } from './path_panel.js';
+import { PATH_SETS } from './set_catalogue.js';
+import { seal } from './path_art.js';
 
 function download(raw, name) {
   const link = document.createElement('a');
@@ -42,9 +47,10 @@ export function titleLabel(g) {
       g.saveIssue === 'protected' ? 'Original save protected' : 'Storage unavailable';
     return ['Play temporarily', detail];
   }
-  if (g.dev) return ['Practice', (s.job === 'huntsman' ? 'Huntsman · ' : '') + practiceDetail(g, true)];
+  const title = !s.job || s.job === 'gladiator' ? '' : CLASSES[s.job].name + ' · ';
+  if (g.dev) return ['Practice', title + practiceDetail(g, true)];
   if (!g.store?.original) return ['Set sail'];
-  const hero = s.job === 'huntsman' ? 'Huntsman · ' : g.account.heroes.length > 1 ? 'Hero ' + (g.account.active + 1) + ' · ' : '';
+  const hero = title || (g.account.heroes.length > 1 ? 'Hero ' + (g.account.active + 1) + ' · ' : '');
   const label = g.crownLive ? 'Resume run' : s.finished ? 'Board the ship' : 'Continue';
   return [label, hero + (g.parked ? 'Choose a new voyage' : 'Level ' + s.lvl + (hero ? ', ' : ' · ') + (s.isle || 'Halcyon Steps'))];
 }
@@ -212,8 +218,8 @@ export function characters(g) {
       </div></div>
       ${trait ? `<p>Compare the ordinary foe with its ${trait.name} champion.</p>` : ''}
       ${g.quiver && p.kit === 'quake' ? '<p>Aim In Flight at your quarry, then use Phantom Step. Recall within two seconds to pull the arrows back to your feather.</p>' : ''}
-      ${g.quiver && trialOf(p.kit)?.huntPath ? `<p>${trialOf(p.kit).tip}</p>` : ''}
-      <p>Use the Firmament to change your kit, enemies or invulnerability.</p>
+      ${trialOf(p.kit) ? `<p>${trialOf(p.kit).tip}</p>` : ''}
+      <p>Use the ${p.lab ? 'Sandbox' : 'Firmament'} to change your kit, enemies or invulnerability.</p>
       <button id="back-to-crew" class="quiet">Exit practice</button>`,
       'Practice is temporary. Your saved crew stays unchanged.');
       bind('back-to-crew', () => location.replace(location.pathname));
@@ -235,17 +241,25 @@ export function characters(g) {
       <p>Your crew shares the chart and fragments. Gear, skills and difficulty stay with each hero.</p>
       <div class="crew-list">${a.heroes.map((s, i) =>
         `<button data-hero="${i}" class="${i === a.active ? 'main' : 'quiet'}" aria-current="${i === a.active}" ${canSwitch ? '' : 'disabled'}>
-        <strong>${heroLabel(s, i)}</strong><span>Level ${s.lvl} · ${!s.finished && playableVoyage(a.chart, s) ? s.isle || 'Halcyon Steps' : 'Aboard the ship'}</span>
+        <strong>${heroLabel(s, i)} · ${pathOf(s).name}</strong><span>Level ${s.lvl} · ${!s.finished && playableVoyage(a.chart, s) ? s.isle || 'Halcyon Steps' : 'Aboard the ship'}</span>
         <span>${s.gear.sword.name}${builds(s)}</span><small>${i === a.active ? 'Active' : 'Switch'}</small></button>`).join('')}</div>
       <div class="crew-recruits">
         <button id="recruit" ${canSwitch ? '' : 'disabled'}><img alt="" src="art/ui/attack.webp">
           <strong>New Gladiator</strong><span>Greatsword · Close combat</span></button>
         <button id="recruit-huntsman" ${canSwitch ? '' : 'disabled'}>${huntIcon('bowshot')}
           <strong>New Huntsman</strong><span>War bow · Chained arrows</span></button>
+        <button id="recruit-penitent" title="She once rang the bell for the condemned. Three still answer." ${canSwitch ? '' : 'disabled'}>${bellIcon('attack')}
+          <strong>New Penitent</strong><span>Funeral bell · Bound souls</span></button>
       </div>
       ${g.mode === 'title' ? `<div class="bow-drills">
+        <button class="quiet" id="try-lab">Sandbox <span>All classes · Gear rolls · Spawn enemies</span></button>
+        <button class="quiet" id="try-current">Test a copy <span>${pathOf(g.s).name} · Level ${g.s.lvl} · Worn gear</span></button>
+      </div>
+      <button class="quiet try-paths" id="try-paths">Practise a path <span>All nine paths · No save</span></button>
+      <div class="bow-drills">
         <button class="quiet" id="try-chains">Try chained arrows <span>The Gaoler · Pack · No save</span></button>
         <button class="quiet" id="try-huntsman">Practise as the Huntsman <span>False Home · Pascal · No save</span></button>
+        <button class="quiet" id="try-penitent">Practise as the Penitent <span>The Fourth Voice · Pascal · No save</span></button>
       </div>` : ''}`;
     const files = `
       <div class="crew-files">
@@ -265,8 +279,59 @@ export function characters(g) {
       if (active === a.active) return dialog.close();
       choose({ ...a, active }, '[data-hero="' + active + '"]');
     };
-    bind('recruit', () => choose({ ...a, active: a.heroes.length, heroes: [...a.heroes, fresh()] }, '#recruit'));
-    bind('recruit-huntsman', () => choose({ ...a, active: a.heroes.length, heroes: [...a.heroes, fresh('huntsman')] }, '#recruit-huntsman'));
+    for (const job of Object.keys(CLASSES)) {
+      const button = job === 'gladiator' ? 'recruit' : 'recruit-' + job;
+      bind(button, () => {
+        const hero = fresh(job);
+        chooseDiscipline(hero, { recruit: true, commit(id, kit) {
+          pickPath(hero, id);
+          if (kit) equipKit(hero, id);
+          choose({ ...a, active: a.heroes.length, heroes: [...a.heroes, hero] }, '#' + button);
+        } });
+      });
+    }
+    bind('try-lab', () => location.assign('?dev=lab'));
+    bind('try-current', async () => {
+      try {
+        const {fromCharacter,setupLink}=await import('./lab_exchange.js');
+        const {labGearDifferences}=await import('./lab_gear.js');
+        if (!dialog.open || !find('#try-current')) return;
+        const setup=fromCharacter(g.s);
+        const link=setupLink(setup,location.href);
+        link.searchParams.set('copy','1');
+        const changed=labGearDifferences(g.s,g.s.gear,setup.build.recipes);
+        if (changed.length) link.searchParams.set('adjusted',changed.join(','));
+        location.assign(link.href);
+      } catch { status('Could not copy this build. Open Sandbox to make a new one.'); }
+    });
+    bind('try-paths', () => {
+      view('Practise a path', `<p>Train with fixed gear and invulnerability. Follow the combat prompts and open Combat report to review your technique. Your crew stays untouched.</p>
+        <div class="school-drill">
+          <label>Level <select id="school-level"><option>8</option><option>18</option><option>32</option><option selected>40</option></select></label>
+          <label>Outfit <select id="school-kit"><option value="">Standard</option><option value="signature">Signature set</option><option value="alternate">Alternate set</option></select></label>
+          <label>Opponent <select id="school-target"><option value="rounds">The Proving Ring · 3 rounds</option><option value="yard">The Chain Yard</option><option value="pascal">Pascal</option></select></label>
+        </div>
+        ${Object.entries(PATHS).map(([job, paths]) => `<h3>${CLASSES[job].name}</h3>
+          <div class="drill-choices">${Object.entries(paths).map(([id, path]) =>
+            `<button class="quiet" data-try="${id}">${seal(id)}<span>${path.name}<small>${path.summary}</small></span></button>`).join('')}</div>`).join('')}`,
+        '', returnTo('#try-paths'));
+      const outfits = find('#school-kit'), buttons = dialog.querySelectorAll('[data-try]');
+      const suit = id => PATH_SETS.find(s => s.path === id && s.variant === outfits.value);
+      outfits.onchange = () => {
+        for (const b of buttons) {
+          const id = b.dataset.try, s = suit(id);
+          const path = Object.values(PATHS).find(paths => paths[id])[id];
+          b.querySelector('small').textContent = s ? s.name + ' · ' + s.hint : path.summary;
+        }
+      };
+      for (const b of buttons) b.onclick = () => {
+        const params = new URLSearchParams({ dev: b.dataset.try, level: find('#school-level').value, target: find('#school-target').value });
+        const s = suit(b.dataset.try);
+        if (s) params.set('kit', s.id);
+        location.assign('?' + params);
+      };
+    });
+    bind('try-penitent', () => location.assign('?dev=penitent'));
     bind('try-huntsman', () => location.assign('?dev=huntsman'));
     bind('try-chains', () => location.assign('?dev=chains'));
     bind('export', () => download(JSON.stringify(g.crewSnapshot(a)), 'crew'));

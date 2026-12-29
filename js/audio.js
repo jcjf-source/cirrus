@@ -50,7 +50,7 @@ export const VICTORY_CUES = {
 // The champion's blade has its own bank. Enemies keep their familiar tells.
 export const GREATSWORD = ['cut0', 'cut1', 'cut2', 'spin0', 'spin1', 'bite0', 'bite1', 'slice'];
 export const HURT = ['hurt0', 'hurt1', 'hurt2'];
-export const hitSound = (crit, o) => crit ? 'crit' : o.arrow ? 'hit' : o.sw ? 'hit_blade' : o.src === 'whirl' ? 'hit_spin' : 'hit';
+export const hitSound = (crit, o, bell) => crit ? 'crit' : o.arrow || bell ? 'hit' : o.sw ? 'hit_blade' : o.src === 'whirl' ? 'hit_spin' : 'hit';
 let swordReady = false, bite = 0, wound = 0;
 export const CHAMPION_CUES = { fuse: 0.92, volley: 0.96, crystal: 0.72, seal: 0.78 };
 export const RITUAL_CUES = { flint: 0.92, kindle: 1.06, snuff: 0.88, bronze: 1.1, pendulum: 1.05, latch: 0.97 };
@@ -167,6 +167,10 @@ const TELL = {
   VOICE = { stag: 0.72, lamp: 1.18, choir: 1.55, duel: 0.8, dragon: 0.56 },
   MARKS = [10, 25, 50, 100, 200];
 const FX = {
+  // One toll per release, independent of how many enemies it touches.
+  bellchain: k => s('bellChain', k === 2 ? .58 : .44, { rate: (k === 2 ? .91 : 1.04) * jit(.047), p: 2 }),
+  peal: rate => s('funeralBell', rate > 1.3 ? .18 : .35, { rate, far: true, p: 2 }),
+  soulbound: i => s('bell', .29, { rate: 1.07 + i * .185, t: .054, p: 2 }),
   // Layer short, pitched chain samples under the bow. One cue per cast
   // keeps a shower of twenty-four points from burying an enemy tell.
   iron: k => {

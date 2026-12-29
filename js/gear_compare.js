@@ -7,6 +7,8 @@ import { baseRoll } from './gear_copies.js';
 import { canImprove, forgeQuote, fullTarget } from './forge_plan.js';
 import { signatureText, tradeoffs } from './gear_actions.js';
 import { glyph } from './icons.js';
+import { weaponName } from './data.js';
+import { inspectPiece } from './set_labels.js';
 
 export const placeName = { bag: 'Bag', hold: 'Hold', worn: 'Worn' };
 export const number = n => Math.round(n).toLocaleString('en-GB');
@@ -41,7 +43,7 @@ export function gearDelta(A, B) {
     const diff = Math.round(A[key]) - Math.round(B[key]);
     return `<span>${label}<b class="${difference(diff, 0)}">${diff > 0 ? '+' : ''}${number(diff)}</b></span>`;
   };
-  return `<div class="roll-delta">${change('dps', 'Sword DPS')}${change('life', 'Life')}${change('armour', 'Armour')}</div>`;
+  return `<div class="roll-delta">${change('dps', weaponName() + ' DPS')}${change('life', 'Life')}${change('armour', 'Armour')}</div>`;
 }
 
 export function comparisonRows(hero, a, b) {
@@ -108,7 +110,7 @@ export function compareRolls(hero, row, options, selected, mode, forgeLevel) {
   const other = options[selected], a = row.it, b = other?.it;
   const level = Math.max(row.group.level, b?.il || 0);
   const { left, right, title, tabs, prices } = rollProjection(a, b, mode, forgeLevel, level);
-  const stats = it => statsOf({ ...hero.gear, [a.slot]: it }, hero.talents, hero.lvl);
+  const stats = it => statsOf({ ...hero.gear, [a.slot]: it }, hero.talents, hero.lvl, hero);
   return `${other ? `<div class="roll-compare bag-filter"><label for="compare-copy">Against</label>
       <select id="compare-copy">${options.map((r, i) =>
         `<option value="${i}" ${i === selected ? 'selected' : ''}>${optionLabel(r, i)}</option>`).join('')}</select></div>` : ''}
@@ -129,8 +131,8 @@ export function wireRollModes(root, compare) {
 export function copyDetails(ui, row) {
   const { it, place, group, learn, build } = row;
   const h = ui.g.s, worn = h.gear[it.slot], full = h.bag.length >= BAG_SIZE;
-  const n = it.set ? Object.values(h.gear).filter(w => w.set === it.set && w.slot !== it.slot).length + 1 : 0;
-  const lines = itemLines(it, n);
+  const { set, label, n } = inspectPiece(h, it);
+  const lines = itemLines(it, n, h);
   const effect = lines.filter(l => l.kind === 'set' || l.kind === 'power')
     .map(l => `<p class="${l.kind}${l.on ? ' on' : ''}">${l.text}</p>`).join('');
   const tags = [placeName[place], group.rows.length > 1 && group.rows.length + ' copies',
@@ -153,6 +155,6 @@ export function copyDetails(ui, row) {
       ${canImprove(it, ui.g.il()) ? `<button id="store-upgrade" class="quiet">${glyph('forge')}Plan upgrades</button>` : ''}
       ${h.builds?.length ? '<button id="store-assign" class="quiet">Use in builds…</button>' : ''}
     </div>
-    <div class="roll-effects">${effect}${signatureText(it)}${ui.trophy(it, lines)}${tradeoffs(h, it, worn)}</div>
+    <div class="roll-effects">${set?.path ? `<p><b>${set.name}</b> · ${label}</p>` : ''}${effect}${signatureText(it)}${ui.trophy(it, lines)}${tradeoffs(h, it, worn)}</div>
     <div id="roll-facts"></div>`;
 }

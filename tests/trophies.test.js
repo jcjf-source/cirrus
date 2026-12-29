@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
-  SETS, BASES, MYTHICS, STAT, makeItem, makeTrophy, itemLevel, itemLines, canImprint, canReroll, rerollAffix,
+  REALM_SETS, BASES, MYTHICS, STAT, makeItem, makeTrophy, itemLevel, itemLines, canImprint, canReroll, rerollAffix,
   raiseItem, heroLook, swordLook, baseName, statsOf,
 } from '../js/items.js';
 import { NODES, REGIONS, TRIALS, DESCENT, threatLevel, voyage, record } from '../js/atlas.js';
@@ -140,7 +140,7 @@ test('a malformed trophy cannot forge another base, bypass its limits or become 
 
 test('every painted set fits independently and all four can be worn at once', async () => {
   const samples = {};
-  for (const { id } of SETS) {
+  for (const { id } of REALM_SETS) {
     const kit = samples[id] = fittings({}, { set: id });
     const look = heroLook(kit);
     const { default: mesh } = await import('../js/mesh/' + id + '.js');
@@ -161,8 +161,8 @@ test('every painted set fits independently and all four can be worn at once', as
 });
 
 test('fixed silhouettes, icons and full-set colours work without changing the source gear', () => {
-  assert.equal(SETS.length, 4);
-  assert.deepEqual(Object.keys(REGALIA).sort(), SETS.map((s) => s.id).sort());
+  assert.equal(REALM_SETS.length, 4);
+  assert.deepEqual(Object.keys(REGALIA).sort(), REALM_SETS.map((s) => s.id).sort());
   const worn = newAccount().heroes[0].gear, original = structuredClone(worn);
   const hasIcon = (slot, base, myth, set) => {
     const path = itemArt(slot, base, myth, set).match(/src="([^"]+)"/)[1];
@@ -182,7 +182,7 @@ test('fixed silhouettes, icons and full-set colours work without changing the so
       }
     }
   }
-  for (const set of SETS) {
+  for (const set of REALM_SETS) {
     for (const { slot, base } of set.pieces) {
       const own = 'art/ui/item-' + set.id + '-' + slot + '.webp';
       assert.equal(hasIcon(slot, base, null, set.id), existsSync(new URL('../' + own, import.meta.url)) ? own : hasIcon(slot, base));

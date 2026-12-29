@@ -1,5 +1,6 @@
 import { AFF, SLOTS, RARITY } from './items.js';
 import { affixName, possibleSlots, MAX_WANTED, MAX_RULES, rollsOn, wantedCounts, wantedDraft, wantedRules, wantedTemplate } from './wanted.js';
+import { pathSet } from './set_catalogue.js';
 import { ROLL_TARGETS } from './gear_family.js';
 import { lootRoute, pinProgress, piecePool } from './loot_pin.js';
 import { chartName } from './chart_routes.js';
@@ -22,6 +23,8 @@ function huntingTip(c, hero, route) {
   const place = chartName(c, source);
   const step = next !== source ? `Start at ${chartName(c, next)} to reach ${place}. ` : '';
   const realm = realmById[source.realm].name;
+  if (kind === 'path') return { title: place, text: step +
+    'Pin this piece to earn a fresh copy on every clear with either sun. Affixes still roll at random.' };
   if (kind === 'set') {
     const win = c.records[source.id];
     const rate = setChance(source, win, true);
@@ -38,9 +41,11 @@ function huntingTip(c, hero, route) {
   } : { title: realm, text: (step || `Start at ${place}. `) + 'Local drops favour this mythic.' };
 }
 
-function catalogue() {
+function catalogue(hero) {
   const groups = new Map();
   for (const [key, piece] of ROLL_TARGETS) {
+    const suit = pathSet(piece.set);
+    if (suit && suit.job !== hero.job) continue;
     if (!groups.has(piece.group)) groups.set(piece.group, []);
     groups.get(piece.group).push([key, piece.name]);
   }
@@ -93,7 +98,7 @@ export function editWanted(ui, onSave, { source = ui.sel, initial = 0 } = {}) {
       <p id="want-summary" class="want-note"></p>
       <div class="want-rules want-target">
         <select id="want-piece" aria-label="Specific mythic or set piece">
-          <option value="">Any item</option>${catalogue()}
+          <option value="">Any item</option>${catalogue(hero)}
         </select>
         ${template ? `<button id="want-use" class="quiet" title="Copy this piece and its affixes into this rule">Use ${example}</button>` : ''}
       </div>
@@ -137,14 +142,14 @@ export function editWanted(ui, onSave, { source = ui.sel, initial = 0 } = {}) {
   let index = 0, chosen, confirmOff = false, previousMessage, feedback = '';
   const controls = ['slot', 'rarity', 'needed', 'minimum'];
   function routeInfo(piece, valid) {
-    const route = piece && lootRoute(g.conquest, 'piece/' + piece);
+    const route = piece && lootRoute(g.conquest, 'piece/' + piece, hero);
     $('route').hidden = !route;
     if (!route) {
       $('route').open = false;
       return;
     }
     const pinned = route.key === savedPin;
-    const current = !pinned && lootRoute(g.conquest, savedPin);
+    const current = !pinned && lootRoute(g.conquest, savedPin, hero);
     const from = huntingTip(g.conquest, hero, route);
     const note = current ? ` Replaces the pin for ${pinProgress(hero, current).title}.` : '';
     $('where').textContent = (pinned ? 'Pinned hunt · ' : 'Where to hunt · ') + from.title;

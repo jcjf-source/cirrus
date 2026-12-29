@@ -59,7 +59,7 @@ function featherShape() {
 export class ArrowView {
   constructor(scene) {
     this.shafts = batch(scene, shaft(), 96);
-    this.halos = batch(scene, tor(.42, .035, 20).rotateX(-Math.PI / 2), 40, .88);
+    this.halos = batch(scene, tor(.42, .035, 20).rotateX(-Math.PI / 2), 56, .88);
     this.threads = batch(scene, box(1,1,1), 232, .59);
     this.feather = batch(scene, featherShape(), 1);
     this.chains = new ChainView(scene, batch);
@@ -84,6 +84,55 @@ export class ArrowView {
       const t = i/9, end = along(f.to,yaw-t*length,radius);
       segment(this.threads,last,end,.9,.13-.1*t,jade,2.5-2.25*t);
       last = end;
+    }
+  }
+  // The same batches that draw the bow guides carry outfit tells. No
+  // separate particles, timers or scene objects survive a gear swap.
+  suits(gear, time, steady) {
+    const sky = 0x88dfff;
+    for (const [foe, { n, until }] of gear.keys) {
+      const span = (until - time) / 5;
+      this.ring(foe, sun, 2.45*foe.r + .55*span, 1.7);
+      for (let i = 0; i < n; i++) {
+        const p = { x:foe.x + .36*(i-(n-1)/2), z:foe.z - foe.r - .44 };
+        this.ring(p, salt, .28, 2.3, .19);
+        segment(this.threads, { ...p,z:p.z-.12 }, { ...p,z:p.z-.49 }, .18,.086,sun,2);
+        segment(this.threads, { ...p,z:p.z-.39 }, { x:p.x+.13,z:p.z-.39 }, .18,.086,sun,2);
+      }
+    }
+    if (gear.perch) {
+      const p = gear.perch, k = (p.until-time)/6;
+      this.ring(p, gear.inside ? white : sky, 3/.42, 1.3);
+      this.ring(p, sky, 1.2, 1.7);
+      for (const dir of [-1,1]) {
+        const corner = {x:p.x+dir*1.26,z:p.z-.8};
+        segment(this.threads, p, corner, .105, .12, salt, 1.9);
+        for (let i=0; i<3; i++) {
+          const tip = { x:corner.x+dir*(1.1-i*.14), z:corner.z+i*.34 };
+          segment(this.threads, {x:corner.x-dir*i*.33,z:corner.z+i*.22}, tip, .105,.105,sky,1.9);
+        }
+      }
+      for (let i=0; i<6*k; i++) this.ring(along(p, i*Math.PI/3, 2.76), salt, .37, 1.8);
+    }
+    for (const p of gear.delayed) {
+      const t = 1 - (p.at - time)/(p.gate ? .55 : .45);
+      this.ring(p, p.gate ? sun : sky, p.r/.42, 1.18);
+      this.ring(p, white, p.r*(1-t)/.42, 1.85);
+      if (!p.gate) {
+        const pos = along(p, Math.PI, steady ? 0 : 1.6*(1-t));
+        this.chains.falcon({ pos, heading:0, age:t*.45 }, steady ? 1.4 : 4*(1-t*t));
+      } else {
+        const y = steady ? .2 : 2.7*(1-t*t) + .1, step=p.r*.36;
+        for (let i=-2; i<=2; i++) {
+          const x=p.x+step*i, dz=Math.sqrt(p.r*p.r-(step*i)**2);
+          segment(this.threads, { x, z:p.z-dz }, { x, z:p.z+dz }, y, .092, salt, 1.8);
+          for (const side of [-1,1]) segment(this.threads, {x,z:p.z+dz}, {x:x+side*.2,z:p.z+dz-.43}, y,.11,sun,1.95);
+        }
+        for (const side of [-1,1]) {
+          const z=p.z+.84*step*side;
+          segment(this.threads,{x:p.x-p.r*.86,z},{x:p.x+p.r*.86,z},y,.125,sun,2);
+        }
+      }
     }
   }
   draw(q) {
@@ -135,6 +184,24 @@ export class ArrowView {
       put(this.feather, salt, 2);
       this.ring(q.feather, sun, 1.12 + .7 * left, 1.7);
     }
+    const { nest, mark, slam, gear } = q.mastery;
+    if (gear?.busy) this.suits(gear, time, feedback.steady);
+    if (nest) {
+      const k = (nest.until - time) / 6;
+      this.ring(nest, 0x87cbff, 2.6, 1.2);
+      this.ring(nest, white, 1.1 + 1.5 * k, 1.75);
+      for (let i = 0; i < 3; i++) this.ring(along(nest, i * 2 * Math.PI / 3 + (feedback.steady ? 0 : time), .62), sun, .5, 1.65);
+    }
+    if (mark) {
+      const { foe } = mark, k = (mark.until - time) / 5;
+      this.ring(foe, mark.perfect ? sun : white, 2 * foe.r + 1.4, 2.2);
+      this.ring(foe, white, 2 * foe.r + 1.4 * k, 1.4);
+      for (let i = 0; i < 4; i++) {
+        const yaw = (i + (mark.perfect ? .5 : 0)) * Math.PI / 2;
+        segment(this.threads, along(foe, yaw, foe.r + .15), along(foe, yaw, foe.r + .65), .15, .1, sun, 2);
+      }
+    }
+    if (slam) this.ring(slam, sun, 2 * slam.r * Math.min(1, (slam.at - time) * 2), 2.2);
     const w = q.wire;
     if (w && time >= w.ready) {
       segment(this.threads, w.a, w.b, .26, .12, 0xffbb68, 2.35);
@@ -143,7 +210,7 @@ export class ArrowView {
     for (const f of q.flights) {
       if (f.age < 0) continue;
       const { from, to, pos, t } = f;
-      const c = f.echo ? 0xca9bff : f.falling || f.rising || f.royal || f.hitInfo?.heavy ? sun : f.returning ? jade : white;
+      const c = f.hitInfo?.credit === 'noonglass' ? salt : f.spectral ? 0x8fdcff : f.echo ? 0xca9bff : f.falling || f.rising || f.royal || f.hitInfo?.heavy ? sun : f.returning ? jade : white;
       const y = f.rising ? 1.35 + 8.65*t : f.falling ? 10 * (1 - t*t) : f.bird ? 1.45 + Math.sin(t*Math.PI)*(f.via ? 1.34 : .65) :
         f.spinning ? .89 : f.returning ?
         1.18 * (1 - (1-t)**4) : 1.37 + Math.sin(Math.PI*t)*.36 - 1.31*t**5;

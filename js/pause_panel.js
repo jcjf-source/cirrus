@@ -4,12 +4,12 @@ import { sfx, setOn, isOn, mix, setMix } from './audio.js';
 import { bindComfort, comfortMenu } from './comfort_panel.js';
 import { characters } from './characters.js';
 import { editControls } from './control_panel.js';
-import { huntName } from './hunting_skills.js';
+import { abilityName, actionAt } from './action_bar.js';
 import { openGuide } from './field_guide.js';
 import { openReport } from './report_book.js';
 import { saveWarnings } from './save_store.js';
 import { glyph, omenArt, skillArt } from './icons.js';
-import { OMENS, realmById } from './data.js';
+import { className, OMENS, realmById } from './data.js';
 import { fightActions } from './discovery.js';
 import { BOSSES } from './bosses.js';
 import { PATRONS, patronFor } from './campaign.js';
@@ -55,15 +55,16 @@ function instructions(ui) {
   const { g } = ui, touch = ui.i.touch;
   const key = id => '<kbd>' + (id === 'menu' ? 'Esc' : ui.shortcut(id)) + '</kbd>';
   const move = touch ? 'Drag to move. Attacks aim automatically.' :
-    `Move with ${['up', 'left', 'down', 'right'].map(key).join(' ')}. Aim with the mouse. Hold left to ${g.quiver ? 'shoot or right for ' + huntName(g.s,'whirl') : 'swing or right for Whirlwind'}.`;
+    `Move with ${['up', 'left', 'down', 'right'].map(key).join(' ')}. Aim with the mouse. Hold left to ${g.quiver ? 'shoot' : g.bell ? 'swing the bell' : 'swing'}. Right-click for ${abilityName(g.s, actionAt(g.s, 'whirl'))}.`;
   const resource = g.st.blood ? 'Blood Price spends life to cast skills.' :
     g.quiver ? (touch ? 'Arrow hits fill the Umbra ring around Shoot.' : 'Arrow hits refill the Umbra bar below your life.') :
-    touch ? 'Sword hits fill the Umbra ring around Attack.' : 'Sword hits refill the Umbra bar below your life.';
+    g.bell ? 'Bell hits refill Umbra. Every third swing that connects lights a mask. Red masks can only attack.' : touch ? 'Sword hits fill the Umbra ring around Attack.' : 'Sword hits refill the Umbra bar below your life.';
   const actions = fightActions(g.s, g.st, g.crownLive);
   const tabs = [['gear', 'Gear'], ['stars', 'Stars'], ['arts', 'Skills'], ['menu', 'Menu']];
   if (!touch) tabs.push(['chart', 'Firmament'], ['sound', 'Sound']);
-  const chains = g.quiver ? ' Move away from planted arrows to tighten the chains. Each cuts once. Heavy foes resist pulls.' : '';
-  return `<p class="fight-move">${move} ${resource}${chains}</p>
+  const weapon = g.quiver ? ' Move away from planted arrows to tighten the chains. Each cuts once. Heavy foes resist pulls.' :
+    g.bell && g.st.fourth ? ' The fourth mask reserves 25% of your life. Each soul you spend repeats your last bell strike.' : '';
+  return `<p class="fight-move">${move} ${resource}${weapon}</p>
     <dl class="fight-actions">${actions.map(({ id, name, hint, cost }) => `<div>
       <dt>${skillArt(id,g.s)}${name}${cost ? ' <small>' + cost + '</small>' : ''} ${touch ? '' : key(id)}</dt>
       <dd>${hint}</dd></div>`).join('')}</dl>
@@ -104,7 +105,7 @@ function confirmReset(g) {
   modal.setAttribute('aria-labelledby', 'reset-heading');
   modal.innerHTML = `<div class="scroll">
     <h2 id="reset-heading">Reset hero ${g.account.active + 1}?</h2>
-    <p>This replaces your level ${g.s.lvl} hero, including their equipment, builds and progress, with a new ${g.s.job === 'huntsman' ? 'Huntsman' : 'Gladiator'}. Other heroes and crew unlocks stay.</p>
+    <p>This replaces your level ${g.s.lvl} hero, including their equipment, builds and progress, with a new ${className(g.s)}. Other heroes and crew unlocks stay.</p>
     <p>The current crew will replace your recovery copy. You can export a separate copy from Characters first.</p>
     <div><button id="cancel-reset" class="main" autofocus>Keep hero</button>
     <button id="confirm-reset" class="quiet">Reset hero</button></div>
@@ -153,7 +154,7 @@ export function pausePanel(ui) {
         <div class="menu-links">
           ${g.report ? `<button class="quiet" id="open-report">${glyph('report')}Combat report</button>` : ''}
           <button class="quiet" id="open-guide">${glyph('bestiary')}Field guide</button>
-          ${ui.fromChart ? '' : `<button id="atlas-link">${glyph('voyage')}The Firmament</button>`}
+          ${ui.fromChart ? '' : `<button id="atlas-link">${glyph('voyage')}${g.practice?.lab ? 'Sandbox' : 'The Firmament'}</button>`}
           <button id="crew-link">${glyph('crew')}Characters</button>
         </div>
         <button id="control-settings" class="quiet">Controls</button>
@@ -203,7 +204,7 @@ export function pausePanel(ui) {
       }
       setMix({ [k]: +q.value });
     };
-    if (k !== 'music') q.onchange = () => sfx(g.quiver ? 'bow' : 'swing', 1);
+    if (k !== 'music') q.onchange = () => sfx(g.quiver ? 'bow' : g.bell ? 'peal' : 'swing', 1);
   }
   for (const b of $$('#pic button'))
     b.onclick = () => {

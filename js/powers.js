@@ -4,11 +4,11 @@ import { T, TAU, rand, pick } from './gfx.js';
 import { DROP, FLAME, SPARK } from './fx.js';
 import { ARC, BRILLIANT, CUT } from './fxkit.js';
 import { sfx } from './audio.js';
+import { arenaBuffs } from './arena_combat.js';
 import { syncWarning } from './attack_shapes.js';
 import { pulses } from './combat_timing.js';
 import * as D from './data.js';
-import { bowSlot } from './hunting_skills.js';
-import { BLOOD_COST, dodgeRate, flaskFactor, nightPower, passiveFactor, skillCooldown, skillCost } from './skill_rules.js';
+import { actionSlot, BLOOD_COST, dodgeRate, flaskFactor, nightPower, passiveFactor, skillCooldown, skillCost } from './skill_rules.js';
 import { bleedPower, drinkStars, extendRoar, lowLife, payToll, restoreDodge, severBleed, shortenSkills, starFactor, sureSwing } from './star_combat.js';
 import { INK, VIOLET, LILAC } from './fxskills.js';
 import { signatureDamage, signatureHit, signatureKill, signatureFire, signatureLand, signatureBuffs } from './signature_powers.js';
@@ -46,10 +46,10 @@ export const Powers = (Base) =>
 
     /* ---------- paying for skills ---------- */
     costOf(id) {
-      return skillCost(this.st, this.quiver ? bowSlot(id) : id);
+      return skillCost(this.st, actionSlot(this, id));
     }
     cdOf(id) {
-      return skillCooldown(this.st, this.quiver ? bowSlot(id) : id);
+      return skillCooldown(this.st, actionSlot(this, id));
     }
     canPay(id) {
       const c = this.costOf(id);
@@ -77,6 +77,7 @@ export const Powers = (Base) =>
     }
     onDrink() {
       const roar = this.p.roar || 0;
+      if (this.st.libation) this.bell.earn();
       if (drinkStars(this.st, this.p)) {
         this.fx.roar(this.p.x, this.p.z, 4);
         sfx('roar', 0.65);
@@ -98,13 +99,13 @@ export const Powers = (Base) =>
       if (s.duel && w.near === 1) m += s.duel;
       m *= passiveFactor(s, skill && o.src);
       m *= starFactor(s, p, w, e, o, this.time);
-      if (s.myth.wager) m *= rand(0, 3);
+      if (s.myth.wager) m *= (this.labHits?.wager ?? rand)(0, 3);
       if (s.myth.hunger) m *= 1 + w.hunger * 0.04;
       if (w.still >= 1 && s.myth.still) m *= 1.35;
       if (s.myth.oath && w.oath > this.time) m *= 2;
       if (o.debt) m *= 1.8;
       if (e.bleed > 0 && this.worn('butcher', 2)) m *= 1.25;
-      if (o.src === 'whirl' && this.s.mods.whirl === 'grind' && p.act?.id === 'whirl') m *= 1 + Math.min(0.75, p.act.t * 0.25);
+      if (o.src === 'whirl' && p.act?.id === 'whirl' && p.act.mod === 'grind') m *= 1 + Math.min(0.75, p.act.t * 0.25);
       return m * signatureDamage(this, e, o);
     }
     onHit(e, d, crit, o) {
@@ -136,11 +137,11 @@ export const Powers = (Base) =>
           }
         });
       }
-      if (s.bleedc && Math.random() < s.bleedc) this.bleed(e);
+      if (s.bleedc && (this.labHits?.bleed() ?? Math.random()) < s.bleedc) this.bleed(e);
       if (!o.sw) return;
       signatureHit(this, e, d, o);
       if (s.myth.plague || (s.deepcut && o.sw > 1.5)) this.bleed(e);
-      if (s.echo && Math.random() < s.echo) {
+      if (s.echo && (this.labHits?.echo() ?? Math.random()) < s.echo) {
         const power = o.sw * (o.arrow && s.quiver ? .8 : 1);
         this.after(.13, () => this.hit(e, power, { proc: 1, sw: o.sw, knock: 1, arrow: o.arrow, launch: o.launch }));
       }
@@ -155,6 +156,7 @@ export const Powers = (Base) =>
       if (crit && s.myth.verdict && this.time > (w.verdict || 0)) {
         w.verdict = this.time + 1;
         if (this.quiver) this.quiver.verdict(e);
+        else if (this.bell) this.bell.verdict(e);
         else this.skySword(e.x, e.z, 2.4, 2.4, 2, 0.3, { credit: 'verdict' });
       }
     }
@@ -213,7 +215,7 @@ export const Powers = (Base) =>
       }
       if (src === 'leap' && m.leap === 'hunt') p.cds.leap = 0;
       if (src === 'blink') restoreDodge(s, p);
-      if ((this.quiver ? src === 'whirl' : p.act?.id === 'whirl') && this.worn('storm', 3)) p.um = Math.min(100, p.um + (e.horde ? 1.5 : 10));
+      if ((this.quiver || this.bell ? src === 'whirl' : p.act?.id === 'whirl') && this.worn('storm', 3)) p.um = Math.min(100, p.um + (e.horde ? 1.5 : 10));
       if (e.elite && s.myth.gifts) {
         w.gift = { id: e.elite.id, name: e.elite.name, t: 20 };
         w.giftT = 0;
@@ -234,13 +236,24 @@ export const Powers = (Base) =>
       // omens
       if (this.omen('splinter') && e.dmg && (!e.horde || Math.random() < 0.12))
         for (let k = 0, n = e.kind === 'wisp' ? 3 : 5, a = rand(TAU); k < n; k++) this.shoot(e.x, e.z, a + (k / n) * TAU, 4.6, e.dmg * 0.5, 0.24, { shooter: e.kind, champion: e.elite?.id, move: 'shards' });
-      if (this.omen('verse') && !e.again && !e.elite && !e.horde && e.pack !== 'boss' && Math.random() < 0.25)
+      if (this.omen('verse') && !e.again && !e.elite && !e.horde && e.pack !== 'boss' && Math.random() < 0.25) {
+        // Reserve its place until it rises. A Sandbox pack can be refilled
+        // immediately, even between the last kill and this delayed return.
+        const court = this.objective?.lab && this.objective;
+        if (court) court.returning++;
         this.after(0.9, () => {
           this.fx.beam(e.x, e.z, 0.8, 0xffe7a8, 0.6);
           const f = this.spawn(e.kind, e.x, e.z, e.plat, e.pack, false, true);
+          if (court) {
+            court.returning--;
+            f.max = e.max;
+            f.home = e.home;
+            f.born = f.xpk = 0;
+          }
           f.hp = f.max * 0.5;
           f.again = 1;
         });
+      }
     }
 
     /* ---------- being hit ---------- */
@@ -253,7 +266,7 @@ export const Powers = (Base) =>
       return true;
     }
     slip() {
-      if (!(this.st.evade > 0) || Math.random() >= this.st.evade) return false;
+      if (!(this.st.evade > 0) || (this.labHits?.evade() ?? Math.random()) >= this.st.evade) return false;
       this.p.inv = Math.max(this.p.inv, 0.35);
       this.num(this.p, 'Missed', 'heal');
       return true;
@@ -355,7 +368,7 @@ export const Powers = (Base) =>
         this.fx.crest(p.x, p.z, 3.2, 0.6, 1.7, VIOLET, 0xffe6b0, { dur: 0.34, lean: -0.4 });
         this.fx.sparks(p.x, 1.2, p.z, 16, GILT, 13);
       }
-      if (s.myth.hourglass && (this.quiver || id !== 'whirl')) {
+      if (s.myth.hourglass && (this.quiver || this.bell || id !== 'whirl')) {
         shortenSkills(p, id, this.s.mods.leap === 'twice' && this.cdOf('leap'));
       }
     }
@@ -365,9 +378,9 @@ export const Powers = (Base) =>
       const p = this.p,
         f = this.hero.face,
         s = this.st,
-        md = this.s.mods[a.id];
+        md = a.school || a.bow || a.bell ? a.mod : this.s.mods[a.id];
       if (a.id === 'attack' && a.n < 2 && s.myth.horizon) this.crescent(f, a.n ? 1 : -1);
-      if (a.bow) {
+      if (a.bow || a.bell) {
         if (a.id === 'roar') {
           if (s.secondwind) restoreDodge(s, p);
           if (md === 'encore') {
@@ -396,9 +409,10 @@ export const Powers = (Base) =>
       if (a.id === 'night' && md === 'rain' && this.worn('vigil', 4))
         for (let k = 0; k < 7; k++)
           this.after(1.2 + k * 0.13, () => {
-            const e = pick(this.foes.filter((q) => !q.dead && Math.hypot(q.x - p.x, q.z - p.z) < 13)) || {
-              x: p.x + rand(-5, 5),
-              z: p.z + rand(-5, 5),
+            const rain = this.labHits?.rain ?? rand;
+            const e = (rain.pick ?? pick)(this.foes.filter((q) => !q.dead && Math.hypot(q.x - p.x, q.z - p.z) < 13)) || {
+              x: p.x + rain(-5, 5),
+              z: p.z + rain(-5, 5),
             };
             this.skySword(e.x, e.z, 2.4, 3 * Math.sqrt(1 + s.area), nightPower('rain') * 0.5, 0.32, a);
           });
@@ -420,6 +434,7 @@ export const Powers = (Base) =>
       }
       if (this.worn('condemned', 4)) {
         if (this.quiver) this.quiver.rayBurst(4, 1.26, 'fissure');
+        else if (this.bell) this.bell.area({ x: p.x, z: p.z }, 4.6, 2.4, { src: 'fissure', proc: 1 });
         else for (let k = 0; k < 4; k++) this.fissure(this.hero.face + (k * TAU) / 4, 0.6, p.x, p.z);
       }
     }
@@ -428,7 +443,7 @@ export const Powers = (Base) =>
       if (md === 'leash') e.leash = 5;
       if (this.worn('butcher', 3)) this.bleed(e);
     }
-    onNight(x, z, r, mult, debt) {
+    onNight(x, z, r, mult, debt, mod = this.s.mods.night) {
       if (this.worn('vigil', 2)) {
         // the watch is kept: a ring of moons, and the light standing up round it
         this.fx.seal(x, z, r, 1.8, MOON[0]);
@@ -436,7 +451,7 @@ export const Powers = (Base) =>
         this.fx.scatter(SPARK, x, 0.6, z, 16, MOON, 5, { r: r * 0.7, up: 1.2, g: -0.5, s0: 0.25, s1: 0.5 });
       }
       if (this.worn('vigil', 4)) this.after(0.9, () => this.skySword(x, z, 4, r * 0.8, mult * 0.5, 0.45, { debt }));
-      if (this.s.mods.night !== 'stand') return;
+      if (mod !== 'stand') return;
       this.tasks.push(pulses(6, 1, () => {
         this.fx.ring(x, z, r, VIOLET, 0.5);
         this.near(x, z, r, (e) => this.hit(e, 1.2, { src: 'night', proc: 1, knock: 1, debt }));
@@ -519,7 +534,7 @@ export const Powers = (Base) =>
           e.leash -= dt;
           if (Math.random() < dt * 6) this.fx.mote(e.x + rand(-0.5, 0.5), rand(0.4, 1.6), e.z, { c: LILAC, vy: 0.6, s: 0.25 });
         }
-        if (mendFoes && e.kind !== 'boss' && e.hp < e.max) e.hp = Math.min(e.max, e.hp + e.max * 0.02 * dt);
+        if (mendFoes && !e.labDummy && e.kind !== 'boss' && e.hp < e.max) e.hp = Math.min(e.max, e.hp + e.max * 0.02 * dt);
       }
       if (w.rush && (w.rush -= dt) <= 0) {
         w.rush = 0;
@@ -663,10 +678,14 @@ export const Powers = (Base) =>
         p = this.p;
       if (!w || !p) return L;
       if (this.boss?.riposte > 0) L.push({ id: 'riposte', name: 'Riposte', t: this.boss.riposte });
-      else if (p.sure && p.sureT > 0) L.push({ id: 'attack', name: this.quiver ? 'Next shot is critical' : 'Next sword swing is critical', t: p.sureT });
+      else if (p.sure && p.sureT > 0) L.push({ id: 'attack', name: this.quiver ? 'Next shot is critical' : this.bell ? 'Next bell swing is critical' : 'Next sword swing is critical', t: p.sureT });
       if (this.st.thread && p.cleanT > 0) L.push({ id: 'star-key-dK2', name: 'Dodge refunded', n: '+1' });
+      if (this.s.job === 'gladiator') arenaBuffs(this, L);
+      this.quiver?.mastery?.buffs(L);
+      this.bell?.pathBuffs?.(L);
       signatureBuffs(this, L);
-      if (p.roar > 0) L.push({ id: 'roar', name: this.quiver ? 'Focus' : 'Crowd’s Roar', t: p.roar });
+      if (p.roar > 0) L.push({ id: 'roar', name: this.quiver ? 'Focus' : this.bell ? 'Fervour' : 'Crowd’s Roar', t: p.roar });
+      if (this.bell?.witness) L.push({ id: 'chain', name: 'False Witness', t: this.bell.curse.until - this.time });
       if (this.st.payback && w.payback > this.time) L.push({ id: 'star-arm-c', name: 'Payback', t: w.payback - this.time });
       if (this.st.moonlit && w.moonlit > this.time) L.push({ id: 'star-arm-e', name: 'Moonlit Steel', t: w.moonlit - this.time });
       if (this.st.eclipse && lowLife(this.st, p)) L.push({ id: 'star-key-eK', name: 'Total Eclipse' });

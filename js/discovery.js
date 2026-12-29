@@ -1,9 +1,12 @@
 // Skill seals belong to this visit. Only a real level-up creates one.
 // Loading another hero, a practice kit or a build never marks their skills new.
-import { ORDER, RARITY, SKILLS, SLOTS, setOf } from './data.js';
+import { RARITY, SKILLS, SLOTS, setOf } from './data.js';
 import { skillArt } from './icons.js';
-import { TECHNIQUES, techniqueOf, huntName, huntsman } from './hunting_skills.js';
+import { TECHNIQUES } from './hunting_skills.js';
+import { abilityName, barFor } from './action_bar.js';
+import { equippedArt } from './paths.js';
 import { roarGain, roarTime, skillPreview } from './skill_rules.js';
+import { PENITENT, bellText, penitent } from './penitent_skills.js';
 
 const pending = new WeakMap();
 
@@ -15,7 +18,7 @@ export function newSkill(hero, id) {
 export function skillLabel(hero, id) {
   const skill = SKILLS[id];
   const state = hero.lvl < skill.lvl ? 'Unlocks at level ' + skill.lvl : newSkill(hero, id) && 'New skill';
-  const name = huntsman(hero) ? huntName(hero, id) : skill.name;
+  const name = abilityName(hero, id);
   return state ? name + ' · ' + state : name;
 }
 
@@ -62,6 +65,21 @@ export function pickupLabel(it, worn, stowed = false, match = false) {
 // The skill book describes the equipped form. The figures below it and
 // the short reminders in How to fight should agree on cost and duration.
 export function skillDescription(stats, id, mod) {
+  const replacement = SKILLS[id]?.mods.find(m => m.technique && m.id === mod);
+  if (replacement && (!SKILLS[id].action || SKILLS === PENITENT)) return replacement.text;
+  if (SKILLS === PENITENT) {
+    if (id === 'roar') {
+      const time = roarTime(stats).toLocaleString('en-GB', { maximumFractionDigits: 2 });
+      return 'Trade 25% of maximum life for one red soul, usable only for attacks. Gain ' + roarGain(stats) +
+        ' Umbra and ' + time + ' seconds of Fervour for 30% more damage and 20% faster swings.' +
+        (stats.secondwind ? ' Restore one dodge charge.' : '') +
+        (stats.darling ? ' The Unshriven adds 15% more damage during Fervour.' : '');
+    }
+    if (id === 'chain' && stats.sever) return SKILLS.chain.text + ' Severance bursts existing bleeds for triple their remaining damage.';
+    if (id === 'night' && mod === 'requiem') return SKILLS.night.text.replace('three', 'four');
+    if (id === 'chain' && mod === 'accuser') return SKILLS.chain.text.replace('twice', 'three times');
+    return SKILLS[id].text;
+  }
   if (SKILLS[id].action) {
     const art = TECHNIQUES[mod];
     if (art && id !== 'roar') {
@@ -112,14 +130,26 @@ export function fightActions(hero, stats, crown) {
       (stats.myth.oath ? '' : ' Half the healing arrives immediately.') : '') +
       (stats.toast ? ' Restore 30 Umbra.' : '') },
   ];
-  const bow = hero.job === 'huntsman';
-  if (bow) {
+  const bow = hero.job === 'huntsman', bell = penitent(hero);
+  if (bell) {
+    rows[0].name = 'Swing bell';
+    rows[0].hint = 'Hold to swing. Every third connecting swing earns a soul, even against a single boss. Release on the gold diamond for a critical hit.';
+    rows[1].hint = bellText(rows[1].hint);
+    rows[2].hint = bellText(rows[2].hint);
+  } else if (bow) {
     rows[0].name = 'Shoot';
     rows[0].hint = 'Hold to shoot. Aim with the mouse or let touch controls pick a foe. Release the third shot on the gold diamond for a critical hit.';
     rows[1].hint = 'Roll just before impact to gain Umbra. Your next shot within 3s is critical.';
     rows[2].hint = rows[2].hint.replace('of Roar', 'of Focus');
   }
-  const how = bow ? {
+  const how = bell ? {
+    fissure: 'Blast the cursed foe or your target. At three masks the blast repeats at full power.',
+    whirl: 'Call a shade for one heavy swing. Spends a red soul first.',
+    leap: 'Heal 20% of maximum life and push nearby foes back. Only ivory masks can heal.',
+    chain: 'Curse one foe. Your next swing against it counts ' + (hero.mods.chain === 'accuser' ? 'three times' : 'twice') + ' and hits nearby foes.',
+    roar: 'Fill one empty mask with a red soul for attacks. Gain Fervour and ' + roarGain(stats) + ' Umbra.',
+    night: 'Stand still. Every peal that hits earns a soul. Dodge to stop.',
+  } : bow ? {
     fissure: 'Move away to tighten a chain and cut foes. Recall pulls arrows back, dragging lesser foes with them.',
     whirl: 'Shoot a fan of arrows. Three stay behind for Recall.',
     leap: 'Shoot from your old position as you move. Stand still to step sideways.' + (stats.falseHome ? ' For 2s Recall goes to the feather you leave behind.' : ''),
@@ -134,12 +164,13 @@ export function fightActions(hero, stats, crown) {
     roar: 'Gain ' + roarGain(stats) + ' Umbra and strike faster and harder.',
     night: hero.mods.night === 'rain' ? 'Drop seven swords on nearby foes.' : 'Call down a giant sword after a delay.',
   };
-  for (const id of ORDER) {
+  for (const id of barFor(hero)) {
     const skill = SKILLS[id];
     if (hero.lvl < skill.lvl) continue;
     const s = skillPreview(stats, id, hero.mods[id]);
-    const cost = s.cost ? s.cost.toLocaleString('en-GB') + (s.life ? '% life' : ' Umbra') + (s.interval ? '/s' : '') : 'Free';
-    const art = TECHNIQUES[techniqueOf(hero,id)];
+    const price = s.cost ? s.cost.toLocaleString('en-GB') + (s.life ? '% life' : ' Umbra') + (s.interval ? '/s' : '') : '';
+    const cost = [price, s.souls].filter(Boolean).join(' + ') || 'Free';
+    const art = equippedArt(hero, id);
     rows.push({ id, name: art?.name || skill.name, hint: art?.text || how[id], cost });
   }
   return rows;

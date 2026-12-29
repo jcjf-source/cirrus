@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COMFORT_KEY, feedback, readComfort, saveComfort, showNumber } from '../js/comfort.js';
+import { COMFORT_KEY, feedback, readComfort, saveComfort, showNumber, hitText, HIT_GLYPHS, numericHit } from '../js/comfort.js';
 
 test('combat presentation follows the device until a player explicitly overrides it', () => {
   const empty = { getItem() { return null; } };
@@ -35,5 +35,26 @@ test('the number filter always preserves the words that teach or resolve a fight
     }
     for (const sample of [[132, ''], [9, 'dot'], [33, 'ward']]) assert.equal(showNumber(mode, ...sample), mode === 'all');
     for (const sample of [[133, 'crit'], ['+25', 'heal'], ['-42', 'hurt']]) assert.equal(showNumber(mode, ...sample), mode !== 'off');
+  }
+});
+
+test('large damage, healing and wounds fit the floating labels and preserve the sign', () => {
+  assert.equal(hitText('Perfect'), 'Perfect');
+  assert.equal(hitText(8.7), '9');
+  assert.equal(hitText('-510'), '-510');
+  assert.equal(hitText(12480), '12.5k');
+  assert.equal(hitText(5500000), '5.5m');
+  assert.equal(hitText('+15185207033'), '+15.2bn');
+  assert.equal(hitText('-285320000000'), '-285bn');
+  assert.equal(hitText(2340000000000), '2.3tn');
+  assert.equal(hitText('Over 10000'), 'Over 10000');
+  assert.equal(numericHit('Perfect'),false);
+  for (let i=0;i<16;i++) {
+    const n=7*10**i;
+    for (const value of [n,'+'+n,'-'+n]) {
+      const text=hitText(value);
+      assert.equal(numericHit(text),true);
+      assert.ok([...text].every(digit=>HIT_GLYPHS.includes(digit)));
+    }
   }
 });

@@ -62,7 +62,7 @@ export function lights(time) {
 // The cloth of the shadow play: a warm sun behind it, and in front of that the crooked trees and arches of wherever the uncounted went.
 export function silk(w, h, random) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
-  const x = c.getContext('2d'), g = x.createRadialGradient(520, 270, 20, 520, 270, 620);
+  const x = c.getContext('2d', { willReadFrequently: true }), g = x.createRadialGradient(520, 270, 20, 520, 270, 620);
   for (const [k, col] of [[0, '#fff3c9'], [0.2, '#ffe2a0'], [0.45, '#e2b870'], [0.75, '#9d7a4c'], [1, '#5d4a35']]) g.addColorStop(k, col);
   x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
   const limb = (X, Y, a, L, r) => { if (r < 1.2) return; const u = X + Math.sin(a) * L, v = Y - Math.cos(a) * L; x.lineWidth = r; x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X + Math.sin(a + 0.4) * L * 0.5, Y - Math.cos(a + 0.4) * L * 0.5, u, v); x.stroke(); for (let i = 0; i < 2 + (random() < 0.4); i++) limb(u, v, a + random(-0.95, 0.95), L * random(0.6, 0.86), r * 0.64); };

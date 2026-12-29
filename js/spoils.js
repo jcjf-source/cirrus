@@ -1,6 +1,7 @@
 // A Carry win and a deathless Relight compete for the same ordinary rare.
 // Boss ids, bases and slots are part of the save contract. Keep existing entries stable.
 import { bowText } from './hunting_skills.js';
+import { bellText } from './penitent_skills.js';
 
 const signature = (slot, base, name, text, weight, myth) => ({ slot, base, name, text, weight, myth });
 export let SIGNATURES = {
@@ -73,12 +74,18 @@ export let REGIONAL = {
 };
 
 const original = [SIGNATURES, REGIONAL];
-const archery = [
-  Object.fromEntries(Object.entries(SIGNATURES).map(([id,s]) => [id, { ...s, text: bowText(s.text) }])),
-  Object.fromEntries(Object.entries(REGIONAL).map(([id,r]) => [id, { ...r, focus: bowText(r.focus) }])),
+const describe = (text, overrides = {}) => [
+  Object.fromEntries(Object.entries(SIGNATURES).map(([id,s]) => [id, { ...s, text: overrides[id] || text(s.text) }])),
+  Object.fromEntries(Object.entries(REGIONAL).map(([id,r]) => [id, { ...r, focus: text(r.focus) }])),
 ];
-export function dressSpoils(bow) {
-  [SIGNATURES, REGIONAL] = bow ? archery : original;
+const archery = describe(bowText);
+const rites = describe(bellText, {
+  pascal: 'For 3s after Absolution, Last Rites deals 35% more damage.',
+  widow: 'Cursing an enemy with False Witness gives Pallbearer 40% more damage for 3s.',
+  pippin: 'Cast Absolution below half life to recover another 10% of maximum life. Once every 8s.',
+});
+export function dressSpoils(job) {
+  [SIGNATURES, REGIONAL] = job === 'penitent' ? rites : job === 'huntsman' ? archery : original;
 }
 
 export function prefer(eligible, local, random = Math.random) {

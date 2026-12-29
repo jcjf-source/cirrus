@@ -5,6 +5,7 @@ import { suggestWear } from './bag_plan.js';
 import { wanted } from './wanted.js';
 import { BOSSES } from './bosses.js';
 import { FOES } from './data.js';
+import { inspectPiece, setFocus } from './set_labels.js';
 
 export const BAG_ORDERS = {
   fresh: 'New first', gain: 'Best gain', level: 'Level', rarity: 'Rarity', slot: 'By slot',
@@ -16,6 +17,7 @@ const terms = text => normal(text).trim().split(/\s+/).filter(Boolean);
 
 function searchText(hero, it) {
   const boss = it.signature || it.trophy?.boss;
+  const set = setOf(it);
   const builds = hero.builds?.filter(b => b.gear[it.slot] === it.id).map(b => b.name);
   return normal([
     it.name, it.slot, SLOTS[it.slot], baseName(it), RARITY[it.rarity].name,
@@ -23,10 +25,11 @@ function searchText(hero, it) {
     wanted(hero, it) && 'wanted roll',
     it.temper && 'forged tempered', it.raised && 'forged raised', it.recut && 'forged swapped',
     it.graft && 'forged grafted', it.myth && it.rarity === 2 && 'forged imprinted mythic',
-    it.set && 'set', setOf(it)?.name, it.myth && MYTHICS.find(m => m.id === it.myth)?.name,
+    it.set && 'set', set?.name, it.myth && MYTHICS.find(m => m.id === it.myth)?.name,
+    set?.path && ['path subclass', set.id, set.job, set.path, setFocus(set), set.metric, set.hint].join(' '),
     it.signature && 'boss rare carry', it.trophy && 'trophy deathless', BOSSES[boss]?.name,
     it.champion && 'champion prize ' + it.champion, it.champion && FOES[it.champion]?.name,
-    ...itemLines(it).map(l => l.text),
+    ...itemLines(it, 0, hero).map(l => l.text),
   ].filter(Boolean).join(' '));
 }
 
@@ -42,7 +45,13 @@ export function matchingItems(hero, items, { slot, view = 'all', search = '', de
       haystack = searchText(hero, it);
       descriptions?.set(it, haystack);
     }
-    return words.every(word => haystack.includes(word));
+    // The chosen path or staged outfit can change between keystrokes.
+    // Cache the description, never whether the powers would activate.
+    const suit = it.set && setOf(it)?.path && inspectPiece(hero, it);
+    if (suit) haystack += ' ' + normal(suit.label);
+    // "Active" in a rule (for instance an active feather) says nothing
+    // about whether a second piece would bring this suit online.
+    return words.every(word => word === 'active' || word === 'dormant' ? suit?.[word] : haystack.includes(word));
   });
 }
 

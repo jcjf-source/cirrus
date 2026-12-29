@@ -2,6 +2,7 @@
 // and a loose flame belongs to whoever is there first. All of it is on the island, in g.world.wax, and leaves with it.
 // e.deed: what somebody is in the middle of, apart from their wind-up
 import { T, GLOW } from './gfx.js';
+import { leaping } from './combat_timing.js';
 import { sfx } from './audio.js';
 import { FLAME, PUFF } from './fx.js';
 import { championReach } from './champions.js';
@@ -122,7 +123,7 @@ export function soften(g, e) {
 }
 
 export function tendWax(g, dt) {
-  const W = waxOf(g), p = g.p, over = p.dead || g.boss || g.bossDead, dry = p.act?.id === 'dodge' || p.act?.id === 'leap';
+  const W = waxOf(g), p = g.p, over = p.dead || g.boss || g.bossDead, dry = p.act?.id === 'dodge' || leaping(p);
   W.wade = false;
   for (const q of W.pools) {
     if (over || q.fx.dead) { g.fx.kill(q.fx); q.gone = true; continue; }

@@ -1,6 +1,7 @@
-// Small fittings for the Huntsman's equipment. Work in the local frame of a
+// Small fittings for the heroes' equipment. Work in the local frame of a
 // joint, then take it back to the skeleton's rest frame before merging.
 import { T, Geo, box, cyl, sph, tor } from './gfx.js';
+import { BONES, FRAMES } from './herorig.js';
 
 export const ink = 0x100f19, leather = 0x492c25, gilt = 0xddab55, rim = 0xffdb91, bone = 0xffedc5;
 const V = a => new T.Vector3(...a);
@@ -78,4 +79,43 @@ export function finishGeometry(g, metal) {
   g.setAttribute('mark', new T.BufferAttribute(mark,3,true));
   g.setAttribute('wear', new T.BufferAttribute(new Uint8Array(count),1,true));
   return g;
+}
+
+// Merge rigid fittings in bind space. Even a row of individual links or
+// pleats on a sleeve still costs one skinned draw for the whole outfit.
+export function jointGeometry(look, sculpt, fitting = false) {
+  const geo = new Geo(), finish = [], bones = [], tiers = [], parts = [];
+  sculpt((name, slot) => {
+    const part = new Chasing();
+    const id = BONES[name];
+    slot ??= name === 'head' ? 'helm' : id < 3 ? 'chest' : id < 11 ? 'gloves' : 'boots';
+    parts.push({ id, part, tier: look[slot] ?? 0 });
+    return part;
+  });
+  for (const { id, part, tier } of parts) {
+    const f = FRAMES[id];
+    geo.merge(part, new T.Matrix4().makeBasis(V(f.x), V(f.y), V(f.z)).setPosition(...f.o));
+    for (const metal of part.finish) {
+      bones.push(id, 0, 0, 0);
+      finish.push(metal);
+      if (fitting) tiers.push(tier);
+    }
+  }
+  const g = finishGeometry(geo.build(), finish);
+  const weights = new Uint8Array(bones.length);
+  for (let i = 0; i < bones.length; i += 4) weights[i] = 255;
+  g.setAttribute('skinIndex', new T.Uint8BufferAttribute(bones, 4));
+  g.setAttribute('skinWeight', new T.BufferAttribute(weights, 4, true));
+  if (fitting) g.setAttribute('finishTier', new T.Uint8BufferAttribute(tiers, 1));
+  return g;
+}
+
+export function harness(h, look, sculpt) {
+  const g = jointGeometry(look, sculpt, h.fitting);
+  const { body, far, glow } = h.skins;
+  if (far.geometry !== body.geometry) far.geometry.dispose();
+  body.geometry.dispose();
+  body.geometry = far.geometry = g;
+  glow.visible = false;
+  h.trails = [];
 }

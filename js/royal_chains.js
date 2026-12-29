@@ -25,6 +25,7 @@ export function royalCast(q, a, mod) {
   });
   const crown = q.crown = { at, r, mod, debt: a.debt, pins, lands: g.time + (storm ? .74 : cage ? .41 : .36) };
   g.fx.ring(at.x, at.z, r, GOLD, storm ? .77 : .48);
+  if (a.kingsToll) crown.toll = crown.lands + 1;
   if (mod === 'command' || storm) crown.call = crown.lands + 1.2;
   if (cage) {
     crown.starts = points;

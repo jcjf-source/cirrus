@@ -5,6 +5,8 @@ import { LAMP_FOES } from './lamplit.js';
 import { STAIR_FOES } from './stairway.js';
 import { skies } from './realm_skies.js';
 import { HUNT } from './hunting_skills.js';
+import { ARENA_TECHNIQUES } from './arena_paths.js';
+import { PENITENT } from './penitent_skills.js';
 import { dressSpoils } from './spoils.js';
 import { dressStars } from './stars.js';
 import { dressGear } from './items.js';
@@ -89,7 +91,7 @@ const GLADIATOR = {
     text: 'The old arena answers. Gain 40 Umbra instantly.',
     mods: [
       { id: 'blood', name: 'Bloodlust', text: 'Your direct hits heal you while it lasts. Shares the life per hit limit during boss fights.' },
-      { id: 'dread', name: 'Dread', text: 'Enemies who hear it take 35% more damage.' },
+      { id: 'dread', name: 'Dread', text: 'Enemies who hear it take 20% more damage for 8 seconds.' },
       { id: 'encore', name: 'Encore', text: 'Earthsplitter, Eclipse Leap and Black Chain are ready again at once.' },
     ],
   },
@@ -113,21 +115,28 @@ const GLADIATOR = {
     ],
   },
 };
+for (const [id, art] of Object.entries(ARENA_TECHNIQUES)) GLADIATOR[art.slot].mods.push({ ...art, id, technique: true });
 export const CLASSES = {
   gladiator: { name: 'Gladiator', weapon: 'sword', skills: Object.keys(GLADIATOR), book: GLADIATOR },
   huntsman: { name: 'Huntsman', weapon: 'bow', skills: Object.values(HUNT).map(s => s.action), book: HUNT },
+  penitent: { name: 'Penitent', weapon: 'bell', skills: Object.values(PENITENT).map(s => s.action), book: PENITENT },
 };
 export const ORDER = CLASSES.gladiator.skills;
 // The combat bar and the inventory describe the single hero loaded into this
 // page. Recruitment, imports and recovery can read many different heroes at
 // once, and always resolve their books by job, independently of this view.
 export let SKILLS = GLADIATOR;
-export const skillsFor = hero => hero?.job === 'huntsman' ? HUNT : GLADIATOR;
+export const skillsFor = hero => CLASSES[hero?.job]?.book ?? GLADIATOR;
+export const className = hero => CLASSES[hero?.job]?.name || CLASSES.gladiator.name;
+export function weaponName(hero) {
+  const book = hero ? skillsFor(hero) : SKILLS;
+  return book === HUNT ? 'Bow' : book === PENITENT ? 'Bell' : 'Sword';
+}
 export function selectClass(hero) {
   SKILLS = skillsFor(hero);
-  dressStars(SKILLS === HUNT);
-  dressGear(SKILLS === HUNT);
-  dressSpoils(SKILLS === HUNT);
+  dressStars(hero?.job);
+  dressGear(hero?.job);
+  dressSpoils(hero?.job);
 }
 
 export const FOES = {
@@ -407,4 +416,6 @@ export const LINES = {
   vault: ['A Forgotten Tithe', 'What the light takes, it keeps.'],
   sanctum: ['The Kindly Light', 'Every prayer you ever made came here. She read them all.'],
 };
+export const LEVEL_CAP = 40;
+export const LEVEL_HORIZON = 200;
 export const xpFor = (l) => Math.round(30 * Math.pow(l, 1.5));

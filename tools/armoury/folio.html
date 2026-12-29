@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cirrus · The Path Armoury</title>
+<meta name="theme-color" content="#11121a">
+<style>STYLE_HERE</style></head>
+<body>
+<header><div class="brand"><img src="GAME_LOGO" width="133" height="79" alt="Cirrus"><div><span class="kicker">Nine paths &nbsp; / &nbsp; Eighteen sets</span><h1>The Path Armoury</h1></div></div>
+<nav id="pages" aria-label="Guide">
+<button data-page="sets" aria-pressed="true">Set book</button>
+<button data-page="stars">Stars &amp; skills</button>
+<button data-page="sandbox">Sandbox</button>
+<button data-page="tests">Field tests</button>
+</nav></header>
+<main>
+<div id="paths" aria-label="Choose a path"></div>
+<section id="contents" aria-label="Selected path"></section>
+</main>
+<footer><span>Cirrus &nbsp; ✦ &nbsp; Player guide</span><details class="start-help"><summary>How to play on <code>localhost:8000</code></summary>
+<p>Unzip the game and open a terminal in the <code>cirrus</code> folder containing <code>index.html</code>. Start the local server with this command.</p>
+<pre>python3 -m http.server 8000 --bind 127.0.0.1</pre>
+<p>On Windows, use <code>python</code> in place of <code>python3</code>. Keep the terminal open and follow a game link here or <a href="http://localhost:8000/?dev=lab" rel="noreferrer" target="_blank">open Sandbox</a>. Press Ctrl+C in the terminal to stop the server.</p>
+<p>Already running the game elsewhere? Select <b>Save file</b> here and <b>Sandbox → Open file</b> there. The file carries your build and encounter. Your campaign stays separate.</p>
+</details></footer>
+<dialog id="zoom" aria-label="Screenshot"><button id="dismiss">Close</button><img alt=""></dialog>
+<dialog id="details" aria-labelledby="details-title"><div class="directions"><div><span id="details-role" class="kicker"></span><h2 id="details-title" aria-live="polite"></h2></div><button id="details-close" autofocus>Close</button></div>
+<div id="details-data"></div>
+<div class="directions foot"><button id="details-prev">← Previous</button><small id="details-position"></small><button id="details-next">Next →</button></div>
+</dialog>
+<script id="database" type="application/json">DATA_HERE</script>
+<script type="importmap">MAP_HERE</script>
+<script>SCRIPT_HERE</script>
+<script type="module">LOADER_HERE</script>
+</body>
+</html>

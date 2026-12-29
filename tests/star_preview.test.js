@@ -2,15 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TALENTS } from '../js/stars.js';
 import { fresh } from '../js/saves.js';
+import { selectClass } from '../js/data.js';
+import { ARTS } from '../js/paths.js';
+import { abilityName } from '../js/action_bar.js';
 import { matchingStars, starReading } from '../js/star_preview.js';
 import { TRIAL_BUILDS, trialChoices, trialGear, trialOf } from '../js/trials.js';
 
 test('the star index searches skill names, stats, common spelling and chart state', () => {
   const talents = { root: 1, c1: 1, c3: 1, c5: 1, cK: 1 };
   const search = (search, scope = 'all', arm = '') => matchingStars(talents, { search, scope, arm });
-  assert.equal(search('').length, 78);
+  assert.equal(search('').length, 312);
   assert.equal(search('', 'keys').length, 12);
-  assert.equal(search('', 'bright').length, 12);
+  assert.equal(search('', 'bright').length, 48);
+  assert.equal(search('', 'crowns').length, 6);
   assert.deepEqual(search('', 'owned'), ['c1', 'c3', 'c5', 'cK']);
   assert.deepEqual(search('armor'), search('armour'));
   assert.ok(search('double dodge').includes('tK'));
@@ -29,10 +33,43 @@ test('every keystone quotes the route with the equipped kit and leaves the hero 
     const before = structuredClone(hero);
     for (const key of Object.keys(TALENTS)) {
       const text = starReading(hero, key);
-      assert.equal(Boolean(text), !!TALENTS[key].key, key);
+      assert.equal(Boolean(text), !!(TALENTS[key].key || TALENTS[key].crown), key);
       assert.doesNotMatch(text, /NaN|undefined|Infinity/);
     }
     assert.deepEqual(hero, before);
+  }
+});
+
+test('all eighteen crowns quote the active skill, including all twenty-four replacement techniques', t => {
+  t.after(() => selectClass());
+  for (const [job, arts] of Object.entries(ARTS)) {
+    const hero = fresh(job);
+    selectClass(hero);
+    const crowns = matchingStars(hero.talents, { scope: 'crowns' });
+    assert.equal(crowns.length, 6);
+    for (const key of crowns) {
+      const slot = TALENTS[key].slot;
+      const read = name => {
+        const before = structuredClone(hero);
+        const text = starReading(hero, key);
+        assert.equal(text.split(' · ')[0], name);
+        assert.match(text, /cooldown/);
+        assert.doesNotMatch(text, /NaN|undefined|Infinity|Free \+/);
+        assert.deepEqual(hero, before);
+        return text;
+      };
+      const base = read(abilityName(hero, slot));
+      if (job === 'huntsman' && key === 'cC') assert.match(base, /One arrow averages \d+\. Two or more average \d+ each/);
+      if (job === 'huntsman' && key === 'wC') assert.match(base, /s of Focus/);
+      if (job === 'penitent' && key === 'dC') assert.match(base, / · 1 ivory soul · /);
+      if (job === 'gladiator' && key === 'tC') assert.match(base, /Umbra per second/);
+      for (const [id, art] of Object.entries(arts)) {
+        if (art.slot !== slot) continue;
+        hero.mods[slot] = id;
+        read(art.name);
+        delete hero.mods[slot];
+      }
+    }
   }
 });
 

@@ -3,7 +3,7 @@
 import { SLOTS, statsOf, scrapValue } from './items.js';
 import { manualOnly, protectedItem } from './inventory.js';
 
-const score = (s, gear) => statsOf(gear, s.talents, s.lvl).worth;
+const score = (s, gear) => statsOf(gear, s.talents, s.lvl, s).worth;
 const automatic = (s, it) => it && !manualOnly(it) && !manualOnly(s.gear[it.slot]) && s.bag.includes(it);
 
 // A pair can be an upgrade even if neither piece wins alone. Consider

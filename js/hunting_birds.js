@@ -1,3 +1,5 @@
+import { logPath } from './path_record.js';
+import { recordFourPiece } from './set_effects.js';
 import { along, bearing, between, flight, gap, landing, point } from './arrow_paths.js';
 import { huntRank, HUNT } from './hunting_skills.js';
 import { targetable } from './chain_rules.js';
@@ -29,7 +31,7 @@ export function lostFalcon(q, a, hit) {
     const exit = landing(g.world, mark, yaw + [.67, -.95, .7][i], 3.3);
     const inbound = gap(from, mark), outbound = gap(mark, exit), distance = inbound + outbound;
     const shot = flight(from, exit, { time: Math.max(.19, distance / 29), delay,
-      bird: true, via: point(mark), turn: Math.max(.08, Math.min(.92, inbound / (distance || 1))),
+      bird: true, mastery: a.mastery, via: point(mark), turn: Math.max(.08, Math.min(.92, inbound / (distance || 1))),
       mult: HUNT.whirl.mult, width: .52,
       hitInfo: { ...hit, knock: .5, credit: 'lostfalcon' } });
     delay += shot.duration;
@@ -42,9 +44,10 @@ export function lostFalcon(q, a, hit) {
   sfx('iron', 7);
 }
 
-function hawk(q, from, target, delay, mult, side) {
+function hawk(q, from, target, delay, mult, side, credit = 'hawks') {
   const bolt = flight(from, target, { time: .2 + gap(from, target) / 46, delay, bird: true, seek: target,
-    bend: side * 1.55, width: .48, mult, hitInfo: { credit: 'hawks', proc: true, knock: 0 } });
+    mastery: q.mastery, bend: side * 1.55, width: .48, mult, hitInfo: { credit, proc: true, knock: 0 } });
+  if (credit === 'eyrie' || credit === 'mews') bolt.outfit = q.mastery.gear;
   bolt.mark = point(target);
   q.flights.push(bolt);
   return bolt;
@@ -56,11 +59,15 @@ export function companion(q, a) {
   const seen = new Set();
   let mark = a.aim.target || prey(g, g.p, seen, 14);
   if (!mark) return;
+  logPath(g, 'falconer', 'setup');
+  if (a.n !== 2) recordFourPiece(g, 'mews');
   const first = along(g.p, a.yaw + Math.PI / 2, 1.2);
+  const familiar = {};
   let last = first, delay = .04;
   for (let i = 0; i < (rank > 1 ? 3 : 1) && mark; i++) {
     seen.add(mark);
     const bolt = hawk(q, last, mark, delay, i ? .65 : .85, i % 2 ? 1 : -1);
+    bolt.familiar = familiar;
     delay += bolt.duration;
     last = mark;
     mark = prey(g, last, seen, 7);
@@ -69,17 +76,22 @@ export function companion(q, a) {
 }
 
 export function castOfHawks(q, home) {
+  if (huntRank(q.g.s, 'falconer') >= 3) callFlock(q, home, 3, .6, 'hawks');
+}
+
+export function callFlock(q, home, count, power, credit) {
   const { g } = q;
-  if (huntRank(g.s, 'falconer') < 3) return;
   const seen = new Set();
   let first = null;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < count; i++) {
     const mark = prey(g, home, seen, 15, first);
     if (!mark) break;
     first ??= mark;
     seen.add(mark);
-    hawk(q, home, mark, .08 + i * .07, .6, i - 1);
+    hawk(q, home, mark, .08 + i * .07, power, i - (count - 1) / 2, credit);
+    if (credit === 'eyrie') recordFourPiece(g, 'eyrie');
   }
+  if (first && credit === 'migration') logPath(g, 'falconer', 'final');
   if (first) sfx('iron', 7);
 }
 

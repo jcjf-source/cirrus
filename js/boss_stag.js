@@ -5,6 +5,7 @@
 import { T, TAU, GLOW, clamp, lerp, damp, angDiff, rand, pick, pbr } from './gfx.js';
 import { unpack } from './mesh.js';
 import { standIn } from './standin.js';
+import { leaping } from './combat_timing.js';
 import { sheet } from './painted.js';
 import { DANGER, FLAME, PETAL as LEAFLET } from './fx.js';
 import { land, shed as shedding, sweep, wake, boltOf } from './ruler_fx.js';
@@ -1318,7 +1319,7 @@ const MOVES = {
         o.lean = damp(o.lean, shut && !over ? 0.62 : 0.05 + 0.1 * clamp(t / hold, 0, 1) + (o.foe?.flash || 0) * 0.12, shut ? 22 : 8, s);
       });
       // a gap only lets you through where something has been cut
-      if (inside && p.act?.id !== 'leap') {
+      if (inside && !leaping(p)) {
         const X = p.x - w.x,
           Z = p.z - w.z,
           d = hypot(X, Z),

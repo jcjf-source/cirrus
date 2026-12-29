@@ -1,8 +1,10 @@
 // Derive the same permanent sheet for worn gear, one candidate or a saved
 // build. Never swap the live character just to get a comparison.
-import { SETS, ORDER, SKILLS, STAT, MYTHICS, TALENTS, itemLines, levelStats, statsOf, temperMul, armourAt } from './data.js';
+import { setsFor, ORDER, SKILLS, STAT, MYTHICS, TALENTS, itemLines, levelStats, statsOf, temperMul, armourAt, className, weaponName } from './data.js';
+import { setMatches } from './set_catalogue.js';
+import { wornSets } from './set_labels.js';
 import { SIGNATURES } from './spoils.js';
-import { huntsman, HUNT_PATHS, huntPath, huntRank, techniqueOf } from './hunting_skills.js';
+import { pathId, pathOf, pathRank, techniqueId } from './paths.js';
 import { fragmentInfo, omenName } from './fragments.js';
 import { DODGE_TIME, dodgeRate, flaskFactor, skillPreview } from './skill_rules.js';
 
@@ -43,10 +45,10 @@ function breakdown(hero, stats) {
   const base = levelStats(hero.lvl);
   add('life', 'Level ' + hero.lvl, base.life);
   add('inc', 'Level ' + hero.lvl, base.inc);
-  add('crit', hero.job === 'huntsman' ? 'Huntsman' : 'Gladiator', base.crit);
+  add('crit', className(hero), base.crit);
   add('critd', 'Base multiplier', 1.5 + base.critd, '×');
   for (const item of Object.values(hero.gear)) {
-    for (const line of itemLines(item)) {
+    for (const line of itemLines(item, stats.sets[item.set] || 0, hero)) {
       if (line.k) {
         const suffix = line.kind === 'imp' ? ' · base' : line.kind === 'trophy' ? ' · trophy' : '';
         add(line.k, item.name + suffix, line.v);
@@ -55,13 +57,14 @@ function breakdown(hero, stats) {
     if (item.arm) add('armour', item.name + ' · base', Math.round(item.arm * temperMul(item)));
     if (item.dmg) {
       const text = item.dmg.map(v => format(v * temperMul(item))).join('–');
-      (byKey.dmg ??= []).unshift({ from: item.name + ' · blade', text });
+      (byKey.dmg ??= []).unshift({ from: item.name + ' · ' + (hero.job === 'gladiator' ? 'blade' : weaponName(hero).toLowerCase()), text });
     }
   }
-  for (const set of SETS) for (const row of set.rows) {
-    if (stats.sets[set.id] >= row.n) collect(row.st, set.name + ' (' + row.n + ')');
+  for (const set of setsFor(hero)) for (const row of set.rows) {
+    if (stats.sets[set.id] >= row.n && setMatches(set, hero)) collect(row.st, set.name + ' (' + row.n + ')');
   }
   for (const k of Object.keys(hero.talents)) collect(TALENTS[k].st, TALENTS[k].name);
+  if (stats.reserved) add('life', TALENTS.dK.name + ' · reserved', -stats.reserved);
   return byKey;
 }
 
@@ -70,11 +73,9 @@ function breakdown(hero, stats) {
 export function activePowers(hero, stats) {
   const rows = {};
   const add = (id, name, text) => { rows[id] = { name, text }; };
-  if (huntsman(hero)) {
-    const id = huntPath(hero), path = HUNT_PATHS[id];
-    path.talents.slice(0,huntRank(hero,id)).forEach(([name,text],i) =>
-      add('hunt.' + id + '.' + i, path.name + ' · ' + name, text));
-  }
+  const id = pathId(hero), path = pathOf(hero);
+  path.talents.slice(0, pathRank(hero)).forEach(([name, text], i) =>
+    add((hero.job === 'huntsman' ? 'hunt.' : 'path.') + id + '.' + i, path.name + ' · ' + name, text));
   for (const it of Object.values(hero.gear)) {
     if (it.signature) add('sig.' + it.signature, it.name, SIGNATURES[it.signature].text);
     if (it.myth) {
@@ -82,14 +83,14 @@ export function activePowers(hero, stats) {
       add('myth.' + it.myth, myth.name, myth.text);
     }
     if (it.trophy) add('trophy.' + it.trophy.boss + '.' + it.trophy.roll, it.name,
-      itemLines(it).filter(line => line.kind === 'trophy').map(line => line.text).join(' · '));
+      itemLines(it, 0, hero).filter(line => line.kind === 'trophy').map(line => line.text).join(' · '));
   }
-  for (const set of SETS) for (const row of set.rows) {
-    if (stats.sets[set.id] >= row.n) add(set.id + '.' + row.n, set.name + ' (' + row.n + ')', row.text);
+  for (const set of setsFor(hero)) for (const row of set.rows) {
+    if (stats.sets[set.id] >= row.n && setMatches(set, hero)) add(set.id + '.' + row.n, set.name + ' (' + row.n + ')', row.text);
   }
   for (const k of Object.keys(hero.talents)) {
     const t = TALENTS[k];
-    if (t.key || t.st?.stormeye || t.st?.payback || t.st?.moonlit || t.st?.footfall ||
+    if (t.key || t.crown || t.conditional || t.st?.stormeye || t.st?.payback || t.st?.moonlit || t.st?.footfall || t.st?.libation || t.st?.secondKnell ||
         t.st?.secondwind || t.st?.deepcut || t.st?.lifeline || t.st?.rollgain || t.st?.toast || t.st?.roargain || t.st?.combo)
       add('star.' + k, t.name, t.text);
   }
@@ -99,13 +100,13 @@ export function activePowers(hero, stats) {
   return rows;
 }
 
-export function heroSheet(hero, threat) {
-  const s = statsOf(hero.gear, hero.talents, hero.lvl);
+export function heroSheet(hero, threat, field = 1) {
+  const s = statsOf(hero.gear, hero.talents, hero.lvl, hero);
   const byKey = breakdown(hero, s);
   const skills = Object.fromEntries(ORDER.map(key => {
     const id = hero.mods[key], ability = SKILLS[key];
     return [key, { ...skillPreview(s, key, id), mod: ability.mods.find(m => m.id === id)?.name,
-      ...(huntsman(hero) && { technique: techniqueOf(hero,key) }),
+      technique: techniqueId(hero, key),
       locked: hero.lvl < ability.lvl }];
   }));
   const groups = {};
@@ -113,22 +114,24 @@ export function heroSheet(hero, threat) {
     const lines = (sources[id] || [id]).flatMap(k => byKey[k] || []);
     (groups[title] ??= {})[id] = { label, value, unit, note, lines };
   };
-  const bow = hero.job === 'huntsman', offence = bow ? 'Bow' : 'Sword', defence = 'Survival', speed = 'Movement and resources', bonus = 'Conditional damage';
+  const bow = hero.job === 'huntsman', offence = weaponName(hero), defence = 'Survival', speed = 'Movement and resources', bonus = 'Conditional damage';
   row(offence, 'dps', 'Estimated ' + offence.toLowerCase() + ' DPS', Math.round(s.dps), '', 'Based on average weapon damage, attack speed and critical hits.' +
     (s.quiver ? ' Includes the 20% shot penalty from Deep Quiver.' : '') +
     (s.naked ? ' Includes the 40% bonus from Naked to the Sky.' : '') + ' Combos, powers and enemy defences vary in combat.');
   row(offence, 'roll', 'Average weapon roll', (s.min + s.max) / 2, '', 'Includes flat damage and tempering, before percentage bonuses.');
   row(offence, 'inc', 'Damage bonus');
   row(offence, 'aspd', 'Attack speed bonus');
-  row(offence, 'crit', offence + ' critical chance', s.crit, '%', s.perfect ? 'One Perfect Blow removes random weapon criticals. Guaranteed criticals still work.' : 'Capped at 80%.');
+  row(offence, 'crit', offence + ' critical chance', s.crit, '%', s.perfect ? TALENTS.pK.name + ' removes random weapon criticals. Guaranteed criticals still work.' : 'Capped at 80%.');
   row(offence, 'skillcrit', 'Skill critical chance', s.skillcrit, '%', 'Direct skill hits only. Capped at 80%.');
   row(offence, 'critFactor', 'Critical multiplier', 1.5 + s.critd, '×');
   row(offence, 'echo', bow ? 'Double shot chance' : 'Double swing chance');
   row(offence, 'area', 'Area bonus');
-  row(defence, 'life', 'Maximum life', s.life, '', 'Flat bonuses apply before percentage bonuses.');
+  row(defence, 'life', 'Maximum life', s.life, '', s.fourth ? 'The Fourth Voice reserves 25% after all life bonuses.' : 'Flat bonuses apply before percentage bonuses.');
   row(defence, 'armour', 'Armour', s.armour, '', s.naked ? 'Naked to the Sky removes all armour.' : '');
-  row(defence, 'reduction', 'Armour reduction', s.armour / (s.armour + armourAt(threat)), '%',
-    'At Threat ' + (threat + 1) + ', ' + Math.round(armourAt(threat)) + ' armour halves a hit. Other defences apply separately.');
+  const half = armourAt(threat) * field;
+  row(defence, 'reduction', 'Armour reduction', s.armour / (s.armour + half), '%',
+    (field > 1 ? 'With enemy scaling, ' : 'At Threat ' + (threat + 1) + ', ') +
+      Math.round(half).toLocaleString('en-GB') + ' armour halves a hit. Other defences apply separately.');
   row(defence, 'evade', 'Evade chance', s.evade, '%', 'Capped at 35%.');
   row(defence, 'loh', 'Life per hit', s.loh, '', 'Direct hits only. During bosses, hit healing and regeneration share a 5% life reserve that refills by 2% of maximum life per second.');
   row(defence, 'recovery', 'Life per second', s.regen + (s.regenp || 0) * s.life, '', 'Shares the boss healing limit with life per hit. Duskwater and healing on kills are separate.');
@@ -157,5 +160,6 @@ export function heroSheet(hero, threat) {
   row(bonus, 'bleedc', 'Bleed chance');
   row(bonus, 'bleedm', 'Bleed damage bonus');
   row(bonus, 'thorns', 'Thorns', s.thorns, '%', 'Weapon damage to nearby foes when struck.');
-  return { groups, skills, byKey, powers: activePowers(hero, s) };
+  const suits = wornSets(hero).filter(row => row.set.path);
+  return { groups, skills, byKey, powers: activePowers(hero, s), suits, worth: s.worth };
 }

@@ -20,7 +20,7 @@ const best = (rows, key) => rows.reduce((highest, r) =>
   r[key] > highest[key] || r[key] === highest[key] && r.preserving && !highest.preserving ? r : highest);
 
 export function gearCopies(hero, forgeLevel = 0, { finds } = {}) {
-  const score = gear => statsOf(gear, hero.talents, hero.lvl).worth;
+  const score = gear => statsOf(gear, hero.talents, hero.lvl, hero).worth;
   const worn = score(hero.gear);
   const batches = new Map();
   function rate(it, group) {
@@ -29,7 +29,7 @@ export function gearCopies(hero, forgeLevel = 0, { finds } = {}) {
     if (group.rows.length < 3) return score({ ...hero.gear, [it.slot]: it }) / worn;
     if (!batches.has(group)) {
       const gear = { ...hero.gear, [it.slot]: it };
-      batches.set(group, compareCopies(gear, it.slot, hero.talents, hero.lvl));
+      batches.set(group, compareCopies(gear, it.slot, hero.talents, hero.lvl, hero));
     }
     return batches.get(group)(it).worth / worn;
   }

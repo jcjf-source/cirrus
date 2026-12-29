@@ -1,8 +1,10 @@
 // Practice uses legal star paths, skills and midpoint affixes. It changes
 // no world drops, account unlocks or combat rolls.
-import { SLOTS, SETS, SKILLS, MYTHICS, TEMPER_MAX, TALENTS, referenceRare, referenceMythic, starNear } from './data.js';
+import { SLOTS, SETS, SKILLS, MYTHICS, TEMPER_MAX, TALENTS, referenceRare, referenceMythic, starNear, LEVEL_CAP } from './data.js';
 import { SIGNATURES } from './spoils.js';
-import { savedPath, HUNT_PATHS } from './hunting_skills.js';
+import { suggestedRoute } from './star_guides.js';
+import { pathSetsFor } from './set_catalogue.js';
+import { PATHS, savedPath } from './paths.js';
 
 export let TRIAL_BUILDS = {
   finish: {
@@ -130,25 +132,27 @@ export let SOLO_BUILDS = Object.fromEntries(['none', ...Object.keys(tips)].map(i
 
 const swordKits = [TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS];
 const schools = {
-  gaoler: {
-    skill: 'whirl', lines: 's_fissure s_chain area gain', stars: 'c1 c3 c5 c6 c11 hK t1 t3 t5 tK e1 e2',
-    mods: { fissure: 'reaper', whirl: 'dragnet', leap: 'grapnel', chain: 'gallows', roar: 'harpoon', night: 'maiden' },
-    fragment: 'verse', socket: 'fissure', signature: ['pippin'],
-    tip: 'Fire Dragnet through the pack. Step back to tighten the chains, then use Reaper’s Sweep to gather the survivors. Grapnel rides a planted arrow.',
-  },
-  marksman: {
-    skill: 'roar', lines: 'aspd bossd echo critd', stars: 't1 t2 t4 t7 pK c1 c3 c8 c5 c6 e1 e2',
-    mods: { fissure: 'quarry', whirl: 'pinion', leap: 'twice', chain: 'cut', roar: 'dread', night: 'command' },
-    fragment: 'verse', socket: 'leap', signature: ['guest','pascal'],
-    tip: 'Keep seven metres away. Mark the target with Draw Dead, then release the third shot on the gold diamond to fire two ghost arrows.',
-  },
-  falconer: {
-    skill: 'whirl', lines: 's_whirl s_night cdr gain', stars: 'e1 e3 e5 e2 e4 t1 t2 t4 e6 eK w1 w2',
-    mods: { fissure: 'plume', whirl: 'lostfalcon', leap: 'parting', chain: 'gallows', roar: 'harpoon', night: 'greathunt' },
-    fragment: 'ash', socket: 'whirl', set: 'vigil', signature: ['aurelienne'],
-    tip: 'Loose The Lost Falcon, then Recall its three points to summon the hawks. The Great Hunt calls its own arrows home.',
-  },
+  castellan: ['fissure', 's_fissure armour life dmg cdr', 'fissure'],
+  bloodletter: ['whirl', 'bleedc s_whirl s_chain dmg gain', 'whirl'],
+  revenant: ['leap', 's_leap afterd ms cdr', 'leap'],
+  gaoler: ['whirl', 's_fissure s_chain area gain', 'fissure'],
+  marksman: ['roar', 'aspd echo critd dmg', 'leap'],
+  falconer: ['whirl', 's_whirl s_night cdr gain', 'whirl'],
+  cantor: ['whirl', 's_whirl aspd echo dmg gain', 'whirl'],
+  martyr: ['roar', 's_fissure bleedc life dmg crit', 'fissure'],
+  inquisitor: ['chain', 's_chain s_night area cdr', 'whirl'],
 };
+function pathTrial(job, id) {
+  const path = PATHS[job][id];
+  const [skill, lines, socket] = schools[id];
+  const stars = suggestedRoute(id).slice(0, LEVEL_CAP).join(' ');
+  const fragment = socket === 'whirl' && job !== 'penitent' ? 'ash' : 'verse';
+  const gear = { gaoler: { signature: ['pippin'] }, marksman: { signature: ['guest', 'pascal'] },
+    falconer: { set: 'vigil', signature: ['aurelienne'] } }[id];
+  return { skill, stars, lines, socket, fragment, name: path.name, tip: path.tip, mods: path.kit,
+    ...gear, ...(job === 'huntsman' ? { huntPath: id } : { path: id }) };
+}
+export let PATH_BUILDS = {}, SET_BUILDS = {};
 const bowKits = {
   finish: ['Third shot', 'Loose three shots in quick succession. Draw Dead before the third to give it Focus.', { fissure: 'barbs', leap: 'hunt', roar: 'encore', night: 'command' }],
   quake: ['False Home', 'Fire In Flight, then Phantom Step to leave a feather. Recall through the quarry to the feather before it fades.', { leap: 'twice', fissure: 'quarry', whirl: 'pinion', chain: 'bells', roar: 'blood', night: 'coronet' }],
@@ -160,28 +164,60 @@ const bowKits = {
   thunder: [null, 'Drink to gain Focus before you call your arrows back.'],
   thread: [null, 'Perfect dodge to recover your roll. Shoot, Phantom Step and shoot again for a critical hit.'],
 };
-export function dressTrials(bow) {
-  [TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS] = !bow ? swordKits : swordKits.map(list =>
+const bellKits = {
+  finish: ['Three tolls', 'Time the third swing for a perfect hit. Spend a soul while the Fourth Voice still remembers the blow.', { fissure: 'solace', roar: 'votive', chain: 'accuser', night: 'matins' }],
+  quake: ['Funeral pyre', 'Call the dead with Vespers, then light a pyre with Last Rites. Ring Absolution to keep enemies away.', { fissure: 'ashes', leap: 'pilgrim', night: 'requiem', chain: 'recant' }],
+  spin: ['The procession', 'Send two shades through the pack. Trade life to ready another pair. Keep an ivory mask for Absolution.', { whirl: 'twins', roar: 'dispense', leap: 'mercy', chain: 'accuser' }],
+  bleed: ['Widow’s Train', 'Open wounds with Pallbearer. Curse one foe before the next bell swing to hit the whole pack.', { whirl: 'widows', chain: 'perjury', roar: 'martyrs', leap: 'mercy' }],
+  night: ['Great Silence', 'Gather a crowd, hold your ground through Vespers and spend the three masks on Last Rites.', { night: 'silence', fissure: 'knell', whirl: 'bier', leap: 'refuge' }],
+  sever: [null, 'Wound the target with Pallbearer, then spend the bleed with False Witness.'],
+  toll: [null, 'Ring Vespers first. Spend the souls and Umbra on Pallbearer and Last Rites to bring it back sooner.'],
+  thunder: [null, 'Spend a soul before Blood Tithe. Drink to extend Fervour. The Broken Oath cancels flask healing.'],
+  thread: [null, 'Roll through an attack and answer with a critical swing. Absolution can restore another dodge.'],
+};
+const choir = {
+  name: 'The Fourth Voice', skill: 'whirl', lines: 's_whirl s_fissure area cdr', stars: 'd1 d2 d4 dK c1 c3 c5 t1 d7 c6 c11 t2',
+  mods: { fissure: 'solace', whirl: 'bier', leap: 'mercy', chain: 'accuser', roar: 'dispense', night: 'matins' },
+  fragment: 'verse', socket: 'whirl',
+  tip: 'Open with Pallbearer, trade life for the third mask with Blood Tithe, then ring Last Rites twice in one cast. Land three bell swings or channel Vespers to refill.',
+};
+const riteMods = { fissure: 'knell', whirl: 'widows', leap: 'pilgrim', chain: 'perjury', roar: 'dispense', night: 'matins' };
+export function dressTrials(job) {
+  const bow = job === 'huntsman' || job === true, bell = job === 'penitent';
+  [TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS] = !bow && !bell ? swordKits : swordKits.map(list =>
     Object.fromEntries(Object.entries(list).map(([id, t]) => {
-      const [name, tip, mods] = bowKits[id] || [];
+      const [name, tip, mods] = (bell ? bellKits : bowKits)[id] || [];
       const node = TALENTS[t.key];
       const kit = { ...t, name: name || node?.name || t.name, tip: tip || node?.text || t.tip,
-        mods: mods || { fissure: 'quarry', whirl: 'pinion', leap: 'hunt', chain: 'cut', roar: 'encore', night: 'command' } };
+        mods: mods || (bell ? riteMods : { fissure: 'quarry', whirl: 'pinion', leap: 'hunt', chain: 'cut', roar: 'encore', night: 'command' }) };
       if (t.powers) kit.powers = t.powers.map(m => MYTHICS.find(item => item.id === m.id));
-      if (id === 'quake') kit.stars = 'd1 d2 d4 dK c1 c3 c5 t1 d7 c6 cK t2';
+      if (bell && kit.socket === 'leap') kit.socket = 'whirl';
+      if (bow && id === 'quake' || bell && id === 'finish') kit.stars = 'd1 d2 d4 dK c1 c3 c5 t1 d7 c6 cK t2';
       return [id, kit];
     })));
-  if (bow) {
-    const paths = Object.entries(schools).map(([id, kit]) => [id, { ...kit, name: HUNT_PATHS[id].name, huntPath: id }]);
-    TRIAL_BUILDS = { ...Object.fromEntries(paths), ...TRIAL_BUILDS };
+  if (bell) {
+    // Keep the opening sacrifice legible. The Last Soloist would call
+    // another shade for free before the player has seen one red mask.
+    const powers = 'daybreak crown martyr applause wing hourglass plague'.split(' ').map(id => MYTHICS.find(m => m.id === id));
+    TRIAL_BUILDS = { choir: { ...choir, powers }, ...TRIAL_BUILDS };
   }
+  const type = bell ? 'penitent' : bow ? 'huntsman' : 'gladiator';
+  PATH_BUILDS = Object.fromEntries(Object.keys(PATHS[type]).map(id => [id, pathTrial(type, id)]));
+  // A complete suit replaces any boss loan in its slots. Keep identical
+  // stars, affix rolls and fragments across each pair for direct comparison.
+  SET_BUILDS = Object.fromEntries(pathSetsFor({ job:type }).map(s => [s.id, {
+    ...PATH_BUILDS[s.path], signature: [], set:s.id, name:s.name, tip:s.hint,
+  }]));
 }
+dressTrials('gladiator');
 
 export const BASELINE = {
   name: 'Rares only', signature: [], lines: 'life armour inc dmg', stars: '', mods: {},
   tip: 'Compare fights with ordinary rares, no stars, no skill modifiers and no fragment. Spend points by hand to test one change.',
 };
-export const trialOf = kit => kit === 'plain' ? BASELINE : Object.hasOwn(TRIAL_BUILDS, kit) ? TRIAL_BUILDS[kit] :
+export const trialOf = kit => kit === 'plain' ? BASELINE : Object.hasOwn(PATH_BUILDS, kit) ? PATH_BUILDS[kit] :
+  Object.hasOwn(SET_BUILDS, kit) ? SET_BUILDS[kit] :
+  Object.hasOwn(TRIAL_BUILDS, kit) ? TRIAL_BUILDS[kit] :
   Object.hasOwn(MYTHIC_BUILDS, kit) ? MYTHIC_BUILDS[kit] : Object.hasOwn(SOLO_BUILDS, kit) ? SOLO_BUILDS[kit] : null;
 export const trialName = kit => {
   const t = trialOf(kit);

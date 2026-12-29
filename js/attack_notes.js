@@ -1,6 +1,8 @@
 // Advice belongs to the blow, not to whatever the attacker is doing when
 // the death screen opens. Only the recorded keys cross the report boundary.
-import { SKILLS } from './data.js';
+import { SKILLS, skillsFor } from './data.js';
+import { HUNT } from './hunting_skills.js';
+import { PENITENT } from './penitent_skills.js';
 
 const notes = {
   wick: {
@@ -216,12 +218,13 @@ const threats = {
   pendulum: ['Pendulum', 'Leave the short red strip. The pendulum swings across the whole strip as it fills.'],
 };
 
-const echoed = id => SKILLS[id]?.name || (SKILLS.fissure.action
+const echoed = (id, book) => book[id]?.name || (book === HUNT
   ? { attack: 'Bow shot', execute: 'Execution', heavy: 'Third shot' }
-  : { attack: 'Sword swing', execute: 'Execution', heavy: 'Heavy swing' })[id];
-function hintFor(move, hint) {
-  if (SKILLS.fissure.action && move === 'double') return 'Step clear of the red lines. Your shadow shoots down them a moment after you fire.';
-  if (SKILLS.fissure.action && (move === 'downbeat' || move === 'waxGuard'))
+  : { attack: book === PENITENT ? 'Bell swing' : 'Sword swing', execute: 'Execution', heavy: 'Heavy swing' })[id];
+function hintFor(move, hint, book = SKILLS) {
+  if (book === PENITENT) return hint.replace('your sword', 'your bell');
+  if (book === HUNT && move === 'double') return 'Step clear of the red lines. Your shadow shoots down them a moment after you fire.';
+  if (book === HUNT && (move === 'downbeat' || move === 'waxGuard'))
     return hint.replace('third swing of your sword combination', 'third shot of your combo').replace('third swing of your sword', 'third shot');
   return hint;
 }
@@ -235,14 +238,17 @@ export function courtNotes(boss) {
   return list;
 }
 
-export function attackNote(boss, hit) {
+export function attackNote(boss, hit, profile) {
   const move = hit?.move;
   if (typeof move !== 'string' || !move) return;
+  // Sandbox history spans classes. A reflection and its counter belong to
+  // the hero who was struck, even after changing class in the editor.
+  const book = profile?.job ? skillsFor(profile) : SKILLS;
   const court = hit.id === 'boss';
   if (court && boss === 'guest' && move.startsWith('echo-')) {
     const id = move.slice(5);
-    if (Object.hasOwn(SKILLS, id) || ['attack', 'execute', 'heavy'].includes(id)) return { name: 'Reflected ' + echoed(id), hint: reflection };
+    if (Object.hasOwn(book, id) || ['attack', 'execute', 'heavy'].includes(id)) return { name: 'Reflected ' + echoed(id, book), hint: reflection };
   }
   const pair = (court ? notes[boss] : threats)?.[move];
-  if (Array.isArray(pair)) return { name: pair[0], hint: hintFor(move, pair[1]) };
+  if (Array.isArray(pair)) return { name: pair[0], hint: hintFor(move, pair[1], book) };
 }

@@ -55,7 +55,7 @@ export function planUpgrades(hero, level, targets) {
   const saving = rows.reduce((n, q) => n + q.saving, 0);
   if (!Number.isSafeInteger(cost) || !Number.isFinite(hero.shards)) return null;
   const remaining = hero.shards - cost;
-  const state = () => JSON.stringify([hero.lvl, hero.shards, hero.talents, hero.mods, hero.socket, hero.builds, hero.gear,
+  const state = () => JSON.stringify([hero.lvl, hero.job, hero.path, hero.huntPath, hero.shards, hero.talents, hero.mods, hero.socket, hero.builds, hero.gear,
     request.map(({ it }) => [it, location(hero, it)])]);
   const stamp = state();
   const equipped = Object.values(hero.gear);

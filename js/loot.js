@@ -3,6 +3,7 @@ import { T, Geo, TAU, lerp, rand, ico, pbr } from './gfx.js';
 import { landingSound, sfx } from './audio.js';
 import * as D from './data.js';
 import { DropTable } from './drop_table.js';
+import { announceHunt } from './set_hunts.js';
 import { applyBuild, syncLeap } from './loadouts.js';
 import { wearSuggested, scrapQuote } from './bag_plan.js';
 import { deliverDrops, onIsland, pickedUp, reserveDrop } from './hold.js';
@@ -26,7 +27,7 @@ function setDropSift(drop, sift) {
 export const Loot = (Base) =>
   class extends DropTable(Base) {
     drop(e) {
-      if (e.again) return;
+      if (this.practice?.lab || e.again) return;
       if (e.elite) {
         const prize = this.make(Math.random() < 0.06 * Math.sqrt(this.luck()) ? 3 : 2);
         prize.champion = e.kind;
@@ -42,11 +43,13 @@ export const Loot = (Base) =>
       if (Math.random() < 0.45) this.coins(e.x, e.z, (1 + rand(3)) | 0);
     }
     coins(x, z, n) {
+      if (this.practice?.lab) return;
       for (let i = 0; i < n; i++) this.toss({ coin: Math.round(rand(2, 5) * (1 + this.threat * 0.35) * (1 + (this.st.shards || 0))) }, x, z);
     }
     // Pay out boss rolls now. Only the existing animation waits. A fast
     // departure or reload will still find the actual rarest rolls on the ship.
     tossLater(it, x, z, delay) {
+      if (this.practice?.lab) return;
       const owner = this.s;
       this.report?.spoils?.note(it);
       const reserved = reserveDrop(owner, it);
@@ -69,6 +72,7 @@ export const Loot = (Base) =>
       l.g.userData.beam?.off();
     }
     toss(it, x, z) {
+      if (this.practice?.lab) return;
       this.report?.spoils?.note(it);
       if (reserveDrop(this.s, it)) this.save();
       const a = rand(TAU),
@@ -137,7 +141,7 @@ export const Loot = (Base) =>
     /* ---------- what is worth bending down for ---------- */
     worth(it) {
       const s = this.s,
-        v = (gear) => D.statsOf(gear, s.talents, s.lvl).worth;
+        v = (gear) => D.statsOf(gear, s.talents, s.lvl, s).worth;
       return v({ ...s.gear, [it.slot]: it }) / v(s.gear);
     }
     better(it) {
@@ -172,11 +176,11 @@ export const Loot = (Base) =>
       this.save();
     }
     setWanted(rule, piece) {
-      const next = rule === null ? null : readWanted(rule);
+      const next = rule === null ? null : readWanted(rule, this.s);
       if (rule !== null && !next) return false;
       if (piece !== undefined) {
         if (!wantedRules(next).some(r => r.piece === piece)) return false;
-        const pin = lootRoute(this.conquest, 'piece/' + piece);
+        const pin = lootRoute(this.conquest, 'piece/' + piece, this.s);
         if (!pin) return false;
         this.s.lootPin = pin.key;
       }
@@ -293,19 +297,21 @@ export const Loot = (Base) =>
       pickedUp(this.s, it);
       if (stow) {
         this.s.parcel.push(it);
+        if (it.set) announceHunt(this);
         sfx('prize');
         this.ui.got(it, false, true);
         this.save();
         return true;
       }
       this.s.bag.push(it);
+      const completed = it.set && announceHunt(this);
       it.fresh = 1;
       sfx(it.signature || it.trophy ? 'medal' : it.rarity === 3 || it.champion || it.set ? 'prize' : 'pickup');
       // Special boss rewards and locked items are always equipped by hand.
       const bare = !manualOnly(it) && !this.s.gear[it.slot];
       this.ui.got(it, bare);
       if (bare) this.equip(it, true);
-      else if (reserved) this.save(); // Move the saved copy from the hold to the bag immediately.
+      else if (reserved || completed) this.save(); // Move the saved copy from the hold to the bag immediately.
       return true;
     }
     equip(it, quiet, place = 'bag') {

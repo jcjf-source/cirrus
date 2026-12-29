@@ -1,20 +1,34 @@
 // The pictures of the menus. All are paintings, cut from concept-art/ by tools/uikit.py, but for the islands and the loudspeaker, which are drawn here as SVG.
-import { BASES, SKILLS } from './data.js';
+import { BASES, SKILLS, skillsFor } from './data.js';
 import { huntForm, huntIcon } from './hunt_icons.js';
-import { techniqueOf } from './hunting_skills.js';
+import { bellIcon } from './bell_icons.js';
+import { PENITENT } from './penitent_skills.js';
+import { techniqueId, ARTS, jobForPath } from './paths.js';
+import { pathSet } from './set_catalogue.js';
+import { setArt } from './set_art.js';
+import { seal } from './path_art.js';
 import { PORTRAITS, FOE_ART, ITEM_ART, STAGE_ART, FORM_ART } from './icon_index.js';
 const pic = (id, c = '') => `<img src="art/ui/${id}.webp" class="${c}" alt="" draggable="false">`;
 export const skillArt = (id, hero) => {
-  const art = techniqueOf(hero, id) || SKILLS[id]?.action || (id === 'attack' && SKILLS.fissure.action && 'bowshot');
+  const technique = techniqueId(hero, id);
+  if (technique) return hero.job === 'huntsman' ? huntIcon(technique) : seal(technique);
+  const book = hero?.job ? skillsFor(hero) : SKILLS;
+  if (book === PENITENT) return book[id] || id === 'attack' ? bellIcon(book[id]?.action || id) : pic(id);
+  const art = book[id]?.action || (id === 'attack' && book.fissure.action && 'bowshot');
   return art ? huntIcon(art) : pic(id);
 };
-export const formArt = id => SKILLS.fissure.action ? huntForm(id) : FORM_ART.has(id) ? pic('form-' + id, 'form-art') : '';
+export const formArt = id => {
+  if (Object.hasOwn(ARTS.gladiator, id) || Object.hasOwn(ARTS.penitent, id)) return seal(id, 'form-art');
+  return SKILLS === PENITENT ? bellIcon(id) : SKILLS.fissure.action ? huntForm(id) : FORM_ART.has(id) ? pic('form-' + id, 'form-art') : '';
+};
 export const glyph = (id) => pic('glyph-' + id);
 export const omenArt = (id) => pic('omen-' + id);
 // what is running on you: a skill, or a state with a picture of its own
 export function buffArt(id) {
+  if (pathSet(id)) return setArt(id);
+  if (jobForPath(id) || Object.hasOwn(ARTS.penitent, id) || Object.hasOwn(ARTS.gladiator, id)) return seal(id);
   if (id === 'riposte') return skillArt('attack');
-  if (SKILLS.fissure.action && (id === 'attack' || id === 'roar')) return skillArt(id);
+  if (SKILLS.fissure.action && (id === 'attack' || SKILLS[id])) return skillArt(id);
   return pic(['hunger', 'oath', 'gift', 'still', 'husk'].includes(id) ? 'buff-' + id : id);
 }
 // who waits at the end. met: false shows only that somebody is there
@@ -30,6 +44,8 @@ export const foeArt = id => FOE_ART.has(id) ? pic('foe-' + id, 'emblem') : '';
 // A base can get its own icon before the matching blade or set model is ready.
 export const hasMythArt = (slot, myth) => !!myth && ITEM_ART.has(slot + '-' + myth);
 export function itemArt(slot, base = 0, myth, set) {
+  if (pathSet(set)) return setArt(set,slot);
+  if (slot === 'sword' && SKILLS === PENITENT) return bellIcon('attack', set ? 6 : base);
   if (slot === 'sword' && SKILLS.fissure.action) return huntIcon('bowshot', set ? 6 : base);
   const piece = set + '-' + slot, direct = BASES[slot]?.[base]?.icon ?? slot + '-' + base;
   if (set && ITEM_ART.has(piece)) return pic('item-' + piece);

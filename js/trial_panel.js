@@ -1,17 +1,19 @@
-import { SETS, SLOTS, SKILLS, TALENTS, TEMPER_MAX, statsOf, itemLevel } from './data.js';
+import { weaponName, SETS, REALM_SETS, SLOTS, SKILLS, TALENTS, TEMPER_MAX, statsOf, itemLevel } from './data.js';
 import { SIGNATURES } from './spoils.js';
-import { BASELINE, TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS, SOLO_CONTROL, SOLO_LEVEL,
+import { BASELINE, PATH_BUILDS, SET_BUILDS, TRIAL_BUILDS, MYTHIC_BUILDS, SOLO_BUILDS, SOLO_CONTROL, SOLO_LEVEL,
   chooseTrial, trialName, trialOf, trialChoices, trialGear } from './trials.js';
 import { starCrest } from './star_preview.js';
 import { PRACTICE_MAX } from './practice.js';
 import { skillArt, glyph, itemArt, omenArt } from './icons.js';
 import { omenName } from './fragments.js';
-import { HUNT_PATHS } from './hunting_skills.js';
+import { pathOf } from './paths.js';
 
 const $ = id => document.getElementById(id);
 const option = (id, name, selected) => `<option value="${id}" ${selected === id ? 'selected' : ''}>${name}</option>`;
 export const kitOptions = value => `${option('', 'Keep gear', value)}${option('rare', 'Rare gear', value)}
-  <optgroup label="Random rolls">${SETS.map(s => option(s.id, s.name, value)).join('')}</optgroup>
+  <optgroup label="Class paths">${Object.entries(PATH_BUILDS).map(([key,t]) => option(key, t.name, value)).join('')}</optgroup>
+  <optgroup label="Path sets">${Object.entries(SET_BUILDS).map(([key,t]) => option(key, pathOf({ ...t, job:SETS.find(s => s.id === key).job }).name + ' · ' + t.name, value)).join('')}</optgroup>
+  <optgroup label="Random rolls">${REALM_SETS.map(s => option(s.id, s.name, value)).join('')}</optgroup>
   <optgroup label="Fixed rares">${option('plain', BASELINE.name, value)}${Object.entries(TRIAL_BUILDS).map(([key, t]) => option(key, t.name, value)).join('')}</optgroup>
   <optgroup label="Fixed mythics">${Object.entries(MYTHIC_BUILDS).map(([key, t]) => option(key, t.name, value)).join('')}</optgroup>
   <optgroup label="One keystone · Lv ${SOLO_LEVEL}+">${Object.keys(SOLO_BUILDS).map(key => option(key, trialName(key), value)).join('')}</optgroup>`;
@@ -30,8 +32,9 @@ function preview(hero, state, threat) {
     'Use your current equipment, stars, skills and fragment.'}</p></div></div>
     <p>Try a fixed build for the same rolls every time. Fixed mythics include a star path up to level 40.</p>`;
   const gear = trialGear(state.kit, il, state.temper);
-  const { talents, mods, pts, socket, huntPath } = trialChoices(hero, level, t, state.eclipse);
-  const st = statsOf(gear, talents, level);
+  const choices = trialChoices(hero, level, t, state.eclipse);
+  const { talents, mods, pts, socket } = choices;
+  const st = statsOf(gear, talents, level, { ...hero, ...choices });
   const pieces = Object.values(gear).map(it => `<span title="${it.name}" aria-label="${it.name}" role="img" class="build-item r${it.rarity} ${it.set ? 'set' : ''}">
     ${itemArt(it.slot, it.base, it.myth, it.set)}</span>`).join('');
   const fact = (label, value) => `<div><small>${label}</small><b>${Math.round(value).toLocaleString('en-GB')}</b></div>`;
@@ -46,12 +49,13 @@ function preview(hero, state, threat) {
     <h3>${t.name}</h3></div></div>
     ${t.key ? `<p class="trial-key">${TALENTS[t.key].text}.</p>` : ''}
     <p>${t.tip}</p>
+    ${set?.path ? `<details><summary>Set bonuses · 4 of 4</summary>${set.rows.map(r => `<p><b>${r.n} pieces</b> · ${r.text}</p>`).join('')}</details>` : ''}
     ${keyLevel > level ? `<p class="trial-warning">This path reaches ${t.name} at level ${keyLevel}.</p>` : ''}
     ${driver?.lvl > level ? `<p class="trial-warning">${driver.name} unlocks at level ${driver.lvl}.</p>` : ''}
-    <div class="trial-facts">${fact(hero.job === 'huntsman' ? 'Bow DPS' : 'Sword DPS', st.dps)}${fact('Life', st.life)}${fact('Armour', st.armour)}</div>
+    <div class="trial-facts">${fact(weaponName(hero) + ' DPS', st.dps)}${fact('Life', st.life)}${fact('Armour', st.armour)}</div>
     <div class="build-items">${pieces}</div>
-    <p>${t.powers ? 'Seven mythics' : set ? set.name + ' · ' + st.sets[set.id] + '/' + set.pieces.length : t === BASELINE ? 'Seven plain rares' : 'Boss rares'}${state.temper ? ' · Weapon and armour +' + state.temper : ''}</p>
-    <div class="trial-line">${glyph('stars')}<span>${huntPath ? HUNT_PATHS[huntPath].name + ' · ' : ''}${level - pts} ${level - pts === 1 ? 'star' : 'stars'} assigned${keys.length ? ' · ' + keys.map(k => TALENTS[k].name).join(' · ') : ''}
+    <p>${t.powers ? 'Seven mythics' : set ? set.name + ' · ' + st.sets[set.id] + '/' + set.pieces.length : t.signature?.length ? 'Boss rares' : 'Seven plain rares'}${state.temper ? ' · Weapon and armour +' + state.temper : ''}</p>
+    <div class="trial-line">${glyph('stars')}<span>${pathOf(hero, choices).name + ' · '}${level - pts} ${level - pts === 1 ? 'star' : 'stars'} assigned${keys.length ? ' · ' + keys.map(k => TALENTS[k].name).join(' · ') : ''}
       ${pts ? ' · ' + pts + ' unspent' : ''}</span></div>
     <div class="trial-line">${gem ? omenArt(t.fragment) : glyph('arts')}<span>${gemInfo}</span></div>
     ${keys.length && !t.solo ? `<details><summary>Keystone effects</summary>

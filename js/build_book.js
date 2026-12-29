@@ -1,9 +1,11 @@
 // Six named builds per hero. The preview uses the existing Gear mannequin
 // and compares permanent stats only, so temporary combat buffs cannot skew it.
 import { BUILD_PARTS, BUILD_SLOTS, buildAt, buildConflict, buildName, copyBuild, forgetBuild, planBuild, rememberBuild, wearingBuild } from './loadouts.js';
-import { ARMS, ORDER, SETS, SKILLS, SLOTS, TALENTS, starArm, statsOf } from './data.js';
+import { className, weaponName, ARMS, ORDER, SKILLS, SLOTS, TALENTS, starArm, statsOf } from './data.js';
+import { wornSets } from './set_labels.js';
 import { omenName } from './fragments.js';
-import { HUNT_PATHS } from './hunting_skills.js';
+import { abilityName, barFor, sameBar } from './action_bar.js';
+import { pathOf } from './paths.js';
 import { glyph, itemArt, omenArt, skillArt } from './icons.js';
 import { numerals } from './build_assign.js';
 import { editBuildGear } from './build_editor.js';
@@ -21,7 +23,7 @@ const number = n => Math.round(n).toLocaleString('en-GB');
 const label = (hero, i) => buildAt(hero, i)?.name || 'Save';
 const slots = (hero, current) => Array.from({ length: BUILD_SLOTS }, (_, i) => {
   const b = buildAt(hero, i);
-  const key = b?.stars.find(k => TALENTS[k].key);
+  const key = b?.stars.find(k => TALENTS[k].crown || TALENTS[k].key);
   const status = !b ? 'Open slot' : wearingBuild(hero, b) ? 'Equipped' : 'Saved';
   return `<button class="build-tab" data-build="${i}" data-k="build-slot-${i}" aria-pressed="${i === current}" title="${label(hero, i)}">
     <b>${numerals[i]}</b><span><span>${label(hero, i)}${b ? '' : '<i> current</i>'}</span>
@@ -38,49 +40,47 @@ export function buildLinks(hero, item) {
 
 function suggested(hero, i) {
   const worn = Object.values(hero.gear);
-  const set = SETS.find(s => worn.filter(it => it.set === s.id).length >= 2);
-  return set?.name || worn.find(it => it.signature || it.myth)?.name || (hero.job === 'huntsman' ? 'Huntsman ' : 'Gladiator ') + numerals[i];
+  const set = wornSets(hero).find(row => row.active)?.set;
+  return set?.name || worn.find(it => it.signature || it.myth)?.name || className(hero) + ' ' + numerals[i];
 }
 
 function numbers(hero, view) {
-  const current = statsOf(hero.gear, hero.talents, hero.lvl);
-  const target = statsOf(view.gear, view.talents, hero.lvl);
+  const current = statsOf(hero.gear, hero.talents, hero.lvl, hero);
+  const target = statsOf(view.gear, view.talents, hero.lvl, { ...hero, ...view });
   const stat = (id, text, k) => {
     const n = Math.round(target[k]), d = n - Math.round(current[k]);
     const diff = d ? `<i class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : '−'}${number(Math.abs(d))}</i>` : '';
     return `<div>${glyph(id)}<span>${text}<b>${number(n)} ${diff}</b></span></div>`;
   };
-  return `<div class="build-stats">${stat('dps', hero.job === 'huntsman' ? 'Bow DPS' : 'Sword DPS', 'dps')}${stat('life', 'Life', 'life')}${stat('arm', 'Armour', 'armour')}</div>`;
+  return `<div class="build-stats">${stat('dps', weaponName(hero) + ' DPS', 'dps')}${stat('life', 'Life', 'life')}${stat('arm', 'Armour', 'armour')}</div>`;
 }
 
-function choices(view) {
-  const { gear, talents, socket, mods } = view;
+function choices(hero, view) {
+  const { talents, socket, mods } = view;
   const stars = Object.keys(talents).filter(k => k !== 'root');
-  const keys = stars.filter(k => TALENTS[k].key).map(k => TALENTS[k].name);
+  const keys = stars.filter(k => TALENTS[k].key || TALENTS[k].crown).map(k => TALENTS[k].name);
   const paths = Object.entries(ARMS).map(([key, name]) => {
     const n = stars.filter(k => starArm(k) === key).length;
     return n ? name + ' ' + n : '';
   }).filter(Boolean);
-  const sets = SETS.map(set => {
-    const n = set.pieces.filter(q => gear[q.slot]?.set === set.id).length;
-    return n ? `${set.name} · ${n}/${set.pieces.length}` : '';
-  }).filter(Boolean);
-  const skills = ORDER.filter(id => mods[id]).map(id => {
+  const sets = wornSets({ ...hero, ...view }).map(({ set, label }) => `${set.name} · ${label}`);
+  const skills = barFor(view).filter(id => mods[id]).map(id => {
     const m = SKILLS[id].mods.find(q => q.id === mods[id]);
-    return `<span>${m.technique ? skillArt(id,{job:'huntsman',mods}) : skillArt(id)}<span><small>${SKILLS[id].name}</small>${m.name}</span></span>`;
+    return `<span>${m.technique ? skillArt(id,{job:hero.job,mods}) : skillArt(id)}<span><small>${SKILLS[id].name}</small>${m.name}</span></span>`;
   }).join('');
   return `<div class="build-notes">
-    ${sets.length ? `<div>${glyph('gear')}<span>${sets.join(' · ')}</span></div>` : ''}
-    <div>${glyph('stars')}<span>${view.huntPath ? HUNT_PATHS[view.huntPath].name + ' · ' : ''}${paths.join(' · ') || 'No stars assigned'}${keys.length ? `<b>${keys.join(' · ')}</b>` : ''}</span></div>
+    ${sets.length ? `<div>${glyph('gear')}<span>${sets.join('<br>')}</span></div>` : ''}
+    <div>${glyph('stars')}<span>${pathOf(hero, view).name + ' · '}${paths.join(' · ') || 'No stars assigned'}${keys.length ? `<b>${keys.join(' · ')}</b>` : ''}</span></div>
     <div>${socket ? omenArt(socket.id) : glyph('arts')}<span>${socket ?
       omenName(socket.id) + ' · ' + (socket.eclipse ? 'Eclipse' : 'Light') + ' · ' + SKILLS[socket.skill].name : 'No fragment equipped'}</span></div>
+    ${!sameBar(view, {}) ? `<div>${glyph('arts')}<span>Bar · ${barFor(view).map(id => abilityName({ job: hero.job, mods }, id)).join(' · ')}</span></div>` : ''}
     ${skills ? `<div class="build-skills">${skills}</div>` : '<p>Skills use their original forms.</p>'}
   </div>`;
 }
 
 const targets = { all: 'build', gear: 'gear', stars: 'stars', skills: 'skills' };
 const notes = { all: '', gear: 'Keep your stars, skills and fragment.', stars: 'Keep your gear, skills and fragment.',
-  skills: 'Skill choices and the fragment switch together. Keep your gear and stars.' };
+  skills: 'Abilities, bar order and fragment switch together. Keep your gear and stars.' };
 const actions = (current, reason, part, free, upgrades, course, resetTrial) =>
   `<div class="build-actions">
     <button class="main" id="wear-build" ${(current && !resetTrial) || reason ? 'disabled' : ''}>${current && !resetTrial ? 'Equipped' :
@@ -149,7 +149,7 @@ export function buildBook(ui) {
       ${unavailable ? `<div class="build-unavailable">${glyph('gear')}Outfit unavailable</div>` :
         `<div class="build-model"><div id="build-portrait"></div><div class="build-items">${art}</div></div>`}
       <div class="build-info">
-        <small>${section ? 'Preview · ' + BUILD_PARTS[part] : replace || !b ? (s.job === 'huntsman' ? 'Huntsman' : 'Gladiator') : 'Build ' + numerals[i]} · Level ${s.lvl} · ${preview.pts} unspent ${preview.pts === 1 ? 'star' : 'stars'}</small>
+        <small>${section ? 'Preview · ' + BUILD_PARTS[part] : replace || !b ? className(s) : 'Build ' + numerals[i]} · Level ${s.lvl} · ${preview.pts} unspent ${preview.pts === 1 ? 'star' : 'stars'}</small>
         <h3>${title}</h3>
         ${!editor ? `<div class="build-parts" role="group" aria-label="Build section to equip or replace">
           ${Object.entries(BUILD_PARTS).map(([k, name]) => `<button data-part="${k}" data-k="part-${k}" aria-pressed="${k === part}">${name}</button>`).join('')}
@@ -163,17 +163,18 @@ export function buildBook(ui) {
           !editor && !unavailable ? `<button id="compare-build" class="quiet">${current ? 'View stats and powers' : 'Compare stats and powers'}</button>` : ''}
         <div class="build-actions-wrap">${action}</div>
         <div id="build-status" role="status" ${state.status ? 'tabindex="0"' : ''} ${state.error ? 'class="build-hint"' : ''}>${state.status || ''}</div>
-        ${unavailable ? '' : choices(preview)}
+        ${unavailable ? '' : choices(s, preview)}
         <p class="build-foot">Saved items stay protected from scrap. Forging changes the original item in every build.${g.dev ? ' Practice builds last for this session.' : ''}</p>
       </div>
     </div>`;
   const portrait = $('build-portrait');
   if (portrait) {
     const w = Math.max(108, portrait.clientWidth), h = Math.max(122, portrait.clientHeight);
-    const key = w + '/' + h + '/' + Object.values(preview.gear).map(q => q.slot + q.id).join('/');
+    const mask = g.bell && preview.talents.dK ? 'voice/' : '';
+    const key = mask + w + '/' + h + '/' + Object.values(preview.gear).map(q => q.slot + q.id).join('/');
     if (state.look !== key || state.shot?.job?.cancelled) {
       state.look = key;
-      state.shot = g.heroShot(w, h, preview.gear, 'front');
+      state.shot = g.heroShot(w, h, preview.gear, 'front', preview.talents);
     }
     portrait.append(state.shot);
   }

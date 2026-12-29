@@ -76,7 +76,7 @@ export class Chains {
     const priority = net ? 2 : hook ? 1 : 0;
     if (e.dead || anchored(e) || (call?.pulled.get(e) ?? -1) >= priority) return;
     call?.pulled.set(e, priority);
-    const extra = huntRank(g.s, 'gaoler') ? 2 : 0;
+    const extra = shot.mastery === this.q.mastery && huntRank(g.s, 'gaoler') ? 2 : 0;
     if (net) this.pull(e, net.to, 10 + extra, .18, priority);
     else this.pull(e, to, (hook ? 8 : 3.4) + extra, e.r + .85, priority);
   }
@@ -97,7 +97,7 @@ export class Chains {
   }
   sentence(shot, e) {
     const { g } = this, { call } = shot;
-    if (call.sentenced || huntRank(g.s, 'gaoler') < 3) return;
+    if (shot.mastery !== this.q.mastery || call.sentenced || huntRank(g.s, 'gaoler') < 3) return;
     call.sentenced = true;
     const r = 2.8 * Math.sqrt(1 + g.st.area);
     g.fx.ring(e.x, e.z, r, GOLD, .32);
@@ -140,7 +140,8 @@ export class Chains {
         const hit = g.hit(e, CHAIN_CUT, { src: 'fissure', credit: 'links', proc: true, arrow: true, launch: pin,
           guard: 1.35, knock: 0 });
         if (!hit) continue;
-        if (!e.dead && huntRank(g.s, 'gaoler') >= 2) g.bleed(e);
+        if (pin.mastery === q.mastery) q.mastery.cut(pin, e);
+        if (!e.dead && pin.mastery === q.mastery && huntRank(g.s, 'gaoler') >= 2) g.bleed(e);
         g.fx.sparks(e.x, .45, e.z, 5, STEEL, 6);
         this.sound(2);
       }
@@ -162,7 +163,7 @@ export class Chains {
         for (const e of g.foes) {
           if (!targetable(e) || anchored(e) || !insideNet(net.home, net.left, net.right, e)) continue;
           net.call.pulled.set(e, 2);
-          this.pull(e, net.to, 10 + (huntRank(g.s, 'gaoler') ? 2 : 0), .18, 2);
+          this.pull(e, net.to, 10 + (net.call.mastery === this.q.mastery && huntRank(g.s, 'gaoler') ? 2 : 0), .18, 2);
         }
         g.fx.ring(net.to.x, net.to.z, 1.15, PALE, .36);
       }

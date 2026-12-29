@@ -3,6 +3,8 @@ import { scrapItem } from './bag_review.js';
 import { SIGNATURES } from './spoils.js';
 import { BAG_SIZE, MYTHICS, SLOTS, TEMPER_MAX, baseName, canReroll, itemLines, setOf, temperMul } from './items.js';
 import { BOSSES } from './bosses.js';
+import { setMatches, wornCount } from './set_catalogue.js';
+import { setFocus } from './set_labels.js';
 import { bossArt, glyph } from './icons.js';
 import { sfx } from './audio.js';
 
@@ -87,9 +89,15 @@ export function tradeoffs(hero, it, old) {
     for (const [q, lose] of [[old, true], [it, false]]) {
       const set = setOf(q);
       if (!set) continue;
-      const now = Object.values(hero.gear).filter(b => b.set === set.id).length;
+      const now = wornCount(hero.gear, set);
       const row = set.rows.find(r => r.n === now + (lose ? 0 : 1));
-      if (row) facts.push([lose ? 'bad' : 'good', `${lose ? 'Lose' : 'Gain'} ${set.name} (${row.n}) · ${row.text}`]);
+      if (!row) continue;
+      const school = set.path ? setFocus(set) + ' · ' : '';
+      if (!setMatches(set, hero)) {
+        facts.push(['', `${set.name} · Pieces ${now} → ${now + (lose ? -1 : 1)} · ${school}Dormant`]);
+      } else {
+        facts.push([lose ? 'bad' : 'good', `${lose ? 'Lose' : 'Gain'} ${set.name} (${row.n}) · ${school}${row.text}`]);
+      }
     }
   }
   return facts.map(([c, text]) => `<p class="swap-effect ${c}">${text}</p>`).join('');
@@ -122,14 +130,14 @@ export function temperPreview(it) {
 
 const title = it => it.name + (it.temper ? ' +' + it.temper : '');
 const spareName = (it, i) => `#${i + 1} · ${title(it)} · Lv ${it.il}`;
-const lineOf = (it, key) => itemLines(it).find(l => l.kind === 'affix' && l.k === key)?.text;
+const lineOf = (hero, it, key) => itemLines(it, 0, hero).find(l => l.kind === 'affix' && l.k === key)?.text;
 const owned = (ui, hero, it) => ui.forging && ui.sel === it && ui.g.s === hero &&
   (hero.gear[it.slot] === it || hero.bag.includes(it));
 
-function spareDetail(it) {
+function spareDetail(hero, it) {
   const history = [it.raised && 'Raised', it.recut && 'Swapped'].filter(Boolean);
   const base = [baseName(it), ...history].join(' · ');
-  return `<p class="forge-spare"><b>${base}</b> ${itemLines(it).map(l => l.text).join(' · ')}</p>`;
+  return `<p class="forge-spare"><b>${base}</b> ${itemLines(it, 0, hero).map(l => l.text).join(' · ')}</p>`;
 }
 
 // Save the exact pieces shown, including any tempering or graft. Forging a
@@ -225,7 +233,7 @@ function wireGraft(ui, it) {
     if (same && !previous.donor) details.open = draft.open = previous.open;
     return;
   }
-  const lines = (q) => itemLines(q).filter(l => l.kind === 'affix' && canReroll(q, l.k));
+  const lines = (q) => itemLines(q, 0, h).filter(l => l.kind === 'affix' && canReroll(q, l.k));
   const out = lines(it);
   // Remember the actual spare, never its position or a legacy numeric id.
   if (same && sources.includes(previous.donor) && out.some(l => l.k === previous.removed)) {
@@ -243,7 +251,7 @@ function wireGraft(ui, it) {
     const quote = graftQuote(h, it, donor, removed, added);
     box.innerHTML =
       field('spare', 'Sacrifice', sources.map((q, i) => [i, spareName(q, i)]), sources.indexOf(donor)) +
-      spareDetail(donor) +
+      spareDetail(h, donor) +
       field('remove-line', 'Replace', out.map(l => [l.k, l.text]), removed) +
       (quote ? field('gain-line', 'Gain at this level', candidates, added) +
         `<p class="graft-result">Keeps the remaining lines and any imprint.</p>
@@ -260,8 +268,8 @@ function wireGraft(ui, it) {
     const button = box.querySelector('#commit-graft');
     if (button) button.onclick = () => confirmForge(ui, it, {
       heading: 'Sacrifice ' + title(donor) + '?',
-      detail: `<p>On <b>${title(it)}</b>, replace ${lineOf(it, removed)} with <b>${quote.line.text}</b>. This uses its only graft.</p>
-        <p>Permanently destroy spare ${spareName(donor, sources.indexOf(donor))}.</p>${spareDetail(donor)}`,
+      detail: `<p>On <b>${title(it)}</b>, replace ${lineOf(h, it, removed)} with <b>${quote.line.text}</b>. This uses its only graft.</p>
+        <p>Permanently destroy spare ${spareName(donor, sources.indexOf(donor))}.</p>${spareDetail(h, donor)}`,
       action: 'Confirm sacrifice', donor, control: button, cost: quote.cost.toLocaleString('en-GB'),
       apply: () => {
         const current = graftQuote(h, it, donor, removed, added);
@@ -289,7 +297,7 @@ export function wireForge(ui, it) {
   for (const button of document.querySelectorAll('.works .pay[data-f]')) {
     const [action, key] = button.dataset.f.split(':');
     const cost = button.querySelector('small').textContent;
-    const old = action === 'cut' ? lineOf(it, key) : MYTHICS.find(m => m.id === it.myth)?.name;
+    const old = action === 'cut' ? lineOf(hero, it, key) : MYTHICS.find(m => m.id === it.myth)?.name;
     const power = action === 'imp' && MYTHICS.find(m => m.id === key);
     const name = action === 'cut' ? 'Swap ' + old : power ? (old ? 'Replace ' + old + ' with ' : 'Imprint ') + power.name :
       (action === 'tm' ? 'Temper ' : 'Raise ') + title(it);

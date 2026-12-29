@@ -45,9 +45,10 @@ function affordable(plans, limit) {
   return plans[lo - 1];
 }
 
-export function suggestUpgrades({ gear, talents, lvl }, pieces, level, limit) {
+export function suggestUpgrades(hero, pieces, level, limit) {
+  const { gear, talents, lvl } = hero;
   if (!Number.isSafeInteger(limit) || limit < 0 || !pieces.length || new Set(pieces).size !== pieces.length) return null;
-  const before = statsOf(gear, talents, lvl);
+  const before = statsOf(gear, talents, lvl, hero);
   let armour = [[{ cost: 0, armour: 0, picks: [] }]];
   const other = [];
   for (const it of pieces) {
@@ -73,7 +74,7 @@ export function suggestUpgrades({ gear, talents, lvl }, pieces, level, limit) {
       const plan = affordable(list, limit - cost);
       if (!plan) continue;
       for (const q of plan.picks) outfit[q.result.slot] = q.result;
-      const { worth } = statsOf(outfit, talents, lvl);
+      const { worth } = statsOf(outfit, talents, lvl, hero);
       const total = cost + plan.cost;
       if (!best || worth > best.worth || (worth === best.worth && total < best.cost)) {
         const targets = [...picks, ...plan.picks].map(q => q.choice);

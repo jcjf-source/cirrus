@@ -4,19 +4,19 @@ import { syncWarning } from './attack_shapes.js';
 
 export const FRAGMENTS = {
   verse: {
-    accepts: ['Line', 'Movement'],
+    accepts: ['Line', 'Movement', 'Rite'],
     light: 'Repeat the impact at 65% strength. Split lines echo together.',
     dark: 'Leap leaves a blast at takeoff. Earthsplitter returns along its path at 85% strength.',
     source: 'Clear Halcyon Steps or defeat Aurelienne.',
   },
   ash: {
-    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind'],
+    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind', 'Rite'],
     light: 'The first foe hit marks a small bombardment after half a second.',
     dark: 'Drop a larger blast at your feet. Move clear or take up to 12% of your life in damage.',
     source: 'Defeat Pascal on the Halcyon Shelf.',
   },
   splinter: {
-    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind'],
+    accepts: ['Line', 'Movement', 'Pull', 'Channel', 'Spread', 'Bind', 'Rite'],
     light: 'The first kill scatters sparks through nearby enemies.',
     dark: 'The first kill drives the sparks into one nearby champion or ruler.',
     source: 'Defeat the Nine Doves on the Halcyon Shelf.',
@@ -24,6 +24,11 @@ export const FRAGMENTS = {
 };
 export const omenName = (id) => OMENS.find((q) => q.id === id)?.name;
 export function fragmentInfo(hero, id) {
+  if (hero.job === 'penitent' && id === 'verse') return {
+    ...FRAGMENTS.verse,
+    light: 'Repeat the first blast of Last Rites or the first shade’s swing at 65% strength, without spending another soul.',
+    dark: 'Echo that impact around you instead, at 85% strength. The echo cannot earn or spend souls.',
+  };
   if (hero.job !== 'huntsman' || id !== 'verse') return FRAGMENTS[id];
   return {
     ...FRAGMENTS.verse,
@@ -62,9 +67,9 @@ export function echo(g, a, face, x, z) {
   if (a.id === 'leap') {
     if (gem.eclipse) { x = a.x0; z = a.z0; }
     g.fx.decal('circle', x, z, { r: 3.5 * area, dur: 0.45, c: 0xac78ff });
-    g.after(0.45, () => g.boom(x, z, 3.5 * area, SKILLS.leap.mult * scale, { src: 'leap', proc: 1, credit: 'verse', debt: a.debt }));
+    g.after(0.45, () => g.boom(x, z, 3.5 * area, (a.leapPower ?? SKILLS.leap.mult) * scale, { src: 'leap', proc: 1, credit: 'verse', debt: a.debt }));
   } else {
-    const fork = g.s.mods.fissure === 'fork';
+    const fork = (a.mod === undefined ? g.s.mods.fissure : a.mod) === 'fork';
     g.after(0.42, () => {
       for (const offset of fork ? [-0.42, 0, 0.42] : [0]) {
         const f = face + offset, d = gem.eclipse ? 10 * area : 0;

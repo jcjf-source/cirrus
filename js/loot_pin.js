@@ -2,6 +2,8 @@
 // drop rate. Rebuild the route, sun choice and ownership from the live crew.
 import { NODES, REGIONS, DESCENT, gate, inCampaign, openRealm, realmsFor, setChance, approachLength } from './atlas.js';
 import { MYTHICS, SETS, baseName, missingSetPieces } from './items.js';
+import { suitHunt, huntSite, huntRealm } from './set_hunts.js';
+import { pathSet } from './set_catalogue.js';
 import { REGIONAL, SIGNATURES } from './spoils.js';
 import { TROPHIES, TROPHY_MODS } from './trophies.js';
 import { copyKey, ROLL_TARGETS } from './gear_family.js';
@@ -55,13 +57,23 @@ function setSource(c, set) {
 }
 
 // Only the key is saved. Ignore stale or unavailable pins from other versions.
-export function lootRoute(c, key) {
+export function lootRoute(c, key, hero) {
   if (typeof key !== 'string') return null;
   const [kind, id, rest] = key.split('/');
   if (!id || rest !== undefined) return null;
+  const hunt = suitHunt(key, hero);
+  if (hunt) {
+    const { set, pool, exact } = hunt;
+    if (!pool.length) return null;
+    const source = huntSite(set, pool[0], huntRealm(c, hero));
+    if (!inCampaign(c, source)) return null;
+    const [next] = pathTo(c, source);
+    if (!next || gate(c, next)) return null;
+    return { key, kind:'path', id:set.id, piece:exact ? id : undefined, source, next, relight:false };
+  }
   if (kind === 'piece') {
     const target = ROLL_TARGETS.get(id);
-    if (!target) return null;
+    if (!target || pathSet(target.set)) return null;
     const base = target.set ? 'set/' + setSource(c, target.set)?.id : 'power/' + target.id;
     const route = lootRoute(c, base);
     return route && { ...route, key, piece: id };
@@ -98,6 +110,8 @@ export function lootRoute(c, key) {
 export function piecePool(s, piece) {
   const target = ROLL_TARGETS.get(piece);
   if (!target?.set) return null;
+  const suit = pathSet(target.set);
+  if (suit) return suit.job === s.job ? {count:1, eligible:true} : null;
   const set = SETS.find(q => q.id === target.set);
   const missing = missingSetPieces(s, set);
   const pool = missing.length ? missing : set.pieces;
@@ -114,6 +128,11 @@ export function pinProgress(s, { kind, source, id, piece }) {
     const hits = copies.filter(it => rules.some(r => matchesRoll(r, it))).length;
     return { item, set: item.set, myth: item.id, title: item.name,
       status: rules.length ? `${hits} wanted ${hits === 1 ? 'match' : 'matches'}` : `${copies.length} owned` };
+  }
+  if (kind === 'path') {
+    const set = pathSet(id), missing = missingSetPieces(s,set);
+    return { item:missing[0] || set.pieces[0], set:id, title:set.name,
+      status:missing.length ? (4 - missing.length) + '/4 pieces' : 'Complete set' };
   }
   if (kind === 'set') {
     const set = SETS.find(q => q.id === source.set);

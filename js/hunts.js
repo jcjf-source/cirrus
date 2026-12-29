@@ -3,6 +3,9 @@
 import { inCampaign, gate, threatLevel, setChance } from './atlas.js';
 import { SIGNATURES, REGIONAL, signatureOdds } from './spoils.js';
 import { MYTHICS, SETS, SLOTS, baseName, itemLevel, missingSetPieces } from './items.js';
+import { PATHS } from './paths.js';
+import { pieceKey } from './set_hunts.js';
+import { setStyle, setMatches } from './set_catalogue.js';
 import { realmById } from './realms.js';
 import { BOSSES } from './bosses.js';
 import { itemArt, bossArt, isleArt } from './icons.js';
@@ -22,7 +25,7 @@ const field = (id, label, entries, value) =>
 
 export function sourceButton(g, kind, n, power) {
   const key = kind + '/' + (power || n.id);
-  const route = lootRoute(g.conquest, key), lock = gate(g.conquest, n);
+  const route = lootRoute(g.conquest, key, g.s), lock = gate(g.conquest, n);
   const why = lock ? `<div class="source-gate">${lock} to unlock</div>` : '';
   if (!route) return why;
   const pinned = key === g.s.lootPin;
@@ -41,13 +44,15 @@ export function pinnedLoot(g, pin) {
   const rate = kind === 'set' ? setChance(source, g.conquest.records[source.id], relight) : 0;
   const pool = piecePool(g.s, pin.piece);
   const missing = pool && !pool.eligible ? ` · ${pool.count} missing ${pool.count === 1 ? 'piece' : 'pieces'} first` : '';
-  const note = locked ? 'Next · ' + name(next) : [name(source), relight ? 'Relight' : 'Carry sun',
+  const note = kind === 'path'
+    ? (locked ? 'Next · ' + name(next) + ' → ' : '') + name(source) + ' · ' + (pin.piece ? 'Guaranteed every clear' : item.name)
+    : locked ? 'Next · ' + name(next) : [name(source), relight ? 'Relight' : 'Carry sun',
     kind === 'signature' ? carryProgress(g.s, source.boss) : kind === 'trophy' ? 'Deathless' :
       rate ? Math.round(100 * rate) + (pin.piece ? '% for a set piece' : '%') :
         source.boss ? 'Favoured mythic' : 'Regional pool'].join(' · ');
   return `<section class="loot-pin" aria-label="Pinned loot">
     ${itemArt(item.slot, item.base, myth, set)}<div>
-      <small>Pinned · ${locked && !pin.piece ? name(source) : status || SLOTS[item.slot]}</small>
+      <small>Pinned · ${locked && !pin.piece && kind !== 'path' ? name(source) : status || SLOTS[item.slot]}</small>
       <b>${title}</b><span>${note}${missing}</span></div>
     <div class="pin-buttons"><button class="quiet" data-follow>Show route</button>
       <button class="quiet" data-unpin>Unpin</button></div>
@@ -55,7 +60,7 @@ export function pinnedLoot(g, pin) {
 }
 
 export function changePin(g, key) {
-  const pin = lootRoute(g.conquest, key);
+  const pin = lootRoute(g.conquest, key, g.s);
   if (pin && pin.key !== g.s.lootPin) g.s.lootPin = pin.key;
   else delete g.s.lootPin;
   g.save();
@@ -113,9 +118,34 @@ function powers(g, t) {
   return { note: 'All mythics can drop anywhere. The listed realm favours this power. On a named court victory, each unrestricted mythic roll has a 50% chance to target it. Scrap a mythic to remember its power at the forge.', rows };
 }
 
+function pathRows(g, set, missing) {
+  const { s, conquest } = g, path = PATHS[s.job][set.path];
+  const active = setMatches(set, s);
+  const note = `${path.name} · ${setStyle(set)}. ${active ? set.hint : 'Switch to this path to activate the bonuses.'}
+    Pin the set to earn missing pieces in either realm, in any order. Pin one piece to earn a new copy on every clear. Either sun works.`;
+  const all = 'path/' + set.id;
+  const pinned = s.lootPin === all;
+  const extra = missing.length ? `<button data-pin="${all}" class="main" aria-pressed="${pinned}">${pinned ? 'Unpin' : 'Pin'} set · ${4 - missing.length}/4 owned</button>`
+    : '<p>All four pieces owned</p>';
+  const rows = set.pieces.map(p => {
+    const key = 'piece/' + pieceKey(p), mine = s.lootPin === key;
+    const { source, next } = lootRoute(conquest,key,s);
+    const tracked = mine || pinned && missing.includes(p);
+    return `<article><div class="source-title">${itemArt(p.slot,p.base,null,set.id)}
+      <div><small>${SLOTS[p.slot]} · ${missing.includes(p) ? 'Missing' : 'Owned'}</small>
+      <h3>${p.name}</h3></div></div>
+      <p class="source-chance">${name(source)} · ${tracked ? 'Guaranteed' : 'Pin to earn'}</p>
+      <div class="source-actions">
+      ${tracked ? `<button class="main" data-track="${next.id}" data-relight="false">${source === next ? 'Show on chart' : 'Show next step'}</button>` : ''}
+      <button class="quiet" data-pin="${key}" aria-pressed="${mine}" aria-label="${mine ? 'Unpin' : 'Pin'} ${p.name}">${mine ? 'Unpin' : 'Pin piece'}</button></div></article>`;
+  });
+  return { note, rows, extra };
+}
+
 function sets(g, t) {
   const set = SETS.find(q => q.id === t.set) || SETS[0];
   const missing = missingSetPieces(g.s, set);
+  if (set.path) return pathRows(g,set,missing);
   const rows = localNodes.filter(n => n.set === set.id && inCampaign(g.conquest, n) && !hidden(g.conquest, n))
     .map(n => {
       const cleared = g.conquest.records[n.id], carry = setChance(n, cleared, false), relight = setChance(n, cleared, true);
@@ -135,7 +165,7 @@ function sets(g, t) {
 
 export function huntList(g, t) {
   if (t.kind === 'set') t.set ??= SETS[0].id;
-  const fields = t.kind === 'set' ? field('set', 'Set', SETS.map(s => [s.id, s.name]), t.set) :
+  const fields = t.kind === 'set' ? field('set', 'Set', SETS.map(s => [s.id, s.path ? PATHS[s.job][s.path].name + ' · ' + s.name : s.name]), t.set) :
     field('region', 'Realm', regionChoices, t.region) + field('filterSlot', 'Slot', slotChoices(), t.filterSlot);
   const { note, extra = '', rows } = t.kind === 'set' ? sets(g, t) : t.kind === 'power' ? powers(g, t) : signatures(g, t, inventory(g.s));
   return `<div class="trophy-picker hunt-picker">${fields}</div>${extra}<p>${note}</p>

@@ -13,14 +13,15 @@ const taken = list => Object.fromEntries(('root ' + list).trim().split(' ').map(
 test('six constellations offer two illustrated keystones each without a compulsory trade-off', () => {
   for (const arm of Object.keys(ARMS)) {
     const choices = stars.filter(k => starArm(k) === arm);
-    assert.equal(choices.length, 13);
+    assert.equal(choices.length, 52);
+    assert.equal(choices.filter(k => TALENTS[k].crown).length, 1);
     assert.equal(choices.filter(k => TALENTS[k].key).length, 2);
   }
   assert.equal(new Set(Object.values(TALENTS).map(t => t.name)).size, stars.length);
   for (const k of stars) {
     const star = TALENTS[k];
     if (k !== 'root') assert.ok(Object.keys(star.st).length > 0, k);
-    assert.ok(starPath({ root: 1 }, k).slice(0, -1).every(id => !TALENTS[id].key), k);
+    assert.ok(starPath({ root: 1 }, k).slice(0, -1).every(id => !TALENTS[id].key && !TALENTS[id].crown), k);
     if (star.key) {
       const img = readFileSync(new URL(`../art/ui/star-key-${k}.webp`, import.meta.url));
       assert.equal(img.toString('ascii', 8, 12), 'WEBP', k);

@@ -6,6 +6,7 @@ import { BOSSES } from './bosses.js';
 import { COURTS } from './roster.js';
 import { PATRONS, patronFor } from './campaign.js';
 import { regionalPreview, pinnedLoot, changePin } from './hunts.js';
+import { huntReward } from './set_hunts.js';
 import { lootRoute, pathTo } from './loot_pin.js';
 import { chartName, opensAfter, suggestedCourse, neighbour } from './chart_routes.js';
 import { drillVoyage, drillSite, PACKS, packName, championKind, championTrait } from './practice.js';
@@ -73,6 +74,8 @@ function constellations(c, nodes, chosen) {
 
 function rewards(node, g, relight) {
   const c = g.conquest, cleared = c.records[node.id], bonus = [];
+  const piece = huntReward(g.s, node);
+  if (piece) bonus.push('Pinned · ' + piece.name + ' guaranteed');
   if (node.fragment && !c.fragments.includes(node.fragment)) bonus.push(omenName(node.fragment) + ' fragment');
   if (node === DESCENT) {
     const gem = c.fragments.find((id) => !c.eclipses.includes(id));
@@ -219,7 +222,7 @@ export function firmament(ui, target, startRelit = true) {
   }
   function draw() {
     $('#stay').textContent = g.parked ? 'Crew' : g.docked ? (g.crownLive ? 'Run' : 'Replay') : 'Back';
-    const pin = lootRoute(c, s.lootPin);
+    const pin = lootRoute(c, s.lootPin, s);
     const fresh = s.bag.filter(it => it.fresh).length;
     const trials = region === 'beyond', descent = region === 'descent',
       nodes = trials ? TRIALS : REGIONS[region], r = realms.find((r) => r.id === region),

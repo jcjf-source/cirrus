@@ -1,0 +1,1279 @@
+Path,Level,Rank,Encounter,Seed,Outfit,Result,Seconds,DPS,Damage,Damage_taken,Healing,Kills,Dodges,Perfect_dodges,Set_one,Pieces_one,Activations_one,Direct_damage_one,Set_two,Pieces_two,Activations_two,Direct_damage_two,Complete_set,Four_piece_effect,Four_piece_count,First_effect_seconds
+castellan,8,3,single,1,standard,time,24,459.87,11037,0,0,0,0,0,,,,,,,,,,,,
+castellan,8,3,single,2,standard,time,24,428.87,10293,0,0,0,0,0,,,,,,,,,,,,
+castellan,8,3,single,3,standard,time,24,447.62,10743,0,0,0,0,0,,,,,,,,,,,,
+castellan,8,3,single,1,signature,time,24,497.54,11941,0,0,0,0,0,sunkeep,4,3,0,,,,,sunkeep,Piercing bolts,0,
+castellan,8,3,single,2,signature,time,24,488.75,11730,0,0,0,0,0,sunkeep,4,3,0,,,,,sunkeep,Piercing bolts,0,
+castellan,8,3,single,3,signature,time,24,492.17,11812,0,0,0,0,0,sunkeep,4,3,0,,,,,sunkeep,Piercing bolts,0,
+castellan,8,3,single,1,alternate,time,24,482.96,11591,0,0,0,4,0,breach,4,4,2230,,,,,breach,Lance blasts,4,4.133
+castellan,8,3,single,2,alternate,time,24,440.71,10577,0,0,0,4,0,breach,4,3,1402,,,,,breach,Lance blasts,3,6.467
+castellan,8,3,single,3,alternate,time,24,475.62,11415,0,0,0,4,0,breach,4,4,2203,,,,,breach,Lance blasts,4,4.133
+castellan,8,3,single,1,signature+3,time,24,519.5,12468,0,0,0,1,0,sunkeep,4,4,202,breach,3,1,138,sunkeep,Piercing bolts,1,4.7
+castellan,8,3,single,2,signature+3,time,24,538.25,12918,0,0,0,1,0,sunkeep,4,4,174,breach,3,1,283,sunkeep,Piercing bolts,1,6.433
+castellan,8,3,single,3,signature+3,time,24,490.5,11772,0,0,0,1,0,sunkeep,4,4,174,breach,3,1,117,sunkeep,Piercing bolts,1,4.7
+castellan,8,3,single,1,alternate+3,time,24,510.62,12255,0,0,0,4,0,sunkeep,3,4,0,breach,4,4,2158,breach,Lance blasts,4,4.133
+castellan,8,3,single,2,alternate+3,time,24,559.25,13422,0,0,0,4,0,sunkeep,3,4,0,breach,4,4,2645,breach,Lance blasts,4,6.433
+castellan,8,3,single,3,alternate+3,time,24,506.37,12153,0,0,0,4,0,sunkeep,3,4,0,breach,4,4,2447,breach,Lance blasts,4,4.133
+bloodletter,8,3,single,1,standard,time,24,300.96,7223,0,0,0,0,0,,,,,,,,,,,,
+bloodletter,8,3,single,2,standard,time,24,336.96,8087,0,0,0,0,0,,,,,,,,,,,,
+bloodletter,8,3,single,3,standard,time,24,322.71,7745,0,0,0,0,0,,,,,,,,,,,,
+bloodletter,8,3,single,1,signature,time,24,391.67,9400,0,0,0,0,0,roseglass,4,10,1738,,,,,roseglass,Second blooms,10,4.7
+bloodletter,8,3,single,2,signature,time,24,420.25,10086,0,0,0,0,0,roseglass,4,10,1740,,,,,roseglass,Second blooms,9,5.333
+bloodletter,8,3,single,3,signature,time,24,435.17,10444,0,0,0,0,0,roseglass,4,10,1736,,,,,roseglass,Second blooms,9,5.2
+bloodletter,8,3,single,1,alternate,time,24,468,11232,0,0,0,0,0,loom,4,16,743,,,,,loom,Sword harvests,16,2.5
+bloodletter,8,3,single,2,alternate,time,24,456.67,10960,0,0,0,0,0,loom,4,16,645,,,,,loom,Sword harvests,16,2.533
+bloodletter,8,3,single,3,alternate,time,24,444.58,10670,0,0,0,0,0,loom,4,17,744,,,,,loom,Sword harvests,17,2.5
+bloodletter,8,3,single,1,signature+3,time,24,384.12,9219,0,0,0,0,0,roseglass,4,10,1502,loom,3,12,532,roseglass,Second blooms,9,4.8
+bloodletter,8,3,single,2,signature+3,time,24,404.46,9707,0,0,0,0,0,roseglass,4,10,1554,loom,3,12,479,roseglass,Second blooms,9,5.333
+bloodletter,8,3,single,3,signature+3,time,24,398,9552,0,0,0,0,0,roseglass,4,10,1669,loom,3,12,487,roseglass,Second blooms,9,5.1
+bloodletter,8,3,single,1,alternate+3,time,24,405,9720,0,0,0,0,0,roseglass,3,12,784,loom,4,12,538,loom,Sword harvests,12,2.5
+bloodletter,8,3,single,2,alternate+3,time,24,419.96,10079,0,0,0,0,0,roseglass,3,12,850,loom,4,12,509,loom,Sword harvests,12,2.533
+bloodletter,8,3,single,3,alternate+3,time,24,406.12,9747,0,0,0,0,0,roseglass,3,12,787,loom,4,12,540,loom,Sword harvests,12,2.5
+revenant,8,3,single,1,standard,time,24,389.46,9347,0,0,0,6,0,,,,,,,,,,,,
+revenant,8,3,single,2,standard,time,24,383.58,9206,0,0,0,6,0,,,,,,,,,,,,
+revenant,8,3,single,3,standard,time,24,382.92,9190,0,0,0,5,0,,,,,,,,,,,,
+revenant,8,3,single,1,signature,time,24,449,10776,0,0,0,5,0,parallax,4,9,1624,,,,,parallax,Eclipses,4,4.3
+revenant,8,3,single,2,signature,time,24,443.42,10642,0,0,0,5,0,parallax,4,9,1663,,,,,parallax,Eclipses,4,4.267
+revenant,8,3,single,3,signature,time,24,451.54,10837,0,0,0,5,0,parallax,4,9,1793,,,,,parallax,Eclipses,4,4.333
+revenant,8,3,single,1,alternate,time,24,513.12,12315,0,0,0,4,0,wake,4,8,2648,,,,,wake,Lantern bursts,8,5.367
+revenant,8,3,single,2,alternate,time,24,514.5,12348,0,0,0,4,0,wake,4,8,2705,,,,,wake,Lantern bursts,8,5.4
+revenant,8,3,single,3,alternate,time,24,534.21,12821,0,0,0,4,0,wake,4,8,2858,,,,,wake,Lantern bursts,8,5.367
+revenant,8,3,single,1,signature+3,time,24,507.67,12184,0,0,0,4,0,parallax,4,8,1906,wake,3,7,1232,parallax,Eclipses,4,4.9
+revenant,8,3,single,2,signature+3,time,24,509.67,12232,0,0,0,4,0,parallax,4,8,1698,wake,3,7,1179,parallax,Eclipses,4,4.833
+revenant,8,3,single,3,signature+3,time,24,535.83,12860,0,0,0,4,0,parallax,4,8,1607,wake,3,7,1119,parallax,Eclipses,4,4.933
+revenant,8,3,single,1,alternate+3,time,24,539.17,12940,0,0,0,4,0,parallax,3,8,883,wake,4,8,2702,wake,Lantern bursts,8,5.533
+revenant,8,3,single,2,alternate+3,time,24,520.21,12485,0,0,0,4,0,parallax,3,8,643,wake,4,8,2587,wake,Lantern bursts,8,5.467
+revenant,8,3,single,3,alternate+3,time,24,523.79,12571,0,0,0,4,0,parallax,3,8,645,wake,4,8,2534,wake,Lantern bursts,8,5.433
+gaoler,8,3,single,1,standard,time,24,618.75,14850,0,0,0,0,0,,,,,,,,,,,,
+gaoler,8,3,single,2,standard,time,24,604.25,14502,0,0,0,0,0,,,,,,,,,,,,
+gaoler,8,3,single,3,standard,time,24,635.62,15255,0,0,0,0,0,,,,,,,,,,,,
+gaoler,8,3,single,1,signature,time,24,655.75,15738,0,0,0,0,0,turnkey,4,17,856,,,,,turnkey,Lock bursts,1,2.1
+gaoler,8,3,single,2,signature,time,24,673.75,16170,0,0,0,0,0,turnkey,4,19,1219,,,,,turnkey,Lock bursts,2,2.067
+gaoler,8,3,single,3,signature,time,24,663.04,15913,0,0,0,0,0,turnkey,4,18,1248,,,,,turnkey,Lock bursts,3,2.067
+gaoler,8,3,single,1,alternate,time,24,1101.46,26435,0,0,0,0,0,portcullis,4,21,1794,,,,,portcullis,Aimed gates,21,2.333
+gaoler,8,3,single,2,alternate,time,24,1063.58,25526,0,0,0,0,0,portcullis,4,20,1531,,,,,portcullis,Aimed gates,20,2.3
+gaoler,8,3,single,3,alternate,time,24,1097.62,26343,0,0,0,0,0,portcullis,4,21,1719,,,,,portcullis,Aimed gates,21,2.3
+gaoler,8,3,single,1,signature+3,time,24,658.08,15794,0,0,0,0,0,turnkey,4,18,1066,portcullis,3,17,0,turnkey,Lock bursts,2,2.1
+gaoler,8,3,single,2,signature+3,time,24,642.62,15423,0,0,0,0,0,turnkey,4,18,964,portcullis,3,17,0,turnkey,Lock bursts,2,2.067
+gaoler,8,3,single,3,signature+3,time,24,617.96,14831,0,0,0,0,0,turnkey,4,17,949,portcullis,3,16,0,turnkey,Lock bursts,2,2.067
+gaoler,8,3,single,1,alternate+3,time,24,1099.37,26385,0,0,0,0,0,turnkey,3,19,940,portcullis,4,16,1307,portcullis,Aimed gates,16,2.667
+gaoler,8,3,single,2,alternate+3,time,24,1064.58,25550,0,0,0,0,0,turnkey,3,18,905,portcullis,4,16,1200,portcullis,Aimed gates,16,2.633
+gaoler,8,3,single,3,alternate+3,time,24,1070.58,25694,0,0,0,0,0,turnkey,3,18,808,portcullis,4,16,1196,portcullis,Aimed gates,16,2.633
+marksman,8,3,single,1,standard,time,24,804,19296,0,0,0,0,0,,,,,,,,,,,,
+marksman,8,3,single,2,standard,time,24,862.37,20697,0,0,0,0,0,,,,,,,,,,,,
+marksman,8,3,single,3,standard,time,24,847.12,20331,0,0,0,0,0,,,,,,,,,,,,
+marksman,8,3,single,1,signature,time,24,1090.87,26181,0,0,0,0,0,noonglass,4,24,2189,,,,,noonglass,Second arrows,12,2.967
+marksman,8,3,single,2,signature,time,24,1047.87,25149,0,0,0,0,0,noonglass,4,24,2213,,,,,noonglass,Second arrows,12,3.1
+marksman,8,3,single,3,signature,time,24,1095.67,26296,0,0,0,0,0,noonglass,4,24,2199,,,,,noonglass,Second arrows,12,3
+marksman,8,3,single,1,alternate,time,24,1144.29,27463,0,0,0,0,0,foxfire,4,15,1037,,,,,foxfire,Two-spark criticals,15,2.2
+marksman,8,3,single,2,alternate,time,24,1151.62,27639,0,0,0,0,0,foxfire,4,15,1013,,,,,foxfire,Two-spark criticals,15,2.2
+marksman,8,3,single,3,alternate,time,24,1109.25,26622,0,0,0,0,0,foxfire,4,15,968,,,,,foxfire,Two-spark criticals,15,2.2
+marksman,8,3,single,1,signature+3,time,24,1007.46,24179,0,0,0,0,0,noonglass,4,20,1796,foxfire,3,1,80,noonglass,Second arrows,10,2.933
+marksman,8,3,single,2,signature+3,time,24,921.21,22109,0,0,0,0,0,noonglass,4,20,1703,foxfire,3,1,72,noonglass,Second arrows,10,3.1
+marksman,8,3,single,3,signature+3,time,24,1027.37,24657,0,0,0,0,0,noonglass,4,20,1813,foxfire,3,1,82,noonglass,Second arrows,10,2.933
+marksman,8,3,single,1,alternate+3,time,24,1116.29,26791,0,0,0,0,0,noonglass,3,2,56,foxfire,4,14,964,foxfire,Two-spark criticals,14,4.233
+marksman,8,3,single,2,alternate+3,time,24,1112,26688,0,0,0,0,0,noonglass,3,2,50,foxfire,4,14,944,foxfire,Two-spark criticals,14,4.433
+marksman,8,3,single,3,alternate+3,time,24,1148.58,27566,0,0,0,0,0,noonglass,3,2,60,foxfire,4,14,943,foxfire,Two-spark criticals,14,4.233
+falconer,8,3,single,1,standard,time,24,397.46,9539,0,0,0,0,0,,,,,,,,,,,,
+falconer,8,3,single,2,standard,time,24,389.12,9339,0,0,0,0,0,,,,,,,,,,,,
+falconer,8,3,single,3,standard,time,24,429,10296,0,0,0,0,0,,,,,,,,,,,,
+falconer,8,3,single,1,signature,time,24,471.92,11326,0,0,0,0,0,eyrie,4,7,1046,,,,,eyrie,Extra birds launched,14,3.133
+falconer,8,3,single,2,signature,time,24,423,10152,0,0,0,0,0,eyrie,4,7,979,,,,,eyrie,Extra birds launched,14,3.567
+falconer,8,3,single,3,signature,time,24,469.17,11260,0,0,0,0,0,eyrie,4,7,933,,,,,eyrie,Extra birds launched,14,3.467
+falconer,8,3,single,1,alternate,time,24,535.79,12859,0,0,0,0,0,mews,4,18,682,,,,,mews,Perch summons,6,7.167
+falconer,8,3,single,2,alternate,time,24,530.33,12728,0,0,0,0,0,mews,4,19,799,,,,,mews,Perch summons,6,7.8
+falconer,8,3,single,3,alternate,time,24,510.79,12259,0,0,0,0,0,mews,4,19,943,,,,,mews,Perch summons,6,7.533
+falconer,8,3,single,1,signature+3,time,24,538.33,12920,0,0,0,0,0,eyrie,4,4,527,mews,3,18,664,eyrie,Extra birds launched,8,3.133
+falconer,8,3,single,2,signature+3,time,24,508.33,12200,0,0,0,0,0,eyrie,4,3,499,mews,3,18,866,eyrie,Extra birds launched,8,3.567
+falconer,8,3,single,3,signature+3,time,24,537.58,12902,0,0,0,0,0,eyrie,4,4,509,mews,3,18,649,eyrie,Extra birds launched,8,3.467
+falconer,8,3,single,1,alternate+3,time,24,496.5,11916,0,0,0,0,0,eyrie,3,6,402,mews,4,18,688,mews,Perch summons,6,7.2
+falconer,8,3,single,2,alternate+3,time,24,514.58,12350,0,0,0,0,0,eyrie,3,6,247,mews,4,17,875,mews,Perch summons,6,7.8
+falconer,8,3,single,3,alternate+3,time,24,472.79,11347,0,0,0,0,0,eyrie,3,6,239,mews,4,17,674,mews,Perch summons,6,7.567
+cantor,8,3,single,1,standard,time,24,497.71,11945,0,0,0,0,0,,,,,,,,,,,,
+cantor,8,3,single,2,standard,time,24,462.92,11110,0,0,0,0,0,,,,,,,,,,,,
+cantor,8,3,single,3,standard,time,24,485.83,11660,0,0,0,0,0,,,,,,,,,,,,
+cantor,8,3,single,1,signature,time,24,602.29,14455,0,18.160922879997372,0,0,0,belfry,4,21,2584,,,,,belfry,Double chimes,7,4.433
+cantor,8,3,single,2,signature,time,24,584.42,14026,0,17.990864639997227,0,0,0,belfry,4,20,2371,,,,,belfry,Double chimes,6,5.067
+cantor,8,3,single,3,signature,time,24,590.46,14171,0,17.981418239997197,0,0,0,belfry,4,20,2451,,,,,belfry,Double chimes,6,4.767
+cantor,8,3,single,1,alternate,time,24,386.67,9280,0,0,0,10,0,wayfarer,4,15,1504,,,,,wayfarer,Singers sent by moving,15,2.167
+cantor,8,3,single,2,alternate,time,24,445.54,10693,0,0,0,10,0,wayfarer,4,15,1681,,,,,wayfarer,Singers sent by moving,15,2.2
+cantor,8,3,single,3,alternate,time,24,388.79,9331,0,0,0,10,0,wayfarer,4,15,1421,,,,,wayfarer,Singers sent by moving,15,2.167
+cantor,8,3,single,1,signature+3,time,24,642.33,15416,0,17.568188159997135,0,0,0,belfry,4,22,2606,wayfarer,3,7,711,belfry,Double chimes,7,4.367
+cantor,8,3,single,2,signature+3,time,24,634.54,15229,0,17.806854399997263,0,0,0,belfry,4,21,2854,wayfarer,3,7,667,belfry,Double chimes,7,4.8
+cantor,8,3,single,3,signature+3,time,24,617.96,14831,0,17.913299199997255,0,0,0,belfry,4,21,2751,wayfarer,3,7,662,belfry,Double chimes,7,4.733
+cantor,8,3,single,1,alternate+3,time,24,420.12,10083,0,19.711671039997725,0,10,0,belfry,3,15,741,wayfarer,4,15,1358,wayfarer,Singers sent by moving,15,2.1
+cantor,8,3,single,2,alternate+3,time,24,469.62,11271,0,19.487386879997672,0,11,0,belfry,3,16,903,wayfarer,4,16,1795,wayfarer,Singers sent by moving,16,2.133
+cantor,8,3,single,3,alternate+3,time,24,470.96,11303,0,19.44020095999761,0,11,0,belfry,3,16,990,wayfarer,4,16,1778,wayfarer,Singers sent by moving,16,2.1
+martyr,8,3,single,1,standard,time,24,447.29,10735,0,179.3441952938649,0,0,0,,,,,,,,,,,,
+martyr,8,3,single,2,standard,time,24,499.42,11986,0,179.50022237013144,0,0,0,,,,,,,,,,,,
+martyr,8,3,single,3,standard,time,24,414.75,9954,0,179.4440696149315,0,0,0,,,,,,,,,,,,
+martyr,8,3,single,1,signature,time,24,497.29,11935,0,178.42380999679813,0,0,0,bloodglass,4,8,2382,,,,,bloodglass,Shards recalled,8,1.967
+martyr,8,3,single,2,signature,time,24,511.58,12278,0,175.26955252906464,0,0,0,bloodglass,4,9,2291,,,,,bloodglass,Shards recalled,9,1.967
+martyr,8,3,single,3,signature,time,24,532.46,12779,0,178.14031016959808,0,0,0,bloodglass,4,9,2276,,,,,bloodglass,Shards recalled,9,1.967
+martyr,8,3,single,1,alternate,time,24,509.92,12238,0,162.76361364479743,0,9,0,pyre,4,9,3210,,,,,pyre,Landing blasts,9,1.733
+martyr,8,3,single,2,alternate,time,24,592.33,14216,0,165.0405490858643,0,9,0,pyre,4,9,3574,,,,,pyre,Landing blasts,9,1.767
+martyr,8,3,single,3,alternate,time,24,557.33,13376,0,162.31221688319715,0,8,0,pyre,4,8,3097,,,,,pyre,Landing blasts,8,1.8
+martyr,8,3,single,1,signature+3,time,24,519.37,12465,0,165.3072734207978,0,7,0,bloodglass,4,7,2116,pyre,3,7,569,bloodglass,Shards recalled,7,2.567
+martyr,8,3,single,2,signature+3,time,24,559.79,13435,0,165.94683613866397,0,7,0,bloodglass,4,7,2525,pyre,3,7,508,bloodglass,Shards recalled,7,2.567
+martyr,8,3,single,3,signature+3,time,24,548.87,13173,0,166.9490074453314,0,7,0,bloodglass,4,7,2734,pyre,3,7,611,bloodglass,Shards recalled,7,2.533
+martyr,8,3,single,1,alternate+3,time,24,554.71,13313,0,164.45279957333088,0,9,0,bloodglass,3,9,673,pyre,4,9,2531,pyre,Landing blasts,8,1.8
+martyr,8,3,single,2,alternate+3,time,24,576.75,13842,0,164.50691549866406,0,9,0,bloodglass,3,9,660,pyre,4,9,2837,pyre,Landing blasts,8,1.8
+martyr,8,3,single,3,alternate+3,time,24,579.12,13899,0,162.05808798719727,0,8,0,bloodglass,3,8,613,pyre,4,8,2787,pyre,Landing blasts,8,1.8
+inquisitor,8,3,single,1,standard,time,24,374.83,8996,0,0,0,0,0,,,,,,,,,,,,
+inquisitor,8,3,single,2,standard,time,24,381.67,9160,0,0,0,0,0,,,,,,,,,,,,
+inquisitor,8,3,single,3,standard,time,24,385.37,9249,0,0,0,0,0,,,,,,,,,,,,
+inquisitor,8,3,single,1,signature,time,24,536.37,12873,0,0,0,0,0,censure,4,12,3291,,,,,censure,Greatswords,8,2.667
+inquisitor,8,3,single,2,signature,time,24,532.92,12790,0,0,0,0,0,censure,4,13,3550,,,,,censure,Greatswords,8,2.7
+inquisitor,8,3,single,3,signature,time,24,493.92,11854,0,0,0,0,0,censure,4,12,2731,,,,,censure,Greatswords,7,2.633
+inquisitor,8,3,single,1,alternate,time,24,471.83,11324,0,0,0,0,0,blackmail,4,21,2616,,,,,blackmail,Sentences by rite,9,2.267
+inquisitor,8,3,single,2,alternate,time,24,485.5,11652,0,0,0,0,0,blackmail,4,24,3270,,,,,blackmail,Sentences by rite,10,2.267
+inquisitor,8,3,single,3,alternate,time,24,446.5,10716,0,0,0,0,0,blackmail,4,21,2751,,,,,blackmail,Sentences by rite,10,2.267
+inquisitor,8,3,single,1,signature+3,time,24,587.33,14096,0,0,0,0,0,censure,4,11,3088,blackmail,3,26,1426,censure,Greatswords,8,2.8
+inquisitor,8,3,single,2,signature+3,time,24,540.54,12973,0,0,0,0,0,censure,4,12,2927,blackmail,3,26,1485,censure,Greatswords,8,2.767
+inquisitor,8,3,single,3,signature+3,time,24,509.21,12221,0,0,0,0,0,censure,4,11,2981,blackmail,3,25,1483,censure,Greatswords,7,2.733
+inquisitor,8,3,single,1,alternate+3,time,24,536.87,12885,0,0,0,0,0,censure,3,10,1553,blackmail,4,21,2931,blackmail,Sentences by rite,10,2.3
+inquisitor,8,3,single,2,alternate+3,time,24,561.79,13483,0,0,0,0,0,censure,3,10,1433,blackmail,4,22,3449,blackmail,Sentences by rite,10,2.267
+inquisitor,8,3,single,3,alternate+3,time,24,477.46,11459,0,0,0,0,0,censure,3,10,1270,blackmail,4,23,2723,blackmail,Sentences by rite,10,2.3
+castellan,40,5,single,1,standard,time,24,1975.75,47418,0,0,0,0,0,,,,,,,,,,,,
+castellan,40,5,single,2,standard,time,24,1996,47904,0,0,0,0,0,,,,,,,,,,,,
+castellan,40,5,single,3,standard,time,24,1960.92,47062,0,0,0,0,0,,,,,,,,,,,,
+castellan,40,5,single,1,signature,time,24,2178.83,52292,0,0,0,0,0,sunkeep,4,3,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,single,2,signature,time,24,2266.62,54399,0,0,0,0,0,sunkeep,4,2,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,single,3,signature,time,24,2228.33,53480,0,0,0,0,0,sunkeep,4,3,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,single,1,alternate,time,24,1806,43344,0,0,0,4,0,breach,4,4,4091,,,,,breach,Lance blasts,4,4.733
+castellan,40,5,single,2,alternate,time,24,1584.29,38023,0,0,0,3,0,breach,4,3,3077,,,,,breach,Lance blasts,3,6.867
+castellan,40,5,single,3,alternate,time,24,1789.79,42955,0,0,0,4,0,breach,4,4,4195,,,,,breach,Lance blasts,4,4.7
+castellan,40,5,single,1,signature+3,time,24,2081.67,49960,0,0,0,7,0,sunkeep,4,10,2978,breach,3,7,1499,sunkeep,Piercing bolts,9,4.767
+castellan,40,5,single,2,signature+3,time,24,1719.46,41267,0,0,0,7,0,sunkeep,4,9,2674,breach,3,7,1662,sunkeep,Piercing bolts,8,6.567
+castellan,40,5,single,3,signature+3,time,24,1970.12,47283,0,0,0,7,0,sunkeep,4,10,3133,breach,3,7,1644,sunkeep,Piercing bolts,9,4.733
+castellan,40,5,single,1,alternate+3,time,24,2029,48696,0,0,0,4,0,sunkeep,3,4,0,breach,4,4,4700,breach,Lance blasts,4,4.733
+castellan,40,5,single,2,alternate+3,time,24,1727.54,41461,0,0,0,3,0,sunkeep,3,3,0,breach,4,3,3434,breach,Lance blasts,3,6.867
+castellan,40,5,single,3,alternate+3,time,24,2004.04,48097,0,0,0,4,0,sunkeep,3,4,0,breach,4,4,4596,breach,Lance blasts,4,4.7
+bloodletter,40,5,single,1,standard,time,24,1290.96,30983,0,0,0,0,0,,,,,,,,,,,,
+bloodletter,40,5,single,2,standard,time,24,1295.71,31097,0,0,0,0,0,,,,,,,,,,,,
+bloodletter,40,5,single,3,standard,time,24,1216.25,29190,0,0,0,0,0,,,,,,,,,,,,
+bloodletter,40,5,single,1,signature,time,24,1463.25,35118,0,0,0,0,0,roseglass,4,11,5016,,,,,roseglass,Second blooms,11,5.033
+bloodletter,40,5,single,2,signature,time,24,1428.42,34282,0,0,0,0,0,roseglass,4,11,5664,,,,,roseglass,Second blooms,11,5.533
+bloodletter,40,5,single,3,signature,time,24,1448.5,34764,0,0,0,0,0,roseglass,4,11,4401,,,,,roseglass,Second blooms,11,5.333
+bloodletter,40,5,single,1,alternate,time,24,1559.46,37427,0,0,0,0,0,loom,4,16,1740,,,,,loom,Sword harvests,16,1.4
+bloodletter,40,5,single,2,alternate,time,24,1523.29,36559,0,0,0,0,0,loom,4,16,1775,,,,,loom,Sword harvests,16,1.4
+bloodletter,40,5,single,3,alternate,time,24,1538.08,36914,0,0,0,0,0,loom,4,16,2290,,,,,loom,Sword harvests,16,1.433
+bloodletter,40,5,single,1,signature+3,time,24,1380.21,33125,0,0,0,0,0,roseglass,4,11,4127,loom,3,8,1100,roseglass,Second blooms,10,5.033
+bloodletter,40,5,single,2,signature+3,time,24,1494.46,35867,0,0,0,0,0,roseglass,4,11,5007,loom,3,7,635,roseglass,Second blooms,10,5.533
+bloodletter,40,5,single,3,signature+3,time,24,1456.92,34966,0,0,0,0,0,roseglass,4,11,4376,loom,3,7,736,roseglass,Second blooms,10,5.367
+bloodletter,40,5,single,1,alternate+3,time,24,1372.33,32936,0,0,0,0,0,roseglass,3,11,1750,loom,4,22,2509,loom,Sword harvests,22,1.4
+bloodletter,40,5,single,2,alternate+3,time,24,1244.67,29872,0,0,0,0,0,roseglass,3,11,1754,loom,4,22,1965,loom,Sword harvests,22,1.4
+bloodletter,40,5,single,3,alternate+3,time,24,1415.54,33973,0,0,0,0,0,roseglass,3,11,1453,loom,4,22,2022,loom,Sword harvests,22,1.433
+revenant,40,5,single,1,standard,time,24,1407.37,33777,0,0,0,5,0,,,,,,,,,,,,
+revenant,40,5,single,2,standard,time,24,1385.96,33263,0,0,0,5,0,,,,,,,,,,,,
+revenant,40,5,single,3,standard,time,24,1399.54,33589,0,0,0,6,0,,,,,,,,,,,,
+revenant,40,5,single,1,signature,time,24,1553.83,37292,0,0,0,5,0,parallax,4,11,5472,,,,,parallax,Eclipses,5,3.467
+revenant,40,5,single,2,signature,time,24,1585.46,38051,0,0,0,5,0,parallax,4,11,5381,,,,,parallax,Eclipses,5,3.433
+revenant,40,5,single,3,signature,time,24,1640.29,39367,0,0,0,5,0,parallax,4,11,4896,,,,,parallax,Eclipses,5,3.433
+revenant,40,5,single,1,alternate,time,24,1880.37,45129,0,0,0,6,0,wake,4,12,8623,,,,,wake,Lantern bursts,10,6.5
+revenant,40,5,single,2,alternate,time,24,1806.67,43360,0,0,0,5,0,wake,4,11,7449,,,,,wake,Lantern bursts,10,6.467
+revenant,40,5,single,3,alternate,time,24,1868.79,44851,0,0,0,5,0,wake,4,11,8287,,,,,wake,Lantern bursts,10,6.567
+revenant,40,5,single,1,signature+3,time,24,1767.87,42429,0,0,0,5,0,parallax,4,10,6653,wake,3,7,2901,parallax,Eclipses,5,3.467
+revenant,40,5,single,2,signature+3,time,24,1613.29,38719,0,0,0,5,0,parallax,4,9,4108,wake,3,8,2732,parallax,Eclipses,4,3.433
+revenant,40,5,single,3,signature+3,time,24,1701.54,40837,0,0,0,5,0,parallax,4,10,3900,wake,3,8,2956,parallax,Eclipses,4,3.433
+revenant,40,5,single,1,alternate+3,time,24,1907.08,45770,0,0,0,5,0,parallax,3,11,2433,wake,4,11,7564,wake,Lantern bursts,9,5.933
+revenant,40,5,single,2,alternate+3,time,24,1688.87,40533,0,0,0,5,0,parallax,3,11,2635,wake,4,11,7044,wake,Lantern bursts,9,5.667
+revenant,40,5,single,3,alternate+3,time,24,1843.83,44252,0,0,0,6,0,parallax,3,11,2845,wake,4,11,7448,wake,Lantern bursts,10,5.733
+gaoler,40,5,single,1,standard,time,24,1521.67,36520,0,0,0,0,0,,,,,,,,,,,,
+gaoler,40,5,single,2,standard,time,24,1495.92,35902,0,0,0,0,0,,,,,,,,,,,,
+gaoler,40,5,single,3,standard,time,24,1647.17,39532,0,0,0,0,0,,,,,,,,,,,,
+gaoler,40,5,single,1,signature,time,24,1573.25,37758,0,0,0,0,0,turnkey,4,17,1699,,,,,turnkey,Lock bursts,1,2.067
+gaoler,40,5,single,2,signature,time,24,1629.79,39115,0,0,0,0,0,turnkey,4,18,1819,,,,,turnkey,Lock bursts,2,2.067
+gaoler,40,5,single,3,signature,time,24,1562.21,37493,0,0,0,0,0,turnkey,4,17,1597,,,,,turnkey,Lock bursts,1,2.067
+gaoler,40,5,single,1,alternate,time,24,2160.67,51856,0,0,0,0,0,portcullis,4,21,3309,,,,,portcullis,Aimed gates,21,2.333
+gaoler,40,5,single,2,alternate,time,24,2374.67,56992,0,0,0,0,0,portcullis,4,21,3370,,,,,portcullis,Aimed gates,21,2.3
+gaoler,40,5,single,3,alternate,time,24,2173.29,52159,0,0,0,0,0,portcullis,4,22,2862,,,,,portcullis,Aimed gates,22,2.3
+gaoler,40,5,single,1,signature+3,time,24,1680.04,40321,0,0,0,0,0,turnkey,4,18,2065,portcullis,3,17,0,turnkey,Lock bursts,1,2.133
+gaoler,40,5,single,2,signature+3,time,24,1550.71,37217,0,0,0,0,0,turnkey,4,17,1926,portcullis,3,16,0,turnkey,Lock bursts,3,2.067
+gaoler,40,5,single,3,signature+3,time,24,1594.87,38277,0,0,0,0,0,turnkey,4,18,1852,portcullis,3,17,0,turnkey,Lock bursts,1,2.067
+gaoler,40,5,single,1,alternate+3,time,24,2086.62,50079,0,0,0,0,0,turnkey,3,17,1300,portcullis,4,16,2208,portcullis,Aimed gates,16,2.7
+gaoler,40,5,single,2,alternate+3,time,24,2202.29,52855,0,0,0,0,0,turnkey,3,15,1563,portcullis,4,15,2050,portcullis,Aimed gates,15,2.667
+gaoler,40,5,single,3,alternate+3,time,24,2289.17,54940,0,0,0,0,0,turnkey,3,16,1398,portcullis,4,15,1980,portcullis,Aimed gates,15,2.633
+marksman,40,5,single,1,standard,time,24,2591.08,62186,0,0,0,0,0,,,,,,,,,,,,
+marksman,40,5,single,2,standard,time,24,2419.17,58060,0,0,0,0,0,,,,,,,,,,,,
+marksman,40,5,single,3,standard,time,24,2549.75,61194,0,0,0,0,0,,,,,,,,,,,,
+marksman,40,5,single,1,signature,time,24,2957.42,70978,0,0,0,0,0,noonglass,4,24,4634,,,,,noonglass,Second arrows,11,2.967
+marksman,40,5,single,2,signature,time,24,3056.17,73348,0,0,0,0,0,noonglass,4,24,4504,,,,,noonglass,Second arrows,11,3.133
+marksman,40,5,single,3,signature,time,24,3142.08,75410,0,0,0,0,0,noonglass,4,24,4500,,,,,noonglass,Second arrows,11,2.967
+marksman,40,5,single,1,alternate,time,24,3722.25,89334,0,0,0,0,0,foxfire,4,15,2271,,,,,foxfire,Two-spark criticals,15,2.233
+marksman,40,5,single,2,alternate,time,24,3728.87,89493,0,0,0,0,0,foxfire,4,15,2334,,,,,foxfire,Two-spark criticals,15,2.233
+marksman,40,5,single,3,alternate,time,24,3657.75,87786,0,0,0,0,0,foxfire,4,15,2235,,,,,foxfire,Two-spark criticals,15,2.2
+marksman,40,5,single,1,signature+3,time,24,3062.08,73490,0,0,0,0,0,noonglass,4,20,3578,foxfire,3,1,149,noonglass,Second arrows,9,2.933
+marksman,40,5,single,2,signature+3,time,24,2894.67,69472,0,0,0,0,0,noonglass,4,18,3428,foxfire,3,1,169,noonglass,Second arrows,9,3.133
+marksman,40,5,single,3,signature+3,time,24,2864.25,68742,0,0,0,0,0,noonglass,4,20,3703,foxfire,3,1,184,noonglass,Second arrows,9,2.933
+marksman,40,5,single,1,alternate+3,time,24,3560.17,85444,0,0,0,0,0,noonglass,3,2,128,foxfire,4,13,1991,foxfire,Two-spark criticals,13,4.2
+marksman,40,5,single,2,alternate+3,time,24,3468.25,83238,0,0,0,0,0,noonglass,3,2,124,foxfire,4,14,2119,foxfire,Two-spark criticals,14,4.4
+marksman,40,5,single,3,alternate+3,time,24,3609.25,86622,0,0,0,0,0,noonglass,3,2,123,foxfire,4,13,1997,foxfire,Two-spark criticals,13,4.233
+falconer,40,5,single,1,standard,time,24,1068.37,25641,0,0,0,0,0,,,,,,,,,,,,
+falconer,40,5,single,2,standard,time,24,1067.96,25631,0,0,0,0,0,,,,,,,,,,,,
+falconer,40,5,single,3,standard,time,24,1111.46,26675,0,0,0,0,0,,,,,,,,,,,,
+falconer,40,5,single,1,signature,time,24,1165.62,27975,0,0,0,0,0,eyrie,4,7,2036,,,,,eyrie,Extra birds launched,14,3.033
+falconer,40,5,single,2,signature,time,24,1127.96,27071,0,0,0,0,0,eyrie,4,6,1704,,,,,eyrie,Extra birds launched,14,3.5
+falconer,40,5,single,3,signature,time,24,1171.29,28111,0,0,0,0,0,eyrie,4,6,1736,,,,,eyrie,Extra birds launched,14,3.333
+falconer,40,5,single,1,alternate,time,24,1383.5,33204,0,0,0,0,0,mews,4,18,1310,,,,,mews,Perch summons,6,8.3
+falconer,40,5,single,2,alternate,time,24,1314.58,31550,0,0,0,0,0,mews,4,17,1439,,,,,mews,Perch summons,6,8.967
+falconer,40,5,single,3,alternate,time,24,1456.96,34967,0,0,0,0,0,mews,4,19,1548,,,,,mews,Perch summons,4,8.833
+falconer,40,5,single,1,signature+3,time,24,1542.08,37010,0,0,0,0,0,eyrie,4,3,925,mews,3,20,1626,eyrie,Extra birds launched,6,3.033
+falconer,40,5,single,2,signature+3,time,24,1446.08,34706,0,0,0,0,0,eyrie,4,3,784,mews,3,20,1676,eyrie,Extra birds launched,6,3.5
+falconer,40,5,single,3,signature+3,time,24,1441.17,34588,0,0,0,0,0,eyrie,4,3,1037,mews,3,20,1608,eyrie,Extra birds launched,6,3.333
+falconer,40,5,single,1,alternate+3,time,24,1459.96,35039,0,0,0,0,0,eyrie,3,4,475,mews,4,19,1577,mews,Perch summons,5,10
+falconer,40,5,single,2,alternate+3,time,24,1409.04,33817,0,0,0,0,0,eyrie,3,4,362,mews,4,19,1956,mews,Perch summons,4,10.5
+falconer,40,5,single,3,alternate+3,time,24,1326.42,31834,0,0,0,0,0,eyrie,3,6,697,mews,4,18,1763,mews,Perch summons,6,10.267
+cantor,40,5,single,1,standard,time,24,1704,40896,0,148,0,0,0,,,,,,,,,,,,
+cantor,40,5,single,2,standard,time,24,1818.33,43640,0,148,0,0,0,,,,,,,,,,,,
+cantor,40,5,single,3,standard,time,24,1767.5,42420,0,148,0,0,0,,,,,,,,,,,,
+cantor,40,5,single,1,signature,time,24,1931.79,46363,0,141.75,0,0,0,belfry,4,23,5208,,,,,belfry,Double chimes,7,4.233
+cantor,40,5,single,2,signature,time,24,1993.08,47834,0,141.75,0,0,0,belfry,4,22,5313,,,,,belfry,Double chimes,7,4.733
+cantor,40,5,single,3,signature,time,24,1840.46,44171,0,141.75,0,0,0,belfry,4,23,5552,,,,,belfry,Double chimes,7,4.667
+cantor,40,5,single,1,alternate,time,24,1915.71,45977,0,147,0,16,0,wayfarer,4,21,6112,,,,,wayfarer,Singers sent by moving,21,2.1
+cantor,40,5,single,2,alternate,time,24,2054.33,49304,0,147,0,16,0,wayfarer,4,21,6465,,,,,wayfarer,Singers sent by moving,21,2.133
+cantor,40,5,single,3,alternate,time,24,1791.5,42996,0,147,0,16,0,wayfarer,4,21,5721,,,,,wayfarer,Singers sent by moving,21,2.133
+cantor,40,5,single,1,signature+3,time,24,1999.17,47980,0,141.75,0,0,0,belfry,4,24,6224,wayfarer,3,8,1585,belfry,Double chimes,8,4.1
+cantor,40,5,single,2,signature+3,time,24,2061.17,49468,0,141.75,0,0,0,belfry,4,24,6383,wayfarer,3,7,1598,belfry,Double chimes,7,4.633
+cantor,40,5,single,3,signature+3,time,24,2102.62,50463,0,141.75,0,0,0,belfry,4,24,5689,wayfarer,3,8,1325,belfry,Double chimes,8,4.533
+cantor,40,5,single,1,alternate+3,time,24,2142.37,51417,0,183.69428991999814,0,17,0,belfry,3,22,3280,wayfarer,4,22,7846,wayfarer,Singers sent by moving,22,2.033
+cantor,40,5,single,2,alternate+3,time,24,2066.42,49594,0,183.89826559999818,0,17,0,belfry,3,22,3514,wayfarer,4,22,6731,wayfarer,Singers sent by moving,22,2.033
+cantor,40,5,single,3,alternate+3,time,24,1927.79,46267,0,180.5878451200017,0,16,0,belfry,3,21,3387,wayfarer,4,21,6546,wayfarer,Singers sent by moving,21,2.133
+martyr,40,5,single,1,standard,time,24,1173.17,28156,0,476.71189075840573,0,0,0,,,,,,,,,,,,
+martyr,40,5,single,2,standard,time,24,1094.58,26270,0,396.97600119681556,0,0,0,,,,,,,,,,,,
+martyr,40,5,single,3,standard,time,24,1121.87,26925,0,479.7695043328084,0,0,0,,,,,,,,,,,,
+martyr,40,5,single,1,signature,time,24,1185.62,28455,0,395.8915403861532,0,0,0,bloodglass,4,9,4788,,,,,bloodglass,Shards recalled,8,2.067
+martyr,40,5,single,2,signature,time,24,1241.75,29802,0,394.72696062935256,0,0,0,bloodglass,4,8,4727,,,,,bloodglass,Shards recalled,8,2.1
+martyr,40,5,single,3,signature,time,24,1200.04,28801,0,400.7467393621538,0,0,0,bloodglass,4,9,4172,,,,,bloodglass,Shards recalled,9,2.067
+martyr,40,5,single,1,alternate,time,24,1311.21,31469,0,922.447915366392,0,10,0,pyre,4,10,7321,,,,,pyre,Landing blasts,10,1.833
+martyr,40,5,single,2,alternate,time,24,1388.87,33333,0,925.0219089151926,0,10,0,pyre,4,10,7885,,,,,pyre,Landing blasts,10,1.8
+martyr,40,5,single,3,alternate,time,24,1352.37,32457,0,920.7376219519919,0,10,0,pyre,4,10,7718,,,,,pyre,Landing blasts,10,1.833
+martyr,40,5,single,1,signature+3,time,24,1278.21,30677,0,866,0,8,0,bloodglass,4,8,4677,pyre,3,8,1436,bloodglass,Shards recalled,7,2.667
+martyr,40,5,single,2,signature+3,time,24,1309.37,31425,0,866,0,8,0,bloodglass,4,7,5323,pyre,3,8,1558,bloodglass,Shards recalled,7,2.633
+martyr,40,5,single,3,signature+3,time,24,1316.37,31593,0,866,0,8,0,bloodglass,4,8,4192,pyre,3,8,1857,bloodglass,Shards recalled,7,2.667
+martyr,40,5,single,1,alternate+3,time,24,1358.37,32601,0,927.6605332522599,0,10,0,bloodglass,3,10,2002,pyre,4,10,7085,pyre,Landing blasts,10,1.933
+martyr,40,5,single,2,alternate+3,time,24,1403.12,33675,0,930.1014295466604,0,10,0,bloodglass,3,10,1577,pyre,4,10,6340,pyre,Landing blasts,9,1.9
+martyr,40,5,single,3,alternate+3,time,24,1360.83,32660,0,924.4520964266593,0,10,0,bloodglass,3,10,1415,pyre,4,10,7065,pyre,Landing blasts,10,1.933
+inquisitor,40,5,single,1,standard,time,24,1355.12,32523,0,112,0,0,0,,,,,,,,,,,,
+inquisitor,40,5,single,2,standard,time,24,1231.08,29546,0,114,0,0,0,,,,,,,,,,,,
+inquisitor,40,5,single,3,standard,time,24,1069.79,25675,0,114,0,0,0,,,,,,,,,,,,
+inquisitor,40,5,single,1,signature,time,24,1693.96,40655,0,108,0,0,0,censure,4,15,10267,,,,,censure,Greatswords,9,2.467
+inquisitor,40,5,single,2,signature,time,24,1805.58,43334,0,108,0,0,0,censure,4,15,11331,,,,,censure,Greatswords,9,2.433
+inquisitor,40,5,single,3,signature,time,24,1502.92,36070,0,108,0,0,0,censure,4,15,10587,,,,,censure,Greatswords,9,2.433
+inquisitor,40,5,single,1,alternate,time,24,1806.04,43345,0,90,0,0,0,blackmail,4,26,10241,,,,,blackmail,Sentences by rite,14,2.2
+inquisitor,40,5,single,2,alternate,time,24,1913.58,45926,0,90,0,0,0,blackmail,4,26,13720,,,,,blackmail,Sentences by rite,14,2.167
+inquisitor,40,5,single,3,alternate,time,24,1840.54,44173,0,90,0,0,0,blackmail,4,26,13008,,,,,blackmail,Sentences by rite,14,2.167
+inquisitor,40,5,single,1,signature+3,time,24,1708.87,41013,0,106,0,0,0,censure,4,15,10416,blackmail,3,29,4423,censure,Greatswords,8,2.6
+inquisitor,40,5,single,2,signature+3,time,24,1819.21,43661,0,106,0,0,0,censure,4,15,10068,blackmail,3,29,5287,censure,Greatswords,9,2.567
+inquisitor,40,5,single,3,signature+3,time,24,1656.5,39756,0,106,0,0,0,censure,4,15,9458,blackmail,3,29,5246,censure,Greatswords,8,2.567
+inquisitor,40,5,single,1,alternate+3,time,24,2497.71,59945,0,84,0,0,0,censure,3,14,6940,blackmail,4,29,11365,blackmail,Sentences by rite,14,2.2
+inquisitor,40,5,single,2,alternate+3,time,24,2037.33,48896,0,82,0,0,0,censure,3,13,5035,blackmail,4,29,10866,blackmail,Sentences by rite,13,2.167
+inquisitor,40,5,single,3,alternate+3,time,24,2052.79,49267,0,90,0,0,0,censure,3,14,5896,blackmail,4,32,11301,blackmail,Sentences by rite,14,2.167
+castellan,8,3,pack,1,standard,time,24,597.08,14330,0,0,3,0,0,,,,,,,,,,,,
+castellan,8,3,pack,2,standard,time,24,637.75,15306,0,0,2,0,0,,,,,,,,,,,,
+castellan,8,3,pack,3,standard,time,24,763.92,18334,0,0,1,0,0,,,,,,,,,,,,
+castellan,8,3,pack,1,signature,time,24,577.71,13865,0,0,3,0,0,sunkeep,4,3,0,,,,,sunkeep,Piercing bolts,0,
+castellan,8,3,pack,2,signature,time,24,611.5,14676,0,0,2,0,0,sunkeep,4,2,0,,,,,sunkeep,Piercing bolts,0,
+castellan,8,3,pack,3,signature,time,24,739.21,17741,0,0,1,0,0,sunkeep,4,3,0,,,,,sunkeep,Piercing bolts,0,
+castellan,8,3,pack,1,alternate,time,24,650.46,15611,0,0,2,5,0,breach,4,5,3119,,,,,breach,Lance blasts,5,3.9
+castellan,8,3,pack,2,alternate,time,24,859.75,20634,0,0,1,6,0,breach,4,6,4242,,,,,breach,Lance blasts,6,6.2
+castellan,8,3,pack,3,alternate,time,24,720.04,17281,0,0,3,7,0,breach,4,7,2873,,,,,breach,Lance blasts,7,3.933
+castellan,8,3,pack,1,signature+3,time,24,605.5,14532,0,0,2,1,0,sunkeep,4,4,0,breach,3,1,104,sunkeep,Piercing bolts,0,
+castellan,8,3,pack,2,signature+3,time,24,571.75,13722,0,0,2,1,0,sunkeep,4,3,0,breach,3,1,104,sunkeep,Piercing bolts,0,
+castellan,8,3,pack,3,signature+3,time,24,641.5,15396,0,0,2,1,0,sunkeep,4,4,0,breach,3,1,85,sunkeep,Piercing bolts,0,
+castellan,8,3,pack,1,alternate+3,time,24,578.96,13895,0,0,2,5,0,sunkeep,3,5,0,breach,4,5,2725,breach,Lance blasts,5,3.9
+castellan,8,3,pack,2,alternate+3,time,24,825.5,19812,0,0,1,6,0,sunkeep,3,6,0,breach,4,6,4406,breach,Lance blasts,6,6.233
+castellan,8,3,pack,3,alternate+3,time,24,684.29,16423,0,0,3,7,0,sunkeep,3,7,0,breach,4,7,2921,breach,Lance blasts,7,3.933
+bloodletter,8,3,pack,1,standard,time,24,672.62,16143,0,0,2,0,0,,,,,,,,,,,,
+bloodletter,8,3,pack,2,standard,time,24,645.33,15488,0,0,1,0,0,,,,,,,,,,,,
+bloodletter,8,3,pack,3,standard,time,24,687.5,16500,0,0,2,0,0,,,,,,,,,,,,
+bloodletter,8,3,pack,1,signature,time,24,675.5,16212,0,0,1,0,0,roseglass,4,9,1659,,,,,roseglass,Second blooms,7,7.3
+bloodletter,8,3,pack,2,signature,time,24,649.92,15598,0,0,2,0,0,roseglass,4,6,1659,,,,,roseglass,Second blooms,5,11.867
+bloodletter,8,3,pack,3,signature,time,24,658.37,15801,0,0,2,0,0,roseglass,4,9,1516,,,,,roseglass,Second blooms,6,7.533
+bloodletter,8,3,pack,1,alternate,time,24,771.96,18527,0,0,0,0,0,loom,4,16,786,,,,,loom,Sword harvests,22,2.6
+bloodletter,8,3,pack,2,alternate,time,24,652.54,15661,0,0,0,0,0,loom,4,16,810,,,,,loom,Sword harvests,17,2.7
+bloodletter,8,3,pack,3,alternate,time,24,656.42,15754,0,0,0,0,0,loom,4,15,707,,,,,loom,Sword harvests,16,2.7
+bloodletter,8,3,pack,1,signature+3,time,24,979.62,23511,0,0,1,0,0,roseglass,4,9,4844,loom,3,18,1115,roseglass,Second blooms,9,5.633
+bloodletter,8,3,pack,2,signature+3,time,24,965.83,23180,0,0,1,0,0,roseglass,4,12,4760,loom,3,14,1207,roseglass,Second blooms,11,5.967
+bloodletter,8,3,pack,3,signature+3,time,24,856.62,20559,0,0,1,0,0,roseglass,4,11,3980,loom,3,13,983,roseglass,Second blooms,10,6
+bloodletter,8,3,pack,1,alternate+3,time,24,807.54,19381,0,0,0,0,0,roseglass,3,11,1490,loom,4,15,1076,loom,Sword harvests,20,2.6
+bloodletter,8,3,pack,2,alternate+3,time,24,658.62,15807,0,0,2,0,0,roseglass,3,7,744,loom,4,9,375,loom,Sword harvests,10,2.7
+bloodletter,8,3,pack,3,alternate+3,time,24,630,15120,0,0,3,0,0,roseglass,3,6,720,loom,4,8,456,loom,Sword harvests,10,2.7
+revenant,8,3,pack,1,standard,time,24,1448.58,34766,0,0,0,5,0,,,,,,,,,,,,
+revenant,8,3,pack,2,standard,time,24,996.71,23921,0,0,0,4,0,,,,,,,,,,,,
+revenant,8,3,pack,3,standard,time,24,1020.54,24493,0,0,0,5,0,,,,,,,,,,,,
+revenant,8,3,pack,1,signature,time,24,1375.37,33009,0,0,0,4,0,parallax,4,8,6515,,,,,parallax,Eclipses,4,4.067
+revenant,8,3,pack,2,signature,time,24,1374.37,32985,0,0,0,4,0,parallax,4,8,6645,,,,,parallax,Eclipses,4,4.033
+revenant,8,3,pack,3,signature,time,24,1156.58,27758,0,0,0,5,0,parallax,4,9,5076,,,,,parallax,Eclipses,4,4.2
+revenant,8,3,pack,1,alternate,time,24,1699.42,40786,0,0,0,4,0,wake,4,8,10544,,,,,wake,Lantern bursts,8,5.533
+revenant,8,3,pack,2,alternate,time,24,1824.04,43777,0,0,0,4,0,wake,4,8,11873,,,,,wake,Lantern bursts,8,5.533
+revenant,8,3,pack,3,alternate,time,24,1852.79,44467,0,0,0,4,0,wake,4,8,12129,,,,,wake,Lantern bursts,8,5.5
+revenant,8,3,pack,1,signature+3,time,24,1757.54,42181,0,0,0,4,0,parallax,4,8,6699,wake,3,7,4386,parallax,Eclipses,4,4.8
+revenant,8,3,pack,2,signature+3,time,24,2060.75,49458,0,0,0,4,0,parallax,4,8,8135,wake,3,7,5400,parallax,Eclipses,4,4.8
+revenant,8,3,pack,3,signature+3,time,24,2300.08,55202,0,0,0,4,0,parallax,4,8,8119,wake,3,7,5468,parallax,Eclipses,4,4.967
+revenant,8,3,pack,1,alternate+3,time,24,2175.46,52211,0,0,0,4,0,parallax,3,8,3579,wake,4,8,12960,wake,Lantern bursts,8,5.6
+revenant,8,3,pack,2,alternate+3,time,24,2178.5,52284,0,0,0,4,0,parallax,3,8,3437,wake,4,8,13074,wake,Lantern bursts,8,5.6
+revenant,8,3,pack,3,alternate+3,time,24,3016.87,72405,0,0,0,4,0,parallax,3,8,3652,wake,4,8,13362,wake,Lantern bursts,8,5.767
+gaoler,8,3,pack,1,standard,time,24,2579.42,61906,0,0,0,0,0,,,,,,,,,,,,
+gaoler,8,3,pack,2,standard,time,24,1776,42624,0,0,3,0,0,,,,,,,,,,,,
+gaoler,8,3,pack,3,standard,time,24,1954.58,46910,0,0,2,0,0,,,,,,,,,,,,
+gaoler,8,3,pack,1,signature,time,24,2330.83,55940,0,0,0,0,0,turnkey,4,26,2706,,,,,turnkey,Lock bursts,5,2.567
+gaoler,8,3,pack,2,signature,time,24,1868.37,44841,0,0,1,0,0,turnkey,4,16,2356,,,,,turnkey,Lock bursts,4,2.533
+gaoler,8,3,pack,3,signature,time,24,1784.5,42828,0,0,1,0,0,turnkey,4,26,2581,,,,,turnkey,Lock bursts,7,2.567
+gaoler,8,3,pack,1,alternate,time,24,2783.83,66812,0,0,0,0,0,portcullis,4,18,6465,,,,,portcullis,Aimed gates,18,2.467
+gaoler,8,3,pack,2,alternate,time,24,2810.29,67447,0,0,0,0,0,portcullis,4,17,4855,,,,,portcullis,Aimed gates,17,2.467
+gaoler,8,3,pack,3,alternate,time,24,2263.79,54331,0,0,0,0,0,portcullis,4,19,4793,,,,,portcullis,Aimed gates,19,2.467
+gaoler,8,3,pack,1,signature+3,time,24,2405.25,57726,0,0,0,0,0,turnkey,4,24,2801,portcullis,3,15,3162,turnkey,Lock bursts,7,2.567
+gaoler,8,3,pack,2,signature+3,time,24,2398.12,57555,0,0,2,0,0,turnkey,4,25,2364,portcullis,3,15,3041,turnkey,Lock bursts,4,2.6
+gaoler,8,3,pack,3,signature+3,time,24,2645.17,63484,0,0,0,0,0,turnkey,4,22,2362,portcullis,3,15,4172,turnkey,Lock bursts,4,2.567
+gaoler,8,3,pack,1,alternate+3,time,24,2504.79,60115,0,0,0,0,0,turnkey,3,19,637,portcullis,4,15,3932,portcullis,Aimed gates,15,2.5
+gaoler,8,3,pack,2,alternate+3,time,24,2647.17,63532,0,0,0,0,0,turnkey,3,19,937,portcullis,4,15,4353,portcullis,Aimed gates,15,2.533
+gaoler,8,3,pack,3,alternate+3,time,24,2700.54,64813,0,0,0,0,0,turnkey,3,16,705,portcullis,4,14,3917,portcullis,Aimed gates,14,2.467
+marksman,8,3,pack,1,standard,time,24,2046.25,49110,0,0,0,0,0,,,,,,,,,,,,
+marksman,8,3,pack,2,standard,time,24,1165.54,27973,0,0,0,0,0,,,,,,,,,,,,
+marksman,8,3,pack,3,standard,time,24,1660.46,39851,0,0,0,0,0,,,,,,,,,,,,
+marksman,8,3,pack,1,signature,time,24,1909.54,45829,0,0,0,0,0,noonglass,4,14,1245,,,,,noonglass,Second arrows,4,6.6
+marksman,8,3,pack,2,signature,time,24,1392.46,33419,0,0,0,0,0,noonglass,4,8,670,,,,,noonglass,Second arrows,1,4.933
+marksman,8,3,pack,3,signature,time,24,1730.67,41536,0,0,0,0,0,noonglass,4,14,1083,,,,,noonglass,Second arrows,3,5.067
+marksman,8,3,pack,1,alternate,time,24,1893.12,45435,0,0,0,0,0,foxfire,4,15,1854,,,,,foxfire,Two-spark criticals,15,2.333
+marksman,8,3,pack,2,alternate,time,24,1613.71,38729,0,0,0,0,0,foxfire,4,15,1572,,,,,foxfire,Two-spark criticals,15,2.267
+marksman,8,3,pack,3,alternate,time,24,1697,40728,0,0,0,0,0,foxfire,4,15,1658,,,,,foxfire,Two-spark criticals,15,2.3
+marksman,8,3,pack,1,signature+3,time,24,1626.46,39035,0,0,0,0,0,noonglass,4,3,359,foxfire,3,1,216,noonglass,Second arrows,1,4.933
+marksman,8,3,pack,2,signature+3,time,24,2018.21,48437,0,0,0,0,0,noonglass,4,8,1080,foxfire,3,1,186,noonglass,Second arrows,4,4.967
+marksman,8,3,pack,3,signature+3,time,24,1363.04,32713,0,0,0,0,0,noonglass,4,1,28,foxfire,3,1,84,noonglass,Second arrows,0,
+marksman,8,3,pack,1,alternate+3,time,24,2243.17,53836,0,0,0,0,0,noonglass,3,2,60,foxfire,4,13,1613,foxfire,Two-spark criticals,13,5.7
+marksman,8,3,pack,2,alternate+3,time,24,1714.29,41143,0,0,0,0,0,noonglass,3,2,61,foxfire,4,12,1495,foxfire,Two-spark criticals,12,6.9
+marksman,8,3,pack,3,alternate+3,time,24,2050,49200,0,0,0,0,0,noonglass,3,2,51,foxfire,4,13,1476,foxfire,Two-spark criticals,13,5.8
+falconer,8,3,pack,1,standard,time,24,996.29,23911,0,0,0,0,0,,,,,,,,,,,,
+falconer,8,3,pack,2,standard,time,24,992.96,23831,0,0,0,0,0,,,,,,,,,,,,
+falconer,8,3,pack,3,standard,time,24,862.58,20702,0,0,0,0,0,,,,,,,,,,,,
+falconer,8,3,pack,1,signature,time,24,994.96,23879,0,0,0,0,0,eyrie,4,7,1559,,,,,eyrie,Extra birds launched,14,3.033
+falconer,8,3,pack,2,signature,time,24,868.67,20848,0,0,0,0,0,eyrie,4,7,1064,,,,,eyrie,Extra birds launched,14,3.633
+falconer,8,3,pack,3,signature,time,24,798.79,19171,0,0,0,0,0,eyrie,4,7,801,,,,,eyrie,Extra birds launched,14,3.567
+falconer,8,3,pack,1,alternate,time,24,1056.67,25360,0,0,0,0,0,mews,4,17,1042,,,,,mews,Perch summons,8,7.2
+falconer,8,3,pack,2,alternate,time,24,983.5,23604,0,0,0,0,0,mews,4,17,822,,,,,mews,Perch summons,8,7.567
+falconer,8,3,pack,3,alternate,time,24,877.37,21057,0,0,0,0,0,mews,4,19,792,,,,,mews,Perch summons,6,8.4
+falconer,8,3,pack,1,signature+3,time,24,805.58,19334,0,0,0,0,0,eyrie,4,4,552,mews,3,18,709,eyrie,Extra birds launched,8,3.033
+falconer,8,3,pack,2,signature+3,time,24,983.67,23608,0,0,0,0,0,eyrie,4,4,471,mews,3,18,789,eyrie,Extra birds launched,8,3.633
+falconer,8,3,pack,3,signature+3,time,24,897.87,21549,0,0,0,0,0,eyrie,4,3,386,mews,3,19,838,eyrie,Extra birds launched,6,3.567
+falconer,8,3,pack,1,alternate+3,time,24,823.83,19772,0,0,0,0,0,eyrie,3,8,347,mews,4,17,874,mews,Perch summons,8,7.1
+falconer,8,3,pack,2,alternate+3,time,24,1039.42,24946,0,0,0,0,0,eyrie,3,4,414,mews,4,21,989,mews,Perch summons,4,8.5
+falconer,8,3,pack,3,alternate+3,time,24,824.67,19792,0,0,0,0,0,eyrie,3,8,425,mews,4,17,726,mews,Perch summons,10,8.267
+cantor,8,3,pack,1,standard,time,24,883.04,21193,0,0,2,0,0,,,,,,,,,,,,
+cantor,8,3,pack,2,standard,time,24,762.21,18293,0,0,3,0,0,,,,,,,,,,,,
+cantor,8,3,pack,3,standard,time,24,771.79,18523,0,0,3,0,0,,,,,,,,,,,,
+cantor,8,3,pack,1,signature,time,24,805.29,19327,0,18.655836799997473,3,0,0,belfry,4,20,2601,,,,,belfry,Double chimes,6,4.3
+cantor,8,3,pack,2,signature,time,24,810.71,19457,0,19.048684799997545,2,0,0,belfry,4,20,2242,,,,,belfry,Double chimes,6,4.733
+cantor,8,3,pack,3,signature,time,24,747.83,17948,0,18.758140799997506,3,0,0,belfry,4,18,1282,,,,,belfry,Double chimes,6,4.633
+cantor,8,3,pack,1,alternate,time,24,1225.62,29415,0,0,0,10,0,wayfarer,4,15,1565,,,,,wayfarer,Singers sent by moving,15,2.067
+cantor,8,3,pack,2,alternate,time,24,1077.42,25858,0,0,0,9,0,wayfarer,4,15,1955,,,,,wayfarer,Singers sent by moving,15,2.133
+cantor,8,3,pack,3,alternate,time,24,1032.67,24784,0,0,0,10,0,wayfarer,4,15,1839,,,,,wayfarer,Singers sent by moving,15,2.067
+cantor,8,3,pack,1,signature+3,time,24,971.21,23309,0,18.09632639999748,2,0,0,belfry,4,21,2471,wayfarer,3,7,533,belfry,Double chimes,7,4.267
+cantor,8,3,pack,2,signature+3,time,24,1048.62,25167,0,18.493331199997527,2,0,0,belfry,4,21,2805,wayfarer,3,7,550,belfry,Double chimes,6,4.833
+cantor,8,3,pack,3,signature+3,time,24,866.29,20791,0,18.451049599997503,2,0,0,belfry,4,21,2183,wayfarer,3,7,589,belfry,Double chimes,6,4.867
+cantor,8,3,pack,1,alternate+3,time,24,1023.33,24560,0,19.669411199997825,0,10,0,belfry,3,15,704,wayfarer,4,15,1362,wayfarer,Singers sent by moving,15,2.1
+cantor,8,3,pack,2,alternate+3,time,24,1108.21,26597,0,19.40712959999786,0,11,0,belfry,3,15,854,wayfarer,4,15,1663,wayfarer,Singers sent by moving,15,2.167
+cantor,8,3,pack,3,alternate+3,time,24,1056.83,25364,0,19.100092799997753,0,10,0,belfry,3,16,796,wayfarer,4,16,1492,wayfarer,Singers sent by moving,16,2.167
+martyr,8,3,pack,1,standard,time,24,1101.12,26427,0,196.5,0,0,0,,,,,,,,,,,,
+martyr,8,3,pack,2,standard,time,24,1416.96,34007,0,196.5,1,0,0,,,,,,,,,,,,
+martyr,8,3,pack,3,standard,time,24,1539.92,36958,0,196.5,1,0,0,,,,,,,,,,,,
+martyr,8,3,pack,1,signature,time,24,1186.83,28484,0,196.5,0,0,0,bloodglass,4,9,2971,,,,,bloodglass,Shards recalled,9,2.067
+martyr,8,3,pack,2,signature,time,24,1343.17,32236,0,196.5,1,0,0,bloodglass,4,6,2806,,,,,bloodglass,Shards recalled,6,2.033
+martyr,8,3,pack,3,signature,time,24,1325,31800,0,196.5,1,0,0,bloodglass,4,9,3986,,,,,bloodglass,Shards recalled,8,2.033
+martyr,8,3,pack,1,alternate,time,24,1957.62,46983,0,283.5,0,9,0,pyre,4,9,11194,,,,,pyre,Landing blasts,9,1.9
+martyr,8,3,pack,2,alternate,time,24,1697.54,40741,0,283.5,0,9,0,pyre,4,9,8911,,,,,pyre,Landing blasts,8,1.9
+martyr,8,3,pack,3,alternate,time,24,1576.62,37839,0,283.5,0,8,0,pyre,4,8,6982,,,,,pyre,Landing blasts,8,1.867
+martyr,8,3,pack,1,signature+3,time,24,1661.42,39874,0,283.5,0,8,0,bloodglass,4,8,5274,pyre,3,8,1981,bloodglass,Shards recalled,7,2.7
+martyr,8,3,pack,2,signature+3,time,24,1850.87,44421,0,283.24066133333247,0,8,0,bloodglass,4,7,5436,pyre,3,8,1767,bloodglass,Shards recalled,7,2.7
+martyr,8,3,pack,3,signature+3,time,24,1770.5,42492,0,283.5,0,8,0,bloodglass,4,7,4693,pyre,3,8,2084,bloodglass,Shards recalled,7,2.7
+martyr,8,3,pack,1,alternate+3,time,24,1940.96,46583,0,283.5,0,10,0,bloodglass,3,10,2998,pyre,4,10,9621,pyre,Landing blasts,9,1.933
+martyr,8,3,pack,2,alternate+3,time,24,1738.37,41721,0,283.5,0,9,0,bloodglass,3,9,2349,pyre,4,9,8449,pyre,Landing blasts,8,1.9
+martyr,8,3,pack,3,alternate+3,time,24,1567.71,37625,0,283.5,0,9,0,bloodglass,3,9,2094,pyre,4,9,6648,pyre,Landing blasts,9,1.9
+inquisitor,8,3,pack,1,standard,time,24,1901.58,45638,0,0,0,0,0,,,,,,,,,,,,
+inquisitor,8,3,pack,2,standard,time,24,1820.46,43691,0,0,0,0,0,,,,,,,,,,,,
+inquisitor,8,3,pack,3,standard,time,24,1787.62,42903,0,0,0,0,0,,,,,,,,,,,,
+inquisitor,8,3,pack,1,signature,time,24,2504.92,60118,0,0,0,0,0,censure,4,12,15004,,,,,censure,Greatswords,8,2.6
+inquisitor,8,3,pack,2,signature,time,24,2633.37,63201,0,0,0,0,0,censure,4,13,15986,,,,,censure,Greatswords,8,2.533
+inquisitor,8,3,pack,3,signature,time,24,2179.25,52302,0,0,0,0,0,censure,4,10,13532,,,,,censure,Greatswords,8,2.533
+inquisitor,8,3,pack,1,alternate,time,24,1617.96,38831,0,0,0,0,0,blackmail,4,24,3176,,,,,blackmail,Sentences by rite,12,1.967
+inquisitor,8,3,pack,2,alternate,time,24,1635.71,39257,0,0,0,0,0,blackmail,4,21,2913,,,,,blackmail,Sentences by rite,10,1.967
+inquisitor,8,3,pack,3,alternate,time,24,1725.96,41423,0,0,0,0,0,blackmail,4,22,3093,,,,,blackmail,Sentences by rite,11,1.967
+inquisitor,8,3,pack,1,signature+3,time,24,2503.67,60088,0,0,0,0,0,censure,4,12,14568,blackmail,3,26,1572,censure,Greatswords,8,2.567
+inquisitor,8,3,pack,2,signature+3,time,24,2660.08,63842,0,0,0,0,0,censure,4,13,17161,blackmail,3,27,1550,censure,Greatswords,8,2.6
+inquisitor,8,3,pack,3,signature+3,time,24,2075.25,49806,0,0,0,0,0,censure,4,10,11700,blackmail,3,25,1586,censure,Greatswords,7,2.7
+inquisitor,8,3,pack,1,alternate+3,time,24,1844.46,44267,0,0,0,0,0,censure,3,12,5215,blackmail,4,24,3741,blackmail,Sentences by rite,12,1.967
+inquisitor,8,3,pack,2,alternate+3,time,24,1873.25,44958,0,0,0,0,0,censure,3,11,5269,blackmail,4,24,3310,blackmail,Sentences by rite,11,1.967
+inquisitor,8,3,pack,3,alternate+3,time,24,1982.12,47571,0,0,0,0,0,censure,3,11,6030,blackmail,4,21,3036,blackmail,Sentences by rite,11,2.033
+castellan,40,5,pack,1,standard,time,24,2308.5,55404,0,0,2,0,0,,,,,,,,,,,,
+castellan,40,5,pack,2,standard,time,24,1793.54,43045,0,0,3,0,0,,,,,,,,,,,,
+castellan,40,5,pack,3,standard,time,24,2487.92,59710,0,0,2,0,0,,,,,,,,,,,,
+castellan,40,5,pack,1,signature,time,24,2270.67,54496,0,0,2,0,0,sunkeep,4,2,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,pack,2,signature,time,24,1806.96,43367,0,0,3,0,0,sunkeep,4,2,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,pack,3,signature,time,24,2391.29,57391,0,0,2,0,0,sunkeep,4,2,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,pack,1,alternate,time,24,2512.79,60307,0,0,3,9,0,breach,4,9,5258,,,,,breach,Lance blasts,9,4.4
+castellan,40,5,pack,2,alternate,time,24,2259.29,54223,0,0,2,6,0,breach,4,6,7702,,,,,breach,Lance blasts,6,7.167
+castellan,40,5,pack,3,alternate,time,24,2292.75,55026,0,0,3,8,0,breach,4,8,5372,,,,,breach,Lance blasts,8,4.367
+castellan,40,5,pack,1,signature+3,time,24,2026.04,48625,0,0,4,7,0,sunkeep,4,8,213,breach,3,6,2166,sunkeep,Piercing bolts,1,15.667
+castellan,40,5,pack,2,signature+3,time,24,2343.08,56234,0,0,2,7,0,sunkeep,4,9,774,breach,3,7,1949,sunkeep,Piercing bolts,2,8.7
+castellan,40,5,pack,3,signature+3,time,24,2018.96,48455,0,0,4,7,0,sunkeep,4,8,246,breach,3,6,2093,sunkeep,Piercing bolts,1,15.7
+castellan,40,5,pack,1,alternate+3,time,24,2374.25,56982,0,0,3,8,0,sunkeep,3,8,0,breach,4,8,4810,breach,Lance blasts,8,4.4
+castellan,40,5,pack,2,alternate+3,time,24,2322.67,55744,0,0,2,6,0,sunkeep,3,6,0,breach,4,6,7564,breach,Lance blasts,6,7.167
+castellan,40,5,pack,3,alternate+3,time,24,2301.17,55228,0,0,3,8,0,sunkeep,3,8,0,breach,4,8,5087,breach,Lance blasts,8,4.367
+bloodletter,40,5,pack,1,standard,time,24,1724.33,41384,0,0,4,0,0,,,,,,,,,,,,
+bloodletter,40,5,pack,2,standard,time,24,2074.04,49777,0,0,5,0,0,,,,,,,,,,,,
+bloodletter,40,5,pack,3,standard,time,24,1863.42,44722,0,0,3,0,0,,,,,,,,,,,,
+bloodletter,40,5,pack,1,signature,time,24,2314.33,55544,0,0,2,0,0,roseglass,4,7,4128,,,,,roseglass,Second blooms,6,8
+bloodletter,40,5,pack,2,signature,time,24,1905.92,45742,0,0,2,0,0,roseglass,4,8,3309,,,,,roseglass,Second blooms,8,6.9
+bloodletter,40,5,pack,3,signature,time,24,2252.87,54069,0,0,2,0,0,roseglass,4,9,6283,,,,,roseglass,Second blooms,8,7.3
+bloodletter,40,5,pack,1,alternate,time,24,2357.67,56584,0,0,0,0,0,loom,4,7,1464,,,,,loom,Sword harvests,11,1.5
+bloodletter,40,5,pack,2,alternate,time,24,2328.42,55882,0,0,2,0,0,loom,4,13,1518,,,,,loom,Sword harvests,21,1.567
+bloodletter,40,5,pack,3,alternate,time,24,2458.33,59000,0,0,1,0,0,loom,4,15,1880,,,,,loom,Sword harvests,23,1.533
+bloodletter,40,5,pack,1,signature+3,time,24,2356.92,56566,0,0,1,0,0,roseglass,4,6,4633,loom,3,17,2547,roseglass,Second blooms,5,5.933
+bloodletter,40,5,pack,2,signature+3,time,24,2623.29,62959,0,0,0,0,0,roseglass,4,10,8594,loom,3,20,3608,roseglass,Second blooms,7,7.867
+bloodletter,40,5,pack,3,signature+3,time,24,2111.62,50679,0,0,1,0,0,roseglass,4,6,2749,loom,3,17,2095,roseglass,Second blooms,3,11.233
+bloodletter,40,5,pack,1,alternate+3,time,24,3089.37,74145,0,0,1,0,0,roseglass,3,15,7503,loom,4,23,4541,loom,Sword harvests,47,1.5
+bloodletter,40,5,pack,2,alternate+3,time,24,2523.79,60571,0,0,1,0,0,roseglass,3,10,4129,loom,4,15,2906,loom,Sword harvests,25,1.567
+bloodletter,40,5,pack,3,alternate+3,time,24,2428.42,58282,0,0,1,0,0,roseglass,3,10,5822,loom,4,15,2424,loom,Sword harvests,37,1.533
+revenant,40,5,pack,1,standard,time,24,2823.79,67771,0,0,0,5,0,,,,,,,,,,,,
+revenant,40,5,pack,2,standard,time,24,3300.08,79202,0,0,0,5,0,,,,,,,,,,,,
+revenant,40,5,pack,3,standard,time,24,2419.46,58067,0,0,0,5,0,,,,,,,,,,,,
+revenant,40,5,pack,1,signature,time,24,3841.37,92193,0,0,0,5,0,parallax,4,11,15269,,,,,parallax,Eclipses,5,3.433
+revenant,40,5,pack,2,signature,time,24,4178.08,100274,0,0,0,5,0,parallax,4,11,17813,,,,,parallax,Eclipses,5,3.467
+revenant,40,5,pack,3,signature,time,24,4332.25,103974,0,0,0,6,0,parallax,4,11,18544,,,,,parallax,Eclipses,5,3.467
+revenant,40,5,pack,1,alternate,time,24,6148.04,147553,0,0,0,5,0,wake,4,11,29585,,,,,wake,Lantern bursts,10,5.9
+revenant,40,5,pack,2,alternate,time,24,6080.12,145923,0,0,0,5,0,wake,4,11,27320,,,,,wake,Lantern bursts,10,5.633
+revenant,40,5,pack,3,alternate,time,24,5294.87,127077,0,0,0,4,0,wake,4,11,21348,,,,,wake,Lantern bursts,9,5.9
+revenant,40,5,pack,1,signature+3,time,24,3320.29,79687,0,0,0,5,0,parallax,4,10,11789,wake,3,8,3713,parallax,Eclipses,5,3.433
+revenant,40,5,pack,2,signature+3,time,24,4051.46,97235,0,0,3,4,0,parallax,4,10,14780,wake,3,8,6502,parallax,Eclipses,5,3.467
+revenant,40,5,pack,3,signature+3,time,24,3757.62,90183,0,0,3,4,0,parallax,4,9,10648,wake,3,8,5202,parallax,Eclipses,4,3.467
+revenant,40,5,pack,1,alternate+3,time,24,6536.29,156871,0,0,0,5,0,parallax,3,10,9811,wake,4,10,28324,wake,Lantern bursts,9,5.967
+revenant,40,5,pack,2,alternate+3,time,24,5752.62,138063,0,0,0,5,0,parallax,3,11,9672,wake,4,11,26189,wake,Lantern bursts,10,5.733
+revenant,40,5,pack,3,alternate+3,time,24,6642.17,159412,0,0,0,5,0,parallax,3,11,11386,wake,4,11,29231,wake,Lantern bursts,9,5.9
+gaoler,40,5,pack,1,standard,time,24,5281.33,126752,0,0,2,0,0,,,,,,,,,,,,
+gaoler,40,5,pack,2,standard,time,24,4177.83,100268,0,0,0,0,0,,,,,,,,,,,,
+gaoler,40,5,pack,3,standard,time,24,3273.67,78568,0,0,2,0,0,,,,,,,,,,,,
+gaoler,40,5,pack,1,signature,time,24,6445.46,154691,0,0,2,0,0,turnkey,4,39,4933,,,,,turnkey,Lock bursts,5,2.567
+gaoler,40,5,pack,2,signature,time,24,6633.42,159202,0,0,1,0,0,turnkey,4,35,5745,,,,,turnkey,Lock bursts,5,2.533
+gaoler,40,5,pack,3,signature,time,24,5779.33,138704,0,0,2,0,0,turnkey,4,30,5351,,,,,turnkey,Lock bursts,4,2.567
+gaoler,40,5,pack,1,alternate,time,24,6067.46,145619,0,0,0,0,0,portcullis,4,20,11440,,,,,portcullis,Aimed gates,20,2.467
+gaoler,40,5,pack,2,alternate,time,24,4990.42,119770,0,0,0,0,0,portcullis,4,20,10131,,,,,portcullis,Aimed gates,20,2.433
+gaoler,40,5,pack,3,alternate,time,24,5743.08,137834,0,0,0,0,0,portcullis,4,20,11920,,,,,portcullis,Aimed gates,20,2.467
+gaoler,40,5,pack,1,signature+3,time,24,6985.58,167654,0,0,1,0,0,turnkey,4,35,6422,portcullis,3,16,7286,turnkey,Lock bursts,6,2.6
+gaoler,40,5,pack,2,signature+3,time,24,5741.71,137801,0,0,2,0,0,turnkey,4,32,6136,portcullis,3,17,6005,turnkey,Lock bursts,6,2.533
+gaoler,40,5,pack,3,signature+3,time,24,6769.83,162476,0,0,3,0,0,turnkey,4,38,5745,portcullis,3,18,7661,turnkey,Lock bursts,6,2.567
+gaoler,40,5,pack,1,alternate+3,time,24,5920.04,142081,0,0,0,0,0,turnkey,3,21,1351,portcullis,4,15,8323,portcullis,Aimed gates,15,2.5
+gaoler,40,5,pack,2,alternate+3,time,24,4045.04,97081,0,0,0,0,0,turnkey,3,16,1169,portcullis,4,14,5654,portcullis,Aimed gates,14,2.433
+gaoler,40,5,pack,3,alternate+3,time,24,5173.58,124166,0,0,0,0,0,turnkey,3,19,1166,portcullis,4,14,7007,portcullis,Aimed gates,14,2.533
+marksman,40,5,pack,1,standard,time,24,4568.33,109640,0,0,0,0,0,,,,,,,,,,,,
+marksman,40,5,pack,2,standard,time,24,4703.25,112878,0,0,0,0,0,,,,,,,,,,,,
+marksman,40,5,pack,3,standard,time,24,4882.83,117188,0,0,0,0,0,,,,,,,,,,,,
+marksman,40,5,pack,1,signature,time,24,6887.12,165291,0,0,0,0,0,noonglass,4,15,4963,,,,,noonglass,Second arrows,7,5.167
+marksman,40,5,pack,2,signature,time,24,3437.04,82489,0,0,0,0,0,noonglass,4,8,1122,,,,,noonglass,Second arrows,2,5.133
+marksman,40,5,pack,3,signature,time,24,4971.67,119320,0,0,0,0,0,noonglass,4,8,1104,,,,,noonglass,Second arrows,1,6.833
+marksman,40,5,pack,1,alternate,time,24,4278.71,102689,0,0,0,0,0,foxfire,4,15,3182,,,,,foxfire,Two-spark criticals,15,2.3
+marksman,40,5,pack,2,alternate,time,24,4692.42,112618,0,0,0,0,0,foxfire,4,14,3455,,,,,foxfire,Two-spark criticals,14,2.333
+marksman,40,5,pack,3,alternate,time,24,4480.17,107524,0,0,0,0,0,foxfire,4,15,3267,,,,,foxfire,Two-spark criticals,15,2.267
+marksman,40,5,pack,1,signature+3,time,24,4148.79,99571,0,0,0,0,0,noonglass,4,1,44,foxfire,3,1,335,noonglass,Second arrows,0,
+marksman,40,5,pack,2,signature+3,time,24,6182.71,148385,0,0,0,0,0,noonglass,4,10,3454,foxfire,3,1,511,noonglass,Second arrows,5,5.267
+marksman,40,5,pack,3,signature+3,time,24,4340.17,104164,0,0,0,0,0,noonglass,4,5,226,foxfire,3,1,377,noonglass,Second arrows,0,
+marksman,40,5,pack,1,alternate+3,time,24,4734.96,113639,0,0,0,0,0,noonglass,3,1,52,foxfire,4,12,2318,foxfire,Two-spark criticals,12,6.633
+marksman,40,5,pack,2,alternate+3,time,24,4947.71,118745,0,0,0,0,0,noonglass,3,2,95,foxfire,4,12,2565,foxfire,Two-spark criticals,12,7.233
+marksman,40,5,pack,3,alternate+3,time,24,4801.25,115230,0,0,0,0,0,noonglass,3,1,48,foxfire,4,12,2154,foxfire,Two-spark criticals,12,5.867
+falconer,40,5,pack,1,standard,time,24,2011.79,48283,0,0,0,0,0,,,,,,,,,,,,
+falconer,40,5,pack,2,standard,time,24,2048.21,49157,0,0,0,0,0,,,,,,,,,,,,
+falconer,40,5,pack,3,standard,time,24,1735.33,41648,0,0,0,0,0,,,,,,,,,,,,
+falconer,40,5,pack,1,signature,time,24,2291.67,55000,0,0,0,0,0,eyrie,4,6,3401,,,,,eyrie,Extra birds launched,14,3
+falconer,40,5,pack,2,signature,time,24,1966.04,47185,0,0,0,0,0,eyrie,4,7,2341,,,,,eyrie,Extra birds launched,14,3.5
+falconer,40,5,pack,3,signature,time,24,1912.67,45904,0,0,0,0,0,eyrie,4,7,3027,,,,,eyrie,Extra birds launched,14,3.367
+falconer,40,5,pack,1,alternate,time,24,2766.5,66396,0,0,0,0,0,mews,4,17,2242,,,,,mews,Perch summons,6,7.6
+falconer,40,5,pack,2,alternate,time,24,2404.92,57718,0,0,0,0,0,mews,4,18,1817,,,,,mews,Perch summons,6,9.1
+falconer,40,5,pack,3,alternate,time,24,2089.25,50142,0,0,0,0,0,mews,4,17,1728,,,,,mews,Perch summons,6,8.133
+falconer,40,5,pack,1,signature+3,time,24,2033.46,48803,0,0,0,0,0,eyrie,4,4,1374,mews,3,18,1444,eyrie,Extra birds launched,8,3
+falconer,40,5,pack,2,signature+3,time,24,2117.79,50827,0,0,0,0,0,eyrie,4,4,1114,mews,3,15,1502,eyrie,Extra birds launched,8,3.5
+falconer,40,5,pack,3,signature+3,time,24,1998.5,47964,0,0,0,0,0,eyrie,4,4,1802,mews,3,18,1689,eyrie,Extra birds launched,8,3.367
+falconer,40,5,pack,1,alternate+3,time,24,2465.87,59181,0,0,0,0,0,eyrie,3,6,992,mews,4,17,1855,mews,Perch summons,7,7.533
+falconer,40,5,pack,2,alternate+3,time,24,2581.96,61967,0,0,0,0,0,eyrie,3,5,1045,mews,4,17,1438,mews,Perch summons,6,9.1
+falconer,40,5,pack,3,alternate+3,time,24,2100.92,50422,0,0,0,0,0,eyrie,3,6,553,mews,4,18,1552,mews,Perch summons,6,8.8
+cantor,40,5,pack,1,standard,time,24,2033.17,48796,0,148,2,0,0,,,,,,,,,,,,
+cantor,40,5,pack,2,standard,time,24,1907,45768,0,148,2,0,0,,,,,,,,,,,,
+cantor,40,5,pack,3,standard,time,24,1823.83,43772,0,148,3,0,0,,,,,,,,,,,,
+cantor,40,5,pack,1,signature,time,24,2099.67,50392,0,141.75,2,0,0,belfry,4,23,4673,,,,,belfry,Double chimes,7,4.067
+cantor,40,5,pack,2,signature,time,24,1981.04,47545,0,141.75,3,0,0,belfry,4,20,5076,,,,,belfry,Double chimes,6,4.6
+cantor,40,5,pack,3,signature,time,24,2190,52560,0,141.75,2,0,0,belfry,4,24,5619,,,,,belfry,Double chimes,7,4.333
+cantor,40,5,pack,1,alternate,time,24,5009.25,120222,0,283.5,0,16,0,wayfarer,4,21,7347,,,,,wayfarer,Singers sent by moving,21,2.167
+cantor,40,5,pack,2,alternate,time,24,5067.83,121628,0,283.5,0,16,0,wayfarer,4,21,9121,,,,,wayfarer,Singers sent by moving,21,2.167
+cantor,40,5,pack,3,alternate,time,24,4754.21,114101,0,283.5,0,16,0,wayfarer,4,21,6628,,,,,wayfarer,Singers sent by moving,21,2.167
+cantor,40,5,pack,1,signature+3,time,24,2933,70392,0,141.75,2,0,0,belfry,4,21,8645,wayfarer,3,8,1546,belfry,Double chimes,6,3.867
+cantor,40,5,pack,2,signature+3,time,24,2429.67,58312,0,141.75,2,0,0,belfry,4,20,7252,wayfarer,3,10,1614,belfry,Double chimes,6,4.433
+cantor,40,5,pack,3,signature+3,time,24,2293.37,55041,0,141.75,2,0,0,belfry,4,20,6137,wayfarer,3,8,1220,belfry,Double chimes,6,4.3
+cantor,40,5,pack,1,alternate+3,time,24,4924.92,118198,0,283.5,0,16,0,belfry,3,21,3383,wayfarer,4,21,6861,wayfarer,Singers sent by moving,21,1.9
+cantor,40,5,pack,2,alternate+3,time,24,5264.04,126337,0,283.5,0,17,0,belfry,3,22,3265,wayfarer,4,22,8554,wayfarer,Singers sent by moving,22,2
+cantor,40,5,pack,3,alternate+3,time,24,5120.75,122898,0,283.5,0,16,0,belfry,3,22,3356,wayfarer,4,22,7744,wayfarer,Singers sent by moving,22,1.967
+martyr,40,5,pack,1,standard,time,24,2795.46,67091,0,901,1,0,0,,,,,,,,,,,,
+martyr,40,5,pack,2,standard,time,24,3467.46,83219,0,901,1,0,0,,,,,,,,,,,,
+martyr,40,5,pack,3,standard,time,24,3232.92,77590,0,902.2508333333335,1,0,0,,,,,,,,,,,,
+martyr,40,5,pack,1,signature,time,24,3180,76320,0,807.5691004160008,1,0,0,bloodglass,4,9,8099,,,,,bloodglass,Shards recalled,8,2.1
+martyr,40,5,pack,2,signature,time,24,2851.62,68439,0,690.0573496533339,1,0,0,bloodglass,4,8,6002,,,,,bloodglass,Shards recalled,8,2.067
+martyr,40,5,pack,3,signature,time,24,2531,60744,0,675.75,1,0,0,bloodglass,4,7,5149,,,,,bloodglass,Shards recalled,7,2.133
+martyr,40,5,pack,1,alternate,time,24,4278.42,102682,0,1117.522409237326,0,11,0,pyre,4,11,22401,,,,,pyre,Landing blasts,10,1.933
+martyr,40,5,pack,2,alternate,time,24,4472.58,107342,0,1120.1539467519933,0,11,0,pyre,4,11,22464,,,,,pyre,Landing blasts,10,1.933
+martyr,40,5,pack,3,alternate,time,24,4191.83,100604,0,1088.8674164266592,0,11,0,pyre,4,11,21421,,,,,pyre,Landing blasts,10,1.867
+martyr,40,5,pack,1,signature+3,time,24,4382.5,105180,0,866,0,8,0,bloodglass,4,8,14637,pyre,3,8,4629,bloodglass,Shards recalled,8,2.767
+martyr,40,5,pack,2,signature+3,time,24,4117.67,98824,0,866,0,8,0,bloodglass,4,8,12681,pyre,3,8,4443,bloodglass,Shards recalled,8,2.767
+martyr,40,5,pack,3,signature+3,time,24,3873.87,92973,0,867.9546666666665,0,8,0,bloodglass,4,8,12122,pyre,3,8,4462,bloodglass,Shards recalled,8,2.767
+martyr,40,5,pack,1,alternate+3,time,24,4483,107592,0,1092.313796693333,0,10,0,bloodglass,3,10,7188,pyre,4,10,20514,pyre,Landing blasts,10,2.033
+martyr,40,5,pack,2,alternate+3,time,24,4624.46,110987,0,1101.6634399999994,0,10,0,bloodglass,3,10,5882,pyre,4,10,21880,pyre,Landing blasts,10,2
+martyr,40,5,pack,3,alternate+3,time,24,4254.62,102111,0,1129.6561870719947,0,11,0,bloodglass,3,11,7815,pyre,4,11,18302,pyre,Landing blasts,10,1.933
+inquisitor,40,5,pack,1,standard,time,24,5287.75,126906,0,396.5,0,0,0,,,,,,,,,,,,
+inquisitor,40,5,pack,2,standard,time,24,4631.67,111160,0,310.5,3,0,0,,,,,,,,,,,,
+inquisitor,40,5,pack,3,standard,time,24,4953.46,118883,0,390.5,0,0,0,,,,,,,,,,,,
+inquisitor,40,5,pack,1,signature,time,24,6702.29,160855,0,364.75,0,0,0,censure,4,12,40410,,,,,censure,Greatswords,8,2.4
+inquisitor,40,5,pack,2,signature,time,24,6458.58,155006,0,300.75,2,0,0,censure,4,11,32465,,,,,censure,Greatswords,7,2.433
+inquisitor,40,5,pack,3,signature,time,24,6592.71,158225,0,340.75,2,0,0,censure,4,11,29804,,,,,censure,Greatswords,7,2.433
+inquisitor,40,5,pack,1,alternate,time,24,4630.96,111143,0,214,1,0,0,blackmail,4,23,8451,,,,,blackmail,Sentences by rite,11,2
+inquisitor,40,5,pack,2,alternate,time,24,4669.29,112063,0,208,2,0,0,blackmail,4,30,11916,,,,,blackmail,Sentences by rite,13,1.967
+inquisitor,40,5,pack,3,alternate,time,24,5230.71,125537,0,232.5,2,0,0,blackmail,4,30,12495,,,,,blackmail,Sentences by rite,12,2.033
+inquisitor,40,5,pack,1,signature+3,time,24,5313.96,127535,0,250.75,1,0,0,censure,4,10,32600,blackmail,3,25,3827,censure,Greatswords,6,2.367
+inquisitor,40,5,pack,2,signature+3,time,24,5625.58,135014,0,244.75,0,0,0,censure,4,15,32528,blackmail,3,32,6184,censure,Greatswords,9,2.4
+inquisitor,40,5,pack,3,signature+3,time,24,5833.75,140010,0,216.75,1,0,0,censure,4,9,29314,blackmail,3,23,3871,censure,Greatswords,7,2.467
+inquisitor,40,5,pack,1,alternate+3,time,24,6463.37,155121,0,264.75,0,0,0,censure,3,13,16473,blackmail,4,30,11045,blackmail,Sentences by rite,13,2
+inquisitor,40,5,pack,2,alternate+3,time,24,5596.17,134308,0,218.75,3,0,0,censure,3,12,11547,blackmail,4,30,9971,blackmail,Sentences by rite,12,1.967
+inquisitor,40,5,pack,3,alternate+3,time,24,5974.04,143377,0,266,1,0,0,censure,3,11,14365,blackmail,4,27,11240,blackmail,Sentences by rite,11,2.033
+castellan,8,3,rounds,1,standard,clear,36.167,419.34,15166,0,0,11,0,0,,,,,,,,,,,,
+castellan,8,3,rounds,2,standard,clear,40.767,398.41,16242,0,0,11,0,0,,,,,,,,,,,,
+castellan,8,3,rounds,3,standard,clear,39.167,389.41,15252,0,0,11,0,0,,,,,,,,,,,,
+castellan,8,3,rounds,1,signature,clear,39.4,417.72,16458,0,0,11,0,0,sunkeep,4,4,0,,,,,sunkeep,Piercing bolts,0,
+castellan,8,3,rounds,2,signature,clear,41.867,392.84,16447,0,0,11,0,0,sunkeep,4,2,0,,,,,sunkeep,Piercing bolts,0,
+castellan,8,3,rounds,3,signature,clear,38.433,384.8,14789,0,0,11,0,0,sunkeep,4,3,0,,,,,sunkeep,Piercing bolts,0,
+castellan,8,3,rounds,1,alternate,clear,36.6,449.67,16458,0,0,11,10,0,breach,4,10,2397,,,,,breach,Lance blasts,10,1.3
+castellan,8,3,rounds,2,alternate,clear,31.7,491.89,15593,0,0,11,11,0,breach,4,11,2864,,,,,breach,Lance blasts,11,1.3
+castellan,8,3,rounds,3,alternate,clear,30.067,523.44,15738,0,0,11,7,0,breach,4,7,3580,,,,,breach,Lance blasts,7,1.3
+castellan,8,3,rounds,1,signature+3,clear,35.2,459.72,16182,0,0,11,1,0,sunkeep,4,5,0,breach,3,1,82,sunkeep,Piercing bolts,0,
+castellan,8,3,rounds,2,signature+3,clear,43.467,374.03,16258,0,0,11,1,0,sunkeep,4,5,0,breach,3,1,186,sunkeep,Piercing bolts,0,
+castellan,8,3,rounds,3,signature+3,clear,39.467,372.59,14705,0,0,11,1,0,sunkeep,4,5,0,breach,3,1,81,sunkeep,Piercing bolts,0,
+castellan,8,3,rounds,1,alternate+3,clear,37.833,435.01,16458,0,0,11,11,0,sunkeep,3,11,0,breach,4,11,2700,breach,Lance blasts,11,1.3
+castellan,8,3,rounds,2,alternate+3,clear,30.667,521.05,15979,0,0,11,8,0,sunkeep,3,8,0,breach,4,8,3653,breach,Lance blasts,8,1.3
+castellan,8,3,rounds,3,alternate+3,clear,33.6,469.85,15787,0,0,11,7,0,sunkeep,3,7,0,breach,4,7,3928,breach,Lance blasts,7,1.3
+bloodletter,8,3,rounds,1,standard,clear,46.833,327.54,15340,0,0,11,0,0,,,,,,,,,,,,
+bloodletter,8,3,rounds,2,standard,clear,43.5,367.47,15985,0,0,11,0,0,,,,,,,,,,,,
+bloodletter,8,3,rounds,3,standard,clear,42.1,344.39,14499,0,0,11,0,0,,,,,,,,,,,,
+bloodletter,8,3,rounds,1,signature,clear,48.233,341.22,16458,0,0,11,0,0,roseglass,4,5,698,,,,,roseglass,Second blooms,5,5.167
+bloodletter,8,3,rounds,2,signature,clear,47.367,314.9,14916,0,0,11,0,0,roseglass,4,5,592,,,,,roseglass,Second blooms,5,7.1
+bloodletter,8,3,rounds,3,signature,clear,46,311.28,14319,0,0,11,0,0,roseglass,4,4,468,,,,,roseglass,Second blooms,4,23.367
+bloodletter,8,3,rounds,1,alternate,clear,42,391.71,16452,0,0,11,0,0,loom,4,14,571,,,,,loom,Sword harvests,16,3.3
+bloodletter,8,3,rounds,2,alternate,clear,41.833,393.42,16458,0,0,11,0,0,loom,4,15,548,,,,,loom,Sword harvests,16,2.5
+bloodletter,8,3,rounds,3,alternate,clear,43.2,377.75,16319,0,0,11,0,0,loom,4,19,665,,,,,loom,Sword harvests,19,3.3
+bloodletter,8,3,rounds,1,signature+3,clear,47.333,345.8,16368,0,0,11,0,0,roseglass,4,8,1046,loom,3,21,941,roseglass,Second blooms,7,9.933
+bloodletter,8,3,rounds,2,signature+3,clear,45.667,341.8,15609,0,0,11,0,0,roseglass,4,4,517,loom,3,26,1089,roseglass,Second blooms,3,6.733
+bloodletter,8,3,rounds,3,signature+3,clear,51.533,303.34,15632,0,0,11,0,0,roseglass,4,5,762,loom,3,26,1107,roseglass,Second blooms,5,16.467
+bloodletter,8,3,rounds,1,alternate+3,clear,40.267,377.06,15183,0,0,11,0,0,roseglass,3,9,796,loom,4,13,649,loom,Sword harvests,14,3.3
+bloodletter,8,3,rounds,2,alternate+3,clear,39.267,393.77,15462,0,0,11,0,0,roseglass,3,6,498,loom,4,13,515,loom,Sword harvests,14,2.5
+bloodletter,8,3,rounds,3,alternate+3,clear,43.333,379.8,16458,0,0,11,0,0,roseglass,3,10,403,loom,4,15,487,loom,Sword harvests,17,3.3
+revenant,8,3,rounds,1,standard,clear,42.5,387.25,16458,0,0,11,6,0,,,,,,,,,,,,
+revenant,8,3,rounds,2,standard,clear,39.433,417.36,16458,0,0,11,7,0,,,,,,,,,,,,
+revenant,8,3,rounds,3,standard,clear,41.933,392.48,16458,0,0,11,7,1,,,,,,,,,,,,
+revenant,8,3,rounds,1,signature,clear,30.433,530.67,16150,0,0,11,5,0,parallax,4,9,3292,,,,,parallax,Eclipses,4,10.733
+revenant,8,3,rounds,2,signature,clear,28.867,570.14,16458,0,0,11,4,0,parallax,4,9,3219,,,,,parallax,Eclipses,4,4.067
+revenant,8,3,rounds,3,signature,clear,32.1,512.71,16458,0,0,11,5,0,parallax,4,10,3469,,,,,parallax,Eclipses,5,3.967
+revenant,8,3,rounds,1,alternate,clear,28.733,572.78,16458,0,0,11,4,0,wake,4,9,2767,,,,,wake,Lantern bursts,9,5.033
+revenant,8,3,rounds,2,alternate,clear,26.1,630.57,16458,0,0,11,4,0,wake,4,9,3123,,,,,wake,Lantern bursts,8,4.9
+revenant,8,3,rounds,3,alternate,clear,28.133,585,16458,0,0,11,5,0,wake,4,9,2795,,,,,wake,Lantern bursts,9,5.033
+revenant,8,3,rounds,1,signature+3,clear,28.933,568.82,16458,0,0,11,5,1,parallax,4,7,2452,wake,3,8,1658,parallax,Eclipses,3,12.133
+revenant,8,3,rounds,2,signature+3,clear,28.333,551.65,15630,0,0,11,4,1,parallax,4,7,2296,wake,3,7,1107,parallax,Eclipses,3,10.567
+revenant,8,3,rounds,3,signature+3,clear,30.9,532.62,16458,0,0,11,4,0,parallax,4,8,1419,wake,3,7,1660,parallax,Eclipses,3,5.567
+revenant,8,3,rounds,1,alternate+3,clear,30.533,539.02,16458,0,0,11,5,0,parallax,3,10,1273,wake,4,10,1799,wake,Lantern bursts,9,5.033
+revenant,8,3,rounds,2,alternate+3,clear,28.2,583.62,16458,0,0,11,4,0,parallax,3,8,1277,wake,4,9,2177,wake,Lantern bursts,8,4.8
+revenant,8,3,rounds,3,alternate+3,clear,29.2,563.63,16458,0,0,11,5,0,parallax,3,10,1256,wake,4,10,1681,wake,Lantern bursts,9,4.967
+gaoler,8,3,rounds,1,standard,clear,26.233,627.37,16458,0,0,11,0,0,,,,,,,,,,,,
+gaoler,8,3,rounds,2,standard,clear,30.633,537.26,16458,0,0,11,0,0,,,,,,,,,,,,
+gaoler,8,3,rounds,3,standard,clear,28.233,582.93,16458,0,0,11,0,0,,,,,,,,,,,,
+gaoler,8,3,rounds,1,signature,clear,26.233,627.37,16458,0,0,11,0,0,turnkey,4,19,1129,,,,,turnkey,Lock bursts,3,12.3
+gaoler,8,3,rounds,2,signature,clear,27.533,597.75,16458,0,0,11,0,0,turnkey,4,20,1376,,,,,turnkey,Lock bursts,5,1.867
+gaoler,8,3,rounds,3,signature,clear,27.267,603.59,16458,0,0,11,0,0,turnkey,4,14,1215,,,,,turnkey,Lock bursts,3,13.433
+gaoler,8,3,rounds,1,alternate,clear,21.133,778.77,16458,0,0,11,0,0,portcullis,4,13,1286,,,,,portcullis,Aimed gates,13,2.533
+gaoler,8,3,rounds,2,alternate,clear,22.7,725.02,16458,0,0,11,0,0,portcullis,4,14,1320,,,,,portcullis,Aimed gates,14,2.467
+gaoler,8,3,rounds,3,alternate,clear,21.167,777.54,16458,0,0,11,0,0,portcullis,4,13,1444,,,,,portcullis,Aimed gates,13,2.5
+gaoler,8,3,rounds,1,signature+3,clear,27.833,591.31,16458,0,0,11,0,0,turnkey,4,15,812,portcullis,3,14,310,turnkey,Lock bursts,2,11.967
+gaoler,8,3,rounds,2,signature+3,clear,27.9,589.89,16458,0,0,11,0,0,turnkey,4,21,1080,portcullis,3,15,317,turnkey,Lock bursts,4,1.867
+gaoler,8,3,rounds,3,signature+3,clear,27.233,604.33,16458,0,0,11,0,0,turnkey,4,18,953,portcullis,3,16,130,turnkey,Lock bursts,3,9.2
+gaoler,8,3,rounds,1,alternate+3,clear,22,748.09,16458,0,0,11,0,0,turnkey,3,10,323,portcullis,4,10,1053,portcullis,Aimed gates,10,2.933
+gaoler,8,3,rounds,2,alternate+3,clear,22.4,734.73,16458,0,0,11,0,0,turnkey,3,7,296,portcullis,4,10,1106,portcullis,Aimed gates,10,2.433
+gaoler,8,3,rounds,3,alternate+3,clear,23.3,706.35,16458,0,0,11,0,0,turnkey,3,9,365,portcullis,4,12,1022,portcullis,Aimed gates,12,2.5
+marksman,8,3,rounds,1,standard,clear,27.367,601.39,16458,0,0,11,0,0,,,,,,,,,,,,
+marksman,8,3,rounds,2,standard,clear,28.233,582.93,16458,0,0,11,0,0,,,,,,,,,,,,
+marksman,8,3,rounds,3,standard,clear,27.833,591.31,16458,0,0,11,0,0,,,,,,,,,,,,
+marksman,8,3,rounds,1,signature,clear,26.733,615.64,16458,0,0,11,0,0,noonglass,4,16,674,,,,,noonglass,Second arrows,8,4.667
+marksman,8,3,rounds,2,signature,clear,26,633,16458,0,0,11,0,0,noonglass,4,10,724,,,,,noonglass,Second arrows,5,8.6
+marksman,8,3,rounds,3,signature,clear,23,715.57,16458,0,0,11,0,0,noonglass,4,12,509,,,,,noonglass,Second arrows,6,4.733
+marksman,8,3,rounds,1,alternate,clear,24.933,660.08,16458,0,0,11,0,0,foxfire,4,10,663,,,,,foxfire,Two-spark criticals,10,2.3
+marksman,8,3,rounds,2,alternate,clear,28,587.79,16458,0,0,11,0,0,foxfire,4,11,640,,,,,foxfire,Two-spark criticals,10,2.367
+marksman,8,3,rounds,3,alternate,clear,25.9,635.44,16458,0,0,11,0,0,foxfire,4,11,538,,,,,foxfire,Two-spark criticals,11,2.433
+marksman,8,3,rounds,1,signature+3,clear,29,567.52,16458,0,0,11,0,0,noonglass,4,9,390,foxfire,3,1,67,noonglass,Second arrows,4,4.7
+marksman,8,3,rounds,2,signature+3,clear,28.133,585,16458,0,0,11,0,0,noonglass,4,9,487,foxfire,3,1,69,noonglass,Second arrows,4,13.733
+marksman,8,3,rounds,3,signature+3,clear,26.033,632.19,16458,0,0,11,0,0,noonglass,4,9,470,foxfire,3,1,136,noonglass,Second arrows,4,4.8
+marksman,8,3,rounds,1,alternate+3,clear,30.933,532.05,16458,0,0,11,0,0,noonglass,3,2,0,foxfire,4,9,449,foxfire,Two-spark criticals,9,9.8
+marksman,8,3,rounds,2,alternate+3,clear,33.233,495.23,16458,0,0,11,0,0,noonglass,3,2,49,foxfire,4,11,373,foxfire,Two-spark criticals,10,7.067
+marksman,8,3,rounds,3,alternate+3,clear,27.367,601.39,16458,0,0,11,0,0,noonglass,3,1,0,foxfire,4,10,525,foxfire,Two-spark criticals,9,4.667
+falconer,8,3,rounds,1,standard,clear,41.533,396.26,16458,0,0,11,0,0,,,,,,,,,,,,
+falconer,8,3,rounds,2,standard,clear,40.4,407.38,16458,0,0,11,0,0,,,,,,,,,,,,
+falconer,8,3,rounds,3,standard,clear,42.767,384.83,16458,0,0,11,0,0,,,,,,,,,,,,
+falconer,8,3,rounds,1,signature,clear,37.633,437.33,16458,0,0,11,0,0,eyrie,4,9,875,,,,,eyrie,Extra birds launched,18,3.867
+falconer,8,3,rounds,2,signature,clear,36.1,455.9,16458,0,0,11,0,0,eyrie,4,6,663,,,,,eyrie,Extra birds launched,12,4.367
+falconer,8,3,rounds,3,signature,clear,32.9,472.92,15559,0,0,11,0,0,eyrie,4,6,824,,,,,eyrie,Extra birds launched,12,4.267
+falconer,8,3,rounds,1,alternate,clear,34.233,480.76,16458,0,0,11,0,0,mews,4,20,807,,,,,mews,Perch summons,10,8.333
+falconer,8,3,rounds,2,alternate,clear,33.467,491.77,16458,0,0,11,0,0,mews,4,17,710,,,,,mews,Perch summons,10,8.767
+falconer,8,3,rounds,3,alternate,clear,34,484.06,16458,0,0,11,0,0,mews,4,20,760,,,,,mews,Perch summons,9,2.833
+falconer,8,3,rounds,1,signature+3,clear,30.4,541.38,16458,0,0,11,0,0,eyrie,4,5,587,mews,3,16,613,eyrie,Extra birds launched,10,3.8
+falconer,8,3,rounds,2,signature+3,clear,37.5,438.88,16458,0,0,11,0,0,eyrie,4,6,497,mews,3,25,921,eyrie,Extra birds launched,11,4.367
+falconer,8,3,rounds,3,signature+3,clear,32.533,505.88,16458,0,0,11,0,0,eyrie,4,5,579,mews,3,18,954,eyrie,Extra birds launched,10,4.233
+falconer,8,3,rounds,1,alternate+3,clear,33.533,490.8,16458,0,0,11,0,0,eyrie,3,10,570,mews,4,20,573,mews,Perch summons,10,2.867
+falconer,8,3,rounds,2,alternate+3,clear,31.433,523.58,16458,0,0,11,0,0,eyrie,3,8,781,mews,4,18,685,mews,Perch summons,9,2.833
+falconer,8,3,rounds,3,alternate+3,clear,34.367,478.89,16458,0,0,11,0,0,eyrie,3,11,498,mews,4,21,809,mews,Perch summons,11,2.9
+cantor,8,3,rounds,1,standard,clear,38.167,399.38,15243,0,0,11,0,0,,,,,,,,,,,,
+cantor,8,3,rounds,2,standard,clear,36.1,424.79,15335,0,0,11,0,0,,,,,,,,,,,,
+cantor,8,3,rounds,3,standard,clear,34.533,442.56,15283,0,0,11,0,0,,,,,,,,,,,,
+cantor,8,3,rounds,1,signature,clear,35.067,469.33,16458,0,27.84570082133021,11,0,0,belfry,4,21,2163,,,,,belfry,Double chimes,7,4.1
+cantor,8,3,rounds,2,signature,clear,37.9,434.25,16458,0,30.08645047466362,11,0,0,belfry,4,23,2425,,,,,belfry,Double chimes,7,4.7
+cantor,8,3,rounds,3,signature,clear,30.633,533.47,16342,0,23.714894207997162,11,0,0,belfry,4,18,2145,,,,,belfry,Double chimes,6,4.5
+cantor,8,3,rounds,1,alternate,clear,43.433,378.93,16458,0,196.70000000000016,11,16,0,wayfarer,4,22,1931,,,,,wayfarer,Singers sent by moving,22,2.1
+cantor,8,3,rounds,2,alternate,clear,43.1,381.86,16458,0,196.7000000000001,11,14,0,wayfarer,4,22,1838,,,,,wayfarer,Singers sent by moving,22,2.067
+cantor,8,3,rounds,3,alternate,clear,42.533,386.94,16458,0,0,11,14,0,wayfarer,4,21,1925,,,,,wayfarer,Singers sent by moving,21,2.033
+cantor,8,3,rounds,1,signature+3,clear,35.867,458.87,16458,0,28.42754005333026,11,0,0,belfry,4,21,2046,wayfarer,3,7,547,belfry,Double chimes,7,3.9
+cantor,8,3,rounds,2,signature+3,clear,35.267,459.33,16199,0,28.32335138133024,11,0,0,belfry,4,18,2254,wayfarer,3,6,479,belfry,Double chimes,6,5.267
+cantor,8,3,rounds,3,signature+3,clear,36.233,454.22,16458,0,28.692123839996725,11,0,0,belfry,4,20,1898,wayfarer,3,6,444,belfry,Double chimes,6,5.5
+cantor,8,3,rounds,1,alternate+3,clear,35.2,423.32,14901,0,29.013474090663777,11,10,1,belfry,3,18,792,wayfarer,4,18,1880,wayfarer,Singers sent by moving,18,2
+cantor,8,3,rounds,2,alternate+3,clear,44.4,370.68,16458,0,92.92064546132949,11,15,1,belfry,3,22,934,wayfarer,4,22,1924,wayfarer,Singers sent by moving,22,2.067
+cantor,8,3,rounds,3,alternate+3,clear,38.2,430.84,16458,0,32.15236036266356,11,11,0,belfry,3,19,793,wayfarer,4,19,1743,wayfarer,Singers sent by moving,19,2.067
+martyr,8,3,rounds,1,standard,clear,37.233,419.11,15605,0,294.75,11,0,0,,,,,,,,,,,,
+martyr,8,3,rounds,2,standard,clear,37,444.11,16432,0,294.75,11,0,0,,,,,,,,,,,,
+martyr,8,3,rounds,3,standard,clear,37,416.68,15417,0,187.6821280000002,11,0,0,,,,,,,,,,,,
+martyr,8,3,rounds,1,signature,clear,28,587.79,16458,0,187.95678784000006,11,0,0,bloodglass,4,9,2716,,,,,bloodglass,Shards recalled,8,1.867
+martyr,8,3,rounds,2,signature,clear,30.333,542.57,16458,0,260.4473910869331,11,0,0,bloodglass,4,7,1932,,,,,bloodglass,Shards recalled,6,1.933
+martyr,8,3,rounds,3,signature,clear,27.433,599.93,16458,0,196.5,11,0,0,bloodglass,4,5,1977,,,,,bloodglass,Shards recalled,5,1.933
+martyr,8,3,rounds,1,alternate,clear,28.5,535.3,15256,0,283.5,11,8,0,pyre,4,8,4143,,,,,pyre,Landing blasts,8,1.667
+martyr,8,3,rounds,2,alternate,clear,26.9,608.48,16368,0,283.5,11,7,1,pyre,4,7,4727,,,,,pyre,Landing blasts,7,1.7
+martyr,8,3,rounds,3,alternate,clear,23.9,688.62,16458,0,259.8913743377057,11,7,1,pyre,4,7,3904,,,,,pyre,Landing blasts,7,1.7
+martyr,8,3,rounds,1,signature+3,clear,31.667,519.73,16458,0,275.3620118323197,11,6,1,bloodglass,4,5,1644,pyre,3,6,1001,bloodglass,Shards recalled,5,2.5
+martyr,8,3,rounds,2,signature+3,clear,27.667,594.87,16458,0,274.315738214399,11,7,0,bloodglass,4,6,2140,pyre,3,7,846,bloodglass,Shards recalled,6,4.6
+martyr,8,3,rounds,3,signature+3,clear,24.9,660.96,16458,0,245.15422242133252,11,6,0,bloodglass,4,6,2229,pyre,3,6,1009,bloodglass,Shards recalled,5,2.533
+martyr,8,3,rounds,1,alternate+3,clear,30.033,521.15,15652,0,283.5,11,9,0,bloodglass,3,9,1302,pyre,4,9,2976,pyre,Landing blasts,9,1.733
+martyr,8,3,rounds,2,alternate+3,clear,26.8,614.1,16458,0,283.5,11,8,0,bloodglass,3,8,1091,pyre,4,8,3293,pyre,Landing blasts,8,1.767
+martyr,8,3,rounds,3,alternate+3,clear,26,633,16458,0,283.5,11,8,1,bloodglass,3,8,1145,pyre,4,8,3781,pyre,Landing blasts,8,1.733
+inquisitor,8,3,rounds,1,standard,clear,30.733,513.71,15788,0,0,11,0,0,,,,,,,,,,,,
+inquisitor,8,3,rounds,2,standard,clear,36.433,451.73,16458,0,0,11,0,0,,,,,,,,,,,,
+inquisitor,8,3,rounds,3,standard,clear,32.6,485.83,15838,0,0,11,0,0,,,,,,,,,,,,
+inquisitor,8,3,rounds,1,signature,clear,30.233,538.08,16268,0,0,11,0,0,censure,4,9,1528,,,,,censure,Greatswords,6,5.2
+inquisitor,8,3,rounds,2,signature,clear,33.2,495.72,16458,0,0,11,0,0,censure,4,9,2844,,,,,censure,Greatswords,6,4.067
+inquisitor,8,3,rounds,3,signature,clear,30.233,544.37,16458,0,0,11,0,0,censure,4,10,2111,,,,,censure,Greatswords,6,4.067
+inquisitor,8,3,rounds,1,alternate,clear,34.933,471.13,16458,0,0,11,0,0,blackmail,4,23,2967,,,,,blackmail,Sentences by rite,11,1.4
+inquisitor,8,3,rounds,2,alternate,clear,29.167,564.27,16458,0,0,11,0,0,blackmail,4,17,2317,,,,,blackmail,Sentences by rite,8,1.4
+inquisitor,8,3,rounds,3,alternate,clear,27.233,604.33,16458,0,0,11,0,0,blackmail,4,21,3465,,,,,blackmail,Sentences by rite,9,1.4
+inquisitor,8,3,rounds,1,signature+3,clear,32.5,506.4,16458,0,0,11,0,0,censure,4,8,1518,blackmail,3,21,1198,censure,Greatswords,5,4.167
+inquisitor,8,3,rounds,2,signature+3,clear,26.033,632.19,16458,0,0,11,0,0,censure,4,8,3108,blackmail,3,18,947,censure,Greatswords,4,4.1
+inquisitor,8,3,rounds,3,signature+3,clear,23.633,696.39,16458,0,0,11,0,0,censure,4,8,2323,blackmail,3,16,869,censure,Greatswords,4,4.1
+inquisitor,8,3,rounds,1,alternate+3,clear,36.9,446.02,16458,0,0,11,0,0,censure,3,9,1407,blackmail,4,20,2947,blackmail,Sentences by rite,9,1.433
+inquisitor,8,3,rounds,2,alternate+3,clear,29.133,564.92,16458,0,0,11,0,0,censure,3,8,1626,blackmail,4,18,2907,blackmail,Sentences by rite,8,1.4
+inquisitor,8,3,rounds,3,alternate+3,clear,31.3,525.81,16458,0,0,11,0,0,censure,3,10,1348,blackmail,4,19,2778,blackmail,Sentences by rite,10,1.4
+castellan,40,5,rounds,1,standard,clear,27.4,1465.15,40145,0,0,11,0,0,,,,,,,,,,,,
+castellan,40,5,rounds,2,standard,clear,32.667,1204.59,39350,0,0,11,0,0,,,,,,,,,,,,
+castellan,40,5,rounds,3,standard,clear,37.1,1082.08,40145,0,0,11,0,0,,,,,,,,,,,,
+castellan,40,5,rounds,1,signature,clear,29.4,1365.48,40145,0,0,11,0,0,sunkeep,4,3,0,,,,,sunkeep,Piercing bolts,1,28.033
+castellan,40,5,rounds,2,signature,clear,27.267,1444.62,39390,0,0,11,0,0,sunkeep,4,1,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,rounds,3,signature,clear,32.567,1232.7,40145,0,0,11,0,0,sunkeep,4,2,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,rounds,1,alternate,clear,29.733,1350.17,40145,0,0,11,8,0,breach,4,8,5331,,,,,breach,Lance blasts,8,1.433
+castellan,40,5,rounds,2,alternate,clear,30.6,1257.55,38481,0,0,11,8,0,breach,4,8,5240,,,,,breach,Lance blasts,8,1.433
+castellan,40,5,rounds,3,alternate,clear,28.533,1361.25,38841,0,0,11,8,0,breach,4,8,5866,,,,,breach,Lance blasts,8,1.433
+castellan,40,5,rounds,1,signature+3,clear,30.867,1300.59,40145,0,0,11,8,0,sunkeep,4,10,0,breach,3,8,1656,sunkeep,Piercing bolts,3,4
+castellan,40,5,rounds,2,signature+3,clear,28.267,1420.22,40145,0,0,11,6,0,sunkeep,4,8,0,breach,3,6,1535,sunkeep,Piercing bolts,2,10.733
+castellan,40,5,rounds,3,signature+3,clear,32.333,1241.6,40145,0,0,11,8,0,sunkeep,4,10,268,breach,3,8,1688,sunkeep,Piercing bolts,3,4
+castellan,40,5,rounds,1,alternate+3,clear,30.033,1336.68,40145,0,0,11,8,0,sunkeep,3,8,0,breach,4,8,7786,breach,Lance blasts,8,1.433
+castellan,40,5,rounds,2,alternate+3,clear,28.933,1325.91,38363,0,0,11,7,0,sunkeep,3,7,0,breach,4,7,4795,breach,Lance blasts,7,1.433
+castellan,40,5,rounds,3,alternate+3,clear,29.833,1299.45,38767,0,0,11,9,0,sunkeep,3,8,0,breach,4,8,6415,breach,Lance blasts,8,1.433
+bloodletter,40,5,rounds,1,standard,clear,33.133,1211.62,40145,0,0,11,0,0,,,,,,,,,,,,
+bloodletter,40,5,rounds,2,standard,clear,31.233,1285.33,40145,0,0,11,0,0,,,,,,,,,,,,
+bloodletter,40,5,rounds,3,standard,clear,34.667,1129.47,39155,0,0,11,0,0,,,,,,,,,,,,
+bloodletter,40,5,rounds,1,signature,clear,30.467,1216.31,37057,0,0,11,0,0,roseglass,4,2,1446,,,,,roseglass,Second blooms,2,16.1
+bloodletter,40,5,rounds,2,signature,clear,35.8,1061.26,37993,0,0,11,0,0,roseglass,4,6,1535,,,,,roseglass,Second blooms,6,11.833
+bloodletter,40,5,rounds,3,signature,clear,34.433,1165.88,40145,0,0,11,0,0,roseglass,4,5,1380,,,,,roseglass,Second blooms,3,13.6
+bloodletter,40,5,rounds,1,alternate,clear,30.167,1245.12,37561,0,0,11,0,0,loom,4,10,1322,,,,,loom,Sword harvests,10,3.467
+bloodletter,40,5,rounds,2,alternate,clear,29.7,1294.68,38452,0,0,11,0,0,loom,4,9,1177,,,,,loom,Sword harvests,10,4.333
+bloodletter,40,5,rounds,3,alternate,clear,33.067,1098.54,36325,0,0,11,0,0,loom,4,10,1253,,,,,loom,Sword harvests,11,5.9
+bloodletter,40,5,rounds,1,signature+3,clear,40.467,939.76,38029,0,0,11,0,0,roseglass,4,4,1221,loom,3,18,1649,roseglass,Second blooms,4,7.933
+bloodletter,40,5,rounds,2,signature+3,clear,36.3,1043.11,37865,0,0,11,0,0,roseglass,4,5,800,loom,3,16,1359,roseglass,Second blooms,3,11.8
+bloodletter,40,5,rounds,3,signature+3,clear,35.033,1119.62,39224,0,0,11,0,0,roseglass,4,6,1879,loom,3,15,1426,roseglass,Second blooms,6,7.867
+bloodletter,40,5,rounds,1,alternate+3,clear,35.167,1141.56,40145,0,0,11,0,0,roseglass,3,5,679,loom,4,10,1083,loom,Sword harvests,11,8.433
+bloodletter,40,5,rounds,2,alternate+3,clear,33.133,1211.62,40145,0,0,11,0,0,roseglass,3,10,1280,loom,4,15,1426,loom,Sword harvests,18,4.433
+bloodletter,40,5,rounds,3,alternate+3,clear,37.7,1033.61,38967,0,0,11,0,0,roseglass,3,6,674,loom,4,14,1428,loom,Sword harvests,14,5.633
+revenant,40,5,rounds,1,standard,clear,27.3,1470.51,40145,0,0,11,5,0,,,,,,,,,,,,
+revenant,40,5,rounds,2,standard,clear,29,1384.31,40145,0,0,11,6,0,,,,,,,,,,,,
+revenant,40,5,rounds,3,standard,clear,27.533,1458.05,40145,0,0,11,5,0,,,,,,,,,,,,
+revenant,40,5,rounds,1,signature,clear,24.1,1665.77,40145,0,0,11,5,0,parallax,4,10,6210,,,,,parallax,Eclipses,5,3.433
+revenant,40,5,rounds,2,signature,clear,22.3,1800.22,40145,0,0,11,5,0,parallax,4,8,5960,,,,,parallax,Eclipses,4,3.567
+revenant,40,5,rounds,3,signature,clear,25.1,1599.4,40145,0,0,11,5,0,parallax,4,10,8642,,,,,parallax,Eclipses,5,3.5
+revenant,40,5,rounds,1,alternate,clear,24.6,1631.91,40145,0,0,11,4,0,wake,4,10,7571,,,,,wake,Lantern bursts,9,5.1
+revenant,40,5,rounds,2,alternate,clear,26.667,1505.44,40145,0,0,11,5,0,wake,4,11,7211,,,,,wake,Lantern bursts,9,5.1
+revenant,40,5,rounds,3,alternate,clear,26.4,1520.64,40145,0,0,11,4,0,wake,4,9,5989,,,,,wake,Lantern bursts,9,4.967
+revenant,40,5,rounds,1,signature+3,clear,25.867,1552,40145,0,0,11,5,1,parallax,4,7,3187,wake,3,8,4750,parallax,Eclipses,2,10.667
+revenant,40,5,rounds,2,signature+3,clear,21.167,1896.61,40145,0,0,11,3,0,parallax,4,6,6209,wake,3,5,2377,parallax,Eclipses,3,8.333
+revenant,40,5,rounds,3,signature+3,clear,27.633,1452.77,40145,0,0,11,4,0,parallax,4,6,2412,wake,3,7,3263,parallax,Eclipses,1,26.033
+revenant,40,5,rounds,1,alternate+3,clear,27.467,1461.59,40145,0,0,11,5,0,parallax,3,9,2521,wake,4,10,4339,wake,Lantern bursts,9,5.067
+revenant,40,5,rounds,2,alternate+3,clear,26.133,1536.16,40145,0,0,11,5,0,parallax,3,10,3628,wake,4,10,4770,wake,Lantern bursts,9,5.067
+revenant,40,5,rounds,3,alternate+3,clear,26.067,1540.09,40145,0,0,11,4,0,parallax,3,8,3301,wake,4,8,4572,wake,Lantern bursts,8,5.033
+gaoler,40,5,rounds,1,standard,clear,26.6,1509.21,40145,0,0,11,0,0,,,,,,,,,,,,
+gaoler,40,5,rounds,2,standard,clear,26.3,1526.43,40145,0,0,11,0,0,,,,,,,,,,,,
+gaoler,40,5,rounds,3,standard,clear,27.5,1459.82,40145,0,0,11,0,0,,,,,,,,,,,,
+gaoler,40,5,rounds,1,signature,clear,23.233,1727.91,40145,0,0,11,0,0,turnkey,4,14,1785,,,,,turnkey,Lock bursts,3,9.567
+gaoler,40,5,rounds,2,signature,clear,28.267,1420.22,40145,0,0,11,0,0,turnkey,4,20,3007,,,,,turnkey,Lock bursts,4,1.867
+gaoler,40,5,rounds,3,signature,clear,25.7,1562.06,40145,0,0,11,0,0,turnkey,4,13,1136,,,,,turnkey,Lock bursts,1,24.367
+gaoler,40,5,rounds,1,alternate,clear,23.567,1703.47,40145,0,0,11,0,0,portcullis,4,15,2976,,,,,portcullis,Aimed gates,15,2.533
+gaoler,40,5,rounds,2,alternate,clear,25.967,1546.02,40145,0,0,11,0,0,portcullis,4,20,3171,,,,,portcullis,Aimed gates,20,2.467
+gaoler,40,5,rounds,3,alternate,clear,21.7,1850,40145,0,0,11,0,0,portcullis,4,14,3451,,,,,portcullis,Aimed gates,14,2.533
+gaoler,40,5,rounds,1,signature+3,clear,24.933,1610.09,40145,0,0,11,0,0,turnkey,4,14,1838,portcullis,3,15,1566,turnkey,Lock bursts,3,6.2
+gaoler,40,5,rounds,2,signature+3,clear,28.133,1426.95,40145,0,0,11,0,0,turnkey,4,13,2487,portcullis,3,15,1173,turnkey,Lock bursts,3,1.867
+gaoler,40,5,rounds,3,signature+3,clear,23.233,1727.91,40145,0,0,11,0,0,turnkey,4,9,1171,portcullis,3,11,646,turnkey,Lock bursts,1,9.467
+gaoler,40,5,rounds,1,alternate+3,clear,21.1,1902.61,40145,0,0,11,0,0,turnkey,3,12,1121,portcullis,4,10,2302,portcullis,Aimed gates,10,2.5
+gaoler,40,5,rounds,2,alternate+3,clear,22.233,1805.62,40145,0,0,11,0,0,turnkey,3,10,376,portcullis,4,11,2986,portcullis,Aimed gates,11,2.467
+gaoler,40,5,rounds,3,alternate+3,clear,22,1824.77,40145,0,0,11,0,0,turnkey,3,9,1135,portcullis,4,10,1577,portcullis,Aimed gates,10,2.633
+marksman,40,5,rounds,1,standard,clear,27.8,1444.06,40145,0,0,11,0,0,,,,,,,,,,,,
+marksman,40,5,rounds,2,standard,clear,25.3,1586.76,40145,0,0,11,0,0,,,,,,,,,,,,
+marksman,40,5,rounds,3,standard,clear,26,1544.04,40145,0,0,11,0,0,,,,,,,,,,,,
+marksman,40,5,rounds,1,signature,clear,24.267,1654.33,40145,0,0,11,0,0,noonglass,4,6,258,,,,,noonglass,Second arrows,3,9.233
+marksman,40,5,rounds,2,signature,clear,24.7,1625.3,40145,0,0,11,0,0,noonglass,4,9,952,,,,,noonglass,Second arrows,4,13
+marksman,40,5,rounds,3,signature,clear,24.1,1665.77,40145,0,0,11,0,0,noonglass,4,12,1250,,,,,noonglass,Second arrows,6,4.933
+marksman,40,5,rounds,1,alternate,clear,24.2,1658.88,40145,0,0,11,0,0,foxfire,4,9,711,,,,,foxfire,Two-spark criticals,9,2.733
+marksman,40,5,rounds,2,alternate,clear,22.667,1771.1,40145,0,0,11,0,0,foxfire,4,9,702,,,,,foxfire,Two-spark criticals,9,2.433
+marksman,40,5,rounds,3,alternate,clear,24.7,1625.3,40145,0,0,11,0,0,foxfire,4,10,1036,,,,,foxfire,Two-spark criticals,10,2.467
+marksman,40,5,rounds,1,signature+3,clear,27.5,1459.82,40145,0,0,11,0,0,noonglass,4,6,769,foxfire,3,1,255,noonglass,Second arrows,3,9.233
+marksman,40,5,rounds,2,signature+3,clear,23.767,1689.13,40145,0,0,11,0,0,noonglass,4,9,1186,foxfire,3,1,169,noonglass,Second arrows,4,4.8
+marksman,40,5,rounds,3,signature+3,clear,24.567,1634.12,40145,0,0,11,0,0,noonglass,4,10,851,foxfire,3,1,136,noonglass,Second arrows,5,9.267
+marksman,40,5,rounds,1,alternate+3,clear,25.1,1599.4,40145,0,0,11,0,0,noonglass,3,2,65,foxfire,4,5,579,foxfire,Two-spark criticals,4,13.633
+marksman,40,5,rounds,2,alternate+3,clear,26.467,1516.81,40145,0,0,11,0,0,noonglass,3,2,0,foxfire,4,8,1235,foxfire,Two-spark criticals,8,8.333
+marksman,40,5,rounds,3,alternate+3,clear,28.967,1385.9,40145,0,0,11,0,0,noonglass,3,2,64,foxfire,4,5,519,foxfire,Two-spark criticals,4,14.567
+falconer,40,5,rounds,1,standard,clear,36.1,1112.05,40145,0,0,11,0,0,,,,,,,,,,,,
+falconer,40,5,rounds,2,standard,clear,45.333,885.55,40145,0,0,11,0,0,,,,,,,,,,,,
+falconer,40,5,rounds,3,standard,clear,38.2,1050.92,40145,0,0,11,0,0,,,,,,,,,,,,
+falconer,40,5,rounds,1,signature,clear,38.167,1051.83,40145,0,0,11,0,0,eyrie,4,8,1776,,,,,eyrie,Extra birds launched,16,3.867
+falconer,40,5,rounds,2,signature,clear,33.733,1190.07,40145,0,0,11,0,0,eyrie,4,5,893,,,,,eyrie,Extra birds launched,10,4.3
+falconer,40,5,rounds,3,signature,clear,29.4,1365.48,40145,0,0,11,0,0,eyrie,4,3,477,,,,,eyrie,Extra birds launched,6,4.6
+falconer,40,5,rounds,1,alternate,clear,34.8,1153.59,40145,0,0,11,0,0,mews,4,25,1922,,,,,mews,Perch summons,8,2.9
+falconer,40,5,rounds,2,alternate,clear,29.933,1297.72,38845,0,0,11,0,0,mews,4,16,1041,,,,,mews,Perch summons,6,3.6
+falconer,40,5,rounds,3,alternate,clear,30.967,1296.39,40145,0,0,11,0,0,mews,4,17,1185,,,,,mews,Perch summons,7,2.867
+falconer,40,5,rounds,1,signature+3,clear,29,1384.31,40145,0,0,11,0,0,eyrie,4,2,878,mews,3,18,1470,eyrie,Extra birds launched,4,3.9
+falconer,40,5,rounds,2,signature+3,clear,32.5,1235.23,40145,0,0,11,0,0,eyrie,4,4,899,mews,3,19,1957,eyrie,Extra birds launched,8,4.867
+falconer,40,5,rounds,3,signature+3,clear,32.767,1225.18,40145,0,0,11,0,0,eyrie,4,4,1496,mews,3,20,1657,eyrie,Extra birds launched,8,4.233
+falconer,40,5,rounds,1,alternate+3,clear,30.267,1326.38,40145,0,0,11,0,0,eyrie,3,7,444,mews,4,19,1664,mews,Perch summons,8,2.8
+falconer,40,5,rounds,2,alternate+3,clear,31.033,1293.61,40145,0,0,11,0,0,eyrie,3,8,919,mews,4,17,1075,mews,Perch summons,9,2.9
+falconer,40,5,rounds,3,alternate+3,clear,31.967,1255.84,40145,0,0,11,0,0,eyrie,3,7,911,mews,4,18,1239,mews,Perch summons,8,2.833
+cantor,40,5,rounds,1,standard,clear,37.467,1071.49,40145,0,148,11,0,0,,,,,,,,,,,,
+cantor,40,5,rounds,2,standard,clear,38.733,1036.45,40145,0,148,11,0,0,,,,,,,,,,,,
+cantor,40,5,rounds,3,standard,clear,32.5,1235.23,40145,0,148,11,0,0,,,,,,,,,,,,
+cantor,40,5,rounds,1,signature,clear,35.733,1094.47,39109,0,141.75,11,0,0,belfry,4,24,3953,,,,,belfry,Double chimes,8,3.967
+cantor,40,5,rounds,2,signature,clear,33.533,1197.17,40145,0,141.75,11,0,0,belfry,4,23,5015,,,,,belfry,Double chimes,7,4.533
+cantor,40,5,rounds,3,signature,clear,35.467,1131.91,40145,0,141.75,11,0,0,belfry,4,24,5167,,,,,belfry,Double chimes,8,4.5
+cantor,40,5,rounds,1,alternate,clear,27.1,1481.37,40145,0,227.06999999999994,11,13,0,wayfarer,4,17,3557,,,,,wayfarer,Singers sent by moving,17,2.1
+cantor,40,5,rounds,2,alternate,clear,30.5,1316.23,40145,0,175.45590428159926,11,14,0,wayfarer,4,18,4513,,,,,wayfarer,Singers sent by moving,18,2.033
+cantor,40,5,rounds,3,alternate,clear,28,1433.75,40145,0,258.93155312639965,11,11,0,wayfarer,4,16,4219,,,,,wayfarer,Singers sent by moving,16,2.167
+cantor,40,5,rounds,1,signature+3,clear,30.967,1296.39,40145,0,141.75,11,0,0,belfry,4,20,3842,wayfarer,3,9,1409,belfry,Double chimes,6,4.733
+cantor,40,5,rounds,2,signature+3,clear,39.033,1028.48,40145,0,141.75,11,0,0,belfry,4,26,5567,wayfarer,3,11,1718,belfry,Double chimes,8,5.033
+cantor,40,5,rounds,3,signature+3,clear,33.3,1205.56,40145,0,141.75,11,0,0,belfry,4,24,4686,wayfarer,3,9,1194,belfry,Double chimes,8,4.4
+cantor,40,5,rounds,1,alternate+3,clear,28.767,1395.54,40145,0,260.48315633493775,11,12,0,belfry,3,16,2035,wayfarer,4,16,3658,wayfarer,Singers sent by moving,16,2.067
+cantor,40,5,rounds,2,alternate+3,clear,27.433,1463.37,40145,0,258.87180856319964,11,12,0,belfry,3,16,1944,wayfarer,4,16,3728,wayfarer,Singers sent by moving,16,1.967
+cantor,40,5,rounds,3,alternate+3,clear,29.067,1381.14,40145,0,231.25658858667066,11,14,0,belfry,3,19,2526,wayfarer,4,19,4602,wayfarer,Singers sent by moving,19,2.067
+martyr,40,5,rounds,1,standard,clear,29.3,1341.54,39307,0,836.693791596804,11,0,0,,,,,,,,,,,,
+martyr,40,5,rounds,2,standard,clear,28.233,1421.9,40145,0,729.5432230592025,11,0,0,,,,,,,,,,,,
+martyr,40,5,rounds,3,standard,clear,28.2,1423.58,40145,0,675.75,11,0,0,,,,,,,,,,,,
+martyr,40,5,rounds,1,signature,clear,24.3,1628.97,39584,0,675.75,11,0,0,bloodglass,4,6,6127,,,,,bloodglass,Shards recalled,6,2.033
+martyr,40,5,rounds,2,signature,clear,22.167,1811.05,40145,0,675.75,11,0,0,bloodglass,4,6,4902,,,,,bloodglass,Shards recalled,5,1.967
+martyr,40,5,rounds,3,signature,clear,27.5,1459.82,40145,0,884.9768956906702,11,0,0,bloodglass,4,8,5085,,,,,bloodglass,Shards recalled,7,1.967
+martyr,40,5,rounds,1,alternate,clear,22.533,1781.58,40145,0,807.4578985638354,11,7,0,pyre,4,7,8262,,,,,pyre,Landing blasts,7,1.8
+martyr,40,5,rounds,2,alternate,clear,22.5,1784.22,40145,0,844.2875875285328,11,7,0,pyre,4,7,8127,,,,,pyre,Landing blasts,7,1.767
+martyr,40,5,rounds,3,alternate,clear,24.2,1658.88,40145,0,845.5159820697595,11,8,0,pyre,4,8,9016,,,,,pyre,Landing blasts,8,1.8
+martyr,40,5,rounds,1,signature+3,clear,23.133,1735.37,40145,0,724.0699846933322,11,6,1,bloodglass,4,6,7247,pyre,3,6,1881,bloodglass,Shards recalled,6,2.5
+martyr,40,5,rounds,2,signature+3,clear,24.833,1616.58,40145,0,637.9966342570675,11,6,0,bloodglass,4,6,4802,pyre,3,6,2746,bloodglass,Shards recalled,6,2.567
+martyr,40,5,rounds,3,signature+3,clear,30.733,1202.83,36967,0,738.3583861653315,11,7,0,bloodglass,4,6,5784,pyre,3,7,1955,bloodglass,Shards recalled,6,2.533
+martyr,40,5,rounds,1,alternate+3,clear,23.967,1675.03,40145,0,803.3441694045849,11,7,0,bloodglass,3,7,3431,pyre,4,7,6174,pyre,Landing blasts,7,1.8
+martyr,40,5,rounds,2,alternate+3,clear,22.167,1811.05,40145,0,793.9027758045853,11,7,0,bloodglass,3,7,2586,pyre,4,7,7872,pyre,Landing blasts,7,1.8
+martyr,40,5,rounds,3,alternate+3,clear,23.633,1614.58,38158,0,847.518120823468,11,7,0,bloodglass,3,7,2601,pyre,4,7,6017,pyre,Landing blasts,7,1.8
+inquisitor,40,5,rounds,1,standard,clear,26.733,1501.68,40145,0,114,11,0,0,,,,,,,,,,,,
+inquisitor,40,5,rounds,2,standard,clear,23.533,1705.88,40145,0,114,11,0,0,,,,,,,,,,,,
+inquisitor,40,5,rounds,3,standard,clear,28.567,1405.31,40145,0,122,11,0,0,,,,,,,,,,,,
+inquisitor,40,5,rounds,1,signature,clear,24.9,1488.84,37072,0,96,11,0,0,censure,4,6,5672,,,,,censure,Greatswords,5,4.233
+inquisitor,40,5,rounds,2,signature,clear,23.367,1718.05,40145,0,104,11,0,0,censure,4,7,7009,,,,,censure,Greatswords,5,4.167
+inquisitor,40,5,rounds,3,signature,clear,22.4,1792.19,40145,0,100,11,0,0,censure,4,6,3786,,,,,censure,Greatswords,3,4.2
+inquisitor,40,5,rounds,1,alternate,clear,25.667,1564.09,40145,0,86,11,0,0,blackmail,4,17,6096,,,,,blackmail,Sentences by rite,6,1.433
+inquisitor,40,5,rounds,2,alternate,clear,26.167,1534.2,40145,0,76,11,0,0,blackmail,4,17,7329,,,,,blackmail,Sentences by rite,8,1.4
+inquisitor,40,5,rounds,3,alternate,clear,26,1544.04,40145,0,46,11,0,0,blackmail,4,17,6010,,,,,blackmail,Sentences by rite,8,1.433
+inquisitor,40,5,rounds,1,signature+3,clear,25.567,1570.21,40145,0,100,11,0,0,censure,4,8,4450,blackmail,3,19,3084,censure,Greatswords,4,4.333
+inquisitor,40,5,rounds,2,signature+3,clear,24.067,1668.07,40145,0,108,11,0,0,censure,4,8,3099,blackmail,3,23,3206,censure,Greatswords,5,4.2
+inquisitor,40,5,rounds,3,signature+3,clear,21.7,1850,40145,0,100,11,0,0,censure,4,8,3511,blackmail,3,16,2868,censure,Greatswords,4,4.767
+inquisitor,40,5,rounds,1,alternate+3,clear,19.633,2044.74,40145,0,46,11,0,0,censure,3,7,4741,blackmail,4,15,6811,blackmail,Sentences by rite,7,1.433
+inquisitor,40,5,rounds,2,alternate+3,clear,20.733,1936.25,40145,0,48,11,0,0,censure,3,7,3650,blackmail,4,13,5435,blackmail,Sentences by rite,7,1.4
+inquisitor,40,5,rounds,3,alternate+3,clear,24.5,1538.57,37695,0,54,11,0,0,censure,3,5,2306,blackmail,4,11,4130,blackmail,Sentences by rite,5,1.433
+castellan,8,3,pascal,1,standard,clear,46.467,370.16,17200,0,0,0,15,15,,,,,,,,,,,,
+castellan,8,3,pascal,2,standard,clear,49.133,350.07,17200,0,0,0,15,15,,,,,,,,,,,,
+castellan,8,3,pascal,3,standard,clear,43.967,391.21,17200,0,0,0,13,13,,,,,,,,,,,,
+castellan,8,3,pascal,1,signature,clear,36.2,475.14,17200,0,0,0,10,10,sunkeep,4,11,1053,,,,,sunkeep,Piercing bolts,9,10.5
+castellan,8,3,pascal,2,signature,clear,39.3,437.66,17200,0,0,0,12,12,sunkeep,4,13,1329,,,,,sunkeep,Piercing bolts,11,8.467
+castellan,8,3,pascal,3,signature,clear,39.267,438.03,17200,0,0,0,11,11,sunkeep,4,11,964,,,,,sunkeep,Piercing bolts,8,14.533
+castellan,8,3,pascal,1,alternate,clear,34.8,494.25,17200,0,0,0,10,9,breach,4,10,4039,,,,,breach,Lance blasts,10,4.067
+castellan,8,3,pascal,2,alternate,clear,37.167,462.78,17200,0,0,0,12,11,breach,4,12,4117,,,,,breach,Lance blasts,11,4.1
+castellan,8,3,pascal,3,alternate,clear,35.733,481.34,17200,0,0,0,10,9,breach,4,10,3276,,,,,breach,Lance blasts,9,4.067
+castellan,8,3,pascal,1,signature+3,clear,25.967,662.39,17200,0,0,0,8,7,sunkeep,4,9,2390,breach,3,8,770,sunkeep,Piercing bolts,8,6.667
+castellan,8,3,pascal,2,signature+3,clear,34.067,504.89,17200,0,0,0,10,8,sunkeep,4,11,2035,breach,3,10,1081,sunkeep,Piercing bolts,10,6.667
+castellan,8,3,pascal,3,signature+3,clear,30.167,570.17,17200,0,0,0,9,8,sunkeep,4,10,1649,breach,3,9,691,sunkeep,Piercing bolts,8,6.667
+castellan,8,3,pascal,1,alternate+3,clear,34.733,495.2,17200,0,0,0,9,8,sunkeep,3,9,0,breach,4,9,3489,breach,Lance blasts,9,4.067
+castellan,8,3,pascal,2,alternate+3,clear,36,477.78,17200,0,0,0,11,10,sunkeep,3,10,0,breach,4,10,4106,breach,Lance blasts,10,4.1
+castellan,8,3,pascal,3,alternate+3,clear,30.067,572.06,17200,0,0,0,10,8,sunkeep,3,9,0,breach,4,9,3990,breach,Lance blasts,9,4.067
+bloodletter,8,3,pascal,1,standard,time,55.033,220.68,12145,0,0,0,16,15,,,,,,,,,,,,
+bloodletter,8,3,pascal,2,standard,time,55.033,291.01,16015,0,0,0,16,16,,,,,,,,,,,,
+bloodletter,8,3,pascal,3,standard,time,55.033,265.15,14592,0,0,0,16,16,,,,,,,,,,,,
+bloodletter,8,3,pascal,1,signature,time,55.033,288.03,15851,0,0,0,16,15,roseglass,4,15,2220,,,,,roseglass,Second blooms,15,6.567
+bloodletter,8,3,pascal,2,signature,clear,47.5,362.11,17200,0,0,0,14,13,roseglass,4,16,2764,,,,,roseglass,Second blooms,15,6.533
+bloodletter,8,3,pascal,3,signature,clear,51.333,335.06,17200,0,0,0,15,15,roseglass,4,16,2321,,,,,roseglass,Second blooms,16,6.4
+bloodletter,8,3,pascal,1,alternate,clear,45.5,378.02,17200,0,0,0,13,13,loom,4,24,972,,,,,loom,Sword harvests,24,2.433
+bloodletter,8,3,pascal,2,alternate,clear,40.467,425.04,17200,0,0,0,11,11,loom,4,23,921,,,,,loom,Sword harvests,23,2.433
+bloodletter,8,3,pascal,3,alternate,clear,49.933,344.46,17200,0,0,0,15,15,loom,4,25,886,,,,,loom,Sword harvests,25,2.467
+bloodletter,8,3,pascal,1,signature+3,clear,54.867,313.49,17200,0,0,0,15,15,roseglass,4,18,2541,loom,3,19,590,roseglass,Second blooms,17,6.567
+bloodletter,8,3,pascal,2,signature+3,clear,52.633,326.79,17200,0,0,0,16,16,roseglass,4,18,2709,loom,3,19,712,roseglass,Second blooms,17,6.567
+bloodletter,8,3,pascal,3,signature+3,clear,50.6,339.92,17200,0,0,0,14,14,roseglass,4,17,2303,loom,3,19,681,roseglass,Second blooms,17,6.433
+bloodletter,8,3,pascal,1,alternate+3,time,55.033,286.66,15776,0,0,0,17,16,roseglass,3,21,1030,loom,4,21,749,loom,Sword harvests,21,2.433
+bloodletter,8,3,pascal,2,alternate+3,time,55.033,288.23,15862,0,0,0,18,17,roseglass,3,18,950,loom,4,19,658,loom,Sword harvests,19,2.433
+bloodletter,8,3,pascal,3,alternate+3,time,55.033,249.85,13750,0,0,0,17,16,roseglass,3,17,774,loom,4,17,560,loom,Sword harvests,17,2.467
+revenant,8,3,pascal,1,standard,clear,51.967,330.98,17200,0,0,0,22,9,,,,,,,,,,,,
+revenant,8,3,pascal,2,standard,clear,52.8,325.76,17200,0,0,0,24,11,,,,,,,,,,,,
+revenant,8,3,pascal,3,standard,time,55.033,309.03,17007,0,0,0,24,12,,,,,,,,,,,,
+revenant,8,3,pascal,1,signature,clear,48.5,354.64,17200,0,0,0,20,11,parallax,4,23,3031,,,,,parallax,Eclipses,11,4.133
+revenant,8,3,pascal,2,signature,clear,47.067,365.44,17200,0,0,0,18,10,parallax,4,24,3215,,,,,parallax,Eclipses,11,4.1
+revenant,8,3,pascal,3,signature,clear,34.5,498.55,17200,0,0,0,14,5,parallax,4,18,3744,,,,,parallax,Eclipses,9,4.233
+revenant,8,3,pascal,1,alternate,clear,38.533,446.37,17200,0,0,0,14,8,wake,4,18,3785,,,,,wake,Lantern bursts,17,3.967
+revenant,8,3,pascal,2,alternate,clear,36.2,475.14,17200,0,0,0,13,7,wake,4,16,3264,,,,,wake,Lantern bursts,14,4
+revenant,8,3,pascal,3,alternate,clear,38.267,449.48,17200,0,0,0,14,8,wake,4,17,3314,,,,,wake,Lantern bursts,15,3.967
+revenant,8,3,pascal,1,signature+3,clear,47.533,361.85,17200,0,0,0,15,6,parallax,4,16,2417,wake,3,20,2059,parallax,Eclipses,7,4.733
+revenant,8,3,pascal,2,signature+3,clear,35.033,490.96,17200,0,0,0,11,6,parallax,4,12,2782,wake,3,15,1752,parallax,Eclipses,6,4.767
+revenant,8,3,pascal,3,signature+3,clear,47.9,359.08,17200,0,0,0,18,9,parallax,4,16,2614,wake,3,23,2462,parallax,Eclipses,8,4.733
+revenant,8,3,pascal,1,alternate+3,clear,37.867,454.23,17200,0,0,0,14,7,parallax,3,16,1160,wake,4,16,2977,wake,Lantern bursts,14,3.967
+revenant,8,3,pascal,2,alternate+3,clear,38.667,444.83,17200,0,0,0,14,7,parallax,3,18,1287,wake,4,18,3110,wake,Lantern bursts,15,3.967
+revenant,8,3,pascal,3,alternate+3,clear,37.967,453.03,17200,0,0,0,17,9,parallax,3,17,1155,wake,4,17,3068,wake,Lantern bursts,14,4.033
+gaoler,8,3,pascal,1,standard,clear,31.167,551.87,17200,0,0,0,10,8,,,,,,,,,,,,
+gaoler,8,3,pascal,2,standard,clear,33,521.21,17200,0,0,0,11,9,,,,,,,,,,,,
+gaoler,8,3,pascal,3,standard,clear,35.133,489.56,17200,0,0,0,11,10,,,,,,,,,,,,
+gaoler,8,3,pascal,1,signature,clear,30.167,570.17,17200,0,0,0,9,7,turnkey,4,25,1682,,,,,turnkey,Lock bursts,6,4.733
+gaoler,8,3,pascal,2,signature,clear,28.3,607.77,17200,0,0,0,7,6,turnkey,4,28,2173,,,,,turnkey,Lock bursts,8,4.7
+gaoler,8,3,pascal,3,signature,clear,30.467,564.55,17200,0,0,0,9,8,turnkey,4,23,1441,,,,,turnkey,Lock bursts,7,4.667
+gaoler,8,3,pascal,1,alternate,clear,24.733,695.42,17200,0,0,0,8,7,portcullis,4,17,1377,,,,,portcullis,Aimed gates,17,2.3
+gaoler,8,3,pascal,2,alternate,clear,24.1,713.69,17200,0,0,0,8,7,portcullis,4,17,997,,,,,portcullis,Aimed gates,17,2.3
+gaoler,8,3,pascal,3,alternate,clear,23.333,737.14,17200,0,0,0,9,7,portcullis,4,14,954,,,,,portcullis,Aimed gates,14,2.3
+gaoler,8,3,pascal,1,signature+3,clear,27.933,615.75,17200,0,0,0,9,5,turnkey,4,23,1714,portcullis,3,17,188,turnkey,Lock bursts,6,4.7
+gaoler,8,3,pascal,2,signature+3,clear,30.6,562.09,17200,0,0,0,10,8,turnkey,4,23,1570,portcullis,3,18,447,turnkey,Lock bursts,5,4.7
+gaoler,8,3,pascal,3,signature+3,clear,29.5,583.05,17200,0,0,0,9,7,turnkey,4,24,1712,portcullis,3,16,342,turnkey,Lock bursts,7,4.767
+gaoler,8,3,pascal,1,alternate+3,clear,26.333,653.16,17200,0,0,0,7,5,turnkey,3,15,543,portcullis,4,15,759,portcullis,Aimed gates,15,2.633
+gaoler,8,3,pascal,2,alternate+3,clear,23.667,726.76,17200,0,0,0,7,6,turnkey,3,20,841,portcullis,4,14,799,portcullis,Aimed gates,14,2.633
+gaoler,8,3,pascal,3,alternate+3,clear,23.3,738.2,17200,0,0,0,7,6,turnkey,3,19,998,portcullis,4,14,797,portcullis,Aimed gates,14,2.633
+marksman,8,3,pascal,1,standard,clear,23.8,722.69,17200,0,0,0,7,4,,,,,,,,,,,,
+marksman,8,3,pascal,2,standard,clear,26.533,648.24,17200,0,0,0,8,6,,,,,,,,,,,,
+marksman,8,3,pascal,3,standard,clear,27.7,620.94,17200,0,0,0,8,6,,,,,,,,,,,,
+marksman,8,3,pascal,1,signature,clear,22.7,757.71,17200,0,0,0,7,6,noonglass,4,12,663,,,,,noonglass,Second arrows,4,2.9
+marksman,8,3,pascal,2,signature,clear,23.967,717.66,17200,0,0,0,8,7,noonglass,4,11,761,,,,,noonglass,Second arrows,5,3.033
+marksman,8,3,pascal,3,signature,clear,22.667,758.82,17200,0,0,0,7,6,noonglass,4,11,697,,,,,noonglass,Second arrows,5,3
+marksman,8,3,pascal,1,alternate,clear,27.7,620.94,17200,0,0,0,9,9,foxfire,4,12,567,,,,,foxfire,Two-spark criticals,9,6.4
+marksman,8,3,pascal,2,alternate,clear,28.4,605.63,17200,0,0,0,8,8,foxfire,4,11,637,,,,,foxfire,Two-spark criticals,10,6.4
+marksman,8,3,pascal,3,alternate,clear,27.867,617.22,17200,0,0,0,7,7,foxfire,4,11,542,,,,,foxfire,Two-spark criticals,7,6.4
+marksman,8,3,pascal,1,signature+3,clear,28.6,601.4,17200,0,0,0,8,6,noonglass,4,9,616,foxfire,3,1,134,noonglass,Second arrows,4,2.867
+marksman,8,3,pascal,2,signature+3,clear,33.733,509.88,17200,0,0,0,9,7,noonglass,4,12,693,foxfire,3,1,124,noonglass,Second arrows,6,3.033
+marksman,8,3,pascal,3,signature+3,clear,25.2,682.54,17200,0,0,0,6,5,noonglass,4,12,821,foxfire,3,1,120,noonglass,Second arrows,6,2.967
+marksman,8,3,pascal,1,alternate+3,clear,26.5,649.06,17200,0,0,0,7,6,noonglass,3,2,23,foxfire,4,10,557,foxfire,Two-spark criticals,9,6.067
+marksman,8,3,pascal,2,alternate+3,clear,22.333,770.15,17200,0,0,0,5,4,noonglass,3,2,23,foxfire,4,10,621,foxfire,Two-spark criticals,8,5.733
+marksman,8,3,pascal,3,alternate+3,clear,27.233,631.58,17200,0,0,0,7,6,noonglass,3,2,21,foxfire,4,11,567,foxfire,Two-spark criticals,10,5.867
+falconer,8,3,pascal,1,standard,time,55.033,273.98,15078,0,0,0,18,17,,,,,,,,,,,,
+falconer,8,3,pascal,2,standard,time,55.033,297.53,16374,0,0,0,16,16,,,,,,,,,,,,
+falconer,8,3,pascal,3,standard,clear,50.567,340.15,17200,0,0,0,16,15,,,,,,,,,,,,
+falconer,8,3,pascal,1,signature,clear,51.5,333.98,17200,0,0,0,16,16,eyrie,4,11,965,,,,,eyrie,Extra birds launched,18,2.733
+falconer,8,3,pascal,2,signature,clear,46.1,373.1,17200,0,0,0,15,15,eyrie,4,12,1170,,,,,eyrie,Extra birds launched,22,3.233
+falconer,8,3,pascal,3,signature,clear,53.167,323.51,17200,0,0,0,15,15,eyrie,4,10,897,,,,,eyrie,Extra birds launched,18,3.1
+falconer,8,3,pascal,1,alternate,clear,49.033,350.78,17200,0,0,0,16,16,mews,4,29,1065,,,,,mews,Perch summons,13,4.733
+falconer,8,3,pascal,2,alternate,clear,47.7,360.59,17200,0,0,0,14,13,mews,4,28,841,,,,,mews,Perch summons,14,4.867
+falconer,8,3,pascal,3,alternate,clear,41.733,412.14,17200,0,0,0,13,13,mews,4,25,972,,,,,mews,Perch summons,10,4.933
+falconer,8,3,pascal,1,signature+3,clear,50.467,340.82,17200,0,0,0,13,13,eyrie,4,8,796,mews,3,28,1035,eyrie,Extra birds launched,16,2.733
+falconer,8,3,pascal,2,signature+3,clear,38.733,444.06,17200,0,0,0,11,11,eyrie,4,5,483,mews,3,23,833,eyrie,Extra birds launched,10,3.233
+falconer,8,3,pascal,3,signature+3,clear,45.467,378.3,17200,0,0,0,13,13,eyrie,4,6,448,mews,3,29,1086,eyrie,Extra birds launched,10,3.1
+falconer,8,3,pascal,1,alternate+3,clear,49.4,348.18,17200,0,0,0,15,15,eyrie,3,10,426,mews,4,30,909,mews,Perch summons,10,4.7
+falconer,8,3,pascal,2,alternate+3,clear,48.733,352.94,17200,0,0,0,16,15,eyrie,3,12,366,mews,4,26,835,mews,Perch summons,12,4.967
+falconer,8,3,pascal,3,alternate+3,clear,54.8,313.87,17200,0,0,0,17,15,eyrie,3,14,389,mews,4,31,1126,mews,Perch summons,15,6.667
+cantor,8,3,pascal,1,standard,time,55.033,225.45,12407,0,0,0,13,13,,,,,,,,,,,,
+cantor,8,3,pascal,2,standard,clear,53.167,323.51,17200,0,0,0,17,17,,,,,,,,,,,,
+cantor,8,3,pascal,3,standard,time,55.033,251.14,13821,0,0,0,14,14,,,,,,,,,,,,
+cantor,8,3,pascal,1,signature,time,55.033,304.6,16763,0,39.46376149202143,0,15,15,belfry,4,30,2369,,,,,belfry,Double chimes,10,4.9
+cantor,8,3,pascal,2,signature,clear,51.9,331.41,17200,0,36.25933352747833,0,15,15,belfry,4,27,2404,,,,,belfry,Double chimes,8,7.4
+cantor,8,3,pascal,3,signature,clear,54.5,315.6,17200,0,37.54023888314444,0,17,17,belfry,4,27,2043,,,,,belfry,Double chimes,9,5.167
+cantor,8,3,pascal,1,alternate,time,55.033,302.33,16638,0,140.5000000000001,0,28,10,wayfarer,4,28,2346,,,,,wayfarer,Singers sent by moving,28,2.533
+cantor,8,3,pascal,2,alternate,clear,50.833,338.36,17200,0,196.70000000000016,0,27,13,wayfarer,4,28,2113,,,,,wayfarer,Singers sent by moving,28,2.533
+cantor,8,3,pascal,3,alternate,time,55.033,262.8,14463,0,196.70000000000016,0,26,9,wayfarer,4,28,2058,,,,,wayfarer,Singers sent by moving,28,2.567
+cantor,8,3,pascal,1,signature+3,clear,45.167,380.81,17200,0,31.095804498543117,0,14,12,belfry,4,26,2108,wayfarer,3,9,710,belfry,Double chimes,8,4.167
+cantor,8,3,pascal,2,signature+3,clear,45.367,379.13,17200,0,31.199086234529318,0,15,13,belfry,4,25,2364,wayfarer,3,9,716,belfry,Double chimes,8,7.833
+cantor,8,3,pascal,3,signature+3,clear,41.567,413.79,17200,0,29.31782449322236,0,11,9,belfry,4,25,2701,wayfarer,3,8,436,belfry,Double chimes,8,7.567
+cantor,8,3,pascal,1,alternate+3,time,55.033,308.65,16986,0,98.4912087871952,0,28,12,belfry,3,28,1462,wayfarer,4,28,2718,wayfarer,Singers sent by moving,28,2.433
+cantor,8,3,pascal,2,alternate+3,clear,49.1,350.31,17200,0,92.80328529011607,0,27,11,belfry,3,27,1287,wayfarer,4,27,2362,wayfarer,Singers sent by moving,27,2.433
+cantor,8,3,pascal,3,alternate+3,clear,49.467,347.71,17200,0,92.91871514312933,0,28,11,belfry,3,28,1250,wayfarer,4,28,2279,wayfarer,Singers sent by moving,28,2.433
+martyr,8,3,pascal,1,standard,time,55.033,289.99,15959,0,339.6448805933191,0,16,16,,,,,,,,,,,,
+martyr,8,3,pascal,2,standard,time,55.033,232,12768,0,331.69736373544373,0,17,17,,,,,,,,,,,,
+martyr,8,3,pascal,3,standard,time,55.033,304.23,16743,0,335.95956471893146,0,18,17,,,,,,,,,,,,
+martyr,8,3,pascal,1,signature,clear,46,373.91,17200,0,280.1961249425238,0,14,14,bloodglass,4,9,2044,,,,,bloodglass,Shards recalled,9,16.5
+martyr,8,3,pascal,2,signature,time,55.033,294.64,16215,0,328.8044239837834,0,15,15,bloodglass,4,9,1665,,,,,bloodglass,Shards recalled,8,11.333
+martyr,8,3,pascal,3,signature,time,55.033,208.66,11483,0,343.96778249232096,0,14,14,bloodglass,4,8,1195,,,,,bloodglass,Shards recalled,8,16.567
+martyr,8,3,pascal,1,alternate,clear,48.8,352.46,17200,0,347.5014436344973,0,22,10,pyre,4,16,3645,,,,,pyre,Landing blasts,16,1.933
+martyr,8,3,pascal,2,alternate,clear,47.567,361.6,17200,0,329.60099106077234,0,24,12,pyre,4,14,3366,,,,,pyre,Landing blasts,14,2
+martyr,8,3,pascal,3,alternate,time,55.033,268.73,14789,0,549.5736106100267,0,24,11,pyre,4,17,3019,,,,,pyre,Landing blasts,17,1.967
+martyr,8,3,pascal,1,signature+3,clear,47.6,361.34,17200,0,306.62021154986377,0,21,12,bloodglass,4,13,2319,pyre,3,8,392,bloodglass,Shards recalled,12,2.667
+martyr,8,3,pascal,2,signature+3,clear,43.667,393.89,17200,0,265.5747311358289,0,18,11,bloodglass,4,13,3380,pyre,3,9,610,bloodglass,Shards recalled,12,2.767
+martyr,8,3,pascal,3,signature+3,clear,44.767,384.21,17200,0,267.47363288168594,0,18,12,bloodglass,4,12,2617,pyre,3,8,459,bloodglass,Shards recalled,12,2.733
+martyr,8,3,pascal,1,alternate+3,clear,55.033,312.54,17200,0,405.3128284780262,0,25,12,bloodglass,3,16,827,pyre,4,16,3165,pyre,Landing blasts,16,1.933
+martyr,8,3,pascal,2,alternate+3,clear,40.067,429.28,17200,0,428.9610298691249,0,19,10,bloodglass,3,13,856,pyre,4,13,3694,pyre,Landing blasts,13,1.967
+martyr,8,3,pascal,3,alternate+3,clear,48.733,352.94,17200,0,350.2819458081922,0,21,9,bloodglass,3,15,977,pyre,4,15,3532,pyre,Landing blasts,15,1.933
+inquisitor,8,3,pascal,1,standard,time,55.033,301.89,16614,0,172.50000000000006,0,19,18,,,,,,,,,,,,
+inquisitor,8,3,pascal,2,standard,time,55.033,303.63,16710,0,172.50000000000017,0,16,16,,,,,,,,,,,,
+inquisitor,8,3,pascal,3,standard,time,55.033,298.95,16452,0,172.50000000000017,0,17,17,,,,,,,,,,,,
+inquisitor,8,3,pascal,1,signature,clear,52.567,327.2,17200,0,170.00000000000014,0,16,14,censure,4,19,3495,,,,,censure,Greatswords,11,3.2
+inquisitor,8,3,pascal,2,signature,time,55.033,292.75,16111,0,170.00000000000014,0,16,14,censure,4,17,3205,,,,,censure,Greatswords,12,3.233
+inquisitor,8,3,pascal,3,signature,clear,42.2,407.58,17200,0,170.00000000000014,0,14,13,censure,4,18,3653,,,,,censure,Greatswords,11,3.167
+inquisitor,8,3,pascal,1,alternate,clear,39.2,438.78,17200,0,0,0,11,11,blackmail,4,33,4457,,,,,blackmail,Sentences by rite,15,2.2
+inquisitor,8,3,pascal,2,alternate,clear,45.867,375,17200,0,172.50000000000017,0,15,15,blackmail,4,41,4888,,,,,blackmail,Sentences by rite,18,2.2
+inquisitor,8,3,pascal,3,alternate,clear,46,373.91,17200,0,172.50000000000017,0,15,13,blackmail,4,37,3417,,,,,blackmail,Sentences by rite,19,2.2
+inquisitor,8,3,pascal,1,signature+3,time,55.033,305.22,16797,0,170.00000000000014,0,17,14,censure,4,17,3198,blackmail,3,42,1827,censure,Greatswords,13,3.233
+inquisitor,8,3,pascal,2,signature+3,clear,41.867,410.83,17200,0,170.00000000000014,0,11,11,censure,4,17,3096,blackmail,3,35,1753,censure,Greatswords,10,3.233
+inquisitor,8,3,pascal,3,signature+3,clear,53.2,323.31,17200,0,170.00000000000014,0,15,15,censure,4,18,3090,blackmail,3,43,1852,censure,Greatswords,12,3.267
+inquisitor,8,3,pascal,1,alternate+3,clear,46.5,369.89,17200,0,170.00000000000014,0,13,12,censure,3,17,1998,blackmail,4,36,3821,blackmail,Sentences by rite,17,2.267
+inquisitor,8,3,pascal,2,alternate+3,clear,35.667,482.24,17200,0,0,0,10,9,censure,3,15,1723,blackmail,4,34,3523,blackmail,Sentences by rite,15,2.2
+inquisitor,8,3,pascal,3,alternate+3,clear,34.3,501.46,17200,0,0,0,10,9,censure,3,15,1909,blackmail,4,31,3297,blackmail,Sentences by rite,15,2.2
+castellan,40,5,pascal,1,standard,clear,9.5,1810.53,17200,0,0,0,2,2,,,,,,,,,,,,
+castellan,40,5,pascal,2,standard,clear,10.833,1587.69,17200,0,0,0,2,2,,,,,,,,,,,,
+castellan,40,5,pascal,3,standard,clear,8.467,2031.5,17200,0,0,0,1,1,,,,,,,,,,,,
+castellan,40,5,pascal,1,signature,clear,6.9,2492.75,17200,0,0,0,1,1,sunkeep,4,2,577,,,,,sunkeep,Piercing bolts,1,4.867
+castellan,40,5,pascal,2,signature,clear,9.8,1755.1,17200,0,0,0,2,2,sunkeep,4,2,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,pascal,3,signature,clear,6.933,2480.77,17200,0,0,0,1,1,sunkeep,4,2,536,,,,,sunkeep,Piercing bolts,1,4.867
+castellan,40,5,pascal,1,alternate,clear,10.233,1680.78,17200,0,0,0,2,2,breach,4,2,1243,,,,,breach,Lance blasts,2,4.133
+castellan,40,5,pascal,2,alternate,clear,12.167,1413.7,17200,0,0,0,2,2,breach,4,2,1459,,,,,breach,Lance blasts,2,4.133
+castellan,40,5,pascal,3,alternate,clear,11.1,1549.55,17200,0,0,0,2,2,breach,4,2,973,,,,,breach,Lance blasts,2,4.133
+castellan,40,5,pascal,1,signature+3,clear,8.567,2007.78,17200,0,0,0,1,1,sunkeep,4,2,0,breach,3,1,101,sunkeep,Piercing bolts,1,8.567
+castellan,40,5,pascal,2,signature+3,clear,12.333,1394.59,17200,0,0,0,3,3,sunkeep,4,1,0,breach,3,3,617,sunkeep,Piercing bolts,0,
+castellan,40,5,pascal,3,signature+3,clear,9.133,1883.21,17200,0,0,0,1,1,sunkeep,4,2,283,breach,3,1,122,sunkeep,Piercing bolts,1,8.5
+castellan,40,5,pascal,1,alternate+3,clear,10.233,1680.78,17200,0,0,0,2,2,sunkeep,3,2,0,breach,4,2,728,breach,Lance blasts,2,4.133
+castellan,40,5,pascal,2,alternate+3,clear,11.7,1470.09,17200,0,0,0,2,2,sunkeep,3,2,0,breach,4,2,845,breach,Lance blasts,2,4.133
+castellan,40,5,pascal,3,alternate+3,clear,9.233,1862.82,17200,0,0,0,1,1,sunkeep,3,1,0,breach,4,1,567,breach,Lance blasts,1,4.133
+bloodletter,40,5,pascal,1,standard,clear,10.1,1702.97,17200,0,0,0,2,2,,,,,,,,,,,,
+bloodletter,40,5,pascal,2,standard,clear,11.233,1531.16,17200,0,0,0,2,2,,,,,,,,,,,,
+bloodletter,40,5,pascal,3,standard,clear,10.6,1622.64,17200,0,0,0,1,1,,,,,,,,,,,,
+bloodletter,40,5,pascal,1,signature,clear,8.567,2007.78,17200,0,0,0,2,2,roseglass,4,2,963,,,,,roseglass,Second blooms,2,4.8
+bloodletter,40,5,pascal,2,signature,clear,9.233,1862.82,17200,0,0,0,1,1,roseglass,4,2,1865,,,,,roseglass,Second blooms,2,5.433
+bloodletter,40,5,pascal,3,signature,clear,9.3,1849.46,17200,0,0,0,1,1,roseglass,4,3,1531,,,,,roseglass,Second blooms,2,5.333
+bloodletter,40,5,pascal,1,alternate,clear,8.8,1954.55,17200,0,0,0,2,1,loom,4,4,637,,,,,loom,Sword harvests,4,2.367
+bloodletter,40,5,pascal,2,alternate,clear,10.6,1622.64,17200,0,0,0,2,2,loom,4,4,517,,,,,loom,Sword harvests,4,2.4
+bloodletter,40,5,pascal,3,alternate,clear,8.7,1977.01,17200,0,0,0,2,1,loom,4,4,783,,,,,loom,Sword harvests,3,2.367
+bloodletter,40,5,pascal,1,signature+3,clear,10.267,1675.32,17200,0,0,0,2,2,roseglass,4,2,1021,loom,3,4,710,roseglass,Second blooms,2,4.833
+bloodletter,40,5,pascal,2,signature+3,clear,9.767,1761.09,17200,0,0,0,1,1,roseglass,4,3,1861,loom,3,4,769,roseglass,Second blooms,2,5.433
+bloodletter,40,5,pascal,3,signature+3,clear,9.033,1904.06,17200,0,0,0,1,1,roseglass,4,2,1397,loom,3,3,355,roseglass,Second blooms,2,5.333
+bloodletter,40,5,pascal,1,alternate+3,clear,11.8,1457.63,17200,0,0,0,3,2,roseglass,3,4,886,loom,4,7,941,loom,Sword harvests,7,2.367
+bloodletter,40,5,pascal,2,alternate+3,clear,13.367,1286.78,17200,0,0,0,4,3,roseglass,3,5,975,loom,4,9,1254,loom,Sword harvests,8,2.4
+bloodletter,40,5,pascal,3,alternate+3,clear,10.633,1617.55,17200,0,0,0,2,2,roseglass,3,4,787,loom,4,7,1148,loom,Sword harvests,7,2.367
+revenant,40,5,pascal,1,standard,clear,15.7,1095.54,17200,0,0,0,5,2,,,,,,,,,,,,
+revenant,40,5,pascal,2,standard,clear,18.133,948.53,17200,0,0,0,7,1,,,,,,,,,,,,
+revenant,40,5,pascal,3,standard,clear,15.8,1088.61,17200,0,0,0,6,3,,,,,,,,,,,,
+revenant,40,5,pascal,1,signature,clear,16.067,1070.54,17200,0,0,0,5,2,parallax,4,8,2663,,,,,parallax,Eclipses,4,3.533
+revenant,40,5,pascal,2,signature,clear,14.533,1183.49,17200,0,0,0,4,1,parallax,4,7,2173,,,,,parallax,Eclipses,3,3.567
+revenant,40,5,pascal,3,signature,clear,15.5,1109.68,17200,0,0,0,5,2,parallax,4,9,1418,,,,,parallax,Eclipses,3,3.467
+revenant,40,5,pascal,1,alternate,clear,9.2,1869.57,17200,0,0,0,3,0,wake,4,4,1764,,,,,wake,Lantern bursts,1,3.967
+revenant,40,5,pascal,2,alternate,clear,13.167,1306.33,17200,0,0,0,5,2,wake,4,8,2834,,,,,wake,Lantern bursts,4,4.067
+revenant,40,5,pascal,3,alternate,clear,13.1,1312.98,17200,0,0,0,5,2,wake,4,8,2061,,,,,wake,Lantern bursts,4,4.067
+revenant,40,5,pascal,1,signature+3,clear,16.133,1066.12,17200,0,0,0,4,1,parallax,4,5,3984,wake,3,7,1145,parallax,Eclipses,2,7.2
+revenant,40,5,pascal,2,signature+3,clear,14.9,1154.36,17200,0,0,0,3,0,parallax,4,5,2378,wake,3,5,1275,parallax,Eclipses,2,7.3
+revenant,40,5,pascal,3,signature+3,clear,15.6,1102.56,17200,0,0,0,4,2,parallax,4,6,3741,wake,3,5,1102,parallax,Eclipses,3,7.233
+revenant,40,5,pascal,1,alternate+3,clear,13.467,1277.23,17200,0,0,0,4,2,parallax,3,6,745,wake,4,7,3075,wake,Lantern bursts,5,4
+revenant,40,5,pascal,2,alternate+3,clear,10.2,1686.27,17200,0,0,0,3,1,parallax,3,4,628,wake,4,5,2816,wake,Lantern bursts,3,4
+revenant,40,5,pascal,3,alternate+3,clear,13.033,1319.69,17200,0,0,0,4,2,parallax,3,6,854,wake,4,7,2610,wake,Lantern bursts,4,4.033
+gaoler,40,5,pascal,1,standard,clear,15.667,1097.87,17200,0,0,0,4,3,,,,,,,,,,,,
+gaoler,40,5,pascal,2,standard,clear,11.867,1449.44,17200,0,0,0,3,1,,,,,,,,,,,,
+gaoler,40,5,pascal,3,standard,clear,13.733,1252.43,17200,0,0,0,3,2,,,,,,,,,,,,
+gaoler,40,5,pascal,1,signature,clear,11.3,1522.12,17200,0,0,0,3,2,turnkey,4,7,1333,,,,,turnkey,Lock bursts,1,4.733
+gaoler,40,5,pascal,2,signature,clear,9.1,1890.11,17200,0,0,0,2,1,turnkey,4,6,1980,,,,,turnkey,Lock bursts,1,4.7
+gaoler,40,5,pascal,3,signature,clear,13.467,1277.23,17200,0,0,0,4,2,turnkey,4,9,1523,,,,,turnkey,Lock bursts,2,4.7
+gaoler,40,5,pascal,1,alternate,clear,8.5,2023.53,17200,0,0,0,1,0,portcullis,4,6,1440,,,,,portcullis,Aimed gates,6,2.3
+gaoler,40,5,pascal,2,alternate,clear,8.933,1925.37,17200,0,0,0,2,1,portcullis,4,5,817,,,,,portcullis,Aimed gates,5,2.3
+gaoler,40,5,pascal,3,alternate,clear,8.8,1954.55,17200,0,0,0,2,1,portcullis,4,5,682,,,,,portcullis,Aimed gates,5,2.3
+gaoler,40,5,pascal,1,signature+3,clear,10.933,1573.17,17200,0,0,0,3,2,turnkey,4,7,1058,portcullis,3,6,0,turnkey,Lock bursts,1,4.733
+gaoler,40,5,pascal,2,signature+3,clear,9.1,1890.11,17200,0,0,0,2,1,turnkey,4,6,1154,portcullis,3,5,0,turnkey,Lock bursts,1,4.733
+gaoler,40,5,pascal,3,signature+3,clear,11.4,1508.77,17200,0,0,0,3,2,turnkey,4,7,1001,portcullis,3,6,0,turnkey,Lock bursts,1,4.733
+gaoler,40,5,pascal,1,alternate+3,clear,8.1,2123.46,17200,0,0,0,1,0,turnkey,3,6,815,portcullis,4,5,618,portcullis,Aimed gates,5,2.633
+gaoler,40,5,pascal,2,alternate+3,clear,7.867,2186.44,17200,0,0,0,1,0,turnkey,3,6,894,portcullis,4,5,978,portcullis,Aimed gates,5,2.633
+gaoler,40,5,pascal,3,alternate+3,clear,7.667,2243.48,17200,0,0,0,1,0,turnkey,3,6,785,portcullis,4,5,1203,portcullis,Aimed gates,5,2.633
+marksman,40,5,pascal,1,standard,clear,6.6,2606.06,17200,0,0,0,1,0,,,,,,,,,,,,
+marksman,40,5,pascal,2,standard,clear,6.3,2730.16,17200,0,0,0,1,0,,,,,,,,,,,,
+marksman,40,5,pascal,3,standard,clear,6.633,2592.96,17200,0,0,0,1,0,,,,,,,,,,,,
+marksman,40,5,pascal,1,signature,clear,6.4,2687.5,17200,0,0,0,1,0,noonglass,4,5,294,,,,,noonglass,Second arrows,1,2.967
+marksman,40,5,pascal,2,signature,clear,5.533,3108.43,17200,0,0,0,1,0,noonglass,4,3,248,,,,,noonglass,Second arrows,1,3.067
+marksman,40,5,pascal,3,signature,clear,7.167,2400,17200,0,0,0,1,0,noonglass,4,5,769,,,,,noonglass,Second arrows,2,3.033
+marksman,40,5,pascal,1,alternate,clear,9.167,1876.36,17200,0,0,0,1,1,foxfire,4,2,524,,,,,foxfire,Two-spark criticals,2,6.667
+marksman,40,5,pascal,2,alternate,clear,8.067,2132.23,17200,0,0,0,1,1,foxfire,4,2,188,,,,,foxfire,Two-spark criticals,2,6.667
+marksman,40,5,pascal,3,alternate,clear,10.333,1664.52,17200,0,0,0,2,2,foxfire,4,2,499,,,,,foxfire,Two-spark criticals,2,6.667
+marksman,40,5,pascal,1,signature+3,clear,9.567,1797.91,17200,0,0,0,2,1,noonglass,4,2,182,foxfire,3,1,239,noonglass,Second arrows,1,3
+marksman,40,5,pascal,2,signature+3,clear,9.233,1862.82,17200,0,0,0,1,1,noonglass,4,2,163,foxfire,3,1,251,noonglass,Second arrows,1,3.033
+marksman,40,5,pascal,3,signature+3,clear,9.767,1761.09,17200,0,0,0,2,2,noonglass,4,2,165,foxfire,3,1,250,noonglass,Second arrows,1,2.933
+marksman,40,5,pascal,1,alternate+3,clear,7.5,2293.33,17200,0,0,0,1,0,noonglass,3,2,50,foxfire,4,2,511,foxfire,Two-spark criticals,2,6.1
+marksman,40,5,pascal,2,alternate+3,clear,9.367,1836.3,17200,0,0,0,2,1,noonglass,3,2,46,foxfire,4,3,356,foxfire,Two-spark criticals,3,5.733
+marksman,40,5,pascal,3,alternate+3,clear,7.1,2422.54,17200,0,0,0,1,1,noonglass,3,2,46,foxfire,4,1,560,foxfire,Two-spark criticals,1,6.1
+falconer,40,5,pascal,1,standard,clear,19.133,898.95,17200,0,0,0,4,4,,,,,,,,,,,,
+falconer,40,5,pascal,2,standard,clear,19.367,888.12,17200,0,0,0,4,4,,,,,,,,,,,,
+falconer,40,5,pascal,3,standard,clear,16.533,1040.32,17200,0,0,0,3,2,,,,,,,,,,,,
+falconer,40,5,pascal,1,signature,clear,16.3,1055.21,17200,0,0,0,4,4,eyrie,4,4,1220,,,,,eyrie,Extra birds launched,6,2.733
+falconer,40,5,pascal,2,signature,clear,16.533,1040.32,17200,0,0,0,5,5,eyrie,4,4,937,,,,,eyrie,Extra birds launched,6,3.3
+falconer,40,5,pascal,3,signature,clear,18.767,916.52,17200,0,0,0,5,4,eyrie,4,3,1064,,,,,eyrie,Extra birds launched,8,3.067
+falconer,40,5,pascal,1,alternate,clear,13.233,1299.75,17200,0,0,0,3,2,mews,4,8,766,,,,,mews,Perch summons,2,7.1
+falconer,40,5,pascal,2,alternate,clear,11.9,1445.38,17200,0,0,0,2,1,mews,4,8,945,,,,,mews,Perch summons,0,
+falconer,40,5,pascal,3,alternate,clear,16.733,1027.89,17200,0,0,0,3,3,mews,4,12,1277,,,,,mews,Perch summons,3,4.967
+falconer,40,5,pascal,1,signature+3,clear,14.233,1208.43,17200,0,0,0,4,3,eyrie,4,1,127,mews,3,10,905,eyrie,Extra birds launched,2,2.733
+falconer,40,5,pascal,2,signature+3,clear,16.333,1053.06,17200,0,0,0,3,3,eyrie,4,3,880,mews,3,12,680,eyrie,Extra birds launched,6,3.3
+falconer,40,5,pascal,3,signature+3,clear,16.3,1055.21,17200,0,0,0,3,3,eyrie,4,2,558,mews,3,13,878,eyrie,Extra birds launched,4,3.067
+falconer,40,5,pascal,1,alternate+3,clear,12.267,1402.17,17200,0,0,0,2,2,eyrie,3,2,332,mews,4,9,1017,mews,Perch summons,2,9.867
+falconer,40,5,pascal,2,alternate+3,clear,16.3,1055.21,17200,0,0,0,4,3,eyrie,3,1,456,mews,4,11,555,mews,Perch summons,1,4.867
+falconer,40,5,pascal,3,alternate+3,clear,13,1323.08,17200,0,0,0,3,3,eyrie,3,1,145,mews,4,9,797,mews,Perch summons,1,4.933
+cantor,40,5,pascal,1,standard,clear,15.867,1084.03,17200,0,105,0,3,3,,,,,,,,,,,,
+cantor,40,5,pascal,2,standard,clear,17.333,992.31,17200,0,102,0,3,3,,,,,,,,,,,,
+cantor,40,5,pascal,3,standard,clear,11.867,1449.44,17200,0,84,0,2,2,,,,,,,,,,,,
+cantor,40,5,pascal,1,signature,clear,15.067,1141.59,17200,0,114.82695670101373,0,2,2,belfry,4,12,2205,,,,,belfry,Double chimes,3,4.933
+cantor,40,5,pascal,2,signature,clear,12,1433.33,17200,0,92.22585526444391,0,2,2,belfry,4,8,2366,,,,,belfry,Double chimes,2,7.2
+cantor,40,5,pascal,3,signature,clear,12.3,1398.37,17200,0,101.55238262956425,0,2,2,belfry,4,9,1342,,,,,belfry,Double chimes,2,5.267
+cantor,40,5,pascal,1,alternate,clear,21.433,802.49,17200,0,87,0,15,5,wayfarer,4,12,2136,,,,,wayfarer,Singers sent by moving,12,2.433
+cantor,40,5,pascal,2,alternate,clear,19.733,871.62,17200,0,93,0,14,3,wayfarer,4,13,2144,,,,,wayfarer,Singers sent by moving,13,2.433
+cantor,40,5,pascal,3,alternate,clear,20.8,826.92,17200,0,84,0,15,4,wayfarer,4,12,2579,,,,,wayfarer,Singers sent by moving,12,2.467
+cantor,40,5,pascal,1,signature+3,clear,15.833,1086.32,17200,0,131.3386107264372,0,3,2,belfry,4,12,2082,wayfarer,3,4,630,belfry,Double chimes,3,4.1
+cantor,40,5,pascal,2,signature+3,clear,17.467,984.73,17200,0,131.6849164686281,0,3,3,belfry,4,12,2191,wayfarer,3,3,545,belfry,Double chimes,3,7.733
+cantor,40,5,pascal,3,signature+3,clear,14.667,1172.73,17200,0,125.6358353205826,0,2,1,belfry,4,12,2650,wayfarer,3,3,599,belfry,Double chimes,3,7.133
+cantor,40,5,pascal,1,alternate+3,clear,20.433,841.76,17200,0,124.03624158207691,0,14,4,belfry,3,13,1687,wayfarer,4,13,2138,wayfarer,Singers sent by moving,13,2.433
+cantor,40,5,pascal,2,alternate+3,clear,19.667,874.58,17200,0,114.04238066346346,0,14,4,belfry,3,13,1490,wayfarer,4,13,2444,wayfarer,Singers sent by moving,13,2.5
+cantor,40,5,pascal,3,alternate+3,clear,19.767,870.15,17200,0,117.16348590079696,0,14,4,belfry,3,13,1770,wayfarer,4,13,2363,wayfarer,Singers sent by moving,13,2.433
+martyr,40,5,pascal,1,standard,clear,22.333,770.15,17200,0,326.12228780161377,0,6,5,,,,,,,,,,,,
+martyr,40,5,pascal,2,standard,clear,24.7,696.36,17200,0,376.1470634314595,0,5,4,,,,,,,,,,,,
+martyr,40,5,pascal,3,standard,clear,21.633,795.07,17200,0,327.2575367384844,0,5,4,,,,,,,,,,,,
+martyr,40,5,pascal,1,signature,clear,19.267,892.73,17200,0,298.5998591121107,0,4,4,bloodglass,4,6,2808,,,,,bloodglass,Shards recalled,6,2.267
+martyr,40,5,pascal,2,signature,clear,18,955.56,17200,0,292.596146433286,0,4,3,bloodglass,4,5,2511,,,,,bloodglass,Shards recalled,5,2.3
+martyr,40,5,pascal,3,signature,clear,20.133,854.3,17200,0,341.59079620829255,0,6,5,bloodglass,4,6,2345,,,,,bloodglass,Shards recalled,5,2.267
+martyr,40,5,pascal,1,alternate,clear,15.733,1093.22,17200,0,669.8829450791912,0,8,1,pyre,4,6,3246,,,,,pyre,Landing blasts,6,1.933
+martyr,40,5,pascal,2,alternate,clear,16.1,1068.32,17200,0,807.0264707801308,0,8,2,pyre,4,7,3729,,,,,pyre,Landing blasts,7,2.033
+martyr,40,5,pascal,3,alternate,clear,14.867,1156.95,17200,0,229.07192528546693,0,9,2,pyre,4,6,3182,,,,,pyre,Landing blasts,6,1.967
+martyr,40,5,pascal,1,signature+3,clear,18.867,911.66,17200,0,296.6719095981978,0,7,2,bloodglass,4,4,2919,pyre,3,5,487,bloodglass,Shards recalled,4,2.767
+martyr,40,5,pascal,2,signature+3,clear,20.367,844.52,17200,0,315.1844894946878,0,9,3,bloodglass,4,5,2658,pyre,3,6,994,bloodglass,Shards recalled,4,2.8
+martyr,40,5,pascal,3,signature+3,clear,20.1,855.72,17200,0,300.60268997857895,0,8,4,bloodglass,4,4,3107,pyre,3,5,376,bloodglass,Shards recalled,4,2.767
+martyr,40,5,pascal,1,alternate+3,clear,14.833,1159.55,17200,0,229.57216407909704,0,8,2,bloodglass,3,6,819,pyre,4,6,3154,pyre,Landing blasts,5,2
+martyr,40,5,pascal,2,alternate+3,clear,17.367,990.4,17200,0,839.0131913041837,0,10,3,bloodglass,3,6,1197,pyre,4,6,3129,pyre,Landing blasts,6,2
+martyr,40,5,pascal,3,alternate+3,clear,18.767,916.52,17200,0,855.9097000210684,0,10,2,bloodglass,3,7,1257,pyre,4,7,4548,pyre,Landing blasts,7,1.967
+inquisitor,40,5,pascal,1,standard,clear,16.267,1057.38,17200,0,70,0,3,3,,,,,,,,,,,,
+inquisitor,40,5,pascal,2,standard,clear,19.333,889.66,17200,0,74,0,4,4,,,,,,,,,,,,
+inquisitor,40,5,pascal,3,standard,clear,12.8,1343.75,17200,0,52,0,3,3,,,,,,,,,,,,
+inquisitor,40,5,pascal,1,signature,clear,12.467,1379.68,17200,0,52,0,3,3,censure,4,7,3576,,,,,censure,Greatswords,3,3.067
+inquisitor,40,5,pascal,2,signature,clear,9.167,1876.36,17200,0,40,0,1,1,censure,4,5,5806,,,,,censure,Greatswords,3,3.1
+inquisitor,40,5,pascal,3,signature,clear,11.233,1531.16,17200,0,48,0,2,2,censure,4,6,5199,,,,,censure,Greatswords,3,3
+inquisitor,40,5,pascal,1,alternate,clear,14.033,1225.65,17200,0,50,0,2,2,blackmail,4,12,4283,,,,,blackmail,Sentences by rite,6,2.167
+inquisitor,40,5,pascal,2,alternate,clear,7.733,2224.14,17200,0,28,0,1,1,blackmail,4,8,6309,,,,,blackmail,Sentences by rite,4,2.2
+inquisitor,40,5,pascal,3,alternate,clear,13.433,1280.4,17200,0,48,0,2,2,blackmail,4,12,2786,,,,,blackmail,Sentences by rite,6,2.167
+inquisitor,40,5,pascal,1,signature+3,clear,10.967,1568.39,17200,0,42,0,2,2,censure,4,5,4104,blackmail,3,11,2209,censure,Greatswords,3,3.167
+inquisitor,40,5,pascal,2,signature+3,clear,7.833,2195.74,17200,0,28,0,1,1,censure,4,3,7032,blackmail,3,8,1405,censure,Greatswords,2,3.2
+inquisitor,40,5,pascal,3,signature+3,clear,8.133,2114.75,17200,0,32,0,1,1,censure,4,3,4710,blackmail,3,9,2067,censure,Greatswords,2,3.133
+inquisitor,40,5,pascal,1,alternate+3,clear,13.333,1290,17200,0,46,0,2,2,censure,3,6,2058,blackmail,4,12,3587,blackmail,Sentences by rite,6,2.167
+inquisitor,40,5,pascal,2,alternate+3,clear,7.667,2243.48,17200,0,28,0,1,1,censure,3,4,968,blackmail,4,8,4293,blackmail,Sentences by rite,4,2.2
+inquisitor,40,5,pascal,3,alternate+3,clear,12.8,1343.75,17200,0,44,0,2,2,censure,3,6,1352,blackmail,4,12,3696,blackmail,Sentences by rite,6,2.167
+castellan,40,5,pascal_mortal,1,signature,clear,6.9,2492.75,17200,0,0,0,1,1,sunkeep,4,2,577,,,,,sunkeep,Piercing bolts,1,4.867
+castellan,40,5,pascal_mortal,2,signature,clear,9.8,1755.1,17200,0,0,0,2,2,sunkeep,4,2,0,,,,,sunkeep,Piercing bolts,0,
+castellan,40,5,pascal_mortal,3,signature,clear,6.933,2480.77,17200,0,0,0,1,1,sunkeep,4,2,536,,,,,sunkeep,Piercing bolts,1,4.867
+castellan,40,5,pascal_mortal,1,alternate,clear,10.233,1680.78,17200,0,0,0,2,2,breach,4,2,1243,,,,,breach,Lance blasts,2,4.133
+castellan,40,5,pascal_mortal,2,alternate,clear,11.7,1470.09,17200,19,7.299146239998095,0,2,2,breach,4,2,1539,,,,,breach,Lance blasts,2,4.133
+castellan,40,5,pascal_mortal,3,alternate,clear,11.1,1549.55,17200,0,0,0,2,2,breach,4,2,973,,,,,breach,Lance blasts,2,4.133
+castellan,40,5,pascal_mortal,1,signature+3,clear,8.567,2007.78,17200,0,0,0,1,1,sunkeep,4,2,0,breach,3,1,101,sunkeep,Piercing bolts,1,8.567
+castellan,40,5,pascal_mortal,2,signature+3,clear,12.333,1394.59,17200,0,0,0,3,3,sunkeep,4,1,0,breach,3,3,617,sunkeep,Piercing bolts,0,
+castellan,40,5,pascal_mortal,3,signature+3,clear,9.133,1883.21,17200,0,0,0,1,1,sunkeep,4,2,283,breach,3,1,122,sunkeep,Piercing bolts,1,8.5
+castellan,40,5,pascal_mortal,1,alternate+3,clear,10.233,1680.78,17200,0,0,0,2,2,sunkeep,3,2,0,breach,4,2,728,breach,Lance blasts,2,4.133
+castellan,40,5,pascal_mortal,2,alternate+3,clear,11.733,1465.91,17200,19,10.255383039999742,0,2,2,sunkeep,3,2,0,breach,4,2,826,breach,Lance blasts,2,4.133
+castellan,40,5,pascal_mortal,3,alternate+3,clear,9.233,1862.82,17200,0,0,0,1,1,sunkeep,3,1,0,breach,4,1,567,breach,Lance blasts,1,4.133
+bloodletter,40,5,pascal_mortal,1,signature,clear,8.567,2007.78,17200,0,0,0,2,2,roseglass,4,2,963,,,,,roseglass,Second blooms,2,4.8
+bloodletter,40,5,pascal_mortal,2,signature,clear,9.233,1862.82,17200,0,0,0,1,1,roseglass,4,2,1865,,,,,roseglass,Second blooms,2,5.433
+bloodletter,40,5,pascal_mortal,3,signature,clear,9.3,1849.46,17200,0,0,0,1,1,roseglass,4,3,1531,,,,,roseglass,Second blooms,2,5.333
+bloodletter,40,5,pascal_mortal,1,alternate,clear,8.8,1954.55,17200,0,0,0,2,1,loom,4,4,637,,,,,loom,Sword harvests,4,2.367
+bloodletter,40,5,pascal_mortal,2,alternate,clear,10.6,1622.64,17200,0,0,0,2,2,loom,4,4,517,,,,,loom,Sword harvests,4,2.4
+bloodletter,40,5,pascal_mortal,3,alternate,clear,8.7,1977.01,17200,0,0,0,2,1,loom,4,4,783,,,,,loom,Sword harvests,3,2.367
+bloodletter,40,5,pascal_mortal,1,signature+3,clear,10.267,1675.32,17200,0,0,0,2,2,roseglass,4,2,1021,loom,3,4,710,roseglass,Second blooms,2,4.833
+bloodletter,40,5,pascal_mortal,2,signature+3,clear,9.767,1761.09,17200,0,0,0,1,1,roseglass,4,3,1861,loom,3,4,769,roseglass,Second blooms,2,5.433
+bloodletter,40,5,pascal_mortal,3,signature+3,clear,9.033,1904.06,17200,0,0,0,1,1,roseglass,4,2,1397,loom,3,3,355,roseglass,Second blooms,2,5.333
+bloodletter,40,5,pascal_mortal,1,alternate+3,clear,11.8,1457.63,17200,0,0,0,3,2,roseglass,3,4,886,loom,4,7,941,loom,Sword harvests,7,2.367
+bloodletter,40,5,pascal_mortal,2,alternate+3,clear,13.367,1286.78,17200,0,0,0,4,3,roseglass,3,5,975,loom,4,9,1254,loom,Sword harvests,8,2.4
+bloodletter,40,5,pascal_mortal,3,alternate+3,clear,10.633,1617.55,17200,0,0,0,2,2,roseglass,3,4,787,loom,4,7,1148,loom,Sword harvests,7,2.367
+revenant,40,5,pascal_mortal,1,signature,clear,16.067,1070.54,17200,0,0,0,5,2,parallax,4,8,2663,,,,,parallax,Eclipses,4,3.533
+revenant,40,5,pascal_mortal,2,signature,clear,14.533,1183.49,17200,0,0,0,4,1,parallax,4,7,2173,,,,,parallax,Eclipses,3,3.567
+revenant,40,5,pascal_mortal,3,signature,death,9.8,821.12,8047,808,0,0,3,1,parallax,4,4,621,,,,,parallax,Eclipses,2,3.467
+revenant,40,5,pascal_mortal,1,alternate,clear,9.2,1869.57,17200,0,0,0,3,0,wake,4,4,1764,,,,,wake,Lantern bursts,1,3.967
+revenant,40,5,pascal_mortal,2,alternate,clear,13.167,1306.33,17200,0,0,0,5,2,wake,4,8,2834,,,,,wake,Lantern bursts,4,4.067
+revenant,40,5,pascal_mortal,3,alternate,clear,13.1,1312.98,17200,0,0,0,5,2,wake,4,8,2061,,,,,wake,Lantern bursts,4,4.067
+revenant,40,5,pascal_mortal,1,signature+3,death,14.5,1129.52,16378,786,12,0,3,0,parallax,4,5,3788,wake,3,5,1109,parallax,Eclipses,2,7.2
+revenant,40,5,pascal_mortal,2,signature+3,clear,14.9,1154.36,17200,0,0,0,3,0,parallax,4,5,2378,wake,3,5,1275,parallax,Eclipses,2,7.3
+revenant,40,5,pascal_mortal,3,signature+3,clear,15.6,1102.56,17200,0,0,0,4,2,parallax,4,6,3741,wake,3,5,1102,parallax,Eclipses,3,7.233
+revenant,40,5,pascal_mortal,1,alternate+3,clear,13.467,1277.23,17200,0,0,0,4,2,parallax,3,6,745,wake,4,7,3075,wake,Lantern bursts,5,4
+revenant,40,5,pascal_mortal,2,alternate+3,clear,10.2,1686.27,17200,0,0,0,3,1,parallax,3,4,628,wake,4,5,2816,wake,Lantern bursts,3,4
+revenant,40,5,pascal_mortal,3,alternate+3,clear,13.033,1319.69,17200,0,0,0,4,2,parallax,3,6,854,wake,4,7,2610,wake,Lantern bursts,4,4.033
+gaoler,40,5,pascal_mortal,1,signature,clear,11.3,1522.12,17200,0,0,0,3,2,turnkey,4,7,1333,,,,,turnkey,Lock bursts,1,4.733
+gaoler,40,5,pascal_mortal,2,signature,clear,9.1,1890.11,17200,0,0,0,2,1,turnkey,4,6,1980,,,,,turnkey,Lock bursts,1,4.7
+gaoler,40,5,pascal_mortal,3,signature,clear,13.467,1277.23,17200,0,0,0,4,2,turnkey,4,9,1523,,,,,turnkey,Lock bursts,2,4.7
+gaoler,40,5,pascal_mortal,1,alternate,clear,8.5,2023.53,17200,0,0,0,1,0,portcullis,4,6,1440,,,,,portcullis,Aimed gates,6,2.3
+gaoler,40,5,pascal_mortal,2,alternate,clear,8.933,1925.37,17200,0,0,0,2,1,portcullis,4,5,817,,,,,portcullis,Aimed gates,5,2.3
+gaoler,40,5,pascal_mortal,3,alternate,clear,8.8,1954.55,17200,0,0,0,2,1,portcullis,4,5,682,,,,,portcullis,Aimed gates,5,2.3
+gaoler,40,5,pascal_mortal,1,signature+3,clear,10.933,1573.17,17200,0,0,0,3,2,turnkey,4,7,1058,portcullis,3,6,0,turnkey,Lock bursts,1,4.733
+gaoler,40,5,pascal_mortal,2,signature+3,clear,9.1,1890.11,17200,0,0,0,2,1,turnkey,4,6,1154,portcullis,3,5,0,turnkey,Lock bursts,1,4.733
+gaoler,40,5,pascal_mortal,3,signature+3,clear,11.4,1508.77,17200,0,0,0,3,2,turnkey,4,7,1001,portcullis,3,6,0,turnkey,Lock bursts,1,4.733
+gaoler,40,5,pascal_mortal,1,alternate+3,clear,8.1,2123.46,17200,0,0,0,1,0,turnkey,3,6,815,portcullis,4,5,618,portcullis,Aimed gates,5,2.633
+gaoler,40,5,pascal_mortal,2,alternate+3,clear,7.867,2186.44,17200,0,0,0,1,0,turnkey,3,6,894,portcullis,4,5,978,portcullis,Aimed gates,5,2.633
+gaoler,40,5,pascal_mortal,3,alternate+3,clear,7.667,2243.48,17200,0,0,0,1,0,turnkey,3,6,785,portcullis,4,5,1203,portcullis,Aimed gates,5,2.633
+marksman,40,5,pascal_mortal,1,signature,clear,6.4,2687.5,17200,0,0,0,1,0,noonglass,4,5,294,,,,,noonglass,Second arrows,1,2.967
+marksman,40,5,pascal_mortal,2,signature,clear,5.533,3108.43,17200,0,0,0,1,0,noonglass,4,3,248,,,,,noonglass,Second arrows,1,3.067
+marksman,40,5,pascal_mortal,3,signature,clear,7.167,2400,17200,0,0,0,1,0,noonglass,4,5,769,,,,,noonglass,Second arrows,2,3.033
+marksman,40,5,pascal_mortal,1,alternate,clear,9.167,1876.36,17200,0,0,0,1,1,foxfire,4,2,524,,,,,foxfire,Two-spark criticals,2,6.667
+marksman,40,5,pascal_mortal,2,alternate,clear,8.067,2132.23,17200,0,0,0,1,1,foxfire,4,2,188,,,,,foxfire,Two-spark criticals,2,6.667
+marksman,40,5,pascal_mortal,3,alternate,clear,10.333,1664.52,17200,0,0,0,2,2,foxfire,4,2,499,,,,,foxfire,Two-spark criticals,2,6.667
+marksman,40,5,pascal_mortal,1,signature+3,clear,9.567,1797.91,17200,0,0,0,2,1,noonglass,4,2,182,foxfire,3,1,239,noonglass,Second arrows,1,3
+marksman,40,5,pascal_mortal,2,signature+3,clear,9.233,1862.82,17200,0,0,0,1,1,noonglass,4,2,163,foxfire,3,1,251,noonglass,Second arrows,1,3.033
+marksman,40,5,pascal_mortal,3,signature+3,clear,9.767,1761.09,17200,0,0,0,2,2,noonglass,4,2,165,foxfire,3,1,250,noonglass,Second arrows,1,2.933
+marksman,40,5,pascal_mortal,1,alternate+3,clear,7.5,2293.33,17200,0,0,0,1,0,noonglass,3,2,50,foxfire,4,2,511,foxfire,Two-spark criticals,2,6.1
+marksman,40,5,pascal_mortal,2,alternate+3,clear,9.367,1836.3,17200,0,0,0,2,1,noonglass,3,2,46,foxfire,4,3,356,foxfire,Two-spark criticals,3,5.733
+marksman,40,5,pascal_mortal,3,alternate+3,clear,7.1,2422.54,17200,0,0,0,1,1,noonglass,3,2,46,foxfire,4,1,560,foxfire,Two-spark criticals,1,6.1
+falconer,40,5,pascal_mortal,1,signature,clear,16.3,1055.21,17200,0,0,0,4,4,eyrie,4,4,1220,,,,,eyrie,Extra birds launched,6,2.733
+falconer,40,5,pascal_mortal,2,signature,clear,16.533,1040.32,17200,0,0,0,5,5,eyrie,4,4,937,,,,,eyrie,Extra birds launched,6,3.3
+falconer,40,5,pascal_mortal,3,signature,clear,18.767,916.52,17200,0,0,0,5,4,eyrie,4,3,1064,,,,,eyrie,Extra birds launched,8,3.067
+falconer,40,5,pascal_mortal,1,alternate,clear,13.233,1299.75,17200,0,0,0,3,2,mews,4,8,766,,,,,mews,Perch summons,2,7.1
+falconer,40,5,pascal_mortal,2,alternate,clear,11.9,1445.38,17200,0,0,0,2,1,mews,4,8,945,,,,,mews,Perch summons,0,
+falconer,40,5,pascal_mortal,3,alternate,clear,16.733,1027.89,17200,0,0,0,3,3,mews,4,12,1277,,,,,mews,Perch summons,3,4.967
+falconer,40,5,pascal_mortal,1,signature+3,clear,14.233,1208.43,17200,0,0,0,4,3,eyrie,4,1,127,mews,3,10,905,eyrie,Extra birds launched,2,2.733
+falconer,40,5,pascal_mortal,2,signature+3,clear,16.333,1053.06,17200,0,0,0,3,3,eyrie,4,3,880,mews,3,12,680,eyrie,Extra birds launched,6,3.3
+falconer,40,5,pascal_mortal,3,signature+3,clear,16.3,1055.21,17200,0,0,0,3,3,eyrie,4,2,558,mews,3,13,878,eyrie,Extra birds launched,4,3.067
+falconer,40,5,pascal_mortal,1,alternate+3,clear,12.267,1402.17,17200,0,0,0,2,2,eyrie,3,2,332,mews,4,9,1017,mews,Perch summons,2,9.867
+falconer,40,5,pascal_mortal,2,alternate+3,clear,16.3,1055.21,17200,0,0,0,4,3,eyrie,3,1,456,mews,4,11,555,mews,Perch summons,1,4.867
+falconer,40,5,pascal_mortal,3,alternate+3,clear,13,1323.08,17200,0,0,0,3,3,eyrie,3,1,145,mews,4,9,797,mews,Perch summons,1,4.933
+cantor,40,5,pascal_mortal,1,signature,clear,15.067,1141.59,17200,0,114.82695670101373,0,2,2,belfry,4,12,2205,,,,,belfry,Double chimes,3,4.933
+cantor,40,5,pascal_mortal,2,signature,clear,12,1433.33,17200,0,92.22585526444391,0,2,2,belfry,4,8,2366,,,,,belfry,Double chimes,2,7.2
+cantor,40,5,pascal_mortal,3,signature,clear,12.3,1398.37,17200,0,101.55238262956425,0,2,2,belfry,4,9,1342,,,,,belfry,Double chimes,2,5.267
+cantor,40,5,pascal_mortal,1,alternate,clear,21.433,802.49,17200,0,87,0,15,5,wayfarer,4,12,2136,,,,,wayfarer,Singers sent by moving,12,2.433
+cantor,40,5,pascal_mortal,2,alternate,clear,19.733,871.62,17200,0,93,0,14,3,wayfarer,4,13,2144,,,,,wayfarer,Singers sent by moving,13,2.433
+cantor,40,5,pascal_mortal,3,alternate,clear,20.8,826.92,17200,0,84,0,15,4,wayfarer,4,12,2579,,,,,wayfarer,Singers sent by moving,12,2.467
+cantor,40,5,pascal_mortal,1,signature+3,clear,15.833,1086.32,17200,0,131.3386107264372,0,3,2,belfry,4,12,2082,wayfarer,3,4,630,belfry,Double chimes,3,4.1
+cantor,40,5,pascal_mortal,2,signature+3,clear,17.467,984.73,17200,0,131.6849164686281,0,3,3,belfry,4,12,2191,wayfarer,3,3,545,belfry,Double chimes,3,7.733
+cantor,40,5,pascal_mortal,3,signature+3,clear,14.667,1172.73,17200,0,125.6358353205826,0,2,1,belfry,4,12,2650,wayfarer,3,3,599,belfry,Double chimes,3,7.133
+cantor,40,5,pascal_mortal,1,alternate+3,clear,20.433,841.76,17200,0,124.03624158207691,0,14,4,belfry,3,13,1687,wayfarer,4,13,2138,wayfarer,Singers sent by moving,13,2.433
+cantor,40,5,pascal_mortal,2,alternate+3,clear,19.667,874.58,17200,0,114.04238066346346,0,14,4,belfry,3,13,1490,wayfarer,4,13,2444,wayfarer,Singers sent by moving,13,2.5
+cantor,40,5,pascal_mortal,3,alternate+3,clear,19.767,870.15,17200,0,117.16348590079696,0,14,4,belfry,3,13,1770,wayfarer,4,13,2363,wayfarer,Singers sent by moving,13,2.433
+martyr,40,5,pascal_mortal,1,signature,clear,19.267,892.73,17200,0,298.5998591121107,0,4,4,bloodglass,4,6,2808,,,,,bloodglass,Shards recalled,6,2.267
+martyr,40,5,pascal_mortal,2,signature,clear,18,955.56,17200,0,292.596146433286,0,4,3,bloodglass,4,5,2511,,,,,bloodglass,Shards recalled,5,2.3
+martyr,40,5,pascal_mortal,3,signature,clear,20.133,854.3,17200,0,341.59079620829255,0,6,5,bloodglass,4,6,2345,,,,,bloodglass,Shards recalled,5,2.267
+martyr,40,5,pascal_mortal,1,alternate,clear,15.733,1093.22,17200,0,669.8829450791912,0,8,1,pyre,4,6,3246,,,,,pyre,Landing blasts,6,1.933
+martyr,40,5,pascal_mortal,2,alternate,clear,16.1,1068.32,17200,0,807.0264707801308,0,8,2,pyre,4,7,3729,,,,,pyre,Landing blasts,7,2.033
+martyr,40,5,pascal_mortal,3,alternate,clear,14.867,1156.95,17200,0,229.07192528546693,0,9,2,pyre,4,6,3182,,,,,pyre,Landing blasts,6,1.967
+martyr,40,5,pascal_mortal,1,signature+3,clear,18.867,911.66,17200,0,296.6719095981978,0,7,2,bloodglass,4,4,2919,pyre,3,5,487,bloodglass,Shards recalled,4,2.767
+martyr,40,5,pascal_mortal,2,signature+3,clear,20.367,844.52,17200,0,315.1844894946878,0,9,3,bloodglass,4,5,2658,pyre,3,6,994,bloodglass,Shards recalled,4,2.8
+martyr,40,5,pascal_mortal,3,signature+3,clear,20.1,855.72,17200,0,300.60268997857895,0,8,4,bloodglass,4,4,3107,pyre,3,5,376,bloodglass,Shards recalled,4,2.767
+martyr,40,5,pascal_mortal,1,alternate+3,death,10.667,865.41,9231,599.3573183842936,166.35731838429365,0,6,2,bloodglass,3,4,483,pyre,4,4,2321,pyre,Landing blasts,4,2
+martyr,40,5,pascal_mortal,2,alternate+3,death,10.567,784.54,8290,597.8544870539897,164.85448705398971,0,6,2,bloodglass,3,4,832,pyre,4,4,1519,pyre,Landing blasts,4,2
+martyr,40,5,pascal_mortal,3,alternate+3,clear,17.3,994.22,17200,424,856.4398002926854,0,10,2,bloodglass,3,7,1940,pyre,4,7,5908,pyre,Landing blasts,7,1.967
+inquisitor,40,5,pascal_mortal,1,signature,clear,12.467,1379.68,17200,0,52,0,3,3,censure,4,7,3576,,,,,censure,Greatswords,3,3.067
+inquisitor,40,5,pascal_mortal,2,signature,clear,9.167,1876.36,17200,0,40,0,1,1,censure,4,5,5806,,,,,censure,Greatswords,3,3.1
+inquisitor,40,5,pascal_mortal,3,signature,clear,11.233,1531.16,17200,0,48,0,2,2,censure,4,6,5199,,,,,censure,Greatswords,3,3
+inquisitor,40,5,pascal_mortal,1,alternate,clear,14.033,1225.65,17200,0,50,0,2,2,blackmail,4,12,4283,,,,,blackmail,Sentences by rite,6,2.167
+inquisitor,40,5,pascal_mortal,2,alternate,clear,7.733,2224.14,17200,0,28,0,1,1,blackmail,4,8,6309,,,,,blackmail,Sentences by rite,4,2.2
+inquisitor,40,5,pascal_mortal,3,alternate,clear,13.433,1280.4,17200,0,48,0,2,2,blackmail,4,12,2786,,,,,blackmail,Sentences by rite,6,2.167
+inquisitor,40,5,pascal_mortal,1,signature+3,clear,10.967,1568.39,17200,0,42,0,2,2,censure,4,5,4104,blackmail,3,11,2209,censure,Greatswords,3,3.167
+inquisitor,40,5,pascal_mortal,2,signature+3,clear,7.833,2195.74,17200,0,28,0,1,1,censure,4,3,7032,blackmail,3,8,1405,censure,Greatswords,2,3.2
+inquisitor,40,5,pascal_mortal,3,signature+3,clear,8.133,2114.75,17200,0,32,0,1,1,censure,4,3,4710,blackmail,3,9,2067,censure,Greatswords,2,3.133
+inquisitor,40,5,pascal_mortal,1,alternate+3,clear,13.333,1290,17200,0,46,0,2,2,censure,3,6,2058,blackmail,4,12,3587,blackmail,Sentences by rite,6,2.167
+inquisitor,40,5,pascal_mortal,2,alternate+3,clear,7.667,2243.48,17200,0,28,0,1,1,censure,3,4,968,blackmail,4,8,4293,blackmail,Sentences by rite,4,2.2
+inquisitor,40,5,pascal_mortal,3,alternate+3,clear,12.8,1343.75,17200,0,44,0,2,2,censure,3,6,1352,blackmail,4,12,3696,blackmail,Sentences by rite,6,2.167
+bloodletter,8,3,pascal_extended,1,standard,clear,69.167,248.67,17200,0,0,0,21,20,,,,,,,,,,,,
+bloodletter,8,3,pascal_extended,2,standard,clear,58.633,293.35,17200,0,0,0,17,17,,,,,,,,,,,,
+bloodletter,8,3,pascal_extended,3,standard,clear,62.033,277.27,17200,0,0,0,18,18,,,,,,,,,,,,
+bloodletter,8,3,pascal_extended,1,signature,clear,59.4,289.56,17200,0,0,0,18,17,roseglass,4,17,2365,,,,,roseglass,Second blooms,16,6.567
+bloodletter,8,3,pascal_extended,2,signature,clear,47.5,362.11,17200,0,0,0,14,13,roseglass,4,16,2764,,,,,roseglass,Second blooms,15,6.533
+bloodletter,8,3,pascal_extended,3,signature,clear,51.333,335.06,17200,0,0,0,15,15,roseglass,4,16,2321,,,,,roseglass,Second blooms,16,6.4
+bloodletter,8,3,pascal_extended,1,alternate,clear,45.5,378.02,17200,0,0,0,13,13,loom,4,24,972,,,,,loom,Sword harvests,24,2.433
+bloodletter,8,3,pascal_extended,2,alternate,clear,40.467,425.04,17200,0,0,0,11,11,loom,4,23,921,,,,,loom,Sword harvests,23,2.433
+bloodletter,8,3,pascal_extended,3,alternate,clear,49.933,344.46,17200,0,0,0,15,15,loom,4,25,886,,,,,loom,Sword harvests,25,2.467
+bloodletter,8,3,pascal_extended,1,signature+3,clear,54.867,313.49,17200,0,0,0,15,15,roseglass,4,18,2541,loom,3,19,590,roseglass,Second blooms,17,6.567
+bloodletter,8,3,pascal_extended,2,signature+3,clear,52.633,326.79,17200,0,0,0,16,16,roseglass,4,18,2709,loom,3,19,712,roseglass,Second blooms,17,6.567
+bloodletter,8,3,pascal_extended,3,signature+3,clear,50.6,339.92,17200,0,0,0,14,14,roseglass,4,17,2303,loom,3,19,681,roseglass,Second blooms,17,6.433
+bloodletter,8,3,pascal_extended,1,alternate+3,clear,58.167,295.7,17200,0,0,0,18,17,roseglass,3,22,1097,loom,4,23,860,loom,Sword harvests,22,2.433
+bloodletter,8,3,pascal_extended,2,alternate+3,clear,58.433,294.35,17200,0,0,0,20,19,roseglass,3,20,1016,loom,4,20,708,loom,Sword harvests,20,2.433
+bloodletter,8,3,pascal_extended,3,alternate+3,clear,62.267,276.23,17200,0,0,0,19,18,roseglass,3,20,969,loom,4,20,689,loom,Sword harvests,20,2.467
+revenant,8,3,pascal_extended,1,standard,clear,51.967,330.98,17200,0,0,0,22,9,,,,,,,,,,,,
+revenant,8,3,pascal_extended,2,standard,clear,52.8,325.76,17200,0,0,0,24,11,,,,,,,,,,,,
+revenant,8,3,pascal_extended,3,standard,clear,55.9,307.69,17200,0,0,0,24,13,,,,,,,,,,,,
+revenant,8,3,pascal_extended,1,signature,clear,48.5,354.64,17200,0,0,0,20,11,parallax,4,23,3031,,,,,parallax,Eclipses,11,4.133
+revenant,8,3,pascal_extended,2,signature,clear,47.067,365.44,17200,0,0,0,18,10,parallax,4,24,3215,,,,,parallax,Eclipses,11,4.1
+revenant,8,3,pascal_extended,3,signature,clear,34.5,498.55,17200,0,0,0,14,5,parallax,4,18,3744,,,,,parallax,Eclipses,9,4.233
+revenant,8,3,pascal_extended,1,alternate,clear,38.533,446.37,17200,0,0,0,14,8,wake,4,18,3785,,,,,wake,Lantern bursts,17,3.967
+revenant,8,3,pascal_extended,2,alternate,clear,36.2,475.14,17200,0,0,0,13,7,wake,4,16,3264,,,,,wake,Lantern bursts,14,4
+revenant,8,3,pascal_extended,3,alternate,clear,38.267,449.48,17200,0,0,0,14,8,wake,4,17,3314,,,,,wake,Lantern bursts,15,3.967
+revenant,8,3,pascal_extended,1,signature+3,clear,47.533,361.85,17200,0,0,0,15,6,parallax,4,16,2417,wake,3,20,2059,parallax,Eclipses,7,4.733
+revenant,8,3,pascal_extended,2,signature+3,clear,35.033,490.96,17200,0,0,0,11,6,parallax,4,12,2782,wake,3,15,1752,parallax,Eclipses,6,4.767
+revenant,8,3,pascal_extended,3,signature+3,clear,47.9,359.08,17200,0,0,0,18,9,parallax,4,16,2614,wake,3,23,2462,parallax,Eclipses,8,4.733
+revenant,8,3,pascal_extended,1,alternate+3,clear,37.867,454.23,17200,0,0,0,14,7,parallax,3,16,1160,wake,4,16,2977,wake,Lantern bursts,14,3.967
+revenant,8,3,pascal_extended,2,alternate+3,clear,38.667,444.83,17200,0,0,0,14,7,parallax,3,18,1287,wake,4,18,3110,wake,Lantern bursts,15,3.967
+revenant,8,3,pascal_extended,3,alternate+3,clear,37.967,453.03,17200,0,0,0,17,9,parallax,3,17,1155,wake,4,17,3068,wake,Lantern bursts,14,4.033
+falconer,8,3,pascal_extended,1,standard,clear,59.167,290.7,17200,0,0,0,19,18,,,,,,,,,,,,
+falconer,8,3,pascal_extended,2,standard,clear,56.433,304.78,17200,0,0,0,16,16,,,,,,,,,,,,
+falconer,8,3,pascal_extended,3,standard,clear,50.567,340.15,17200,0,0,0,16,15,,,,,,,,,,,,
+falconer,8,3,pascal_extended,1,signature,clear,51.5,333.98,17200,0,0,0,16,16,eyrie,4,11,965,,,,,eyrie,Extra birds launched,18,2.733
+falconer,8,3,pascal_extended,2,signature,clear,46.1,373.1,17200,0,0,0,15,15,eyrie,4,12,1170,,,,,eyrie,Extra birds launched,22,3.233
+falconer,8,3,pascal_extended,3,signature,clear,53.167,323.51,17200,0,0,0,15,15,eyrie,4,10,897,,,,,eyrie,Extra birds launched,18,3.1
+falconer,8,3,pascal_extended,1,alternate,clear,49.033,350.78,17200,0,0,0,16,16,mews,4,29,1065,,,,,mews,Perch summons,13,4.733
+falconer,8,3,pascal_extended,2,alternate,clear,47.7,360.59,17200,0,0,0,14,13,mews,4,28,841,,,,,mews,Perch summons,14,4.867
+falconer,8,3,pascal_extended,3,alternate,clear,41.733,412.14,17200,0,0,0,13,13,mews,4,25,972,,,,,mews,Perch summons,10,4.933
+falconer,8,3,pascal_extended,1,signature+3,clear,50.467,340.82,17200,0,0,0,13,13,eyrie,4,8,796,mews,3,28,1035,eyrie,Extra birds launched,16,2.733
+falconer,8,3,pascal_extended,2,signature+3,clear,38.733,444.06,17200,0,0,0,11,11,eyrie,4,5,483,mews,3,23,833,eyrie,Extra birds launched,10,3.233
+falconer,8,3,pascal_extended,3,signature+3,clear,45.467,378.3,17200,0,0,0,13,13,eyrie,4,6,448,mews,3,29,1086,eyrie,Extra birds launched,10,3.1
+falconer,8,3,pascal_extended,1,alternate+3,clear,49.4,348.18,17200,0,0,0,15,15,eyrie,3,10,426,mews,4,30,909,mews,Perch summons,10,4.7
+falconer,8,3,pascal_extended,2,alternate+3,clear,48.733,352.94,17200,0,0,0,16,15,eyrie,3,12,366,mews,4,26,835,mews,Perch summons,12,4.967
+falconer,8,3,pascal_extended,3,alternate+3,clear,54.8,313.87,17200,0,0,0,17,15,eyrie,3,14,389,mews,4,31,1126,mews,Perch summons,15,6.667
+cantor,8,3,pascal_extended,1,standard,clear,68.467,251.22,17200,0,0,0,18,18,,,,,,,,,,,,
+cantor,8,3,pascal_extended,2,standard,clear,53.167,323.51,17200,0,0,0,17,17,,,,,,,,,,,,
+cantor,8,3,pascal_extended,3,standard,clear,64.267,267.63,17200,0,0,0,18,18,,,,,,,,,,,,
+cantor,8,3,pascal_extended,1,signature,clear,56.233,305.87,17200,0,40.028661545354566,0,15,15,belfry,4,31,2369,,,,,belfry,Double chimes,10,4.9
+cantor,8,3,pascal_extended,2,signature,clear,51.9,331.41,17200,0,36.25933352747833,0,15,15,belfry,4,27,2404,,,,,belfry,Double chimes,8,7.4
+cantor,8,3,pascal_extended,3,signature,clear,54.5,315.6,17200,0,37.54023888314444,0,17,17,belfry,4,27,2043,,,,,belfry,Double chimes,9,5.167
+cantor,8,3,pascal_extended,1,alternate,clear,56.8,302.82,17200,0,140.5000000000001,0,29,10,wayfarer,4,30,2508,,,,,wayfarer,Singers sent by moving,30,2.533
+cantor,8,3,pascal_extended,2,alternate,clear,50.833,338.36,17200,0,196.70000000000016,0,27,13,wayfarer,4,28,2113,,,,,wayfarer,Singers sent by moving,28,2.533
+cantor,8,3,pascal_extended,3,alternate,clear,62.733,274.18,17200,0,196.70000000000016,0,31,11,wayfarer,4,32,2367,,,,,wayfarer,Singers sent by moving,32,2.567
+cantor,8,3,pascal_extended,1,signature+3,clear,45.167,380.81,17200,0,31.095804498543117,0,14,12,belfry,4,26,2108,wayfarer,3,9,710,belfry,Double chimes,8,4.167
+cantor,8,3,pascal_extended,2,signature+3,clear,45.367,379.13,17200,0,31.199086234529318,0,15,13,belfry,4,25,2364,wayfarer,3,9,716,belfry,Double chimes,8,7.833
+cantor,8,3,pascal_extended,3,signature+3,clear,41.567,413.79,17200,0,29.31782449322236,0,11,9,belfry,4,25,2701,wayfarer,3,8,436,belfry,Double chimes,8,7.567
+cantor,8,3,pascal_extended,1,alternate+3,clear,56.767,302.99,17200,0,155.83596996052836,0,29,12,belfry,3,29,1462,wayfarer,4,29,2736,wayfarer,Singers sent by moving,29,2.433
+cantor,8,3,pascal_extended,2,alternate+3,clear,49.1,350.31,17200,0,92.80328529011607,0,27,11,belfry,3,27,1287,wayfarer,4,27,2362,wayfarer,Singers sent by moving,27,2.433
+cantor,8,3,pascal_extended,3,alternate+3,clear,49.467,347.71,17200,0,92.91871514312933,0,28,11,belfry,3,28,1250,wayfarer,4,28,2279,wayfarer,Singers sent by moving,28,2.433
+martyr,8,3,pascal_extended,1,standard,clear,58.5,294.02,17200,0,360.3214718717177,0,17,17,,,,,,,,,,,,
+martyr,8,3,pascal_extended,2,standard,clear,63.267,271.87,17200,0,395.66520654743687,0,20,20,,,,,,,,,,,,
+martyr,8,3,pascal_extended,3,standard,clear,57.133,301.05,17200,0,363.58163720533094,0,19,18,,,,,,,,,,,,
+martyr,8,3,pascal_extended,1,signature,clear,46,373.91,17200,0,280.1961249425238,0,14,14,bloodglass,4,9,2044,,,,,bloodglass,Shards recalled,9,16.5
+martyr,8,3,pascal_extended,2,signature,clear,58.667,293.18,17200,0,347.9332990353378,0,17,17,bloodglass,4,10,1837,,,,,bloodglass,Shards recalled,10,11.333
+martyr,8,3,pascal_extended,3,signature,clear,70.033,245.6,17200,0,426.61237709071514,0,21,21,bloodglass,4,12,2131,,,,,bloodglass,Shards recalled,12,16.567
+martyr,8,3,pascal_extended,1,alternate,clear,48.8,352.46,17200,0,347.5014436344973,0,22,10,pyre,4,16,3645,,,,,pyre,Landing blasts,16,1.933
+martyr,8,3,pascal_extended,2,alternate,clear,47.567,361.6,17200,0,329.60099106077234,0,24,12,pyre,4,14,3366,,,,,pyre,Landing blasts,14,2
+martyr,8,3,pascal_extended,3,alternate,clear,59.5,289.08,17200,0,576.436025654287,0,26,12,pyre,4,18,3371,,,,,pyre,Landing blasts,18,1.967
+martyr,8,3,pascal_extended,1,signature+3,clear,47.6,361.34,17200,0,306.62021154986377,0,21,12,bloodglass,4,13,2319,pyre,3,8,392,bloodglass,Shards recalled,12,2.667
+martyr,8,3,pascal_extended,2,signature+3,clear,43.667,393.89,17200,0,265.5747311358289,0,18,11,bloodglass,4,13,3380,pyre,3,9,610,bloodglass,Shards recalled,12,2.767
+martyr,8,3,pascal_extended,3,signature+3,clear,44.767,384.21,17200,0,267.47363288168594,0,18,12,bloodglass,4,12,2617,pyre,3,8,459,bloodglass,Shards recalled,12,2.733
+martyr,8,3,pascal_extended,1,alternate+3,clear,55.033,312.54,17200,0,405.3128284780262,0,25,12,bloodglass,3,16,827,pyre,4,16,3165,pyre,Landing blasts,16,1.933
+martyr,8,3,pascal_extended,2,alternate+3,clear,40.067,429.28,17200,0,428.9610298691249,0,19,10,bloodglass,3,13,856,pyre,4,13,3694,pyre,Landing blasts,13,1.967
+martyr,8,3,pascal_extended,3,alternate+3,clear,48.733,352.94,17200,0,350.2819458081922,0,21,9,bloodglass,3,15,977,pyre,4,15,3532,pyre,Landing blasts,15,1.933
+inquisitor,8,3,pascal_extended,1,standard,clear,56.733,303.17,17200,0,172.50000000000006,0,20,19,,,,,,,,,,,,
+inquisitor,8,3,pascal_extended,2,standard,clear,56.833,302.64,17200,0,172.50000000000017,0,17,17,,,,,,,,,,,,
+inquisitor,8,3,pascal_extended,3,standard,clear,57.2,300.7,17200,0,172.50000000000017,0,18,18,,,,,,,,,,,,
+inquisitor,8,3,pascal_extended,1,signature,clear,52.567,327.2,17200,0,170.00000000000014,0,16,14,censure,4,19,3495,,,,,censure,Greatswords,11,3.2
+inquisitor,8,3,pascal_extended,2,signature,clear,57.133,301.05,17200,0,170.00000000000014,0,17,15,censure,4,18,3725,,,,,censure,Greatswords,14,3.233
+inquisitor,8,3,pascal_extended,3,signature,clear,42.2,407.58,17200,0,170.00000000000014,0,14,13,censure,4,18,3653,,,,,censure,Greatswords,11,3.167
+inquisitor,8,3,pascal_extended,1,alternate,clear,39.2,438.78,17200,0,0,0,11,11,blackmail,4,33,4457,,,,,blackmail,Sentences by rite,15,2.2
+inquisitor,8,3,pascal_extended,2,alternate,clear,45.867,375,17200,0,172.50000000000017,0,15,15,blackmail,4,41,4888,,,,,blackmail,Sentences by rite,18,2.2
+inquisitor,8,3,pascal_extended,3,alternate,clear,46,373.91,17200,0,172.50000000000017,0,15,13,blackmail,4,37,3417,,,,,blackmail,Sentences by rite,19,2.2
+inquisitor,8,3,pascal_extended,1,signature+3,clear,56.133,306.41,17200,0,170.00000000000014,0,17,15,censure,4,17,3198,blackmail,3,44,1955,censure,Greatswords,13,3.233
+inquisitor,8,3,pascal_extended,2,signature+3,clear,41.867,410.83,17200,0,170.00000000000014,0,11,11,censure,4,17,3096,blackmail,3,35,1753,censure,Greatswords,10,3.233
+inquisitor,8,3,pascal_extended,3,signature+3,clear,53.2,323.31,17200,0,170.00000000000014,0,15,15,censure,4,18,3090,blackmail,3,43,1852,censure,Greatswords,12,3.267
+inquisitor,8,3,pascal_extended,1,alternate+3,clear,46.5,369.89,17200,0,170.00000000000014,0,13,12,censure,3,17,1998,blackmail,4,36,3821,blackmail,Sentences by rite,17,2.267
+inquisitor,8,3,pascal_extended,2,alternate+3,clear,35.667,482.24,17200,0,0,0,10,9,censure,3,15,1723,blackmail,4,34,3523,blackmail,Sentences by rite,15,2.2
+inquisitor,8,3,pascal_extended,3,alternate+3,clear,34.3,501.46,17200,0,0,0,10,9,censure,3,15,1909,blackmail,4,31,3297,blackmail,Sentences by rite,15,2.2

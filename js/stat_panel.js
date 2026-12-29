@@ -1,8 +1,7 @@
 // Permanent stats and optional comparisons. The game stays paused behind
 // this dialog, with the selected item or preset still in place on return.
-import { ORDER, SKILLS } from './data.js';
-import { glyph, skillArt, itemArt } from './icons.js';
-import { huntIcon } from './hunt_icons.js';
+import { ORDER, SKILLS, className } from './data.js';
+import { glyph, skillArt, itemArt, formArt } from './icons.js';
 import { heroSheet, statDelta, statText } from './sheet.js';
 import { skillPreview } from './skill_rules.js';
 import { islandItems } from './hold.js';
@@ -10,11 +9,11 @@ import { islandItems } from './hold.js';
 const $ = id => document.getElementById(id);
 const number = n => Math.round(n).toLocaleString('en-GB');
 const value = s => s.duration ? statText(s.duration, 's') : number(s.hit);
-const cost = s => s.cost ? statText(s.cost) + (s.life ? '%' : '') : 'Free';
+const cost = s => s.cost ? statText(s.cost) + (s.life ? '%' : '') : s.souls || 'Free';
 const unit = s => s.repeat > 1 ? s.unit + ' (×' + s.repeat + ')' : s.duration ? 'duration' : s.unit;
 const cadence = s => s.interval ? statText(1 / s.interval) + ' hits/s' :
   s.cd ? statText(s.cd, 's') + (s.charges > 1 ? ' × ' + s.charges + ' charges' : ' cooldown') : 'No cooldown';
-const resource = s => s.cost ? (s.life ? 'life' : 'Umbra') + (s.interval ? '/s' : '') : '';
+const resource = s => s.cost ? (s.life ? 'life' : 'Umbra') + (s.interval ? '/s' : '') + (s.souls ? ' + ' + s.souls : '') : s.souls ? 'cost' : '';
 const range = s => s.duration ? '' : number(s.low) + '–' + number(s.high);
 const focusLabel = s => s.focus ? ' · ' + statText(s.focus, 's') + ' Focus' : '';
 
@@ -58,18 +57,20 @@ function skills(now, old, changes, focus, previousLabel) {
       delta(Math.round(s.hit), ref && Math.round(ref.hit));
     const differentRoll = ref && range(s) !== range(ref);
     const changed = ref && (d || differentRoll || s.focus !== ref.focus || s.restores !== ref.restores ||
-      s.mod !== ref.mod || unit(s) !== unit(ref) ||
+      s.locked !== ref.locked || s.mod !== ref.mod || unit(s) !== unit(ref) ||
       cost(s) !== cost(ref) || resource(s) !== resource(ref) || cadence(s) !== cadence(ref));
     if (changes && !changed) return '';
-    const single = s.duration ? 'Gain ' + s.restores + ' Umbra, 30% damage and 20% attack speed.' :
+    const single = s.many ? 'Roll ' + range(s) + ' for one ordinary arrow. With two or more, each averages ' + number(s.many) + '.' :
+      s.duration ? 'Gain ' + s.restores + ' Umbra, 30% damage and 20% attack speed.' :
       'Roll ' + range(s) + (s.repeat > 1 ? ' ' + s.unit : ' per hit') + (s.focus ?
         ' before Focus. Gain ' + s.restores + ' Umbra and ' + statText(s.focus, 's') + ' of Focus for 30% more damage and 20% faster shots.' : '.');
     const detail = s.mod ? k.mods.find(m => m.name === s.mod).text : '';
-    const previous = changed ? `<p>${previousLabel} · ${ref.mod || 'Original'} · ${value(ref)} ${unit(ref)}${differentRoll ? ' · Roll ' + range(ref) : ''} · ${cost(ref)} ${resource(ref)} · ${cadence(ref)}${focusLabel(ref)}${ref.restores !== s.restores ? ' · +' + ref.restores + ' Umbra' : ''}</p>` : '';
+    const version = skill => skill.locked ? 'Locked until level ' + k.lvl : skill.mod || 'Original';
+    const previous = changed ? `<p>${previousLabel} · ${version(ref)} · ${value(ref)} ${unit(ref)}${differentRoll ? ' · Roll ' + range(ref) : ''} · ${cost(ref)} ${resource(ref)} · ${cadence(ref)}${focusLabel(ref)}${ref.restores !== s.restores ? ' · +' + ref.restores + ' Umbra' : ''}</p>` : '';
     const lines = [id === 'roar' ? 'roard' : 's_' + id, 'cd_' + id].flatMap(key =>
       (now.byKey[key] || []).map(r => ({ ...r, from: r.from + (key.startsWith('cd_') ? ' · cooldown reduction' : '') })));
     return `<details class="sheet-skill" ${id === focus ? 'open' : ''}><summary>
-      ${s.technique ? huntIcon(s.technique) : skillArt(id)}<span><b>${k.name}</b><small>${s.locked ? 'Level ' + k.lvl : s.mod || 'Original'}</small></span>
+      ${s.technique ? formArt(s.technique) : skillArt(id)}<span><b>${k.name}</b><small>${version(s)}</small></span>
       <span><b>${value(s)} ${d}</b><small>${unit(s)}</small>${differentRoll && !d ? '<small>Roll ' + range(s) + '</small>' : ''}</span>
       <span class="sheet-cadence">${cost(s)} ${resource(s)} · ${cadence(s)}${focusLabel(s)}</span></summary>
       <div class="sheet-sources">${previous}<p>${single} ${detail}</p>
@@ -93,20 +94,33 @@ function powers(now, old, changes) {
     changes ? '' : '<p class="sheet-explain">Equip a boss rare, trophy, mythic power, set bonus or fragment, or chart a keystone to see it here.</p>';
 }
 
+// Share one status per suit across all three tabs. The power list below
+// contains only effects the sheet's hero can use in this outfit.
+export function outfitSummary(now, old) {
+  if (!now.suits.length && !old?.suits.length) return '';
+  const before = Math.round(old?.worth || 0), score = number(now.worth);
+  const change = old && before !== Math.round(now.worth) ? number(before) + ' → ' : '';
+  const rows = now.suits.map(({ set, label }) => `<b>${set.name}</b> · ${label}`);
+  const note = now.suits.some(s => s.dormant) ? 'Dormant powers require their named path. Item stats still apply.' : '';
+  return `<p class="sheet-explain">${[`Gear score · ${change}${score}`, ...rows, note].filter(Boolean).join('<br>')}</p>`;
+}
+
+export const sheetSections = { attributes, skills, powers };
+
 export function openSheet(g, { candidate, preset, skill, island = false } = {}) {
   if ($('stat-sheet')) return;
   const trigger = document.activeElement?.id;
   const hero = g.s;
   const item = hero.bag.includes(candidate) || hero.parcel.includes(candidate) || (island && islandItems(g).includes(candidate)) ? candidate : null;
-  const current = heroSheet(preset?.original ? { ...hero, ...preset.original } : hero, g.threat);
+  const current = heroSheet(preset?.original ? { ...hero, ...preset.original } : hero, g.threat, g.labScale);
   const compare = preset ? { ...hero, ...preset.change } : item ? { ...hero, gear: { ...hero.gear, [item.slot]: item } } : null;
-  const preview = compare && heroSheet(compare, g.threat);
+  const preview = compare && heroSheet(compare, g.threat, g.labScale);
   const name = preset?.name || item?.name;
   const art = item ? itemArt(item.slot, item.base, item.rarity === 3 && item.myth, item.set) : glyph('gear');
   const modal = document.createElement('dialog');
   modal.id = 'stat-sheet';
   modal.setAttribute('aria-labelledby', 'sheet-title');
-  modal.innerHTML = `<div class="report-top"><h2 id="sheet-title">${hero.job === 'huntsman' ? 'Huntsman' : 'Gladiator'} stats</h2>
+  modal.innerHTML = `<div class="report-top"><h2 id="sheet-title">${className(hero)} stats</h2>
     <button id="sheet-close" aria-label="Close stats"></button></div>
     <div class="sheet-scroll scroll">
       <div class="sheet-heading">${art}<div>
@@ -119,19 +133,20 @@ export function openSheet(g, { candidate, preset, skill, island = false } = {}) 
         <button data-sheet="skills">Skills</button>
         <button data-sheet="powers">Powers</button>
       </div>
-      <p class="sheet-explain">${preset?.forge ? 'Compares the same outfit before and after these upgrades. No shards spent.' :
+      <p class="sheet-explain">${preset?.study ? 'Projected stats at level ' + compare.lvl + ' with the same equipment. Combat and your saved build stay unchanged.' :
+        preset?.forge ? 'Compares the same outfit before and after these upgrades. No shards spent.' :
         preset?.original ? 'Compared with this saved build before your edits. Your worn gear stays in place.' :
         g.draftName ? 'Using the draft of ' + g.draftName + '. Your active build stays the same.' :
         compare ? 'Compared with your current build. Nothing is equipped by this preview.' : 'Permanent bonuses only. Select a stat to see its sources.'}</p>
+      ${outfitSummary(preview || current, preview && current)}
       <div id="sheet-rows"></div>
     </div>`;
   document.body.append(modal);
-  const options = { attributes, skills, powers };
   let tab = skill ? 'skills' : 'attributes';
   const draw = () => {
     const changes = !!$('only-changes')?.checked;
     const previous = preset?.forge ? 'Before' : preset?.original ? 'Saved' : g.draftName ? 'Draft' : 'Equipped';
-    const html = options[tab](preview || current, preview && current, changes, skill, previous);
+    const html = sheetSections[tab](preview || current, preview && current, changes, skill, previous);
     for (const b of modal.querySelectorAll('[data-sheet]')) b.setAttribute('aria-pressed', b.dataset.sheet === tab);
     $('sheet-rows').innerHTML = html || '<p class="sheet-explain">No changes in this category.</p>';
   };
