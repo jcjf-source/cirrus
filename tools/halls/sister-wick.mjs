@@ -169,14 +169,6 @@ function candles(make) {
   make('halls', 'hallWickTaper', (g) => {
     const L = new Lump(917); stub(L, g, 0, 0, 1.2, 0.125, 1.05); tint(g, 'wax', [1, 0.89, 0.68]); times(6, (i) => { const a = (i / 6) * TAU + L.R(0, 0.5), q = L.R(0.2, 0.34); L.run([[sin(a) * 0.12, L.R(0.3, 0.8), cos(a) * 0.12], [sin(a) * 0.14, 0.14, cos(a) * 0.14], [sin(a) * q, 0.02, cos(a) * q]], 0.04, 0.03); }); L.cast(g, { cell: 0.036, tris: 700, T: 1.4, look: (p, n) => old(p, n).map((v, i) => min(1.02, v * [1.1, 1.03, 0.9][i])) });
   }, w);
-  // a mass of it that has run over a ledge: 3.6 metres wide, thick above, torn below, with threads to nearly three metres. The top of the ledge is y = 0, its face z = 0.225
-  make('halls', 'hallWickDrape', (g) => {
-    const L = new Lump(947), R = L.R, len = (x) => 0.14 + 1.7 * max(0, sin(x * 2.6 + 0.7)) ** 2 + 0.75 * max(0, sin(x * 6.3 + 2)) ** 3;
-    times(30, () => { const x = 1.45 * R(-1, 1), t = 1 - 0.75 * abs(x / 1.45) ** 1.6, z = R(-0.75, 0.05) * (0.35 + 0.65 * t); L.slab([x, -0.01, z], [R(0.35, 0.75) * (0.55 + 0.45 * t), R(0.045, 0.07), R(0.25, 0.45) * (0.4 + 0.6 * t)], 0.02, 0.09); });
-    times(54, (i) => { const x = -1.72 + (3.44 * (i + R(0, 1))) / 54, l = len(x) * R(0.45, 1.15) * (1 - 0.55 * abs(x / 1.72) ** 3), w = (1 - 0.3 * abs(x / 1.72) ** 3) * R(0.026, 0.066) * (i % 5 ? 1 : 1.5); L.run([[x + R(-0.12, 0.12), 0.0, R(-0.3, 0.05)], [x, -0.01, 0.2], [x + R(-0.03, 0.03), -0.08, 0.27], [x + R(-0.07, 0.07), -l * 0.55, 0.28 + R(0, 0.06)], [x + R(-0.1, 0.1), -l, 0.27]], (t) => w * (1.1 - 0.5 * t), 0.05); if (R(0, 1) < 0.6) icicle(L, [x, -l * 0.75, 0.28], l * R(0.4, 1.1) + (R(0, 1) < 0.28 ? R(0.5, 1.2) : 0), w * 0.6, 0.02); });
-    times(6, () => { const x = R(-1.3, 1.3), l = len(x) * 0.8; L.slab([x, -l * 0.45, 0.255], [R(0.14, 0.34), l, 0.06], 0.028, 0.1); });
-    L.cast(g, { cell: 0.036, tris: 9000, T: 1.8, look: (p, n) => { const k = 0.82 + 0.3 * clamp(1 + p[1] / 0.7) - 0.16 * clamp(-p[1] / 2.4); return old(p, n).map((v, i) => min(1, v * k * [1.02, 1, 0.97][i])); } });
-  }, w);
   // a hundred years of it down the side of a shaft: fifteen metres high, narrow above, spread out below. The wall is at z = 0
   make('halls', 'hallWickFall', (g) => {
     const L = new Lump(931), T = 15.2, half = (t) => 0.4 + 1.5 * t ** 1.4 + 0.3 * sin(t * 15) * (1 - t), mid = (t) => 0.25 * sin(t * 6);
