@@ -64,7 +64,8 @@ import { BellView } from './bell_view.js';
 import { ArrowView } from './arrow_view.js';
 import { swingTargets, strikeScenery } from './partitions.js';
 import { walkSite, walkVoyage } from './explore.js';
-import { fetchHall, hallLayout, hallVoyage } from './lamp_stages.js';
+import { fetchHall, hallLayout } from './lamp_stages.js';
+import { stageVoyage } from './realm_stages.js';
 
 // lets the browser draw, and take a tap, in the middle of long work
 const breath = () => new Promise((r) => setTimeout(r)),
@@ -75,7 +76,9 @@ const portraitVisible = canvas => canvas.isConnected &&
 
 function voyageLayout(v) {
   if (v.hall) return hallLayout(v);
-  return layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v), NODES[v.node], v.walk);
+  const lay = layout(v.seed, v.first, D.PALETTES[v.pal].turn, v.length, venue(v), NODES[v.node], v.walk && !v.stage);
+  if (v.stage) lay.walking = true; // a stage in Explore keeps its mission's rooms, with the landmarks of the walk
+  return lay;
 }
 
 class Core {
@@ -167,7 +170,7 @@ class Core {
       if (walk) {
         this.practice = { ...practiceCrew(walk.boss, new URLSearchParams({ class: params.get('class') || '' })), safe: true, wide: params.has('wide') };
         const { account } = this.practice;
-        Object.assign(account.heroes[account.active], walkVoyage(account, walk), walk.realm === 'lamps' && hallVoyage(account, params.get('stage')));
+        Object.assign(account.heroes[account.active], walkVoyage(account, walk), stageVoyage(account, walk.realm, params.get('stage')));
       } else if (this.dev) this.practice = { ...practiceCrew(params.get('dev'), params), wide: params.has('wide') };
       if (this.practice) this.account = this.practice.account;
       else {
@@ -246,7 +249,7 @@ class Core {
   /* ---------- islands ---------- */
   // what an island is made from: the same answer means the same island, ready to be used
   recipe(v = this.s) {
-    return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v), v.node, !!v.walk, v.hall]);
+    return JSON.stringify([v.seed, !!v.first, v.pal, v.length, venue(v), v.node, !!v.walk, v.hall, v.stage]);
   }
   // Both the normal crossing and a direct Practice visit need the same scenery.
   // A failed painting leaves the original props in play until the next visit.

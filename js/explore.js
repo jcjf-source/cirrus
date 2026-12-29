@@ -28,7 +28,7 @@ export function walkVoyage(account, node) {
   const length = plan ? plan.stops.length - 3 : walks[route.realm].length - 2;
   const v = voyage(account.chart, account.heroes[account.active], route, 0, false, seed);
   if (!v) return null;
-  return { ...v, hall: null, walk: true, length, first: false, omens: [] };
+  return { ...v, hall: null, stage: null, walk: true, length, first: false, omens: [] };
 }
 
 export function stopName(id, p, index) {
