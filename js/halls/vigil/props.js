@@ -13,7 +13,7 @@ import { SIDES, masonry, tabernacle } from './masonry.js';
 const { sin, cos, PI, abs, max, min, hypot, atan2, round, sqrt } = Math, H = PI / 2;
 // oak that has stood in the damp for a hundred years
 const oak = [0.17, 0.122, 0.088], pine = [0.25, 0.188, 0.135];
-const gold = [0.6, 0.36, 0.13], sunk = [0.5, 0.285, 0.135], rubbed = [0.42, 0.28, 0.15], old = [0.2, 0.15, 0.105], linen = [0.5, 0.44, 0.36], dull = [0.3, 0.25, 0.28], red = [0.29, 0.036, 0.028], page = [0.6, 0.52, 0.4], dyed = [0.2, 0.028, 0.024];
+const gold = [0.6, 0.36, 0.13], sunk = [0.95, 0.56, 0.25], worn = [0.72, 0.45, 0.22], rubbed = [0.42, 0.28, 0.15], old = [0.2, 0.15, 0.105], linen = [0.5, 0.44, 0.36], dull = [0.3, 0.25, 0.28], red = [0.29, 0.036, 0.028], page = [0.6, 0.52, 0.4], dyed = [0.2, 0.028, 0.024];
 for (const cloth of [oak, pine, linen, dull, red, page, dyed]) woods.add(cloth); // cloth and paper are as dull as wood
 
 const block = (q, x, y, z, w, h, d, yaw, tone, more) => q.S.block(x, y + h / 2, z, w, h, d, yaw, tone, { b: 0.035, ...more });
@@ -74,15 +74,15 @@ export function spool(q, x, z, y, { h = 2.6, len = 2.8 } = {}) {
 /* ---------- let into the floor ---------- */
 // The sun compass: rings of bronze and rays by turns straight and like flame, over flags laid round it. It is flat, dark and quiet
 export function sun(q, x, z, y, r, n = 16, { bed = r > 8 } = {}) {
-  const { S, M } = q, F = M.child([x, y, z], 0), R = S.R, band = (a, w, col = rubbed, h = 0.05) => F.put(new T.RingGeometry(a - w / 2, a + w / 2, max(40, round(a * 9))).rotateX(-H), [0, h, 0], col);
+  const { S, M } = q, F = M.child([x, y, z], 0), R = S.R, band = (a, w, col = worn, h = 0.05) => F.put(new T.RingGeometry(a - w / 2, a + w / 2, max(40, round(a * 9))).rotateX(-H), [0, h, 0], col);
   const rows = (bed ? [[0.1, 8], [0.24, 12], [0.42, 20], [0.62, 28], [0.82, 36], [1, 44]] : [[0.12, 1], [0.34, 10], [0.62, 18], [0.86, 26], [1, 32]]); let a = 0.01; for (const [j, [f, m]] of rows.entries()) { const b = f * r, t = TAU / m; for (let i = 0; i < m; i++) { const d = m === 1 ? 0 : 0.022 / b, s = (i + (j % 2) * 0.5) * t; S.add(new T.RingGeometry(a + 0.012, b - 0.014, max(2, round(60 / m)), 1, s + d / 2, t - d).rotateX(-H), [x, y + 0.036 + R(-0.003, 0.003), z], { tone: [0.42, 0.52, 0.47, 0.56, 0.45, 0.5][j] * R(0.88, 1.12), size: 11, jit: 0.04 }); } a = b; }
   S.add(new T.CircleGeometry(r, 72).rotateX(-H), [x, y + 0.02, z], { tone: 0.2 });
-  for (const [f, w] of [[1, 0.2], [0.955, 0.06], [0.87, 0.34], [0.62, 0.08], [0.32, 0.36], [0.27, 0.06], [0.1, 0.12]]) band(f * r, w * min(1, r / 11), w > 0.3 ? sunk : rubbed);
+  for (const [f, w] of [[1, 0.2], [0.955, 0.06], [0.87, 0.34], [0.62, 0.08], [0.32, 0.36], [0.27, 0.06], [0.1, 0.12]]) band(f * r, w * min(1, r / 11), w > 0.3 ? sunk : worn);
   for (let i = 0; i < 36; i++) { const a = (i / 36) * TAU; F.child([0, 0, 0], a).box([0, 0.056, 0.87 * r], [0.012 * r, 0.012, 0.02 * r], old, PI / 4, 0); }
   const strip = (P, w, col) => { const V = [], I = [], U = []; P.forEach(([u, v], i) => { const [p, m] = [P[max(0, i - 1)], P[min(P.length - 1, i + 1)]], dx = m[0] - p[0], dz = m[1] - p[1], k = w(i / (P.length - 1)) / 2 / hypot(dx, dz); V.push(u + dz * k, 0.056, v - dx * k, u - dz * k, 0.056, v + dx * k); U.push(i * 0.1, 0, i * 0.1, 0.2); if (i) { const j = i * 2; I.push(j - 2, j - 1, j, j - 1, j + 1, j); } }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return [g, col]; };
-  for (let i = 0; i < n; i++) { const f = F.child([0, 0, 0], (i / n) * TAU), wave = i % 2, l0 = 0.33 * r, l1 = (i % 4 === 0 ? 0.85 : wave ? 0.72 : 0.8) * r, w = (i % 4 === 0 ? 0.15 : wave ? 0.075 : 0.105) * r; const [g, col] = strip(Array.from({ length: wave ? 15 : 3 }, (_, j) => { const t = j / (wave ? 14 : 2); return [wave ? sin(t * PI * 3) * 0.02 * r * (1 - t * 0.6) : 0, l0 + (l1 - l0) * t]; }), (t) => max(0.02, w * (1 - t)), wave ? rubbed : sunk); f.put(g, [0, 0, 0], col); if (!wave) { const [g2] = strip([[0, l0], [0, l1 * 0.93]], (t) => max(0.012, w * 0.16 * (1 - t)), old); f.put(g2, [0, 0.006, 0], old); } }
-  for (let i = 0; i < 8; i++) { const [g] = strip([[0, 0.1 * r], [0, 0.26 * r]], (t) => max(0.02, (i % 2 ? 0.05 : 0.09) * r * (1 - t)), sunk); F.child([0, 0, 0], (i / 8) * TAU).put(g, [0, 0, 0], i % 2 ? rubbed : sunk); }
-  for (let i = 0; i < 8; i++) F.child([0, 0, 0], (i / 8) * TAU + 0.2).box([0, 0.04, 0.9 * r], [0.05 * r, 0.03, 0.05 * r], rubbed, PI / 4, 0);
+  for (let i = 0; i < n; i++) { const f = F.child([0, 0, 0], (i / n) * TAU), wave = i % 2, l0 = 0.33 * r, l1 = (i % 4 === 0 ? 0.85 : wave ? 0.72 : 0.8) * r, w = (i % 4 === 0 ? 0.15 : wave ? 0.075 : 0.105) * r; const [g, col] = strip(Array.from({ length: wave ? 15 : 3 }, (_, j) => { const t = j / (wave ? 14 : 2); return [wave ? sin(t * PI * 3) * 0.02 * r * (1 - t * 0.6) : 0, l0 + (l1 - l0) * t]; }), (t) => max(0.02, w * (1 - t)), wave ? worn : sunk); f.put(g, [0, 0, 0], col); if (!wave) { const [g2] = strip([[0, l0], [0, l1 * 0.93]], (t) => max(0.012, w * 0.16 * (1 - t)), old); f.put(g2, [0, 0.006, 0], old); } }
+  for (let i = 0; i < 8; i++) { const [g] = strip([[0, 0.1 * r], [0, 0.26 * r]], (t) => max(0.02, (i % 2 ? 0.05 : 0.09) * r * (1 - t)), sunk); F.child([0, 0, 0], (i / 8) * TAU).put(g, [0, 0, 0], i % 2 ? worn : sunk); }
+  for (let i = 0; i < 8; i++) F.child([0, 0, 0], (i / 8) * TAU + 0.2).box([0, 0.04, 0.9 * r], [0.05 * r, 0.03, 0.05 * r], worn, PI / 4, 0);
 }
 
 /* ---------- the dead, and the candles on them ---------- */

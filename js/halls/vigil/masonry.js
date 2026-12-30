@@ -26,7 +26,7 @@ export function column(q, x, z, y, w, h, yaw, { tone = LIME, n = 8, mouth, wax =
   const { S, X } = q, R = X.R, r = (w + 0.3) / 3, { solid } = S; S.solid = () => {}; pier(S, x, z, { y, h, r, n, yaw, tone, snapped, capital: !snapped, base: foot }); S.solid = solid; // the plan already keeps the hero out of it
   const dirs = [0, 1, 2, 3].map((i) => [sin(yaw + (i * PI) / 2), cos(yaw + (i * PI) / 2)]).filter((d) => d[1] > -0.5);
   banded(S, x, z, y, h, r, yaw, tone, snapped);
-  if (!snapped) for (const d of dirs) if (R() < wax * 0.72) drip(q, x + d[0] * r * 1.4, y + h + 0.03, z + d[1] * r * 1.4, d, r * 2.3, { drop: R(0.7, 2.6), warm: 0.12, out: 0.07, deep: r * 0.4 });
+  if (!snapped) for (const d of dirs) if (R() < wax * 0.72) drip(q, x + d[0] * r * 1.4, y + h + 0.03, z + d[1] * r * 1.4, d, r * 2.3, { drop: R(0.45, 1.5), warm: 0.2, out: 0.07, deep: r * 0.4, crest: true });
   if (snapped && R() < wax) for (let i = 0; i < 3; i++) taper(q, x + R(-0.3, 0.3) * r, y + h * 0.97 + r * 0.2, z + R(-0.3, 0.3) * r, 0.09, R(0.4, 0.8), { halo: !i });
   if (!mouth) return;
   // on the step of its base, and in front of it
@@ -102,7 +102,7 @@ export function bays(q, P, { y, h, w, snappedAt, archAt, south, hang }) {
     if (!p) return; const yaw = atan2(-p.n.x, -p.n.y), out = [p.n.x, p.n.y], short = snappedAt(i, p), r = (w + 0.3) / 3;
     pier(S, p.x, p.y, { y, h: short ? h * (0.28 + 0.4 * short) : H, r, n: 8, yaw, tone: 0.54, snapped: !!short, capital: !short });
     banded(S, p.x, p.y, y, short ? h * 0.2 : H, r, yaw, 0.54, !!short);
-    if (!short) { const n = [-out[0], -out[1]]; if (R() < 0.68) drip(q, p.x + n[0] * r * 1.4, y + H + 0.02, p.y + n[1] * r * 1.4, n, r * 2.6, { drop: R(1, 3.4), out: 0.08, deep: 0.3 }); if (R() < 0.55) taper(q, p.x + n[0] * r * 1.24, y + H, p.y + n[1] * r * 1.24, 0.09, R(0.3, 0.6), { halo: true }); }
+    if (!short) { const n = [-out[0], -out[1]]; if (R() < 0.68) drip(q, p.x + n[0] * r * 1.4, y + H + 0.02, p.y + n[1] * r * 1.4, n, r * 2.6, { drop: R(0.6, 1.8), warm: 0.2, out: 0.08, deep: 0.3, crest: true }); if (R() < 0.55) taper(q, p.x + n[0] * r * 1.24, y + H, p.y + n[1] * r * 1.24, 0.09, R(0.3, 0.6), { halo: true }); }
     // a shelf half way up, for a cluster of candles
     if (!south && R() < 0.72) { const n = [-out[0], -out[1]], Y = y + R(1.7, 2.7), d = r * 1.35; S.part('corbel', () => { for (const [a, b, l] of [[0, 0.16, 1], [-0.2, 0.2, 0.72], [-0.38, 0.18, 0.44]]) S.block(p.x + n[0] * (d - 0.1 + (l - 1) * 0.25), Y + a - b / 2, p.y + n[1] * (d - 0.1 + (l - 1) * 0.25), r * 2.2 * l, b, 0.9 * l, yaw, 0.62, { b: 0.04 }); }); cluster(q, p.x + n[0] * (d + 0.06), Y, p.y + n[1] * (d + 0.06), { r: r * 0.72, n: 5, k: 0.7, deep: 0.45, yaw, light: 0.9, heap: 0.1 }); drip(q, p.x + n[0] * (d + 0.34), Y, p.y + n[1] * (d + 0.34), n, r * 1.8, { drop: 1.3, near: true }); }
     if (!short && !south && h >= 9 && p.strut) { const reach = 5.4, a = [p.x + out[0] * reach, p.y + out[1] * reach]; spire(S, ...a, { y0: y - 13, top: y + h * 0.66, w: 1.5, yaw, tone: 0.4, snapped: p.strut > 0.4 }); flyer(S, [a[0], y + h * 0.52, a[1]], [p.x + out[0] * r, y + H * 0.93 + 0.2, p.y + out[1] * r], { w: 0.8, d: 0.7, tone: 0.44, back: 1.2 }); boulder(S, [a[0], y - 14.4, a[1]], [2.6, 3.8, 2.6], round(abs(a[0] * 3 + a[1])) + 3, [0.36, 0.37, 0.41], { detail: 4 }); }
@@ -118,7 +118,7 @@ export function bays(q, P, { y, h, w, snappedAt, archAt, south, hang }) {
 // Ribs over a way. a and b are the feet of its shafts
 export function ribbed(q, a, b, y, h, { left = true, right = true } = {}) {
   const { S, X } = q, yaw = atan2(b.x - a.x, b.y - a.y), H = h * 0.55, r = 0.42;
-  for (const [p, ok] of [[a, left], [b, right]]) { pier(S, p.x, p.y, { y, h: ok ? H : h * 0.33, r, n: 6, yaw, tone: 0.54, snapped: !ok, capital: ok }); if (ok && X.R() < 0.6) { const s = p === a ? 1 : -1, n = [sin(yaw) * s, cos(yaw) * s]; drip(q, p.x + n[0] * 0.55, y + H + 0.02, p.y + n[1] * 0.55, n, 1, { drop: X.R(0.8, 2.2) }); } }
+  for (const [p, ok] of [[a, left], [b, right]]) { pier(S, p.x, p.y, { y, h: ok ? H : h * 0.33, r, n: 6, yaw, tone: 0.54, snapped: !ok, capital: ok }); if (ok && X.R() < 0.6) { const s = p === a ? 1 : -1, n = [sin(yaw) * s, cos(yaw) * s]; drip(q, p.x + n[0] * 0.55, y + H + 0.02, p.y + n[1] * 0.55, n, 1, { drop: X.R(0.6, 1.4), warm: 0.2, crest: true }); } }
   const A = [a.x, y + H - 0.05, a.y], B = [b.x, y + H - 0.05, b.y], o = { peak: y + h, w: 0.52, d: 0.62, q: 0.74, n: 16, tone: 0.58 };
   if (left && right) rib(S, A, B, o); else rib(S, A, B, { ...o, from: left ? 0 : 0.72, to: left ? 0.36 : 1, stub: true });
 }
@@ -177,7 +177,7 @@ export function farTower(q, x, z, base, top, w, yaw, seed) {
   for (let f = 0; f < 4; f++) {
     const a = yaw + (f * PI) / 2, m = [x + sin(a) * w * 0.5, z + cos(a) * w * 0.5], t = [cos(a), -sin(a)], e = c.edge([m[0] - t[0] * w * 0.5, m[1] - t[1] * w * 0.5], [m[0] + t[0] * w * 0.5, m[1] + t[1] * w * 0.5], [sin(a), cos(a)], { y: base });
     if (cos(a) < -0.5) continue; wall(S, e, { y: base, top: (u) => top + low(u), h: 1.25, w: 2.4, d: 1.3, tone, hole: (u, Y) => rows.some(([p, l]) => Y > l && slit(u - p, Y - l)) });
-    for (const [p, l, i] of rows) { arch(S, e, { u: p, y: l, w: w * 0.13, spring: w * 0.24, q: 1, orders: 1, t: 0.4, deep: 1.9, piece: 1.2, tone: 0.48 }); if ((i + f) % 3 === 0) { const g = e.at(p, 0.7); S.block(g[0], l + w * 0.17, g[1], w * 0.14, w * 0.34, 0.1, e.yaw, [0.2, 0.1, 0.035], { glow: true }); for (const b of [-0.3, 0, 0.3]) { const o = e.at(p + b * w * 0.13, 0.62); S.block(o[0], l + w * 0.17, o[1], 0.16, w * 0.34, 0.2, e.yaw, 0.2); } c.w.halos.push([...((o) => [o[0], l + w * 0.18, o[1]])(e.at(p, -1)), w * 0.42, 0xffa850]); } }
+    for (const [p, l, i] of rows) { arch(S, e, { u: p, y: l, w: w * 0.13, spring: w * 0.24, q: 1, orders: 1, t: 0.4, deep: 1.9, piece: 1.2, tone: 0.48 }); if ((i + f) % 3 === 0) { const g = e.at(p, 0.7); S.block(g[0], l + w * 0.17, g[1], w * 0.14, w * 0.34, 0.1, e.yaw, [0.2, 0.1, 0.035], { glow: true }); for (const b of [-0.3, 0, 0.3]) { const o = e.at(p + b * w * 0.13, 0.62); S.block(o[0], l + w * 0.17, o[1], 0.16, w * 0.34, 0.2, e.yaw, 0.2); } c.w.halos.push([...((o) => [o[0], l + w * 0.18, o[1]])(e.at(p, 1.5)), w * 0.13, 0x9a5a26]); } }
   }
   for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) spire(S, ...at((u * w) / 2, (v * w) / 2), { y0: base, top: base + (top - base) * (0.82 + 0.1 * abs(sin(seed + u * 3 + v))), w: w * 0.2, yaw, tone, tall: w * 0.6, snapped: u * v > 0 && seed % 2 === 0 });
   S.part('adrift', () => { S.block(x, base - 0.45, z, w + 3, 1, w + 3, yaw, 0.32, { b: 0.15 }); boulder(S, [x, base - w * 0.55, z], [w * 0.95, w * 0.7, w * 0.95], seed + 5, [0.27, 0.285, 0.32], { detail: 6 }); });

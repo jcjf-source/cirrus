@@ -19,7 +19,7 @@ function candlelitStone() {
     // it stands past the camera's reach from the far rooms: the last of the depth range is stretched to hold it
     s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
 { float far=-mvPosition.z; if (far>380.) gl_Position.z=gl_Position.w*(.99975+.0002*min(1.,(far-380.)/260.)); }`);
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 at=vCandle, own=min(diffuseColor.rgb,vec3(1.)); vec3 nw=normalize(cross(dFdx(at),dFdy(at))); float up=.5+.5*nw.y, turn=.5+.5*nw.x; outgoingLight=min(outgoingLight,vec3(1.))*.16+own*mix(vec3(.17,.1,.052),vec3(.5,.35,.205),up*.75+turn*.25)*(.55+.45*smoothstep(.1,.7,own.g)); outgoingLight=mix(outgoingLight,vec3(.045,.06,.095),.1+.75*smoothstep(7.,-7.,at.y)); if (smoothstep(-10.,-1.,at.y)<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; }
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 at=vCandle, own=min(diffuseColor.rgb,vec3(1.)); vec3 nw=normalize(cross(dFdx(at),dFdy(at))); float up=.5+.5*nw.y, turn=.5+.5*nw.x; outgoingLight=min(outgoingLight,vec3(1.))*.16+own*mix(vec3(.17,.1,.052),vec3(.5,.35,.205),up*.75+turn*.25)*(.55+.45*smoothstep(.1,.7,own.g)); outgoingLight=mix(outgoingLight,vec3(.045,.06,.095),.1+.55*smoothstep(3.,-8.,at.y)); }
 #include <opaque_fragment>`);
   };
   glowing.customProgramCacheKey = () => from.customProgramCacheKey() + ' far tower'; return glowing;
@@ -32,7 +32,7 @@ function model(c, kind, x, y, z, yaw, k, every) {
 
 export function abyss(c) {
   const x = 120, y = -11, z = -346, k = 2.8, id = 'candle tower rock', { S } = c.area(id);
-  S.part('adrift', () => { boulder(S, [x, y - 15, z], [38, 25, 30], 47, [0.27, 0.28, 0.32], { detail: 8 }); });
+  S.part('adrift', () => { boulder(S, [x, y - 7, z], [44, 25, 34], 47, [0.27, 0.28, 0.32], { detail: 9 }); for (const s of [-1, 1]) boulder(S, [x + s * 27, y - 6, z + 1], [25, 19, 21], 51 + s, [0.25, 0.26, 0.3], { detail: 7 }); });
   model(c, 'lampTower', x, y, z, 0, k, 11); for (const s of [-1, 1]) model(c, 'lampFlank', x + s * 4.85 * k, y, z, s < 0 ? PI : 0, k, 9); c.far.push([x, z, 50]); closeArea(c, id);
   for (const [a, h, d, r] of [[0, 27, -2, 34], [0, 14, -4, 60]]) c.w.halos.push([x + a * k, y + h * k, z + d * k, r, 0x6e3a18]);
   for (const [i, [u, v, h, w, H]] of ADRIFT.entries()) { const a = 'adrift ' + i, Q = c.plan.thrift(c.area(a).S, a); islet(c, Q, u, h, v, Math.atan2(100 - u, -60 - v) * 0.5, { w, h: H, seed: i + 3, tone: 0.4 }); closeArea(c, a); }

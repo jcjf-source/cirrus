@@ -51,8 +51,10 @@ export function cluster(q, x, y, z, { r = 0.55, n = 7, k = 1, lit = 0.84, light 
 }
 
 // Wax over an edge: a skin on top, a ragged curtain, long drips. (x, z) lies on the edge and n points outwards. drop: how far the longest hang
-export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.14, near = false, out = 0.09, deep = 0.32, each = 0.26 } = {}) {
+export function drip(q, x, y, z, n, w, { drop = 1.2, warm = 0.14, near = false, out = 0.09, deep = 0.32, each = 0.26, crest = false } = {}) {
   const { X } = q, R = X.R, t = [n[1], -n[0]], m = max(3, round(w / each)), main = R(-0.3, 0.3) * w, seed = R(TAU);
+  // on a ledge: the stubs it came from, in the heap they left
+  if (crest) { const yaw = Math.atan2(n[0], n[1]), at = (u, v) => [x + t[0] * u + n[0] * v, z + t[1] * u + n[1] * v], [a, b] = at(0, -deep * 0.45); mound(q, a, y - 0.02, b, w * 0.95, deep * 1.5, R(0.1, 0.2), { yaw }); for (let i = 0, k = 2 + (R(2) | 0); i < k; i++) { const [p, o] = at(((i + R(0.25, 0.75)) / k - 0.5) * w * 0.8, -deep * R(0.3, 0.6)); taper(q, p, y, o, R(0.05, 0.09), R(0.2, 0.55), { lit: R() < 0.45, halo: false }); } }
   // where it ran most it hangs lowest, and all of it has grown together at the root
   const runs = Array.from({ length: m }, (_, i) => { const u = ((i + R(0.15, 0.85)) / m - 0.5) * w * 0.9, f = 1 - 0.6 * min(1, Math.abs(u - main) / (w * 0.6)); return [u, drop * f * R(0.25, 1) * (R() < 0.3 ? 0.4 : 1), R(0.07, 0.15)]; });
   const side = (u) => sqrt(max(0, 1 - ((2 * u) / w) ** 4)), long = (u) => { let l = 0.06 + 0.025 * sin(u * 11 + seed); for (const [a, h, b] of runs) l += min(h * 0.62, 0.8) * Math.exp(-(((u - a) / b) ** 2)); return min(l, drop * 0.8 + 0.06) * side(u); };
