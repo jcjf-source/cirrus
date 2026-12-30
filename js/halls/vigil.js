@@ -9,19 +9,14 @@ import { plinth } from './waxworks/structure.js';
 import { strongboxes } from './waxworks/workshop.js';
 import { vaulted } from './ruins.js';
 import { backing, parapet } from './vigil/masonry.js';
-import { survey, workplan } from './vigil/layout.js';
+import { clearCircles, survey, workplan } from './vigil/layout.js';
 import { abyss } from './vigil/distance.js';
 
 const { sin, cos, PI, abs, max, min, hypot, round } = Math;
 const grey = greybox(spec), BOWL = 'thousand-flames';
 export function fitPlan(doc) { // two things stand a hand further back, clear of the circles that are fought in
   const plan = grey.fitPlan(doc), back = { 'names-plinth-s': 0.35, 'chest-terrace': 0.2, 'solid chest-terrace': 0.2 };
-  const items = plan.items.map((i) => (back[i.id] ? { ...i, y: i.y + back[i.id] } : i)), rooms = new Map(items.filter((i) => i.clear).map((i) => [i.id, i]));
-  return { ...plan, items: items.map((i) => {
-    const o = i.set && rooms.get(i.parent); if (!o) return i;
-    const a = (i.angle * PI) / 180, du = (o.x - i.x) * cos(a) + (o.y - i.y) * sin(a), dv = (o.y - i.y) * cos(a) - (o.x - i.x) * sin(a), gap = hypot(max(0, abs(du) - i.w / 2), max(0, abs(dv) - i.h / 2)) - o.clear / 2 - 0.55, l = hypot(o.x - i.x, o.y - i.y);
-    return gap < 0 && gap > -1.2 ? { ...i, x: i.x + ((o.x - i.x) / l) * gap, y: i.y + ((o.y - i.y) / l) * gap } : i;
-  }) };
+  return { ...plan, items: clearCircles(plan.items.map((i) => (back[i.id] ? { ...i, y: i.y + back[i.id] } : i))) };
 }
 export const look = { 'first-lamp': 'cool', 'unspoken-names': 'cool', 'weeping-saint': 'pale', 'lantern-walk': 'cool', 'vigil-terrace': 'cool', 'wax-chapel': 'warm', 'thousand-flames': 'cool', 'west-vigil-arcade': 'dim', 'east-vigil-terrace': 'pale', 'vigil-causeway': 'pale', 'spindle-door': 'cool' };
 
@@ -33,13 +28,16 @@ export function view(lay) {
 export function workshop(w) {
   const c = mason(w), lay0 = c.ground; c.plan = workplan(c);
   c.ground = () => {
-    // The floor of the arena is let down in the middle, so its flags have a hole in them (c.deck lays only whole outlines)
-    const p = w.lay.at(BOWL), whole = c.deck, q = spec.pits[BOWL], line = p.outline;
-    c.deck = (Q, look) => { if (Q.length === line.length && Q.every((v, i) => v[0] === line[i][0] && v[2] === line[i][1])) for (const s of [-1, 1]) whole(half(p, line, q.outer, s), look); else whole(Q, look); };
-    lay0(); c.deck = whole; c.deck(Array.from({ length: 72 }, (_, i) => [p.x + sin((i / 72) * 2 * PI) * q.inner, p.y - q.deep, p.z + cos((i / 72) * 2 * PI) * q.inner]), look[BOWL]);
+    sunken(c, lay0, BOWL, spec.pits[BOWL], look);
     survey(c, spec, c.plan);
   };
   return c;
+}
+// The floor of a fight is let down in the middle, so its flags have a hole in them (c.deck lays only whole outlines)
+export function sunken(c, lay0, id, { inner, outer, deep }, looks) {
+  const p = c.w.lay.at(id), whole = c.deck, line = p.outline;
+  c.deck = (Q, look) => { if (Q.length === line.length && Q.every((v, i) => v[0] === line[i][0] && v[2] === line[i][1])) for (const s of [-1, 1]) whole(half(p, line, outer, s), look); else whole(Q, look); };
+  lay0(); c.deck = whole; c.deck(Array.from({ length: 72 }, (_, i) => [p.x + sin((i / 72) * 2 * PI) * inner, p.y - deep, p.z + cos((i / 72) * 2 * PI) * inner]), looks[id]);
 }
 // one side of a floor with half of a round hole in it
 function half(p, line, r, s) {
@@ -50,8 +48,8 @@ function half(p, line, r, s) {
 }
 
 const SIDE = [-1, 1];
-function steps(c, S, p) {
-  const { inner, outer, deep } = spec.pits[BOWL], n = 5, R = S.R; for (let i = 0; i < n; i++) { const r1 = outer - ((outer - inner) * i) / n, r0 = outer - ((outer - inner) * (i + 1)) / n, y = p.y - (deep * (i + 1)) / n, m = 56, off = i % 2 ? 0.5 : 0; for (let j = 0; j < m; j++) { const a = ((j + 0.5 + off) / m) * 2 * PI, r = (r0 + r1) / 2 + 0.02, l = (2 * PI * r1) / m; S.block(p.x + sin(a) * r, y - 0.13 + R(-0.006, 0.004), p.z + cos(a) * r, l - 0.015, 0.26, r1 - r0 + 0.1, a, 0.56 * R(0.85, 1.12), { b: 0.03 }); } }
+export function steps(c, S, p, { inner, outer, deep }, n = 5) {
+  const R = S.R; for (let i = 0; i < n; i++) { const r1 = outer - ((outer - inner) * i) / n, r0 = outer - ((outer - inner) * (i + 1)) / n, y = p.y - (deep * (i + 1)) / n, m = 56, off = i % 2 ? 0.5 : 0; for (let j = 0; j < m; j++) { const a = ((j + 0.5 + off) / m) * 2 * PI, r = (r0 + r1) / 2 + 0.02, l = (2 * PI * r1) / m; S.block(p.x + sin(a) * r, y - 0.13 + R(-0.006, 0.004), p.z + cos(a) * r, l - 0.015, 0.26, r1 - r0 + 0.1, a, 0.56 * R(0.85, 1.12), { b: 0.03 }); } }
   for (let j = 0; j < 60; j++) { const a = ((j + 0.5) / 60) * 2 * PI, r = outer + 0.26; S.block(p.x + sin(a) * r, p.y - 0.1, p.z + cos(a) * r, (2 * PI * (r + 0.26)) / 60 - 0.015, 0.23, 0.56, a, 0.66 * R(0.9, 1.1), { b: 0.035 }); }
   c.w.fit?.decks.push({ y: p.y, P: Array.from({ length: 40 }, (_, i) => [p.x + sin((i / 40) * 2 * PI) * outer, p.z + cos((i / 40) * 2 * PI) * outer]) });
 }
@@ -67,7 +65,7 @@ export function room(c, p) {
     else parapet(q, e, { wax: e.n[1] > 0.5 ? 0.62 : 0.46, gone: id === 'weeping-saint' || id === 'lantern-walk' ? 0.2 : 0.09 });
     if (e.L > 3 && !on.length) for (const [u] of c.modules(e.L, 12)) { const [x, z] = e.at(u, -2.6); c.rock(S, x, z, 5, p.y - 0.2, round(abs(x * 5 + z)) + 20, c.R(1.3, 2.2)); }
   }
-  c.base = p.y; if (id === BOWL) steps(c, S, p);
+  c.base = p.y; if (id === BOWL) steps(c, S, p, spec.pits[BOWL]);
   const R = min(p.bound, 30) * 0.62; S.part('adrift', () => c.rock(S, p.x, p.z, R, p.y - 1.2, round(abs(p.x)) + 5, 1.1));
   age(c, p, { each: 85, S, keep: item.clear ? [[p.x, p.z, item.clear * 0.28]] : [] });
   strongboxes(c, p); DRESS[id]?.(c, p, q);
