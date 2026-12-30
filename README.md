@@ -81,6 +81,12 @@ Choose either door, or select the stage name to jump to any of the twelve sites.
 
 Run `node --test tools/lamps-walk/route.test.mjs` to check the routes and server. The optional [browser review](tools/lamps-walk/review.mjs) uses Playwright and Chrome. Set `CHROME_PATH` to use a local Chromium executable. Check the paths and sightlines with `node tools/lamps-walk/review.mjs arrival all --sight`, or test candle and flame visibility with `node tools/lamps-walk/review.mjs --firelight`.
 
+## Draw and playtest a level
+
+Open the [level editor](http://localhost:8000/editor.html) to work on the Waxworks or start a blank plan. Press **F** to see the entire level. Draw rooms and connections in metres, set heights, mark encounters and attach reference art. Choose **3D Playtest** to walk from the start, or **Play from here** to try a selection. **Pin note** brings a location back to the plan.
+
+The editor keeps projects in this browser, separate from your campaign. **Export** downloads a `.cirrus.json` file to reopen or share for modelling. See the [editor guide](docs/LEVEL_EDITOR.md) for controls, checks and the plan format.
+
 ## Try the campaign
 
 The player campaign has **two realms, 24 sites and 10 bosses**. Florimond, ruler of the Painted Orchards, ends the campaign. Both realms stay open for unfinished paths, bounties, secrets and rematches. A crew saved beyond the Orchards boards the ship. Autosave and export keep its previous voyage until you choose a new one.
