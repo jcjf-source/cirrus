@@ -94,3 +94,19 @@ test('missing menu audio falls back to the existing quiet track', () => {
     delete TRACKS.ash.lost;
   }
 });
+
+test('Explore and the Sandbox play the title theme through every mood and ask for no other recording', async () => {
+  const { fetchTracks, _tracks: walk } = await import('../js/tracks.js?walk');
+  const { Audio: was, fetch: got } = globalThis, asked = [];
+  globalThis.Audio = class {};
+  globalThis.fetch = async (url) => { asked.push(String(url)); return { ok: true, arrayBuffer: async () => new ArrayBuffer(4) }; };
+  try {
+    await fetchTracks(true);
+    assert.equal(asked.length, 0);
+    assert.deepEqual(Object.keys(walk.TRACKS).filter((k) => walk.TRACKS[k].el), ['ash']);
+    assert.match(String(walk.TRACKS.ash.el.src), /music\/cathedral-of-ash\.mp3$/);
+    for (const mood of [0, 1, 2, 3]) assert.equal(walk.wanted({ mood }, 1, false), 'ash');
+  } finally {
+    Object.assign(globalThis, { Audio: was, fetch: got });
+  }
+});

@@ -119,6 +119,7 @@ export function titleMusic(inMenu) {
   fetchTracks();
   if (!ac && on && SET.music && !document.hidden) start();
 }
+export const themeAlone = () => fetchTracks(true);
 export const needsMusicTap = () => !!(on && SET.music && (!ac || ac.state !== 'running' || needsGesture()));
 export function start() {
   if (ac) {
